@@ -1,7 +1,9 @@
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local SHOW_TEST_BUTTONS = true
+local SHOW_LOOK_TEST = true
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -100,6 +102,21 @@ updateScale()
 
 local lines = {}
 
+local feedColumn = new("Frame", {
+	Name = "FeedColumn",
+	Position = UDim2.new(0.5, 0, 0, 0),
+	Size = UDim2.fromOffset(0, 0),
+	BackgroundTransparency = 1,
+}, stage)
+local feedAnchor = new("NumberValue", { Value = 0.5 }, feedColumn)
+feedAnchor.Changed:Connect(function(value)
+	for _, child in ipairs(feedColumn:GetChildren()) do
+		if child:IsA("Frame") then
+			child.AnchorPoint = Vector2.new(value, 0)
+		end
+	end
+end)
+
 local function applyLine(line)
 	local alpha = line.Fade.Value * line.RankAlpha.Value
 	line.Label.TextTransparency = 1 - alpha
@@ -110,7 +127,7 @@ end
 local MOVE = TweenInfo.new(CONFIG.MoveTime, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local function layout()
 	for index, line in ipairs(lines) do
-		local position = UDim2.new(0.5, 0, 0, CONFIG.Top + (index - 1) * CONFIG.LineHeight)
+		local position = UDim2.new(0, 0, 0, CONFIG.Top + (index - 1) * CONFIG.LineHeight)
 		local rankAlpha = CONFIG.RankAlpha[index] or 0
 		if line.Placed then
 			if line.Rank ~= index then
@@ -150,7 +167,7 @@ local function removeLine(line, pushed)
 	out:Play()
 	if pushed then
 		TweenService:Create(line.Frame, TweenInfo.new(CONFIG.FadeOutTime, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-			Position = UDim2.new(0.5, 0, 0, CONFIG.Top + CONFIG.MaxLines * CONFIG.LineHeight),
+			Position = UDim2.new(0, 0, 0, CONFIG.Top + CONFIG.MaxLines * CONFIG.LineHeight),
 		}):Play()
 	end
 	layout()
@@ -170,11 +187,11 @@ local function makeLine(item, amount)
 	local color = amount > 0 and CONFIG.Added or CONFIG.Removed
 	local frame = new("Frame", {
 		Name = "Line",
-		AnchorPoint = Vector2.new(0.5, 0),
+		AnchorPoint = Vector2.new(feedAnchor.Value, 0),
 		Size = UDim2.fromOffset(0, CONFIG.LineHeight),
 		AutomaticSize = Enum.AutomaticSize.X,
 		BackgroundTransparency = 1,
-	}, stage)
+	}, feedColumn)
 	new("UIListLayout", {
 		FillDirection = Enum.FillDirection.Horizontal,
 		HorizontalAlignment = Enum.HorizontalAlignment.Center,
@@ -263,6 +280,321 @@ end
 
 local feedEvent = new("BindableEvent", { Name = "ItemFeedAdd" }, gui)
 feedEvent.Event:Connect(ItemFeed.Add)
+
+local LOOK = {
+	Yellow = Color3.fromRGB(233, 185, 73),
+	Cream = Color3.fromRGB(237, 232, 220),
+	Fuel = Color3.fromRGB(235, 170, 106),
+	NoFuel = Color3.fromRGB(224, 122, 110),
+	Panel = Color3.fromRGB(16, 21, 19),
+	FillColor = Color3.fromRGB(184, 137, 46),
+	Top = 8,
+	FeedGap = 14,
+}
+
+local function ts(size)
+	return math.floor(size * CONFIG.FontScale + 0.5)
+end
+
+local function lookLabel(parent, size, order)
+	return new("TextLabel", {
+		LayoutOrder = order,
+		Size = UDim2.fromOffset(0, math.floor(size * 1.2 + 0.5)),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundTransparency = 1,
+		FontFace = FONT,
+		TextSize = ts(size),
+		TextColor3 = LOOK.Cream,
+		RichText = true,
+		Text = "",
+	}, parent)
+end
+
+local lookGroup = new("CanvasGroup", {
+	Name = "LookInfo",
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, LOOK.Top),
+	Size = UDim2.fromOffset(0, 0),
+	AutomaticSize = Enum.AutomaticSize.XY,
+	BackgroundTransparency = 1,
+	GroupTransparency = 1,
+	Visible = false,
+}, stage)
+new("UIListLayout", {
+	FillDirection = Enum.FillDirection.Vertical,
+	HorizontalAlignment = Enum.HorizontalAlignment.Center,
+	SortOrder = Enum.SortOrder.LayoutOrder,
+	Padding = UDim.new(0, 4),
+}, lookGroup)
+
+local lookBox = new("Frame", {
+	Name = "Box",
+	LayoutOrder = 1,
+	Size = UDim2.fromOffset(0, 0),
+	AutomaticSize = Enum.AutomaticSize.XY,
+	BackgroundColor3 = LOOK.Panel,
+	BackgroundTransparency = 0.28,
+	BorderSizePixel = 0,
+}, lookGroup)
+local lookContent = new("Frame", {
+	Name = "Content",
+	Size = UDim2.fromOffset(0, 0),
+	AutomaticSize = Enum.AutomaticSize.XY,
+	BackgroundTransparency = 1,
+}, lookBox)
+new("UISizeConstraint", { MinSize = Vector2.new(250, 0) }, lookContent)
+new("UIPadding", {
+	PaddingTop = UDim.new(0, 6),
+	PaddingBottom = UDim.new(0, 7),
+	PaddingLeft = UDim.new(0, 26),
+	PaddingRight = UDim.new(0, 26),
+}, lookContent)
+new("UIListLayout", {
+	FillDirection = Enum.FillDirection.Vertical,
+	HorizontalAlignment = Enum.HorizontalAlignment.Center,
+	SortOrder = Enum.SortOrder.LayoutOrder,
+}, lookContent)
+local lookLine1 = lookLabel(lookContent, 20, 1)
+local lookLine2 = lookLabel(lookContent, 18, 2)
+
+for _, spec in ipairs({ { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 } }) do
+	local bracket = new("Frame", {
+		AnchorPoint = Vector2.new(spec[1], spec[2]),
+		Position = UDim2.new(spec[1], spec[1] == 0 and -1 or 1, spec[2], spec[2] == 0 and -1 or 1),
+		Size = UDim2.fromOffset(10, 10),
+		BackgroundTransparency = 1,
+		ZIndex = 3,
+	}, lookBox)
+	new("Frame", {
+		AnchorPoint = Vector2.new(0, spec[2]),
+		Position = UDim2.fromScale(0, spec[2]),
+		Size = UDim2.new(1, 0, 0, 2),
+		BackgroundColor3 = LOOK.Yellow,
+		BorderSizePixel = 0,
+		ZIndex = 3,
+	}, bracket)
+	new("Frame", {
+		AnchorPoint = Vector2.new(spec[1], 0),
+		Position = UDim2.fromScale(spec[1], 0),
+		Size = UDim2.new(0, 2, 1, 0),
+		BackgroundColor3 = LOOK.Yellow,
+		BorderSizePixel = 0,
+		ZIndex = 3,
+	}, bracket)
+end
+
+local lookStrip = new("Frame", {
+	Name = "RefiningStrip",
+	LayoutOrder = 2,
+	Size = UDim2.fromOffset(200, 24),
+	BackgroundColor3 = LOOK.Panel,
+	BackgroundTransparency = 0.2,
+	BorderSizePixel = 0,
+	Visible = false,
+}, lookGroup)
+local lookFill = new("Frame", {
+	Name = "Fill",
+	Position = UDim2.fromOffset(3, 3),
+	Size = UDim2.new(0, 0, 1, -6),
+	BackgroundColor3 = LOOK.FillColor,
+	BorderSizePixel = 0,
+}, lookStrip)
+local lookStripText = new("TextLabel", {
+	Size = UDim2.fromScale(1, 1),
+	BackgroundTransparency = 1,
+	FontFace = FONT,
+	TextSize = ts(15),
+	TextColor3 = Color3.new(1, 1, 1),
+	TextStrokeColor3 = Color3.new(0, 0, 0),
+	TextStrokeTransparency = 0.35,
+	Text = "",
+	ZIndex = 2,
+}, lookStrip)
+
+local stripAlpha = new("NumberValue", { Value = 0 }, lookStrip)
+stripAlpha.Changed:Connect(function(a)
+	lookStrip.BackgroundTransparency = 1 - 0.8 * a
+	lookFill.BackgroundTransparency = 1 - a
+	lookStripText.TextTransparency = 1 - a
+	lookStripText.TextStrokeTransparency = 1 - 0.65 * a
+end)
+
+local lookState = { Shown = false, Data = nil, SetAt = 0, Strip = false }
+local lookTween, stripTween = nil, nil
+local SLIDE = TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+
+local function placeFeed()
+	if lookState.Shown then
+		local boxWidth = lookBox.AbsoluteSize.X / math.max(stageScale.Scale, 0.01)
+		TweenService:Create(feedColumn, SLIDE, { Position = UDim2.new(0.5, boxWidth / 2 + LOOK.FeedGap, 0, 0) }):Play()
+		TweenService:Create(feedAnchor, SLIDE, { Value = 0 }):Play()
+	else
+		TweenService:Create(feedColumn, SLIDE, { Position = UDim2.new(0.5, 0, 0, 0) }):Play()
+		TweenService:Create(feedAnchor, SLIDE, { Value = 0.5 }):Play()
+	end
+end
+lookBox:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+	if lookState.Shown then
+		placeFeed()
+	end
+end)
+
+local function setStrip(on)
+	if lookState.Strip == on then
+		return
+	end
+	lookState.Strip = on
+	if stripTween then
+		stripTween:Cancel()
+	end
+	if on then
+		lookStrip.Visible = true
+	end
+	local t = TweenService:Create(stripAlpha, TweenInfo.new(0.15, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { Value = on and 1 or 0 })
+	stripTween = t
+	t.Completed:Once(function(state)
+		if state == Enum.PlaybackState.Completed and stripTween == t and not lookState.Strip then
+			lookStrip.Visible = false
+		end
+	end)
+	t:Play()
+end
+
+local function formatTime(seconds)
+	seconds = math.max(0, math.ceil(seconds))
+	return string.format("%d:%02d", math.floor(seconds / 60), seconds % 60)
+end
+
+local function applyLook(data)
+	lookState.Data = data
+	lookState.SetAt = os.clock()
+	local health = math.floor((tonumber(data.Health) or 0) + 0.5)
+	local maxHealth = math.floor((tonumber(data.MaxHealth) or 0) + 0.5)
+	lookLine1.Text = '<font color="#E9B949">' .. tostring(data.Name or "") .. ':</font> ' .. health .. "/" .. maxHealth
+	if data.Fuel ~= nil then
+		lookLine2.Visible = true
+		if data.Fuel > 0 then
+			lookLine2.Text = "Fuel: " .. math.floor(data.Fuel + 0.5)
+			lookLine2.TextColor3 = LOOK.Fuel
+		else
+			lookLine2.Text = "No Fuel"
+			lookLine2.TextColor3 = LOOK.NoFuel
+		end
+	else
+		lookLine2.Visible = false
+	end
+	setStrip(data.IsRefining == true and (data.RefineTotalTime or 0) > 0)
+end
+
+local function ShowLookInfo(data)
+	if type(data) ~= "table" then
+		return
+	end
+	applyLook(data)
+	if lookState.Shown then
+		return
+	end
+	lookState.Shown = true
+	if lookTween then
+		lookTween:Cancel()
+	end
+	lookGroup.Visible = true
+	lookTween = TweenService:Create(lookGroup, TweenInfo.new(0.2, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { GroupTransparency = 0 })
+	lookTween:Play()
+	task.defer(placeFeed)
+end
+
+local function UpdateLookInfo(data)
+	if type(data) == "table" and lookState.Shown then
+		applyLook(data)
+	end
+end
+
+local function HideLookInfo()
+	if not lookState.Shown then
+		return
+	end
+	lookState.Shown = false
+	if lookTween then
+		lookTween:Cancel()
+	end
+	local t = TweenService:Create(lookGroup, TweenInfo.new(0.2, Enum.EasingStyle.Sine, Enum.EasingDirection.In), { GroupTransparency = 1 })
+	lookTween = t
+	t.Completed:Once(function(state)
+		if state == Enum.PlaybackState.Completed and lookTween == t and not lookState.Shown then
+			lookGroup.Visible = false
+		end
+	end)
+	t:Play()
+	placeFeed()
+end
+
+RunService.RenderStepped:Connect(function()
+	local data = lookState.Data
+	if not (lookState.Shown and data and data.IsRefining) then
+		return
+	end
+	local total = math.max(tonumber(data.RefineTotalTime) or 1, 0.01)
+	local left = (tonumber(data.RefineTimeLeft) or 0) - (os.clock() - lookState.SetAt)
+	if data.TestLoop and left <= 0 then
+		data.RefineTimeLeft = total
+		lookState.SetAt = os.clock()
+		left = total
+	end
+	left = math.clamp(left, 0, total)
+	local fraction = 1 - left / total
+	lookFill.Size = UDim2.new(fraction, -6 * fraction, 1, -6)
+	lookStripText.Text = "Refining... (" .. formatTime(left) .. ")"
+end)
+
+for name, fn in pairs({ ShowLookInfo = ShowLookInfo, UpdateLookInfo = UpdateLookInfo, HideLookInfo = HideLookInfo }) do
+	new("BindableEvent", { Name = name }, gui).Event:Connect(fn)
+end
+
+if SHOW_LOOK_TEST then
+	local panel = new("Frame", {
+		Name = "LookTestButtons",
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 94, 0.5, 0),
+		Size = UDim2.fromOffset(110, 174),
+		BackgroundTransparency = 1,
+	}, stage)
+	new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }, panel)
+	local tests = {
+		{ "Refining", { Name = "Refining Forge", Health = 2500, MaxHealth = 2500, Fuel = 14, IsRefining = true, RefineTimeLeft = 12, RefineTotalTime = 12, TestLoop = true } },
+		{ "Lit", { Name = "Refining Forge", Health = 2500, MaxHealth = 2500, Fuel = 14, IsRefining = false } },
+		{ "No Fuel", { Name = "Refining Forge", Health = 1800, MaxHealth = 2500, Fuel = 0, IsRefining = false } },
+		{ "Chest", { Name = "Small Storage", Health = 1500, MaxHealth = 1500, IsRefining = false } },
+		{ "Hide", nil },
+	}
+	for order, test in ipairs(tests) do
+		local button = new("TextButton", {
+			Name = test[1],
+			LayoutOrder = order,
+			Size = UDim2.fromOffset(110, 30),
+			BackgroundColor3 = LOOK.Panel,
+			BackgroundTransparency = 0.4,
+			AutoButtonColor = false,
+			FontFace = FONT,
+			TextSize = 20,
+			TextColor3 = LOOK.Cream,
+			Text = test[1],
+		}, panel)
+		new("UICorner", { CornerRadius = UDim.new(0, 8) }, button)
+		button.Activated:Connect(function()
+			if test[2] then
+				local data = table.clone(test[2])
+				if lookState.Shown then
+					UpdateLookInfo(data)
+				else
+					ShowLookInfo(data)
+				end
+			else
+				HideLookInfo()
+			end
+		end)
+	end
+end
 
 if SHOW_TEST_BUTTONS then
 	local testButtons = new("Frame", {

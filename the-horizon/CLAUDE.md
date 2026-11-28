@@ -48,6 +48,15 @@ designed vs. actually working and the rules for working on this project.
   `PlayerGui.HorizonItemFeed.ItemFeedAdd:Fire(itemName, amount)` (amount < 0 = removed). The inventory should call it wherever items are added/removed (addItem/removeItem/drop etc.).
 - `SHOW_TEST_BUTTONS = true` shows a Frame "TestButtons" (+ Item / - Item) on the left middle. Icons: the user supplies their own IDs in CONFIG.Icons. Do NOT make icons for the user unless asked.
 
+## Look-at info box (inside the item feed script)
+- Lives in `HorizonItemFeed.client.lua` (so the feed can slide next to it). Reference: done.png + `design/Horizon_LookAt_Info.html`.
+  CanvasGroup "LookInfo" top-centre (8px), box rgb 16,21,19 @ 0.72, padding 6/7/26/26, min width 250 (grows), 4 yellow corner brackets, line 1 "Name:" yellow + health cream (20),
+  line 2 fuel (18): "Fuel: N" #EBAA6A or "No Fuel" #E07A6E, hidden for storage. Refining strip 200x24 (4px under), fill #B8892E inset 3px, smooth per-frame fill, "Refining... (0:12)" white + stroke.
+- Fades: group 0.2s, strip 0.15s. Feed: when the box shows, the feed column slides to box right edge + 14 (measured from the box AbsoluteSize, re-measured when it changes) and lines anchor left; slides back to centre when hidden (0.25s Quad Out). Feed CONFIG unchanged.
+- API (no comments allowed): BindableEvents in PlayerGui.HorizonItemFeed: `ShowLookInfo:Fire(data)`, `UpdateLookInfo:Fire(data)`, `HideLookInfo:Fire()`;
+  data = { Name, Health, MaxHealth, Fuel (nil = no fuel line), IsRefining, RefineTimeLeft, RefineTotalTime }. The strip counts down locally from the last update.
+- `SHOW_LOOK_TEST = true`: 5 test buttons (Refining 12s loop / Lit / No Fuel / Chest / Hide) next to the feed test buttons (toggle, not Studio-only, because the user tests in an in-game runner).
+
 ## Storage / chests (UI only, separate LocalScript)
 - `roblox/HorizonStorageUI.client.lua` (LocalScript, StarterPlayerScripts) + `roblox/ChestModule.module.lua` (ModuleScript named `ChestModule` INSIDE it).
   Built from a copy of the inventory script: inventory panel unchanged, crafting removed, right panel = storage (same width as the inventory panel, like the user's mockup).
