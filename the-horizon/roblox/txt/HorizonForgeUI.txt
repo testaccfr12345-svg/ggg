@@ -599,8 +599,34 @@ local function formatTime(seconds)
 	return string.format("%d:%02d", math.floor(seconds / 60), seconds % 60)
 end
 
+local statusShown = nil
+local statusTween = nil
+local function showStatus(on)
+	if statusShown == on then
+		return
+	end
+	statusShown = on
+	if statusTween then
+		statusTween:Cancel()
+		statusTween = nil
+	end
+	if not (isOpen and panels.Visible) then
+		forgeStatus.Visible = on
+		forgeStatus.TextTransparency = on and 0 or 1
+		return
+	end
+	forgeStatus.Visible = true
+	local t = tween(forgeStatus, 0.35, { TextTransparency = on and 0 or 1 }, Enum.EasingStyle.Sine, on and Enum.EasingDirection.Out or Enum.EasingDirection.In)
+	statusTween = t
+	t.Completed:Once(function(state)
+		if state == Enum.PlaybackState.Completed and statusTween == t and not statusShown then
+			forgeStatus.Visible = false
+		end
+	end)
+end
+
 local function refreshForgeState()
-	forgeStatus.Visible = forge.Burning
+	showStatus(forge.Burning)
 	setStatusText("Refining... (" .. formatTime(forge.TimeLeft) .. ")")
 	local can = forge.HasFuel or forge.Burning
 	fireButton.Active = can
