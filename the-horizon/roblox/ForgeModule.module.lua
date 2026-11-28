@@ -665,6 +665,234 @@ function Motion:iconMaker(textFn)
 	return itemIcon
 end
 
+function Motion:buildPanels(d)
+	local CONFIG = self.CONFIG
+	local EQUIP_LAYOUT = {
+		Helmet = { 47, 30, 57, 25 },
+		Chest = { 42, 26, 57, 24 },
+		Legs = { 42, 27, 55, 24 },
+		Boots = { 40, 26, 57, 24 },
+		Gloves = { 41, 27, 57, 24 },
+	}
+	local equipSlots = {}
+	for index, slotName in ipairs({ "Helmet", "Chest", "Legs", "Boots", "Gloves" }) do
+		local layout = EQUIP_LAYOUT[slotName]
+		local faded = nil
+		local slot = d.textButton(d.invPanel, {
+			Name = slotName .. "Slot",
+			Position = UDim2.new((index - 1) / 5, 20 - (index - 1) * 6.4, 0, 92),
+			Size = UDim2.new(1 / 5, -14.4, 0, 72),
+			BackgroundColor3 = Color3.new(1, 1, 1),
+			BackgroundTransparency = 0.96,
+		})
+		d.corner(slot, 10)
+		local ring = new("Frame", { Position = UDim2.fromOffset(1, 1), Size = UDim2.new(1, -2, 1, -2), BackgroundTransparency = 1 }, slot)
+		d.corner(ring, 9)
+		d.stroke(ring, CONFIG.Text, 1, 0.88)
+		local hoverRing = new("Frame", { Position = UDim2.fromOffset(2, 2), Size = UDim2.new(1, -4, 1, -4), BackgroundTransparency = 1 }, slot)
+		d.corner(hoverRing, 8)
+		local hoverStroke = d.stroke(hoverRing, CONFIG.Accent, 2, 1)
+		local image = CONFIG.EquipmentIcons[slotName]
+		if image and image ~= "" then
+			faded = new("ImageLabel", {
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.new(0.5, 0, 0, layout[2]),
+				Size = UDim2.fromOffset(layout[1], layout[1]),
+				BackgroundTransparency = 1,
+				Image = image,
+				ImageTransparency = 0.45,
+			}, slot)
+		end
+		local wornIcon = d.itemIcon(slot, layout[1], UDim2.new(0.5, 0, 0, layout[2]))
+		wornIcon.Set(nil)
+		equipSlots[slotName] = { Button = slot, Faded = faded, WornIcon = wornIcon, HoverStroke = hoverStroke }
+		d.text(slot, {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.new(0.5, 0, 0, layout[3]),
+			Size = UDim2.new(1, -8, 0, 18),
+			Text = slotName,
+			TextSize = layout[4] / CONFIG.FontScale,
+			TextTransparency = 0.45,
+			TextXAlignment = Enum.TextXAlignment.Center,
+		})
+	end
+
+	d.text(d.invPanel, { Position = UDim2.fromOffset(20, 177), Size = UDim2.fromOffset(150, 24), Text = "Backpack", TextSize = 30 / CONFIG.FontScale, TextTransparency = 0.3 })
+	local invInfo = d.text(d.invPanel, {
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -20, 0, 178),
+		Size = UDim2.fromOffset(274, 24),
+		TextSize = 27 / CONFIG.FontScale,
+		TextXAlignment = Enum.TextXAlignment.Right,
+		Text = "",
+	})
+
+
+	local function makeSlotHolder(parent, name, props)
+		local holder = new("Frame", { Name = name .. "Holder", BackgroundTransparency = 1 }, parent)
+		for key, value in pairs(props) do
+			holder[key] = value
+		end
+		local button = d.textButton(holder, {
+			Name = name,
+			Size = UDim2.fromScale(1, 1),
+			BorderSizePixel = 0,
+		})
+		return holder, button
+	end
+
+	local backpackSlots = {}
+	local BACKPACK_SLOT_H = (560 - 208 - 3 * 8) / 4
+	for index = 1, CONFIG.BackpackSlots do
+		local column = (index - 1) % 6
+		local row = math.floor((index - 1) / 6)
+		local holder, slot = makeSlotHolder(d.invPanel, "Slot" .. index, {
+			Position = UDim2.new(column / 6, 20 - column * 16 / 3, 0, 208 + row * (BACKPACK_SLOT_H + 8)),
+			Size = UDim2.new(1 / 6, -40 / 3, 0, BACKPACK_SLOT_H),
+		})
+		slot.BackgroundColor3 = Color3.new(1, 1, 1)
+		slot.BackgroundTransparency = 0.93
+		d.corner(slot, 8)
+		local ring = new("Frame", { Position = UDim2.fromOffset(2, 2), Size = UDim2.new(1, -4, 1, -4), BackgroundTransparency = 1 }, slot)
+		d.corner(ring, 6)
+		local outline = d.stroke(ring, CONFIG.Accent, 2, 1)
+		local icon = d.itemIcon(slot, 52, UDim2.fromScale(0.5, 0.5))
+		local count = d.text(slot, {
+			AnchorPoint = Vector2.new(1, 1),
+			Position = UDim2.new(1, -7, 1, -6),
+			Size = UDim2.fromOffset(40, 18),
+			TextSize = 26 / CONFIG.FontScale,
+			TextXAlignment = Enum.TextXAlignment.Right,
+			ZIndex = 2,
+		})
+		local bar = d.makeBar(slot)
+		backpackSlots[index] = { Holder = holder, Button = slot, Stroke = outline, Icon = icon, Count = count, Bar = bar }
+	end
+
+	local storagePanel = d.panel(d.panels, "ForgePanel", d.INV_W + d.PANEL_GAP, 0, d.STORAGE_W, 560)
+	storagePanel.Active = true
+	for _, child in ipairs(d.invPanel:GetChildren()) do
+		if child:IsA("TextLabel") and child.Text == "Inventory" then
+			local forgeTitle = child:Clone()
+			forgeTitle.Name = "ForgeTitle"
+			forgeTitle.Text = CONFIG.ForgeTitle
+			forgeTitle.TextSize = 42
+			forgeTitle.Parent = storagePanel
+			break
+		end
+	end
+
+	local forgeStatus = d.text(storagePanel, {
+		Name = "RefiningStatus",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 389),
+		Size = UDim2.new(1, -40, 0, 32),
+		TextSize = 40 / CONFIG.FontScale,
+		TextColor3 = CONFIG.Accent,
+		TextXAlignment = Enum.TextXAlignment.Center,
+		Visible = false,
+	})
+	for _, child in ipairs(d.invPanel:GetChildren()) do
+		if child:IsA("TextLabel") and child.Text == "Backpack" then
+			local itemsLabel = child:Clone()
+			itemsLabel.Name = "ItemsLabel"
+			itemsLabel.Text = "Items"
+			itemsLabel.Position = UDim2.fromOffset(20, 63)
+			itemsLabel.Parent = storagePanel
+			break
+		end
+	end
+	local storageCount = d.text(storagePanel, {
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -21, 0, 63),
+		Size = UDim2.fromOffset(120, 24),
+		TextSize = 32 / CONFIG.FontScale,
+		TextTransparency = 0.3,
+		TextXAlignment = Enum.TextXAlignment.Right,
+	})
+
+	local closeButton = d.textButton(storagePanel, {
+		Name = "Close",
+		Position = UDim2.new(1, -54, 0, 12),
+		Size = UDim2.fromOffset(41, 41),
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		BackgroundTransparency = 0.93,
+	})
+	d.corner(closeButton, 18)
+	for _, rotation in ipairs({ 45, -45 }) do
+		local line = new("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromOffset(3, 16),
+			Rotation = rotation,
+			BackgroundColor3 = CONFIG.Text,
+			BorderSizePixel = 0,
+		}, closeButton)
+		d.corner(line, 2)
+	end
+
+	local GRID_TOP = 92
+	local BUTTON_Y = 560 + d.INV_EXTRA_H - 20 - 52
+
+	local storageSlots = {}
+	for index = 1, CONFIG.ForgeSlots do
+		local holder, slot = makeSlotHolder(storagePanel, "Forge" .. index, {
+			Size = UDim2.new(1 / 6, -40 / 3, 0, BACKPACK_SLOT_H),
+		})
+		slot.BackgroundColor3 = Color3.new(1, 1, 1)
+		slot.BackgroundTransparency = 0.93
+		d.corner(slot, 8)
+		local ring = new("Frame", { Position = UDim2.fromOffset(2, 2), Size = UDim2.new(1, -4, 1, -4), BackgroundTransparency = 1 }, slot)
+		d.corner(ring, 6)
+		local outline = d.stroke(ring, CONFIG.Accent, 2, 1)
+		local icon = d.itemIcon(slot, 52, UDim2.fromScale(0.5, 0.5))
+		local count = d.text(slot, {
+			AnchorPoint = Vector2.new(1, 1),
+			Position = UDim2.new(1, -7, 1, -6),
+			Size = UDim2.fromOffset(40, 18),
+			TextSize = 26 / CONFIG.FontScale,
+			TextXAlignment = Enum.TextXAlignment.Right,
+			ZIndex = 2,
+		})
+		local bar = d.makeBar(slot)
+		storageSlots[index] = { Holder = holder, Button = slot, Stroke = outline, Icon = icon, Count = count, Bar = bar }
+	end
+
+	d.text(storagePanel, {
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 0, 477),
+		Size = UDim2.new(1, -40, 0, 44),
+		Text = "Requires fuel to activate. Put unrefined resources in this to refine them.",
+		TextSize = 28 / CONFIG.FontScale,
+		TextTransparency = 0.4,
+		TextWrapped = true,
+		TextXAlignment = Enum.TextXAlignment.Center,
+		TextYAlignment = Enum.TextYAlignment.Bottom,
+	})
+
+	local fireButton = d.textButton(storagePanel, {
+		Name = "Fire",
+		Position = UDim2.fromOffset(20, BUTTON_Y),
+		Size = UDim2.new(0.5, -26, 0, 52),
+		BackgroundColor3 = CONFIG.Accent,
+		TextColor3 = CONFIG.DarkText,
+		TextSize = 32,
+		Text = "Light fire",
+	})
+	d.corner(fireButton, 12)
+	local takeAllButton = d.textButton(storagePanel, {
+		Name = "TakeAll",
+		Position = UDim2.new(0.5, 6, 0, BUTTON_Y),
+		Size = UDim2.new(0.5, -26, 0, 52),
+		BackgroundColor3 = CONFIG.Accent,
+		TextColor3 = CONFIG.DarkText,
+		TextSize = 32,
+		Text = "Take all",
+	})
+	d.corner(takeAllButton, 12)
+	return { equipSlots = equipSlots, invInfo = invInfo, backpackSlots = backpackSlots, BACKPACK_SLOT_H = BACKPACK_SLOT_H, storagePanel = storagePanel, forgeStatus = forgeStatus, storageCount = storageCount, closeButton = closeButton, GRID_TOP = GRID_TOP, storageSlots = storageSlots, fireButton = fireButton, takeAllButton = takeAllButton }
+end
+
 function Motion:attachPC(api)
 	local UserInputService = game:GetService("UserInputService")
 	local RunService = game:GetService("RunService")
