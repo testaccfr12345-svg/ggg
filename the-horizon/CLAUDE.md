@@ -68,7 +68,7 @@ designed vs. actually working and the rules for working on this project.
 - Hooks (no comments allowed): `ForgeHooks.OpenForge(forgeId)`, `MoveToForge(slot, amount)`, `TakeFromForge(slot, amount)`, `TakeAll()`, `LightFire()`, `PutOutFire()` (all empty);
   BindableEvents in PlayerGui.HorizonForgeUI: `OpenForge:Fire(forgeId)`, `CloseForge:Fire()` (walking away), `SetForgeState:Fire({ Items = {[slot]={id,n}}, HasFuel, Burning, TimeLeft })`.
 - Tuner: `ForgeTuner` ModuleScript (old UI tuner + optional 4th arg `root`) inside the forge script, `CONFIG.Tuner = true`; it can only pick things inside the forge panel (user: forge side only). HZT values from it apply to the forge panel only.
-  Applied HZT#2: Close (1,-54,0,12) 41x41; ForgeTitle TextSize 42; count (1,-21,0,63) T32; help text (0.5,0,0,477) T28. Status "Refining..." = label "RefiningStatus", centred horizontally at y 389, TextSize 40 (user HZT). Forge has 18 slots (user). "Items" label = clone of the Backpack label at (20,63).
+  Applied HZT#2: Close (1,-54,0,12) 41x41; ForgeTitle TextSize 42; count (1,-21,0,63) T32; help text (0.5,0,0,477) T28. Status "Refining..." = label "RefiningStatus", centred horizontally at y 389, TextSize 40 (user HZT). Forge has 18 slots (user). When the timer hits 0 it plays rbxassetid://100545760361878 (only if the forge UI is open); each seconds change / restart does a quick 0.25s fade-in of the status text. Forge script ~48.3k raw: near the limit, move more into ForgeModule before adding much. "Items" label = clone of the Backpack label at (20,63).
 - Test mode (`SHOW_TEST_BUTTONS = true`): "Forge" button opens it with demo items; planks count as fuel; Light fire runs a fake 16s countdown display.
 
 ## Decisions the user made (keep these)

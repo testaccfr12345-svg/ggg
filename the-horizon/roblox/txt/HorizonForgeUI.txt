@@ -57,6 +57,7 @@ local CONFIG = {
 	ForgeTitle = "Refining Forge",
 	TestFuelItems = { planks = true },
 	TestBurnTime = 16,
+	DoneSound = "rbxassetid://100545760361878",
 	DesignWidth = 1280,
 	DesignHeight = 720,
 }
@@ -797,6 +798,22 @@ local function updateHints()
 	invInfo.TextTransparency = fromBackpack and 0 or 0.3
 end
 
+local statusTween = nil
+local function setStatusText(value)
+	if forgeStatus.Text == value then
+		return
+	end
+	local changed = forgeStatus.Text ~= ""
+	forgeStatus.Text = value
+	if changed and forgeStatus.Visible and isOpen then
+		if statusTween then
+			statusTween:Cancel()
+		end
+		forgeStatus.TextTransparency = 0.45
+		statusTween = tween(forgeStatus, 0.25, { TextTransparency = 0 }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+	end
+end
+
 local function formatTime(seconds)
 	seconds = math.max(0, math.ceil(seconds))
 	return string.format("%d:%02d", math.floor(seconds / 60), seconds % 60)
@@ -804,7 +821,7 @@ end
 
 local function refreshForgeState()
 	forgeStatus.Visible = forge.Burning
-	forgeStatus.Text = "Refining... (" .. formatTime(forge.TimeLeft) .. ")"
+	setStatusText("Refining... (" .. formatTime(forge.TimeLeft) .. ")")
 	local can = forge.HasFuel or forge.Burning
 	fireButton.Active = can
 	fireButton.Text = forge.Burning and "Put out fire" or (forge.HasFuel and "Light fire" or "No fuel")
@@ -1645,14 +1662,21 @@ connect(UserInputService.InputBegan, function(input)
 	end
 end)
 
+local doneSound = new("Sound", { Name = "RefineDone", SoundId = CONFIG.DoneSound }, gui)
 connect(RunService.Heartbeat, function(dt)
-	if SHOW_TEST_BUTTONS and forge.Burning then
+	if forge.Burning and forge.TimeLeft > 0 then
 		forge.TimeLeft -= dt
 		if forge.TimeLeft <= 0 then
-			forge.TimeLeft = CONFIG.TestBurnTime
+			forge.TimeLeft = 0
+			if isOpen then
+				doneSound:Play()
+			end
+			if SHOW_TEST_BUTTONS then
+				forge.TimeLeft = CONFIG.TestBurnTime
+			end
 		end
 		if isOpen then
-			forgeStatus.Text = "Refining... (" .. formatTime(forge.TimeLeft) .. ")"
+			setStatusText("Refining... (" .. formatTime(forge.TimeLeft) .. ")")
 		end
 	end
 end)
