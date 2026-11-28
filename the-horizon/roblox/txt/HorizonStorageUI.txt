@@ -508,8 +508,8 @@ storagePanel.Active = true
 local storageTitle = text(storagePanel, { Position = UDim2.fromOffset(20, 11), Size = UDim2.fromOffset(300, 32), Text = "Small Storage", TextSize = 40 / CONFIG.FontScale })
 local storageCount = text(storagePanel, {
 	AnchorPoint = Vector2.new(1, 0),
-	Position = UDim2.new(1, -74, 0, 10),
-	Size = UDim2.fromOffset(120, 32),
+	Position = UDim2.new(1, -21, 0, 63),
+	Size = UDim2.fromOffset(120, 24),
 	TextSize = 32 / CONFIG.FontScale,
 	TextTransparency = 0.3,
 	TextXAlignment = Enum.TextXAlignment.Right,
@@ -517,7 +517,7 @@ local storageCount = text(storagePanel, {
 
 local closeButton = textButton(storagePanel, {
 	Name = "Close",
-	Position = UDim2.new(1, -61, 0, 7),
+	Position = UDim2.new(1, -54, 0, 12),
 	Size = UDim2.fromOffset(41, 41),
 	BackgroundColor3 = Color3.new(1, 1, 1),
 	BackgroundTransparency = 0.93,
@@ -527,7 +527,7 @@ for _, rotation in ipairs({ 45, -45 }) do
 	local line = new("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(3, 17),
+		Size = UDim2.fromOffset(3, 16),
 		Rotation = rotation,
 		BackgroundColor3 = CONFIG.Text,
 		BorderSizePixel = 0,
@@ -536,14 +536,6 @@ for _, rotation in ipairs({ 45, -45 }) do
 end
 
 text(storagePanel, { Position = UDim2.fromOffset(20, 63), Size = UDim2.fromOffset(200, 24), Text = "Storage", TextSize = 28 / CONFIG.FontScale, TextTransparency = 0.3 })
-local storageInfo = text(storagePanel, {
-	AnchorPoint = Vector2.new(1, 0),
-	Position = UDim2.new(1, -20, 0, 64),
-	Size = UDim2.fromOffset(274, 24),
-	TextSize = 27 / CONFIG.FontScale,
-	TextXAlignment = Enum.TextXAlignment.Right,
-	Text = "",
-})
 
 local GRID_TOP = 92
 local BUTTON_Y = 560 + INV_EXTRA_H - 20 - 52
@@ -951,11 +943,8 @@ local function updateHints()
 	local header = headerText()
 	local verb = isTouchInput() and "Tap" or "Click"
 	local fromBackpack = header ~= "" and area == "bp"
-	local fromStorage = header ~= "" and area == "st"
 	invInfo.Text = fromBackpack and header or (verb .. " an item to store it")
 	invInfo.TextTransparency = fromBackpack and 0 or 0.3
-	storageInfo.Text = fromStorage and header or (verb .. " an item to take it")
-	storageInfo.TextTransparency = fromStorage and 0 or 0.3
 end
 
 local function refreshStorage()
