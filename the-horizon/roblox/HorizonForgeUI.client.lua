@@ -52,7 +52,7 @@ local CONFIG = {
 		Boots = "rbxassetid://104349095380038",
 	},
 
-	ForgeSlots = 16,
+	ForgeSlots = 18,
 	DoubleTapTime = 0.35,
 	ForgeTitle = "Refining Forge",
 	TestFuelItems = { planks = true },
@@ -453,13 +453,12 @@ end
 
 local forgeStatus = text(storagePanel, {
 	Name = "RefiningStatus",
-	AnchorPoint = Vector2.new(1, 0),
-	Position = UDim2.new(1, -66, 0, 10),
-	Size = UDim2.fromOffset(0, 32),
-	AutomaticSize = Enum.AutomaticSize.X,
-	TextSize = 30 / CONFIG.FontScale,
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, 389),
+	Size = UDim2.new(1, -40, 0, 32),
+	TextSize = 40 / CONFIG.FontScale,
 	TextColor3 = CONFIG.Accent,
-	TextXAlignment = Enum.TextXAlignment.Right,
+	TextXAlignment = Enum.TextXAlignment.Center,
 	Visible = false,
 })
 for _, child in ipairs(invPanel:GetChildren()) do
