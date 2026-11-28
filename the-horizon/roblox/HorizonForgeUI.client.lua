@@ -22,7 +22,6 @@ local SHOW_TEST_BUTTONS = true
 
 local CONFIG = {
 	ToggleKey = Enum.KeyCode.Tab,
-	Tuner = true,
 	Accent = Color3.fromRGB(233, 185, 73),
 	Text = Color3.fromRGB(237, 232, 220),
 	DarkText = Color3.fromRGB(27, 26, 20),
@@ -798,20 +797,8 @@ local function updateHints()
 	invInfo.TextTransparency = fromBackpack and 0 or 0.3
 end
 
-local statusTween = nil
 local function setStatusText(value)
-	if forgeStatus.Text == value then
-		return
-	end
-	local changed = forgeStatus.Text ~= ""
 	forgeStatus.Text = value
-	if changed and forgeStatus.Visible and isOpen then
-		if statusTween then
-			statusTween:Cancel()
-		end
-		forgeStatus.TextTransparency = 0.45
-		statusTween = tween(forgeStatus, 0.25, { TextTransparency = 0 }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
-	end
 end
 
 local function formatTime(seconds)
@@ -1663,6 +1650,9 @@ connect(UserInputService.InputBegan, function(input)
 end)
 
 local doneSound = new("Sound", { Name = "RefineDone", SoundId = CONFIG.DoneSound }, gui)
+local shownTime = new("NumberValue", { Value = 0 }, gui)
+local countUntil = 0
+local lastTime = 0
 connect(RunService.Heartbeat, function(dt)
 	if forge.Burning and forge.TimeLeft > 0 then
 		forge.TimeLeft -= dt
@@ -1675,9 +1665,18 @@ connect(RunService.Heartbeat, function(dt)
 				forge.TimeLeft = CONFIG.TestBurnTime
 			end
 		end
-		if isOpen then
-			setStatusText("Refining... (" .. formatTime(forge.TimeLeft) .. ")")
-		end
+	end
+	if forge.TimeLeft > lastTime + 1 and isOpen then
+		countUntil = os.clock() + 0.4
+		shownTime.Value = math.min(lastTime, forge.TimeLeft)
+		tween(shownTime, 0.4, { Value = forge.TimeLeft }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	end
+	lastTime = forge.TimeLeft
+	if os.clock() >= countUntil then
+		shownTime.Value = forge.TimeLeft
+	end
+	if isOpen and forge.Burning then
+		setStatusText("Refining... (" .. formatTime(shownTime.Value) .. ")")
 	end
 end)
 
@@ -1739,10 +1738,3 @@ isOpen = true
 setOpen(false)
 panels.Visible = false
 dim.Visible = false
-
-if CONFIG.Tuner then
-	local tunerModule = script:FindFirstChild("ForgeTuner")
-	if tunerModule then
-		require(tunerModule)(gui, CONFIG, ITEMS, storagePanel)
-	end
-end
