@@ -531,7 +531,7 @@ local function HideLookInfo()
 	if lookTween then
 		lookTween:Cancel()
 	end
-	local t = TweenService:Create(lookAlpha, TweenInfo.new(0.15, Enum.EasingStyle.Sine, Enum.EasingDirection.In), { Value = 0 })
+	local t = TweenService:Create(lookAlpha, TweenInfo.new(0.11, Enum.EasingStyle.Sine, Enum.EasingDirection.In), { Value = 0 })
 	lookTween = t
 	t.Completed:Once(function(state)
 		if state == Enum.PlaybackState.Completed and lookTween == t and not lookState.Shown then
