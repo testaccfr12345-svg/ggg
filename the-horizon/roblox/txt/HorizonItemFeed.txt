@@ -345,8 +345,8 @@ local lookContent = new("Frame", {
 new("UIPadding", {
 	PaddingTop = UDim.new(0, 6),
 	PaddingBottom = UDim.new(0, 7),
-	PaddingLeft = UDim.new(0, 18),
-	PaddingRight = UDim.new(0, 18),
+	PaddingLeft = UDim.new(0, 20),
+	PaddingRight = UDim.new(0, 20),
 }, lookContent)
 new("UIListLayout", {
 	FillDirection = Enum.FillDirection.Vertical,
@@ -359,7 +359,7 @@ local lookLine2 = lookLabel(lookContent, 18, 2)
 for _, spec in ipairs({ { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 } }) do
 	local bracket = new("Frame", {
 		AnchorPoint = Vector2.new(spec[1], spec[2]),
-		Position = UDim2.new(spec[1], spec[1] == 0 and -1 or 1, spec[2], spec[2] == 0 and -1 or 1),
+		Position = UDim2.fromScale(spec[1], spec[2]),
 		Size = UDim2.fromOffset(10, 10),
 		BackgroundTransparency = 1,
 		ZIndex = 3,

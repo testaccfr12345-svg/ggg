@@ -50,7 +50,7 @@ designed vs. actually working and the rules for working on this project.
 
 ## Look-at info box (inside the item feed script)
 - Lives in `HorizonItemFeed.client.lua` (so the feed can slide next to it). Reference: done.png + `design/Horizon_LookAt_Info.html`.
-  CanvasGroup "LookInfo" top-centre (8px), box rgb 16,21,19 @ 0.72, padding 6/7/18/18, NO min width: hugs the text (user: gap was too big), 4 yellow corner brackets, line 1 "Name:" yellow + health cream (20),
+  CanvasGroup "LookInfo" top-centre (8px), box rgb 16,21,19 @ 0.72, padding 6/7/20/20, NO min width: hugs the text (user: gap was too big), 4 yellow corner brackets exactly on the corners (inside the box, offset 0, so the CanvasGroup does not clip them), line 1 "Name:" yellow + health cream (20),
   line 2 fuel (18): "Fuel: N" #EBAA6A or "No Fuel" #E07A6E, hidden for storage. Refining strip 200x24 (4px under), fill #B8892E inset 3px, smooth per-frame fill, "Refining... (0:12)" white + stroke.
 - Fades: group in 0.15s (LOOK_DELAY 0.05s, checks every 0.03s; user wanted it fast but not a hard pop), out 0.2s, strip 0.15s. Feed: when the box shows, the feed column slides to box right edge + 14 (measured from the box AbsoluteSize, re-measured when it changes) and lines anchor left; slides back to centre when hidden (0.25s Quad Out). Feed CONFIG unchanged.
 - API (no comments allowed): BindableEvents in PlayerGui.HorizonItemFeed: `ShowLookInfo:Fire(data)`, `UpdateLookInfo:Fire(data)`, `HideLookInfo:Fire()`;
