@@ -300,7 +300,8 @@ local LOOK = {
 	StripWidth = 148,
 	StripHeight = 20,
 	StripTextSize = 12,
-	FillGap = 2,
+	FillGap = 1,
+	RestartBlink = 0.13,
 }
 
 local function ts(size)
@@ -379,11 +380,16 @@ local lookStrip = new("Frame", {
 	BorderSizePixel = 0,
 	Visible = false,
 }, lookGroup)
+local lookTrack = new("Frame", {
+	Name = "Track",
+	BackgroundTransparency = 1,
+}, lookStrip)
 local lookFill = new("Frame", {
 	Name = "Fill",
+	Size = UDim2.fromScale(0, 1),
 	BackgroundColor3 = LOOK.FillColor,
 	BorderSizePixel = 0,
-}, lookStrip)
+}, lookTrack)
 local stripTextHolder = new("Frame", {
 	AnchorPoint = Vector2.new(0.5, 0.5),
 	Position = UDim2.fromScale(0.5, 0.5),
@@ -404,17 +410,9 @@ local lookStripText = new("TextLabel", {
 }, stripTextHolder)
 
 local lookDesign = { W = 200, H = 37 }
-local lookPx = { StripW = 0, StripH = 0, Gap = 1 }
-local lookFraction = 0
 
 local function px(value)
 	return math.floor(value + 0.5)
-end
-
-local function placeLookFill()
-	local inner = lookPx.StripW - lookPx.Gap * 2
-	lookFill.Position = UDim2.fromOffset(lookPx.Gap, lookPx.Gap)
-	lookFill.Size = UDim2.fromOffset(px(inner * lookFraction), lookPx.StripH - lookPx.Gap * 2)
 end
 
 local function layoutLook()
@@ -445,10 +443,9 @@ local function layoutLook()
 	lookStrip.Position = UDim2.fromOffset((w - stripW) / 2, stripY)
 	lookStrip.Size = UDim2.fromOffset(stripW, stripH)
 	stripTextScale.Scale = sc
-	lookPx.StripW = stripW
-	lookPx.StripH = stripH
-	lookPx.Gap = math.max(1, px(LOOK.FillGap * sc))
-	placeLookFill()
+	local gap = math.max(1, px(LOOK.FillGap * sc))
+	lookTrack.Position = UDim2.fromOffset(gap, gap)
+	lookTrack.Size = UDim2.fromOffset(stripW - gap * 2, stripH - gap * 2)
 end
 stageScale:GetPropertyChangedSignal("Scale"):Connect(layoutLook)
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutLook)
@@ -483,7 +480,7 @@ stripAlpha.Changed:Connect(applyLookAlpha)
 lookAlpha.Changed:Connect(applyLookAlpha)
 applyLookAlpha()
 
-local lookState = { Shown = false, Data = nil, SetAt = 0, Strip = false }
+local lookState = { Shown = false, Data = nil, SetAt = 0, Strip = false, BlinkUntil = 0, Blinking = false }
 local lookTween, stripTween = nil, nil
 local SLIDE = TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 
@@ -511,7 +508,7 @@ local function setStrip(on)
 	if stripTween then
 		stripTween:Cancel()
 	end
-	if on then
+	if on and not lookState.Blinking then
 		lookStrip.Visible = true
 	end
 	local t = TweenService:Create(stripAlpha, TweenInfo.new(0.15, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { Value = on and 1 or 0 })
@@ -525,11 +522,27 @@ local function setStrip(on)
 end
 
 local function formatTime(seconds)
-	seconds = math.max(0, math.ceil(seconds))
+	seconds = math.max(0, math.floor(seconds))
 	return string.format("%d:%02d", math.floor(seconds / 60), seconds % 60)
 end
 
+local function lookTimeLeft(data, at)
+	return (tonumber(data.RefineTimeLeft) or 0) - (os.clock() - at)
+end
+
+local function startBlink()
+	lookState.BlinkUntil = os.clock() + LOOK.RestartBlink
+	lookState.Blinking = true
+	lookStrip.Visible = false
+end
+
 local function applyLook(data)
+	local old = lookState.Data
+	if lookState.Shown and lookState.Strip and old and old.IsRefining and old.Name == data.Name and data.IsRefining == true and old ~= data then
+		if (tonumber(data.RefineTimeLeft) or 0) > lookTimeLeft(old, lookState.SetAt) + 0.5 then
+			startBlink()
+		end
+	end
 	lookState.Data = data
 	lookState.SetAt = os.clock()
 	local health = math.floor((tonumber(data.Health) or 0) + 0.5)
@@ -599,17 +612,24 @@ RunService.RenderStepped:Connect(function()
 	if not (lookState.Shown and data and data.IsRefining) then
 		return
 	end
+	local now = os.clock()
+	if lookState.Blinking then
+		if now < lookState.BlinkUntil then
+			return
+		end
+		lookState.Blinking = false
+		lookStrip.Visible = lookState.Strip
+	end
 	local total = math.max(tonumber(data.RefineTotalTime) or 1, 0.01)
-	local left = (tonumber(data.RefineTimeLeft) or 0) - (os.clock() - lookState.SetAt)
+	local left = lookTimeLeft(data, lookState.SetAt)
 	if data.TestLoop and left <= 0 then
 		data.RefineTimeLeft = total
-		lookState.SetAt = os.clock()
-		left = total
+		lookState.SetAt = now + LOOK.RestartBlink
+		startBlink()
+		left = 0
 	end
 	left = math.clamp(left, 0, total)
-	local fraction = 1 - left / total
-	lookFraction = fraction
-	placeLookFill()
+	lookFill.Size = UDim2.fromScale(1 - left / total, 1)
 	lookStripText.Text = "Refining... (" .. formatTime(left) .. ")"
 end)
 
