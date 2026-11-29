@@ -290,6 +290,7 @@ local LOOK = {
 	FillColor = Color3.fromRGB(184, 137, 46),
 	Top = 8,
 	FeedGap = 14,
+	CornerGap = 5,
 }
 
 local function ts(size)
@@ -367,8 +368,8 @@ local function placeCorners()
 	local sc = math.max(stageScale.Scale, 0.01)
 	local position = (lookBox.AbsolutePosition - stage.AbsolutePosition) / sc
 	local size = lookBox.AbsoluteSize / sc
-	bracketFrame.Position = UDim2.fromOffset(position.X - 1, position.Y - 1)
-	bracketFrame.Size = UDim2.fromOffset(size.X + 2, size.Y + 2)
+	bracketFrame.Position = UDim2.fromOffset(position.X - LOOK.CornerGap, position.Y - LOOK.CornerGap)
+	bracketFrame.Size = UDim2.fromOffset(size.X + LOOK.CornerGap * 2, size.Y + LOOK.CornerGap * 2)
 	bracketFrame.Visible = lookGroup.Visible
 end
 lookBox:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeCorners)
