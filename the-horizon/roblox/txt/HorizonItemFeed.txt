@@ -580,7 +580,7 @@ RunService.RenderStepped:Connect(function()
 end)
 
 local LOOK_TARGETS = {
-	["Refining Forge"] = { Health = 2500, MaxHealth = 2500, Fuel = 14 },
+	["Refining Forge"] = { Health = 2500, MaxHealth = 2500, Fuel = 14, IsRefining = true, RefineTotalTime = 12, TestLoop = true },
 	["Small Storage"] = { Health = 1500, MaxHealth = 1500 },
 	["Large Storage"] = { Health = 2500, MaxHealth = 2500 },
 	["Campfire"] = { Health = 500, MaxHealth = 500, Fuel = 0 },
@@ -643,9 +643,10 @@ local function lookData(target)
 		Health = attr("Health", base.Health),
 		MaxHealth = attr("MaxHealth", base.MaxHealth),
 		Fuel = attr("Fuel", base.Fuel),
-		IsRefining = attr("IsRefining", false),
-		RefineTimeLeft = attr("RefineTimeLeft", 0),
-		RefineTotalTime = attr("RefineTotalTime", 0),
+		IsRefining = attr("IsRefining", base.IsRefining == true),
+		RefineTimeLeft = attr("RefineTimeLeft", base.RefineTotalTime or 0),
+		RefineTotalTime = attr("RefineTotalTime", base.RefineTotalTime or 0),
+		TestLoop = target:GetAttribute("IsRefining") == nil and base.TestLoop == true,
 	}
 end
 
