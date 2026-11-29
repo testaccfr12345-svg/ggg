@@ -291,13 +291,13 @@ local LOOK = {
 	FeedGap = 14,
 	CornerLength = 10,
 	CornerThickness = 2,
-	CornerOut = 1,
 	PadTop = 6,
 	PadBottom = 7,
 	PadSide = 20,
 	Line1Height = 24,
 	Line2Height = 22,
 	StripGap = 4,
+	StripWidth = 148,
 	StripHeight = 20,
 	StripTextSize = 12,
 	FillGap = 2,
@@ -309,12 +309,10 @@ end
 
 local lookGroup = new("Frame", {
 	Name = "LookInfo",
-	AnchorPoint = Vector2.new(0.5, 0),
-	Position = UDim2.new(0.5, 0, 0, LOOK.Top),
 	Size = UDim2.fromOffset(200, 37),
 	BackgroundTransparency = 1,
 	Visible = false,
-}, stage)
+}, gui)
 
 local brackets = {}
 local lookBox = new("Frame", {
@@ -324,6 +322,14 @@ local lookBox = new("Frame", {
 	BackgroundTransparency = 1,
 	BorderSizePixel = 0,
 }, lookGroup)
+local lookContent = new("Frame", {
+	Name = "Content",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.5),
+	Size = UDim2.fromOffset(200, 37),
+	BackgroundTransparency = 1,
+}, lookBox)
+local contentScale = new("UIScale", {}, lookContent)
 local function lookText(size, y, height)
 	return new("TextLabel", {
 		Position = UDim2.fromOffset(0, y),
@@ -335,7 +341,7 @@ local function lookText(size, y, height)
 		TextXAlignment = Enum.TextXAlignment.Center,
 		RichText = true,
 		Text = "",
-	}, lookBox)
+	}, lookContent)
 end
 local lookLine1 = lookText(20, LOOK.PadTop, LOOK.Line1Height)
 local lookLine2 = lookText(18, LOOK.PadTop + LOOK.Line1Height, LOOK.Line2Height)
@@ -344,32 +350,30 @@ local function plainWidth(str, size)
 	return TextService:GetTextSize(str, ts(size), CONFIG.FontEnum, Vector2.new(4000, 200)).X
 end
 
+local corners = {}
 for _, spec in ipairs({ { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 } }) do
-	table.insert(brackets, new("Frame", {
+	local h = new("Frame", {
 		Name = "CornerH",
-		AnchorPoint = Vector2.new(spec[1], spec[2]),
-		Position = UDim2.new(spec[1], (spec[1] * 2 - 1) * LOOK.CornerOut, spec[2], (spec[2] * 2 - 1) * LOOK.CornerOut),
-		Size = UDim2.fromOffset(LOOK.CornerLength, LOOK.CornerThickness),
 		BackgroundColor3 = LOOK.Yellow,
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ZIndex = 3,
-	}, lookBox))
-	table.insert(brackets, new("Frame", {
+	}, lookBox)
+	local v = new("Frame", {
 		Name = "CornerV",
-		AnchorPoint = Vector2.new(spec[1], spec[2]),
-		Position = UDim2.new(spec[1], (spec[1] * 2 - 1) * LOOK.CornerOut, spec[2], (spec[2] * 2 - 1) * LOOK.CornerOut),
-		Size = UDim2.fromOffset(LOOK.CornerThickness, LOOK.CornerLength),
 		BackgroundColor3 = LOOK.Yellow,
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ZIndex = 3,
-	}, lookBox))
+	}, lookBox)
+	table.insert(brackets, h)
+	table.insert(brackets, v)
+	table.insert(corners, { X = spec[1], Y = spec[2], H = h, V = v })
 end
 
 local lookStrip = new("Frame", {
 	Name = "RefiningStrip",
-	Size = UDim2.fromOffset(200, LOOK.StripHeight),
+	Size = UDim2.fromOffset(LOOK.StripWidth, LOOK.StripHeight),
 	BackgroundColor3 = LOOK.Panel,
 	BackgroundTransparency = 0.2,
 	BorderSizePixel = 0,
@@ -377,11 +381,17 @@ local lookStrip = new("Frame", {
 }, lookGroup)
 local lookFill = new("Frame", {
 	Name = "Fill",
-	Position = UDim2.fromOffset(LOOK.FillGap, LOOK.FillGap),
-	Size = UDim2.new(0, 0, 1, -LOOK.FillGap * 2),
 	BackgroundColor3 = LOOK.FillColor,
 	BorderSizePixel = 0,
 }, lookStrip)
+local stripTextHolder = new("Frame", {
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.5),
+	Size = UDim2.fromOffset(LOOK.StripWidth, LOOK.StripHeight),
+	BackgroundTransparency = 1,
+	ZIndex = 2,
+}, lookStrip)
+local stripTextScale = new("UIScale", {}, stripTextHolder)
 local lookStripText = new("TextLabel", {
 	Size = UDim2.fromScale(1, 1),
 	BackgroundTransparency = 1,
@@ -391,19 +401,67 @@ local lookStripText = new("TextLabel", {
 	TextStrokeTransparency = 1,
 	Text = "",
 	ZIndex = 2,
-}, lookStrip)
+}, stripTextHolder)
+
+local lookDesign = { W = 200, H = 37 }
+local lookPx = { StripW = 0, StripH = 0, Gap = 1 }
+local lookFraction = 0
+
+local function px(value)
+	return math.floor(value + 0.5)
+end
+
+local function placeLookFill()
+	local inner = lookPx.StripW - lookPx.Gap * 2
+	lookFill.Position = UDim2.fromOffset(lookPx.Gap, lookPx.Gap)
+	lookFill.Size = UDim2.fromOffset(px(inner * lookFraction), lookPx.StripH - lookPx.Gap * 2)
+end
+
+local function layoutLook()
+	local sc = stageScale.Scale
+	local w = 2 * px(lookDesign.W * sc / 2)
+	local h = px(lookDesign.H * sc)
+	local thick = math.max(1, px(LOOK.CornerThickness * sc))
+	local length = math.max(thick + 1, px(LOOK.CornerLength * sc))
+	local out = math.floor(thick / 2)
+	local stripW = 2 * px(LOOK.StripWidth * sc / 2)
+	local stripH = px(LOOK.StripHeight * sc)
+	local stripY = h + px(LOOK.StripGap * sc)
+	lookGroup.Position = UDim2.fromOffset(px((gui.AbsoluteSize.X - w) / 2), px(LOOK.Top * sc))
+	lookGroup.Size = UDim2.fromOffset(w, stripY + stripH)
+	lookBox.Size = UDim2.fromOffset(w, h)
+	lookContent.Size = UDim2.fromOffset(lookDesign.W, lookDesign.H)
+	contentScale.Scale = sc
+	for _, c in ipairs(corners) do
+		local hx = c.X == 0 and -out or w + out - length
+		local vx = c.X == 0 and -out or w + out - thick
+		local hy = c.Y == 0 and -out or h + out - thick
+		local vy = c.Y == 0 and -out or h + out - length
+		c.H.Position = UDim2.fromOffset(hx, hy)
+		c.H.Size = UDim2.fromOffset(length, thick)
+		c.V.Position = UDim2.fromOffset(vx, vy)
+		c.V.Size = UDim2.fromOffset(thick, length)
+	end
+	lookStrip.Position = UDim2.fromOffset((w - stripW) / 2, stripY)
+	lookStrip.Size = UDim2.fromOffset(stripW, stripH)
+	stripTextScale.Scale = sc
+	lookPx.StripW = stripW
+	lookPx.StripH = stripH
+	lookPx.Gap = math.max(1, px(LOOK.FillGap * sc))
+	placeLookFill()
+end
+stageScale:GetPropertyChangedSignal("Scale"):Connect(layoutLook)
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutLook)
+layoutLook()
 
 local function sizeLookBox(line1Plain)
 	local width = plainWidth(line1Plain, 20)
 	if lookLine2.Visible then
 		width = math.max(width, plainWidth(lookLine2.Text, 18))
 	end
-	width = 2 * math.floor((width + LOOK.PadSide * 2) / 2 + 0.5)
-	local height = LOOK.PadTop + LOOK.Line1Height + (lookLine2.Visible and LOOK.Line2Height or 0) + LOOK.PadBottom
-	lookBox.Size = UDim2.fromOffset(width, height)
-	lookStrip.Position = UDim2.fromOffset(0, height + LOOK.StripGap)
-	lookStrip.Size = UDim2.fromOffset(width, LOOK.StripHeight)
-	lookGroup.Size = UDim2.fromOffset(width, height + LOOK.StripGap + LOOK.StripHeight)
+	lookDesign.W = 2 * math.floor((width + LOOK.PadSide * 2) / 2 + 0.5)
+	lookDesign.H = LOOK.PadTop + LOOK.Line1Height + (lookLine2.Visible and LOOK.Line2Height or 0) + LOOK.PadBottom
+	layoutLook()
 end
 
 local stripAlpha = new("NumberValue", { Value = 0 }, lookStrip)
@@ -550,7 +608,8 @@ RunService.RenderStepped:Connect(function()
 	end
 	left = math.clamp(left, 0, total)
 	local fraction = 1 - left / total
-	lookFill.Size = UDim2.new(fraction, -LOOK.FillGap * 2 * fraction, 1, -LOOK.FillGap * 2)
+	lookFraction = fraction
+	placeLookFill()
 	lookStripText.Text = "Refining... (" .. formatTime(left) .. ")"
 end)
 
