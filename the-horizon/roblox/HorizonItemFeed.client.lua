@@ -291,7 +291,7 @@ local LOOK = {
 	Top = 8,
 	FeedGap = 14,
 	CornerLength = 10,
-	CornerThickness = 1.8,
+	CornerThickness = 2,
 	StripHeight = 18,
 	FillGap = 1.5,
 }
@@ -403,7 +403,7 @@ local lookStripText = new("TextLabel", {
 	Size = UDim2.fromScale(1, 1),
 	BackgroundTransparency = 1,
 	FontFace = FONT,
-	TextSize = ts(15),
+	TextSize = ts(10),
 	TextColor3 = Color3.new(1, 1, 1),
 	TextStrokeTransparency = 1,
 	Text = "",
