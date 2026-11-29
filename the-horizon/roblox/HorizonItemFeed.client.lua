@@ -291,7 +291,9 @@ local LOOK = {
 	Top = 8,
 	FeedGap = 14,
 	CornerLength = 10,
-	CornerThickness = 1.5,
+	CornerThickness = 1.8,
+	StripHeight = 18,
+	FillGap = 1.5,
 }
 
 local function ts(size)
@@ -384,7 +386,7 @@ end
 local lookStrip = new("Frame", {
 	Name = "RefiningStrip",
 	LayoutOrder = 2,
-	Size = UDim2.fromOffset(200, 24),
+	Size = UDim2.fromOffset(200, LOOK.StripHeight),
 	BackgroundColor3 = LOOK.Panel,
 	BackgroundTransparency = 0.2,
 	BorderSizePixel = 0,
@@ -392,8 +394,8 @@ local lookStrip = new("Frame", {
 }, lookGroup)
 local lookFill = new("Frame", {
 	Name = "Fill",
-	Position = UDim2.fromOffset(3, 3),
-	Size = UDim2.new(0, 0, 1, -6),
+	Position = UDim2.fromOffset(LOOK.FillGap, LOOK.FillGap),
+	Size = UDim2.new(0, 0, 1, -LOOK.FillGap * 2),
 	BackgroundColor3 = LOOK.FillColor,
 	BorderSizePixel = 0,
 }, lookStrip)
@@ -403,8 +405,7 @@ local lookStripText = new("TextLabel", {
 	FontFace = FONT,
 	TextSize = ts(15),
 	TextColor3 = Color3.new(1, 1, 1),
-	TextStrokeColor3 = Color3.new(0, 0, 0),
-	TextStrokeTransparency = 0.35,
+	TextStrokeTransparency = 1,
 	Text = "",
 	ZIndex = 2,
 }, lookStrip)
@@ -423,7 +424,6 @@ local function applyLookAlpha()
 	lookStrip.BackgroundTransparency = 1 - 0.8 * a
 	lookFill.BackgroundTransparency = 1 - a
 	lookStripText.TextTransparency = 1 - a
-	lookStripText.TextStrokeTransparency = 1 - 0.65 * a
 end
 stripAlpha.Changed:Connect(applyLookAlpha)
 lookAlpha.Changed:Connect(applyLookAlpha)
@@ -554,7 +554,7 @@ RunService.RenderStepped:Connect(function()
 	end
 	left = math.clamp(left, 0, total)
 	local fraction = 1 - left / total
-	lookFill.Size = UDim2.new(fraction, -6 * fraction, 1, -6)
+	lookFill.Size = UDim2.new(fraction, -LOOK.FillGap * 2 * fraction, 1, -LOOK.FillGap * 2)
 	lookStripText.Text = "Refining... (" .. formatTime(left) .. ")"
 end)
 
