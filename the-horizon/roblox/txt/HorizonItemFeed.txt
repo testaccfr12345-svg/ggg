@@ -503,10 +503,11 @@ local function applyLook(data)
 	local health = math.floor((tonumber(data.Health) or 0) + 0.5)
 	local maxHealth = math.floor((tonumber(data.MaxHealth) or 0) + 0.5)
 	lookLine1.Text = '<font color="#E9B949">' .. tostring(data.Name or "") .. ':</font> ' .. health .. "/" .. maxHealth
-	if data.Fuel ~= nil then
+	local fuel = tonumber(data.Fuel)
+	if fuel ~= nil then
 		lookLine2.Visible = true
-		if data.Fuel > 0 then
-			lookLine2.Text = "Fuel: " .. math.floor(data.Fuel + 0.5)
+		if fuel > 0 then
+			lookLine2.Text = "Fuel: " .. math.floor(fuel + 0.5)
 			lookLine2.TextColor3 = LOOK.Fuel
 		else
 			lookLine2.Text = "No Fuel"
