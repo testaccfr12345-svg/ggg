@@ -342,12 +342,11 @@ local lookContent = new("Frame", {
 	AutomaticSize = Enum.AutomaticSize.XY,
 	BackgroundTransparency = 1,
 }, lookBox)
-new("UISizeConstraint", { MinSize = Vector2.new(250, 0) }, lookContent)
 new("UIPadding", {
 	PaddingTop = UDim.new(0, 6),
 	PaddingBottom = UDim.new(0, 7),
-	PaddingLeft = UDim.new(0, 26),
-	PaddingRight = UDim.new(0, 26),
+	PaddingLeft = UDim.new(0, 18),
+	PaddingRight = UDim.new(0, 18),
 }, lookContent)
 new("UIListLayout", {
 	FillDirection = Enum.FillDirection.Vertical,
