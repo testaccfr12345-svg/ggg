@@ -55,7 +55,8 @@ designed vs. actually working and the rules for working on this project.
 - Fades: group 0.2s, strip 0.15s. Feed: when the box shows, the feed column slides to box right edge + 14 (measured from the box AbsoluteSize, re-measured when it changes) and lines anchor left; slides back to centre when hidden (0.25s Quad Out). Feed CONFIG unchanged.
 - API (no comments allowed): BindableEvents in PlayerGui.HorizonItemFeed: `ShowLookInfo:Fire(data)`, `UpdateLookInfo:Fire(data)`, `HideLookInfo:Fire()`;
   data = { Name, Health, MaxHealth, Fuel (nil = no fuel line), IsRefining, RefineTimeLeft, RefineTotalTime }. The strip counts down locally from the last update.
-- `SHOW_LOOK_TEST = true`: 5 test buttons (Refining 12s loop / Lit / No Fuel / Chest / Hide) next to the feed test buttons (toggle, not Studio-only, because the user tests in an in-game runner).
+- Detection (user asked): white centre dot (own ScreenGui "HorizonCrosshair", 5px), raycast from screen centre every 0.1s (range LOOK_RANGE 14 studs, own character excluded); if the hit part or any ancestor is named in LOOK_TARGETS (Refining Forge, Small Storage, Large Storage, Campfire) the box shows. Data comes from attributes on that object (Health, MaxHealth, Fuel, IsRefining, RefineTimeLeft, RefineTotalTime) or LOOK_TARGETS defaults.
+- `SHOW_LOOK_TEST` now false (user only wants the +/- test buttons); it had 5 test buttons (Refining 12s loop / Lit / No Fuel / Chest / Hide) next to the feed test buttons (toggle, not Studio-only, because the user tests in an in-game runner).
 
 ## Storage / chests (UI only, separate LocalScript)
 - `roblox/HorizonStorageUI.client.lua` (LocalScript, StarterPlayerScripts) + `roblox/ChestModule.module.lua` (ModuleScript named `ChestModule` INSIDE it).

@@ -3,7 +3,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local SHOW_TEST_BUTTONS = true
-local SHOW_LOOK_TEST = true
+local SHOW_LOOK_TEST = false
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -545,6 +545,101 @@ RunService.RenderStepped:Connect(function()
 	local fraction = 1 - left / total
 	lookFill.Size = UDim2.new(fraction, -6 * fraction, 1, -6)
 	lookStripText.Text = "Refining... (" .. formatTime(left) .. ")"
+end)
+
+local LOOK_TARGETS = {
+	["Refining Forge"] = { Health = 2500, MaxHealth = 2500, Fuel = 14 },
+	["Small Storage"] = { Health = 1500, MaxHealth = 1500 },
+	["Large Storage"] = { Health = 2500, MaxHealth = 2500 },
+	["Campfire"] = { Health = 500, MaxHealth = 500, Fuel = 0 },
+}
+local LOOK_RANGE = 14
+
+local crosshairGui = new("ScreenGui", {
+	Name = "HorizonCrosshair",
+	ResetOnSpawn = false,
+	IgnoreGuiInset = true,
+	ScreenInsets = Enum.ScreenInsets.None,
+	DisplayOrder = 14,
+}, playerGui)
+local dot = new("Frame", {
+	Name = "Dot",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.5),
+	Size = UDim2.fromOffset(5, 5),
+	BackgroundColor3 = Color3.new(1, 1, 1),
+	BackgroundTransparency = 0.1,
+	BorderSizePixel = 0,
+}, crosshairGui)
+new("UICorner", { CornerRadius = UDim.new(1, 0) }, dot)
+new("UIStroke", { Color = Color3.new(0, 0, 0), Thickness = 1, Transparency = 0.5 }, dot)
+gui.Destroying:Connect(function()
+	crosshairGui:Destroy()
+end)
+
+local function findLookTarget()
+	local camera = workspace.CurrentCamera
+	if not camera then
+		return nil
+	end
+	local ray = camera:ViewportPointToRay(camera.ViewportSize.X / 2, camera.ViewportSize.Y / 2)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { player.Character }
+	local result = workspace:Raycast(ray.Origin, ray.Direction * LOOK_RANGE, params)
+	local current = result and result.Instance
+	while current and current ~= workspace do
+		if LOOK_TARGETS[current.Name] then
+			return current
+		end
+		current = current.Parent
+	end
+	return nil
+end
+
+local function lookData(target)
+	local base = LOOK_TARGETS[target.Name]
+	local function attr(name, default)
+		local value = target:GetAttribute(name)
+		if value == nil then
+			return default
+		end
+		return value
+	end
+	return {
+		Name = target.Name,
+		Health = attr("Health", base.Health),
+		MaxHealth = attr("MaxHealth", base.MaxHealth),
+		Fuel = attr("Fuel", base.Fuel),
+		IsRefining = attr("IsRefining", false),
+		RefineTimeLeft = attr("RefineTimeLeft", 0),
+		RefineTotalTime = attr("RefineTotalTime", 0),
+	}
+end
+
+local lookTarget = nil
+local lookCheckAt = 0
+RunService.RenderStepped:Connect(function()
+	local now = os.clock()
+	if now < lookCheckAt then
+		return
+	end
+	lookCheckAt = now + 0.1
+	local target = findLookTarget()
+	if target ~= lookTarget then
+		lookTarget = target
+		if target then
+			ShowLookInfo(lookData(target))
+		else
+			HideLookInfo()
+		end
+	elseif target then
+		local data = lookData(target)
+		local old = lookState.Data
+		if not old or old.Health ~= data.Health or old.MaxHealth ~= data.MaxHealth or old.Fuel ~= data.Fuel or old.IsRefining ~= data.IsRefining or old.RefineTotalTime ~= data.RefineTotalTime then
+			UpdateLookInfo(data)
+		end
+	end
 end)
 
 for name, fn in pairs({ ShowLookInfo = ShowLookInfo, UpdateLookInfo = UpdateLookInfo, HideLookInfo = HideLookInfo }) do
