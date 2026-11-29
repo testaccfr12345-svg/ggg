@@ -310,14 +310,13 @@ local function lookLabel(parent, size, order)
 	}, parent)
 end
 
-local lookGroup = new("CanvasGroup", {
+local lookGroup = new("Frame", {
 	Name = "LookInfo",
 	AnchorPoint = Vector2.new(0.5, 0),
 	Position = UDim2.new(0.5, 0, 0, LOOK.Top),
 	Size = UDim2.fromOffset(0, 0),
 	AutomaticSize = Enum.AutomaticSize.XY,
 	BackgroundTransparency = 1,
-	GroupTransparency = 1,
 	Visible = false,
 }, stage)
 new("UIListLayout", {
@@ -327,13 +326,14 @@ new("UIListLayout", {
 	Padding = UDim.new(0, 4),
 }, lookGroup)
 
+local brackets = {}
 local lookBox = new("Frame", {
 	Name = "Box",
 	LayoutOrder = 1,
 	Size = UDim2.fromOffset(0, 0),
 	AutomaticSize = Enum.AutomaticSize.XY,
 	BackgroundColor3 = LOOK.Panel,
-	BackgroundTransparency = 0.28,
+	BackgroundTransparency = 1,
 	BorderSizePixel = 0,
 }, lookGroup)
 local lookContent = new("Frame", {
@@ -364,22 +364,24 @@ for _, spec in ipairs({ { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 } }) do
 		BackgroundTransparency = 1,
 		ZIndex = 3,
 	}, lookBox)
-	new("Frame", {
+	table.insert(brackets, new("Frame", {
 		AnchorPoint = Vector2.new(0, spec[2]),
 		Position = UDim2.fromScale(0, spec[2]),
 		Size = UDim2.new(1, 0, 0, 2),
 		BackgroundColor3 = LOOK.Yellow,
+		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ZIndex = 3,
-	}, bracket)
-	new("Frame", {
+	}, bracket))
+	table.insert(brackets, new("Frame", {
 		AnchorPoint = Vector2.new(spec[1], 0),
 		Position = UDim2.fromScale(spec[1], 0),
 		Size = UDim2.new(0, 2, 1, 0),
 		BackgroundColor3 = LOOK.Yellow,
+		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ZIndex = 3,
-	}, bracket)
+	}, bracket))
 end
 
 local lookStrip = new("Frame", {
@@ -411,12 +413,24 @@ local lookStripText = new("TextLabel", {
 }, lookStrip)
 
 local stripAlpha = new("NumberValue", { Value = 0 }, lookStrip)
-stripAlpha.Changed:Connect(function(a)
+local lookAlpha = new("NumberValue", { Value = 0 }, lookGroup)
+local function applyLookAlpha()
+	local g = lookAlpha.Value
+	local a = stripAlpha.Value * g
+	lookBox.BackgroundTransparency = 1 - 0.72 * g
+	for _, bar in ipairs(brackets) do
+		bar.BackgroundTransparency = 1 - g
+	end
+	lookLine1.TextTransparency = 1 - g
+	lookLine2.TextTransparency = 1 - g
 	lookStrip.BackgroundTransparency = 1 - 0.8 * a
 	lookFill.BackgroundTransparency = 1 - a
 	lookStripText.TextTransparency = 1 - a
 	lookStripText.TextStrokeTransparency = 1 - 0.65 * a
-end)
+end
+stripAlpha.Changed:Connect(applyLookAlpha)
+lookAlpha.Changed:Connect(applyLookAlpha)
+applyLookAlpha()
 
 local lookState = { Shown = false, Data = nil, SetAt = 0, Strip = false }
 local lookTween, stripTween = nil, nil
@@ -498,7 +512,7 @@ local function ShowLookInfo(data)
 		lookTween:Cancel()
 	end
 	lookGroup.Visible = true
-	lookTween = TweenService:Create(lookGroup, TweenInfo.new(0.15, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { GroupTransparency = 0 })
+	lookTween = TweenService:Create(lookAlpha, TweenInfo.new(0.08, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { Value = 1 })
 	lookTween:Play()
 	task.defer(placeFeed)
 end
@@ -517,7 +531,7 @@ local function HideLookInfo()
 	if lookTween then
 		lookTween:Cancel()
 	end
-	local t = TweenService:Create(lookGroup, TweenInfo.new(0.2, Enum.EasingStyle.Sine, Enum.EasingDirection.In), { GroupTransparency = 1 })
+	local t = TweenService:Create(lookAlpha, TweenInfo.new(0.15, Enum.EasingStyle.Sine, Enum.EasingDirection.In), { Value = 0 })
 	lookTween = t
 	t.Completed:Once(function(state)
 		if state == Enum.PlaybackState.Completed and lookTween == t and not lookState.Shown then
@@ -616,7 +630,7 @@ local function lookData(target)
 	}
 end
 
-local LOOK_DELAY = 0.05
+local LOOK_DELAY = 0
 local lookTarget = nil
 local lookCandidate = nil
 local lookCandidateAt = 0
@@ -626,7 +640,7 @@ RunService.RenderStepped:Connect(function()
 	if now < lookCheckAt then
 		return
 	end
-	lookCheckAt = now + 0.03
+	lookCheckAt = now
 	local target = findLookTarget()
 	if target and target ~= lookTarget then
 		if target ~= lookCandidate then
