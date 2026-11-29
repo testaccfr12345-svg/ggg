@@ -358,54 +358,28 @@ new("UIListLayout", {
 local lookLine1 = lookLabel(lookContent, 20, 1)
 local lookLine2 = lookLabel(lookContent, 18, 2)
 
-local bracketFrame = new("Frame", {
-	Name = "Corners",
-	Size = UDim2.fromOffset(0, 0),
-	BackgroundTransparency = 1,
-	ZIndex = 3,
-	Visible = false,
-}, gui)
-local cornerParts = {}
 for _, spec in ipairs({ { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 } }) do
-	local across = new("Frame", {
+	table.insert(brackets, new("Frame", {
+		Name = "CornerH",
 		AnchorPoint = Vector2.new(spec[1], spec[2]),
 		Position = UDim2.fromScale(spec[1], spec[2]),
+		Size = UDim2.fromOffset(LOOK.CornerLength, LOOK.CornerThickness),
 		BackgroundColor3 = LOOK.Yellow,
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ZIndex = 3,
-	}, bracketFrame)
-	local down = new("Frame", {
+	}, lookBox))
+	table.insert(brackets, new("Frame", {
+		Name = "CornerV",
 		AnchorPoint = Vector2.new(spec[1], spec[2]),
 		Position = UDim2.fromScale(spec[1], spec[2]),
+		Size = UDim2.fromOffset(LOOK.CornerThickness, LOOK.CornerLength),
 		BackgroundColor3 = LOOK.Yellow,
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ZIndex = 3,
-	}, bracketFrame)
-	table.insert(brackets, across)
-	table.insert(brackets, down)
-	table.insert(cornerParts, { across, down })
+	}, lookBox))
 end
-local function placeCorners()
-	local sc = math.max(stageScale.Scale, 0.01)
-	local origin = lookBox.AbsolutePosition - gui.AbsolutePosition
-	local left, top = math.floor(origin.X + 0.5), math.floor(origin.Y + 0.5)
-	local right = math.floor(origin.X + lookBox.AbsoluteSize.X + 0.5)
-	local bottom = math.floor(origin.Y + lookBox.AbsoluteSize.Y + 0.5)
-	bracketFrame.Position = UDim2.fromOffset(left, top)
-	bracketFrame.Size = UDim2.fromOffset(right - left, bottom - top)
-	local length = math.max(6, math.floor(LOOK.CornerLength * sc + 0.5))
-	for _, parts in ipairs(cornerParts) do
-		parts[1].Size = UDim2.fromOffset(length, LOOK.CornerThickness)
-		parts[2].Size = UDim2.fromOffset(LOOK.CornerThickness, length)
-	end
-	bracketFrame.Visible = lookGroup.Visible
-end
-lookBox:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeCorners)
-lookBox:GetPropertyChangedSignal("AbsolutePosition"):Connect(placeCorners)
-lookGroup:GetPropertyChangedSignal("Visible"):Connect(placeCorners)
-stageScale:GetPropertyChangedSignal("Scale"):Connect(placeCorners)
 
 local lookStrip = new("Frame", {
 	Name = "RefiningStrip",
