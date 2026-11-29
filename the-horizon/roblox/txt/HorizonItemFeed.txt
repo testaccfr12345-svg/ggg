@@ -290,7 +290,8 @@ local LOOK = {
 	FillColor = Color3.fromRGB(184, 137, 46),
 	Top = 8,
 	FeedGap = 14,
-	CornerGap = 5,
+	CornerLength = 10,
+	CornerThickness = 1.5,
 }
 
 local function ts(size)
@@ -363,45 +364,48 @@ local bracketFrame = new("Frame", {
 	BackgroundTransparency = 1,
 	ZIndex = 3,
 	Visible = false,
-}, stage)
+}, gui)
+local cornerParts = {}
+for _, spec in ipairs({ { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 } }) do
+	local across = new("Frame", {
+		AnchorPoint = Vector2.new(spec[1], spec[2]),
+		Position = UDim2.fromScale(spec[1], spec[2]),
+		BackgroundColor3 = LOOK.Yellow,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ZIndex = 3,
+	}, bracketFrame)
+	local down = new("Frame", {
+		AnchorPoint = Vector2.new(spec[1], spec[2]),
+		Position = UDim2.fromScale(spec[1], spec[2]),
+		BackgroundColor3 = LOOK.Yellow,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ZIndex = 3,
+	}, bracketFrame)
+	table.insert(brackets, across)
+	table.insert(brackets, down)
+	table.insert(cornerParts, { across, down })
+end
 local function placeCorners()
 	local sc = math.max(stageScale.Scale, 0.01)
-	local position = (lookBox.AbsolutePosition - stage.AbsolutePosition) / sc
-	local size = lookBox.AbsoluteSize / sc
-	bracketFrame.Position = UDim2.fromOffset(position.X - LOOK.CornerGap, position.Y - LOOK.CornerGap)
-	bracketFrame.Size = UDim2.fromOffset(size.X + LOOK.CornerGap * 2, size.Y + LOOK.CornerGap * 2)
+	local origin = lookBox.AbsolutePosition - gui.AbsolutePosition
+	local left, top = math.floor(origin.X + 0.5), math.floor(origin.Y + 0.5)
+	local right = math.floor(origin.X + lookBox.AbsoluteSize.X + 0.5)
+	local bottom = math.floor(origin.Y + lookBox.AbsoluteSize.Y + 0.5)
+	bracketFrame.Position = UDim2.fromOffset(left, top)
+	bracketFrame.Size = UDim2.fromOffset(right - left, bottom - top)
+	local length = math.max(6, math.floor(LOOK.CornerLength * sc + 0.5))
+	for _, parts in ipairs(cornerParts) do
+		parts[1].Size = UDim2.fromOffset(length, LOOK.CornerThickness)
+		parts[2].Size = UDim2.fromOffset(LOOK.CornerThickness, length)
+	end
 	bracketFrame.Visible = lookGroup.Visible
 end
 lookBox:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeCorners)
 lookBox:GetPropertyChangedSignal("AbsolutePosition"):Connect(placeCorners)
 lookGroup:GetPropertyChangedSignal("Visible"):Connect(placeCorners)
-for _, spec in ipairs({ { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 } }) do
-	local bracket = new("Frame", {
-		AnchorPoint = Vector2.new(spec[1], spec[2]),
-		Position = UDim2.fromScale(spec[1], spec[2]),
-		Size = UDim2.fromOffset(10, 10),
-		BackgroundTransparency = 1,
-		ZIndex = 3,
-	}, bracketFrame)
-	table.insert(brackets, new("Frame", {
-		AnchorPoint = Vector2.new(0, spec[2]),
-		Position = UDim2.fromScale(0, spec[2]),
-		Size = UDim2.new(1, 0, 0, 2),
-		BackgroundColor3 = LOOK.Yellow,
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		ZIndex = 3,
-	}, bracket))
-	table.insert(brackets, new("Frame", {
-		AnchorPoint = Vector2.new(spec[1], 0),
-		Position = UDim2.fromScale(spec[1], 0),
-		Size = UDim2.new(0, 2, 1, 0),
-		BackgroundColor3 = LOOK.Yellow,
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		ZIndex = 3,
-	}, bracket))
-end
+stageScale:GetPropertyChangedSignal("Scale"):Connect(placeCorners)
 
 local lookStrip = new("Frame", {
 	Name = "RefiningStrip",
