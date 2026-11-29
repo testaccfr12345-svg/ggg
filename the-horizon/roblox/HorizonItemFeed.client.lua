@@ -499,7 +499,7 @@ local function ShowLookInfo(data)
 		lookTween:Cancel()
 	end
 	lookGroup.Visible = true
-	lookTween = TweenService:Create(lookGroup, TweenInfo.new(0.2, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { GroupTransparency = 0 })
+	lookTween = TweenService:Create(lookGroup, TweenInfo.new(0.35, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { GroupTransparency = 0 })
 	lookTween:Play()
 	task.defer(placeFeed)
 end
@@ -617,7 +617,10 @@ local function lookData(target)
 	}
 end
 
+local LOOK_DELAY = 0.2
 local lookTarget = nil
+local lookCandidate = nil
+local lookCandidateAt = 0
 local lookCheckAt = 0
 RunService.RenderStepped:Connect(function()
 	local now = os.clock()
@@ -626,6 +629,17 @@ RunService.RenderStepped:Connect(function()
 	end
 	lookCheckAt = now + 0.1
 	local target = findLookTarget()
+	if target and target ~= lookTarget then
+		if target ~= lookCandidate then
+			lookCandidate = target
+			lookCandidateAt = now
+		end
+		if now - lookCandidateAt < LOOK_DELAY then
+			return
+		end
+	else
+		lookCandidate = nil
+	end
 	if target ~= lookTarget then
 		lookTarget = target
 		if target then
