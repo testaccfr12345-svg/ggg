@@ -1,6 +1,7 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+local TextService = game:GetService("TextService")
 
 local SHOW_TEST_BUTTONS = true
 local SHOW_LOOK_TEST = false
@@ -291,27 +292,19 @@ local LOOK = {
 	Top = 8,
 	FeedGap = 14,
 	CornerLength = 10,
-	CornerThickness = 2,
+	CornerThickness = 1.9,
+	PadTop = 6,
+	PadBottom = 7,
+	PadSide = 20,
+	Line1Height = 24,
+	Line2Height = 22,
+	StripSpacing = 0.3,
 	StripHeight = 18,
 	FillGap = 1.5,
 }
 
 local function ts(size)
 	return math.floor(size * CONFIG.FontScale + 0.5)
-end
-
-local function lookLabel(parent, size, order)
-	return new("TextLabel", {
-		LayoutOrder = order,
-		Size = UDim2.fromOffset(0, math.floor(size * 1.2 + 0.5)),
-		AutomaticSize = Enum.AutomaticSize.X,
-		BackgroundTransparency = 1,
-		FontFace = FONT,
-		TextSize = ts(size),
-		TextColor3 = LOOK.Cream,
-		RichText = true,
-		Text = "",
-	}, parent)
 end
 
 local lookGroup = new("Frame", {
@@ -334,31 +327,40 @@ local brackets = {}
 local lookBox = new("Frame", {
 	Name = "Box",
 	LayoutOrder = 1,
-	Size = UDim2.fromOffset(0, 0),
-	AutomaticSize = Enum.AutomaticSize.XY,
+	Size = UDim2.fromOffset(200, 37),
 	BackgroundColor3 = LOOK.Panel,
 	BackgroundTransparency = 1,
 	BorderSizePixel = 0,
 }, lookGroup)
-local lookContent = new("Frame", {
-	Name = "Content",
-	Size = UDim2.fromOffset(0, 0),
-	AutomaticSize = Enum.AutomaticSize.XY,
-	BackgroundTransparency = 1,
-}, lookBox)
-new("UIPadding", {
-	PaddingTop = UDim.new(0, 6),
-	PaddingBottom = UDim.new(0, 7),
-	PaddingLeft = UDim.new(0, 20),
-	PaddingRight = UDim.new(0, 20),
-}, lookContent)
-new("UIListLayout", {
-	FillDirection = Enum.FillDirection.Vertical,
-	HorizontalAlignment = Enum.HorizontalAlignment.Center,
-	SortOrder = Enum.SortOrder.LayoutOrder,
-}, lookContent)
-local lookLine1 = lookLabel(lookContent, 20, 1)
-local lookLine2 = lookLabel(lookContent, 18, 2)
+local function lookText(size, y, height)
+	return new("TextLabel", {
+		Position = UDim2.fromOffset(0, y),
+		Size = UDim2.new(1, 0, 0, height),
+		BackgroundTransparency = 1,
+		FontFace = FONT,
+		TextSize = ts(size),
+		TextColor3 = LOOK.Cream,
+		TextXAlignment = Enum.TextXAlignment.Center,
+		RichText = true,
+		Text = "",
+	}, lookBox)
+end
+local lookLine1 = lookText(20, LOOK.PadTop, LOOK.Line1Height)
+local lookLine2 = lookText(18, LOOK.PadTop + LOOK.Line1Height, LOOK.Line2Height)
+
+local function plainWidth(str, size)
+	return TextService:GetTextSize(str, ts(size), CONFIG.FontEnum, Vector2.new(4000, 200)).X
+end
+
+local function sizeLookBox(line1Plain)
+	local width = plainWidth(line1Plain, 20)
+	if lookLine2.Visible then
+		width = math.max(width, plainWidth(lookLine2.Text, 18))
+	end
+	width = 2 * math.ceil((width + LOOK.PadSide * 2) / 2)
+	local height = LOOK.PadTop + LOOK.Line1Height + (lookLine2.Visible and LOOK.Line2Height or 0) + LOOK.PadBottom
+	lookBox.Size = UDim2.fromOffset(width, height)
+end
 
 for _, spec in ipairs({ { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 } }) do
 	table.insert(brackets, new("Frame", {
@@ -406,6 +408,7 @@ local lookStripText = new("TextLabel", {
 	TextSize = ts(10),
 	TextColor3 = Color3.new(1, 1, 1),
 	TextStrokeTransparency = 1,
+	RichText = true,
 	Text = "",
 	ZIndex = 2,
 }, lookStrip)
@@ -480,7 +483,8 @@ local function applyLook(data)
 	lookState.SetAt = os.clock()
 	local health = math.floor((tonumber(data.Health) or 0) + 0.5)
 	local maxHealth = math.floor((tonumber(data.MaxHealth) or 0) + 0.5)
-	lookLine1.Text = '<font color="#E9B949">' .. tostring(data.Name or "") .. ':</font> ' .. health .. "/" .. maxHealth
+	local name = tostring(data.Name or "")
+	lookLine1.Text = '<font color="#E9B949">' .. name .. ':</font> ' .. health .. "/" .. maxHealth
 	local fuel = tonumber(data.Fuel)
 	if fuel ~= nil then
 		lookLine2.Visible = true
@@ -494,6 +498,7 @@ local function applyLook(data)
 	else
 		lookLine2.Visible = false
 	end
+	sizeLookBox(name .. ": " .. health .. "/" .. maxHealth)
 	setStrip(data.IsRefining == true and (data.RefineTotalTime or 0) > 0)
 end
 
@@ -555,7 +560,7 @@ RunService.RenderStepped:Connect(function()
 	left = math.clamp(left, 0, total)
 	local fraction = 1 - left / total
 	lookFill.Size = UDim2.new(fraction, -LOOK.FillGap * 2 * fraction, 1, -LOOK.FillGap * 2)
-	lookStripText.Text = "Refining... (" .. formatTime(left) .. ")"
+	lookStripText.Text = spaced("Refining... (" .. formatTime(left) .. ")", LOOK.StripSpacing)
 end)
 
 local LOOK_TARGETS = {
