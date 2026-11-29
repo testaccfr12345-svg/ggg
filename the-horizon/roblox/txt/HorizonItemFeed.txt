@@ -356,6 +356,24 @@ new("UIListLayout", {
 local lookLine1 = lookLabel(lookContent, 20, 1)
 local lookLine2 = lookLabel(lookContent, 18, 2)
 
+local bracketFrame = new("Frame", {
+	Name = "Corners",
+	Size = UDim2.fromOffset(0, 0),
+	BackgroundTransparency = 1,
+	ZIndex = 3,
+	Visible = false,
+}, stage)
+local function placeCorners()
+	local sc = math.max(stageScale.Scale, 0.01)
+	local position = (lookBox.AbsolutePosition - stage.AbsolutePosition) / sc
+	local size = lookBox.AbsoluteSize / sc
+	bracketFrame.Position = UDim2.fromOffset(position.X - 1, position.Y - 1)
+	bracketFrame.Size = UDim2.fromOffset(size.X + 2, size.Y + 2)
+	bracketFrame.Visible = lookGroup.Visible
+end
+lookBox:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeCorners)
+lookBox:GetPropertyChangedSignal("AbsolutePosition"):Connect(placeCorners)
+lookGroup:GetPropertyChangedSignal("Visible"):Connect(placeCorners)
 for _, spec in ipairs({ { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 } }) do
 	local bracket = new("Frame", {
 		AnchorPoint = Vector2.new(spec[1], spec[2]),
@@ -363,7 +381,7 @@ for _, spec in ipairs({ { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 } }) do
 		Size = UDim2.fromOffset(10, 10),
 		BackgroundTransparency = 1,
 		ZIndex = 3,
-	}, lookBox)
+	}, bracketFrame)
 	table.insert(brackets, new("Frame", {
 		AnchorPoint = Vector2.new(0, spec[2]),
 		Position = UDim2.fromScale(0, spec[2]),
