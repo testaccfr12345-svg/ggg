@@ -91,6 +91,13 @@ designed vs. actually working and the rules for working on this project.
 - Hooks (no comments allowed): `FishTrapHooks.OpenTrap(trapId)`, `TakeFish(slot, amount)`, `TakeAll()`. BindableEvents in PlayerGui.HorizonFishTrapUI: `OpenFishTrap:Fire(trapId)`, `CloseFishTrap:Fire()`, `SetFishTrapState:Fire({ Items = {[slot]={id,n}} })`.
 - `SHOW_TEST_BUTTONS = true`: one "Fish Trap" button on the left, opens it with 1 Raw Fish.
 
+## Preserving Box (UI only, separate LocalScript)
+- `roblox/HorizonPreservingBoxUI.client.lua` (+ txt, zips/PreservingBox.zip) with ModuleScript `PreservingBoxModule` INSIDE it. Copy of the fish trap (same layout: title clone 42, "Items" label, "used / 16" + X like chest, full-width Take all + confirm, fixed help line "Food inside stays fresh much longer.", drag-out drop, no pill) with 16 slots (6/6/4).
+- TWO-WAY (user: "put anything in + take"): chest/forge controls (tap pick, tap slot place, double tap whole stack across, hold amount, drag, PC Minecraft + Shift+click). Any item can go in. Backpack hint "Tap/Click an item to put it in". Full box toast "Box is full".
+- Hooks (no comments allowed): `PreservingBoxHooks.OpenBox(boxId)`, `MoveToBox(slot, amount)`, `TakeFromBox(slot, amount)`, `TakeAll()`. BindableEvents in PlayerGui.HorizonPreservingBoxUI: `OpenPreservingBox:Fire(boxId)`, `ClosePreservingBox:Fire()`, `SetPreservingBoxState:Fire({ Items = {[slot]={id,n}} })`.
+- `SHOW_TEST_BUTTONS = true`: one "Preserving Box" button, opens with 1 Raw Fish.
+- Zips the user wants: one folder per LocalScript containing `<LocalScript>.txt` + `<Module>.txt`, NO readme/helper files, .txt not .lua.
+
 ## Refining Forge (UI only, separate LocalScript)
 - `roblox/HorizonForgeUI.client.lua` (+ txt): copy of the chest script; needs `ForgeModule` inside it (roblox/ForgeModule.module.lua: ChestModule code + confirm box, freezer, menu fader, slot bars and itemIcon moved in, because the forge LocalScript hit the 200k coloured-text limit; keep the forge script under ~47k raw). User wants every module named differently per script. No hotbar.
   Right panel = forge (same size as the inventory panel): "Refining Forge" title (same style as "Inventory"), yellow "Refining... (0:16)" status only while burning,
