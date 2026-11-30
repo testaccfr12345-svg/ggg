@@ -30,7 +30,6 @@ local CONFIG = {
 	MenuScale = 0.7,
 	MaxLength = 60,
 	Title = "Write on sign",
-	TestText = "Darya's base. Keep out!",
 }
 
 local SignHooks = {}
@@ -331,7 +330,7 @@ input:GetPropertyChangedSignal("Text"):Connect(function()
 	updateCount()
 end)
 
-local function setOpen(open, id, currentText)
+local function setOpen(open, id)
 	if isOpen == open and box.Visible == open then
 		return
 	end
@@ -359,7 +358,7 @@ local function setOpen(open, id, currentText)
 	stopMenuTweens()
 	if open then
 		signId = id
-		input.Text = type(currentText) == "string" and currentText or ""
+		input.Text = ""
 		updateCount()
 		SignHooks.OpenSign(id)
 		updateScale()
@@ -426,9 +425,9 @@ end)
 
 local openEvent = new("BindableEvent", { Name = "OpenSign" }, gui)
 local closeEvent = new("BindableEvent", { Name = "CloseSign" }, gui)
-openEvent.Event:Connect(function(id, currentText)
+openEvent.Event:Connect(function(id)
 	if not isOpen then
-		setOpen(true, id, currentText)
+		setOpen(true, id)
 	end
 end)
 closeEvent.Event:Connect(function()
@@ -459,7 +458,7 @@ if SHOW_TEST_BUTTONS then
 	corner(testButton, 8)
 	testButton.Activated:Connect(function()
 		if not isOpen then
-			setOpen(true, "TestSign", CONFIG.TestText)
+			setOpen(true, "TestSign")
 		end
 	end)
 end
