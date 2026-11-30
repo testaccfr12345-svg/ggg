@@ -54,9 +54,7 @@ local CONFIG = {
 	TrapSlots = 12,
 	DoubleTapTime = 0.35,
 	TrapTitle = "Fish Trap",
-	HelpInWater = "Catches fish over time while it sits in water.",
-	HelpNoWater = "Must be placed in water to catch fish.",
-	HelpFull = "Trap is full. Take your fish out.",
+	HelpText = "Catches fish over time while it sits in water.",
 	DesignWidth = 1280,
 	DesignHeight = 720,
 }
@@ -116,7 +114,7 @@ do
 	end
 end
 
-local trap = { Id = nil, Size = CONFIG.TrapSlots, Slots = {}, InWater = true }
+local trap = { Id = nil, Size = CONFIG.TrapSlots, Slots = {} }
 local storage = trap
 
 local FishTrapHooks = {}
@@ -338,7 +336,7 @@ local storageCount = built.storageCount
 local closeButton = built.closeButton
 local GRID_TOP = built.GRID_TOP
 local storageSlots = built.storageSlots
-local helpText = built.helpText
+built.helpText.Text = CONFIG.HelpText
 local takeAllButton = built.takeAllButton
 
 local confirm = motion:confirm({ text = text, textButton = textButton, corner = corner, canvas = canvas, canvasScale = canvasScale })
@@ -578,16 +576,6 @@ local function updateHints()
 	invInfo.TextTransparency = fromBackpack and 0 or 0.3
 end
 
-local function refreshTrapState(used)
-	if used >= trap.Size then
-		helpText.Text = CONFIG.HelpFull
-	elseif trap.InWater then
-		helpText.Text = CONFIG.HelpInWater
-	else
-		helpText.Text = CONFIG.HelpNoWater
-	end
-end
-
 local function refreshStorage()
 	local used = 0
 	for index, ui in ipairs(storageSlots) do
@@ -597,7 +585,6 @@ local function refreshStorage()
 		renderSlot(ui, "st", index)
 	end
 	storageCount.Text = used .. " / " .. trap.Size
-	refreshTrapState(used)
 end
 
 local function refreshSlots()
@@ -1367,45 +1354,22 @@ connect(confirm.ok.Activated, function()
 end)
 
 if testButtons then
-	local function fill(count)
-		table.clear(trap.Slots)
-		for index = 1, count do
-			trap.Slots[index] = { id = "raw_fish", n = math.random(1, 4) }
+	local button = textButton(testButtons, {
+		Name = "FishTrap",
+		Size = UDim2.fromOffset(90, 36),
+		BackgroundColor3 = CONFIG.PanelColor,
+		BackgroundTransparency = 0.4,
+		TextSize = 22 / CONFIG.FontScale,
+		Text = "Fish Trap",
+	})
+	corner(button, 8)
+	connect(button.Activated, function()
+		if not isOpen then
+			table.clear(trap.Slots)
+			trap.Slots[1] = { id = "raw_fish", n = 1 }
+			setOpen(true, "TestTrap")
 		end
-	end
-	local tests = {
-		{ "Not in water", function()
-			fill(0)
-			trap.InWater = false
-		end },
-		{ "Catching", function()
-			fill(2)
-			trap.InWater = true
-		end },
-		{ "Full", function()
-			fill(CONFIG.TrapSlots)
-			trap.InWater = true
-		end },
-	}
-	testButtons.Size = UDim2.fromOffset(110, #tests * 42 - 6)
-	for order, test in ipairs(tests) do
-		local button = textButton(testButtons, {
-			Name = "Test" .. order,
-			LayoutOrder = order,
-			Size = UDim2.fromOffset(110, 36),
-			BackgroundColor3 = CONFIG.PanelColor,
-			BackgroundTransparency = 0.4,
-			TextSize = 22 / CONFIG.FontScale,
-			Text = test[1],
-		})
-		corner(button, 8)
-		connect(button.Activated, function()
-			if not isOpen then
-				test[2]()
-				setOpen(true, "TestTrap")
-			end
-		end)
-	end
+	end)
 end
 
 connect(UserInputService.InputBegan, function(input)
@@ -1442,9 +1406,6 @@ connect(stateEvent.Event, function(state)
 				trap.Slots[index] = { id = entry.id, n = entry.n }
 			end
 		end
-	end
-	if state.InWater ~= nil then
-		trap.InWater = state.InWater == true
 	end
 	refreshSlots()
 end)

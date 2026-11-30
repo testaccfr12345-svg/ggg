@@ -84,12 +84,12 @@ designed vs. actually working and the rules for working on this project.
 ## Fish Trap (UI only, separate LocalScript)
 - `roblox/HorizonFishTrapUI.client.lua` (+ txt) with ModuleScript `FishTrapModule` INSIDE it (`roblox/FishTrapModule.module.lua` = ForgeModule copy; buildPanels makes the trap panel). Built from the forge script.
   Right panel: "Fish Trap" title (clone of "Inventory", 42), "Items" label (20,63), "used / 12" at (1,-21,0,63) T32 and X at (1,-54,0,12) like chest/forge (user), 12 slots (6x2, same size/gap, grid y 92),
-  help line (forge help spot (0.5,0,0,477) T28 @0.4): in water "Catches fish over time while it sits in water." / not in water "Must be placed in water to catch fish." / full "Trap is full. Take your fish out.",
+  help line (forge help spot (0.5,0,0,477) T28 @0.4): ALWAYS "Catches fish over time while it sits in water." (user: one fixed line, no water/full states; no InWater in SetFishTrapState),
   one full-width yellow "Take all" (confirm box like chest). NO "Catching" label (user said ignore it). Backpack hint "Tap/Click a fish to take it".
 - Take-only: tap a trap slot = whole stack to backpack; hold = amount pick then tap a backpack slot; drag trap -> backpack works. Nothing can go INTO the trap (moveTo to "st" refused, quickMove from bp refused, drag hover ignores trap slots, PC cursor lookup excludes trap slots, dim-drop of a trap pick just cancels). Backpack still moves within itself.
 - Item `raw_fish` "Raw Fish" with Image "" (shows the name until the user adds an icon ID).
-- Hooks (no comments allowed): `FishTrapHooks.OpenTrap(trapId)`, `TakeFish(slot, amount)`, `TakeAll()`. BindableEvents in PlayerGui.HorizonFishTrapUI: `OpenFishTrap:Fire(trapId)`, `CloseFishTrap:Fire()`, `SetFishTrapState:Fire({ Items = {[slot]={id,n}}, InWater })`.
-- `SHOW_TEST_BUTTONS = true`: "Not in water" / "Catching" (2 fish) / "Full" (12 fish) buttons on the left.
+- Hooks (no comments allowed): `FishTrapHooks.OpenTrap(trapId)`, `TakeFish(slot, amount)`, `TakeAll()`. BindableEvents in PlayerGui.HorizonFishTrapUI: `OpenFishTrap:Fire(trapId)`, `CloseFishTrap:Fire()`, `SetFishTrapState:Fire({ Items = {[slot]={id,n}} })`.
+- `SHOW_TEST_BUTTONS = true`: one "Fish Trap" button on the left, opens it with 1 Raw Fish.
 
 ## Refining Forge (UI only, separate LocalScript)
 - `roblox/HorizonForgeUI.client.lua` (+ txt): copy of the chest script; needs `ForgeModule` inside it (roblox/ForgeModule.module.lua: ChestModule code + confirm box, freezer, menu fader, slot bars and itemIcon moved in, because the forge LocalScript hit the 200k coloured-text limit; keep the forge script under ~47k raw). User wants every module named differently per script. No hotbar.
