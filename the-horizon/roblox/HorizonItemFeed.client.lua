@@ -500,7 +500,17 @@ lookBox:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 	end
 end)
 
-local function setStrip(on)
+local function setStrip(on, instant)
+	if instant then
+		if stripTween then
+			stripTween:Cancel()
+			stripTween = nil
+		end
+		lookState.Strip = on
+		stripAlpha.Value = on and 1 or 0
+		lookStrip.Visible = on and not lookState.Blinking
+		return
+	end
 	if lookState.Strip == on then
 		return
 	end
@@ -538,6 +548,7 @@ end
 
 local function applyLook(data)
 	local old = lookState.Data
+	local fresh = not lookState.Shown or not old or old.Name ~= data.Name
 	if lookState.Shown and lookState.Strip and old and old.IsRefining and old.Name == data.Name and data.IsRefining == true and old ~= data then
 		if (tonumber(data.RefineTimeLeft) or 0) > lookTimeLeft(old, lookState.SetAt) + 0.5 then
 			startBlink()
@@ -561,7 +572,7 @@ local function applyLook(data)
 		lookLine2.Visible = false
 	end
 	sizeLookBox(name .. ": " .. health .. "/" .. maxHealth)
-	setStrip(data.IsRefining == true and (data.RefineTotalTime or 0) > 0)
+	setStrip(data.IsRefining == true and (data.RefineTotalTime or 0) > 0, fresh)
 end
 
 local function ShowLookInfo(data)
@@ -647,7 +658,7 @@ local OUTLINE = {
 	Other = Color3.fromRGB(233, 185, 73),
 	FadeInTime = 0.2,
 	HoldTime = 0.8,
-	DimTo = 0.67,
+	DimTo = 0.3,
 	DimTime = 0.6,
 	FadeOutTime = 0.15,
 	GlowPoints = { 1, 2 },
