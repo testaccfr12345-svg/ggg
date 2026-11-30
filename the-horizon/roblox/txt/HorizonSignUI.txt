@@ -27,6 +27,7 @@ local CONFIG = {
 	FontScale = 1.354,
 	DesignWidth = 896,
 	DesignHeight = 414,
+	MenuScale = 0.7,
 	MaxLength = 60,
 	Title = "Write on sign",
 	TestText = "Darya's base. Keep out!",
@@ -129,8 +130,8 @@ new("TextLabel", {
 
 local field = new("Frame", {
 	Name = "Field",
-	Position = UDim2.fromOffset(18, 62),
-	Size = UDim2.fromOffset(384, 44),
+	Position = UDim2.fromOffset(19, 63),
+	Size = UDim2.fromOffset(382, 42),
 	BackgroundColor3 = Color3.new(1, 1, 1),
 	BackgroundTransparency = 0.93,
 	BorderSizePixel = 0,
@@ -145,8 +146,8 @@ new("UIStroke", {
 
 local input = new("TextBox", {
 	Name = "Input",
-	Position = UDim2.fromOffset(12, 0),
-	Size = UDim2.new(1, -24, 1, 0),
+	Position = UDim2.fromOffset(11, 0),
+	Size = UDim2.new(1, -22, 1, 0),
 	BackgroundTransparency = 1,
 	ClearTextOnFocus = false,
 	MultiLine = false,
@@ -197,7 +198,7 @@ local function updateScale()
 	if size.X < 1 or size.Y < 1 then
 		return
 	end
-	canvasScale.Scale = math.min(size.X / CONFIG.DesignWidth, size.Y / CONFIG.DesignHeight)
+	canvasScale.Scale = math.min(size.X / CONFIG.DesignWidth, size.Y / CONFIG.DesignHeight) * CONFIG.MenuScale
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateScale)
 updateScale()
@@ -377,7 +378,6 @@ local function setOpen(open, id, currentText)
 		fadeIn.Completed:Once(function(state)
 			if state == Enum.PlaybackState.Completed and isOpen then
 				endFade()
-				input:CaptureFocus()
 			end
 		end)
 	else
