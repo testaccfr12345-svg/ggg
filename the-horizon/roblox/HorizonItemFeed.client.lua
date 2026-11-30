@@ -650,30 +650,168 @@ local OUTLINE = {
 	DimTo = 0.75,
 	DimTime = 0.4,
 	FadeOutTime = 0.15,
+	GlowPoints = { 1, 2 },
+	GlowTransparency = { 0.35, 0.7 },
+	MaxGlowParts = 80,
 }
 
-local lookOutline = new("Highlight", {
-	Name = "HorizonLookOutline",
-	FillTransparency = 1,
-	OutlineTransparency = 1,
-	OutlineColor = OUTLINE.Other,
-	DepthMode = Enum.HighlightDepthMode.Occluded,
-	Adornee = nil,
-}, workspace)
+local function outlineHighlight(name)
+	return new("Highlight", {
+		Name = name,
+		FillTransparency = 1,
+		OutlineTransparency = 1,
+		OutlineColor = OUTLINE.Other,
+		DepthMode = Enum.HighlightDepthMode.Occluded,
+		Adornee = nil,
+	}, workspace)
+end
+
+local lookOutline = outlineHighlight("HorizonLookOutline")
+local glowLayers = {}
+for index = 1, #OUTLINE.GlowPoints do
+	glowLayers[index] = { Highlight = outlineHighlight("HorizonLookGlow" .. index), Shell = nil, Entries = {}, Offset = 0 }
+end
+local outlinePower = new("NumberValue", { Value = 0 })
+local outlineBright = new("NumberValue", { Value = 1 })
+local outlineTarget = nil
+
+local function applyOutline()
+	local power = outlinePower.Value
+	local bright = outlineBright.Value
+	lookOutline.OutlineTransparency = 1 - power * (1 - OUTLINE.DimTo + OUTLINE.DimTo * bright)
+	for index, layer in ipairs(glowLayers) do
+		layer.Highlight.OutlineTransparency = 1 - power * bright * (1 - OUTLINE.GlowTransparency[index])
+	end
+end
+outlinePower.Changed:Connect(applyOutline)
+outlineBright.Changed:Connect(applyOutline)
+
+local function clearShells()
+	for _, layer in ipairs(glowLayers) do
+		layer.Highlight.Adornee = nil
+		if layer.Shell then
+			layer.Shell:Destroy()
+		end
+		layer.Shell = nil
+		layer.Entries = {}
+		layer.Offset = 0
+	end
+end
+
+local function targetParts(target)
+	local parts = {}
+	if target:IsA("BasePart") then
+		table.insert(parts, target)
+	end
+	for _, item in ipairs(target:GetDescendants()) do
+		if item:IsA("BasePart") and item.Transparency < 1 then
+			table.insert(parts, item)
+		end
+	end
+	return parts
+end
+
+local function buildShells(target)
+	clearShells()
+	local parts = targetParts(target)
+	if #parts == 0 or #parts > OUTLINE.MaxGlowParts then
+		return
+	end
+	for _, layer in ipairs(glowLayers) do
+		local shell = Instance.new("Model")
+		shell.Name = "HorizonGlowShell"
+		for _, part in ipairs(parts) do
+			local archivable = part.Archivable
+			part.Archivable = true
+			local copy = part:Clone()
+			part.Archivable = archivable
+			if copy then
+				local meshes = {}
+				for _, child in ipairs(copy:GetChildren()) do
+					if child:IsA("SpecialMesh") and child.MeshType == Enum.MeshType.FileMesh then
+						table.insert(meshes, { Mesh = child, Scale = child.Scale })
+					elseif not child:IsA("DataModelMesh") then
+						child:Destroy()
+					end
+				end
+				copy.Anchored = true
+				copy.CanCollide = false
+				copy.CanQuery = false
+				copy.CanTouch = false
+				copy.CastShadow = false
+				copy.Transparency = 0.99
+				copy.Parent = shell
+				table.insert(layer.Entries, { Copy = copy, Source = part, Size = part.Size, Meshes = meshes })
+			end
+		end
+		shell.Parent = workspace
+		layer.Shell = shell
+		layer.Highlight.Adornee = shell
+	end
+end
+
+local function studsPerPoint(target)
+	local camera = workspace.CurrentCamera
+	if not camera or camera.ViewportSize.Y < 1 then
+		return 0
+	end
+	local position = target:IsA("BasePart") and target.Position or target:GetPivot().Position
+	local distance = (camera.CFrame.Position - position).Magnitude
+	return 2 * distance * math.tan(math.rad(camera.FieldOfView) / 2) / camera.ViewportSize.Y
+end
+
+local function sizeShells(force)
+	if not outlineTarget or not outlineTarget.Parent then
+		return
+	end
+	local unit = studsPerPoint(outlineTarget)
+	for index, layer in ipairs(glowLayers) do
+		local offset = OUTLINE.GlowPoints[index] * unit
+		if force or layer.Offset <= 0 or math.abs(offset - layer.Offset) > layer.Offset * 0.1 then
+			layer.Offset = offset
+			for _, entry in ipairs(layer.Entries) do
+				local size = entry.Size + Vector3.one * offset * 2
+				entry.Copy.Size = size
+				entry.Copy.CFrame = entry.Source.CFrame
+				for _, mesh in ipairs(entry.Meshes) do
+					mesh.Mesh.Scale = mesh.Scale * size / entry.Size
+				end
+			end
+		end
+	end
+end
+
+RunService.RenderStepped:Connect(function()
+	if outlineTarget and outlinePower.Value > 0 and outlineBright.Value > 0 then
+		sizeShells(false)
+	end
+end)
+
 gui.Destroying:Connect(function()
+	clearShells()
 	lookOutline:Destroy()
+	for _, layer in ipairs(glowLayers) do
+		layer.Highlight:Destroy()
+	end
 end)
 
 local outlineToken = 0
-local outlineTween = nil
+local outlineTweens = {}
 
 local function stopOutline()
 	outlineToken += 1
-	if outlineTween then
-		outlineTween:Cancel()
-		outlineTween = nil
+	for _, t in ipairs(outlineTweens) do
+		t:Cancel()
 	end
+	table.clear(outlineTweens)
 	return outlineToken
+end
+
+local function playOutline(value, time, direction, goal)
+	local t = TweenService:Create(value, TweenInfo.new(time, Enum.EasingStyle.Sine, direction), { Value = goal })
+	table.insert(outlineTweens, t)
+	t:Play()
+	return t
 end
 
 local function GetLookTargetModel(target)
@@ -691,18 +829,17 @@ end
 
 local function ClearLookOutline()
 	local token = stopOutline()
-	if not lookOutline.Adornee then
+	if not outlineTarget then
 		return
 	end
-	local t = TweenService:Create(lookOutline, TweenInfo.new(OUTLINE.FadeOutTime, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { OutlineTransparency = 1 })
-	outlineTween = t
+	local t = playOutline(outlinePower, OUTLINE.FadeOutTime, Enum.EasingDirection.Out, 0)
 	t.Completed:Once(function(state)
 		if state == Enum.PlaybackState.Completed and outlineToken == token then
+			outlineTarget = nil
 			lookOutline.Adornee = nil
-			outlineTween = nil
+			clearShells()
 		end
 	end)
-	t:Play()
 end
 
 local function SetLookOutline(model, isOwn)
@@ -711,18 +848,24 @@ local function SetLookOutline(model, isOwn)
 		return
 	end
 	local token = stopOutline()
+	local color = isOwn and OUTLINE.Own or OUTLINE.Other
+	outlineTarget = model
+	outlinePower.Value = 0
+	outlineBright.Value = 1
 	lookOutline.Adornee = model
-	lookOutline.OutlineColor = isOwn and OUTLINE.Own or OUTLINE.Other
-	lookOutline.OutlineTransparency = 1
-	outlineTween = TweenService:Create(lookOutline, TweenInfo.new(OUTLINE.FadeInTime, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { OutlineTransparency = 0 })
-	outlineTween:Play()
+	lookOutline.OutlineColor = color
+	buildShells(model)
+	for _, layer in ipairs(glowLayers) do
+		layer.Highlight.OutlineColor = color
+	end
+	sizeShells(true)
+	applyOutline()
+	playOutline(outlinePower, OUTLINE.FadeInTime, Enum.EasingDirection.Out, 1)
 	task.delay(OUTLINE.FadeInTime + OUTLINE.HoldTime, function()
 		if outlineToken ~= token then
 			return
 		end
-		local t = TweenService:Create(lookOutline, TweenInfo.new(OUTLINE.DimTime, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), { OutlineTransparency = OUTLINE.DimTo })
-		outlineTween = t
-		t:Play()
+		playOutline(outlineBright, OUTLINE.DimTime, Enum.EasingDirection.InOut, 0)
 	end)
 end
 
