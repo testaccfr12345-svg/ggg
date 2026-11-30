@@ -1926,6 +1926,16 @@ for slotName, ui in pairs(equipSlots) do
 	slotLookup[ui.Button] = { equip = slotName }
 end
 
+local function overPanels(position)
+	for _, frame in ipairs({ invPanel, craftPanel, hotbarGroup }) do
+		local p, size = frame.AbsolutePosition, frame.AbsoluteSize
+		if position.X >= p.X and position.X <= p.X + size.X and position.Y >= p.Y and position.Y <= p.Y + size.Y then
+			return true
+		end
+	end
+	return false
+end
+
 local function dragHover(h)
 	local entry = slotsOf(h.area)[h.i]
 	if not entry then
@@ -1945,7 +1955,7 @@ local function dragHover(h)
 			h.target = target
 		end
 	end
-	h.world = false
+	h.world = target == nil and not overPanels(h.lastPos)
 	motion:pillHide()
 	if key ~= hoverKey then
 		hoverKey = key

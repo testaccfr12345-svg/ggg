@@ -217,7 +217,7 @@ The user's target is her reference screenshot (older design iteration), "just li
 - Swap = two flyers at once. Equip/unequip fly to/from the armour icon. Unequip with a full backpack shows the "Backpack is full" toast (toast UI lives in Motion as motion:toast). Drops never show a message.
 - Menu open = character can't move or jump (PlayerModule controls Disable) and the camera is locked (CameraType Scriptable, old type restored on close), PC and mobile.
 - New move while flying = old flyers snap (`motion:finishAll()`); closing the menu snaps everything and cancels a drag.
-- Drag: move > DRAG_START_PX before the hold bar = drag. Ghost follows the finger (36px above on touch), hover target gets the yellow outline, NO drop by dragging outside anymore (user removed the "Release to drop" pill everywhere: inventory, chest, forge). Release: slot = move (ghost drops in), matching armour = equip, anything else = ghost flies back.
+- Drag: move > DRAG_START_PX before the hold bar = drag. Ghost follows the finger (36px above on touch), hover target gets the yellow outline, drag OUTSIDE the panels and release = drop (restored after the user complained; overPanels() check), but NO "Release to drop" pill text anywhere (user hates it): inventory, chest, forge, fish trap (fish trap: only backpack items can be dropped). Release: slot = move (ghost drops in), matching armour = equip, anything else = ghost flies back.
 - The drop is where the server must spawn the item (listed here instead of a code comment).
 
 ## Next steps
