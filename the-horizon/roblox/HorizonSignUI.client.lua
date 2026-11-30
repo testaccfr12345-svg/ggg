@@ -203,18 +203,26 @@ gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateScale)
 updateScale()
 
 local function freezer()
-	local controls = nil
-	local frozen = false
+	local saved = nil
 	local cameraBefore = nil
 	local function freeze(on)
-		if controls and frozen ~= on then
-			if on then
-				controls:Disable()
-			else
-				controls:Enable()
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if on then
+			if humanoid and not saved then
+				saved = { Humanoid = humanoid, WalkSpeed = humanoid.WalkSpeed, JumpPower = humanoid.JumpPower, JumpHeight = humanoid.JumpHeight }
+				humanoid.WalkSpeed = 0
+				humanoid.JumpPower = 0
+				humanoid.JumpHeight = 0
 			end
+		elseif saved then
+			if saved.Humanoid.Parent then
+				saved.Humanoid.WalkSpeed = saved.WalkSpeed
+				saved.Humanoid.JumpPower = saved.JumpPower
+				saved.Humanoid.JumpHeight = saved.JumpHeight
+			end
+			saved = nil
 		end
-		frozen = on
 		local camera = workspace.CurrentCamera
 		if on then
 			if not cameraBefore then
@@ -226,17 +234,6 @@ local function freezer()
 			cameraBefore = nil
 		end
 	end
-	task.spawn(function()
-		local ok, module = pcall(function()
-			return require(player:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule", 10))
-		end)
-		if ok and module then
-			controls = module:GetControls()
-			if frozen then
-				controls:Disable()
-			end
-		end
-	end)
 	return freeze
 end
 local freeze = freezer()

@@ -67,7 +67,7 @@ designed vs. actually working and the rules for working on this project.
 ## Wooden sign (UI only, separate LocalScript)
 - `roblox/HorizonSignUI.client.lua` (+ txt), ScreenGui "HorizonSignUI". Built from the user's mockup (IMG_7876 = 2x of 896x414, measured): box 420x176 radius 13, padding 18, title "Write on sign" 24,
   input 384x44 at y 62 (white @0.93 + 1px white stroke @0.82, radius 9, text 19, max 60 chars, single line), "n / 60" counter 14 @0.45, Cancel (white @0.91) + Save (yellow, dark text) 105x40 at y 118, radius 8.
-  Scaled with UIScale = min(screen/896x414), centred. Same as the inventory (user: "same everything"): panel 0.32, dim rgb 12,11,6 @0.16, blur 12, freeze controls + camera, touch controls hidden, mouse unlocked, open = fade + 0.985->1 grow, close = text fade + shrink 0.96, same timings and lock.
+  Scaled with UIScale = min(screen/896x414), centred. Same as the inventory (user: "same everything"): panel 0.32, dim rgb 12,11,6 @0.16, blur 12, freeze (WalkSpeed/JumpPower/JumpHeight 0, restored on close: the user's SLVM runner blocks require, so no PlayerModule) + camera Scriptable, touch controls hidden, mouse unlocked, open = fade + 0.985->1 grow, close = text fade + shrink 0.96, same timings and lock.
 - Hooks (no comments allowed): `SignHooks.OpenSign(signId)`, `SignHooks.SaveSign(signId, text)` (empty). BindableEvents in PlayerGui.HorizonSignUI: `OpenSign:Fire(signId, currentText)`, `CloseSign:Fire()`.
   Save button or Enter = SaveSign + close; Cancel closes; tapping the dim does nothing. Text box gets focus after the open fade. Server must filter the text (TextService) before showing it on the sign.
 - `SHOW_TEST_BUTTONS = true`: "Sign" test button on the left opens it with "Darya's base. Keep out!".
