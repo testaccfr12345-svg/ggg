@@ -645,9 +645,10 @@ local LOOK_RANGE = 14
 local OUTLINE = {
 	Own = Color3.fromRGB(127, 211, 107),
 	Other = Color3.fromRGB(233, 185, 73),
-	HoldTime = 1,
-	DimTo = 0.35,
-	DimTime = 0.5,
+	FadeInTime = 0.2,
+	HoldTime = 0.8,
+	DimTo = 0.75,
+	DimTime = 0.4,
 	FadeOutTime = 0.15,
 }
 
@@ -712,12 +713,14 @@ local function SetLookOutline(model, isOwn)
 	local token = stopOutline()
 	lookOutline.Adornee = model
 	lookOutline.OutlineColor = isOwn and OUTLINE.Own or OUTLINE.Other
-	lookOutline.OutlineTransparency = 0
-	task.delay(OUTLINE.HoldTime, function()
+	lookOutline.OutlineTransparency = 1
+	outlineTween = TweenService:Create(lookOutline, TweenInfo.new(OUTLINE.FadeInTime, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { OutlineTransparency = 0 })
+	outlineTween:Play()
+	task.delay(OUTLINE.FadeInTime + OUTLINE.HoldTime, function()
 		if outlineToken ~= token then
 			return
 		end
-		local t = TweenService:Create(lookOutline, TweenInfo.new(OUTLINE.DimTime, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { OutlineTransparency = OUTLINE.DimTo })
+		local t = TweenService:Create(lookOutline, TweenInfo.new(OUTLINE.DimTime, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), { OutlineTransparency = OUTLINE.DimTo })
 		outlineTween = t
 		t:Play()
 	end)
