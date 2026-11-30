@@ -55,6 +55,11 @@ designed vs. actually working and the rules for working on this project.
 - API (no comments allowed): BindableEvents in PlayerGui.HorizonItemFeed: `ShowLookInfo:Fire(data)`, `UpdateLookInfo:Fire(data)`, `HideLookInfo:Fire()`;
   data = { Name, Health, MaxHealth, Fuel (nil = no fuel line), IsRefining, RefineTimeLeft, RefineTotalTime }. The strip counts down locally from the last update.
 - Detection (user asked): white centre dot (own ScreenGui "HorizonCrosshair", 5px), raycast from screen centre every 0.1s (range LOOK_RANGE 14 studs, own character excluded); if the hit part or any ancestor is named in LOOK_TARGETS (Refining Forge, Small Storage, Large Storage, Campfire) the box shows. Data comes from attributes on that object (Health, MaxHealth, Fuel, IsRefining, RefineTimeLeft, RefineTotalTime) or LOOK_TARGETS defaults. Default Refining Forge = refining with a looping 12s test timer (strip shows) unless it has an IsRefining attribute.
+- Look-at OUTLINE (ARK-like, same script): ONE reused Highlight "HorizonLookOutline" in workspace, FillTransparency 1, DepthMode Occluded. Own = green #7FD36B, not own = yellow #E9B949 (OUTLINE table).
+  Shows at 0 instantly, holds 1s, dims to 0.35 over 0.5s Sine Out, stays while looking; look away = fade to 1 over 0.15s then Adornee nil; new target = restart. A token cancels old tweens/delays.
+  Functions: `SetLookOutline(model, isOwn)` (called right after ShowLookInfo in the detection loop), `ClearLookOutline()` (right after HideLookInfo).
+  Placeholders (no comments allowed, so listed here): `GetLookTargetModel(target)` returns the detected object as-is (TODO: real model lookup, user will connect it to the interaction prompt);
+  `IsOwnTarget(target)` = attribute IsOwn if set, else LOOK_TARGETS entry Own ~= false (TODO: real owner/tribe check). Test: user renamed a part to "Rock" = yellow (LOOK_TARGETS Rock, Own = false, shows "Rock: 1500/1500"); every other target = green.
 - `SHOW_LOOK_TEST` now false (user only wants the +/- test buttons); it had 5 test buttons (Refining 12s loop / Lit / No Fuel / Chest / Hide) next to the feed test buttons (toggle, not Studio-only, because the user tests in an in-game runner).
 
 ## Storage / chests (UI only, separate LocalScript)

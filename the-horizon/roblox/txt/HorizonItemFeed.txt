@@ -638,8 +638,90 @@ local LOOK_TARGETS = {
 	["Small Storage"] = { Health = 1500, MaxHealth = 1500 },
 	["Large Storage"] = { Health = 2500, MaxHealth = 2500 },
 	["Campfire"] = { Health = 500, MaxHealth = 500, Fuel = 0 },
+	["Rock"] = { Health = 1500, MaxHealth = 1500, Own = false },
 }
 local LOOK_RANGE = 14
+
+local OUTLINE = {
+	Own = Color3.fromRGB(127, 211, 107),
+	Other = Color3.fromRGB(233, 185, 73),
+	HoldTime = 1,
+	DimTo = 0.35,
+	DimTime = 0.5,
+	FadeOutTime = 0.15,
+}
+
+local lookOutline = new("Highlight", {
+	Name = "HorizonLookOutline",
+	FillTransparency = 1,
+	OutlineTransparency = 1,
+	OutlineColor = OUTLINE.Other,
+	DepthMode = Enum.HighlightDepthMode.Occluded,
+	Adornee = nil,
+}, workspace)
+gui.Destroying:Connect(function()
+	lookOutline:Destroy()
+end)
+
+local outlineToken = 0
+local outlineTween = nil
+
+local function stopOutline()
+	outlineToken += 1
+	if outlineTween then
+		outlineTween:Cancel()
+		outlineTween = nil
+	end
+	return outlineToken
+end
+
+local function GetLookTargetModel(target)
+	return target
+end
+
+local function IsOwnTarget(target)
+	local own = target:GetAttribute("IsOwn")
+	if own ~= nil then
+		return own == true
+	end
+	local base = LOOK_TARGETS[target.Name]
+	return not (base and base.Own == false)
+end
+
+local function ClearLookOutline()
+	local token = stopOutline()
+	if not lookOutline.Adornee then
+		return
+	end
+	local t = TweenService:Create(lookOutline, TweenInfo.new(OUTLINE.FadeOutTime, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { OutlineTransparency = 1 })
+	outlineTween = t
+	t.Completed:Once(function(state)
+		if state == Enum.PlaybackState.Completed and outlineToken == token then
+			lookOutline.Adornee = nil
+			outlineTween = nil
+		end
+	end)
+	t:Play()
+end
+
+local function SetLookOutline(model, isOwn)
+	if not model then
+		ClearLookOutline()
+		return
+	end
+	local token = stopOutline()
+	lookOutline.Adornee = model
+	lookOutline.OutlineColor = isOwn and OUTLINE.Own or OUTLINE.Other
+	lookOutline.OutlineTransparency = 0
+	task.delay(OUTLINE.HoldTime, function()
+		if outlineToken ~= token then
+			return
+		end
+		local t = TweenService:Create(lookOutline, TweenInfo.new(OUTLINE.DimTime, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { OutlineTransparency = OUTLINE.DimTo })
+		outlineTween = t
+		t:Play()
+	end)
+end
 
 local crosshairGui = new("ScreenGui", {
 	Name = "HorizonCrosshair",
@@ -731,8 +813,10 @@ RunService.RenderStepped:Connect(function()
 		lookTarget = target
 		if target then
 			ShowLookInfo(lookData(target))
+			SetLookOutline(GetLookTargetModel(target), IsOwnTarget(target))
 		else
 			HideLookInfo()
+			ClearLookOutline()
 		end
 	elseif target then
 		local data = lookData(target)
