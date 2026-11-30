@@ -437,13 +437,22 @@ closeEvent.Event:Connect(function()
 end)
 
 if SHOW_TEST_BUTTONS then
+	local testGui = new("ScreenGui", {
+		Name = "HorizonSignTest",
+		ResetOnSpawn = false,
+		ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets,
+		DisplayOrder = 19,
+	}, playerGui)
+	gui.Destroying:Connect(function()
+		testGui:Destroy()
+	end)
 	testButtons = new("Frame", {
 		Name = "TestButtons",
 		AnchorPoint = Vector2.new(0, 0.5),
 		Position = UDim2.new(0, 16, 0.5, 0),
 		Size = UDim2.fromOffset(90, 36),
 		BackgroundTransparency = 1,
-	}, gui)
+	}, testGui)
 	local testButton = new("TextButton", {
 		Name = "Sign",
 		Size = UDim2.fromOffset(90, 36),

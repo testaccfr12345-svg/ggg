@@ -70,7 +70,7 @@ designed vs. actually working and the rules for working on this project.
   Scaled with UIScale = min(screen/896x414) * CONFIG.MenuScale 0.7 (user: 30% smaller), centred. Input frame is 382x42 at (19,63) so its outside stroke lands on the mockup 384x44. Text box is NOT auto-focused (user: only when tapped). Same as the inventory (user: "same everything"): panel 0.32, dim rgb 12,11,6 @0.16, blur 12, freeze (WalkSpeed/JumpPower/JumpHeight 0, restored on close: the user's SLVM runner blocks require, so no PlayerModule) + camera Scriptable, touch controls hidden, mouse unlocked, open = fade + 0.985->1 grow, close = text fade + shrink 0.96, same timings and lock.
 - Hooks (no comments allowed): `SignHooks.OpenSign(signId)`, `SignHooks.SaveSign(signId, text)` (empty). BindableEvents in PlayerGui.HorizonSignUI: `OpenSign:Fire(signId)`, `CloseSign:Fire()`. The text box ALWAYS opens empty (user), no current-text argument.
   Save button or Enter = SaveSign + close; Cancel closes; tapping the dim does nothing. Server must filter the text (TextService) before showing it on the sign.
-- `SHOW_TEST_BUTTONS = true`: "Sign" test button on the left opens it (empty).
+- `SHOW_TEST_BUTTONS = true`: "Sign" test button on the left opens it (empty). It lives in its own ScreenGui "HorizonSignTest" (DeviceSafeInsets) because the sign gui ignores insets for the full-screen dim.
 
 ## Storage / chests (UI only, separate LocalScript)
 - `roblox/HorizonStorageUI.client.lua` (LocalScript, StarterPlayerScripts) + `roblox/ChestModule.module.lua` (ModuleScript named `ChestModule` INSIDE it).
