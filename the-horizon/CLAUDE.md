@@ -107,8 +107,8 @@ designed vs. actually working and the rules for working on this project.
 - `SHOW_TEST_BUTTONS = true`: "Compost Bin" button opens it with 5 spoiled food, 12 leaves, 2 fertilizer.
 
 ## Fishing spin minigame (CURRENT fishing UI; replaces the catch-bar one below)
-- `roblox/FishingUI.module.lua` = ModuleScript "FishingUI" (all the UI) inside test LocalScript `roblox/HorizonFishing.client.lua` ("Cast" test button, SHOW_TEST_BUTTONS; tapping again cancels). zips/FishingSpin.zip. Reference: the user's Horizon_Fishing_Spin.html (896x414), centred on screen centre (crosshair), ScreenGui "HorizonFishing" IgnoreGuiInset, UIScale min(screen/896x414).
-- API: `FishingUI.StartWaiting()`, `Bite()`, `Cancel()`, `SetCatch(name, iconId)`, `OnResult = function(caught)`, `IsActive()`. WAIT_TIME 4 (TODO server decides the bite; StartWaiting auto-bites after it). One game at a time; Cancel cleans everything.
+- ONE LocalScript `roblox/HorizonFishing.client.lua` (+ txt), NO module (user was angry about a needless module: only split into modules when a script nears the 200k coloured-text limit). "Cast" test button (SHOW_TEST_BUTTONS; tapping again cancels). Reference: the user's Horizon_Fishing_Spin.html (896x414), centred on screen centre (crosshair), ScreenGui "HorizonFishing" IgnoreGuiInset, UIScale min(screen/896x414).
+- API (BindableEvents in PlayerGui.HorizonFishing): `StartWaiting:Fire()`, `Bite:Fire()`, `Cancel:Fire()`, `SetCatch:Fire(name, iconId)`, result = `FishingResult` event (true caught / false lost). Internally the same FishingUI table. WAIT_TIME 4 (TODO server decides the bite; StartWaiting auto-bites after it). One game at a time; Cancel cleans everything.
 - Drawing: full circles = round Frame + UIStroke (diameter 2r - thickness so the line is centred on r). Zone + trail arcs = rotated segment frames every 2 deg (drawArc), no ring image needed. Needle = 3x20 round frame at r 43.
 - Timings follow the user's prompt (ripples 0.7s, 4->46 Quad Out 2s; bite burst/echo/ring land; "!"/"?" use SHRINK+FADE (user chose; Roblox can't squeeze text sideways); needle fades in already spinning at 0.72; input from 0.94). Speed 150 +42/hit, zone 50 -6 (min 24) placed 130-280 ahead, bar 240x8 at +65, starts 25%, drains 7%/s, hit +25 miss -25 (0.2s cubic out visual), win shock 46->110, icon 40x23 + name (20 yellow), hold 2s, fade 0.35; lost = fade 0.35 then top toast "The fish got away" (HTML toast: 22 white, stroke 0.5, 2.6s with cubic-bezier(.22,1,.36,1), in its own safe-area ScreenGui "HorizonFishingToast").
 - Caught fires PlayerGui.HorizonItemFeed.ItemFeedAdd(name, 1) if present (TODO confirm with server). Input = M1 / touch, gameProcessed ignored.
@@ -263,6 +263,7 @@ The user's target is her reference screenshot (older design iteration), "just li
 
 ## Working with the user
 - **Menu open animation (user choice):** everything, text included, fades in together (0.2s) with a tiny grow (UIScale 0.985 -> 1). Roblox snaps text sizes while a UIScale animates, so keep the grow tiny; never delay the text fade.
+- **NO ModuleScripts unless a LocalScript would pass the 200k coloured-text limit** (user: modules only exist because of that limit). Default = one LocalScript.
 - **Script size limit:** the user pastes scripts into an in-game editor that colour-codes them; the coloured text must stay under Roblox's 200,000-char limit (about 2.7x the raw size). Keep each script under ~70,000 chars; split into ModuleScripts when it grows.
 - **IMPORTANT: if anything in a request is unclear, ASK the user before doing it.** Don't guess.
 - **NEVER remove or change a value the user tuned with the UI tuner (HZT lines) without asking first.** Later edits must keep them.
