@@ -1,0 +1,408 @@
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+local TweenService = game:GetService("TweenService")
+
+local SHOW_TEST_BUTTONS = true
+
+local COLD_MAX = 10
+local HOT_MIN = 28
+local FREEZE_WARN = 0
+local HEAT_WARN = 35
+
+local CONFIG = {
+	Cream = Color3.fromRGB(237, 232, 220),
+	Blue = Color3.fromRGB(142, 201, 234),
+	Orange = Color3.fromRGB(242, 146, 90),
+	FontEnum = Enum.Font.PatrickHand,
+	FontScale = 1.354,
+	Ascent = 1.042,
+	CapHeight = 0.661,
+	DesignWidth = 896,
+	DesignHeight = 414,
+	Right = 58,
+	Top = 10,
+	Line2Top = 34,
+	TimeSize = 22,
+	TempSize = 17,
+	Gap = 6,
+	TimeIconSlot = 32,
+	TempIconSlot = 18,
+	WarnScale = 1.15,
+	WarnTime = 0.25,
+	MessageTop = 40,
+	MessageHold = 4,
+	UpdateEvery = 0.5,
+	Icons = {
+		Sun = { Image = "rbxassetid://81529044782715", Size = 32 },
+		Moon = { Image = "rbxassetid://76539624783667", Size = 32 },
+		Cold = { Image = "rbxassetid://116588961454726", Size = 27 },
+		Normal = { Image = "rbxassetid://135867996737369", Size = 25 },
+		Hot = { Image = "rbxassetid://95557103046894", Size = 32 },
+	},
+	ColdGlow = "rbxassetid://80020894333126",
+	HotGlow = "rbxassetid://102111154173432",
+}
+
+local testTemperature = 18
+
+local function GetTemperature()
+	return testTemperature
+end
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+local FONT = Font.fromEnum(CONFIG.FontEnum)
+
+for _, name in ipairs({ "HorizonClockHUD", "HorizonClockTest" }) do
+	local old = playerGui:FindFirstChild(name)
+	if old then
+		old:Destroy()
+	end
+end
+
+local function new(className, props, parent)
+	local object = Instance.new(className)
+	for key, value in pairs(props) do
+		object[key] = value
+	end
+	if parent then
+		object.Parent = parent
+	end
+	return object
+end
+
+local function ts(size)
+	return math.floor(size * CONFIG.FontScale + 0.5)
+end
+
+local function textCenter(top, size)
+	return top + (CONFIG.Ascent - CONFIG.CapHeight / 2) * size
+end
+
+local gui = new("ScreenGui", {
+	Name = "HorizonClockHUD",
+	ResetOnSpawn = false,
+	ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets,
+	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+	DisplayOrder = 8,
+}, playerGui)
+
+local stage = new("Frame", {
+	Name = "Stage",
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.fromScale(0.5, 0),
+	Size = UDim2.fromOffset(CONFIG.DesignWidth, CONFIG.DesignHeight),
+	BackgroundTransparency = 1,
+}, gui)
+local stageScale = new("UIScale", {}, stage)
+
+local function updateScale()
+	local size = gui.AbsoluteSize
+	if size.X < 1 or size.Y < 1 then
+		return
+	end
+	local sc = math.min(size.X / CONFIG.DesignWidth, size.Y / CONFIG.DesignHeight)
+	stageScale.Scale = sc
+	stage.Size = UDim2.fromOffset(size.X / sc, size.Y / sc)
+end
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateScale)
+updateScale()
+
+local function strokeFor(label)
+	return new("UIStroke", {
+		Color = Color3.new(0, 0, 0),
+		Thickness = 1,
+		Transparency = 0.5,
+	}, label)
+end
+
+local ICON_CENTER_X = CONFIG.Right + CONFIG.TimeIconSlot / 2
+
+local timeLabel = new("TextLabel", {
+	Name = "Time",
+	AnchorPoint = Vector2.new(1, 0),
+	Position = UDim2.new(1, -(CONFIG.Right + CONFIG.TimeIconSlot + CONFIG.Gap), 0, CONFIG.Top),
+	Size = UDim2.fromOffset(220, ts(CONFIG.TimeSize)),
+	BackgroundTransparency = 1,
+	FontFace = FONT,
+	TextSize = ts(CONFIG.TimeSize),
+	TextColor3 = CONFIG.Cream,
+	TextXAlignment = Enum.TextXAlignment.Right,
+	Text = "",
+}, stage)
+strokeFor(timeLabel)
+
+local timeIcon = new("ImageLabel", {
+	Name = "TimeIcon",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.new(1, -ICON_CENTER_X, 0, textCenter(CONFIG.Top, CONFIG.TimeSize)),
+	Size = UDim2.fromOffset(32, 32),
+	BackgroundTransparency = 1,
+	ImageColor3 = Color3.new(1, 1, 1),
+	ScaleType = Enum.ScaleType.Fit,
+}, stage)
+
+local tempLabel = new("TextLabel", {
+	Name = "Temperature",
+	AnchorPoint = Vector2.new(1, 0),
+	Position = UDim2.new(1, -(ICON_CENTER_X + CONFIG.TempIconSlot / 2 + CONFIG.Gap), 0, CONFIG.Line2Top),
+	Size = UDim2.fromOffset(220, ts(CONFIG.TempSize)),
+	BackgroundTransparency = 1,
+	FontFace = FONT,
+	TextSize = ts(CONFIG.TempSize),
+	TextColor3 = CONFIG.Cream,
+	TextTransparency = 0.1,
+	TextXAlignment = Enum.TextXAlignment.Right,
+	Text = "",
+}, stage)
+strokeFor(tempLabel)
+
+local tempHolder = new("Frame", {
+	Name = "TempIcon",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.new(1, -ICON_CENTER_X, 0, textCenter(CONFIG.Line2Top, CONFIG.TempSize)),
+	Size = UDim2.fromOffset(32, 32),
+	BackgroundTransparency = 1,
+}, stage)
+local tempHolderScale = new("UIScale", {}, tempHolder)
+local tempGlow = new("ImageLabel", {
+	Name = "Glow",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.5),
+	Size = UDim2.fromOffset(25, 25),
+	BackgroundTransparency = 1,
+	ImageColor3 = Color3.new(1, 1, 1),
+	ImageTransparency = 1,
+	ScaleType = Enum.ScaleType.Fit,
+	ZIndex = 1,
+}, tempHolder)
+local tempIcon = new("ImageLabel", {
+	Name = "Icon",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.5),
+	Size = UDim2.fromOffset(25, 25),
+	BackgroundTransparency = 1,
+	ImageColor3 = Color3.new(1, 1, 1),
+	ScaleType = Enum.ScaleType.Fit,
+	ZIndex = 2,
+}, tempHolder)
+
+local message = new("Frame", {
+	Name = "WarningMessage",
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, CONFIG.MessageTop),
+	Size = UDim2.fromOffset(600, 60),
+	BackgroundTransparency = 1,
+	Visible = false,
+}, stage)
+local messageTitle = new("TextLabel", {
+	Name = "Title",
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, 0),
+	Size = UDim2.new(1, 0, 0, ts(26)),
+	BackgroundTransparency = 1,
+	FontFace = FONT,
+	TextSize = ts(26),
+	TextColor3 = CONFIG.Blue,
+	TextTransparency = 1,
+	Text = "",
+}, message)
+local messageTitleStroke = strokeFor(messageTitle)
+local messageBody = new("TextLabel", {
+	Name = "Body",
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, ts(26) - 4),
+	Size = UDim2.new(1, 0, 0, ts(17)),
+	BackgroundTransparency = 1,
+	FontFace = FONT,
+	TextSize = ts(17),
+	TextColor3 = Color3.new(1, 1, 1),
+	TextTransparency = 1,
+	Text = "",
+}, message)
+local messageBodyStroke = strokeFor(messageBody)
+messageTitleStroke.Transparency = 1
+messageBodyStroke.Transparency = 1
+
+local messageAlpha = new("NumberValue", { Value = 0 }, message)
+messageAlpha.Changed:Connect(function(a)
+	messageTitle.TextTransparency = 1 - a
+	messageBody.TextTransparency = 1 - a
+	messageTitleStroke.Transparency = 1 - 0.5 * a
+	messageBodyStroke.Transparency = 1 - 0.5 * a
+end)
+
+local DROP_FROM = -16
+local LIFT_TO = -8
+local function messageAt(dy)
+	return UDim2.new(0.5, 0, 0, CONFIG.MessageTop + dy)
+end
+
+local messageSeq = 0
+local messageTweens = {}
+local function stopMessageTweens()
+	for _, t in ipairs(messageTweens) do
+		t:Cancel()
+	end
+	messageTweens = {}
+end
+local function messagePlay(object, info, goal)
+	local t = TweenService:Create(object, info, goal)
+	table.insert(messageTweens, t)
+	t:Play()
+	return t
+end
+
+local MESSAGES = {
+	Freezing = { Title = "Freezing", Body = "Get to a fire or wear warmer clothes", Color = CONFIG.Blue },
+	Overheating = { Title = "Overheating", Body = "Find shade or drink water", Color = CONFIG.Orange },
+}
+
+local function showMessage(kind)
+	local data = MESSAGES[kind]
+	if not data then
+		return
+	end
+	messageSeq += 1
+	local my = messageSeq
+	stopMessageTweens()
+	messageTitle.Text = data.Title
+	messageTitle.TextColor3 = data.Color
+	messageBody.Text = data.Body
+	message.Visible = true
+	message.Position = messageAt(DROP_FROM)
+	messageAlpha.Value = 0
+	local inInfo = TweenInfo.new(0.4, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+	messagePlay(messageAlpha, inInfo, { Value = 1 })
+	messagePlay(message, inInfo, { Position = messageAt(0) })
+	task.delay(0.4 + CONFIG.MessageHold, function()
+		if my ~= messageSeq then
+			return
+		end
+		local outInfo = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		messagePlay(messageAlpha, outInfo, { Value = 0 })
+		messagePlay(message, outInfo, { Position = messageAt(LIFT_TO) }).Completed:Connect(function(state)
+			if state == Enum.PlaybackState.Completed and my == messageSeq then
+				message.Visible = false
+			end
+		end)
+	end)
+end
+
+local function formatTime(clockTime)
+	local totalMinutes = math.floor(clockTime * 60) % (24 * 60)
+	local hour = math.floor(totalMinutes / 60)
+	local minute = totalMinutes % 60
+	local h12 = hour % 12
+	if h12 == 0 then
+		h12 = 12
+	end
+	return string.format("%d:%02d %s", h12, minute, hour < 12 and "AM" or "PM"), hour >= 6 and hour < 18
+end
+
+local warnTweens = {}
+local function warnTween(object, goal)
+	local t = TweenService:Create(object, TweenInfo.new(CONFIG.WarnTime, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), goal)
+	table.insert(warnTweens, t)
+	t:Play()
+end
+
+local shown = { Time = nil, Day = nil, Temp = nil, Icon = nil, Warn = false }
+
+local function setWarning(kind)
+	if shown.Warn == kind then
+		return
+	end
+	local previous = shown.Warn
+	shown.Warn = kind
+	for _, t in ipairs(warnTweens) do
+		t:Cancel()
+	end
+	warnTweens = {}
+	if kind then
+		tempGlow.Image = kind == "Freezing" and CONFIG.ColdGlow or CONFIG.HotGlow
+		warnTween(tempLabel, { TextColor3 = kind == "Freezing" and CONFIG.Blue or CONFIG.Orange })
+		warnTween(tempGlow, { ImageTransparency = 0.1 })
+		warnTween(tempHolderScale, { Scale = CONFIG.WarnScale })
+		showMessage(kind)
+	else
+		warnTween(tempLabel, { TextColor3 = CONFIG.Cream })
+		warnTween(tempGlow, { ImageTransparency = 1 })
+		warnTween(tempHolderScale, { Scale = 1 })
+	end
+	return previous
+end
+
+local function update()
+	local text, isDay = formatTime(Lighting.ClockTime)
+	if text ~= shown.Time then
+		shown.Time = text
+		timeLabel.Text = text
+	end
+	if isDay ~= shown.Day then
+		shown.Day = isDay
+		timeIcon.Image = isDay and CONFIG.Icons.Sun.Image or CONFIG.Icons.Moon.Image
+	end
+	local temp = math.floor((tonumber(GetTemperature()) or 0) + 0.5)
+	if temp ~= shown.Temp then
+		shown.Temp = temp
+		tempLabel.Text = temp .. "°C"
+		local iconName = temp <= COLD_MAX and "Cold" or (temp >= HOT_MIN and "Hot" or "Normal")
+		if iconName ~= shown.Icon then
+			shown.Icon = iconName
+			local info = CONFIG.Icons[iconName]
+			tempIcon.Image = info.Image
+			tempIcon.Size = UDim2.fromOffset(info.Size, info.Size)
+			tempGlow.Size = UDim2.fromOffset(info.Size, info.Size)
+		end
+		local warn = false
+		if temp <= FREEZE_WARN then
+			warn = "Freezing"
+		elseif temp >= HEAT_WARN then
+			warn = "Overheating"
+		end
+		setWarning(warn)
+	end
+end
+
+local function tick()
+	if not gui.Parent then
+		return
+	end
+	update()
+	task.delay(CONFIG.UpdateEvery, tick)
+end
+tick()
+
+if SHOW_TEST_BUTTONS then
+	local testGui = new("ScreenGui", {
+		Name = "HorizonClockTest",
+		ResetOnSpawn = false,
+		ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets,
+		DisplayOrder = 8,
+	}, playerGui)
+	local button = new("TextButton", {
+		Name = "Temp",
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 16, 0.5, 44),
+		Size = UDim2.fromOffset(90, 36),
+		BackgroundColor3 = Color3.fromRGB(16, 21, 19),
+		BackgroundTransparency = 0.4,
+		AutoButtonColor = false,
+		FontFace = FONT,
+		TextSize = 22,
+		TextColor3 = CONFIG.Cream,
+		Text = "Temp",
+	}, testGui)
+	new("UICorner", { CornerRadius = UDim.new(0, 8) }, button)
+	local steps = { 18, -2, 38 }
+	local step = 1
+	button.Activated:Connect(function()
+		step = step % #steps + 1
+		testTemperature = steps[step]
+		update()
+	end)
+	gui.Destroying:Connect(function()
+		testGui:Destroy()
+	end)
+end

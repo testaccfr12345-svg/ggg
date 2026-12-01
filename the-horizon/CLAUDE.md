@@ -106,6 +106,13 @@ designed vs. actually working and the rules for working on this project.
 - Hooks (no comments allowed): `CompostBinHooks.OpenBin(binId)`, `MoveToBin(slot, amount)`, `TakeFromBin(slot, amount)`, `TakeFertilizer()`. BindableEvents in PlayerGui.HorizonCompostBinUI: `OpenCompostBin:Fire(binId)`, `CloseCompostBin:Fire()`, `SetCompostBinState:Fire({ Items = {[slot]={id,n}} })`.
 - `SHOW_TEST_BUTTONS = true`: "Compost Bin" button opens it with 5 spoiled food, 12 leaves, 2 fertilizer.
 
+## Time + temperature HUD (UI only, one LocalScript)
+- `roblox/HorizonClockHUD.client.lua` (+ txt), ScreenGui "HorizonClockHUD" (DeviceSafeInsets, 896x414 stage like the feed). Top-right: right edge 58 in, top 10, no box.
+  Line 1 "7:20 PM" (Lighting.ClockTime, 12h, no leading zero) size 22 cream + Sun (6:00-17:59) / Moon icon 32x32, 6 gap. Line 2 top 34 (matches the user's screenshot spacing), "18°C" size 17 cream @0.1 + icon centred under the time icon (18 slot): Cold 27 (<= COLD_MAX 10), Normal 25, Hot 32 (>= HOT_MIN 28). Icon centres = text centre (ascent 1.042, cap 0.661).
+  Both lines UIStroke black 1 @0.5 (no shadows). Warning: <= FREEZE_WARN 0 blue #8EC9EA + Cold glow 0.1 behind (holder UIScale 1.15, 0.25 Quad Out), >= HEAT_WARN 35 orange #F2925A + Hot glow; back to normal tweens back.
+  Message on ENTERING a warning: top centre 40, title 26 (blue/orange) + line 17 white, same stroke, lobby notification animation (drop -16 -> 0 Quint Out 0.4, lift to -8 Quad In 0.2; = the lobby's -28/-14 in 1280 units) held 4s; other state replaces it at once.
+- Updates every 0.5s via self-rescheduling task.delay; only changes text/images when the value changes. GetTemperature() placeholder (TODO server) returns testTemperature (18). SHOW_TEST_BUTTONS: "Temp" button cycles 18 / -2 / 38.
+
 ## Fishing spin minigame (CURRENT fishing UI; replaces the catch-bar one below)
 - ONE LocalScript `roblox/HorizonFishing.client.lua` (+ txt), NO module (user was angry about a needless module: only split into modules when a script nears the 200k coloured-text limit). "Cast" test button (SHOW_TEST_BUTTONS; tapping again cancels). Reference: the user's Horizon_Fishing_Spin.html (896x414), centred on screen centre (crosshair), ScreenGui "HorizonFishing" IgnoreGuiInset, UIScale min(screen/896x414).
 - API (BindableEvents in PlayerGui.HorizonFishing): `StartWaiting:Fire()`, `Bite:Fire()`, `Cancel:Fire()`, `SetCatch:Fire(name, iconId)`, result = `FishingResult` event (true caught / false lost). Internally the same FishingUI table. WAIT_TIME 4 (TODO server decides the bite; StartWaiting auto-bites after it). One game at a time; Cancel cleans everything.
