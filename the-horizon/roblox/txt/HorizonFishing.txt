@@ -38,9 +38,11 @@ local CONFIG = {
 	BarWidth = 240,
 	BarHeight = 8,
 	BarTop = 65,
-	RippleEvery = 0.7,
+	RippleEvery = 1.4,
+	RippleTime = 4,
+	RippleRadius = 54,
 	HoldTime = 2,
-	ArcStep = 2,
+	ArcStep = 1.5,
 	TestName = "Raw Fish",
 	TestIcon = "rbxassetid://0",
 }
@@ -103,6 +105,10 @@ local function bezier(x1, y1, x2, y2)
 end
 local toastEase = bezier(0.22, 1, 0.36, 1)
 
+local function P(x, y)
+	return UDim2.fromScale(x / CONFIG.DesignWidth, y / CONFIG.DesignHeight)
+end
+
 local function point(angle, radius)
 	local a = math.rad(angle)
 	return CONFIG.CX + radius * math.sin(a), CONFIG.CY - radius * math.cos(a)
@@ -110,7 +116,7 @@ end
 
 local gui, root, rootScale, toastGui, toastScale
 local ringFrame, ringStroke, redFrame, redStroke, disc, needle
-local zoneArc, trailArc
+local zoneArc
 local qLabel, qScale, qShadow, bangLabel, bangScale, bangShadow
 local nameLabel, nameShadow, icon, iconScale
 local bar, barFill, toastLabel, toastShadow
@@ -144,7 +150,7 @@ end
 
 local function setCircle(frame, stroke, radius, thickness, color, alpha)
 	local d = math.max(0, radius * 2 - thickness)
-	frame.Size = UDim2.fromOffset(d, d)
+	frame.Size = P(d, d)
 	stroke.Thickness = thickness
 	stroke.Color = color
 	stroke.Transparency = 1 - math.clamp(alpha, 0, 1)
@@ -174,8 +180,8 @@ local function drawArc(arc, a0, a1, alphaFn)
 			end
 			local angle = a0 + (i - 0.5) * step
 			local x, y = point(angle, arc.R)
-			seg.Position = UDim2.fromOffset(x, y)
-			seg.Size = UDim2.fromOffset(width, arc.T)
+			seg.Position = P(x, y)
+			seg.Size = P(width, arc.T)
 			seg.Rotation = angle
 			seg.BackgroundTransparency = 1 - math.clamp(alphaFn(i, count), 0, 1)
 			seg.Visible = true
@@ -261,7 +267,6 @@ local function build()
 	ringFrame, ringStroke = makeCircle(root, 2)
 	redFrame, redStroke = makeCircle(root, 3)
 	zoneArc = makeArc(CONFIG.RingRadius, CONFIG.RingThickness, CONFIG.Yellow, 4, 0.6)
-	trailArc = makeArc(39, 2, CONFIG.Cream, 5, 0)
 	needle = new("Frame", {
 		Name = "Needle",
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -283,7 +288,7 @@ local function build()
 	icon = new("ImageLabel", {
 		Name = "Catch",
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromOffset(CONFIG.CX, CONFIG.CY + 0.5),
+		Position = P(CONFIG.CX, CONFIG.CY + 0.5),
 		Size = UDim2.fromOffset(40, 23),
 		BackgroundTransparency = 1,
 		ScaleType = Enum.ScaleType.Fit,
@@ -495,7 +500,7 @@ local function showToast(text)
 			local k = (p - 0.92) / 0.08
 			a, y = 1 - k, -14 * k
 		end
-		toastLabel.Position = UDim2.fromOffset(CONFIG.DesignWidth / 2, 18 + y)
+		toastLabel.Position = UDim2.new(0.5, 0, (18 + y) / 80, 0)
 		toastLabel.TextTransparency = 1 - a
 		toastLabel.TextStrokeTransparency = 1 - a * 0.5
 		toastShadow.Transparency = 1 - a * 0.5
@@ -610,18 +615,9 @@ local function render()
 		return ui
 	end)
 	local x, y = point(S.Angle, 43)
-	needle.Position = UDim2.fromOffset(x, y)
+	needle.Position = P(x, y)
 	needle.Rotation = S.Angle
 	needle.BackgroundTransparency = 1 - S.NeedleA * ui
-	if S.Spinning and S.NeedleA > 0 then
-		local len = math.min(60, S.Speed * 0.16)
-		local na = S.NeedleA * ui
-		drawArc(trailArc, S.Angle - len, S.Angle, function(i, count)
-			return 0.28 * ((i - 0.5) / count) * na
-		end)
-	else
-		drawArc(trailArc, 0, 0)
-	end
 	qLabel.TextTransparency = 1 - S.QA * ui
 	qShadow.Transparency = 1 - S.QA * ui * 1
 	qScale.Scale = S.QScale
@@ -630,13 +626,13 @@ local function render()
 	bangScale.Scale = S.BangScale
 	icon.ImageTransparency = 1 - S.IconA * ui
 	iconScale.Scale = S.IconScale
-	nameLabel.Position = UDim2.fromOffset(CONFIG.CX, CONFIG.CY + CONFIG.BarTop + 3.5 + S.NameDY)
+	nameLabel.Position = P(CONFIG.CX, CONFIG.CY + CONFIG.BarTop + 3.5 + S.NameDY)
 	nameLabel.TextTransparency = 1 - S.NameA * ui
 	nameShadow.Transparency = 1 - S.NameA * ui * 0.8
-	bar.Position = UDim2.fromOffset(CONFIG.CX - CONFIG.BarWidth / 2, CONFIG.CY + CONFIG.BarTop + S.BarDY)
+	bar.Position = P(CONFIG.CX - CONFIG.BarWidth / 2, CONFIG.CY + CONFIG.BarTop + S.BarDY)
 	bar.BackgroundTransparency = 1 - 0.8 * S.BarA * ui
 	local shown = math.clamp(S.Progress + S.BarOffset, 0, 1)
-	barFill.Size = UDim2.fromOffset((CONFIG.BarWidth - 2) * shown, CONFIG.BarHeight - 2)
+	barFill.Size = UDim2.new((CONFIG.BarWidth - 2) * shown / CONFIG.BarWidth, 0, 0, CONFIG.BarHeight - 2)
 	barFill.BackgroundTransparency = 1 - S.BarA * ui
 	local used = 0
 	for _, ring in ipairs(S.Rings) do
@@ -743,7 +739,7 @@ RunService.RenderStepped:Connect(function(dt)
 	if phase == "waiting" then
 		if now >= nextRipple then
 			nextRipple = now + CONFIG.RippleEvery
-			ripple(CONFIG.Cream, 4, 46, 2, 1.6, 0.75, "wait")
+			ripple(CONFIG.Cream, 4, CONFIG.RippleRadius, CONFIG.RippleTime, 1.6, 0.75, "wait")
 		end
 		if biteAt and now >= biteAt then
 			beginBite()
@@ -837,7 +833,6 @@ function FishingUI.Cancel()
 	end
 	if zoneArc then
 		drawArc(zoneArc, 0, 0)
-		drawArc(trailArc, 0, 0)
 	end
 	for _, entry in ipairs(circlePool) do
 		entry.Frame.Visible = false
