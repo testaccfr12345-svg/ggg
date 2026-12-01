@@ -31,6 +31,11 @@ local CONFIG = {
 	StartProgress = 0.25,
 	Drain = 0.07,
 	HitGain = 0.25,
+	PerfectGain = 0.4,
+	PerfectChance = 0.1,
+	PerfectWidth = 7,
+	PerfectLeeway = 1,
+	PerfectMaxHits = 3,
 	MissLoss = 0.25,
 	BarWidth = 240,
 	BarHeight = 8,
@@ -51,7 +56,7 @@ local oldTest = playerGui:FindFirstChild("HorizonFishingTest")
 if oldTest then
 	oldTest:Destroy()
 end
-local testButton, testError = nil, nil
+local testButton = nil
 if SHOW_TEST_BUTTONS then
 	local testGui = Instance.new("ScreenGui")
 	testGui.Name = "HorizonFishingTest"
@@ -75,24 +80,6 @@ if SHOW_TEST_BUTTONS then
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 8)
 	corner.Parent = testButton
-	testError = Instance.new("TextLabel")
-	testError.Name = "Error"
-	testError.Position = UDim2.new(0, 16, 0.5, 24)
-	testError.Size = UDim2.fromOffset(420, 120)
-	testError.BackgroundTransparency = 1
-	testError.TextWrapped = true
-	testError.TextXAlignment = Enum.TextXAlignment.Left
-	testError.TextYAlignment = Enum.TextYAlignment.Top
-	testError.TextSize = 14
-	testError.TextColor3 = Color3.fromRGB(255, 90, 90)
-	testError.Text = ""
-	testError.Parent = testGui
-end
-
-local function showError(err)
-	if testError then
-		testError.Text = tostring(err)
-	end
 end
 
 local FishingUI = {}
@@ -443,10 +430,7 @@ local function main()
 		local token = session
 		task.delay(delay, function()
 			if token == session then
-				local good, problem = pcall(fn)
-				if not good then
-					showError(problem)
-				end
+				fn()
 			end
 		end)
 	end
@@ -507,14 +491,52 @@ local function main()
 		addTransient(frame, duration + 0.05)
 	end
 
+	local perfectSegs = {}
+
 	local function clearZone()
 		for _, t in ipairs(zoneTweens) do
 			t:Cancel()
 		end
 		table.clear(zoneTweens)
-		for _, seg in ipairs(zoneSegs) do
+		for _, pool in ipairs({ zoneSegs, perfectSegs }) do
+			for _, seg in ipairs(pool) do
+				seg.BackgroundTransparency = 1
+				seg.Visible = false
+			end
+		end
+		S.PerfectActive = false
+	end
+
+	local function drawSegments(pool, color, zIndex, a0, size, zoneCenter, zoneHalf, delay)
+		local count = math.max(1, math.ceil(size / CONFIG.ZoneSegment))
+		local step = size / count
+		local width = (CONFIG.RingRadius + CONFIG.RingThickness / 2) * math.rad(step) + 0.6
+		for i = 1, count do
+			local seg = pool[i]
+			if not seg then
+				seg = new("Frame", {
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					BackgroundColor3 = color,
+					BorderSizePixel = 0,
+					ZIndex = zIndex,
+				}, root)
+				pool[i] = seg
+			end
+			local angle = a0 + (i - 0.5) * step
+			local x, y = point(angle, CONFIG.RingRadius)
+			seg.Position = P(x, y)
+			seg.Size = P(width, CONFIG.RingThickness)
+			seg.Rotation = angle
 			seg.BackgroundTransparency = 1
-			seg.Visible = false
+			seg.Visible = true
+			local f = math.clamp(math.abs(angle - zoneCenter) / zoneHalf, 0, 1)
+			local reveal = 0.24 * (1 - (1 - f) ^ (1 / 3))
+			local t = TweenService:Create(seg, TweenInfo.new(0.04, LINEAR, OUT, 0, false, delay + reveal), { BackgroundTransparency = 0 })
+			table.insert(zoneTweens, t)
+			t:Play()
+		end
+		for i = count + 1, #pool do
+			pool[i].Visible = false
 		end
 	end
 
@@ -527,37 +549,13 @@ local function main()
 		local size = S.ZoneSize
 		local start = (currentAngle() + 130 + math.random() * 150) % 360
 		S.ZoneStart = start
-		S.ZoneReadyAt = os.clock() + delay
-		local count = math.max(1, math.ceil(size / CONFIG.ZoneSegment))
-		local step = size / count
-		local width = (CONFIG.RingRadius + CONFIG.RingThickness / 2) * math.rad(step) + 0.6
 		local half = size / 2
-		for i = 1, count do
-			local seg = zoneSegs[i]
-			if not seg then
-				seg = new("Frame", {
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					BackgroundColor3 = CONFIG.Yellow,
-					BorderSizePixel = 0,
-					ZIndex = 4,
-				}, root)
-				zoneSegs[i] = seg
-			end
-			local angle = start + (i - 0.5) * step
-			local x, y = point(angle, CONFIG.RingRadius)
-			seg.Position = P(x, y)
-			seg.Size = P(width, CONFIG.RingThickness)
-			seg.Rotation = angle
-			seg.BackgroundTransparency = 1
-			seg.Visible = true
-			local f = math.clamp(math.abs((i - 0.5) * step - half) / half, 0, 1)
-			local reveal = 0.24 * (1 - (1 - f) ^ (1 / 3))
-			local t = TweenService:Create(seg, TweenInfo.new(0.04, LINEAR, OUT, 0, false, delay + reveal), { BackgroundTransparency = 0 })
-			table.insert(zoneTweens, t)
-			t:Play()
-		end
-		for i = count + 1, #zoneSegs do
-			zoneSegs[i].Visible = false
+		drawSegments(zoneSegs, CONFIG.Yellow, 4, start, size, start + half, half, delay)
+		if not S.PerfectUsed and S.Hits < CONFIG.PerfectMaxHits and math.random() < CONFIG.PerfectChance then
+			S.PerfectUsed = true
+			S.PerfectActive = true
+			local pw = CONFIG.PerfectWidth
+			drawSegments(perfectSegs, Color3.new(1, 1, 1), 5, start + half - pw / 2, pw, start + half, half, delay)
 		end
 	end
 
@@ -683,7 +681,9 @@ local function main()
 		S.Speed = CONFIG.StartSpeed
 		S.ZoneSize = CONFIG.StartZone
 		S.ZoneStart = 0
-		S.ZoneReadyAt = 0
+		S.Hits = 0
+		S.PerfectUsed = false
+		S.PerfectActive = false
 		S.P0 = CONFIG.StartProgress
 		S.T0 = os.clock()
 		S.DrainToken = S.DrainToken or 0
@@ -703,9 +703,11 @@ local function main()
 		for _, t in ipairs(zoneTweens) do
 			t:Cancel()
 		end
-		for _, seg in ipairs(zoneSegs) do
-			if seg.Visible then
-				tween(seg, fade, { BackgroundTransparency = 1 })
+		for _, pool in ipairs({ zoneSegs, perfectSegs }) do
+			for _, seg in ipairs(pool) do
+				if seg.Visible then
+					tween(seg, fade, { BackgroundTransparency = 1 })
+				end
 			end
 		end
 		tween(ringStroke, fade, { Transparency = 1 })
@@ -773,10 +775,14 @@ local function main()
 		end)
 	end
 
-	local function hit()
+	local function hit(perfect)
 		shock(CONFIG.Yellow, 74, 0.38, 6)
+		if perfect then
+			shock(Color3.new(1, 1, 1), 84, 0.46, 4)
+		end
 		clearZone()
-		setProgress(progressNow() + CONFIG.HitGain)
+		S.Hits += 1
+		setProgress(progressNow() + (perfect and CONFIG.PerfectGain or CONFIG.HitGain))
 		if S.P0 >= 1 then
 			S.Busy = true
 			S.On = false
@@ -811,8 +817,10 @@ local function main()
 		if phase ~= "play" or not S.On or S.Busy then
 			return
 		end
-		if (currentAngle() - S.ZoneStart + 360) % 360 <= S.ZoneSize then
-			hit()
+		local offset = (currentAngle() - S.ZoneStart + 360) % 360
+		if offset <= S.ZoneSize then
+			local perfect = S.PerfectActive and math.abs(offset - S.ZoneSize / 2) <= CONFIG.PerfectWidth / 2 + CONFIG.PerfectLeeway
+			hit(perfect)
 		else
 			miss()
 		end
@@ -894,10 +902,7 @@ local function main()
 			return
 		end
 		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-			local good, problem = pcall(press)
-			if not good then
-				showError(problem)
-			end
+			press()
 		end
 	end)
 
@@ -958,23 +963,15 @@ local function main()
 	new("BindableEvent", { Name = "SetCatch" }, gui).Event:Connect(FishingUI.SetCatch)
 end
 
-local ok, err = pcall(main)
-if not ok then
-	showError(err)
-end
+main()
 
 if testButton then
 	testButton.Activated:Connect(function()
-		local good, problem = pcall(function()
-			if FishingUI.IsActive() then
-				FishingUI.Cancel()
-				return
-			end
-			FishingUI.SetCatch("Raw Fish", "rbxassetid://0")
-			FishingUI.StartWaiting()
-		end)
-		if not good then
-			showError(problem)
+		if FishingUI.IsActive() then
+			FishingUI.Cancel()
+			return
 		end
+		FishingUI.SetCatch("Raw Fish", "rbxassetid://0")
+		FishingUI.StartWaiting()
 	end)
 end
