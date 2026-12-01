@@ -70,7 +70,7 @@ if SHOW_TEST_BUTTONS then
 	testButton.FontFace = FONT
 	testButton.TextSize = 22
 	testButton.TextColor3 = CONFIG.Cream
-	testButton.Text = "Cast 2"
+	testButton.Text = "Cast"
 	testButton.Parent = testGui
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 8)
@@ -439,13 +439,6 @@ local function main()
 	local fillTweens = {}
 	local S = {}
 
-	local function tween(object, duration, props, style, direction, delay, repeatCount)
-		local t = TweenService:Create(object, TweenInfo.new(duration, style or LINEAR, direction or OUT, repeatCount or 0, false, delay or 0), props)
-		table.insert(tweens, t)
-		t:Play()
-		return t
-	end
-
 	local function later(delay, fn)
 		local token = session
 		task.delay(delay, function()
@@ -456,6 +449,31 @@ local function main()
 				end
 			end
 		end)
+	end
+
+	local function tween(object, duration, props, style, direction, delay, repeatCount)
+		local info = TweenInfo.new(duration, style or LINEAR, direction or OUT, repeatCount or 0)
+		if delay and delay > 0 then
+			local handle = { Live = nil, Dead = false }
+			function handle:Cancel()
+				self.Dead = true
+				if self.Live then
+					self.Live:Cancel()
+				end
+			end
+			table.insert(tweens, handle)
+			later(delay, function()
+				if not handle.Dead then
+					handle.Live = TweenService:Create(object, info, props)
+					handle.Live:Play()
+				end
+			end)
+			return handle
+		end
+		local t = TweenService:Create(object, info, props)
+		table.insert(tweens, t)
+		t:Play()
+		return t
 	end
 
 	local function addTransient(object, life)
@@ -588,9 +606,7 @@ local function main()
 	end
 
 	local function drainFrom(progress, delay)
-		local t = TweenService:Create(barFill, TweenInfo.new(math.max(0.01, progress / CONFIG.Drain), LINEAR, OUT, 0, false, delay or 0), { Size = fillSize(0) })
-		table.insert(fillTweens, t)
-		t:Play()
+		table.insert(fillTweens, tween(barFill, math.max(0.01, progress / CONFIG.Drain), { Size = fillSize(0) }, LINEAR, OUT, delay or 0))
 	end
 
 	local function setProgress(value)
