@@ -81,30 +81,6 @@ local function smooth(t)
 	return t * t * (3 - 2 * t)
 end
 
-local function bezier(x1, y1, x2, y2)
-	local function sample(a, b, t)
-		return 3 * a * t * (1 - t) ^ 2 + 3 * b * t * t * (1 - t) + t ^ 3
-	end
-	return function(x)
-		if x <= 0 then
-			return 0
-		elseif x >= 1 then
-			return 1
-		end
-		local lo, hi = 0, 1
-		for _ = 1, 24 do
-			local mid = (lo + hi) / 2
-			if sample(x1, x2, mid) < x then
-				lo = mid
-			else
-				hi = mid
-			end
-		end
-		return sample(y1, y2, (lo + hi) / 2)
-	end
-end
-local toastEase = bezier(0.22, 1, 0.36, 1)
-
 local function P(x, y)
 	return UDim2.fromScale(x / CONFIG.DesignWidth, y / CONFIG.DesignHeight)
 end
@@ -114,12 +90,12 @@ local function point(angle, radius)
 	return CONFIG.CX + radius * math.sin(a), CONFIG.CY - radius * math.cos(a)
 end
 
-local gui, root, rootScale, toastGui, toastScale
+local gui, root, rootScale
 local ringFrame, ringStroke, redFrame, redStroke, disc, needle
 local zoneArc
 local qLabel, qScale, qShadow, bangLabel, bangScale, bangShadow
 local nameLabel, nameShadow, icon, iconScale
-local bar, barFill, toastLabel, toastShadow
+local bar, barFill
 local circlePool = {}
 
 local function shadowFor(label, transparency)
@@ -218,10 +194,6 @@ local function updateScale()
 		return
 	end
 	rootScale.Scale = math.min(size.X / CONFIG.DesignWidth, size.Y / CONFIG.DesignHeight)
-	local safe = toastGui.AbsoluteSize
-	if safe.X > 0 and safe.Y > 0 then
-		toastScale.Scale = math.min(safe.X / CONFIG.DesignWidth, safe.Y / CONFIG.DesignHeight)
-	end
 end
 
 local function build()
@@ -315,37 +287,7 @@ local function build()
 		ZIndex = 8,
 	}, bar)
 
-	toastGui = new("ScreenGui", {
-		Name = "HorizonFishingToast",
-		ResetOnSpawn = false,
-		ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets,
-		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-		DisplayOrder = 16,
-	}, playerGui)
-	local toastStage = new("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.fromScale(0.5, 0),
-		Size = UDim2.fromOffset(CONFIG.DesignWidth, 80),
-		BackgroundTransparency = 1,
-	}, toastGui)
-	toastScale = new("UIScale", {}, toastStage)
-	toastLabel = new("TextLabel", {
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.fromOffset(CONFIG.DesignWidth / 2, 18),
-		Size = UDim2.fromOffset(600, ts(22)),
-		BackgroundTransparency = 1,
-		FontFace = FONT,
-		TextSize = ts(22),
-		TextColor3 = Color3.new(1, 1, 1),
-		TextStrokeColor3 = Color3.new(0, 0, 0),
-		TextStrokeTransparency = 1,
-		TextTransparency = 1,
-		Text = "",
-	}, toastStage)
-	toastShadow = shadowFor(toastLabel, 1)
-
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateScale)
-	toastGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateScale)
 	updateScale()
 end
 
@@ -482,34 +424,134 @@ local function fadeAllOut(afterFn)
 	end)
 end
 
-local function showToast(text)
-	build()
-	local token = session
-	toastLabel.Text = text
-	local start = os.clock()
-	local connection
-	connection = RunService.RenderStepped:Connect(function()
-		local p = toastEase(math.min(1, (os.clock() - start) / 2.6))
-		local a, y
-		if p < 0.15 then
-			local k = p / 0.15
-			a, y = k, -28 * (1 - k)
-		elseif p < 0.92 then
-			a, y = 1, 0
-		else
-			local k = (p - 0.92) / 0.08
-			a, y = 1 - k, -14 * k
+local GuiService = game:GetService("GuiService")
+local TweenService = game:GetService("TweenService")
+
+local NOTIFY_HOLD = 3.4
+
+local notifyGui = playerGui:FindFirstChild("HorizonFishingNotification")
+if notifyGui then
+	notifyGui:Destroy()
+end
+notifyGui = new("ScreenGui", {
+	Name = "HorizonFishingNotification",
+	ResetOnSpawn = false,
+	IgnoreGuiInset = true,
+	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+	DisplayOrder = 50,
+}, playerGui)
+pcall(function()
+	notifyGui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+end)
+pcall(function()
+	notifyGui.ClipToDeviceSafeArea = false
+end)
+
+local notifyCanvas = new("Frame", {
+	Name = "Canvas",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Size = UDim2.fromOffset(1280, 720),
+	BackgroundTransparency = 1,
+}, notifyGui)
+local notifyScale = new("UIScale", {}, notifyCanvas)
+
+local function notifyLayout()
+	local vp = notifyGui.AbsoluteSize
+	if vp.X < 10 or vp.Y < 10 then
+		local cam = workspace.CurrentCamera
+		vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+	end
+	local sc = math.max(math.min(vp.Y / 720, vp.X / 1280), 0.2)
+	local top = math.max(0, math.min(GuiService:GetGuiInset().Y + 6 - 84 * sc, vp.Y - 690 * sc))
+	notifyCanvas.Position = UDim2.fromOffset(vp.X / 2, top + 360 * sc)
+	notifyCanvas.Size = UDim2.fromOffset(vp.X / sc, 720)
+	notifyScale.Scale = sc
+end
+notifyGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(notifyLayout)
+notifyLayout()
+
+local notifyLabel = new("TextLabel", {
+	Name = "Notification",
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, 18),
+	Size = UDim2.fromOffset(0, 37.4),
+	AutomaticSize = Enum.AutomaticSize.X,
+	BackgroundTransparency = 1,
+	Font = Enum.Font.PatrickHand,
+	TextSize = 45,
+	TextColor3 = Color3.new(1, 1, 1),
+	TextTransparency = 1,
+	Text = "",
+	Visible = false,
+	ZIndex = 20,
+}, notifyCanvas)
+local notifyStroke = new("UIStroke", {
+	Color = Color3.new(0, 0, 0),
+	Thickness = 1.5,
+	Transparency = 1,
+}, notifyLabel)
+
+local notifyAlpha = new("NumberValue", {})
+notifyAlpha.Changed:Connect(function(a)
+	notifyLabel.TextTransparency = 1 - a
+	notifyStroke.Transparency = 1 - 0.6 * a
+end)
+
+local NOTIFY_REST = UDim2.new(0.5, 0, 0, 18)
+local function notifyAt(dy)
+	return UDim2.new(0.5, 0, 0, 18 + dy)
+end
+
+local notifyCurrent, notifyUntil, notifySeq = nil, 0, 0
+local notifyTweens = {}
+local function stopNotifyTweens()
+	for _, tw in ipairs(notifyTweens) do
+		tw:Cancel()
+	end
+	notifyTweens = {}
+end
+local function notifyPlay(obj, info, goal)
+	local tw = TweenService:Create(obj, info, goal)
+	table.insert(notifyTweens, tw)
+	tw:Play()
+	return tw
+end
+
+local function hideNotification()
+	notifySeq += 1
+	stopNotifyTweens()
+	notifyCurrent = nil
+	notifyAlpha.Value = 0
+	notifyLabel.Visible = false
+end
+
+local function notify(text)
+	text = tostring(text)
+	if notifyCurrent == text and os.clock() < notifyUntil then
+		return
+	end
+	notifySeq += 1
+	local my = notifySeq
+	notifyCurrent, notifyUntil = text, os.clock() + NOTIFY_HOLD + 0.2
+	stopNotifyTweens()
+	notifyLabel.Text = text
+	notifyLabel.Visible = true
+	notifyLabel.Position = notifyAt(-28)
+	notifyAlpha.Value = 0
+	local inInfo = TweenInfo.new(0.4, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+	notifyPlay(notifyAlpha, inInfo, { Value = 1 })
+	notifyPlay(notifyLabel, inInfo, { Position = NOTIFY_REST })
+	task.delay(NOTIFY_HOLD, function()
+		if my ~= notifySeq then
+			return
 		end
-		toastLabel.Position = UDim2.new(0.5, 0, (18 + y) / 80, 0)
-		toastLabel.TextTransparency = 1 - a
-		toastLabel.TextStrokeTransparency = 1 - a * 0.5
-		toastShadow.Transparency = 1 - a * 0.5
-		if os.clock() - start >= 2.6 or token ~= session then
-			toastLabel.TextTransparency = 1
-			toastLabel.TextStrokeTransparency = 1
-			toastShadow.Transparency = 1
-			connection:Disconnect()
-		end
+		local outInfo = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		notifyPlay(notifyAlpha, outInfo, { Value = 0 })
+		notifyPlay(notifyLabel, outInfo, { Position = notifyAt(-14) }).Completed:Connect(function(state)
+			if state == Enum.PlaybackState.Completed and my == notifySeq then
+				notifyLabel.Visible = false
+			end
+		end)
 	end)
 end
 
@@ -549,7 +591,7 @@ local function lose()
 	S.Spinning = false
 	fireResult(false)
 	fadeAllOut(function()
-		showToast("The fish got away")
+		notify("The fish got away")
 	end)
 end
 
@@ -826,11 +868,7 @@ function FishingUI.Cancel()
 	session += 1
 	biteAt = nil
 	finishSession()
-	if toastLabel then
-		toastLabel.TextTransparency = 1
-		toastLabel.TextStrokeTransparency = 1
-		toastShadow.Transparency = 1
-	end
+	hideNotification()
 	if zoneArc then
 		drawArc(zoneArc, 0, 0)
 	end
