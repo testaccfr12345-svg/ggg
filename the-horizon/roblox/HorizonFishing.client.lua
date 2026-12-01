@@ -1,11 +1,7 @@
 local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local SHOW_TEST_BUTTONS = true
-
-local FishingUI = {}
-FishingUI.OnResult = nil
 
 local WAIT_TIME = 4
 
@@ -23,14 +19,15 @@ local CONFIG = {
 	CY = 207,
 	RingRadius = 46,
 	RingThickness = 8.5,
-	RingAlpha = 0.78,
+	RingTransparency = 0.22,
 	DiscRadius = 34,
-	DiscAlpha = 0.45,
+	DiscTransparency = 0.55,
 	StartSpeed = 150,
 	SpeedStep = 42,
 	StartZone = 50,
 	ZoneStep = 6,
 	MinZone = 24,
+	ZoneSegment = 1.5,
 	StartProgress = 0.25,
 	Drain = 0.07,
 	HitGain = 0.25,
@@ -42,7 +39,6 @@ local CONFIG = {
 	RippleTime = 4,
 	RippleRadius = 54,
 	HoldTime = 2,
-	ArcStep = 1.5,
 	TestName = "Raw Fish",
 	TestIcon = "rbxassetid://0",
 }
@@ -50,6 +46,9 @@ local CONFIG = {
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 local FONT = Font.fromEnum(CONFIG.FontEnum)
+
+local FishingUI = {}
+FishingUI.OnResult = nil
 
 local catchName = CONFIG.TestName
 local catchIcon = CONFIG.TestIcon
@@ -69,20 +68,13 @@ local function ts(size)
 	return math.floor(size * CONFIG.FontScale + 0.5)
 end
 
-local function eo(t)
-	return 1 - (1 - t) ^ 3
-end
-
-local function qo(t)
-	return 1 - (1 - t) ^ 2
-end
-
-local function smooth(t)
-	return t * t * (3 - 2 * t)
-end
-
 local function P(x, y)
 	return UDim2.fromScale(x / CONFIG.DesignWidth, y / CONFIG.DesignHeight)
+end
+
+local function ringSize(radius, thickness)
+	local d = math.max(0, radius * 2 - thickness)
+	return P(d, d)
 end
 
 local function point(angle, radius)
@@ -90,339 +82,12 @@ local function point(angle, radius)
 	return CONFIG.CX + radius * math.sin(a), CONFIG.CY - radius * math.cos(a)
 end
 
-local gui, root, rootScale
-local ringFrame, ringStroke, redFrame, redStroke, disc, needle
-local zoneArc
-local qLabel, qScale, qShadow, bangLabel, bangScale, bangShadow
-local nameLabel, nameShadow, icon, iconScale
-local bar, barFill
-local circlePool = {}
-
-local function shadowFor(label, transparency)
-	return new("UIShadow", {
-		Mode = Enum.ApplyShadowMode.Text,
-		Color = Color3.new(0, 0, 0),
-		Offset = UDim2.fromOffset(0, 1),
-		BlurRadius = UDim.new(0, 3),
-		Transparency = transparency,
-	}, label)
-end
-
-local function makeCircle(parent, zIndex)
-	local frame = new("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromOffset(CONFIG.CX, CONFIG.CY),
-		BackgroundTransparency = 1,
-		ZIndex = zIndex,
-	}, parent)
-	new("UICorner", { CornerRadius = UDim.new(1, 0) }, frame)
-	local stroke = new("UIStroke", {
-		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-		LineJoinMode = Enum.LineJoinMode.Round,
-		Transparency = 1,
-	}, frame)
-	return frame, stroke
-end
-
-local function setCircle(frame, stroke, radius, thickness, color, alpha)
-	local d = math.max(0, radius * 2 - thickness)
-	frame.Size = P(d, d)
-	stroke.Thickness = thickness
-	stroke.Color = color
-	stroke.Transparency = 1 - math.clamp(alpha, 0, 1)
-end
-
-local function makeArc(radius, thickness, color, zIndex, overlap)
-	return { R = radius, T = thickness, Color = color, Z = zIndex, Overlap = overlap, Segs = {} }
-end
-
-local function drawArc(arc, a0, a1, alphaFn)
-	local span = a1 - a0
-	local count = 0
-	if span >= 0.5 then
-		count = math.max(1, math.ceil(span / CONFIG.ArcStep))
-		local step = span / count
-		local width = (arc.R + arc.T / 2) * math.rad(step) + arc.Overlap
-		for i = 1, count do
-			local seg = arc.Segs[i]
-			if not seg then
-				seg = new("Frame", {
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					BackgroundColor3 = arc.Color,
-					BorderSizePixel = 0,
-					ZIndex = arc.Z,
-				}, root)
-				arc.Segs[i] = seg
-			end
-			local angle = a0 + (i - 0.5) * step
-			local x, y = point(angle, arc.R)
-			seg.Position = P(x, y)
-			seg.Size = P(width, arc.T)
-			seg.Rotation = angle
-			seg.BackgroundTransparency = 1 - math.clamp(alphaFn(i, count), 0, 1)
-			seg.Visible = true
-		end
-	end
-	for i = count + 1, #arc.Segs do
-		arc.Segs[i].Visible = false
-	end
-end
-
-local function label(text, size, color, transparencyShadow, zIndex)
-	local l = new("TextLabel", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Size = UDim2.fromOffset(300, ts(size)),
-		BackgroundTransparency = 1,
-		FontFace = FONT,
-		TextSize = ts(size),
-		TextColor3 = color,
-		TextTransparency = 1,
-		Text = text,
-		ZIndex = zIndex,
-	}, root)
-	local scale = new("UIScale", {}, l)
-	local shadow = shadowFor(l, 1)
-	return l, scale, shadow, transparencyShadow
-end
-
-local function updateScale()
-	if not gui then
-		return
-	end
-	local size = gui.AbsoluteSize
-	if size.X < 1 or size.Y < 1 then
-		return
-	end
-	rootScale.Scale = math.min(size.X / CONFIG.DesignWidth, size.Y / CONFIG.DesignHeight)
-end
-
-local function build()
-	if gui and gui.Parent then
-		return
-	end
-	for _, name in ipairs({ "HorizonFishing", "HorizonFishingToast" }) do
-		local old = playerGui:FindFirstChild(name)
-		if old then
-			old:Destroy()
-		end
-	end
-	table.clear(circlePool)
-	gui = new("ScreenGui", {
-		Name = "HorizonFishing",
-		ResetOnSpawn = false,
-		IgnoreGuiInset = true,
-		ScreenInsets = Enum.ScreenInsets.None,
-		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-		DisplayOrder = 13,
-		Enabled = false,
-	}, playerGui)
-	root = new("Frame", {
-		Name = "Root",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(CONFIG.DesignWidth, CONFIG.DesignHeight),
-		BackgroundTransparency = 1,
-	}, gui)
-	rootScale = new("UIScale", {}, root)
-
-	disc = new("Frame", {
-		Name = "Disc",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromOffset(CONFIG.CX, CONFIG.CY),
-		Size = UDim2.fromOffset(CONFIG.DiscRadius * 2, CONFIG.DiscRadius * 2),
-		BackgroundColor3 = CONFIG.Dark,
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		ZIndex = 1,
-	}, root)
-	new("UICorner", { CornerRadius = UDim.new(1, 0) }, disc)
-	ringFrame, ringStroke = makeCircle(root, 2)
-	redFrame, redStroke = makeCircle(root, 3)
-	zoneArc = makeArc(CONFIG.RingRadius, CONFIG.RingThickness, CONFIG.Yellow, 4, 0.6)
-	needle = new("Frame", {
-		Name = "Needle",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Size = UDim2.fromOffset(3, 20),
-		BackgroundColor3 = CONFIG.Cream,
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		ZIndex = 6,
-	}, root)
-	new("UICorner", { CornerRadius = UDim.new(1, 0) }, needle)
-
-	qLabel, qScale, qShadow = label("?", 34, CONFIG.Cream, 0, 7)
-	qLabel.Position = UDim2.fromOffset(CONFIG.CX, CONFIG.CY)
-	bangLabel, bangScale, bangShadow = label("!", 42, CONFIG.Yellow, 0.2, 9)
-	bangLabel.Position = UDim2.fromOffset(CONFIG.CX, CONFIG.CY - 1)
-	local nameParts = { label("", 20, CONFIG.Yellow, 0.2, 7) }
-	nameLabel, nameShadow = nameParts[1], nameParts[3]
-
-	icon = new("ImageLabel", {
-		Name = "Catch",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = P(CONFIG.CX, CONFIG.CY + 0.5),
-		Size = UDim2.fromOffset(40, 23),
-		BackgroundTransparency = 1,
-		ScaleType = Enum.ScaleType.Fit,
-		ImageTransparency = 1,
-		ZIndex = 7,
-	}, root)
-	iconScale = new("UIScale", {}, icon)
-
-	bar = new("Frame", {
-		Name = "Bar",
-		Size = UDim2.fromOffset(CONFIG.BarWidth, CONFIG.BarHeight),
-		BackgroundColor3 = CONFIG.Dark,
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		ZIndex = 7,
-	}, root)
-	barFill = new("Frame", {
-		Name = "Fill",
-		Position = UDim2.fromOffset(1, 1),
-		Size = UDim2.fromOffset(0, CONFIG.BarHeight - 2),
-		BackgroundColor3 = CONFIG.Teal,
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		ZIndex = 8,
-	}, bar)
-
-	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateScale)
-	updateScale()
-end
-
-local S = {}
-local anims = {}
-local session = 0
-local phase = "idle"
-local nextRipple = 0
-local biteAt = nil
-
-local function resetState()
-	S.UiA = 0
-	S.AllA = 1
-	S.WaitA = 1
-	S.QA, S.QScale = 0, 1
-	S.BangA, S.BangScale = 0, 1
-	S.NeedleA = 0
-	S.Spinning = false
-	S.On = false
-	S.Busy = false
-	S.Angle = 0
-	S.Speed = CONFIG.StartSpeed
-	S.ZoneStart = 0
-	S.ZoneSize = CONFIG.StartZone
-	S.ZoneDrawC = 0
-	S.ZoneDrawW = 0
-	S.RedA = 0
-	S.Progress = CONFIG.StartProgress
-	S.BarOffset = 0
-	S.BarA, S.BarDY = 0, 6
-	S.IconA, S.IconScale = 0, 0.85
-	S.NameA, S.NameDY = 0, -6
-	S.Rings = {}
-end
-resetState()
-
-local function anim(duration, fn, done, delay)
-	local token = session
-	table.insert(anims, { T0 = os.clock() + (delay or 0), Dur = duration, Fn = fn, Done = done, Token = token })
-end
-
-local function addRing(list, color, r0, r1, duration, w0, alphaFn, ease, widthFn)
-	local ring = { Color = color, R = r0, W = w0, A = 0, Wait = list == "wait" }
-	table.insert(S.Rings, ring)
-	anim(duration, function(t)
-		local e = ease(t)
-		ring.R = r0 + (r1 - r0) * e
-		ring.W = widthFn(t, e)
-		ring.A = alphaFn(t)
-	end, function()
-		ring.Dead = true
-	end)
-	return ring
-end
-
-local function ripple(color, r0, r1, duration, w, opacity, group)
-	return addRing(group, color, r0, r1, duration, w, function(t)
-		return opacity * (t < 0.15 and t / 0.15 or 1) * (1 - t)
-	end, qo, function(t)
-		return w * (1 - t * 0.6)
-	end)
-end
-
-local function shock(color, r0, r1, duration, w0)
-	return addRing("fx", color, r0, r1, duration, w0, function(t)
-		return (1 - t) * 0.9
-	end, eo, function(_, e)
-		return w0 * (1 - e) + 0.5
-	end)
-end
-
-local function newZone(delay)
-	local start = (S.Angle + 130 + math.random() * 150) % 360
-	S.ZoneStart = start
-	local center = start + S.ZoneSize / 2
-	S.ZoneDrawC = center
-	S.ZoneDrawW = 0
-	local size = S.ZoneSize
-	S.ZoneToken = (S.ZoneToken or 0) + 1
-	local zoneToken = S.ZoneToken
-	anim(0.24, function(t)
-		if S.ZoneToken ~= zoneToken then
-			return
-		end
-		S.ZoneDrawC = center
-		S.ZoneDrawW = size * eo(t)
-	end, nil, delay)
-end
-
-local function barTo(value)
-	local shown = S.Progress + S.BarOffset
-	S.Progress = math.clamp(value, 0, 1)
-	local from = shown - S.Progress
-	S.BarOffset = from
-	anim(0.2, function(t)
-		S.BarOffset = from * (1 - eo(t))
-	end)
-end
-
-local function fireResult(caught)
-	if caught then
-		local feed = playerGui:FindFirstChild("HorizonItemFeed")
-		local add = feed and feed:FindFirstChild("ItemFeedAdd")
-		if add then
-			add:Fire(catchName, 1)
-		end
-	end
-	local callback = FishingUI.OnResult
-	if type(callback) == "function" then
-		task.spawn(callback, caught)
-	end
-end
-
-local function finishSession()
-	phase = "idle"
-	if gui then
-		gui.Enabled = false
-	end
-	table.clear(anims)
-	resetState()
-end
-
-local function fadeAllOut(afterFn)
-	local token = session
-	anim(0.35, function(t)
-		S.AllA = 1 - t
-	end, function()
-		if token == session then
-			finishSession()
-			if afterFn then
-				afterFn()
-			end
-		end
-	end)
-end
+local LINEAR = Enum.EasingStyle.Linear
+local QUAD = Enum.EasingStyle.Quad
+local CUBIC = Enum.EasingStyle.Cubic
+local SINE = Enum.EasingStyle.Sine
+local OUT = Enum.EasingDirection.Out
+local INOUT = Enum.EasingDirection.InOut
 
 local GuiService = game:GetService("GuiService")
 local TweenService = game:GetService("TweenService")
@@ -555,40 +220,484 @@ local function notify(text)
 	end)
 end
 
-local function win()
-	phase = "result"
-	S.Spinning = false
-	shock(CONFIG.Yellow, CONFIG.RingRadius, 110, 0.52, 8)
-	S.ZoneToken = (S.ZoneToken or 0) + 1
-	S.ZoneDrawW = 0
-	anim(0.15, function(t)
-		S.QA = 1 - t
-		S.NeedleA = 1 - t
-	end)
-	icon.Image = catchIcon
-	nameLabel.Text = catchName
-	anim(0.24, function(t)
-		local e = eo(t)
-		S.IconA = e
-		S.IconScale = 0.85 + 0.15 * e
-		S.BarA = 1 - t
-		S.NameA = e
-		S.NameDY = -6 * (1 - e)
-	end, nil, 0.12)
-	fireResult(true)
+local old = playerGui:FindFirstChild("HorizonFishing")
+if old then
+	old:Destroy()
+end
+local oldToast = playerGui:FindFirstChild("HorizonFishingToast")
+if oldToast then
+	oldToast:Destroy()
+end
+
+local gui = new("ScreenGui", {
+	Name = "HorizonFishing",
+	ResetOnSpawn = false,
+	IgnoreGuiInset = true,
+	ScreenInsets = Enum.ScreenInsets.None,
+	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+	DisplayOrder = 13,
+	Enabled = false,
+}, playerGui)
+local root = new("Frame", {
+	Name = "Root",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.5),
+	Size = UDim2.fromOffset(CONFIG.DesignWidth, CONFIG.DesignHeight),
+	BackgroundTransparency = 1,
+}, gui)
+local rootScale = new("UIScale", {}, root)
+
+local function updateScale()
+	local size = gui.AbsoluteSize
+	if size.X < 1 or size.Y < 1 then
+		return
+	end
+	rootScale.Scale = math.min(size.X / CONFIG.DesignWidth, size.Y / CONFIG.DesignHeight)
+end
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateScale)
+updateScale()
+
+local function circle(radius, thickness, color, transparency, zIndex)
+	local frame = new("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = P(CONFIG.CX, CONFIG.CY),
+		Size = ringSize(radius, thickness),
+		BackgroundTransparency = 1,
+		ZIndex = zIndex,
+	}, root)
+	new("UICorner", { CornerRadius = UDim.new(1, 0) }, frame)
+	local stroke = new("UIStroke", {
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		Thickness = thickness,
+		Color = color,
+		Transparency = transparency,
+	}, frame)
+	return frame, stroke
+end
+
+local function shadowFor(label)
+	return new("UIShadow", {
+		Mode = Enum.ApplyShadowMode.Text,
+		Color = Color3.new(0, 0, 0),
+		Offset = UDim2.fromOffset(0, 1),
+		BlurRadius = UDim.new(0, 3),
+		Transparency = 1,
+	}, label)
+end
+
+local function label(text, size, color, x, y, zIndex)
+	local l = new("TextLabel", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = P(x, y),
+		Size = UDim2.fromOffset(300, ts(size)),
+		BackgroundTransparency = 1,
+		FontFace = FONT,
+		TextSize = ts(size),
+		TextColor3 = color,
+		TextTransparency = 1,
+		Text = text,
+		ZIndex = zIndex,
+	}, root)
+	return l, new("UIScale", {}, l), shadowFor(l)
+end
+
+local disc = new("Frame", {
+	Name = "Disc",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = P(CONFIG.CX, CONFIG.CY),
+	Size = P(CONFIG.DiscRadius * 2, CONFIG.DiscRadius * 2),
+	BackgroundColor3 = CONFIG.Dark,
+	BackgroundTransparency = 1,
+	BorderSizePixel = 0,
+	ZIndex = 1,
+}, root)
+new("UICorner", { CornerRadius = UDim.new(1, 0) }, disc)
+local _, ringStroke = circle(CONFIG.RingRadius, CONFIG.RingThickness, CONFIG.Dark, 1, 2)
+local _, redStroke = circle(CONFIG.RingRadius, CONFIG.RingThickness, CONFIG.Red, 1, 3)
+
+local spinner = new("Frame", {
+	Name = "Spinner",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = P(CONFIG.CX, CONFIG.CY),
+	Size = P(106, 106),
+	BackgroundTransparency = 1,
+	ZIndex = 6,
+}, root)
+local needle = new("Frame", {
+	Name = "Needle",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.new(0.5, 0, 0.5 - 43 / 106, 0),
+	Size = UDim2.fromScale(3 / 106, 20 / 106),
+	BackgroundColor3 = CONFIG.Cream,
+	BackgroundTransparency = 1,
+	BorderSizePixel = 0,
+	ZIndex = 6,
+}, spinner)
+new("UICorner", { CornerRadius = UDim.new(1, 0) }, needle)
+
+local qLabel, qScale, qShadow = label("?", 34, CONFIG.Cream, CONFIG.CX, CONFIG.CY, 7)
+local bangLabel, bangScale, bangShadow = label("!", 42, CONFIG.Yellow, CONFIG.CX, CONFIG.CY - 1, 9)
+local NAME_Y = CONFIG.CY + CONFIG.BarTop + 3.5
+local nameLabel, _, nameShadow = label("", 20, CONFIG.Yellow, CONFIG.CX, NAME_Y, 7)
+
+local icon = new("ImageLabel", {
+	Name = "Catch",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = P(CONFIG.CX, CONFIG.CY + 0.5),
+	Size = P(40, 23),
+	BackgroundTransparency = 1,
+	ScaleType = Enum.ScaleType.Fit,
+	ImageTransparency = 1,
+	ZIndex = 7,
+}, root)
+local iconScale = new("UIScale", {}, icon)
+
+local BAR_X = CONFIG.CX - CONFIG.BarWidth / 2
+local BAR_Y = CONFIG.CY + CONFIG.BarTop
+local bar = new("Frame", {
+	Name = "Bar",
+	Position = P(BAR_X, BAR_Y),
+	Size = P(CONFIG.BarWidth, CONFIG.BarHeight),
+	BackgroundColor3 = CONFIG.Dark,
+	BackgroundTransparency = 1,
+	BorderSizePixel = 0,
+	ZIndex = 7,
+}, root)
+local FILL_MAX = (CONFIG.BarWidth - 2) / CONFIG.BarWidth
+local barFill = new("Frame", {
+	Name = "Fill",
+	Position = UDim2.fromScale(1 / CONFIG.BarWidth, 1 / CONFIG.BarHeight),
+	Size = UDim2.fromScale(0, (CONFIG.BarHeight - 2) / CONFIG.BarHeight),
+	BackgroundColor3 = CONFIG.Teal,
+	BackgroundTransparency = 1,
+	BorderSizePixel = 0,
+	ZIndex = 8,
+}, bar)
+
+local function fillSize(progress)
+	return UDim2.fromScale(FILL_MAX * math.clamp(progress, 0, 1), (CONFIG.BarHeight - 2) / CONFIG.BarHeight)
+end
+
+local session = 0
+local phase = "idle"
+local tweens = {}
+local transient = {}
+local waitRings = {}
+local zoneSegs = {}
+local zoneTweens = {}
+local spinTween = nil
+local fillTweens = {}
+local S = {}
+
+local function tween(object, duration, props, style, direction, delay, repeatCount)
+	local t = TweenService:Create(object, TweenInfo.new(duration, style or LINEAR, direction or OUT, repeatCount or 0, false, delay or 0), props)
+	table.insert(tweens, t)
+	t:Play()
+	return t
+end
+
+local function later(delay, fn)
 	local token = session
-	task.delay(0.36 + CONFIG.HoldTime, function()
-		if token == session and phase == "result" then
-			fadeAllOut()
+	task.delay(delay, function()
+		if token == session then
+			fn()
 		end
 	end)
 end
 
-local function lose()
+local function addTransient(object, life)
+	table.insert(transient, object)
+	local token = session
+	task.delay(life, function()
+		if token == session then
+			object:Destroy()
+		end
+	end)
+end
+
+local function ripple(color, r0, r1, duration, width, opacity, isWait)
+	local frame, stroke = circle(r0, width, color, 1, 10)
+	tween(frame, duration, { Size = ringSize(r1, width * 0.4) }, QUAD, OUT)
+	tween(stroke, duration, { Thickness = width * 0.4 })
+	local peak = 1 - opacity * 0.85
+	local fadeIn = tween(stroke, duration * 0.15, { Transparency = peak })
+	local fadeOut = tween(stroke, duration * 0.85, { Transparency = 1 }, LINEAR, OUT, duration * 0.15)
+	if isWait then
+		table.insert(waitRings, { Stroke = stroke, Tweens = { fadeIn, fadeOut } })
+	end
+	addTransient(frame, duration + 0.05)
+end
+
+local function shock(color, r1, duration, w0)
+	local frame, stroke = circle(CONFIG.RingRadius, w0 + 0.5, color, 0.1, 10)
+	tween(frame, duration, { Size = ringSize(r1, 0.5) }, CUBIC, OUT)
+	tween(stroke, duration, { Thickness = 0.5 }, CUBIC, OUT)
+	tween(stroke, duration, { Transparency = 1 })
+	addTransient(frame, duration + 0.05)
+end
+
+local function clearZone()
+	for _, t in ipairs(zoneTweens) do
+		t:Cancel()
+	end
+	table.clear(zoneTweens)
+	for _, seg in ipairs(zoneSegs) do
+		seg.BackgroundTransparency = 1
+		seg.Visible = false
+	end
+end
+
+local function currentAngle()
+	return spinner.Rotation % 360
+end
+
+local function newZone(delay)
+	clearZone()
+	local size = S.ZoneSize
+	local start = (currentAngle() + 130 + math.random() * 150) % 360
+	S.ZoneStart = start
+	S.ZoneReadyAt = os.clock() + delay
+	local count = math.max(1, math.ceil(size / CONFIG.ZoneSegment))
+	local step = size / count
+	local width = (CONFIG.RingRadius + CONFIG.RingThickness / 2) * math.rad(step) + 0.6
+	local half = size / 2
+	for i = 1, count do
+		local seg = zoneSegs[i]
+		if not seg then
+			seg = new("Frame", {
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				BackgroundColor3 = CONFIG.Yellow,
+				BorderSizePixel = 0,
+				ZIndex = 4,
+			}, root)
+			zoneSegs[i] = seg
+		end
+		local angle = start + (i - 0.5) * step
+		local x, y = point(angle, CONFIG.RingRadius)
+		seg.Position = P(x, y)
+		seg.Size = P(width, CONFIG.RingThickness)
+		seg.Rotation = angle
+		seg.BackgroundTransparency = 1
+		seg.Visible = true
+		local f = math.clamp(math.abs((i - 0.5) * step - half) / half, 0, 1)
+		local reveal = 0.24 * (1 - (1 - f) ^ (1 / 3))
+		local t = TweenService:Create(seg, TweenInfo.new(0.04, LINEAR, OUT, 0, false, delay + reveal), { BackgroundTransparency = 0 })
+		table.insert(zoneTweens, t)
+		t:Play()
+	end
+	for i = count + 1, #zoneSegs do
+		zoneSegs[i].Visible = false
+	end
+end
+
+local function startSpin()
+	if spinTween then
+		spinTween:Cancel()
+	end
+	local from = currentAngle()
+	spinner.Rotation = from
+	spinTween = TweenService:Create(spinner, TweenInfo.new(360 / S.Speed, LINEAR, OUT, -1), { Rotation = from + 360 })
+	spinTween:Play()
+end
+
+local function stopSpin()
+	if spinTween then
+		spinTween:Cancel()
+		spinTween = nil
+	end
+end
+
+local function progressNow()
+	if S.Draining then
+		return math.max(0, S.P0 - CONFIG.Drain * (os.clock() - S.T0))
+	end
+	return S.P0
+end
+
+local function stopFill()
+	for _, t in ipairs(fillTweens) do
+		t:Cancel()
+	end
+	table.clear(fillTweens)
+end
+
+local lose
+
+local function scheduleDrain()
+	S.DrainToken += 1
+	local token = S.DrainToken
+	local left = S.P0 / CONFIG.Drain
+	later(left + 0.02, function()
+		if token == S.DrainToken and phase == "play" and S.On and not S.Busy and progressNow() <= 0 then
+			lose()
+		end
+	end)
+end
+
+local function drainFrom(progress, delay)
+	local t = TweenService:Create(barFill, TweenInfo.new(math.max(0.01, progress / CONFIG.Drain), LINEAR, OUT, 0, false, delay or 0), { Size = fillSize(0) })
+	table.insert(fillTweens, t)
+	t:Play()
+end
+
+local function setProgress(value)
+	S.P0 = math.clamp(value, 0, 1)
+	S.T0 = os.clock()
+	stopFill()
+	if S.P0 >= 1 or S.P0 <= 0 or not S.Draining then
+		local t = TweenService:Create(barFill, TweenInfo.new(0.2, CUBIC, OUT), { Size = fillSize(S.P0) })
+		table.insert(fillTweens, t)
+		t:Play()
+		return
+	end
+	local target = math.max(0, S.P0 - CONFIG.Drain * 0.2)
+	local t = TweenService:Create(barFill, TweenInfo.new(0.2, CUBIC, OUT), { Size = fillSize(target) })
+	table.insert(fillTweens, t)
+	t:Play()
+	drainFrom(target, 0.2)
+	scheduleDrain()
+end
+
+local function fireResult(caught)
+	if caught then
+		local feed = playerGui:FindFirstChild("HorizonItemFeed")
+		local add = feed and feed:FindFirstChild("ItemFeedAdd")
+		if add then
+			add:Fire(catchName, 1)
+		end
+	end
+	local callback = FishingUI.OnResult
+	if type(callback) == "function" then
+		task.spawn(callback, caught)
+	end
+end
+
+local function resetVisuals()
+	for _, t in ipairs(tweens) do
+		t:Cancel()
+	end
+	table.clear(tweens)
+	stopSpin()
+	stopFill()
+	clearZone()
+	for _, object in ipairs(transient) do
+		object:Destroy()
+	end
+	table.clear(transient)
+	table.clear(waitRings)
+	ringStroke.Transparency = 1
+	redStroke.Transparency = 1
+	disc.BackgroundTransparency = 1
+	needle.BackgroundTransparency = 1
+	spinner.Rotation = math.random() * 360
+	for _, l in ipairs({ qLabel, bangLabel, nameLabel }) do
+		l.TextTransparency = 1
+	end
+	for _, sh in ipairs({ qShadow, bangShadow, nameShadow }) do
+		sh.Transparency = 1
+	end
+	qScale.Scale = 1
+	bangScale.Scale = 1
+	icon.ImageTransparency = 1
+	iconScale.Scale = 0.85
+	nameLabel.Position = P(CONFIG.CX, NAME_Y - 6)
+	bar.BackgroundTransparency = 1
+	bar.Position = P(BAR_X, BAR_Y + 6)
+	barFill.BackgroundTransparency = 1
+	barFill.Size = fillSize(CONFIG.StartProgress)
+end
+
+local function resetState()
+	S.On = false
+	S.Busy = false
+	S.Draining = false
+	S.Speed = CONFIG.StartSpeed
+	S.ZoneSize = CONFIG.StartZone
+	S.ZoneStart = 0
+	S.ZoneReadyAt = 0
+	S.P0 = CONFIG.StartProgress
+	S.T0 = os.clock()
+	S.DrainToken = S.DrainToken or 0
+end
+resetState()
+
+local function finishSession()
+	session += 1
+	phase = "idle"
+	resetVisuals()
+	resetState()
+	gui.Enabled = false
+end
+
+local function fadeAllOut(afterFn)
+	local fade = 0.35
+	for _, t in ipairs(zoneTweens) do
+		t:Cancel()
+	end
+	for _, seg in ipairs(zoneSegs) do
+		if seg.Visible then
+			tween(seg, fade, { BackgroundTransparency = 1 })
+		end
+	end
+	tween(ringStroke, fade, { Transparency = 1 })
+	tween(redStroke, fade, { Transparency = 1 })
+	tween(disc, fade, { BackgroundTransparency = 1 })
+	tween(needle, fade, { BackgroundTransparency = 1 })
+	for _, l in ipairs({ qLabel, bangLabel, nameLabel }) do
+		tween(l, fade, { TextTransparency = 1 })
+	end
+	for _, sh in ipairs({ qShadow, bangShadow, nameShadow }) do
+		tween(sh, fade, { Transparency = 1 })
+	end
+	tween(icon, fade, { ImageTransparency = 1 })
+	tween(bar, fade, { BackgroundTransparency = 1 })
+	stopFill()
+	tween(barFill, fade, { BackgroundTransparency = 1 })
+	later(fade, function()
+		finishSession()
+		if afterFn then
+			afterFn()
+		end
+	end)
+end
+
+local function win()
 	phase = "result"
 	S.On = false
 	S.Busy = true
-	S.Spinning = false
+	S.Draining = false
+	S.DrainToken += 1
+	shock(CONFIG.Yellow, 110, 0.52, 8)
+	clearZone()
+	stopSpin()
+	tween(qLabel, 0.15, { TextTransparency = 1 })
+	tween(qShadow, 0.15, { Transparency = 1 })
+	tween(needle, 0.15, { BackgroundTransparency = 1 })
+	icon.Image = catchIcon
+	nameLabel.Text = catchName
+	tween(icon, 0.24, { ImageTransparency = 0 }, CUBIC, OUT, 0.12)
+	tween(iconScale, 0.24, { Scale = 1 }, CUBIC, OUT, 0.12)
+	tween(bar, 0.24, { BackgroundTransparency = 1 }, LINEAR, OUT, 0.12)
+	stopFill()
+	tween(barFill, 0.24, { BackgroundTransparency = 1 }, LINEAR, OUT, 0.12)
+	tween(nameLabel, 0.24, { TextTransparency = 0, Position = P(CONFIG.CX, NAME_Y) }, CUBIC, OUT, 0.12)
+	tween(nameShadow, 0.24, { Transparency = 0.2 }, CUBIC, OUT, 0.12)
+	fireResult(true)
+	later(0.36 + CONFIG.HoldTime, function()
+		fadeAllOut()
+	end)
+end
+
+lose = function()
+	if phase ~= "play" then
+		return
+	end
+	phase = "result"
+	S.On = false
+	S.Busy = true
+	S.Draining = false
+	S.DrainToken += 1
+	stopSpin()
 	fireResult(false)
 	fadeAllOut(function()
 		notify("The fish got away")
@@ -596,227 +705,120 @@ local function lose()
 end
 
 local function hit()
-	shock(CONFIG.Yellow, CONFIG.RingRadius, 74, 0.38, 6)
-	S.ZoneToken = (S.ZoneToken or 0) + 1
-	S.ZoneDrawW = 0
-	barTo(S.Progress + CONFIG.HitGain)
-	if S.Progress >= 1 then
+	shock(CONFIG.Yellow, 74, 0.38, 6)
+	clearZone()
+	setProgress(progressNow() + CONFIG.HitGain)
+	if S.P0 >= 1 then
 		S.Busy = true
 		S.On = false
-		local token = session
-		task.delay(0.22, function()
-			if token == session then
-				win()
-			end
-		end)
+		S.Draining = false
+		S.DrainToken += 1
+		stopSpin()
+		later(0.22, win)
 		return
 	end
 	S.Speed += CONFIG.SpeedStep
+	startSpin()
 	S.ZoneSize = math.max(CONFIG.MinZone, S.ZoneSize - CONFIG.ZoneStep)
 	newZone(0.09)
 end
 
 local function miss()
-	anim(0.32, function(t)
-		S.RedA = 0.7 * (1 - t)
-	end)
-	barTo(S.Progress - CONFIG.MissLoss)
-	if S.Progress <= 0 then
+	redStroke.Transparency = 0.3
+	tween(redStroke, 0.32, { Transparency = 1 })
+	setProgress(progressNow() - CONFIG.MissLoss)
+	if S.P0 <= 0 then
 		S.Busy = true
 		S.On = false
-		local token = session
-		task.delay(0.3, function()
-			if token == session then
-				lose()
-			end
-		end)
+		S.Draining = false
+		S.DrainToken += 1
+		later(0.3, lose)
 		return
 	end
 	newZone(0.06)
 end
 
 local function press()
-	if not S.On or S.Busy then
+	if phase ~= "play" or not S.On or S.Busy then
 		return
 	end
-	if (S.Angle - S.ZoneStart + 360) % 360 <= S.ZoneSize then
+	if (currentAngle() - S.ZoneStart + 360) % 360 <= S.ZoneSize then
 		hit()
 	else
 		miss()
 	end
 end
 
-local function render()
-	local all = S.AllA
-	local ui = S.UiA * all
-	setCircle(ringFrame, ringStroke, CONFIG.RingRadius, CONFIG.RingThickness, CONFIG.Dark, CONFIG.RingAlpha * ui)
-	setCircle(redFrame, redStroke, CONFIG.RingRadius, CONFIG.RingThickness, CONFIG.Red, S.RedA * ui)
-	disc.BackgroundTransparency = 1 - CONFIG.DiscAlpha * ui
-	local zw = S.ZoneDrawW
-	drawArc(zoneArc, S.ZoneDrawC - zw / 2, S.ZoneDrawC + zw / 2, function()
-		return ui
-	end)
-	local x, y = point(S.Angle, 43)
-	needle.Position = P(x, y)
-	needle.Rotation = S.Angle
-	needle.BackgroundTransparency = 1 - S.NeedleA * ui
-	qLabel.TextTransparency = 1 - S.QA * ui
-	qShadow.Transparency = 1 - S.QA * ui * 1
-	qScale.Scale = S.QScale
-	bangLabel.TextTransparency = 1 - S.BangA * all
-	bangShadow.Transparency = 1 - S.BangA * all * 0.8
-	bangScale.Scale = S.BangScale
-	icon.ImageTransparency = 1 - S.IconA * ui
-	iconScale.Scale = S.IconScale
-	nameLabel.Position = P(CONFIG.CX, CONFIG.CY + CONFIG.BarTop + 3.5 + S.NameDY)
-	nameLabel.TextTransparency = 1 - S.NameA * ui
-	nameShadow.Transparency = 1 - S.NameA * ui * 0.8
-	bar.Position = P(CONFIG.CX - CONFIG.BarWidth / 2, CONFIG.CY + CONFIG.BarTop + S.BarDY)
-	bar.BackgroundTransparency = 1 - 0.8 * S.BarA * ui
-	local shown = math.clamp(S.Progress + S.BarOffset, 0, 1)
-	barFill.Size = UDim2.new((CONFIG.BarWidth - 2) * shown / CONFIG.BarWidth, 0, 0, CONFIG.BarHeight - 2)
-	barFill.BackgroundTransparency = 1 - S.BarA * ui
-	local used = 0
-	for _, ring in ipairs(S.Rings) do
-		if not ring.Dead then
-			used += 1
-			local entry = circlePool[used]
-			if not entry then
-				local frame, stroke = makeCircle(root, 10)
-				entry = { Frame = frame, Stroke = stroke }
-				circlePool[used] = entry
-			end
-			local alpha = ring.A * all * (ring.Wait and S.WaitA or 1)
-			setCircle(entry.Frame, entry.Stroke, ring.R, ring.W, ring.Color, alpha)
-			entry.Frame.Visible = true
-		end
+local function waitLoop()
+	if phase ~= "waiting" then
+		return
 	end
-	for i = used + 1, #circlePool do
-		circlePool[i].Frame.Visible = false
-	end
-	for i = #S.Rings, 1, -1 do
-		if S.Rings[i].Dead then
-			table.remove(S.Rings, i)
-		end
-	end
+	ripple(CONFIG.Cream, 4, CONFIG.RippleRadius, CONFIG.RippleTime, 1.6, 0.75, true)
+	later(CONFIG.RippleEvery, waitLoop)
 end
 
 local function beginBite()
 	phase = "bite"
-	biteAt = nil
-	S.Angle = (math.random() * 360) % 360
-	S.Speed = CONFIG.StartSpeed
-	S.ZoneSize = CONFIG.StartZone
-	S.Progress = CONFIG.StartProgress
-	S.BarOffset = 0
-	anim(0.14, function(t)
-		S.WaitA = 1 - t
-	end)
-	local burst = { Color = CONFIG.Yellow, R = 8, W = 3.5, A = 1 }
-	table.insert(S.Rings, burst)
-	anim(0.26, function(t)
-		local e = eo(t)
-		burst.R = 8 + 62 * e
-		burst.W = 3.5 - 1.5 * e
-	end)
-	anim(0.24, function(t)
-		local e = smooth(t)
-		burst.R = 70 - 24 * e
-		burst.Color = CONFIG.Yellow:Lerp(CONFIG.Dark, e)
-		burst.W = 2 + 6.5 * e
-		burst.A = 1 - 0.22 * e
-	end, function()
-		burst.Dead = true
-	end, 0.26)
-	ripple(CONFIG.Yellow, 6, 90, 0.6, 1.5, 0.6, "fx")
-	anim(0.15, function(t)
-		local e = eo(t)
-		S.BangA = e
-		S.BangScale = 0.6 + 0.4 * e
-	end)
-	anim(0.12, function(t)
-		S.UiA = t
-	end, nil, 0.44)
-	anim(0.11, function(t)
-		local e = eo(t)
-		S.BangScale = 1 - 0.4 * e
-		S.BangA = 1 - t
-	end, function()
-		S.BangA = 0
-	end, 0.6)
-	anim(0.13, function(t)
-		local e = eo(t)
-		S.QA = math.min(1, t * 1.5)
-		S.QScale = 0.6 + 0.4 * e
-	end, nil, 0.71)
-	anim(0.2, function(t)
-		S.BarA = t
-		S.BarDY = 6 * (1 - eo(t))
-	end, nil, 0.64)
-	anim(0.11, function(t)
-		S.Spinning = true
-		S.NeedleA = t
-	end, nil, 0.72)
-	local token = session
-	task.delay(0.72, function()
-		if token == session and phase == "bite" then
-			S.Spinning = true
-			newZone(0)
+	for _, r in ipairs(waitRings) do
+		for _, t in ipairs(r.Tweens) do
+			t:Cancel()
 		end
-	end)
-	task.delay(0.94, function()
-		if token == session and phase == "bite" then
-			phase = "play"
-			S.On = true
+		tween(r.Stroke, 0.14, { Transparency = 1 })
+	end
+	table.clear(waitRings)
+
+	local burst, burstStroke = circle(8, 3.5, CONFIG.Yellow, 0, 11)
+	tween(burst, 0.26, { Size = ringSize(70, 2) }, CUBIC, OUT)
+	tween(burstStroke, 0.26, { Thickness = 2 }, CUBIC, OUT)
+	tween(burst, 0.24, { Size = ringSize(CONFIG.RingRadius, CONFIG.RingThickness) }, SINE, INOUT, 0.26)
+	tween(burstStroke, 0.24, { Thickness = CONFIG.RingThickness, Color = CONFIG.Dark, Transparency = CONFIG.RingTransparency }, SINE, INOUT, 0.26)
+	addTransient(burst, 0.56)
+
+	ripple(CONFIG.Yellow, 6, 90, 0.6, 1.5, 0.6, false)
+
+	bangScale.Scale = 0.6
+	tween(bangLabel, 0.15, { TextTransparency = 0 }, CUBIC, OUT)
+	tween(bangShadow, 0.15, { Transparency = 0.2 }, CUBIC, OUT)
+	tween(bangScale, 0.15, { Scale = 1 }, CUBIC, OUT)
+
+	tween(ringStroke, 0.12, { Transparency = CONFIG.RingTransparency }, LINEAR, OUT, 0.44)
+	tween(disc, 0.12, { BackgroundTransparency = CONFIG.DiscTransparency }, LINEAR, OUT, 0.44)
+
+	tween(bangLabel, 0.11, { TextTransparency = 1 }, CUBIC, OUT, 0.6)
+	tween(bangShadow, 0.11, { Transparency = 1 }, CUBIC, OUT, 0.6)
+	tween(bangScale, 0.11, { Scale = 0.6 }, CUBIC, OUT, 0.6)
+
+	qScale.Scale = 0.6
+	tween(qLabel, 0.13, { TextTransparency = 0 }, CUBIC, OUT, 0.71)
+	tween(qShadow, 0.13, { Transparency = 0 }, CUBIC, OUT, 0.71)
+	tween(qScale, 0.13, { Scale = 1 }, CUBIC, OUT, 0.71)
+
+	tween(bar, 0.2, { BackgroundTransparency = 0.2 }, LINEAR, OUT, 0.64)
+	tween(barFill, 0.2, { BackgroundTransparency = 0 }, LINEAR, OUT, 0.64)
+	tween(bar, 0.2, { Position = P(BAR_X, BAR_Y) }, CUBIC, OUT, 0.64)
+
+	later(0.72, function()
+		if phase ~= "bite" then
+			return
 		end
+		startSpin()
+		tween(needle, 0.11, { BackgroundTransparency = 0 })
+		newZone(0)
+	end)
+	later(0.94, function()
+		if phase ~= "bite" then
+			return
+		end
+		phase = "play"
+		S.On = true
+		S.Draining = true
+		S.P0 = CONFIG.StartProgress
+		S.T0 = os.clock()
+		stopFill()
+		drainFrom(S.P0, 0)
+		scheduleDrain()
 	end)
 end
-
-RunService.RenderStepped:Connect(function(dt)
-	if phase == "idle" or not gui then
-		return
-	end
-	dt = math.min(dt, 0.05)
-	local now = os.clock()
-	if phase == "waiting" then
-		if now >= nextRipple then
-			nextRipple = now + CONFIG.RippleEvery
-			ripple(CONFIG.Cream, 4, CONFIG.RippleRadius, CONFIG.RippleTime, 1.6, 0.75, "wait")
-		end
-		if biteAt and now >= biteAt then
-			beginBite()
-		end
-	end
-	if S.Spinning then
-		S.Angle = (S.Angle + S.Speed * dt) % 360
-	end
-	if S.On and not S.Busy then
-		S.Progress -= CONFIG.Drain * dt
-		if S.Progress <= 0 then
-			S.Progress = 0
-			S.BarOffset = 0
-			lose()
-		end
-	end
-	for i = #anims, 1, -1 do
-		local a = anims[i]
-		if a.Token ~= session then
-			table.remove(anims, i)
-		elseif now >= a.T0 then
-			local p = math.clamp((now - a.T0) / a.Dur, 0, 1)
-			a.Fn(p)
-			if p >= 1 then
-				table.remove(anims, i)
-				if a.Done then
-					a.Done()
-				end
-			end
-		end
-	end
-	if phase ~= "idle" then
-		render()
-	end
-end)
 
 UserInputService.InputBegan:Connect(function(input, gameProcessed)
 	if gameProcessed or phase ~= "play" then
@@ -827,6 +829,14 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
 	end
 end)
 
+local function startFresh()
+	session += 1
+	resetVisuals()
+	resetState()
+	gui.Enabled = true
+	updateScale()
+end
+
 function FishingUI.SetCatch(name, iconId)
 	catchName = tostring(name or CONFIG.TestName)
 	catchIcon = tostring(iconId or "")
@@ -836,52 +846,36 @@ function FishingUI.StartWaiting()
 	if phase ~= "idle" then
 		return false
 	end
-	build()
-	session += 1
-	table.clear(anims)
-	resetState()
+	startFresh()
 	phase = "waiting"
-	nextRipple = 0
-	biteAt = os.clock() + WAIT_TIME
-	gui.Enabled = true
-	updateScale()
+	waitLoop()
+	later(WAIT_TIME, function()
+		if phase == "waiting" then
+			beginBite()
+		end
+	end)
 	return true
 end
 
 function FishingUI.Bite()
-	if phase ~= "waiting" and phase ~= "idle" then
-		return false
-	end
 	if phase == "idle" then
-		build()
-		session += 1
-		table.clear(anims)
-		resetState()
-		gui.Enabled = true
-		updateScale()
+		startFresh()
+	elseif phase ~= "waiting" then
+		return false
 	end
 	beginBite()
 	return true
 end
 
 function FishingUI.Cancel()
-	session += 1
-	biteAt = nil
 	finishSession()
 	hideNotification()
-	if zoneArc then
-		drawArc(zoneArc, 0, 0)
-	end
-	for _, entry in ipairs(circlePool) do
-		entry.Frame.Visible = false
-	end
 end
 
 function FishingUI.IsActive()
 	return phase ~= "idle"
 end
 
-build()
 local resultEvent = new("BindableEvent", { Name = "FishingResult" }, gui)
 FishingUI.OnResult = function(caught)
 	resultEvent:Fire(caught)
@@ -892,9 +886,9 @@ new("BindableEvent", { Name = "Cancel" }, gui).Event:Connect(FishingUI.Cancel)
 new("BindableEvent", { Name = "SetCatch" }, gui).Event:Connect(FishingUI.SetCatch)
 
 if SHOW_TEST_BUTTONS then
-	local old = playerGui:FindFirstChild("HorizonFishingTest")
-	if old then
-		old:Destroy()
+	local oldTest = playerGui:FindFirstChild("HorizonFishingTest")
+	if oldTest then
+		oldTest:Destroy()
 	end
 	local testGui = new("ScreenGui", {
 		Name = "HorizonFishingTest",
