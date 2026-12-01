@@ -98,6 +98,15 @@ designed vs. actually working and the rules for working on this project.
 - `SHOW_TEST_BUTTONS = true`: one "Preserving Box" button, opens with 1 Raw Fish.
 - Zips the user wants: one folder per LocalScript containing `<LocalScript>.txt` + `<Module>.txt`, NO readme/helper files, .txt not .lua.
 
+## Fishing minigame (UI only, separate LocalScript, no module)
+- `roblox/HorizonFishingUI.client.lua` (+ txt, zips/Fishing.zip). Fisch-inspired. Panel 420x104 (896x414 design units, UIScale like the feed), bottom-centre 104 above the screen bottom (clear of the hotbar), panel 0.32 radius 13.
+  Status line (16 @0.4 "Keep the fish in the bar" -> "Caught!" yellow / "It got away..." coral), row: left arrow button (44, white @0.91, chevron from 2 frames) + track (white @0.93, radius 9) + right arrow, progress bar under it (8 tall, fill yellow while inside, coral while outside).
+  Catch bar = yellow @0.45 + stroke when fish inside, @0.7 when outside. Fish = CONFIG.FishIcon image (empty = cream dot marker), always on top, tilts with its speed.
+- Tuning (simulated: idle player ~2% win, quick player ~98%, slow ~44%): StartProgress 0.25, FillRate 0.27/s, DrainRate 0.3/s, BarWidth 0.28, BarSpeed 1.2 track/s, BarAccel 12, FishSpeed 0.6, darts 1.6 (25% chance x difficulty), turns every 0.35-1.3s. Difficulty option scales fish speed/darts/turns.
+- Controls: hold arrow buttons (touch/mouse, finger can slide between them), PC A/D or Left/Right (ContextActionService sinks them so the character/camera don't move).
+- API (no comments allowed): BindableEvents in PlayerGui.HorizonFishingUI: `StartFishing:Fire({ Difficulty = 1 })`, `StopFishing:Fire()`, `FishingEnded` (fires true = caught / false = escaped). Hooks: `FishingHooks.StartFishing(options)`, `FishCaught()`, `FishEscaped()`.
+- `SHOW_TEST_BUTTONS = true`: "Fish" button (own safe-area ScreenGui "HorizonFishingTest").
+
 ## Refining Forge (UI only, separate LocalScript)
 - `roblox/HorizonForgeUI.client.lua` (+ txt): copy of the chest script; needs `ForgeModule` inside it (roblox/ForgeModule.module.lua: ChestModule code + confirm box, freezer, menu fader, slot bars and itemIcon moved in, because the forge LocalScript hit the 200k coloured-text limit; keep the forge script under ~47k raw). User wants every module named differently per script. No hotbar.
   Right panel = forge (same size as the inventory panel): "Refining Forge" title (same style as "Inventory"), yellow "Refining... (0:16)" status only while burning,
