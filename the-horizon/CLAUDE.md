@@ -98,6 +98,14 @@ designed vs. actually working and the rules for working on this project.
 - `SHOW_TEST_BUTTONS = true`: one "Preserving Box" button, opens with 1 Raw Fish.
 - Zips the user wants: one folder per LocalScript containing `<LocalScript>.txt` + `<Module>.txt`, NO readme/helper files, .txt not .lua.
 
+## Compost Bin (UI only, separate LocalScript)
+- `roblox/HorizonCompostBinUI.client.lua` (+ txt, zips/CompostBin.zip) with ModuleScript `CompostBinModule` INSIDE it. Copy of the preserving box (two-way chest controls, 16 slots, same layout) titled "Compost Bin", help "Put spoiled food and leaves in. It slowly turns into fertilizer."
+- Only compostables go in (user): CONFIG.Compostable = { leaves, spoiled_food }; anything else is refused with toast "Can't compost this" (moveTo incl. swaps, quickMove, drag hover, PC cursor via the module's new `api.canPlace(area, id)` check in pc.press). Anything can be taken out.
+- Bottom button "Take fertilizer" (full width): yellow when the bin holds `fertilizer`, grey (white @0.92, text @0.5, inactive) when not. Tap = INSTANT (no confirm, user) move of all fertilizer stacks to the backpack (rest stays if full).
+- New items with empty images: `spoiled_food` "Spoiled Food", `fertilizer` "Fertilizer". Backpack hint "Tap/Click leaves or spoiled food to put it in". Full bin toast "Bin is full".
+- Hooks (no comments allowed): `CompostBinHooks.OpenBin(binId)`, `MoveToBin(slot, amount)`, `TakeFromBin(slot, amount)`, `TakeFertilizer()`. BindableEvents in PlayerGui.HorizonCompostBinUI: `OpenCompostBin:Fire(binId)`, `CloseCompostBin:Fire()`, `SetCompostBinState:Fire({ Items = {[slot]={id,n}} })`.
+- `SHOW_TEST_BUTTONS = true`: "Compost Bin" button opens it with 5 spoiled food, 12 leaves, 2 fertilizer.
+
 ## Fishing minigame (UI only, separate LocalScript, no module)
 - `roblox/HorizonFishingUI.client.lua` (+ txt, zips/Fishing.zip). Fisch-inspired. Panel 420x104 (896x414 design units, UIScale like the feed), bottom-centre 104 above the screen bottom (clear of the hotbar), panel 0.32 radius 13.
   Status line (16 @0.4 "Keep the fish in the bar" -> "Caught!" yellow / "It got away..." coral), row: left arrow button (44, white @0.91, chevron from 2 frames) + track (white @0.93, radius 9) + right arrow, progress bar under it (8 tall, fill yellow while inside, coral while outside).
