@@ -95,7 +95,7 @@ local NUDGE = 4
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
-for _, name in { "HorizonSettings", "HorizonSettingsGear", "HorizonSettingsPopup", "HorizonButtonEditor" } do
+for _, name in ipairs({ "HorizonSettings", "HorizonSettingsGear", "HorizonSettingsPopup", "HorizonButtonEditor" }) do
 	local old = playerGui:FindFirstChild(name)
 	if old then
 		old:Destroy()
@@ -120,7 +120,7 @@ local building = nil
 local function effective(g)
 	local v = 1
 	while g do
-		v *= g.v
+		v = v * g.v
 		g = g.parent
 	end
 	return v
@@ -131,16 +131,16 @@ local function applyOne(inst, e)
 		return
 	end
 	e = e or effective(memberOf[inst])
-	for prop, value in b do
+	for prop, value in pairs(b) do
 		inst[prop] = 1 - (1 - value) * e
 	end
 end
 local function applyGroup(g)
 	local e = effective(g)
-	for inst in g.items do
+	for inst in pairs(g.items) do
 		applyOne(inst, e)
 	end
-	for _, child in g.children do
+	for _, child in pairs(g.children) do
 		if child.v > 0 then
 			applyGroup(child)
 		end
@@ -196,14 +196,14 @@ local function new(className, props)
 	end
 	local parent = props.Parent
 	props.Parent = nil
-	for k, v in props do
+	for k, v in pairs(props) do
 		inst[k] = v
 	end
 	inst.Parent = parent
 	local fp = FADE_PROPS[className]
 	if fp and building then
 		local b = {}
-		for _, p in fp do
+		for _, p in ipairs(fp) do
 			b[p] = inst[p]
 		end
 		base[inst] = b
@@ -224,7 +224,7 @@ local function forget(inst)
 	hoverState[inst] = nil
 end
 local function destroy(inst)
-	for _, d in inst:GetDescendants() do
+	for _, d in ipairs(inst:GetDescendants()) do
 		forget(d)
 	end
 	forget(inst)
@@ -235,7 +235,7 @@ local function setLook(inst, props, time)
 	local b = base[inst]
 	local direct = {}
 	local anyDirect = false
-	for prop, value in props do
+	for prop, value in pairs(props) do
 		if b and b[prop] ~= nil then
 			lookTweens[inst] = lookTweens[inst] or {}
 			local running = lookTweens[inst][prop]
@@ -272,7 +272,7 @@ local function setLook(inst, props, time)
 	end
 	if anyDirect then
 		if time <= 0 then
-			for prop, value in direct do
+			for prop, value in pairs(direct) do
 				inst[prop] = value
 			end
 		else
@@ -469,7 +469,7 @@ local function makeCanvas(parentGui, name, z)
 	return f
 end
 local function layout()
-	for _, c in canvases do
+	for _, c in pairs(canvases) do
 		local vp = c[3].AbsoluteSize
 		if vp.X < 10 or vp.Y < 10 then
 			local cam = workspace.CurrentCamera
@@ -492,7 +492,10 @@ local state = {
 	mobile = false,
 	builtFor = nil,
 }
-local values = table.clone(DEFAULTS)
+local values = {}
+for k, v in pairs(DEFAULTS) do
+	values[k] = v
+end
 
 -- Dim (does not close on tap)
 local dimG = newGroup(nil)
@@ -569,7 +572,7 @@ local function paintNavTab(t, on, time)
 	setLook(t.label, { TextColor3 = fg }, time)
 end
 local function paintNav(time)
-	for name, t in ui.tabs do
+	for name, t in pairs(ui.tabs) do
 		paintNavTab(t, name == state.tab, time)
 	end
 end
@@ -678,26 +681,26 @@ local function paintChoice(c, on, time)
 end
 local function makeChoice(parent, key, options, onChange)
 	local widths, total = {}, 0
-	for i, opt in options do
+	for i, opt in ipairs(options) do
 		widths[i] = math.max(92, math.ceil(textWidth(opt, 27)) + 32)
-		total += widths[i] + (i > 1 and 8 or 0)
+		total = total + (widths[i] + (i > 1 and 8 or 0))
 	end
 	local holder = frame(parent, { Name = "Choice", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0, 35), Size = UDim2.fromOffset(total, 44) })
 	local items = {}
 	local x = 0
-	for i, opt in options do
+	for i, opt in ipairs(options) do
 		local b, s = button(holder, { name = opt, pos = UDim2.fromOffset(x, 0), size = UDim2.fromOffset(widths[i], 44), bgT = 0.93 })
 		local lb = text(b, opt, 27, { Name = "Label", Size = UDim2.fromScale(1, 1), TextXAlignment = MID })
 		items[opt] = { btn = b, stroke = s, label = lb }
-		x += widths[i] + 8
+		x = x + (widths[i] + 8)
 	end
 	local function paint(time)
-		for opt, c in items do
+		for opt, c in pairs(items) do
 			paintChoice(c, values[key] == opt, time)
 		end
 	end
 	paint(0)
-	for opt, c in items do
+	for opt, c in pairs(items) do
 		onClick(c.btn, function()
 			if values[key] == opt then
 				return
@@ -736,7 +739,7 @@ local function applySetting(key, value)
 	-- Other scripts can read the Setting_ attributes on the player.
 	-- TODO: save values with DataStore.
 end
-for key, value in values do
+for key, value in pairs(values) do
 	applySetting(key, value)
 end
 workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
@@ -778,9 +781,9 @@ end
 
 local tabGroups = {}
 local function buildTabs()
-	for _, g in tabGroups do
+	for _, g in pairs(tabGroups) do
 		destroy(g.root)
-		for i, child in pageG.children do
+		for i, child in pairs(pageG.children) do
 			if child == g then
 				table.remove(pageG.children, i)
 				break
@@ -789,14 +792,14 @@ local function buildTabs()
 	end
 	tabGroups = {}
 	local keep = building
-	for name, rows in rowsFor(state.mobile) do
+	for name, rows in pairs(rowsFor(state.mobile)) do
 		local g = newGroup(pageG)
 		building = g
 		g.root = frame(content, { Name = name, Position = UDim2.fromOffset(24, 20), Size = UDim2.new(1, -48, 0, PANEL_H - 40), Visible = false })
 		g.base = g.root.Position
 		text(g.root, name, 41, { Name = "Header", Size = UDim2.new(1, 0, 0, 40) })
 		text(g.root, "Changes save automatically", 24, { Name = "Saved", Size = UDim2.new(1, 0, 0, 40), TextXAlignment = RIGHT, TextTransparency = 0.3 })
-		for i, row in rows do
+		for i, row in ipairs(rows) do
 			local key, title, sub, kind = row[1], row[2], row[3], row[4]
 			local r = frame(g.root, { Name = title, Position = UDim2.fromOffset(0, ROWS_TOP + (i - 1) * ROW_H), Size = UDim2.new(1, 0, 0, ROW_H) })
 			if i > 1 then
@@ -936,7 +939,7 @@ end)
 -- Open / close
 local pageSeq = 0
 local function panelsIn()
-	pageSeq += 1
+	pageSeq = pageSeq + 1
 	local my = pageSeq
 	showNow(navG, false)
 	showNow(pageG, false)
@@ -956,7 +959,7 @@ local function setupTabs()
 	if state.builtFor ~= state.mobile then
 		buildTabs()
 	end
-	for name, g in tabGroups do
+	for name, g in pairs(tabGroups) do
 		showTab(g, name == state.tab)
 	end
 	paintNav(0)
@@ -977,7 +980,7 @@ local function closeSettings()
 		return
 	end
 	busy = true
-	pageSeq += 1
+	pageSeq = pageSeq + 1
 	fade(navG, 0, ANIM.pageOut, QUAD, IN)
 	fade(pageG, 0, ANIM.pageOut, QUAD, IN)
 	slide(navHolder, UDim2.fromOffset(0, -ANIM.pageLift), ANIM.pageOut, QUAD, IN)
@@ -990,7 +993,7 @@ local function closeSettings()
 	busy = false
 end
 local function hideSettingsNow()
-	pageSeq += 1
+	pageSeq = pageSeq + 1
 	showNow(navG, false)
 	showNow(pageG, false)
 	showNow(dimG, false)
@@ -1016,7 +1019,7 @@ local function setTab(name)
 	tabIn(newG)
 	busy = false
 end
-for name, t in ui.tabs do
+for name, t in pairs(ui.tabs) do
 	onClick(t.btn, function()
 		task.spawn(setTab, name)
 	end)
@@ -1129,7 +1132,7 @@ end
 local function readLayout()
 	local mg = mobileGui()
 	local lay = {}
-	for _, name in EDIT_BUTTONS do
+	for _, name in ipairs(EDIT_BUTTONS) do
 		lay[name] = {
 			x = mg and tonumber(mg:GetAttribute(name .. "X")) or 0,
 			y = mg and tonumber(mg:GetAttribute(name .. "Y")) or 0,
@@ -1148,13 +1151,13 @@ local function writeButton(name, l)
 	mg:SetAttribute(name .. "Size", l.size)
 end
 local function writeLayout(lay)
-	for name, l in lay do
+	for name, l in pairs(lay) do
 		writeButton(name, l)
 	end
 end
 local function layoutChanged()
 	local now = readLayout()
-	for name, l in now do
+	for name, l in pairs(now) do
 		local s = edit.snapshot[name]
 		if l.x ~= s.x or l.y ~= s.y or l.size ~= s.size then
 			return true
@@ -1231,7 +1234,7 @@ local function edLabel(parent, str, size, props)
 	t.TextColor3 = C.text
 	t.TextXAlignment = LEFT
 	t.ZIndex = 6
-	for k, v in props do
+	for k, v in pairs(props) do
 		t[k] = v
 	end
 	t.Parent = parent
@@ -1246,7 +1249,7 @@ local function edIcon(parent, name, size, rotation, color, props)
 	i.Rotation = rotation or 0
 	i.ScaleType = Enum.ScaleType.Fit
 	i.ZIndex = 6
-	for k, v in props or {} do
+	for k, v in pairs(props or {}) do
 		i[k] = v
 	end
 	i.Parent = parent
@@ -1257,7 +1260,7 @@ end
 local PAD_L, PAD_T, PAD_R, PAD_B = 12, 9, 12, 10
 local TS_NAME, TS_SUB, TS_BTN, TS_SMALL = px(15), px(11), px(14), px(13)
 local nameW = 0
-for _, n in EDIT_BUTTONS do
+for _, n in ipairs(EDIT_BUTTONS) do
 	nameW = math.max(nameW, textWidth(n, TS_NAME))
 end
 nameW = math.max(nameW, textWidth("Selected", TS_SUB))
@@ -1362,9 +1365,9 @@ ui.sizeSlider = makeSlider(sizeCol, {
 		writeButton(edit.sel, l)
 	end,
 })
-for _, d in ui.sizeSlider.holder:GetDescendants() do
+for _, d in ipairs(ui.sizeSlider.holder:GetDescendants()) do
 	if d:IsA("GuiObject") then
-		d.ZIndex += 5
+		d.ZIndex = d.ZIndex + 5
 	end
 end
 
@@ -1376,7 +1379,7 @@ pad.Size = UDim2.fromOffset(84, 55)
 pad.BackgroundTransparency = 1
 pad.ZIndex = 4
 pad.Parent = tools
-for _, a in { { "Up", 1, 0, 0, -1, -90 }, { "Left", 0, 1, -1, 0, 180 }, { "Down", 1, 1, 0, 1, 90 }, { "Right", 2, 1, 1, 0, 0 } } do
+for _, a in ipairs({ { "Up", 1, 0, 0, -1, -90 }, { "Left", 0, 1, -1, 0, 180 }, { "Down", 1, 1, 0, 1, 90 }, { "Right", 2, 1, 1, 0, 0 } }) do
 	local b = edBox(pad, { name = a[1], pos = UDim2.fromOffset(a[2] * 29, a[3] * 29), size = UDim2.fromOffset(26, 26) })
 	edIcon(b, "chevron", 13, a[6], C.text, { Name = "Icon", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
 	b.Activated:Connect(function()
@@ -1429,7 +1432,7 @@ end)
 
 -- Rings around the real buttons
 local function makeDashes(ring, d)
-	for _, c in ring.dashes do
+	for _, c in ipairs(ring.dashes) do
 		c:Destroy()
 	end
 	ring.dashes = {}
@@ -1481,17 +1484,17 @@ local function makeRing(name)
 	end)
 	return ring
 end
-for _, name in EDIT_BUTTONS do
+for _, name in ipairs(EDIT_BUTTONS) do
 	edit.rings[name] = makeRing(name)
 end
 function edit.paintSelection()
 	ui.edName.Text = edit.sel
 	ui.sizeSlider.set(selectedLayout().size)
-	for name, ring in edit.rings do
+	for name, ring in pairs(edit.rings) do
 		local on = name == edit.sel
 		ring.frame.BackgroundTransparency = on and 0.9 or 1
 		ring.stroke.Transparency = on and 0 or 1
-		for _, dash in ring.dashes do
+		for _, dash in ipairs(ring.dashes) do
 			dash.Visible = not on
 		end
 	end
@@ -1499,7 +1502,7 @@ end
 local function trackRings()
 	local mg = mobileGui()
 	local origin = editGui.AbsolutePosition
-	for name, ring in edit.rings do
+	for name, ring in pairs(edit.rings) do
 		local b = mg and mg:FindFirstChild(name)
 		if b and b:IsA("GuiObject") and b.Visible then
 			local size = b.AbsoluteSize
@@ -1510,7 +1513,7 @@ local function trackRings()
 			ring.frame.Size = UDim2.fromOffset(d, d)
 			if math.abs(ring.d - d) > 0.5 then
 				makeDashes(ring, d)
-				for _, dash in ring.dashes do
+				for _, dash in ipairs(ring.dashes) do
 					dash.Visible = name ~= edit.sel
 				end
 			end
@@ -1531,8 +1534,8 @@ nudgeTo = function(dx, dy)
 		end
 	end
 	local l = selectedLayout()
-	l.x += dx
-	l.y += dy
+	l.x = l.x + dx
+	l.y = l.y + dy
 	writeButton(edit.sel, l)
 end
 
@@ -1604,7 +1607,7 @@ local function answer(yes)
 	elseif kind == "reset" then
 		if yes then
 			local lay = {}
-			for _, name in EDIT_BUTTONS do
+			for _, name in ipairs(EDIT_BUTTONS) do
 				lay[name] = { x = 0, y = 0, size = 100 }
 			end
 			writeLayout(lay)
@@ -1674,7 +1677,7 @@ local function updatePlatform()
 	end
 	if state.builtFor ~= state.mobile then
 		buildTabs()
-		for name, g in tabGroups do
+		for name, g in pairs(tabGroups) do
 			showTab(g, name == state.tab)
 		end
 	end
@@ -1684,7 +1687,7 @@ pcall(function()
 end)
 updatePlatform()
 
-for _, c in canvases do
+for _, c in pairs(canvases) do
 	c[3]:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 end
 layout()
@@ -1692,7 +1695,7 @@ paintNav(0)
 
 task.spawn(function()
 	local list = {}
-	for _, id in ICONS do
+	for _, id in pairs(ICONS) do
 		local img = Instance.new("ImageLabel")
 		img.Image = id
 		table.insert(list, img)
