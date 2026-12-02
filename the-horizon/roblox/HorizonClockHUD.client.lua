@@ -24,9 +24,9 @@ local CONFIG = {
 	Line2Top = 34,
 	TimeSize = 22,
 	TempSize = 17,
-	Gap = 6,
+	TextToIcon = 14,
+	TimeIconDrop = 1,
 	TimeIconSlot = 32,
-	TempIconSlot = 18,
 	WarnScale = 1.15,
 	WarnTime = 0.25,
 	MessageTop = 28,
@@ -116,12 +116,22 @@ local function strokeFor(label)
 	}, label)
 end
 
+local function shadowFor(label)
+	return new("UIShadow", {
+		Mode = Enum.ApplyShadowMode.Text,
+		Color = Color3.new(0, 0, 0),
+		Offset = UDim2.fromOffset(0, 1),
+		BlurRadius = UDim.new(0, 3),
+		Transparency = 0.5,
+	}, label)
+end
+
 local ICON_CENTER_X = CONFIG.Right + CONFIG.TimeIconSlot / 2
 
 local timeLabel = new("TextLabel", {
 	Name = "Time",
 	AnchorPoint = Vector2.new(1, 0),
-	Position = UDim2.new(1, -(CONFIG.Right + CONFIG.TimeIconSlot + CONFIG.Gap), 0, CONFIG.Top),
+	Position = UDim2.new(1, -(ICON_CENTER_X + CONFIG.TextToIcon), 0, CONFIG.Top),
 	Size = UDim2.fromOffset(220, ts(CONFIG.TimeSize)),
 	BackgroundTransparency = 1,
 	FontFace = FONT,
@@ -131,11 +141,12 @@ local timeLabel = new("TextLabel", {
 	Text = "",
 }, stage)
 strokeFor(timeLabel)
+shadowFor(timeLabel)
 
 local timeIcon = new("ImageLabel", {
 	Name = "TimeIcon",
 	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.new(1, -ICON_CENTER_X, 0, textCenter(CONFIG.Top, CONFIG.TimeSize)),
+	Position = UDim2.new(1, -ICON_CENTER_X, 0, textCenter(CONFIG.Top, CONFIG.TimeSize) + CONFIG.TimeIconDrop),
 	Size = UDim2.fromOffset(32, 32),
 	BackgroundTransparency = 1,
 	ImageColor3 = Color3.new(1, 1, 1),
@@ -145,17 +156,17 @@ local timeIcon = new("ImageLabel", {
 local tempLabel = new("TextLabel", {
 	Name = "Temperature",
 	AnchorPoint = Vector2.new(1, 0),
-	Position = UDim2.new(1, -(ICON_CENTER_X + CONFIG.TempIconSlot / 2 + CONFIG.Gap), 0, CONFIG.Line2Top),
+	Position = UDim2.new(1, -(ICON_CENTER_X + CONFIG.TextToIcon), 0, CONFIG.Line2Top),
 	Size = UDim2.fromOffset(220, ts(CONFIG.TempSize)),
 	BackgroundTransparency = 1,
 	FontFace = FONT,
 	TextSize = ts(CONFIG.TempSize),
 	TextColor3 = CONFIG.Cream,
-	TextTransparency = 0.1,
 	TextXAlignment = Enum.TextXAlignment.Right,
 	Text = "",
 }, stage)
 strokeFor(tempLabel)
+shadowFor(tempLabel)
 
 local tempHolder = new("Frame", {
 	Name = "TempIcon",
