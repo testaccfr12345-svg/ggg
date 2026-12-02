@@ -51,7 +51,7 @@ layout()
 local label = Instance.new("TextLabel")
 label.Name = "Notification"
 label.AnchorPoint = Vector2.new(0.5, 0)
-label.Position = UDim2.new(0.5, 0, 0, 18)
+label.Position = UDim2.new(0.5, 0, 0, 6)
 label.Size = UDim2.fromOffset(0, 37.4)
 label.AutomaticSize = Enum.AutomaticSize.X
 label.BackgroundTransparency = 1
@@ -75,9 +75,9 @@ alpha.Changed:Connect(function(a)
 	stroke.Transparency = 1 - 0.6 * a
 end)
 
-local REST = UDim2.new(0.5, 0, 0, 18)
+local REST = UDim2.new(0.5, 0, 0, 6)
 local function at(dy)
-	return UDim2.new(0.5, 0, 0, 18 + dy)
+	return UDim2.new(0.5, 0, 0, 6 + dy)
 end
 
 local current, untilT, seq = nil, 0, 0
