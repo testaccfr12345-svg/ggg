@@ -598,12 +598,13 @@ end
 
 local function makeSlider(parent, o)
 	local holder = frame(parent, { Name = o.name or "Slider", AnchorPoint = o.anchor, Position = o.pos, Size = o.size })
-	local track = frame(holder, { Name = "Track", Position = o.trackPos, Size = UDim2.fromOffset(o.width, o.height), BackgroundColor3 = C.black, BackgroundTransparency = 0.7 })
+	local track = frame(holder, { Name = "Track", Position = o.trackPos, Size = UDim2.fromOffset(o.width, o.height), BackgroundColor3 = C.black, BackgroundTransparency = 0.68 })
 	round(track, UDim.new(0.5, 0))
-	addStroke(track, C.text, 0.8, 1, true)
 	local fill = frame(track, { Name = "Fill", Size = UDim2.fromScale(0, 1), BackgroundColor3 = C.accent, BackgroundTransparency = 0 })
 	round(fill, UDim.new(0.5, 0))
 	local knob = circle(track, o.knob, C.text, 0, { Name = "Knob", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0, 0.5), ZIndex = 2 })
+	local knobScale = Instance.new("UIScale")
+	knobScale.Parent = knob
 	local hit = new("TextButton", {
 		Parent = holder,
 		Name = "Hit",
@@ -615,11 +616,40 @@ local function makeSlider(parent, o)
 		ZIndex = 3,
 	})
 	local s = { holder = holder, track = track, value = o.value }
-	function s.set(v)
-		s.value = v
-		local p = (v - o.min) / (o.max - o.min)
+	local shown, target = 0, 0
+	local glide = nil
+	local function draw(p)
 		fill.Size = UDim2.fromScale(p, 1)
 		knob.Position = UDim2.fromScale(p, 0.5)
+	end
+	local function toP(v)
+		return (v - o.min) / (o.max - o.min)
+	end
+	-- The dot follows the finger smoothly between frames instead of jumping value to value
+	local function glideTo(p)
+		target = p
+		if glide then
+			return
+		end
+		glide = RunService.RenderStepped:Connect(function(dt)
+			shown = shown + (target - shown) * (1 - math.exp(-dt * 28))
+			if math.abs(target - shown) < 0.0005 then
+				shown = target
+				glide:Disconnect()
+				glide = nil
+			end
+			draw(shown)
+		end)
+	end
+	function s.set(v)
+		s.value = v
+		if glide then
+			glide:Disconnect()
+			glide = nil
+		end
+		shown = toP(v)
+		target = shown
+		draw(shown)
 		if o.onShow then
 			o.onShow(v)
 		end
@@ -632,16 +662,27 @@ local function makeSlider(parent, o)
 		local p = math.clamp((x - track.AbsolutePosition.X) / w, 0, 1)
 		local step = o.step or 1
 		local v = math.clamp(math.floor((o.min + (o.max - o.min) * p) / step + 0.5) * step, o.min, o.max)
+		glideTo(p)
 		if v ~= s.value then
-			s.set(v)
+			s.value = v
+			if o.onShow then
+				o.onShow(v)
+			end
 			o.onChange(v)
 		end
 	end
+	local PRESS = TweenInfo.new(0.12, QUAD, OUT)
 	local dragging = nil
+	local function release()
+		dragging = nil
+		TweenService:Create(knobScale, PRESS, { Scale = 1 }):Play()
+		glideTo(toP(s.value))
+	end
 	hit.InputBegan:Connect(function(input)
 		local t = input.UserInputType
 		if t == Enum.UserInputType.MouseButton1 or t == Enum.UserInputType.Touch then
 			dragging = input
+			TweenService:Create(knobScale, PRESS, { Scale = 1.03 }):Play()
 			fromX(input.Position.X)
 		end
 	end)
@@ -655,7 +696,7 @@ local function makeSlider(parent, o)
 	end)
 	UserInputService.InputEnded:Connect(function(input)
 		if dragging and (input == dragging or input.UserInputType == Enum.UserInputType.MouseButton1 and dragging.UserInputType == Enum.UserInputType.MouseButton1) then
-			dragging = nil
+			release()
 		end
 	end)
 	s.set(o.value)
@@ -792,7 +833,7 @@ local function buildTabs()
 					trackPos = UDim2.fromOffset(0, 17),
 					width = 240,
 					height = 10,
-					knob = 36,
+					knob = 28,
 					grab = 17,
 					min = row[5],
 					max = row[6],
