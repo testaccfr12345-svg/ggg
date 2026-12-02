@@ -573,31 +573,6 @@ local content = frame(pageHolder, { Name = "ContentPanel", Position = UDim2.new(
 round(content, 14)
 
 -- Controls
-local function paintSwitch(sw, on, time)
-	local t = time or 0
-	setLook(sw.btn, { BackgroundColor3 = on and C.accent or C.black, BackgroundTransparency = on and 0 or 0.7 }, t)
-	setBorder(sw.btn, sw.stroke, on and C.accent or C.text, on and 0 or 0.8, t)
-	setLook(sw.knob, { BackgroundColor3 = on and C.dark or C.text, BackgroundTransparency = on and 0 or 0.25 }, t)
-	local pos = UDim2.new(0, on and 32 or 4, 0.5, 0)
-	if t > 0 then
-		TweenService:Create(sw.knob, TweenInfo.new(0.18, QUAD, OUT), { Position = pos }):Play()
-	else
-		sw.knob.Position = pos
-	end
-end
-local function makeSwitch(parent, key, onChange)
-	local b, s = button(parent, { name = "Switch", anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, 0, 0, 34.4), size = UDim2.fromOffset(72, 44), r = 22, bg = C.black, bgT = 0.7, stroke = C.text, strokeT = 0.8 })
-	local knob = circle(b, 36, C.text, 0.25, { Name = "Knob", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 4, 0.5, 0) })
-	local sw = { btn = b, stroke = s, knob = knob }
-	paintSwitch(sw, values[key] == true)
-	onClick(b, function()
-		values[key] = not values[key]
-		paintSwitch(sw, values[key], ANIM.select)
-		onChange(key, values[key])
-	end)
-	return sw
-end
-
 local function makeSlider(parent, o)
 	local holder = frame(parent, { Name = o.name or "Slider", AnchorPoint = o.anchor, Position = o.pos, Size = o.size })
 	local track = frame(holder, { Name = "Track", Position = o.trackPos, Size = UDim2.fromOffset(o.width, o.height), BackgroundColor3 = C.black, BackgroundTransparency = 0.68 })
@@ -705,43 +680,86 @@ local function makeSlider(parent, o)
 	return s
 end
 
-local function paintChoice(c, on, time)
-	setLook(c.btn, { BackgroundColor3 = on and C.accent or C.white, BackgroundTransparency = on and 0 or 0.93 }, time)
-	setBorder(c.btn, c.stroke, C.accent, on and 0 or 1, time)
-	setLook(c.label, { TextColor3 = on and C.dark or C.text }, time)
-end
-local function makeChoice(parent, key, options, onChange)
-	local widths, total = {}, 0
+-- Two option picker (Off / On, Toggle / Hold): the yellow pill slides to the picked side
+local SEG_H, SEG_PAD, SEG_TS = 46, 3, 27
+local SEG_MOVE = TweenInfo.new(0.22, QUINT, OUT)
+local function makeSegment(parent, options, getIndex, onPick)
+	local widths, total = {}, SEG_PAD * 2
 	for i, opt in ipairs(options) do
-		widths[i] = math.max(92, math.ceil(textWidth(opt, 27)) + 32)
-		total = total + (widths[i] + (i > 1 and 8 or 0))
+		widths[i] = math.max(70, math.ceil(textWidth(opt, SEG_TS)) + 28)
+		total = total + widths[i]
 	end
-	local holder = frame(parent, { Name = "Choice", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0, 34.4), Size = UDim2.fromOffset(total, 44) })
-	local items = {}
-	local x = 0
+	local box = frame(parent, { Name = "Options", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0, 34.4), Size = UDim2.fromOffset(total, SEG_H), BackgroundColor3 = C.black, BackgroundTransparency = 0.68 })
+	round(box, 12)
+	local pill = frame(box, { Name = "Pill", Size = UDim2.fromOffset(widths[1], SEG_H - SEG_PAD * 2), Position = UDim2.fromOffset(SEG_PAD, SEG_PAD), BackgroundColor3 = C.accent, BackgroundTransparency = 0 })
+	round(pill, 10)
+	local xs, labels = {}, {}
+	local x = SEG_PAD
 	for i, opt in ipairs(options) do
-		local b, s = button(holder, { name = opt, pos = UDim2.fromOffset(x, 0), size = UDim2.fromOffset(widths[i], 44), bgT = 0.93 })
-		local lb = text(b, opt, 27, { Name = "Label", Size = UDim2.fromScale(1, 1), TextXAlignment = MID })
-		items[opt] = { btn = b, stroke = s, label = lb }
-		x = x + (widths[i] + 8)
+		xs[i] = x
+		local b = new("TextButton", {
+			Parent = box,
+			Name = opt,
+			Text = "",
+			AutoButtonColor = false,
+			BackgroundTransparency = 1,
+			Position = UDim2.fromOffset(x, SEG_PAD),
+			Size = UDim2.fromOffset(widths[i], SEG_H - SEG_PAD * 2),
+			ZIndex = 2,
+		})
+		labels[i] = text(b, opt, SEG_TS, { Name = "Label", Size = UDim2.fromScale(1, 1), TextXAlignment = MID, ZIndex = 2 })
+		onClick(b, function()
+			if getIndex() ~= i then
+				onPick(i)
+			end
+		end)
+		x = x + widths[i]
 	end
-	local function paint(time)
-		for opt, c in pairs(items) do
-			paintChoice(c, values[key] == opt, time)
+	local seg = {}
+	function seg.paint(time)
+		local cur = getIndex()
+		local pos = UDim2.fromOffset(xs[cur], SEG_PAD)
+		local size = UDim2.fromOffset(widths[cur], SEG_H - SEG_PAD * 2)
+		if time and time > 0 then
+			TweenService:Create(pill, SEG_MOVE, { Position = pos, Size = size }):Play()
+		else
+			pill.Position = pos
+			pill.Size = size
+		end
+		for i, lb in ipairs(labels) do
+			local on = i == cur
+			setLook(lb, { TextColor3 = on and C.dark or C.text, TextTransparency = on and 0 or 0.4 }, time)
 		end
 	end
-	paint(0)
-	for opt, c in pairs(items) do
-		onClick(c.btn, function()
-			if values[key] == opt then
-				return
+	seg.paint(0)
+	return seg
+end
+local function makeSwitch(parent, key, onChange)
+	local seg
+	seg = makeSegment(parent, { "Off", "On" }, function()
+		return values[key] and 2 or 1
+	end, function(i)
+		values[key] = i == 2
+		seg.paint(0.22)
+		onChange(key, values[key])
+	end)
+	return seg
+end
+local function makeChoice(parent, key, options, onChange)
+	local seg
+	seg = makeSegment(parent, options, function()
+		for i, opt in ipairs(options) do
+			if opt == values[key] then
+				return i
 			end
-			values[key] = opt
-			paint(ANIM.select)
-			onChange(key, opt)
-		end)
-	end
-	return holder
+		end
+		return 1
+	end, function(i)
+		values[key] = options[i]
+		seg.paint(0.22)
+		onChange(key, values[key])
+	end)
+	return seg
 end
 
 local function makeActionButton(parent, label, fn)
