@@ -34,6 +34,8 @@ local CONFIG = {
 	TestPieceImage = "rbxassetid://137129354242963",
 	ShowWithoutHammer = true,
 	ShowPieceMenuForTesting = true,
+	TestStability = 0.4,
+	TestBlockReason = "",
 	ExtraWidth = 100,
 	BuildKey = Enum.KeyCode.B,
 	RotateKey = Enum.KeyCode.R,
@@ -213,6 +215,14 @@ function BuildHooks.RotatePlacing() end
 function BuildHooks.PlacePiece(name, stone) end
 
 function BuildHooks.CancelPlacing() end
+
+function BuildHooks.GetStability(name, stone)
+	return CONFIG.TestStability
+end
+
+function BuildHooks.GetPlaceBlockReason(name, stone)
+	return CONFIG.TestBlockReason
+end
 
 function BuildHooks.Upgrade(piece) end
 
@@ -968,6 +978,11 @@ local PROMPT_SETTINGS = {
 local PROMPT_IVORY = Color3.fromRGB(237, 232, 220)
 local PROMPT_KEY_BACKGROUND = Color3.fromRGB(37, 30, 24)
 local PROMPT_SHADOW = Color3.fromRGB(24, 19, 15)
+local PX = {}
+PX.PROMPT_GREEN = Color3.fromRGB(156, 203, 142)
+PX.PROMPT_YELLOW = Color3.fromRGB(233, 185, 73)
+PX.PROMPT_RED = Color3.fromRGB(224, 122, 110)
+PX.PROMPT_DARK = Color3.fromRGB(16, 21, 19)
 
 local function promptLabel(parent, name, color)
 	local label = Instance.new("TextLabel")
@@ -1060,6 +1075,60 @@ promptAction.Font = Enum.Font.PatrickHand
 promptAction.ZIndex = 2
 local promptActionShadow = promptTextShadow(promptAction, "ActionShadow")
 
+PX.promptStatus = promptLabel(prompt, "Status", PX.PROMPT_GREEN)
+PX.promptStatus.Font = Enum.Font.PatrickHand
+PX.promptStatus.RichText = true
+PX.promptStatus.TextTruncate = Enum.TextTruncate.None
+PX.promptStatus.ZIndex = 2
+PX.promptStatusShadow = promptTextShadow(PX.promptStatus, "StatusShadow")
+
+PX.promptBar = Instance.new("Frame")
+PX.promptBar.Name = "Stability"
+PX.promptBar.AnchorPoint = Vector2.new(0.5, 0)
+PX.promptBar.BackgroundColor3 = PX.PROMPT_DARK
+PX.promptBar.BackgroundTransparency = 1
+PX.promptBar.BorderSizePixel = 0
+PX.promptBar.ZIndex = 2
+PX.promptBar.Parent = prompt
+PX.promptBarCorner = Instance.new("UICorner")
+PX.promptBarCorner.CornerRadius = UDim.new(1, 0)
+PX.promptBarCorner.Parent = PX.promptBar
+PX.promptBarStroke = Instance.new("UIStroke")
+PX.promptBarStroke.Color = PROMPT_IVORY
+PX.promptBarStroke.Thickness = 1
+PX.promptBarStroke.Transparency = 1
+PX.promptBarStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+PX.promptBarStroke.Parent = PX.promptBar
+PX.promptBarFill = Instance.new("Frame")
+PX.promptBarFill.Name = "Fill"
+PX.promptBarFill.Size = UDim2.fromScale(0, 1)
+PX.promptBarFill.BackgroundColor3 = PX.PROMPT_YELLOW
+PX.promptBarFill.BackgroundTransparency = 1
+PX.promptBarFill.BorderSizePixel = 0
+PX.promptBarFill.ZIndex = 3
+PX.promptBarFill.Parent = PX.promptBar
+PX.promptFillCorner = Instance.new("UICorner")
+PX.promptFillCorner.CornerRadius = UDim.new(1, 0)
+PX.promptFillCorner.Parent = PX.promptBarFill
+
+PX.promptSupport = promptLabel(prompt, "Support", PX.PROMPT_YELLOW)
+PX.promptSupport.Font = Enum.Font.PatrickHand
+PX.promptSupport.TextXAlignment = Enum.TextXAlignment.Left
+PX.promptSupport.ZIndex = 2
+PX.promptSupportShadow = promptTextShadow(PX.promptSupport, "SupportShadow")
+
+PX.promptCost = promptLabel(prompt, "Cost", PROMPT_IVORY)
+PX.promptCost.Font = Enum.Font.PatrickHand
+PX.promptCost.TextXAlignment = Enum.TextXAlignment.Right
+PX.promptCost.ZIndex = 2
+PX.promptCostShadow = promptTextShadow(PX.promptCost, "CostShadow")
+
+PX.promptKeyFactor = Instance.new("NumberValue")
+PX.promptKeyFactor.Name = "PromptKeyFactor"
+PX.promptKeyFactor.Value = 1
+PX.promptStatusRaw = ""
+PX.promptLetterSpacing = 1
+
 local promptTouch = false
 local promptFadeTween = nil
 local promptWanted = false
@@ -1072,14 +1141,24 @@ promptOpacity.Parent = promptGui
 local function applyPromptOpacity()
 	local settings = PROMPT_SETTINGS[promptTouch and "Mobile" or "PC"]
 	local alpha = promptOpacity.Value
-	promptKey.TextTransparency = 1 - alpha
-	promptTap.TextTransparency = 1 - alpha
+	local keyAlpha = alpha * PX.promptKeyFactor.Value
+	promptKey.TextTransparency = 1 - keyAlpha
+	promptTap.TextTransparency = 1 - keyAlpha
 	promptAction.TextTransparency = 1 - alpha
-	promptKeycap.BackgroundTransparency = 1 - (1 - settings.BoxTransparency / 100) * alpha
+	promptKeycap.BackgroundTransparency = 1 - (1 - settings.BoxTransparency / 100) * keyAlpha
 	local shadowTransparency = 1 - settings.ShadowOpacity / 100 * alpha
-	promptTapShadow.Transparency = shadowTransparency
+	promptTapShadow.Transparency = 1 - settings.ShadowOpacity / 100 * keyAlpha
 	promptActionShadow.Transparency = shadowTransparency
-	promptKeycapShadow.Transparency = 1 - 0.55 * alpha
+	PX.promptStatusShadow.Transparency = shadowTransparency
+	PX.promptSupportShadow.Transparency = shadowTransparency
+	PX.promptCostShadow.Transparency = 1 - settings.ShadowOpacity / 100 * 0.7 * alpha
+	PX.promptStatus.TextTransparency = 1 - alpha
+	PX.promptSupport.TextTransparency = 1 - alpha
+	PX.promptCost.TextTransparency = 1 - 0.7 * alpha
+	PX.promptBar.BackgroundTransparency = 1 - 0.55 * alpha
+	PX.promptBarStroke.Transparency = 1 - 0.08 * alpha
+	PX.promptBarFill.BackgroundTransparency = 1 - alpha
+	promptKeycapShadow.Transparency = 1 - 0.55 * keyAlpha
 	promptHaze.ImageTransparency = 1 - 0.18 * alpha
 end
 
@@ -1132,8 +1211,33 @@ local function layoutPrompt()
 	local hintWidth = math.max(math.round(boxWidth * scale), math.ceil(keyBounds.X) + math.round(10 * scale))
 	local hintHeight = math.round(settings.BoxHeight * scale)
 	local actionHeight = math.round(actionLineHeight * scale)
-	local actionTop = hintHeight + math.round(settings.Gap * scale)
-	local promptHeight = actionTop + actionHeight
+	local textUnit = settings.ActionTextSize / 17
+	local lengthUnit = textUnit / CONFIG.FontScale
+	local smallText = math.max(1, math.round(13 * textUnit * scale))
+	local statusTop = math.round(settings.KeyY * scale) + hintHeight + math.round(4 * lengthUnit * scale)
+	local actionTop = statusTop + smallText
+	local nameBaseline = (actionLineHeight - settings.ActionTextSize) / 2 + settings.ActionTextSize * 1.042 / CONFIG.FontScale
+	local barTop = actionTop + math.round((nameBaseline + 10 * lengthUnit) * scale)
+	local barWidth = math.round(200 * lengthUnit * scale)
+	local barHeight = math.max(2, math.round(4 * lengthUnit * scale))
+	local smallEm = 13 * textUnit / CONFIG.FontScale
+	local rowTop = barTop + barHeight + math.max(1, math.round((8.5 * lengthUnit - (1.042 - 0.661) * smallEm) * scale))
+	local promptHeight = rowTop + smallText
+
+	PX.promptStatus.Position = UDim2.fromOffset(0, statusTop)
+	PX.promptStatus.Size = UDim2.new(1, 0, 0, smallText)
+	PX.promptStatus.TextSize = smallText
+	PX.promptLetterSpacing = lengthUnit * scale
+	PX.promptStatus.Text = spaced(PX.promptStatusRaw, PX.promptLetterSpacing)
+	PX.promptBar.Position = UDim2.new(0.5, 0, 0, barTop)
+	PX.promptBar.Size = UDim2.fromOffset(barWidth, barHeight)
+	PX.promptSupport.Position = UDim2.new(0.5, -math.floor(barWidth / 2), 0, rowTop)
+	PX.promptSupport.Size = UDim2.fromOffset(math.floor(barWidth * 0.65), smallText)
+	PX.promptSupport.TextSize = smallText
+	PX.promptCost.AnchorPoint = Vector2.new(1, 0)
+	PX.promptCost.Position = UDim2.new(0.5, math.ceil(barWidth / 2), 0, rowTop)
+	PX.promptCost.Size = UDim2.fromOffset(math.floor(barWidth * 0.5), smallText)
+	PX.promptCost.TextSize = smallText
 
 	promptKeycap.Size = UDim2.fromOffset(hintWidth, hintHeight)
 	promptKeycap.Position = UDim2.new(0.5, 0, 0, math.round(settings.KeyY * scale))
@@ -1153,9 +1257,13 @@ local function layoutPrompt()
 	promptTapShadow.BlurRadius = shadowBlur
 	promptActionShadow.Offset = shadowOffset
 	promptActionShadow.BlurRadius = shadowBlur
+	for _, shadow in ipairs({ PX.promptStatusShadow, PX.promptSupportShadow, PX.promptCostShadow }) do
+		shadow.Offset = shadowOffset
+		shadow.BlurRadius = shadowBlur
+	end
 
 	local textBounds = TextService:GetTextSize(promptAction.Text, promptAction.TextSize, promptAction.Font, Vector2.new(10000, 10000))
-	local promptWidth = math.min(size.X - 24, math.max(hintWidth, math.ceil(textBounds.X) + 12))
+	local promptWidth = math.min(size.X - 24, math.max(hintWidth, math.ceil(textBounds.X) + 12, barWidth))
 	local xLimit = math.floor((size.X - promptWidth - 24) / 2)
 	local x = math.clamp(math.round(settings.X * deviceScale), -xLimit, xLimit)
 	local bottom = size.Y * 0.81 + settings.Y * deviceScale
@@ -1185,6 +1293,7 @@ pcall(function()
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(updatePromptInput)
 end)
 promptOpacity:GetPropertyChangedSignal("Value"):Connect(applyPromptOpacity)
+PX.promptKeyFactor:GetPropertyChangedSignal("Value"):Connect(applyPromptOpacity)
 applyPromptOpacity()
 promptGui.Parent = playerGui
 updatePromptInput()
@@ -1614,6 +1723,52 @@ local function renderPieceMenu()
 	end
 end
 
+PX.promptInfo = { Status = nil, Bad = nil, Stability = nil, Cost = nil }
+PX.PROMPT_TWEEN = TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+
+local function refreshPromptInfo(placing)
+	local cost = costInfo(placing.name, placing.stone)
+	local reason = BuildHooks.GetPlaceBlockReason(placing.name, placing.stone)
+	if reason == "" then
+		reason = nil
+	end
+	if not reason and cost and not cost.ok then
+		reason = "NEED " .. (cost.amount - cost.have) .. " MORE " .. cost.material
+	end
+	local status = reason and string.upper(tostring(reason)) or "READY TO PLACE"
+	local bad = reason ~= nil
+	if status ~= PX.promptInfo.Status then
+		PX.promptInfo.Status = status
+		PX.promptStatusRaw = status
+		PX.promptStatus.Text = spaced(status, PX.promptLetterSpacing)
+		PX.promptStatus.TextColor3 = bad and PX.PROMPT_RED or PX.PROMPT_GREEN
+	end
+	if bad ~= PX.promptInfo.Bad then
+		PX.promptInfo.Bad = bad
+		TweenService:Create(PX.promptKeyFactor, PX.PROMPT_TWEEN, { Value = bad and 0.45 or 1 }):Play()
+	end
+	local stability = math.clamp(tonumber(BuildHooks.GetStability(placing.name, placing.stone)) or 0, 0, 1)
+	if stability ~= PX.promptInfo.Stability then
+		PX.promptInfo.Stability = stability
+		local color, label = PX.PROMPT_RED, "No support"
+		if stability >= 0.7 then
+			color, label = PX.PROMPT_GREEN, "Strong support"
+		elseif stability >= 0.35 then
+			color, label = PX.PROMPT_YELLOW, "Weak support"
+		elseif stability > 0 then
+			color, label = PX.PROMPT_RED, "Very weak support"
+		end
+		PX.promptSupport.Text = label
+		PX.promptSupport.TextColor3 = color
+		TweenService:Create(PX.promptBarFill, PX.PROMPT_TWEEN, { Size = UDim2.fromScale(stability, 1), BackgroundColor3 = color }):Play()
+	end
+	local costText = cost and (cost.amount .. " " .. cost.material) or ""
+	if costText ~= PX.promptInfo.Cost then
+		PX.promptInfo.Cost = costText
+		PX.promptCost.Text = costText
+	end
+end
+
 local function renderHud()
 	local mobile = isMobile()
 	local hammer = state.hammer
@@ -1633,6 +1788,7 @@ local function renderHud()
 			promptAction.Text = actionText
 			layoutPrompt()
 		end
+		refreshPromptInfo(placing)
 	end
 	fadePrompt(showPrompt)
 	renderPieceMenu()
@@ -2002,3 +2158,14 @@ end)
 
 renderMenu()
 renderHud()
+
+local function promptTick()
+	if not promptGui.Parent then
+		return
+	end
+	if state.placing and promptWanted then
+		refreshPromptInfo(state.placing)
+	end
+	task.delay(0.1, promptTick)
+end
+promptTick()
