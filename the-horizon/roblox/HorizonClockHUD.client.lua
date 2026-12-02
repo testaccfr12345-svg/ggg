@@ -133,6 +133,14 @@ local function shadowFor(label)
 end
 local ICON_CENTER_X = CONFIG.Right + CONFIG.TimeIconSlot / 2
 
+local clock = new("Frame", {
+	Name = "Clock",
+	AnchorPoint = Vector2.new(1, 0),
+	Position = UDim2.fromScale(1, 0),
+	Size = UDim2.fromOffset(260, 70),
+	BackgroundTransparency = 1,
+}, stage)
+
 local function hazeFor(name)
 	return new("ImageLabel", {
 		Name = name,
@@ -142,7 +150,7 @@ local function hazeFor(name)
 		ImageColor3 = Color3.new(0, 0, 0),
 		ImageTransparency = CONFIG.HazeTransparency,
 		ZIndex = 0,
-	}, stage)
+	}, clock)
 end
 local timeHaze = hazeFor("TimeHaze")
 local tempHaze = hazeFor("TempHaze")
@@ -158,7 +166,7 @@ local timeLabel = new("TextLabel", {
 	TextColor3 = CONFIG.Cream,
 	TextXAlignment = Enum.TextXAlignment.Right,
 	Text = "",
-}, stage)
+}, clock)
 
 local timeIcon = new("ImageLabel", {
 	Name = "TimeIcon",
@@ -168,7 +176,7 @@ local timeIcon = new("ImageLabel", {
 	BackgroundTransparency = 1,
 	ImageColor3 = Color3.new(1, 1, 1),
 	ScaleType = Enum.ScaleType.Fit,
-}, stage)
+}, clock)
 
 local tempLabel = new("TextLabel", {
 	Name = "Temperature",
@@ -181,7 +189,7 @@ local tempLabel = new("TextLabel", {
 	TextColor3 = CONFIG.Cream,
 	TextXAlignment = Enum.TextXAlignment.Right,
 	Text = "",
-}, stage)
+}, clock)
 
 local tempHolder = new("Frame", {
 	Name = "TempIcon",
@@ -189,7 +197,7 @@ local tempHolder = new("Frame", {
 	Position = UDim2.new(1, -ICON_CENTER_X, 0, textCenter(CONFIG.Line2Top, CONFIG.TempSize)),
 	Size = UDim2.fromOffset(32, 32),
 	BackgroundTransparency = 1,
-}, stage)
+}, clock)
 local tempGlow = new("ImageLabel", {
 	Name = "Glow",
 	AnchorPoint = Vector2.new(0.5, 0.5),
@@ -229,6 +237,11 @@ local message = new("Frame", {
 	BackgroundTransparency = 1,
 	Visible = false,
 }, stage)
+local slide = new("Frame", {
+	Name = "Slide",
+	Size = UDim2.fromScale(1, 1),
+	BackgroundTransparency = 1,
+}, message)
 local messageTitle = new("TextLabel", {
 	Name = "Title",
 	AnchorPoint = Vector2.new(0.5, 0),
@@ -240,7 +253,7 @@ local messageTitle = new("TextLabel", {
 	TextColor3 = Color3.new(1, 1, 1),
 	TextTransparency = 1,
 	Text = "",
-}, message)
+}, slide)
 local messageTitleShadow = shadowFor(messageTitle)
 local messageTitleGradient = new("UIGradient", { Rotation = 90 }, messageTitle)
 local messageBody = new("TextLabel", {
@@ -254,7 +267,7 @@ local messageBody = new("TextLabel", {
 	TextColor3 = Color3.new(1, 1, 1),
 	TextTransparency = 1,
 	Text = "",
-}, message)
+}, slide)
 local messageBodyShadow = shadowFor(messageBody)
 
 local messageAlpha = new("NumberValue", { Value = 0 }, message)
@@ -268,7 +281,7 @@ end)
 local DROP_FROM = -16
 local LIFT_TO = -8
 local function messageAt(dy)
-	return UDim2.new(0.5, 0, 0, CONFIG.MessageTop + dy)
+	return UDim2.fromOffset(0, dy)
 end
 
 local messageSeq = 0
@@ -307,11 +320,11 @@ local function showMessage(kind)
 	})
 	messageBody.Text = data.Body
 	message.Visible = true
-	message.Position = messageAt(DROP_FROM)
+	slide.Position = messageAt(DROP_FROM)
 	messageAlpha.Value = 0
 	local inInfo = TweenInfo.new(0.4, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 	messagePlay(messageAlpha, inInfo, { Value = 1 })
-	messagePlay(message, inInfo, { Position = messageAt(0) })
+	messagePlay(slide, inInfo, { Position = messageAt(0) })
 end
 
 local function hideMessage()
@@ -323,7 +336,7 @@ local function hideMessage()
 	stopMessageTweens()
 	local outInfo = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 	messagePlay(messageAlpha, outInfo, { Value = 0 })
-	messagePlay(message, outInfo, { Position = messageAt(LIFT_TO) }).Completed:Connect(function(state)
+	messagePlay(slide, outInfo, { Position = messageAt(LIFT_TO) }).Completed:Connect(function(state)
 		if state == Enum.PlaybackState.Completed and my == messageSeq then
 			message.Visible = false
 		end
@@ -579,6 +592,7 @@ local function runTuner(gui, root)
 
 	local NAMED = {
 		Stage = "Whole HUD",
+		Clock = "Whole clock (time, temp, shadows)",
 		Time = "Time text",
 		TimeIcon = "Sun/Moon icon",
 		Temperature = "Temperature text",
@@ -959,7 +973,7 @@ local function runTuner(gui, root)
 
 	local function pickAt(pos)
 		for _, o in ipairs(playerGui:GetGuiObjectsAtPosition(pos.X, pos.Y)) do
-			if o:IsDescendantOf(target) then
+			if o:IsDescendantOf(target) and o.Name ~= "Slide" then
 				return o
 			end
 		end
@@ -1018,7 +1032,11 @@ local function runTuner(gui, root)
 	end)
 	upButton.Activated:Connect(function()
 		if selected and selected.Parent and selected.Parent ~= target then
-			selectObject(selected.Parent)
+			local up = selected.Parent
+			if up.Name == "Slide" and up.Parent then
+				up = up.Parent
+			end
+			selectObject(up)
 		end
 	end)
 	stepButton.Activated:Connect(function()
