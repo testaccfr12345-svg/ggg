@@ -149,7 +149,6 @@ local timeLabel = new("TextLabel", {
 	TextXAlignment = Enum.TextXAlignment.Right,
 	Text = "",
 }, stage)
-strokeFor(timeLabel)
 
 local timeIcon = new("ImageLabel", {
 	Name = "TimeIcon",
@@ -173,7 +172,6 @@ local tempLabel = new("TextLabel", {
 	TextXAlignment = Enum.TextXAlignment.Right,
 	Text = "",
 }, stage)
-strokeFor(tempLabel)
 
 local tempHolder = new("Frame", {
 	Name = "TempIcon",
