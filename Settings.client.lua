@@ -54,9 +54,9 @@ local ANIM = {
 	blur = 12,
 	select = 0.12,
 }
-local PANEL_Y = 107
+local PANEL_Y = 86
 local PANEL_H = 530
-local ROW_H = 70
+local ROW_FIRST, ROW_H = 68.85, 69.85
 local ROWS_TOP = 48
 
 local DEFAULTS = {
@@ -465,7 +465,7 @@ local function layout()
 		end
 		local s = math.max(math.min(vp.Y / 720, vp.X / 1280), 0.2)
 		local top = math.max(0, math.min(GuiService:GetGuiInset().Y + 6 - 84 * s, vp.Y - 690 * s))
-		c[1].Position = UDim2.fromOffset(vp.X / 2, top + 360 * s)
+		c[1].Position = UDim2.fromOffset(vp.X / 2, math.floor(top + 0.5) + 360 * s)
 		c[1].Size = UDim2.fromOffset(vp.X / s, 720)
 		c[2].Scale = s
 	end
@@ -534,7 +534,7 @@ tabList.SortOrder = Enum.SortOrder.LayoutOrder
 tabList.Parent = tabsFrame
 local function navTab(order, iconName, label)
 	local b, s = button(tabsFrame, { name = label .. "Tab", size = UDim2.new(1, 0, 0, 56), order = order, bgT = 0.93 })
-	local ic = icon(b, iconName, 26, C.text, { Name = "Icon", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(28, 28) })
+	local ic = icon(b, iconName, 22, C.text, { Name = "Icon", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(28, 28) })
 	local lb = text(b, label, 30, { Name = "Label", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 51, 0.5, 0), Size = UDim2.new(1, -60, 0, 30) })
 	return { btn = b, stroke = s, icon = ic, label = lb }
 end
@@ -584,7 +584,7 @@ local function paintSwitch(sw, on, time)
 	end
 end
 local function makeSwitch(parent, key, onChange)
-	local b, s = button(parent, { name = "Switch", anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, 0, 0, 35), size = UDim2.fromOffset(72, 44), r = 22, bg = C.black, bgT = 0.7, stroke = C.text, strokeT = 0.8 })
+	local b, s = button(parent, { name = "Switch", anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, 0, 0, 34.4), size = UDim2.fromOffset(72, 44), r = 22, bg = C.black, bgT = 0.7, stroke = C.text, strokeT = 0.8 })
 	local knob = circle(b, 36, C.text, 0.25, { Name = "Knob", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 4, 0.5, 0) })
 	local sw = { btn = b, stroke = s, knob = knob }
 	paintSwitch(sw, values[key] == true)
@@ -673,7 +673,7 @@ local function makeChoice(parent, key, options, onChange)
 		widths[i] = math.max(92, math.ceil(textWidth(opt, 27)) + 32)
 		total = total + (widths[i] + (i > 1 and 8 or 0))
 	end
-	local holder = frame(parent, { Name = "Choice", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0, 35), Size = UDim2.fromOffset(total, 44) })
+	local holder = frame(parent, { Name = "Choice", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0, 34.4), Size = UDim2.fromOffset(total, 44) })
 	local items = {}
 	local x = 0
 	for i, opt in ipairs(options) do
@@ -703,7 +703,7 @@ end
 
 local function makeActionButton(parent, label, fn)
 	local w = math.max(120, math.ceil(textWidth(label, 27)) + 40)
-	local b = button(parent, { name = label .. "Button", anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, 0, 0, 35), size = UDim2.fromOffset(w, 44), bgT = 0.93, strokeT = 0.86 })
+	local b = button(parent, { name = label .. "Button", anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, 0, 0, 34.4), size = UDim2.fromOffset(w, 44), bgT = 0.93, strokeT = 0.86 })
 	text(b, label, 27, { Name = "Label", Size = UDim2.fromScale(1, 1), TextXAlignment = MID })
 	onClick(b, fn)
 	return b
@@ -771,12 +771,16 @@ local function buildTabs()
 		text(g.root, "Changes save automatically", 24, { Name = "Saved", Size = UDim2.new(1, 0, 0, 40), TextXAlignment = RIGHT, TextTransparency = 0.3 })
 		for i, row in ipairs(rows) do
 			local key, title, sub, kind = row[1], row[2], row[3], row[4]
-			local r = frame(g.root, { Name = title, Position = UDim2.fromOffset(0, ROWS_TOP + (i - 1) * ROW_H), Size = UDim2.new(1, 0, 0, ROW_H) })
+			local rowY = i == 1 and ROWS_TOP or ROWS_TOP + ROW_FIRST + (i - 2) * ROW_H
+			local rowFrame = frame(g.root, { Name = title, Position = UDim2.fromOffset(0, rowY), Size = UDim2.new(1, 0, 0, i == 1 and ROW_FIRST or ROW_H) })
+			local top = 0
 			if i > 1 then
-				frame(r, { Name = "Line", Size = UDim2.new(1, 0, 0, 1), BackgroundTransparency = 0.9, BackgroundColor3 = C.text })
+				frame(rowFrame, { Name = "Line", Size = UDim2.new(1, 0, 0, 1), BackgroundTransparency = 0.9, BackgroundColor3 = C.text })
+				top = 1
 			end
-			text(r, title, 30, { Name = "Title", Position = UDim2.fromOffset(0, 10.2), Size = UDim2.new(1, -330, 0, 30) })
-			text(r, sub, 23, { Name = "Sub", Position = UDim2.fromOffset(0, 36.5), Size = UDim2.new(1, -330, 0, 23), TextTransparency = 0.3 })
+			local r = frame(rowFrame, { Name = "Content", Position = UDim2.fromOffset(0, top), Size = UDim2.new(1, 0, 1, -top) })
+			text(r, title, 30, { Name = "Title", Position = UDim2.fromOffset(0, 9.2), Size = UDim2.new(1, -330, 0, 30) })
+			text(r, sub, 23, { Name = "Sub", Position = UDim2.fromOffset(0, 35.5), Size = UDim2.new(1, -330, 0, 23), TextTransparency = 0.3 })
 			if kind == "switch" then
 				makeSwitch(r, key, applySetting)
 			elseif kind == "slider" then
@@ -784,7 +788,7 @@ local function buildTabs()
 				makeSlider(r, {
 					name = "Slider",
 					anchor = Vector2.new(1, 0.5),
-					pos = UDim2.new(1, 0, 0, 35),
+					pos = UDim2.new(1, 0, 0, 34.4),
 					size = UDim2.fromOffset(302, 44),
 					trackPos = UDim2.fromOffset(0, 17),
 					width = 240,
@@ -823,11 +827,48 @@ local function buildTabs()
 	state.builtFor = state.mobile
 end
 
+-- Slides move in whole screen pixels so text never shimmers or jumps between sizes
+local slides = {}
 local function slide(f, pos, time, style, dir)
-	TweenService:Create(f, TweenInfo.new(time, style, dir), { Position = pos }):Play()
+	local old = slides[f]
+	if old then
+		old.tween:Cancel()
+		old.value:Destroy()
+		slides[f] = nil
+	end
+	local nv = Instance.new("NumberValue")
+	nv.Value = f.Position.Y.Offset
+	local target = pos.Y.Offset
+	local function apply(v)
+		local sc = canvases[1][2].Scale
+		local y = target + math.floor((v - target) * sc + 0.5) / sc
+		f.Position = UDim2.new(pos.X.Scale, pos.X.Offset, pos.Y.Scale, y)
+	end
+	nv.Changed:Connect(apply)
+	local tw = TweenService:Create(nv, TweenInfo.new(time, style, dir), { Value = target })
+	local entry = { tween = tw, value = nv }
+	slides[f] = entry
+	tw.Completed:Connect(function(st)
+		if st == Enum.PlaybackState.Completed and slides[f] == entry then
+			slides[f] = nil
+			f.Position = pos
+			nv:Destroy()
+		end
+	end)
+	apply(nv.Value)
+	tw:Play()
+end
+local function stopSlide(f)
+	local old = slides[f]
+	if old then
+		old.tween:Cancel()
+		old.value:Destroy()
+		slides[f] = nil
+	end
 end
 local function showTab(g, on)
 	showNow(g, on)
+	stopSlide(g.root)
 	g.root.Position = g.base
 end
 local function tabOut(g)
@@ -895,9 +936,23 @@ local function placeGear()
 	gear.Position = UDim2.fromOffset(x, GEAR_Y)
 end
 gearGui:GetPropertyChangedSignal("AbsolutePosition"):Connect(placeGear)
+-- Press feedback like the Roblox buttons: a light circle inside while held
+local gearHighlight = Instance.new("Frame")
+gearHighlight.Name = "Pressed"
+gearHighlight.AnchorPoint = Vector2.new(0.5, 0.5)
+gearHighlight.Position = UDim2.fromScale(0.5, 0.5)
+gearHighlight.Size = UDim2.fromOffset(36, 36)
+gearHighlight.BackgroundColor3 = C.white
+gearHighlight.BackgroundTransparency = 0.93
+gearHighlight.BorderSizePixel = 0
+gearHighlight.Visible = false
+gearHighlight.ZIndex = 1
+gearHighlight.Parent = gear
+round(gearHighlight, UDim.new(0.5, 0))
+gearIcon.ZIndex = 2
 local gearPressed = false
 local function paintGear()
-	gear.BackgroundColor3 = (state.open or gearPressed) and C.black or C.topbar
+	gearHighlight.Visible = gearPressed
 end
 pcall(function()
 	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(placeGear)
@@ -908,6 +963,10 @@ gear.InputBegan:Connect(function(input)
 		gearPressed = true
 		paintGear()
 	end
+end)
+gear.MouseLeave:Connect(function()
+	gearPressed = false
+	paintGear()
 end)
 gear.InputEnded:Connect(function(input)
 	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
@@ -923,6 +982,8 @@ local function panelsIn()
 	local my = pageSeq
 	showNow(navG, false)
 	showNow(pageG, false)
+	stopSlide(navHolder)
+	stopSlide(pageHolder)
 	navHolder.Position = UDim2.fromOffset(0, -ANIM.pageRise)
 	pageHolder.Position = UDim2.fromOffset(0, -ANIM.pageRise)
 	fade(navG, 1, ANIM.pageIn, QUAD, OUT)
