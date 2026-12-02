@@ -1412,6 +1412,7 @@ edBottom.Position = UDim2.fromOffset(0, 28)
 edBottom.Size = UDim2.new(1, 0, 0, 9 + 1 + 8 + 55)
 edBottom.BackgroundTransparency = 1
 edBottom.ZIndex = 4
+edBottom.ClipsDescendants = true
 edBottom.Parent = edInner
 local divider = Instance.new("Frame")
 divider.Name = "Line"
@@ -1534,13 +1535,32 @@ if ICONS.editorChevron ~= "" then
 	ui.tabChevron.Rotation = 0
 end
 
-local function paintCollapse()
-	edBottom.Visible = not edit.collapsed
-	edPanel.Size = UDim2.fromOffset(PANEL_W, edit.collapsed and H_CLOSED or H_OPEN)
-	if ICONS.editorChevron ~= "" then
-		ui.tabChevron.Rotation = edit.collapsed and 180 or 0
+-- Collapse / expand: the panel smoothly folds up behind the tab, the chevron flips
+local BOTTOM_H = 9 + 1 + 8 + 55
+local FOLD = TweenInfo.new(0.28, QUINT, OUT)
+local function paintCollapse(animated)
+	local c = edit.collapsed
+	local goals = {
+		panel = { Size = UDim2.fromOffset(PANEL_W, c and H_CLOSED or H_OPEN) },
+		bottom = { Size = UDim2.new(1, 0, 0, c and 0 or BOTTOM_H) },
+		chevron = { Rotation = ICONS.editorChevron ~= "" and (c and 180 or 0) or (c and 90 or -90) },
+	}
+	if animated then
+		edBottom.Visible = true
+		TweenService:Create(edPanel, FOLD, goals.panel):Play()
+		TweenService:Create(ui.tabChevron, FOLD, goals.chevron):Play()
+		local tw = TweenService:Create(edBottom, FOLD, goals.bottom)
+		tw.Completed:Connect(function(st)
+			if st == Enum.PlaybackState.Completed and edit.collapsed then
+				edBottom.Visible = false
+			end
+		end)
+		tw:Play()
 	else
-		ui.tabChevron.Rotation = edit.collapsed and 90 or -90
+		edPanel.Size = goals.panel.Size
+		edBottom.Size = goals.bottom.Size
+		ui.tabChevron.Rotation = goals.chevron.Rotation
+		edBottom.Visible = not c
 	end
 end
 tab.Activated:Connect(function()
@@ -1549,7 +1569,7 @@ tab.Activated:Connect(function()
 	end
 	clickSound:Play()
 	edit.collapsed = not edit.collapsed
-	paintCollapse()
+	paintCollapse(true)
 end)
 
 -- Rings around the real buttons
