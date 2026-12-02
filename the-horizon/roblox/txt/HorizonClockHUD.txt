@@ -30,7 +30,13 @@ local CONFIG = {
 	TimeIconSlot = 32,
 	WarnTime = 0.25,
 	MessageTop = 28,
-	MessageOutline = 0.05,
+	MessageShadow = 0.55,
+	MessageShadowDrop = 1,
+	MessageShadowBlur = 3,
+	FreezeTop = Color3.fromRGB(255, 255, 255),
+	FreezeBottom = Color3.fromRGB(142, 201, 234),
+	HotTop = Color3.fromRGB(255, 214, 107),
+	HotBottom = Color3.fromRGB(238, 123, 79),
 	UpdateEvery = 0.5,
 	Haze = "rbxassetid://124518107594960",
 	HazeTransparency = 0.88,
@@ -115,14 +121,15 @@ end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateScale)
 updateScale()
 
-local function strokeFor(label)
-	return new("UIStroke", {
+local function shadowFor(label)
+	return new("UIShadow", {
+		Mode = Enum.ApplyShadowMode.Text,
 		Color = Color3.new(0, 0, 0),
-		Thickness = 1,
-		Transparency = 0.5,
+		Offset = UDim2.fromOffset(0, CONFIG.MessageShadowDrop),
+		BlurRadius = UDim.new(0, CONFIG.MessageShadowBlur),
+		Transparency = 1,
 	}, label)
 end
-
 local ICON_CENTER_X = CONFIG.Right + CONFIG.TimeIconSlot / 2
 
 local function hazeFor(name)
@@ -229,11 +236,12 @@ local messageTitle = new("TextLabel", {
 	BackgroundTransparency = 1,
 	FontFace = FONT,
 	TextSize = ts(26),
-	TextColor3 = CONFIG.Blue,
+	TextColor3 = Color3.new(1, 1, 1),
 	TextTransparency = 1,
 	Text = "",
 }, message)
-local messageTitleStroke = strokeFor(messageTitle)
+local messageTitleShadow = shadowFor(messageTitle)
+local messageTitleGradient = new("UIGradient", { Rotation = 90 }, messageTitle)
 local messageBody = new("TextLabel", {
 	Name = "Body",
 	AnchorPoint = Vector2.new(0.5, 0),
@@ -246,16 +254,14 @@ local messageBody = new("TextLabel", {
 	TextTransparency = 1,
 	Text = "",
 }, message)
-local messageBodyStroke = strokeFor(messageBody)
-messageTitleStroke.Transparency = 1
-messageBodyStroke.Transparency = 1
+local messageBodyShadow = shadowFor(messageBody)
 
 local messageAlpha = new("NumberValue", { Value = 0 }, message)
 messageAlpha.Changed:Connect(function(a)
 	messageTitle.TextTransparency = 1 - a
 	messageBody.TextTransparency = 1 - a
-	messageTitleStroke.Transparency = 1 - CONFIG.MessageOutline * a
-	messageBodyStroke.Transparency = 1 - CONFIG.MessageOutline * a
+	messageTitleShadow.Transparency = 1 - (1 - CONFIG.MessageShadow) * a
+	messageBodyShadow.Transparency = 1 - (1 - CONFIG.MessageShadow) * a
 end)
 
 local DROP_FROM = -16
@@ -280,8 +286,8 @@ local function messagePlay(object, info, goal)
 end
 
 local MESSAGES = {
-	Freezing = { Title = "Freezing", Body = "Get to a fire or wear warmer clothes", Color = CONFIG.Blue },
-	Overheating = { Title = "Overheating", Body = "Find shade or drink water", Color = CONFIG.Orange },
+	Freezing = { Title = "Freezing", Body = "Get to a fire or wear warmer clothes", Top = CONFIG.FreezeTop, Bottom = CONFIG.FreezeBottom },
+	Overheating = { Title = "Overheating", Body = "Find shade or drink water", Top = CONFIG.HotTop, Bottom = CONFIG.HotBottom },
 }
 
 local function showMessage(kind)
@@ -292,7 +298,12 @@ local function showMessage(kind)
 	messageSeq += 1
 	stopMessageTweens()
 	messageTitle.Text = data.Title
-	messageTitle.TextColor3 = data.Color
+	messageTitleGradient.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, data.Top),
+		ColorSequenceKeypoint.new(0.15, data.Top),
+		ColorSequenceKeypoint.new(0.8, data.Bottom),
+		ColorSequenceKeypoint.new(1, data.Bottom),
+	})
 	messageBody.Text = data.Body
 	message.Visible = true
 	message.Position = messageAt(DROP_FROM)
