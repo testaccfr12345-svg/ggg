@@ -98,6 +98,7 @@ local gui = new("ScreenGui", {
 	Name = "HorizonClockHUD",
 	ResetOnSpawn = false,
 	ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets,
+	ClipToDeviceSafeArea = false,
 	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 	DisplayOrder = 8,
 }, playerGui)
