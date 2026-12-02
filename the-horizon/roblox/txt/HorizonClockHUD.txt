@@ -32,9 +32,12 @@ local CONFIG = {
 	MessageTop = 28,
 	UpdateEvery = 0.5,
 	Haze = "rbxassetid://130881451468251",
-	HazeTransparency = 0.94,
-	HazePadX = 12,
-	HazeDrop = 3,
+	HazeTransparency = 0.76,
+	HazePadX = 15,
+	HazePadY = 7.5,
+	HazeTall = 1.9,
+	TextInk = 0.72,
+	IconInk = 0.55,
 	Icons = {
 		Sun = { Image = "rbxassetid://76346199364539", Size = 36 },
 		Moon = { Image = "rbxassetid://110725796272024", Size = 36 },
@@ -200,14 +203,13 @@ local tempIcon = new("ImageLabel", {
 	ZIndex = 2,
 }, tempHolder)
 
-local function placeHaze(haze, text, size, top)
+local function placeHaze(haze, text, size, top, iconSize)
 	local width = TextService:GetTextSize(text, ts(size), CONFIG.FontEnum, Vector2.new(1000, 100)).X
-	local right = ICON_CENTER_X + CONFIG.TextToIcon
-	local left = right + width
-	local w = left - right + CONFIG.HazePadX * 2
-	local h = size * 1.5
-	haze.Position = UDim2.new(1, -(left + right) / 2, 0, textCenter(top, size) + CONFIG.HazeDrop)
-	haze.Size = UDim2.fromOffset(w, h)
+	local left = ICON_CENTER_X + CONFIG.TextToIcon + width
+	local right = ICON_CENTER_X - iconSize * CONFIG.IconInk / 2
+	local ink = math.max(size * CONFIG.TextInk, iconSize * CONFIG.IconInk)
+	haze.Position = UDim2.new(1, -(left + right) / 2, 0, textCenter(top, size))
+	haze.Size = UDim2.fromOffset(left - right + CONFIG.HazePadX * 2, ink * CONFIG.HazeTall + CONFIG.HazePadY * 2)
 end
 
 local message = new("Frame", {
@@ -363,7 +365,7 @@ local function update()
 	if text ~= shown.Time then
 		shown.Time = text
 		timeLabel.Text = text
-		placeHaze(timeHaze, text, CONFIG.TimeSize, CONFIG.Top)
+		placeHaze(timeHaze, text, CONFIG.TimeSize, CONFIG.Top, CONFIG.Icons.Sun.Size)
 	end
 	if isDay ~= shown.Day then
 		shown.Day = isDay
@@ -373,7 +375,6 @@ local function update()
 	if temp ~= shown.Temp then
 		shown.Temp = temp
 		tempLabel.Text = temp .. "°C"
-		placeHaze(tempHaze, tempLabel.Text, CONFIG.TempSize, CONFIG.Line2Top)
 		local iconName = temp <= COLD_MAX and "Cold" or (temp >= HOT_MIN and "Hot" or "Normal")
 		if iconName ~= shown.Icon then
 			shown.Icon = iconName
@@ -382,6 +383,7 @@ local function update()
 			tempIcon.Size = UDim2.fromOffset(info.Size, info.Size)
 			tempGlow.Size = UDim2.fromOffset(info.Size, info.Size)
 		end
+		placeHaze(tempHaze, tempLabel.Text, CONFIG.TempSize, CONFIG.Line2Top, CONFIG.Icons[iconName].Size)
 		local warn = false
 		if temp <= FREEZE_WARN then
 			warn = "Freezing"
