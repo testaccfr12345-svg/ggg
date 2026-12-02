@@ -30,6 +30,7 @@ local CONFIG = {
 	TimeIconSlot = 32,
 	WarnTime = 0.25,
 	MessageTop = 28,
+	MessageOutline = 0.05,
 	UpdateEvery = 0.5,
 	Haze = "rbxassetid://124518107594960",
 	HazeTransparency = 0.88,
@@ -253,8 +254,8 @@ local messageAlpha = new("NumberValue", { Value = 0 }, message)
 messageAlpha.Changed:Connect(function(a)
 	messageTitle.TextTransparency = 1 - a
 	messageBody.TextTransparency = 1 - a
-	messageTitleStroke.Transparency = 1 - 0.5 * a
-	messageBodyStroke.Transparency = 1 - 0.5 * a
+	messageTitleStroke.Transparency = 1 - CONFIG.MessageOutline * a
+	messageBodyStroke.Transparency = 1 - CONFIG.MessageOutline * a
 end)
 
 local DROP_FROM = -16
