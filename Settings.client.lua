@@ -17,6 +17,8 @@ local ICONS = {
 	lobby = "rbxassetid://84917143654767",
 	back = "rbxassetid://111560708284255",
 	chevron = "rbxassetid://137935344939357",
+	editorTab = "", -- TODO: upload Settings_editor_tab.png and put its id here
+	editorChevron = "", -- TODO: upload Settings_editor_chevron.png and put its id here
 }
 local CLICK_SOUND = { 117258347937945, 0.7 }
 
@@ -1426,13 +1428,13 @@ end
 local nudgeTo -- set below
 ui.sizeSlider = makeSlider(sizeCol, {
 	name = "SizeSlider",
-	pos = UDim2.fromOffset(0, 23),
-	size = UDim2.fromOffset(128, 10),
+	pos = UDim2.fromOffset(0, 25),
+	size = UDim2.fromOffset(128, 6),
 	trackPos = UDim2.fromOffset(0, 0),
 	width = 128,
-	height = 10,
+	height = 6,
 	knob = 16,
-	grab = 12,
+	grab = 14,
 	min = SIZE_MIN,
 	max = SIZE_MAX,
 	step = SIZE_STEP,
@@ -1495,12 +1497,33 @@ tabShape.BorderSizePixel = 0
 tabShape.ZIndex = 4
 tabShape.Parent = tab
 round(tabShape, 12)
+if ICONS.editorTab ~= "" then
+	tabShape.Visible = false
+	local img = Instance.new("ImageLabel")
+	img.Name = "ShapeImage"
+	img.Size = UDim2.fromScale(1, 1)
+	img.BackgroundTransparency = 1
+	img.Image = ICONS.editorTab
+	img.ImageColor3 = C.panel
+	img.ImageTransparency = PANEL_T
+	img.ScaleType = Enum.ScaleType.Stretch
+	img.ZIndex = 4
+	img.Parent = tab
+end
 ui.tabChevron = edIcon(tab, "chevron", 12, -90, C.text, { Name = "Icon", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
+if ICONS.editorChevron ~= "" then
+	ui.tabChevron.Image = ICONS.editorChevron
+	ui.tabChevron.Rotation = 0
+end
 
 local function paintCollapse()
 	edBottom.Visible = not edit.collapsed
 	edPanel.Size = UDim2.fromOffset(PANEL_W, edit.collapsed and H_CLOSED or H_OPEN)
-	ui.tabChevron.Rotation = edit.collapsed and 90 or -90
+	if ICONS.editorChevron ~= "" then
+		ui.tabChevron.Rotation = edit.collapsed and 180 or 0
+	else
+		ui.tabChevron.Rotation = edit.collapsed and 90 or -90
+	end
 end
 tab.Activated:Connect(function()
 	if state.dialog then
@@ -1620,7 +1643,23 @@ nudgeTo = function(dx, dy)
 	writeButton(edit.sel, l)
 end
 
+local function setButtonsLocked(locked)
+	local mg = mobileGui()
+	if not mg then
+		return
+	end
+	for _, name in ipairs(EDIT_BUTTONS) do
+		local b = mg:FindFirstChild(name)
+		if b then
+			pcall(function()
+				b.Interactable = not locked
+			end)
+			b.Active = not locked
+		end
+	end
+end
 local function closeEditor()
+	setButtonsLocked(false)
 	state.editing = false
 	editGui.Enabled = false
 	gearGui.Enabled = true
@@ -1636,6 +1675,7 @@ openEditor = function()
 	end
 	hideSettingsNow()
 	state.editing = true
+	setButtonsLocked(true)
 	gearGui.Enabled = false
 	edit.snapshot = readLayout()
 	edit.sel = "Jump"
