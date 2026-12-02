@@ -1,6 +1,7 @@
 local Players = game:GetService("Players")
 local Lighting = game:GetService("Lighting")
 local TweenService = game:GetService("TweenService")
+local TextService = game:GetService("TextService")
 
 local SHOW_TEST_BUTTONS = true
 
@@ -24,7 +25,7 @@ local CONFIG = {
 	Line2Top = 34,
 	TimeSize = 22,
 	TempSize = 17,
-	TextToIcon = 14,
+	TextToIcon = 16,
 	TimeIconDrop = 1,
 	TimeIconSlot = 32,
 	WarnScale = 1.15,
@@ -33,15 +34,15 @@ local CONFIG = {
 	MessageHold = 4,
 	UpdateEvery = 0.5,
 	Haze = "rbxassetid://130881451468251",
-	HazeTransparency = 0.82,
-	HazeWidth = 170,
-	HazeHeight = 96,
+	HazeTransparency = 0.85,
+	HazePadX = 12,
+	HazeDrop = 3,
 	Icons = {
-		Sun = { Image = "rbxassetid://81529044782715", Size = 32 },
-		Moon = { Image = "rbxassetid://76539624783667", Size = 32 },
-		Cold = { Image = "rbxassetid://116588961454726", Size = 27 },
-		Normal = { Image = "rbxassetid://135867996737369", Size = 25 },
-		Hot = { Image = "rbxassetid://95557103046894", Size = 32 },
+		Sun = { Image = "rbxassetid://81529044782715", Size = 36 },
+		Moon = { Image = "rbxassetid://76539624783667", Size = 36 },
+		Cold = { Image = "rbxassetid://116588961454726", Size = 30 },
+		Normal = { Image = "rbxassetid://135867996737369", Size = 28 },
+		Hot = { Image = "rbxassetid://95557103046894", Size = 36 },
 	},
 	ColdGlow = "rbxassetid://80020894333126",
 	HotGlow = "rbxassetid://102111154173432",
@@ -122,17 +123,19 @@ end
 
 local ICON_CENTER_X = CONFIG.Right + CONFIG.TimeIconSlot / 2
 
-new("ImageLabel", {
-	Name = "Haze",
-	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.new(1, -(CONFIG.Right + 50), 0, CONFIG.Top + 24),
-	Size = UDim2.fromOffset(CONFIG.HazeWidth, CONFIG.HazeHeight),
-	BackgroundTransparency = 1,
-	Image = CONFIG.Haze,
-	ImageColor3 = Color3.new(0, 0, 0),
-	ImageTransparency = CONFIG.HazeTransparency,
-	ZIndex = 0,
-}, stage)
+local function hazeFor(name)
+	return new("ImageLabel", {
+		Name = name,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		BackgroundTransparency = 1,
+		Image = CONFIG.Haze,
+		ImageColor3 = Color3.new(0, 0, 0),
+		ImageTransparency = CONFIG.HazeTransparency,
+		ZIndex = 0,
+	}, stage)
+end
+local timeHaze = hazeFor("TimeHaze")
+local tempHaze = hazeFor("TempHaze")
 
 local timeLabel = new("TextLabel", {
 	Name = "Time",
@@ -152,7 +155,7 @@ local timeIcon = new("ImageLabel", {
 	Name = "TimeIcon",
 	AnchorPoint = Vector2.new(0.5, 0.5),
 	Position = UDim2.new(1, -ICON_CENTER_X, 0, textCenter(CONFIG.Top, CONFIG.TimeSize) + CONFIG.TimeIconDrop),
-	Size = UDim2.fromOffset(32, 32),
+	Size = UDim2.fromOffset(CONFIG.Icons.Sun.Size, CONFIG.Icons.Sun.Size),
 	BackgroundTransparency = 1,
 	ImageColor3 = Color3.new(1, 1, 1),
 	ScaleType = Enum.ScaleType.Fit,
@@ -201,6 +204,16 @@ local tempIcon = new("ImageLabel", {
 	ScaleType = Enum.ScaleType.Fit,
 	ZIndex = 2,
 }, tempHolder)
+
+local function placeHaze(haze, text, size, top, iconSize)
+	local width = TextService:GetTextSize(text, ts(size), CONFIG.FontEnum, Vector2.new(1000, 100)).X
+	local left = ICON_CENTER_X + CONFIG.TextToIcon + width
+	local right = ICON_CENTER_X - iconSize / 2
+	local w = left - right + CONFIG.HazePadX * 2
+	local h = size * 1.5
+	haze.Position = UDim2.new(1, -(left + right) / 2, 0, textCenter(top, size) + CONFIG.HazeDrop)
+	haze.Size = UDim2.fromOffset(w, h)
+end
 
 local message = new("Frame", {
 	Name = "WarningMessage",
@@ -353,6 +366,7 @@ local function update()
 	if text ~= shown.Time then
 		shown.Time = text
 		timeLabel.Text = text
+		placeHaze(timeHaze, text, CONFIG.TimeSize, CONFIG.Top, CONFIG.Icons.Sun.Size)
 	end
 	if isDay ~= shown.Day then
 		shown.Day = isDay
@@ -362,6 +376,7 @@ local function update()
 	if temp ~= shown.Temp then
 		shown.Temp = temp
 		tempLabel.Text = temp .. "°C"
+		placeHaze(tempHaze, tempLabel.Text, CONFIG.TempSize, CONFIG.Line2Top, CONFIG.Icons.Normal.Size)
 		local iconName = temp <= COLD_MAX and "Cold" or (temp >= HOT_MIN and "Hot" or "Normal")
 		if iconName ~= shown.Icon then
 			shown.Icon = iconName
