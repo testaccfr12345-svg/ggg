@@ -768,7 +768,6 @@ local function buildTabs()
 		g.root = frame(content, { Name = name, Position = UDim2.fromOffset(24, 20), Size = UDim2.new(1, -48, 0, PANEL_H - 40), Visible = false })
 		g.base = g.root.Position
 		text(g.root, name, 41, { Name = "Header", Size = UDim2.new(1, 0, 0, 40) })
-		text(g.root, "Changes save automatically", 24, { Name = "Saved", Size = UDim2.new(1, 0, 0, 40), TextXAlignment = RIGHT, TextTransparency = 0.3 })
 		for i, row in ipairs(rows) do
 			local key, title, sub, kind = row[1], row[2], row[3], row[4]
 			local rowY = i == 1 and ROWS_TOP or ROWS_TOP + ROW_FIRST + (i - 2) * ROW_H
