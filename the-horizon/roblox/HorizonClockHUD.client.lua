@@ -245,7 +245,7 @@ local messageTitleGradient = new("UIGradient", { Rotation = 90 }, messageTitle)
 local messageBody = new("TextLabel", {
 	Name = "Body",
 	AnchorPoint = Vector2.new(0.5, 0),
-	Position = UDim2.new(0.5, 0, 0, ts(26) - 4),
+	Position = UDim2.new(0.5, 0, 0, ts(26)),
 	Size = UDim2.new(1, 0, 0, ts(17)),
 	BackgroundTransparency = 1,
 	FontFace = FONT,
