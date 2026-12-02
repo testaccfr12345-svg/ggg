@@ -1,0 +1,1702 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local TextService = game:GetService("TextService")
+local GuiService = game:GetService("GuiService")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local Lighting = game:GetService("Lighting")
+local ContentProvider = game:GetService("ContentProvider")
+
+local ICONS = {
+	gear = "rbxassetid://93120520305809",
+	display = "rbxassetid://87416244203700",
+	hud = "rbxassetid://93361219046437",
+	controls = "rbxassetid://130638751737176",
+	reset = "rbxassetid://71974012930914",
+	save = "rbxassetid://111286788745824",
+	lobby = "rbxassetid://84917143654767",
+	back = "rbxassetid://111560708284255",
+	chevron = "rbxassetid://137935344939357",
+}
+local CLICK_SOUND = { 117258347937945, 0.7 }
+
+local FONT = Enum.Font.PatrickHand
+local C = {
+	accent = Color3.fromRGB(233, 185, 73),
+	text = Color3.fromRGB(237, 232, 220),
+	dark = Color3.fromRGB(27, 26, 20),
+	panel = Color3.fromRGB(16, 21, 19),
+	white = Color3.new(1, 1, 1),
+	black = Color3.new(0, 0, 0),
+	dim = Color3.fromRGB(6, 9, 8),
+	topbar = Color3.fromRGB(17, 18, 22),
+}
+local PANEL_T = 0.32
+local QUAD, QUINT = Enum.EasingStyle.Quad, Enum.EasingStyle.Quint
+local OUT, IN = Enum.EasingDirection.Out, Enum.EasingDirection.In
+local LEFT, RIGHT, MID = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right, Enum.TextXAlignment.Center
+local ANIM = {
+	pageIn = 0.4,
+	pageRise = 28,
+	pageLate = 0.06,
+	pageOut = 0.16,
+	pageLift = 14,
+	dimIn = 0.18,
+	dimOut = 0.14,
+	tabOut = 0.12,
+	tabLift = 8,
+	tabIn = 0.3,
+	tabRise = 12,
+	popIn = 0.32,
+	popRise = 20,
+	popOut = 0.12,
+	blurIn = 0.2,
+	blur = 12,
+	select = 0.12,
+}
+local PANEL_Y = 107
+local PANEL_H = 530
+local ROW_H = 70
+local ROWS_TOP = 48
+
+local DEFAULTS = {
+	fov = 80,
+	perf = false,
+	names = true,
+	bubbles = true,
+	hit = true,
+	dmg = true,
+	feed = true,
+	keys = true,
+	fps = false,
+	hidehud = false,
+	sens = 45,
+	sprint = "Toggle",
+	crouch = "Toggle",
+}
+local ATTR = {
+	fov = "Setting_FieldOfView",
+	perf = "Setting_PerformanceMode",
+	names = "Setting_PlayerNames",
+	bubbles = "Setting_ChatBubbles",
+	hit = "Setting_HitMarker",
+	dmg = "Setting_DamageNumbers",
+	feed = "Setting_ItemFeed",
+	keys = "Setting_BuildKeyHints",
+	fps = "Setting_ShowStats",
+	hidehud = "Setting_HideHUD",
+	sens = "Setting_CameraSensitivity",
+	sprint = "Setting_SprintMode",
+	crouch = "Setting_CrouchMode",
+}
+local EDIT_BUTTONS = { "Jump", "Sprint", "Crouch" }
+local SIZE_MIN, SIZE_MAX, SIZE_STEP = 60, 140, 5
+local NUDGE = 4
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+for _, name in { "HorizonSettings", "HorizonSettingsGear", "HorizonSettingsPopup", "HorizonButtonEditor" } do
+	local old = playerGui:FindFirstChild(name)
+	if old then
+		old:Destroy()
+	end
+end
+local oldBlur = Lighting:FindFirstChild("HorizonSettingsBlur")
+if oldBlur then
+	oldBlur:Destroy()
+end
+
+-- Lobby fade kit (same as the lobby: every item fades from its own base transparency)
+local FADE_PROPS = {
+	Frame = { "BackgroundTransparency" },
+	TextLabel = { "BackgroundTransparency", "TextTransparency" },
+	TextButton = { "BackgroundTransparency", "TextTransparency" },
+	ImageLabel = { "BackgroundTransparency", "ImageTransparency" },
+	ImageButton = { "BackgroundTransparency", "ImageTransparency" },
+	UIStroke = { "Transparency" },
+}
+local base, memberOf, lookTweens, hoverState = {}, {}, {}, {}
+local building = nil
+local function effective(g)
+	local v = 1
+	while g do
+		v *= g.v
+		g = g.parent
+	end
+	return v
+end
+local function applyOne(inst, e)
+	local b = base[inst]
+	if not b then
+		return
+	end
+	e = e or effective(memberOf[inst])
+	for prop, value in b do
+		inst[prop] = 1 - (1 - value) * e
+	end
+end
+local function applyGroup(g)
+	local e = effective(g)
+	for inst in g.items do
+		applyOne(inst, e)
+	end
+	for _, child in g.children do
+		if child.v > 0 then
+			applyGroup(child)
+		end
+	end
+end
+local function newGroup(parent)
+	local g = { v = 0, parent = parent, items = {}, children = {}, root = nil, tween = nil }
+	g.value = Instance.new("NumberValue")
+	g.value.Changed:Connect(function(x)
+		g.v = x
+		applyGroup(g)
+	end)
+	if parent then
+		table.insert(parent.children, g)
+	end
+	return g
+end
+local function fade(g, to, time, style, dir)
+	if g.tween then
+		g.tween:Cancel()
+		g.tween = nil
+	end
+	if to > 0 then
+		g.root.Visible = true
+	end
+	local tw = TweenService:Create(g.value, TweenInfo.new(time, style or QUAD, dir or OUT), { Value = to })
+	g.tween = tw
+	tw.Completed:Connect(function(state)
+		if state == Enum.PlaybackState.Completed and g.tween == tw then
+			g.tween = nil
+			if to <= 0 then
+				g.root.Visible = false
+			end
+		end
+	end)
+	tw:Play()
+	return tw
+end
+local function showNow(g, on)
+	if g.tween then
+		g.tween:Cancel()
+		g.tween = nil
+	end
+	g.value.Value = on and 1 or 0
+	g.v = g.value.Value
+	applyGroup(g)
+	g.root.Visible = on
+end
+local function new(className, props)
+	local inst = Instance.new(className)
+	if inst:IsA("GuiObject") then
+		inst.BorderSizePixel = 0
+	end
+	local parent = props.Parent
+	props.Parent = nil
+	for k, v in props do
+		inst[k] = v
+	end
+	inst.Parent = parent
+	local fp = FADE_PROPS[className]
+	if fp and building then
+		local b = {}
+		for _, p in fp do
+			b[p] = inst[p]
+		end
+		base[inst] = b
+		memberOf[inst] = building
+		building.items[inst] = true
+		applyOne(inst)
+	end
+	return inst
+end
+local function forget(inst)
+	local g = memberOf[inst]
+	if g then
+		g.items[inst] = nil
+	end
+	base[inst] = nil
+	memberOf[inst] = nil
+	lookTweens[inst] = nil
+	hoverState[inst] = nil
+end
+local function destroy(inst)
+	for _, d in inst:GetDescendants() do
+		forget(d)
+	end
+	forget(inst)
+	inst:Destroy()
+end
+local function setLook(inst, props, time)
+	time = time or 0
+	local b = base[inst]
+	local direct = {}
+	local anyDirect = false
+	for prop, value in props do
+		if b and b[prop] ~= nil then
+			lookTweens[inst] = lookTweens[inst] or {}
+			local running = lookTweens[inst][prop]
+			if running then
+				running.tw:Cancel()
+				running.nv:Destroy()
+				lookTweens[inst][prop] = nil
+			end
+			if time <= 0 then
+				b[prop] = value
+				applyOne(inst)
+			else
+				local nv = Instance.new("NumberValue")
+				nv.Value = b[prop]
+				nv.Changed:Connect(function(x)
+					b[prop] = x
+					applyOne(inst)
+				end)
+				local tw = TweenService:Create(nv, TweenInfo.new(time, QUAD, OUT), { Value = value })
+				local entry = { tw = tw, nv = nv }
+				lookTweens[inst][prop] = entry
+				tw.Completed:Connect(function(state)
+					if state == Enum.PlaybackState.Completed and lookTweens[inst] and lookTweens[inst][prop] == entry then
+						lookTweens[inst][prop] = nil
+						nv:Destroy()
+					end
+				end)
+				tw:Play()
+			end
+		else
+			direct[prop] = value
+			anyDirect = true
+		end
+	end
+	if anyDirect then
+		if time <= 0 then
+			for prop, value in direct do
+				inst[prop] = value
+			end
+		else
+			TweenService:Create(inst, TweenInfo.new(time, QUAD, OUT), direct):Play()
+		end
+	end
+end
+local function round(inst, r)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = typeof(r) == "UDim" and r or UDim.new(0, r or 12)
+	c.Parent = inst
+	return c
+end
+local function frame(parent, props)
+	props.Parent = parent
+	if props.BackgroundTransparency == nil then
+		props.BackgroundTransparency = 1
+	end
+	return new("Frame", props)
+end
+local function text(parent, str, size, props)
+	props = props or {}
+	props.Parent = parent
+	props.Text = str
+	props.TextSize = size
+	props.Font = FONT
+	props.TextColor3 = props.TextColor3 or C.text
+	if props.BackgroundTransparency == nil then
+		props.BackgroundTransparency = 1
+	end
+	props.Size = props.Size or UDim2.new(1, 0, 0, size + 4)
+	props.TextXAlignment = props.TextXAlignment or LEFT
+	return new("TextLabel", props)
+end
+local function addStroke(inst, color, transparency, thickness, inner)
+	local s = new("UIStroke", {
+		Parent = inst,
+		Color = color,
+		Transparency = transparency,
+		Thickness = thickness or 1,
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+	})
+	if inner then
+		pcall(function()
+			s.BorderStrokePosition = Enum.BorderStrokePosition.Inner
+		end)
+	end
+	return s
+end
+local function icon(parent, name, size, color, props)
+	props = props or {}
+	props.Parent = parent
+	props.Size = props.Size or UDim2.fromOffset(size, size)
+	props.BackgroundTransparency = 1
+	props.Image = ICONS[name] or ""
+	props.ImageColor3 = color
+	props.ScaleType = Enum.ScaleType.Fit
+	return new("ImageLabel", props)
+end
+local function circle(parent, size, color, transparency, props)
+	props = props or {}
+	props.Size = UDim2.fromOffset(size, size)
+	props.BackgroundColor3 = color
+	props.BackgroundTransparency = transparency
+	local f = frame(parent, props)
+	round(f, UDim.new(0.5, 0))
+	return f
+end
+local function hookHover(btn, stroke)
+	local st = { hover = false, color = stroke.Color, t = (base[stroke] and base[stroke].Transparency) or stroke.Transparency }
+	hoverState[btn] = st
+	btn.MouseEnter:Connect(function()
+		if UserInputService:GetLastInputType() ~= Enum.UserInputType.MouseMovement then
+			return
+		end
+		st.hover = true
+		if st.color == C.accent and st.t < 0.4 then
+			return
+		end
+		setLook(stroke, { Color = C.accent, Transparency = 0.4 }, ANIM.select)
+	end)
+	btn.MouseLeave:Connect(function()
+		if not st.hover then
+			return
+		end
+		st.hover = false
+		setLook(stroke, { Color = st.color, Transparency = st.t }, ANIM.select)
+	end)
+end
+local function setBorder(btn, stroke, color, transparency, time)
+	local st = hoverState[btn]
+	if st then
+		st.color = color
+		st.t = transparency
+		if st.hover and not (color == C.accent and transparency < 0.4) then
+			return
+		end
+	end
+	setLook(stroke, { Color = color, Transparency = transparency }, time)
+end
+local function button(parent, o)
+	local b = new("TextButton", {
+		Parent = parent,
+		Text = "",
+		AutoButtonColor = false,
+		Size = o.size,
+		Position = o.pos or UDim2.new(),
+		AnchorPoint = o.anchor or Vector2.zero,
+		BackgroundColor3 = o.bg or C.white,
+		BackgroundTransparency = o.bgT or 1,
+		LayoutOrder = o.order or 0,
+		Name = o.name or "Button",
+		ZIndex = o.z or 1,
+	})
+	round(b, o.r or 12)
+	local s = addStroke(b, o.stroke or C.text, o.strokeT or 1, o.thick or 1)
+	hookHover(b, s)
+	return b, s
+end
+local function textWidth(str, size)
+	return TextService:GetTextSize(str, size, FONT, Vector2.new(4000, 4000)).X
+end
+
+local clickSound = Instance.new("Sound")
+clickSound.SoundId = "rbxassetid://" .. CLICK_SOUND[1]
+clickSound.Volume = CLICK_SOUND[2]
+local busy = false
+local function onClick(btn, fn)
+	btn.Activated:Connect(function()
+		if busy then
+			return
+		end
+		clickSound:Play()
+		fn()
+	end)
+end
+
+-- Screen guis
+local function makeGui(name, order, ignoreInset)
+	local g = Instance.new("ScreenGui")
+	g.Name = name
+	g.ResetOnSpawn = false
+	g.IgnoreGuiInset = ignoreInset
+	g.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	g.DisplayOrder = order
+	g.Enabled = true
+	return g
+end
+local gui = makeGui("HorizonSettings", 20, true)
+pcall(function()
+	gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+end)
+pcall(function()
+	gui.ClipToDeviceSafeArea = false
+end)
+gui.Parent = playerGui
+clickSound.Parent = gui
+local popGui = makeGui("HorizonSettingsPopup", 40, true)
+pcall(function()
+	popGui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+end)
+pcall(function()
+	popGui.ClipToDeviceSafeArea = false
+end)
+popGui.Parent = playerGui
+local gearGui = makeGui("HorizonSettingsGear", 25, true)
+pcall(function()
+	gearGui.ScreenInsets = Enum.ScreenInsets.None
+end)
+gearGui.Parent = playerGui
+local editGui = makeGui("HorizonButtonEditor", 30, true)
+pcall(function()
+	editGui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+end)
+pcall(function()
+	editGui.ClipToDeviceSafeArea = false
+end)
+editGui.Enabled = false
+editGui.Parent = playerGui
+
+-- Lobby canvas (1280x720 design size)
+local canvases = {}
+local function makeCanvas(parentGui, name, z)
+	local f = Instance.new("Frame")
+	f.Name = name
+	f.Size = UDim2.fromOffset(1280, 720)
+	f.AnchorPoint = Vector2.new(0.5, 0.5)
+	f.BackgroundTransparency = 1
+	f.ZIndex = z
+	f.Parent = parentGui
+	local s = Instance.new("UIScale")
+	s.Parent = f
+	table.insert(canvases, { f, s, parentGui })
+	return f
+end
+local function layout()
+	for _, c in canvases do
+		local vp = c[3].AbsoluteSize
+		if vp.X < 10 or vp.Y < 10 then
+			local cam = workspace.CurrentCamera
+			vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+		end
+		local s = math.max(math.min(vp.Y / 720, vp.X / 1280), 0.2)
+		local top = math.max(0, math.min(GuiService:GetGuiInset().Y + 6 - 84 * s, vp.Y - 690 * s))
+		c[1].Position = UDim2.fromOffset(vp.X / 2, top + 360 * s)
+		c[1].Size = UDim2.fromOffset(vp.X / s, 720)
+		c[2].Scale = s
+	end
+end
+
+local ui = {}
+local state = {
+	open = false,
+	tab = "Display",
+	editing = false,
+	dialog = nil,
+	mobile = false,
+	builtFor = nil,
+}
+local values = table.clone(DEFAULTS)
+
+-- Dim (does not close on tap)
+local dimG = newGroup(nil)
+building = dimG
+local dim = new("TextButton", {
+	Parent = gui,
+	Name = "Dim",
+	Position = UDim2.fromOffset(-300, -300),
+	Size = UDim2.new(1, 600, 1, 600),
+	BackgroundColor3 = C.dim,
+	BackgroundTransparency = 0.58,
+	Text = "",
+	AutoButtonColor = false,
+	Active = true,
+	Modal = true,
+	Visible = false,
+	ZIndex = 1,
+})
+dimG.root = dim
+
+local canvas = makeCanvas(gui, "Canvas", 2)
+local navG = newGroup(nil)
+building = navG
+local navHolder = frame(canvas, { Name = "First", Size = UDim2.fromScale(1, 1), Visible = false })
+navG.root = navHolder
+local pageG = newGroup(nil)
+local pageHolder = frame(canvas, { Name = "Second", Size = UDim2.fromScale(1, 1), Visible = false })
+pageG.root = pageHolder
+
+-- Left panel
+building = navG
+local nav = frame(navHolder, { Name = "MenuPanel", Position = UDim2.new(0.5, -552, 0, PANEL_Y), Size = UDim2.fromOffset(264, PANEL_H), BackgroundTransparency = PANEL_T, BackgroundColor3 = C.panel })
+round(nav, 14)
+text(nav, "Settings", 46, { Name = "Title", Position = UDim2.fromOffset(20, 14), Size = UDim2.new(1, -40, 0, 46) })
+text(nav, "Change how the game looks and plays.", 23, {
+	Name = "Subtitle",
+	Position = UDim2.fromOffset(20, 57.7),
+	Size = UDim2.new(1, -40, 0, 23),
+	AutomaticSize = Enum.AutomaticSize.Y,
+	TextWrapped = true,
+	TextYAlignment = Enum.TextYAlignment.Top,
+	TextTransparency = 0.3,
+})
+local tabsFrame = frame(nav, { Name = "Tabs", Position = UDim2.fromOffset(20, 118.5), Size = UDim2.new(1, -40, 0, 184) })
+local tabList = Instance.new("UIListLayout")
+tabList.Padding = UDim.new(0, 8)
+tabList.SortOrder = Enum.SortOrder.LayoutOrder
+tabList.Parent = tabsFrame
+local function navTab(order, iconName, label)
+	local b, s = button(tabsFrame, { name = label .. "Tab", size = UDim2.new(1, 0, 0, 56), order = order, bgT = 0.93 })
+	local ic = icon(b, iconName, 26, C.text, { Name = "Icon", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(28, 28) })
+	local lb = text(b, label, 30, { Name = "Label", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 51, 0.5, 0), Size = UDim2.new(1, -60, 0, 30) })
+	return { btn = b, stroke = s, icon = ic, label = lb }
+end
+ui.tabs = {
+	Display = navTab(1, "display", "Display"),
+	HUD = navTab(2, "hud", "HUD"),
+	Controls = navTab(3, "controls", "Controls"),
+}
+local function navButton(name, iconName, label, y)
+	local b = button(nav, { name = name, pos = UDim2.fromOffset(20, y), size = UDim2.new(1, -40, 0, 52), bgT = 0.93, strokeT = 0.86 })
+	icon(b, iconName, 26, C.text, { Name = "Icon", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(27, 26) })
+	text(b, label, 30, { Name = "Label", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 47, 0.5, 0), Size = UDim2.new(1, -60, 0, 30) })
+	return b
+end
+ui.lobby = navButton("LobbyButton", "lobby", "Return to lobby", PANEL_H - 20 - 52 - 8 - 52)
+ui.back = navButton("BackButton", "back", "Back", PANEL_H - 20 - 52)
+
+local function paintNavTab(t, on, time)
+	setLook(t.btn, { BackgroundColor3 = on and C.accent or C.white, BackgroundTransparency = on and 0 or 0.93 }, time)
+	setBorder(t.btn, t.stroke, C.accent, on and 0 or 1, time)
+	local fg = on and C.dark or C.text
+	setLook(t.icon, { ImageColor3 = fg }, time)
+	setLook(t.label, { TextColor3 = fg }, time)
+end
+local function paintNav(time)
+	for name, t in ui.tabs do
+		paintNavTab(t, name == state.tab, time)
+	end
+end
+
+-- Right panel
+building = pageG
+local content = frame(pageHolder, { Name = "ContentPanel", Position = UDim2.new(0.5, -268, 0, PANEL_Y), Size = UDim2.fromOffset(820, PANEL_H), BackgroundTransparency = PANEL_T, BackgroundColor3 = C.panel })
+round(content, 14)
+
+-- Controls
+local function paintSwitch(sw, on, time)
+	local t = time or 0
+	setLook(sw.btn, { BackgroundColor3 = on and C.accent or C.black, BackgroundTransparency = on and 0 or 0.7 }, t)
+	setBorder(sw.btn, sw.stroke, on and C.accent or C.text, on and 0 or 0.8, t)
+	setLook(sw.knob, { BackgroundColor3 = on and C.dark or C.text, BackgroundTransparency = on and 0 or 0.25 }, t)
+	local pos = UDim2.new(0, on and 32 or 4, 0.5, 0)
+	if t > 0 then
+		TweenService:Create(sw.knob, TweenInfo.new(0.18, QUAD, OUT), { Position = pos }):Play()
+	else
+		sw.knob.Position = pos
+	end
+end
+local function makeSwitch(parent, key, onChange)
+	local b, s = button(parent, { name = "Switch", anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, 0, 0, 35), size = UDim2.fromOffset(72, 44), r = 22, bg = C.black, bgT = 0.7, stroke = C.text, strokeT = 0.8 })
+	local knob = circle(b, 36, C.text, 0.25, { Name = "Knob", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 4, 0.5, 0) })
+	local sw = { btn = b, stroke = s, knob = knob }
+	paintSwitch(sw, values[key] == true)
+	onClick(b, function()
+		values[key] = not values[key]
+		paintSwitch(sw, values[key], ANIM.select)
+		onChange(key, values[key])
+	end)
+	return sw
+end
+
+local function makeSlider(parent, o)
+	local holder = frame(parent, { Name = o.name or "Slider", AnchorPoint = o.anchor, Position = o.pos, Size = o.size })
+	local track = frame(holder, { Name = "Track", Position = o.trackPos, Size = UDim2.fromOffset(o.width, o.height), BackgroundColor3 = C.black, BackgroundTransparency = 0.7 })
+	round(track, UDim.new(0.5, 0))
+	addStroke(track, C.text, 0.8, 1, true)
+	local fill = frame(track, { Name = "Fill", Size = UDim2.fromScale(0, 1), BackgroundColor3 = C.accent, BackgroundTransparency = 0 })
+	round(fill, UDim.new(0.5, 0))
+	local knob = circle(track, o.knob, C.text, 0, { Name = "Knob", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0, 0.5), ZIndex = 2 })
+	local hit = new("TextButton", {
+		Parent = holder,
+		Name = "Hit",
+		Text = "",
+		AutoButtonColor = false,
+		BackgroundTransparency = 1,
+		Position = o.trackPos - UDim2.fromOffset(o.knob / 2, o.grab),
+		Size = UDim2.fromOffset(o.width + o.knob, o.height + o.grab * 2),
+		ZIndex = 3,
+	})
+	local s = { holder = holder, track = track, value = o.value }
+	function s.set(v)
+		s.value = v
+		local p = (v - o.min) / (o.max - o.min)
+		fill.Size = UDim2.fromScale(p, 1)
+		knob.Position = UDim2.fromScale(p, 0.5)
+		if o.onShow then
+			o.onShow(v)
+		end
+	end
+	local function fromX(x)
+		local w = track.AbsoluteSize.X
+		if w <= 0 then
+			return
+		end
+		local p = math.clamp((x - track.AbsolutePosition.X) / w, 0, 1)
+		local step = o.step or 1
+		local v = math.clamp(math.floor((o.min + (o.max - o.min) * p) / step + 0.5) * step, o.min, o.max)
+		if v ~= s.value then
+			s.set(v)
+			o.onChange(v)
+		end
+	end
+	local dragging = nil
+	hit.InputBegan:Connect(function(input)
+		local t = input.UserInputType
+		if t == Enum.UserInputType.MouseButton1 or t == Enum.UserInputType.Touch then
+			dragging = input
+			fromX(input.Position.X)
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(input)
+		if not dragging then
+			return
+		end
+		if input == dragging or (dragging.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseMovement) then
+			fromX(input.Position.X)
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		if dragging and (input == dragging or input.UserInputType == Enum.UserInputType.MouseButton1 and dragging.UserInputType == Enum.UserInputType.MouseButton1) then
+			dragging = nil
+		end
+	end)
+	s.set(o.value)
+	return s
+end
+
+local function paintChoice(c, on, time)
+	setLook(c.btn, { BackgroundColor3 = on and C.accent or C.white, BackgroundTransparency = on and 0 or 0.93 }, time)
+	setBorder(c.btn, c.stroke, C.accent, on and 0 or 1, time)
+	setLook(c.label, { TextColor3 = on and C.dark or C.text }, time)
+end
+local function makeChoice(parent, key, options, onChange)
+	local widths, total = {}, 0
+	for i, opt in options do
+		widths[i] = math.max(92, math.ceil(textWidth(opt, 27)) + 32)
+		total += widths[i] + (i > 1 and 8 or 0)
+	end
+	local holder = frame(parent, { Name = "Choice", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0, 35), Size = UDim2.fromOffset(total, 44) })
+	local items = {}
+	local x = 0
+	for i, opt in options do
+		local b, s = button(holder, { name = opt, pos = UDim2.fromOffset(x, 0), size = UDim2.fromOffset(widths[i], 44), bgT = 0.93 })
+		local lb = text(b, opt, 27, { Name = "Label", Size = UDim2.fromScale(1, 1), TextXAlignment = MID })
+		items[opt] = { btn = b, stroke = s, label = lb }
+		x += widths[i] + 8
+	end
+	local function paint(time)
+		for opt, c in items do
+			paintChoice(c, values[key] == opt, time)
+		end
+	end
+	paint(0)
+	for opt, c in items do
+		onClick(c.btn, function()
+			if values[key] == opt then
+				return
+			end
+			values[key] = opt
+			paint(ANIM.select)
+			onChange(key, opt)
+		end)
+	end
+	return holder
+end
+
+local function makeActionButton(parent, label, fn)
+	local w = math.max(120, math.ceil(textWidth(label, 27)) + 40)
+	local b = button(parent, { name = label .. "Button", anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, 0, 0, 35), size = UDim2.fromOffset(w, 44), bgT = 0.93, strokeT = 0.86 })
+	text(b, label, 27, { Name = "Label", Size = UDim2.fromScale(1, 1), TextXAlignment = MID })
+	onClick(b, fn)
+	return b
+end
+
+-- What each setting does in game
+local function applySetting(key, value)
+	player:SetAttribute(ATTR[key], value)
+	if key == "fov" then
+		local cam = workspace.CurrentCamera
+		if cam then
+			cam.FieldOfView = value
+		end
+	elseif key == "bubbles" then
+		pcall(function()
+			game:GetService("TextChatService").BubbleChatConfiguration.Enabled = value
+		end)
+	end
+	-- TODO: perf (graphics / shadows), names (Humanoid.DisplayDistanceType), hit, dmg, feed, keys,
+	-- fps (FPS / ping counter), hidehud (hide every HUD gui), sens (camera sensitivity), sprint / crouch mode.
+	-- Other scripts can read the Setting_ attributes on the player.
+	-- TODO: save values with DataStore.
+end
+for key, value in values do
+	applySetting(key, value)
+end
+workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+	applySetting("fov", values.fov)
+end)
+
+local openEditor -- set below
+local function rowsFor(mobile)
+	local r = {
+		Display = {
+			{ "fov", "Field of view", "How much you can see", "slider", 30, 120 },
+			{ "perf", "Performance mode", "Turn on if the game lags", "switch" },
+			{ "names", "Player names", "Names above other players", "switch" },
+			{ "bubbles", "Chat bubbles", "Chat above players heads", "switch" },
+		},
+		HUD = {
+			{ "hit", "Hit marker", "Shows when your hit lands", "switch" },
+			{ "dmg", "Damage numbers", "Shows how much damage you did", "switch" },
+			{ "feed", "Item feed", "Shows what you pick up", "switch" },
+		},
+		Controls = {},
+	}
+	if not mobile then
+		table.insert(r.HUD, { "keys", "Build key hints", "Shows the keys while building", "switch" })
+	end
+	table.insert(r.HUD, { "fps", "Show FPS / ping", "Shows how smooth the game runs", "switch" })
+	table.insert(r.HUD, { "hidehud", "Hide HUD", "Hides everything on your screen", "switch" })
+	if mobile then
+		table.insert(r.Controls, { "sens", "Camera sensitivity", "How fast the camera turns", "slider", 1, 100 })
+		table.insert(r.Controls, { "edit", "Mobile buttons", "Move them and change their size", "button", "Edit" })
+	end
+	table.insert(r.Controls, { "sprint", "Sprint", "Tap once, or keep holding", "choice", { "Toggle", "Hold" } })
+	table.insert(r.Controls, { "crouch", "Crouch", "Tap once, or keep holding", "choice", { "Toggle", "Hold" } })
+	if not mobile then
+		table.insert(r.Controls, { "rebind", "Key binds", "Change which key does what", "button", "Rebind" })
+	end
+	return r
+end
+
+local tabGroups = {}
+local function buildTabs()
+	for _, g in tabGroups do
+		destroy(g.root)
+		for i, child in pageG.children do
+			if child == g then
+				table.remove(pageG.children, i)
+				break
+			end
+		end
+	end
+	tabGroups = {}
+	local keep = building
+	for name, rows in rowsFor(state.mobile) do
+		local g = newGroup(pageG)
+		building = g
+		g.root = frame(content, { Name = name, Position = UDim2.fromOffset(24, 20), Size = UDim2.new(1, -48, 0, PANEL_H - 40), Visible = false })
+		g.base = g.root.Position
+		text(g.root, name, 41, { Name = "Header", Size = UDim2.new(1, 0, 0, 40) })
+		text(g.root, "Changes save automatically", 24, { Name = "Saved", Size = UDim2.new(1, 0, 0, 40), TextXAlignment = RIGHT, TextTransparency = 0.3 })
+		for i, row in rows do
+			local key, title, sub, kind = row[1], row[2], row[3], row[4]
+			local r = frame(g.root, { Name = title, Position = UDim2.fromOffset(0, ROWS_TOP + (i - 1) * ROW_H), Size = UDim2.new(1, 0, 0, ROW_H) })
+			if i > 1 then
+				frame(r, { Name = "Line", Size = UDim2.new(1, 0, 0, 1), BackgroundTransparency = 0.9, BackgroundColor3 = C.text })
+			end
+			text(r, title, 30, { Name = "Title", Position = UDim2.fromOffset(0, 10.2), Size = UDim2.new(1, -330, 0, 30) })
+			text(r, sub, 23, { Name = "Sub", Position = UDim2.fromOffset(0, 36.5), Size = UDim2.new(1, -330, 0, 23), TextTransparency = 0.3 })
+			if kind == "switch" then
+				makeSwitch(r, key, applySetting)
+			elseif kind == "slider" then
+				local valueLabel
+				makeSlider(r, {
+					name = "Slider",
+					anchor = Vector2.new(1, 0.5),
+					pos = UDim2.new(1, 0, 0, 35),
+					size = UDim2.fromOffset(302, 44),
+					trackPos = UDim2.fromOffset(0, 17),
+					width = 240,
+					height = 10,
+					knob = 36,
+					grab = 17,
+					min = row[5],
+					max = row[6],
+					value = values[key],
+					onShow = function(v)
+						if valueLabel then
+							valueLabel.Text = tostring(v)
+						end
+					end,
+					onChange = function(v)
+						values[key] = v
+						applySetting(key, v)
+					end,
+				})
+				valueLabel = text(r:FindFirstChild("Slider"), tostring(values[key]), 30, { Name = "Value", Position = UDim2.fromOffset(258, 0), Size = UDim2.fromOffset(44, 44), TextXAlignment = RIGHT })
+			elseif kind == "choice" then
+				makeChoice(r, key, row[5], applySetting)
+			elseif kind == "button" then
+				makeActionButton(r, row[5], function()
+					if key == "edit" then
+						openEditor()
+					else
+						-- TODO: key binds screen
+					end
+				end)
+			end
+		end
+		tabGroups[name] = g
+	end
+	building = keep
+	state.builtFor = state.mobile
+end
+
+local function slide(f, pos, time, style, dir)
+	TweenService:Create(f, TweenInfo.new(time, style, dir), { Position = pos }):Play()
+end
+local function showTab(g, on)
+	showNow(g, on)
+	g.root.Position = g.base
+end
+local function tabOut(g)
+	fade(g, 0, ANIM.tabOut, QUAD, IN)
+	slide(g.root, g.base + UDim2.fromOffset(0, -ANIM.tabLift), ANIM.tabOut, QUAD, IN)
+end
+local function tabIn(g)
+	g.root.Position = g.base + UDim2.fromOffset(0, -ANIM.tabRise)
+	slide(g.root, g.base, ANIM.tabIn, QUINT, OUT)
+	fade(g, 1, ANIM.tabIn, QUINT, OUT)
+end
+
+-- Blur (TODO: reuse the inventory / chest blur)
+local blur = Instance.new("BlurEffect")
+blur.Name = "HorizonSettingsBlur"
+blur.Size = 0
+blur.Enabled = false
+blur.Parent = Lighting
+local blurTween
+local function setBlur(on, time)
+	if blurTween then
+		blurTween:Cancel()
+	end
+	blur.Enabled = true
+	blurTween = TweenService:Create(blur, TweenInfo.new(time, QUAD, on and OUT or IN), { Size = on and ANIM.blur or 0 })
+	blurTween.Completed:Connect(function(s)
+		if s == Enum.PlaybackState.Completed and not on then
+			blur.Enabled = false
+		end
+	end)
+	blurTween:Play()
+end
+
+-- Gear button next to the Roblox menu
+local gear = Instance.new("TextButton")
+gear.Name = "SettingsButton"
+gear.Text = ""
+gear.AutoButtonColor = false
+gear.Size = UDim2.fromOffset(44, 44)
+gear.BackgroundColor3 = C.topbar
+gear.BackgroundTransparency = 0.3
+gear.BorderSizePixel = 0
+gear.Parent = gearGui
+round(gear, UDim.new(0.5, 0))
+local gearIcon = Instance.new("ImageLabel")
+gearIcon.Name = "Icon"
+gearIcon.AnchorPoint = Vector2.new(0.5, 0.5)
+gearIcon.Position = UDim2.fromScale(0.5, 0.5)
+gearIcon.Size = UDim2.fromOffset(26, 26)
+gearIcon.BackgroundTransparency = 1
+gearIcon.Image = ICONS.gear
+gearIcon.ScaleType = Enum.ScaleType.Fit
+gearIcon.Parent = gear
+local function placeGear()
+	local inset = GuiService.TopbarInset
+	local h = inset.Max.Y - inset.Min.Y
+	local y = h >= 46 and inset.Max.Y - 46 or inset.Min.Y
+	gear.Position = UDim2.fromOffset(inset.Min.X, y)
+end
+local gearPressed = false
+local function paintGear()
+	gear.BackgroundColor3 = (state.open or gearPressed) and C.black or C.topbar
+end
+GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(placeGear)
+placeGear()
+gear.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+		gearPressed = true
+		paintGear()
+	end
+end)
+gear.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+		gearPressed = false
+		paintGear()
+	end
+end)
+
+-- Open / close
+local pageSeq = 0
+local function panelsIn()
+	pageSeq += 1
+	local my = pageSeq
+	showNow(navG, false)
+	showNow(pageG, false)
+	navHolder.Position = UDim2.fromOffset(0, -ANIM.pageRise)
+	pageHolder.Position = UDim2.fromOffset(0, -ANIM.pageRise)
+	fade(navG, 1, ANIM.pageIn, QUAD, OUT)
+	slide(navHolder, UDim2.fromOffset(0, 0), ANIM.pageIn, QUINT, OUT)
+	task.delay(ANIM.pageLate, function()
+		if pageSeq ~= my then
+			return
+		end
+		fade(pageG, 1, ANIM.pageIn, QUAD, OUT)
+		slide(pageHolder, UDim2.fromOffset(0, 0), ANIM.pageIn, QUINT, OUT)
+	end)
+end
+local function setupTabs()
+	if state.builtFor ~= state.mobile then
+		buildTabs()
+	end
+	for name, g in tabGroups do
+		showTab(g, name == state.tab)
+	end
+	paintNav(0)
+end
+local function openSettings()
+	if state.open or state.editing or busy then
+		return
+	end
+	state.open = true
+	setupTabs()
+	paintGear()
+	fade(dimG, 1, ANIM.dimIn, QUAD, OUT)
+	setBlur(true, ANIM.blurIn)
+	panelsIn()
+end
+local function closeSettings()
+	if not state.open or busy then
+		return
+	end
+	busy = true
+	pageSeq += 1
+	fade(navG, 0, ANIM.pageOut, QUAD, IN)
+	fade(pageG, 0, ANIM.pageOut, QUAD, IN)
+	slide(navHolder, UDim2.fromOffset(0, -ANIM.pageLift), ANIM.pageOut, QUAD, IN)
+	slide(pageHolder, UDim2.fromOffset(0, -ANIM.pageLift), ANIM.pageOut, QUAD, IN)
+	fade(dimG, 0, ANIM.dimOut, QUAD, IN)
+	setBlur(false, ANIM.pageOut)
+	task.wait(ANIM.pageOut)
+	state.open = false
+	paintGear()
+	busy = false
+end
+local function hideSettingsNow()
+	pageSeq += 1
+	showNow(navG, false)
+	showNow(pageG, false)
+	showNow(dimG, false)
+	if blurTween then
+		blurTween:Cancel()
+	end
+	blur.Size = 0
+	blur.Enabled = false
+	state.open = false
+	paintGear()
+end
+local function setTab(name)
+	if busy or state.tab == name or not state.open then
+		return
+	end
+	busy = true
+	local oldG, newG = tabGroups[state.tab], tabGroups[name]
+	state.tab = name
+	paintNav(0)
+	tabOut(oldG)
+	task.wait(ANIM.tabOut)
+	showTab(oldG, false)
+	tabIn(newG)
+	busy = false
+end
+for name, t in ui.tabs do
+	onClick(t.btn, function()
+		task.spawn(setTab, name)
+	end)
+end
+onClick(ui.back, function()
+	task.spawn(closeSettings)
+end)
+gear.Activated:Connect(function()
+	if busy or state.editing or state.dialog then
+		return
+	end
+	clickSound:Play()
+	if state.open then
+		task.spawn(closeSettings)
+	else
+		openSettings()
+	end
+end)
+
+-- Popup (same as the lobby popup)
+local popCanvas = makeCanvas(popGui, "Canvas", 2)
+local dlgDimG = newGroup(nil)
+building = dlgDimG
+local dlgDim = new("TextButton", {
+	Parent = popGui,
+	Name = "PopupDim",
+	Position = UDim2.fromOffset(-300, -300),
+	Size = UDim2.new(1, 600, 1, 600),
+	BackgroundColor3 = C.dim,
+	BackgroundTransparency = 0.42,
+	Text = "",
+	AutoButtonColor = false,
+	Modal = true,
+	Visible = false,
+	ZIndex = 1,
+})
+dlgDimG.root = dlgDim
+local dlgG = newGroup(nil)
+building = dlgG
+local dlg = frame(popCanvas, {
+	Name = "Popup",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.5),
+	Size = UDim2.fromOffset(460, 0),
+	AutomaticSize = Enum.AutomaticSize.Y,
+	BackgroundTransparency = 0.06,
+	BackgroundColor3 = C.panel,
+	Visible = false,
+})
+dlgG.root = dlg
+round(dlg, 14)
+do
+	local p = Instance.new("UIPadding")
+	p.PaddingLeft, p.PaddingTop, p.PaddingRight, p.PaddingBottom = UDim.new(0, 25), UDim.new(0, 25), UDim.new(0, 25), UDim.new(0, 25)
+	p.Parent = dlg
+	local l = Instance.new("UIListLayout")
+	l.SortOrder = Enum.SortOrder.LayoutOrder
+	l.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	l.Parent = dlg
+end
+addStroke(dlg, C.text, 0.88, 1)
+ui.dlgCircle = circle(dlg, 64, C.white, 0.93, { Name = "IconCircle", LayoutOrder = 1 })
+ui.dlgIcon = icon(ui.dlgCircle, "reset", 32, C.accent, { Name = "Icon", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
+frame(dlg, { Size = UDim2.fromOffset(1, 7), LayoutOrder = 2 })
+ui.dlgTitle = text(dlg, "", 46, { Name = "Title", Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextWrapped = true, TextXAlignment = MID, LayoutOrder = 3 })
+ui.dlgText = text(dlg, "", 26, { Name = "Text", Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextWrapped = true, TextXAlignment = MID, TextTransparency = 0.2, LayoutOrder = 4 })
+frame(dlg, { Size = UDim2.fromOffset(1, 17.5), LayoutOrder = 5 })
+local dlgRow = frame(dlg, { Name = "Buttons", Size = UDim2.new(1, 0, 0, 54), LayoutOrder = 6 })
+ui.dlgCancel = button(dlgRow, { name = "Cancel", size = UDim2.new(0.5, -5, 0, 54), bgT = 0.93, strokeT = 0.8 })
+ui.dlgCancelText = text(ui.dlgCancel, "Cancel", 30, { Name = "Label", Size = UDim2.fromScale(1, 1), TextXAlignment = MID })
+ui.dlgOk = button(dlgRow, { name = "Ok", anchor = Vector2.new(1, 0), pos = UDim2.fromScale(1, 0), size = UDim2.new(0.5, -5, 0, 54), bg = C.accent, bgT = 0, stroke = C.accent, strokeT = 0, thick = 2 })
+ui.dlgOkText = text(ui.dlgOk, "Ok", 32, { Name = "Label", Size = UDim2.fromScale(1, 1), TextXAlignment = MID, TextColor3 = C.dark })
+building = nil
+
+local DIALOGS = {
+	lobby = { icon = "lobby", title = "Return to lobby?", text = "You will leave this world.", no = "Cancel", yes = "Leave" },
+	reset = { icon = "reset", title = "Reset buttons?", text = "All buttons go back to where they started.", no = "Cancel", yes = "Reset" },
+	save = { icon = "save", title = "Save changes?", text = "You moved or resized some buttons.", no = "Don't save", yes = "Save" },
+}
+local function openDialog(kind)
+	local info = DIALOGS[kind]
+	state.dialog = kind
+	ui.dlgIcon.Image = ICONS[info.icon]
+	ui.dlgTitle.Text = info.title
+	ui.dlgText.Text = info.text
+	ui.dlgCancelText.Text = info.no
+	ui.dlgOkText.Text = info.yes
+	dlg.Position = UDim2.new(0.5, 0, 0.5, -ANIM.popRise)
+	fade(dlgDimG, 1, ANIM.dimIn, QUAD, OUT)
+	fade(dlgG, 1, ANIM.popIn, QUINT, OUT)
+	slide(dlg, UDim2.fromScale(0.5, 0.5), ANIM.popIn, QUINT, OUT)
+end
+local function closeDialog()
+	if not state.dialog then
+		return
+	end
+	state.dialog = nil
+	fade(dlgDimG, 0, ANIM.popOut, QUAD, IN)
+	fade(dlgG, 0, ANIM.popOut, QUAD, IN)
+end
+onClick(ui.lobby, function()
+	openDialog("lobby")
+end)
+
+-- Mobile button editor (edits the real buttons live through attributes on HorizonMobileButtons)
+local edit = { sel = "Jump", collapsed = false, snapshot = nil, rings = {}, conn = nil }
+local function mobileGui()
+	return playerGui:FindFirstChild("HorizonMobileButtons")
+end
+local function readLayout()
+	local mg = mobileGui()
+	local lay = {}
+	for _, name in EDIT_BUTTONS do
+		lay[name] = {
+			x = mg and tonumber(mg:GetAttribute(name .. "X")) or 0,
+			y = mg and tonumber(mg:GetAttribute(name .. "Y")) or 0,
+			size = mg and tonumber(mg:GetAttribute(name .. "Size")) or 100,
+		}
+	end
+	return lay
+end
+local function writeButton(name, l)
+	local mg = mobileGui()
+	if not mg then
+		return
+	end
+	mg:SetAttribute(name .. "X", l.x)
+	mg:SetAttribute(name .. "Y", l.y)
+	mg:SetAttribute(name .. "Size", l.size)
+end
+local function writeLayout(lay)
+	for name, l in lay do
+		writeButton(name, l)
+	end
+end
+local function layoutChanged()
+	local now = readLayout()
+	for name, l in now do
+		local s = edit.snapshot[name]
+		if l.x ~= s.x or l.y ~= s.y or l.size ~= s.size then
+			return true
+		end
+	end
+	return false
+end
+local function saveLayout()
+	-- TODO: save readLayout() with DataStore (and load it on join into the HorizonMobileButtons attributes)
+end
+
+local function px(n)
+	return math.floor(n * 1.354 + 0.5)
+end
+local edDim = Instance.new("Frame")
+edDim.Name = "Dim"
+edDim.Position = UDim2.fromOffset(-300, -300)
+edDim.Size = UDim2.new(1, 600, 1, 600)
+edDim.BackgroundColor3 = C.dim
+edDim.BackgroundTransparency = 0.7
+edDim.BorderSizePixel = 0
+edDim.Active = true
+edDim.ZIndex = 1
+edDim.Parent = editGui
+local ringLayer = Instance.new("Frame")
+ringLayer.Name = "Buttons"
+ringLayer.Size = UDim2.fromScale(1, 1)
+ringLayer.BackgroundTransparency = 1
+ringLayer.ZIndex = 2
+ringLayer.Parent = editGui
+
+local function edBox(parent, o)
+	local b = Instance.new("TextButton")
+	b.Name = o.name
+	b.Text = ""
+	b.AutoButtonColor = false
+	b.Size = o.size
+	b.Position = o.pos or UDim2.new()
+	b.AnchorPoint = o.anchor or Vector2.zero
+	b.BackgroundColor3 = o.yellow and C.accent or C.white
+	b.BackgroundTransparency = o.yellow and 0 or 0.93
+	b.BorderSizePixel = 0
+	b.ZIndex = 5
+	b.Parent = parent
+	round(b, 7)
+	local s = Instance.new("UIStroke")
+	s.Color = o.yellow and C.accent or C.text
+	s.Transparency = o.yellow and 0 or 0.86
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	pcall(function()
+		s.BorderStrokePosition = Enum.BorderStrokePosition.Inner
+	end)
+	s.Parent = b
+	if not o.yellow then
+		b.InputBegan:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+				b.BackgroundTransparency = 0.86
+			end
+		end)
+		b.InputEnded:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+				b.BackgroundTransparency = 0.93
+			end
+		end)
+	end
+	return b
+end
+local function edLabel(parent, str, size, props)
+	local t = Instance.new("TextLabel")
+	t.BackgroundTransparency = 1
+	t.Font = FONT
+	t.Text = str
+	t.TextSize = size
+	t.TextColor3 = C.text
+	t.TextXAlignment = LEFT
+	t.ZIndex = 6
+	for k, v in props do
+		t[k] = v
+	end
+	t.Parent = parent
+	return t
+end
+local function edIcon(parent, name, size, rotation, color, props)
+	local i = Instance.new("ImageLabel")
+	i.BackgroundTransparency = 1
+	i.Image = ICONS[name]
+	i.ImageColor3 = color or C.text
+	i.Size = UDim2.fromOffset(size, size)
+	i.Rotation = rotation or 0
+	i.ScaleType = Enum.ScaleType.Fit
+	i.ZIndex = 6
+	for k, v in props or {} do
+		i[k] = v
+	end
+	i.Parent = parent
+	return i
+end
+
+-- Editor panel (top centre)
+local PAD_L, PAD_T, PAD_R, PAD_B = 12, 9, 12, 10
+local TS_NAME, TS_SUB, TS_BTN, TS_SMALL = px(15), px(11), px(14), px(13)
+local nameW = 0
+for _, n in EDIT_BUTTONS do
+	nameW = math.max(nameW, textWidth(n, TS_NAME))
+end
+nameW = math.max(nameW, textWidth("Selected", TS_SUB))
+local function ebWidth(label, withIcon)
+	return math.ceil(textWidth(label, TS_BTN)) + 22 + (withIcon and 18 or 0)
+end
+local wBack, wReset, wDone = ebWidth("Back", true), ebWidth("Reset"), ebWidth("Done")
+local topW = math.ceil(nameW) + 16 + wBack + wReset + wDone + 12
+local INNER_W = math.max(topW, 128 + 14 + 84)
+local PANEL_W = INNER_W + PAD_L + PAD_R
+local H_OPEN = PAD_T + 28 + 9 + 1 + 8 + 55 + PAD_B
+local H_CLOSED = PAD_T + 28 + PAD_B
+
+local edPanel = Instance.new("Frame")
+edPanel.Name = "EditorPanel"
+edPanel.AnchorPoint = Vector2.new(0.5, 0)
+edPanel.Position = UDim2.new(0.5, 0, 0, 10)
+edPanel.Size = UDim2.fromOffset(PANEL_W, H_OPEN)
+edPanel.BackgroundColor3 = C.panel
+edPanel.BackgroundTransparency = PANEL_T
+edPanel.BorderSizePixel = 0
+edPanel.Active = true
+edPanel.ZIndex = 4
+edPanel.Parent = editGui
+round(edPanel, 8)
+local edInner = Instance.new("Frame")
+edInner.Name = "Inner"
+edInner.Position = UDim2.fromOffset(PAD_L, PAD_T)
+edInner.Size = UDim2.new(1, -(PAD_L + PAD_R), 1, -(PAD_T + PAD_B))
+edInner.BackgroundTransparency = 1
+edInner.ZIndex = 4
+edInner.Parent = edPanel
+
+ui.edName = edLabel(edInner, "Jump", TS_NAME, { Name = "Selected", Position = UDim2.fromOffset(0, -1), Size = UDim2.fromOffset(nameW + 4, 16), TextYAlignment = Enum.TextYAlignment.Center })
+edLabel(edInner, "Selected", TS_SUB, { Name = "Hint", Position = UDim2.fromOffset(0, 15), Size = UDim2.fromOffset(nameW + 4, 12), TextTransparency = 0.3, TextYAlignment = Enum.TextYAlignment.Center })
+
+ui.edDone = edBox(edInner, { name = "Done", anchor = Vector2.new(1, 0), pos = UDim2.new(1, 0, 0, 0), size = UDim2.fromOffset(wDone, 28), yellow = true })
+edLabel(ui.edDone, "Done", TS_BTN, { Name = "Label", Size = UDim2.fromScale(1, 1), TextXAlignment = MID, TextColor3 = C.dark })
+ui.edReset = edBox(edInner, { name = "Reset", anchor = Vector2.new(1, 0), pos = UDim2.new(1, -(wDone + 6), 0, 0), size = UDim2.fromOffset(wReset, 28) })
+edLabel(ui.edReset, "Reset", TS_BTN, { Name = "Label", Size = UDim2.fromScale(1, 1), TextXAlignment = MID })
+ui.edBack = edBox(edInner, { name = "Back", anchor = Vector2.new(1, 0), pos = UDim2.new(1, -(wDone + wReset + 12), 0, 0), size = UDim2.fromOffset(wBack, 28) })
+edIcon(ui.edBack, "chevron", 12, 180, C.text, { Name = "Icon", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 11, 0.5, 0) })
+edLabel(ui.edBack, "Back", TS_BTN, { Name = "Label", Position = UDim2.fromOffset(29, 0), Size = UDim2.new(1, -40, 1, 0) })
+
+local edBottom = Instance.new("Frame")
+edBottom.Name = "Tools"
+edBottom.Position = UDim2.fromOffset(0, 28)
+edBottom.Size = UDim2.new(1, 0, 0, 9 + 1 + 8 + 55)
+edBottom.BackgroundTransparency = 1
+edBottom.ZIndex = 4
+edBottom.Parent = edInner
+local divider = Instance.new("Frame")
+divider.Name = "Line"
+divider.Position = UDim2.fromOffset(0, 9)
+divider.Size = UDim2.new(1, 0, 0, 1)
+divider.BackgroundColor3 = C.text
+divider.BackgroundTransparency = 0.92
+divider.BorderSizePixel = 0
+divider.ZIndex = 5
+divider.Parent = edBottom
+local tools = Instance.new("Frame")
+tools.Name = "Row"
+tools.Position = UDim2.fromOffset(0, 18)
+tools.Size = UDim2.new(1, 0, 0, 55)
+tools.BackgroundTransparency = 1
+tools.ZIndex = 4
+tools.Parent = edBottom
+
+local sizeCol = Instance.new("Frame")
+sizeCol.Name = "Size"
+sizeCol.Position = UDim2.fromOffset(0, 11)
+sizeCol.Size = UDim2.fromOffset(128, 33)
+sizeCol.BackgroundTransparency = 1
+sizeCol.ZIndex = 4
+sizeCol.Parent = tools
+edLabel(sizeCol, "Button size", TS_SMALL, { Name = "Label", Size = UDim2.new(1, 0, 0, 14), TextTransparency = 0.3, TextYAlignment = Enum.TextYAlignment.Center })
+ui.edSize = edLabel(sizeCol, "100%", TS_SMALL, { Name = "Value", Size = UDim2.new(1, 0, 0, 14), TextXAlignment = RIGHT, TextYAlignment = Enum.TextYAlignment.Center })
+
+local function selectedLayout()
+	return readLayout()[edit.sel]
+end
+local nudgeTo -- set below
+ui.sizeSlider = makeSlider(sizeCol, {
+	name = "SizeSlider",
+	pos = UDim2.fromOffset(0, 23),
+	size = UDim2.fromOffset(128, 10),
+	trackPos = UDim2.fromOffset(0, 0),
+	width = 128,
+	height = 10,
+	knob = 16,
+	grab = 12,
+	min = SIZE_MIN,
+	max = SIZE_MAX,
+	step = SIZE_STEP,
+	value = 100,
+	onShow = function(v)
+		ui.edSize.Text = v .. "%"
+	end,
+	onChange = function(v)
+		local l = selectedLayout()
+		l.size = v
+		writeButton(edit.sel, l)
+	end,
+})
+for _, d in ui.sizeSlider.holder:GetDescendants() do
+	if d:IsA("GuiObject") then
+		d.ZIndex += 5
+	end
+end
+
+local pad = Instance.new("Frame")
+pad.Name = "Arrows"
+pad.AnchorPoint = Vector2.new(1, 0)
+pad.Position = UDim2.new(1, 0, 0, 0)
+pad.Size = UDim2.fromOffset(84, 55)
+pad.BackgroundTransparency = 1
+pad.ZIndex = 4
+pad.Parent = tools
+for _, a in { { "Up", 1, 0, 0, -1, -90 }, { "Left", 0, 1, -1, 0, 180 }, { "Down", 1, 1, 0, 1, 90 }, { "Right", 2, 1, 1, 0, 0 } } do
+	local b = edBox(pad, { name = a[1], pos = UDim2.fromOffset(a[2] * 29, a[3] * 29), size = UDim2.fromOffset(26, 26) })
+	edIcon(b, "chevron", 13, a[6], C.text, { Name = "Icon", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
+	b.Activated:Connect(function()
+		if state.dialog then
+			return
+		end
+		clickSound:Play()
+		nudgeTo(a[4] * NUDGE, a[5] * NUDGE)
+	end)
+end
+
+-- Collapse tab (70 x 16 under the panel)
+local tab = Instance.new("TextButton")
+tab.Name = "CollapseTab"
+tab.Text = ""
+tab.AutoButtonColor = false
+tab.AnchorPoint = Vector2.new(0.5, 0)
+tab.Position = UDim2.new(0.5, 0, 1, 0)
+tab.Size = UDim2.fromOffset(70, 16)
+tab.BackgroundTransparency = 1
+tab.ClipsDescendants = true
+tab.ZIndex = 4
+tab.Parent = edPanel
+local tabShape = Instance.new("Frame")
+tabShape.Name = "Shape"
+tabShape.AnchorPoint = Vector2.new(0.5, 0)
+tabShape.Position = UDim2.new(0.5, 0, 0, -16)
+tabShape.Size = UDim2.fromOffset(50, 32)
+tabShape.BackgroundColor3 = C.panel
+tabShape.BackgroundTransparency = PANEL_T
+tabShape.BorderSizePixel = 0
+tabShape.ZIndex = 4
+tabShape.Parent = tab
+round(tabShape, 12)
+ui.tabChevron = edIcon(tab, "chevron", 12, -90, C.text, { Name = "Icon", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
+
+local function paintCollapse()
+	edBottom.Visible = not edit.collapsed
+	edPanel.Size = UDim2.fromOffset(PANEL_W, edit.collapsed and H_CLOSED or H_OPEN)
+	ui.tabChevron.Rotation = edit.collapsed and 90 or -90
+end
+tab.Activated:Connect(function()
+	if state.dialog then
+		return
+	end
+	clickSound:Play()
+	edit.collapsed = not edit.collapsed
+	paintCollapse()
+end)
+
+-- Rings around the real buttons
+local function makeDashes(ring, d)
+	for _, c in ring.dashes do
+		c:Destroy()
+	end
+	ring.dashes = {}
+	local r = d / 2 - 0.75
+	local n = math.max(12, math.floor(math.pi * d / 9))
+	local len = math.pi * d / n / 2
+	for i = 1, n do
+		local a = (i - 0.5) / n * math.pi * 2
+		local dash = Instance.new("Frame")
+		dash.AnchorPoint = Vector2.new(0.5, 0.5)
+		dash.Position = UDim2.new(0.5, math.cos(a) * r, 0.5, math.sin(a) * r)
+		dash.Size = UDim2.fromOffset(len, 1.5)
+		dash.Rotation = math.deg(a) + 90
+		dash.BackgroundColor3 = C.text
+		dash.BackgroundTransparency = 0.45
+		dash.BorderSizePixel = 0
+		dash.ZIndex = 3
+		dash.Parent = ring.frame
+		table.insert(ring.dashes, dash)
+	end
+	ring.d = d
+end
+local function makeRing(name)
+	local f = Instance.new("TextButton")
+	f.Name = name
+	f.Text = ""
+	f.AutoButtonColor = false
+	f.AnchorPoint = Vector2.new(0.5, 0.5)
+	f.BackgroundColor3 = C.accent
+	f.BackgroundTransparency = 1
+	f.BorderSizePixel = 0
+	f.ZIndex = 3
+	f.Parent = ringLayer
+	round(f, UDim.new(0.5, 0))
+	local s = Instance.new("UIStroke")
+	s.Color = C.accent
+	s.Thickness = 2
+	s.Transparency = 1
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	s.Parent = f
+	local ring = { frame = f, stroke = s, dashes = {}, d = 0 }
+	f.Activated:Connect(function()
+		if state.dialog or edit.sel == name then
+			return
+		end
+		clickSound:Play()
+		edit.sel = name
+		edit.paintSelection()
+	end)
+	return ring
+end
+for _, name in EDIT_BUTTONS do
+	edit.rings[name] = makeRing(name)
+end
+function edit.paintSelection()
+	ui.edName.Text = edit.sel
+	ui.sizeSlider.set(selectedLayout().size)
+	for name, ring in edit.rings do
+		local on = name == edit.sel
+		ring.frame.BackgroundTransparency = on and 0.9 or 1
+		ring.stroke.Transparency = on and 0 or 1
+		for _, dash in ring.dashes do
+			dash.Visible = not on
+		end
+	end
+end
+local function trackRings()
+	local mg = mobileGui()
+	local origin = editGui.AbsolutePosition
+	for name, ring in edit.rings do
+		local b = mg and mg:FindFirstChild(name)
+		if b and b:IsA("GuiObject") and b.Visible then
+			local size = b.AbsoluteSize
+			local d = math.max(size.X, size.Y) + 10
+			local center = b.AbsolutePosition + size / 2 - origin
+			ring.frame.Visible = true
+			ring.frame.Position = UDim2.fromOffset(center.X, center.Y)
+			ring.frame.Size = UDim2.fromOffset(d, d)
+			if math.abs(ring.d - d) > 0.5 then
+				makeDashes(ring, d)
+				for _, dash in ring.dashes do
+					dash.Visible = name ~= edit.sel
+				end
+			end
+		else
+			ring.frame.Visible = false
+		end
+	end
+end
+nudgeTo = function(dx, dy)
+	local mg = mobileGui()
+	local b = mg and mg:FindFirstChild(edit.sel)
+	if b and b:IsA("GuiObject") then
+		local view = editGui.AbsoluteSize
+		local origin = editGui.AbsolutePosition
+		local center = b.AbsolutePosition + b.AbsoluteSize / 2 - origin + Vector2.new(dx, dy)
+		if center.X < 0 or center.Y < 0 or center.X > view.X or center.Y > view.Y then
+			return
+		end
+	end
+	local l = selectedLayout()
+	l.x += dx
+	l.y += dy
+	writeButton(edit.sel, l)
+end
+
+local function closeEditor()
+	state.editing = false
+	editGui.Enabled = false
+	gearGui.Enabled = true
+	if edit.conn then
+		edit.conn:Disconnect()
+		edit.conn = nil
+	end
+	openSettings()
+end
+openEditor = function()
+	if state.editing or busy then
+		return
+	end
+	hideSettingsNow()
+	state.editing = true
+	gearGui.Enabled = false
+	edit.snapshot = readLayout()
+	edit.sel = "Jump"
+	edit.collapsed = false
+	paintCollapse()
+	editGui.Enabled = true
+	trackRings()
+	edit.paintSelection()
+	edit.conn = RunService.RenderStepped:Connect(trackRings)
+end
+ui.edDone.Activated:Connect(function()
+	if state.dialog then
+		return
+	end
+	clickSound:Play()
+	saveLayout()
+	closeEditor()
+end)
+ui.edBack.Activated:Connect(function()
+	if state.dialog then
+		return
+	end
+	clickSound:Play()
+	if layoutChanged() then
+		openDialog("save")
+	else
+		closeEditor()
+	end
+end)
+ui.edReset.Activated:Connect(function()
+	if state.dialog then
+		return
+	end
+	clickSound:Play()
+	openDialog("reset")
+end)
+
+-- Popup answers
+local function answer(yes)
+	local kind = state.dialog
+	if not kind then
+		return
+	end
+	closeDialog()
+	if kind == "lobby" then
+		if yes then
+			task.spawn(closeSettings)
+			-- TODO: teleport back to the lobby
+		end
+	elseif kind == "reset" then
+		if yes then
+			local lay = {}
+			for _, name in EDIT_BUTTONS do
+				lay[name] = { x = 0, y = 0, size = 100 }
+			end
+			writeLayout(lay)
+			edit.paintSelection()
+		end
+	elseif kind == "save" then
+		if yes then
+			saveLayout()
+		else
+			writeLayout(edit.snapshot)
+		end
+		closeEditor()
+	end
+end
+onClick(ui.dlgCancel, function()
+	answer(false)
+end)
+onClick(ui.dlgOk, function()
+	answer(true)
+end)
+onClick(dlgDim, function()
+	-- Tapping outside only cancels; it never picks "Don't save"
+	local kind = state.dialog
+	if not kind then
+		return
+	end
+	closeDialog()
+end)
+
+-- Keys: P toggles, Esc closes
+UserInputService.InputBegan:Connect(function(input, processed)
+	if input.KeyCode == Enum.KeyCode.Escape then
+		if state.dialog then
+			closeDialog()
+		elseif state.open then
+			task.spawn(closeSettings)
+		end
+		return
+	end
+	if processed or input.KeyCode ~= Enum.KeyCode.P then
+		return
+	end
+	if state.editing or state.dialog or busy then
+		return
+	end
+	if state.open then
+		task.spawn(closeSettings)
+	else
+		openSettings()
+	end
+end)
+
+-- Platform (some rows are mobile or PC only)
+local function isTouch()
+	local ok, pref = pcall(function()
+		return UserInputService.PreferredInput
+	end)
+	if ok and pref then
+		return pref == Enum.PreferredInput.Touch
+	end
+	return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+end
+local function updatePlatform()
+	state.mobile = isTouch()
+	if not state.open then
+		return
+	end
+	if state.builtFor ~= state.mobile then
+		buildTabs()
+		for name, g in tabGroups do
+			showTab(g, name == state.tab)
+		end
+	end
+end
+pcall(function()
+	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(updatePlatform)
+end)
+updatePlatform()
+
+for _, c in canvases do
+	c[3]:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+end
+layout()
+paintNav(0)
+
+task.spawn(function()
+	local list = {}
+	for _, id in ICONS do
+		local img = Instance.new("ImageLabel")
+		img.Image = id
+		table.insert(list, img)
+	end
+	table.insert(list, clickSound)
+	pcall(ContentProvider.PreloadAsync, ContentProvider, list)
+end)
