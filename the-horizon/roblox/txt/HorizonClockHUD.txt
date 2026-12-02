@@ -36,14 +36,14 @@ local CONFIG = {
 	HazePadX = 12,
 	HazeDrop = 3,
 	Icons = {
-		Sun = { Image = "rbxassetid://81529044782715", Size = 36 },
-		Moon = { Image = "rbxassetid://76539624783667", Size = 36 },
-		Cold = { Image = "rbxassetid://116588961454726", Size = 30 },
-		Normal = { Image = "rbxassetid://135867996737369", Size = 28 },
-		Hot = { Image = "rbxassetid://95557103046894", Size = 36 },
+		Sun = { Image = "rbxassetid://76346199364539", Size = 36 },
+		Moon = { Image = "rbxassetid://110725796272024", Size = 36 },
+		Cold = { Image = "rbxassetid://106049028984223", Size = 30 },
+		Normal = { Image = "rbxassetid://78891740843126", Size = 28 },
+		Hot = { Image = "rbxassetid://94030415428041", Size = 36 },
 	},
-	ColdGlow = "rbxassetid://80020894333126",
-	HotGlow = "rbxassetid://102111154173432",
+	ColdGlow = "rbxassetid://72818275267853",
+	HotGlow = "rbxassetid://103919958330946",
 }
 
 local testTemperature = 18
