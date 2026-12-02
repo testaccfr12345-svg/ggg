@@ -29,7 +29,7 @@ local CONFIG = {
 	TempIconSlot = 18,
 	WarnScale = 1.15,
 	WarnTime = 0.25,
-	MessageTop = 40,
+	MessageTop = 28,
 	MessageHold = 4,
 	UpdateEvery = 0.5,
 	Icons = {
@@ -381,26 +381,50 @@ if SHOW_TEST_BUTTONS then
 		ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets,
 		DisplayOrder = 8,
 	}, playerGui)
-	local button = new("TextButton", {
-		Name = "Temp",
+	local holder = new("Frame", {
+		Name = "TestButtons",
 		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 16, 0.5, 44),
-		Size = UDim2.fromOffset(90, 36),
-		BackgroundColor3 = Color3.fromRGB(16, 21, 19),
-		BackgroundTransparency = 0.4,
-		AutoButtonColor = false,
-		FontFace = FONT,
-		TextSize = 22,
-		TextColor3 = CONFIG.Cream,
-		Text = "Temp",
+		Position = UDim2.new(0, 16, 0.5, 0),
+		Size = UDim2.fromOffset(100, 4 * 42 - 6),
+		BackgroundTransparency = 1,
 	}, testGui)
-	new("UICorner", { CornerRadius = UDim.new(0, 8) }, button)
-	local steps = { 18, -2, 38 }
-	local step = 1
-	button.Activated:Connect(function()
-		step = step % #steps + 1
-		testTemperature = steps[step]
-		update()
+	new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }, holder)
+	local function testButton(order, text, fn)
+		local button = new("TextButton", {
+			Name = text,
+			LayoutOrder = order,
+			Size = UDim2.fromOffset(100, 36),
+			BackgroundColor3 = Color3.fromRGB(16, 21, 19),
+			BackgroundTransparency = 0.4,
+			AutoButtonColor = false,
+			FontFace = FONT,
+			TextSize = 22,
+			TextColor3 = CONFIG.Cream,
+			Text = text,
+		}, holder)
+		new("UICorner", { CornerRadius = UDim.new(0, 8) }, button)
+		button.Activated:Connect(function()
+			fn(button)
+			update()
+		end)
+		return button
+	end
+	testButton(1, "Normal", function()
+		testTemperature = 21
+	end)
+	testButton(2, "Hot", function()
+		testTemperature = 41
+	end)
+	testButton(3, "Cold", function()
+		testTemperature = -6
+	end)
+	testButton(4, "Day / Night", function()
+		local hour = Lighting.ClockTime
+		if hour >= 6 and hour < 18 then
+			Lighting.ClockTime = 3 + 40 / 60
+		else
+			Lighting.ClockTime = 11 + 5 / 60
+		end
 	end)
 	gui.Destroying:Connect(function()
 		testGui:Destroy()
