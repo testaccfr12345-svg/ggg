@@ -1609,6 +1609,48 @@ end
 for _, name in ipairs(EDIT_BUTTONS) do
 	edit.rings[name] = makeRing(name)
 end
+-- Editor fade: every piece fades from its own look, so selected / dashed rings stay right
+local edAlpha = Instance.new("NumberValue")
+edAlpha.Value = 1
+local edItems = {}
+local function edApply(v)
+	for inst, b in pairs(edItems) do
+		for prop, base in pairs(b) do
+			inst[prop] = 1 - (1 - base) * v
+		end
+	end
+end
+edAlpha.Changed:Connect(edApply)
+local function edCapture()
+	edItems = {}
+	for _, d in ipairs(editGui:GetDescendants()) do
+		local b = nil
+		if d:IsA("GuiObject") then
+			b = { BackgroundTransparency = d.BackgroundTransparency }
+			if d:IsA("TextLabel") or d:IsA("TextButton") then
+				b.TextTransparency = d.TextTransparency
+			elseif d:IsA("ImageLabel") or d:IsA("ImageButton") then
+				b.ImageTransparency = d.ImageTransparency
+			end
+		elseif d:IsA("UIStroke") then
+			b = { Transparency = d.Transparency }
+		end
+		if b then
+			edItems[d] = b
+		end
+	end
+end
+local edTween
+local function edFade(to, info)
+	if edTween then
+		edTween:Cancel()
+	end
+	edTween = TweenService:Create(edAlpha, info, { Value = to })
+	edTween:Play()
+	return edTween
+end
+local ED_Y = 10
+
 function edit.paintSelection()
 	ui.edName.Text = edit.sel
 	ui.sizeSlider.set(selectedLayout().size)
@@ -1616,6 +1658,12 @@ function edit.paintSelection()
 		local on = name == edit.sel
 		ring.frame.BackgroundTransparency = on and 0.9 or 1
 		ring.stroke.Transparency = on and 0 or 1
+		if edItems and edItems[ring.frame] then
+			edItems[ring.frame].BackgroundTransparency = ring.frame.BackgroundTransparency
+			edItems[ring.stroke].Transparency = ring.stroke.Transparency
+			ring.frame.BackgroundTransparency = 1 - (1 - ring.frame.BackgroundTransparency) * edAlpha.Value
+			ring.stroke.Transparency = 1 - (1 - ring.stroke.Transparency) * edAlpha.Value
+		end
 		for _, dash in ipairs(ring.dashes) do
 			dash.Visible = not on
 		end
@@ -1676,33 +1724,58 @@ local function setButtonsLocked(locked)
 		end
 	end
 end
+
 local function closeEditor()
-	setButtonsLocked(false)
-	state.editing = false
+	if busy or not state.editing then
+		return
+	end
+	busy = true
+	edCapture()
+	edAlpha.Value = 1
+	edFade(0, TweenInfo.new(ANIM.pageOut, QUAD, IN))
+	TweenService:Create(edPanel, TweenInfo.new(ANIM.pageOut, QUAD, IN), { Position = UDim2.new(0.5, 0, 0, ED_Y - ANIM.pageLift) }):Play()
+	task.wait(ANIM.pageOut)
 	editGui.Enabled = false
-	gearGui.Enabled = true
+	edAlpha.Value = 1
+	edApply(1)
+	edPanel.Position = UDim2.new(0.5, 0, 0, ED_Y)
 	if edit.conn then
 		edit.conn:Disconnect()
 		edit.conn = nil
 	end
+	setButtonsLocked(false)
+	state.editing = false
+	gearGui.Enabled = true
+	busy = false
 	openSettings()
 end
 openEditor = function()
 	if state.editing or busy then
 		return
 	end
-	hideSettingsNow()
 	state.editing = true
 	setButtonsLocked(true)
+	if state.open then
+		closeSettings()
+	end
+	busy = true
 	gearGui.Enabled = false
 	edit.snapshot = readLayout()
 	edit.sel = "Jump"
 	edit.collapsed = false
 	paintCollapse()
+	edApply(1)
 	editGui.Enabled = true
 	trackRings()
 	edit.paintSelection()
 	edit.conn = RunService.RenderStepped:Connect(trackRings)
+	edCapture()
+	edAlpha.Value = 0
+	edApply(0)
+	edPanel.Position = UDim2.new(0.5, 0, 0, ED_Y - ANIM.pageRise)
+	edFade(1, TweenInfo.new(ANIM.pageIn, QUAD, OUT))
+	TweenService:Create(edPanel, TweenInfo.new(ANIM.pageIn, QUINT, OUT), { Position = UDim2.new(0.5, 0, 0, ED_Y) }):Play()
+	busy = false
 end
 ui.edDone.Activated:Connect(function()
 	if state.dialog then
