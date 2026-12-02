@@ -28,13 +28,11 @@ local CONFIG = {
 	TextToIcon = 16,
 	TimeIconDrop = 1,
 	TimeIconSlot = 32,
-	WarnScale = 1.15,
 	WarnTime = 0.25,
 	MessageTop = 28,
-	MessageHold = 4,
 	UpdateEvery = 0.5,
 	Haze = "rbxassetid://130881451468251",
-	HazeTransparency = 0.85,
+	HazeTransparency = 0.94,
 	HazePadX = 12,
 	HazeDrop = 3,
 	Icons = {
@@ -180,7 +178,6 @@ local tempHolder = new("Frame", {
 	Size = UDim2.fromOffset(32, 32),
 	BackgroundTransparency = 1,
 }, stage)
-local tempHolderScale = new("UIScale", {}, tempHolder)
 local tempGlow = new("ImageLabel", {
 	Name = "Glow",
 	AnchorPoint = Vector2.new(0.5, 0.5),
@@ -203,10 +200,10 @@ local tempIcon = new("ImageLabel", {
 	ZIndex = 2,
 }, tempHolder)
 
-local function placeHaze(haze, text, size, top, iconSize)
+local function placeHaze(haze, text, size, top)
 	local width = TextService:GetTextSize(text, ts(size), CONFIG.FontEnum, Vector2.new(1000, 100)).X
-	local left = ICON_CENTER_X + CONFIG.TextToIcon + width
-	local right = ICON_CENTER_X - iconSize / 2
+	local right = ICON_CENTER_X + CONFIG.TextToIcon
+	local left = right + width
 	local w = left - right + CONFIG.HazePadX * 2
 	local h = size * 1.5
 	haze.Position = UDim2.new(1, -(left + right) / 2, 0, textCenter(top, size) + CONFIG.HazeDrop)
@@ -290,7 +287,6 @@ local function showMessage(kind)
 		return
 	end
 	messageSeq += 1
-	local my = messageSeq
 	stopMessageTweens()
 	messageTitle.Text = data.Title
 	messageTitle.TextColor3 = data.Color
@@ -301,17 +297,21 @@ local function showMessage(kind)
 	local inInfo = TweenInfo.new(0.4, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 	messagePlay(messageAlpha, inInfo, { Value = 1 })
 	messagePlay(message, inInfo, { Position = messageAt(0) })
-	task.delay(0.4 + CONFIG.MessageHold, function()
-		if my ~= messageSeq then
-			return
+end
+
+local function hideMessage()
+	if not message.Visible then
+		return
+	end
+	messageSeq += 1
+	local my = messageSeq
+	stopMessageTweens()
+	local outInfo = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	messagePlay(messageAlpha, outInfo, { Value = 0 })
+	messagePlay(message, outInfo, { Position = messageAt(LIFT_TO) }).Completed:Connect(function(state)
+		if state == Enum.PlaybackState.Completed and my == messageSeq then
+			message.Visible = false
 		end
-		local outInfo = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-		messagePlay(messageAlpha, outInfo, { Value = 0 })
-		messagePlay(message, outInfo, { Position = messageAt(LIFT_TO) }).Completed:Connect(function(state)
-			if state == Enum.PlaybackState.Completed and my == messageSeq then
-				message.Visible = false
-			end
-		end)
 	end)
 end
 
@@ -349,12 +349,11 @@ local function setWarning(kind)
 		tempGlow.Image = kind == "Freezing" and CONFIG.ColdGlow or CONFIG.HotGlow
 		warnTween(tempLabel, { TextColor3 = kind == "Freezing" and CONFIG.Blue or CONFIG.Orange })
 		warnTween(tempGlow, { ImageTransparency = 0.1 })
-		warnTween(tempHolderScale, { Scale = CONFIG.WarnScale })
 		showMessage(kind)
 	else
 		warnTween(tempLabel, { TextColor3 = CONFIG.Cream })
 		warnTween(tempGlow, { ImageTransparency = 1 })
-		warnTween(tempHolderScale, { Scale = 1 })
+		hideMessage()
 	end
 	return previous
 end
@@ -364,7 +363,7 @@ local function update()
 	if text ~= shown.Time then
 		shown.Time = text
 		timeLabel.Text = text
-		placeHaze(timeHaze, text, CONFIG.TimeSize, CONFIG.Top, CONFIG.Icons.Sun.Size)
+		placeHaze(timeHaze, text, CONFIG.TimeSize, CONFIG.Top)
 	end
 	if isDay ~= shown.Day then
 		shown.Day = isDay
@@ -374,7 +373,7 @@ local function update()
 	if temp ~= shown.Temp then
 		shown.Temp = temp
 		tempLabel.Text = temp .. "°C"
-		placeHaze(tempHaze, tempLabel.Text, CONFIG.TempSize, CONFIG.Line2Top, CONFIG.Icons.Normal.Size)
+		placeHaze(tempHaze, tempLabel.Text, CONFIG.TempSize, CONFIG.Line2Top)
 		local iconName = temp <= COLD_MAX and "Cold" or (temp >= HOT_MIN and "Hot" or "Normal")
 		if iconName ~= shown.Icon then
 			shown.Icon = iconName
