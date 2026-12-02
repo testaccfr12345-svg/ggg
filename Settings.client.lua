@@ -868,7 +868,7 @@ gear.Text = ""
 gear.AutoButtonColor = false
 gear.Size = UDim2.fromOffset(44, 44)
 gear.BackgroundColor3 = C.topbar
-gear.BackgroundTransparency = 0.3
+gear.BackgroundTransparency = 0.08
 gear.BorderSizePixel = 0
 gear.Parent = gearGui
 round(gear, UDim.new(0.5, 0))
@@ -876,7 +876,7 @@ local gearIcon = Instance.new("ImageLabel")
 gearIcon.Name = "Icon"
 gearIcon.AnchorPoint = Vector2.new(0.5, 0.5)
 gearIcon.Position = UDim2.fromScale(0.5, 0.5)
-gearIcon.Size = UDim2.fromOffset(26, 26)
+gearIcon.Size = UDim2.fromOffset(21, 21)
 gearIcon.BackgroundTransparency = 1
 gearIcon.Image = ICONS.gear
 gearIcon.ScaleType = Enum.ScaleType.Fit
