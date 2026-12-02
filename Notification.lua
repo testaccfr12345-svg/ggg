@@ -75,10 +75,60 @@ alpha.Changed:Connect(function(a)
 	stroke.Transparency = 1 - 0.6 * a
 end)
 
-local REST = UDim2.new(0.5, 0, 0, 6)
+local SIDE_GAP = 14
+local sideX = 0
 local function at(dy)
-	return UDim2.new(0.5, 0, 0, 6 + dy)
+	return UDim2.new(0.5, sideX, 0, 6 + dy)
 end
+local SLIDE = TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local sideTween
+local function updateSide(noTween)
+	local look = playerGui:FindFirstChild("HorizonLookInfo")
+	local group = look and look:FindFirstChild("LookInfo")
+	local box = group and group:FindFirstChild("Box")
+	local shown = group and box and group.Visible
+	local s = canvasScale.Scale
+	if shown and s > 0 then
+		local boxLeft = box.AbsolutePosition.X
+		local centre = canvas.AbsolutePosition.X + canvas.AbsoluteSize.X / 2
+		local width = label.AbsoluteSize.X
+		sideX = (boxLeft - SIDE_GAP * s - width / 2 - centre) / s
+	else
+		sideX = 0
+	end
+	if sideTween then
+		sideTween:Cancel()
+		sideTween = nil
+	end
+	if noTween == true or not label.Visible then
+		return
+	end
+	sideTween = TweenService:Create(label, SLIDE, { Position = UDim2.new(0.5, sideX, label.Position.Y.Scale, label.Position.Y.Offset) })
+	sideTween:Play()
+end
+local watched = {}
+local function watchLook()
+	for _, c in ipairs(watched) do
+		c:Disconnect()
+	end
+	watched = {}
+	local look = playerGui:FindFirstChild("HorizonLookInfo")
+	local group = look and look:FindFirstChild("LookInfo")
+	local box = group and group:FindFirstChild("Box")
+	if group and box then
+		table.insert(watched, group:GetPropertyChangedSignal("Visible"):Connect(updateSide))
+		table.insert(watched, box:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateSide))
+		table.insert(watched, box:GetPropertyChangedSignal("AbsolutePosition"):Connect(updateSide))
+	end
+	updateSide()
+end
+playerGui.ChildAdded:Connect(function(c)
+	if c.Name == "HorizonLookInfo" then
+		task.defer(watchLook)
+	end
+end)
+label:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateSide)
+watchLook()
 
 local current, untilT, seq = nil, 0, 0
 local tweens = {}
@@ -106,11 +156,12 @@ local function notify(text)
 	stopTweens()
 	label.Text = text
 	label.Visible = true
+	updateSide(true)
 	label.Position = at(-28)
 	alpha.Value = 0
 	local inInfo = TweenInfo.new(0.4, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 	play(alpha, inInfo, { Value = 1 })
-	play(label, inInfo, { Position = REST })
+	play(label, inInfo, { Position = at(0) })
 	task.delay(2.4, function()
 		if my ~= seq then
 			return
