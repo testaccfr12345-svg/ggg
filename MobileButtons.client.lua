@@ -122,10 +122,21 @@ local function place()
 	jump.button.Size = UDim2.fromOffset(size, size)
 	jump.fitBase = size / 70
 	jump.fit.Scale = jump.fitBase * (jump.pressed and 0.95 or 1)
-	jump.button.Position = UDim2.fromOffset(cx, cy)
-	sprint.button.Position = UDim2.fromOffset(cx - 71.5, cy - 57)
-	crouch.button.Position = UDim2.fromOffset(cx - 87.5, cy + 17)
+	local function put(t, x, y)
+		local name = t.button.Name
+		local dx = tonumber(gui:GetAttribute(name .. "X")) or 0
+		local dy = tonumber(gui:GetAttribute(name .. "Y")) or 0
+		local sz = tonumber(gui:GetAttribute(name .. "Size")) or 100
+		t.button.Position = UDim2.fromOffset(x + dx, y + dy)
+		t.scale.Scale = sz / 100
+	end
+	put(jump, cx, cy)
+	put(sprint, cx - 71.5, cy - 57)
+	put(crouch, cx - 87.5, cy + 17)
 end
+gui.AttributeChanged:Connect(function()
+	place()
+end)
 
 local function hideNative()
 	if nativeJump and nativeJump.Visible then
