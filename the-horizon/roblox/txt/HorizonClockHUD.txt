@@ -32,6 +32,10 @@ local CONFIG = {
 	MessageTop = 28,
 	MessageHold = 4,
 	UpdateEvery = 0.5,
+	Haze = "rbxassetid://130881451468251",
+	HazeTransparency = 0.82,
+	HazeWidth = 170,
+	HazeHeight = 96,
 	Icons = {
 		Sun = { Image = "rbxassetid://81529044782715", Size = 32 },
 		Moon = { Image = "rbxassetid://76539624783667", Size = 32 },
@@ -116,17 +120,19 @@ local function strokeFor(label)
 	}, label)
 end
 
-local function shadowFor(label)
-	return new("UIShadow", {
-		Mode = Enum.ApplyShadowMode.Text,
-		Color = Color3.new(0, 0, 0),
-		Offset = UDim2.fromOffset(0, 1),
-		BlurRadius = UDim.new(0, 3),
-		Transparency = 0.5,
-	}, label)
-end
-
 local ICON_CENTER_X = CONFIG.Right + CONFIG.TimeIconSlot / 2
+
+new("ImageLabel", {
+	Name = "Haze",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.new(1, -(CONFIG.Right + 50), 0, CONFIG.Top + 24),
+	Size = UDim2.fromOffset(CONFIG.HazeWidth, CONFIG.HazeHeight),
+	BackgroundTransparency = 1,
+	Image = CONFIG.Haze,
+	ImageColor3 = Color3.new(0, 0, 0),
+	ImageTransparency = CONFIG.HazeTransparency,
+	ZIndex = 0,
+}, stage)
 
 local timeLabel = new("TextLabel", {
 	Name = "Time",
@@ -141,7 +147,6 @@ local timeLabel = new("TextLabel", {
 	Text = "",
 }, stage)
 strokeFor(timeLabel)
-shadowFor(timeLabel)
 
 local timeIcon = new("ImageLabel", {
 	Name = "TimeIcon",
@@ -166,7 +171,6 @@ local tempLabel = new("TextLabel", {
 	Text = "",
 }, stage)
 strokeFor(tempLabel)
-shadowFor(tempLabel)
 
 local tempHolder = new("Frame", {
 	Name = "TempIcon",
