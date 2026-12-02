@@ -74,21 +74,6 @@ local DEFAULTS = {
 	sprint = "Toggle",
 	crouch = "Toggle",
 }
-local ATTR = {
-	fov = "Setting_FieldOfView",
-	perf = "Setting_PerformanceMode",
-	names = "Setting_PlayerNames",
-	bubbles = "Setting_ChatBubbles",
-	hit = "Setting_HitMarker",
-	dmg = "Setting_DamageNumbers",
-	feed = "Setting_ItemFeed",
-	keys = "Setting_BuildKeyHints",
-	fps = "Setting_ShowStats",
-	hidehud = "Setting_HideHUD",
-	sens = "Setting_CameraSensitivity",
-	sprint = "Setting_SprintMode",
-	crouch = "Setting_CrouchMode",
-}
 local EDIT_BUTTONS = { "Jump", "Sprint", "Crouch" }
 local SIZE_MIN, SIZE_MAX, SIZE_STEP = 60, 140, 5
 local NUDGE = 4
@@ -440,7 +425,10 @@ end)
 popGui.Parent = playerGui
 local gearGui = makeGui("HorizonSettingsGear", 25, true)
 pcall(function()
-	gearGui.ScreenInsets = Enum.ScreenInsets.None
+	gearGui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+end)
+pcall(function()
+	gearGui.ClipToDeviceSafeArea = false
 end)
 gearGui.Parent = playerGui
 local editGui = makeGui("HorizonButtonEditor", 30, true)
@@ -721,30 +709,12 @@ local function makeActionButton(parent, label, fn)
 	return b
 end
 
--- What each setting does in game
+-- UI only: nothing here changes the game yet
 local function applySetting(key, value)
-	player:SetAttribute(ATTR[key], value)
-	if key == "fov" then
-		local cam = workspace.CurrentCamera
-		if cam then
-			cam.FieldOfView = value
-		end
-	elseif key == "bubbles" then
-		pcall(function()
-			game:GetService("TextChatService").BubbleChatConfiguration.Enabled = value
-		end)
-	end
-	-- TODO: perf (graphics / shadows), names (Humanoid.DisplayDistanceType), hit, dmg, feed, keys,
-	-- fps (FPS / ping counter), hidehud (hide every HUD gui), sens (camera sensitivity), sprint / crouch mode.
-	-- Other scripts can read the Setting_ attributes on the player.
+	-- TODO: make each setting do its thing in game (key = "fov", "perf", "names", "bubbles", "hit", "dmg",
+	-- "feed", "keys", "fps", "hidehud", "sens", "sprint", "crouch").
 	-- TODO: save values with DataStore.
 end
-for key, value in pairs(values) do
-	applySetting(key, value)
-end
-workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
-	applySetting("fov", values.fov)
-end)
 
 local openEditor -- set below
 local function rowsFor(mobile)
@@ -911,17 +881,27 @@ gearIcon.BackgroundTransparency = 1
 gearIcon.Image = ICONS.gear
 gearIcon.ScaleType = Enum.ScaleType.Fit
 gearIcon.Parent = gear
+-- Roblox button (16, 44 wide) + menu/chat pill (68, 96 wide) + 8 gap = 172
+local GEAR_X, GEAR_Y = 172, 12
 local function placeGear()
-	local inset = GuiService.TopbarInset
-	local h = inset.Max.Y - inset.Min.Y
-	local y = h >= 46 and inset.Max.Y - 46 or inset.Min.Y
-	gear.Position = UDim2.fromOffset(inset.Min.X, y)
+	local x = GEAR_X
+	pcall(function()
+		-- If Roblox adds more topbar buttons (voice chat etc), move past them
+		local free = GuiService.TopbarInset.Min.X - gearGui.AbsolutePosition.X
+		if free > GEAR_X + 20 then
+			x = free
+		end
+	end)
+	gear.Position = UDim2.fromOffset(x, GEAR_Y)
 end
+gearGui:GetPropertyChangedSignal("AbsolutePosition"):Connect(placeGear)
 local gearPressed = false
 local function paintGear()
 	gear.BackgroundColor3 = (state.open or gearPressed) and C.black or C.topbar
 end
-GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(placeGear)
+pcall(function()
+	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(placeGear)
+end)
 placeGear()
 gear.InputBegan:Connect(function(input)
 	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
