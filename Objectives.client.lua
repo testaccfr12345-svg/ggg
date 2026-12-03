@@ -244,6 +244,31 @@ local popY = Instance.new("NumberValue")
 popY.Value = 0
 
 local scale = 1
+local function snap(v)
+	return math.floor(v * scale + 0.5) / scale
+end
+local function offsetValue(start, apply)
+	local v = Instance.new("NumberValue")
+	v.Value = start
+	v.Changed:Connect(apply)
+	return v
+end
+local trackerX = 0
+local trackerOffset, rowOffset, buttonOffset
+local amountOffsets = {}
+local function applyOffsets()
+	tracker.Position = UDim2.new(0, trackerX, CONFIG.CenterY, math.floor(trackerOffset.Value * scale + 0.5))
+	row.Position = UDim2.fromOffset(0, ROW_Y + snap(rowOffset.Value))
+	giveButton.Position = UDim2.fromOffset(0, BUTTON_Y + snap(buttonOffset.Value))
+	for i, lb in ipairs(amountLabels) do
+		lb.Position = UDim2.new(1, 0, 0, snap(amountOffsets[i].Value))
+	end
+end
+trackerOffset = offsetValue(8, applyOffsets)
+rowOffset = offsetValue(0, applyOffsets)
+buttonOffset = offsetValue(6, applyOffsets)
+amountOffsets[1] = offsetValue(0, applyOffsets)
+amountOffsets[2] = offsetValue(0, applyOffsets)
 local function layout()
 	local size = gui.AbsoluteSize
 	if size.X < 1 or size.Y < 1 then
@@ -257,14 +282,15 @@ local function layout()
 	local safeLeft = safeProbe.AbsolutePosition.X - gui.AbsolutePosition.X
 	trackerScale.Scale = scale
 	popScale.Scale = scale
-	tracker.Position = UDim2.new(0, safeLeft + CONFIG.LogoX, CONFIG.CenterY, 0)
-	pop.Position = UDim2.new(0.5, 0, 0, (POP_TOP + popY.Value) * scale)
+	trackerX = safeLeft + CONFIG.LogoX
+	applyOffsets()
+	pop.Position = UDim2.new(0.5, 0, 0, math.floor((POP_TOP + popY.Value) * scale + 0.5))
 end
 local function applyPop()
 	local a = popAlpha.Value
 	popKind.TextTransparency = 1 - a
 	popTitle.TextTransparency = 1 - a
-	pop.Position = UDim2.new(0.5, 0, 0, (POP_TOP + popY.Value) * scale)
+	pop.Position = UDim2.new(0.5, 0, 0, math.floor((POP_TOP + popY.Value) * scale + 0.5))
 end
 popAlpha.Changed:Connect(applyPop)
 popY.Changed:Connect(applyPop)
@@ -322,7 +348,7 @@ local function findQuest(name)
 	end
 	return nil
 end
-local AMOUNT_MOVE = TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local AMOUNT_MOVE = TweenInfo.new(0.25, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 local function setAmount(text, animate)
 	local front = amountLabels[amountFront]
 	local width = 0
@@ -336,8 +362,8 @@ local function setAmount(text, animate)
 		return
 	end
 	if not animate or text == "" or front.Text == "" then
-		for i, lb in ipairs(amountLabels) do
-			lb.Position = UDim2.fromScale(1, 0)
+		for i in ipairs(amountLabels) do
+			amountOffsets[i].Value = 0
 			amountAlphas[i].Value = i == amountFront and 1 or 0
 		end
 		front.Text = text
@@ -348,11 +374,11 @@ local function setAmount(text, animate)
 	local back = amountLabels[backIndex]
 	back.Text = text
 	back.Size = UDim2.fromOffset(width, 16)
-	back.Position = UDim2.new(1, 0, 0, 5)
+	amountOffsets[backIndex].Value = 5
 	amountAlphas[backIndex].Value = 0
-	TweenService:Create(back, AMOUNT_MOVE, { Position = UDim2.fromScale(1, 0) }):Play()
+	TweenService:Create(amountOffsets[backIndex], AMOUNT_MOVE, { Value = 0 }):Play()
 	TweenService:Create(amountAlphas[backIndex], AMOUNT_MOVE, { Value = 1 }):Play()
-	TweenService:Create(front, AMOUNT_MOVE, { Position = UDim2.new(1, 0, 0, -5) }):Play()
+	TweenService:Create(amountOffsets[amountFront], AMOUNT_MOVE, { Value = -5 }):Play()
 	TweenService:Create(amountAlphas[amountFront], AMOUNT_MOVE, { Value = 0 }):Play()
 	amountFront = backIndex
 end
@@ -372,10 +398,19 @@ local function drawStep(animateAmount)
 	end
 end
 
-local FADE_TRACKER = TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-local ROW_MOVE = TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local TRACKER_IN = TweenInfo.new(0.45, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+local TRACKER_OUT = TweenInfo.new(0.35, Enum.EasingStyle.Sine, Enum.EasingDirection.In)
+local ROW_OUT = TweenInfo.new(0.22, Enum.EasingStyle.Sine, Enum.EasingDirection.In)
+local ROW_IN = TweenInfo.new(0.38, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 local function fadeTracker(to)
-	TweenService:Create(trackerAlpha, FADE_TRACKER, { Value = to }):Play()
+	if to > 0 then
+		trackerOffset.Value = 8
+		TweenService:Create(trackerAlpha, TRACKER_IN, { Value = 1 }):Play()
+		TweenService:Create(trackerOffset, TRACKER_IN, { Value = 0 }):Play()
+	else
+		TweenService:Create(trackerAlpha, TRACKER_OUT, { Value = 0 }):Play()
+		TweenService:Create(trackerOffset, TRACKER_OUT, { Value = -6 }):Play()
+	end
 end
 
 local function setQuest(questName, quiet)
@@ -388,7 +423,7 @@ local function setQuest(questName, quiet)
 	current.amount = 0
 	current.busy = false
 	rowAlpha.Value = 1
-	row.Position = UDim2.fromOffset(0, ROW_Y)
+	rowOffset.Value = 0
 	drawStep()
 	fadeTracker(1)
 	if not quiet then
@@ -396,20 +431,21 @@ local function setQuest(questName, quiet)
 	end
 end
 
-local BUTTON_MOVE = TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local BUTTON_IN = TweenInfo.new(0.4, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+local BUTTON_OUT = TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.In)
 local buttonGone = false
 local function showButton()
 	if buttonGone then
 		return
 	end
-	giveButton.Position = UDim2.fromOffset(0, BUTTON_Y + 6)
-	TweenService:Create(buttonAlpha, BUTTON_MOVE, { Value = 1 }):Play()
-	TweenService:Create(giveButton, BUTTON_MOVE, { Position = UDim2.fromOffset(0, BUTTON_Y) }):Play()
+	buttonOffset.Value = 6
+	TweenService:Create(buttonAlpha, BUTTON_IN, { Value = 1 }):Play()
+	TweenService:Create(buttonOffset, BUTTON_IN, { Value = 0 }):Play()
 end
 local function hideButton()
 	buttonGone = true
-	TweenService:Create(buttonAlpha, BUTTON_MOVE, { Value = 0 }):Play()
-	TweenService:Create(giveButton, BUTTON_MOVE, { Position = UDim2.fromOffset(0, BUTTON_Y - 6) }):Play()
+	TweenService:Create(buttonAlpha, BUTTON_OUT, { Value = 0 }):Play()
+	TweenService:Create(buttonOffset, BUTTON_OUT, { Value = -6 }):Play()
 end
 
 local function nextQuest()
@@ -427,15 +463,15 @@ local function stepDone()
 	current.busy = true
 	if current.step < #q.steps then
 		task.delay(0.7, function()
-			TweenService:Create(rowAlpha, ROW_MOVE, { Value = 0 }):Play()
-			TweenService:Create(row, ROW_MOVE, { Position = UDim2.fromOffset(0, ROW_Y - 6) }):Play()
-			task.wait(0.25)
+			TweenService:Create(rowAlpha, ROW_OUT, { Value = 0 }):Play()
+			TweenService:Create(rowOffset, ROW_OUT, { Value = -6 }):Play()
+			task.wait(0.22)
 			current.step = current.step + 1
 			current.amount = 0
 			drawStep()
-			row.Position = UDim2.fromOffset(0, ROW_Y + 6)
-			TweenService:Create(rowAlpha, ROW_MOVE, { Value = 1 }):Play()
-			TweenService:Create(row, ROW_MOVE, { Position = UDim2.fromOffset(0, ROW_Y) }):Play()
+			rowOffset.Value = 6
+			TweenService:Create(rowAlpha, ROW_IN, { Value = 1 }):Play()
+			TweenService:Create(rowOffset, ROW_IN, { Value = 0 }):Play()
 			current.busy = false
 		end)
 	else
