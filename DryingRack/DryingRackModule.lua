@@ -742,7 +742,7 @@ function Motion:buildPanels(d)
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.new(0.5, 0, 0, 477),
 		Size = UDim2.new(1, -40, 0, 44),
-		Text = "Hang raw meat or fish. It slowly dries into jerky.",
+		Text = "Hang raw meat or fish. 1 meat = 4 jerky.",
 		TextSize = 28 / CONFIG.FontScale,
 		TextTransparency = 0.4,
 		TextWrapped = true,

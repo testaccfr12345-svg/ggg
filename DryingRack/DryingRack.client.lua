@@ -55,8 +55,9 @@ local CONFIG = {
 	DoubleTapTime = 0.35,
 	RackTitle = "Drying Rack",
 	DryInto = { raw_meat = "jerky", raw_fish = "jerky" },
+	DryYield = { raw_meat = 4, raw_fish = 4 },
 	JerkyItem = "jerky",
-	TestDryTime = 12,
+	TestDryTime = 120,
 	DoneSound = "rbxassetid://100545760361878",
 	DesignWidth = 1280,
 	DesignHeight = 720,
@@ -1441,6 +1442,7 @@ local function testDryOne()
 		local entry = rack.Slots[index]
 		if entry and CONFIG.DryInto[entry.id] then
 			local into = CONFIG.DryInto[entry.id]
+			local yield = CONFIG.DryYield[entry.id] or 1
 			entry.n -= 1
 			if entry.n <= 0 then
 				rack.Slots[index] = nil
@@ -1448,13 +1450,13 @@ local function testDryOne()
 			for i = 1, rack.Size do
 				local target = rack.Slots[i]
 				if target and target.id == into then
-					target.n += 1
+					target.n += yield
 					return
 				end
 			end
 			for i = 1, rack.Size do
 				if not rack.Slots[i] then
-					rack.Slots[i] = { id = into, n = 1 }
+					rack.Slots[i] = { id = into, n = yield }
 					return
 				end
 			end
