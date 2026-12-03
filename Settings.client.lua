@@ -19,7 +19,7 @@ local ICONS = {
 	chevron = "rbxassetid://137935344939357",
 	editorTab = "", -- TODO: upload Settings_editor_tab.png and put its id here
 	editorChevron = "", -- TODO: upload Settings_editor_chevron.png and put its id here
-	move = "", -- TODO: upload Settings_move.png and put its id here
+	move = "rbxassetid://112814575203769",
 }
 local CLICK_SOUND = { 117258347937945, 0.7 }
 
