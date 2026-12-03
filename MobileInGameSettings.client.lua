@@ -17,8 +17,8 @@ local ICONS = {
 	lobby = "rbxassetid://84917143654767",
 	back = "rbxassetid://111560708284255",
 	chevron = "rbxassetid://137935344939357",
-	editorTab = "", -- TODO: upload Settings_editor_tab.png and put its id here
-	editorChevron = "", -- TODO: upload Settings_editor_chevron.png and put its id here
+	editorTab = "",
+	editorChevron = "",
 	move = "rbxassetid://112814575203769",
 }
 local CLICK_SOUND = { 117258347937945, 0.7 }
@@ -96,7 +96,6 @@ if oldBlur then
 end
 end
 
--- Lobby fade kit (same as the lobby: every item fades from its own base transparency)
 local FADE_PROPS = {
 	Frame = { "BackgroundTransparency" },
 	TextLabel = { "BackgroundTransparency", "TextTransparency" },
@@ -390,7 +389,6 @@ local clickSound = Instance.new("Sound")
 clickSound.SoundId = "rbxassetid://" .. CLICK_SOUND[1]
 clickSound.Volume = CLICK_SOUND[2]
 local busy = false
--- when: optional check; if it says no, the click does nothing and plays no sound
 local function onClick(btn, fn, when)
 	btn.Activated:Connect(function()
 		if busy or (when and not when()) then
@@ -401,7 +399,6 @@ local function onClick(btn, fn, when)
 	end)
 end
 
--- Screen guis
 local function makeGui(name, order, ignoreInset)
 	local g = Instance.new("ScreenGui")
 	g.Name = name
@@ -447,7 +444,6 @@ end)
 editGui.Enabled = false
 editGui.Parent = playerGui
 
--- Lobby canvas (1280x720 design size)
 local canvases = {}
 local function makeCanvas(parentGui, name, z)
 	local f = Instance.new("Frame")
@@ -472,7 +468,6 @@ local function layout()
 		local s = math.max(math.min(vp.Y / 720, vp.X / 1280), 0.2)
 		local top = math.max(0, math.min(GuiService:GetGuiInset().Y + 6 - 84 * s, vp.Y - 690 * s))
 		if c[4] then
-			-- Centre of the screen (pop-ups)
 			c[1].Position = UDim2.fromScale(0.5, 0.5)
 			c[1].Size = UDim2.fromOffset(0, 0)
 		else
@@ -497,7 +492,6 @@ for k, v in pairs(DEFAULTS) do
 	values[k] = v
 end
 
--- Dim (does not close on tap)
 local dimG = newGroup(nil)
 building = dimG
 local dim = new("TextButton", {
@@ -525,7 +519,6 @@ local pageG = newGroup(nil)
 local pageHolder = frame(canvas, { Name = "Second", Size = UDim2.fromScale(1, 1), Visible = false })
 pageG.root = pageHolder
 
--- Left panel
 building = navG
 do
 local nav = frame(navHolder, { Name = "MenuPanel", Position = UDim2.new(0.5, -552, 0, PANEL_Y), Size = UDim2.fromOffset(264, PANEL_H), BackgroundTransparency = PANEL_T, BackgroundColor3 = C.panel })
@@ -579,12 +572,10 @@ local function paintNav(time)
 	end
 end
 
--- Right panel
 building = pageG
 local content = frame(pageHolder, { Name = "ContentPanel", Position = UDim2.new(0.5, -268, 0, PANEL_Y), Size = UDim2.fromOffset(820, PANEL_H), BackgroundTransparency = PANEL_T, BackgroundColor3 = C.panel })
 round(content, 14)
 
--- Controls
 local function makeSlider(parent, o)
 	local holder = frame(parent, { Name = o.name or "Slider", AnchorPoint = o.anchor, Position = o.pos, Size = o.size })
 	local track = frame(holder, { Name = "Track", Position = o.trackPos, Size = UDim2.fromOffset(o.width, o.height), BackgroundColor3 = C.black, BackgroundTransparency = 0.68 })
@@ -614,7 +605,6 @@ local function makeSlider(parent, o)
 	local function toP(v)
 		return (v - o.min) / (o.max - o.min)
 	end
-	-- The dot follows the finger smoothly between frames instead of jumping value to value
 	local function glideTo(p)
 		target = p
 		if glide then
@@ -692,7 +682,6 @@ local function makeSlider(parent, o)
 	return s
 end
 
--- Two option picker (Off / On, Toggle / Hold): the yellow pill slides to the picked side
 local SEG_H, SEG_PAD, SEG_TS = 46, 3, 27
 local SEG_MOVE = TweenInfo.new(0.22, QUINT, OUT)
 local function makeSegment(parent, options, getIndex, onPick, pillLook)
@@ -760,7 +749,6 @@ local function makeSwitch(parent, key, onChange)
 		seg.paint(0.22)
 		onChange(key, values[key])
 	end, function(i)
-		-- Off: whitish pill, On: yellow pill
 		if i == 1 then
 			return C.text, 0.15
 		end
@@ -785,7 +773,6 @@ local function makeChoice(parent, key, options, onChange)
 	return seg
 end
 
--- Edit button: yellow pill with a move icon (same size and spot as an Off / On pill)
 local function makeEditButton(parent, label, fn)
 	local box = frame(parent, { Name = label .. "Button", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0, 34.4), Size = UDim2.fromOffset(92, SEG_H) })
 	local b = new("TextButton", {
@@ -816,14 +803,10 @@ local function makeActionButton(parent, label, fn)
 	return b
 end
 
--- UI only: nothing here changes the game yet
 local function applySetting(key, value)
-	-- TODO: make each setting do its thing in game (key = "fov", "perf", "names", "bubbles", "hit", "dmg",
-	-- "feed", "keys", "fps", "hidehud", "sens", "sprint", "crouch").
-	-- TODO: save values with DataStore.
 end
 
-local openEditor -- set below
+local openEditor
 local function rowsFor(mobile)
 	local r = {
 		Display = {
@@ -849,7 +832,6 @@ local function rowsFor(mobile)
 	end
 	table.insert(r.Controls, { "sprint", "Sprint", "Tap once, or keep holding", "choice", { "Toggle", "Hold" } })
 	table.insert(r.Controls, { "crouch", "Crouch", "Tap once, or keep holding", "choice", { "Toggle", "Hold" } })
-	-- Rows that open another screen go last
 	if mobile then
 		table.insert(r.Controls, { "edit", "Mobile buttons", "Move them and change their size", "button", "Edit" })
 	else
@@ -926,7 +908,6 @@ local function buildTabs()
 					end)
 				else
 					makeActionButton(r, row[5], function()
-						-- TODO: key binds screen
 					end)
 				end
 			end
@@ -937,7 +918,6 @@ local function buildTabs()
 	state.builtFor = state.mobile
 end
 
--- Slides move in whole screen pixels so text never shimmers or jumps between sizes
 local slides = {}
 local function slide(f, pos, time, style, dir)
 	local old = slides[f]
@@ -991,7 +971,6 @@ local function tabIn(g)
 	fade(g, 1, ANIM.tabIn, QUINT, OUT)
 end
 
--- Blur (TODO: reuse the inventory / chest blur)
 local blur = Instance.new("BlurEffect")
 blur.Name = "HorizonSettingsBlur"
 blur.Size = 0
@@ -1012,7 +991,6 @@ local function setBlur(on, time)
 	blurTween:Play()
 end
 
--- Gear button next to the Roblox menu
 local gear = Instance.new("TextButton")
 gear.Name = "SettingsButton"
 gear.Text = ""
@@ -1032,12 +1010,10 @@ gearIcon.BackgroundTransparency = 1
 gearIcon.Image = ICONS.gear
 gearIcon.ScaleType = Enum.ScaleType.Fit
 gearIcon.Parent = gear
--- Roblox button (16, 44 wide) + menu/chat pill (68, 96 wide) + 8 gap = 172
 local GEAR_X, GEAR_Y = 172, 12
 local function placeGear()
 	local x = GEAR_X
 	pcall(function()
-		-- If Roblox adds more topbar buttons (voice chat etc), move past them
 		local free = GuiService.TopbarInset.Min.X - gearGui.AbsolutePosition.X
 		if free > GEAR_X + 20 then
 			x = free
@@ -1046,7 +1022,6 @@ local function placeGear()
 	gear.Position = UDim2.fromOffset(x, GEAR_Y)
 end
 gearGui:GetPropertyChangedSignal("AbsolutePosition"):Connect(placeGear)
--- Press feedback like the Roblox buttons: a light circle inside while held
 local gearHighlight = Instance.new("Frame")
 gearHighlight.Name = "Pressed"
 gearHighlight.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -1085,7 +1060,6 @@ gear.InputEnded:Connect(function(input)
 	end
 end)
 
--- Open / close
 local pageSeq = 0
 local function panelsIn()
 	pageSeq = pageSeq + 1
@@ -1192,7 +1166,6 @@ gear.Activated:Connect(function()
 	end
 end)
 
--- Popup (sizes from the HTML pop-up, centred on the screen)
 local popCanvas = makeCanvas(popGui, "Center", 2)
 canvases[#canvases][4] = true
 local dlgDimG = newGroup(nil)
@@ -1285,7 +1258,6 @@ onClick(ui.lobby, function()
 	openDialog("lobby")
 end)
 
--- Mobile button editor (edits the real buttons live through attributes on HorizonMobileButtons)
 local edit = { sel = "Jump", collapsed = false, snapshot = nil, rings = {}, conn = nil }
 local function mobileGui()
 	return playerGui:FindFirstChild("HorizonMobileButtons")
@@ -1327,7 +1299,6 @@ local function layoutChanged()
 	return false
 end
 local function saveLayout()
-	-- TODO: save readLayout() with DataStore (and load it on join into the HorizonMobileButtons attributes)
 end
 
 local function px(n)
@@ -1421,7 +1392,6 @@ end
 
 local PANEL_W, H_OPEN, H_CLOSED, edPanel, edBottom, tab, selectedLayout, nudgeTo
 do
--- Editor panel (top centre)
 local PAD_L, PAD_T, PAD_R, PAD_B = 12, 9, 12, 10
 local TS_NAME, TS_SUB, TS_BTN, TS_SMALL = px(15), px(11), px(14), px(13)
 local nameW = 0
@@ -1556,7 +1526,6 @@ for _, a in ipairs({ { "Up", 1, 0, 0, -1, -90 }, { "Left", 0, 1, -1, 0, 180 }, {
 	end)
 end
 
--- Collapse tab (70 x 16 under the panel)
 tab = Instance.new("TextButton")
 tab.Name = "CollapseTab"
 tab.Text = ""
@@ -1599,7 +1568,6 @@ if ICONS.editorChevron ~= "" then
 end
 
 end
--- Collapse / expand: the panel smoothly folds up behind the tab, the chevron flips
 local BOTTOM_H = 9 + 1 + 8 + 55
 local FOLD = TweenInfo.new(0.28, QUINT, OUT)
 local function paintCollapse(animated)
@@ -1636,7 +1604,6 @@ tab.Activated:Connect(function()
 	paintCollapse(true)
 end)
 
--- Rings around the real buttons
 local function makeDashes(ring, d)
 	for _, c in ipairs(ring.dashes) do
 		c:Destroy()
@@ -1693,7 +1660,6 @@ end
 for _, name in ipairs(EDIT_BUTTONS) do
 	edit.rings[name] = makeRing(name)
 end
--- Editor fade: every piece fades from its own look, so selected / dashed rings stay right
 local edAlpha = Instance.new("NumberValue")
 edAlpha.Value = 1
 local edItems = {}
@@ -1888,7 +1854,6 @@ ui.edReset.Activated:Connect(function()
 	openDialog("reset")
 end)
 
--- Popup answers
 local function answer(yes)
 	local kind = state.dialog
 	if not kind then
@@ -1898,7 +1863,6 @@ local function answer(yes)
 	if kind == "lobby" then
 		if yes then
 			task.spawn(closeSettings)
-			-- TODO: teleport back to the lobby
 		end
 	elseif kind == "reset" then
 		if yes then
@@ -1925,7 +1889,6 @@ onClick(ui.dlgOk, function()
 	answer(true)
 end)
 onClick(dlgDim, function()
-	-- Tapping outside only cancels; it never picks "Don't save"
 	local kind = state.dialog
 	if not kind then
 		return
@@ -1933,7 +1896,6 @@ onClick(dlgDim, function()
 	closeDialog()
 end)
 
--- Keys: P toggles, Esc closes
 UserInputService.InputBegan:Connect(function(input, processed)
 	if input.KeyCode == Enum.KeyCode.Escape then
 		if state.dialog then

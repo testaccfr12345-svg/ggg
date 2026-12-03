@@ -3,7 +3,6 @@ local TweenService = game:GetService("TweenService")
 local TextService = game:GetService("TextService")
 local RunService = game:GetService("RunService")
 
--- UI only: the quest list, real progress tracking and saving are TODOs
 local CONFIG = {
 	LineImage = "rbxassetid://108505609547062",
 	Cream = Color3.fromRGB(237, 232, 220),
@@ -12,12 +11,11 @@ local CONFIG = {
 	FontScale = 1.354,
 	DesignWidth = 896,
 	DesignHeight = 414,
-	LogoX = 16, -- left edge of the Roblox logo inside the safe area (64 on an iPhone 11)
+	LogoX = 16,
 	CenterY = 0.42,
 	Width = 162,
 }
 
--- TODO: real quest list
 local QUESTS = {
 	{ name = "First Steps", steps = { { "Collect wood", 10 }, { "Collect stone", 5 }, { "Light a fire", 1 } } },
 	{ name = "Shelter", steps = { { "Build a wall", 4 }, { "Build a roof", 1 } } },
@@ -36,8 +34,6 @@ local function px(size)
 	return size * CONFIG.FontScale
 end
 
--- Letter spacing (same trick as the lobby): thin spaces between letters.
--- A Patrick Hand space is 0.17 of the text size, so a space this many times the spacing fills it.
 local SPACE_UNIT = 1 / (0.23 / 1.354)
 local function spaced(str, spacing, trailing)
 	local chars = {}
@@ -99,7 +95,6 @@ pcall(function()
 end)
 gui.Parent = playerGui
 
--- Only used to read where the safe area starts (so the tracker lines up with the Roblox logo)
 local safeGui = Instance.new("ScreenGui")
 safeGui.Name = "HorizonObjectivesSafeArea"
 safeGui.ResetOnSpawn = false
@@ -114,7 +109,6 @@ safeProbe.Size = UDim2.fromOffset(0, 0)
 safeProbe.BackgroundTransparency = 1
 safeProbe.Parent = safeGui
 
--- Objective tracker
 local tracker = Instance.new("Frame")
 tracker.Name = "Tracker"
 tracker.AnchorPoint = Vector2.new(0, 0.5)
@@ -161,23 +155,45 @@ local stepAmount = label(row, {
 	TextXAlignment = Enum.TextXAlignment.Right,
 })
 
--- Tracker fade (whole tracker) and step fade (only the step row)
+local BUTTON_Y = 60
+local giveButton = Instance.new("TextButton")
+giveButton.Name = "GiveOne"
+giveButton.Position = UDim2.fromOffset(0, BUTTON_Y + 6)
+giveButton.Size = UDim2.fromOffset(44, 26)
+giveButton.AutoButtonColor = false
+giveButton.BackgroundColor3 = CONFIG.Yellow
+giveButton.BorderSizePixel = 0
+giveButton.Font = CONFIG.Font
+giveButton.Text = "+1"
+giveButton.TextSize = px(15)
+giveButton.TextColor3 = Color3.fromRGB(27, 26, 20)
+giveButton.TextStrokeTransparency = 1
+giveButton.Parent = tracker
+local giveCorner = Instance.new("UICorner")
+giveCorner.CornerRadius = UDim.new(0, 7)
+giveCorner.Parent = giveButton
+
 local trackerAlpha = Instance.new("NumberValue")
 trackerAlpha.Value = 0
 local rowAlpha = Instance.new("NumberValue")
 rowAlpha.Value = 1
+local buttonAlpha = Instance.new("NumberValue")
+buttonAlpha.Value = 0
 local function applyAlpha()
-	local t, r = trackerAlpha.Value, rowAlpha.Value
+	local t, r, b = trackerAlpha.Value, rowAlpha.Value, buttonAlpha.Value
 	questTitle.TextTransparency = 1 - t
 	line.ImageTransparency = 1 - t
 	stepName.TextTransparency = 1 - t * r
 	stepAmount.TextTransparency = 1 - t * r
+	giveButton.BackgroundTransparency = 1 - t * b
+	giveButton.TextTransparency = 1 - t * b
+	giveButton.Visible = t * b > 0.01
 end
 trackerAlpha.Changed:Connect(applyAlpha)
 rowAlpha.Changed:Connect(applyAlpha)
+buttonAlpha.Changed:Connect(applyAlpha)
 applyAlpha()
 
--- Pop-up (New quest / Quest completed)
 local POP_TOP = 14
 local pop = Instance.new("Frame")
 pop.Name = "QuestPopup"
@@ -208,7 +224,6 @@ popAlpha.Value = 0
 local popY = Instance.new("NumberValue")
 popY.Value = 0
 
--- Layout: scale like the other HUD (896 x 414 design), left edge on the Roblox logo
 local scale = 1
 local function layout()
 	local size = gui.AbsoluteSize
@@ -238,7 +253,6 @@ gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 safeGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 safeProbe:GetPropertyChangedSignal("AbsolutePosition"):Connect(layout)
 
--- Pop-up: 2.6s. Down from 16 above + fade in (0.4s, Quint Out), stay, up 8 + fade out (last 0.2s)
 local POP_IN, POP_OUT, POP_TOTAL = 0.4, 0.2, 2.6
 local popSeq = 0
 local popTweens = {}
@@ -280,7 +294,6 @@ local function showPopup(kind, questName)
 	end)
 end
 
--- Quest state
 local current = { quest = nil, step = 1, amount = 0, busy = false }
 local function findQuest(name)
 	for i, q in ipairs(QUESTS) do
@@ -318,7 +331,6 @@ end
 local function setQuest(questName, quiet)
 	local _, q = findQuest(questName)
 	if not q then
-		warn("[Objectives] Unknown quest: " .. tostring(questName))
 		return
 	end
 	current.quest = q
@@ -334,18 +346,36 @@ local function setQuest(questName, quiet)
 	end
 end
 
+local BUTTON_MOVE = TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local buttonGone = false
+local function showButton()
+	if buttonGone then
+		return
+	end
+	giveButton.Position = UDim2.fromOffset(0, BUTTON_Y + 6)
+	TweenService:Create(buttonAlpha, BUTTON_MOVE, { Value = 1 }):Play()
+	TweenService:Create(giveButton, BUTTON_MOVE, { Position = UDim2.fromOffset(0, BUTTON_Y) }):Play()
+end
+local function hideButton()
+	buttonGone = true
+	TweenService:Create(buttonAlpha, BUTTON_MOVE, { Value = 0 }):Play()
+	TweenService:Create(giveButton, BUTTON_MOVE, { Position = UDim2.fromOffset(0, BUTTON_Y - 6) }):Play()
+end
+
 local function nextQuest()
-	-- TODO: pick the real next quest
 	local i = findQuest(current.quest.name)
-	local nextQ = QUESTS[(i % #QUESTS) + 1]
-	setQuest(nextQ.name)
+	if i >= #QUESTS then
+		current.quest = nil
+		hideButton()
+		return
+	end
+	setQuest(QUESTS[i + 1].name)
 end
 
 local function stepDone()
 	local q = current.quest
 	current.busy = true
 	if current.step < #q.steps then
-		-- Step done: wait 0.7s, old step up 6 + fade out, next step from 6 below + fade in
 		task.delay(0.7, function()
 			TweenService:Create(rowAlpha, ROW_MOVE, { Value = 0 }):Play()
 			TweenService:Create(row, ROW_MOVE, { Position = UDim2.fromOffset(0, ROW_Y - 6) }):Play()
@@ -359,7 +389,6 @@ local function stepDone()
 			current.busy = false
 		end)
 	else
-		-- Last step: wait 0.5s, Quest completed pop-up + tracker fades out, then the next quest after 2.9s
 		task.delay(0.5, function()
 			showPopup("QUEST COMPLETED", q.name)
 			fadeTracker(0)
@@ -390,11 +419,13 @@ local function completeStep()
 	setProgress(q.steps[current.step][2])
 end
 
--- Other systems can call these:
---   playerGui.HorizonObjectives.SetQuest:Fire("Shelter")
---   playerGui.HorizonObjectives.SetProgress:Fire(3)
---   playerGui.HorizonObjectives.CompleteStep:Fire()
--- TODO: hook these to the real actions (collecting, building, ...) and save progress
+giveButton.Activated:Connect(function()
+	if buttonGone or buttonAlpha.Value < 0.99 or not current.quest or current.busy then
+		return
+	end
+	setProgress(current.amount + 1)
+end)
+
 local api = {
 	SetQuest = setQuest,
 	SetProgress = setProgress,
@@ -407,7 +438,6 @@ for name, fn in pairs(api) do
 	ev.Parent = gui
 end
 
--- Hide while Settings, the Mobile Button Editor or Hide HUD is on
 local function shouldHide()
 	for _, name in ipairs({ "HorizonSettings", "HorizonPCSettings" }) do
 		local g = playerGui:FindFirstChild(name)
@@ -420,7 +450,6 @@ local function shouldHide()
 	if editor and editor.Enabled then
 		return true
 	end
-	-- TODO: the Hide HUD setting should set this attribute once settings do real things
 	return player:GetAttribute("HideHUD") == true
 end
 RunService.RenderStepped:Connect(function()
@@ -433,8 +462,7 @@ end)
 layout()
 task.defer(layout)
 
--- Joining with an active quest: show it with the New quest pop-up once
--- TODO: load the player's real active quest and progress
 task.delay(0.5, function()
 	setQuest(QUESTS[1].name)
+	showButton()
 end)
