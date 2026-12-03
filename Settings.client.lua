@@ -19,6 +19,7 @@ local ICONS = {
 	chevron = "rbxassetid://137935344939357",
 	editorTab = "", -- TODO: upload Settings_editor_tab.png and put its id here
 	editorChevron = "", -- TODO: upload Settings_editor_chevron.png and put its id here
+	move = "", -- TODO: upload Settings_move.png and put its id here
 }
 local CLICK_SOUND = { 117258347937945, 0.7 }
 
@@ -776,6 +777,30 @@ local function makeChoice(parent, key, options, onChange)
 	return seg
 end
 
+-- Edit button: yellow pill inside the same dark box as the Off / On pickers, with a move icon
+local function makeEditButton(parent, label, fn)
+	local box = frame(parent, { Name = label .. "Button", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0, 34.4), Size = UDim2.fromOffset(92, SEG_H), BackgroundColor3 = C.black, BackgroundTransparency = 0.68 })
+	round(box, 12)
+	local b = new("TextButton", {
+		Parent = box,
+		Name = "Pill",
+		Text = "",
+		AutoButtonColor = false,
+		Position = UDim2.fromOffset(SEG_PAD, SEG_PAD),
+		Size = UDim2.new(1, -SEG_PAD * 2, 1, -SEG_PAD * 2),
+		BackgroundColor3 = C.accent,
+		BackgroundTransparency = 0,
+	})
+	round(b, 10)
+	if ICONS.move ~= "" then
+		icon(b, "move", 16, C.dark, { Name = "Icon", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 24.8, 0.5, 0) })
+		text(b, label, SEG_TS, { Name = "Label", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 43, 0.5, 0), Size = UDim2.new(1, -43, 1, 0), TextColor3 = C.dark })
+	else
+		text(b, label, SEG_TS, { Name = "Label", Size = UDim2.fromScale(1, 1), TextXAlignment = MID, TextColor3 = C.dark })
+	end
+	onClick(b, fn)
+	return box
+end
 local function makeActionButton(parent, label, fn)
 	local w = math.max(120, math.ceil(textWidth(label, 27)) + 40)
 	local b = button(parent, { name = label .. "Button", anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, 0, 0, 34.4), size = UDim2.fromOffset(w, 44), bgT = 0.93, strokeT = 0.86 })
@@ -888,13 +913,15 @@ local function buildTabs()
 			elseif kind == "choice" then
 				makeChoice(r, key, row[5], applySetting)
 			elseif kind == "button" then
-				makeActionButton(r, row[5], function()
-					if key == "edit" then
+				if key == "edit" then
+					makeEditButton(r, row[5], function()
 						openEditor()
-					else
+					end)
+				else
+					makeActionButton(r, row[5], function()
 						-- TODO: key binds screen
-					end
-				end)
+					end)
+				end
 			end
 		end
 		tabGroups[name] = g
