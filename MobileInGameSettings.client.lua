@@ -82,15 +82,6 @@ local SIZE_MIN, SIZE_MAX, SIZE_STEP = 60, 140, 5
 local NUDGE = 4
 
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
-local function isTouch()
-	local ok, pref = pcall(function()
-		return UserInputService.PreferredInput
-	end)
-	if ok and pref then
-		return pref == Enum.PreferredInput.Touch
-	end
-	return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
-end
 for _, name in ipairs({ "HorizonSettings", "HorizonSettingsGear", "HorizonSettingsPopup", "HorizonButtonEditor" }) do
 	local old = playerGui:FindFirstChild(name)
 	if old then
@@ -490,7 +481,7 @@ local state = {
 	tab = "Display",
 	editing = false,
 	dialog = nil,
-	mobile = false,
+	mobile = true,
 	builtFor = nil,
 }
 local values = {}
@@ -1934,7 +1925,7 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		end
 		return
 	end
-	if processed or input.KeyCode ~= Enum.KeyCode.P or not isTouch() then
+	if processed or input.KeyCode ~= Enum.KeyCode.P then
 		return
 	end
 	if state.editing or state.dialog or busy then
@@ -1946,29 +1937,6 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		openSettings()
 	end
 end)
-
--- Platform
-local function updatePlatform()
-	state.mobile = isTouch()
-	-- Mobile only: the PC script (PCInGameSettings) handles keyboard and mouse
-	gear.Visible = state.mobile
-	if not state.mobile and state.open then
-		hideSettingsNow()
-	end
-	if not state.open then
-		return
-	end
-	if state.builtFor ~= state.mobile then
-		buildTabs()
-		for name, g in pairs(tabGroups) do
-			showTab(g, name == state.tab)
-		end
-	end
-end
-pcall(function()
-	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(updatePlatform)
-end)
-updatePlatform()
 
 for _, c in pairs(canvases) do
 	c[3]:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)

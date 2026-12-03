@@ -73,15 +73,6 @@ local DEFAULTS = {
 }
 
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
-local function isTouch()
-	local ok, pref = pcall(function()
-		return UserInputService.PreferredInput
-	end)
-	if ok and pref then
-		return pref == Enum.PreferredInput.Touch
-	end
-	return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
-end
 for _, name in ipairs({ "HorizonPCSettings", "HorizonPCSettingsGear", "HorizonPCSettingsPopup" }) do
 	local old = playerGui:FindFirstChild(name)
 	if old then
@@ -1251,7 +1242,7 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		end
 		return
 	end
-	if processed or input.KeyCode ~= Enum.KeyCode.P or isTouch() then
+	if processed or input.KeyCode ~= Enum.KeyCode.P then
 		return
 	end
 	if state.editing or state.dialog or busy then
@@ -1263,18 +1254,6 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		openSettings()
 	end
 end)
-
--- PC only: the gear and P work when playing with keyboard and mouse
-local function updatePlatform()
-	gear.Visible = not isTouch()
-	if isTouch() and state.open then
-		hideSettingsNow()
-	end
-end
-pcall(function()
-	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(updatePlatform)
-end)
-updatePlatform()
 
 for _, c in pairs(canvases) do
 	c[3]:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
