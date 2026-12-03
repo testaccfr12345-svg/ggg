@@ -80,17 +80,18 @@ local EDIT_BUTTONS = { "Jump", "Sprint", "Crouch" }
 local SIZE_MIN, SIZE_MAX, SIZE_STEP = 60, 140, 5
 local NUDGE = 4
 
-local player = Players.LocalPlayer
-local playerGui = player:WaitForChild("PlayerGui")
+local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 for _, name in ipairs({ "HorizonSettings", "HorizonSettingsGear", "HorizonSettingsPopup", "HorizonButtonEditor" }) do
 	local old = playerGui:FindFirstChild(name)
 	if old then
 		old:Destroy()
 	end
 end
+do
 local oldBlur = Lighting:FindFirstChild("HorizonSettingsBlur")
 if oldBlur then
 	oldBlur:Destroy()
+end
 end
 
 -- Lobby fade kit (same as the lobby: every item fades from its own base transparency)
@@ -517,6 +518,7 @@ pageG.root = pageHolder
 
 -- Left panel
 building = navG
+do
 local nav = frame(navHolder, { Name = "MenuPanel", Position = UDim2.new(0.5, -552, 0, PANEL_Y), Size = UDim2.fromOffset(264, PANEL_H), BackgroundTransparency = PANEL_T, BackgroundColor3 = C.panel })
 round(nav, 14)
 text(nav, "Settings", 46, { Name = "Title", Position = UDim2.fromOffset(20, 14), Size = UDim2.new(1, -40, 0, 46) })
@@ -553,6 +555,7 @@ local function navButton(name, iconName, label, y)
 end
 ui.lobby = navButton("LobbyButton", "lobby", "Return to lobby", PANEL_H - 20 - 52 - 8 - 52)
 ui.back = navButton("BackButton", "back", "Back", PANEL_H - 20 - 52)
+end
 
 local function paintNavTab(t, on, time)
 	setLook(t.btn, { BackgroundColor3 = on and C.accent or C.white, BackgroundTransparency = on and 0 or 0.93 }, time)
@@ -1284,6 +1287,7 @@ end
 local function px(n)
 	return math.floor(n * 1.354 + 0.5)
 end
+do
 local edDim = Instance.new("Frame")
 edDim.Name = "Dim"
 edDim.Position = UDim2.fromOffset(-300, -300)
@@ -1294,6 +1298,7 @@ edDim.BorderSizePixel = 0
 edDim.Active = true
 edDim.ZIndex = 1
 edDim.Parent = editGui
+end
 local ringLayer = Instance.new("Frame")
 ringLayer.Name = "Buttons"
 ringLayer.Size = UDim2.fromScale(1, 1)
@@ -1368,6 +1373,8 @@ local function edIcon(parent, name, size, rotation, color, props)
 	return i
 end
 
+local PANEL_W, H_OPEN, H_CLOSED, edPanel, edBottom, tab, selectedLayout, nudgeTo
+do
 -- Editor panel (top centre)
 local PAD_L, PAD_T, PAD_R, PAD_B = 12, 9, 12, 10
 local TS_NAME, TS_SUB, TS_BTN, TS_SMALL = px(15), px(11), px(14), px(13)
@@ -1382,11 +1389,11 @@ end
 local wBack, wReset, wDone = ebWidth("Back", true), ebWidth("Reset"), ebWidth("Done")
 local topW = math.ceil(nameW) + 16 + wBack + wReset + wDone + 12
 local INNER_W = math.max(topW, 128 + 14 + 84)
-local PANEL_W = INNER_W + PAD_L + PAD_R
-local H_OPEN = PAD_T + 28 + 9 + 1 + 8 + 55 + PAD_B
-local H_CLOSED = PAD_T + 28 + PAD_B
+PANEL_W = INNER_W + PAD_L + PAD_R
+H_OPEN = PAD_T + 28 + 9 + 1 + 8 + 55 + PAD_B
+H_CLOSED = PAD_T + 28 + PAD_B
 
-local edPanel = Instance.new("Frame")
+edPanel = Instance.new("Frame")
 edPanel.Name = "EditorPanel"
 edPanel.AnchorPoint = Vector2.new(0.5, 0)
 edPanel.Position = UDim2.new(0.5, 0, 0, 10)
@@ -1417,7 +1424,7 @@ ui.edBack = edBox(edInner, { name = "Back", anchor = Vector2.new(1, 0), pos = UD
 edIcon(ui.edBack, "chevron", 12, 180, C.text, { Name = "Icon", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 11, 0.5, 0) })
 edLabel(ui.edBack, "Back", TS_BTN, { Name = "Label", Position = UDim2.fromOffset(29, 0), Size = UDim2.new(1, -40, 1, 0) })
 
-local edBottom = Instance.new("Frame")
+edBottom = Instance.new("Frame")
 edBottom.Name = "Tools"
 edBottom.Position = UDim2.fromOffset(0, 28)
 edBottom.Size = UDim2.new(1, 0, 0, 9 + 1 + 8 + 55)
@@ -1452,10 +1459,9 @@ sizeCol.Parent = tools
 edLabel(sizeCol, "Button size", TS_SMALL, { Name = "Label", Size = UDim2.new(1, 0, 0, 14), TextTransparency = 0.3, TextYAlignment = Enum.TextYAlignment.Center })
 ui.edSize = edLabel(sizeCol, "100%", TS_SMALL, { Name = "Value", Size = UDim2.new(1, 0, 0, 14), TextXAlignment = RIGHT, TextYAlignment = Enum.TextYAlignment.Center })
 
-local function selectedLayout()
+selectedLayout = function()
 	return readLayout()[edit.sel]
 end
-local nudgeTo -- set below
 ui.sizeSlider = makeSlider(sizeCol, {
 	name = "SizeSlider",
 	pos = UDim2.fromOffset(0, 25),
@@ -1505,7 +1511,7 @@ for _, a in ipairs({ { "Up", 1, 0, 0, -1, -90 }, { "Left", 0, 1, -1, 0, 180 }, {
 end
 
 -- Collapse tab (70 x 16 under the panel)
-local tab = Instance.new("TextButton")
+tab = Instance.new("TextButton")
 tab.Name = "CollapseTab"
 tab.Text = ""
 tab.AutoButtonColor = false
@@ -1546,6 +1552,7 @@ if ICONS.editorChevron ~= "" then
 	ui.tabChevron.Rotation = 0
 end
 
+end
 -- Collapse / expand: the panel smoothly folds up behind the tab, the chevron flips
 local BOTTOM_H = 9 + 1 + 8 + 55
 local FOLD = TweenInfo.new(0.28, QUINT, OUT)
