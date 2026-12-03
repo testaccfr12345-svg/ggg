@@ -56,6 +56,7 @@ local ANIM = {
 	blurIn = 0.2,
 	blur = 12,
 	select = 0.12,
+	navSwitch = 0.2,
 }
 local PANEL_Y = 86
 local PANEL_H = 530
@@ -389,9 +390,10 @@ local clickSound = Instance.new("Sound")
 clickSound.SoundId = "rbxassetid://" .. CLICK_SOUND[1]
 clickSound.Volume = CLICK_SOUND[2]
 local busy = false
-local function onClick(btn, fn)
+-- when: optional check; if it says no, the click does nothing and plays no sound
+local function onClick(btn, fn, when)
 	btn.Activated:Connect(function()
-		if busy then
+		if busy or (when and not when()) then
 			return
 		end
 		clickSound:Play()
@@ -713,9 +715,9 @@ local function makeSegment(parent, options, getIndex, onPick, pillLook)
 		})
 		labels[i] = text(b, opt, SEG_TS, { Name = "Label", Size = UDim2.fromScale(1, 1), TextXAlignment = MID, ZIndex = 2 })
 		onClick(b, function()
-			if getIndex() ~= i then
-				onPick(i)
-			end
+			onPick(i)
+		end, function()
+			return getIndex() ~= i
 		end)
 		x = x + widths[i]
 	end
@@ -1155,7 +1157,7 @@ local function setTab(name)
 	busy = true
 	local oldG, newG = tabGroups[state.tab], tabGroups[name]
 	state.tab = name
-	paintNav(0)
+	paintNav(ANIM.navSwitch)
 	tabOut(oldG)
 	task.wait(ANIM.tabOut)
 	showTab(oldG, false)
@@ -1165,6 +1167,8 @@ end
 for name, t in pairs(ui.tabs) do
 	onClick(t.btn, function()
 		task.spawn(setTab, name)
+	end, function()
+		return state.tab ~= name and state.open
 	end)
 end
 onClick(ui.back, function()
