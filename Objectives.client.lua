@@ -145,21 +145,21 @@ local stepName = label(row, {
 	TextSize = px(16),
 	TextTruncate = Enum.TextTruncate.AtEnd,
 })
-local stepAmount = label(row, {
+local amountNum = label(row, {
 	Name = "Amount",
 	Text = "",
 	AnchorPoint = Vector2.new(1, 0),
 	Position = UDim2.fromScale(1, 0),
-	Size = UDim2.fromOffset(60, 16),
+	Size = UDim2.fromOffset(30, 16),
 	TextSize = px(16),
 	TextXAlignment = Enum.TextXAlignment.Right,
 })
-local stepAmountNext = label(row, {
-	Name = "AmountNext",
+local amountTotal = label(row, {
+	Name = "Total",
 	Text = "",
 	AnchorPoint = Vector2.new(1, 0),
 	Position = UDim2.fromScale(1, 0),
-	Size = UDim2.fromOffset(60, 16),
+	Size = UDim2.fromOffset(30, 16),
 	TextSize = px(16),
 	TextXAlignment = Enum.TextXAlignment.Right,
 })
@@ -185,9 +185,7 @@ local giveCorner = Instance.new("UICorner")
 giveCorner.CornerRadius = UDim.new(0, 7)
 giveCorner.Parent = giveButton
 
-local amountLabels = { stepAmount, stepAmountNext }
-local amountFront = 1
-for _, t in ipairs({ questTitle, stepName, stepAmount, stepAmountNext }) do
+for _, t in ipairs({ questTitle, stepName, amountNum, amountTotal }) do
 	t.TextTransparency = 1
 end
 line.ImageTransparency = 1
@@ -257,12 +255,19 @@ local function stopTween(obj, prop)
 		list[prop] = nil
 	end
 end
-local function tween(obj, tweenInfo, goal)
+local function tween(obj, tweenInfo, goal, onDone)
 	local prop = next(goal)
 	stopTween(obj, prop)
 	local tw = TweenService:Create(obj, tweenInfo, goal)
 	tweens[obj] = tweens[obj] or {}
 	tweens[obj][prop] = tw
+	if onDone then
+		tw.Completed:Connect(function(state)
+			if state == Enum.PlaybackState.Completed then
+				onDone()
+			end
+		end)
+	end
 	tw:Play()
 	return tw
 end
@@ -292,8 +297,8 @@ local function showPopup(kind, questName)
 		local outInfo = info(POP_OUT, "Quad", "In")
 		tween(popKind, outInfo, { TextTransparency = 1 })
 		tween(popTitle, outInfo, { TextTransparency = 1 })
-		tween(pop, outInfo, { Position = popPos(-8) }).Completed:Connect(function(state)
-			if state == Enum.PlaybackState.Completed and my == popSeq then
+		tween(pop, outInfo, { Position = popPos(-8) }, function()
+			if my == popSeq then
 				pop.Visible = false
 			end
 		end)
@@ -310,42 +315,48 @@ local function findQuest(name)
 	return nil
 end
 
+local AMOUNT_OUT = info(0.08, "Sine", "In")
 local AMOUNT_IN = info(0.14, "Sine", "Out")
-local AMOUNT_OUT = info(0.14, "Sine", "In", 0.12)
-local function amountWidth(text)
+local function textWidth(text)
 	if text == "" then
 		return 0
 	end
-	return math.ceil(TextService:GetTextSize(text, px(16), CONFIG.Font, Vector2.new(1000, 100)).X) + 2
+	return math.ceil(TextService:GetTextSize(text, px(16), CONFIG.Font, Vector2.new(1000, 100)).X) + 1
 end
-local function setAmount(text, animate)
-	local front = amountLabels[amountFront]
-	local width = amountWidth(text)
-	if text ~= "" then
-		stepName.Size = UDim2.new(1, -(width + 8), 1, 0)
+local amountSeq = 0
+local function placeAmount(numText, totalText)
+	local totalW = textWidth(totalText)
+	local numW = textWidth(numText)
+	amountNum.Text = numText
+	amountTotal.Text = totalText
+	amountTotal.Size = UDim2.fromOffset(totalW, 16)
+	amountNum.Size = UDim2.fromOffset(numW, 16)
+	amountNum.Position = UDim2.new(1, -totalW, 0, 0)
+	if numText ~= "" then
+		stepName.Size = UDim2.new(1, -(numW + totalW + 8), 1, 0)
 	else
 		stepName.Size = UDim2.fromScale(1, 1)
 	end
-	if front.Text == text then
+end
+local function setAmount(num, total, animate)
+	local numText = total > 1 and tostring(num) or ""
+	local totalText = total > 1 and ("/" .. total) or ""
+	amountSeq = amountSeq + 1
+	local my = amountSeq
+	if not animate or amountNum.Text == "" or amountTotal.Text ~= totalText then
+		placeAmount(numText, totalText)
 		return
 	end
-	local backIndex = amountFront == 1 and 2 or 1
-	local back = amountLabels[backIndex]
-	if not animate or text == "" or front.Text == "" then
-		stopTween(back, "TextTransparency")
-		back.TextTransparency = 1
-		front.Text = text
-		front.Size = UDim2.fromOffset(width, 16)
+	if amountNum.Text == numText then
 		return
 	end
-	back.Text = text
-	back.Size = UDim2.fromOffset(width, 16)
-	back.TextTransparency = 1
-	back.ZIndex = 2
-	front.ZIndex = 1
-	tween(back, AMOUNT_IN, { TextTransparency = 0 })
-	tween(front, AMOUNT_OUT, { TextTransparency = 1 })
-	amountFront = backIndex
+	tween(amountNum, AMOUNT_OUT, { TextTransparency = 1 }, function()
+		if my ~= amountSeq then
+			return
+		end
+		placeAmount(numText, totalText)
+		tween(amountNum, AMOUNT_IN, { TextTransparency = 0 })
+	end)
 end
 
 local function drawStep(animateAmount)
@@ -356,20 +367,16 @@ local function drawStep(animateAmount)
 	local st = q.steps[current.step]
 	questTitle.Text = spaced(string.upper(q.name), 1)
 	stepName.Text = st[1]
-	if st[2] > 1 then
-		setAmount(current.amount .. "/" .. st[2], animateAmount)
-	else
-		setAmount("", false)
-	end
+	setAmount(current.amount, st[2], animateAmount)
 end
 
 local buttonShown = false
 local buttonGone = false
 local function rowParts()
-	return { stepName, amountLabels[amountFront] }
+	return { stepName, amountNum, amountTotal }
 end
 local function fadeTracker(show)
-	local i = show and info(0.45, "Quint", "Out") or info(0.35, "Sine", "In")
+	local i = show and info(0.45, "Sine", "Out") or info(0.35, "Sine", "In")
 	local to = show and 0 or 1
 	if show then
 		tracker.Position = trackerPos(8)
@@ -386,7 +393,7 @@ local function fadeTracker(show)
 	end
 end
 
-local BUTTON_IN = info(0.4, "Quint", "Out")
+local BUTTON_IN = info(0.4, "Sine", "Out")
 local BUTTON_OUT = info(0.3, "Sine", "In")
 local function showButton()
 	if buttonGone then
@@ -404,10 +411,8 @@ local function hideButton()
 	buttonShown = false
 	tween(giveButton, BUTTON_OUT, { Position = UDim2.fromOffset(0, BUTTON_Y - 6) })
 	tween(giveButton, BUTTON_OUT, { BackgroundTransparency = 1 })
-	tween(giveButton, BUTTON_OUT, { TextTransparency = 1 }).Completed:Connect(function(state)
-		if state == Enum.PlaybackState.Completed then
-			giveButton.Visible = false
-		end
+	tween(giveButton, BUTTON_OUT, { TextTransparency = 1 }, function()
+		giveButton.Visible = false
 	end)
 end
 
@@ -438,8 +443,8 @@ local function nextQuest()
 	setQuest(QUESTS[i + 1].name)
 end
 
-local ROW_OUT = info(0.22, "Sine", "In")
-local ROW_IN = info(0.38, "Quint", "Out")
+local ROW_OUT = info(0.2, "Sine", "In")
+local ROW_IN = info(0.32, "Sine", "Out")
 local function stepDone()
 	local q = current.quest
 	current.busy = true
@@ -449,7 +454,7 @@ local function stepDone()
 			for _, t in ipairs(rowParts()) do
 				tween(t, ROW_OUT, { TextTransparency = 1 })
 			end
-			task.wait(0.22)
+			task.wait(0.2)
 			current.step = current.step + 1
 			current.amount = 0
 			drawStep()
