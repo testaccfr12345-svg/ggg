@@ -13,6 +13,8 @@ local ICONS = {
 	hud = "rbxassetid://93361219046437",
 	controls = "rbxassetid://130638751737176",
 	lobby = "rbxassetid://84917143654767",
+	reset = "rbxassetid://71974012930914",
+	save = "rbxassetid://111286788745824",
 	back = "rbxassetid://111560708284255",
 	keyboard = "", -- TODO: upload Settings_keybinds.png and put its id here
 }
@@ -821,6 +823,7 @@ local function rowsFor()
 	}
 end
 
+local kb = { visible = false } -- key binds screen, filled in below
 local tabGroups = {}
 local function buildTabs()
 	for _, g in pairs(tabGroups) do
@@ -884,7 +887,7 @@ local function buildTabs()
 				makeChoice(r, key, row[5], applySetting)
 			elseif kind == "button" then
 				makeIconButton(r, row[5], "keyboard", { width = 107, iconSize = 18, iconX = 25.8, textX = 45.3 }, function()
-					-- TODO: key binds screen
+					task.spawn(kb.open)
 				end)
 			end
 		end
@@ -1095,6 +1098,9 @@ local function closeSettings()
 	slide(pageHolder, UDim2.fromOffset(0, -ANIM.pageLift), ANIM.pageOut, QUAD, IN)
 	fade(dimG, 0, ANIM.dimOut, QUAD, IN)
 	setBlur(false, ANIM.pageOut)
+	if kb.visible then
+		kb.fadeOut()
+	end
 	task.wait(ANIM.pageOut)
 	state.open = false
 	paintGear()
@@ -1204,6 +1210,8 @@ building = nil
 
 local DIALOGS = {
 	lobby = { icon = "lobby", title = "Return to lobby?", text = "You will leave this world.", no = "Cancel", yes = "Leave" },
+	kbReset = { icon = "reset", title = "Reset key binds?", text = "All keys go back to how they started.", no = "Cancel", yes = "Reset" },
+	kbSave = { icon = "save", title = "Save changes?", text = "You changed some key binds.", no = "Don't save", yes = "Save" },
 }
 local function openDialog(kind)
 	local info = DIALOGS[kind]
@@ -1230,6 +1238,212 @@ onClick(ui.lobby, function()
 	openDialog("lobby")
 end)
 
+-- Key binds screen (opens from Rebind)
+do
+	local ACTIONS = {
+		{ id = "Sprint", desc = "Run faster", key = Enum.KeyCode.LeftShift },
+		{ id = "Crouch", desc = "Get low and sneak", key = Enum.KeyCode.C },
+		{ id = "Jump", desc = "Jump up", key = Enum.KeyCode.Space },
+		{ id = "Inventory", desc = "Open your bag", key = Enum.KeyCode.Tab },
+	}
+	local KEY_NAMES = {
+		LeftShift = "Shift", RightShift = "Shift", LeftControl = "Ctrl", RightControl = "Ctrl",
+		LeftAlt = "Alt", RightAlt = "Alt", Return = "Enter", CapsLock = "Caps",
+		Zero = "0", One = "1", Two = "2", Three = "3", Four = "4", Five = "5", Six = "6", Seven = "7", Eight = "8", Nine = "9",
+		Backquote = "`", Minus = "-", Equals = "=", LeftBracket = "[", RightBracket = "]", Semicolon = ";",
+		Quote = "'", Comma = ",", Period = ".", Slash = "/", BackSlash = "\\",
+	}
+	local KEY_TS = 28
+	kb.binds = {}
+	for _, a in ipairs(ACTIONS) do
+		kb.binds[a.id] = a.key
+	end
+	local function keyName(k)
+		return KEY_NAMES[k.Name] or k.Name
+	end
+
+	local kbG = newGroup(nil)
+	building = kbG
+	local holder = frame(canvas, { Name = "KeyBinds", Size = UDim2.fromScale(1, 1), Visible = false })
+	kbG.root = holder
+	local panel = frame(holder, { Name = "KeyBindsPanel", Position = UDim2.new(0.5, -380, 0, 81), Size = UDim2.fromOffset(760, 500), BackgroundTransparency = PANEL_T, BackgroundColor3 = C.panel })
+	round(panel, 14)
+	text(panel, "Key binds", 41, { Name = "Title", Position = UDim2.fromOffset(24, 14.6), Size = UDim2.fromOffset(340, 41) })
+	text(panel, "Click a key to change it", 23, { Name = "Sub", Position = UDim2.fromOffset(24, 49.7), Size = UDim2.fromOffset(340, 23), TextTransparency = 0.3 })
+
+	-- Header buttons: Back, Reset (no icon, the icon is in its pop-up), Done
+	local doneW = 90
+	local resetW = math.ceil(textWidth("Reset", KEY_TS)) + 48
+	local backW = math.ceil(49.7 + textWidth("Back", KEY_TS) + 23)
+	local doneX = 736 - doneW
+	local resetX = doneX - 12 - resetW
+	local backX = resetX - 12 - backW
+	local back = button(panel, { name = "BackButton", pos = UDim2.fromOffset(backX, 19), size = UDim2.fromOffset(backW, 50), bgT = 0.93, strokeT = 0.86 })
+	icon(back, "back", 22, C.text, { Name = "Icon", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(31, 25) })
+	text(back, "Back", KEY_TS, { Name = "Label", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 49.7, 0.5, 0), Size = UDim2.new(1, -49.7, 0, KEY_TS) })
+	local reset = button(panel, { name = "ResetButton", pos = UDim2.fromOffset(resetX, 19), size = UDim2.fromOffset(resetW, 50), bgT = 0.93, strokeT = 0.86 })
+	text(reset, "Reset", KEY_TS, { Name = "Label", Size = UDim2.fromScale(1, 1), TextXAlignment = MID })
+	local done = button(panel, { name = "DoneButton", pos = UDim2.fromOffset(doneX, 19), size = UDim2.fromOffset(doneW, 50), bg = C.accent, bgT = 0, stroke = C.accent, strokeT = 0, thick = 2 })
+	text(done, "Done", KEY_TS, { Name = "Label", Size = UDim2.fromScale(1, 1), TextXAlignment = MID, TextColor3 = C.dark })
+
+	-- Rows
+	local keys = {}
+	local function paintKey(a, time)
+		local k = keys[a.id]
+		local listening = kb.listening == a.id
+		local label = listening and "Press a key..." or keyName(kb.binds[a.id])
+		k.label.Text = label
+		k.btn.Size = UDim2.fromOffset(math.max(120, math.ceil(textWidth(label, KEY_TS)) + 26), 40)
+		setLook(k.btn, { BackgroundColor3 = listening and C.accent or C.white, BackgroundTransparency = listening and 0 or 0.93 }, time)
+		setBorder(k.btn, k.stroke, listening and C.accent or C.text, listening and 0 or 0.8, time)
+		setLook(k.label, { TextColor3 = listening and C.dark or C.text }, time)
+	end
+	local function paintAll(time)
+		for _, a in ipairs(ACTIONS) do
+			paintKey(a, time)
+		end
+	end
+	kb.paintAll = paintAll
+	for i, a in ipairs(ACTIONS) do
+		local row = frame(panel, { Name = a.id, Position = UDim2.fromOffset(24, 85 + (i - 1) * ROW_H), Size = UDim2.new(1, -48, 0, ROW_H) })
+		frame(row, { Name = "Line", Size = UDim2.new(1, 0, 0, 1), BackgroundTransparency = 0.9, BackgroundColor3 = C.text })
+		local r = frame(row, { Name = "Content", Position = UDim2.fromOffset(0, 1), Size = UDim2.new(1, 0, 1, -1) })
+		text(r, a.id, 30, { Name = "Title", Position = UDim2.fromOffset(0, 9.2), Size = UDim2.new(1, -200, 0, 30) })
+		text(r, a.desc, 23, { Name = "Sub", Position = UDim2.fromOffset(0, 35.5), Size = UDim2.new(1, -200, 0, 23), TextTransparency = 0.3 })
+		local b, st = button(r, { name = "Key", anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, 0, 0, 34.4), size = UDim2.fromOffset(120, 40), r = 10, bgT = 0.93, strokeT = 0.8 })
+		local lb = text(b, "", KEY_TS, { Name = "Label", Size = UDim2.fromScale(1, 1), TextXAlignment = MID })
+		keys[a.id] = { btn = b, stroke = st, label = lb }
+		onClick(b, function()
+			if state.dialog then
+				return
+			end
+			kb.listening = kb.listening ~= a.id and a.id or nil
+			paintAll(ANIM.select)
+		end)
+	end
+	building = nil
+	paintAll(0)
+
+	-- Pressing a key while one is waiting: Esc cancels, a key that is already used swaps places
+	function kb.onKey(input)
+		if not kb.listening or state.dialog or input.UserInputType ~= Enum.UserInputType.Keyboard then
+			return false
+		end
+		local k = input.KeyCode
+		if k ~= Enum.KeyCode.Escape and k ~= Enum.KeyCode.Unknown then
+			local id = kb.listening
+			local old = kb.binds[id]
+			for other, key in pairs(kb.binds) do
+				if other ~= id and key == k then
+					kb.binds[other] = old
+				end
+			end
+			kb.binds[id] = k
+		end
+		kb.listening = nil
+		paintAll(ANIM.select)
+		return true
+	end
+
+	local function copyBinds()
+		local c = {}
+		for id, k in pairs(kb.binds) do
+			c[id] = k
+		end
+		return c
+	end
+	function kb.changed()
+		for id, k in pairs(kb.binds) do
+			if kb.snapshot[id] ~= k then
+				return true
+			end
+		end
+		return false
+	end
+	function kb.resetBinds()
+		for _, a in ipairs(ACTIONS) do
+			kb.binds[a.id] = a.key
+		end
+		kb.listening = nil
+		paintAll(ANIM.select)
+	end
+	function kb.restore()
+		kb.binds = kb.snapshot
+		kb.snapshot = copyBinds()
+		paintAll(0)
+	end
+	function kb.save()
+		-- TODO: save kb.binds with DataStore and use them for the real controls
+	end
+	function kb.fadeOut()
+		kb.listening = nil
+		fade(kbG, 0, ANIM.pageOut, QUAD, IN)
+		slide(holder, UDim2.fromOffset(0, -ANIM.pageLift), ANIM.pageOut, QUAD, IN)
+		kb.visible = false
+		state.keybinds = false
+	end
+	function kb.open()
+		if busy or kb.visible or not state.open then
+			return
+		end
+		busy = true
+		pageSeq = pageSeq + 1
+		fade(navG, 0, ANIM.pageOut, QUAD, IN)
+		fade(pageG, 0, ANIM.pageOut, QUAD, IN)
+		slide(navHolder, UDim2.fromOffset(0, -ANIM.pageLift), ANIM.pageOut, QUAD, IN)
+		slide(pageHolder, UDim2.fromOffset(0, -ANIM.pageLift), ANIM.pageOut, QUAD, IN)
+		task.wait(ANIM.pageOut)
+		kb.snapshot = copyBinds()
+		kb.listening = nil
+		paintAll(0)
+		kb.visible = true
+		state.keybinds = true
+		showNow(kbG, false)
+		stopSlide(holder)
+		holder.Position = UDim2.fromOffset(0, -ANIM.pageRise)
+		fade(kbG, 1, ANIM.pageIn, QUAD, OUT)
+		slide(holder, UDim2.fromOffset(0, 0), ANIM.pageIn, QUINT, OUT)
+		busy = false
+	end
+	function kb.close()
+		if busy or not kb.visible then
+			return
+		end
+		busy = true
+		kb.fadeOut()
+		task.wait(ANIM.pageOut)
+		busy = false
+		panelsIn()
+	end
+	function kb.back()
+		if kb.changed() then
+			kb.listening = nil
+			paintAll(ANIM.select)
+			openDialog("kbSave")
+		else
+			task.spawn(kb.close)
+		end
+	end
+	onClick(back, function()
+		if not state.dialog then
+			kb.back()
+		end
+	end)
+	onClick(reset, function()
+		if not state.dialog then
+			kb.listening = nil
+			paintAll(ANIM.select)
+			openDialog("kbReset")
+		end
+	end)
+	onClick(done, function()
+		if not state.dialog then
+			kb.save()
+			task.spawn(kb.close)
+		end
+	end)
+end
+
 -- Popup answers
 local function answer(yes)
 	local kind = state.dialog
@@ -1240,6 +1454,15 @@ local function answer(yes)
 	if kind == "lobby" and yes then
 		task.spawn(closeSettings)
 		-- TODO: teleport back to the lobby
+	elseif kind == "kbReset" and yes then
+		kb.resetBinds()
+	elseif kind == "kbSave" then
+		if yes then
+			kb.save()
+		else
+			kb.restore()
+		end
+		task.spawn(kb.close)
 	end
 end
 onClick(ui.dlgCancel, function()
@@ -1256,11 +1479,16 @@ onClick(dlgDim, function()
 	closeDialog()
 end)
 
--- Keys: P toggles, Esc closes
+-- Keys: P toggles, Esc closes (or cancels / goes back)
 UserInputService.InputBegan:Connect(function(input, processed)
+	if kb.onKey(input) then
+		return
+	end
 	if input.KeyCode == Enum.KeyCode.Escape then
 		if state.dialog then
 			closeDialog()
+		elseif kb.visible then
+			kb.back()
 		elseif state.open then
 			task.spawn(closeSettings)
 		end
@@ -1269,7 +1497,7 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	if processed or input.KeyCode ~= Enum.KeyCode.P then
 		return
 	end
-	if state.editing or state.dialog or busy then
+	if state.editing or state.dialog or busy or kb.visible then
 		return
 	end
 	if state.open then
