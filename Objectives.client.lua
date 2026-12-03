@@ -5,7 +5,7 @@ local RunService = game:GetService("RunService")
 
 -- UI only: the quest list, real progress tracking and saving are TODOs
 local CONFIG = {
-	LineImage = "", -- TODO: upload Horizon_ObjectiveLine.png and put its id here (rbxassetid://...)
+	LineImage = "rbxassetid://108505609547062",
 	Cream = Color3.fromRGB(237, 232, 220),
 	Yellow = Color3.fromRGB(233, 185, 73),
 	Font = Enum.Font.PatrickHand,
