@@ -777,10 +777,9 @@ local function makeChoice(parent, key, options, onChange)
 	return seg
 end
 
--- Edit button: yellow pill inside the same dark box as the Off / On pickers, with a move icon
+-- Edit button: yellow pill with a move icon (same size and spot as an Off / On pill)
 local function makeEditButton(parent, label, fn)
-	local box = frame(parent, { Name = label .. "Button", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0, 34.4), Size = UDim2.fromOffset(92, SEG_H), BackgroundColor3 = C.black, BackgroundTransparency = 0.68 })
-	round(box, 12)
+	local box = frame(parent, { Name = label .. "Button", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0, 34.4), Size = UDim2.fromOffset(92, SEG_H) })
 	local b = new("TextButton", {
 		Parent = box,
 		Name = "Pill",
