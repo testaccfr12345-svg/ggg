@@ -683,7 +683,7 @@ end
 -- Two option picker (Off / On, Toggle / Hold): the yellow pill slides to the picked side
 local SEG_H, SEG_PAD, SEG_TS = 46, 3, 27
 local SEG_MOVE = TweenInfo.new(0.22, QUINT, OUT)
-local function makeSegment(parent, options, getIndex, onPick)
+local function makeSegment(parent, options, getIndex, onPick, pillLook)
 	local widths, total = {}, SEG_PAD * 2
 	for i, opt in ipairs(options) do
 		widths[i] = math.max(70, math.ceil(textWidth(opt, SEG_TS)) + 28)
@@ -726,6 +726,11 @@ local function makeSegment(parent, options, getIndex, onPick)
 			pill.Position = pos
 			pill.Size = size
 		end
+		local color, transparency = C.accent, 0
+		if pillLook then
+			color, transparency = pillLook(cur)
+		end
+		setLook(pill, { BackgroundColor3 = color, BackgroundTransparency = transparency }, time)
 		for i, lb in ipairs(labels) do
 			local on = i == cur
 			setLook(lb, { TextColor3 = on and C.dark or C.text, TextTransparency = on and 0 or 0.4 }, time)
@@ -742,6 +747,12 @@ local function makeSwitch(parent, key, onChange)
 		values[key] = i == 2
 		seg.paint(0.22)
 		onChange(key, values[key])
+	end, function(i)
+		-- Off: whitish pill, On: yellow pill
+		if i == 1 then
+			return C.text, 0.15
+		end
+		return C.accent, 0
 	end)
 	return seg
 end
