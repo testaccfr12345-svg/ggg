@@ -148,6 +148,16 @@ local stepName = label(row, {
 })
 local stepAmount = label(row, {
 	Name = "Amount",
+	Text = "",
+	AnchorPoint = Vector2.new(1, 0),
+	Position = UDim2.fromScale(1, 0),
+	Size = UDim2.fromOffset(60, 16),
+	TextSize = px(16),
+	TextXAlignment = Enum.TextXAlignment.Right,
+})
+local stepAmountNext = label(row, {
+	Name = "AmountNext",
+	Text = "",
 	AnchorPoint = Vector2.new(1, 0),
 	Position = UDim2.fromScale(1, 0),
 	Size = UDim2.fromOffset(60, 16),
@@ -179,12 +189,19 @@ local rowAlpha = Instance.new("NumberValue")
 rowAlpha.Value = 1
 local buttonAlpha = Instance.new("NumberValue")
 buttonAlpha.Value = 0
+local amountLabels = { stepAmount, stepAmountNext }
+local amountAlphas = { Instance.new("NumberValue"), Instance.new("NumberValue") }
+amountAlphas[1].Value = 1
+amountAlphas[2].Value = 0
+local amountFront = 1
 local function applyAlpha()
 	local t, r, b = trackerAlpha.Value, rowAlpha.Value, buttonAlpha.Value
 	questTitle.TextTransparency = 1 - t
 	line.ImageTransparency = 1 - t
 	stepName.TextTransparency = 1 - t * r
-	stepAmount.TextTransparency = 1 - t * r
+	for i, lb in ipairs(amountLabels) do
+		lb.TextTransparency = 1 - t * r * amountAlphas[i].Value
+	end
 	giveButton.BackgroundTransparency = 1 - t * b
 	giveButton.TextTransparency = 1 - t * b
 	giveButton.Visible = t * b > 0.01
@@ -192,6 +209,8 @@ end
 trackerAlpha.Changed:Connect(applyAlpha)
 rowAlpha.Changed:Connect(applyAlpha)
 buttonAlpha.Changed:Connect(applyAlpha)
+amountAlphas[1].Changed:Connect(applyAlpha)
+amountAlphas[2].Changed:Connect(applyAlpha)
 applyAlpha()
 
 local POP_TOP = 14
@@ -303,7 +322,42 @@ local function findQuest(name)
 	end
 	return nil
 end
-local function drawStep()
+local AMOUNT_MOVE = TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local function setAmount(text, animate)
+	local front = amountLabels[amountFront]
+	local width = 0
+	if text ~= "" then
+		width = math.ceil(TextService:GetTextSize(text, px(16), CONFIG.Font, Vector2.new(1000, 100)).X) + 2
+		stepName.Size = UDim2.new(1, -(width + 8), 1, 0)
+	else
+		stepName.Size = UDim2.fromScale(1, 1)
+	end
+	if front.Text == text then
+		return
+	end
+	if not animate or text == "" or front.Text == "" then
+		for i, lb in ipairs(amountLabels) do
+			lb.Position = UDim2.fromScale(1, 0)
+			amountAlphas[i].Value = i == amountFront and 1 or 0
+		end
+		front.Text = text
+		front.Size = UDim2.fromOffset(width, 16)
+		return
+	end
+	local backIndex = amountFront == 1 and 2 or 1
+	local back = amountLabels[backIndex]
+	back.Text = text
+	back.Size = UDim2.fromOffset(width, 16)
+	back.Position = UDim2.new(1, 0, 0, 5)
+	amountAlphas[backIndex].Value = 0
+	TweenService:Create(back, AMOUNT_MOVE, { Position = UDim2.fromScale(1, 0) }):Play()
+	TweenService:Create(amountAlphas[backIndex], AMOUNT_MOVE, { Value = 1 }):Play()
+	TweenService:Create(front, AMOUNT_MOVE, { Position = UDim2.new(1, 0, 0, -5) }):Play()
+	TweenService:Create(amountAlphas[amountFront], AMOUNT_MOVE, { Value = 0 }):Play()
+	amountFront = backIndex
+end
+
+local function drawStep(animateAmount)
 	local q = current.quest
 	if not q then
 		return
@@ -312,13 +366,9 @@ local function drawStep()
 	questTitle.Text = spaced(string.upper(q.name), 1)
 	stepName.Text = st[1]
 	if st[2] > 1 then
-		stepAmount.Text = current.amount .. "/" .. st[2]
-		local w = TextService:GetTextSize(stepAmount.Text, px(16), CONFIG.Font, Vector2.new(1000, 100)).X
-		stepAmount.Size = UDim2.fromOffset(math.ceil(w) + 2, 16)
-		stepName.Size = UDim2.new(1, -(math.ceil(w) + 2 + 8), 1, 0)
+		setAmount(current.amount .. "/" .. st[2], animateAmount)
 	else
-		stepAmount.Text = ""
-		stepName.Size = UDim2.fromScale(1, 1)
+		setAmount("", false)
 	end
 end
 
@@ -405,7 +455,7 @@ local function setProgress(amount)
 	end
 	local need = q.steps[current.step][2]
 	current.amount = math.clamp(math.floor(tonumber(amount) or 0), 0, need)
-	drawStep()
+	drawStep(true)
 	if current.amount >= need then
 		stepDone()
 	end
