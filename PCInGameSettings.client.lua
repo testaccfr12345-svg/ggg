@@ -455,8 +455,14 @@ local function layout()
 		end
 		local s = math.max(math.min(vp.Y / 720, vp.X / 1280), 0.2)
 		local top = math.max(0, math.min(GuiService:GetGuiInset().Y + 6 - 84 * s, vp.Y - 690 * s))
-		c[1].Position = UDim2.fromOffset(vp.X / 2, math.floor(top + 0.5) + 360 * s)
-		c[1].Size = UDim2.fromOffset(vp.X / s, 720)
+		if c[4] then
+			-- Centre of the screen (pop-ups)
+			c[1].Position = UDim2.fromScale(0.5, 0.5)
+			c[1].Size = UDim2.fromOffset(0, 0)
+		else
+			c[1].Position = UDim2.fromOffset(vp.X / 2, math.floor(top + 0.5) + 360 * s)
+			c[1].Size = UDim2.fromOffset(vp.X / s, 720)
+		end
 		c[2].Scale = s
 	end
 end
@@ -1157,8 +1163,9 @@ gear.Activated:Connect(function()
 	end
 end)
 
--- Popup (same as the lobby popup)
-local popCanvas = makeCanvas(popGui, "Canvas", 2)
+-- Popup (sizes from the HTML pop-up, centred on the screen)
+local popCanvas = makeCanvas(popGui, "Center", 2)
+canvases[#canvases][4] = true
 local dlgDimG = newGroup(nil)
 building = dlgDimG
 local dlgDim = new("TextButton", {
@@ -1181,35 +1188,42 @@ local dlg = frame(popCanvas, {
 	Name = "Popup",
 	AnchorPoint = Vector2.new(0.5, 0.5),
 	Position = UDim2.fromScale(0.5, 0.5),
-	Size = UDim2.fromOffset(460, 0),
+	Size = UDim2.fromOffset(485.5, 0),
 	AutomaticSize = Enum.AutomaticSize.Y,
 	BackgroundTransparency = 0.06,
 	BackgroundColor3 = C.panel,
 	Visible = false,
 })
 dlgG.root = dlg
-round(dlg, 14)
+round(dlg, 14.7)
 do
 	local p = Instance.new("UIPadding")
-	p.PaddingLeft, p.PaddingTop, p.PaddingRight, p.PaddingBottom = UDim.new(0, 25), UDim.new(0, 25), UDim.new(0, 25), UDim.new(0, 25)
+	p.PaddingLeft, p.PaddingTop, p.PaddingRight, p.PaddingBottom = UDim.new(0, 27.5), UDim.new(0, 27.5), UDim.new(0, 27.5), UDim.new(0, 27.7)
 	p.Parent = dlg
 	local l = Instance.new("UIListLayout")
 	l.SortOrder = Enum.SortOrder.LayoutOrder
 	l.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	l.Parent = dlg
 end
-addStroke(dlg, C.text, 0.88, 1)
-ui.dlgCircle = circle(dlg, 64, C.white, 0.93, { Name = "IconCircle", LayoutOrder = 1 })
-ui.dlgIcon = icon(ui.dlgCircle, "reset", 32, C.accent, { Name = "Icon", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
-frame(dlg, { Size = UDim2.fromOffset(1, 7), LayoutOrder = 2 })
-ui.dlgTitle = text(dlg, "", 46, { Name = "Title", Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextWrapped = true, TextXAlignment = MID, LayoutOrder = 3 })
-ui.dlgText = text(dlg, "", 26, { Name = "Text", Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextWrapped = true, TextXAlignment = MID, TextTransparency = 0.2, LayoutOrder = 4 })
-frame(dlg, { Size = UDim2.fromOffset(1, 17.5), LayoutOrder = 5 })
-local dlgRow = frame(dlg, { Name = "Buttons", Size = UDim2.new(1, 0, 0, 54), LayoutOrder = 6 })
-ui.dlgCancel = button(dlgRow, { name = "Cancel", size = UDim2.new(0.5, -5, 0, 54), bgT = 0.93, strokeT = 0.8 })
-ui.dlgCancelText = text(ui.dlgCancel, "Cancel", 30, { Name = "Label", Size = UDim2.fromScale(1, 1), TextXAlignment = MID })
-ui.dlgOk = button(dlgRow, { name = "Ok", anchor = Vector2.new(1, 0), pos = UDim2.fromScale(1, 0), size = UDim2.new(0.5, -5, 0, 54), bg = C.accent, bgT = 0, stroke = C.accent, strokeT = 0, thick = 2 })
-ui.dlgOkText = text(ui.dlgOk, "Ok", 32, { Name = "Label", Size = UDim2.fromScale(1, 1), TextXAlignment = MID, TextColor3 = C.dark })
+addStroke(dlg, C.text, 0.88, 1.83, true)
+ui.dlgCircle = circle(dlg, 67.8, C.accent, 0.85, { Name = "IconCircle", LayoutOrder = 1 })
+ui.dlgIcon = icon(ui.dlgCircle, "lobby", 33, C.accent, { Name = "Icon", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
+frame(dlg, { Size = UDim2.fromOffset(1, 12.8), LayoutOrder = 2 })
+ui.dlgTitle = text(dlg, "", 49.6, { Name = "Title", Size = UDim2.new(1, 0, 0, 38.5), TextXAlignment = MID, LayoutOrder = 3 })
+frame(dlg, { Size = UDim2.fromOffset(1, 7.3), LayoutOrder = 4 })
+ui.dlgText = text(dlg, "", 32.2, { Name = "Text", Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextWrapped = true, TextXAlignment = MID, TextTransparency = 0.2, LineHeight = 0.93, LayoutOrder = 5 })
+frame(dlg, { Size = UDim2.fromOffset(1, 21.8), LayoutOrder = 6 })
+local dlgRow = frame(dlg, { Name = "Buttons", Size = UDim2.new(1, 0, 0, 56.8), LayoutOrder = 7 })
+local cancelStroke, okStroke
+ui.dlgCancel, cancelStroke = button(dlgRow, { name = "Cancel", size = UDim2.new(0.5, -5.5, 1, 0), r = 12.8, bgT = 0.93, strokeT = 0.8, thick = 1.83 })
+ui.dlgCancelText = text(ui.dlgCancel, "Cancel", 37.2, { Name = "Label", Size = UDim2.fromScale(1, 1), TextXAlignment = MID })
+ui.dlgOk, okStroke = button(dlgRow, { name = "Ok", anchor = Vector2.new(1, 0), pos = UDim2.fromScale(1, 0), size = UDim2.new(0.5, -5.5, 1, 0), r = 12.8, bg = C.accent, bgT = 0, stroke = C.accent, strokeT = 0, thick = 3.66 })
+for _, st in ipairs({ cancelStroke, okStroke }) do
+	pcall(function()
+		st.BorderStrokePosition = Enum.BorderStrokePosition.Inner
+	end)
+end
+ui.dlgOkText = text(ui.dlgOk, "Ok", 37.2, { Name = "Label", Size = UDim2.fromScale(1, 1), TextXAlignment = MID, TextColor3 = C.dark })
 building = nil
 
 local DIALOGS = {
