@@ -113,7 +113,7 @@ local HOTBAR_SLOT = 62
 local bp = {}
 local worn = {}
 do
-	local start = { { "planks", 12 }, { "stone", 9 }, { "raw_meat", 4 }, { "raw_fish", 3 }, { "leaves", 14 }, { "rope", 3 }, { "fiber", 6 }, { "hide", 3 } }
+	local start = { { "planks", 12 }, { "stone", 9 }, { "leaves", 14 }, { "rope", 3 }, { "fiber", 6 }, { "scrap", 2 }, { "hide", 3 }, { "cup_clean", 1 } }
 	for index, entry in ipairs(start) do
 		bp[index] = { id = entry[1], n = entry[2] }
 	end
@@ -569,7 +569,7 @@ local function updateHints()
 	end
 	local header = headerText()
 	local fromBackpack = header ~= "" and area == "bp"
-	invInfo.Text = fromBackpack and header or ((isTouchInput() and "Tap" or "Click") .. " meat or fish to hang it")
+	invInfo.Text = fromBackpack and header or ((isTouchInput() and "Tap" or "Click") .. " ore or fuel to put it in")
 	invInfo.TextTransparency = fromBackpack and 0 or 0.3
 end
 
