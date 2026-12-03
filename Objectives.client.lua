@@ -1,7 +1,6 @@
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local TextService = game:GetService("TextService")
-local RunService = game:GetService("RunService")
 
 local CONFIG = {
 	LineImage = "rbxassetid://108505609547062",
@@ -169,6 +168,9 @@ local BUTTON_Y = 60
 local giveButton = Instance.new("TextButton")
 giveButton.Name = "GiveOne"
 giveButton.Position = UDim2.fromOffset(0, BUTTON_Y + 6)
+giveButton.BackgroundTransparency = 1
+giveButton.TextTransparency = 1
+giveButton.Visible = false
 giveButton.Size = UDim2.fromOffset(44, 26)
 giveButton.AutoButtonColor = false
 giveButton.BackgroundColor3 = CONFIG.Yellow
@@ -183,35 +185,12 @@ local giveCorner = Instance.new("UICorner")
 giveCorner.CornerRadius = UDim.new(0, 7)
 giveCorner.Parent = giveButton
 
-local trackerAlpha = Instance.new("NumberValue")
-trackerAlpha.Value = 0
-local rowAlpha = Instance.new("NumberValue")
-rowAlpha.Value = 1
-local buttonAlpha = Instance.new("NumberValue")
-buttonAlpha.Value = 0
 local amountLabels = { stepAmount, stepAmountNext }
-local amountAlphas = { Instance.new("NumberValue"), Instance.new("NumberValue") }
-amountAlphas[1].Value = 1
-amountAlphas[2].Value = 0
 local amountFront = 1
-local function applyAlpha()
-	local t, r, b = trackerAlpha.Value, rowAlpha.Value, buttonAlpha.Value
-	questTitle.TextTransparency = 1 - t
-	line.ImageTransparency = 1 - t
-	stepName.TextTransparency = 1 - t * r
-	for i, lb in ipairs(amountLabels) do
-		lb.TextTransparency = 1 - t * r * amountAlphas[i].Value
-	end
-	giveButton.BackgroundTransparency = 1 - t * b
-	giveButton.TextTransparency = 1 - t * b
-	giveButton.Visible = t * b > 0.01
+for _, t in ipairs({ questTitle, stepName, stepAmount, stepAmountNext }) do
+	t.TextTransparency = 1
 end
-trackerAlpha.Changed:Connect(applyAlpha)
-rowAlpha.Changed:Connect(applyAlpha)
-buttonAlpha.Changed:Connect(applyAlpha)
-amountAlphas[1].Changed:Connect(applyAlpha)
-amountAlphas[2].Changed:Connect(applyAlpha)
-applyAlpha()
+line.ImageTransparency = 1
 
 local POP_TOP = 14
 local pop = Instance.new("Frame")
@@ -229,6 +208,7 @@ local popKind = label(pop, {
 	TextSize = px(13),
 	TextColor3 = CONFIG.Yellow,
 	TextXAlignment = Enum.TextXAlignment.Center,
+	TextTransparency = 1,
 	RichText = true,
 })
 local popTitle = label(pop, {
@@ -237,38 +217,17 @@ local popTitle = label(pop, {
 	Size = UDim2.new(1, 0, 0, 25.2),
 	TextSize = px(24),
 	TextXAlignment = Enum.TextXAlignment.Center,
+	TextTransparency = 1,
 })
-local popAlpha = Instance.new("NumberValue")
-popAlpha.Value = 0
-local popY = Instance.new("NumberValue")
-popY.Value = 0
 
 local scale = 1
-local function snap(v)
-	return math.floor(v * scale + 0.5) / scale
-end
-local function offsetValue(start, apply)
-	local v = Instance.new("NumberValue")
-	v.Value = start
-	v.Changed:Connect(apply)
-	return v
-end
 local trackerX = 0
-local trackerOffset, rowOffset, buttonOffset
-local amountOffsets = {}
-local function applyOffsets()
-	tracker.Position = UDim2.new(0, trackerX, CONFIG.CenterY, math.floor(trackerOffset.Value * scale + 0.5))
-	row.Position = UDim2.fromOffset(0, ROW_Y + snap(rowOffset.Value))
-	giveButton.Position = UDim2.fromOffset(0, BUTTON_Y + snap(buttonOffset.Value))
-	for i, lb in ipairs(amountLabels) do
-		lb.Position = UDim2.new(1, 0, 0, snap(amountOffsets[i].Value))
-	end
+local function trackerPos(dy)
+	return UDim2.new(0, trackerX, CONFIG.CenterY, math.floor(dy * scale + 0.5))
 end
-trackerOffset = offsetValue(8, applyOffsets)
-rowOffset = offsetValue(0, applyOffsets)
-buttonOffset = offsetValue(6, applyOffsets)
-amountOffsets[1] = offsetValue(0, applyOffsets)
-amountOffsets[2] = offsetValue(0, applyOffsets)
+local function popPos(dy)
+	return UDim2.new(0.5, 0, 0, math.floor((POP_TOP + dy) * scale + 0.5))
+end
 local function layout()
 	local size = gui.AbsoluteSize
 	if size.X < 1 or size.Y < 1 then
@@ -279,60 +238,62 @@ local function layout()
 		safe = size
 	end
 	scale = math.min(safe.X / CONFIG.DesignWidth, safe.Y / CONFIG.DesignHeight)
-	local safeLeft = safeProbe.AbsolutePosition.X - gui.AbsolutePosition.X
 	trackerScale.Scale = scale
 	popScale.Scale = scale
-	trackerX = safeLeft + CONFIG.LogoX
-	applyOffsets()
-	pop.Position = UDim2.new(0.5, 0, 0, math.floor((POP_TOP + popY.Value) * scale + 0.5))
+	trackerX = safeProbe.AbsolutePosition.X - gui.AbsolutePosition.X + CONFIG.LogoX
+	tracker.Position = trackerPos(0)
+	pop.Position = popPos(0)
 end
-local function applyPop()
-	local a = popAlpha.Value
-	popKind.TextTransparency = 1 - a
-	popTitle.TextTransparency = 1 - a
-	pop.Position = UDim2.new(0.5, 0, 0, math.floor((POP_TOP + popY.Value) * scale + 0.5))
-end
-popAlpha.Changed:Connect(applyPop)
-popY.Changed:Connect(applyPop)
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 safeGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 safeProbe:GetPropertyChangedSignal("AbsolutePosition"):Connect(layout)
 
+local tweens = {}
+local function stopTween(obj, prop)
+	local list = tweens[obj]
+	local old = list and list[prop]
+	if old then
+		old:Cancel()
+		list[prop] = nil
+	end
+end
+local function tween(obj, tweenInfo, goal)
+	local prop = next(goal)
+	stopTween(obj, prop)
+	local tw = TweenService:Create(obj, tweenInfo, goal)
+	tweens[obj] = tweens[obj] or {}
+	tweens[obj][prop] = tw
+	tw:Play()
+	return tw
+end
+local function info(time, style, dir, delay)
+	return TweenInfo.new(time, Enum.EasingStyle[style], Enum.EasingDirection[dir], 0, false, delay or 0)
+end
+
 local POP_IN, POP_OUT, POP_TOTAL = 0.4, 0.2, 2.6
 local popSeq = 0
-local popTweens = {}
-local function stopPop()
-	for _, tw in ipairs(popTweens) do
-		tw:Cancel()
-	end
-	popTweens = {}
-end
-local function playPop(obj, info, goal)
-	local tw = TweenService:Create(obj, info, goal)
-	table.insert(popTweens, tw)
-	tw:Play()
-end
 local function showPopup(kind, questName)
 	popSeq = popSeq + 1
 	local my = popSeq
-	stopPop()
 	popKind.Text = spaced(kind, 3, true)
 	popTitle.Text = questName
-	popAlpha.Value = 0
-	popY.Value = -16
+	popKind.TextTransparency = 1
+	popTitle.TextTransparency = 1
+	pop.Position = popPos(-16)
 	pop.Visible = true
-	local inInfo = TweenInfo.new(POP_IN, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
-	playPop(popAlpha, inInfo, { Value = 1 })
-	playPop(popY, inInfo, { Value = 0 })
+	local inInfo = info(POP_IN, "Quint", "Out")
+	tween(popKind, inInfo, { TextTransparency = 0 })
+	tween(popTitle, inInfo, { TextTransparency = 0 })
+	tween(pop, inInfo, { Position = popPos(0) })
 	task.delay(POP_TOTAL - POP_OUT, function()
 		if my ~= popSeq then
 			return
 		end
-		local outInfo = TweenInfo.new(POP_OUT, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-		playPop(popAlpha, outInfo, { Value = 0 })
-		playPop(popY, outInfo, { Value = -8 })
-		task.delay(POP_OUT, function()
-			if my == popSeq then
+		local outInfo = info(POP_OUT, "Quad", "In")
+		tween(popKind, outInfo, { TextTransparency = 1 })
+		tween(popTitle, outInfo, { TextTransparency = 1 })
+		tween(pop, outInfo, { Position = popPos(-8) }).Completed:Connect(function(state)
+			if state == Enum.PlaybackState.Completed and my == popSeq then
 				pop.Visible = false
 			end
 		end)
@@ -348,12 +309,19 @@ local function findQuest(name)
 	end
 	return nil
 end
-local AMOUNT_FADE = TweenInfo.new(0.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+
+local AMOUNT_IN = info(0.14, "Sine", "Out")
+local AMOUNT_OUT = info(0.14, "Sine", "In", 0.12)
+local function amountWidth(text)
+	if text == "" then
+		return 0
+	end
+	return math.ceil(TextService:GetTextSize(text, px(16), CONFIG.Font, Vector2.new(1000, 100)).X) + 2
+end
 local function setAmount(text, animate)
 	local front = amountLabels[amountFront]
-	local width = 0
+	local width = amountWidth(text)
 	if text ~= "" then
-		width = math.ceil(TextService:GetTextSize(text, px(16), CONFIG.Font, Vector2.new(1000, 100)).X) + 2
 		stepName.Size = UDim2.new(1, -(width + 8), 1, 0)
 	else
 		stepName.Size = UDim2.fromScale(1, 1)
@@ -361,24 +329,22 @@ local function setAmount(text, animate)
 	if front.Text == text then
 		return
 	end
+	local backIndex = amountFront == 1 and 2 or 1
+	local back = amountLabels[backIndex]
 	if not animate or text == "" or front.Text == "" then
-		for i in ipairs(amountLabels) do
-			amountOffsets[i].Value = 0
-			amountAlphas[i].Value = i == amountFront and 1 or 0
-		end
+		stopTween(back, "TextTransparency")
+		back.TextTransparency = 1
 		front.Text = text
 		front.Size = UDim2.fromOffset(width, 16)
 		return
 	end
-	local backIndex = amountFront == 1 and 2 or 1
-	local back = amountLabels[backIndex]
 	back.Text = text
 	back.Size = UDim2.fromOffset(width, 16)
-	amountOffsets[backIndex].Value = 0
-	amountOffsets[amountFront].Value = 0
-	amountAlphas[backIndex].Value = 0
-	TweenService:Create(amountAlphas[backIndex], AMOUNT_FADE, { Value = 1 }):Play()
-	TweenService:Create(amountAlphas[amountFront], AMOUNT_FADE, { Value = 0 }):Play()
+	back.TextTransparency = 1
+	back.ZIndex = 2
+	front.ZIndex = 1
+	tween(back, AMOUNT_IN, { TextTransparency = 0 })
+	tween(front, AMOUNT_OUT, { TextTransparency = 1 })
 	amountFront = backIndex
 end
 
@@ -397,19 +363,52 @@ local function drawStep(animateAmount)
 	end
 end
 
-local TRACKER_IN = TweenInfo.new(0.45, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
-local TRACKER_OUT = TweenInfo.new(0.35, Enum.EasingStyle.Sine, Enum.EasingDirection.In)
-local ROW_OUT = TweenInfo.new(0.22, Enum.EasingStyle.Sine, Enum.EasingDirection.In)
-local ROW_IN = TweenInfo.new(0.38, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
-local function fadeTracker(to)
-	if to > 0 then
-		trackerOffset.Value = 8
-		TweenService:Create(trackerAlpha, TRACKER_IN, { Value = 1 }):Play()
-		TweenService:Create(trackerOffset, TRACKER_IN, { Value = 0 }):Play()
-	else
-		TweenService:Create(trackerAlpha, TRACKER_OUT, { Value = 0 }):Play()
-		TweenService:Create(trackerOffset, TRACKER_OUT, { Value = -6 }):Play()
+local buttonShown = false
+local buttonGone = false
+local function rowParts()
+	return { stepName, amountLabels[amountFront] }
+end
+local function fadeTracker(show)
+	local i = show and info(0.45, "Quint", "Out") or info(0.35, "Sine", "In")
+	local to = show and 0 or 1
+	if show then
+		tracker.Position = trackerPos(8)
 	end
+	tween(tracker, i, { Position = trackerPos(show and 0 or -6) })
+	tween(questTitle, i, { TextTransparency = to })
+	tween(line, i, { ImageTransparency = to })
+	for _, t in ipairs(rowParts()) do
+		tween(t, i, { TextTransparency = to })
+	end
+	if buttonShown then
+		tween(giveButton, i, { BackgroundTransparency = to })
+		tween(giveButton, i, { TextTransparency = to })
+	end
+end
+
+local BUTTON_IN = info(0.4, "Quint", "Out")
+local BUTTON_OUT = info(0.3, "Sine", "In")
+local function showButton()
+	if buttonGone then
+		return
+	end
+	buttonShown = true
+	giveButton.Visible = true
+	giveButton.Position = UDim2.fromOffset(0, BUTTON_Y + 6)
+	tween(giveButton, BUTTON_IN, { Position = UDim2.fromOffset(0, BUTTON_Y) })
+	tween(giveButton, BUTTON_IN, { BackgroundTransparency = 0 })
+	tween(giveButton, BUTTON_IN, { TextTransparency = 0 })
+end
+local function hideButton()
+	buttonGone = true
+	buttonShown = false
+	tween(giveButton, BUTTON_OUT, { Position = UDim2.fromOffset(0, BUTTON_Y - 6) })
+	tween(giveButton, BUTTON_OUT, { BackgroundTransparency = 1 })
+	tween(giveButton, BUTTON_OUT, { TextTransparency = 1 }).Completed:Connect(function(state)
+		if state == Enum.PlaybackState.Completed then
+			giveButton.Visible = false
+		end
+	end)
 end
 
 local function setQuest(questName, quiet)
@@ -421,30 +420,12 @@ local function setQuest(questName, quiet)
 	current.step = 1
 	current.amount = 0
 	current.busy = false
-	rowAlpha.Value = 1
-	rowOffset.Value = 0
+	row.Position = UDim2.fromOffset(0, ROW_Y)
 	drawStep()
-	fadeTracker(1)
+	fadeTracker(true)
 	if not quiet then
 		showPopup("NEW QUEST", q.name)
 	end
-end
-
-local BUTTON_IN = TweenInfo.new(0.4, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
-local BUTTON_OUT = TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.In)
-local buttonGone = false
-local function showButton()
-	if buttonGone then
-		return
-	end
-	buttonOffset.Value = 6
-	TweenService:Create(buttonAlpha, BUTTON_IN, { Value = 1 }):Play()
-	TweenService:Create(buttonOffset, BUTTON_IN, { Value = 0 }):Play()
-end
-local function hideButton()
-	buttonGone = true
-	TweenService:Create(buttonAlpha, BUTTON_OUT, { Value = 0 }):Play()
-	TweenService:Create(buttonOffset, BUTTON_OUT, { Value = -6 }):Play()
 end
 
 local function nextQuest()
@@ -457,26 +438,32 @@ local function nextQuest()
 	setQuest(QUESTS[i + 1].name)
 end
 
+local ROW_OUT = info(0.22, "Sine", "In")
+local ROW_IN = info(0.38, "Quint", "Out")
 local function stepDone()
 	local q = current.quest
 	current.busy = true
 	if current.step < #q.steps then
 		task.delay(0.7, function()
-			TweenService:Create(rowAlpha, ROW_OUT, { Value = 0 }):Play()
-			TweenService:Create(rowOffset, ROW_OUT, { Value = -6 }):Play()
+			tween(row, ROW_OUT, { Position = UDim2.fromOffset(0, ROW_Y - 6) })
+			for _, t in ipairs(rowParts()) do
+				tween(t, ROW_OUT, { TextTransparency = 1 })
+			end
 			task.wait(0.22)
 			current.step = current.step + 1
 			current.amount = 0
 			drawStep()
-			rowOffset.Value = 6
-			TweenService:Create(rowAlpha, ROW_IN, { Value = 1 }):Play()
-			TweenService:Create(rowOffset, ROW_IN, { Value = 0 }):Play()
+			row.Position = UDim2.fromOffset(0, ROW_Y + 6)
+			tween(row, ROW_IN, { Position = UDim2.fromOffset(0, ROW_Y) })
+			for _, t in ipairs(rowParts()) do
+				tween(t, ROW_IN, { TextTransparency = 0 })
+			end
 			current.busy = false
 		end)
 	else
 		task.delay(0.5, function()
 			showPopup("QUEST COMPLETED", q.name)
-			fadeTracker(0)
+			fadeTracker(false)
 			task.wait(2.9)
 			nextQuest()
 		end)
@@ -505,7 +492,7 @@ local function completeStep()
 end
 
 giveButton.Activated:Connect(function()
-	if buttonGone or buttonAlpha.Value < 0.99 or not current.quest or current.busy then
+	if buttonGone or not buttonShown or not current.quest or current.busy then
 		return
 	end
 	setProgress(current.amount + 1)
@@ -523,26 +510,41 @@ for name, fn in pairs(api) do
 	ev.Parent = gui
 end
 
-local function shouldHide()
+local function refreshHidden()
+	local hide = player:GetAttribute("HideHUD") == true
 	for _, name in ipairs({ "HorizonSettings", "HorizonPCSettings" }) do
 		local g = playerGui:FindFirstChild(name)
 		local dim = g and g:FindFirstChild("Dim")
 		if dim and dim.Visible then
-			return true
+			hide = true
 		end
 	end
 	local editor = playerGui:FindFirstChild("HorizonButtonEditor")
 	if editor and editor.Enabled then
-		return true
+		hide = true
 	end
-	return player:GetAttribute("HideHUD") == true
+	tracker.Visible = not hide
 end
-RunService.RenderStepped:Connect(function()
-	local hide = shouldHide()
-	if tracker.Visible == hide then
-		tracker.Visible = not hide
+local hooked = {}
+local function hook(inst, prop)
+	if inst and not hooked[inst] then
+		hooked[inst] = true
+		inst:GetPropertyChangedSignal(prop):Connect(refreshHidden)
 	end
+end
+local function hookAll()
+	for _, name in ipairs({ "HorizonSettings", "HorizonPCSettings" }) do
+		local g = playerGui:FindFirstChild(name)
+		hook(g and g:FindFirstChild("Dim"), "Visible")
+	end
+	hook(playerGui:FindFirstChild("HorizonButtonEditor"), "Enabled")
+	refreshHidden()
+end
+playerGui.ChildAdded:Connect(function()
+	task.defer(hookAll)
 end)
+player:GetAttributeChangedSignal("HideHUD"):Connect(refreshHidden)
+hookAll()
 
 layout()
 task.defer(layout)
