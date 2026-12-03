@@ -348,7 +348,7 @@ local function findQuest(name)
 	end
 	return nil
 end
-local AMOUNT_MOVE = TweenInfo.new(0.25, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+local AMOUNT_FADE = TweenInfo.new(0.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
 local function setAmount(text, animate)
 	local front = amountLabels[amountFront]
 	local width = 0
@@ -374,12 +374,11 @@ local function setAmount(text, animate)
 	local back = amountLabels[backIndex]
 	back.Text = text
 	back.Size = UDim2.fromOffset(width, 16)
-	amountOffsets[backIndex].Value = 5
+	amountOffsets[backIndex].Value = 0
+	amountOffsets[amountFront].Value = 0
 	amountAlphas[backIndex].Value = 0
-	TweenService:Create(amountOffsets[backIndex], AMOUNT_MOVE, { Value = 0 }):Play()
-	TweenService:Create(amountAlphas[backIndex], AMOUNT_MOVE, { Value = 1 }):Play()
-	TweenService:Create(amountOffsets[amountFront], AMOUNT_MOVE, { Value = -5 }):Play()
-	TweenService:Create(amountAlphas[amountFront], AMOUNT_MOVE, { Value = 0 }):Play()
+	TweenService:Create(amountAlphas[backIndex], AMOUNT_FADE, { Value = 1 }):Play()
+	TweenService:Create(amountAlphas[amountFront], AMOUNT_FADE, { Value = 0 }):Play()
 	amountFront = backIndex
 end
 
