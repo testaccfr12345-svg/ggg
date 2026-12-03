@@ -814,11 +814,13 @@ local function rowsFor(mobile)
 	table.insert(r.HUD, { "hidehud", "Hide HUD", "Hides everything on your screen", "switch" })
 	if mobile then
 		table.insert(r.Controls, { "sens", "Camera sensitivity", "How fast the camera turns", "slider", 1, 100 })
-		table.insert(r.Controls, { "edit", "Mobile buttons", "Move them and change their size", "button", "Edit" })
 	end
 	table.insert(r.Controls, { "sprint", "Sprint", "Tap once, or keep holding", "choice", { "Toggle", "Hold" } })
 	table.insert(r.Controls, { "crouch", "Crouch", "Tap once, or keep holding", "choice", { "Toggle", "Hold" } })
-	if not mobile then
+	-- Rows that open another screen go last
+	if mobile then
+		table.insert(r.Controls, { "edit", "Mobile buttons", "Move them and change their size", "button", "Edit" })
+	else
 		table.insert(r.Controls, { "rebind", "Key binds", "Change which key does what", "button", "Rebind" })
 	end
 	return r
