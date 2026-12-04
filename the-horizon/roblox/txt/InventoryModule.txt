@@ -105,6 +105,7 @@ local function buildConfirm(o)
 		ScrollBarThickness = 0,
 		ScrollBarImageTransparency = 1,
 		ScrollingDirection = Enum.ScrollingDirection.X,
+		ElasticBehavior = Enum.ElasticBehavior.Never,
 		CanvasSize = UDim2.new(),
 		ZIndex = z + 1,
 	}, rowGroup)

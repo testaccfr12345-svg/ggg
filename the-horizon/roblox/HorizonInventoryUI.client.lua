@@ -673,9 +673,6 @@ for _, category in ipairs(K.CATEGORY_ORDER) do
 			BackgroundTransparency = 0.95,
 		})
 		corner(tile, 10)
-		local outlineHolder = new("Frame", { Position = UDim2.fromOffset(2, 2), Size = UDim2.new(1, -4, 1, -4), BackgroundTransparency = 1 }, tile)
-		corner(outlineHolder, 8)
-		local outline = stroke(outlineHolder, CONFIG.Accent, 2, 1)
 		local content = new("Frame", {
 			Size = UDim2.fromScale(1, 1),
 			BackgroundTransparency = 1,
@@ -721,7 +718,8 @@ for _, category in ipairs(K.CATEGORY_ORDER) do
 			ZIndex = 3,
 		})
 		local pop = new("UIScale", {}, tile)
-		recipeTiles[recipe.id] = { Button = tile, Stroke = outline, Icon = icon, NameLabel = nameLabel, Badge = badge, BadgeText = badgeText, Category = category, Pop = pop }
+		recipeTiles[recipe.id] = { Button = tile, Icon = icon, NameLabel = nameLabel, Badge = badge, BadgeText = badgeText, Category = category, Pop = pop }
+		motion:selectParts(recipeTiles[recipe.id], 10)
 	end
 end
 
@@ -1224,7 +1222,7 @@ local function refreshCrafting()
 	for id, tile in pairs(recipeTiles) do
 		local on = id == recipe.id
 		local n = queuedCount(id)
-		tile.Stroke.Transparency = on and 0 or 1
+		motion:selectLook(tile, on and 2 or 0)
 		tile.Button.BackgroundTransparency = on and 0.88 or 0.95
 		local faded = maxCraftable(findRecipe(id)) == 0 and n == 0
 		tile.Icon.SetFaded(faded)

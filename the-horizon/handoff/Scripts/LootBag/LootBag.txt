@@ -148,6 +148,7 @@ local takeAllButton = button(panel, {
 	Position = UDim2.fromOffset(20, BUTTON_Y),
 	Size = UDim2.new(1, -40, 0, 52),
 	BackgroundColor3 = CONFIG.Accent,
+	BackgroundTransparency = 0,
 	TextColor3 = CONFIG.DarkText,
 	TextXAlignment = Enum.TextXAlignment.Center,
 	TextSize = 32,
