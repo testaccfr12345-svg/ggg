@@ -1663,6 +1663,11 @@ function Motion:station(d)
 			ui.Holder.Visible = true
 		end
 		scroll.CanvasSize = UDim2.fromOffset(0, math.max(math.ceil(#shown / 6) * (side + 8) - 8, 0))
+		if def.GridRows then
+			group.Size = UDim2.new(1, 0, 0, def.GridRows * (side + 8) - 8)
+		end
+		scroll.ScrollBarThickness = (def.ScrollBar and #shown > (def.GridRows or 99) * 6) and 3 or 0
+		scroll.ScrollBarImageTransparency = 0.6
 		S.edges()
 	end
 
@@ -1909,7 +1914,7 @@ function Motion:station(d)
 		if entry.n <= 0 then
 			fromList[index] = nil
 		elseif not instant then
-			motion:toast(id, toArea == "st" and (S.def.Full or "Storage is full") or "Backpack is full")
+			motion:toast(id, toArea == "st" and (S.def.Full or "Storage is full") or S.def.BackpackFull or "Backpack is full")
 		end
 		d.unpick(area, index)
 		return moved
@@ -1934,7 +1939,7 @@ function Motion:station(d)
 		end
 		S.bulk = false
 		if left then
-			motion:toast(nil, area == "st" and "Backpack is full" or (S.def.Full or "Storage is full"))
+			motion:toast(nil, area == "st" and (S.def.BackpackFull or "Backpack is full") or (S.def.Full or "Storage is full"))
 		end
 		fire("all", area, onlyId)
 		d.changed()
