@@ -366,3 +366,4 @@ The user's target is her reference screenshot (older design iteration), "just li
 5. Colours: cream 237,232,220; yellow 233,185,73; dark 27,26,20. Icons on dark panels tinted cream, on yellow buttons dark.
 Drop icon: design/drop_icon/drop.svg + drop.png (measured from the user's mock). Script: CONFIG.DropIcon = rbxassetid://131337628852406,
 `Motion:dropTag(on)` shows icon + "Drop" above the drag ghost while h.world (dragging outside the UI), fades 0.12.
+Motion layer (drag ghost, flyers, toasts, drop tag, pill) lives in its own ScreenGui "HorizonInventoryMotion" (ScreenInsets None, IgnoreGuiInset, DisplayOrder = inventory + 1) so it is not clipped at the notch/safe area.

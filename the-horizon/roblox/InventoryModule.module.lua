@@ -337,13 +337,25 @@ function Motion.new(gui, CONFIG, ITEMS, settings, getScale)
 	self.getScale = getScale
 	self.playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 	self.flyers = {}
+	local oldLayer = self.playerGui:FindFirstChild("HorizonInventoryMotion")
+	if oldLayer then
+		oldLayer:Destroy()
+	end
+	self.layerGui = new("ScreenGui", {
+		Name = "HorizonInventoryMotion",
+		ResetOnSpawn = false,
+		IgnoreGuiInset = true,
+		ScreenInsets = Enum.ScreenInsets.None,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+		DisplayOrder = gui.DisplayOrder + 1,
+	}, self.playerGui)
 	self.layer = new("Frame", {
 		Name = "Motion",
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		Active = false,
 		ZIndex = 100,
-	}, gui)
+	}, self.layerGui)
 
 	local coral = Color3.fromRGB(244, 164, 124)
 	self.pill = new("Frame", {
