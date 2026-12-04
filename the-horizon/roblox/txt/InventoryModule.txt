@@ -171,7 +171,21 @@ function Motion:land(entry, snap)
 	if entry.extra then
 		entry.extra:Cancel()
 	end
-	entry.holder:Destroy()
+	local holder = entry.holder
+	if snap then
+		holder:Destroy()
+	else
+		for _, child in ipairs(holder:GetChildren()) do
+			if child:IsA("ImageLabel") then
+				tween(child, 0.1, { ImageTransparency = 1 }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+			elseif child:IsA("TextLabel") then
+				tween(child, 0.1, { TextTransparency = 1, TextStrokeTransparency = 1 }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+			end
+		end
+		task.delay(0.1, function()
+			holder:Destroy()
+		end)
+	end
 	local index = table.find(self.flyers, entry)
 	if index then
 		table.remove(self.flyers, index)
@@ -394,6 +408,14 @@ function Motion:selectParts(ui, radius)
 		ZIndex = 0,
 	}, ui.Button)
 	new("UICorner", { CornerRadius = UDim.new(0, radius) }, fill)
+	new("UIGradient", {
+		Rotation = -90,
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.79),
+			NumberSequenceKeypoint.new(0.75, 1),
+			NumberSequenceKeypoint.new(1, 1),
+		}),
+	}, fill)
 	local ring = new("Frame", {
 		Name = "SelectRing",
 		Position = UDim2.fromOffset(1, 1),
@@ -411,10 +433,10 @@ function Motion:selectLook(ui, level, instant)
 	end
 	ui.Level = level
 	ui.Outlined = level > 0
-	local border = ui.Fill and ({ 1, 0.8, 0.65 })[level + 1] or ({ 0.88, 0.8 })[level + 1]
+	local border = ui.Fill and ({ 1, 0.8, 1 })[level + 1] or ({ 0.88, 0.8 })[level + 1]
 	local parts = { { ui.Border, { Transparency = border } } }
 	if ui.Fill then
-		table.insert(parts, { ui.Fill, { BackgroundTransparency = level == 2 and 0.84 or 1 } })
+		table.insert(parts, { ui.Fill, { BackgroundTransparency = level == 2 and 0 or 1 } })
 	end
 	for _, part in ipairs(parts) do
 		if instant then
