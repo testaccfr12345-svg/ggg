@@ -2019,6 +2019,49 @@ function Motion:station(d)
 		end
 	end
 
+	local CONFIG = self.CONFIG
+	local menu = new("ScreenGui", { Name = "HorizonTestMenu", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 9 }, self.playerGui)
+	local toggle = new("TextButton", {
+		Name = "Test",
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 16, 0.5, 0),
+		Size = UDim2.fromOffset(90, 36),
+		BackgroundColor3 = CONFIG.PanelColor,
+		BackgroundTransparency = 0.4,
+		BorderSizePixel = 0,
+		AutoButtonColor = false,
+		FontFace = Font.fromEnum(CONFIG.FontEnum),
+		TextColor3 = CONFIG.Text,
+		TextSize = 22,
+		Text = "Test",
+	}, menu)
+	new("UICorner", { CornerRadius = UDim.new(0, 8) }, toggle)
+	local list = new("Frame", {
+		Name = "TestList",
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 114, 0.5, 0),
+		Size = UDim2.fromOffset(3 * 146, 4 * 42),
+		BackgroundTransparency = 1,
+		Visible = false,
+	}, menu)
+	new("UIGridLayout", {
+		CellSize = UDim2.fromOffset(140, 36),
+		CellPadding = UDim2.fromOffset(6, 6),
+		FillDirection = Enum.FillDirection.Vertical,
+		FillDirectionMaxCells = 4,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+	}, list)
+	toggle.Activated:Connect(function()
+		list.Visible = not list.Visible
+	end)
+	list.ChildAdded:Connect(function(child)
+		if child:IsA("TextButton") then
+			child.Activated:Connect(function()
+				list.Visible = false
+			end)
+		end
+	end)
+
 	local host = new("BindableEvent", { Name = "Station" }, d.gui)
 	host.Event:Connect(function(cmd, a, b)
 		if cmd == "open" and type(a) == "table" and a.Panel then

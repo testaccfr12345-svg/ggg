@@ -247,16 +247,10 @@ takeAllButton.Activated:Connect(function()
 end)
 
 if SHOW_TEST_BUTTONS then
-	local testButtons = new("Frame", {
-		Name = "TestButtons",
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 16, 0.5, 0),
-		Size = UDim2.fromOffset(90, 78),
-		BackgroundTransparency = 1,
-	}, gui)
-	new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }, testButtons)
+	local testButtons = playerGui:WaitForChild("HorizonTestMenu"):WaitForChild("TestList")
 	local b = button(testButtons, {
 		Name = "CompostBin",
+		LayoutOrder = 7,
 		Size = UDim2.fromOffset(130, 36),
 		BackgroundColor3 = CONFIG.PanelColor,
 		BackgroundTransparency = 0.4,

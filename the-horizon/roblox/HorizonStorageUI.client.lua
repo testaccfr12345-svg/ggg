@@ -210,14 +210,7 @@ allButtons[2].Activated:Connect(function()
 end)
 
 if SHOW_TEST_BUTTONS then
-	local testButtons = new("Frame", {
-		Name = "TestButtons",
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 16, 0.5, 0),
-		Size = UDim2.fromOffset(90, 78),
-		BackgroundTransparency = 1,
-	}, gui)
-	new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }, testButtons)
+	local testButtons = playerGui:WaitForChild("HorizonTestMenu"):WaitForChild("TestList")
 	for order, kind in ipairs({ "Small", "Large" }) do
 		local b = button(testButtons, {
 			Name = kind,
@@ -227,7 +220,7 @@ if SHOW_TEST_BUTTONS then
 			BackgroundTransparency = 0.4,
 			TextXAlignment = Enum.TextXAlignment.Center,
 			TextSize = 22 / CONFIG.FontScale,
-			Text = kind,
+			Text = kind .. " Storage",
 		})
 		corner(b, 8)
 		b.Activated:Connect(function()

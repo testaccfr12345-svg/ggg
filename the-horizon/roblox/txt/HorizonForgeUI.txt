@@ -279,9 +279,6 @@ local function open(kind)
 	forge.Id = kind
 	refresh()
 	isOpen = true
-	if testButtons then
-		testButtons.Visible = false
-	end
 	ForgeHooks.OpenForge(kind)
 	host:Fire("open", {
 		Panel = panel,
@@ -316,9 +313,6 @@ changed.Event:Connect(function(kind, a, b, c, d, e)
 		end
 	elseif kind == "closed" then
 		isOpen = false
-		if testButtons then
-			testButtons.Visible = true
-		end
 		refreshState()
 	end
 end)
@@ -351,16 +345,10 @@ fireButton.Activated:Connect(function()
 end)
 
 if SHOW_TEST_BUTTONS then
-	testButtons = new("Frame", {
-		Name = "TestButtons",
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 16, 0.5, 0),
-		Size = UDim2.fromOffset(90, 78),
-		BackgroundTransparency = 1,
-	}, gui)
-	new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }, testButtons)
+	testButtons = playerGui:WaitForChild("HorizonTestMenu"):WaitForChild("TestList")
 	local b = button(testButtons, {
 		Name = "Forge",
+		LayoutOrder = 3,
 		Size = UDim2.fromOffset(90, 36),
 		BackgroundColor3 = CONFIG.PanelColor,
 		BackgroundTransparency = 0.4,
