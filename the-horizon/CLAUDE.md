@@ -350,3 +350,19 @@ The user's target is her reference screenshot (older design iteration), "just li
 - **Screenshots come from an iPhone 11** (896x414 pt, notch): HUDs using DeviceSafeInsets sit further in from the edges there (side safe inset ~48pt), so they don't look tight to the corner. The user also tests on an iPhone 8+ (no notch, no side inset). Judge positions with that in mind.
 - **Match the approved preview closely.** Don't restyle things they didn't ask about.
 - **Keep their existing names, assets and structure** (see the overview's rules section).
+
+## Icon PNG rules (user's rules, follow exactly)
+1. 512x512 PNG, transparent background. The icon is pure WHITE (255,255,255); Roblox tints it with ImageColor3.
+   EVERY pixel is white, including transparent ones (RGB 255,255,255 alpha 0), else Roblox shows a dark fringe.
+   Take only the alpha (shape) from the render and put it on a fully white image.
+2. Draw as an SVG (24x24 viewBox like Lucide), render at 512 with Playwright (transparent background);
+   or draw 8x (4096) and shrink with LANCZOS. Never draw small and scale up. Line icons: round caps/joins,
+   stroke ~2-2.4 in the 24 viewBox. Centered, ~4% even margin, symmetric when the shape should be.
+3. If the user sends a picture of the icon, MEASURE it (thickness, sizes, positions) and copy it. Don't redesign.
+   If they send an icon image, cut the shape out and clean it (white, alpha only, centered, 512).
+4. Before sending make a preview: big + real size (~32px), on dark and on yellow (233,185,73), tinted cream
+   (237,232,220) and dark (27,26,20). Check blur, black edges, crooked parts, gaps, thickness.
+   Send the PNG + preview; the user uploads it and sends the asset ID.
+5. Colours: cream 237,232,220; yellow 233,185,73; dark 27,26,20. Icons on dark panels tinted cream, on yellow buttons dark.
+Drop icon: design/drop_icon/drop.svg + drop.png (measured from the user's mock). Script: CONFIG.DropIcon (empty until the ID),
+`Motion:dropTag(on)` shows icon + "Drop" above the drag ghost while h.world (dragging outside the UI), fades 0.12.

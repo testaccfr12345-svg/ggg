@@ -592,6 +592,7 @@ function Motion:dropTag(on)
 			Size = UDim2.fromOffset(24, 24),
 			BackgroundTransparency = 1,
 			Image = icon,
+			ImageColor3 = self.CONFIG.Text,
 			ImageTransparency = 1,
 			Visible = icon ~= "",
 			ZIndex = 112,
