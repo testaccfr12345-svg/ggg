@@ -1,14 +1,12 @@
-local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 local TextService = game:GetService("TextService")
-local StarterGui = game:GetService("StarterGui")
 local GuiService = game:GetService("GuiService")
 local Lighting = game:GetService("Lighting")
 
-local player = Players.LocalPlayer
-local playerGui = player:WaitForChild("PlayerGui")
+local playerGui = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+local K = {}
 
 local existing = playerGui:FindFirstChild("HorizonInventoryUI")
 if existing then
@@ -16,7 +14,7 @@ if existing then
 end
 
 pcall(function()
-	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
+	game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
 end)
 
 local CONFIG = {
@@ -112,29 +110,29 @@ local RECIPES = {
 		{ id = "cup_clean", mats = nil },
 	},
 }
-local CATEGORY_ORDER = { "Tools", "Resources", "Consumables" }
+K.CATEGORY_ORDER = { "Tools", "Resources", "Consumables" }
 
-local CRAFT_TIME = {
+K.CRAFT_TIME = {
 	stone_pickaxe = 4, stone_axe = 4, stone_spear = 3, wooden_club = 2.5, stone_sword = 5,
 	torch = 2, wooden_shield = 4, map = 3, compass = 3, rope = 1.5, nails = 1,
 }
 
-local HOLD_DELAY = 0.30
-local HOLD_FILL = 1.20
-local SLIDE_PX = 200
-local SLIDE_MIN = 8
-local SLIDE_MAX = 30
-local THROW_DELAY = 0.15
-local THROW_TIME = 0.45
-local TAP_GUARD = 0.25
-local FLY_TIME = 0.18
-local FLY_START = 1.12
-local DRAG_START_PX = 10
-local DRAG_SCALE = 1.15
-local DRAG_TOUCH_UP = 36
-local DROP_IN_TIME = 0.12
-local HOTBAR_COUNT = 8
-local CORAL = Color3.fromRGB(244, 164, 124)
+K.HOLD_DELAY = 0.30
+K.HOLD_FILL = 1.20
+K.SLIDE_PX = 200
+K.SLIDE_MIN = 8
+K.SLIDE_MAX = 30
+K.THROW_DELAY = 0.15
+K.THROW_TIME = 0.45
+K.TAP_GUARD = 0.25
+K.FLY_TIME = 0.18
+K.FLY_START = 1.12
+K.DRAG_START_PX = 10
+K.DRAG_SCALE = 1.15
+K.DRAG_TOUCH_UP = 36
+K.DROP_IN_TIME = 0.12
+K.HOTBAR_COUNT = 8
+K.CORAL = Color3.fromRGB(244, 164, 124)
 
 local bp = {}
 local hb = {}
@@ -312,7 +310,7 @@ local function slotsOf(area)
 end
 
 local function sizeOf(area)
-	return area == "bp" and CONFIG.BackpackSlots or area == "st" and CONFIG.Station.size or HOTBAR_COUNT
+	return area == "bp" and CONFIG.BackpackSlots or area == "st" and CONFIG.Station.size or K.HOTBAR_COUNT
 end
 
 local function countItem(id)
@@ -406,10 +404,10 @@ local gui = new("ScreenGui", {
 local craftSound = new("Sound", { Name = "CraftComplete", SoundId = CONFIG.CraftCompleteSound }, gui)
 
 local motion = require(script:WaitForChild("InventoryModule")).new(gui, CONFIG, ITEMS, {
-	FLY_TIME = FLY_TIME,
-	FLY_START = FLY_START,
-	DRAG_SCALE = DRAG_SCALE,
-	DRAG_TOUCH_UP = DRAG_TOUCH_UP,
+	FLY_TIME = K.FLY_TIME,
+	FLY_START = K.FLY_START,
+	DRAG_SCALE = K.DRAG_SCALE,
+	DRAG_TOUCH_UP = K.DRAG_TOUCH_UP,
 }, function()
 	local camera = workspace.CurrentCamera
 	local size = camera and camera.ViewportSize or Vector2.new(CONFIG.DesignWidth, CONFIG.DesignHeight)
@@ -441,17 +439,17 @@ local modal = textButton(gui, {
 local blur = Lighting:FindFirstChild("HorizonInventoryBlur") or new("BlurEffect", { Name = "HorizonInventoryBlur" }, Lighting)
 blur.Size = 0
 
-local INV_W, CRAFT_W, PANEL_GAP = 464, 640, 20
-local MENU_W, MENU_H = INV_W + PANEL_GAP + CRAFT_W, 560
-local INV_HOME, CRAFT_HOME = UDim2.fromOffset(0, 0), UDim2.fromOffset(INV_W + PANEL_GAP, 0)
+K.INV_W, K.CRAFT_W, K.PANEL_GAP = 464, 640, 20
+K.MENU_W, K.MENU_H = K.INV_W + K.PANEL_GAP + K.CRAFT_W, 560
+K.INV_HOME, K.CRAFT_HOME = UDim2.fromOffset(0, 0), UDim2.fromOffset(K.INV_W + K.PANEL_GAP, 0)
 local stretch = 1
-local INV_EXTRA_H = 3
+K.INV_EXTRA_H = 3
 local dashesBuilt = false
 local canvas = new("Frame", {
 	Name = "Menu",
 	AnchorPoint = Vector2.new(0.5, 0.5),
 	Position = UDim2.fromScale(0.5, 0.5),
-	Size = UDim2.fromOffset(MENU_W, MENU_H),
+	Size = UDim2.fromOffset(K.MENU_W, K.MENU_H),
 	BackgroundTransparency = 1,
 }, gui)
 local canvasScale = new("UIScale", {}, canvas)
@@ -485,7 +483,7 @@ local usedLabel = text(invPanel, {
 })
 text(invPanel, { Position = UDim2.fromOffset(20, 63), Size = UDim2.fromOffset(200, 24), Text = "Equipment", TextSize = 28 / CONFIG.FontScale, TextTransparency = 0.3 })
 
-local EQUIP_LAYOUT = {
+K.EQUIP_LAYOUT = {
 	Helmet = { 47, 30, 57, 25 },
 	Chest = { 42, 26, 57, 24 },
 	Legs = { 42, 27, 55, 24 },
@@ -494,7 +492,7 @@ local EQUIP_LAYOUT = {
 }
 local equipSlots = {}
 for index, slotName in ipairs({ "Helmet", "Chest", "Legs", "Boots", "Gloves" }) do
-	local layout = EQUIP_LAYOUT[slotName]
+	local layout = K.EQUIP_LAYOUT[slotName]
 	local faded = nil
 	local slot = textButton(invPanel, {
 		Name = slotName .. "Slot",
@@ -554,7 +552,7 @@ local function setBar(bar, kind, fraction)
 		return
 	end
 	bar.Track.Visible = true
-	bar.Fill.BackgroundColor3 = kind == "throw" and CORAL or CONFIG.Accent
+	bar.Fill.BackgroundColor3 = kind == "throw" and K.CORAL or CONFIG.Accent
 	bar.Fill.Size = UDim2.fromScale(math.clamp(fraction, 0, 1), 1)
 end
 
@@ -572,18 +570,18 @@ local function makeSlotHolder(parent, name, props)
 end
 
 local backpackSlots = {}
-local BACKPACK_SLOT_H = (560 - 208 - 3 * 8) / 4
+K.BACKPACK_SLOT_H = (560 - 208 - 3 * 8) / 4
 for index = 1, CONFIG.BackpackSlots do
 	local column = (index - 1) % 6
 	local row = math.floor((index - 1) / 6)
 	local holder, slot = makeSlotHolder(invPanel, "Slot" .. index, {
-		Position = UDim2.new(column / 6, 20 - column * 16 / 3, 0, 208 + row * (BACKPACK_SLOT_H + 8)),
-		Size = UDim2.new(1 / 6, -40 / 3, 0, BACKPACK_SLOT_H),
+		Position = UDim2.new(column / 6, 20 - column * 16 / 3, 0, 208 + row * (K.BACKPACK_SLOT_H + 8)),
+		Size = UDim2.new(1 / 6, -40 / 3, 0, K.BACKPACK_SLOT_H),
 	})
 	backpackSlots[index] = motion:slotParts(holder, slot, { itemIcon = itemIcon, text = text, makeBar = makeBar })
 end
 
-local craftPanel = panel(panels, "CraftingPanel", INV_W + PANEL_GAP, 0, CRAFT_W, 560)
+local craftPanel = panel(panels, "CraftingPanel", K.INV_W + K.PANEL_GAP, 0, K.CRAFT_W, 560)
 craftPanel.Active = true
 text(craftPanel, { Position = UDim2.fromOffset(19, 7), Size = UDim2.fromOffset(200, 36), Text = "Crafting", TextSize = 30 })
 
@@ -612,8 +610,8 @@ do
 	local tabTextSize = 30 / CONFIG.FontScale
 	local tabHeight = 40
 	local right = -59 - 8
-	for index = #CATEGORY_ORDER, 1, -1 do
-		local name = CATEGORY_ORDER[index]
+	for index = #K.CATEGORY_ORDER, 1, -1 do
+		local name = K.CATEGORY_ORDER[index]
 		local width = math.ceil(textWidth(name, tabTextSize)) + 30
 		right -= width
 		local tab = textButton(craftPanel, {
@@ -639,7 +637,7 @@ local stripFade = new("CanvasGroup", {
 	BackgroundTransparency = 1,
 	BorderSizePixel = 0,
 }, craftPanel)
-for _, category in ipairs(CATEGORY_ORDER) do
+for _, category in ipairs(K.CATEGORY_ORDER) do
 	local strip = new("ScrollingFrame", {
 		Name = "ItemStrip",
 		Size = UDim2.fromScale(1, 1),
@@ -665,7 +663,7 @@ motion:edgeFade(stripFade, strips, function()
 end)
 
 local recipeTiles = {}
-for _, category in ipairs(CATEGORY_ORDER) do
+for _, category in ipairs(K.CATEGORY_ORDER) do
 	for order, recipe in ipairs(RECIPES[category]) do
 		local tile = textButton(strips[category], {
 			Name = recipe.id,
@@ -849,32 +847,32 @@ local craftButton = textButton(right, {
 })
 corner(craftButton, 12)
 
-local HOTBAR_SLOT, HOTBAR_GAP = 62, 6
-local BAG_SLOT = HOTBAR_SLOT * 0.8
-local HOTBAR_W = 8 * HOTBAR_SLOT + 8 * HOTBAR_GAP + BAG_SLOT
+K.HOTBAR_SLOT, K.HOTBAR_GAP = 62, 6
+K.BAG_SLOT = K.HOTBAR_SLOT * 0.8
+K.HOTBAR_W = 8 * K.HOTBAR_SLOT + 8 * K.HOTBAR_GAP + K.BAG_SLOT
 
 local hotbarGroup = new("Frame", {
 	Name = "HotbarGroup",
 	AnchorPoint = Vector2.new(0.5, 1),
 	Position = UDim2.new(0.5, 0, 1, -9),
-	Size = UDim2.fromOffset(HOTBAR_W, HOTBAR_SLOT),
+	Size = UDim2.fromOffset(K.HOTBAR_W, K.HOTBAR_SLOT),
 	BackgroundTransparency = 1,
 }, gui)
 local hotbarScale = new("UIScale", {}, hotbarGroup)
 
 local hotbar = new("Frame", {
 	Name = "Hotbar",
-	Size = UDim2.fromOffset(HOTBAR_W, HOTBAR_SLOT),
+	Size = UDim2.fromOffset(K.HOTBAR_W, K.HOTBAR_SLOT),
 	BackgroundTransparency = 1,
 	BorderSizePixel = 0,
 }, hotbarGroup)
 
 local function hotbarBox(parent, name, index, size)
-	size = size or HOTBAR_SLOT
+	size = size or K.HOTBAR_SLOT
 	local box = textButton(parent, {
 		Name = name,
 		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, (index - 1) * (HOTBAR_SLOT + HOTBAR_GAP), 0.5, 0),
+		Position = UDim2.new(0, (index - 1) * (K.HOTBAR_SLOT + K.HOTBAR_GAP), 0.5, 0),
 		Size = UDim2.fromOffset(size, size),
 		BackgroundColor3 = CONFIG.PanelColor,
 		BackgroundTransparency = 0.45,
@@ -884,11 +882,11 @@ local function hotbarBox(parent, name, index, size)
 end
 
 local hotbarSlots = {}
-for index = 1, HOTBAR_COUNT do
+for index = 1, K.HOTBAR_COUNT do
 	local holder, slot = makeSlotHolder(hotbar, "Hotbar" .. index, {
 		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, (index - 1) * (HOTBAR_SLOT + HOTBAR_GAP), 0.5, 0),
-		Size = UDim2.fromOffset(HOTBAR_SLOT, HOTBAR_SLOT),
+		Position = UDim2.new(0, (index - 1) * (K.HOTBAR_SLOT + K.HOTBAR_GAP), 0.5, 0),
+		Size = UDim2.fromOffset(K.HOTBAR_SLOT, K.HOTBAR_SLOT),
 	})
 	slot.BackgroundColor3 = CONFIG.PanelColor
 	slot.BackgroundTransparency = 0.45
@@ -896,7 +894,7 @@ for index = 1, HOTBAR_COUNT do
 	local ring = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, slot)
 	corner(ring, 4)
 	local outline = stroke(ring, CONFIG.Accent, 2, 1)
-	local icon = itemIcon(slot, 48 * HOTBAR_SLOT / 72, UDim2.fromScale(0.5, 0.5))
+	local icon = itemIcon(slot, 48 * K.HOTBAR_SLOT / 72, UDim2.fromScale(0.5, 0.5))
 	local count = text(slot, {
 		AnchorPoint = Vector2.new(1, 1),
 		Position = UDim2.new(1, -5, 1, -3),
@@ -912,13 +910,13 @@ for index = 1, HOTBAR_COUNT do
 end
 
 local keyboard = UserInputService.KeyboardEnabled
-local openButton = hotbarBox(hotbarGroup, "OpenInventory", 9, BAG_SLOT)
+local openButton = hotbarBox(hotbarGroup, "OpenInventory", 9, K.BAG_SLOT)
 do
 	new("ImageLabel", {
 		Name = "BagIcon",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(BAG_SLOT * 0.58, BAG_SLOT * 0.58),
+		Size = UDim2.fromOffset(K.BAG_SLOT * 0.58, K.BAG_SLOT * 0.58),
 		BackgroundTransparency = 1,
 		Image = CONFIG.BagIcon,
 		ScaleType = Enum.ScaleType.Fit,
@@ -1007,18 +1005,18 @@ local function applyStretch(k)
 	dashesBuilt = true
 	stretch = k
 	local st = CONFIG.Station and CONFIG.Station.def
-	local invW = INV_W * k
-	local craftW = (st and INV_W or CRAFT_W) * k
-	MENU_W = invW + PANEL_GAP + craftW
-	CRAFT_HOME = UDim2.fromOffset(invW + PANEL_GAP, 0)
-	canvas.Size = UDim2.fromOffset(MENU_W, MENU_H)
-	invPanel.Size = UDim2.fromOffset(invW - 1, MENU_H + INV_EXTRA_H)
-	craftPanel.Size = UDim2.fromOffset(craftW, MENU_H)
-	invPanel.Position = INV_HOME
-	craftPanel.Position = CRAFT_HOME
+	local invW = K.INV_W * k
+	local craftW = (st and K.INV_W or K.CRAFT_W) * k
+	K.MENU_W = invW + K.PANEL_GAP + craftW
+	K.CRAFT_HOME = UDim2.fromOffset(invW + K.PANEL_GAP, 0)
+	canvas.Size = UDim2.fromOffset(K.MENU_W, K.MENU_H)
+	invPanel.Size = UDim2.fromOffset(invW - 1, K.MENU_H + K.INV_EXTRA_H)
+	craftPanel.Size = UDim2.fromOffset(craftW, K.MENU_H)
+	invPanel.Position = K.INV_HOME
+	craftPanel.Position = K.CRAFT_HOME
 	if st then
-		st.Panel.Size = UDim2.fromOffset(craftW - 1, MENU_H + INV_EXTRA_H)
-		st.Panel.Position = CRAFT_HOME
+		st.Panel.Size = UDim2.fromOffset(craftW - 1, K.MENU_H + K.INV_EXTRA_H)
+		st.Panel.Position = K.CRAFT_HOME
 	end
 	for _, tile in pairs(recipeTiles) do
 		tile.Button.Size = UDim2.fromOffset(90 * k, 100)
@@ -1053,7 +1051,7 @@ local function updateScale()
 	hotbarScale.Scale = hb
 	hotNameScale.Scale = hb
 	hotbarGroup.Position = UDim2.new(0.5, 0, 1, -9 * hb)
-	hotName.Position = UDim2.new(0.5, 0, 1, -(16 + HOTBAR_SLOT) * hb)
+	hotName.Position = UDim2.new(0.5, 0, 1, -(16 + K.HOTBAR_SLOT) * hb)
 
 	progressHome = UDim2.new(1, -12 * sc, 0, 12 * sc)
 	progressAway = UDim2.new(1, 12 * sc, 0, 12 * sc)
@@ -1061,12 +1059,12 @@ local function updateScale()
 
 	local gap = 8 * sc
 	local top = math.max(topInset, 48 * sc) + 2 * sc
-	local bottom = viewport.Y - (14 + HOTBAR_SLOT) * hb - (28 + INV_EXTRA_H) * sc
+	local bottom = viewport.Y - (14 + K.HOTBAR_SLOT) * hb - (28 + K.INV_EXTRA_H) * sc
 	local availH = math.max(100, bottom - top)
 	local availW = viewport.X - gap * 2
-	local fitH = math.min(sc, availH / MENU_H)
-	applyStretch(math.clamp((viewport.X * CONFIG.MenuWidthFraction / fitH - PANEL_GAP) / (INV_W + (CONFIG.Station and CONFIG.Station.def and INV_W or CRAFT_W)), 1, CONFIG.MaxWidthStretch))
-	local menuScale = math.min(fitH, availW / MENU_W)
+	local fitH = math.min(sc, availH / K.MENU_H)
+	applyStretch(math.clamp((viewport.X * CONFIG.MenuWidthFraction / fitH - K.PANEL_GAP) / (K.INV_W + (CONFIG.Station and CONFIG.Station.def and K.INV_W or K.CRAFT_W)), 1, CONFIG.MaxWidthStretch))
+	local menuScale = math.min(fitH, availW / K.MENU_W)
 	canvasScale.Scale = menuScale
 	canvas.Position = UDim2.fromOffset(viewport.X / 2, top + availH / 2)
 end
@@ -1401,7 +1399,7 @@ local function requestCraft(recipe, amount)
 	else
 		table.insert(queue, {
 			id = recipe.id,
-			dur = CRAFT_TIME[recipe.id] or 3,
+			dur = K.CRAFT_TIME[recipe.id] or 3,
 			mats = recipe.mats,
 			count = amount,
 			total = amount,
@@ -1501,10 +1499,10 @@ local function setOpen(open)
 		updateScale()
 		refreshSlots()
 		refreshCrafting()
-		invPanel.Position = INV_HOME
-		craftPanel.Position = CRAFT_HOME
+		invPanel.Position = K.INV_HOME
+		craftPanel.Position = K.CRAFT_HOME
 		if motion.st.def then
-			motion.st.def.Panel.Position = CRAFT_HOME
+			motion.st.def.Panel.Position = K.CRAFT_HOME
 		end
 		startFade()
 		fadeValue.Value = 0
@@ -1671,7 +1669,7 @@ local function flyInto(id, fromAbs, ui, picture, hide, fromGhost)
 		end
 	end
 	if fromGhost then
-		motion:ghostTo(centerOf(picture), picture.AbsoluteSize, DROP_IN_TIME, land)
+		motion:ghostTo(centerOf(picture), picture.AbsoluteSize, K.DROP_IN_TIME, land)
 	else
 		motion:fly(id, fromAbs, centerOf(picture), picture.AbsoluteSize, land)
 	end
@@ -1907,7 +1905,7 @@ local function finishDrag(h)
 		end
 	end
 	pick = nil
-	motion:ghostTo(centerOf(srcUi.Icon.Image), srcUi.Icon.Image.AbsoluteSize, FLY_TIME, nil)
+	motion:ghostTo(centerOf(srcUi.Icon.Image), srcUi.Icon.Image.AbsoluteSize, K.FLY_TIME, nil)
 	refreshSlots()
 end
 
@@ -1969,7 +1967,7 @@ local function holdMoved(position)
 	end
 	local delta = position - h.start
 	if not h.shown then
-		if delta.Magnitude > DRAG_START_PX then
+		if delta.Magnitude > K.DRAG_START_PX then
 			local entry = slotsOf(h.area)[h.i]
 			if isOpen and entry and not motion.st.swipe(h, delta) then
 				motion.st.lock(h)
@@ -1989,7 +1987,7 @@ local function holdMoved(position)
 		h.slideAmount = h.amount
 	end
 	if h.mode == "slide" then
-		local perItem = math.clamp(SLIDE_PX / h.total, SLIDE_MIN, SLIDE_MAX)
+		local perItem = math.clamp(K.SLIDE_PX / h.total, K.SLIDE_MIN, K.SLIDE_MAX)
 		local moved = (position.X - h.slideX) / math.max(designScale(h.area), 0.01) / perItem
 		local steps = moved >= 0 and math.floor(moved) or math.ceil(moved)
 		local amount = math.clamp(h.slideAmount + steps, 1, h.total)
@@ -2013,12 +2011,12 @@ local function endPress()
 		return
 	end
 	if h.drag then
-		tapGuardUntil = now + TAP_GUARD
+		tapGuardUntil = now + K.TAP_GUARD
 		finishDrag(h)
 		return
 	end
 	if h.done or h.shown then
-		tapGuardUntil = now + TAP_GUARD
+		tapGuardUntil = now + K.TAP_GUARD
 		if not h.done and h.kind == "pick" then
 			pick = { area = h.area, i = h.i, n = h.amount < h.total and h.amount or nil }
 		end
@@ -2046,7 +2044,7 @@ local function updateHold()
 	local now = os.clock()
 	if h.kind == "pick" then
 		if not h.shown then
-			if now - h.t0 >= HOLD_DELAY then
+			if now - h.t0 >= K.HOLD_DELAY then
 				h.shown = true
 				motion.st.lock(h)
 				h.mode = "auto"
@@ -2055,7 +2053,7 @@ local function updateHold()
 				refreshSlots()
 			end
 		elseif h.mode == "auto" and h.amount < h.total then
-			local step = math.clamp(HOLD_FILL / h.total, 0.06, 0.25)
+			local step = math.clamp(K.HOLD_FILL / h.total, 0.06, 0.25)
 			local changed = false
 			while h.amount < h.total and now - h.stepAt >= step do
 				h.amount += 1
@@ -2068,9 +2066,9 @@ local function updateHold()
 		end
 	elseif h.kind == "throw" then
 		local elapsed = now - h.t0
-		if elapsed >= THROW_DELAY then
+		if elapsed >= K.THROW_DELAY then
 			h.shown = true
-			h.progress = math.clamp((elapsed - THROW_DELAY) / THROW_TIME, 0, 1)
+			h.progress = math.clamp((elapsed - K.THROW_DELAY) / K.THROW_TIME, 0, 1)
 			renderSlot(hotbarSlots[h.i], "hb", h.i)
 			if h.progress >= 1 then
 				h.done = true
