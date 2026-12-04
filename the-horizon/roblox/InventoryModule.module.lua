@@ -1667,7 +1667,10 @@ function Motion:station(d)
 	end
 
 	function S.open(def)
-		if S.def and S.def ~= def then
+		if S.def then
+			if S.def.Changed ~= def.Changed then
+				fire("closed")
+			end
 			S.detach()
 		end
 		for id, item in pairs(def.ItemDefs or {}) do
