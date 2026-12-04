@@ -89,7 +89,7 @@ local function buildConfirm(o)
 	api.close = close
 	local sub = label(card, { Name = "Sub", Position = UDim2.fromOffset(20, 72), Size = UDim2.fromOffset(W - 140, 24), TextSize = 18, TextTransparency = 0.3 })
 	local count = label(card, { Name = "Count", Position = UDim2.fromOffset(W - 140, 72), Size = UDim2.fromOffset(120, 24), TextSize = 18, TextTransparency = 0.3, TextXAlignment = Enum.TextXAlignment.Right })
-	local rowGroup = make("CanvasGroup", {
+	local rowGroup = make("Frame", {
 		Name = "ItemsFade",
 		Position = UDim2.fromOffset(20, 107),
 		Size = UDim2.fromOffset(W - 40, 72),
@@ -949,62 +949,63 @@ function Motion:edgeFade(group, strips, isShown)
 	task.defer(update)
 end
 
+local FADE_CLASSES = { TextLabel = true, TextButton = true, ImageLabel = true, ImageButton = true, Frame = true }
+function Motion.paintEdgeFade(root, vertical, A, B, ramp)
+	local start = vertical and root.AbsolutePosition.Y or root.AbsolutePosition.X
+	local window = vertical and root.AbsoluteWindowSize.Y or root.AbsoluteWindowSize.X
+	if window <= 0 then
+		return
+	end
+	local function g(t)
+		t = math.clamp(t, 0, 1)
+		if t < ramp then
+			return A * (1 - t / ramp)
+		elseif t > 1 - ramp then
+			return B * (t - (1 - ramp)) / ramp
+		end
+		return 0
+	end
+	for _, object in ipairs(root:GetDescendants()) do
+		if FADE_CLASSES[object.ClassName] and not (object.ClassName == "Frame" and object.BackgroundTransparency >= 1) then
+			local own = object:FindFirstChildOfClass("UIGradient")
+			if not own or own.Name == "EdgeFade" then
+				local a = vertical and object.AbsolutePosition.Y or object.AbsolutePosition.X
+				local w = vertical and object.AbsoluteSize.Y or object.AbsoluteSize.X
+				local ta, tb = (a - start) / window, (a + w - start) / window
+				if (A == 0 or ta >= ramp) and (B == 0 or tb <= 1 - ramp) or w <= 0 then
+					if own then
+						own:Destroy()
+					end
+				else
+					local points = { 0, 1 }
+					for _, edge in ipairs({ 0, ramp, 1 - ramp, 1 }) do
+						local u = (edge - ta) / (tb - ta)
+						if u > 0.001 and u < 0.999 then
+							table.insert(points, u)
+						end
+					end
+					table.sort(points)
+					local keys = {}
+					for _, u in ipairs(points) do
+						table.insert(keys, NumberSequenceKeypoint.new(u, g(ta + (tb - ta) * u)))
+					end
+					if not own then
+						own = new("UIGradient", { Name = "EdgeFade", Rotation = vertical and 90 or 0 }, object)
+					end
+					own.Transparency = NumberSequence.new(keys)
+				end
+			end
+		end
+	end
+end
+
 function Motion:edgeFadeItems(strips, isShown)
 	local holder = new("Folder", { Name = "EdgeFadeValues" }, nil)
 	local leftEdge = new("NumberValue", { Value = 0 }, holder)
 	local rightEdge = new("NumberValue", { Value = 0 }, holder)
-	local FADES = { TextLabel = true, TextButton = true, ImageLabel = true, ImageButton = true, Frame = true }
 	local queued = false
 	local function paint(strip)
-		local left = strip.AbsolutePosition.X
-		local width = strip.AbsoluteSize.X
-		if width <= 0 then
-			return
-		end
-		local L, R = leftEdge.Value, rightEdge.Value
-		local function g(t)
-			t = math.clamp(t, 0, 1)
-			if t < 0.22 then
-				return L * (1 - t / 0.22)
-			elseif t > 0.78 then
-				return R * (t - 0.78) / 0.22
-			end
-			return 0
-		end
-		for _, object in ipairs(strip:GetDescendants()) do
-			if FADES[object.ClassName] and object.Visible and not (object.ClassName == "Frame" and object.BackgroundTransparency >= 1) then
-				local own = object:FindFirstChildOfClass("UIGradient")
-				if not own or own.Name == "EdgeFade" then
-					local a = object.AbsolutePosition.X
-					local w = object.AbsoluteSize.X
-					local ta, tb = (a - left) / width, (a + w - left) / width
-					local plain = (L == 0 or ta >= 0.22) and (R == 0 or tb <= 0.78)
-					if plain then
-						if own then
-							own:Destroy()
-						end
-					elseif w > 0 then
-						local points = { 0 }
-						for _, edge in ipairs({ 0, 0.22, 0.78, 1 }) do
-							local u = (edge - ta) / (tb - ta)
-							if u > 0.001 and u < 0.999 then
-								table.insert(points, u)
-							end
-						end
-						table.insert(points, 1)
-						table.sort(points)
-						local keys = {}
-						for _, u in ipairs(points) do
-							table.insert(keys, NumberSequenceKeypoint.new(u, g(ta + (tb - ta) * u)))
-						end
-						if not own then
-							own = new("UIGradient", { Name = "EdgeFade" }, object)
-						end
-						own.Transparency = NumberSequence.new(keys)
-					end
-				end
-			end
-		end
+		Motion.paintEdgeFade(strip, false, leftEdge.Value, rightEdge.Value, 0.22)
 	end
 	local function draw()
 		queued = false
@@ -1462,7 +1463,7 @@ function Motion:confirm(d)
 		danger = Color3.fromRGB(196, 85, 63),
 	})
 	local scale = new("UIScale", {}, box.card)
-	self:edgeFade(box.rowGroup, { box.row }, function()
+	self:edgeFadeItems({ box.row }, function()
 		return box.card.Visible
 	end)
 	local area = nil
@@ -1709,8 +1710,7 @@ function Motion:station(d)
 	local S = { items = {}, size = 0, slots = {}, def = nil, side = 60 }
 	self.st = S
 	self.CONFIG.Station = S
-	local group = new("CanvasGroup", { Name = "StationFade", BackgroundTransparency = 1, BorderSizePixel = 0 }, nil)
-	local gradient = new("UIGradient", { Rotation = 90 }, group)
+	local group = new("Frame", { Name = "StationFade", BackgroundTransparency = 1, BorderSizePixel = 0 }, nil)
 	local scroll = new("ScrollingFrame", {
 		Name = "StationGrid",
 		Size = UDim2.fromScale(1, 1),
@@ -1726,16 +1726,10 @@ function Motion:station(d)
 	local topEdge = new("NumberValue", { Value = 0 }, group)
 	local bottomEdge = new("NumberValue", { Value = 0 }, group)
 	local function draw()
-		gradient.Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, topEdge.Value),
-			NumberSequenceKeypoint.new(0.18, 0),
-			NumberSequenceKeypoint.new(0.82, 0),
-			NumberSequenceKeypoint.new(1, bottomEdge.Value),
-		})
+		Motion.paintEdgeFade(scroll, true, topEdge.Value, bottomEdge.Value, 0.18)
 	end
 	topEdge.Changed:Connect(draw)
 	bottomEdge.Changed:Connect(draw)
-	draw()
 	local edgeState = {}
 	local shown = {}
 	local function applyEdges()
@@ -1762,6 +1756,7 @@ function Motion:station(d)
 	local queued = false
 	function S.edges()
 		applyEdges()
+		draw()
 		if queued then
 			return
 		end
@@ -1769,6 +1764,7 @@ function Motion:station(d)
 		task.defer(function()
 			queued = false
 			applyEdges()
+			draw()
 		end)
 	end
 	for _, property in ipairs({ "CanvasPosition", "AbsoluteCanvasSize", "AbsoluteWindowSize", "AbsolutePosition" }) do
@@ -2204,6 +2200,7 @@ function Motion:station(d)
 				render(ui, "st", i)
 			end
 		end
+		draw()
 	end
 
 	function S.closed()

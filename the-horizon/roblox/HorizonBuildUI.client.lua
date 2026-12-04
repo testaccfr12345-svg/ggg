@@ -541,14 +541,13 @@ local function layoutTabs(panelWidth)
 end
 
 local TILE_W, TILE_GAP, EDGE_FADE = 100, 7, 0.22
-local stripFade = new("CanvasGroup", {
+local stripFade = new("Frame", {
 	Name = "StripFade",
 	Position = UDim2.fromOffset(20, 73),
 	Size = UDim2.new(1, -40, 0, 100),
 	BackgroundTransparency = 1,
 	BorderSizePixel = 0,
 }, menu)
-local stripGradient = new("UIGradient", {}, stripFade)
 
 local strips = {}
 local tiles = {}
@@ -1489,12 +1488,56 @@ end
 local leftEdge = new("NumberValue", { Value = 0 }, stripFade)
 local rightEdge = new("NumberValue", { Value = 0 }, stripFade)
 local function drawEdges()
-	stripGradient.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, leftEdge.Value),
-		NumberSequenceKeypoint.new(EDGE_FADE, 0),
-		NumberSequenceKeypoint.new(1 - EDGE_FADE, 0),
-		NumberSequenceKeypoint.new(1, rightEdge.Value),
-	})
+	local strip = strips[state.tab]
+	if not strip then
+		return
+	end
+	local A, B = leftEdge.Value, rightEdge.Value
+	local start, window = strip.AbsolutePosition.X, strip.AbsoluteWindowSize.X
+	if window <= 0 then
+		return
+	end
+	local function g(t)
+		t = math.clamp(t, 0, 1)
+		if t < EDGE_FADE then
+			return A * (1 - t / EDGE_FADE)
+		elseif t > 1 - EDGE_FADE then
+			return B * (t - (1 - EDGE_FADE)) / EDGE_FADE
+		end
+		return 0
+	end
+	for _, object in ipairs(strip:GetDescendants()) do
+		local kind = object.ClassName
+		if (kind == "TextLabel" or kind == "TextButton" or kind == "ImageLabel" or kind == "ImageButton" or (kind == "Frame" and object.BackgroundTransparency < 1)) then
+			local own = object:FindFirstChildOfClass("UIGradient")
+			if not own or own.Name == "EdgeFade" then
+				local a, w = object.AbsolutePosition.X, object.AbsoluteSize.X
+				local ta, tb = (a - start) / window, (a + w - start) / window
+				if (A == 0 or ta >= EDGE_FADE) and (B == 0 or tb <= 1 - EDGE_FADE) or w <= 0 then
+					if own then
+						own:Destroy()
+					end
+				else
+					local points = { 0, 1 }
+					for _, edge in ipairs({ 0, EDGE_FADE, 1 - EDGE_FADE, 1 }) do
+						local u = (edge - ta) / (tb - ta)
+						if u > 0.001 and u < 0.999 then
+							table.insert(points, u)
+						end
+					end
+					table.sort(points)
+					local keys = {}
+					for _, u in ipairs(points) do
+						table.insert(keys, NumberSequenceKeypoint.new(u, g(ta + (tb - ta) * u)))
+					end
+					if not own then
+						own = new("UIGradient", { Name = "EdgeFade" }, object)
+					end
+					own.Transparency = NumberSequence.new(keys)
+				end
+			end
+		end
+	end
 end
 leftEdge.Changed:Connect(drawEdges)
 rightEdge.Changed:Connect(drawEdges)
@@ -1537,6 +1580,7 @@ local function applyStripFade()
 	local left = first.AbsolutePosition.X < stripLeft - 1
 	local right = last.AbsolutePosition.X + last.AbsoluteSize.X > stripRight + 1
 	edgeTarget(left, right)
+	drawEdges()
 end
 
 local fadeQueued = false
@@ -1553,7 +1597,7 @@ local function updateStripFade()
 end
 
 for _, strip in pairs(strips) do
-	for _, property in ipairs({ "CanvasPosition", "AbsoluteCanvasSize", "AbsoluteWindowSize" }) do
+	for _, property in ipairs({ "CanvasPosition", "AbsoluteCanvasSize", "AbsoluteWindowSize", "AbsolutePosition" }) do
 		strip:GetPropertyChangedSignal(property):Connect(function()
 			if strip.Visible then
 				updateStripFade()

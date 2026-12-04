@@ -367,4 +367,7 @@ The user's target is her reference screenshot (older design iteration), "just li
 Drop icon: design/drop_icon/drop.svg + drop.png (measured from the user's mock). Script: CONFIG.DropIcon = rbxassetid://131337628852406,
 `Motion:dropTag(on)` shows icon + "Drop" above the drag ghost while h.world (dragging outside the UI), fades 0.12.
 Motion layer (drag ghost, flyers, toasts, drop tag, pill) lives in its own ScreenGui "HorizonInventoryMotion" (ScreenInsets None, IgnoreGuiInset, DisplayOrder = inventory + 1) so it is not clipped at the notch/safe area.
-Crafting strip edge fade no longer uses a CanvasGroup (it blurred the tile text): `Motion:edgeFadeItems(strips, isShown)` puts a horizontal "EdgeFade" UIGradient on each visible tile piece (skips objects that already have their own UIGradient, e.g. SelectFill) with the same 22% edge ramp. Confirm row, station grid and Build UI still use CanvasGroup fades.
+Crafting strip edge fade no longer uses a CanvasGroup (it blurred the tile text): `Motion:edgeFadeItems(strips, isShown)` puts a horizontal "EdgeFade" UIGradient on each visible tile piece (skips objects that already have their own UIGradient, e.g. SelectFill) with the same 22% edge ramp. Same for the confirm item row (edgeFadeItems), the station grid (vertical, `Motion.paintEdgeFade(scroll, true, top, bottom, 0.18)`, repainted in S.edges and S.refresh) and the Build UI strip (own copy in drawEdges). No CanvasGroup fades left.
+
+## Next session (user's list)
+Map, Crop Plot, Torch / Fuel, Raft / Boat, Player List (in progress), Loading Screen (on hold).
