@@ -74,16 +74,16 @@ local ITEMS = {
 	hide = { Name = "Hide", Image = "rbxassetid://137106848150031" },
 	cup_clean = { Name = "Clean Water Cup", Image = "rbxassetid://75855735142648", Desc = "Safe drinking water." },
 	cup_sea = { Name = "Seawater Cup", Image = "rbxassetid://94755334875949" },
-	stone_axe = { Name = "Stone Axe", Image = "rbxassetid://73396827796121", Desc = "Chops trees for wood." },
-	stone_pickaxe = { Name = "Stone Pickaxe", Image = "rbxassetid://103209016597189", Desc = "Mines stone from rocks." },
-	stone_spear = { Name = "Stone Spear", Image = "rbxassetid://131953404883594", Desc = "A long-reach thrusting weapon." },
-	wooden_club = { Name = "Wooden Club", Image = "rbxassetid://77142435102160", Desc = "A heavy, simple striking weapon." },
-	stone_sword = { Name = "Stone Sword", Image = "rbxassetid://99964958308218", Desc = "A basic slashing weapon." },
+	stone_axe = { Name = "Stone Axe", Image = "rbxassetid://73396827796121", Desc = "Chops trees for wood.", Durability = 100 },
+	stone_pickaxe = { Name = "Stone Pickaxe", Image = "rbxassetid://103209016597189", Desc = "Mines stone from rocks.", Durability = 100 },
+	stone_spear = { Name = "Stone Spear", Image = "rbxassetid://131953404883594", Desc = "A long-reach thrusting weapon.", Durability = 100 },
+	wooden_club = { Name = "Wooden Club", Image = "rbxassetid://77142435102160", Desc = "A heavy, simple striking weapon.", Durability = 100 },
+	stone_sword = { Name = "Stone Sword", Image = "rbxassetid://99964958308218", Desc = "A basic slashing weapon.", Durability = 100 },
 	torch = { Name = "Torch", Image = "rbxassetid://128672619441958", Desc = "Lights up the dark." },
-	bow = { Name = "Bow", Image = "rbxassetid://103839860687597", Desc = "A wooden bow for firing arrows." },
+	bow = { Name = "Bow", Image = "rbxassetid://103839860687597", Desc = "A wooden bow for firing arrows.", Durability = 100 },
 	stone_arrows = { Name = "Stone Arrows", Image = "rbxassetid://87510233891000", Desc = "Stone-tipped arrows for a bow." },
-	wooden_shield = { Name = "Wooden Shield", Image = "rbxassetid://104624286311499", Desc = "Blocks incoming attacks." },
-	building_hammer = { Name = "Building Hammer", Image = "rbxassetid://85234448517206", Desc = "A tool for planning and placing structures." },
+	wooden_shield = { Name = "Wooden Shield", Image = "rbxassetid://104624286311499", Desc = "Blocks incoming attacks.", Durability = 100 },
+	building_hammer = { Name = "Building Hammer", Image = "rbxassetid://85234448517206", Desc = "A tool for planning and placing structures.", Durability = 100 },
 	map = { Name = "Map", Image = "", Desc = "Shows the islands and where you are." },
 	compass = { Name = "Compass", Image = "", Desc = "Points the way while you explore." },
 }
@@ -110,6 +110,7 @@ do
 	for index, entry in ipairs(start) do
 		bp[index] = { id = entry[1], n = entry[2] }
 	end
+	bp[#start + 1] = { id = "stone_pickaxe", n = 1, d = 20 }
 end
 
 local STORAGES = {
@@ -256,17 +257,17 @@ local function sizeOf(area)
 	return area == "bp" and CONFIG.BackpackSlots or storage.Size
 end
 
-local function addItem(id, amount)
+local function addItem(id, amount, d)
 	for index = 1, CONFIG.BackpackSlots do
 		local entry = bp[index]
-		if entry and entry.id == id then
+		if entry and entry.id == id and not ITEMS[id].Durability then
 			entry.n += amount
 			return true
 		end
 	end
 	for index = 1, CONFIG.BackpackSlots do
 		if not bp[index] then
-			bp[index] = { id = id, n = amount }
+			bp[index] = { id = id, n = amount, d = d }
 			return true
 		end
 	end
@@ -377,10 +378,7 @@ for index, slotName in ipairs({ "Helmet", "Chest", "Legs", "Boots", "Gloves" }) 
 	corner(slot, 10)
 	local ring = new("Frame", { Position = UDim2.fromOffset(1, 1), Size = UDim2.new(1, -2, 1, -2), BackgroundTransparency = 1 }, slot)
 	corner(ring, 9)
-	stroke(ring, CONFIG.Text, 1, 0.88)
-	local hoverRing = new("Frame", { Position = UDim2.fromOffset(2, 2), Size = UDim2.new(1, -4, 1, -4), BackgroundTransparency = 1 }, slot)
-	corner(hoverRing, 8)
-	local hoverStroke = stroke(hoverRing, CONFIG.Accent, 2, 1)
+	local border = stroke(ring, CONFIG.Text, 1, 0.88)
 	local image = CONFIG.EquipmentIcons[slotName]
 	if image and image ~= "" then
 		faded = new("ImageLabel", {
@@ -394,7 +392,7 @@ for index, slotName in ipairs({ "Helmet", "Chest", "Legs", "Boots", "Gloves" }) 
 	end
 	local wornIcon = itemIcon(slot, layout[1], UDim2.new(0.5, 0, 0, layout[2]))
 	wornIcon.Set(nil)
-	equipSlots[slotName] = { Button = slot, Faded = faded, WornIcon = wornIcon, HoverStroke = hoverStroke }
+	equipSlots[slotName] = { Button = slot, Faded = faded, WornIcon = wornIcon, Border = border }
 	text(slot, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0.5, 0, 0, layout[3]),
@@ -501,6 +499,7 @@ for index = 1, CONFIG.BackpackSlots do
 	})
 	local bar = makeBar(slot)
 	backpackSlots[index] = { Holder = holder, Button = slot, Stroke = outline, Icon = icon, Count = count, Bar = bar }
+	motion:slotExtras(backpackSlots[index], 8)
 end
 
 local storagePanel = panel(panels, "StoragePanel", INV_W + PANEL_GAP, 0, STORAGE_W, 560)
@@ -581,6 +580,7 @@ for index = 1, math.max(CONFIG.SmallSlots, CONFIG.LargeSlots) do
 	})
 	local bar = makeBar(slot)
 	storageSlots[index] = { Holder = holder, Button = slot, Stroke = outline, Icon = icon, Count = count, Bar = bar }
+	motion:slotExtras(storageSlots[index], 8)
 end
 
 local takeAllButton = textButton(storagePanel, {
@@ -809,22 +809,6 @@ end
 watchCamera()
 local cameraWatch = workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(watchCamera)
 
-local function setOutline(ui, on, instant)
-	if ui.Outlined == on then
-		return
-	end
-	ui.Outlined = on
-	if ui.OutlineTween then
-		ui.OutlineTween:Cancel()
-		ui.OutlineTween = nil
-	end
-	if instant then
-		ui.Stroke.Transparency = on and 0 or 1
-	else
-		ui.OutlineTween = tween(ui.Stroke, CONFIG.SelectFade, { Transparency = on and 0 or 1 }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
-	end
-end
-
 local function validatePick()
 	if not pick then
 		return
@@ -882,9 +866,8 @@ local function renderSlot(ui, area, index)
 		setBar(ui.Bar, nil)
 	end
 	local hovered = hoverKey == area .. index
-	local outlined = picked or (holding and hold.kind == "pick") or hovered or (pc ~= nil and pc.marks[area .. index] == true)
-	setOutline(ui, outlined, hovered ~= (ui.Hovered or false) or snapOutlines)
-	ui.Hovered = hovered
+	motion:selectLook(ui, (picked or (holding and hold.kind == "pick")) and 2 or (hovered or (pc ~= nil and pc.marks[area .. index] == true)) and 1 or 0, snapOutlines)
+	motion:durability(ui, entry, hidden)
 end
 
 local function headerText()
@@ -925,7 +908,7 @@ local function refreshInventory()
 		if ui.Faded then
 			ui.Faded.Visible = item == nil or hidden
 		end
-		ui.HoverStroke.Transparency = hoverKey == "eq" .. slotName and 0 or 1
+		motion:selectLook(ui, hoverKey == "eq" .. slotName and 1 or 0)
 	end
 end
 
@@ -1280,6 +1263,9 @@ local function flyInto(id, fromAbs, ui, picture, hide, fromGhost)
 		ui.FrozenCount = nil
 		refreshSlots()
 		if not snap then
+			if hide and ui.Dur then
+				motion:fadeBar(ui)
+			end
 			if ui.Count and ui.Count.Text ~= "" then
 				ui.Count.TextTransparency = 1
 				tween(ui.Count, 0.2, { TextTransparency = 0 }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
@@ -1328,7 +1314,7 @@ local function moveTo(area, index, fromGhost)
 		if not to then
 			toList[index] = from
 			fromList[pick.i] = nil
-		elseif to.id == from.id then
+		elseif to.id == from.id and not ITEMS[to.id].Durability then
 			dstUi.FrozenCount = dstUi.Count.Text
 			to.n += from.n
 			fromList[pick.i] = nil
@@ -1363,7 +1349,7 @@ local function quickMove(area, index, keepFlyers, instant)
 	local moved = false
 	for i = 1, toSize do
 		local target = toList[i]
-		if target and target.id == id then
+		if target and target.id == id and not ITEMS[id].Durability then
 			local dst = slotUi(toArea, i)
 			if not instant then
 				dst.FrozenCount = dst.FrozenCount or dst.Count.Text

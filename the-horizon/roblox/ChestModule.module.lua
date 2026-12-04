@@ -80,7 +80,7 @@ function Motion:picture(id, size, transparency, count)
 	local item = self.ITEMS[id]
 	local holder = new("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Size = UDim2.fromOffset(size.X, size.Y),
+		Size = self:at(size),
 		BackgroundTransparency = 1,
 		Active = false,
 		ZIndex = 110,
@@ -138,7 +138,7 @@ end
 
 function Motion:animate(holder, toCenter, toSize, duration, onLand, extra)
 	local entry = { holder = holder, onLand = onLand, done = false }
-	local props = { Position = UDim2.fromOffset(toCenter.X, toCenter.Y), Size = UDim2.fromOffset(toSize.X, toSize.Y) }
+	local props = { Position = self:at(toCenter), Size = self:at(toSize) }
 	entry.tween = tween(holder, duration, props)
 	entry.extra = extra
 	entry.fades = {}
@@ -191,7 +191,7 @@ function Motion:fly(id, fromAbs, toAbs, size, onLand)
 	local from = self:toLocal(fromAbs)
 	local to = self:toLocal(toAbs)
 	local holder = self:picture(id, size * self.S.FLY_START)
-	holder.Position = UDim2.fromOffset(from.X, from.Y)
+	holder.Position = self:at(from)
 	self:animate(holder, to, size, self.S.FLY_TIME, onLand)
 end
 
@@ -221,7 +221,7 @@ function Motion:ghostMove(absolute, touch)
 	if touch then
 		p -= Vector2.new(0, self.S.DRAG_TOUCH_UP * self.getScale())
 	end
-	self.ghost.Position = UDim2.fromOffset(p.X, p.Y)
+	self.ghost.Position = self:at(p)
 end
 
 function Motion:ghostCancel()
@@ -257,9 +257,8 @@ function Motion:ghostDrop()
 			table.insert(fades, tween(child, 0.15, { TextTransparency = 1, TextStrokeTransparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out))
 		end
 	end
-	local size = holder.Size
-	local center = Vector2.new(holder.Position.X.Offset, holder.Position.Y.Offset)
-	local entry = self:animate(holder, center, Vector2.new(size.X.Offset, size.Y.Offset) * 0.6, 0.15, nil)
+	local center = self:toLocal(holder.AbsolutePosition + holder.AbsoluteSize / 2)
+	local entry = self:animate(holder, center, holder.AbsoluteSize * 0.6, 0.15, nil)
 	entry.extra = { Cancel = function()
 		for _, t in ipairs(fades) do
 			t:Cancel()
@@ -378,16 +377,16 @@ function Motion:attachPC(api)
 	local function placeCursorPic()
 		if cursorPic then
 			local p = motion:toLocal(mousePos)
-			cursorPic.Position = UDim2.fromOffset(p.X, p.Y)
+			cursorPic.Position = motion:at(p)
 		end
 	end
 
-	local function setCursor(id, n)
+	local function setCursor(id, n, d)
 		if cursorPic then
 			cursorPic:Destroy()
 			cursorPic = nil
 		end
-		cursor = (id and n and n > 0) and { id = id, n = n } or nil
+		cursor = (id and n and n > 0) and { id = id, n = n, d = d } or nil
 		if cursor then
 			cursorPic = motion:picture(cursor.id, api.backpackSlots[1].Icon.Image.AbsoluteSize, 0, cursor.n)
 			placeCursorPic()
@@ -405,17 +404,17 @@ function Motion:attachPC(api)
 			if not entry then
 				list[i] = cursor
 				setCursor(nil)
-			elseif entry.id == cursor.id then
+			elseif entry.id == cursor.id and not ITEMS[cursor.id].Durability then
 				entry.n += cursor.n
 				setCursor(nil)
 			else
 				list[i] = cursor
-				setCursor(entry.id, entry.n)
+				setCursor(entry.id, entry.n, entry.d)
 			end
 		else
 			if not entry then
-				list[i] = { id = cursor.id, n = 1 }
-			elseif entry.id == cursor.id then
+				list[i] = { id = cursor.id, n = 1, d = cursor.d }
+			elseif entry.id == cursor.id and not ITEMS[cursor.id].Durability then
 				entry.n += 1
 			else
 				return
@@ -439,7 +438,7 @@ function Motion:attachPC(api)
 			local valid = {}
 			for _, i in ipairs(s.slots) do
 				local entry = list[i]
-				if not entry or entry.id == cursor.id then
+				if not entry or (entry.id == cursor.id and not ITEMS[cursor.id].Durability) then
 					table.insert(valid, i)
 				end
 			end
@@ -453,7 +452,7 @@ function Motion:attachPC(api)
 				if entry then
 					entry.n += per
 				else
-					list[i] = { id = cursor.id, n = per }
+					list[i] = { id = cursor.id, n = per, d = cursor.d }
 				end
 				left -= per
 			end
@@ -466,7 +465,7 @@ function Motion:attachPC(api)
 		for _, area in ipairs({ "st", "bp" }) do
 			local list = api.list(area)
 			for i, entry in pairs(list) do
-				if entry and entry.id == cursor.id then
+				if entry and entry.id == cursor.id and not ITEMS[cursor.id].Durability then
 					cursor.n += entry.n
 					list[i] = nil
 				end
@@ -544,7 +543,7 @@ function Motion:attachPC(api)
 				if entry.n <= 0 then
 					list[i] = nil
 				end
-				setCursor(entry.id, half)
+				setCursor(entry.id, half, entry.d)
 				api.changed()
 			end
 			return true
@@ -563,7 +562,7 @@ function Motion:attachPC(api)
 		end
 		updateMouse()
 		list[i] = nil
-		setCursor(entry.id, entry.n)
+		setCursor(entry.id, entry.n, entry.d)
 		lastPick, lastPickId = os.clock(), entry.id
 		api.changed()
 	end
@@ -572,9 +571,9 @@ function Motion:attachPC(api)
 		spread = nil
 		pc.marks = {}
 		if cursor then
-			local id, n = cursor.id, cursor.n
+			local id, n, d = cursor.id, cursor.n, cursor.d
 			setCursor(nil)
-			api.addItem(id, n)
+			api.addItem(id, n, d)
 		end
 	end
 
@@ -659,6 +658,104 @@ function Motion:attachPC(api)
 	end)
 
 	return pc
+end
+
+function Motion:at(v)
+	local s = self.layer.AbsoluteSize
+	return UDim2.fromScale(v.X / s.X, v.Y / s.Y)
+end
+
+function Motion:slotExtras(ui, radius)
+	local CONFIG = self.CONFIG
+	local fill = new("Frame", {
+		Name = "SelectFill",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = CONFIG.Text,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ZIndex = 0,
+	}, ui.Button)
+	new("UICorner", { CornerRadius = UDim.new(0, radius) }, fill)
+	new("UIGradient", {
+		Rotation = -90,
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.79),
+			NumberSequenceKeypoint.new(0.75, 1),
+			NumberSequenceKeypoint.new(1, 1),
+		}),
+	}, fill)
+	local ring = new("Frame", {
+		Name = "SelectRing",
+		Position = UDim2.fromOffset(1, 1),
+		Size = UDim2.new(1, -2, 1, -2),
+		BackgroundTransparency = 1,
+	}, ui.Button)
+	new("UICorner", { CornerRadius = UDim.new(0, radius - 1) }, ring)
+	ui.Fill = fill
+	ui.Border = new("UIStroke", { Color = CONFIG.Text, Thickness = 1, Transparency = 1 }, ring)
+	local track = new("Frame", {
+		Name = "DurabilityBar",
+		Position = UDim2.new(0, 8, 1, -9),
+		Size = UDim2.new(1, -16, 0, 3),
+		BackgroundColor3 = Color3.new(0, 0, 0),
+		BackgroundTransparency = 0.55,
+		BorderSizePixel = 0,
+		Visible = false,
+		ZIndex = 4,
+	}, ui.Button)
+	new("UICorner", { CornerRadius = UDim.new(1, 0) }, track)
+	local trackFill = new("Frame", {
+		Name = "Fill",
+		Size = UDim2.fromScale(0, 1),
+		BackgroundColor3 = CONFIG.Text,
+		BorderSizePixel = 0,
+		ZIndex = 5,
+	}, track)
+	new("UICorner", { CornerRadius = UDim.new(1, 0) }, trackFill)
+	ui.Dur = track
+	ui.DurFill = trackFill
+end
+
+function Motion:selectLook(ui, level, instant)
+	if ui.Level == level then
+		return
+	end
+	ui.Level = level
+	ui.Outlined = level > 0
+	local border = ui.Fill and ({ 1, 0.8, 1 })[level + 1] or ({ 0.88, 0.8 })[level + 1]
+	local parts = { { ui.Border, { Transparency = border } } }
+	if ui.Fill then
+		table.insert(parts, { ui.Fill, { BackgroundTransparency = level == 2 and 0 or 1 } })
+	end
+	for _, part in ipairs(parts) do
+		if instant then
+			for key, value in pairs(part[2]) do
+				part[1][key] = value
+			end
+		else
+			tween(part[1], 0.12, part[2], Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		end
+	end
+end
+
+function Motion:durability(ui, entry, hidden)
+	local max = entry and not hidden and self.ITEMS[entry.id].Durability or nil
+	local left = max and entry.d or nil
+	ui.Dur.Visible = left ~= nil and left < max
+	if left and left < max then
+		local f = math.clamp(left / max, 0, 1)
+		ui.DurFill.Size = UDim2.fromScale(f, 1)
+		ui.DurFill.BackgroundColor3 = f <= 0.1 and Color3.fromRGB(196, 85, 63) or f <= 0.3 and self.CONFIG.Accent or self.CONFIG.Text
+	end
+end
+
+function Motion:fadeBar(ui)
+	if ui.Dur.Visible then
+		ui.Dur.BackgroundTransparency = 1
+		ui.DurFill.BackgroundTransparency = 1
+		tween(ui.Dur, 0.2, { BackgroundTransparency = 0.55 }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+		tween(ui.DurFill, 0.2, { BackgroundTransparency = 0 }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+	end
 end
 
 return Motion
