@@ -297,7 +297,7 @@ local function open(kind)
 		GridY = 92,
 		GridH = 389 - 14 - 92,
 		Changed = changed,
-		Hint = "ore or fuel to put it in",
+		Hint = "raw meat or fish to dry it",
 		Full = "Drying rack is full",
 		DoubleTap = CONFIG.DoubleTapTime,
 		ItemDefs = ITEM_DEFS,

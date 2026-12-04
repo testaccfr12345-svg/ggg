@@ -206,7 +206,6 @@ local function open(kind)
 		ScrollBar = true,
 		BackpackFull = "Inventory full",
 		Changed = changed,
-		Hint = "ore or fuel to put it in",
 		Put = "none",
 		Compact = true,
 		NoDrop = true,

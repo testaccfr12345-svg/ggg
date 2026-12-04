@@ -733,7 +733,7 @@ function Motion:selectLook(ui, level, instant)
 	end
 	ui.Level = level
 	ui.Outlined = level > 0
-	local border = ui.Fill and ({ 1, 0.8, 1 })[level + 1] or ({ 0.88, 0.8 })[level + 1]
+	local border = ui.Fill and ({ 1, 0.8, 1 })[level + 1] or ({ ui.BaseBorder or 0.88, ui.HoverBorder or 0.8 })[level + 1]
 	local parts = { { ui.Border, { Transparency = border } } }
 	if ui.Fill then
 		table.insert(parts, { ui.Fill, { BackgroundTransparency = level == 2 and 0 or 1 } })
@@ -746,6 +746,82 @@ function Motion:selectLook(ui, level, instant)
 		else
 			tween(part[1], 0.12, part[2], Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 		end
+	end
+end
+
+function Motion:durRing(slot, radius)
+	local holder = new("Frame", { Name = "DurabilityRing", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, ZIndex = 3 }, slot)
+	local pieces = {}
+	local state = { frac = nil, color = nil }
+	local function draw()
+		local frac = state.frac
+		holder.Visible = frac ~= nil
+		if not frac then
+			return
+		end
+		local abs = slot.AbsoluteSize
+		local h = slot.Size.Y.Offset
+		if abs.Y <= 0 or h <= 0 then
+			return
+		end
+		local w = abs.X * h / abs.Y
+		local e = 0.5
+		local r = radius - 0.5
+		local segs = {}
+		local function line(x1, y1, x2, y2)
+			table.insert(segs, { x1, y1, x2, y2 })
+		end
+		local function arc(cx, cy, from)
+			local steps = 6
+			for i = 1, steps do
+				local a1 = math.rad(from + (i - 1) * 90 / steps)
+				local a2 = math.rad(from + i * 90 / steps)
+				line(cx + r * math.cos(a1), cy + r * math.sin(a1), cx + r * math.cos(a2), cy + r * math.sin(a2))
+			end
+		end
+		line(w / 2, e, w - e - r, e)
+		arc(w - e - r, e + r, -90)
+		line(w - e, e + r, w - e, h - e - r)
+		arc(w - e - r, h - e - r, 0)
+		line(w - e - r, h - e, e + r, h - e)
+		arc(e + r, h - e - r, 90)
+		line(e, h - e - r, e, e + r)
+		arc(e + r, e + r, 180)
+		line(e + r, e, w / 2, e)
+		local total = 0
+		for _, seg in ipairs(segs) do
+			seg.len = math.sqrt((seg[3] - seg[1]) ^ 2 + (seg[4] - seg[2]) ^ 2)
+			total += seg.len
+		end
+		local left = frac * total
+		for index, seg in ipairs(segs) do
+			local piece = pieces[index]
+			if not piece then
+				piece = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), BorderSizePixel = 0, BackgroundTransparency = 0, ZIndex = 3 }, holder)
+				pieces[index] = piece
+			end
+			local t = seg.len > 0 and math.clamp(left / seg.len, 0, 1) or 0
+			left -= seg.len
+			piece.Visible = t > 0
+			if t > 0 then
+				local x2 = seg[1] + (seg[3] - seg[1]) * t
+				local y2 = seg[2] + (seg[4] - seg[2]) * t
+				local len = seg.len * t + (t < 1 and 0 or 0.35)
+				piece.BackgroundColor3 = state.color
+				piece.Position = UDim2.fromScale((seg[1] + x2) / 2 / w, (seg[2] + y2) / 2 / h)
+				piece.Size = UDim2.fromScale(len / w, 1 / h)
+				piece.Rotation = math.deg(math.atan2(y2 - seg[2], x2 - seg[1]))
+			end
+		end
+	end
+	slot:GetPropertyChangedSignal("AbsoluteSize"):Connect(draw)
+	return function(frac, color)
+		if state.frac == frac and state.color == color then
+			return
+		end
+		state.frac = frac
+		state.color = color
+		draw()
 	end
 end
 

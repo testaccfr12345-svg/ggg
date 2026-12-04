@@ -83,6 +83,11 @@ local ITEMS = {
 	stone_arrows = { Name = "Stone Arrows", Image = "rbxassetid://87510233891000", Desc = "Stone-tipped arrows for a bow." },
 	wooden_shield = { Name = "Wooden Shield", Image = "rbxassetid://104624286311499", Desc = "Blocks incoming attacks.", Durability = 100 },
 	building_hammer = { Name = "Building Hammer", Image = "rbxassetid://85234448517206", Desc = "A tool for planning and placing structures.", Durability = 100 },
+	hide_helmet = { Name = "Hide Helmet", Image = "rbxassetid://127351259030040", Desc = "Leather cap. Armor 2.", Wear = "Helmet", Armor = 2, Durability = 100 },
+	hide_chest = { Name = "Hide Chestplate", Image = "rbxassetid://137106848150031", Desc = "Leather vest. Armor 4.", Wear = "Chest", Armor = 4, Durability = 100 },
+	hide_gloves = { Name = "Hide Gloves", Image = "rbxassetid://85899584797851", Desc = "Leather gloves. Armor 1.", Wear = "Gloves", Armor = 1, Durability = 100 },
+	hide_legs = { Name = "Hide Leggings", Image = "rbxassetid://94252892154991", Desc = "Leather leggings. Armor 3.", Wear = "Legs", Armor = 3, Durability = 100 },
+	hide_boots = { Name = "Hide Boots", Image = "rbxassetid://94728420315409", Desc = "Leather boots. Armor 1.", Wear = "Boots", Armor = 1, Durability = 100 },
 	map = { Name = "Map", Image = "", Desc = "Shows the islands and where you are." },
 	compass = { Name = "Compass", Image = "", Desc = "Points the way while you explore." },
 }
@@ -146,6 +151,11 @@ do
 	bp[9] = { id = "stone_pickaxe", n = 1, d = 20 }
 	hb[2] = { id = "torch", n = 1 }
 	hb[3] = { id = "cup_sea", n = 1 }
+	bp[10] = { id = "hide_helmet", n = 1 }
+	bp[11] = { id = "hide_chest", n = 1, d = 75 }
+	bp[12] = { id = "hide_legs", n = 1, d = 45 }
+	bp[13] = { id = "hide_boots", n = 1, d = 25 }
+	bp[14] = { id = "hide_gloves", n = 1, d = 8 }
 end
 
 local selectedCategory = "Tools"
@@ -516,9 +526,15 @@ for index, slotName in ipairs({ "Helmet", "Chest", "Legs", "Boots", "Gloves" }) 
 			ImageTransparency = 0.45,
 		}, slot)
 	end
+	local wornFill = new("Frame", { Name = "WornFill", Size = UDim2.fromScale(1, 1), BackgroundColor3 = CONFIG.Text, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 0 }, slot)
+	corner(wornFill, 10)
+	new("UIGradient", {
+		Rotation = -90,
+		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.79), NumberSequenceKeypoint.new(0.75, 1), NumberSequenceKeypoint.new(1, 1) }),
+	}, wornFill)
 	local wornIcon = itemIcon(slot, layout[1], UDim2.new(0.5, 0, 0, layout[2]))
 	wornIcon.Set(nil)
-	equipSlots[slotName] = { Button = slot, Faded = faded, WornIcon = wornIcon, Border = border }
+	equipSlots[slotName] = { Button = slot, Faded = faded, WornIcon = wornIcon, Border = border, WornFill = wornFill, Dur = motion:durRing(slot, 10) }
 	text(slot, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0.5, 0, 0, layout[3]),
@@ -1188,6 +1204,17 @@ local function refreshInventory()
 		local item = worn[slotName]
 		local hidden = (ui.Hidden or 0) > 0
 		ui.WornIcon.Set((item and not hidden) and item.id or nil)
+		local on = item ~= nil and not hidden
+		if ui.Worn ~= on then
+			ui.Worn = on
+			ui.BaseBorder = on and 0.7 or 0.88
+			ui.HoverBorder = on and 0.6 or 0.8
+			ui.Level = nil
+			tween(ui.WornFill, 0.12, { BackgroundTransparency = on and 0 or 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		end
+		local max = on and ITEMS[item.id].Durability
+		local f = (max and item.d and item.d < max) and math.max(item.d, 0) / max or nil
+		ui.Dur(f, f and (f <= 0.1 and CONFIG.DurabilityLow or f <= 0.3 and CONFIG.Accent or CONFIG.Text))
 		if ui.Faded then
 			ui.Faded.Visible = item == nil or hidden
 		end
@@ -1779,7 +1806,7 @@ local function tapEquip(slotName, fromGhost, force)
 		local srcUi = slotUi(pick.area, pick.i)
 		local fromAbs = centerOf(srcUi.Icon.Image)
 		local old = worn[slotName]
-		worn[slotName] = { id = entry.id, n = 1 }
+		worn[slotName] = { id = entry.id, n = 1, d = entry.d }
 		entry.n -= 1
 		if entry.n <= 0 then
 			list[pick.i] = nil
@@ -1790,7 +1817,7 @@ local function tapEquip(slotName, fromGhost, force)
 				list[pick.i] = old
 				flyInto(old.id, centerOf(ui.WornIcon.Image), srcUi, srcUi.Icon.Image, true, false)
 			else
-				addItem(old.id, old.n)
+				addItem(old.id, old.n, old.d)
 			end
 		end
 		pick = nil
@@ -2378,11 +2405,15 @@ gui.Destroying:Connect(function()
 end)
 
 new("BindableEvent", { Name = "SetDurability" }, gui).Event:Connect(function(area, index, value)
-	local entry = (area == "bp" or area == "hb") and slotsOf(area)[index]
+	local entry = (area == "bp" or area == "hb") and slotsOf(area)[index] or area == "eq" and worn[index]
 	if entry and ITEMS[entry.id].Durability and type(value) == "number" then
 		entry.d = value
 		if value <= 0 then
-			slotsOf(area)[index] = nil
+			if area == "eq" then
+				worn[index] = nil
+			else
+				slotsOf(area)[index] = nil
+			end
 		end
 		refreshSlots()
 		if area == "hb" and index == selectedHotbar and value <= 0 then
