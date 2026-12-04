@@ -374,6 +374,89 @@ function Motion:thinBar(button, name, y)
 	return track, fill
 end
 
+function Motion:fadeText(label, text)
+	self.textFades = self.textFades or {}
+	local st = self.textFades[label]
+	if not st then
+		st = { shown = label.Text }
+		self.textFades[label] = st
+	end
+	if st.shown == text then
+		return
+	end
+	local wasEmpty = st.shown == ""
+	st.shown = text
+	if text ~= "" then
+		label.Text = text
+		if wasEmpty then
+			if st.tween then
+				st.tween:Cancel()
+			else
+				label.TextTransparency = 1
+			end
+			st.tween = tween(label, 0.15, { TextTransparency = 0 }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+		end
+		return
+	end
+	if st.tween then
+		st.tween:Cancel()
+	end
+	local t = TweenService:Create(label, TweenInfo.new(0.12, Enum.EasingStyle.Sine, Enum.EasingDirection.In), { TextTransparency = 1 })
+	st.tween = t
+	t.Completed:Once(function(state)
+		if state == Enum.PlaybackState.Completed and st.shown == "" then
+			label.Text = ""
+			label.TextTransparency = 0
+			st.tween = nil
+		end
+	end)
+	t:Play()
+end
+
+function Motion:edgeFade(group, strips, isShown)
+	local gradient = new("UIGradient", {}, group)
+	local leftEdge = new("NumberValue", { Value = 0 }, group)
+	local rightEdge = new("NumberValue", { Value = 0 }, group)
+	local function draw()
+		gradient.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, leftEdge.Value),
+			NumberSequenceKeypoint.new(0.22, 0),
+			NumberSequenceKeypoint.new(0.78, 0),
+			NumberSequenceKeypoint.new(1, rightEdge.Value),
+		})
+	end
+	leftEdge.Changed:Connect(draw)
+	rightEdge.Changed:Connect(draw)
+	draw()
+	local state = {}
+	local function target(value, on)
+		if state[value] == on then
+			return
+		end
+		state[value] = on
+		if isShown() then
+			tween(value, 0.18, { Value = on and 1 or 0 }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+		else
+			value.Value = on and 1 or 0
+		end
+	end
+	local function update()
+		for _, strip in pairs(strips) do
+			if strip.Visible then
+				local x = strip.CanvasPosition.X
+				target(leftEdge, x > 1)
+				target(rightEdge, x + strip.AbsoluteWindowSize.X < strip.AbsoluteCanvasSize.X - 1)
+			end
+		end
+	end
+	for _, strip in pairs(strips) do
+		for _, property in ipairs({ "CanvasPosition", "AbsoluteCanvasSize", "AbsoluteWindowSize", "Visible" }) do
+			strip:GetPropertyChangedSignal(property):Connect(update)
+		end
+	end
+	task.defer(update)
+end
+
 function Motion:hit(absolute, lookup, root)
 	for _, object in ipairs(self.playerGui:GetGuiObjectsAtPosition(absolute.X, absolute.Y)) do
 		local current = object

@@ -36,6 +36,10 @@ designed vs. actually working and the rules for working on this project.
 - Data: slot entry `{ id, n, d }`, d = durability left (nil = full). ITEMS[id].Durability = max: 100 PLACEHOLDER on stone_axe, stone_pickaxe, stone_spear, wooden_club, stone_sword, bow, wooden_shield, building_hammer (torch left out: Torch/Fuel is its own list item). Items with Durability NEVER stack (addItem, moveTo, PC placeOne/gather) and keep d when moved/picked/returned (PC cursor carries d).
 - Hook (no comments allowed): `PlayerGui.HorizonInventoryUI.SetDurability:Fire(area, slot, value)` (area "bp"/"hb"). Demo: hotbar Stone Axe 80, backpack slot 9 Stone Pickaxe 20.
 - LocalScript is ~69.2k raw (limit ~70k): put new code in InventoryModule.
+- Fix (user video): renderSlot compared booleans when a slot was Hidden during a fly (max = false) -> error stopped the refresh, the source slot kept the item. Now `... or nil`.
+- invInfo name line fades in 0.15 Sine Out from empty / out 0.12 then clears (`Motion:fadeText`); text-to-text changes are instant (hold amount updates).
+- Crafting strip: NO scrollbar; strips live in CanvasGroup "StripFade" (20,73, 1,-40 x 112) with the build menu's edge fade (`Motion:edgeFade`: UIGradient 22% edges, left when scrolled, right while more to the right, 0.18 Sine).
+- Inventory main chunk has ~222 top-level locals by line count (Lua 5.x refuses >200, but it runs in the user's game). Never add new top-level locals; put things in the module.
 
 ## HANDOFF FROM THE USER'S OTHER CHAT (2026-12-04) - this chat is the only one from now on
 - Full text: `handoff/HANDOFF_PROMPT.txt`. Scripts: `handoff/Scripts/<Name>/` (RespawnAndDeath, HealthHUD, InteractionPrompt, MobileButtons, PCKeyHints, Notification (ModuleScript, notify(text)), LookInfo, ItemFeed, Objectives, MobileInGameSettings, PCInGameSettings, DryingRack+DryingRackModule, LootBag+LootBagModule, ArmorStand+ArmorStandModule), `handoff/Lobby/` (HorizonLobbyUI + Lobby2Module + Genetics + GeneticsReveal), `handoff/Images/`. These are the user's NEWEST versions; edit these, not older copies.

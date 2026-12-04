@@ -652,22 +652,27 @@ do
 end
 
 local strips = {}
+local stripFade = new("CanvasGroup", {
+	Name = "StripFade",
+	Position = UDim2.fromOffset(20, 73),
+	Size = UDim2.new(1, -40, 0, 112),
+	BackgroundTransparency = 1,
+	BorderSizePixel = 0,
+}, craftPanel)
 for _, category in ipairs(CATEGORY_ORDER) do
 	local strip = new("ScrollingFrame", {
 		Name = "ItemStrip",
-		Position = UDim2.fromOffset(20, 73),
-		Size = UDim2.new(1, -40, 0, 112),
+		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollingDirection = Enum.ScrollingDirection.X,
 		AutomaticCanvasSize = Enum.AutomaticSize.X,
 		CanvasSize = UDim2.new(),
-		ScrollBarThickness = 4,
-		ScrollBarImageColor3 = CONFIG.Text,
-		ScrollBarImageTransparency = 0.7,
+		ScrollBarThickness = 0,
+		ScrollBarImageTransparency = 1,
 		ElasticBehavior = Enum.ElasticBehavior.Never,
 		Visible = category == selectedCategory,
-	}, craftPanel)
+	}, stripFade)
 	new("UIListLayout", {
 		FillDirection = Enum.FillDirection.Horizontal,
 		SortOrder = Enum.SortOrder.LayoutOrder,
@@ -675,6 +680,9 @@ for _, category in ipairs(CATEGORY_ORDER) do
 	}, strip)
 	strips[category] = strip
 end
+motion:edgeFade(stripFade, strips, function()
+	return panels.Visible
+end)
 
 local recipeTiles = {}
 for _, category in ipairs(CATEGORY_ORDER) do
@@ -1158,8 +1166,8 @@ local function renderSlot(ui, area, index)
 	else
 		setBar(ui.Bar, nil)
 	end
-	local max = entry and not hidden and ITEMS[entry.id].Durability
-	local left = max and entry.d
+	local max = entry and not hidden and ITEMS[entry.id].Durability or nil
+	local left = max and entry.d or nil
 	ui.Bar.Dur.Visible = left ~= nil and left < max
 	if left and left < max then
 		local f = math.clamp(left / max, 0, 1)
@@ -1219,7 +1227,7 @@ local function refreshInventory()
 		end
 		ui.HoverStroke.Transparency = hoverKey == "eq" .. slotName and 0 or 1
 	end
-	invInfo.Text = headerText()
+	motion:fadeText(invInfo, headerText())
 end
 
 local function queuedCount(id)
@@ -1304,7 +1312,7 @@ local function refreshHotbar()
 	end
 	local held = hb[selectedHotbar]
 	hotName.Text = held and ITEMS[held.id].Name or ""
-	invInfo.Text = headerText()
+	motion:fadeText(invInfo, headerText())
 end
 
 local function refreshSlots()
