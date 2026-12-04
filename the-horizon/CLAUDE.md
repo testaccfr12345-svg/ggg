@@ -21,6 +21,9 @@ designed vs. actually working and the rules for working on this project.
 | `docs/old_SurvivalCraftingUI_reference.lua` | The user's OLD crafting UI script. Reference for style, the original `CraftingProgress` element, asset IDs and recipes. Don't run it alongside the new script. |
 | `docs/THE_HORIZON_PROJECT_OVERVIEW.txt` | Whole-game design doc + status + rules. |
 
+## NEW UI LIST (user, 2026-12-04) - work through these when asked
+1. Campfire  2. Map  3. Tool Durability  4. Crop Plot  5. Torch / Fuel  6. Player List  7. Raft / Boat  8. Loading Screen (ON HOLD)
+
 ## HANDOFF FROM THE USER'S OTHER CHAT (2026-12-04) - this chat is the only one from now on
 - Full text: `handoff/HANDOFF_PROMPT.txt`. Scripts: `handoff/Scripts/<Name>/` (RespawnAndDeath, HealthHUD, InteractionPrompt, MobileButtons, PCKeyHints, Notification (ModuleScript, notify(text)), LookInfo, ItemFeed, Objectives, MobileInGameSettings, PCInGameSettings, DryingRack+DryingRackModule, LootBag+LootBagModule, ArmorStand+ArmorStandModule), `handoff/Lobby/` (HorizonLobbyUI + Lobby2Module + Genetics + GeneticsReveal), `handoff/Images/`. These are the user's NEWEST versions; edit these, not older copies.
 - ItemFeed and LookInfo from the handoff REPLACED roblox/HorizonItemFeed + HorizonLookInfo (+ txt): the feed now sits bottom-left ABOVE the HealthHUD (Left 18, Bottom 79); LookInfo no longer moves the feed (SetFeedSide gone). This move (done in the other chat) was what the user meant by "move the -+ above the health HUD" = the feed itself. DONE. Its "+ Item / - Item" TestButtons stay at (0,12, 0.5,0).
