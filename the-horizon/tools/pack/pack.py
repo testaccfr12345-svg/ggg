@@ -24,6 +24,7 @@ class P:
         self.nb = 0
         self.globals = set()
         self.decl_order = []
+        self.locals = []
 
     def peek(self, o=0):
         return self.t[self.i + o]
@@ -114,15 +115,18 @@ class P:
                     self.declare(n)
                     self.funcbody(False)
                     return
+                start = self.i - 1
                 names = [self.name()]
                 while self.isop(','):
                     self.i += 1
                     names.append(self.name())
+                spans = []
                 if self.isop('='):
                     self.i += 1
-                    self.exprlist()
+                    spans = self.exprlist()
                 for n in names:
                     self.declare(n)
+                self.locals.append((id(self.scopes[-1]), start, self.i, names, spans))
                 return
             if v == 'function':
                 self.i += 1
@@ -222,10 +226,16 @@ class P:
         self.pop()
 
     def exprlist(self):
+        spans = []
+        a = self.i
         self.expr()
+        spans.append((a, self.i))
         while self.isop(','):
             self.i += 1
+            a = self.i
             self.expr()
+            spans.append((a, self.i))
+        return spans
 
     BIN = {'+', '-', '*', '/', '//', '%', '^', '..', '==', '~=', '<', '<=', '>', '>='}
 
@@ -350,7 +360,46 @@ def short_names(avoid):
                     yield n
 
 
-def render(toks):
+def merge_locals(toks, p):
+    groups = []
+    for rec in p.locals:
+        scope, start, end, names, spans = rec
+        if groups and groups[-1][-1][0] == scope and groups[-1][-1][2] == start:
+            groups[-1].append(rec)
+        else:
+            groups.append([rec])
+    dels, before = set(), {}
+    n = 0
+    for g in groups:
+        cur = None
+        for rec in g:
+            scope, start, end, names, spans = rec
+            if cur is not None and spans and cur['balanced']:
+                refs = set(p.binding[i] for a, b in spans for i in range(a, b) if i in p.binding)
+                if not (cur['decl'] & refs):
+                    eq = spans[0][0] - 1
+                    line = toks[eq][2]
+                    before.setdefault(cur['eq'], []).extend([['op', ',', line]] + [list(toks[i]) for i in range(start + 1, eq)])
+                    dels.update(range(start, eq + 1))
+                    before.setdefault(spans[0][0], []).insert(0, ['op', ',', line])
+                    cur['decl'] |= set(p.binding[i] for i in names)
+                    cur['balanced'] = len(names) == len(spans)
+                    n += 1
+                    continue
+            cur = None
+            if spans:
+                cur = {'eq': spans[0][0] - 1, 'decl': set(p.binding[i] for i in names), 'balanced': len(names) == len(spans)}
+    out = []
+    for i, t in enumerate(toks):
+        out.extend(before.get(i, []))
+        if i not in dels:
+            out.append(t)
+    return out, n
+
+
+def render(toks, oneline=False):
+    if oneline:
+        toks = [[k, v, 0] for k, v, _ in toks]
     out = []
     prev = None
     prevline = None
@@ -360,7 +409,7 @@ def render(toks):
             a, b = prev[-1], v[0]
             word = lambda ch: ch.isalnum() or ch == '_'
             need = (word(a) and word(b)) or (a == '-' and b == '-') or (pk == 'num' and b == '.') or (a == '.' and (k == 'num' or b == '.')) or (a == '[' and b in '[=') or (a in '=<>~' and b == '=')
-            if line != prevline:
+            if not oneline and line != prevline:
                 out.append('\n')
             elif need:
                 out.append(' ')
@@ -371,7 +420,7 @@ def render(toks):
     return ''.join(out)
 
 
-def pack(main_src, module_src=None, require_pat=None):
+def pack(main_src, module_src=None, require_pat=None, oneline=True):
     if module_src is not None:
         m = re.search(require_pat, main_src)
         if not m:
@@ -392,7 +441,8 @@ def pack(main_src, module_src=None, require_pat=None):
     newname = {b: next(gen) for b in order}
     for idx, b in p.binding.items():
         toks[idx][1] = newname[b]
-    return render(toks), main_src
+    toks, merged = merge_locals(toks, p)
+    return render(toks, oneline), main_src
 
 
 if __name__ == '__main__':
