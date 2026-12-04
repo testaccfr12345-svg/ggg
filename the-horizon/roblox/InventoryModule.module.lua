@@ -1752,6 +1752,16 @@ function Motion:station(d)
 		if not S.def then
 			return
 		end
+		if S.def.Wear then
+			for i = 1, S.size do
+				local e = S.items[i]
+				if e and e.n > 1 then
+					local extra = e.n - 1
+					e.n = 1
+					d.give(e.id, extra)
+				end
+			end
+		end
 		local now = signature()
 		if now ~= sent then
 			sent = now
@@ -1829,6 +1839,35 @@ function Motion:station(d)
 		end
 		local toList, toSize = d.list(toArea), d.size(toArea)
 		local fromAbs = d.centerOf(d.slotUi(area, index).Icon.Image)
+		if toArea == "st" and S.def.Wear then
+			local slot = nil
+			for i, wear in ipairs(S.def.Wear) do
+				if ITEMS[id].Wear == wear then
+					slot = i
+				end
+			end
+			if not slot then
+				return false
+			end
+			local old = S.items[slot]
+			if old then
+				S.moved("st", slot, area, index, old.n)
+			end
+			S.items[slot] = { id = id, n = 1, d = entry.d }
+			entry.n -= 1
+			S.moved(area, index, "st", slot, 1)
+			if not instant then
+				local dst = d.slotUi("st", slot)
+				d.flyInto(id, fromAbs, dst, dst.Icon.Image, true, false)
+			end
+			if entry.n <= 0 then
+				fromList[index] = old
+			elseif old then
+				d.give(old.id, old.n)
+			end
+			d.unpick(area, index)
+			return true
+		end
 		local total = entry.n
 		local moved = false
 		if not ITEMS[id].Durability then
@@ -1905,6 +1944,10 @@ function Motion:station(d)
 		local def = S.def
 		if not def or area == "hb" then
 			return nil
+		end
+		if area == "st" and not entry and def.Picks then
+			S.lastPick = nil
+			fire("picked", index)
 		end
 		if area == "st" and def.TapTakes then
 			S.lastTap = nil
