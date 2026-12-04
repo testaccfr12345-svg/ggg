@@ -53,7 +53,7 @@ local CONFIG = {
 
 	DoubleTapTime = 0.35,
 	StandTitle = "Armor Stand",
-	StandOrder = { "Helmet", "Chest", "Gloves", "Legs", "Boots" },
+	StandOrder = { "Helmet", "Chest", "Legs", "Boots", "Gloves" },
 	SlotLabels = { Chest = "Chestplate", Legs = "Leggings" },
 	Poses = {
 		{ Name = "Stand", Image = "rbxassetid://86094579359802" },

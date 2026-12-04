@@ -763,7 +763,7 @@ function Motion:buildPanels(d)
 		Name = "Faded",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0.5, 0, 0, 49),
-		Size = UDim2.fromOffset(70, 70),
+		Size = UDim2.fromOffset(120, 120),
 		BackgroundTransparency = 1,
 		ImageTransparency = 0.55,
 		ScaleType = Enum.ScaleType.Fit,
