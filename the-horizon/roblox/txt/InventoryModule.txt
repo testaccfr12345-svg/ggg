@@ -384,6 +384,49 @@ function Motion:durBar(button)
 	return track, fill
 end
 
+function Motion:selectParts(ui, radius)
+	local fill = new("Frame", {
+		Name = "SelectFill",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = self.CONFIG.Text,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ZIndex = 0,
+	}, ui.Button)
+	new("UICorner", { CornerRadius = UDim.new(0, radius) }, fill)
+	local ring = new("Frame", {
+		Name = "SelectRing",
+		Position = UDim2.fromOffset(1, 1),
+		Size = UDim2.new(1, -2, 1, -2),
+		BackgroundTransparency = 1,
+	}, ui.Button)
+	new("UICorner", { CornerRadius = UDim.new(0, radius - 1) }, ring)
+	ui.Fill = fill
+	ui.Border = new("UIStroke", { Color = self.CONFIG.Text, Thickness = 1, Transparency = 1 }, ring)
+end
+
+function Motion:selectLook(ui, level, instant)
+	if ui.Level == level then
+		return
+	end
+	ui.Level = level
+	ui.Outlined = level > 0
+	local border = ui.Fill and ({ 1, 0.8, 0.65 })[level + 1] or ({ 0.88, 0.8 })[level + 1]
+	local parts = { { ui.Border, { Transparency = border } } }
+	if ui.Fill then
+		table.insert(parts, { ui.Fill, { BackgroundTransparency = level == 2 and 0.84 or 1 } })
+	end
+	for _, part in ipairs(parts) do
+		if instant then
+			for key, value in pairs(part[2]) do
+				part[1][key] = value
+			end
+		else
+			tween(part[1], 0.12, part[2], Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		end
+	end
+end
+
 function Motion:equipLook(slot)
 	slot.AnchorPoint = Vector2.new(0.5, 0.5)
 	slot.Position = UDim2.fromScale(0.5, 0.5)

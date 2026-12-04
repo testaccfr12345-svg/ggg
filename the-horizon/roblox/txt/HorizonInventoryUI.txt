@@ -506,10 +506,7 @@ for index, slotName in ipairs({ "Helmet", "Chest", "Legs", "Boots", "Gloves" }) 
 	corner(slot, 10)
 	local ring = new("Frame", { Position = UDim2.fromOffset(1, 1), Size = UDim2.new(1, -2, 1, -2), BackgroundTransparency = 1 }, slot)
 	corner(ring, 9)
-	stroke(ring, CONFIG.Text, 1, 0.88)
-	local hoverRing = new("Frame", { Position = UDim2.fromOffset(2, 2), Size = UDim2.new(1, -4, 1, -4), BackgroundTransparency = 1 }, slot)
-	corner(hoverRing, 8)
-	local hoverStroke = stroke(hoverRing, CONFIG.Accent, 2, 1)
+	local border = stroke(ring, CONFIG.Text, 1, 0.88)
 	local image = CONFIG.EquipmentIcons[slotName]
 	if image and image ~= "" then
 		faded = new("ImageLabel", {
@@ -523,7 +520,7 @@ for index, slotName in ipairs({ "Helmet", "Chest", "Legs", "Boots", "Gloves" }) 
 	end
 	local wornIcon = itemIcon(slot, layout[1], UDim2.new(0.5, 0, 0, layout[2]))
 	wornIcon.Set(nil)
-	equipSlots[slotName] = { Button = slot, Faded = faded, WornIcon = wornIcon, HoverStroke = hoverStroke }
+	equipSlots[slotName] = { Button = slot, Faded = faded, WornIcon = wornIcon, Border = border }
 	text(slot, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0.5, 0, 0, layout[3]),
@@ -600,6 +597,7 @@ for index = 1, CONFIG.BackpackSlots do
 	})
 	local bar = makeBar(slot)
 	backpackSlots[index] = { Holder = holder, Button = slot, Stroke = outline, Icon = icon, Count = count, Bar = bar }
+	motion:selectParts(backpackSlots[index], 8)
 end
 
 local craftPanel = panel(panels, "CraftingPanel", INV_W + PANEL_GAP, 0, CRAFT_W, 560)
@@ -927,6 +925,7 @@ for index = 1, HOTBAR_COUNT do
 	local bar = makeBar(slot)
 	local fade, scale = motion:equipLook(slot)
 	hotbarSlots[index] = { Holder = holder, Button = slot, Stroke = outline, Icon = icon, Count = count, Bar = bar, Fade = fade, Scale = scale }
+	motion:selectParts(hotbarSlots[index], 4)
 end
 
 local keyboard = UserInputService.KeyboardEnabled
@@ -1094,22 +1093,6 @@ end
 watchCamera()
 local cameraWatch = workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(watchCamera)
 
-local function setOutline(ui, on, instant)
-	if ui.Outlined == on then
-		return
-	end
-	ui.Outlined = on
-	if ui.OutlineTween then
-		ui.OutlineTween:Cancel()
-		ui.OutlineTween = nil
-	end
-	if instant then
-		ui.Stroke.Transparency = on and 0 or 1
-	else
-		ui.OutlineTween = tween(ui.Stroke, CONFIG.SelectFade, { Transparency = on and 0 or 1 }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
-	end
-end
-
 local function validatePick()
 	if not pick then
 		return
@@ -1175,12 +1158,11 @@ local function renderSlot(ui, area, index)
 		ui.Bar.DurFill.BackgroundColor3 = f <= 0.1 and CONFIG.DurabilityLow or f <= 0.3 and CONFIG.Accent or CONFIG.Text
 	end
 	local hovered = hoverKey == area .. index
-	local outlined = picked or (holding and hold.kind == "pick") or hovered or (pc ~= nil and pc.marks[area .. index] == true)
+	local level = (picked or (holding and hold.kind == "pick")) and 2 or (hovered or (pc ~= nil and pc.marks[area .. index] == true)) and 1 or 0
 	if area == "hb" then
 		motion:setEquipped(ui, selectedHotbar == index)
 	end
-	setOutline(ui, outlined, hovered ~= (ui.Hovered or false) or snapOutlines)
-	ui.Hovered = hovered
+	motion:selectLook(ui, level, snapOutlines)
 end
 
 local function headerText()
@@ -1225,7 +1207,7 @@ local function refreshInventory()
 		if ui.Faded then
 			ui.Faded.Visible = item == nil or hidden
 		end
-		ui.HoverStroke.Transparency = hoverKey == "eq" .. slotName and 0 or 1
+		motion:selectLook(ui, hoverKey == "eq" .. slotName and 1 or 0)
 	end
 	motion:fadeText(invInfo, headerText())
 end
