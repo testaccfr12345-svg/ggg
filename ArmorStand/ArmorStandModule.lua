@@ -724,11 +724,10 @@ function Motion:buildPanels(d)
 				Name = "Faded",
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = UDim2.fromScale(0.5, 0.5),
-				Size = UDim2.fromOffset(30, 30),
+				Size = UDim2.fromOffset(EQUIP_LAYOUT[slotName][1], EQUIP_LAYOUT[slotName][1]),
 				BackgroundTransparency = 1,
 				Image = image,
 				ImageTransparency = 0.45,
-				ScaleType = Enum.ScaleType.Fit,
 			}, slot)
 		end
 		local icon = d.itemIcon(slot, 52, UDim2.fromScale(0.5, 0.5))
