@@ -131,7 +131,7 @@ K.DRAG_START_PX = 10
 K.DRAG_SCALE = 1.15
 K.DRAG_TOUCH_UP = 36
 K.DROP_IN_TIME = 0.12
-K.HOTBAR_COUNT = 8
+K.HOTBAR_COUNT = 7
 K.CORAL = Color3.fromRGB(244, 164, 124)
 
 local bp = {}
@@ -847,7 +847,7 @@ corner(craftButton, 12)
 
 K.HOTBAR_SLOT, K.HOTBAR_GAP = 62, 6
 K.BAG_SLOT = K.HOTBAR_SLOT * 0.8
-K.HOTBAR_W = 8 * K.HOTBAR_SLOT + 8 * K.HOTBAR_GAP + K.BAG_SLOT
+K.HOTBAR_W = K.HOTBAR_COUNT * K.HOTBAR_SLOT + K.HOTBAR_COUNT * K.HOTBAR_GAP + K.BAG_SLOT
 
 local hotbarGroup = new("Frame", {
 	Name = "HotbarGroup",
@@ -908,7 +908,7 @@ for index = 1, K.HOTBAR_COUNT do
 end
 
 local keyboard = UserInputService.KeyboardEnabled
-local openButton = hotbarBox(hotbarGroup, "OpenInventory", 9, K.BAG_SLOT)
+local openButton = hotbarBox(hotbarGroup, "OpenInventory", K.HOTBAR_COUNT + 1, K.BAG_SLOT)
 do
 	new("ImageLabel", {
 		Name = "BagIcon",
@@ -2269,7 +2269,7 @@ end)
 
 local numberKeys = {
 	[Enum.KeyCode.One] = 1, [Enum.KeyCode.Two] = 2, [Enum.KeyCode.Three] = 3, [Enum.KeyCode.Four] = 4,
-	[Enum.KeyCode.Five] = 5, [Enum.KeyCode.Six] = 6, [Enum.KeyCode.Seven] = 7, [Enum.KeyCode.Eight] = 8,
+	[Enum.KeyCode.Five] = 5, [Enum.KeyCode.Six] = 6, [Enum.KeyCode.Seven] = 7,
 }
 connect(UserInputService.InputBegan, function(input, processed)
 	if UserInputService:GetFocusedTextBox() then

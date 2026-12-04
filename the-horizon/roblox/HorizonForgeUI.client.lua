@@ -328,10 +328,12 @@ takeAllButton.Activated:Connect(function()
 		host:Fire("ask", "st")
 	end
 end)
+local fireReadyAt = 0
 fireButton.Activated:Connect(function()
-	if not isOpen then
+	if not isOpen or os.clock() < fireReadyAt then
 		return
 	end
+	fireReadyAt = os.clock() + 0.5
 	if forge.Burning then
 		ForgeHooks.PutOutFire()
 		if SHOW_TEST_BUTTONS then
