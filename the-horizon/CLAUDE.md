@@ -364,5 +364,5 @@ The user's target is her reference screenshot (older design iteration), "just li
    (237,232,220) and dark (27,26,20). Check blur, black edges, crooked parts, gaps, thickness.
    Send the PNG + preview; the user uploads it and sends the asset ID.
 5. Colours: cream 237,232,220; yellow 233,185,73; dark 27,26,20. Icons on dark panels tinted cream, on yellow buttons dark.
-Drop icon: design/drop_icon/drop.svg + drop.png (measured from the user's mock). Script: CONFIG.DropIcon (empty until the ID),
+Drop icon: design/drop_icon/drop.svg + drop.png (measured from the user's mock). Script: CONFIG.DropIcon = rbxassetid://131337628852406,
 `Motion:dropTag(on)` shows icon + "Drop" above the drag ghost while h.world (dragging outside the UI), fades 0.12.

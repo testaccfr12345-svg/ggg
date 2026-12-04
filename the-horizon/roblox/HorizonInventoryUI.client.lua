@@ -44,7 +44,7 @@ local CONFIG = {
 	MenuWidthFraction = 0.878,
 
 	BagIcon = "rbxassetid://79330975561485",
-	DropIcon = "",
+	DropIcon = "rbxassetid://131337628852406",
 	EquipmentIcons = {
 		Helmet = "rbxassetid://122411372685446",
 		Chest = "rbxassetid://82728361755910",

@@ -618,8 +618,8 @@ function Motion:dropTag(on)
 		return
 	end
 	tag:SetAttribute("On", on)
-	tween(tag.Icon, 0.12, { ImageTransparency = on and 0 or 1 }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
-	tween(tag.Label, 0.12, { TextTransparency = on and 0 or 1, TextStrokeTransparency = on and 0.75 or 1 }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+	tween(tag:FindFirstChild("Icon"), 0.12, { ImageTransparency = on and 0 or 1 }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+	tween(tag:FindFirstChild("Label"), 0.12, { TextTransparency = on and 0 or 1, TextStrokeTransparency = on and 0.75 or 1 }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
 end
 
 function Motion:ghostDrop()
