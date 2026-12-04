@@ -1744,9 +1744,8 @@ local function flyInto(id, fromAbs, ui, picture, hide, fromGhost)
 		ui.FrozenCount = nil
 		refreshSlots()
 		if not snap then
-			if hide then
-				picture.ImageTransparency = 1
-				tween(picture, 0.1, { ImageTransparency = 0 }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+			if hide and ui.Bar then
+				motion:fadeBar(ui.Bar)
 			end
 			if ui.Count and ui.Count.Text ~= "" then
 				ui.Count.TextTransparency = 1
