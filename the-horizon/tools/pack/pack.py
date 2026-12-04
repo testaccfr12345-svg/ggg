@@ -25,6 +25,7 @@ class P:
         self.globals = set()
         self.decl_order = []
         self.locals = []
+        self.compound = []
 
     def peek(self, o=0):
         return self.t[self.i + o]
@@ -197,6 +198,7 @@ class P:
             if v in ('break', 'continue'):
                 self.i += 1
                 return
+        stmt_start = self.i
         self.suffixed()
         if self.isop('=') or self.isop(','):
             while self.isop(','):
@@ -205,8 +207,10 @@ class P:
             self.expect_op('=')
             self.exprlist()
         elif self.peek()[0] == 'op' and self.peek()[1] in ('+=', '-=', '*=', '/=', '%=', '^=', '..=', '//='):
+            op = self.i
             self.i += 1
             self.expr()
+            self.compound.append((stmt_start, op, self.i))
 
     def funcbody(self, method):
         self.push()
@@ -399,17 +403,19 @@ def merge_locals(toks, p):
 
 def render(toks, oneline=False):
     if oneline:
-        toks = [[k, v, 0] for k, v, _ in toks]
+        toks = [[k, v, 0, 'nl' in t[3:]] for t in toks for k, v in [t[:2]]]
+    else:
+        toks = [list(t[:3]) + [False] for t in toks]
     out = []
     prev = None
     prevline = None
     pk = None
-    for k, v, line in toks:
+    for k, v, line, nl in toks:
         if prev is not None:
             a, b = prev[-1], v[0]
             word = lambda ch: ch.isalnum() or ch == '_'
             need = (word(a) and word(b)) or (a == '-' and b == '-') or (pk == 'num' and b == '.') or (a == '.' and (k == 'num' or b == '.')) or (a == '[' and b in '[=') or (a in '=<>~' and b == '=')
-            if not oneline and line != prevline:
+            if nl or (not oneline and line != prevline):
                 out.append('\n')
             elif need:
                 out.append(' ')
@@ -441,6 +447,10 @@ def pack(main_src, module_src=None, require_pat=None, oneline=True):
     newname = {b: next(gen) for b in order}
     for idx, b in p.binding.items():
         toks[idx][1] = newname[b]
+    for a, op, e in p.compound:
+        toks[a].append('nl')
+        if e < len(toks):
+            toks[e].append('nl')
     toks, merged = merge_locals(toks, p)
     return render(toks, oneline), main_src
 
