@@ -1251,7 +1251,6 @@ local function refreshCrafting()
 		local on = id == recipe.id
 		local n = queuedCount(id)
 		motion:selectLook(tile, on and 2 or 0)
-		tile.Button.BackgroundTransparency = on and 0.88 or 0.95
 		local faded = maxCraftable(findRecipe(id)) == 0 and n == 0
 		tile.Icon.SetFaded(faded)
 		tile.NameLabel.TextTransparency = faded and 0.55 or 0
