@@ -348,6 +348,11 @@ local storageSlots = built.storageSlots
 local preview = built.preview
 local posePill = built.posePill
 local poseButtons = built.poseButtons
+local previewFrame = built.previewFrame
+local poseLabel = built.poseLabel
+local poseBar = built.poseBar
+local STAND_TOP = built.STAND_TOP
+local STAND_LEFT_PAD = built.STAND_LEFT_PAD
 
 local testButtons = nil
 if SHOW_TEST_BUTTONS then
@@ -363,7 +368,21 @@ end
 
 local slotSide = BACKPACK_SLOT_H
 
-local function layoutStorageSlots() end
+local function layoutStorageSlots()
+	local side = slotSide
+	for index, slot in ipairs(storageSlots) do
+		slot.Holder.Position = UDim2.fromOffset(20, STAND_TOP + (index - 1) * (side + 8))
+		slot.Holder.Size = UDim2.fromOffset(side, side)
+	end
+	local left = 20 + side + STAND_LEFT_PAD
+	local bottom = STAND_TOP + #storageSlots * (side + 8) - 8
+	poseBar.Position = UDim2.fromOffset(left, bottom - 51)
+	poseBar.Size = UDim2.new(1, -(left + 20), 0, 51)
+	poseLabel.Position = UDim2.fromOffset(left, bottom - 51 - 24)
+	previewFrame.Position = UDim2.fromOffset(left, STAND_TOP)
+	previewFrame.Size = UDim2.new(1, -(left + 20), 0, bottom - 51 - 24 - 12 - STAND_TOP)
+	storagePanel.Size = UDim2.new(0, storagePanel.Size.X.Offset, 0, bottom + 20)
+end
 
 local function canPlace(index, id)
 	local item = ITEMS[id]

@@ -731,7 +731,7 @@ function Motion:buildPanels(d)
 				ScaleType = Enum.ScaleType.Fit,
 			}, slot)
 		end
-		local icon = d.itemIcon(slot, 46, UDim2.fromScale(0.5, 0.5))
+		local icon = d.itemIcon(slot, 52, UDim2.fromScale(0.5, 0.5))
 		local count = d.text(slot, {
 			AnchorPoint = Vector2.new(1, 1),
 			Position = UDim2.new(1, -7, 1, -6),
@@ -753,6 +753,13 @@ function Motion:buildPanels(d)
 		BorderSizePixel = 0,
 	}, storagePanel)
 	d.corner(preview, 12)
+	local previewContent = new("Frame", {
+		Name = "Content",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.new(1, 0, 0, 264),
+		BackgroundTransparency = 1,
+	}, preview)
 	local previewFaded = new("ImageLabel", {
 		Name = "Faded",
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -762,9 +769,9 @@ function Motion:buildPanels(d)
 		ImageTransparency = 0.55,
 		ScaleType = Enum.ScaleType.Fit,
 		Visible = false,
-	}, preview)
-	local previewIcon = d.itemIcon(preview, 90, UDim2.new(0.5, 0, 0, 68))
-	local previewName = d.text(preview, {
+	}, previewContent)
+	local previewIcon = d.itemIcon(previewContent, 90, UDim2.new(0.5, 0, 0, 68))
+	local previewName = d.text(previewContent, {
 		Name = "ItemName",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0.5, 0, 0, 150),
@@ -772,7 +779,7 @@ function Motion:buildPanels(d)
 		TextSize = 36 / CONFIG.FontScale,
 		TextXAlignment = Enum.TextXAlignment.Center,
 	})
-	local previewInfo = d.text(preview, {
+	local previewInfo = d.text(previewContent, {
 		Name = "ItemInfo",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0.5, 0, 0, 186),
@@ -781,7 +788,7 @@ function Motion:buildPanels(d)
 		TextTransparency = 0.3,
 		TextXAlignment = Enum.TextXAlignment.Center,
 	})
-	local takeButton = d.textButton(preview, {
+	local takeButton = d.textButton(previewContent, {
 		Name = "Take",
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 214),
@@ -793,7 +800,7 @@ function Motion:buildPanels(d)
 	})
 	d.corner(takeButton, 10)
 
-	d.text(storagePanel, {
+	local poseLabel = d.text(storagePanel, {
 		Name = "PoseLabel",
 		Position = UDim2.fromOffset(LEFT, 372),
 		Size = UDim2.fromOffset(150, 24),
@@ -846,6 +853,7 @@ function Motion:buildPanels(d)
 		storagePanel = storagePanel, storageCount = storageCount, closeButton = closeButton, GRID_TOP = GRID_TOP, storageSlots = storageSlots,
 		preview = { Faded = previewFaded, Icon = previewIcon, Name = previewName, Info = previewInfo, Take = takeButton },
 		posePill = posePill, poseButtons = poseButtons,
+		previewFrame = preview, poseLabel = poseLabel, poseBar = poseBar, STAND_TOP = GRID_TOP, STAND_LEFT_PAD = 14,
 	}
 end
 
