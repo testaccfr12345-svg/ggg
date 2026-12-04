@@ -403,23 +403,30 @@ def merge_locals(toks, p):
 
 def render(toks, oneline=False):
     if oneline:
-        toks = [[k, v, 0, 'nl' in t[3:]] for t in toks for k, v in [t[:2]]]
+        toks = [[k, v, 0, 'nl' in t[3:], 'nb' in t[3:]] for t in toks for k, v in [t[:2]]]
     else:
-        toks = [list(t[:3]) + [False] for t in toks]
+        toks = [list(t[:3]) + [False, True] for t in toks]
     out = []
     prev = None
     prevline = None
     pk = None
-    for k, v, line, nl in toks:
+    width = 0
+    for k, v, line, nl, nb in toks:
+        if oneline and not nb and width > 200 and (prev == ',' or prev == ';' or prev == '{') and k != 'op':
+            nl = True
+        if oneline and not nb and width > 200 and k == 'kw' and v in ('local', 'if', 'for', 'while', 'repeat', 'return', 'end', 'function', 'do', 'then', 'else', 'elseif'):
+            nl = True
         if prev is not None:
             a, b = prev[-1], v[0]
             word = lambda ch: ch.isalnum() or ch == '_'
             need = (word(a) and word(b)) or (a == '-' and b == '-') or (pk == 'num' and b == '.') or (a == '.' and (k == 'num' or b == '.')) or (a == '[' and b in '[=') or (a in '=<>~' and b == '=')
             if nl or (not oneline and line != prevline):
                 out.append('\n')
+                width = 0
             elif need:
                 out.append(' ')
         out.append(v)
+        width += len(v) + 1
         pk = k
         prev = v
         prevline = line + v.count('\n')
@@ -448,6 +455,8 @@ def pack(main_src, module_src=None, require_pat=None, oneline=True):
     for idx, b in p.binding.items():
         toks[idx][1] = newname[b]
     for a, op, e in p.compound:
+        for j in range(a + 1, e):
+            toks[j].append('nb')
         toks[a].append('nl')
         if e < len(toks):
             toks[e].append('nl')
