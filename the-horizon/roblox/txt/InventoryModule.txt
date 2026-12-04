@@ -345,6 +345,35 @@ function Motion:toast(id, message)
 	end)
 end
 
+function Motion:thinBar(button, name, y)
+	local track = new("Frame", {
+		Name = name,
+		Position = y,
+		Size = UDim2.new(1, -16, 0, 4),
+		BackgroundColor3 = Color3.new(0, 0, 0),
+		BackgroundTransparency = 0.41,
+		BorderSizePixel = 0,
+		Visible = false,
+		ZIndex = 4,
+	}, button)
+	new("UICorner", { CornerRadius = UDim.new(0, 3) }, track)
+	new("UIPadding", {
+		PaddingTop = UDim.new(0, 1),
+		PaddingBottom = UDim.new(0, 1),
+		PaddingLeft = UDim.new(0, 1),
+		PaddingRight = UDim.new(0, 1),
+	}, track)
+	local fill = new("Frame", {
+		Name = "Fill",
+		Size = UDim2.fromScale(0, 1),
+		BackgroundColor3 = self.CONFIG.Accent,
+		BorderSizePixel = 0,
+		ZIndex = 5,
+	}, track)
+	new("UICorner", { CornerRadius = UDim.new(0, 2) }, fill)
+	return track, fill
+end
+
 function Motion:hit(absolute, lookup, root)
 	for _, object in ipairs(self.playerGui:GetGuiObjectsAtPosition(absolute.X, absolute.Y)) do
 		local current = object
@@ -382,12 +411,12 @@ function Motion:attachPC(api)
 		end
 	end
 
-	local function setCursor(id, n)
+	local function setCursor(id, n, d)
 		if cursorPic then
 			cursorPic:Destroy()
 			cursorPic = nil
 		end
-		cursor = (id and n and n > 0) and { id = id, n = n } or nil
+		cursor = (id and n and n > 0) and { id = id, n = n, d = d } or nil
 		if cursor then
 			cursorPic = motion:picture(cursor.id, api.backpackSlots[1].Icon.Image.AbsoluteSize, 0, cursor.n)
 			placeCursorPic()
@@ -404,17 +433,17 @@ function Motion:attachPC(api)
 			if not entry then
 				api.bp[i] = cursor
 				setCursor(nil)
-			elseif entry.id == cursor.id then
+			elseif entry.id == cursor.id and not ITEMS[cursor.id].Durability then
 				entry.n += cursor.n
 				setCursor(nil)
 			else
 				api.bp[i] = cursor
-				setCursor(entry.id, entry.n)
+				setCursor(entry.id, entry.n, entry.d)
 			end
 		else
 			if not entry then
-				api.bp[i] = { id = cursor.id, n = 1 }
-			elseif entry.id == cursor.id then
+				api.bp[i] = { id = cursor.id, n = 1, d = cursor.d }
+			elseif entry.id == cursor.id and not ITEMS[cursor.id].Durability then
 				entry.n += 1
 			else
 				return
@@ -462,7 +491,7 @@ function Motion:attachPC(api)
 
 	local function gather()
 		for i, entry in pairs(api.bp) do
-			if entry and entry.id == cursor.id then
+			if entry and entry.id == cursor.id and not ITEMS[cursor.id].Durability then
 				cursor.n += entry.n
 				api.bp[i] = nil
 			end
@@ -540,7 +569,7 @@ function Motion:attachPC(api)
 				if entry.n <= 0 then
 					api.bp[i] = nil
 				end
-				setCursor(entry.id, half)
+				setCursor(entry.id, half, entry.d)
 				api.changed()
 			end
 			return true
@@ -558,7 +587,7 @@ function Motion:attachPC(api)
 		end
 		updateMouse()
 		api.bp[i] = nil
-		setCursor(entry.id, entry.n)
+		setCursor(entry.id, entry.n, entry.d)
 		lastPick, lastPickId = os.clock(), entry.id
 		api.changed()
 	end
@@ -567,9 +596,9 @@ function Motion:attachPC(api)
 		spread = nil
 		pc.marks = {}
 		if cursor then
-			local id, n = cursor.id, cursor.n
+			local id, n, d = cursor.id, cursor.n, cursor.d
 			setCursor(nil)
-			api.addItem(id, n)
+			api.addItem(id, n, d)
 		end
 	end
 

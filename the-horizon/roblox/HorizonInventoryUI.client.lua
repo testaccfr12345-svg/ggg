@@ -33,6 +33,8 @@ local CONFIG = {
 	FontScale = 1.354,
 	CraftCompleteSound = "rbxassetid://100545760361878",
 	QueueMax = 8,
+	DurabilityHigh = Color3.fromRGB(127, 200, 107),
+	DurabilityLow = Color3.fromRGB(224, 122, 110),
 	BackpackSlots = 24,
 	BarResetSpeed = 35,
 	BlurSize = 12,
@@ -74,16 +76,16 @@ local ITEMS = {
 	hide = { Name = "Hide", Image = "rbxassetid://137106848150031" },
 	cup_clean = { Name = "Clean Water Cup", Image = "rbxassetid://75855735142648", Desc = "Safe drinking water." },
 	cup_sea = { Name = "Seawater Cup", Image = "rbxassetid://94755334875949" },
-	stone_axe = { Name = "Stone Axe", Image = "rbxassetid://73396827796121", Desc = "Chops trees for wood." },
-	stone_pickaxe = { Name = "Stone Pickaxe", Image = "rbxassetid://103209016597189", Desc = "Mines stone from rocks." },
-	stone_spear = { Name = "Stone Spear", Image = "rbxassetid://131953404883594", Desc = "A long-reach thrusting weapon." },
-	wooden_club = { Name = "Wooden Club", Image = "rbxassetid://77142435102160", Desc = "A heavy, simple striking weapon." },
-	stone_sword = { Name = "Stone Sword", Image = "rbxassetid://99964958308218", Desc = "A basic slashing weapon." },
+	stone_axe = { Name = "Stone Axe", Image = "rbxassetid://73396827796121", Desc = "Chops trees for wood.", Durability = 100 },
+	stone_pickaxe = { Name = "Stone Pickaxe", Image = "rbxassetid://103209016597189", Desc = "Mines stone from rocks.", Durability = 100 },
+	stone_spear = { Name = "Stone Spear", Image = "rbxassetid://131953404883594", Desc = "A long-reach thrusting weapon.", Durability = 100 },
+	wooden_club = { Name = "Wooden Club", Image = "rbxassetid://77142435102160", Desc = "A heavy, simple striking weapon.", Durability = 100 },
+	stone_sword = { Name = "Stone Sword", Image = "rbxassetid://99964958308218", Desc = "A basic slashing weapon.", Durability = 100 },
 	torch = { Name = "Torch", Image = "rbxassetid://128672619441958", Desc = "Lights up the dark." },
-	bow = { Name = "Bow", Image = "rbxassetid://103839860687597", Desc = "A wooden bow for firing arrows." },
+	bow = { Name = "Bow", Image = "rbxassetid://103839860687597", Desc = "A wooden bow for firing arrows.", Durability = 100 },
 	stone_arrows = { Name = "Stone Arrows", Image = "rbxassetid://87510233891000", Desc = "Stone-tipped arrows for a bow." },
-	wooden_shield = { Name = "Wooden Shield", Image = "rbxassetid://104624286311499", Desc = "Blocks incoming attacks." },
-	building_hammer = { Name = "Building Hammer", Image = "rbxassetid://85234448517206", Desc = "A tool for planning and placing structures." },
+	wooden_shield = { Name = "Wooden Shield", Image = "rbxassetid://104624286311499", Desc = "Blocks incoming attacks.", Durability = 100 },
+	building_hammer = { Name = "Building Hammer", Image = "rbxassetid://85234448517206", Desc = "A tool for planning and placing structures.", Durability = 100 },
 	map = { Name = "Map", Image = "", Desc = "Shows the islands and where you are." },
 	compass = { Name = "Compass", Image = "", Desc = "Points the way while you explore." },
 }
@@ -143,7 +145,8 @@ do
 	for index, entry in ipairs(start) do
 		bp[index] = { id = entry[1], n = entry[2] }
 	end
-	hb[1] = { id = "stone_axe", n = 1 }
+	hb[1] = { id = "stone_axe", n = 1, d = 80 }
+	bp[9] = { id = "stone_pickaxe", n = 1, d = 20 }
 	hb[2] = { id = "torch", n = 1 }
 	hb[3] = { id = "cup_sea", n = 1 }
 end
@@ -370,12 +373,12 @@ local function canQueue(recipe)
 	return (last ~= nil and last.id == recipe.id) or #queue < CONFIG.QueueMax
 end
 
-local function addItem(id, amount)
+local function addItem(id, amount, d)
 	for _, area in ipairs({ "bp", "hb" }) do
 		local list = slotsOf(area)
 		for index = 1, sizeOf(area) do
 			local entry = list[index]
-			if entry and entry.id == id then
+			if entry and entry.id == id and not ITEMS[id].Durability then
 				entry.n += amount
 				return true
 			end
@@ -385,7 +388,7 @@ local function addItem(id, amount)
 		local list = slotsOf(area)
 		for index = 1, sizeOf(area) do
 			if not list[index] then
-				list[index] = { id = id, n = amount }
+				list[index] = { id = id, n = amount, d = d }
 				return true
 			end
 		end
@@ -543,39 +546,10 @@ local invInfo = text(invPanel, {
 	Text = "",
 })
 
-local BAR_PICK = ColorSequence.new(Color3.fromRGB(246, 213, 122), Color3.fromRGB(233, 185, 73))
-local BAR_THROW = ColorSequence.new(Color3.fromRGB(248, 196, 168), CORAL)
-
 local function makeBar(button)
-	local track = new("Frame", {
-		Name = "AmountBar",
-		Position = UDim2.fromOffset(5, 4),
-		Size = UDim2.new(1, -10, 0, 5),
-		BackgroundColor3 = Color3.new(0, 0, 0),
-		BackgroundTransparency = 0.28,
-		BorderSizePixel = 0,
-		Visible = false,
-		ZIndex = 4,
-	}, button)
-	corner(track, 3)
-	stroke(track, CONFIG.Text, 1, 0.88)
-	new("UIPadding", {
-		PaddingTop = UDim.new(0, 1),
-		PaddingBottom = UDim.new(0, 1),
-		PaddingLeft = UDim.new(0, 1),
-		PaddingRight = UDim.new(0, 1),
-	}, track)
-	local fill = new("Frame", {
-		Name = "Fill",
-		Size = UDim2.fromScale(0, 1),
-		BackgroundColor3 = Color3.new(1, 1, 1),
-		BorderSizePixel = 0,
-		ZIndex = 5,
-	}, track)
-	corner(fill, 2)
-	local gradient = new("UIGradient", { Rotation = 90, Color = BAR_PICK }, fill)
-	local glow = stroke(fill, CONFIG.Accent, 1.5, 0.6)
-	return { Track = track, Fill = fill, Gradient = gradient, Glow = glow }
+	local track, fill = motion:thinBar(button, "AmountBar", UDim2.fromOffset(8, 6))
+	local durTrack, durFill = motion:thinBar(button, "DurabilityBar", UDim2.new(0, 8, 1, -10))
+	return { Track = track, Fill = fill, Dur = durTrack, DurFill = durFill }
 end
 
 local function setBar(bar, kind, fraction)
@@ -584,8 +558,7 @@ local function setBar(bar, kind, fraction)
 		return
 	end
 	bar.Track.Visible = true
-	bar.Gradient.Color = kind == "throw" and BAR_THROW or BAR_PICK
-	bar.Glow.Color = kind == "throw" and CORAL or CONFIG.Accent
+	bar.Fill.BackgroundColor3 = kind == "throw" and CORAL or CONFIG.Accent
 	bar.Fill.Size = UDim2.fromScale(math.clamp(fraction, 0, 1), 1)
 end
 
@@ -1185,6 +1158,14 @@ local function renderSlot(ui, area, index)
 	else
 		setBar(ui.Bar, nil)
 	end
+	local max = entry and not hidden and ITEMS[entry.id].Durability
+	local left = max and entry.d
+	ui.Bar.Dur.Visible = left ~= nil and left < max
+	if left and left < max then
+		local f = math.clamp(left / max, 0, 1)
+		ui.Bar.DurFill.Size = UDim2.fromScale(f, 1)
+		ui.Bar.DurFill.BackgroundColor3 = f > 0.5 and CONFIG.DurabilityHigh or (f > 0.25 and CONFIG.Accent or CONFIG.DurabilityLow)
+	end
 	local hovered = hoverKey == area .. index
 	local outlined = picked or (holding and hold.kind == "pick") or hovered or (pc ~= nil and pc.marks[area .. index] == true)
 	if area == "hb" and selectedHotbar == index then
@@ -1209,6 +1190,10 @@ local function headerText()
 		return ""
 	end
 	local name = ITEMS[entry.id].Name
+	local max = ITEMS[entry.id].Durability
+	if max then
+		return name .. "  " .. math.floor(entry.d or max) .. "/" .. max
+	end
 	if amount then
 		return name .. "  " .. amount .. " / " .. entry.n
 	end
@@ -1818,7 +1803,7 @@ local function moveTo(area, index, fromGhost)
 		if not to then
 			toList[index] = from
 			fromList[pick.i] = nil
-		elseif to.id == from.id then
+		elseif to.id == from.id and not ITEMS[id].Durability then
 			dstUi.FrozenCount = dstUi.Count.Text
 			to.n += from.n
 			fromList[pick.i] = nil
@@ -2385,6 +2370,14 @@ gui.Destroying:Connect(function()
 		GuiService.TouchControlsEnabled = touchControlsBefore
 	end
 	freeze(false)
+end)
+
+new("BindableEvent", { Name = "SetDurability" }, gui).Event:Connect(function(area, index, value)
+	local entry = (area == "bp" or area == "hb") and slotsOf(area)[index]
+	if entry and ITEMS[entry.id].Durability and type(value) == "number" then
+		entry.d = value
+		refreshSlots()
+	end
 end)
 
 refreshSlots()
