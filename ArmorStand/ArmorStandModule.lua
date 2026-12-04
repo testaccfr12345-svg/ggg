@@ -591,7 +591,7 @@ function Motion:buildPanels(d)
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.new(0.5, 0, 0, layout[3]),
 			Size = UDim2.new(1, -8, 0, 18),
-			Text = slotName,
+			Text = CONFIG.SlotLabels[slotName] or slotName,
 			TextSize = layout[4] / CONFIG.FontScale,
 			TextTransparency = 0.45,
 			TextXAlignment = Enum.TextXAlignment.Center,

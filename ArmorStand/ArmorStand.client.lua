@@ -54,6 +54,7 @@ local CONFIG = {
 	DoubleTapTime = 0.35,
 	StandTitle = "Armor Stand",
 	StandOrder = { "Helmet", "Chest", "Gloves", "Legs", "Boots" },
+	SlotLabels = { Chest = "Chestplate", Legs = "Leggings" },
 	Poses = {
 		{ Name = "Stand", Image = "rbxassetid://86094579359802" },
 		{ Name = "TPose", Image = "rbxassetid://78804929230434" },
@@ -616,7 +617,7 @@ local function refreshPreview()
 		preview.Faded.Visible = false
 		preview.Name.Text = item.Name
 		preview.Name.TextTransparency = 0
-		preview.Info.Text = slotName .. " · Armor " .. tostring(item.Armor or 0)
+		preview.Info.Text = (CONFIG.SlotLabels[slotName] or slotName) .. " · Armor " .. tostring(item.Armor or 0)
 		preview.Take.Visible = true
 	else
 		preview.Icon.Set(nil)
@@ -624,7 +625,7 @@ local function refreshPreview()
 		preview.Faded.Visible = true
 		preview.Name.Text = "Empty"
 		preview.Name.TextTransparency = 0.45
-		preview.Info.Text = slotName .. " slot"
+		preview.Info.Text = (CONFIG.SlotLabels[slotName] or slotName) .. " slot"
 		preview.Take.Visible = false
 	end
 end
