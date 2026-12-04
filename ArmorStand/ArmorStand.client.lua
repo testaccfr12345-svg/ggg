@@ -55,9 +55,9 @@ local CONFIG = {
 	StandTitle = "Armor Stand",
 	StandOrder = { "Helmet", "Chest", "Gloves", "Legs", "Boots" },
 	Poses = {
-		{ Name = "Stand", Image = "" },
-		{ Name = "TPose", Image = "" },
-		{ Name = "Action", Image = "" },
+		{ Name = "Stand", Image = "rbxassetid://86094579359802" },
+		{ Name = "TPose", Image = "rbxassetid://78804929230434" },
+		{ Name = "Action", Image = "rbxassetid://139299437235846" },
 	},
 	DesignWidth = 1280,
 	DesignHeight = 720,
@@ -621,8 +621,13 @@ local function paintPose(animate)
 	end
 	for index, pose in ipairs(poseButtons) do
 		local on = index == stand.Pose
-		pose.Icon.ImageColor3 = on and CONFIG.DarkText or CONFIG.Text
-		pose.Icon.ImageTransparency = on and 0 or 0.35
+		local goal = { ImageColor3 = on and CONFIG.DarkText or CONFIG.Text, ImageTransparency = on and 0 or 0.4 }
+		if animate then
+			TweenService:Create(pose.Icon, POSE_MOVE, goal):Play()
+		else
+			pose.Icon.ImageColor3 = goal.ImageColor3
+			pose.Icon.ImageTransparency = goal.ImageTransparency
+		end
 	end
 end
 
