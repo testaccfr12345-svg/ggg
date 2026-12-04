@@ -308,11 +308,11 @@ local function reserved()
 end
 
 local function slotsOf(area)
-	return area == "bp" and bp or hb
+	return area == "bp" and bp or area == "st" and CONFIG.Station.items or hb
 end
 
 local function sizeOf(area)
-	return area == "bp" and CONFIG.BackpackSlots or HOTBAR_COUNT
+	return area == "bp" and CONFIG.BackpackSlots or area == "st" and CONFIG.Station.size or HOTBAR_COUNT
 end
 
 local function countItem(id)
@@ -580,24 +580,7 @@ for index = 1, CONFIG.BackpackSlots do
 		Position = UDim2.new(column / 6, 20 - column * 16 / 3, 0, 208 + row * (BACKPACK_SLOT_H + 8)),
 		Size = UDim2.new(1 / 6, -40 / 3, 0, BACKPACK_SLOT_H),
 	})
-	slot.BackgroundColor3 = Color3.new(1, 1, 1)
-	slot.BackgroundTransparency = 0.93
-	corner(slot, 8)
-	local ring = new("Frame", { Position = UDim2.fromOffset(2, 2), Size = UDim2.new(1, -4, 1, -4), BackgroundTransparency = 1 }, slot)
-	corner(ring, 6)
-	local outline = stroke(ring, CONFIG.Accent, 2, 1)
-	local icon = itemIcon(slot, 52, UDim2.fromScale(0.5, 0.5))
-	local count = text(slot, {
-		AnchorPoint = Vector2.new(1, 1),
-		Position = UDim2.new(1, -7, 1, -6),
-		Size = UDim2.fromOffset(40, 18),
-		TextSize = 26 / CONFIG.FontScale,
-		TextXAlignment = Enum.TextXAlignment.Right,
-		ZIndex = 2,
-	})
-	local bar = makeBar(slot)
-	backpackSlots[index] = { Holder = holder, Button = slot, Stroke = outline, Icon = icon, Count = count, Bar = bar }
-	motion:selectParts(backpackSlots[index], 8)
+	backpackSlots[index] = motion:slotParts(holder, slot, { itemIcon = itemIcon, text = text, makeBar = makeBar })
 end
 
 local craftPanel = panel(panels, "CraftingPanel", INV_W + PANEL_GAP, 0, CRAFT_W, 560)
@@ -1023,8 +1006,9 @@ local function applyStretch(k)
 	end
 	dashesBuilt = true
 	stretch = k
+	local st = CONFIG.Station and CONFIG.Station.def
 	local invW = INV_W * k
-	local craftW = CRAFT_W * k
+	local craftW = (st and INV_W or CRAFT_W) * k
 	MENU_W = invW + PANEL_GAP + craftW
 	CRAFT_HOME = UDim2.fromOffset(invW + PANEL_GAP, 0)
 	canvas.Size = UDim2.fromOffset(MENU_W, MENU_H)
@@ -1032,6 +1016,10 @@ local function applyStretch(k)
 	craftPanel.Size = UDim2.fromOffset(craftW, MENU_H)
 	invPanel.Position = INV_HOME
 	craftPanel.Position = CRAFT_HOME
+	if st then
+		st.Panel.Size = UDim2.fromOffset(craftW - 1, MENU_H + INV_EXTRA_H)
+		st.Panel.Position = CRAFT_HOME
+	end
 	for _, tile in pairs(recipeTiles) do
 		tile.Button.Size = UDim2.fromOffset(90 * k, 100)
 	end
@@ -1041,6 +1029,9 @@ local function applyStretch(k)
 		local row = math.floor((index - 1) / 6)
 		slot.Holder.Position = UDim2.new(column / 6, 20 - column * 16 / 3, 0, 208 + row * (slotSide + 8))
 		slot.Holder.Size = UDim2.new(1 / 6, -40 / 3, 0, slotSide)
+	end
+	if CONFIG.Station then
+		CONFIG.Station.layout(slotSide)
 	end
 end
 
@@ -1074,7 +1065,7 @@ local function updateScale()
 	local availH = math.max(100, bottom - top)
 	local availW = viewport.X - gap * 2
 	local fitH = math.min(sc, availH / MENU_H)
-	applyStretch(math.clamp((viewport.X * CONFIG.MenuWidthFraction / fitH - PANEL_GAP) / (INV_W + CRAFT_W), 1, CONFIG.MaxWidthStretch))
+	applyStretch(math.clamp((viewport.X * CONFIG.MenuWidthFraction / fitH - PANEL_GAP) / (INV_W + (CONFIG.Station and CONFIG.Station.def and INV_W or CRAFT_W)), 1, CONFIG.MaxWidthStretch))
 	local menuScale = math.min(fitH, availW / MENU_W)
 	canvasScale.Scale = menuScale
 	canvas.Position = UDim2.fromOffset(viewport.X / 2, top + availH / 2)
@@ -1172,22 +1163,19 @@ local function headerText()
 	elseif pick then
 		area, index, amount = pick.area, pick.i, pick.n
 	end
-	if not area then
-		return ""
-	end
-	local entry = slotsOf(area)[index]
+	local entry = area and slotsOf(area)[index]
 	if not entry then
 		return ""
 	end
 	local name = ITEMS[entry.id].Name
 	local max = ITEMS[entry.id].Durability
 	if max then
-		return name .. "  " .. math.floor(entry.d or max) .. "/" .. max
+		return name .. "  " .. math.floor(entry.d or max) .. "/" .. max, area
 	end
 	if amount then
-		return name .. "  " .. amount .. " / " .. entry.n
+		return name .. "  " .. amount .. " / " .. entry.n, area
 	end
-	return name .. "  x" .. entry.n
+	return name .. "  x" .. entry.n, area
 end
 
 local function refreshInventory()
@@ -1209,7 +1197,7 @@ local function refreshInventory()
 		end
 		motion:selectLook(ui, hoverKey == "eq" .. slotName and 1 or 0)
 	end
-	motion:fadeText(invInfo, headerText())
+	motion:info(invInfo, headerText())
 end
 
 local function queuedCount(id)
@@ -1296,12 +1284,17 @@ local function refreshHotbar()
 	if held then
 		hotName.Text = ITEMS[held.id].Name
 	end
-	motion:fadeText(invInfo, headerText())
+	motion:info(invInfo, headerText())
 end
 
 local function refreshSlots()
 	refreshInventory()
 	refreshHotbar()
+	local st = CONFIG.Station
+	if st then
+		st.refresh(renderSlot)
+		st.picked(pick and pick.area, pick and pick.i)
+	end
 end
 
 local progressState = "hidden"
@@ -1442,40 +1435,7 @@ local function clearQueue()
 end
 
 local touchControlsBefore = nil
-local controls = nil
-local frozen = false
-local cameraBefore = nil
-local function freeze(on)
-	if controls and frozen ~= on then
-		if on then
-			controls:Disable()
-		else
-			controls:Enable()
-		end
-	end
-	frozen = on
-	local camera = workspace.CurrentCamera
-	if on then
-		if not cameraBefore then
-			cameraBefore = camera.CameraType
-		end
-		camera.CameraType = Enum.CameraType.Scriptable
-	elseif cameraBefore then
-		camera.CameraType = cameraBefore
-		cameraBefore = nil
-	end
-end
-task.spawn(function()
-	local ok, module = pcall(function()
-		return require(player:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule", 10))
-	end)
-	if ok and module then
-		controls = module:GetControls()
-		if frozen then
-			controls:Disable()
-		end
-	end
-end)
+local freeze = motion:freezer()
 local menuTweens = {}
 local function stopMenuTweens()
 	for _, t in ipairs(menuTweens) do
@@ -1489,64 +1449,9 @@ local function menuTween(object, duration, props, style, direction)
 	return t
 end
 
-local fadeEntries = {}
-local fadeActive = false
-local fadeValue = new("NumberValue", { Name = "MenuFade", Value = 1 }, gui)
-local textFadeValue = new("NumberValue", { Name = "MenuTextFade", Value = 1 }, gui)
-
-local function applyFade(a, textA)
-	for _, entry in ipairs(fadeEntries) do
-		local object = entry[1]
-		for prop, base in pairs(entry[2]) do
-			object[prop] = 1 - (1 - base) * a
-		end
-		if entry[3] then
-			for prop, base in pairs(entry[3]) do
-				object[prop] = 1 - (1 - base) * textA
-			end
-		end
-	end
-end
-
-local function endFade()
-	if fadeActive then
-		applyFade(1, 1)
-		fadeActive = false
-	end
-end
-
-local function startFade()
-	endFade()
-	table.clear(fadeEntries)
-	for _, d in ipairs(panels:GetDescendants()) do
-		local props, textProps = nil, nil
-		if d:IsA("GuiObject") then
-			props = { BackgroundTransparency = d.BackgroundTransparency }
-			if d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox") then
-				textProps = { TextTransparency = d.TextTransparency, TextStrokeTransparency = d.TextStrokeTransparency }
-			elseif d:IsA("ImageLabel") or d:IsA("ImageButton") then
-				props.ImageTransparency = d.ImageTransparency
-			end
-			if d:IsA("ScrollingFrame") then
-				props.ScrollBarImageTransparency = d.ScrollBarImageTransparency
-			end
-		elseif d:IsA("UIStroke") then
-			props = { Transparency = d.Transparency }
-		end
-		if props then
-			table.insert(fadeEntries, { d, props, textProps })
-		end
-	end
-	fadeActive = true
-end
-
-local function onFadeChanged()
-	if fadeActive then
-		applyFade(fadeValue.Value, textFadeValue.Value)
-	end
-end
-fadeValue.Changed:Connect(onFadeChanged)
-textFadeValue.Changed:Connect(onFadeChanged)
+local fader = motion:fader(panels)
+local fadeValue, textFadeValue = fader.value, fader.textValue
+local applyFade, startFade, endFade = fader.apply, fader.start, fader.finish
 
 local menuLockUntil = 0
 local function setOpen(open)
@@ -1567,6 +1472,7 @@ local function setOpen(open)
 		motion:finishAll()
 		if motion.clearBox then
 			motion.clearBox.hide(true)
+			motion.st.closed()
 		end
 		if pc then
 			pc.close()
@@ -1597,6 +1503,9 @@ local function setOpen(open)
 		refreshCrafting()
 		invPanel.Position = INV_HOME
 		craftPanel.Position = CRAFT_HOME
+		if motion.st.def then
+			motion.st.def.Panel.Position = CRAFT_HOME
+		end
 		startFade()
 		fadeValue.Value = 0
 		textFadeValue.Value = 0
@@ -1632,6 +1541,8 @@ local function setOpen(open)
 				panels.Visible = false
 				dim.Visible = false
 				endFade()
+				motion.st.detach()
+				stretch = 0
 			end
 		end)
 	end
@@ -1700,10 +1611,13 @@ end
 local function afterItemsChanged()
 	refreshSlots()
 	refreshCrafting()
+	motion.st.sync()
 end
 
 local function dropPicked()
-	if not pick then
+	if not pick or not motion.st.canDrop(pick.area) then
+		pick = nil
+		refreshSlots()
 		return
 	end
 	local list = slotsOf(pick.area)
@@ -1729,7 +1643,7 @@ local function throwHotbar(index)
 end
 
 local function slotUi(area, index)
-	return area == "bp" and backpackSlots[index] or hotbarSlots[index]
+	return area == "bp" and backpackSlots[index] or area == "st" and motion.st.slots[index] or hotbarSlots[index]
 end
 
 local function centerOf(object)
@@ -1767,7 +1681,7 @@ local function moveTo(area, index, fromGhost)
 	motion:finishAll()
 	local fromList = slotsOf(pick.area)
 	local from = fromList[pick.i]
-	if not from then
+	if not from or not motion.st.allow(pick.area, pick.i, area, index) then
 		pick = nil
 		refreshSlots()
 		return false
@@ -1788,7 +1702,7 @@ local function moveTo(area, index, fromGhost)
 			dstUi.FrozenCount = dstUi.Count.Text
 			to.n += pick.n
 		else
-			toList[index] = { id = id, n = pick.n }
+			toList[index] = { id = id, n = pick.n, d = from.d }
 		end
 		from.n -= pick.n
 		if from.n <= 0 then
@@ -1812,6 +1726,7 @@ local function moveTo(area, index, fromGhost)
 	if swapped then
 		flyInto(swapped.id, centerOf(dstUi.Icon.Image), srcUi, srcUi.Icon.Image, true, false)
 	end
+	motion.st.moved(pick.area, pick.i, area, index, pick.n or from.n)
 	pick = nil
 	afterItemsChanged()
 	return true
@@ -1828,6 +1743,16 @@ local function tapSlot(area, index)
 		return
 	end
 	local entry = slotsOf(area)[index]
+	local quick = motion.st.tap(area, index, entry)
+	if quick then
+		pick = nil
+		if quick == 2 then
+			afterItemsChanged()
+		else
+			refreshSlots()
+		end
+		return
+	end
 	if not pick then
 		if entry then
 			pick = { area = area, i = index }
@@ -1907,7 +1832,7 @@ for slotName, ui in pairs(equipSlots) do
 end
 
 local function overPanels(position)
-	for _, frame in ipairs({ invPanel, craftPanel, hotbarGroup }) do
+	for _, frame in ipairs({ invPanel, motion.st.def and motion.st.def.Panel or craftPanel, hotbarGroup }) do
 		local p, size = frame.AbsolutePosition, frame.AbsoluteSize
 		if position.X >= p.X and position.X <= p.X + size.X and position.Y >= p.Y and position.Y <= p.Y + size.Y then
 			return true
@@ -1930,12 +1855,12 @@ local function dragHover(h)
 				key = "eq" .. target.equip
 				h.target = target
 			end
-		elseif not (target.area == h.area and target.i == h.i) then
+		elseif not (target.area == h.area and target.i == h.i) and motion.st.allow(h.area, h.i, target.area, target.i, true) then
 			key = target.area .. target.i
 			h.target = target
 		end
 	end
-	h.world = target == nil and not overPanels(h.lastPos)
+	h.world = target == nil and not overPanels(h.lastPos) and motion.st.canDrop(h.area)
 	motion:pillHide()
 	if key ~= hoverKey then
 		hoverKey = key
@@ -2004,13 +1929,13 @@ local function beginPress(area, index, input)
 	if isOpen and pc and input.UserInputType == Enum.UserInputType.MouseButton1 and pc.press({ area = area, i = index }, "left", input) then
 		return
 	end
-	if area == "bp" and not isOpen then
+	if area ~= "hb" and not isOpen then
 		return
 	end
 	local entry = slotsOf(area)[index]
 	local kind = nil
 	if isOpen then
-		if entry and entry.n >= 2 and not pick and area == "bp" and input.UserInputType == Enum.UserInputType.Touch then
+		if entry and entry.n >= 2 and not pick and area ~= "hb" and input.UserInputType == Enum.UserInputType.Touch then
 			kind = "pick"
 		end
 	elseif area == "hb" and entry then
@@ -2029,6 +1954,7 @@ local function beginPress(area, index, input)
 		shown = false,
 		mode = "pending",
 	}
+	motion.st.press(hold)
 end
 
 local function holdMoved(position)
@@ -2045,7 +1971,8 @@ local function holdMoved(position)
 	if not h.shown then
 		if delta.Magnitude > DRAG_START_PX then
 			local entry = slotsOf(h.area)[h.i]
-			if isOpen and entry then
+			if isOpen and entry and not motion.st.swipe(h, delta) then
+				motion.st.lock(h)
 				startDrag(h, entry, position)
 			else
 				h.cancelled = true
@@ -2076,6 +2003,7 @@ end
 local function endPress()
 	local h = hold
 	hold = nil
+	motion.st.release()
 	if not h then
 		return
 	end
@@ -2100,8 +2028,7 @@ local function endPress()
 	if now < tapGuardUntil then
 		return
 	end
-	if isOpen and pc and h.input.UserInputType == Enum.UserInputType.MouseButton1 then
-		pc.click(h.area, h.i)
+	if isOpen and pc and h.input.UserInputType == Enum.UserInputType.MouseButton1 and pc.click(h.area, h.i) then
 		return
 	end
 	tapSlot(h.area, h.i)
@@ -2121,6 +2048,7 @@ local function updateHold()
 		if not h.shown then
 			if now - h.t0 >= HOLD_DELAY then
 				h.shown = true
+				motion.st.lock(h)
 				h.mode = "auto"
 				h.amount = 1
 				h.stepAt = now
@@ -2152,9 +2080,90 @@ local function updateHold()
 	end
 end
 
+local function bindSlot(ui, index)
+	connect(ui.Button.InputBegan, function(input)
+		if isPointer(input) then
+			beginPress(ui.Area or "st", index, input)
+		elseif input.UserInputType == Enum.UserInputType.MouseButton2 and pc then
+			pc.press({ area = ui.Area or "st", i = index }, "right", input)
+		end
+	end)
+end
+
+motion:station({
+	gui = gui,
+	panels = panels,
+	craftPanel = craftPanel,
+	slotLookup = slotLookup,
+	itemIcon = itemIcon,
+	text = text,
+	textButton = textButton,
+	makeBar = makeBar,
+	bind = bindSlot,
+	list = slotsOf,
+	size = sizeOf,
+	slotUi = slotUi,
+	flyInto = flyInto,
+	centerOf = centerOf,
+	changed = afterItemsChanged,
+	refresh = refreshSlots,
+	give = function(id, n)
+		addItem(id, n)
+		afterItemsChanged()
+	end,
+	isOpen = function()
+		return isOpen
+	end,
+	unpick = function(area, index)
+		if pick and (not area or (pick.area == area and pick.i == index)) then
+			pick = nil
+		end
+	end,
+	open = function(def)
+		motion.st.open(def)
+		stretch = 0
+		updateScale()
+		if isOpen then
+			refreshSlots()
+		else
+			setOpen(true)
+			if not isOpen then
+				motion.st.closed()
+				motion.st.detach()
+			end
+		end
+	end,
+	close = function()
+		setOpen(false)
+	end,
+	ask = function(area)
+		local count = 0
+		for index = 1, sizeOf(area) do
+			if slotsOf(area)[index] then
+				count += 1
+			end
+		end
+		if count > 0 then
+			motion.clearBox.ask(area, count, slotsOf(area), sizeOf(area))
+		end
+	end,
+})
+
 pc = motion:attachPC({
-	bp = bp,
-	hb = hb,
+	list = slotsOf,
+	canPut = motion.st.canPut,
+	canDrop = motion.st.canDrop,
+	moved = motion.st.moved,
+	tapTakes = function()
+		return motion.st.def and motion.st.def.TapTakes
+	end,
+	quickMove = function(area, index)
+		if motion.st.quickMove(area, index) then
+			afterItemsChanged()
+			return true
+		end
+		return false
+	end,
 	worn = worn,
 	backpackSlots = backpackSlots,
 	slotLookup = slotLookup,
@@ -2187,23 +2196,13 @@ pc = motion:attachPC({
 })
 
 for index, ui in ipairs(backpackSlots) do
-	connect(ui.Button.InputBegan, function(input)
-		if isPointer(input) then
-			beginPress("bp", index, input)
-		elseif input.UserInputType == Enum.UserInputType.MouseButton2 and pc then
-			pc.press({ area = "bp", i = index }, "right", input)
-		end
-	end)
+	ui.Area = "bp"
+	bindSlot(ui, index)
 end
 
 for index, ui in ipairs(hotbarSlots) do
-	connect(ui.Button.InputBegan, function(input)
-		if isPointer(input) then
-			beginPress("hb", index, input)
-		elseif input.UserInputType == Enum.UserInputType.MouseButton2 and pc then
-			pc.press({ area = "hb", i = index }, "right", input)
-		end
-	end)
+	ui.Area = "hb"
+	bindSlot(ui, index)
 end
 
 for slotName, ui in pairs(equipSlots) do
@@ -2254,8 +2253,13 @@ connect(clearButton.Activated, function()
 	motion:askClear(queue, unitStarted)
 end)
 connect(motion.clearBox.ok.Activated, function()
+	local kind = motion.clearBox.area()
 	motion.clearBox.hide()
-	clearQueue()
+	if kind == "clear" then
+		clearQueue()
+	elseif kind then
+		motion.st.moveAll(kind)
+	end
 end)
 connect(motion.clearBox.cancel.Activated, function()
 	motion.clearBox.hide()

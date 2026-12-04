@@ -914,27 +914,44 @@ function Motion:attachPC(api)
 		return motion:hit(mousePos, api.slotLookup, api.gui)
 	end
 
-	local function placeOne(i, button)
-		local entry = api.bp[i]
+	local function canPut(area, i, id)
+		return area ~= "st" or api.canPut(i, id)
+	end
+
+	local function moved(area, i, n)
+		if pc.from ~= area then
+			api.moved(pc.from, pc.fromIndex, area, i, n)
+		end
+	end
+
+	local function placeOne(area, i, button)
+		local list = api.list(area)
+		local entry = list[i]
+		if not canPut(area, i, cursor.id) then
+			return
+		end
 		if button == "left" then
+			moved(area, i, cursor.n)
 			if not entry then
-				api.bp[i] = cursor
+				list[i] = cursor
 				setCursor(nil)
 			elseif entry.id == cursor.id and not ITEMS[cursor.id].Durability then
 				entry.n += cursor.n
 				setCursor(nil)
 			else
-				api.bp[i] = cursor
+				list[i] = cursor
+				pc.from, pc.fromIndex = area, i
 				setCursor(entry.id, entry.n, entry.d)
 			end
 		else
 			if not entry then
-				api.bp[i] = { id = cursor.id, n = 1, d = cursor.d }
+				list[i] = { id = cursor.id, n = 1, d = cursor.d }
 			elseif entry.id == cursor.id and not ITEMS[cursor.id].Durability then
 				entry.n += 1
 			else
 				return
 			end
+			moved(area, i, 1)
 			setCursor(cursor.id, cursor.n - 1)
 		end
 	end
@@ -947,13 +964,14 @@ function Motion:attachPC(api)
 			api.changed()
 			return
 		end
+		local list = api.list(s.area)
 		if #s.slots == 1 then
-			placeOne(s.slots[1], s.button)
+			placeOne(s.area, s.slots[1], s.button)
 		else
 			local valid = {}
 			for _, i in ipairs(s.slots) do
-				local entry = api.bp[i]
-				if not entry or entry.id == cursor.id then
+				local entry = list[i]
+				if (not entry or (entry.id == cursor.id and not ITEMS[cursor.id].Durability)) and canPut(s.area, i, cursor.id) then
 					table.insert(valid, i)
 				end
 			end
@@ -963,12 +981,13 @@ function Motion:attachPC(api)
 				if left < per or per < 1 then
 					break
 				end
-				local entry = api.bp[i]
+				local entry = list[i]
 				if entry then
 					entry.n += per
 				else
-					api.bp[i] = { id = cursor.id, n = per }
+					list[i] = { id = cursor.id, n = per, d = cursor.d }
 				end
+				moved(s.area, i, per)
 				left -= per
 			end
 			setCursor(cursor.id, left)
@@ -977,10 +996,13 @@ function Motion:attachPC(api)
 	end
 
 	local function gather()
-		for i, entry in pairs(api.bp) do
-			if entry and entry.id == cursor.id and not ITEMS[cursor.id].Durability then
-				cursor.n += entry.n
-				api.bp[i] = nil
+		for _, area in ipairs({ "st", "bp" }) do
+			local list = api.list(area)
+			for i, entry in pairs(list) do
+				if entry and entry.id == cursor.id and not ITEMS[cursor.id].Durability then
+					cursor.n += entry.n
+					list[i] = nil
+				end
 			end
 		end
 		setCursor(cursor.id, cursor.n)
@@ -1030,10 +1052,15 @@ function Motion:attachPC(api)
 		if target.area == "hb" then
 			return cursor ~= nil or button == "right"
 		end
+		local area = target.area
+		local list = api.list(area)
 		local i = target.i
-		local entry = api.bp[i]
+		local entry = list[i]
 		if shift and not cursor then
-			if entry and ITEMS[entry.id].Wear then
+			if entry and api.quickMove(area, i) then
+				return true
+			end
+			if entry and area == "bp" and ITEMS[entry.id].Wear then
 				api.equip(i)
 			end
 			return true
@@ -1044,8 +1071,8 @@ function Motion:attachPC(api)
 				gather()
 				return true
 			end
-			spread = { button = button, slots = { i }, set = { [i] = true } }
-			pc.marks = { ["bp" .. i] = true }
+			spread = { area = area, button = button, slots = { i }, set = { [i] = true } }
+			pc.marks = { [area .. i] = true }
 			api.refresh()
 			return true
 		end
@@ -1054,8 +1081,9 @@ function Motion:attachPC(api)
 				local half = math.ceil(entry.n / 2)
 				entry.n -= half
 				if entry.n <= 0 then
-					api.bp[i] = nil
+					list[i] = nil
 				end
+				pc.from, pc.fromIndex = area, i
 				setCursor(entry.id, half, entry.d)
 				api.changed()
 			end
@@ -1065,18 +1093,21 @@ function Motion:attachPC(api)
 	end
 
 	function pc.click(area, i)
-		if area ~= "bp" or cursor then
-			return
+		if area == "st" and api.tapTakes() then
+			return false
 		end
-		local entry = api.bp[i]
-		if not entry then
-			return
+		local list = api.list(area)
+		local entry = list[i]
+		if area == "hb" or cursor or not entry then
+			return true
 		end
 		updateMouse()
-		api.bp[i] = nil
+		list[i] = nil
+		pc.from, pc.fromIndex = area, i
 		setCursor(entry.id, entry.n, entry.d)
 		lastPick, lastPickId = os.clock(), entry.id
 		api.changed()
+		return true
 	end
 
 	function pc.close()
@@ -1090,7 +1121,7 @@ function Motion:attachPC(api)
 	end
 
 	api.dim.InputBegan:Connect(function(input)
-		if not cursor or not api.isOpen() then
+		if not cursor or not api.isOpen() or not api.canDrop(pc.from) then
 			return
 		end
 		if input.UserInputType == Enum.UserInputType.MouseButton1 then
@@ -1111,9 +1142,9 @@ function Motion:attachPC(api)
 		if not target or target.equip then
 			return
 		end
-		local list = target.area == "bp" and api.bp or api.hb
+		local list = api.list(target.area)
 		local entry = list[target.i]
-		if not entry then
+		if not entry or not api.canDrop(target.area) then
 			return
 		end
 		local ctrl = UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) or UserInputService:IsKeyDown(Enum.KeyCode.RightControl)
@@ -1153,17 +1184,17 @@ function Motion:attachPC(api)
 				if cursor and ITEMS[cursor.id].Wear == target.equip then
 					key = "eq" .. target.equip
 				end
-			elseif target.area == "bp" then
-				key = "bp" .. target.i
+			elseif target.area and target.area ~= "hb" and (not cursor or canPut(target.area, target.i, cursor.id)) then
+				key = target.area .. target.i
 			end
 		end
 		api.setHover(key)
-		if spread and cursor and target and target.area == "bp" and not spread.set[target.i] then
-			local entry = api.bp[target.i]
-			if (not entry or entry.id == cursor.id) and #spread.slots < cursor.n then
+		if spread and cursor and target and target.area == spread.area and not spread.set[target.i] then
+			local entry = api.list(spread.area)[target.i]
+			if (not entry or entry.id == cursor.id) and #spread.slots < cursor.n and canPut(spread.area, target.i, cursor.id) then
 				spread.set[target.i] = true
 				table.insert(spread.slots, target.i)
-				pc.marks["bp" .. target.i] = true
+				pc.marks[spread.area .. target.i] = true
 				api.refresh()
 			end
 		end
@@ -1335,6 +1366,636 @@ function Motion:askClear(queue, started)
 			yes = "Clear",
 		})
 	end
+end
+
+function Motion:freezer()
+	local player = Players.LocalPlayer
+	local frozen = false
+	local cameraBefore = nil
+	local moveBefore = nil
+	local function freeze(on)
+		if frozen ~= on then
+			pcall(function()
+				if on then
+					moveBefore = { player.DevComputerMovementMode, player.DevTouchMovementMode }
+					player.DevComputerMovementMode = Enum.DevComputerMovementMode.Scriptable
+					player.DevTouchMovementMode = Enum.DevTouchMovementMode.Scriptable
+				elseif moveBefore then
+					player.DevComputerMovementMode = moveBefore[1]
+					player.DevTouchMovementMode = moveBefore[2]
+					moveBefore = nil
+				end
+			end)
+		end
+		frozen = on
+		local camera = workspace.CurrentCamera
+		if on then
+			if not cameraBefore then
+				cameraBefore = camera.CameraType
+			end
+			camera.CameraType = Enum.CameraType.Scriptable
+		elseif cameraBefore then
+			camera.CameraType = cameraBefore
+			cameraBefore = nil
+		end
+	end
+	return freeze
+end
+
+function Motion:fader(panels)
+	local fadeEntries = {}
+	local fadeActive = false
+	local fadeValue = new("NumberValue", { Name = "MenuFade", Value = 1 }, self.gui)
+	local textFadeValue = new("NumberValue", { Name = "MenuTextFade", Value = 1 }, self.gui)
+
+	local function applyFade(a, textA)
+		for _, entry in ipairs(fadeEntries) do
+			local object = entry[1]
+			for prop, base in pairs(entry[2]) do
+				object[prop] = 1 - (1 - base) * a
+			end
+			if entry[3] then
+				for prop, base in pairs(entry[3]) do
+					object[prop] = 1 - (1 - base) * textA
+				end
+			end
+		end
+	end
+
+	local function endFade()
+		if fadeActive then
+			applyFade(1, 1)
+			fadeActive = false
+		end
+	end
+
+	local function startFade()
+		endFade()
+		table.clear(fadeEntries)
+		for _, d in ipairs(panels:GetDescendants()) do
+			local props, textProps = nil, nil
+			if d:IsA("GuiObject") then
+				props = { BackgroundTransparency = d.BackgroundTransparency }
+				if d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox") then
+					textProps = { TextTransparency = d.TextTransparency, TextStrokeTransparency = d.TextStrokeTransparency }
+				elseif d:IsA("ImageLabel") or d:IsA("ImageButton") then
+					props.ImageTransparency = d.ImageTransparency
+				end
+				if d:IsA("ScrollingFrame") then
+					props.ScrollBarImageTransparency = d.ScrollBarImageTransparency
+				end
+			elseif d:IsA("UIStroke") then
+				props = { Transparency = d.Transparency }
+			end
+			if props then
+				table.insert(fadeEntries, { d, props, textProps })
+			end
+		end
+		fadeActive = true
+	end
+
+	local function onFadeChanged()
+		if fadeActive then
+			applyFade(fadeValue.Value, textFadeValue.Value)
+		end
+	end
+	fadeValue.Changed:Connect(onFadeChanged)
+	textFadeValue.Changed:Connect(onFadeChanged)
+	return { value = fadeValue, textValue = textFadeValue, apply = applyFade, start = startFade, finish = endFade }
+end
+
+function Motion:info(label, text, area)
+	self.textFades = self.textFades or {}
+	local fade = self.textFades[label]
+	local def = self.st and self.st.def
+	if def and def.Hint and (text == "" or area == "st") then
+		if fade and fade.tween then
+			fade.tween:Cancel()
+		end
+		local input = game:GetService("UserInputService")
+		label.Text = (input.TouchEnabled and not input.KeyboardEnabled and "Tap " or "Click ") .. def.Hint
+		label.TextTransparency = 0.3
+		self.textFades[label] = { shown = "", hint = true }
+		return
+	end
+	if fade and fade.hint then
+		label.Text = ""
+		label.TextTransparency = 0
+		fade.hint = nil
+	end
+	self:fadeText(label, text)
+end
+
+function Motion:slotParts(holder, slot, d, iconSize)
+	slot.BackgroundColor3 = Color3.new(1, 1, 1)
+	slot.BackgroundTransparency = 0.93
+	new("UICorner", { CornerRadius = UDim.new(0, 8) }, slot)
+	local ring = new("Frame", { Position = UDim2.fromOffset(2, 2), Size = UDim2.new(1, -4, 1, -4), BackgroundTransparency = 1 }, slot)
+	new("UICorner", { CornerRadius = UDim.new(0, 6) }, ring)
+	local outline = new("UIStroke", { Color = self.CONFIG.Accent, Thickness = 2, Transparency = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, ring)
+	local icon = d.itemIcon(slot, iconSize or 52, UDim2.fromScale(0.5, 0.5))
+	local count = d.text(slot, {
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -7, 1, -6),
+		Size = UDim2.fromOffset(40, 18),
+		TextSize = 26 / self.CONFIG.FontScale,
+		TextXAlignment = Enum.TextXAlignment.Right,
+		ZIndex = 2,
+	})
+	local ui = { Holder = holder, Button = slot, Stroke = outline, Icon = icon, Count = count, Bar = d.makeBar(slot) }
+	self:selectParts(ui, 8)
+	return ui
+end
+
+function Motion:station(d)
+	local motion = self
+	local ITEMS = self.ITEMS
+	local S = { items = {}, size = 0, slots = {}, def = nil, side = 60 }
+	self.st = S
+	self.CONFIG.Station = S
+	local group = new("CanvasGroup", { Name = "StationFade", BackgroundTransparency = 1, BorderSizePixel = 0 }, nil)
+	local gradient = new("UIGradient", { Rotation = 90 }, group)
+	local scroll = new("ScrollingFrame", {
+		Name = "StationGrid",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+		CanvasSize = UDim2.new(),
+		ScrollBarThickness = 0,
+		ScrollBarImageTransparency = 1,
+		ElasticBehavior = Enum.ElasticBehavior.Never,
+	}, group)
+	S.scroll = scroll
+	local topEdge = new("NumberValue", { Value = 0 }, group)
+	local bottomEdge = new("NumberValue", { Value = 0 }, group)
+	local function draw()
+		gradient.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, topEdge.Value),
+			NumberSequenceKeypoint.new(0.18, 0),
+			NumberSequenceKeypoint.new(0.82, 0),
+			NumberSequenceKeypoint.new(1, bottomEdge.Value),
+		})
+	end
+	topEdge.Changed:Connect(draw)
+	bottomEdge.Changed:Connect(draw)
+	draw()
+	local edgeState = {}
+	local shown = {}
+	local function applyEdges()
+		local window = scroll.AbsoluteWindowSize.Y
+		local top = scroll.AbsolutePosition.Y
+		local first, last = S.slots[shown[1] or 0], S.slots[shown[#shown] or 0]
+		local showTop, showBottom = false, false
+		if first and last then
+			showTop = first.Holder.AbsolutePosition.Y < top - 1
+			showBottom = last.Holder.AbsolutePosition.Y + last.Holder.AbsoluteSize.Y > top + window + 1
+		end
+		for _, entry in ipairs({ { topEdge, showTop }, { bottomEdge, showBottom } }) do
+			local value, on = entry[1], entry[2]
+			if edgeState[value] ~= on then
+				edgeState[value] = on
+				if d.isOpen() then
+					tween(value, 0.18, { Value = on and 1 or 0 }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+				else
+					value.Value = on and 1 or 0
+				end
+			end
+		end
+	end
+	local queued = false
+	function S.edges()
+		applyEdges()
+		if queued then
+			return
+		end
+		queued = true
+		task.defer(function()
+			queued = false
+			applyEdges()
+		end)
+	end
+	for _, property in ipairs({ "CanvasPosition", "AbsoluteCanvasSize", "AbsoluteWindowSize", "AbsolutePosition" }) do
+		scroll:GetPropertyChangedSignal(property):Connect(S.edges)
+	end
+
+	local function slotFor(i)
+		local ui = S.slots[i]
+		if not ui then
+			local holder = new("Frame", { Name = "StationSlot" .. i .. "Holder", BackgroundTransparency = 1 }, scroll)
+			local button = d.textButton(holder, { Name = "StationSlot" .. i, Size = UDim2.fromScale(1, 1), BorderSizePixel = 0 })
+			ui = motion:slotParts(holder, button, d)
+			S.slots[i] = ui
+			d.slotLookup[button] = { area = "st", i = i }
+			d.bind(ui, i)
+		end
+		return ui
+	end
+
+	local function encode(list, size)
+		local out = {}
+		for i = 1, size do
+			local e = list[i]
+			if e then
+				table.insert(out, { i = i, id = e.id, n = e.n, d = e.d })
+			end
+		end
+		return out
+	end
+	local function decode(arr)
+		local list = {}
+		for _, e in ipairs(arr or {}) do
+			if e.i and e.id and e.n and e.n > 0 then
+				list[e.i] = { id = e.id, n = e.n, d = e.d }
+			end
+		end
+		return list
+	end
+	local sent = ""
+	local function signature()
+		local parts = {}
+		for i = 1, S.size do
+			local e = S.items[i]
+			if e then
+				table.insert(parts, i .. ":" .. e.id .. ":" .. e.n .. ":" .. tostring(e.d))
+			end
+		end
+		return table.concat(parts, ",")
+	end
+	local function fire(...)
+		local def = S.def
+		if def and def.Changed then
+			def.Changed:Fire(...)
+		end
+	end
+
+	function S.layout(slotSide)
+		S.side = slotSide or S.side
+		local def = S.def
+		if not def then
+			return
+		end
+		if def.Buttons then
+			for i = 1, S.size do
+				local ui = S.slots[i]
+				if ui then
+					ui.Holder.Size = UDim2.fromScale(1, 1)
+				end
+			end
+			return
+		end
+		table.clear(shown)
+		for i = 1, S.size do
+			if not def.Compact or S.items[i] then
+				table.insert(shown, i)
+			end
+		end
+		local side = S.side
+		for i, ui in ipairs(S.slots) do
+			ui.Holder.Visible = false
+		end
+		for rank, i in ipairs(shown) do
+			local ui = slotFor(i)
+			local column = (rank - 1) % 6
+			local row = math.floor((rank - 1) / 6)
+			ui.Holder.Position = UDim2.new(column / 6, 20 - column * 16 / 3, 0, row * (side + 8))
+			ui.Holder.Size = UDim2.new(1 / 6, -40 / 3, 0, side)
+			ui.Holder.Visible = true
+		end
+		scroll.CanvasSize = UDim2.fromOffset(0, math.max(math.ceil(#shown / 6) * (side + 8) - 8, 0))
+		S.edges()
+	end
+
+	function S.open(def)
+		if S.def and S.def ~= def then
+			S.detach()
+		end
+		for id, item in pairs(def.ItemDefs or {}) do
+			if not ITEMS[id] then
+				ITEMS[id] = item
+			end
+		end
+		S.def = def
+		S.size = def.Size or 0
+		S.items = decode(def.Items)
+		sent = signature()
+		S.lastTap = nil
+		if def.Buttons then
+			group.Parent = nil
+			for i, button in ipairs(def.Buttons) do
+				local ui = S.slots[i]
+				if ui then
+					d.slotLookup[ui.Button] = nil
+					ui.Holder:Destroy()
+				end
+				local holder = new("Frame", { Name = "StationSlot" .. i .. "Holder", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) }, button)
+				local inner = d.textButton(holder, { Name = "StationSlot" .. i, Size = UDim2.fromScale(1, 1), BorderSizePixel = 0 })
+				ui = motion:slotParts(holder, inner, d, def.IconSize)
+				inner.BackgroundTransparency = 1
+				S.slots[i] = ui
+				d.slotLookup[inner] = { area = "st", i = i }
+				d.bind(ui, i)
+			end
+		else
+			for i = 1, S.size do
+				slotFor(i)
+			end
+			group.Position = UDim2.fromOffset(0, def.GridY or 92)
+			group.Size = UDim2.new(1, 0, 0, def.GridH or 400)
+			group.Parent = def.Panel
+			scroll.CanvasPosition = Vector2.zero
+		end
+		def.Panel.Visible = true
+		def.Panel.Parent = d.panels
+		d.craftPanel.Visible = false
+		S.layout()
+	end
+
+	function S.detach()
+		local def = S.def
+		if not def then
+			return
+		end
+		if def.Buttons then
+			for i in ipairs(def.Buttons) do
+				local ui = S.slots[i]
+				if ui then
+					d.slotLookup[ui.Button] = nil
+					ui.Holder:Destroy()
+					S.slots[i] = nil
+				end
+			end
+		end
+		group.Parent = nil
+		def.Panel.Visible = false
+		def.Panel.Parent = def.Home
+		d.craftPanel.Visible = true
+		S.def = nil
+		S.items = {}
+		S.size = 0
+	end
+
+	function S.set(arr, size)
+		S.items = decode(arr)
+		if size then
+			S.size = size
+		end
+		sent = signature()
+		S.layout()
+		d.refresh()
+	end
+
+	function S.sync()
+		if not S.def then
+			return
+		end
+		local now = signature()
+		if now ~= sent then
+			sent = now
+			if S.def.Compact then
+				S.layout()
+			end
+			fire("items", encode(S.items, S.size))
+		end
+	end
+
+	function S.moved(fromArea, fromIndex, toArea, toIndex, amount)
+		if S.def and not S.bulk and fromArea ~= toArea and (fromArea == "st" or toArea == "st") then
+			fire("moved", fromArea, fromIndex, toArea, toIndex, amount)
+		end
+	end
+
+	function S.canPut(index, id)
+		local def = S.def
+		if not def or not id or def.Put == "none" then
+			return false
+		end
+		if def.Wear and ITEMS[id].Wear ~= def.Wear[index] then
+			return false
+		end
+		if type(def.Put) == "table" and not def.Put[id] then
+			return false
+		end
+		return true
+	end
+
+	function S.allow(fromArea, fromIndex, toArea, toIndex, silent)
+		if not S.def or (fromArea ~= "st" and toArea ~= "st") then
+			return true
+		end
+		local fromEntry = d.list(fromArea)[fromIndex]
+		local toEntry = d.list(toArea)[toIndex]
+		local ok = true
+		if toArea == "st" and fromEntry and not S.canPut(toIndex, fromEntry.id) then
+			ok = false
+		elseif fromArea == "st" and toEntry and toEntry.id ~= (fromEntry and fromEntry.id) and not S.canPut(fromIndex, toEntry.id) then
+			ok = false
+		end
+		if not ok and not silent and S.def.Refuse and S.def.Put ~= "none" then
+			motion:toast(fromEntry and fromEntry.id, S.def.Refuse)
+		end
+		return ok
+	end
+
+	function S.canDrop(area)
+		return not (area == "st" and S.def and S.def.NoDrop)
+	end
+
+	function S.quickMove(area, index, keep, instant)
+		if not S.def or (area ~= "bp" and area ~= "st") then
+			return false
+		end
+		local fromList = d.list(area)
+		local entry = fromList[index]
+		if not entry then
+			return false
+		end
+		local toArea = area == "bp" and "st" or "bp"
+		local id = entry.id
+		if toArea == "st" and S.def.Put == "none" then
+			return false
+		end
+		if toArea == "st" and not S.def.Wear and not S.canPut(1, id) then
+			if not instant and S.def.Refuse then
+				motion:toast(id, S.def.Refuse)
+			end
+			return false
+		end
+		if not keep then
+			motion:finishAll()
+		end
+		local toList, toSize = d.list(toArea), d.size(toArea)
+		local fromAbs = d.centerOf(d.slotUi(area, index).Icon.Image)
+		local total = entry.n
+		local moved = false
+		if not ITEMS[id].Durability then
+			for i = 1, toSize do
+				local target = toList[i]
+				if target and target.id == id and (toArea ~= "st" or S.canPut(i, id)) then
+					local dst = d.slotUi(toArea, i)
+					if not instant then
+						dst.FrozenCount = dst.FrozenCount or dst.Count.Text
+					end
+					target.n += entry.n
+					entry.n = 0
+					if instant then
+						dst.FrozenCount = nil
+					else
+						d.flyInto(id, fromAbs, dst, dst.Icon.Image, false, false)
+					end
+					S.moved(area, index, toArea, i, total)
+					moved = true
+					break
+				end
+			end
+		end
+		if entry.n > 0 then
+			for i = 1, toSize do
+				if not toList[i] and (toArea ~= "st" or S.canPut(i, id)) then
+					toList[i] = { id = id, n = entry.n, d = entry.d }
+					entry.n = 0
+					if not instant then
+						local dst = d.slotUi(toArea, i)
+						d.flyInto(id, fromAbs, dst, dst.Icon.Image, true, false)
+					end
+					S.moved(area, index, toArea, i, total)
+					moved = true
+					break
+				end
+			end
+		end
+		if entry.n <= 0 then
+			fromList[index] = nil
+		elseif not instant then
+			motion:toast(id, toArea == "st" and (S.def.Full or "Storage is full") or "Backpack is full")
+		end
+		d.unpick(area, index)
+		return moved
+	end
+
+	function S.moveAll(area, onlyId)
+		if not S.def then
+			return
+		end
+		motion:finishAll()
+		d.unpick()
+		local left = false
+		S.bulk = true
+		for index = 1, d.size(area) do
+			local entry = d.list(area)[index]
+			if entry and (not onlyId or entry.id == onlyId) then
+				S.quickMove(area, index, true, true)
+				if d.list(area)[index] then
+					left = true
+				end
+			end
+		end
+		S.bulk = false
+		if left then
+			motion:toast(nil, area == "st" and "Backpack is full" or (S.def.Full or "Storage is full"))
+		end
+		fire("all", area, onlyId)
+		d.changed()
+	end
+
+	function S.tap(area, index, entry)
+		local def = S.def
+		if not def or area == "hb" then
+			return nil
+		end
+		if area == "st" and def.TapTakes then
+			S.lastTap = nil
+			if entry and S.quickMove("st", index) then
+				return 2
+			end
+			return 1
+		end
+		local now = os.clock()
+		local last = S.lastTap
+		local double = last ~= nil and last.area == area and last.i == index and now - last.t < (def.DoubleTap or 0.35)
+		S.lastTap = { area = area, i = index, t = now }
+		if double and entry then
+			S.lastTap = nil
+			return S.quickMove(area, index) and 2 or 1
+		end
+		return nil
+	end
+
+	function S.swipe(h, delta)
+		return h.area == "st" and h.input.UserInputType == Enum.UserInputType.Touch and math.abs(delta.Y) > math.abs(delta.X) and scroll.AbsoluteCanvasSize.Y > scroll.AbsoluteWindowSize.Y + 1
+	end
+
+	function S.press(h)
+		if h.area == "st" then
+			h.canvas = scroll.CanvasPosition
+		end
+	end
+
+	function S.lock(h)
+		if h.area == "st" and h.canvas then
+			scroll.ScrollingEnabled = false
+			scroll.CanvasPosition = h.canvas
+		end
+	end
+
+	function S.release()
+		scroll.ScrollingEnabled = true
+	end
+
+	function S.refresh(render)
+		if not S.def then
+			return
+		end
+		for i = 1, S.size do
+			local ui = S.slots[i]
+			if ui then
+				render(ui, "st", i)
+			end
+		end
+	end
+
+	function S.closed()
+		fire("closed")
+	end
+
+	function S.picked(area, index)
+		if S.def and S.def.Picks then
+			local key = area == "st" and index or 0
+			if S.lastPick ~= key then
+				S.lastPick = key
+				fire("picked", area == "st" and index or nil)
+			end
+		end
+	end
+
+	local host = new("BindableEvent", { Name = "Station" }, d.gui)
+	host.Event:Connect(function(cmd, a, b)
+		if cmd == "open" and type(a) == "table" and a.Panel then
+			d.open(a)
+		elseif cmd == "close" then
+			if S.def then
+				d.close()
+			end
+		elseif cmd == "set" and S.def then
+			S.set(a, b)
+		elseif cmd == "take" and S.def then
+			if S.quickMove("st", a) then
+				d.changed()
+			end
+		elseif cmd == "takeId" and S.def then
+			S.moveAll("st", a)
+		elseif cmd == "all" and S.def then
+			S.moveAll(a or "st")
+		elseif cmd == "ask" and S.def then
+			d.ask(a or "st")
+		elseif cmd == "toast" then
+			motion:toast(a, b)
+		elseif cmd == "give" and type(a) == "string" and motion.ITEMS[a] then
+			d.give(a, b or 1)
+		end
+	end)
+
+	return S
 end
 
 return Motion
