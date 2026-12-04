@@ -558,6 +558,69 @@ function Motion:ghostTo(toAbs, size, duration, onLand)
 	self:animate(holder, self:toLocal(toAbs), size, duration, onLand)
 end
 
+function Motion:dropTag(on)
+	local ghost = self.ghost
+	if not ghost then
+		return
+	end
+	local tag = ghost:FindFirstChild("DropTag")
+	if not tag then
+		if not on then
+			return
+		end
+		tag = new("Frame", {
+			Name = "DropTag",
+			AnchorPoint = Vector2.new(0.5, 1),
+			Position = UDim2.new(0.5, 0, 0, -6),
+			Size = UDim2.fromOffset(0, 32),
+			AutomaticSize = Enum.AutomaticSize.X,
+			BackgroundTransparency = 1,
+			ZIndex = 112,
+		}, ghost)
+		new("UIScale", { Scale = self.getScale() }, tag)
+		new("UIListLayout", {
+			FillDirection = Enum.FillDirection.Horizontal,
+			VerticalAlignment = Enum.VerticalAlignment.Center,
+			HorizontalAlignment = Enum.HorizontalAlignment.Center,
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			Padding = UDim.new(0, 6),
+		}, tag)
+		local icon = self.CONFIG.DropIcon or ""
+		new("ImageLabel", {
+			Name = "Icon",
+			LayoutOrder = 1,
+			Size = UDim2.fromOffset(24, 24),
+			BackgroundTransparency = 1,
+			Image = icon,
+			ImageTransparency = 1,
+			Visible = icon ~= "",
+			ZIndex = 112,
+		}, tag)
+		new("TextLabel", {
+			Name = "Label",
+			LayoutOrder = 2,
+			Size = UDim2.fromOffset(0, 32),
+			AutomaticSize = Enum.AutomaticSize.X,
+			BackgroundTransparency = 1,
+			FontFace = Font.fromEnum(self.CONFIG.FontEnum),
+			Text = "Drop",
+			TextSize = math.floor(26 * self.CONFIG.FontScale + 0.5),
+			TextColor3 = self.CONFIG.Text,
+			TextStrokeColor3 = Color3.new(0, 0, 0),
+			TextTransparency = 1,
+			TextStrokeTransparency = 1,
+			ZIndex = 112,
+		}, tag)
+		tag:SetAttribute("On", false)
+	end
+	if tag:GetAttribute("On") == on then
+		return
+	end
+	tag:SetAttribute("On", on)
+	tween(tag.Icon, 0.12, { ImageTransparency = on and 0 or 1 }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+	tween(tag.Label, 0.12, { TextTransparency = on and 0 or 1, TextStrokeTransparency = on and 0.75 or 1 }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+end
+
 function Motion:ghostDrop()
 	local holder = self.ghost
 	self.ghost = nil
@@ -565,7 +628,7 @@ function Motion:ghostDrop()
 		return
 	end
 	local fades = {}
-	for _, child in ipairs(holder:GetChildren()) do
+	for _, child in ipairs(holder:GetDescendants()) do
 		if child:IsA("ImageLabel") then
 			table.insert(fades, tween(child, 0.15, { ImageTransparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out))
 		elseif child:IsA("TextLabel") then

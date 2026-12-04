@@ -44,6 +44,7 @@ local CONFIG = {
 	MenuWidthFraction = 0.878,
 
 	BagIcon = "rbxassetid://79330975561485",
+	DropIcon = "",
 	EquipmentIcons = {
 		Helmet = "rbxassetid://122411372685446",
 		Chest = "rbxassetid://82728361755910",
@@ -1884,6 +1885,7 @@ local function dragHover(h)
 		end
 	end
 	h.world = target == nil and not overPanels(h.lastPos) and motion.st.canDrop(h.area)
+	motion:dropTag(h.world)
 	motion:pillHide()
 	if key ~= hoverKey then
 		hoverKey = key
