@@ -1560,3 +1560,10 @@ isOpen = true
 setOpen(false)
 panels.Visible = false
 dim.Visible = false
+
+do
+	local tunerModule = script:FindFirstChild("Tuner")
+	if tunerModule then
+		require(tunerModule).start(gui, CONFIG, ITEMS)
+	end
+end
