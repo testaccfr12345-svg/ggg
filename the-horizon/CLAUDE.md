@@ -210,8 +210,8 @@ designed vs. actually working and the rules for working on this project.
   Two panels side by side: Inventory (464×560) and Crafting (640×560), with a 20px gap.
 - **Design screen is 1280×720**, matching the HTML. Everything scales from it so proportions match the preview.
   The menu sits between Roblox's top-left buttons (GuiInset) and the hotbar. It must not be huge.
-- **Hotbar:** 8 slots, keys 1–8. It **stays visible when the menu is open**.
-- **Inventory button** sits **right next to hotbar slot 8** (backpack icon, "TAB" hint on PC). No separate
+- **Hotbar:** 6 slots (K.HOTBAR_COUNT), keys 1–6, whole group incl. bag button centred. It **stays visible when the menu is open**.
+- **Inventory button** sits **right next to the last hotbar slot** (backpack icon, "TAB" hint on PC). No separate
   bottom-left button. Tab toggles on PC.
 
 **Menu behaviour**
