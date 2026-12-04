@@ -1172,7 +1172,7 @@ local function renderSlot(ui, area, index)
 	if left and left < max then
 		local f = math.clamp(left / max, 0, 1)
 		ui.Bar.DurFill.Size = UDim2.fromScale(f, 1)
-		ui.Bar.DurFill.BackgroundColor3 = f > 0.5 and CONFIG.DurabilityHigh or (f > 0.25 and CONFIG.Accent or CONFIG.DurabilityLow)
+		ui.Bar.DurFill.BackgroundColor3 = f > 0.5 and CONFIG.Accent:Lerp(CONFIG.DurabilityHigh, f * 2 - 1) or CONFIG.DurabilityLow:Lerp(CONFIG.Accent, f * 2)
 	end
 	local hovered = hoverKey == area .. index
 	local outlined = picked or (holding and hold.kind == "pick") or hovered or (pc ~= nil and pc.marks[area .. index] == true)
