@@ -949,6 +949,111 @@ function Motion:edgeFade(group, strips, isShown)
 	task.defer(update)
 end
 
+function Motion:edgeFadeItems(strips, isShown)
+	local holder = new("Folder", { Name = "EdgeFadeValues" }, nil)
+	local leftEdge = new("NumberValue", { Value = 0 }, holder)
+	local rightEdge = new("NumberValue", { Value = 0 }, holder)
+	local FADES = { TextLabel = true, TextButton = true, ImageLabel = true, ImageButton = true, Frame = true }
+	local queued = false
+	local function paint(strip)
+		local left = strip.AbsolutePosition.X
+		local width = strip.AbsoluteSize.X
+		if width <= 0 then
+			return
+		end
+		local L, R = leftEdge.Value, rightEdge.Value
+		local function g(t)
+			t = math.clamp(t, 0, 1)
+			if t < 0.22 then
+				return L * (1 - t / 0.22)
+			elseif t > 0.78 then
+				return R * (t - 0.78) / 0.22
+			end
+			return 0
+		end
+		for _, object in ipairs(strip:GetDescendants()) do
+			if FADES[object.ClassName] and object.Visible and not (object.ClassName == "Frame" and object.BackgroundTransparency >= 1) then
+				local own = object:FindFirstChildOfClass("UIGradient")
+				if not own or own.Name == "EdgeFade" then
+					local a = object.AbsolutePosition.X
+					local w = object.AbsoluteSize.X
+					local ta, tb = (a - left) / width, (a + w - left) / width
+					local plain = (L == 0 or ta >= 0.22) and (R == 0 or tb <= 0.78)
+					if plain then
+						if own then
+							own:Destroy()
+						end
+					elseif w > 0 then
+						local points = { 0 }
+						for _, edge in ipairs({ 0, 0.22, 0.78, 1 }) do
+							local u = (edge - ta) / (tb - ta)
+							if u > 0.001 and u < 0.999 then
+								table.insert(points, u)
+							end
+						end
+						table.insert(points, 1)
+						table.sort(points)
+						local keys = {}
+						for _, u in ipairs(points) do
+							table.insert(keys, NumberSequenceKeypoint.new(u, g(ta + (tb - ta) * u)))
+						end
+						if not own then
+							own = new("UIGradient", { Name = "EdgeFade" }, object)
+						end
+						own.Transparency = NumberSequence.new(keys)
+					end
+				end
+			end
+		end
+	end
+	local function draw()
+		queued = false
+		for _, strip in pairs(strips) do
+			if strip.Visible then
+				paint(strip)
+			end
+		end
+	end
+	local function soon()
+		if not queued then
+			queued = true
+			task.defer(draw)
+		end
+	end
+	leftEdge.Changed:Connect(draw)
+	rightEdge.Changed:Connect(draw)
+	local state = {}
+	local function target(value, on)
+		if state[value] == on then
+			return
+		end
+		state[value] = on
+		if isShown() then
+			tween(value, 0.18, { Value = on and 1 or 0 }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+		else
+			value.Value = on and 1 or 0
+		end
+	end
+	local function update()
+		for _, strip in pairs(strips) do
+			if strip.Visible then
+				local x = strip.CanvasPosition.X
+				target(leftEdge, x > 1)
+				target(rightEdge, x + strip.AbsoluteWindowSize.X < strip.AbsoluteCanvasSize.X - 1)
+			end
+		end
+		draw()
+	end
+	for _, strip in pairs(strips) do
+		for _, property in ipairs({ "CanvasPosition", "AbsoluteCanvasSize", "AbsoluteWindowSize", "AbsolutePosition", "Visible" }) do
+			strip:GetPropertyChangedSignal(property):Connect(update)
+		end
+		strip.DescendantAdded:Connect(soon)
+	end
+	task.defer(update)
+	return soon
+end
+
 function Motion:hit(absolute, lookup, root)
 	for _, object in ipairs(self.playerGui:GetGuiObjectsAtPosition(absolute.X, absolute.Y)) do
 		local current = object

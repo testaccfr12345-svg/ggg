@@ -527,7 +527,7 @@ for index, slotName in ipairs({ "Helmet", "Chest", "Legs", "Boots", "Gloves" }) 
 			ImageTransparency = 0.45,
 		}, slot)
 	end
-	local durTrack = new("Frame", { Name = "ArmorDurability", Position = UDim2.fromOffset(5, 8), Size = UDim2.new(0, 3, 1, -16), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.55, BorderSizePixel = 0, Visible = false, ZIndex = 3 }, slot)
+	local durTrack = new("Frame", { Name = "ArmorDurability", Position = UDim2.fromOffset(6, 8), Size = UDim2.fromOffset(3, 33), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.55, BorderSizePixel = 0, Visible = false, ZIndex = 3 }, slot)
 	corner(durTrack, 2)
 	local durFill = new("Frame", { Name = "Fill", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 1), BackgroundColor3 = CONFIG.Text, BorderSizePixel = 0, ZIndex = 4 }, durTrack)
 	corner(durFill, 2)
@@ -645,7 +645,7 @@ do
 end
 
 local strips = {}
-local stripFade = new("CanvasGroup", {
+local stripFade = new("Frame", {
 	Name = "StripFade",
 	Position = UDim2.fromOffset(20, 73),
 	Size = UDim2.new(1, -40, 0, 112),
@@ -673,7 +673,7 @@ for _, category in ipairs(K.CATEGORY_ORDER) do
 	}, strip)
 	strips[category] = strip
 end
-motion:edgeFade(stripFade, strips, function()
+motion:edgeFadeItems(strips, function()
 	return panels.Visible
 end)
 
