@@ -350,7 +350,7 @@ local function askMoveAll(area)
 		end
 	end
 	if count > 0 then
-		confirm.ask(area, count)
+		confirm.ask(area, count, slotsOf(area), sizeOf(area))
 	end
 end
 

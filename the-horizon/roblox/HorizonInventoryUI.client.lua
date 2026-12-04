@@ -1565,6 +1565,9 @@ local function setOpen(open)
 		end
 		motion:pillHide()
 		motion:finishAll()
+		if motion.clearBox then
+			motion.clearBox.hide(true)
+		end
 		if pc then
 			pc.close()
 		end
@@ -2246,7 +2249,17 @@ connect(craftButton.Activated, function()
 	requestCraft(recipe, 1)
 end)
 
-connect(clearButton.Activated, clearQueue)
+motion.clearBox = motion:confirm({ canvas = canvas, canvasScale = canvasScale })
+connect(clearButton.Activated, function()
+	motion:askClear(queue, unitStarted)
+end)
+connect(motion.clearBox.ok.Activated, function()
+	motion.clearBox.hide()
+	clearQueue()
+end)
+connect(motion.clearBox.cancel.Activated, function()
+	motion.clearBox.hide()
+end)
 connect(closeButton.Activated, function()
 	setOpen(false)
 end)

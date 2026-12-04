@@ -19,9 +19,307 @@ local function tween(object, duration, props, style, direction)
 	return t
 end
 
+local function buildConfirm(o)
+	local TextService = game:GetService("TextService")
+	local TweenService = game:GetService("TweenService")
+	local W = 460
+	local z = o.z or 1
+	local make = o.make
+	local look = o.look or function(inst, props)
+		for key, value in pairs(props) do
+			inst[key] = value
+		end
+	end
+	local api = { tiles = {}, holdMode = false }
+	local function corner(inst, r)
+		local c = Instance.new("UICorner")
+		c.CornerRadius = typeof(r) == "UDim" and r or UDim.new(0, r)
+		c.Parent = inst
+	end
+	local function label(parent, props)
+		props.BackgroundTransparency = 1
+		props.BorderSizePixel = 0
+		props.Font = Enum.Font.PatrickHand
+		props.TextColor3 = props.TextColor3 or o.text
+		props.TextXAlignment = props.TextXAlignment or Enum.TextXAlignment.Left
+		props.TextSize = props.TextSize * 1.354
+		props.ZIndex = z + (props.ZIndex or 1)
+		return make("TextLabel", props, parent)
+	end
+	local card = make("Frame", {
+		Name = "Confirm",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(W, 302),
+		BackgroundColor3 = o.panel,
+		BackgroundTransparency = 0,
+		BorderSizePixel = 0,
+		Active = true,
+		Visible = false,
+		ZIndex = z,
+	}, o.parent)
+	corner(card, 14)
+	api.card = card
+	api.title = label(card, { Name = "Title", Position = UDim2.fromOffset(20, 18), Size = UDim2.fromOffset(W - 96, 40), TextSize = 30, TextTruncate = Enum.TextTruncate.AtEnd })
+	local close = make("TextButton", {
+		Name = "Close",
+		Position = UDim2.fromOffset(W - 56, 20),
+		Size = UDim2.fromOffset(36, 36),
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		BackgroundTransparency = 0.94,
+		BorderSizePixel = 0,
+		AutoButtonColor = false,
+		Text = "",
+		ZIndex = z + 1,
+	}, card)
+	corner(close, UDim.new(1, 0))
+	for _, rotation in ipairs({ 45, -45 }) do
+		local line = make("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromOffset(2, 16),
+			Rotation = rotation,
+			BackgroundColor3 = o.text,
+			BackgroundTransparency = 0,
+			BorderSizePixel = 0,
+			ZIndex = z + 2,
+		}, close)
+		corner(line, 1)
+	end
+	api.close = close
+	local sub = label(card, { Name = "Sub", Position = UDim2.fromOffset(20, 72), Size = UDim2.fromOffset(W - 140, 24), TextSize = 18, TextTransparency = 0.3 })
+	local count = label(card, { Name = "Count", Position = UDim2.fromOffset(W - 140, 72), Size = UDim2.fromOffset(120, 24), TextSize = 18, TextTransparency = 0.3, TextXAlignment = Enum.TextXAlignment.Right })
+	local row = make("ScrollingFrame", {
+		Name = "Items",
+		Position = UDim2.fromOffset(20, 107),
+		Size = UDim2.fromOffset(W - 40, 72),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ScrollBarThickness = 0,
+		ScrollingDirection = Enum.ScrollingDirection.X,
+		CanvasSize = UDim2.new(),
+		ZIndex = z + 1,
+	}, card)
+	local note = label(card, { Name = "Note", Position = UDim2.fromOffset(20, 72), Size = UDim2.fromOffset(W - 40, 24), TextSize = 18, TextTransparency = 0.4, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Center })
+	local thumb = make("Frame", {
+		Name = "Thumb",
+		Position = UDim2.fromOffset(20, 74),
+		Size = UDim2.fromOffset(72, 72),
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		BackgroundTransparency = 0,
+		BorderSizePixel = 0,
+		ZIndex = z + 1,
+	}, card)
+	corner(thumb, 8)
+	local thumbGradient = Instance.new("UIGradient")
+	thumbGradient.Rotation = 90
+	thumbGradient.Color = ColorSequence.new(Color3.fromRGB(69, 84, 64), Color3.fromRGB(49, 59, 44))
+	thumbGradient.Parent = thumb
+	make("UIStroke", { Color = Color3.fromRGB(88, 100, 82), Thickness = 1, Transparency = 0 }, thumb)
+	local thumbName = label(card, { Name = "ThumbName", Position = UDim2.fromOffset(110, 87), Size = UDim2.fromOffset(W - 130, 24), TextSize = 24, TextTruncate = Enum.TextTruncate.AtEnd })
+	local thumbText = label(card, { Name = "ThumbText", Position = UDim2.fromOffset(110, 116), Size = UDim2.fromOffset(W - 130, 24), TextSize = 16, TextTransparency = 0.4 })
+	local cancel = make("TextButton", {
+		Name = "Cancel",
+		Size = UDim2.fromOffset(204, 52),
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		BackgroundTransparency = 0.93,
+		BorderSizePixel = 0,
+		AutoButtonColor = false,
+		Font = Enum.Font.PatrickHand,
+		TextSize = 24 * 1.354,
+		TextColor3 = o.text,
+		Text = "Cancel",
+		ZIndex = z + 1,
+	}, card)
+	corner(cancel, 12)
+	api.cancel = cancel
+	local ok = make("TextButton", {
+		Name = "Confirm",
+		Size = UDim2.fromOffset(204, 52),
+		BackgroundColor3 = o.accent,
+		BackgroundTransparency = 0,
+		BorderSizePixel = 0,
+		AutoButtonColor = false,
+		Text = "",
+		ZIndex = z + 1,
+	}, card)
+	corner(ok, 12)
+	api.ok = ok
+	local fill = make("Frame", {
+		Name = "HoldFill",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = o.danger,
+		BackgroundTransparency = 0,
+		BorderSizePixel = 0,
+		Visible = false,
+		ZIndex = z + 2,
+	}, ok)
+	corner(fill, 12)
+	local grad = Instance.new("UIGradient")
+	grad.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0),
+		NumberSequenceKeypoint.new(0.5, 0),
+		NumberSequenceKeypoint.new(0.501, 1),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	grad.Offset = Vector2.new(-0.501, 0)
+	grad.Parent = fill
+	local okLabel = label(ok, { Name = "Label", Size = UDim2.fromScale(1, 1), TextSize = 24, TextColor3 = o.dark, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 3 })
+	api.okLabel = okLabel
+
+	local HOLD = o.holdTime or 1
+	local holdTween, holding, done = nil, false, false
+	local function holdTo(target, time, style)
+		if holdTween then
+			holdTween:Cancel()
+		end
+		holdTween = TweenService:Create(grad, TweenInfo.new(time, style or Enum.EasingStyle.Linear, Enum.EasingDirection.Out), { Offset = Vector2.new(target, 0) })
+		return holdTween
+	end
+	local function isPress(input)
+		return input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch
+	end
+	ok.InputBegan:Connect(function(input)
+		if not api.holdMode or done or not isPress(input) then
+			return
+		end
+		holding = true
+		local t = holdTo(0.499, math.max(0.499 - grad.Offset.X, 0) * HOLD)
+		t.Completed:Connect(function(state)
+			if state == Enum.PlaybackState.Completed and holding and api.holdMode and not done then
+				done = true
+				holding = false
+				if api.onHold then
+					api.onHold()
+				end
+			end
+		end)
+		t:Play()
+	end)
+	local function release()
+		if not holding then
+			return
+		end
+		holding = false
+		if not done then
+			holdTo(-0.501, 0.2, Enum.EasingStyle.Quad):Play()
+		end
+	end
+	ok.InputEnded:Connect(function(input)
+		if isPress(input) then
+			release()
+		end
+	end)
+	ok.MouseLeave:Connect(release)
+
+	local function lineHeight(str, size)
+		local bounds = TextService:GetTextSize(str, size * 1.354, Enum.Font.PatrickHand, Vector2.new(W - 40, 1000))
+		return math.max(bounds.Y, size * 1.354)
+	end
+
+	function api.set(info)
+		api.title.Text = info.title or ""
+		sub.Text = info.sub or ""
+		count.Text = info.count or ""
+		sub.Visible = info.sub ~= nil
+		count.Visible = info.count ~= nil
+		for _, tile in ipairs(api.tiles) do
+			if o.forget then
+				o.forget(tile)
+			end
+			tile:Destroy()
+		end
+		table.clear(api.tiles)
+		local hasItems = info.items ~= nil
+		row.Visible = hasItems
+		if hasItems then
+			for index, item in ipairs(info.items) do
+				local tile = make("Frame", {
+					Position = UDim2.fromOffset((index - 1) * 80, 0),
+					Size = UDim2.fromOffset(72, 72),
+					BackgroundColor3 = Color3.new(1, 1, 1),
+					BackgroundTransparency = 0.93,
+					BorderSizePixel = 0,
+					ZIndex = z + 2,
+				}, row)
+				corner(tile, 7)
+				if item.image and item.image ~= "" then
+					make("ImageLabel", {
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.5),
+						Size = UDim2.fromOffset(52, 52),
+						BackgroundTransparency = 1,
+						BorderSizePixel = 0,
+						Image = item.image,
+						ImageTransparency = 0,
+						ScaleType = Enum.ScaleType.Fit,
+						ZIndex = z + 3,
+					}, tile)
+				else
+					label(tile, { Size = UDim2.fromScale(1, 1), Text = item.name or "", TextSize = 13, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 3 })
+				end
+				if item.n and item.n > 1 then
+					label(tile, { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -8, 1, -3), Size = UDim2.fromOffset(40, 23), Text = tostring(item.n), TextSize = 17, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 4 })
+				end
+				table.insert(api.tiles, tile)
+			end
+			row.CanvasSize = UDim2.fromOffset(math.max(#api.tiles * 80 - 8, 0), 0)
+			row.CanvasPosition = Vector2.zero
+		end
+		local hasThumb = info.thumbName ~= nil
+		thumb.Visible = hasThumb
+		thumbName.Visible = hasThumb
+		thumbText.Visible = hasThumb
+		thumbName.Text = info.thumbName or ""
+		thumbText.Text = info.thumbText or ""
+		note.Visible = info.note ~= nil
+		note.Text = info.note or ""
+		local y
+		if hasItems then
+			if info.note then
+				local h = lineHeight(info.note, 16)
+				note.TextSize = 16 * 1.354
+				note.Position = UDim2.fromOffset(20, 203 - 8 * 1.354)
+				note.Size = UDim2.fromOffset(W - 40, h)
+				y = 230 + h - 16 * 1.354
+			else
+				y = 195
+			end
+		elseif hasThumb then
+			y = 164
+		else
+			local h = info.note and lineHeight(info.note, 18) or 18 * 1.354
+			note.TextSize = 18 * 1.354
+			note.Position = UDim2.fromOffset(20, 84 - 9 * 1.354)
+			note.Size = UDim2.fromOffset(W - 40, h)
+			y = 113 + h - 18 * 1.354
+		end
+		local single = info.no == false
+		cancel.Visible = not single
+		cancel.Text = info.no or "Cancel"
+		cancel.Position = UDim2.fromOffset(20, y)
+		ok.Position = UDim2.fromOffset(single and 20 or 236, y)
+		ok.Size = UDim2.fromOffset(single and W - 40 or 204, 52)
+		card.Size = UDim2.fromOffset(W, y + 72)
+		okLabel.Text = info.yes or "Ok"
+		api.holdMode = info.hold == true
+		holding, done = false, false
+		if holdTween then
+			holdTween:Cancel()
+		end
+		grad.Offset = Vector2.new(-0.501, 0)
+		fill.Visible = api.holdMode
+		look(ok, { BackgroundColor3 = api.holdMode and o.danger or o.accent, BackgroundTransparency = api.holdMode and 0.76 or 0 })
+		look(okLabel, { TextColor3 = api.holdMode and o.text or o.dark })
+	end
+
+	return api
+end
+
 function Motion.new(gui, CONFIG, ITEMS, settings, getScale)
 	local self = setmetatable({}, Motion)
 	self.CONFIG = CONFIG
+	self.gui = gui
 	self.ITEMS = ITEMS
 	self.S = settings
 	self.getScale = getScale
@@ -872,6 +1170,171 @@ function Motion:attachPC(api)
 	end)
 
 	return pc
+end
+
+function Motion:confirm(d)
+	local CONFIG = self.CONFIG
+	local ITEMS = self.ITEMS
+	local reg = {}
+	local alpha = 0
+	local FADE = {
+		Frame = { "BackgroundTransparency" },
+		TextLabel = { "BackgroundTransparency", "TextTransparency" },
+		TextButton = { "BackgroundTransparency", "TextTransparency" },
+		ImageLabel = { "BackgroundTransparency", "ImageTransparency" },
+		UIStroke = { "Transparency" },
+	}
+	local function make(className, props, parent)
+		local inst = new(className, props, parent)
+		local fp = FADE[className]
+		if fp then
+			local b = {}
+			for _, p in ipairs(fp) do
+				b[p] = inst[p]
+				inst[p] = 1 - (1 - b[p]) * alpha
+			end
+			reg[inst] = b
+		end
+		return inst
+	end
+	local function look(inst, props)
+		for key, value in pairs(props) do
+			local b = reg[inst]
+			if b and b[key] ~= nil then
+				b[key] = value
+				inst[key] = 1 - (1 - value) * alpha
+			else
+				inst[key] = value
+			end
+		end
+	end
+	local function forget(inst)
+		reg[inst] = nil
+		for _, child in ipairs(inst:GetDescendants()) do
+			reg[child] = nil
+		end
+	end
+	local shade = make("TextButton", {
+		Name = "ConfirmShade",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Color3.new(0, 0, 0),
+		BackgroundTransparency = 0.55,
+		BorderSizePixel = 0,
+		AutoButtonColor = false,
+		Text = "",
+		Visible = false,
+		ZIndex = 20,
+	}, self.gui)
+	local box = buildConfirm({
+		make = make,
+		look = look,
+		forget = forget,
+		parent = self.gui,
+		z = 21,
+		text = CONFIG.Text,
+		accent = CONFIG.Accent,
+		dark = CONFIG.DarkText,
+		panel = CONFIG.PanelColor,
+		danger = Color3.fromRGB(196, 85, 63),
+	})
+	local scale = new("UIScale", {}, box.card)
+	local area = nil
+	local token = 0
+	local function fadeTo(a, time, direction)
+		alpha = a
+		for inst, b in pairs(reg) do
+			local goal = {}
+			for p, v in pairs(b) do
+				goal[p] = 1 - (1 - v) * a
+			end
+			if time > 0 then
+				tween(inst, time, goal, Enum.EasingStyle.Sine, direction)
+			else
+				for p, v in pairs(goal) do
+					inst[p] = v
+				end
+			end
+		end
+	end
+
+	local api = { cancel = box.cancel, ok = box.ok }
+	function api.area()
+		return area
+	end
+	function api.hide(instant)
+		area = nil
+		token += 1
+		local mine = token
+		if instant then
+			fadeTo(0, 0)
+			shade.Visible = false
+			box.card.Visible = false
+			return
+		end
+		fadeTo(0, 0.12, Enum.EasingDirection.In)
+		task.delay(0.12, function()
+			if mine == token and not area then
+				shade.Visible = false
+				box.card.Visible = false
+			end
+		end)
+	end
+	function api.open(kind, info)
+		area = kind
+		token += 1
+		box.set(info)
+		scale.Scale = d.canvasScale.Scale * 1.25
+		box.card.Position = d.canvas.Position
+		shade.Visible = true
+		box.card.Visible = true
+		fadeTo(1, 0.15, Enum.EasingDirection.Out)
+	end
+	function api.ask(kind, _, list, size)
+		local take = kind == "st"
+		local items = {}
+		for i = 1, size or 0 do
+			local e = list[i]
+			if e then
+				local item = ITEMS[e.id]
+				table.insert(items, { image = item and item.Image, name = item and item.Name, n = e.n })
+			end
+		end
+		api.open(kind, {
+			title = take and "Take everything" or "Store everything",
+			sub = take and "Goes to your backpack" or "Goes into storage",
+			count = #items .. (#items == 1 and " item" or " items"),
+			items = items,
+			note = (not take) and "Your hotbar and armor stay with you." or nil,
+			yes = take and "Take all" or "Store all",
+		})
+	end
+	box.close.Activated:Connect(function()
+		if area then
+			api.hide()
+		end
+	end)
+	return api
+end
+
+function Motion:askClear(queue, started)
+	local items = {}
+	for i, q in ipairs(queue) do
+		local n = (i == 1 and started) and q.count - 1 or q.count
+		if n > 0 then
+			local item = self.ITEMS[q.id]
+			table.insert(items, { image = item.Image, name = item.Name, n = n })
+		end
+	end
+	if #items > 0 then
+		self.clearBox.open("clear", {
+			title = "Clear queue",
+			sub = "Crafting",
+			count = #items .. (#items == 1 and " item" or " items"),
+			items = items,
+			note = "Materials go back to your backpack.",
+			yes = "Clear",
+		})
+	end
 end
 
 return Motion

@@ -307,6 +307,13 @@ The user's target is her reference screenshot (older design iteration), "just li
 - Drag: move > DRAG_START_PX before the hold bar = drag. Ghost follows the finger (36px above on touch), hover target gets the yellow outline, drag OUTSIDE the panels and release = drop (restored after the user complained; overPanels() check), but NO "Release to drop" pill text anywhere (user hates it): inventory, chest, forge, fish trap (fish trap: only backpack items can be dropped). Release: slot = move (ghost drops in), matching armour = equip, anything else = ghost flies back.
 - The drop is where the server must spawn the item (listed here instead of a code comment).
 
+## Confirm dialogs (one design everywhere, user picture IMG_8069)
+- One builder `buildConfirm(o)` (same code pasted into each module/script): card 460 wide, PanelColor opaque, radius 14, title 30 left, round X top right, sub + count row, item tiles 72, note, world thumb, Cancel + yellow button 204x52. Sizes are design px; TextSize = px * 1.354.
+- Stations (Forge, Campfire, FishTrap, PreservingBox, Storage): `motion:confirm(d)` in the module, `confirm.ask(area, count, slotsOf(area), sizeOf(area))`. "Take everything" / "Goes to your backpack" / Take all; Storage store = "Store everything" / "Goes into storage" / note "Your hotbar and armor stay with you." / Store all. Card UIScale = panels scale * 1.25. CompostBin and LootBag take-all stay instant. No building Destroy confirm (user).
+- Inventory Clear queue now asks first (`motion.clearBox`, `motion:askClear`): "Clear queue" / "Crafting" / tiles of what gets cleared / "Materials go back to your backpack." / Clear. Closing the menu hides it.
+- Settings (mobile + PC) and lobby: icons removed (user). Texts: lobby "Your world is saved. You can come back any time." Cancel/Leave; reset "All mobile buttons go back to where they started."; key binds "All keys go back to default."; save "You changed some settings." Discard/Save.
+- Lobby delete world: "Delete world" + world thumb + name + "Everything in it is gone for good." + red "Hold to delete" (hold 1s fills the button, release early = drains back; a tap does nothing). Discord = single "Got it" button.
+
 ## Next steps
 1. **Server side for the inventory — LATER.** The user said UI only for now (one client script). A first server version
    (shared items module, server-owned queue, RemoteEvents) exists in git history (commit 9ddf0dc) if wanted later.
