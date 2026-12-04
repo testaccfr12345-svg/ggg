@@ -751,7 +751,14 @@ end
 
 function Motion:durRing(slot, radius)
 	local holder = new("Frame", { Name = "DurabilityRing", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, ZIndex = 3 }, slot)
-	local pieces = {}
+	local regions = {}
+	for index = 1, 5 do
+		local clip = new("Frame", { Name = "Part" .. index, BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = 3 }, holder)
+		local copy = new("Frame", { BackgroundTransparency = 1, ZIndex = 3 }, clip)
+		new("UICorner", { CornerRadius = UDim.new(0, radius - 1) }, copy)
+		local line = new("UIStroke", { Thickness = 1, Transparency = 0 }, copy)
+		regions[index] = { Clip = clip, Copy = copy, Line = line }
+	end
 	local state = { frac = nil, color = nil }
 	local function draw()
 		local frac = state.frac
@@ -765,52 +772,31 @@ function Motion:durRing(slot, radius)
 			return
 		end
 		local w = abs.X * h / abs.Y
-		local e = 0.5
-		local r = radius - 0.5
-		local segs = {}
-		local function line(x1, y1, x2, y2)
-			table.insert(segs, { x1, y1, x2, y2 })
-		end
-		local function arc(cx, cy, from)
-			local steps = 6
-			for i = 1, steps do
-				local a1 = math.rad(from + (i - 1) * 90 / steps)
-				local a2 = math.rad(from + i * 90 / steps)
-				line(cx + r * math.cos(a1), cy + r * math.sin(a1), cx + r * math.cos(a2), cy + r * math.sin(a2))
-			end
-		end
-		line(w / 2, e, w - e - r, e)
-		arc(w - e - r, e + r, -90)
-		line(w - e, e + r, w - e, h - e - r)
-		arc(w - e - r, h - e - r, 0)
-		line(w - e - r, h - e, e + r, h - e)
-		arc(e + r, h - e - r, 90)
-		line(e, h - e - r, e, e + r)
-		arc(e + r, e + r, 180)
-		line(e + r, e, w / 2, e)
+		local R = radius + 1
+		local parts = {
+			{ w / 2, function(t) return w / 2, 0, w / 2 * t, R end },
+			{ h - 2 * R, function(t) return w - R, R, R, (h - 2 * R) * t end },
+			{ w, function(t) return w * (1 - t), h - R, w * t, R end },
+			{ h - R, function(t) return 0, (h - R) * (1 - t), R, (h - R) * t end },
+			{ w / 2 - R, function(t) return R, 0, (w / 2 - R) * t, R end },
+		}
 		local total = 0
-		for _, seg in ipairs(segs) do
-			seg.len = math.sqrt((seg[3] - seg[1]) ^ 2 + (seg[4] - seg[2]) ^ 2)
-			total += seg.len
+		for _, part in ipairs(parts) do
+			total += part[1]
 		end
 		local left = frac * total
-		for index, seg in ipairs(segs) do
-			local piece = pieces[index]
-			if not piece then
-				piece = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), BorderSizePixel = 0, BackgroundTransparency = 0, ZIndex = 3 }, holder)
-				pieces[index] = piece
-			end
-			local t = seg.len > 0 and math.clamp(left / seg.len, 0, 1) or 0
-			left -= seg.len
-			piece.Visible = t > 0
+		for index, part in ipairs(parts) do
+			local region = regions[index]
+			local t = part[1] > 0 and math.clamp(left / part[1], 0, 1) or 0
+			left -= part[1]
+			region.Clip.Visible = t > 0
 			if t > 0 then
-				local x2 = seg[1] + (seg[3] - seg[1]) * t
-				local y2 = seg[2] + (seg[4] - seg[2]) * t
-				local len = seg.len * t + (t < 1 and 0 or 0.35)
-				piece.BackgroundColor3 = state.color
-				piece.Position = UDim2.fromScale((seg[1] + x2) / 2 / w, (seg[2] + y2) / 2 / h)
-				piece.Size = UDim2.fromScale(len / w, 1 / h)
-				piece.Rotation = math.deg(math.atan2(y2 - seg[2], x2 - seg[1]))
+				local x, y, cw, ch = part[2](t)
+				region.Clip.Position = UDim2.fromScale(x / w, y / h)
+				region.Clip.Size = UDim2.fromScale(cw / w, ch / h)
+				region.Copy.Position = UDim2.fromScale((1 - x) / cw, (1 - y) / ch)
+				region.Copy.Size = UDim2.fromScale((w - 2) / cw, (h - 2) / ch)
+				region.Line.Color = state.color
 			end
 		end
 	end

@@ -535,7 +535,7 @@ for index, slotName in ipairs({ "Helmet", "Chest", "Legs", "Boots", "Gloves" }) 
 	local wornIcon = itemIcon(slot, layout[1], UDim2.new(0.5, 0, 0, layout[2]))
 	wornIcon.Set(nil)
 	equipSlots[slotName] = { Button = slot, Faded = faded, WornIcon = wornIcon, Border = border, WornFill = wornFill, Dur = motion:durRing(slot, 10) }
-	text(slot, {
+	equipSlots[slotName].Label = text(slot, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0.5, 0, 0, layout[3]),
 		Size = UDim2.new(1, -8, 0, 18),
@@ -1211,6 +1211,7 @@ local function refreshInventory()
 			ui.HoverBorder = on and 0.6 or 0.8
 			ui.Level = nil
 			tween(ui.WornFill, 0.12, { BackgroundTransparency = on and 0 or 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+			tween(ui.Label, 0.12, { TextTransparency = on and 0 or 0.45 }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 		end
 		local max = on and ITEMS[item.id].Durability
 		local f = (max and item.d and item.d < max) and math.max(item.d, 0) / max or nil
