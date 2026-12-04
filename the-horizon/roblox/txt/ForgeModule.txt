@@ -801,16 +801,22 @@ end
 
 function Motion:freezer()
 	local player = Players.LocalPlayer
-	local controls = nil
 	local frozen = false
 	local cameraBefore = nil
+	local moveBefore = nil
 	local function freeze(on)
-		if controls and frozen ~= on then
-			if on then
-				controls:Disable()
-			else
-				controls:Enable()
-			end
+		if frozen ~= on then
+			pcall(function()
+				if on then
+					moveBefore = { player.DevComputerMovementMode, player.DevTouchMovementMode }
+					player.DevComputerMovementMode = Enum.DevComputerMovementMode.Scriptable
+					player.DevTouchMovementMode = Enum.DevTouchMovementMode.Scriptable
+				elseif moveBefore then
+					player.DevComputerMovementMode = moveBefore[1]
+					player.DevTouchMovementMode = moveBefore[2]
+					moveBefore = nil
+				end
+			end)
 		end
 		frozen = on
 		local camera = workspace.CurrentCamera
@@ -824,17 +830,6 @@ function Motion:freezer()
 			cameraBefore = nil
 		end
 	end
-	task.spawn(function()
-		local ok, module = pcall(function()
-			return require(player:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule", 10))
-		end)
-		if ok and module then
-			controls = module:GetControls()
-			if frozen then
-				controls:Disable()
-			end
-		end
-	end)
 	return freeze
 end
 
