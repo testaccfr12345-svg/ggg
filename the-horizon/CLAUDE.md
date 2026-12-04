@@ -314,6 +314,10 @@ The user's target is her reference screenshot (older design iteration), "just li
 - Settings (mobile + PC) and lobby: icons removed (user). Texts: lobby "Your world is saved. You can come back any time." Cancel/Leave; reset "All mobile buttons go back to where they started."; key binds "All keys go back to default."; save "You changed some settings." Discard/Save.
 - Lobby delete world: "Delete world" + world thumb + name + "Everything in it is gone for good." + red "Hold to delete" (hold 1s fills the button, release early = drains back; a tap does nothing). Discord = single "Got it" button.
 
+## One-script packing (test, user asked)
+- User wants each UI as ONE LocalScript (no module) and doesn't mind unreadable code. Repo keeps the readable LocalScript + module; `tools/pack/pack.py main module 'require-regex' out` merges the module in as `(function() ... end)()`, renames every local to 1-3 chars and strips spacing (keeps line breaks). `tools/pack/check.py` verifies the renaming (same globals, same tokens, same bindings).
+- Forge packed: 90k -> 63k raw, sent as roblox/packed/HorizonForgeUI_ONE_SCRIPT.txt. Waiting for the user to say if it pastes under the coloured-text limit and runs.
+
 ## Next steps
 1. **Server side for the inventory — LATER.** The user said UI only for now (one client script). A first server version
    (shared items module, server-owned queue, RemoteEvents) exists in git history (commit 9ddf0dc) if wanted later.

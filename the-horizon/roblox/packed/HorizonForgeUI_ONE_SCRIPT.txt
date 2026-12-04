@@ -1,0 +1,2980 @@
+local hW=game:GetService("Players")
+local c7=game:GetService("TweenService")
+local ac=game:GetService("UserInputService")
+local eH=game:GetService("RunService")
+local hX=game:GetService("StarterGui")
+local bm=game:GetService("GuiService")
+local eI=game:GetService("Lighting")
+local hY=hW.LocalPlayer
+local eJ=hY:WaitForChild("PlayerGui")
+local eK=eJ:FindFirstChild("HorizonForgeUI")
+if eK then
+eK:Destroy()
+end
+pcall(function()
+hX:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack,false)
+end)
+local bn=true
+local d={
+ToggleKey=Enum.KeyCode.Tab,
+Accent=Color3.fromRGB(233,185,73),
+Text=Color3.fromRGB(237,232,220),
+DarkText=Color3.fromRGB(27,26,20),
+Missing=Color3.fromRGB(244,164,124),
+PanelColor=Color3.fromRGB(16,21,19),
+PanelTransparency=0.32,
+FontEnum=Enum.Font.PatrickHand,
+FontScale=1.354,
+BackpackSlots=24,
+BlurSize=12,
+SelectFade=0.12,
+DimTransparency=0.16,
+DimColor=Color3.fromRGB(12,11,6),
+MaxWidthStretch=1.2,
+HotbarBoost=1,
+HotbarTouchBoost=1.3,
+MenuWidthFraction=0.878,
+BagIcon="rbxassetid://79330975561485",
+EquipmentIcons={
+Helmet="rbxassetid://122411372685446",
+Chest="rbxassetid://82728361755910",
+Gloves="rbxassetid://140397145487659",
+Legs="rbxassetid://109587618198386",
+Boots="rbxassetid://104349095380038",
+},
+ForgeSlots=18,
+DoubleTapTime=0.35,
+ForgeTitle="Refining Forge",
+TestFuelItems={planks=true},
+TestBurnTime=16,
+DoneSound="rbxassetid://100545760361878",
+DesignWidth=1280,
+DesignHeight=720,
+}
+local eL=Font.fromEnum(d.FontEnum)
+local function eM(hZ)
+return math.floor(hZ*d.FontScale+0.5)
+end
+local ax={
+planks={Name="Planks",Image="rbxassetid://78387750873126"},
+stone={Name="Stone",Image="rbxassetid://127351259030040"},
+leaves={Name="Leaves",Image="rbxassetid://94252892154991"},
+rope={Name="Rope",Image="rbxassetid://94728420315409"},
+fiber={Name="Fiber",Image="rbxassetid://85899584797851"},
+scrap={Name="Scrap",Image="rbxassetid://123247338574784"},
+plastic={Name="Plastic",Image="rbxassetid://126538877519520"},
+nails={Name="Nails",Image="rbxassetid://100720163739756"},
+hide={Name="Hide",Image="rbxassetid://137106848150031"},
+cup_clean={Name="Clean Water Cup",Image="rbxassetid://75855735142648"},
+cup_sea={Name="Seawater Cup",Image="rbxassetid://94755334875949"},
+stone_axe={Name="Stone Axe",Image="rbxassetid://73396827796121",Durability=100},
+stone_pickaxe={Name="Stone Pickaxe",Image="rbxassetid://103209016597189",Durability=100},
+stone_spear={Name="Stone Spear",Image="rbxassetid://131953404883594",Durability=100},
+wooden_club={Name="Wooden Club",Image="rbxassetid://77142435102160",Durability=100},
+stone_sword={Name="Stone Sword",Image="rbxassetid://99964958308218",Durability=100},
+torch={Name="Torch",Image="rbxassetid://128672619441958"},
+bow={Name="Bow",Image="rbxassetid://103839860687597",Durability=100},
+stone_arrows={Name="Stone Arrows",Image="rbxassetid://87510233891000"},
+wooden_shield={Name="Wooden Shield",Image="rbxassetid://104624286311499",Durability=100},
+building_hammer={Name="Building Hammer",Image="rbxassetid://85234448517206",Durability=100},
+map={Name="Map",Image=""},
+compass={Name="Compass",Image=""},
+}
+local h_=0.30
+local h0=1.20
+local h1=200
+local h2=8
+local h3=30
+local eN=0.25
+local eO=0.18
+local h4=1.12
+local h5=10
+local h6=1.15
+local h7=36
+local h8=0.12
+local h9=62
+local W={}
+local aQ={}
+do
+local eP={{"planks",12},{"stone",9},{"leaves",14},{"rope",3},{"fiber",6},{"scrap",2},{"hide",3},{"cup_clean",1}}
+for ia,eQ in ipairs(eP)do
+W[ia]={id=eQ[1],n=eQ[2]}
+end
+W[#eP+1]={id="stone_pickaxe",n=1,d=20}
+end
+local g={Id=nil,Size=d.ForgeSlots,Slots={},HasFuel=false,Burning=false,TimeLeft=0}
+do
+local ib={{"stone",9},{"stone",9},{"planks",12},{"cup_clean",1}}
+for ic,eR in ipairs(ib)do
+g.Slots[ic]={id=eR[1],n=eR[2]}
+end
+end
+local eS=g
+local B={}
+function B.OpenForge(m0)end
+function B.MoveToForge(m1,m2)end
+function B.TakeFromForge(m3,m4)end
+function B.TakeAll()end
+function B.LightFire()end
+function B.PutOutFire()end
+local a=nil
+local f=nil
+local bo=0
+local n=false
+local ay=nil
+local function s(id,ie,eT)
+local c8=Instance.new(id)
+for ig,ih in pairs(ie)do
+c8[ig]=ih
+end
+if eT then
+c8.Parent=eT
+end
+return c8
+end
+local function bp(ii,ij)
+return s("UICorner",{CornerRadius=UDim.new(0,ij)},ii)
+end
+local function eU(ik,il,im,io)
+return s("UIStroke",{
+Color=il,
+Thickness=im,
+Transparency=io or 0,
+ApplyStrokeMode=Enum.ApplyStrokeMode.Border,
+},ik)
+end
+local function aR(ip,eV)
+local c9=s("TextLabel",{
+BackgroundTransparency=1,
+BorderSizePixel=0,
+FontFace=eL,
+TextColor3=d.Text,
+TextSize=18,
+TextXAlignment=Enum.TextXAlignment.Left,
+TextYAlignment=Enum.TextYAlignment.Center,
+Text="",
+},ip)
+for iq,ir in pairs(eV)do
+c9[iq]=ir
+end
+c9.TextSize=eM(eV.TextSize or 18)
+return c9
+end
+local function b4(is,eW)
+local da=s("TextButton",{
+AutoButtonColor=false,
+BorderSizePixel=0,
+FontFace=eL,
+TextColor3=d.Text,
+TextSize=18,
+Text="",
+},is)
+for it,iu in pairs(eW)do
+da[it]=iu
+end
+da.TextSize=eM(eW.TextSize or 18)
+return da
+end
+local function bq(iv,iw,ix,iy,iz)
+local eX=c7:Create(
+iv,
+TweenInfo.new(iw,iy or Enum.EasingStyle.Quad,iz or Enum.EasingDirection.Out),
+ix
+)
+eX:Play()
+return eX
+end
+local function eY(iA,iB,iC,iD,iE,iF)
+local eZ=s("Frame",{
+Name=iB,
+Position=UDim2.fromOffset(iC,iD),
+Size=UDim2.fromOffset(iE,iF),
+BackgroundColor3=d.PanelColor,
+BackgroundTransparency=d.PanelTransparency,
+BorderSizePixel=0,
+},iA)
+bp(eZ,14)
+return eZ
+end
+local function t(iG)
+return iG=="bp"and W or eS.Slots
+end
+local function b5(iH)
+return iH=="bp"and d.BackpackSlots or eS.Size
+end
+local function e_(db,e0,iI)
+for iJ=1,d.BackpackSlots do
+local dc=W[iJ]
+if dc and dc.id==db and not ax[db].Durability then
+dc.n+=e0
+return true
+end
+end
+for e1=1,d.BackpackSlots do
+if not W[e1]then
+W[e1]={id=db,n=e0,d=iI}
+return true
+end
+end
+return false
+end
+local I=s("ScreenGui",{
+Name="HorizonForgeUI",
+ResetOnSpawn=false,
+IgnoreGuiInset=true,
+ZIndexBehavior=Enum.ZIndexBehavior.Sibling,
+DisplayOrder=11,
+},eJ)
+local j=(function()
+local iK=game:GetService("TweenService")
+local e2=game:GetService("Players")
+local i={}
+i.__index=i
+local function c(iL,iM,iN)
+local dd=Instance.new(iL)
+for iO,iP in pairs(iM)do
+dd[iO]=iP
+end
+dd.Parent=iN
+return dd
+end
+local function J(iQ,iR,iS,iT,iU)
+local e3=iK:Create(iQ,TweenInfo.new(iR,iT or Enum.EasingStyle.Quint,iU or Enum.EasingDirection.Out),iS)
+e3:Play()
+return e3
+end
+local function iV(u)
+local iW=game:GetService("TextService")
+local iX=game:GetService("TweenService")
+local C=460
+local Q=u.z or 1
+local K=u.make
+local e4=u.look or function(iY,iZ)
+for i_,i0 in pairs(iZ)do
+iY[i_]=i0
+end
+end
+local o={tiles={},holdMode=false}
+local function an(i1,de)
+local e5=Instance.new("UICorner")
+e5.CornerRadius=typeof(de)=="UDim"and de or UDim.new(0,de)
+e5.Parent=i1
+end
+local function ad(i2,L)
+L.BackgroundTransparency=1
+L.BorderSizePixel=0
+L.Font=Enum.Font.PatrickHand
+L.TextColor3=L.TextColor3 or u.text
+L.TextXAlignment=L.TextXAlignment or Enum.TextXAlignment.Left
+L.TextSize=L.TextSize*1.354
+L.ZIndex=Q+(L.ZIndex or 1)
+return K("TextLabel",L,i2)
+end
+local D=K("Frame",{
+Name="Confirm",
+AnchorPoint=Vector2.new(0.5,0.5),
+Position=UDim2.fromScale(0.5,0.5),
+Size=UDim2.fromOffset(C,302),
+BackgroundColor3=u.panel,
+BackgroundTransparency=0,
+BorderSizePixel=0,
+Active=true,
+Visible=false,
+ZIndex=Q,
+},u.parent)
+an(D,14)
+o.card=D
+o.title=ad(D,{Name="Title",Position=UDim2.fromOffset(20,18),Size=UDim2.fromOffset(C-96,40),TextSize=30,TextTruncate=Enum.TextTruncate.AtEnd})
+local df=K("TextButton",{
+Name="Close",
+Position=UDim2.fromOffset(C-56,20),
+Size=UDim2.fromOffset(36,36),
+BackgroundColor3=Color3.new(1,1,1),
+BackgroundTransparency=0.94,
+BorderSizePixel=0,
+AutoButtonColor=false,
+Text="",
+ZIndex=Q+1,
+},D)
+an(df,UDim.new(1,0))
+for m5,i3 in ipairs({45,-45})do
+local i4=K("Frame",{
+AnchorPoint=Vector2.new(0.5,0.5),
+Position=UDim2.fromScale(0.5,0.5),
+Size=UDim2.fromOffset(2,16),
+Rotation=i3,
+BackgroundColor3=u.text,
+BackgroundTransparency=0,
+BorderSizePixel=0,
+ZIndex=Q+2,
+},df)
+an(i4,1)
+end
+o.close=df
+local e6=ad(D,{Name="Sub",Position=UDim2.fromOffset(20,72),Size=UDim2.fromOffset(C-140,24),TextSize=18,TextTransparency=0.3})
+local e7=ad(D,{Name="Count",Position=UDim2.fromOffset(C-140,72),Size=UDim2.fromOffset(120,24),TextSize=18,TextTransparency=0.3,TextXAlignment=Enum.TextXAlignment.Right})
+local b6=K("ScrollingFrame",{
+Name="Items",
+Position=UDim2.fromOffset(20,107),
+Size=UDim2.fromOffset(C-40,72),
+BackgroundTransparency=1,
+BorderSizePixel=0,
+ScrollBarThickness=0,
+ScrollingDirection=Enum.ScrollingDirection.X,
+CanvasSize=UDim2.new(),
+ZIndex=Q+1,
+},D)
+local ao=ad(D,{Name="Note",Position=UDim2.fromOffset(20,72),Size=UDim2.fromOffset(C-40,24),TextSize=18,TextTransparency=0.4,TextWrapped=true,TextXAlignment=Enum.TextXAlignment.Center})
+local b7=K("Frame",{
+Name="Thumb",
+Position=UDim2.fromOffset(20,74),
+Size=UDim2.fromOffset(72,72),
+BackgroundColor3=Color3.new(1,1,1),
+BackgroundTransparency=0,
+BorderSizePixel=0,
+ZIndex=Q+1,
+},D)
+an(b7,8)
+local dg=Instance.new("UIGradient")
+dg.Rotation=90
+dg.Color=ColorSequence.new(Color3.fromRGB(69,84,64),Color3.fromRGB(49,59,44))
+dg.Parent=b7
+K("UIStroke",{Color=Color3.fromRGB(88,100,82),Thickness=1,Transparency=0},b7)
+local e8=ad(D,{Name="ThumbName",Position=UDim2.fromOffset(110,87),Size=UDim2.fromOffset(C-130,24),TextSize=24,TextTruncate=Enum.TextTruncate.AtEnd})
+local e9=ad(D,{Name="ThumbText",Position=UDim2.fromOffset(110,116),Size=UDim2.fromOffset(C-130,24),TextSize=16,TextTransparency=0.4})
+local br=K("TextButton",{
+Name="Cancel",
+Size=UDim2.fromOffset(204,52),
+BackgroundColor3=Color3.new(1,1,1),
+BackgroundTransparency=0.93,
+BorderSizePixel=0,
+AutoButtonColor=false,
+Font=Enum.Font.PatrickHand,
+TextSize=24*1.354,
+TextColor3=u.text,
+Text="Cancel",
+ZIndex=Q+1,
+},D)
+an(br,12)
+o.cancel=br
+local X=K("TextButton",{
+Name="Confirm",
+Size=UDim2.fromOffset(204,52),
+BackgroundColor3=u.accent,
+BackgroundTransparency=0,
+BorderSizePixel=0,
+AutoButtonColor=false,
+Text="",
+ZIndex=Q+1,
+},D)
+an(X,12)
+o.ok=X
+local dh=K("Frame",{
+Name="HoldFill",
+Size=UDim2.fromScale(1,1),
+BackgroundColor3=u.danger,
+BackgroundTransparency=0,
+BorderSizePixel=0,
+Visible=false,
+ZIndex=Q+2,
+},X)
+an(dh,12)
+local aS=Instance.new("UIGradient")
+aS.Transparency=NumberSequence.new({
+NumberSequenceKeypoint.new(0,0),
+NumberSequenceKeypoint.new(0.5,0),
+NumberSequenceKeypoint.new(0.501,1),
+NumberSequenceKeypoint.new(1,1),
+})
+aS.Offset=Vector2.new(-0.501,0)
+aS.Parent=dh
+local di=ad(X,{Name="Label",Size=UDim2.fromScale(1,1),TextSize=24,TextColor3=u.dark,TextXAlignment=Enum.TextXAlignment.Center,ZIndex=3})
+o.okLabel=di
+local i5=u.holdTime or 1
+local aT,aU,bs=nil,false,false
+local function fa(i6,i7,i8)
+if aT then
+aT:Cancel()
+end
+aT=iX:Create(aS,TweenInfo.new(i7,i8 or Enum.EasingStyle.Linear,Enum.EasingDirection.Out),{Offset=Vector2.new(i6,0)})
+return aT
+end
+local function fb(fc)
+return fc.UserInputType==Enum.UserInputType.MouseButton1 or fc.UserInputType==Enum.UserInputType.Touch
+end
+X.InputBegan:Connect(function(i9)
+if not o.holdMode or bs or not fb(i9)then
+return
+end
+aU=true
+local fd=fa(0.499,math.max(0.499-aS.Offset.X,0)*i5)
+fd.Completed:Connect(function(ja)
+if ja==Enum.PlaybackState.Completed and aU and o.holdMode and not bs then
+bs=true
+aU=false
+if o.onHold then
+o.onHold()
+end
+end
+end)
+fd:Play()
+end)
+local function fe()
+if not aU then
+return
+end
+aU=false
+if not bs then
+fa(-0.501,0.2,Enum.EasingStyle.Quad):Play()
+end
+end
+X.InputEnded:Connect(function(jb)
+if fb(jb)then
+fe()
+end
+end)
+X.MouseLeave:Connect(fe)
+local function ff(jc,fg)
+local jd=iW:GetTextSize(jc,fg*1.354,Enum.Font.PatrickHand,Vector2.new(C-40,1000))
+return math.max(jd.Y,fg*1.354)
+end
+function o.set(r)
+o.title.Text=r.title or""
+e6.Text=r.sub or""
+e7.Text=r.count or""
+e6.Visible=r.sub~=nil
+e7.Visible=r.count~=nil
+for m6,fh in ipairs(o.tiles)do
+if u.forget then
+u.forget(fh)
+end
+fh:Destroy()
+end
+table.clear(o.tiles)
+local dj=r.items~=nil
+b6.Visible=dj
+if dj then
+for je,az in ipairs(r.items)do
+local bt=K("Frame",{
+Position=UDim2.fromOffset((je-1)*80,0),
+Size=UDim2.fromOffset(72,72),
+BackgroundColor3=Color3.new(1,1,1),
+BackgroundTransparency=0.93,
+BorderSizePixel=0,
+ZIndex=Q+2,
+},b6)
+an(bt,7)
+if az.image and az.image~=""then
+K("ImageLabel",{
+AnchorPoint=Vector2.new(0.5,0.5),
+Position=UDim2.fromScale(0.5,0.5),
+Size=UDim2.fromOffset(52,52),
+BackgroundTransparency=1,
+BorderSizePixel=0,
+Image=az.image,
+ImageTransparency=0,
+ScaleType=Enum.ScaleType.Fit,
+ZIndex=Q+3,
+},bt)
+else
+ad(bt,{Size=UDim2.fromScale(1,1),Text=az.name or"",TextSize=13,TextWrapped=true,TextXAlignment=Enum.TextXAlignment.Center,ZIndex=3})
+end
+if az.n and az.n>1 then
+ad(bt,{AnchorPoint=Vector2.new(1,1),Position=UDim2.new(1,-8,1,-3),Size=UDim2.fromOffset(40,23),Text=tostring(az.n),TextSize=17,TextXAlignment=Enum.TextXAlignment.Right,ZIndex=4})
+end
+table.insert(o.tiles,bt)
+end
+b6.CanvasSize=UDim2.fromOffset(math.max(#o.tiles*80-8,0),0)
+b6.CanvasPosition=Vector2.zero
+end
+local b8=r.thumbName~=nil
+b7.Visible=b8
+e8.Visible=b8
+e9.Visible=b8
+e8.Text=r.thumbName or""
+e9.Text=r.thumbText or""
+ao.Visible=r.note~=nil
+ao.Text=r.note or""
+local aA
+if dj then
+if r.note then
+local fi=ff(r.note,16)
+ao.TextSize=16*1.354
+ao.Position=UDim2.fromOffset(20,203-8*1.354)
+ao.Size=UDim2.fromOffset(C-40,fi)
+aA=230+fi-16*1.354
+else
+aA=195
+end
+elseif b8 then
+aA=164
+else
+local fj=r.note and ff(r.note,18)or 18*1.354
+ao.TextSize=18*1.354
+ao.Position=UDim2.fromOffset(20,84-9*1.354)
+ao.Size=UDim2.fromOffset(C-40,fj)
+aA=113+fj-18*1.354
+end
+local dk=r.no==false
+br.Visible=not dk
+br.Text=r.no or"Cancel"
+br.Position=UDim2.fromOffset(20,aA)
+X.Position=UDim2.fromOffset(dk and 20 or 236,aA)
+X.Size=UDim2.fromOffset(dk and C-40 or 204,52)
+D.Size=UDim2.fromOffset(C,aA+72)
+di.Text=r.yes or"Ok"
+o.holdMode=r.hold==true
+aU,bs=false,false
+if aT then
+aT:Cancel()
+end
+aS.Offset=Vector2.new(-0.501,0)
+dh.Visible=o.holdMode
+e4(X,{BackgroundColor3=o.holdMode and u.danger or u.accent,BackgroundTransparency=o.holdMode and 0.76 or 0})
+e4(di,{TextColor3=o.holdMode and u.text or u.dark})
+end
+return o
+end
+function i.new(fk,dl,jf,jg,jh)
+local v=setmetatable({},i)
+v.CONFIG=dl
+v.ITEMS=jf
+v.S=jg
+v.getScale=jh
+v.gui=fk
+v.playerGui=e2.LocalPlayer:WaitForChild("PlayerGui")
+v.flyers={}
+v.layer=c("Frame",{
+Name="Motion",
+Size=UDim2.fromScale(1,1),
+BackgroundTransparency=1,
+Active=false,
+ZIndex=100,
+},fk)
+local fl=Color3.fromRGB(244,164,124)
+v.pill=c("Frame",{
+Name="DropPill",
+AnchorPoint=Vector2.new(0.5,0),
+Size=UDim2.fromOffset(0,34),
+AutomaticSize=Enum.AutomaticSize.X,
+BackgroundColor3=Color3.fromRGB(16,21,19),
+BackgroundTransparency=0.1,
+Visible=false,
+ZIndex=101,
+},v.layer)
+c("UICorner",{CornerRadius=UDim.new(0,17)},v.pill)
+local ji=c("UIStroke",{Color=fl,Thickness=1.5,ApplyStrokeMode=Enum.ApplyStrokeMode.Border},v.pill)
+local bu={}
+for fm=0,4 do
+local b9=fm/5
+table.insert(bu,NumberSequenceKeypoint.new(b9,0))
+table.insert(bu,NumberSequenceKeypoint.new(b9+0.099,0))
+table.insert(bu,NumberSequenceKeypoint.new(b9+0.1,1))
+table.insert(bu,NumberSequenceKeypoint.new(fm==4 and 1 or b9+0.199,1))
+end
+c("UIGradient",{Transparency=NumberSequence.new(bu)},ji)
+c("UIPadding",{PaddingLeft=UDim.new(0,16),PaddingRight=UDim.new(0,16)},v.pill)
+v.pillText=c("TextLabel",{
+Size=UDim2.fromScale(0,1),
+AutomaticSize=Enum.AutomaticSize.X,
+BackgroundTransparency=1,
+FontFace=Font.fromEnum(dl.FontEnum),
+TextSize=math.floor(18*dl.FontScale+0.5),
+TextColor3=fl,
+Text="",
+ZIndex=102,
+},v.pill)
+v.pillScale=c("UIScale",{},v.pill)
+return v
+end
+function i:toLocal(jj)
+return jj-self.layer.AbsolutePosition
+end
+function i:picture(jk,jl,jm,dm)
+local aV=self.ITEMS[jk]
+local bv=c("Frame",{
+AnchorPoint=Vector2.new(0.5,0.5),
+Size=self:at(jl),
+BackgroundTransparency=1,
+Active=false,
+ZIndex=110,
+},self.layer)
+if aV and aV.Image~=""then
+c("ImageLabel",{
+Name="Shadow",
+Position=UDim2.new(0,0,0,4),
+Size=UDim2.fromScale(1,1),
+BackgroundTransparency=1,
+Image=aV.Image,
+ImageColor3=Color3.new(0,0,0),
+ImageTransparency=0.7,
+ScaleType=Enum.ScaleType.Fit,
+ZIndex=110,
+},bv)
+c("ImageLabel",{
+Name="Picture",
+Size=UDim2.fromScale(1,1),
+BackgroundTransparency=1,
+Image=aV.Image,
+ImageTransparency=jm or 0,
+ScaleType=Enum.ScaleType.Fit,
+ZIndex=111,
+},bv)
+else
+c("TextLabel",{
+Size=UDim2.fromScale(1,1),
+BackgroundTransparency=1,
+FontFace=Font.fromEnum(self.CONFIG.FontEnum),
+TextScaled=true,
+TextColor3=self.CONFIG.Text,
+Text=aV and aV.Name or"",
+ZIndex=111,
+},bv)
+end
+if dm and dm>1 then
+c("TextLabel",{
+Name="Count",
+AnchorPoint=Vector2.new(1,1),
+Position=UDim2.fromScale(1,1),
+Size=UDim2.fromScale(0.6,0.35),
+BackgroundTransparency=1,
+FontFace=Font.fromEnum(self.CONFIG.FontEnum),
+TextScaled=true,
+TextColor3=self.CONFIG.Text,
+TextStrokeTransparency=0.6,
+TextXAlignment=Enum.TextXAlignment.Right,
+Text=tostring(dm),
+ZIndex=112,
+},bv)
+end
+return bv
+end
+function i:animate(ca,jn,jo,dn,jp,jq)
+local ae={holder=ca,onLand=jp,done=false}
+local jr={Position=self:at(jn),Size=self:at(jo)}
+ae.tween=J(ca,dn,jr)
+ae.extra=jq
+ae.fades={}
+local fn=ca:FindFirstChild("Shadow")
+if fn then
+table.insert(ae.fades,J(fn,dn*0.8,{ImageTransparency=1},Enum.EasingStyle.Sine,Enum.EasingDirection.Out))
+end
+local fo=ca:FindFirstChild("Count")
+if fo then
+table.insert(ae.fades,J(fo,dn*0.6,{TextTransparency=1,TextStrokeTransparency=1},Enum.EasingStyle.Sine,Enum.EasingDirection.Out))
+end
+table.insert(self.flyers,ae)
+ae.tween.Completed:Once(function(js)
+if js==Enum.PlaybackState.Completed then
+self:land(ae,false)
+end
+end)
+return ae
+end
+function i:land(Y,jt)
+if Y.done then
+return
+end
+Y.done=true
+Y.tween:Cancel()
+for m7,ju in ipairs(Y.fades)do
+ju:Cancel()
+end
+if Y.extra then
+Y.extra:Cancel()
+end
+Y.holder:Destroy()
+local fp=table.find(self.flyers,Y)
+if fp then
+table.remove(self.flyers,fp)
+end
+if Y.onLand then
+Y.onLand(jt)
+end
+end
+function i:finishAll()
+for m8,jv in ipairs(table.clone(self.flyers))do
+self:land(jv,true)
+end
+end
+function i:fly(jw,jx,jy,fq,jz)
+local jA=self:toLocal(jx)
+local jB=self:toLocal(jy)
+local fr=self:picture(jw,fq*self.S.FLY_START)
+fr.Position=self:at(jA)
+self:animate(fr,jB,fq,self.S.FLY_TIME,jz)
+end
+function i:ghostStart(jC,jD,jE)
+self:ghostCancel()
+self.ghostSize=jD*self.S.DRAG_SCALE
+self.ghost=self:picture(jC,self.ghostSize,0.1,jE)
+for m9,Z in ipairs(self.ghost:GetChildren())do
+if Z:IsA("ImageLabel")then
+local jF=Z.ImageTransparency
+Z.ImageTransparency=1
+J(Z,0.12,{ImageTransparency=jF},Enum.EasingStyle.Sine,Enum.EasingDirection.Out)
+elseif Z:IsA("TextLabel")then
+local jG,jH=Z.TextTransparency,Z.TextStrokeTransparency
+Z.TextTransparency=1
+Z.TextStrokeTransparency=1
+J(Z,0.12,{TextTransparency=jG,TextStrokeTransparency=jH},Enum.EasingStyle.Sine,Enum.EasingDirection.Out)
+end
+end
+end
+function i:ghostMove(jI,jJ)
+if not self.ghost then
+return
+end
+local fs=self:toLocal(jI)
+if jJ then
+fs-=Vector2.new(0,self.S.DRAG_TOUCH_UP*self.getScale())
+end
+self.ghost.Position=self:at(fs)
+end
+function i:ghostCancel()
+if self.ghost then
+self.ghost:Destroy()
+self.ghost=nil
+end
+end
+function i:ghostTo(jK,jL,jM,dp)
+local ft=self.ghost
+self.ghost=nil
+if not ft then
+if dp then
+dp(true)
+end
+return
+end
+self:animate(ft,self:toLocal(jK),jL,jM,dp)
+end
+function i:ghostDrop()
+local aW=self.ghost
+self.ghost=nil
+if not aW then
+return
+end
+local dq={}
+for na,cb in ipairs(aW:GetChildren())do
+if cb:IsA("ImageLabel")then
+table.insert(dq,J(cb,0.15,{ImageTransparency=1},Enum.EasingStyle.Quad,Enum.EasingDirection.Out))
+elseif cb:IsA("TextLabel")then
+table.insert(dq,J(cb,0.15,{TextTransparency=1,TextStrokeTransparency=1},Enum.EasingStyle.Quad,Enum.EasingDirection.Out))
+end
+end
+local jN=self:toLocal(aW.AbsolutePosition+aW.AbsoluteSize/2)
+local jO=self:animate(aW,jN,aW.AbsoluteSize*0.6,0.15,nil)
+jO.extra={Cancel=function()
+for nb,jP in ipairs(dq)do
+jP:Cancel()
+end
+end}
+end
+function i:pillShow(jQ)
+self.pillText.Text=jQ
+local fu=self.getScale()
+self.pillScale.Scale=fu
+self.pill.Position=UDim2.new(0.5,0,0,18*fu)
+self.pill.Visible=true
+end
+function i:pillHide()
+self.pill.Visible=false
+end
+function i:toast(jR,jS)
+if not self.toastFrame then
+local _=c("Frame",{
+Name="Toast",
+AnchorPoint=Vector2.new(0.5,0),
+Size=UDim2.fromOffset(0,34),
+AutomaticSize=Enum.AutomaticSize.X,
+BackgroundColor3=Color3.fromRGB(16,21,19),
+BackgroundTransparency=1,
+Visible=false,
+ZIndex=101,
+},self.layer)
+c("UICorner",{CornerRadius=UDim.new(0,17)},_)
+local jT=c("UIStroke",{Color=self.CONFIG.Text,Thickness=1,Transparency=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border},_)
+c("UIPadding",{PaddingLeft=UDim.new(0,8),PaddingRight=UDim.new(0,14)},_)
+c("UIListLayout",{
+FillDirection=Enum.FillDirection.Horizontal,
+VerticalAlignment=Enum.VerticalAlignment.Center,
+SortOrder=Enum.SortOrder.LayoutOrder,
+Padding=UDim.new(0,8),
+},_)
+local fv=c("ImageLabel",{LayoutOrder=1,Size=UDim2.fromOffset(24,24),BackgroundTransparency=1,ScaleType=Enum.ScaleType.Fit,ZIndex=102},_)
+local fw=c("TextLabel",{
+LayoutOrder=2,
+Size=UDim2.fromOffset(0,34),
+AutomaticSize=Enum.AutomaticSize.X,
+BackgroundTransparency=1,
+FontFace=Font.fromEnum(self.CONFIG.FontEnum),
+TextSize=math.floor(18*self.CONFIG.FontScale+0.5),
+TextColor3=self.CONFIG.Text,
+ZIndex=102,
+},_)
+local fx=c("NumberValue",{Value=0},_)
+fx.Changed:Connect(function(cc)
+_.BackgroundTransparency=1-0.9*cc
+jT.Transparency=1-0.14*cc
+fw.TextTransparency=1-cc
+fv.ImageTransparency=1-cc
+end)
+self.toastFrame=_
+self.toastParts={icon=fv,label=fw,alpha=fx,scale=c("UIScale",{},_),token=0}
+end
+local af=self.toastParts
+local fy=self.ITEMS[jR]
+af.icon.Image=fy and fy.Image or""
+af.label.Text=jS
+local fz=self.getScale()
+af.scale.Scale=fz
+self.toastFrame.Position=UDim2.new(0.5,0,0,18*fz)
+self.toastFrame.Visible=true
+af.token+=1
+local fA=af.token
+J(af.alpha,0.15,{Value=1},Enum.EasingStyle.Sine,Enum.EasingDirection.Out)
+task.delay(1.9,function()
+if fA~=af.token then
+return
+end
+local jU=J(af.alpha,0.3,{Value=0},Enum.EasingStyle.Sine,Enum.EasingDirection.In)
+jU.Completed:Once(function(jV)
+if jV==Enum.PlaybackState.Completed and fA==af.token then
+self.toastFrame.Visible=false
+end
+end)
+end)
+end
+function i:hit(fB,fC,jW)
+for nc,jX in ipairs(self.playerGui:GetGuiObjectsAtPosition(fB.X,fB.Y))do
+local aX=jX
+while aX and aX~=jW do
+if fC[aX]then
+return fC[aX]
+end
+aX=aX.Parent
+end
+end
+return nil
+end
+function i:confirm(fD)
+local cd=self.CONFIG
+local jY=self.ITEMS
+local bw={}
+local dr=0
+local jZ={
+Frame={"BackgroundTransparency"},
+TextLabel={"BackgroundTransparency","TextTransparency"},
+TextButton={"BackgroundTransparency","TextTransparency"},
+ImageLabel={"BackgroundTransparency","ImageTransparency"},
+UIStroke={"Transparency"},
+}
+local function fE(fF,j_,j0)
+local ce=c(fF,j_,j0)
+local fG=jZ[fF]
+if fG then
+local ds={}
+for nd,cf in ipairs(fG)do
+ds[cf]=ce[cf]
+ce[cf]=1-(1-ds[cf])*dr
+end
+bw[ce]=ds
+end
+return ce
+end
+local function j1(dt,j2)
+for cg,du in pairs(j2)do
+local dv=bw[dt]
+if dv and dv[cg]~=nil then
+dv[cg]=du
+dt[cg]=1-(1-du)*dr
+else
+dt[cg]=du
+end
+end
+end
+local function j3(fH)
+bw[fH]=nil
+for ne,j4 in ipairs(fH:GetDescendants())do
+bw[j4]=nil
+end
+end
+local dw=fE("TextButton",{
+Name="ConfirmShade",
+Size=UDim2.fromScale(1,1),
+BackgroundColor3=Color3.new(0,0,0),
+BackgroundTransparency=0.55,
+BorderSizePixel=0,
+AutoButtonColor=false,
+Text="",
+Visible=false,
+ZIndex=20,
+},self.gui)
+local ag=iV({
+make=fE,
+look=j1,
+forget=j3,
+parent=self.gui,
+z=21,
+text=cd.Text,
+accent=cd.Accent,
+dark=cd.DarkText,
+panel=cd.PanelColor,
+danger=Color3.fromRGB(196,85,63),
+})
+local j5=c("UIScale",{},ag.card)
+local bx=nil
+local ch=0
+local function dx(fI,fJ,j6)
+dr=fI
+for fK,j7 in pairs(bw)do
+local dy={}
+for j8,j9 in pairs(j7)do
+dy[j8]=1-(1-j9)*fI
+end
+if fJ>0 then
+J(fK,fJ,dy,Enum.EasingStyle.Sine,j6)
+else
+for ka,kb in pairs(dy)do
+fK[ka]=kb
+end
+end
+end
+end
+local aB={cancel=ag.cancel,ok=ag.ok}
+function aB.area()
+return bx
+end
+function aB.hide(kc)
+bx=nil
+ch+=1
+local kd=ch
+if kc then
+dx(0,0)
+dw.Visible=false
+ag.card.Visible=false
+return
+end
+dx(0,0.12,Enum.EasingDirection.In)
+task.delay(0.12,function()
+if kd==ch and not bx then
+dw.Visible=false
+ag.card.Visible=false
+end
+end)
+end
+function aB.open(ke,kf)
+bx=ke
+ch+=1
+ag.set(kf)
+j5.Scale=fD.canvasScale.Scale*1.25
+ag.card.Position=fD.canvas.Position
+dw.Visible=true
+ag.card.Visible=true
+dx(1,0.15,Enum.EasingDirection.Out)
+end
+function aB.ask(fL,nf,kg,kh)
+local ci=fL=="st"
+local cj={}
+for ki=1,kh or 0 do
+local dz=kg[ki]
+if dz then
+local ck=jY[dz.id]
+table.insert(cj,{image=ck and ck.Image,name=ck and ck.Name,n=dz.n})
+end
+end
+aB.open(fL,{
+title=ci and"Take everything"or"Store everything",
+sub=ci and"Goes to your backpack"or"Goes into storage",
+count=#cj..(#cj==1 and" item"or" items"),
+items=cj,
+note=(not ci)and"Your hotbar and armor stay with you."or nil,
+yes=ci and"Take all"or"Store all",
+})
+end
+ag.close.Activated:Connect(function()
+if bx then
+aB.hide()
+end
+end)
+return aB
+end
+function i:freezer()
+local kj=e2.LocalPlayer
+local by=nil
+local dA=false
+local bz=nil
+local function kk(cl)
+if by and dA~=cl then
+if cl then
+by:Disable()
+else
+by:Enable()
+end
+end
+dA=cl
+local dB=workspace.CurrentCamera
+if cl then
+if not bz then
+bz=dB.CameraType
+end
+dB.CameraType=Enum.CameraType.Scriptable
+elseif bz then
+dB.CameraType=bz
+bz=nil
+end
+end
+task.spawn(function()
+local kl,fM=pcall(function()
+return require(kj:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule",10))
+end)
+if kl and fM then
+by=fM:GetControls()
+if dA then
+by:Disable()
+end
+end
+end)
+return kk
+end
+function i:fader(km)
+local dC={}
+local cm=false
+local dD=c("NumberValue",{Name="MenuFade",Value=1},self.gui)
+local dE=c("NumberValue",{Name="MenuTextFade",Value=1},self.gui)
+local function dF(kn,ko)
+for ng,cn in ipairs(dC)do
+local fN=cn[1]
+for kp,kq in pairs(cn[2])do
+fN[kp]=1-(1-kq)*kn
+end
+if cn[3]then
+for kr,ks in pairs(cn[3])do
+fN[kr]=1-(1-ks)*ko
+end
+end
+end
+end
+local function fO()
+if cm then
+dF(1,1)
+cm=false
+end
+end
+local function kt()
+fO()
+table.clear(dC)
+for nh,z in ipairs(km:GetDescendants())do
+local aY,fP=nil,nil
+if z:IsA("GuiObject")then
+aY={BackgroundTransparency=z.BackgroundTransparency}
+if z:IsA("TextLabel")or z:IsA("TextButton")or z:IsA("TextBox")then
+fP={TextTransparency=z.TextTransparency,TextStrokeTransparency=z.TextStrokeTransparency}
+elseif z:IsA("ImageLabel")or z:IsA("ImageButton")then
+aY.ImageTransparency=z.ImageTransparency
+end
+if z:IsA("ScrollingFrame")then
+aY.ScrollBarImageTransparency=z.ScrollBarImageTransparency
+end
+elseif z:IsA("UIStroke")then
+aY={Transparency=z.Transparency}
+end
+if aY then
+table.insert(dC,{z,aY,fP})
+end
+end
+cm=true
+end
+local function fQ()
+if cm then
+dF(dD.Value,dE.Value)
+end
+end
+dD.Changed:Connect(fQ)
+dE.Changed:Connect(fQ)
+return{value=dD,textValue=dE,apply=dF,start=kt,finish=fO}
+end
+function i:bars(co)
+local dG=self.CONFIG
+local fR=ColorSequence.new(Color3.fromRGB(246,213,122),Color3.fromRGB(233,185,73))
+local ku=ColorSequence.new(Color3.fromRGB(248,196,168),Color3.fromRGB(244,164,124))
+local function kv(kw)
+local bA=c("Frame",{
+Name="AmountBar",
+Position=UDim2.fromOffset(5,4),
+Size=UDim2.new(1,-10,0,5),
+BackgroundColor3=Color3.new(0,0,0),
+BackgroundTransparency=0.28,
+BorderSizePixel=0,
+Visible=false,
+ZIndex=4,
+},kw)
+co.corner(bA,3)
+co.stroke(bA,dG.Text,1,0.88)
+c("UIPadding",{
+PaddingTop=UDim.new(0,1),
+PaddingBottom=UDim.new(0,1),
+PaddingLeft=UDim.new(0,1),
+PaddingRight=UDim.new(0,1),
+},bA)
+local cp=c("Frame",{
+Name="Fill",
+Size=UDim2.fromScale(0,1),
+BackgroundColor3=Color3.new(1,1,1),
+BorderSizePixel=0,
+ZIndex=5,
+},bA)
+co.corner(cp,2)
+local kx=c("UIGradient",{Rotation=90,Color=fR},cp)
+local ky=co.stroke(cp,dG.Accent,1.5,0.6)
+return{Track=bA,Fill=cp,Gradient=kx,Glow=ky}
+end
+local function kz(bB,dH,kA)
+if not dH then
+bB.Track.Visible=false
+return
+end
+bB.Track.Visible=true
+bB.Gradient.Color=dH=="throw"and ku or fR
+bB.Glow.Color=dH=="throw"and Color3.fromRGB(244,164,124)or dG.Accent
+bB.Fill.Size=UDim2.fromScale(math.clamp(kA,0,1),1)
+end
+return kv,kz
+end
+function i:iconMaker(kB)
+local function kC(kD,dI,kE,kF)
+local bC=c("ImageLabel",{
+BackgroundTransparency=1,
+Size=UDim2.fromOffset(dI,dI),
+Position=kE,
+AnchorPoint=kF or Vector2.new(0.5,0.5),
+ScaleType=Enum.ScaleType.Fit,
+Image="",
+},kD)
+local dJ=kB(bC,{
+Size=UDim2.fromScale(1,1),
+TextXAlignment=Enum.TextXAlignment.Center,
+TextWrapped=true,
+TextSize=math.max(12,math.floor(dI/3.6)),
+Visible=false,
+})
+return{
+Image=bC,
+Set=function(fS)
+local aC=fS and self.ITEMS[fS]
+local fT=aC and aC.Image~=""or false
+bC.Image=fT and aC.Image or""
+dJ.Text=aC and aC.Name or""
+dJ.Visible=aC~=nil and not fT
+bC.Visible=aC~=nil
+end,
+SetFaded=function(fU)
+bC.ImageTransparency=fU and 0.55 or 0
+dJ.TextTransparency=fU and 0.55 or 0
+end,
+}
+end
+return kC
+end
+function i:buildPanels(e)
+local p=self.CONFIG
+local kG={
+Helmet={47,30,57,25},
+Chest={42,26,57,24},
+Legs={42,27,55,24},
+Boots={40,26,57,24},
+Gloves={41,27,57,24},
+}
+local fV={}
+for fW,aZ in ipairs({"Helmet","Chest","Legs","Boots","Gloves"})do
+local aD=kG[aZ]
+local fX=nil
+local a_=e.textButton(e.invPanel,{
+Name=aZ.."Slot",
+Position=UDim2.new((fW-1)/5,20-(fW-1)*6.4,0,92),
+Size=UDim2.new(1/5,-14.4,0,72),
+BackgroundColor3=Color3.new(1,1,1),
+BackgroundTransparency=0.96,
+})
+e.corner(a_,10)
+local fY=c("Frame",{Position=UDim2.fromOffset(1,1),Size=UDim2.new(1,-2,1,-2),BackgroundTransparency=1},a_)
+e.corner(fY,9)
+local kH=e.stroke(fY,p.Text,1,0.88)
+local dK=p.EquipmentIcons[aZ]
+if dK and dK~=""then
+fX=c("ImageLabel",{
+AnchorPoint=Vector2.new(0.5,0.5),
+Position=UDim2.new(0.5,0,0,aD[2]),
+Size=UDim2.fromOffset(aD[1],aD[1]),
+BackgroundTransparency=1,
+Image=dK,
+ImageTransparency=0.45,
+},a_)
+end
+local fZ=e.itemIcon(a_,aD[1],UDim2.new(0.5,0,0,aD[2]))
+fZ.Set(nil)
+fV[aZ]={Button=a_,Faded=fX,WornIcon=fZ,Border=kH}
+e.text(a_,{
+AnchorPoint=Vector2.new(0.5,0.5),
+Position=UDim2.new(0.5,0,0,aD[3]),
+Size=UDim2.new(1,-8,0,18),
+Text=({Chest="Chestplate",Legs="Leggings"})[aZ]or aZ,
+TextSize=aD[4]/p.FontScale,
+TextTransparency=0.45,
+TextXAlignment=Enum.TextXAlignment.Center,
+})
+end
+e.text(e.invPanel,{Position=UDim2.fromOffset(20,177),Size=UDim2.fromOffset(150,24),Text="Backpack",TextSize=30/p.FontScale,TextTransparency=0.3})
+local kI=e.text(e.invPanel,{
+AnchorPoint=Vector2.new(1,0),
+Position=UDim2.new(1,-20,0,178),
+Size=UDim2.fromOffset(274,24),
+TextSize=27/p.FontScale,
+TextXAlignment=Enum.TextXAlignment.Right,
+Text="",
+})
+local function f_(kJ,f0,kK)
+local dL=c("Frame",{Name=f0.."Holder",BackgroundTransparency=1},kJ)
+for kL,kM in pairs(kK)do
+dL[kL]=kM
+end
+local kN=e.textButton(dL,{
+Name=f0,
+Size=UDim2.fromScale(1,1),
+BorderSizePixel=0,
+})
+return dL,kN
+end
+local dM={}
+local cq=(560-208-3*8)/4
+for bD=1,p.BackpackSlots do
+local f1=(bD-1)%6
+local kO=math.floor((bD-1)/6)
+local kP,ap=f_(e.invPanel,"Slot"..bD,{
+Position=UDim2.new(f1/6,20-f1*16/3,0,208+kO*(cq+8)),
+Size=UDim2.new(1/6,-40/3,0,cq),
+})
+ap.BackgroundColor3=Color3.new(1,1,1)
+ap.BackgroundTransparency=0.93
+e.corner(ap,8)
+local f2=c("Frame",{Position=UDim2.fromOffset(2,2),Size=UDim2.new(1,-4,1,-4),BackgroundTransparency=1},ap)
+e.corner(f2,6)
+local kQ=e.stroke(f2,p.Accent,2,1)
+local kR=e.itemIcon(ap,52,UDim2.fromScale(0.5,0.5))
+local kS=e.text(ap,{
+AnchorPoint=Vector2.new(1,1),
+Position=UDim2.new(1,-7,1,-6),
+Size=UDim2.fromOffset(40,18),
+TextSize=26/p.FontScale,
+TextXAlignment=Enum.TextXAlignment.Right,
+ZIndex=2,
+})
+local kT=e.makeBar(ap)
+dM[bD]={Holder=kP,Button=ap,Stroke=kQ,Icon=kR,Count=kS,Bar=kT}
+self:slotExtras(dM[bD],8)
+end
+local R=e.panel(e.panels,"ForgePanel",e.INV_W+e.PANEL_GAP,0,e.STORAGE_W,560)
+R.Active=true
+for ni,dN in ipairs(e.invPanel:GetChildren())do
+if dN:IsA("TextLabel")and dN.Text=="Inventory"then
+local cr=dN:Clone()
+cr.Name="ForgeTitle"
+cr.Text=p.ForgeTitle
+cr.TextSize=42
+cr.Parent=R
+break
+end
+end
+local kU=e.text(R,{
+Name="RefiningStatus",
+AnchorPoint=Vector2.new(0.5,0),
+Position=UDim2.new(0.5,0,0,389),
+Size=UDim2.new(1,-40,0,32),
+TextSize=40/p.FontScale,
+TextColor3=p.Accent,
+TextXAlignment=Enum.TextXAlignment.Center,
+Visible=false,
+})
+for nj,dO in ipairs(e.invPanel:GetChildren())do
+if dO:IsA("TextLabel")and dO.Text=="Backpack"then
+local cs=dO:Clone()
+cs.Name="ItemsLabel"
+cs.Text="Items"
+cs.Position=UDim2.fromOffset(20,63)
+cs.Parent=R
+break
+end
+end
+local kV=e.text(R,{
+AnchorPoint=Vector2.new(1,0),
+Position=UDim2.new(1,-21,0,63),
+Size=UDim2.fromOffset(120,24),
+TextSize=32/p.FontScale,
+TextTransparency=0.3,
+TextXAlignment=Enum.TextXAlignment.Right,
+})
+local dP=e.textButton(R,{
+Name="Close",
+Position=UDim2.new(1,-54,0,12),
+Size=UDim2.fromOffset(41,41),
+BackgroundColor3=Color3.new(1,1,1),
+BackgroundTransparency=0.93,
+})
+e.corner(dP,18)
+for nk,kW in ipairs({45,-45})do
+local kX=c("Frame",{
+AnchorPoint=Vector2.new(0.5,0.5),
+Position=UDim2.fromScale(0.5,0.5),
+Size=UDim2.fromOffset(3,16),
+Rotation=kW,
+BackgroundColor3=p.Text,
+BorderSizePixel=0,
+},dP)
+e.corner(kX,2)
+end
+local kY=92
+local f3=560+e.INV_EXTRA_H-20-52
+local dQ={}
+for dR=1,p.ForgeSlots do
+local kZ,aq=f_(R,"Forge"..dR,{
+Size=UDim2.new(1/6,-40/3,0,cq),
+})
+aq.BackgroundColor3=Color3.new(1,1,1)
+aq.BackgroundTransparency=0.93
+e.corner(aq,8)
+local f4=c("Frame",{Position=UDim2.fromOffset(2,2),Size=UDim2.new(1,-4,1,-4),BackgroundTransparency=1},aq)
+e.corner(f4,6)
+local k_=e.stroke(f4,p.Accent,2,1)
+local k0=e.itemIcon(aq,52,UDim2.fromScale(0.5,0.5))
+local k1=e.text(aq,{
+AnchorPoint=Vector2.new(1,1),
+Position=UDim2.new(1,-7,1,-6),
+Size=UDim2.fromOffset(40,18),
+TextSize=26/p.FontScale,
+TextXAlignment=Enum.TextXAlignment.Right,
+ZIndex=2,
+})
+local k2=e.makeBar(aq)
+dQ[dR]={Holder=kZ,Button=aq,Stroke=k_,Icon=k0,Count=k1,Bar=k2}
+self:slotExtras(dQ[dR],8)
+end
+e.text(R,{
+AnchorPoint=Vector2.new(0.5,1),
+Position=UDim2.new(0.5,0,0,477),
+Size=UDim2.new(1,-40,0,44),
+Text="Requires fuel to activate. Put unrefined resources in this to refine them.",
+TextSize=28/p.FontScale,
+TextTransparency=0.4,
+TextWrapped=true,
+TextXAlignment=Enum.TextXAlignment.Center,
+TextYAlignment=Enum.TextYAlignment.Bottom,
+})
+local f5=e.textButton(R,{
+Name="Fire",
+Position=UDim2.fromOffset(20,f3),
+Size=UDim2.new(0.5,-26,0,52),
+BackgroundColor3=p.Accent,
+TextColor3=p.DarkText,
+TextSize=32,
+Text="Light fire",
+})
+e.corner(f5,12)
+local f6=e.textButton(R,{
+Name="TakeAll",
+Position=UDim2.new(0.5,6,0,f3),
+Size=UDim2.new(0.5,-26,0,52),
+BackgroundColor3=p.Accent,
+TextColor3=p.DarkText,
+TextSize=32,
+Text="Take all",
+})
+e.corner(f6,12)
+return{equipSlots=fV,invInfo=kI,backpackSlots=dM,BACKPACK_SLOT_H=cq,storagePanel=R,forgeStatus=kU,storageCount=kV,closeButton=dP,GRID_TOP=kY,storageSlots=dQ,fireButton=f5,takeAllButton=f6}
+end
+function i:attachPC(h)
+local ar=game:GetService("UserInputService")
+local k3=game:GetService("RunService")
+local k4=game:GetService("GuiService")
+local a0=self.ITEMS
+local ct=self
+local M={marks={}}
+local b=nil
+local a1=nil
+local dS=Vector2.zero
+local y=nil
+local dT,f7=0,nil
+local function cu()
+dS=ar:GetMouseLocation()-k4:GetGuiInset()
+end
+local function f8()
+if a1 then
+local k5=ct:toLocal(dS)
+a1.Position=ct:at(k5)
+end
+end
+local function E(f9,dU,k6)
+if a1 then
+a1:Destroy()
+a1=nil
+end
+b=(f9 and dU and dU>0)and{id=f9,n=dU,d=k6}or nil
+if b then
+a1=ct:picture(b.id,h.backpackSlots[1].Icon.Image.AbsoluteSize,0,b.n)
+f8()
+end
+end
+local function ga()
+return ct:hit(dS,h.slotLookup,h.gui)
+end
+local function k7(k8,cv,k9)
+local cw=h.list(k8)
+local ah=cw[cv]
+if k9=="left"then
+if not ah then
+cw[cv]=b
+E(nil)
+elseif ah.id==b.id and not a0[b.id].Durability then
+ah.n+=b.n
+E(nil)
+else
+cw[cv]=b
+E(ah.id,ah.n,ah.d)
+end
+else
+if not ah then
+cw[cv]={id=b.id,n=1,d=b.d}
+elseif ah.id==b.id and not a0[b.id].Durability then
+ah.n+=1
+else
+return
+end
+E(b.id,b.n-1)
+end
+end
+local function la()
+local aE=y
+y=nil
+M.marks={}
+if not b then
+h.changed()
+return
+end
+local dV=h.list(aE.area)
+if#aE.slots==1 then
+k7(aE.area,aE.slots[1],aE.button)
+else
+local dW={}
+for nl,gb in ipairs(aE.slots)do
+local gc=dV[gb]
+if not gc or(gc.id==b.id and not a0[b.id].Durability)then
+table.insert(dW,gb)
+end
+end
+local bE=aE.button=="left"and math.floor(b.n/math.max(#dW,1))or 1
+local dX=b.n
+for nm,gd in ipairs(dW)do
+if dX<bE or bE<1 then
+break
+end
+local ge=dV[gd]
+if ge then
+ge.n+=bE
+else
+dV[gd]={id=b.id,n=bE,d=b.d}
+end
+dX-=bE
+end
+E(b.id,dX)
+end
+h.changed()
+end
+local function lb()
+for nn,lc in ipairs({"st","bp"})do
+local gf=h.list(lc)
+for ld,dY in pairs(gf)do
+if dY and dY.id==b.id and not a0[b.id].Durability then
+b.n+=dY.n
+gf[ld]=nil
+end
+end
+end
+E(b.id,b.n)
+h.changed()
+end
+local function le(a2,lf)
+local aF=h.worn[a2]
+if lf then
+if not b and aF then
+h.unequip(a2)
+end
+return true
+end
+if b then
+if a0[b.id].Wear~=a2 then
+return true
+end
+if not aF then
+h.worn[a2]={id=b.id,n=1}
+E(b.id,b.n-1)
+elseif b.n==1 then
+h.worn[a2]={id=b.id,n=1}
+E(aF.id,aF.n)
+end
+elseif aF then
+h.worn[a2]=nil
+E(aF.id,aF.n)
+end
+h.changed()
+return true
+end
+function M.holding()
+return b~=nil
+end
+function M.press(cx,dZ,no)
+if not h.isOpen()then
+return false
+end
+cu()
+local gg=ar:IsKeyDown(Enum.KeyCode.LeftShift)or ar:IsKeyDown(Enum.KeyCode.RightShift)
+if cx.equip then
+return le(cx.equip,gg)
+end
+local cy=cx.area
+local gh=h.list(cy)
+local a3=cx.i
+local aG=gh[a3]
+if gg and not b then
+if aG then
+h.quickMove(cy,a3)
+end
+return true
+end
+if b then
+if dZ=="left"and f7==b.id and os.clock()-dT<0.35 then
+dT=0
+lb()
+return true
+end
+y={area=cy,button=dZ,slots={a3},set={[a3]=true}}
+M.marks={[cy..a3]=true}
+h.refresh()
+return true
+end
+if dZ=="right"then
+if aG then
+local gi=math.ceil(aG.n/2)
+aG.n-=gi
+if aG.n<=0 then
+gh[a3]=nil
+end
+E(aG.id,gi,aG.d)
+h.changed()
+end
+return true
+end
+return false
+end
+function M.click(lg,gj)
+if b then
+return
+end
+local gk=h.list(lg)
+local bF=gk[gj]
+if not bF then
+return
+end
+cu()
+gk[gj]=nil
+E(bF.id,bF.n,bF.d)
+dT,f7=os.clock(),bF.id
+h.changed()
+end
+function M.close()
+y=nil
+M.marks={}
+if b then
+local lh,li,lj=b.id,b.n,b.d
+E(nil)
+h.addItem(lh,li,lj)
+end
+end
+h.dim.InputBegan:Connect(function(gl)
+if not b or not h.isOpen()then
+return
+end
+if gl.UserInputType==Enum.UserInputType.MouseButton1 then
+E(nil)
+h.changed()
+elseif gl.UserInputType==Enum.UserInputType.MouseButton2 then
+E(b.id,b.n-1)
+h.changed()
+end
+end)
+ar.InputBegan:Connect(function(lk,np)
+if lk.KeyCode~=Enum.KeyCode.Q or not h.isOpen()or b or ar:GetFocusedTextBox()then
+return
+end
+cu()
+local bG=ga()
+if not bG or bG.equip then
+return
+end
+local gm=h.list(bG.area)
+local cz=gm[bG.i]
+if not cz then
+return
+end
+local ll=ar:IsKeyDown(Enum.KeyCode.LeftControl)or ar:IsKeyDown(Enum.KeyCode.RightControl)
+local lm=ll and cz.n or 1
+cz.n-=lm
+if cz.n<=0 then
+gm[bG.i]=nil
+end
+h.changed()
+end)
+ar.InputEnded:Connect(function(ln)
+if not y then
+return
+end
+local gn=ln.UserInputType
+if(y.button=="left"and gn==Enum.UserInputType.MouseButton1)or(y.button=="right"and gn==Enum.UserInputType.MouseButton2)then
+la()
+end
+end)
+k3.RenderStepped:Connect(function()
+if not b and not y then
+if M.hovering then
+M.hovering=false
+h.setHover(nil)
+end
+return
+end
+M.hovering=true
+cu()
+f8()
+local F=ga()
+local d_=nil
+if F then
+if F.equip then
+if b and a0[b.id].Wear==F.equip then
+d_="eq"..F.equip
+end
+elseif F.area then
+d_=F.area..F.i
+end
+end
+h.setHover(d_)
+if y and b and F and F.area==y.area and not y.set[F.i]then
+local go=h.list(y.area)[F.i]
+if(not go or go.id==b.id)and#y.slots<b.n then
+y.set[F.i]=true
+table.insert(y.slots,F.i)
+M.marks[y.area..F.i]=true
+h.refresh()
+end
+end
+end)
+return M
+end
+function i:at(gp)
+local gq=self.layer.AbsoluteSize
+return UDim2.fromScale(gp.X/gq.X,gp.Y/gq.Y)
+end
+function i:slotExtras(aH,gr)
+local d0=self.CONFIG
+local d1=c("Frame",{
+Name="SelectFill",
+Size=UDim2.fromScale(1,1),
+BackgroundColor3=d0.Text,
+BackgroundTransparency=1,
+BorderSizePixel=0,
+ZIndex=0,
+},aH.Button)
+c("UICorner",{CornerRadius=UDim.new(0,gr)},d1)
+c("UIGradient",{
+Rotation=-90,
+Transparency=NumberSequence.new({
+NumberSequenceKeypoint.new(0,0.79),
+NumberSequenceKeypoint.new(0.75,1),
+NumberSequenceKeypoint.new(1,1),
+}),
+},d1)
+local gs=c("Frame",{
+Name="SelectRing",
+Position=UDim2.fromOffset(1,1),
+Size=UDim2.new(1,-2,1,-2),
+BackgroundTransparency=1,
+},aH.Button)
+c("UICorner",{CornerRadius=UDim.new(0,gr-1)},gs)
+aH.Fill=d1
+aH.Border=c("UIStroke",{Color=d0.Text,Thickness=1,Transparency=1},gs)
+local d2=c("Frame",{
+Name="DurabilityBar",
+Position=UDim2.new(0,8,1,-9),
+Size=UDim2.new(1,-16,0,3),
+BackgroundColor3=Color3.new(0,0,0),
+BackgroundTransparency=0.55,
+BorderSizePixel=0,
+Visible=false,
+ZIndex=4,
+},aH.Button)
+c("UICorner",{CornerRadius=UDim.new(1,0)},d2)
+local gt=c("Frame",{
+Name="Fill",
+Size=UDim2.fromScale(0,1),
+BackgroundColor3=d0.Text,
+BorderSizePixel=0,
+ZIndex=5,
+},d2)
+c("UICorner",{CornerRadius=UDim.new(1,0)},gt)
+aH.Dur=d2
+aH.DurFill=gt
+end
+function i:selectLook(aI,a4,lo)
+if aI.Level==a4 then
+return
+end
+aI.Level=a4
+aI.Outlined=a4>0
+local lp=aI.Fill and({1,0.8,1})[a4+1]or({0.88,0.8})[a4+1]
+local gu={{aI.Border,{Transparency=lp}}}
+if aI.Fill then
+table.insert(gu,{aI.Fill,{BackgroundTransparency=a4==2 and 0 or 1}})
+end
+for nq,cA in ipairs(gu)do
+if lo then
+for lq,lr in pairs(cA[2])do
+cA[1][lq]=lr
+end
+else
+J(cA[1],0.12,cA[2],Enum.EasingStyle.Quad,Enum.EasingDirection.Out)
+end
+end
+end
+function i:durability(d3,d4,ls)
+local cB=d4 and not ls and self.ITEMS[d4.id].Durability or nil
+local bH=cB and d4.d or nil
+d3.Dur.Visible=bH~=nil and bH<cB
+if bH and bH<cB then
+local d5=math.clamp(bH/cB,0,1)
+d3.DurFill.Size=UDim2.fromScale(d5,1)
+d3.DurFill.BackgroundColor3=d5<=0.1 and Color3.fromRGB(196,85,63)or d5<=0.3 and self.CONFIG.Accent or self.CONFIG.Text
+end
+end
+function i:fadeBar(bI)
+if bI.Dur.Visible then
+bI.Dur.BackgroundTransparency=1
+bI.DurFill.BackgroundTransparency=1
+J(bI.Dur,0.2,{BackgroundTransparency=0.55},Enum.EasingStyle.Sine,Enum.EasingDirection.Out)
+J(bI.DurFill,0.2,{BackgroundTransparency=0},Enum.EasingStyle.Sine,Enum.EasingDirection.Out)
+end
+end
+return i
+end)().new(I,d,ax,{
+FLY_TIME=eO,
+FLY_START=h4,
+DRAG_SCALE=h6,
+DRAG_TOUCH_UP=h7,
+},function()
+local gv=workspace.CurrentCamera
+local gw=gv and gv.ViewportSize or Vector2.new(d.DesignWidth,d.DesignHeight)
+return math.min(gw.X/d.DesignWidth,gw.Y/d.DesignHeight)
+end)
+local lt=j:iconMaker(aR)
+local as=nil
+local A=nil
+local d6=false
+local aJ=s("TextButton",{
+Name="Dim",
+Size=UDim2.fromScale(1,1),
+BackgroundColor3=d.DimColor,
+BackgroundTransparency=1,
+BorderSizePixel=0,
+AutoButtonColor=false,
+Text="",
+Visible=false,
+},I)
+local lu=b4(I,{
+Name="MouseUnlock",
+Size=UDim2.fromOffset(0,0),
+BackgroundTransparency=1,
+Modal=true,
+Visible=false,
+})
+local cC=eI:FindFirstChild("HorizonForgeBlur")or s("BlurEffect",{Name="HorizonForgeBlur"},eI)
+cC.Size=0
+local a5,cD,aK=464,464,20
+local cE,bJ=a5+aK+cD,560
+local gx,bK=UDim2.fromOffset(0,0),UDim2.fromOffset(a5+aK,0)
+local d7=1
+local cF=3
+local gy=false
+local bL=s("Frame",{
+Name="Menu",
+AnchorPoint=Vector2.new(0.5,0.5),
+Position=UDim2.fromScale(0.5,0.5),
+Size=UDim2.fromOffset(cE,bJ),
+BackgroundTransparency=1,
+},I)
+local d8=s("UIScale",{},bL)
+local ai=s("Frame",{
+Name="Panels",
+AnchorPoint=Vector2.new(0.5,0.5),
+Position=UDim2.fromScale(0.5,0.5),
+Size=UDim2.fromScale(1,1),
+BackgroundTransparency=1,
+Visible=false,
+},bL)
+local cG=s("UIScale",{Scale=0.97},ai)
+local aj=eY(ai,"InventoryPanel",0,0,464,560)
+aj.Active=true
+aR(aj,{Position=UDim2.fromOffset(20,11),Size=UDim2.fromOffset(300,32),Text="Inventory",TextSize=44/d.FontScale})
+local lv=aR(aj,{
+Position=UDim2.fromOffset(20,10),
+Size=UDim2.new(1,-40,0,32),
+TextSize=32/d.FontScale,
+TextTransparency=0.3,
+TextXAlignment=Enum.TextXAlignment.Right,
+})
+aR(aj,{Position=UDim2.fromOffset(20,63),Size=UDim2.fromOffset(200,24),Text="Equipment",TextSize=28/d.FontScale,TextTransparency=0.3})
+local lw,d9=j:bars({corner=bp,stroke=eU})
+local N=j:buildPanels({
+text=aR,textButton=b4,corner=bp,stroke=eU,itemIcon=lt,panel=eY,makeBar=lw,
+invPanel=aj,panels=ai,INV_W=a5,PANEL_GAP=aK,STORAGE_W=cD,INV_EXTRA_H=cF,
+})
+local cH=N.equipSlots
+local gz=N.invInfo
+local at=N.backpackSlots
+local lx=N.BACKPACK_SLOT_H
+local bM=N.storagePanel
+local a6=N.forgeStatus
+local ly=N.storageCount
+local lz=N.closeButton
+local lA=N.GRID_TOP
+local bN=N.storageSlots
+local aL=N.fireButton
+local lB=N.takeAllButton
+local ak=j:confirm({text=aR,textButton=b4,corner=bp,canvas=bL,canvasScale=d8})
+local function lC(bO)
+local ea=0
+for lD=1,b5(bO)do
+if t(bO)[lD]then
+ea+=1
+end
+end
+if ea>0 then
+ak.ask(bO,ea,t(bO),b5(bO))
+end
+end
+local a7=nil
+if bn then
+a7=s("Frame",{
+Name="TestButtons",
+AnchorPoint=Vector2.new(0,0.5),
+Position=UDim2.new(0,16,0.5,0),
+Size=UDim2.fromOffset(90,78),
+BackgroundTransparency=1,
+},I)
+s("UIListLayout",{SortOrder=Enum.SortOrder.LayoutOrder,Padding=UDim.new(0,6)},a7)
+end
+local bP=lx
+local function gA()
+for gB,gC in ipairs(bN)do
+local gD=(gB-1)%6
+local lE=math.floor((gB-1)/6)
+gC.Holder.Position=UDim2.new(gD/6,20-gD*16/3,0,lA+lE*(bP+8))
+gC.Holder.Size=UDim2.new(1/6,-40/3,0,bP)
+end
+end
+local function lF(cI)
+if gy and math.abs(cI-d7)<0.001 then
+return
+end
+gy=true
+d7=cI
+local cJ=a5*cI
+local gE=cD*cI
+cE=cJ+aK+gE
+bK=UDim2.fromOffset(cJ+aK,0)
+bL.Size=UDim2.fromOffset(cE,bJ)
+aj.Size=UDim2.fromOffset(cJ-1,bJ+cF)
+bM.Size=UDim2.fromOffset(gE-1,bJ+cF)
+aj.Position=gx
+bM.Position=bK
+bP=(cJ-1)/6-40/3
+for gF,gG in ipairs(at)do
+local gH=(gF-1)%6
+local lG=math.floor((gF-1)/6)
+gG.Holder.Position=UDim2.new(gH/6,20-gH*16/3,0,208+lG*(bP+8))
+gG.Holder.Size=UDim2.new(1/6,-40/3,0,bP)
+end
+gA()
+end
+local function eb()
+local gI=workspace.CurrentCamera
+if not gI then
+return
+end
+local a8=gI.ViewportSize
+local lH=bm:GetGuiInset().Y
+local a9=math.min(a8.X/d.DesignWidth,a8.Y/d.DesignHeight)
+local lI=ac.TouchEnabled and not ac.KeyboardEnabled
+local lJ=a9*(lI and d.HotbarTouchBoost or d.HotbarBoost)
+local lK=8*a9
+local gJ=math.max(lH,48*a9)+2*a9
+local lL=a8.Y-(14+h9)*lJ-(28+cF)*a9
+local gK=math.max(100,lL-gJ)
+local lM=a8.X-lK*2
+local gL=math.min(a9,gK/bJ)
+lF(math.clamp((a8.X*d.MenuWidthFraction/gL-aK)/(a5+cD),1,d.MaxWidthStretch))
+local ec=math.min(gL,lM/cE)
+d8.Scale=ec
+local lN=math.floor((a5*d7+aK)*ec+0.5)/ec
+bK=UDim2.fromOffset(lN,0)
+bM.Position=bK
+bL.Position=UDim2.fromOffset(a8.X/2,gJ+gK/2)
+end
+local bQ
+local function gM()
+if bQ then
+bQ:Disconnect()
+end
+local gN=workspace.CurrentCamera
+if gN then
+bQ=gN:GetPropertyChangedSignal("ViewportSize"):Connect(eb)
+end
+eb()
+end
+gM()
+local lO=workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(gM)
+local function lP()
+if not a then
+return
+end
+local gO=t(a.area)[a.i]
+if not gO then
+a=nil
+elseif a.n and a.n>=gO.n then
+a.n=nil
+end
+end
+local function gP(l,ba,bb)
+local O=t(ba)[bb]
+local ed=(l.Hidden or 0)>0
+local gQ=f and f.drag and f.area==ba and f.i==bb
+l.Icon.Set((O and not ed)and O.id or nil)
+local cK=gQ and not f.dragAmount or false
+if l.Dimmed~=cK then
+l.Dimmed=cK
+if l.DimTween then
+l.DimTween:Cancel()
+end
+l.DimTween=bq(l.Icon.Image,cK and 0.1 or 0.25,{ImageTransparency=cK and 0.35 or 0},Enum.EasingStyle.Sine,Enum.EasingDirection.Out)
+end
+local ee=f and f.shown and f.area==ba and f.i==bb
+local gR=a~=nil and a.area==ba and a.i==bb
+local bc=nil
+if ee and f.kind=="pick"then
+bc=f.amount
+elseif gR and a.n then
+bc=a.n
+end
+if ed then
+l.Count.Text=""
+elseif l.FrozenCount then
+l.Count.Text=l.FrozenCount
+l.Count.TextColor3=d.Text
+elseif gQ and f.dragAmount and O then
+local gS=O.n-f.dragAmount
+l.Count.Text=gS>1 and tostring(gS)or""
+l.Count.TextColor3=d.Text
+elseif O and bc then
+l.Count.Text=bc.."/"..O.n
+l.Count.TextColor3=d.Accent
+else
+l.Count.Text=(O and O.n>1)and tostring(O.n)or""
+l.Count.TextColor3=d.Text
+end
+if ee and f.kind=="throw"then
+d9(l.Bar,"throw",f.progress)
+elseif O and bc then
+d9(l.Bar,"pick",bc/O.n)
+else
+d9(l.Bar,nil)
+end
+local lQ=as==ba..bb
+j:selectLook(l,(gR or(ee and f.kind=="pick"))and 2 or(lQ or(A~=nil and A.marks[ba..bb]==true))and 1 or 0,d6)
+j:durability(l,O,ed)
+end
+local function lR()
+local cL,ef,cM
+if f and f.shown and f.kind=="pick"then
+cL,ef,cM=f.area,f.i,f.amount
+elseif a then
+cL,ef,cM=a.area,a.i,a.n
+end
+if not cL then
+return""
+end
+local cN=t(cL)[ef]
+if not cN then
+return""
+end
+local gT=ax[cN.id].Name
+if cM then
+return gT.."  "..cM.." / "..cN.n
+end
+return gT.."  x"..cN.n
+end
+local function lS()
+lP()
+local gU=0
+for gV,lT in ipairs(at)do
+if W[gV]then
+gU+=1
+end
+gP(lT,"bp",gV)
+end
+lv.Text=gU.." / "..d.BackpackSlots
+for gW,bR in pairs(cH)do
+local eg=aQ[gW]
+local gX=(bR.Hidden or 0)>0
+bR.WornIcon.Set((eg and not gX)and eg.id or nil)
+if bR.Faded then
+bR.Faded.Visible=eg==nil or gX
+end
+j:selectLook(bR,as=="eq"..gW and 1 or 0)
+end
+end
+local function lU()
+return ac.TouchEnabled and not ac.KeyboardEnabled
+end
+local function lV()
+local eh=nil
+if f and f.shown and f.kind=="pick"then
+eh=f.area
+elseif a then
+eh=a.area
+end
+local gY=lR()
+local gZ=gY~=""and eh=="bp"
+gz.Text=gZ and gY or((lU()and"Tap"or"Click").." ore or fuel to put it in")
+gz.TextTransparency=gZ and 0 or 0.3
+end
+local function g_(lW)
+a6.Text=lW
+end
+local function g0(cO)
+cO=math.max(0,math.ceil(cO))
+return string.format("%d:%02d",math.floor(cO/60),cO%60)
+end
+local ei=nil
+local bS=nil
+local function lX(bd)
+if ei==bd then
+return
+end
+ei=bd
+if bS then
+bS:Cancel()
+bS=nil
+end
+if not(n and ai.Visible)then
+a6.Visible=bd
+a6.TextTransparency=bd and 0 or 1
+return
+end
+a6.Visible=true
+local ej=bq(a6,0.35,{TextTransparency=bd and 0 or 1},Enum.EasingStyle.Sine,bd and Enum.EasingDirection.Out or Enum.EasingDirection.In)
+bS=ej
+ej.Completed:Once(function(lY)
+if lY==Enum.PlaybackState.Completed and bS==ej and not ei then
+a6.Visible=false
+end
+end)
+end
+local function g1()
+lX(g.Burning)
+g_("Refining... ("..g0(g.TimeLeft)..")")
+local bT=g.HasFuel or g.Burning
+aL.Active=bT
+aL.Text=g.Burning and"Put out fire"or(g.HasFuel and"Light fire"or"No fuel")
+aL.BackgroundColor3=bT and d.Accent or Color3.new(1,1,1)
+aL.BackgroundTransparency=bT and 0 or 0.92
+aL.TextColor3=bT and d.DarkText or d.Text
+aL.TextTransparency=bT and 0 or 0.5
+end
+local function lZ()
+if not bn then
+return
+end
+local ek=false
+for l_=1,g.Size do
+local g2=g.Slots[l_]
+if g2 and d.TestFuelItems[g2.id]then
+ek=true
+end
+end
+g.HasFuel=ek
+if not ek then
+g.Burning=false
+end
+end
+local function l0()
+local g3=0
+for g4,l1 in ipairs(bN)do
+if g.Slots[g4]then
+g3+=1
+end
+gP(l1,"st",g4)
+end
+ly.Text=g3.." / "..g.Size
+lZ()
+g1()
+end
+local function q()
+lS()
+l0()
+lV()
+end
+local be=nil
+local g5=j:freezer()
+local bU={}
+local function l2()
+for nr,l3 in ipairs(bU)do
+l3:Cancel()
+end
+table.clear(bU)
+end
+local function au(l4,l5,l6,l7,l8)
+local g6=bq(l4,l5,l6,l7,l8)
+table.insert(bU,g6)
+return g6
+end
+local bV=j:fader(ai)
+local cP,cQ=bV.value,bV.textValue
+local l9,g7,g8=bV.apply,bV.start,bV.finish
+local g9=0
+local function bf(P,ha)
+if n==P and ai.Visible==P then
+return
+end
+if os.clock()<g9 then
+return
+end
+g9=os.clock()+(P and 0.26 or 0.18)+0.1
+n=P
+lu.Visible=P
+if not P then
+if f and f.drag then
+j:ghostCancel()
+end
+j:pillHide()
+j:finishAll()
+if A then
+A.close()
+end
+as=nil
+a=nil
+f=nil
+end
+if a7 then
+a7.Visible=not P
+end
+if not P then
+ak.hide(true)
+end
+d6=not P
+q()
+d6=false
+g5(P)
+if ac.TouchEnabled then
+if P then
+be=bm.TouchControlsEnabled
+bm.TouchControlsEnabled=false
+elseif be~=nil then
+bm.TouchControlsEnabled=be
+be=nil
+end
+end
+l2()
+if P then
+g.Id=ha
+ay=nil
+B.OpenForge(ha)
+eb()
+gA()
+q()
+aj.Position=gx
+bM.Position=bK
+g7()
+cP.Value=0
+cQ.Value=0
+l9(0,0)
+cG.Scale=0.985
+ai.Visible=true
+aJ.Visible=true
+au(cG,0.26,{Scale=1},Enum.EasingStyle.Quint,Enum.EasingDirection.Out)
+au(cP,0.2,{Value=1},Enum.EasingStyle.Sine,Enum.EasingDirection.Out)
+local el=c7:Create(cQ,TweenInfo.new(0.2,Enum.EasingStyle.Sine,Enum.EasingDirection.Out),{Value=1})
+el:Play()
+table.insert(bU,el)
+au(aJ,0.2,{BackgroundTransparency=d.DimTransparency},Enum.EasingStyle.Sine,Enum.EasingDirection.Out)
+au(cC,0.2,{Size=d.BlurSize},Enum.EasingStyle.Sine,Enum.EasingDirection.Out)
+el.Completed:Once(function(ma)
+if ma==Enum.PlaybackState.Completed and n then
+g8()
+end
+end)
+else
+g7()
+cP.Value=1
+cQ.Value=1
+au(cQ,0.07,{Value=0},Enum.EasingStyle.Sine,Enum.EasingDirection.In)
+local em=c7:Create(cG,TweenInfo.new(0.12,Enum.EasingStyle.Sine,Enum.EasingDirection.In,0,false,0.06),{Scale=0.96})
+em:Play()
+table.insert(bU,em)
+au(cP,0.18,{Value=0},Enum.EasingStyle.Sine,Enum.EasingDirection.In)
+au(aJ,0.16,{BackgroundTransparency=1},Enum.EasingStyle.Sine,Enum.EasingDirection.In)
+au(cC,0.16,{Size=0},Enum.EasingStyle.Sine,Enum.EasingDirection.In)
+em.Completed:Once(function(mb)
+if mb==Enum.PlaybackState.Completed and not n then
+ai.Visible=false
+aJ.Visible=false
+g8()
+end
+end)
+end
+end
+local hb={}
+local function w(mc,md)
+local hc=mc:Connect(md)
+table.insert(hb,hc)
+return hc
+end
+local function hd(me,mf)
+j:toast(me,mf)
+end
+local function av()
+q()
+end
+local function he()
+if not a then
+return
+end
+local hf=t(a.area)
+local cR=hf[a.i]
+if cR then
+local mg=a.n or cR.n
+cR.n-=mg
+if cR.n<=0 then
+hf[a.i]=nil
+end
+end
+a=nil
+av()
+end
+local function aw(mh,hg)
+return mh=="bp"and at[hg]or bN[hg]
+end
+local function al(hh)
+return hh.AbsolutePosition+hh.AbsoluteSize/2
+end
+local function aM(mi,mj,S,cS,en,mk)
+if en then
+S.Hidden=(S.Hidden or 0)+1
+end
+local function hi(ml)
+if en then
+S.Hidden=math.max(0,(S.Hidden or 1)-1)
+end
+S.FrozenCount=nil
+q()
+if not ml then
+if en and S.Dur then
+j:fadeBar(S)
+end
+if S.Count and S.Count.Text~=""then
+S.Count.TextTransparency=1
+bq(S.Count,0.2,{TextTransparency=0},Enum.EasingStyle.Sine,Enum.EasingDirection.Out)
+end
+end
+end
+if mk then
+j:ghostTo(al(cS),cS.AbsoluteSize,h8,hi)
+else
+j:fly(mi,mj,al(cS),cS.AbsoluteSize,hi)
+end
+end
+local function hj(cT,bW,mm)
+j:finishAll()
+local bX=t(a.area)
+local aa=bX[a.i]
+if not aa then
+a=nil
+q()
+return false
+end
+local hk,hl,hm=a.area,a.i,a.n or aa.n
+local eo,aN=aw(a.area,a.i),aw(cT,bW)
+local cU=t(cT)
+local T=cU[bW]
+local hn=aa.id
+local mn=al(eo.Icon.Image)
+local cV=nil
+if a.n then
+if T and T.id~=aa.id then
+a=nil
+q()
+return false
+end
+if T then
+aN.FrozenCount=aN.Count.Text
+T.n+=a.n
+else
+cU[bW]={id=hn,n=a.n}
+end
+aa.n-=a.n
+if aa.n<=0 then
+bX[a.i]=nil
+end
+else
+if not T then
+cU[bW]=aa
+bX[a.i]=nil
+elseif T.id==aa.id and not ax[T.id].Durability then
+aN.FrozenCount=aN.Count.Text
+T.n+=aa.n
+bX[a.i]=nil
+else
+cU[bW]=aa
+bX[a.i]=T
+cV=T
+end
+end
+aM(hn,mn,aN,aN.Icon.Image,T==nil or cV~=nil,mm)
+if cV then
+aM(cV.id,al(aN.Icon.Image),eo,eo.Icon.Image,true,false)
+end
+if hk=="bp"and cT=="st"then
+B.MoveToForge(hl,hm)
+elseif hk=="st"and cT=="bp"then
+B.TakeFromForge(hl,hm)
+end
+a=nil
+av()
+return true
+end
+local function ep(bY,bg,mo,bZ,mp)
+local ho=t(bY)
+local G=ho[bg]
+if not G then
+return false
+end
+if not mo then
+j:finishAll()
+end
+local b_=bY=="bp"and"st"or"bp"
+local eq,hp=t(b_),b5(b_)
+local hq=al(aw(bY,bg).Icon.Image)
+local bh=G.id
+local er=false
+local es=math.clamp(mp or G.n,1,G.n)
+local mq=G.n-es
+G.n=es
+for hr=1,hp do
+local et=eq[hr]
+if et and et.id==bh and not ax[bh].Durability then
+local bi=aw(b_,hr)
+if not bZ then
+bi.FrozenCount=bi.FrozenCount or bi.Count.Text
+end
+et.n+=G.n
+G.n=0
+if bZ then
+bi.FrozenCount=nil
+else
+aM(bh,hq,bi,bi.Icon.Image,false,false)
+end
+er=true
+break
+end
+end
+if G.n>0 then
+for eu=1,hp do
+if not eq[eu]then
+eq[eu]={id=bh,n=G.n}
+G.n=0
+if not bZ then
+local hs=aw(b_,eu)
+aM(bh,hq,hs,hs.Icon.Image,true,false)
+end
+er=true
+break
+end
+end
+end
+local ev=es-G.n
+G.n+=mq
+if G.n<=0 then
+ho[bg]=nil
+end
+if a and a.area==bY and a.i==bg then
+a=nil
+end
+if ev>0 and not bZ then
+if bY=="bp"then
+B.MoveToForge(bg,ev)
+else
+B.TakeFromForge(bg,ev)
+end
+elseif not bZ then
+hd(bh,b_=="bp"and"Backpack is full"or"Forge is full")
+end
+return er
+end
+local function mr(ew)
+j:finishAll()
+a=nil
+B.TakeAll()
+for ht=1,b5(ew)do
+if t(ew)[ht]then
+ep(ew,ht,true,true)
+end
+end
+av()
+end
+local function ms(aO,aP)
+if not n then
+return
+end
+local hu=os.clock()
+local hv=t(aO)[aP]
+local mt=ay~=nil and ay.area==aO and ay.i==aP and hu-ay.t<d.DoubleTapTime
+ay={area=aO,i=aP,t=hu}
+if mt and hv then
+ay=nil
+a=nil
+if ep(aO,aP)then
+av()
+else
+q()
+end
+return
+end
+if not a then
+if hv then
+a={area=aO,i=aP}
+q()
+end
+return
+end
+if a.area==aO and a.i==aP then
+a=nil
+q()
+return
+end
+hj(aO,aP)
+end
+local function ex(bj,hw,mu)
+if not n or(not hw and not mu and os.clock()<bo)then
+return false
+end
+local cW=cH[bj]
+if a then
+local cX=t(a.area)
+local bk=cX[a.i]
+if not(bk and ax[bk.id].Wear==bj)then
+return false
+end
+j:finishAll()
+local ey=aw(a.area,a.i)
+local mv=al(ey.Icon.Image)
+local b0=aQ[bj]
+aQ[bj]={id=bk.id,n=1}
+bk.n-=1
+if bk.n<=0 then
+cX[a.i]=nil
+end
+aM(bk.id,mv,cW,cW.WornIcon.Image,true,hw)
+if b0 then
+if not cX[a.i]then
+cX[a.i]=b0
+aM(b0.id,al(cW.WornIcon.Image),ey,ey.Icon.Image,true,false)
+else
+e_(b0.id,b0.n)
+end
+end
+a=nil
+av()
+return true
+end
+local cY=aQ[bj]
+if not cY then
+return false
+end
+for cZ=1,d.BackpackSlots do
+if not W[cZ]then
+j:finishAll()
+local mw=al(cW.WornIcon.Image)
+W[cZ]=cY
+aQ[bj]=nil
+aM(cY.id,mw,at[cZ],at[cZ].Icon.Image,true,false)
+av()
+return true
+end
+end
+hd(cY.id,"Backpack is full")
+return false
+end
+local b1={}
+for mx,my in ipairs(at)do
+b1[my.Button]={area="bp",i=mx}
+end
+for mz,mA in ipairs(bN)do
+b1[mA.Button]={area="st",i=mz}
+end
+for mB,mC in pairs(cH)do
+b1[mC.Button]={equip=mB}
+end
+local function mD(c_)
+for ns,hx in ipairs({aj,bM})do
+local c0,hy=hx.AbsolutePosition,hx.AbsoluteSize
+if c_.X>=c0.X and c_.X<=c0.X+hy.X and c_.Y>=c0.Y and c_.Y<=c0.Y+hy.Y then
+return true
+end
+end
+return false
+end
+local function hz(ab)
+local hA=t(ab.area)[ab.i]
+if not hA then
+return
+end
+local U=j:hit(ab.lastPos,b1,I)
+local c1=nil
+ab.target=nil
+if U then
+if U.equip then
+if ax[hA.id].Wear==U.equip then
+c1="eq"..U.equip
+ab.target=U
+end
+elseif not(U.area==ab.area and U.i==ab.i)then
+c1=U.area..U.i
+ab.target=U
+end
+end
+ab.world=U==nil and not mD(ab.lastPos)
+j:pillHide()
+if c1~=as then
+as=c1
+q()
+end
+end
+local function mE(V,hB,hC)
+local ez=nil
+if a and a.area==V.area and a.i==V.i and a.n then
+ez=a.n
+end
+a=nil
+V.drag=true
+V.dragAmount=ez
+V.lastPos=hC
+V.touch=V.input.UserInputType==Enum.UserInputType.Touch
+j:finishAll()
+j:ghostStart(hB.id,aw(V.area,V.i).Icon.Image.AbsoluteSize,ez or hB.n)
+j:ghostMove(hC,V.touch)
+hz(V)
+q()
+end
+local function mF(H)
+as=nil
+j:pillHide()
+local mG=t(H.area)[H.i]
+local hD=aw(H.area,H.i)
+if mG then
+a={area=H.area,i=H.i,n=H.dragAmount}
+if H.target and H.target.equip then
+if ex(H.target.equip,true)then
+return
+end
+elseif H.target then
+if hj(H.target.area,H.target.i,true)then
+return
+end
+elseif H.world then
+j:ghostDrop()
+he()
+return
+end
+end
+a=nil
+j:ghostTo(al(hD.Icon.Image),hD.Icon.Image.AbsoluteSize,eO,nil)
+q()
+end
+local function mH()
+return d8.Scale*cG.Scale
+end
+local function hE(hF)
+return hF.UserInputType==Enum.UserInputType.Touch or hF.UserInputType==Enum.UserInputType.MouseButton1
+end
+local function hG(eA,eB,bl)
+if f or not n then
+return
+end
+if A and bl.UserInputType==Enum.UserInputType.MouseButton1 and A.press({area=eA,i=eB},"left",bl)then
+return
+end
+local c2=t(eA)[eB]
+local hH=nil
+if c2 and c2.n>=2 and not a and bl.UserInputType==Enum.UserInputType.Touch then
+hH="pick"
+end
+f={
+area=eA,
+i=eB,
+input=bl,
+start=Vector2.new(bl.Position.X,bl.Position.Y),
+t0=os.clock(),
+kind=hH,
+total=c2 and c2.n or 0,
+amount=1,
+progress=0,
+shown=false,
+mode="pending",
+}
+end
+local function mI(b2)
+local k=f
+if not k or k.cancelled or k.done then
+return
+end
+if k.drag then
+k.lastPos=b2
+hz(k)
+return
+end
+local hI=b2-k.start
+if not k.shown then
+if hI.Magnitude>h5 then
+local hJ=t(k.area)[k.i]
+if n and hJ then
+mE(k,hJ,b2)
+else
+k.cancelled=true
+end
+end
+return
+end
+if k.kind~="pick"then
+return
+end
+if k.mode=="auto"and math.abs(hI.X)>6 then
+k.mode="slide"
+k.slideX=b2.X
+k.slideAmount=k.amount
+end
+if k.mode=="slide"then
+local mJ=math.clamp(h1/k.total,h2,h3)
+local eC=(b2.X-k.slideX)/math.max(mH(),0.01)/mJ
+local mK=eC>=0 and math.floor(eC)or math.ceil(eC)
+local hK=math.clamp(k.slideAmount+mK,1,k.total)
+if hK~=k.amount then
+k.amount=hK
+q()
+end
+end
+end
+local function mL()
+local x=f
+f=nil
+if not x then
+return
+end
+local eD=os.clock()
+if x.cancelled then
+q()
+return
+end
+if x.drag then
+bo=eD+eN
+mF(x)
+return
+end
+if x.done or x.shown then
+bo=eD+eN
+if not x.done and x.kind=="pick"then
+a={area=x.area,i=x.i,n=x.amount<x.total and x.amount or nil}
+end
+q()
+return
+end
+if eD<bo then
+return
+end
+if n and A and x.input.UserInputType==Enum.UserInputType.MouseButton1 then
+A.click(x.area,x.i)
+return
+end
+ms(x.area,x.i)
+end
+local function mM()
+local m=f
+if m and m.drag then
+j:ghostMove(m.lastPos,m.touch)
+return
+end
+if not m or m.cancelled or m.done or not m.kind then
+return
+end
+local eE=os.clock()
+if m.kind=="pick"then
+if not m.shown then
+if eE-m.t0>=h_ then
+m.shown=true
+m.mode="auto"
+m.amount=1
+m.stepAt=eE
+q()
+end
+elseif m.mode=="auto"and m.amount<m.total then
+local hL=math.clamp(h0/m.total,0.06,0.25)
+local hM=false
+while m.amount<m.total and eE-m.stepAt>=hL do
+m.amount+=1
+m.stepAt+=hL
+hM=true
+end
+if hM then
+q()
+end
+end
+end
+end
+A=j:attachPC({
+bp=W,
+list=t,
+worn=aQ,
+backpackSlots=at,
+slotLookup=b1,
+gui=I,
+dim=aJ,
+isOpen=function()
+return n
+end,
+changed=av,
+refresh=q,
+addItem=e_,
+setHover=function(hN)
+if as~=hN then
+as=hN
+q()
+end
+end,
+quickMove=function(mN,mO)
+if ep(mN,mO)then
+av()
+end
+end,
+unequip=function(mP)
+a=nil
+ex(mP,false,true)
+end,
+})
+for hO,mQ in ipairs(at)do
+w(mQ.Button.InputBegan,function(c3)
+if hE(c3)then
+hG("bp",hO,c3)
+elseif c3.UserInputType==Enum.UserInputType.MouseButton2 and A then
+A.press({area="bp",i=hO},"right",c3)
+end
+end)
+end
+for hP,mR in ipairs(bN)do
+w(mR.Button.InputBegan,function(c4)
+if hE(c4)then
+hG("st",hP,c4)
+elseif c4.UserInputType==Enum.UserInputType.MouseButton2 and A then
+A.press({area="st",i=hP},"right",c4)
+end
+end)
+end
+for hQ,mS in pairs(cH)do
+w(mS.Button.Activated,function(eF)
+if eF and eF.UserInputType==Enum.UserInputType.MouseButton1 and A and A.press({equip=hQ},"left",eF)then
+return
+end
+ex(hQ)
+end)
+end
+w(aJ.Activated,function()
+if n and a and os.clock()>=bo then
+he()
+end
+end)
+w(ac.InputChanged,function(c5)
+if not f then
+return
+end
+if c5==f.input or(c5.UserInputType==Enum.UserInputType.MouseMovement and f.input.UserInputType==Enum.UserInputType.MouseButton1)then
+mI(Vector2.new(c5.Position.X,c5.Position.Y))
+end
+end)
+w(ac.InputEnded,function(hR)
+if not f then
+return
+end
+if hR==f.input or(hR.UserInputType==Enum.UserInputType.MouseButton1 and f.input.UserInputType==Enum.UserInputType.MouseButton1)then
+mL()
+end
+end)
+w(eH.RenderStepped,mM)
+w(lz.Activated,function()
+bf(false)
+end)
+w(lB.Activated,function()
+if n and not ak.area()then
+lC("st")
+end
+end)
+w(aL.Activated,function()
+if not n then
+return
+end
+if g.Burning then
+B.PutOutFire()
+if bn then
+g.Burning=false
+end
+elseif g.HasFuel then
+B.LightFire()
+if bn then
+g.Burning=true
+g.TimeLeft=d.TestBurnTime
+end
+end
+g1()
+end)
+w(ak.cancel.Activated,function()
+if ak.area()then
+ak.hide()
+end
+end)
+w(ak.ok.Activated,function()
+local hS=ak.area()
+if hS and n then
+ak.hide()
+mr(hS)
+end
+end)
+if a7 then
+local hT=b4(a7,{
+Name="Forge",
+Size=UDim2.fromOffset(90,36),
+BackgroundColor3=d.PanelColor,
+BackgroundTransparency=0.4,
+TextSize=22/d.FontScale,
+Text="Forge",
+})
+bp(hT,8)
+w(hT.Activated,function()
+if not n then
+bf(true,"TestForge")
+end
+end)
+end
+w(ac.InputBegan,function(mT)
+if ac:GetFocusedTextBox()then
+return
+end
+if mT.KeyCode==d.ToggleKey and n then
+bf(false)
+end
+end)
+local mU=s("Sound",{Name="RefineDone",SoundId=d.DoneSound},I)
+local c6=s("NumberValue",{Value=0},I)
+local hU=0
+local eG=0
+w(eH.Heartbeat,function(mV)
+if g.Burning and g.TimeLeft>0 then
+g.TimeLeft-=mV
+if g.TimeLeft<=0 then
+g.TimeLeft=0
+if n then
+mU:Play()
+end
+if bn then
+g.TimeLeft=d.TestBurnTime
+end
+end
+end
+if g.TimeLeft>eG+1 and n then
+hU=os.clock()+0.4
+c6.Value=math.min(eG,g.TimeLeft)
+bq(c6,0.4,{Value=g.TimeLeft},Enum.EasingStyle.Quad,Enum.EasingDirection.Out)
+end
+eG=g.TimeLeft
+if os.clock()>=hU then
+c6.Value=g.TimeLeft
+end
+if n and g.Burning then
+g_("Refining... ("..g0(c6.Value)..")")
+end
+end)
+local mW=s("BindableEvent",{Name="OpenForge"},I)
+local mX=s("BindableEvent",{Name="CloseForge"},I)
+local mY=s("BindableEvent",{Name="SetForgeState"},I)
+w(mW.Event,function(mZ)
+if not n then
+bf(true,mZ)
+end
+end)
+w(mX.Event,function()
+if n then
+bf(false)
+end
+end)
+w(mY.Event,function(am)
+if type(am)~="table"then
+return
+end
+if type(am.Items)=="table"then
+table.clear(g.Slots)
+for hV=1,g.Size do
+local b3=am.Items[hV]
+if b3 and b3.id and(b3.n or 0)>0 then
+g.Slots[hV]={id=b3.id,n=b3.n}
+end
+end
+end
+if am.HasFuel~=nil then
+g.HasFuel=am.HasFuel==true
+end
+if am.Burning~=nil then
+g.Burning=am.Burning==true
+end
+if type(am.TimeLeft)=="number"then
+g.TimeLeft=am.TimeLeft
+end
+q()
+end)
+I.Destroying:Connect(function()
+for nt,m_ in ipairs(hb)do
+m_:Disconnect()
+end
+if bQ then
+bQ:Disconnect()
+end
+lO:Disconnect()
+cC:Destroy()
+if be~=nil then
+bm.TouchControlsEnabled=be
+end
+g5(false)
+end)
+q()
+n=true
+bf(false)
+ai.Visible=false
+aJ.Visible=false
