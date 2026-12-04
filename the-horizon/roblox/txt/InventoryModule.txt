@@ -374,6 +374,48 @@ function Motion:thinBar(button, name, y)
 	return track, fill
 end
 
+function Motion:durBar(button)
+	local track, fill = self:thinBar(button, "DurabilityBar", UDim2.new(0, 8, 1, -9))
+	track.Size = UDim2.new(1, -16, 0, 3)
+	track.BackgroundTransparency = 0.55
+	track:FindFirstChildOfClass("UIPadding"):Destroy()
+	track:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
+	fill:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
+	return track, fill
+end
+
+function Motion:equipLook(slot)
+	slot.AnchorPoint = Vector2.new(0.5, 0.5)
+	slot.Position = UDim2.fromScale(0.5, 0.5)
+	local fade = new("Frame", {
+		Name = "EquipFade",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = self.CONFIG.Text,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ZIndex = 0,
+	}, slot)
+	new("UICorner", { CornerRadius = UDim.new(0, 4) }, fade)
+	new("UIGradient", {
+		Rotation = -90,
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.65),
+			NumberSequenceKeypoint.new(0.75, 1),
+			NumberSequenceKeypoint.new(1, 1),
+		}),
+	}, fade)
+	return fade, new("UIScale", {}, slot)
+end
+
+function Motion:setEquipped(ui, on)
+	if ui.Equipped == on then
+		return
+	end
+	ui.Equipped = on
+	tween(ui.Fade, 0.12, { BackgroundTransparency = on and 0 or 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	tween(ui.Scale, 0.12, { Scale = on and 1.05 or 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+end
+
 function Motion:fadeText(label, text)
 	self.textFades = self.textFades or {}
 	local st = self.textFades[label]

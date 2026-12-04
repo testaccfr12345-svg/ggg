@@ -33,8 +33,7 @@ local CONFIG = {
 	FontScale = 1.354,
 	CraftCompleteSound = "rbxassetid://100545760361878",
 	QueueMax = 8,
-	DurabilityHigh = Color3.fromRGB(127, 200, 107),
-	DurabilityLow = Color3.fromRGB(224, 122, 110),
+	DurabilityLow = Color3.fromRGB(196, 85, 63),
 	BackpackSlots = 24,
 	BarResetSpeed = 35,
 	BlurSize = 12,
@@ -548,7 +547,7 @@ local invInfo = text(invPanel, {
 
 local function makeBar(button)
 	local track, fill = motion:thinBar(button, "AmountBar", UDim2.fromOffset(8, 6))
-	local durTrack, durFill = motion:thinBar(button, "DurabilityBar", UDim2.new(0, 8, 1, -10))
+	local durTrack, durFill = motion:durBar(button)
 	return { Track = track, Fill = fill, Dur = durTrack, DurFill = durFill }
 end
 
@@ -926,7 +925,8 @@ for index = 1, HOTBAR_COUNT do
 		ZIndex = 2,
 	})
 	local bar = makeBar(slot)
-	hotbarSlots[index] = { Holder = holder, Button = slot, Stroke = outline, Icon = icon, Count = count, Bar = bar }
+	local fade, scale = motion:equipLook(slot)
+	hotbarSlots[index] = { Holder = holder, Button = slot, Stroke = outline, Icon = icon, Count = count, Bar = bar, Fade = fade, Scale = scale }
 end
 
 local keyboard = UserInputService.KeyboardEnabled
@@ -952,7 +952,7 @@ local hotName = text(gui, {
 	AnchorPoint = Vector2.new(0.5, 1),
 	Position = UDim2.new(0.5, 0, 1, -105),
 	Size = UDim2.fromOffset(400, 24),
-	TextSize = 32 / CONFIG.FontScale,
+	TextSize = 22,
 	TextTransparency = 1,
 	TextXAlignment = Enum.TextXAlignment.Center,
 	TextStrokeTransparency = 1,
@@ -1061,9 +1061,9 @@ local function updateScale()
 	local touchOnly = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 	local hb = sc * (touchOnly and CONFIG.HotbarTouchBoost or CONFIG.HotbarBoost)
 	hotbarScale.Scale = hb
-	hotNameScale.Scale = sc
+	hotNameScale.Scale = hb
 	hotbarGroup.Position = UDim2.new(0.5, 0, 1, -9 * hb)
-	hotName.Position = UDim2.new(0.5, 0, 1, -(9 + HOTBAR_SLOT) * hb - 11 * sc)
+	hotName.Position = UDim2.new(0.5, 0, 1, -(16 + HOTBAR_SLOT) * hb)
 
 	progressHome = UDim2.new(1, -12 * sc, 0, 12 * sc)
 	progressAway = UDim2.new(1, 12 * sc, 0, 12 * sc)
@@ -1172,12 +1172,12 @@ local function renderSlot(ui, area, index)
 	if left and left < max then
 		local f = math.clamp(left / max, 0, 1)
 		ui.Bar.DurFill.Size = UDim2.fromScale(f, 1)
-		ui.Bar.DurFill.BackgroundColor3 = f > 0.5 and CONFIG.Accent:Lerp(CONFIG.DurabilityHigh, f * 2 - 1) or CONFIG.DurabilityLow:Lerp(CONFIG.Accent, f * 2)
+		ui.Bar.DurFill.BackgroundColor3 = f <= 0.1 and CONFIG.DurabilityLow or f <= 0.3 and CONFIG.Accent or CONFIG.Text
 	end
 	local hovered = hoverKey == area .. index
 	local outlined = picked or (holding and hold.kind == "pick") or hovered or (pc ~= nil and pc.marks[area .. index] == true)
-	if area == "hb" and selectedHotbar == index then
-		outlined = true
+	if area == "hb" then
+		motion:setEquipped(ui, selectedHotbar == index)
 	end
 	setOutline(ui, outlined, hovered ~= (ui.Hovered or false) or snapOutlines)
 	ui.Hovered = hovered
@@ -1311,7 +1311,9 @@ local function refreshHotbar()
 		renderSlot(ui, "hb", index)
 	end
 	local held = hb[selectedHotbar]
-	hotName.Text = held and ITEMS[held.id].Name or ""
+	if held then
+		hotName.Text = ITEMS[held.id].Name
+	end
 	motion:fadeText(invInfo, headerText())
 end
 
@@ -1660,18 +1662,15 @@ local function flashHotName()
 	end
 	table.clear(hotNameTweens)
 	if hb[selectedHotbar] then
-		hotName.TextTransparency = 0
-		hotName.TextStrokeTransparency = 0.7
-		task.delay(2, function()
-			if token ~= hotNameToken then
-				return
+		hotName.Text = ITEMS[hb[selectedHotbar].id].Name
+		table.insert(hotNameTweens, tween(hotName, 0.15, { TextTransparency = 0 }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out))
+		task.delay(1.65, function()
+			if token == hotNameToken then
+				table.insert(hotNameTweens, tween(hotName, 0.25, { TextTransparency = 1 }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out))
 			end
-			table.insert(hotNameTweens, tween(hotName, 0.12, { TextStrokeTransparency = 1 }, Enum.EasingStyle.Linear))
-			table.insert(hotNameTweens, tween(hotName, 0.25, { TextTransparency = 1 }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out))
 		end)
 	else
-		hotName.TextTransparency = 1
-		hotName.TextStrokeTransparency = 1
+		table.insert(hotNameTweens, tween(hotName, 0.12, { TextTransparency = 1 }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out))
 	end
 end
 
@@ -2384,7 +2383,13 @@ new("BindableEvent", { Name = "SetDurability" }, gui).Event:Connect(function(are
 	local entry = (area == "bp" or area == "hb") and slotsOf(area)[index]
 	if entry and ITEMS[entry.id].Durability and type(value) == "number" then
 		entry.d = value
+		if value <= 0 then
+			slotsOf(area)[index] = nil
+		end
 		refreshSlots()
+		if area == "hb" and index == selectedHotbar and value <= 0 then
+			flashHotName()
+		end
 	end
 end)
 
