@@ -137,7 +137,7 @@ K.DRAG_START_PX = 10
 K.DRAG_SCALE = 1.15
 K.DRAG_TOUCH_UP = 36
 K.DROP_IN_TIME = 0.12
-K.HOTBAR_COUNT = 6
+K.HOTBAR_COUNT = 7
 K.CORAL = Color3.fromRGB(244, 164, 124)
 
 local bp = {}
@@ -527,15 +527,13 @@ for index, slotName in ipairs({ "Helmet", "Chest", "Legs", "Boots", "Gloves" }) 
 			ImageTransparency = 0.45,
 		}, slot)
 	end
-	local wornFill = new("Frame", { Name = "WornFill", Size = UDim2.fromScale(1, 1), BackgroundColor3 = CONFIG.Text, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 0 }, slot)
-	corner(wornFill, 10)
-	new("UIGradient", {
-		Rotation = -90,
-		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.79), NumberSequenceKeypoint.new(0.75, 1), NumberSequenceKeypoint.new(1, 1) }),
-	}, wornFill)
+	local durTrack = new("Frame", { Name = "ArmorDurability", Position = UDim2.fromOffset(5, 8), Size = UDim2.new(0, 3, 1, -16), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.55, BorderSizePixel = 0, Visible = false, ZIndex = 3 }, slot)
+	corner(durTrack, 2)
+	local durFill = new("Frame", { Name = "Fill", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 1), BackgroundColor3 = CONFIG.Text, BorderSizePixel = 0, ZIndex = 4 }, durTrack)
+	corner(durFill, 2)
 	local wornIcon = itemIcon(slot, layout[1], UDim2.new(0.5, 0, 0, layout[2]))
 	wornIcon.Set(nil)
-	equipSlots[slotName] = { Button = slot, Faded = faded, WornIcon = wornIcon, Border = border, WornFill = wornFill, Dur = motion:durRing(slot, 10) }
+	equipSlots[slotName] = { Button = slot, Faded = faded, WornIcon = wornIcon, Border = border, DurTrack = durTrack, DurFill = durFill }
 	equipSlots[slotName].Label = text(slot, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0.5, 0, 0, layout[3]),
@@ -864,7 +862,7 @@ corner(craftButton, 12)
 
 K.HOTBAR_SLOT, K.HOTBAR_GAP = 62, 6
 K.BAG_SLOT = K.HOTBAR_SLOT * 0.8
-K.HOTBAR_W = K.HOTBAR_COUNT * K.HOTBAR_SLOT + K.HOTBAR_COUNT * K.HOTBAR_GAP + K.BAG_SLOT
+K.HOTBAR_W = K.HOTBAR_COUNT * K.HOTBAR_SLOT + (K.HOTBAR_COUNT - 1) * K.HOTBAR_GAP
 
 local hotbarGroup = new("Frame", {
 	Name = "HotbarGroup",
@@ -1208,15 +1206,15 @@ local function refreshInventory()
 		local on = item ~= nil and not hidden
 		if ui.Worn ~= on then
 			ui.Worn = on
-			ui.BaseBorder = on and 0.7 or 0.88
-			ui.HoverBorder = on and 0.6 or 0.8
-			ui.Level = nil
-			tween(ui.WornFill, 0.12, { BackgroundTransparency = on and 0 or 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 			tween(ui.Label, 0.12, { TextTransparency = on and 0 or 0.45 }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 		end
 		local max = on and ITEMS[item.id].Durability
-		local f = (max and item.d and item.d < max) and math.max(item.d, 0) / max or nil
-		ui.Dur(f, f and (f <= 0.1 and CONFIG.DurabilityLow or f <= 0.3 and CONFIG.Accent or CONFIG.Text))
+		local f = max and math.clamp((item.d or max) / max, 0, 1) or nil
+		ui.DurTrack.Visible = f ~= nil
+		if f then
+			ui.DurFill.Size = UDim2.fromScale(1, f)
+			ui.DurFill.BackgroundColor3 = f <= 0.1 and CONFIG.DurabilityLow or f <= 0.3 and CONFIG.Accent or CONFIG.Text
+		end
 		if ui.Faded then
 			ui.Faded.Visible = item == nil or hidden
 		end
@@ -1856,7 +1854,7 @@ for slotName, ui in pairs(equipSlots) do
 end
 
 local function overPanels(position)
-	for _, frame in ipairs({ invPanel, motion.st.def and motion.st.def.Panel or craftPanel, hotbarGroup }) do
+	for _, frame in ipairs({ invPanel, motion.st.def and motion.st.def.Panel or craftPanel, hotbarGroup, openButton }) do
 		local p, size = frame.AbsolutePosition, frame.AbsoluteSize
 		if position.X >= p.X and position.X <= p.X + size.X and position.Y >= p.Y and position.Y <= p.Y + size.Y then
 			return true
@@ -2298,7 +2296,7 @@ end)
 
 local numberKeys = {
 	[Enum.KeyCode.One] = 1, [Enum.KeyCode.Two] = 2, [Enum.KeyCode.Three] = 3, [Enum.KeyCode.Four] = 4,
-	[Enum.KeyCode.Five] = 5, [Enum.KeyCode.Six] = 6,
+	[Enum.KeyCode.Five] = 5, [Enum.KeyCode.Six] = 6, [Enum.KeyCode.Seven] = 7,
 }
 connect(UserInputService.InputBegan, function(input, processed)
 	if UserInputService:GetFocusedTextBox() then

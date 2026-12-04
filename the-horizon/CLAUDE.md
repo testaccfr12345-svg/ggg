@@ -200,7 +200,7 @@ designed vs. actually working and the rules for working on this project.
 - **Equipment slots** use a dashed outline (built from small Frames) and icons from `design/equipment_icons/*.png`
   once the user uploads them and fills `CONFIG.EquipmentIcons`. The PNGs are solid cream #EDE8DC (512px, transparent
   background); the script sets ImageTransparency 0.7 so they look grey like the HTML. Don't bake grey into the PNGs.
-  Worn armour (user picked, design/armour_border_thin.png "on the outline"): the armour picture replaces the grey icon, cream "WornFill" glow from the bottom (same gradient as the select fill), border 0.7 (hover 0.6). Damage = `Motion:durRing(slot, 10)`: a 1px line ON the slot's outline, lit clockwise from top centre by d/max, built from 5 clipped copies of the real outline (Frame + UICorner + 1px UIStroke, Scale positions) so it looks exactly like the border; slot name goes white (0) while worn, 0.45 when empty; hidden at full, cream > 30%, yellow <= 30%, red <= 10% (same as the tool bars). Hide armour items (hide_helmet/chest/legs/boots/gloves, Wear, Armor, Durability 100) are in ITEMS; test armour in bp10-14 (100/75/45/25/8). Worn items keep d. SetDurability also takes ("eq", slotName, value); <= 0 breaks it.
+  Worn armour (user, Armor_Durability_Reference IMG_8121): equipped slot looks like an empty slot (same border/background, no glow, no outline change); armour picture full colour, name tweens to TextTransparency 0 (0.45 empty). Vertical durability bar "ArmorDurability" inside on the left: 3 wide, 5 from left, 8 from top/bottom, black @0.55 track, rounded, fill grows from the bottom = d/max, ALWAYS shown when equipped (also at 100%), cream > 30%, yellow <= 30%, red #C4553F <= 10%; none when empty. d <= 0 breaks it (SetDurability("eq", slotName, value)). Hide armour items in ITEMS; test armour bp10-14 (100/75/45/25/8).
 - **Item icons:** the coloured rbxassetid pictures are final. The HTML's white line icons were placeholders only.
   Only recipe tiles fade (ImageTransparency 0.55) when an item can't be crafted. Map/Compass show their name until they have art.
 
@@ -210,7 +210,7 @@ designed vs. actually working and the rules for working on this project.
   Two panels side by side: Inventory (464×560) and Crafting (640×560), with a 20px gap.
 - **Design screen is 1280×720**, matching the HTML. Everything scales from it so proportions match the preview.
   The menu sits between Roblox's top-left buttons (GuiInset) and the hotbar. It must not be huge.
-- **Hotbar:** 6 slots (K.HOTBAR_COUNT), keys 1–6, whole group incl. bag button centred. It **stays visible when the menu is open**.
+- **Hotbar:** 7 slots (K.HOTBAR_COUNT), keys 1–7. The 7 slots alone are centred (K.HOTBAR_W excludes the bag); the bag button hangs just to the right (overPanels includes it). It **stays visible when the menu is open**.
 - **Inventory button** sits **right next to the last hotbar slot** (backpack icon, "TAB" hint on PC). No separate
   bottom-left button. Tab toggles on PC.
 

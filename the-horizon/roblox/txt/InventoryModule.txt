@@ -809,7 +809,7 @@ function Motion:selectLook(ui, level, instant)
 	end
 	ui.Level = level
 	ui.Outlined = level > 0
-	local border = ui.Fill and ({ 1, 0.8, 1 })[level + 1] or ({ ui.BaseBorder or 0.88, ui.HoverBorder or 0.8 })[level + 1]
+	local border = ui.Fill and ({ 1, 0.8, 1 })[level + 1] or ({ 0.88, 0.8 })[level + 1]
 	local parts = { { ui.Border, { Transparency = border } } }
 	if ui.Fill then
 		table.insert(parts, { ui.Fill, { BackgroundTransparency = level == 2 and 0 or 1 } })
@@ -822,68 +822,6 @@ function Motion:selectLook(ui, level, instant)
 		else
 			tween(part[1], 0.12, part[2], Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 		end
-	end
-end
-
-function Motion:durRing(slot, radius)
-	local holder = new("Frame", { Name = "DurabilityRing", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, ZIndex = 3 }, slot)
-	local regions = {}
-	for index = 1, 5 do
-		local clip = new("Frame", { Name = "Part" .. index, BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = 3 }, holder)
-		local copy = new("Frame", { BackgroundTransparency = 1, ZIndex = 3 }, clip)
-		new("UICorner", { CornerRadius = UDim.new(0, radius - 1) }, copy)
-		local line = new("UIStroke", { Thickness = 1, Transparency = 0 }, copy)
-		regions[index] = { Clip = clip, Copy = copy, Line = line }
-	end
-	local state = { frac = nil, color = nil }
-	local function draw()
-		local frac = state.frac
-		holder.Visible = frac ~= nil
-		if not frac then
-			return
-		end
-		local abs = slot.AbsoluteSize
-		local h = slot.Size.Y.Offset
-		if abs.Y <= 0 or h <= 0 then
-			return
-		end
-		local w = abs.X * h / abs.Y
-		local R = radius + 1
-		local parts = {
-			{ w / 2, function(t) return w / 2, 0, w / 2 * t, R end },
-			{ h - 2 * R, function(t) return w - R, R, R, (h - 2 * R) * t end },
-			{ w, function(t) return w * (1 - t), h - R, w * t, R end },
-			{ h - R, function(t) return 0, (h - R) * (1 - t), R, (h - R) * t end },
-			{ w / 2 - R, function(t) return R, 0, (w / 2 - R) * t, R end },
-		}
-		local total = 0
-		for _, part in ipairs(parts) do
-			total += part[1]
-		end
-		local left = frac * total
-		for index, part in ipairs(parts) do
-			local region = regions[index]
-			local t = part[1] > 0 and math.clamp(left / part[1], 0, 1) or 0
-			left -= part[1]
-			region.Clip.Visible = t > 0
-			if t > 0 then
-				local x, y, cw, ch = part[2](t)
-				region.Clip.Position = UDim2.fromScale(x / w, y / h)
-				region.Clip.Size = UDim2.fromScale(cw / w, ch / h)
-				region.Copy.Position = UDim2.fromScale((1 - x) / cw, (1 - y) / ch)
-				region.Copy.Size = UDim2.fromScale((w - 2) / cw, (h - 2) / ch)
-				region.Line.Color = state.color
-			end
-		end
-	end
-	slot:GetPropertyChangedSignal("AbsoluteSize"):Connect(draw)
-	return function(frac, color)
-		if state.frac == frac and state.color == color then
-			return
-		end
-		state.frac = frac
-		state.color = color
-		draw()
 	end
 end
 
