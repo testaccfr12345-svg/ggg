@@ -602,7 +602,7 @@ local function updateHints()
 	end
 	local header = headerText()
 	local fromBackpack = header ~= "" and area == "bp"
-	invInfo.Text = fromBackpack and header or ((isTouchInput() and "Tap" or "Click") .. " ore or fuel to put it in")
+	invInfo.Text = fromBackpack and header or ((isTouchInput() and "Tap" or "Click") .. " armor to put it on the stand")
 	invInfo.TextTransparency = fromBackpack and 0 or 0.3
 end
 
@@ -1561,10 +1561,3 @@ isOpen = true
 setOpen(false)
 panels.Visible = false
 dim.Visible = false
-
-do
-	local tunerModule = script:FindFirstChild("Tuner")
-	if tunerModule then
-		require(tunerModule).start(gui, CONFIG, ITEMS)
-	end
-end

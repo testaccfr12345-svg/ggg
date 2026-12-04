@@ -591,7 +591,7 @@ function Motion:buildPanels(d)
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.new(0.5, 0, 0, layout[3]),
 			Size = UDim2.new(1, -8, 0, 18),
-			Text = CONFIG.SlotLabels[slotName] or slotName,
+			Text = slotName,
 			TextSize = layout[4] / CONFIG.FontScale,
 			TextTransparency = 0.45,
 			TextXAlignment = Enum.TextXAlignment.Center,
@@ -762,20 +762,20 @@ function Motion:buildPanels(d)
 	local previewFaded = new("ImageLabel", {
 		Name = "Faded",
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.5, 0, 0, 68),
+		Position = UDim2.new(0.5, 0, 0, 49),
 		Size = UDim2.fromOffset(70, 70),
 		BackgroundTransparency = 1,
 		ImageTransparency = 0.55,
 		ScaleType = Enum.ScaleType.Fit,
 		Visible = false,
 	}, previewContent)
-	local previewIcon = d.itemIcon(previewContent, 90, UDim2.new(0.5, 0, 0, 68))
+	local previewIcon = d.itemIcon(previewContent, 120, UDim2.new(0.5, 0, 0, 49))
 	local previewName = d.text(previewContent, {
 		Name = "ItemName",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0.5, 0, 0, 150),
 		Size = UDim2.new(1, -24, 0, 36),
-		TextSize = 36 / CONFIG.FontScale,
+		TextSize = 44 / CONFIG.FontScale,
 		TextXAlignment = Enum.TextXAlignment.Center,
 	})
 	local previewInfo = d.text(previewContent, {
@@ -783,18 +783,18 @@ function Motion:buildPanels(d)
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0.5, 0, 0, 186),
 		Size = UDim2.new(1, -24, 0, 26),
-		TextSize = 26 / CONFIG.FontScale,
+		TextSize = 31 / CONFIG.FontScale,
 		TextTransparency = 0.3,
 		TextXAlignment = Enum.TextXAlignment.Center,
 	})
 	local takeButton = d.textButton(previewContent, {
 		Name = "Take",
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 214),
-		Size = UDim2.fromOffset(79, 39),
+		Position = UDim2.new(0.5, 0, 0, 230),
+		Size = UDim2.fromOffset(106, 52),
 		BackgroundColor3 = CONFIG.Accent,
 		TextColor3 = CONFIG.DarkText,
-		TextSize = 30 / CONFIG.FontScale,
+		TextSize = 40 / CONFIG.FontScale,
 		Text = "Take",
 	})
 	d.corner(takeButton, 10)
@@ -836,8 +836,8 @@ function Motion:buildPanels(d)
 		local poseIcon = new("ImageLabel", {
 			Name = "Icon",
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromOffset(26, 26),
+			Position = UDim2.new(0.5, 0, 0.5, 1),
+			Size = UDim2.fromOffset(37, 37),
 			BackgroundTransparency = 1,
 			Image = pose.Image,
 			ImageColor3 = CONFIG.Text,
