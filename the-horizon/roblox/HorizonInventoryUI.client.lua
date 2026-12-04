@@ -131,7 +131,7 @@ K.DRAG_START_PX = 10
 K.DRAG_SCALE = 1.15
 K.DRAG_TOUCH_UP = 36
 K.DROP_IN_TIME = 0.12
-K.HOTBAR_COUNT = 7
+K.HOTBAR_COUNT = 6
 K.CORAL = Color3.fromRGB(244, 164, 124)
 
 local bp = {}
@@ -2269,7 +2269,7 @@ end)
 
 local numberKeys = {
 	[Enum.KeyCode.One] = 1, [Enum.KeyCode.Two] = 2, [Enum.KeyCode.Three] = 3, [Enum.KeyCode.Four] = 4,
-	[Enum.KeyCode.Five] = 5, [Enum.KeyCode.Six] = 6, [Enum.KeyCode.Seven] = 7,
+	[Enum.KeyCode.Five] = 5, [Enum.KeyCode.Six] = 6,
 }
 connect(UserInputService.InputBegan, function(input, processed)
 	if UserInputService:GetFocusedTextBox() then
