@@ -499,8 +499,8 @@ changed.Event:Connect(function(kind, a, b, toArea, toIndex)
 		refresh()
 	elseif kind == "picked" then
 		pickedStand = a
-		if a then
-			selectedStand = a
+		if a or b then
+			selectedStand = a or b
 		end
 		refresh()
 	elseif kind == "closed" then

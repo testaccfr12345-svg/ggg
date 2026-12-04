@@ -201,6 +201,7 @@ local function open(kind)
 		Items = encode(),
 		GridY = 92,
 		GridRows = CONFIG.BagRows,
+		GridH = 477 - 28 - 10 - 92,
 		ScrollBar = true,
 		BackpackFull = "Inventory full",
 		Changed = changed,

@@ -234,9 +234,12 @@ local function showStatus(on)
 		status.TextTransparency = on and 0 or 1
 		return
 	end
+	if on and not status.Visible then
+		status.TextTransparency = 1
+	end
 	status.Visible = true
 	local t = nil
-	t = tween(status, 0.35, { TextTransparency = on and 0 or 1 }, Enum.EasingStyle.Sine, on and Enum.EasingDirection.Out or Enum.EasingDirection.In, function(state)
+	t = tween(status, on and 0.15 or 0.12, { TextTransparency = on and 0 or 1 }, Enum.EasingStyle.Sine, on and Enum.EasingDirection.Out or Enum.EasingDirection.In, function(state)
 		if state == Enum.PlaybackState.Completed and statusTween == t and not statusShown then
 			status.Visible = false
 		end

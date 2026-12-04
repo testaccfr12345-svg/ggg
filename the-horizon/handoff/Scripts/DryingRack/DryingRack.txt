@@ -212,8 +212,11 @@ local function showStatus(on)
 		rackStatus.TextTransparency = on and 0 or 1
 		return
 	end
+	if on and not rackStatus.Visible then
+		rackStatus.TextTransparency = 1
+	end
 	rackStatus.Visible = true
-	local t = TweenService:Create(rackStatus, TweenInfo.new(0.35, Enum.EasingStyle.Sine, on and Enum.EasingDirection.Out or Enum.EasingDirection.In), { TextTransparency = on and 0 or 1 })
+	local t = TweenService:Create(rackStatus, TweenInfo.new(on and 0.15 or 0.12, Enum.EasingStyle.Sine, on and Enum.EasingDirection.Out or Enum.EasingDirection.In), { TextTransparency = on and 0 or 1 })
 	statusTween = t
 	t.Completed:Once(function(state)
 		if state == Enum.PlaybackState.Completed and statusTween == t and not statusShown then

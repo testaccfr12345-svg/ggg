@@ -89,17 +89,27 @@ local function buildConfirm(o)
 	api.close = close
 	local sub = label(card, { Name = "Sub", Position = UDim2.fromOffset(20, 72), Size = UDim2.fromOffset(W - 140, 24), TextSize = 18, TextTransparency = 0.3 })
 	local count = label(card, { Name = "Count", Position = UDim2.fromOffset(W - 140, 72), Size = UDim2.fromOffset(120, 24), TextSize = 18, TextTransparency = 0.3, TextXAlignment = Enum.TextXAlignment.Right })
-	local row = make("ScrollingFrame", {
-		Name = "Items",
+	local rowGroup = make("CanvasGroup", {
+		Name = "ItemsFade",
 		Position = UDim2.fromOffset(20, 107),
 		Size = UDim2.fromOffset(W - 40, 72),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
+		ZIndex = z + 1,
+	}, card)
+	local row = make("ScrollingFrame", {
+		Name = "Items",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
 		ScrollBarThickness = 0,
+		ScrollBarImageTransparency = 1,
 		ScrollingDirection = Enum.ScrollingDirection.X,
 		CanvasSize = UDim2.new(),
 		ZIndex = z + 1,
-	}, card)
+	}, rowGroup)
+	api.row = row
+	api.rowGroup = rowGroup
 	local note = label(card, { Name = "Note", Position = UDim2.fromOffset(20, 72), Size = UDim2.fromOffset(W - 40, 24), TextSize = 18, TextTransparency = 0.4, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Center })
 	local thumb = make("Frame", {
 		Name = "Thumb",
@@ -232,6 +242,7 @@ local function buildConfirm(o)
 		table.clear(api.tiles)
 		local hasItems = info.items ~= nil
 		row.Visible = hasItems
+		rowGroup.Visible = hasItems
 		if hasItems then
 			for index, item in ipairs(info.items) do
 				local tile = make("Frame", {
@@ -1269,6 +1280,9 @@ function Motion:confirm(d)
 		danger = Color3.fromRGB(196, 85, 63),
 	})
 	local scale = new("UIScale", {}, box.card)
+	self:edgeFade(box.rowGroup, { box.row }, function()
+		return box.card.Visible
+	end)
 	local area = nil
 	local token = 0
 	local function fadeTo(a, time, direction)
@@ -1663,10 +1677,14 @@ function Motion:station(d)
 			ui.Holder.Visible = true
 		end
 		scroll.CanvasSize = UDim2.fromOffset(0, math.max(math.ceil(#shown / 6) * (side + 8) - 8, 0))
-		if def.GridRows then
-			group.Size = UDim2.new(1, 0, 0, def.GridRows * (side + 8) - 8)
+		local rows = def.GridRows
+		if rows then
+			if def.GridH then
+				rows = math.max(1, math.min(rows, math.floor((def.GridH + 8) / (side + 8))))
+			end
+			group.Size = UDim2.new(1, 0, 0, rows * (side + 8) - 8)
 		end
-		scroll.ScrollBarThickness = (def.ScrollBar and #shown > (def.GridRows or 99) * 6) and 3 or 0
+		scroll.ScrollBarThickness = (def.ScrollBar and #shown > (rows or 99) * 6) and 3 or 0
 		scroll.ScrollBarImageTransparency = 0.6
 		S.edges()
 	end
@@ -1945,14 +1963,10 @@ function Motion:station(d)
 		d.changed()
 	end
 
-	function S.tap(area, index, entry)
+	function S.tap(area, index, entry, pick)
 		local def = S.def
 		if not def or area == "hb" then
 			return nil
-		end
-		if area == "st" and not entry and def.Picks then
-			S.lastPick = nil
-			fire("picked", index)
 		end
 		if area == "st" and def.TapTakes then
 			S.lastTap = nil
@@ -1968,6 +1982,11 @@ function Motion:station(d)
 		if double and entry then
 			S.lastTap = nil
 			return S.quickMove(area, index) and 2 or 1
+		end
+		if area == "st" and def.Picks and not (pick and pick.area ~= "st") then
+			S.lastPick = 0
+			fire("picked", nil, index)
+			return 1
 		end
 		return nil
 	end

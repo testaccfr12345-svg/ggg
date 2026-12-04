@@ -1741,7 +1741,7 @@ local function tapSlot(area, index)
 		return
 	end
 	local entry = slotsOf(area)[index]
-	local quick = motion.st.tap(area, index, entry)
+	local quick = motion.st.tap(area, index, entry, pick)
 	if quick then
 		pick = nil
 		if quick == 2 then
