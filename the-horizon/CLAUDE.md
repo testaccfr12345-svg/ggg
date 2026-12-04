@@ -21,6 +21,21 @@ designed vs. actually working and the rules for working on this project.
 | `docs/old_SurvivalCraftingUI_reference.lua` | The user's OLD crafting UI script. Reference for style, the original `CraftingProgress` element, asset IDs and recipes. Don't run it alongside the new script. |
 | `docs/THE_HORIZON_PROJECT_OVERVIEW.txt` | Whole-game design doc + status + rules. |
 
+## HANDOFF FROM THE USER'S OTHER CHAT (2026-12-04) - this chat is the only one from now on
+- Full text: `handoff/HANDOFF_PROMPT.txt`. Scripts: `handoff/Scripts/<Name>/` (RespawnAndDeath, HealthHUD, InteractionPrompt, MobileButtons, PCKeyHints, Notification (ModuleScript, notify(text)), LookInfo, ItemFeed, Objectives, MobileInGameSettings, PCInGameSettings, DryingRack+DryingRackModule, LootBag+LootBagModule, ArmorStand+ArmorStandModule), `handoff/Lobby/` (HorizonLobbyUI + Lobby2Module + Genetics + GeneticsReveal), `handoff/Images/`. These are the user's NEWEST versions; edit these, not older copies.
+- ItemFeed and LookInfo from the handoff REPLACED roblox/HorizonItemFeed + HorizonLookInfo (+ txt): the feed now sits bottom-left ABOVE the HealthHUD (Left 18, Bottom 79); LookInfo no longer moves the feed (SetFeedSide gone). The feed's "+ Item / - Item" TestButtons are still at (0,12, 0.5,0); the user wants them moved "right above the health HUD" (pending, show a picture first).
+- Extra rules from the handoff (on top of the ones below):
+  - Change ONLY what is asked. Match HTML/pictures EXACTLY (measure). Unsure change = preview picture first, wait for approval.
+  - Send scripts as .txt; zip only when asked, one folder per UI (LocalScript .txt + its module .txt).
+  - Inventory panel (left panel in Forge / Drying Rack / Loot Bag / Armor Stand) stays exactly like the Refining Forge one unless asked.
+  - Animations: TweenService directly on real properties (no NumberValue + Changed per frame, the test app stutters); Sine or Quint easing, no instant snaps.
+  - No click sound when tapping something already selected (same tab / same Off-On option). Click sound 117258347937945 (volume 0.7).
+  - Test app Lua: NO generalized iteration (always pairs/ipairs); keep top-level locals well under 200 (else "invalid argument #2 to 'format'" with no line); avoid the utf8 library (string.gmatch byte pattern instead); compound operators OK; connect Tween.Completed BEFORE :Play(). (Note: HorizonBuildUI and HorizonSignUI still use utf8.* - they worked for the user; don't change unless asked.)
+- Style from the handoff: dim rgb(6,9,8); buttons corner 12, white @0.93 + cream stroke @0.86, yellow buttons solid; two-option switch = black @0.68 box 46 tall, inset 3, 40-tall pill slides 0.22 Quint Out ("Off" pill cream @0.15, "On" yellow); sliders: no outline, track black @0.68, yellow fill, cream dot grows 3% while held. Lobby/settings canvas: s = max(min(vpY/720, vpX/1280), 0.2) on 1280x720. HUDs (ItemFeed, LookInfo, Objectives): 896x414 scaled by min(w/896, h/414).
+- Image IDs: Settings gear 93120520305809, Display 87416244203700, HUD 93361219046437, Controls 130638751737176, Reset 71974012930914, Save 111286788745824, Return to lobby 84917143654767, Lobby back arrow 111560708284255, Lobby chevron 137935344939357, Move (Edit) 112814575203769, Keyboard (Rebind) 129169249218508, Poses normal 86094579359802 / hands out 78804929230434 / wave 139299437235846, Objective line 108505609547062, Mobile Jump 90498940473124 / Sprint 116064107344508 / Crouch 116577259921226. Not uploaded yet: Settings_editor_tab.png, Settings_editor_chevron.png (mobile settings uses a plain rounded tab until then).
+- Chestplate/Leggings Equipment labels: DONE in this chat for Inventory, Storage, Forge, FishTrap, PreservingBox, CompostBin (handoff's DryingRack/LootBag/ArmorStand already had it).
+- Still to do (when asked): image ids for raw meat, raw fish, jerky, real armor; before release PCKeyHints FORCE_SHOW = false and every SHOW_TEST_BUTTONS = false; all real game logic (UI only, empty hooks).
+
 ## Build UI (UI only, separate LocalScript)
 - `roblox/HorizonBuildUI.client.lua` (+ `txt/HorizonBuildUI.txt`): LocalScript in StarterPlayerScripts. Reference: `design/Horizon_Build_UI.html` (896x414, safe area).
 - UI only. Everything it reads/triggers goes through the `BuildHooks` functions at the top (IsHammerEquipped = character holds a Tool named "Building Hammer";

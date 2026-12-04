@@ -20,7 +20,8 @@ local CONFIG = {
 	TextSize = 16,
 	IconSize = 16,
 	LetterSpacing = 0.6,
-	Top = 8,
+	Left = 18,
+	Bottom = 79,
 	LineHeight = 25,
 	MaxLines = 3,
 	RankAlpha = { 1, 0.7, 0.4 },
@@ -72,7 +73,7 @@ end
 local gui = new("ScreenGui", {
 	Name = "HorizonItemFeed",
 	ResetOnSpawn = false,
-	ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets,
+	ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets,
 	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 	DisplayOrder = 15,
 }, playerGui)
@@ -102,18 +103,11 @@ local lines = {}
 
 local feedColumn = new("Frame", {
 	Name = "FeedColumn",
-	Position = UDim2.new(0.5, 0, 0, 0),
+	AnchorPoint = Vector2.new(0, 1),
+	Position = UDim2.new(0, CONFIG.Left, 1, -CONFIG.Bottom),
 	Size = UDim2.fromOffset(0, 0),
 	BackgroundTransparency = 1,
-}, stage)
-local feedAnchor = new("NumberValue", { Value = 0.5 }, feedColumn)
-feedAnchor.Changed:Connect(function(value)
-	for _, child in ipairs(feedColumn:GetChildren()) do
-		if child:IsA("Frame") then
-			child.AnchorPoint = Vector2.new(value, 0)
-		end
-	end
-end)
+}, gui)
 
 local function applyLine(line)
 	local alpha = line.Fade.Value * line.RankAlpha.Value
@@ -125,7 +119,7 @@ end
 local MOVE = TweenInfo.new(CONFIG.MoveTime, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local function layout()
 	for index, line in ipairs(lines) do
-		local position = UDim2.new(0, 0, 0, CONFIG.Top + (index - 1) * CONFIG.LineHeight)
+		local position = UDim2.new(0, 0, 0, -(index - 1) * CONFIG.LineHeight)
 		local rankAlpha = CONFIG.RankAlpha[index] or 0
 		if line.Placed then
 			if line.Rank ~= index then
@@ -134,7 +128,7 @@ local function layout()
 			end
 		else
 			line.Placed = true
-			line.Frame.Position = position - UDim2.fromOffset(0, 10)
+			line.Frame.Position = position + UDim2.fromOffset(0, 10)
 			line.RankAlpha.Value = rankAlpha
 			TweenService:Create(line.Frame, MOVE, { Position = position }):Play()
 		end
@@ -165,7 +159,7 @@ local function removeLine(line, pushed)
 	out:Play()
 	if pushed then
 		TweenService:Create(line.Frame, TweenInfo.new(CONFIG.FadeOutTime, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-			Position = UDim2.new(0, 0, 0, CONFIG.Top + CONFIG.MaxLines * CONFIG.LineHeight),
+			Position = UDim2.new(0, 0, 0, -CONFIG.MaxLines * CONFIG.LineHeight),
 		}):Play()
 	end
 	layout()
@@ -185,14 +179,14 @@ local function makeLine(item, amount)
 	local color = amount > 0 and CONFIG.Added or CONFIG.Removed
 	local frame = new("Frame", {
 		Name = "Line",
-		AnchorPoint = Vector2.new(feedAnchor.Value, 0),
+		AnchorPoint = Vector2.new(0, 1),
 		Size = UDim2.fromOffset(0, CONFIG.LineHeight),
 		AutomaticSize = Enum.AutomaticSize.X,
 		BackgroundTransparency = 1,
 	}, feedColumn)
 	new("UIListLayout", {
 		FillDirection = Enum.FillDirection.Horizontal,
-		HorizontalAlignment = Enum.HorizontalAlignment.Center,
+		HorizontalAlignment = Enum.HorizontalAlignment.Left,
 		VerticalAlignment = Enum.VerticalAlignment.Center,
 		SortOrder = Enum.SortOrder.LayoutOrder,
 		Padding = UDim.new(0, 6),
@@ -278,19 +272,6 @@ end
 
 local feedEvent = new("BindableEvent", { Name = "ItemFeedAdd" }, gui)
 feedEvent.Event:Connect(ItemFeed.Add)
-
-local FEED_GAP = 14
-local SLIDE = TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-local sideEvent = new("BindableEvent", { Name = "SetFeedSide" }, gui)
-sideEvent.Event:Connect(function(boxWidth)
-	if type(boxWidth) == "number" then
-		TweenService:Create(feedColumn, SLIDE, { Position = UDim2.new(0.5, boxWidth / 2 + FEED_GAP, 0, 0) }):Play()
-		TweenService:Create(feedAnchor, SLIDE, { Value = 0 }):Play()
-	else
-		TweenService:Create(feedColumn, SLIDE, { Position = UDim2.new(0.5, 0, 0, 0) }):Play()
-		TweenService:Create(feedAnchor, SLIDE, { Value = 0.5 }):Play()
-	end
-end)
 
 if SHOW_TEST_BUTTONS then
 	local testButtons = new("Frame", {

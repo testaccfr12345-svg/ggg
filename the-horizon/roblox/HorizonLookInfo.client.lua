@@ -261,19 +261,6 @@ applyLookAlpha()
 
 local lookState = { Shown = false, Data = nil, SetAt = 0, Strip = false, BlinkUntil = 0, Blinking = false }
 local lookTween, stripTween = nil, nil
-local function placeFeed()
-	local feedGui = playerGui:FindFirstChild("HorizonItemFeed")
-	local sideEvent = feedGui and feedGui:FindFirstChild("SetFeedSide")
-	if sideEvent then
-		sideEvent:Fire(lookState.Shown and lookBox.AbsoluteSize.X / math.max(stageScale.Scale, 0.01) or nil)
-	end
-end
-lookBox:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-	if lookState.Shown then
-		placeFeed()
-	end
-end)
-
 local function setStrip(on, instant)
 	if instant then
 		if stripTween then
@@ -364,7 +351,6 @@ local function ShowLookInfo(data)
 	lookGroup.Visible = true
 	lookTween = TweenService:Create(lookAlpha, TweenInfo.new(0.08, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { Value = 1 })
 	lookTween:Play()
-	task.defer(placeFeed)
 end
 
 local function UpdateLookInfo(data)
@@ -389,7 +375,6 @@ local function HideLookInfo()
 		end
 	end)
 	t:Play()
-	placeFeed()
 end
 
 RunService.RenderStepped:Connect(function()

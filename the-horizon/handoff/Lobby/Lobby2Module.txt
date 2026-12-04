@@ -1,0 +1,1767 @@
+local UserInputService = game:GetService("UserInputService")
+local ContentProvider = game:GetService("ContentProvider")
+local SoundService = game:GetService("SoundService")
+local TextService = game:GetService("TextService")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+local function makeBackend(SETTINGS)
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local player = Players.LocalPlayer
+local function invoke(name, ...)
+	local folder = ReplicatedStorage:FindFirstChild("LobbyRemotes")
+	local rf = folder and folder:FindFirstChild(name)
+	if not (rf and rf:IsA("RemoteFunction")) then
+		return false
+	end
+	local results = table.pack(pcall(rf.InvokeServer, rf, ...))
+	if not results[1] then
+		return true, false, "Couldn't reach the server. Try again."
+	end
+	return true, table.unpack(results, 2, results.n)
+end
+local NOT_CONNECTED = "Not connected to the server yet (demo)"
+local localId = 0
+local localReports = { bug = SETTINGS.BugLimit, idea = SETTINGS.IdeaLimit }
+local function demoWorlds()
+	local now = os.time()
+	return {
+		{ id = "demo1", name = "Sunny Cove", difficulty = "Medium", day = 14, createdAt = now - (3 * 86400 + 4 * 3600), lastPlayed = now - 2 * 3600 },
+		{ id = "demo2", name = "Iron Reef", difficulty = "Hard", day = 3, createdAt = now - 6 * 3600, lastPlayed = now - 26 * 3600 },
+	}
+end
+local Backend = {}
+function Backend.getWorlds()
+	local connected, data = invoke("GetWorlds")
+	if connected then
+		if type(data) == "table" then
+			return data.worlds or {}, data.maxWorlds or SETTINGS.DefaultMaxWorlds
+		end
+		return {}, SETTINGS.DefaultMaxWorlds
+	end
+	return SETTINGS.UseDemoData and demoWorlds() or {}, SETTINGS.DefaultMaxWorlds
+end
+function Backend.createWorld(name, difficulty)
+	local connected, ok, result = invoke("CreateWorld", name, difficulty)
+	if connected then
+		return ok == true, result
+	end
+	localId += 1
+	return true, { id = "local" .. localId, name = name, difficulty = difficulty, day = 1, createdAt = os.time(), lastPlayed = nil }
+end
+function Backend.deleteWorld(id)
+	local connected, ok, msg = invoke("DeleteWorld", id)
+	if connected then
+		return ok == true, msg
+	end
+	return true
+end
+function Backend.joinWorld(id)
+	local connected, ok, msg = invoke("JoinWorld", id)
+	if connected then
+		return ok == true, msg
+	end
+	return false, NOT_CONNECTED
+end
+function Backend.getFriendWorlds()
+	local connected, list = invoke("GetFriendWorlds")
+	if connected then
+		return type(list) == "table" and list or {}
+	end
+	if SETTINGS.UseDemoData then
+		return {
+			{ name = "kai_builds", worldName = "Lost Lagoon", difficulty = "Medium", players = 2, canJoin = true },
+			{ name = "mira_exe", worldName = "Night Shore", difficulty = "Hard", players = 10, canJoin = true },
+			{ name = "tobyplays", worldName = "Home Base", difficulty = "Easy", players = 1, canJoin = false },
+		}
+	end
+	local places = { [game.PlaceId] = true }
+	for _, id in SETTINGS.WorldPlaceIds do
+		places[id] = true
+	end
+	local ok, online = pcall(player.GetFriendsOnline, player, 50)
+	local out = {}
+	if ok and type(online) == "table" then
+		for _, f in online do
+			if f.LocationType == 4 and places[f.PlaceId] then
+				table.insert(out, { userId = f.VisitorId, name = f.DisplayName or f.UserName, worldName = "Playing The Horizon", canJoin = false })
+			end
+		end
+	end
+	return out
+end
+function Backend.joinFriend(userId)
+	local connected, ok, msg = invoke("JoinFriend", userId)
+	if connected then
+		return ok == true, msg
+	end
+	return false, NOT_CONNECTED
+end
+function Backend.joinWithCode(code)
+	local connected, ok, msg = invoke("JoinWithCode", code)
+	if connected then
+		return ok == true, msg
+	end
+	return false, "No world found with that code. Check it and try again."
+end
+function Backend.submitReport(kind, title, body, device)
+	local connected, ok, msg, left = invoke("SubmitReport", kind, title, body, device)
+	if connected then
+		return ok == true, msg, left
+	end
+	localReports[kind] = math.max(0, localReports[kind] - 1)
+	return true, nil, localReports[kind]
+end
+function Backend.getSettings()
+	local connected, data = invoke("GetSettings")
+	if connected and type(data) == "table" then
+		return data
+	end
+	local allowed = {}
+	if SETTINGS.UseDemoData then
+		allowed = { { name = "kai_builds" }, { name = "mira_exe" } }
+	end
+	return { joinMode = "friends", allowed = allowed, showInFriends = true }
+end
+function Backend.setJoinMode(mode)
+	local connected, ok, msg = invoke("SetJoinMode", mode)
+	if connected then
+		return ok == true, msg
+	end
+	return true
+end
+function Backend.addAllowedPlayer(name)
+	local connected, ok, result = invoke("AddAllowedPlayer", name)
+	if connected then
+		return ok == true, result
+	end
+	if SETTINGS.UseDemoData then
+		return true, { name = name }
+	end
+	local found, userId = pcall(Players.GetUserIdFromNameAsync, Players, name)
+	if not found or not userId then
+		return false, "No Roblox player with that username."
+	end
+	if userId == player.UserId then
+		return false, "You can always join your own worlds."
+	end
+	local okName, real = pcall(Players.GetNameFromUserIdAsync, Players, userId)
+	return true, { userId = userId, name = okName and real or name }
+end
+function Backend.removeAllowedPlayer(entry)
+	local connected, ok, msg = invoke("RemoveAllowedPlayer", entry.userId or entry.name)
+	if connected then
+		return ok == true, msg
+	end
+	return true
+end
+function Backend.setShowInFriends(on)
+	local connected, ok, msg = invoke("SetShowInFriends", on)
+	if connected then
+		return ok == true, msg
+	end
+	return true
+end
+function Backend.getTopSupporters()
+	local connected, data = invoke("GetTopSupporters")
+	if connected and type(data) == "table" then
+		return data
+	end
+	return nil
+end
+function Backend.getReportsLeft()
+	local connected, data = invoke("GetReportsLeft")
+	if connected and type(data) == "table" then
+		return data
+	end
+	return localReports
+end
+return Backend
+end
+local function makeLobbyKit(SETTINGS, ICONS, ICON_FALLBACK)
+local FONT = Enum.Font.PatrickHand
+local C = {
+	accent = Color3.fromRGB(233, 185, 73),
+	text = Color3.fromRGB(237, 232, 220),
+	muted = Color3.fromRGB(170, 167, 158),
+	off = Color3.fromRGB(140, 138, 131),
+	dark = Color3.fromRGB(27, 26, 20),
+	panel = Color3.fromRGB(16, 21, 19),
+	danger = Color3.fromRGB(244, 164, 124),
+	white = Color3.new(1, 1, 1),
+	black = Color3.new(0, 0, 0),
+	dim = Color3.fromRGB(6, 9, 8),
+	sky = Color3.fromRGB(46, 63, 58),
+	ground = Color3.fromRGB(31, 46, 45),
+	hill = Color3.fromRGB(26, 37, 34),
+	hill2 = Color3.fromRGB(24, 34, 31),
+	line = Color3.fromRGB(36, 53, 58),
+	ring = Color3.fromRGB(26, 33, 31),
+}
+local PANEL_T = 1 - SETTINGS.PanelAlpha
+local AVATAR_COLORS = { C.accent, Color3.fromRGB(217, 201, 163), Color3.fromRGB(199, 176, 122), Color3.fromRGB(232, 210, 122) }
+local T = {
+	pageOut = 0.12,
+	pageIn = 0.28,
+	tabOut = 0.1,
+	tabIn = 0.22,
+	select = 0.18,
+	dialogIn = 0.2,
+	dialogOut = 0.12,
+	dim = 0.2,
+	rise = 8,
+}
+local QUAD, QUINT = Enum.EasingStyle.Quad, Enum.EasingStyle.Quint
+local OUT, IN = Enum.EasingDirection.Out, Enum.EasingDirection.In
+local DIFFICULTIES = {
+	{ id = "Easy", desc = "For a calmer start", level = 1 },
+	{ id = "Medium", desc = "The normal experience", level = 2 },
+	{ id = "Hard", desc = "For experienced survivors", level = 3 },
+}
+local DEVICES = { "Phone", "Tablet", "PC", "Console" }
+local DONATIONS = { 100, 1000, 10000, 100000 }
+local FADE_PROPS = {
+	Frame = { "BackgroundTransparency" },
+	ScrollingFrame = { "BackgroundTransparency", "ScrollBarImageTransparency" },
+	TextLabel = { "BackgroundTransparency", "TextTransparency" },
+	TextButton = { "BackgroundTransparency", "TextTransparency" },
+	TextBox = { "BackgroundTransparency", "TextTransparency" },
+	ImageLabel = { "BackgroundTransparency", "ImageTransparency" },
+	ImageButton = { "BackgroundTransparency", "ImageTransparency" },
+	UIStroke = { "Transparency" },
+}
+local base = {}
+local memberOf = {}
+local building = nil
+local lookTweens = {}
+local hoverState = {}
+local function effective(g)
+	local v = 1
+	while g do
+		v *= g.v
+		g = g.parent
+	end
+	return v
+end
+local function applyOne(inst, e)
+	local b = base[inst]
+	if not b then
+		return
+	end
+	e = e or effective(memberOf[inst])
+	for prop, value in b do
+		inst[prop] = 1 - (1 - value) * e
+	end
+end
+local function applyGroup(g)
+	local e = effective(g)
+	for inst in g.items do
+		applyOne(inst, e)
+	end
+	for _, child in g.children do
+		if child.v > 0 then
+			applyGroup(child)
+		end
+	end
+end
+local function newGroup(parent)
+	local g = { v = 0, parent = parent, items = {}, children = {}, root = nil, tween = nil }
+	g.value = Instance.new("NumberValue")
+	g.value.Value = 0
+	g.value.Changed:Connect(function(x)
+		g.v = x
+		applyGroup(g)
+	end)
+	if parent then
+		table.insert(parent.children, g)
+	end
+	return g
+end
+local function fade(g, to, time, style, dir)
+	if g.tween then
+		g.tween:Cancel()
+		g.tween = nil
+	end
+	if to > 0 then
+		g.root.Visible = true
+	end
+	local tw = TweenService:Create(g.value, TweenInfo.new(time, style or QUAD, dir or OUT), { Value = to })
+	g.tween = tw
+	tw.Completed:Connect(function(state)
+		if state == Enum.PlaybackState.Completed and g.tween == tw then
+			g.tween = nil
+			if to <= 0 then
+				g.root.Visible = false
+			end
+		end
+	end)
+	tw:Play()
+	return tw
+end
+local function showNow(g, on)
+	if g.tween then
+		g.tween:Cancel()
+		g.tween = nil
+	end
+	g.value.Value = on and 1 or 0
+	g.v = g.value.Value
+	applyGroup(g)
+	g.root.Visible = on
+end
+local function new(className, props)
+	local inst = Instance.new(className)
+	if inst:IsA("GuiObject") then
+		inst.BorderSizePixel = 0
+	end
+	local parent = props.Parent
+	props.Parent = nil
+	for k, v in props do
+		inst[k] = v
+	end
+	inst.Parent = parent
+	local fp = FADE_PROPS[className]
+	if fp and building then
+		local b = {}
+		for _, p in fp do
+			b[p] = inst[p]
+		end
+		base[inst] = b
+		memberOf[inst] = building
+		building.items[inst] = true
+		applyOne(inst)
+	end
+	return inst
+end
+local function forget(inst)
+	local g = memberOf[inst]
+	if g then
+		g.items[inst] = nil
+	end
+	base[inst] = nil
+	memberOf[inst] = nil
+	lookTweens[inst] = nil
+	hoverState[inst] = nil
+end
+local function destroy(inst)
+	for _, d in inst:GetDescendants() do
+		forget(d)
+	end
+	forget(inst)
+	inst:Destroy()
+end
+local function setLook(inst, props, time)
+	time = time or 0
+	local b = base[inst]
+	local direct = {}
+	local anyDirect = false
+	for prop, value in props do
+		if b and b[prop] ~= nil then
+			lookTweens[inst] = lookTweens[inst] or {}
+			local running = lookTweens[inst][prop]
+			if running then
+				running.tw:Cancel()
+				running.nv:Destroy()
+				lookTweens[inst][prop] = nil
+			end
+			if time <= 0 then
+				b[prop] = value
+				applyOne(inst)
+			else
+				local nv = Instance.new("NumberValue")
+				nv.Value = b[prop]
+				nv.Changed:Connect(function(x)
+					b[prop] = x
+					applyOne(inst)
+				end)
+				local tw = TweenService:Create(nv, TweenInfo.new(time, QUAD, OUT), { Value = value })
+				local entry = { tw = tw, nv = nv }
+				lookTweens[inst][prop] = entry
+				tw.Completed:Connect(function(state)
+					if state == Enum.PlaybackState.Completed and lookTweens[inst] and lookTweens[inst][prop] == entry then
+						lookTweens[inst][prop] = nil
+						nv:Destroy()
+					end
+				end)
+				tw:Play()
+			end
+		else
+			direct[prop] = value
+			anyDirect = true
+		end
+	end
+	if anyDirect then
+		if time <= 0 then
+			for prop, value in direct do
+				inst[prop] = value
+			end
+		else
+			TweenService:Create(inst, TweenInfo.new(time, QUAD, OUT), direct):Play()
+		end
+	end
+end
+local function round(inst, r)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = typeof(r) == "UDim" and r or UDim.new(0, r or 12)
+	c.Parent = inst
+	return c
+end
+local function pad(inst, l, t, r, b)
+	local p = Instance.new("UIPadding")
+	p.PaddingLeft = UDim.new(0, l)
+	p.PaddingTop = UDim.new(0, t)
+	p.PaddingRight = UDim.new(0, r)
+	p.PaddingBottom = UDim.new(0, b)
+	p.Parent = inst
+	return p
+end
+local function listLayout(parent, dir, gap, hAlign, vAlign)
+	local l = Instance.new("UIListLayout")
+	l.FillDirection = dir or Enum.FillDirection.Vertical
+	l.Padding = UDim.new(0, gap or 0)
+	l.SortOrder = Enum.SortOrder.LayoutOrder
+	if hAlign then
+		l.HorizontalAlignment = hAlign
+	end
+	if vAlign then
+		l.VerticalAlignment = vAlign
+	end
+	l.Parent = parent
+	return l
+end
+local H, V = Enum.FillDirection.Horizontal, Enum.FillDirection.Vertical
+local CENTER_X, CENTER_Y = Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center
+local AUTO_X, AUTO_Y = Enum.AutomaticSize.X, Enum.AutomaticSize.Y
+local LEFT, RIGHT, MID = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right, Enum.TextXAlignment.Center
+local function V2(x, y)
+	return Vector2.new(x, y)
+end
+local function commas(n)
+	local s = tostring(n)
+	local out = s:reverse():gsub("(%d%d%d)", "%1,"):reverse()
+	return (out:gsub("^,", ""))
+end
+local function spaced(str, px)
+	px = math.max(0, px or 0)
+	local chars = {}
+	for _, code in utf8.codes(str) do
+		local c = utf8.char(code)
+		c = c == "&" and "&amp;" or c == "<" and "&lt;" or c == ">" and "&gt;" or c
+		table.insert(chars, c)
+	end
+	if px <= 0 or #chars < 2 then
+		return table.concat(chars)
+	end
+	local unit = px * 5
+	local out = { chars[1] }
+	for i = 2, #chars do
+		local g = math.floor((i - 1) * unit + 0.5) - math.floor((i - 2) * unit + 0.5)
+		if g > 0 then
+			table.insert(out, '<font size="' .. g .. '"> </font>')
+		end
+		table.insert(out, chars[i])
+	end
+	return table.concat(out)
+end
+
+local function markSpaced(label, raw, px)
+	label:SetAttribute("RawText", raw)
+	label:SetAttribute("LetterSpacing", px)
+	label:SetAttribute("RenderedText", label.Text)
+	return label
+end
+
+local function letterSpace(label, px)
+	if label:GetAttribute("RawText") == nil then
+		label:SetAttribute("RawText", label.Text)
+		label.RichText = true
+		label:GetPropertyChangedSignal("Text"):Connect(function()
+			if label.Text ~= label:GetAttribute("RenderedText") then
+				label:SetAttribute("RawText", label.Text)
+				local out = spaced(label.Text, label:GetAttribute("LetterSpacing") or 0)
+				label:SetAttribute("RenderedText", out)
+				label.Text = out
+			end
+		end)
+	end
+	label:SetAttribute("LetterSpacing", px)
+	local out = spaced(label:GetAttribute("RawText"), px)
+	label:SetAttribute("RenderedText", out)
+	label.Text = out
+	return label
+end
+
+local function frame(parent, props)
+	props.Parent = parent
+	if props.BackgroundTransparency == nil then
+		props.BackgroundTransparency = 1
+	end
+	return new("Frame", props)
+end
+local function text(parent, str, size, props)
+	props = props or {}
+	props.Parent = parent
+	props.Text = str
+	props.TextSize = size
+	props.Font = FONT
+	props.TextColor3 = props.TextColor3 or C.text
+	if props.BackgroundTransparency == nil then
+		props.BackgroundTransparency = 1
+	end
+	props.Size = props.Size or UDim2.new(1, 0, 0, size + 4)
+	props.TextXAlignment = props.TextXAlignment or LEFT
+	return new("TextLabel", props)
+end
+local function addStroke(inst, color, transparency, thickness)
+	local s = new("UIStroke", {
+		Parent = inst,
+		Color = color,
+		Transparency = transparency,
+		Thickness = thickness or 1,
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+	})
+	return s
+end
+local function icon(parent, name, size, color, props, transparency)
+	props = props or {}
+	props.Parent = parent
+	props.Size = props.Size or UDim2.fromOffset(size, size)
+	props.BackgroundTransparency = 1
+	local id = ICONS[name] or ""
+	if id == "" and ICON_FALLBACK[name] then
+		props.Text = ICON_FALLBACK[name]
+		props.TextSize = math.floor(size * 1.15)
+		props.Font = FONT
+		props.TextColor3 = color
+		props.TextTransparency = transparency or 0
+		return new("TextLabel", props)
+	end
+	props.Image = id
+	props.ImageColor3 = color
+	props.ImageTransparency = transparency or 0
+	props.ScaleType = Enum.ScaleType.Fit
+	return new("ImageLabel", props)
+end
+local function tint(ic, color, time)
+	if ic:IsA("TextLabel") then
+		setLook(ic, { TextColor3 = color }, time)
+	else
+		setLook(ic, { ImageColor3 = color }, time)
+	end
+end
+local function setIcon(ic, name)
+	if ic:IsA("ImageLabel") then
+		ic.Image = ICONS[name] or ""
+	end
+end
+local function hookHover(btn, stroke)
+	local st = { hover = false, color = stroke.Color, t = (base[stroke] and base[stroke].Transparency) or stroke.Transparency }
+	hoverState[btn] = st
+	btn.MouseEnter:Connect(function()
+		if UserInputService:GetLastInputType() ~= Enum.UserInputType.MouseMovement then
+			return
+		end
+		st.hover = true
+		if st.color == C.accent and st.t < 0.4 then
+			return
+		end
+		setLook(stroke, { Color = C.accent, Transparency = 0.4 }, T.select)
+	end)
+	btn.MouseLeave:Connect(function()
+		if not st.hover then
+			return
+		end
+		st.hover = false
+		setLook(stroke, { Color = st.color, Transparency = st.t }, T.select)
+	end)
+end
+local function setBorder(btn, stroke, color, transparency, time)
+	local st = hoverState[btn]
+	if st then
+		st.color = color
+		st.t = transparency
+		if st.hover and not (color == C.accent and transparency < 0.4) then
+			return
+		end
+	end
+	setLook(stroke, { Color = color, Transparency = transparency }, time)
+end
+local function button(parent, o)
+	local b = new("TextButton", {
+		Parent = parent,
+		Text = "",
+		AutoButtonColor = false,
+		Size = o.size,
+		Position = o.pos or UDim2.new(),
+		AnchorPoint = o.anchor or Vector2.zero,
+		BackgroundColor3 = o.bg or C.white,
+		BackgroundTransparency = o.bgT or 1,
+		LayoutOrder = o.order or 0,
+		AutomaticSize = o.auto or Enum.AutomaticSize.None,
+		Name = o.name or "Button",
+	})
+	round(b, o.r or 12)
+	local s = addStroke(b, o.stroke or C.text, o.strokeT or 1, o.thick or 1)
+	hookHover(b, s)
+	return b, s
+end
+local function centerRow(parent, gap)
+	local f = frame(parent, { Size = UDim2.fromScale(1, 1) })
+	listLayout(f, H, gap or 8, CENTER_X, CENTER_Y)
+	return f
+end
+local function circle(parent, size, color, transparency, props)
+	props = props or {}
+	props.Size = UDim2.fromOffset(size, size)
+	props.BackgroundColor3 = color
+	props.BackgroundTransparency = transparency
+	local f = frame(parent, props)
+	round(f, UDim.new(0.5, 0))
+	return f
+end
+local function input(parent, o)
+	local box = new("TextBox", {
+		Parent = parent,
+		Position = o.pos or UDim2.new(),
+		Size = o.size,
+		AnchorPoint = o.anchor or Vector2.zero,
+		LayoutOrder = o.order or 0,
+		BackgroundColor3 = C.black,
+		BackgroundTransparency = 0.76,
+		Text = "",
+		PlaceholderText = o.placeholder or "",
+		PlaceholderColor3 = Color3.fromRGB(118, 117, 110),
+		Font = FONT,
+		TextSize = o.textSize or 22,
+		TextColor3 = C.text,
+		ClearTextOnFocus = false,
+		TextXAlignment = LEFT,
+		TextYAlignment = o.multi and Enum.TextYAlignment.Top or Enum.TextYAlignment.Center,
+		MultiLine = o.multi or false,
+		TextWrapped = o.multi or false,
+		ClipsDescendants = true,
+	})
+	round(box, 12)
+	pad(box, 16, o.multi and 12 or 0, 16, o.multi and 12 or 0)
+	local s = addStroke(box, C.text, 0.84, 1)
+	local holder = { box = box, stroke = s, error = false }
+	local function paint()
+		if box:IsFocused() then
+			setLook(s, { Color = C.accent, Transparency = 0 }, T.select)
+		elseif holder.error then
+			setLook(s, { Color = C.danger, Transparency = 0.4 }, T.select)
+		else
+			setLook(s, { Color = C.text, Transparency = 0.84 }, T.select)
+		end
+	end
+	holder.paint = paint
+	box.Focused:Connect(paint)
+	box.FocusLost:Connect(paint)
+	return holder
+end
+local function limitBox(box, max, transform, onChange)
+	box:GetPropertyChangedSignal("Text"):Connect(function()
+		local t = box.Text
+		if transform then
+			t = transform(t)
+		end
+		if #t > max then
+			t = string.sub(t, 1, max)
+		end
+		if t ~= box.Text then
+			box.Text = t
+			return
+		end
+		onChange(t)
+	end)
+end
+local K = {}
+function K.setBuilding(g)
+	building = g
+end
+function K.getBuilding()
+	return building
+end
+K.FONT = FONT
+K.C = C
+K.PANEL_T = PANEL_T
+K.AVATAR_COLORS = AVATAR_COLORS
+K.T = T
+K.QUAD = QUAD
+K.QUINT = QUINT
+K.OUT = OUT
+K.IN = IN
+K.DIFFICULTIES = DIFFICULTIES
+K.DEVICES = DEVICES
+K.DONATIONS = DONATIONS
+K.effective = effective
+K.applyOne = applyOne
+K.applyGroup = applyGroup
+K.newGroup = newGroup
+K.fade = fade
+K.showNow = showNow
+K.new = new
+K.forget = forget
+K.destroy = destroy
+K.setLook = setLook
+K.round = round
+K.pad = pad
+K.listLayout = listLayout
+K.H = H
+K.V = V
+K.CENTER_X = CENTER_X
+K.CENTER_Y = CENTER_Y
+K.AUTO_X = AUTO_X
+K.AUTO_Y = AUTO_Y
+K.LEFT = LEFT
+K.RIGHT = RIGHT
+K.MID = MID
+K.V2 = V2
+K.commas = commas
+K.spaced = spaced
+K.markSpaced = markSpaced
+K.letterSpace = letterSpace
+K.frame = frame
+K.text = text
+K.addStroke = addStroke
+K.icon = icon
+K.tint = tint
+K.setIcon = setIcon
+K.hookHover = hookHover
+K.setBorder = setBorder
+K.button = button
+K.centerRow = centerRow
+K.circle = circle
+K.input = input
+K.limitBox = limitBox
+local inputGui, inputLayer
+local inputScale = 1
+local floating = {}
+function K.initInputs(playerGui)
+	local old = playerGui:FindFirstChild("HorizonLobbyInput")
+	if old then
+		old:Destroy()
+	end
+	inputGui = Instance.new("ScreenGui")
+	inputGui.Name = "HorizonLobbyInput"
+	inputGui.IgnoreGuiInset = true
+	inputGui.ResetOnSpawn = false
+	inputGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	inputGui.DisplayOrder = 11
+	pcall(function()
+		inputGui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+	end)
+	pcall(function()
+		inputGui.ClipToDeviceSafeArea = false
+	end)
+	inputGui.Parent = playerGui
+	inputLayer = Instance.new("Frame")
+	inputLayer.Name = "Layer"
+	inputLayer.Size = UDim2.fromScale(1, 1)
+	inputLayer.BackgroundTransparency = 1
+	inputLayer.Parent = inputGui
+end
+function K.setInputScale(s)
+	inputScale = s
+end
+function K.floatBox(h)
+	local box = h.box
+	local field = new("TextLabel", {
+		Name = "TextBox",
+		Parent = box.Parent,
+		Position = box.Position,
+		Size = box.Size,
+		AnchorPoint = box.AnchorPoint,
+		LayoutOrder = box.LayoutOrder,
+		BackgroundColor3 = C.black,
+		BackgroundTransparency = 0.76,
+		Text = "",
+		Font = FONT,
+		TextSize = box.TextSize,
+		TextTransparency = 1,
+	})
+	round(field, 12)
+	h.stroke.Parent = field
+	setLook(box, { BackgroundTransparency = 1 })
+	local p = box:FindFirstChildOfClass("UIPadding")
+	field.ClipsDescendants = true
+	local shown = new("TextLabel", {
+		Name = "Shown",
+		Parent = field,
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Text = "",
+		Font = FONT,
+		TextSize = box.TextSize,
+		TextColor3 = box.TextColor3,
+		TextXAlignment = box.TextXAlignment,
+		TextYAlignment = box.TextYAlignment,
+		TextWrapped = box.TextWrapped,
+		TextTruncate = box.MultiLine and Enum.TextTruncate.None or Enum.TextTruncate.AtEnd,
+		ZIndex = 2,
+	})
+	if p then
+		p:Clone().Parent = shown
+	end
+	local e = { box = box, field = field, pad = p, shown = shown, hint = box.PlaceholderText }
+	local busy = false
+	local function sync()
+		local focused = box:IsFocused()
+		busy = true
+		box.PlaceholderText = focused and e.hint or ""
+		box.TextTransparency = focused and 0 or 1
+		busy = false
+		local has = box.Text ~= ""
+		shown.Text = has and box.Text or e.hint
+		shown.TextColor3 = has and box.TextColor3 or box.PlaceholderColor3
+		setLook(shown, { TextTransparency = focused and 1 or 0 })
+	end
+	box:GetPropertyChangedSignal("PlaceholderText"):Connect(function()
+		if not busy then
+			e.hint = box.PlaceholderText
+			sync()
+		end
+	end)
+	box:GetPropertyChangedSignal("Text"):Connect(sync)
+	box.Focused:Connect(sync)
+	box.FocusLost:Connect(sync)
+	if p then
+		e.padBase = { p.PaddingLeft.Offset, p.PaddingTop.Offset, p.PaddingRight.Offset, p.PaddingBottom.Offset }
+	end
+	local corner = box:FindFirstChildOfClass("UICorner")
+	if corner then
+		corner:Destroy()
+	end
+	box.AnchorPoint = Vector2.zero
+	box.Visible = false
+	box.Parent = inputLayer
+	forget(box)
+	sync()
+	h.field = field
+	table.insert(floating, e)
+	return h
+end
+function K.startInputs(gui, blocked)
+	local function onScreen(o)
+		while o and o ~= gui do
+			if o:IsA("GuiObject") and not o.Visible then
+				return false
+			end
+			o = o.Parent
+		end
+		return o == gui and gui.Enabled
+	end
+	RunService.RenderStepped:Connect(function()
+		local origin = inputLayer.AbsolutePosition
+		local sc = inputScale
+		for _, e in floating do
+			local box, field = e.box, e.field
+			if e.shown.TextSize ~= field.TextSize then
+				e.shown.TextSize = field.TextSize
+			end
+			local on = not blocked() and onScreen(field)
+			if on then
+				local ap, as = field.AbsolutePosition, field.AbsoluteSize
+				box.Position = UDim2.fromOffset(math.floor(ap.X - origin.X + 0.5), math.floor(ap.Y - origin.Y + 0.5))
+				box.Size = UDim2.fromOffset(math.floor(as.X + 0.5), math.floor(as.Y + 0.5))
+				local ts = math.max(1, math.floor(field.TextSize * sc + 0.5))
+				if box.TextSize ~= ts then
+					box.TextSize = ts
+				end
+				if e.pad then
+					local b = e.padBase
+					e.pad.PaddingLeft = UDim.new(0, math.floor(b[1] * sc + 0.5))
+					e.pad.PaddingTop = UDim.new(0, math.floor(b[2] * sc + 0.5))
+					e.pad.PaddingRight = UDim.new(0, math.floor(b[3] * sc + 0.5))
+					e.pad.PaddingBottom = UDim.new(0, math.floor(b[4] * sc + 0.5))
+				end
+			elseif box:IsFocused() then
+				box:ReleaseFocus()
+			end
+			if box.Visible ~= on then
+				box.Visible = on
+			end
+		end
+	end)
+end
+function K.primaryButton(parent, o, label, textSize)
+	local b, s = button(parent, { size = o.size, pos = o.pos, anchor = o.anchor, order = o.order, r = o.r, bg = C.accent, bgT = 0, stroke = C.accent, strokeT = 0, thick = 2 })
+	local row = centerRow(b, 10)
+	local ic = nil
+	if o.icon then
+		local box = o.iconBox or o.iconSize or 20
+		ic = icon(frame(row, { Size = UDim2.fromOffset(box, box), LayoutOrder = 1 }), o.icon, o.iconSize or 20, C.dark, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
+	end
+	local lb = text(row, label, textSize, { Size = UDim2.fromOffset(0, textSize + 6), AutomaticSize = AUTO_X, TextColor3 = C.dark, LayoutOrder = 2 })
+	local p = { btn = b, stroke = s, label = lb, icon = ic, enabled = true, outline = o.outline }
+	if o.outline then
+		K.paintPrimary(p, true)
+	end
+	return p
+end
+function K.paintPrimary(p, enabled, time)
+	p.enabled = enabled
+	local o = p.outline
+	setLook(p.btn, { BackgroundColor3 = enabled and not o and C.accent or C.white, BackgroundTransparency = o and 1 or enabled and 0 or 0.92 }, time)
+	setBorder(p.btn, p.stroke, (enabled or not o) and C.accent or C.text, enabled and 0 or o and 0.84 or 1, time)
+	setLook(p.label, { TextColor3 = enabled and (o and C.accent or C.dark) or (o and C.muted or C.off) }, time)
+	if p.icon then
+		tint(p.icon, enabled and C.dark or C.off, time)
+	end
+end
+function K.emptyState(parent, iconName, title, sub)
+	local f = frame(parent, { Size = UDim2.fromScale(1, 1) })
+	listLayout(f, V, 6, CENTER_X, CENTER_Y)
+	local c = circle(f, 88, C.white, 0.94, { LayoutOrder = 1 })
+	icon(c, iconName, 42, C.accent, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
+	frame(f, { Size = UDim2.fromOffset(1, 2), LayoutOrder = 2 })
+	text(f, title, 43, { Size = UDim2.new(1, 0, 0, 43), TextXAlignment = MID, LayoutOrder = 3 })
+	text(f, sub, 26, { Size = UDim2.new(1, 0, 0, 26), TextXAlignment = MID, TextTransparency = 0.3, LayoutOrder = 4 })
+	return f
+end
+return K
+end
+local function makePages(K, env)
+local C, T, FONT, QUAD, OUT = K.C, K.T, K.FONT, K.QUAD, K.OUT
+local new, frame, text, button, circle, icon, round, pad, addStroke, listLayout = K.new, K.frame, K.text, K.button, K.circle, K.icon, K.round, K.pad, K.addStroke, K.listLayout
+local setLook, setBorder, letterSpace, destroy, limitBox, input = K.setLook, K.setBorder, K.letterSpace, K.destroy, K.limitBox, K.input
+local floatBox, primaryButton, paintPrimary, emptyState, Backend = K.floatBox, K.primaryButton, K.paintPrimary, K.emptyState, K.Backend
+local newGroup = K.newGroup
+local V2, H, MID, RIGHT, AUTO_X, AUTO_Y, CENTER_X, CENTER_Y, commas = K.V2, K.H, K.MID, K.RIGHT, K.AUTO_X, K.AUTO_Y, K.CENTER_X, K.CENTER_Y, K.commas
+local ui, state, SETTINGS, AVATAR_COLORS, thumbCache = env.ui, env.state, env.SETTINGS, K.AVATAR_COLORS, env.thumbCache
+local header, tabGroup, subLateG, content = env.header, env.tabGroup, env.subLateG, env.content
+local onClick, onAction, sfx = env.onClick, env.onAction, env.sfx
+local P = {}
+local gSettings, fSettings = tabGroup(subLateG, content, nil, nil, "Settings")
+do
+	local _, saved = header(fSettings, "Settings")
+	saved.Text = "Changes save automatically"
+	saved.TextSize = 24
+	text(fSettings, "Who can join my worlds", 26, { Position = UDim2.fromOffset(0, 52), Size = UDim2.new(1, 0, 0, 26) })
+	local modes = frame(fSettings, { Name = "JoinModes", Position = UDim2.fromOffset(0, 84), Size = UDim2.new(1, 0, 0, 76) })
+	listLayout(modes, H, 10)
+	ui.joinModes = {}
+	for i, m in { { "friends", "Friends", "Any of your Roblox friends" }, { "allowed", "Allowed players", "Only people on your list" }, { "nobody", "Nobody", "Only you can play" } } do
+		local b, st = button(modes, { size = UDim2.new(1 / 3, -20 / 3, 1, 0), order = i, bgT = 0.95, stroke = C.accent, strokeT = 1, thick = 2 })
+		local name = text(b, m[2], 32, { Position = UDim2.fromOffset(18, 9), Size = UDim2.new(1, -26, 0, 32) })
+		text(b, m[3], 22, { Position = UDim2.fromOffset(18, 41), Size = UDim2.new(1, -26, 0, 22), TextTransparency = 0.28, TextTruncate = Enum.TextTruncate.AtEnd })
+		ui.joinModes[m[1]] = { btn = b, stroke = st, name = name }
+	end
+	text(fSettings, "Allowed players", 26, { Position = UDim2.fromOffset(0, 178), Size = UDim2.new(1, 0, 0, 26) })
+	ui.allowNote = text(fSettings, "", 23, { Position = UDim2.fromOffset(0, 180), Size = UDim2.new(1, 0, 0, 23), TextXAlignment = RIGHT, TextTransparency = 0.4 })
+	local row = frame(fSettings, { Name = "AddRow", Position = UDim2.fromOffset(0, 210), Size = UDim2.new(1, 0, 0, 52) })
+	ui.allowBox = floatBox(input(row, { size = UDim2.new(1, -130, 1, 0), placeholder = "Enter a Roblox username", textSize = 28 }))
+	ui.allowAdd = primaryButton(row, { anchor = V2(1, 0), pos = UDim2.fromScale(1, 0), size = UDim2.fromOffset(120, 52) }, "Add", 30)
+	ui.allowMsg = text(fSettings, "", 23, { Position = UDim2.fromOffset(0, 266), Size = UDim2.new(1, 0, 0, 23), TextColor3 = C.danger, TextTruncate = Enum.TextTruncate.AtEnd })
+	ui.allowList = new("ScrollingFrame", {
+		Parent = fSettings,
+		Name = "AllowedList",
+		Position = UDim2.fromOffset(0, 288),
+		Size = UDim2.new(1, 0, 0, 174),
+		BackgroundTransparency = 1,
+		ScrollBarThickness = 4,
+		ScrollBarImageColor3 = C.text,
+		ScrollBarImageTransparency = 0.75,
+		AutomaticCanvasSize = AUTO_Y,
+		CanvasSize = UDim2.new(),
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+	})
+	local flow = listLayout(ui.allowList, H, 8)
+	pcall(function()
+		flow.Wraps = true
+	end)
+	ui.noAllowed = text(fSettings, "No players added yet", 24, {
+		Position = UDim2.fromOffset(0, 288),
+		Size = UDim2.new(1, 0, 0, 52),
+		TextXAlignment = MID,
+		TextTransparency = 0.4,
+		Visible = false,
+	})
+	round(ui.noAllowed, 10)
+	frame(fSettings, { Name = "Line", Position = UDim2.fromOffset(0, 474), Size = UDim2.new(1, 0, 0, 1), BackgroundTransparency = 0.9, BackgroundColor3 = C.text })
+	text(fSettings, "Show me in “Friends playing”", 30, { Position = UDim2.fromOffset(0, 484.2), Size = UDim2.new(1, -100, 0, 30) })
+	text(fSettings, "Friends can see which world you’re in.", 23, { Position = UDim2.fromOffset(0, 510.5), Size = UDim2.new(1, -100, 0, 23), TextTransparency = 0.3 })
+	local sw, swStroke = button(fSettings, { name = "Switch", anchor = V2(1, 0.5), pos = UDim2.new(1, 0, 0, 509.6), size = UDim2.fromOffset(72, 44), r = 22, bg = C.accent, bgT = 0, stroke = C.accent, strokeT = 0, thick = 1 })
+	local knob = circle(sw, 36, C.dark, 0, { Name = "Knob", AnchorPoint = V2(0, 0.5), Position = UDim2.new(0, 32, 0.5, 0) })
+	ui.showMe = { btn = sw, stroke = swStroke, knob = knob }
+end
+local prefs = { joinMode = "friends", allowed = {}, showMe = true, loaded = false, adding = false }
+local allowRows = {}
+local function paintJoinModes(time)
+	for id, m in ui.joinModes do
+		local on = id == prefs.joinMode
+		setLook(m.btn, { BackgroundTransparency = on and 0.88 or 0.95 }, time)
+		setBorder(m.btn, m.stroke, C.accent, on and 0 or 1, time)
+		setLook(m.name, { TextColor3 = on and C.accent or C.text }, time)
+	end
+	ui.allowNote.Text = prefs.joinMode == "allowed" and (#prefs.allowed .. " / " .. SETTINGS.AllowedPlayersMax) or "Only used with “Allowed players”"
+end
+local function paintShowMe(time)
+	local on = prefs.showMe
+	local t = time or 0
+	setLook(ui.showMe.btn, { BackgroundColor3 = on and C.accent or C.black, BackgroundTransparency = on and 0 or 0.7 }, t)
+	setBorder(ui.showMe.btn, ui.showMe.stroke, on and C.accent or C.text, on and 0 or 0.8, t)
+	setLook(ui.showMe.knob, { BackgroundColor3 = on and C.dark or C.text, BackgroundTransparency = on and 0 or 0.25 }, t)
+	local pos = UDim2.new(0, on and 32 or 4, 0.5, 0)
+	if t > 0 then
+		TweenService:Create(ui.showMe.knob, TweenInfo.new(0.18, QUAD, OUT), { Position = pos }):Play()
+	else
+		ui.showMe.knob.Position = pos
+	end
+end
+local function refreshAddButton()
+	local has = string.match(ui.allowBox.box.Text, "%S") ~= nil
+	paintPrimary(ui.allowAdd, has and not prefs.adding, T.select)
+end
+local refreshAllowed
+local function removeAllowed(entry)
+	sfx("delete")
+	for i, e in prefs.allowed do
+		if e == entry then
+			table.remove(prefs.allowed, i)
+			break
+		end
+	end
+	ui.allowMsg.Text = ""
+	refreshAllowed()
+	paintJoinModes(0)
+	task.spawn(function()
+		local ok = Backend.removeAllowedPlayer(entry)
+		if not ok then
+			table.insert(prefs.allowed, entry)
+			refreshAllowed()
+			paintJoinModes(0)
+		end
+	end)
+end
+function refreshAllowed()
+	for _, row in allowRows do
+		destroy(row)
+	end
+	allowRows = {}
+	ui.noAllowed.Visible = #prefs.allowed == 0
+	ui.allowList.Visible = #prefs.allowed > 0
+	local prev = K.getBuilding()
+	K.setBuilding(gSettings)
+	for i, e in prefs.allowed do
+		local row = frame(ui.allowList, { Name = "Player", Size = UDim2.new(0.5, -4, 0, 52), BackgroundTransparency = 0.94, BackgroundColor3 = C.white, LayoutOrder = i })
+		round(row, 10)
+		local av = circle(row, 34, AVATAR_COLORS[(i - 1) % #AVATAR_COLORS + 1], 0, { Position = UDim2.fromOffset(10, 9) })
+		local initial = text(av, string.upper(string.sub(e.name or "?", 1, 1)), 26, { Size = UDim2.fromScale(1, 1), TextXAlignment = MID, TextColor3 = C.dark })
+		local pic = new("ImageLabel", { Parent = av, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = "" })
+		round(pic, UDim.new(0.5, 0))
+		if e.userId then
+			task.spawn(function()
+				local img = thumbCache[e.userId]
+				if not img then
+					local ok, res = pcall(Players.GetUserThumbnailAsync, Players, e.userId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
+					img = ok and res or nil
+					thumbCache[e.userId] = img
+				end
+				if img and pic.Parent then
+					pic.Image = img
+					initial.Visible = false
+				end
+			end)
+		end
+		text(row, e.name or "", 27, { Position = UDim2.fromOffset(54, 0), Size = UDim2.new(1, -102, 1, 0), TextTruncate = Enum.TextTruncate.AtEnd })
+		local rm = button(row, { name = "Remove", anchor = V2(1, 0.5), pos = UDim2.new(1, -4, 0.5, 0), size = UDim2.fromOffset(44, 44), r = 10 })
+		text(rm, "x", 38, { Size = UDim2.fromScale(1, 1), Position = UDim2.fromOffset(0, -3), TextXAlignment = MID, TextTransparency = 0.3 })
+		onAction(rm, function()
+			removeAllowed(e)
+		end)
+		table.insert(allowRows, row)
+	end
+	K.setBuilding(prev)
+end
+local function refreshSettings()
+	paintJoinModes(0)
+	paintShowMe(0)
+	refreshAllowed()
+	refreshAddButton()
+end
+local function loadSettings()
+	local data = Backend.getSettings()
+	if state.screen ~= "settings" and prefs.loaded then
+		return
+	end
+	prefs.joinMode = data.joinMode or prefs.joinMode
+	prefs.allowed = type(data.allowed) == "table" and data.allowed or {}
+	if data.showInFriends ~= nil then
+		prefs.showMe = data.showInFriends == true
+	end
+	prefs.loaded = true
+	refreshSettings()
+end
+local function setJoinMode(mode)
+	if prefs.joinMode == mode then
+		return
+	end
+	local old = prefs.joinMode
+	prefs.joinMode = mode
+	paintJoinModes(0)
+	task.spawn(function()
+		local ok = Backend.setJoinMode(mode)
+		if not ok then
+			prefs.joinMode = old
+			paintJoinModes(0)
+		end
+	end)
+end
+local function addAllowed()
+	if prefs.adding then
+		return
+	end
+	local n = string.gsub(ui.allowBox.box.Text, "^%s*(.-)%s*$", "%1")
+	if n == "" then
+		return
+	end
+	if not string.match(n, "^[%w_]+$") or #n < 3 or #n > 20 then
+		sfx("error")
+		ui.allowMsg.Text = "Usernames are 3-20 letters, numbers or _."
+		ui.allowBox.error = true
+		ui.allowBox.paint()
+		return
+	end
+	for _, e in prefs.allowed do
+		if string.lower(e.name or "") == string.lower(n) then
+			sfx("error")
+			ui.allowMsg.Text = n .. " is already on your list."
+			return
+		end
+	end
+	if #prefs.allowed >= SETTINGS.AllowedPlayersMax then
+		sfx("error")
+		ui.allowMsg.Text = "Your list is full. Remove someone first."
+		return
+	end
+	prefs.adding = true
+	refreshAddButton()
+	local ok, result = Backend.addAllowedPlayer(n)
+	prefs.adding = false
+	if ok then
+		local entry = type(result) == "table" and result or { name = n }
+		entry.name = entry.name or n
+		table.insert(prefs.allowed, entry)
+		ui.allowBox.box.Text = ""
+		ui.allowMsg.Text = ""
+		refreshAllowed()
+		paintJoinModes(0)
+		sfx("success")
+	else
+		sfx("error")
+		ui.allowMsg.Text = result or "Couldn't add that player."
+		ui.allowBox.error = true
+		ui.allowBox.paint()
+	end
+	refreshAddButton()
+end
+local function toggleShowMe()
+	prefs.showMe = not prefs.showMe
+	paintShowMe(T.select)
+	local now = prefs.showMe
+	task.spawn(function()
+		local ok = Backend.setShowInFriends(now)
+		if not ok and prefs.showMe == now then
+			prefs.showMe = not now
+			paintShowMe(T.select)
+		end
+	end)
+end
+for id, m in ui.joinModes do
+	onClick(m.btn, function()
+		setJoinMode(id)
+	end)
+end
+onAction(ui.allowAdd.btn, addAllowed)
+onClick(ui.showMe.btn, toggleShowMe)
+limitBox(ui.allowBox.box, 20, nil, function()
+	ui.allowMsg.Text = ""
+	if ui.allowBox.error then
+		ui.allowBox.error = false
+		ui.allowBox.paint()
+	end
+	refreshAddButton()
+end)
+ui.allowBox.box.FocusLost:Connect(function(enter)
+	if enter then
+		task.spawn(addAllowed)
+	end
+end)
+P.gSettings, P.refreshSettings, P.loadSettings = gSettings, refreshSettings, loadSettings
+local function textW(str, size)
+	return TextService:GetTextSize(str, size, FONT, Vector2.new(4000, 4000)).X
+end
+local function headshot(parent, userId, g)
+	if not userId then
+		return
+	end
+	local prev = K.getBuilding()
+	K.setBuilding(g)
+	local pic = new("ImageLabel", { Parent = parent, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = "", ZIndex = 2 })
+	K.setBuilding(prev)
+	round(pic, UDim.new(0.5, 0))
+	task.spawn(function()
+		local img = thumbCache[userId]
+		if not img then
+			local ok, res = pcall(Players.GetUserThumbnailAsync, Players, userId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
+			img = ok and res or nil
+			thumbCache[userId] = img
+		end
+		if img and pic.Parent then
+			pic.Image = img
+		end
+	end)
+	return pic
+end
+local MEDAL = { C.accent, Color3.fromHex("C9CED6"), Color3.fromHex("C8875A") }
+local GLOW1 = {}
+for v in string.gmatch("0.1789,0.1536,0.1298,0.1078,0.0880,0.0706,0.0556,0.0429,0.0325,0.0242,0.0176,0.0126,0.0088,0.0060,0.0040,0.0027,0.0017,0.0011,0.0007,0.0004", "[^,]+") do
+	table.insert(GLOW1, tonumber(v))
+end
+local gTop, fTop = tabGroup(subLateG, content, nil, nil, "TopSupporters")
+local _, monthLabel = header(fTop, "Leaderboard")
+monthLabel.TextSize = 24
+local board = new("ScrollingFrame", { Parent = fTop, Name = "Board", Position = UDim2.fromOffset(0, 40), Size = UDim2.new(1, 0, 0, 416), BackgroundTransparency = 1, ScrollBarThickness = 4, ScrollBarImageColor3 = C.text, ScrollBarImageTransparency = 0.75, AutomaticCanvasSize = AUTO_Y, CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y })
+local podium = frame(board, { Name = "Podium", AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, 0, 1, -3), Size = UDim2.fromOffset(624, 348) })
+round(frame(board, { Name = "Ground", AnchorPoint = V2(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 3), BackgroundTransparency = 0.84, BackgroundColor3 = C.text }), 2)
+local COLS = {
+	{ i = 2, x = 0, h = 120, size = 72, edge = MEDAL[2], fill = 0.9, ped = 0.25, drop = 0.62, name = "Second" },
+	{ i = 1, x = 212, h = 168, size = 88, edge = C.accent, fill = 0.82, ped = 0.5, drop = 0.9, name = "First" },
+	{ i = 3, x = 424, h = 84, size = 66, edge = MEDAL[3], fill = 0.88, ped = 0, drop = 0.36, name = "Third" },
+}
+local cols = {}
+for _, c in COLS do
+	local col = frame(podium, { Name = c.name, Position = UDim2.fromOffset(c.x, 0), Size = UDim2.fromOffset(200, 348) })
+	local pedTop = 348 - c.h
+	local gPed = newGroup(gTop)
+	K.setBuilding(gPed)
+	local clip = frame(col, { Name = "Pedestal", AnchorPoint = V2(0.5, 1), Position = UDim2.new(0.5, 0, 1, 0), Size = UDim2.fromOffset(200, c.h), ClipsDescendants = true })
+	gPed.root = clip
+	local shape = new("CanvasGroup", { Parent = clip, Name = "Shape", Size = UDim2.new(1, 0, 1, 14), BackgroundTransparency = 1 })
+	round(shape, 12)
+	frame(shape, { Name = "Fill", Size = UDim2.fromScale(1, 1), BackgroundTransparency = c.fill, BackgroundColor3 = c.edge })
+	local edge = frame(shape, { Name = "Edge", Position = UDim2.fromOffset(0, 3), Size = UDim2.new(1, 0, 1, 20) })
+	round(edge, 12)
+	addStroke(edge, MEDAL[c.i], 0, 3)
+	text(clip, tostring(c.i), 46, { Name = "Rank", Position = UDim2.fromOffset(0, 7), Size = UDim2.new(1, 0, 0, 46), TextXAlignment = MID, TextColor3 = c.edge })
+	local gPrize
+	if c.i == 1 then
+		gPrize = newGroup(gTop)
+		K.setBuilding(gPrize)
+		local pz = frame(clip, { Name = "Prize", Position = UDim2.fromOffset(0, 56), Size = UDim2.new(1, 0, 0, 43) })
+		gPrize.root = pz
+		text(pz, "Exclusive Grappling Hook", 26, { Size = UDim2.new(1, 0, 0, 23), TextXAlignment = MID })
+		text(pz, "for #1 this month", 25, { Position = UDim2.fromOffset(0, 24), Size = UDim2.new(1, 0, 0, 20), TextXAlignment = MID, TextColor3 = C.accent })
+	end
+	local gPl = newGroup(gTop)
+	K.setBuilding(gPl)
+	local amtTop = pedTop - 34.4
+	local nameTop = pedTop - 59.9
+	local avTop = pedTop - 65 - c.size
+	local pl = frame(col, { Name = "Player", Size = UDim2.fromOffset(200, 348) })
+	gPl.root = pl
+	local discs = {}
+	if c.i == 1 then
+		local glow = frame(pl, { Name = "Glow", Size = UDim2.fromScale(1, 1) })
+		for k = #GLOW1, 1, -1 do
+			local a = 1 - (1 - GLOW1[k]) / (1 - (GLOW1[k + 1] or 0))
+			local d = circle(glow, c.size + 4 * k, C.accent, 1 - a, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromOffset(100, avTop + c.size / 2) })
+			discs[k] = d
+		end
+	end
+	local av = circle(pl, c.size + 6, MEDAL[c.i], 0, { Name = "Avatar", AnchorPoint = V2(0.5, 0), Position = UDim2.fromOffset(100, avTop - 3) })
+	if c.i == 1 then
+		local function syncGlow()
+			local ap, as = av.Position, av.Size
+			for k, d in discs do
+				d.Position = UDim2.new(ap.X.Scale, ap.X.Offset, ap.Y.Scale, ap.Y.Offset + as.Y.Offset / 2)
+				d.Size = UDim2.fromOffset(as.X.Offset + 4 * k, as.Y.Offset + 4 * k)
+			end
+		end
+		av:GetPropertyChangedSignal("Position"):Connect(syncGlow)
+		av:GetPropertyChangedSignal("Size"):Connect(syncGlow)
+	end
+	local face = circle(av, c.size, MEDAL[c.i], 0, { Name = "Picture", Position = UDim2.fromOffset(3, 3) })
+	local initial = text(face, "", math.floor(c.size * 0.6), { Size = UDim2.fromScale(1, 1), TextXAlignment = MID, TextColor3 = C.dark })
+	local nm = text(pl, "", 30, { Name = "Name", AnchorPoint = V2(0.5, 0), Position = UDim2.fromOffset(100, nameTop), Size = UDim2.fromOffset(196, 30), TextXAlignment = MID, TextTruncate = Enum.TextTruncate.AtEnd })
+	local amt = frame(pl, { Name = "Amount", AnchorPoint = V2(0.5, 0), Position = UDim2.fromOffset(100, amtTop), Size = UDim2.fromOffset(200, 26) })
+	listLayout(amt, H, 5, CENTER_X, CENTER_Y)
+	icon(amt, "robux", 15, C.accent, { LayoutOrder = 1 })
+	local amtL = text(amt, "", 26, { Size = UDim2.fromOffset(0, 26), AutomaticSize = AUTO_X, TextColor3 = C.accent, LayoutOrder = 2 })
+	local gCrown, crown
+	if c.i == 1 then
+		gCrown = newGroup(gTop)
+		K.setBuilding(gCrown)
+		crown = icon(pl, "crown", 30, Color3.new(1, 1, 1), { Name = "Crown", AnchorPoint = V2(0.5, 1), Position = UDim2.fromOffset(99, 27), Size = UDim2.fromOffset(41, 36) })
+		gCrown.root = crown
+	end
+	cols[c.i] = { c = c, gPed = gPed, clip = clip, gPrize = gPrize, gPl = gPl, pl = pl, av = face, initial = initial, nm = nm, amtL = amtL, gCrown = gCrown, crown = crown, avTop = avTop, pic = nil }
+end
+K.setBuilding(gTop)
+local gMe = newGroup(gTop)
+K.setBuilding(gMe)
+local meWrap = frame(fTop, { Name = "You", Position = UDim2.fromOffset(0, 468), Size = UDim2.new(1, 0, 0, 64) })
+gMe.root = meWrap
+local me = frame(meWrap, { Name = "Row", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 0.93, BackgroundColor3 = C.white })
+round(me, 12)
+local meStroke = addStroke(me, C.text, 0.86, 2)
+local meAv = circle(me, 44, C.black, 1, { Name = "Avatar", AnchorPoint = V2(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0) })
+local meRing = addStroke(meAv, C.text, 0.65, 2)
+text(meAv, string.upper(string.sub(Players.LocalPlayer.DisplayName, 1, 1)), 21, { Size = UDim2.fromScale(1, 1), TextXAlignment = MID, TextTransparency = 0.3 })
+headshot(meAv, Players.LocalPlayer.UserId, gMe)
+local youL = text(me, Players.LocalPlayer.DisplayName, 30, { Position = UDim2.fromOffset(68, 4), Size = UDim2.new(1, -330, 0, 30) })
+local meNote = text(me, "", 22, { Position = UDim2.fromOffset(68, 35), Size = UDim2.new(1, -330, 0, 22), TextTransparency = 0.3, TextTruncate = Enum.TextTruncate.AtEnd })
+local meRank = text(me, "", 22, { Name = "Rank", AnchorPoint = V2(0, 0.5), Position = UDim2.fromOffset(68, 19), Size = UDim2.fromOffset(0, 24), AutomaticSize = AUTO_X, TextXAlignment = MID, BackgroundTransparency = 0.7, BackgroundColor3 = C.black, Visible = false })
+round(meRank, 12)
+pad(meRank, 10, 0, 10, 0)
+local donW = textW("Donate", 27) + 40
+local donate = primaryButton(me, { anchor = V2(1, 0.5), pos = UDim2.new(1, -12, 0.5, 0), size = UDim2.fromOffset(donW, 44), r = 10 }, "Donate", 27)
+local meAmt = frame(me, { AnchorPoint = V2(1, 0.5), Position = UDim2.new(1, -26 - donW, 0.5, 0), Size = UDim2.fromOffset(160, 44) })
+listLayout(meAmt, H, 8, Enum.HorizontalAlignment.Right, CENTER_Y)
+icon(meAmt, "robux", 26, C.accent, { LayoutOrder = 1 })
+local meAmtL = text(meAmt, "0", 34, { Size = UDim2.fromOffset(0, 34), AutomaticSize = AUTO_X, TextColor3 = C.accent, LayoutOrder = 2 })
+onClick(donate.btn, function()
+	if P.toSupport then
+		P.toSupport()
+	end
+end)
+K.setBuilding(gTop)
+local empty = frame(fTop, { Name = "Empty", Position = UDim2.fromOffset(0, 40), Size = UDim2.new(1, 0, 0, 416), Visible = false })
+emptyState(empty, "trophy", "No supporters yet", "Be the first name on the board.")
+local myTotal, monthKey, seen, intro = 0, os.date("%Y-%m"), false, nil
+local function checkMonth()
+	local k = os.date("%Y-%m")
+	if k ~= monthKey then
+		monthKey = k
+		myTotal = 0
+	end
+end
+function P.addMyTotal(n)
+	checkMonth()
+	myTotal += n
+end
+local function daysLeft()
+	local d = os.date("*t")
+	local nxt = os.time({ year = d.month == 12 and d.year + 1 or d.year, month = d.month == 12 and 1 or d.month + 1, day = 1, hour = 0 })
+	return math.max(1, math.ceil((nxt - os.time()) / 86400))
+end
+local demoIds = {}
+local DEMO = { { "grovelgrave", 48000 }, { "maximusolacomeback", 31000 }, { "bvbyblossom", 22500 }, { "kai_builds", 15000 }, { "tideRunner", 11000 }, { "pixelpine", 6500 }, { "coralQueen", 3200 }, { "tobyplays", 1500 }, { "driftwood_7", 1000 }, { "noa_isles", 400 } }
+local cached, fetching, fill = nil, false, nil
+local function warmThumb(userId)
+	if userId and thumbCache[userId] == nil then
+		local ok, res = pcall(Players.GetUserThumbnailAsync, Players, userId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
+		thumbCache[userId] = ok and res or nil
+	end
+end
+local function fetchBoard()
+	if fetching then
+		return
+	end
+	fetching = true
+	local myId = Players.LocalPlayer.UserId
+	local others, best = {}, 0
+	local data = Backend.getTopSupporters and Backend.getTopSupporters()
+	if data then
+		for _, x in data.leaders or {} do
+			if x.me or (x.userId and x.userId == myId) then
+				best = math.max(best, x.total or 0)
+			else
+				table.insert(others, x)
+			end
+		end
+		if type(data.me) == "table" then
+			best = math.max(best, data.me.total or 0)
+		end
+	elseif SETTINGS.UseDemoData then
+		for _, x in DEMO do
+			local id = demoIds[x[1]]
+			if id == nil and x[2] >= 22500 then
+				local ok, res = pcall(Players.GetUserIdFromNameAsync, Players, x[1])
+				id = ok and res or false
+				demoIds[x[1]] = id
+			end
+			if id and id == myId then
+				best = math.max(best, x[2])
+			else
+				table.insert(others, { name = x[1], total = x[2], userId = id or nil })
+			end
+		end
+	end
+	checkMonth()
+	myTotal = math.max(myTotal, best)
+	cached = others
+	fetching = false
+	warmThumb(myId)
+	for i = 1, math.min(3, #others) do
+		warmThumb(others[i].userId)
+	end
+	if seen and fill then
+		fill()
+	end
+end
+local function getBoard()
+	checkMonth()
+	local myId = Players.LocalPlayer.UserId
+	local others = cached
+	if not others then
+		others = {}
+		if SETTINGS.UseDemoData then
+			for _, x in DEMO do
+				table.insert(others, { name = x[1], total = x[2], userId = demoIds[x[1]] or nil })
+			end
+		end
+	end
+	local list = {}
+	for _, x in others do
+		table.insert(list, x)
+	end
+	if myTotal > 0 then
+		table.insert(list, { name = Players.LocalPlayer.DisplayName, userId = myId, total = myTotal, me = true })
+	end
+	table.sort(list, function(a, b)
+		if (a.total or 0) ~= (b.total or 0) then
+			return (a.total or 0) > (b.total or 0)
+		end
+		return b.me == true and not a.me
+	end)
+	local rank = nil
+	for i, x in list do
+		if x.me then
+			rank = i
+		end
+	end
+	return list, { rank = rank, total = myTotal }
+end
+function fill()
+	local leaders, mine = getBoard()
+	local d = daysLeft()
+	monthLabel.Text = "This month · resets in " .. d .. (d == 1 and " day" or " days")
+	local has = #leaders > 0
+	board.Visible, empty.Visible = has, not has
+	for i = 1, 3 do
+		local col, x = cols[i], leaders[i]
+		col.pl.Visible = x ~= nil
+		if x then
+			col.initial.Text = string.upper(string.sub(x.name or "?", 1, 1))
+			col.nm.Text = x.name or ""
+			col.nm.TextColor3 = (i == 1 or x.me) and C.accent or C.text
+			col.amtL.Text = commas(x.total or 0)
+			if col.pic then
+				col.pic:Destroy()
+			end
+			col.pic = headshot(col.av, x.userId, col.gPl)
+		end
+	end
+	local rank = mine.rank
+	youL.Text = Players.LocalPlayer.DisplayName
+	meRank.Visible = rank ~= nil
+	meRank.Text = rank and (rank <= 10 and ("#" .. rank) or "Below #10") or ""
+	local nw = math.min(textW(youL.Text, youL.TextSize), 300)
+	meRank.Position = UDim2.fromOffset(youL.Position.X.Offset + nw + 8, youL.Position.Y.Offset + youL.Size.Y.Offset / 2)
+	local top3 = rank ~= nil and rank <= 3
+	setLook(meRank, { BackgroundColor3 = top3 and MEDAL[rank] or C.black, BackgroundTransparency = top3 and 0 or 0.7, TextColor3 = top3 and C.dark or C.text })
+	setLook(meRing, { Color = top3 and MEDAL[rank] or C.text, Transparency = top3 and 0 or 0.65 })
+	meAmtL.Text = commas(mine.total or 0)
+	meNote.Text = not rank and "Donate to get on the board" or (rank <= 10 and "You’re on the board. Thank you!" or "Donate more to reach the top 10")
+	local onBoard = rank ~= nil and rank <= 10
+	meStroke.Color = onBoard and C.accent or C.text
+	setBorder(me, meStroke, onBoard and C.accent or C.text, onBoard and 0 or 0.86, 0)
+	return 0
+end
+local function quintOut(x)
+	return 1 - (1 - x) ^ 5
+end
+local function win(t, s, d)
+	return math.clamp((t - s) / d, 0, 1)
+end
+local function setG(g, v)
+	if g.value.Value ~= v then
+		g.value.Value = v
+	end
+end
+local rest = nil
+local function grab()
+	rest = { clip = {}, pl = {}, me = me.Position }
+	for i, col in cols do
+		rest.clip[i] = col.clip.Size
+		rest.pl[i] = col.pl.Position
+		if col.crown then
+			rest.crown = col.crown.Position
+		end
+	end
+end
+local function off(u, dy)
+	return UDim2.new(u.X.Scale, u.X.Offset, u.Y.Scale, u.Y.Offset + dy)
+end
+local function settle(restore)
+	for i, col in cols do
+		setG(col.gPed, 1)
+		setG(col.gPl, 1)
+		if col.gPrize then
+			setG(col.gPrize, 1)
+			setG(col.gCrown, 1)
+		end
+		if restore and rest then
+			col.clip.Size = rest.clip[i]
+			col.pl.Position = rest.pl[i]
+			if col.crown then
+				col.crown.Position = rest.crown
+			end
+		end
+	end
+	setG(gMe, 1)
+	if restore and rest then
+		me.Position = rest.me
+	end
+end
+local function prep(nRows)
+	local function stepFn()
+		local t = os.clock() - intro.t0
+		local m = quintOut(win(t, 0, 0.35))
+		setG(gMe, m)
+		me.Position = off(rest.me, -10 * (1 - m))
+		for _, col in cols do
+			local c = col.c
+			local p = quintOut(win(t, 0.2 + c.ped * 0.4, 0.35))
+			setG(col.gPed, p)
+			local rs = rest.clip[col.c.i]
+			col.clip.Size = UDim2.new(rs.X.Scale, rs.X.Offset, rs.Y.Scale, rs.Y.Offset * p)
+			local q = quintOut(win(t, 0.2 + c.drop * 0.4, 0.35))
+			setG(col.gPl, q)
+			col.pl.Position = off(rest.pl[col.c.i], -28 * (1 - q))
+			if col.gPrize then
+				local pz = win(t, 0.6, 0.3)
+				setG(col.gPrize, 1 - (1 - pz) * (1 - pz))
+				local cr = quintOut(win(t, 0.68, 0.32))
+				setG(col.gCrown, cr)
+				col.crown.Position = off(rest.crown, -28 * (1 - cr))
+			end
+		end
+		if t > 1.0 + nRows * 0.07 then
+			intro.conn:Disconnect()
+			intro = nil
+			settle(true)
+		end
+	end
+	return stepFn
+end
+function P.refreshTop()
+	task.spawn(fetchBoard)
+	fill()
+	if seen and not intro then
+		settle()
+	end
+end
+function P.openTop()
+	task.spawn(fetchBoard)
+	local nRows = fill()
+	if seen then
+		settle()
+		return
+	end
+	seen = true
+	if intro then
+		intro.conn:Disconnect()
+	end
+	grab()
+	intro = { t0 = os.clock() }
+	local stepFn = prep(nRows)
+	stepFn()
+	intro.conn = RunService.RenderStepped:Connect(stepFn)
+end
+P.gTop = gTop
+task.spawn(fetchBoard)
+local function joinScreen(parent, kicker, title, sub)
+	local root = Instance.new("Frame")
+	root.Name = "JoinScreen"
+	root.Size = UDim2.fromScale(1, 1)
+	root.BackgroundTransparency = 1
+	root.ZIndex = 50
+	root.Parent = parent
+	local bg = Instance.new("ImageLabel")
+	bg.Name = "Desert"
+	bg.Image = "rbxassetid://140078431096703"
+	bg.ScaleType = Enum.ScaleType.Crop
+	bg.Size = UDim2.fromScale(1, 1)
+	bg.BackgroundColor3 = Color3.new(0, 0, 0)
+	bg.BorderSizePixel = 0
+	bg.Parent = root
+	local shade = Instance.new("Frame")
+	shade.Name = "Shade"
+	shade.Size = UDim2.fromScale(1, 1)
+	shade.BackgroundColor3 = Color3.new(0, 0, 0)
+	shade.BackgroundTransparency = 0.75
+	shade.BorderSizePixel = 0
+	shade.Parent = root
+	local cam = workspace.CurrentCamera
+	local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+	local s = math.min(vp.X / 1280, vp.Y / 759)
+	local cv = Instance.new("Frame")
+	cv.Name = "Canvas"
+	cv.AnchorPoint = V2(0.5, 1)
+	cv.Position = UDim2.fromScale(0.5, 1)
+	cv.Size = UDim2.fromOffset(vp.X / s, 759)
+	cv.BackgroundTransparency = 1
+	cv.Parent = root
+	local sc = Instance.new("UIScale")
+	sc.Scale = s
+	sc.Parent = cv
+	local function line(name, str, size, y, h, color, tr)
+		local l = Instance.new("TextLabel")
+		l.Name = name
+		l.BackgroundTransparency = 1
+		l.Font = FONT
+		l.Text = str
+		l.TextSize = size
+		l.TextColor3 = color
+		l.TextTransparency = tr
+		l.AnchorPoint = V2(0.5, 0)
+		l.Position = UDim2.new(0.5, 0, 0, y)
+		l.Size = UDim2.new(1, 0, 0, h)
+		l.Parent = cv
+		local st = Instance.new("UIStroke")
+		st.Color = Color3.new(0, 0, 0)
+		st.Thickness = size >= 40 and 3 or 2
+		st.Transparency = 0.55
+		st.Parent = l
+		return l
+	end
+	local k = line("Kicker", kicker, 27, 535, 27, C.accent, 0)
+	letterSpace(k, 0)
+	line("WorldName", title, 81, 557, 81, Color3.new(1, 1, 1), 0)
+	if sub and sub ~= "" then
+		line("Details", sub, 30, 635, 30, Color3.new(1, 1, 1), 0.15)
+	end
+	return root
+end
+function P.teleportGui(kicker, title, sub)
+	local sg = Instance.new("ScreenGui")
+	sg.Name = "HorizonJoining"
+	sg.IgnoreGuiInset = true
+	sg.ResetOnSpawn = false
+	sg.DisplayOrder = 100
+	sg.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	pcall(function()
+		sg.ScreenInsets = Enum.ScreenInsets.None
+	end)
+	joinScreen(sg, kicker, title, sub)
+	return sg
+end
+return P
+end
+local function makeNotify(K, cv)
+local QUINT, QUAD, OUT, IN = K.QUINT, K.QUAD, K.OUT, K.IN
+local BLACK, WHITE = Color3.new(0, 0, 0), Color3.new(1, 1, 1)
+local g = K.newGroup(nil)
+local prev = K.getBuilding()
+K.setBuilding(g)
+local row = K.frame(cv, { Name = "Notification", AnchorPoint = K.V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, 18), Size = UDim2.fromOffset(0, 37.4), AutomaticSize = K.AUTO_X, Visible = false, ZIndex = 20 })
+g.root = row
+K.listLayout(row, K.H, 10, nil, K.CENTER_Y)
+local icMain = K.new("ImageLabel", { Parent = row, Name = "Icon", Size = UDim2.fromOffset(40, 40), BackgroundTransparency = 1, ImageColor3 = WHITE, ScaleType = Enum.ScaleType.Fit, LayoutOrder = 1, ZIndex = 20 })
+local main = K.letterSpace(K.text(row, "", 45, { Name = "Text", Size = UDim2.fromOffset(0, 37.4), AutomaticSize = K.AUTO_X, TextColor3 = WHITE, LayoutOrder = 2, ZIndex = 20 }), 0)
+K.new("UIStroke", { Parent = main, Color = BLACK, Thickness = 1.5, Transparency = 0.4 })
+K.setBuilding(prev)
+local rest = row.Position
+local current, untilT, seq = nil, 0, 0
+local function at(dy)
+	return UDim2.new(rest.X.Scale, rest.X.Offset, rest.Y.Scale, rest.Y.Offset + dy)
+end
+task.spawn(pcall, ContentProvider.PreloadAsync, ContentProvider, { "rbxassetid://139970393039228", "rbxassetid://93698556793330" })
+local function fill(str, good)
+	main.Text = str
+	icMain.Image = good and "rbxassetid://139970393039228" or "rbxassetid://93698556793330"
+	icMain.ImageColor3 = WHITE
+end
+local function notify(str, good)
+	if current == str and os.clock() < untilT then
+		return
+	end
+	seq += 1
+	local my = seq
+	current, untilT = str, os.clock() + 2.6
+	fill(str, good)
+	K.showNow(g, false)
+	row.Position = at(-28)
+	K.fade(g, 1, 0.4, QUINT, OUT)
+	TweenService:Create(row, TweenInfo.new(0.4, QUINT, OUT), { Position = rest }):Play()
+	task.delay(2.4, function()
+		if my == seq then
+			K.fade(g, 0, 0.2, QUAD, IN)
+			TweenService:Create(row, TweenInfo.new(0.2, QUAD, IN), { Position = at(-14) }):Play()
+		end
+	end)
+end
+return notify
+end
+local function makeParty(K)
+local P = {}
+local Party = P
+local sounds = {}
+local tapCtx = {}
+local function playSound(name)
+	local s = sounds[name]
+	if s then
+		SoundService:PlayLocalSound(s)
+	end
+end
+function P.initSounds(defs)
+	local list = {}
+	for name, d in defs do
+		local old = SoundService:FindFirstChild("Horizon_" .. name)
+		if old then
+			old:Destroy()
+		end
+		local s = Instance.new("Sound")
+		s.Name = "Horizon_" .. name
+		s.SoundId = "rbxassetid://" .. tostring(d[1])
+		s.Volume = d[2]
+		s.Parent = SoundService
+		sounds[name] = s
+		table.insert(list, s)
+	end
+	task.spawn(function()
+		pcall(ContentProvider.PreloadAsync, ContentProvider, list)
+	end)
+end
+function P.sfx(name)
+	local c = tapCtx[coroutine.running()]
+	if c then
+		if c.played then
+			return
+		end
+		c.played = true
+	end
+	playSound(name)
+end
+function P.tap(fn)
+	local co = coroutine.running()
+	local c = { played = false }
+	tapCtx[co] = c
+	local ok, err = pcall(fn)
+	tapCtx[co] = nil
+	if not c.played then
+		playSound("click")
+	end
+	if not ok then
+		error(err, 0)
+	end
+end
+function P.makeCelebration(gui, cv, gameName)
+	return require(script.Parent:WaitForChild("GeneticsReveal")).celebrate(K, sounds, playSound, gui, cv, gameName)
+end
+function P.notifier(cv)
+	return makeNotify(K, cv)
+end
+function Party.pages(env)
+	return makePages(K, env)
+end
+return P
+end
+return function(SETTINGS, ICONS, ICON_FALLBACK)
+	local K = makeLobbyKit(SETTINGS, ICONS, ICON_FALLBACK)
+	K.Backend = makeBackend(SETTINGS)
+	return K, makeParty(K)
+end
