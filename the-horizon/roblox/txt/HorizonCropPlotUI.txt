@@ -28,7 +28,7 @@ local CONFIG = {
 	WaterItem = "cup_clean",
 	WaterPerCup = 50,
 	PlotItems = { seeds = true, fertilizer = true },
-	Icons = { Water = "", Fertilizer = "" },
+	Icons = { Water = "rbxassetid://130702319262470", Fertilizer = "rbxassetid://79840989348951" },
 	TestWaterUse = 1,
 	TestFertilizerUse = 0.5,
 	TestFertilizerPerItem = 50,
