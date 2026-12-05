@@ -371,3 +371,10 @@ Crafting strip edge fade no longer uses a CanvasGroup (it blurred the tile text)
 
 ## Next session (user's list)
 Map, Crop Plot, Torch / Fuel, Raft / Boat, Player List (in progress), Loading Screen (on hold).
+
+## Raft (UI only, one LocalScript, no module)
+- `roblox/HorizonRaftUI.client.lua` (+ txt). Picked by the user from design/raft_speed_icon.png option 3 + design/raft_options_v3.png button layout. Icons: design/raft_icons (speed_sail 86912827406005, forward 100314853617327 (Back = same id rotated 180), left 71235282484275, right 135037784123181, hop off = leave icon 129709589433795).
+- Speed: ScreenGui "HorizonRaftUI" (IgnoreGuiInset, ScreenInsets None). Sail icon 17 + number (20, cream, light stroke) centred over a 140x4 bar (track dark @0.55, cream fill = speed/48, 0.15 Quad tween), bottom 8 above the inventory "HotbarGroup" (follows its AbsolutePosition/Size, scale = hotbar height/62). Fades out while the inventory's "HeldItemName" is showing so they never overlap. Fade in/out 0.2 on enter/exit.
+- Mobile buttons: own ScreenGui "HorizonRaftButtons" (DeviceSafeInsets), the user's MobileButtons style (dark @0.5, cream inner stroke @0.75, icon + label, press = 0.95 + bg 0.46). Hop off = Jump's exact spot/size (read from the native JumpButton before touch controls are hidden), Back at -80 from it, Forward at -80,-72, Left at x 70, Right at x 146 (same row), all 62 (x jumpSize/70). While on the raft: GuiService.TouchControlsEnabled = false and HorizonMobileButtons disabled (restored on exit). PC: W/S/A/D + arrows, buttons hidden, speed shown.
+- Hooks (no comments allowed): `RaftHooks.EnterRaft(raftId)`, `RaftHooks.SetInput(throttle, steer)` (-1/0/1 each, fires on change), `RaftHooks.HopOff()`. BindableEvents in PlayerGui.HorizonRaftUI: `EnterRaft:Fire(raftId)`, `ExitRaft:Fire()`, `SetRaftSpeed:Fire(speed)` (0-48). MaxSpeed 48.
+- SHOW_TEST_BUTTONS: "Raft" in the Test list (LayoutOrder 12) toggles a test raft with fake speed (accel 16/s, brake 28/s, drift 6/s).
