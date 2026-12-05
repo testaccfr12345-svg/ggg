@@ -103,6 +103,10 @@ local function runTuner(gui, targets, onStop)
 	end
 
 	local function letterSpacing(label, px)
+		if label:GetAttribute("Px") then
+			label:SetAttribute("LetterSpacing", math.max(0, px))
+			return
+		end
 		if label:GetAttribute("RawText") == nil then
 			label:SetAttribute("RawText", label.Text)
 			label.RichText = true
@@ -239,8 +243,21 @@ local function runTuner(gui, targets, onStop)
 	local function step()
 		return T_STEPS[stepIndex]
 	end
-	local function isText(o)
+	local function realText(o)
 		return o:IsA("TextLabel") or o:IsA("TextButton") or o:IsA("TextBox")
+	end
+	local function isText(o)
+		return realText(o) or o:GetAttribute("Px") ~= nil
+	end
+	local function tsz(o)
+		return o:GetAttribute("Px") or o.TextSize
+	end
+	local function setTsz(o, v)
+		if o:GetAttribute("Px") then
+			o:SetAttribute("Px", v)
+		else
+			o.TextSize = v
+		end
 	end
 
 	local NAMED = {
@@ -267,7 +284,7 @@ local function runTuner(gui, targets, onStop)
 		if NAMED[o.Name] then
 			return NAMED[o.Name]
 		end
-		if isText(o) and o.Text ~= "" then
+		if realText(o) and o.Text ~= "" then
 			local t = o.Text
 			if #t > 22 then
 				t = t:sub(1, 20) .. "…"
@@ -283,7 +300,7 @@ local function runTuner(gui, targets, onStop)
 		end
 		local entry = { Position = o.Position, Size = o.Size, compX = 0, compY = 0, Spacing = o:GetAttribute("LetterSpacing") or 0 }
 		if isText(o) then
-			entry.TextSize = o.TextSize
+			entry.TextSize = tsz(o)
 		end
 		originals[o] = entry
 	end
@@ -314,8 +331,8 @@ local function runTuner(gui, targets, onStop)
 		if ds ~= 0 then
 			table.insert(list, "letters " .. (ds < 0 and "closer " or "wider ") .. math.abs(ds))
 		end
-		if orig.TextSize and o.TextSize ~= orig.TextSize then
-			local dt = math.floor((o.TextSize - orig.TextSize) * 10 + 0.5) / 10
+		if orig.TextSize and tsz(o) ~= orig.TextSize then
+			local dt = math.floor((tsz(o) - orig.TextSize) * 10 + 0.5) / 10
 			table.insert(list, "text " .. (dt < 0 and "smaller " or "bigger ") .. math.abs(dt))
 		end
 		return list
@@ -386,7 +403,7 @@ local function runTuner(gui, targets, onStop)
 				orig.compY += shiftY
 			end
 		elseif kind == "text" and isText(o) then
-			o.TextSize = math.clamp(o.TextSize + a * n, 1, 100)
+			setTsz(o, math.clamp(math.floor((tsz(o) + a * n) * 10 + 0.5) / 10, 1, 200))
 		end
 		refreshInfo()
 	end
@@ -591,7 +608,7 @@ local function runTuner(gui, targets, onStop)
 			if o.Parent and #changes(o) > 0 then
 				local entry = pathOf(o) .. "=P" .. udim2(o.Position) .. "/S" .. udim2(o.Size)
 				if orig.TextSize then
-					entry ..= "/T" .. o.TextSize
+					entry ..= "/T" .. tsz(o)
 				end
 				if (o:GetAttribute("LetterSpacing") or 0) ~= 0 then
 					entry ..= "/L" .. o:GetAttribute("LetterSpacing")
@@ -611,7 +628,7 @@ local function runTuner(gui, targets, onStop)
 				if #list > 0 then
 					local exact = "P " .. udim2(o.Position) .. "  S " .. udim2(o.Size)
 					if orig.TextSize then
-						exact ..= "  T " .. o.TextSize
+						exact ..= "  T " .. tsz(o)
 					end
 					table.insert(lines, "• " .. friendly(o) .. ": " .. table.concat(list, ", ") .. "\n   " .. pathOf(o) .. "  " .. exact)
 				end
@@ -630,6 +647,9 @@ local function runTuner(gui, targets, onStop)
 	local function pickAt(pos)
 		for _, o in ipairs(playerGui:GetGuiObjectsAtPosition(pos.X, pos.Y)) do
 			if o:IsDescendantOf(targets[1]) or o:IsDescendantOf(targets[2]) then
+				if o:GetAttribute("Char") then
+					return o.Parent
+				end
 				return o
 			end
 		end
@@ -704,7 +724,7 @@ local function runTuner(gui, targets, onStop)
 		o.Position = orig.Position
 		o.Size = orig.Size
 		if orig.TextSize then
-			o.TextSize = orig.TextSize
+			setTsz(o, orig.TextSize)
 		end
 		if (o:GetAttribute("LetterSpacing") or 0) ~= orig.Spacing then
 			letterSpacing(o, orig.Spacing)
@@ -926,6 +946,7 @@ local function run()
 						TextTransparency = part[3] or 0,
 						TextXAlignment = Enum.TextXAlignment.Left,
 					}, parent)
+					label:SetAttribute("Char", true)
 					reg(group, label, "TextTransparency")
 					if shade then
 						shadow(label, shade[1], shade[2], shade[3], group)
@@ -937,11 +958,35 @@ local function run()
 		return x
 	end
 
+	local lines = {}
+	local function render(holder)
+		local data = lines[holder]
+		for _, child in ipairs(holder:GetChildren()) do
+			if child:GetAttribute("Char") then
+				child:Destroy()
+			end
+		end
+		local px = holder:GetAttribute("Px")
+		local w = tracked(holder, data.parts, data.font, px, holder:GetAttribute("LetterSpacing") or 0, data.shade, data.group)
+		holder.Size = UDim2.fromOffset(w, px * LINE[data.font])
+		return w
+	end
 	local function line(parent, name, anchorX, pos, parts, font, px, spacing, shade, group)
 		local holder = new("Frame", { Name = name, BackgroundTransparency = 1, AnchorPoint = Vector2.new(anchorX, 0.5), Position = pos }, parent)
-		local w = tracked(holder, parts, font, px, spacing, shade, group)
-		holder.Size = UDim2.fromOffset(w, px * LINE[font])
+		holder:SetAttribute("Px", px)
+		holder:SetAttribute("LetterSpacing", spacing)
+		lines[holder] = { parts = parts, font = font, shade = shade, group = group }
+		local w = render(holder)
+		holder.AttributeChanged:Connect(function(attr)
+			if attr == "Px" or attr == "LetterSpacing" then
+				render(holder)
+			end
+		end)
 		return holder, w
+	end
+	local function setParts(holder, parts)
+		lines[holder].parts = parts
+		render(holder)
 	end
 
 	local flies = new("Frame", { Name = "Fireflies", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) }, stage)
@@ -1069,11 +1114,12 @@ local function run()
 
 	local labelHolder
 	local function setLabel(parts)
-		if labelHolder then
-			labelHolder:Destroy()
-		end
 		fades.label = {}
-		labelHolder = line(stage, "Label", 0.5, UDim2.new(0.5, 0, 1, -(18 + 12 * 1.354 / 2)), parts, PATRICK, 12, 2, { 2, 8, 0.7 }, "label")
+		if labelHolder then
+			setParts(labelHolder, parts)
+		else
+			labelHolder = line(stage, "Label", 0.5, UDim2.new(0.5, 0, 1, -(18 + 12 * 1.354 / 2)), parts, PATRICK, 12, 2, { 2, 8, 0.7 }, "label")
+		end
 	end
 	local shownPct = -1
 	local function setPercent(p)
