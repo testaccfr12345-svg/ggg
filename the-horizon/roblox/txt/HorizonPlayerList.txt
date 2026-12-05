@@ -26,11 +26,13 @@ local CONFIG = {
 	Font = Enum.Font.PatrickHand,
 	FontScale = 1.354,
 	HoldTime = 1,
+	MaxPlayers = 10,
 	Icons = {
 		Players = "rbxassetid://114433010356989",
 		Kick = "rbxassetid://78651065260272",
 		Crown = "rbxassetid://97042884021002",
 		Check = "rbxassetid://139970393039228",
+		Gear = "rbxassetid://93120520305809",
 	},
 	TestOwner = true,
 	TestPlayers = {
@@ -113,7 +115,7 @@ local pill = new("TextButton", {
 	BorderSizePixel = 0,
 }, gui)
 round(pill)
-new("UIPadding", { PaddingLeft = UDim.new(0, 14), PaddingRight = UDim.new(0, 17) }, pill)
+new("UIPadding", { PaddingLeft = UDim.new(0, 16), PaddingRight = UDim.new(0, 15) }, pill)
 new("UIListLayout", {
 	FillDirection = Enum.FillDirection.Horizontal,
 	VerticalAlignment = Enum.VerticalAlignment.Center,
@@ -123,18 +125,52 @@ new("UIListLayout", {
 new("ImageLabel", {
 	Name = "Icon",
 	LayoutOrder = 1,
-	Size = UDim2.fromOffset(24, 24),
+	Size = UDim2.fromOffset(21, 21),
 	BackgroundTransparency = 1,
 	Image = CONFIG.Icons.Players,
 	ImageColor3 = CONFIG.Cream,
 	ScaleType = Enum.ScaleType.Fit,
 	ZIndex = 2,
 }, pill)
-local pillCount = label(pill, { Name = "Count", LayoutOrder = 2, Size = UDim2.fromOffset(0, 30), AutomaticSize = Enum.AutomaticSize.X, Text = "1", TextSize = 24 / CONFIG.FontScale, ZIndex = 2 })
+local pillCount = label(pill, { Name = "Count", LayoutOrder = 2, Size = UDim2.fromOffset(0, 30), AutomaticSize = Enum.AutomaticSize.X, Text = "1", TextSize = 27 / CONFIG.FontScale, ZIndex = 2 })
+local function pressLook(button)
+	local look = new("Frame", {
+		Name = "Pressed",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.new(1, -8, 1, -8),
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		BackgroundTransparency = 0.93,
+		BorderSizePixel = 0,
+		Visible = false,
+		ZIndex = 1,
+	}, button)
+	round(look)
+	local pressed = false
+	button.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			pressed = true
+			look.Visible = true
+		end
+	end)
+	local function release()
+		pressed = false
+		look.Visible = false
+	end
+	button.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			release()
+		end
+	end)
+	button.MouseLeave:Connect(release)
+	return look
+end
+pressLook(pill)
+local testGear = nil
 
 local drop = new("Frame", {
 	Name = "List",
-	Size = UDim2.fromOffset(250, 0),
+	Size = UDim2.fromOffset(228, 0),
 	AutomaticSize = Enum.AutomaticSize.Y,
 	BackgroundColor3 = CONFIG.Panel,
 	BackgroundTransparency = 1,
@@ -142,24 +178,24 @@ local drop = new("Frame", {
 	Visible = false,
 }, gui)
 round(drop, UDim.new(0, 14))
-new("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10), PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 8) }, drop)
+new("UIPadding", { PaddingLeft = UDim.new(0, 9), PaddingRight = UDim.new(0, 9), PaddingTop = UDim.new(0, 9), PaddingBottom = UDim.new(0, 7) }, drop)
 new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 0) }, drop)
 local dropScale = new("UIScale", {}, drop)
-local header = new("Frame", { Name = "Header", LayoutOrder = 1, Size = UDim2.new(1, 0, 0, 28), BackgroundTransparency = 1 }, drop)
+local header = new("Frame", { Name = "Header", LayoutOrder = 1, Size = UDim2.new(1, 0, 0, 24), BackgroundTransparency = 1 }, drop)
 new("ImageLabel", {
 	Name = "Icon",
 	AnchorPoint = Vector2.new(0, 0.5),
 	Position = UDim2.new(0, 4, 0.5, 0),
-	Size = UDim2.fromOffset(18, 18),
+	Size = UDim2.fromOffset(16, 16),
 	BackgroundTransparency = 1,
 	Image = CONFIG.Icons.Players,
 	ImageColor3 = CONFIG.Cream,
 	ImageTransparency = 1,
 }, header)
-label(header, { Name = "Title", Position = UDim2.fromOffset(29, 0), Size = UDim2.new(1, -100, 1, 0), Text = "Players", TextSize = 20, TextTransparency = 1 })
-local headerCount = label(header, { Name = "Count", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -4, 0, 0), Size = UDim2.fromOffset(80, 28), Text = "", TextSize = 18, TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Right })
-local divider = new("Frame", { Name = "Divider", LayoutOrder = 2, Size = UDim2.new(1, 0, 0, 13), BackgroundTransparency = 1 }, drop)
-new("Frame", { Name = "Line", Position = UDim2.fromOffset(2, 8), Size = UDim2.new(1, -4, 0, 1), BackgroundColor3 = CONFIG.Cream, BackgroundTransparency = 1, BorderSizePixel = 0 }, divider)
+label(header, { Name = "Title", Position = UDim2.fromOffset(26, 0), Size = UDim2.new(1, -100, 1, 0), Text = "Players", TextSize = 18, TextTransparency = 1 })
+local headerCount = label(header, { Name = "Count", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -4, 0, 0), Size = UDim2.fromOffset(80, 24), Text = "", TextSize = 16, TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Right })
+local divider = new("Frame", { Name = "Divider", LayoutOrder = 2, Size = UDim2.new(1, 0, 0, 11), BackgroundTransparency = 1 }, drop)
+new("Frame", { Name = "Line", Position = UDim2.fromOffset(2, 6), Size = UDim2.new(1, -4, 0, 1), BackgroundColor3 = CONFIG.Cream, BackgroundTransparency = 1, BorderSizePixel = 0 }, divider)
 local rowsHolder = new("Frame", { Name = "Rows", LayoutOrder = 3, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 }, drop)
 new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder }, rowsHolder)
 
@@ -244,19 +280,12 @@ local popup
 
 local function makeRow(entry, order, ownerId, iAmOwner)
 	local me = entry.UserId == player.UserId and entry.Player == player
-	local row = new("Frame", { Name = "Row" .. entry.UserId, LayoutOrder = order, Size = UDim2.new(1, 0, 0, 46), BackgroundTransparency = 1 }, rowsHolder)
-	local glow = new("Frame", { Name = "Glow", Size = UDim2.fromScale(1, 1), BackgroundColor3 = CONFIG.Cream, BackgroundTransparency = 1, BorderSizePixel = 0, Visible = me }, row)
-	round(glow, UDim.new(0, 9))
-	new("UIGradient", {
-		Rotation = -90,
-		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.86), NumberSequenceKeypoint.new(0.85, 1), NumberSequenceKeypoint.new(1, 1) }),
-	}, glow)
-	remember(glow, { BackgroundTransparency = 0 })
+	local row = new("Frame", { Name = "Row" .. entry.UserId, LayoutOrder = order, Size = UDim2.new(1, 0, 0, 40), BackgroundTransparency = 1 }, rowsHolder)
 	local avatar = new("ImageLabel", {
 		Name = "Avatar",
 		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 6, 0.5, 0),
-		Size = UDim2.fromOffset(32, 32),
+		Position = UDim2.new(0, 4, 0.5, 0),
+		Size = UDim2.fromOffset(28, 28),
 		BackgroundColor3 = Color3.fromRGB(40, 46, 43),
 		BackgroundTransparency = 1,
 		ImageTransparency = 1,
@@ -266,30 +295,30 @@ local function makeRow(entry, order, ownerId, iAmOwner)
 	remember(avatar, { BackgroundTransparency = 0, ImageTransparency = 0 })
 	remember(ring, { Transparency = 0.78 })
 	headshot(entry.UserId, avatar)
-	local nameLine = new("Frame", { Name = "NameLine", Position = UDim2.fromOffset(48, 4), Size = UDim2.new(1, -130, 0, 24), BackgroundTransparency = 1 }, row)
+	local nameLine = new("Frame", { Name = "NameLine", Position = UDim2.fromOffset(41, 3), Size = UDim2.new(1, -110, 0, 20), BackgroundTransparency = 1 }, row)
 	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 5) }, nameLine)
-	local nameLabel = label(nameLine, { Name = "Name", LayoutOrder = 1, Size = UDim2.fromOffset(0, 24), AutomaticSize = Enum.AutomaticSize.X, Text = entry.DisplayName, TextSize = 20, TextTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd })
+	local nameLabel = label(nameLine, { Name = "Name", LayoutOrder = 1, Size = UDim2.fromOffset(0, 20), AutomaticSize = Enum.AutomaticSize.X, Text = entry.DisplayName, TextSize = 17, TextTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd })
 	remember(nameLabel, { TextTransparency = 0 })
 	if ownerId and entry.UserId == ownerId then
-		local crown = new("ImageLabel", { Name = "Crown", LayoutOrder = 2, Size = UDim2.fromOffset(15, 15), BackgroundTransparency = 1, Image = CONFIG.Icons.Crown, ImageColor3 = CONFIG.Accent, ImageTransparency = 1 }, nameLine)
+		local crown = new("ImageLabel", { Name = "Crown", LayoutOrder = 2, Size = UDim2.fromOffset(13, 13), BackgroundTransparency = 1, Image = CONFIG.Icons.Crown, ImageColor3 = CONFIG.Accent, ImageTransparency = 1 }, nameLine)
 		remember(crown, { ImageTransparency = 0 })
 	end
 	if me then
-		local tag = label(nameLine, { Name = "You", LayoutOrder = 3, Size = UDim2.fromOffset(0, 16), AutomaticSize = Enum.AutomaticSize.X, Text = "You", TextSize = 12, BackgroundTransparency = 1, TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Center })
+		local tag = label(nameLine, { Name = "You", LayoutOrder = 3, Size = UDim2.fromOffset(0, 14), AutomaticSize = Enum.AutomaticSize.X, Text = "You", TextSize = 11, BackgroundTransparency = 1, TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Center })
 		tag.BackgroundColor3 = CONFIG.Cream
 		tag.BackgroundTransparency = 1
 		round(tag, UDim.new(0, 6))
 		new("UIPadding", { PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6) }, tag)
 		remember(tag, { TextTransparency = 0.15, BackgroundTransparency = 0.88 })
 	end
-	local userLabel = label(row, { Name = "Username", Position = UDim2.fromOffset(48, 26), Size = UDim2.new(1, -130, 0, 16), Text = "@" .. entry.Name, TextSize = 13, TextTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd })
+	local userLabel = label(row, { Name = "Username", Position = UDim2.fromOffset(41, 22), Size = UDim2.new(1, -110, 0, 14), Text = "@" .. entry.Name, TextSize = 12, TextTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd })
 	remember(userLabel, { TextTransparency = 0.55 })
 	if iAmOwner and not me then
 		local kick = new("TextButton", {
 			Name = "Kick",
 			AnchorPoint = Vector2.new(1, 0.5),
-			Position = UDim2.new(1, -6, 0.5, 0),
-			Size = UDim2.fromOffset(0, 30),
+			Position = UDim2.new(1, -4, 0.5, 0),
+			Size = UDim2.fromOffset(0, 26),
 			AutomaticSize = Enum.AutomaticSize.X,
 			BackgroundColor3 = CONFIG.Red,
 			BackgroundTransparency = 1,
@@ -299,11 +328,11 @@ local function makeRow(entry, order, ownerId, iAmOwner)
 		}, row)
 		round(kick)
 		remember(kick, { BackgroundTransparency = 0.1 })
-		new("UIPadding", { PaddingLeft = UDim.new(0, 9), PaddingRight = UDim.new(0, 11) }, kick)
+		new("UIPadding", { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 10) }, kick)
 		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 5) }, kick)
-		local kickIcon = new("ImageLabel", { Name = "Icon", LayoutOrder = 1, Size = UDim2.fromOffset(15, 15), BackgroundTransparency = 1, Image = CONFIG.Icons.Kick, ImageColor3 = CONFIG.Cream, ImageTransparency = 1 }, kick)
+		local kickIcon = new("ImageLabel", { Name = "Icon", LayoutOrder = 1, Size = UDim2.fromOffset(13, 13), BackgroundTransparency = 1, Image = CONFIG.Icons.Kick, ImageColor3 = CONFIG.Cream, ImageTransparency = 1 }, kick)
 		remember(kickIcon, { ImageTransparency = 0 })
-		local kickText = label(kick, { Name = "Label", LayoutOrder = 2, Size = UDim2.fromOffset(0, 24), AutomaticSize = Enum.AutomaticSize.X, Text = "Kick", TextSize = 17, TextTransparency = 1 })
+		local kickText = label(kick, { Name = "Label", LayoutOrder = 2, Size = UDim2.fromOffset(0, 20), AutomaticSize = Enum.AutomaticSize.X, Text = "Kick", TextSize = 15, TextTransparency = 1 })
 		remember(kickText, { TextTransparency = 0 })
 		kick.Activated:Connect(function()
 			if state.Open then
@@ -333,7 +362,7 @@ local function rebuild(time)
 		state.Rows[entry] = makeRow(entry, index, ownerId, iAmOwner)
 	end
 	pillCount.Text = tostring(#list)
-	headerCount.Text = #list .. " / " .. Players.MaxPlayers
+	headerCount.Text = #list .. " / " .. CONFIG.MaxPlayers
 	if state.Open then
 		fadeTree(rowsHolder, true, time or 0)
 	end
@@ -341,12 +370,14 @@ end
 
 local function placeAll()
 	local x, y = 224, 12
+	local realGear = false
 	for _, name in ipairs({ "HorizonSettingsGear", "HorizonPCSettingsGear" }) do
 		local gearGui = playerGui:FindFirstChild(name)
 		local gear = gearGui and gearGui:FindFirstChild("SettingsButton")
 		if gear and gear.AbsoluteSize.X > 0 and gearGui.Enabled then
 			local p = gear.AbsolutePosition - gui.AbsolutePosition
 			x, y = p.X + gear.AbsoluteSize.X + 8, p.Y
+			realGear = true
 		end
 	end
 	if x == 224 then
@@ -358,7 +389,11 @@ local function placeAll()
 		end)
 	end
 	pill.Position = UDim2.fromOffset(x, y)
-	drop.Position = UDim2.fromOffset(x, y + 52)
+	drop.Position = UDim2.fromOffset(x, y + 50)
+	if testGear then
+		testGear.Visible = not realGear
+		testGear.Position = UDim2.fromOffset(x - 52, y)
+	end
 end
 gui:GetPropertyChangedSignal("AbsolutePosition"):Connect(placeAll)
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeAll)
@@ -378,7 +413,6 @@ local function setOpen(on)
 	state.Open = on
 	state.Token += 1
 	local mine = state.Token
-	tween(pill, 0.12, { BackgroundColor3 = on and Color3.fromRGB(40, 42, 48) or CONFIG.Topbar })
 	if on then
 		rebuild(0)
 		fadeTree(drop, false, 0)
@@ -664,6 +698,27 @@ Players.PlayerRemoving:Connect(function()
 end)
 
 if SHOW_TEST_PLAYERS then
+	testGear = new("TextButton", {
+		Name = "TestSettingsButton",
+		Text = "",
+		AutoButtonColor = false,
+		Size = UDim2.fromOffset(44, 44),
+		BackgroundColor3 = CONFIG.Topbar,
+		BackgroundTransparency = 0.08,
+		BorderSizePixel = 0,
+	}, gui)
+	round(testGear)
+	new("ImageLabel", {
+		Name = "Icon",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(21, 21),
+		BackgroundTransparency = 1,
+		Image = CONFIG.Icons.Gear,
+		ScaleType = Enum.ScaleType.Fit,
+		ZIndex = 2,
+	}, testGear)
+	pressLook(testGear).Size = UDim2.fromOffset(36, 36)
 	for _, fake in ipairs(CONFIG.TestPlayers) do
 		table.insert(state.Fakes, { UserId = fake.UserId, Name = fake.Name, DisplayName = fake.DisplayName })
 	end
