@@ -27,6 +27,7 @@ local CONFIG = {
 	FontScale = 1.354,
 	HoldTime = 1,
 	MaxPlayers = 10,
+	KickCardScale = 0.6,
 	Icons = {
 		Players = "rbxassetid://114433010356989",
 		Kick = "rbxassetid://78651065260272",
@@ -546,7 +547,7 @@ do
 		if vp.X < 10 or vp.Y < 10 then
 			vp = Vector2.new(896, 414)
 		end
-		fitScale = math.clamp(math.min(vp.X / 896, vp.Y / 414), 0.6, 1.6)
+		fitScale = math.clamp(math.min(vp.X / 896, vp.Y / 414), 0.6, 1.6) * CONFIG.KickCardScale
 		cardScale.Scale = fitScale
 	end
 	if workspace.CurrentCamera then
