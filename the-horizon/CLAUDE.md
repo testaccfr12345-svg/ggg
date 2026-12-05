@@ -338,6 +338,7 @@ The user's target is her reference screenshot (older design iteration), "just li
    survival stats → saving per world → building → combat → NPCs → world.
 
 ## Working with the user
+- PUBLISH RULE (user): after every publish to egg, end the message with ✅ (and say the version).
 - **Menu open animation (user choice):** everything, text included, fades in together (0.2s) with a tiny grow (UIScale 0.985 -> 1). Roblox snaps text sizes while a UIScale animates, so keep the grow tiny; never delay the text fade.
 - **NO ModuleScripts unless a LocalScript would pass the 200k coloured-text limit** (user: modules only exist because of that limit). Default = one LocalScript.
 - **Script size limit:** the user pastes scripts into an in-game editor that colour-codes them; the coloured text must stay under Roblox's 200,000-char limit (about 2.7x the raw size). Keep each script under ~70,000 chars; split into ModuleScripts when it grows.
