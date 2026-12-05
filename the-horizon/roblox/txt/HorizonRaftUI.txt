@@ -247,7 +247,7 @@ pcall(function()
 	buttonGui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 end)
 
-local function makeButton(name, label, size, iconSize, textSize, labelHeight, gap)
+local function makeButton(name, caption, size, iconSize, textSize, labelHeight, gap)
 	local b = new("TextButton", {
 		Name = name,
 		Text = "",
@@ -255,11 +255,11 @@ local function makeButton(name, label, size, iconSize, textSize, labelHeight, ga
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Size = UDim2.fromOffset(size, size),
 		BackgroundColor3 = CONFIG.Dark,
-		BackgroundTransparency = 0.5,
+		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 	}, buttonGui)
 	new("UICorner", { CornerRadius = UDim.new(0.5, 0) }, b)
-	local stroke = new("UIStroke", { Color = CONFIG.Cream, Thickness = 1, Transparency = 0.75, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
+	local stroke = new("UIStroke", { Color = CONFIG.Cream, Thickness = 1, Transparency = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
 	pcall(function()
 		stroke.BorderStrokePosition = Enum.BorderStrokePosition.Inner
 	end)
@@ -272,8 +272,9 @@ local function makeButton(name, label, size, iconSize, textSize, labelHeight, ga
 	}, b)
 	local fit = new("UIScale", {}, inner)
 	local top = (size - (iconSize + gap + labelHeight)) / 2
-	new("ImageLabel", {
+	local icon = new("ImageLabel", {
 		Name = "Icon",
+		ImageTransparency = 1,
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, top),
 		Size = UDim2.fromOffset(iconSize, iconSize),
@@ -283,18 +284,19 @@ local function makeButton(name, label, size, iconSize, textSize, labelHeight, ga
 		Rotation = name == "Back" and 180 or 0,
 		ScaleType = Enum.ScaleType.Fit,
 	}, inner)
-	new("TextLabel", {
+	local label = new("TextLabel", {
 		Name = "Label",
+		TextTransparency = 1,
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, top + iconSize + gap),
 		Size = UDim2.new(1, 0, 0, labelHeight),
 		BackgroundTransparency = 1,
 		Font = CONFIG.Font,
-		Text = label,
+		Text = caption,
 		TextSize = textSize,
 		TextColor3 = CONFIG.Cream,
 	}, inner)
-	return { Button = b, Fit = fit, Base = size, Pressed = false }
+	return { Button = b, Fit = fit, Base = size, Pressed = false, Stroke = stroke, Icon = icon, Label = label }
 end
 
 local buttons = {
@@ -490,11 +492,40 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	end
 end)
 
+local buttonFade = { token = 0, on = false }
+local function fadeButtons(on)
+	if buttonFade.on == on then
+		return
+	end
+	buttonFade.on = on
+	buttonFade.token += 1
+	local mine = buttonFade.token
+	if on then
+		buttonGui.Enabled = true
+	end
+	local info = TweenInfo.new(0.15, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+	local tweens = {}
+	for _, entry in pairs(buttons) do
+		table.insert(tweens, TweenService:Create(entry.Button, info, { BackgroundTransparency = on and (entry.Pressed and 0.46 or 0.5) or 1 }))
+		table.insert(tweens, TweenService:Create(entry.Stroke, info, { Transparency = on and 0.75 or 1 }))
+		table.insert(tweens, TweenService:Create(entry.Icon, info, { ImageTransparency = on and 0 or 1 }))
+		table.insert(tweens, TweenService:Create(entry.Label, info, { TextTransparency = on and 0 or 1 }))
+	end
+	tweens[#tweens].Completed:Connect(function(playback)
+		if playback == Enum.PlaybackState.Completed and mine == buttonFade.token and not buttonFade.on then
+			buttonGui.Enabled = false
+		end
+	end)
+	for _, t in ipairs(tweens) do
+		t:Play()
+	end
+end
+
 local function applyMode()
 	local touch = isTouch()
-	buttonGui.Enabled = state.On and touch
 	setTouchControls(state.On and touch)
 	placeButtons()
+	fadeButtons(state.On and touch)
 end
 pcall(function()
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(applyMode)
@@ -511,7 +542,7 @@ local function enterRaft(raftId)
 	shownSpeed = -1
 	paintSpeed()
 	barFill.Size = UDim2.fromScale(math.clamp(state.Speed, 0, CONFIG.MaxSpeed) / CONFIG.MaxSpeed, 1)
-	paintSpeedAlpha(0.2)
+	paintSpeedAlpha(0.15)
 	applyMode()
 end
 
@@ -530,7 +561,7 @@ exitRaft = function()
 	end
 	setPressed(buttons.HopOff, false)
 	sendInput()
-	paintSpeedAlpha(0.2)
+	paintSpeedAlpha(0.15)
 	applyMode()
 end
 
