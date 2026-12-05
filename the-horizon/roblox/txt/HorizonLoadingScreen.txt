@@ -73,7 +73,7 @@ local function charWidth(font, size, ch)
 	return w
 end
 
-local function runTuner(gui, targets, onStop)
+local function runTuner(gui, targets, ctl)
 	local UserInputService = game:GetService("UserInputService")
 	local function escapeRich(str)
 		return (str:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"))
@@ -171,6 +171,7 @@ local function runTuner(gui, targets, onStop)
 	}, tunerGui)
 	round(panel, 8)
 	make("UIStroke", { Color = T_ACCENT, Thickness = 1, Transparency = 0.4 }, panel)
+	make("UIScale", { Scale = 1.35 }, panel)
 
 	local function label(parent, text, x, y, w, h, size)
 		return make("TextLabel", {
@@ -207,8 +208,18 @@ local function runTuner(gui, targets, onStop)
 	label(titleBar, "UI Tuner  (drag here)", 8, 0, 140, 24, 12).TextColor3 = T_ACCENT
 	local minButton = button(titleBar, "–", W - 28, 3, 22, 18)
 	local stopButton = button(titleBar, "Stop", W - 80, 3, 48, 18)
+	local function syncStop()
+		stopButton.Text = ctl.paused() and "Play" or "Stop"
+	end
+	local function pauseNow()
+		if not ctl.paused() then
+			ctl.toggle()
+		end
+		syncStop()
+	end
 	stopButton.Activated:Connect(function()
-		stopButton.Text = onStop() and "Play" or "Stop"
+		ctl.toggle()
+		syncStop()
 	end)
 
 	local body = make("Frame", {
@@ -377,13 +388,18 @@ local function runTuner(gui, targets, onStop)
 		if not o then
 			return
 		end
+		pauseNow()
 		remember(o)
 		local n = step()
+		if o:GetAttribute("Px") and kind == "size" and not (b == 0 and a ~= 0) then
+			kind = "text"
+			a = a ~= 0 and a or b
+		end
 		if kind == "move" then
 			local p = o.Position
 			o.Position = UDim2.new(p.X.Scale, p.X.Offset + a * n, p.Y.Scale, p.Y.Offset + b * n)
 		elseif kind == "size" and isText(o) and b == 0 and a ~= 0 then
-			letterSpacing(o, (o:GetAttribute("LetterSpacing") or 0) + a * math.max(n, 1))
+			letterSpacing(o, math.floor(((o:GetAttribute("LetterSpacing") or 0) + a * (o:GetAttribute("Px") and n or math.max(n, 1))) * 10 + 0.5) / 10)
 		elseif kind == "size" then
 			local sz = o.Size
 			local dw, dh = a * n, b * n
@@ -414,10 +430,10 @@ local function runTuner(gui, targets, onStop)
 			local function again()
 				if holding then
 					fn()
-					task.delay(0.07, again)
+					task.delay(0.05, again)
 				end
 			end
-			task.delay(0.35, again)
+			task.delay(0.3, again)
 		end)
 		b.InputEnded:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
@@ -696,9 +712,11 @@ local function runTuner(gui, targets, onStop)
 	end)
 
 	pickButton.Activated:Connect(function()
+		pauseNow()
 		setMode("pick")
 	end)
 	dragButton.Activated:Connect(function()
+		pauseNow()
 		setMode("drag")
 	end)
 	upButton.Activated:Connect(function()
@@ -891,9 +909,9 @@ local function run()
 	end
 
 	local stage = new("Frame", { Name = "Stage", BackgroundTransparency = 1 }, back)
-	new("UIScale", { Name = "Fit" }, stage)
+	local stageFit = new("UIScale", { Name = "Fit" }, stage)
 	local corners = new("Frame", { Name = "Corners", BackgroundTransparency = 1 }, front)
-	new("UIScale", { Name = "Fit" }, corners)
+	local cornersFit = new("UIScale", { Name = "Fit" }, corners)
 
 	local function fit()
 		local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(896, 414)
@@ -901,9 +919,9 @@ local function run()
 			vp = back.AbsoluteSize
 		end
 		local s = math.max(math.min(vp.X / CONFIG.DesignW, vp.Y / CONFIG.DesignH), 0.2)
-		stage.Fit.Scale = s
+		stageFit.Scale = s
 		stage.Size = UDim2.fromOffset(vp.X / s, vp.Y / s)
-		corners.Fit.Scale = s
+		cornersFit.Scale = s
 		local safe = front.AbsoluteSize.X > 0 and front.AbsoluteSize or vp
 		corners.Size = UDim2.fromOffset(safe.X / s, safe.Y / s)
 	end
@@ -1123,7 +1141,7 @@ local function run()
 		Name = "Beta",
 		BackgroundTransparency = 1,
 		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.new(0, 26, 1, -22),
+		Position = UDim2.new(0, 16, 1, -12),
 		Size = UDim2.fromOffset(200, verH),
 	}, corners)
 	local square = new("Frame", {
@@ -1135,15 +1153,15 @@ local function run()
 	}, ver)
 	new("UICorner", { CornerRadius = UDim.new(0, 2) }, square)
 	reg("ui", square, "BackgroundTransparency")
-	local _, betaW = line(ver, "BetaText", 0, UDim2.new(0, 14, 0.5, 0), { { "Beta", CONFIG.Cream } }, PATRICK, 12, 0, { 2, 8, 0.7 }, "ui")
-	line(ver, "Version", 0, UDim2.new(0, 14 + betaW + 7, 0.5, 0), { { CONFIG.Version, CONFIG.Cream, 0.55 } }, PATRICK, 12, 0, { 2, 8, 0.7 }, "ui")
+	line(ver, "BetaText", 0, UDim2.new(0, 14, 0.5, 0), { { "Beta", CONFIG.Cream } }, PATRICK, 14, 0, { 2, 8, 0.7 }, "ui")
+	line(ver, "Version", 0, UDim2.new(0, 41, 0.5, 0), { { CONFIG.Version, CONFIG.Cream, 0.55 } }, PATRICK, 14, 0, { 2, 8, 0.7 }, "ui")
 
-	local cred = new("Frame", { Name = "Credit", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -26, 1, -22) }, corners)
+	local cred = new("Frame", { Name = "Credit", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -16, 1, -12) }, corners)
 	local textCol = new("Frame", { Name = "Text", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromScale(0, 1) }, cred)
 	local credShade = { 1, 4, 0.5 }
-	local _, w1 = line(textCol, "MadeBy", 0, UDim2.new(0, 0, 0, 37.5 - (392 - 360.95)), { { "MADE BY", CONFIG.Cream, 0.4 } }, INTER, 6.5, 2.5, credShade, "ui")
-	local _, w2 = line(textCol, "Quartz", 0, UDim2.new(0, 0, 0, 37.5 - (392 - 373.7)), { { "QUARTZ", CONFIG.Cream } }, OSWALD, 15, 3, credShade, "ui")
-	local _, w3 = line(textCol, "Interactive", 0, UDim2.new(0, 0, 0, 37.5 - (392 - 386)), { { "INTERACTIVE", CONFIG.Cream } }, INTER, 5.6, 2.9, credShade, "ui")
+	local _, w1 = line(textCol, "MadeBy", 0, UDim2.new(0, 0, 0, 5), { { "MADE BY", CONFIG.Cream, 0.4 } }, INTER, 6.7, 2.5, credShade, "ui")
+	local _, w2 = line(textCol, "Quartz", 0, UDim2.new(0, 0, 0, 17), { { "QUARTZ", CONFIG.Cream } }, OSWALD, 15, 3, credShade, "ui")
+	local _, w3 = line(textCol, "Interactive", 0, UDim2.new(0, 0, 0, 31), { { "INTERACTIVE", CONFIG.Cream } }, INTER, 5.8, 2.9, credShade, "ui")
 	local textW = math.max(w1, w2, w3)
 	textCol.Size = UDim2.new(0, textW, 1, 0)
 	cred.Size = UDim2.fromOffset(37.5 + 9 + textW, 37.5)
@@ -1179,19 +1197,24 @@ local function run()
 		back:Destroy()
 		front:Destroy()
 		task.wait(0.2)
-		local out = tween(black, 0.7, { BackgroundTransparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
-		out.Completed:Wait()
-		top:Destroy()
-		running = false
+		tween(black, 0.7, { BackgroundTransparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
+		task.delay(0.75, function()
+			top:Destroy()
+			running = false
+		end)
 	end
 
 	local paused = false
 	local elapsed = 0
 	if SHOW_TUNER then
-		runTuner(back, { stage, corners }, function()
-			paused = not paused
-			return paused
-		end)
+		runTuner(back, { stage, corners }, {
+			toggle = function()
+				paused = not paused
+			end,
+			paused = function()
+				return paused
+			end,
+		})
 	end
 	local conn
 	conn = RunService.Heartbeat:Connect(function(dt)
