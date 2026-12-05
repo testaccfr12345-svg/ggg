@@ -436,7 +436,7 @@ do
 		end)
 	end
 	spacedLine("Quartz", "QUARTZ", Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold), 24, 4.4, 14.5, 0)
-	spacedLine("Interactive", "INTERACTIVE", Font.new("rbxassetid://12187365364", Enum.FontWeight.Bold), 7.6, 4, 32.5, 0.2)
+	spacedLine("Interactive", "INTERACTIVE", Font.new("rbxassetid://12187365364", Enum.FontWeight.Bold), 9.6, 3, 32, 0.2)
 end
 K.setBuilding(subG)
 local nav = frame(subFirst, { Name = "MenuPanel", Position = UDim2.new(0.5, -552, 0, 84), Size = UDim2.fromOffset(264, 576), BackgroundTransparency = PANEL_T, BackgroundColor3 = C.panel })
