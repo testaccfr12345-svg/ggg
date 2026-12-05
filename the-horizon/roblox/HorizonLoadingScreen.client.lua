@@ -171,7 +171,6 @@ local function runTuner(gui, targets, ctl)
 	}, tunerGui)
 	round(panel, 8)
 	make("UIStroke", { Color = T_ACCENT, Thickness = 1, Transparency = 0.4 }, panel)
-	make("UIScale", { Scale = 1.35 }, panel)
 
 	local function label(parent, text, x, y, w, h, size)
 		return make("TextLabel", {
@@ -272,6 +271,7 @@ local function runTuner(gui, targets, ctl)
 		Bar = "Loading bar",
 		Label = "Loading text",
 		Beta = "Beta tag",
+		Square = "Yellow square",
 		BetaText = "Beta text",
 		Version = "Version text",
 		Credit = "Credit",
@@ -655,16 +655,36 @@ local function runTuner(gui, targets, ctl)
 		return table.concat(lines, "\n")
 	end
 
+	local function pickable(o)
+		if not o:IsA("GuiObject") or not o.Visible or o:GetAttribute("Char") then
+			return false
+		end
+		if o.Name == "Fireflies" or o:FindFirstAncestor("Fireflies") then
+			return false
+		end
+		local screen = gui.AbsoluteSize
+		return o.AbsoluteSize.X < screen.X * 0.8 or o.AbsoluteSize.Y < screen.Y * 0.8
+	end
+
 	local function pickAt(pos)
-		for _, o in ipairs(playerGui:GetGuiObjectsAtPosition(pos.X, pos.Y)) do
-			if o:IsDescendantOf(targets[1]) or o:IsDescendantOf(targets[2]) then
-				if o:GetAttribute("Char") then
-					return o.Parent
+		local best, bestScore = nil, math.huge
+		for _, root in ipairs(targets) do
+			for _, o in ipairs(root:GetDescendants()) do
+				if pickable(o) then
+					local p, sz = o.AbsolutePosition, o.AbsoluteSize
+					local dx = math.max(p.X - pos.X, 0, pos.X - (p.X + sz.X))
+					local dy = math.max(p.Y - pos.Y, 0, pos.Y - (p.Y + sz.Y))
+					local dist = math.sqrt(dx * dx + dy * dy)
+					if dist <= 28 then
+						local score = dist * 1000 + sz.X * sz.Y / 1000
+						if score < bestScore then
+							best, bestScore = o, score
+						end
+					end
 				end
-				return o
 			end
 		end
-		return nil
+		return best
 	end
 
 	local dragging = nil
@@ -1145,6 +1165,7 @@ local function run()
 		Size = UDim2.fromOffset(200, verH),
 	}, corners)
 	local square = new("Frame", {
+		Name = "Square",
 		AnchorPoint = Vector2.new(0, 0.5),
 		Position = UDim2.new(0, 0, 0.5, 0),
 		Size = UDim2.fromOffset(7, 7),
