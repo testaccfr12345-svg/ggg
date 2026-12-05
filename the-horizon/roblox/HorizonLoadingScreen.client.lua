@@ -474,7 +474,6 @@ local function run()
 	end)
 end
 
-task.spawn(run)
 
 if SHOW_TEST_BUTTONS then
 	task.spawn(function()
