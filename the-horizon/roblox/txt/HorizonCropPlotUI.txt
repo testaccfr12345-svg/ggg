@@ -120,24 +120,32 @@ local gui = new("ScreenGui", {
 local host = playerGui:WaitForChild("HorizonInventoryUI"):WaitForChild("Station")
 local changed = new("BindableEvent", { Name = "Changed" }, gui)
 
+local PANEL_H = 470
 local panel = new("Frame", {
 	Name = "CropPlotPanel",
 	Size = UDim2.fromOffset(463, 563),
+	BackgroundTransparency = 1,
+	BorderSizePixel = 0,
+	Visible = false,
+}, gui)
+local background = new("Frame", {
+	Name = "Background",
+	Size = UDim2.new(1, 0, 0, PANEL_H),
 	BackgroundColor3 = CONFIG.PanelColor,
 	BackgroundTransparency = CONFIG.PanelTransparency,
 	BorderSizePixel = 0,
 	Active = true,
-	Visible = false,
-}, gui)
-corner(panel, 14)
+	ZIndex = 0,
+}, panel)
+corner(background, 14)
 
 text(panel, { Name = "CropPlotTitle", Position = UDim2.fromOffset(20, 11), Size = UDim2.fromOffset(300, 32), Text = CONFIG.PlotTitle, TextSize = 42 / CONFIG.FontScale })
 local status = text(panel, {
 	Name = "CropStatus",
 	AnchorPoint = Vector2.new(0.5, 0),
-	Position = UDim2.new(0.5, 0, 0, 389),
-	Size = UDim2.new(1, -40, 0, 32),
-	TextSize = 40 / CONFIG.FontScale,
+	Position = UDim2.new(0.5, 0, 0, 316),
+	Size = UDim2.new(1, -40, 0, 26),
+	TextSize = 30 / CONFIG.FontScale,
 	TextColor3 = CONFIG.Accent,
 	TextXAlignment = Enum.TextXAlignment.Center,
 	Visible = false,
@@ -172,22 +180,22 @@ for _, rotation in ipairs({ 45, -45 }) do
 	corner(line, 2)
 end
 
-local STATS_Y = 292
+local STATS_Y = 264
 local function makeStat(name, label, position)
-	local frame = new("Frame", { Name = name, Position = position, Size = UDim2.new(0.5, -31, 0, 40), BackgroundTransparency = 1 }, panel)
+	local frame = new("Frame", { Name = name, Position = position, Size = UDim2.new(0.5, -31, 0, 34), BackgroundTransparency = 1 }, panel)
 	local hasIcon = CONFIG.Icons[name] ~= ""
 	new("ImageLabel", {
 		Name = "Icon",
 		Position = UDim2.fromOffset(0, 3),
-		Size = UDim2.fromOffset(22, 22),
+		Size = UDim2.fromOffset(18, 18),
 		BackgroundTransparency = 1,
 		Image = CONFIG.Icons[name],
 		ImageColor3 = CONFIG.Text,
 		Visible = hasIcon,
 	}, frame)
-	text(frame, { Name = "Label", Position = UDim2.fromOffset(hasIcon and 28 or 0, 0), Size = UDim2.fromOffset(120, 28), Text = label, TextSize = 26 / CONFIG.FontScale, TextTransparency = 0.25 })
-	local value = text(frame, { Name = "Value", AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(100, 28), TextSize = 26 / CONFIG.FontScale, TextXAlignment = Enum.TextXAlignment.Right })
-	local track = new("Frame", { Name = "Track", Position = UDim2.fromOffset(0, 36), Size = UDim2.new(1, 0, 0, 4), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.55, BorderSizePixel = 0 }, frame)
+	text(frame, { Name = "Label", Position = UDim2.fromOffset(hasIcon and 23 or 0, 0), Size = UDim2.fromOffset(120, 24), Text = label, TextSize = 22 / CONFIG.FontScale, TextTransparency = 0.25 })
+	local value = text(frame, { Name = "Value", AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(100, 24), TextSize = 22 / CONFIG.FontScale, TextXAlignment = Enum.TextXAlignment.Right })
+	local track = new("Frame", { Name = "Track", Position = UDim2.fromOffset(0, 30), Size = UDim2.new(1, 0, 0, 3), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.55, BorderSizePixel = 0 }, frame)
 	new("UICorner", { CornerRadius = UDim.new(1, 0) }, track)
 	local fill = new("Frame", { Name = "Fill", Size = UDim2.fromScale(0, 1), BackgroundColor3 = CONFIG.Text, BorderSizePixel = 0 }, track)
 	new("UICorner", { CornerRadius = UDim.new(1, 0) }, fill)
@@ -200,7 +208,7 @@ local stats = {
 
 text(panel, {
 	AnchorPoint = Vector2.new(0.5, 1),
-	Position = UDim2.new(0.5, 0, 0, 477),
+	Position = UDim2.new(0.5, 0, 0, PANEL_H - 20 - 52 - 12),
 	Size = UDim2.new(1, -40, 0, 44),
 	Text = "Needs seeds, fertilizer and water.",
 	TextSize = 28 / CONFIG.FontScale,
@@ -210,7 +218,7 @@ text(panel, {
 	TextYAlignment = Enum.TextYAlignment.Bottom,
 })
 
-local BUTTON_Y = 563 - 20 - 52
+local BUTTON_Y = PANEL_H - 20 - 52
 local waterButton = button(panel, {
 	Name = "AddWater",
 	Position = UDim2.fromOffset(20, BUTTON_Y),
@@ -344,7 +352,7 @@ local function open(kind)
 		Size = plot.Size,
 		Items = encode(),
 		GridY = 92,
-		GridH = 280 - 92,
+		GridH = STATS_Y - 8 - 92,
 		Changed = changed,
 		Hint = "seeds to put them in",
 		Put = CONFIG.PlotItems,
