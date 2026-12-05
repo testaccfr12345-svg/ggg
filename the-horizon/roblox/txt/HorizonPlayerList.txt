@@ -1,0 +1,675 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
+local StarterGui = game:GetService("StarterGui")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+for _, name in ipairs({ "HorizonPlayerList", "HorizonPlayerListPopup", "HorizonPlayerListNotify" }) do
+	local old = playerGui:FindFirstChild(name)
+	if old then
+		old:Destroy()
+	end
+end
+
+local SHOW_TEST_PLAYERS = true
+
+local CONFIG = {
+	Cream = Color3.fromRGB(237, 232, 220),
+	Accent = Color3.fromRGB(233, 185, 73),
+	Red = Color3.fromRGB(196, 85, 63),
+	Panel = Color3.fromRGB(16, 21, 19),
+	Card = Color3.fromRGB(16, 21, 19),
+	Topbar = Color3.fromRGB(17, 18, 22),
+	Font = Enum.Font.PatrickHand,
+	FontScale = 1.354,
+	HoldTime = 1,
+	Icons = {
+		Players = "rbxassetid://114433010356989",
+		Kick = "rbxassetid://78651065260272",
+		Crown = "rbxassetid://97042884021002",
+		Check = "rbxassetid://139970393039228",
+	},
+	TestOwner = true,
+	TestPlayers = {
+		{ UserId = 156, Name = "builderman", DisplayName = "Milo" },
+		{ UserId = 261, Name = "shedletsky", DisplayName = "Sam" },
+		{ UserId = 1, Name = "Roblox", DisplayName = "Nova" },
+	},
+}
+
+local PlayerListHooks = {}
+
+function PlayerListHooks.GetOwnerUserId()
+	local owner = workspace:GetAttribute("WorldOwner")
+	if type(owner) == "number" then
+		return owner
+	end
+	if SHOW_TEST_PLAYERS and CONFIG.TestOwner then
+		return player.UserId
+	end
+	return nil
+end
+
+function PlayerListHooks.KickPlayer(userId) end
+
+pcall(function()
+	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)
+end)
+
+local function new(className, props, parent)
+	local object = Instance.new(className)
+	for key, value in pairs(props) do
+		object[key] = value
+	end
+	if parent then
+		object.Parent = parent
+	end
+	return object
+end
+
+local function round(object, radius)
+	return new("UICorner", { CornerRadius = radius or UDim.new(1, 0) }, object)
+end
+
+local function label(parent, props)
+	props.BackgroundTransparency = 1
+	props.Font = CONFIG.Font
+	props.TextColor3 = props.TextColor3 or CONFIG.Cream
+	props.TextXAlignment = props.TextXAlignment or Enum.TextXAlignment.Left
+	props.TextSize = math.floor(props.TextSize * CONFIG.FontScale + 0.5)
+	return new("TextLabel", props, parent)
+end
+
+local function tween(object, time, props, style, direction)
+	local t = TweenService:Create(object, TweenInfo.new(time, style or Enum.EasingStyle.Sine, direction or Enum.EasingDirection.Out), props)
+	t:Play()
+	return t
+end
+
+local gui = new("ScreenGui", {
+	Name = "HorizonPlayerList",
+	ResetOnSpawn = false,
+	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+	DisplayOrder = 25,
+}, playerGui)
+pcall(function()
+	gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+end)
+pcall(function()
+	gui.ClipToDeviceSafeArea = false
+end)
+
+local pill = new("TextButton", {
+	Name = "PlayersButton",
+	Text = "",
+	AutoButtonColor = false,
+	Size = UDim2.fromOffset(0, 44),
+	AutomaticSize = Enum.AutomaticSize.X,
+	BackgroundColor3 = CONFIG.Topbar,
+	BackgroundTransparency = 0.08,
+	BorderSizePixel = 0,
+}, gui)
+round(pill)
+new("UIPadding", { PaddingLeft = UDim.new(0, 14), PaddingRight = UDim.new(0, 17) }, pill)
+new("UIListLayout", {
+	FillDirection = Enum.FillDirection.Horizontal,
+	VerticalAlignment = Enum.VerticalAlignment.Center,
+	SortOrder = Enum.SortOrder.LayoutOrder,
+	Padding = UDim.new(0, 9),
+}, pill)
+new("ImageLabel", {
+	Name = "Icon",
+	LayoutOrder = 1,
+	Size = UDim2.fromOffset(24, 24),
+	BackgroundTransparency = 1,
+	Image = CONFIG.Icons.Players,
+	ImageColor3 = CONFIG.Cream,
+	ScaleType = Enum.ScaleType.Fit,
+	ZIndex = 2,
+}, pill)
+local pillCount = label(pill, { Name = "Count", LayoutOrder = 2, Size = UDim2.fromOffset(0, 30), AutomaticSize = Enum.AutomaticSize.X, Text = "1", TextSize = 24 / CONFIG.FontScale, ZIndex = 2 })
+
+local drop = new("Frame", {
+	Name = "List",
+	Size = UDim2.fromOffset(250, 0),
+	AutomaticSize = Enum.AutomaticSize.Y,
+	BackgroundColor3 = CONFIG.Panel,
+	BackgroundTransparency = 1,
+	BorderSizePixel = 0,
+	Visible = false,
+}, gui)
+round(drop, UDim.new(0, 14))
+new("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10), PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 8) }, drop)
+new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 0) }, drop)
+local dropScale = new("UIScale", {}, drop)
+local header = new("Frame", { Name = "Header", LayoutOrder = 1, Size = UDim2.new(1, 0, 0, 28), BackgroundTransparency = 1 }, drop)
+new("ImageLabel", {
+	Name = "Icon",
+	AnchorPoint = Vector2.new(0, 0.5),
+	Position = UDim2.new(0, 4, 0.5, 0),
+	Size = UDim2.fromOffset(18, 18),
+	BackgroundTransparency = 1,
+	Image = CONFIG.Icons.Players,
+	ImageColor3 = CONFIG.Cream,
+	ImageTransparency = 1,
+}, header)
+label(header, { Name = "Title", Position = UDim2.fromOffset(29, 0), Size = UDim2.new(1, -100, 1, 0), Text = "Players", TextSize = 20, TextTransparency = 1 })
+local headerCount = label(header, { Name = "Count", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -4, 0, 0), Size = UDim2.fromOffset(80, 28), Text = "", TextSize = 18, TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Right })
+local divider = new("Frame", { Name = "Divider", LayoutOrder = 2, Size = UDim2.new(1, 0, 0, 13), BackgroundTransparency = 1 }, drop)
+new("Frame", { Name = "Line", Position = UDim2.fromOffset(2, 8), Size = UDim2.new(1, -4, 0, 1), BackgroundColor3 = CONFIG.Cream, BackgroundTransparency = 1, BorderSizePixel = 0 }, divider)
+local rowsHolder = new("Frame", { Name = "Rows", LayoutOrder = 3, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 }, drop)
+new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder }, rowsHolder)
+
+local state = { Open = false, Rows = {}, Fakes = {}, Headshots = {}, Token = 0 }
+
+local FADE_PROPS = {
+	Frame = { "BackgroundTransparency" },
+	TextLabel = { "TextTransparency", "BackgroundTransparency" },
+	TextButton = { "TextTransparency", "BackgroundTransparency" },
+	ImageLabel = { "ImageTransparency", "BackgroundTransparency" },
+	ImageButton = { "ImageTransparency", "BackgroundTransparency" },
+	UIStroke = { "Transparency" },
+}
+local function remember(object, look)
+	for key, value in pairs(look) do
+		object:SetAttribute("Base" .. key, value)
+	end
+end
+local function fadeTree(root, on, time)
+	local list = root:GetDescendants()
+	table.insert(list, root)
+	for _, object in ipairs(list) do
+		local props = FADE_PROPS[object.ClassName]
+		if props then
+			local goal = {}
+			for _, prop in ipairs(props) do
+				local base = object:GetAttribute("Base" .. prop)
+				if base ~= nil then
+					goal[prop] = on and base or 1
+				end
+			end
+			if next(goal) then
+				if time > 0 then
+					tween(object, time, goal)
+				else
+					for key, value in pairs(goal) do
+						object[key] = value
+					end
+				end
+			end
+		end
+	end
+end
+
+remember(drop, { BackgroundTransparency = 0.1 })
+remember(header:FindFirstChild("Icon"), { ImageTransparency = 0 })
+remember(header:FindFirstChild("Title"), { TextTransparency = 0 })
+remember(headerCount, { TextTransparency = 0.45 })
+remember(divider:FindFirstChild("Line"), { BackgroundTransparency = 0.9 })
+
+local function headshot(userId, image)
+	local cached = state.Headshots[userId]
+	if cached then
+		image.Image = cached
+		return
+	end
+	task.spawn(function()
+		local ok, content = pcall(function()
+			return Players:GetUserThumbnailAsync(userId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
+		end)
+		if ok and content then
+			state.Headshots[userId] = content
+			if image.Parent then
+				image.Image = content
+			end
+		end
+	end)
+end
+
+local function everyone()
+	local list = {}
+	for _, p in ipairs(Players:GetPlayers()) do
+		table.insert(list, { UserId = p.UserId, Name = p.Name, DisplayName = p.DisplayName, Player = p })
+	end
+	for _, fake in ipairs(state.Fakes) do
+		table.insert(list, fake)
+	end
+	return list
+end
+
+local popup
+
+local function makeRow(entry, order, ownerId, iAmOwner)
+	local me = entry.UserId == player.UserId and entry.Player == player
+	local row = new("Frame", { Name = "Row" .. entry.UserId, LayoutOrder = order, Size = UDim2.new(1, 0, 0, 46), BackgroundTransparency = 1 }, rowsHolder)
+	local glow = new("Frame", { Name = "Glow", Size = UDim2.fromScale(1, 1), BackgroundColor3 = CONFIG.Cream, BackgroundTransparency = 1, BorderSizePixel = 0, Visible = me }, row)
+	round(glow, UDim.new(0, 9))
+	new("UIGradient", {
+		Rotation = -90,
+		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.86), NumberSequenceKeypoint.new(0.85, 1), NumberSequenceKeypoint.new(1, 1) }),
+	}, glow)
+	remember(glow, { BackgroundTransparency = 0 })
+	local avatar = new("ImageLabel", {
+		Name = "Avatar",
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 6, 0.5, 0),
+		Size = UDim2.fromOffset(32, 32),
+		BackgroundColor3 = Color3.fromRGB(40, 46, 43),
+		BackgroundTransparency = 1,
+		ImageTransparency = 1,
+	}, row)
+	round(avatar)
+	local ring = new("UIStroke", { Color = CONFIG.Cream, Thickness = 1.5, Transparency = 1 }, avatar)
+	remember(avatar, { BackgroundTransparency = 0, ImageTransparency = 0 })
+	remember(ring, { Transparency = 0.78 })
+	headshot(entry.UserId, avatar)
+	local nameLine = new("Frame", { Name = "NameLine", Position = UDim2.fromOffset(48, 4), Size = UDim2.new(1, -130, 0, 24), BackgroundTransparency = 1 }, row)
+	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 5) }, nameLine)
+	local nameLabel = label(nameLine, { Name = "Name", LayoutOrder = 1, Size = UDim2.fromOffset(0, 24), AutomaticSize = Enum.AutomaticSize.X, Text = entry.DisplayName, TextSize = 20, TextTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd })
+	remember(nameLabel, { TextTransparency = 0 })
+	if ownerId and entry.UserId == ownerId then
+		local crown = new("ImageLabel", { Name = "Crown", LayoutOrder = 2, Size = UDim2.fromOffset(15, 15), BackgroundTransparency = 1, Image = CONFIG.Icons.Crown, ImageColor3 = CONFIG.Accent, ImageTransparency = 1 }, nameLine)
+		remember(crown, { ImageTransparency = 0 })
+	end
+	if me then
+		local tag = label(nameLine, { Name = "You", LayoutOrder = 3, Size = UDim2.fromOffset(0, 16), AutomaticSize = Enum.AutomaticSize.X, Text = "You", TextSize = 12, BackgroundTransparency = 1, TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Center })
+		tag.BackgroundColor3 = CONFIG.Cream
+		tag.BackgroundTransparency = 1
+		round(tag, UDim.new(0, 6))
+		new("UIPadding", { PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6) }, tag)
+		remember(tag, { TextTransparency = 0.15, BackgroundTransparency = 0.88 })
+	end
+	local userLabel = label(row, { Name = "Username", Position = UDim2.fromOffset(48, 26), Size = UDim2.new(1, -130, 0, 16), Text = "@" .. entry.Name, TextSize = 13, TextTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd })
+	remember(userLabel, { TextTransparency = 0.55 })
+	if iAmOwner and not me then
+		local kick = new("TextButton", {
+			Name = "Kick",
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.new(1, -6, 0.5, 0),
+			Size = UDim2.fromOffset(0, 30),
+			AutomaticSize = Enum.AutomaticSize.X,
+			BackgroundColor3 = CONFIG.Red,
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			AutoButtonColor = false,
+			Text = "",
+		}, row)
+		round(kick)
+		remember(kick, { BackgroundTransparency = 0.1 })
+		new("UIPadding", { PaddingLeft = UDim.new(0, 9), PaddingRight = UDim.new(0, 11) }, kick)
+		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 5) }, kick)
+		local kickIcon = new("ImageLabel", { Name = "Icon", LayoutOrder = 1, Size = UDim2.fromOffset(15, 15), BackgroundTransparency = 1, Image = CONFIG.Icons.Kick, ImageColor3 = CONFIG.Cream, ImageTransparency = 1 }, kick)
+		remember(kickIcon, { ImageTransparency = 0 })
+		local kickText = label(kick, { Name = "Label", LayoutOrder = 2, Size = UDim2.fromOffset(0, 24), AutomaticSize = Enum.AutomaticSize.X, Text = "Kick", TextSize = 17, TextTransparency = 1 })
+		remember(kickText, { TextTransparency = 0 })
+		kick.Activated:Connect(function()
+			if state.Open then
+				popup.Open(entry)
+			end
+		end)
+	end
+	return row
+end
+
+local function rebuild(time)
+	for _, row in pairs(state.Rows) do
+		row:Destroy()
+	end
+	table.clear(state.Rows)
+	local list = everyone()
+	local ownerId = PlayerListHooks.GetOwnerUserId()
+	local iAmOwner = ownerId == player.UserId
+	table.sort(list, function(a, b)
+		local ao, bo = a.UserId == ownerId and 0 or 1, b.UserId == ownerId and 0 or 1
+		if ao ~= bo then
+			return ao < bo
+		end
+		return string.lower(a.DisplayName) < string.lower(b.DisplayName)
+	end)
+	for index, entry in ipairs(list) do
+		state.Rows[entry] = makeRow(entry, index, ownerId, iAmOwner)
+	end
+	pillCount.Text = tostring(#list)
+	headerCount.Text = #list .. " / " .. Players.MaxPlayers
+	if state.Open then
+		fadeTree(rowsHolder, true, time or 0)
+	end
+end
+
+local function placeAll()
+	local x, y = 224, 12
+	for _, name in ipairs({ "HorizonSettingsGear", "HorizonPCSettingsGear" }) do
+		local gearGui = playerGui:FindFirstChild(name)
+		local gear = gearGui and gearGui:FindFirstChild("SettingsButton")
+		if gear and gear.AbsoluteSize.X > 0 and gearGui.Enabled then
+			local p = gear.AbsolutePosition - gui.AbsolutePosition
+			x, y = p.X + gear.AbsoluteSize.X + 8, p.Y
+		end
+	end
+	if x == 224 then
+		pcall(function()
+			local free = GuiService.TopbarInset.Min.X - gui.AbsolutePosition.X
+			if free > 192 then
+				x = free + 52
+			end
+		end)
+	end
+	pill.Position = UDim2.fromOffset(x, y)
+	drop.Position = UDim2.fromOffset(x, y + 52)
+end
+gui:GetPropertyChangedSignal("AbsolutePosition"):Connect(placeAll)
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeAll)
+pcall(function()
+	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(placeAll)
+end)
+playerGui.ChildAdded:Connect(function(child)
+	if child.Name == "HorizonSettingsGear" or child.Name == "HorizonPCSettingsGear" then
+		task.delay(0.2, placeAll)
+	end
+end)
+
+local function setOpen(on)
+	if state.Open == on then
+		return
+	end
+	state.Open = on
+	state.Token += 1
+	local mine = state.Token
+	tween(pill, 0.12, { BackgroundColor3 = on and Color3.fromRGB(40, 42, 48) or CONFIG.Topbar })
+	if on then
+		rebuild(0)
+		fadeTree(drop, false, 0)
+		drop.Visible = true
+		dropScale.Scale = 0.96
+		tween(dropScale, 0.18, { Scale = 1 }, Enum.EasingStyle.Quint)
+		fadeTree(drop, true, 0.15)
+	else
+		tween(dropScale, 0.12, { Scale = 0.97 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		fadeTree(drop, false, 0.12)
+		task.delay(0.13, function()
+			if mine == state.Token and not state.Open then
+				drop.Visible = false
+			end
+		end)
+	end
+end
+
+pill.Activated:Connect(function()
+	setOpen(not state.Open)
+end)
+UserInputService.InputBegan:Connect(function(input)
+	if not state.Open or popup.IsOpen() then
+		return
+	end
+	if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then
+		return
+	end
+	local p = input.Position
+	for _, frame in ipairs({ drop, pill }) do
+		local a, s = frame.AbsolutePosition, frame.AbsoluteSize
+		if p.X >= a.X and p.X <= a.X + s.X and p.Y >= a.Y and p.Y <= a.Y + s.Y then
+			return
+		end
+	end
+	setOpen(false)
+end)
+
+local notify
+do
+	local notifyGui = new("ScreenGui", {
+		Name = "HorizonPlayerListNotify",
+		ResetOnSpawn = false,
+		IgnoreGuiInset = true,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+		DisplayOrder = 50,
+	}, playerGui)
+	pcall(function()
+		notifyGui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+	end)
+	pcall(function()
+		notifyGui.ClipToDeviceSafeArea = false
+	end)
+	local canvas = new("Frame", { Name = "Canvas", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(1280, 720), BackgroundTransparency = 1 }, notifyGui)
+	local canvasScale = new("UIScale", {}, canvas)
+	local function layout()
+		local vp = notifyGui.AbsoluteSize
+		if vp.X < 10 or vp.Y < 10 then
+			local cam = workspace.CurrentCamera
+			vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+		end
+		local sc = math.max(math.min(vp.Y / 720, vp.X / 1280), 0.2)
+		local top = math.max(0, math.min(GuiService:GetGuiInset().Y + 6 - 84 * sc, vp.Y - 690 * sc))
+		canvas.Position = UDim2.fromOffset(vp.X / 2, top + 360 * sc)
+		canvas.Size = UDim2.fromOffset(vp.X / sc, 720)
+		canvasScale.Scale = sc
+	end
+	notifyGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+	layout()
+	local REST = UDim2.new(0.5, 0, 0, 18)
+	local function at(dy)
+		return UDim2.new(0.5, 0, 0, 18 + dy)
+	end
+	local row = new("Frame", { Name = "Notification", AnchorPoint = Vector2.new(0.5, 0), Position = REST, Size = UDim2.fromOffset(0, 37.4), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1, Visible = false, ZIndex = 20 }, canvas)
+	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 10) }, row)
+	local icon = new("ImageLabel", { Name = "Icon", LayoutOrder = 1, Size = UDim2.fromOffset(40, 40), BackgroundTransparency = 1, Image = CONFIG.Icons.Check, ImageColor3 = Color3.new(1, 1, 1), ImageTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = 20 }, row)
+	local text = new("TextLabel", { Name = "Text", LayoutOrder = 2, Size = UDim2.fromOffset(0, 37.4), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1, Font = CONFIG.Font, TextSize = 45, TextColor3 = Color3.new(1, 1, 1), TextTransparency = 1, Text = "", ZIndex = 20 }, row)
+	local stroke = new("UIStroke", { Color = Color3.new(0, 0, 0), Thickness = 1.5, Transparency = 1 }, text)
+	local seq = 0
+	notify = function(message)
+		seq += 1
+		local my = seq
+		text.Text = message
+		row.Visible = true
+		row.Position = at(-28)
+		icon.ImageTransparency = 1
+		text.TextTransparency = 1
+		stroke.Transparency = 1
+		local info = TweenInfo.new(0.4, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+		TweenService:Create(row, info, { Position = REST }):Play()
+		TweenService:Create(icon, info, { ImageTransparency = 0 }):Play()
+		TweenService:Create(text, info, { TextTransparency = 0 }):Play()
+		TweenService:Create(stroke, info, { Transparency = 0.4 }):Play()
+		task.delay(2.4, function()
+			if my ~= seq then
+				return
+			end
+			local out = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+			local last = TweenService:Create(row, out, { Position = at(-14) })
+			last.Completed:Connect(function(playback)
+				if playback == Enum.PlaybackState.Completed and my == seq then
+					row.Visible = false
+				end
+			end)
+			TweenService:Create(icon, out, { ImageTransparency = 1 }):Play()
+			TweenService:Create(text, out, { TextTransparency = 1 }):Play()
+			TweenService:Create(stroke, out, { Transparency = 1 }):Play()
+			last:Play()
+		end)
+	end
+end
+
+do
+	local popGui = new("ScreenGui", {
+		Name = "HorizonPlayerListPopup",
+		ResetOnSpawn = false,
+		IgnoreGuiInset = true,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+		DisplayOrder = 40,
+		Enabled = false,
+	}, playerGui)
+	local dim = new("TextButton", { Name = "Dim", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(12, 11, 6), BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, Text = "" }, popGui)
+	remember(dim, { BackgroundTransparency = 0.55 })
+	local card = new("Frame", { Name = "KickCard", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(380, 246), BackgroundColor3 = CONFIG.Card, BackgroundTransparency = 1, BorderSizePixel = 0, Active = true }, popGui)
+	round(card, UDim.new(0, 14))
+	remember(card, { BackgroundTransparency = 0 })
+	local cardScale = new("UIScale", {}, card)
+	local fitScale = 1
+	local function fit()
+		local vp = popGui.AbsoluteSize
+		fitScale = math.clamp(math.min(vp.X / 896, vp.Y / 414), 0.6, 1.6)
+	end
+	popGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	fit()
+	local title = label(card, { Name = "Title", Position = UDim2.fromOffset(20, 12), Size = UDim2.fromOffset(280, 38), Text = "Kick player?", TextSize = 28, TextTransparency = 1 })
+	remember(title, { TextTransparency = 0 })
+	local close = new("TextButton", { Name = "Close", Position = UDim2.new(1, -48, 0, 16), Size = UDim2.fromOffset(32, 32), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, Text = "" }, card)
+	round(close)
+	remember(close, { BackgroundTransparency = 0.94 })
+	for _, rotation in ipairs({ 45, -45 }) do
+		local line = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(2, 14), Rotation = rotation, BackgroundColor3 = CONFIG.Cream, BackgroundTransparency = 1, BorderSizePixel = 0 }, close)
+		round(line, UDim.new(0, 1))
+		remember(line, { BackgroundTransparency = 0 })
+	end
+	local avatar = new("ImageLabel", { Name = "Avatar", Position = UDim2.fromOffset(20, 64), Size = UDim2.fromOffset(60, 60), BackgroundColor3 = Color3.fromRGB(40, 46, 43), BackgroundTransparency = 1, ImageTransparency = 1 }, card)
+	round(avatar)
+	local ring = new("UIStroke", { Color = CONFIG.Cream, Thickness = 1.5, Transparency = 1 }, avatar)
+	remember(avatar, { BackgroundTransparency = 0, ImageTransparency = 0 })
+	remember(ring, { Transparency = 0.78 })
+	local nameLabel = label(card, { Name = "Name", Position = UDim2.fromOffset(94, 70), Size = UDim2.fromOffset(260, 30), Text = "", TextSize = 26, TextTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd })
+	remember(nameLabel, { TextTransparency = 0 })
+	local userLabel = label(card, { Name = "Username", Position = UDim2.fromOffset(94, 100), Size = UDim2.fromOffset(260, 20), Text = "", TextSize = 15, TextTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd })
+	remember(userLabel, { TextTransparency = 0.5 })
+	local note = label(card, { Name = "Note", Position = UDim2.fromOffset(20, 140), Size = UDim2.fromOffset(340, 24), Text = "They leave your world but can join again later.", TextSize = 17, TextTransparency = 1, TextWrapped = true })
+	remember(note, { TextTransparency = 0.4 })
+	local cancel = new("TextButton", { Name = "Cancel", Position = UDim2.new(0, 20, 1, -62), Size = UDim2.new(0.5, -25, 0, 44), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, Text = "" }, card)
+	round(cancel, UDim.new(0, 12))
+	remember(cancel, { BackgroundTransparency = 0.92 })
+	local cancelText = label(cancel, { Name = "Label", Size = UDim2.fromScale(1, 1), Text = "Cancel", TextSize = 22, TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Center })
+	remember(cancelText, { TextTransparency = 0 })
+	local holdButton = new("TextButton", { Name = "HoldToKick", Position = UDim2.new(0.5, 5, 1, -62), Size = UDim2.new(0.5, -25, 0, 44), BackgroundColor3 = CONFIG.Red, BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, ClipsDescendants = true, Text = "" }, card)
+	round(holdButton, UDim.new(0, 12))
+	remember(holdButton, { BackgroundTransparency = 0 })
+	local holdFill = new("Frame", { Name = "Fill", Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, BorderSizePixel = 0 }, holdButton)
+	round(holdFill, UDim.new(0, 12))
+	remember(holdFill, { BackgroundTransparency = 0.72 })
+	local holdContent = new("Frame", { Name = "Content", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(0, 30), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1, ZIndex = 2 }, holdButton)
+	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 7) }, holdContent)
+	local holdIcon = new("ImageLabel", { Name = "Icon", LayoutOrder = 1, Size = UDim2.fromOffset(18, 18), BackgroundTransparency = 1, Image = CONFIG.Icons.Kick, ImageColor3 = CONFIG.Cream, ImageTransparency = 1, ZIndex = 2 }, holdContent)
+	remember(holdIcon, { ImageTransparency = 0 })
+	local holdText = label(holdContent, { Name = "Label", LayoutOrder = 2, Size = UDim2.fromOffset(0, 30), AutomaticSize = Enum.AutomaticSize.X, Text = "Hold to kick", TextSize = 22, TextTransparency = 1, ZIndex = 2 })
+	remember(holdText, { TextTransparency = 0 })
+
+	local p = { Target = nil, Holding = nil, Tween = nil, Done = false, Token = 0 }
+	popup = {}
+	function popup.IsOpen()
+		return popGui.Enabled
+	end
+	local function hide()
+		p.Token += 1
+		local mine = p.Token
+		p.Holding = nil
+		if p.Tween then
+			p.Tween:Cancel()
+			p.Tween = nil
+		end
+		tween(cardScale, 0.15, { Scale = fitScale * 0.94 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		fadeTree(popGui, false, 0.15)
+		task.delay(0.16, function()
+			if mine == p.Token then
+				popGui.Enabled = false
+			end
+		end)
+	end
+	function popup.Open(entry)
+		p.Token += 1
+		p.Target = entry
+		p.Done = false
+		p.Holding = nil
+		holdFill.Size = UDim2.fromScale(0, 1)
+		nameLabel.Text = entry.DisplayName
+		userLabel.Text = "@" .. entry.Name
+		avatar.Image = ""
+		headshot(entry.UserId, avatar)
+		fadeTree(popGui, false, 0)
+		popGui.Enabled = true
+		fit()
+		cardScale.Scale = fitScale * 0.96
+		tween(cardScale, 0.2, { Scale = fitScale }, Enum.EasingStyle.Quint)
+		fadeTree(popGui, true, 0.15)
+	end
+	local function kickNow()
+		local target = p.Target
+		if not target or p.Done then
+			return
+		end
+		p.Done = true
+		PlayerListHooks.KickPlayer(target.UserId)
+		for index, fake in ipairs(state.Fakes) do
+			if fake == target then
+				table.remove(state.Fakes, index)
+				break
+			end
+		end
+		hide()
+		notify("Successfully kicked " .. target.DisplayName)
+		rebuild(0.15)
+	end
+	local function startHold(input)
+		if p.Done or p.Holding then
+			return
+		end
+		p.Holding = input
+		if p.Tween then
+			p.Tween:Cancel()
+		end
+		local left = (1 - holdFill.Size.X.Scale) * CONFIG.HoldTime
+		local t = TweenService:Create(holdFill, TweenInfo.new(left, Enum.EasingStyle.Linear), { Size = UDim2.fromScale(1, 1) })
+		t.Completed:Connect(function(playback)
+			if playback == Enum.PlaybackState.Completed and p.Holding == input then
+				p.Holding = nil
+				kickNow()
+			end
+		end)
+		p.Tween = t
+		t:Play()
+	end
+	local function stopHold(input)
+		if p.Holding ~= input or p.Done then
+			return
+		end
+		p.Holding = nil
+		if p.Tween then
+			p.Tween:Cancel()
+		end
+		local back = math.max(0.12, holdFill.Size.X.Scale * 0.35)
+		p.Tween = TweenService:Create(holdFill, TweenInfo.new(back, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { Size = UDim2.fromScale(0, 1) })
+		p.Tween:Play()
+	end
+	holdButton.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			startHold(input)
+		end
+	end)
+	holdButton.InputEnded:Connect(stopHold)
+	holdButton.MouseLeave:Connect(function()
+		if p.Holding then
+			stopHold(p.Holding)
+		end
+	end)
+	UserInputService.InputEnded:Connect(stopHold)
+	cancel.Activated:Connect(hide)
+	close.Activated:Connect(hide)
+end
+
+Players.PlayerAdded:Connect(function()
+	rebuild(0.15)
+end)
+Players.PlayerRemoving:Connect(function()
+	task.defer(function()
+		rebuild(0.15)
+	end)
+end)
+
+if SHOW_TEST_PLAYERS then
+	for _, fake in ipairs(CONFIG.TestPlayers) do
+		table.insert(state.Fakes, { UserId = fake.UserId, Name = fake.Name, DisplayName = fake.DisplayName })
+	end
+end
+
+rebuild(0)
+fadeTree(drop, false, 0)
+placeAll()
+task.delay(1, placeAll)
