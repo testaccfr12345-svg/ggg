@@ -343,8 +343,8 @@ do
 	end
 	frame(upd, { Name = "Divider", Position = UDim2.fromOffset(20, 103 + n * 28), Size = UDim2.fromOffset(380, 1), BackgroundTransparency = 0.9, BackgroundColor3 = C.text })
 	local foot = frame(upd, { Name = "Footer", Position = UDim2.fromOffset(20, 118 + n * 28), Size = UDim2.fromOffset(380, 48) })
-	ui.discord = button(foot, { name = "DiscordButton", size = UDim2.fromOffset(48, 48), r = 10, bgT = 0.93, strokeT = 0.86 })
-	icon(ui.discord, "discord", 28, C.text, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
+	ui.report = button(foot, { name = "ReportButton", size = UDim2.fromOffset(48, 48), r = 10, bgT = 0.93, strokeT = 0.86 })
+	icon(ui.report, "report", 28, C.text, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
 	text(foot, SETTINGS.Version, 26, { Name = "Version", Position = UDim2.fromOffset(62, 1.8), Size = UDim2.new(1, -62, 0, 26) })
 	text(foot, SETTINGS.VersionNote, 22, { Name = "VersionNote", Position = UDim2.fromOffset(62, 22.6), Size = UDim2.new(1, -62, 0, 22), TextTransparency = 0.3 })
 end
@@ -368,11 +368,50 @@ do
 		markSpaced(text(b, spaced(label, 0), 32, { Name = "Label", Position = UDim2.fromOffset(59, 12), Size = UDim2.new(1, -79, 0, 32), TextColor3 = fg, RichText = true }), label, 0)
 		return b
 	end
-	ui.play = menuButton(1, "play", "Play", true)
-	ui.genetics = menuButton(2, "dna", "Genetics")
-	ui.settings = menuButton(3, "settings", "Settings")
-	ui.report = menuButton(4, "report", "Report")
-	ui.support = menuButton(5, "heart", "Support us")
+	ui.play = menuButton(3, "play", "Play", true)
+	local function halfButton(order, x, y, iconName, label)
+		local b = button(stack, {
+			name = label .. "Button",
+			pos = UDim2.fromOffset(x, y),
+			size = UDim2.fromOffset(166, 56),
+			order = order,
+			bg = C.panel,
+			bgT = PANEL_T,
+			stroke = C.text,
+			strokeT = 0.86,
+			thick = 1,
+		})
+		local tw = textWidth(label, 30)
+		local x0 = math.floor((166 - (28 + 9 + tw)) / 2 + 0.5)
+		icon(b, iconName, 28, C.text, { Name = "Icon", AnchorPoint = V2(0, 0.5), Position = UDim2.fromOffset(x0, 28) })
+		markSpaced(text(b, spaced(label, 0), 30, { Name = "Label", Position = UDim2.fromOffset(x0 + 37, 13), Size = UDim2.fromOffset(tw + 4, 30), RichText = true }), label, 0)
+		return b
+	end
+	ui.genetics = halfButton(4, 5, 188, "dna", "Genetics")
+	ui.shop = halfButton(5, 179, 188, "robux", "Shop")
+	ui.settings = halfButton(6, 5, 254, "settings", "Settings")
+	ui.support = halfButton(7, 179, 254, "heart", "Support")
+	local credit = frame(mainSecond, { Name = "Credit", AnchorPoint = V2(1, 0), Position = UDim2.new(1, -MARGIN, 0, 36), Size = UDim2.fromOffset(0, 40) })
+	new("ImageLabel", { Parent = credit, Name = "Tile", Size = UDim2.fromOffset(40, 40), BackgroundTransparency = 1, Image = "rbxassetid://85501549769861", ScaleType = Enum.ScaleType.Fit })
+	local function spacedLine(name, str, font, size, spacing, cy, transp)
+		local row = frame(credit, { Name = name, Position = UDim2.fromOffset(50, cy - size / 2), Size = UDim2.fromOffset(0, size) })
+		local params = Instance.new("GetTextBoundsParams")
+		params.Font = font
+		params.Size = size
+		params.Width = 4000
+		local x = 0
+		for ch in string.gmatch(str, ".") do
+			params.Text = ch
+			local w = TextService:GetTextBoundsAsync(params).X
+			new("TextLabel", { Parent = row, BackgroundTransparency = 1, Position = UDim2.fromOffset(x, 0), Size = UDim2.fromOffset(w + 2, size), FontFace = font, TextSize = size, Text = ch, TextColor3 = C.text, TextTransparency = transp, TextXAlignment = Enum.TextXAlignment.Left })
+			x += w + spacing
+		end
+		row.Size = UDim2.fromOffset(x, size)
+		return x
+	end
+	local w1 = spacedLine("Quartz", "QUARTZ", Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold), 24, 4.4, 14.5, 0)
+	local w2 = spacedLine("Interactive", "INTERACTIVE", Font.new("rbxassetid://12187365364", Enum.FontWeight.Bold), 7, 4, 32.5, 0.25)
+	credit.Size = UDim2.fromOffset(50 + math.max(w1, w2), 40)
 end
 K.setBuilding(subG)
 local nav = frame(subFirst, { Name = "MenuPanel", Position = UDim2.new(0.5, -552, 0, 84), Size = UDim2.fromOffset(264, 576), BackgroundTransparency = PANEL_T, BackgroundColor3 = C.panel })
@@ -1654,8 +1693,8 @@ end)
 onClick(ui.settings, function()
 	go("settings")
 end)
-onClick(ui.discord, function()
-	openDialog("discord")
+onClick(ui.shop, function()
+	Notify("Shop coming soon", false)
 end)
 onClick(ui.back, function()
 	go("main")

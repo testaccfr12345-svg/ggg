@@ -424,3 +424,6 @@ All UI on the list is done (Map removed by user). User (2026-12-05): leave the r
 - User rejected: Animal Tracker, cosmetics (skins, crosshair, colours, VIP, pets, emotes), world backups, offline progress, rules, time control, start island, backpack/storage size, faster crafting, revive, teleport.
 - Gifting: YES (user) - any pass can be bought as a gift for a friend. Rejected: Genetics Bundle, Starter Bundle, World Copy, spin sales.
 - All IDs are 0 (not created in Roblox yet).
+
+## Lobby update (user approved design/lobby_final2.png, 2026-12-05)
+- handoff/Lobby/HorizonLobbyUI.client.txt: menu = Play full width (old slot 3, y 122) + 2x2 half buttons 166x56 (gap 8): Genetics / Shop, Settings / Support (icon 28 + label 30 centred together). Shop uses the robux icon for now (no bag icon uploaded) and shows Notify "Shop coming soon" (no shop page yet). Report moved into the update box footer where the Discord button was (same 48 button, report icon); Discord button + its click removed (user: could get the game banned). Small Quartz credit top-right (MARGIN, y 36): tile 85501549769861 40x40, QUARTZ Oswald Bold 24 spacing 4.4, INTERACTIVE Inter Bold 7 spacing 4 @0.25, no "MADE BY".
