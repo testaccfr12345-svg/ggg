@@ -646,30 +646,71 @@ end
 local function buildShop(K, sBox, P, textW)
 	local new, frame, text, round = K.new, K.frame, K.text, K.round
 	local V2, MID, C = K.V2, K.MID, K.C
-	local function pill(parent, str, ts, w, h, r, props)
-		props.Size = UDim2.fromOffset(w, h)
-		props.BackgroundTransparency = 0
-		props.BackgroundColor3 = C.accent
+	local GREEN = "9CCB86"
+	local function pill(parent, str, w, props)
+		props.Size = UDim2.fromOffset(w, 17)
+		props.BackgroundTransparency = 0.45
+		props.BackgroundColor3 = BLACK
 		local f = frame(parent, props)
-		round(f, r)
-		text(f, str, ts, { Size = UDim2.fromScale(1, 1), TextXAlignment = MID, TextColor3 = C.dark })
+		round(f, 5)
+		text(f, str, 15, { Size = UDim2.fromScale(1, 1), TextXAlignment = MID, TextColor3 = C.accent })
 		return f
 	end
-	local TAGS = { [10] = "POPULAR", [100] = "BEST VALUE" }
+	local function buy(parent, str, ts, props)
+		props.Parent = parent
+		props.Text = ""
+		props.AutoButtonColor = false
+		props.BackgroundColor3 = C.accent
+		props.BackgroundTransparency = 0
+		local b = new("TextButton", props)
+		round(b, 8)
+		text(b, str, ts, { Size = UDim2.fromScale(1, 1), TextXAlignment = MID, TextColor3 = C.dark })
+		return b
+	end
+	local function was(n, cost)
+		local full = n * P[1][2]
+		return '<font transparency="0.45"><s>R$ ' .. full .. '</s></font>  <font color="#' .. GREEN .. '">Save ' .. math.floor((1 - cost / full) * 100 + 0.5) .. "%</font>"
+	end
 	local shopBtns = {}
-	for i, pk in P do
-		local c = new("TextButton", { Parent = sBox, Name = "Pack" .. pk[1], Text = "", AutoButtonColor = false, Position = UDim2.fromOffset(25 + (i - 1) % 3 * 261, 96 + math.floor((i - 1) / 3) * 208), Size = UDim2.fromOffset(245, 185), BackgroundColor3 = WHITE, BackgroundTransparency = 0.95 })
-		round(c, 14)
-		K.addStroke(c, C.text, 0.9, 1)
-		local tag = TAGS[pk[1]]
-		if tag then
-			pill(c, tag, 20, math.ceil(textW(tag, 20)) + 24, 24, 12, { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, -12), ZIndex = 5 })
-			text(c, "Save " .. math.floor((1 - pk[2] / (pk[1] * P[1][2])) * 100 + 0.5) .. "%", 22, { Position = UDim2.fromOffset(0, 100.4), Size = UDim2.new(1, 0, 0, 22), TextXAlignment = MID, TextColor3 = hex("9CCB86") })
+	local best = P[#P]
+	local card = frame(sBox, { Name = "BestValue", Position = UDim2.fromOffset(16, 81), Size = UDim2.fromOffset(245, 354), BackgroundTransparency = 0.93, BackgroundColor3 = WHITE })
+	round(card, 12)
+	local cg = Instance.new("UIGradient")
+	cg.Rotation = 90
+	cg.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 0.6) })
+	cg.Parent = card
+	local bw = math.ceil(textW("BEST VALUE", 15)) + 16
+	pill(card, "BEST VALUE", bw, { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, 26) })
+	text(card, tostring(best[1]), 140, { Position = UDim2.fromOffset(0, 56), Size = UDim2.new(1, 0, 0, 140), TextXAlignment = MID })
+	text(card, "spins", 34, { Position = UDim2.fromOffset(0, 186), Size = UDim2.new(1, 0, 0, 34), TextXAlignment = MID })
+	text(card, was(best[1], best[2]), 22, { Position = UDim2.fromOffset(0, 222), Size = UDim2.new(1, 0, 0, 22), TextXAlignment = MID, RichText = true })
+	shopBtns[buy(card, "R$ " .. best[2], 32, { Name = "Buy", Position = UDim2.fromOffset(12, 295), Size = UDim2.fromOffset(222, 48) })] = best
+	for i = 1, #P - 1 do
+		local pk = P[i]
+		local popular = pk[1] == 10
+		local row = frame(sBox, { Name = "Pack" .. pk[1], Position = UDim2.fromOffset(276, 81 + (i - 1) * 73.6), Size = UDim2.fromOffset(300, 59.5), BackgroundTransparency = popular and 0.88 or 0.95, BackgroundColor3 = WHITE })
+		round(row, 10)
+		if popular then
+			local rg = Instance.new("UIGradient")
+			rg.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 0.5) })
+			rg.Parent = row
 		end
-		text(c, tostring(pk[1]), 80, { Position = UDim2.fromOffset(0, 4.9), Size = UDim2.new(1, 0, 0, 80), TextXAlignment = MID })
-		text(c, pk[1] == 1 and "SPIN" or "SPINS", 22, { Position = UDim2.fromOffset(0, 73.2), Size = UDim2.new(1, 0, 0, 22), TextXAlignment = MID, TextTransparency = 0.35 })
-		pill(c, "R$ " .. pk[2], 31, 150, 44, 10, { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, 127.3) })
-		shopBtns[c] = pk
+		local disc = pk[1] > 1
+		local top = disc and -6 or 4
+		local num = tostring(pk[1])
+		local nw = math.ceil(textW(num, 54))
+		text(row, num, 54, { Position = UDim2.fromOffset(18, top), Size = UDim2.fromOffset(nw + 4, 54) })
+		local word = pk[1] == 1 and "spin" or "spins"
+		local ww = math.ceil(textW(word, 36))
+		text(row, word, 36, { Position = UDim2.fromOffset(18 + nw + 6, top + 13.8), Size = UDim2.fromOffset(ww + 4, 36) })
+		if popular then
+			local pw = math.ceil(textW("POPULAR", 15)) + 16
+			pill(row, "POPULAR", pw, { AnchorPoint = V2(0, 0.5), Position = UDim2.fromOffset(18 + nw + 6 + ww + 10, 21) })
+		end
+		if disc then
+			text(row, was(pk[1], pk[2]), 20, { Position = UDim2.fromOffset(18, 38), Size = UDim2.fromOffset(170, 20), RichText = true })
+		end
+		shopBtns[buy(row, "R$ " .. pk[2], 27, { Name = "Buy", AnchorPoint = V2(0, 0.5), Position = UDim2.new(0, 187.5, 0.5, 0), Size = UDim2.fromOffset(102, 36.5) })] = pk
 	end
 	return shopBtns
 end
