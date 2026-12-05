@@ -323,8 +323,8 @@ do
 		Position = UDim2.fromOffset(MARGIN + textWidth(SETTINGS.GameName, 100) / 2, 78 + 96 + 8),
 		Size = UDim2.fromOffset(w1 + gap + w2, 34),
 	})
-	markSpaced(text(sub, spaced("Many islands", 1), 31, { Name = "Many", Position = UDim2.fromOffset(-30, -15), Size = UDim2.fromOffset(110, 34), TextColor3 = C.text, TextTransparency = 0.15, RichText = true }), "Many islands", 1)
-	markSpaced(text(sub, spaced("One horizon", 1), 31, { Name = "One", Position = UDim2.fromOffset(161, -14), Size = UDim2.fromOffset(104, 34), TextColor3 = C.accent, RichText = true }), "One horizon", 1)
+	markSpaced(text(sub, spaced("Many islands.", 1), 31, { Name = "Many", Position = UDim2.fromOffset(-30, -15), Size = UDim2.fromOffset(118, 34), TextColor3 = C.text, TextTransparency = 0.15, RichText = true }), "Many islands.", 1)
+	markSpaced(text(sub, spaced("One horizon.", 1), 31, { Name = "One", Position = UDim2.fromOffset(161, -14), Size = UDim2.fromOffset(112, 34), TextColor3 = C.accent, RichText = true }), "One horizon.", 1)
 end
 K.setBuilding(mainLateG)
 do
