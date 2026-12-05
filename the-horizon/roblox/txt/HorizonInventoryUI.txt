@@ -2134,6 +2134,14 @@ motion:station({
 		addItem(id, n)
 		afterItemsChanged()
 	end,
+	spend = function(id, n)
+		if countItem(id) < n then
+			return false
+		end
+		removeItem(id, n)
+		afterItemsChanged()
+		return true
+	end,
 	isOpen = function()
 		return isOpen
 	end,

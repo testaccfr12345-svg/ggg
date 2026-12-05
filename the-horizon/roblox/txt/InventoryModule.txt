@@ -2284,6 +2284,8 @@ function Motion:station(d)
 			motion:toast(a, b)
 		elseif cmd == "give" and type(a) == "string" and motion.ITEMS[a] then
 			d.give(a, b or 1)
+		elseif cmd == "spend" and type(a) == "string" then
+			fire("spent", a, d.spend(a, b or 1))
 		end
 	end)
 

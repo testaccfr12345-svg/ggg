@@ -1,0 +1,537 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+
+local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+local existing = playerGui:FindFirstChild("HorizonCropPlotUI")
+if existing then
+	existing:Destroy()
+end
+
+local SHOW_TEST_BUTTONS = true
+
+local CONFIG = {
+	Accent = Color3.fromRGB(233, 185, 73),
+	Text = Color3.fromRGB(237, 232, 220),
+	DarkText = Color3.fromRGB(27, 26, 20),
+	Coral = Color3.fromRGB(244, 164, 124),
+	Low = Color3.fromRGB(196, 85, 63),
+	PanelColor = Color3.fromRGB(16, 21, 19),
+	PanelTransparency = 0.32,
+	FontEnum = Enum.Font.PatrickHand,
+	FontScale = 1.354,
+	PlotSlots = 12,
+	DoubleTapTime = 0.35,
+	PlotTitle = "Crop Plot",
+	MaxWater = 200,
+	WaterItem = "cup_clean",
+	WaterPerCup = 50,
+	PlotItems = { seeds = true, fertilizer = true },
+	Icons = { Water = "", Fertilizer = "" },
+	TestWaterUse = 1,
+	TestFertilizerUse = 0.5,
+	TestFertilizerPerItem = 50,
+	TestCropTime = 20,
+	TestCrop = "carrot",
+}
+local FONT = Font.fromEnum(CONFIG.FontEnum)
+
+local ITEM_DEFS = {
+	seeds = { Name = "Seeds", Image = "" },
+	fertilizer = { Name = "Fertilizer", Image = "" },
+	carrot = { Name = "Carrot", Image = "" },
+}
+
+local plot = { Id = nil, Size = CONFIG.PlotSlots, Slots = {}, Water = 140, Fertilizer = 45, Grow = 0 }
+do
+	local start = { { "seeds", 3 }, { "fertilizer", 2 } }
+	for index, entry in ipairs(start) do
+		plot.Slots[index] = { id = entry[1], n = entry[2] }
+	end
+end
+local isOpen = false
+
+local CropHooks = {}
+
+function CropHooks.OpenPlot(plotId) end
+
+function CropHooks.MoveToPlot(slot, amount) end
+
+function CropHooks.TakeFromPlot(slot, amount) end
+
+function CropHooks.TakeAll() end
+
+function CropHooks.AddWater() end
+
+local function new(className, props, parent)
+	local object = Instance.new(className)
+	for key, value in pairs(props) do
+		object[key] = value
+	end
+	if parent then
+		object.Parent = parent
+	end
+	return object
+end
+
+local function corner(parent, radius)
+	return new("UICorner", { CornerRadius = UDim.new(0, radius) }, parent)
+end
+
+local function text(parent, props, className)
+	local label = new(className or "TextLabel", {
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		FontFace = FONT,
+		TextColor3 = CONFIG.Text,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Text = "",
+	}, parent)
+	for key, value in pairs(props) do
+		label[key] = value
+	end
+	label.TextSize = math.floor((props.TextSize or 18) * CONFIG.FontScale + 0.5)
+	return label
+end
+
+local function button(parent, props)
+	props.AutoButtonColor = false
+	return text(parent, props, "TextButton")
+end
+
+local function tween(object, duration, props, style, direction, done)
+	local t = TweenService:Create(object, TweenInfo.new(duration, style, direction), props)
+	if done then
+		t.Completed:Once(done)
+	end
+	t:Play()
+	return t
+end
+
+local gui = new("ScreenGui", {
+	Name = "HorizonCropPlotUI",
+	ResetOnSpawn = false,
+	IgnoreGuiInset = true,
+	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+	DisplayOrder = 11,
+}, playerGui)
+
+local host = playerGui:WaitForChild("HorizonInventoryUI"):WaitForChild("Station")
+local changed = new("BindableEvent", { Name = "Changed" }, gui)
+
+local panel = new("Frame", {
+	Name = "CropPlotPanel",
+	Size = UDim2.fromOffset(463, 563),
+	BackgroundColor3 = CONFIG.PanelColor,
+	BackgroundTransparency = CONFIG.PanelTransparency,
+	BorderSizePixel = 0,
+	Active = true,
+	Visible = false,
+}, gui)
+corner(panel, 14)
+
+text(panel, { Name = "CropPlotTitle", Position = UDim2.fromOffset(20, 11), Size = UDim2.fromOffset(300, 32), Text = CONFIG.PlotTitle, TextSize = 42 / CONFIG.FontScale })
+local status = text(panel, {
+	Name = "CropStatus",
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, 389),
+	Size = UDim2.new(1, -40, 0, 32),
+	TextSize = 40 / CONFIG.FontScale,
+	TextColor3 = CONFIG.Accent,
+	TextXAlignment = Enum.TextXAlignment.Center,
+	Visible = false,
+})
+text(panel, { Name = "ItemsLabel", Position = UDim2.fromOffset(20, 63), Size = UDim2.fromOffset(150, 24), Text = "Items", TextSize = 30 / CONFIG.FontScale, TextTransparency = 0.3 })
+local count = text(panel, {
+	AnchorPoint = Vector2.new(1, 0),
+	Position = UDim2.new(1, -21, 0, 63),
+	Size = UDim2.fromOffset(120, 24),
+	TextSize = 32 / CONFIG.FontScale,
+	TextTransparency = 0.3,
+	TextXAlignment = Enum.TextXAlignment.Right,
+})
+
+local closeButton = button(panel, {
+	Name = "Close",
+	Position = UDim2.new(1, -54, 0, 12),
+	Size = UDim2.fromOffset(41, 41),
+	BackgroundColor3 = Color3.new(1, 1, 1),
+	BackgroundTransparency = 0.93,
+})
+corner(closeButton, 18)
+for _, rotation in ipairs({ 45, -45 }) do
+	local line = new("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(3, 16),
+		Rotation = rotation,
+		BackgroundColor3 = CONFIG.Text,
+		BorderSizePixel = 0,
+	}, closeButton)
+	corner(line, 2)
+end
+
+local STATS_Y = 292
+local function makeStat(name, label, position)
+	local frame = new("Frame", { Name = name, Position = position, Size = UDim2.new(0.5, -31, 0, 40), BackgroundTransparency = 1 }, panel)
+	local hasIcon = CONFIG.Icons[name] ~= ""
+	new("ImageLabel", {
+		Name = "Icon",
+		Position = UDim2.fromOffset(0, 3),
+		Size = UDim2.fromOffset(22, 22),
+		BackgroundTransparency = 1,
+		Image = CONFIG.Icons[name],
+		ImageColor3 = CONFIG.Text,
+		Visible = hasIcon,
+	}, frame)
+	text(frame, { Name = "Label", Position = UDim2.fromOffset(hasIcon and 28 or 0, 0), Size = UDim2.fromOffset(120, 28), Text = label, TextSize = 26 / CONFIG.FontScale, TextTransparency = 0.25 })
+	local value = text(frame, { Name = "Value", AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(100, 28), TextSize = 26 / CONFIG.FontScale, TextXAlignment = Enum.TextXAlignment.Right })
+	local track = new("Frame", { Name = "Track", Position = UDim2.fromOffset(0, 36), Size = UDim2.new(1, 0, 0, 4), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.55, BorderSizePixel = 0 }, frame)
+	new("UICorner", { CornerRadius = UDim.new(1, 0) }, track)
+	local fill = new("Frame", { Name = "Fill", Size = UDim2.fromScale(0, 1), BackgroundColor3 = CONFIG.Text, BorderSizePixel = 0 }, track)
+	new("UICorner", { CornerRadius = UDim.new(1, 0) }, fill)
+	return { Value = value, Fill = fill, Shown = nil }
+end
+local stats = {
+	Water = makeStat("Water", "Water", UDim2.fromOffset(20, STATS_Y)),
+	Fertilizer = makeStat("Fertilizer", "Fertilizer", UDim2.new(0.5, 11, 0, STATS_Y)),
+}
+
+text(panel, {
+	AnchorPoint = Vector2.new(0.5, 1),
+	Position = UDim2.new(0.5, 0, 0, 477),
+	Size = UDim2.new(1, -40, 0, 44),
+	Text = "Needs seeds, fertilizer and water.",
+	TextSize = 28 / CONFIG.FontScale,
+	TextTransparency = 0.4,
+	TextWrapped = true,
+	TextXAlignment = Enum.TextXAlignment.Center,
+	TextYAlignment = Enum.TextYAlignment.Bottom,
+})
+
+local BUTTON_Y = 563 - 20 - 52
+local waterButton = button(panel, {
+	Name = "AddWater",
+	Position = UDim2.fromOffset(20, BUTTON_Y),
+	Size = UDim2.new(0.5, -26, 0, 52),
+	BackgroundColor3 = CONFIG.Accent,
+	BackgroundTransparency = 0,
+	TextColor3 = CONFIG.DarkText,
+	TextXAlignment = Enum.TextXAlignment.Center,
+	TextSize = 32,
+	Text = "Add water",
+})
+corner(waterButton, 12)
+local takeAllButton = button(panel, {
+	Name = "TakeAll",
+	Position = UDim2.new(0.5, 6, 0, BUTTON_Y),
+	Size = UDim2.new(0.5, -26, 0, 52),
+	BackgroundColor3 = CONFIG.Accent,
+	BackgroundTransparency = 0,
+	TextColor3 = CONFIG.DarkText,
+	TextXAlignment = Enum.TextXAlignment.Center,
+	TextSize = 32,
+	Text = "Take all",
+})
+corner(takeAllButton, 12)
+
+local function encode()
+	local out = {}
+	for index = 1, plot.Size do
+		local entry = plot.Slots[index]
+		if entry then
+			table.insert(out, { i = index, id = entry.id, n = entry.n, d = entry.d })
+		end
+	end
+	return out
+end
+
+local function amountOf(id)
+	local total = 0
+	for index = 1, plot.Size do
+		local entry = plot.Slots[index]
+		if entry and entry.id == id then
+			total += entry.n
+		end
+	end
+	return total
+end
+
+local statusShown = nil
+local statusTween = nil
+local function showStatus(on)
+	if statusShown == on then
+		return
+	end
+	statusShown = on
+	if statusTween then
+		statusTween:Cancel()
+		statusTween = nil
+	end
+	if not isOpen then
+		status.Visible = on
+		status.TextTransparency = on and 0 or 1
+		return
+	end
+	if on and not status.Visible then
+		status.TextTransparency = 1
+	end
+	status.Visible = true
+	local t = nil
+	t = tween(status, on and 0.15 or 0.12, { TextTransparency = on and 0 or 1 }, Enum.EasingStyle.Sine, on and Enum.EasingDirection.Out or Enum.EasingDirection.In, function(state)
+		if state == Enum.PlaybackState.Completed and statusTween == t and not statusShown then
+			status.Visible = false
+		end
+	end)
+	statusTween = t
+end
+
+local function paintStat(stat, value, max, label)
+	local whole = math.floor(math.clamp(value, 0, max) + 0.5)
+	if stat.Shown == whole then
+		return
+	end
+	stat.Shown = whole
+	stat.Value.Text = label(whole)
+	local f = whole / max
+	stat.Fill.BackgroundColor3 = f <= 0.1 and CONFIG.Low or f <= 0.3 and CONFIG.Accent or CONFIG.Text
+	tween(stat.Fill, 0.15, { Size = UDim2.fromScale(f, 1) }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+end
+
+local function refreshState()
+	paintStat(stats.Water, plot.Water, CONFIG.MaxWater, function(v)
+		return v .. "/" .. CONFIG.MaxWater
+	end)
+	paintStat(stats.Fertilizer, plot.Fertilizer, 100, function(v)
+		return v .. "%"
+	end)
+	local seeds = amountOf("seeds") > 0
+	showStatus(seeds)
+	if plot.Water <= 0 then
+		status.Text = "Needs water"
+		status.TextColor3 = CONFIG.Coral
+	elseif plot.Fertilizer <= 0 then
+		status.Text = "Needs fertilizer"
+		status.TextColor3 = CONFIG.Coral
+	else
+		status.Text = "Growing..."
+		status.TextColor3 = CONFIG.Accent
+	end
+end
+
+local function refresh()
+	local used = 0
+	for index = 1, plot.Size do
+		if plot.Slots[index] then
+			used += 1
+		end
+	end
+	count.Text = used .. " / " .. plot.Size
+	refreshState()
+end
+
+local testButtons = nil
+
+local function open(kind)
+	plot.Id = kind
+	refresh()
+	isOpen = true
+	CropHooks.OpenPlot(kind)
+	host:Fire("open", {
+		Panel = panel,
+		Home = gui,
+		Size = plot.Size,
+		Items = encode(),
+		GridY = 92,
+		GridH = 280 - 92,
+		Changed = changed,
+		Hint = "seeds to put them in",
+		Put = CONFIG.PlotItems,
+		Refuse = "Only seeds and fertilizer",
+		Full = "Crop plot is full",
+		DoubleTap = CONFIG.DoubleTapTime,
+		ItemDefs = ITEM_DEFS,
+	})
+end
+
+changed.Event:Connect(function(kind, a, b, c, d, e)
+	if kind == "items" then
+		table.clear(plot.Slots)
+		for _, entry in ipairs(a) do
+			plot.Slots[entry.i] = { id = entry.id, n = entry.n, d = entry.d }
+		end
+		refresh()
+	elseif kind == "moved" then
+		if c == "st" then
+			CropHooks.MoveToPlot(b, e)
+		elseif a == "st" then
+			CropHooks.TakeFromPlot(b, e)
+		end
+	elseif kind == "all" then
+		if a == "st" then
+			CropHooks.TakeAll()
+		end
+	elseif kind == "spent" then
+		if a == CONFIG.WaterItem then
+			if b then
+				CropHooks.AddWater()
+				if SHOW_TEST_BUTTONS then
+					plot.Water = math.min(CONFIG.MaxWater, plot.Water + CONFIG.WaterPerCup)
+					refreshState()
+				end
+			else
+				host:Fire("toast", CONFIG.WaterItem, "You need a Clean Water Cup")
+			end
+		end
+	elseif kind == "closed" then
+		isOpen = false
+		refreshState()
+	end
+end)
+
+closeButton.Activated:Connect(function()
+	host:Fire("close")
+end)
+takeAllButton.Activated:Connect(function()
+	if isOpen then
+		host:Fire("ask", "st")
+	end
+end)
+local waterReadyAt = 0
+waterButton.Activated:Connect(function()
+	if not isOpen or os.clock() < waterReadyAt then
+		return
+	end
+	waterReadyAt = os.clock() + 0.5
+	if plot.Water >= CONFIG.MaxWater then
+		host:Fire("toast", CONFIG.WaterItem, "It's already full of water")
+		return
+	end
+	host:Fire("spend", CONFIG.WaterItem, 1)
+end)
+
+if SHOW_TEST_BUTTONS then
+	testButtons = playerGui:WaitForChild("HorizonTestMenu"):WaitForChild("TestList")
+	local b = button(testButtons, {
+		Name = "CropPlot",
+		LayoutOrder = 14,
+		Size = UDim2.fromOffset(90, 36),
+		BackgroundColor3 = CONFIG.PanelColor,
+		BackgroundTransparency = 0.4,
+		TextXAlignment = Enum.TextXAlignment.Center,
+		TextSize = 22 / CONFIG.FontScale,
+		Text = "Crop Plot",
+	})
+	corner(b, 8)
+	b.Activated:Connect(function()
+		if not isOpen then
+			open("TestCropPlot")
+		end
+	end)
+end
+
+function plot.TakeOne(id)
+	for index = 1, plot.Size do
+		local entry = plot.Slots[index]
+		if entry and entry.id == id then
+			entry.n -= 1
+			if entry.n <= 0 then
+				plot.Slots[index] = nil
+			end
+			return true
+		end
+	end
+	return false
+end
+
+function plot.AddOne(id)
+	for index = 1, plot.Size do
+		local entry = plot.Slots[index]
+		if entry and entry.id == id then
+			entry.n += 1
+			return true
+		end
+	end
+	for index = 1, plot.Size do
+		if not plot.Slots[index] then
+			plot.Slots[index] = { id = id, n = 1 }
+			return true
+		end
+	end
+	return false
+end
+
+function plot.Push()
+	if isOpen then
+		host:Fire("set", encode(), plot.Size)
+	end
+	refresh()
+end
+
+local beat = RunService.Heartbeat:Connect(function(dt)
+	if not SHOW_TEST_BUTTONS then
+		return
+	end
+	if plot.Fertilizer <= CONFIG.TestFertilizerPerItem and amountOf("fertilizer") > 0 then
+		plot.TakeOne("fertilizer")
+		plot.Fertilizer = math.min(100, plot.Fertilizer + CONFIG.TestFertilizerPerItem)
+		plot.Push()
+	end
+	if amountOf("seeds") > 0 and plot.Water > 0 and plot.Fertilizer > 0 then
+		plot.Water = math.max(0, plot.Water - CONFIG.TestWaterUse * dt)
+		plot.Fertilizer = math.max(0, plot.Fertilizer - CONFIG.TestFertilizerUse * dt)
+		plot.Grow += dt
+		if plot.Grow >= CONFIG.TestCropTime then
+			plot.Grow = 0
+			if plot.AddOne(CONFIG.TestCrop) then
+				plot.Push()
+			end
+		end
+		refreshState()
+	end
+end)
+
+local openEvent = new("BindableEvent", { Name = "OpenCropPlot" }, gui)
+local closeEvent = new("BindableEvent", { Name = "CloseCropPlot" }, gui)
+local stateEvent = new("BindableEvent", { Name = "SetCropPlotState" }, gui)
+openEvent.Event:Connect(function(plotId)
+	if not isOpen then
+		open(plotId)
+	end
+end)
+closeEvent.Event:Connect(function()
+	if isOpen then
+		host:Fire("close")
+	end
+end)
+stateEvent.Event:Connect(function(state)
+	if type(state) ~= "table" then
+		return
+	end
+	if type(state.Items) == "table" then
+		table.clear(plot.Slots)
+		for index = 1, plot.Size do
+			local entry = state.Items[index]
+			if entry and entry.id and (entry.n or 0) > 0 then
+				plot.Slots[index] = { id = entry.id, n = entry.n }
+			end
+		end
+	end
+	if type(state.Water) == "number" then
+		plot.Water = state.Water
+	end
+	if type(state.Fertilizer) == "number" then
+		plot.Fertilizer = state.Fertilizer
+	end
+	refresh()
+	if isOpen and type(state.Items) == "table" then
+		host:Fire("set", encode(), plot.Size)
+	end
+end)
+
+gui.Destroying:Connect(function()
+	beat:Disconnect()
+end)
+
+refresh()
