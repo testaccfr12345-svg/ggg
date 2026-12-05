@@ -417,3 +417,9 @@ All UI on the list is done (Map removed by user). User (2026-12-05): leave the r
 - Table panel is 1.25x the crafting width (user: wider), same menu scale (K.MENU_W keeps the normal width), centred.
 - Main: K.setTable(on) (hides invPanel, title, selects first tab, centres craftPanel via K.CRAFT_HOME in applyStretch), K.openTable(). Tabs only show for the current mode. Opening the normal inventory/stations resets table mode. overPanels skips invisible panels.
 - Open: Test list "Crafting Table" (LayoutOrder 16) or `PlayerGui.HorizonInventoryUI.Station:Fire("table")`. Inventory main is now ~72.5k raw.
+
+## Monetization (user, 2026-12-05) - final list
+- Game passes: Auto spin 79, 2x Luck 129, 2 Genetics 249, Genetics Book 149 (Genetics.txt CFG prices still old: 149/199/249/199), Infinite Worlds 799 (NEW, not in scripts yet), Death Beacon 99 (NEW: beam of light where you died, forever), Creative World Pass (NEW, price TBD, ~399 suggested).
+- Dev products: +1 World slot 49 each, Genetic spins 1/25, 5/99, 10/179, 25/399, 50/699, 100/1199, Starter Kit 49 (NEW, once per new world: Stone Axe, Stone Pickaxe, Torch x2, Planks 20, Stone 15, Rope 5, Clean Water Cup 2, Hide 2).
+- User rejected: Animal Tracker, cosmetics (skins, crosshair, colours, VIP, pets, emotes), world backups, offline progress, rules, time control, start island, backpack/storage size, faster crafting, revive, teleport.
+- All IDs are 0 (not created in Roblox yet).
