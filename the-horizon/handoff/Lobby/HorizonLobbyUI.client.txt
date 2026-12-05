@@ -382,15 +382,16 @@ do
 			strokeT = 0.86,
 			thick = 1,
 		})
-		icon(b, iconName, 28, C.text, { Name = "Icon", AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromOffset(34, 28) })
-		markSpaced(text(b, spaced(label, 0), 30, { Name = "Label", Position = UDim2.fromOffset(59, 13), Size = UDim2.fromOffset(166 - 69, 30), RichText = true }), label, 0)
+		local tune = ({ Genetics = { 28, 58, 32 }, Shop = { 28, 59, 32 }, Settings = { 28, 59, 32 }, Support = { 36, 59, 33 } })[label]
+		icon(b, iconName, tune[1], C.text, { Name = "Icon", AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromOffset(30, 28) })
+		markSpaced(text(b, spaced(label, 0), tune[3], { Name = "Label", Position = UDim2.fromOffset(tune[2], 13), Size = UDim2.fromOffset(97, 30), RichText = true }), label, 0)
 		return b
 	end
 	ui.genetics = halfButton(4, 5, 188, "dna", "Genetics")
 	ui.shop = halfButton(5, 179, 188, "shop", "Shop")
 	ui.settings = halfButton(6, 5, 254, "settings", "Settings")
 	ui.support = halfButton(7, 179, 254, "heart", "Support")
-	local credit = frame(mainSecond, { Name = "Credit", AnchorPoint = V2(1, 0), Position = UDim2.new(1, -MARGIN, 0, 36), Size = UDim2.fromOffset(0, 40) })
+	local credit = frame(mainSecond, { Name = "Credit", AnchorPoint = V2(1, 0), Position = UDim2.new(1, -15, 0, -10), Size = UDim2.fromOffset(0, 40) })
 	new("ImageLabel", { Parent = credit, Name = "Tile", Size = UDim2.fromOffset(40, 40), BackgroundTransparency = 1, Image = "rbxassetid://85501549769861", ScaleType = Enum.ScaleType.Fit })
 	local function spacedLine(name, str, font, size, spacing, cy, transp)
 		local row = frame(credit, { Name = name, Position = UDim2.fromOffset(50, cy - size / 2), Size = UDim2.fromOffset(0, size) })
@@ -409,7 +410,7 @@ do
 		return x
 	end
 	local w1 = spacedLine("Quartz", "QUARTZ", Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold), 24, 4.4, 14.5, 0)
-	local w2 = spacedLine("Interactive", "INTERACTIVE", Font.new("rbxassetid://12187365364", Enum.FontWeight.Bold), 7, 4, 32.5, 0.25)
+	local w2 = spacedLine("Interactive", "INTERACTIVE", Font.new("rbxassetid://12187365364", Enum.FontWeight.Bold), 7.6, 4, 32.5, 0.2)
 	credit.Size = UDim2.fromOffset(50 + math.max(w1, w2), 40)
 end
 K.setBuilding(subG)
