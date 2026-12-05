@@ -1704,6 +1704,39 @@ function Motion:slotParts(holder, slot, d, iconSize)
 	return ui
 end
 
+function Motion:tableData(RECIPES, K)
+	local mats = { "planks", "stone", "rope", "leaves", "fiber", "scrap", "hide", "plastic", "nails" }
+	local counts = { 4, 3, 3 }
+	K.TABLE_ORDER = { "Table1", "Table2", "Table3" }
+	K.TAB_TEXT = { Table1 = "No name", Table2 = "No name", Table3 = "No name" }
+	K.ALL_CATS = {}
+	for _, list in ipairs({ K.CATEGORY_ORDER, K.TABLE_ORDER }) do
+		for _, name in ipairs(list) do
+			table.insert(K.ALL_CATS, name)
+		end
+	end
+	local rng = Random.new(7)
+	local n = 0
+	for tab, name in ipairs(K.TABLE_ORDER) do
+		RECIPES[name] = {}
+		for _ = 1, counts[tab] do
+			n += 1
+			local id = "table_item_" .. n
+			self.ITEMS[id] = { Name = "No name", Image = "", Glyph = "?", Desc = "No description yet." }
+			local list, used = {}, {}
+			for _ = 1, rng:NextInteger(2, 3) do
+				local mat
+				repeat
+					mat = mats[rng:NextInteger(1, #mats)]
+				until not used[mat]
+				used[mat] = true
+				table.insert(list, { mat, rng:NextInteger(1, 6) })
+			end
+			table.insert(RECIPES[name], { id = id, mats = list })
+		end
+	end
+end
+
 function Motion:station(d)
 	local motion = self
 	local ITEMS = self.ITEMS
@@ -2252,6 +2285,22 @@ function Motion:station(d)
 	toggle.Activated:Connect(function()
 		list.Visible = not list.Visible
 	end)
+	local tableButton = new("TextButton", {
+		Name = "CraftingTable",
+		LayoutOrder = 16,
+		BackgroundColor3 = CONFIG.PanelColor,
+		BackgroundTransparency = 0.4,
+		BorderSizePixel = 0,
+		AutoButtonColor = false,
+		FontFace = Font.fromEnum(CONFIG.FontEnum),
+		TextColor3 = CONFIG.Text,
+		TextSize = 22,
+		Text = "Crafting Table",
+	}, list)
+	new("UICorner", { CornerRadius = UDim.new(0, 8) }, tableButton)
+	tableButton.Activated:Connect(function()
+		d.openTable()
+	end)
 	list.ChildAdded:Connect(function(child)
 		if child:IsA("TextButton") then
 			child.Activated:Connect(function()
@@ -2284,6 +2333,8 @@ function Motion:station(d)
 			motion:toast(a, b)
 		elseif cmd == "give" and type(a) == "string" and motion.ITEMS[a] then
 			d.give(a, b or 1)
+		elseif cmd == "table" then
+			d.openTable()
 		elseif cmd == "spend" and type(a) == "string" then
 			fire("spent", a, d.spend(a, b or 1))
 		end

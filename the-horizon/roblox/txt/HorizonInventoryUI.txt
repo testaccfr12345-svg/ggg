@@ -279,7 +279,8 @@ local function itemIcon(parent, size, position, anchor)
 			local item = itemId and ITEMS[itemId]
 			local hasImage = item and item.Image ~= "" or false
 			image.Image = hasImage and item.Image or ""
-			fallback.Text = item and item.Name or ""
+			fallback.Text = item and (item.Glyph or item.Name) or ""
+			fallback.TextSize = item and item.Glyph and math.floor(size * 0.6) or math.max(12, math.floor(size / 3.6))
 			fallback.Visible = item ~= nil and not hasImage
 			image.Visible = item ~= nil
 		end,
@@ -424,6 +425,7 @@ local motion = require(script:WaitForChild("InventoryModule")).new(gui, CONFIG, 
 	local size = camera and camera.ViewportSize or Vector2.new(CONFIG.DesignWidth, CONFIG.DesignHeight)
 	return math.min(size.X / CONFIG.DesignWidth, size.Y / CONFIG.DesignHeight)
 end)
+motion:tableData(RECIPES, K)
 local hoverKey = nil
 local pc = nil
 local snapOutlines = false
@@ -598,7 +600,7 @@ end
 
 local craftPanel = panel(panels, "CraftingPanel", K.INV_W + K.PANEL_GAP, 0, K.CRAFT_W, 560)
 craftPanel.Active = true
-text(craftPanel, { Position = UDim2.fromOffset(19, 7), Size = UDim2.fromOffset(200, 36), Text = "Crafting", TextSize = 30 })
+text(craftPanel, { Name = "CraftTitle", Position = UDim2.fromOffset(19, 7), Size = UDim2.fromOffset(300, 36), Text = "Crafting", TextSize = 30 })
 
 local closeButton = textButton(craftPanel, {
 	Name = "Close",
@@ -624,10 +626,12 @@ local categoryButtons = {}
 do
 	local tabTextSize = 30 / CONFIG.FontScale
 	local tabHeight = 40
+	for _, order in ipairs({ K.CATEGORY_ORDER, K.TABLE_ORDER }) do
 	local right = -59 - 8
-	for index = #K.CATEGORY_ORDER, 1, -1 do
-		local name = K.CATEGORY_ORDER[index]
-		local width = math.ceil(textWidth(name, tabTextSize)) + 30
+	for index = #order, 1, -1 do
+		local name = order[index]
+		local label = K.TAB_TEXT[name] or name
+		local width = math.ceil(textWidth(label, tabTextSize)) + 30
 		right -= width
 		local tab = textButton(craftPanel, {
 			Name = name .. "Tab",
@@ -635,12 +639,13 @@ do
 			Size = UDim2.fromOffset(width, tabHeight),
 			BackgroundColor3 = Color3.new(1, 1, 1),
 			BackgroundTransparency = 0.93,
-			Text = name,
+			Text = label,
 			TextSize = tabTextSize,
 		})
 		corner(tab, tabHeight / 2)
 		categoryButtons[name] = tab
 		right -= 8
+	end
 	end
 end
 
@@ -652,7 +657,7 @@ local stripFade = new("Frame", {
 	BackgroundTransparency = 1,
 	BorderSizePixel = 0,
 }, craftPanel)
-for _, category in ipairs(K.CATEGORY_ORDER) do
+for _, category in ipairs(K.ALL_CATS) do
 	local strip = new("ScrollingFrame", {
 		Name = "ItemStrip",
 		Size = UDim2.fromScale(1, 1),
@@ -678,7 +683,7 @@ motion:edgeFadeItems(strips, function()
 end)
 
 local recipeTiles = {}
-for _, category in ipairs(K.CATEGORY_ORDER) do
+for _, category in ipairs(K.ALL_CATS) do
 	for order, recipe in ipairs(RECIPES[category]) do
 		local tile = textButton(strips[category], {
 			Name = recipe.id,
@@ -1021,7 +1026,7 @@ local function applyStretch(k)
 	local invW = K.INV_W * k
 	local craftW = (st and K.INV_W or K.CRAFT_W) * k
 	K.MENU_W = invW + K.PANEL_GAP + craftW
-	K.CRAFT_HOME = UDim2.fromOffset(invW + K.PANEL_GAP, 0)
+	K.CRAFT_HOME = UDim2.fromOffset(K.TABLE and (K.MENU_W - craftW) / 2 or invW + K.PANEL_GAP, 0)
 	canvas.Size = UDim2.fromOffset(K.MENU_W, K.MENU_H)
 	invPanel.Size = UDim2.fromOffset(invW - 1, K.MENU_H + K.INV_EXTRA_H)
 	craftPanel.Size = UDim2.fromOffset(craftW, K.MENU_H)
@@ -1239,6 +1244,7 @@ local function refreshCrafting()
 		tab.BackgroundColor3 = on and CONFIG.Accent or Color3.new(1, 1, 1)
 		tab.BackgroundTransparency = on and 0 or 0.93
 		tab.TextColor3 = on and CONFIG.DarkText or CONFIG.Text
+		tab.Visible = (K.TAB_TEXT[name] ~= nil) == (K.TABLE == true)
 	end
 
 	for category, strip in pairs(strips) do
@@ -1261,7 +1267,7 @@ local function refreshCrafting()
 	local item = ITEMS[recipe.id]
 	previewIcon.Set(recipe.id)
 	previewName.Text = item.Name
-	previewCategory.Text = selectedCategory
+	previewCategory.Text = K.TAB_TEXT[selectedCategory] or selectedCategory
 	previewDesc.Text = item.Desc or ""
 	layoutPreview()
 
@@ -1484,6 +1490,9 @@ local function setOpen(open)
 		return
 	end
 	menuLockUntil = os.clock() + (open and 0.26 or 0.18) + 0.1
+	if open and K.TABLE and not K.TABLE_OPENING then
+		K.setTable(false)
+	end
 	isOpen = open
 	modal.Visible = open
 	if not open then
@@ -1597,6 +1606,27 @@ local function selectHotbar(index)
 	refreshHotbar()
 	flashHotName()
 
+end
+
+K.setTable = function(on)
+	K.TABLE = on
+	selectedCategory = on and K.TABLE_ORDER[1] or K.CATEGORY_ORDER[1]
+	selectedRecipe = RECIPES[selectedCategory][1].id
+	invPanel.Visible = not on
+	craftPanel:FindFirstChild("CraftTitle").Text = on and "Crafting Table" or "Crafting"
+	stretch = 0
+	updateScale()
+	refreshCrafting()
+end
+K.openTable = function()
+	if motion.st.def then
+		setOpen(false)
+		return
+	end
+	K.setTable(true)
+	K.TABLE_OPENING = true
+	setOpen(true)
+	K.TABLE_OPENING = false
 end
 
 local connections = {}
@@ -1856,7 +1886,7 @@ end
 local function overPanels(position)
 	for _, frame in ipairs({ invPanel, motion.st.def and motion.st.def.Panel or craftPanel, hotbarGroup, openButton }) do
 		local p, size = frame.AbsolutePosition, frame.AbsoluteSize
-		if position.X >= p.X and position.X <= p.X + size.X and position.Y >= p.Y and position.Y <= p.Y + size.Y then
+		if frame.Visible and position.X >= p.X and position.X <= p.X + size.X and position.Y >= p.Y and position.Y <= p.Y + size.Y then
 			return true
 		end
 	end
@@ -2150,7 +2180,13 @@ motion:station({
 			pick = nil
 		end
 	end,
+	openTable = function()
+		K.openTable()
+	end,
 	open = function(def)
+		if K.TABLE then
+			K.setTable(false)
+		end
 		motion.st.open(def)
 		stretch = 0
 		updateScale()
