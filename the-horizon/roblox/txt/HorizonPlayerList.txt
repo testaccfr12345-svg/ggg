@@ -474,22 +474,22 @@ do
 			vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
 		end
 		local sc = math.max(math.min(vp.Y / 720, vp.X / 1280), 0.2)
-		local top = GuiService:GetGuiInset().Y + 4
+		local top = 0
 		canvas.Position = UDim2.fromOffset(vp.X / 2, top + 360 * sc)
 		canvas.Size = UDim2.fromOffset(vp.X / sc, 720)
 		canvasScale.Scale = sc
 	end
 	notifyGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 	layout()
-	local REST = UDim2.new(0.5, 0, 0, 18)
+	local REST = UDim2.new(0.5, 0, 0, 8)
 	local function at(dy)
-		return UDim2.new(0.5, 0, 0, 18 + dy)
+		return UDim2.new(0.5, 0, 0, 8 + dy)
 	end
 	local row = new("Frame", { Name = "Notification", AnchorPoint = Vector2.new(0.5, 0), Position = REST, Size = UDim2.fromOffset(0, 37.4), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1, Visible = false, ZIndex = 20 }, canvas)
 	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 10) }, row)
 	local icon = new("ImageLabel", { Name = "Icon", LayoutOrder = 1, Size = UDim2.fromOffset(40, 40), BackgroundTransparency = 1, Image = CONFIG.Icons.Check, ImageColor3 = Color3.new(1, 1, 1), ImageTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = 20 }, row)
 	local text = new("TextLabel", { Name = "Text", LayoutOrder = 2, Size = UDim2.fromOffset(0, 37.4), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1, Font = CONFIG.Font, TextSize = 45, TextColor3 = Color3.new(1, 1, 1), TextTransparency = 1, Text = "", ZIndex = 20 }, row)
-	local stroke = new("UIStroke", { Color = Color3.new(0, 0, 0), Thickness = 1.5, Transparency = 1 }, text)
+	local stroke = new("UIStroke", { Color = Color3.new(0, 0, 0), Thickness = 1, Transparency = 1 }, text)
 	local seq = 0
 	notify = function(message)
 		seq += 1
@@ -504,7 +504,7 @@ do
 		TweenService:Create(row, info, { Position = REST }):Play()
 		TweenService:Create(icon, info, { ImageTransparency = 0 }):Play()
 		TweenService:Create(text, info, { TextTransparency = 0 }):Play()
-		TweenService:Create(stroke, info, { Transparency = 0.4 }):Play()
+		TweenService:Create(stroke, info, { Transparency = 0.85 }):Play()
 		task.delay(2.4, function()
 			if my ~= seq then
 				return
@@ -541,10 +541,17 @@ do
 	local cardScale = new("UIScale", {}, card)
 	local fitScale = 1
 	local function fit()
-		local vp = popGui.AbsoluteSize
+		local camera = workspace.CurrentCamera
+		local vp = camera and camera.ViewportSize or Vector2.new(896, 414)
+		if vp.X < 10 or vp.Y < 10 then
+			vp = Vector2.new(896, 414)
+		end
 		fitScale = math.clamp(math.min(vp.X / 896, vp.Y / 414), 0.6, 1.6)
+		cardScale.Scale = fitScale
 	end
-	popGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	if workspace.CurrentCamera then
+		workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
+	end
 	fit()
 	local title = label(card, { Name = "Title", Position = UDim2.fromOffset(20, 12), Size = UDim2.fromOffset(280, 38), Text = "Kick player?", TextSize = 28, TextTransparency = 1 })
 	remember(title, { TextTransparency = 0 })
@@ -620,10 +627,9 @@ do
 		userLabel.Text = "@" .. entry.Name
 		avatar.Image = ""
 		headshot(entry.UserId, avatar)
+		fit()
 		fadeTree(popGui, false, 0)
 		popGui.Enabled = true
-		fit()
-		cardScale.Scale = fitScale
 		card.Position = UDim2.new(0.5, 0, 0.5, 8)
 		tween(card, 0.2, { Position = UDim2.fromScale(0.5, 0.5) }, Enum.EasingStyle.Quint)
 		fadeTree(popGui, true, 0.15)
