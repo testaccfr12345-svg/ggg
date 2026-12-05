@@ -727,17 +727,7 @@ local function runTuner(gui, targets, ctl)
 		exportBox.Text = "Export #" .. exportNumber .. "\n" .. buildExport()
 		local all = buildCode()
 		table.clear(copyParts)
-		local current = ""
-		for entry in (all:gsub("^HZT ", "") .. " ; "):gmatch("(.-) ; ") do
-			if entry ~= "" then
-				if #current + #entry > 500 and current ~= "" then
-					table.insert(copyParts, "HZT#" .. exportNumber .. " " .. current)
-					current = ""
-				end
-				current = current == "" and entry or (current .. " ; " .. entry)
-			end
-		end
-		table.insert(copyParts, "HZT#" .. exportNumber .. " " .. current)
+		table.insert(copyParts, (all:gsub("^HZT ", "HZT#" .. exportNumber .. " ")))
 		copyIndex = 1
 		showPart()
 		exportFrame.Visible = true
