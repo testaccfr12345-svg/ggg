@@ -681,7 +681,7 @@ local function buildShop(K, sBox, P, textW)
 	end
 	local shopBtns = {}
 	local best = P[#P]
-	local card = frame(sBox, { Name = "BestValue", Position = UDim2.fromOffset(16, 81), Size = UDim2.fromOffset(245, 354), BackgroundTransparency = 0.93, BackgroundColor3 = WHITE })
+	local card = frame(sBox, { Name = "BestValue", Position = UDim2.fromOffset(16, 97), Size = UDim2.fromOffset(245, 354), BackgroundTransparency = 0.93, BackgroundColor3 = WHITE })
 	round(card, 12)
 	cream(card, 12)
 	local bw = math.ceil(textW("BEST VALUE", 15)) + 16
@@ -693,7 +693,7 @@ local function buildShop(K, sBox, P, textW)
 	for i = 1, #P - 1 do
 		local pk = P[i]
 		local popular = pk[1] == 10
-		local row = frame(sBox, { Name = "Pack" .. pk[1], Position = UDim2.fromOffset(276, 81 + (i - 1) * 73.6), Size = UDim2.fromOffset(300, 59.5), BackgroundTransparency = 0.95, BackgroundColor3 = WHITE })
+		local row = frame(sBox, { Name = "Pack" .. pk[1], Position = UDim2.fromOffset(276, 97 + (i - 1) * 73.6), Size = UDim2.fromOffset(300, 59.5), BackgroundTransparency = 0.95, BackgroundColor3 = WHITE })
 		round(row, 10)
 		if popular then
 			cream(row, 10)
