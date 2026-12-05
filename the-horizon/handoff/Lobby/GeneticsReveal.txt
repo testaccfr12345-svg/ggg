@@ -649,8 +649,8 @@ local function buildShop(K, sBox, P, textW)
 	local GREEN = "9CCB86"
 	local function pill(parent, str, w, props)
 		props.Size = UDim2.fromOffset(w, 17)
-		props.BackgroundTransparency = 0.45
-		props.BackgroundColor3 = BLACK
+		props.BackgroundTransparency = 0.88
+		props.BackgroundColor3 = C.text
 		local f = frame(parent, props)
 		round(f, 5)
 		text(f, str, 15, { Size = UDim2.fromScale(1, 1), TextXAlignment = MID, TextColor3 = C.accent })
@@ -671,29 +671,32 @@ local function buildShop(K, sBox, P, textW)
 		local full = n * P[1][2]
 		return '<font transparency="0.45"><s>R$ ' .. full .. '</s></font>  <font color="#' .. GREEN .. '">Save ' .. math.floor((1 - cost / full) * 100 + 0.5) .. "%</font>"
 	end
+	local function cream(parent, r)
+		local f = frame(parent, { Name = "Fade", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 0, BackgroundColor3 = C.text })
+		round(f, r)
+		local fg = Instance.new("UIGradient")
+		fg.Rotation = -90
+		fg.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.65), NumberSequenceKeypoint.new(0.75, 1), NumberSequenceKeypoint.new(1, 1) })
+		fg.Parent = f
+	end
 	local shopBtns = {}
 	local best = P[#P]
 	local card = frame(sBox, { Name = "BestValue", Position = UDim2.fromOffset(16, 81), Size = UDim2.fromOffset(245, 354), BackgroundTransparency = 0.93, BackgroundColor3 = WHITE })
 	round(card, 12)
-	local cg = Instance.new("UIGradient")
-	cg.Rotation = 90
-	cg.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 0.6) })
-	cg.Parent = card
+	cream(card, 12)
 	local bw = math.ceil(textW("BEST VALUE", 15)) + 16
 	pill(card, "BEST VALUE", bw, { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, 26) })
 	text(card, tostring(best[1]), 140, { Position = UDim2.fromOffset(0, 56), Size = UDim2.new(1, 0, 0, 140), TextXAlignment = MID })
-	text(card, "spins", 34, { Position = UDim2.fromOffset(0, 186), Size = UDim2.new(1, 0, 0, 34), TextXAlignment = MID })
-	text(card, was(best[1], best[2]), 22, { Position = UDim2.fromOffset(0, 222), Size = UDim2.new(1, 0, 0, 22), TextXAlignment = MID, RichText = true })
+	text(card, "spins", 34, { Position = UDim2.fromOffset(0, 154), Size = UDim2.new(1, 0, 0, 34), TextXAlignment = MID })
+	text(card, was(best[1], best[2]), 22, { Position = UDim2.fromOffset(0, 187), Size = UDim2.new(1, 0, 0, 22), TextXAlignment = MID, RichText = true })
 	shopBtns[buy(card, "R$ " .. best[2], 32, { Name = "Buy", Position = UDim2.fromOffset(12, 295), Size = UDim2.fromOffset(222, 48) })] = best
 	for i = 1, #P - 1 do
 		local pk = P[i]
 		local popular = pk[1] == 10
-		local row = frame(sBox, { Name = "Pack" .. pk[1], Position = UDim2.fromOffset(276, 81 + (i - 1) * 73.6), Size = UDim2.fromOffset(300, 59.5), BackgroundTransparency = popular and 0.88 or 0.95, BackgroundColor3 = WHITE })
+		local row = frame(sBox, { Name = "Pack" .. pk[1], Position = UDim2.fromOffset(276, 81 + (i - 1) * 73.6), Size = UDim2.fromOffset(300, 59.5), BackgroundTransparency = 0.95, BackgroundColor3 = WHITE })
 		round(row, 10)
 		if popular then
-			local rg = Instance.new("UIGradient")
-			rg.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 0.5) })
-			rg.Parent = row
+			cream(row, 10)
 		end
 		local disc = pk[1] > 1
 		local top = disc and -6 or 4

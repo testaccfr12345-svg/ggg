@@ -461,7 +461,6 @@ return function(K, Party, env)
 	local setDim = new("TextButton", { Parent = setRoot, Name = "Dim", Text = "", AutoButtonColor = false, Position = UDim2.fromOffset(-200, -200), Size = UDim2.new(1, 400, 1, 400), BackgroundColor3 = Color3.fromRGB(6, 9, 8), BackgroundTransparency = 0.72 })
 	local box = frame(setRoot, { Name = "Box", AnchorPoint = V2(1, 0), Position = UDim2.new(1, -40, 0, 240.2), Size = UDim2.fromOffset(392, 383.8), BackgroundTransparency = 0.04, BackgroundColor3 = Color3.fromRGB(16, 21, 19), Active = true })
 	round(box, 14)
-	K.addStroke(box, C.text, 0.86, 1)
 	text(box, "Auto spin", 35, { Position = UDim2.fromOffset(17, 12.5), Size = UDim2.fromOffset(250, 35) })
 	text(box, "2x spin speed", 20, { AnchorPoint = V2(1, 0), Position = UDim2.fromOffset(375, 22), Size = UDim2.fromOffset(200, 20), TextXAlignment = RIGHT, TextColor3 = C.accent })
 	text(box, "WHEN IT LANDS ON", 18, { Position = UDim2.fromOffset(17, 54.8), Size = UDim2.fromOffset(358, 18), TextTransparency = 0.4 })
@@ -483,7 +482,13 @@ return function(K, Party, env)
 	for k, q in { { "ask", "Show me", "I choose" }, { "1", "Auto slot 1", "keeps it for me" }, { "2", "Auto slot 2", "keeps it for me" } } do
 		local kb = new("TextButton", { Parent = box, Name = "Keep" .. q[1], Text = "", AutoButtonColor = false, Position = UDim2.fromOffset(17 + (k - 1) * 121.33, 244.2), Size = UDim2.fromOffset(115.33, 50), BackgroundColor3 = WHITE, BackgroundTransparency = 0.95 })
 		round(kb, 10)
-		keeps[k] = { id = q[1], b = kb, st = K.addStroke(kb, C.text, 0.88, 1), name = text(kb, q[2], 22, { Position = UDim2.fromOffset(0, 7.7), Size = UDim2.new(1, 0, 0, 22), TextXAlignment = MID }), sub = text(kb, q[3], 16, { Position = UDim2.fromOffset(0, 25.4), Size = UDim2.new(1, 0, 0, 16), TextXAlignment = MID, TextTransparency = 0.4 }) }
+		local kf = frame(kb, { Name = "SelectFade", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BackgroundColor3 = C.text })
+		round(kf, 10)
+		local kg = Instance.new("UIGradient")
+		kg.Rotation = -90
+		kg.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.65), NumberSequenceKeypoint.new(0.75, 1), NumberSequenceKeypoint.new(1, 1) })
+		kg.Parent = kf
+		keeps[k] = { id = q[1], b = kb, fade = kf, name = text(kb, q[2], 22, { Position = UDim2.fromOffset(0, 7.7), Size = UDim2.new(1, 0, 0, 22), TextXAlignment = MID }), sub = text(kb, q[3], 16, { Position = UDim2.fromOffset(0, 25.4), Size = UDim2.new(1, 0, 0, 16), TextXAlignment = MID, TextTransparency = 0.4 }) }
 	end
 	local keepNote = text(box, "", 18, { Position = UDim2.fromOffset(17, 298), Size = UDim2.fromOffset(358, 18), TextTransparency = 0.45 })
 	local doneB = K.primaryButton(box, { size = UDim2.fromOffset(358, 42), pos = UDim2.fromOffset(17, 326.8), r = 10 }, "Done", 27)
@@ -493,9 +498,8 @@ return function(K, Party, env)
 	local shopRoot = frame(root, { Name = "Shop", Size = UDim2.fromScale(1, 1), ZIndex = 10, Visible = false })
 	gShop.root = shopRoot
 	local shopDim = new("TextButton", { Parent = shopRoot, Name = "Dim", Text = "", AutoButtonColor = false, Position = UDim2.fromOffset(-200, -200), Size = UDim2.new(1, 400, 1, 400), BackgroundColor3 = Color3.fromRGB(6, 9, 8), BackgroundTransparency = 0.72 })
-	local sBox = frame(shopRoot, { Name = "Box", AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 360), Size = UDim2.fromOffset(593, 451), BackgroundTransparency = 0.06, BackgroundColor3 = Color3.fromRGB(16, 21, 19), Active = true })
+	local sBox = frame(shopRoot, { Name = "Box", AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 360), Size = UDim2.fromOffset(593, 451), BackgroundTransparency = 0.08, BackgroundColor3 = Color3.fromRGB(16, 21, 19), Active = true })
 	round(sBox, 16)
-	K.addStroke(sBox, C.text, 0.86, 1)
 	text(sBox, "Get spins", 52, { Position = UDim2.fromOffset(18, 5), Size = UDim2.fromOffset(300, 52) })
 	local haveL = text(sBox, "", 24, { Position = UDim2.fromOffset(18, 50), Size = UDim2.fromOffset(300, 24), RichText = true })
 	local shopX = new("TextButton", { Parent = sBox, Name = "Close", Text = "", AutoButtonColor = false, AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromOffset(567, 26), Size = UDim2.fromOffset(34, 34), BackgroundColor3 = WHITE, BackgroundTransparency = 0.93 })
@@ -1184,8 +1188,8 @@ return function(K, Party, env)
 		for _, k in keeps do
 			local off, on = k.id == "2" and not S.ownDual, S.autoKeep == k.id
 			local o = off and 0.45 or 1
-			setLook(k.b, { BackgroundColor3 = on and C.accent or WHITE, BackgroundTransparency = 1 - (on and 0.16 or 0.05) * o }, time)
-			setLook(k.st, { Color = on and C.accent or C.text, Transparency = 1 - (on and 1 or 0.12) * o }, time)
+			setLook(k.b, { BackgroundColor3 = WHITE, BackgroundTransparency = 1 - 0.05 * o }, time)
+			setLook(k.fade, { BackgroundTransparency = on and 0 or 1 }, time)
 			setLook(k.name, { TextTransparency = 1 - o }, time)
 			setLook(k.sub, { TextTransparency = 1 - 0.6 * o }, time)
 			k.sub.Text = k.id == "2" and not S.ownDual and "needs 2 Genetics" or k.id == "ask" and "I choose" or "keeps it for me"
