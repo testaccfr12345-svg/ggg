@@ -108,23 +108,16 @@ local pill = new("TextButton", {
 	Name = "PlayersButton",
 	Text = "",
 	AutoButtonColor = false,
-	Size = UDim2.fromOffset(0, 44),
-	AutomaticSize = Enum.AutomaticSize.X,
+	Size = UDim2.fromOffset(70, 44),
 	BackgroundColor3 = CONFIG.Topbar,
 	BackgroundTransparency = 0.08,
 	BorderSizePixel = 0,
 }, gui)
 round(pill)
-new("UIPadding", { PaddingLeft = UDim.new(0, 16), PaddingRight = UDim.new(0, 15) }, pill)
-new("UIListLayout", {
-	FillDirection = Enum.FillDirection.Horizontal,
-	VerticalAlignment = Enum.VerticalAlignment.Center,
-	SortOrder = Enum.SortOrder.LayoutOrder,
-	Padding = UDim.new(0, 9),
-}, pill)
 new("ImageLabel", {
 	Name = "Icon",
-	LayoutOrder = 1,
+	AnchorPoint = Vector2.new(0, 0.5),
+	Position = UDim2.new(0, 16, 0.5, 0),
 	Size = UDim2.fromOffset(21, 21),
 	BackgroundTransparency = 1,
 	Image = CONFIG.Icons.Players,
@@ -132,7 +125,12 @@ new("ImageLabel", {
 	ScaleType = Enum.ScaleType.Fit,
 	ZIndex = 2,
 }, pill)
-local pillCount = label(pill, { Name = "Count", LayoutOrder = 2, Size = UDim2.fromOffset(0, 30), AutomaticSize = Enum.AutomaticSize.X, Text = "1", TextSize = 27 / CONFIG.FontScale, ZIndex = 2 })
+local pillCount = label(pill, { Name = "Count", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 46, 0.5, 0), Size = UDim2.fromOffset(20, 30), Text = "1", TextSize = 27 / CONFIG.FontScale, ZIndex = 2 })
+local function sizePill()
+	local width = game:GetService("TextService"):GetTextSize(pillCount.Text, pillCount.TextSize, pillCount.Font, Vector2.new(200, 100)).X
+	pillCount.Size = UDim2.fromOffset(math.ceil(width) + 2, 30)
+	pill.Size = UDim2.fromOffset(46 + math.ceil(width) + 15, 44)
+end
 local function pressLook(button)
 	local look = new("Frame", {
 		Name = "Pressed",
@@ -162,7 +160,6 @@ local function pressLook(button)
 			release()
 		end
 	end)
-	button.MouseLeave:Connect(release)
 	return look
 end
 pressLook(pill)
@@ -362,6 +359,7 @@ local function rebuild(time)
 		state.Rows[entry] = makeRow(entry, index, ownerId, iAmOwner)
 	end
 	pillCount.Text = tostring(#list)
+	sizePill()
 	headerCount.Text = #list .. " / " .. CONFIG.MaxPlayers
 	if state.Open then
 		fadeTree(rowsHolder, true, time or 0)
@@ -475,7 +473,7 @@ do
 			vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
 		end
 		local sc = math.max(math.min(vp.Y / 720, vp.X / 1280), 0.2)
-		local top = math.max(0, math.min(GuiService:GetGuiInset().Y + 6 - 84 * sc, vp.Y - 690 * sc))
+		local top = GuiService:GetGuiInset().Y + 4
 		canvas.Position = UDim2.fromOffset(vp.X / 2, top + 360 * sc)
 		canvas.Size = UDim2.fromOffset(vp.X / sc, 720)
 		canvasScale.Scale = sc
@@ -576,8 +574,12 @@ do
 	local holdButton = new("TextButton", { Name = "HoldToKick", Position = UDim2.new(0.5, 5, 1, -62), Size = UDim2.new(0.5, -25, 0, 44), BackgroundColor3 = CONFIG.Red, BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, ClipsDescendants = true, Text = "" }, card)
 	round(holdButton, UDim.new(0, 12))
 	remember(holdButton, { BackgroundTransparency = 0 })
-	local holdFill = new("Frame", { Name = "Fill", Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, BorderSizePixel = 0 }, holdButton)
+	local holdFill = new("Frame", { Name = "Fill", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, BorderSizePixel = 0 }, holdButton)
 	round(holdFill, UDim.new(0, 12))
+	local holdGradient = new("UIGradient", {
+		Offset = Vector2.new(-1, 0),
+		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.999, 0), NumberSequenceKeypoint.new(1, 1) }),
+	}, holdFill)
 	remember(holdFill, { BackgroundTransparency = 0.72 })
 	local holdContent = new("Frame", { Name = "Content", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(0, 30), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1, ZIndex = 2 }, holdButton)
 	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 7) }, holdContent)
@@ -612,7 +614,7 @@ do
 		p.Target = entry
 		p.Done = false
 		p.Holding = nil
-		holdFill.Size = UDim2.fromScale(0, 1)
+		holdGradient.Offset = Vector2.new(-1, 0)
 		nameLabel.Text = entry.DisplayName
 		userLabel.Text = "@" .. entry.Name
 		avatar.Image = ""
@@ -649,8 +651,8 @@ do
 		if p.Tween then
 			p.Tween:Cancel()
 		end
-		local left = (1 - holdFill.Size.X.Scale) * CONFIG.HoldTime
-		local t = TweenService:Create(holdFill, TweenInfo.new(left, Enum.EasingStyle.Linear), { Size = UDim2.fromScale(1, 1) })
+		local left = math.max(0.01, -holdGradient.Offset.X * CONFIG.HoldTime)
+		local t = TweenService:Create(holdGradient, TweenInfo.new(left, Enum.EasingStyle.Linear), { Offset = Vector2.new(0, 0) })
 		t.Completed:Connect(function(playback)
 			if playback == Enum.PlaybackState.Completed and p.Holding == input then
 				p.Holding = nil
@@ -668,8 +670,8 @@ do
 		if p.Tween then
 			p.Tween:Cancel()
 		end
-		local back = math.max(0.12, holdFill.Size.X.Scale * 0.35)
-		p.Tween = TweenService:Create(holdFill, TweenInfo.new(back, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { Size = UDim2.fromScale(0, 1) })
+		local back = math.max(0.12, (1 + holdGradient.Offset.X) * 0.35)
+		p.Tween = TweenService:Create(holdGradient, TweenInfo.new(back, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { Offset = Vector2.new(-1, 0) })
 		p.Tween:Play()
 	end
 	holdButton.InputBegan:Connect(function(input)
@@ -678,11 +680,6 @@ do
 		end
 	end)
 	holdButton.InputEnded:Connect(stopHold)
-	holdButton.MouseLeave:Connect(function()
-		if p.Holding then
-			stopHold(p.Holding)
-		end
-	end)
 	UserInputService.InputEnded:Connect(stopHold)
 	cancel.Activated:Connect(hide)
 	close.Activated:Connect(hide)
