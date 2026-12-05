@@ -15,6 +15,8 @@ local CONFIG = {
 	Firefly = Color3.fromRGB(244, 227, 161),
 	Background = "rbxassetid://109346762822915",
 	Tile = "rbxassetid://85501549769861",
+	TrackImage = "rbxassetid://93313238748286",
+	FillImage = "rbxassetid://102139079276031",
 	Haze = "rbxassetid://124518107594960",
 	Version = "v0.1.3",
 	Duration = 8,
@@ -27,13 +29,6 @@ local PATRICK = Font.fromEnum(Enum.Font.PatrickHand)
 local OSWALD = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
 local INTER = Font.new("rbxassetid://12187365364", Enum.FontWeight.Bold)
 local LINE = { [PATRICK] = 1.354, [OSWALD] = 1.482, [INTER] = 1.21 }
-
-local WAVE = {
-	{ 0.0, 3.07 }, { 7.3, 4.01 }, { 14.7, 3.72 }, { 22.0, 2.73 }, { 29.3, 2.63 }, { 36.7, 2.35 }, { 44.0, 2.65 },
-	{ 51.3, 3.12 }, { 58.7, 2.70 }, { 66.0, 2.94 }, { 73.3, 4.00 }, { 80.7, 3.32 }, { 88.0, 3.33 }, { 95.3, 2.03 },
-	{ 102.7, 2.35 }, { 110.0, 2.74 }, { 117.3, 2.46 }, { 124.7, 3.73 }, { 132.0, 4.00 }, { 139.3, 3.03 },
-	{ 146.7, 2.82 }, { 154.0, 3.05 }, { 161.3, 3.14 }, { 168.7, 2.27 }, { 176.0, 2.14 },
-}
 
 local running = false
 
@@ -1067,47 +1062,40 @@ local function run()
 		Position = UDim2.new(0.5, 0, 1, -barBottom),
 		Size = UDim2.fromOffset(280, 7),
 	}, stage)
-	local BW, BH, KX = 280, 7, 280 / 176
-	local function place(seg, x1, y1, x2, y2, width)
-		local ax, ay, bx, by = x1 * KX, y1, x2 * KX, y2
-		local len = math.sqrt((bx - ax) ^ 2 + (by - ay) ^ 2)
-		seg.Size = UDim2.fromScale(len / BW, width / BH)
-		seg.Position = UDim2.fromScale((ax + bx) / 2 / BW, (ay + by) / 2 / BH)
-		seg.Rotation = math.deg(math.atan2(by - ay, bx - ax))
-	end
-	local function segment(color, transparency, width, z)
-		local seg = new("Frame", {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundColor3 = color,
-			BackgroundTransparency = transparency,
-			BorderSizePixel = 0,
-			ZIndex = z,
-		}, bar)
-		reg("ui", seg, "BackgroundTransparency")
-		return seg
-	end
-	local fillSegs = {}
-	for i = 1, #WAVE - 1 do
-		local a, b = WAVE[i], WAVE[i + 1]
-		place(segment(CONFIG.Cream, 0.65, 1.4, 1), a[1], a[2], b[1], b[2], 1.4)
-		local f = segment(CONFIG.Yellow, 0, 1.8, 2)
-		f.Visible = false
-		fillSegs[i] = f
-	end
+	local BOX_Y, BOX_H = -0.9375 / 7, 8.875 / 7
+	local track = new("ImageLabel", {
+		Name = "Track",
+		BackgroundTransparency = 1,
+		Position = UDim2.fromScale(-2 / 280, BOX_Y),
+		Size = UDim2.fromScale(284 / 280, BOX_H),
+		Image = CONFIG.TrackImage,
+		ImageColor3 = CONFIG.Cream,
+		ImageTransparency = 0.65,
+	}, bar)
+	reg("ui", track, "ImageTransparency")
+	local clip = new("Frame", {
+		Name = "FillClip",
+		BackgroundTransparency = 1,
+		ClipsDescendants = true,
+		Position = UDim2.fromScale(0, BOX_Y),
+		Size = UDim2.fromScale(0, BOX_H),
+		Visible = false,
+		ZIndex = 2,
+	}, bar)
+	local fill = new("ImageLabel", {
+		Name = "Fill",
+		BackgroundTransparency = 1,
+		Image = CONFIG.FillImage,
+		ImageColor3 = CONFIG.Yellow,
+		ZIndex = 2,
+	}, clip)
+	reg("ui", fill, "ImageTransparency")
 	local function setFill(v)
-		local fx = 176 * v
-		for i, seg in ipairs(fillSegs) do
-			local a, b = WAVE[i], WAVE[i + 1]
-			if fx >= b[1] then
-				place(seg, a[1], a[2], b[1], b[2], 1.8)
-				seg.Visible = true
-			elseif fx > a[1] then
-				local k = (fx - a[1]) / (b[1] - a[1])
-				place(seg, a[1], a[2], a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, 1.8)
-				seg.Visible = true
-			else
-				seg.Visible = false
-			end
+		clip.Visible = v > 0
+		if v > 0 then
+			clip.Size = UDim2.fromScale(v, BOX_H)
+			fill.Size = UDim2.fromScale(284 / (280 * v), 1)
+			fill.Position = UDim2.fromScale(-2 / (280 * v), 0)
 		end
 	end
 	setFill(0)
