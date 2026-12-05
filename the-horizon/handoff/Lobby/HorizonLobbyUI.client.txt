@@ -58,6 +58,7 @@ local ICONS = {
 	trophy = "rbxassetid://87899217921444",
 	crown = "rbxassetid://120466349341485",
 	dna = "rbxassetid://133124219242510",
+	shop = "rbxassetid://81603692822674",
 }
 local ICON_FALLBACK = { chevron = ">", back = "<", plus = "+" }
 local Players = game:GetService("Players")
@@ -388,7 +389,7 @@ do
 		return b
 	end
 	ui.genetics = halfButton(4, 5, 188, "dna", "Genetics")
-	ui.shop = halfButton(5, 179, 188, "robux", "Shop")
+	ui.shop = halfButton(5, 179, 188, "shop", "Shop")
 	ui.settings = halfButton(6, 5, 254, "settings", "Settings")
 	ui.support = halfButton(7, 179, 254, "heart", "Support")
 	local credit = frame(mainSecond, { Name = "Credit", AnchorPoint = V2(1, 0), Position = UDim2.new(1, -MARGIN, 0, 36), Size = UDim2.fromOffset(0, 40) })
