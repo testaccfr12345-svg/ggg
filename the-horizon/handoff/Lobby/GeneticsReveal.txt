@@ -676,7 +676,7 @@ local function buildShop(K, sBox, P, textW)
 		round(f, r)
 		local fg = Instance.new("UIGradient")
 		fg.Rotation = -90
-		fg.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.65), NumberSequenceKeypoint.new(0.75, 1), NumberSequenceKeypoint.new(1, 1) })
+		fg.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.8), NumberSequenceKeypoint.new(0.75, 1), NumberSequenceKeypoint.new(1, 1) })
 		fg.Parent = f
 	end
 	local shopBtns = {}
