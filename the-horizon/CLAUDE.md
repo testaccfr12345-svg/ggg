@@ -352,6 +352,7 @@ The user's target is her reference screenshot (older design iteration), "just li
 - **Keep their existing names, assets and structure** (see the overview's rules section).
 
 ## Icon PNG rules (user's rules, follow exactly)
+0. NEVER upload an image to Roblox until you have SHOWN it clearly (preview: big, small, on dark + yellow) and the user has APPROVED it. Always, for every image.
 1. 512x512 PNG, transparent background. The icon is pure WHITE (255,255,255); Roblox tints it with ImageColor3.
    EVERY pixel is white, including transparent ones (RGB 255,255,255 alpha 0), else Roblox shows a dark fringe.
    Take only the alpha (shape) from the render and put it on a fully white image.
@@ -390,3 +391,6 @@ Map, Crop Plot, Torch / Fuel, Raft / Boat, Player List (in progress), Loading Sc
 - Host: `Station:Fire("spend", id, n)` removes n of id from backpack/hotbar if there is enough and answers def.Changed "spent", id, ok (main d.spend uses countItem/removeItem).
 - Hooks (no comments allowed): `CropHooks.OpenPlot(plotId)`, `MoveToPlot(slot, amount)`, `TakeFromPlot(slot, amount)`, `TakeAll()`, `AddWater()`. BindableEvents in PlayerGui.HorizonCropPlotUI: `OpenCropPlot:Fire(id)`, `CloseCropPlot:Fire()`, `SetCropPlotState:Fire({ Items, Water, Fertilizer })` (water 0-200, fertilizer 0-100).
 - Test: "Crop Plot" in the Test list (LayoutOrder 14): Seeds 3 + Fertilizer 2, water 140; uses 1 water/s and 0.5 fertilizer/s while growing, eats a fertilizer item when <= 50 (+50), a Carrot every 20s.
+
+## Image uploads (roblox-test repo)
+- `.github/workflows/upload-assets.yml` uploads every PNG in `assets/upload/` (on push to main touching that folder, or workflow_dispatch) with the ROBLOX_API_KEY secret (key "game", owner user 7192261501 found via the api-keys introspect call; user added asset:read + asset:write). Tries assetType Image then Decal, polls the operation, prints "UPLOADED <name> (<type>) -> rbxassetid://<id>" in the run log. Only add PNGs there AFTER the user approved the picture (rule 0 above). Decal IDs don't work in ImageLabels; prefer the Image result.
