@@ -177,7 +177,6 @@ local drop = new("Frame", {
 round(drop, UDim.new(0, 14))
 new("UIPadding", { PaddingLeft = UDim.new(0, 9), PaddingRight = UDim.new(0, 9), PaddingTop = UDim.new(0, 9), PaddingBottom = UDim.new(0, 7) }, drop)
 new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 0) }, drop)
-local dropScale = new("UIScale", {}, drop)
 local header = new("Frame", { Name = "Header", LayoutOrder = 1, Size = UDim2.new(1, 0, 0, 24), BackgroundTransparency = 1 }, drop)
 new("ImageLabel", {
 	Name = "Icon",
@@ -387,7 +386,8 @@ local function placeAll()
 		end)
 	end
 	pill.Position = UDim2.fromOffset(x, y)
-	drop.Position = UDim2.fromOffset(x, y + 50)
+	state.DropY = y + 50
+	drop.Position = UDim2.fromOffset(x, state.DropY)
 	if testGear then
 		testGear.Visible = not realGear
 		testGear.Position = UDim2.fromOffset(x - 52, y)
@@ -415,11 +415,12 @@ local function setOpen(on)
 		rebuild(0)
 		fadeTree(drop, false, 0)
 		drop.Visible = true
-		dropScale.Scale = 0.96
-		tween(dropScale, 0.18, { Scale = 1 }, Enum.EasingStyle.Quint)
+		local x = drop.Position.X.Offset
+		drop.Position = UDim2.fromOffset(x, (state.DropY or 62) - 6)
+		tween(drop, 0.18, { Position = UDim2.fromOffset(x, state.DropY or 62) }, Enum.EasingStyle.Quint)
 		fadeTree(drop, true, 0.15)
 	else
-		tween(dropScale, 0.12, { Scale = 0.97 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		tween(drop, 0.12, { Position = UDim2.fromOffset(drop.Position.X.Offset, (state.DropY or 62) - 4) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 		fadeTree(drop, false, 0.12)
 		task.delay(0.13, function()
 			if mine == state.Token and not state.Open then
@@ -601,7 +602,7 @@ do
 			p.Tween:Cancel()
 			p.Tween = nil
 		end
-		tween(cardScale, 0.15, { Scale = fitScale * 0.94 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		tween(card, 0.15, { Position = UDim2.new(0.5, 0, 0.5, 6) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 		fadeTree(popGui, false, 0.15)
 		task.delay(0.16, function()
 			if mine == p.Token then
@@ -622,8 +623,9 @@ do
 		fadeTree(popGui, false, 0)
 		popGui.Enabled = true
 		fit()
-		cardScale.Scale = fitScale * 0.96
-		tween(cardScale, 0.2, { Scale = fitScale }, Enum.EasingStyle.Quint)
+		cardScale.Scale = fitScale
+		card.Position = UDim2.new(0.5, 0, 0.5, 8)
+		tween(card, 0.2, { Position = UDim2.fromScale(0.5, 0.5) }, Enum.EasingStyle.Quint)
 		fadeTree(popGui, true, 0.15)
 	end
 	local function kickNow()
