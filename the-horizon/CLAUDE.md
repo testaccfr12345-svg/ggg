@@ -353,7 +353,7 @@ The user's target is her reference screenshot (older design iteration), "just li
 
 ## Icon PNG rules (user's rules, follow exactly)
 0. NEVER upload an image to Roblox until you have SHOWN it clearly (preview: big, small, on dark + yellow) and the user has APPROVED it. Always, for every image.
-   Previews: ALL the icons together in ONE picture, each with its NAME written above it.
+   Previews: ALL the icons together in ONE picture, each with its NAME written above it, each shown ALONE in its real game colour on the dark background (no yellow boxes, no extra sizes/zooms/colours).
 1. 512x512 PNG, transparent background. The icon is pure WHITE (255,255,255); Roblox tints it with ImageColor3.
    EVERY pixel is white, including transparent ones (RGB 255,255,255 alpha 0), else Roblox shows a dark fringe.
    Take only the alpha (shape) from the render and put it on a fully white image.
