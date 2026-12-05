@@ -202,6 +202,9 @@ local function placeSpeed()
 	end
 	speedScale.Scale = scale
 	speedBox.Position = UDim2.new(0.5, 0, 0, bottom)
+	if state.Place and state.On then
+		state.Place()
+	end
 end
 local function watchHotbar()
 	for _, connection in ipairs(hotbarWatch) do
@@ -296,10 +299,10 @@ end
 
 local buttons = {
 	HopOff = makeButton("HopOff", "Hop off", 70, 25, 20, 15, 2),
-	Forward = makeButton("Forward", "Forward", 62, 20, 16, 12, 1),
-	Back = makeButton("Back", "Back", 62, 20, 16, 12, 1),
-	Left = makeButton("Left", "Left", 62, 20, 16, 12, 1),
-	Right = makeButton("Right", "Right", 62, 20, 16, 12, 1),
+	Forward = makeButton("Forward", "Forward", 78, 24, 18, 14, 1),
+	Back = makeButton("Back", "Back", 78, 24, 18, 14, 1),
+	Left = makeButton("Left", "Left", 78, 24, 18, 14, 1),
+	Right = makeButton("Right", "Right", 78, 24, 18, 14, 1),
 }
 
 local jumpSpot = { cx = nil, cy = nil, size = nil }
@@ -329,11 +332,37 @@ local function placeButtons()
 		entry.Fit.Scale = k * (entry.Pressed and 0.95 or 1)
 	end
 	buttons.HopOff.Button.Position = UDim2.fromOffset(cx, cy)
-	buttons.Back.Button.Position = UDim2.fromOffset(cx - 80 * k, cy)
-	buttons.Forward.Button.Position = UDim2.fromOffset(cx - 80 * k, cy - 72 * k)
-	buttons.Left.Button.Position = UDim2.fromOffset(70 * k, cy)
-	buttons.Right.Button.Position = UDim2.fromOffset(146 * k, cy)
+	local r = 39 * k
+	local hotTop, hotLeft, hotRight = nil, nil, nil
+	local inventory = playerGui:FindFirstChild("HorizonInventoryUI")
+	local group = inventory and inventory:FindFirstChild("HotbarGroup")
+	if group and group.AbsoluteSize.X > 0 then
+		local origin = buttonGui.AbsolutePosition
+		hotTop = group.AbsolutePosition.Y - origin.Y
+		hotLeft = group.AbsolutePosition.X - origin.X
+		hotRight = hotLeft + group.AbsoluteSize.X
+		local bag = group:FindFirstChild("OpenInventory")
+		if bag and bag.AbsoluteSize.X > 0 then
+			hotRight = math.max(hotRight, bag.AbsolutePosition.X - origin.X + bag.AbsoluteSize.X)
+		end
+	end
+	local function rowY(left, right)
+		if hotTop and right > hotLeft - 6 * k and left < hotRight + 6 * k then
+			return math.min(cy, hotTop - 10 * k - r)
+		end
+		return cy
+	end
+	local columnX = cx - size / 2 - 14 * k - r
+	local backY = rowY(columnX - r, columnX + r)
+	buttons.Back.Button.Position = UDim2.fromOffset(columnX, backY)
+	buttons.Forward.Button.Position = UDim2.fromOffset(columnX, backY - 2 * r - 12 * k)
+	local leftX = 24 * k + r
+	local rightX = leftX + 2 * r + 14 * k
+	local sideY = rowY(leftX - r, rightX + r)
+	buttons.Left.Button.Position = UDim2.fromOffset(leftX, sideY)
+	buttons.Right.Button.Position = UDim2.fromOffset(rightX, sideY)
 end
+state.Place = placeButtons
 buttonGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeButtons)
 
 local function isTouch()
