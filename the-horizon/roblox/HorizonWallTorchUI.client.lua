@@ -22,12 +22,11 @@ local CONFIG = {
 	TorchSlots = 6,
 	DoubleTapTime = 0.35,
 	TorchTitle = "Wall Torch",
-	FuelItems = { planks = true, leaves = true, fiber = true },
-	TestBurnTime = 16,
+	FuelItems = { planks = 120, leaves = 30, fiber = 30 },
 }
 local FONT = Font.fromEnum(CONFIG.FontEnum)
 
-local torch = { Id = nil, Size = CONFIG.TorchSlots, Slots = {}, HasFuel = false, Burning = false, TimeLeft = 0 }
+local torch = { Id = nil, Size = CONFIG.TorchSlots, Slots = {}, HasFuel = false, Burning = false, TimeLeft = 0, Burn = 0 }
 do
 	local start = { { "planks", 6 }, { "leaves", 10 } }
 	for index, entry in ipairs(start) do
@@ -267,8 +266,8 @@ local function refresh()
 	end
 	count.Text = used .. " / " .. torch.Size
 	if SHOW_TEST_BUTTONS then
-		torch.HasFuel = hasFuel
-		if not hasFuel then
+		torch.HasFuel = hasFuel or torch.Burn > 0
+		if not torch.HasFuel then
 			torch.Burning = false
 		end
 	end
@@ -343,8 +342,10 @@ fireButton.Activated:Connect(function()
 	elseif torch.HasFuel then
 		TorchHooks.LightTorch()
 		if SHOW_TEST_BUTTONS then
-			torch.Burning = true
-			torch.TimeLeft = CONFIG.TestBurnTime
+			if torch.Burn <= 0 then
+				torch.BurnNext()
+			end
+			torch.Burning = torch.Burn > 0
 		end
 	end
 	refreshState()
@@ -373,15 +374,53 @@ end
 local shownTime = new("NumberValue", { Value = 0 }, gui)
 local countUntil = 0
 local lastTime = 0
+function torch.FuelLeft()
+	local total = 0
+	for index = 1, torch.Size do
+		local entry = torch.Slots[index]
+		local each = entry and CONFIG.FuelItems[entry.id]
+		if each then
+			total += each * entry.n
+		end
+	end
+	return total
+end
+
+function torch.BurnNext()
+	for index = 1, torch.Size do
+		local entry = torch.Slots[index]
+		local each = entry and CONFIG.FuelItems[entry.id]
+		if each then
+			entry.n -= 1
+			if entry.n <= 0 then
+				torch.Slots[index] = nil
+			end
+			torch.Burn += each
+			if isOpen then
+				host:Fire("set", encode(), torch.Size)
+			end
+			refresh()
+			return true
+		end
+	end
+	return false
+end
+
 local beat = RunService.Heartbeat:Connect(function(dt)
-	if torch.Burning and torch.TimeLeft > 0 then
-		torch.TimeLeft -= dt
-		if torch.TimeLeft <= 0 then
-			torch.TimeLeft = 0
-			if SHOW_TEST_BUTTONS then
-				torch.TimeLeft = CONFIG.TestBurnTime
+	if SHOW_TEST_BUTTONS then
+		if torch.Burning then
+			torch.Burn -= dt
+			if torch.Burn <= 0 then
+				torch.Burn = 0
+				if not torch.BurnNext() then
+					torch.Burning = false
+					refresh()
+				end
 			end
 		end
+		torch.TimeLeft = torch.Burning and (torch.Burn + torch.FuelLeft()) or 0
+	elseif torch.Burning and torch.TimeLeft > 0 then
+		torch.TimeLeft = math.max(torch.TimeLeft - dt, 0)
 	end
 	if torch.TimeLeft > lastTime + 1 and isOpen then
 		countUntil = os.clock() + 0.4
