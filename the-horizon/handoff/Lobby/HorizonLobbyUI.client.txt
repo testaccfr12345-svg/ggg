@@ -333,7 +333,7 @@ do
 	round(upd, 14)
 	local head = frame(upd, { Name = "Header", Position = UDim2.fromOffset(20, 20), Size = UDim2.fromOffset(380, 23) })
 	round(frame(head, { Name = "Dot", Position = UDim2.fromOffset(0, 7.5), Size = UDim2.fromOffset(8, 8), BackgroundTransparency = 0, BackgroundColor3 = C.accent }), 2)
-	text(head, "Latest update", 23, { Name = "LatestUpdate", Position = UDim2.fromOffset(16, 0), Size = UDim2.new(1, -16, 1, 0), TextColor3 = C.accent })
+	text(head, "Latest update", 25, { Name = "LatestUpdate", Position = UDim2.fromOffset(16, -1), Size = UDim2.new(1, -16, 1, 0), TextColor3 = C.accent })
 	text(head, SETTINGS.Update.Date, 23, { Name = "Date", Size = UDim2.fromScale(1, 1), TextXAlignment = RIGHT, TextTransparency = 0.3 })
 	letterSpace(text(upd, SETTINGS.Update.Title, 41, { Name = "UpdateTitle", Position = UDim2.fromOffset(20, 47), Size = UDim2.fromOffset(380, 40) }), 0)
 	local lines = frame(upd, { Name = "Lines", Position = UDim2.fromOffset(20, 91), Size = UDim2.fromOffset(380, n * 28 - 2) })
@@ -393,25 +393,50 @@ do
 	ui.support = halfButton(7, 179, 254, "heart", "Support")
 	local credit = frame(mainSecond, { Name = "Credit", AnchorPoint = V2(1, 0), Position = UDim2.new(1, -15, 0, -10), Size = UDim2.fromOffset(0, 40) })
 	new("ImageLabel", { Parent = credit, Name = "Tile", Size = UDim2.fromOffset(40, 40), BackgroundTransparency = 1, Image = "rbxassetid://85501549769861", ScaleType = Enum.ScaleType.Fit })
-	local function spacedLine(name, str, font, size, spacing, cy, transp)
-		local row = frame(credit, { Name = name, Position = UDim2.fromOffset(50, cy - size / 2), Size = UDim2.fromOffset(0, size) })
-		local params = Instance.new("GetTextBoundsParams")
-		params.Font = font
-		params.Size = size
-		params.Width = 4000
-		local x = 0
-		for ch in string.gmatch(str, ".") do
-			params.Text = ch
-			local w = TextService:GetTextBoundsAsync(params).X
-			new("TextLabel", { Parent = row, BackgroundTransparency = 1, Position = UDim2.fromOffset(x, 0), Size = UDim2.fromOffset(w + 2, size), FontFace = font, TextSize = size, Text = ch, TextColor3 = C.text, TextTransparency = transp, TextXAlignment = Enum.TextXAlignment.Left })
-			x += w + spacing
+	local rowsW = {}
+	local function fitCredit()
+		local w = 0
+		for _, v in rowsW do
+			w = math.max(w, v)
 		end
-		row.Size = UDim2.fromOffset(x, size)
-		return x
+		credit.Size = UDim2.fromOffset(50 + w, 40)
 	end
-	local w1 = spacedLine("Quartz", "QUARTZ", Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold), 24, 4.4, 14.5, 0)
-	local w2 = spacedLine("Interactive", "INTERACTIVE", Font.new("rbxassetid://12187365364", Enum.FontWeight.Bold), 7.6, 4, 32.5, 0.2)
-	credit.Size = UDim2.fromOffset(50 + math.max(w1, w2), 40)
+	local function spacedLine(name, str, font, size, spacing, cy, transp)
+		local row = frame(credit, { Name = name, AnchorPoint = V2(0, 0.5), Position = UDim2.fromOffset(50, cy), Size = UDim2.fromOffset(0, size) })
+		row:SetAttribute("Px", size)
+		row:SetAttribute("LetterSpacing", spacing)
+		local function render()
+			for _, c in row:GetChildren() do
+				if c:GetAttribute("Char") then
+					destroy(c)
+				end
+			end
+			local px, sp = row:GetAttribute("Px"), row:GetAttribute("LetterSpacing")
+			local params = Instance.new("GetTextBoundsParams")
+			params.Font = font
+			params.Size = px
+			params.Width = 4000
+			local x = 0
+			for ch in string.gmatch(str, ".") do
+				params.Text = ch
+				local w = TextService:GetTextBoundsAsync(params).X
+				local l = new("TextLabel", { Parent = row, BackgroundTransparency = 1, Position = UDim2.fromOffset(x, 0), Size = UDim2.fromOffset(w + 2, px), FontFace = font, TextSize = px, Text = ch, TextColor3 = C.text, TextTransparency = transp, TextXAlignment = Enum.TextXAlignment.Left })
+				l:SetAttribute("Char", true)
+				x += w + sp
+			end
+			row.Size = UDim2.fromOffset(x, px)
+			rowsW[name] = x
+			fitCredit()
+		end
+		render()
+		row.AttributeChanged:Connect(function(a)
+			if a == "Px" or a == "LetterSpacing" then
+				render()
+			end
+		end)
+	end
+	spacedLine("Quartz", "QUARTZ", Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold), 24, 4.4, 14.5, 0)
+	spacedLine("Interactive", "INTERACTIVE", Font.new("rbxassetid://12187365364", Enum.FontWeight.Bold), 7.6, 4, 32.5, 0.2)
 end
 K.setBuilding(subG)
 local nav = frame(subFirst, { Name = "MenuPanel", Position = UDim2.new(0.5, -552, 0, 84), Size = UDim2.fromOffset(264, 576), BackgroundTransparency = PANEL_T, BackgroundColor3 = C.panel })
