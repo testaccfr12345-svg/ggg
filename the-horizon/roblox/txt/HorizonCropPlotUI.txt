@@ -144,8 +144,8 @@ local status = text(panel, {
 	Name = "CropStatus",
 	AnchorPoint = Vector2.new(0.5, 0),
 	Position = UDim2.new(0.5, 0, 0, 316),
-	Size = UDim2.new(1, -40, 0, 26),
-	TextSize = 30 / CONFIG.FontScale,
+	Size = UDim2.new(1, -40, 0, 32),
+	TextSize = 36 / CONFIG.FontScale,
 	TextColor3 = CONFIG.Accent,
 	TextXAlignment = Enum.TextXAlignment.Center,
 	Visible = false,
@@ -180,33 +180,33 @@ for _, rotation in ipairs({ 45, -45 }) do
 	corner(line, 2)
 end
 
-local STATS_Y = 264
+local STATS_Y = 246
 local function makeStat(name, label, position)
-	local frame = new("Frame", { Name = name, Position = position, Size = UDim2.new(0.5, -31, 0, 34), BackgroundTransparency = 1 }, panel)
+	local frame = new("Frame", { Name = name, Position = position, Size = UDim2.new(0.5, -31, 0, 40), BackgroundTransparency = 1 }, panel)
 	local hasIcon = CONFIG.Icons[name] ~= ""
 	new("ImageLabel", {
 		Name = "Icon",
 		Position = UDim2.fromOffset(0, 3),
-		Size = UDim2.fromOffset(18, 18),
+		Size = UDim2.fromOffset(22, 22),
 		BackgroundTransparency = 1,
 		Image = CONFIG.Icons[name],
 		ImageColor3 = CONFIG.Text,
 		Visible = hasIcon,
 	}, frame)
-	text(frame, { Name = "Label", Position = UDim2.fromOffset(hasIcon and 23 or 0, 0), Size = UDim2.fromOffset(120, 24), Text = label, TextSize = 22 / CONFIG.FontScale, TextTransparency = 0.25 })
-	local value = text(frame, { Name = "Value", AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(100, 24), TextSize = 22 / CONFIG.FontScale, TextXAlignment = Enum.TextXAlignment.Right })
-	local track = new("Frame", { Name = "Track", Position = UDim2.fromOffset(0, 30), Size = UDim2.new(1, 0, 0, 3), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.55, BorderSizePixel = 0 }, frame)
+	text(frame, { Name = "Label", Position = UDim2.fromOffset(hasIcon and 28 or 0, 0), Size = UDim2.fromOffset(140, 28), Text = label, TextSize = 26 / CONFIG.FontScale, TextTransparency = 0.25 })
+	local value = text(frame, { Name = "Value", AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(110, 28), TextSize = 26 / CONFIG.FontScale, TextXAlignment = Enum.TextXAlignment.Right })
+	local track = new("Frame", { Name = "Track", Position = UDim2.fromOffset(0, 36), Size = UDim2.new(1, 0, 0, 4), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.55, BorderSizePixel = 0 }, frame)
 	new("UICorner", { CornerRadius = UDim.new(1, 0) }, track)
 	local fill = new("Frame", { Name = "Fill", Size = UDim2.fromScale(0, 1), BackgroundColor3 = CONFIG.Text, BorderSizePixel = 0 }, track)
 	new("UICorner", { CornerRadius = UDim.new(1, 0) }, fill)
-	return { Value = value, Fill = fill, Shown = nil }
+	return { Frame = frame, Value = value, Fill = fill, Shown = nil }
 end
 local stats = {
 	Water = makeStat("Water", "Water", UDim2.fromOffset(20, STATS_Y)),
 	Fertilizer = makeStat("Fertilizer", "Fertilizer", UDim2.new(0.5, 11, 0, STATS_Y)),
 }
 
-text(panel, {
+local helpLabel = text(panel, {
 	AnchorPoint = Vector2.new(0.5, 1),
 	Position = UDim2.new(0.5, 0, 0, PANEL_H - 20 - 52 - 12),
 	Size = UDim2.new(1, -40, 0, 44),
@@ -243,6 +243,32 @@ local takeAllButton = button(panel, {
 	Text = "Take all",
 })
 corner(takeAllButton, 12)
+
+local function layout()
+	local grid = panel:FindFirstChild("StationFade")
+	local gridBottom = grid and (grid.Position.Y.Offset + grid.Size.Y.Offset) or (STATS_Y - 18)
+	local statsY = gridBottom + 18
+	stats.Water.Frame.Position = UDim2.fromOffset(20, statsY)
+	stats.Fertilizer.Frame.Position = UDim2.new(0.5, 11, 0, statsY)
+	local statusY = statsY + 40 + 20
+	status.Position = UDim2.new(0.5, 0, 0, statusY)
+	local helpBottom = statusY + 32 + 14 + 28
+	helpLabel.Position = UDim2.new(0.5, 0, 0, helpBottom)
+	local buttonY = helpBottom + 16
+	waterButton.Position = UDim2.fromOffset(20, buttonY)
+	takeAllButton.Position = UDim2.new(0.5, 6, 0, buttonY)
+	background.Size = UDim2.new(1, 0, 0, buttonY + 52 + 20)
+end
+local gridWatch = nil
+panel.ChildAdded:Connect(function(child)
+	if child.Name == "StationFade" then
+		if gridWatch then
+			gridWatch:Disconnect()
+		end
+		gridWatch = child:GetPropertyChangedSignal("Size"):Connect(layout)
+		task.defer(layout)
+	end
+end)
 
 local function encode()
 	local out = {}
@@ -352,7 +378,8 @@ local function open(kind)
 		Size = plot.Size,
 		Items = encode(),
 		GridY = 92,
-		GridH = STATS_Y - 8 - 92,
+		GridH = 200,
+		GridRows = 2,
 		Changed = changed,
 		Hint = "seeds to put them in",
 		Put = CONFIG.PlotItems,
@@ -361,6 +388,8 @@ local function open(kind)
 		DoubleTap = CONFIG.DoubleTapTime,
 		ItemDefs = ITEM_DEFS,
 	})
+	layout()
+	task.defer(layout)
 end
 
 changed.Event:Connect(function(kind, a, b, c, d, e)
@@ -542,4 +571,5 @@ gui.Destroying:Connect(function()
 	beat:Disconnect()
 end)
 
+layout()
 refresh()
