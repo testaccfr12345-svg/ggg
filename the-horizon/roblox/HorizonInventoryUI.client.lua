@@ -1026,6 +1026,7 @@ local function applyStretch(k)
 	local invW = K.INV_W * k
 	local craftW = (st and K.INV_W or K.CRAFT_W) * k
 	K.MENU_W = invW + K.PANEL_GAP + craftW
+	craftW = craftW * (K.TABLE and 1.25 or 1)
 	K.CRAFT_HOME = UDim2.fromOffset(K.TABLE and (K.MENU_W - craftW) / 2 or invW + K.PANEL_GAP, 0)
 	canvas.Size = UDim2.fromOffset(K.MENU_W, K.MENU_H)
 	invPanel.Size = UDim2.fromOffset(invW - 1, K.MENU_H + K.INV_EXTRA_H)

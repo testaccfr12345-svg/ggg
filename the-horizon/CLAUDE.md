@@ -414,5 +414,6 @@ All UI on the list is done (Map removed by user). User (2026-12-05): leave the r
 ## Crafting Table (UI only, inside the shared inventory host)
 - User's IMG_8156: only the crafting panel, centred, title "Crafting Table", + hotbar (no backpack panel), Craft button only, latest style. Same queue + top-right progress, materials from backpack/hotbar.
 - `motion:tableData(RECIPES, K)` (module, called right after motion is created) adds 3 tabs Table1-3 shown as "No name" (K.TABLE_ORDER, K.TAB_TEXT, K.ALL_CATS) with 10 placeholder recipes table_item_1..10 (4/3/3; ITEMS Name "No name", Image "", Glyph "?" = big "?" fallback icon, random 2-3 materials 1-6 each, seeded). Real recipes: replace these when the user gives them.
+- Table panel is 1.25x the crafting width (user: wider), same menu scale (K.MENU_W keeps the normal width), centred.
 - Main: K.setTable(on) (hides invPanel, title, selects first tab, centres craftPanel via K.CRAFT_HOME in applyStretch), K.openTable(). Tabs only show for the current mode. Opening the normal inventory/stations resets table mode. overPanels skips invisible panels.
 - Open: Test list "Crafting Table" (LayoutOrder 16) or `PlayerGui.HorizonInventoryUI.Station:Fire("table")`. Inventory main is now ~72.5k raw.
