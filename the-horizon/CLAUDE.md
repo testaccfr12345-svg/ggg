@@ -372,7 +372,7 @@ Motion layer (drag ghost, flyers, toasts, drop tag, pill) lives in its own Scree
 Crafting strip edge fade no longer uses a CanvasGroup (it blurred the tile text): `Motion:edgeFadeItems(strips, isShown)` puts a horizontal "EdgeFade" UIGradient on each visible tile piece (skips objects that already have their own UIGradient, e.g. SelectFill) with the same 22% edge ramp. Same for the confirm item row (edgeFadeItems), the station grid (vertical, `Motion.paintEdgeFade(scroll, true, top, bottom, 0.18)`, repainted in S.edges and S.refresh) and the Build UI strip (own copy in drawEdges). No CanvasGroup fades left.
 
 ## Next session (user's list)
-Map, Crop Plot, Torch / Fuel, Raft / Boat, Player List.
+All UI on the list is done except Map. User (2026-12-05): leave the release to-dos (test buttons stay ON, missing item icons, placeholder fuel times, server logic) as they are.
 
 ## Raft (UI only, one LocalScript, no module)
 - `roblox/HorizonRaftUI.client.lua` (+ txt). Picked by the user from design/raft_speed_icon.png option 3 + design/raft_options_v3.png button layout. Icons: design/raft_icons (speed_sail 86912827406005, forward 100314853617327 (Back = same id rotated 180), left 71235282484275, right 135037784123181, hop off = leave icon 129709589433795).
