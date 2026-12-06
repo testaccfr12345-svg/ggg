@@ -30,6 +30,7 @@ return function(K, env)
 		return TextService:GetTextSize(str, size, K.FONT, Vector2.new(4000, 4000)).X
 	end
 	local owned = {}
+	CFG.Featured.id = env.creativeId or CFG.Featured.id
 	local prev = K.getBuilding()
 	local g = newGroup(nil)
 	K.setBuilding(g)
@@ -139,6 +140,9 @@ return function(K, env)
 	end
 	local function unlock(it)
 		owned[it.key] = true
+		if env.onUnlock then
+			env.onUnlock(it.key)
+		end
 		for _, e in ipairs(entries) do
 			if e.item == it then
 				paint(e)
