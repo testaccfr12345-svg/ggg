@@ -1,5 +1,6 @@
 local SETTINGS = {
 	GameName = "The Horizon",
+	BackgroundId = 109346762822915,
 	Version = "Version 0.1.3",
 	VersionNote = "Early access",
 	Update = {
@@ -160,7 +161,7 @@ pcall(function()
 	bgGui.ScreenInsets = Enum.ScreenInsets.None
 end)
 bgGui.Parent = playerGui
-local backCanvas = new("ImageLabel", { Parent = bgGui, Name = "Forest", Image = "rbxassetid://109346762822915", ScaleType = Enum.ScaleType.Crop, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 0, BackgroundColor3 = C.black, ZIndex = -2 })
+local backCanvas = new("ImageLabel", { Parent = bgGui, Name = "Forest", Image = "rbxassetid://" .. SETTINGS.BackgroundId, ScaleType = Enum.ScaleType.Crop, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 0, BackgroundColor3 = C.black, ZIndex = -2 })
 frame(backCanvas, { Name = "Shade", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 0.65, BackgroundColor3 = C.black })
 task.spawn(function()
 	local failed = false
@@ -170,7 +171,7 @@ task.spawn(function()
 		end
 	end)
 	if failed or not backCanvas.IsLoaded then
-		backCanvas.Image = "rbxthumb://type=Asset&id=109346762822915&w=768&h=432"
+		backCanvas.Image = "rbxthumb://type=Asset&id=" .. SETTINGS.BackgroundId .. "&w=768&h=432"
 	end
 end)
 local lobbyCam = workspace:FindFirstChild("LobbyCamera")
@@ -985,7 +986,7 @@ local friendRows = {}
 local thumbCache = {}
 local Pages
 local function joinScreen(kicker, title, sub, quiet)
-	local tr = require(script:WaitForChild("Travel"))("lobby", title, sub, "Joining world...")
+	local tr = require(script:WaitForChild("Travel"))("lobby", title, sub, "Joining world...", SETTINGS.BackgroundId)
 	if quiet then
 		tr.still()
 	else
@@ -1782,7 +1783,7 @@ task.spawn(function()
 	for _, id in ICONS do
 		add(id)
 	end
-	add("rbxthumb://type=Asset&id=109346762822915&w=256&h=144")
+	add("rbxthumb://type=Asset&id=" .. SETTINGS.BackgroundId .. "&w=256&h=144")
 	for _, rootObj in { playerGui, game:GetService("SoundService") } do
 		for _, d in rootObj:GetDescendants() do
 			if d:IsA("ImageLabel") or d:IsA("ImageButton") then

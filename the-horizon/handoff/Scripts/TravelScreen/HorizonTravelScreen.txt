@@ -8,13 +8,15 @@ local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
 local SHOW_TEST_BUTTONS = true
+local BACKGROUND_ID = 109346762822915
 
 local ReturnHooks = {}
 function ReturnHooks.Teleport()
 	return false
 end
 
-local function buildTravel(mode, title, sub, label)
+local function buildTravel(mode, title, sub, label, bgId)
+	bgId = tostring(bgId or 109346762822915)
 	local TweenS = game:GetService("TweenService")
 	local TextS = game:GetService("TextService")
 	local GuiS = game:GetService("GuiService")
@@ -72,7 +74,7 @@ local function buildTravel(mode, title, sub, label)
 	local zoom = mk("UIScale", {}, zoomF)
 	local soft = TweenInfo.new(0.8, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut, 0, false, 0.1)
 	local function forest(op)
-		return mk("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = "rbxassetid://109346762822915", ScaleType = Enum.ScaleType.Crop, ImageTransparency = op }, zoomF)
+		return mk("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = "rbxassetid://" .. bgId, ScaleType = Enum.ScaleType.Crop, ImageTransparency = op }, zoomF)
 	end
 	local base = forest(fromWorld and 1 or 0)
 	base.BackgroundTransparency = fromWorld and 1 or 0
@@ -83,7 +85,7 @@ local function buildTravel(mode, title, sub, label)
 		tw(base, 0.7, { ImageTransparency = 0, BackgroundTransparency = 0 }, 0, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
 	end
 	local soft2 = forest(1)
-	soft2.Image = "rbxthumb://type=Asset&id=109346762822915&w=256&h=144"
+	soft2.Image = "rbxthumb://type=Asset&id=" .. bgId .. "&w=256&h=144"
 	soft2.ScaleType = Enum.ScaleType.Stretch
 	fadeOut(soft2, "ImageTransparency")
 	add(soft2, fromWorld and TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut) or soft, { ImageTransparency = 0 })
@@ -242,7 +244,7 @@ local function returnToLobby()
 	busy = true
 	local loaded = false
 	task.spawn(function()
-		pcall(ContentProvider.PreloadAsync, ContentProvider, { "rbxassetid://109346762822915", "rbxthumb://type=Asset&id=109346762822915&w=256&h=144", "rbxassetid://85501549769861", "rbxassetid://84494786731585" })
+		pcall(ContentProvider.PreloadAsync, ContentProvider, { "rbxassetid://" .. BACKGROUND_ID, "rbxthumb://type=Asset&id=" .. BACKGROUND_ID .. "&w=256&h=144", "rbxassetid://85501549769861", "rbxassetid://84494786731585" })
 		loaded = true
 	end)
 	local t0 = os.clock()
@@ -254,7 +256,7 @@ local function returnToLobby()
 	blur.Size = 0
 	blur.Parent = Lighting
 	TweenService:Create(blur, TweenInfo.new(0.8, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut), { Size = 18 }):Play()
-	local tr = buildTravel("world", "The Lobby", "+Your world is saved", "Returning to lobby...")
+	local tr = buildTravel("world", "The Lobby", "+Your world is saved", "Returning to lobby...", BACKGROUND_ID)
 	tr.play(playerGui)
 	local hidden = {}
 	for _, g in ipairs(playerGui:GetChildren()) do
