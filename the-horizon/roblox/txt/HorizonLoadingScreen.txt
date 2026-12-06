@@ -451,7 +451,7 @@ local function run()
 		return 0.75 + (x - 0.7) / 0.3 * 0.25
 	end
 
-	local function glide(intro)
+	local function prepGlide(intro)
 		local function info(holder)
 			for _, c in ipairs(holder:GetChildren()) do
 				if c:GetAttribute("Char") then
@@ -462,57 +462,73 @@ local function run()
 		local tc, tg = info(titleLine)
 		local sc, sg = info(tagLine)
 		if not (tc and sc) then
-			return false
+			return nil
 		end
 		local ok, home = pcall(function()
 			return intro:Invoke({ tc = tc, tg = tg, sc = sc, sg = sg })
 		end)
 		if not ok or type(home) ~= "table" then
-			return false
+			return nil
+		end
+		local list = {}
+		local function tw(inst, ti, props)
+			table.insert(list, TweenService:Create(inst, ti, props))
 		end
 		local glideInfo = TweenInfo.new(1.1, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut)
 		local a, sz = stage.AbsolutePosition, stage.AbsoluteSize
 		local function move(holder, to, scale, delay, time)
 			local u = new("UIScale", { Name = "Glide" }, holder)
-			TweenService:Create(holder, glideInfo, { Position = UDim2.fromScale((to.X - a.X) / sz.X, (to.Y - a.Y) / sz.Y) }):Play()
-			TweenService:Create(u, glideInfo, { Scale = scale }):Play()
+			tw(holder, glideInfo, { Position = UDim2.fromScale((to.X - a.X) / sz.X, (to.Y - a.Y) / sz.Y) })
+			tw(u, glideInfo, { Scale = scale })
 			local out = TweenInfo.new(time, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, delay)
 			for _, d in ipairs(holder:GetDescendants()) do
 				if d:IsA("TextLabel") then
-					TweenService:Create(d, out, { TextTransparency = 1 }):Play()
+					tw(d, out, { TextTransparency = 1 })
 				elseif d:IsA("UIShadow") then
-					TweenService:Create(d, out, { Transparency = 1 }):Play()
+					tw(d, out, { Transparency = 1 })
 				end
 			end
 		end
 		move(titleLine, home.tc, home.tg / math.max(1, tg), 0.5, 0.2)
 		move(tagLine, home.sc, home.sg / math.max(1, sg), 0.22, 0.33)
-		zoom:Cancel()
-		TweenService:Create(forest, glideInfo, { Size = UDim2.fromScale(1, 1), Position = UDim2.fromScale(0.5, 0.5) }):Play()
-		TweenService:Create(dimFrame, glideInfo, { BackgroundTransparency = 0.65 }):Play()
+		tw(forest, glideInfo, { Size = UDim2.fromScale(1, 1), Position = UDim2.fromScale(0.5, 0.5) })
+		tw(dimFrame, glideInfo, { BackgroundTransparency = 0.65 })
 		for _, v in ipairs(vignettes) do
-			TweenService:Create(v, glideInfo, { BackgroundTransparency = 1 }):Play()
+			tw(v, glideInfo, { BackgroundTransparency = 1 })
 		end
-		task.wait(1.15)
-		alive = false
-		local gone = TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-		TweenService:Create(forest, gone, { ImageTransparency = 1 }):Play()
-		TweenService:Create(dimFrame, gone, { BackgroundTransparency = 1 }):Play()
-		TweenService:Create(bg, gone, { BackgroundTransparency = 1 }):Play()
-		task.wait(0.35)
-		back:Destroy()
-		front:Destroy()
-		top:Destroy()
-		running = false
-		return true
+		local gone = TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, 1.15)
+		tw(forest, gone, { ImageTransparency = 1 })
+		tw(bg, gone, { BackgroundTransparency = 1 })
+		local dimGone = TweenService:Create(dimFrame, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { BackgroundTransparency = 1 })
+		return function()
+			local played = pcall(function()
+				return intro:Invoke({ go = true })
+			end)
+			if not played then
+				return false
+			end
+			zoom:Cancel()
+			for _, t in ipairs(list) do
+				t:Play()
+			end
+			task.wait(1.15)
+			alive = false
+			dimGone:Play()
+			task.wait(0.35)
+			back.Enabled = false
+			front.Enabled = false
+			top.Enabled = false
+			running = false
+			task.delay(2, function()
+				back:Destroy()
+				front:Destroy()
+				top:Destroy()
+			end)
+			return true
+		end
 	end
 
 	local function finish()
-		task.wait(0.45)
-		setLabel({ { "Ready", CONFIG.Cream, 0.1 } })
-		task.wait(0.35)
-		fadeGroup("ui", 0.45)
-		fadeGroup("flies", 1.2)
 		local waited = os.clock()
 		local lobbyScript = player:FindFirstChild("PlayerScripts")
 		lobbyScript = lobbyScript and lobbyScript:FindFirstChild("HorizonLobbyUI")
@@ -521,9 +537,15 @@ local function run()
 			task.wait(0.1)
 			lobbyGui = playerGui:FindFirstChild("HorizonLobby")
 		end
-		task.wait(math.max(0, 0.2 - (os.clock() - waited)))
+		task.wait(math.max(0, 0.45 - (os.clock() - waited)))
+		setLabel({ { "Ready", CONFIG.Cream, 0.1 } })
 		local intro = lobbyGui and lobbyGui:FindFirstChild("Intro")
-		if intro and glide(intro) then
+		local go = intro and prepGlide(intro)
+		task.wait(0.35)
+		fadeGroup("ui", 0.45)
+		fadeGroup("flies", 1.2)
+		task.wait(0.2)
+		if go and go() then
 			return
 		end
 		task.wait(0.15)
