@@ -1740,6 +1740,12 @@ task.spawn(function()
 	end
 end)
 pageIn(PAGES.main)
+local introFn = new("BindableFunction", { Parent = gui, Name = "Intro" })
+introFn.OnInvoke = function(info)
+	return K.intro({ gui = gui, mainG = mainG, lateG = mainLateG, first = mainFirst, second = mainSecond, page = mainPage, scale = canvas:FindFirstChildOfClass("UIScale"), busy = function(v)
+		busy = v
+	end }, info)
+end
 task.spawn(function()
 	local seen, list = {}, {}
 	local function add(id)

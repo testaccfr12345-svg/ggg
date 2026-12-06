@@ -126,6 +126,17 @@ local function run()
 		Active = false,
 	}, top)
 
+	local lobbyScript = player:FindFirstChild("PlayerScripts")
+	lobbyScript = lobbyScript and lobbyScript:FindFirstChild("HorizonLobbyUI")
+	if lobbyScript and not lobbyScript.Enabled then
+		for _, g in ipairs(playerGui:GetChildren()) do
+			if g:IsA("ScreenGui") and g.Enabled and g ~= back and g ~= front and g ~= top then
+				g.Enabled = false
+			end
+		end
+		lobbyScript.Enabled = true
+	end
+
 	local bg = new("Frame", {
 		Name = "Background",
 		Size = UDim2.fromScale(1, 1),
@@ -148,9 +159,11 @@ local function run()
 		Position = UDim2.fromScale(0.5 - 0.0104 * 1.08, 0.5 - 0.0052 * 1.08),
 	})
 	zoom:Play()
-	new("Frame", { Name = "Dim", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.66, BorderSizePixel = 0 }, bg)
+	local dimFrame = new("Frame", { Name = "Dim", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.66, BorderSizePixel = 0 }, bg)
+	local vignettes = {}
 	for _, rotation in ipairs({ 0, 90 }) do
 		local vig = new("Frame", { Name = "Vignette", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0, BorderSizePixel = 0 }, bg)
+		table.insert(vignettes, vig)
 		new("UIGradient", {
 			Rotation = rotation,
 			Transparency = NumberSequence.new({
@@ -323,8 +336,8 @@ local function run()
 	end
 
 	local titleShade = { 3, 14, 0.75 }
-	line(stage, "Title", 0.5, UDim2.new(0.5, 0, 0.5, -45), { { "The Horizon", CONFIG.Cream } }, PATRICK, 84, 1.2, titleShade, "title")
-	line(stage, "Tagline", 0.5, UDim2.new(0.5, 0, 0.5, 12), { { "Many islands. ", CONFIG.Cream, 0.1 }, { "One horizon.", CONFIG.Yellow } }, PATRICK, 21.6, 1.2, titleShade, "title")
+	local titleLine = line(stage, "Title", 0.5, UDim2.new(0.5, 0, 0.5, -45), { { "The Horizon", CONFIG.Cream } }, PATRICK, 84, 1.2, titleShade, "title")
+	local tagLine = line(stage, "Tagline", 0.5, UDim2.new(0.5, 0, 0.5, 12), { { "Many islands. ", CONFIG.Cream, 0.1 }, { "One horizon.", CONFIG.Yellow } }, PATRICK, 21.6, 1.2, titleShade, "title")
 
 	local barBottom = 18 + 12 * 1.354 + 10
 	local bar = new("Frame", {
@@ -438,13 +451,82 @@ local function run()
 		return 0.75 + (x - 0.7) / 0.3 * 0.25
 	end
 
+	local function glide(intro)
+		local function info(holder)
+			for _, c in ipairs(holder:GetChildren()) do
+				if c:GetAttribute("Char") then
+					return holder.AbsolutePosition + holder.AbsoluteSize / 2, math.min(c.TextSize, 100) * c.AbsoluteSize.Y / math.max(1, c.Size.Y.Offset)
+				end
+			end
+		end
+		local tc, tg = info(titleLine)
+		local sc, sg = info(tagLine)
+		if not (tc and sc) then
+			return false
+		end
+		local ok, home = pcall(function()
+			return intro:Invoke({ tc = tc, tg = tg, sc = sc, sg = sg })
+		end)
+		if not ok or type(home) ~= "table" then
+			return false
+		end
+		local glideInfo = TweenInfo.new(1.1, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut)
+		local a, sz = stage.AbsolutePosition, stage.AbsoluteSize
+		local function move(holder, to, scale, delay, time)
+			local u = new("UIScale", { Name = "Glide" }, holder)
+			TweenService:Create(holder, glideInfo, { Position = UDim2.fromScale((to.X - a.X) / sz.X, (to.Y - a.Y) / sz.Y) }):Play()
+			TweenService:Create(u, glideInfo, { Scale = scale }):Play()
+			local out = TweenInfo.new(time, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, delay)
+			for _, d in ipairs(holder:GetDescendants()) do
+				if d:IsA("TextLabel") then
+					TweenService:Create(d, out, { TextTransparency = 1 }):Play()
+				elseif d:IsA("UIShadow") then
+					TweenService:Create(d, out, { Transparency = 1 }):Play()
+				end
+			end
+		end
+		move(titleLine, home.tc, home.tg / math.max(1, tg), 0.5, 0.2)
+		move(tagLine, home.sc, home.sg / math.max(1, sg), 0.22, 0.33)
+		zoom:Cancel()
+		TweenService:Create(forest, glideInfo, { Size = UDim2.fromScale(1, 1), Position = UDim2.fromScale(0.5, 0.5) }):Play()
+		TweenService:Create(dimFrame, glideInfo, { BackgroundTransparency = 0.65 }):Play()
+		for _, v in ipairs(vignettes) do
+			TweenService:Create(v, glideInfo, { BackgroundTransparency = 1 }):Play()
+		end
+		task.wait(1.15)
+		alive = false
+		local gone = TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		TweenService:Create(forest, gone, { ImageTransparency = 1 }):Play()
+		TweenService:Create(dimFrame, gone, { BackgroundTransparency = 1 }):Play()
+		TweenService:Create(bg, gone, { BackgroundTransparency = 1 }):Play()
+		task.wait(0.35)
+		back:Destroy()
+		front:Destroy()
+		top:Destroy()
+		running = false
+		return true
+	end
+
 	local function finish()
 		task.wait(0.45)
 		setLabel({ { "Ready", CONFIG.Cream, 0.1 } })
 		task.wait(0.35)
 		fadeGroup("ui", 0.45)
 		fadeGroup("flies", 1.2)
-		task.wait(0.35)
+		local waited = os.clock()
+		local lobbyScript = player:FindFirstChild("PlayerScripts")
+		lobbyScript = lobbyScript and lobbyScript:FindFirstChild("HorizonLobbyUI")
+		local lobbyGui = playerGui:FindFirstChild("HorizonLobby")
+		while lobbyScript and lobbyScript.Enabled and not (lobbyGui and lobbyGui:FindFirstChild("Intro")) and os.clock() - waited < 8 do
+			task.wait(0.1)
+			lobbyGui = playerGui:FindFirstChild("HorizonLobby")
+		end
+		task.wait(math.max(0, 0.2 - (os.clock() - waited)))
+		local intro = lobbyGui and lobbyGui:FindFirstChild("Intro")
+		if intro and glide(intro) then
+			return
+		end
+		task.wait(0.15)
 		tween(black, 0.7, { BackgroundTransparency = 0 }, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
 		task.wait(0.75)
 		alive = false

@@ -929,6 +929,85 @@ function K.emptyState(parent, iconName, title, sub)
 	text(f, sub, 26, { Size = UDim2.new(1, 0, 0, 26), TextXAlignment = MID, TextTransparency = 0.3, LayoutOrder = 4 })
 	return f
 end
+function K.intro(o, info)
+	local first, page, second = o.first, o.page, o.second
+	local title = first:FindFirstChild("Title")
+	local subF = first:FindFirstChild("Subtitle")
+	local many, one = subF and subF:FindFirstChild("Many"), subF and subF:FindFirstChild("One")
+	if not (title and many and one and info) then
+		return nil
+	end
+	o.busy(true)
+	showNow(o.lateG, false)
+	showNow(o.mainG, true)
+	local sc = first:FindFirstChild("IntroScale")
+	if not sc then
+		sc = Instance.new("UIScale")
+		sc.Name = "IntroScale"
+		sc.Parent = first
+	end
+	first.Position = UDim2.new()
+	sc.Scale = 1
+	local function eff(l)
+		return l.AbsoluteSize.Y / math.max(1, l.Size.Y.Offset)
+	end
+	local function wide(l)
+		return TextService:GetTextSize(l.Text, math.min(l.TextSize, 100), l.Font, Vector2.new(10000, 1000)).X * eff(l)
+	end
+	local home = {
+		tc = Vector2.new(title.AbsolutePosition.X + wide(title) / 2, title.AbsolutePosition.Y + title.AbsoluteSize.Y / 2),
+		tg = math.min(title.TextSize, 100) * eff(title),
+		sc = Vector2.new((many.AbsolutePosition.X + one.AbsolutePosition.X + wide(one)) / 2, (many.AbsolutePosition.Y + many.AbsoluteSize.Y / 2 + one.AbsolutePosition.Y + one.AbsoluteSize.Y / 2) / 2),
+		sg = math.min(many.TextSize, 100) * eff(many),
+	}
+	local k = info.tg / math.max(1, home.tg)
+	local origin, ps = page.AbsolutePosition, page.AbsoluteSize
+	local P = (info.tc - origin) - (home.tc - origin) * k
+	first.Position = UDim2.fromScale(P.X / ps.X, P.Y / ps.Y)
+	sc.Scale = k
+	local function tw(inst, props, t, delay, style)
+		TweenService:Create(inst, TweenInfo.new(t, style or QUAD, OUT, 0, false, delay or 0), props):Play()
+	end
+	for _, l in { title, many, one } do
+		local b = base[l]
+		l.TextTransparency = 1
+		tw(l, { TextTransparency = b and b.TextTransparency or 0 }, l == title and 0.2 or 0.33, l == title and 0.35 or 0.55)
+	end
+	local TI = TweenInfo.new(1.1, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut)
+	TweenService:Create(first, TI, { Position = UDim2.new() }):Play()
+	TweenService:Create(sc, TI, { Scale = 1 }):Play()
+	local order = o.gui.DisplayOrder
+	o.gui.DisplayOrder = 1003
+	task.delay(0.72, function()
+		showNow(o.lateG, true)
+		for _, p in { { "UpdatePanel", -26, 0, 0 }, { "PlayButton", 26, 0, 0.05 }, { "GeneticsButton", 26, 0, 0.1 }, { "ShopButton", 26, 0, 0.13 }, { "SettingsButton", 26, 0, 0.16 }, { "SupportButton", 26, 0, 0.19 }, { "Credit", 0, -10, 0.12 } } do
+			local inst = second:FindFirstChild(p[1], true)
+			if inst then
+				local par = inst.Parent.AbsoluteSize
+				local s = o.scale.Scale
+				local homePos = inst.Position
+				inst.Position = homePos + UDim2.fromScale(p[2] * s / math.max(1, par.X), p[3] * s / math.max(1, par.Y))
+				tw(inst, { Position = homePos }, 0.6, p[4], QUINT)
+				local list = inst:GetDescendants()
+				table.insert(list, inst)
+				for _, d in list do
+					local b = base[d]
+					if b then
+						for prop, v in b do
+							d[prop] = 1
+						end
+						tw(d, b, 0.5, p[4])
+					end
+				end
+			end
+		end
+	end)
+	task.delay(2, function()
+		o.gui.DisplayOrder = order
+		o.busy(false)
+	end)
+	return home
+end
 return K
 end
 local function makePages(K, env)
