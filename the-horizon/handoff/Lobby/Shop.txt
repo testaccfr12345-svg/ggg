@@ -1,0 +1,227 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local MarketplaceService = game:GetService("MarketplaceService")
+local TextService = game:GetService("TextService")
+
+local CFG = {
+	Featured = { key = "creative", name = "Creative World", desc = "Build anything with every creative tool.", tag = "NEW", kind = "pass", id = 0, price = 749, cat = "Worlds", icon = "" },
+	Items = {
+		{ key = "beacon", name = "Death Beacon", desc = "Light where you died", kind = "pass", id = 0, price = 99, cat = "Items", icon = "" },
+		{ key = "infinite", name = "Infinite Worlds", desc = "No world limit", kind = "pass", id = 0, price = 399, cat = "Worlds", icon = "" },
+		{ key = "slot", name = "+1 World Slot", desc = "One more world", kind = "product", id = 0, price = 49, cat = "Worlds", icon = "" },
+		{ key = "dual", name = "2 Genetics", desc = "Second trait slot", kind = "pass", id = 0, price = 249, cat = "Genetics", icon = "" },
+		{ key = "auto", name = "Auto spin", desc = "with 2x spin speed", kind = "pass", id = 0, price = 79, cat = "Genetics", icon = "" },
+		{ key = "luck", name = "2x Luck", desc = "Rare+ twice as likely", kind = "pass", id = 0, price = 129, cat = "Genetics", icon = "" },
+		{ key = "book", name = "Genetics Book", desc = "See every trait", kind = "pass", id = 0, price = 149, cat = "Genetics", icon = "" },
+		{ key = "kit", name = "Starter Kit", desc = "Tools + food, new world", kind = "product", id = 0, price = 49, cat = "Items", icon = "" },
+	},
+	Tabs = { "All", "Genetics", "Worlds", "Items" },
+}
+
+return function(K, env)
+	local C, new, frame, text, round = K.C, K.new, K.frame, K.text, K.round
+	local fade, newGroup, V2, MID = K.fade, K.newGroup, K.V2, K.MID
+	local QUAD, QUINT, OUT, IN = K.QUAD, K.QUINT, K.OUT, K.IN
+	local onClick, onAction, sfx, notify, demo = env.onClick, env.onAction, env.sfx, env.notify, env.demo
+	local player = Players.LocalPlayer
+	local WHITE = Color3.new(1, 1, 1)
+	local GREEN = Color3.fromRGB(156, 203, 142)
+	local function textW(str, size)
+		return TextService:GetTextSize(str, size, K.FONT, Vector2.new(4000, 4000)).X
+	end
+	local owned = {}
+	local prev = K.getBuilding()
+	local g = newGroup(nil)
+	K.setBuilding(g)
+	local root = frame(env.canvas, { Name = "Shop", Size = UDim2.fromScale(1, 1), Visible = false })
+	g.root = root
+	local dim = new("TextButton", { Parent = root, Name = "Dim", Text = "", AutoButtonColor = false, Position = UDim2.fromOffset(-400, -400), Size = UDim2.new(1, 800, 1, 800), BackgroundColor3 = C.dim, BackgroundTransparency = 0.72 })
+	local box = frame(root, { Name = "Box", AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 360), Size = UDim2.fromOffset(830, 544), BackgroundTransparency = 0.02, BackgroundColor3 = C.panel, Active = true })
+	round(box, 16)
+	text(box, "Shop", 48, { Name = "Title", Position = UDim2.fromOffset(22, 6), Size = UDim2.fromOffset(200, 52) })
+	local tabRow = frame(box, { Name = "Tabs", AnchorPoint = V2(1, 0), Position = UDim2.new(1, -22, 0, 24), Size = UDim2.fromOffset(0, 38), AutomaticSize = K.AUTO_X })
+	K.listLayout(tabRow, K.H, 8, nil, K.CENTER_Y)
+	local tabs = {}
+	for i, name in ipairs(CFG.Tabs) do
+		local b = new("TextButton", { Parent = tabRow, Name = name, Text = "", AutoButtonColor = false, LayoutOrder = i, Size = UDim2.fromOffset(math.ceil(textW(name, 24)) + 32, 38), BackgroundColor3 = WHITE, BackgroundTransparency = 0.93 })
+		round(b, 19)
+		local l = text(b, name, 24, { Size = UDim2.fromScale(1, 1), TextXAlignment = MID })
+		tabs[name] = { b = b, l = l }
+	end
+	local function buyButton(parent, props, size)
+		props.Parent = parent
+		props.Text = ""
+		props.AutoButtonColor = false
+		props.BackgroundColor3 = C.accent
+		props.BackgroundTransparency = 0
+		local b = new("TextButton", props)
+		round(b, 10)
+		local l = text(b, "", size, { Name = "Label", Size = UDim2.fromScale(1, 1), TextXAlignment = MID, TextColor3 = C.dark })
+		return b, l
+	end
+	local function giftButton(parent, props, size)
+		props.Parent = parent
+		props.Text = ""
+		props.AutoButtonColor = false
+		props.BackgroundColor3 = C.text
+		props.BackgroundTransparency = 0.88
+		local b = new("TextButton", props)
+		round(b, 10)
+		text(b, "Gift", size, { Size = UDim2.fromScale(1, 1), TextXAlignment = MID })
+		return b
+	end
+	local entries = {}
+	local f = CFG.Featured
+	local ban = frame(box, { Name = "Featured", Position = UDim2.fromOffset(20, 84), Size = UDim2.fromOffset(790, 190), BackgroundTransparency = 0.97, BackgroundColor3 = WHITE, ClipsDescendants = true })
+	round(ban, 14)
+	local glow = frame(ban, { Name = "Glow", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 0.72, BackgroundColor3 = C.accent })
+	round(glow, 14)
+	local gg = Instance.new("UIGradient")
+	gg.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.45, 1), NumberSequenceKeypoint.new(1, 0.2) })
+	gg.Parent = glow
+	local tagW = math.ceil(textW(f.tag, 17)) + 20
+	local tag = frame(ban, { Name = "Tag", Position = UDim2.fromOffset(24, 18), Size = UDim2.fromOffset(tagW, 22), BackgroundTransparency = 0, BackgroundColor3 = C.accent })
+	round(tag, 6)
+	text(tag, f.tag, 17, { Size = UDim2.fromScale(1, 1), TextXAlignment = MID, TextColor3 = C.dark })
+	text(ban, f.name, 50, { Name = "Name", Position = UDim2.fromOffset(24, 38), Size = UDim2.fromOffset(500, 54) })
+	text(ban, f.desc, 21, { Name = "Description", Position = UDim2.fromOffset(26, 96), Size = UDim2.fromOffset(500, 24), TextTransparency = 0.25 })
+	new("ImageLabel", { Parent = ban, Name = "Icon", Image = f.icon, AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromOffset(650, 95), Size = UDim2.fromOffset(180, 180), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit })
+	local fb, fl = buyButton(ban, { Name = "Buy", Position = UDim2.fromOffset(24, 130), Size = UDim2.fromOffset(170, 46) }, 28)
+	local fg = giftButton(ban, { Name = "Gift", Position = UDim2.fromOffset(204, 130), Size = UDim2.fromOffset(86, 46) }, 24)
+	table.insert(entries, { item = f, buy = fb, label = fl, gift = fg })
+	local scroll = new("ScrollingFrame", { Parent = box, Name = "Items", Position = UDim2.fromOffset(20, 288), Size = UDim2.fromOffset(790, 240), BackgroundTransparency = 1, ScrollBarThickness = 0, ScrollingDirection = Enum.ScrollingDirection.X, CanvasSize = UDim2.new(), AutomaticCanvasSize = K.AUTO_X, ElasticBehavior = Enum.ElasticBehavior.Always })
+	K.listLayout(scroll, K.H, 10)
+	for i, it in ipairs(CFG.Items) do
+		local card = frame(scroll, { Name = it.key, LayoutOrder = i, Size = UDim2.fromOffset(176, 240), BackgroundTransparency = 0.97, BackgroundColor3 = WHITE })
+		round(card, 14)
+		new("ImageLabel", { Parent = card, Name = "Icon", Image = it.icon, Position = UDim2.fromOffset(26, 0), Size = UDim2.fromOffset(124, 124), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit })
+		text(card, it.name, 28, { Name = "Name", Position = UDim2.fromOffset(14, 118), Size = UDim2.new(1, -20, 0, 32), TextScaled = false, TextTruncate = Enum.TextTruncate.AtEnd })
+		text(card, it.desc, 18, { Name = "Description", Position = UDim2.fromOffset(14, 150), Size = UDim2.new(1, -18, 0, 22), TextTransparency = 0.4, TextTruncate = Enum.TextTruncate.AtEnd })
+		local b, l = buyButton(card, { Name = "Buy", Position = UDim2.fromOffset(12, 188), Size = UDim2.fromOffset(96, 40) }, 24)
+		local gb = giftButton(card, { Name = "Gift", Position = UDim2.fromOffset(114, 188), Size = UDim2.fromOffset(50, 40) }, 20)
+		table.insert(entries, { item = it, buy = b, label = l, gift = gb, card = card })
+	end
+	K.setBuilding(prev)
+	local function paint(e)
+		local own = owned[e.item.key] and e.item.kind == "pass"
+		e.label.Text = own and "Owned" or ("R$ " .. e.item.price)
+		e.label.TextColor3 = own and GREEN or C.dark
+		e.buy.BackgroundColor3 = own and GREEN or C.accent
+		K.setLook(e.buy, { BackgroundTransparency = own and 0.84 or 0 })
+		e.buy.Active = not own
+	end
+	local cur = "All"
+	local function setTab(name)
+		cur = name
+		for n, t in pairs(tabs) do
+			local on = n == name
+			t.b.BackgroundColor3 = on and C.accent or WHITE
+			K.setLook(t.b, { BackgroundTransparency = on and 0 or 0.93 })
+			t.l.TextColor3 = on and C.dark or C.text
+		end
+		ban.Visible = name == "All" or name == f.cat
+		local y = ban.Visible and 288 or 84
+		scroll.Position = UDim2.fromOffset(20, y)
+		for _, e in ipairs(entries) do
+			if e.card then
+				e.card.Visible = name == "All" or e.item.cat == name
+			end
+		end
+		scroll.CanvasPosition = Vector2.zero
+	end
+	for n, t in pairs(tabs) do
+		t.b.Activated:Connect(function()
+			if n ~= cur then
+				sfx("click")
+				setTab(n)
+			end
+		end)
+	end
+	local function unlock(it)
+		owned[it.key] = true
+		for _, e in ipairs(entries) do
+			if e.item == it then
+				paint(e)
+			end
+		end
+	end
+	local byId = {}
+	for _, e in ipairs(entries) do
+		local it = e.item
+		paint(e)
+		if it.id ~= 0 then
+			byId[it.id] = it
+			if it.kind == "pass" then
+				task.spawn(function()
+					local ok, own = pcall(MarketplaceService.UserOwnsGamePassAsync, MarketplaceService, player.UserId, it.id)
+					if ok and own then
+						unlock(it)
+					end
+				end)
+			end
+		end
+		onAction(e.buy, function()
+			if owned[it.key] and it.kind == "pass" then
+				return
+			end
+			if it.id == 0 then
+				if demo then
+					if it.kind == "pass" then
+						unlock(it)
+					end
+					notify(it.name .. (it.kind == "pass" and " unlocked" or " bought"), true)
+				else
+					notify("Coming soon", false)
+				end
+				return
+			end
+			if it.kind == "pass" then
+				MarketplaceService:PromptGamePassPurchase(player, it.id)
+			else
+				MarketplaceService:PromptProductPurchase(player, it.id)
+			end
+		end)
+		onClick(e.gift, function()
+			notify("Gifting coming soon", false)
+		end)
+	end
+	MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(pl, pid, bought)
+		local it = byId[pid]
+		if pl == player and bought and it then
+			unlock(it)
+			notify(it.name .. " unlocked", true)
+		end
+	end)
+	MarketplaceService.PromptProductPurchaseFinished:Connect(function(uid, pid, bought)
+		local it = byId[pid]
+		if uid == player.UserId and bought and it then
+			notify(it.name .. " bought", true)
+		end
+	end)
+	local isOpen = false
+	local function close()
+		if not isOpen then
+			return
+		end
+		isOpen = false
+		fade(g, 0, 0.13, QUAD, IN)
+		if env.onClose then
+			env.onClose()
+		end
+	end
+	local function open()
+		if isOpen then
+			return
+		end
+		isOpen = true
+		setTab("All")
+		box.Position = UDim2.new(0.5, 0, 0, 340)
+		fade(g, 1, 0.32, QUINT, OUT)
+		TweenService:Create(box, TweenInfo.new(0.32, QUINT, OUT), { Position = UDim2.new(0.5, 0, 0, 360) }):Play()
+	end
+	onClick(dim, close)
+	K.showNow(g, false)
+	return { open = open, close = close, isOpen = function()
+		return isOpen
+	end }
+end

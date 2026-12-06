@@ -1438,6 +1438,15 @@ onClick(ui.genetics, function()
 	Gen.open()
 	busy = false
 end)
+do
+	local Shop = require(script:WaitForChild("Shop"))(K, { canvas = makeCanvas("Shop", 4, false, false), notify = Notify, onClick = onClick, onAction = onAction, sfx = sfx, demo = SETTINGS.UseDemoData })
+	onClick(ui.shop, function()
+		if busy or state.screen ~= "main" then
+			return
+		end
+		Shop.open()
+	end)
+end
 onClick(ui.support, function()
 	go("support")
 end)
