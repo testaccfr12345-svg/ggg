@@ -305,8 +305,8 @@ local function reveal(K, E)
 				end
 				local inner = band == 1
 				local o = { f = box, sc = sc, x = mx, y = my, parts = parts, ux = dx / Ld, uy = dy / Ld, burst = inner }
-				o.d = inner and 0 or 0.03 + (band - 2) * 0.03 + r(1) * 0.05
-				o.dur = inner and 0.3 + r(2) * 0.12 or 0.42 + r(2) * 0.2
+				o.d = inner and 0 or 0.04 + (band - 2) * 0.05 + r(1) * 0.08
+				o.dur = inner and 0.6 + r(2) * 0.2 or 0.9 + r(2) * 0.35
 				o.dist = inner and 200 + r(3) * 180 or math.max(W, Hh) * 0.7 + r(3) * 300
 				o.gap = inner and 0 or 12 + r(4) * 12
 				o.rot = (r(5) - 0.5) * (inner and 220 or 60)
@@ -436,8 +436,8 @@ local function reveal(K, E)
 		local ring2 = bez(0.2, 0.7, 0.3, 1)
 		local burstE, flyE = bez(0.15, 0.75, 0.35, 1), bez(0.5, 0, 0.9, 0.7)
 		local sp1, sp2 = bez(0.2, 0.7, 0.4, 1), bez(0.5, 0, 0.9, 0.6)
-		local STARTS, PEAK, DRAW = { 0, 0.6, 1.1 }, { 0.3, 0.16, 0.2 }, { 0.1, 0.12, 0.16 }
-		local CORE, WIDE = { { 420, 0.12 }, { 540, 0.08 }, { 600, 0.06 } }, { { 700, 0.86 }, { 980, 0.74 }, { 1120, 0.7 } }
+		local STARTS, PEAK, DRAW = { 0, 0.6, 1.1 }, { 0.18, 0.1, 0.12 }, { 0.1, 0.12, 0.16 }
+		local CORE, WIDE = { { 380, 0.5 }, { 480, 0.46 }, { 520, 0.44 } }, { { 640, 0.93 }, { 860, 0.88 }, { 960, 0.86 } }
 		local t0 = os.clock()
 		play("crack1")
 		later(0.6, function()
@@ -495,7 +495,7 @@ local function reveal(K, E)
 				if top == 1 then
 					pc, pw = { 120, 1 }, { 200, 1 }
 				end
-				local pre = 0.12 * win(t, 1.2, 0.28)
+				local pre = 0.06 * win(t, 1.2, 0.28)
 				local cs = (pc[1] + (cc[1] - pc[1]) * grow) * (1 + fl * 0.5 + pre)
 				local ws = (pw[1] + (cw[1] - pw[1]) * grow) * (1 + fl * 0.3 + pre)
 				g.hitCore.Size = UDim2.fromOffset(cs, cs)
@@ -507,7 +507,7 @@ local function reveal(K, E)
 			end
 			g.flash.BackgroundTransparency = 1 - fl
 			local u0 = t - 1.48
-			local sep = EASE(win(u0, 0, 0.09))
+			local sep = EASE(win(u0, 0, 0.14))
 			for _, s in g.shards do
 				local v = (u0 - s.d) / s.dur
 				local vis = broke and v < 1
