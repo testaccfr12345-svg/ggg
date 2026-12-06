@@ -2137,6 +2137,11 @@ local function answer(yes)
 	if kind == "lobby" then
 		if yes then
 			task.spawn(closeSettings)
+			local travel = playerGui:FindFirstChild("HorizonTravelScreen")
+			local back = travel and travel:FindFirstChild("Return")
+			if back then
+				back:Fire()
+			end
 		end
 	elseif kind == "reset" then
 		if yes then

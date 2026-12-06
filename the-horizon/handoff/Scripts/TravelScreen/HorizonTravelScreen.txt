@@ -1,0 +1,302 @@
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+local TweenService = game:GetService("TweenService")
+local ContentProvider = game:GetService("ContentProvider")
+local TeleportService = game:GetService("TeleportService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local SHOW_TEST_BUTTONS = true
+
+local ReturnHooks = {}
+function ReturnHooks.Teleport()
+	return false
+end
+
+local function buildTravel(mode, title, sub, label)
+	local TweenS = game:GetService("TweenService")
+	local TextS = game:GetService("TextService")
+	local GuiS = game:GetService("GuiService")
+	local cream, yellow, green = Color3.fromRGB(237, 232, 220), Color3.fromRGB(233, 185, 73), Color3.fromRGB(156, 203, 142)
+	local patrick = Font.fromEnum(Enum.Font.PatrickHand)
+	local fromWorld = mode == "world"
+	local list, out = {}, {}
+	local function mk(class, props, parent)
+		local o = Instance.new(class)
+		for k, v in pairs(props) do
+			o[k] = v
+		end
+		if o:IsA("GuiObject") then
+			o.BorderSizePixel = 0
+		end
+		o.Parent = parent
+		return o
+	end
+	local function add(o, ti, props)
+		table.insert(list, { o, ti, props })
+	end
+	local function tw(o, t, props, delay, style, dir)
+		add(o, TweenInfo.new(t, style or Enum.EasingStyle.Quint, dir or Enum.EasingDirection.Out, 0, false, delay or 0), props)
+	end
+	local function fadeOut(o, prop)
+		table.insert(out, { o, prop })
+	end
+	local gui = mk("ScreenGui", { Name = "HorizonTravel", IgnoreGuiInset = true, ResetOnSpawn = false, DisplayOrder = 1100, ZIndexBehavior = Enum.ZIndexBehavior.Sibling })
+	pcall(function()
+		gui.ScreenInsets = Enum.ScreenInsets.None
+	end)
+	local cam = workspace.CurrentCamera
+	local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+	local zoomF = mk("Frame", { Name = "Back", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, gui)
+	local zoom = mk("UIScale", {}, zoomF)
+	local soft = TweenInfo.new(0.8, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut, 0, false, 0.1)
+	local function forest(op)
+		return mk("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = "rbxassetid://109346762822915", ScaleType = Enum.ScaleType.Crop, ImageTransparency = op }, zoomF)
+	end
+	local base = forest(fromWorld and 1 or 0)
+	base.BackgroundTransparency = fromWorld and 1 or 0
+	base.BackgroundColor3 = Color3.new(0, 0, 0)
+	fadeOut(base, "ImageTransparency")
+	fadeOut(base, "BackgroundTransparency")
+	if fromWorld then
+		tw(base, 0.7, { ImageTransparency = 0, BackgroundTransparency = 0 }, 0, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
+	end
+	local r = 5 / math.max(1, vp.X)
+	for k = 0, 7 do
+		local a = k * math.pi / 4
+		local c = forest(fromWorld and 1 or 0.8)
+		fadeOut(c, "ImageTransparency")
+		add(c, soft, { Position = UDim2.fromScale(0.5 + math.cos(a) * r, 0.5 + math.sin(a) * r * vp.X / math.max(1, vp.Y)) })
+		if fromWorld then
+			tw(c, 0.7, { ImageTransparency = 0.8 }, 0, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
+		end
+	end
+	add(zoom, soft, { Scale = 1.04 })
+	local dim = mk("Frame", { Name = "Dim", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = fromWorld and 1 or 0.38 }, gui)
+	fadeOut(dim, "BackgroundTransparency")
+	add(dim, fromWorld and TweenInfo.new(0.8, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut) or soft, { BackgroundTransparency = 0.46 })
+	for i, rot in ipairs({ 0, 90 }) do
+		local v = mk("Frame", { Name = "Vignette", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1 }, gui)
+		mk("UIGradient", { Rotation = rot, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(0.28, 1), NumberSequenceKeypoint.new(0.72, 1), NumberSequenceKeypoint.new(1, 0.55) }) }, v)
+		fadeOut(v, "BackgroundTransparency")
+		add(v, soft, { BackgroundTransparency = 0 })
+	end
+	local s = math.max(math.min(vp.X / 896, vp.Y / 414), 0.2)
+	local stage = mk("Frame", { Name = "Stage", Size = UDim2.fromOffset(vp.X / s, vp.Y / s), BackgroundTransparency = 1 }, gui)
+	mk("UIScale", { Scale = s }, stage)
+	local function shade(l, drop, blur, alpha, delay, time)
+		local ok, sh = pcall(mk, "UIShadow", { Mode = Enum.ApplyShadowMode.Text, Color = Color3.new(0, 0, 0), Offset = UDim2.fromOffset(0, drop), BlurRadius = UDim.new(0, blur), Transparency = 1 }, l)
+		if ok and sh then
+			fadeOut(sh, "Transparency")
+			tw(sh, time, { Transparency = 1 - alpha }, delay)
+		end
+	end
+	local nameHold = mk("Frame", { Name = "Name", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -6.9 + 16), Size = UDim2.fromOffset(896, 101), BackgroundTransparency = 1 }, stage)
+	local nameScale = mk("UIScale", { Scale = 0.97 }, nameHold)
+	local name = mk("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, FontFace = patrick, TextSize = 100, Text = title, TextColor3 = cream, TextTransparency = 1 }, nameHold)
+	fadeOut(name, "TextTransparency")
+	tw(name, 0.75, { TextTransparency = 0 }, 0.65)
+	tw(nameHold, 0.75, { Position = UDim2.new(0.5, 0, 0.5, -6.9) }, 0.65)
+	tw(nameScale, 0.75, { Scale = 1 }, 0.65)
+	shade(name, 3, 14, 0.75, 0.65, 0.75)
+	if sub and sub ~= "" then
+		local isSaved = string.sub(sub, 1, 1) == "+"
+		local str = isSaved and string.sub(sub, 2) or sub
+		local w = TextS:GetTextSize(str, 25.7, Enum.Font.PatrickHand, Vector2.new(4000, 100)).X
+		local iw = isSaved and 22 or 0
+		local subHold = mk("Frame", { Name = "Details", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 52.9 + 10), Size = UDim2.fromOffset(w + iw, 30), BackgroundTransparency = 1 }, stage)
+		local st = mk("TextLabel", { Position = UDim2.fromOffset(iw, 0), Size = UDim2.new(1, -iw, 1, 0), BackgroundTransparency = 1, FontFace = patrick, TextSize = 25.7, Text = str, TextColor3 = cream, TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left }, subHold)
+		fadeOut(st, "TextTransparency")
+		tw(st, 0.6, { TextTransparency = 0.25 }, 0.85)
+		shade(st, 2, 8, 0.7, 0.85, 0.6)
+		if isSaved then
+			local ck = mk("ImageLabel", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 0, 0.5, 0), Size = UDim2.fromOffset(16, 16), BackgroundTransparency = 1, Image = "rbxassetid://84494786731585", ImageColor3 = green, ImageTransparency = 1 }, subHold)
+			fadeOut(ck, "ImageTransparency")
+			tw(ck, 0.6, { ImageTransparency = 0 }, 0.85)
+		end
+		tw(subHold, 0.6, { Position = UDim2.new(0.5, 0, 0.5, 52.9) }, 0.85)
+	end
+	local bar = mk("Frame", { Name = "Bar", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -(18 + 12 * 1.354 + 10)), Size = UDim2.fromOffset(280, 7), BackgroundTransparency = 1 }, stage)
+	local by, bh = -0.9375 / 7, 8.875 / 7
+	local track = mk("ImageLabel", { Position = UDim2.fromScale(-2 / 280, by), Size = UDim2.fromScale(284 / 280, bh), BackgroundTransparency = 1, Image = "rbxassetid://93313238748286", ImageColor3 = cream, ImageTransparency = 1 }, bar)
+	fadeOut(track, "ImageTransparency")
+	tw(track, 0.6, { ImageTransparency = 0.65 }, 1.05)
+	local clip = mk("Frame", { Position = UDim2.fromScale(0, by), Size = UDim2.fromScale(0, bh), BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = 2 }, bar)
+	local fill = mk("ImageLabel", { Position = UDim2.fromOffset(-2, 0), Size = UDim2.fromOffset(284, 8.875), BackgroundTransparency = 1, Image = "rbxassetid://102139079276031", ImageColor3 = yellow, ZIndex = 2 }, clip)
+	fadeOut(fill, "ImageTransparency")
+	tw(clip, 7, { Size = UDim2.fromScale(0.92, bh) }, 1.05, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+	local lsz = 12 * 1.354
+	local lab = mk("Frame", { Name = "Label", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 1, -(18 + lsz / 2)), Size = UDim2.fromOffset(0, lsz), BackgroundTransparency = 1 }, stage)
+	local x = 0
+	for ch in string.gmatch(label, ".") do
+		local cw = TextS:GetTextSize(ch == " " and "a a" or ch, lsz, Enum.Font.PatrickHand, Vector2.new(400, 100)).X
+		if ch == " " then
+			cw -= TextS:GetTextSize("aa", lsz, Enum.Font.PatrickHand, Vector2.new(400, 100)).X
+		else
+			local l = mk("TextLabel", { Position = UDim2.fromOffset(x, 0), Size = UDim2.fromOffset(cw + 2, lsz), BackgroundTransparency = 1, FontFace = patrick, TextSize = lsz, Text = ch, TextColor3 = cream, TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left }, lab)
+			fadeOut(l, "TextTransparency")
+			tw(l, 0.6, { TextTransparency = 0.1 }, 1.05)
+			shade(l, 2, 8, 0.7, 1.05, 0.6)
+		end
+		x += cw + 2
+	end
+	lab.Size = UDim2.fromOffset(x, lsz)
+	local ls = math.max(math.min(vp.Y / 720, vp.X / 1280), 0.2)
+	local top = math.max(0, math.min(GuiS:GetGuiInset().Y + 6 - 84 * ls, vp.Y - 690 * ls))
+	local canvas = mk("Frame", { Name = "Canvas", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(vp.X / 2, top + 360 * ls), Size = UDim2.fromOffset(vp.X / ls, 720), BackgroundTransparency = 1 }, gui)
+	mk("UIScale", { Scale = ls }, canvas)
+	local credit = mk("Frame", { Name = "Credit", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -15, 0, -10), Size = UDim2.fromOffset(0, 40), BackgroundTransparency = 1 }, canvas)
+	local tile = mk("ImageLabel", { Size = UDim2.fromOffset(40, 40), BackgroundTransparency = 1, Image = "rbxassetid://85501549769861", ScaleType = Enum.ScaleType.Fit, ImageTransparency = 1 }, credit)
+	fadeOut(tile, "ImageTransparency")
+	tw(tile, 0.6, { ImageTransparency = 0 }, 0.3)
+	local cwMax = 0
+	for _, row in ipairs({ { "QUARTZ", Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold), 24, 4.4, 14.5, 0 }, { "INTERACTIVE", Font.new("rbxassetid://12187365364", Enum.FontWeight.Bold), 9.6, 3, 32, 0.2 } }) do
+		local holder = mk("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(50, row[5]), Size = UDim2.fromOffset(0, row[3]), BackgroundTransparency = 1 }, credit)
+		local p = Instance.new("GetTextBoundsParams")
+		p.Font = row[2]
+		p.Size = row[3]
+		p.Width = 4000
+		local cx = 0
+		for ch in string.gmatch(row[1], ".") do
+			p.Text = ch
+			local ok, b = pcall(TextS.GetTextBoundsAsync, TextS, p)
+			local cw = ok and b.X or row[3] * 0.6
+			local l = mk("TextLabel", { Position = UDim2.fromOffset(cx, 0), Size = UDim2.fromOffset(cw + 2, row[3]), BackgroundTransparency = 1, FontFace = row[2], TextSize = row[3], Text = ch, TextColor3 = cream, TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left }, holder)
+			fadeOut(l, "TextTransparency")
+			tw(l, 0.6, { TextTransparency = row[6] }, 0.3)
+			cx += cw + row[4]
+		end
+		holder.Size = UDim2.fromOffset(cx, row[3])
+		cwMax = math.max(cwMax, cx)
+	end
+	credit.Size = UDim2.fromOffset(50 + cwMax, 40)
+	local tr = { gui = gui, shown = false }
+	local playing = {}
+	function tr.play(parent)
+		gui.Parent = parent
+		tr.shown = true
+		for _, e in ipairs(list) do
+			local t = TweenS:Create(e[1], e[2], e[3])
+			table.insert(playing, t)
+			t:Play()
+		end
+		task.wait(1.85)
+	end
+	function tr.still()
+		for _, e in ipairs(list) do
+			for k, v in pairs(e[3]) do
+				e[1][k] = v
+			end
+		end
+	end
+	function tr.close()
+		local ti = TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
+		for _, t in ipairs(playing) do
+			t:Cancel()
+		end
+		for _, o in ipairs(out) do
+			if o[1].Parent then
+				TweenS:Create(o[1], ti, { [o[2]] = 1 }):Play()
+			end
+		end
+		task.delay(0.4, function()
+			gui:Destroy()
+		end)
+	end
+	return tr
+end
+
+local old = playerGui:FindFirstChild("HorizonTravelScreen")
+if old then
+	old:Destroy()
+end
+local api = Instance.new("ScreenGui")
+api.Name = "HorizonTravelScreen"
+api.ResetOnSpawn = false
+api.Parent = playerGui
+local returnEvent = Instance.new("BindableEvent")
+returnEvent.Name = "Return"
+returnEvent.Parent = api
+
+local busy = false
+local function returnToLobby()
+	if busy then
+		return
+	end
+	busy = true
+	local loaded = false
+	task.spawn(function()
+		pcall(ContentProvider.PreloadAsync, ContentProvider, { "rbxassetid://109346762822915", "rbxassetid://85501549769861", "rbxassetid://84494786731585" })
+		loaded = true
+	end)
+	local t0 = os.clock()
+	while not loaded and os.clock() - t0 < 1.5 do
+		task.wait(0.05)
+	end
+	local blur = Instance.new("BlurEffect")
+	blur.Name = "HorizonTravelBlur"
+	blur.Size = 0
+	blur.Parent = Lighting
+	TweenService:Create(blur, TweenInfo.new(0.8, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut), { Size = 18 }):Play()
+	local tr = buildTravel("world", "The Lobby", "+Your world is saved", "Returning to lobby...")
+	tr.play(playerGui)
+	local hidden = {}
+	for _, g in ipairs(playerGui:GetChildren()) do
+		if g:IsA("ScreenGui") and g.Enabled and g ~= tr.gui and g ~= api then
+			g.Enabled = false
+			table.insert(hidden, g)
+		end
+	end
+	pcall(function()
+		TeleportService:SetTeleportGui(tr.gui)
+	end)
+	if ReturnHooks.Teleport() then
+		return
+	end
+	task.wait(2.5)
+	for _, g in ipairs(hidden) do
+		if g.Parent then
+			g.Enabled = true
+		end
+	end
+	tr.close()
+	local b = TweenService:Create(blur, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), { Size = 0 })
+	b.Completed:Connect(function()
+		blur:Destroy()
+	end)
+	b:Play()
+	task.wait(0.4)
+	busy = false
+end
+returnEvent.Event:Connect(function()
+	task.spawn(returnToLobby)
+end)
+
+if SHOW_TEST_BUTTONS then
+	task.spawn(function()
+		local menu = playerGui:WaitForChild("HorizonTestMenu", 30)
+		local list = menu and menu:WaitForChild("TestList", 30)
+		if not list then
+			return
+		end
+		local b = Instance.new("TextButton")
+		b.Name = "Return"
+		b.LayoutOrder = 18
+		b.BackgroundColor3 = Color3.fromRGB(16, 21, 19)
+		b.BackgroundTransparency = 0.4
+		b.BorderSizePixel = 0
+		b.AutoButtonColor = false
+		b.FontFace = Font.fromEnum(Enum.Font.PatrickHand)
+		b.TextSize = 22
+		b.TextColor3 = Color3.fromRGB(237, 232, 220)
+		b.Text = "Return"
+		local c = Instance.new("UICorner")
+		c.CornerRadius = UDim.new(0, 8)
+		c.Parent = b
+		b.Parent = list
+		b.Activated:Connect(function()
+			task.spawn(returnToLobby)
+		end)
+	end)
+end

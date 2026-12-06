@@ -1714,6 +1714,11 @@ local function answer(yes)
 	closeDialog()
 	if kind == "lobby" and yes then
 		task.spawn(closeSettings)
+		local travel = playerGui:FindFirstChild("HorizonTravelScreen")
+		local back = travel and travel:FindFirstChild("Return")
+		if back then
+			back:Fire()
+		end
 	elseif kind == "kbReset" and yes then
 		kb.resetBinds()
 	elseif kind == "kbSave" then

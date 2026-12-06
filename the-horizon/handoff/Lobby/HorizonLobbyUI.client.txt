@@ -984,10 +984,28 @@ end
 local friendRows = {}
 local thumbCache = {}
 local Pages
-local function joinScreen(kicker, title, sub)
+local function joinScreen(kicker, title, sub, quiet)
+	local tr = require(script:WaitForChild("Travel"))("lobby", title, sub, "Joining world...")
+	if quiet then
+		tr.still()
+	else
+		busy = true
+		pageOut(PAGES.sub)
+		task.wait(0.18)
+		tr.play(playerGui)
+	end
 	pcall(function()
-		game:GetService("TeleportService"):SetTeleportGui(Pages.teleportGui(kicker, title, sub))
+		game:GetService("TeleportService"):SetTeleportGui(tr.gui)
 	end)
+	return tr
+end
+local function joinFailed(tr)
+	if tr.shown then
+		task.wait(1.5)
+		tr.close()
+		pageIn(PAGES.sub)
+		busy = false
+	end
 end
 local friendSig = nil
 local function refreshFriends()
@@ -1050,11 +1068,14 @@ local function refreshFriends()
 			local j = primaryButton(row, { anchor = V2(1, 0.5), pos = UDim2.new(1, -14, 0.5, 0), size = UDim2.fromOffset(110, 48) }, "Join", 30)
 			onClick(j.btn, function()
 				task.spawn(function()
-					joinScreen("JOINING " .. string.upper(f.name or "") .. "’S WORLD", f.worldName or "", tostring(f.difficulty or "?") .. " · " .. tostring(f.players or 1) .. ((f.players or 1) == 1 and " player" or " players"))
+					local tr = joinScreen("", f.worldName or "", tostring(f.difficulty or "?") .. " · " .. tostring(f.players or 1) .. ((f.players or 1) == 1 and " player" or " players"))
 					local ok, msg = Backend.joinFriend(f.userId)
-					if not ok and (msg == "full" or msg == "That world is full") then
-						sfx("error")
-						Notify("That world is full", false)
+					if not ok then
+						if msg == "full" or msg == "That world is full" then
+							sfx("error")
+							Notify("That world is full", false)
+						end
+						joinFailed(tr)
 					end
 				end)
 			end)
@@ -1498,11 +1519,14 @@ onClick(ui.join.btn, function()
 		return
 	end
 	task.spawn(function()
-		joinScreen("JOINING YOUR WORLD", w.name or "", tostring(w.difficulty or "?") .. " · Day " .. tostring(w.day or 1))
+		local tr = joinScreen("", w.name or "", tostring(w.difficulty or "?") .. " · Day " .. tostring(w.day or 1))
 		local ok, msg = Backend.joinWorld(w.id)
-		if not ok and (msg == "full" or msg == "That world is full") then
-			sfx("error")
-			Notify("That world is full", false)
+		if not ok then
+			if msg == "full" or msg == "That world is full" then
+				sfx("error")
+				Notify("That world is full", false)
+			end
+			joinFailed(tr)
 		end
 	end)
 end)
@@ -1580,7 +1604,7 @@ onAction(ui.codeJoin.btn, function()
 	end
 	local code = ui.codeBox.box.Text
 	paintPrimary(ui.codeJoin, false, T.select)
-	joinScreen("JOINING A PRIVATE WORLD", code, nil)
+	joinScreen("", code, nil, true)
 	local ok, msg = Backend.joinWithCode(code)
 	if not ok then
 		sfx("error")
