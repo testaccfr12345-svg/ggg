@@ -1782,6 +1782,7 @@ task.spawn(function()
 	for _, id in ICONS do
 		add(id)
 	end
+	add("rbxthumb://type=Asset&id=109346762822915&w=256&h=144")
 	for _, rootObj in { playerGui, game:GetService("SoundService") } do
 		for _, d in rootObj:GetDescendants() do
 			if d:IsA("ImageLabel") or d:IsA("ImageButton") then
