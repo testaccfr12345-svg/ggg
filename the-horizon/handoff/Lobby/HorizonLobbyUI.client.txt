@@ -609,7 +609,7 @@ do
 	local modes = frame(fNew, { Position = UDim2.fromOffset(0, 365), Size = UDim2.new(1, 0, 0, 80) })
 	listLayout(modes, H, 10)
 	ui.modeCards = {}
-	for i, m in ipairs({ { "Survival", "Gather, craft and stay alive" }, { "Creative", "Build anything, no danger" } }) do
+	for i, m in ipairs({ { "Survival", "Gather, craft and stay alive" }, { "Creative", "You make the rules" } }) do
 		local b, s = button(modes, { name = m[1] .. "Mode", size = UDim2.new(0.5, -5, 1, 0), order = i, bgT = 0.95, stroke = C.accent, strokeT = 1, thick = 2 })
 		local sf = K.selFade(b)
 		local name = text(b, m[1], 35, { Position = UDim2.fromOffset(18, 6), Size = UDim2.new(1, -70, 0, 35) })
