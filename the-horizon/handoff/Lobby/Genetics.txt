@@ -900,7 +900,7 @@ return function(K, Party, env)
 	local function cinematic(win2)
 		local myth = win2.r == 6
 		S.autoRunning = false
-		later(math.max(0, (S.blackAt or os.clock()) + (myth and 2.5 - Rv.wordAt or 1.2) - os.clock()), function()
+		later(math.max(0, (S.blackAt or os.clock()) + (myth and 2.5 - Rv.wordAt or 1.6) - os.clock()), function()
 			S.phase = "idle"
 			local layer, ms = (myth and mythic or legendary)(win2)
 			root.Visible = false

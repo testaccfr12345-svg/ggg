@@ -98,7 +98,7 @@ local function reveal(K, E)
 	end
 	local function buildGlass()
 		fit()
-		local W, Hh, cx, cy = FW, FH, FW / 2, math.floor(FH * 0.42 + 0.5)
+		local W, Hh, cx, cy = FW, FH, FW / 2, math.floor(FH / 2 + 0.5)
 		local N, SX, SY = 10, 1.1, 0.95
 		local RR = { 70, 140, 215, 300, 470, 650, 1300 }
 		local HAS = { 0.5, 1, 0.45, 1, 0.65, 0.5, 1 }
@@ -427,13 +427,12 @@ local function reveal(K, E)
 			glassCache = g
 		end
 		local layer = frame(rc, { Name = "Legendary", Size = UDim2.fromScale(1, 1), ZIndex = 2 })
-		frame(layer, { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(20, 15, 8) })
+		frame(layer, { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 0.2, BackgroundColor3 = Color3.fromRGB(8, 6, 3) })
+		new("ImageLabel", { Parent = layer, AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromOffset(FW / 2, FH / 2 - 67), Size = UDim2.fromOffset(760, 660), BackgroundTransparency = 1, Image = IMG.glow, ImageColor3 = Color3.fromHex("E9B949"), ImageTransparency = 0.58, ScaleType = Enum.ScaleType.Stretch })
 		local function glowImg(w, h, col, z)
 			return new("ImageLabel", { Parent = layer, AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromOffset(g.cx, g.cy), Size = UDim2.fromOffset(w, h), BackgroundTransparency = 1, Image = IMG.glow, ImageColor3 = col, ImageTransparency = 1, ScaleType = Enum.ScaleType.Stretch, ZIndex = z })
 		end
-		local gWide = glowImg(FW * 1.7, FH * 2.1, hex("D4A548"), 1)
-		local gCore = glowImg(1150, 920, hex("F7E6B5"), 2)
-		local ring = circle(layer, 300, WHITE, 1, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromOffset(g.cx, g.cy), ZIndex = 3 })
+		local ring = circle(layer, 300, WHITE, 1, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromOffset(FW / 2, math.floor(FH * 0.42 + 0.5)), ZIndex = 3 })
 		local ringS = K.addStroke(ring, hex("F6D37E"), 1, 5)
 		local ringSc = Instance.new("UIScale")
 		ringSc.Parent = ring
@@ -571,11 +570,6 @@ local function reveal(K, E)
 					s.f.Rotation = rot
 					s.f.BackgroundTransparency = u < 0.06 and 1 - u / 0.06 or (u - 0.06) / 0.94
 				end
-			end
-			if broke then
-				local a1, a2 = EASE(win(u0, 0, 0.5)), EASE(win(u0, 0.02, 0.7))
-				gWide.ImageTransparency = 0.4 - 0.32 * a1
-				gCore.ImageTransparency = 0.72 - 0.54 * a2
 			end
 			local rw = (t - 1.55) / 1.1
 			if rw >= 0 and rw <= 1 then
