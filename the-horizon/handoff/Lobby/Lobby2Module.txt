@@ -1012,9 +1012,9 @@ end
 local function paintShowMe(time)
 	local on = prefs.showMe
 	local t = time or 0
-	setLook(ui.showMe.knob, { BackgroundColor3 = on and C.accent or C.text, BackgroundTransparency = on and 0 or 0.15 }, t)
-	setLook(ui.showMe.off, { TextColor3 = on and C.text or C.dark, TextTransparency = on and 0.45 or 0 }, t)
-	setLook(ui.showMe.on, { TextColor3 = on and C.dark or C.text, TextTransparency = on and 0 or 0.45 }, t)
+	setLook(ui.showMe.knob, { BackgroundColor3 = on and C.accent or C.text, BackgroundTransparency = on and 0 or 0.15 })
+	setLook(ui.showMe.off, { TextColor3 = on and C.text or C.dark, TextTransparency = on and 0.45 or 0 })
+	setLook(ui.showMe.on, { TextColor3 = on and C.dark or C.text, TextTransparency = on and 0 or 0.45 })
 	local pos = UDim2.fromOffset(on and 78 or 3, 3)
 	if t > 0 then
 		TweenService:Create(ui.showMe.knob, TweenInfo.new(0.22, QUINT, OUT), { Position = pos }):Play()
