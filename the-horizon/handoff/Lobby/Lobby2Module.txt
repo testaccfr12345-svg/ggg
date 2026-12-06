@@ -953,7 +953,7 @@ do
 	ui.joinModes = {}
 	for i, m in { { "friends", "Friends", "Any of your Roblox friends" }, { "allowed", "Allowed players", "Only people on your list" }, { "nobody", "Nobody", "Only you can play" } } do
 		local b, st = button(modes, { size = UDim2.new(1 / 3, -20 / 3, 1, 0), order = i, bgT = 0.95, stroke = C.accent, strokeT = 1, thick = 2 })
-		local sf = selFade(b)
+		local sf = K.selFade(b)
 		local name = text(b, m[2], 32, { Position = UDim2.fromOffset(18, 9), Size = UDim2.new(1, -26, 0, 32) })
 		text(b, m[3], 22, { Position = UDim2.fromOffset(18, 41), Size = UDim2.new(1, -26, 0, 22), TextTransparency = 0.28, TextTruncate = Enum.TextTruncate.AtEnd })
 		ui.joinModes[m[1]] = { btn = b, stroke = st, name = name, sf = sf }
