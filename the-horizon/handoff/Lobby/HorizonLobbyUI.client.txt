@@ -593,6 +593,7 @@ do
 	ui.diffCards = {}
 	for i, dd in DIFFICULTIES do
 		local b, s = button(cards, { size = UDim2.new(1 / 3, -20 / 3, 1, 0), order = i, bgT = 0.95, stroke = C.accent, strokeT = 1, thick = 2 })
+		local sf = K.selFade(b)
 		local pipBox = frame(b, { Name = "DifficultyIcon", Position = UDim2.fromOffset(18, 25.5), Size = UDim2.fromOffset(24, 14) })
 		local pips = {}
 		for k = 1, 3 do
@@ -602,7 +603,7 @@ do
 		end
 		local name = text(b, dd.id, 35, { Position = UDim2.fromOffset(50, 14.5), Size = UDim2.new(1, -58, 0, 35) })
 		local desc = text(b, dd.desc, 23, { Position = UDim2.fromOffset(18, 49.5), Size = UDim2.new(1, -26, 0, 23), TextTransparency = 0.28, TextTruncate = Enum.TextTruncate.AtEnd })
-		ui.diffCards[dd.id] = { btn = b, stroke = s, pips = pips, name = name, desc = desc, level = dd.level }
+		ui.diffCards[dd.id] = { btn = b, stroke = s, pips = pips, name = name, desc = desc, level = dd.level, sf = sf }
 	end
 	text(fNew, "Mode", 26, { Position = UDim2.fromOffset(0, 333), Size = UDim2.new(1, 0, 0, 26) })
 	local modes = frame(fNew, { Position = UDim2.fromOffset(0, 365), Size = UDim2.new(1, 0, 0, 80) })
@@ -610,10 +611,11 @@ do
 	ui.modeCards = {}
 	for i, m in ipairs({ { "Survival", "Gather, craft and stay alive" }, { "Creative", "Build anything, no danger" } }) do
 		local b, s = button(modes, { name = m[1] .. "Mode", size = UDim2.new(0.5, -5, 1, 0), order = i, bgT = 0.95, stroke = C.accent, strokeT = 1, thick = 2 })
+		local sf = K.selFade(b)
 		local name = text(b, m[1], 35, { Position = UDim2.fromOffset(18, 6), Size = UDim2.new(1, -70, 0, 35) })
 		local desc = text(b, m[2], 23, { Position = UDim2.fromOffset(18, 42), Size = UDim2.new(1, -70, 0, 23), TextTransparency = 0.28, TextTruncate = Enum.TextTruncate.AtEnd })
 		local lk = m[1] == "Creative" and icon(b, "lock", 30, C.text, { AnchorPoint = V2(1, 0.5), Position = UDim2.new(1, -20, 0.5, 0) }) or nil
-		ui.modeCards[m[1]] = { btn = b, stroke = s, name = name, desc = desc, text = m[2], lock = lk }
+		ui.modeCards[m[1]] = { btn = b, stroke = s, name = name, desc = desc, text = m[2], lock = lk, sf = sf }
 	end
 	ui.newMsg = text(fNew, "", 24, { Position = UDim2.fromOffset(0, 472), Size = UDim2.new(1, -276, 0, 60), TextColor3 = C.danger, TextWrapped = true })
 	ui.create = primaryButton(fNew, { anchor = V2(1, 0), pos = UDim2.new(1, 0, 0, 472), size = UDim2.fromOffset(260, 60) }, "Create world", 38)
@@ -680,8 +682,9 @@ do
 	ui.devices = {}
 	for i, dv in DEVICES do
 		local b, s = button(row, { size = UDim2.new(0.25, -6, 1, 0), order = i, r = 10, bgT = 0.94, stroke = C.accent, strokeT = 1, thick = 2 })
+		local sf = K.selFade(b, 10)
 		local lb = text(b, dv, 27, { Size = UDim2.fromScale(1, 1), TextXAlignment = MID })
-		ui.devices[dv] = { btn = b, stroke = s, label = lb }
+		ui.devices[dv] = { btn = b, stroke = s, label = lb, sf = sf }
 	end
 	ui.formMsg = text(fReport, "", 24, { Position = UDim2.fromOffset(0, 474), Size = UDim2.new(1, -256, 0, 58), TextColor3 = C.danger, TextWrapped = true })
 	ui.submit = primaryButton(fReport, { anchor = V2(1, 0), pos = UDim2.new(1, 0, 0, 474), size = UDim2.fromOffset(240, 58) }, "Send report", 35)
@@ -846,9 +849,9 @@ end
 local worldCards = {}
 local refreshNew
 local function paintWorldCard(card, on, time)
-	setLook(card.btn, { BackgroundTransparency = on and 0.88 or 0.95 }, time)
-	setBorder(card.btn, card.stroke, C.accent, on and 0 or 1, time)
-	tint(card.icon, on and C.accent or C.muted, time)
+	setLook(card.sf, { BackgroundTransparency = on and 0 or 1 }, time)
+	setBorder(card.btn, card.stroke, C.accent, 1, time)
+	tint(card.icon, on and C.text or C.muted, time)
 end
 local function fillDetail()
 	local w = selectedWorld()
@@ -916,12 +919,13 @@ local function refreshWorlds()
 	K.setBuilding(gWorlds)
 	for i, w in (same and {} or state.worlds) do
 		local b, s = button(ui.worldList, { size = UDim2.new(1, 0, 0, 68), order = i, bgT = 0.95, stroke = C.accent, strokeT = 1, thick = 2 })
+		local sf = K.selFade(b)
 		local box = frame(b, { Position = UDim2.fromOffset(16, 14), Size = UDim2.fromOffset(40, 40), BackgroundTransparency = 0.75, BackgroundColor3 = C.black })
 		round(box, 10)
 		local ic = icon(box, "world", 22, C.muted, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
 		text(b, w.name, 30, { Position = UDim2.fromOffset(68, 10.1), Size = UDim2.new(1, -84, 0, 30), TextTruncate = Enum.TextTruncate.AtEnd })
 		text(b, (w.difficulty or "?") .. " · Day " .. tostring(w.day or 1), 22, { Position = UDim2.fromOffset(68, 34.3), Size = UDim2.new(1, -84, 0, 22), TextTransparency = 0.3 })
-		local card = { btn = b, stroke = s, icon = ic }
+		local card = { btn = b, stroke = s, icon = ic, sf = sf }
 		worldCards[w.id] = card
 		paintWorldCard(card, w.id == state.sel, 0)
 		onClick(b, function()
@@ -957,14 +961,15 @@ local function paintDiff(time)
 	local cr = state.mode == "Creative"
 	for id, card in ui.diffCards do
 		local on = id == state.diff and not cr
-		setLook(card.btn, { BackgroundTransparency = on and 0.88 or cr and 0.97 or 0.95 }, time)
-		setBorder(card.btn, card.stroke, C.accent, on and 0 or 1, time)
-		setLook(card.name, { TextColor3 = on and C.accent or C.text, TextTransparency = cr and 0.6 or 0 }, time)
+		setLook(card.btn, { BackgroundTransparency = cr and 0.97 or 0.95 }, time)
+		setLook(card.sf, { BackgroundTransparency = on and 0 or 1 }, time)
+		setBorder(card.btn, card.stroke, C.accent, 1, time)
+		setLook(card.name, { TextTransparency = cr and 0.6 or 0 }, time)
 		setLook(card.desc, { TextTransparency = cr and 0.72 or 0.28 }, time)
 		for k, pip in card.pips do
 			local filled = k <= card.level
 			setLook(pip, {
-				BackgroundColor3 = filled and (on and C.accent or C.text) or C.text,
+				BackgroundColor3 = C.text,
 				BackgroundTransparency = cr and (filled and 0.75 or 0.92) or filled and (on and 0 or 0.25) or 0.82,
 			}, time)
 		end
@@ -972,9 +977,10 @@ local function paintDiff(time)
 	for id, card in ui.modeCards do
 		local on = id == state.mode
 		local locked = card.lock ~= nil and not state.creativeOwned
-		setLook(card.btn, { BackgroundTransparency = on and 0.88 or locked and 0.97 or 0.95 }, time)
-		setBorder(card.btn, card.stroke, C.accent, on and 0 or 1, time)
-		setLook(card.name, { TextColor3 = on and C.accent or C.text, TextTransparency = locked and 0.55 or 0 }, time)
+		setLook(card.btn, { BackgroundTransparency = locked and 0.97 or 0.95 }, time)
+		setLook(card.sf, { BackgroundTransparency = on and 0 or 1 }, time)
+		setBorder(card.btn, card.stroke, C.accent, 1, time)
+		setLook(card.name, { TextTransparency = locked and 0.55 or 0 }, time)
 		card.desc.Text = locked and "Needs the Creative World pass" or card.text
 		setLook(card.desc, { TextTransparency = locked and 0.65 or 0.28 }, time)
 		if card.lock then
@@ -1097,9 +1103,8 @@ local function paintDevices(time)
 	local cur = state.drafts.bug.device
 	for id, d in ui.devices do
 		local on = id == cur
-		setLook(d.btn, { BackgroundTransparency = on and 0.88 or 0.94 }, time)
-		setBorder(d.btn, d.stroke, C.accent, on and 0 or 1, time)
-		setLook(d.label, { TextColor3 = on and C.accent or C.text }, time)
+		setLook(d.sf, { BackgroundTransparency = on and 0 or 1 }, time)
+		setBorder(d.btn, d.stroke, C.accent, 1, time)
 	end
 end
 local function refreshReport(full)
@@ -1150,6 +1155,7 @@ local function setupPage(screen)
 		report = { "Report", "Found a bug or have an idea? Tell us." },
 		support = { "Support us", "Your support helps The Horizon grow." },
 		settings = { "Settings", "Choose who can join your worlds." },
+		shop = { "Shop", "Passes and items for your worlds." },
 	}
 	if screen == "support" then
 		state.stab = "support"
@@ -1161,6 +1167,9 @@ local function setupPage(screen)
 	ui.navSub.Text = navText[screen][2]
 	ui.playTabs.Visible = screen == "play"
 	ui.reportTabs.Visible = screen == "report"
+	if ui.shopPage then
+		ui.shopPage.setup(screen)
+	end
 	for id, g in pageTabGroups do
 		showTab(g, screen == "play" and state.tab == id)
 	end
@@ -1467,20 +1476,15 @@ onClick(ui.genetics, function()
 	Gen.open()
 	busy = false
 end)
-do
-	local Shop = require(script:WaitForChild("Shop"))(K, { canvas = makeCanvas("Shop", 4, false, false), notify = Notify, onClick = onClick, onAction = onAction, sfx = sfx, demo = SETTINGS.UseDemoData, creativeId = SETTINGS.CreativePassId, onUnlock = function(key)
-		if key == "creative" then
-			state.creativeOwned = true
-			paintDiff(0)
-		end
-	end })
-	onClick(ui.shop, function()
-		if busy or state.screen ~= "main" then
-			return
-		end
-		Shop.open()
-	end)
-end
+ui.shopPage = require(script:WaitForChild("Shop"))(K, { nav = nav, content = content, navTab = navTab, tabGroup = tabGroup, header = header, subG = subG, subLateG = subLateG, showTab = showTab, paintNavTab = paintNavTab, notify = Notify, onClick = onClick, onAction = onAction, demo = SETTINGS.UseDemoData, creativeId = SETTINGS.CreativePassId, onUnlock = function(key)
+	if key == "creative" then
+		state.creativeOwned = true
+		paintDiff(0)
+	end
+end })
+onClick(ui.shop, function()
+	go("shop")
+end)
 onClick(ui.support, function()
 	go("support")
 end)

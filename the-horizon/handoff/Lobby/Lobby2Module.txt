@@ -675,7 +675,17 @@ local function limitBox(box, max, transform, onChange)
 		onChange(t)
 	end)
 end
+local function selFade(btn, r)
+	local f = frame(btn, { Name = "SelectFade", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BackgroundColor3 = C.text, ZIndex = 0 })
+	round(f, r or 12)
+	local g = Instance.new("UIGradient")
+	g.Rotation = -90
+	g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.65), NumberSequenceKeypoint.new(0.75, 1), NumberSequenceKeypoint.new(1, 1) })
+	g.Parent = f
+	return f
+end
 local K = {}
+K.selFade = selFade
 function K.setBuilding(g)
 	building = g
 end
@@ -943,9 +953,10 @@ do
 	ui.joinModes = {}
 	for i, m in { { "friends", "Friends", "Any of your Roblox friends" }, { "allowed", "Allowed players", "Only people on your list" }, { "nobody", "Nobody", "Only you can play" } } do
 		local b, st = button(modes, { size = UDim2.new(1 / 3, -20 / 3, 1, 0), order = i, bgT = 0.95, stroke = C.accent, strokeT = 1, thick = 2 })
+		local sf = selFade(b)
 		local name = text(b, m[2], 32, { Position = UDim2.fromOffset(18, 9), Size = UDim2.new(1, -26, 0, 32) })
 		text(b, m[3], 22, { Position = UDim2.fromOffset(18, 41), Size = UDim2.new(1, -26, 0, 22), TextTransparency = 0.28, TextTruncate = Enum.TextTruncate.AtEnd })
-		ui.joinModes[m[1]] = { btn = b, stroke = st, name = name }
+		ui.joinModes[m[1]] = { btn = b, stroke = st, name = name, sf = sf }
 	end
 	text(fSettings, "Allowed players", 26, { Position = UDim2.fromOffset(0, 178), Size = UDim2.new(1, 0, 0, 26) })
 	ui.allowNote = text(fSettings, "", 23, { Position = UDim2.fromOffset(0, 180), Size = UDim2.new(1, 0, 0, 23), TextXAlignment = RIGHT, TextTransparency = 0.4 })
@@ -981,30 +992,32 @@ do
 	frame(fSettings, { Name = "Line", Position = UDim2.fromOffset(0, 474), Size = UDim2.new(1, 0, 0, 1), BackgroundTransparency = 0.9, BackgroundColor3 = C.text })
 	text(fSettings, "Show me in “Friends playing”", 30, { Position = UDim2.fromOffset(0, 484.2), Size = UDim2.new(1, -100, 0, 30) })
 	text(fSettings, "Friends can see which world you’re in.", 23, { Position = UDim2.fromOffset(0, 510.5), Size = UDim2.new(1, -100, 0, 23), TextTransparency = 0.3 })
-	local sw, swStroke = button(fSettings, { name = "Switch", anchor = V2(1, 0.5), pos = UDim2.new(1, 0, 0, 509.6), size = UDim2.fromOffset(72, 44), r = 22, bg = C.accent, bgT = 0, stroke = C.accent, strokeT = 0, thick = 1 })
-	local knob = circle(sw, 36, C.dark, 0, { Name = "Knob", AnchorPoint = V2(0, 0.5), Position = UDim2.new(0, 32, 0.5, 0) })
-	ui.showMe = { btn = sw, stroke = swStroke, knob = knob }
+	local sw, swStroke = button(fSettings, { name = "Switch", anchor = V2(1, 0.5), pos = UDim2.new(1, 0, 0, 509.6), size = UDim2.fromOffset(150, 46), r = 12, bg = C.black, bgT = 0.68, stroke = C.text, strokeT = 1, thick = 1 })
+	local knob = frame(sw, { Name = "Pill", Position = UDim2.fromOffset(78, 3), Size = UDim2.fromOffset(69, 40), BackgroundTransparency = 0, BackgroundColor3 = C.accent })
+	round(knob, 10)
+	local offL = text(sw, "Off", 28, { Name = "Off", Size = UDim2.new(0.5, 0, 1, 0), TextXAlignment = MID, ZIndex = 2 })
+	local onL = text(sw, "On", 28, { Name = "On", Position = UDim2.fromScale(0.5, 0), Size = UDim2.new(0.5, 0, 1, 0), TextXAlignment = MID, ZIndex = 2 })
+	ui.showMe = { btn = sw, stroke = swStroke, knob = knob, off = offL, on = onL }
 end
 local prefs = { joinMode = "friends", allowed = {}, showMe = true, loaded = false, adding = false }
 local allowRows = {}
 local function paintJoinModes(time)
 	for id, m in ui.joinModes do
 		local on = id == prefs.joinMode
-		setLook(m.btn, { BackgroundTransparency = on and 0.88 or 0.95 }, time)
-		setBorder(m.btn, m.stroke, C.accent, on and 0 or 1, time)
-		setLook(m.name, { TextColor3 = on and C.accent or C.text }, time)
+		setLook(m.sf, { BackgroundTransparency = on and 0 or 1 }, time)
+		setBorder(m.btn, m.stroke, C.accent, 1, time)
 	end
 	ui.allowNote.Text = prefs.joinMode == "allowed" and (#prefs.allowed .. " / " .. SETTINGS.AllowedPlayersMax) or "Only used with “Allowed players”"
 end
 local function paintShowMe(time)
 	local on = prefs.showMe
 	local t = time or 0
-	setLook(ui.showMe.btn, { BackgroundColor3 = on and C.accent or C.black, BackgroundTransparency = on and 0 or 0.7 }, t)
-	setBorder(ui.showMe.btn, ui.showMe.stroke, on and C.accent or C.text, on and 0 or 0.8, t)
-	setLook(ui.showMe.knob, { BackgroundColor3 = on and C.dark or C.text, BackgroundTransparency = on and 0 or 0.25 }, t)
-	local pos = UDim2.new(0, on and 32 or 4, 0.5, 0)
+	setLook(ui.showMe.knob, { BackgroundColor3 = on and C.accent or C.text, BackgroundTransparency = on and 0 or 0.15 }, t)
+	setLook(ui.showMe.off, { TextColor3 = on and C.text or C.dark, TextTransparency = on and 0.45 or 0 }, t)
+	setLook(ui.showMe.on, { TextColor3 = on and C.dark or C.text, TextTransparency = on and 0 or 0.45 }, t)
+	local pos = UDim2.fromOffset(on and 78 or 3, 3)
 	if t > 0 then
-		TweenService:Create(ui.showMe.knob, TweenInfo.new(0.18, QUAD, OUT), { Position = pos }):Play()
+		TweenService:Create(ui.showMe.knob, TweenInfo.new(0.22, QUINT, OUT), { Position = pos }):Play()
 	else
 		ui.showMe.knob.Position = pos
 	end
