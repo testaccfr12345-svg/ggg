@@ -569,8 +569,8 @@ do
 	ui.selLast = stat(3, "Last played")
 	ui.join = primaryButton(d, { pos = UDim2.fromOffset(20, 398), size = UDim2.new(1, -110, 0, 60), icon = "play", iconSize = 33, iconBox = 20 }, "Join world", 38)
 	letterSpace(ui.join.label, 0)
-	local del, delStroke = button(d, { anchor = V2(1, 0), pos = UDim2.new(1, -20, 0, 398), size = UDim2.fromOffset(60, 60), stroke = C.danger, strokeT = 0.55, thick = 2 })
-	icon(del, "trash", 34, C.danger, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
+	local del, delStroke = button(d, { anchor = V2(1, 0), pos = UDim2.new(1, -20, 0, 398), size = UDim2.fromOffset(60, 60), bgT = 0.93, strokeT = 0.86 })
+	icon(del, "trash", 30, C.text, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
 	ui.del, ui.delStroke = del, delStroke
 	K.setBuilding(gWorlds)
 	ui.noWorlds = frame(fWorlds, { Position = UDim2.fromOffset(0, 40), Size = UDim2.new(1, 0, 0, 492), Visible = false })
@@ -1256,7 +1256,7 @@ local slotPriceText = nil
 local function openDialog(kind, subject)
 	local d = {
 		discord = { title = "Discord", note = "Find our community Discord in the Social Links on The Horizon's Roblox game page.", no = false, yes = "Got it" },
-		delete = { title = "Delete world", thumbName = subject or "World", thumbText = "Everything in it is gone for good.", yes = "Hold to delete", hold = true },
+		delete = { title = "Delete world", thumbName = subject or "World", thumbText = "This cannot be undone.", yes = "Hold to delete", hold = true },
 		limit = {
 			title = "World limit reached",
 			note = "You can have " .. state.maxWorlds .. " worlds. Delete one, or buy another world slot to make more.",

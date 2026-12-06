@@ -444,15 +444,40 @@ return function(K, Party, env)
 	local keepS = {}
 	for k = 1, 2 do
 		local tile = new("TextButton", { Parent = dualRow, Name = "Slot" .. k, Text = "", AutoButtonColor = false, Position = UDim2.fromOffset((k - 1) * 148, 0), Size = UDim2.fromOffset(136, 168), BackgroundTransparency = 1 })
-		text(tile, "SLOT " .. k, 19, { Size = UDim2.new(1, 0, 0, 22), TextXAlignment = MID, TextTransparency = 0.5 })
-		local ring = circle(tile, 88, C.panel, 0.2, { Name = "Ring", Position = UDim2.fromOffset(24, 32) })
-		local st = new("UIStroke", { Parent = ring, Color = C.text, Thickness = 2, Transparency = 0.78 })
+		local lab = text(tile, "SLOT " .. k, 19, { Size = UDim2.new(1, 0, 0, 22), TextXAlignment = MID, TextTransparency = 0.5 })
+		local ring = circle(tile, 88, C.panel, 0.2, { Name = "Ring", AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromOffset(68, 76) })
+		local rs = Instance.new("UIScale")
+		rs.Parent = ring
+		local st = new("UIStroke", { Parent = ring, Color = C.text, Thickness = 3, Transparency = 0.6 })
+		local press = circle(ring, 88, C.text, 1, { Name = "Press" })
 		local ic = new("ImageLabel", { Parent = ring, Name = "Icon", AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(46, 46), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit })
-		local plus = text(ring, "+", 44, { Size = UDim2.fromScale(1, 1), TextXAlignment = MID, TextTransparency = 0.55 })
+		local lk = new("ImageLabel", { Parent = ring, Name = "Lock", AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(30, 30), BackgroundTransparency = 1, Image = IMG.lock, ImageColor3 = C.text, ImageTransparency = 0.4, ScaleType = Enum.ScaleType.Fit, Visible = false })
+		local plus = frame(ring, { Name = "Plus", AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(26, 26) })
+		for _, sz in ipairs({ UDim2.fromOffset(26, 3), UDim2.fromOffset(3, 26) }) do
+			round(frame(plus, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = sz, BackgroundTransparency = 0.45, BackgroundColor3 = C.text }), 2)
+		end
 		local nm = text(tile, "", 24, { Position = UDim2.fromOffset(-10, 128), Size = UDim2.new(1, 20, 0, 28), TextXAlignment = MID, TextTruncate = Enum.TextTruncate.AtEnd })
-		keepS[k] = { p = { btn = tile }, ring = ring, stroke = st, icon = ic, plus = plus, name = nm }
+		local q = { p = { btn = tile }, ring = ring, stroke = st, icon = ic, plus = plus, lock = lk, name = nm, label = lab, press = press }
+		local function pressed(on)
+			if q.locked then
+				return
+			end
+			TweenService:Create(rs, TweenInfo.new(0.12, QUAD, OUT), { Scale = on and 0.94 or 1 }):Play()
+			setLook(press, { BackgroundTransparency = on and 0.92 or 1 }, 0.12)
+		end
+		tile.InputBegan:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+				pressed(true)
+			end
+		end)
+		tile.InputEnded:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+				pressed(false)
+			end
+		end)
+		keepS[k] = q
 	end
-	local keepBoth = button(dualRow, { name = "Skip", pos = UDim2.fromOffset(300, 46), size = UDim2.fromOffset(150, 60), r = 14, bg = C.panel, bgT = PANEL_T, strokeT = 0.82 })
+	local keepBoth = button(resScr, { name = "Skip", anchor = V2(1, 1), pos = UDim2.new(1, -24, 1, -24), size = UDim2.fromOffset(150, 60), r = 14, bg = C.panel, bgT = PANEL_T, strokeT = 0.82 })
 	text(keepBoth, "Skip", 35, { Size = UDim2.fromScale(1, 1), TextXAlignment = MID })
 	local dualRow2 = frame(info, { Name = "PickSlotMore", Size = UDim2.new(1, 0, 0, 60), LayoutOrder = 11, Visible = false })
 	local againB2 = button(dualRow2, { name = "SpinAgain2", size = UDim2.fromOffset(240, 60), r = 14, bg = C.panel, bgT = PANEL_T, strokeT = 0.82 })
@@ -512,9 +537,8 @@ return function(K, Party, env)
 	local codeRoot = frame(root, { Name = "Codes", Size = UDim2.fromScale(1, 1), ZIndex = 10, Visible = false })
 	gCode.root = codeRoot
 	local codeDim = new("TextButton", { Parent = codeRoot, Name = "Dim", Text = "", AutoButtonColor = false, Position = UDim2.fromOffset(-200, -200), Size = UDim2.new(1, 400, 1, 400), BackgroundColor3 = Color3.fromRGB(6, 9, 8), BackgroundTransparency = 0.72 })
-	local cBox = frame(codeRoot, { Name = "Box", Position = UDim2.fromOffset(40, 455), Size = UDim2.fromOffset(340, 169), BackgroundTransparency = 0.18, BackgroundColor3 = Color3.fromRGB(16, 21, 19), Active = true })
+	local cBox = frame(codeRoot, { Name = "Box", Position = UDim2.fromOffset(40, 455), Size = UDim2.fromOffset(340, 169), BackgroundTransparency = 0.04, BackgroundColor3 = Color3.fromRGB(16, 21, 19), Active = true })
 	round(cBox, 14)
-	K.addStroke(cBox, C.text, 0.86, 1)
 	text(cBox, "Codes", 35, { Position = UDim2.fromOffset(17, 12.5), Size = UDim2.fromOffset(300, 35) })
 	text(cBox, "Got a code? Type it here for free rewards.", 20, { Position = UDim2.fromOffset(17, 46.15), Size = UDim2.fromOffset(306, 20), TextTransparency = 0.35 })
 	local redeemW = math.ceil(textW("Redeem", 27)) + 32
@@ -729,22 +753,30 @@ return function(K, Party, env)
 		resDesc.Text = res.desc
 		local d2 = S.ownDual
 		local h = S.have
-		resOld.Text = d2 and "Tap a slot to put it in" or h and "Replaces: " .. h.name .. " (" .. rr(h).id .. ")" or "Goes into your empty slot"
-		resRow.Visible, keepOld.Visible, dualRow.Visible, dualRow2.Visible = not d2, not d2, d2, false
-		g8.Size = UDim2.fromOffset(1, d2 and 22 or 30)
-		g10.Size = UDim2.fromOffset(1, d2 and 12 or 14)
+		resOld.Text = "Tap a slot to put it in"
+		resRow.Visible, keepOld.Visible, dualRow.Visible, dualRow2.Visible = false, false, true, false
+		g8.Size = UDim2.fromOffset(1, 22)
+		g10.Size = UDim2.fromOffset(1, 12)
 		for k = 1, 2 do
 			local q, t = keepS[k], k == 1 and h or S.have2
+			local locked = k == 2 and not d2
+			q.locked = locked
+			if locked then
+				t = nil
+			end
 			q.icon.Visible = t ~= nil
-			q.plus.Visible = t == nil
+			q.plus.Visible = t == nil and not locked
+			q.lock.Visible = locked
 			if t then
 				q.icon.Image = IMG[t.key]
 				q.icon.ImageColor3 = hex(rr(t).color)
 			end
-			setLook(q.ring, { BackgroundTransparency = t and 0.2 or 1 })
-			setLook(q.stroke, { Transparency = t and 0.78 or 0.6 })
-			q.name.Text = t and t.name or "Empty"
-			setLook(q.name, { TextTransparency = t and 0 or 0.4 })
+			q.stroke.Color = t and hex(rr(t).color) or C.text
+			setLook(q.ring, { BackgroundTransparency = t and 0.15 or 1 })
+			setLook(q.stroke, { Transparency = t and 0 or locked and 0.8 or 0.6 })
+			q.name.Text = t and t.name or locked and "Locked" or "Empty"
+			setLook(q.name, { TextTransparency = t and 0 or locked and 0.6 or 0.4 })
+			setLook(q.label, { TextTransparency = locked and 0.75 or 0.5 })
 		end
 		keepOldL.Text = h and "<u>Keep " .. h.name .. " instead</u>" or "<u>Throw it away</u>"
 		setLook(againB, { BackgroundTransparency = S.spins > 0 and PANEL_T or 1 - (1 - PANEL_T) * 0.5 })
@@ -1110,6 +1142,9 @@ return function(K, Party, env)
 	end)
 	for k = 1, 2 do
 		onAction(keepS[k].p.btn, function()
+			if keepS[k].locked then
+				return
+			end
 			keepIn(k)
 		end)
 	end

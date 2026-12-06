@@ -933,6 +933,7 @@ return K
 end
 local function makePages(K, env)
 local C, T, FONT, QUAD, OUT = K.C, K.T, K.FONT, K.QUAD, K.OUT
+local QUINT = K.QUINT
 local new, frame, text, button, circle, icon, round, pad, addStroke, listLayout = K.new, K.frame, K.text, K.button, K.circle, K.icon, K.round, K.pad, K.addStroke, K.listLayout
 local setLook, setBorder, letterSpace, destroy, limitBox, input = K.setLook, K.setBorder, K.letterSpace, K.destroy, K.limitBox, K.input
 local floatBox, primaryButton, paintPrimary, emptyState, Backend = K.floatBox, K.primaryButton, K.paintPrimary, K.emptyState, K.Backend
@@ -1112,12 +1113,12 @@ local function setJoinMode(mode)
 	end
 	local old = prefs.joinMode
 	prefs.joinMode = mode
-	paintJoinModes(0)
+	paintJoinModes(T.select)
 	task.spawn(function()
 		local ok = Backend.setJoinMode(mode)
 		if not ok then
 			prefs.joinMode = old
-			paintJoinModes(0)
+			paintJoinModes(T.select)
 		end
 	end)
 end
