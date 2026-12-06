@@ -942,19 +942,18 @@ local function loadWorlds()
 	refreshWorlds()
 end
 local function paintDiff(time)
-	local cr = state.mode == "Creative"
 	for id, card in ui.diffCards do
-		local on = id == state.diff and not cr
-		setLook(card.btn, { BackgroundTransparency = cr and 0.97 or 0.95 }, time)
+		local on = id == state.diff
+		setLook(card.btn, { BackgroundTransparency = 0.95 }, time)
 		setLook(card.sf, { BackgroundTransparency = on and 0 or 1 }, time)
 		setBorder(card.btn, card.stroke, C.accent, 1, time)
-		setLook(card.name, { TextTransparency = cr and 0.6 or 0 }, time)
-		setLook(card.desc, { TextTransparency = cr and 0.72 or 0.28 }, time)
+		setLook(card.name, { TextTransparency = 0 }, time)
+		setLook(card.desc, { TextTransparency = 0.28 }, time)
 		for k, pip in card.pips do
 			local filled = k <= card.level
 			setLook(pip, {
 				BackgroundColor3 = C.text,
-				BackgroundTransparency = cr and (filled and 0.75 or 0.92) or filled and (on and 0 or 0.25) or 0.82,
+				BackgroundTransparency = filled and (on and 0 or 0.25) or 0.82,
 			}, time)
 		end
 	end
@@ -1315,7 +1314,7 @@ local function createWorld()
 	state.creating = true
 	newError = ""
 	refreshNew()
-	local ok, result = Backend.createWorld(name, state.mode == "Creative" and "Creative" or state.diff)
+	local ok, result = Backend.createWorld(name, state.diff, state.mode)
 	state.creating = false
 	if ok and type(result) == "table" then
 		table.insert(state.worlds, result)
@@ -1516,7 +1515,6 @@ end)
 for id, card in ui.diffCards do
 	onClick(card.btn, function()
 		state.diff = id
-		state.mode = "Survival"
 		paintDiff(T.select)
 	end)
 end

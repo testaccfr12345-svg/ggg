@@ -42,13 +42,13 @@ function Backend.getWorlds()
 	end
 	return SETTINGS.UseDemoData and demoWorlds() or {}, SETTINGS.DefaultMaxWorlds
 end
-function Backend.createWorld(name, difficulty)
-	local connected, ok, result = invoke("CreateWorld", name, difficulty)
+function Backend.createWorld(name, difficulty, mode)
+	local connected, ok, result = invoke("CreateWorld", name, difficulty, mode)
 	if connected then
 		return ok == true, result
 	end
 	localId += 1
-	return true, { id = "local" .. localId, name = name, difficulty = difficulty, day = 1, createdAt = os.time(), lastPlayed = nil }
+	return true, { id = "local" .. localId, name = name, difficulty = difficulty, mode = mode, day = 1, createdAt = os.time(), lastPlayed = nil }
 end
 function Backend.deleteWorld(id)
 	local connected, ok, msg = invoke("DeleteWorld", id)
