@@ -206,10 +206,11 @@ local function reveal(K, E)
 		local function glowImg(size, col)
 			return new("ImageLabel", { Parent = holder, AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromOffset(cx, cy), Size = UDim2.fromOffset(size, size), BackgroundTransparency = 1, Image = IMG.glow, ImageColor3 = col, ImageTransparency = 1, ScaleType = Enum.ScaleType.Stretch, ZIndex = 2 })
 		end
-		g.hitWide, g.hitCore = glowImg(900, hex("FFF3DC")), glowImg(420, WHITE)
-		g.flash = frame(holder, { Name = "Flash", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BackgroundColor3 = WHITE, ZIndex = 5 })
+		g.hitWide, g.hitCore = glowImg(900, hex("F2C25A")), glowImg(420, hex("FFE6A0"))
+		g.flash = frame(holder, { Name = "Flash", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BackgroundColor3 = hex("FFEFC4"), ZIndex = 5 })
 		g.cracks = {}
 		local FULL = UDim.new(1, 0)
+		local CRK = hex("FFD970")
 		local function onScreen(a, b)
 			local function inn(p)
 				return p[1] > -30 and p[1] < W + 30 and p[2] > -30 and p[2] < Hh + 30
@@ -227,7 +228,7 @@ local function reveal(K, E)
 					lo, hi = math.min(lo, d), math.max(hi, d)
 					local k = math.clamp(1 - d / 560, 0, 1)
 					local w = (1.6 + 3.2 * k ^ 1.4) * (kind == "ring" and 0.85 or kind == "fork" and 0.8 or 1)
-					local core = line(f, a, b, w, WHITE, 0.03)
+					local core = line(f, a, b, w, CRK, 0.03)
 					core.ZIndex = 2
 					local c = Instance.new("UICorner")
 					c.CornerRadius = FULL
