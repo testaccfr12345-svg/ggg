@@ -416,7 +416,7 @@ return function(K, Party, env)
 	for k = 1, 8 do
 		resShine[k] = new("ImageLabel", { Parent = resScr, AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, -345, 0, 335), Size = UDim2.fromOffset(430, 430), BackgroundTransparency = 1, ImageTransparency = 1, ScaleType = Enum.ScaleType.Fit })
 	end
-	local resLogo = new("ImageLabel", { Parent = resScr, Position = UDim2.new(0.5, -560, 0, 120), Size = UDim2.fromOffset(430, 430), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit })
+	local resLogo = new("ImageLabel", { Parent = resScr, AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, -345, 0, 335), Size = UDim2.fromOffset(430, 430), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit })
 	local resLogoScale = Instance.new("UIScale")
 	resLogoScale.Parent = resLogo
 	local info = frame(resScr, { Name = "Info", Position = UDim2.new(0.5, 10, 0, 170), Size = UDim2.fromOffset(600, 0), AutomaticSize = AUTO_Y })
@@ -440,18 +440,23 @@ return function(K, Party, env)
 	local g10 = gap(10, 14)
 	local keepOld = new("TextButton", { Parent = info, Name = "KeepOld", Text = "", AutoButtonColor = false, Size = UDim2.fromOffset(0, 40), AutomaticSize = AUTO_X, BackgroundTransparency = 1, LayoutOrder = 11 })
 	local keepOldL = text(keepOld, "", 28, { Size = UDim2.fromOffset(0, 40), AutomaticSize = AUTO_X, TextTransparency = 0.4, RichText = true })
-	local dualRow = frame(info, { Name = "PickSlot", Size = UDim2.new(1, 0, 0, 76), LayoutOrder = 9, Visible = false })
+	local dualRow = frame(info, { Name = "PickSlot", Size = UDim2.new(1, 0, 0, 168), LayoutOrder = 9, Visible = false })
 	local keepS = {}
 	for k = 1, 2 do
-		local kb = K.primaryButton(dualRow, { size = UDim2.fromOffset(240, 76), pos = UDim2.fromOffset((k - 1) * 252, 0), r = 14 }, "", 38)
-		text(kb.btn, "Keep in slot " .. k, 38, { Position = UDim2.fromOffset(0, 10.1), Size = UDim2.new(1, 0, 0, 38), TextXAlignment = MID, TextColor3 = C.dark })
-		keepS[k] = { p = kb, sub = text(kb.btn, "", 23, { Position = UDim2.fromOffset(0, 41.2), Size = UDim2.new(1, 0, 0, 23), TextXAlignment = MID, TextColor3 = C.dark, TextTransparency = 0.25 }) }
+		local tile = new("TextButton", { Parent = dualRow, Name = "Slot" .. k, Text = "", AutoButtonColor = false, Position = UDim2.fromOffset((k - 1) * 148, 0), Size = UDim2.fromOffset(136, 168), BackgroundTransparency = 1 })
+		text(tile, "SLOT " .. k, 19, { Size = UDim2.new(1, 0, 0, 22), TextXAlignment = MID, TextTransparency = 0.5 })
+		local ring = circle(tile, 88, C.panel, 0.2, { Name = "Ring", Position = UDim2.fromOffset(24, 32) })
+		local st = new("UIStroke", { Parent = ring, Color = C.text, Thickness = 2, Transparency = 0.78 })
+		local ic = new("ImageLabel", { Parent = ring, Name = "Icon", AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(46, 46), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit })
+		local plus = text(ring, "+", 44, { Size = UDim2.fromScale(1, 1), TextXAlignment = MID, TextTransparency = 0.55 })
+		local nm = text(tile, "", 24, { Position = UDim2.fromOffset(-10, 128), Size = UDim2.new(1, 20, 0, 28), TextXAlignment = MID, TextTruncate = Enum.TextTruncate.AtEnd })
+		keepS[k] = { p = { btn = tile }, ring = ring, stroke = st, icon = ic, plus = plus, name = nm }
 	end
+	local keepBoth = button(dualRow, { name = "Skip", pos = UDim2.fromOffset(300, 46), size = UDim2.fromOffset(150, 60), r = 14, bg = C.panel, bgT = PANEL_T, strokeT = 0.82 })
+	text(keepBoth, "Skip", 35, { Size = UDim2.fromScale(1, 1), TextXAlignment = MID })
 	local dualRow2 = frame(info, { Name = "PickSlotMore", Size = UDim2.new(1, 0, 0, 60), LayoutOrder = 11, Visible = false })
 	local againB2 = button(dualRow2, { name = "SpinAgain2", size = UDim2.fromOffset(240, 60), r = 14, bg = C.panel, bgT = PANEL_T, strokeT = 0.82 })
 	local againL2 = text(againB2, "Spin again", 35, { Size = UDim2.fromScale(1, 1), TextXAlignment = MID })
-	local keepBoth = new("TextButton", { Parent = dualRow2, Name = "KeepBoth", Text = "", AutoButtonColor = false, Position = UDim2.fromOffset(258, 10), Size = UDim2.fromOffset(0, 40), AutomaticSize = AUTO_X, BackgroundTransparency = 1 })
-	text(keepBoth, "<u>Keep both instead</u>", 28, { Size = UDim2.fromOffset(0, 40), AutomaticSize = AUTO_X, TextTransparency = 0.4, RichText = true })
 
 	local gSet = newGroup(gAll)
 	K.setBuilding(gSet)
@@ -707,7 +712,7 @@ return function(K, Party, env)
 		local res = S.pending or S.have
 		local R = rr(res)
 		local col = hex(R.color)
-		glowRoot.Position = resLogo.Position + UDim2.fromOffset(resLogo.Size.X.Offset / 2, resLogo.Size.Y.Offset / 2)
+		glowRoot.Position = UDim2.new(0.5, -345, 0, 335)
 		setLook(glowRoot, { ImageColor3 = col, ImageTransparency = 1 - R.glow })
 		resLogo.Image = IMG[res.key]
 		resLogo.ImageColor3 = res.r == 5 and hex("F3D27E") or res.r >= 4 and col or C.text
@@ -724,12 +729,23 @@ return function(K, Party, env)
 		resDesc.Text = res.desc
 		local d2 = S.ownDual
 		local h = S.have
-		resOld.Text = d2 and "Pick a slot for it" or h and "Replaces: " .. h.name .. " (" .. rr(h).id .. ")" or "Goes into your empty slot"
-		resRow.Visible, keepOld.Visible, dualRow.Visible, dualRow2.Visible = not d2, not d2, d2, d2
+		resOld.Text = d2 and "Tap a slot to put it in" or h and "Replaces: " .. h.name .. " (" .. rr(h).id .. ")" or "Goes into your empty slot"
+		resRow.Visible, keepOld.Visible, dualRow.Visible, dualRow2.Visible = not d2, not d2, d2, false
 		g8.Size = UDim2.fromOffset(1, d2 and 22 or 30)
 		g10.Size = UDim2.fromOffset(1, d2 and 12 or 14)
-		keepS[1].sub.Text = h and "replaces " .. h.name or "empty slot"
-		keepS[2].sub.Text = S.have2 and "replaces " .. S.have2.name or "empty slot"
+		for k = 1, 2 do
+			local q, t = keepS[k], k == 1 and h or S.have2
+			q.icon.Visible = t ~= nil
+			q.plus.Visible = t == nil
+			if t then
+				q.icon.Image = IMG[t.key]
+				q.icon.ImageColor3 = hex(rr(t).color)
+			end
+			setLook(q.ring, { BackgroundTransparency = t and 0.2 or 1 })
+			setLook(q.stroke, { Transparency = t and 0.78 or 0.6 })
+			q.name.Text = t and t.name or "Empty"
+			setLook(q.name, { TextTransparency = t and 0 or 0.4 })
+		end
 		keepOldL.Text = h and "<u>Keep " .. h.name .. " instead</u>" or "<u>Throw it away</u>"
 		setLook(againB, { BackgroundTransparency = S.spins > 0 and PANEL_T or 1 - (1 - PANEL_T) * 0.5 })
 		setLook(againL, { TextTransparency = S.spins > 0 and 0 or 0.5 })
@@ -783,8 +799,10 @@ return function(K, Party, env)
 			fIn.Position = UDim2.fromOffset(0, -28)
 			fade(gIn, 1, 0.4, QUINT, OUT)
 			TweenService:Create(fIn, TweenInfo.new(0.4, QUINT, OUT), { Position = UDim2.fromOffset(0, 0) }):Play()
-			resLogoScale.Scale = 0.86
+			resLogoScale.Scale = 0.5
 			TweenService:Create(resLogoScale, TweenInfo.new(0.6, QUINT, OUT), { Scale = 1 }):Play()
+			resLogo.Position = UDim2.new(0.5, -345, 0, 363)
+			TweenService:Create(resLogo, TweenInfo.new(0.4, QUINT, OUT), { Position = UDim2.new(0.5, -345, 0, 335) }):Play()
 			glowScale.Scale = 0.8
 			TweenService:Create(glowScale, TweenInfo.new(0.9, QUINT, OUT), { Scale = 1 }):Play()
 		elseif instant then
@@ -801,8 +819,10 @@ return function(K, Party, env)
 				fIn.Position = UDim2.fromOffset(0, -28)
 				fade(gIn, 1, 0.4, QUAD, OUT)
 				TweenService:Create(fIn, TweenInfo.new(0.4, QUINT, OUT), { Position = UDim2.fromOffset(0, 0) }):Play()
-				resLogoScale.Scale = 0.86
+				resLogoScale.Scale = 0.5
 				TweenService:Create(resLogoScale, TweenInfo.new(0.6, QUINT, OUT), { Scale = 1 }):Play()
+				resLogo.Position = UDim2.new(0.5, -345, 0, 363)
+				TweenService:Create(resLogo, TweenInfo.new(0.4, QUINT, OUT), { Position = UDim2.new(0.5, -345, 0, 335) }):Play()
 				glowScale.Scale = 0.8
 				TweenService:Create(glowScale, TweenInfo.new(0.9, QUINT, OUT), { Scale = 1 }):Play()
 				switching = false
