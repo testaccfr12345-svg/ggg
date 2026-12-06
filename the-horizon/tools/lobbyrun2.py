@@ -9,7 +9,7 @@ D='/home/user/roblox-test/src/client/HorizonLobbyUI/'
 L=lupa.LuaRuntime(unpack_returned_tuples=True)
 L.execute(open('mock_lobby.lua').read())
 g=L.globals()
-for n in ['Lobby2Module','Genetics','GeneticsReveal','Shop']:
+for n in ['Lobby2Module','Genetics','GeneticsReveal','Shop','Confirm']:
     g['SRC_'+n]=rw(open(D+n+'.lua').read())
 g.MAIN=rw(open(D+'init.client.lua').read())
 print(L.execute('''
@@ -37,6 +37,14 @@ click("GeneticsTab")
 click("WorldsTab")
 click("Gift")
 click("Buy")
-click("ItemsTab") click("BackButton") click("PlayButton") click("NewworldTab") click("CreativeMode") click("SurvivalMode") click("Switch")
+click("ItemsTab") click("Close") click("BackButton") click("PlayButton") click("NewworldTab") click("CreativeMode") click("SurvivalMode") click("Switch") click("BackButton") click("PlayButton")
+local function findImg(root, img) for _, c in ipairs(rawget(root, "_children")) do if c.ClassName == "ImageLabel" and c.Image == img then return c end local f = findImg(c, img) if f then return f end end end
+local tr = findImg(PGUI(), "rbxassetid://128382767879403")
+local p = tr and tr.Parent
+table.insert(log, "trash "..tostring(p and p.ClassName))
+if p then local ok3, e3 = xpcall(function() p.Activated:Fire() RUN(2) end, debug.traceback) table.insert(log, "deleteDialog "..tostring(ok3).." "..tostring(e3)) end
+local cf = FIND("Confirm") table.insert(log, "confirm "..tostring(cf and cf.ClassName).." vis "..tostring(cf and cf.Visible))
+local lbl = cf and FIND("Label", cf) table.insert(log, "label "..tostring(lbl and lbl.Text))
+local tt = cf and FIND("Title", cf) table.insert(log, "title "..tostring(tt and tt.Text))
 return table.concat(log, " || ")
 '''))

@@ -728,32 +728,16 @@ do
 end
 local gDialog = newGroup(nil)
 K.setBuilding(gDialog)
-local dlg = frame(topCanvas, {
-	Name = "Popup",
-	AnchorPoint = V2(0.5, 0.5),
-	Position = UDim2.fromScale(0.5, 0.5),
-	Size = UDim2.fromOffset(460, 0),
-	AutomaticSize = AUTO_Y,
-	BackgroundTransparency = PANEL_T,
-	BackgroundColor3 = C.panel,
-})
+local box = require(script:WaitForChild("Confirm"))({ make = function(className, props, parent)
+	props.Parent = parent
+	return new(className, props)
+end, look = setLook, parent = topCanvas, z = 1, text = C.text, accent = C.accent, dark = C.dark, panel = C.panel, danger = Color3.fromRGB(196, 85, 63), thumbIcon = function(t)
+	icon(t, "world", 34, C.muted, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 3 })
+end })
+local dlg = box.card
 gDialog.root = dlg
-round(dlg, 14)
-pad(dlg, 25, 25, 25, 25)
-addStroke(dlg, C.text, 0.88, 1)
-listLayout(dlg, V, 0, CENTER_X)
-ui.dlgScale = Instance.new("UIScale")
-ui.dlgScale.Parent = dlg
-ui.dlgCircle = circle(dlg, 64, C.white, 0.93, { LayoutOrder = 1 })
-ui.dlgIcon = icon(ui.dlgCircle, "settings", 32, C.accent, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
-frame(dlg, { Size = UDim2.fromOffset(1, 7), LayoutOrder = 2 })
-ui.dlgTitle = letterSpace(text(dlg, "", 46, { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = AUTO_Y, TextWrapped = true, TextXAlignment = MID, LayoutOrder = 3 }), 0)
-ui.dlgText = text(dlg, "", 26, { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = AUTO_Y, TextWrapped = true, TextXAlignment = MID, TextTransparency = 0.2, LayoutOrder = 4 })
-frame(dlg, { Size = UDim2.fromOffset(1, 17.5), LayoutOrder = 5 })
-local dlgRow = frame(dlg, { Size = UDim2.new(1, 0, 0, 54), LayoutOrder = 6 })
-ui.dlgCancel = button(dlgRow, { size = UDim2.new(0.5, -5, 0, 54), bgT = 0.93, strokeT = 0.8 })
-text(ui.dlgCancel, "Cancel", 30, { Size = UDim2.fromScale(1, 1), TextXAlignment = MID })
-ui.dlgOk = primaryButton(dlgRow, { anchor = V2(1, 0), pos = UDim2.fromScale(1, 0), size = UDim2.new(0.5, -5, 0, 54) }, "Got it", 32)
+ui.dlgCancel = box.cancel
+ui.dlgOk = box.ok
 local Notify = Party.notifier(topCanvas)
 K.setBuilding(nil)
 local state = {
@@ -1271,31 +1255,16 @@ end
 local slotPriceText = nil
 local function openDialog(kind, subject)
 	local d = {
-		discord = { icon = "discord", title = "Discord", text = "Find our community Discord in the Social Links on The Horizon's Roblox game page.", ok = "Got it" },
-		delete = { icon = "trash", title = "Delete " .. (subject or "world") .. "?", text = "This world and everything in it will be gone for good. This can't be undone.", ok = "Delete", cancel = true, danger = true },
+		discord = { title = "Discord", note = "Find our community Discord in the Social Links on The Horizon's Roblox game page.", no = false, yes = "Got it" },
+		delete = { title = "Delete world", thumbName = subject or "World", thumbText = "Everything in it is gone for good.", yes = "Hold to delete", hold = true },
 		limit = {
-			icon = "lock",
 			title = "World limit reached",
-			text = "You can have " .. state.maxWorlds .. " worlds. Delete one, or buy another world slot to make more.",
-			ok = slotPriceText and ("Buy slot · R$ " .. slotPriceText) or "Buy slot",
-			cancel = true,
+			note = "You can have " .. state.maxWorlds .. " worlds. Delete one, or buy another world slot to make more.",
+			yes = slotPriceText and ("Buy slot · R$ " .. slotPriceText) or "Buy slot",
 		},
 	}
-	local info = d[kind]
 	state.dialog = kind
-	setIcon(ui.dlgIcon, info.icon)
-	tint(ui.dlgIcon, info.danger and C.danger or C.accent)
-	setLook(ui.dlgCircle, { BackgroundColor3 = info.danger and C.danger or C.white, BackgroundTransparency = info.danger and 0.86 or 0.93 })
-	ui.dlgTitle.Text = info.title
-	ui.dlgText.Text = info.text
-	ui.dlgOk.label.Text = info.ok
-	ui.dlgCancel.Visible = info.cancel == true
-	ui.dlgOk.btn.Size = info.cancel and UDim2.new(0.5, -5, 0, 54) or UDim2.new(1, 0, 0, 54)
-	local okColor = info.danger and C.danger or C.accent
-	setLook(ui.dlgOk.btn, { BackgroundColor3 = okColor, BackgroundTransparency = 0 })
-	setBorder(ui.dlgOk.btn, ui.dlgOk.stroke, okColor, 0)
-	setLook(ui.dlgOk.label, { TextColor3 = C.dark })
-	ui.dlgScale.Scale = 1
+	box.set(d[kind])
 	dlg.Position = UDim2.new(0.5, 0, 0.5, -ANIM.popRise)
 	fade(dlgDimG, 1, ANIM.dimIn, QUAD, OUT)
 	fade(gDialog, 1, ANIM.popIn, QUINT, OUT)
@@ -1688,10 +1657,16 @@ for i, amount in DONATIONS do
 end
 onClick(ui.dlgCancel, closeDialog)
 onClick(dlgDim, closeDialog)
-onAction(ui.dlgOk.btn, function()
+onClick(box.close, closeDialog)
+box.onHold = function()
+	if state.dialog == "delete" then
+		deleteSelected()
+	end
+end
+onAction(ui.dlgOk, function()
 	local kind = state.dialog
 	if kind == "delete" then
-		deleteSelected()
+		return
 	elseif kind == "limit" then
 		closeDialog()
 		promptProduct(SETTINGS.WorldSlotProductId)

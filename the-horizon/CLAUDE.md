@@ -447,3 +447,5 @@ All UI on the list is done (Map removed by user). User (2026-12-05): leave the r
 - Lobby init is ~69.9k raw: near the ~70k limit. New lobby code should go in modules.
 - Lobby selection look (user): NO yellow outline on selectable cards anymore. K.selFade(btn, r) = cream bottom fade (0.65 -> 1 at 75%, ZIndex 0) shown on the selected card; names stay cream. Used by difficulty, mode, world list, devices, join modes.
 - 'Show me in Friends playing' switch = our Off/On style: 150x46 black @0.68 r12, 69x40 pill slides 0.22 Quint (Off cream @0.15, On yellow), labels Off/On 28.
+- Lobby confirms now use the new confirm card (ModuleScript `Confirm` in HorizonLobbyUI, handoff/Lobby/Confirm.txt): Delete world = title + dark thumb with the old mountain world icon (user kept it) + name + 'Everything in it is gone for good.' + Cancel + red Hold to delete (1s, no MouseLeave release); World limit = note + Cancel + yellow Buy slot. X closes.
+- Lobby test harness: the-horizon/tools/lobbyrun2.py (+ mock_lobby.lua). Run before publishing lobby changes.
