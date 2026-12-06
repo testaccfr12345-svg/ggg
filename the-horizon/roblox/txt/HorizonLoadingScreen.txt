@@ -2,6 +2,8 @@ local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local TextService = game:GetService("TextService")
 local RunService = game:GetService("RunService")
+local GuiService = game:GetService("GuiService")
+local ContentProvider = game:GetService("ContentProvider")
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -109,6 +111,7 @@ local function run()
 		ClipToDeviceSafeArea = false,
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 		DisplayOrder = CONFIG.DisplayOrder + 1,
+		Enabled = false,
 	}, playerGui)
 	local top = new("ScreenGui", {
 		Name = "HorizonLoadingFade",
@@ -125,6 +128,14 @@ local function run()
 		BorderSizePixel = 0,
 		Active = false,
 	}, top)
+
+	local cover = new("Frame", {
+		Name = "IntroBlack",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Color3.new(0, 0, 0),
+		BorderSizePixel = 0,
+		ZIndex = 10,
+	}, back)
 
 	local lobbyScript = player:FindFirstChild("PlayerScripts")
 	lobbyScript = lobbyScript and lobbyScript:FindFirstChild("HorizonLobbyUI")
@@ -179,6 +190,9 @@ local function run()
 	local stageFit = new("UIScale", { Name = "Fit" }, stage)
 	local corners = new("Frame", { Name = "Corners", BackgroundTransparency = 1 }, front)
 	local cornersFit = new("UIScale", { Name = "Fit" }, corners)
+	local credCanvas = new("Frame", { Name = "Canvas", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(1280, 720), BackgroundTransparency = 1 }, front)
+	local credFit = new("UIScale", { Name = "Fit" }, credCanvas)
+	local lob = { s = 1, w = 1280, top = 0, vp = Vector2.new(1280, 720) }
 
 	local function fit()
 		local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(896, 414)
@@ -191,6 +205,12 @@ local function run()
 		cornersFit.Scale = s
 		local safe = front.AbsoluteSize.X > 0 and front.AbsoluteSize or vp
 		corners.Size = UDim2.fromOffset(safe.X / s, safe.Y / s)
+		local ls = math.max(math.min(safe.Y / 720, safe.X / 1280), 0.2)
+		local lt = math.max(0, math.min(GuiService:GetGuiInset().Y + 6 - 84 * ls, safe.Y - 690 * ls))
+		lob.s, lob.w, lob.top, lob.vp = ls, safe.X / ls, lt, safe
+		credCanvas.Position = UDim2.fromOffset(safe.X / 2, lt + 360 * ls)
+		credCanvas.Size = UDim2.fromOffset(safe.X / ls, 720)
+		credFit.Scale = ls
 	end
 	fit()
 	back:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
@@ -332,12 +352,11 @@ local function run()
 			end)
 			task.delay(d, cycle)
 		end
-		task.delay(math.random() * d, cycle)
+		task.delay(1.2 + math.random() * d, cycle)
 	end
 
 	local titleShade = { 3, 14, 0.75 }
 	local titleLine = line(stage, "Title", 0.5, UDim2.new(0.5, 0, 0.5, -45), { { "The Horizon", CONFIG.Cream } }, PATRICK, 84, 1.2, titleShade, "title")
-	local tagLine = line(stage, "Tagline", 0.5, UDim2.new(0.5, 0, 0.5, 12), { { "Many islands. ", CONFIG.Cream, 0.1 }, { "One horizon.", CONFIG.Yellow } }, PATRICK, 21.6, 1.2, titleShade, "title")
 
 	local barBottom = 18 + 12 * 1.354 + 10
 	local bar = new("Frame", {
@@ -424,23 +443,30 @@ local function run()
 	line(ver, "BetaText", 0, UDim2.new(0, 14, 0.5, 0), { { "Beta", CONFIG.Cream } }, PATRICK, 14, 0, { 2, 8, 0.7 }, "ui")
 	line(ver, "Version", 0, UDim2.new(0, 41, 0.5, 0), { { CONFIG.Version, CONFIG.Cream, 0.55 } }, PATRICK, 14, 0, { 2, 8, 0.7 }, "ui")
 
-	local cred = new("Frame", { Name = "Credit", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -16, 1, -12) }, corners)
-	local textCol = new("Frame", { Name = "Text", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromScale(0, 1) }, cred)
-	local credShade = { 1, 4, 0.5 }
-	local _, w1 = line(textCol, "MadeBy", 0, UDim2.new(0, 0, 0, 5), { { "MADE BY", CONFIG.Cream, 0.4 } }, INTER, 6.7, 2.5, credShade, "ui")
-	local _, w2 = line(textCol, "Quartz", 0, UDim2.new(0, 0, 0, 17), { { "QUARTZ", CONFIG.Cream } }, OSWALD, 15, 3, credShade, "ui")
-	local _, w3 = line(textCol, "Interactive", 0, UDim2.new(0, 0, 0, 31), { { "INTERACTIVE", CONFIG.Cream } }, INTER, 5.8, 2.9, credShade, "ui")
-	local textW = math.max(w1, w2, w3)
-	textCol.Size = UDim2.new(0, textW, 1, 0)
-	cred.Size = UDim2.fromOffset(37.5 + 9 + textW, 37.5)
-	local tile = new("ImageLabel", {
-		Name = "Tile",
-		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(0, 0),
-		Size = UDim2.fromOffset(37.5, 37.5),
-		Image = CONFIG.Tile,
-	}, cred)
-	reg("ui", tile, "ImageTransparency")
+	local credit = new("Frame", { Name = "Credit", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -15, 0, -10), Size = UDim2.fromOffset(0, 40) }, credCanvas)
+	local credScale = new("UIScale", { Name = "Intro" }, credit)
+	local credTile = new("ImageLabel", { Name = "Tile", Size = UDim2.fromOffset(40, 40), BackgroundTransparency = 1, Image = CONFIG.Tile, ScaleType = Enum.ScaleType.Fit, ImageTransparency = 1 }, credit)
+	local credText, credW = {}, 0
+	local function credRow(name, str, font, size, spacing, cy, transp)
+		local row = new("Frame", { Name = name, BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(50, cy), Size = UDim2.fromOffset(0, size) }, credit)
+		local params = Instance.new("GetTextBoundsParams")
+		params.Font = font
+		params.Size = size
+		params.Width = 4000
+		local x = 0
+		for ch in string.gmatch(str, ".") do
+			params.Text = ch
+			local w = TextService:GetTextBoundsAsync(params).X
+			local l = new("TextLabel", { BackgroundTransparency = 1, BorderSizePixel = 0, Position = UDim2.fromOffset(x, 0), Size = UDim2.fromOffset(w + 2, size), FontFace = font, TextSize = size, Text = ch, TextColor3 = CONFIG.Cream, TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left }, row)
+			table.insert(credText, { l, transp })
+			x += w + spacing
+		end
+		row.Size = UDim2.fromOffset(x, size)
+		credW = math.max(credW, x)
+	end
+	credRow("Quartz", "QUARTZ", OSWALD, 24, 4.4, 14.5, 0)
+	credRow("Interactive", "INTERACTIVE", INTER, 9.6, 3, 32, 0.2)
+	credit.Size = UDim2.fromOffset(50 + credW, 40)
 
 	local function ease(x)
 		if x < 0.35 then
@@ -460,12 +486,11 @@ local function run()
 			end
 		end
 		local tc, tg = info(titleLine)
-		local sc, sg = info(tagLine)
-		if not (tc and sc) then
+		if not tc then
 			return nil
 		end
 		local ok, home = pcall(function()
-			return intro:Invoke({ tc = tc, tg = tg, sc = sc, sg = sg })
+			return intro:Invoke({ tc = tc, tg = tg })
 		end)
 		if not ok or type(home) ~= "table" then
 			return nil
@@ -490,7 +515,6 @@ local function run()
 			end
 		end
 		move(titleLine, home.tc, home.tg / math.max(1, tg), 0.5, 0.2)
-		move(tagLine, home.sc, home.sg / math.max(1, sg), 0.22, 0.33)
 		tw(forest, glideInfo, { Size = UDim2.fromScale(1, 1), Position = UDim2.fromScale(0.5, 0.5) })
 		tw(dimFrame, glideInfo, { BackgroundTransparency = 0.65 })
 		for _, v in ipairs(vignettes) do
@@ -543,6 +567,7 @@ local function run()
 		local go = intro and prepGlide(intro)
 		task.wait(0.35)
 		fadeGroup("ui", 0.45)
+		fadeGroup("label", 0.45)
 		fadeGroup("flies", 1.2)
 		task.wait(0.2)
 		if go and go() then
@@ -562,6 +587,78 @@ local function run()
 			running = false
 		end)
 	end
+
+	local function hold(group)
+		for _, item in ipairs(fades[group]) do
+			item[3] = item[1][item[2]]
+			item[1][item[2]] = 1
+		end
+	end
+	local function show(group, delay, time)
+		local ti = TweenInfo.new(time, Enum.EasingStyle.Quint, Enum.EasingDirection.Out, 0, false, delay)
+		for _, item in ipairs(fades[group]) do
+			if item[3] and item[1].Parent then
+				TweenService:Create(item[1], ti, { [item[2]] = item[3] }):Play()
+			end
+		end
+	end
+	hold("title")
+	hold("ui")
+	hold("label")
+	front.Enabled = true
+
+	local preload = { forest, credTile }
+	for _, c in ipairs(credText) do
+		table.insert(preload, c[1])
+	end
+	for _, c in ipairs(titleLine:GetChildren()) do
+		if c:IsA("TextLabel") then
+			table.insert(preload, c)
+		end
+	end
+	local loaded = false
+	task.spawn(function()
+		pcall(ContentProvider.PreloadAsync, ContentProvider, preload)
+		loaded = true
+	end)
+	local w0 = os.clock()
+	while os.clock() - w0 < 6 do
+		local lg = playerGui:FindFirstChild("HorizonLobby")
+		local lobbyOk = not (lobbyScript and lobbyScript.Enabled) or (lg and lg:FindFirstChild("Intro"))
+		if (loaded or os.clock() - w0 > 3) and lobbyOk then
+			break
+		end
+		task.wait(0.05)
+	end
+	task.wait()
+	fit()
+
+	local K0 = 2.7
+	local cx = lob.w / 2
+	local cy = 360 + (lob.vp.Y / 2 - lob.top - 360 * lob.s) / lob.s
+	local function startPos(k)
+		return UDim2.fromScale((cx + (50 + credW) / 2 * k) / lob.w, (cy - 20 * k) / 720)
+	end
+	credScale.Scale = K0 * 0.9
+	credit.Position = startPos(K0 * 0.9)
+	local pop = TweenInfo.new(0.6, Enum.EasingStyle.Quint, Enum.EasingDirection.Out, 0, false, 0.15)
+	TweenService:Create(credScale, pop, { Scale = K0 }):Play()
+	TweenService:Create(credit, pop, { Position = startPos(K0) }):Play()
+	local fadeIn = TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, 0.15)
+	TweenService:Create(credTile, fadeIn, { ImageTransparency = 0 }):Play()
+	for _, c in ipairs(credText) do
+		TweenService:Create(c[1], fadeIn, { TextTransparency = c[2] }):Play()
+	end
+	TweenService:Create(cover, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut, 0, false, 0.95), { BackgroundTransparency = 1 }):Play()
+	show("title", 1.35, 0.7)
+	show("ui", 1.6, 0.6)
+	show("label", 1.6, 0.6)
+	task.delay(1, function()
+		local glideIn = TweenInfo.new(0.85, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut)
+		TweenService:Create(credScale, glideIn, { Scale = 1 }):Play()
+		TweenService:Create(credit, glideIn, { Position = UDim2.new(1, -15, 0, -10) }):Play()
+	end)
+	task.wait(2.25)
 
 	local elapsed = 0
 	local conn

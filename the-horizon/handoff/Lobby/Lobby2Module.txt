@@ -995,7 +995,7 @@ function K.intro(o, info)
 	tw(first, { Position = UDim2.new() }, 1.1, 0, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut)
 	tw(sc, { Scale = 1 }, 1.1, 0, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut)
 	local s = o.scale.Scale
-	for _, p in { { "UpdatePanel", -26, 0, 0 }, { "PlayButton", 26, 0, 0.05 }, { "GeneticsButton", 26, 0, 0.1 }, { "ShopButton", 26, 0, 0.13 }, { "SettingsButton", 26, 0, 0.16 }, { "SupportButton", 26, 0, 0.19 }, { "Credit", 0, -10, 0.12 } } do
+	for _, p in { { "UpdatePanel", -26, 0, 0 }, { "PlayButton", 26, 0, 0.05 }, { "GeneticsButton", 26, 0, 0.1 }, { "ShopButton", 26, 0, 0.13 }, { "SettingsButton", 26, 0, 0.16 }, { "SupportButton", 26, 0, 0.19 } } do
 		local inst = second:FindFirstChild(p[1], true)
 		if inst then
 			local par = inst.Parent.AbsoluteSize
