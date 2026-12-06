@@ -32,6 +32,26 @@ local function buildTravel(mode, title, sub, label)
 	end)
 	local cam = workspace.CurrentCamera
 	local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+	local pg = game:GetService("Players").LocalPlayer:FindFirstChildOfClass("PlayerGui")
+	local area, at = vp, Vector2.zero
+	if pg then
+		local full = mk("ScreenGui", { Name = "TravelMeasure", IgnoreGuiInset = true, ResetOnSpawn = false }, pg)
+		local safe = mk("ScreenGui", { Name = "TravelMeasure", IgnoreGuiInset = true, ResetOnSpawn = false }, pg)
+		pcall(function()
+			full.ScreenInsets = Enum.ScreenInsets.None
+			safe.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+		end)
+		task.wait()
+		if full.AbsoluteSize.X > 10 then
+			vp = full.AbsoluteSize
+			area = vp
+		end
+		if safe.AbsoluteSize.X > 10 then
+			area, at = safe.AbsoluteSize, safe.AbsolutePosition - full.AbsolutePosition
+		end
+		full:Destroy()
+		safe:Destroy()
+	end
 	local zoomF = mk("Frame", { Name = "Back", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, gui)
 	local zoom = mk("UIScale", {}, zoomF)
 	local soft = TweenInfo.new(0.8, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut, 0, false, 0.1)
@@ -121,22 +141,6 @@ local function buildTravel(mode, title, sub, label)
 		x += cw + 2
 	end
 	lab.Size = UDim2.fromOffset(x, lsz)
-	local pg = game:GetService("Players").LocalPlayer:FindFirstChildOfClass("PlayerGui")
-	local area, at = vp, Vector2.zero
-	if pg then
-		local full = mk("ScreenGui", { Name = "TravelMeasure", IgnoreGuiInset = true, ResetOnSpawn = false }, pg)
-		local safe = mk("ScreenGui", { Name = "TravelMeasure", IgnoreGuiInset = true, ResetOnSpawn = false }, pg)
-		pcall(function()
-			full.ScreenInsets = Enum.ScreenInsets.None
-			safe.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
-		end)
-		task.wait()
-		if safe.AbsoluteSize.X > 10 then
-			area, at = safe.AbsoluteSize, safe.AbsolutePosition - full.AbsolutePosition
-		end
-		full:Destroy()
-		safe:Destroy()
-	end
 	local ls = math.max(math.min(area.Y / 720, area.X / 1280), 0.2)
 	local top = math.max(0, math.min(GuiS:GetGuiInset().Y + 6 - 84 * ls, area.Y - 690 * ls))
 	local canvas = mk("Frame", { Name = "Canvas", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(at.X + area.X / 2, at.Y + top + 360 * ls), Size = UDim2.fromOffset(area.X / ls, 720), BackgroundTransparency = 1 }, gui)
