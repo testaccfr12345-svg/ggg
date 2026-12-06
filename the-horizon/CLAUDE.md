@@ -440,3 +440,8 @@ All UI on the list is done (Map removed by user). User (2026-12-05): leave the r
 - Genetics fix pass: no outlines on auto spin panel, keep cards or shop box; selected keep card = flat card + cream bottom fade (0.65 -> 1 at 75%, like the hotbar), others flat; shop box 0.08; Best value card + Popular row get the cream bottom fade (no top gradient), other rows flat; spins/strike line moved up under 100 (y 154 / 187); tags = cream @0.88 with yellow text.
 - Genetics fix pass 2: shop box 0.04, 'You have' y 60, shop cream fade 0.8 -> 1 at 75% (keep cards still 0.65), Genetics Book backing removed.
 - Genetics fix pass 3: shop box 593x467 @0.02, cards/rows start y 97, X removed (tap outside closes).
+
+## Lobby Shop + Creative mode (2026-12-06)
+- Shop = ModuleScript `Shop` in HorizonLobbyUI (handoff/Lobby/Shop.txt). Popup over the lobby (spin-shop style, tap outside closes): tabs All/Genetics/Worlds/Items, Creative World banner, swipe row of cards. NO icons yet (user): every card + banner has an empty ImageLabel "Icon"; fill `icon` in its CFG. All pass/product IDs 0; demo mode = tap price unlocks (pass -> green Owned). Gift = "Gifting coming soon".
+- New world page: "Mode" row under Difficulty (option A, design/newworld_creative_options.png): Survival / Creative cards. Creative locked (dim + lobby `lock` icon, "Needs the Creative World pass", tap does nothing) unless state.creativeOwned (SETTINGS.CreativePassId, or bought in the Shop). Picking Creative dims the difficulty cards; Backend.createWorld(name, "Creative").
+- Lobby init is ~69.9k raw: near the ~70k limit. New lobby code should go in modules.
