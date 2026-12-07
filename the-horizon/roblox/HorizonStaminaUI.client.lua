@@ -193,7 +193,7 @@ for i = 1, 10 do
 		new("UICorner", { CornerRadius = UDim.new(1, 0) }, s)
 		table.insert(strokes, { obj = s, c = math.cos(angle), s = math.sin(angle) })
 	end
-	bub[i] = { alive = true, holder = holder, empty = empty, full = full, scale = fullScale, strokes = strokes, shake = nil }
+	bub[i] = { alive = true, holder = holder, home = holder.Position, empty = empty, full = full, scale = fullScale, strokes = strokes, shake = nil, wiggle = nil }
 end
 
 local S = {
@@ -363,20 +363,36 @@ local function setDrowning(on)
 			b.shake:Cancel()
 			b.shake = nil
 		end
+		if b.wiggle then
+			b.wiggle:Cancel()
+			b.wiggle = nil
+		end
 		tween(b.empty, 0.35, { ImageColor3 = on and CONFIG.Drown or CONFIG.Cream })
 		if on then
 			local dir = i % 2 == 0 and 1 or -1
-			local time = 0.25 + ((i * 37) % 60) / 1000
-			b.holder.Rotation = -10 * dir
-			b.shake = TweenService:Create(b.holder, TweenInfo.new(time, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Rotation = 10 * dir })
-			local t = b.shake
-			task.delay(((i * 53) % 250) / 1000, function()
-				if b.shake == t then
-					t:Play()
+			local angle = 12 + (i * 7) % 6
+			local spin = 0.2 + ((i * 37) % 90) / 1000
+			local drift = 0.33 + ((i * 53) % 140) / 1000
+			local dx = (((i * 29) % 7) - 3) * 0.28
+			local dy = (((i * 17) % 5) - 2) * 0.35 + 0.15
+			b.holder.Rotation = -angle * dir
+			b.shake = TweenService:Create(b.holder, TweenInfo.new(spin, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Rotation = angle * dir })
+			b.wiggle = TweenService:Create(b.holder, TweenInfo.new(drift, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
+				Position = UDim2.new(b.home.X.Scale + dx / BW, 0, b.home.Y.Scale + dy / BH, 0),
+			})
+			local t1, t2 = b.shake, b.wiggle
+			task.delay(((i * 61) % 230) / 1000, function()
+				if b.shake == t1 then
+					t1:Play()
+				end
+			end)
+			task.delay(((i * 43) % 310) / 1000, function()
+				if b.wiggle == t2 then
+					t2:Play()
 				end
 			end)
 		else
-			tween(b.holder, 0.12, { Rotation = 0 })
+			tween(b.holder, 0.12, { Rotation = 0, Position = b.home })
 		end
 	end
 end
