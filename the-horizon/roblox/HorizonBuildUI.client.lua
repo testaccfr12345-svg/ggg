@@ -584,9 +584,9 @@ for _, tab in ipairs(TABS) do
 			Text = "",
 		}, strip)
 		corner(tile, 10)
-		local outlineHolder = new("Frame", { Position = UDim2.fromOffset(2, 2), Size = UDim2.new(1, -4, 1, -4), BackgroundTransparency = 1 }, tile)
-		corner(outlineHolder, 8)
-		local outline = new("UIStroke", { Color = CONFIG.Accent, Thickness = 2, Transparency = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, outlineHolder)
+		local outline = new("Frame", { Name = "SelectFill", Size = UDim2.fromScale(1, 1), BackgroundColor3 = CONFIG.Text, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 0 }, tile)
+		corner(outline, 10)
+		new("UIGradient", { Rotation = -90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.79), NumberSequenceKeypoint.new(0.75, 1), NumberSequenceKeypoint.new(1, 1) }) }, outline)
 		local label = name:gsub("^Wooden ", "")
 		local nameSize = 25 / CONFIG.FontScale
 		local lines = { label }
@@ -1661,8 +1661,10 @@ local function renderMenu()
 	updateStripFade()
 	for name, tile in pairs(tiles[state.tab]) do
 		local on = name == state.selected
-		tile.Stroke.Transparency = on and 0 or 1
-		tile.Button.BackgroundTransparency = on and 0.88 or 0.95
+		if tile.On ~= on then
+			tile.On = on
+			TweenService:Create(tile.Stroke, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { BackgroundTransparency = on and 0 or 1 }):Play()
+		end
 		tile.Picture.Image = pieceImage(name, stone, structure)
 	end
 
