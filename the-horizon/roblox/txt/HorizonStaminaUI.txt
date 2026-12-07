@@ -21,32 +21,21 @@ local CONFIG = {
 	RedBelow = 25,
 	BreathTime = 15,
 	BreathRefill = 50,
+	Sheet = "rbxassetid://129319794987501",
 	LineWidth = 206,
-	LineHeight = 14,
-	LineThickness = 4.4,
-	TrackThickness = 4.7,
 	LineY = 19,
-	BubbleY = 40,
+	BubbleY = 44,
+	BubbleSize = 20,
+	BubblePitch = 15.9,
+	BubbleGap = 8.3,
 	HeldLift = 32,
 	White = Color3.fromRGB(255, 255, 255),
 	Red = Color3.fromRGB(196, 85, 63),
-	Track = Color3.fromRGB(22, 27, 25),
-	Air = Color3.fromRGB(196, 228, 242),
-	Drown = Color3.fromRGB(224, 122, 110),
+	Drown = Color3.fromRGB(236, 150, 138),
 	Cream = Color3.fromRGB(237, 232, 220),
 	Dark = Color3.fromRGB(16, 21, 19),
 	Font = Enum.Font.PatrickHand,
 }
-
-local WAVE = {
-	{ 0.0, 3.07 }, { 7.3, 4.01 }, { 14.7, 3.72 }, { 22.0, 2.73 }, { 29.3, 2.63 }, { 36.7, 2.35 }, { 44.0, 2.65 },
-	{ 51.3, 3.12 }, { 58.7, 2.70 }, { 66.0, 2.94 }, { 73.3, 4.00 }, { 80.7, 3.32 }, { 88.0, 3.33 }, { 95.3, 2.03 },
-	{ 102.7, 2.35 }, { 110.0, 2.74 }, { 117.3, 2.46 }, { 124.7, 3.73 }, { 132.0, 4.00 }, { 139.3, 3.03 },
-	{ 146.7, 2.82 }, { 154.0, 3.05 }, { 161.3, 3.14 }, { 168.7, 2.27 }, { 176.0, 2.14 },
-}
-
-local BUBBLE_R = { 6.4, 5.9, 6.6, 6.1, 6.2, 6.6, 5.9, 6.4, 6.1, 6.2 }
-local BUBBLE_DY = { 0, -1.1, 0.5, -0.4, 0.9, -0.7, 0.4, -0.9, 0.7, 0 }
 
 local StaminaHooks = {}
 
@@ -103,7 +92,8 @@ local root = new("Frame", {
 }, gui)
 local rootScale = new("UIScale", {}, root)
 
-local W, H = CONFIG.LineWidth, CONFIG.LineHeight
+local W = CONFIG.LineWidth
+local H = math.floor(W * 64 / 1024 + 0.5)
 local line = new("Frame", {
 	Name = "Stamina",
 	AnchorPoint = Vector2.new(0.5, 0.5),
@@ -112,7 +102,17 @@ local line = new("Frame", {
 	BackgroundTransparency = 1,
 	Visible = false,
 }, root)
-local trackHolder = new("Frame", { Name = "Track", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, line)
+local track = new("ImageLabel", {
+	Name = "Track",
+	Size = UDim2.fromScale(1, 1),
+	BackgroundTransparency = 1,
+	Image = CONFIG.Sheet,
+	ImageRectOffset = Vector2.new(0, 0),
+	ImageRectSize = Vector2.new(1024, 64),
+	ImageColor3 = Color3.new(0, 0, 0),
+	ImageTransparency = 1,
+	ScaleType = Enum.ScaleType.Stretch,
+}, line)
 local fillClip = new("Frame", {
 	Name = "FillClip",
 	Size = UDim2.fromScale(1, 1),
@@ -120,122 +120,79 @@ local fillClip = new("Frame", {
 	ClipsDescendants = true,
 	ZIndex = 2,
 }, line)
-local fillInner = new("Frame", {
+local fill = new("ImageLabel", {
 	Name = "Fill",
 	Size = UDim2.fromOffset(W, H),
 	BackgroundTransparency = 1,
+	Image = CONFIG.Sheet,
+	ImageRectOffset = Vector2.new(0, 0),
+	ImageRectSize = Vector2.new(1024, 64),
+	ImageColor3 = CONFIG.White,
+	ImageTransparency = 1,
+	ScaleType = Enum.ScaleType.Stretch,
 	ZIndex = 2,
 }, fillClip)
 
-local points = {}
-for _, q in ipairs(WAVE) do
-	table.insert(points, Vector2.new(4 + q[1] * (W - 8) / 176, H / 2 + (q[2] - 3.02) * 1.38))
-end
-local trackParts, fillParts = {}, {}
-local function segment(parent, a, b, thick, color, z, list)
-	local d = b - a
-	local mid = (a + b) / 2
-	local part = new("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(mid.X / W, mid.Y / H),
-		Size = UDim2.fromScale((d.Magnitude + thick) / W, thick / H),
-		Rotation = math.deg(math.atan2(d.Y, d.X)),
-		BackgroundColor3 = color,
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		ZIndex = z,
-	}, parent)
-	new("UICorner", { CornerRadius = UDim.new(1, 0) }, part)
-	table.insert(list, part)
-end
-for i = 1, #points - 1 do
-	segment(trackHolder, points[i], points[i + 1], CONFIG.TrackThickness, CONFIG.Track, 1, trackParts)
-	segment(fillInner, points[i], points[i + 1], CONFIG.LineThickness, CONFIG.White, 2, fillParts)
-end
-
+local BS, BP, BG = CONFIG.BubbleSize, CONFIG.BubblePitch, CONFIG.BubbleGap
+local BW, BH = math.ceil(BS + 9 * BP + BG), 40
 local bubbles = new("Frame", {
 	Name = "Breath",
 	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.new(0.5, 0, 1, -CONFIG.LineY),
-	Size = UDim2.fromOffset(150, 40),
+	Position = UDim2.new(0.5, 0, 1, -CONFIG.BubbleY),
+	Size = UDim2.fromOffset(BW, BH),
 	BackgroundTransparency = 1,
 	Visible = false,
 }, root)
-local BW, BH = 150, 40
-local function circle(parent, cx, cy, d, color, z)
-	local c = new("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(cx / BW, cy / BH),
-		Size = UDim2.fromScale(d / BW, d / BH),
-		BackgroundColor3 = color,
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		ZIndex = z,
-	}, parent)
-	new("UICorner", { CornerRadius = UDim.new(1, 0) }, c)
-	return c
-end
 local bub = {}
 for i = 1, 10 do
-	local r = BUBBLE_R[i]
-	local cx = 7 + (i - 1) * 13.45 + (i > 5 and 12.1 or 0)
-	local cy = BH / 2 + BUBBLE_DY[i] * 1.79
-	local sw = 3.4
-	local dot = circle(bubbles, cx, cy, r * 0.64, CONFIG.Air, 1)
-	local dotScale = new("UIScale", {}, dot)
-	local ring = circle(bubbles, cx, cy, r * 2 - 2.5, CONFIG.Air, 2)
-	local ringScale = new("UIScale", {}, ring)
-	local ringStroke = new("UIStroke", { Color = CONFIG.Air, Thickness = 2.5, Transparency = 1 }, ring)
-	local specks = {}
-	for k = 0, 3 do
-		local angle = math.rad(k * 90 + 35 + i * 17)
-		local s = circle(bubbles, cx, cy, 2.7, CONFIG.Air, 2)
-		table.insert(specks, { obj = s, x = cx, y = cy, dx = math.cos(angle) * r * 2.4, dy = math.sin(angle) * r * 2.4 - r * 0.6 })
-	end
+	local cx = (BW - (9 * BP + BG)) / 2 + (i - 1) * BP + (i > 5 and BG or 0)
 	local holder = new("Frame", {
+		Name = "Bubble" .. i,
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(cx / BW, cy / BH),
-		Size = UDim2.fromScale(r * 2 / BW, r * 2 / BH),
+		Position = UDim2.fromScale(cx / BW, 0.5),
+		Size = UDim2.fromScale(BS / BW, BS / BH),
 		BackgroundTransparency = 1,
-		ZIndex = 3,
 	}, bubbles)
-	local holderScale = new("UIScale", {}, holder)
-	local body = new("Frame", {
+	local empty = new("ImageLabel", {
+		Name = "Empty",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Image = CONFIG.Sheet,
+		ImageRectOffset = Vector2.new(512, 64),
+		ImageRectSize = Vector2.new(128, 128),
+		ImageColor3 = CONFIG.Cream,
+		ImageTransparency = 1,
+	}, holder)
+	local full = new("ImageLabel", {
+		Name = "Full",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromScale((r * 2 - sw * 2) / (r * 2), (r * 2 - sw * 2) / (r * 2)),
-		BackgroundColor3 = CONFIG.Air,
+		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		ZIndex = 3,
+		Image = CONFIG.Sheet,
+		ImageRectOffset = Vector2.new(((i - 1) % 4) * 128, 64),
+		ImageRectSize = Vector2.new(128, 128),
+		ImageColor3 = CONFIG.Cream,
+		ImageTransparency = 1,
+		ZIndex = 2,
 	}, holder)
-	new("UICorner", { CornerRadius = UDim.new(1, 0) }, body)
-	local bodyStroke = new("UIStroke", { Color = CONFIG.Air, Thickness = sw, Transparency = 1 }, body)
-	local shine = new("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5 - 0.2, 0.5 - 0.22),
-		Size = UDim2.fromScale(0.36, sw * 0.75 / (r * 2)),
-		Rotation = -50,
-		BackgroundColor3 = CONFIG.Air,
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		ZIndex = 4,
-	}, holder)
-	new("UICorner", { CornerRadius = UDim.new(1, 0) }, shine)
-	bub[i] = {
-		alive = true,
-		dot = dot,
-		dotScale = dotScale,
-		ring = ring,
-		ringScale = ringScale,
-		ringStroke = ringStroke,
-		specks = specks,
-		scale = holderScale,
-		body = body,
-		stroke = bodyStroke,
-		shine = shine,
-		pulse = {},
-	}
+	local fullScale = new("UIScale", {}, full)
+	local strokes = {}
+	for k = 0, 6 do
+		local angle = math.rad(k * 360 / 7 + 12 + i * 9)
+		local s = new("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Rotation = math.deg(angle),
+			Size = UDim2.fromScale(4.4 / BS, 1.8 / BS),
+			BackgroundColor3 = CONFIG.Cream,
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			ZIndex = 3,
+		}, holder)
+		new("UICorner", { CornerRadius = UDim.new(1, 0) }, s)
+		table.insert(strokes, { obj = s, c = math.cos(angle), s = math.sin(angle) })
+	end
+	bub[i] = { alive = true, holder = holder, empty = empty, full = full, scale = fullScale, strokes = strokes, shake = nil }
 end
 
 local S = {
@@ -247,7 +204,8 @@ local S = {
 	out = false,
 	shown = false,
 	hideAt = nil,
-	step = 0,
+	color = 0,
+	active = false,
 	fill = nil,
 	external = false,
 	token = 0,
@@ -263,7 +221,6 @@ local A = {
 	last = os.clock(),
 	token = 0,
 	lift = 0,
-	upper = false,
 }
 
 local function setFill(value, time, linear)
@@ -280,59 +237,26 @@ local function paintLine(on, time)
 	if on then
 		line.Visible = true
 	end
-	local target = on and 0 or 1
-	local tweens = {}
-	for _, list in ipairs({ trackParts, fillParts }) do
-		for _, part in ipairs(list) do
-			table.insert(tweens, TweenService:Create(part, TweenInfo.new(time, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { BackgroundTransparency = target }))
-		end
-	end
+	local t1 = TweenService:Create(track, TweenInfo.new(time, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { ImageTransparency = on and 0.62 or 1 })
+	local t2 = TweenService:Create(fill, TweenInfo.new(time, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { ImageTransparency = on and 0 or 1 })
 	if not on then
-		tweens[#tweens].Completed:Connect(function()
+		t2.Completed:Connect(function()
 			if S.token == token and not S.shown then
 				line.Visible = false
 			end
 		end)
 	end
-	for _, t in ipairs(tweens) do
-		t:Play()
-	end
+	t1:Play()
+	t2:Play()
 end
 
-local function colorStep(value)
-	if value >= CONFIG.RedBelow then
-		return 0
-	end
-	return math.clamp(math.ceil((CONFIG.RedBelow - value) / (CONFIG.RedBelow / 5)), 1, 5)
-end
-
-local function paintColor(step)
-	if step == S.step then
+local function paintColor(value)
+	local k = math.clamp((CONFIG.RedBelow - value) / CONFIG.RedBelow, 0, 1)
+	if math.abs(k - S.color) < 0.02 and not (k == 0 and S.color ~= 0) then
 		return
 	end
-	S.step = step
-	local color = CONFIG.White:Lerp(CONFIG.Red, step / 5)
-	for _, part in ipairs(fillParts) do
-		tween(part, 0.2, { BackgroundColor3 = color })
-	end
-end
-
-local function placeRows(time)
-	local bubbleY = S.shown and CONFIG.BubbleY or CONFIG.LineY
-	if A.upper ~= S.shown then
-		A.upper = S.shown
-		tween(bubbles, time, { Position = UDim2.new(0.5, 0, 1, -(bubbleY + A.lift)) }, Enum.EasingStyle.Quint)
-	end
-end
-
-local function lift(amount)
-	if A.lift == amount then
-		return
-	end
-	A.lift = amount
-	local bubbleY = A.upper and CONFIG.BubbleY or CONFIG.LineY
-	tween(line, 0.18, { Position = UDim2.new(0.5, 0, 1, -(CONFIG.LineY + amount)) })
-	tween(bubbles, 0.18, { Position = UDim2.new(0.5, 0, 1, -(bubbleY + amount)) })
+	S.color = k
+	tween(fill, 0.12, { ImageColor3 = CONFIG.White:Lerp(CONFIG.Red, k) })
 end
 
 local function showLine(on)
@@ -341,16 +265,25 @@ local function showLine(on)
 	end
 	S.shown = on
 	paintLine(on, on and 0.18 or 0.3)
-	placeRows(0.25)
+end
+
+local function refreshLine()
+	showLine(S.active or A.shown)
+end
+
+local function lift(amount)
+	if A.lift == amount then
+		return
+	end
+	A.lift = amount
+	tween(line, 0.18, { Position = UDim2.new(0.5, 0, 1, -(CONFIG.LineY + amount)) })
+	tween(bubbles, 0.18, { Position = UDim2.new(0.5, 0, 1, -(CONFIG.BubbleY + amount)) })
 end
 
 local function bubbleLook(b, time)
 	local a = A.shown
-	local alive = b.alive
-	tween(b.body, time, { BackgroundTransparency = (a and alive) and 0.82 or 1 })
-	tween(b.stroke, time, { Transparency = (a and alive) and 0 or 1 })
-	tween(b.shine, time, { BackgroundTransparency = (a and alive) and 0 or 1 })
-	tween(b.dot, time, { BackgroundTransparency = (a and not alive) and 0.65 or 1 })
+	tween(b.full, time, { ImageTransparency = (a and b.alive) and 0 or 1 })
+	tween(b.empty, time, { ImageTransparency = (a and not b.alive) and 0.78 or 1 })
 end
 
 local function showBubbles(on)
@@ -374,6 +307,7 @@ local function showBubbles(on)
 			end
 		end)
 	end
+	refreshLine()
 end
 
 local function pop(b)
@@ -382,24 +316,21 @@ local function pop(b)
 	end
 	b.alive = false
 	b.scale.Scale = 1
-	tween(b.scale, 0.2, { Scale = 1.45 }, Enum.EasingStyle.Quad)
-	tween(b.body, 0.2, { BackgroundTransparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-	tween(b.stroke, 0.2, { Transparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-	tween(b.shine, 0.12, { BackgroundTransparency = 1 })
-	task.delay(0.06, function()
-		b.ringScale.Scale = 1
-		b.ringStroke.Transparency = 0.2
-		tween(b.ringScale, 0.32, { Scale = 2.2 }, Enum.EasingStyle.Quad)
-		tween(b.ringStroke, 0.32, { Transparency = 1 }, Enum.EasingStyle.Quad)
-		for _, s in ipairs(b.specks) do
-			s.obj.Position = UDim2.fromScale(s.x / BW, s.y / BH)
-			s.obj.BackgroundTransparency = 0
-			tween(s.obj, 0.34, { Position = UDim2.fromScale((s.x + s.dx) / BW, (s.y + s.dy) / BH), BackgroundTransparency = 1 }, Enum.EasingStyle.Quad)
-		end
-	end)
-	task.delay(0.18, function()
-		if not b.alive and A.shown then
-			tween(b.dot, 0.2, { BackgroundTransparency = 0.65 })
+	tween(b.scale, 0.15, { Scale = 0.6 }, Enum.EasingStyle.Quad)
+	tween(b.full, 0.15, { ImageTransparency = 1 }, Enum.EasingStyle.Quad)
+	tween(b.empty, 0.06, { ImageTransparency = 0.78 })
+	for _, st in ipairs(b.strokes) do
+		st.obj.Position = UDim2.fromScale(0.5 + st.c * 7.6 / BS, 0.5 + st.s * 7.6 / BS)
+		st.obj.Size = UDim2.fromScale(4.4 / BS, 1.8 / BS)
+		st.obj.BackgroundTransparency = 0
+	end
+	task.delay(0.05, function()
+		for _, st in ipairs(b.strokes) do
+			tween(st.obj, 0.3, {
+				Position = UDim2.fromScale(0.5 + st.c * 14.5 / BS, 0.5 + st.s * 14.5 / BS),
+				Size = UDim2.fromScale(1.3 / BS, 1.8 / BS),
+				BackgroundTransparency = 1,
+			}, Enum.EasingStyle.Quad)
 		end
 	end)
 end
@@ -413,12 +344,10 @@ local function grow(b, delay)
 		if not b.alive or not A.shown then
 			return
 		end
-		tween(b.dot, 0.12, { BackgroundTransparency = 1 })
+		tween(b.empty, 0.12, { ImageTransparency = 1 })
 		b.scale.Scale = 0.2
 		tween(b.scale, 0.26, { Scale = 1 }, Enum.EasingStyle.Back)
-		tween(b.body, 0.15, { BackgroundTransparency = 0.82 })
-		tween(b.stroke, 0.15, { Transparency = 0 })
-		tween(b.shine, 0.15, { BackgroundTransparency = 0 })
+		tween(b.full, 0.15, { ImageTransparency = 0 })
 	end)
 end
 
@@ -428,22 +357,25 @@ local function setDrowning(on)
 	end
 	A.drowning = on
 	StaminaHooks.OutOfAir(on)
-	for _, b in ipairs(bub) do
-		for _, t in ipairs(b.pulse) do
-			t:Cancel()
+	for i, b in ipairs(bub) do
+		if b.shake then
+			b.shake:Cancel()
+			b.shake = nil
 		end
-		table.clear(b.pulse)
+		tween(b.empty, 0.35, { ImageColor3 = on and CONFIG.Drown or CONFIG.Cream })
 		if on then
-			local info = TweenInfo.new(0.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
-			local t1 = TweenService:Create(b.dot, info, { BackgroundColor3 = CONFIG.Drown })
-			local t2 = TweenService:Create(b.dotScale, info, { Scale = 1.6 })
-			table.insert(b.pulse, t1)
-			table.insert(b.pulse, t2)
-			t1:Play()
-			t2:Play()
+			local dir = i % 2 == 0 and 1 or -1
+			local time = 0.25 + ((i * 37) % 60) / 1000
+			b.holder.Rotation = -10 * dir
+			b.shake = TweenService:Create(b.holder, TweenInfo.new(time, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Rotation = 10 * dir })
+			local t = b.shake
+			task.delay(((i * 53) % 250) / 1000, function()
+				if b.shake == t then
+					t:Play()
+				end
+			end)
 		else
-			tween(b.dot, 0.15, { BackgroundColor3 = CONFIG.Air })
-			tween(b.dotScale, 0.15, { Scale = 1 })
+			tween(b.holder, 0.12, { Rotation = 0 })
 		end
 	end
 end
@@ -526,12 +458,14 @@ local function tickStamina(now)
 		end
 	end
 	v = staminaNow(now)
-	paintColor(colorStep(v))
+	paintColor(v)
 	if S.mode ~= "full" then
-		showLine(true)
+		S.active = true
+		refreshLine()
 	elseif S.hideAt and now >= S.hideAt then
 		S.hideAt = nil
-		showLine(false)
+		S.active = false
+		refreshLine()
 	end
 end
 
@@ -586,16 +520,18 @@ setStaminaEvent.Event:Connect(function(value)
 	S.mode = value >= 100 and "full" or "wait"
 	S.waitUntil = math.huge
 	setFill(value, 0.2)
-	paintColor(colorStep(value))
+	paintColor(value)
 	if value < 100 then
 		S.hideAt = nil
-		showLine(true)
+		S.active = true
+		refreshLine()
 	else
 		S.hideAt = os.clock() + CONFIG.HideAfterFull
 		task.delay(CONFIG.HideAfterFull, function()
 			if S.hideAt and os.clock() >= S.hideAt then
 				S.hideAt = nil
-				showLine(false)
+				S.active = false
+				refreshLine()
 			end
 		end)
 	end
@@ -665,7 +601,7 @@ player.CharacterAdded:Connect(function()
 	S.hideAt = nil
 	player:SetAttribute("Exhausted", false)
 	setFill(100, 0.01)
-	showLine(false)
+	S.active = false
 	A.v = 100
 	A.testUnder = false
 	setDrowning(false)
