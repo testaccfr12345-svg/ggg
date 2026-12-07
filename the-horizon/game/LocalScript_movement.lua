@@ -3,6 +3,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local player = Players.LocalPlayer
+player.CameraMode = Enum.CameraMode.LockFirstPerson
 local sprintRequest = ReplicatedStorage:WaitForChild("SprintRequest")
 local HorizonSettings = require(ReplicatedStorage:WaitForChild("HorizonSettings"))
 local sprinting = false
