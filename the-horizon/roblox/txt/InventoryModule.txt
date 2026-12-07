@@ -2256,29 +2256,29 @@ function Motion:station(d)
 		Name = "Test",
 		AnchorPoint = Vector2.new(0, 0.5),
 		Position = UDim2.new(0, 16, 0.5, 0),
-		Size = UDim2.fromOffset(90, 36),
+		Size = UDim2.fromOffset(60, 26),
 		BackgroundColor3 = CONFIG.PanelColor,
 		BackgroundTransparency = 0.4,
 		BorderSizePixel = 0,
 		AutoButtonColor = false,
 		FontFace = Font.fromEnum(CONFIG.FontEnum),
 		TextColor3 = CONFIG.Text,
-		TextSize = 22,
+		TextSize = 17,
 		Text = "Test",
 	}, menu)
-	new("UICorner", { CornerRadius = UDim.new(0, 8) }, toggle)
+	new("UICorner", { CornerRadius = UDim.new(0, 7) }, toggle)
 	local list = new("Frame", {
 		Name = "TestList",
 		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 114, 0.5, 0),
-		Size = UDim2.fromOffset(3 * 146, 4 * 42),
+		Position = UDim2.new(0, 84, 0.5, 0),
+		Size = UDim2.fromOffset(4 * 102 - 4, 6 * 26 - 4),
 		BackgroundTransparency = 1,
 		Visible = false,
 	}, menu)
 	new("UIGridLayout", {
-		CellSize = UDim2.fromOffset(140, 36),
-		CellPadding = UDim2.fromOffset(6, 6),
-		FillDirection = Enum.FillDirection.Vertical,
+		CellSize = UDim2.fromOffset(98, 22),
+		CellPadding = UDim2.fromOffset(4, 4),
+		FillDirection = Enum.FillDirection.Horizontal,
 		FillDirectionMaxCells = 4,
 		SortOrder = Enum.SortOrder.LayoutOrder,
 	}, list)
@@ -2294,15 +2294,28 @@ function Motion:station(d)
 		AutoButtonColor = false,
 		FontFace = Font.fromEnum(CONFIG.FontEnum),
 		TextColor3 = CONFIG.Text,
-		TextSize = 22,
+		TextSize = 14,
 		Text = "Crafting Table",
 	}, list)
-	new("UICorner", { CornerRadius = UDim.new(0, 8) }, tableButton)
+	new("UICorner", { CornerRadius = UDim.new(0, 6) }, tableButton)
 	tableButton.Activated:Connect(function()
 		d.openTable()
 	end)
 	list.ChildAdded:Connect(function(child)
 		if child:IsA("TextButton") then
+			child.TextSize = 14
+			child.TextScaled = false
+			local corner = child:FindFirstChildOfClass("UICorner")
+			if corner then
+				corner.CornerRadius = UDim.new(0, 6)
+			else
+				task.defer(function()
+					local c = child:FindFirstChildOfClass("UICorner")
+					if c then
+						c.CornerRadius = UDim.new(0, 6)
+					end
+				end)
+			end
 			child.Activated:Connect(function()
 				list.Visible = false
 			end)
