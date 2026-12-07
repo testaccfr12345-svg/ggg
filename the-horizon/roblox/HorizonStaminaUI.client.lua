@@ -19,20 +19,13 @@ local CONFIG = {
 	WaitAfterEmpty = 0.6,
 	HideAfterFull = 0.7,
 	RedBelow = 25,
-	BreathTime = 15,
-	BreathRefill = 80,
 	DrainWhenWalking = true,
 	Sheet = "rbxassetid://100923157421399",
 	LineWidth = 206,
 	LineY = 19,
-	BubbleY = 44,
-	BubbleSize = 20,
-	BubblePitch = 15.9,
-	BubbleGap = 8.3,
 	HeldLift = 32,
 	White = Color3.fromRGB(255, 255, 255),
 	Red = Color3.fromRGB(196, 85, 63),
-	Drown = Color3.fromRGB(236, 150, 138),
 	Cream = Color3.fromRGB(237, 232, 220),
 	Dark = Color3.fromRGB(16, 21, 19),
 	Font = Enum.Font.PatrickHand,
@@ -41,20 +34,6 @@ local CONFIG = {
 local StaminaHooks = {}
 
 function StaminaHooks.Exhausted(isOut) end
-
-function StaminaHooks.OutOfAir(isOut) end
-
-function StaminaHooks.IsUnderwater(head)
-	local p = head.Position
-	local low = Vector3.new(math.floor(p.X / 4) * 4, math.floor(p.Y / 4) * 4, math.floor(p.Z / 4) * 4)
-	local ok, materials, occupancy = pcall(function()
-		return workspace.Terrain:ReadVoxels(Region3.new(low, low + Vector3.new(4, 4, 4)), 4)
-	end)
-	if not ok or not materials or not materials[1] or not materials[1][1] then
-		return false
-	end
-	return materials[1][1][1] == Enum.Material.Water and occupancy[1][1][1] > 0.5
-end
 
 local function new(className, props, parent)
 	local object = Instance.new(className)
@@ -82,10 +61,9 @@ local gui = new("ScreenGui", {
 	DisplayOrder = 9,
 }, playerGui)
 local setStaminaEvent = new("BindableEvent", { Name = "SetStamina" }, gui)
-local setBreathEvent = new("BindableEvent", { Name = "SetBreath" }, gui)
 
 local root = new("Frame", {
-	Name = "StaminaBreath",
+	Name = "Stamina",
 	AnchorPoint = Vector2.new(0.5, 1),
 	Position = UDim2.new(0.5, 0, 1, -80),
 	Size = UDim2.fromOffset(CONFIG.LineWidth, 90),
@@ -96,7 +74,7 @@ local rootScale = new("UIScale", {}, root)
 local W = CONFIG.LineWidth
 local H = math.floor(W * 64 / 1024 + 0.5)
 local line = new("Frame", {
-	Name = "Stamina",
+	Name = "Line",
 	AnchorPoint = Vector2.new(0.5, 0.5),
 	Position = UDim2.new(0.5, 0, 1, -CONFIG.LineY),
 	Size = UDim2.fromOffset(W, H),
@@ -134,68 +112,6 @@ local fill = new("ImageLabel", {
 	ZIndex = 2,
 }, fillClip)
 
-local BS, BP, BG = CONFIG.BubbleSize, CONFIG.BubblePitch, CONFIG.BubbleGap
-local BW, BH = math.ceil(BS + 9 * BP + BG), 40
-local bubbles = new("Frame", {
-	Name = "Breath",
-	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.new(0.5, 0, 1, -CONFIG.BubbleY),
-	Size = UDim2.fromOffset(BW, BH),
-	BackgroundTransparency = 1,
-	Visible = false,
-}, root)
-local bub = {}
-for i = 1, 10 do
-	local cx = (BW - (9 * BP + BG)) / 2 + (i - 1) * BP + (i > 5 and BG or 0)
-	local holder = new("Frame", {
-		Name = "Bubble" .. i,
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(cx / BW, 0.5),
-		Size = UDim2.fromScale(BS / BW, BS / BH),
-		BackgroundTransparency = 1,
-	}, bubbles)
-	local empty = new("ImageLabel", {
-		Name = "Empty",
-		Size = UDim2.fromScale(1, 1),
-		BackgroundTransparency = 1,
-		Image = CONFIG.Sheet,
-		ImageRectOffset = Vector2.new(512, 64),
-		ImageRectSize = Vector2.new(128, 128),
-		ImageColor3 = CONFIG.Cream,
-		ImageTransparency = 1,
-	}, holder)
-	local full = new("ImageLabel", {
-		Name = "Full",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromScale(1, 1),
-		BackgroundTransparency = 1,
-		Image = CONFIG.Sheet,
-		ImageRectOffset = Vector2.new(((i - 1) % 4) * 128, 64),
-		ImageRectSize = Vector2.new(128, 128),
-		ImageColor3 = CONFIG.Cream,
-		ImageTransparency = 1,
-		ZIndex = 2,
-	}, holder)
-	local fullScale = new("UIScale", {}, full)
-	local strokes = {}
-	for k = 0, 6 do
-		local angle = math.rad(k * 360 / 7 + 12 + i * 9)
-		local s = new("Frame", {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Rotation = math.deg(angle),
-			Size = UDim2.fromScale(4.4 / BS, 1.8 / BS),
-			BackgroundColor3 = CONFIG.Cream,
-			BackgroundTransparency = 1,
-			BorderSizePixel = 0,
-			ZIndex = 3,
-		}, holder)
-		new("UICorner", { CornerRadius = UDim.new(1, 0) }, s)
-		table.insert(strokes, { obj = s, c = math.cos(angle), s = math.sin(angle) })
-	end
-	bub[i] = { alive = true, holder = holder, home = holder.Position, empty = empty, full = full, scale = fullScale, strokes = strokes, shake = nil, wiggle = nil }
-end
-
 local S = {
 	v = 100,
 	v0 = 100,
@@ -209,17 +125,6 @@ local S = {
 	active = false,
 	fill = nil,
 	external = false,
-	token = 0,
-}
-local A = {
-	v = 100,
-	lit = 10,
-	shown = false,
-	hideAt = nil,
-	drowning = false,
-	external = false,
-	testUnder = false,
-	last = os.clock(),
 	token = 0,
 	lift = 0,
 }
@@ -269,145 +174,15 @@ local function showLine(on)
 end
 
 local function refreshLine()
-	showLine(S.active or A.shown)
+	showLine(S.active or player:GetAttribute("BreathShowing") == true)
 end
 
 local function lift(amount)
-	if A.lift == amount then
+	if S.lift == amount then
 		return
 	end
-	A.lift = amount
+	S.lift = amount
 	tween(line, 0.18, { Position = UDim2.new(0.5, 0, 1, -(CONFIG.LineY + amount)) })
-	tween(bubbles, 0.18, { Position = UDim2.new(0.5, 0, 1, -(CONFIG.BubbleY + amount)) })
-end
-
-local function bubbleLook(b, time)
-	local a = A.shown
-	tween(b.full, time, { ImageTransparency = (a and b.alive) and 0 or 1 })
-	tween(b.empty, time, { ImageTransparency = (a and not b.alive) and 0.78 or 1 })
-end
-
-local function showBubbles(on)
-	if A.shown == on then
-		return
-	end
-	A.shown = on
-	A.token += 1
-	local token = A.token
-	if on then
-		bubbles.Visible = true
-	end
-	for _, b in ipairs(bub) do
-		b.scale.Scale = 1
-		bubbleLook(b, on and 0.18 or 0.3)
-	end
-	if not on then
-		task.delay(0.32, function()
-			if A.token == token and not A.shown then
-				bubbles.Visible = false
-			end
-		end)
-	end
-	refreshLine()
-end
-
-local function pop(b)
-	if not b.alive then
-		return
-	end
-	b.alive = false
-	b.scale.Scale = 1
-	tween(b.scale, 0.15, { Scale = 0.6 }, Enum.EasingStyle.Quad)
-	tween(b.full, 0.15, { ImageTransparency = 1 }, Enum.EasingStyle.Quad)
-	tween(b.empty, 0.06, { ImageTransparency = 0.78 })
-	for _, st in ipairs(b.strokes) do
-		st.obj.Position = UDim2.fromScale(0.5 + st.c * 7.6 / BS, 0.5 + st.s * 7.6 / BS)
-		st.obj.Size = UDim2.fromScale(4.4 / BS, 1.8 / BS)
-		st.obj.BackgroundTransparency = 0
-	end
-	task.delay(0.05, function()
-		for _, st in ipairs(b.strokes) do
-			tween(st.obj, 0.3, {
-				Position = UDim2.fromScale(0.5 + st.c * 14.5 / BS, 0.5 + st.s * 14.5 / BS),
-				Size = UDim2.fromScale(1.3 / BS, 1.8 / BS),
-				BackgroundTransparency = 1,
-			}, Enum.EasingStyle.Quad)
-		end
-	end)
-end
-
-local function grow(b, delay)
-	if b.alive then
-		return
-	end
-	b.alive = true
-	task.delay(delay, function()
-		if not b.alive or not A.shown then
-			return
-		end
-		tween(b.empty, 0.12, { ImageTransparency = 1 })
-		b.scale.Scale = 0.2
-		tween(b.scale, 0.26, { Scale = 1 }, Enum.EasingStyle.Back)
-		tween(b.full, 0.15, { ImageTransparency = 0 })
-	end)
-end
-
-local function setDrowning(on)
-	if A.drowning == on then
-		return
-	end
-	A.drowning = on
-	StaminaHooks.OutOfAir(on)
-	for i, b in ipairs(bub) do
-		if b.shake then
-			b.shake:Cancel()
-			b.shake = nil
-		end
-		if b.wiggle then
-			b.wiggle:Cancel()
-			b.wiggle = nil
-		end
-		tween(b.empty, 0.35, { ImageColor3 = on and CONFIG.Drown or CONFIG.Cream })
-		if on then
-			local dir = i % 2 == 0 and 1 or -1
-			local angle = 12 + (i * 7) % 6
-			local spin = 0.2 + ((i * 37) % 90) / 1000
-			local drift = 0.33 + ((i * 53) % 140) / 1000
-			local dx = (((i * 29) % 7) - 3) * 0.28
-			local dy = (((i * 17) % 5) - 2) * 0.35 + 0.15
-			b.holder.Rotation = -angle * dir
-			b.shake = TweenService:Create(b.holder, TweenInfo.new(spin, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Rotation = angle * dir })
-			b.wiggle = TweenService:Create(b.holder, TweenInfo.new(drift, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
-				Position = UDim2.new(b.home.X.Scale + dx / BW, 0, b.home.Y.Scale + dy / BH, 0),
-			})
-			local t1, t2 = b.shake, b.wiggle
-			task.delay(((i * 61) % 230) / 1000, function()
-				if b.shake == t1 then
-					t1:Play()
-				end
-			end)
-			task.delay(((i * 43) % 310) / 1000, function()
-				if b.wiggle == t2 then
-					t2:Play()
-				end
-			end)
-		else
-			tween(b.holder, 0.12, { Rotation = 0, Position = b.home })
-		end
-	end
-end
-
-local function setLit(lit)
-	if lit < A.lit then
-		for i = A.lit, lit + 1, -1 do
-			pop(bub[i])
-		end
-	elseif lit > A.lit then
-		for i = A.lit + 1, lit do
-			grow(bub[i], (i - A.lit - 1) * 0.04)
-		end
-	end
-	A.lit = lit
 end
 
 local function staminaNow(now)
@@ -486,50 +261,6 @@ local function tickStamina(now)
 	end
 end
 
-local function underwater()
-	if A.testUnder then
-		return true
-	end
-	local flag = player:GetAttribute("Underwater")
-	if flag ~= nil then
-		return flag == true
-	end
-	local character = player.Character
-	local head = character and character:FindFirstChild("Head")
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if not head or not humanoid or humanoid.Health <= 0 then
-		return false
-	end
-	return StaminaHooks.IsUnderwater(head)
-end
-
-local function tickBreath(now)
-	local dt = math.min(0.5, now - A.last)
-	A.last = now
-	if A.external then
-		return
-	end
-	local under = underwater()
-	if under then
-		A.v = math.max(0, A.v - 100 / CONFIG.BreathTime * dt)
-	else
-		A.v = math.min(100, A.v + CONFIG.BreathRefill * dt)
-	end
-	local lit = math.clamp(math.ceil(A.v / 10 - 0.0001), 0, 10)
-	if under or A.v < 100 then
-		A.hideAt = nil
-		showBubbles(true)
-	elseif A.shown and not A.hideAt then
-		A.hideAt = now + CONFIG.HideAfterFull
-	end
-	setLit(lit)
-	setDrowning(under and A.v <= 0)
-	if A.hideAt and now >= A.hideAt and lit == 10 then
-		A.hideAt = nil
-		showBubbles(false)
-	end
-end
-
 setStaminaEvent.Event:Connect(function(value)
 	S.external = true
 	value = math.clamp(tonumber(value) or 100, 0, 100)
@@ -552,20 +283,6 @@ setStaminaEvent.Event:Connect(function(value)
 			end
 		end)
 	end
-end)
-
-setBreathEvent.Event:Connect(function(value)
-	A.external = true
-	if value == nil then
-		setDrowning(false)
-		setLit(10)
-		showBubbles(false)
-		return
-	end
-	A.v = math.clamp(tonumber(value) or 100, 0, 100)
-	showBubbles(true)
-	setLit(math.clamp(math.ceil(A.v / 10 - 0.0001), 0, 10))
-	setDrowning(A.v <= 0)
 end)
 
 local hotbarWatch = {}
@@ -610,6 +327,7 @@ playerGui.ChildAdded:Connect(function(child)
 		task.delay(0.5, watchHotbar)
 	end
 end)
+player:GetAttributeChangedSignal("BreathShowing"):Connect(refreshLine)
 
 player.CharacterAdded:Connect(function()
 	S.out = false
@@ -619,17 +337,11 @@ player.CharacterAdded:Connect(function()
 	player:SetAttribute("Exhausted", false)
 	setFill(100, 0.01)
 	S.active = false
-	A.v = 100
-	A.testUnder = false
-	setDrowning(false)
-	setLit(10)
-	showBubbles(false)
+	refreshLine()
 end)
 
 local function loop()
-	local now = os.clock()
-	tickStamina(now)
-	tickBreath(now)
+	tickStamina(os.clock())
 	task.delay(0.1, loop)
 end
 
@@ -663,10 +375,6 @@ if SHOW_TEST_BUTTONS then
 			local on = player:GetAttribute("Sprinting") ~= true
 			player:SetAttribute("Sprinting", on)
 			b.Text = on and "Sprint: on" or "Sprint: off"
-		end)
-		button("Underwater", "Water: off", 20, function(b)
-			A.testUnder = not A.testUnder
-			b.Text = A.testUnder and "Water: on" or "Water: off"
 		end)
 	end)
 end
