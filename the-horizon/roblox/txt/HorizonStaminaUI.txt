@@ -20,7 +20,8 @@ local CONFIG = {
 	HideAfterFull = 0.7,
 	RedBelow = 25,
 	BreathTime = 15,
-	BreathRefill = 50,
+	BreathRefill = 80,
+	DrainWhenWalking = true,
 	Sheet = "rbxassetid://100923157421399",
 	LineWidth = 206,
 	LineY = 19,
@@ -387,7 +388,7 @@ local function setLit(lit)
 		end
 	elseif lit > A.lit then
 		for i = A.lit + 1, lit do
-			grow(bub[i], (i - A.lit - 1) * 0.06)
+			grow(bub[i], (i - A.lit - 1) * 0.04)
 		end
 	end
 	A.lit = lit
@@ -412,7 +413,7 @@ local function wantsSprint()
 	if not humanoid or humanoid.Sit or humanoid.Health <= 0 then
 		return false
 	end
-	return player:GetAttribute("Sprinting") == true and humanoid.MoveDirection.Magnitude > 0.1
+	return (player:GetAttribute("Sprinting") == true or CONFIG.DrainWhenWalking) and humanoid.MoveDirection.Magnitude > 0.1
 end
 
 local function tickStamina(now)
