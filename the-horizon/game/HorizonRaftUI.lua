@@ -203,63 +203,24 @@ local function paintSpeedAlpha(time)
 end
 
 local shownSpeed = -1
-local roll = { value = 0, target = 0, tweens = {} }
-local function settleRoll()
-	for _, t in ipairs(roll.tweens) do
-		t:Cancel()
-	end
-	table.clear(roll.tweens)
-	if speedRoll.Visible then
-		speedText.Text = speedRoll.Text
-	end
-	speedText.Position = UDim2.fromOffset(0, 4)
-	speedRoll.Visible = false
-end
-local function showWhole(whole, dir)
-	settleRoll()
-	if not dir then
-		speedText.Text = tostring(whole)
-		return
-	end
-	speedRoll.Text = tostring(whole)
-	speedRoll.Position = UDim2.fromOffset(0, 4 + 30 * dir)
-	speedRoll.Visible = true
-	local info = TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-	local out = TweenService:Create(speedText, info, { Position = UDim2.fromOffset(0, 4 - 30 * dir) })
-	local into = TweenService:Create(speedRoll, info, { Position = UDim2.fromOffset(0, 4) })
-	roll.tweens = { out, into }
-	into.Completed:Connect(function(playback)
-		if playback == Enum.PlaybackState.Completed then
-			settleRoll()
-		end
-	end)
-	out:Play()
-	into:Play()
-end
+local barState = { tween = nil, value = -1 }
 local function paintSpeed()
-	roll.target = math.clamp(state.Speed, 0, CONFIG.MaxSpeed)
-	if shownSpeed < 0 then
-		roll.value = roll.target
-		shownSpeed = math.floor(roll.value + 0.5)
-		showWhole(shownSpeed)
-		barFill.Size = UDim2.fromScale(roll.value / CONFIG.MaxSpeed, 1)
+	local value = math.clamp(state.Speed, 0, CONFIG.MaxSpeed)
+	local whole = math.floor(value + 0.5)
+	if whole ~= shownSpeed then
+		shownSpeed = whole
+		speedText.Text = tostring(whole)
 	end
-end
-RunService.RenderStepped:Connect(function(dt)
-	if shownSpeed < 0 or not speedBox.Visible then
+	if math.abs(value - barState.value) < 0.05 then
 		return
 	end
-	roll.value += (roll.target - roll.value) * (1 - math.exp(-dt * 4))
-	barFill.Size = UDim2.fromScale(roll.value / CONFIG.MaxSpeed, 1)
-	local whole = math.floor(roll.value + 0.5)
-	if whole ~= shownSpeed then
-		local dir = whole > shownSpeed and 1 or -1
-		shownSpeed = whole
-		showWhole(whole, dir)
+	barState.value = value
+	if barState.tween then
+		barState.tween:Cancel()
 	end
-	speedRoll.TextTransparency = speedText.TextTransparency
-	speedRoll.TextStrokeTransparency = speedText.TextStrokeTransparency
-end)
+	barState.tween = TweenService:Create(barFill, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { Size = UDim2.fromScale(value / CONFIG.MaxSpeed, 1) })
+	barState.tween:Play()
+end
 
 local hotbarWatch = {}
 local function placeSpeed()
@@ -373,10 +334,10 @@ end
 
 local buttons = {
 	HopOff = makeButton("HopOff", "Hop off", 70, 25, 20, 15, 2),
-	Forward = makeButton("Forward", "Forward", 78, 24, 18, 14, 1),
-	Back = makeButton("Back", "Back", 78, 24, 18, 14, 1),
-	Left = makeButton("Left", "Left", 78, 24, 18, 14, 1),
-	Right = makeButton("Right", "Right", 78, 24, 18, 14, 1),
+	Forward = makeButton("Forward", "Forward", 70, 25, 18, 15, 2),
+	Back = makeButton("Back", "Back", 70, 25, 20, 15, 2),
+	Left = makeButton("Left", "Left", 70, 25, 20, 15, 2),
+	Right = makeButton("Right", "Right", 70, 25, 20, 15, 2),
 }
 
 local jumpSpot = { ax = nil, ay = nil, size = nil }
@@ -410,7 +371,7 @@ local function placeButtons()
 		entry.Fit.Scale = k * (entry.Pressed and 0.95 or 1)
 	end
 	buttons.HopOff.Button.Position = UDim2.fromOffset(cx, cy)
-	local r = 39 * k
+	local r = 35 * k
 	local hotTop, hotLeft, hotRight = nil, nil, nil
 	local inventory = playerGui:FindFirstChild("HorizonInventoryUI")
 	local group = inventory and inventory:FindFirstChild("HotbarGroup")
@@ -430,12 +391,12 @@ local function placeButtons()
 		end
 		return cy
 	end
-	local columnX = cx - size / 2 - 14 * k - r
+	local columnX = cx - size / 2 - 10 * k - r
 	local backY = rowY(columnX - r, columnX + r)
 	buttons.Back.Button.Position = UDim2.fromOffset(columnX, backY)
-	buttons.Forward.Button.Position = UDim2.fromOffset(columnX, backY - 2 * r - 12 * k)
+	buttons.Forward.Button.Position = UDim2.fromOffset(columnX, backY - 2 * r - 10 * k)
 	local leftX = 24 * k + r
-	local rightX = leftX + 2 * r + 14 * k
+	local rightX = leftX + 2 * r + 10 * k
 	local sideY = rowY(leftX - r, rightX + r)
 	local hud = playerGui:FindFirstChild("HorizonSurvivalHUD")
 	local stats = hud and hud:FindFirstChild("SurvivalStats")
@@ -627,8 +588,8 @@ local function enterRaft(raftId)
 	RaftHooks.EnterRaft(raftId)
 	watchHotbar()
 	shownSpeed = -1
+	barState.value = -1
 	paintSpeed()
-	barFill.Size = UDim2.fromScale(math.clamp(state.Speed, 0, CONFIG.MaxSpeed) / CONFIG.MaxSpeed, 1)
 	paintSpeedAlpha(0.15)
 	applyMode()
 end

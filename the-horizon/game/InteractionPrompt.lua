@@ -279,6 +279,27 @@ local function releaseHold()
     holdInput = nil
 end
 
+local blocked = { tool = nil, was = nil }
+local function refreshToolBlock()
+    local want = isTouch and current ~= nil and not current:GetAttribute("InMenu")
+    local character = Players.LocalPlayer.Character
+    local tool = want and character and character:FindFirstChildOfClass("Tool") or nil
+    if tool == blocked.tool then
+        return
+    end
+    if blocked.tool then
+        local old, was = blocked.tool, blocked.was
+        pcall(function()
+            old.ManualActivationOnly = was
+        end)
+    end
+    blocked.tool, blocked.was = nil, nil
+    if tool then
+        blocked.tool, blocked.was = tool, tool.ManualActivationOnly
+        tool.ManualActivationOnly = true
+    end
+end
+
 local function showTop()
     local top = shownPrompts[#shownPrompts]
     if currentConnection then
@@ -291,6 +312,7 @@ local function showTop()
     current = top
     if not top or top:GetAttribute("InMenu") then
         fadePrompt(false)
+        refreshToolBlock()
         return
     end
     local function refresh()
@@ -303,6 +325,7 @@ local function showTop()
     refresh()
     currentConnection = top.Changed:Connect(refresh)
     fadePrompt(true)
+    refreshToolBlock()
 end
 
 local function useCustom(object)
@@ -406,3 +429,21 @@ UserInputService.InputEnded:Connect(function(input)
         end
     end
 end)
+
+local function watchCharacter(character)
+    character.ChildAdded:Connect(function(child)
+        if child:IsA("Tool") then
+            refreshToolBlock()
+        end
+    end)
+    character.ChildRemoved:Connect(function(child)
+        if child:IsA("Tool") then
+            refreshToolBlock()
+        end
+    end)
+end
+Players.LocalPlayer.CharacterAdded:Connect(watchCharacter)
+if Players.LocalPlayer.Character then
+    watchCharacter(Players.LocalPlayer.Character)
+end
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(refreshToolBlock)
