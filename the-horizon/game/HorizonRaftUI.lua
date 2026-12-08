@@ -117,11 +117,11 @@ local speedIcon = new("ImageLabel", {
 	ImageTransparency = 1,
 	ScaleType = Enum.ScaleType.Fit,
 }, speedLine)
+local valueWidth = math.ceil(game:GetService("TextService"):GetTextSize("48", math.floor(20 * 1.354 + 0.5), CONFIG.Font, Vector2.new(1000, 100)).X) + 2
 local speedClip = new("Frame", {
 	Name = "ValueClip",
 	LayoutOrder = 2,
-	Size = UDim2.fromOffset(0, 30),
-	AutomaticSize = Enum.AutomaticSize.X,
+	Size = UDim2.fromOffset(valueWidth, 30),
 	BackgroundTransparency = 1,
 	ClipsDescendants = true,
 }, speedLine)
@@ -129,8 +129,8 @@ local speedText = new("TextLabel", {
 	Name = "Value",
 	LayoutOrder = 2,
 	Position = UDim2.fromOffset(0, 4),
-	Size = UDim2.fromOffset(0, 22),
-	AutomaticSize = Enum.AutomaticSize.X,
+	Size = UDim2.new(1, 0, 0, 22),
+	TextXAlignment = Enum.TextXAlignment.Left,
 	BackgroundTransparency = 1,
 	Font = CONFIG.Font,
 	Text = "0",
@@ -203,14 +203,30 @@ local function paintSpeedAlpha(time)
 end
 
 local shownSpeed = -1
-local barState = { tween = nil, value = -1 }
+local barState = { tween = nil, value = -1, nextText = 0, pending = false }
+local function paintText()
+	local whole = math.floor(math.clamp(state.Speed, 0, CONFIG.MaxSpeed) + 0.5)
+	if whole == shownSpeed then
+		return
+	end
+	local now = os.clock()
+	if shownSpeed >= 0 and now < barState.nextText then
+		if not barState.pending then
+			barState.pending = true
+			task.delay(barState.nextText - now, function()
+				barState.pending = false
+				paintText()
+			end)
+		end
+		return
+	end
+	shownSpeed = whole
+	speedText.Text = tostring(whole)
+	barState.nextText = now + 0.3
+end
 local function paintSpeed()
 	local value = math.clamp(state.Speed, 0, CONFIG.MaxSpeed)
-	local whole = math.floor(value + 0.5)
-	if whole ~= shownSpeed then
-		shownSpeed = whole
-		speedText.Text = tostring(whole)
-	end
+	paintText()
 	if math.abs(value - barState.value) < 0.05 then
 		return
 	end
