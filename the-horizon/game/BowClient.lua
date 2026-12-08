@@ -1265,19 +1265,14 @@ do
 	end
 	cross.tLines = {}
 	for i, angle in ipairs({ 90, 180, 270 }) do
-		local l = frame(2, 6)
+		local l = frame(2.6, 8)
 		l.Rotation = angle
 		l.BackgroundTransparency = 1
 		local c = Instance.new("UICorner")
 		c.CornerRadius = UDim.new(1, 0)
 		c.Parent = l
-		local edge = Instance.new("UIStroke")
-		edge.Color = DARK
-		edge.Thickness = 1
-		edge.Transparency = 1
-		edge.Parent = l
 		l.Parent = root
-		cross.tLines[i] = { frame = l, edge = edge, angle = math.rad(angle) }
+		cross.tLines[i] = { frame = l, angle = math.rad(angle) }
 	end
 	cross.penRing = sprite(9, 128 / 8.5)
 	cross.penRing.Visible = false
@@ -1392,11 +1387,10 @@ RunService:BindToRenderStep("BowCrosshair", Enum.RenderPriority.Camera.Value + 2
 	cross.lineA += ((drawing and math.min(1, ease * 3 + 0.35) or kick) - cross.lineA) * math.min(1, dt * 14)
 	local gap = (1.5 + 2.1 * (1 - ease) + tired * 1.5 + kick * 2.2) * CROSS_U
 	for _, t in ipairs(cross.tLines) do
-		local r = gap + 3
+		local r = gap + 4
 		t.frame.Position = UDim2.new(0.5, math.sin(t.angle) * r, 0.5, -math.cos(t.angle) * r)
 		t.frame.BackgroundColor3 = color
 		t.frame.BackgroundTransparency = math.max(fade, 1 - cross.lineA)
-		t.edge.Transparency = math.max(fade, 1 - cross.lineA * 0.55)
 	end
 	local wantS = (promptOn and 0.8 or 1) + (cross.locked and 0.12 or 0) + pulse * 0.1
 	cross.dotS += (wantS - cross.dotS) * math.min(1, dt * 18)

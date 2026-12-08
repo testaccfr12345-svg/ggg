@@ -300,8 +300,80 @@ local function refreshToolBlock()
     end
 end
 
+local LOOK_RANGE = 24
+local LOOK_COS = math.cos(math.rad(7))
+local function promptPosition(p)
+    local parent = p.Parent
+    if not parent then
+        return nil
+    end
+    if parent:IsA("Attachment") then
+        return parent.WorldPosition, parent.Parent
+    elseif parent:IsA("BasePart") then
+        return parent.Position, parent
+    elseif parent:IsA("Model") then
+        return parent:GetPivot().Position, parent
+    end
+    return nil
+end
+local function lookedPrompt()
+    local camera = workspace.CurrentCamera
+    if not camera or #shownPrompts == 0 then
+        return nil
+    end
+    local ray = camera:ViewportPointToRay(camera.ViewportSize.X / 2, camera.ViewportSize.Y / 2)
+    local params = RaycastParams.new()
+    params.FilterType = Enum.RaycastFilterType.Exclude
+    params.FilterDescendantsInstances = { Players.LocalPlayer.Character }
+    local hit = workspace:Raycast(ray.Origin, ray.Direction * LOOK_RANGE, params)
+    local hitPart = hit and hit.Instance
+    local best, bestDot = nil, LOOK_COS
+    for i = #shownPrompts, 1, -1 do
+        local p = shownPrompts[i]
+        local pos, owner = promptPosition(p)
+        if owner and hitPart then
+            local model = owner:IsA("Model") and owner or owner.Parent
+            if hitPart == owner or hitPart:IsDescendantOf(owner) then
+                return p
+            end
+            if model and model:IsA("Model") and model ~= workspace and hitPart:IsDescendantOf(model) and model:GetExtentsSize().Magnitude < 30 then
+                return p
+            end
+        end
+        if pos then
+            local to = pos - ray.Origin
+            local dist = to.Magnitude
+            if dist > 0 and dist <= LOOK_RANGE and (not hit or dist <= hit.Distance + 1.5) then
+                local d = to.Unit:Dot(ray.Direction)
+                if d > bestDot then
+                    best, bestDot = p, d
+                end
+            end
+        end
+    end
+    return best
+end
+local function mute(p, on)
+    if on then
+        if p:GetAttribute("LookKey") == nil then
+            p:SetAttribute("LookKey", p.KeyboardKeyCode.Name)
+            p:SetAttribute("LookPad", p.GamepadKeyCode.Name)
+            p.KeyboardKeyCode = Enum.KeyCode.Unknown
+            p.GamepadKeyCode = Enum.KeyCode.Unknown
+        end
+    elseif p:GetAttribute("LookKey") ~= nil then
+        local k, g = p:GetAttribute("LookKey"), p:GetAttribute("LookPad")
+        p:SetAttribute("LookKey", nil)
+        p:SetAttribute("LookPad", nil)
+        pcall(function()
+            p.KeyboardKeyCode = Enum.KeyCode[k]
+            p.GamepadKeyCode = Enum.KeyCode[g]
+        end)
+    end
+end
+local lookTarget = nil
 local function showTop()
-    local top = shownPrompts[#shownPrompts]
+    local top = lookTarget
     if currentConnection then
         currentConnection:Disconnect()
         currentConnection = nil
@@ -360,9 +432,27 @@ ProximityPromptService.PromptShown:Connect(function(shown)
 end)
 
 ProximityPromptService.PromptHidden:Connect(function(hidden)
+    mute(hidden, false)
     local index = table.find(shownPrompts, hidden)
     if index then
         table.remove(shownPrompts, index)
+        if hidden == lookTarget then
+            lookTarget = nil
+        end
+        showTop()
+    end
+end)
+
+game:GetService("RunService").RenderStepped:Connect(function()
+    local looked = lookedPrompt()
+    if holdInput and lookTarget and table.find(shownPrompts, lookTarget) then
+        looked = lookTarget
+    end
+    for _, p in ipairs(shownPrompts) do
+        mute(p, p ~= looked)
+    end
+    if looked ~= lookTarget then
+        lookTarget = looked
         showTop()
     end
 end)

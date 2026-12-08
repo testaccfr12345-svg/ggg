@@ -847,7 +847,7 @@ gui.Destroying:Connect(function()
 end)
 RunService.RenderStepped:Connect(function(dt)
 	local bowCrosshair = playerGui:FindFirstChild("BowCrosshair")
-	dot.Visible = not (bowCrosshair and bowCrosshair.Enabled) and not game:GetService("UserInputService").MouseIconEnabled
+	dot.Visible = not (bowCrosshair and bowCrosshair.Enabled)
 	local promptOn = dot.Visible and player:GetAttribute("PromptAim") == true
 	ringP = promptOn and math.min(1, ringP + dt / 0.1) or math.max(0, ringP - dt / 0.08)
 	local ringFrame = math.clamp(math.ceil(ringP * 8 - 0.05), 0, 8)
