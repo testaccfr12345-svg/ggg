@@ -33,13 +33,33 @@ function getNextMovement()
 	elseif userinput:IsKeyDown("LeftControl") then
 		nextMove = nextMove + Vector3.new(0,-1,0)
 	end
-	if nextMove.X == 0 and nextMove.Z == 0 and controls then
-		local ok, mv = pcall(function()
-			return controls:GetMoveVector()
-		end)
-		if ok and mv then
-			nextMove = nextMove + Vector3.new(mv.X, 0, mv.Z)
+	if nextMove.X == 0 and nextMove.Z == 0 then
+		local mv = Vector3.new(0, 0, 0)
+		if controls then
+			local ok, v = pcall(function()
+				return controls:GetMoveVector()
+			end)
+			if ok and typeof(v) == "Vector3" then
+				mv = v
+			end
 		end
+		if mv.Magnitude < 0.01 then
+			local human = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+			local md = human and human.MoveDirection or Vector3.new(0, 0, 0)
+			if md.Magnitude > 0.01 then
+				local cf = cam.CFrame
+				local fwd = Vector3.new(cf.LookVector.X, 0, cf.LookVector.Z)
+				local right = Vector3.new(cf.RightVector.X, 0, cf.RightVector.Z)
+				if fwd.Magnitude > 0.001 then
+					fwd = fwd.Unit
+				end
+				if right.Magnitude > 0.001 then
+					right = right.Unit
+				end
+				mv = Vector3.new(md:Dot(right), 0, -md:Dot(fwd))
+			end
+		end
+		nextMove = nextMove + Vector3.new(mv.X, 0, mv.Z)
 	end
 	return CFrame.new(nextMove*speed)
 	
