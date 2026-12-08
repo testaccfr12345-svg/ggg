@@ -281,7 +281,7 @@ end
 
 local blocked = { tool = nil, was = nil }
 local function refreshToolBlock()
-    local want = isTouch and current ~= nil and not current:GetAttribute("InMenu")
+    local want = isTouch
     local character = Players.LocalPlayer.Character
     local tool = want and character and character:FindFirstChildOfClass("Tool") or nil
     if tool == blocked.tool then
@@ -390,42 +390,83 @@ UserInputService.InputEnded:Connect(function(input)
 end)
 
 local worldTouch = nil
-UserInputService.InputBegan:Connect(function(input, processed)
-    if processed or input.UserInputType ~= Enum.UserInputType.Touch then
-        return
+local function equippedTool()
+    local character = Players.LocalPlayer.Character
+    return character and character:FindFirstChildOfClass("Tool")
+end
+local function useTool(tool, hold)
+    pcall(function()
+        tool:Activate()
+    end)
+    if not hold then
+        task.delay(0.05, function()
+            pcall(function()
+                tool:Deactivate()
+            end)
+        end)
     end
-    if not current or holdInput or not prompt.Visible then
+end
+UserInputService.InputBegan:Connect(function(input, processed)
+    if processed or input.UserInputType ~= Enum.UserInputType.Touch or worldTouch then
         return
     end
     local camera = workspace.CurrentCamera
     if not camera or input.Position.X < camera.ViewportSize.X * 0.5 then
         return
     end
-    worldTouch = { input = input, start = input.Position, time = os.clock(), began = false }
-    if current.HoldDuration > 0 then
-        worldTouch.began = true
-        holdInput = input
-        current:InputHoldBegin()
+    local usePrompt = current ~= nil and prompt.Visible and not holdInput
+    local touch = { input = input, start = input.Position, time = os.clock(), prompt = usePrompt, began = false, tool = nil }
+    worldTouch = touch
+    if usePrompt then
+        if current.HoldDuration > 0 then
+            touch.began = true
+            holdInput = input
+            current:InputHoldBegin()
+        end
+        return
     end
+    task.delay(0.2, function()
+        if worldTouch == touch and not touch.tool then
+            local tool = equippedTool()
+            if tool then
+                touch.tool = tool
+                useTool(tool, true)
+            end
+        end
+    end)
 end)
 UserInputService.InputChanged:Connect(function(input)
-    if worldTouch and input == worldTouch.input and (input.Position - worldTouch.start).Magnitude > 14 then
-        if worldTouch.began then
+    local touch = worldTouch
+    if touch and input == touch.input and not touch.tool and (input.Position - touch.start).Magnitude > 14 then
+        if touch.began then
             releaseHold()
         end
         worldTouch = nil
     end
 end)
 UserInputService.InputEnded:Connect(function(input)
-    if worldTouch and input == worldTouch.input then
-        local touch = worldTouch
-        worldTouch = nil
+    local touch = worldTouch
+    if not touch or input ~= touch.input then
+        return
+    end
+    worldTouch = nil
+    if touch.prompt then
         if not touch.began and current and os.clock() - touch.time < 0.4 then
             local target = current
             pcall(function()
                 target:InputHoldBegin()
                 target:InputHoldEnd()
             end)
+        end
+    elseif touch.tool then
+        local tool = touch.tool
+        pcall(function()
+            tool:Deactivate()
+        end)
+    elseif os.clock() - touch.time < 0.4 then
+        local tool = equippedTool()
+        if tool then
+            useTool(tool, false)
         end
     end
 end)
