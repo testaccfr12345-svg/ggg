@@ -1278,23 +1278,12 @@ do
 		f.Parent = root
 		return f
 	end
-	cross.tLines = {}
-	for i, angle in ipairs({ 90, 180, 270 }) do
-		local l = frame(2.6, 8)
-		l.Rotation = angle
-		l.BackgroundTransparency = 1
-		local c = Instance.new("UICorner")
-		c.CornerRadius = UDim.new(1, 0)
-		c.Parent = l
-		l.Parent = root
-		cross.tLines[i] = { frame = l, angle = math.rad(angle) }
-	end
 	cross.penRing = sprite(9, 128 / 8.5)
 	cross.penRing.Visible = false
 	cross.dot = sprite(0, 128 / 36)
 	cross.plainDot = round(frame(8, 8))
 	cross.plainDot.BackgroundTransparency = 1
-	cross.lineA, cross.ringP, cross.dotS = 0, 0, 1
+	cross.lineA, cross.ringP, cross.dotS, cross.goldK = 0, 0, 1, 0
 	-- the power bar under it
 	local bar = round(frame(48, 8, DARK))
 	bar.AnchorPoint = Vector2.new(0.5, 0)
@@ -1381,7 +1370,9 @@ RunService:BindToRenderStep("BowCrosshair", Enum.RenderPriority.Camera.Value + 2
 	local pulse = cross.locked and math.exp(-(now - cross.lockAt) * 9) or 0
 	local noArrows = not (spearHeld or swordHeld or fistsOn) and (player:GetAttribute("Arrows") or 0) <= 0
 	local tired = swayAmt
-	local color = WHITE:Lerp(GOLD, cross.locked and 1 or ease * 0.35):Lerp(TIRED, math.clamp(tired * 1.2, 0, 1))
+	cross.goldK = math.clamp(cross.goldK + (cross.locked and dt or -dt) / 0.12, 0, 1)
+	local goldMix = cross.goldK * cross.goldK * (3 - 2 * cross.goldK)
+	local color = WHITE:Lerp(GOLD, goldMix):Lerp(TIRED, math.clamp(tired * 1.2, 0, 1))
 	local fade = noArrows and 0.55 or 0
 	local kick = cross.kick * cross.kick
 	-- the circle: tightens as you draw, opens with sway / a shot, pulses on lock
@@ -1396,13 +1387,6 @@ RunService:BindToRenderStep("BowCrosshair", Enum.RenderPriority.Camera.Value + 2
 		cross.penRing.ImageTransparency = math.max(fade, 1 - math.min(1, cross.ringP * 3))
 	end
 	cross.lineA += ((drawing and math.min(1, ease * 3 + 0.35) or kick) - cross.lineA) * math.min(1, dt * 14)
-	local gap = (1.5 + 2.1 * (1 - ease) + tired * 1.5 + kick * 2.2) * CROSS_U
-	for _, t in ipairs(cross.tLines) do
-		local r = gap + 4
-		t.frame.Position = UDim2.new(0.5, math.sin(t.angle) * r, 0.5, -math.cos(t.angle) * r)
-		t.frame.BackgroundColor3 = color
-		t.frame.BackgroundTransparency = math.max(fade, 1 - cross.lineA)
-	end
 	local wantS = (promptOn and 0.8 or 1) + (cross.locked and 0.12 or 0) + pulse * 0.1
 	cross.dotS += (wantS - cross.dotS) * math.min(1, dt * 18)
 	local dotPx = 128 / 36 * CROSS_U * cross.dotS
