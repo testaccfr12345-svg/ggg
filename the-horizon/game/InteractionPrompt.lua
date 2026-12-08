@@ -358,8 +358,14 @@ local function mute(p, on)
         if p:GetAttribute("LookKey") == nil then
             p:SetAttribute("LookKey", p.KeyboardKeyCode.Name)
             p:SetAttribute("LookPad", p.GamepadKeyCode.Name)
-            p.KeyboardKeyCode = Enum.KeyCode.Unknown
-            p.GamepadKeyCode = Enum.KeyCode.Unknown
+            local ok = pcall(function()
+                p.KeyboardKeyCode = Enum.KeyCode.World95
+                p.GamepadKeyCode = Enum.KeyCode.World94
+            end)
+            if not ok then
+                p.KeyboardKeyCode = Enum.KeyCode.F15
+                p.GamepadKeyCode = Enum.KeyCode.F14
+            end
         end
     elseif p:GetAttribute("LookKey") ~= nil then
         local k, g = p:GetAttribute("LookKey"), p:GetAttribute("LookPad")
