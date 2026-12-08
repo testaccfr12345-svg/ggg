@@ -1284,6 +1284,7 @@ do
 	local fill = round(frame(4, 4), bar)
 	fill.AnchorPoint = Vector2.new(0, 0.5)
 	fill.Position = UDim2.new(0, 2, 0.5, 0)
+	bar.Visible = false
 	cross.bar, cross.barFill = bar, fill
 	-- the hit marker: four short slanted bars round the middle
 	local hm = frame(44, 44)
