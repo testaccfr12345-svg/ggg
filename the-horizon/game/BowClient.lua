@@ -1061,12 +1061,27 @@ do
 end
 -- a hit of yours landed: the marker flashes (bigger and red on a head) and you hear it
 -- (silent: the spear's thrust - no hit sounds for it, user 2026-11-26)
-local function markHit(head, silent)
-	if require(game:GetService("ReplicatedStorage"):WaitForChild("HorizonSettings")).get("hit") ~= false then
-		cross.hitAt, cross.hitHead = os.clock(), head
+local function markHit(head, silent, target, killed)
+	local shown = require(game:GetService("ReplicatedStorage"):WaitForChild("HorizonSettings")).get("hit") ~= false
+	local t0 = os.clock()
+	if shown then
+		cross.hitAt, cross.hitHead, cross.hitKill = t0, head, killed == true
 	end
 	if not silent then
 		markSound(head and "head" or "body")
+	end
+	if shown and not killed and typeof(target) == "Instance" then
+		local conn
+		conn = RunService.Heartbeat:Connect(function()
+			local hum = target:FindFirstChildOfClass("Humanoid")
+			local dead = target:GetAttribute("Dying") == true or (target:GetAttribute("Health") or 1) <= 0 or (hum ~= nil and hum.Health <= 0)
+			if dead or os.clock() - t0 > 0.6 or not target.Parent then
+				conn:Disconnect()
+				if dead and cross.hitAt == t0 then
+					cross.hitAt, cross.hitKill = os.clock(), true
+				end
+			end
+		end)
 	end
 end
 local tokens = {} -- [token] = local key, until the server's id comes back
@@ -1422,10 +1437,11 @@ RunService:BindToRenderStep("BowCrosshair", Enum.RenderPriority.Camera.Value + 2
 	end
 	-- hit marker
 	local since = now - cross.hitAt
-	if since < 0.32 then
-		local k = since / 0.32
+	local markLife = cross.hitKill and 0.5 or 0.32
+	if since < markLife then
+		local k = since / markLife
 		local out = 1 - (1 - k) ^ 3
-		local s = (cross.hitHead and 1.2 or 1) * (1 - 0.3 * k)
+		local s = (cross.hitKill and 1.35 or cross.hitHead and 1.2 or 1) * (1 - 0.3 * k)
 		local markPx = 128 / 30 * CROSS_U * 2.3 / 3.9 * s
 		local r = (2.2 + 2.2 * out) * CROSS_U + 1.15 * CROSS_U * s
 		cross.hm.Visible = true
@@ -1433,7 +1449,7 @@ RunService:BindToRenderStep("BowCrosshair", Enum.RenderPriority.Camera.Value + 2
 		for _, m in ipairs(cross.marks) do
 			m.img.Size = UDim2.fromOffset(markPx, markPx)
 			m.img.Position = UDim2.new(0.5, math.sin(m.angle) * r, 0.5, -math.cos(m.angle) * r)
-			m.img.ImageColor3 = cross.hitHead and Color3.fromRGB(229, 83, 61) or WHITE
+			m.img.ImageColor3 = (cross.hitHead or cross.hitKill) and Color3.fromRGB(229, 83, 61) or WHITE
 			m.img.ImageTransparency = k * k
 		end
 	else
@@ -1575,7 +1591,7 @@ local function onBowEvent(action, id, a, b, c, d, e, g, h, mine)
 		-- (a player: no hit marker, no hit sound - only animals and NPCs, 2026-11-29)
 		local onPlayer = typeof(model) == "Instance" and Players:GetPlayerFromCharacter(model) ~= nil
 		if id == player.UserId and not onPlayer then
-			markHit(typeof(boneName) == "string" and isHeadBone(boneName), true)
+			markHit(typeof(boneName) == "string" and isHeadBone(boneName), true, nil, dead == true)
 		end
 		if typeof(part) ~= "Instance" or not part:IsA("BasePart") or typeof(rel) ~= "CFrame" or not part:IsDescendantOf(workspace) then
 			return
@@ -2716,7 +2732,7 @@ RunService.Heartbeat:Connect(function(dt)
 							boneName = hx.Bone.Name
 							boneRel = hx.Bone.TransformedWorldCFrame:ToObjectSpace(f.model.CFrame)
 						end
-						markHit(isHeadBone(boneName or ""), f.spear)
+						markHit(isHeadBone(boneName or ""), f.spear, animal)
 						-- (would this arrow kill it? then it dies here now - frozen in this pose, out of the fight - and the
 						-- server's kill follows; if it didn't come, it's undone)
 						local live = animalByModel[animal]
@@ -2764,7 +2780,7 @@ RunService.Heartbeat:Connect(function(dt)
 					local hum = hitModel and hitModel:FindFirstChildOfClass("Humanoid")
 					if hum and hitModel ~= character and not Players:GetPlayerFromCharacter(hitModel) then
 						local inst = result.Instance
-						markHit(inst.Name == "Head" or (inst.Parent and inst.Parent:IsA("Accessory")) or false, f.spear)
+						markHit(inst.Name == "Head" or (inst.Parent and inst.Parent:IsA("Accessory")) or false, f.spear, hitModel)
 					end
 				end
 				task.delay(1.5, function()
