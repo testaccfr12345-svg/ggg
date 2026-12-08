@@ -310,6 +310,7 @@ local function showTop()
         releaseHold()
     end
     current = top
+    Players.LocalPlayer:SetAttribute("PromptAim", top ~= nil and not top:GetAttribute("InMenu"))
     if not top or top:GetAttribute("InMenu") then
         fadePrompt(false)
         refreshToolBlock()
@@ -406,13 +407,33 @@ local function useTool(tool, hold)
         end)
     end
 end
-UserInputService.InputBegan:Connect(function(input, processed)
-    if processed or input.UserInputType ~= Enum.UserInputType.Touch or worldTouch then
-        return
-    end
-    local camera = workspace.CurrentCamera
-    if not camera or input.Position.X < camera.ViewportSize.X * 0.5 then
-        return
+local catcherGui = Instance.new("ScreenGui")
+catcherGui.Name = "TouchCatcher"
+catcherGui.ResetOnSpawn = false
+catcherGui.IgnoreGuiInset = true
+catcherGui.ScreenInsets = Enum.ScreenInsets.None
+catcherGui.DisplayOrder = -50
+catcherGui.Parent = playerGui
+local catcher = Instance.new("TextButton")
+catcher.Name = "Catcher"
+catcher.BackgroundTransparency = 1
+catcher.Text = ""
+catcher.AutoButtonColor = false
+catcher.Selectable = false
+catcher.Position = UDim2.fromScale(0.5, 0)
+catcher.Size = UDim2.fromScale(0.5, 1)
+catcher.Visible = false
+catcher.Parent = catcherGui
+local panTouches = {}
+local function refreshCatcher()
+    catcher.Visible = next(panTouches) ~= nil
+end
+local function beginTouch(input)
+    if worldTouch then
+        if worldTouch.tool or worldTouch.began then
+            return
+        end
+        worldTouch = nil
     end
     local usePrompt = current ~= nil and prompt.Visible and not holdInput
     local touch = { input = input, start = input.Position, time = os.clock(), prompt = usePrompt, began = false, tool = nil }
@@ -434,6 +455,23 @@ UserInputService.InputBegan:Connect(function(input, processed)
             end
         end
     end)
+end
+UserInputService.InputBegan:Connect(function(input, processed)
+    if processed or input.UserInputType ~= Enum.UserInputType.Touch then
+        return
+    end
+    local camera = workspace.CurrentCamera
+    if not camera or input.Position.X < camera.ViewportSize.X * 0.5 then
+        return
+    end
+    panTouches[input] = true
+    refreshCatcher()
+    beginTouch(input)
+end)
+catcher.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch and not panTouches[input] then
+        beginTouch(input)
+    end
 end)
 UserInputService.InputChanged:Connect(function(input)
     local touch = worldTouch
@@ -445,6 +483,10 @@ UserInputService.InputChanged:Connect(function(input)
     end
 end)
 UserInputService.InputEnded:Connect(function(input)
+    if panTouches[input] then
+        panTouches[input] = nil
+        refreshCatcher()
+    end
     local touch = worldTouch
     if not touch or input ~= touch.input then
         return
