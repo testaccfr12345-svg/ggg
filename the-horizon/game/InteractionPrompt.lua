@@ -464,7 +464,11 @@ tapArea.Text = ""
 tapArea.AutoButtonColor = false
 tapArea.Size = UDim2.fromScale(1, 1)
 tapArea.ZIndex = 3
+tapArea.Visible = not isTouch
 tapArea.Parent = prompt
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(function()
+    tapArea.Visible = not isTouch
+end)
 tapArea.InputBegan:Connect(function(input)
     if not current or holdInput then
         return
@@ -529,10 +533,15 @@ local function beginTouch(input)
     local touch = { input = input, start = input.Position, time = os.clock(), prompt = usePrompt, began = false, tool = nil }
     worldTouch = touch
     if usePrompt then
-        if current.HoldDuration > 0 then
-            touch.began = true
-            holdInput = input
-            current:InputHoldBegin()
+        local target = current
+        if target.HoldDuration > 0 then
+            task.delay(0.2, function()
+                if worldTouch == touch and current == target and not holdInput and (input.Position - touch.start).Magnitude <= 14 then
+                    touch.began = true
+                    holdInput = input
+                    target:InputHoldBegin()
+                end
+            end)
         end
         return
     end
@@ -582,8 +591,9 @@ UserInputService.InputEnded:Connect(function(input)
         return
     end
     worldTouch = nil
+    local still = (input.Position - touch.start).Magnitude <= 14
     if touch.prompt then
-        if not touch.began and current and os.clock() - touch.time < 0.4 then
+        if not touch.began and still and current and current.HoldDuration <= 0 and os.clock() - touch.time < 0.4 then
             local target = current
             pcall(function()
                 target:InputHoldBegin()
@@ -595,7 +605,7 @@ UserInputService.InputEnded:Connect(function(input)
         pcall(function()
             tool:Deactivate()
         end)
-    elseif os.clock() - touch.time < 0.4 then
+    elseif still and os.clock() - touch.time < 0.4 then
         local tool = equippedTool()
         if tool then
             useTool(tool, false)

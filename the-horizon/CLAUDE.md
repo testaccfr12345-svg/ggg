@@ -501,3 +501,4 @@ All UI on the list is done (Map removed by user). User (2026-12-05): leave the r
 - FOV range now 80..90 (user).
 - Hit effect = A Ink Marks (approved): BowClient markHit → 4 CrosshairSheet line sprites (cell 1) at 45/135/225/315, fly out 2.2→4.4 units over 0.32s, scale 1→0.7, fade k², red (229,83,61) and 1.2x on head. No kill signal exists, so no kill variant.
 - Hit marker kills: markHit(head, silent, target, killed). Stabbed event passes dead; arrows pass the animal, NPC hits pass the model; a Heartbeat watcher (0.6s) flips to kill if Dying attr / Health attr <= 0 / Humanoid.Health <= 0. Kill = red, 1.35x, 0.5s; head = red 1.2x; normal white.
+- Swipe-opens-UI bug: prompt TapArea (TextButton over the prompt label) started InputHoldBegin on any touch, so a swipe starting on it fired the prompt. TapArea now hidden on touch; touch prompt taps need still (<=14px) + quick (<0.4s), instant prompts only; hold prompts begin after 0.2s still.
