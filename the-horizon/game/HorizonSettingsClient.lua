@@ -98,6 +98,45 @@ workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
 	end
 end)
 
+local panMoved = false
+UserInputService.TouchMoved:Connect(function(_, processed)
+	if not processed then
+		panMoved = true
+	end
+end)
+local function touchOnly()
+	local ok, pref = pcall(function()
+		return UserInputService.PreferredInput
+	end)
+	if ok and pref then
+		return pref == Enum.PreferredInput.Touch
+	end
+	return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+end
+local lastYaw, lastPitch = nil, nil
+RunService:BindToRenderStep("HorizonCameraSens", Enum.RenderPriority.Camera.Value + 1, function()
+	local camera = workspace.CurrentCamera
+	if not camera then
+		return
+	end
+	local look = camera.CFrame.LookVector
+	local yaw = math.atan2(-look.X, -look.Z)
+	local pitch = math.asin(math.clamp(look.Y, -1, 1))
+	local level = Settings.get("camsens")
+	local k = (touchOnly() and type(level) == "number") and math.clamp(level, 1, 20) / 5 or 1
+	if lastYaw and panMoved and k ~= 1 then
+		local dy = (yaw - lastYaw + math.pi) % (2 * math.pi) - math.pi
+		local dp = pitch - lastPitch
+		if math.abs(dy) < 1 and math.abs(dp) < 1 then
+			yaw = lastYaw + dy * k
+			pitch = math.clamp(lastPitch + dp * k, math.rad(-80), math.rad(80))
+			camera.CFrame = CFrame.new(camera.CFrame.Position) * CFrame.fromOrientation(pitch, yaw, 0)
+		end
+	end
+	panMoved = false
+	lastYaw, lastPitch = yaw, pitch
+end)
+
 local perfSaved = nil
 local function applyPerf()
 	local on = Settings.get("perf") == true

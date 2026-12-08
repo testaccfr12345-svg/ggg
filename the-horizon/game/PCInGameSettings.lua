@@ -43,7 +43,7 @@ local C = {
 	panel = Color3.fromRGB(16, 21, 19),
 	white = Color3.new(1, 1, 1),
 	black = Color3.new(0, 0, 0),
-	dim = Color3.fromRGB(6, 9, 8),
+	dim = Color3.fromRGB(12, 11, 6),
 	topbar = Color3.fromRGB(17, 18, 22),
 }
 local PANEL_T = 0.32
@@ -507,7 +507,7 @@ local dim = new("TextButton", {
 	Position = UDim2.fromOffset(-300, -300),
 	Size = UDim2.new(1, 600, 1, 600),
 	BackgroundColor3 = C.dim,
-	BackgroundTransparency = 0.58,
+	BackgroundTransparency = 0.16,
 	Text = "",
 	AutoButtonColor = false,
 	Active = true,
@@ -824,7 +824,6 @@ local function rowsFor()
 		},
 		HUD = {
 			{ "hit", "Hit marker", "Shows when your hit lands", "switch" },
-			{ "dmg", "Damage numbers", "Shows how much damage you did", "switch" },
 			{ "feed", "Item feed", "Shows what you pick up", "switch" },
 			{ "keys", "Build key hints", "Shows the keys while building", "switch" },
 			{ "fps", "Show FPS / ping", "Shows how smooth the game runs", "switch" },

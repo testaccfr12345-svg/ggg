@@ -46,7 +46,7 @@ local C = {
 	panel = Color3.fromRGB(16, 21, 19),
 	white = Color3.new(1, 1, 1),
 	black = Color3.new(0, 0, 0),
-	dim = Color3.fromRGB(6, 9, 8),
+	dim = Color3.fromRGB(12, 11, 6),
 	topbar = Color3.fromRGB(17, 18, 22),
 }
 local PANEL_T = 0.32
@@ -523,7 +523,7 @@ local dim = new("TextButton", {
 	Position = UDim2.fromOffset(-300, -300),
 	Size = UDim2.new(1, 600, 1, 600),
 	BackgroundColor3 = C.dim,
-	BackgroundTransparency = 0.58,
+	BackgroundTransparency = 0.16,
 	Text = "",
 	AutoButtonColor = false,
 	Active = true,
@@ -841,7 +841,6 @@ local function rowsFor(mobile)
 		},
 		HUD = {
 			{ "hit", "Hit marker", "Shows when your hit lands", "switch" },
-			{ "dmg", "Damage numbers", "Shows how much damage you did", "switch" },
 			{ "feed", "Item feed", "Shows what you pick up", "switch" },
 		},
 		Controls = {},
@@ -852,7 +851,7 @@ local function rowsFor(mobile)
 	table.insert(r.HUD, { "fps", "Show FPS / ping", "Shows how smooth the game runs", "switch" })
 	table.insert(r.HUD, { "hidehud", "Hide HUD", "Hides everything on your screen", "switch" })
 	if mobile then
-		table.insert(r.Controls, { "sens", "Camera sensitivity", "How fast the camera turns", "slider", 1, 100 })
+		table.insert(r.Controls, { "camsens", "Camera sensitivity", "How fast the camera turns", "slider", 1, 20 })
 	end
 	table.insert(r.Controls, { "sprint", "Sprint", "Tap once, or keep holding", "choice", { "Toggle", "Hold" } })
 	table.insert(r.Controls, { "crouch", "Crouch", "Tap once, or keep holding", "choice", { "Toggle", "Hold" } })
