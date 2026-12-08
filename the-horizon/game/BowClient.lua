@@ -1293,16 +1293,10 @@ do
 	hm.Parent = root
 	cross.marks = {}
 	for i = 1, 4 do
-		local a = math.rad(45 + 90 * (i - 1))
-		local f = round(frame(3, 10), hm)
-		f.Rotation = 45 + 90 * (i - 1) + 90
-		f.Position = UDim2.new(0.5, math.cos(a) * 11, 0.5, math.sin(a) * 11)
-		local s = Instance.new("UIStroke")
-		s.Color = DARK
-		s.Thickness = 1.5
-		s.Transparency = 0.2
-		s.Parent = f
-		cross.marks[i] = f
+		local m = sprite(1, 128 / 30 * 2.3 / 3.9)
+		m.Rotation = 45 + 90 * (i - 1)
+		m.Parent = hm
+		cross.marks[i] = { img = m, angle = math.rad(45 + 90 * (i - 1)) }
 	end
 	cross.hm = hm
 	cross.hmScale = Instance.new("UIScale")
@@ -1428,13 +1422,19 @@ RunService:BindToRenderStep("BowCrosshair", Enum.RenderPriority.Camera.Value + 2
 	end
 	-- hit marker
 	local since = now - cross.hitAt
-	if since < 0.45 then
-		local k = since / 0.45
+	if since < 0.32 then
+		local k = since / 0.32
+		local out = 1 - (1 - k) ^ 3
+		local s = (cross.hitHead and 1.2 or 1) * (1 - 0.3 * k)
+		local markPx = 128 / 30 * CROSS_U * 2.3 / 3.9 * s
+		local r = (2.2 + 2.2 * out) * CROSS_U + 1.15 * CROSS_U * s
 		cross.hm.Visible = true
-		cross.hmScale.Scale = (cross.hitHead and 1.35 or 1) * (1 + 0.5 * math.exp(-since * 18))
+		cross.hmScale.Scale = 1
 		for _, m in ipairs(cross.marks) do
-			m.BackgroundColor3 = cross.hitHead and Color3.fromRGB(255, 70, 70) or WHITE
-			m.BackgroundTransparency = k * k
+			m.img.Size = UDim2.fromOffset(markPx, markPx)
+			m.img.Position = UDim2.new(0.5, math.sin(m.angle) * r, 0.5, -math.cos(m.angle) * r)
+			m.img.ImageColor3 = cross.hitHead and Color3.fromRGB(229, 83, 61) or WHITE
+			m.img.ImageTransparency = k * k
 		end
 	else
 		cross.hm.Visible = false
