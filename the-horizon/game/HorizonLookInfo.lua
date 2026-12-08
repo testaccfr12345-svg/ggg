@@ -845,9 +845,40 @@ local ringP = 0
 gui.Destroying:Connect(function()
 	crosshairGui:Destroy()
 end)
+local modals = {}
+local function trackModal(d)
+	if d:IsA("GuiButton") and d.Modal then
+		table.insert(modals, d)
+	end
+end
+for _, d in ipairs(playerGui:GetDescendants()) do
+	trackModal(d)
+end
+playerGui.DescendantAdded:Connect(trackModal)
+local function menuOpen()
+	for i = #modals, 1, -1 do
+		local b = modals[i]
+		if not b:IsDescendantOf(playerGui) then
+			table.remove(modals, i)
+		else
+			local node, shown = b, true
+			while node and not node:IsA("LayerCollector") do
+				if node:IsA("GuiObject") and not node.Visible then
+					shown = false
+					break
+				end
+				node = node.Parent
+			end
+			if shown and node and node.Enabled then
+				return true
+			end
+		end
+	end
+	return false
+end
 RunService.RenderStepped:Connect(function(dt)
 	local bowCrosshair = playerGui:FindFirstChild("BowCrosshair")
-	dot.Visible = not (bowCrosshair and bowCrosshair.Enabled)
+	dot.Visible = not (bowCrosshair and bowCrosshair.Enabled) and not menuOpen()
 	local promptOn = dot.Visible and player:GetAttribute("PromptAim") == true
 	ringP = promptOn and math.min(1, ringP + dt / 0.1) or math.max(0, ringP - dt / 0.08)
 	local ringFrame = math.clamp(math.ceil(ringP * 8 - 0.05), 0, 8)
