@@ -404,6 +404,7 @@ end
 local function useCustom(object)
     if object:IsA("ProximityPrompt") then
         object.Style = Enum.ProximityPromptStyle.Custom
+        object.ClickablePrompt = false
     end
 end
 for _, object in ipairs(workspace:GetDescendants()) do
