@@ -1074,10 +1074,10 @@ local function updateScale()
 	end
 
 	local touchOnly = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
-	local hb = sc * (touchOnly and CONFIG.HotbarTouchBoost or CONFIG.HotbarBoost)
+	local hb = touchOnly and 0.7 * math.clamp(viewport.Y / 414, 0.8, 1.6) or sc * CONFIG.HotbarBoost
 	hotbarScale.Scale = hb
 	hotNameScale.Scale = hb
-	hotbarGroup.Position = UDim2.new(0.5, 0, 1, -9 * hb)
+	hotbarGroup.Position = UDim2.new(0.5, 0, 1, -(touchOnly and 6 / 0.7 or 9) * hb)
 	hotName.Position = UDim2.new(0.5, 0, 1, -(16 + K.HOTBAR_SLOT) * hb)
 
 	K.progressScale.Scale = sc * 1.25
