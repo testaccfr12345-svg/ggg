@@ -525,7 +525,7 @@ catcher.Position = UDim2.fromScale(0.5, 0)
 catcher.Size = UDim2.fromScale(0.5, 1)
 catcher.Visible = false
 catcher.Parent = catcherGui
-local TAP_ZONE = { Left = 0.5, Right = 1, Top = 0, Bottom = 1 }
+local TAP_ZONE = { Left = 0.5, Right = 1, Top = 0.14, Bottom = 1 }
 local GuiService = game:GetService("GuiService")
 local function inTapZone(pos)
     local camera = workspace.CurrentCamera
@@ -533,147 +533,13 @@ local function inTapZone(pos)
         return false
     end
     local size = camera.ViewportSize
-    local fx = pos.X / size.X
-    local fy = (pos.Y + GuiService:GetGuiInset().Y) / size.Y
+    local inset = GuiService:GetGuiInset()
+    local fx = (pos.X + inset.X) / size.X
+    local fy = (pos.Y + inset.Y) / size.Y
     return fx >= TAP_ZONE.Left and fx <= TAP_ZONE.Right and fy >= TAP_ZONE.Top and fy <= TAP_ZONE.Bottom
 end
-local zoneShade = nil
-local function applyZone()
-    local pos = UDim2.fromScale(TAP_ZONE.Left, TAP_ZONE.Top)
-    local size = UDim2.fromScale(math.max(0, TAP_ZONE.Right - TAP_ZONE.Left), math.max(0, TAP_ZONE.Bottom - TAP_ZONE.Top))
-    catcher.Position, catcher.Size = pos, size
-    if zoneShade then
-        zoneShade.Position, zoneShade.Size = pos, size
-    end
-end
-applyZone()
-
-local function isOwner()
-    local player = Players.LocalPlayer
-    if game:GetService("RunService"):IsStudio() then
-        return true
-    end
-    if game.CreatorType == Enum.CreatorType.Group then
-        local ok, rank = pcall(player.GetRankInGroup, player, game.CreatorId)
-        return ok and rank >= 254
-    end
-    return player.UserId == game.CreatorId
-end
-task.spawn(function()
-    if not isOwner() then
-        return
-    end
-    local tunerGui = Instance.new("ScreenGui")
-    tunerGui.Name = "TapZoneTuner"
-    tunerGui.ResetOnSpawn = false
-    tunerGui.IgnoreGuiInset = true
-    tunerGui.ScreenInsets = Enum.ScreenInsets.None
-    tunerGui.DisplayOrder = 60
-    tunerGui.Parent = playerGui
-    zoneShade = Instance.new("Frame")
-    zoneShade.Name = "Zone"
-    zoneShade.BackgroundColor3 = Color3.fromRGB(233, 185, 73)
-    zoneShade.BackgroundTransparency = 0.8
-    zoneShade.BorderSizePixel = 0
-    zoneShade.Active = false
-    zoneShade.Parent = tunerGui
-    applyZone()
-    local panel = Instance.new("Frame")
-    panel.Name = "Panel"
-    panel.AnchorPoint = Vector2.new(0, 0)
-    panel.Position = UDim2.new(0, 170, 0, 70)
-    panel.Size = UDim2.fromOffset(216, 196)
-    panel.BackgroundColor3 = Color3.fromRGB(24, 19, 15)
-    panel.BackgroundTransparency = 0.25
-    panel.Active = true
-    panel.Parent = tunerGui
-    local pc = Instance.new("UICorner")
-    pc.CornerRadius = UDim.new(0, 10)
-    pc.Parent = panel
-    local function label(parent, text, x, y, w, h, size)
-        local l = Instance.new("TextLabel")
-        l.BackgroundTransparency = 1
-        l.Position = UDim2.fromOffset(x, y)
-        l.Size = UDim2.fromOffset(w, h)
-        l.Font = Enum.Font.GothamMedium
-        l.TextSize = size or 14
-        l.TextColor3 = Color3.fromRGB(237, 232, 220)
-        l.Text = text
-        l.Parent = parent
-        return l
-    end
-    local function button(parent, text, x, y, w, h, onClick)
-        local b = Instance.new("TextButton")
-        b.Position = UDim2.fromOffset(x, y)
-        b.Size = UDim2.fromOffset(w, h)
-        b.BackgroundColor3 = Color3.fromRGB(60, 50, 40)
-        b.AutoButtonColor = true
-        b.Font = Enum.Font.GothamBold
-        b.TextSize = 16
-        b.TextColor3 = Color3.fromRGB(237, 232, 220)
-        b.Text = text
-        b.Parent = parent
-        local c = Instance.new("UICorner")
-        c.CornerRadius = UDim.new(0, 6)
-        c.Parent = b
-        b.Activated:Connect(onClick)
-        return b
-    end
-    label(panel, "Tap zone", 10, 4, 196, 22, 15).TextXAlignment = Enum.TextXAlignment.Left
-    local copyBox = Instance.new("TextBox")
-    local function codeText()
-        return string.format("Left %.2f Right %.2f Top %.2f Bottom %.2f", TAP_ZONE.Left, TAP_ZONE.Right, TAP_ZONE.Top, TAP_ZONE.Bottom)
-    end
-    local values = {}
-    for i, side in ipairs({ "Left", "Right", "Top", "Bottom" }) do
-        local y = 4 + i * 28
-        label(panel, side, 10, y, 60, 24).TextXAlignment = Enum.TextXAlignment.Left
-        values[side] = label(panel, string.format("%.2f", TAP_ZONE[side]), 112, y, 44, 24)
-        local function nudge(d)
-            local v = math.clamp(math.floor((TAP_ZONE[side] + d) * 100 + 0.5) / 100, 0, 1)
-            if side == "Left" then
-                v = math.min(v, TAP_ZONE.Right - 0.05)
-            elseif side == "Right" then
-                v = math.max(v, TAP_ZONE.Left + 0.05)
-            elseif side == "Top" then
-                v = math.min(v, TAP_ZONE.Bottom - 0.05)
-            else
-                v = math.max(v, TAP_ZONE.Top + 0.05)
-            end
-            TAP_ZONE[side] = v
-            values[side].Text = string.format("%.2f", v)
-            copyBox.Text = codeText()
-            applyZone()
-        end
-        button(panel, "-", 72, y, 38, 24, function()
-            nudge(-0.02)
-        end)
-        button(panel, "+", 158, y, 48, 24, function()
-            nudge(0.02)
-        end)
-    end
-    copyBox.Position = UDim2.fromOffset(10, 148)
-    copyBox.Size = UDim2.fromOffset(196, 40)
-    copyBox.BackgroundColor3 = Color3.fromRGB(12, 10, 8)
-    copyBox.Font = Enum.Font.Code
-    copyBox.TextSize = 12
-    copyBox.TextWrapped = true
-    copyBox.TextColor3 = Color3.fromRGB(233, 185, 73)
-    copyBox.ClearTextOnFocus = false
-    copyBox.TextEditable = false
-    copyBox.Text = codeText()
-    copyBox.Parent = panel
-    local cc = Instance.new("UICorner")
-    cc.CornerRadius = UDim.new(0, 6)
-    cc.Parent = copyBox
-    local hide
-    hide = button(tunerGui, "Zone", 392, 70, 50, 30, function()
-        panel.Visible = not panel.Visible
-        zoneShade.Visible = panel.Visible
-        hide.Text = panel.Visible and "Hide" or "Zone"
-    end)
-    hide.Text = "Hide"
-end)
+catcher.Position = UDim2.fromScale(TAP_ZONE.Left, TAP_ZONE.Top)
+catcher.Size = UDim2.fromScale(TAP_ZONE.Right - TAP_ZONE.Left, TAP_ZONE.Bottom - TAP_ZONE.Top)
 
 local panTouches = {}
 local function refreshCatcher()

@@ -1292,6 +1292,8 @@ do
 	cross.penRing = sprite(9, 128 / 8.5)
 	cross.penRing.Visible = false
 	cross.dot = sprite(0, 128 / 36)
+	cross.plainDot = round(frame(8, 8))
+	cross.plainDot.BackgroundTransparency = 1
 	cross.lineA, cross.ringP, cross.dotS = 0, 0, 1
 	-- the power bar under it
 	local bar = round(frame(48, 8, DARK))
@@ -1406,7 +1408,12 @@ RunService:BindToRenderStep("BowCrosshair", Enum.RenderPriority.Camera.Value + 2
 	local dotPx = 128 / 36 * CROSS_U * cross.dotS
 	cross.dot.Size = UDim2.fromOffset(dotPx, dotPx)
 	cross.dot.ImageColor3 = promptOn and GOLD or color
-	cross.dot.ImageTransparency = fade
+	local bowMix = math.clamp(cross.lineA, 0, 1)
+	cross.dot.ImageTransparency = math.max(fade, bowMix)
+	cross.plainDot.Size = UDim2.fromOffset(dotPx * 0.78, dotPx * 0.69)
+	cross.plainDot.Position = UDim2.new(0.5, 0, 0.5, dotPx * 0.043)
+	cross.plainDot.BackgroundColor3 = promptOn and GOLD or color
+	cross.plainDot.BackgroundTransparency = math.max(fade, 1 - bowMix)
 	-- the power bar: under the circle, fills with the draw (gold when full)
 	cross.bar.Position = UDim2.new(0.5, 0, 0.5, 42)
 	cross.bar.BackgroundTransparency = 0.45 + 0.55 * (1 - math.min(1, ease * 4 + (drawing and 1 or 0)))
