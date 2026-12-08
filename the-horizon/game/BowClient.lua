@@ -1370,7 +1370,7 @@ RunService:BindToRenderStep("BowCrosshair", Enum.RenderPriority.Camera.Value + 2
 	local pulse = cross.locked and math.exp(-(now - cross.lockAt) * 9) or 0
 	local noArrows = not (spearHeld or swordHeld or fistsOn) and (player:GetAttribute("Arrows") or 0) <= 0
 	local tired = swayAmt
-	cross.goldK = math.clamp(cross.goldK + (cross.locked and dt or -dt) / 0.12, 0, 1)
+	cross.goldK = math.clamp(cross.goldK + (cross.locked and dt / 0.05 or -dt / 0.1), 0, 1)
 	local goldMix = cross.goldK * cross.goldK * (3 - 2 * cross.goldK)
 	local color = WHITE:Lerp(GOLD, goldMix):Lerp(TIRED, math.clamp(tired * 1.2, 0, 1))
 	local fade = noArrows and 0.55 or 0
@@ -1392,7 +1392,7 @@ RunService:BindToRenderStep("BowCrosshair", Enum.RenderPriority.Camera.Value + 2
 	local dotPx = 128 / 36 * CROSS_U * cross.dotS
 	cross.dot.Size = UDim2.fromOffset(dotPx, dotPx)
 	cross.dot.ImageColor3 = promptOn and GOLD or color
-	local bowMix = math.clamp(cross.lineA, 0, 1)
+	local bowMix = 0
 	cross.dot.ImageTransparency = math.max(fade, bowMix)
 	cross.plainDot.Size = UDim2.fromOffset(dotPx * 0.78, dotPx * 0.69)
 	cross.plainDot.Position = UDim2.new(0.5, 0, 0.5, dotPx * 0.043)
