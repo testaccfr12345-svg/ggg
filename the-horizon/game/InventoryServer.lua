@@ -549,6 +549,11 @@ local function decodeSaved(p, saved)
 	end
 	fill(p.bp, saved.bp, BP)
 	fill(p.hb, saved.hb, HB)
+	for _, e in ipairs(type(saved.hb) == "table" and saved.hb or {}) do
+		if type(e) == "table" and ITEMS[e.id] and type(e.i) == "number" and e.i > HB and type(e.n) == "number" and e.n >= 1 then
+			addItem(p, e.id, math.floor(e.n), type(e.d) == "number" and e.d or nil, true)
+		end
+	end
 	for _, e in ipairs(type(saved.worn) == "table" and saved.worn or {}) do
 		if type(e) == "table" and WEARABLE[e.s] and ITEMS[e.id] and ITEMS[e.id].Wear == e.s then
 			p.worn[e.s] = { id = e.id, n = 1, d = type(e.d) == "number" and e.d or nil }
