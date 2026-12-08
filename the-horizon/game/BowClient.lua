@@ -282,6 +282,7 @@ local CLOUD_SCALE_MAX = 4
 local CROSSHAIR_SCALE = 0.7 -- the crosshair's size
 local CROSS_SHEET = "rbxassetid://123785513666688"
 local CROSS_U = 3.2
+local BOW_RING_SHEET = "rbxassetid://92839179826599"
 -- the kill shown at once on the shooter's screen (no wait for the server): BowServer's own rules - damage by draw,
 -- head shots x HEAD_MULT, a clean kill for an animal of at most HEADSHOT_KILL_MAX health - against its health now
 local DAMAGE_MIN, DAMAGE_MAX, HEAD_MULT, HEADSHOT_KILL_MAX = 12, 40, 3, 120
@@ -1263,17 +1264,19 @@ do
 		f.Parent = root
 		return f
 	end
-	cross.lines = {}
-	for i = 1, 4 do
-		local l = sprite(1, 128 / 30)
-		l.Rotation = (i - 1) * 90
-		l.ImageTransparency = 1
-		cross.lines[i] = l
+	local function bowRing()
+		local f = sprite(0, 128 / 9.5)
+		f.Image = BOW_RING_SHEET
+		f.ImageRectOffset = Vector2.new(7 * 128, 3 * 128)
+		f.Visible = false
+		return f
 	end
+	cross.ghostRing = bowRing()
+	cross.drawRing = bowRing()
 	cross.penRing = sprite(9, 128 / 8.5)
 	cross.penRing.Visible = false
 	cross.dot = sprite(0, 128 / 36)
-	cross.lineA, cross.gap, cross.ringP, cross.dotS = 0, 9, 0, 1
+	cross.lineA, cross.ringP, cross.dotS = 0, 0, 1
 	-- the power bar under it
 	local bar = round(frame(48, 8, DARK))
 	bar.AnchorPoint = Vector2.new(0.5, 0)
@@ -1379,16 +1382,23 @@ RunService:BindToRenderStep("BowCrosshair", Enum.RenderPriority.Camera.Value + 2
 		cross.penRing.ImageColor3 = GOLD
 		cross.penRing.ImageTransparency = math.max(fade, 1 - math.min(1, cross.ringP * 3))
 	end
-	cross.lineA += ((drawing and 1 or 0) - cross.lineA) * math.min(1, dt * 12)
-	local wantGap = (drawing and (9 - 6.8 * ease) or 9) + tired * 4.5 + kick * 6
-	cross.gap += (wantGap - cross.gap) * math.min(1, dt * 14)
-	for i, l in ipairs(cross.lines) do
-		local a = math.rad((i - 1) * 90)
-		local r = (cross.gap + 1.5) * CROSS_U
-		l.Position = UDim2.new(0.5, math.sin(a) * r, 0.5, -math.cos(a) * r)
-		l.ImageColor3 = color
-		l.ImageTransparency = math.max(fade, 1 - cross.lineA)
+	cross.lineA += ((drawing and math.min(1, ease * 4 + 0.25) or kick) - cross.lineA) * math.min(1, dt * 14)
+	local ringScale = 1.25 - 0.25 * ease + tired * 0.4 + kick * 0.6
+	local ringPx = 128 / 9.5 * CROSS_U * ringScale
+	local ringFrame = math.clamp(math.ceil(ease * 32 - 0.01), 0, 32)
+	local ringShown = cross.lineA > 0.01
+	cross.ghostRing.Visible = ringShown
+	cross.drawRing.Visible = ringShown and ringFrame > 0
+	cross.ghostRing.Size = UDim2.fromOffset(ringPx, ringPx)
+	cross.drawRing.Size = cross.ghostRing.Size
+	cross.ghostRing.ImageColor3 = color
+	cross.ghostRing.ImageTransparency = math.max(fade, 1 - 0.22 * cross.lineA)
+	if ringFrame > 0 then
+		local cell = ringFrame - 1
+		cross.drawRing.ImageRectOffset = Vector2.new(cell % 8 * 128, math.floor(cell / 8) * 128)
 	end
+	cross.drawRing.ImageColor3 = color
+	cross.drawRing.ImageTransparency = math.max(fade, 1 - cross.lineA)
 	local wantS = (promptOn and 0.8 or 1) + (cross.locked and 0.28 or 0) + pulse * 0.25
 	cross.dotS += (wantS - cross.dotS) * math.min(1, dt * 18)
 	local dotPx = 128 / 36 * CROSS_U * cross.dotS
