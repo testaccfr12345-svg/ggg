@@ -90,6 +90,7 @@ local DEFAULTS = {
 	fps = false,
 	hidehud = false,
 	sens = 45,
+	camsens = 5,
 	sprint = "Toggle",
 	crouch = "Toggle",
 }
