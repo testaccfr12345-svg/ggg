@@ -98,8 +98,6 @@ local crouch = makeButton("Crouch", 48, 16, 15, 11, 1)
 
 local touchGui, nativeJump
 local watch = {}
-local TUNE = nil
-local editing = false
 
 local function disconnectAll()
 	for _, c in ipairs(watch) do
@@ -110,49 +108,32 @@ local function disconnectAll()
 	end
 end
 
+local LAYOUT = {
+	Jump = { right = 48, bottom = 46, d = 70 },
+	Sprint = { right = 67, bottom = 133, d = 58 },
+	Crouch = { right = 124, bottom = 28, d = 54 },
+}
 local function place()
-	local size, cx, cy
-	if nativeJump and touchGui and nativeJump.AbsoluteSize.X > 0 then
-		local p = nativeJump.AbsolutePosition - gui.AbsolutePosition
-		local s = nativeJump.AbsoluteSize
-		size = s.X
-		cx, cy = p.X + s.X / 2, p.Y + s.Y / 2
-	else
-		local vp = gui.AbsoluteSize
-		local small = math.min(vp.X, vp.Y) <= 500
-		size = small and 70 or 120
-		local x, y = small and -95 or -170, small and -90 or -210
-		cx, cy = vp.X + x + size / 2, vp.Y + y + size / 2
-	end
-	jump.button.Size = UDim2.fromOffset(size, size)
-	jump.fitBase = size / 70
-	jump.fit.Scale = jump.fitBase * (jump.pressed and 0.95 or 1)
-	local function put(t, x, y)
+	local vp = gui.AbsoluteSize
+	local function put(t)
 		local name = t.button.Name
+		local spot = LAYOUT[name]
 		local dx = tonumber(gui:GetAttribute(name .. "X")) or 0
 		local dy = tonumber(gui:GetAttribute(name .. "Y")) or 0
 		local sz = tonumber(gui:GetAttribute(name .. "Size")) or 100
-		t.button.Position = UDim2.fromOffset(x + dx, y + dy)
+		t.button.Position = UDim2.fromOffset(vp.X - spot.right + dx, vp.Y - spot.bottom + dy)
+		t.button.Size = UDim2.fromOffset(spot.d, spot.d)
 		t.scale.Scale = sz / 100
-	end
-	put(jump, cx, cy)
-	put(sprint, cx - 71.5, cy - 57)
-	put(crouch, cx - 87.5, cy + 17)
-	if TUNE then
-		local vp = gui.AbsoluteSize
-		for name, t in pairs({ Jump = jump, Sprint = sprint, Crouch = crouch }) do
-			local v = TUNE[name]
-			t.button.Position = UDim2.fromOffset(vp.X - v.right, vp.Y - v.bottom)
-			t.button.Size = UDim2.fromOffset(v.d, v.d)
-			t.scale.Scale = 1
-			if name == "Jump" then
-				jump.fitBase = v.d / 70
-				jump.fit.Scale = jump.fitBase * (jump.pressed and 0.95 or 1)
-			else
-				t.fit.Scale = v.d / t.base
-			end
+		if t == jump then
+			jump.fitBase = spot.d / 70
+			jump.fit.Scale = jump.fitBase * (jump.pressed and 0.95 or 1)
+		else
+			t.fit.Scale = spot.d / t.base
 		end
 	end
+	put(jump)
+	put(sprint)
+	put(crouch)
 end
 gui.AttributeChanged:Connect(function()
 	place()
@@ -241,9 +222,6 @@ local function setJump(on)
 	end
 end
 jump.button.InputBegan:Connect(function(input)
-	if editing then
-		return
-	end
 	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
 		holdInput = input
 		setJump(true)
@@ -296,9 +274,6 @@ for name, t in pairs(toggles) do
 		if input.UserInputType ~= Enum.UserInputType.Touch and input.UserInputType ~= Enum.UserInputType.MouseButton1 then
 			return
 		end
-		if editing then
-			return
-		end
 		if HorizonSettings.get(mode) == "Hold" then
 			holding[name] = input
 			press(name, true)
@@ -344,30 +319,48 @@ local function isOwner()
 	return player.UserId == game.CreatorId
 end
 task.spawn(function()
-	if not isOwner() or not isTouch() then
+	if not isOwner() then
 		return
 	end
-	local waited = 0
-	while (not nativeJump or gui.AbsoluteSize.X <= 0) and waited < 5 do
-		waited += task.wait(0.2)
+	local hudGui = playerGui:WaitForChild("HorizonSurvivalHUD", 30)
+	local invGui = playerGui:WaitForChild("HorizonInventoryUI", 30)
+	local stats = hudGui and hudGui:WaitForChild("SurvivalStats", 10)
+	local hotbar = invGui and invGui:WaitForChild("HotbarGroup", 10)
+	local heldName = invGui and invGui:FindFirstChild("HeldItemName")
+	if not stats or not hotbar then
+		return
 	end
-	task.wait(0.5)
-	local all = { Jump = jump, Sprint = sprint, Crouch = crouch }
-	local order = { "Jump", "Sprint", "Crouch" }
-	local vp = gui.AbsoluteSize
-	local tune = {}
-	for name, t in pairs(all) do
-		local pos = t.button.Position
-		tune[name] = {
-			right = math.floor(vp.X - pos.X.Offset + 0.5),
-			bottom = math.floor(vp.Y - pos.Y.Offset + 0.5),
-			d = math.floor(t.button.AbsoluteSize.X + 0.5),
-		}
+	task.wait(1)
+	local statsScale = stats:FindFirstChildOfClass("UIScale")
+	local barScale = hotbar:FindFirstChildOfClass("UIScale")
+	local nameScale = heldName and heldName:FindFirstChildOfClass("UIScale")
+	local items = {
+		Health = { x = stats.Position.X.Offset, bottom = -stats.Position.Y.Offset, size = math.floor((statsScale and statsScale.Scale or 1) * 100 + 0.5) },
+		Hotbar = { x = hotbar.Position.X.Offset, bottom = -hotbar.Position.Y.Offset, size = math.floor((barScale and barScale.Scale or 1) * 100 + 0.5) },
+	}
+	local order = { "Health", "Hotbar" }
+	local function applyAll()
+		local h = items.Health
+		stats.Position = UDim2.new(0, h.x, 1, -h.bottom)
+		if statsScale then
+			statsScale.Scale = h.size / 100
+		end
+		local b = items.Hotbar
+		hotbar.Position = UDim2.new(0.5, b.x, 1, -b.bottom)
+		if barScale then
+			barScale.Scale = b.size / 100
+		end
+		if heldName then
+			heldName.Position = UDim2.new(0.5, b.x, 1, -(b.bottom + 70 * b.size / 100))
+			if nameScale then
+				nameScale.Scale = b.size / 100
+			end
+		end
 	end
-	TUNE = tune
+	RunService.Heartbeat:Connect(applyAll)
 
 	local tunerGui = Instance.new("ScreenGui")
-	tunerGui.Name = "ButtonTuner"
+	tunerGui.Name = "HudTuner"
 	tunerGui.ResetOnSpawn = false
 	tunerGui.IgnoreGuiInset = true
 	tunerGui.ScreenInsets = Enum.ScreenInsets.None
@@ -376,7 +369,6 @@ task.spawn(function()
 	local GOLD = Color3.fromRGB(233, 185, 73)
 	local BROWN = Color3.fromRGB(60, 50, 40)
 	local panel = Instance.new("Frame")
-	panel.Name = "Panel"
 	panel.Position = UDim2.fromOffset(170, 70)
 	panel.Size = UDim2.fromOffset(236, 232)
 	panel.BackgroundColor3 = Color3.fromRGB(24, 19, 15)
@@ -395,6 +387,7 @@ task.spawn(function()
 		l.TextSize = size or 14
 		l.TextColor3 = CREAM
 		l.Text = text
+		l.TextXAlignment = Enum.TextXAlignment.Left
 		l.Parent = panel
 		return l
 	end
@@ -414,80 +407,61 @@ task.spawn(function()
 		b.Activated:Connect(onClick)
 		return b
 	end
-	label("Button tuner", 10, 4, 216, 22, 15).TextXAlignment = Enum.TextXAlignment.Left
-
-	local selected = "Jump"
+	label("HUD tuner", 10, 4, 216, 22, 15)
+	local selected = "Health"
 	local tabs = {}
-	local sizeValue = label("", 112, 62, 52, 26)
+	local sizeValue = label("", 116, 62, 50, 26)
+	sizeValue.TextXAlignment = Enum.TextXAlignment.Center
 	local copyBox = Instance.new("TextBox")
 	local function refresh()
-		local v = vp
-		local parts = {}
-		for _, name in ipairs(order) do
-			local t = tune[name]
-			table.insert(parts, string.format("%s R%d B%d S%d", name, t.right, t.bottom, t.d))
-		end
-		table.insert(parts, string.format("Screen %dx%d", math.floor(v.X + 0.5), math.floor(v.Y + 0.5)))
-		copyBox.Text = table.concat(parts, " | ")
-		sizeValue.Text = tostring(tune[selected].d)
+		local h, b = items.Health, items.Hotbar
+		copyBox.Text = string.format("Health X%d B%d S%d | Hotbar X%d B%d S%d", h.x, h.bottom, h.size, b.x, b.bottom, b.size)
+		sizeValue.Text = tostring(items[selected].size)
 		for name, tab in pairs(tabs) do
 			tab.BackgroundColor3 = name == selected and GOLD or BROWN
 			tab.TextColor3 = name == selected and DARK or CREAM
 		end
 	end
-	local function apply()
-		vp = gui.AbsoluteSize
-		for _, name in ipairs(order) do
-			local t = tune[name]
-			t.d = math.clamp(math.floor(t.d + 0.5), 36, 140)
-			local half = math.ceil(t.d / 2)
-			t.right = math.clamp(math.floor(t.right + 0.5), half, math.max(half, math.floor(vp.X) - half))
-			t.bottom = math.clamp(math.floor(t.bottom + 0.5), half, math.max(half, math.floor(vp.Y) - half))
-		end
-		place()
-		refresh()
-	end
-	local function pick(name)
-		selected = name
+	local function change(field, d)
+		local it = items[selected]
+		it[field] = math.floor(it[field] + d + 0.5)
+		it.size = math.clamp(it.size, 40, 250)
+		applyAll()
 		refresh()
 	end
 	for i, name in ipairs(order) do
-		tabs[name] = button(panel, name, 10 + (i - 1) * 74, 30, 68, 26, function()
-			pick(name)
+		tabs[name] = button(panel, name, 10 + (i - 1) * 110, 30, 104, 26, function()
+			selected = name
+			refresh()
 		end)
 	end
-	label("Size", 10, 62, 50, 26).TextXAlignment = Enum.TextXAlignment.Left
-	button(panel, "-", 62, 62, 46, 26, function()
-		tune[selected].d -= 2
-		apply()
+	label("Size", 10, 62, 50, 26)
+	button(panel, "-", 62, 62, 50, 26, function()
+		change("size", -5)
 	end)
-	button(panel, "+", 168, 62, 58, 26, function()
-		tune[selected].d += 2
-		apply()
+	button(panel, "+", 170, 62, 56, 26, function()
+		change("size", 5)
 	end)
-	label("Move", 10, 94, 50, 26).TextXAlignment = Enum.TextXAlignment.Left
+	label("Move", 10, 94, 50, 26)
 	button(panel, "<", 62, 94, 38, 26, function()
-		tune[selected].right += 1
-		apply()
+		change("x", -2)
 	end)
 	button(panel, ">", 104, 94, 38, 26, function()
-		tune[selected].right -= 1
-		apply()
+		change("x", 2)
 	end)
 	button(panel, "up", 146, 94, 38, 26, function()
-		tune[selected].bottom += 1
-		apply()
+		change("bottom", 2)
 	end)
 	button(panel, "dn", 188, 94, 38, 26, function()
-		tune[selected].bottom -= 1
-		apply()
+		change("bottom", -2)
 	end)
+	local dragging = false
 	local dragToggle
-	dragToggle = button(panel, "Drag buttons: OFF", 10, 126, 216, 28, function()
-		editing = not editing
-		dragToggle.Text = editing and "Drag buttons: ON" or "Drag buttons: OFF"
-		dragToggle.BackgroundColor3 = editing and GOLD or BROWN
-		dragToggle.TextColor3 = editing and DARK or CREAM
+	dragToggle = button(panel, "Drag: OFF", 10, 126, 216, 28, function()
+		dragging = not dragging
+		dragToggle.Text = dragging and "Drag: ON (drag anywhere)" or "Drag: OFF"
+		dragToggle.BackgroundColor3 = dragging and GOLD or BROWN
+		dragToggle.TextColor3 = dragging and DARK or CREAM
 	end)
 	copyBox.Position = UDim2.fromOffset(10, 160)
 	copyBox.Size = UDim2.fromOffset(216, 64)
@@ -503,29 +477,32 @@ task.spawn(function()
 	cc.CornerRadius = UDim.new(0, 6)
 	cc.Parent = copyBox
 
+	local pad = Instance.new("TextButton")
+	pad.Name = "DragPad"
+	pad.BackgroundTransparency = 1
+	pad.Text = ""
+	pad.Size = UDim2.fromScale(1, 1)
+	pad.Visible = false
+	pad.ZIndex = 0
+	pad.Parent = tunerGui
 	local drag = nil
-	for name, t in pairs(all) do
-		t.button.InputBegan:Connect(function(input)
-			if not editing then
-				return
-			end
-			if input.UserInputType ~= Enum.UserInputType.Touch and input.UserInputType ~= Enum.UserInputType.MouseButton1 then
-				return
-			end
-			pick(name)
-			drag = { input = input, name = name, start = input.Position, right = tune[name].right, bottom = tune[name].bottom }
-		end)
-	end
+	pad.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			local it = items[selected]
+			drag = { input = input, start = input.Position, x = it.x, bottom = it.bottom }
+		end
+	end)
 	UserInputService.InputChanged:Connect(function(input)
 		if not drag then
 			return
 		end
 		local mouseDrag = drag.input.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseMovement
 		if input == drag.input or mouseDrag then
-			local v = tune[drag.name]
-			v.right = drag.right - (input.Position.X - drag.start.X)
-			v.bottom = drag.bottom - (input.Position.Y - drag.start.Y)
-			apply()
+			local it = items[selected]
+			it.x = math.floor(drag.x + (input.Position.X - drag.start.X) + 0.5)
+			it.bottom = math.floor(drag.bottom - (input.Position.Y - drag.start.Y) + 0.5)
+			applyAll()
+			refresh()
 		end
 	end)
 	UserInputService.InputEnded:Connect(function(input)
@@ -533,17 +510,14 @@ task.spawn(function()
 			drag = nil
 		end
 	end)
-
+	RunService.RenderStepped:Connect(function()
+		pad.Visible = dragging and panel.Visible
+	end)
 	local hide
 	hide = button(tunerGui, "Hide", 412, 70, 50, 30, function()
 		panel.Visible = not panel.Visible
-		hide.Text = panel.Visible and "Hide" or "Tuner"
-		if not panel.Visible and editing then
-			editing = false
-			dragToggle.Text = "Drag buttons: OFF"
-			dragToggle.BackgroundColor3 = BROWN
-			dragToggle.TextColor3 = CREAM
-		end
+		hide.Text = panel.Visible and "Hide" or "HUD"
 	end)
-	apply()
+	applyAll()
+	refresh()
 end)

@@ -358,9 +358,13 @@ local buttons = {
 
 local jumpSpot = { ax = nil, ay = nil, size = nil }
 local function readJump()
-	local touchGui = playerGui:FindFirstChild("TouchGui")
-	local frame = touchGui and touchGui:FindFirstChild("TouchControlFrame")
-	local jump = frame and frame:FindFirstChild("JumpButton")
+	local mobile = playerGui:FindFirstChild("HorizonMobileButtons")
+	local jump = mobile and mobile:FindFirstChild("Jump")
+	if not (jump and jump.AbsoluteSize.X > 0) then
+		local touchGui = playerGui:FindFirstChild("TouchGui")
+		local frame = touchGui and touchGui:FindFirstChild("TouchControlFrame")
+		jump = frame and frame:FindFirstChild("JumpButton")
+	end
 	if jump and jump.AbsoluteSize.X > 0 then
 		local p = jump.AbsolutePosition
 		local s = jump.AbsoluteSize
