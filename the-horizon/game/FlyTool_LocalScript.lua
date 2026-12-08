@@ -41,15 +41,6 @@ function getNextMovement()
 			nextMove = nextMove + Vector3.new(mv.X, 0, mv.Z)
 		end
 	end
-	local human = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-	if nextMove.Y == 0 and human then
-		if human.Jump then
-			nextMove = nextMove + Vector3.new(0,1,0)
-			human.Jump = false
-		elseif player:GetAttribute("Crouching") == true then
-			nextMove = nextMove + Vector3.new(0,-1,0)
-		end
-	end
 	return CFrame.new(nextMove*speed)
 	
 end
