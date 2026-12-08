@@ -1424,8 +1424,10 @@ local function flashItem(id)
 		local entry = bp[index]
 		local before = old[index]
 		if entry and entry.id == id and not slot.Outlined and not (before and before.id == id and before.n >= entry.n) then
-			slot.Stroke.Transparency = 0
-			tween(slot.Stroke, 0.6, { Transparency = 1 })
+			if slot.Fill then
+				slot.Fill.BackgroundTransparency = 0
+				tween(slot.Fill, 0.6, { BackgroundTransparency = 1 })
+			end
 		end
 	end
 end
