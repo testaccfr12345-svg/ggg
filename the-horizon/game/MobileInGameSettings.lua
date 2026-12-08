@@ -841,6 +841,7 @@ local function rowsFor(mobile)
 		},
 		HUD = {
 			{ "hit", "Hit marker", "Shows when your hit lands", "switch" },
+			{ "dmg", "Damage numbers", "Shows how much damage you did", "switch" },
 			{ "feed", "Item feed", "Shows what you pick up", "switch" },
 		},
 		Controls = {},

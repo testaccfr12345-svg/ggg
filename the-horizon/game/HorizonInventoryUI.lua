@@ -1649,7 +1649,7 @@ local function selectHotbar(index)
 	if index == selectedHotbar then
 		index = 0
 	end
-	K.switchAt = os.clock() + 0.3
+	K.switchAt = os.clock() + 0.15
 	selectedHotbar = index
 	refreshHotbar()
 	flashHotName()
@@ -2561,6 +2561,8 @@ function K.equip(force)
 	if holdKey ~= K.holdKey or (hold and character:GetAttribute("HeldItem") ~= entry.id and os.clock() > (K.holdAt or 0) + 1) then
 		K.holdKey = holdKey
 		K.holdAt = os.clock()
+		localPlayer:SetAttribute("HeldPredict", hold and entry.id or "")
+		localPlayer:SetAttribute("HeldPredictAt", os.clock())
 		remote:FireServer("hold", hold)
 	end
 	local key = tool or false

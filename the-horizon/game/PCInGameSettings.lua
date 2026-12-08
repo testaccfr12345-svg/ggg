@@ -824,6 +824,7 @@ local function rowsFor()
 		},
 		HUD = {
 			{ "hit", "Hit marker", "Shows when your hit lands", "switch" },
+			{ "dmg", "Damage numbers", "Shows how much damage you did", "switch" },
 			{ "feed", "Item feed", "Shows what you pick up", "switch" },
 			{ "keys", "Build key hints", "Shows the keys while building", "switch" },
 			{ "fps", "Show FPS / ping", "Shows how smooth the game runs", "switch" },

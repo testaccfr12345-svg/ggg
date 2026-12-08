@@ -1061,8 +1061,83 @@ do
 end
 -- a hit of yours landed: the marker flashes (bigger and red on a head) and you hear it
 -- (silent: the spear's thrust - no hit sounds for it, user 2026-11-26)
+local dmgGui = Instance.new("ScreenGui")
+dmgGui.Name = "HorizonDamageNumbers"
+dmgGui.ResetOnSpawn = false
+dmgGui.IgnoreGuiInset = true
+dmgGui.DisplayOrder = 6
+dmgGui.Parent = player:WaitForChild("PlayerGui")
+local dmgLive = {}
+local function showDamage(amount, red, big)
+	local n = math.floor(amount + 0.5)
+	if n < 1 then
+		return
+	end
+	local slot = 0
+	for _, d in ipairs(dmgLive) do
+		if os.clock() - d.born < 1.1 then
+			slot += 1
+		end
+	end
+	slot %= 3
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.AnchorPoint = Vector2.new(0, 0.5)
+	label.Size = UDim2.fromOffset(60, 24)
+	label.Font = Enum.Font.PatrickHand
+	label.Text = tostring(n)
+	label.TextSize = big and 20 or 15
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.TextColor3 = red and Color3.fromRGB(229, 83, 61) or Color3.fromRGB(237, 232, 220)
+	label.TextStrokeColor3 = Color3.new(0, 0, 0)
+	label.TextStrokeTransparency = 0.55
+	local sc = Instance.new("UIScale")
+	sc.Parent = label
+	label.Parent = dmgGui
+	local d = { label = label, scale = sc, born = os.clock(), slot = slot }
+	table.insert(dmgLive, d)
+end
+RunService.RenderStepped:Connect(function()
+	if #dmgLive == 0 then
+		return
+	end
+	local camera = workspace.CurrentCamera
+	local mid = camera and camera.ViewportSize / 2 or Vector2.zero
+	for i = #dmgLive, 1, -1 do
+		local d = dmgLive[i]
+		local t = os.clock() - d.born
+		if t > 1.1 then
+			d.label:Destroy()
+			table.remove(dmgLive, i)
+		else
+			local k = t / 1.1
+			local rise = 1 - (1 - math.min(1, k * 2)) ^ 3
+			d.label.Position = UDim2.fromOffset(mid.X + 16, mid.Y - 9 - d.slot * 14 - rise * 6)
+			d.scale.Scale = t < 0.1 and 1.3 - 0.3 * t / 0.1 or 1
+			local fadeK = k < 0.65 and 0 or (k - 0.65) / 0.35
+			d.label.TextTransparency = fadeK
+			d.label.TextStrokeTransparency = 0.55 + 0.45 * fadeK
+		end
+	end
+end)
+local healthSeen = setmetatable({}, { __mode = "k" })
+local function healthOf(m)
+	local hum = m:FindFirstChildOfClass("Humanoid")
+	if hum then
+		return hum.Health, hum.MaxHealth
+	end
+	local h = m:GetAttribute("Health")
+	if type(h) == "number" then
+		local max = m:GetAttribute("MaxHealth")
+		return h, type(max) == "number" and max or h
+	end
+	return nil, nil
+end
+
 local function markHit(head, silent, target, killed)
-	local shown = require(game:GetService("ReplicatedStorage"):WaitForChild("HorizonSettings")).get("hit") ~= false
+	local Settings = require(game:GetService("ReplicatedStorage"):WaitForChild("HorizonSettings"))
+	local shown = Settings.get("hit") ~= false
+	local numbers = Settings.get("dmg") ~= false
 	local t0 = os.clock()
 	if shown then
 		cross.hitAt, cross.hitHead, cross.hitKill = t0, head, killed == true
@@ -1070,19 +1145,38 @@ local function markHit(head, silent, target, killed)
 	if not silent then
 		markSound(head and "head" or "body")
 	end
-	if shown and not killed and typeof(target) == "Instance" then
-		local conn
-		conn = RunService.Heartbeat:Connect(function()
-			local hum = target:FindFirstChildOfClass("Humanoid")
-			local dead = target:GetAttribute("Dying") == true or (target:GetAttribute("Health") or 1) <= 0 or (hum ~= nil and hum.Health <= 0)
-			if dead or os.clock() - t0 > 0.6 or not target.Parent then
-				conn:Disconnect()
-				if dead and cross.hitAt == t0 then
-					cross.hitAt, cross.hitKill = os.clock(), true
-				end
-			end
-		end)
+	if typeof(target) ~= "Instance" or not (shown or numbers) then
+		return
 	end
+	local before = healthSeen[target]
+	if before == nil then
+		local _, max = healthOf(target)
+		before = max
+	end
+	local numberDone = not numbers or before == nil
+	local killDone = not shown or killed == true
+	local conn
+	conn = RunService.Heartbeat:Connect(function()
+		local hum = target:FindFirstChildOfClass("Humanoid")
+		local dead = target:GetAttribute("Dying") == true or (target:GetAttribute("Health") or 1) <= 0 or (hum ~= nil and hum.Health <= 0)
+		if not numberDone then
+			local h = healthOf(target)
+			if h and h < before - 0.5 then
+				numberDone = true
+				healthSeen[target] = h
+				showDamage(before - h, head or dead or killed, head or dead or killed)
+			end
+		end
+		if not killDone and dead then
+			killDone = true
+			if cross.hitAt == t0 then
+				cross.hitAt, cross.hitKill = os.clock(), true
+			end
+		end
+		if (numberDone and killDone) or os.clock() - t0 > 0.8 or not target.Parent then
+			conn:Disconnect()
+		end
+	end)
 end
 local tokens = {} -- [token] = local key, until the server's id comes back
 
@@ -1582,7 +1676,7 @@ local function onBowEvent(action, id, a, b, c, d, e, g, h, mine)
 		-- (a player: no hit marker, no hit sound - only animals and NPCs, 2026-11-29)
 		local onPlayer = typeof(model) == "Instance" and Players:GetPlayerFromCharacter(model) ~= nil
 		if id == player.UserId and not onPlayer then
-			markHit(typeof(boneName) == "string" and isHeadBone(boneName), true, nil, dead == true)
+			markHit(typeof(boneName) == "string" and isHeadBone(boneName), true, typeof(model) == "Instance" and model or nil, dead == true)
 		end
 		if typeof(part) ~= "Instance" or not part:IsA("BasePart") or typeof(rel) ~= "CFrame" or not part:IsDescendantOf(workspace) then
 			return
