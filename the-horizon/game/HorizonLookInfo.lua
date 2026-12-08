@@ -849,13 +849,13 @@ RunService.RenderStepped:Connect(function(dt)
 	local bowCrosshair = playerGui:FindFirstChild("BowCrosshair")
 	dot.Visible = not (bowCrosshair and bowCrosshair.Enabled) and not game:GetService("UserInputService").MouseIconEnabled
 	local promptOn = dot.Visible and player:GetAttribute("PromptAim") == true
-	ringP += ((promptOn and 1 or 0) - ringP) * math.min(1, dt * (promptOn and 7 or 12))
+	ringP = promptOn and math.min(1, ringP + dt / 0.1) or math.max(0, ringP - dt / 0.08)
 	local ringFrame = math.clamp(math.ceil(ringP * 8 - 0.05), 0, 8)
 	penRing.Visible = dot.Visible and ringFrame > 0
 	if ringFrame > 0 then
 		local cell = 1 + ringFrame
 		penRing.ImageRectOffset = Vector2.new(cell % 4 * 128, math.floor(cell / 4) * 128)
-		penRing.ImageTransparency = 1 - math.min(1, ringP * 1.5)
+		penRing.ImageTransparency = 1 - math.min(1, ringP * 3)
 	end
 	local px = promptOn and 6.4 or 8
 	dot.Size = UDim2.fromOffset(px, px)

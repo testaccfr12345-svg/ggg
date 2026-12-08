@@ -1370,14 +1370,14 @@ RunService:BindToRenderStep("BowCrosshair", Enum.RenderPriority.Camera.Value + 2
 	local kick = cross.kick * cross.kick
 	-- the circle: tightens as you draw, opens with sway / a shot, pulses on lock
 	local promptOn = player:GetAttribute("PromptAim") == true
-	cross.ringP += ((promptOn and 1 or 0) - cross.ringP) * math.min(1, dt * (promptOn and 7 or 12))
+	cross.ringP = promptOn and math.min(1, cross.ringP + dt / 0.1) or math.max(0, cross.ringP - dt / 0.08)
 	local ringFrame = math.clamp(math.ceil(cross.ringP * 8 - 0.05), 0, 8)
 	cross.penRing.Visible = ringFrame > 0
 	if ringFrame > 0 then
 		local cell = 1 + ringFrame
 		cross.penRing.ImageRectOffset = Vector2.new(cell % 4 * 128, math.floor(cell / 4) * 128)
 		cross.penRing.ImageColor3 = GOLD
-		cross.penRing.ImageTransparency = math.max(fade, 1 - math.min(1, cross.ringP * 1.5))
+		cross.penRing.ImageTransparency = math.max(fade, 1 - math.min(1, cross.ringP * 3))
 	end
 	cross.lineA += ((drawing and 1 or 0) - cross.lineA) * math.min(1, dt * 12)
 	local wantGap = (drawing and (9 - 6.8 * ease) or 9) + tired * 4.5 + kick * 6
