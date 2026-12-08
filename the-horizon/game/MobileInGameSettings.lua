@@ -834,7 +834,7 @@ local openEditor
 local function rowsFor(mobile)
 	local r = {
 		Display = {
-			{ "fov", "Field of view", "How much you can see", "slider", 70, 90 },
+			{ "fov", "Field of view", "How much you can see", "slider", 80, 90 },
 			{ "perf", "Performance mode", "Turn on if the game lags", "switch" },
 			{ "names", "Player names", "Names above other players", "switch" },
 			{ "bubbles", "Chat bubbles", "Chat above players heads", "switch" },

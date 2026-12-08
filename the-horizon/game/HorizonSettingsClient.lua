@@ -89,7 +89,7 @@ local function applyFov()
 	local camera = workspace.CurrentCamera
 	local fov = Settings.get("fov")
 	if camera and type(fov) == "number" then
-		camera.FieldOfView = math.clamp(fov, 70, 90)
+		camera.FieldOfView = math.clamp(fov, 80, 90)
 	end
 end
 workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
