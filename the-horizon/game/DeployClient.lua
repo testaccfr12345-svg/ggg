@@ -1,6 +1,10 @@
+local CollectionService = game:GetService("CollectionService")
+local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
@@ -343,3 +347,199 @@ Bridge.deployReason = function()
 	end
 	return reason or "Aim at the ground"
 end
+
+local BuildShared = require(ReplicatedStorage:WaitForChild("Building"):WaitForChild("Shared"))
+local Pieces = ReplicatedStorage:WaitForChild("Building"):WaitForChild("Pieces")
+local buildings = Workspace:WaitForChild("Buildings")
+
+local DOOR_OPEN = -100
+local DOOR_SWING = TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local GATE_OPEN = math.rad(95)
+local GATE_SWING = TweenInfo.new(1.6, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
+local GUESS_TIME = 0.6
+local DOOR_SOUND = {
+	wood = { BuildShared.Sounds.DoorOpenWood, BuildShared.Sounds.DoorCloseWood },
+	metal = { BuildShared.Sounds.DoorOpenMetal, BuildShared.Sounds.DoorCloseMetal },
+}
+
+local swings, moving = {}, {}
+local rng = Random.new()
+
+local function isDoor(m)
+	local d = BuildShared.Pieces[m:GetAttribute("Piece") or ""]
+	return d ~= nil and d.cat == "door"
+end
+
+local function posed(m, gate, x)
+	if gate then
+		local tmpl = Templates:FindFirstChild(m:GetAttribute("Deployable") or "")
+		local pp = m:FindFirstChild("PromptPart")
+		local tpp = tmpl and tmpl:FindFirstChild("PromptPart")
+		if not (pp and tpp) then
+			return false
+		end
+		for name, sign in { LeafL = 1, LeafR = -1 } do
+			local leaf, tleaf = m:FindFirstChild(name), tmpl:FindFirstChild(name)
+			local hinge, th = leaf and leaf:FindFirstChild("Hinge"), tleaf and tleaf:FindFirstChild("Hinge")
+			if hinge and th and hinge:IsA("BasePart") and hinge.Anchored then
+				hinge.CFrame = pp.CFrame * tpp.CFrame:ToObjectSpace(th.CFrame) * CFrame.Angles(0, sign * GATE_OPEN * x, 0)
+			end
+		end
+		return true
+	end
+	local id = m:GetAttribute("Piece") or ""
+	local d = BuildShared.Pieces[id]
+	local tmpl = Pieces:FindFirstChild(id)
+	local socket = m:GetAttribute("CF")
+	if not (d and tmpl and typeof(socket) == "CFrame") or m:GetAttribute("OnRaft") then
+		return false
+	end
+	local th = tmpl:GetPivot() * CFrame.new(-2.35, 0, 0)
+	local hinge = (BuildShared.pivot(d, socket, m:GetAttribute("Rot") or 0) - Vector3.new(0, m:GetAttribute("Drop") or 0, 0)) * CFrame.new(-2.35, 0, 0)
+	local turned = hinge * CFrame.Angles(0, math.rad(DOOR_OPEN * x), 0)
+	for _, tp in tmpl:GetDescendants() do
+		local p = tp:IsA("BasePart") and tp.Name ~= "Root" and m:FindFirstChild(tp.Name, true)
+		if p and p:IsA("BasePart") and p.Anchored then
+			p.CFrame = turned * th:ToObjectSpace(tp.CFrame)
+		end
+	end
+	return true
+end
+
+local function swingTo(s, open, late)
+	s.want = open
+	local b = open and 1 or 0
+	if (moving[s] and s.b == b) or (not moving[s] and s.x == b) then
+		return
+	end
+	s.a, s.b, s.t0 = s.x, b, os.clock() - late
+	moving[s] = true
+end
+
+local function heard(s)
+	local open = s.model:GetAttribute("Open") == true
+	if s.guess then
+		if open == s.want then
+			s.guess = nil
+		end
+		return
+	end
+	local at = s.model:GetAttribute("OpenAt")
+	swingTo(s, open, typeof(at) == "number" and math.max(Workspace:GetServerTimeNow() - at, 0) or 0)
+end
+
+local function track(m, gate)
+	if swings[m] or not m:IsA("Model") then
+		return swings[m]
+	end
+	local open = m:GetAttribute("Open") == true
+	local s = { model = m, gate = gate, want = open, x = open and 1 or 0 }
+	swings[m] = s
+	local at = m:GetAttribute("OpenAt")
+	local late = typeof(at) == "number" and math.max(Workspace:GetServerTimeNow() - at, 0) or math.huge
+	if late < (gate and GATE_SWING or DOOR_SWING).Time then
+		s.x = open and 0 or 1
+		swingTo(s, open, late)
+	end
+	local conns = {}
+	table.insert(conns, m:GetAttributeChangedSignal("OpenAt"):Connect(function()
+		heard(s)
+	end))
+	table.insert(conns, m.AncestryChanged:Connect(function()
+		if not m:IsDescendantOf(Workspace) then
+			swings[m], moving[s] = nil, nil
+			for _, c in conns do
+				c:Disconnect()
+			end
+		end
+	end))
+	return s
+end
+
+local function doorSound(id, pos)
+	local at = Instance.new("Attachment")
+	at.WorldPosition = pos
+	at.Parent = Workspace.Terrain
+	local snd = Instance.new("Sound")
+	snd.SoundId = id
+	snd.Volume = 0.8
+	snd.PlaybackSpeed = rng:NextNumber(0.96, 1.04)
+	snd.RollOffMinDistance = 12
+	snd.RollOffMaxDistance = 160
+	snd.Parent = at
+	snd:Play()
+	Debris:AddItem(at, 4)
+end
+
+ProximityPromptService.PromptTriggered:Connect(function(prompt)
+	local m = prompt:FindFirstAncestorWhichIsA("Model")
+	local s
+	if m and m.Parent == deployables and CollectionService:HasTag(m, "HighGate") then
+		s = track(m, true)
+	elseif m and m.Parent == buildings and isDoor(m) then
+		s = track(m, false)
+	end
+	if not s then
+		return
+	end
+	if s.gate then
+		local at = m:GetAttribute("OpenAt")
+		if s.guess or (typeof(at) == "number" and Workspace:GetServerTimeNow() - at < GATE_SWING.Time) then
+			return
+		end
+	end
+	local open = not s.want
+	local guess = os.clock()
+	s.guess = guess
+	swingTo(s, open, 0)
+	if not s.gate then
+		local d = BuildShared.Pieces[m:GetAttribute("Piece") or ""]
+		local ids = d and DOOR_SOUND[d.mat]
+		if ids then
+			task.delay(open and 0 or 0.3, doorSound, open and ids[1] or ids[2], (m:GetBoundingBox()).Position)
+		end
+	end
+	task.delay(GUESS_TIME, function()
+		if s.guess == guess then
+			s.guess = nil
+			swingTo(s, m:GetAttribute("Open") == true, 0)
+		end
+	end)
+end)
+
+RunService.PreRender:Connect(function()
+	if not next(moving) then
+		return
+	end
+	local now = os.clock()
+	for s in moving do
+		local info = s.gate and GATE_SWING or DOOR_SWING
+		local k = math.clamp((now - s.t0) / info.Time, 0, 1)
+		s.x = s.a + (s.b - s.a) * TweenService:GetValue(k, info.EasingStyle, info.EasingDirection)
+		local fine, drawn = pcall(posed, s.model, s.gate, s.x)
+		if k >= 1 or not (fine and drawn) then
+			s.x = s.b
+			moving[s] = nil
+		end
+	end
+end)
+
+local function watchDoor(m)
+	if m:IsA("Model") and isDoor(m) then
+		track(m, false)
+	end
+end
+for _, m in buildings:GetChildren() do
+	watchDoor(m)
+end
+buildings.ChildAdded:Connect(watchDoor)
+
+local function watchGate(m)
+	if m.Parent == deployables then
+		track(m, true)
+	end
+end
+for _, m in CollectionService:GetTagged("HighGate") do
+	watchGate(m)
+end
+CollectionService:GetInstanceAddedSignal("HighGate"):Connect(watchGate)

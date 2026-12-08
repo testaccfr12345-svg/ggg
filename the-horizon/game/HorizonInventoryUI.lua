@@ -1671,6 +1671,9 @@ K.openTable = function()
 		setOpen(false)
 		return
 	end
+	if isOpen and K.TABLE then
+		return
+	end
 	K.setTable(true)
 	K.TABLE_OPENING = true
 	setOpen(true)
@@ -2238,9 +2241,16 @@ motion:station({
 		end
 	end,
 	openTable = function()
+		K.tableWait = nil
 		K.openTable()
 	end,
 	open = function(def)
+		K.lock = nil
+		if def.ServerId ~= nil and typeof(def.Home) == "Instance" and def.Home:GetAttribute("PredictId") == def.ServerId then
+			K.lock = { id = def.ServerId, put = def.Put }
+			def.Put = "none"
+			def.Items = {}
+		end
 		if K.TABLE then
 			K.setTable(false)
 		end
@@ -2529,7 +2539,7 @@ function K.pack()
 	local sig = sigOf(payload.bp) .. "|" .. sigOf(payload.hb) .. "|" .. sigOf(wornList)
 	local st = CONFIG.Station
 	local stSig = nil
-	if st and st.def and st.def.ServerId and st.def.ServerId == K.stId then
+	if st and st.def and st.def.ServerId and st.def.ServerId == K.stId and not K.lock then
 		payload.st = packList(st.items, st.size)
 		payload.sid = K.stId
 		payload.sv = K.sv
@@ -2770,6 +2780,15 @@ connect(remote.OnClientEvent, function(kind, a, b)
 			K.stId = a.id
 			K.sv = a.v
 			K.stSig = sigOf(a.items or {})
+			local lock = K.lock
+			local def = motion.st.def
+			if lock and lock.id == a.id then
+				K.lock = nil
+				if def and def.ServerId == a.id then
+					def.Put = lock.put
+					motion.st.set(a.items or {}, a.size)
+				end
+			end
 		else
 			K.stId = nil
 		end
@@ -2792,6 +2811,30 @@ task.spawn(function()
 			end
 		end
 	end
+end)
+
+connect(game:GetService("ProximityPromptService").PromptTriggered, function(prompt, player)
+	if player ~= localPlayer or prompt.ActionText ~= "Craft" or isOpen or motion.st.def then
+		return
+	end
+	local model = prompt.Parent
+	while model and not (model:IsA("Model") and model:GetAttribute("Deployable")) do
+		model = model.Parent
+	end
+	if not model or model:GetAttribute("Deployable") ~= "CraftingTable" then
+		return
+	end
+	local token = {}
+	K.tableWait = token
+	K.openTable()
+	task.delay(1, function()
+		if K.tableWait == token then
+			K.tableWait = nil
+			if isOpen and K.TABLE then
+				setOpen(false)
+			end
+		end
+	end)
 end)
 
 connect(localPlayer.CharacterAdded, function()

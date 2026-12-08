@@ -82,6 +82,9 @@ local lastHammer, redUntil = 0, 0
 local fxFolder = Instance.new("Folder")
 fxFolder.Name = "BuildGhost"
 fxFolder.Parent = Workspace
+local predicted = Instance.new("Folder")
+predicted.Name = "Predicted"
+predicted.Parent = fxFolder
 
 local ghost, ghostId, ghostOk, highlight = nil, nil, nil, nil
 local ghostParts, ghostLegs = {}, {}
@@ -351,6 +354,7 @@ local function updatePlan(root)
 	paint(ok)
 	current.socket, current.free, current.ok, current.reason = socket, free, ok, reason
 	current.raft = raft
+	current.legs, current.onRaft = ok and legs or nil, M ~= nil
 	current.stab = socket and Shared.stabilityAt(reg, d, socket, free and 0 or rot) or nil
 	Shared.space = nil
 end
@@ -484,6 +488,29 @@ local function flash(text, loud)
 	end
 end
 
+local PREDICT_TIME, PREDICT_FADE = 1.5, 0.25
+local pending, heard = {}, {}
+local predict
+
+local function dropPredicted(model)
+	if not model.Parent or model:GetAttribute("Matched") or model:GetAttribute("Dropped") then
+		return
+	end
+	model:SetAttribute("Dropped", true)
+	for _, x in model:GetDescendants() do
+		if (x:IsA("BasePart") or x:IsA("Decal")) and x.Transparency < 1 then
+			TweenService:Create(x, TweenInfo.new(PREDICT_FADE, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Transparency = 1 }):Play()
+		end
+	end
+	Debris:AddItem(model, PREDICT_FADE + 0.05)
+end
+
+local function clearPredicted()
+	for _, model in predicted:GetChildren() do
+		dropPredicted(model)
+	end
+end
+
 local function place()
 	if mode ~= "plan" then
 		return
@@ -491,8 +518,14 @@ local function place()
 	if current.ok and current.socket then
 		if swing() then
 			local id, socket, r, free, raft = selected, current.socket, rot, current.free, current.raft
+			local legs, onRaft = current.legs, current.onRaft
 			task.delay(HIT_DELAY, function()
 				Place:FireServer(id, socket, r, free, raft)
+				local entry = { t = os.clock() }
+				table.insert(pending, entry)
+				if equipped and not onRaft and predict then
+					entry.model, entry.heard = predict(id, socket, r, legs)
+				end
 			end)
 		end
 	else
@@ -508,6 +541,7 @@ local function unequip()
 	if ghost then
 		ghost.Parent = nil
 	end
+	clearPredicted()
 end
 
 local function setMode()
@@ -549,16 +583,42 @@ local function watch(container)
 	container.ChildAdded:Connect(hookTool)
 end
 
+local function hookDeath(character)
+	local humanoid = character:WaitForChild("Humanoid", 10)
+	if humanoid then
+		humanoid.Died:Connect(clearPredicted)
+	end
+end
+
 watch(player:WaitForChild("Backpack"))
 player.CharacterAdded:Connect(function(character)
 	watch(character)
 	watch(player:WaitForChild("Backpack"))
+	hookDeath(character)
 end)
+player.CharacterRemoving:Connect(clearPredicted)
 if player.Character then
 	watch(player.Character)
+	task.spawn(hookDeath, player.Character)
 end
 
 Place.OnClientEvent:Connect(function(kind, info)
+	if kind == "Placed" or kind == "Denied" then
+		local now = os.clock()
+		while pending[1] and now - pending[1].t > PREDICT_TIME * 2 do
+			table.remove(pending, 1)
+		end
+		local entry = table.remove(pending, 1)
+		if entry and kind == "Denied" then
+			if entry.model then
+				dropPredicted(entry.model)
+			end
+			local i = entry.heard and table.find(heard, entry.heard)
+			if i then
+				table.remove(heard, i)
+			end
+		end
+	end
 	if kind == "Denied" and typeof(info) == "string" then
 		flash(info, true)
 	end
@@ -929,6 +989,90 @@ local function breakApart(template, pivot, cf, size)
 	return true
 end
 
+local function placeFx(cf, size, mat)
+	dust(cf, size * Vector3.new(1, 0.5, 1), DUST[mat] or DUST.wood, 16)
+	if PLACE[mat] then
+		sound(PLACE[mat], cf.Position, 0.8, rng:NextNumber(0.95, 1.05))
+	else
+		sound(Shared.Sounds.Place, cf.Position, 0.7, 1.05)
+	end
+end
+
+local function heardOwn(pos, mat)
+	local now = os.clock()
+	for i = #heard, 1, -1 do
+		if now - heard[i].t > PREDICT_TIME * 2 then
+			table.remove(heard, i)
+		end
+	end
+	local best, bestD = nil, 10
+	for i, h in heard do
+		local dist = (h.pos - pos).Magnitude
+		if h.mat == mat and dist < bestD then
+			best, bestD = i, dist
+		end
+	end
+	if best then
+		table.remove(heard, best)
+		return true
+	end
+	return false
+end
+
+predict = function(id, socket, r, legs)
+	local d = Shared.Pieces[id]
+	local template = Pieces:FindFirstChild(id)
+	if not (d and template) then
+		return nil
+	end
+	local model = template:Clone()
+	local cf = Shared.pivot(d, socket, r)
+	local shift = 0
+	if d.cat == "wall" then
+		cf += Vector3.new(0, Shared.wallLift(socket), 0)
+	elseif d.cat == "door" then
+		cf -= Vector3.new(0, Shared.platformDrop(reg, cf.Position), 0)
+	elseif d.cat == "roof" then
+		local lift
+		lift, shift = Shared.roofSkin(cf)
+		cf += Vector3.new(0, lift, 0)
+	end
+	model:PivotTo(cf)
+	if shift ~= 0 then
+		for _, p in model:GetChildren() do
+			if p:IsA("MeshPart") and not string.find(p.Name, "__Eave") then
+				p.CFrame += cf.RightVector * shift
+			end
+		end
+	end
+	for _, leg in legs or {} do
+		Shared.makeLeg(d, socket, leg).Parent = model
+	end
+	for _, x in model:GetDescendants() do
+		if x:IsA("BasePart") then
+			if x.Name == "Collider" then
+				x:Destroy()
+			else
+				x.Anchored = true
+				x.CanCollide = false
+				x.CanQuery = false
+				x.CanTouch = false
+			end
+		elseif x:IsA("ProximityPrompt") then
+			x:Destroy()
+		end
+	end
+	model:SetAttribute("Piece", id)
+	model:SetAttribute("CF", socket)
+	model.Parent = predicted
+	task.delay(PREDICT_TIME, dropPredicted, model)
+	local bcf, size = model:GetBoundingBox()
+	placeFx(bcf, size, d.mat)
+	local h = { pos = bcf.Position, mat = d.mat, t = os.clock() }
+	table.insert(heard, h)
+	return model, h
+end
+
 Fx.OnClientEvent:Connect(function(kind, cf, size, mat, deployKind, pivot)
 	if typeof(cf) ~= "CFrame" or typeof(size) ~= "Vector3" then
 		return
@@ -939,11 +1083,8 @@ Fx.OnClientEvent:Connect(function(kind, cf, size, mat, deployKind, pivot)
 		dust(cf, size, tint, metal and 40 or 70)
 		sound(metal and Shared.Sounds.UpgradeMetal or Shared.Sounds.UpgradeStone, cf.Position, 0.9, rng:NextNumber(0.97, 1.03))
 	elseif kind == "place" then
-		dust(cf, size * Vector3.new(1, 0.5, 1), tint, 16)
-		if PLACE[mat] then
-			sound(PLACE[mat], cf.Position, 0.8, rng:NextNumber(0.95, 1.05))
-		else
-			sound(Shared.Sounds.Place, cf.Position, 0.7, 1.05)
+		if not heardOwn(cf.Position, mat) then
+			placeFx(cf, size, mat)
 		end
 	elseif kind == "hit" then
 		dust(cf, size * 0.6, tint, metal and 5 or 10)

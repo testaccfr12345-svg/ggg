@@ -398,6 +398,92 @@ end
 local function animalShown(action, tg, boneRel, vm)
 	meleeLocalHit():Fire(tg.model, tg.body, tg.bone.Name, boneRel, not tg.alive, false, hitKind(action, vm))
 end
+local ROCK = { HIT = "rbxassetid://9125573400", TEXTURE = "rbxasset://textures/particles/smoke_main.dds", GAP = 0.7, lastAt = -10 }
+task.spawn(function()
+	local s = Instance.new("Sound")
+	s.SoundId = ROCK.HIT
+	pcall(function()
+		game:GetService("ContentProvider"):PreloadAsync({ s })
+	end)
+	s:Destroy()
+end)
+local function rockOf(part)
+	local template = workspace:FindFirstChild("Folder")
+	local a = part.Parent
+	while a and a ~= workspace do
+		if a:IsA("Model") and a.Name:lower():sub(1, 13) == "metal boulder" then
+			if template and a:IsDescendantOf(template) then
+				return nil
+			end
+			return a
+		end
+		a = a.Parent
+	end
+	return nil
+end
+local function rockStrike(eye, look, reach)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { player.Character, workspace.CurrentCamera, workspace:FindFirstChild("BowFx"), workspace:FindFirstChild("StuckArrows") }
+	local hit = workspace:Spherecast(eye, 0.6, look * reach, params)
+	local rock = hit and rockOf(hit.Instance)
+	if not rock then
+		return
+	end
+	local los = workspace:Raycast(eye, hit.Position - eye, params)
+	if los and not los.Instance:IsDescendantOf(rock) then
+		return
+	end
+	local now = os.clock()
+	local gapOk = now - ROCK.lastAt >= ROCK.GAP
+	if gapOk then
+		ROCK.lastAt = now
+	end
+	local left = rock:GetAttribute("OreLeft")
+	local ore = gapOk and not (type(left) == "number" and left <= 0)
+	local normal = hit.Normal
+	local at = Instance.new("Attachment")
+	at.Parent = workspace.Terrain
+	at.WorldCFrame = CFrame.lookAt(hit.Position, hit.Position + normal, math.abs(normal.Y) > 0.95 and Vector3.xAxis or Vector3.yAxis) + normal * 0.15
+	local s = Instance.new("Sound")
+	s.SoundId = ROCK.HIT
+	s.Volume = ore and 0.85 or 0.55
+	s.PlaybackSpeed = (ore and 0.9 or 0.72) + math.random() * 0.08
+	s.RollOffMinDistance = 6
+	s.RollOffMaxDistance = 80
+	s.Parent = at
+	s:Play()
+	local dust = Instance.new("ParticleEmitter")
+	dust.Texture = ROCK.TEXTURE
+	dust.Color = ColorSequence.new(Color3.fromRGB(196, 190, 178))
+	dust.LightInfluence = 1
+	dust.EmissionDirection = Enum.NormalId.Front
+	dust.SpreadAngle = Vector2.new(50, 50)
+	dust.Speed = NumberRange.new(2, 5)
+	dust.Drag = 4
+	dust.Acceleration = Vector3.new(0, 1, 0)
+	dust.Lifetime = NumberRange.new(0.35, 0.6)
+	dust.Rotation = NumberRange.new(0, 360)
+	dust.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.4), NumberSequenceKeypoint.new(1, 1.4) })
+	dust.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.45), NumberSequenceKeypoint.new(1, 1) })
+	dust.Rate = 0
+	dust.Parent = at
+	dust:Emit(ore and 4 or 2)
+	local chips = Instance.new("ParticleEmitter")
+	chips.Texture = ROCK.TEXTURE
+	chips.Color = ColorSequence.new(Color3.fromRGB(146, 142, 134))
+	chips.LightInfluence = 1
+	chips.EmissionDirection = Enum.NormalId.Front
+	chips.SpreadAngle = Vector2.new(40, 40)
+	chips.Speed = NumberRange.new(6, 11)
+	chips.Acceleration = Vector3.new(0, -40, 0)
+	chips.Lifetime = NumberRange.new(0.3, 0.5)
+	chips.Size = NumberSequence.new(0.14)
+	chips.Rate = 0
+	chips.Parent = at
+	chips:Emit(ore and 5 or 3)
+	game:GetService("Debris"):AddItem(at, 3)
+end
 
 -- (attack grunt in the player's chosen voice - VoiceServer)
 -- (the spear's whoosh: the shaft cutting the air as it drives out - your own, every thrust. ProSound "Racquet Swish"
@@ -1645,6 +1731,9 @@ local function equip(tool)
 				else
 					-- (the server looks for a person / zombie along it)
 					ev:FireServer("slash", look, nil, nil, nil, nil, nil, nil, finisher)
+					if vm.mode == MODES.PickaxeSwingAnim1 then
+						rockStrike(from or camera.CFrame.Position, look, blade.reach)
+					end
 				end
 			end)
 			return

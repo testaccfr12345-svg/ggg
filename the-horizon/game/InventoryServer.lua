@@ -1240,6 +1240,7 @@ local function setupWorldStorage(model)
 	worldCount += 1
 	local st = { id = "w:" .. worldCount, kind = kind, size = STORAGE_SIZES[kind], items = {}, v = 0, viewers = {}, model = model }
 	storages[st.id] = st
+	model:SetAttribute("StorageId", st.id)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Open"
 	prompt.ObjectText = kind == "Large" and "Large Storage" or "Small Storage"
@@ -1330,6 +1331,7 @@ function spawnBag(position, list, dropper, throw)
 	local st = { id = "b:" .. bagCount, kind = "LootBag", size = #items, items = items, v = 0, viewers = {}, model = bag, accept = {}, dropper = dropper }
 	storages[st.id] = st
 	bagInfo(st)
+	bag:SetAttribute("StorageId", st.id)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Open"
 	prompt.ObjectText = "Loot Bag"
