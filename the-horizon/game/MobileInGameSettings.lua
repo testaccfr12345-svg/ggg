@@ -764,11 +764,20 @@ local function makeSegment(parent, options, getIndex, onPick, pillLook)
 	seg.paint(0)
 	return seg
 end
+local askPerf
 local function makeSwitch(parent, key, onChange)
 	local seg
 	seg = makeSegment(parent, { "Off", "On" }, function()
 		return values[key] and 2 or 1
 	end, function(i)
+		if key == "perf" and askPerf and (i == 2) ~= (values[key] == true) then
+			askPerf(i == 2, function()
+				values[key] = i == 2
+				seg.paint(0.22)
+				onChange(key, values[key])
+			end)
+			return
+		end
 		values[key] = i == 2
 		seg.paint(0.22)
 		onChange(key, values[key])
@@ -836,7 +845,7 @@ local function rowsFor(mobile)
 	local r = {
 		Display = {
 			{ "fov", "Field of view", "How much you can see", "slider", 80, 90 },
-			{ "perf", "Performance mode", "Turn on if the game lags", "switch" },
+			{ "perf", "Performance mode", "Only for old or slow phones. Rejoin to apply", "switch" },
 			{ "names", "Player names", "Names above other players", "switch" },
 			{ "bubbles", "Chat bubbles", "Chat above players heads", "switch" },
 		},
@@ -1542,10 +1551,12 @@ ui.dlgOk = ui.box.ok
 building = nil
 
 local DIALOGS = {
+	perf = { title = "Performance mode", text = "You must rejoin for this to take effect.", no = "Cancel", yes = "Turn on" },
 	lobby = { title = "Return to lobby?", text = "Your world is saved. You can come back any time.", no = "Cancel", yes = "Leave" },
 	reset = { title = "Reset buttons?", text = "All mobile buttons go back to where they started.", no = "Cancel", yes = "Reset" },
 	save = { title = "Save changes?", text = "You changed some settings.", no = "Discard", yes = "Save" },
 }
+local perfPending = nil
 local function openDialog(kind)
 	local info = DIALOGS[kind]
 	state.dialog = kind
@@ -1562,6 +1573,11 @@ local function closeDialog()
 	state.dialog = nil
 	fade(dlgDimG, 0, ANIM.popOut, QUAD, IN)
 	fade(dlgG, 0, ANIM.popOut, QUAD, IN)
+end
+askPerf = function(on, apply)
+	perfPending = apply
+	DIALOGS.perf.yes = on and "Turn on" or "Turn off"
+	openDialog("perf")
 end
 onClick(ui.box.close, function()
 	closeDialog()
@@ -2172,6 +2188,14 @@ local function answer(yes)
 		return
 	end
 	closeDialog()
+	if kind == "perf" then
+		local apply = perfPending
+		perfPending = nil
+		if yes and apply then
+			apply()
+		end
+		return
+	end
 	if kind == "lobby" then
 		if yes then
 			task.spawn(closeSettings)

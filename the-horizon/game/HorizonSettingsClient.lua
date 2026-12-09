@@ -89,7 +89,7 @@ local function applyFov()
 	local camera = workspace.CurrentCamera
 	local fov = Settings.get("fov")
 	if camera and type(fov) == "number" then
-		camera.FieldOfView = math.clamp(fov, 80, 90)
+		camera.FieldOfView = Settings.get("perf") == true and 80 or math.clamp(fov, 80, 90)
 	end
 end
 workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
@@ -138,10 +138,126 @@ RunService:BindToRenderStep("HorizonCameraSens", Enum.RenderPriority.Camera.Valu
 end)
 
 local perfSaved = nil
+local perfOn = false
+local PERF = { DECAL_FAR = 80, ANIMAL_FAR = 220, PARTICLE_RATE = 0.25 }
+local perfTrack = { surfaces = {}, decals = {}, particles = {}, trails = {}, lights = {}, blurs = {} }
+local function perfTake(inst)
+	if inst:IsA("SurfaceAppearance") then
+		if not perfTrack.surfaces[inst] and inst.Parent then
+			perfTrack.surfaces[inst] = inst.Parent
+			inst.Parent = nil
+		end
+	elseif inst:IsA("Decal") then
+		perfTrack.decals[inst] = true
+	elseif inst:IsA("ParticleEmitter") then
+		if perfTrack.particles[inst] == nil then
+			perfTrack.particles[inst] = inst.Rate
+			inst.Rate = inst.Rate * PERF.PARTICLE_RATE
+		end
+	elseif inst:IsA("Trail") then
+		if perfTrack.trails[inst] == nil then
+			perfTrack.trails[inst] = inst.Enabled
+			inst.Enabled = false
+		end
+	elseif inst:IsA("Light") then
+		if perfTrack.lights[inst] == nil then
+			perfTrack.lights[inst] = inst.Shadows
+			inst.Shadows = false
+		end
+	elseif inst:IsA("BlurEffect") then
+		perfTrack.blurs[inst] = true
+	end
+end
+workspace.DescendantAdded:Connect(function(inst)
+	if perfOn then
+		task.defer(function()
+			if perfOn and inst.Parent then
+				perfTake(inst)
+			end
+		end)
+	end
+end)
+Lighting.DescendantAdded:Connect(function(inst)
+	if perfOn and inst:IsA("BlurEffect") then
+		perfTrack.blurs[inst] = true
+	end
+end)
+local function isAnimal(m)
+	if not m:IsA("Model") or Players:GetPlayerFromCharacter(m) then
+		return false
+	end
+	return m:GetAttribute("AnimalId") ~= nil or m:FindFirstChildOfClass("Humanoid") ~= nil or m.Name:sub(1, 4) == "SKM_"
+end
+local hiddenAnimals = {}
+local function setHidden(m, hide)
+	for _, d in ipairs(m:GetDescendants()) do
+		if d:IsA("BasePart") or d:IsA("Decal") then
+			d.LocalTransparencyModifier = hide and 1 or 0
+		end
+	end
+end
+local perfStep = 0
+RunService.Heartbeat:Connect(function(dt)
+	if not perfOn then
+		return
+	end
+	for blur in pairs(perfTrack.blurs) do
+		if blur.Parent and blur.Enabled then
+			blur.Enabled = false
+		end
+	end
+	for trail in pairs(perfTrack.trails) do
+		if trail.Parent and trail.Enabled then
+			trail.Enabled = false
+		end
+	end
+	perfStep += dt
+	if perfStep < 0.5 then
+		return
+	end
+	perfStep = 0
+	local camera = workspace.CurrentCamera
+	if not camera then
+		return
+	end
+	local eye = camera.CFrame.Position
+	for decal in pairs(perfTrack.decals) do
+		local part = decal.Parent
+		if part and part:IsA("BasePart") then
+			decal.LocalTransparencyModifier = (part.Position - eye).Magnitude > PERF.DECAL_FAR and 1 or 0
+		elseif not decal.Parent then
+			perfTrack.decals[decal] = nil
+		end
+	end
+	for _, m in ipairs(workspace:GetChildren()) do
+		if isAnimal(m) then
+			local far = (m:GetPivot().Position - eye).Magnitude > PERF.ANIMAL_FAR
+			if far ~= (hiddenAnimals[m] == true) then
+				hiddenAnimals[m] = far or nil
+				setHidden(m, far)
+			end
+		end
+	end
+	for m in pairs(hiddenAnimals) do
+		if not m.Parent then
+			hiddenAnimals[m] = nil
+		end
+	end
+end)
 local function applyPerf()
 	local on = Settings.get("perf") == true
 	if on and not perfSaved then
-		perfSaved = { shadows = Lighting.GlobalShadows, effects = {} }
+		local terrain = workspace.Terrain
+		local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
+		perfSaved = {
+			shadows = Lighting.GlobalShadows,
+			effects = {},
+			diffuse = Lighting.EnvironmentDiffuseScale,
+			specular = Lighting.EnvironmentSpecularScale,
+			atmosphere = atmosphere and { inst = atmosphere, density = atmosphere.Density, haze = atmosphere.Haze, glare = atmosphere.Glare },
+			water = { terrain.WaterWaveSize, terrain.WaterWaveSpeed, terrain.WaterReflectance },
+			decoration = nil,
+		}
 		Lighting.GlobalShadows = false
 		for _, child in ipairs(Lighting:GetChildren()) do
 			if table.find(PERF_EFFECTS, child.ClassName) then
@@ -149,15 +265,85 @@ local function applyPerf()
 				child.Enabled = false
 			end
 		end
+		Lighting.EnvironmentDiffuseScale = 0
+		Lighting.EnvironmentSpecularScale = 0
+		if atmosphere then
+			atmosphere.Density = 0
+			atmosphere.Haze = 0
+			atmosphere.Glare = 0
+		end
+		terrain.WaterWaveSize = 0
+		terrain.WaterWaveSpeed = 0
+		terrain.WaterReflectance = 0
+		pcall(function()
+			perfSaved.decoration = terrain.Decoration
+			terrain.Decoration = false
+		end)
+		perfOn = true
+		for _, inst in ipairs(workspace:GetDescendants()) do
+			perfTake(inst)
+		end
+		for _, inst in ipairs(Lighting:GetDescendants()) do
+			if inst:IsA("BlurEffect") then
+				perfTrack.blurs[inst] = true
+			end
+		end
 	elseif not on and perfSaved then
+		perfOn = false
+		local terrain = workspace.Terrain
 		Lighting.GlobalShadows = perfSaved.shadows
 		for effect, enabled in pairs(perfSaved.effects) do
 			if effect.Parent then
 				effect.Enabled = enabled
 			end
 		end
+		Lighting.EnvironmentDiffuseScale = perfSaved.diffuse
+		Lighting.EnvironmentSpecularScale = perfSaved.specular
+		local a = perfSaved.atmosphere
+		if a and a.inst.Parent then
+			a.inst.Density, a.inst.Haze, a.inst.Glare = a.density, a.haze, a.glare
+		end
+		terrain.WaterWaveSize, terrain.WaterWaveSpeed, terrain.WaterReflectance = perfSaved.water[1], perfSaved.water[2], perfSaved.water[3]
+		if perfSaved.decoration ~= nil then
+			pcall(function()
+				terrain.Decoration = perfSaved.decoration
+			end)
+		end
+		for sa, parent in pairs(perfTrack.surfaces) do
+			if parent.Parent then
+				sa.Parent = parent
+			end
+		end
+		for decal in pairs(perfTrack.decals) do
+			if decal.Parent then
+				decal.LocalTransparencyModifier = 0
+			end
+		end
+		for p, rate in pairs(perfTrack.particles) do
+			if p.Parent then
+				p.Rate = rate
+			end
+		end
+		for t, enabled in pairs(perfTrack.trails) do
+			if t.Parent then
+				t.Enabled = enabled
+			end
+		end
+		for l, shadows in pairs(perfTrack.lights) do
+			if l.Parent then
+				l.Shadows = shadows
+			end
+		end
+		for m in pairs(hiddenAnimals) do
+			if m.Parent then
+				setHidden(m, false)
+			end
+		end
+		hiddenAnimals = {}
+		perfTrack = { surfaces = {}, decals = {}, particles = {}, trails = {}, lights = {}, blurs = {} }
 		perfSaved = nil
 	end
+	applyFov()
 end
 
 local function nameMode()
@@ -279,8 +465,6 @@ Settings.Changed:Connect(function(key)
 	end
 	if key == "fov" then
 		applyFov()
-	elseif key == "perf" then
-		applyPerf()
 	elseif key == "names" then
 		applyNames()
 	elseif key == "bubbles" then
