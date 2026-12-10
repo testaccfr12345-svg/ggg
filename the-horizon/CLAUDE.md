@@ -547,3 +547,6 @@ All UI on the list is done (Map removed by user). User (2026-12-05): leave the r
 
 ## SPEED RULE (user, angry)
 - Do NOT use Rustudio or long agent runs unless the user asks. Simple fixes: edit, compile-check, publish in ~3 min.
+
+## v898-899
+- v898 = rollback: friend newest + v895 scripts only (v896/897 HUD clamp broke layouts). v899 = fixes re-added minimally on old scripts (no size/layout code touched; rect dashes static).

@@ -492,6 +492,12 @@ for index, slotName in ipairs({ "Helmet", "Chest", "Legs", "Boots", "Gloves" }) 
 	local ring = new("Frame", { Position = UDim2.fromOffset(1, 1), Size = UDim2.new(1, -2, 1, -2), BackgroundTransparency = 1 }, slot)
 	corner(ring, 9)
 	local border = stroke(ring, CONFIG.Text, 1, 0.88)
+	local glow = new("Frame", { Name = "EquipGlow", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(237, 232, 220), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 1 }, slot)
+	corner(glow, 10)
+	new("UIGradient", {
+		Rotation = -90,
+		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.79), NumberSequenceKeypoint.new(0.75, 1), NumberSequenceKeypoint.new(1, 1) }),
+	}, glow)
 	local image = CONFIG.EquipmentIcons[slotName]
 	if image and image ~= "" then
 		faded = new("ImageLabel", {
@@ -511,26 +517,9 @@ for index, slotName in ipairs({ "Helmet", "Chest", "Legs", "Boots", "Gloves" }) 
 	wornIcon.Set(nil)
 	local ghost = itemIcon(slot, layout[1], UDim2.new(0.5, 0, 0, layout[2]))
 	ghost.Set(nil)
-	ghost.Image.ImageTransparency = 1
+	ghost.Image.ImageTransparency = 0
 	ghost.Image.ZIndex = 2
-	local swapFill = new("Frame", {
-		Name = "SelectFill",
-		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = CONFIG.Text,
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		ZIndex = 0,
-	}, slot)
-	corner(swapFill, 10)
-	new("UIGradient", {
-		Rotation = -90,
-		Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 0.79),
-			NumberSequenceKeypoint.new(0.75, 1),
-			NumberSequenceKeypoint.new(1, 1),
-		}),
-	}, swapFill)
-	equipSlots[slotName] = { Button = slot, Faded = faded, WornIcon = wornIcon, Border = border, DurTrack = durTrack, DurFill = durFill, Ghost = ghost, SwapFill = swapFill }
+	equipSlots[slotName] = { Button = slot, Faded = faded, WornIcon = wornIcon, Border = border, DurTrack = durTrack, DurFill = durFill, Ghost = ghost, HoverGlow = glow }
 	equipSlots[slotName].Label = text(slot, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0.5, 0, 0, layout[3]),
@@ -1402,21 +1391,16 @@ local function refreshInventory()
 			ui.Faded.Visible = item == nil or hidden
 		end
 		local ghostId = hoverKey == "eq" .. slotName and K.hoverId and ITEMS[K.hoverId] and ITEMS[K.hoverId].Wear == slotName and K.hoverId or nil
+		ui.Ghost.Set(ghostId)
 		if ghostId then
-			ui.Ghost.Set(ghostId)
-		end
-		if ui.Swap ~= (ghostId ~= nil) then
-			ui.Swap = ghostId ~= nil
-			local quad, out = Enum.EasingStyle.Quad, Enum.EasingDirection.Out
-			tween(ui.Ghost.Image, 0.12, { ImageTransparency = ui.Swap and 0 or 1 }, quad, out)
-			tween(ui.SwapFill, 0.12, { BackgroundTransparency = ui.Swap and 0 or 1 }, quad, out)
-			tween(ui.WornIcon.Image, 0.12, { ImageTransparency = ui.Swap and 1 or 0 }, quad, out)
+			ui.WornIcon.Image.Visible = false
 			if ui.Faded then
-				tween(ui.Faded, 0.12, { ImageTransparency = ui.Swap and 1 or 0.45 }, quad, out)
+				ui.Faded.Visible = false
 			end
-			if not ui.Swap and ui.Ghost.Image.Image == "" then
-				ui.Ghost.Set(nil)
-			end
+		end
+		if ui.Lit ~= (ghostId ~= nil) then
+			ui.Lit = ghostId ~= nil
+			tween(ui.HoverGlow, 0.12, { BackgroundTransparency = ui.Lit and 0 or 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 		end
 		motion:selectLook(ui, hoverKey == "eq" .. slotName and 1 or 0)
 	end

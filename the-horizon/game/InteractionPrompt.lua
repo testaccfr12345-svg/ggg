@@ -405,10 +405,11 @@ local function lookedPrompt()
             if hitPart == owner or hitPart:IsDescendantOf(owner) then
                 return p
             end
-            if owner:IsA("Seat") or owner:IsA("VehicleSeat") then
-                if model and model:IsA("Model") and model ~= workspace and hitPart:IsDescendantOf(model) then
-                    local d = (hit.Position - pos).Magnitude
-                    if d < seatDist then
+            if owner == p.Parent and (owner:IsA("Seat") or owner:IsA("VehicleSeat")) then
+                local seatModel = owner:FindFirstAncestorOfClass("Model")
+                if seatModel and hitPart:IsDescendantOf(seatModel) then
+                    local d = (hit.Position - owner.Position).Magnitude
+                    if d <= seatDist then
                         seatBest, seatDist = p, d
                     end
                 end
