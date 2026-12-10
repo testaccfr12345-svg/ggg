@@ -8,7 +8,7 @@ local AUTOSAVE = 120
 local SAVE_GAP = 0.5
 
 local BOOLS = { perf = true, names = true, bubbles = true, hit = true, dmg = true, feed = true, keys = true, fps = true, hidehud = true }
-local NUMBERS = { fov = { 80, 90 }, sens = { 1, 100 }, camsens = { 1, 20 } }
+local NUMBERS = { fov = { 30, 120 }, sens = { 1, 100 }, camsens = { 1, 20 } }
 local CHOICES = { sprint = { "Toggle", "Hold" }, crouch = { "Toggle", "Hold" } }
 local BIND_IDS = { Sprint = true, Crouch = true, Jump = true, Inventory = true, Throw = true, Unlock = true }
 local BLOCKED_KEYS = { Unknown = true, Escape = true }

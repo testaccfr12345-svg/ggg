@@ -282,6 +282,16 @@ local CLOUD_SCALE_MAX = 4
 local CROSSHAIR_SCALE = 0.7 -- the crosshair's size
 local CROSS_SHEET = "rbxassetid://123785513666688"
 local CROSS_U = 3.2
+local MOBILE = (function()
+	local UIS = game:GetService("UserInputService")
+	local ok, pref = pcall(function()
+		return UIS.PreferredInput
+	end)
+	if ok and pref then
+		return pref == Enum.PreferredInput.Touch
+	end
+	return UIS.TouchEnabled and not UIS.KeyboardEnabled
+end)()
 -- the kill shown at once on the shooter's screen (no wait for the server): BowServer's own rules - damage by draw,
 -- head shots x HEAD_MULT, a clean kill for an animal of at most HEADSHOT_KILL_MAX health - against its health now
 local DAMAGE_MIN, DAMAGE_MAX, HEAD_MULT, HEADSHOT_KILL_MAX = 12, 40, 3, 120
@@ -1058,18 +1068,6 @@ do
 		end
 		return false
 	end
-	cross.pad = function()
-		local ok, pad = pcall(function()
-			return UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
-		end)
-		if ok then
-			return pad
-		end
-		return UserInputService.GamepadEnabled and not UserInputService.KeyboardEnabled and not UserInputService.TouchEnabled
-	end
-	cross.centred = function()
-		return (UserInputService.TouchEnabled and not UserInputService.MouseEnabled) or cross.pad()
-	end
 end
 -- a hit of yours landed: the marker flashes (bigger and red on a head) and you hear it
 -- (silent: the spear's thrust - no hit sounds for it, user 2026-11-26)
@@ -1149,7 +1147,7 @@ end
 local function markHit(head, silent, target, killed)
 	local Settings = require(game:GetService("ReplicatedStorage"):WaitForChild("HorizonSettings"))
 	local shown = Settings.get("hit") ~= false
-	local numbers = Settings.get("dmg") ~= false
+	local numbers = MOBILE and Settings.get("dmg") ~= false
 	local t0 = os.clock()
 	if shown then
 		cross.hitAt, cross.hitHead, cross.hitKill = t0, head, killed == true
@@ -1157,7 +1155,7 @@ local function markHit(head, silent, target, killed)
 	if not silent then
 		markSound(head and "head" or "body")
 	end
-	if typeof(target) ~= "Instance" or not (shown or numbers) then
+	if not MOBILE or typeof(target) ~= "Instance" or not (shown or numbers) then
 		return
 	end
 	local before = healthSeen[target]
@@ -1196,7 +1194,7 @@ local function aimDirection(head)
 	local camera = workspace.CurrentCamera
 	local firstPerson = (camera.CFrame.Position - head.Position).Magnitude < 1
 	-- (2026-12-04, user: "center the cursor for the mobile players in middle so the cursor cant move") a phone / tablet (touch, no mouse): the middle of the screen, like first person
-	local screen = (firstPerson or cross.centred()) and camera.ViewportSize / 2 or UserInputService:GetMouseLocation()
+	local screen = (firstPerson or (UserInputService.TouchEnabled and not UserInputService.MouseEnabled)) and camera.ViewportSize / 2 or UserInputService:GetMouseLocation()
 	local ray = camera:ViewportPointToRay(screen.X, screen.Y)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
@@ -1212,7 +1210,7 @@ local wantDraw = false -- (pressed while the bow was still cooling down: drawn t
 local function onActivated()
 	-- (swimming: no bow - only the spear in the water, user 2026-12-03)
 	local swimHum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-	if swimHum and swimHum:GetState() == Enum.HumanoidStateType.Swimming then
+	if player:GetAttribute("Sleeping") or swimHum and swimHum:GetState() == Enum.HumanoidStateType.Swimming then
 		wantDraw = false
 		return
 	end
@@ -1222,7 +1220,13 @@ local function onActivated()
 	end
 	wantDraw = false
 	if (player:GetAttribute("Arrows") or 0) <= 0 then
-		showHint("No arrows")
+		local inv = player:FindFirstChildOfClass("PlayerGui") and player.PlayerGui:FindFirstChild("HorizonInventoryUI")
+		local toast = inv and inv:FindFirstChild("ShowToast")
+		if toast then
+			toast:Fire("stone_arrows", "No arrows")
+		else
+			showHint("No arrows")
+		end
 		return
 	end
 	drawAt = os.clock()
@@ -1384,12 +1388,36 @@ do
 		f.Parent = root
 		return f
 	end
-	cross.penRing = sprite(9, 128 / 8.5)
-	cross.penRing.Visible = false
-	cross.dot = sprite(0, 128 / 36)
-	cross.plainDot = round(frame(8, 8))
-	cross.plainDot.BackgroundTransparency = 1
-	cross.lineA, cross.ringP, cross.dotS, cross.goldK = 0, 0, 1, 0
+	if MOBILE then
+		cross.penRing = sprite(9, 128 / 8.5)
+		cross.penRing.Visible = false
+		cross.dot = sprite(0, 128 / 36)
+		cross.plainDot = round(frame(8, 8))
+		cross.plainDot.BackgroundTransparency = 1
+		cross.lineA, cross.ringP, cross.dotS, cross.goldK = 0, 0, 1, 0
+	else
+		-- the dot (with a dark edge)
+		local dot = round(frame(7, 7))
+		local dotEdge = Instance.new("UIStroke")
+		dotEdge.Color = DARK
+		dotEdge.Thickness = 1.5
+		dotEdge.Transparency = 0.25
+		dotEdge.Parent = dot
+		cross.dot = dot
+		-- the soft circle: a thin light line over a wider dark one, so it reads on sky and grass
+		local function circle(thick, color, z)
+			local f = round(frame(46, 46))
+			f.BackgroundTransparency = 1
+			f.ZIndex = z
+			local s = Instance.new("UIStroke")
+			s.Thickness = thick
+			s.Color = color
+			s.Parent = f
+			return f, s
+		end
+		cross.ringShadow, cross.ringShadowStroke = circle(3.5, DARK, 1)
+		cross.ring, cross.ringStroke = circle(1.5, Color3.new(1, 1, 1), 2)
+	end
 	-- the power bar under it
 	local bar = round(frame(48, 8, DARK))
 	bar.AnchorPoint = Vector2.new(0.5, 0)
@@ -1397,7 +1425,9 @@ do
 	local fill = round(frame(4, 4), bar)
 	fill.AnchorPoint = Vector2.new(0, 0.5)
 	fill.Position = UDim2.new(0, 2, 0.5, 0)
-	bar.Visible = false
+	if MOBILE then
+		bar.Visible = false
+	end
 	cross.bar, cross.barFill = bar, fill
 	-- the hit marker: four short slanted bars round the middle
 	local hm = frame(44, 44)
@@ -1405,17 +1435,30 @@ do
 	hm.Parent = root
 	cross.marks = {}
 	for i = 1, 4 do
-		local m = sprite(1, 128 / 30 * 2.3 / 3.9)
-		m.Rotation = 45 + 90 * (i - 1)
-		m.Parent = hm
-		cross.marks[i] = { img = m, angle = math.rad(45 + 90 * (i - 1)) }
+		if MOBILE then
+			local m = sprite(1, 128 / 30 * 2.3 / 3.9)
+			m.Rotation = 45 + 90 * (i - 1)
+			m.Parent = hm
+			cross.marks[i] = { img = m, angle = math.rad(45 + 90 * (i - 1)) }
+		else
+			local a = math.rad(45 + 90 * (i - 1))
+			local f = round(frame(3, 10), hm)
+			f.Rotation = 45 + 90 * (i - 1) + 90
+			f.Position = UDim2.new(0.5, math.cos(a) * 11, 0.5, math.sin(a) * 11)
+			local s = Instance.new("UIStroke")
+			s.Color = DARK
+			s.Thickness = 1.5
+			s.Transparency = 0.2
+			s.Parent = f
+			cross.marks[i] = f
+		end
 	end
 	cross.hm = hm
 	cross.hmScale = Instance.new("UIScale")
 	cross.hmScale.Parent = hm
 	cross.gui, cross.root = gui, root
 end
-local GOLD, TIRED, WHITE = Color3.fromRGB(233, 185, 73), Color3.fromRGB(255, 110, 70), Color3.new(1, 1, 1)
+local GOLD, TIRED, WHITE = MOBILE and Color3.fromRGB(233, 185, 73) or Color3.fromRGB(255, 214, 120), Color3.fromRGB(255, 110, 70), Color3.new(1, 1, 1)
 RunService:BindToRenderStep("BowCrosshair", Enum.RenderPriority.Camera.Value + 2, function(dt)
 	-- (the spear shows it too - user 2026-11-26: the same dot and circle and its hit marker; no power bar, no arrows)
 	local held = player.Character and player.Character:FindFirstChildOfClass("Tool")
@@ -1456,7 +1499,7 @@ RunService:BindToRenderStep("BowCrosshair", Enum.RenderPriority.Camera.Value + 2
 	local head = player.Character and player.Character:FindFirstChild("Head")
 	local firstPerson = head and camera and (camera.CFrame.Position - head.Position).Magnitude < 1
 	-- (2026-12-04, user: "center the cursor for the mobile players in middle so the cursor cant move") a phone / tablet (touch, no mouse): the middle of the screen, like first person
-	local at = (firstPerson or not camera or cross.centred()) and (camera and camera.ViewportSize / 2 or Vector2.zero) or UserInputService:GetMouseLocation()
+	local at = (firstPerson or not camera or (UserInputService.TouchEnabled and not UserInputService.MouseEnabled)) and (camera and camera.ViewportSize / 2 or Vector2.zero) or UserInputService:GetMouseLocation()
 	cross.root.Position = UDim2.fromOffset(at.X, at.Y)
 	local now = os.clock()
 	-- (charging a spear throw - Q held: its charge, like the bow's draw)
@@ -1476,36 +1519,54 @@ RunService:BindToRenderStep("BowCrosshair", Enum.RenderPriority.Camera.Value + 2
 	local pulse = cross.locked and math.exp(-(now - cross.lockAt) * 9) or 0
 	local noArrows = not (spearHeld or swordHeld or fistsOn) and (player:GetAttribute("Arrows") or 0) <= 0
 	local tired = swayAmt
-	cross.goldK = math.clamp(cross.goldK + (cross.locked and dt / 0.05 or -dt / 0.1), 0, 1)
-	local goldMix = cross.goldK * cross.goldK * (3 - 2 * cross.goldK)
-	local color = WHITE:Lerp(GOLD, goldMix):Lerp(TIRED, math.clamp(tired * 1.2, 0, 1))
+	local color
+	if MOBILE then
+		cross.goldK = math.clamp(cross.goldK + (cross.locked and dt / 0.05 or -dt / 0.1), 0, 1)
+		local goldMix = cross.goldK * cross.goldK * (3 - 2 * cross.goldK)
+		color = WHITE:Lerp(GOLD, goldMix):Lerp(TIRED, math.clamp(tired * 1.2, 0, 1))
+	else
+		color = WHITE:Lerp(GOLD, cross.locked and 1 or ease * 0.35):Lerp(TIRED, math.clamp(tired * 1.2, 0, 1))
+	end
 	local fade = noArrows and 0.55 or 0
 	local kick = cross.kick * cross.kick
 	-- the circle: tightens as you draw, opens with sway / a shot, pulses on lock
-	local promptOn = player:GetAttribute("PromptAim") == true
-	cross.ringP = promptOn and math.min(1, cross.ringP + dt / 0.1) or math.max(0, cross.ringP - dt / 0.08)
-	local ringFrame = math.clamp(math.ceil(cross.ringP * 8 - 0.05), 0, 8)
-	cross.penRing.Visible = ringFrame > 0
-	if ringFrame > 0 then
-		local cell = 1 + ringFrame
-		cross.penRing.ImageRectOffset = Vector2.new(cell % 4 * 128, math.floor(cell / 4) * 128)
-		cross.penRing.ImageColor3 = GOLD
-		cross.penRing.ImageTransparency = math.max(fade, 1 - math.min(1, cross.ringP * 3))
+	local size = 0
+	if MOBILE then
+		local promptOn = player:GetAttribute("PromptAim") == true
+		cross.ringP = promptOn and math.min(1, cross.ringP + dt / 0.1) or math.max(0, cross.ringP - dt / 0.08)
+		local ringFrame = math.clamp(math.ceil(cross.ringP * 8 - 0.05), 0, 8)
+		cross.penRing.Visible = ringFrame > 0
+		if ringFrame > 0 then
+			local cell = 1 + ringFrame
+			cross.penRing.ImageRectOffset = Vector2.new(cell % 4 * 128, math.floor(cell / 4) * 128)
+			cross.penRing.ImageColor3 = GOLD
+			cross.penRing.ImageTransparency = math.max(fade, 1 - math.min(1, cross.ringP * 3))
+		end
+		cross.lineA += ((drawing and math.min(1, ease * 3 + 0.35) or kick) - cross.lineA) * math.min(1, dt * 14)
+		local wantS = (promptOn and 0.8 or 1) + (cross.locked and 0.12 or 0) + pulse * 0.1
+		cross.dotS += (wantS - cross.dotS) * math.min(1, dt * 18)
+		local dotPx = 128 / 36 * CROSS_U * cross.dotS
+		cross.dot.Size = UDim2.fromOffset(dotPx, dotPx)
+		cross.dot.ImageColor3 = promptOn and GOLD or color
+		local bowMix = 0
+		cross.dot.ImageTransparency = math.max(fade, bowMix)
+		cross.plainDot.Size = UDim2.fromOffset(dotPx * 0.78, dotPx * 0.69)
+		cross.plainDot.Position = UDim2.new(0.5, 0, 0.5, dotPx * 0.043)
+		cross.plainDot.BackgroundColor3 = promptOn and GOLD or color
+		cross.plainDot.BackgroundTransparency = math.max(fade, 1 - bowMix)
+	else
+		size = (46 - 18 * ease + tired * 22 + kick * 26) * (1 + pulse * 0.22)
+		cross.ring.Size = UDim2.fromOffset(size, size)
+		cross.ringShadow.Size = cross.ring.Size
+		local ringT = 0.55 - 0.45 * ease
+		cross.ringStroke.Color = color
+		cross.ringStroke.Transparency = math.max(ringT, fade)
+		cross.ringShadowStroke.Transparency = math.min(1, math.max(ringT, fade) + 0.4)
+		cross.dot.BackgroundColor3 = color
+		cross.dot.BackgroundTransparency = fade
 	end
-	cross.lineA += ((drawing and math.min(1, ease * 3 + 0.35) or kick) - cross.lineA) * math.min(1, dt * 14)
-	local wantS = (promptOn and 0.8 or 1) + (cross.locked and 0.12 or 0) + pulse * 0.1
-	cross.dotS += (wantS - cross.dotS) * math.min(1, dt * 18)
-	local dotPx = 128 / 36 * CROSS_U * cross.dotS
-	cross.dot.Size = UDim2.fromOffset(dotPx, dotPx)
-	cross.dot.ImageColor3 = promptOn and GOLD or color
-	local bowMix = 0
-	cross.dot.ImageTransparency = math.max(fade, bowMix)
-	cross.plainDot.Size = UDim2.fromOffset(dotPx * 0.78, dotPx * 0.69)
-	cross.plainDot.Position = UDim2.new(0.5, 0, 0.5, dotPx * 0.043)
-	cross.plainDot.BackgroundColor3 = promptOn and GOLD or color
-	cross.plainDot.BackgroundTransparency = math.max(fade, 1 - bowMix)
 	-- the power bar: under the circle, fills with the draw (gold when full)
-	cross.bar.Position = UDim2.new(0.5, 0, 0.5, 42)
+	cross.bar.Position = UDim2.new(0.5, 0, 0.5, MOBILE and 42 or size / 2 + 10)
 	cross.bar.BackgroundTransparency = 0.45 + 0.55 * (1 - math.min(1, ease * 4 + (drawing and 1 or 0)))
 	cross.barFill.Size = UDim2.fromOffset(math.max(4, 44 * c), 4)
 	cross.barFill.BackgroundColor3 = color:Lerp(GOLD, 0.5)
@@ -1534,23 +1595,37 @@ RunService:BindToRenderStep("BowCrosshair", Enum.RenderPriority.Camera.Value + 2
 	end
 	-- hit marker
 	local since = now - cross.hitAt
-	local markLife = cross.hitKill and 0.5 or 0.32
-	if since < markLife then
-		local k = since / markLife
-		local out = 1 - (1 - k) ^ 3
-		local s = (cross.hitKill and 1.35 or cross.hitHead and 1.2 or 1) * (1 - 0.3 * k)
-		local markPx = 128 / 30 * CROSS_U * 2.3 / 3.9 * s
-		local r = (2.2 + 2.2 * out) * CROSS_U + 1.15 * CROSS_U * s
-		cross.hm.Visible = true
-		cross.hmScale.Scale = 1
-		for _, m in ipairs(cross.marks) do
-			m.img.Size = UDim2.fromOffset(markPx, markPx)
-			m.img.Position = UDim2.new(0.5, math.sin(m.angle) * r, 0.5, -math.cos(m.angle) * r)
-			m.img.ImageColor3 = (cross.hitHead or cross.hitKill) and Color3.fromRGB(229, 83, 61) or WHITE
-			m.img.ImageTransparency = k * k
+	if MOBILE then
+		local markLife = cross.hitKill and 0.5 or 0.32
+		if since < markLife then
+			local k = since / markLife
+			local out = 1 - (1 - k) ^ 3
+			local s = (cross.hitKill and 1.35 or cross.hitHead and 1.2 or 1) * (1 - 0.3 * k)
+			local markPx = 128 / 30 * CROSS_U * 2.3 / 3.9 * s
+			local r = (2.2 + 2.2 * out) * CROSS_U + 1.15 * CROSS_U * s
+			cross.hm.Visible = true
+			cross.hmScale.Scale = 1
+			for _, m in ipairs(cross.marks) do
+				m.img.Size = UDim2.fromOffset(markPx, markPx)
+				m.img.Position = UDim2.new(0.5, math.sin(m.angle) * r, 0.5, -math.cos(m.angle) * r)
+				m.img.ImageColor3 = (cross.hitHead or cross.hitKill) and Color3.fromRGB(229, 83, 61) or WHITE
+				m.img.ImageTransparency = k * k
+			end
+		else
+			cross.hm.Visible = false
 		end
 	else
-		cross.hm.Visible = false
+		if since < 0.45 then
+			local k = since / 0.45
+			cross.hm.Visible = true
+			cross.hmScale.Scale = (cross.hitHead and 1.35 or 1) * (1 + 0.5 * math.exp(-since * 18))
+			for _, m in ipairs(cross.marks) do
+				m.BackgroundColor3 = cross.hitHead and Color3.fromRGB(255, 70, 70) or WHITE
+				m.BackgroundTransparency = k * k
+			end
+		else
+			cross.hm.Visible = false
+		end
 	end
 end)
 
@@ -1837,6 +1912,7 @@ local function onBowEvent(action, id, a, b, c, d, e, g, h, mine)
 					prompt.HoldDuration = 0
 					prompt.MaxActivationDistance = 9
 					prompt.RequiresLineOfSight = false
+					prompt:SetAttribute("Sub", "+1 Arrow")
 					prompt.Parent = s
 					prompt.Triggered:Connect(function()
 						if not entry.onCorpse then
@@ -1879,6 +1955,7 @@ local function onBowEvent(action, id, a, b, c, d, e, g, h, mine)
 			prompt.HoldDuration = 0
 			prompt.MaxActivationDistance = 8
 			prompt.RequiresLineOfSight = false
+			prompt:SetAttribute("Sub", "+1 Arrow")
 			prompt.Parent = s
 			prompt.Triggered:Connect(function()
 				bowEvent:FireServer("takeArrow", corpse, id)
@@ -2575,6 +2652,7 @@ RunService.Heartbeat:Connect(function(dt)
 					prompt.HoldDuration = 0
 					prompt.MaxActivationDistance = 8
 					prompt.RequiresLineOfSight = false
+					prompt:SetAttribute("Sub", "+1 Arrow")
 					prompt.Parent = e.arrow
 					local corpse, arrowId = e.corpse, e.arrowId
 					prompt.Triggered:Connect(function()
@@ -2691,6 +2769,13 @@ RunService.Heartbeat:Connect(function(dt)
 			local seg = f.pos + step + vel.Unit * tipLen - from
 			animalsNow()
 			local result = workspace:Raycast(from, seg, params)
+			local deployables = workspace:FindFirstChild("Deployables")
+			while result and deployables and result.Instance.Transparency >= 0.95 and not result.Instance.CanCollide and result.Instance:IsDescendantOf(deployables) do
+				local list = table.clone(params.FilterDescendantsInstances)
+				table.insert(list, result.Instance)
+				params.FilterDescendantsInstances = list
+				result = workspace:Raycast(from, seg, params)
+			end
 			-- (an animal's collision box stays in its standing pose - where a grazing goat's head used to be is
 			-- empty air now: a hit there only counts near one of its bones, otherwise the ray goes on past it)
 			-- (a dead body: its physics hull is its STANDING shape, not how it lies - never a hit; capsuleSweep below tests
@@ -2753,6 +2838,10 @@ RunService.Heartbeat:Connect(function(dt)
 					end
 				else
 					f.model.CFrame = CFrame.lookAt(result.Position + dir * pierce - dir * TIP, result.Position + dir * pierce) * TIP_TURN
+				end
+				local stuckPart = result.Instance
+				if not hx.Model and typeof(stuckPart) == "Instance" and stuckPart:IsA("BasePart") and not stuckPart:IsA("Terrain") then
+					f.stuckTo, f.stuckOff = stuckPart, stuckPart.CFrame:ToObjectSpace(f.model.CFrame)
 				end
 				local top = result.Instance
 				while top and top.Parent ~= workspace do
@@ -2903,30 +2992,23 @@ RunService.Heartbeat:Connect(function(dt)
 					endFlight(key)
 				end
 			end
+		elseif f.stuckTo and f.stuckTo.Parent then
+			f.model.CFrame = f.stuckTo.CFrame * f.stuckOff
 		end
 	end
 end)
 
 -- ---- zoom: hold Z while drawing (the bow in hand) - the view narrows and the mouse slows a little for long shots;
 -- let go, loose the arrow or put the bow away and it eases back to what it was
-local zoom = { held = false, k = 0, base = nil, sens = nil, settings = require(ReplicatedStorage:WaitForChild("HorizonSettings")) }
+local zoom = { held = false, k = 0, base = nil, sens = nil }
 UserInputService.InputBegan:Connect(function(input, processed)
 	if input.KeyCode == ZOOM_KEY and not processed then
 		zoom.held = true
-	elseif input.KeyCode == zoom.settings.padBind("Aim") and not cross.menuOpen() and not game:GetService("GuiService").SelectedObject then
-		zoom.padHeld = true
 	end
 end)
 UserInputService.InputEnded:Connect(function(input)
 	if input.KeyCode == ZOOM_KEY then
 		zoom.held = false
-	elseif input.KeyCode == zoom.settings.padBind("Aim") then
-		zoom.padHeld = false
-	end
-end)
-zoom.settings.Changed:Connect(function(name)
-	if name == "padbinds" then
-		zoom.padHeld = false
 	end
 end)
 RunService.RenderStepped:Connect(function(dt)
@@ -2934,7 +3016,7 @@ RunService.RenderStepped:Connect(function(dt)
 	if not camera then
 		return
 	end
-	local want = ((zoom.held or zoom.padHeld) and ((bowTool and drawAt) or player:GetAttribute("SpearThrowCharge"))) and 1 or 0
+	local want = (zoom.held and ((bowTool and drawAt) or player:GetAttribute("SpearThrowCharge"))) and 1 or 0
 	if want == 1 and not zoom.base then
 		zoom.base = camera.FieldOfView
 		zoom.sens = UserInputService.MouseDeltaSensitivity

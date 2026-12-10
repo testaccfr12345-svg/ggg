@@ -1,6 +1,5 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local ProximityPromptService = game:GetService("ProximityPromptService")
 
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 local remote = ReplicatedStorage:WaitForChild("Inventory"):WaitForChild("Remote")
@@ -22,6 +21,8 @@ local CONFIG = {
 	FontScale = 1.354,
 	SmallSlots = 18,
 	LargeSlots = 36,
+	VaultSlots = 64,
+	BarrelSlots = 46,
 	DoubleTapTime = 0.35,
 }
 local FONT = Font.fromEnum(CONFIG.FontEnum)
@@ -29,11 +30,14 @@ local FONT = Font.fromEnum(CONFIG.FontEnum)
 local STORAGES = {
 	Small = { Title = "Small Storage", Size = CONFIG.SmallSlots, Slots = {} },
 	Large = { Title = "Large Storage", Size = CONFIG.LargeSlots, Slots = {} },
+	Vault = { Title = "Vault", Size = CONFIG.VaultSlots, Slots = {} },
+	Barrel = { Title = "Storage Barrel", Size = CONFIG.BarrelSlots, Slots = {} },
 }
 local storage = STORAGES.Small
 local isOpen = false
 local storageId = nil
-local predicted = nil
+local peeks = setmetatable({}, { __mode = "k" })
+local waiting = nil
 
 local function new(className, props, parent)
 	local object = Instance.new(className)
@@ -170,7 +174,7 @@ local function fillSlots(items)
 	end
 end
 
-local function open(info)
+local function open(info, predicted)
 	storage = STORAGES[info.kind] or storage
 	storage.Size = info.size or storage.Size
 	fillSlots(info.items)
@@ -185,11 +189,14 @@ local function open(info)
 		Items = encode(),
 		GridY = 92,
 		GridH = BUTTON_Y - 14 - 92,
+		GridRows = storage.Size > CONFIG.LargeSlots and 6 or nil,
+		ScrollBar = storage.Size > CONFIG.LargeSlots,
 		Changed = changed,
 		Hint = "an item to store it",
 		Full = "Storage is full",
 		DoubleTap = CONFIG.DoubleTapTime,
 		ServerId = info.id,
+		Predict = predicted and info or nil,
 	})
 end
 
@@ -202,17 +209,16 @@ changed.Event:Connect(function(kind, arr)
 		refreshCount()
 	elseif kind == "closed" then
 		isOpen = false
-		if predicted then
-			predicted = nil
-			gui:SetAttribute("PredictId", nil)
-		elseif storageId then
-			remote:FireServer("closeStorage", storageId)
-		end
+		remote:FireServer("closeStorage", storageId)
 		storageId = nil
 	end
 end)
 
-remote.OnClientEvent:Connect(function(kind, info)
+remote.OnClientEvent:Connect(function(kind, info, model)
+	if kind == "peek" and type(info) == "table" and typeof(model) == "Instance" then
+		peeks[model] = info
+		return
+	end
 	if kind ~= "storage" then
 		return
 	end
@@ -220,11 +226,8 @@ remote.OnClientEvent:Connect(function(kind, info)
 		return
 	end
 	if type(info) == "table" then
-		if predicted then
-			predicted = nil
-			gui:SetAttribute("PredictId", nil)
-		end
 		if isOpen and storageId == info.id then
+			waiting = nil
 			fillSlots(info.items)
 			refreshCount()
 			host:Fire("set", info.items, info.size)
@@ -236,32 +239,28 @@ remote.OnClientEvent:Connect(function(kind, info)
 	end
 end)
 
-ProximityPromptService.PromptTriggered:Connect(function(prompt, player)
-	if player ~= Players.LocalPlayer or isOpen or predicted or prompt.ActionText ~= "Open" then
+-- (bad ping: open from the contents the server sent ahead; the server's own reply then confirms it)
+game:GetService("ProximityPromptService").PromptTriggered:Connect(function(prompt, player)
+	if player ~= Players.LocalPlayer or isOpen or prompt.ActionText ~= "Open" then
 		return
 	end
-	local model = prompt.Parent
-	while model and not (model:IsA("Model") and model:GetAttribute("Storage")) do
-		model = model.Parent
+	local model = prompt:FindFirstAncestorWhichIsA("Model")
+	while model and not model:GetAttribute("Storage") do
+		model = model:FindFirstAncestorWhichIsA("Model")
 	end
-	local id = model and model:GetAttribute("StorageId")
-	local kind = model and model:GetAttribute("Storage")
-	if type(id) ~= "string" or not STORAGES[kind] then
+	local info = model and peeks[model]
+	if not info or not STORAGES[info.kind] then
 		return
 	end
-	local token = { id = id }
-	predicted = token
-	gui:SetAttribute("PredictId", id)
-	open({ id = id, kind = kind, items = {} })
-	task.delay(1, function()
-		if predicted ~= token then
-			return
-		end
-		if isOpen and storageId == id then
-			host:Fire("close")
-		else
-			predicted = nil
-			gui:SetAttribute("PredictId", nil)
+	local token = {}
+	waiting = token
+	open(info, true)
+	task.delay(6, function()
+		if waiting == token then
+			waiting = nil
+			if isOpen and storageId == info.id then
+				host:Fire("close")
+			end
 		end
 	end)
 end)

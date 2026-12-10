@@ -2,7 +2,6 @@ local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local TextService = game:GetService("TextService")
 local TweenService = game:GetService("TweenService")
-local GuiService = game:GetService("GuiService")
 
 local PROMPT_SETTINGS = {
     PC = {
@@ -86,120 +85,144 @@ root.BackgroundTransparency = 1
 root.Size = UDim2.fromScale(1, 1)
 root.Parent = gui
 
-local prompt = Instance.new("Frame")
-prompt.Name = "Prompt"
-prompt.AnchorPoint = Vector2.new(0.5, 1)
-prompt.BackgroundTransparency = 1
-prompt.Parent = root
-
-local haze = Instance.new("ImageLabel")
-haze.Name = "Haze"
-haze.AnchorPoint = Vector2.new(0.5, 0.5)
-haze.Position = UDim2.fromScale(0.5, 0.5)
-haze.Size = UDim2.new(1, 60, 1, 46)
-haze.BackgroundTransparency = 1
-haze.Image = "rbxassetid://130881451468251"
-haze.ImageColor3 = Color3.new(0, 0, 0)
-haze.ImageTransparency = 1
-haze.ZIndex = 0
-haze.Parent = prompt
-
-local keycap = Instance.new("Frame")
-keycap.Name = "Keycap"
-keycap.AnchorPoint = Vector2.new(0.5, 0)
-keycap.Position = UDim2.fromScale(0.5, 0)
-keycap.BackgroundColor3 = KEY_BACKGROUND
-keycap.BorderSizePixel = 0
-keycap.Parent = prompt
-
-local corner = Instance.new("UICorner")
-corner.Parent = keycap
-
-local keycapShadow = Instance.new("UIShadow")
-keycapShadow.Name = "KeycapShadow"
-keycapShadow.Color = KEY_BACKGROUND
-keycapShadow.Offset = UDim2.fromOffset(0, 0)
-keycapShadow.Spread = UDim2.fromOffset(0, 0)
-keycapShadow.ShowBehindParent = false
-keycapShadow.Transparency = 0.45
-keycapShadow.Parent = keycap
-
-local key = createLabel(keycap, "Key", IVORY)
-key.Size = UDim2.fromScale(1, 1)
-key.Text = "E"
-key.Font = Enum.Font.PatrickHand
-
-local padIcon = Instance.new("ImageLabel")
-padIcon.Name = "PadButton"
-padIcon.AnchorPoint = Vector2.new(0.5, 0.5)
-padIcon.Position = UDim2.fromScale(0.5, 0.5)
-padIcon.Size = UDim2.fromScale(0.9, 0.9)
-padIcon.BackgroundTransparency = 1
-padIcon.ScaleType = Enum.ScaleType.Fit
-padIcon.ImageTransparency = 1
-padIcon.Visible = false
-padIcon.Parent = keycap
-
-local tap = createLabel(keycap, "Tap", IVORY)
-tap.Size = UDim2.fromScale(1, 1)
-tap.Text = "TAP"
-tap.Font = Enum.Font.PatrickHand
-local tapShadow = addTextShadow(tap, "TapShadow")
-
-local action = createLabel(prompt, "Action", IVORY)
-action.Font = Enum.Font.PatrickHand
-action.ZIndex = 2
-action.Text = ""
-local actionShadow = addTextShadow(action, "ActionShadow")
-
 local isTouch = false
-local fadeTween
 
-local opacity = Instance.new("NumberValue")
-opacity.Name = "PromptOpacity"
-opacity.Value = 0
-opacity.Parent = gui
+local function newSlot(name)
+    local s = {}
 
-local function applyOpacity()
-    local settings = PROMPT_SETTINGS[isTouch and "Mobile" or "PC"]
-    local alpha = opacity.Value
-    key.TextTransparency = 1 - alpha
-    padIcon.ImageTransparency = 1 - alpha
-    tap.TextTransparency = 1 - alpha
-    action.TextTransparency = 1 - alpha
-    keycap.BackgroundTransparency = 1 - (1 - settings.BoxTransparency / 100) * alpha
-    local shadowTransparency = 1 - settings.ShadowOpacity / 100 * alpha
-    tapShadow.Transparency = shadowTransparency
-    actionShadow.Transparency = shadowTransparency
-    keycapShadow.Transparency = 1 - 0.55 * alpha
-    haze.ImageTransparency = 1 - 0.18 * alpha
+    local prompt = Instance.new("Frame")
+    prompt.Name = name
+    prompt.AnchorPoint = Vector2.new(0.5, 1)
+    prompt.BackgroundTransparency = 1
+    prompt.Visible = false
+    prompt.Parent = root
+    s.prompt = prompt
+
+    local haze = Instance.new("ImageLabel")
+    haze.Name = "Haze"
+    haze.AnchorPoint = Vector2.new(0.5, 0.5)
+    haze.Position = UDim2.fromScale(0.5, 0.5)
+    haze.Size = UDim2.new(1, 60, 1, 46)
+    haze.BackgroundTransparency = 1
+    haze.Image = "rbxassetid://130881451468251"
+    haze.ImageColor3 = Color3.new(0, 0, 0)
+    haze.ImageTransparency = 1
+    haze.ZIndex = 0
+    haze.Parent = prompt
+    s.haze = haze
+
+    local keycap = Instance.new("Frame")
+    keycap.Name = "Keycap"
+    keycap.AnchorPoint = Vector2.new(0.5, 0)
+    keycap.Position = UDim2.fromScale(0.5, 0)
+    keycap.BackgroundColor3 = KEY_BACKGROUND
+    keycap.BorderSizePixel = 0
+    keycap.Parent = prompt
+    s.keycap = keycap
+
+    local corner = Instance.new("UICorner")
+    corner.Parent = keycap
+    s.corner = corner
+
+    local keycapShadow = Instance.new("UIShadow")
+    keycapShadow.Name = "KeycapShadow"
+    keycapShadow.Color = KEY_BACKGROUND
+    keycapShadow.Offset = UDim2.fromOffset(0, 0)
+    keycapShadow.Spread = UDim2.fromOffset(0, 0)
+    keycapShadow.ShowBehindParent = false
+    keycapShadow.Transparency = 0.45
+    keycapShadow.Parent = keycap
+    s.keycapShadow = keycapShadow
+
+    local key = createLabel(keycap, "Key", IVORY)
+    key.Size = UDim2.fromScale(1, 1)
+    key.Text = "E"
+    key.Font = Enum.Font.PatrickHand
+    s.key = key
+
+    local tap = createLabel(keycap, "Tap", IVORY)
+    tap.Size = UDim2.fromScale(1, 1)
+    tap.Text = "TAP"
+    tap.Font = Enum.Font.PatrickHand
+    s.tap = tap
+    s.tapShadow = addTextShadow(tap, "TapShadow")
+
+    local action = createLabel(prompt, "Action", IVORY)
+    action.Font = Enum.Font.PatrickHand
+    action.ZIndex = 2
+    action.Text = ""
+    s.action = action
+    s.actionShadow = addTextShadow(action, "ActionShadow")
+
+    local sub = createLabel(prompt, "Sub", IVORY)
+    sub.Font = Enum.Font.PatrickHand
+    sub.ZIndex = 2
+    sub.Text = ""
+    s.sub = sub
+    s.subShadow = addTextShadow(sub, "SubShadow")
+
+    local opacity = Instance.new("NumberValue")
+    opacity.Name = name .. "Opacity"
+    opacity.Value = 0
+    opacity.Parent = gui
+    s.opacity = opacity
+
+    local tapArea = Instance.new("TextButton")
+    tapArea.Name = "TapArea"
+    tapArea.BackgroundTransparency = 1
+    tapArea.Text = ""
+    tapArea.AutoButtonColor = false
+    tapArea.Size = UDim2.fromScale(1, 1)
+    tapArea.ZIndex = 3
+    tapArea.Parent = prompt
+    s.tapArea = tapArea
+
+    return s
 end
 
-local function fadePrompt(visible)
-    if fadeTween then
-        fadeTween:Cancel()
-        fadeTween = nil
+local slots = { newSlot("Prompt"), newSlot("Prompt2") }
+
+local function applyOpacity(s)
+    local settings = PROMPT_SETTINGS[isTouch and "Mobile" or "PC"]
+    local alpha = s.opacity.Value
+    s.key.TextTransparency = 1 - alpha
+    s.tap.TextTransparency = 1 - alpha
+    s.action.TextTransparency = 1 - alpha
+    s.sub.TextTransparency = 1 - 0.75 * alpha
+    s.keycap.BackgroundTransparency = 1 - (1 - settings.BoxTransparency / 100) * alpha
+    local shadowTransparency = 1 - settings.ShadowOpacity / 100 * alpha
+    s.tapShadow.Transparency = shadowTransparency
+    s.actionShadow.Transparency = shadowTransparency
+    s.subShadow.Transparency = shadowTransparency
+    s.keycapShadow.Transparency = 1 - 0.55 * alpha
+    s.haze.ImageTransparency = 1 - 0.18 * alpha
+end
+
+local function fadePrompt(s, visible)
+    if s.fadeTween then
+        s.fadeTween:Cancel()
+        s.fadeTween = nil
     end
 
     local target = visible and 1 or 0
-    local distance = math.abs(target - opacity.Value)
+    local distance = math.abs(target - s.opacity.Value)
     if distance < 0.001 then
-        opacity.Value = target
-        prompt.Visible = visible
+        s.opacity.Value = target
+        s.prompt.Visible = visible
         return
     end
 
     local settings = PROMPT_SETTINGS[isTouch and "Mobile" or "PC"]
     local duration = (visible and settings.FadeInTime or settings.FadeOutTime) * distance
     local direction = visible and Enum.EasingDirection.Out or Enum.EasingDirection.In
-    local tween = TweenService:Create(opacity, TweenInfo.new(duration, Enum.EasingStyle.Sine, direction), { Value = target })
-    fadeTween = tween
-    prompt.Visible = true
+    local tween = TweenService:Create(s.opacity, TweenInfo.new(duration, Enum.EasingStyle.Sine, direction), { Value = target })
+    s.fadeTween = tween
+    s.prompt.Visible = true
 
     tween.Completed:Once(function(playbackState)
-        if fadeTween == tween and playbackState == Enum.PlaybackState.Completed then
-            fadeTween = nil
-            prompt.Visible = visible
+        if s.fadeTween == tween and playbackState == Enum.PlaybackState.Completed then
+            s.fadeTween = nil
+            s.prompt.Visible = visible
         end
     end)
     tween:Play()
@@ -209,51 +232,45 @@ local function preferredMode()
     return UserInputService.PreferredInput == Enum.PreferredInput.Touch and "Mobile" or "PC"
 end
 
-local padView = { on = false, prompt = nil, settings = require(game:GetService("ReplicatedStorage"):WaitForChild("HorizonSettings")) }
-local function padPreferred()
-    local ok, pad = pcall(function()
-        return UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
-    end)
-    if ok then
-        return pad
-    end
-    return UserInputService.GamepadEnabled and not UserInputService.KeyboardEnabled and not UserInputService.TouchEnabled
-end
-local function realKeyCode(p, attribute, property)
-    local name = p:GetAttribute(attribute)
-    if type(name) == "string" then
-        local ok, code = pcall(function()
-            return Enum.KeyCode[name]
-        end)
-        if ok and code then
-            return code
-        end
-    end
-    return p[property]
-end
-local KEY_NAMES = { LeftShift = "Shift", RightShift = "Shift", LeftControl = "Ctrl", RightControl = "Ctrl", LeftAlt = "Alt", RightAlt = "Alt", Return = "Enter" }
-local function showKey()
-    local p = padView.prompt
-    if not p then
-        padIcon.Visible = false
-        return
-    end
-    if padView.on then
-        local code = realKeyCode(p, "LookPad", "GamepadKeyCode")
-        local ok, image = pcall(function()
-            return UserInputService:GetImageForKeyCode(code)
-        end)
-        image = ok and type(image) == "string" and image or ""
-        padIcon.Image = image
-        padIcon.Visible = not isTouch and image ~= ""
-        key.Visible = not isTouch and image == ""
-        key.Text = (string.gsub(code.Name, "^Button", ""))
-    else
-        local code = realKeyCode(p, "LookKey", "KeyboardKeyCode")
-        padIcon.Visible = false
-        key.Visible = not isTouch
-        key.Text = KEY_NAMES[code.Name] or code.Name
-    end
+local function measure(s, settings, scale, maxWidth)
+    local boxWidth = settings.BoxWidth or settings.BoxHeight
+    local actionLineHeight = math.max(25, settings.ActionTextSize + 5)
+    local hintWidth = math.round(boxWidth * scale)
+    local hintHeight = math.round(settings.BoxHeight * scale)
+    local actionHeight = math.round(actionLineHeight * scale)
+    local actionTop = hintHeight + math.round(settings.Gap * scale)
+    local subHeight = s.sub.Text ~= "" and math.round(actionLineHeight * 0.75 * scale) or 0
+    local promptHeight = actionTop + actionHeight + subHeight
+
+    s.keycap.Size = UDim2.fromOffset(hintWidth, hintHeight)
+    s.keycap.Position = UDim2.new(0.5, 0, 0, math.round(settings.KeyY * scale))
+    s.corner.CornerRadius = UDim.new(0, math.round(settings.CornerRadius * scale))
+    s.keycapShadow.Enabled = settings.BoxEdgeBlur > 0 and settings.BoxTransparency < 100
+    s.keycapShadow.BlurRadius = UDim.new(0, settings.BoxEdgeBlur)
+
+    local hintTextSize = math.max(1, math.round(settings.HintTextSize * scale))
+    s.key.TextSize = hintTextSize
+    s.tap.TextSize = hintTextSize
+    s.action.Position = UDim2.fromOffset(0, actionTop)
+    s.action.Size = UDim2.new(1, 0, 0, actionHeight)
+    s.action.TextSize = math.max(1, math.round(settings.ActionTextSize * scale))
+    s.sub.Position = UDim2.fromOffset(0, actionTop + actionHeight)
+    s.sub.Size = UDim2.new(1, 0, 0, subHeight)
+    s.sub.TextSize = math.max(1, math.round(settings.ActionTextSize * 0.72 * scale))
+
+    local shadowOffset = UDim2.fromOffset(0, settings.ShadowOffset)
+    local shadowBlur = UDim.new(0, settings.ShadowBlur)
+    s.tapShadow.Offset = shadowOffset
+    s.tapShadow.BlurRadius = shadowBlur
+    s.actionShadow.Offset = shadowOffset
+    s.actionShadow.BlurRadius = shadowBlur
+    s.subShadow.Offset = shadowOffset
+    s.subShadow.BlurRadius = shadowBlur
+
+    local textBounds = TextService:GetTextSize(s.action.Text, s.action.TextSize, s.action.Font, Vector2.new(10000, 10000))
+    local subBounds = TextService:GetTextSize(s.sub.Text, s.sub.TextSize, s.sub.Font, Vector2.new(10000, 10000))
+    local promptWidth = math.min(maxWidth, math.max(hintWidth, math.ceil(textBounds.X) + 12, math.ceil(subBounds.X) + 12))
+    return promptWidth, promptHeight
 end
 
 local function layout()
@@ -269,80 +286,69 @@ local function layout()
     local totalHeight = settings.BoxHeight + settings.Gap + actionLineHeight
     local scale = math.min(deviceScale * settings.Scale / 100, (size.X - 24) / boxWidth, (size.Y - 8) / totalHeight)
 
-    local hintWidth = math.round(boxWidth * scale)
-    local hintHeight = math.round(settings.BoxHeight * scale)
-    local actionHeight = math.round(actionLineHeight * scale)
-    local actionTop = hintHeight + math.round(settings.Gap * scale)
-    local promptHeight = actionTop + actionHeight
+    local two = slots[2].current ~= nil
+    local gap = two and math.round(36 * scale) or 0
+    local maxWidth = two and math.floor((size.X - 24 - gap) / 2) or size.X - 24
+    local w1, h1 = measure(slots[1], settings, scale, maxWidth)
+    local w2, h2 = measure(slots[2], settings, scale, maxWidth)
+    local total = two and w1 + gap + w2 or w1
+    local height = two and math.max(h1, h2) or h1
 
-    keycap.Size = UDim2.fromOffset(hintWidth, hintHeight)
-    keycap.Position = UDim2.new(0.5, 0, 0, math.round(settings.KeyY * scale))
-    corner.CornerRadius = UDim.new(0, math.round(settings.CornerRadius * scale))
-    keycapShadow.Enabled = settings.BoxEdgeBlur > 0 and settings.BoxTransparency < 100
-    keycapShadow.BlurRadius = UDim.new(0, settings.BoxEdgeBlur)
-
-    local hintTextSize = math.max(1, math.round(settings.HintTextSize * scale))
-    key.TextSize = hintTextSize
-    tap.TextSize = hintTextSize
-    action.Position = UDim2.fromOffset(0, actionTop)
-    action.Size = UDim2.new(1, 0, 0, actionHeight)
-    action.TextSize = math.max(1, math.round(settings.ActionTextSize * scale))
-
-    local shadowOffset = UDim2.fromOffset(0, settings.ShadowOffset)
-    local shadowBlur = UDim.new(0, settings.ShadowBlur)
-    tapShadow.Offset = shadowOffset
-    tapShadow.BlurRadius = shadowBlur
-    actionShadow.Offset = shadowOffset
-    actionShadow.BlurRadius = shadowBlur
-
-    local textBounds = TextService:GetTextSize(action.Text, action.TextSize, action.Font, Vector2.new(10000, 10000))
-    local promptWidth = math.min(size.X - 24, math.max(hintWidth, math.ceil(textBounds.X) + 12))
-    local xLimit = math.floor((size.X - promptWidth - 24) / 2)
+    local xLimit = math.max(0, math.floor((size.X - total - 24) / 2))
     local x = math.clamp(math.round(settings.X * deviceScale), -xLimit, xLimit)
     local bottom = size.Y * 0.81 + settings.Y * deviceScale
-    bottom = math.clamp(bottom, math.min(promptHeight, size.Y), size.Y)
+    bottom = math.round(math.clamp(bottom, math.min(height, size.Y), size.Y))
 
-    prompt.Size = UDim2.fromOffset(promptWidth, promptHeight)
-    prompt.Position = UDim2.new(0.5, x, 0, math.round(bottom))
-    applyOpacity()
+    slots[1].prompt.Size = UDim2.fromOffset(w1, two and height or h1)
+    slots[1].prompt.Position = UDim2.new(0.5, two and math.round(x - total / 2 + w1 / 2) or x, 0, bottom)
+    slots[2].prompt.Size = UDim2.fromOffset(w2, height)
+    slots[2].prompt.Position = UDim2.new(0.5, math.round(x + total / 2 - w2 / 2), 0, bottom)
+    applyOpacity(slots[1])
+    applyOpacity(slots[2])
 end
 
 local function updateInput()
     isTouch = preferredMode() == "Mobile"
-    padView.on = not isTouch and padPreferred()
-    key.Visible = not isTouch
-    tap.Visible = isTouch
-    showKey()
+    for _, s in slots do
+        s.key.Visible = not isTouch
+        s.tap.Visible = isTouch
+        s.tapArea.Visible = not isTouch
+    end
     layout()
 end
 
 root:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(updateInput)
 
-opacity:GetPropertyChangedSignal("Value"):Connect(applyOpacity)
-applyOpacity()
+for _, s in slots do
+    s.opacity:GetPropertyChangedSignal("Value"):Connect(function()
+        applyOpacity(s)
+    end)
+    applyOpacity(s)
+end
 gui.Parent = playerGui
 updateInput()
-prompt.Visible = false
 
 local ProximityPromptService = game:GetService("ProximityPromptService")
+local KEY_NAMES = { LeftShift = "Shift", RightShift = "Shift", LeftControl = "Ctrl", RightControl = "Ctrl", LeftAlt = "Alt", RightAlt = "Alt", Return = "Enter" }
 local shownPrompts = {}
-local current = nil
-local currentConnection = nil
 local holdInput = nil
+local holdPrompt = nil
 
 local function releaseHold()
-    if holdInput and current then
+    if holdInput and holdPrompt then
+        local p = holdPrompt
         pcall(function()
-            current:InputHoldEnd()
+            p:InputHoldEnd()
         end)
     end
     holdInput = nil
+    holdPrompt = nil
 end
 
 local blocked = { tool = nil, was = nil }
 local function refreshToolBlock()
-    local want = isTouch or (padView.on and (GuiService.SelectedObject ~= nil or padView.settings.padBind("Attack") ~= Enum.KeyCode.ButtonR2))
+    local want = isTouch
     local character = Players.LocalPlayer.Character
     local tool = want and character and character:FindFirstChildOfClass("Tool") or nil
     if tool == blocked.tool then
@@ -438,40 +444,84 @@ local function mute(p, on)
         end)
     end
 end
-local lookTarget = nil
-local function showTop()
-    local top = lookTarget
-    if currentConnection then
-        currentConnection:Disconnect()
-        currentConnection = nil
-    end
-    if current ~= top then
-        releaseHold()
-    end
-    current = top
-    Players.LocalPlayer:SetAttribute("PromptAim", top ~= nil and not top:GetAttribute("InMenu"))
+local function realKey(p)
+    local saved = p:GetAttribute("LookKey")
+    return saved and Enum.KeyCode[saved] or p.KeyboardKeyCode
+end
+local function companion(top)
     if not top or top:GetAttribute("InMenu") then
-        fadePrompt(false)
-        refreshToolBlock()
+        return nil
+    end
+    local topKey = realKey(top)
+    for i = #shownPrompts, 1, -1 do
+        local p = shownPrompts[i]
+        if p ~= top and realKey(p) ~= topKey and not p:GetAttribute("InMenu") and p.Parent == top.Parent then
+            return p
+        end
+    end
+    return nil
+end
+local lookTarget = nil
+
+local function setSlot(s, p)
+    if s.current == p then
+        return
+    end
+    if s.conn then
+        s.conn:Disconnect()
+        s.conn = nil
+    end
+    if s.attrConn then
+        s.attrConn:Disconnect()
+        s.attrConn = nil
+    end
+    s.current = p
+    if not p then
+        fadePrompt(s, false)
         return
     end
     local function refresh()
-        padView.prompt = top
-        showKey()
-        local text = top.ActionText ~= "" and top.ActionText or top.ObjectText
-        action.Text = string.upper(text)
+        local keyCode = realKey(p)
+        s.key.Text = KEY_NAMES[keyCode.Name] or keyCode.Name
+        local text = p.ActionText ~= "" and p.ActionText or p.ObjectText
+        s.action.Text = string.upper(text)
+        s.sub.Text = p:GetAttribute("Sub") or ""
         layout()
     end
     refresh()
-    currentConnection = top.Changed:Connect(refresh)
-    fadePrompt(true)
+    s.conn = p.Changed:Connect(refresh)
+    s.attrConn = p:GetAttributeChangedSignal("Sub"):Connect(refresh)
+    fadePrompt(s, true)
+end
+
+local function showTop()
+    local top = shownPrompts[#shownPrompts]
+    if isTouch then
+        top = lookTarget
+    end
+    if top and top:GetAttribute("InMenu") then
+        top = nil
+    end
+    local second = companion(top)
+    if second and realKey(second).Value < realKey(top).Value then
+        top, second = second, top
+    end
+    if holdPrompt and holdPrompt ~= top and holdPrompt ~= second then
+        releaseHold()
+    end
+    setSlot(slots[1], top)
+    setSlot(slots[2], second)
+    layout()
+    Players.LocalPlayer:SetAttribute("PromptAim", isTouch and top ~= nil)
     refreshToolBlock()
 end
 
 local function useCustom(object)
     if object:IsA("ProximityPrompt") then
         object.Style = Enum.ProximityPromptStyle.Custom
-        object.ClickablePrompt = false
+        if isTouch then
+            object.ClickablePrompt = false
+        end
     end
 end
 for _, object in ipairs(workspace:GetDescendants()) do
@@ -501,9 +551,6 @@ end)
 
 ProximityPromptService.PromptHidden:Connect(function(hidden)
     mute(hidden, false)
-    if padView.held == hidden then
-        padView.held = nil
-    end
     local index = table.find(shownPrompts, hidden)
     if index then
         table.remove(shownPrompts, index)
@@ -515,19 +562,23 @@ ProximityPromptService.PromptHidden:Connect(function(hidden)
 end)
 
 game:GetService("RunService").RenderStepped:Connect(function()
+    if not isTouch then
+        for _, p in ipairs(shownPrompts) do
+            mute(p, false)
+        end
+        if lookTarget then
+            lookTarget = nil
+            showTop()
+        end
+        return
+    end
     local looked = lookedPrompt()
-    if (holdInput or (padView.held ~= nil and padView.held == lookTarget)) and lookTarget and table.find(shownPrompts, lookTarget) then
+    if holdInput and lookTarget and table.find(shownPrompts, lookTarget) then
         looked = lookTarget
     end
-    if padView.on and GuiService.SelectedObject ~= nil then
-        looked = nil
-    end
+    local pair = companion(looked)
     for _, p in ipairs(shownPrompts) do
-        mute(p, p ~= looked)
-    end
-    local padKey = padView.settings.padBind("Interact")
-    if looked and padKey and looked.GamepadKeyCode ~= padKey then
-        looked.GamepadKeyCode = padKey
+        mute(p, p ~= looked and p ~= pair)
     end
     if looked ~= lookTarget then
         lookTarget = looked
@@ -535,50 +586,18 @@ game:GetService("RunService").RenderStepped:Connect(function()
     end
 end)
 
-ProximityPromptService.PromptButtonHoldBegan:Connect(function(p)
-    if p == lookTarget then
-        padView.held = p
-    end
-end)
-ProximityPromptService.PromptButtonHoldEnded:Connect(function(p)
-    if padView.held == p then
-        padView.held = nil
-    end
-end)
-ProximityPromptService.PromptTriggered:Connect(function(p)
-    if padView.held == p then
-        padView.held = nil
-    end
-end)
-GuiService:GetPropertyChangedSignal("SelectedObject"):Connect(refreshToolBlock)
-padView.settings.Changed:Connect(function(name)
-    if name == "padbinds" then
-        refreshToolBlock()
-        showKey()
-    end
-end)
-
-local tapArea = Instance.new("TextButton")
-tapArea.Name = "TapArea"
-tapArea.BackgroundTransparency = 1
-tapArea.Text = ""
-tapArea.AutoButtonColor = false
-tapArea.Size = UDim2.fromScale(1, 1)
-tapArea.ZIndex = 3
-tapArea.Visible = not isTouch
-tapArea.Parent = prompt
-UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(function()
-    tapArea.Visible = not isTouch
-end)
-tapArea.InputBegan:Connect(function(input)
-    if not current or holdInput then
-        return
-    end
-    if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-        holdInput = input
-        current:InputHoldBegin()
-    end
-end)
+for _, s in slots do
+    s.tapArea.InputBegan:Connect(function(input)
+        if not s.current or holdInput then
+            return
+        end
+        if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+            holdInput = input
+            holdPrompt = s.current
+            s.current:InputHoldBegin()
+        end
+    end)
+end
 UserInputService.InputEnded:Connect(function(input)
     if input == holdInput then
         releaseHold()
@@ -620,6 +639,7 @@ catcher.Size = UDim2.fromScale(0.5, 1)
 catcher.Visible = false
 catcher.Parent = catcherGui
 local TAP_ZONE = { Left = 0.5, Right = 1, Top = 0.14, Bottom = 1 }
+local GuiService = game:GetService("GuiService")
 local function inTapZone(pos)
     local camera = workspace.CurrentCamera
     if not camera then
@@ -634,6 +654,14 @@ end
 catcher.Position = UDim2.fromScale(TAP_ZONE.Left, TAP_ZONE.Top)
 catcher.Size = UDim2.fromScale(TAP_ZONE.Right - TAP_ZONE.Left, TAP_ZONE.Bottom - TAP_ZONE.Top)
 
+local function overSlot(s, pos)
+    if not s.current or not s.prompt.Visible then
+        return false
+    end
+    local p, size = s.prompt.AbsolutePosition, s.prompt.AbsoluteSize
+    return pos.X >= p.X - 8 and pos.X <= p.X + size.X + 8 and pos.Y >= p.Y - 8 and pos.Y <= p.Y + size.Y + 8
+end
+
 local panTouches = {}
 local function refreshCatcher()
     catcher.Visible = next(panTouches) ~= nil
@@ -645,16 +673,18 @@ local function beginTouch(input)
         end
         worldTouch = nil
     end
-    local usePrompt = current ~= nil and prompt.Visible and not holdInput
-    local touch = { input = input, start = input.Position, time = os.clock(), prompt = usePrompt, began = false, tool = nil }
+    local slot = overSlot(slots[2], input.Position) and slots[2] or slots[1]
+    local usePrompt = slot.current ~= nil and slot.prompt.Visible and not holdInput
+    local touch = { input = input, start = input.Position, time = os.clock(), prompt = usePrompt, slot = slot, began = false, tool = nil }
     worldTouch = touch
     if usePrompt then
-        local target = current
+        local target = slot.current
         if target.HoldDuration > 0 then
             task.delay(0.2, function()
-                if worldTouch == touch and current == target and not holdInput and (input.Position - touch.start).Magnitude <= 14 then
+                if worldTouch == touch and slot.current == target and not holdInput and (input.Position - touch.start).Magnitude <= 14 then
                     touch.began = true
                     holdInput = input
+                    holdPrompt = target
                     target:InputHoldBegin()
                 end
             end)
@@ -708,8 +738,8 @@ UserInputService.InputEnded:Connect(function(input)
     worldTouch = nil
     local still = (input.Position - touch.start).Magnitude <= 14
     if touch.prompt then
-        if not touch.began and still and current and current.HoldDuration <= 0 and os.clock() - touch.time < 0.4 then
-            local target = current
+        local target = touch.slot.current
+        if not touch.began and still and target and target.HoldDuration <= 0 and os.clock() - touch.time < 0.4 then
             pcall(function()
                 target:InputHoldBegin()
                 target:InputHoldEnd()

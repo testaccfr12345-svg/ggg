@@ -88,7 +88,11 @@ K.DRAG_SCALE = 1.15
 K.DRAG_TOUCH_UP = 36
 K.DROP_IN_TIME = 0.12
 K.HOTBAR_COUNT = 6
+K.touch = function()
+	return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+end
 K.CORAL = Color3.fromRGB(244, 164, 124)
+K.GOLD = Color3.fromRGB(255, 200, 70)
 
 local bp = {}
 local hb = {}
@@ -317,26 +321,35 @@ local function canQueue(recipe)
 end
 
 local function addItem(id, amount, d)
-	for _, area in ipairs({ "bp", "hb" }) do
-		local list = slotsOf(area)
-		for index = 1, sizeOf(area) do
-			local entry = list[index]
-			if entry and entry.id == id and not (ITEMS[id].Tool or ITEMS[id].Durability or ITEMS[id].Wear) then
-				entry.n += amount
-				return true
+	local cap = ITEMS[id].Stack or math.huge
+	local stacks = not (ITEMS[id].Tool or ITEMS[id].Durability or ITEMS[id].Wear)
+	if stacks then
+		for _, area in ipairs({ "bp", "hb" }) do
+			local list = slotsOf(area)
+			for index = 1, sizeOf(area) do
+				local entry = list[index]
+				if amount > 0 and entry and entry.id == id and entry.n < cap then
+					local put = math.min(amount, cap - entry.n)
+					entry.n += put
+					amount -= put
+				end
 			end
+		end
+		if amount <= 0 then
+			return true
 		end
 	end
 	for _, area in ipairs({ "hb", "bp" }) do
 		local list = slotsOf(area)
 		for index = 1, sizeOf(area) do
-			if not list[index] then
-				list[index] = { id = id, n = amount, d = d }
-				return true
+			if amount > 0 and not list[index] then
+				local put = stacks and math.min(amount, cap) or amount
+				list[index] = { id = id, n = put, d = d }
+				amount -= put
 			end
 		end
 	end
-	return false
+	return amount <= 0
 end
 
 local gui = new("ScreenGui", {
@@ -348,6 +361,7 @@ local gui = new("ScreenGui", {
 }, playerGui)
 
 local craftSound = new("Sound", { Name = "CraftComplete", SoundId = CONFIG.CraftCompleteSound }, gui)
+K.equipSound = new("Sound", { Name = "EquipArmor" }, gui)
 
 local motion = require(script:WaitForChild("InventoryModule")).new(gui, CONFIG, ITEMS, {
 	FLY_TIME = K.FLY_TIME,
@@ -469,7 +483,34 @@ for index, slotName in ipairs({ "Helmet", "Chest", "Legs", "Boots", "Gloves" }) 
 	corner(durFill, 2)
 	local wornIcon = itemIcon(slot, layout[1], UDim2.new(0.5, 0, 0, layout[2]))
 	wornIcon.Set(nil)
-	equipSlots[slotName] = { Button = slot, Faded = faded, WornIcon = wornIcon, Border = border, DurTrack = durTrack, DurFill = durFill }
+	local ghost = itemIcon(slot, layout[1], UDim2.new(0.5, 0, 0, layout[2]))
+	ghost.Set(nil)
+	ghost.SetFaded(true)
+	ghost.Image.ImageTransparency = 0.65
+	ghost.Image.ZIndex = 2
+	local glow = new("Frame", { Name = "EquipGlow", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 2 }, slot)
+	corner(glow, 10)
+	local glowStroke = stroke(glow, K.GOLD, 2, 1)
+	local hint = new("Frame", {
+		Name = "EquipHint",
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 0, 4),
+		Size = UDim2.fromOffset(48, 18),
+		BackgroundColor3 = K.GOLD,
+		BorderSizePixel = 0,
+		Visible = false,
+		ZIndex = 6,
+	}, slot)
+	corner(hint, 9)
+	text(hint, {
+		Size = UDim2.fromScale(1, 1),
+		Text = "Equip",
+		TextSize = 16 / CONFIG.FontScale,
+		TextColor3 = Color3.fromRGB(40, 30, 10),
+		TextXAlignment = Enum.TextXAlignment.Center,
+		ZIndex = 7,
+	})
+	equipSlots[slotName] = { Button = slot, Faded = faded, WornIcon = wornIcon, Border = border, DurTrack = durTrack, DurFill = durFill, Ghost = ghost, Glow = glowStroke, Hint = hint }
 	equipSlots[slotName].Label = text(slot, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0.5, 0, 0, layout[3]),
@@ -879,7 +920,19 @@ do
 		ScaleType = Enum.ScaleType.Fit,
 	}, openButton)
 	if keyboard then
-		text(openButton, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, -2), Size = UDim2.fromOffset(40, 14), Text = "TAB", TextSize = 11, TextTransparency = 0.35, TextXAlignment = Enum.TextXAlignment.Center })
+		local keyHint = text(openButton, { Name = "KeyHint", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, -2), Size = UDim2.fromOffset(40, 14), Text = "TAB", TextSize = 11, TextTransparency = 0.35, TextXAlignment = Enum.TextXAlignment.Center })
+		local HS = require(game:GetService("ReplicatedStorage"):WaitForChild("HorizonSettings"))
+		local function showKey()
+			local k = HS.bind("Inventory") or CONFIG.ToggleKey
+			local short = { LeftShift = "Shift", RightShift = "Shift", LeftControl = "Ctrl", RightControl = "Ctrl", LeftAlt = "Alt", RightAlt = "Alt", Return = "Enter", CapsLock = "Caps" }
+			keyHint.Text = string.upper(short[k.Name] or k.Name)
+		end
+		HS.Changed:Connect(function(key)
+			if key == "binds" then
+				showKey()
+			end
+		end)
+		showKey()
 	end
 end
 
@@ -1169,6 +1222,53 @@ local function validatePick()
 	end
 end
 
+K.spoilSeen = {}
+K.spoilSeenN = 0
+function K.spoilLook(ui, area, entry)
+	local life = entry and ITEMS[entry.id] and ITEMS[entry.id].Spoil
+	local label = ui.SpoilTime
+	if not (life and type(entry.d) == "number") or (ui.Hidden or 0) > 0 then
+		if label then
+			label.Visible = false
+		end
+		return
+	end
+	local now = workspace:GetServerTimeNow()
+	local left = entry.d - now
+	local st = CONFIG.Station
+	local slow = area == "st" and st.def and K.stId and st.def.ServerId == K.stId and Shared.PRESERVE[K.stKind or ""] or nil
+	if slow then
+		local key = K.stId .. ":" .. entry.d
+		local at = K.spoilSeen[key]
+		if not at then
+			if K.spoilSeenN > 400 then
+				table.clear(K.spoilSeen)
+				K.spoilSeenN = 0
+			end
+			at = now
+			K.spoilSeen[key] = at
+			K.spoilSeenN += 1
+		end
+		left = (entry.d - at) * slow - (now - at)
+	end
+	local s = math.max(math.ceil(left), 0)
+	if not label then
+		label = text(ui.Button, {
+			Name = "SpoilTime",
+			Position = UDim2.fromOffset(7, 4),
+			Size = UDim2.fromOffset(60, 16),
+			TextSize = 21 / CONFIG.FontScale,
+			ZIndex = 2,
+		})
+		ui.SpoilTime = label
+	end
+	label.Text = s >= 3600 and (math.floor(s / 3600) .. "h " .. math.floor(s % 3600 / 60) .. "m") or (math.floor(s / 60) .. ":" .. string.format("%02d", s % 60))
+	local f = math.clamp(left / (life * (slow or 1)), 0, 1)
+	local color = f <= 0.15 and CONFIG.DurabilityLow or f <= 0.4 and CONFIG.Accent or CONFIG.Text
+	label.TextColor3 = color
+	label.Visible = true
+end
+
 local function renderSlot(ui, area, index)
 	local entry = slotsOf(area)[index]
 	local hidden = (ui.Hidden or 0) > 0
@@ -1214,13 +1314,14 @@ local function renderSlot(ui, area, index)
 		setBar(ui.Bar, nil)
 	end
 	local max = entry and not hidden and ITEMS[entry.id].Durability or nil
-	local left = max and entry.d or nil
-	ui.Bar.Dur.Visible = left ~= nil and left < max
-	if left and left < max then
+	local left = max and (entry.d or max) or nil
+	ui.Bar.Dur.Visible = left ~= nil
+	if left then
 		local f = math.clamp(left / max, 0, 1)
 		ui.Bar.DurFill.Size = UDim2.fromScale(f, 1)
 		ui.Bar.DurFill.BackgroundColor3 = f <= 0.1 and CONFIG.DurabilityLow or f <= 0.3 and CONFIG.Accent or CONFIG.Text
 	end
+	K.spoilLook(ui, area, not hidden and entry or nil)
 	local hovered = hoverKey == area .. index
 	local level = (picked or (holding and hold.kind == "pick")) and 2 or (hovered or (pc ~= nil and pc.marks[area .. index] == true)) and 1 or 0
 	if area == "hb" then
@@ -1280,6 +1381,19 @@ local function refreshInventory()
 		if ui.Faded then
 			ui.Faded.Visible = item == nil or hidden
 		end
+		local ghostId = hoverKey == "eq" .. slotName and K.hoverId and ITEMS[K.hoverId] and ITEMS[K.hoverId].Wear == slotName and K.hoverId or nil
+		ui.Ghost.Set(ghostId)
+		ui.Hint.Visible = ghostId ~= nil
+		if ghostId then
+			ui.WornIcon.Image.Visible = false
+			if ui.Faded then
+				ui.Faded.Visible = false
+			end
+		end
+		if ui.Gold ~= (ghostId ~= nil) then
+			ui.Gold = ghostId ~= nil
+			tween(ui.Glow, 0.12, { Transparency = ui.Gold and 0 or 1 })
+		end
 		motion:selectLook(ui, hoverKey == "eq" .. slotName and 1 or 0)
 	end
 	motion:info(invInfo, headerText())
@@ -1295,7 +1409,7 @@ local function queuedCount(id)
 	return n
 end
 
-local function refreshCrafting()
+local function refreshCrafting(instant)
 	for name, tab in pairs(categoryButtons) do
 		local on = name == selectedCategory
 		tab.BackgroundColor3 = on and CONFIG.Accent or Color3.new(1, 1, 1)
@@ -1312,7 +1426,10 @@ local function refreshCrafting()
 	for id, tile in pairs(recipeTiles) do
 		local on = id == recipe.id
 		local n = queuedCount(id)
-		motion:selectLook(tile, on and 2 or 0)
+		if instant then
+			tile.Level = nil
+		end
+		motion:selectLook(tile, on and 2 or 0, instant)
 		local faded = maxCraftable(findRecipe(id)) == 0 and n == 0
 		tile.Icon.SetFaded(faded)
 		tile.NameLabel.TextTransparency = faded and 0.55 or 0
@@ -1471,9 +1588,14 @@ local function flashItem(id)
 		local entry = bp[index]
 		local before = old[index]
 		if entry and entry.id == id and not slot.Outlined and not (before and before.id == id and before.n >= entry.n) then
-			if slot.Fill then
-				slot.Fill.BackgroundTransparency = 0
-				tween(slot.Fill, 0.6, { BackgroundTransparency = 1 })
+			if K.touch() then
+				if slot.Fill then
+					slot.Fill.BackgroundTransparency = 0
+					tween(slot.Fill, 0.6, { BackgroundTransparency = 1 })
+				end
+			else
+				slot.Stroke.Transparency = 0
+				tween(slot.Stroke, 0.6, { Transparency = 1 })
 			end
 		end
 	end
@@ -1483,7 +1605,7 @@ local function requestCraft(recipe, amount)
 	if amount < 1 or not canQueue(recipe) then
 		return
 	end
-	if #queue == 0 then
+	if #queue == 0 and K.touch() then
 		local def = ITEMS[recipe.id]
 		local stacks = def and not (def.Tool or def.Durability or def.Wear)
 		local room = false
@@ -1590,6 +1712,7 @@ local function setOpen(open)
 			pc.close()
 		end
 		hoverKey = nil
+		K.hoverId = nil
 		pick = nil
 		hold = nil
 	end
@@ -1612,7 +1735,7 @@ local function setOpen(open)
 	if open then
 		updateScale()
 		refreshSlots()
-		refreshCrafting()
+		refreshCrafting(true)
 		invPanel.Position = K.INV_HOME
 		craftPanel.Position = K.CRAFT_HOME
 		if motion.st.def then
@@ -1690,13 +1813,14 @@ local function flashHotName()
 end
 
 local function selectHotbar(index)
-	if os.clock() < (K.switchAt or 0) then
+	local touch = K.touch()
+	if (touch or index ~= selectedHotbar) and os.clock() < (K.switchAt or 0) then
 		return
 	end
-	if index == selectedHotbar then
+	if touch and index == selectedHotbar then
 		index = 0
 	end
-	K.switchAt = os.clock() + 0.15
+	K.switchAt = os.clock() + (touch and 0.15 or 0.3)
 	selectedHotbar = index
 	refreshHotbar()
 	flashHotName()
@@ -1704,9 +1828,12 @@ local function selectHotbar(index)
 end
 
 K.setTable = function(on)
+	K.lastPick = K.lastPick or {}
+	K.lastPick[K.TABLE == true] = { selectedCategory, selectedRecipe }
 	K.TABLE = on
-	selectedCategory = on and K.TABLE_ORDER[1] or K.CATEGORY_ORDER[1]
-	selectedRecipe = RECIPES[selectedCategory][1].id
+	local last = K.lastPick[on == true]
+	selectedCategory = last and last[1] or (on and K.TABLE_ORDER[1] or K.CATEGORY_ORDER[1])
+	selectedRecipe = last and last[2] or RECIPES[selectedCategory][1].id
 	invPanel.Visible = not on
 	craftPanel:FindFirstChild("CraftTitle").Text = on and "Crafting Table" or "Crafting"
 	stretch = 0
@@ -1847,20 +1974,56 @@ local function moveTo(area, index, fromGhost)
 	local to = toList[index]
 	local id = from.id
 	local fromAbs = centerOf(srcUi.Icon.Image)
+	local def = motion.st.def
+	if area == "st" and pick.area ~= "st" and def and def.Cap and not (ITEMS[id].Tool or ITEMS[id].Durability or ITEMS[id].Wear) and not (to and to.id ~= id) then
+		local left, placed = pick.n or from.n, 0
+		for j = 0, motion.st.size do
+			local k = j == 0 and index or j
+			if left > 0 and not toList[k] and motion.st.canPut(k, id) then
+				local put = math.min(def.Cap, left)
+				local ui = slotUi(area, k)
+				toList[k] = { id = id, n = put, d = from.d }
+				left -= put
+				from.n -= put
+				placed += put
+				flyInto(id, fromGhost and centerOf(dstUi.Icon.Image) or fromAbs, ui, ui.Icon.Image, true, fromGhost and k == index)
+				motion.st.moved(pick.area, pick.i, area, k, put)
+			end
+		end
+		if from.n <= 0 then
+			fromList[pick.i] = nil
+		end
+		pick = nil
+		if placed == 0 then
+			motion:toast(id, def.Full or "Storage is full")
+			refreshSlots()
+			return false
+		end
+		afterItemsChanged()
+		return true
+	end
 	local swapped = nil
+	local cap = ITEMS[id].Stack or math.huge
+	local count = pick.n or from.n
 	if pick.n then
 		if to and to.id ~= from.id then
 			pick = nil
 			refreshSlots()
 			return false
 		end
+		count = math.min(pick.n, cap - (to and to.n or 0))
+		if count <= 0 then
+			pick = nil
+			refreshSlots()
+			return false
+		end
 		if to then
 			dstUi.FrozenCount = dstUi.Count.Text
-			to.n += pick.n
+			to.n += count
 		else
-			toList[index] = { id = id, n = pick.n, d = from.d }
+			toList[index] = { id = id, n = count, d = from.d }
 		end
-		from.n -= pick.n
+		from.n -= count
 		if from.n <= 0 then
 			fromList[pick.i] = nil
 		end
@@ -1868,10 +2031,14 @@ local function moveTo(area, index, fromGhost)
 		if not to then
 			toList[index] = from
 			fromList[pick.i] = nil
-		elseif to.id == from.id and not (ITEMS[id].Tool or ITEMS[id].Durability or ITEMS[id].Wear) then
+		elseif to.id == from.id and not (ITEMS[id].Tool or ITEMS[id].Durability or ITEMS[id].Wear) and to.n < cap then
 			dstUi.FrozenCount = dstUi.Count.Text
-			to.n += from.n
-			fromList[pick.i] = nil
+			count = math.min(from.n, cap - to.n)
+			to.n += count
+			from.n -= count
+			if from.n <= 0 then
+				fromList[pick.i] = nil
+			end
 		else
 			toList[index] = from
 			fromList[pick.i] = to
@@ -1882,11 +2049,13 @@ local function moveTo(area, index, fromGhost)
 	if swapped then
 		flyInto(swapped.id, centerOf(dstUi.Icon.Image), srcUi, srcUi.Icon.Image, true, false)
 	end
-	motion.st.moved(pick.area, pick.i, area, index, pick.n or from.n)
+	motion.st.moved(pick.area, pick.i, area, index, count)
 	pick = nil
 	afterItemsChanged()
 	return true
 end
+
+local tapEquip
 
 local function tapSlot(area, index)
 	if area == "hb" then
@@ -1929,7 +2098,7 @@ local function tapSlot(area, index)
 	moveTo(area, index)
 end
 
-local function tapEquip(slotName, fromGhost, force)
+function tapEquip(slotName, fromGhost, force)
 	if not isOpen or (not fromGhost and not force and os.clock() < tapGuardUntil) then
 		return false
 	end
@@ -1945,6 +2114,11 @@ local function tapEquip(slotName, fromGhost, force)
 		local fromAbs = centerOf(srcUi.Icon.Image)
 		local old = worn[slotName]
 		worn[slotName] = { id = entry.id, n = 1, d = entry.d }
+		local eq = Shared.EQUIP_SOUNDS[ITEMS[entry.id].Equip or ""]
+		if eq then
+			K.equipSound.SoundId = eq
+			K.equipSound:Play()
+		end
 		entry.n -= 1
 		if entry.n <= 0 then
 			list[pick.i] = nil
@@ -2024,8 +2198,10 @@ local function dragHover(h)
 	h.world = target == nil and not overPanels(h.lastPos) and motion.st.canDrop(h.area)
 	motion:dropTag(h.world)
 	motion:pillHide()
-	if key ~= hoverKey then
+	local id = key and entry.id or nil
+	if key ~= hoverKey or id ~= K.hoverId then
 		hoverKey = key
+		K.hoverId = id
 		refreshSlots()
 	end
 end
@@ -2042,6 +2218,12 @@ local function startDrag(h, entry, position)
 	h.touch = h.input.UserInputType == Enum.UserInputType.Touch
 	motion:finishAll()
 	motion:ghostStart(entry.id, slotUi(h.area, h.i).Icon.Image.AbsoluteSize, amount or entry.n)
+	local shown = slotUi(h.area, h.i).Icon.Image.Image
+	for _, child in ipairs(shown ~= "" and motion.ghost:GetChildren() or {}) do
+		if child:IsA("ImageLabel") and child.Image ~= "" then
+			child.Image = shown
+		end
+	end
 	motion:ghostMove(position, h.touch)
 	dragHover(h)
 	refreshSlots()
@@ -2049,6 +2231,7 @@ end
 
 local function finishDrag(h)
 	hoverKey = nil
+	K.hoverId = nil
 	motion:pillHide()
 	local entry = slotsOf(h.area)[h.i]
 	local srcUi = slotUi(h.area, h.i)
@@ -2298,6 +2481,12 @@ motion:station({
 	end,
 	open = function(def)
 		K.lock = nil
+		if type(def.Predict) == "table" and K.sigOf then
+			K.stId = def.Predict.id
+			K.stKind = def.Predict.kind
+			K.sv = def.Predict.v
+			K.stSig = K.sigOf(def.Predict.items or {})
+		end
 		if def.ServerId ~= nil and typeof(def.Home) == "Instance" and def.Home:GetAttribute("PredictId") == def.ServerId then
 			K.lock = { id = def.ServerId, put = def.Put }
 			def.Put = "none"
@@ -2355,6 +2544,44 @@ pc = motion:attachPC({
 		end
 		return false
 	end,
+	toBackpack = function(index)
+		local entry = hb[index]
+		if not entry then
+			return false
+		end
+		for i = 1, CONFIG.BackpackSlots do
+			if not bp[i] then
+				motion:finishAll()
+				local fromAbs = centerOf(hotbarSlots[index].Icon.Image)
+				bp[i] = entry
+				hb[index] = nil
+				flyInto(entry.id, fromAbs, backpackSlots[i], backpackSlots[i].Icon.Image, true, false)
+				afterItemsChanged()
+				return true
+			end
+		end
+		if ITEMS[entry.id].Wear then
+			pick = { area = "hb", i = index }
+			local ok = tapEquip(ITEMS[entry.id].Wear, false, true)
+			pick = nil
+			if ok then
+				return true
+			end
+		end
+		for i = 1, K.HOTBAR_COUNT do
+			if not hb[i] then
+				motion:finishAll()
+				local fromAbs = centerOf(hotbarSlots[index].Icon.Image)
+				hb[i] = entry
+				hb[index] = nil
+				flyInto(entry.id, fromAbs, hotbarSlots[i], hotbarSlots[i].Icon.Image, true, false)
+				afterItemsChanged()
+				return true
+			end
+		end
+		showToast(entry.id, "Backpack is full")
+		return false
+	end,
 	worn = worn,
 	backpackSlots = backpackSlots,
 	slotLookup = slotLookup,
@@ -2366,9 +2593,11 @@ pc = motion:attachPC({
 	changed = afterItemsChanged,
 	refresh = refreshSlots,
 	addItem = addItem,
-	setHover = function(key)
-		if hoverKey ~= key then
+	setHover = function(key, id)
+		id = key and id or nil
+		if hoverKey ~= key or K.hoverId ~= id then
 			hoverKey = key
+			K.hoverId = id
 			refreshSlots()
 		end
 	end,
@@ -2397,8 +2626,14 @@ for index, ui in ipairs(hotbarSlots) do
 end
 
 for slotName, ui in pairs(equipSlots) do
+	connect(ui.Button.InputBegan, function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 and pc then
+			K.eqPress = pc.press({ equip = slotName }, "left", input) and slotName or nil
+		end
+	end)
 	connect(ui.Button.Activated, function(input)
-		if input and input.UserInputType == Enum.UserInputType.MouseButton1 and pc and pc.press({ equip = slotName }, "left", input) then
+		if input and input.UserInputType == Enum.UserInputType.MouseButton1 and pc and K.eqPress == slotName then
+			K.eqPress = nil
 			return
 		end
 		tapEquip(slotName)
@@ -2485,6 +2720,17 @@ connect(UserInputService.InputBegan, function(input, processed)
 		throwHotbar(selectedHotbar, not ctrl and 1 or nil)
 	end
 end)
+connect(UserInputService.InputChanged, function(input, processed)
+	if processed or isOpen or input.UserInputType ~= Enum.UserInputType.MouseWheel or input.Position.Z == 0 or UserInputService:GetFocusedTextBox() then
+		return
+	end
+	local step = input.Position.Z < 0 and 1 or -1
+	if selectedHotbar < 1 then
+		selectHotbar(step > 0 and 1 or K.HOTBAR_COUNT)
+	else
+		selectHotbar((selectedHotbar - 1 + step) % K.HOTBAR_COUNT + 1)
+	end
+end)
 
 connect(RunService.Heartbeat, function(dt)
 	local job = queue[1]
@@ -2532,6 +2778,8 @@ gui.Destroying:Connect(function()
 	freeze(false)
 end)
 
+new("BindableEvent", { Name = "ShowToast" }, gui).Event:Connect(showToast)
+
 new("BindableEvent", { Name = "SetDurability" }, gui).Event:Connect(function(area, index, value)
 	local entry = (area == "bp" or area == "hb") and slotsOf(area)[index] or area == "eq" and worn[index]
 	if entry and ITEMS[entry.id].Durability and type(value) == "number" then
@@ -2578,6 +2826,7 @@ local function sigOf(arr)
 	end
 	return table.concat(parts, ",")
 end
+K.sigOf = sigOf
 
 function K.pack()
 	local wornList = {}
@@ -2607,7 +2856,7 @@ function K.equip(force)
 	if not humanoid or humanoid.Health <= 0 then
 		return
 	end
-	local entry = hb[selectedHotbar]
+	local entry = not localPlayer:GetAttribute("Sleeping") and hb[selectedHotbar] or nil
 	local tool = entry and entry.t
 	local backpack = localPlayer:FindFirstChildOfClass("Backpack")
 	if tool and not (tool.Parent and (tool.Parent == character or tool.Parent == backpack)) then
@@ -2685,6 +2934,8 @@ function K.submit()
 			payload.drop = dropping
 			if dropping and workspace.CurrentCamera then
 				payload.aim = workspace.CurrentCamera.CFrame.LookVector
+				local root = localPlayer.Character and localPlayer.Character:FindFirstChild("HumanoidRootPart")
+				payload.from = root and root.Position
 			end
 			remote:FireServer("submit", payload)
 			if put then
@@ -2830,6 +3081,7 @@ connect(remote.OnClientEvent, function(kind, a, b)
 	elseif kind == "storage" then
 		if type(a) == "table" then
 			K.stId = a.id
+			K.stKind = a.kind
 			K.sv = a.v
 			K.stSig = sigOf(a.items or {})
 			local lock = K.lock
@@ -2879,7 +3131,7 @@ connect(game:GetService("ProximityPromptService").PromptTriggered, function(prom
 	local token = {}
 	K.tableWait = token
 	K.openTable()
-	task.delay(1, function()
+	task.delay(6, function()
 		if K.tableWait == token then
 			K.tableWait = nil
 			if isOpen and K.TABLE then
@@ -2894,6 +3146,32 @@ connect(localPlayer.CharacterAdded, function()
 	K.holdKey = nil
 end)
 
+task.spawn(function()
+	while gui.Parent do
+		task.wait(1)
+		if isOpen then
+			for i, ui in ipairs(backpackSlots) do
+				K.spoilLook(ui, "bp", bp[i])
+			end
+		end
+		for i, ui in ipairs(hotbarSlots) do
+			K.spoilLook(ui, "hb", hb[i])
+		end
+		local st = CONFIG.Station
+		if st.def then
+			for i = 1, st.size do
+				local ui = st.slots[i]
+				if ui then
+					K.spoilLook(ui, "st", st.items[i])
+				end
+			end
+		end
+	end
+end)
+
+connect(localPlayer:GetAttributeChangedSignal("Sleeping"), function()
+	K.equip(true)
+end)
 remote:FireServer("ready")
 
 refreshSlots()

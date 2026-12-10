@@ -89,9 +89,17 @@ local function furnitureAction(player, action, model)
 		Place:FireClient(player, "Denied", "Too far away")
 		return
 	end
+	if model:GetAttribute("Caught") then
+		Place:FireClient(player, "Denied", "Something is caught in it", d.item)
+		return
+	end
 	local owner = model:GetAttribute("Owner")
 	if owner and owner ~= player.UserId and action == "PickUp" then
-		Place:FireClient(player, "Denied", "That isn't yours to pick up")
+		Place:FireClient(player, "Denied", "That isn't yours to pick up", d.item)
+		return
+	end
+	if action == "PickUp" and ((model:GetAttribute("WaterCups") or 0) > 0 or (model:GetAttribute("Buckets") or 0) > 0) then
+		Place:FireClient(player, "Denied", "Take the water out first", d.item)
 		return
 	end
 	if action == "Break" then
@@ -111,7 +119,7 @@ local function furnitureAction(player, action, model)
 		end)
 	end
 	if not okHolds or holds ~= false then
-		Place:FireClient(player, "Denied", "Take the items out first")
+		Place:FireClient(player, "Denied", "Take the items out first", d.item)
 		return
 	end
 	local api = ServerStorage:FindFirstChild("InventoryApi")
@@ -121,11 +129,14 @@ local function furnitureAction(player, action, model)
 	if ok and given == true then
 		model:Destroy()
 	else
-		Place:FireClient(player, "Denied", "Inventory full")
+		Place:FireClient(player, "Denied", "Inventory full", d.item)
 	end
 end
 
 Remote.OnServerEvent:Connect(function(player, action, kind, cf)
+	if player:GetAttribute("Sleeping") then
+		return
+	end
 	if action == "Break" or action == "PickUp" then
 		furnitureAction(player, action, kind)
 		return
@@ -192,12 +203,20 @@ Remote.OnServerEvent:Connect(function(player, action, kind, cf)
 		model:SetAttribute("Raft", raft:GetAttribute("RaftId"))
 	end
 	model.Parent = deployables
+	if kind == "Bed" or kind == "SleepingMat" then
+		for _, other in ipairs(deployables:GetChildren()) do
+			if other ~= model and other:GetAttribute("RespawnFor") == player.UserId then
+				other:SetAttribute("RespawnFor", nil)
+			end
+		end
+		model:SetAttribute("RespawnFor", player.UserId)
+	end
 	Remote:FireClient(player, "Placed", kind)
 	fxNear("place", model, d.mat)
 end)
 
 Demolish.OnServerEvent:Connect(function(player, model)
-	if typeof(model) ~= "Instance" or model.Parent ~= deployables then
+	if typeof(model) ~= "Instance" or model.Parent ~= deployables or player:GetAttribute("Sleeping") then
 		return
 	end
 	local d = Shared.Defs[model:GetAttribute("Deployable") or ""]
@@ -276,6 +295,55 @@ local function wireGate(gate)
 		busy = false
 	end)
 end
+
+local function wireStand(model)
+	if model:GetAttribute("Deployable") ~= "ArmorStand" or model:GetAttribute("Raft") then
+		return
+	end
+	local torso = model:FindFirstChild("Torso")
+	if not torso or torso:FindFirstChildWhichIsA("ProximityPrompt") then
+		return
+	end
+	local poses = Shared.ArmorPoses
+	local armor = Instance.new("ProximityPrompt")
+	armor.Name = "ArmorPrompt"
+	armor.ActionText = "Take All"
+	armor.HoldDuration = 0
+	armor.MaxActivationDistance = 0
+	armor.RequiresLineOfSight = false
+	armor.Parent = torso
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "PosePrompt"
+	prompt.ActionText = "Change Pose"
+	prompt.KeyboardKeyCode = Enum.KeyCode.F
+	prompt.GamepadKeyCode = Enum.KeyCode.ButtonY
+	prompt.HoldDuration = 0
+	prompt.MaxActivationDistance = 8
+	prompt.RequiresLineOfSight = false
+	local function show()
+		local i = model:GetAttribute("Pose") or 1
+		prompt:SetAttribute("Sub", poses[i][1] .. " (" .. i .. "/" .. #poses .. ")")
+		prompt.ObjectText = poses[i][1]
+	end
+	show()
+	local last = 0
+	prompt.Triggered:Connect(function(player)
+		local now = os.clock()
+		if now - last < 0.3 or not alive(player) then
+			return
+		end
+		last = now
+		model:SetAttribute("Pose", (model:GetAttribute("Pose") or 1) % #poses + 1)
+		show()
+	end)
+	prompt.Parent = torso
+end
+for _, model in deployables:GetChildren() do
+	task.spawn(wireStand, model)
+end
+deployables.ChildAdded:Connect(function(model)
+	task.defer(wireStand, model)
+end)
 
 for _, gate in CollectionService:GetTagged("HighGate") do
 	task.spawn(wireGate, gate)

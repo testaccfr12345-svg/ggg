@@ -11,6 +11,7 @@ local remote = folder:WaitForChild("Remote")
 local HeldItems = ReplicatedStorage:WaitForChild("HeldItems")
 
 local ITEMS = Shared.ITEMS
+local ARMOR_WEAR = 0.5
 local BP, HB = Shared.BACKPACK_SLOTS, Shared.HOTBAR_SLOTS
 
 local SAVE_IN_STUDIO = false
@@ -20,16 +21,76 @@ local INFINITE_IN_STUDIO = true
 local INFINITE_LIVE = true
 local INFINITE_IDS = { "planks", "stone", "leaves", "rope", "fiber", "scrap", "plastic", "nails", "hide", "metal_ore", "metal_ingot" }
 local INFINITE_AMOUNT = 9999
+local SPAWN_WITH = { "hoe" }
 local STORE_NAME = "HorizonInventory_v1"
 local AUTOSAVE_TIME = 120
 local LOCK_STALE = 150
 local RESPAWN_WINDOW = 3
 local STORAGE_RANGE = 14
 local MAX_COUNT = 100000
-local STORAGE_SIZES = { Small = 18, Large = 36 }
+local STORAGE_SIZES = { Small = 18, Large = 36, Vault = 64, Barrel = 46 }
+local CHEST_SOUND = { open = "rbxassetid://86433731275827", close = "rbxassetid://100215186794890" }
+function CHEST_SOUND.lid(st, open)
+	local model = st.model
+	if st.lid == nil then
+		st.lid = false
+		st.lidAngle = 0
+		for _, d in ipairs(model:GetDescendants()) do
+			if d:IsA("BasePart") and string.match(string.lower(d.Name), "lid$") then
+				st.lid = d
+				st.lidRel = model:GetPivot():ToObjectSpace(d.CFrame)
+				st.lidHinge = Vector3.new(0, st.lidRel.Y + d.Size.Y / 2, st.lidRel.Z + d.Size.Z / 2)
+				for _, b in ipairs(model:GetDescendants()) do
+					if b:IsA("BasePart") and string.match(string.lower(b.Name), "body$") then
+						st.lidHinge = Vector3.new(0, math.min(st.lidHinge.Y, model:GetPivot():ToObjectSpace(b.CFrame).Y + b.Size.Y / 2), st.lidHinge.Z)
+					end
+				end
+				break
+			end
+		end
+	end
+	local lid = st.lid
+	if not lid then
+		return
+	end
+	st.lidGoal = open and math.rad(100) or 0
+	if st.lidMoving then
+		return
+	end
+	st.lidMoving = true
+	task.spawn(function()
+		while lid.Parent and st.lidAngle ~= st.lidGoal do
+			local dt = task.wait()
+			local a = st.lidAngle + (st.lidGoal - st.lidAngle) * math.min(1, dt * 12)
+			if math.abs(st.lidGoal - a) < 0.01 then
+				a = st.lidGoal
+			end
+			st.lidAngle = a
+			lid.CFrame = model:GetPivot() * CFrame.new(st.lidHinge) * CFrame.Angles(a, 0, 0) * CFrame.new(-st.lidHinge) * st.lidRel
+		end
+		st.lidMoving = false
+	end)
+end
+function CHEST_SOUND.play(st, which)
+	if not st.model or (st.kind ~= "Small" and st.kind ~= "Large") then
+		return
+	end
+	if st.kind ~= "Barrel" then
+		CHEST_SOUND.lid(st, which == "open" or next(st.viewers) ~= nil)
+	end
+	local part = st.model.PrimaryPart or st.model:FindFirstChildWhichIsA("BasePart", true)
+	if not part then
+		return
+	end
+	local s = Instance.new("Sound")
+	s.SoundId = CHEST_SOUND[which]
+	s.Volume = 0.8
+	s.RollOffMaxDistance = 40
+	s.Parent = part
+	s:Play()
+	game:GetService("Debris"):AddItem(s, 3)
+end
 local LOOT_BAG_TIME = 300
-local BAG_MERGE = 6
-local BAG_MAX = 24
 local function bagInfo(st)
 	if st.kind == "LootBag" and st.model then
 		local list = {}
@@ -82,6 +143,18 @@ end
 
 local function alive(tool)
 	return tool ~= nil and tool.Parent ~= nil
+end
+
+local function freshSpoil(id)
+	local life = ITEMS[id] and ITEMS[id].Spoil
+	return life and os.time() + life or nil
+end
+
+local function spoilMix(e, n, d)
+	local fresh = freshSpoil(e.id)
+	if fresh then
+		e.d = ((e.d or fresh) * e.n + (d or fresh) * n) / (e.n + n)
+	end
 end
 
 local function respawning(p)
@@ -178,8 +251,28 @@ local function held(p)
 	model.Parent = character
 end
 
+local function setWorn(p)
+	local worn = {}
+	for _, slot in ipairs(Shared.WEAR_SLOTS) do
+		if p.worn[slot] then
+			table.insert(worn, p.worn[slot].id)
+		end
+	end
+	p.player:SetAttribute("Worn", table.concat(worn, ","))
+end
+
 local function changed(p)
 	held(p)
+	local arrows = 0
+	for _, list in ipairs({ p.bp, p.hb }) do
+		for _, e in pairs(list) do
+			if e.id == "stone_arrows" then
+				arrows += e.n
+			end
+		end
+	end
+	p.player:SetAttribute("Arrows", arrows)
+	setWorn(p)
 	p.v += 1
 	p.dirty = true
 	if p.sendQueued then
@@ -198,8 +291,27 @@ local function toast(p, id, message)
 	end
 end
 
+local function armorWear(p, lost)
+	local hit = false
+	for _, slot in ipairs(Shared.WEAR_SLOTS) do
+		local e = p.worn[slot]
+		local max = e and ITEMS[e.id].Durability
+		if max then
+			hit = true
+			e.d = math.max((e.d or max) - lost * ARMOR_WEAR, 0)
+			if e.d <= 0 then
+				p.worn[slot] = nil
+				toast(p, e.id, "Broke")
+			end
+		end
+	end
+	if hit then
+		changed(p)
+	end
+end
+
 local function storageData(st)
-	return { id = st.id, kind = st.kind, size = st.size, items = encodeList(st.items, st.size), v = st.v, state = st.state }
+	return { id = st.id, kind = st.kind, size = st.size, items = encodeList(st.items, st.size), v = st.v, state = st.state, title = st.title }
 end
 
 local function pushStorage(st, except)
@@ -218,6 +330,9 @@ local function closeStorage(p, silent)
 	end
 	st.viewers[p.player] = nil
 	p.storage = nil
+	if next(st.viewers) == nil then
+		CHEST_SOUND.play(st, "close")
+	end
 	if not silent and not p.gone then
 		remote:FireClient(p.player, "storage", nil)
 	end
@@ -229,9 +344,37 @@ local function openStorage(p, st)
 	end
 	closeStorage(p, true)
 	p.storage = st
+	local first = next(st.viewers) == nil
 	st.viewers[p.player] = true
+	if first then
+		CHEST_SOUND.play(st, "open")
+	end
 	remote:FireClient(p.player, "storage", storageData(st))
 end
+
+-- (chests near a player: their contents are sent ahead (again whenever they change), so that screen can open the
+-- chest the moment E is pressed instead of waiting for the server - moves are still checked here against st.v)
+local PEEK_RANGE = 18
+task.spawn(function()
+	while true do
+		task.wait(0.5)
+		for player, p in pairs(data) do
+			local root = p.loaded and not p.gone and player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+			if root then
+				p.peeked = p.peeked or {}
+				for _, st in pairs(storages) do
+					if st.model and STORAGE_SIZES[st.kind] and p.peeked[st.id] ~= st.v then
+						local part = st.model.PrimaryPart or st.model:FindFirstChildWhichIsA("BasePart", true)
+						if part and (part.Position - root.Position).Magnitude < PEEK_RANGE then
+							p.peeked[st.id] = st.v
+							remote:FireClient(player, "peek", storageData(st), st.model)
+						end
+					end
+				end
+			end
+		end
+	end
+end)
 
 local function inRange(p, st)
 	if not st.model then
@@ -311,11 +454,46 @@ local function addItem(p, id, amount, d, back)
 	if not def then
 		return false
 	end
+	local cap = def.Stack
+	if cap and not (def.Tool or def.Durability or def.Wear) then
+		local room = 0
+		for _, area in ipairs({ { p.bp, BP }, { p.hb, HB } }) do
+			for i = 1, area[2] do
+				local e = area[1][i]
+				room += e and (e.id == id and math.max(0, cap - e.n) or 0) or cap
+			end
+		end
+		if room < amount then
+			return false
+		end
+		for _, area in ipairs({ { p.bp, BP }, { p.hb, HB } }) do
+			for i = 1, area[2] do
+				local e = area[1][i]
+				if amount > 0 and e and e.id == id and e.n < cap then
+					local put = math.min(amount, cap - e.n)
+					spoilMix(e, put, d)
+					e.n += put
+					amount -= put
+				end
+			end
+		end
+		for _, area in ipairs(back and { { p.bp, BP }, { p.hb, HB } } or { { p.hb, HB }, { p.bp, BP } }) do
+			for i = 1, area[2] do
+				if amount > 0 and not area[1][i] then
+					local put = math.min(amount, cap)
+					area[1][i] = { id = id, n = put, d = d or freshSpoil(id) }
+					amount -= put
+				end
+			end
+		end
+		return true
+	end
 	if not (def.Tool or def.Durability or def.Wear) then
 		for _, area in ipairs({ { p.bp, BP }, { p.hb, HB } }) do
 			for i = 1, area[2] do
 				local e = area[1][i]
 				if e and e.id == id then
+					spoilMix(e, amount, d)
 					e.n += amount
 					return true
 				end
@@ -325,7 +503,7 @@ local function addItem(p, id, amount, d, back)
 	for _, area in ipairs(back and { { p.bp, BP }, { p.hb, HB } } or { { p.hb, HB }, { p.bp, BP } }) do
 		for i = 1, area[2] do
 			if not area[1][i] then
-				area[1][i] = { id = id, n = amount, d = d }
+				area[1][i] = { id = id, n = amount, d = d or freshSpoil(id) }
 				return true
 			end
 		end
@@ -484,7 +662,7 @@ local function takeFromOwner(tool, newOwner)
 end
 
 local function foreignTool(p, tool, spawnBatch)
-	if p.gone or not tool:IsA("Tool") then
+	if p.gone or not tool:IsA("Tool") or not tool.Parent then
 		return
 	end
 	if tool:GetAttribute("InvOwner") == p.player.UserId and findEntryByTool(p, tool) then
@@ -720,6 +898,17 @@ local function setupPlayer(player)
 		watchContainer(p, character)
 		local humanoid = character:WaitForChild("Humanoid", 10)
 		if humanoid then
+			local lastHealth, lastMax, maxAt = humanoid.Health, humanoid.MaxHealth, 0
+			humanoid.HealthChanged:Connect(function(health)
+				if humanoid.MaxHealth ~= lastMax then
+					lastMax, maxAt = humanoid.MaxHealth, os.clock()
+				end
+				local lost = lastHealth - health
+				lastHealth = health
+				if lost > 0 and health > 0 and os.clock() - maxAt > 0.2 and not p.gone then
+					armorWear(p, lost)
+				end
+			end)
 			humanoid.Died:Connect(function()
 				p.respawnUntil = math.huge
 				closeStorage(p)
@@ -731,6 +920,13 @@ local function setupPlayer(player)
 		task.delay(RESPAWN_WINDOW + 0.1, function()
 			if p.gone or player.Character ~= character then
 				return
+			end
+			if p.loaded then
+				for _, id in ipairs(SPAWN_WITH) do
+					if countOf(p, id) == 0 then
+						addItem(p, id, 1, nil, true)
+					end
+				end
 			end
 			p.fresh = false
 			ensureTools(p)
@@ -770,6 +966,11 @@ local function setupPlayer(player)
 		for _, id in ipairs(INFINITE_IDS) do
 			if INFINITE[id] then
 				addItem(p, id, math.max(INFINITE_AMOUNT - countOf(p, id), 0), nil, true)
+			end
+		end
+		for _, id in ipairs(SPAWN_WITH) do
+			if countOf(p, id) == 0 then
+				addItem(p, id, 1, nil, true)
 			end
 		end
 		p.loaded = true
@@ -860,6 +1061,7 @@ local function submit(p, payload)
 				table.insert(oldUnique[e.id], { e = e, area = areaName, k = k, used = false })
 			else
 				oldTotals[e.id] = (oldTotals[e.id] or 0) + e.n
+				oldTotals[e.id .. "#max"] = math.max(oldTotals[e.id .. "#max"] or 0, e.n)
 			end
 		end
 	end
@@ -890,6 +1092,9 @@ local function submit(p, payload)
 				end
 				table.insert(pendingUnique, { e = e, area = areaName, k = k })
 			else
+				if def.Stack and e.n > def.Stack and e.n > (oldTotals[e.id .. "#max"] or 0) then
+					return false
+				end
 				newTotals[e.id] = (newTotals[e.id] or 0) + e.n
 			end
 		end
@@ -901,7 +1106,10 @@ local function submit(p, payload)
 	if withStorage and st.kind ~= "LootBag" then
 		for k, e in pairs(newSt) do
 			local old = st.items[k]
-			if e.n > Shared.STACK_MAX and not isUnique(p, e.id) and not (old and old.id == e.id and e.n <= old.n) then
+			if e.n > (st.cap or Shared.STACK_MAX) and not isUnique(p, e.id) and not (old and old.id == e.id and e.n <= old.n) then
+				return false
+			end
+			if st.only and (k == st.slot) ~= (e.id == st.only) and not (old and old.id == e.id) then
 				return false
 			end
 		end
@@ -957,6 +1165,71 @@ local function submit(p, payload)
 		end
 	end
 
+	local spoilLeft, spoilMixed = {}, {}
+	do
+		local now = os.time()
+		local pool = {}
+		for _, side in ipairs({ { "bp", p.bp }, { "hb", p.hb }, { "st", withStorage and st.items or {} } }) do
+			for k, e in pairs(side[2]) do
+				local life = ITEMS[e.id] and ITEMS[e.id].Spoil
+				if life then
+					pool[e.id] = pool[e.id] or {}
+					table.insert(pool[e.id], { n = e.n, d = e.d or now + life, a = side[1], k = k })
+				end
+			end
+		end
+		local wants = {}
+		for _, side in ipairs({ { "bp", newBp }, { "hb", newHb }, { "st", newSt or {} } }) do
+			for k, e in pairs(side[2]) do
+				if pool[e.id] then
+					local w = { e = e, a = side[1], got = 0, sum = 0, from = 0 }
+					for _, b in ipairs(pool[e.id]) do
+						if b.a == w.a and b.k == k and b.n > 0 then
+							local take = math.min(b.n, e.n)
+							b.n -= take
+							w.got += take
+							w.sum += take * b.d
+							w.from += 1
+						end
+					end
+					table.insert(wants, w)
+				end
+			end
+		end
+		for _, w in ipairs(wants) do
+			local list = pool[w.e.id]
+			table.sort(list, function(x, y)
+				return x.d < y.d
+			end)
+			for _, b in ipairs(list) do
+				if w.got >= w.e.n then
+					break
+				end
+				if b.n > 0 then
+					local take = math.min(b.n, w.e.n - w.got)
+					b.n -= take
+					w.got += take
+					w.sum += take * b.d
+					w.from += 1
+				end
+			end
+			w.e.d = w.got > 0 and w.sum / w.got or nil
+			if w.from > 1 then
+				spoilMixed[w.a] = true
+			end
+		end
+		for id, list in pairs(pool) do
+			local n, sum = 0, 0
+			for _, b in ipairs(list) do
+				n += b.n
+				sum += b.n * b.d
+			end
+			if n > 0 then
+				spoilLeft[id] = sum / n
+			end
+		end
+	end
+
 	local keepTools = {}
 	for _, item in ipairs(pendingUnique) do
 		local old = item.match.e
@@ -976,7 +1249,22 @@ local function submit(p, payload)
 		end
 	end
 
+	local feed = {}
+	for _, side in ipairs({ { -1, p.bp, p.hb, p.worn }, { 1, newBp, newHb, newWorn } }) do
+		for k = 2, 4 do
+			for _, e in pairs(side[k]) do
+				feed[e.id] = (feed[e.id] or 0) + e.n * side[1]
+			end
+		end
+	end
+	for id, n in pairs(feed) do
+		if n == 0 then
+			feed[id] = nil
+		end
+	end
+	p.feed = next(feed) and feed or nil
 	p.bp, p.hb, p.worn = newBp, newHb, newWorn
+	setWorn(p)
 	p.v += 1
 	p.dirty = true
 	if withStorage then
@@ -994,6 +1282,7 @@ local function submit(p, payload)
 		end
 		st.items = newSt
 		if not same then
+			st.by = p.player
 			st.v += 1
 			pushStorage(st, p)
 			bagInfo(st)
@@ -1010,8 +1299,8 @@ local function submit(p, payload)
 		local lost = {}
 		for id, n in pairs(oldTotals) do
 			local left = n - (newTotals[id] or 0)
-			if left > 0 then
-				table.insert(lost, { id = id, n = left })
+			if left > 0 and ITEMS[id] then
+				table.insert(lost, { id = id, n = left, d = spoilLeft[id] })
 			end
 		end
 		for _, list in pairs(oldUnique) do
@@ -1022,10 +1311,16 @@ local function submit(p, payload)
 			end
 		end
 		if #lost > 0 and dropBag then
-			task.spawn(dropBag, p, lost, payload.aim)
+			task.spawn(dropBag, p, lost, payload.aim, payload.from)
 		end
 	end
 	ensureTools(p)
+	if spoilMixed.st and withStorage then
+		remote:FireClient(p.player, "storage", storageData(st))
+	end
+	if spoilMixed.bp or spoilMixed.hb then
+		task.defer(sendState, p)
+	end
 	return true
 end
 
@@ -1038,7 +1333,9 @@ local function sendAck(p)
 			end
 		end
 	end
-	remote:FireClient(p.player, "ack", { v = p.v, refs = refs })
+	local feed = p.feed
+	p.feed = nil
+	remote:FireClient(p.player, "ack", { v = p.v, refs = refs, feed = feed })
 end
 
 local function reserved(p)
@@ -1243,7 +1540,7 @@ local function setupWorldStorage(model)
 	model:SetAttribute("StorageId", st.id)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Open"
-	prompt.ObjectText = kind == "Large" and "Large Storage" or "Small Storage"
+	prompt.ObjectText = kind == "Vault" and "Vault" or kind == "Barrel" and "Storage Barrel" or kind == "Large" and "Large Storage" or "Small Storage"
 	prompt.HoldDuration = 0
 	prompt.MaxActivationDistance = 10
 	prompt.RequiresLineOfSight = false
@@ -1274,6 +1571,8 @@ local throwParams = RaycastParams.new()
 throwParams.FilterType = Enum.RaycastFilterType.Exclude
 throwParams.RespectCanCollide = true
 local THROW_RANGE = 9
+local BAG_MERGE = 6
+local BAG_MAX = 48
 
 local function loosen(bag, part, throw, ghost)
 	for _, d in ipairs(bag:GetDescendants()) do
@@ -1307,8 +1606,8 @@ local function loosen(bag, part, throw, ghost)
 	end
 end
 
-function spawnBag(position, list, dropper, throw)
-	local template = folder:FindFirstChild("LootBag")
+function spawnBag(position, list, dropper, throw, box)
+	local template = folder:FindFirstChild(box and "LootBox" or "LootBag")
 	if not template or #list == 0 then
 		return
 	end
@@ -1328,13 +1627,14 @@ function spawnBag(position, list, dropper, throw)
 		return
 	end
 	bagCount += 1
-	local st = { id = "b:" .. bagCount, kind = "LootBag", size = #items, items = items, v = 0, viewers = {}, model = bag, accept = {}, dropper = dropper }
+	local st = { id = "b:" .. bagCount, kind = "LootBag", size = #items, items = items, v = 0, viewers = {}, model = bag, accept = {}, dropper = dropper, title = box and "Loot Box" or nil }
 	storages[st.id] = st
+	bag:SetAttribute("LootName", st.title)
 	bagInfo(st)
 	bag:SetAttribute("StorageId", st.id)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Open"
-	prompt.ObjectText = "Loot Bag"
+	prompt.ObjectText = box and "Loot Box" or "Loot Bag"
 	prompt.HoldDuration = 0
 	prompt.MaxActivationDistance = 10
 	prompt.RequiresLineOfSight = false
@@ -1349,6 +1649,7 @@ function spawnBag(position, list, dropper, throw)
 	loosen(bag, part, throw)
 	watchGone(st)
 	st.expires = os.clock() + LOOT_BAG_TIME
+	bag:SetAttribute("Expires", workspace:GetServerTimeNow() + LOOT_BAG_TIME)
 	task.spawn(function()
 		while st.model and os.clock() < st.expires do
 			task.wait(st.expires - os.clock())
@@ -1359,7 +1660,7 @@ function spawnBag(position, list, dropper, throw)
 	end)
 end
 
-function dropBag(p, list, aim)
+function dropBag(p, list, aim, origin)
 	local character = p.player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	if not root then
@@ -1371,24 +1672,38 @@ function dropBag(p, list, aim)
 		aim = look
 	end
 	aim = aim.Unit
+	local flat = aim * Vector3.new(1, 0, 1)
+	look = flat.Magnitude > 0.1 and flat.Unit or look
 	throwParams.FilterDescendantsInstances = { character }
-	local eye = root.Position + Vector3.new(0, 1.5, 0)
+	local base = root.Position
+	if typeof(origin) == "Vector3" and origin == origin and Vector3.new(origin.X - base.X, 0, origin.Z - base.Z).Magnitude < 10 and math.abs(origin.Y - base.Y) < 6 and not workspace:Raycast(base, origin - base, throwParams) then
+		base = origin
+	end
+	local vel = root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
+	vel = vel.Magnitude > 30 and vel.Unit * 30 or vel
+	local lag = vel * math.clamp(p.player:GetNetworkPing() * 2, 0, 0.35)
+	if workspace:Raycast(base, lag, throwParams) then
+		lag = Vector3.zero
+	end
+	local eye = base + Vector3.new(0, 1.5, 0)
 	local hit = workspace:Raycast(eye, aim * THROW_RANGE, throwParams)
 	local to = hit and hit.Position + hit.Normal * 0.6 or eye + aim * THROW_RANGE
-	if Vector3.new(to.X - eye.X, 0, to.Z - eye.Z).Magnitude < 2.5 then
-		local near = workspace:Raycast(eye, look * 2.5, throwParams)
-		to = near and near.Position - look * 0.6 or eye + look * 2.5
+	local short = 3 + vel.Magnitude * 0.25 - (to - (eye + lag + vel * 0.4)):Dot(look)
+	if short > 0 then
+		to += look * short
+		local wall = workspace:Raycast(eye, to - eye, throwParams)
+		to = wall and wall.Position - (to - eye).Unit * 0.6 or to
 	end
 	local ground = workspace:Raycast(to + Vector3.new(0, 1, 0), Vector3.new(0, -60, 0), throwParams)
 	to = (ground and ground.Position or to) + Vector3.new(0, 0.8, 0)
-	local hand = root.Position + Vector3.new(0, 1, 0)
+	local hand = base + lag + Vector3.new(0, 1, 0)
 	local block = workspace:Raycast(hand, look * 1.4, throwParams)
 	local from = block and block.Position - look * 0.5 or hand + look * 1.4
 	local t = math.clamp(0.25 + (to - from).Magnitude * 0.02, 0.3, 0.45)
 	local throw = { from = from, vel = (to - from) / t + Vector3.new(0, workspace.Gravity * t / 2, 0), to = to, t = t, player = p.player }
 	local best, bestD = nil, BAG_MERGE
 	for _, st in pairs(storages) do
-		if st.kind == "LootBag" and st.model and next(st.viewers) == nil and st.size + #list <= BAG_MAX then
+		if st.kind == "LootBag" and not st.title and st.model and next(st.viewers) == nil and st.size < BAG_MAX then
 			local pos = (st.model:GetBoundingBox()).Position
 			local dist = Vector3.new(pos.X - to.X, 0, pos.Z - to.Z).Magnitude
 			if dist <= bestD and math.abs(pos.Y - to.Y) < 4 then
@@ -1399,12 +1714,32 @@ function dropBag(p, list, aim)
 	if best then
 		local st = best
 		for _, e in ipairs(list) do
-			st.size += 1
-			st.items[st.size] = { id = e.id, n = e.n, d = e.d }
+			local def = ITEMS[e.id]
+			local same = nil
+			if def and not (def.Tool or def.Durability or def.Wear) then
+				for i = 1, st.size do
+					if st.items[i] and st.items[i].id == e.id then
+						same = st.items[i]
+						break
+					end
+				end
+			end
+			if same then
+				spoilMix(same, e.n, e.d)
+				same.n += e.n
+			else
+				local i = 1
+				while st.items[i] do
+					i += 1
+				end
+				st.items[i] = { id = e.id, n = e.n, d = e.d }
+				st.size = math.max(st.size, i)
+			end
 		end
 		st.v += 1
 		bagInfo(st)
 		st.expires = os.clock() + LOOT_BAG_TIME
+		st.model:SetAttribute("Expires", workspace:GetServerTimeNow() + LOOT_BAG_TIME)
 		local at = (st.model:GetBoundingBox()).Position
 		t = math.clamp(0.25 + (at - from).Magnitude * 0.02, 0.3, 0.45)
 		throw = { from = from, vel = (at - from) / t + Vector3.new(0, workspace.Gravity * t / 2, 0), to = at, t = t, player = p.player }
@@ -1458,12 +1793,66 @@ function dropOnDeath(p, character)
 		return
 	end
 	changed(p)
-	spawnBag(root.Position, list)
+	spawnBag(root.Position, list, nil, nil, true)
+end
+
+local standArmor = {}
+
+local function useStand(player, model, only)
+	local p = data[player]
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not p or p.gone or not p.loaded or respawning(p) or not root or (root.Position - model:GetPivot().Position).Magnitude > 14 then
+		return false
+	end
+	local a = standArmor[model]
+	if not a then
+		a = {}
+		standArmor[model] = a
+		model.Destroying:Connect(function()
+			local list = {}
+			for _, slot in ipairs(Shared.WEAR_SLOTS) do
+				if a[slot] then
+					table.insert(list, a[slot])
+				end
+			end
+			table.clear(a)
+			spawnBag(model:GetPivot().Position, list)
+		end)
+	end
+	local e = p.holdSlot and p.hb[p.holdSlot]
+	local wear = e and ITEMS[e.id] and ITEMS[e.id].Wear
+	if wear and character:GetAttribute("HeldItem") == e.id then
+		p.hb[p.holdSlot] = a[wear]
+		a[wear] = e
+	elseif next(a) then
+		for _, slot in ipairs(Shared.WEAR_SLOTS) do
+			local x = a[slot]
+			if x and (only == nil or only == slot) then
+				if not addItem(p, x.id, 1, x.d) then
+					toast(p, x.id, "Backpack is full")
+					break
+				end
+				a[slot] = nil
+			end
+		end
+	else
+		return false
+	end
+	local worn = {}
+	for _, slot in ipairs(Shared.WEAR_SLOTS) do
+		if a[slot] then
+			table.insert(worn, a[slot].id)
+		end
+	end
+	model:SetAttribute("Worn", table.concat(worn, ","))
+	changed(p)
+	return true
 end
 
 local stationApi = Instance.new("BindableFunction")
 stationApi.Name = "StationApi"
-stationApi.OnInvoke = function(command, a, b, c, d)
+stationApi.OnInvoke = function(command, a, b, c, d, e)
 	if command == "add" then
 		if typeof(a) ~= "Instance" or not a:IsA("Model") or type(b) ~= "string" or type(c) ~= "number" then
 			return nil
@@ -1476,12 +1865,15 @@ stationApi.OnInvoke = function(command, a, b, c, d)
 				accept[id] = true
 			end
 		end
-		local st = { id = "w:" .. worldCount, kind = b, size = c, items = {}, v = 0, viewers = {}, model = a, accept = accept }
+		local st = { id = "w:" .. worldCount, kind = b, size = c, items = {}, v = 0, viewers = {}, model = a, accept = accept, cap = type(e) == "table" and e.cap or nil, slot = type(e) == "table" and e.slot or nil, only = type(e) == "table" and e.only or nil }
 		storages[st.id] = st
 		watchGone(st)
 		return st.id
 	end
 	if command == "holds" then
+		if standArmor[a] and next(standArmor[a]) then
+			return true
+		end
 		for _, s in pairs(storages) do
 			if s.model == a and next(s.items) then
 				return true
@@ -1526,6 +1918,8 @@ stationApi.OnInvoke = function(command, a, b, c, d)
 			end
 		end
 		return true
+	elseif command == "by" then
+		return st.by and st.by.Parent and st.by or nil
 	elseif command == "viewers" then
 		local n = 0
 		for _ in pairs(st.viewers) do
@@ -1558,6 +1952,18 @@ api.OnInvoke = function(command, player, id, amount)
 	if command == "count" then
 		return countOf(p, id)
 	end
+	if command == "swap" then
+		local to = type(amount) == "string" and ITEMS[amount]
+		local tool = player.Character and player.Character:FindFirstChildOfClass("Tool")
+		local e = tool and findEntryByTool(p, tool)
+		if not (to and to.Tool and e and e.id == id) then
+			return false
+		end
+		e.id = amount
+		tool.Name = to.Tool
+		changed(p)
+		return true
+	end
 	amount = tonumber(amount)
 	if not amount or amount % 1 ~= 0 or amount < 1 or amount > MAX_COUNT then
 		return false
@@ -1572,13 +1978,17 @@ api.OnInvoke = function(command, player, id, amount)
 		end
 		changed(p)
 		return true
-	elseif command == "give" then
+	elseif command == "give" or command == "giveOrBag" then
 		if addItem(p, id, amount) then
 			ensureTools(p)
 			changed(p)
 			return true
 		end
 		toast(p, id, "Backpack is full")
+		local root = command == "giveOrBag" and player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if root then
+			spawnBag(root.Position, { { id = id, n = amount } })
+		end
 		return false
 	end
 	return false
@@ -1605,6 +2015,11 @@ remote.OnServerEvent:Connect(function(player, command, a, b)
 			if p.storage then
 				remote:FireClient(player, "storage", storageData(p.storage))
 			end
+		end
+	elseif command == "stand" then
+		local deployables = workspace:FindFirstChild("Deployables")
+		if typeof(a) == "Instance" and deployables and a.Parent == deployables and a:GetAttribute("Deployable") == "ArmorStand" and not a:GetAttribute("Raft") and (b == nil or WEARABLE[b] == true) then
+			useStand(player, a, b)
 		end
 	elseif command == "hold" then
 		p.holdSlot = type(a) == "number" and a >= 1 and a <= HB and a % 1 == 0 and a or nil
@@ -1688,6 +2103,51 @@ RunService.Heartbeat:Connect(function(dt)
 		for _, p in pairs(data) do
 			if p.storage and not inRange(p, p.storage) then
 				closeStorage(p)
+			end
+		end
+	end
+end)
+
+task.spawn(function()
+	local last = os.clock()
+	while true do
+		task.wait(1)
+		local now, dt = os.time(), os.clock() - last
+		last = os.clock()
+		local function rot(list, slow)
+			local hit = false
+			for _, e in pairs(list) do
+				local life = ITEMS[e.id] and ITEMS[e.id].Spoil
+				if life then
+					if not e.d then
+						e.d = now + life
+						hit = true
+					elseif slow then
+						e.d += dt * (1 - 1 / slow)
+					end
+					if e.d <= now then
+						e.id = "spoiled_food"
+						e.d = nil
+						hit = true
+					end
+				end
+			end
+			return hit
+		end
+		for _, p in pairs(data) do
+			if p.loaded and not p.gone then
+				local a = rot(p.bp)
+				local b = rot(p.hb)
+				if a or b then
+					changed(p)
+				end
+			end
+		end
+		for _, st in pairs(storages) do
+			if rot(st.items, Shared.PRESERVE[st.kind]) then
+				st.v += 1
+				pushStorage(st)
+				bagInfo(st)
 			end
 		end
 	end

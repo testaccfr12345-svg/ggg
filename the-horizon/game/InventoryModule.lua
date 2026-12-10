@@ -673,7 +673,8 @@ function Motion:toast(id, message)
 	local playerGui = game:GetService("Players").LocalPlayer:FindFirstChildOfClass("PlayerGui")
 	local death = playerGui and playerGui:FindFirstChild("HorizonDeath")
 	local notifyEvent = death and death:FindFirstChild("Notify")
-	if notifyEvent and type(message) == "string" then
+	local UserInputService = game:GetService("UserInputService")
+	if notifyEvent and type(message) == "string" and UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then
 		notifyEvent:Fire(message)
 		return
 	end
@@ -724,7 +725,13 @@ function Motion:toast(id, message)
 	parts.label.Text = message
 	local sc = self.getScale()
 	parts.scale.Scale = sc
-	self.toastFrame.Position = UDim2.new(0.5, 0, 0, 18 * sc)
+	local top = 18 * sc
+	local lookGui = playerGui and playerGui:FindFirstChild("HorizonLookInfo")
+	local lookBox = lookGui and lookGui:FindFirstChild("LookInfo")
+	if lookBox and lookBox.Visible then
+		top = math.max(top, lookBox.AbsolutePosition.Y + lookBox.AbsoluteSize.Y + 8 * sc - self.layer.AbsolutePosition.Y)
+	end
+	self.toastFrame.Position = UDim2.new(0.5, 0, 0, top)
 	self.toastFrame.Visible = true
 	parts.token += 1
 	local token = parts.token
@@ -1131,13 +1138,46 @@ function Motion:attachPC(api)
 		if not canPut(area, i, cursor.id) then
 			return
 		end
+		local cap = ITEMS[cursor.id].Stack or math.huge
+		local st = area == "st" and motion.st.def
+		if st and st.Cap and not (ITEMS[cursor.id].Tool or ITEMS[cursor.id].Durability or ITEMS[cursor.id].Wear) then
+			cap = math.min(cap, st.Cap)
+			if button == "left" and (not entry or entry.id == cursor.id) then
+				for j = 0, motion.st.size do
+					local k = j == 0 and i or j
+					if cursor and not list[k] and canPut(area, k, cursor.id) then
+						local put = math.min(cap, cursor.n)
+						list[k] = { id = cursor.id, n = put, d = cursor.d }
+						moved(area, k, put)
+						setCursor(cursor.id, cursor.n - put, cursor.d)
+					end
+				end
+				return
+			end
+			if button == "left" and cursor.n > cap then
+				return
+			end
+		end
 		if button == "left" then
+			if entry and entry.id == cursor.id and not (ITEMS[cursor.id].Tool or ITEMS[cursor.id].Durability or ITEMS[cursor.id].Wear) then
+				local put = math.min(cursor.n, cap - entry.n)
+				if put <= 0 then
+					return
+				end
+				moved(area, i, put)
+				entry.n += put
+				setCursor(cursor.id, cursor.n - put, cursor.d)
+				return
+			end
+			if not entry and cursor.n > cap then
+				moved(area, i, cap)
+				list[i] = { id = cursor.id, n = cap, d = cursor.d }
+				setCursor(cursor.id, cursor.n - cap, cursor.d)
+				return
+			end
 			moved(area, i, cursor.n)
 			if not entry then
 				list[i] = cursor
-				setCursor(nil)
-			elseif entry.id == cursor.id and not (ITEMS[cursor.id].Tool or ITEMS[cursor.id].Durability or ITEMS[cursor.id].Wear) then
-				entry.n += cursor.n
 				setCursor(nil)
 			else
 				list[i] = cursor
@@ -1147,13 +1187,13 @@ function Motion:attachPC(api)
 		else
 			if not entry then
 				list[i] = { id = cursor.id, n = 1, d = cursor.d }
-			elseif entry.id == cursor.id and not (ITEMS[cursor.id].Tool or ITEMS[cursor.id].Durability or ITEMS[cursor.id].Wear) then
+			elseif entry.id == cursor.id and not (ITEMS[cursor.id].Tool or ITEMS[cursor.id].Durability or ITEMS[cursor.id].Wear) and entry.n < cap then
 				entry.n += 1
 			else
 				return
 			end
 			moved(area, i, 1)
-			setCursor(cursor.id, cursor.n - 1)
+			setCursor(cursor.id, cursor.n - 1, cursor.d)
 		end
 	end
 
@@ -1183,13 +1223,16 @@ function Motion:attachPC(api)
 					break
 				end
 				local entry = list[i]
-				if entry then
-					entry.n += per
-				else
-					list[i] = { id = cursor.id, n = per, d = cursor.d }
+				local put = math.min(per, math.min(ITEMS[cursor.id].Stack or math.huge, s.area == "st" and motion.st.def and motion.st.def.Cap or math.huge) - (entry and entry.n or 0))
+				if put > 0 then
+					if entry then
+						entry.n += put
+					else
+						list[i] = { id = cursor.id, n = put, d = cursor.d }
+					end
+					moved(s.area, i, put)
+					left -= put
 				end
-				moved(s.area, i, per)
-				left -= per
 			end
 			setCursor(cursor.id, left)
 		end
@@ -1223,15 +1266,16 @@ function Motion:attachPC(api)
 				return true
 			end
 			if not worn then
-				api.worn[slotName] = { id = cursor.id, n = 1 }
+				api.worn[slotName] = { id = cursor.id, n = 1, d = cursor.d }
 				setCursor(cursor.id, cursor.n - 1)
 			elseif cursor.n == 1 then
-				api.worn[slotName] = { id = cursor.id, n = 1 }
-				setCursor(worn.id, worn.n)
+				api.worn[slotName] = { id = cursor.id, n = 1, d = cursor.d }
+				setCursor(worn.id, worn.n, worn.d)
 			end
 		elseif worn then
 			api.worn[slotName] = nil
-			setCursor(worn.id, worn.n)
+			setCursor(worn.id, worn.n, worn.d)
+			pc.eqDrag = slotName
 		end
 		api.changed()
 		return true
@@ -1254,8 +1298,12 @@ function Motion:attachPC(api)
 		if target.equip then
 			return equipClick(target.equip, shift)
 		end
-		if target.area == "hb" then
-			return cursor ~= nil or button == "right"
+		if target.area == "hb" and not cursor then
+			if shift and button == "left" then
+				api.toBackpack(target.i)
+				return true
+			end
+			return button == "right"
 		end
 		local area = target.area
 		local list = api.list(area)
@@ -1303,7 +1351,7 @@ function Motion:attachPC(api)
 		end
 		local list = api.list(area)
 		local entry = list[i]
-		if area == "hb" or cursor or not entry then
+		if cursor or not entry then
 			return true
 		end
 		updateMouse()
@@ -1338,13 +1386,13 @@ function Motion:attachPC(api)
 			setCursor(nil)
 			;(api.dropped or api.changed)()
 		elseif input.UserInputType == Enum.UserInputType.MouseButton2 then
-			setCursor(cursor.id, cursor.n - 1)
+			setCursor(cursor.id, cursor.n - 1, cursor.d)
 			;(api.dropped or api.changed)()
 		end
 	end)
 
 	UserInputService.InputBegan:Connect(function(input, processed)
-		if input.KeyCode ~= Enum.KeyCode.Q or not api.isOpen() or cursor or UserInputService:GetFocusedTextBox() then
+		if input.KeyCode ~= (require(game:GetService("ReplicatedStorage"):WaitForChild("HorizonSettings")).bind("Throw") or Enum.KeyCode.Q) or not api.isOpen() or cursor or UserInputService:GetFocusedTextBox() then
 			return
 		end
 		updateMouse()
@@ -1364,6 +1412,22 @@ function Motion:attachPC(api)
 			list[target.i] = nil
 		end
 		;(api.dropped or api.changed)()
+	end)
+
+	UserInputService.InputEnded:Connect(function(input)
+		if not pc.eqDrag or input.UserInputType ~= Enum.UserInputType.MouseButton1 then
+			return
+		end
+		pc.eqDrag = nil
+		if not cursor or not api.isOpen() then
+			return
+		end
+		updateMouse()
+		local target = hoverTarget()
+		if target and target.area then
+			placeOne(target.area, target.i, "left")
+			api.changed()
+		end
 	end)
 
 	UserInputService.InputEnded:Connect(function(input)
@@ -1394,11 +1458,11 @@ function Motion:attachPC(api)
 				if cursor and ITEMS[cursor.id].Wear == target.equip then
 					key = "eq" .. target.equip
 				end
-			elseif target.area and target.area ~= "hb" and (not cursor or canPut(target.area, target.i, cursor.id)) then
+			elseif target.area and (not cursor or canPut(target.area, target.i, cursor.id)) then
 				key = target.area .. target.i
 			end
 		end
-		api.setHover(key)
+		api.setHover(key, cursor and cursor.id)
 		if spread and cursor and target and target.area == spread.area and not spread.set[target.i] then
 			local entry = api.list(spread.area)[target.i]
 			if (not entry or entry.id == cursor.id) and #spread.slots < cursor.n and canPut(spread.area, target.i, cursor.id) then
@@ -1853,8 +1917,9 @@ function Motion:station(d)
 		end
 		for rank, i in ipairs(shown) do
 			local ui = slotFor(i)
-			local column = (rank - 1) % 6
-			local row = math.floor((rank - 1) / 6)
+			local reserved = def.Reserved and def.Reserved.Slot == i
+			local column = reserved and 5 or (rank - 1) % (def.Columns or 6)
+			local row = reserved and 0 or math.floor((rank - 1) / (def.Columns or 6))
 			ui.Holder.Position = UDim2.new(column / 6, 20 - column * 16 / 3, 0, row * (side + 8))
 			ui.Holder.Size = UDim2.new(1 / 6, -40 / 3, 0, side)
 			ui.Holder.Visible = true
@@ -1886,6 +1951,8 @@ function Motion:station(d)
 		end
 		S.def = def
 		S.size = def.Size or 0
+		S.full = S.full or S.cap
+		S.cap = def.Cap or S.full
 		S.items = decode(def.Items)
 		sent = signature()
 		S.lastTap = nil
@@ -1967,7 +2034,7 @@ function Motion:station(d)
 					d.give(e.id, extra)
 				end
 			end
-		elseif S.def.Put ~= "none" then
+		elseif S.def.Put ~= "none" and not S.def.Cap then
 			for i = 1, S.size do
 				local e = S.items[i]
 				if e and e.n > S.cap and not (ITEMS[e.id].Tool or ITEMS[e.id].Durability or ITEMS[e.id].Wear) then
@@ -2004,6 +2071,9 @@ function Motion:station(d)
 			return false
 		end
 		if type(def.Put) == "table" and not def.Put[id] then
+			return false
+		end
+		if def.Reserved and (index == def.Reserved.Slot) ~= (id == def.Reserved.Id) then
 			return false
 		end
 		return true
@@ -2045,7 +2115,7 @@ function Motion:station(d)
 		if toArea == "st" and S.def.Put == "none" then
 			return false
 		end
-		if toArea == "st" and not S.def.Wear and not S.canPut(1, id) then
+		if toArea == "st" and not S.def.Wear and not S.canPut(S.def.Reserved and S.def.Reserved.Id == id and S.def.Reserved.Slot or 1, id) then
 			if not instant and S.def.Refuse then
 				motion:toast(id, S.def.Refuse)
 			end
@@ -2086,45 +2156,51 @@ function Motion:station(d)
 			return true
 		end
 		local moved = false
-		local cap = (toArea == "st" and not (ITEMS[id].Tool or ITEMS[id].Durability or ITEMS[id].Wear)) and S.cap or math.huge
-		if not (ITEMS[id].Tool or ITEMS[id].Durability or ITEMS[id].Wear) then
-			for i = 1, toSize do
-				local target = toList[i]
-				if target and target.id == id and target.n < cap and (toArea ~= "st" or S.canPut(i, id)) then
-					local dst = d.slotUi(toArea, i)
-					if not instant then
-						dst.FrozenCount = dst.FrozenCount or dst.Count.Text
-					end
-					local put = math.min(entry.n, cap - target.n)
-					target.n += put
-					entry.n -= put
-					if instant then
-						dst.FrozenCount = nil
-					else
-						d.flyInto(id, fromAbs, dst, dst.Icon.Image, false, false)
-					end
-					S.moved(area, index, toArea, i, put)
-					moved = true
-					if entry.n <= 0 then
-						break
+		local cap = math.min((toArea == "st" and not (ITEMS[id].Tool or ITEMS[id].Durability or ITEMS[id].Wear)) and S.cap or math.huge, ITEMS[id].Stack or math.huge)
+		for _, toArea in ipairs(area == "st" and (ITEMS[id].Wear and { "bp", "hb" } or { "hb", "bp" }) or { toArea }) do
+			local toList, toSize = d.list(toArea), d.size(toArea)
+			if entry.n > 0 and not (ITEMS[id].Tool or ITEMS[id].Durability or ITEMS[id].Wear) then
+				for i = 1, toSize do
+					local target = toList[i]
+					if target and target.id == id and target.n < cap and (toArea ~= "st" or S.canPut(i, id)) then
+						local dst = d.slotUi(toArea, i)
+						if not instant then
+							dst.FrozenCount = dst.FrozenCount or dst.Count.Text
+						end
+						local put = math.min(entry.n, cap - target.n)
+						target.n += put
+						entry.n -= put
+						if instant then
+							dst.FrozenCount = nil
+						else
+							d.flyInto(id, fromAbs, dst, dst.Icon.Image, false, false)
+						end
+						S.moved(area, index, toArea, i, put)
+						moved = true
+						if entry.n <= 0 then
+							break
+						end
 					end
 				end
 			end
 		end
-		if entry.n > 0 then
-			for i = 1, toSize do
-				if not toList[i] and (toArea ~= "st" or S.canPut(i, id)) then
-					local put = math.min(entry.n, cap)
-					toList[i] = { id = id, n = put, d = entry.d }
-					entry.n -= put
-					if not instant then
-						local dst = d.slotUi(toArea, i)
-						d.flyInto(id, fromAbs, dst, dst.Icon.Image, true, false)
-					end
-					S.moved(area, index, toArea, i, put)
-					moved = true
-					if entry.n <= 0 then
-						break
+		for _, toArea in ipairs(area == "st" and (ITEMS[id].Wear and { "bp", "hb" } or { "hb", "bp" }) or { toArea }) do
+			local toList, toSize = d.list(toArea), d.size(toArea)
+			if entry.n > 0 then
+				for i = 1, toSize do
+					if not toList[i] and (toArea ~= "st" or S.canPut(i, id)) then
+						local put = math.min(entry.n, cap)
+						toList[i] = { id = id, n = put, d = entry.d }
+						entry.n -= put
+						if not instant then
+							local dst = d.slotUi(toArea, i)
+							d.flyInto(id, fromAbs, dst, dst.Icon.Image, true, false)
+						end
+						S.moved(area, index, toArea, i, put)
+						moved = true
+						if entry.n <= 0 then
+							break
+						end
 					end
 				end
 			end

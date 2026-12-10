@@ -375,7 +375,7 @@ end
 
 local function updateHammer(root)
 	local _, _, res = aim(player.Character)
-	local m = res and pieceOf(res.Instance)
+	local m = res and not (player.Character and player.Character:GetAttribute("Trapped")) and pieceOf(res.Instance)
 	if m and m.Parent == deployables then
 		local id = m:GetAttribute("Deployable") or ""
 		local dd = DeployDefs[id]
@@ -444,6 +444,9 @@ end
 -- 0.42 clip time at 1.25x), so its dust and sound come with the hit.)
 local HIT_DELAY = 0.42 / 1.25
 local function swing()
+	if player:GetAttribute("Sleeping") then
+		return false
+	end
 	local fn = ReplicatedStorage:FindFirstChild("BuildHammerSwing")
 	if not fn then
 		-- (no view model script: a plain cooldown)
@@ -602,7 +605,7 @@ if player.Character then
 	task.spawn(hookDeath, player.Character)
 end
 
-Place.OnClientEvent:Connect(function(kind, info)
+Place.OnClientEvent:Connect(function(kind, info, id)
 	if kind == "Placed" or kind == "Denied" then
 		local now = os.clock()
 		while pending[1] and now - pending[1].t > PREDICT_TIME * 2 do
@@ -620,7 +623,14 @@ Place.OnClientEvent:Connect(function(kind, info)
 		end
 	end
 	if kind == "Denied" and typeof(info) == "string" then
-		flash(info, true)
+		local inv = player:FindFirstChildOfClass("PlayerGui") and player.PlayerGui:FindFirstChild("HorizonInventoryUI")
+		local toast = inv and inv:FindFirstChild("ShowToast")
+		if toast then
+			flash(info)
+			toast:Fire(type(id) == "string" and id or nil, info)
+		else
+			flash(info, true)
+		end
 	end
 end)
 
@@ -773,7 +783,7 @@ Bridge.destroy = function(model)
 end
 
 Bridge.pickup = function(model)
-	if mode == "hammer" and model and model == hammerPiece and model.Parent == deployables then
+	if mode == "hammer" and model and model == hammerPiece and model.Parent == deployables and not player:GetAttribute("Sleeping") then
 		DeployFolder.Deploy:FireServer("PickUp", model)
 	end
 end

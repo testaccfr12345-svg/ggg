@@ -405,6 +405,14 @@ local function startBlink()
 	lookStrip.Visible = false
 end
 
+function LOOT.title(data)
+	local name = '<font color="#E9B949">' .. tostring(data.Name)
+	if type(data.Expires) ~= "number" then
+		return name .. "</font>"
+	end
+	return name .. ":</font> " .. formatTime(data.Expires - workspace:GetServerTimeNow())
+end
+
 local function applyLook(data)
 	local old = lookState.Data
 	local fresh = not lookState.Shown or not old or old.Name ~= data.Name
@@ -417,10 +425,19 @@ local function applyLook(data)
 	lookState.SetAt = os.clock()
 	LOOT.grid.Visible = data.Loot ~= nil
 	if data.Loot then
-		lookLine1.Text = '<font color="#E9B949">' .. tostring(data.Name) .. "</font>"
+		lookLine1.Text = LOOT.title(data)
 		lookLine2.Visible = false
 		LOOT.set(data.Loot)
-		sizeLookBox(tostring(data.Name))
+		sizeLookBox(tostring(data.Name) .. (type(data.Expires) == "number" and ": 0:00" or ""))
+		setStrip(false, fresh)
+		return
+	end
+	if data.Crop then
+		local ripe = data.Stage >= data.Stages
+		lookLine1.Text = '<font color="#E9B949">' .. tostring(data.Name) .. ":</font> " .. data.Grow .. "%"
+		lookLine2.Visible = true
+		lookLine2.Text = ripe and "Ready to harvest" or data.Dry and "Needs water" or "Growing"
+		sizeLookBox(tostring(data.Name) .. ": " .. data.Grow .. "%")
 		setStrip(false, fresh)
 		return
 	end
@@ -486,6 +503,9 @@ end
 
 RunService.RenderStepped:Connect(function()
 	local data = lookState.Data
+	if lookState.Shown and data and data.Loot and data.Expires then
+		lookLine1.Text = LOOT.title(data)
+	end
 	if not (lookState.Shown and data and data.IsRefining) then
 		return
 	end
@@ -520,12 +540,16 @@ local LOOK_TARGETS = {
 local LOOK_RANGE = 14
 local BuildCosts = require(ReplicatedStorage:WaitForChild("Building"):WaitForChild("Costs"))
 local DeployShared = require(ReplicatedStorage:WaitForChild("Deployables"):WaitForChild("Shared"))
+local FarmShared = require(ReplicatedStorage:WaitForChild("Farming"):WaitForChild("Shared"))
 local HIT_RESET = 5
 local hitsSeen = setmetatable({}, { __mode = "k" })
 
 local function gameTarget(object)
 	if not object:IsA("Model") then
 		return nil
+	end
+	if object:GetAttribute("Crop") and object:GetAttribute("Stage") then
+		return "crop"
 	end
 	if type(object:GetAttribute("Loot")) == "string" then
 		return "loot"
@@ -541,8 +565,12 @@ local function gameTarget(object)
 end
 
 local function gameLookData(target, kind)
+	if kind == "crop" then
+		local d = FarmShared.CROPS[target:GetAttribute("Crop")]
+		return { Name = d and d.name or "Plant", Crop = true, Stage = tonumber(target:GetAttribute("Stage")) or 1, Stages = d and #d.stages or 1, Grow = tonumber(target:GetAttribute("Grow")) or 0, Dry = target:GetAttribute("Dry") == true, Health = 0, MaxHealth = 0, IsRefining = false, RefineTimeLeft = 0, RefineTotalTime = 0 }
+	end
 	if kind == "loot" then
-		return { Name = "Loot Bag", Loot = target:GetAttribute("Loot"), Health = 0, MaxHealth = 0, IsRefining = false, RefineTimeLeft = 0, RefineTotalTime = 0 }
+		return { Name = target:GetAttribute("LootName") or "Loot Bag", Loot = target:GetAttribute("Loot"), Expires = target:GetAttribute("Expires"), Health = 0, MaxHealth = 0, IsRefining = false, RefineTimeLeft = 0, RefineTotalTime = 0 }
 	end
 	if kind == "piece" then
 		local name, stone, structure = BuildCosts.uiName(target:GetAttribute("Piece"))
@@ -588,7 +616,7 @@ local OUTLINE = {
 function OUTLINE.pick(model, isOwn)
 	local tool = player.Character and player.Character:FindFirstChildOfClass("Tool")
 	local kind = tool and tool.Name == "Hammer" and model and gameTarget(model)
-	if kind and kind ~= "loot" then
+	if kind and kind ~= "loot" and kind ~= "crop" then
 		return kind == "piece" and OUTLINE.Piece or OUTLINE.Furniture
 	end
 	return isOwn and OUTLINE.Own or OUTLINE.Other
@@ -762,6 +790,10 @@ local function IsOwnTarget(target)
 	if own ~= nil then
 		return own == true
 	end
+	if gameTarget(target) == "crop" then
+		local plot = target.Parent and target.Parent.Parent
+		return plot ~= nil and plot:GetAttribute("Owner") == player.UserId
+	end
 	if gameTarget(target) then
 		return target:GetAttribute("Owner") == player.UserId
 	end
@@ -820,16 +852,41 @@ local crosshairGui = new("ScreenGui", {
 }, playerGui)
 local CROSS_SHEET = "rbxassetid://123785513666688"
 local CROSS_YELLOW = Color3.fromRGB(233, 185, 73)
-local dot = new("ImageLabel", {
-	Name = "Dot",
-	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.fromScale(0.5, 0.5),
-	Size = UDim2.fromOffset(8, 8),
-	BackgroundTransparency = 1,
-	Image = CROSS_SHEET,
-	ImageRectSize = Vector2.new(128, 128),
-	ImageRectOffset = Vector2.new(0, 0),
-}, crosshairGui)
+local MOBILE = (function()
+	local UIS = game:GetService("UserInputService")
+	local ok, pref = pcall(function()
+		return UIS.PreferredInput
+	end)
+	if ok and pref then
+		return pref == Enum.PreferredInput.Touch
+	end
+	return UIS.TouchEnabled and not UIS.KeyboardEnabled
+end)()
+local dot
+if MOBILE then
+	dot = new("ImageLabel", {
+		Name = "Dot",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(8, 8),
+		BackgroundTransparency = 1,
+		Image = CROSS_SHEET,
+		ImageRectSize = Vector2.new(128, 128),
+		ImageRectOffset = Vector2.new(0, 0),
+	}, crosshairGui)
+else
+	dot = new("Frame", {
+		Name = "Dot",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(5, 5),
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		BackgroundTransparency = 0.1,
+		BorderSizePixel = 0,
+	}, crosshairGui)
+	new("UICorner", { CornerRadius = UDim.new(1, 0) }, dot)
+	new("UIStroke", { Color = Color3.new(0, 0, 0), Thickness = 1, Transparency = 0.5 }, dot)
+end
 local penRing = new("ImageLabel", {
 	Name = "PromptRing",
 	AnchorPoint = Vector2.new(0.5, 0.5),
@@ -878,6 +935,10 @@ local function menuOpen()
 end
 RunService.RenderStepped:Connect(function(dt)
 	local bowCrosshair = playerGui:FindFirstChild("BowCrosshair")
+	if not MOBILE then
+		dot.Visible = not (bowCrosshair and bowCrosshair.Enabled) and not game:GetService("UserInputService").MouseIconEnabled
+		return
+	end
 	dot.Visible = not (bowCrosshair and bowCrosshair.Enabled) and not menuOpen()
 	local promptOn = dot.Visible and player:GetAttribute("PromptAim") == true
 	ringP = promptOn and math.min(1, ringP + dt / 0.1) or math.max(0, ringP - dt / 0.08)
@@ -901,8 +962,26 @@ local function findLookTarget()
 	local ray = camera:ViewportPointToRay(camera.ViewportSize.X / 2, camera.ViewportSize.Y / 2)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { player.Character }
+	local skip = { player.Character }
+	local farms = workspace:FindFirstChild("Farms")
+	for _, plot in ipairs(farms and farms:GetChildren() or {}) do
+		local bounds = plot:FindFirstChild("PlotBounds")
+		if bounds then
+			table.insert(skip, bounds)
+		end
+	end
+	params.FilterDescendantsInstances = skip
 	local result = workspace:Raycast(ray.Origin, ray.Direction * LOOK_RANGE, params)
+	if farms and game:GetService("PhysicsService"):IsCollisionGroupRegistered("CropLook") then
+		params.FilterType = Enum.RaycastFilterType.Include
+		params.FilterDescendantsInstances = { farms }
+		params.CollisionGroup = "CropLook"
+		local plant = workspace:Raycast(ray.Origin, ray.Direction * (result and result.Distance or LOOK_RANGE), params)
+		local model = plant and plant.Instance:FindFirstAncestorOfClass("Model")
+		if model and model:GetAttribute("Crop") and plant.Position.Y >= (model:GetAttribute("Ground") or -math.huge) then
+			return model
+		end
+	end
 	local current = result and result.Instance
 	while current and current ~= workspace do
 		if LOOK_TARGETS[current.Name] or gameTarget(current) then
@@ -949,7 +1028,7 @@ RunService.RenderStepped:Connect(function()
 		return
 	end
 	lookCheckAt = now
-	local target = findLookTarget()
+	local target = not (player.Character and player.Character:GetAttribute("Trapped")) and findLookTarget() or nil
 	if target and target ~= lookTarget then
 		if target ~= lookCandidate then
 			lookCandidate = target
@@ -980,7 +1059,7 @@ RunService.RenderStepped:Connect(function()
 		end
 		local data = lookData(target)
 		local old = lookState.Data
-		if not old or old.Loot ~= data.Loot or old.Health ~= data.Health or old.MaxHealth ~= data.MaxHealth or old.Fuel ~= data.Fuel or old.IsRefining ~= data.IsRefining or old.RefineTotalTime ~= data.RefineTotalTime then
+		if not old or old.Loot ~= data.Loot or old.Expires ~= data.Expires or old.Health ~= data.Health or old.MaxHealth ~= data.MaxHealth or old.Fuel ~= data.Fuel or old.IsRefining ~= data.IsRefining or old.RefineTotalTime ~= data.RefineTotalTime or old.Stage ~= data.Stage or old.Grow ~= data.Grow or old.Dry ~= data.Dry then
 			UpdateLookInfo(data)
 		end
 	end

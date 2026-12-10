@@ -1030,8 +1030,8 @@ local function openMenu(ft, still)
 	local hasBed = player:GetAttribute("HasBed") == true
 	local c = player:GetAttribute("DeathCause")
 	cause.Text = type(c) == "string" and c ~= "" and c or "Killed by a Tiger"
-	respawnL.Text = hasBed and "Respawn at bed" or "Respawn"
-	tipText.Text = hasBed and "Sleep in a different bed to move your respawn point." or "Make a bed to set your respawn point."
+	respawnL.Text = hasBed and (player:GetAttribute("RespawnKind") == "SleepingMat" and "Respawn at mat" or "Respawn at bed") or "Respawn"
+	tipText.Text = hasBed and "Sleep in a different bed to move your respawn point." or "Make a bed or sleeping mat to set your respawn point."
 	lobbyBg.Visible = true
 	TweenService:Create(lobbyBg, TweenInfo.new(ft, QUAD, OUT), { ImageTransparency = 0, BackgroundTransparency = 0 }):Play()
 	TweenService:Create(lobbyShade, TweenInfo.new(ft, QUAD, OUT), { BackgroundTransparency = 0.65 }):Play()

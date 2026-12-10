@@ -143,7 +143,7 @@ end
 local function compute(root)
 	local camera = Workspace.CurrentCamera
 	aimParams.FilterDescendantsInstances = { player.Character, fx }
-	local mouse = camera.ViewportSize / 2
+	local mouse = (UserInputService.TouchEnabled and not UserInputService.MouseEnabled) and camera.ViewportSize / 2 or UserInputService:GetMouseLocation()
 	local ray = camera:ViewportPointToRay(mouse.X, mouse.Y)
 	local hit = Workspace:Raycast(ray.Origin, ray.Direction.Unit * 160, aimParams)
 	if not hit then
@@ -176,6 +176,7 @@ local function equip(t)
 	tool, kind = t, t:GetAttribute("Deployable")
 	turn = 0
 	makeGhost(kind)
+	Bridge.deployTool = true
 	if Bridge.toolPrompt then
 		Bridge.toolPrompt(Shared.Defs[kind].name)
 	end
@@ -186,6 +187,7 @@ local function unequip(t)
 		return
 	end
 	tool, kind, turning = nil, nil, false
+	Bridge.deployTool = false
 	clearGhost()
 	restoreHud()
 	if Bridge.toolPrompt then
@@ -206,7 +208,7 @@ local function hook(t)
 		unequip(t)
 	end)
 	t.Activated:Connect(function()
-		if tool ~= t or not target then
+		if tool ~= t or not target or player:GetAttribute("Sleeping") then
 			return
 		end
 		if ok then
@@ -317,6 +319,8 @@ end
 Bridge.deployRotate = function()
 	if viaHammer then
 		turn += math.rad(45)
+	elseif tool and kind then
+		turn += (Shared.Defs[kind] and not Shared.Defs[kind].ends) and math.pi / 2 or math.rad(45)
 	end
 end
 

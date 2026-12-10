@@ -35,6 +35,7 @@ local HelmFeel = require(ReplicatedStorage:WaitForChild("HelmFeel"))
 local CrossbowPose = require(ReplicatedStorage:WaitForChild("CrossbowPose"))
 -- (the fishing rod: posed every frame - ReplicatedStorage.FishingRodPose, 2026-12-01)
 local FishingRodPose = require(ReplicatedStorage:WaitForChild("FishingRodPose"))
+local BucketPose = require(ReplicatedStorage:WaitForChild("BucketPose"))
 -- (the tools as everyone sees them - the user's own third-person animations (the axe's idle + swing) played on the
 -- character: ReplicatedStorage.Tool3P, 2026-12-02)
 local Tool3P = require(ReplicatedStorage:WaitForChild("Tool3P"))
@@ -94,6 +95,7 @@ local MODES = {
 	-- (the fishing rod - 2026-12-01: posed by FishingRodPose; FishingClient casts and reels)
 	FishingRodAnim1 = { idle = "idle", rod = true },
 	TorchHoldAnim1 = { idle = "held", torch = true },
+	BucketHoldAnim1 = { idle = "held", bucket = true },
 }
 -- (the Iron Sword - 2026-11-27: the stone one's view model with the iron blade in it - the same swings and combo)
 MODES.IronSwordSwingAnim1 = MODES.SwordSwingAnim1
@@ -957,81 +959,14 @@ end
 function FISTS:FindFirstChild()
 	return nil
 end
-local padInput = { GuiService = game:GetService("GuiService"), settings = require(ReplicatedStorage:WaitForChild("HorizonSettings")) }
-function padInput.preferred()
-	local ok, pad = pcall(function()
-		return UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
-	end)
-	if ok then
-		return pad
-	end
-	return UserInputService.GamepadEnabled and not UserInputService.KeyboardEnabled and not UserInputService.TouchEnabled
-end
-function padInput.free()
-	return padInput.GuiService.SelectedObject == nil
-end
 UserInputService.InputBegan:Connect(function(input, processed)
-	if processed or UserInputService:GetFocusedTextBox() then
-		return
-	end
-	if input.UserInputType ~= Enum.UserInputType.MouseButton1 and not (input.KeyCode == Enum.KeyCode.ButtonR2 and padInput.settings.padBind("Attack") == Enum.KeyCode.ButtonR2 and padInput.free()) then
+	if processed or input.UserInputType ~= Enum.UserInputType.MouseButton1 or UserInputService:GetFocusedTextBox() then
 		return
 	end
 	if current and current.tool == FISTS and not current.heldId then
 		fistClick:Fire()
 	end
 end)
-do
-	local ContextActionService = game:GetService("ContextActionService")
-	local function attack(_, state)
-		if state == Enum.UserInputState.Begin then
-			if not padInput.free() or UserInputService:GetFocusedTextBox() then
-				return Enum.ContextActionResult.Pass
-			end
-			padInput.attackDown = true
-			local tool = player.Character and player.Character:FindFirstChildOfClass("Tool")
-			if tool then
-				padInput.attackTool = tool
-				pcall(function()
-					tool:Activate()
-				end)
-			elseif current and current.tool == FISTS and not current.heldId then
-				fistClick:Fire()
-			end
-			return Enum.ContextActionResult.Sink
-		elseif state == Enum.UserInputState.Change then
-			return Enum.ContextActionResult.Pass
-		end
-		return padInput.release() and Enum.ContextActionResult.Sink or Enum.ContextActionResult.Pass
-	end
-	function padInput.release()
-		local down, tool = padInput.attackDown, padInput.attackTool
-		padInput.attackDown, padInput.attackTool = nil, nil
-		if tool then
-			pcall(function()
-				tool:Deactivate()
-			end)
-		end
-		return down
-	end
-	local function apply()
-		ContextActionService:UnbindAction("HorizonPadAttack")
-		padInput.release()
-		local key = padInput.settings.padBind("Attack")
-		if key and key ~= Enum.KeyCode.ButtonR2 then
-			ContextActionService:BindActionAtPriority("HorizonPadAttack", attack, false, Enum.ContextActionPriority.High.Value, key)
-		end
-	end
-	padInput.settings.Changed:Connect(function(name)
-		if name == "padbinds" then
-			apply()
-			if current and current.throw then
-				current.throw.held = false
-			end
-		end
-	end)
-	apply()
-end
 
 -- ---- the throw (Q with the spear - user 2026-11-26; studied from javelin / spear throwing: the arm drawn back with the
 -- spear over the shoulder, its point on the target, the other arm out in front; then the arm whips through - most of
@@ -1144,7 +1079,7 @@ throwRay.FilterType = Enum.RaycastFilterType.Exclude
 function THROW.aim(head, camera)
 	local firstPerson = (camera.CFrame.Position - head.Position).Magnitude < 1.5
 	-- (2026-12-04, user: "center the cursor for the mobile players in middle so the cursor cant move") a phone / tablet (touch, no mouse): the middle of the screen, like first person
-	local screen = (firstPerson or (UserInputService.TouchEnabled and not UserInputService.MouseEnabled) or padInput.preferred()) and camera.ViewportSize / 2 or UserInputService:GetMouseLocation()
+	local screen = (firstPerson or (UserInputService.TouchEnabled and not UserInputService.MouseEnabled)) and camera.ViewportSize / 2 or UserInputService:GetMouseLocation()
 	local ray = camera:ViewportPointToRay(screen.X, screen.Y)
 	throwRay.FilterDescendantsInstances = { player.Character, camera, workspace:FindFirstChild("BowFx"),
 		workspace:FindFirstChild("StuckArrows"), workspace:FindFirstChild("ThrownSpears") }
@@ -1292,11 +1227,7 @@ function THROW.step(vm, dt)
 end
 -- Q: draw back (tap: it flies as soon as it's back; hold: it waits until you let go)
 UserInputService.InputBegan:Connect(function(input, processed)
-	local padAim = input.KeyCode == padInput.settings.padBind("Aim") and padInput.free()
-	if (processed and not padAim) or UserInputService:GetFocusedTextBox() then
-		return
-	end
-	if input.KeyCode ~= Spear.KEY and not padAim then
+	if input.KeyCode ~= Spear.KEY or processed or UserInputService:GetFocusedTextBox() then
 		return
 	end
 	local vm = current
@@ -1304,7 +1235,7 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		return
 	end
 	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-	if not humanoid or humanoid.Health <= 0 then
+	if not humanoid or humanoid.Health <= 0 or player:GetAttribute("Sleeping") then
 		return
 	end
 	vm.busy = true
@@ -1318,7 +1249,7 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	THROW.sound(vm, THROW.RUSTLE, THROW.RUSTLE[3], (0.95 + math.random() * 0.1) * spearState.speed())
 end)
 UserInputService.InputEnded:Connect(function(input)
-	if (input.KeyCode == Spear.KEY or input.KeyCode == padInput.settings.padBind("Aim")) and current and current.throw then
+	if input.KeyCode == Spear.KEY and current and current.throw then
 		current.throw.held = false
 	end
 end)
@@ -1433,31 +1364,59 @@ local function equip(tool)
 		end)
 		local long = dims[order[1]]
 		local upright = heldTemplate:GetAttribute("Upright")
+		local holdUp, holdFront = heldTemplate:GetAttribute("HoldUp"), heldTemplate:GetAttribute("HoldFront")
 		local thin = not upright and long >= 3 * dims[order[2]]
 		local toCam = Vector3.new(-0.49, 0.55, -0.68)
 		local len = upright and 0.62 or thin and math.clamp(0.5 + 0.7 * long, 0.75, 1.7) or math.clamp(0.35 + 0.75 * long, 0.6, 1.15) * (dims[order[3]] > long * 0.5 and 0.85 or 1)
-		local scale = len / long
+		local scale = len / long * (holdUp and 0.82 or 1) * (heldTemplate:GetAttribute("InFist") or 1)
 		local aL = upright and ax[2] or ax[order[1]]
 		local aS = upright and ax[3] or ax[order[3]]
 		local ld = (upright and Vector3.new(0, 0, -1) + toCam * 0.4 or Vector3.new(0.8, -0.6, thin and -0.1 or 0)).Unit
 		local face = upright and Vector3.new(-1, 0, 0) or Vector3.new(0, 0, -1)
 		local fn = (face - ld * face:Dot(ld)).Unit
 		local turn = CFrame.fromMatrix(Vector3.zero, ld, fn:Cross(ld), fn) * CFrame.fromMatrix(Vector3.zero, aL, aS:Cross(aL), aS):Inverse()
+		local camUp, camBack = Vector3.new(-0.106, -0.59, -0.8).Unit, Vector3.new(-0.029, 0.807, -0.59)
+		if holdUp then
+			camBack = (camBack - camUp * camBack:Dot(camUp)).Unit
+			local front = CFrame.fromAxisAngle(camUp, math.rad(25)):VectorToWorldSpace(camBack)
+			turn = CFrame.fromMatrix(Vector3.zero, camUp, front, camUp:Cross(front)) * CFrame.fromMatrix(Vector3.zero, holdUp, holdFront, holdUp:Cross(holdFront)):Inverse()
+		end
+		local gloved = 0
+		local armorFolder = player.Character and player.Character:FindFirstChild("Armor")
+		for _, d in ipairs(armorFolder and armorFolder:GetDescendants() or {}) do
+			local o = d:GetAttribute("Offset")
+			if d:GetAttribute("Limb") == heldArm.Name and typeof(o) == "CFrame" and o.Y < 0 then
+				gloved = 0.1
+			end
+		end
 		local spot
 		if upright then
-			spot = Vector3.new(-0.02, -1.95, -0.33) + ld * (dims[2] * scale / 2) - turn:VectorToWorldSpace(rel.Position * scale)
+			spot = Vector3.new(-0.32, -1.95, -0.33 - gloved) + ld * (dims[2] * scale / 2) - turn:VectorToWorldSpace(rel.Position * scale)
 		else
 			local lo, hi = Vector3.one * 1e9, -Vector3.one * 1e9
+			local top, near, far = -1e9, 1e9, -1e9
 			for _, d in ipairs(item:GetDescendants()) do
 				if d:IsA("BasePart") and d ~= grip and d.Transparency < 1 then
 					local r = grip.CFrame:ToObjectSpace(d.CFrame)
 					for c = 0, 7 do
 						local p = turn:VectorToWorldSpace(r:PointToWorldSpace(d.Size * Vector3.new(c % 2 * 2 - 1, c // 2 % 2 * 2 - 1, c // 4 * 2 - 1) / 2) * scale)
 						lo, hi = lo:Min(p), hi:Max(p)
+						top = math.max(top, p:Dot(camUp))
+						near, far = math.min(near, p:Dot(camBack)), math.max(far, p:Dot(camBack))
 					end
 				end
 			end
-			spot = Vector3.new(-(lo.X + hi.X) / 2, (thin and -2.05 or -1.95) - (lo.Y + hi.Y) / 2, -0.35 - hi.Z)
+			spot = Vector3.new(-0.3 - (lo.X + hi.X) / 2, (thin and -2.05 or -1.95) - (lo.Y + hi.Y) / 2, -0.35 - gloved - hi.Z)
+			if holdUp then
+				local x = -0.23 - hi.X
+				local u = Vector3.new(0, -2.2, -0.35):Dot(camUp) + 0.05 - top - camUp.X * x
+				local b = Vector3.new(0, -1.95, 0):Dot(camBack) - (near + far) / 2 - camBack.X * x
+				local det = camUp.Y * camBack.Z - camUp.Z * camBack.Y
+				spot = Vector3.new(x, (u * camBack.Z - camUp.Z * b) / det, (camUp.Y * b - u * camBack.Y) / det)
+			end
+			if heldTemplate:GetAttribute("InFist") then
+				spot = Vector3.new(-0.08, -1.96, -0.37) - (lo + hi) / 2
+			end
 		end
 		for _, d in ipairs(item:GetDescendants()) do
 			if d:IsA("WeldConstraint") then
@@ -1520,6 +1479,7 @@ local function equip(tool)
 		tool = tool,
 		shirt = player.Character and player.Character:FindFirstChildOfClass("Shirt"),
 		colors = player.Character and player.Character:FindFirstChildOfClass("BodyColors"),
+		armor = player.Character and player.Character:GetAttribute("ArmorSet") or "",
 		model = model,
 		root = root,
 		rootToPivot = root.CFrame:ToObjectSpace(model:GetPivot()),
@@ -1561,6 +1521,12 @@ local function equip(tool)
 	end
 	-- (the arms: the player's skin colour and shirt, Look.ARM thick - the bow sets its own thickness, BOW W)
 	Look.dress(model, player.Character, not mode.posed and Look.ARM or nil)
+	for _, piece in ipairs(model:GetChildren()) do
+		if piece:GetAttribute("VMArmor") then
+			shown[piece] = piece.Transparency
+			piece.LocalTransparencyModifier = 1
+		end
+	end
 	-- (drawn small and close: never into the ground / walls / bodies - ViewModelLook.shrink / present)
 	current.rig = Look.shrink(model, root, Look.VM_SCALE)
 	current.raise = 0
@@ -1572,6 +1538,9 @@ local function equip(tool)
 	-- (the fishing rod: its own poses - FishingRodPose)
 	if mode.rod then
 		current.rod = FishingRodPose.setup(current)
+	end
+	if mode.bucket then
+		current.bucket = BucketPose.setup(current)
 	end
 	-- (the bow's own poses - BOW: it starts at rest)
 	if mode.posed and current.nock then
@@ -1644,16 +1613,23 @@ local function equip(tool)
 	table.insert(vm.connections, tool.Activated:Connect(function()
 		-- (third person: the sword still swings - nothing hit in third person before, 2026-11-30)
 		-- (and the fists - their own third-person punches: Tool3P, 2026-12-03)
-		if current ~= vm or (not visible and vm.tool ~= FISTS and not ((vm.mode.blade or vm.mode.spear) and THIRD_PERSON_SWORDS[vm.tool:GetAttribute("ViewModel")])) then
+		if current ~= vm or player:GetAttribute("Sleeping") or (not visible and vm.tool ~= FISTS and not ((vm.mode.blade or vm.mode.spear) and THIRD_PERSON_SWORDS[vm.tool:GetAttribute("ViewModel")])) then
 			return
 		end
-		if vm.mode.grapple or vm.mode.rod or vm.mode.torch then
+		if vm.mode.grapple or vm.mode.rod or vm.mode.torch or vm.mode.bucket then
 			return -- (GrappleClient shoots / reels; FishingClient casts / reels)
 		end
 		-- (swimming: only the spear - user 2026-12-03, "spear only" in the water: no fists, no other tool)
 		if not vm.mode.spear then
 			local swimHum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 			if swimHum and swimHum:GetState() == Enum.HumanoidStateType.Swimming then
+				return
+			end
+		end
+		if vm.tool == FISTS then
+			local seatHum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+			local seat = seatHum and seatHum.SeatPart
+			if seat and (seat:IsA("VehicleSeat") or seat.Name == "Helm" or seat.Name == "PaddleSeat") then
 				return
 			end
 		end
@@ -1840,6 +1816,13 @@ local function equip(tool)
 					local tg = spearTarget(look, 5, tpHead and tpHead.Position or nil)
 					if tg and tg.npcModel then
 						npcStrike(ev, "punch", look, tg, nil, vm)
+						return
+					end
+					if tg and tg.model then
+						local at = CFrame.lookAt(tg.pos, tg.pos + look)
+						local boneRel = tg.bone.TransformedWorldCFrame:ToObjectSpace(at)
+						ev:FireServer("punch", look, tg.model, tg.body, tg.body.CFrame, tg.bone.Name, boneRel, tg.body.CFrame:ToObjectSpace(at))
+						animalShown("punch", tg, boneRel, vm)
 						return
 					end
 					ev:FireServer("punch", look)
@@ -2110,6 +2093,7 @@ local function step(dt)
 		-- (dressed again when the shirt / colours turn up after it was made)
 		local stale = current and current.tool == want and (current.shirt ~= character:FindFirstChildOfClass("Shirt")
 			or current.colors ~= character:FindFirstChildOfClass("BodyColors")
+			or current.armor ~= (character:GetAttribute("ArmorSet") or "")
 			or current.heldId ~= (want == FISTS and heldItemId(character) or nil)) and not current.busy
 		if not current or current.tool ~= want or stale then
 			equip(want)
@@ -2128,14 +2112,14 @@ local function step(dt)
 	-- isn't enough)
 	local firstPerson = camera and head and ((camera.CFrame.Position - camera.Focus.Position).Magnitude < 1
 		or (camera.CFrame.Position - head.Position).Magnitude < 1)
-	local show = firstPerson and humanoid and humanoid.Health > 0 and camera.CameraSubject == humanoid
+	local show = firstPerson and humanoid and humanoid.Health > 0 and camera.CameraSubject == humanoid and not player:GetAttribute("Sleeping")
 	if vm.model.Parent ~= camera and camera then
 		vm.model.Parent = camera
 	end
 
 	-- the animation
 	-- (the bow is always built - BOW; the pack's idle clip made the arms sweep through the view when blended)
-	local clip = not vm.bow and not vm.xbow and not vm.rod and vm.clip
+	local clip = not vm.bow and not vm.xbow and not vm.rod and not vm.bucket and vm.clip
 	if vm.bow then
 		bowStep(vm, dt)
 	end
@@ -2144,6 +2128,9 @@ local function step(dt)
 	end
 	if vm.rod then
 		FishingRodPose.step(vm, dt, shared.Fishing, visible, camera)
+	end
+	if vm.bucket then
+		BucketPose.step(vm, dt, shared.Bucket, visible, vm.tool:GetAttribute("Bucket"))
 	end
 	if clip then
 		vm.t += dt * (vm.clipSpeed or 1)

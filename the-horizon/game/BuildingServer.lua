@@ -1434,7 +1434,7 @@ local function onSailingRaft(raft, fn, at) -- (at: where the build is, moored fr
 end
 
 local function hammerTarget(player, model)
-	if typeof(model) ~= "Instance" or model.Parent ~= buildings or not consume(player) then
+	if typeof(model) ~= "Instance" or model.Parent ~= buildings or player:GetAttribute("Sleeping") or not consume(player) then
 		return nil
 	end
 	local e = reg.entries[model]
@@ -1465,7 +1465,7 @@ local function hammerTarget(player, model)
 end
 
 Place.OnServerEvent:Connect(function(player, id, socket, rot, free, raft)
-	if typeof(id) ~= "string" or typeof(socket) ~= "CFrame" or typeof(rot) ~= "number" or typeof(free) ~= "boolean" then
+	if typeof(id) ~= "string" or typeof(socket) ~= "CFrame" or typeof(rot) ~= "number" or typeof(free) ~= "boolean" or player:GetAttribute("Sleeping") then
 		return
 	end
 	-- (on a raft that sails: socket in the frame it moored in - 2026-12-04)

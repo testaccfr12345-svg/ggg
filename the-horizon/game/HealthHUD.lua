@@ -410,7 +410,8 @@ local function bindHealth(humanoid, instant)
 	local function update()
 		local maxHealth = humanoid.MaxHealth
 		local health = math.max(0, humanoid.Health)
-		show("Health", maxHealth > 0 and health / maxHealth * 100 or 0, health, false)
+		local percent = maxHealth > 0 and health / maxHealth * 100 or 0
+		show("Health", percent, percent, false)
 	end
 	table.insert(healthConnections, humanoid.HealthChanged:Connect(update))
 	table.insert(healthConnections, humanoid:GetPropertyChangedSignal("MaxHealth"):Connect(update))

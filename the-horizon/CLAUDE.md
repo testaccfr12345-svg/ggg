@@ -533,3 +533,9 @@ All UI on the list is done (Map removed by user). User (2026-12-05): leave the r
 - HUD editor v2 pending (the-horizon/hudedit_pending, built on live v893): editor pages Buttons/Raft; new layout names Clock, Hotbar, Bag, Health, RaftLeft, RaftRight, RaftHop, RaftSpeed (Settings.LAYOUT_NAMES); attrs <Name>X/Y/Size on HorizonMobileButtons applied by each HUD script on touch only; raft preview via HorizonRaftButtons Preview attr. Forward/Back raft buttons not editable yet. Move = arrow pad (no drag).
 - v894: HUD editor v2 live (+ size 50-150% step 2, server clamp 50-150) and double-tap armor in backpack equips it (tapSlot same-slot within 0.35s -> tapEquip). NOTE console_pending is based on v885 and conflicts with these files (HorizonInventoryUI, HorizonSettings, SettingsServer, MobileInGameSettings, HorizonSettingsClient): re-apply console changes on top of v894 sources when the user wants console back.
 - Armor drag hover options (awaiting pick): design/armor_drag.html (A gold glow, B pop+white flash, C ghost preview + Equip tag, D dim others + pulse target).
+
+## v895 (friend's "hamza daddy.rbxl" merge)
+- Base.rbxl is now the friend's latest file + our mobile work. Friend's scripts were based on mixed versions of ours (mostly v893); 3-way merged per script against the matching past version.
+- Friend gates many of our features to touch only (MOBILE / K.touch()); PC keeps friend's behaviour. Keep that split.
+- Hotbar kept at 6 (friend had moved to 7). HorizonStorageUI = friend's own instant-open (peeks). Armor drag effect C added.
+- Script refs in the new file differ from the old list above; use path lookup.

@@ -17,6 +17,8 @@ local UIS = {
 	CompostBin = { gui = "HorizonCompostBinUI", open = "OpenCompostBin", close = "CloseCompostBin", state = "SetCompostBinState" },
 	FishTrap = { gui = "HorizonFishTrapUI", open = "OpenFishTrap", close = "CloseFishTrap", state = "SetFishTrapState" },
 	PreservingBox = { gui = "HorizonPreservingBoxUI", open = "OpenPreservingBox", close = "ClosePreservingBox", state = "SetPreservingBoxState" },
+	RainCollector = { gui = "HorizonRainCollectorUI", open = "OpenRainCollector", close = "CloseRainCollector", state = "SetRainCollectorState" },
+	CropPlot = { gui = "HorizonCropPlotUI", open = "OpenCropPlot", close = "CloseCropPlot", state = "SetCropPlotState" },
 	LootBag = { gui = "HorizonLootBagUI", open = "OpenLootBag", close = "CloseLootBag", items = "SetLootBagItems" },
 }
 
@@ -60,7 +62,7 @@ local function stateFor(info, items, size)
 			slots[i] = false
 		end
 		for _, e in ipairs(items) do
-			slots[e.i] = { id = e.id, n = e.n }
+			slots[e.i] = { id = e.id, n = e.n, d = e.d }
 		end
 		state.Items = slots
 	end
@@ -106,7 +108,7 @@ function openNow(info)
 	if ui.items then
 		local open = event(info.kind, ui.open)
 		if open then
-			open:Fire(info.id, info.items)
+			open:Fire(info.id, info.items, info.title)
 		end
 		return
 	end

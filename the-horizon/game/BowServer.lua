@@ -142,7 +142,7 @@ local function arrowTool(player)
 end
 
 local function updateTool(player)
-	local count = player:GetAttribute("Arrows") or 0
+	local count = 0
 	local tool = arrowTool(player)
 	if count <= 0 then
 		if tool then
@@ -173,9 +173,10 @@ local function updateTool(player)
 	tool.Name = "Arrow [" .. count .. "]"
 end
 
+local inventoryApi = game:GetService("ServerStorage"):WaitForChild("InventoryApi")
 local function addArrows(player, n)
-	player:SetAttribute("Arrows", math.max(0, (player:GetAttribute("Arrows") or 0) + n))
 	updateTool(player)
+	return inventoryApi:Invoke(n > 0 and "give" or "take", player, "stone_arrows", math.abs(n)) == true
 end
 
 -- ---- the catch: one item per kind of fish, like the arrows - "Clownfish 1x", "Blue Tang 2x", "Raw Fish 3x" (player
@@ -445,6 +446,10 @@ local function rides(part)
 	if buildings and part:IsDescendantOf(buildings) then
 		return true
 	end
+	local deployables = workspace:FindFirstChild("Deployables")
+	if deployables and part:IsDescendantOf(deployables) then
+		return true
+	end
 	local m = part:FindFirstAncestorOfClass("Model")
 	while m do
 		if game:GetService("CollectionService"):HasTag(m, "Raft") then
@@ -491,11 +496,11 @@ local function stick(cf, part, living)
 	prompt.HoldDuration = 0
 	prompt.MaxActivationDistance = 9
 	prompt.RequiresLineOfSight = false
+	prompt:SetAttribute("Sub", "+1 Arrow")
 	prompt.Parent = a
 	prompt.Triggered:Connect(function(player)
-		if a.Parent and state[player] then
+		if a.Parent and state[player] and addArrows(player, 1) then
 			a:Destroy()
-			addArrows(player, 1)
 		end
 	end)
 	task.delay(STUCK_TIME, function()
@@ -574,14 +579,14 @@ bowEvent.OnServerEvent:Connect(function(player, action, a1, a2)
 			return -- (not every frame: each one makes every screen play the draw)
 		end
 		s.lastDraw = now
-		if holdingBow(player) and (player:GetAttribute("Arrows") or 0) > 0 then
+		if holdingBow(player) and (player:GetAttribute("Arrows") or 0) > 0 and not player:GetAttribute("Sleeping") then
 			s.drawAt = now
 			bowEvent:FireAllClients("drawing", player.UserId) -- (everyone near hears the bow being drawn)
 		end
 	elseif action == "release" then
 		local drawAt = s.drawAt
 		s.drawAt = nil
-		if not drawAt or now - s.lastShot < SHOT_GAP or not holdingBow(player) then
+		if not drawAt or now - s.lastShot < SHOT_GAP or not holdingBow(player) or player:GetAttribute("Sleeping") then
 			return
 		end
 		if (player:GetAttribute("Arrows") or 0) <= 0 then
@@ -745,9 +750,10 @@ bowEvent.OnServerEvent:Connect(function(player, action, animal, arrowId, at)
 	end
 	for i, a in ipairs(list) do
 		if a.id == arrowId then
-			table.remove(list, i)
-			addArrows(player, 1)
-			bowEvent:FireAllClients("arrowTaken", arrowId)
+			if addArrows(player, 1) then
+				table.remove(list, i)
+				bowEvent:FireAllClients("arrowTaken", arrowId)
+			end
 			return
 		end
 	end
@@ -778,9 +784,8 @@ bowEvent.OnServerEvent:Connect(function(player, action, corpse, arrowId)
 			table.insert(left, x)
 		end
 	end
-	if found then
+	if found and addArrows(player, 1) then
 		corpse:SetAttribute("ArrowIds", table.concat(left, ","))
-		addArrows(player, 1)
 	end
 end)
 
@@ -847,7 +852,7 @@ local function arrowInAnimal(player, id, model, part, rel, bodyCFrame, charge, b
 	-- a head shot (the arrow went in at a head / jaw / eye / ear ... bone): a small / medium animal - or a big one
 	-- this shot finishes - is dead on the spot, cleanly (no hit reaction, no cry); a big one otherwise just takes more
 	local bone = typeof(boneName) == "string" and boneName:lower() or ""
-	if bone ~= "" and not model:FindFirstChild(boneName, true) then
+	if kind == "punch" or bone ~= "" and not model:FindFirstChild(boneName, true) then
 		bone = "" -- (no such bone on this animal: a made-up name - no head shot)
 	end
 	local headshot = false
@@ -859,6 +864,7 @@ local function arrowInAnimal(player, id, model, part, rel, bodyCFrame, charge, b
 	end
 	local damage = kind == "stab" and STAB_DAMAGE * (charge > 0 and charge or 1)
 		or kind == "slash" and SLASH_DAMAGE * (charge > 0 and charge or 1) -- (the sword)
+		or kind == "punch" and 8 * charge
 		or kind == "throw" and Spear.DAMAGE * charge -- (charge: SpearThrow.damageFactor - its speed at the hit)
 		or DAMAGE_MIN + (DAMAGE_MAX - DAMAGE_MIN) * charge
 	local cleanKill = false
@@ -1408,7 +1414,7 @@ bowEvent.OnServerEvent:Connect(function(player, action, a1, a2)
 	local head = character and character:FindFirstChild("Head")
 	local handle = tool and tool:FindFirstChild("Handle")
 	local now = os.clock()
-	if not (tool and head and handle) or now - (s.lastThrow or 0) < 0.5 then
+	if not (tool and head and handle) or now - (s.lastThrow or 0) < 0.5 or player:GetAttribute("Sleeping") then
 		return
 	end
 	if typeof(a1) ~= "Vector3" or not (a1.Magnitude >= 0.5 and a1.Magnitude < 1e4) then
@@ -1480,6 +1486,12 @@ RunService.Heartbeat:Connect(function(dt)
 		local from = f.tipAt or f.pos + f.vel.Unit * tipLen
 		local seg = f.pos + step + vel.Unit * tipLen - from
 		local result = workspace:Raycast(from, seg, params)
+		local deployables = workspace:FindFirstChild("Deployables")
+		while result and deployables and result.Instance.Transparency >= 0.95 and not result.Instance.CanCollide and result.Instance:IsDescendantOf(deployables) do
+			table.insert(ignore, result.Instance)
+			params.FilterDescendantsInstances = ignore
+			result = workspace:Raycast(from, seg, params)
+		end
 		f.vel = vel
 		f.age += dt
 		if result then
@@ -1554,7 +1566,7 @@ bowEvent.OnServerEvent:Connect(function(player, action, dir, model, part, bodyCF
 	local now = os.clock()
 	local tool = W.holding(player)
 	local own = tool and action == "slash" and SWORDS[tool:GetAttribute("ViewModel")] -- (a sword's own gap - the knife)
-	if not s or now - (s[W.last] or 0) < (own and own.gap or W.gap) or not tool then
+	if not s or now - (s[W.last] or 0) < (own and own.gap or W.gap) or not tool or player:GetAttribute("Sleeping") then
 		return
 	end
 	local head = player.Character:FindFirstChild("Head")
@@ -1586,9 +1598,6 @@ bowEvent.OnServerEvent:Connect(function(player, action, dir, model, part, bodyCF
 	end
 	-- (which weapon: its damage, and how many hits bring a zombie down)
 	local kit = action == "punch" and FIST or (action == "slash" and SWORDS or SPEARS)[tool:GetAttribute("ViewModel")]
-	if action == "punch" then
-		model = nil -- (fists: only what the server finds along the aim)
-	end
 	local damage = kit and kit.damage or W.damage
 	local zombieHits = kit and kit.zombieHits or (action == "stab" and SPEAR_ZOMBIE_HITS) or nil
 	local hitSound = kit and kit.sound or action -- (what every screen hears on the body: the axes their "chop")
@@ -1660,10 +1669,10 @@ bowEvent.OnServerEvent:Connect(function(player, action, dir, model, part, bodyCF
 	end
 	local m = hit and hit.Instance:FindFirstAncestorOfClass("Model")
 	local humanoid = m and m ~= workspace and m:FindFirstChildOfClass("Humanoid")
-	if action == "slash" and hit and not humanoid then
+	if (action == "slash" or action == "punch") and hit and not humanoid then
 		local mineHit = game:GetService("ServerStorage"):FindFirstChild("MineHit")
 		if mineHit then
-			mineHit:Fire(player, hit.Instance, tool:GetAttribute("ViewModel"))
+			mineHit:Fire(player, hit.Instance, action == "punch" and "Fists" or tool:GetAttribute("ViewModel"))
 		end
 	end
 	-- (the sword's finisher on a zombie, standing or down: its head comes off - ZombieRagdoll's ZombieBehead - the body

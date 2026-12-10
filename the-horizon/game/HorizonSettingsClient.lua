@@ -85,11 +85,21 @@ RunService.RenderStepped:Connect(function()
 	end
 end)
 
+local function touchOnly()
+	local ok, pref = pcall(function()
+		return UserInputService.PreferredInput
+	end)
+	if ok and pref then
+		return pref == Enum.PreferredInput.Touch
+	end
+	return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+end
 local function applyFov()
 	local camera = workspace.CurrentCamera
 	local fov = Settings.get("fov")
 	if camera and type(fov) == "number" then
-		camera.FieldOfView = Settings.get("perf") == true and 80 or math.clamp(fov, 80, 90)
+		local touch = touchOnly()
+		camera.FieldOfView = Settings.get("perf") == true and touch and 80 or math.clamp(fov, touch and 80 or 30, touch and 90 or 120)
 	end
 end
 workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
@@ -104,19 +114,12 @@ UserInputService.TouchMoved:Connect(function(_, processed)
 		panMoved = true
 	end
 end)
-local function touchOnly()
-	local ok, pref = pcall(function()
-		return UserInputService.PreferredInput
-	end)
-	if ok and pref then
-		return pref == Enum.PreferredInput.Touch
-	end
-	return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
-end
 local lastYaw, lastPitch = nil, nil
 RunService:BindToRenderStep("HorizonCameraSens", Enum.RenderPriority.Camera.Value + 1, function()
 	local camera = workspace.CurrentCamera
-	if not camera then
+	if not camera or camera.CameraType ~= Enum.CameraType.Custom then
+		panMoved = false
+		lastYaw = nil
 		return
 	end
 	local look = camera.CFrame.LookVector
@@ -130,7 +133,9 @@ RunService:BindToRenderStep("HorizonCameraSens", Enum.RenderPriority.Camera.Valu
 		if math.abs(dy) < 1 and math.abs(dp) < 1 then
 			yaw = lastYaw + dy * k
 			pitch = math.clamp(lastPitch + dp * k, math.rad(-80), math.rad(80))
-			camera.CFrame = CFrame.new(camera.CFrame.Position) * CFrame.fromOrientation(pitch, yaw, 0)
+			local focus = camera.Focus.Position
+			local dist = (camera.CFrame.Position - focus).Magnitude
+			camera.CFrame = CFrame.new(focus) * CFrame.fromOrientation(pitch, yaw, 0) * CFrame.new(0, 0, dist)
 		end
 	end
 	panMoved = false
