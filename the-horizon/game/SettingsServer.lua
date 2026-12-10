@@ -12,7 +12,7 @@ local NUMBERS = { fov = { 30, 120 }, sens = { 1, 100 }, camsens = { 1, 20 } }
 local CHOICES = { sprint = { "Toggle", "Hold" }, crouch = { "Toggle", "Hold" } }
 local BIND_IDS = { Sprint = true, Crouch = true, Jump = true, Inventory = true, Throw = true, Unlock = true }
 local BLOCKED_KEYS = { Unknown = true, Escape = true }
-local LAYOUT_NAMES = { Jump = true, Sprint = true, Crouch = true, Clock = true, Hotbar = true, Bag = true, Health = true, RaftLeft = true, RaftRight = true, RaftHop = true, RaftSpeed = true }
+local LAYOUT_NAMES = { Jump = true, Sprint = true, Crouch = true, Clock = true, Hotbar = true, Bag = true, Health = true, RaftLeft = true, RaftRight = true, RaftHop = true, RaftSpeed = true, RaftForward = true, RaftBack = true }
 
 local remote = ReplicatedStorage:FindFirstChild("SettingsRemote")
 if not remote then

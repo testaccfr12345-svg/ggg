@@ -446,7 +446,7 @@ local function placeButtons()
 	end
 	buttons.Left.Button.Position = UDim2.fromOffset(leftX, sideY)
 	buttons.Right.Button.Position = UDim2.fromOffset(rightX, sideY)
-	for layoutName, entry in pairs({ RaftHop = buttons.HopOff, RaftLeft = buttons.Left, RaftRight = buttons.Right }) do
+	for layoutName, entry in pairs({ RaftHop = buttons.HopOff, RaftLeft = buttons.Left, RaftRight = buttons.Right, RaftForward = buttons.Forward, RaftBack = buttons.Back }) do
 		local dx, dy, scale = layoutOf(layoutName)
 		entry.Button.Position = entry.Button.Position + UDim2.fromOffset(dx, dy)
 		entry.Scale.Scale = scale

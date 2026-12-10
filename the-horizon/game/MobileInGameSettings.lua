@@ -94,7 +94,7 @@ local DEFAULTS = {
 	sprint = "Toggle",
 	crouch = "Toggle",
 }
-local EDIT_BUTTONS = { "Jump", "Sprint", "Crouch", "Clock", "Hotbar", "Health", "RaftLeft", "RaftRight", "RaftHop", "RaftSpeed" }
+local EDIT_BUTTONS = { "Jump", "Sprint", "Crouch", "Clock", "Hotbar", "Health", "RaftLeft", "RaftRight", "RaftForward", "RaftBack", "RaftHop", "RaftSpeed" }
 local EDIT_PAGES = { "Buttons", "Raft" }
 local EDIT_ITEMS = {
 	Jump = { label = "Jump", page = "Buttons", gui = "HorizonMobileButtons", path = { "Jump" }, round = true },
@@ -107,6 +107,8 @@ local EDIT_ITEMS = {
 	RaftLeft = { label = "Left", page = "Raft", gui = "HorizonRaftButtons", path = { "Left" }, round = true },
 	RaftRight = { label = "Right", page = "Raft", gui = "HorizonRaftButtons", path = { "Right" }, round = true },
 	RaftHop = { label = "Hop off", page = "Raft", gui = "HorizonRaftButtons", path = { "HopOff" }, round = true },
+	RaftForward = { label = "Forward", page = "Raft", gui = "HorizonRaftButtons", path = { "Forward" }, round = true },
+	RaftBack = { label = "Back", page = "Raft", gui = "HorizonRaftButtons", path = { "Back" }, round = true },
 	RaftSpeed = { label = "Speed", page = "Raft", gui = "HorizonRaftUI", path = { "Speed" } },
 }
 local SIZE_MIN, SIZE_MAX, SIZE_STEP = 50, 150, 2
@@ -2086,7 +2088,7 @@ end)
 
 edit.outline = {
 	Ring = "rbxassetid://137463770778059",
-	Corner = "rbxassetid://81746907148065",
+	RingFallback = "rbxassetid://101659275169543",
 }
 local function makeDashes(ring, w, h)
 	if ring.spin then
@@ -2129,10 +2131,40 @@ local function makeDashes(ring, w, h)
 		table.insert(ring.dashes, d)
 	end
 	if ring.round then
-		piece(edit.outline.Ring, UDim2.fromScale(0, 0), UDim2.fromScale(1, 1), Vector2.new(0, 0), 0)
+		local img = piece(edit.outline.Ring, UDim2.fromScale(0, 0), UDim2.fromScale(1, 1), Vector2.new(0, 0), 0)
+		task.delay(2, function()
+			if img.Parent and not img.IsLoaded then
+				img.Image = edit.outline.RingFallback
+			end
+		end)
 	else
-		for i, a in ipairs({ Vector2.new(0, 0), Vector2.new(1, 0), Vector2.new(1, 1), Vector2.new(0, 1) }) do
-			piece(edit.outline.Corner, UDim2.fromScale(a.X, a.Y), UDim2.fromOffset(8, 8), a, (i - 1) * 90)
+		for _, a in ipairs({ Vector2.new(0, 0), Vector2.new(1, 0), Vector2.new(1, 1), Vector2.new(0, 1) }) do
+			local clip = Instance.new("Frame")
+			clip.BackgroundTransparency = 1
+			clip.ClipsDescendants = true
+			clip.AnchorPoint = a
+			clip.Position = UDim2.fromScale(a.X, a.Y)
+			clip.Size = UDim2.fromOffset(6.5, 6.5)
+			clip.ZIndex = 3
+			clip.Parent = ring.frame
+			local arc = Instance.new("Frame")
+			arc.BackgroundTransparency = 1
+			arc.AnchorPoint = a
+			arc.Position = UDim2.new(a.X, 2 - 4 * a.X, a.Y, 2 - 4 * a.Y)
+			arc.Size = UDim2.fromOffset(20, 20)
+			arc.ZIndex = 3
+			arc.Parent = clip
+			local c = Instance.new("UICorner")
+			c.CornerRadius = UDim.new(0, 6)
+			c.Parent = arc
+			local st = Instance.new("UIStroke")
+			st.Thickness = 2
+			st.Color = C.text
+			st.Transparency = 0.45
+			st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			st.Parent = arc
+			table.insert(ring.dashes, clip)
+			table.insert(ring.dashes, st)
 		end
 		local half = math.pi * 7 / 4
 		for _, side in ipairs({ { w, true }, { h, false } }) do
@@ -2231,13 +2263,22 @@ function edit.paintRing(ring, on)
 	local tr = on and 0 or 0.45
 	local tracked = edItems and edItems[ring.frame] ~= nil
 	for _, d in ipairs(ring.dashes) do
-		local prop = d:IsA("ImageLabel") and "Image" or "Background"
-		d[prop .. "Color3"] = on and C.accent or C.text
-		d[prop .. "Transparency"] = tr
-		if tracked then
-			edItems[d] = edItems[d] or { BackgroundTransparency = 1 }
-			edItems[d][prop .. "Transparency"] = tr
-			d[prop .. "Transparency"] = 1 - (1 - tr) * edAlpha.Value
+		if d:IsA("UIStroke") then
+			d.Color = on and C.accent or C.text
+			d.Transparency = tr
+			if tracked then
+				edItems[d] = { Transparency = tr }
+				d.Transparency = 1 - (1 - tr) * edAlpha.Value
+			end
+		elseif d:IsA("ImageLabel") or d.BackgroundTransparency < 1 or not d.ClipsDescendants then
+			local prop = d:IsA("ImageLabel") and "Image" or "Background"
+			d[prop .. "Color3"] = on and C.accent or C.text
+			d[prop .. "Transparency"] = tr
+			if tracked then
+				edItems[d] = edItems[d] or { BackgroundTransparency = 1 }
+				edItems[d][prop .. "Transparency"] = tr
+				d[prop .. "Transparency"] = 1 - (1 - tr) * edAlpha.Value
+			end
 		end
 	end
 	local img = ring.round and ring.dashes[1]

@@ -1392,7 +1392,7 @@ local function refreshInventory()
 		end
 		local ghostId = hoverKey == "eq" .. slotName and K.hoverId and ITEMS[K.hoverId] and ITEMS[K.hoverId].Wear == slotName and K.hoverId or nil
 		ui.Ghost.Set(ghostId)
-		if ghostId then
+		if ghostId and ui.Ghost.Image.IsLoaded == true then
 			ui.WornIcon.Image.Visible = false
 			if ui.Faded then
 				ui.Faded.Visible = false
@@ -2066,10 +2066,8 @@ end
 local tapEquip
 
 local function tapSlot(area, index)
-	if area == "hb" then
-		if not isOpen then
-			selectHotbar(index)
-		end
+	if area == "hb" and not isOpen then
+		selectHotbar(index)
 		return
 	end
 	if not isOpen then

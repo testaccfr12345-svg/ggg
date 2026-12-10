@@ -25,7 +25,7 @@ local BIND_DEFAULTS = {
 	Throw = Enum.KeyCode.Q,
 	Unlock = Enum.KeyCode.M,
 }
-local LAYOUT_NAMES = { "Jump", "Sprint", "Crouch", "Clock", "Hotbar", "Bag", "Health", "RaftLeft", "RaftRight", "RaftHop", "RaftSpeed" }
+local LAYOUT_NAMES = { "Jump", "Sprint", "Crouch", "Clock", "Hotbar", "Bag", "Health", "RaftLeft", "RaftRight", "RaftHop", "RaftSpeed", "RaftForward", "RaftBack" }
 
 local Settings = { DEFAULTS = DEFAULTS, BIND_DEFAULTS = BIND_DEFAULTS, LAYOUT_NAMES = LAYOUT_NAMES, values = {}, binds = {}, layout = {}, loaded = false }
 for key, value in pairs(DEFAULTS) do
