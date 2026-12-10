@@ -2341,7 +2341,6 @@ local function trackRings()
 	for name, ring in pairs(edit.rings) do
 		local b = all[name]
 		if b then
-			edit.clampItem(name, b)
 			local item = EDIT_ITEMS[name]
 			local center, size = b[1], b[2]
 			local w, h
@@ -2388,32 +2387,26 @@ local function trackRings()
 	end
 end
 nudgeTo = function(dx, dy)
-	local center, size, glo, ghi = edit.bounds(edit.sel)
-	if center then
-		local lo, hi = center - size / 2, center + size / 2
-		dx = math.clamp(dx, math.min(0, glo.X - lo.X), math.max(0, ghi.X - hi.X))
-		dy = math.clamp(dy, math.min(0, glo.Y - lo.Y), math.max(0, ghi.Y - hi.Y))
-		if dx == 0 and dy == 0 then
-			return
+	local name = edit.sel
+	local function over()
+		local center, size, glo, ghi = edit.bounds(name)
+		if not center then
+			return 0
 		end
+		local lo, hi = center - size / 2, center + size / 2
+		return math.max(0, glo.X - lo.X) + math.max(0, glo.Y - lo.Y) + math.max(0, hi.X - ghi.X) + math.max(0, hi.Y - ghi.Y)
 	end
+	local before = over()
 	local l = selectedLayout()
+	local old = { x = l.x, y = l.y, size = l.size }
 	l.x = l.x + dx
 	l.y = l.y + dy
-	writeButton(edit.sel, l)
-end
-do
-	local due = 0
-	RunService.Heartbeat:Connect(function(dt)
-		due = due - dt
-		if state.editing or due > 0 then
-			return
-		end
-		due = 0.25
-		for _, name in ipairs(EDIT_BUTTONS) do
-			local center, size, glo, ghi = edit.bounds(name)
-			if center then
-				edit.clampItem(name, { center, size, glo, ghi })
+	writeButton(name, l)
+	task.delay(0.05, function()
+		if over() > before + 0.5 then
+			local cur = readLayout()[name]
+			if cur.x == old.x + dx and cur.y == old.y + dy then
+				writeButton(name, old)
 			end
 		end
 	end)
@@ -2460,6 +2453,10 @@ local function closeEditor()
 	setButtonsLocked(false)
 	state.editing = false
 	gearGui.Enabled = true
+	local plist = playerGui:FindFirstChild("HorizonPlayerList")
+	if plist then
+		plist.Enabled = true
+	end
 	busy = false
 	openSettings()
 end
@@ -2469,6 +2466,10 @@ openEditor = function()
 	end
 	state.editing = true
 	setButtonsLocked(true)
+	local plist = playerGui:FindFirstChild("HorizonPlayerList")
+	if plist then
+		plist.Enabled = false
+	end
 	if state.open then
 		closeSettings()
 	end
