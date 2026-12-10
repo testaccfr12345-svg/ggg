@@ -88,8 +88,6 @@ local DEFAULTS = {
 	hidehud = false,
 	sens = 45,
 	camsens = 5,
-	gyro = "Off",
-	gyrosens = 300,
 	sprint = "Toggle",
 	crouch = "Toggle",
 }

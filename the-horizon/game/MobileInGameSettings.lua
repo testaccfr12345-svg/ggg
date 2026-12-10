@@ -91,8 +91,6 @@ local DEFAULTS = {
 	hidehud = false,
 	sens = 45,
 	camsens = 5,
-	gyro = "Off",
-	gyrosens = 300,
 	sprint = "Toggle",
 	crouch = "Toggle",
 }
@@ -865,8 +863,6 @@ local function rowsFor(mobile)
 	table.insert(r.HUD, { "hidehud", "Hide HUD", "Hides everything on your screen", "switch" })
 	if mobile then
 		table.insert(r.Controls, { "camsens", "Camera sensitivity", "How fast the camera turns", "slider", 1, 20 })
-		table.insert(r.Controls, { "gyro", "Gyroscope", "Turn the camera by moving your phone", "choice", { "Off", "Aim only", "Always" } })
-		table.insert(r.Controls, { "gyrosens", "Gyroscope sensitivity", "How far the camera turns (%)", "slider", 10, 400 })
 	end
 	table.insert(r.Controls, { "sprint", "Sprint", "Tap once, or keep holding", "choice", { "Toggle", "Hold" } })
 	table.insert(r.Controls, { "crouch", "Crouch", "Tap once, or keep holding", "choice", { "Toggle", "Hold" } })
