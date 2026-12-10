@@ -1660,7 +1660,10 @@ function Motion:info(label, text, area)
 			fade.tween:Cancel()
 		end
 		local input = game:GetService("UserInputService")
-		label.Text = (input.TouchEnabled and not input.KeyboardEnabled and "Tap " or "Click ") .. def.Hint
+		local ok, pad = pcall(function()
+			return input.PreferredInput == Enum.PreferredInput.Gamepad
+		end)
+		label.Text = ((ok and pad) and "Select " or input.TouchEnabled and not input.KeyboardEnabled and "Tap " or "Click ") .. def.Hint
 		label.TextTransparency = 0.3
 		self.textFades[label] = { shown = "", hint = true }
 		return
@@ -2254,6 +2257,7 @@ function Motion:station(d)
 		TextColor3 = CONFIG.Text,
 		TextSize = 22,
 		Text = "Test",
+		Selectable = false,
 	}, menu)
 	new("UICorner", { CornerRadius = UDim.new(0, 8) }, toggle)
 	local list = new("Frame", {
@@ -2290,8 +2294,10 @@ function Motion:station(d)
 	tableButton.Activated:Connect(function()
 		d.openTable()
 	end)
+	tableButton.Selectable = false
 	list.ChildAdded:Connect(function(child)
 		if child:IsA("TextButton") then
+			child.Selectable = false
 			child.Activated:Connect(function()
 				list.Visible = false
 			end)

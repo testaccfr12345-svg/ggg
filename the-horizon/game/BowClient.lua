@@ -1058,6 +1058,18 @@ do
 		end
 		return false
 	end
+	cross.pad = function()
+		local ok, pad = pcall(function()
+			return UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
+		end)
+		if ok then
+			return pad
+		end
+		return UserInputService.GamepadEnabled and not UserInputService.KeyboardEnabled and not UserInputService.TouchEnabled
+	end
+	cross.centred = function()
+		return (UserInputService.TouchEnabled and not UserInputService.MouseEnabled) or cross.pad()
+	end
 end
 -- a hit of yours landed: the marker flashes (bigger and red on a head) and you hear it
 -- (silent: the spear's thrust - no hit sounds for it, user 2026-11-26)
@@ -1184,7 +1196,7 @@ local function aimDirection(head)
 	local camera = workspace.CurrentCamera
 	local firstPerson = (camera.CFrame.Position - head.Position).Magnitude < 1
 	-- (2026-12-04, user: "center the cursor for the mobile players in middle so the cursor cant move") a phone / tablet (touch, no mouse): the middle of the screen, like first person
-	local screen = (firstPerson or (UserInputService.TouchEnabled and not UserInputService.MouseEnabled)) and camera.ViewportSize / 2 or UserInputService:GetMouseLocation()
+	local screen = (firstPerson or cross.centred()) and camera.ViewportSize / 2 or UserInputService:GetMouseLocation()
 	local ray = camera:ViewportPointToRay(screen.X, screen.Y)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
@@ -1444,7 +1456,7 @@ RunService:BindToRenderStep("BowCrosshair", Enum.RenderPriority.Camera.Value + 2
 	local head = player.Character and player.Character:FindFirstChild("Head")
 	local firstPerson = head and camera and (camera.CFrame.Position - head.Position).Magnitude < 1
 	-- (2026-12-04, user: "center the cursor for the mobile players in middle so the cursor cant move") a phone / tablet (touch, no mouse): the middle of the screen, like first person
-	local at = (firstPerson or not camera or (UserInputService.TouchEnabled and not UserInputService.MouseEnabled)) and (camera and camera.ViewportSize / 2 or Vector2.zero) or UserInputService:GetMouseLocation()
+	local at = (firstPerson or not camera or cross.centred()) and (camera and camera.ViewportSize / 2 or Vector2.zero) or UserInputService:GetMouseLocation()
 	cross.root.Position = UDim2.fromOffset(at.X, at.Y)
 	local now = os.clock()
 	-- (charging a spear throw - Q held: its charge, like the bow's draw)
@@ -2897,15 +2909,24 @@ end)
 
 -- ---- zoom: hold Z while drawing (the bow in hand) - the view narrows and the mouse slows a little for long shots;
 -- let go, loose the arrow or put the bow away and it eases back to what it was
-local zoom = { held = false, k = 0, base = nil, sens = nil }
+local zoom = { held = false, k = 0, base = nil, sens = nil, settings = require(ReplicatedStorage:WaitForChild("HorizonSettings")) }
 UserInputService.InputBegan:Connect(function(input, processed)
 	if input.KeyCode == ZOOM_KEY and not processed then
 		zoom.held = true
+	elseif input.KeyCode == zoom.settings.padBind("Aim") and not cross.menuOpen() and not game:GetService("GuiService").SelectedObject then
+		zoom.padHeld = true
 	end
 end)
 UserInputService.InputEnded:Connect(function(input)
 	if input.KeyCode == ZOOM_KEY then
 		zoom.held = false
+	elseif input.KeyCode == zoom.settings.padBind("Aim") then
+		zoom.padHeld = false
+	end
+end)
+zoom.settings.Changed:Connect(function(name)
+	if name == "padbinds" then
+		zoom.padHeld = false
 	end
 end)
 RunService.RenderStepped:Connect(function(dt)
@@ -2913,7 +2934,7 @@ RunService.RenderStepped:Connect(function(dt)
 	if not camera then
 		return
 	end
-	local want = (zoom.held and ((bowTool and drawAt) or player:GetAttribute("SpearThrowCharge"))) and 1 or 0
+	local want = ((zoom.held or zoom.padHeld) and ((bowTool and drawAt) or player:GetAttribute("SpearThrowCharge"))) and 1 or 0
 	if want == 1 and not zoom.base then
 		zoom.base = camera.FieldOfView
 		zoom.sens = UserInputService.MouseDeltaSensitivity

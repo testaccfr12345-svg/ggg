@@ -14,6 +14,8 @@ local DEFAULTS = {
 	hidehud = false,
 	sens = 45,
 	camsens = 5,
+	padsens = 5,
+	padinvert = false,
 	sprint = "Toggle",
 	crouch = "Toggle",
 }
@@ -25,14 +27,37 @@ local BIND_DEFAULTS = {
 	Throw = Enum.KeyCode.Q,
 	Unlock = Enum.KeyCode.M,
 }
+local PAD_BIND_DEFAULTS = {
+	Jump = Enum.KeyCode.ButtonA,
+	Crouch = Enum.KeyCode.ButtonB,
+	Sprint = Enum.KeyCode.ButtonL3,
+	Interact = Enum.KeyCode.ButtonX,
+	Inventory = Enum.KeyCode.ButtonY,
+	PrevItem = Enum.KeyCode.ButtonL1,
+	NextItem = Enum.KeyCode.ButtonR1,
+	PutAway = Enum.KeyCode.ButtonR3,
+	Attack = Enum.KeyCode.ButtonR2,
+	Aim = Enum.KeyCode.ButtonL2,
+	Settings = Enum.KeyCode.ButtonSelect,
+}
 local LAYOUT_NAMES = { "Jump", "Sprint", "Crouch" }
 
-local Settings = { DEFAULTS = DEFAULTS, BIND_DEFAULTS = BIND_DEFAULTS, values = {}, binds = {}, layout = {}, loaded = false }
+local Settings = { DEFAULTS = DEFAULTS, BIND_DEFAULTS = BIND_DEFAULTS, PAD_BIND_DEFAULTS = PAD_BIND_DEFAULTS, values = {}, binds = {}, padbinds = {}, layout = {}, loaded = false }
 for key, value in pairs(DEFAULTS) do
 	Settings.values[key] = value
 end
 for id, key in pairs(BIND_DEFAULTS) do
 	Settings.binds[id] = key
+end
+for id, key in pairs(PAD_BIND_DEFAULTS) do
+	Settings.padbinds[id] = key
+end
+
+function Settings.isPadKey(key)
+	if typeof(key) ~= "EnumItem" or key.EnumType ~= Enum.KeyCode or key == Enum.KeyCode.ButtonStart then
+		return false
+	end
+	return key.Name:sub(1, 6) == "Button" or key.Name:sub(1, 4) == "DPad"
 end
 
 local changed = Instance.new("BindableEvent")
@@ -52,7 +77,11 @@ local function save()
 		for id, key in pairs(Settings.binds) do
 			binds[id] = key.Name
 		end
-		remote:FireServer("save", { values = Settings.values, binds = binds, layout = Settings.layout })
+		local padbinds = {}
+		for id, key in pairs(Settings.padbinds) do
+			padbinds[id] = key.Name
+		end
+		remote:FireServer("save", { values = Settings.values, binds = binds, padbinds = padbinds, layout = Settings.layout })
 	end)
 end
 
@@ -65,6 +94,7 @@ local function finishLoad()
 		changed:Fire(key, value)
 	end
 	changed:Fire("binds")
+	changed:Fire("padbinds")
 	changed:Fire("layout")
 	local list = waiting
 	waiting = {}
@@ -101,6 +131,39 @@ function Settings.setBinds(binds)
 	end
 	if any then
 		changed:Fire("binds")
+		save()
+	end
+end
+
+function Settings.padBind(id)
+	return Settings.padbinds[id]
+end
+
+function Settings.setPadBind(id, key)
+	if not PAD_BIND_DEFAULTS[id] or not Settings.isPadKey(key) or Settings.padbinds[id] == key then
+		return
+	end
+	local old = Settings.padbinds[id]
+	for other, k in pairs(Settings.padbinds) do
+		if other ~= id and k == key then
+			Settings.padbinds[other] = old
+		end
+	end
+	Settings.padbinds[id] = key
+	changed:Fire("padbinds")
+	save()
+end
+
+function Settings.resetPadBinds()
+	local any = false
+	for id, key in pairs(PAD_BIND_DEFAULTS) do
+		if Settings.padbinds[id] ~= key then
+			Settings.padbinds[id] = key
+			any = true
+		end
+	end
+	if any then
+		changed:Fire("padbinds")
 		save()
 	end
 end
@@ -147,6 +210,31 @@ if remote then
 					end)
 					if ok and key then
 						Settings.binds[id] = key
+					end
+				end
+			end
+			local used, loadedIds = {}, {}
+			for id in pairs(PAD_BIND_DEFAULTS) do
+				local name = type(data.padbinds) == "table" and data.padbinds[id]
+				if type(name) == "string" and not used[name] then
+					local ok, key = pcall(function()
+						return Enum.KeyCode[name]
+					end)
+					if ok and Settings.isPadKey(key) then
+						used[name] = true
+						loadedIds[id] = true
+						Settings.padbinds[id] = key
+					end
+				end
+			end
+			for id, key in pairs(Settings.padbinds) do
+				if not loadedIds[id] and used[key.Name] then
+					for _, free in pairs(PAD_BIND_DEFAULTS) do
+						if not used[free.Name] then
+							used[free.Name] = true
+							Settings.padbinds[id] = free
+							break
+						end
 					end
 				end
 			end

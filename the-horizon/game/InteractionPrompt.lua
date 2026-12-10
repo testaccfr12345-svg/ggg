@@ -2,6 +2,7 @@ local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local TextService = game:GetService("TextService")
 local TweenService = game:GetService("TweenService")
+local GuiService = game:GetService("GuiService")
 
 local PROMPT_SETTINGS = {
     PC = {
@@ -128,6 +129,17 @@ key.Size = UDim2.fromScale(1, 1)
 key.Text = "E"
 key.Font = Enum.Font.PatrickHand
 
+local padIcon = Instance.new("ImageLabel")
+padIcon.Name = "PadButton"
+padIcon.AnchorPoint = Vector2.new(0.5, 0.5)
+padIcon.Position = UDim2.fromScale(0.5, 0.5)
+padIcon.Size = UDim2.fromScale(0.9, 0.9)
+padIcon.BackgroundTransparency = 1
+padIcon.ScaleType = Enum.ScaleType.Fit
+padIcon.ImageTransparency = 1
+padIcon.Visible = false
+padIcon.Parent = keycap
+
 local tap = createLabel(keycap, "Tap", IVORY)
 tap.Size = UDim2.fromScale(1, 1)
 tap.Text = "TAP"
@@ -152,6 +164,7 @@ local function applyOpacity()
     local settings = PROMPT_SETTINGS[isTouch and "Mobile" or "PC"]
     local alpha = opacity.Value
     key.TextTransparency = 1 - alpha
+    padIcon.ImageTransparency = 1 - alpha
     tap.TextTransparency = 1 - alpha
     action.TextTransparency = 1 - alpha
     keycap.BackgroundTransparency = 1 - (1 - settings.BoxTransparency / 100) * alpha
@@ -194,6 +207,53 @@ end
 
 local function preferredMode()
     return UserInputService.PreferredInput == Enum.PreferredInput.Touch and "Mobile" or "PC"
+end
+
+local padView = { on = false, prompt = nil, settings = require(game:GetService("ReplicatedStorage"):WaitForChild("HorizonSettings")) }
+local function padPreferred()
+    local ok, pad = pcall(function()
+        return UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
+    end)
+    if ok then
+        return pad
+    end
+    return UserInputService.GamepadEnabled and not UserInputService.KeyboardEnabled and not UserInputService.TouchEnabled
+end
+local function realKeyCode(p, attribute, property)
+    local name = p:GetAttribute(attribute)
+    if type(name) == "string" then
+        local ok, code = pcall(function()
+            return Enum.KeyCode[name]
+        end)
+        if ok and code then
+            return code
+        end
+    end
+    return p[property]
+end
+local KEY_NAMES = { LeftShift = "Shift", RightShift = "Shift", LeftControl = "Ctrl", RightControl = "Ctrl", LeftAlt = "Alt", RightAlt = "Alt", Return = "Enter" }
+local function showKey()
+    local p = padView.prompt
+    if not p then
+        padIcon.Visible = false
+        return
+    end
+    if padView.on then
+        local code = realKeyCode(p, "LookPad", "GamepadKeyCode")
+        local ok, image = pcall(function()
+            return UserInputService:GetImageForKeyCode(code)
+        end)
+        image = ok and type(image) == "string" and image or ""
+        padIcon.Image = image
+        padIcon.Visible = not isTouch and image ~= ""
+        key.Visible = not isTouch and image == ""
+        key.Text = (string.gsub(code.Name, "^Button", ""))
+    else
+        local code = realKeyCode(p, "LookKey", "KeyboardKeyCode")
+        padIcon.Visible = false
+        key.Visible = not isTouch
+        key.Text = KEY_NAMES[code.Name] or code.Name
+    end
 end
 
 local function layout()
@@ -249,8 +309,10 @@ end
 
 local function updateInput()
     isTouch = preferredMode() == "Mobile"
+    padView.on = not isTouch and padPreferred()
     key.Visible = not isTouch
     tap.Visible = isTouch
+    showKey()
     layout()
 end
 
@@ -264,7 +326,6 @@ updateInput()
 prompt.Visible = false
 
 local ProximityPromptService = game:GetService("ProximityPromptService")
-local KEY_NAMES = { LeftShift = "Shift", RightShift = "Shift", LeftControl = "Ctrl", RightControl = "Ctrl", LeftAlt = "Alt", RightAlt = "Alt", Return = "Enter" }
 local shownPrompts = {}
 local current = nil
 local currentConnection = nil
@@ -281,7 +342,7 @@ end
 
 local blocked = { tool = nil, was = nil }
 local function refreshToolBlock()
-    local want = isTouch
+    local want = isTouch or (padView.on and (GuiService.SelectedObject ~= nil or padView.settings.padBind("Attack") ~= Enum.KeyCode.ButtonR2))
     local character = Players.LocalPlayer.Character
     local tool = want and character and character:FindFirstChildOfClass("Tool") or nil
     if tool == blocked.tool then
@@ -395,8 +456,8 @@ local function showTop()
         return
     end
     local function refresh()
-        local keyCode = top.KeyboardKeyCode
-        key.Text = KEY_NAMES[keyCode.Name] or keyCode.Name
+        padView.prompt = top
+        showKey()
         local text = top.ActionText ~= "" and top.ActionText or top.ObjectText
         action.Text = string.upper(text)
         layout()
@@ -440,6 +501,9 @@ end)
 
 ProximityPromptService.PromptHidden:Connect(function(hidden)
     mute(hidden, false)
+    if padView.held == hidden then
+        padView.held = nil
+    end
     local index = table.find(shownPrompts, hidden)
     if index then
         table.remove(shownPrompts, index)
@@ -452,15 +516,45 @@ end)
 
 game:GetService("RunService").RenderStepped:Connect(function()
     local looked = lookedPrompt()
-    if holdInput and lookTarget and table.find(shownPrompts, lookTarget) then
+    if (holdInput or (padView.held ~= nil and padView.held == lookTarget)) and lookTarget and table.find(shownPrompts, lookTarget) then
         looked = lookTarget
+    end
+    if padView.on and GuiService.SelectedObject ~= nil then
+        looked = nil
     end
     for _, p in ipairs(shownPrompts) do
         mute(p, p ~= looked)
     end
+    local padKey = padView.settings.padBind("Interact")
+    if looked and padKey and looked.GamepadKeyCode ~= padKey then
+        looked.GamepadKeyCode = padKey
+    end
     if looked ~= lookTarget then
         lookTarget = looked
         showTop()
+    end
+end)
+
+ProximityPromptService.PromptButtonHoldBegan:Connect(function(p)
+    if p == lookTarget then
+        padView.held = p
+    end
+end)
+ProximityPromptService.PromptButtonHoldEnded:Connect(function(p)
+    if padView.held == p then
+        padView.held = nil
+    end
+end)
+ProximityPromptService.PromptTriggered:Connect(function(p)
+    if padView.held == p then
+        padView.held = nil
+    end
+end)
+GuiService:GetPropertyChangedSignal("SelectedObject"):Connect(refreshToolBlock)
+padView.settings.Changed:Connect(function(name)
+    if name == "padbinds" then
+        refreshToolBlock()
+        showKey()
     end
 end)
 
@@ -526,7 +620,6 @@ catcher.Size = UDim2.fromScale(0.5, 1)
 catcher.Visible = false
 catcher.Parent = catcherGui
 local TAP_ZONE = { Left = 0.5, Right = 1, Top = 0.14, Bottom = 1 }
-local GuiService = game:GetService("GuiService")
 local function inTapZone(pos)
     local camera = workspace.CurrentCamera
     if not camera then

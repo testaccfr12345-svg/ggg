@@ -7,10 +7,11 @@ local STORE_NAME = "HorizonSettings_v1"
 local AUTOSAVE = 120
 local SAVE_GAP = 0.5
 
-local BOOLS = { perf = true, names = true, bubbles = true, hit = true, dmg = true, feed = true, keys = true, fps = true, hidehud = true }
-local NUMBERS = { fov = { 80, 90 }, sens = { 1, 100 }, camsens = { 1, 20 } }
+local BOOLS = { perf = true, names = true, bubbles = true, hit = true, dmg = true, feed = true, keys = true, fps = true, hidehud = true, padinvert = true }
+local NUMBERS = { fov = { 80, 90 }, sens = { 1, 100 }, camsens = { 1, 20 }, padsens = { 1, 20 } }
 local CHOICES = { sprint = { "Toggle", "Hold" }, crouch = { "Toggle", "Hold" } }
 local BIND_IDS = { Sprint = true, Crouch = true, Jump = true, Inventory = true, Throw = true, Unlock = true }
+local PAD_BIND_IDS = { Jump = true, Crouch = true, Sprint = true, Interact = true, Inventory = true, PrevItem = true, NextItem = true, PutAway = true, Attack = true, Aim = true, Settings = true }
 local BLOCKED_KEYS = { Unknown = true, Escape = true }
 local LAYOUT_NAMES = { Jump = true, Sprint = true, Crouch = true }
 
@@ -43,7 +44,7 @@ local function finite(n)
 end
 
 local function clean(raw)
-	local out = { values = {}, binds = {}, layout = {} }
+	local out = { values = {}, binds = {}, padbinds = {}, layout = {} }
 	if type(raw) ~= "table" then
 		return out
 	end
@@ -74,6 +75,20 @@ local function clean(raw)
 			if ok and key then
 				out.binds[id] = name
 				used[name] = true
+			end
+		end
+	end
+	local padbinds = type(raw.padbinds) == "table" and raw.padbinds or {}
+	local padUsed = {}
+	for id in pairs(PAD_BIND_IDS) do
+		local name = padbinds[id]
+		if type(name) == "string" and #name <= 30 and name ~= "ButtonStart" and not padUsed[name] and (name:sub(1, 6) == "Button" or name:sub(1, 4) == "DPad") then
+			local ok, key = pcall(function()
+				return Enum.KeyCode[name]
+			end)
+			if ok and key then
+				out.padbinds[id] = name
+				padUsed[name] = true
 			end
 		end
 	end

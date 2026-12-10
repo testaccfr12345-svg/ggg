@@ -91,6 +91,8 @@ local DEFAULTS = {
 	hidehud = false,
 	sens = 45,
 	camsens = 5,
+	padsens = 5,
+	padinvert = false,
 	sprint = "Toggle",
 	crouch = "Toggle",
 }

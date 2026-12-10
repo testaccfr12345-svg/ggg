@@ -89,6 +89,12 @@ K.DRAG_TOUCH_UP = 36
 K.DROP_IN_TIME = 0.12
 K.HOTBAR_COUNT = 6
 K.CORAL = Color3.fromRGB(244, 164, 124)
+K.padIcon = function(keyCode)
+	local ok, image = pcall(function()
+		return UserInputService:GetImageForKeyCode(keyCode)
+	end)
+	return ok and image or ""
+end
 
 local bp = {}
 local hb = {}
@@ -580,6 +586,19 @@ do
 		categoryButtons[name] = tab
 		right -= 8
 	end
+	local pair = new("Frame", {
+		Name = "PadTabHint",
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, right, 0, 17 + 41 / 2),
+		Size = UDim2.fromOffset(52, 24),
+		BackgroundTransparency = 1,
+		Visible = false,
+	}, craftPanel)
+	for i, keyCode in ipairs({ Enum.KeyCode.ButtonL1, Enum.KeyCode.ButtonR1 }) do
+		new("ImageLabel", { Position = UDim2.fromOffset((i - 1) * 28, 0), Size = UDim2.fromOffset(24, 24), BackgroundTransparency = 1, Image = K.padIcon(keyCode), ScaleType = Enum.ScaleType.Fit }, pair)
+	end
+	K.padTabs = K.padTabs or {}
+	K.padTabs[order] = pair
 	end
 end
 
@@ -874,8 +893,18 @@ do
 		Image = CONFIG.BagIcon,
 		ScaleType = Enum.ScaleType.Fit,
 	}, openButton)
+	K.yHint = new("ImageLabel", {
+		Name = "PadHint",
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 0, -2),
+		Size = UDim2.fromOffset(22, 22),
+		BackgroundTransparency = 1,
+		Image = K.padIcon(Enum.KeyCode.ButtonY),
+		ScaleType = Enum.ScaleType.Fit,
+		Visible = false,
+	}, openButton)
 	if keyboard then
-		text(openButton, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, -2), Size = UDim2.fromOffset(40, 14), Text = "TAB", TextSize = 11, TextTransparency = 0.35, TextXAlignment = Enum.TextXAlignment.Center })
+		K.tabHint = text(openButton, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, -2), Size = UDim2.fromOffset(40, 14), Text = "TAB", TextSize = 11, TextTransparency = 0.35, TextXAlignment = Enum.TextXAlignment.Center })
 	end
 end
 
@@ -1550,6 +1579,9 @@ local function setOpen(open)
 	refreshSlots()
 	snapOutlines = false
 	freeze(open)
+	if K.padOpen then
+		K.padOpen(open)
+	end
 
 	if UserInputService.TouchEnabled then
 		if open then
@@ -1687,16 +1719,18 @@ local function connect(signal, fn)
 	return c
 end
 
+K.pickTab = function(name)
+	if selectedCategory == name then
+		return
+	end
+	selectedCategory = name
+	selectedRecipe = RECIPES[name][1].id
+	strips[name].CanvasPosition = Vector2.zero
+	refreshCrafting()
+end
 for name, tab in pairs(categoryButtons) do
 	connect(tab.Activated, function()
-		if selectedCategory == name then
-			return
-		end
-		selectedCategory = name
-		selectedRecipe = RECIPES[name][1].id
-		strips[name].CanvasPosition = Vector2.zero
-		refreshCrafting()
-
+		K.pickTab(name)
 	end)
 end
 
@@ -2198,6 +2232,11 @@ local function bindSlot(ui, index)
 			pc.press({ area = ui.Area or "st", i = index }, "right", input)
 		end
 	end)
+	connect(ui.Button.Activated, function(input)
+		if K.padTap and not (input and isPointer(input)) and GuiService.SelectedObject == ui.Button then
+			K.padTap(ui.Area or "st", index)
+		end
+	end)
 end
 
 motion:station({
@@ -2259,6 +2298,9 @@ motion:station({
 		updateScale()
 		if isOpen then
 			refreshSlots()
+			if K.padOpen then
+				K.padOpen(true)
+			end
 		else
 			setOpen(true)
 			if not isOpen then
@@ -2841,6 +2883,358 @@ connect(localPlayer.CharacterAdded, function()
 	K.equipKey = nil
 	K.holdKey = nil
 end)
+
+do
+	local ContextActionService = game:GetService("ContextActionService")
+	local KeyCode = Enum.KeyCode
+	K.Settings = require(game:GetService("ReplicatedStorage"):WaitForChild("HorizonSettings"))
+	local ring =new("Frame", { Name = "PadSelect", Position = UDim2.fromOffset(2, 2), Size = UDim2.new(1, -4, 1, -4), BackgroundTransparency = 1 })
+	corner(ring, 8)
+	stroke(ring, CONFIG.Accent, 2, 0)
+	local card = motion.clearBox.ok.Parent
+	local sunk = {}
+	local bAt = 0
+
+	dim.Selectable = false
+	modal.Selectable = false
+	openButton.Selectable = false
+	local shade = gui:FindFirstChild("ConfirmShade")
+	if shade then
+		shade.Selectable = false
+	end
+	canvas.SelectionGroup = true
+	canvas.SelectionBehaviorUp = Enum.SelectionBehavior.Stop
+	canvas.SelectionBehaviorLeft = Enum.SelectionBehavior.Stop
+	canvas.SelectionBehaviorRight = Enum.SelectionBehavior.Stop
+	hotbarGroup.SelectionGroup = true
+	hotbarGroup.SelectionBehaviorDown = Enum.SelectionBehavior.Stop
+	hotbarGroup.SelectionBehaviorLeft = Enum.SelectionBehavior.Stop
+	hotbarGroup.SelectionBehaviorRight = Enum.SelectionBehavior.Stop
+	card.SelectionGroup = true
+	for _, side in ipairs({ "Up", "Down", "Left", "Right" }) do
+		card["SelectionBehavior" .. side] = Enum.SelectionBehavior.Stop
+	end
+	for _, ui in ipairs(hotbarSlots) do
+		ui.Button.Selectable = false
+	end
+
+	local function padOn()
+		local ok, pad = pcall(function()
+			return UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
+		end)
+		if ok then
+			return pad
+		end
+		return string.sub(UserInputService:GetLastInputType().Name, 1, 7) == "Gamepad" or (UserInputService.GamepadEnabled and not UserInputService.KeyboardEnabled and not UserInputService.TouchEnabled)
+	end
+
+	local function shown(object)
+		local node = object
+		while node and node:IsA("GuiObject") do
+			if not node.Visible then
+				return false
+			end
+			node = node.Parent
+		end
+		return node ~= nil and node:IsA("LayerCollector")
+	end
+
+	local function badge(button, keyCode)
+		local hint = button:FindFirstChild("PadHint")
+		if not hint then
+			hint = new("ImageLabel", {
+				Name = "PadHint",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.new(1, -3, 1, -3),
+				Size = UDim2.fromOffset(22, 22),
+				BackgroundTransparency = 1,
+				Image = K.padIcon(keyCode),
+				ScaleType = Enum.ScaleType.Fit,
+				ZIndex = button.ZIndex + 2,
+			}, button)
+		end
+		return hint
+	end
+
+	K.padHints = function()
+		local pad = padOn()
+		if K.tabHint then
+			K.tabHint.Visible = not pad
+		end
+		K.yHint.Visible = pad
+		for order, pair in pairs(K.padTabs) do
+			pair.Visible = pad and motion.st.def == nil and (order == K.TABLE_ORDER) == (K.TABLE == true)
+		end
+		badge(closeButton, KeyCode.ButtonB).Visible = pad
+		local def = motion.st.def
+		local close = def and def.Panel:FindFirstChild("Close")
+		if close then
+			badge(close, KeyCode.ButtonB).Visible = pad
+		end
+	end
+
+	K.padFocus = function(force)
+		if not isOpen or not (force or padOn()) then
+			return
+		end
+		local first = nil
+		local def = motion.st.def
+		if motion.clearBox.area() then
+			first = motion.clearBox.ok
+		elseif def then
+			for i = 1, motion.st.size do
+				local ui = motion.st.slots[i]
+				if ui and ui.Holder.Visible then
+					first = ui.Button
+					break
+				end
+			end
+			first = first or def.Panel:FindFirstChild("Close")
+		elseif K.TABLE then
+			local tile = recipeTiles[selectedRecipe]
+			first = tile and tile.Button
+		else
+			first = backpackSlots[1].Button
+		end
+		if first then
+			GuiService.SelectedObject = first
+		end
+	end
+
+	K.padOpen = function(open)
+		for _, ui in ipairs(hotbarSlots) do
+			ui.Button.Selectable = open
+		end
+		if open then
+			for _, d in ipairs(gui:GetDescendants()) do
+				if d:IsA("GuiButton") then
+					d.SelectionImageObject = ring
+				elseif d:IsA("ScrollingFrame") then
+					d.Selectable = false
+				end
+			end
+			K.padHints()
+			task.defer(K.padFocus)
+			if motion.st.def then
+				task.delay(0.8, function()
+					local sel = GuiService.SelectedObject
+					if isOpen and motion.st.def and sel and sel.Name == "Close" then
+						K.padFocus()
+					end
+				end)
+			end
+		else
+			local sel = GuiService.SelectedObject
+			if sel and sel:IsDescendantOf(gui) then
+				GuiService.SelectedObject = nil
+			end
+		end
+	end
+
+	K.padTap = function(area, index)
+		if not isOpen then
+			return
+		end
+		if area == "hb" then
+			if pick and pick.area == "hb" and pick.i == index then
+				pick = nil
+				refreshSlots()
+			elseif pick then
+				moveTo("hb", index)
+			elseif hb[index] then
+				pick = { area = "hb", i = index }
+				refreshSlots()
+			end
+		else
+			tapSlot(area, index)
+		end
+		task.defer(function()
+			local sel = GuiService.SelectedObject
+			if isOpen and sel and not shown(sel) then
+				K.padFocus(true)
+			end
+		end)
+	end
+
+	local function quick()
+		local target = slotLookup[GuiService.SelectedObject]
+		if not target then
+			return
+		end
+		pick = nil
+		if target.equip then
+			tapEquip(target.equip, false, true)
+			return
+		end
+		local entry = slotsOf(target.area)[target.i]
+		if not entry or (target.area ~= "bp" and target.area ~= "st") then
+			refreshSlots()
+			return
+		end
+		if motion.st.quickMove(target.area, target.i) then
+			afterItemsChanged()
+		elseif target.area == "bp" and ITEMS[entry.id].Wear then
+			pick = { area = "bp", i = target.i }
+			tapEquip(ITEMS[entry.id].Wear, false, true)
+			pick = nil
+		else
+			refreshSlots()
+		end
+	end
+
+	local function back()
+		if motion.clearBox.area() then
+			motion.clearBox.hide()
+		elseif pick then
+			pick = nil
+			refreshSlots()
+		else
+			setOpen(false)
+		end
+	end
+
+	local function stepTab(dir)
+		if motion.st.def then
+			return
+		end
+		local order = K.TABLE and K.TABLE_ORDER or K.CATEGORY_ORDER
+		local index = table.find(order, selectedCategory)
+		local name = index and order[(index - 1 + dir) % #order + 1] or order[dir > 0 and 1 or #order]
+		if not name or name == selectedCategory then
+			return
+		end
+		local sel = GuiService.SelectedObject
+		K.pickTab(name)
+		if sel and sel:IsDescendantOf(stripFade) then
+			GuiService.SelectedObject = recipeTiles[selectedRecipe].Button
+		elseif sel and categoryButtons[(string.gsub(sel.Name, "Tab$", ""))] == sel then
+			GuiService.SelectedObject = categoryButtons[name]
+		end
+	end
+
+	local function handle(_, state, input)
+		local key = input.KeyCode
+		if state ~= Enum.UserInputState.Begin then
+			if sunk[key] and state ~= Enum.UserInputState.Change then
+				sunk[key] = nil
+				return Enum.ContextActionResult.Sink
+			end
+			return Enum.ContextActionResult.Pass
+		end
+		if UserInputService:GetFocusedTextBox() then
+			return Enum.ContextActionResult.Pass
+		end
+		local used = false
+		if isOpen then
+			used = key ~= KeyCode.ButtonA and string.sub(key.Name, 1, 4) ~= "DPad"
+			if key == KeyCode.ButtonB then
+				bAt = os.clock()
+				back()
+			elseif key == KeyCode.ButtonL1 or key == KeyCode.ButtonR1 then
+				stepTab(key == KeyCode.ButtonR1 and 1 or -1)
+			elseif not used then
+				return Enum.ContextActionResult.Pass
+			elseif key == K.Settings.padBind("Inventory") then
+				setOpen(false)
+			elseif key == KeyCode.ButtonX then
+				quick()
+			end
+			if isOpen and not GuiService.SelectedObject then
+				K.padFocus(true)
+			end
+		elseif localPlayer:GetAttribute("MenuOpen") ~= true and not GuiService.SelectedObject then
+			if key == K.Settings.padBind("Inventory") then
+				used = true
+				setOpen(true)
+				task.defer(K.padFocus, true)
+			elseif key == K.Settings.padBind("PrevItem") or key == K.Settings.padBind("NextItem") then
+				used = true
+				local dir = key == K.Settings.padBind("NextItem") and 1 or -1
+				if selectedHotbar == 0 then
+					selectHotbar(dir > 0 and 1 or K.HOTBAR_COUNT)
+				else
+					selectHotbar((selectedHotbar - 1 + dir) % K.HOTBAR_COUNT + 1)
+				end
+			elseif key == K.Settings.padBind("PutAway") then
+				used = true
+				if selectedHotbar ~= 0 then
+					selectHotbar(selectedHotbar)
+				end
+			end
+		end
+		if used then
+			sunk[key] = true
+			return Enum.ContextActionResult.Sink
+		end
+		return Enum.ContextActionResult.Pass
+	end
+	K.bindPad = function()
+		ContextActionService:UnbindAction("HorizonInventoryPad")
+		local keys, seen = {}, {}
+		for _, key in ipairs({ KeyCode.ButtonB, KeyCode.ButtonX, KeyCode.ButtonL1, KeyCode.ButtonR1, K.Settings.padBind("Inventory"), K.Settings.padBind("PrevItem"), K.Settings.padBind("NextItem"), K.Settings.padBind("PutAway") }) do
+			if not seen[key] then
+				seen[key] = true
+				table.insert(keys, key)
+			end
+		end
+		ContextActionService:BindActionAtPriority("HorizonInventoryPad", handle, false, Enum.ContextActionPriority.High.Value + 100, table.unpack(keys))
+		K.yHint.Image = K.padIcon(K.Settings.padBind("Inventory"))
+	end
+	K.bindPad()
+	connect(K.Settings.Changed, function(name)
+		if name == "padbinds" then
+			K.bindPad()
+		end
+	end)
+	gui.Destroying:Connect(function()
+		ContextActionService:UnbindAction("HorizonInventoryPad")
+	end)
+
+	connect(UserInputService.InputBegan, function(input)
+		if not isOpen or UserInputService:GetFocusedTextBox() then
+			return
+		end
+		local key = input.KeyCode
+		if key == KeyCode.ButtonB then
+			task.delay(0.05, function()
+				if isOpen and os.clock() - bAt > 0.2 then
+					back()
+				end
+			end)
+		elseif not GuiService.SelectedObject and (key == KeyCode.DPadUp or key == KeyCode.DPadDown or key == KeyCode.DPadLeft or key == KeyCode.DPadRight) then
+			K.padFocus(true)
+		end
+	end)
+
+	connect(card:GetPropertyChangedSignal("Visible"), function()
+		local sel = GuiService.SelectedObject
+		if card.Visible then
+			if isOpen and (padOn() or sel) then
+				K.padBefore = sel
+				motion.clearBox.ok.SelectionImageObject = ring
+				motion.clearBox.cancel.SelectionImageObject = ring
+				GuiService.SelectedObject = motion.clearBox.ok
+			end
+		elseif isOpen and sel and sel:IsDescendantOf(card) then
+			local before = K.padBefore
+			K.padBefore = nil
+			if before and shown(before) then
+				GuiService.SelectedObject = before
+			else
+				K.padFocus(true)
+			end
+		end
+	end)
+
+	local function inputChanged()
+		K.padHints()
+	end
+	pcall(function()
+		connect(UserInputService:GetPropertyChangedSignal("PreferredInput"), inputChanged)
+	end)
+	connect(UserInputService.LastInputTypeChanged, inputChanged)
+	K.padHints()
+end
 
 remote:FireServer("ready")
 

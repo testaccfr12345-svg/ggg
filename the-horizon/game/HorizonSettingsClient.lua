@@ -113,6 +113,29 @@ local function touchOnly()
 	end
 	return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 end
+local padStick = 0
+UserInputService.InputChanged:Connect(function(input)
+	if input.KeyCode == Enum.KeyCode.Thumbstick2 then
+		padStick = input.Position.Magnitude
+	end
+end)
+UserInputService.InputEnded:Connect(function(input)
+	if input.KeyCode == Enum.KeyCode.Thumbstick2 then
+		padStick = 0
+	end
+end)
+UserInputService.GamepadDisconnected:Connect(function()
+	padStick = 0
+end)
+local function padOnly()
+	local ok, pref = pcall(function()
+		return UserInputService.PreferredInput
+	end)
+	if ok and pref then
+		return pref == Enum.PreferredInput.Gamepad
+	end
+	return UserInputService.GamepadEnabled and not UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+end
 local lastYaw, lastPitch = nil, nil
 RunService:BindToRenderStep("HorizonCameraSens", Enum.RenderPriority.Camera.Value + 1, function()
 	local camera = workspace.CurrentCamera
@@ -122,14 +145,24 @@ RunService:BindToRenderStep("HorizonCameraSens", Enum.RenderPriority.Camera.Valu
 	local look = camera.CFrame.LookVector
 	local yaw = math.atan2(-look.X, -look.Z)
 	local pitch = math.asin(math.clamp(look.Y, -1, 1))
-	local level = Settings.get("camsens")
-	local k = (touchOnly() and type(level) == "number") and math.clamp(level, 1, 20) / 5 or 1
-	if lastYaw and panMoved and k ~= 1 then
+	local k, flip, active = 1, false, false
+	if panMoved then
+		local level = Settings.get("camsens")
+		k = (touchOnly() and type(level) == "number") and math.clamp(level, 1, 20) / 5 or 1
+		active = k ~= 1
+	elseif padStick > 0.1 and padOnly() then
+		local level = Settings.get("padsens")
+		k = type(level) == "number" and math.clamp(level, 1, 20) / 5 or 1
+		flip = Settings.get("padinvert") == true
+		active = k ~= 1 or flip
+	end
+	if lastYaw and active then
 		local dy = (yaw - lastYaw + math.pi) % (2 * math.pi) - math.pi
 		local dp = pitch - lastPitch
 		if math.abs(dy) < 1 and math.abs(dp) < 1 then
+			local limit = math.rad(flip and 78 or 80)
 			yaw = lastYaw + dy * k
-			pitch = math.clamp(lastPitch + dp * k, math.rad(-80), math.rad(80))
+			pitch = math.clamp(lastPitch + dp * k * (flip and -1 or 1), -limit, limit)
 			camera.CFrame = CFrame.new(camera.CFrame.Position) * CFrame.fromOrientation(pitch, yaw, 0)
 		end
 	end

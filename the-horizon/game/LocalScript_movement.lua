@@ -459,6 +459,123 @@ local function keyHeld(id)
 	return UserInputService:IsKeyDown(key) or (key == Enum.KeyCode.LeftShift and UserInputService:IsKeyDown(Enum.KeyCode.RightShift))
 end
 
+local pad = { modals = {}, menuAt = -10 }
+do
+	local GuiService = game:GetService("GuiService")
+	local playerGui = player:WaitForChild("PlayerGui")
+	local function trackModal(d)
+		if d:IsA("GuiButton") and d.Modal then
+			table.insert(pad.modals, d)
+		end
+	end
+	for _, d in ipairs(playerGui:GetDescendants()) do
+		trackModal(d)
+	end
+	playerGui.DescendantAdded:Connect(trackModal)
+	local function modalShown()
+		for i = #pad.modals, 1, -1 do
+			local b = pad.modals[i]
+			if not b:IsDescendantOf(playerGui) then
+				table.remove(pad.modals, i)
+			elseif b.Modal then
+				local node, shown = b, true
+				while node and not node:IsA("LayerCollector") do
+					if node:IsA("GuiObject") and not node.Visible then
+						shown = false
+						break
+					end
+					node = node.Parent
+				end
+				if shown and node and node.Enabled then
+					return true
+				end
+			end
+		end
+		return false
+	end
+	pad.menuOpen = function()
+		return GuiService.SelectedObject ~= nil or modalShown()
+	end
+	game:GetService("RunService").Heartbeat:Connect(function()
+		if pad.menuOpen() then
+			pad.menuAt = os.clock()
+		end
+	end)
+	pad.free = function()
+		return os.clock() - pad.menuAt > 0.2 and not pad.menuOpen()
+	end
+end
+
+do
+	local ContextActionService = game:GetService("ContextActionService")
+	local GuiService = game:GetService("GuiService")
+	local function setJump(on)
+		pad.jumpHeld = on or nil
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			humanoid.Jump = on
+		end
+	end
+	local function jumpAction(_, state)
+		if state == Enum.UserInputState.Begin then
+			if pad.free() and not UserInputService:GetFocusedTextBox() then
+				setJump(true)
+				return Enum.ContextActionResult.Sink
+			end
+		elseif pad.jumpHeld then
+			setJump(false)
+			return Enum.ContextActionResult.Sink
+		end
+		return Enum.ContextActionResult.Pass
+	end
+	local function blockA()
+		if GuiService.SelectedObject == nil then
+			return Enum.ContextActionResult.Sink
+		end
+		return Enum.ContextActionResult.Pass
+	end
+	local function applyJump()
+		ContextActionService:UnbindAction("HorizonPadJump")
+		ContextActionService:UnbindAction("HorizonPadJumpBlock")
+		if pad.jumpHeld then
+			setJump(false)
+		end
+		local key = HorizonSettings.padBind("Jump")
+		if key and key ~= Enum.KeyCode.ButtonA then
+			ContextActionService:BindActionAtPriority("HorizonPadJump", jumpAction, false, Enum.ContextActionPriority.High.Value, key)
+			ContextActionService:BindActionAtPriority("HorizonPadJumpBlock", blockA, false, Enum.ContextActionPriority.High.Value - 1, Enum.KeyCode.ButtonA)
+		end
+	end
+	game:GetService("RunService"):BindToRenderStep("HorizonPadJump", Enum.RenderPriority.Input.Value + 1, function()
+		if not pad.jumpHeld then
+			return
+		end
+		if pad.menuOpen() then
+			setJump(false)
+			return
+		end
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			humanoid.Jump = true
+		end
+	end)
+	HorizonSettings.Changed:Connect(function(name)
+		if name == "padbinds" then
+			applyJump()
+			if pad.sprintHeld then
+				pad.sprintHeld = nil
+				if HorizonSettings.get("sprint") == "Hold" and not keyHeld("Sprint") then
+					setSprinting(false)
+				end
+			end
+			pad.crouchHeld = nil
+		end
+	end)
+	applyJump()
+end
+
 local function canCrouch()
 	if player:GetAttribute("Grappling") then
 		return false
@@ -477,10 +594,17 @@ local function setCrouching(value)
 end
 
 UserInputService.InputBegan:Connect(function(input, gameProcessed)
-	if gameProcessed then
+	local padCrouch = input.KeyCode == HorizonSettings.padBind("Crouch") and pad.free()
+	local padSprint = input.KeyCode == HorizonSettings.padBind("Sprint") and pad.free()
+	if gameProcessed and not (padCrouch or padSprint) then
 		return
 	end
-	if isKey(input, "Crouch") then
+	if padCrouch then
+		pad.crouchHeld = true
+	elseif padSprint then
+		pad.sprintHeld = true
+	end
+	if isKey(input, "Crouch") or padCrouch then
 		if not canCrouch() then
 			return
 		end
@@ -489,7 +613,7 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
 		else
 			setCrouching(not crouching)
 		end
-	elseif isKey(input, "Sprint") then
+	elseif isKey(input, "Sprint") or padSprint then
 		if HorizonSettings.get("sprint") == "Hold" then
 			if not crouching then
 				setSprinting(true)
@@ -504,11 +628,18 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
 end)
 
 UserInputService.InputEnded:Connect(function(input)
-	if isKey(input, "Sprint") then
-		if HorizonSettings.get("sprint") == "Hold" and not keyHeld("Sprint") then
+	local padCrouch = input.KeyCode == HorizonSettings.padBind("Crouch") and pad.crouchHeld
+	local padSprint = input.KeyCode == HorizonSettings.padBind("Sprint") and pad.sprintHeld
+	if padCrouch then
+		pad.crouchHeld = nil
+	elseif padSprint then
+		pad.sprintHeld = nil
+	end
+	if isKey(input, "Sprint") or padSprint then
+		if HorizonSettings.get("sprint") == "Hold" and not keyHeld("Sprint") and not pad.sprintHeld then
 			setSprinting(false)
 		end
-	elseif isKey(input, "Crouch") then
+	elseif isKey(input, "Crouch") or padCrouch then
 		if HorizonSettings.get("crouch") == "Hold" and crouching then
 			setCrouching(false)
 		end
