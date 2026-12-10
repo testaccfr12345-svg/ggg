@@ -2272,6 +2272,19 @@ local function trackRings()
 				center = (lo + hi) / 2
 				w, h = math.max(16, hi.X - lo.X), math.max(16, hi.Y - lo.Y)
 			end
+			center = Vector2.new(math.floor(center.X * 2 + 0.5) / 2, math.floor(center.Y * 2 + 0.5) / 2)
+			w, h = math.floor(w + 0.5), math.floor(h + 0.5)
+			if (center.X % 1 == 0) ~= (w % 2 == 0) then
+				w += 1
+			end
+			if (center.Y % 1 == 0) ~= (h % 2 == 0) then
+				h += 1
+			end
+			if ring.round then
+				center = Vector2.new(math.floor(center.X + 0.5), math.floor(center.Y + 0.5))
+				w = math.floor(w / 2 + 0.5) * 2
+				h = w
+			end
 			ring.frame.Visible = true
 			ring.frame.Position = UDim2.fromOffset(center.X, center.Y)
 			ring.frame.Size = UDim2.fromOffset(w, h)
