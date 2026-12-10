@@ -55,6 +55,9 @@ task.spawn(function()
 	end
 	local function add(kind, source, message, trace)
 		message = tostring(message or "")
+		if message:find("CoreGui", 1, true) or message:find("[Roblox]", 1, true) then
+			return
+		end
 		source = tostring(source or "client")
 		local key = kind .. "|" .. source .. "|" .. message
 		local e = R.index[key]

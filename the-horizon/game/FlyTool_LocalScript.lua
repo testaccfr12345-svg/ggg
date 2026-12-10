@@ -9,7 +9,10 @@ local speed = 7 -- This is the default
 local controls = nil
 task.spawn(function()
 	pcall(function()
-		controls = require(player:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule")):GetControls()
+		local module = player:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule", 10)
+		if module then
+			controls = require(module):GetControls()
+		end
 	end)
 end)
 
@@ -66,8 +69,12 @@ function getNextMovement()
 end
 
 tool.Equipped:Connect(function()
-	local human = player.Character.Humanoid
-	local rootpart = player.Character.HumanoidRootPart
+	local character = tool.Parent
+	local human = character and character:WaitForChild("Humanoid", 5)
+	local rootpart = character and character:WaitForChild("HumanoidRootPart", 5)
+	if not (human and rootpart) or tool.Parent ~= character then
+		return
+	end
 	human.PlatformStand = true
 	rootpart.Anchored = true
 	selected = true
@@ -82,8 +89,15 @@ end)
 
 tool.Unequipped:Connect(function()
 	selected = false
-	player.Character.Humanoid.PlatformStand = false
-	player.Character.HumanoidRootPart.Anchored = false
+	local character = player.Character
+	local human = character and character:FindFirstChildOfClass("Humanoid")
+	local rootpart = character and character:FindFirstChild("HumanoidRootPart")
+	if human then
+		human.PlatformStand = false
+	end
+	if rootpart then
+		rootpart.Anchored = false
+	end
 end)
 
 
