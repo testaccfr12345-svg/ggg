@@ -353,10 +353,7 @@ local function setupCharacter(character)
 			stopLanding(0.1)
 			stopAirPose(0.15)
 		end
-		if state == Enum.HumanoidStateType.Jumping then
-			crouching = false
-			setSprinting(false)
-		elseif state == Enum.HumanoidStateType.Swimming and crouching then
+		if (state == Enum.HumanoidStateType.Jumping or state == Enum.HumanoidStateType.Swimming) and crouching then
 			crouching = false
 			setSprinting(false)
 		end

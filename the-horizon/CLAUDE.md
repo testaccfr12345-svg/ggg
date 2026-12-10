@@ -539,3 +539,8 @@ All UI on the list is done (Map removed by user). User (2026-12-05): leave the r
 - Friend gates many of our features to touch only (MOBILE / K.touch()); PC keeps friend's behaviour. Keep that split.
 - Hotbar kept at 6 (friend had moved to 7). HorizonStorageUI = friend's own instant-open (peeks). Armor drag effect C added.
 - Script refs in the new file differ from the old list above; use path lookup.
+
+## v896 (friend file "badboy me hahaha.rbxl" + fixes)
+- Merged friend newest on top of v895 work (base = hamza daddy). StationLink = friend peeks version.
+- Sprint survives jumps; raft seat prompts within 4 studs of the seat; temp text +3px; armor hover A (swap preview, white bottom glow, no outline/pill); HUD editor dashes are images (ring 101659275169543, corner 93808409683378, tile 139154466229189), picked = yellow, ring rotates 20s, rect dashes crawl; items clamped inside safe area.
+- Icons blank = friend-owned image assets not permitted for egg (friend must grant universe 6399135618 or reupload).

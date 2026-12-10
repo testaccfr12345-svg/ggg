@@ -363,7 +363,7 @@ task.spawn(function()
 			if root then
 				p.peeked = p.peeked or {}
 				for _, st in pairs(storages) do
-					if st.model and STORAGE_SIZES[st.kind] and p.peeked[st.id] ~= st.v then
+					if st.model and p.peeked[st.id] ~= st.v then -- (UPDATE 286: loot bags and stations too)
 						local part = st.model.PrimaryPart or st.model:FindFirstChildWhichIsA("BasePart", true)
 						if part and (part.Position - root.Position).Magnitude < PEEK_RANGE then
 							p.peeked[st.id] = st.v

@@ -770,11 +770,58 @@ Bridge.repair = function(model)
 	act(Repair, model)
 end
 
+-- (UPDATE 286) a placed thing picked up / broken with the hammer goes from this screen at once (and its item line
+-- shows); it comes back if the server says no (Denied) or hasn't taken it in 2.5 s
+local hiddenDeploy = {}
+local function hideDeploy(model, item)
+	local parts = {}
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA("BasePart") then
+			d.LocalTransparencyModifier = 1
+			table.insert(parts, d)
+		end
+	end
+	local h = { parts = parts, item = item }
+	hiddenDeploy[model] = h
+	local feed = item and player.PlayerGui:FindFirstChild("HorizonItemFeed")
+	local e = feed and feed:FindFirstChild("ItemFeedPredict")
+	if e then
+		e:Fire(item, 1)
+	end
+	task.delay(2.5, function()
+		if hiddenDeploy[model] == h then
+			hiddenDeploy[model] = nil
+			for _, p in ipairs(parts) do
+				p.LocalTransparencyModifier = 0
+			end
+		end
+	end)
+end
+Place.OnClientEvent:Connect(function(kind)
+	if kind ~= "Denied" then
+		return
+	end
+	for model, h in pairs(hiddenDeploy) do
+		hiddenDeploy[model] = nil
+		for _, p in ipairs(h.parts) do
+			p.LocalTransparencyModifier = 0
+		end
+		local feed = h.item and player.PlayerGui:FindFirstChild("HorizonItemFeed")
+		local e = feed and feed:FindFirstChild("ItemFeedCancel")
+		if e then
+			e:Fire(h.item)
+		end
+	end
+end)
+
 Bridge.destroy = function(model)
 	if model and model.Parent == deployables then
 		if mode == "hammer" and model == hammerPiece and swing() then
 			task.delay(HIT_DELAY, function()
 				DeployFolder.Deploy:FireServer("Break", model)
+				if not model:GetAttribute("Caught") then
+					hideDeploy(model, nil)
+				end
 			end)
 		end
 		return
@@ -785,6 +832,12 @@ end
 Bridge.pickup = function(model)
 	if mode == "hammer" and model and model == hammerPiece and model.Parent == deployables and not player:GetAttribute("Sleeping") then
 		DeployFolder.Deploy:FireServer("PickUp", model)
+		local d = DeployDefs[model:GetAttribute("Deployable") or ""]
+		local mine = not model:GetAttribute("Owner") or model:GetAttribute("Owner") == player.UserId
+		local wet = (model:GetAttribute("WaterCups") or 0) > 0 or (model:GetAttribute("Buckets") or 0) > 0
+		if d and d.item and mine and not wet and not model:GetAttribute("Caught") and (not shared.InvRoom or shared.InvRoom(d.item, 1)) then
+			hideDeploy(model, d.item)
+		end
 	end
 end
 
@@ -806,6 +859,21 @@ local DOOR = {
 }
 local DOOR_DELAY = { doorOpen = 0, doorClose = 0.3 }
 local rng = Random.new()
+-- (UPDATE 287) the door sounds this screen already played for your own E - the server's copy is skipped
+local doorSoundSkip = {}
+local function skipDoorSound(kind, pos)
+	local now = os.clock()
+	for i = #doorSoundSkip, 1, -1 do
+		local s = doorSoundSkip[i]
+		if now > s.untilT then
+			table.remove(doorSoundSkip, i)
+		elseif s.kind == kind and (s.pos - pos).Magnitude < 8 then
+			table.remove(doorSoundSkip, i)
+			return true
+		end
+	end
+	return false
+end
 
 local function sound(id, pos, volume, speed)
 	local at = Instance.new("Attachment")
@@ -1114,8 +1182,172 @@ Fx.OnClientEvent:Connect(function(kind, cf, size, mat, deployKind, pivot)
 		sound(BREAK[(DeployDefs[deployKind] or {}).snd or mat] or BREAK.wood, cf.Position, 0.9, 1)
 	elseif kind == "doorOpen" or kind == "doorClose" then
 		local id = DOOR[mat] and DOOR[mat][kind]
-		if id then
+		if id and not skipDoorSound(kind, cf.Position) then
 			task.delay(DOOR_DELAY[kind], sound, id, cf.Position, 0.8, rng:NextNumber(0.96, 1.04))
+		end
+	end
+end)
+
+-- (UPDATE 287, bad ping) E on a door or a gate swings it on this screen at once (a door's sound too); the server still
+-- opens it for everyone - its own swing takes over once it has caught up, or it swings back after 4 s if the server
+-- didn't move it. Doors on a sailing raft swing by their raft welds: those still wait for the server.
+local DOOR_ANGLE, DOOR_TIME = -100, 0.45 -- (BuildingServer's DOOR_OPEN / DOOR_TWEEN)
+local GATE_ANGLE, GATE_TIME = math.rad(95), 1.6 -- (DeployServer's OPEN_ANGLE / SWING)
+local DOOR_WAIT = 4
+local doorPred, gatePred = {}, {}
+local gateClosed = setmetatable({}, { __mode = "k" })
+-- (what swings here is a stand-in on this screen only, the real door hidden behind it: the server's swing moves the real
+-- parts as it arrives, late, which would otherwise jump the door back first. Opening, the real one stops blocking you here
+-- straight away too.)
+local function standIn(parts, frame, opening)
+	local list, solid = {}, {}
+	for _, part in parts do
+		if part.Transparency < 1 then
+			local copy = part:Clone()
+			for _, d in copy:GetChildren() do
+				if not (d:IsA("Decal") or d:IsA("Texture") or d:IsA("SurfaceAppearance") or d:IsA("SpecialMesh")) then
+					d:Destroy()
+				end
+			end
+			copy.Anchored, copy.CanCollide, copy.CanQuery, copy.CanTouch = true, false, false, false
+			copy.Parent = Workspace.CurrentCamera
+			table.insert(list, { real = part, copy = copy, off = frame:ToObjectSpace(part.CFrame) })
+		end
+		part.LocalTransparencyModifier = 1
+		if opening and part.CanCollide then
+			solid[part] = true
+			part.CanCollide = false
+		end
+	end
+	return { list = list, parts = parts, solid = solid }
+end
+local function endStandIn(s)
+	for _, c in s.list do
+		c.copy:Destroy()
+	end
+	for _, part in s.parts do
+		part.LocalTransparencyModifier = 0
+	end
+	for part in s.solid do
+		part.CanCollide = true
+	end
+end
+local function moveStandIn(s, frame)
+	for _, c in s.list do
+		c.copy.CFrame = frame * c.off
+	end
+end
+local function doorAngle(p, now)
+	local u = math.clamp((now - p.at) / DOOR_TIME, 0, 1)
+	return p.from + (p.to - p.from) * (1 - (1 - u) * (1 - u)) -- (Quad Out)
+end
+game:GetService("ProximityPromptService").PromptTriggered:Connect(function(prompt, who)
+	if who ~= player or (prompt.ActionText ~= "Open" and prompt.ActionText ~= "Close") then
+		return
+	end
+	local now = os.clock()
+	local model = prompt:FindFirstAncestorOfClass("Model")
+	while model and model.Parent ~= buildings do
+		model = model:FindFirstAncestorOfClass("Model")
+	end
+	local swing = model and model:FindFirstChild("Swing")
+	local d = swing and Shared.Pieces[model:GetAttribute("Piece") or ""]
+	if d and d.cat == "door" and not model:GetAttribute("OnRaft") then
+		local old = doorPred[model]
+		local open = if old then old.to == 0 else prompt.ActionText == "Open"
+		local p = old
+		if not p then
+			-- (the hinge the way BuildingServer's setupDoor works it out; every part but the Root swings round it)
+			p = { swing = swing, v0 = swing.Value, prompt = prompt }
+			p.hinge = (Shared.pivot(d, model:GetAttribute("CF"), model:GetAttribute("Rot") or 0) - Vector3.new(0, model:GetAttribute("Drop") or 0, 0)) * CFrame.new(-2.35, 0, 0)
+			local parts = {}
+			for _, part in model:GetDescendants() do
+				if part:IsA("BasePart") and part.Name ~= "Root" then
+					table.insert(parts, part)
+				end
+			end
+			p.stand = standIn(parts, p.hinge * CFrame.Angles(0, math.rad(swing.Value), 0), open)
+		end
+		p.from = old and doorAngle(old, now) or swing.Value
+		p.to = open and DOOR_ANGLE or 0
+		p.at = now
+		doorPred[model] = p
+		prompt.ActionText = open and "Close" or "Open"
+		local kind = open and "doorOpen" or "doorClose"
+		local id = DOOR[d.mat] and DOOR[d.mat][kind]
+		if id then
+			task.delay(DOOR_DELAY[kind], sound, id, p.hinge.Position, 0.8, rng:NextNumber(0.96, 1.04))
+			table.insert(doorSoundSkip, { kind = kind, pos = p.hinge.Position, untilT = now + DOOR_WAIT })
+		end
+		return
+	end
+	local gate = prompt.Parent and prompt.Parent.Name == "PromptPart" and prompt.Parent.Parent
+	if not (gate and game:GetService("CollectionService"):HasTag(gate, "HighGate")) or gatePred[gate] then
+		return -- (a gate already swinging here: the server doesn't take E while it swings either)
+	end
+	local open = gate:GetAttribute("Open") ~= true
+	local leaves = {}
+	for name, sign in { LeafL = 1, LeafR = -1 } do
+		local leaf = gate:FindFirstChild(name)
+		local hinge = leaf and leaf:FindFirstChild("Hinge")
+		if hinge and hinge:IsA("BasePart") then
+			local closed = gateClosed[hinge]
+			if not closed then
+				closed = open and hinge.CFrame or hinge.CFrame * CFrame.Angles(0, -sign * GATE_ANGLE, 0)
+				gateClosed[hinge] = closed
+			end
+			local mine = {}
+			for _, part in leaf:GetDescendants() do
+				if part:IsA("BasePart") then
+					table.insert(mine, part)
+				end
+			end
+			table.insert(leaves, { sign = sign, closed = closed, stand = standIn(mine, hinge.CFrame, open) })
+		end
+	end
+	if #leaves > 0 then
+		gatePred[gate] = { leaves = leaves, open = open, at = now, prompt = prompt }
+		prompt.ActionText = open and "Close" or "Open"
+	end
+end)
+RunService.PreRender:Connect(function()
+	local now = os.clock()
+	for model, p in doorPred do
+		local v = p.swing.Value
+		if math.abs(v - p.v0) > 0.5 then
+			p.moved = true
+		end
+		if not model.Parent or (p.moved and math.abs(v - p.to) < 0.5 and now - p.at >= DOOR_TIME) then
+			doorPred[model] = nil -- (the server's swing is here and the same: the real door again)
+			endStandIn(p.stand)
+		elseif now - p.at > DOOR_WAIT then
+			doorPred[model] = nil
+			endStandIn(p.stand)
+			p.prompt.ActionText = v < DOOR_ANGLE / 2 and "Close" or "Open"
+		else
+			moveStandIn(p.stand, p.hinge * CFrame.Angles(0, math.rad(doorAngle(p, now)), 0))
+		end
+	end
+	for gate, p in gatePred do
+		if not p.seenAt and (gate:GetAttribute("Open") == true) == p.open then
+			p.seenAt = now
+		end
+		local over = not gate.Parent or (p.seenAt and now - p.seenAt > GATE_TIME + 0.15)
+		if over or (not p.seenAt and now - p.at > DOOR_WAIT) then
+			gatePred[gate] = nil
+			for _, l in p.leaves do
+				endStandIn(l.stand)
+			end
+			if not over then
+				p.prompt.ActionText = p.open and "Open" or "Close"
+			end
+		else
+			local u = math.clamp((now - p.at) / GATE_TIME, 0, 1)
+			u = u < 0.5 and 2 * u * u or 1 - (2 - 2 * u) ^ 2 / 2 -- (Quad InOut)
+			local k = p.open and u or 1 - u
+			for _, l in p.leaves do
+				moveStandIn(l.stand, l.closed * CFrame.Angles(0, l.sign * GATE_ANGLE * k, 0))
+			end
 		end
 	end
 end)

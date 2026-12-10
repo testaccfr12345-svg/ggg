@@ -36,6 +36,11 @@ local ICONS = {
 	editorChevron = "",
 	move = "rbxassetid://112814575203769",
 }
+local HUD_DASH = {
+	HudDashRing = "rbxassetid://101659275169543",
+	HudDashCorner = "rbxassetid://93808409683378",
+	HudDashTile = "rbxassetid://139154466229189",
+}
 local CLICK_SOUND = { 117258347937945, 0.7 }
 
 local FONT = Enum.Font.PatrickHand
@@ -100,14 +105,14 @@ local EDIT_ITEMS = {
 	Jump = { label = "Jump", page = "Buttons", gui = "HorizonMobileButtons", path = { "Jump" }, round = true },
 	Sprint = { label = "Sprint", page = "Buttons", gui = "HorizonMobileButtons", path = { "Sprint" }, round = true },
 	Crouch = { label = "Crouch", page = "Buttons", gui = "HorizonMobileButtons", path = { "Crouch" }, round = true },
-	Clock = { label = "Clock", page = "Buttons", gui = "HorizonClockHUD", path = { "Stage", "Clock" }, parts = { "TimeHaze", "TempHaze" }, inset = 8 },
-	Hotbar = { label = "Hotbar", page = "Buttons", gui = "HorizonInventoryUI", path = { "HotbarGroup" } },
-	Bag = { label = "Bag", page = "Buttons", gui = "HorizonInventoryUI", path = { "HotbarGroup", "OpenInventory" } },
-	Health = { label = "Health", page = "Buttons", gui = "HorizonSurvivalHUD", path = { "SurvivalStats" } },
+	Clock = { label = "Clock", page = "Buttons", gui = "HorizonClockHUD", path = { "Stage", "Clock" }, ink = 0.55, pad = { 6, 5 } },
+	Hotbar = { label = "Hotbar", page = "Buttons", gui = "HorizonInventoryUI", path = { "HotbarGroup", "Hotbar" }, pad = { 4, 4 }, face = "Bag" },
+	Bag = { label = "Bag", page = "Buttons", gui = "HorizonInventoryUI", path = { "HotbarGroup", "OpenInventory" }, pad = { 4, 4 }, face = "Hotbar" },
+	Health = { label = "Health", page = "Buttons", gui = "HorizonSurvivalHUD", path = { "SurvivalStats" }, ink = 1, leaf = "Marks", pad = { 6, 5 } },
 	RaftLeft = { label = "Left", page = "Raft", gui = "HorizonRaftButtons", path = { "Left" }, round = true },
 	RaftRight = { label = "Right", page = "Raft", gui = "HorizonRaftButtons", path = { "Right" }, round = true },
 	RaftHop = { label = "Hop off", page = "Raft", gui = "HorizonRaftButtons", path = { "HopOff" }, round = true },
-	RaftSpeed = { label = "Speed", page = "Raft", gui = "HorizonRaftUI", path = { "Speed" } },
+	RaftSpeed = { label = "Speed", page = "Raft", gui = "HorizonRaftUI", path = { "Speed" }, pad = { 6, 6 } },
 }
 local SIZE_MIN, SIZE_MAX, SIZE_STEP = 50, 150, 2
 local NUDGE = 4
@@ -1600,9 +1605,68 @@ onClick(ui.lobby, function()
 	openDialog("lobby")
 end)
 
-local edit = { sel = "Jump", page = "Buttons", collapsed = false, snapshot = nil, rings = {}, conn = nil }
+local edit = { sel = "Jump", page = "Buttons", collapsed = false, snapshot = nil, rings = {}, conn = nil, clampAt = {} }
 local function mobileGui()
 	return playerGui:FindFirstChild("HorizonMobileButtons")
+end
+function edit.ink(obj, item)
+	local lo, hi
+	local function walk(o, cl, ch, scale)
+		if not o.Visible then
+			return
+		end
+		local p, sz = o.AbsolutePosition, o.AbsoluteSize
+		local u = o:FindFirstChildOfClass("UIScale")
+		if u then
+			scale = scale * u.Scale
+		end
+		local a, b
+		if o.Name == item.leaf then
+			a, b = p, p + sz
+		elseif o:IsA("TextLabel") and o.Text ~= "" and o.TextTransparency < 1 then
+			local ok, ts = pcall(TextService.GetTextSize, TextService, o.Text, o.TextSize, o.Font, Vector2.new(4000, 4000))
+			local w = ok and ts.X * scale or sz.X
+			local lh = o.TextSize * scale
+			local ax, ay = o.TextXAlignment, o.TextYAlignment
+			local x = ax == LEFT and p.X or ax == RIGHT and p.X + sz.X - w or p.X + (sz.X - w) / 2
+			local y = ay == Enum.TextYAlignment.Top and p.Y or ay == Enum.TextYAlignment.Bottom and p.Y + sz.Y - lh or p.Y + (sz.Y - lh) / 2
+			a, b = Vector2.new(x, y + lh * 0.28), Vector2.new(x + w, y + lh * 0.77)
+		elseif (o:IsA("ImageLabel") or o:IsA("ImageButton")) and o.Image ~= "" and o.ImageTransparency < 0.8 then
+			local k = (1 - (item.ink or 1)) / 2
+			a, b = p + sz * k, p + sz * (1 - k)
+		elseif o.BackgroundTransparency < 0.8 then
+			a, b = p, p + sz
+		end
+		if a then
+			a, b = a:Max(cl), b:Min(ch)
+			if b.X > a.X and b.Y > a.Y then
+				lo = lo and lo:Min(a) or a
+				hi = hi and hi:Max(b) or b
+			end
+		end
+		if o.Name == item.leaf then
+			return
+		end
+		if o.ClipsDescendants then
+			cl, ch = cl:Max(p), ch:Min(p + sz)
+		end
+		for _, c in ipairs(o:GetChildren()) do
+			if c:IsA("GuiObject") then
+				walk(c, cl, ch, scale)
+			end
+		end
+	end
+	local scale = 1
+	local up = obj.Parent
+	while up and not up:IsA("LayerCollector") do
+		local u = up:FindFirstChildOfClass("UIScale")
+		if u then
+			scale = scale * u.Scale
+		end
+		up = up.Parent
+	end
+	walk(obj, Vector2.new(-1e5, -1e5), Vector2.new(1e5, 1e5), scale)
+	return lo, hi
 end
 function edit.bounds(name)
 	local item = EDIT_ITEMS[name]
@@ -1613,28 +1677,22 @@ function edit.bounds(name)
 	local obj = g
 	for _, step in ipairs(item.path) do
 		obj = obj and obj:FindFirstChild(step)
+		if not (obj and obj:IsA("GuiObject") and obj.Visible) then
+			return nil
+		end
 	end
-	if not (obj and obj:IsA("GuiObject") and obj.Visible and obj.AbsoluteSize.X > 0) then
+	if obj.AbsoluteSize.X <= 0 then
 		return nil
 	end
 	local lo, hi = obj.AbsolutePosition, obj.AbsolutePosition + obj.AbsoluteSize
-	if item.parts then
-		lo, hi = nil, nil
-		for _, partName in ipairs(item.parts) do
-			local part = obj:FindFirstChild(partName)
-			if part and part:IsA("GuiObject") and part.AbsoluteSize.X > 0 then
-				lo = lo and lo:Min(part.AbsolutePosition) or part.AbsolutePosition
-				hi = hi and hi:Max(part.AbsolutePosition + part.AbsoluteSize) or part.AbsolutePosition + part.AbsoluteSize
-			end
-		end
+	if item.ink then
+		lo, hi = edit.ink(obj, item)
 		if not lo then
 			return nil
 		end
-		local inset = Vector2.new(item.inset, item.inset)
-		lo, hi = lo + inset, hi - inset
 	end
 	local origin = editGui.AbsolutePosition
-	return (lo + hi) / 2 - origin, hi - lo
+	return (lo + hi) / 2 - origin, hi - lo, g.AbsolutePosition - origin, g.AbsolutePosition + g.AbsoluteSize - origin
 end
 function edit.preview(on)
 	local raft = playerGui:FindFirstChild("HorizonRaftButtons")
@@ -1776,9 +1834,9 @@ local PAD_L, PAD_T, PAD_R, PAD_B = 12, 9, 12, 10
 local TS_NAME, TS_SUB, TS_BTN, TS_SMALL = px(15), px(11), px(14), px(13)
 local nameW = 0
 for _, n in ipairs(EDIT_BUTTONS) do
-	nameW = math.max(nameW, textWidth(EDIT_ITEMS[n].label, TS_NAME))
+	nameW = math.max(nameW, textWidth(EDIT_ITEMS[n].label, TS_NAME), #EDIT_ITEMS[n].label * TS_NAME * 0.5)
 end
-nameW = math.ceil(math.max(nameW, textWidth("Selected", TS_SUB)))
+nameW = math.ceil(math.max(nameW, textWidth("Selected", TS_SUB), #"Selected" * TS_SUB * 0.5))
 local function ebWidth(label, withIcon)
 	return math.ceil(textWidth(label, TS_BTN)) + 22 + (withIcon and 18 or 0)
 end
@@ -2056,85 +2114,6 @@ tab.Activated:Connect(function()
 	paintCollapse(true)
 end)
 
-local function makeDashes(ring, w, h)
-	for _, c in ipairs(ring.dashes) do
-		c:Destroy()
-	end
-	ring.dashes = {}
-	local function dash(x, y, sx, sy, rotation)
-		local dsh = Instance.new("Frame")
-		dsh.AnchorPoint = Vector2.new(0.5, 0.5)
-		dsh.Position = UDim2.new(0.5, x, 0.5, y)
-		dsh.Size = UDim2.fromOffset(sx, sy)
-		dsh.Rotation = rotation
-		dsh.BackgroundColor3 = C.text
-		dsh.BackgroundTransparency = 0.45
-		dsh.BorderSizePixel = 0
-		dsh.ZIndex = 3
-		dsh.Parent = ring.frame
-		table.insert(ring.dashes, dsh)
-	end
-	if ring.round then
-		local r = w / 2 - 0.75
-		local n = math.max(12, math.floor(math.pi * w / 9))
-		local len = math.pi * w / n / 2
-		for i = 1, n do
-			local a = (i - 0.5) / n * math.pi * 2
-			dash(math.cos(a) * r, math.sin(a) * r, len, 1.5, math.deg(a) + 90)
-		end
-	else
-		for _, side in ipairs({ { w, h, false }, { h, w, true } }) do
-			local span = side[1] - 16
-			local n = math.max(1, math.floor(span / 9 + 0.5))
-			local len = span / n / 2
-			for i = 1, n do
-				local along = -span / 2 + (i - 0.5) * span / n
-				for _, edge in ipairs({ -1, 1 }) do
-					local across = edge * (side[2] / 2 - 0.75)
-					if side[3] then
-						dash(across, along, 1.5, len, 0)
-					else
-						dash(along, across, len, 1.5, 0)
-					end
-				end
-			end
-		end
-	end
-	ring.w, ring.h = w, h
-end
-local function makeRing(name)
-	local isRound = EDIT_ITEMS[name].round == true
-	local f = Instance.new("TextButton")
-	f.Name = name
-	f.Text = ""
-	f.AutoButtonColor = false
-	f.AnchorPoint = Vector2.new(0.5, 0.5)
-	f.BackgroundColor3 = C.accent
-	f.BackgroundTransparency = 1
-	f.BorderSizePixel = 0
-	f.ZIndex = 3
-	f.Parent = ringLayer
-	round(f, isRound and UDim.new(0.5, 0) or UDim.new(0, 8))
-	local s = Instance.new("UIStroke")
-	s.Color = C.accent
-	s.Thickness = 2
-	s.Transparency = 1
-	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	s.Parent = f
-	local ring = { frame = f, stroke = s, dashes = {}, w = 0, h = 0, round = isRound }
-	f.Activated:Connect(function()
-		if state.dialog or edit.sel == name then
-			return
-		end
-		clickSound:Play()
-		edit.sel = name
-		edit.paintSelection()
-	end)
-	return ring
-end
-for _, name in ipairs(EDIT_BUTTONS) do
-	edit.rings[name] = makeRing(name)
-end
 local edAlpha = Instance.new("NumberValue")
 edAlpha.Value = 1
 local edItems = {}
@@ -2165,6 +2144,149 @@ local function edCapture()
 		end
 	end
 end
+local function paintDashes(ring, on)
+	local t = on and 0 or 0.45
+	for _, img in ipairs(ring.dashes) do
+		img.ImageColor3 = on and C.accent or C.text
+		edItems[img] = { BackgroundTransparency = 1, ImageTransparency = t }
+		img.ImageTransparency = 1 - (1 - t) * edAlpha.Value
+	end
+	if on == ring.moving then
+		return
+	end
+	ring.moving = on
+	for _, tw in ipairs(ring.tweens) do
+		tw:Cancel()
+	end
+	ring.tweens = {}
+	if ring.round then
+		local img = ring.dashes[1]
+		if img then
+			img.Rotation = 0
+			if on then
+				local tw = TweenService:Create(img, TweenInfo.new(20, Enum.EasingStyle.Linear, OUT, -1), { Rotation = 360 })
+				tw:Play()
+				table.insert(ring.tweens, tw)
+			end
+		end
+	else
+		for _, strip in ipairs(ring.strips) do
+			strip.img.Position = strip.from
+			if on then
+				local tw = TweenService:Create(strip.img, TweenInfo.new(2.5, Enum.EasingStyle.Linear, OUT, -1), { Position = strip.to })
+				tw:Play()
+				table.insert(ring.tweens, tw)
+			end
+		end
+	end
+end
+local function makeDashes(ring, w, h)
+	ring.w, ring.h = w, h
+	if ring.round and ring.dashes[1] then
+		return
+	end
+	for _, tw in ipairs(ring.tweens) do
+		tw:Cancel()
+	end
+	for _, img in ipairs(ring.dashes) do
+		edItems[img] = nil
+	end
+	for _, c in ipairs(ring.parts) do
+		c:Destroy()
+	end
+	ring.tweens, ring.dashes, ring.parts, ring.strips, ring.moving = {}, {}, {}, {}, false
+	local function image(parent, id, props)
+		local img = Instance.new("ImageLabel")
+		img.BackgroundTransparency = 1
+		img.Image = id
+		img.ImageColor3 = C.text
+		img.ImageTransparency = 0.45
+		img.ZIndex = 3
+		for k, v in pairs(props) do
+			img[k] = v
+		end
+		img.Parent = parent
+		table.insert(ring.dashes, img)
+		if parent == ring.frame then
+			table.insert(ring.parts, img)
+		end
+		return img
+	end
+	if ring.round then
+		image(ring.frame, HUD_DASH.HudDashRing, { Name = "Dashes", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1) })
+		return
+	end
+	for i, rot in ipairs({ 0, 90, 180, 270 }) do
+		local a = Vector2.new((i == 2 or i == 3) and 1 or 0, i >= 3 and 1 or 0)
+		image(ring.frame, HUD_DASH.HudDashCorner, { Name = "Corner", AnchorPoint = a, Position = UDim2.fromScale(a.X, a.Y), Size = UDim2.fromOffset(8, 8), Rotation = rot })
+	end
+	for _, e in ipairs({
+		{ Vector2.new(0, 0), UDim2.fromOffset(8, 0), false, 1 },
+		{ Vector2.new(1, 0), UDim2.new(1, 0, 0, 8), true, 1 },
+		{ Vector2.new(0, 1), UDim2.new(0, 8, 1, 0), false, -1 },
+		{ Vector2.new(0, 0), UDim2.fromOffset(0, 8), true, -1 },
+	}) do
+		local vertical = e[3]
+		local span = (vertical and h or w) - 16
+		if span > 0.5 then
+			local p = span / math.max(1, math.floor(span / 8 + 0.5))
+			local holder = Instance.new("Frame")
+			holder.Name = "Edge"
+			holder.AnchorPoint = e[1]
+			holder.Position = e[2]
+			holder.Size = vertical and UDim2.fromOffset(2, span) or UDim2.fromOffset(span, 2)
+			holder.BackgroundTransparency = 1
+			holder.ClipsDescendants = true
+			holder.ZIndex = 3
+			holder.Parent = ring.frame
+			table.insert(ring.parts, holder)
+			local from, to
+			if vertical then
+				from, to = UDim2.new(0.5, 0, 0, (span - p) / 2), UDim2.new(0.5, 0, 0, (span + p) / 2)
+			else
+				from, to = UDim2.fromOffset(-p, 0), UDim2.fromOffset(0, 0)
+			end
+			if e[4] < 0 then
+				from, to = to, from
+			end
+			local img = image(holder, HUD_DASH.HudDashTile, {
+				Name = "Dashes",
+				AnchorPoint = vertical and Vector2.new(0.5, 0.5) or Vector2.zero,
+				Position = from,
+				Size = UDim2.fromOffset(span + p, 2),
+				Rotation = vertical and 90 or 0,
+				ScaleType = Enum.ScaleType.Tile,
+				TileSize = UDim2.fromOffset(p, 2),
+			})
+			table.insert(ring.strips, { img = img, from = from, to = to })
+		end
+	end
+end
+local function makeRing(name)
+	local f = Instance.new("TextButton")
+	f.Name = name
+	f.Text = ""
+	f.AutoButtonColor = false
+	f.AnchorPoint = Vector2.new(0.5, 0.5)
+	f.BackgroundColor3 = C.accent
+	f.BackgroundTransparency = 1
+	f.BorderSizePixel = 0
+	f.ZIndex = 3
+	f.Parent = ringLayer
+	local ring = { frame = f, dashes = {}, parts = {}, strips = {}, tweens = {}, moving = false, w = 0, h = 0, round = EDIT_ITEMS[name].round == true }
+	f.Activated:Connect(function()
+		if state.dialog or edit.sel == name then
+			return
+		end
+		clickSound:Play()
+		edit.sel = name
+		edit.paintSelection()
+	end)
+	return ring
+end
+for _, name in ipairs(EDIT_BUTTONS) do
+	edit.rings[name] = makeRing(name)
+end
 local edTween
 local function edFade(to, info)
 	if edTween then
@@ -2180,40 +2302,85 @@ function edit.paintSelection()
 	ui.edName.Text = EDIT_ITEMS[edit.sel].label
 	ui.sizeSlider.set(selectedLayout().size)
 	for name, ring in pairs(edit.rings) do
-		local on = name == edit.sel
-		ring.frame.BackgroundTransparency = on and 0.9 or 1
-		ring.stroke.Transparency = on and 0 or 1
-		if edItems and edItems[ring.frame] then
-			edItems[ring.frame].BackgroundTransparency = ring.frame.BackgroundTransparency
-			edItems[ring.stroke].Transparency = ring.stroke.Transparency
-			ring.frame.BackgroundTransparency = 1 - (1 - ring.frame.BackgroundTransparency) * edAlpha.Value
-			ring.stroke.Transparency = 1 - (1 - ring.stroke.Transparency) * edAlpha.Value
-		end
-		for _, dash in ipairs(ring.dashes) do
-			dash.Visible = not on
-		end
+		paintDashes(ring, name == edit.sel)
 	end
 end
-local function trackRings()
-	for name, ring in pairs(edit.rings) do
-		local center, size
-		if EDIT_ITEMS[name].page == edit.page then
-			center, size = edit.bounds(name)
+function edit.clampItem(name, b)
+	if not b or (edit.clampAt[name] or 0) > os.clock() then
+		return
+	end
+	local lo, hi = b[1] - b[2] / 2, b[1] + b[2] / 2
+	local function fix(l, h, gl, gh)
+		if h - l > gh - gl then
+			return 0
 		end
-		if center then
-			local w, h = size.X + 12, size.Y + 12
-			if ring.round then
-				w = math.max(size.X, size.Y) + 10
-				h = w
+		local f = l < gl and gl - l or h > gh and gh - h or 0
+		return f > 0 and math.ceil(f) or f < 0 and -math.ceil(-f) or 0
+	end
+	local fx, fy = fix(lo.X, hi.X, b[3].X, b[4].X), fix(lo.Y, hi.Y, b[3].Y, b[4].Y)
+	if fx == 0 and fy == 0 then
+		return
+	end
+	edit.clampAt[name] = os.clock() + 0.3
+	local l = readLayout()[name]
+	l.x = l.x + fx
+	l.y = l.y + fy
+	writeButton(name, l)
+end
+local function trackRings()
+	local all = {}
+	for name in pairs(edit.rings) do
+		if EDIT_ITEMS[name].page == edit.page then
+			local center, size, glo, ghi = edit.bounds(name)
+			if center then
+				all[name] = { center, size, glo, ghi }
 			end
-			ring.frame.Visible = true
+		end
+	end
+	local view = editGui.AbsoluteSize
+	for name, ring in pairs(edit.rings) do
+		local b = all[name]
+		if b then
+			edit.clampItem(name, b)
+			local item = EDIT_ITEMS[name]
+			local center, size = b[1], b[2]
+			local w, h
+			if ring.round then
+				w = math.max(size.X, size.Y) + 8
+				h = w
+				center = Vector2.new(math.clamp(center.X, w / 2, math.max(w / 2, view.X - w / 2)), math.clamp(center.Y, h / 2, math.max(h / 2, view.Y - h / 2)))
+			else
+				local px, py = item.pad[1], item.pad[2]
+				local l, t, r, d = px, py, px, py
+				local o = item.face and all[item.face]
+				if o then
+					local dx, dy = o[1].X - center.X, o[1].Y - center.Y
+					local gx = math.abs(dx) - (size.X + o[2].X) / 2
+					local gy = math.abs(dy) - (size.Y + o[2].Y) / 2
+					if gx >= gy and gx < px * 2 then
+						if dx > 0 then
+							r = 1
+						else
+							l = 1
+						end
+					elseif gy > gx and gy < py * 2 then
+						if dy > 0 then
+							d = 1
+						else
+							t = 1
+						end
+					end
+				end
+				local lo = (center - size / 2 - Vector2.new(l, t)):Max(Vector2.zero)
+				local hi = (center + size / 2 + Vector2.new(r, d)):Min(view)
+				center, w, h = (lo + hi) / 2, hi.X - lo.X, hi.Y - lo.Y
+			end
+			ring.frame.Visible = w > 0 and h > 0
 			ring.frame.Position = UDim2.fromOffset(center.X, center.Y)
 			ring.frame.Size = UDim2.fromOffset(w, h)
 			if math.abs(ring.w - w) > 0.5 or math.abs(ring.h - h) > 0.5 then
 				makeDashes(ring, w, h)
-				for _, dash in ipairs(ring.dashes) do
-					dash.Visible = name ~= edit.sel
-				end
+				paintDashes(ring, name == edit.sel)
 			end
 		else
 			ring.frame.Visible = false
@@ -2221,11 +2388,12 @@ local function trackRings()
 	end
 end
 nudgeTo = function(dx, dy)
-	local center = edit.bounds(edit.sel)
+	local center, size, glo, ghi = edit.bounds(edit.sel)
 	if center then
-		local view = editGui.AbsoluteSize
-		center = center + Vector2.new(dx, dy)
-		if center.X < 0 or center.Y < 0 or center.X > view.X or center.Y > view.Y then
+		local lo, hi = center - size / 2, center + size / 2
+		dx = math.clamp(dx, math.min(0, glo.X - lo.X), math.max(0, ghi.X - hi.X))
+		dy = math.clamp(dy, math.min(0, glo.Y - lo.Y), math.max(0, ghi.Y - hi.Y))
+		if dx == 0 and dy == 0 then
 			return
 		end
 	end
@@ -2233,6 +2401,22 @@ nudgeTo = function(dx, dy)
 	l.x = l.x + dx
 	l.y = l.y + dy
 	writeButton(edit.sel, l)
+end
+do
+	local due = 0
+	RunService.Heartbeat:Connect(function(dt)
+		due = due - dt
+		if state.editing or due > 0 then
+			return
+		end
+		due = 0.25
+		for _, name in ipairs(EDIT_BUTTONS) do
+			local center, size, glo, ghi = edit.bounds(name)
+			if center then
+				edit.clampItem(name, { center, size, glo, ghi })
+			end
+		end
+	end)
 end
 
 local function setButtonsLocked(locked)
@@ -2263,6 +2447,9 @@ local function closeEditor()
 	TweenService:Create(edPanel, TweenInfo.new(ANIM.pageOut, QUAD, IN), { Position = UDim2.new(0.5, 0, 0, ED_Y - ANIM.pageLift) }):Play()
 	task.wait(ANIM.pageOut)
 	editGui.Enabled = false
+	for _, ring in pairs(edit.rings) do
+		paintDashes(ring, false)
+	end
 	edAlpha.Value = 1
 	edApply(1)
 	edPanel.Position = UDim2.new(0.5, 0, 0, ED_Y)

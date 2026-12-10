@@ -396,6 +396,33 @@ local function npcStrike(ev, action, look, tg, finisher, vm)
 	ev:FireServer(action, look, tg.npcModel, part, nil, nil, nil, rel, finisher)
 	meleeLocalHit():Fire(tg.npcModel, part, part.Name == "Head" and "Head" or nil, rel, false, true, hitKind(action, vm))
 end
+-- a breakable barrel hit here: its knock / break shown here now (BarrelClient), the server does the rest
+local function barrelStrike(look, reach, viewModel)
+	local character = player.Character
+	local head = character and character:FindFirstChild("Head")
+	local folder = workspace:FindFirstChild("BreakableBarrels")
+	local e = ReplicatedStorage:FindFirstChild("BarrelLocalHit")
+	if not head then
+		return
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { character, workspace.CurrentCamera }
+	local hit = workspace:Spherecast(head.Position, 0.6, look * reach, params)
+	if hit and folder and e and hit.Instance:IsDescendantOf(folder) then
+		local barrel = hit.Instance
+		while barrel.Parent ~= folder do
+			barrel = barrel.Parent
+		end
+		e:Fire(barrel, viewModel)
+	elseif hit then
+		-- (UPDATE 286: a metal boulder - MiningClient shows the ore now)
+		local mine = ReplicatedStorage:FindFirstChild("BoulderLocalHit")
+		if mine then
+			mine:Fire(hit.Instance, viewModel)
+		end
+	end
+end
 -- an animal hit here (already named to the server): shown here now
 local function animalShown(action, tg, boneRel, vm)
 	meleeLocalHit():Fire(tg.model, tg.body, tg.bone.Name, boneRel, not tg.alive, false, hitKind(action, vm))
@@ -1781,6 +1808,7 @@ local function equip(tool)
 					if vm.mode == MODES.PickaxeSwingAnim1 then
 						rockStrike(from or camera.CFrame.Position, look, blade.reach)
 					end
+					barrelStrike(look, 7.5, vm.tool and vm.tool:GetAttribute("ViewModel"))
 				end
 			end)
 			return
@@ -1826,6 +1854,7 @@ local function equip(tool)
 						return
 					end
 					ev:FireServer("punch", look)
+					barrelStrike(look, 5, "Fists")
 				end)
 			end
 			fireAttack()
@@ -2130,7 +2159,7 @@ local function step(dt)
 		FishingRodPose.step(vm, dt, shared.Fishing, visible, camera)
 	end
 	if vm.bucket then
-		BucketPose.step(vm, dt, shared.Bucket, visible, vm.tool:GetAttribute("Bucket"))
+		BucketPose.step(vm, dt, shared.Bucket, visible, shared.BucketKind and shared.BucketKind(vm.tool) or vm.tool:GetAttribute("Bucket"))
 	end
 	if clip then
 		vm.t += dt * (vm.clipSpeed or 1)

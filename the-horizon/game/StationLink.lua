@@ -1,8 +1,6 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
-local HttpService = game:GetService("HttpService")
-local ProximityPromptService = game:GetService("ProximityPromptService")
 
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 local remote = ReplicatedStorage:WaitForChild("Inventory"):WaitForChild("Remote")
@@ -22,29 +20,17 @@ local UIS = {
 	LootBag = { gui = "HorizonLootBagUI", open = "OpenLootBag", close = "CloseLootBag", items = "SetLootBagItems" },
 }
 
-local IDLE = { Burning = false, Drying = false, HasFuel = false, TimeLeft = 0 }
-local PREDICT_TIME = 1
-
 local openId = {}
 local pending = {}
 local hooked = {}
-local seen = {}
-local predicted = nil
-local signWait = nil
+-- (UPDATE 286, bad ping) contents the server sends ahead for loot bags / stations near you ("peek", as for the chests)
+local peeks = setmetatable({}, { __mode = "k" })
+local waiting = {}
 
 local function event(kind, name)
 	local ui = UIS[kind]
 	local gui = playerGui:FindFirstChild(ui.gui) or playerGui:WaitForChild(ui.gui, 10)
 	return gui and gui:FindFirstChild(name)
-end
-
-local function unpredict()
-	local p = predicted
-	predicted = nil
-	local gui = p and playerGui:FindFirstChild(UIS[p.kind].gui)
-	if gui then
-		gui:SetAttribute("PredictId", nil)
-	end
 end
 
 local function stateFor(info, items, size)
@@ -86,10 +72,6 @@ local function hook(kind)
 		end
 		local id = openId[kind]
 		openId[kind] = nil
-		if predicted and predicted.kind == kind then
-			unpredict()
-			id = nil
-		end
 		if id then
 			remote:FireServer("closeStorage", id)
 		end
@@ -122,9 +104,7 @@ end
 
 local function show(info)
 	local ui = UIS[info.kind]
-	if predicted and predicted.kind == info.kind then
-		unpredict()
-	end
+	waiting[info.kind] = nil
 	if openId[info.kind] == info.id then
 		if ui.items then
 			local items = event(info.kind, ui.items)
@@ -149,13 +129,14 @@ local function show(info)
 end
 
 remote.OnClientEvent:Connect(function(kind, a, b)
+	if kind == "peek" and type(a) == "table" and typeof(b) == "Instance" then
+		peeks[b] = a
+		return
+	end
 	if kind == "storage" then
 		if type(a) == "table" then
 			local ui = UIS[a.kind]
 			if ui then
-				if type(a.id) == "string" then
-					seen[a.id] = a.state
-				end
 				if ui.as then
 					a.title = ui.title
 					a.kind = ui.as
@@ -172,9 +153,6 @@ remote.OnClientEvent:Connect(function(kind, a, b)
 			end
 		end
 	elseif kind == "stationState" then
-		if type(a) == "string" then
-			seen[a] = b
-		end
 		for k, id in pairs(openId) do
 			if id == a and UIS[k].state then
 				local state = event(k, UIS[k].state)
@@ -184,6 +162,52 @@ remote.OnClientEvent:Connect(function(kind, a, b)
 			end
 		end
 	end
+end)
+
+-- (UPDATE 286) E on a loot bag / station opens it at once from what was sent ahead; the server's own reply then
+-- confirms it (show), or it closes again after 6 s (refused / too far)
+game:GetService("ProximityPromptService").PromptTriggered:Connect(function(prompt, who)
+	if who ~= Players.LocalPlayer or prompt.ActionText ~= "Open" then
+		return
+	end
+	local info
+	local a = prompt.Parent
+	while a and a ~= Workspace and not info do
+		info = peeks[a]
+		a = a.Parent
+	end
+	local ui = info and UIS[info.kind]
+	if not ui then
+		return
+	end
+	info = table.clone(info)
+	if ui.as then
+		info.title = ui.title
+		info.kind = ui.as
+		ui = UIS[ui.as]
+	end
+	if openId[info.kind] or (ui.items and #(info.items or {}) == 0) then
+		return
+	end
+	local inv = playerGui:FindFirstChild("HorizonInventoryUI")
+	local predict = inv and inv:FindFirstChild("PredictStorage")
+	if predict then
+		predict:Fire(info)
+	end
+	local token = {}
+	waiting[info.kind] = token
+	openNow(info)
+	task.delay(6, function()
+		if waiting[info.kind] == token then
+			waiting[info.kind] = nil
+			if openId[info.kind] == info.id then
+				local close = event(info.kind, ui.close)
+				if close then
+					close:Fire()
+				end
+			end
+		end
+	end)
 end)
 
 action.OnClientEvent:Connect(function(what, id)
@@ -196,89 +220,10 @@ action.OnClientEvent:Connect(function(what, id)
 		return
 	end
 	if what == "sign" and type(id) == "string" then
-		if signWait and signWait.id == id then
-			signWait = nil
-		end
 		local gui = playerGui:FindFirstChild("HorizonSignUI")
 		local open = gui and gui:FindFirstChild("OpenSign")
 		if open then
 			open:Fire(id)
 		end
 	end
-end)
-
-ProximityPromptService.PromptTriggered:Connect(function(prompt, player)
-	if player ~= Players.LocalPlayer or predicted or next(openId) then
-		return
-	end
-	local model = prompt.Parent
-	while model and not (model:IsA("Model") and (model:GetAttribute("Deployable") or model:GetAttribute("Loot"))) do
-		model = model.Parent
-	end
-	if not model then
-		return
-	end
-	local loot = model:GetAttribute("Loot")
-	local kind = loot and "LootBag" or model:GetAttribute("Deployable")
-	local id = model:GetAttribute(loot and "StorageId" or "StationId")
-	if type(id) ~= "string" then
-		return
-	end
-	if kind == "WoodenSign" then
-		local owner = model:GetAttribute("Owner")
-		local gui = playerGui:FindFirstChild("HorizonSignUI")
-		local open = gui and gui:FindFirstChild("OpenSign")
-		local close = gui and gui:FindFirstChild("CloseSign")
-		if prompt.ActionText ~= "Write" or (owner and owner ~= player.UserId) or not open or not close then
-			return
-		end
-		local token = { id = id }
-		signWait = token
-		open:Fire(id)
-		task.delay(PREDICT_TIME, function()
-			if signWait == token then
-				signWait = nil
-				close:Fire()
-			end
-		end)
-		return
-	end
-	local ui = UIS[kind]
-	if not ui or prompt.ActionText ~= "Open" then
-		return
-	end
-	local info = { kind = kind, id = id, items = {}, state = seen[id] or IDLE }
-	if ui.as then
-		info.title = ui.title
-		info.kind = ui.as
-		ui = UIS[ui.as]
-	end
-	if ui.items then
-		local ok, list = pcall(HttpService.JSONDecode, HttpService, loot)
-		if not ok or type(list) ~= "table" or #list == 0 then
-			return
-		end
-		info.items = list
-	end
-	local gui = playerGui:FindFirstChild(ui.gui)
-	if not gui then
-		return
-	end
-	local token = { kind = info.kind, id = id }
-	predicted = token
-	gui:SetAttribute("PredictId", id)
-	openNow(info)
-	task.delay(PREDICT_TIME, function()
-		if predicted ~= token then
-			return
-		end
-		unpredict()
-		if openId[token.kind] == id then
-			openId[token.kind] = nil
-			local close = event(token.kind, ui.close)
-			if close then
-				close:Fire()
-			end
-		end
-	end)
 end)

@@ -369,6 +369,7 @@ end
 
 local LOOK_RANGE = 24
 local LOOK_COS = math.cos(math.rad(7))
+local SEAT_REACH = 4
 local function promptPosition(p)
     local parent = p.Parent
     if not parent then
@@ -395,6 +396,7 @@ local function lookedPrompt()
     local hit = workspace:Raycast(ray.Origin, ray.Direction * LOOK_RANGE, params)
     local hitPart = hit and hit.Instance
     local best, bestDot = nil, LOOK_COS
+    local seatBest, seatDist = nil, SEAT_REACH
     for i = #shownPrompts, 1, -1 do
         local p = shownPrompts[i]
         local pos, owner = promptPosition(p)
@@ -403,7 +405,14 @@ local function lookedPrompt()
             if hitPart == owner or hitPart:IsDescendantOf(owner) then
                 return p
             end
-            if model and model:IsA("Model") and model ~= workspace and hitPart:IsDescendantOf(model) and model:GetExtentsSize().Magnitude < 30 then
+            if owner:IsA("Seat") or owner:IsA("VehicleSeat") then
+                if model and model:IsA("Model") and model ~= workspace and hitPart:IsDescendantOf(model) then
+                    local d = (hit.Position - pos).Magnitude
+                    if d < seatDist then
+                        seatBest, seatDist = p, d
+                    end
+                end
+            elseif model and model:IsA("Model") and model ~= workspace and hitPart:IsDescendantOf(model) and model:GetExtentsSize().Magnitude < 30 then
                 return p
             end
         end
@@ -418,7 +427,7 @@ local function lookedPrompt()
             end
         end
     end
-    return best
+    return seatBest or best
 end
 local function mute(p, on)
     if on then

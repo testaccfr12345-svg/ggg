@@ -92,7 +92,6 @@ K.touch = function()
 	return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 end
 K.CORAL = Color3.fromRGB(244, 164, 124)
-K.GOLD = Color3.fromRGB(255, 200, 70)
 
 local bp = {}
 local hb = {}
@@ -352,6 +351,33 @@ local function addItem(id, amount, d)
 	return amount <= 0
 end
 
+-- (UPDATE 286) is there room for this now (the same rules as addItem / InventoryServer)? - for the screens that show
+-- a pick-up before the server confirms it
+shared.InvRoom = function(id, amount)
+	local def = ITEMS[id]
+	if not def then
+		return false
+	end
+	amount = amount or 1
+	local cap = def.Stack or math.huge
+	local stacks = not (def.Tool or def.Durability or def.Wear)
+	for _, area in ipairs({ "bp", "hb" }) do
+		local list = slotsOf(area)
+		for index = 1, sizeOf(area) do
+			local entry = list[index]
+			if not entry then
+				amount -= stacks and cap or amount
+			elseif stacks and entry.id == id and entry.n < cap then
+				amount -= cap - entry.n
+			end
+			if amount <= 0 then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 local gui = new("ScreenGui", {
 	Name = "HorizonInventoryUI",
 	ResetOnSpawn = false,
@@ -485,32 +511,26 @@ for index, slotName in ipairs({ "Helmet", "Chest", "Legs", "Boots", "Gloves" }) 
 	wornIcon.Set(nil)
 	local ghost = itemIcon(slot, layout[1], UDim2.new(0.5, 0, 0, layout[2]))
 	ghost.Set(nil)
-	ghost.SetFaded(true)
-	ghost.Image.ImageTransparency = 0.65
+	ghost.Image.ImageTransparency = 1
 	ghost.Image.ZIndex = 2
-	local glow = new("Frame", { Name = "EquipGlow", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 2 }, slot)
-	corner(glow, 10)
-	local glowStroke = stroke(glow, K.GOLD, 2, 1)
-	local hint = new("Frame", {
-		Name = "EquipHint",
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 0, 4),
-		Size = UDim2.fromOffset(48, 18),
-		BackgroundColor3 = K.GOLD,
-		BorderSizePixel = 0,
-		Visible = false,
-		ZIndex = 6,
-	}, slot)
-	corner(hint, 9)
-	text(hint, {
+	local swapFill = new("Frame", {
+		Name = "SelectFill",
 		Size = UDim2.fromScale(1, 1),
-		Text = "Equip",
-		TextSize = 16 / CONFIG.FontScale,
-		TextColor3 = Color3.fromRGB(40, 30, 10),
-		TextXAlignment = Enum.TextXAlignment.Center,
-		ZIndex = 7,
-	})
-	equipSlots[slotName] = { Button = slot, Faded = faded, WornIcon = wornIcon, Border = border, DurTrack = durTrack, DurFill = durFill, Ghost = ghost, Glow = glowStroke, Hint = hint }
+		BackgroundColor3 = CONFIG.Text,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ZIndex = 0,
+	}, slot)
+	corner(swapFill, 10)
+	new("UIGradient", {
+		Rotation = -90,
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.79),
+			NumberSequenceKeypoint.new(0.75, 1),
+			NumberSequenceKeypoint.new(1, 1),
+		}),
+	}, swapFill)
+	equipSlots[slotName] = { Button = slot, Faded = faded, WornIcon = wornIcon, Border = border, DurTrack = durTrack, DurFill = durFill, Ghost = ghost, SwapFill = swapFill }
 	equipSlots[slotName].Label = text(slot, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0.5, 0, 0, layout[3]),
@@ -1382,17 +1402,21 @@ local function refreshInventory()
 			ui.Faded.Visible = item == nil or hidden
 		end
 		local ghostId = hoverKey == "eq" .. slotName and K.hoverId and ITEMS[K.hoverId] and ITEMS[K.hoverId].Wear == slotName and K.hoverId or nil
-		ui.Ghost.Set(ghostId)
-		ui.Hint.Visible = ghostId ~= nil
 		if ghostId then
-			ui.WornIcon.Image.Visible = false
-			if ui.Faded then
-				ui.Faded.Visible = false
-			end
+			ui.Ghost.Set(ghostId)
 		end
-		if ui.Gold ~= (ghostId ~= nil) then
-			ui.Gold = ghostId ~= nil
-			tween(ui.Glow, 0.12, { Transparency = ui.Gold and 0 or 1 })
+		if ui.Swap ~= (ghostId ~= nil) then
+			ui.Swap = ghostId ~= nil
+			local quad, out = Enum.EasingStyle.Quad, Enum.EasingDirection.Out
+			tween(ui.Ghost.Image, 0.12, { ImageTransparency = ui.Swap and 0 or 1 }, quad, out)
+			tween(ui.SwapFill, 0.12, { BackgroundTransparency = ui.Swap and 0 or 1 }, quad, out)
+			tween(ui.WornIcon.Image, 0.12, { ImageTransparency = ui.Swap and 1 or 0 }, quad, out)
+			if ui.Faded then
+				tween(ui.Faded, 0.12, { ImageTransparency = ui.Swap and 1 or 0.45 }, quad, out)
+			end
+			if not ui.Swap and ui.Ghost.Image.Image == "" then
+				ui.Ghost.Set(nil)
+			end
 		end
 		motion:selectLook(ui, hoverKey == "eq" .. slotName and 1 or 0)
 	end
@@ -2909,6 +2933,40 @@ function K.heldBack()
 	return { list = list, i = i, now = now, base = base }
 end
 
+-- (UPDATE 286) what a move adds to / takes from the backpack + hotbar + worn (taking from a loot bag or a chest,
+-- storing, dropping) is shown in the item feed now; HorizonItemFeed then takes the server's own "ack" lines for it
+function K.countsOf(...)
+	local counts = {}
+	for _, list in ipairs({ ... }) do
+		for _, e in pairs(list) do
+			if type(e) == "table" and type(e.id) == "string" then
+				counts[e.id] = (counts[e.id] or 0) + (tonumber(e.n) or 0)
+			end
+		end
+	end
+	return counts
+end
+function K.feedPredict(payload)
+	local now = K.countsOf(payload.bp or {}, payload.hb or {}, payload.worn or {})
+	local base = K.feedBase
+	K.feedBase = now
+	local feed = base and playerGui:FindFirstChild("HorizonItemFeed")
+	local predict = feed and feed:FindFirstChild("ItemFeedPredict")
+	if not predict then
+		return
+	end
+	for id, n in pairs(now) do
+		if n ~= (base[id] or 0) then
+			predict:Fire(id, n - (base[id] or 0))
+		end
+	end
+	for id, n in pairs(base) do
+		if now[id] == nil and n ~= 0 then
+			predict:Fire(id, -n)
+		end
+	end
+end
+
 function K.submit()
 	if K.submitQueued then
 		return
@@ -2938,6 +2996,7 @@ function K.submit()
 				payload.from = root and root.Position
 			end
 			remote:FireServer("submit", payload)
+			K.feedPredict(payload)
 			if put then
 				K.base = put.base
 			end
@@ -3048,6 +3107,7 @@ local function applyState(s)
 	end
 	K.v = s.v
 	K.ready = true
+	K.feedBase = K.countsOf(s.bp or {}, s.hb or {}, s.worn or {})
 	local _, sig = K.pack()
 	K.sentSig = sig
 	K.okSig = keep and "" or sig
@@ -3057,6 +3117,17 @@ local function applyState(s)
 	refreshCrafting()
 	K.equip()
 end
+
+-- (UPDATE 286) a loot bag / station opened from the contents sent ahead (StationLink): its id / version now, so
+-- items can be moved straight away (as the chests' instant open does)
+new("BindableEvent", { Name = "PredictStorage" }, gui).Event:Connect(function(info)
+	if type(info) == "table" and K.sigOf then
+		K.stId = info.id
+		K.stKind = info.kind
+		K.sv = info.v
+		K.stSig = K.sigOf(info.items or {})
+	end
+end)
 
 connect(remote.OnClientEvent, function(kind, a, b)
 	if kind == "state" and type(a) == "table" then
