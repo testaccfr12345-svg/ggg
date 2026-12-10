@@ -327,9 +327,37 @@ local function resize()
 	pcall(function()
 		pc = input.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
 	end)
+	local touch = input.TouchEnabled and not input.KeyboardEnabled
+	pcall(function()
+		touch = input.PreferredInput == Enum.PreferredInput.Touch
+	end)
+	local mobile = playerGui:FindFirstChild("HorizonMobileButtons")
+	local dx, dy, k = 0, 0, 1
+	if mobile and touch and not pc then
+		dx = tonumber(mobile:GetAttribute("HealthX")) or 0
+		dy = tonumber(mobile:GetAttribute("HealthY")) or 0
+		k = (tonumber(mobile:GetAttribute("HealthSize")) or 100) / 100
+	end
 	local s = clamp(math.min(v.X / 1280, v.Y / 720), 0.75, 2.5)
-	rootScale.Scale = pc and s * 2 or 1
-	root.Position = pc and UDim2.new(0, 18 + 8 * s, 1, -8 - 22 * s) or UDim2.new(0, 12, 1, -8)
+	rootScale.Scale = pc and s * 2 or k
+	root.Position = pc and UDim2.new(0, 18 + 8 * s, 1, -8 - 22 * s) or UDim2.new(0, 12 + dx, 1, -8 + dy)
+end
+
+local layoutWatch = { gui = nil, connection = nil }
+local function watchLayout()
+	local mobile = playerGui:FindFirstChild("HorizonMobileButtons")
+	if mobile ~= layoutWatch.gui then
+		if layoutWatch.connection then
+			layoutWatch.connection:Disconnect()
+		end
+		layoutWatch.gui = mobile
+		layoutWatch.connection = mobile and mobile.AttributeChanged:Connect(function(attr)
+			if attr:sub(1, 6) == "Health" then
+				resize()
+			end
+		end)
+	end
+	resize()
 end
 
 local cameraConnection
@@ -419,6 +447,11 @@ table.insert(connections, player.CharacterRemoving:Connect(function()
 	bindCharacter(nil)
 end))
 table.insert(connections, Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(bindCamera))
+table.insert(connections, playerGui.ChildAdded:Connect(function(child)
+	if child.Name == "HorizonMobileButtons" then
+		task.defer(watchLayout)
+	end
+end))
 
 gui.Destroying:Connect(function()
 	for _, r in pairs(rows) do
@@ -432,10 +465,14 @@ gui.Destroying:Connect(function()
 	if cameraConnection then
 		cameraConnection:Disconnect()
 	end
+	if layoutWatch.connection then
+		layoutWatch.connection:Disconnect()
+	end
 	disconnectAll(connections)
 	disconnectAll(characterConnections)
 	disconnectAll(healthConnections)
 end)
 
 bindCamera()
+watchLayout()
 bindCharacter(player.Character)

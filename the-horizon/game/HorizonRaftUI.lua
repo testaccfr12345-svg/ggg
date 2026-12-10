@@ -56,7 +56,7 @@ function RaftHooks.HopOff()
 	end
 end
 
-local state = { On = false, Id = nil, Speed = 0, Throttle = 0, Steer = 0, Held = {}, Test = false }
+local state = { On = false, Id = nil, Speed = 0, Throttle = 0, Steer = 0, Held = {}, Test = false, Preview = false }
 
 local function new(className, props, parent)
 	local object = Instance.new(className)
@@ -73,6 +73,24 @@ local function tween(object, time, props, style, direction)
 	local t = TweenService:Create(object, TweenInfo.new(time, style or Enum.EasingStyle.Sine, direction or Enum.EasingDirection.Out), props)
 	t:Play()
 	return t
+end
+
+local function isTouch()
+	local ok, pref = pcall(function()
+		return UserInputService.PreferredInput
+	end)
+	if ok and pref then
+		return pref == Enum.PreferredInput.Touch
+	end
+	return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+end
+
+local function layoutOf(name)
+	local mobile = playerGui:FindFirstChild("HorizonMobileButtons")
+	if not (mobile and isTouch()) then
+		return 0, 0, 1
+	end
+	return tonumber(mobile:GetAttribute(name .. "X")) or 0, tonumber(mobile:GetAttribute(name .. "Y")) or 0, (tonumber(mobile:GetAttribute(name .. "Size")) or 100) / 100
 end
 
 local gui = new("ScreenGui", {
@@ -165,7 +183,7 @@ new("UICorner", { CornerRadius = UDim.new(1, 0) }, barFill)
 
 local look = { alpha = 0, hidden = false }
 local function paintSpeedAlpha(time)
-	local a = (state.On and not look.hidden) and 1 or 0
+	local a = ((state.On and not look.hidden) or state.Preview) and 1 or 0
 	if look.alpha == a and time > 0 then
 		return
 	end
@@ -249,9 +267,10 @@ local function placeSpeed()
 		scale = group.AbsoluteSize.Y / 62
 		bottom = group.AbsolutePosition.Y - gui.AbsolutePosition.Y - CONFIG.BarGap * scale
 	end
-	speedScale.Scale = scale
-	speedBox.Position = UDim2.new(0.5, 0, 0, bottom)
-	if state.Place and state.On then
+	local dx, dy, k = layoutOf("RaftSpeed")
+	speedScale.Scale = scale * k
+	speedBox.Position = UDim2.new(0.5, dx, 0, bottom + dy)
+	if state.Place and (state.On or state.Preview) then
 		state.Place()
 	end
 end
@@ -320,6 +339,7 @@ local function makeButton(name, caption, size, iconSize, textSize, labelHeight, 
 		BackgroundTransparency = 1,
 	}, b)
 	local fit = new("UIScale", {}, inner)
+	local scale = new("UIScale", {}, b)
 	local top = (size - (iconSize + gap + labelHeight)) / 2
 	local icon = new("ImageLabel", {
 		Name = "Icon",
@@ -345,7 +365,7 @@ local function makeButton(name, caption, size, iconSize, textSize, labelHeight, 
 		TextSize = textSize,
 		TextColor3 = CONFIG.Cream,
 	}, inner)
-	return { Button = b, Fit = fit, Base = size, Pressed = false, Stroke = stroke, Icon = icon, Label = label }
+	return { Button = b, Fit = fit, Scale = scale, Base = size, Pressed = false, Stroke = stroke, Icon = icon, Label = label }
 end
 
 local buttons = {
@@ -426,20 +446,15 @@ local function placeButtons()
 	end
 	buttons.Left.Button.Position = UDim2.fromOffset(leftX, sideY)
 	buttons.Right.Button.Position = UDim2.fromOffset(rightX, sideY)
+	for layoutName, entry in pairs({ RaftHop = buttons.HopOff, RaftLeft = buttons.Left, RaftRight = buttons.Right }) do
+		local dx, dy, scale = layoutOf(layoutName)
+		entry.Button.Position = entry.Button.Position + UDim2.fromOffset(dx, dy)
+		entry.Scale.Scale = scale
+	end
 end
 state.Place = placeButtons
 buttonGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeButtons)
 buttonGui:GetPropertyChangedSignal("AbsolutePosition"):Connect(placeButtons)
-
-local function isTouch()
-	local ok, pref = pcall(function()
-		return UserInputService.PreferredInput
-	end)
-	if ok and pref then
-		return pref == Enum.PreferredInput.Touch
-	end
-	return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
-end
 
 local hidden = { touch = nil, mobile = nil }
 local function setTouchControls(raftOn)
@@ -587,13 +602,14 @@ end
 
 local function applyMode()
 	local touch = isTouch()
-	if state.On and touch then
+	local show = (state.On or state.Preview) and touch
+	if show then
 		buttonGui.Enabled = true
 	end
-	setTouchControls(state.On and touch)
+	setTouchControls(show)
 	placeButtons()
 	task.defer(placeButtons)
-	fadeButtons(state.On and touch)
+	fadeButtons(show)
 end
 pcall(function()
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(applyMode)
@@ -648,6 +664,41 @@ end)
 
 player.CharacterAdded:Connect(function()
 	exitRaft()
+end)
+
+buttonGui:GetAttributeChangedSignal("Preview"):Connect(function()
+	local on = buttonGui:GetAttribute("Preview") == true
+	if on == state.Preview then
+		return
+	end
+	state.Preview = on
+	if on then
+		watchHotbar()
+	end
+	paintSpeedAlpha(0.15)
+	applyMode()
+end)
+local layoutWatch = { gui = nil, connection = nil }
+local function watchLayout()
+	local mobile = playerGui:FindFirstChild("HorizonMobileButtons")
+	if mobile ~= layoutWatch.gui then
+		if layoutWatch.connection then
+			layoutWatch.connection:Disconnect()
+		end
+		layoutWatch.gui = mobile
+		layoutWatch.connection = mobile and mobile.AttributeChanged:Connect(function(attr)
+			if attr:sub(1, 4) == "Raft" then
+				placeSpeed()
+				placeButtons()
+			end
+		end)
+	end
+	placeSpeed()
+end
+playerGui.ChildAdded:Connect(function(child)
+	if child.Name == "HorizonMobileButtons" then
+		task.defer(watchLayout)
+	end
 end)
 
 RunService.Heartbeat:Connect(function(dt)
@@ -769,5 +820,6 @@ RunService:BindToRenderStep("HorizonRaftInput", Enum.RenderPriority.Input.Value 
 end)
 
 watchHotbar()
+watchLayout()
 paintSpeedAlpha(0)
 placeButtons()

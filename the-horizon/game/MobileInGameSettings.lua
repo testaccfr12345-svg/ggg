@@ -91,13 +91,25 @@ local DEFAULTS = {
 	hidehud = false,
 	sens = 45,
 	camsens = 5,
-	padsens = 5,
-	padinvert = false,
 	sprint = "Toggle",
 	crouch = "Toggle",
 }
-local EDIT_BUTTONS = { "Jump", "Sprint", "Crouch" }
-local SIZE_MIN, SIZE_MAX, SIZE_STEP = 60, 140, 5
+local EDIT_BUTTONS = { "Jump", "Sprint", "Crouch", "Clock", "Hotbar", "Bag", "Health", "RaftLeft", "RaftRight", "RaftHop", "RaftSpeed" }
+local EDIT_PAGES = { "Buttons", "Raft" }
+local EDIT_ITEMS = {
+	Jump = { label = "Jump", page = "Buttons", gui = "HorizonMobileButtons", path = { "Jump" }, round = true },
+	Sprint = { label = "Sprint", page = "Buttons", gui = "HorizonMobileButtons", path = { "Sprint" }, round = true },
+	Crouch = { label = "Crouch", page = "Buttons", gui = "HorizonMobileButtons", path = { "Crouch" }, round = true },
+	Clock = { label = "Clock", page = "Buttons", gui = "HorizonClockHUD", path = { "Stage", "Clock" }, parts = { "TimeHaze", "TempHaze" }, inset = 8 },
+	Hotbar = { label = "Hotbar", page = "Buttons", gui = "HorizonInventoryUI", path = { "HotbarGroup" } },
+	Bag = { label = "Bag", page = "Buttons", gui = "HorizonInventoryUI", path = { "HotbarGroup", "OpenInventory" } },
+	Health = { label = "Health", page = "Buttons", gui = "HorizonSurvivalHUD", path = { "SurvivalStats" } },
+	RaftLeft = { label = "Left", page = "Raft", gui = "HorizonRaftButtons", path = { "Left" }, round = true },
+	RaftRight = { label = "Right", page = "Raft", gui = "HorizonRaftButtons", path = { "Right" }, round = true },
+	RaftHop = { label = "Hop off", page = "Raft", gui = "HorizonRaftButtons", path = { "HopOff" }, round = true },
+	RaftSpeed = { label = "Speed", page = "Raft", gui = "HorizonRaftUI", path = { "Speed" } },
+}
+local SIZE_MIN, SIZE_MAX, SIZE_STEP = 50, 150, 2
 local NUDGE = 4
 
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
@@ -1588,9 +1600,47 @@ onClick(ui.lobby, function()
 	openDialog("lobby")
 end)
 
-local edit = { sel = "Jump", collapsed = false, snapshot = nil, rings = {}, conn = nil }
+local edit = { sel = "Jump", page = "Buttons", collapsed = false, snapshot = nil, rings = {}, conn = nil }
 local function mobileGui()
 	return playerGui:FindFirstChild("HorizonMobileButtons")
+end
+function edit.bounds(name)
+	local item = EDIT_ITEMS[name]
+	local g = item and playerGui:FindFirstChild(item.gui)
+	if not (g and g:IsA("ScreenGui") and g.Enabled) then
+		return nil
+	end
+	local obj = g
+	for _, step in ipairs(item.path) do
+		obj = obj and obj:FindFirstChild(step)
+	end
+	if not (obj and obj:IsA("GuiObject") and obj.Visible and obj.AbsoluteSize.X > 0) then
+		return nil
+	end
+	local lo, hi = obj.AbsolutePosition, obj.AbsolutePosition + obj.AbsoluteSize
+	if item.parts then
+		lo, hi = nil, nil
+		for _, partName in ipairs(item.parts) do
+			local part = obj:FindFirstChild(partName)
+			if part and part:IsA("GuiObject") and part.AbsoluteSize.X > 0 then
+				lo = lo and lo:Min(part.AbsolutePosition) or part.AbsolutePosition
+				hi = hi and hi:Max(part.AbsolutePosition + part.AbsoluteSize) or part.AbsolutePosition + part.AbsoluteSize
+			end
+		end
+		if not lo then
+			return nil
+		end
+		local inset = Vector2.new(item.inset, item.inset)
+		lo, hi = lo + inset, hi - inset
+	end
+	local origin = editGui.AbsolutePosition
+	return (lo + hi) / 2 - origin, hi - lo
+end
+function edit.preview(on)
+	local raft = playerGui:FindFirstChild("HorizonRaftButtons")
+	if raft then
+		raft:SetAttribute("Preview", on)
+	end
 end
 local function readLayout()
 	local mg = mobileGui()
@@ -1726,15 +1776,22 @@ local PAD_L, PAD_T, PAD_R, PAD_B = 12, 9, 12, 10
 local TS_NAME, TS_SUB, TS_BTN, TS_SMALL = px(15), px(11), px(14), px(13)
 local nameW = 0
 for _, n in ipairs(EDIT_BUTTONS) do
-	nameW = math.max(nameW, textWidth(n, TS_NAME))
+	nameW = math.max(nameW, textWidth(EDIT_ITEMS[n].label, TS_NAME))
 end
-nameW = math.max(nameW, textWidth("Selected", TS_SUB))
+nameW = math.ceil(math.max(nameW, textWidth("Selected", TS_SUB)))
 local function ebWidth(label, withIcon)
 	return math.ceil(textWidth(label, TS_BTN)) + 22 + (withIcon and 18 or 0)
 end
 local wBack, wReset, wDone = ebWidth("Back", true), ebWidth("Reset"), ebWidth("Done")
-local topW = math.ceil(nameW) + 16 + wBack + wReset + wDone + 12
+local pageW, pageX, segW = {}, {}, 4
+for i, page in ipairs(EDIT_PAGES) do
+	pageX[i] = segW - 2
+	pageW[i] = ebWidth(page) - 4
+	segW = segW + pageW[i]
+end
+local topW = nameW + 12 + segW + 12 + wBack + wReset + wDone + 12
 local INNER_W = math.max(topW, 128 + 14 + 84)
+local SLIDER_W = INNER_W - 84 - 24
 PANEL_W = INNER_W + PAD_L + PAD_R
 H_OPEN = PAD_T + 28 + 9 + 1 + 8 + 55 + PAD_B
 H_CLOSED = PAD_T + 28 + PAD_B
@@ -1759,8 +1816,73 @@ edInner.BackgroundTransparency = 1
 edInner.ZIndex = 4
 edInner.Parent = edPanel
 
-ui.edName = edLabel(edInner, "Jump", TS_NAME, { Name = "Selected", Position = UDim2.fromOffset(0, -1), Size = UDim2.fromOffset(nameW + 4, 16), TextYAlignment = Enum.TextYAlignment.Center })
+ui.edName = edLabel(edInner, EDIT_ITEMS.Jump.label, TS_NAME, { Name = "Selected", Position = UDim2.fromOffset(0, -1), Size = UDim2.fromOffset(nameW + 4, 16), TextYAlignment = Enum.TextYAlignment.Center })
 edLabel(edInner, "Selected", TS_SUB, { Name = "Hint", Position = UDim2.fromOffset(0, 15), Size = UDim2.fromOffset(nameW + 4, 12), TextTransparency = 0.3, TextYAlignment = Enum.TextYAlignment.Center })
+
+local pages = Instance.new("Frame")
+pages.Name = "Pages"
+pages.Position = UDim2.fromOffset(nameW + 12, 0)
+pages.Size = UDim2.fromOffset(segW, 28)
+pages.BackgroundColor3 = C.white
+pages.BackgroundTransparency = 0.93
+pages.BorderSizePixel = 0
+pages.ZIndex = 5
+pages.Parent = edInner
+round(pages, 7)
+do
+local s = Instance.new("UIStroke")
+s.Color = C.text
+s.Transparency = 0.86
+s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+pcall(function()
+	s.BorderStrokePosition = Enum.BorderStrokePosition.Inner
+end)
+s.Parent = pages
+end
+local pill = Instance.new("Frame")
+pill.Name = "Pill"
+pill.Position = UDim2.fromOffset(2, 2)
+pill.Size = UDim2.fromOffset(pageW[1], 24)
+pill.BackgroundColor3 = C.accent
+pill.BorderSizePixel = 0
+pill.ZIndex = 5
+pill.Parent = pages
+round(pill, 5)
+local pageLabels = {}
+for i, page in ipairs(EDIT_PAGES) do
+	local b = Instance.new("TextButton")
+	b.Name = page
+	b.Text = ""
+	b.AutoButtonColor = false
+	b.BackgroundTransparency = 1
+	b.Position = UDim2.fromOffset(pageX[i] + 2, 2)
+	b.Size = UDim2.fromOffset(pageW[i], 24)
+	b.ZIndex = 6
+	b.Parent = pages
+	pageLabels[i] = edLabel(b, page, TS_BTN, { Name = "Label", Size = UDim2.fromScale(1, 1), TextXAlignment = MID })
+	b.Activated:Connect(function()
+		if state.dialog or edit.page == page then
+			return
+		end
+		clickSound:Play()
+		edit.setPage(page)
+	end)
+end
+function edit.paintPage(animated)
+	local cur = table.find(EDIT_PAGES, edit.page) or 1
+	local pos = UDim2.fromOffset(pageX[cur] + 2, 2)
+	local size = UDim2.fromOffset(pageW[cur], 24)
+	if animated then
+		TweenService:Create(pill, TweenInfo.new(0.22, QUINT, OUT), { Position = pos, Size = size }):Play()
+	else
+		pill.Position = pos
+		pill.Size = size
+	end
+	for i, lb in ipairs(pageLabels) do
+		lb.TextColor3 = i == cur and C.dark or C.text
+		lb.TextTransparency = i == cur and 0 or 0.3
+	end
+end
 
 ui.edDone = edBox(edInner, { name = "Done", anchor = Vector2.new(1, 0), pos = UDim2.new(1, 0, 0, 0), size = UDim2.fromOffset(wDone, 28), yellow = true })
 edLabel(ui.edDone, "Done", TS_BTN, { Name = "Label", Size = UDim2.fromScale(1, 1), TextXAlignment = MID, TextColor3 = C.dark })
@@ -1798,11 +1920,11 @@ tools.Parent = edBottom
 local sizeCol = Instance.new("Frame")
 sizeCol.Name = "Size"
 sizeCol.Position = UDim2.fromOffset(0, 11)
-sizeCol.Size = UDim2.fromOffset(128, 33)
+sizeCol.Size = UDim2.fromOffset(SLIDER_W, 33)
 sizeCol.BackgroundTransparency = 1
 sizeCol.ZIndex = 4
 sizeCol.Parent = tools
-edLabel(sizeCol, "Button size", TS_SMALL, { Name = "Label", Size = UDim2.new(1, 0, 0, 14), TextTransparency = 0.3, TextYAlignment = Enum.TextYAlignment.Center })
+edLabel(sizeCol, "Size", TS_SMALL, { Name = "Label", Size = UDim2.new(1, 0, 0, 14), TextTransparency = 0.3, TextYAlignment = Enum.TextYAlignment.Center })
 ui.edSize = edLabel(sizeCol, "100%", TS_SMALL, { Name = "Value", Size = UDim2.new(1, 0, 0, 14), TextXAlignment = RIGHT, TextYAlignment = Enum.TextYAlignment.Center })
 
 selectedLayout = function()
@@ -1811,9 +1933,9 @@ end
 ui.sizeSlider = makeSlider(sizeCol, {
 	name = "SizeSlider",
 	pos = UDim2.fromOffset(0, 25),
-	size = UDim2.fromOffset(128, 6),
+	size = UDim2.fromOffset(SLIDER_W, 6),
 	trackPos = UDim2.fromOffset(0, 0),
-	width = 128,
+	width = SLIDER_W,
 	height = 6,
 	knob = 16,
 	grab = 14,
@@ -1934,31 +2056,54 @@ tab.Activated:Connect(function()
 	paintCollapse(true)
 end)
 
-local function makeDashes(ring, d)
+local function makeDashes(ring, w, h)
 	for _, c in ipairs(ring.dashes) do
 		c:Destroy()
 	end
 	ring.dashes = {}
-	local r = d / 2 - 0.75
-	local n = math.max(12, math.floor(math.pi * d / 9))
-	local len = math.pi * d / n / 2
-	for i = 1, n do
-		local a = (i - 0.5) / n * math.pi * 2
-		local dash = Instance.new("Frame")
-		dash.AnchorPoint = Vector2.new(0.5, 0.5)
-		dash.Position = UDim2.new(0.5, math.cos(a) * r, 0.5, math.sin(a) * r)
-		dash.Size = UDim2.fromOffset(len, 1.5)
-		dash.Rotation = math.deg(a) + 90
-		dash.BackgroundColor3 = C.text
-		dash.BackgroundTransparency = 0.45
-		dash.BorderSizePixel = 0
-		dash.ZIndex = 3
-		dash.Parent = ring.frame
-		table.insert(ring.dashes, dash)
+	local function dash(x, y, sx, sy, rotation)
+		local dsh = Instance.new("Frame")
+		dsh.AnchorPoint = Vector2.new(0.5, 0.5)
+		dsh.Position = UDim2.new(0.5, x, 0.5, y)
+		dsh.Size = UDim2.fromOffset(sx, sy)
+		dsh.Rotation = rotation
+		dsh.BackgroundColor3 = C.text
+		dsh.BackgroundTransparency = 0.45
+		dsh.BorderSizePixel = 0
+		dsh.ZIndex = 3
+		dsh.Parent = ring.frame
+		table.insert(ring.dashes, dsh)
 	end
-	ring.d = d
+	if ring.round then
+		local r = w / 2 - 0.75
+		local n = math.max(12, math.floor(math.pi * w / 9))
+		local len = math.pi * w / n / 2
+		for i = 1, n do
+			local a = (i - 0.5) / n * math.pi * 2
+			dash(math.cos(a) * r, math.sin(a) * r, len, 1.5, math.deg(a) + 90)
+		end
+	else
+		for _, side in ipairs({ { w, h, false }, { h, w, true } }) do
+			local span = side[1] - 16
+			local n = math.max(1, math.floor(span / 9 + 0.5))
+			local len = span / n / 2
+			for i = 1, n do
+				local along = -span / 2 + (i - 0.5) * span / n
+				for _, edge in ipairs({ -1, 1 }) do
+					local across = edge * (side[2] / 2 - 0.75)
+					if side[3] then
+						dash(across, along, 1.5, len, 0)
+					else
+						dash(along, across, len, 1.5, 0)
+					end
+				end
+			end
+		end
+	end
+	ring.w, ring.h = w, h
 end
 local function makeRing(name)
+	local isRound = EDIT_ITEMS[name].round == true
 	local f = Instance.new("TextButton")
 	f.Name = name
 	f.Text = ""
@@ -1969,14 +2114,14 @@ local function makeRing(name)
 	f.BorderSizePixel = 0
 	f.ZIndex = 3
 	f.Parent = ringLayer
-	round(f, UDim.new(0.5, 0))
+	round(f, isRound and UDim.new(0.5, 0) or UDim.new(0, 8))
 	local s = Instance.new("UIStroke")
 	s.Color = C.accent
 	s.Thickness = 2
 	s.Transparency = 1
 	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	s.Parent = f
-	local ring = { frame = f, stroke = s, dashes = {}, d = 0 }
+	local ring = { frame = f, stroke = s, dashes = {}, w = 0, h = 0, round = isRound }
 	f.Activated:Connect(function()
 		if state.dialog or edit.sel == name then
 			return
@@ -2032,7 +2177,7 @@ end
 local ED_Y = 10
 
 function edit.paintSelection()
-	ui.edName.Text = edit.sel
+	ui.edName.Text = EDIT_ITEMS[edit.sel].label
 	ui.sizeSlider.set(selectedLayout().size)
 	for name, ring in pairs(edit.rings) do
 		local on = name == edit.sel
@@ -2050,19 +2195,22 @@ function edit.paintSelection()
 	end
 end
 local function trackRings()
-	local mg = mobileGui()
-	local origin = editGui.AbsolutePosition
 	for name, ring in pairs(edit.rings) do
-		local b = mg and mg:FindFirstChild(name)
-		if b and b:IsA("GuiObject") and b.Visible then
-			local size = b.AbsoluteSize
-			local d = math.max(size.X, size.Y) + 10
-			local center = b.AbsolutePosition + size / 2 - origin
+		local center, size
+		if EDIT_ITEMS[name].page == edit.page then
+			center, size = edit.bounds(name)
+		end
+		if center then
+			local w, h = size.X + 12, size.Y + 12
+			if ring.round then
+				w = math.max(size.X, size.Y) + 10
+				h = w
+			end
 			ring.frame.Visible = true
 			ring.frame.Position = UDim2.fromOffset(center.X, center.Y)
-			ring.frame.Size = UDim2.fromOffset(d, d)
-			if math.abs(ring.d - d) > 0.5 then
-				makeDashes(ring, d)
+			ring.frame.Size = UDim2.fromOffset(w, h)
+			if math.abs(ring.w - w) > 0.5 or math.abs(ring.h - h) > 0.5 then
+				makeDashes(ring, w, h)
 				for _, dash in ipairs(ring.dashes) do
 					dash.Visible = name ~= edit.sel
 				end
@@ -2073,12 +2221,10 @@ local function trackRings()
 	end
 end
 nudgeTo = function(dx, dy)
-	local mg = mobileGui()
-	local b = mg and mg:FindFirstChild(edit.sel)
-	if b and b:IsA("GuiObject") then
+	local center = edit.bounds(edit.sel)
+	if center then
 		local view = editGui.AbsoluteSize
-		local origin = editGui.AbsolutePosition
-		local center = b.AbsolutePosition + b.AbsoluteSize / 2 - origin + Vector2.new(dx, dy)
+		center = center + Vector2.new(dx, dy)
 		if center.X < 0 or center.Y < 0 or center.X > view.X or center.Y > view.Y then
 			return
 		end
@@ -2110,6 +2256,7 @@ local function closeEditor()
 		return
 	end
 	busy = true
+	edit.preview(false)
 	edCapture()
 	edAlpha.Value = 1
 	edFade(0, TweenInfo.new(ANIM.pageOut, QUAD, IN))
@@ -2142,9 +2289,11 @@ openEditor = function()
 	gearGui.Enabled = false
 	edit.snapshot = readLayout()
 	edit.sel = "Jump"
+	edit.page = "Buttons"
 	edit.collapsed = false
 	paintCollapse()
 	edApply(1)
+	edit.paintPage(false)
 	editGui.Enabled = true
 	trackRings()
 	edit.paintSelection()
@@ -2156,6 +2305,19 @@ openEditor = function()
 	edFade(1, TweenInfo.new(ANIM.pageIn, QUAD, OUT))
 	TweenService:Create(edPanel, TweenInfo.new(ANIM.pageIn, QUINT, OUT), { Position = UDim2.new(0.5, 0, 0, ED_Y) }):Play()
 	busy = false
+end
+function edit.setPage(page)
+	edit.page = page
+	for _, name in ipairs(EDIT_BUTTONS) do
+		if EDIT_ITEMS[name].page == page then
+			edit.sel = name
+			break
+		end
+	end
+	edit.preview(page == "Raft")
+	edit.paintPage(true)
+	trackRings()
+	edit.paintSelection()
 end
 ui.edDone.Activated:Connect(function()
 	if state.dialog then
