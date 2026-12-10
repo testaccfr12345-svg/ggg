@@ -20,6 +20,25 @@ end
 if onTouchDevice() ~= false then
 	return
 end
+local function usePadMenu()
+	local player = Players.LocalPlayer
+	local pad = player:GetAttribute("HorizonSettingsPad")
+	if type(pad) ~= "boolean" then
+		local ok, preferred = pcall(function()
+			return UserInputService.PreferredInput
+		end)
+		if ok and preferred then
+			pad = preferred == Enum.PreferredInput.Gamepad
+		else
+			pad = UserInputService.GamepadEnabled and not UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+		end
+		player:SetAttribute("HorizonSettingsPad", pad)
+	end
+	return pad
+end
+if usePadMenu() then
+	return
+end
 local HorizonSettings = require(ReplicatedStorage:WaitForChild("HorizonSettings"))
 
 local ICONS = {
@@ -88,6 +107,8 @@ local DEFAULTS = {
 	hidehud = false,
 	sens = 45,
 	camsens = 5,
+	padsens = 5,
+	padinvert = false,
 	sprint = "Toggle",
 	crouch = "Toggle",
 }
@@ -478,7 +499,7 @@ local function layout()
 	end
 end
 
-local ui = { sliders = setmetatable({}, { __mode = "k" }), padVisible = false }
+local ui = { sliders = setmetatable({}, { __mode = "k" }) }
 local state = {
 	open = false,
 	tab = "Display",
@@ -542,7 +563,7 @@ text(nav, "Change how the game looks and plays.", 23, {
 	TextYAlignment = Enum.TextYAlignment.Top,
 	TextTransparency = 0.3,
 })
-local tabsFrame = frame(nav, { Name = "Tabs", Position = UDim2.fromOffset(20, 118.5), Size = UDim2.new(1, -40, 0, 248) })
+local tabsFrame = frame(nav, { Name = "Tabs", Position = UDim2.fromOffset(20, 118.5), Size = UDim2.new(1, -40, 0, 184) })
 local tabList = Instance.new("UIListLayout")
 tabList.Padding = UDim.new(0, 8)
 tabList.SortOrder = Enum.SortOrder.LayoutOrder
@@ -557,10 +578,8 @@ ui.tabs = {
 	Display = navTab(1, "display", "Display"),
 	HUD = navTab(2, "hud", "HUD"),
 	Controls = navTab(3, "controls", "Controls"),
-	Controller = navTab(4, "controls", "Controller"),
 }
-ui.tabs.Controller.btn.Visible = false
-ui.tabOrder = { "Display", "HUD", "Controls", "Controller" }
+ui.tabOrder = { "Display", "HUD", "Controls" }
 local function navButton(name, iconName, label, y)
 	local b = button(nav, { name = name, pos = UDim2.fromOffset(20, y), size = UDim2.new(1, -40, 0, 52), bgT = 0.93, strokeT = 0.86 })
 	icon(b, iconName, 26, C.text, { Name = "Icon", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(27, 26) })
@@ -842,8 +861,8 @@ local function applySetting(key, value)
 	HorizonSettings.set(key, value)
 end
 
-local function rowsFor(pad)
-	local r = {
+local function rowsFor()
+	return {
 		Display = {
 			{ "fov", "Field of view", "How much you can see", "slider", 80, 90 },
 			{ "perf", "Performance mode", "Only for old or slow phones. Rejoin to apply", "switch" },
@@ -861,16 +880,9 @@ local function rowsFor(pad)
 		Controls = {
 			{ "sprint", "Sprint", "Tap once, or keep holding", "choice", { "Toggle", "Hold" } },
 			{ "crouch", "Crouch", "Tap once, or keep holding", "choice", { "Toggle", "Hold" } },
+			{ "rebind", "Key binds", "Change which key does what", "button", "Rebind" },
 		},
 	}
-	if pad then
-		r.Controller = {
-			{ "padlayout", "Controller layout", "See which button does what", "button", "Show" },
-		}
-	else
-		table.insert(r.Controls, { "rebind", "Key binds", "Change which key does what", "button", "Rebind" })
-	end
-	return r
 end
 
 local kb = { visible = false }
@@ -887,7 +899,7 @@ local function buildTabs()
 	end
 	tabGroups = {}
 	local keep = building
-	for name, rows in pairs(rowsFor(state.pad)) do
+	for name, rows in pairs(rowsFor()) do
 		local g = newGroup(pageG)
 		building = g
 		g.root = frame(content, { Name = name, Position = UDim2.fromOffset(24, 20), Size = UDim2.new(1, -48, 0, PANEL_H - 40), Visible = false })
@@ -935,11 +947,6 @@ local function buildTabs()
 				valueLabel = text(r:FindFirstChild("Slider"), tostring(values[key]), 30, { Name = "Value", Position = UDim2.fromOffset(258, 0), Size = UDim2.fromOffset(44, 44), TextXAlignment = RIGHT })
 			elseif kind == "choice" then
 				makeChoice(r, key, row[5], applySetting)
-			elseif kind == "button" and key == "padlayout" then
-				local box = makeIconButton(r, row[5], "", { width = math.max(107, math.ceil(textWidth(row[5], SEG_TS)) + 48) }, function()
-					task.spawn(ui.padOpen)
-				end)
-				ui.padShow = box:FindFirstChild("Pill")
 			elseif kind == "button" then
 				makeIconButton(r, row[5], "keyboard", { width = 107, iconSize = 18, iconX = 25.8, textX = 45.3 }, function()
 					task.spawn(kb.open)
@@ -949,7 +956,7 @@ local function buildTabs()
 		tabGroups[name] = g
 	end
 	building = keep
-	state.builtFor = state.pad
+	state.builtFor = state.mobile
 end
 
 local slides = {}
@@ -1116,11 +1123,7 @@ local function panelsIn()
 end
 local function setupTabs()
 	state.pad = ui.isPad()
-	ui.tabs.Controller.btn.Visible = state.pad
-	if not state.pad and state.tab == "Controller" then
-		state.tab = "Display"
-	end
-	if state.builtFor ~= state.pad then
+	if state.builtFor ~= state.mobile then
 		buildTabs()
 		ui.padPrep(content)
 	end
@@ -1157,9 +1160,6 @@ local function closeSettings()
 	setBlur(false, ANIM.pageOut)
 	if kb.visible then
 		kb.fadeOut()
-	end
-	if ui.padVisible then
-		ui.padFadeOut()
 	end
 	task.wait(ANIM.pageOut)
 	state.open = false
@@ -1880,8 +1880,6 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	if input.KeyCode == Enum.KeyCode.Escape then
 		if state.dialog then
 			closeDialog()
-		elseif ui.padVisible then
-			task.spawn(ui.padClose)
 		elseif kb.visible then
 			kb.back()
 		elseif state.open then
@@ -1906,34 +1904,6 @@ do
 	local ContextActionService = game:GetService("ContextActionService")
 	local PRIORITY = Enum.ContextActionPriority.High.Value + 200
 	local MENU_KEYS = { Enum.KeyCode.ButtonB, Enum.KeyCode.ButtonL1, Enum.KeyCode.ButtonR1, Enum.KeyCode.ButtonX, Enum.KeyCode.ButtonY, Enum.KeyCode.ButtonL2, Enum.KeyCode.ButtonR2, Enum.KeyCode.ButtonL3, Enum.KeyCode.ButtonR3 }
-	local GAME_ROWS = {
-		{ "Move", { "Thumbstick1" } },
-		{ "Look", { "Thumbstick2" } },
-		{ "Jump", { "ButtonA" } },
-		{ "Crouch", { "ButtonB" } },
-		{ "Sprint", { "ButtonL3" } },
-		{ "Use / interact", { "ButtonX" } },
-		{ "Inventory", { "ButtonY" } },
-		{ "Previous / next item", { "ButtonL1", "ButtonR1" } },
-		{ "Put item away", { "ButtonR3" } },
-		{ "Attack / use / draw bow", { "ButtonR2" } },
-		{ "Aim", { "ButtonL2" } },
-		{ "Settings", { "ButtonSelect" } },
-	}
-	local MENU_ROWS = {
-		{ "Move", { "DPadUp", "Thumbstick1" } },
-		{ "Select", { "ButtonA" } },
-		{ "Back", { "ButtonB" } },
-		{ "Switch tabs", { "ButtonL1", "ButtonR1" } },
-	}
-	local SHORT = {
-		Thumbstick1 = "LS", Thumbstick2 = "RS", ButtonA = "A", ButtonB = "B", ButtonX = "X", ButtonY = "Y",
-		ButtonL1 = "LB", ButtonR1 = "RB", ButtonL2 = "LT", ButtonR2 = "RT", ButtonL3 = "L3", ButtonR3 = "R3",
-		ButtonSelect = "View", DPadUp = "D",
-	}
-	local W, ROW, KEYS_W, GLYPH, CHIP_TS = 860, 46, 124, 34, 20
-	local COL_W = (W - 72) / 2
-
 	function ui.isPad()
 		local ok, preferred = pcall(function()
 			return UserInputService.PreferredInput
@@ -1996,127 +1966,6 @@ do
 		end)
 	end
 
-	local padG = newGroup(nil)
-	building = padG
-	local holder = frame(canvas, { Name = "ControllerLayout", Size = UDim2.fromScale(1, 1), Visible = false })
-	padG.root = holder
-	local panel = frame(holder, { Name = "ControllerLayoutPanel", Position = UDim2.new(0.5, -W / 2, 0, 81), Size = UDim2.fromOffset(W, 568), BackgroundTransparency = PANEL_T, BackgroundColor3 = C.panel })
-	round(panel, 14)
-	text(panel, "Controller layout", 41, { Name = "Title", Position = UDim2.fromOffset(24, 14.6), Size = UDim2.fromOffset(500, 41) })
-	text(panel, "What each button does", 23, { Name = "Sub", Position = UDim2.fromOffset(24, 49.7), Size = UDim2.fromOffset(500, 23), TextTransparency = 0.3 })
-
-	local glyphs = {}
-	local function glyph(parent, keyName, order)
-		local f = frame(parent, { Name = keyName, Size = UDim2.fromOffset(GLYPH, GLYPH), LayoutOrder = order })
-		local img = new("ImageLabel", { Parent = f, Name = "Icon", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, Image = "" })
-		local chip = text(f, SHORT[keyName] or keyName, CHIP_TS, { Name = "Chip", Size = UDim2.fromScale(1, 1), TextXAlignment = MID, BackgroundColor3 = C.white, BackgroundTransparency = 0.9, Visible = false })
-		round(chip, 8)
-		table.insert(glyphs, { f = f, img = img, chip = chip, kc = Enum.KeyCode[keyName] })
-	end
-	local function refreshGlyphs()
-		for _, g in ipairs(glyphs) do
-			local image = ""
-			pcall(function()
-				local r = UserInputService:GetImageForKeyCode(g.kc)
-				if type(r) == "string" then
-					image = r
-				end
-			end)
-			g.img.Image = image
-			g.img.Visible = image ~= ""
-			g.chip.Visible = image == ""
-			g.f.Size = UDim2.fromOffset(image ~= "" and GLYPH or math.max(GLYPH, math.ceil(textWidth(g.chip.Text, CHIP_TS)) + 16), GLYPH)
-		end
-	end
-	local function section(title, y)
-		text(panel, title, 27, { Name = title, Position = UDim2.fromOffset(24, y), Size = UDim2.fromOffset(W - 48, 30), TextColor3 = C.accent })
-	end
-	local function entries(list, perCol, top)
-		for i, item in ipairs(list) do
-			local col = math.floor((i - 1) / perCol)
-			local row = frame(panel, { Name = item[1], Position = UDim2.fromOffset(24 + col * (COL_W + 24), top + ((i - 1) % perCol) * ROW), Size = UDim2.fromOffset(COL_W, ROW) })
-			frame(row, { Name = "Line", Size = UDim2.new(1, 0, 0, 1), BackgroundTransparency = 0.9, BackgroundColor3 = C.text })
-			local keysF = frame(row, { Name = "Keys", Position = UDim2.fromOffset(0, 1), Size = UDim2.new(0, KEYS_W, 1, -1) })
-			local lay = Instance.new("UIListLayout")
-			lay.FillDirection = Enum.FillDirection.Horizontal
-			lay.VerticalAlignment = Enum.VerticalAlignment.Center
-			lay.SortOrder = Enum.SortOrder.LayoutOrder
-			lay.Padding = UDim.new(0, 6)
-			lay.Parent = keysF
-			for k, keyName in ipairs(item[2]) do
-				if k > 1 then
-					text(keysF, "/", 24, { Name = "Or", Size = UDim2.fromOffset(8, GLYPH), TextXAlignment = MID, TextTransparency = 0.4, LayoutOrder = k * 2 - 1 })
-				end
-				glyph(keysF, keyName, k * 2)
-			end
-			text(row, item[1], 27, { Name = "Label", Position = UDim2.fromOffset(KEYS_W + 10, 1), Size = UDim2.new(1, -KEYS_W - 10, 1, -1) })
-		end
-	end
-	section("In game", 84)
-	entries(GAME_ROWS, 6, 120)
-	section("In menus", 412)
-	entries(MENU_ROWS, 2, 448)
-
-	local closeW = math.ceil(54 + textWidth("Close", 28) + 22)
-	local closeBtn = button(panel, { name = "CloseButton", pos = UDim2.fromOffset(W - 24 - closeW, 19), size = UDim2.fromOffset(closeW, 50), bgT = 0.93, strokeT = 0.86 })
-	local closeKey = frame(closeBtn, { Name = "Keys", Position = UDim2.fromOffset(12, 8), Size = UDim2.fromOffset(40, GLYPH) })
-	glyph(closeKey, "ButtonB", 1)
-	text(closeBtn, "Close", 28, { Name = "Label", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 54, 0.5, 0), Size = UDim2.new(1, -54, 0, 28) })
-	building = nil
-
-	function ui.padFadeOut()
-		fade(padG, 0, ANIM.pageOut, QUAD, IN)
-		slide(holder, UDim2.fromOffset(0, -ANIM.pageLift), ANIM.pageOut, QUAD, IN)
-		ui.padVisible = false
-	end
-	function ui.padOpen()
-		if busy or ui.padVisible or not state.open or state.dialog then
-			return
-		end
-		busy = true
-		local sel = GuiService.SelectedObject ~= nil or state.pad
-		if ours(GuiService.SelectedObject) then
-			GuiService.SelectedObject = nil
-		end
-		pageSeq = pageSeq + 1
-		fade(navG, 0, ANIM.pageOut, QUAD, IN)
-		fade(pageG, 0, ANIM.pageOut, QUAD, IN)
-		slide(navHolder, UDim2.fromOffset(0, -ANIM.pageLift), ANIM.pageOut, QUAD, IN)
-		slide(pageHolder, UDim2.fromOffset(0, -ANIM.pageLift), ANIM.pageOut, QUAD, IN)
-		task.wait(ANIM.pageOut)
-		refreshGlyphs()
-		ui.padVisible = true
-		showNow(padG, false)
-		stopSlide(holder)
-		holder.Position = UDim2.fromOffset(0, -ANIM.pageRise)
-		fade(padG, 1, ANIM.pageIn, QUAD, OUT)
-		slide(holder, UDim2.fromOffset(0, 0), ANIM.pageIn, QUINT, OUT)
-		busy = false
-		if sel and state.open then
-			GuiService.SelectedObject = closeBtn
-		end
-	end
-	function ui.padClose()
-		if busy or not ui.padVisible then
-			return
-		end
-		busy = true
-		local sel = GuiService.SelectedObject ~= nil or state.pad
-		if ours(GuiService.SelectedObject) then
-			GuiService.SelectedObject = nil
-		end
-		ui.padFadeOut()
-		task.wait(ANIM.pageOut)
-		busy = false
-		panelsIn()
-		if sel and state.open and ui.padShow and ui.padShow.Parent then
-			ui.padSelect(ui.padShow)
-		end
-	end
-	onClick(closeBtn, function()
-		task.spawn(ui.padClose)
-	end)
-
 	function ui.padBack()
 		if busy then
 			return
@@ -2124,9 +1973,6 @@ do
 		if state.dialog then
 			clickSound:Play()
 			closeDialog()
-		elseif ui.padVisible then
-			clickSound:Play()
-			task.spawn(ui.padClose)
 		elseif kb.visible then
 			kb.back()
 		else
@@ -2135,7 +1981,7 @@ do
 		end
 	end
 	function ui.padTab(dir)
-		if busy or state.dialog or ui.padVisible or kb.visible then
+		if busy or state.dialog or kb.visible then
 			return
 		end
 		local list = {}
@@ -2222,8 +2068,6 @@ do
 		elseif sel == nil and not busy then
 			if state.dialog then
 				ui.padSelect(box.cancel.Visible and box.cancel or box.ok)
-			elseif ui.padVisible then
-				ui.padSelect(closeBtn)
 			elseif not kb.visible then
 				ui.padSelect((ui.tabs[state.tab] or ui.tabs.Display).btn)
 			end

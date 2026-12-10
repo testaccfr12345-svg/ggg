@@ -2909,18 +2909,23 @@ end)
 
 -- ---- zoom: hold Z while drawing (the bow in hand) - the view narrows and the mouse slows a little for long shots;
 -- let go, loose the arrow or put the bow away and it eases back to what it was
-local zoom = { held = false, k = 0, base = nil, sens = nil }
+local zoom = { held = false, k = 0, base = nil, sens = nil, settings = require(ReplicatedStorage:WaitForChild("HorizonSettings")) }
 UserInputService.InputBegan:Connect(function(input, processed)
 	if input.KeyCode == ZOOM_KEY and not processed then
 		zoom.held = true
-	elseif input.KeyCode == Enum.KeyCode.ButtonL2 and not processed and not cross.menuOpen() then
+	elseif input.KeyCode == zoom.settings.padBind("Aim") and not cross.menuOpen() and not game:GetService("GuiService").SelectedObject then
 		zoom.padHeld = true
 	end
 end)
 UserInputService.InputEnded:Connect(function(input)
 	if input.KeyCode == ZOOM_KEY then
 		zoom.held = false
-	elseif input.KeyCode == Enum.KeyCode.ButtonL2 then
+	elseif input.KeyCode == zoom.settings.padBind("Aim") then
+		zoom.padHeld = false
+	end
+end)
+zoom.settings.Changed:Connect(function(name)
+	if name == "padbinds" then
 		zoom.padHeld = false
 	end
 end)

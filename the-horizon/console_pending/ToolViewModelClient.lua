@@ -957,7 +957,7 @@ end
 function FISTS:FindFirstChild()
 	return nil
 end
-local padInput = { GuiService = game:GetService("GuiService") }
+local padInput = { GuiService = game:GetService("GuiService"), settings = require(ReplicatedStorage:WaitForChild("HorizonSettings")) }
 function padInput.preferred()
 	local ok, pad = pcall(function()
 		return UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
@@ -974,13 +974,64 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	if processed or UserInputService:GetFocusedTextBox() then
 		return
 	end
-	if input.UserInputType ~= Enum.UserInputType.MouseButton1 and not (input.KeyCode == Enum.KeyCode.ButtonR2 and padInput.free()) then
+	if input.UserInputType ~= Enum.UserInputType.MouseButton1 and not (input.KeyCode == Enum.KeyCode.ButtonR2 and padInput.settings.padBind("Attack") == Enum.KeyCode.ButtonR2 and padInput.free()) then
 		return
 	end
 	if current and current.tool == FISTS and not current.heldId then
 		fistClick:Fire()
 	end
 end)
+do
+	local ContextActionService = game:GetService("ContextActionService")
+	local function attack(_, state)
+		if state == Enum.UserInputState.Begin then
+			if not padInput.free() or UserInputService:GetFocusedTextBox() then
+				return Enum.ContextActionResult.Pass
+			end
+			padInput.attackDown = true
+			local tool = player.Character and player.Character:FindFirstChildOfClass("Tool")
+			if tool then
+				padInput.attackTool = tool
+				pcall(function()
+					tool:Activate()
+				end)
+			elseif current and current.tool == FISTS and not current.heldId then
+				fistClick:Fire()
+			end
+			return Enum.ContextActionResult.Sink
+		elseif state == Enum.UserInputState.Change then
+			return Enum.ContextActionResult.Pass
+		end
+		return padInput.release() and Enum.ContextActionResult.Sink or Enum.ContextActionResult.Pass
+	end
+	function padInput.release()
+		local down, tool = padInput.attackDown, padInput.attackTool
+		padInput.attackDown, padInput.attackTool = nil, nil
+		if tool then
+			pcall(function()
+				tool:Deactivate()
+			end)
+		end
+		return down
+	end
+	local function apply()
+		ContextActionService:UnbindAction("HorizonPadAttack")
+		padInput.release()
+		local key = padInput.settings.padBind("Attack")
+		if key and key ~= Enum.KeyCode.ButtonR2 then
+			ContextActionService:BindActionAtPriority("HorizonPadAttack", attack, false, Enum.ContextActionPriority.High.Value, key)
+		end
+	end
+	padInput.settings.Changed:Connect(function(name)
+		if name == "padbinds" then
+			apply()
+			if current and current.throw then
+				current.throw.held = false
+			end
+		end
+	end)
+	apply()
+end
 
 -- ---- the throw (Q with the spear - user 2026-11-26; studied from javelin / spear throwing: the arm drawn back with the
 -- spear over the shoulder, its point on the target, the other arm out in front; then the arm whips through - most of
@@ -1241,10 +1292,11 @@ function THROW.step(vm, dt)
 end
 -- Q: draw back (tap: it flies as soon as it's back; hold: it waits until you let go)
 UserInputService.InputBegan:Connect(function(input, processed)
-	if processed or UserInputService:GetFocusedTextBox() then
+	local padAim = input.KeyCode == padInput.settings.padBind("Aim") and padInput.free()
+	if (processed and not padAim) or UserInputService:GetFocusedTextBox() then
 		return
 	end
-	if input.KeyCode ~= Spear.KEY and not (input.KeyCode == Enum.KeyCode.ButtonL2 and padInput.free()) then
+	if input.KeyCode ~= Spear.KEY and not padAim then
 		return
 	end
 	local vm = current
@@ -1266,7 +1318,7 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	THROW.sound(vm, THROW.RUSTLE, THROW.RUSTLE[3], (0.95 + math.random() * 0.1) * spearState.speed())
 end)
 UserInputService.InputEnded:Connect(function(input)
-	if (input.KeyCode == Spear.KEY or input.KeyCode == Enum.KeyCode.ButtonL2) and current and current.throw then
+	if (input.KeyCode == Spear.KEY or input.KeyCode == padInput.settings.padBind("Aim")) and current and current.throw then
 		current.throw.held = false
 	end
 end)

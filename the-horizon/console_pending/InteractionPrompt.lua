@@ -209,7 +209,7 @@ local function preferredMode()
     return UserInputService.PreferredInput == Enum.PreferredInput.Touch and "Mobile" or "PC"
 end
 
-local padView = { on = false, prompt = nil }
+local padView = { on = false, prompt = nil, settings = require(game:GetService("ReplicatedStorage"):WaitForChild("HorizonSettings")) }
 local function padPreferred()
     local ok, pad = pcall(function()
         return UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
@@ -342,7 +342,7 @@ end
 
 local blocked = { tool = nil, was = nil }
 local function refreshToolBlock()
-    local want = isTouch or (padView.on and GuiService.SelectedObject ~= nil)
+    local want = isTouch or (padView.on and (GuiService.SelectedObject ~= nil or padView.settings.padBind("Attack") ~= Enum.KeyCode.ButtonR2))
     local character = Players.LocalPlayer.Character
     local tool = want and character and character:FindFirstChildOfClass("Tool") or nil
     if tool == blocked.tool then
@@ -525,6 +525,10 @@ game:GetService("RunService").RenderStepped:Connect(function()
     for _, p in ipairs(shownPrompts) do
         mute(p, p ~= looked)
     end
+    local padKey = padView.settings.padBind("Interact")
+    if looked and padKey and looked.GamepadKeyCode ~= padKey then
+        looked.GamepadKeyCode = padKey
+    end
     if looked ~= lookTarget then
         lookTarget = looked
         showTop()
@@ -547,6 +551,12 @@ ProximityPromptService.PromptTriggered:Connect(function(p)
     end
 end)
 GuiService:GetPropertyChangedSignal("SelectedObject"):Connect(refreshToolBlock)
+padView.settings.Changed:Connect(function(name)
+    if name == "padbinds" then
+        refreshToolBlock()
+        showKey()
+    end
+end)
 
 local tapArea = Instance.new("TextButton")
 tapArea.Name = "TapArea"

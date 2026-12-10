@@ -2887,7 +2887,8 @@ end)
 do
 	local ContextActionService = game:GetService("ContextActionService")
 	local KeyCode = Enum.KeyCode
-	local ring = new("Frame", { Name = "PadSelect", Position = UDim2.fromOffset(2, 2), Size = UDim2.new(1, -4, 1, -4), BackgroundTransparency = 1 })
+	K.Settings = require(game:GetService("ReplicatedStorage"):WaitForChild("HorizonSettings"))
+	local ring =new("Frame", { Name = "PadSelect", Position = UDim2.fromOffset(2, 2), Size = UDim2.new(1, -4, 1, -4), BackgroundTransparency = 1 })
 	corner(ring, 8)
 	stroke(ring, CONFIG.Accent, 2, 0)
 	local card = motion.clearBox.ok.Parent
@@ -3125,34 +3126,36 @@ do
 		end
 		local used = false
 		if isOpen then
-			used = true
-			if key == KeyCode.ButtonY then
-				setOpen(false)
-			elseif key == KeyCode.ButtonB then
+			used = key ~= KeyCode.ButtonA and string.sub(key.Name, 1, 4) ~= "DPad"
+			if key == KeyCode.ButtonB then
 				bAt = os.clock()
 				back()
 			elseif key == KeyCode.ButtonL1 or key == KeyCode.ButtonR1 then
 				stepTab(key == KeyCode.ButtonR1 and 1 or -1)
+			elseif not used then
+				return Enum.ContextActionResult.Pass
+			elseif key == K.Settings.padBind("Inventory") then
+				setOpen(false)
 			elseif key == KeyCode.ButtonX then
 				quick()
 			end
 			if isOpen and not GuiService.SelectedObject then
 				K.padFocus(true)
 			end
-		elseif localPlayer:GetAttribute("MenuOpen") ~= true then
-			if key == KeyCode.ButtonY then
+		elseif localPlayer:GetAttribute("MenuOpen") ~= true and not GuiService.SelectedObject then
+			if key == K.Settings.padBind("Inventory") then
 				used = true
 				setOpen(true)
 				task.defer(K.padFocus, true)
-			elseif key == KeyCode.ButtonL1 or key == KeyCode.ButtonR1 then
+			elseif key == K.Settings.padBind("PrevItem") or key == K.Settings.padBind("NextItem") then
 				used = true
-				local dir = key == KeyCode.ButtonR1 and 1 or -1
+				local dir = key == K.Settings.padBind("NextItem") and 1 or -1
 				if selectedHotbar == 0 then
 					selectHotbar(dir > 0 and 1 or K.HOTBAR_COUNT)
 				else
 					selectHotbar((selectedHotbar - 1 + dir) % K.HOTBAR_COUNT + 1)
 				end
-			elseif key == KeyCode.ButtonR3 then
+			elseif key == K.Settings.padBind("PutAway") then
 				used = true
 				if selectedHotbar ~= 0 then
 					selectHotbar(selectedHotbar)
@@ -3165,7 +3168,24 @@ do
 		end
 		return Enum.ContextActionResult.Pass
 	end
-	ContextActionService:BindActionAtPriority("HorizonInventoryPad", handle, false, Enum.ContextActionPriority.High.Value + 100, KeyCode.ButtonY, KeyCode.ButtonB, KeyCode.ButtonX, KeyCode.ButtonL1, KeyCode.ButtonR1, KeyCode.ButtonR3)
+	K.bindPad = function()
+		ContextActionService:UnbindAction("HorizonInventoryPad")
+		local keys, seen = {}, {}
+		for _, key in ipairs({ KeyCode.ButtonB, KeyCode.ButtonX, KeyCode.ButtonL1, KeyCode.ButtonR1, K.Settings.padBind("Inventory"), K.Settings.padBind("PrevItem"), K.Settings.padBind("NextItem"), K.Settings.padBind("PutAway") }) do
+			if not seen[key] then
+				seen[key] = true
+				table.insert(keys, key)
+			end
+		end
+		ContextActionService:BindActionAtPriority("HorizonInventoryPad", handle, false, Enum.ContextActionPriority.High.Value + 100, table.unpack(keys))
+		K.yHint.Image = K.padIcon(K.Settings.padBind("Inventory"))
+	end
+	K.bindPad()
+	connect(K.Settings.Changed, function(name)
+		if name == "padbinds" then
+			K.bindPad()
+		end
+	end)
 	gui.Destroying:Connect(function()
 		ContextActionService:UnbindAction("HorizonInventoryPad")
 	end)

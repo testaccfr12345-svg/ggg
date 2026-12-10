@@ -23,5 +23,7 @@
  "HorizonLootBagUI": 104206,
  "HorizonSignUI": 104202,
  "HorizonBuildUI": 104186,
- "BuildingClient": 104168
+ "BuildingClient": 104168,
+ "PCInGameSettingsTest": 104196,
+ "PCInGameSettingsConsoleTest": 104196
 }
