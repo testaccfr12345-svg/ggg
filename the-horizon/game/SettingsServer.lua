@@ -43,7 +43,7 @@ local function finite(n)
 end
 
 local function clean(raw)
-	local out = { values = {}, binds = {}, layout = {} }
+	local out = { values = {}, binds = {}, layout = {}, lv = 2 }
 	if type(raw) ~= "table" then
 		return out
 	end
@@ -133,6 +133,10 @@ local function load(player)
 		return
 	end
 	p.settings = clean(saved)
+	if type(saved) == "table" and saved.lv ~= 2 then
+		p.settings.layout = {}
+		p.dirty = true
+	end
 	p.loaded = true
 	remote:FireClient(player, "load", p.settings)
 end
