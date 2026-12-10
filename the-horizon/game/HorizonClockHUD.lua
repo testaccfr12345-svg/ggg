@@ -1,3 +1,536 @@
+task.spawn(function()
+	local Players = game:GetService("Players")
+	local ScriptContext = game:GetService("ScriptContext")
+	local LogService = game:GetService("LogService")
+	local RunService = game:GetService("RunService")
+	local ReplicatedStorage = game:GetService("ReplicatedStorage")
+	local UserInputService = game:GetService("UserInputService")
+	local GuiService = game:GetService("GuiService")
+	local ContentProvider = game:GetService("ContentProvider")
+	local ProximityPromptService = game:GetService("ProximityPromptService")
+	local TweenService = game:GetService("TweenService")
+	local Stats = game:GetService("Stats")
+	local player = Players.LocalPlayer
+	local playerGui = player:WaitForChild("PlayerGui")
+
+	local function hideTests(g)
+		if g.Name == "HorizonTestMenu" and g:IsA("ScreenGui") then
+			g.Enabled = false
+			g:GetPropertyChangedSignal("Enabled"):Connect(function()
+				if g.Enabled then
+					g.Enabled = false
+				end
+			end)
+		end
+	end
+	for _, g in ipairs(playerGui:GetChildren()) do
+		hideTests(g)
+	end
+	playerGui.ChildAdded:Connect(hideTests)
+
+	local owner
+	if game.CreatorType == Enum.CreatorType.Group then
+		local ok, rank = pcall(player.GetRankInGroup, player, game.CreatorId)
+		owner = ok and rank >= 254
+	else
+		owner = player.UserId == game.CreatorId
+	end
+	if not owner then
+		return
+	end
+
+	local R = { entries = {}, index = {}, crumbs = {}, spikes = {}, images = nil, joined = os.clock(), fps = 0, frames = 0, frameClock = os.clock(), server = nil, tab = "All" }
+	local CREAM = Color3.fromRGB(237, 232, 220)
+	local PANEL = Color3.fromRGB(16, 21, 19)
+	local YELLOW = Color3.fromRGB(233, 185, 73)
+	local RED = Color3.fromRGB(196, 85, 63)
+	local GREEN = Color3.fromRGB(127, 200, 107)
+	local DARK = Color3.fromRGB(27, 26, 20)
+
+	local function crumb(text)
+		table.insert(R.crumbs, { t = os.time(), text = text })
+		if #R.crumbs > 15 then
+			table.remove(R.crumbs, 1)
+		end
+	end
+	local function add(kind, source, message, trace)
+		message = tostring(message or "")
+		source = tostring(source or "client")
+		local key = kind .. "|" .. source .. "|" .. message
+		local e = R.index[key]
+		if e then
+			e.count += 1
+			e.last = os.time()
+		else
+			e = { kind = kind, side = "client", source = source, message = message, trace = tostring(trace or ""), count = 1, first = os.time(), last = os.time(), after = R.crumbs[#R.crumbs] and R.crumbs[#R.crumbs].text or "" }
+			R.index[key] = e
+			table.insert(R.entries, e)
+			if #R.entries > 60 then
+				local old = table.remove(R.entries, 1)
+				R.index[old.kind .. "|" .. old.source .. "|" .. old.message] = nil
+			end
+		end
+		if R.refresh then
+			R.refresh()
+		end
+	end
+	for _, item in ipairs(LogService:GetLogHistory()) do
+		if item.messageType == Enum.MessageType.MessageError then
+			add("error", "client", item.message, "")
+		elseif item.messageType == Enum.MessageType.MessageWarning then
+			add("warning", "client", item.message, "")
+		end
+	end
+	ScriptContext.Error:Connect(function(message, trace, script)
+		add("error", script and script:GetFullName() or "client", message, trace)
+	end)
+	LogService.MessageOut:Connect(function(message, messageType)
+		if messageType == Enum.MessageType.MessageWarning then
+			add("warning", "client", message, "")
+		end
+	end)
+
+	local function hookButton(b)
+		if b:IsA("GuiButton") and not (R.gui and b:IsDescendantOf(R.gui)) then
+			b.Activated:Connect(function()
+				local sg = b:FindFirstAncestorWhichIsA("ScreenGui")
+				local label = b:IsA("TextButton") and b.Text ~= "" and (" \"" .. b.Text:sub(1, 24) .. "\"") or ""
+				crumb("tapped " .. (sg and sg.Name or "?") .. "." .. b.Name .. label)
+			end)
+		end
+	end
+	for _, d in ipairs(playerGui:GetDescendants()) do
+		hookButton(d)
+	end
+	playerGui.DescendantAdded:Connect(hookButton)
+	ProximityPromptService.PromptTriggered:Connect(function(prompt, who)
+		if who == player then
+			crumb("prompt " .. prompt.ActionText .. " " .. prompt.ObjectText)
+		end
+	end)
+	local function watchCharacter(character)
+		crumb("spawned")
+		character.ChildAdded:Connect(function(c)
+			if c:IsA("Tool") then
+				crumb("equipped " .. c.Name)
+			end
+		end)
+		local humanoid = character:WaitForChild("Humanoid", 10)
+		if humanoid then
+			humanoid.Died:Connect(function()
+				crumb("died")
+			end)
+		end
+	end
+	if player.Character then
+		task.spawn(watchCharacter, player.Character)
+	end
+	player.CharacterAdded:Connect(watchCharacter)
+
+	RunService.Heartbeat:Connect(function(dt)
+		R.frames += 1
+		local now = os.clock()
+		if now - R.frameClock >= 1 then
+			R.fps = math.floor(R.frames / (now - R.frameClock) + 0.5)
+			R.frames = 0
+			R.frameClock = now
+		end
+		if dt > 0.1 and now - R.joined > 15 then
+			table.insert(R.spikes, { t = os.time(), dt = dt, after = R.crumbs[#R.crumbs] and R.crumbs[#R.crumbs].text or "" })
+			if #R.spikes > 10 then
+				table.remove(R.spikes, 1)
+			end
+		end
+	end)
+
+	local function new(class, props, parent)
+		local o = Instance.new(class)
+		for k, v in pairs(props) do
+			o[k] = v
+		end
+		o.Parent = parent
+		return o
+	end
+	local function corner(o, r)
+		new("UICorner", { CornerRadius = UDim.new(0, r) }, o)
+	end
+	local function text(parent, props)
+		local t = new("TextLabel", { BackgroundTransparency = 1, Font = Enum.Font.PatrickHand, TextColor3 = CREAM, TextXAlignment = Enum.TextXAlignment.Left, TextSize = 18 }, parent)
+		for k, v in pairs(props) do
+			t[k] = v
+		end
+		return t
+	end
+	local function button(parent, props, label, size)
+		local b = new("TextButton", { AutoButtonColor = false, BorderSizePixel = 0, Font = Enum.Font.PatrickHand, Text = label, TextSize = size or 21, TextColor3 = CREAM }, parent)
+		for k, v in pairs(props) do
+			b[k] = v
+		end
+		corner(b, 10)
+		return b
+	end
+
+	local gui = new("ScreenGui", { Name = "HorizonErrors", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 60, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, nil)
+	pcall(function()
+		gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+	end)
+	R.gui = gui
+	local stage = new("Frame", { Name = "Stage", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(896, 414), BackgroundTransparency = 1 }, gui)
+	local scale = new("UIScale", {}, stage)
+	local function fit()
+		local s = gui.AbsoluteSize
+		scale.Scale = math.max(0.3, math.min(s.X / 896, s.Y / 414))
+		stage.Size = UDim2.fromOffset(s.X / scale.Scale, s.Y / scale.Scale)
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+
+	local open = button(stage, { Name = "ErrorsButton", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 16, 0.5, 0), Size = UDim2.fromOffset(110, 36), BackgroundColor3 = PANEL, BackgroundTransparency = 0.15, TextXAlignment = Enum.TextXAlignment.Left }, "   Errors", 22)
+	corner(open, 12)
+	local badge = new("TextLabel", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.fromOffset(24, 20), BackgroundColor3 = RED, Font = Enum.Font.GothamBold, TextSize = 13, TextColor3 = Color3.new(1, 1, 1), Text = "0", Visible = false }, open)
+	corner(badge, 10)
+
+	local dim = new("TextButton", { Name = "Dim", AutoButtonColor = false, Text = "", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(12, 11, 6), BackgroundTransparency = 0.45, Visible = false, ZIndex = 5, Modal = true }, stage)
+	local panel = new("Frame", { Name = "Panel", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(460, 300), BackgroundColor3 = PANEL, BackgroundTransparency = 0.08, Visible = false, ZIndex = 6, Active = true }, stage)
+	corner(panel, 14)
+	local title = text(panel, { Position = UDim2.fromOffset(16, 12), Size = UDim2.fromOffset(120, 34), TextSize = 32, Text = "Errors", ZIndex = 7 })
+	local pill = new("TextLabel", { Position = UDim2.fromOffset(112, 17), Size = UDim2.fromOffset(150, 24), BackgroundColor3 = RED, Font = Enum.Font.PatrickHand, TextSize = 17, TextColor3 = Color3.new(1, 1, 1), ZIndex = 7 }, panel)
+	corner(pill, 12)
+	local close = button(panel, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 14), Size = UDim2.fromOffset(32, 32), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.93, ZIndex = 7 }, "X", 20)
+	corner(close, 16)
+
+	local listView = new("Frame", { Position = UDim2.fromOffset(0, 54), Size = UDim2.new(1, 0, 1, -54), BackgroundTransparency = 1, ZIndex = 6 }, panel)
+	local tabs = {}
+	for i, name in ipairs({ "All", "Errors", "Warnings" }) do
+		local t = button(listView, { Position = UDim2.fromOffset(16 + (i - 1) * 104, 0), Size = UDim2.fromOffset(98, 26), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.93, ZIndex = 7 }, name, 17)
+		corner(t, 9)
+		tabs[name] = t
+		t.Activated:Connect(function()
+			R.tab = name
+			R.refresh()
+		end)
+	end
+	local scroll = new("ScrollingFrame", { Position = UDim2.fromOffset(16, 34), Size = UDim2.new(1, -32, 1, -92), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 3, ScrollBarImageColor3 = CREAM, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), ZIndex = 7 }, listView)
+	new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, scroll)
+	local okView = new("Frame", { Position = UDim2.fromOffset(0, 40), Size = UDim2.new(1, 0, 1, -100), BackgroundTransparency = 1, Visible = false, ZIndex = 7 }, listView)
+	local check = new("TextLabel", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 6), Size = UDim2.fromOffset(54, 54), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 28, TextColor3 = GREEN, Text = "✓", ZIndex = 8 }, okView)
+	corner(check, 27)
+	new("UIStroke", { Color = GREEN, Thickness = 3 }, check)
+	text(okView, { Position = UDim2.new(0, 0, 0, 66), Size = UDim2.new(1, 0, 0, 30), TextSize = 28, Text = "No errors", TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 8 })
+	local okSub = text(okView, { Position = UDim2.new(0, 0, 0, 96), Size = UDim2.new(1, 0, 0, 22), TextSize = 17, TextTransparency = 0.4, Text = "Checked client + server", TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 8 })
+	local clear = button(listView, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 16, 1, -14), Size = UDim2.fromOffset(110, 40), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.93, ZIndex = 7 }, "Clear")
+	local copy = button(listView, { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -16, 1, -14), Size = UDim2.new(1, -150, 0, 40), BackgroundColor3 = YELLOW, TextColor3 = DARK, ZIndex = 7 }, "Copy all")
+
+	local copyView = new("Frame", { Position = UDim2.fromOffset(0, 50), Size = UDim2.new(1, 0, 1, -50), BackgroundTransparency = 1, Visible = false, ZIndex = 6 }, panel)
+	text(copyView, { Position = UDim2.fromOffset(16, 0), Size = UDim2.new(1, -32, 0, 22), TextSize = 17, TextTransparency = 0.35, Text = "Everything is selected. Tap Copy in the bubble, then paste it to Claude.", ZIndex = 7 })
+	local box = new("TextBox", { Position = UDim2.fromOffset(16, 28), Size = UDim2.new(1, -32, 1, -88), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.65, Font = Enum.Font.Code, TextSize = 12, TextColor3 = CREAM, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, MultiLine = true, ClearTextOnFocus = false, ClipsDescendants = true, Text = "", ZIndex = 7 }, copyView)
+	corner(box, 9)
+	new("UIPadding", { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8), PaddingTop = UDim.new(0, 6) }, box)
+	local done = button(copyView, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -14), Size = UDim2.new(1, -32, 0, 40), BackgroundColor3 = YELLOW, TextColor3 = DARK, ZIndex = 7 }, "Done")
+
+	local toast = text(stage, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 16), Size = UDim2.fromOffset(300, 30), TextSize = 26, TextColor3 = Color3.new(1, 1, 1), Text = "Ready, tap Copy", TextXAlignment = Enum.TextXAlignment.Center, TextTransparency = 1, ZIndex = 9 })
+	local toastShadow = new("UIStroke", { Color = Color3.new(0, 0, 0), Thickness = 1, Transparency = 1 }, toast)
+
+	local function ago(t)
+		local d = os.time() - t
+		if d < 60 then
+			return d .. "s ago"
+		elseif d < 3600 then
+			return math.floor(d / 60) .. "m ago"
+		end
+		return math.floor(d / 3600) .. "h ago"
+	end
+	local function shortSource(e)
+		local s = e.source:gsub("^Players%.[^%.]+%.PlayerGui%.", ""):gsub("^Players%.[^%.]+%.PlayerScripts%.", ""):gsub("^ServerScriptService%.", "")
+		local line = e.trace:match(":(%d+)")
+		return (e.side == "server" and "Server · " or "Client · ") .. s .. (line and (" : " .. line) or "")
+	end
+	local function all()
+		local out = {}
+		for _, e in ipairs(R.entries) do
+			table.insert(out, e)
+		end
+		if R.server then
+			for _, e in ipairs(R.server.entries) do
+				table.insert(out, e)
+			end
+		end
+		if R.images and #R.images > 0 then
+			table.insert(out, { kind = "warning", side = "client", source = "Images", message = #R.images .. " images failed to load", trace = "", count = 1, first = os.time(), last = os.time() })
+		end
+		table.sort(out, function(a, b)
+			return a.last > b.last
+		end)
+		return out
+	end
+	local function counts(list)
+		local e, w = 0, 0
+		for _, x in ipairs(list) do
+			if x.kind == "error" then
+				e += 1
+			else
+				w += 1
+			end
+		end
+		return e, w
+	end
+
+	function R.refresh()
+		local list = all()
+		local e, w = counts(list)
+		badge.Text = tostring(e + w)
+		badge.Visible = e + w > 0
+		open.Size = UDim2.fromOffset(e + w > 0 and 118 or 96, 36)
+		if not panel.Visible then
+			return
+		end
+		pill.Text = e + w == 0 and "All good" or (e .. (e == 1 and " error" or " errors") .. " · " .. w .. (w == 1 and " warning" or " warnings"))
+		pill.BackgroundColor3 = e + w == 0 and GREEN or RED
+		pill.BackgroundTransparency = e + w == 0 and 0.8 or 0
+		pill.TextColor3 = e + w == 0 and Color3.fromRGB(159, 220, 140) or Color3.new(1, 1, 1)
+		pill.Size = UDim2.fromOffset(game:GetService("TextService"):GetTextSize(pill.Text, 17, Enum.Font.PatrickHand, Vector2.new(400, 30)).X + 22, 24)
+		for name, t in pairs(tabs) do
+			local n = name == "All" and e + w or name == "Errors" and e or w
+			t.Text = name .. " " .. n
+			t.BackgroundColor3 = R.tab == name and YELLOW or Color3.new(1, 1, 1)
+			t.BackgroundTransparency = R.tab == name and 0 or 0.93
+			t.TextColor3 = R.tab == name and DARK or CREAM
+			t.Visible = e + w > 0
+		end
+		for _, c in ipairs(scroll:GetChildren()) do
+			if c:IsA("Frame") then
+				c:Destroy()
+			end
+		end
+		scroll.Visible = e + w > 0
+		okView.Visible = e + w == 0
+		okSub.Text = R.images and "Checked client + server, all images loaded" or "Checked client + server"
+		copy.BackgroundTransparency = e + w == 0 and 0.55 or 0
+		for i, x in ipairs(list) do
+			if R.tab == "All" or (R.tab == "Errors" and x.kind == "error") or (R.tab == "Warnings" and x.kind ~= "error") then
+				local row = new("Frame", { LayoutOrder = i, Size = UDim2.new(1, -6, 0, 48), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.96, ZIndex = 8 }, scroll)
+				corner(row, 9)
+				local dot = new("Frame", { Position = UDim2.fromOffset(10, 10), Size = UDim2.fromOffset(9, 9), BackgroundColor3 = x.kind == "error" and RED or YELLOW, ZIndex = 9 }, row)
+				corner(dot, 5)
+				text(row, { Position = UDim2.fromOffset(28, 4), Size = UDim2.new(1, -110, 0, 18), TextSize = 16, TextTransparency = 0.45, Text = shortSource(x), TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 9 })
+				text(row, { Position = UDim2.fromOffset(28, 23), Size = UDim2.new(1, -38, 0, 20), TextSize = 18, Text = x.message, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 9 })
+				text(row, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 4), Size = UDim2.fromOffset(80, 18), TextSize = 14, TextTransparency = 0.55, Text = (x.count > 1 and ("×" .. x.count .. "  ") or "") .. ago(x.last), TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 9 })
+			end
+		end
+	end
+
+	local function pullServer()
+		local remote = ReplicatedStorage:FindFirstChild("HorizonErrorReport")
+		if remote then
+			local ok, data = pcall(remote.InvokeServer, remote)
+			if ok and type(data) == "table" then
+				R.server = data
+			end
+		end
+	end
+	local function checkImages()
+		local ids, seen = {}, {}
+		for _, d in ipairs(playerGui:GetDescendants()) do
+			if (d:IsA("ImageLabel") or d:IsA("ImageButton")) and d.Image ~= "" and not seen[d.Image] and #ids < 400 then
+				seen[d.Image] = true
+				table.insert(ids, d.Image)
+			end
+		end
+		local failed = {}
+		pcall(function()
+			ContentProvider:PreloadAsync(ids, function(id, status)
+				if status == Enum.AssetFetchStatus.Failure then
+					table.insert(failed, id)
+				end
+			end)
+		end)
+		R.images = failed
+	end
+
+	local function round(v)
+		return math.floor(v + 0.5)
+	end
+	local function buildReport()
+		local L = {}
+		local function line(s)
+			table.insert(L, s)
+		end
+		local cam = workspace.CurrentCamera
+		local vp = cam and cam.ViewportSize or Vector2.zero
+		local inset = GuiService:GetGuiInset()
+		local safe = gui.AbsoluteSize
+		line("[Horizon report] egg v" .. game.PlaceVersion .. " · " .. os.date("!%Y-%m-%d %H:%M UTC"))
+		line("Device: touch=" .. tostring(UserInputService.TouchEnabled) .. " keyboard=" .. tostring(UserInputService.KeyboardEnabled) .. " gamepad=" .. tostring(UserInputService.GamepadEnabled) .. " viewport=" .. round(vp.X) .. "x" .. round(vp.Y) .. " safe=" .. round(safe.X) .. "x" .. round(safe.Y) .. " safePos=" .. round(gui.AbsolutePosition.X) .. "," .. round(gui.AbsolutePosition.Y) .. " topInset=" .. round(inset.Y))
+		local ping = 0
+		pcall(function()
+			ping = round(player:GetNetworkPing() * 1000)
+		end)
+		line("Client: fps " .. R.fps .. " · ping " .. ping .. "ms · memory " .. round(Stats:GetTotalMemoryUsageMb()) .. "MB · in game " .. round(os.clock() - R.joined) .. "s")
+		local h = R.server and R.server.health
+		if h then
+			line("Server: fps " .. h.fps .. " · players " .. h.players .. " · npcs " .. h.npcs .. " · lag spikes " .. h.spikes .. " · uptime " .. h.uptime .. "s")
+		else
+			line("Server: no answer")
+		end
+		local list = all()
+		local e, w = counts(list)
+		line("")
+		line("ERRORS (" .. e .. ") / WARNINGS (" .. w .. "):")
+		for _, x in ipairs(list) do
+			line((x.kind == "error" and "ERROR " or "WARN ") .. "[" .. x.side .. "] " .. x.source .. (x.count > 1 and (" ×" .. x.count) or "") .. " (" .. ago(x.last) .. ")")
+			line("  " .. x.message)
+			if x.trace ~= "" then
+				line("  trace: " .. x.trace:gsub("\n+$", ""):gsub("\n", " | "))
+			end
+			if x.after and x.after ~= "" then
+				line("  after: " .. x.after)
+			end
+		end
+		if R.images and #R.images > 0 then
+			line("")
+			line("IMAGES FAILED (" .. #R.images .. "): " .. table.concat(R.images, ", ", 1, math.min(#R.images, 40)))
+		end
+		line("")
+		line("LAG SPIKES (" .. #R.spikes .. "):")
+		for _, s in ipairs(R.spikes) do
+			line("  " .. string.format("%.2f", s.dt) .. "s " .. ago(s.t) .. " after: " .. s.after)
+		end
+		line("")
+		line("LAST ACTIONS:")
+		for _, c in ipairs(R.crumbs) do
+			line("  " .. ago(c.t) .. " " .. c.text)
+		end
+		line("")
+		local okS, Settings = pcall(function()
+			return require(ReplicatedStorage:FindFirstChild("HorizonSettings"))
+		end)
+		if okS and type(Settings) == "table" then
+			local parts = {}
+			for k, v in pairs(Settings.values or {}) do
+				table.insert(parts, tostring(k) .. "=" .. tostring(v))
+			end
+			table.sort(parts)
+			line("SETTINGS: " .. table.concat(parts, " "))
+			local lay = {}
+			for k, v in pairs(Settings.layout or {}) do
+				if type(v) == "table" then
+					table.insert(lay, tostring(k) .. "(" .. tostring(v.x) .. "," .. tostring(v.y) .. "," .. tostring(v.size) .. ")")
+				end
+			end
+			table.sort(lay)
+			line("SAVED LAYOUT: " .. (#lay > 0 and table.concat(lay, " ") or "default"))
+		end
+		local where = {}
+		for _, p in ipairs({ { "Jump", "HorizonMobileButtons", "Jump" }, { "Sprint", "HorizonMobileButtons", "Sprint" }, { "Crouch", "HorizonMobileButtons", "Crouch" }, { "Hotbar", "HorizonInventoryUI", "HotbarGroup" }, { "Bag", "HorizonInventoryUI", "HotbarGroup", "OpenInventory" }, { "Health", "HorizonSurvivalHUD", "SurvivalStats" }, { "Clock", "HorizonClockHUD", "Stage", "Clock" } }) do
+			local o = playerGui:FindFirstChild(p[2])
+			for i = 3, #p do
+				o = o and o:FindFirstChild(p[i])
+			end
+			if o and o:IsA("GuiObject") then
+				local a, s = o.AbsolutePosition, o.AbsoluteSize
+				table.insert(where, p[1] .. " " .. round(a.X) .. "," .. round(a.Y) .. " " .. round(s.X) .. "x" .. round(s.Y) .. (o.Visible and "" or " hidden"))
+			end
+		end
+		line("HUD ON SCREEN: " .. table.concat(where, " · "))
+		local tools = {}
+		local backpack = player:FindFirstChildOfClass("Backpack")
+		for _, t in ipairs(backpack and backpack:GetChildren() or {}) do
+			if t:IsA("Tool") then
+				table.insert(tools, t.Name)
+			end
+		end
+		local held = player.Character and player.Character:FindFirstChildOfClass("Tool")
+		line("ITEMS: held=" .. (held and held.Name or "none") .. " backpack tools=" .. (#tools > 0 and table.concat(tools, ", ") or "none"))
+		local attrs = {}
+		for k, v in pairs(player:GetAttributes()) do
+			table.insert(attrs, k .. "=" .. tostring(v))
+		end
+		table.sort(attrs)
+		line("PLAYER ATTRS: " .. table.concat(attrs, " "))
+		local s = table.concat(L, "\n")
+		if #s > 16000 then
+			s = s:sub(1, 16000) .. "\n...cut"
+		end
+		return s
+	end
+
+	local function showPanel(on)
+		dim.Visible = on
+		panel.Visible = on
+		if on then
+			listView.Visible = true
+			copyView.Visible = false
+			title.Text = "Errors"
+			pill.Visible = true
+			panel.Size = UDim2.fromOffset(460, 300)
+			R.refresh()
+			task.spawn(function()
+				pullServer()
+				R.refresh()
+				checkImages()
+				R.refresh()
+			end)
+		end
+	end
+	open.Activated:Connect(function()
+		showPanel(not panel.Visible)
+	end)
+	close.Activated:Connect(function()
+		showPanel(false)
+	end)
+	dim.Activated:Connect(function()
+		showPanel(false)
+	end)
+	clear.Activated:Connect(function()
+		R.entries = {}
+		R.index = {}
+		R.spikes = {}
+		R.images = nil
+		local remote = ReplicatedStorage:FindFirstChild("HorizonErrorReport")
+		if remote then
+			pcall(remote.InvokeServer, remote, "clear")
+		end
+		R.server = nil
+		task.spawn(function()
+			pullServer()
+			R.refresh()
+		end)
+		R.refresh()
+	end)
+	copy.Activated:Connect(function()
+		listView.Visible = false
+		copyView.Visible = true
+		title.Text = "Copy errors"
+		pill.Visible = false
+		panel.Size = UDim2.fromOffset(460, 320)
+		box.Text = buildReport()
+		task.defer(function()
+			box:CaptureFocus()
+			box.SelectionStart = 1
+			box.CursorPosition = #box.Text + 1
+		end)
+		toast.TextTransparency = 0
+		toastShadow.Transparency = 0.6
+		task.delay(2.5, function()
+			TweenService:Create(toast, TweenInfo.new(0.3), { TextTransparency = 1 }):Play()
+			TweenService:Create(toastShadow, TweenInfo.new(0.3), { Transparency = 1 }):Play()
+		end)
+	end)
+	done.Activated:Connect(function()
+		box:ReleaseFocus()
+		showPanel(true)
+	end)
+
+	gui.Parent = playerGui
+	fit()
+	R.refresh()
+	while true do
+		task.wait(15)
+		if not panel.Visible then
+			pullServer()
+			R.refresh()
+		end
+	end
+end)
 local Players = game:GetService("Players")
 local Lighting = game:GetService("Lighting")
 local UserInputService = game:GetService("UserInputService")
