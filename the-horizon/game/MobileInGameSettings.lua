@@ -94,14 +94,14 @@ local DEFAULTS = {
 	sprint = "Toggle",
 	crouch = "Toggle",
 }
-local EDIT_BUTTONS = { "Jump", "Sprint", "Crouch", "Clock", "Hotbar", "Bag", "Health", "RaftLeft", "RaftRight", "RaftHop", "RaftSpeed" }
+local EDIT_BUTTONS = { "Jump", "Sprint", "Crouch", "Clock", "Hotbar", "Health", "RaftLeft", "RaftRight", "RaftHop", "RaftSpeed" }
 local EDIT_PAGES = { "Buttons", "Raft" }
 local EDIT_ITEMS = {
 	Jump = { label = "Jump", page = "Buttons", gui = "HorizonMobileButtons", path = { "Jump" }, round = true },
 	Sprint = { label = "Sprint", page = "Buttons", gui = "HorizonMobileButtons", path = { "Sprint" }, round = true },
 	Crouch = { label = "Crouch", page = "Buttons", gui = "HorizonMobileButtons", path = { "Crouch" }, round = true },
 	Clock = { label = "Clock", page = "Buttons", gui = "HorizonClockHUD", path = { "Stage", "Clock" }, parts = { "TimeHaze", "TempHaze" }, inset = 8 },
-	Hotbar = { label = "Hotbar", page = "Buttons", gui = "HorizonInventoryUI", path = { "HotbarGroup" } },
+	Hotbar = { label = "Hotbar + Bag", page = "Buttons", gui = "HorizonInventoryUI", path = { "HotbarGroup" }, parts = { "Hotbar", "OpenInventory" }, inset = 0 },
 	Bag = { label = "Bag", page = "Buttons", gui = "HorizonInventoryUI", path = { "HotbarGroup", "OpenInventory" } },
 	Health = { label = "Health", page = "Buttons", gui = "HorizonSurvivalHUD", path = { "SurvivalStats" } },
 	RaftLeft = { label = "Left", page = "Raft", gui = "HorizonRaftButtons", path = { "Left" }, round = true },
@@ -1601,6 +1601,34 @@ onClick(ui.lobby, function()
 end)
 
 local edit = { sel = "Jump", page = "Buttons", collapsed = false, snapshot = nil, rings = {}, conn = nil }
+do
+	local probeGui = makeGui("HorizonEditProbe", 0, true)
+	pcall(function()
+		probeGui.ScreenInsets = Enum.ScreenInsets.None
+	end)
+	local probe = Instance.new("Frame")
+	probe.Size = UDim2.fromScale(1, 1)
+	probe.BackgroundTransparency = 1
+	probe.Parent = probeGui
+	probeGui.Parent = playerGui
+	function edit.screenLo()
+		return probe.AbsolutePosition
+	end
+	function edit.screenHi()
+		return probe.AbsolutePosition + probe.AbsoluteSize
+	end
+	local function unclip(g)
+		if g:IsA("ScreenGui") and (g.Name == "HorizonMobileButtons" or g.Name == "HorizonRaftButtons" or g.Name == "HorizonSurvivalHUD" or g.Name == "HorizonClockHUD") then
+			pcall(function()
+				g.ClipToDeviceSafeArea = false
+			end)
+		end
+	end
+	for _, g in ipairs(playerGui:GetChildren()) do
+		unclip(g)
+	end
+	playerGui.ChildAdded:Connect(unclip)
+end
 local function mobileGui()
 	return playerGui:FindFirstChild("HorizonMobileButtons")
 end
@@ -2057,9 +2085,8 @@ tab.Activated:Connect(function()
 end)
 
 edit.outline = {
-	Ring = "rbxassetid://101659275169543",
-	Corner = "rbxassetid://93808409683378",
-	Tile = "rbxassetid://139154466229189",
+	Ring = "rbxassetid://137463770778059",
+	Corner = "rbxassetid://81746907148065",
 }
 local function makeDashes(ring, w, h)
 	if ring.spin then
@@ -2086,21 +2113,39 @@ local function makeDashes(ring, w, h)
 		table.insert(ring.dashes, d)
 		return d
 	end
+	local function bar(cx, cy, horizontal)
+		local d = Instance.new("Frame")
+		d.BorderSizePixel = 0
+		d.BackgroundColor3 = C.text
+		d.BackgroundTransparency = 0.45
+		d.AnchorPoint = Vector2.new(0.5, 0.5)
+		d.Position = UDim2.fromOffset(cx, cy)
+		d.Size = horizontal and UDim2.fromOffset(8, 2) or UDim2.fromOffset(2, 8)
+		d.ZIndex = 3
+		local c = Instance.new("UICorner")
+		c.CornerRadius = UDim.new(1, 0)
+		c.Parent = d
+		d.Parent = ring.frame
+		table.insert(ring.dashes, d)
+	end
 	if ring.round then
 		piece(edit.outline.Ring, UDim2.fromScale(0, 0), UDim2.fromScale(1, 1), Vector2.new(0, 0), 0)
 	else
 		for i, a in ipairs({ Vector2.new(0, 0), Vector2.new(1, 0), Vector2.new(1, 1), Vector2.new(0, 1) }) do
 			piece(edit.outline.Corner, UDim2.fromScale(a.X, a.Y), UDim2.fromOffset(8, 8), a, (i - 1) * 90)
 		end
-		for _, side in ipairs({ { w, false }, { h, true } }) do
-			local span = side[1] - 16
-			if span > 0 then
-				local n = math.max(1, math.floor(span / 8 + 0.5))
-				for _, s in ipairs({ 0, 1 }) do
-					local pos = side[2] and UDim2.new(s, 1 - 2 * s, 0.5, 0) or UDim2.new(0.5, 0, s, 1 - 2 * s)
-					local d = piece(edit.outline.Tile, pos, UDim2.fromOffset(span, 2), Vector2.new(0.5, 0.5), side[2] and 90 or 0)
-					d.ScaleType = Enum.ScaleType.Tile
-					d.TileSize = UDim2.fromOffset(span / n, 2)
+		local half = math.pi * 7 / 4
+		for _, side in ipairs({ { w, true }, { h, false } }) do
+			local seg = side[1] - 16 + half * 2
+			local k = math.max(0, math.floor(seg / 15 + 0.5) - 1)
+			for j = 1, k do
+				local t = 8 + seg * j / (k + 1) - half
+				if side[2] then
+					bar(t, 1, true)
+					bar(t, h - 1, true)
+				else
+					bar(1, t, false)
+					bar(w - 1, t, false)
 				end
 			end
 		end
@@ -2186,12 +2231,13 @@ function edit.paintRing(ring, on)
 	local tr = on and 0 or 0.45
 	local tracked = edItems and edItems[ring.frame] ~= nil
 	for _, d in ipairs(ring.dashes) do
-		d.ImageColor3 = on and C.accent or C.text
-		d.ImageTransparency = tr
+		local prop = d:IsA("ImageLabel") and "Image" or "Background"
+		d[prop .. "Color3"] = on and C.accent or C.text
+		d[prop .. "Transparency"] = tr
 		if tracked then
 			edItems[d] = edItems[d] or { BackgroundTransparency = 1 }
-			edItems[d].ImageTransparency = tr
-			d.ImageTransparency = 1 - (1 - tr) * edAlpha.Value
+			edItems[d][prop .. "Transparency"] = tr
+			d[prop .. "Transparency"] = 1 - (1 - tr) * edAlpha.Value
 		end
 	end
 	local img = ring.round and ring.dashes[1]
@@ -2219,6 +2265,13 @@ local function trackRings()
 				w = math.max(size.X, size.Y) + 10
 				h = w
 			end
+			if not ring.round then
+				local view = editGui.AbsoluteSize
+				local lo = (center - Vector2.new(w, h) / 2):Max(Vector2.new(1, 1) - editGui.AbsolutePosition + edit.screenLo())
+				local hi = (center + Vector2.new(w, h) / 2):Min(edit.screenHi() - editGui.AbsolutePosition - Vector2.new(1, 1))
+				center = (lo + hi) / 2
+				w, h = math.max(16, hi.X - lo.X), math.max(16, hi.Y - lo.Y)
+			end
 			ring.frame.Visible = true
 			ring.frame.Position = UDim2.fromOffset(center.X, center.Y)
 			ring.frame.Size = UDim2.fromOffset(w, h)
@@ -2232,18 +2285,31 @@ local function trackRings()
 	end
 end
 nudgeTo = function(dx, dy)
-	local center = edit.bounds(edit.sel)
-	if center then
-		local view = editGui.AbsoluteSize
-		center = center + Vector2.new(dx, dy)
-		if center.X < 0 or center.Y < 0 or center.X > view.X or center.Y > view.Y then
-			return
+	local name = edit.sel
+	local function over()
+		local center, size = edit.bounds(name)
+		if not center then
+			return 0
 		end
+		local lo = center - size / 2 + editGui.AbsolutePosition
+		local hi = center + size / 2 + editGui.AbsolutePosition
+		local slo, shi = edit.screenLo(), edit.screenHi()
+		return math.max(0, slo.X - lo.X) + math.max(0, slo.Y - lo.Y) + math.max(0, hi.X - shi.X) + math.max(0, hi.Y - shi.Y)
 	end
+	local before = over()
 	local l = selectedLayout()
+	local old = { x = l.x, y = l.y, size = l.size }
 	l.x = l.x + dx
 	l.y = l.y + dy
-	writeButton(edit.sel, l)
+	writeButton(name, l)
+	task.delay(0.05, function()
+		if over() > before + 0.5 then
+			local cur = readLayout()[name]
+			if cur.x == old.x + dx and cur.y == old.y + dy then
+				writeButton(name, old)
+			end
+		end
+	end)
 end
 
 local function setButtonsLocked(locked)

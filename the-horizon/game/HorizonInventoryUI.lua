@@ -1154,11 +1154,11 @@ local function updateScale()
 	local touchOnly = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 	local hb = touchOnly and 0.7 * math.clamp(viewport.Y / 414, 0.8, 1.6) or sc * CONFIG.HotbarBoost
 	local hx, hy, hk = K.layoutOf("Hotbar")
-	local bx, by, bk = K.layoutOf("Bag")
+	local bx, by, bk = hx, hy, hk
 	hotbarScale.Scale = hb * hk
 	hotNameScale.Scale = hb
-	hotbarGroup.Position = UDim2.new(0.5, hx, 1, -(touchOnly and 6 / 0.7 or 9) * hb + hy)
-	hotName.Position = UDim2.new(0.5, hx, 1, -(16 + K.HOTBAR_SLOT * hk) * hb + hy)
+	hotbarGroup.Position = UDim2.new(0.5, hx, 1, -(touchOnly and 14 / 0.7 or 9) * hb + hy)
+	hotName.Position = UDim2.new(0.5, hx, 1, -(16 + (touchOnly and 8 / 0.7 or 0) + K.HOTBAR_SLOT * hk) * hb + hy)
 	openButton.Position = UDim2.fromOffset(K.HOTBAR_W / 2 + ((K.BAG_X - K.HOTBAR_W / 2) * hb + bx - hx) / (hb * hk), K.HOTBAR_SLOT + (-K.HOTBAR_SLOT / 2 * hb + by - hy) / (hb * hk))
 	K.bagScale.Scale = bk / hk
 
