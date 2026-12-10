@@ -115,14 +115,29 @@ local function touchOnly()
 end
 local gyro = { yaw = 0, pitch = 0, last = nil }
 local function screenAxes()
+	local g = gyro.gravity
+	if g then
+		local flat = Vector3.new(g.X, g.Y, 0)
+		if flat.Magnitude > 0.25 then
+			local up = -flat.Unit
+			return up, up:Cross(Vector3.new(0, 0, 1))
+		end
+	end
 	local orientation = playerGui.CurrentScreenOrientation
-	if orientation == Enum.ScreenOrientation.LandscapeRight then
-		return Vector3.new(-1, 0, 0), Vector3.new(0, 1, 0)
-	elseif orientation == Enum.ScreenOrientation.Portrait then
+	if orientation == Enum.ScreenOrientation.Portrait then
 		return Vector3.new(0, 1, 0), Vector3.new(1, 0, 0)
 	end
-	return Vector3.new(1, 0, 0), Vector3.new(0, -1, 0)
+	return Vector3.new(0, 1, 0), Vector3.new(1, 0, 0)
 end
+UserInputService.DeviceGravityChanged:Connect(function(gravity)
+	gyro.gravity = gravity.Position
+end)
+pcall(function()
+	local gravity = UserInputService:GetDeviceGravity()
+	if gravity then
+		gyro.gravity = gravity.Position
+	end
+end)
 local function gyroMode()
 	local mode = Settings.get("gyro")
 	if mode ~= "Always" and mode ~= "Aim only" then
@@ -146,12 +161,18 @@ local function onDeviceRotation(_, rotation)
 		return
 	end
 	local last = gyro.last
-	gyro.last = rotation
+	local now = os.clock()
+	local lastAt = gyro.at or now
+	gyro.last, gyro.at = rotation, now
 	if not last then
 		return
 	end
 	local axis, angle = (last:Inverse() * rotation):ToAxisAngle()
 	if angle ~= angle or angle > 1 then
+		return
+	end
+	local dt = math.max(now - lastAt, 1 / 240)
+	if angle / dt < 0.02 then
 		return
 	end
 	local spin = axis * angle
