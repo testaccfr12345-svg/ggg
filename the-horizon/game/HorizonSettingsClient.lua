@@ -113,6 +113,53 @@ local function touchOnly()
 	end
 	return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 end
+local gyro = { yaw = 0, pitch = 0, last = nil }
+local function screenAxes()
+	local orientation = playerGui.CurrentScreenOrientation
+	if orientation == Enum.ScreenOrientation.LandscapeRight then
+		return Vector3.new(-1, 0, 0), Vector3.new(0, 1, 0)
+	elseif orientation == Enum.ScreenOrientation.Portrait then
+		return Vector3.new(0, 1, 0), Vector3.new(1, 0, 0)
+	end
+	return Vector3.new(1, 0, 0), Vector3.new(0, -1, 0)
+end
+local function gyroMode()
+	local mode = Settings.get("gyro")
+	if mode ~= "Always" and mode ~= "Aim only" then
+		return nil
+	end
+	if not UserInputService.GyroscopeEnabled then
+		return nil
+	end
+	if mode == "Aim only" then
+		local camera = workspace.CurrentCamera
+		local fov = Settings.get("fov")
+		if not camera or type(fov) ~= "number" or camera.FieldOfView > math.min(fov, 80) - 3 then
+			return nil
+		end
+	end
+	return mode
+end
+local function onDeviceRotation(_, rotation)
+	if not gyroMode() then
+		gyro.last = nil
+		return
+	end
+	local last = gyro.last
+	gyro.last = rotation
+	if not last then
+		return
+	end
+	local axis, angle = (last:Inverse() * rotation):ToAxisAngle()
+	if angle ~= angle or angle > 1 then
+		return
+	end
+	local spin = axis * angle
+	local up, right = screenAxes()
+	gyro.yaw += spin:Dot(up)
+	gyro.pitch += spin:Dot(right)
+end
+UserInputService.DeviceRotationChanged:Connect(onDeviceRotation)
 local lastYaw, lastPitch = nil, nil
 RunService:BindToRenderStep("HorizonCameraSens", Enum.RenderPriority.Camera.Value + 1, function()
 	local camera = workspace.CurrentCamera
@@ -124,14 +171,29 @@ RunService:BindToRenderStep("HorizonCameraSens", Enum.RenderPriority.Camera.Valu
 	local pitch = math.asin(math.clamp(look.Y, -1, 1))
 	local level = Settings.get("camsens")
 	local k = (touchOnly() and type(level) == "number") and math.clamp(level, 1, 20) / 5 or 1
+	local changed = false
 	if lastYaw and panMoved and k ~= 1 then
 		local dy = (yaw - lastYaw + math.pi) % (2 * math.pi) - math.pi
 		local dp = pitch - lastPitch
 		if math.abs(dy) < 1 and math.abs(dp) < 1 then
 			yaw = lastYaw + dy * k
-			pitch = math.clamp(lastPitch + dp * k, math.rad(-80), math.rad(80))
-			camera.CFrame = CFrame.new(camera.CFrame.Position) * CFrame.fromOrientation(pitch, yaw, 0)
+			pitch = lastPitch + dp * k
+			changed = true
 		end
+	end
+	if gyro.yaw ~= 0 or gyro.pitch ~= 0 then
+		local pct = Settings.get("gyrosens")
+		local g = (type(pct) == "number" and math.clamp(pct, 10, 400) or 300) / 100
+		if gyroMode() then
+			yaw += gyro.yaw * g
+			pitch += gyro.pitch * g
+			changed = true
+		end
+		gyro.yaw, gyro.pitch = 0, 0
+	end
+	if changed then
+		pitch = math.clamp(pitch, math.rad(-80), math.rad(80))
+		camera.CFrame = CFrame.new(camera.CFrame.Position) * CFrame.fromOrientation(pitch, yaw, 0)
 	end
 	panMoved = false
 	lastYaw, lastPitch = yaw, pitch
