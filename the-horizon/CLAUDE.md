@@ -557,3 +557,4 @@ All UI on the list is done (Map removed by user). User (2026-12-05): leave the r
 - REPORT FORMAT (user): after fixes, reply with heading "Bugs fixed" and/or "Things added", then numbered one-liners like "1 Inventory: ...". VERY short.
 - v904: fly tool waits for Humanoid/HumanoidRootPart (was erroring on equip at spawn), PlayerModule wait 10s; errors panel skips CoreGui/[Roblox] warnings.
 - v905: hotbar taps work with menu open (tapSlot), armor hover hides silhouette only if ghost image IsLoaded, HUD box corners = clipped UIStroke arcs (no image), ring falls back to 101659275169543 if new ring 137463770778059 not loaded (pending review), RaftForward/RaftBack editable, owner-only item feed tuner (HorizonItemFeed ref 105145).
+- v906: BucketClient (ref 105166) local ProximityPrompt "Scoop Water/Sand" on an invisible part (child of fxPart, excluded from bucket casts) at the aimed water/sand point while holding an empty bucket; Triggered -> scoop().
