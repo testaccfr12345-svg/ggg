@@ -552,3 +552,4 @@ All UI on the list is done (Map removed by user). User (2026-12-05): leave the r
 - v898 = rollback: friend newest + v895 scripts only (v896/897 HUD clamp broke layouts). v899 = fixes re-added minimally on old scripts (no size/layout code touched; rect dashes static).
 - v900: SettingsServer saves lv=2; saves without lv=2 drop their layout once (reset broken layouts).
 - v901: HUD editor dashes: ring 137463770778059 (16 dashes), corner 81746907148065 (one 8pt dash centred on each corner), straight 8x2 pill Frames spaced evenly between corner dashes; boxes clamped on screen; Bag merged into Hotbar item (bag follows hotbar layout), hotbar 8pt higher on touch; nudge refuses moves that go further off the full screen (notch sides allowed, ClipToDeviceSafeArea off on HUD guis).
+- PUBLISH RULE v2 (user): end every publish line with the join link on the same line: "Version N ✅ https://www.roblox.com/games/start?placeId=18893238298"
