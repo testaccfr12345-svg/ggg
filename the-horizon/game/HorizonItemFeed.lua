@@ -109,7 +109,7 @@ local feedColumn = new("Frame", {
 	BackgroundTransparency = 1,
 }, gui)
 local feedScale = new("UIScale", {}, feedColumn)
-local tune = { X = CONFIG.Left, Y = CONFIG.Bottom, S = 100 }
+local tune = { X = 22, Y = 321, S = 115 }
 local function placeFeed()
 	local size = gui.AbsoluteSize
 	local input = game:GetService("UserInputService")
@@ -118,8 +118,8 @@ local function placeFeed()
 		pc = input.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
 	end)
 	local s = pc and math.clamp(math.min(size.X / 1280, size.Y / 720), 0.75, 2.5) * 2 or 1
-	feedScale.Scale = s * (tune.S / 100)
-	feedColumn.Position = UDim2.new(0, tune.X, 1, -(tune.Y + 63 * (s - 1) + (pc and 15 * s or 0)))
+	feedScale.Scale = s * ((pc and 100 or tune.S) / 100)
+	feedColumn.Position = UDim2.new(0, pc and CONFIG.Left or tune.X, 1, -((pc and CONFIG.Bottom or tune.Y) + 63 * (s - 1) + (pc and 15 * s or 0)))
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeFeed)
 placeFeed()
@@ -134,7 +134,7 @@ end
 local MOVE = TweenInfo.new(CONFIG.MoveTime, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local function layout()
 	for index, line in ipairs(lines) do
-		local position = UDim2.new(0, 0, 0, -(index - 1) * CONFIG.LineHeight)
+		local position = UDim2.new(0, 0, 0, (index - 1) * CONFIG.LineHeight)
 		local rankAlpha = CONFIG.RankAlpha[index] or 0
 		if line.Placed then
 			if line.Rank ~= index then
@@ -143,7 +143,7 @@ local function layout()
 			end
 		else
 			line.Placed = true
-			line.Frame.Position = position + UDim2.fromOffset(0, 10)
+			line.Frame.Position = position + UDim2.fromOffset(0, -10)
 			line.RankAlpha.Value = rankAlpha
 			TweenService:Create(line.Frame, MOVE, { Position = position }):Play()
 		end
@@ -174,7 +174,7 @@ local function removeLine(line, pushed)
 	out:Play()
 	if pushed then
 		TweenService:Create(line.Frame, TweenInfo.new(CONFIG.FadeOutTime, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-			Position = UDim2.new(0, 0, 0, -CONFIG.MaxLines * CONFIG.LineHeight),
+			Position = UDim2.new(0, 0, 0, CONFIG.MaxLines * CONFIG.LineHeight),
 		}):Play()
 	end
 	layout()
@@ -484,292 +484,3 @@ if SHOW_TEST_BUTTONS then
 		end)
 	end
 end
-
-local function isOwner()
-	if game.CreatorType == Enum.CreatorType.Group then
-		local ok, rank = pcall(function()
-			return player:GetRankInGroup(game.CreatorId)
-		end)
-		return ok and type(rank) == "number" and rank >= 254
-	end
-	return player.UserId == game.CreatorId
-end
-
-local function buildTuner()
-	local UserInputService = game:GetService("UserInputService")
-	local PANEL = Color3.fromRGB(16, 21, 19)
-	local CREAM = Color3.fromRGB(237, 232, 220)
-	local TUNER_FONT = Enum.Font.PatrickHand
-	local PANEL_W, PANEL_H = 436, 94
-	local DEMO = { { "Planks", 2 }, { "Stone", -1 }, { "Rope", 1 } }
-	local SPOTS = {
-		{ Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 8) },
-		{ Vector2.new(1, 0), UDim2.new(1, -8, 0, 8) },
-		{ Vector2.new(1, 0.5), UDim2.new(1, -8, 0.5, 0) },
-		{ Vector2.new(0.5, 0.5), UDim2.new(0.5, 0, 0.5, 0) },
-	}
-
-	local old = playerGui:FindFirstChild("HorizonItemFeedTuner")
-	if old then
-		old:Destroy()
-	end
-
-	local tunerGui = new("ScreenGui", {
-		Name = "HorizonItemFeedTuner",
-		ResetOnSpawn = false,
-		ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets,
-		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-		DisplayOrder = 60,
-	}, playerGui)
-	local panel = new("Frame", {
-		Name = "Panel",
-		AnchorPoint = SPOTS[1][1],
-		Position = SPOTS[1][2],
-		Size = UDim2.fromOffset(PANEL_W, PANEL_H),
-		BackgroundColor3 = PANEL,
-		BackgroundTransparency = 0.15,
-		Active = true,
-	}, tunerGui)
-	local panelScale = new("UIScale", {}, panel)
-	new("UICorner", { CornerRadius = UDim.new(0, 10) }, panel)
-	new("UIPadding", {
-		PaddingLeft = UDim.new(0, 6),
-		PaddingRight = UDim.new(0, 6),
-		PaddingTop = UDim.new(0, 6),
-		PaddingBottom = UDim.new(0, 6),
-	}, panel)
-	new("UIListLayout", {
-		FillDirection = Enum.FillDirection.Vertical,
-		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 6),
-	}, panel)
-
-	local box = new("TextBox", {
-		Name = "Values",
-		LayoutOrder = 1,
-		Size = UDim2.new(1, 0, 0, 36),
-		BackgroundColor3 = PANEL,
-		BackgroundTransparency = 0.3,
-		ClearTextOnFocus = false,
-		MultiLine = false,
-		Font = TUNER_FONT,
-		TextSize = 24,
-		TextColor3 = CREAM,
-		Text = "",
-	}, panel)
-	new("UICorner", { CornerRadius = UDim.new(0, 8) }, box)
-	new("UIStroke", {
-		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-		Color = CREAM,
-		Transparency = 0.6,
-		Thickness = 1,
-	}, box)
-
-	local row = new("Frame", {
-		Name = "Controls",
-		LayoutOrder = 2,
-		Size = UDim2.new(1, 0, 0, 40),
-		BackgroundTransparency = 1,
-	}, panel)
-	new("UIListLayout", {
-		FillDirection = Enum.FillDirection.Horizontal,
-		SortOrder = Enum.SortOrder.LayoutOrder,
-		VerticalAlignment = Enum.VerticalAlignment.Center,
-		Padding = UDim.new(0, 4),
-	}, row)
-
-	local order = 0
-	local function addLabel(text, width)
-		order += 1
-		new("TextLabel", {
-			LayoutOrder = order,
-			Size = UDim2.fromOffset(width, 40),
-			BackgroundTransparency = 1,
-			Font = TUNER_FONT,
-			TextSize = 22,
-			TextColor3 = CREAM,
-			Text = text,
-		}, row)
-	end
-	local function addButton(text, width, textSize)
-		order += 1
-		local b = new("TextButton", {
-			LayoutOrder = order,
-			Size = UDim2.fromOffset(width, 40),
-			BackgroundColor3 = CREAM,
-			BackgroundTransparency = 0.85,
-			AutoButtonColor = true,
-			Font = TUNER_FONT,
-			TextSize = textSize,
-			TextColor3 = CREAM,
-			Text = text,
-		}, row)
-		new("UICorner", { CornerRadius = UDim.new(0, 8) }, b)
-		return b
-	end
-
-	local function refresh()
-		box.Text = string.format("Feed X %d Y %d S %d", tune.X, tune.Y, tune.S)
-		placeFeed()
-	end
-
-	local function addStepper(text, key, delta, lo, hi)
-		local b = addButton(text, 40, 28)
-		local hold = 0
-		local function step()
-			tune[key] = math.clamp(tune[key] + delta, lo, hi)
-			refresh()
-		end
-		b.InputBegan:Connect(function(input)
-			local kind = input.UserInputType
-			if kind ~= Enum.UserInputType.Touch and kind ~= Enum.UserInputType.MouseButton1 then
-				return
-			end
-			hold += 1
-			local id = hold
-			step()
-			task.delay(0.4, function()
-				while hold == id
-					and input.UserInputState ~= Enum.UserInputState.End
-					and input.UserInputState ~= Enum.UserInputState.Cancel
-					and (kind == Enum.UserInputType.Touch or UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1))
-				do
-					step()
-					task.wait(0.06)
-				end
-			end)
-		end)
-		b.InputEnded:Connect(function(input)
-			local kind = input.UserInputType
-			if kind == Enum.UserInputType.Touch or kind == Enum.UserInputType.MouseButton1 then
-				hold += 1
-			end
-		end)
-	end
-
-	addLabel("X", 20)
-	addStepper("-", "X", -2, 0, 2000)
-	addStepper("+", "X", 2, 0, 2000)
-	addLabel("Y", 20)
-	addStepper("-", "Y", -2, 0, 2000)
-	addStepper("+", "Y", 2, 0, 2000)
-	addLabel("Size", 38)
-	addStepper("-", "S", -5, 30, 400)
-	addStepper("+", "S", 5, 30, 400)
-	local demoButton = addButton("Demo", 70, 22)
-
-	local demoOn = false
-	local demoLines = {}
-	local function clearDemo()
-		for _, line in ipairs(demoLines) do
-			if not line.Removed then
-				removeLine(line)
-			end
-		end
-		table.clear(demoLines)
-	end
-	local function fillDemo()
-		local intact = #demoLines == #DEMO
-		for _, line in ipairs(demoLines) do
-			if line.Removed then
-				intact = false
-			end
-		end
-		if intact then
-			return
-		end
-		clearDemo()
-		for _, entry in ipairs(DEMO) do
-			ItemFeed.Add(entry[1], entry[2])
-			local line = lines[1]
-			if line then
-				line.Token += 1
-				table.insert(demoLines, line)
-			end
-		end
-	end
-	local function paintDemo()
-		demoButton.BackgroundTransparency = demoOn and 0.1 or 0.85
-		demoButton.TextColor3 = demoOn and PANEL or CREAM
-	end
-	demoButton.Activated:Connect(function()
-		demoOn = not demoOn
-		if demoOn then
-			fillDemo()
-		else
-			clearDemo()
-		end
-		paintDemo()
-	end)
-
-	box.FocusLost:Connect(function()
-		local text = box.Text
-		local function read(letter, lo, hi)
-			local value = tonumber(string.match(text, letter .. "%s*:?%s*(%-?%d+%.?%d*)"))
-			if value then
-				return math.clamp(math.floor(value + 0.5), lo, hi)
-			end
-			return nil
-		end
-		tune.X = read("[Xx]", 0, 2000) or tune.X
-		tune.Y = read("[Yy]", 0, 2000) or tune.Y
-		tune.S = read("[Ss]", 30, 400) or tune.S
-		refresh()
-	end)
-
-	local function placePanel()
-		local size = tunerGui.AbsoluteSize
-		if size.X < 1 or size.Y < 1 then
-			return
-		end
-		local k = math.min(1, (size.X - 16) / PANEL_W, (size.Y - 16) / PANEL_H)
-		panelScale.Scale = k
-		local pw, ph = PANEL_W * k, PANEL_H * k
-		local origin = gui.AbsolutePosition
-		local fs = feedScale.Scale
-		local p = feedColumn.AbsolutePosition - origin
-		local x0, y0 = p.X, p.Y - CONFIG.MaxLines * CONFIG.LineHeight * fs
-		local x1, y1 = p.X + 240 * fs, p.Y
-		for _, child in ipairs(feedColumn:GetChildren()) do
-			if child:IsA("GuiObject") then
-				local a = child.AbsolutePosition - origin
-				local b = a + child.AbsoluteSize
-				x0 = math.min(x0, a.X)
-				y0 = math.min(y0, a.Y)
-				x1 = math.max(x1, b.X)
-				y1 = math.max(y1, b.Y)
-			end
-		end
-		local chosen = SPOTS[1]
-		for _, spot in ipairs(SPOTS) do
-			local ax = spot[2].X.Scale * size.X + spot[2].X.Offset - spot[1].X * pw
-			local ay = spot[2].Y.Scale * size.Y + spot[2].Y.Offset - spot[1].Y * ph
-			if ax + pw + 6 < x0 or ax - 6 > x1 or ay + ph + 6 < y0 or ay - 6 > y1 then
-				chosen = spot
-				break
-			end
-		end
-		panel.AnchorPoint = chosen[1]
-		panel.Position = chosen[2]
-	end
-
-	refresh()
-	paintDemo()
-	placePanel()
-	tunerGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placePanel)
-	task.spawn(function()
-		while tunerGui.Parent do
-			if demoOn then
-				fillDemo()
-			end
-			placePanel()
-			task.wait(0.25)
-		end
-	end)
-end
-
-task.spawn(function()
-	if isOwner() then
-		buildTuner()
-	end
-end)
