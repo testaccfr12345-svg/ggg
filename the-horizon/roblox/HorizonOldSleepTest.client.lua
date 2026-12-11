@@ -89,13 +89,23 @@ for i = 1, 17 do
 	lidSegs[i] = pair
 end
 local dark = new("Frame", { Name = "Dark", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 3 }, gui)
-local title = label(gui, { Name = "Title", Position = UDim2.fromScale(0.5, 0.44), Size = UDim2.fromOffset(600, 60), TextSize = 48, ZIndex = 4 })
-local sub = label(gui, { Name = "Sub", Position = UDim2.fromScale(0.5, 0.52), Size = UDim2.fromOffset(600, 34), TextSize = 26, ZIndex = 4 })
+local stage = new("Frame", { Name = "Stage", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(896, 414), BackgroundTransparency = 1, ZIndex = 4 }, gui)
+local stageScale = new("UIScale", {}, stage)
+local function fit()
+	local s = gui.AbsoluteSize
+	if s.X > 0 and s.Y > 0 then
+		stageScale.Scale = math.min(s.X / 896, s.Y / 414)
+	end
+end
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+local isTouch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+local title = label(stage, { Name = "Title", Position = UDim2.fromOffset(448, 178), Size = UDim2.fromOffset(700, 66), TextSize = 48, ZIndex = 4 })
+local sub = label(stage, { Name = "Sub", Position = UDim2.fromOffset(448, 232), Size = UDim2.fromOffset(700, 28), TextSize = 20, ZIndex = 4 })
 local getUp = new("TextButton", {
 	Name = "GetUp",
 	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.fromScale(0.5, 0.64),
-	Size = UDim2.fromOffset(190, 52),
+	Position = UDim2.fromOffset(448, isTouch and 364 or 340),
+	Size = UDim2.fromOffset(160, 44),
 	BackgroundColor3 = CONFIG.Accent,
 	BackgroundTransparency = 1,
 	BorderSizePixel = 0,
@@ -103,13 +113,13 @@ local getUp = new("TextButton", {
 	FontFace = FONT,
 	TextColor3 = CONFIG.DarkText,
 	TextTransparency = 1,
-	TextSize = math.floor(32 * CONFIG.FontScale + 0.5),
+	TextSize = math.floor(26 * CONFIG.FontScale + 0.5),
 	Text = "Get up",
 	Visible = false,
 	ZIndex = 4,
-}, gui)
+}, stage)
 new("UICorner", { CornerRadius = UDim.new(0, 12) }, getUp)
-local hint = label(getUp, { Name = "Hint", Position = UDim2.new(0.5, 0, 1, 18), Size = UDim2.fromOffset(190, 24), TextSize = 20, ZIndex = 4, Text = (UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled) and "" or "or press E" })
+local hint = label(getUp, { Name = "Hint", Position = UDim2.new(0.5, 0, 1, 16), Size = UDim2.fromOffset(160, 22), TextSize = 17, ZIndex = 4, Text = isTouch and "" or "or press E" })
 
 local blur = Lighting:FindFirstChild("OldSleepBlur") or new("BlurEffect", { Name = "OldSleepBlur", Size = 0, Enabled = false }, Lighting)
 local tint = Lighting:FindFirstChild("OldSleepTint") or new("ColorCorrectionEffect", { Name = "OldSleepTint", Enabled = false }, Lighting)
@@ -353,6 +363,7 @@ local function runTest()
 	sub.TextTransparency = 1
 	getUp.BackgroundTransparency = 1
 	gui.Enabled = true
+	fit()
 	blockInput(true)
 	fake.seq += 1
 	local my = fake.seq
@@ -401,15 +412,15 @@ task.spawn(function()
 		return
 	end
 	local b = new("TextButton", {
-		Name = "OldSleep",
-		LayoutOrder = 22,
+		Name = "Sleep",
+		LayoutOrder = 21,
 		Size = UDim2.fromOffset(90, 36),
 		BackgroundColor3 = CONFIG.Dark,
 		BackgroundTransparency = 0.4,
 		BorderSizePixel = 0,
 		AutoButtonColor = false,
 		FontFace = FONT,
-		Text = "Old Sleep",
+		Text = "Sleep",
 		TextSize = 22,
 		TextColor3 = CONFIG.Text,
 	}, list)
