@@ -108,13 +108,13 @@ local function fit()
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 local isTouch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
-local title = label(stage, { Name = "Title", Position = UDim2.fromOffset(448, 178), Size = UDim2.fromOffset(700, 66), TextSize = 48, ZIndex = 4 })
-local sub = label(stage, { Name = "Sub", Position = UDim2.fromOffset(448, 232), Size = UDim2.fromOffset(700, 28), TextSize = 20, ZIndex = 4 })
+local title = label(stage, { Name = "Title", Position = UDim2.fromOffset(448, 196), Size = UDim2.fromOffset(700, 58), TextSize = 42, ZIndex = 4 })
+local sub = label(stage, { Name = "Sub", Position = UDim2.fromOffset(448, 230), Size = UDim2.fromOffset(700, 24), TextSize = 17, ZIndex = 4 })
 local getUp = new("TextButton", {
 	Name = "GetUp",
 	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.fromOffset(448, isTouch and 364 or 340),
-	Size = UDim2.fromOffset(160, 44),
+	Position = UDim2.fromOffset(448, isTouch and 374 or 352),
+	Size = UDim2.fromOffset(130, 36),
 	BackgroundColor3 = CONFIG.Accent,
 	BackgroundTransparency = 1,
 	BorderSizePixel = 0,
@@ -122,13 +122,13 @@ local getUp = new("TextButton", {
 	FontFace = FONT,
 	TextColor3 = CONFIG.DarkText,
 	TextTransparency = 1,
-	TextSize = math.floor(26 * CONFIG.FontScale + 0.5),
+	TextSize = math.floor(22 * CONFIG.FontScale + 0.5),
 	Text = "Get up",
 	Visible = false,
 	ZIndex = 4,
 }, stage)
-new("UICorner", { CornerRadius = UDim.new(0, 12) }, getUp)
-local hint = label(getUp, { Name = "Hint", Position = UDim2.new(0.5, 0, 1, 16), Size = UDim2.fromOffset(160, 22), TextSize = 17, ZIndex = 4, Text = isTouch and "" or "or press E" })
+new("UICorner", { CornerRadius = UDim.new(0, 10) }, getUp)
+local hint = label(getUp, { Name = "Hint", Position = UDim2.new(0.5, 0, 1, 14), Size = UDim2.fromOffset(130, 20), TextSize = 15, ZIndex = 4, Text = isTouch and "" or "or press E" })
 
 local blur = Lighting:FindFirstChild("OldSleepBlur") or new("BlurEffect", { Name = "OldSleepBlur", Size = 0, Enabled = false }, Lighting)
 local tint = Lighting:FindFirstChild("OldSleepTint") or new("ColorCorrectionEffect", { Name = "OldSleepTint", Enabled = false }, Lighting)
