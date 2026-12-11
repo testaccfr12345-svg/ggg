@@ -861,7 +861,6 @@ local function rowsFor(mobile)
 	local r = {
 		Display = {
 			{ "fov", "Field of view", "How much you can see", "slider", 80, 90 },
-			{ "perf", "Performance mode", "Only for old or slow phones. Rejoin to apply", "switch" },
 			{ "names", "Player names", "Names above other players", "switch" },
 			{ "bubbles", "Chat bubbles", "Chat above players heads", "switch" },
 		},

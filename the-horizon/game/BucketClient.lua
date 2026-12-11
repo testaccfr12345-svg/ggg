@@ -660,7 +660,7 @@ scoopSpot.Size = Vector3.one * 1.5
 scoopSpot.Parent = fxPart
 local scoopPrompt = Instance.new("ProximityPrompt")
 scoopPrompt.Name = "BucketScoopPrompt"
-scoopPrompt.ActionText = "Scoop"
+scoopPrompt.ActionText = "Scoop Water"
 scoopPrompt.ObjectText = "Water"
 scoopPrompt.KeyboardKeyCode = Enum.KeyCode.E
 scoopPrompt.HoldDuration = 0
@@ -692,7 +692,8 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 	if show then
 		scoopSpot.CFrame = CFrame.new(at)
-		if scoopPrompt.ObjectText ~= what then
+		if scoopPrompt.ActionText ~= "Scoop " .. what then
+			scoopPrompt.ActionText = "Scoop " .. what
 			scoopPrompt.ObjectText = what
 		end
 	end

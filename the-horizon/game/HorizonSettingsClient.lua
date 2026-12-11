@@ -99,7 +99,7 @@ local function applyFov()
 	local fov = Settings.get("fov")
 	if camera and type(fov) == "number" then
 		local touch = touchOnly()
-		camera.FieldOfView = Settings.get("perf") == true and touch and 80 or math.clamp(fov, touch and 80 or 30, touch and 90 or 120)
+		camera.FieldOfView = math.clamp(fov, touch and 80 or 30, touch and 90 or 120)
 	end
 end
 workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
@@ -250,7 +250,7 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 end)
 local function applyPerf()
-	local on = Settings.get("perf") == true
+	local on = false
 	if on and not perfSaved then
 		local terrain = workspace.Terrain
 		local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
