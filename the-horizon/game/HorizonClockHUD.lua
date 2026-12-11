@@ -370,10 +370,35 @@ task.spawn(function()
 		line("Client: fps " .. R.fps .. " · ping " .. ping .. "ms · memory " .. round(Stats:GetTotalMemoryUsageMb()) .. "MB · in game " .. round(os.clock() - R.joined) .. "s")
 		local h = R.server and R.server.health
 		if h then
-			line("Server: fps " .. h.fps .. " · players " .. h.players .. " · npcs " .. h.npcs .. " · lag spikes " .. h.spikes .. " · uptime " .. h.uptime .. "s")
+			line("Server: fps " .. h.fps .. " · players " .. h.players .. " · npcs " .. h.npcs .. (h.kinds and (" (" .. h.kinds .. ")") or "") .. " · lag spikes " .. h.spikes .. " · uptime " .. h.uptime .. "s")
 		else
 			line("Server: no answer")
 		end
+		local seen, near, kinds = 0, 0, {}
+		local myRoot = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		local function scanNpc(parent, depth)
+			for _, child in ipairs(parent:GetChildren()) do
+				if child:IsA("Model") then
+					if not Players:GetPlayerFromCharacter(child) and (child:FindFirstChildOfClass("Humanoid") or child:GetAttribute("AnimalId") ~= nil) then
+						seen += 1
+						kinds[child.Name] = (kinds[child.Name] or 0) + 1
+						local ok, pivot = pcall(child.GetPivot, child)
+						if ok and myRoot and (pivot.Position - myRoot.Position).Magnitude < 300 then
+							near += 1
+						end
+					end
+				elseif child:IsA("Folder") and depth < 2 then
+					scanNpc(child, depth + 1)
+				end
+			end
+		end
+		scanNpc(workspace, 0)
+		local kindList = {}
+		for k, v in pairs(kinds) do
+			table.insert(kindList, k .. " " .. v)
+		end
+		table.sort(kindList)
+		line("On your screen: npcs " .. seen .. " (" .. near .. " within 300 studs) · streaming " .. tostring(workspace.StreamingEnabled) .. (#kindList > 0 and (" · " .. table.concat(kindList, ", ", 1, math.min(#kindList, 12))) or ""))
 		local list = all()
 		local e, w = counts(list)
 		line("")

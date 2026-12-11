@@ -67,11 +67,13 @@ local function health()
 		total += dt
 	end
 	local npcs = 0
+	local kinds = {}
 	local function scan(parent, depth)
 		for _, child in ipairs(parent:GetChildren()) do
 			if child:IsA("Model") then
 				if not Players:GetPlayerFromCharacter(child) and (child:FindFirstChildOfClass("Humanoid") or child:GetAttribute("AnimalId") ~= nil) then
 					npcs += 1
+					kinds[child.Name] = (kinds[child.Name] or 0) + 1
 				end
 			elseif child:IsA("Folder") and depth < 2 then
 				scan(child, depth + 1)
@@ -79,7 +81,13 @@ local function health()
 		end
 	end
 	scan(workspace, 0)
+	local kindList = {}
+	for k, v in pairs(kinds) do
+		table.insert(kindList, k .. " " .. v)
+	end
+	table.sort(kindList)
 	return {
+		kinds = table.concat(kindList, ", ", 1, math.min(#kindList, 12)),
 		fps = #report.frames > 0 and math.floor(#report.frames / total + 0.5) or 0,
 		players = #Players:GetPlayers(),
 		npcs = npcs,
