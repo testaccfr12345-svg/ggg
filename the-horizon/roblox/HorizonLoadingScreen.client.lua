@@ -169,10 +169,10 @@ local function run()
 		Size = UDim2.fromScale(1.03, 1.03),
 		Position = UDim2.fromScale(0.5 - 0.004, 0.5 - 0.002),
 	})
-	local dimFrame = new("Frame", { Name = "Dim", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.66, BorderSizePixel = 0 }, bg)
+	local dimFrame = new("Frame", { Name = "Dim", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, BorderSizePixel = 0 }, bg)
 	local vignettes = {}
 	for _, rotation in ipairs({ 0, 90 }) do
-		local vig = new("Frame", { Name = "Vignette", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0, BorderSizePixel = 0 }, bg)
+		local vig = new("Frame", { Name = "Vignette", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, BorderSizePixel = 0 }, bg)
 		table.insert(vignettes, vig)
 		new("UIGradient", {
 			Rotation = rotation,
@@ -289,7 +289,7 @@ local function run()
 	end
 
 	local flies = new("Frame", { Name = "Fireflies", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) }, stage)
-	for i = 1, 18 do
+	for i = 1, 0 do
 		local r = 2 + math.random() * 2.2
 		local o = 0.45 + math.random() * 0.45
 		local d = 7 + math.random() * 7
@@ -354,7 +354,7 @@ local function run()
 		task.delay(1.2 + math.random() * d, cycle)
 	end
 
-	local titleShade = { 3, 14, 0.75 }
+	local titleShade = { 3, 12, 0.85 }
 	local titleLine = line(stage, "Title", 0.5, UDim2.new(0.5, 0, 0.5, -45), { { "The Horizon", CONFIG.Cream } }, PATRICK, 84, 1.2, titleShade, "title")
 
 	local barBottom = 18 + 12 * 1.354 + 10
@@ -457,7 +457,8 @@ local function run()
 			params.Text = ch
 			local w = TextService:GetTextBoundsAsync(params).X
 			local l = new("TextLabel", { BackgroundTransparency = 1, BorderSizePixel = 0, Position = UDim2.fromOffset(x, 0), Size = UDim2.fromOffset(w + 2, size), FontFace = font, TextSize = size, Text = ch, TextColor3 = CONFIG.Cream, TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left }, row)
-			table.insert(credText, { l, transp })
+			local sh = new("UIShadow", { Mode = Enum.ApplyShadowMode.Text, Color = Color3.new(0, 0, 0), Offset = UDim2.fromOffset(0, 2), BlurRadius = UDim.new(0, 8), Transparency = 1 }, l)
+			table.insert(credText, { l, transp, sh })
 			x += w + spacing
 		end
 		row.Size = UDim2.fromOffset(x, size)
@@ -647,6 +648,7 @@ local function run()
 	TweenService:Create(credTile, fadeIn, { ImageTransparency = 0 }):Play()
 	for _, c in ipairs(credText) do
 		TweenService:Create(c[1], fadeIn, { TextTransparency = c[2] }):Play()
+		TweenService:Create(c[3], fadeIn, { Transparency = 0.3 }):Play()
 	end
 	TweenService:Create(cover, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut, 0, false, 0.95), { BackgroundTransparency = 1 }):Play()
 	show("title", 1.35, 0.7)
