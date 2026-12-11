@@ -394,6 +394,7 @@ do
 	ui.settings = halfButton(6, 5, 254, "settings", "Settings")
 	ui.support = halfButton(7, 179, 254, "heart", "Support")
 	local credit = frame(mainSecond, { Name = "Credit", AnchorPoint = V2(1, 0), Position = UDim2.new(1, -15, 0, -10), Size = UDim2.fromOffset(0, 40) })
+	new("UIScale", { Parent = credit, Name = "Big", Scale = 1.15 })
 	new("ImageLabel", { Parent = credit, Name = "Tile", Size = UDim2.fromOffset(40, 40), BackgroundTransparency = 1, Image = "rbxassetid://85501549769861", ScaleType = Enum.ScaleType.Fit })
 	local rowsW = {}
 	local function fitCredit()

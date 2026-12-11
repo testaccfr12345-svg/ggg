@@ -355,7 +355,7 @@ local function run()
 	end
 
 	local titleShade = { 3, 12, 0.85 }
-	local titleLine = line(stage, "Title", 0.5, UDim2.new(0.5, 0, 0.5, -45), { { "The Horizon", CONFIG.Cream } }, PATRICK, 84, 1.2, titleShade, "title")
+	local titleLine = line(stage, "Title", 0.5, UDim2.new(0.5, 0, 0.5, 0), { { "The Horizon", CONFIG.Cream } }, PATRICK, 84, 1.2, titleShade, "title")
 
 	local barBottom = 18 + 12 * 1.354 + 10
 	local bar = new("Frame", {
@@ -376,6 +376,18 @@ local function run()
 		ImageTransparency = 0.65,
 	}, bar)
 	reg("ui", track, "ImageTransparency")
+	local barShadow = new("ImageLabel", {
+		Name = "Shadow",
+		BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.5, 0, 0.5, 2),
+		Size = UDim2.new(1, 40, 0, 26),
+		Image = CONFIG.Haze,
+		ImageColor3 = Color3.new(0, 0, 0),
+		ImageTransparency = 0.5,
+		ZIndex = 0,
+	}, bar)
+	reg("ui", barShadow, "ImageTransparency")
 	local clip = new("Frame", {
 		Name = "FillClip",
 		BackgroundTransparency = 1,
@@ -409,7 +421,7 @@ local function run()
 		if labelHolder then
 			setParts(labelHolder, parts)
 		else
-			labelHolder = line(stage, "Label", 0.5, UDim2.new(0.5, 0, 1, -(18 + 12 * 1.354 / 2)), parts, PATRICK, 12, 2, { 2, 8, 0.7 }, "label")
+			labelHolder = line(stage, "Label", 0.5, UDim2.new(0.5, 0, 1, -(18 + 12 * 1.354 / 2)), parts, PATRICK, 12, 2, { 2, 8, 0.9 }, "label")
 		end
 	end
 	local shownPct = -1
@@ -656,7 +668,7 @@ local function run()
 	show("label", 1.6, 0.6)
 	task.delay(1, function()
 		local glideIn = TweenInfo.new(0.85, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut)
-		TweenService:Create(credScale, glideIn, { Scale = 1 }):Play()
+		TweenService:Create(credScale, glideIn, { Scale = 1.15 }):Play()
 		TweenService:Create(credit, glideIn, { Position = UDim2.new(1, -15, 0, -10) }):Play()
 	end)
 	task.wait(2.25)
