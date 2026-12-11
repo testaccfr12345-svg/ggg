@@ -355,7 +355,7 @@ local function run()
 	end
 
 	local titleShade = { 3, 12, 0.85 }
-	local titleLine = line(stage, "Title", 0.5, UDim2.new(0.5, 0, 0.5, 0), { { "The Horizon", CONFIG.Cream } }, PATRICK, 84, 1.2, titleShade, "title")
+	local titleLine = line(stage, "Title", 0.5, UDim2.new(0.5, 0, 0.5, -15), { { "The Horizon", CONFIG.Cream } }, PATRICK, 84, 1.2, titleShade, "title")
 
 	local barBottom = 18 + 12 * 1.354 + 10
 	local bar = new("Frame", {
