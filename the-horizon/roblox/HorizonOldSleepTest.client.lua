@@ -23,6 +23,8 @@ local CONFIG = {
 	TestNight = 2 + 40 / 60,
 	TestMorning = 6,
 	TestWait = 4,
+	TextOut = 0.6,
+	EyeWait = 1.2,
 }
 local FONT = Font.fromEnum(CONFIG.FontEnum)
 
@@ -58,7 +60,14 @@ local function label(parent, props)
 	return l
 end
 
-local gui = new("ScreenGui", { Name = "OldSleepUI", IgnoreGuiInset = true, ResetOnSpawn = false, DisplayOrder = 60, Enabled = false }, playerGui)
+local gui = new("ScreenGui", { Name = "OldSleepUI", IgnoreGuiInset = true, ResetOnSpawn = false, DisplayOrder = 60, Enabled = false })
+pcall(function()
+	gui.ScreenInsets = Enum.ScreenInsets.None
+end)
+pcall(function()
+	gui.ClipToDeviceSafeArea = false
+end)
+gui.Parent = playerGui
 local eyelids = new("Frame", { Name = "Eyelids", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, ZIndex = 2 }, gui)
 local LID_SOFT = NumberSequence.new({
 	NumberSequenceKeypoint.new(0, 0),
@@ -332,7 +341,7 @@ local function frame(dt)
 	if skipAt then
 		me.skipped = true
 	end
-	local showText = closed and phase == "lie"
+	local showText = closed and phase == "lie" and not fake.hideText
 	if me.skipped then
 		title.Text = formatTime(Lighting.ClockTime)
 		sub.Text = "Sleeping..."
@@ -367,7 +376,7 @@ local function runTest()
 	blockInput(true)
 	fake.seq += 1
 	local my = fake.seq
-	fake.asleep, fake.need, fake.skipAt, fake.hold = 1, 2, nil, nil
+	fake.asleep, fake.need, fake.skipAt, fake.hold, fake.hideText = 1, 2, nil, nil, nil
 	setPhase("lie")
 	me.step = RunService.RenderStepped:Connect(frame)
 	task.delay(2.6, function()
@@ -397,6 +406,11 @@ local function runTest()
 			end
 			RunService.Heartbeat:Wait()
 		end
+		if my ~= fake.seq then
+			return
+		end
+		fake.hideText = true
+		task.wait(CONFIG.TextOut + CONFIG.EyeWait)
 		fake.skipAt = nil
 		if my ~= fake.seq then
 			return
