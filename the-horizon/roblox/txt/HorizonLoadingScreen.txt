@@ -169,7 +169,6 @@ local function run()
 		Size = UDim2.fromScale(1.04 * 1.08, 1.04 * 1.08),
 		Position = UDim2.fromScale(0.5 - 0.0104 * 1.08, 0.5 - 0.0052 * 1.08),
 	})
-	zoom:Play()
 	local dimFrame = new("Frame", { Name = "Dim", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.66, BorderSizePixel = 0 }, bg)
 	local vignettes = {}
 	for _, rotation in ipairs({ 0, 90 }) do

@@ -168,7 +168,6 @@ task.spawn(function()
 			Size = UDim2.fromScale(1.03, 1.03),
 			Position = UDim2.fromScale(0.5 - 0.004, 0.5 - 0.002),
 		})
-		zoom:Play()
 		local dimFrame = new("Frame", { Name = "Dim", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.66, BorderSizePixel = 0 }, bg)
 		local vignettes = {}
 		for _, rotation in ipairs({ 0, 90 }) do
