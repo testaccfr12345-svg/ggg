@@ -1,6 +1,6 @@
 local SETTINGS = {
 	GameName = "The Horizon",
-	BackgroundId = 109346762822915,
+	BackgroundId = 101525946984041,
 	Version = "Version 0.1.3",
 	VersionNote = "Early access",
 	Update = {

@@ -8,7 +8,7 @@ local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
 local SHOW_TEST_BUTTONS = true
-local BACKGROUND_ID = 109346762822915
+local BACKGROUND_ID = 101525946984041
 
 local ReturnHooks = {}
 function ReturnHooks.Teleport()
@@ -16,7 +16,7 @@ function ReturnHooks.Teleport()
 end
 
 local function buildTravel(mode, title, sub, label, bgId)
-	bgId = tostring(bgId or 109346762822915)
+	bgId = tostring(bgId or 101525946984041)
 	local TweenS = game:GetService("TweenService")
 	local TextS = game:GetService("TextService")
 	local GuiS = game:GetService("GuiService")

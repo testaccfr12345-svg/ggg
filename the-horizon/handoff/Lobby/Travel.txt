@@ -1,5 +1,5 @@
 local function buildTravel(mode, title, sub, label, bgId)
-	bgId = tostring(bgId or 109346762822915)
+	bgId = tostring(bgId or 101525946984041)
 	local TweenS = game:GetService("TweenService")
 	local TextS = game:GetService("TextService")
 	local GuiS = game:GetService("GuiService")
