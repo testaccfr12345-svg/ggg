@@ -17,10 +17,12 @@ local CONFIG = {
 	Font = Enum.Font.PatrickHand,
 	FontScale = 1.354,
 	DoubleTap = 0.35,
-	BlackIn = 0.6,
-	TextIn = 0.4,
+	CloseTime = 2.2,
+	BlackHold = 0.4,
+	TextIn = 0.9,
+	TextStagger = 0.18,
 	WaitOut = 0.3,
-	TextOut = 0.4,
+	TextOut = 0.6,
 	WakeSound = 107350614991623,
 	WakeVolume = 0.7,
 	TestNight = 2 + 40 / 60,
@@ -115,8 +117,7 @@ local function eyeOpen(t)
 	return EYE_OPEN[#EYE_OPEN][2]
 end
 local lidW, lidH, lidPanel = -1, -1, 1
-local function lidLayout(t)
-	local lift = eyeOpen(t)
+local function lidLift(lift)
 	local span = 1.8
 	local w = math.max(1, lids.AbsoluteSize.X)
 	local h = math.max(1, lids.AbsoluteSize.Y)
@@ -144,6 +145,9 @@ local function lidLayout(t)
 		sg.bottom.Rotation = -math.deg(ua)
 		sg.bottom.Position = UDim2.fromOffset((x + 1) * w * 0.5 + math.sin(ua) * half, ly * h + math.cos(ua) * half)
 	end
+end
+local function lidLayout(t)
+	lidLift(eyeOpen(t))
 end
 local lightFx = {}
 local function easeOut(x)
@@ -207,9 +211,9 @@ local G = {
 	tap = { { tapL, "TextTransparency", 0.6 } },
 	key = { { keyBox, "BackgroundTransparency", 0.25 }, { keyStroke, "Transparency", 0.865 }, { keyL, "TextTransparency", 0.25 }, { upL, "TextTransparency", 0.55 } },
 }
-local function fade(group, on, t)
+local function fade(group, on, t, delay)
 	for _, it in ipairs(group) do
-		TweenService:Create(it[1], TweenInfo.new(t, SINE, OUT), { [it[2]] = on and it[3] or 1 }):Play()
+		TweenService:Create(it[1], TweenInfo.new(t, SINE, on and INOUT or OUT, 0, false, delay or 0), { [it[2]] = on and it[3] or 1 }):Play()
 	end
 end
 local function snap(group)
@@ -293,8 +297,9 @@ local function refresh()
 		countL.Text = n .. " more to sleep"
 		if not S.waitShown then
 			S.waitShown = true
-			fade(G.wait, true, CONFIG.TextIn)
-			fade(S.hint, true, CONFIG.TextIn)
+			local d = S.firstShow and CONFIG.TextStagger * 2 or 0
+			fade(G.wait, true, CONFIG.TextIn, d)
+			fade(S.hint, true, CONFIG.TextIn, d + CONFIG.TextStagger)
 		end
 	else
 		S.phase = "skip"
@@ -395,23 +400,48 @@ local function startSleep()
 		snap(g)
 	end
 	clearFx()
-	lids.Visible = false
 	dark.BackgroundTransparency = 1
 	tapCatch.Visible = true
 	gui.Enabled = true
 	fit()
 	updateTime()
 	blockInput(true)
-	TweenService:Create(dark, TweenInfo.new(CONFIG.BlackIn, QUAD, OUT), { BackgroundTransparency = 0 }):Play()
-	task.delay(CONFIG.BlackIn, function()
+	lightFx.blur = new("BlurEffect", { Name = "HorizonSleepBlur", Size = 0 }, Lighting)
+	lightFx.cc = new("ColorCorrectionEffect", { Name = "HorizonSleepTint" }, Lighting)
+	lidLift(1 / 0.8)
+	lids.Visible = true
+	local t0 = os.clock()
+	local step
+	step = RunService.RenderStepped:Connect(function()
 		if my ~= S.seq then
+			step:Disconnect()
 			return
 		end
-		hideHud(true)
-		S.ready = true
-		updateTime()
-		fade(G.main, true, CONFIG.TextIn)
-		refresh()
+		local u = math.min(1, (os.clock() - t0) / CONFIG.CloseTime)
+		lidLift(eyeOpen((1 - u) * LIDS_END) / 0.8)
+		local e = u * u * (3 - 2 * u)
+		lightFx.blur.Size = 24 * e
+		local b = 1 - 0.5 * e
+		lightFx.cc.TintColor = Color3.new(b, b, b)
+		if u >= 1 then
+			step:Disconnect()
+			dark.BackgroundTransparency = 0
+			lids.Visible = false
+			clearFx()
+			hideHud(true)
+			task.delay(CONFIG.BlackHold, function()
+				if my ~= S.seq then
+					return
+				end
+				S.ready = true
+				S.firstShow = true
+				updateTime()
+				fade({ G.main[2] }, true, CONFIG.TextIn)
+				fade({ G.main[1] }, true, CONFIG.TextIn, CONFIG.TextStagger)
+				refresh()
+				S.firstShow = false
+			end)
+		end
 	end)
 end
 
@@ -444,13 +474,13 @@ if SHOW_TEST_BUTTONS then
 		S.asleep, S.need = 1, 2
 		startSleep()
 		local my = S.seq
-		task.delay(CONFIG.BlackIn, function()
+		task.delay(CONFIG.CloseTime, function()
 			if my ~= S.seq then
 				return
 			end
 			Lighting.ClockTime = CONFIG.TestNight
 		end)
-		task.delay(CONFIG.BlackIn + CONFIG.TestWait, function()
+		task.delay(CONFIG.CloseTime + CONFIG.BlackHold + CONFIG.TestWait, function()
 			if my ~= S.seq or S.phase ~= "sleep" then
 				return
 			end
