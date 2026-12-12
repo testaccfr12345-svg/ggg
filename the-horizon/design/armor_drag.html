@@ -1,0 +1,70 @@
+<title>Armor Drag Effects</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap">
+<style>
+/* Layout: four looping previews of dragging a chestplate onto its slot, in the game's inventory style. Single dark look like the game UI. */
+:root{color-scheme:dark;--page:#101412;--panel:#1d2220;--slot:#2a302d;--slotEdge:rgba(237,232,220,.12);--ink:#EDE8DC;--soft:rgba(237,232,220,.6);--gold:#E9B949;--hand:'Patrick Hand','Comic Sans MS',cursive}
+body{background:var(--page);color:var(--ink);font-family:var(--hand);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 36px}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font-weight:400;font-size:32px;margin:0}
+.lede{margin:0;color:var(--soft);font-size:17px;max-width:62ch}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:#151a18;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.name{font-size:23px}.sub{font-size:16px;color:var(--soft);min-height:2.6em}
+.stage{position:relative;aspect-ratio:16/9;max-width:100%;border-radius:14px;overflow:hidden;background:var(--panel)}
+.inner{position:absolute;inset:0}
+.label{position:absolute;font-size:15px;color:var(--soft)}
+.eq{position:absolute;top:18%;left:5%;right:5%;display:grid;grid-template-columns:repeat(5,1fr);gap:3%}
+.slot{position:relative;aspect-ratio:1;border-radius:10px;background:var(--slot);box-shadow:inset 0 0 0 1px var(--slotEdge);display:flex;align-items:flex-end;justify-content:center;transition:none}
+.slot span{font-size:clamp(9px,1.6vw,14px);color:var(--soft);padding-bottom:6%}
+.bp{position:absolute;top:58%;left:5%;right:5%;display:grid;grid-template-columns:repeat(6,1fr);gap:2.5%}
+.bp .slot{border-radius:8px}
+.icon{position:absolute;width:13%;aspect-ratio:1;pointer-events:none;z-index:5}
+.icon svg{width:100%;height:100%;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+.tag{position:absolute;font-size:14px;color:#1b1a14;background:var(--gold);border-radius:999px;padding:2px 9px;opacity:0;transform:translate(-50%,-120%);white-space:nowrap}
+.ghost{position:absolute;inset:14%;opacity:0}
+.ghost svg{width:100%;height:100%}
+.state{position:absolute;right:10px;top:8px;font-size:14px;color:var(--gold)}
+@media (prefers-reduced-motion:reduce){.icon{transition:none}}
+</style>
+<div class="wrap">
+<h1>Armor Drag Effects</h1>
+<p class="lede">Four ways the chestplate slot could react while you drag a chestplate. Each loops: pick up from the backpack, drag, hover the right slot, drop. Pick a letter.</p>
+<div class="grid" id="grid"></div>
+</div>
+<script>
+const CHEST='<svg viewBox="0 0 64 64"><path d="M20 8 L12 12 L6 26 L14 30 L16 24 L17 56 L47 56 L48 24 L50 30 L58 26 L52 12 L44 8 Q38 16 32 16 Q26 16 20 8 Z" fill="#8a9097" stroke="#2b3036" stroke-width="2.5" stroke-linejoin="round"/><path d="M32 18 L32 54 M22 30 L42 30 M22 42 L42 42" stroke="#5d646c" stroke-width="2" fill="none"/></svg>';
+const SLOTS=['Helmet','Chestplate','Leggings','Boots','Gloves'];
+const OPTS=[
+ {name:'A. Gold glow',sub:'The chestplate slot gets a soft gold glow and outline while you hover it.'},
+ {name:'B. Pop and flash',sub:'The slot grows a little and flashes white, the same white as your pickup effect.'},
+ {name:'C. Ghost preview',sub:'A faded chestplate appears inside the slot, with a small "Equip" tag above it.'},
+ {name:'D. Guide the way',sub:'As soon as you pick it up, the other armor slots dim and the chestplate slot gently pulses. On hover it locks bright.'},
+];
+const grid=document.getElementById('grid');const cards=[];
+OPTS.forEach((o,k)=>{const c=document.createElement('div');c.className='card';
+ c.innerHTML=`<div class="stage"><div class="inner"><div class="label" style="left:5%;top:7%">Equipment</div><div class="eq">${SLOTS.map(s=>`<div class="slot" data-s="${s}"><div class="ghost">${CHEST}</div><span>${s}</span></div>`).join('')}</div><div class="label" style="left:5%;top:50%">Backpack</div><div class="bp">${Array.from({length:6},(_,i)=>`<div class="slot">${i==2?'<div class="home"></div>':''}</div>`).join('')}</div><div class="icon">${CHEST}</div><div class="tag">Equip</div><div class="state"></div></div></div><div class="name">${o.name}</div><div class="sub">${o.sub}</div>`;
+ grid.appendChild(c);cards.push({k,stage:c.querySelector('.inner'),icon:c.querySelector('.icon'),tag:c.querySelector('.tag'),state:c.querySelector('.state'),slots:[...c.querySelectorAll('.eq .slot')],bp:c.querySelectorAll('.bp .slot')[2]});});
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const LOOP=4.2;const t0=performance.now();
+function rel(el,stage){const a=el.getBoundingClientRect(),b=stage.getBoundingClientRect();return{x:a.left-b.left,y:a.top-b.top,w:a.width,h:a.height,W:b.width,H:b.height}}
+function frame(now){const t=((now-t0)/1000)%LOOP;
+ cards.forEach(c=>{const target=c.slots[1];const A=rel(c.bp,c.stage),B=rel(target,c.stage);
+  const iw=A.w*0.9;c.icon.style.width=iw+'px';
+  let p=0,phase='Backpack';if(t<.6)p=0;else if(t<1.9){p=ease((t-.6)/1.3);phase='Dragging'}else if(t<3.1){p=1;phase='Hovering chestplate slot'}else if(t<3.4){p=1;phase='Dropped: equipped'}else{p=1;phase='Equipped'}
+  const lift=t>=.6&&t<3.1?1:0;const sx=A.x+A.w/2,sy=A.y+A.h/2,ex=B.x+B.w/2,ey=B.y+B.h/2;
+  const x=sx+(ex-sx)*p+(t>=.6&&t<1.9?Math.sin(p*Math.PI)*-A.w*.15:0),y=sy+(ey-sy)*p-Math.sin(p*Math.PI)*A.h*.6;
+  const sc=t>=3.1?.9:1+.12*lift;c.icon.style.left=(x-iw/2)+'px';c.icon.style.top=(y-iw/2)+'px';c.icon.style.transform=`scale(${sc})`;c.icon.style.opacity=1;
+  c.state.textContent=phase;
+  const hover=t>=1.75&&t<3.1, equipped=t>=3.1, dragging=t>=.6&&t<3.1;
+  c.slots.forEach(s=>{s.style.boxShadow='inset 0 0 0 1px rgba(237,232,220,.12)';s.style.transform='';s.style.background='#2a302d';s.style.opacity=1;const g=s.querySelector('.ghost');g.style.opacity=0});
+  c.tag.style.opacity=0;
+  if(c.k===0&&hover){target.style.boxShadow='inset 0 0 0 2px #E9B949, 0 0 14px 3px rgba(233,185,73,.55)'}
+  if(c.k===1&&hover){const k=Math.min(1,(t-1.75)/.15);const f=Math.max(0,1-(t-1.75)/.5);target.style.transform=`scale(${1+.08*k})`;target.style.background=`rgba(255,255,255,${.06+.5*f})`;target.style.boxShadow='inset 0 0 0 1.5px rgba(237,232,220,.7)'}
+  if(c.k===2&&hover){target.querySelector('.ghost').style.opacity=.35;c.tag.style.opacity=1;c.tag.style.left=(B.x+B.w/2)+'px';c.tag.style.top=(B.y)+'px';target.style.boxShadow='inset 0 0 0 1.5px rgba(233,185,73,.8)'}
+  if(c.k===3&&dragging){c.slots.forEach(s=>{if(s!==target)s.style.opacity=.35});const pulse=hover?1:.5+.5*Math.sin(t*7);target.style.boxShadow=`inset 0 0 0 ${hover?2:1.5}px rgba(233,185,73,${hover?1:.4+.5*pulse})`+(hover?', 0 0 12px 2px rgba(233,185,73,.45)':'')}
+  if(equipped){target.style.background='#2a302d'}
+ });requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
