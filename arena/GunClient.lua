@@ -4,6 +4,7 @@ local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Debris = game:GetService("Debris")
+local SoundService = game:GetService("SoundService")
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
@@ -14,23 +15,26 @@ local CFG = {
 	RPM = 600,
 	Mag = 30,
 	Reserve = 90,
-	ReloadTime = 2.3,
-	HipSpread = 2.2,
-	AimSpread = 0.15,
+	Spread = 1.4,
 	Range = 1000,
-	HipOffset = CFrame.new(0.34, -0.66, -1.75) * CFrame.Angles(math.rad(1), math.rad(4), math.rad(-3)),
-	AimDistance = 0.42,
-	AimTime = 0.16,
-	HipFov = 80,
-	AimFov = 62,
-	Kick = 1.6,
-	KickSide = 0.5,
-	CamKick = 0.55,
-	Sleeve = Color3.fromRGB(62, 70, 52),
-	Glove = Color3.fromRGB(32, 31, 29),
+	Fov = 80,
+	Hip = CFrame.new(0.34, -0.66, -1.75) * CFrame.Angles(math.rad(1), math.rad(4), math.rad(-3)),
+	Skin = Color3.fromRGB(234, 184, 146),
+	TracerSpeed = 750,
+	Flash = { "rbxassetid://72056511346774", "rbxassetid://121577659125658", "rbxassetid://76199894814670", "rbxassetid://72244202198225" },
+	FlashSide = { "rbxassetid://103372526812960", "rbxassetid://87451764014942", "rbxassetid://114932329194450" },
+	Smoke = "rbxassetid://115713613702198",
+	Sounds = {
+		Shot = { "rbxassetid://72451192737678", 0.9 },
+		Tail = { "rbxassetid://74208480184128", 0.75 },
+		MagOut = { "rbxassetid://103240611630042", 0.8 },
+		MagIn = { "rbxassetid://111088705400228", 0.85 },
+		BoltPull = { "rbxassetid://92733029071312", 0.8 },
+		BoltRelease = { "rbxassetid://130038597738015", 0.85 },
+	},
 }
 
-local state = { equipped = false, aiming = false, firing = false, reloading = false, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, aimT = 0, recoil = Vector2.zero, recoilVel = Vector2.zero, swayX = 0, swayY = 0, bob = 0, lastLook = nil }
+local S = { equipped = false, firing = false, reloading = false, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, shotsInBurst = 0, reloadStart = 0, kickPos = 0, kickVel = 0, kickRot = Vector3.zero, kickRotVel = Vector3.zero, swayX = 0, swayY = 0, bob = 0, idle = 0, lastLook = nil, shake = CFrame.new(), shakeAmt = 0, tailToken = 0, played = {} }
 
 local vm = Instance.new("Model")
 vm.Name = "ViewModel"
@@ -42,18 +46,27 @@ for _, p in ipairs(gun:GetDescendants()) do
 		p.CanCollide = false
 		p.CanQuery = false
 		p.CastShadow = false
+	elseif p:IsA("WeldConstraint") then
+		p:Destroy()
 	end
 end
 local handle = gun.PrimaryPart
+local mag = gun:FindFirstChild("Mag", true)
 local muzzle = handle:WaitForChild("Muzzle")
-local aimAtt = handle:WaitForChild("Aim")
-local leftGrip = handle:WaitForChild("LeftGrip")
-local function part(name, size, color, mat)
+local muzzleTip = handle:WaitForChild("MuzzleTip")
+local A = {
+	anchor = handle:WaitForChild("Anchor").CFrame,
+	left = handle:WaitForChild("LeftGrip").CFrame,
+	bolt = handle:WaitForChild("Bolt").CFrame,
+	magRest = handle.CFrame:ToObjectSpace(mag.CFrame),
+}
+
+local function block(name, size)
 	local p = Instance.new("Part")
 	p.Name = name
 	p.Size = size
-	p.Color = color
-	p.Material = mat or Enum.Material.SmoothPlastic
+	p.Color = CFG.Skin
+	p.Material = Enum.Material.SmoothPlastic
 	p.Anchored = true
 	p.CanCollide = false
 	p.CanQuery = false
@@ -61,42 +74,81 @@ local function part(name, size, color, mat)
 	p.Parent = vm
 	return p
 end
-local rArm = part("RightArm", Vector3.new(0.2, 0.2, 1), CFG.Sleeve, Enum.Material.Fabric)
-local lArm = part("LeftArm", Vector3.new(0.2, 0.2, 1), CFG.Sleeve, Enum.Material.Fabric)
-local rHand = part("RightHand", Vector3.new(0.17, 0.19, 0.26), CFG.Glove)
-local lHand = part("LeftHand", Vector3.new(0.17, 0.19, 0.26), CFG.Glove)
-rArm.Shape = Enum.PartType.Cylinder
-lArm.Shape = Enum.PartType.Cylinder
-for _, h in ipairs({ rHand, lHand }) do
-	local c = Instance.new("SpecialMesh")
-	c.MeshType = Enum.MeshType.Sphere
-	c.Scale = Vector3.new(1.15, 1, 1.25)
-	c.Parent = h
-end
-vm.Parent = nil
+local rArm = block("RightArm", Vector3.new(0.22, 0.22, 1))
+local lArm = block("LeftArm", Vector3.new(0.22, 0.22, 1))
+local rHand = block("RightHand", Vector3.new(0.2, 0.22, 0.26))
+local lHand = block("LeftHand", Vector3.new(0.2, 0.22, 0.26))
 
-local flashLight = Instance.new("PointLight")
-flashLight.Color = Color3.fromRGB(255, 190, 110)
-flashLight.Range = 10
-flashLight.Brightness = 0
-flashLight.Parent = muzzle
-local flash = Instance.new("BillboardGui")
-flash.Size = UDim2.fromScale(0.9, 0.9)
-flash.LightInfluence = 0
-flash.Enabled = false
-flash.Adornee = muzzle
-flash.Parent = handle
-local flashImg = Instance.new("Frame")
+local flashGui = Instance.new("BillboardGui")
+flashGui.Size = UDim2.fromScale(1, 1)
+flashGui.LightInfluence = 0
+flashGui.AlwaysOnTop = false
+flashGui.Enabled = false
+flashGui.Adornee = muzzle
+flashGui.Parent = handle
+local flashImg = Instance.new("ImageLabel")
+flashImg.AnchorPoint = Vector2.new(0.5, 0.5)
+flashImg.Position = UDim2.fromScale(0.5, 0.5)
 flashImg.Size = UDim2.fromScale(1, 1)
-flashImg.BackgroundColor3 = Color3.fromRGB(255, 200, 110)
-flashImg.BorderSizePixel = 0
-flashImg.Parent = flash
-local fc = Instance.new("UICorner")
-fc.CornerRadius = UDim.new(0.5, 0)
-fc.Parent = flashImg
-local fg = Instance.new("UIGradient")
-fg.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1) })
-fg.Parent = flashImg
+flashImg.BackgroundTransparency = 1
+flashImg.Parent = flashGui
+local side = Instance.new("Beam")
+side.Attachment0 = muzzle
+side.Attachment1 = muzzleTip
+side.FaceCamera = true
+side.LightInfluence = 0
+side.LightEmission = 1
+side.Segments = 1
+side.TextureMode = Enum.TextureMode.Stretch
+side.Transparency = NumberSequence.new(0)
+side.Enabled = false
+side.Parent = handle
+local light = Instance.new("PointLight")
+light.Color = Color3.fromRGB(255, 180, 90)
+light.Range = 12
+light.Brightness = 0
+light.Shadows = false
+light.Parent = muzzle
+local smoke = Instance.new("ParticleEmitter")
+smoke.Texture = CFG.Smoke
+smoke.Color = ColorSequence.new(Color3.fromRGB(170, 170, 170))
+smoke.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.75), NumberSequenceKeypoint.new(1, 1) })
+smoke.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.12), NumberSequenceKeypoint.new(1, 0.6) })
+smoke.Lifetime = NumberRange.new(0.35, 0.6)
+smoke.Speed = NumberRange.new(0.6, 1.4)
+smoke.SpreadAngle = Vector2.new(18, 18)
+smoke.Acceleration = Vector3.new(0, 1.5, 0)
+smoke.Rotation = NumberRange.new(0, 360)
+smoke.RotSpeed = NumberRange.new(-40, 40)
+smoke.LightInfluence = 0.4
+smoke.Rate = 0
+smoke.EmissionDirection = Enum.NormalId.Front
+smoke.Parent = muzzle
+
+local sounds = {}
+for name, d in pairs(CFG.Sounds) do
+	local s = Instance.new("Sound")
+	s.Name = "AK_" .. name
+	s.SoundId = d[1]
+	s.Volume = d[2]
+	s.Parent = SoundService
+	sounds[name] = s
+end
+local function play(name, pitch)
+	local s = sounds[name]
+	if not s then return end
+	if name == "Shot" then
+		local c = s:Clone()
+		c.PlaybackSpeed = pitch or 1
+		c.Parent = SoundService
+		c:Play()
+		Debris:AddItem(c, 1.5)
+	else
+		s.PlaybackSpeed = pitch or 1
+		s.TimePosition = 0
+		s:Play()
+	end
+end
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "GunHUD"
@@ -126,11 +178,75 @@ dc.CornerRadius = UDim.new(1, 0)
 dc.Parent = dot
 
 local function refreshAmmo()
-	ammoLabel.Text = (state.reloading and "RELOADING" or tostring(state.ammo)) .. "  /  " .. state.reserve
+	ammoLabel.Text = (S.reloading and "RELOADING" or tostring(S.ammo)) .. "  /  " .. S.reserve
+end
+
+local RELOAD = {
+	length = 2.5,
+	events = { { 0.42, "MagOut" }, { 1.3, "MagIn" }, { 1.8, "BoltPull" }, { 2.0, "BoltRelease" } },
+	refillAt = 1.32,
+	keys = {
+		{ t = 0, gun = CFrame.new(), mag = CFrame.new(), hand = "grip" },
+		{ t = 0.3, gun = CFrame.new(0.06, -0.06, 0.05) * CFrame.Angles(math.rad(-6), math.rad(10), math.rad(-24)), mag = CFrame.new(), hand = "mag" },
+		{ t = 0.5, gun = CFrame.new(0.06, -0.05, 0.05) * CFrame.Angles(math.rad(-4), math.rad(10), math.rad(-26)), mag = CFrame.new(0, -0.12, -0.04) * CFrame.Angles(math.rad(-10), 0, 0), hand = "mag" },
+		{ t = 0.78, gun = CFrame.new(0.05, -0.07, 0.05) * CFrame.Angles(math.rad(-7), math.rad(9), math.rad(-22)), mag = CFrame.new(-0.25, -1.1, 0.1) * CFrame.Angles(math.rad(-35), 0, math.rad(20)), hand = "mag" },
+		{ t = 1.0, gun = CFrame.new(0.05, -0.07, 0.05) * CFrame.Angles(math.rad(-7), math.rad(9), math.rad(-22)), mag = CFrame.new(-0.2, -0.9, 0.05) * CFrame.Angles(math.rad(-30), 0, math.rad(15)), hand = "mag" },
+		{ t = 1.22, gun = CFrame.new(0.06, -0.05, 0.05) * CFrame.Angles(math.rad(-5), math.rad(10), math.rad(-25)), mag = CFrame.new(0, -0.14, -0.03) * CFrame.Angles(math.rad(-12), 0, 0), hand = "mag" },
+		{ t = 1.32, gun = CFrame.new(0.06, -0.03, 0.05) * CFrame.Angles(math.rad(-3), math.rad(10), math.rad(-25)), mag = CFrame.new(), hand = "mag" },
+		{ t = 1.6, gun = CFrame.new(0.02, -0.05, 0.04) * CFrame.Angles(math.rad(-4), math.rad(6), math.rad(18)), mag = CFrame.new(), hand = "bolt" },
+		{ t = 1.8, gun = CFrame.new(0.02, -0.05, 0.04) * CFrame.Angles(math.rad(-4), math.rad(6), math.rad(20)), mag = CFrame.new(), hand = "bolt" },
+		{ t = 1.95, gun = CFrame.new(0.02, -0.05, 0.06) * CFrame.Angles(math.rad(-3), math.rad(6), math.rad(21)), mag = CFrame.new(), hand = "boltBack" },
+		{ t = 2.03, gun = CFrame.new(0.02, -0.04, 0.02) * CFrame.Angles(math.rad(-1), math.rad(5), math.rad(17)), mag = CFrame.new(), hand = "bolt" },
+		{ t = 2.5, gun = CFrame.new(), mag = CFrame.new(), hand = "grip" },
+	},
+}
+
+local function ease(a)
+	return a * a * (3 - 2 * a)
+end
+
+local function handTarget(mode, magCF)
+	if mode == "grip" then
+		return A.left
+	elseif mode == "mag" then
+		return CFrame.new(magCF.Position + Vector3.new(0, -0.2, 0.02)) * (A.left - A.left.Position)
+	elseif mode == "bolt" then
+		return A.bolt * CFrame.Angles(0, math.rad(-90), 0)
+	elseif mode == "boltBack" then
+		return A.bolt * CFrame.new(0, 0, 0.16) * CFrame.Angles(0, math.rad(-90), 0)
+	end
+	return A.left
+end
+
+local function sampleReload(t)
+	local keys = RELOAD.keys
+	local a, b = keys[1], keys[#keys]
+	for i = 1, #keys - 1 do
+		if t >= keys[i].t and t <= keys[i + 1].t then
+			a, b = keys[i], keys[i + 1]
+			break
+		end
+	end
+	local f = b.t > a.t and ease(math.clamp((t - a.t) / (b.t - a.t), 0, 1)) or 1
+	local magA = CFrame.new(A.magRest.Position) * a.mag * (A.magRest - A.magRest.Position)
+	local magB = CFrame.new(A.magRest.Position) * b.mag * (A.magRest - A.magRest.Position)
+	local magCF = magA:Lerp(magB, f)
+	local hA = handTarget(a.hand, magA)
+	local hB = handTarget(b.hand, magB)
+	return a.gun:Lerp(b.gun, f), magCF, hA:Lerp(hB, f)
+end
+
+local function reload()
+	if S.reloading or S.ammo >= CFG.Mag or S.reserve <= 0 or not S.equipped then return end
+	S.reloading = true
+	S.firing = false
+	S.reloadStart = os.clock()
+	S.played = {}
+	S.refilled = false
+	refreshAmmo()
 end
 
 local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
-local buttons = {}
 if touch then
 	local function btn(name, text, pos, size)
 		local b = Instance.new("TextButton")
@@ -154,59 +270,45 @@ if touch then
 		s.Transparency = 0.7
 		s.Thickness = 1.5
 		s.Parent = b
-		buttons[name] = b
 		return b
 	end
-	btn("Fire", "FIRE", UDim2.new(1, -110, 1, -150), 84)
-	btn("Fire2", "FIRE", UDim2.new(0, 110, 0.5, -10), 70)
-	btn("Aim", "AIM", UDim2.new(1, -200, 1, -210), 60)
-	btn("Reload", "R", UDim2.new(1, -60, 1, -250), 52)
-	for _, n in ipairs({ "Fire", "Fire2" }) do
-		buttons[n].InputBegan:Connect(function(i)
-			if i.UserInputType == Enum.UserInputType.Touch then state.firing = true end
+	for _, b in ipairs({ btn("Fire", "FIRE", UDim2.new(1, -110, 1, -150), 84), btn("Fire2", "FIRE", UDim2.new(0, 110, 0.5, -10), 70) }) do
+		b.InputBegan:Connect(function(i)
+			if i.UserInputType == Enum.UserInputType.Touch then S.firing = true end
 		end)
-		buttons[n].InputEnded:Connect(function(i)
-			if i.UserInputType == Enum.UserInputType.Touch then state.firing = false end
+		b.InputEnded:Connect(function(i)
+			if i.UserInputType == Enum.UserInputType.Touch then S.firing = false end
 		end)
 	end
-	buttons.Aim.Activated:Connect(function() state.aiming = not state.aiming end)
-	buttons.Reload.Activated:Connect(function() reload() end)
-end
-
-function reload()
-	if state.reloading or state.ammo >= CFG.Mag or state.reserve <= 0 or not state.equipped then return end
-	state.reloading = true
-	state.aiming = false
-	refreshAmmo()
-	task.delay(CFG.ReloadTime, function()
-		if not state.reloading then return end
-		local need = CFG.Mag - state.ammo
-		local take = math.min(need, state.reserve)
-		state.ammo += take
-		state.reserve -= take
-		state.reloading = false
-		refreshAmmo()
-	end)
+	btn("Reload", "R", UDim2.new(1, -60, 1, -250), 52).Activated:Connect(reload)
 end
 
 local params = RaycastParams.new()
 params.FilterType = Enum.RaycastFilterType.Exclude
 
 local function tracer(from, to)
-	local len = (to - from).Magnitude
+	local dist = (to - from).Magnitude
+	if dist < 3 then return end
+	local len = math.min(3, dist * 0.4)
 	local t = Instance.new("Part")
 	t.Anchored = true
 	t.CanCollide = false
 	t.CanQuery = false
+	t.CanTouch = false
 	t.CastShadow = false
 	t.Material = Enum.Material.Neon
-	t.Color = Color3.fromRGB(255, 214, 140)
-	t.Size = Vector3.new(0.04, 0.04, len)
-	t.CFrame = CFrame.lookAt(from, to) * CFrame.new(0, 0, -len / 2)
-	t.Transparency = 0.2
+	t.Color = Color3.fromRGB(255, 205, 140)
+	t.Size = Vector3.new(0.035, 0.035, len)
+	t.Transparency = 0.05
+	local dir = (to - from).Unit
+	t.CFrame = CFrame.lookAt(from + dir * len / 2, to)
 	t.Parent = workspace
-	TweenService:Create(t, TweenInfo.new(0.06), { Transparency = 1 }):Play()
-	Debris:AddItem(t, 0.08)
+	local time = dist / CFG.TracerSpeed
+	TweenService:Create(t, TweenInfo.new(time, Enum.EasingStyle.Linear), { CFrame = CFrame.lookAt(to - dir * len / 2, to + dir) }):Play()
+	task.delay(time, function()
+		TweenService:Create(t, TweenInfo.new(0.05), { Transparency = 1 }):Play()
+	end)
+	Debris:AddItem(t, time + 0.1)
 end
 
 local function impact(pos, normal)
@@ -222,13 +324,44 @@ local function impact(pos, normal)
 	Debris:AddItem(p, 6)
 end
 
+local function muzzleFlash()
+	flashImg.Image = CFG.Flash[math.random(1, #CFG.Flash)]
+	flashImg.Rotation = math.random(0, 359)
+	local s = 0.55 + math.random() * 0.45
+	flashGui.Size = UDim2.fromScale(s, s)
+	side.Texture = CFG.FlashSide[math.random(1, #CFG.FlashSide)]
+	local w = 0.22 + math.random() * 0.14
+	side.Width0 = w
+	side.Width1 = w * (0.5 + math.random() * 0.3)
+	muzzleTip.Position = Vector3.new(0, 0, -(0.45 + math.random() * 0.25))
+	flashGui.Enabled = math.random() > 0.08
+	side.Enabled = true
+	light.Brightness = 2.5 + math.random() * 1.5
+	smoke:Emit(math.random(1, 2))
+	task.delay(1 / 30, function()
+		flashGui.Enabled = false
+		side.Enabled = false
+		light.Brightness = 0
+	end)
+end
+
+local function scheduleTail()
+	S.tailToken += 1
+	local my = S.tailToken
+	task.delay(60 / CFG.RPM + 0.03, function()
+		if my == S.tailToken and not S.firing then
+			play("Tail", 0.97 + math.random() * 0.06)
+		end
+	end)
+end
+
 local function shoot()
-	state.ammo -= 1
-	state.lastShot = os.clock()
+	S.ammo -= 1
+	S.lastShot = os.clock()
 	refreshAmmo()
 	local char = player.Character
 	params.FilterDescendantsInstances = { char, vm }
-	local spread = math.rad(CFG.HipSpread + (CFG.AimSpread - CFG.HipSpread) * state.aimT)
+	local spread = math.rad(CFG.Spread)
 	local cf = camera.CFrame * CFrame.Angles((math.random() - 0.5) * spread, (math.random() - 0.5) * spread, 0)
 	local dir = cf.LookVector * CFG.Range
 	local hit = workspace:Raycast(cf.Position, dir, params)
@@ -243,86 +376,110 @@ local function shoot()
 			impact(hit.Position, hit.Normal)
 		end
 	end
-	state.recoilVel += Vector2.new(CFG.Kick, (math.random() - 0.5) * 2 * CFG.KickSide) * (1 - 0.45 * state.aimT)
-	camera.CFrame *= CFrame.Angles(math.rad(CFG.CamKick * (1 - 0.3 * state.aimT)), math.rad((math.random() - 0.5) * 0.35), 0)
-	flash.Enabled = true
-	flashLight.Brightness = 3
-	task.delay(0.04, function()
-		flash.Enabled = false
-		flashLight.Brightness = 0
-	end)
+	play("Shot", 0.96 + math.random() * 0.08)
+	muzzleFlash()
+	S.kickVel += 0.9
+	S.kickRotVel += Vector3.new(math.rad(3.2), math.rad((math.random() - 0.5) * 2.2), math.rad((math.random() - 0.5) * 3))
+	camera.CFrame *= CFrame.Angles(math.rad(0.42), math.rad((math.random() - 0.5) * 0.3), 0)
+	S.shakeAmt = math.min(S.shakeAmt + 0.55, 1)
+	scheduleTail()
 end
 
 UserInputService.InputBegan:Connect(function(i, gp)
-	if not state.equipped then return end
-	if i.UserInputType == Enum.UserInputType.MouseButton1 and not gp then state.firing = true end
-	if i.UserInputType == Enum.UserInputType.MouseButton2 then state.aiming = true end
-	if i.KeyCode == Enum.KeyCode.R then reload() end
+	if not S.equipped then return end
+	if i.UserInputType == Enum.UserInputType.MouseButton1 and not gp then S.firing = true end
+	if i.KeyCode == Enum.KeyCode.R and not gp then reload() end
 end)
 UserInputService.InputEnded:Connect(function(i)
-	if i.UserInputType == Enum.UserInputType.MouseButton1 then state.firing = false end
-	if i.UserInputType == Enum.UserInputType.MouseButton2 then state.aiming = false end
+	if i.UserInputType == Enum.UserInputType.MouseButton1 then S.firing = false end
 end)
 
 local function placeArm(arm, hand, handCF, shoulder)
 	hand.CFrame = handCF
-	local from = shoulder
-	local to = handCF.Position
-	local len = (to - from).Magnitude
-	arm.Size = Vector3.new(len, 0.24, 0.24)
-	arm.CFrame = CFrame.lookAt(from, to) * CFrame.new(0, 0, -len / 2) * CFrame.Angles(0, math.rad(90), 0)
+	local to = (handCF * CFrame.new(0, 0, 0.12)).Position
+	local len = (to - shoulder).Magnitude
+	arm.Size = Vector3.new(0.22, 0.22, len)
+	arm.CFrame = CFrame.lookAt(shoulder, to) * CFrame.new(0, 0, -len / 2)
 end
 
 RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1, function(dt)
-	if not state.equipped then return end
+	if not S.equipped then return end
+	camera.CFrame = camera.CFrame * S.shake:Inverse()
 	local char = player.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
-	if state.firing and not state.reloading and state.ammo > 0 and os.clock() - state.lastShot >= 60 / CFG.RPM then
+	local now = os.clock()
+	if S.firing and not S.reloading and S.ammo > 0 and now - S.lastShot >= 60 / CFG.RPM then
 		shoot()
-	elseif state.firing and state.ammo <= 0 and not state.reloading then
+	elseif S.firing and S.ammo <= 0 and not S.reloading and now - S.lastShot > 0.2 then
 		reload()
 	end
-	local target = (state.aiming and not state.reloading) and 1 or 0
-	state.aimT += (target - state.aimT) * math.min(1, dt / CFG.AimTime * 2.2)
-	local k = 1 - math.exp(-dt * 18)
-	state.recoil += state.recoilVel * k
-	state.recoilVel *= (1 - k)
-	state.recoil *= math.exp(-dt * 10)
+	local kspring = 1 - math.exp(-dt * 26)
+	S.kickPos += S.kickVel * kspring * 0.12
+	S.kickVel *= (1 - kspring)
+	S.kickPos *= math.exp(-dt * 14)
+	S.kickRot += S.kickRotVel * kspring
+	S.kickRotVel *= (1 - kspring)
+	S.kickRot *= math.exp(-dt * 12)
 	local look = camera.CFrame.LookVector
-	if state.lastLook then
-		local d = camera.CFrame:VectorToObjectSpace(state.lastLook)
-		state.swayX += (math.clamp(d.X * 6, -0.12, 0.12) - state.swayX) * math.min(1, dt * 10)
-		state.swayY += (math.clamp(d.Y * 6, -0.12, 0.12) - state.swayY) * math.min(1, dt * 10)
+	if S.lastLook then
+		local d = camera.CFrame:VectorToObjectSpace(S.lastLook)
+		S.swayX += (math.clamp(d.X * 5, -0.09, 0.09) - S.swayX) * math.min(1, dt * 8)
+		S.swayY += (math.clamp(d.Y * 5, -0.09, 0.09) - S.swayY) * math.min(1, dt * 8)
 	end
-	state.lastLook = look
+	S.lastLook = look
 	local speed = hum and hum.MoveDirection.Magnitude * hum.WalkSpeed or 0
-	state.bob += dt * speed * 0.55
-	local bobAmt = math.min(speed / 16, 1) * (1 - 0.8 * state.aimT)
-	local bobCF = CFrame.new(math.sin(state.bob) * 0.03 * bobAmt, -math.abs(math.cos(state.bob)) * 0.03 * bobAmt, 0)
-	local aimRel = handle.CFrame:ToObjectSpace(aimAtt.WorldCFrame)
-	local hip = CFG.HipOffset
-	local ads = CFrame.new(0, 0, -CFG.AimDistance) * CFrame.new(-aimRel.Position)
-	local base = hip:Lerp(ads, state.aimT)
-	local reloadCF = state.reloading and CFrame.Angles(math.rad(-18), math.rad(8), math.rad(-25)) * CFrame.new(0.05, -0.15, 0) or CFrame.new()
-	local swayCF = CFrame.Angles(state.swayY, state.swayX, state.swayX * 0.6)
-	local recoilCF = CFrame.new(0, 0, state.recoil.X * 0.06) * CFrame.Angles(math.rad(state.recoil.X * 2.2), math.rad(state.recoil.Y), 0)
-	local gunCF = camera.CFrame * swayCF * base * bobCF * recoilCF * reloadCF
+	S.bob += dt * speed * 0.6
+	S.idle += dt
+	local move = math.clamp(speed / 16, 0, 1.6)
+	local bobCF = CFrame.new(math.sin(S.bob) * 0.035 * move, -math.abs(math.cos(S.bob)) * 0.03 * move, 0) * CFrame.Angles(0, 0, math.sin(S.bob) * math.rad(1.6) * move)
+	local idleCF = CFrame.new(math.sin(S.idle * 0.9) * 0.006, math.sin(S.idle * 1.3) * 0.008, 0) * CFrame.Angles(math.sin(S.idle * 1.1) * math.rad(0.5), math.sin(S.idle * 0.7) * math.rad(0.5), 0)
+	local swayCF = CFrame.Angles(S.swayY, S.swayX, S.swayX * 0.7)
+	local kickCF = CFrame.new(0, 0, S.kickPos) * CFrame.Angles(S.kickRot.X, S.kickRot.Y, S.kickRot.Z)
+	local reloadCF, magCF, leftCF = CFrame.new(), A.magRest, A.left
+	if S.reloading then
+		local t = now - S.reloadStart
+		for _, e in ipairs(RELOAD.events) do
+			if t >= e[1] and not S.played[e[2]] then
+				S.played[e[2]] = true
+				play(e[2], 0.98 + math.random() * 0.04)
+			end
+		end
+		if t >= RELOAD.refillAt and not S.refilled then
+			S.refilled = true
+			local take = math.min(CFG.Mag - S.ammo, S.reserve)
+			S.ammo += take
+			S.reserve -= take
+		end
+		if t >= RELOAD.length then
+			S.reloading = false
+			refreshAmmo()
+		else
+			reloadCF, magCF, leftCF = sampleReload(t)
+		end
+	end
+	local gunCF = camera.CFrame * swayCF * CFG.Hip * bobCF * idleCF * kickCF * reloadCF * A.anchor:Inverse()
 	gun:PivotTo(gunCF)
-	camera.FieldOfView = CFG.HipFov + (CFG.AimFov - CFG.HipFov) * state.aimT
+	mag.CFrame = handle.CFrame * magCF
+	S.shakeAmt *= math.exp(-dt * 16)
+	local a = S.shakeAmt
+	S.shake = CFrame.Angles(math.rad((math.random() - 0.5) * 0.9 * a), math.rad((math.random() - 0.5) * 0.9 * a), math.rad((math.random() - 0.5) * 1.2 * a))
+	camera.CFrame = camera.CFrame * S.shake
+	camera.FieldOfView = CFG.Fov
 	local camCF = camera.CFrame
-	placeArm(rArm, rHand, handle.CFrame * CFrame.new(0, -0.05, 0.05) * CFrame.Angles(math.rad(-10), 0, 0), camCF:PointToWorldSpace(Vector3.new(0.85, -2.4, -0.4)))
-	placeArm(lArm, lHand, leftGrip.WorldCFrame, camCF:PointToWorldSpace(Vector3.new(-0.85, -2.5, -0.5)))
-	dot.Visible = state.aimT < 0.5
+	placeArm(rArm, rHand, handle.CFrame * CFrame.Angles(math.rad(-15), 0, 0), camCF:PointToWorldSpace(Vector3.new(1.15, -2.3, -0.5)))
+	placeArm(lArm, lHand, handle.CFrame * leftCF, camCF:PointToWorldSpace(Vector3.new(-0.6, -2.4, -0.9)))
 end)
 
 local function equip(on)
-	state.equipped = on
+	S.equipped = on
 	gui.Enabled = on
 	vm.Parent = on and camera or nil
 	if not on then
-		state.firing = false
-		state.aiming = false
-		camera.FieldOfView = CFG.HipFov
+		S.firing = false
+		S.reloading = false
+		camera.CFrame = camera.CFrame * S.shake:Inverse()
+		S.shake = CFrame.new()
+		S.shakeAmt = 0
 	end
 	refreshAmmo()
 end
@@ -334,7 +491,7 @@ local function hookTool(tool)
 	end
 end
 local function hookChar(char)
-	state.ammo, state.reserve, state.reloading = CFG.Mag, CFG.Reserve, false
+	S.ammo, S.reserve, S.reloading = CFG.Mag, CFG.Reserve, false
 	char.ChildAdded:Connect(hookTool)
 	for _, c in ipairs(char:GetChildren()) do hookTool(c) end
 	if char:FindFirstChild("AKM") then equip(true) end
@@ -342,5 +499,3 @@ end
 player.CharacterAdded:Connect(hookChar)
 if player.Character then hookChar(player.Character) end
 player.CameraMode = Enum.CameraMode.LockFirstPerson
-local bp = player:WaitForChild("Backpack")
-bp.ChildAdded:Connect(function() end)
