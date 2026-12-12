@@ -18,19 +18,22 @@ local CFG = {
 	Spread = 1.4,
 	Range = 1000,
 	Fov = 80,
-	Hip = CFrame.new(0.34, -0.66, -1.75) * CFrame.Angles(math.rad(1), math.rad(4), math.rad(-3)),
+	Hip = CFrame.new(0.3, -0.55, -1.42) * CFrame.Angles(math.rad(1), math.rad(6), math.rad(-3)),
 	Skin = Color3.fromRGB(234, 184, 146),
 	TracerSpeed = 750,
-	Flash = { "rbxassetid://72056511346774", "rbxassetid://121577659125658", "rbxassetid://76199894814670", "rbxassetid://72244202198225" },
-	FlashSide = { "rbxassetid://103372526812960", "rbxassetid://87451764014942", "rbxassetid://114932329194450" },
+	Flash = { "rbxassetid://129601674159879", "rbxassetid://100601335369827", "rbxassetid://78303964923788", "rbxassetid://106897958959119", "rbxassetid://121086473214481" },
+	FlashSide = { "rbxassetid://105351628561684", "rbxassetid://73008001060642", "rbxassetid://71064639702569", "rbxassetid://131209131786921" },
+	Glow = "rbxassetid://78615440676567",
+	Spark = "rbxassetid://115254309039535",
 	Smoke = "rbxassetid://115713613702198",
 	Sounds = {
-		Shot = { "rbxassetid://72451192737678", 0.9 },
-		Tail = { "rbxassetid://74208480184128", 0.75 },
-		MagOut = { "rbxassetid://103240611630042", 0.8 },
-		MagIn = { "rbxassetid://111088705400228", 0.85 },
-		BoltPull = { "rbxassetid://92733029071312", 0.8 },
-		BoltRelease = { "rbxassetid://130038597738015", 0.85 },
+		Shot = { "rbxassetid://78205653233197", 0.9 },
+		Tail = { "rbxassetid://110573526454858", 0.7 },
+		MagOut = { "rbxassetid://133672333388443", 0.85 },
+		MagIn = { "rbxassetid://73037347881165", 0.9 },
+		Slap = { "rbxassetid://107055029255029", 0.8 },
+		BoltPull = { "rbxassetid://136943740595793", 0.85 },
+		BoltRelease = { "rbxassetid://72854657023257", 0.9 },
 	},
 }
 
@@ -79,19 +82,31 @@ local lArm = block("LeftArm", Vector3.new(0.22, 0.22, 1))
 local rHand = block("RightHand", Vector3.new(0.2, 0.22, 0.26))
 local lHand = block("LeftHand", Vector3.new(0.2, 0.22, 0.26))
 
-local flashGui = Instance.new("BillboardGui")
-flashGui.Size = UDim2.fromScale(1, 1)
-flashGui.LightInfluence = 0
-flashGui.AlwaysOnTop = false
-flashGui.Enabled = false
-flashGui.Adornee = muzzle
-flashGui.Parent = handle
-local flashImg = Instance.new("ImageLabel")
-flashImg.AnchorPoint = Vector2.new(0.5, 0.5)
-flashImg.Position = UDim2.fromScale(0.5, 0.5)
-flashImg.Size = UDim2.fromScale(1, 1)
-flashImg.BackgroundTransparency = 1
-flashImg.Parent = flashGui
+local function emitter(texture)
+	local pe = Instance.new("ParticleEmitter")
+	pe.Texture = texture
+	pe.LightEmission = 1
+	pe.LightInfluence = 0
+	pe.Rate = 0
+	pe.Speed = NumberRange.new(0)
+	pe.Lifetime = NumberRange.new(0.04)
+	pe.Rotation = NumberRange.new(0, 360)
+	pe.LockedToPart = true
+	pe.Parent = muzzle
+	return pe
+end
+local core = emitter(CFG.Flash[1])
+local glow = emitter(CFG.Glow)
+glow.Lifetime = NumberRange.new(0.06)
+glow.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 1) })
+local sparks = emitter(CFG.Spark)
+sparks.LockedToPart = false
+sparks.Speed = NumberRange.new(14, 26)
+sparks.Lifetime = NumberRange.new(0.05, 0.11)
+sparks.SpreadAngle = Vector2.new(22, 22)
+sparks.Drag = 8
+sparks.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.045), NumberSequenceKeypoint.new(1, 0.01) })
+sparks.EmissionDirection = Enum.NormalId.Front
 local side = Instance.new("Beam")
 side.Attachment0 = muzzle
 side.Attachment1 = muzzleTip
@@ -181,25 +196,54 @@ local function refreshAmmo()
 	ammoLabel.Text = (S.reloading and "RELOADING" or tostring(S.ammo)) .. "  /  " .. S.reserve
 end
 
-local RELOAD = {
-	length = 2.5,
-	events = { { 0.42, "MagOut" }, { 1.3, "MagIn" }, { 1.8, "BoltPull" }, { 2.0, "BoltRelease" } },
-	refillAt = 1.32,
-	keys = {
-		{ t = 0, gun = CFrame.new(), mag = CFrame.new(), hand = "grip" },
-		{ t = 0.3, gun = CFrame.new(0.06, -0.06, 0.05) * CFrame.Angles(math.rad(-6), math.rad(10), math.rad(-24)), mag = CFrame.new(), hand = "mag" },
-		{ t = 0.5, gun = CFrame.new(0.06, -0.05, 0.05) * CFrame.Angles(math.rad(-4), math.rad(10), math.rad(-26)), mag = CFrame.new(0, -0.12, -0.04) * CFrame.Angles(math.rad(-10), 0, 0), hand = "mag" },
-		{ t = 0.78, gun = CFrame.new(0.05, -0.07, 0.05) * CFrame.Angles(math.rad(-7), math.rad(9), math.rad(-22)), mag = CFrame.new(-0.25, -1.1, 0.1) * CFrame.Angles(math.rad(-35), 0, math.rad(20)), hand = "mag" },
-		{ t = 1.0, gun = CFrame.new(0.05, -0.07, 0.05) * CFrame.Angles(math.rad(-7), math.rad(9), math.rad(-22)), mag = CFrame.new(-0.2, -0.9, 0.05) * CFrame.Angles(math.rad(-30), 0, math.rad(15)), hand = "mag" },
-		{ t = 1.22, gun = CFrame.new(0.06, -0.05, 0.05) * CFrame.Angles(math.rad(-5), math.rad(10), math.rad(-25)), mag = CFrame.new(0, -0.14, -0.03) * CFrame.Angles(math.rad(-12), 0, 0), hand = "mag" },
-		{ t = 1.32, gun = CFrame.new(0.06, -0.03, 0.05) * CFrame.Angles(math.rad(-3), math.rad(10), math.rad(-25)), mag = CFrame.new(), hand = "mag" },
-		{ t = 1.6, gun = CFrame.new(0.02, -0.05, 0.04) * CFrame.Angles(math.rad(-4), math.rad(6), math.rad(18)), mag = CFrame.new(), hand = "bolt" },
-		{ t = 1.8, gun = CFrame.new(0.02, -0.05, 0.04) * CFrame.Angles(math.rad(-4), math.rad(6), math.rad(20)), mag = CFrame.new(), hand = "bolt" },
-		{ t = 1.95, gun = CFrame.new(0.02, -0.05, 0.06) * CFrame.Angles(math.rad(-3), math.rad(6), math.rad(21)), mag = CFrame.new(), hand = "boltBack" },
-		{ t = 2.03, gun = CFrame.new(0.02, -0.04, 0.02) * CFrame.Angles(math.rad(-1), math.rad(5), math.rad(17)), mag = CFrame.new(), hand = "bolt" },
-		{ t = 2.5, gun = CFrame.new(), mag = CFrame.new(), hand = "grip" },
+local function K(x, y, z, rx, ry, rz)
+	return CFrame.new(x, y, z) * CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz))
+end
+local CANT_R = K(-0.04, 0.07, 0.06, 12, 12, -30)
+local CANT_L = K(0.03, 0.0, 0.05, 6, -4, 26)
+local MAG_HOOK = K(0, -0.16, -0.06, -24, 0, 0)
+local MAG_OUT = K(-0.06, -0.38, 0.02, -18, 0, 8)
+local MAG_LOW = K(-0.35, -1.3, 0.35, -40, 0, 25)
+local MAG_DROP = K(-0.1, -3.2, 0.6, -80, 10, 40)
+local RELOADS = {
+	tactical = {
+		length = 1.55,
+		refillAt = 0.72,
+		events = { { 0.1, "MagOut", 0.4 }, { 0.62, "MagIn", 0.7 }, { 0.95, "Slap", 0.5 } },
+		keys = {
+			{ t = 0, gun = CFrame.new(), mag = CFrame.new(), hand = "grip" },
+			{ t = 0.12, gun = CANT_R, mag = CFrame.new(), hand = "mag" },
+			{ t = 0.3, gun = CANT_R * K(0, 0.01, 0, 1, 0, -2), mag = MAG_OUT, hand = "mag" },
+			{ t = 0.44, gun = CANT_R, mag = MAG_LOW, hand = "mag" },
+			{ t = 0.6, gun = CANT_R * K(0, -0.01, 0, -1, 0, 1), mag = MAG_HOOK, hand = "mag" },
+			{ t = 0.72, gun = CANT_R * K(0, 0.02, 0, 2, 0, -1), mag = CFrame.new(), hand = "mag" },
+			{ t = 0.88, gun = CANT_R, mag = CFrame.new(), hand = "slap" },
+			{ t = 0.98, gun = CANT_R * K(0, 0.025, 0, 3, 0, 0), mag = CFrame.new(), hand = "mag" },
+			{ t = 1.15, gun = CANT_R * K(0, -0.02, 0, -4, -3, 12), mag = CFrame.new(), hand = "grip" },
+			{ t = 1.55, gun = CFrame.new(), mag = CFrame.new(), hand = "grip" },
+		},
+	},
+	empty = {
+		length = 2.1,
+		refillAt = 1.04,
+		events = { { 0.08, "Slap", 0.0 }, { 0.36, "MagOut", 0.4 }, { 0.96, "MagIn", 0.75 }, { 1.47, "BoltPull", 0.3 }, { 1.66, "BoltRelease", 1.0 } },
+		keys = {
+			{ t = 0, gun = CFrame.new(), mag = CFrame.new(), hand = "grip" },
+			{ t = 0.15, gun = CANT_R, mag = CFrame.new(), hand = "mag" },
+			{ t = 0.38, gun = CANT_R * K(0, 0.01, 0, 1, 0, -2), mag = MAG_OUT, hand = "mag" },
+			{ t = 0.62, gun = CANT_R, mag = MAG_DROP, hand = "down" },
+			{ t = 0.63, gun = CANT_R, mag = MAG_LOW * K(0, -0.6, 0, 0, 0, 0), hand = "mag" },
+			{ t = 0.84, gun = CANT_R * K(0, -0.01, 0, -1, 0, 1), mag = MAG_HOOK, hand = "mag" },
+			{ t = 1.04, gun = CANT_R * K(0, 0.02, 0, 2, 0, -1), mag = CFrame.new(), hand = "mag" },
+			{ t = 1.22, gun = CANT_L, mag = CFrame.new(), hand = "bolt" },
+			{ t = 1.46, gun = CANT_L, mag = CFrame.new(), hand = "bolt" },
+			{ t = 1.62, gun = CANT_L * K(0, 0, 0.03, -2, 0, 2), mag = CFrame.new(), hand = "boltBack" },
+			{ t = 1.68, gun = CANT_L * K(0, 0.01, -0.02, 3, 0, -2), mag = CFrame.new(), hand = "bolt" },
+			{ t = 2.1, gun = CFrame.new(), mag = CFrame.new(), hand = "grip" },
+		},
 	},
 }
+local RELOAD = RELOADS.tactical
 
 local function ease(a)
 	return a * a * (3 - 2 * a)
@@ -212,6 +256,10 @@ local function handTarget(mode, magCF)
 		return CFrame.new(magCF.Position + Vector3.new(0, -0.2, 0.02)) * (A.left - A.left.Position)
 	elseif mode == "bolt" then
 		return A.bolt * CFrame.Angles(0, math.rad(-90), 0)
+	elseif mode == "slap" then
+		return CFrame.new(magCF.Position + Vector3.new(0, -0.34, 0.02)) * (A.left - A.left.Position)
+	elseif mode == "down" then
+		return A.left * CFrame.new(-0.25, -1.4, 0.4)
 	elseif mode == "boltBack" then
 		return A.bolt * CFrame.new(0, 0, 0.16) * CFrame.Angles(0, math.rad(-90), 0)
 	end
@@ -239,6 +287,7 @@ end
 local function reload()
 	if S.reloading or S.ammo >= CFG.Mag or S.reserve <= 0 or not S.equipped then return end
 	S.reloading = true
+	RELOAD = S.ammo <= 0 and RELOADS.empty or RELOADS.tactical
 	S.firing = false
 	S.reloadStart = os.clock()
 	S.played = {}
@@ -325,21 +374,28 @@ local function impact(pos, normal)
 end
 
 local function muzzleFlash()
-	flashImg.Image = CFG.Flash[math.random(1, #CFG.Flash)]
-	flashImg.Rotation = math.random(0, 359)
-	local s = 0.55 + math.random() * 0.45
-	flashGui.Size = UDim2.fromScale(s, s)
+	core.Texture = CFG.Flash[math.random(1, #CFG.Flash)]
+	local s = 0.32 + math.random() * 0.22
+	core.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, s), NumberSequenceKeypoint.new(1, s * 1.15) })
+	core:Emit(1)
+	if math.random() < 0.6 then
+		core.Texture = CFG.Flash[math.random(1, #CFG.Flash)]
+		core.Size = NumberSequence.new(s * (0.55 + math.random() * 0.3))
+		core:Emit(1)
+	end
+	local g = 0.7 + math.random() * 0.3
+	glow.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, g), NumberSequenceKeypoint.new(1, g * 1.3) })
+	glow:Emit(1)
+	sparks:Emit(math.random(0, 4))
 	side.Texture = CFG.FlashSide[math.random(1, #CFG.FlashSide)]
-	local w = 0.22 + math.random() * 0.14
+	local w = 0.14 + math.random() * 0.1
 	side.Width0 = w
-	side.Width1 = w * (0.5 + math.random() * 0.3)
-	muzzleTip.Position = Vector3.new(0, 0, -(0.45 + math.random() * 0.25))
-	flashGui.Enabled = math.random() > 0.08
-	side.Enabled = true
-	light.Brightness = 2.5 + math.random() * 1.5
+	side.Width1 = w * (0.4 + math.random() * 0.4)
+	muzzleTip.Position = Vector3.new(0, 0, -(0.3 + math.random() * 0.25))
+	side.Enabled = math.random() > 0.15
+	light.Brightness = 2 + math.random() * 1.5
 	smoke:Emit(math.random(1, 2))
-	task.delay(1 / 30, function()
-		flashGui.Enabled = false
+	task.delay(1 / 40, function()
 		side.Enabled = false
 		light.Brightness = 0
 	end)
@@ -438,10 +494,15 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	local reloadCF, magCF, leftCF = CFrame.new(), A.magRest, A.left
 	if S.reloading then
 		local t = now - S.reloadStart
-		for _, e in ipairs(RELOAD.events) do
-			if t >= e[1] and not S.played[e[2]] then
-				S.played[e[2]] = true
-				play(e[2], 0.98 + math.random() * 0.04)
+		for i, e in ipairs(RELOAD.events) do
+			if t >= e[1] and not S.played[i] then
+				S.played[i] = true
+				play(e[2], 0.97 + math.random() * 0.06)
+				if e[3] > 0 then
+					S.kickVel += 0.35 * e[3]
+					S.kickRotVel += Vector3.new(math.rad(1.6 * e[3]), math.rad((math.random() - 0.5) * 1.2 * e[3]), math.rad((math.random() - 0.5) * 2.4 * e[3]))
+					S.shakeAmt = math.min(S.shakeAmt + 0.3 * e[3], 1)
+				end
 			end
 		end
 		if t >= RELOAD.refillAt and not S.refilled then
