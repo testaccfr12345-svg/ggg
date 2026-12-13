@@ -34,12 +34,12 @@ def keyh(keys,t):
     m1=tan(i)*h; m2=tan(i+1)*h
     return (2*u**3-3*u**2+1)*vs[i]+(u**3-2*u**2+u)*m1+(-2*u**3+3*u**2)*vs[i+1]+(u**3-u**2)*m2
 CFG=json.load(open('r5cfg.json'))
-GK=CFG['gun']; MK=CFG['mag']; EK=CFG['elbow']; FK=[[t,v if v!='H' else list(HTIP)] for t,v in CFG['free']]
-GW=CFG['gripw']; GRIP=np.array(CFG['grip']); END=CFG['end']
+GK=CFG['gun']; MK=CFG['mag']; EK=CFG['elbow']; GW=CFG['gripw']; GRIP=np.array(CFG['grip']); END=CFG['end']
 def magpose(d,rock,tx,ty,tz):
     pv=(C0M@np.array([0,-0.276,0.15,1]))[:3]
     Rr=np.eye(4); Rr[:3,:3]=R.from_euler('X',rock,degrees=True).as_matrix()
     return tr([tx,ty,tz])@tr(pv)@Rr@tr(-pv)@C0M@tr([0,d,0])
+FK=[[t,list(HTIP) if v=='H' else (list((magpose(0,0,0,0,0)@np.r_[CFG['grip'],1])[:3]) if v=='G' else v)] for t,v in CFG['free']]
 def gripw(t):
     a,b,c,d=GW
     if t<a or t>d: return 0
@@ -63,7 +63,7 @@ for j in range(n):
     Al=np.linalg.inv(G)@A
     rc=(G@np.r_[RTIP,1])[:3]; Y=rc-ER; Y/=np.linalg.norm(Y); X=np.cross(Y,[0,0,1.]); X/=np.linalg.norm(X); Z=np.cross(X,Y)
     B=np.eye(4); B[:3,:3]=np.stack([X,Y,Z],1); B[:3,3]=rc-Y*RL/2; Bl=np.linalg.inv(G)@B
-    aw=min(1,t/0.22,(END-t)/0.25); aw=max(0,aw); aw=aw*aw*(3-2*aw)
+    aw=min(1,t/CFG['awin'],(END-t)/CFG['awout']); aw=max(0,aw); aw=aw*aw*(3-2*aw)
     mw=1 if CFG['mw'][0]<=t<=CFG['mw'][1] else 0
     r=[*RW[:3,3],*RW[:3,:3].ravel(),*Al[:3,3],*Al[:3,:3].ravel(),*M[:3,3],*M[:3,:3].ravel(),aw,mw,*Bl[:3,3],*Bl[:3,:3].ravel()]
     rows.append('{'+','.join('%.4f'%v for v in r)+'}')
