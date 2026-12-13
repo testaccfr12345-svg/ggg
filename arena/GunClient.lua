@@ -293,6 +293,209 @@ local function impact(pos, normal)
 	Debris:AddItem(p, 6)
 end
 
+local BLOOD = {
+	Drop = "rbxassetid://109190174798130",
+	Mist = "rbxassetid://73186654107611",
+	Splat = { "rbxassetid://118631068029218", "rbxassetid://75243223671962", "rbxassetid://98018097043368" },
+	Spray = { "rbxassetid://98652254464916", "rbxassetid://137714416698976" },
+	Wound = "rbxassetid://92955927832731",
+}
+local stains = {}
+local bleeders = 0
+local bparams = RaycastParams.new()
+bparams.FilterType = Enum.RaycastFilterType.Exclude
+
+local function rnd(a, b)
+	return a + math.random() * (b - a)
+end
+
+local function surfaceCF(pos, normal, along)
+	local f = along and (along - normal * along:Dot(normal))
+	if not f or f.Magnitude < 1e-3 then
+		f = normal:Cross(math.abs(normal.Y) < 0.9 and Vector3.yAxis or Vector3.xAxis)
+		f = CFrame.fromAxisAngle(normal, math.random() * math.pi * 2) * f
+	end
+	f = f.Unit
+	return CFrame.fromMatrix(pos + normal * 0.012, f, normal)
+end
+
+local function stain(pos, normal, w, h, tex, along, life, weldTo)
+	local p = Instance.new("Part")
+	p.Transparency = 1
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Massless = true
+	p.Size = Vector3.new(w, 0.02, h)
+	p.CFrame = surfaceCF(pos, normal, along)
+	local d = Instance.new("Decal")
+	d.Face = Enum.NormalId.Top
+	d.Texture = tex
+	d.Color3 = Color3.fromRGB(math.random(225, 255), 255, 255)
+	d.Transparency = 0.04
+	d.Parent = p
+	if weldTo then
+		p.Anchored = false
+		local wc = Instance.new("WeldConstraint")
+		wc.Part0, wc.Part1 = p, weldTo
+		wc.Parent = p
+	else
+		p.Anchored = true
+	end
+	p.Parent = workspace
+	table.insert(stains, p)
+	if #stains > 90 then
+		local old = table.remove(stains, 1)
+		if old then old:Destroy() end
+	end
+	task.delay(life, function()
+		if p.Parent then
+			TweenService:Create(d, TweenInfo.new(4), { Transparency = 1 }):Play()
+			Debris:AddItem(p, 4.2)
+		end
+	end)
+	return p
+end
+
+local function burst(pos, dir, mistN, mistSpeed, mistSize, dropN, dropSpeed, spread)
+	local a = Instance.new("Attachment")
+	a.WorldCFrame = CFrame.lookAt(pos, pos + dir) * CFrame.Angles(-math.pi / 2, 0, 0)
+	a.Parent = workspace.Terrain
+	local m = Instance.new("ParticleEmitter")
+	m.Texture = BLOOD.Mist
+	m.Rate = 0
+	m.LightInfluence = 1
+	m.Lifetime = NumberRange.new(0.16, 0.38)
+	m.Speed = NumberRange.new(mistSpeed * 0.4, mistSpeed)
+	m.SpreadAngle = Vector2.new(spread * 1.6, spread * 1.6)
+	m.Drag = 9
+	m.Acceleration = Vector3.new(0, -6, 0)
+	m.Rotation = NumberRange.new(0, 360)
+	m.RotSpeed = NumberRange.new(-60, 60)
+	m.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, mistSize * 0.25), NumberSequenceKeypoint.new(0.3, mistSize * 0.8), NumberSequenceKeypoint.new(1, mistSize) })
+	m.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(0.4, 0.45), NumberSequenceKeypoint.new(1, 1) })
+	m.Parent = a
+	local d = Instance.new("ParticleEmitter")
+	d.Texture = BLOOD.Drop
+	d.Rate = 0
+	d.LightInfluence = 1
+	d.Lifetime = NumberRange.new(0.35, 0.8)
+	d.Speed = NumberRange.new(dropSpeed * 0.35, dropSpeed)
+	d.SpreadAngle = Vector2.new(spread, spread)
+	d.Drag = 1.2
+	d.Acceleration = Vector3.new(0, -workspace.Gravity * 0.45, 0)
+	d.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.045, 0.025), NumberSequenceKeypoint.new(1, 0.03, 0.015) })
+	d.Squash = NumberSequence.new(-0.6)
+	d.Orientation = Enum.ParticleOrientation.VelocityParallel
+	d.Parent = a
+	m:Emit(mistN)
+	d:Emit(dropN)
+	Debris:AddItem(a, 1.2)
+end
+
+local function droplet(pos, vel, ignore)
+	task.spawn(function()
+		local t = 0
+		while t < 1.6 do
+			local dt = RunService.Heartbeat:Wait()
+			t += dt
+			vel += Vector3.new(0, -workspace.Gravity * 0.6, 0) * dt
+			local step = vel * dt
+			bparams.FilterDescendantsInstances = ignore
+			local r = workspace:Raycast(pos, step, bparams)
+			if r then
+				local sp = vel.Magnitude
+				local s = rnd(0.12, 0.3) * math.clamp(sp / 20, 0.7, 1.6)
+				local oblique = math.abs(vel.Unit:Dot(r.Normal)) < 0.75
+				if oblique then
+					stain(r.Position, r.Normal, s * 2.6, s * 1.1, BLOOD.Spray[math.random(1, 2)], vel, rnd(25, 35))
+				else
+					stain(r.Position, r.Normal, s * 1.4, s * 1.4, BLOOD.Splat[math.random(1, 3)], nil, rnd(25, 35))
+				end
+				return
+			end
+			pos += step
+		end
+	end)
+end
+
+local function bleed(part, localPos, ignore)
+	if bleeders >= 6 then return end
+	bleeders += 1
+	local a = Instance.new("Attachment")
+	a.Position = localPos
+	a.Parent = part
+	local e = Instance.new("ParticleEmitter")
+	e.Texture = BLOOD.Drop
+	e.LightInfluence = 1
+	e.Rate = 0
+	e.Lifetime = NumberRange.new(0.5, 0.7)
+	e.Speed = NumberRange.new(0, 0.3)
+	e.SpreadAngle = Vector2.new(10, 10)
+	e.Acceleration = Vector3.new(0, -workspace.Gravity * 0.35, 0)
+	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.035, 0.012), NumberSequenceKeypoint.new(1, 0.03) })
+	e.Squash = NumberSequence.new(-0.8)
+	e.Orientation = Enum.ParticleOrientation.VelocityParallel
+	e.Parent = a
+	task.spawn(function()
+		local pool, poolSize = nil, 0
+		local start = os.clock()
+		local dur = rnd(5, 8)
+		while os.clock() - start < dur and part.Parent do
+			local k = 1 - (os.clock() - start) / dur
+			e:Emit(1)
+			task.delay(0.28, function()
+				if not part.Parent then return end
+				bparams.FilterDescendantsInstances = ignore
+				local p0 = a.WorldPosition + Vector3.new(rnd(-0.05, 0.05), 0, rnd(-0.05, 0.05))
+				local r = workspace:Raycast(p0, Vector3.new(0, -12, 0), bparams)
+				if not r then return end
+				if pool and pool.Parent and (r.Position - pool.Position).Magnitude < poolSize * 0.6 + 0.4 then
+					poolSize = math.min(poolSize + 0.07, 1.9)
+					local cf = pool.CFrame
+					pool.Size = Vector3.new(poolSize, 0.02, poolSize * 0.92)
+					pool.CFrame = cf
+				elseif pool == nil then
+					poolSize = rnd(0.22, 0.32)
+					pool = stain(r.Position, r.Normal, poolSize, poolSize * 0.92, BLOOD.Splat[math.random(1, 3)], nil, 45)
+				else
+					local s = rnd(0.1, 0.18)
+					stain(r.Position, r.Normal, s, s, BLOOD.Splat[math.random(1, 3)], nil, 40)
+				end
+			end)
+			task.wait(rnd(0.12, 0.3) / math.max(k, 0.25))
+		end
+		bleeders -= 1
+		Debris:AddItem(a, 1)
+	end)
+end
+
+local function blood(hit, dir, model)
+	local ignore = { player.Character, vm, model }
+	local part = hit.Instance
+	local n = hit.Normal
+	stain(hit.Position, n, rnd(0.3, 0.42), rnd(0.3, 0.42), BLOOD.Wound, nil, 40, part)
+	burst(hit.Position, (n * 0.8 - dir * 0.2).Unit, math.random(4, 6), 5, rnd(0.5, 0.75), math.random(3, 6), 7, 35)
+	local exit = hit.Position + dir * 0.9
+	burst(exit, dir, math.random(6, 9), 11, rnd(0.8, 1.2), math.random(12, 20), 22, 16)
+	bparams.FilterDescendantsInstances = ignore
+	local wall = workspace:Raycast(exit, dir * 10, bparams)
+	if wall then
+		local dist = (wall.Position - exit).Magnitude
+		local s = 0.9 + dist * 0.22
+		stain(wall.Position, wall.Normal, s * 1.5, s, BLOOD.Spray[math.random(1, 2)], dir, rnd(30, 40))
+	end
+	for _ = 1, math.random(4, 7) do
+		local v = (dir + Vector3.new(rnd(-0.25, 0.25), rnd(-0.05, 0.3), rnd(-0.25, 0.25))).Unit * rnd(8, 18)
+		droplet(exit, v, ignore)
+	end
+	for _ = 1, math.random(1, 2) do
+		droplet(hit.Position, (n + Vector3.new(rnd(-0.4, 0.4), rnd(0, 0.4), rnd(-0.4, 0.4))).Unit * rnd(3, 6), ignore)
+	end
+	bleed(part, part.CFrame:PointToObjectSpace(hit.Position), ignore)
+end
+
 local function muzzleFlash()
 	core.Texture = CFG.Flash[math.random(1, #CFG.Flash)]
 	local s = 0.32 + math.random() * 0.22
@@ -347,6 +550,7 @@ local function shoot()
 		local hum = model and model:FindFirstChildOfClass("Humanoid")
 		if hum then
 			remote:FireServer("hit", model, hit.Instance.Name == "Head", cf.Position, endPos)
+			blood(hit, cf.LookVector, model)
 		else
 			impact(hit.Position, hit.Normal)
 		end
