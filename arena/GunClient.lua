@@ -407,7 +407,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	spring(S.rp, 600, dt)
 	spring(S.rr, 470, dt)
 	S.heat *= math.exp(-dt / 1.1)
-	barrel.Rate = (S.heat > 0.3 and now - S.lastShot > 0.06) and S.heat ^ 1.7 * 0.45 or 0
+	barrel.Rate = (S.heat > 0.3 and now - S.lastShot > 0.06) and S.heat ^ 1.7 * 0.8 or 0
 	spring(S.cam, 220, dt)
 	spring(S.lag, 90, dt)
 	local RW, RA, RM, raw, rmw
