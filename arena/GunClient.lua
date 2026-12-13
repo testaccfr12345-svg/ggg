@@ -162,7 +162,7 @@ local PIVOT = CFrame.new(0.42, -0.72, -0.5)
 local LAG_MAX = math.rad(4)
 
 local HOLD0 = CFrame.new(-0.2598,0.2565,-0.1546,0.9796,0.1405,-0.1436,-0.1337,0.9894,0.0561,0.1499,-0.0357,0.9880)
-local HOLD = CFrame.new(-0.2267,0.0503,0.0609,0.9970,0.0711,-0.0309,-0.0691,0.9957,0.0619,0.0352,-0.0596,0.9976)
+local HOLD = CFrame.new(-0.1767,0.1203,0.0609,0.9970,0.0711,-0.0309,-0.0691,0.9957,0.0619,0.0352,-0.0596,0.9976)
 local ARM_SCALE = 0.702
 local LARM_SCALE = 0.4493
 local lArm, rArm = motors.LeftArm.Part1, motors.RightArm.Part1
@@ -171,7 +171,7 @@ lArm.Size *= LARM_SCALE
 rArm.Size *= ARM_SCALE
 local LSHIFT = CFrame.new(0, (LLEN - lArm.Size.Y) / 2, 0)
 local RSHIFT = CFrame.new(0, (RLEN - rArm.Size.Y) / 2, 0)
-local LREST = motors.LeftArm.C0:Inverse() * CFrame.new(-0.3041, -0.3448, -0.7688, 0.8377, 0.3972, 0.3749, -0.5401, 0.4997, 0.6772, 0.0816, -0.7698, 0.6331)
+local LREST = motors.LeftArm.C0:Inverse() * CFrame.new(-0.3102, -0.3587, -0.7813, 0.8393, 0.4061, 0.3614, -0.5374, 0.5198, 0.6641, 0.0818, -0.7516, 0.6545)
 
 local function spring(sp, k, dt)
 	local c = 2 * math.sqrt(k)
