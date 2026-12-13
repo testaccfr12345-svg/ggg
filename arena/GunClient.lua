@@ -27,7 +27,7 @@ local CFG = {
 	Sounds = { Shot = { "rbxassetid://92548218332516", 1.5 } },
 }
 
-local S = { rp = { p = Vector3.zero, v = Vector3.zero }, rr = { p = Vector3.zero, v = Vector3.zero }, cam = { p = Vector3.zero, v = Vector3.zero }, sw = { p = Vector3.zero, v = Vector3.zero }, bob = 0, bobA = 0, equipped = false, firing = false, reloading = false, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, heat = 0, smokeAlive = 0, blow = nil, shotsInBurst = 0, reloadStart = 0, lastLook = nil, shake = CFrame.new(), tailToken = 0, played = {} }
+local S = { rp = { p = Vector3.zero, v = Vector3.zero }, rr = { p = Vector3.zero, v = Vector3.zero }, cam = { p = Vector3.zero, v = Vector3.zero }, sw = { p = Vector3.zero, v = Vector3.zero }, gait = 0, run = 0, runA = 0, stepAmp = 1, fb = { p = Vector3.zero, v = Vector3.zero }, equipped = false, firing = false, reloading = false, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, heat = 0, smokeAlive = 0, blow = nil, shotsInBurst = 0, reloadStart = 0, lastLook = nil, shake = CFrame.new(), tailToken = 0, played = {} }
 
 local vm = ReplicatedStorage:WaitForChild("AKM_Viewmodel"):Clone()
 vm.Name = "ViewModel"
@@ -409,10 +409,31 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	spring(S.cam, 220, dt)
 	spring(S.sw, 120, dt)
 	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-	local moving = hum and hum.MoveDirection.Magnitude > 0.1 and hum.FloorMaterial ~= Enum.Material.Air
-	S.bobA += ((moving and not S.reloading and 1 or 0) - S.bobA) * math.min(1, dt * 8)
-	S.bob += dt * 7 * S.bobA
-	local bob = CFrame.new(math.sin(S.bob) * 0.012 * S.bobA, (math.cos(2 * S.bob) - 1) * 0.006 * S.bobA, 0) * CFrame.Angles(0, 0, math.rad(math.sin(S.bob) * 0.5 * S.bobA))
+	local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	local vel = hrp and hrp.AssemblyLinearVelocity or Vector3.zero
+	local hv = Vector3.new(vel.X, 0, vel.Z).Magnitude
+	local grounded = hum and hum.FloorMaterial ~= Enum.Material.Air
+	local runT = (hv > 6 and grounded and not S.reloading and not S.firing and now - S.lastShot > 0.35) and 1 or 0
+	S.run += (runT - S.run) * math.min(1, dt * (runT > S.run and 5 or 9))
+	local moveT = (hv > 6 and grounded) and math.clamp(hv / 16, 0, 1.3) or 0
+	S.runA += (moveT - S.runA) * math.min(1, dt * 6)
+	local prevStep = math.floor(S.gait)
+	S.gait += dt * (2.2 + hv * 0.04) * math.min(S.runA * 3, 1)
+	if math.floor(S.gait) ~= prevStep then S.stepAmp = 0.88 + math.random() * 0.24 end
+	local st = S.gait % 1
+	local A = S.runA * S.stepAmp * (S.reloading and 0.4 or 1)
+	local body = Vector3.new(0.05 * A * math.sin(math.pi * S.gait), -0.07 * A * math.cos(2 * math.pi * (st - 0.25)) - 0.035 * A * (st / 0.04) * math.exp(1 - st / 0.04), 0)
+	local fk, fc = 620, 2 * 0.6 * math.sqrt(620)
+	local fn = math.max(1, math.ceil(dt * 240))
+	for _ = 1, fn do
+		S.fb.v += ((body - S.fb.p) * fk - S.fb.v * fc) * (dt / fn)
+		S.fb.p += S.fb.v * (dt / fn)
+	end
+	local rel = S.fb.p - body
+	local sw = math.sin(math.pi * S.gait)
+	local rb = CFrame.new(ROLLP + Vector3.new(rel.X + 0.02 * A * sw, rel.Y, 0)) * CFrame.Angles(rel.Y * 0.8, math.rad(2.5) * A * math.sin(math.pi * S.gait + 0.5), math.rad(2) * A * sw) * CFrame.new(-ROLLP)
+	local lr = S.run * S.run * (3 - 2 * S.run)
+	local low = CFrame.new(ROLLP + Vector3.new(-0.02, -0.035, 0.03) * lr) * CFrame.Angles(math.rad(-14 * lr), math.rad(8 * lr), math.rad(-6 * lr)) * CFrame.new(-ROLLP)
 	local RW, RA, RM, raw, rmw, RR
 	if S.reloading then
 		local t = now - S.reloadStart
@@ -435,8 +456,8 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 			RW, RA, RM, raw, rmw, RR = reloadRow(t)
 		end
 	end
-	local W = TILT * (RW or HOLD)
-	root.CFrame = camera.CFrame * bob * W * PIVOT * CFrame.Angles(S.sw.p.X, S.sw.p.Y, 0) * CFrame.Angles(S.rr.p.X, S.rr.p.Y, S.rr.p.Z) * PIVOT:Inverse() * CFrame.new(S.rp.p)
+	local W = TILT * rb * low * (RW or HOLD)
+	root.CFrame = camera.CFrame * W * PIVOT * CFrame.Angles(S.sw.p.X, S.sw.p.Y, 0) * CFrame.Angles(S.rr.p.X, S.rr.p.Y, S.rr.p.Z) * PIVOT:Inverse() * CFrame.new(S.rp.p)
 	for _, m in pairs(motors) do
 		m.Transform = REST
 	end
