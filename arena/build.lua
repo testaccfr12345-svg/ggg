@@ -116,7 +116,7 @@ local CFG = {
 	Spread = 1.4,
 	Range = 1000,
 	Fov = 80,
-	Hip = CFrame.new(0.3, -0.55, -1.42) * CFrame.Angles(math.rad(1), math.rad(6), math.rad(-3)),
+	Hip = CFrame.new(0.24, -0.5, -0.95) * CFrame.Angles(math.rad(16), math.rad(34), math.rad(14)),
 	Skin = Color3.fromRGB(234, 184, 146),
 	TracerSpeed = 750,
 	Flash = { "rbxassetid://129601674159879", "rbxassetid://100601335369827", "rbxassetid://78303964923788", "rbxassetid://106897958959119", "rbxassetid://121086473214481" },
@@ -127,11 +127,11 @@ local CFG = {
 	Sounds = {
 		Shot = { "rbxassetid://78205653233197", 0.9 },
 		Tail = { "rbxassetid://110573526454858", 0.7 },
-		MagOut = { "rbxassetid://133672333388443", 0.85 },
-		MagIn = { "rbxassetid://73037347881165", 0.9 },
-		Slap = { "rbxassetid://107055029255029", 0.8 },
-		BoltPull = { "rbxassetid://136943740595793", 0.85 },
-		BoltRelease = { "rbxassetid://72854657023257", 0.9 },
+		MagOut = { "rbxassetid://81202960080731", 0.9 },
+		MagIn = { "rbxassetid://98456286065257", 0.95 },
+		Slap = { "rbxassetid://86022032139832", 0.85 },
+		BoltPull = { "rbxassetid://90056263674789", 0.9 },
+		BoltRelease = { "rbxassetid://98675146601064", 0.95 },
 	},
 }
 
@@ -162,7 +162,7 @@ local A = {
 	magRest = handle.CFrame:ToObjectSpace(mag.CFrame),
 }
 
-local ARM_W, ARM_R = 0.24, 0.06
+local ARM_W, ARM_R = 0.42, 0.1
 local function newArm(name)
 	local parts = {}
 	local function p(shape)
@@ -304,58 +304,75 @@ end
 local function K(x, y, z, rx, ry, rz)
 	return CFrame.new(x, y, z) * CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz))
 end
-local CANT_R = K(-0.04, 0.07, 0.06, 12, 12, -30)
-local CANT_L = K(0.03, 0.0, 0.05, 6, -4, 26)
-local MAG_HOOK = K(0, -0.16, -0.06, -24, 0, 0)
-local MAG_OUT = K(-0.06, -0.38, 0.02, -18, 0, 8)
-local MAG_LOW = K(-0.35, -1.3, 0.35, -40, 0, 25)
-local MAG_DROP = K(-0.1, -3.2, 0.6, -80, 10, 40)
+local REST = CFrame.new()
+local HIP_INV = CFG.Hip:Inverse()
+local function P(x, y, z, rx, ry, rz)
+	return HIP_INV * CFrame.new(x, y, z) * CFrame.fromEulerAnglesYXZ(math.rad(rx), math.rad(ry), math.rad(rz))
+end
+local T_UP = P(0.1, -0.7, -1.6, 45, 70, 0)
+local T_ROCK = P(0.1, -0.68, -1.6, 47, 70, -3)
+local T_PULL = P(0.12, -0.66, -1.58, 48, 69, -1)
+local T_WAIT = P(0.08, -0.72, -1.62, 44, 71, 1)
+local T_HOOK = P(0.1, -0.73, -1.6, 43, 70, 0)
+local T_SEAT = P(0.1, -0.65, -1.57, 49, 70, -3)
+local B_RACK = P(0, -0.8, -1.15, 25, 5, 70)
+local B_BACK = P(0.01, -0.78, -1.09, 22, 5, 73)
+local B_REL = P(-0.01, -0.82, -1.21, 29, 5, 67)
+local SWING = P(0.05, -0.62, -1.4, 55, 20, 20)
+local MAG_ROCK = K(0, -0.04, -0.03, -14, 0, 0)
+local MAG_OUT = K(-0.05, -0.42, 0.04, -20, 0, 10)
+local MAG_AWAY = K(-0.4, -1.8, 0.45, -45, 0, 30)
+local MAG_LOW = K(-0.25, -1.0, 0.25, -32, 0, 18)
+local MAG_HOOK = K(0, -0.18, -0.07, -26, 0, 0)
+local INSERT = {
+	{ t = 0, gun = REST, mag = REST, hand = "grip" },
+	{ t = 0.18, gun = T_UP, mag = REST, hand = "grip", e = "o" },
+	{ t = 0.3, gun = T_UP, mag = REST, hand = "mag", e = "o" },
+	{ t = 0.36, gun = T_ROCK, mag = MAG_ROCK, hand = "mag", e = "o" },
+	{ t = 0.5, gun = T_PULL, mag = MAG_OUT, hand = "mag", e = "o" },
+	{ t = 0.66, gun = T_WAIT, mag = MAG_AWAY, hand = "mag", e = "i" },
+	{ t = 1.0, gun = T_UP, mag = MAG_AWAY, hand = "mag", e = "io" },
+	{ t = 1.16, gun = T_UP, mag = MAG_LOW, hand = "mag", e = "o" },
+	{ t = 1.3, gun = T_HOOK, mag = MAG_HOOK, hand = "mag", e = "o" },
+	{ t = 1.4, gun = T_SEAT, mag = REST, hand = "mag", e = "b" },
+	{ t = 1.55, gun = T_UP, mag = REST, hand = "mag", e = "o" },
+}
+local function keys(extra)
+	local out = {}
+	for _, k in ipairs(INSERT) do out[#out + 1] = k end
+	for _, k in ipairs(extra) do out[#out + 1] = k end
+	return out
+end
 local RELOADS = {
 	tactical = {
-		length = 1.55,
-		refillAt = 0.72,
-		events = { { 0.1, "MagOut", 0.4 }, { 0.62, "MagIn", 0.7 }, { 0.95, "Slap", 0.5 } },
-		keys = {
-			{ t = 0, gun = CFrame.new(), mag = CFrame.new(), hand = "grip" },
-			{ t = 0.12, gun = CANT_R, mag = CFrame.new(), hand = "mag" },
-			{ t = 0.3, gun = CANT_R * K(0, 0.01, 0, 1, 0, -2), mag = MAG_OUT, hand = "mag" },
-			{ t = 0.44, gun = CANT_R, mag = MAG_LOW, hand = "mag" },
-			{ t = 0.6, gun = CANT_R * K(0, -0.01, 0, -1, 0, 1), mag = MAG_HOOK, hand = "mag" },
-			{ t = 0.72, gun = CANT_R * K(0, 0.02, 0, 2, 0, -1), mag = CFrame.new(), hand = "mag" },
-			{ t = 0.88, gun = CANT_R, mag = CFrame.new(), hand = "slap" },
-			{ t = 0.98, gun = CANT_R * K(0, 0.025, 0, 3, 0, 0), mag = CFrame.new(), hand = "mag" },
-			{ t = 1.15, gun = CANT_R * K(0, -0.02, 0, -4, -3, 12), mag = CFrame.new(), hand = "grip" },
-			{ t = 1.55, gun = CFrame.new(), mag = CFrame.new(), hand = "grip" },
-		},
+		length = 1.95,
+		refillAt = 1.4,
+		events = { { 0.33, "MagOut", 0.35 }, { 1.38, "MagIn", 0.8 } },
+		keys = keys({
+			{ t = 1.95, gun = REST, mag = REST, hand = "grip", e = "o" },
+		}),
 	},
 	empty = {
-		length = 2.15,
-		refillAt = 1.08,
-		drop = 0.42,
-		hide = { 0.42, 0.62 },
-		events = { { 0.08, "Slap", 0.0 }, { 0.3, "MagOut", 0.45 }, { 1.0, "MagIn", 0.75 }, { 1.5, "BoltPull", 0.3 }, { 1.69, "BoltRelease", 1.0 } },
-		keys = {
-			{ t = 0, gun = CFrame.new(), mag = CFrame.new(), hand = "grip" },
-			{ t = 0.15, gun = CANT_R, mag = CFrame.new(), hand = "mag" },
-			{ t = 0.34, gun = CANT_R * K(0, 0.01, 0, 1, 0, -2), mag = MAG_OUT, hand = "mag" },
-			{ t = 0.42, gun = CANT_R * K(0, 0.015, 0, 1.5, 0, -2), mag = MAG_OUT, hand = "mag" },
-			{ t = 0.62, gun = CANT_R * K(0, -0.01, 0, -1, 0, 1), mag = MAG_LOW * K(0, -0.9, 0.1, 0, 0, 0), hand = "down" },
-			{ t = 0.8, gun = CANT_R, mag = MAG_LOW, hand = "mag" },
-			{ t = 0.92, gun = CANT_R * K(0, -0.01, 0, -1, 0, 1), mag = MAG_HOOK, hand = "mag" },
-			{ t = 1.08, gun = CANT_R * K(0, 0.02, 0, 2.5, 0, -1), mag = CFrame.new(), hand = "mag" },
-			{ t = 1.28, gun = CANT_L, mag = CFrame.new(), hand = "bolt" },
-			{ t = 1.48, gun = CANT_L, mag = CFrame.new(), hand = "bolt" },
-			{ t = 1.64, gun = CANT_L * K(0, 0, 0.03, -2, 0, 2), mag = CFrame.new(), hand = "boltBack" },
-			{ t = 1.7, gun = CANT_L * K(0, 0.012, -0.025, 3.5, 0, -2), mag = CFrame.new(), hand = "bolt" },
-			{ t = 2.15, gun = CFrame.new(), mag = CFrame.new(), hand = "grip" },
-		},
+		length = 2.6,
+		refillAt = 1.4,
+		events = { { 0.33, "MagOut", 0.35 }, { 1.38, "MagIn", 0.8 }, { 1.78, "BoltPull", 0.3 }, { 1.95, "BoltRelease", 1.0 } },
+		keys = keys({
+			{ t = 1.74, gun = B_RACK, mag = REST, hand = "bolt", e = "io" },
+			{ t = 1.86, gun = B_BACK, mag = REST, hand = "boltBack", e = "i" },
+			{ t = 1.96, gun = B_REL, mag = REST, hand = "bolt", e = "o" },
+			{ t = 2.2, gun = SWING, mag = REST, hand = "grip", e = "io" },
+			{ t = 2.6, gun = REST, mag = REST, hand = "grip", e = "o" },
+		}),
 	},
 }
 local RELOAD = RELOADS.tactical
 
-local function ease(a)
-	return a * a * (3 - 2 * a)
-end
+local EASE = {
+	io = function(a) return a * a * (3 - 2 * a) end,
+	o = function(a) return 1 - (1 - a) ^ 3 end,
+	i = function(a) return a ^ 3 end,
+	b = function(a) local c1 = 1.2 return 1 + (c1 + 1) * (a - 1) ^ 3 + c1 * (a - 1) ^ 2 end,
+}
 
 local function handTarget(mode, magCF)
 	if mode == "grip" then
@@ -374,6 +391,7 @@ local function handTarget(mode, magCF)
 	return A.left
 end
 
+local SHOULDER = { bolt = Vector3.new(0.3, 0.4, 0), boltBack = Vector3.new(0.3, 0.4, 0.1) }
 local function sampleReload(t)
 	local keys = RELOAD.keys
 	local a, b = keys[1], keys[#keys]
@@ -383,13 +401,13 @@ local function sampleReload(t)
 			break
 		end
 	end
-	local f = b.t > a.t and ease(math.clamp((t - a.t) / (b.t - a.t), 0, 1)) or 1
+	local f = b.t > a.t and EASE[b.e or "io"](math.clamp((t - a.t) / (b.t - a.t), 0, 1)) or 1
 	local magA = CFrame.new(A.magRest.Position) * a.mag * (A.magRest - A.magRest.Position)
 	local magB = CFrame.new(A.magRest.Position) * b.mag * (A.magRest - A.magRest.Position)
 	local magCF = magA:Lerp(magB, f)
 	local hA = handTarget(a.hand, magA)
 	local hB = handTarget(b.hand, magB)
-	return a.gun:Lerp(b.gun, f), magCF, hA:Lerp(hB, f)
+	return a.gun:Lerp(b.gun, f), magCF, hA:Lerp(hB, f), (SHOULDER[a.hand] or Vector3.zero):Lerp(SHOULDER[b.hand] or Vector3.zero, f)
 end
 
 local function reload()
@@ -609,7 +627,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	local idleCF = CFrame.new(math.sin(S.idle * 0.9) * 0.006, math.sin(S.idle * 1.3) * 0.008, 0) * CFrame.Angles(math.sin(S.idle * 1.1) * math.rad(0.5), math.sin(S.idle * 0.7) * math.rad(0.5), 0)
 	local swayCF = CFrame.Angles(S.swayY, S.swayX, S.swayX * 0.7)
 	local kickCF = CFrame.new(0, 0, S.kickPos) * CFrame.Angles(S.kickRot.X, S.kickRot.Y, S.kickRot.Z)
-	local reloadCF, magCF, leftCF = CFrame.new(), A.magRest, A.left
+	local reloadCF, magCF, leftCF, shoulderOff = REST, A.magRest, A.left, Vector3.zero
 	if S.reloading then
 		local t = now - S.reloadStart
 		for i, e in ipairs(RELOAD.events) do
@@ -654,10 +672,11 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 			mag.LocalTransparencyModifier = 0
 			refreshAmmo()
 		else
-			reloadCF, magCF, leftCF = sampleReload(t)
+			reloadCF, magCF, leftCF, shoulderOff = sampleReload(t)
 		end
 	end
-	local gunCF = camera.CFrame * swayCF * CFG.Hip * bobCF * idleCF * kickCF * reloadCF * A.anchor:Inverse()
+	S.rcf = (S.rcf or REST):Lerp(reloadCF, 1 - math.exp(-dt * 22))
+	local gunCF = camera.CFrame * swayCF * CFG.Hip * bobCF * idleCF * kickCF * S.rcf * A.anchor:Inverse()
 	gun:PivotTo(gunCF)
 	mag.CFrame = handle.CFrame * magCF
 	S.shakeAmt *= math.exp(-dt * 16)
@@ -667,7 +686,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	camera.FieldOfView = CFG.Fov
 	local camCF = camera.CFrame
 	placeArm(rArm, handle.CFrame * CFrame.Angles(math.rad(-15), 0, 0), camCF:PointToWorldSpace(Vector3.new(1.15, -2.3, -0.5)))
-	placeArm(lArm, handle.CFrame * leftCF, camCF:PointToWorldSpace(Vector3.new(-0.6, -2.4, -0.9)))
+	placeArm(lArm, handle.CFrame * leftCF, camCF:PointToWorldSpace(Vector3.new(-1.7, -1.25, 0.05) + shoulderOff))
 end)
 
 local function equip(on)
@@ -699,6 +718,7 @@ end
 player.CharacterAdded:Connect(hookChar)
 if player.Character then hookChar(player.Character) end
 player.CameraMode = Enum.CameraMode.LockFirstPerson
+
 ]==]
 ls.Parent = sps
 local os_ = game.ServerScriptService:FindFirstChild("GunServer") if os_ then os_:Destroy() end
