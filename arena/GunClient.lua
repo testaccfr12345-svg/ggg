@@ -27,7 +27,7 @@ local CFG = {
 	Sounds = { Shot = { "rbxassetid://92548218332516", 1.5 } },
 }
 
-local S = { rp = { p = Vector3.zero, v = Vector3.zero }, rr = { p = Vector3.zero, v = Vector3.zero }, cam = { p = Vector3.zero, v = Vector3.zero }, sw = { p = Vector3.zero, v = Vector3.zero }, bob = 0, bobA = 0, equipped = false, firing = false, reloading = false, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, heat = 0, shotsInBurst = 0, reloadStart = 0, lastLook = nil, shake = CFrame.new(), tailToken = 0, played = {} }
+local S = { rp = { p = Vector3.zero, v = Vector3.zero }, rr = { p = Vector3.zero, v = Vector3.zero }, cam = { p = Vector3.zero, v = Vector3.zero }, sw = { p = Vector3.zero, v = Vector3.zero }, bob = 0, bobA = 0, equipped = false, firing = false, reloading = false, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, heat = 0, smokeAlive = 0, blow = nil, shotsInBurst = 0, reloadStart = 0, lastLook = nil, shake = CFrame.new(), tailToken = 0, played = {} }
 
 local vm = ReplicatedStorage:WaitForChild("AKM_Viewmodel"):Clone()
 vm.Name = "ViewModel"
@@ -145,16 +145,6 @@ ammoLabel.TextSize = 30
 ammoLabel.TextColor3 = Color3.new(1, 1, 1)
 ammoLabel.TextXAlignment = Enum.TextXAlignment.Right
 ammoLabel.Parent = gui
-local dot = Instance.new("Frame")
-dot.AnchorPoint = Vector2.new(0.5, 0.5)
-dot.Position = UDim2.fromScale(0.5, 0.5)
-dot.Size = UDim2.fromOffset(4, 4)
-dot.BackgroundColor3 = Color3.new(1, 1, 1)
-dot.BorderSizePixel = 0
-dot.Parent = gui
-local dc = Instance.new("UICorner")
-dc.CornerRadius = UDim.new(1, 0)
-dc.Parent = dot
 
 local function refreshAmmo()
 	ammoLabel.Text = (S.reloading and "RELOADING" or tostring(S.ammo)) .. "  /  " .. S.reserve
@@ -359,6 +349,12 @@ local function shoot()
 	S.rp.v += Vector3.new((math.random() - 0.5) * 0.25, 0.35, 4.6)
 	S.rr.v += Vector3.new(3.3, (math.random() - 0.5) * 0.9, -(0.4 + math.random() * 0.8))
 	S.heat = math.min(S.heat + 1, 14)
+	if os.clock() < S.smokeAlive then
+		barrel.TimeScale = 5
+		barrel.Acceleration = camera.CFrame.LookVector * 30 + Vector3.new(0, 3, 0)
+		S.blow = os.clock() + 0.16
+		S.smokeAlive = 0
+	end
 	S.cam.v += Vector3.new(math.rad(22), math.rad((math.random() - 0.5) * 12), 0)
 	camera.CFrame *= CFrame.Angles(math.rad(0.3), math.rad((math.random() - 0.5) * 0.25), 0)
 	scheduleTail()
@@ -395,13 +391,20 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	spring(S.rp, 600, dt)
 	spring(S.rr, 470, dt)
 	local since = now - S.lastShot
-	local dur = 0.35 + math.min(S.heat, 14) * 0.04
-	if S.heat > 0 and since >= 0.9 and since < 0.9 + dur then
-		local u = (since - 0.9) / dur
-		barrel.Rate = (6 + S.heat * 0.6) * math.sin(u * math.pi)
+	local dur = 0.3 + math.min(S.heat, 14) * 0.035
+	if S.blow and now >= S.blow then
+		barrel:Clear()
+		barrel.TimeScale = 1
+		barrel.Acceleration = Vector3.new(0, 0.5, 0)
+		S.blow = nil
+	end
+	if S.heat > 0 and not S.blow and since >= 0.3 and since < 0.3 + dur then
+		local u = (since - 0.3) / dur
+		barrel.Rate = (5 + S.heat * 0.45) * math.sin(u * math.pi)
+		S.smokeAlive = now + 0.9
 	else
 		barrel.Rate = 0
-		if since >= 0.9 + dur then S.heat = 0 end
+		if since >= 0.3 + dur then S.heat = 0 end
 	end
 	spring(S.cam, 220, dt)
 	spring(S.sw, 120, dt)
