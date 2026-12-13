@@ -49,21 +49,30 @@ def gripw(t):
 C0R=cfm([0.302885056,-1.27693939,0.532318115,0.966435313,-0.213839844,-0.142391533,0.25135532,0.90165329,0.351911753,0.0531350374,-0.375890821,0.925139308])
 RL=2.156853437423706; RREST=C0R@tr([0,(3.072-RL)/2,0]); RTIP=RREST[:3,3]+RREST[:3,1]*RL/2
 ER=np.array(CFG['relbow'])
+def minrot(a,b):
+    v=np.cross(a,b); c=float(np.dot(a,b))
+    if np.linalg.norm(v)<1e-9: return np.eye(3)
+    K=np.array([[0,-v[2],v[1]],[v[2],0,-v[0]],[-v[1],v[0],0]]); return np.eye(3)+K+K@K/(1+c)
+G0=TILT@HOLD@IO
+LR0=G0[:3,:3]@LREST[:3,:3]; E0=(G0@np.r_[LREST[:3,3]-LREST[:3,1]*L/2,1])[:3]
+RR0=G0[:3,:3]@RREST[:3,:3]; ER0=(G0@np.r_[RREST[:3,3]-RREST[:3,1]*RL/2,1])[:3]
+EK=[[t,list(E0+np.array(d))] for t,d in CFG['elbowd']]; RK=[[t,list(ER0+np.array(d))] for t,d in CFG['relbowd']]
+def armcf(tc,E,R0,Ln):
+    Y=tc-E; Y/=np.linalg.norm(Y); Rm=minrot(R0[:,1],Y)@R0
+    A=np.eye(4); A[:3,:3]=Rm; A[:3,3]=tc-Rm[:,1]*Ln/2; return A
 rows=[]; dbg=[]
 n=int(END*30)+1
 for j in range(n):
     t=j/30
     Off=piv(*keyh(GK,t)); RW=Off@HOLD; G=TILT@RW@IO
-    M=magpose(*key(MK,t))
-    gt=(M@np.r_[GRIP,1])[:3]; ft=key(FK,t); w=gripw(t)
+    mp=keyh(MK,t); mp[0]=max(mp[0],0); M=magpose(*mp)
+    gt=(M@np.r_[GRIP,1])[:3]; ft=keyh(FK,t); w=gripw(t)
     tip=ft*(1-w)+gt*w
-    tc=(G@np.r_[tip,1])[:3]; E=keyh(EK,t)
-    Y=tc-E; Y/=np.linalg.norm(Y); X=np.cross(Y,[0,0,1.]); X/=np.linalg.norm(X); Z=np.cross(X,Y)
-    A=np.eye(4); A[:3,:3]=np.stack([X,Y,Z],1); A[:3,3]=tc-Y*L/2
-    Al=np.linalg.inv(G)@A
-    rc=(G@np.r_[RTIP,1])[:3]; Y=rc-ER; Y/=np.linalg.norm(Y); X=np.cross(Y,[0,0,1.]); X/=np.linalg.norm(X); Z=np.cross(X,Y)
-    B=np.eye(4); B[:3,:3]=np.stack([X,Y,Z],1); B[:3,3]=rc-Y*RL/2; Bl=np.linalg.inv(G)@B
-    aw=min(1,t/CFG['awin'],(END-t)/CFG['awout']); aw=max(0,aw); aw=aw*aw*(3-2*aw)
+    tc=(G@np.r_[tip,1])[:3]
+    Al=np.linalg.inv(G)@armcf(tc,keyh(EK,t),LR0,L)
+    rc=(G@np.r_[RTIP,1])[:3]
+    Bl=np.linalg.inv(G)@armcf(rc,keyh(RK,t),RR0,RL)
+    aw=1
     mw=1 if CFG['mw'][0]<=t<=CFG['mw'][1] else 0
     r=[*RW[:3,3],*RW[:3,:3].ravel(),*Al[:3,3],*Al[:3,:3].ravel(),*M[:3,3],*M[:3,:3].ravel(),aw,mw,*Bl[:3,3],*Bl[:3,:3].ravel()]
     rows.append('{'+','.join('%.4f'%v for v in r)+'}')
