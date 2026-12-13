@@ -27,7 +27,7 @@ local CFG = {
 	Sounds = { Shot = { "rbxassetid://92548218332516", 1.5 } },
 }
 
-local S = { rp = { p = Vector3.zero, v = Vector3.zero }, rr = { p = Vector3.zero, v = Vector3.zero }, cam = { p = Vector3.zero, v = Vector3.zero }, sw = { p = Vector3.zero, v = Vector3.zero }, gait = 0, run = 0, equipped = false, firing = false, reloading = false, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, heat = 0, smokeAlive = 0, blow = nil, shotsInBurst = 0, reloadStart = 0, lastLook = nil, shake = CFrame.new(), tailToken = 0, played = {} }
+local S = { rp = { p = Vector3.zero, v = Vector3.zero }, rr = { p = Vector3.zero, v = Vector3.zero }, cam = { p = Vector3.zero, v = Vector3.zero }, sw = { p = Vector3.zero, v = Vector3.zero }, bob = 0, bobA = 0, sprint = false, equipped = false, firing = false, reloading = false, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, heat = 0, smokeAlive = 0, blow = nil, shotsInBurst = 0, reloadStart = 0, lastLook = nil, shake = CFrame.new(), tailToken = 0, played = {} }
 
 local vm = ReplicatedStorage:WaitForChild("AKM_Viewmodel"):Clone()
 vm.Name = "ViewModel"
@@ -243,6 +243,13 @@ if touch then
 		end)
 	end
 	btn("Reload", "R", UDim2.new(1, -60, 1, -250), 52).Activated:Connect(reload)
+	local runBtn = btn("Run", "RUN", UDim2.new(1, -60, 1, -318), 52)
+	runBtn.TextSize = 13
+	runBtn.Activated:Connect(function()
+		S.sprint = not S.sprint
+		runBtn.BackgroundColor3 = S.sprint and Color3.fromRGB(200, 60, 40) or Color3.fromRGB(16, 21, 19)
+		runBtn.BackgroundTransparency = S.sprint and 0.2 or 0.45
+	end)
 end
 
 local params = RaycastParams.new()
@@ -409,16 +416,14 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	spring(S.cam, 220, dt)
 	spring(S.sw, 120, dt)
 	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-	local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-	local vel = hrp and hrp.AssemblyLinearVelocity or Vector3.zero
-	local hv = Vector3.new(vel.X, 0, vel.Z).Magnitude
-	local grounded = hum and hum.FloorMaterial ~= Enum.Material.Air
-	local runT = (hv > 6 and grounded and not S.reloading and not S.firing and now - S.lastShot > 0.35) and 1 or 0
-	S.run += (runT - S.run) * math.min(1, dt * (runT > S.run and 5 or 9))
-	S.gait += dt * 2.8 * S.run
-	local st, gp, lr = S.gait % 1, math.pi * S.gait, S.run * S.run * (3 - 2 * S.run)
-	local rb = CFrame.new(ROLLP + Vector3.new(0, -0.005 * lr * math.cos(2 * math.pi * (st - 0.1)), 0)) * CFrame.Angles(math.rad(-1.5 * lr * math.cos(2 * math.pi * (st - 0.15))), math.rad(1.5 * lr * math.sin(gp + 0.3)), math.rad(2 * lr * math.sin(gp))) * CFrame.new(-ROLLP)
-	local low = CFrame.new(ROLLP + Vector3.new(-0.02, -0.035, 0.03) * lr) * CFrame.Angles(math.rad(-14 * lr), math.rad(8 * lr), math.rad(-6 * lr)) * CFrame.new(-ROLLP)
+	local moving = hum and hum.MoveDirection.Magnitude > 0.1 and hum.FloorMaterial ~= Enum.Material.Air
+	if hum then
+		local ws = S.sprint and 24 or 16
+		if hum.WalkSpeed ~= ws then hum.WalkSpeed = ws end
+	end
+	S.bobA += ((moving and not S.reloading and 1 or 0) - S.bobA) * math.min(1, dt * 8)
+	S.bob += dt * (S.sprint and 9.5 or 7) * S.bobA
+	local bob = CFrame.new(math.sin(S.bob) * 0.012 * S.bobA, (math.cos(2 * S.bob) - 1) * 0.006 * S.bobA, 0) * CFrame.Angles(0, 0, math.rad(math.sin(S.bob) * 0.5 * S.bobA))
 	local RW, RA, RM, raw, rmw, RR
 	if S.reloading then
 		local t = now - S.reloadStart
@@ -441,8 +446,8 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 			RW, RA, RM, raw, rmw, RR = reloadRow(t)
 		end
 	end
-	local W = TILT * rb * low * (RW or HOLD)
-	root.CFrame = camera.CFrame * W * PIVOT * CFrame.Angles(S.sw.p.X, S.sw.p.Y, 0) * CFrame.Angles(S.rr.p.X, S.rr.p.Y, S.rr.p.Z) * PIVOT:Inverse() * CFrame.new(S.rp.p)
+	local W = TILT * (RW or HOLD)
+	root.CFrame = camera.CFrame * bob * W * PIVOT * CFrame.Angles(S.sw.p.X, S.sw.p.Y, 0) * CFrame.Angles(S.rr.p.X, S.rr.p.Y, S.rr.p.Z) * PIVOT:Inverse() * CFrame.new(S.rp.p)
 	for _, m in pairs(motors) do
 		m.Transform = REST
 	end
