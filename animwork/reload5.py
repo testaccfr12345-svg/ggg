@@ -23,6 +23,16 @@ def key(keys,t):
     m1=(p2-p0)*0.25; m2=(p3-p1)*0.25
     h00=2*u**3-3*u**2+1; h10=u**3-2*u**2+u; h01=-2*u**3+3*u**2; h11=u**3-u**2
     return h00*p1+h10*m1+h01*p2+h11*m2
+def keyh(keys,t):
+    ks=[k[0] for k in keys]; vs=[np.array(k[1],float) for k in keys]; n=len(ks)
+    if t<=ks[0]: return vs[0]
+    if t>=ks[-1]: return vs[-1]
+    i=max(j for j in range(n) if ks[j]<=t); h=ks[i+1]-ks[i]; u=(t-ks[i])/h
+    def tan(j):
+        if j==0 or j==n-1: return vs[j]*0
+        return (vs[j+1]-vs[j-1])/(ks[j+1]-ks[j-1])
+    m1=tan(i)*h; m2=tan(i+1)*h
+    return (2*u**3-3*u**2+1)*vs[i]+(u**3-2*u**2+u)*m1+(-2*u**3+3*u**2)*vs[i+1]+(u**3-u**2)*m2
 CFG=json.load(open('r5cfg.json'))
 GK=CFG['gun']; MK=CFG['mag']; EK=CFG['elbow']; FK=[[t,v if v!='H' else list(HTIP)] for t,v in CFG['free']]
 GW=CFG['gripw']; GRIP=np.array(CFG['grip']); END=CFG['end']
@@ -43,11 +53,11 @@ rows=[]; dbg=[]
 n=int(END*30)+1
 for j in range(n):
     t=j/30
-    Off=piv(*key(GK,t)); RW=Off@HOLD; G=TILT@RW@IO
+    Off=piv(*keyh(GK,t)); RW=Off@HOLD; G=TILT@RW@IO
     M=magpose(*key(MK,t))
     gt=(M@np.r_[GRIP,1])[:3]; ft=key(FK,t); w=gripw(t)
     tip=ft*(1-w)+gt*w
-    tc=(G@np.r_[tip,1])[:3]; E=key(EK,t)
+    tc=(G@np.r_[tip,1])[:3]; E=keyh(EK,t)
     Y=tc-E; Y/=np.linalg.norm(Y); X=np.cross(Y,[0,0,1.]); X/=np.linalg.norm(X); Z=np.cross(X,Y)
     A=np.eye(4); A[:3,:3]=np.stack([X,Y,Z],1); A[:3,3]=tc-Y*L/2
     Al=np.linalg.inv(G)@A
