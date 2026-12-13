@@ -3,7 +3,7 @@ from scipy.spatial.transform import Rotation as Rot, Slerp
 exec(open('styles.py').read().split('ST=[')[0].replace('L=3.072*0.4493','L=3.072*0.50'))
 D=np.load('reload3_np.npy',allow_pickle=True).item()
 Gv=D['G']; ARMv=D['ARM']; fr=list(D['fr']); F0=fr[0]; K=D['K']
-GN=gun((0.29,-0.54,-0.36),6,0,-12)
+GN=gun((0.29,-0.54,-0.36),6,0,0)
 HOLDARM=arm(GN,(-0.01,0.14,-1.0),(-0.25,-1.85,0.3))
 G0=Gv[0]; S=0.3
 def cfm(c):
