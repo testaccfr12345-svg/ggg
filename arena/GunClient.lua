@@ -64,23 +64,30 @@ local A = {
 	magRest = handle.CFrame:ToObjectSpace(mag.CFrame),
 }
 
-local function block(name, size)
-	local p = Instance.new("Part")
-	p.Name = name
-	p.Size = size
-	p.Color = CFG.Skin
-	p.Material = Enum.Material.SmoothPlastic
-	p.Anchored = true
-	p.CanCollide = false
-	p.CanQuery = false
-	p.CastShadow = false
-	p.Parent = vm
-	return p
+local ARM_W, ARM_R = 0.24, 0.06
+local function newArm(name)
+	local parts = {}
+	local function p(shape)
+		local x = Instance.new("Part")
+		x.Name = name
+		x.Shape = shape
+		x.Color = CFG.Skin
+		x.Material = Enum.Material.SmoothPlastic
+		x.TopSurface = Enum.SurfaceType.Smooth
+		x.BottomSurface = Enum.SurfaceType.Smooth
+		x.Anchored = true
+		x.CanCollide = false
+		x.CanQuery = false
+		x.CastShadow = false
+		x.Size = Vector3.new(0.2, 0.2, 0.2)
+		x.Parent = vm
+		parts[#parts + 1] = x
+		return x
+	end
+	return { a = p(Enum.PartType.Block), b = p(Enum.PartType.Block), c = { p(Enum.PartType.Cylinder), p(Enum.PartType.Cylinder), p(Enum.PartType.Cylinder), p(Enum.PartType.Cylinder) } }
 end
-local rArm = block("RightArm", Vector3.new(0.22, 0.22, 1))
-local lArm = block("LeftArm", Vector3.new(0.22, 0.22, 1))
-local rHand = block("RightHand", Vector3.new(0.2, 0.22, 0.26))
-local lHand = block("LeftHand", Vector3.new(0.2, 0.22, 0.26))
+local rArm = newArm("RightArm")
+local lArm = newArm("LeftArm")
 
 local function emitter(texture)
 	local pe = Instance.new("ParticleEmitter")
@@ -224,22 +231,25 @@ local RELOADS = {
 		},
 	},
 	empty = {
-		length = 2.1,
-		refillAt = 1.04,
-		events = { { 0.08, "Slap", 0.0 }, { 0.36, "MagOut", 0.4 }, { 0.96, "MagIn", 0.75 }, { 1.47, "BoltPull", 0.3 }, { 1.66, "BoltRelease", 1.0 } },
+		length = 2.15,
+		refillAt = 1.08,
+		drop = 0.42,
+		hide = { 0.42, 0.62 },
+		events = { { 0.08, "Slap", 0.0 }, { 0.3, "MagOut", 0.45 }, { 1.0, "MagIn", 0.75 }, { 1.5, "BoltPull", 0.3 }, { 1.69, "BoltRelease", 1.0 } },
 		keys = {
 			{ t = 0, gun = CFrame.new(), mag = CFrame.new(), hand = "grip" },
 			{ t = 0.15, gun = CANT_R, mag = CFrame.new(), hand = "mag" },
-			{ t = 0.38, gun = CANT_R * K(0, 0.01, 0, 1, 0, -2), mag = MAG_OUT, hand = "mag" },
-			{ t = 0.62, gun = CANT_R, mag = MAG_DROP, hand = "down" },
-			{ t = 0.63, gun = CANT_R, mag = MAG_LOW * K(0, -0.6, 0, 0, 0, 0), hand = "mag" },
-			{ t = 0.84, gun = CANT_R * K(0, -0.01, 0, -1, 0, 1), mag = MAG_HOOK, hand = "mag" },
-			{ t = 1.04, gun = CANT_R * K(0, 0.02, 0, 2, 0, -1), mag = CFrame.new(), hand = "mag" },
-			{ t = 1.22, gun = CANT_L, mag = CFrame.new(), hand = "bolt" },
-			{ t = 1.46, gun = CANT_L, mag = CFrame.new(), hand = "bolt" },
-			{ t = 1.62, gun = CANT_L * K(0, 0, 0.03, -2, 0, 2), mag = CFrame.new(), hand = "boltBack" },
-			{ t = 1.68, gun = CANT_L * K(0, 0.01, -0.02, 3, 0, -2), mag = CFrame.new(), hand = "bolt" },
-			{ t = 2.1, gun = CFrame.new(), mag = CFrame.new(), hand = "grip" },
+			{ t = 0.34, gun = CANT_R * K(0, 0.01, 0, 1, 0, -2), mag = MAG_OUT, hand = "mag" },
+			{ t = 0.42, gun = CANT_R * K(0, 0.015, 0, 1.5, 0, -2), mag = MAG_OUT, hand = "mag" },
+			{ t = 0.62, gun = CANT_R * K(0, -0.01, 0, -1, 0, 1), mag = MAG_LOW * K(0, -0.9, 0.1, 0, 0, 0), hand = "down" },
+			{ t = 0.8, gun = CANT_R, mag = MAG_LOW, hand = "mag" },
+			{ t = 0.92, gun = CANT_R * K(0, -0.01, 0, -1, 0, 1), mag = MAG_HOOK, hand = "mag" },
+			{ t = 1.08, gun = CANT_R * K(0, 0.02, 0, 2.5, 0, -1), mag = CFrame.new(), hand = "mag" },
+			{ t = 1.28, gun = CANT_L, mag = CFrame.new(), hand = "bolt" },
+			{ t = 1.48, gun = CANT_L, mag = CFrame.new(), hand = "bolt" },
+			{ t = 1.64, gun = CANT_L * K(0, 0, 0.03, -2, 0, 2), mag = CFrame.new(), hand = "boltBack" },
+			{ t = 1.7, gun = CANT_L * K(0, 0.012, -0.025, 3.5, 0, -2), mag = CFrame.new(), hand = "bolt" },
+			{ t = 2.15, gun = CFrame.new(), mag = CFrame.new(), hand = "grip" },
 		},
 	},
 }
@@ -292,6 +302,7 @@ local function reload()
 	S.reloadStart = os.clock()
 	S.played = {}
 	S.refilled = false
+	S.dropped = false
 	refreshAmmo()
 end
 
@@ -450,12 +461,21 @@ UserInputService.InputEnded:Connect(function(i)
 	if i.UserInputType == Enum.UserInputType.MouseButton1 then S.firing = false end
 end)
 
-local function placeArm(arm, hand, handCF, shoulder)
-	hand.CFrame = handCF
-	local to = (handCF * CFrame.new(0, 0, 0.12)).Position
+local CORNERS = { Vector2.new(1, 1), Vector2.new(-1, 1), Vector2.new(1, -1), Vector2.new(-1, -1) }
+local function placeArm(arm, handCF, shoulder)
+	local to = (handCF * CFrame.new(0, 0, -0.08)).Position
 	local len = (to - shoulder).Magnitude
-	arm.Size = Vector3.new(0.22, 0.22, len)
-	arm.CFrame = CFrame.lookAt(shoulder, to) * CFrame.new(0, 0, -len / 2)
+	local cf = CFrame.lookAt(shoulder, to) * CFrame.new(0, 0, -len / 2)
+	local w, r = ARM_W, ARM_R
+	arm.a.Size = Vector3.new(w, w - 2 * r, len)
+	arm.a.CFrame = cf
+	arm.b.Size = Vector3.new(w - 2 * r, w, len)
+	arm.b.CFrame = cf
+	for i, k in ipairs(CORNERS) do
+		local cyl = arm.c[i]
+		cyl.Size = Vector3.new(len, 2 * r, 2 * r)
+		cyl.CFrame = cf * CFrame.new(k.X * (w / 2 - r), k.Y * (w / 2 - r), 0) * CFrame.Angles(0, math.rad(90), 0)
+	end
 end
 
 RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1, function(dt)
@@ -505,6 +525,26 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 				end
 			end
 		end
+		if RELOAD.drop and t >= RELOAD.drop and not S.dropped then
+			S.dropped = true
+			local d = mag:Clone()
+			d.Parent = workspace
+			local vel = camera.CFrame:VectorToWorldSpace(Vector3.new(-1.5, -2, 0.5))
+			local spin = Vector3.new(math.random() * 6 - 3, math.random() * 4 - 2, math.random() * 6 - 3)
+			local born = os.clock()
+			local conn
+			conn = RunService.RenderStepped:Connect(function(step)
+				local age = os.clock() - born
+				if age > 0.7 or not d.Parent then
+					conn:Disconnect()
+					d:Destroy()
+					return
+				end
+				vel += Vector3.new(0, -40, 0) * step
+				d.CFrame = (d.CFrame + vel * step) * CFrame.Angles(spin.X * step, spin.Y * step, spin.Z * step)
+			end)
+		end
+		mag.LocalTransparencyModifier = (RELOAD.hide and t >= RELOAD.hide[1] and t < RELOAD.hide[2]) and 1 or 0
 		if t >= RELOAD.refillAt and not S.refilled then
 			S.refilled = true
 			local take = math.min(CFG.Mag - S.ammo, S.reserve)
@@ -513,6 +553,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 		end
 		if t >= RELOAD.length then
 			S.reloading = false
+			mag.LocalTransparencyModifier = 0
 			refreshAmmo()
 		else
 			reloadCF, magCF, leftCF = sampleReload(t)
@@ -527,8 +568,8 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	camera.CFrame = camera.CFrame * S.shake
 	camera.FieldOfView = CFG.Fov
 	local camCF = camera.CFrame
-	placeArm(rArm, rHand, handle.CFrame * CFrame.Angles(math.rad(-15), 0, 0), camCF:PointToWorldSpace(Vector3.new(1.15, -2.3, -0.5)))
-	placeArm(lArm, lHand, handle.CFrame * leftCF, camCF:PointToWorldSpace(Vector3.new(-0.6, -2.4, -0.9)))
+	placeArm(rArm, handle.CFrame * CFrame.Angles(math.rad(-15), 0, 0), camCF:PointToWorldSpace(Vector3.new(1.15, -2.3, -0.5)))
+	placeArm(lArm, handle.CFrame * leftCF, camCF:PointToWorldSpace(Vector3.new(-0.6, -2.4, -0.9)))
 end)
 
 local function equip(on)
