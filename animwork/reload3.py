@@ -59,10 +59,12 @@ np.save('reload3_np.npy',dict(G=G,ARM=ARM,MAG=MAG,MW=MW,fr=fr,K=K),allow_pickle=
 inv=np.linalg.inv(IDLE_OLD)
 def cfs(M): R=M[:3,:3]; t=M[:3,3]; return [t[0],t[1],t[2],*R.ravel()]
 rows=[]
+LNEW=3.072*0.50
+SHIFT=np.eye(4); SHIFT[1,3]=(L*K-LNEW)/2
 for j in range(0,len(fr),2):
     f=fr[j]; g=G[j]; Gi=np.linalg.inv(g)
     aw=min(1,max(0,(f-F0)/10)); aw=min(aw,max(0,(fr[-1]-f)/12)); aw=aw*aw*(3-2*aw)
-    r=cfs(g@inv)+cfs(Gi@ARM[f])+cfs(Gi@MAG[f])+[aw,MW[f]]
+    r=cfs(g@inv)+cfs(Gi@ARM[f]@SHIFT)+cfs(Gi@MAG[f])+[aw,MW[f]]
     rows.append('{'+','.join('%.4f'%v for v in r)+'}')
 out='local RELOAD = { fps = 30, refill = %.3f, magOut = %.3f, magIn = %.3f, frames = {%s} }\n'%((IN-F0)/60,(OUT-F0)/60,(IN-4-F0)/60,','.join(rows))
 open('reload_table3.lua','w').write(out)
