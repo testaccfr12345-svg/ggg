@@ -18,7 +18,7 @@ local CFG = {
 	Spread = 1.4,
 	Range = 1000,
 	Fov = 80,
-	Hip = CFrame.new(0.24, -0.5, -0.95) * CFrame.Angles(math.rad(16), math.rad(34), math.rad(14)),
+	Hip = CFrame.new(0.22, -0.48, -1.0) * CFrame.Angles(math.rad(16), math.rad(36), math.rad(14)),
 	Skin = Color3.fromRGB(234, 184, 146),
 	TracerSpeed = 750,
 	Flash = { "rbxassetid://129601674159879", "rbxassetid://100601335369827", "rbxassetid://78303964923788", "rbxassetid://106897958959119", "rbxassetid://121086473214481" },
@@ -59,7 +59,7 @@ local muzzle = handle:WaitForChild("Muzzle")
 local muzzleTip = handle:WaitForChild("MuzzleTip")
 local A = {
 	anchor = handle:WaitForChild("Anchor").CFrame,
-	left = handle:WaitForChild("LeftGrip").CFrame,
+	left = CFrame.new(0, -0.18, 0.08) * handle:WaitForChild("LeftGrip").CFrame,
 	bolt = handle:WaitForChild("Bolt").CFrame,
 	magRest = handle.CFrame:ToObjectSpace(mag.CFrame),
 }
@@ -587,8 +587,8 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	camera.CFrame = camera.CFrame * S.shake
 	camera.FieldOfView = CFG.Fov
 	local camCF = camera.CFrame
-	placeArm(rArm, handle.CFrame * CFrame.Angles(math.rad(-15), 0, 0), camCF:PointToWorldSpace(Vector3.new(1.15, -2.3, -0.5)))
-	placeArm(lArm, handle.CFrame * leftCF, camCF:PointToWorldSpace(Vector3.new(-1.7, -1.25, 0.05) + shoulderOff))
+	placeArm(rArm, handle.CFrame * CFrame.Angles(math.rad(-15), 0, 0), camCF:PointToWorldSpace(Vector3.new(1.3, -2.0, 0.3)))
+	placeArm(lArm, handle.CFrame * leftCF, camCF:PointToWorldSpace(Vector3.new(-2.0, -1.6, 0.1) + shoulderOff))
 end)
 
 local function equip(on)
