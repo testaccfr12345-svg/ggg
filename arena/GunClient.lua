@@ -9,7 +9,6 @@ local SoundService = game:GetService("SoundService")
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 local remote = ReplicatedStorage:WaitForChild("GunRemote")
-local gunTemplate = ReplicatedStorage:WaitForChild("Guns"):WaitForChild("AKM")
 
 local CFG = {
 	RPM = 600,
@@ -18,7 +17,6 @@ local CFG = {
 	Spread = 1.4,
 	Range = 1000,
 	Fov = 80,
-	Hip = CFrame.new(0.42, -0.66, -0.95) * CFrame.Angles(math.rad(3), math.rad(8), math.rad(-2)),
 	Skin = Color3.fromRGB(234, 184, 146),
 	TracerSpeed = 750,
 	Flash = { "rbxassetid://129601674159879", "rbxassetid://100601335369827", "rbxassetid://78303964923788", "rbxassetid://106897958959119", "rbxassetid://121086473214481" },
@@ -31,45 +29,19 @@ local CFG = {
 
 local S = { rp = { p = Vector3.zero, v = Vector3.zero }, rr = { p = Vector3.zero, v = Vector3.zero }, cam = { p = Vector3.zero, v = Vector3.zero }, lag = { p = Vector3.zero, v = Vector3.zero }, equipped = false, firing = false, reloading = false, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, shotsInBurst = 0, reloadStart = 0, lastLook = nil, shake = CFrame.new(), tailToken = 0, played = {} }
 
-local vm = Instance.new("Model")
+local vm = ReplicatedStorage:WaitForChild("AKM_Viewmodel"):Clone()
 vm.Name = "ViewModel"
-local gun = gunTemplate:Clone()
-gun.Parent = vm
-for _, p in ipairs(gun:GetDescendants()) do
-	if p:IsA("BasePart") then
-		p.Anchored = true
-		p.CanCollide = false
-		p.CanQuery = false
-		p.CastShadow = false
-	elseif p:IsA("WeldConstraint") then
-		p:Destroy()
-	end
+for _, d in ipairs(vm:GetDescendants()) do
+	if d:IsA("AnimationController") or d.Name == "ReviewLight" then d:Destroy() end
 end
-local handle = gun.PrimaryPart
-local mag = gun:FindFirstChild("Mag", true)
+local saves = vm:FindFirstChild("AnimSaves")
+if saves then saves.Parent = nil end
+local root = vm:WaitForChild("HumanoidRootPart")
+local handle = vm:WaitForChild("Gun")
 local muzzle = handle:WaitForChild("Muzzle")
 local muzzleTip = handle:WaitForChild("MuzzleTip")
-local A = {
-	anchor = handle:WaitForChild("Anchor").CFrame,
-	left = CFrame.new(0.063, -0.132, 0.335) * handle:WaitForChild("LeftGrip").CFrame,
-	bolt = handle:WaitForChild("Bolt").CFrame,
-	magRest = handle.CFrame:ToObjectSpace(mag.CFrame),
-}
-
-local armTemplate = ReplicatedStorage:WaitForChild("ViewArms")
-local function newArm(name)
-	local x = armTemplate:WaitForChild(name):Clone()
-	x.Anchored = true
-	x.CanCollide = false
-	x.CanQuery = false
-	x.CanTouch = false
-	x.CastShadow = false
-	x.Size = x.Size * Vector3.new(0.62, 0.8, 0.62)
-	x.Parent = vm
-	return x
-end
-local rArm = newArm("RightArm")
-local lArm = newArm("LeftArm")
+local motors = { Gun = root:WaitForChild("Gun"), Mag = handle:WaitForChild("Mag"), LeftArm = handle:WaitForChild("LeftArm"), RightArm = handle:WaitForChild("RightArm") }
+root.Anchored = true
 
 local function emitter(texture)
 	local pe = Instance.new("ParticleEmitter")
@@ -185,71 +157,7 @@ local function refreshAmmo()
 	ammoLabel.Text = (S.reloading and "RELOADING" or tostring(S.ammo)) .. "  /  " .. S.reserve
 end
 
-local function K(x, y, z, rx, ry, rz)
-	return CFrame.new(x, y, z) * CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz))
-end
 local REST = CFrame.new()
-local HIP_INV = CFG.Hip:Inverse()
-local function P(x, y, z, rx, ry, rz)
-	return HIP_INV * CFrame.new(x, y, z) * CFrame.fromEulerAnglesYXZ(math.rad(rx), math.rad(ry), math.rad(rz))
-end
-local T_UP = P(0.1, -0.7, -1.6, 45, 70, 0)
-local T_ROCK = P(0.1, -0.68, -1.6, 47, 70, -3)
-local T_PULL = P(0.12, -0.66, -1.58, 48, 69, -1)
-local T_WAIT = P(0.08, -0.72, -1.62, 44, 71, 1)
-local T_HOOK = P(0.1, -0.73, -1.6, 43, 70, 0)
-local T_SEAT = P(0.1, -0.65, -1.57, 49, 70, -3)
-local B_RACK = P(0, -0.8, -1.15, 25, 5, 70)
-local B_BACK = P(0.01, -0.78, -1.09, 22, 5, 73)
-local B_REL = P(-0.01, -0.82, -1.21, 29, 5, 67)
-local SWING = P(0.05, -0.62, -1.4, 55, 20, 20)
-local MAG_ROCK = K(0, -0.04, -0.03, -14, 0, 0)
-local MAG_OUT = K(-0.05, -0.42, 0.04, -20, 0, 10)
-local MAG_AWAY = K(-0.4, -1.8, 0.45, -45, 0, 30)
-local MAG_LOW = K(-0.25, -1.0, 0.25, -32, 0, 18)
-local MAG_HOOK = K(0, -0.18, -0.07, -26, 0, 0)
-local INSERT = {
-	{ t = 0, gun = REST, mag = REST, hand = "grip" },
-	{ t = 0.18, gun = T_UP, mag = REST, hand = "grip", e = "o" },
-	{ t = 0.3, gun = T_UP, mag = REST, hand = "mag", e = "o" },
-	{ t = 0.36, gun = T_ROCK, mag = MAG_ROCK, hand = "mag", e = "o" },
-	{ t = 0.5, gun = T_PULL, mag = MAG_OUT, hand = "mag", e = "o" },
-	{ t = 0.66, gun = T_WAIT, mag = MAG_AWAY, hand = "mag", e = "i" },
-	{ t = 1.0, gun = T_UP, mag = MAG_AWAY, hand = "mag", e = "io" },
-	{ t = 1.16, gun = T_UP, mag = MAG_LOW, hand = "mag", e = "o" },
-	{ t = 1.3, gun = T_HOOK, mag = MAG_HOOK, hand = "mag", e = "o" },
-	{ t = 1.4, gun = T_SEAT, mag = REST, hand = "mag", e = "b" },
-	{ t = 1.55, gun = T_UP, mag = REST, hand = "mag", e = "o" },
-}
-local function keys(extra)
-	local out = {}
-	for _, k in ipairs(INSERT) do out[#out + 1] = k end
-	for _, k in ipairs(extra) do out[#out + 1] = k end
-	return out
-end
-local RELOADS = {
-	tactical = {
-		length = 1.95,
-		refillAt = 1.4,
-		events = { { 0.33, "MagOut", 0.35 }, { 1.38, "MagIn", 0.8 } },
-		keys = keys({
-			{ t = 1.95, gun = REST, mag = REST, hand = "grip", e = "o" },
-		}),
-	},
-	empty = {
-		length = 2.6,
-		refillAt = 1.4,
-		events = { { 0.33, "MagOut", 0.35 }, { 1.38, "MagIn", 0.8 }, { 1.78, "BoltPull", 0.3 }, { 1.95, "BoltRelease", 1.0 } },
-		keys = keys({
-			{ t = 1.74, gun = B_RACK, mag = REST, hand = "bolt", e = "io" },
-			{ t = 1.86, gun = B_BACK, mag = REST, hand = "boltBack", e = "i" },
-			{ t = 1.96, gun = B_REL, mag = REST, hand = "bolt", e = "o" },
-			{ t = 2.2, gun = SWING, mag = REST, hand = "grip", e = "io" },
-			{ t = 2.6, gun = REST, mag = REST, hand = "grip", e = "o" },
-		}),
-	},
-}
-local RELOAD = RELOADS.tactical
 local PIVOT = CFrame.new(0.42, -0.72, -0.5)
 local LAG_MAX = math.rad(4)
 local function spring(sp, k, dt)
@@ -262,58 +170,58 @@ local function spring(sp, k, dt)
 	end
 end
 
-local EASE = {
-	io = function(a) return a * a * (3 - 2 * a) end,
-	o = function(a) return 1 - (1 - a) ^ 3 end,
-	i = function(a) return a ^ 3 end,
-	b = function(a) local c1 = 1.2 return 1 + (c1 + 1) * (a - 1) ^ 3 + c1 * (a - 1) ^ 2 end,
-}
-
-local function handTarget(mode, magCF)
-	if mode == "grip" then
-		return A.left
-	elseif mode == "mag" then
-		return CFrame.new(magCF.Position + Vector3.new(0, -0.2, 0.02)) * (A.left - A.left.Position)
-	elseif mode == "bolt" then
-		return A.bolt * CFrame.Angles(0, math.rad(-90), 0)
-	elseif mode == "slap" then
-		return CFrame.new(magCF.Position + Vector3.new(0, -0.34, 0.02)) * (A.left - A.left.Position)
-	elseif mode == "down" then
-		return A.left * CFrame.new(-0.25, -1.4, 0.4)
-	elseif mode == "boltBack" then
-		return A.bolt * CFrame.new(0, 0, 0.16) * CFrame.Angles(0, math.rad(-90), 0)
-	end
-	return A.left
-end
-
-local SHOULDER = { bolt = Vector3.new(0.3, 0.4, 0), boltBack = Vector3.new(0.3, 0.4, 0.1) }
-local function sampleReload(t)
-	local keys = RELOAD.keys
-	local a, b = keys[1], keys[#keys]
-	for i = 1, #keys - 1 do
-		if t >= keys[i].t and t <= keys[i + 1].t then
-			a, b = keys[i], keys[i + 1]
-			break
+local function loadClip(kfs)
+	local clip = { length = 0, tracks = {}, markers = {} }
+	local frames = kfs:GetKeyframes()
+	table.sort(frames, function(a, b) return a.Time < b.Time end)
+	for _, kf in ipairs(frames) do
+		clip.length = math.max(clip.length, kf.Time)
+		for _, pose in ipairs(kf:GetDescendants()) do
+			if pose:IsA("Pose") and motors[pose.Name] then
+				local tr = clip.tracks[pose.Name] or {}
+				clip.tracks[pose.Name] = tr
+				table.insert(tr, { t = kf.Time, cf = pose.CFrame, style = pose.EasingStyle, dir = pose.EasingDirection })
+			end
+		end
+		for _, m in ipairs(kf:GetMarkers()) do
+			table.insert(clip.markers, { t = kf.Time, name = m.Name })
 		end
 	end
-	local f = b.t > a.t and EASE[b.e or "io"](math.clamp((t - a.t) / (b.t - a.t), 0, 1)) or 1
-	local magA = CFrame.new(A.magRest.Position) * a.mag * (A.magRest - A.magRest.Position)
-	local magB = CFrame.new(A.magRest.Position) * b.mag * (A.magRest - A.magRest.Position)
-	local magCF = magA:Lerp(magB, f)
-	local hA = handTarget(a.hand, magA)
-	local hB = handTarget(b.hand, magB)
-	return a.gun:Lerp(b.gun, f), magCF, hA:Lerp(hB, f), (SHOULDER[a.hand] or Vector3.zero):Lerp(SHOULDER[b.hand] or Vector3.zero, f)
+	return clip
 end
+local function alpha(a, style, dir)
+	if style == Enum.PoseEasingStyle.Constant then return 0 end
+	if style == Enum.PoseEasingStyle.Linear then return a end
+	local es = Enum.EasingStyle.Cubic
+	if style == Enum.PoseEasingStyle.Elastic then es = Enum.EasingStyle.Elastic elseif style == Enum.PoseEasingStyle.Bounce then es = Enum.EasingStyle.Bounce end
+	return TweenService:GetValue(a, es, Enum.EasingDirection[dir.Name])
+end
+local function sampleTrack(tr, t)
+	if t <= tr[1].t then return tr[1].cf end
+	for i = 1, #tr - 1 do
+		local a, b = tr[i], tr[i + 1]
+		if t <= b.t then
+			return a.cf:Lerp(b.cf, alpha((t - a.t) / (b.t - a.t), a.style, a.dir))
+		end
+	end
+	return tr[#tr].cf
+end
+local CLIPS = {}
+if saves then
+	for _, k in ipairs(saves:GetChildren()) do
+		if k:IsA("KeyframeSequence") then CLIPS[k.Name] = loadClip(k) end
+	end
+end
+local JOLT = { MagOut = 0.35, MagIn = 0.8, BoltPull = 0.3, BoltRelease = 1.0 }
 
 local function reload()
 	if S.reloading or S.ammo >= CFG.Mag or S.reserve <= 0 or not S.equipped then return end
+	S.clip = S.ammo <= 0 and CLIPS.ReloadEmpty or CLIPS.ReloadTactical
+	if not S.clip then return end
 	S.reloading = true
-	RELOAD = S.ammo <= 0 and RELOADS.empty or RELOADS.tactical
 	S.firing = false
 	S.reloadStart = os.clock()
 	S.played = {}
-	S.refilled = false
-	S.dropped = false
 	refreshAmmo()
 end
 
@@ -472,15 +380,6 @@ UserInputService.InputEnded:Connect(function(i)
 	if i.UserInputType == Enum.UserInputType.MouseButton1 then S.firing = false end
 end)
 
-local HAND_SIGN = 1
-local function placeArm(arm, handCF, shoulder)
-	local hand = handCF.Position
-	local dir = (shoulder - hand).Unit
-	local right = camera.CFrame.RightVector
-	right = (right - dir * right:Dot(dir)).Unit
-	arm.CFrame = CFrame.fromMatrix(hand + dir * (arm.Size.Y / 2 - 0.12), right, -dir * HAND_SIGN)
-end
-
 RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1, function(dt)
 	if not S.equipped then return end
 	camera.CFrame = camera.CFrame * S.shake:Inverse()
@@ -500,64 +399,43 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	spring(S.rr, 330, dt)
 	spring(S.cam, 220, dt)
 	spring(S.lag, 90, dt)
-	local reloadCF, magCF, leftCF, shoulderOff = REST, A.magRest, A.left, Vector3.zero
+	local pose = nil
 	if S.reloading then
 		local t = now - S.reloadStart
-		for i, e in ipairs(RELOAD.events) do
-			if t >= e[1] and not S.played[i] then
+		local clip = S.clip
+		for i, m in ipairs(clip.markers) do
+			if t >= m.t and not S.played[i] then
 				S.played[i] = true
-				play(e[2], 0.97 + math.random() * 0.06)
-				if e[3] > 0 then
-					S.rp.v += Vector3.new(0, 0.2 * e[3], 1.0 * e[3])
-					S.rr.v += Vector3.new(math.rad(50 * e[3]), math.rad((math.random() - 0.5) * 20 * e[3]), math.rad((math.random() - 0.5) * 30 * e[3]))
-					S.cam.v += Vector3.new(math.rad(6 * e[3]), 0, 0)
+				if m.name == "Refill" then
+					local take = math.min(CFG.Mag - S.ammo, S.reserve)
+					S.ammo += take
+					S.reserve -= take
+				else
+					play(m.name, 0.97 + math.random() * 0.06)
+				end
+				local e = JOLT[m.name] or 0
+				if e > 0 then
+					S.rp.v += Vector3.new(0, 0.2 * e, 1.0 * e)
+					S.rr.v += Vector3.new(math.rad(50 * e), math.rad((math.random() - 0.5) * 20 * e), math.rad((math.random() - 0.5) * 30 * e))
+					S.cam.v += Vector3.new(math.rad(6 * e), 0, 0)
 				end
 			end
 		end
-		if RELOAD.drop and t >= RELOAD.drop and not S.dropped then
-			S.dropped = true
-			local d = mag:Clone()
-			d.Parent = workspace
-			local vel = camera.CFrame:VectorToWorldSpace(Vector3.new(-1.5, -2, 0.5))
-			local spin = Vector3.new(math.random() * 6 - 3, math.random() * 4 - 2, math.random() * 6 - 3)
-			local born = os.clock()
-			local conn
-			conn = RunService.RenderStepped:Connect(function(step)
-				local age = os.clock() - born
-				if age > 0.7 or not d.Parent then
-					conn:Disconnect()
-					d:Destroy()
-					return
-				end
-				vel += Vector3.new(0, -40, 0) * step
-				d.CFrame = (d.CFrame + vel * step) * CFrame.Angles(spin.X * step, spin.Y * step, spin.Z * step)
-			end)
-		end
-		mag.LocalTransparencyModifier = (RELOAD.hide and t >= RELOAD.hide[1] and t < RELOAD.hide[2]) and 1 or 0
-		if t >= RELOAD.refillAt and not S.refilled then
-			S.refilled = true
-			local take = math.min(CFG.Mag - S.ammo, S.reserve)
-			S.ammo += take
-			S.reserve -= take
-		end
-		if t >= RELOAD.length then
+		if t >= clip.length then
 			S.reloading = false
-			mag.LocalTransparencyModifier = 0
 			refreshAmmo()
 		else
-			reloadCF, magCF, leftCF, shoulderOff = sampleReload(t)
+			pose = {}
+			for name, tr in pairs(clip.tracks) do pose[name] = sampleTrack(tr, t) end
 		end
 	end
-	S.rcf = (S.rcf or REST):Lerp(reloadCF, 1 - math.exp(-dt * 22))
-	local rig = camera.CFrame * CFrame.Angles(S.lag.p.X, S.lag.p.Y, 0) * PIVOT * CFrame.Angles(S.rr.p.X, S.rr.p.Y, S.rr.p.Z) * PIVOT:Inverse() * CFrame.new(S.rp.p)
-	gun:PivotTo(rig * CFG.Hip * S.rcf * A.anchor:Inverse())
-	mag.CFrame = handle.CFrame * magCF
+	root.CFrame = camera.CFrame * CFrame.Angles(S.lag.p.X, S.lag.p.Y, 0) * PIVOT * CFrame.Angles(S.rr.p.X, S.rr.p.Y, S.rr.p.Z) * PIVOT:Inverse() * CFrame.new(S.rp.p)
+	for name, m in pairs(motors) do
+		m.Transform = pose and pose[name] or REST
+	end
 	S.shake = CFrame.Angles(S.cam.p.X, S.cam.p.Y, 0)
 	camera.CFrame = camera.CFrame * S.shake
 	camera.FieldOfView = CFG.Fov
-	local camCF = rig
-	placeArm(rArm, handle.CFrame * CFrame.Angles(math.rad(-15), 0, 0), camCF:PointToWorldSpace(Vector3.new(1.1, -3.0, 0.3)))
-	placeArm(lArm, handle.CFrame * leftCF, camCF:PointToWorldSpace(Vector3.new(0.295, -1.015, -0.55) + shoulderOff))
 end)
 
 local function equip(on)
@@ -567,6 +445,7 @@ local function equip(on)
 	if not on then
 		S.firing = false
 		S.reloading = false
+		for _, m in pairs(motors) do m.Transform = REST end
 		camera.CFrame = camera.CFrame * S.shake:Inverse()
 		S.shake = CFrame.new()
 	end
