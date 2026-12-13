@@ -18,7 +18,7 @@ local CFG = {
 	Spread = 1.4,
 	Range = 1000,
 	Fov = 80,
-	Hip = CFrame.new(0.22, -0.48, -1.0) * CFrame.Angles(math.rad(16), math.rad(36), math.rad(14)),
+	Hip = CFrame.new(0.42, -0.66, -0.95) * CFrame.Angles(math.rad(3), math.rad(8), math.rad(-2)),
 	Skin = Color3.fromRGB(234, 184, 146),
 	TracerSpeed = 750,
 	Flash = { "rbxassetid://129601674159879", "rbxassetid://100601335369827", "rbxassetid://78303964923788", "rbxassetid://106897958959119", "rbxassetid://121086473214481" },
@@ -27,13 +27,12 @@ local CFG = {
 	Spark = "rbxassetid://115254309039535",
 	Smoke = "rbxassetid://115713613702198",
 	Sounds = {
-		Shot = { "rbxassetid://78205653233197", 0.9 },
-		Tail = { "rbxassetid://110573526454858", 0.7 },
-		MagOut = { "rbxassetid://81202960080731", 0.9 },
-		MagIn = { "rbxassetid://98456286065257", 0.95 },
-		Slap = { "rbxassetid://86022032139832", 0.85 },
-		BoltPull = { "rbxassetid://90056263674789", 0.9 },
-		BoltRelease = { "rbxassetid://98675146601064", 0.95 },
+		Shot = { "rbxassetid://74721507245875", 0.9 },
+		Tail = { "rbxassetid://117064547061640", 0.7 },
+		MagOut = { "rbxassetid://93390140704250", 0.9 },
+		MagIn = { "rbxassetid://104734176501498", 0.95 },
+		BoltPull = { "rbxassetid://137930869488217", 0.9 },
+		BoltRelease = { "rbxassetid://76117419665301", 0.95 },
 	},
 }
 
@@ -59,32 +58,22 @@ local muzzle = handle:WaitForChild("Muzzle")
 local muzzleTip = handle:WaitForChild("MuzzleTip")
 local A = {
 	anchor = handle:WaitForChild("Anchor").CFrame,
-	left = CFrame.new(0, -0.18, 0.08) * handle:WaitForChild("LeftGrip").CFrame,
+	left = CFrame.new(0.063, -0.132, 0.335) * handle:WaitForChild("LeftGrip").CFrame,
 	bolt = handle:WaitForChild("Bolt").CFrame,
 	magRest = handle.CFrame:ToObjectSpace(mag.CFrame),
 }
 
-local ARM_W, ARM_R = 0.42, 0.1
+local armTemplate = ReplicatedStorage:WaitForChild("ViewArms")
 local function newArm(name)
-	local parts = {}
-	local function p(shape)
-		local x = Instance.new("Part")
-		x.Name = name
-		x.Shape = shape
-		x.Color = CFG.Skin
-		x.Material = Enum.Material.SmoothPlastic
-		x.TopSurface = Enum.SurfaceType.Smooth
-		x.BottomSurface = Enum.SurfaceType.Smooth
-		x.Anchored = true
-		x.CanCollide = false
-		x.CanQuery = false
-		x.CastShadow = false
-		x.Size = Vector3.new(0.2, 0.2, 0.2)
-		x.Parent = vm
-		parts[#parts + 1] = x
-		return x
-	end
-	return { a = p(Enum.PartType.Block), b = p(Enum.PartType.Block), c = { p(Enum.PartType.Cylinder), p(Enum.PartType.Cylinder), p(Enum.PartType.Cylinder), p(Enum.PartType.Cylinder) } }
+	local x = armTemplate:WaitForChild(name):Clone()
+	x.Anchored = true
+	x.CanCollide = false
+	x.CanQuery = false
+	x.CanTouch = false
+	x.CastShadow = false
+	x.Size = x.Size * Vector3.new(0.62, 0.8, 0.62)
+	x.Parent = vm
+	return x
 end
 local rArm = newArm("RightArm")
 local lArm = newArm("LeftArm")
@@ -479,21 +468,13 @@ UserInputService.InputEnded:Connect(function(i)
 	if i.UserInputType == Enum.UserInputType.MouseButton1 then S.firing = false end
 end)
 
-local CORNERS = { Vector2.new(1, 1), Vector2.new(-1, 1), Vector2.new(1, -1), Vector2.new(-1, -1) }
+local HAND_SIGN = 1
 local function placeArm(arm, handCF, shoulder)
-	local to = (handCF * CFrame.new(0, 0, -0.08)).Position
-	local len = (to - shoulder).Magnitude
-	local cf = CFrame.lookAt(shoulder, to) * CFrame.new(0, 0, -len / 2)
-	local w, r = ARM_W, ARM_R
-	arm.a.Size = Vector3.new(w, w - 2 * r, len)
-	arm.a.CFrame = cf
-	arm.b.Size = Vector3.new(w - 2 * r, w, len)
-	arm.b.CFrame = cf
-	for i, k in ipairs(CORNERS) do
-		local cyl = arm.c[i]
-		cyl.Size = Vector3.new(len, 2 * r, 2 * r)
-		cyl.CFrame = cf * CFrame.new(k.X * (w / 2 - r), k.Y * (w / 2 - r), 0) * CFrame.Angles(0, math.rad(90), 0)
-	end
+	local hand = handCF.Position
+	local dir = (shoulder - hand).Unit
+	local right = camera.CFrame.RightVector
+	right = (right - dir * right:Dot(dir)).Unit
+	arm.CFrame = CFrame.fromMatrix(hand + dir * (arm.Size.Y / 2 - 0.12), right, -dir * HAND_SIGN)
 end
 
 RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1, function(dt)
@@ -587,8 +568,8 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	camera.CFrame = camera.CFrame * S.shake
 	camera.FieldOfView = CFG.Fov
 	local camCF = camera.CFrame
-	placeArm(rArm, handle.CFrame * CFrame.Angles(math.rad(-15), 0, 0), camCF:PointToWorldSpace(Vector3.new(1.3, -2.0, 0.3)))
-	placeArm(lArm, handle.CFrame * leftCF, camCF:PointToWorldSpace(Vector3.new(-2.0, -1.6, 0.1) + shoulderOff))
+	placeArm(rArm, handle.CFrame * CFrame.Angles(math.rad(-15), 0, 0), camCF:PointToWorldSpace(Vector3.new(1.1, -3.0, 0.3)))
+	placeArm(lArm, handle.CFrame * leftCF, camCF:PointToWorldSpace(Vector3.new(0.295, -1.015, -0.55) + shoulderOff))
 end)
 
 local function equip(on)
