@@ -373,7 +373,7 @@ local function shoot()
 	muzzleFlash()
 	S.rp.v += Vector3.new((math.random() - 0.5) * 0.25, 0.35, 4.6)
 	S.rr.v += Vector3.new(3.3, (math.random() - 0.5) * 0.9, -(0.4 + math.random() * 0.8))
-	S.heat = math.min(S.heat + 1, 12)
+	S.heat = math.min(S.heat + 1, 14)
 	S.cam.v += Vector3.new(math.rad(22), math.rad((math.random() - 0.5) * 12), 0)
 	camera.CFrame *= CFrame.Angles(math.rad(0.3), math.rad((math.random() - 0.5) * 0.25), 0)
 	scheduleTail()
@@ -406,8 +406,8 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	S.lastLook = camera.CFrame.LookVector
 	spring(S.rp, 600, dt)
 	spring(S.rr, 470, dt)
-	S.heat *= math.exp(-dt / 0.9)
-	barrel.Rate = (S.heat > 0.3 and now - S.lastShot > 0.06) and math.min(S.heat, 10) * 3.5 or 0
+	S.heat *= math.exp(-dt / 1.1)
+	barrel.Rate = (S.heat > 0.3 and now - S.lastShot > 0.06) and S.heat ^ 1.7 * 0.45 or 0
 	spring(S.cam, 220, dt)
 	spring(S.lag, 90, dt)
 	local RW, RA, RM, raw, rmw
