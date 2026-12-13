@@ -2,6 +2,7 @@ local od = workspace:FindFirstChild("Dummy") if od then od:Destroy() end
 local st = workspace:FindFirstChild("SkinTest") if st then st:Destroy() end
 local hdm = RS:FindFirstChild("HumanData") if hdm then hdm:Destroy() end
 local otp = SS:FindFirstChild("DummyTemplate") if otp then otp:Destroy() end
+if not RS:FindFirstChild("DummyAim") then local ae = Instance.new("RemoteEvent") ae.Name = "DummyAim" ae.Parent = RS end
 local d = Instance.new("Model")
 d.Name = "DummyTemplate"
 local base = CFrame.new(0, 3, -40)
