@@ -417,8 +417,8 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	S.run += (runT - S.run) * math.min(1, dt * (runT > S.run and 5 or 9))
 	S.gait += dt * 2.8 * S.run
 	local st, gp, lr = S.gait % 1, math.pi * S.gait, S.run * S.run * (3 - 2 * S.run)
-	local rb = CFrame.new(ROLLP + Vector3.new(0.008 * lr * math.sin(gp), -0.01 * lr * math.cos(2 * math.pi * (st - 0.1)), 0)) * CFrame.Angles(math.rad(-0.4 * lr * math.cos(2 * math.pi * (st - 0.15))), math.rad(0.5 * lr * math.sin(gp + 0.3)), math.rad(0.55 * lr * math.sin(gp))) * CFrame.new(-ROLLP)
-	local low = CFrame.new(ROLLP + Vector3.new(-0.02, -0.085, 0.03) * lr) * CFrame.Angles(math.rad(-20 * lr), math.rad(18 * lr), 0) * CFrame.new(-ROLLP)
+	local rb = CFrame.new(ROLLP + Vector3.new(0, -0.005 * lr * math.cos(2 * math.pi * (st - 0.1)), 0)) * CFrame.Angles(math.rad(-1.5 * lr * math.cos(2 * math.pi * (st - 0.15))), math.rad(1.5 * lr * math.sin(gp + 0.3)), math.rad(2 * lr * math.sin(gp))) * CFrame.new(-ROLLP)
+	local low = CFrame.new(ROLLP + Vector3.new(-0.02, -0.035, 0.03) * lr) * CFrame.Angles(math.rad(-14 * lr), math.rad(8 * lr), math.rad(-6 * lr)) * CFrame.new(-ROLLP)
 	local RW, RA, RM, raw, rmw, RR
 	if S.reloading then
 		local t = now - S.reloadStart
