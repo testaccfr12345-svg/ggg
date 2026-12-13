@@ -1,3 +1,4 @@
+import newhold
 import json, numpy as np
 from scipy.interpolate import PchipInterpolator, CubicSpline
 from scipy.spatial.transform import Rotation as Rot, Slerp
