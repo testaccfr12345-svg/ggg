@@ -171,7 +171,7 @@ lArm.Size *= LARM_SCALE
 rArm.Size *= ARM_SCALE
 local LSHIFT = CFrame.new(0, (LLEN - lArm.Size.Y) / 2, 0)
 local RSHIFT = CFrame.new(0, (RLEN - rArm.Size.Y) / 2, 0)
-local LREST = motors.LeftArm.C0:Inverse() * CFrame.new(-0.3102, -0.3587, -0.7813, 0.8393, 0.4061, 0.3614, -0.5374, 0.5198, 0.6641, 0.0818, -0.7516, 0.6545)
+local LREST = motors.LeftArm.C0:Inverse() * CFrame.new(-0.1288, -0.4877, -0.6488, 0.9679, 0.2156, 0.1292, -0.2311, 0.5618, 0.7943, 0.0986, -0.7987, 0.5936)
 
 local function spring(sp, k, dt)
 	local c = 2 * math.sqrt(k)
