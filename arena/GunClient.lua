@@ -533,6 +533,11 @@ local function blood(hit, dir, model)
 	bleed(part, part.CFrame:PointToObjectSpace(hit.Position), ignore)
 end
 
+remote.OnClientEvent:Connect(function(kind, shooter, part, pos, normal, dir)
+	if kind ~= "blood" or shooter == player or typeof(part) ~= "Instance" or not part.Parent then return end
+	blood({ Instance = part, Position = pos, Normal = normal }, dir, part:FindFirstAncestorOfClass("Model"))
+end)
+
 local function muzzleFlash()
 	core.Texture = CFG.Flash[math.random(1, #CFG.Flash)]
 	local s = 0.32 + math.random() * 0.22
@@ -586,7 +591,7 @@ local function shoot()
 		local model = hit.Instance:FindFirstAncestorOfClass("Model")
 		local hum = model and model:FindFirstChildOfClass("Humanoid")
 		if hum then
-			remote:FireServer("hit", model, hit.Instance.Name == "Head", cf.Position, endPos)
+			remote:FireServer("hit", model, hit.Instance.Name == "Head" or hit.Instance.Name == "HeadHitbox", cf.Position, endPos, hit.Instance, hit.Normal)
 			blood(hit, cf.LookVector, model)
 		else
 			impact(hit.Position, hit.Normal)
