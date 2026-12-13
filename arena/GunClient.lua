@@ -388,25 +388,30 @@ UserInputService.InputEnded:Connect(function(i)
 	if i.UserInputType == Enum.UserInputType.MouseButton1 then S.firing = false end
 end)
 
-local ADJ = { g = Vector2.zero, h = Vector2.zero, r = 0 }
+local ADJ = { g = Vector2.zero, h = Vector2.zero, r = 0, p = 0, y = 0 }
 local ROLLP = Vector3.new(0.29, -0.54, -0.36)
+local TILT = CFrame.new(ROLLP) * CFrame.Angles(0, 0, math.rad(-5)) * CFrame.new(-ROLLP)
 local function adjPad(key, title, cx)
 	local lab = Instance.new("TextLabel")
 	lab.AnchorPoint = Vector2.new(0.5, 0.5)
 	lab.Position = UDim2.new(cx, 0, 0, 56)
-	lab.Size = UDim2.fromOffset(key == "g" and 190 or 150, 22)
+	lab.Size = UDim2.fromOffset(key == "g" and 300 or 150, 22)
 	lab.BackgroundColor3 = Color3.fromRGB(16, 21, 19)
 	lab.BackgroundTransparency = 0.45
 	lab.Font = Enum.Font.GothamBold
 	lab.TextSize = 13
 	lab.TextColor3 = Color3.fromRGB(237, 232, 220)
 	lab.Parent = gui
-	local function show() lab.Text = string.format("%s  x %.2f  y %.2f", title, ADJ[key].X, ADJ[key].Y) .. (key == "g" and string.format("  tilt %d", ADJ.r) or "") end
+	local function show() lab.Text = string.format("%s  x %.2f  y %.2f", title, ADJ[key].X, ADJ[key].Y) .. (key == "g" and string.format("  tilt %d  pitch %d  yaw %d", ADJ.r, ADJ.p, ADJ.y) or "") end
 	show()
 	local list = { { "▲", 0, 1, 0, 92 }, { "▼", 0, -1, 0, 172 }, { "◀", -1, 0, -42, 132 }, { "▶", 1, 0, 42, 132 } }
 	if key == "g" then
 		table.insert(list, { "↺", 0, 0, -42, 92, 1 })
 		table.insert(list, { "↻", 0, 0, 42, 92, -1 })
+		table.insert(list, { "P▲", 0, 0, -84, 212, 1, "p" })
+		table.insert(list, { "P▼", 0, 0, -42, 212, -1, "p" })
+		table.insert(list, { "Y◀", 0, 0, 42, 212, 1, "y" })
+		table.insert(list, { "Y▶", 0, 0, 84, 212, -1, "y" })
 	end
 	for _, d in ipairs(list) do
 		local b = Instance.new("TextButton")
@@ -424,7 +429,7 @@ local function adjPad(key, title, cx)
 		c.CornerRadius = UDim.new(0, 8)
 		c.Parent = b
 		b.Activated:Connect(function()
-			if d[6] then ADJ.r += d[6] else ADJ[key] += Vector2.new(d[2], d[3]) * 0.01 end
+			if d[6] then ADJ[d[7] or "r"] += d[6] else ADJ[key] += Vector2.new(d[2], d[3]) * 0.01 end
 			show()
 		end)
 	end
@@ -481,7 +486,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 			RW, RA, RM, raw, rmw = reloadRow(t)
 		end
 	end
-	local W = CFrame.new(ADJ.g.X, ADJ.g.Y, 0) * CFrame.new(ROLLP) * CFrame.Angles(0, 0, math.rad(ADJ.r)) * CFrame.new(-ROLLP) * (RW or HOLD)
+	local W = CFrame.new(ADJ.g.X, ADJ.g.Y, 0) * CFrame.new(ROLLP) * CFrame.Angles(math.rad(ADJ.p), math.rad(ADJ.y), math.rad(ADJ.r)) * CFrame.new(-ROLLP) * TILT * (RW or HOLD)
 	root.CFrame = camera.CFrame * bob * W * PIVOT * CFrame.Angles(S.sw.p.X, S.sw.p.Y, 0) * CFrame.Angles(S.rr.p.X, S.rr.p.Y, S.rr.p.Z) * PIVOT:Inverse() * CFrame.new(S.rp.p)
 	for _, m in pairs(motors) do
 		m.Transform = REST
