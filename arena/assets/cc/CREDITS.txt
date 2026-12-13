@@ -1,3 +1,0 @@
-Arena_cc_shot.ogg, Arena_cc_tail.ogg: cut from sks.wav, "gunshot sounds" by Vincent Sevedge, https://opengameart.org/content/gunshot-sounds (page says CC0, file says CC-BY 3.0: credit Vincent Sevedge)
-Arena_cc_magout.ogg, Arena_cc_magin.ogg: cut from assaultriflereload1.wav, "gun reload sounds" by SpringySpringo, https://opengameart.org/content/gun-reload-sounds (CC0)
-Arena_cc_boltpull.ogg, Arena_cc_boltrelease.ogg: cut from gunreload1.wav, same pack (CC0)

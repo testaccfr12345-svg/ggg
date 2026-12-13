@@ -137,17 +137,10 @@ local CFG = {
 	Glow = "rbxassetid://78615440676567",
 	Spark = "rbxassetid://115254309039535",
 	Smoke = "rbxassetid://115713613702198",
-	Sounds = {
-		Shot = { "rbxassetid://74721507245875", 0.9 },
-		Tail = { "rbxassetid://117064547061640", 0.7 },
-		MagOut = { "rbxassetid://93390140704250", 0.9 },
-		MagIn = { "rbxassetid://104734176501498", 0.95 },
-		BoltPull = { "rbxassetid://137930869488217", 0.9 },
-		BoltRelease = { "rbxassetid://76117419665301", 0.95 },
-	},
+	Sounds = {},
 }
 
-local S = { equipped = false, firing = false, reloading = false, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, shotsInBurst = 0, reloadStart = 0, kickPos = 0, kickVel = 0, kickRot = Vector3.zero, kickRotVel = Vector3.zero, swayX = 0, swayY = 0, bob = 0, idle = 0, lastLook = nil, shake = CFrame.new(), shakeAmt = 0, tailToken = 0, played = {} }
+local S = { rp = { p = Vector3.zero, v = Vector3.zero }, rr = { p = Vector3.zero, v = Vector3.zero }, cam = { p = Vector3.zero, v = Vector3.zero }, lag = { p = Vector3.zero, v = Vector3.zero }, equipped = false, firing = false, reloading = false, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, shotsInBurst = 0, reloadStart = 0, lastLook = nil, shake = CFrame.new(), tailToken = 0, played = {} }
 
 local vm = Instance.new("Model")
 vm.Name = "ViewModel"
@@ -368,6 +361,17 @@ local RELOADS = {
 	},
 }
 local RELOAD = RELOADS.tactical
+local PIVOT = CFrame.new(0.42, -0.72, -0.5)
+local LAG_MAX = math.rad(4)
+local function spring(sp, k, dt)
+	local c = 2 * math.sqrt(k)
+	local n = math.max(1, math.ceil(dt * 240))
+	local h = dt / n
+	for _ = 1, n do
+		sp.v += (-sp.p * k - sp.v * c) * h
+		sp.p += sp.v * h
+	end
+end
 
 local EASE = {
 	io = function(a) return a * a * (3 - 2 * a) end,
@@ -563,10 +567,10 @@ local function shoot()
 	end
 	play("Shot", 0.96 + math.random() * 0.08)
 	muzzleFlash()
-	S.kickVel += 0.9
-	S.kickRotVel += Vector3.new(math.rad(3.2), math.rad((math.random() - 0.5) * 2.2), math.rad((math.random() - 0.5) * 3))
-	camera.CFrame *= CFrame.Angles(math.rad(0.42), math.rad((math.random() - 0.5) * 0.3), 0)
-	S.shakeAmt = math.min(S.shakeAmt + 0.55, 1)
+	S.rp.v += Vector3.new((math.random() - 0.5) * 0.25, 0.3, 3.2)
+	S.rr.v += Vector3.new(math.rad(125 + math.random() * 30), math.rad((math.random() - 0.5) * 40), math.rad((math.random() - 0.5) * 70))
+	S.cam.v += Vector3.new(math.rad(22), math.rad((math.random() - 0.5) * 12), 0)
+	camera.CFrame *= CFrame.Angles(math.rad(0.3), math.rad((math.random() - 0.5) * 0.25), 0)
 	scheduleTail()
 end
 
@@ -591,36 +595,22 @@ end
 RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1, function(dt)
 	if not S.equipped then return end
 	camera.CFrame = camera.CFrame * S.shake:Inverse()
-	local char = player.Character
-	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	local now = os.clock()
+	if S.lastLook then
+		local d = camera.CFrame:VectorToObjectSpace(S.lastLook)
+		S.lag.p += Vector3.new(d.Y * 0.35, -d.X * 0.35, 0)
+		S.lag.p = Vector3.new(math.clamp(S.lag.p.X, -LAG_MAX, LAG_MAX), math.clamp(S.lag.p.Y, -LAG_MAX, LAG_MAX), 0)
+	end
 	if S.firing and not S.reloading and S.ammo > 0 and now - S.lastShot >= 60 / CFG.RPM then
 		shoot()
 	elseif S.firing and S.ammo <= 0 and not S.reloading and now - S.lastShot > 0.2 then
 		reload()
 	end
-	local kspring = 1 - math.exp(-dt * 26)
-	S.kickPos += S.kickVel * kspring * 0.12
-	S.kickVel *= (1 - kspring)
-	S.kickPos *= math.exp(-dt * 14)
-	S.kickRot += S.kickRotVel * kspring
-	S.kickRotVel *= (1 - kspring)
-	S.kickRot *= math.exp(-dt * 12)
-	local look = camera.CFrame.LookVector
-	if S.lastLook then
-		local d = camera.CFrame:VectorToObjectSpace(S.lastLook)
-		S.swayX += (math.clamp(d.X * 5, -0.09, 0.09) - S.swayX) * math.min(1, dt * 8)
-		S.swayY += (math.clamp(d.Y * 5, -0.09, 0.09) - S.swayY) * math.min(1, dt * 8)
-	end
-	S.lastLook = look
-	local speed = hum and hum.MoveDirection.Magnitude * hum.WalkSpeed or 0
-	S.bob += dt * speed * 0.6
-	S.idle += dt
-	local move = math.clamp(speed / 16, 0, 1.6)
-	local bobCF = CFrame.new(math.sin(S.bob) * 0.035 * move, -math.abs(math.cos(S.bob)) * 0.03 * move, 0) * CFrame.Angles(0, 0, math.sin(S.bob) * math.rad(1.6) * move)
-	local idleCF = CFrame.new(math.sin(S.idle * 0.9) * 0.006, math.sin(S.idle * 1.3) * 0.008, 0) * CFrame.Angles(math.sin(S.idle * 1.1) * math.rad(0.5), math.sin(S.idle * 0.7) * math.rad(0.5), 0)
-	local swayCF = CFrame.Angles(S.swayY, S.swayX, S.swayX * 0.7)
-	local kickCF = CFrame.new(0, 0, S.kickPos) * CFrame.Angles(S.kickRot.X, S.kickRot.Y, S.kickRot.Z)
+	S.lastLook = camera.CFrame.LookVector
+	spring(S.rp, 420, dt)
+	spring(S.rr, 330, dt)
+	spring(S.cam, 220, dt)
+	spring(S.lag, 90, dt)
 	local reloadCF, magCF, leftCF, shoulderOff = REST, A.magRest, A.left, Vector3.zero
 	if S.reloading then
 		local t = now - S.reloadStart
@@ -629,9 +619,9 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 				S.played[i] = true
 				play(e[2], 0.97 + math.random() * 0.06)
 				if e[3] > 0 then
-					S.kickVel += 0.35 * e[3]
-					S.kickRotVel += Vector3.new(math.rad(1.6 * e[3]), math.rad((math.random() - 0.5) * 1.2 * e[3]), math.rad((math.random() - 0.5) * 2.4 * e[3]))
-					S.shakeAmt = math.min(S.shakeAmt + 0.3 * e[3], 1)
+					S.rp.v += Vector3.new(0, 0.2 * e[3], 1.0 * e[3])
+					S.rr.v += Vector3.new(math.rad(50 * e[3]), math.rad((math.random() - 0.5) * 20 * e[3]), math.rad((math.random() - 0.5) * 30 * e[3]))
+					S.cam.v += Vector3.new(math.rad(6 * e[3]), 0, 0)
 				end
 			end
 		end
@@ -670,15 +660,13 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 		end
 	end
 	S.rcf = (S.rcf or REST):Lerp(reloadCF, 1 - math.exp(-dt * 22))
-	local gunCF = camera.CFrame * swayCF * CFG.Hip * bobCF * idleCF * kickCF * S.rcf * A.anchor:Inverse()
-	gun:PivotTo(gunCF)
+	local rig = camera.CFrame * CFrame.Angles(S.lag.p.X, S.lag.p.Y, 0) * PIVOT * CFrame.Angles(S.rr.p.X, S.rr.p.Y, S.rr.p.Z) * PIVOT:Inverse() * CFrame.new(S.rp.p)
+	gun:PivotTo(rig * CFG.Hip * S.rcf * A.anchor:Inverse())
 	mag.CFrame = handle.CFrame * magCF
-	S.shakeAmt *= math.exp(-dt * 16)
-	local a = S.shakeAmt
-	S.shake = CFrame.Angles(math.rad((math.random() - 0.5) * 0.9 * a), math.rad((math.random() - 0.5) * 0.9 * a), math.rad((math.random() - 0.5) * 1.2 * a))
+	S.shake = CFrame.Angles(S.cam.p.X, S.cam.p.Y, 0)
 	camera.CFrame = camera.CFrame * S.shake
 	camera.FieldOfView = CFG.Fov
-	local camCF = camera.CFrame
+	local camCF = rig
 	placeArm(rArm, handle.CFrame * CFrame.Angles(math.rad(-15), 0, 0), camCF:PointToWorldSpace(Vector3.new(1.1, -3.0, 0.3)))
 	placeArm(lArm, handle.CFrame * leftCF, camCF:PointToWorldSpace(Vector3.new(0.295, -1.015, -0.55) + shoulderOff))
 end)
@@ -692,7 +680,6 @@ local function equip(on)
 		S.reloading = false
 		camera.CFrame = camera.CFrame * S.shake:Inverse()
 		S.shake = CFrame.new()
-		S.shakeAmt = 0
 	end
 	refreshAmmo()
 end
