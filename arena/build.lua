@@ -135,7 +135,7 @@ local CFG = {
 	Glow = "rbxassetid://78615440676567",
 	Spark = "rbxassetid://115254309039535",
 	Smoke = "rbxassetid://115713613702198",
-	Sounds = { Shot = { "rbxassetid://92548218332516", 1.5 }, MagOut = { "rbxassetid://89052914510261", 1 }, MagIn = { "rbxassetid://106549981599993", 1 }, BoltPull = { "rbxassetid://111765940093854", 1 }, BoltRelease = { "rbxassetid://99596060834641", 1 } },
+	Sounds = { Shot = { "rbxassetid://92548218332516", 1.5 } },
 }
 
 local S = { rp = { p = Vector3.zero, v = Vector3.zero }, rr = { p = Vector3.zero, v = Vector3.zero }, cam = { p = Vector3.zero, v = Vector3.zero }, lag = { p = Vector3.zero, v = Vector3.zero }, equipped = false, firing = false, reloading = false, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, shotsInBurst = 0, reloadStart = 0, lastLook = nil, shake = CFrame.new(), tailToken = 0, played = {} }
