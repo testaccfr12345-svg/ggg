@@ -6,18 +6,10 @@ local aimRemote = ReplicatedStorage:WaitForChild("DummyAim")
 local HOME = template:GetPivot().Position
 
 local LINES = {
-	plea = {
-		{ "Whoa, whoa! Please don't kill me!", "" },
-		{ "Wait, wait, don't shoot!", "" },
-		{ "I'm not armed, okay? I'm not armed!", "" },
-		{ "Please... I have a family.", "" },
-		{ "Okay, okay! Put the gun down, please!", "" },
-		{ "No, no, no, please!", "" },
-		{ "I didn't do anything, man!", "" },
-	},
-	pain = { { "Agh!", "" }, { "Argh!", "" }, { "Ugh!", "" } },
-	scream = { { "Aaah!", "" }, { "Help!", "" }, { "Somebody help me!", "" }, { "Don't shoot!", "" } },
-	death = { { "", "" } },
+	plea = {},
+	pain = {},
+	scream = {},
+	death = {},
 }
 
 local function rnd(a, b)
