@@ -97,8 +97,7 @@ end
 
 local function bodyguard(i)
 	local suit = C(26, 26, 30)
-	local m = rig(SKIN[i + 1], suit, suit, suit, 20612916)
-	m.Head.face:SetAttribute("NoEarpiece", true)
+	local m = rig(SKIN[i + 1], suit, suit, suit, 277939506)
 	m.Name = "Bodyguard"
 	add(m, "Torso", "Shirt", Vector3.new(0.55, 1.3, 0.04), CFrame.new(0, 0.3, -0.51), C(240, 240, 240))
 	add(m, "Torso", "Tie", Vector3.new(0.18, 1.05, 0.04), CFrame.new(0, 0.3, -0.535), BLACK)
