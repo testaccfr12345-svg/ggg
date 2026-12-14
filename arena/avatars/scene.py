@@ -156,6 +156,9 @@ if pc:
         z=z0+hgt*t
         rr=R*(1+0.05*math.sin(t*math.pi*0.9))
         if t>0.8: rr*=math.sqrt(max(0,1-((t-0.8)/0.2)**2))*0.25+0.75
+        if pc.get('dome'):
+            ph=t*math.pi/2*0.985
+            z=z0+hgt*math.sin(ph);rr=R*math.cos(ph)
         row=[]
         for j in range(J):
             th=2*math.pi*j/J
