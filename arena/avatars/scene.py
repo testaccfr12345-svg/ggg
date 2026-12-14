@@ -165,7 +165,7 @@ if pc:
                 dth=(th-m*math.pi/3+math.pi)%(2*math.pi)-math.pi
                 seam=max(seam,math.exp(-(dth/0.035)**2))
             r2=rr*(1-0.012*seam*(t>0.25))
-            row.append(bm.verts.new((r2*math.sin(th),-r2*math.cos(th)*1.04,z-0.03*fr*t)))
+            row.append(bm.verts.new((r2*math.sin(th),-r2*math.cos(th)*1.04,z-pc.get('tilt',0.03)*fr*t)))
         rows.append(row)
     c=bm.verts.new((0,0,z0+hgt-0.005))
     for k in range(K):
@@ -180,14 +180,14 @@ if pc:
     bd=bpy.context.object;bd.scale=(1,1.04,1);bd.data.materials.append(dm)
     for p in bd.data.polygons: p.use_smooth=True
     bm=bmesh.new();N=40;outer=[];inner=[]
-    for i in range(N+1):
+    for i in range(N+1 if pc.get('visor',0.3)>0 else 0):
         th=-1.2+2.4*i/N
         ri=R;ro=R+pc.get('visor',0.3)*math.cos(th*1.05)**1.4
         for r,lst in ((ri,inner),(ro,outer)):
             x=r*math.sin(th);y=-r*math.cos(th)*1.04
             drop=0.1*max(0,(r-R))/0.3
             lst.append(bm.verts.new((x,y,z0+0.02-drop)))
-    for i in range(N): bm.faces.new((inner[i],outer[i],outer[i+1],inner[i+1]))
+    for i in range(len(inner)-1): bm.faces.new((inner[i],outer[i],outer[i+1],inner[i+1]))
     me=bpy.data.meshes.new('visor');bm.to_mesh(me);bm.free()
     v=bpy.data.objects.new('visor',me);sc.collection.objects.link(v)
     for p in me.polygons: p.use_smooth=True
