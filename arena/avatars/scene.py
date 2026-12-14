@@ -278,6 +278,41 @@ if bt:
     bg=bpy.context.object;bg.data.materials.append(gm)
     bpy.ops.mesh.primitive_cylinder_add(vertices=5,radius=0.06,depth=0.02,location=(0.3,-0.725,5.205),rotation=(math.pi/2-0.35,0,0))
     st=bpy.context.object;st.data.materials.append(col_mat('badge2',(150,30,30),0.5))
+
+hr=A.get('hair')
+if hr:
+    hm=bpy.data.materials.new('hair');hm.use_nodes=True;nt=hm.node_tree;b=nt.nodes['Principled BSDF'];b.inputs['Roughness'].default_value=0.8
+    b.inputs['Base Color'].default_value=srgb(hr['color'])
+    nz=nt.nodes.new('ShaderNodeTexNoise');nz.inputs['Scale'].default_value=420;nz.inputs['Detail'].default_value=4
+    bp=nt.nodes.new('ShaderNodeBump');bp.inputs['Strength'].default_value=0.4;bp.inputs['Distance'].default_value=0.004
+    nt.links.new(nz.outputs['Fac'],bp.inputs['Height']);nt.links.new(bp.outputs['Normal'],b.inputs['Normal'])
+    def bottom(th):
+        a=abs(((th+math.pi)%(2*math.pi))-math.pi)
+        if a<0.95: return 5.06
+        if a<1.25: return 5.06-(a-0.95)/0.3*0.36
+        if a<1.45: return 4.70+(a-1.25)/0.2*0.06
+        return 4.76-(a-1.45)/(math.pi-1.45)*0.14
+    J=128;K=30;R=0.618;bm=bmesh.new();rows=[]
+    for k in range(K+1):
+        t=k/K;row=[]
+        for j in range(J):
+            th=2*math.pi*j/J;zb=bottom(th);zt=5.2
+            if t<0.6:
+                z=zb+(zt-zb)*(t/0.6);rr=R*(1-0.03*(1-min(1,t/0.08)))
+            else:
+                ph=(t-0.6)/0.4*math.pi/2*0.98
+                z=zt+0.08*math.sin(ph);rr=R*math.cos(ph)
+            row.append(bm.verts.new((rr*math.sin(th),-rr*math.cos(th),z)))
+        rows.append(row)
+    top=bm.verts.new((0,0,5.28))
+    for k in range(K):
+        for j in range(J): bm.faces.new((rows[k][j],rows[k][(j+1)%J],rows[k+1][(j+1)%J],rows[k+1][j]))
+    for j in range(J): bm.faces.new((rows[K][j],rows[K][(j+1)%J],top))
+    bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:])
+    me=bpy.data.meshes.new('hair');bm.to_mesh(me);bm.free()
+    o=bpy.data.objects.new('hair',me);sc.collection.objects.link(o);o.data.materials.append(hm)
+    for p in me.polygons: p.use_smooth=True
+    so=o.modifiers.new('s','SOLIDIFY');so.thickness=0.025;so.offset=1
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(0.32,0.34,0.38,1); w.node_tree.nodes['Background'].inputs[1].default_value=0.6
 bpy.ops.object.light_add(type='SUN',location=(4,-6,8)); L=bpy.context.object; L.data.energy=3.2; L.rotation_euler=(math.radians(50),0,math.radians(30))
 bpy.ops.object.light_add(type='AREA',location=(-5,-4,5)); L2=bpy.context.object; L2.data.energy=250; L2.data.size=5; L2.rotation_euler=(math.radians(60),0,math.radians(-50))
