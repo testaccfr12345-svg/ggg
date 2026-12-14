@@ -7,6 +7,7 @@ folder.Name = "NPCs"
 folder.Parent = workspace
 
 local C = Color3.fromRGB
+local GUN_SCALE = 2.03
 local SKIN = { C(234, 184, 146), C(176, 128, 96), C(124, 92, 70), C(204, 142, 105) }
 local GOLD = C(255, 196, 60)
 local BLACK = C(22, 22, 24)
@@ -84,7 +85,8 @@ local function giveGun(m)
 	for _, s in ipairs(gun:GetDescendants()) do
 		if s:IsA("Script") or s:IsA("LocalScript") or s:IsA("Sound") or s:IsA("ParticleEmitter") or s:IsA("JointInstance") or s:IsA("WeldConstraint") then s:Destroy() end
 	end
-	gun:ScaleTo(2.03)
+	gun:ScaleTo(GUN_SCALE)
+	m:SetAttribute("GunScale", GUN_SCALE)
 	local torso = m.Torso
 	local RA = aimArm(m, "Right Shoulder", 1, Vector3.new(1, 0.5, -2))
 	local gunCF = CFrame.new(0.75, 1, -1.05)

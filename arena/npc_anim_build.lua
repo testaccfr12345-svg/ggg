@@ -105,7 +105,7 @@ RunService.RenderStepped:Connect(function(dt)
 		local a = 1 - math.exp(-k * dt)
 		for name, j in pairs(r.j) do
 			local target = pose[name]
-			if name == "gun" then target = ((state == "aim" or state == "shoot") and OFF.aim or OFF.idle) * target * GRIP end
+			if name == "gun" then target = ((state == "aim" or state == "shoot") and OFF.aim or OFF.idle) * target * CF(0, 0, 0.476 * (m:GetAttribute("GunScale") or 2.03)) end
 			j.C0 = j.C0:Lerp(target, a)
 		end
 	end
