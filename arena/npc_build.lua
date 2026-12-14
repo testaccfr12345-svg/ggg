@@ -23,7 +23,7 @@ for _, d in ipairs(base:GetDescendants()) do
 end
 base.HumanoidRootPart.Anchored = false
 
-local function rig(head, torso, arms, legs)
+local function rig(head, torso, arms, legs, face)
 	local m = base:Clone()
 	m.Head.Color = head
 	m.Torso.Color = torso
@@ -33,7 +33,7 @@ local function rig(head, torso, arms, legs)
 	m["Right Leg"].Color = legs
 	local f = Instance.new("Decal")
 	f.Name = "face"
-	f.Texture = "rbxasset://textures/face.png"
+	f.Texture = "rbxassetid://" .. face
 	f.Face = Enum.NormalId.Front
 	f.Parent = m.Head
 	m.Humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
@@ -74,7 +74,7 @@ end
 
 local function guard(i)
 	local shirt = ({ C(58, 64, 46), C(40, 42, 46), C(92, 84, 62), C(58, 64, 46) })[i]
-	local m = rig(SKIN[(i - 1) % #SKIN + 1], shirt, shirt, C(34, 35, 38))
+	local m = rig(SKIN[(i - 1) % #SKIN + 1], shirt, shirt, C(34, 35, 38), i % 2 == 1 and 277939506 or 255828374)
 	m.Name = "Guard"
 	local vest = C(30, 32, 28)
 	add(m, "Torso", "Vest", Vector3.new(2.1, 1.35, 1.18), CFrame.new(0, 0.22, 0), vest)
@@ -92,13 +92,13 @@ local function guard(i)
 		add(m, "Head", "Cap", Vector3.new(0.4, 1.28, 1.28), CFrame.new(0, 0.55, 0.02) * CFrame.Angles(0, 0, math.pi / 2), BLACK, nil, Enum.PartType.Cylinder)
 		add(m, "Head", "Visor", Vector3.new(1, 0.08, 0.55), CFrame.new(0, 0.42, -0.78), BLACK)
 	end
-	glasses(m)
 	return m
 end
 
 local function bodyguard(i)
 	local suit = C(26, 26, 30)
-	local m = rig(SKIN[i + 1], suit, suit, suit)
+	local m = rig(SKIN[i + 1], suit, suit, suit, 20612916)
+	m.Head.face:SetAttribute("NoEarpiece", true)
 	m.Name = "Bodyguard"
 	add(m, "Torso", "Shirt", Vector3.new(0.55, 1.3, 0.04), CFrame.new(0, 0.3, -0.51), C(240, 240, 240))
 	add(m, "Torso", "Tie", Vector3.new(0.18, 1.05, 0.04), CFrame.new(0, 0.3, -0.535), BLACK)
@@ -107,13 +107,12 @@ local function bodyguard(i)
 	add(m, "Head", "Hair", Vector3.new(1.22, 0.22, 1.22), CFrame.new(0, 0.55, 0.04), C(30, 24, 20))
 	add(m, "Head", "Earpiece", Vector3.new(0.1, 0.18, 0.1), CFrame.new(0.62, 0, 0), C(220, 220, 220))
 	add(m, "Head", "Coil", Vector3.new(0.04, 0.7, 0.04), CFrame.new(0.62, -0.42, 0.1), C(220, 220, 220))
-	glasses(m)
 	return m
 end
 
 local function boss()
 	local suit = C(232, 224, 206)
-	local m = rig(C(198, 140, 100), suit, suit, suit)
+	local m = rig(C(198, 140, 100), suit, suit, suit, 255828374)
 	m.Name = "Boss"
 	add(m, "Torso", "Shirt", Vector3.new(0.8, 1.4, 0.04), CFrame.new(0, 0.28, -0.51), C(20, 20, 22))
 	add(m, "Torso", "LapelL", Vector3.new(0.22, 1.05, 0.05), CFrame.new(-0.45, 0.4, -0.53) * CFrame.Angles(0, 0, math.rad(-16)), C(214, 204, 184))
