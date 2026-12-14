@@ -139,6 +139,60 @@ if cp:
     for p in me.polygons: p.use_smooth=True
     so=br.modifiers.new('s','SOLIDIFY');so.thickness=0.045;br.modifiers.new('sub','SUBSURF').levels=1
     br.data.materials.append(cm)
+
+pc=A.get('pcap')
+if pc:
+    fm=bpy.data.materials.new('pcap');fm.use_nodes=True;nt=fm.node_tree;b=nt.nodes['Principled BSDF'];b.inputs['Roughness'].default_value=0.9
+    b.inputs['Base Color'].default_value=srgb(pc['color'])
+    nz=nt.nodes.new('ShaderNodeTexNoise');nz.inputs['Scale'].default_value=180;nz.inputs['Detail'].default_value=6
+    bp=nt.nodes.new('ShaderNodeBump');bp.inputs['Strength'].default_value=0.25;bp.inputs['Distance'].default_value=0.005
+    nt.links.new(nz.outputs['Fac'],bp.inputs['Height']);nt.links.new(bp.outputs['Normal'],b.inputs['Normal'])
+    dm=bpy.data.materials.new('pcapd');dm.use_nodes=True;db=dm.node_tree.nodes['Principled BSDF'];db.inputs['Roughness'].default_value=0.85
+    db.inputs['Base Color'].default_value=srgb([int(c*0.72) for c in pc['color']])
+    z0=pc.get('z',4.98);hgt=pc.get('h',0.4);R=pc.get('r',0.645)
+    bm=bmesh.new();J=96;K=24;rows=[]
+    for k in range(K+1):
+        t=k/K
+        z=z0+hgt*t
+        rr=R*(1+0.05*math.sin(t*math.pi*0.9))
+        if t>0.8: rr*=math.sqrt(max(0,1-((t-0.8)/0.2)**2))*0.25+0.75
+        row=[]
+        for j in range(J):
+            th=2*math.pi*j/J
+            fr=max(0,math.cos(th))
+            seam=0
+            for m in range(6):
+                dth=(th-m*math.pi/3+math.pi)%(2*math.pi)-math.pi
+                seam=max(seam,math.exp(-(dth/0.035)**2))
+            r2=rr*(1-0.012*seam*(t>0.25))
+            row.append(bm.verts.new((r2*math.sin(th),-r2*math.cos(th)*1.04,z-0.03*fr*t)))
+        rows.append(row)
+    c=bm.verts.new((0,0,z0+hgt-0.005))
+    for k in range(K):
+        for j in range(J): bm.faces.new((rows[k][j],rows[k][(j+1)%J],rows[k+1][(j+1)%J],rows[k+1][j]))
+    for j in range(J): bm.faces.new((rows[K][j],rows[K][(j+1)%J],c))
+    bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:])
+    me=bpy.data.meshes.new('pcap');bm.to_mesh(me);bm.free()
+    o=bpy.data.objects.new('pcap',me);sc.collection.objects.link(o);o.data.materials.append(fm)
+    for p in me.polygons: p.use_smooth=True
+    so=o.modifiers.new('s','SOLIDIFY');so.thickness=0.025;so.offset=-1
+    bpy.ops.mesh.primitive_cylinder_add(vertices=96,radius=R+0.012,depth=0.1,location=(0,0,z0+0.05))
+    bd=bpy.context.object;bd.scale=(1,1.04,1);bd.data.materials.append(dm)
+    for p in bd.data.polygons: p.use_smooth=True
+    bm=bmesh.new();N=40;outer=[];inner=[]
+    for i in range(N+1):
+        th=-1.2+2.4*i/N
+        ri=R;ro=R+pc.get('visor',0.3)*math.cos(th*1.05)**1.4
+        for r,lst in ((ri,inner),(ro,outer)):
+            x=r*math.sin(th);y=-r*math.cos(th)*1.04
+            drop=0.1*max(0,(r-R))/0.3
+            lst.append(bm.verts.new((x,y,z0+0.02-drop)))
+    for i in range(N): bm.faces.new((inner[i],outer[i],outer[i+1],inner[i+1]))
+    me=bpy.data.meshes.new('visor');bm.to_mesh(me);bm.free()
+    v=bpy.data.objects.new('visor',me);sc.collection.objects.link(v)
+    for p in me.polygons: p.use_smooth=True
+    so=v.modifiers.new('s','SOLIDIFY');so.thickness=0.04;v.modifiers.new('sub','SUBSURF').levels=1
+    v.data.materials.append(fm)
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(0.32,0.34,0.38,1); w.node_tree.nodes['Background'].inputs[1].default_value=0.6
 bpy.ops.object.light_add(type='SUN',location=(4,-6,8)); L=bpy.context.object; L.data.energy=3.2; L.rotation_euler=(math.radians(50),0,math.radians(30))
 bpy.ops.object.light_add(type='AREA',location=(-5,-4,5)); L2=bpy.context.object; L2.data.energy=250; L2.data.size=5; L2.rotation_euler=(math.radians(60),0,math.radians(-50))
