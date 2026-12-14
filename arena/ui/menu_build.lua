@@ -20,8 +20,8 @@ local function word(p,name,text,css,weight,color,gap,pos)
 	f.Size=UDim2.fromOffset(x-gap/s,size)
 	return f
 end
-local gui=new("ScreenGui",SG,{Name="MainMenu",IgnoreGuiInset=true,ResetOnSpawn=false,ZIndexBehavior=Enum.ZIndexBehavior.Sibling,DisplayOrder=10})
-new("Frame",gui,{Name="Bg",BackgroundColor3=Color3.fromRGB(14,14,15),BorderSizePixel=0,Size=UDim2.fromScale(1,1)})
+local gui=new("ScreenGui",SG,{Name="MainMenu",IgnoreGuiInset=true,ScreenInsets=Enum.ScreenInsets.None,ResetOnSpawn=false,ZIndexBehavior=Enum.ZIndexBehavior.Sibling,DisplayOrder=10})
+new("Frame",gui,{Name="Bg",BackgroundColor3=Color3.fromRGB(14,14,15),BorderSizePixel=0,Position=UDim2.fromScale(0,0),Size=UDim2.fromScale(1,1),ZIndex=0})
 local cv=new("Frame",gui,{Name="Canvas",BackgroundTransparency=1,AnchorPoint=Vector2.new(0,0.5),Position=UDim2.fromScale(0,0.5),Size=UDim2.fromOffset(1280,720)})
 new("UIScale",cv,{Name="Fit"})
 local W=Color3.fromRGB(233,230,225)
@@ -46,4 +46,14 @@ local cred=new("TextButton",cv,{Name="Credits",Text="",AutoButtonColor=false,Bac
 new("UICorner",cred,{CornerRadius=UDim.new(0,4)})
 new("UIStroke",cred,{Color=Color3.new(1,1,1),Transparency=0.88,Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 word(cred,"Label","CREDITS",30,Enum.FontWeight.SemiBold,W,4,UDim2.fromOffset(26,10))
+local fit=Instance.new("LocalScript") fit.Name="Fit" fit.Source=[==[local gui=script.Parent
+local fit=gui:WaitForChild("Canvas"):WaitForChild("Fit")
+local function update()
+	local v=gui.AbsoluteSize
+	if v.X>0 and v.Y>0 then fit.Scale=math.min(v.X/1280,v.Y/720) end
+end
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(update)
+update()
+]==] fit.Parent=gui
+SG.ScreenOrientation=Enum.ScreenOrientation.LandscapeSensor
 return "ok"
