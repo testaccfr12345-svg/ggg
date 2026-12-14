@@ -23,3 +23,15 @@ remote.OnServerEvent:Connect(function(player, kind, model, head, from, to, part,
 	end
 end)
 Players.PlayerRemoving:Connect(function(p) last[p] = nil end)
+local function dress(p, char)
+	local hum = char:WaitForChild("Humanoid", 10)
+	if not hum then return end
+	local ok, desc = pcall(Players.GetHumanoidDescriptionFromUserId, Players, math.max(p.UserId, 1))
+	if ok and desc then pcall(hum.ApplyDescription, hum, desc) end
+end
+local function hook(p)
+	p.CharacterAdded:Connect(function(c) dress(p, c) end)
+	if p.Character then task.spawn(dress, p, p.Character) end
+end
+Players.PlayerAdded:Connect(hook)
+for _, p in ipairs(Players:GetPlayers()) do hook(p) end

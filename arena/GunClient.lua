@@ -27,8 +27,9 @@ local CFG = {
 	Sounds = { Shot = { "rbxassetid://92548218332516", 1.5 } },
 }
 
-local S = { rp = { p = Vector3.zero, v = Vector3.zero }, rr = { p = Vector3.zero, v = Vector3.zero }, cam = { p = Vector3.zero, v = Vector3.zero }, sw = { p = Vector3.zero, v = Vector3.zero }, bob = 0, bobA = 0, sprint = false, equipped = false, firing = false, reloading = false, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, heat = 0, smokeAlive = 0, blow = nil, shotsInBurst = 0, reloadStart = 0, lastLook = nil, shake = CFrame.new(), tailToken = 0, played = {} }
+local S = { rp = { p = Vector3.zero, v = Vector3.zero }, rr = { p = Vector3.zero, v = Vector3.zero }, cam = { p = Vector3.zero, v = Vector3.zero }, sw = { p = Vector3.zero, v = Vector3.zero }, bob = 0, bobA = 0, sprint = false, equipped = false, firing = false, reloading = false, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, heat = 0, smokeAlive = 0, blow = nil, shotsInBurst = 0, reloadStart = 0, lastLook = nil, shake = CFrame.new(), tailToken = 0, played = {}, tpp = false }
 
+local TP = { aim = Vector3.zero, off = CFrame.new(0, -0.25, -0.9) }
 local vm = ReplicatedStorage:WaitForChild("AKM_Viewmodel"):Clone()
 vm.Name = "ViewModel"
 for _, d in ipairs(vm:GetDescendants()) do
@@ -37,10 +38,111 @@ end
 local saves = vm:FindFirstChild("AnimSaves")
 if saves then saves.Parent = nil end
 local root = vm:WaitForChild("HumanoidRootPart")
+TP.params = RaycastParams.new()
+TP.params.FilterType = Enum.RaycastFilterType.Exclude
+function TP.armsVisible(on)
+	for _, n in ipairs({ "LeftArm", "RightArm" }) do
+		local a = vm:FindFirstChild(n)
+		if a and a:IsA("BasePart") then a.LocalTransparencyModifier = on and 0 or 1 end
+	end
+end
+function TP.set(on)
+	S.tpp = on
+	local char = player.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	player.CameraMinZoomDistance = 0.5
+	player.CameraMaxZoomDistance = 0.5
+	player.CameraMode = Enum.CameraMode.LockFirstPerson
+	if hum then
+		hum.CameraOffset = Vector3.zero
+		hum.AutoRotate = true
+	end
+	if not on then TP.release() end
+	TP.armsVisible(not on)
+	if TP.btn then TP.btn.Text = on and "FPP" or "TPP" end
+end
+function TP.cam()
+	if not S.tpp then return end
+	local char = player.Character
+	local head = char and char:FindFirstChild("Head")
+	if not head then return end
+	local cf = camera.CFrame
+	local o = head.Position
+	local want = (cf * CFrame.new(1.8, 0.4, 7)).Position
+	TP.params.FilterDescendantsInstances = { char, vm }
+	local d = want - o
+	local hit = workspace:Raycast(o, d, TP.params)
+	local pos = hit and (hit.Position - d.Unit * 0.4) or want
+	camera.CFrame = CFrame.new(pos) * cf.Rotation
+	for _, d2 in ipairs(char:GetDescendants()) do
+		if d2:IsA("BasePart") and not d2:FindFirstAncestorOfClass("Tool") then d2.LocalTransparencyModifier = 0 end
+	end
+end
+RunService:BindToRenderStep("TPCam", Enum.RenderPriority.Camera.Value + 1, function()
+	if not S.equipped then TP.cam() end
+end)
+function TP.release()
+	for _, k in ipairs(TP.iks or {}) do k.Enabled = false end
+	local char = player.Character
+	local torso = char and char:FindFirstChild("Torso")
+	if not torso then return end
+	for _, n in ipairs({ "Right Shoulder", "Left Shoulder" }) do
+		local m = torso:FindFirstChild(n)
+		if m then m.Transform = CFrame.new() end
+	end
+end
+function TP.rig(char)
+	if TP.char == char then return TP.iks end
+	TP.char = char
+	TP.iks = nil
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	if not hum or not char:FindFirstChild("RightUpperArm") then return end
+	TP.iks = {}
+	for i, sd in ipairs({ "Right", "Left" }) do
+		local t = Instance.new("Attachment")
+		t.Parent = workspace.Terrain
+		local pl = Instance.new("Attachment")
+		pl.Parent = workspace.Terrain
+		local k = Instance.new("IKControl")
+		k.Type = Enum.IKControlType.Position
+		k.ChainRoot = char:FindFirstChild(sd .. "UpperArm")
+		k.EndEffector = char:FindFirstChild(sd .. "Hand")
+		k.Target = t
+		k.Pole = pl
+		k.SmoothTime = 0
+		k.Enabled = false
+		k.Parent = hum
+		TP.iks[i] = k
+		char.Destroying:Connect(function() t:Destroy() pl:Destroy() end)
+	end
+	return TP.iks
+end
+function TP.reach(torso, motor, target)
+	if not motor or not motor.Part1 then return end
+	local jw = (torso.CFrame * motor.C0).Position
+	local d = target - jw
+	if d.Magnitude < 0.05 then return end
+	d = d.Unit
+	local up = torso.CFrame.UpVector
+	local look = up - d * d:Dot(up)
+	if look.Magnitude < 0.05 then look = -torso.CFrame.LookVector - d * d:Dot(-torso.CFrame.LookVector) end
+	look = look.Unit
+	local Y, Z = -d, -look
+	local R = CFrame.fromMatrix(Vector3.zero, Y:Cross(Z), Y, Z)
+	local c1 = motor.C1
+	motor.Transform = (torso.CFrame * motor.C0):Inverse() * CFrame.new(jw) * R * CFrame.new(-c1.Position) * c1
+end
+function TP.hand(m, rootCF)
+	local gm = TP.m.Gun
+	local hcf = rootCF * gm.C0 * gm.Transform * gm.C1:Inverse()
+	local acf = hcf * m.C0 * m.Transform * m.C1:Inverse()
+	return acf * Vector3.new(0, m.Part1.Size.Y / 2 - 0.12, 0)
+end
 local handle = vm:WaitForChild("Gun")
 local muzzle = handle:WaitForChild("Muzzle")
 local muzzleTip = handle:WaitForChild("MuzzleTip")
 local motors = { Gun = root:WaitForChild("Gun"), Mag = handle:WaitForChild("Mag"), LeftArm = handle:WaitForChild("LeftArm"), RightArm = handle:WaitForChild("RightArm") }
+TP.m = motors
 root.Anchored = true
 
 local function emitter(texture)
@@ -135,6 +237,19 @@ gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = true
 gui.Enabled = false
 gui.Parent = player:WaitForChild("PlayerGui")
+for _, v in ipairs({ { 0, -5, 2, 4 }, { 0, 5, 2, 4 }, { -5, 0, 4, 2 }, { 5, 0, 4, 2 } }) do
+	local f = Instance.new("Frame")
+	f.AnchorPoint = Vector2.new(0.5, 0.5)
+	f.Position = UDim2.new(0.5, v[1], 0.5, v[2])
+	f.Size = UDim2.fromOffset(v[3], v[4])
+	f.BackgroundColor3 = Color3.new(1, 1, 1)
+	f.BorderSizePixel = 0
+	local st = Instance.new("UIStroke")
+	st.Thickness = 1
+	st.Transparency = 0.4
+	st.Parent = f
+	f.Parent = gui
+end
 local ammoLabel = Instance.new("TextLabel")
 ammoLabel.AnchorPoint = Vector2.new(1, 1)
 ammoLabel.Position = UDim2.new(1, -24, 1, -18)
@@ -250,6 +365,13 @@ if touch then
 		runBtn.BackgroundColor3 = S.sprint and Color3.fromRGB(200, 60, 40) or Color3.fromRGB(16, 21, 19)
 		runBtn.BackgroundTransparency = S.sprint and 0.2 or 0.45
 	end)
+	local viewBtn = btn("View", "TPP", UDim2.new(1, -60, 1, -386), 52)
+	viewBtn.TextSize = 13
+	viewBtn.Activated:Connect(function()
+		TP.set(not S.tpp)
+		viewBtn.Text = S.tpp and "FPP" or "TPP"
+	end)
+	TP.btn = viewBtn
 end
 
 local params = RaycastParams.new()
@@ -391,6 +513,9 @@ local function shoot()
 	params.FilterDescendantsInstances = { char, vm }
 	local spread = math.rad(CFG.Spread)
 	local cf = camera.CFrame * CFrame.Angles((math.random() - 0.5) * spread, (math.random() - 0.5) * spread, 0)
+	if S.tpp and char and char:FindFirstChild("Head") then
+		cf = cf + cf.LookVector * math.max(0, (char.Head.Position - cf.Position):Dot(cf.LookVector))
+	end
 	local dir = cf.LookVector * CFG.Range
 	local hit = workspace:Raycast(cf.Position, dir, params)
 	local endPos = hit and hit.Position or (cf.Position + dir)
@@ -425,6 +550,7 @@ UserInputService.InputBegan:Connect(function(i, gp)
 	if not S.equipped then return end
 	if i.UserInputType == Enum.UserInputType.MouseButton1 and not gp then S.firing, S.tap = true, true end
 	if i.KeyCode == Enum.KeyCode.R and not gp then reload() end
+	if i.KeyCode == Enum.KeyCode.V and not gp then TP.set(not S.tpp) end
 end)
 UserInputService.InputEnded:Connect(function(i)
 	if i.UserInputType == Enum.UserInputType.MouseButton1 then S.firing = false end
@@ -436,6 +562,7 @@ local TILT = CFrame.new(ROLLP) * CFrame.Angles(math.rad(-1), math.rad(-5), 0) * 
 RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1, function(dt)
 	if not S.equipped then return end
 	camera.CFrame = camera.CFrame * S.shake:Inverse()
+	TP.cam()
 	local now = os.clock()
 	if S.lastLook then
 		local d = camera.CFrame:VectorToObjectSpace(S.lastLook)
@@ -501,13 +628,49 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 		end
 	end
 	local W = TILT * (RW or HOLD)
-	root.CFrame = camera.CFrame * bob * W * PIVOT * CFrame.Angles(S.sw.p.X, S.sw.p.Y, 0) * CFrame.Angles(S.rr.p.X, S.rr.p.Y, S.rr.p.Z) * PIVOT:Inverse() * CFrame.new(S.rp.p)
+	local base = camera.CFrame
+	local char = player.Character
+	local head = char and char:FindFirstChild("Head")
+	local torso = char and (char:FindFirstChild("Torso") or char:FindFirstChild("UpperTorso"))
+	local hrp = char and char:FindFirstChild("HumanoidRootPart")
+	if S.tpp and head and torso and hrp then
+		local look = camera.CFrame.LookVector
+		local flat = Vector3.new(look.X, 0, look.Z)
+		if flat.Magnitude > 0.05 then hrp.CFrame = CFrame.lookAt(hrp.Position, hrp.Position + flat) end
+		UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
+		TP.params.FilterDescendantsInstances = { char, vm }
+		local o = camera.CFrame.Position
+		local hitR = workspace:Raycast(o, look * 600, TP.params)
+		local aim = hitR and hitR.Position or (o + look * 600)
+		local eye = (hrp.CFrame * CFrame.new(0.15, head.Position.Y - hrp.Position.Y - 0.15, -0.1)).Position
+		if (aim - eye).Magnitude < 4 then aim = eye + look * 4 end
+		base = CFrame.lookAt(eye, aim) * TP.off
+	end
+	root.CFrame = base * bob * W * PIVOT * CFrame.Angles(S.sw.p.X, S.sw.p.Y, 0) * CFrame.Angles(S.rr.p.X, S.rr.p.Y, S.rr.p.Z) * PIVOT:Inverse() * CFrame.new(S.rp.p)
 	for _, m in pairs(motors) do
 		m.Transform = REST
 	end
 	motors.RightArm.Transform = RR and RSHIFT:Lerp(RC0_INV * RR, raw) or RSHIFT
 	motors.LeftArm.Transform = RA and LREST:Lerp(LC0_INV * RA, raw) or LREST
 	if RM then motors.Mag.Transform = REST:Lerp(MC0_INV * RM, rmw) end
+	if S.tpp and torso and hrp and S.equipped then
+		local rh, lh = TP.hand(motors.RightArm, root.CFrame), TP.hand(motors.LeftArm, root.CFrame)
+		if torso.Name == "Torso" then
+			TP.reach(torso, torso:FindFirstChild("Right Shoulder"), rh)
+			TP.reach(torso, torso:FindFirstChild("Left Shoulder"), lh)
+		else
+			local iks = TP.rig(char)
+			if iks then
+				local r, u = hrp.CFrame.RightVector, hrp.CFrame.UpVector
+				iks[1].Target.WorldPosition = rh
+				iks[1].Pole.WorldPosition = hrp.Position + r * 3 - u * 2
+				iks[2].Target.WorldPosition = lh
+				iks[2].Pole.WorldPosition = hrp.Position - r * 3 - u * 2
+				iks[1].Enabled = true
+				iks[2].Enabled = true
+			end
+		end
+	end
 	S.shake = CFrame.Angles(S.cam.p.X, S.cam.p.Y, 0)
 	camera.CFrame = camera.CFrame * S.shake
 	camera.FieldOfView = CFG.Fov
@@ -521,6 +684,7 @@ local function equip(on)
 		S.firing = false
 		S.reloading = false
 		for _, m in pairs(motors) do m.Transform = REST end
+		TP.release()
 		camera.CFrame = camera.CFrame * S.shake:Inverse()
 		S.shake = CFrame.new()
 	end
@@ -539,6 +703,7 @@ local function hookChar(char)
 	char.ChildAdded:Connect(hookTool)
 	for _, c in ipairs(char:GetChildren()) do hookTool(c) end
 	if char:FindFirstChild("AKM") then equip(true) end
+	task.defer(function() TP.set(S.tpp) end)
 end
 player.CharacterAdded:Connect(hookChar)
 if player.Character then hookChar(player.Character) end
