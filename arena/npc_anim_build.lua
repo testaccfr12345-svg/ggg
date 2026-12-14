@@ -46,15 +46,13 @@ P.shoot2 = {
 	ls = CF(-1.10000956, 0.482372284, -0.926761627, 0.27112025, 0.263066441, 0.925899446, 0.902039289, -0.405109912, -0.149033815, 0.335885197, 0.875603914, -0.347129732),
 	neck = CF(0.121206045, 1.4753027, -0.0450725555, 0.336823881, 0.221664757, 0.915103495, -0.173648164, 0.969846308, -0.171010077, -0.925416648, -0.101305753, 0.365159094),
 }
-local GRIP = CF(0, 0, 0.966)
-local OFF = { idle = CF(), aim = CF(-0.1, 0.16, -0.41) }
 
 local rigs = {}
 local function setup(m)
 	local torso = m:FindFirstChild("Torso")
 	local hrp = m:FindFirstChild("HumanoidRootPart")
-	local rifle = m:FindFirstChild("Rifle")
-	local gw = rifle and rifle.PrimaryPart and rifle.PrimaryPart:FindFirstChild("Weld")
+	local ak = m:FindFirstChild("AK-47")
+	local gw = ak and ak:FindFirstChildOfClass("Weld")
 	if not (torso and hrp and gw) then return end
 	local r = {
 		model = m, hrp = hrp,
@@ -105,7 +103,6 @@ RunService.RenderStepped:Connect(function(dt)
 		local a = 1 - math.exp(-k * dt)
 		for name, j in pairs(r.j) do
 			local target = pose[name]
-			if name == "gun" then target = ((state == "aim" or state == "shoot") and OFF.aim or OFF.idle) * target * CF(0, 0, 0.476 * (m:GetAttribute("GunScale") or 2.03)) end
 			j.C0 = j.C0:Lerp(target, a)
 		end
 	end
