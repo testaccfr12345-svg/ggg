@@ -3,15 +3,23 @@ local old=SG:FindFirstChild("MainMenu") if old then old:Destroy() end
 local K=1.47
 local function osw(w) return Font.new("rbxasset://fonts/families/Oswald.json",w) end
 local function new(c,p,props) local o=Instance.new(c) for k,v in props do o[k]=v end o.Parent=p return o end
+local TS=game:GetService("TextService")
 local function word(p,name,text,css,weight,color,gap,pos)
-	local s=css*K>100 and 2 or 1
-	local f=new("Frame",p,{Name=name,BackgroundTransparency=1,AutomaticSize=Enum.AutomaticSize.XY,Size=UDim2.new(),Position=pos})
+	local s=css*K>100 and 1.65 or 1
+	local size=math.floor(css*K/s+0.5)
+	local f=new("Frame",p,{Name=name,BackgroundTransparency=1,Position=pos})
 	new("UIScale",f,{Scale=s})
-	new("UIListLayout",f,{FillDirection=Enum.FillDirection.Horizontal,Padding=UDim.new(0,gap/s),SortOrder=Enum.SortOrder.LayoutOrder,VerticalAlignment=Enum.VerticalAlignment.Center})
+	local x,hgt=0,0
 	for i=1,#text do
 		local ch=text:sub(i,i)
-		new("TextLabel",f,{Name="L"..i,LayoutOrder=i,BackgroundTransparency=1,AutomaticSize=Enum.AutomaticSize.XY,Size=UDim2.new(),Text=ch==" " and "\u{00A0}" or ch,FontFace=osw(weight),TextSize=math.floor(css*K/s+0.5),TextColor3=color})
+		local t=ch==" " and "\u{00A0}" or ch
+		local q=Instance.new("GetTextBoundsParams") q.Text=t q.Font=osw(weight) q.Size=size q.Width=1000
+		local bd=TS:GetTextBoundsAsync(q)
+		new("TextLabel",f,{Name="L"..i,BackgroundTransparency=1,Position=UDim2.fromOffset(x,0),Size=UDim2.fromOffset(bd.X,bd.Y),Text=t,FontFace=osw(weight),TextSize=size,TextColor3=color})
+		x+=bd.X+gap/s
+		hgt=math.max(hgt,bd.Y)
 	end
+	f.Size=UDim2.fromOffset(x-gap/s,hgt)
 	return f
 end
 local gui=new("ScreenGui",SG,{Name="MainMenu",IgnoreGuiInset=true,ResetOnSpawn=false,ZIndexBehavior=Enum.ZIndexBehavior.Sibling,DisplayOrder=10})
@@ -24,17 +32,18 @@ word(cv,"Title","THE HIT",112,Enum.FontWeight.Bold,W,2,UDim2.fromOffset(96,113))
 local glow=new("Frame",cv,{Name="Glow",BackgroundTransparency=1,Position=UDim2.fromOffset(96,298),Size=UDim2.fromOffset(380,92)})
 for i=1,8 do
 	local e=i*4
-	local g=new("Frame",glow,{Name="G"..i,BackgroundColor3=RED,BackgroundTransparency=0.98,BorderSizePixel=0,Position=UDim2.fromOffset(-e,-e+10),Size=UDim2.new(1,e*2,1,e*2)})
+	local g=new("Frame",glow,{Name="G"..i,BackgroundColor3=RED,BackgroundTransparency=0.985,BorderSizePixel=0,Position=UDim2.fromOffset(-e,-e+10),Size=UDim2.new(1,e*2,1,e*2)})
 	new("UICorner",g,{CornerRadius=UDim.new(0,4+e)})
 end
 local play=new("TextButton",cv,{Name="Play",Text="",AutoButtonColor=false,BackgroundColor3=RED,BorderSizePixel=0,Position=UDim2.fromOffset(96,298),Size=UDim2.fromOffset(380,92)})
 new("UICorner",play,{CornerRadius=UDim.new(0,4)})
 word(play,"Label","PLAY",44,Enum.FontWeight.Bold,Color3.new(1,1,1),4,UDim2.fromOffset(26,9))
-local tri=new("Frame",play,{Name="Arrow",BackgroundColor3=Color3.new(1,1,1),BorderSizePixel=0,ClipsDescendants=true,Position=UDim2.fromOffset(329,32),Size=UDim2.fromOffset(20,28)})
-local th=math.atan2(14,20)
+local AW,AH=21,30
+local tri=new("Frame",play,{Name="Arrow",BackgroundColor3=Color3.new(1,1,1),BorderSizePixel=0,ClipsDescendants=true,Position=UDim2.fromOffset(329,31),Size=UDim2.fromOffset(AW,AH)})
+local th=math.atan2(AH/2,AW)
 local h=30
-new("Frame",tri,{Name="M1",BackgroundColor3=RED,BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0.5),Size=UDim2.fromOffset(80,h*2),Rotation=math.deg(th),Position=UDim2.fromOffset(10+h*math.sin(th),7-h*math.cos(th))})
-new("Frame",tri,{Name="M2",BackgroundColor3=RED,BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0.5),Size=UDim2.fromOffset(80,h*2),Rotation=-math.deg(th),Position=UDim2.fromOffset(10+h*math.sin(th),21+h*math.cos(th))})
+new("Frame",tri,{Name="M1",BackgroundColor3=RED,BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0.5),Size=UDim2.fromOffset(80,h*2),Rotation=math.deg(th),Position=UDim2.fromOffset(AW/2+h*math.sin(th),AH/4-h*math.cos(th))})
+new("Frame",tri,{Name="M2",BackgroundColor3=RED,BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0.5),Size=UDim2.fromOffset(80,h*2),Rotation=-math.deg(th),Position=UDim2.fromOffset(AW/2+h*math.sin(th),AH*3/4+h*math.cos(th))})
 local cred=new("TextButton",cv,{Name="Credits",Text="",AutoButtonColor=false,BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0.95,BorderSizePixel=0,Position=UDim2.fromOffset(96,402),Size=UDim2.fromOffset(380,64)})
 new("UICorner",cred,{CornerRadius=UDim.new(0,4)})
 new("UIStroke",cred,{Color=Color3.new(1,1,1),Transparency=0.88,Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
