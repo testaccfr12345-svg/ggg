@@ -79,6 +79,66 @@ if hc:
         bpy.ops.mesh.primitive_cube_add(size=1,location=(sx*0.78,0.05,4.68)); r=bpy.context.object; r.scale=(0.06,0.62,0.12); r.data.materials.append(dk)
         bpy.ops.mesh.primitive_cube_add(size=1,location=(sx*0.66,-0.02,4.25)); st=bpy.context.object; st.scale=(0.05,0.06,0.55); st.rotation_euler=(0,sx*0.12,0); st.data.materials.append(dk)
     bpy.ops.mesh.primitive_cube_add(size=1,location=(0,-0.7,4.98)); n=bpy.context.object; n.scale=(0.3,0.12,0.18); n.rotation_euler=(0.35,0,0); n.data.materials.append(dk)
+
+cp=A.get('cap')
+if cp:
+    import numpy as np
+    prof=[(0,0.24),(0.28,0.235),(0.48,0.21),(0.62,0.15),(0.68,0.07),(0.665,0.0),(0.63,-0.05),(0.615,-0.07)]
+    K=60;J=96
+    def pr(t):
+        f=t*(len(prof)-1);i=min(int(f),len(prof)-2);u=f-i
+        a,b=prof[i],prof[i+1]
+        return a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u
+    bm=bmesh.new();rows=[]
+    for k in range(1,K+1):
+        t=k/K;rho,z=pr(t);row=[]
+        for j in range(J):
+            th=2*math.pi*j/J
+            seam=0
+            for m in range(8):
+                dth=(th-m*math.pi/4+math.pi)%(2*math.pi)-math.pi
+                seam=max(seam,math.exp(-(dth/0.05)**2))
+            puff=1-0.035*seam*min(1,t*3)*(1 if t<0.92 else 0)
+            fr0=max(0,math.cos(th));x=rho*math.sin(th)*puff;y=-rho*math.cos(th)*puff*(1.05+0.12*fr0*min(1,t*1.5))
+            fr=max(0,math.cos(th))
+            z2=z-0.08*fr*min(1,t*1.4)*(rho/0.68)+0.03*(1-fr)*(rho/0.68)-0.02*seam*min(1,t*3)*(t<0.92)
+            row.append(bm.verts.new((x,y+0.02,5.05+z2)))
+        rows.append(row)
+    top=bm.verts.new((0,0.02,5.05+prof[0][1]))
+    for j in range(J): bm.faces.new((top,rows[0][j],rows[0][(j+1)%J]))
+    for k in range(K-1):
+        for j in range(J): bm.faces.new((rows[k][j],rows[k+1][j],rows[k+1][(j+1)%J],rows[k][(j+1)%J]))
+    bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:])
+    me=bpy.data.meshes.new('crown');bm.to_mesh(me);bm.free()
+    cr=bpy.data.objects.new('crown',me);sc.collection.objects.link(cr)
+    for p in me.polygons: p.use_smooth=True
+    so=cr.modifiers.new('s','SOLIDIFY');so.thickness=0.03;so.offset=-1
+    cm=bpy.data.materials.new('tweed');cm.use_nodes=True;nt=cm.node_tree;b=nt.nodes['Principled BSDF'];b.inputs['Roughness'].default_value=0.95
+    tc=nt.nodes.new('ShaderNodeTexCoord');mp=nt.nodes.new('ShaderNodeMapping');mp.inputs['Scale'].default_value=(cp.get('scale',2.2),)*3
+    tx=nt.nodes.new('ShaderNodeTexImage');tx.image=bpy.data.images.load(cp['tex']);tx.projection='BOX';tx.projection_blend=0.35
+    nt.links.new(tc.outputs['Object'],mp.inputs['Vector']);nt.links.new(mp.outputs['Vector'],tx.inputs['Vector'])
+    tint=nt.nodes.new('ShaderNodeMix');tint.data_type='RGBA';tint.blend_type='MULTIPLY';tint.inputs[0].default_value=1.0;tint.inputs[7].default_value=srgb(cp.get('tint',[255,255,255]))
+    nt.links.new(tx.outputs['Color'],tint.inputs[6]);nt.links.new(tint.outputs[2],b.inputs['Base Color'])
+    bp=nt.nodes.new('ShaderNodeBump');bp.inputs['Strength'].default_value=0.35;bp.inputs['Distance'].default_value=0.01
+    nt.links.new(tx.outputs['Color'],bp.inputs['Height']);nt.links.new(bp.outputs['Normal'],b.inputs['Normal'])
+    cr.data.materials.append(cm)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=24,ring_count=12,radius=0.05,location=(0,0.02,5.05+prof[0][1]))
+    bt=bpy.context.object;bt.scale=(1,1,0.45);bt.data.materials.append(cm)
+    for p in bt.data.polygons: p.use_smooth=True
+    bm=bmesh.new();N=40;outer=[];inner=[]
+    for i in range(N+1):
+        th=-1.25+2.5*i/N
+        ri=0.62;ro=0.62+0.24*math.cos(th*0.95)**1.6
+        for r,lst in ((ri,inner),(ro,outer)):
+            x=r*math.sin(th);y=-r*math.cos(th)*1.05
+            drop=0.07*max(0,(r-0.62))/0.24
+            lst.append(bm.verts.new((x,y+0.02,5.0-drop)))
+    for i in range(N): bm.faces.new((inner[i],outer[i],outer[i+1],inner[i+1]))
+    me=bpy.data.meshes.new('brim');bm.to_mesh(me);bm.free()
+    br=bpy.data.objects.new('brim',me);sc.collection.objects.link(br)
+    for p in me.polygons: p.use_smooth=True
+    so=br.modifiers.new('s','SOLIDIFY');so.thickness=0.035;br.modifiers.new('sub','SUBSURF').levels=1
+    br.data.materials.append(cm)
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(0.32,0.34,0.38,1); w.node_tree.nodes['Background'].inputs[1].default_value=0.6
 bpy.ops.object.light_add(type='SUN',location=(4,-6,8)); L=bpy.context.object; L.data.energy=3.2; L.rotation_euler=(math.radians(50),0,math.radians(30))
 bpy.ops.object.light_add(type='AREA',location=(-5,-4,5)); L2=bpy.context.object; L2.data.energy=250; L2.data.size=5; L2.rotation_euler=(math.radians(60),0,math.radians(-50))
