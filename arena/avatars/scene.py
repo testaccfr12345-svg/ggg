@@ -255,28 +255,35 @@ if bt:
     nz=nt.nodes.new('ShaderNodeTexNoise');nz.inputs['Scale'].default_value=300;nz.inputs['Detail'].default_value=8
     bp=nt.nodes.new('ShaderNodeBump');bp.inputs['Strength'].default_value=0.15;bp.inputs['Distance'].default_value=0.003
     nt.links.new(nz.outputs['Fac'],bp.inputs['Height']);nt.links.new(bp.outputs['Normal'],b.inputs['Normal'])
-    J=128;bm=bmesh.new();rows=[]
-    NB=6;NC=18;ND=26
-    zB=4.965;zC=5.0;zT=bt.get('top',5.47)
+    J=160;bm=bmesh.new();rows=[]
+    zT=bt.get('top',5.34);OX=-0.08
+    def RZ(th):
+        c=-math.sin(th)
+        sl=bt.get('slouch',1.0)
+        R=max(0.7,0.76+0.15*sl*c-0.03*math.cos(th)**2)
+        zr=5.15-0.15*sl*max(0,c)**1.5
+        return R,zr
     def prof(th):
-        side=max(0,-math.sin(th))**1.3
-        Rm=0.76+0.1*side;zM=5.2-0.07*side;bl=0.36;bu=zT-zM
-        f0=-math.acos(0.62/Rm)
-        pts=[(0.62,zM+bl*math.sin(f0)-0.03)]
-        N=48
-        for i in range(N+1):
-            f=f0+(math.pi/2*0.985-f0)*i/N
-            b=bl if f<0 else bu
-            pts.append((Rm*math.cos(f),zM+b*math.sin(f)))
+        R,zr=RZ(th)
+        pts=[(0.622,4.97),(0.622,5.0)]
+        for i in range(1,7):
+            u=i/6;pts.append((0.622+(R-0.04-0.622)*u,5.0+(zr-0.05-5.0)*u))
+        for i in range(1,9):
+            a=-math.pi/2+math.pi*i/8*0.9
+            pts.append((R-0.04+0.04*math.cos(a),zr-0.01+0.04*math.sin(a)))
+        Rs,zs=pts[-1]
+        N=36
+        for i in range(1,N+1):
+            u=i/N*0.985
+            pts.append((Rs*(1-u),zs+(zT-zs)*(1-(1-u)**3)))
         return pts
     for j in range(J):
         th=2*math.pi*j/J;row=[]
         for (r,z) in prof(th):
-            k=min(1,max(0,(r-0.62)/0.2))
-            x=r*math.sin(th)-0.06*k;y=-r*math.cos(th)
-            row.append(bm.verts.new((x,y,z)))
+            k=min(1,max(0,(5.0-z)/-0.1)) if z>5.0 else 0
+            row.append(bm.verts.new((r*math.sin(th)+OX*k,-r*math.cos(th),z)))
         rows.append(row)
-    n=len(rows[0]);top=bm.verts.new((-0.06,0,zT))
+    n=len(rows[0]);top=bm.verts.new((OX,0,zT))
     for j in range(J):
         a,b2=rows[j],rows[(j+1)%J]
         for i in range(n-1): bm.faces.new((a[i],b2[i],b2[i+1],a[i+1]))
@@ -287,17 +294,19 @@ if bt:
     for p in me.polygons: p.use_smooth=True
     o.modifiers.new('sub','SUBSURF').levels=1
     lm=col_mat('band',(26,24,22),0.5)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=128,radius=0.622,depth=0.035,location=(0,0,5.2-0.36*math.sqrt(1-(0.62/0.76)**2)-0.03))
+    bpy.ops.mesh.primitive_cylinder_add(vertices=128,radius=0.624,depth=0.035,location=(0,0,4.985))
     bd=bpy.context.object;bd.data.materials.append(lm)
     for p in bd.data.polygons: p.use_smooth=True
-    th=0.55;Rm=0.765;zb=5.22
-    bx,by=Rm*math.sin(th)*0.99,-Rm*math.cos(th)*0.99
-    rot=(math.pi/2-0.25,0,th)
+    th=0.62;R,zr=RZ(th);u=0.1
+    rr=(R-0.01)*(1-u);zb=zr+(zT-zr)*(1-(1-u)**3)+0.01
+    bx,by=rr*math.sin(th)+OX,-rr*math.cos(th)
+    rot=(math.pi/2-0.55,0,th)
     gm=col_mat('badge',(200,165,70),0.35,1.0)
     bpy.ops.mesh.primitive_cylinder_add(vertices=32,radius=0.1,depth=0.03,location=(bx,by,zb),rotation=rot)
     bg=bpy.context.object;bg.data.materials.append(gm)
     bpy.ops.mesh.primitive_cylinder_add(vertices=5,radius=0.06,depth=0.02,location=(bx*1.025,by*1.025,zb+0.004),rotation=rot)
     st=bpy.context.object;st.data.materials.append(col_mat('badge2',(150,30,30),0.5))
+    if not bt.get('star',True): bpy.data.objects.remove(st)
 
 hr=A.get('hair')
 if hr:
@@ -316,15 +325,15 @@ if hr:
     for k in range(K+1):
         t=k/K;row=[]
         for j in range(J):
-            th=2*math.pi*j/J;zb=bottom(th);zt=5.2
+            th=2*math.pi*j/J;zb=bottom(th);zt=hr.get('zt',5.2)
             if t<0.6:
                 z=zb+(zt-zb)*(t/0.6);rr=R*(1-0.03*(1-min(1,t/0.08)))
             else:
                 ph=(t-0.6)/0.4*math.pi/2*0.98
-                z=zt+0.08*math.sin(ph);rr=R*math.cos(ph)
+                z=zt+hr.get('dome',0.08)*math.sin(ph);rr=R*math.cos(ph)
             row.append(bm.verts.new((rr*math.sin(th),-rr*math.cos(th),z)))
         rows.append(row)
-    top=bm.verts.new((0,0,5.28))
+    top=bm.verts.new((0,0,hr.get('zt',5.2)+hr.get('dome',0.08)))
     for k in range(K):
         for j in range(J): bm.faces.new((rows[k][j],rows[k][(j+1)%J],rows[k+1][(j+1)%J],rows[k+1][j]))
     for j in range(J): bm.faces.new((rows[K][j],rows[K][(j+1)%J],top))
