@@ -33,8 +33,10 @@ w.C0 = ak.CFrame:Inverse() * h.CFrame
 w.Parent = h
 gun.Name = "AKM"
 gun.Parent = n
-local ai = n:FindFirstChild("NPC AI")
-if ai then ai.Enabled = false end
+for _, d in ipairs(n:GetDescendants()) do
+	if d:IsA("Script") or d:IsA("LocalScript") then d:Destroy() end
+end
+n.HumanoidRootPart.Anchored = true
 do
  for _, j in ipairs({ n.Torso.Neck, n.Torso["Left Shoulder"], n.Torso["Right Shoulder"], n.Torso["Left Hip"], n.Torso["Right Hip"], n.HumanoidRootPart.RootJoint }) do j.C1 = CFrame.new() end
  local T=n.Torso local CF=CFrame.new
