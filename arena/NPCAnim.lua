@@ -42,6 +42,7 @@ P.shoot2 = {
 	neck = CF(0.121206045, 1.4753027, -0.0450725555, 0.336823881, 0.221664757, 0.915103495, -0.173648164, 0.969846308, -0.171010077, -0.925416648, -0.101305753, 0.365159094),
 }
 local GRIP = CF(0, 0, 0.48)
+local OFF = { idle = CF(-0.12, -0.04, -0.53), aim = CF(-0.1, 0.16, -0.41) }
 
 local rigs = {}
 local function setup(m)
@@ -86,6 +87,9 @@ RunService.RenderStepped:Connect(function(dt)
 		if state == "walk" then
 			pose = (r.t % 0.7) < 0.35 and P.walk1 or P.walk2
 			k = 12
+		elseif state == "aim" then
+			pose = P.shoot1
+			k = 10
 		elseif state == "shoot" then
 			pose = (r.t % 0.1) < 0.05 and P.shoot1 or P.shoot2
 			k = 30
@@ -96,7 +100,7 @@ RunService.RenderStepped:Connect(function(dt)
 		local a = 1 - math.exp(-k * dt)
 		for name, j in pairs(r.j) do
 			local target = pose[name]
-			if name == "gun" then target = target * GRIP end
+			if name == "gun" then target = ((state == "aim" or state == "shoot") and OFF.aim or OFF.idle) * target * GRIP end
 			j.C0 = j.C0:Lerp(target, a)
 		end
 	end
