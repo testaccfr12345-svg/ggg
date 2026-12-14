@@ -84,7 +84,7 @@ local function giveGun(m)
 	for _, s in ipairs(gun:GetDescendants()) do
 		if s:IsA("Script") or s:IsA("LocalScript") or s:IsA("Sound") or s:IsA("ParticleEmitter") or s:IsA("JointInstance") or s:IsA("WeldConstraint") then s:Destroy() end
 	end
-	gun:ScaleTo(1.25)
+	gun:ScaleTo(1)
 	local torso = m.Torso
 	local RA = aimArm(m, "Right Shoulder", 1, Vector3.new(1, 0.5, -2))
 	local gunCF = CFrame.new(0.75, 1, -1.05)

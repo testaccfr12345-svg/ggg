@@ -46,7 +46,7 @@ P.shoot2 = {
 	ls = CF(-1.10000956, 0.482372284, -0.926761627, 0.27112025, 0.263066441, 0.925899446, 0.902039289, -0.405109912, -0.149033815, 0.335885197, 0.875603914, -0.347129732),
 	neck = CF(0.121206045, 1.4753027, -0.0450725555, 0.336823881, 0.221664757, 0.915103495, -0.173648164, 0.969846308, -0.171010077, -0.925416648, -0.101305753, 0.365159094),
 }
-local GRIP = CF(0, 0, 0.6)
+local GRIP = CF(0, 0, 0.48)
 
 local rigs = {}
 local function setup(m)
@@ -110,6 +110,6 @@ end)
 s.Parent = SPS
 local m
 for _, c in ipairs(workspace.NPCs:GetChildren()) do if c.Name == "Guard" then m = c break end end
-m:SetAttribute("Demo", true)
+m:SetAttribute("State", "idle")
 m:PivotTo(CFrame.new(6, 4, -6) * CFrame.Angles(0, math.pi, 0))
 return "ok"
