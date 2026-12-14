@@ -29,7 +29,7 @@ end
 local w = Instance.new("Weld")
 w.Part0 = ak
 w.Part1 = h
-w.C0 = ak.CFrame:Inverse() * h.CFrame
+w.C0 = ak.CFrame:Inverse() * h.CFrame * CFrame.new(-0.01, 0.06, 0) * CFrame.Angles(math.rad(3), 0, math.rad(2))
 w.Parent = h
 gun.Name = "AKM"
 gun.Parent = n
