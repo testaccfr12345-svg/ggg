@@ -3,23 +3,21 @@ local old=SG:FindFirstChild("MainMenu") if old then old:Destroy() end
 local K=1.47
 local function osw(w) return Font.new("rbxasset://fonts/families/Oswald.json",w) end
 local function new(c,p,props) local o=Instance.new(c) for k,v in props do o[k]=v end o.Parent=p return o end
-local TS=game:GetService("TextService")
+local WIDTHS={["THE HIT"]={30,42,30,17,42,21,30},PLAY={25,20,25,22},CREDITS={17,18,14,18,9,14,16}}
 local function word(p,name,text,css,weight,color,gap,pos)
 	local s=css*K>100 and 1.65 or 1
 	local size=math.floor(css*K/s+0.5)
 	local f=new("Frame",p,{Name=name,BackgroundTransparency=1,Position=pos})
 	new("UIScale",f,{Scale=s})
-	local x,hgt=0,0
+	local x=0
 	for i=1,#text do
 		local ch=text:sub(i,i)
 		local t=ch==" " and "\u{00A0}" or ch
-		local q=Instance.new("GetTextBoundsParams") q.Text=t q.Font=osw(weight) q.Size=size q.Width=1000
-		local bd=TS:GetTextBoundsAsync(q)
-		new("TextLabel",f,{Name="L"..i,BackgroundTransparency=1,Position=UDim2.fromOffset(x,0),Size=UDim2.fromOffset(bd.X,bd.Y),Text=t,FontFace=osw(weight),TextSize=size,TextColor3=color})
-		x+=bd.X+gap/s
-		hgt=math.max(hgt,bd.Y)
+		local wd=WIDTHS[text][i]
+		new("TextLabel",f,{Name="L"..i,BackgroundTransparency=1,Position=UDim2.fromOffset(x,0),Size=UDim2.fromOffset(wd,size),Text=t,FontFace=osw(weight),TextSize=size,TextColor3=color})
+		x+=wd+gap/s
 	end
-	f.Size=UDim2.fromOffset(x-gap/s,hgt)
+	f.Size=UDim2.fromOffset(x-gap/s,size)
 	return f
 end
 local gui=new("ScreenGui",SG,{Name="MainMenu",IgnoreGuiInset=true,ResetOnSpawn=false,ZIndexBehavior=Enum.ZIndexBehavior.Sibling,DisplayOrder=10})
