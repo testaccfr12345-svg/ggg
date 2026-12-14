@@ -930,11 +930,19 @@ local template = ServerStorage:WaitForChild("DummyTemplate")
 local aimRemote = ReplicatedStorage:WaitForChild("DummyAim")
 local HOME = template:GetPivot().Position
 
-local SND = {
-	plea = {},
-	pain = {},
-	scream = {},
-	death = {},
+local LINES = {
+	plea = {
+		{ "Whoa, whoa! Please don't kill me!", "" },
+		{ "Wait, wait, don't shoot!", "" },
+		{ "I'm not armed, okay? I'm not armed!", "" },
+		{ "Please... I have a family.", "" },
+		{ "Okay, okay! Put the gun down, please!", "" },
+		{ "No, no, no, please!", "" },
+		{ "I didn't do anything, man!", "" },
+	},
+	pain = { { "Agh!", "" }, { "Argh!", "" }, { "Ugh!", "" } },
+	scream = { { "Aaah!", "" }, { "Help!", "" }, { "Somebody help me!", "" }, { "Don't shoot!", "" } },
+	death = { { "", "" } },
 }
 
 local function rnd(a, b)
@@ -963,19 +971,63 @@ local function spawnDummy()
 	local S = { state = "wander", alive = true, lastHP = hum.Health, nextPick = 0, aimer = nil, lastAim = 0, aimStart = 0, fleeUntil = 0, nextLine = 0, lastLine = {}, threat = nil }
 	current = { model = d, S = S }
 
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "Speech"
+	gui.Size = UDim2.fromOffset(420, 44)
+	gui.StudsOffset = Vector3.new(0, 2.6, 0)
+	gui.MaxDistance = 90
+	gui.AlwaysOnTop = true
+	gui.LightInfluence = 0
+	gui.Enabled = false
+	gui.Parent = head
+	local bar = Instance.new("TextLabel")
+	bar.Name = "Bar"
+	bar.AnchorPoint = Vector2.new(0.5, 1)
+	bar.Position = UDim2.fromScale(0.5, 1)
+	bar.Size = UDim2.fromOffset(0, 30)
+	bar.AutomaticSize = Enum.AutomaticSize.X
+	bar.BackgroundColor3 = Color3.new(0, 0, 0)
+	bar.BackgroundTransparency = 0.22
+	bar.BorderSizePixel = 0
+	bar.Font = Enum.Font.FredokaOne
+	bar.TextSize = 18
+	bar.TextColor3 = Color3.new(1, 1, 1)
+	bar.RichText = true
+	bar.Text = ""
+	bar.Parent = gui
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft = UDim.new(0, 12)
+	pad.PaddingRight = UDim.new(0, 12)
+	pad.Parent = bar
+	local sayToken = 0
+
 	local function say(kind, force)
-		local list = SND[kind]
-		if #list == 0 or (voice.IsPlaying and not force) then return end
+		local list = LINES[kind]
+		if not list or #list == 0 or ((voice.IsPlaying or gui.Enabled) and not force) then return end
 		local pick
 		for _ = 1, 6 do
 			pick = list[math.random(1, #list)]
 			if pick ~= S.lastLine[kind] or #list == 1 then break end
 		end
 		S.lastLine[kind] = pick
-		voice:Stop()
-		voice.SoundId = pick
-		voice.PlaybackSpeed = rnd(0.97, 1.03)
-		voice:Play()
+		local text, id = pick[1], pick[2]
+		if id ~= "" then
+			voice:Stop()
+			voice.SoundId = id
+			voice.PlaybackSpeed = rnd(0.97, 1.03)
+			voice:Play()
+		end
+		sayToken += 1
+		if text == "" then
+			gui.Enabled = false
+			return
+		end
+		local tok = sayToken
+		bar.Text = '<font color="#FFD23F">Civilian:</font> ' .. text
+		gui.Enabled = true
+		task.delay(math.max(1.6, #text * 0.075), function()
+			if sayToken == tok then gui.Enabled = false end
+		end)
 	end
 
 	local function eye(p)
