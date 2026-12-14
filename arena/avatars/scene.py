@@ -11,17 +11,16 @@ TORSO={'U':(231,8,128,64),'F':(231,74,128,128),'D':(231,204,128,64),'R':(165,74,
 RA={'U':(217,289,64,64),'L':(19,355,64,128),'B':(85,355,64,128),'R':(151,355,64,128),'F':(217,355,64,128),'D':(217,485,64,64)}
 LA={'U':(308,289,64,64),'F':(308,355,64,128),'L':(374,355,64,128),'B':(440,355,64,128),'R':(506,355,64,128),'D':(308,485,64,64)}
 def srgb(c): return tuple(((v/255)**2.2) for v in c)+(1,)
-def img_mat(name,path,base=None):
+def img_mat(name,paths,base):
     m=bpy.data.materials.new(name); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']
     b.inputs['Roughness'].default_value=0.75
-    t=nt.nodes.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(path); t.interpolation='Linear'
-    if base is not None:
+    rgb=nt.nodes.new('ShaderNodeRGB'); rgb.outputs[0].default_value=srgb(base); cur=rgb.outputs[0]
+    for path in paths:
+        t=nt.nodes.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(path,check_existing=True); t.interpolation=A.get('interp','Linear')
         mix=nt.nodes.new('ShaderNodeMix'); mix.data_type='RGBA'
-        mix.inputs[6].default_value=srgb(base)
-        nt.links.new(t.outputs['Alpha'],mix.inputs[0]); nt.links.new(t.outputs['Color'],mix.inputs[7])
-        nt.links.new(mix.outputs[2],b.inputs['Base Color'])
-    else:
-        nt.links.new(t.outputs['Color'],b.inputs['Base Color'])
+        nt.links.new(t.outputs['Alpha'],mix.inputs[0]); nt.links.new(cur,mix.inputs[6]); nt.links.new(t.outputs['Color'],mix.inputs[7])
+        cur=mix.outputs[2]
+    nt.links.new(cur,b.inputs['Base Color'])
     return m
 def col_mat(name,c,rough=0.7,metal=0):
     m=bpy.data.materials.new(name); m.use_nodes=True; b=m.node_tree.nodes['Principled BSDF']
@@ -41,8 +40,8 @@ def box(name,center,size,regions,mat):
     me=bpy.data.meshes.new(name); bm.to_mesh(me); o=bpy.data.objects.new(name,me); sc.collection.objects.link(o)
     o.data.materials.append(mat); bev=o.modifiers.new('b','BEVEL'); bev.width=0.03; bev.segments=2
     return o
-shirt=img_mat('shirt',A['shirt'],A['skin']); pants=img_mat('pants',A['pants'],A['skin'])
-box('Torso',(0,0,3),(2,1,2),TORSO,shirt)
+shirt=img_mat('shirt',[A['shirt']],A['skin']); pants=img_mat('pants',[A['pants']],A['skin']); tm=img_mat('torso',[A['pants'],A['shirt']],A['skin'])
+box('Torso',(0,0,3),(2,1,2),TORSO,tm)
 box('RArm',(-1.5,0,3),(1,1,2),RA,shirt); box('LArm',(1.5,0,3),(1,1,2),LA,shirt)
 box('RLeg',(-0.5,0,1),(1,1,2),RA,pants); box('LLeg',(0.5,0,1),(1,1,2),LA,pants)
 bpy.ops.mesh.primitive_cylinder_add(vertices=48,radius=0.6,depth=1.2,location=(0,0,4.6))
@@ -56,7 +55,7 @@ uvl=me.uv_layers.new(name='FaceUV')
 for poly in me.polygons:
     for li in poly.loop_indices:
         v=me.vertices[me.loops[li].vertex_index].co
-        uvl.data[li].uv=((v.x+0.6)/1.2,(v.z+0.6)/1.2)
+        uvl.data[li].uv=((v.x+0.6)/1.2,(v.z+0.7)/1.2)
 hm=bpy.data.materials.new('head'); hm.use_nodes=True; nt=hm.node_tree; b=nt.nodes['Principled BSDF']; b.inputs['Roughness'].default_value=0.6
 t=nt.nodes.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(A['face'])
 uvn=nt.nodes.new('ShaderNodeUVMap'); uvn.uv_map='FaceUV'; nt.links.new(uvn.outputs['UV'],t.inputs['Vector'])
