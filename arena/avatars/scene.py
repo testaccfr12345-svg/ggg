@@ -83,7 +83,7 @@ if hc:
 cp=A.get('cap')
 if cp:
     import numpy as np
-    prof=[(0,0.24),(0.28,0.235),(0.48,0.21),(0.62,0.15),(0.68,0.07),(0.665,0.0),(0.63,-0.05),(0.615,-0.07)]
+    prof=[(0,0.36),(0.3,0.355),(0.55,0.31),(0.72,0.2),(0.79,0.08),(0.75,-0.02),(0.66,-0.07),(0.625,-0.08)]
     K=60;J=96
     def pr(t):
         f=t*(len(prof)-1);i=min(int(f),len(prof)-2);u=f-i
@@ -99,12 +99,12 @@ if cp:
                 dth=(th-m*math.pi/4+math.pi)%(2*math.pi)-math.pi
                 seam=max(seam,math.exp(-(dth/0.05)**2))
             puff=1-0.035*seam*min(1,t*3)*(1 if t<0.92 else 0)
-            fr0=max(0,math.cos(th));x=rho*math.sin(th)*puff;y=-rho*math.cos(th)*puff*(1.05+0.12*fr0*min(1,t*1.5))
+            x=rho*math.sin(th)*puff;y=-rho*math.cos(th)*puff*1.07
             fr=max(0,math.cos(th))
-            z2=z-0.08*fr*min(1,t*1.4)*(rho/0.68)+0.03*(1-fr)*(rho/0.68)-0.02*seam*min(1,t*3)*(t<0.92)
-            row.append(bm.verts.new((x,y+0.02,5.05+z2)))
+            z2=z-0.11*fr*min(1,t*1.4)*(rho/0.79)-0.02*seam*min(1,t*3)*(t<0.92)
+            row.append(bm.verts.new((x,y+0.02,4.98+z2)))
         rows.append(row)
-    top=bm.verts.new((0,0.02,5.05+prof[0][1]))
+    top=bm.verts.new((0,0.02,4.98+prof[0][1]))
     for j in range(J): bm.faces.new((top,rows[0][j],rows[0][(j+1)%J]))
     for k in range(K-1):
         for j in range(J): bm.faces.new((rows[k][j],rows[k+1][j],rows[k+1][(j+1)%J],rows[k][(j+1)%J]))
@@ -122,22 +122,22 @@ if cp:
     bp=nt.nodes.new('ShaderNodeBump');bp.inputs['Strength'].default_value=0.35;bp.inputs['Distance'].default_value=0.01
     nt.links.new(tx.outputs['Color'],bp.inputs['Height']);nt.links.new(bp.outputs['Normal'],b.inputs['Normal'])
     cr.data.materials.append(cm)
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=24,ring_count=12,radius=0.05,location=(0,0.02,5.05+prof[0][1]))
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=24,ring_count=12,radius=0.075,location=(0,0.02,4.98+prof[0][1]))
     bt=bpy.context.object;bt.scale=(1,1,0.45);bt.data.materials.append(cm)
     for p in bt.data.polygons: p.use_smooth=True
     bm=bmesh.new();N=40;outer=[];inner=[]
     for i in range(N+1):
         th=-1.25+2.5*i/N
-        ri=0.62;ro=0.62+0.24*math.cos(th*0.95)**1.6
+        ri=0.64;ro=0.64+0.34*math.cos(th*0.95)**1.6
         for r,lst in ((ri,inner),(ro,outer)):
-            x=r*math.sin(th);y=-r*math.cos(th)*1.05
-            drop=0.07*max(0,(r-0.62))/0.24
-            lst.append(bm.verts.new((x,y+0.02,5.0-drop)))
+            x=r*math.sin(th);y=-r*math.cos(th)*1.07
+            drop=0.07*max(0,(r-0.64))/0.34
+            lst.append(bm.verts.new((x,y+0.02,4.9-drop)))
     for i in range(N): bm.faces.new((inner[i],outer[i],outer[i+1],inner[i+1]))
     me=bpy.data.meshes.new('brim');bm.to_mesh(me);bm.free()
     br=bpy.data.objects.new('brim',me);sc.collection.objects.link(br)
     for p in me.polygons: p.use_smooth=True
-    so=br.modifiers.new('s','SOLIDIFY');so.thickness=0.035;br.modifiers.new('sub','SUBSURF').levels=1
+    so=br.modifiers.new('s','SOLIDIFY');so.thickness=0.045;br.modifiers.new('sub','SUBSURF').levels=1
     br.data.materials.append(cm)
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(0.32,0.34,0.38,1); w.node_tree.nodes['Background'].inputs[1].default_value=0.6
 bpy.ops.object.light_add(type='SUN',location=(4,-6,8)); L=bpy.context.object; L.data.energy=3.2; L.rotation_euler=(math.radians(50),0,math.radians(30))
