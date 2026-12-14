@@ -196,6 +196,88 @@ if pc:
     for p in me.polygons: p.use_smooth=True
     so=v.modifiers.new('s','SOLIDIFY');so.thickness=0.04;v.modifiers.new('sub','SUBSURF').levels=1
     v.data.materials.append(fm)
+
+bn=A.get('beanie')
+if bn:
+    km=bpy.data.materials.new('knit');km.use_nodes=True;nt=km.node_tree;b=nt.nodes['Principled BSDF'];b.inputs['Roughness'].default_value=0.95
+    b.inputs['Base Color'].default_value=srgb(bn['color'])
+    try: b.inputs['Sheen Weight'].default_value=0.4
+    except Exception: pass
+    tc=nt.nodes.new('ShaderNodeTexCoord');wv=nt.nodes.new('ShaderNodeTexWave');wv.wave_type='BANDS';wv.bands_direction='Z';wv.inputs['Scale'].default_value=60;wv.inputs['Distortion'].default_value=1.5
+    nz=nt.nodes.new('ShaderNodeTexNoise');nz.inputs['Scale'].default_value=260
+    mx=nt.nodes.new('ShaderNodeMath');mx.operation='ADD'
+    nt.links.new(tc.outputs['Object'],wv.inputs['Vector']);nt.links.new(wv.outputs['Fac'],mx.inputs[0]);nt.links.new(nz.outputs['Fac'],mx.inputs[1])
+    bp=nt.nodes.new('ShaderNodeBump');bp.inputs['Strength'].default_value=0.35;bp.inputs['Distance'].default_value=0.004
+    nt.links.new(mx.outputs[0],bp.inputs['Height']);nt.links.new(bp.outputs['Normal'],b.inputs['Normal'])
+    R=bn.get('r',0.6);z0=bn.get('z',5.0);hgt=bn.get('h',0.38);NR=bn.get('ribs',44);cuff=bn.get('cuff',0.15)
+    def rib(th,amp): return 1+amp*(0.5+0.5*math.cos(NR*th))**1.5
+    bm=bmesh.new();J=NR*8;K=40;rows=[]
+    for k in range(K+1):
+        t=k/K;ph=t*math.pi/2*0.995
+        c,sn=math.cos(ph),math.sin(ph)
+        rr=R*(c**(2/2.6));zz=hgt*(sn**(2/2.6))
+        a=0.03*max(0,1-t/0.85)
+        row=[]
+        for j in range(J):
+            th=2*math.pi*j/J;r2=rr*rib(th,a)
+            row.append(bm.verts.new((r2*math.sin(th),-r2*math.cos(th),z0+zz)))
+        rows.append(row)
+    top=bm.verts.new((0,0,z0+hgt))
+    for k in range(K):
+        for j in range(J): bm.faces.new((rows[k][j],rows[k][(j+1)%J],rows[k+1][(j+1)%J],rows[k+1][j]))
+    for j in range(J): bm.faces.new((rows[K][j],rows[K][(j+1)%J],top))
+    bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:])
+    me=bpy.data.meshes.new('beanie');bm.to_mesh(me);bm.free()
+    o=bpy.data.objects.new('beanie',me);sc.collection.objects.link(o);o.data.materials.append(km)
+    for p in me.polygons: p.use_smooth=True
+    bm=bmesh.new();K2=24;rows=[]
+    for k in range(K2):
+        a=2*math.pi*k/K2
+        dr=0.03*math.cos(a);dz=cuff/2*math.sin(a)
+        dr=0.035+0.035*math.copysign(abs(math.cos(a))**0.5,math.cos(a))
+        dz=cuff/2*math.copysign(abs(math.sin(a))**0.6,math.sin(a))
+        row=[]
+        for j in range(J):
+            th=2*math.pi*j/J;r2=(R-0.01+dr)*rib(th,0.035*max(0,math.cos(a)))
+            row.append(bm.verts.new((r2*math.sin(th),-r2*math.cos(th),z0+cuff/2-0.02+dz)))
+        rows.append(row)
+    for k in range(K2):
+        for j in range(J): bm.faces.new((rows[k][j],rows[k][(j+1)%J],rows[(k+1)%K2][(j+1)%J],rows[(k+1)%K2][j]))
+    bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:])
+    me=bpy.data.meshes.new('cuff');bm.to_mesh(me);bm.free()
+    o=bpy.data.objects.new('cuff',me);sc.collection.objects.link(o);o.data.materials.append(km)
+    for p in me.polygons: p.use_smooth=True
+
+bt=A.get('beret')
+if bt:
+    fm=bpy.data.materials.new('felt');fm.use_nodes=True;nt=fm.node_tree;b=nt.nodes['Principled BSDF'];b.inputs['Roughness'].default_value=0.95
+    b.inputs['Base Color'].default_value=srgb(bt['color'])
+    nz=nt.nodes.new('ShaderNodeTexNoise');nz.inputs['Scale'].default_value=300;nz.inputs['Detail'].default_value=8
+    bp=nt.nodes.new('ShaderNodeBump');bp.inputs['Strength'].default_value=0.15;bp.inputs['Distance'].default_value=0.003
+    nt.links.new(nz.outputs['Fac'],bp.inputs['Height']);nt.links.new(bp.outputs['Normal'],b.inputs['Normal'])
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=96,ring_count=48,radius=1,location=(0,0,0))
+    o=bpy.context.object;o.data.materials.append(fm)
+    zc=bt.get('z',5.13)
+    for v in o.data.vertices:
+        x,y,z=v.co
+        x2=x*0.8-0.1;y2=y*0.78
+        z2=z*0.16
+        side=max(0,-x)
+        z2-=0.2*side**2.2
+        z2+=0.05*max(0,x)
+        if z<0: z2=z*0.13-0.01*side
+        v.co=(x2,y2+0.02,zc+z2)
+    for p in o.data.polygons: p.use_smooth=True
+    o.modifiers.new('sub','SUBSURF').levels=1
+    lm=col_mat('band',(32,28,24),0.6)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.615,minor_radius=0.03,major_segments=96,location=(0,0,bt.get('bz',5.02)))
+    bd=bpy.context.object;bd.scale=(1,1.02,1.2);bd.data.materials.append(lm)
+    for p in bd.data.polygons: p.use_smooth=True
+    gm=col_mat('badge',(200,165,70),0.35,1.0)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=32,radius=0.1,depth=0.03,location=(0.3,-0.69,5.14),rotation=(math.pi/2-0.25,0,0))
+    bg=bpy.context.object;bg.data.materials.append(gm)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=5,radius=0.06,depth=0.02,location=(0.3,-0.705,5.145),rotation=(math.pi/2-0.25,0,0))
+    st=bpy.context.object;st.data.materials.append(col_mat('badge2',(150,30,30),0.5))
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(0.32,0.34,0.38,1); w.node_tree.nodes['Background'].inputs[1].default_value=0.6
 bpy.ops.object.light_add(type='SUN',location=(4,-6,8)); L=bpy.context.object; L.data.energy=3.2; L.rotation_euler=(math.radians(50),0,math.radians(30))
 bpy.ops.object.light_add(type='AREA',location=(-5,-4,5)); L2=bpy.context.object; L2.data.energy=250; L2.data.size=5; L2.rotation_euler=(math.radians(60),0,math.radians(-50))
