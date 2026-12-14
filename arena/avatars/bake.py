@@ -446,6 +446,9 @@ def shirt(cfg):
         cut[yb:y1, x0:x1] = True
     x0, y0, x1, y1 = [int(v) for v in T.rect('D')]
     cut[y0:y1, x0:x1] = True
+    vm = Image.new('L', (PW, PH), 0)
+    ImageDraw.Draw(vm).polygon([T.pix('F', a, b) for a, b in [(0.68, 2.0), (1.0, 1.53), (1.32, 2.0)]], fill=255)
+    cut |= np.array(vm) > 127
     compose(M, alb, ao, nrm, parts, cfg['out'] + '_shirt.png', cut)
 
 
@@ -536,7 +539,14 @@ def pants(cfg):
     alb = bake(tgt, tex, 'DIFFUSE', 1)
     nrm = bake(tgt, tex, 'NORMAL', 1, True)
     ao = bake(tgt, tex, 'AO', cfg.get('ao_samples', 48))
-    compose(M, alb, ao, nrm, parts, cfg['out'] + '_pants.png')
+    cut = np.zeros((PH, PW), bool)
+    for k in SIDES:
+        x0, y0, x1, y1 = [int(v) for v in T.rect(k)]
+        yb = int(T.pix(k, 0, 0.32)[1])
+        cut[y0:yb, x0:x1] = True
+    x0, y0, x1, y1 = [int(v) for v in T.rect('U')]
+    cut[y0:y1, x0:x1] = True
+    compose(M, alb, ao, nrm, parts, cfg['out'] + '_pants.png', cut)
 
 
 if __name__ == '__main__':

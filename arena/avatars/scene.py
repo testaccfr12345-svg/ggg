@@ -255,28 +255,48 @@ if bt:
     nz=nt.nodes.new('ShaderNodeTexNoise');nz.inputs['Scale'].default_value=300;nz.inputs['Detail'].default_value=8
     bp=nt.nodes.new('ShaderNodeBump');bp.inputs['Strength'].default_value=0.15;bp.inputs['Distance'].default_value=0.003
     nt.links.new(nz.outputs['Fac'],bp.inputs['Height']);nt.links.new(bp.outputs['Normal'],b.inputs['Normal'])
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=96,ring_count=48,radius=1,location=(0,0,0))
-    o=bpy.context.object;o.data.materials.append(fm)
-    zc=bt.get('z',5.13)
-    for v in o.data.vertices:
-        x,y,z=v.co
-        x2=x*0.82-0.1;y2=y*0.8
-        z2=0.34*max(0,z)**0.8
-        side=max(0,-x)
-        z2-=0.26*side**2.2
-        z2+=0.05*max(0,x)
-        if z<0: z2=z*0.15-0.02*side
-        v.co=(x2,y2+0.02,zc+z2)
-    for p in o.data.polygons: p.use_smooth=True
+    J=128;bm=bmesh.new();rows=[]
+    NB=6;NC=18;ND=26
+    zB=4.965;zC=5.0;zT=bt.get('top',5.47)
+    def prof(th):
+        side=max(0,-math.sin(th))**1.3
+        Rm=0.76+0.1*side;zM=5.2-0.07*side;bl=0.36;bu=zT-zM
+        f0=-math.acos(0.62/Rm)
+        pts=[(0.62,zM+bl*math.sin(f0)-0.03)]
+        N=48
+        for i in range(N+1):
+            f=f0+(math.pi/2*0.985-f0)*i/N
+            b=bl if f<0 else bu
+            pts.append((Rm*math.cos(f),zM+b*math.sin(f)))
+        return pts
+    for j in range(J):
+        th=2*math.pi*j/J;row=[]
+        for (r,z) in prof(th):
+            k=min(1,max(0,(r-0.62)/0.2))
+            x=r*math.sin(th)-0.06*k;y=-r*math.cos(th)
+            row.append(bm.verts.new((x,y,z)))
+        rows.append(row)
+    n=len(rows[0]);top=bm.verts.new((-0.06,0,zT))
+    for j in range(J):
+        a,b2=rows[j],rows[(j+1)%J]
+        for i in range(n-1): bm.faces.new((a[i],b2[i],b2[i+1],a[i+1]))
+        bm.faces.new((a[n-1],b2[n-1],top))
+    bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:])
+    me=bpy.data.meshes.new('beret');bm.to_mesh(me);bm.free()
+    o=bpy.data.objects.new('beret',me);sc.collection.objects.link(o);o.data.materials.append(fm)
+    for p in me.polygons: p.use_smooth=True
     o.modifiers.new('sub','SUBSURF').levels=1
-    lm=col_mat('band',(32,28,24),0.6)
-    bpy.ops.mesh.primitive_torus_add(major_radius=0.615,minor_radius=0.03,major_segments=96,location=(0,0,bt.get('bz',5.02)))
-    bd=bpy.context.object;bd.scale=(1,1.02,1.2);bd.data.materials.append(lm)
+    lm=col_mat('band',(26,24,22),0.5)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=128,radius=0.622,depth=0.035,location=(0,0,5.2-0.36*math.sqrt(1-(0.62/0.76)**2)-0.03))
+    bd=bpy.context.object;bd.data.materials.append(lm)
     for p in bd.data.polygons: p.use_smooth=True
+    th=0.55;Rm=0.765;zb=5.22
+    bx,by=Rm*math.sin(th)*0.99,-Rm*math.cos(th)*0.99
+    rot=(math.pi/2-0.25,0,th)
     gm=col_mat('badge',(200,165,70),0.35,1.0)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=32,radius=0.1,depth=0.03,location=(0.3,-0.71,5.2),rotation=(math.pi/2-0.35,0,0))
+    bpy.ops.mesh.primitive_cylinder_add(vertices=32,radius=0.1,depth=0.03,location=(bx,by,zb),rotation=rot)
     bg=bpy.context.object;bg.data.materials.append(gm)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=5,radius=0.06,depth=0.02,location=(0.3,-0.725,5.205),rotation=(math.pi/2-0.35,0,0))
+    bpy.ops.mesh.primitive_cylinder_add(vertices=5,radius=0.06,depth=0.02,location=(bx*1.025,by*1.025,zb+0.004),rotation=rot)
     st=bpy.context.object;st.data.materials.append(col_mat('badge2',(150,30,30),0.5))
 
 hr=A.get('hair')
