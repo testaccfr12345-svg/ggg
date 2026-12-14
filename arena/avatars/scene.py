@@ -260,12 +260,12 @@ if bt:
     zc=bt.get('z',5.13)
     for v in o.data.vertices:
         x,y,z=v.co
-        x2=x*0.8-0.1;y2=y*0.78
-        z2=z*0.16
+        x2=x*0.82-0.1;y2=y*0.8
+        z2=0.34*max(0,z)**0.8
         side=max(0,-x)
-        z2-=0.2*side**2.2
+        z2-=0.26*side**2.2
         z2+=0.05*max(0,x)
-        if z<0: z2=z*0.13-0.01*side
+        if z<0: z2=z*0.15-0.02*side
         v.co=(x2,y2+0.02,zc+z2)
     for p in o.data.polygons: p.use_smooth=True
     o.modifiers.new('sub','SUBSURF').levels=1
@@ -274,9 +274,9 @@ if bt:
     bd=bpy.context.object;bd.scale=(1,1.02,1.2);bd.data.materials.append(lm)
     for p in bd.data.polygons: p.use_smooth=True
     gm=col_mat('badge',(200,165,70),0.35,1.0)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=32,radius=0.1,depth=0.03,location=(0.3,-0.69,5.14),rotation=(math.pi/2-0.25,0,0))
+    bpy.ops.mesh.primitive_cylinder_add(vertices=32,radius=0.1,depth=0.03,location=(0.3,-0.71,5.2),rotation=(math.pi/2-0.35,0,0))
     bg=bpy.context.object;bg.data.materials.append(gm)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=5,radius=0.06,depth=0.02,location=(0.3,-0.705,5.145),rotation=(math.pi/2-0.25,0,0))
+    bpy.ops.mesh.primitive_cylinder_add(vertices=5,radius=0.06,depth=0.02,location=(0.3,-0.725,5.205),rotation=(math.pi/2-0.35,0,0))
     st=bpy.context.object;st.data.materials.append(col_mat('badge2',(150,30,30),0.5))
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(0.32,0.34,0.38,1); w.node_tree.nodes['Background'].inputs[1].default_value=0.6
 bpy.ops.object.light_add(type='SUN',location=(4,-6,8)); L=bpy.context.object; L.data.energy=3.2; L.rotation_euler=(math.radians(50),0,math.radians(30))
