@@ -16,8 +16,8 @@ local GUARD = {
 	L = { fist = Vector3.new(-0.56, -0.56, -1.62), dir = Vector3.new(-0.45, -0.95, 1.1).Unit, roll = 18 },
 }
 local HIT = {
-	R = { fist = Vector3.new(0.14, -0.33, -2.2), dir = Vector3.new(0.7, -0.82, 2.5).Unit, roll = -26 },
-	L = { fist = Vector3.new(-0.12, -0.31, -2.12), dir = Vector3.new(-0.68, -0.8, 2.5).Unit, roll = 26 },
+	R = { fist = Vector3.new(0.14, -0.33, -2.36), dir = Vector3.new(0.7, -0.82, 2.5).Unit, roll = -26 },
+	L = { fist = Vector3.new(-0.12, -0.31, -2.28), dir = Vector3.new(-0.68, -0.8, 2.5).Unit, roll = 26 },
 }
 local WIND = { R = Vector3.new(0.03, -0.06, 0.08), L = Vector3.new(-0.01, -0.03, 0.03) }
 local TUCK = { R = Vector3.new(-0.08, 0.07, 0.08), L = Vector3.new(0.08, 0.07, 0.08) }
@@ -32,7 +32,7 @@ for _, c in pairs(TIME) do
 	c.c = c.b + c.hold
 	c.e = c.c + c.back
 end
-local GAP, RESET, REACH, RADIUS = 0.4, 1.1, 4.2, 0.7
+local GAP, RESET, REACH, RADIUS = 0.4, 1.1, 4.6, 0.7
 
 local function makeArm(name)
 	local p = Instance.new("Part")
