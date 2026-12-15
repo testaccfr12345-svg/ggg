@@ -93,7 +93,7 @@ def street_lamp():
 def wall_lamp():
     join("Pole",[box("Pole",(0.4,1.6,0.25),(0,0.8,0)),box("Pole",(0.6,0.15,0.6),(0,0.07,0))])
     h=tapered("Head",1.2,1.2,0.4,0.4,0.6,(0,1.6,-0.55)); join("Head",[h])
-    join("Bulb",[cyl("Bulb",0.3,0.12,(0,1.6,-0.6),verts=8)])
+    join("Bulb",[cyl("Bulb",0.3,0.06,(0,1.6,-0.57),verts=8)])
     finish("WallLamp",{"Pole":DARK,"Head":(0.1,0.1,0.1),"Bulb":(1,0.75,0.4)},(3,4,1),(0,1,-0.3))
 
 def pipe():

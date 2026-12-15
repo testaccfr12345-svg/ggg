@@ -221,9 +221,9 @@ end
 for _, l in ipairs(lampsLit) do
 	local s = Instance.new("SpotLight")
 	s.Face = Enum.NormalId.Bottom
-	s.Angle = 120
-	s.Range = 20
-	s.Brightness = 1.6
+	s.Angle = 140
+	s.Range = 32
+	s.Brightness = 5
 	s.Color = C(255, 180, 110)
 	s.Shadows = false
 	s.Parent = l.Bulb

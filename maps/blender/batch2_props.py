@@ -197,5 +197,7 @@ def gun_rack():
     finish("GunRack", {"Board": (0.35, 0.25, 0.15), "Gun": (0.06, 0.06, 0.06)}, view=(0.4, 1.4, 0.3))
 
 
+_ONLY = __import__('os').environ.get('ONLY')
 for f in (van, tire_stack, cooler, boombox, bottles, pallet_rack, forklift, container, catwalk, stairs, hanging_lamp, desk, office_chair, filing_cabinet, workbench, gun_crate, ammo_crate, generator, locker, tarp, gun_rack):
-    f()
+    if not _ONLY or f.__name__ in _ONLY.split(','):
+        f()

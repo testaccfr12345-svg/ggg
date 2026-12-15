@@ -94,6 +94,7 @@ def tapered(name, w0, d0, w1, d1, h, loc):
     vs = [bm.verts.new((sx*w/2, sy*d/2, z)) for (w,d,z) in ((w0,d0,0),(w1,d1,h)) for (sx,sy) in ((-1,-1),(1,-1),(1,1),(-1,1))]
     for f in ((0,1,2,3),(7,6,5,4),(0,4,5,1),(1,5,6,2),(2,6,7,3),(3,7,4,0)):
         bm.faces.new([vs[i] for i in f])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bm.to_mesh(me); bm.free()
     o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); o.location = loc
     return o
