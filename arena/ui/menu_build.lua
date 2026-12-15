@@ -52,7 +52,7 @@ flash(play,3)
 local cred=new("TextButton",cv,{Name="Credits",Text="",AutoButtonColor=false,BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0.95,BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromOffset(286,434),Size=UDim2.fromOffset(380,64)})
 new("UIScale",cred,{Name="Pop"})
 new("UICorner",cred,{CornerRadius=UDim.new(0,4)})
-new("UIStroke",cred,{Color=Color3.new(1,1,1),Transparency=0.88,Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border}):SetAttribute("Px",1.5)
+new("UIStroke",cred,{Color=Color3.new(1,1,1),Transparency=0.88,Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border}):SetAttribute("Px",1)
 word(cred,"Label","CREDITS",30,Enum.FontWeight.SemiBold,W,4,UDim2.fromOffset(26,8.5))
 flash(cred,3)
 local DARK=Color3.fromRGB(22,22,23)
@@ -62,7 +62,7 @@ new("UIScale",ch,{Name="Fit"})
 local back=new("TextButton",ch,{Name="Back",Text="",AutoButtonColor=false,BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0.95,BorderSizePixel=0,Position=UDim2.fromOffset(96,80),Size=UDim2.fromOffset(233,64)})
 new("UIScale",back,{Scale=1.15})
 new("UICorner",back,{CornerRadius=UDim.new(0,4)})
-new("UIStroke",back,{Color=Color3.new(1,1,1),Transparency=0.88,Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border}):SetAttribute("Px",1.5)
+new("UIStroke",back,{Color=Color3.new(1,1,1),Transparency=0.88,Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border}):SetAttribute("Px",1)
 local chev=new("Frame",back,{Name="Chevron",BackgroundTransparency=1,Position=UDim2.fromOffset(22,18),Size=UDim2.fromOffset(18,28)})
 for _,s in {1,-1} do
 	new("Frame",chev,{BackgroundColor3=W,BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromOffset(9,14-s*5.6),Size=UDim2.fromOffset(18,4),Rotation=-s*45})
@@ -108,7 +108,7 @@ end
 local function box(p,name,pos,size,red)
 	local b=new("TextButton",p,{Name=name,Text="",AutoButtonColor=false,BackgroundColor3=red and RED or Color3.new(1,1,1),BackgroundTransparency=red and 0 or 0.95,BorderSizePixel=0,Position=pos,Size=size})
 	new("UICorner",b,{CornerRadius=UDim.new(0,4)})
-	if not red then new("UIStroke",b,{Color=Color3.new(1,1,1),Transparency=0.88,Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border}):SetAttribute("Px",1.5) end
+	if not red then new("UIStroke",b,{Color=Color3.new(1,1,1),Transparency=0.88,Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border}):SetAttribute("Px",1) end
 	return b
 end
 local BG=Color3.fromRGB(14,14,15)
@@ -138,7 +138,7 @@ new("UIScale",pm,{Name="Fit"})
 local panel=new("Frame",pm,{Name="Panel",BackgroundColor3=Color3.fromRGB(22,22,23),BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromOffset(640,360),Size=UDim2.fromOffset(520,276)})
 new("UIScale",panel,{Name="Pop"})
 new("UICorner",panel,{CornerRadius=UDim.new(0,4)})
-new("UIStroke",panel,{Color=Color3.new(1,1,1),Transparency=0.88,Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border}):SetAttribute("Px",1.5)
+new("UIStroke",panel,{Color=Color3.new(1,1,1),Transparency=0.88,Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border}):SetAttribute("Px",1)
 cword(panel,"Title","SUPPORT",40,Enum.FontWeight.Bold,W,3,260,55,"SUPPORT40")
 for i,a in {25,100,500} do
 	local b=box(panel,"R"..a,UDim2.fromOffset(37+(i-1)*152.65,105),UDim2.fromOffset(140.7,64))
