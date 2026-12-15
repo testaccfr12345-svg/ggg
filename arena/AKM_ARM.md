@@ -22,5 +22,5 @@ The arm from the AKM game (Dec 13). Use this one for fists and guns. Not `view_a
 - `TheHit_MapsBackup.rbxl`: maps backup
 
 ## Punch versions
-- In use: first punch (commit 6ec8136) + jump/landing hand motion
-- Saved for later: realistic jab/cross punch (commit c6912a3, `git show c6912a3:arena/player/AKM_Fists.client.lua`)
+- In use: realistic jab/cross punch + jump/landing hand motion, small screen motion
+- Old first punch: commit 6ec8136
