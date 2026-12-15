@@ -221,10 +221,8 @@ local function startChapter()
 	tween(bar,OUT,{Size=UDim2.fromOffset(0,2)})
 	barFade(0,1,OUT).Completed:Wait()
 	bar.Visible=false
-	task.wait(0.1)
-	local TOUT=TweenInfo.new(0.4,Enum.EasingStyle.Quad,Enum.EasingDirection.In)
-	tween(title.UIScale,TOUT,{Scale=TITLE_SCALE*1.06})
-	titleFade(0,1,TOUT).Completed:Wait()
+	task.wait(0.5)
+	titleFade(0,1,TweenInfo.new(1.4,Enum.EasingStyle.Sine,Enum.EasingDirection.InOut)).Completed:Wait()
 	task.wait(0.2)
 	tween(loading,TweenInfo.new(0.6,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{BackgroundTransparency=1}).Completed:Wait()
 	gui.Enabled=false
