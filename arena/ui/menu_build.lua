@@ -3,8 +3,8 @@ local old=SG:FindFirstChild("MainMenu") if old then old:Destroy() end
 local K=1.47
 local function osw(w) return Font.new("rbxasset://fonts/families/Oswald.json",w) end
 local function new(c,p,props) local o=Instance.new(c) for k,v in props do o[k]=v end o.Parent=p return o end
-local WIDTHS={["THE HIT"]={30,42,30,17,42,21,30},PLAY={25,20,25,22},CREDITS={17,18,14,18,9,14,16},CHAPTERS={17,19,17,17,14,14,18,16},PAYBACK={29,28,25,30,28,28,29},["???"]={25,25,25}}
-local function word(p,name,text,css,weight,color,gap,pos)
+local WIDTHS={["THE HIT"]={30,42,30,17,42,21,30},PLAY={25,20,25,22},CREDITS={17,18,14,18,9,14,16},CHAPTERS={17,19,17,17,14,14,18,16},PAYBACK={29,28,25,30,28,28,29},["???"]={25,25,25},["MADE BY"]={13,10,10,8,5,10,9},GROVELGRAVES={31,32,32,29,24,24,31,32,30,29,24,29},["THANKS FOR PLAYING"]={8,11,10,11,10,10,5,8,11,11,5,10,8,10,10,5,11,11},SUPPORT={16,18,17,17,18,18,15},SUPPORT40={21,24,23,23,24,24,18},["R$ 25"]={18,15,8,15,15},["R$ 100"]={18,15,8,12,16,16},["R$ 500"]={18,15,8,15,16,16},CLOSE={17,13,18,16,15}}
+local function word(p,name,text,css,weight,color,gap,pos,key)
 	local s=css*K>100 and 1.65 or 1
 	local size=math.floor(css*K/s+0.5)
 	local f=new("Frame",p,{Name=name,BackgroundTransparency=1,Position=pos})
@@ -13,7 +13,7 @@ local function word(p,name,text,css,weight,color,gap,pos)
 	for i=1,#text do
 		local ch=text:sub(i,i)
 		local t=ch==" " and "\u{00A0}" or ch
-		local wd=WIDTHS[text][i]
+		local wd=WIDTHS[key or text][i]
 		new("TextLabel",f,{Name="L"..i,BackgroundTransparency=1,Position=UDim2.fromOffset(x,0),Size=UDim2.fromOffset(wd,size),Text=t,FontFace=osw(weight),TextSize=size,TextColor3=color})
 		x+=wd+gap/s
 	end
@@ -33,8 +33,8 @@ local RED=Color3.fromRGB(216,69,42)
 word(cv,"Title","THE HIT",112,Enum.FontWeight.Bold,W,2,UDim2.fromOffset(96,113))
 local glow=new("Frame",cv,{Name="Glow",BackgroundTransparency=1,Position=UDim2.fromOffset(96,298),Size=UDim2.fromOffset(380,92)})
 for i=1,8 do
-	local e=i*4
-	local g=new("Frame",glow,{Name="G"..i,BackgroundColor3=RED,BackgroundTransparency=0.985,BorderSizePixel=0,Position=UDim2.fromOffset(-e,-e+10),Size=UDim2.new(1,e*2,1,e*2)})
+	local e=i*1.25
+	local g=new("Frame",glow,{Name="G"..i,BackgroundColor3=RED,BackgroundTransparency=0.985,BorderSizePixel=0,Position=UDim2.fromOffset(-e,-e),Size=UDim2.new(1,e*2,1,e*2)})
 	new("UICorner",g,{CornerRadius=UDim.new(0,4+e)})
 end
 local play=new("TextButton",cv,{Name="Play",Text="",AutoButtonColor=false,BackgroundColor3=RED,BorderSizePixel=0,Position=UDim2.fromOffset(96,298),Size=UDim2.fromOffset(380,92)})
@@ -95,22 +95,79 @@ new("UICorner",lb,{CornerRadius=UDim.new(0,2)})
 local sh=new("Frame",lock,{Name="Shackle",BackgroundTransparency=1,Position=UDim2.fromOffset(8.5,4.5),Size=UDim2.fromOffset(9,14)})
 new("UICorner",sh,{CornerRadius=UDim.new(0.5,0)})
 new("UIStroke",sh,{Color=GREY,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+local function cword(p,name,text,css,weight,color,gap,cx,cy,key)
+	local f=word(p,name,text,css,weight,color,gap,UDim2.new(),key)
+	local size=math.floor(css*K+0.5)
+	f.AnchorPoint=Vector2.new(0.5,0.5)
+	f.Position=UDim2.fromOffset(cx,cy-size*0.015)
+	return f
+end
+local function box(p,name,pos,size,red)
+	local b=new("TextButton",p,{Name=name,Text="",AutoButtonColor=false,BackgroundColor3=red and RED or Color3.new(1,1,1),BackgroundTransparency=red and 0 or 0.95,BorderSizePixel=0,Position=pos,Size=size})
+	new("UICorner",b,{CornerRadius=UDim.new(0,4)})
+	if not red then new("UIStroke",b,{Color=Color3.new(1,1,1),Transparency=0.88,Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border}) end
+	return b
+end
+local BG=Color3.fromRGB(14,14,15)
+local cr=new("CanvasGroup",gui,{Name="CreditsScreen",Visible=false,BackgroundTransparency=1,Size=UDim2.fromScale(1,1)})
+new("ImageLabel",cr,{Name="Pic",BackgroundTransparency=1,Size=UDim2.fromScale(1,1),Image="rbxassetid://81409246213943",ImageRectSize=Vector2.new(716,544),ScaleType=Enum.ScaleType.Crop,ImageColor3=Color3.fromRGB(82,82,82)})
+local shade=new("Frame",cr,{Name="Shade",BackgroundColor3=BG,BorderSizePixel=0,Size=UDim2.fromScale(1,1)})
+new("UIGradient",shade,{Rotation=90,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(0.35,1),NumberSequenceKeypoint.new(0.65,1),NumberSequenceKeypoint.new(1,0)})})
+local left=new("Frame",cr,{Name="Left",BackgroundTransparency=1,AnchorPoint=Vector2.new(0,0.5),Position=UDim2.fromScale(0,0.5),Size=UDim2.fromOffset(1280,720)})
+new("UIScale",left,{Name="Fit"})
+local cb=box(left,"Back",UDim2.fromOffset(96,80),UDim2.fromOffset(205,64))
+new("UIScale",cb,{Scale=1.15})
+local chev2=chev:Clone() chev2.Parent=cb
+word(cb,"Label","CREDITS",30,Enum.FontWeight.SemiBold,W,3,UDim2.fromOffset(54,7.8))
+flash(cb,3)
+local mid=new("Frame",cr,{Name="Mid",BackgroundTransparency=1,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromOffset(1280,720)})
+new("UIScale",mid,{Name="Fit"})
+cword(mid,"MadeBy","MADE BY",18,Enum.FontWeight.SemiBold,RED,6,640,252.2)
+cword(mid,"Name","GROVELGRAVES",54,Enum.FontWeight.Bold,W,3,640,300.2)
+cword(mid,"Thanks","THANKS FOR PLAYING",20,Enum.FontWeight.Medium,Color3.fromRGB(143,138,131),6,640,393.2)
+local sup=box(mid,"Support",UDim2.fromOffset(510,433.2),UDim2.fromOffset(260,64),true)
+cword(sup,"Label","SUPPORT",30,Enum.FontWeight.Bold,Color3.new(1,1,1),4,130,32)
+flash(sup,3)
+local pop=new("Frame",cr,{Name="Popup",Visible=false,BackgroundTransparency=1,Size=UDim2.fromScale(1,1),ZIndex=10})
+new("TextButton",pop,{Name="Dim",Text="",AutoButtonColor=false,BackgroundColor3=Color3.new(0,0,0),BackgroundTransparency=0.35,BorderSizePixel=0,Size=UDim2.fromScale(1,1)})
+local pm=new("Frame",pop,{Name="Mid",BackgroundTransparency=1,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromOffset(1280,720),ZIndex=2})
+new("UIScale",pm,{Name="Fit"})
+local panel=new("CanvasGroup",pm,{Name="Panel",BackgroundColor3=Color3.fromRGB(22,22,23),BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromOffset(640,360),Size=UDim2.fromOffset(520,276)})
+new("UIScale",panel,{Name="Pop"})
+new("UICorner",panel,{CornerRadius=UDim.new(0,4)})
+local pst=new("Frame",panel,{Name="Border",BackgroundTransparency=1,Position=UDim2.fromOffset(1,1),Size=UDim2.new(1,-2,1,-2)})
+new("UIStroke",pst,{Color=Color3.new(1,1,1),Transparency=0.88,Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+new("UICorner",pst,{CornerRadius=UDim.new(0,3)})
+cword(panel,"Title","SUPPORT",40,Enum.FontWeight.Bold,W,3,260,55,"SUPPORT40")
+for i,a in {25,100,500} do
+	local b=box(panel,"R"..a,UDim2.fromOffset(37+(i-1)*152.65,105),UDim2.fromOffset(140.7,64))
+	b:SetAttribute("ProductId",0)
+	cword(b,"Label","R$ "..a,30,Enum.FontWeight.SemiBold,W,2,70.35,32)
+	flash(b,3)
+end
+local close=box(panel,"Close",UDim2.fromOffset(37,181),UDim2.fromOffset(446,64),true)
+cword(close,"Label","CLOSE",30,Enum.FontWeight.Bold,Color3.new(1,1,1),4,223,32)
+flash(close,3)
+flash(panel,4)
 local fit=Instance.new("LocalScript") fit.Name="Fit" fit.Source=[==[local GS=game:GetService("GuiService")
 local gui=script.Parent
 local menu=gui:WaitForChild("Canvas")
 local ch=gui:WaitForChild("Chapters")
+local cr=gui:WaitForChild("CreditsScreen")
 local back=ch:WaitForChild("Back")
+local cback=cr:WaitForChild("Left"):WaitForChild("Back")
 local c1=ch:WaitForChild("Payback")
 local c2=ch:WaitForChild("Locked")
+local fits={menu.Fit,ch.Fit,cr.Left.Fit,cr:WaitForChild("Mid").Fit,cr:WaitForChild("Popup"):WaitForChild("Mid").Fit}
 local function update()
 	local v=gui.AbsoluteSize
 	if v.X<=0 or v.Y<=0 then return end
 	local s=math.min(v.X/1280,v.Y/720)
-	menu.Fit.Scale=s
-	ch.Fit.Scale=s
+	for _,f in fits do f.Scale=s end
 	local top=(v.Y-720*s)/2
 	local by=math.max(48,(GS.TopbarInset.Height+8-top)/s)+6
 	back.Position=UDim2.fromOffset(96,by)
+	cback.Position=UDim2.fromOffset(96,by)
 	local cy=math.max(190,by+124)
 	c1.Position=UDim2.fromOffset(346,cy+190)
 	c2.Position=UDim2.fromOffset(870,cy+190)
@@ -120,18 +177,28 @@ GS:GetPropertyChangedSignal("TopbarInset"):Connect(update)
 update()
 ]==] fit.Parent=gui
 local nav=Instance.new("LocalScript") nav.Name="Nav" nav.Source=[==[local TweenService=game:GetService("TweenService")
+local MarketplaceService=game:GetService("MarketplaceService")
+local player=game:GetService("Players").LocalPlayer
 local gui=script.Parent
 local menu=gui:WaitForChild("Canvas")
 local chapters=gui:WaitForChild("Chapters")
+local creditsScreen=gui:WaitForChild("CreditsScreen")
 local play=menu:WaitForChild("Play")
 local credits=menu:WaitForChild("Credits")
 local back=chapters:WaitForChild("Back")
+local cback=creditsScreen:WaitForChild("Left"):WaitForChild("Back")
+local support=creditsScreen:WaitForChild("Mid"):WaitForChild("Support")
+local popup=creditsScreen:WaitForChild("Popup")
+local dim=popup:WaitForChild("Dim")
+local panel=popup:WaitForChild("Mid"):WaitForChild("Panel")
+local close=panel:WaitForChild("Close")
 local cards={chapters:WaitForChild("Payback"),chapters:WaitForChild("Locked")}
 local FLASH=TweenInfo.new(0.35,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)
 local CARD_FLASH=TweenInfo.new(0.4,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)
 local POP=TweenInfo.new(0.3,Enum.EasingStyle.Quint,Enum.EasingDirection.Out)
 local FADE_OUT=TweenInfo.new(0.15,Enum.EasingStyle.Linear)
 local FADE_IN=TweenInfo.new(0.25,Enum.EasingStyle.Quint,Enum.EasingDirection.Out)
+local DIM=0.35
 local busy=false
 local function tween(o,info,props)
 	local t=TweenService:Create(o,info,props)
@@ -156,10 +223,13 @@ for _,o in back:GetDescendants() do
 		addPart(o,"BackgroundTransparency")
 	end
 end
-local function openChapters()
+local function hideMenu()
 	tween(menu,FADE_OUT,{GroupTransparency=1}).Completed:Wait()
 	menu.Visible=false
 	menu.GroupTransparency=0
+end
+local function openChapters()
+	hideMenu()
 	for _,p in backParts do p[1][p[2]]=1 end
 	for _,c in cards do
 		c.GroupTransparency=1
@@ -175,34 +245,78 @@ local function openChapters()
 		end)
 	end
 end
+local function openCredits()
+	hideMenu()
+	popup.Visible=false
+	creditsScreen.GroupTransparency=1
+	creditsScreen.Visible=true
+	tween(creditsScreen,FADE_IN,{GroupTransparency=0})
+end
 local function openMenu()
 	chapters.Visible=false
+	creditsScreen.Visible=false
 	menu.GroupTransparency=1
 	menu.Visible=true
 	tween(menu,FADE_IN,{GroupTransparency=0})
 end
-play.Activated:Connect(function()
+local function openPopup()
+	dim.BackgroundTransparency=1
+	panel.GroupTransparency=1
+	panel.Pop.Scale=0.96
+	popup.Visible=true
+	tween(dim,FADE_IN,{BackgroundTransparency=DIM})
+	tween(panel,POP,{GroupTransparency=0})
+	tween(panel.Pop,POP,{Scale=1})
+	flash(panel.Flash,CARD_FLASH)
+end
+local function closePopup()
+	tween(dim,FADE_OUT,{BackgroundTransparency=1})
+	tween(panel,FADE_OUT,{GroupTransparency=1}).Completed:Wait()
+	popup.Visible=false
+end
+local function press(button,action)
+	button.Activated:Connect(function()
+		if busy then return end
+		busy=true
+		flash(button.Flash,FLASH)
+		task.wait(0.15)
+		action()
+		busy=false
+	end)
+end
+press(play,openChapters)
+press(credits,openCredits)
+press(back,openMenu)
+press(cback,openMenu)
+press(support,openPopup)
+press(close,closePopup)
+dim.Activated:Connect(function()
 	if busy then return end
 	busy=true
-	flash(play.Flash,FLASH)
-	task.wait(0.15)
-	openChapters()
+	closePopup()
 	busy=false
 end)
-credits.Activated:Connect(function()
-	flash(credits.Flash,FLASH)
-end)
+for _,b in panel:GetChildren() do
+	if b:IsA("TextButton") and b:GetAttribute("ProductId") then
+		b.Activated:Connect(function()
+			flash(b.Flash,FLASH)
+			local id=b:GetAttribute("ProductId")
+			if id and id>0 then
+				MarketplaceService:PromptProductPurchase(player,id)
+			end
+		end)
+	end
+end
 cards[1]:WaitForChild("Hit").Activated:Connect(function()
 	flash(cards[1].Flash,FLASH)
 end)
-back.Activated:Connect(function()
-	if busy then return end
-	busy=true
-	flash(back.Flash,FLASH)
-	task.wait(0.15)
-	openMenu()
-	busy=false
-end)
 ]==] nav.Parent=gui
+local SSS=game:GetService("ServerScriptService")
+local os_=SSS:FindFirstChild("Support") if os_ then os_:Destroy() end
+local sv=Instance.new("Script") sv.Name="Support" sv.Source=[==[local MarketplaceService=game:GetService("MarketplaceService")
+MarketplaceService.ProcessReceipt=function()
+	return Enum.ProductPurchaseDecision.PurchaseGranted
+end
+]==] sv.Parent=SSS
 SG.ScreenOrientation=Enum.ScreenOrientation.LandscapeSensor
 return "ok"

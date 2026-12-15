@@ -1,16 +1,26 @@
 local TweenService=game:GetService("TweenService")
+local MarketplaceService=game:GetService("MarketplaceService")
+local player=game:GetService("Players").LocalPlayer
 local gui=script.Parent
 local menu=gui:WaitForChild("Canvas")
 local chapters=gui:WaitForChild("Chapters")
+local creditsScreen=gui:WaitForChild("CreditsScreen")
 local play=menu:WaitForChild("Play")
 local credits=menu:WaitForChild("Credits")
 local back=chapters:WaitForChild("Back")
+local cback=creditsScreen:WaitForChild("Left"):WaitForChild("Back")
+local support=creditsScreen:WaitForChild("Mid"):WaitForChild("Support")
+local popup=creditsScreen:WaitForChild("Popup")
+local dim=popup:WaitForChild("Dim")
+local panel=popup:WaitForChild("Mid"):WaitForChild("Panel")
+local close=panel:WaitForChild("Close")
 local cards={chapters:WaitForChild("Payback"),chapters:WaitForChild("Locked")}
 local FLASH=TweenInfo.new(0.35,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)
 local CARD_FLASH=TweenInfo.new(0.4,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)
 local POP=TweenInfo.new(0.3,Enum.EasingStyle.Quint,Enum.EasingDirection.Out)
 local FADE_OUT=TweenInfo.new(0.15,Enum.EasingStyle.Linear)
 local FADE_IN=TweenInfo.new(0.25,Enum.EasingStyle.Quint,Enum.EasingDirection.Out)
+local DIM=0.35
 local busy=false
 local function tween(o,info,props)
 	local t=TweenService:Create(o,info,props)
@@ -35,10 +45,13 @@ for _,o in back:GetDescendants() do
 		addPart(o,"BackgroundTransparency")
 	end
 end
-local function openChapters()
+local function hideMenu()
 	tween(menu,FADE_OUT,{GroupTransparency=1}).Completed:Wait()
 	menu.Visible=false
 	menu.GroupTransparency=0
+end
+local function openChapters()
+	hideMenu()
 	for _,p in backParts do p[1][p[2]]=1 end
 	for _,c in cards do
 		c.GroupTransparency=1
@@ -54,31 +67,68 @@ local function openChapters()
 		end)
 	end
 end
+local function openCredits()
+	hideMenu()
+	popup.Visible=false
+	creditsScreen.GroupTransparency=1
+	creditsScreen.Visible=true
+	tween(creditsScreen,FADE_IN,{GroupTransparency=0})
+end
 local function openMenu()
 	chapters.Visible=false
+	creditsScreen.Visible=false
 	menu.GroupTransparency=1
 	menu.Visible=true
 	tween(menu,FADE_IN,{GroupTransparency=0})
 end
-play.Activated:Connect(function()
+local function openPopup()
+	dim.BackgroundTransparency=1
+	panel.GroupTransparency=1
+	panel.Pop.Scale=0.96
+	popup.Visible=true
+	tween(dim,FADE_IN,{BackgroundTransparency=DIM})
+	tween(panel,POP,{GroupTransparency=0})
+	tween(panel.Pop,POP,{Scale=1})
+	flash(panel.Flash,CARD_FLASH)
+end
+local function closePopup()
+	tween(dim,FADE_OUT,{BackgroundTransparency=1})
+	tween(panel,FADE_OUT,{GroupTransparency=1}).Completed:Wait()
+	popup.Visible=false
+end
+local function press(button,action)
+	button.Activated:Connect(function()
+		if busy then return end
+		busy=true
+		flash(button.Flash,FLASH)
+		task.wait(0.15)
+		action()
+		busy=false
+	end)
+end
+press(play,openChapters)
+press(credits,openCredits)
+press(back,openMenu)
+press(cback,openMenu)
+press(support,openPopup)
+press(close,closePopup)
+dim.Activated:Connect(function()
 	if busy then return end
 	busy=true
-	flash(play.Flash,FLASH)
-	task.wait(0.15)
-	openChapters()
+	closePopup()
 	busy=false
 end)
-credits.Activated:Connect(function()
-	flash(credits.Flash,FLASH)
-end)
+for _,b in panel:GetChildren() do
+	if b:IsA("TextButton") and b:GetAttribute("ProductId") then
+		b.Activated:Connect(function()
+			flash(b.Flash,FLASH)
+			local id=b:GetAttribute("ProductId")
+			if id and id>0 then
+				MarketplaceService:PromptProductPurchase(player,id)
+			end
+		end)
+	end
+end
 cards[1]:WaitForChild("Hit").Activated:Connect(function()
 	flash(cards[1].Flash,FLASH)
-end)
-back.Activated:Connect(function()
-	if busy then return end
-	busy=true
-	flash(back.Flash,FLASH)
-	task.wait(0.15)
-	openMenu()
-	busy=false
 end)
