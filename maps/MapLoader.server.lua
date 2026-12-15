@@ -4,7 +4,7 @@ local SS = game:GetService("ServerStorage")
 local Lighting = game:GetService("Lighting")
 
 local remote = RS:WaitForChild("StartChapter")
-local MISSIONS = { "Map_Alley" }
+local MISSIONS = { "Map_Alley", "Map_Warehouse" }
 local current
 
 local function applyLook(m)
