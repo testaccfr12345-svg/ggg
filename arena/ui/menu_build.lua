@@ -168,7 +168,7 @@ end
 new("Frame",fill,{Name="Line",BackgroundColor3=RED,BorderSizePixel=0,Size=UDim2.fromScale(1,1)})
 new("UICorner",new("Frame",fill,{Name="TipGlow",BackgroundColor3=Color3.fromRGB(255,110,70),BackgroundTransparency=0.85,BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(1,0.5),Size=UDim2.fromOffset(10,10)}),{CornerRadius=UDim.new(1,0)})
 new("Frame",fill,{Name="Tip",BackgroundColor3=Color3.fromRGB(255,138,106),BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(1,0.5),Size=UDim2.fromOffset(3,6)})
-local snd=new("Sound",gui,{Name="Click",SoundId="rbxassetid://85956727683712",Volume=0.45})
+local snd=new("Sound",gui,{Name="Click",SoundId="rbxassetid://84757885134102",Volume=0.5})
 local fit=Instance.new("LocalScript") fit.Name="Fit" fit.Source=[==[local GS=game:GetService("GuiService")
 local gui=script.Parent
 local menu=gui:WaitForChild("Canvas")
