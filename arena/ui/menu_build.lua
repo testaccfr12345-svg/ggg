@@ -155,17 +155,18 @@ flash(panel,4)
 local ld=new("TextButton",gui,{Name="Loading",Visible=false,Text="",AutoButtonColor=false,BackgroundColor3=Color3.new(0,0,0),BorderSizePixel=0,Size=UDim2.fromScale(1,1),ZIndex=20})
 local lm=new("Frame",ld,{Name="Mid",BackgroundTransparency=1,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromOffset(1280,720)})
 new("UIScale",lm,{Name="Fit"})
-local lt=word(lm,"Title","PAYBACK",50,Enum.FontWeight.Bold,W,2.08,UDim2.new())
+local lt=word(lm,"Title","PAYBACK",50,Enum.FontWeight.Bold,W,0.69,UDim2.new())
 lt.UIScale.Scale=1.92
 lt.AnchorPoint=Vector2.new(0.5,0.5)
-lt.Position=UDim2.fromOffset(640,348.5)
+lt.Position=UDim2.fromOffset(638,350.5)
 local bar=new("Frame",lm,{Name="Bar",Visible=false,BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0.93,BorderSizePixel=0,Position=UDim2.fromOffset(490,413),Size=UDim2.fromOffset(300,2)})
 local fill=new("Frame",bar,{Name="Fill",BackgroundTransparency=1,Size=UDim2.fromScale(0,1)})
-for i,g in {{8,0.9},{4,0.75}} do
-	new("Frame",fill,{Name="Glow"..i,BackgroundColor3=RED,BackgroundTransparency=g[2],BorderSizePixel=0,AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,-g[1]/2,0.5,0),Size=UDim2.new(1,g[1],0,2+g[1])})
+for i,g in {{8,0.94},{4,0.88}} do
+	local gl=new("Frame",fill,{Name="Glow"..i,BackgroundColor3=RED,BackgroundTransparency=g[2],BorderSizePixel=0,AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,-g[1]/2,0.5,0),Size=UDim2.new(1,g[1],0,2+g[1])})
+	new("UICorner",gl,{CornerRadius=UDim.new(1,0)})
 end
 new("Frame",fill,{Name="Line",BackgroundColor3=RED,BorderSizePixel=0,Size=UDim2.fromScale(1,1)})
-new("Frame",fill,{Name="TipGlow",BackgroundColor3=Color3.fromRGB(255,110,70),BackgroundTransparency=0.7,BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(1,0.5),Size=UDim2.fromOffset(9,12)})
+new("UICorner",new("Frame",fill,{Name="TipGlow",BackgroundColor3=Color3.fromRGB(255,110,70),BackgroundTransparency=0.85,BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(1,0.5),Size=UDim2.fromOffset(10,10)}),{CornerRadius=UDim.new(1,0)})
 new("Frame",fill,{Name="Tip",BackgroundColor3=Color3.fromRGB(255,138,106),BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(1,0.5),Size=UDim2.fromOffset(3,6)})
 local fit=Instance.new("LocalScript") fit.Name="Fit" fit.Source=[==[local GS=game:GetService("GuiService")
 local gui=script.Parent
