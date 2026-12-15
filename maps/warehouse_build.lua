@@ -493,5 +493,6 @@ local LOOK = {
 }
 for k, v in pairs(LOOK) do map:SetAttribute(k, v) end
 map.Parent = workspace
+texMap(map)
 applyLook(map)
 return mapStats(map)

@@ -28,7 +28,7 @@ for i = 1, 9 do
 	P(Vector3.new(0.04, rng:NextNumber(3, 7), rng:NextNumber(2, 5)), CFrame.new(x, 0.03, z) * CFrame.Angles(0, rng:NextNumber(0, 6.28), math.rad(90)), C(78, 84, 96), M.SmoothPlastic, fGround, { Shape = Enum.PartType.Cylinder, CanCollide = false, CanQuery = false, Reflectance = 0.15, Transparency = 0.78 })
 end
 
-local BRICKS = { C(86, 50, 40), C(98, 76, 58), C(72, 62, 56), C(90, 58, 46), C(80, 70, 64) }
+local BRICKS = { C(255, 255, 255), C(236, 230, 224), C(218, 212, 206), C(246, 240, 232), C(226, 222, 218) }
 local function building(x0, x1, z0, z1, h, col, faces)
 	local b = Instance.new("Model")
 	b.Name = "Building"
@@ -202,7 +202,7 @@ for i = 1, 14 do
 	local y = rng:NextNumber(4, 30)
 	local x = side and -11.97 or 11.97
 	if side or z < 108 then
-		P(Vector3.new(0.06, rng:NextNumber(1.5, 4), rng:NextNumber(2, 6)), Vector3.new(x, y, z), C(58, 40, 34), M.Brick, fBuild, { CanCollide = false, CanQuery = false })
+		P(Vector3.new(0.06, rng:NextNumber(1.5, 4), rng:NextNumber(2, 6)), Vector3.new(x, y, z), C(170, 160, 154), M.Brick, fBuild, { CanCollide = false, CanQuery = false })
 	end
 end
 
@@ -337,6 +337,7 @@ if sp then
 	local d = sp:FindFirstChildOfClass("Decal") if d then d:Destroy() end
 end
 
+texMap(map)
 applyLook(map)
 
 return mapStats(map)

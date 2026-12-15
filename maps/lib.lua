@@ -121,6 +121,18 @@ end
 
 local function onWall(pos, n) return CFrame.lookAt(pos, pos - n) end
 
+local VARIANT = {
+	[M.Asphalt] = "HitRoad", [M.Brick] = "HitBrickA", [M.Wood] = "HitPlanks", [M.WoodPlanks] = "HitCrate",
+	[M.Cardboard] = "HitCardboard", [M.Concrete] = "HitConcrete", [M.Metal] = "HitMetal", [M.Plastic] = "HitPlastic", [M.Fabric] = "HitFabric",
+}
+local function texMap(map)
+	for _, p in ipairs(map:GetDescendants()) do
+		if p:IsA("BasePart") and p.MaterialVariant == "" and VARIANT[p.Material] then
+			p.MaterialVariant = VARIANT[p.Material]
+		end
+	end
+end
+
 local function applyLook(m)
 	local g = function(k) return m:GetAttribute(k) end
 	Lighting.ClockTime = g("ClockTime")
