@@ -16,15 +16,15 @@ local GUARD = {
 	L = { fist = Vector3.new(-0.56, -0.56, -1.62), dir = Vector3.new(-0.45, -0.95, 1.1).Unit, roll = 18 },
 }
 local HIT = {
-	R = { fist = Vector3.new(0.14, -0.33, -2.2), dir = Vector3.new(0.7, -0.82, 2.5).Unit, roll = -18 },
-	L = { fist = Vector3.new(-0.12, -0.31, -2.12), dir = Vector3.new(-0.68, -0.8, 2.5).Unit, roll = 18 },
+	R = { fist = Vector3.new(0.14, -0.33, -2.2), dir = Vector3.new(0.7, -0.82, 2.5).Unit, roll = -26 },
+	L = { fist = Vector3.new(-0.12, -0.31, -2.12), dir = Vector3.new(-0.68, -0.8, 2.5).Unit, roll = 26 },
 }
 local WIND = { R = Vector3.new(0.03, -0.06, 0.08), L = Vector3.new(-0.01, -0.03, 0.03) }
 local TUCK = { R = Vector3.new(-0.08, 0.07, 0.08), L = Vector3.new(0.08, 0.07, 0.08) }
 
 local TIME = {
-	R = { load = 0.16, out = 0.17, hold = 0.07, back = 0.38, turn = 1 },
-	L = { load = 0.1, out = 0.14, hold = 0.06, back = 0.3, turn = 0.45 },
+	R = { load = 0.12, out = 0.13, hold = 0.05, back = 0.29, turn = 1 },
+	L = { load = 0.08, out = 0.11, hold = 0.05, back = 0.23, turn = 0.45 },
 }
 for _, c in pairs(TIME) do
 	c.a = c.load
@@ -32,7 +32,7 @@ for _, c in pairs(TIME) do
 	c.c = c.b + c.hold
 	c.e = c.c + c.back
 end
-local GAP, RESET, REACH, RADIUS = 0.5, 1.3, 4.2, 0.7
+local GAP, RESET, REACH, RADIUS = 0.4, 1.1, 4.2, 0.7
 
 local function makeArm(name)
 	local p = Instance.new("Part")
