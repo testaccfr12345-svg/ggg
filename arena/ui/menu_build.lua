@@ -159,7 +159,7 @@ local lt=word(lm,"Title","PAYBACK",50,Enum.FontWeight.Bold,W,0.69,UDim2.new())
 lt.UIScale.Scale=1.92
 lt.AnchorPoint=Vector2.new(0.5,0.5)
 lt.Position=UDim2.fromOffset(638,350.5)
-local bar=new("Frame",lm,{Name="Bar",Visible=false,BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0.93,BorderSizePixel=0,Position=UDim2.fromOffset(490,413),Size=UDim2.fromOffset(300,2)})
+local bar=new("Frame",lm,{Name="Bar",Visible=false,BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0.93,BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0),Position=UDim2.fromOffset(640,413),Size=UDim2.fromOffset(300,2)})
 local fill=new("Frame",bar,{Name="Fill",BackgroundTransparency=1,Size=UDim2.fromScale(0,1)})
 for i,g in {{8,0.94},{4,0.88}} do
 	local gl=new("Frame",fill,{Name="Glow"..i,BackgroundColor3=RED,BackgroundTransparency=g[2],BorderSizePixel=0,AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,-g[1]/2,0.5,0),Size=UDim2.new(1,g[1],0,2+g[1])})
@@ -237,6 +237,9 @@ local cards={chapters:WaitForChild("Payback"),chapters:WaitForChild("Locked")}
 local loading=gui:WaitForChild("Loading")
 local bar=loading:WaitForChild("Mid"):WaitForChild("Bar")
 local fill=bar:WaitForChild("Fill")
+local title=loading.Mid:WaitForChild("Title")
+local TITLE_SCALE=title.UIScale.Scale
+local BAR_W=bar.Size.X.Offset
 local FLASH=TweenInfo.new(0.35,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)
 local CARD_FLASH=TweenInfo.new(0.4,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)
 local POP=TweenInfo.new(0.3,Enum.EasingStyle.Quint,Enum.EasingDirection.Out)
@@ -289,6 +292,7 @@ local creditsFade=makeFade({creditsScreen.Pic,creditsScreen.Shade,creditsScreen.
 local panelFade=makeFade({panel})
 local loadFade=makeFade({loading})
 local barFade=makeFade({bar})
+local titleFade=makeFade({title})
 local function hideMenu()
 	tween(menu,FADE_OUT,{GroupTransparency=1}).Completed:Wait()
 	menu.Visible=false
@@ -399,6 +403,8 @@ local function loadWorld(progress)
 end
 local function startChapter()
 	bar.Visible=false
+	bar.Size=UDim2.fromOffset(BAR_W,2)
+	title.UIScale.Scale=TITLE_SCALE
 	loadFade(1,0,TweenInfo.new(0.35,Enum.EasingStyle.Quad,Enum.EasingDirection.Out))
 	loading.Visible=true
 	task.wait(0.35)
@@ -414,14 +420,29 @@ local function startChapter()
 	end)
 	while not (done and shown>=1) do
 		local dt=RunService.RenderStepped:Wait()
-		shown=math.min(target,shown+dt/1.6)
+		shown=math.min(target,shown+dt/2.6)
 		fill.Size=UDim2.fromScale(shown,1)
 	end
-	task.wait(0.3)
+	task.wait(0.25)
 	for _,o in gui:GetChildren() do
 		if o:IsA("GuiObject") and o~=loading then o.Visible=false end
 	end
-	loadFade(0,1,TweenInfo.new(0.6,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)).Completed:Wait()
+	for _,o in fill:GetChildren() do
+		local c=o.BackgroundColor3
+		o.BackgroundColor3=Color3.new(1,1,1)
+		tween(o,FLASH,{BackgroundColor3=c})
+	end
+	task.wait(0.12)
+	local OUT=TweenInfo.new(0.35,Enum.EasingStyle.Quint,Enum.EasingDirection.In)
+	tween(bar,OUT,{Size=UDim2.fromOffset(0,2)})
+	barFade(0,1,OUT).Completed:Wait()
+	bar.Visible=false
+	task.wait(0.1)
+	local TOUT=TweenInfo.new(0.4,Enum.EasingStyle.Quad,Enum.EasingDirection.In)
+	tween(title.UIScale,TOUT,{Scale=TITLE_SCALE*1.06})
+	titleFade(0,1,TOUT).Completed:Wait()
+	task.wait(0.2)
+	tween(loading,TweenInfo.new(0.6,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{BackgroundTransparency=1}).Completed:Wait()
 	gui.Enabled=false
 end
 cards[1]:WaitForChild("Hit").Activated:Connect(function()
