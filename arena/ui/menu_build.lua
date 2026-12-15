@@ -90,7 +90,6 @@ new("UICorner",lb,{CornerRadius=UDim.new(0,2)})
 local sh=new("Frame",lock,{Name="Shackle",BackgroundTransparency=1,Position=UDim2.fromOffset(8.5,4.5),Size=UDim2.fromOffset(9,14)})
 new("UICorner",sh,{CornerRadius=UDim.new(0.5,0)})
 new("UIStroke",sh,{Color=GREY,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
-new("Frame",gui,{Name="ScreenFlash",BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.fromScale(1,1),ZIndex=20,Active=false})
 local fit=Instance.new("LocalScript") fit.Name="Fit" fit.Source=[==[local GS=game:GetService("GuiService")
 local gui=script.Parent
 local menu=gui:WaitForChild("Canvas")
@@ -126,12 +125,9 @@ local function flash(root)
 	fl.BackgroundTransparency=0.65
 	TweenService:Create(fl,FADE,{BackgroundTransparency=1}):Play()
 end
-local screen=gui:WaitForChild("ScreenFlash")
 local function swap(hide,show)
 	hide.Visible=false
 	show.Visible=true
-	screen.BackgroundTransparency=0.65
-	TweenService:Create(screen,FADE,{BackgroundTransparency=1}):Play()
 end
 local play=menu:WaitForChild("Play")
 local credits=menu:WaitForChild("Credits")
