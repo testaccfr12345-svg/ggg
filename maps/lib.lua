@@ -3,7 +3,7 @@ local Lighting = game:GetService("Lighting")
 local SS = game:GetService("ServerStorage")
 
 local IDS = {
-	ACUnit = 94159025548696, Barrel = 121180733408793, Car = 90534561171535, Cardboard = 90312821804888,
+	ACUnit = 94159025548696, Barrel = 115261627664008, Car = 90534561171535, Cardboard = 90312821804888,
 	Chair = 98041054199994, Crate = 125620499849398, Door = 134552680876922, Dumpster = 73705223735997,
 	FELadder = 89020267134946, Fence = 75880026325167, FireEscape = 122318308396862, MeterBox = 79870770851546,
 	Pallet = 74720402301850, Pipe = 117084093839838, Shutter = 82606316275253, StreetLamp = 140095800115673,
@@ -25,7 +25,7 @@ local STYLE = {
 	TrashBag = { Bag = { C(14, 14, 16), M.Plastic } },
 	TrashPile = { Bag = { C(14, 14, 16), M.Plastic } },
 	Pallet = { Wood = { C(120, 90, 60), M.Wood } },
-	Barrel = { Body = { C(95, 40, 28), M.CorrodedMetal }, Rim = { C(20, 18, 16), M.Metal } },
+	Barrel = { Body = { C(235, 232, 228), M.CorrodedMetal }, Rim = { C(20, 18, 16), M.Metal } },
 	StreetLamp = { Pole = { C(28, 28, 30), M.Metal }, Head = { C(24, 24, 26), M.Metal }, Bulb = { C(255, 190, 120), M.Neon } },
 	WallLamp = { Pole = { C(28, 28, 30), M.Metal }, Head = { C(24, 24, 26), M.Metal }, Bulb = { C(255, 200, 140), M.Neon } },
 	Pipe = { Pipe = { C(70, 74, 74), M.Metal } },
@@ -122,7 +122,7 @@ end
 local function onWall(pos, n) return CFrame.lookAt(pos, pos - n) end
 
 local VARIANT = {
-	[M.Asphalt] = "HitRoad", [M.Brick] = "HitBrickA", [M.Wood] = "HitPlanks", [M.WoodPlanks] = "HitCrate",
+	[M.Asphalt] = "HitRoad", [M.Brick] = "HitBrickA", [M.Wood] = "HitWood", [M.CorrodedMetal] = "HitRust", [M.WoodPlanks] = "HitCrate",
 	[M.Cardboard] = "HitCardboard", [M.Concrete] = "HitConcrete", [M.Metal] = "HitMetal", [M.Plastic] = "HitPlastic", [M.Fabric] = "HitFabric",
 }
 local function texMap(map)

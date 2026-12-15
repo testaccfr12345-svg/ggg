@@ -13,8 +13,8 @@ P(Vector3.new(160, 0.7, 0.6), Vector3.new(0, -0.35, -44.8), CURB, M.Concrete, fG
 for x = -76, 76, 12 do
 	if x ~= -28 and x ~= -16 then P(Vector3.new(6, 0.05, 0.5), Vector3.new(x, -0.58, -30), C(170, 140, 60), M.SmoothPlastic, fGround, { CanCollide = false, CanQuery = false }) end
 end
-for i = 0, 6 do
-	P(Vector3.new(1.6, 0.05, 12), Vector3.new(-34 + i * 3, -0.58, -30), C(170, 170, 165), M.SmoothPlastic, fGround, { CanCollide = false, CanQuery = false })
+for i = 0, 10 do
+	P(Vector3.new(6, 0.05, 1.3), Vector3.new(-25, -0.58, -42.5 + i * 2.5), C(170, 170, 165), M.SmoothPlastic, fGround, { CanCollide = false, CanQuery = false })
 end
 P(Vector3.new(0.3, 3.6, 3.6), CFrame.new(18, -0.6, -24) * CFrame.Angles(0, 0, math.rad(90)), C(30, 30, 30), M.DiamondPlate, fGround, { Shape = Enum.PartType.Cylinder, CanCollide = false, CanQuery = false })
 
@@ -53,9 +53,17 @@ local function building(x0, x1, z0, z1, h, col, faces)
 					if n.X ~= 0 then pos = Vector3.new(n.X > 0 and x1 or x0, y, a) else pos = Vector3.new(a, y, n.Z > 0 and z1 or z0) end
 					local w = put("Window", onWall(pos + n * 0.2, n), b)
 					if rng:NextNumber() < 0.16 then
-						w.Glass.Color = C(150, 104, 58)
+						w.Glass.Color = C(255, 168, 88)
 						w.Glass.Material = M.Neon
-						w.Glass.Transparency = 0.15
+						w.Glass.Transparency = 0
+						local gl = Instance.new("SurfaceLight")
+						gl.Face = Enum.NormalId.Back
+						gl.Angle = 120
+						gl.Range = 9
+						gl.Brightness = 1.4
+						gl.Color = C(255, 170, 100)
+						gl.Shadows = false
+						gl.Parent = w.Glass
 					end
 				end
 			end
@@ -145,7 +153,7 @@ put("Cardboard", CFrame.new(9.6, 0, 74) * CFrame.Angles(0, 1.7, 0), fProps)
 put("Pallet", CFrame.new(-11.3, 2.1, 76) * CFrame.Angles(0, 0, math.rad(-80)), fProps)
 put("Pallet", CFrame.new(-11.1, 2.1, 80.5) * CFrame.Angles(0, 0.05, math.rad(-82)), fProps)
 put("Pallet", CFrame.new(9, 0, 105), fProps)
-put("Pallet", CFrame.new(9, 0.7, 105) * CFrame.Angles(0, 0.2, 0), fProps)
+put("Pallet", CFrame.new(9, 0.72, 105) * CFrame.Angles(0, 0.12, 0), fProps)
 put("Barrel", CFrame.new(10, 0, 88), fProps)
 put("Barrel", CFrame.new(-10, 0, 120), fProps)
 put("Barrel", CFrame.new(-7.8, 0, 121.4), fProps)
@@ -155,8 +163,8 @@ put("Crate", CFrame.new(60.5, 0, 116.3) * CFrame.Angles(0, 0.15, 0), fProps)
 put("Crate", CFrame.new(58.5, 3.03, 116.2) * CFrame.Angles(0, -0.2, 0), fProps)
 put("Crate", CFrame.new(16, 0, 156), fProps)
 put("Pallet", CFrame.new(22, 0, 156), fProps)
-put("Pallet", CFrame.new(22, 0.7, 156.3) * CFrame.Angles(0, 0.3, 0), fProps)
-put("Pallet", CFrame.new(22, 1.4, 155.8) * CFrame.Angles(0, -0.2, 0), fProps)
+put("Pallet", CFrame.new(22, 0.72, 156.2) * CFrame.Angles(0, 0.1, 0), fProps)
+put("Pallet", CFrame.new(22.2, 1.44, 155.9) * CFrame.Angles(0, -0.08, 0), fProps)
 local fire = put("Barrel", CFrame.new(38, 0, 138), fProps)
 put("Chair", CFrame.new(33, 0, 141) * CFrame.Angles(0, math.rad(-130), 0), fProps)
 put("Chair", CFrame.new(42.5, 0, 141.5) * CFrame.Angles(0, math.rad(140), 0), fProps)
@@ -229,12 +237,18 @@ for _, l in ipairs(lampsLit) do
 	s.Parent = l.Bulb
 end
 local fb = P(Vector3.new(1.6, 0.4, 1.6), Vector3.new(38, 3.4, 138), C(20, 12, 8), M.Slate, fLights, { CanCollide = false, CanQuery = false })
-local fi = Instance.new("Fire")
-fi.Size = 4
-fi.Heat = 7
-fi.Color = C(255, 120, 40)
-fi.SecondaryColor = C(255, 60, 20)
-fi.Parent = fb
+local function emit(props)
+	local e = Instance.new("ParticleEmitter")
+	for k, v in pairs(props) do e[k] = v end
+	e.Parent = fb
+	return e
+end
+local NS, CS = NumberSequence.new, ColorSequence.new
+local NK, CK = NumberSequenceKeypoint.new, ColorSequenceKeypoint.new
+emit({ Name = "Flame", Texture = "rbxasset://textures/particles/fire_main.dds", Rate = 34, Lifetime = NumberRange.new(0.45, 0.85), Speed = NumberRange.new(2.5, 4.5), SpreadAngle = Vector2.new(12, 12), Acceleration = Vector3.new(0, 3, 0), Drag = 1, LightEmission = 1, LightInfluence = 0, ZOffset = 0.3, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-90, 90), Size = NS({ NK(0, 1.3), NK(0.4, 1.6), NK(1, 0.2) }), Transparency = NS({ NK(0, 0.6), NK(0.15, 0.1), NK(0.7, 0.35), NK(1, 1) }), Color = CS({ CK(0, C(255, 236, 150)), CK(0.35, C(255, 150, 50)), CK(1, C(200, 50, 20)) }) })
+emit({ Name = "Core", Texture = "rbxasset://textures/particles/fire_main.dds", Rate = 20, Lifetime = NumberRange.new(0.25, 0.45), Speed = NumberRange.new(1.5, 2.5), SpreadAngle = Vector2.new(8, 8), LightEmission = 1, LightInfluence = 0, ZOffset = 0.4, Rotation = NumberRange.new(0, 360), Size = NS({ NK(0, 1), NK(1, 0.3) }), Transparency = NS({ NK(0, 0.3), NK(1, 1) }), Color = CS(C(255, 245, 200)) })
+emit({ Name = "Sparks", Texture = "rbxasset://textures/particles/sparkles_main.dds", Rate = 10, Lifetime = NumberRange.new(0.8, 1.8), Speed = NumberRange.new(5, 10), SpreadAngle = Vector2.new(30, 30), Acceleration = Vector3.new(0, 1.5, 0), Drag = 2.2, LightEmission = 1, LightInfluence = 0, Size = NS({ NK(0, 0.14), NK(1, 0) }), Transparency = NS({ NK(0, 0), NK(0.8, 0.2), NK(1, 1) }), Color = CS(C(255, 180, 80)), VelocityInheritance = 0 })
+emit({ Name = "Smoke", Texture = "rbxasset://textures/particles/smoke_main.dds", Rate = 5, Lifetime = NumberRange.new(2.5, 4), Speed = NumberRange.new(2.5, 4), SpreadAngle = Vector2.new(10, 10), Acceleration = Vector3.new(0.6, 0.8, 0), Drag = 0.5, LightInfluence = 0.6, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-20, 20), Size = NS({ NK(0, 1.4), NK(1, 5) }), Transparency = NS({ NK(0, 1), NK(0.15, 0.75), NK(1, 1) }), Color = CS(C(40, 36, 34)) })
 local fl = Instance.new("PointLight")
 fl.Name = "FireLight"
 fl.Range = 26
