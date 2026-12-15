@@ -38,7 +38,7 @@ local armR, armL = makeArm("AKM_RightArm"), makeArm("AKM_LeftArm")
 armR.Parent, armL.Parent = folder, folder
 folder.Parent = camera
 
-local S = { t = 0, bob = 0, bobA = 0, run = 0, crouch = 0, raise = 1, swX = 0, swY = 0, last = nil, jy = 0, jv = 0, air = false, fall = 0 }
+local S = { t = 0, bob = 0, bobA = 0, run = 0, crouch = 0, raise = 1, swX = 0, swY = 0, sX = 0, sY = 0, last = nil, jy = 0, jv = 0, air = false, fall = 0 }
 
 local function place(part, cf, base, extra)
 	local fist = cf * CFrame.new(base.fist + extra)
@@ -90,19 +90,21 @@ RunService:BindToRenderStep("AKM_Fists", Enum.RenderPriority.Camera.Value + 2, f
 	if S.last then
 		local d = S.last:ToObjectSpace(cam)
 		local rx, ry = d:ToEulerAnglesYXZ()
-		S.swX = math.clamp(S.swX + ry * 0.35, -0.12, 0.12)
-		S.swY = math.clamp(S.swY - rx * 0.35, -0.12, 0.12)
+		S.swX = math.clamp(S.swX + ry * 0.12, -0.05, 0.05)
+		S.swY = math.clamp(S.swY - rx * 0.12, -0.05, 0.05)
 	end
 	S.last = cam
-	S.swX += (-S.swX) * math.min(1, dt * 9)
-	S.swY += (-S.swY) * math.min(1, dt * 9)
+	S.swX += (-S.swX) * math.min(1, dt * 6)
+	S.swY += (-S.swY) * math.min(1, dt * 6)
+	S.sX += (S.swX - S.sX) * math.min(1, dt * 10)
+	S.sY += (S.swY - S.sY) * math.min(1, dt * 10)
 
 	local breathe = math.sin(S.t * 1.7) * 0.012
 	local a = S.bobA
 	local bx = math.sin(S.bob) * 0.03 * a
 	local by = -math.abs(math.cos(S.bob)) * 0.035 * a
 	local drop = -0.18 * S.run - 0.06 * S.crouch - 1.4 * (S.raise * S.raise)
-	local common = Vector3.new(bx - S.swX, by + breathe + drop + S.swY + S.jy, 0.12 * S.run - S.jy * 0.4)
+	local common = Vector3.new(bx - S.sX, by + breathe + drop + S.sY + S.jy, 0.12 * S.run - S.jy * 0.4)
 	place(armR, cam, POSE.R, common)
 	place(armL, cam, POSE.L, common + Vector3.new(0, math.sin(S.t * 1.7 + 1) * 0.006, 0))
 end)
