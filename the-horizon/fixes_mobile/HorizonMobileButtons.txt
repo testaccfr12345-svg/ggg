@@ -115,7 +115,7 @@ local LAYOUT = {
 	Jump = { right = 48, bottom = 46, d = 70 },
 	Sprint = { right = 67, bottom = 133, d = 58 },
 	Crouch = { right = 124, bottom = 28, d = 54 },
-	Zoom = { right = 190, bottom = 255, d = 58 },
+	Zoom = { right = 190, bottom = 225, d = 58 },
 }
 local function place()
 	local vp = gui.AbsoluteSize
