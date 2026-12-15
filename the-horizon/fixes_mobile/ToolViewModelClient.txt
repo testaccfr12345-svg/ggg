@@ -1599,6 +1599,38 @@ local function equip(tool)
 			piece.LocalTransparencyModifier = 1
 		end
 	end
+	if tool == FISTS then
+		local eye = model:FindFirstChild("FakeCamera", true)
+		for _, armName in ipairs({ "Left Arm", "Right Arm" }) do
+			local arm = model:FindFirstChild(armName)
+			if arm and arm:IsA("BasePart") then
+				local half = arm.Size.Y / 2
+				local dir = 1
+				if eye and eye:IsA("BasePart") then
+					local top = eye.CFrame:PointToObjectSpace(arm.CFrame * Vector3.new(0, half, 0))
+					local bottom = eye.CFrame:PointToObjectSpace(arm.CFrame * Vector3.new(0, -half, 0))
+					dir = top.Z >= bottom.Z and 1 or -1
+				end
+				local extra = 1
+				local mesh = arm:FindFirstChildWhichIsA("SpecialMesh")
+				if mesh and arm.Size.Y > 0 then
+					mesh.Scale = Vector3.new(mesh.Scale.X, mesh.Scale.Y * (arm.Size.Y + extra) / arm.Size.Y, mesh.Scale.Z)
+				end
+				arm.Size = arm.Size + Vector3.new(0, extra, 0)
+				local back = CFrame.new(0, -dir * extra / 2, 0)
+				for _, j in ipairs(model:GetDescendants()) do
+					if j:IsA("JointInstance") then
+						if j.Part1 == arm then
+							j.C1 = back * j.C1
+						end
+						if j.Part0 == arm then
+							j.C0 = back * j.C0
+						end
+					end
+				end
+			end
+		end
+	end
 	-- (drawn small and close: never into the ground / walls / bodies - ViewModelLook.shrink / present)
 	current.rig = Look.shrink(model, root, Look.VM_SCALE)
 	current.raise = 0
