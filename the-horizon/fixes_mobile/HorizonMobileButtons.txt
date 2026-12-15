@@ -377,6 +377,10 @@ local function showSpear(on)
 	end
 end
 local spearInput
+local spearSwapToken = 0
+spear.iconSize = spear.icon.Size.X.Offset
+spear.icon.AnchorPoint = Vector2.new(0.5, 0.5)
+spear.icon.Position = UDim2.new(0.5, 0, 0, spear.iconTop + spear.iconSize / 2)
 spear.button.InputBegan:Connect(function(input)
 	if input.UserInputType ~= Enum.UserInputType.Touch and input.UserInputType ~= Enum.UserInputType.MouseButton1 then
 		return
@@ -384,7 +388,21 @@ spear.button.InputBegan:Connect(function(input)
 	spearInput = input
 	TweenService:Create(spear.fit, PRESS, { Scale = (LAYOUT.Spear.d / spear.base) * 0.95 }):Play()
 	TweenService:Create(spear.button, PRESS, { BackgroundTransparency = 0.46 }):Play()
-	setSpearMode(player:GetAttribute("SpearMode") == "Throw" and "Thrust" or "Throw")
+	sbi.Rotation = sbi.Rotation % 360
+	TweenService:Create(sbi, TweenInfo.new(0.4, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Rotation = sbi.Rotation + 180 }):Play()
+	local next = player:GetAttribute("SpearMode") == "Throw" and "Thrust" or "Throw"
+	spearSwapToken += 1
+	local token = spearSwapToken
+	local base = spear.iconSize
+	local out = TweenService:Create(spear.icon, TweenInfo.new(0.07, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Size = UDim2.fromOffset(base * 0.6, base * 0.6), ImageTransparency = 0.6 })
+	out.Completed:Connect(function()
+		if spearSwapToken ~= token then
+			return
+		end
+		setSpearMode(next)
+		TweenService:Create(spear.icon, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.fromOffset(base, base), ImageTransparency = 0 }):Play()
+	end)
+	out:Play()
 end)
 UserInputService.InputEnded:Connect(function(input)
 	if input == spearInput then
