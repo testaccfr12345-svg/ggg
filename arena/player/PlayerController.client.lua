@@ -5,19 +5,17 @@ local UIS = game:GetService("UserInputService")
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
-local controls = require(player:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule")):GetControls()
 local stance = RS:WaitForChild("PlayerStance")
 
 local WALK, RUN, CROUCH = 16, 24, 8
 local JUMP = 4.5
 local FOV, RUN_FOV = 70, 78
 local CROUCH_DROP = 1.7
-local PULL = 1.45
 
 player.CameraMode = Enum.CameraMode.LockFirstPerson
 player.CameraMaxZoomDistance = 0.5
 
-local S = { sprintKey = false, sprint = false, bob = 0, bobA = 0, drop = 0, fov = FOV, dip = 0, dipV = 0, shake = 0, fallV = 0, hum = nil, root = nil, sent = "", stick = nil, stickFrom = nil, ring = nil }
+local S = { sprintKey = false, sprint = false, bob = 0, bobA = 0, drop = 0, fov = FOV, dip = 0, dipV = 0, shake = 0, fallV = 0, hum = nil, root = nil, sent = "", still = 0, moved = false }
 
 local function crouching()
 	return player:GetAttribute("Crouch") == true
@@ -32,6 +30,7 @@ local function bind(c)
 	local root = c:WaitForChild("HumanoidRootPart")
 	S.hum, S.root = hum, root
 	setCrouch(false)
+	player:SetAttribute("Sprint", false)
 	S.sprintKey = false
 	S.shake, S.dip, S.dipV, S.fallV = 0, 0, 0, 0
 	local last = hum.Health
@@ -69,28 +68,9 @@ UIS.InputEnded:Connect(function(input)
 	end
 end)
 
-UIS.TouchStarted:Connect(function(input)
-	if S.stick then return end
-	local p = input.Position
-	local vp = camera.ViewportSize
-	if p.X < vp.X * 0.45 and p.Y > vp.Y * 0.3 then
-		S.stick, S.stickFrom = input, Vector2.new(p.X, p.Y)
-	end
+player:GetAttributeChangedSignal("Crouch"):Connect(function()
+	if crouching() then player:SetAttribute("Sprint", false) end
 end)
-
-UIS.TouchEnded:Connect(function(input)
-	if input == S.stick then S.stick, S.stickFrom = nil, nil end
-end)
-
-local function stickPulled()
-	if not S.stick then return false end
-	local p = S.stick.Position
-	local d = (Vector2.new(p.X, p.Y) - S.stickFrom).Magnitude
-	local mv = controls:GetMoveVector()
-	local m = mv.Magnitude
-	if m > 0.98 and d > 5 and (not S.ring or d < S.ring) then S.ring = d end
-	return S.ring ~= nil and m > 0.98 and d > S.ring * PULL and -mv.Z / m > 0.8
-end
 
 UIS.JumpRequest:Connect(function()
 	if crouching() then setCrouch(false) end
@@ -105,8 +85,18 @@ RunService:BindToRenderStep("PlayerMove", Enum.RenderPriority.Camera.Value + 1, 
 	flat = flat.Magnitude > 0.01 and flat.Unit or Vector3.new(0, 0, -1)
 	local md = hum.MoveDirection
 	local forward = md.Magnitude > 0.1 and md.Unit:Dot(flat) > 0.5
-	local stickRun = UIS.TouchEnabled and stickPulled()
-	local want = alive and forward and (S.sprintKey or player:GetAttribute("Sprint") == true or stickRun)
+	local sprintOn = player:GetAttribute("Sprint") == true
+	if sprintOn then
+		if md.Magnitude >= 0.1 then S.moved = true end
+		S.still = md.Magnitude < 0.1 and S.still + dt or 0
+		if (S.moved and S.still > 0.4) or not alive then
+			player:SetAttribute("Sprint", false)
+			sprintOn = false
+		end
+	else
+		S.moved, S.still = false, 0
+	end
+	local want = alive and forward and (S.sprintKey or sprintOn)
 	if want and crouching() then setCrouch(false) end
 	S.sprint = want
 	local cr = crouching()

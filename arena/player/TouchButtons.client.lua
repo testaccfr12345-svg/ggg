@@ -65,6 +65,12 @@ bar(crouch, UDim2.fromScale(0.3, 0.08), UDim2.fromScale(0.385, 0.42), 40)
 bar(crouch, UDim2.fromScale(0.3, 0.08), UDim2.fromScale(0.615, 0.42), -40)
 bar(crouch, UDim2.fromScale(0.46, 0.07), UDim2.fromScale(0.5, 0.66))
 
+local sprint, sprintStroke = button("Sprint")
+for _, y in ipairs({ 0.4, 0.62 }) do
+	bar(sprint, UDim2.fromScale(0.28, 0.08), UDim2.fromScale(0.395, y), -40)
+	bar(sprint, UDim2.fromScale(0.28, 0.08), UDim2.fromScale(0.605, y), 40)
+end
+
 local jump
 local function layout()
 	local tg = pg:FindFirstChild("TouchGui")
@@ -77,6 +83,8 @@ local function layout()
 	punch.Position = UDim2.fromOffset(jc.X - J * 1.3, jc.Y - J * 0.5)
 	crouch.Size = UDim2.fromOffset(J * 0.8, J * 0.8)
 	crouch.Position = UDim2.fromOffset(jc.X, jc.Y - J * 1.2)
+	sprint.Size = UDim2.fromOffset(J * 0.8, J * 0.8)
+	sprint.Position = UDim2.fromOffset(jc.X - J * 1.45, jc.Y - J * 1.65)
 end
 
 local function press(b, scale, down)
@@ -113,6 +121,22 @@ end)
 
 player:GetAttributeChangedSignal("Crouch"):Connect(showCrouch)
 showCrouch()
+
+local function showSprint()
+	local on = player:GetAttribute("Sprint") == true
+	sprint.BackgroundTransparency = on and 0.3 or 0.55
+	sprintStroke.Transparency = on and 0 or 0.45
+end
+
+sprint.InputBegan:Connect(function(input)
+	if input.UserInputType ~= Enum.UserInputType.Touch then return end
+	local on = not (player:GetAttribute("Sprint") == true)
+	if on then player:SetAttribute("Crouch", false) end
+	player:SetAttribute("Sprint", on)
+end)
+
+player:GetAttributeChangedSignal("Sprint"):Connect(showSprint)
+showSprint()
 
 task.spawn(function()
 	while not jump do
