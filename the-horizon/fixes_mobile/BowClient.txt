@@ -3016,14 +3016,15 @@ RunService.RenderStepped:Connect(function(dt)
 	if not camera then
 		return
 	end
-	local ready = ((bowTool and drawAt) or player:GetAttribute("SpearThrowCharge")) and true or false
+	local drawn = ((bowTool and drawAt) or player:GetAttribute("SpearThrowCharge")) and true or false
+	local ready = bowTool ~= nil
 	if player:GetAttribute("ZoomReady") ~= ready then
 		player:SetAttribute("ZoomReady", ready)
 		if not ready then
 			player:SetAttribute("ZoomHeld", false)
 		end
 	end
-	local want = ((zoom.held or player:GetAttribute("ZoomHeld") == true) and ready) and 1 or 0
+	local want = ((zoom.held and drawn) or (player:GetAttribute("ZoomHeld") == true and ready)) and 1 or 0
 	if want == 1 and not zoom.base then
 		zoom.base = camera.FieldOfView
 		zoom.sens = UserInputService.MouseDeltaSensitivity
