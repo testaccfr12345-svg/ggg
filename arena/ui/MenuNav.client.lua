@@ -22,11 +22,17 @@ local function flash(fl,info)
 	tween(fl,info,{BackgroundTransparency=1})
 end
 local backParts={}
+local function addPart(o,prop)
+	table.insert(backParts,{o,prop,o[prop]})
+end
+addPart(back,"BackgroundTransparency")
 for _,o in back:GetDescendants() do
 	if o:IsA("TextLabel") then
-		table.insert(backParts,{o,"TextTransparency"})
-	elseif o:IsA("Frame") and o.BackgroundTransparency<1 then
-		table.insert(backParts,{o,"BackgroundTransparency"})
+		addPart(o,"TextTransparency")
+	elseif o:IsA("UIStroke") then
+		addPart(o,"Transparency")
+	elseif o:IsA("Frame") and o.Name~="Flash" and o.BackgroundTransparency<1 then
+		addPart(o,"BackgroundTransparency")
 	end
 end
 local function openChapters()
@@ -39,7 +45,7 @@ local function openChapters()
 		c.Pop.Scale=0.96
 	end
 	chapters.Visible=true
-	for _,p in backParts do tween(p[1],FADE_IN,{[p[2]]=0}) end
+	for _,p in backParts do tween(p[1],FADE_IN,{[p[2]]=p[3]}) end
 	for i,c in cards do
 		task.delay((i-1)*0.12,function()
 			tween(c,POP,{GroupTransparency=0})
@@ -70,5 +76,9 @@ cards[1]:WaitForChild("Hit").Activated:Connect(function()
 end)
 back.Activated:Connect(function()
 	if busy then return end
+	busy=true
+	flash(back.Flash,FLASH)
+	task.wait(0.15)
 	openMenu()
+	busy=false
 end)

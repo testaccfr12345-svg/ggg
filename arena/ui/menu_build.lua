@@ -56,13 +56,16 @@ local DARK=Color3.fromRGB(22,22,23)
 local GREY=Color3.fromRGB(74,72,70)
 local ch=new("Frame",gui,{Name="Chapters",Visible=false,BackgroundTransparency=1,AnchorPoint=Vector2.new(0,0.5),Position=UDim2.fromScale(0,0.5),Size=UDim2.fromOffset(1280,720)})
 new("UIScale",ch,{Name="Fit"})
-local back=new("TextButton",ch,{Name="Back",Text="",AutoButtonColor=false,BackgroundTransparency=1,Position=UDim2.fromOffset(81,66),Size=UDim2.fromOffset(250,64)})
-new("UIScale",back,{Scale=1.3})
-local chev=new("Frame",back,{Name="Chevron",BackgroundTransparency=1,Position=UDim2.fromOffset(11.5,20),Size=UDim2.fromOffset(18,28)})
+local back=new("TextButton",ch,{Name="Back",Text="",AutoButtonColor=false,BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0.95,BorderSizePixel=0,Position=UDim2.fromOffset(96,80),Size=UDim2.fromOffset(233,64)})
+new("UIScale",back,{Scale=1.15})
+new("UICorner",back,{CornerRadius=UDim.new(0,4)})
+new("UIStroke",back,{Color=Color3.new(1,1,1),Transparency=0.88,Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+local chev=new("Frame",back,{Name="Chevron",BackgroundTransparency=1,Position=UDim2.fromOffset(22,18),Size=UDim2.fromOffset(18,28)})
 for _,s in {1,-1} do
 	new("Frame",chev,{BackgroundColor3=W,BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromOffset(9,14-s*5.6),Size=UDim2.fromOffset(18,4),Rotation=-s*45})
 end
-word(back,"Label","CHAPTERS",30,Enum.FontWeight.SemiBold,W,3,UDim2.fromOffset(44,12))
+word(back,"Label","CHAPTERS",30,Enum.FontWeight.SemiBold,W,3,UDim2.fromOffset(54,10))
+flash(back,3)
 local function card(name,x,fade)
 	local c=new("CanvasGroup",ch,{Name=name,BackgroundColor3=DARK,BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromOffset(x+250,380),Size=UDim2.fromOffset(500,380)})
 	new("UIScale",c,{Name="Pop"})
@@ -106,9 +109,9 @@ local function update()
 	menu.Fit.Scale=s
 	ch.Fit.Scale=s
 	local top=(v.Y-720*s)/2
-	local by=math.max(48,(GS.TopbarInset.Height+6-top)/s-26)+18
-	back.Position=UDim2.fromOffset(81,by)
-	local cy=math.max(190,by+156)
+	local by=math.max(48,(GS.TopbarInset.Height+8-top)/s)+6
+	back.Position=UDim2.fromOffset(96,by)
+	local cy=math.max(190,by+124)
 	c1.Position=UDim2.fromOffset(346,cy+190)
 	c2.Position=UDim2.fromOffset(870,cy+190)
 end
@@ -140,11 +143,17 @@ local function flash(fl,info)
 	tween(fl,info,{BackgroundTransparency=1})
 end
 local backParts={}
+local function addPart(o,prop)
+	table.insert(backParts,{o,prop,o[prop]})
+end
+addPart(back,"BackgroundTransparency")
 for _,o in back:GetDescendants() do
 	if o:IsA("TextLabel") then
-		table.insert(backParts,{o,"TextTransparency"})
-	elseif o:IsA("Frame") and o.BackgroundTransparency<1 then
-		table.insert(backParts,{o,"BackgroundTransparency"})
+		addPart(o,"TextTransparency")
+	elseif o:IsA("UIStroke") then
+		addPart(o,"Transparency")
+	elseif o:IsA("Frame") and o.Name~="Flash" and o.BackgroundTransparency<1 then
+		addPart(o,"BackgroundTransparency")
 	end
 end
 local function openChapters()
@@ -157,7 +166,7 @@ local function openChapters()
 		c.Pop.Scale=0.96
 	end
 	chapters.Visible=true
-	for _,p in backParts do tween(p[1],FADE_IN,{[p[2]]=0}) end
+	for _,p in backParts do tween(p[1],FADE_IN,{[p[2]]=p[3]}) end
 	for i,c in cards do
 		task.delay((i-1)*0.12,function()
 			tween(c,POP,{GroupTransparency=0})
@@ -188,7 +197,11 @@ cards[1]:WaitForChild("Hit").Activated:Connect(function()
 end)
 back.Activated:Connect(function()
 	if busy then return end
+	busy=true
+	flash(back.Flash,FLASH)
+	task.wait(0.15)
 	openMenu()
+	busy=false
 end)
 ]==] nav.Parent=gui
 SG.ScreenOrientation=Enum.ScreenOrientation.LandscapeSensor
