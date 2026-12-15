@@ -19,7 +19,10 @@ local function capture()
 	local c = player.Character
 	local root = c and c:FindFirstChild("HumanoidRootPart")
 	local cf = cam.CFrame
+	local id = tostring(os.time() % 100000) .. "-" .. tostring(math.random(100, 999))
+	remote:FireServer({ shot = id })
 	shot = {
+		id = id,
 		cam = { cf:GetComponents() },
 		pos = root and { root.Position.X, root.Position.Y, root.Position.Z } or nil,
 		map = workspace:GetAttribute("MapReady"),
@@ -88,14 +91,24 @@ local function nums(t, k)
 	return t
 end
 
+local function okId(v)
+	return typeof(v) == "string" and #v <= 16 and v:match("^[%w%-]+$") ~= nil
+end
+
 remote.OnServerEvent:Connect(function(player, data)
-	if typeof(data) ~= "table" or typeof(data.text) ~= "string" then return end
+	if typeof(data) ~= "table" then return end
+	if okId(data.shot) then
+		print("BUGSHOT " .. data.shot)
+		return
+	end
+	if typeof(data.text) ~= "string" then return end
 	local now = os.clock()
 	if last[player] and now - last[player] < 2 then return end
 	last[player] = now
 	n += 1
 	local report = {
 		n = n,
+		id = okId(data.id) and data.id or nil,
 		time = os.date("%H:%M:%S"),
 		text = data.text:sub(1, 900),
 		map = typeof(data.map) == "string" and data.map:sub(1, 40) or nil,

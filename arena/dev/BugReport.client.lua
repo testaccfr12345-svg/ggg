@@ -19,7 +19,10 @@ local function capture()
 	local c = player.Character
 	local root = c and c:FindFirstChild("HumanoidRootPart")
 	local cf = cam.CFrame
+	local id = tostring(os.time() % 100000) .. "-" .. tostring(math.random(100, 999))
+	remote:FireServer({ shot = id })
 	shot = {
+		id = id,
 		cam = { cf:GetComponents() },
 		pos = root and { root.Position.X, root.Position.Y, root.Position.Z } or nil,
 		map = workspace:GetAttribute("MapReady"),
