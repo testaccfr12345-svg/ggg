@@ -86,7 +86,7 @@ new("UIStroke",ring,{Color=RED,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.
 new("UICorner",ring,{CornerRadius=UDim.new(0,1)})
 local PW,PH=25,36
 local pth=math.atan2(PH/2,PW)
-local t2=new("Frame",c1,{Name="Arrow",BackgroundColor3=RED,BorderSizePixel=0,ClipsDescendants=true,Position=UDim2.fromOffset(625,342.5),Size=UDim2.fromOffset(PW,PH)})
+local t2=new("Frame",c1,{Name="Arrow",BackgroundColor3=RED,BorderSizePixel=0,ClipsDescendants=true,Position=UDim2.fromOffset(625,351.5),Size=UDim2.fromOffset(PW,PH)})
 for _,m in {{1,PH/4,-1},{-1,PH*3/4,1}} do
 	new("Frame",t2,{BackgroundColor3=DARK,BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0.5),Size=UDim2.fromOffset(90,60),Rotation=m[1]*math.deg(pth),Position=UDim2.fromOffset(PW/2+30*math.sin(pth),m[2]+m[3]*30*math.cos(pth))})
 end
