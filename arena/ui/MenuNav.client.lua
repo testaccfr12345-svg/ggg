@@ -1,6 +1,7 @@
 local TweenService=game:GetService("TweenService")
 local MarketplaceService=game:GetService("MarketplaceService")
 local ContentProvider=game:GetService("ContentProvider")
+local SoundService=game:GetService("SoundService")
 local RunService=game:GetService("RunService")
 local player=game:GetService("Players").LocalPlayer
 local gui=script.Parent
@@ -30,6 +31,10 @@ local POP=TweenInfo.new(0.3,Enum.EasingStyle.Quint,Enum.EasingDirection.Out)
 local FADE_OUT=TweenInfo.new(0.15,Enum.EasingStyle.Linear)
 local FADE_IN=TweenInfo.new(0.25,Enum.EasingStyle.Quint,Enum.EasingDirection.Out)
 local DIM=0.35
+local clickSound=gui:WaitForChild("Click")
+local function click()
+	SoundService:PlayLocalSound(clickSound)
+end
 local busy=false
 local function tween(o,info,props)
 	local t=TweenService:Create(o,info,props)
@@ -145,6 +150,7 @@ local function press(button,action)
 	button.Activated:Connect(function()
 		if busy then return end
 		busy=true
+		click()
 		flash(button.Flash,FLASH)
 		task.wait(0.15)
 		action()
@@ -160,12 +166,14 @@ press(close,closePopup)
 dim.Activated:Connect(function()
 	if busy then return end
 	busy=true
+	click()
 	closePopup()
 	busy=false
 end)
 for _,b in panel:GetChildren() do
 	if b:IsA("TextButton") and b:GetAttribute("ProductId") then
 		b.Activated:Connect(function()
+			click()
 			flash(b.Flash,FLASH)
 			local id=b:GetAttribute("ProductId")
 			if id and id>0 then
@@ -223,13 +231,14 @@ local function startChapter()
 	bar.Visible=false
 	task.wait(0.5)
 	titleFade(0,1,TweenInfo.new(1.4,Enum.EasingStyle.Sine,Enum.EasingDirection.InOut)).Completed:Wait()
-	task.wait(0.2)
-	tween(loading,TweenInfo.new(0.6,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{BackgroundTransparency=1}).Completed:Wait()
+	task.wait(1)
+	tween(loading,TweenInfo.new(0.45,Enum.EasingStyle.Sine,Enum.EasingDirection.InOut),{BackgroundTransparency=1}).Completed:Wait()
 	gui.Enabled=false
 end
 cards[1]:WaitForChild("Hit").Activated:Connect(function()
 	if busy then return end
 	busy=true
+	click()
 	flash(cards[1].Flash,FLASH)
 	task.wait(0.15)
 	startChapter()
