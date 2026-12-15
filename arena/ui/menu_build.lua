@@ -26,7 +26,7 @@ local function flash(p,z)
 end
 local gui=new("ScreenGui",SG,{Name="MainMenu",IgnoreGuiInset=true,ScreenInsets=Enum.ScreenInsets.None,ResetOnSpawn=false,ZIndexBehavior=Enum.ZIndexBehavior.Sibling,DisplayOrder=10})
 new("Frame",gui,{Name="Bg",BackgroundColor3=Color3.fromRGB(14,14,15),BorderSizePixel=0,Position=UDim2.fromScale(0,0),Size=UDim2.fromScale(1,1),ZIndex=0})
-local cv=new("Frame",gui,{Name="Canvas",BackgroundTransparency=1,AnchorPoint=Vector2.new(0,0.5),Position=UDim2.fromScale(0,0.5),Size=UDim2.fromOffset(1280,720)})
+local cv=new("CanvasGroup",gui,{Name="Canvas",BackgroundTransparency=1,AnchorPoint=Vector2.new(0,0.5),Position=UDim2.fromScale(0,0.5),Size=UDim2.fromOffset(1280,720)})
 new("UIScale",cv,{Name="Fit"})
 local W=Color3.fromRGB(233,230,225)
 local RED=Color3.fromRGB(216,69,42)
@@ -64,7 +64,8 @@ for _,s in {1,-1} do
 end
 word(back,"Label","CHAPTERS",30,Enum.FontWeight.SemiBold,W,3,UDim2.fromOffset(44,12))
 local function card(name,x,fade)
-	local c=new("CanvasGroup",ch,{Name=name,BackgroundColor3=DARK,BorderSizePixel=0,Position=UDim2.fromOffset(x,190),Size=UDim2.fromOffset(500,380)})
+	local c=new("CanvasGroup",ch,{Name=name,BackgroundColor3=DARK,BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromOffset(x+250,380),Size=UDim2.fromOffset(500,380)})
+	new("UIScale",c,{Name="Pop"})
 	new("UICorner",c,{CornerRadius=UDim.new(0,4)})
 	new("ImageLabel",c,{Name="Pic",BackgroundTransparency=1,Size=UDim2.fromScale(1,1),Image="",ScaleType=Enum.ScaleType.Crop})
 	local g=new("Frame",c,{Name="Fade",BackgroundColor3=DARK,BorderSizePixel=0,Size=UDim2.fromScale(1,1)})
@@ -84,6 +85,7 @@ end
 flash(c1,4)
 local c2=card("Locked",620,0.6)
 word(c2,"Label","???",50,Enum.FontWeight.Bold,GREY,2,UDim2.fromOffset(29,280))
+flash(c2,4)
 local lock=new("Frame",c2,{Name="Lock",BackgroundTransparency=1,Position=UDim2.fromOffset(442.5,312.5),Size=UDim2.fromOffset(26,32)})
 local lb=new("Frame",lock,{Name="Body",BackgroundColor3=GREY,BorderSizePixel=0,Position=UDim2.fromOffset(2,13),Size=UDim2.fromOffset(22,17),ZIndex=2})
 new("UICorner",lb,{CornerRadius=UDim.new(0,2)})
@@ -107,8 +109,8 @@ local function update()
 	local by=math.max(48,(GS.TopbarInset.Height+6-top)/s-26)+18
 	back.Position=UDim2.fromOffset(81,by)
 	local cy=math.max(190,by+156)
-	c1.Position=UDim2.fromOffset(96,cy)
-	c2.Position=UDim2.fromOffset(620,cy)
+	c1.Position=UDim2.fromOffset(346,cy+190)
+	c2.Position=UDim2.fromOffset(870,cy+190)
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(update)
 GS:GetPropertyChangedSignal("TopbarInset"):Connect(update)
@@ -118,34 +120,75 @@ local nav=Instance.new("LocalScript") nav.Name="Nav" nav.Source=[==[local TweenS
 local gui=script.Parent
 local menu=gui:WaitForChild("Canvas")
 local chapters=gui:WaitForChild("Chapters")
-local FADE=TweenInfo.new(0.35,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)
-local function flash(root)
-	local fl=root:FindFirstChild("Flash")
-	if not fl then return end
-	fl.BackgroundTransparency=0.65
-	TweenService:Create(fl,FADE,{BackgroundTransparency=1}):Play()
-end
-local function swap(hide,show)
-	hide.Visible=false
-	show.Visible=true
-end
 local play=menu:WaitForChild("Play")
 local credits=menu:WaitForChild("Credits")
 local back=chapters:WaitForChild("Back")
-local payback=chapters:WaitForChild("Payback")
+local cards={chapters:WaitForChild("Payback"),chapters:WaitForChild("Locked")}
+local FLASH=TweenInfo.new(0.35,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)
+local CARD_FLASH=TweenInfo.new(0.4,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)
+local POP=TweenInfo.new(0.3,Enum.EasingStyle.Quint,Enum.EasingDirection.Out)
+local FADE_OUT=TweenInfo.new(0.15,Enum.EasingStyle.Linear)
+local FADE_IN=TweenInfo.new(0.25,Enum.EasingStyle.Quint,Enum.EasingDirection.Out)
+local busy=false
+local function tween(o,info,props)
+	local t=TweenService:Create(o,info,props)
+	t:Play()
+	return t
+end
+local function flash(fl,info)
+	fl.BackgroundTransparency=0.65
+	tween(fl,info,{BackgroundTransparency=1})
+end
+local backParts={}
+for _,o in back:GetDescendants() do
+	if o:IsA("TextLabel") then
+		table.insert(backParts,{o,"TextTransparency"})
+	elseif o:IsA("Frame") and o.BackgroundTransparency<1 then
+		table.insert(backParts,{o,"BackgroundTransparency"})
+	end
+end
+local function openChapters()
+	tween(menu,FADE_OUT,{GroupTransparency=1}).Completed:Wait()
+	menu.Visible=false
+	menu.GroupTransparency=0
+	for _,p in backParts do p[1][p[2]]=1 end
+	for _,c in cards do
+		c.GroupTransparency=1
+		c.Pop.Scale=0.96
+	end
+	chapters.Visible=true
+	for _,p in backParts do tween(p[1],FADE_IN,{[p[2]]=0}) end
+	for i,c in cards do
+		task.delay((i-1)*0.12,function()
+			tween(c,POP,{GroupTransparency=0})
+			tween(c.Pop,POP,{Scale=1})
+			flash(c.Flash,CARD_FLASH)
+		end)
+	end
+end
+local function openMenu()
+	chapters.Visible=false
+	menu.GroupTransparency=1
+	menu.Visible=true
+	tween(menu,FADE_IN,{GroupTransparency=0})
+end
 play.Activated:Connect(function()
-	flash(play)
+	if busy then return end
+	busy=true
+	flash(play.Flash,FLASH)
 	task.wait(0.15)
-	swap(menu,chapters)
+	openChapters()
+	busy=false
 end)
 credits.Activated:Connect(function()
-	flash(credits)
+	flash(credits.Flash,FLASH)
 end)
-payback:WaitForChild("Hit").Activated:Connect(function()
-	flash(payback)
+cards[1]:WaitForChild("Hit").Activated:Connect(function()
+	flash(cards[1].Flash,FLASH)
 end)
 back.Activated:Connect(function()
-	swap(chapters,menu)
+	if busy then return end
+	openMenu()
 end)
 ]==] nav.Parent=gui
 SG.ScreenOrientation=Enum.ScreenOrientation.LandscapeSensor
