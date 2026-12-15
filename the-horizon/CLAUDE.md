@@ -595,3 +595,10 @@ All UI on the list is done (Map removed by user). User (2026-12-05): leave the r
 - ToolViewModelClient: Q throw start is now startSpearThrow(); spear Activated with SpearMode "Throw" starts the throw instead of a thrust, spear Deactivated releases (vm.throw.held = false) = same as the bow on touch (quick tap = throws as soon as drawn back, hold = waits for release).
 - Fist tap fix: own touch tap detection (InputBegan/InputEnded, <=14 px, <0.4 s, right tap zone, not PromptAim) that also accepts touches the InteractionPrompt TouchCatcher sank (2nd finger while the 1st pans the camera); replaces TouchTapInWorld.
 - Zip: zips/Horizon_mobile_v928.zip (ToolViewModelClient, GrappleClient, HorizonMobileButtons).
+
+## v929 (2026-12-15): accurate look-at prompts + spear re-equip after pickup
+- InteractionPrompt (ref 140069, touch look): IgnoreWater ray; each shown prompt gets a "body" (ObjectValue LookBody under the prompt if present, else the prompt's part's small model (<30) or the part); ray vs each visible part's box padded 0.25 (LOOK_PAD), nearest hit wins if not behind the first world hit. Old 7 deg cone only for prompts with no parts. Fixes thrown spears / arrows (CanQuery false) never showing their Pick up.
+- PromptAimClient (ref 140110): IgnoreWater (fish trap under the water surface), same padded box test on the deployables' visible parts (no Collider) before the spherecast.
+- WorldPickupClient (ref 140096): ObjectValue "LookBody" under its prompt = the current pickup target.
+- HorizonInventoryUI (ref 140063): K.watchTools: a Tool that left the game (thrown spear in ServerStorage) and comes back into the Backpack while its hotbar slot is selected = K.equip(true) (server doesn't send a change for it, so it stayed unequipped until you switched slots).
+- Blank spear icon in the hotbar = asset permission (see v896), not a hotbar bug.
