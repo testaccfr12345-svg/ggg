@@ -7,7 +7,7 @@ local back=ch:WaitForChild("Back")
 local cback=cr:WaitForChild("Left"):WaitForChild("Back")
 local c1=ch:WaitForChild("Payback")
 local c2=ch:WaitForChild("Locked")
-local fits={menu.Fit,ch.Fit,cr.Left.Fit,cr:WaitForChild("Mid").Fit,cr:WaitForChild("Popup"):WaitForChild("Mid").Fit}
+local fits={menu.Fit,ch.Fit,cr.Left.Fit,cr:WaitForChild("Mid").Fit,cr:WaitForChild("Popup"):WaitForChild("Mid").Fit,gui:WaitForChild("Loading"):WaitForChild("Mid").Fit}
 local strokes={}
 for _,o in gui:GetDescendants() do
 	if o:IsA("UIStroke") and o:GetAttribute("Px") then

@@ -1,5 +1,7 @@
 local TweenService=game:GetService("TweenService")
 local MarketplaceService=game:GetService("MarketplaceService")
+local ContentProvider=game:GetService("ContentProvider")
+local RunService=game:GetService("RunService")
 local player=game:GetService("Players").LocalPlayer
 local gui=script.Parent
 local menu=gui:WaitForChild("Canvas")
@@ -16,6 +18,9 @@ local dim=popup:WaitForChild("Dim")
 local panel=popup:WaitForChild("Mid"):WaitForChild("Panel")
 local close=panel:WaitForChild("Close")
 local cards={chapters:WaitForChild("Payback"),chapters:WaitForChild("Locked")}
+local loading=gui:WaitForChild("Loading")
+local bar=loading:WaitForChild("Mid"):WaitForChild("Bar")
+local fill=bar:WaitForChild("Fill")
 local FLASH=TweenInfo.new(0.35,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)
 local CARD_FLASH=TweenInfo.new(0.4,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)
 local POP=TweenInfo.new(0.3,Enum.EasingStyle.Quint,Enum.EasingDirection.Out)
@@ -66,6 +71,8 @@ end
 local backFade=makeFade({back})
 local creditsFade=makeFade({creditsScreen.Pic,creditsScreen.Shade,creditsScreen.Left,creditsScreen.Mid})
 local panelFade=makeFade({panel})
+local loadFade=makeFade({loading})
+local barFade=makeFade({bar})
 local function hideMenu()
 	tween(menu,FADE_OUT,{GroupTransparency=1}).Completed:Wait()
 	menu.Visible=false
@@ -163,6 +170,48 @@ for _,b in panel:GetChildren() do
 		end)
 	end
 end
+local function loadWorld(progress)
+	if not game:IsLoaded() then game.Loaded:Wait() end
+	local list=workspace:GetDescendants()
+	local parts=20
+	local size=math.max(1,math.ceil(#list/parts))
+	for i=1,parts do
+		local chunk=table.move(list,(i-1)*size+1,math.min(i*size,#list),1,{})
+		if #chunk>0 then ContentProvider:PreloadAsync(chunk) end
+		progress(i/parts)
+	end
+end
+local function startChapter()
+	bar.Visible=false
+	loadFade(1,0,TweenInfo.new(0.35,Enum.EasingStyle.Quad,Enum.EasingDirection.Out))
+	loading.Visible=true
+	task.wait(0.35)
+	chapters.Visible=false
+	task.wait(0.8)
+	fill.Size=UDim2.fromScale(0,1)
+	bar.Visible=true
+	barFade(1,0,FADE_IN)
+	local target,shown,done=0,0,false
+	task.spawn(function()
+		loadWorld(function(p) target=p end)
+		done=true
+	end)
+	while not (done and shown>=1) do
+		local dt=RunService.RenderStepped:Wait()
+		shown=math.min(target,shown+dt/1.6)
+		fill.Size=UDim2.fromScale(shown,1)
+	end
+	task.wait(0.3)
+	for _,o in gui:GetChildren() do
+		if o:IsA("GuiObject") and o~=loading then o.Visible=false end
+	end
+	loadFade(0,1,TweenInfo.new(0.6,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)).Completed:Wait()
+	gui.Enabled=false
+end
 cards[1]:WaitForChild("Hit").Activated:Connect(function()
+	if busy then return end
+	busy=true
 	flash(cards[1].Flash,FLASH)
+	task.wait(0.15)
+	startChapter()
 end)

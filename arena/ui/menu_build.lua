@@ -152,6 +152,21 @@ local close=box(panel,"Close",UDim2.fromOffset(37,181),UDim2.fromOffset(446,64),
 cword(close,"Label","CLOSE",30,Enum.FontWeight.Bold,Color3.new(1,1,1),4,223,32)
 flash(close,3)
 flash(panel,4)
+local ld=new("TextButton",gui,{Name="Loading",Visible=false,Text="",AutoButtonColor=false,BackgroundColor3=Color3.new(0,0,0),BorderSizePixel=0,Size=UDim2.fromScale(1,1),ZIndex=20})
+local lm=new("Frame",ld,{Name="Mid",BackgroundTransparency=1,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromOffset(1280,720)})
+new("UIScale",lm,{Name="Fit"})
+local lt=word(lm,"Title","PAYBACK",50,Enum.FontWeight.Bold,W,2.08,UDim2.new())
+lt.UIScale.Scale=1.92
+lt.AnchorPoint=Vector2.new(0.5,0.5)
+lt.Position=UDim2.fromOffset(640,348.5)
+local bar=new("Frame",lm,{Name="Bar",Visible=false,BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0.93,BorderSizePixel=0,Position=UDim2.fromOffset(490,413),Size=UDim2.fromOffset(300,2)})
+local fill=new("Frame",bar,{Name="Fill",BackgroundTransparency=1,Size=UDim2.fromScale(0,1)})
+for i,g in {{8,0.9},{4,0.75}} do
+	new("Frame",fill,{Name="Glow"..i,BackgroundColor3=RED,BackgroundTransparency=g[2],BorderSizePixel=0,AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,-g[1]/2,0.5,0),Size=UDim2.new(1,g[1],0,2+g[1])})
+end
+new("Frame",fill,{Name="Line",BackgroundColor3=RED,BorderSizePixel=0,Size=UDim2.fromScale(1,1)})
+new("Frame",fill,{Name="TipGlow",BackgroundColor3=Color3.fromRGB(255,110,70),BackgroundTransparency=0.7,BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(1,0.5),Size=UDim2.fromOffset(9,12)})
+new("Frame",fill,{Name="Tip",BackgroundColor3=Color3.fromRGB(255,138,106),BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(1,0.5),Size=UDim2.fromOffset(3,6)})
 local fit=Instance.new("LocalScript") fit.Name="Fit" fit.Source=[==[local GS=game:GetService("GuiService")
 local gui=script.Parent
 local menu=gui:WaitForChild("Canvas")
@@ -161,7 +176,7 @@ local back=ch:WaitForChild("Back")
 local cback=cr:WaitForChild("Left"):WaitForChild("Back")
 local c1=ch:WaitForChild("Payback")
 local c2=ch:WaitForChild("Locked")
-local fits={menu.Fit,ch.Fit,cr.Left.Fit,cr:WaitForChild("Mid").Fit,cr:WaitForChild("Popup"):WaitForChild("Mid").Fit}
+local fits={menu.Fit,ch.Fit,cr.Left.Fit,cr:WaitForChild("Mid").Fit,cr:WaitForChild("Popup"):WaitForChild("Mid").Fit,gui:WaitForChild("Loading"):WaitForChild("Mid").Fit}
 local strokes={}
 for _,o in gui:GetDescendants() do
 	if o:IsA("UIStroke") and o:GetAttribute("Px") then
@@ -200,6 +215,8 @@ update()
 ]==] fit.Parent=gui
 local nav=Instance.new("LocalScript") nav.Name="Nav" nav.Source=[==[local TweenService=game:GetService("TweenService")
 local MarketplaceService=game:GetService("MarketplaceService")
+local ContentProvider=game:GetService("ContentProvider")
+local RunService=game:GetService("RunService")
 local player=game:GetService("Players").LocalPlayer
 local gui=script.Parent
 local menu=gui:WaitForChild("Canvas")
@@ -216,6 +233,9 @@ local dim=popup:WaitForChild("Dim")
 local panel=popup:WaitForChild("Mid"):WaitForChild("Panel")
 local close=panel:WaitForChild("Close")
 local cards={chapters:WaitForChild("Payback"),chapters:WaitForChild("Locked")}
+local loading=gui:WaitForChild("Loading")
+local bar=loading:WaitForChild("Mid"):WaitForChild("Bar")
+local fill=bar:WaitForChild("Fill")
 local FLASH=TweenInfo.new(0.35,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)
 local CARD_FLASH=TweenInfo.new(0.4,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)
 local POP=TweenInfo.new(0.3,Enum.EasingStyle.Quint,Enum.EasingDirection.Out)
@@ -266,6 +286,8 @@ end
 local backFade=makeFade({back})
 local creditsFade=makeFade({creditsScreen.Pic,creditsScreen.Shade,creditsScreen.Left,creditsScreen.Mid})
 local panelFade=makeFade({panel})
+local loadFade=makeFade({loading})
+local barFade=makeFade({bar})
 local function hideMenu()
 	tween(menu,FADE_OUT,{GroupTransparency=1}).Completed:Wait()
 	menu.Visible=false
@@ -363,8 +385,50 @@ for _,b in panel:GetChildren() do
 		end)
 	end
 end
+local function loadWorld(progress)
+	if not game:IsLoaded() then game.Loaded:Wait() end
+	local list=workspace:GetDescendants()
+	local parts=20
+	local size=math.max(1,math.ceil(#list/parts))
+	for i=1,parts do
+		local chunk=table.move(list,(i-1)*size+1,math.min(i*size,#list),1,{})
+		if #chunk>0 then ContentProvider:PreloadAsync(chunk) end
+		progress(i/parts)
+	end
+end
+local function startChapter()
+	bar.Visible=false
+	loadFade(1,0,TweenInfo.new(0.35,Enum.EasingStyle.Quad,Enum.EasingDirection.Out))
+	loading.Visible=true
+	task.wait(0.35)
+	chapters.Visible=false
+	task.wait(0.8)
+	fill.Size=UDim2.fromScale(0,1)
+	bar.Visible=true
+	barFade(1,0,FADE_IN)
+	local target,shown,done=0,0,false
+	task.spawn(function()
+		loadWorld(function(p) target=p end)
+		done=true
+	end)
+	while not (done and shown>=1) do
+		local dt=RunService.RenderStepped:Wait()
+		shown=math.min(target,shown+dt/1.6)
+		fill.Size=UDim2.fromScale(shown,1)
+	end
+	task.wait(0.3)
+	for _,o in gui:GetChildren() do
+		if o:IsA("GuiObject") and o~=loading then o.Visible=false end
+	end
+	loadFade(0,1,TweenInfo.new(0.6,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)).Completed:Wait()
+	gui.Enabled=false
+end
 cards[1]:WaitForChild("Hit").Activated:Connect(function()
+	if busy then return end
+	busy=true
 	flash(cards[1].Flash,FLASH)
+	task.wait(0.15)
+	startChapter()
 end)
 ]==] nav.Parent=gui
 local SSS=game:GetService("ServerScriptService")
