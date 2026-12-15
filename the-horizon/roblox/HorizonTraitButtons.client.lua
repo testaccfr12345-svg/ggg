@@ -112,27 +112,37 @@ local function makeButton(key, index)
 	icon.ScaleType = Enum.ScaleType.Fit
 	icon.ZIndex = 2
 	icon.Parent = b
+	local inner = Instance.new("Frame")
+	inner.Name = "Inner"
+	inner.AnchorPoint = Vector2.new(0.5, 0.5)
+	inner.Position = UDim2.fromScale(0.5, 0.5)
+	inner.Size = UDim2.fromOffset(d - 4, d - 4)
+	inner.BackgroundTransparency = 1
+	inner.ZIndex = 3
+	inner.Parent = b
 	local shade = Instance.new("Frame")
 	shade.Name = "Cooldown"
+	shade.AnchorPoint = Vector2.new(0, 1)
+	shade.Position = UDim2.fromScale(0, 1)
 	shade.Size = UDim2.fromScale(1, 1)
-	shade.BackgroundColor3 = Color3.new(0, 0, 0)
-	shade.BackgroundTransparency = 0.45
-	shade.BorderSizePixel = 0
+	shade.BackgroundTransparency = 1
+	shade.ClipsDescendants = true
 	shade.ZIndex = 3
 	shade.Visible = false
-	shade.Parent = b
-	local sc2 = Instance.new("UICorner")
-	sc2.CornerRadius = UDim.new(0.5, 0)
-	sc2.Parent = shade
-	local grad = Instance.new("UIGradient")
-	grad.Rotation = 90
-	grad.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 1),
-		NumberSequenceKeypoint.new(0.5, 1),
-		NumberSequenceKeypoint.new(0.501, 0),
-		NumberSequenceKeypoint.new(1, 0),
-	})
-	grad.Parent = shade
+	shade.Parent = inner
+	local dark = Instance.new("Frame")
+	dark.Name = "Dark"
+	dark.AnchorPoint = Vector2.new(0, 1)
+	dark.Position = UDim2.fromScale(0, 1)
+	dark.Size = UDim2.fromOffset(d - 4, d - 4)
+	dark.BackgroundColor3 = Color3.new(0, 0, 0)
+	dark.BackgroundTransparency = 0.45
+	dark.BorderSizePixel = 0
+	dark.ZIndex = 3
+	dark.Parent = shade
+	local dc = Instance.new("UICorner")
+	dc.CornerRadius = UDim.new(0.5, 0)
+	dc.Parent = dark
 	local secs = Instance.new("TextLabel")
 	secs.Name = "Seconds"
 	secs.BackgroundTransparency = 1
@@ -143,7 +153,7 @@ local function makeButton(key, index)
 	secs.Text = ""
 	secs.ZIndex = 4
 	secs.Parent = b
-	local B = { key = key, t = t, col = col, button = b, stroke = st, scale = sc, icon = icon, shade = shade, grad = grad, secs = secs, readyAt = 0, token = 0 }
+	local B = { key = key, t = t, col = col, button = b, stroke = st, scale = sc, icon = icon, shade = shade, secs = secs, readyAt = 0, token = 0 }
 	buttons[key] = B
 	return B
 end
@@ -164,9 +174,8 @@ local function startCooldown(B, total, left)
 	B.readyAt = os.clock() + left
 	setReady(B, false)
 	B.shade.Visible = true
-	B.grad.Offset = Vector2.new(0, 0.5 - left / total)
-	local tw = TweenService:Create(B.grad, TweenInfo.new(left, Enum.EasingStyle.Linear), { Offset = Vector2.new(0, 0.5) })
-	tw:Play()
+	B.shade.Size = UDim2.fromScale(1, left / total)
+	TweenService:Create(B.shade, TweenInfo.new(left, Enum.EasingStyle.Linear), { Size = UDim2.fromScale(1, 0) }):Play()
 	local function tick()
 		if B.token ~= token then
 			return
@@ -186,7 +195,7 @@ local function use(B)
 	if os.clock() < B.readyAt then
 		return
 	end
-	TweenService:Create(B.scale, PRESS, { Scale = 0.92 }):Play()
+	TweenService:Create(B.scale, PRESS, { Scale = 0.968 }):Play()
 	task.delay(0.1, function()
 		TweenService:Create(B.scale, PRESS, { Scale = 1 }):Play()
 	end)
