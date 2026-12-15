@@ -602,3 +602,9 @@ All UI on the list is done (Map removed by user). User (2026-12-05): leave the r
 - WorldPickupClient (ref 140096): ObjectValue "LookBody" under its prompt = the current pickup target.
 - HorizonInventoryUI (ref 140063): K.watchTools: a Tool that left the game (thrown spear in ServerStorage) and comes back into the Backpack while its hotbar slot is selected = K.equip(true) (server doesn't send a change for it, so it stayed unequipped until you switched slots).
 - Blank spear icon in the hotbar = asset permission (see v896), not a hotbar bug.
+
+## v930 (2026-12-15): genetic buttons in HUD editor, editor tab pill, camera sens, cup fill prompt
+- Trait buttons (HorizonMobileButtons trait block) are named Stage/Trait1, Stage/Trait2; layout attrs Trait1X/Y/Size + Trait2X/Y/Size on HorizonMobileButtons (offsets in screen points, divided by the stage UIScale; size = UIScale "Fit" on the button). Editor items "Genetic 1/2" (page Buttons, round) in MobileInGameSettings; LAYOUT_NAMES += Trait1, Trait2 in HorizonSettings (159317) and SettingsServer (164183). Only the buttons that exist show in the editor (0, 1 or 2).
+- Editor page tabs: pill + tab buttons were 2 px too far right (pageX + 2); now pageX.
+- HorizonSettingsClient (140077): camera sens counts a touch's moves when the touch STARTED unprocessed (TouchStarted), even if later TouchMoved events come in processed (the TouchCatcher under the finger), so it applies from the first swipe.
+- ToolViewModelClient: empty cup on touch = local "Fill Cup" ProximityPrompt (part CupFillSpot in workspace, CanQuery false) at the looked-at water point within EatPose.FILL.REACH, like the bucket's scoop prompt; a plain tap no longer fills it on touch (PC click unchanged).

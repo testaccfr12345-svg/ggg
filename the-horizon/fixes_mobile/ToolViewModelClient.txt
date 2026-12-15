@@ -983,8 +983,66 @@ UserInputService.InputEnded:Connect(function(input)
 		if current.bandage then
 			BandagePose.use(current)
 		else
-			EatPose.use(current)
+			local food = current.heldId and EatPose.FOODS[current.heldId]
+			if not (food and food.fill) then
+				EatPose.use(current)
+			end
 		end
+	end
+end)
+
+local cupSpot = Instance.new("Part")
+cupSpot.Name = "CupFillSpot"
+cupSpot.Anchored = true
+cupSpot.CanCollide = false
+cupSpot.CanTouch = false
+cupSpot.CanQuery = false
+cupSpot.Transparency = 1
+cupSpot.Size = Vector3.one * 1.5
+cupSpot.Parent = workspace
+local cupPrompt = Instance.new("ProximityPrompt")
+cupPrompt.Name = "CupFillPrompt"
+cupPrompt.ActionText = "Fill Cup"
+cupPrompt.ObjectText = "Water"
+cupPrompt.KeyboardKeyCode = Enum.KeyCode.E
+cupPrompt.HoldDuration = 0
+cupPrompt.MaxActivationDistance = EatPose.FILL.REACH + 2
+cupPrompt.RequiresLineOfSight = false
+cupPrompt.Enabled = false
+cupPrompt.Parent = cupSpot
+cupPrompt.Triggered:Connect(function()
+	local food = current and current.heldId and EatPose.FOODS[current.heldId]
+	if food and food.fill and current.eat then
+		EatPose.use(current)
+	end
+end)
+local cupParams = RaycastParams.new()
+cupParams.FilterType = Enum.RaycastFilterType.Exclude
+cupParams.IgnoreWater = false
+local cupCheck = 0
+RunService.Heartbeat:Connect(function(dt)
+	cupCheck -= dt
+	if cupCheck > 0 then
+		return
+	end
+	cupCheck = 0.1
+	local show, at = false, nil
+	local food = current and current.heldId and EatPose.FOODS[current.heldId]
+	local character = Players.LocalPlayer.Character
+	local head = character and character:FindFirstChild("Head")
+	local cam = workspace.CurrentCamera
+	if food and food.fill and current.eat and not current.busy and head and cam and UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then
+		cupParams.FilterDescendantsInstances = { character, cam, cupSpot }
+		local hit = workspace:Raycast(cam.CFrame.Position, cam.CFrame.LookVector * 60, cupParams)
+		if hit and hit.Material == Enum.Material.Water and (hit.Position - head.Position).Magnitude <= EatPose.FILL.REACH then
+			show, at = true, hit.Position
+		end
+	end
+	if show then
+		cupSpot.CFrame = CFrame.new(at)
+	end
+	if cupPrompt.Enabled ~= show then
+		cupPrompt.Enabled = show
 	end
 end)
 

@@ -518,6 +518,7 @@ task.spawn(function()
 	end
 	function TraitHooks.UseTrait(key) end
 
+	local host = gui
 	local playerGui = player:WaitForChild("PlayerGui")
 	local old = playerGui:FindFirstChild("HorizonTraitButtons")
 	if old then
@@ -582,7 +583,7 @@ task.spawn(function()
 		local col = RARITY[t.r] or CREAM
 		local d = LAYOUT.d
 		local b = Instance.new("TextButton")
-		b.Name = key
+		b.Name = "Trait" .. index
 		b.Text = ""
 		b.AutoButtonColor = false
 		b.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -665,7 +666,10 @@ task.spawn(function()
 		secs.Text = ""
 		secs.ZIndex = 4
 		secs.Parent = content
-		local B = { key = key, t = t, col = col, button = b, stroke = st, scale = sc, icon = icon, shade = shade, secs = secs, readyAt = 0, token = 0 }
+		local fitScale = Instance.new("UIScale")
+		fitScale.Name = "Fit"
+		fitScale.Parent = b
+		local B = { key = key, index = index, t = t, col = col, button = b, stroke = st, scale = sc, fit = fitScale, icon = icon, shade = shade, secs = secs, readyAt = 0, token = 0 }
 		buttons[key] = B
 		return B
 	end
@@ -716,6 +720,20 @@ task.spawn(function()
 		TweenService:Create(B.button, PRESS, { BackgroundTransparency = on and 0.46 or 0.5 }):Play()
 	end
 
+	local function placeTraits()
+		local k = stageScale.Scale > 0 and stageScale.Scale or 1
+		for _, B in pairs(buttons) do
+			local name = "Trait" .. B.index
+			local dx = tonumber(host:GetAttribute(name .. "X")) or 0
+			local dy = tonumber(host:GetAttribute(name .. "Y")) or 0
+			local sz = tonumber(host:GetAttribute(name .. "Size")) or 100
+			B.button.Position = UDim2.new(1, -LAYOUT.right + dx / k, 0, LAYOUT.top + (B.index - 1) * LAYOUT.gap + dy / k)
+			B.fit.Scale = sz / 100
+		end
+	end
+	host.AttributeChanged:Connect(placeTraits)
+	stageScale:GetPropertyChangedSignal("Scale"):Connect(placeTraits)
+
 	local list = {}
 	local function build()
 		for k, B in pairs(buttons) do
@@ -737,6 +755,7 @@ task.spawn(function()
 				setReady(B, true)
 			end
 		end
+		placeTraits()
 	end
 	UserInputService.InputEnded:Connect(function(input)
 		for _, B in pairs(buttons) do
