@@ -6,17 +6,17 @@ local UIS = game:GetService("UserInputService")
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 local stance = RS:WaitForChild("PlayerStance")
-local controls = require(player:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule")):GetControls()
 
 local WALK, RUN, CROUCH = 16, 24, 8
 local JUMP = 4.5
 local FOV, RUN_FOV = 70, 78
 local CROUCH_DROP = 1.7
+local PULL = 1.7
 
 player.CameraMode = Enum.CameraMode.LockFirstPerson
 player.CameraMaxZoomDistance = 0.5
 
-local S = { sprintKey = false, sprint = false, bob = 0, bobA = 0, drop = 0, fov = FOV, dip = 0, dipV = 0, shake = 0, fallV = 0, hum = nil, root = nil, sent = "" }
+local S = { sprintKey = false, sprint = false, bob = 0, bobA = 0, drop = 0, fov = FOV, dip = 0, dipV = 0, shake = 0, fallV = 0, hum = nil, root = nil, sent = "", stick = nil, stickFrom = nil }
 
 local function crouching()
 	return player:GetAttribute("Crouch") == true
@@ -68,6 +68,32 @@ UIS.InputEnded:Connect(function(input)
 	end
 end)
 
+local function stickRadius()
+	local tg = player.PlayerGui:FindFirstChild("TouchGui")
+	local ring = tg and tg:FindFirstChild("ThumbstickStart", true)
+	return ring and ring.AbsoluteSize.X / 2 or 37
+end
+
+UIS.TouchStarted:Connect(function(input)
+	if S.stick then return end
+	local p = input.Position
+	local vp = camera.ViewportSize
+	if p.X < vp.X * 0.45 and p.Y > vp.Y * 0.3 then
+		S.stick, S.stickFrom = input, Vector2.new(p.X, p.Y)
+	end
+end)
+
+UIS.TouchEnded:Connect(function(input)
+	if input == S.stick then S.stick, S.stickFrom = nil, nil end
+end)
+
+local function stickPulled()
+	if not S.stick then return false end
+	local p = S.stick.Position
+	local d = Vector2.new(p.X, p.Y) - S.stickFrom
+	return d.Magnitude > stickRadius() * PULL and -d.Y > math.abs(d.X) * 1.2
+end
+
 UIS.JumpRequest:Connect(function()
 	if crouching() then setCrouch(false) end
 end)
@@ -81,8 +107,7 @@ RunService:BindToRenderStep("PlayerMove", Enum.RenderPriority.Camera.Value + 1, 
 	flat = flat.Magnitude > 0.01 and flat.Unit or Vector3.new(0, 0, -1)
 	local md = hum.MoveDirection
 	local forward = md.Magnitude > 0.1 and md.Unit:Dot(flat) > 0.5
-	local mv = controls:GetMoveVector()
-	local stickRun = UIS.TouchEnabled and mv.Magnitude > 0.95 and -mv.Z / mv.Magnitude > 0.9
+	local stickRun = UIS.TouchEnabled and stickPulled()
 	local want = alive and forward and (S.sprintKey or player:GetAttribute("Sprint") == true or stickRun)
 	if want and crouching() then setCrouch(false) end
 	S.sprint = want

@@ -3,6 +3,7 @@ D = os.path.dirname(os.path.abspath(__file__))
 cli = open(os.path.join(D, "PlayerController.client.lua")).read()
 srv = open(os.path.join(D, "PlayerServer.server.lua")).read()
 fists = open(os.path.join(D, "AKM_Fists.client.lua")).read()
+btns = open(os.path.join(D, "TouchButtons.client.lua")).read()
 code = '''
 local SP = game:GetService("StarterPlayer")
 local SSS = game:GetService("ServerScriptService")
@@ -21,6 +22,7 @@ put(SP.StarterPlayerScripts, "LocalScript", "PlayerController", [==[''' + cli + 
 local old = SP.StarterPlayerScripts:FindFirstChild("FistsView")
 if old then old:Destroy() end
 put(SP.StarterPlayerScripts, "LocalScript", "AKM_Fists", [==[''' + fists + ''']==])
+put(SP.StarterPlayerScripts, "LocalScript", "TouchButtons", [==[''' + btns + ''']==])
 put(SSS, "Script", "PlayerServer", [==[''' + srv + ''']==])
 put(SP.StarterCharacterScripts, "Script", "Health", "", true)
 SP.CameraMode = Enum.CameraMode.LockFirstPerson

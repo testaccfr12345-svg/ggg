@@ -6,10 +6,17 @@ local stance = RS:FindFirstChild("PlayerStance") or Instance.new("RemoteEvent")
 stance.Name = "PlayerStance"
 stance.Parent = RS
 
+local punch = RS:FindFirstChild("Punch") or Instance.new("RemoteEvent")
+punch.Name = "Punch"
+punch.Parent = RS
+
 Players.RespawnTime = 3
 
 local REGEN_DELAY, REGEN_RATE = 5, 10
 local SAFE_FALL, FALL_DMG = 16, 5
+local PUNCH_DMG, PUNCH_RANGE, PUNCH_GAP = 10, 7.5, 0.18
+
+local lastPunch = {}
 
 local tracked = {}
 
@@ -53,6 +60,25 @@ stance.OnServerEvent:Connect(function(p, crouch, sprint)
 	c:SetAttribute("Crouching", crouch)
 	c:SetAttribute("Sprinting", sprint)
 end)
+
+punch.OnServerEvent:Connect(function(p, target)
+	if typeof(target) ~= "Instance" or not target:IsA("Model") or not target:IsDescendantOf(workspace) then return end
+	local now = os.clock()
+	if now - (lastPunch[p] or 0) < PUNCH_GAP then return end
+	local c = p.Character
+	local hum = c and c:FindFirstChildOfClass("Humanoid")
+	local root = c and c:FindFirstChild("HumanoidRootPart")
+	if not hum or not root or hum.Health <= 0 or target == c or Players:GetPlayerFromCharacter(target) then return end
+	local th = target:FindFirstChildOfClass("Humanoid")
+	local tr = target:FindFirstChild("HumanoidRootPart") or target.PrimaryPart
+	if not th or not tr or th.Health <= 0 then return end
+	if (tr.Position - root.Position).Magnitude > PUNCH_RANGE then return end
+	lastPunch[p] = now
+	th:TakeDamage(PUNCH_DMG)
+	target:SetAttribute("LastHitBy", p.UserId)
+end)
+
+Players.PlayerRemoving:Connect(function(p) lastPunch[p] = nil end)
 
 RunService.Heartbeat:Connect(function(dt)
 	local now = os.clock()

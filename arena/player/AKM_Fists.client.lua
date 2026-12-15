@@ -1,17 +1,29 @@
 local Players = game:GetService("Players")
+local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
+local punchRemote = RS:WaitForChild("Punch")
 
 local SKIN = Color3.fromRGB(234, 184, 146)
 local SIZE = Vector3.new(0.348, 2.157, 0.361)
 local LEN = SIZE.Y
 
-local POSE = {
-	R = { fist = Vector3.new(0.6, -0.62, -1.5), dir = Vector3.new(0.42, -0.95, 1.15), roll = -18 },
-	L = { fist = Vector3.new(-0.56, -0.56, -1.62), dir = Vector3.new(-0.45, -0.95, 1.1), roll = 18 },
+local GUARD = {
+	R = { fist = Vector3.new(0.6, -0.62, -1.5), dir = Vector3.new(0.42, -0.95, 1.15).Unit, roll = -18 },
+	L = { fist = Vector3.new(-0.56, -0.56, -1.62), dir = Vector3.new(-0.45, -0.95, 1.1).Unit, roll = 18 },
 }
+local HIT = {
+	R = { fist = Vector3.new(0.16, -0.36, -2.55), dir = Vector3.new(0.72, -1.02, 2.75).Unit, roll = -75 },
+	L = { fist = Vector3.new(-0.14, -0.34, -2.6), dir = Vector3.new(-0.72, -1.0, 2.75).Unit, roll = 75 },
+}
+local WIND = { R = Vector3.new(0.05, -0.07, 0.18), L = Vector3.new(-0.05, -0.07, 0.18) }
+local TUCK = { R = Vector3.new(-0.07, 0.05, 0.1), L = Vector3.new(0.07, 0.05, 0.1) }
+
+local T_WIND, T_STRIKE, T_IMPACT, T_END = 0.05, 0.1, 0.14, 0.36
+local GAP, RESET, REACH, RADIUS = 0.2, 0.8, 5, 0.8
 
 local function makeArm(name)
 	local p = Instance.new("Part")
@@ -34,22 +46,101 @@ end
 
 local folder = Instance.new("Folder")
 folder.Name = "AKM_Fists"
-local armR, armL = makeArm("AKM_RightArm"), makeArm("AKM_LeftArm")
-armR.Parent, armL.Parent = folder, folder
+local arms = { R = makeArm("AKM_RightArm"), L = makeArm("AKM_LeftArm") }
+arms.R.Parent, arms.L.Parent = folder, folder
 folder.Parent = camera
 
-local S = { t = 0, bob = 0, bobA = 0, run = 0, crouch = 0, raise = 1, swX = 0, swY = 0, last = nil }
+local S = { t = 0, bob = 0, bobA = 0, run = 0, crouch = 0, raise = 1, swX = 0, swY = 0, last = nil, shake = 0 }
+local P = { R = nil, L = nil, side = "L", lastStart = -10, queued = -10, held = false, mouse = false, stop = 0, now = 0 }
 
-local function place(part, cf, base, extra)
-	local fist = cf * CFrame.new(base.fist + extra)
-	local dir = cf:VectorToWorldSpace(base.dir.Unit)
-	local center = fist.Position + dir * (LEN / 2)
-	local right = cf.RightVector
-	right = (right - dir * right:Dot(dir)).Unit
-	part.CFrame = CFrame.fromMatrix(center, right, dir) * CFrame.Angles(0, math.rad(base.roll), 0)
+local function smooth(u)
+	return u * u * (3 - 2 * u)
 end
 
-player.CharacterAdded:Connect(function() S.raise = 1 end)
+local function curve(t)
+	if t == nil or t >= T_END then return 0, 0 end
+	if t < T_WIND then
+		return 0, math.sin(t / T_WIND * math.pi / 2)
+	elseif t < T_STRIKE then
+		local u = (t - T_WIND) / (T_STRIKE - T_WIND)
+		return u * u, 1 - u
+	elseif t < T_IMPACT then
+		return 1 + 0.07 * math.sin((t - T_STRIKE) / (T_IMPACT - T_STRIKE) * math.pi), 0
+	end
+	return 1 - smooth((t - T_IMPACT) / (T_END - T_IMPACT)), 0
+end
+
+local function place(part, cf, fist, dir, roll)
+	local f = cf * CFrame.new(fist)
+	local d = cf:VectorToWorldSpace(dir.Unit)
+	local center = f.Position + d * (LEN / 2)
+	local right = cf.RightVector
+	right = (right - d * right:Dot(d)).Unit
+	part.CFrame = CFrame.fromMatrix(center, right, d) * CFrame.Angles(0, math.rad(roll), 0)
+end
+
+local function hitCheck()
+	local c = player.Character
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { c, camera }
+	local cf = camera.CFrame
+	local ok, res = pcall(function()
+		return workspace:Spherecast(cf.Position, RADIUS, cf.LookVector * REACH, params)
+	end)
+	if not ok then res = workspace:Raycast(cf.Position, cf.LookVector * REACH, params) end
+	if not res then return end
+	local model = res.Instance:FindFirstAncestorOfClass("Model")
+	local hum = model and model:FindFirstChildOfClass("Humanoid")
+	if hum and hum.Health > 0 then
+		punchRemote:FireServer(model)
+		P.stop = 0.07
+		S.shake = 1
+	else
+		P.stop = 0.035
+		S.shake = 0.5
+	end
+end
+
+local function canPunch(c, hum)
+	return c.Parent ~= nil and hum.Health > 0 and not player:GetAttribute("Holding")
+end
+
+local function tryPunch()
+	local want = (P.now - P.queued < 0.3) or P.held or P.mouse
+	if not want or P.now - P.lastStart < GAP then return end
+	local side = (P.now - P.lastStart > RESET) and "R" or (P.side == "R" and "L" or "R")
+	local busy = P[side]
+	if busy and busy < T_END then return end
+	P[side] = 0
+	P.side = side
+	P.lastStart = P.now
+	P.queued = -10
+end
+
+player:GetAttributeChangedSignal("PunchHeld"):Connect(function()
+	P.held = player:GetAttribute("PunchHeld") == true
+	if P.held then P.queued = P.now end
+end)
+
+UIS.InputBegan:Connect(function(input, gp)
+	if gp then return end
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.KeyCode == Enum.KeyCode.ButtonR2 or input.KeyCode == Enum.KeyCode.ButtonX then
+		P.mouse = true
+		P.queued = P.now
+	end
+end)
+
+UIS.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.KeyCode == Enum.KeyCode.ButtonR2 or input.KeyCode == Enum.KeyCode.ButtonX then
+		P.mouse = false
+	end
+end)
+
+player.CharacterAdded:Connect(function()
+	S.raise = 1
+	P.R, P.L = nil, nil
+end)
 
 RunService:BindToRenderStep("AKM_Fists", Enum.RenderPriority.Camera.Value + 2, function(dt)
 	local c = player.Character
@@ -61,8 +152,22 @@ RunService:BindToRenderStep("AKM_Fists", Enum.RenderPriority.Camera.Value + 2, f
 		return
 	end
 	folder.Parent = camera
-	local cam = camera.CFrame
 	S.t += dt
+	P.now += dt
+
+	if canPunch(c, hum) then tryPunch() end
+	if P.stop > 0 then
+		P.stop = math.max(0, P.stop - dt)
+	else
+		for _, side in ipairs({ "R", "L" }) do
+			local t = P[side]
+			if t then
+				local nt = t + dt
+				if t < T_STRIKE and nt >= T_STRIKE then hitCheck() end
+				P[side] = nt < T_END and nt or nil
+			end
+		end
+	end
 
 	local vel = root.AssemblyLinearVelocity
 	local planar = Vector3.new(vel.X, 0, vel.Z).Magnitude
@@ -74,6 +179,17 @@ RunService:BindToRenderStep("AKM_Fists", Enum.RenderPriority.Camera.Value + 2, f
 	S.run += (((sprint and moving) and 1 or 0) - S.run) * math.min(1, dt * 7)
 	S.crouch += ((player:GetAttribute("Crouch") and 1 or 0) - S.crouch) * math.min(1, dt * 8)
 	S.raise = math.max(0, S.raise - dt * 2.2)
+	S.shake = math.max(0, S.shake - dt * 9)
+
+	local kR, wR = curve(P.R)
+	local kL, wL = curve(P.L)
+	local twist = math.clamp(kR, 0, 1) - math.clamp(kL, 0, 1)
+	local push = math.max(math.clamp(kR, 0, 1), math.clamp(kL, 0, 1))
+	local jolt = S.shake * S.shake
+	camera.CFrame = camera.CFrame
+		* CFrame.new(math.sin(S.t * 90) * 0.015 * jolt, math.cos(S.t * 77) * 0.015 * jolt, -0.06 * push)
+		* CFrame.Angles(0, 0, math.rad(1.1 * twist + math.sin(S.t * 70) * 0.6 * jolt))
+	local cam = camera.CFrame
 
 	if S.last then
 		local d = S.last:ToObjectSpace(cam)
@@ -86,11 +202,23 @@ RunService:BindToRenderStep("AKM_Fists", Enum.RenderPriority.Camera.Value + 2, f
 	S.swY += (-S.swY) * math.min(1, dt * 9)
 
 	local breathe = math.sin(S.t * 1.7) * 0.012
-	local a = S.bobA
+	local a = S.bobA * (1 - 0.6 * push)
 	local bx = math.sin(S.bob) * 0.03 * a
 	local by = -math.abs(math.cos(S.bob)) * 0.035 * a
-	local drop = -0.18 * S.run - 0.06 * S.crouch - 1.4 * (S.raise * S.raise)
-	local common = Vector3.new(bx - S.swX, by + breathe + drop + S.swY, 0.12 * S.run)
-	place(armR, cam, POSE.R, common)
-	place(armL, cam, POSE.L, common + Vector3.new(0, math.sin(S.t * 1.7 + 1) * 0.006, 0))
+	local drop = -0.18 * S.run * (1 - push) - 0.06 * S.crouch - 1.4 * (S.raise * S.raise)
+	local common = Vector3.new(bx - S.swX - 0.07 * twist, by + breathe + drop + S.swY, 0.12 * S.run * (1 - push))
+
+	local k = { R = kR, L = kL }
+	local w = { R = wR, L = wL }
+	local other = { R = "L", L = "R" }
+	for _, side in ipairs({ "R", "L" }) do
+		local g, h = GUARD[side], HIT[side]
+		local ks = k[side]
+		local tuck = math.clamp(k[other[side]], 0, 1)
+		local fist = g.fist:Lerp(h.fist, ks) + WIND[side] * w[side] + TUCK[side] * tuck + common
+		if side == "L" then fist += Vector3.new(0, math.sin(S.t * 1.7 + 1) * 0.006, 0) end
+		local dir = g.dir:Lerp(h.dir, math.clamp(ks, 0, 1))
+		local roll = g.roll + (h.roll - g.roll) * math.clamp(ks, 0, 1)
+		place(arms[side], cam, fist, dir, roll)
+	end
 end)
