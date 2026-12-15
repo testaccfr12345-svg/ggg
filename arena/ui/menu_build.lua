@@ -31,13 +31,15 @@ new("UIScale",cv,{Name="Fit"})
 local W=Color3.fromRGB(233,230,225)
 local RED=Color3.fromRGB(216,69,42)
 word(cv,"Title","THE HIT",112,Enum.FontWeight.Bold,W,2,UDim2.fromOffset(96,113))
-local glow=new("Frame",cv,{Name="Glow",BackgroundTransparency=1,Position=UDim2.fromOffset(96,298),Size=UDim2.fromOffset(380,92)})
+local glow=new("Frame",cv,{Name="Glow",BackgroundTransparency=1,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromOffset(286,344),Size=UDim2.fromOffset(380,92)})
+new("UIScale",glow,{Name="Pop"})
 for i=1,8 do
 	local e=i*1.25
 	local g=new("Frame",glow,{Name="G"..i,BackgroundColor3=RED,BackgroundTransparency=0.985,BorderSizePixel=0,Position=UDim2.fromOffset(-e,-e),Size=UDim2.new(1,e*2,1,e*2)})
 	new("UICorner",g,{CornerRadius=UDim.new(0,4+e)})
 end
-local play=new("TextButton",cv,{Name="Play",Text="",AutoButtonColor=false,BackgroundColor3=RED,BorderSizePixel=0,Position=UDim2.fromOffset(96,298),Size=UDim2.fromOffset(380,92)})
+local play=new("TextButton",cv,{Name="Play",Text="",AutoButtonColor=false,BackgroundColor3=RED,BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromOffset(286,344),Size=UDim2.fromOffset(380,92)})
+new("UIScale",play,{Name="Pop"})
 new("UICorner",play,{CornerRadius=UDim.new(0,4)})
 word(play,"Label","PLAY",44,Enum.FontWeight.Bold,Color3.new(1,1,1),4,UDim2.fromOffset(26,12))
 local AW,AH=21,30
@@ -47,9 +49,10 @@ local h=30
 new("Frame",tri,{Name="M1",BackgroundColor3=RED,BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0.5),Size=UDim2.fromOffset(80,h*2),Rotation=math.deg(th),Position=UDim2.fromOffset(AW/2+h*math.sin(th),AH/4-h*math.cos(th))})
 new("Frame",tri,{Name="M2",BackgroundColor3=RED,BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0.5),Size=UDim2.fromOffset(80,h*2),Rotation=-math.deg(th),Position=UDim2.fromOffset(AW/2+h*math.sin(th),AH*3/4+h*math.cos(th))})
 flash(play,3)
-local cred=new("TextButton",cv,{Name="Credits",Text="",AutoButtonColor=false,BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0.95,BorderSizePixel=0,Position=UDim2.fromOffset(96,402),Size=UDim2.fromOffset(380,64)})
+local cred=new("TextButton",cv,{Name="Credits",Text="",AutoButtonColor=false,BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0.95,BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromOffset(286,434),Size=UDim2.fromOffset(380,64)})
+new("UIScale",cred,{Name="Pop"})
 new("UICorner",cred,{CornerRadius=UDim.new(0,4)})
-new("UIStroke",cred,{Color=Color3.new(1,1,1),Transparency=0.88,Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+new("UIStroke",cred,{Color=Color3.new(1,1,1),Transparency=0.88,Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border}):SetAttribute("Px",1.5)
 word(cred,"Label","CREDITS",30,Enum.FontWeight.SemiBold,W,4,UDim2.fromOffset(26,8.5))
 flash(cred,3)
 local DARK=Color3.fromRGB(22,22,23)
@@ -59,7 +62,7 @@ new("UIScale",ch,{Name="Fit"})
 local back=new("TextButton",ch,{Name="Back",Text="",AutoButtonColor=false,BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0.95,BorderSizePixel=0,Position=UDim2.fromOffset(96,80),Size=UDim2.fromOffset(233,64)})
 new("UIScale",back,{Scale=1.15})
 new("UICorner",back,{CornerRadius=UDim.new(0,4)})
-new("UIStroke",back,{Color=Color3.new(1,1,1),Transparency=0.88,Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
+new("UIStroke",back,{Color=Color3.new(1,1,1),Transparency=0.88,Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border}):SetAttribute("Px",1.5)
 local chev=new("Frame",back,{Name="Chevron",BackgroundTransparency=1,Position=UDim2.fromOffset(22,18),Size=UDim2.fromOffset(18,28)})
 for _,s in {1,-1} do
 	new("Frame",chev,{BackgroundColor3=W,BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromOffset(9,14-s*5.6),Size=UDim2.fromOffset(18,4),Rotation=-s*45})
@@ -105,11 +108,11 @@ end
 local function box(p,name,pos,size,red)
 	local b=new("TextButton",p,{Name=name,Text="",AutoButtonColor=false,BackgroundColor3=red and RED or Color3.new(1,1,1),BackgroundTransparency=red and 0 or 0.95,BorderSizePixel=0,Position=pos,Size=size})
 	new("UICorner",b,{CornerRadius=UDim.new(0,4)})
-	if not red then new("UIStroke",b,{Color=Color3.new(1,1,1),Transparency=0.88,Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border}) end
+	if not red then new("UIStroke",b,{Color=Color3.new(1,1,1),Transparency=0.88,Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border}):SetAttribute("Px",1.5) end
 	return b
 end
 local BG=Color3.fromRGB(14,14,15)
-local cr=new("CanvasGroup",gui,{Name="CreditsScreen",Visible=false,BackgroundTransparency=1,Size=UDim2.fromScale(1,1)})
+local cr=new("Frame",gui,{Name="CreditsScreen",Visible=false,BackgroundTransparency=1,Size=UDim2.fromScale(1,1)})
 new("ImageLabel",cr,{Name="Pic",BackgroundTransparency=1,Size=UDim2.fromScale(1,1),Image="rbxassetid://81409246213943",ImageRectSize=Vector2.new(716,544),ScaleType=Enum.ScaleType.Crop,ImageColor3=Color3.fromRGB(82,82,82)})
 local shade=new("Frame",cr,{Name="Shade",BackgroundColor3=BG,BorderSizePixel=0,Size=UDim2.fromScale(1,1)})
 new("UIGradient",shade,{Rotation=90,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(0.35,1),NumberSequenceKeypoint.new(0.65,1),NumberSequenceKeypoint.new(1,0)})})
@@ -132,12 +135,10 @@ local pop=new("Frame",cr,{Name="Popup",Visible=false,BackgroundTransparency=1,Si
 new("TextButton",pop,{Name="Dim",Text="",AutoButtonColor=false,BackgroundColor3=Color3.new(0,0,0),BackgroundTransparency=0.35,BorderSizePixel=0,Size=UDim2.fromScale(1,1)})
 local pm=new("Frame",pop,{Name="Mid",BackgroundTransparency=1,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromOffset(1280,720),ZIndex=2})
 new("UIScale",pm,{Name="Fit"})
-local panel=new("CanvasGroup",pm,{Name="Panel",BackgroundColor3=Color3.fromRGB(22,22,23),BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromOffset(640,360),Size=UDim2.fromOffset(520,276)})
+local panel=new("Frame",pm,{Name="Panel",BackgroundColor3=Color3.fromRGB(22,22,23),BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromOffset(640,360),Size=UDim2.fromOffset(520,276)})
 new("UIScale",panel,{Name="Pop"})
 new("UICorner",panel,{CornerRadius=UDim.new(0,4)})
-local pst=new("Frame",panel,{Name="Border",BackgroundTransparency=1,Position=UDim2.fromOffset(1,1),Size=UDim2.new(1,-2,1,-2)})
-new("UIStroke",pst,{Color=Color3.new(1,1,1),Transparency=0.88,Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
-new("UICorner",pst,{CornerRadius=UDim.new(0,3)})
+new("UIStroke",panel,{Color=Color3.new(1,1,1),Transparency=0.88,Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border}):SetAttribute("Px",1.5)
 cword(panel,"Title","SUPPORT",40,Enum.FontWeight.Bold,W,3,260,55,"SUPPORT40")
 for i,a in {25,100,500} do
 	local b=box(panel,"R"..a,UDim2.fromOffset(37+(i-1)*152.65,105),UDim2.fromOffset(140.7,64))
@@ -159,11 +160,30 @@ local cback=cr:WaitForChild("Left"):WaitForChild("Back")
 local c1=ch:WaitForChild("Payback")
 local c2=ch:WaitForChild("Locked")
 local fits={menu.Fit,ch.Fit,cr.Left.Fit,cr:WaitForChild("Mid").Fit,cr:WaitForChild("Popup"):WaitForChild("Mid").Fit}
+local strokes={}
+for _,o in gui:GetDescendants() do
+	if o:IsA("UIStroke") and o:GetAttribute("Px") then
+		local k={}
+		local p=o.Parent
+		while p and p~=gui do
+			for _,u in p:GetChildren() do
+				if u:IsA("UIScale") and u.Name~="Pop" then table.insert(k,u) end
+			end
+			p=p.Parent
+		end
+		table.insert(strokes,{o,k})
+	end
+end
 local function update()
 	local v=gui.AbsoluteSize
 	if v.X<=0 or v.Y<=0 then return end
 	local s=math.min(v.X/1280,v.Y/720)
 	for _,f in fits do f.Scale=s end
+	for _,st in strokes do
+		local m=1
+		for _,u in st[2] do m*=u.Scale end
+		st[1].Thickness=st[1]:GetAttribute("Px")/m
+	end
 	local top=(v.Y-720*s)/2
 	local by=math.max(48,(GS.TopbarInset.Height+8-top)/s)+6
 	back.Position=UDim2.fromOffset(96,by)
@@ -185,6 +205,7 @@ local chapters=gui:WaitForChild("Chapters")
 local creditsScreen=gui:WaitForChild("CreditsScreen")
 local play=menu:WaitForChild("Play")
 local credits=menu:WaitForChild("Credits")
+local glow=menu:WaitForChild("Glow")
 local back=chapters:WaitForChild("Back")
 local cback=creditsScreen:WaitForChild("Left"):WaitForChild("Back")
 local support=creditsScreen:WaitForChild("Mid"):WaitForChild("Support")
@@ -209,69 +230,102 @@ local function flash(fl,info)
 	fl.BackgroundTransparency=0.65
 	tween(fl,info,{BackgroundTransparency=1})
 end
-local backParts={}
-local function addPart(o,prop)
-	table.insert(backParts,{o,prop,o[prop]})
-end
-addPart(back,"BackgroundTransparency")
-for _,o in back:GetDescendants() do
-	if o:IsA("TextLabel") then
-		addPart(o,"TextTransparency")
-	elseif o:IsA("UIStroke") then
-		addPart(o,"Transparency")
-	elseif o:IsA("Frame") and o.Name~="Flash" and o.BackgroundTransparency<1 then
-		addPart(o,"BackgroundTransparency")
+local function makeFade(roots)
+	local parts={}
+	local function add(o,prop)
+		if o[prop]<1 then table.insert(parts,{o,prop,o[prop]}) end
+	end
+	local function scan(o)
+		if o.Name=="Flash" then return end
+		if o:IsA("TextLabel") then
+			add(o,"TextTransparency")
+			add(o,"BackgroundTransparency")
+		elseif o:IsA("ImageLabel") then
+			add(o,"ImageTransparency")
+			add(o,"BackgroundTransparency")
+		elseif o:IsA("GuiObject") then
+			add(o,"BackgroundTransparency")
+		elseif o:IsA("UIStroke") then
+			add(o,"Transparency")
+		end
+		for _,c in o:GetChildren() do scan(c) end
+	end
+	for _,r in roots do scan(r) end
+	local value=Instance.new("NumberValue")
+	value.Changed:Connect(function(a)
+		for _,p in parts do p[1][p[2]]=p[3]+(1-p[3])*a end
+	end)
+	return function(from,to,info)
+		value.Value=from
+		for _,p in parts do p[1][p[2]]=p[3]+(1-p[3])*from end
+		return tween(value,info,{Value=to})
 	end
 end
+local backFade=makeFade({back})
+local creditsFade=makeFade({creditsScreen.Pic,creditsScreen.Shade,creditsScreen.Left,creditsScreen.Mid})
+local panelFade=makeFade({panel})
 local function hideMenu()
 	tween(menu,FADE_OUT,{GroupTransparency=1}).Completed:Wait()
 	menu.Visible=false
 	menu.GroupTransparency=0
 end
+local function popIn(list)
+	for i,c in list do
+		task.delay((i-1)*0.12,function()
+			if c[2] then tween(c[2],POP,{GroupTransparency=0}) end
+			for _,o in c[1] do tween(o.Pop,POP,{Scale=1}) end
+			flash(c[3],CARD_FLASH)
+		end)
+	end
+end
 local function openChapters()
 	hideMenu()
-	for _,p in backParts do p[1][p[2]]=1 end
 	for _,c in cards do
 		c.GroupTransparency=1
 		c.Pop.Scale=0.96
 	end
 	chapters.Visible=true
-	for _,p in backParts do tween(p[1],FADE_IN,{[p[2]]=p[3]}) end
-	for i,c in cards do
-		task.delay((i-1)*0.12,function()
-			tween(c,POP,{GroupTransparency=0})
-			tween(c.Pop,POP,{Scale=1})
-			flash(c.Flash,CARD_FLASH)
-		end)
-	end
+	backFade(1,0,FADE_IN)
+	popIn({{{cards[1]},cards[1],cards[1].Flash},{{cards[2]},cards[2],cards[2].Flash}})
 end
 local function openCredits()
 	hideMenu()
 	popup.Visible=false
-	creditsScreen.GroupTransparency=1
 	creditsScreen.Visible=true
-	tween(creditsScreen,FADE_IN,{GroupTransparency=0})
+	creditsFade(1,0,FADE_IN)
 end
 local function openMenu()
+	if chapters.Visible then
+		backFade(0,1,FADE_OUT)
+		for _,c in cards do
+			tween(c,FADE_OUT,{GroupTransparency=1})
+			tween(c.Pop,FADE_OUT,{Scale=0.96})
+		end
+		task.wait(0.15)
+	elseif creditsScreen.Visible then
+		creditsFade(0,1,FADE_OUT).Completed:Wait()
+	end
 	chapters.Visible=false
 	creditsScreen.Visible=false
+	for _,o in {play,glow,credits} do o.Pop.Scale=0.96 end
 	menu.GroupTransparency=1
 	menu.Visible=true
 	tween(menu,FADE_IN,{GroupTransparency=0})
+	popIn({{{play,glow},nil,play.Flash},{{credits},nil,credits.Flash}})
 end
 local function openPopup()
 	dim.BackgroundTransparency=1
-	panel.GroupTransparency=1
 	panel.Pop.Scale=0.96
 	popup.Visible=true
 	tween(dim,FADE_IN,{BackgroundTransparency=DIM})
-	tween(panel,POP,{GroupTransparency=0})
+	panelFade(1,0,POP)
 	tween(panel.Pop,POP,{Scale=1})
 	flash(panel.Flash,CARD_FLASH)
 end
 local function closePopup()
 	tween(dim,FADE_OUT,{BackgroundTransparency=1})
-	tween(panel,FADE_OUT,{GroupTransparency=1}).Completed:Wait()
+	tween(panel.Pop,FADE_OUT,{Scale=0.96})
+	panelFade(0,1,FADE_OUT).Completed:Wait()
 	popup.Visible=false
 end
 local function press(button,action)

@@ -7,6 +7,7 @@ local chapters=gui:WaitForChild("Chapters")
 local creditsScreen=gui:WaitForChild("CreditsScreen")
 local play=menu:WaitForChild("Play")
 local credits=menu:WaitForChild("Credits")
+local glow=menu:WaitForChild("Glow")
 local back=chapters:WaitForChild("Back")
 local cback=creditsScreen:WaitForChild("Left"):WaitForChild("Back")
 local support=creditsScreen:WaitForChild("Mid"):WaitForChild("Support")
@@ -31,69 +32,102 @@ local function flash(fl,info)
 	fl.BackgroundTransparency=0.65
 	tween(fl,info,{BackgroundTransparency=1})
 end
-local backParts={}
-local function addPart(o,prop)
-	table.insert(backParts,{o,prop,o[prop]})
-end
-addPart(back,"BackgroundTransparency")
-for _,o in back:GetDescendants() do
-	if o:IsA("TextLabel") then
-		addPart(o,"TextTransparency")
-	elseif o:IsA("UIStroke") then
-		addPart(o,"Transparency")
-	elseif o:IsA("Frame") and o.Name~="Flash" and o.BackgroundTransparency<1 then
-		addPart(o,"BackgroundTransparency")
+local function makeFade(roots)
+	local parts={}
+	local function add(o,prop)
+		if o[prop]<1 then table.insert(parts,{o,prop,o[prop]}) end
+	end
+	local function scan(o)
+		if o.Name=="Flash" then return end
+		if o:IsA("TextLabel") then
+			add(o,"TextTransparency")
+			add(o,"BackgroundTransparency")
+		elseif o:IsA("ImageLabel") then
+			add(o,"ImageTransparency")
+			add(o,"BackgroundTransparency")
+		elseif o:IsA("GuiObject") then
+			add(o,"BackgroundTransparency")
+		elseif o:IsA("UIStroke") then
+			add(o,"Transparency")
+		end
+		for _,c in o:GetChildren() do scan(c) end
+	end
+	for _,r in roots do scan(r) end
+	local value=Instance.new("NumberValue")
+	value.Changed:Connect(function(a)
+		for _,p in parts do p[1][p[2]]=p[3]+(1-p[3])*a end
+	end)
+	return function(from,to,info)
+		value.Value=from
+		for _,p in parts do p[1][p[2]]=p[3]+(1-p[3])*from end
+		return tween(value,info,{Value=to})
 	end
 end
+local backFade=makeFade({back})
+local creditsFade=makeFade({creditsScreen.Pic,creditsScreen.Shade,creditsScreen.Left,creditsScreen.Mid})
+local panelFade=makeFade({panel})
 local function hideMenu()
 	tween(menu,FADE_OUT,{GroupTransparency=1}).Completed:Wait()
 	menu.Visible=false
 	menu.GroupTransparency=0
 end
+local function popIn(list)
+	for i,c in list do
+		task.delay((i-1)*0.12,function()
+			if c[2] then tween(c[2],POP,{GroupTransparency=0}) end
+			for _,o in c[1] do tween(o.Pop,POP,{Scale=1}) end
+			flash(c[3],CARD_FLASH)
+		end)
+	end
+end
 local function openChapters()
 	hideMenu()
-	for _,p in backParts do p[1][p[2]]=1 end
 	for _,c in cards do
 		c.GroupTransparency=1
 		c.Pop.Scale=0.96
 	end
 	chapters.Visible=true
-	for _,p in backParts do tween(p[1],FADE_IN,{[p[2]]=p[3]}) end
-	for i,c in cards do
-		task.delay((i-1)*0.12,function()
-			tween(c,POP,{GroupTransparency=0})
-			tween(c.Pop,POP,{Scale=1})
-			flash(c.Flash,CARD_FLASH)
-		end)
-	end
+	backFade(1,0,FADE_IN)
+	popIn({{{cards[1]},cards[1],cards[1].Flash},{{cards[2]},cards[2],cards[2].Flash}})
 end
 local function openCredits()
 	hideMenu()
 	popup.Visible=false
-	creditsScreen.GroupTransparency=1
 	creditsScreen.Visible=true
-	tween(creditsScreen,FADE_IN,{GroupTransparency=0})
+	creditsFade(1,0,FADE_IN)
 end
 local function openMenu()
+	if chapters.Visible then
+		backFade(0,1,FADE_OUT)
+		for _,c in cards do
+			tween(c,FADE_OUT,{GroupTransparency=1})
+			tween(c.Pop,FADE_OUT,{Scale=0.96})
+		end
+		task.wait(0.15)
+	elseif creditsScreen.Visible then
+		creditsFade(0,1,FADE_OUT).Completed:Wait()
+	end
 	chapters.Visible=false
 	creditsScreen.Visible=false
+	for _,o in {play,glow,credits} do o.Pop.Scale=0.96 end
 	menu.GroupTransparency=1
 	menu.Visible=true
 	tween(menu,FADE_IN,{GroupTransparency=0})
+	popIn({{{play,glow},nil,play.Flash},{{credits},nil,credits.Flash}})
 end
 local function openPopup()
 	dim.BackgroundTransparency=1
-	panel.GroupTransparency=1
 	panel.Pop.Scale=0.96
 	popup.Visible=true
 	tween(dim,FADE_IN,{BackgroundTransparency=DIM})
-	tween(panel,POP,{GroupTransparency=0})
+	panelFade(1,0,POP)
 	tween(panel.Pop,POP,{Scale=1})
 	flash(panel.Flash,CARD_FLASH)
 end
 local function closePopup()
 	tween(dim,FADE_OUT,{BackgroundTransparency=1})
-	tween(panel,FADE_OUT,{GroupTransparency=1}).Completed:Wait()
+	tween(panel.Pop,FADE_OUT,{Scale=0.96})
+	panelFade(0,1,FADE_OUT).Completed:Wait()
 	popup.Visible=false
 end
 local function press(button,action)
