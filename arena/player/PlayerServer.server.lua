@@ -14,7 +14,7 @@ Players.RespawnTime = 3
 
 local REGEN_DELAY, REGEN_RATE = 5, 10
 local SAFE_FALL, FALL_DMG = 16, 5
-local PUNCH_DMG, PUNCH_RANGE, PUNCH_GAP = 10, 6.5, 0.18
+local PUNCH_DMG, PUNCH_RANGE, PUNCH_GAP = 10, 7.5, 0.18
 
 local lastPunch = {}
 

@@ -5,18 +5,19 @@ local UIS = game:GetService("UserInputService")
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
+local controls = require(player:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule")):GetControls()
 local stance = RS:WaitForChild("PlayerStance")
 
 local WALK, RUN, CROUCH = 16, 24, 8
 local JUMP = 4.5
 local FOV, RUN_FOV = 70, 78
 local CROUCH_DROP = 1.7
-local PULL = 1.7
+local PULL = 1.45
 
 player.CameraMode = Enum.CameraMode.LockFirstPerson
 player.CameraMaxZoomDistance = 0.5
 
-local S = { sprintKey = false, sprint = false, bob = 0, bobA = 0, drop = 0, fov = FOV, dip = 0, dipV = 0, shake = 0, fallV = 0, hum = nil, root = nil, sent = "", stick = nil, stickFrom = nil }
+local S = { sprintKey = false, sprint = false, bob = 0, bobA = 0, drop = 0, fov = FOV, dip = 0, dipV = 0, shake = 0, fallV = 0, hum = nil, root = nil, sent = "", stick = nil, stickFrom = nil, ring = nil }
 
 local function crouching()
 	return player:GetAttribute("Crouch") == true
@@ -68,12 +69,6 @@ UIS.InputEnded:Connect(function(input)
 	end
 end)
 
-local function stickRadius()
-	local tg = player.PlayerGui:FindFirstChild("TouchGui")
-	local ring = tg and tg:FindFirstChild("ThumbstickStart", true)
-	return ring and ring.AbsoluteSize.X / 2 or 37
-end
-
 UIS.TouchStarted:Connect(function(input)
 	if S.stick then return end
 	local p = input.Position
@@ -90,8 +85,11 @@ end)
 local function stickPulled()
 	if not S.stick then return false end
 	local p = S.stick.Position
-	local d = Vector2.new(p.X, p.Y) - S.stickFrom
-	return d.Magnitude > stickRadius() * PULL and -d.Y > math.abs(d.X) * 1.2
+	local d = (Vector2.new(p.X, p.Y) - S.stickFrom).Magnitude
+	local mv = controls:GetMoveVector()
+	local m = mv.Magnitude
+	if m > 0.98 and d > 5 and (not S.ring or d < S.ring) then S.ring = d end
+	return S.ring ~= nil and m > 0.98 and d > S.ring * PULL and -mv.Z / m > 0.8
 end
 
 UIS.JumpRequest:Connect(function()
