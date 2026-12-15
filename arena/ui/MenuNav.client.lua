@@ -184,7 +184,10 @@ for _,b in panel:GetChildren() do
 end
 local function loadWorld(progress)
 	if not game:IsLoaded() then game.Loaded:Wait() end
-	local list=workspace:GetDescendants()
+	game:GetService("ReplicatedStorage"):WaitForChild("StartChapter"):FireServer(1)
+	while not workspace:GetAttribute("MapReady") do task.wait(0.1) end
+	local map=workspace:WaitForChild(workspace:GetAttribute("MapReady"))
+	local list=map:GetDescendants()
 	local parts=20
 	local size=math.max(1,math.ceil(#list/parts))
 	for i=1,parts do

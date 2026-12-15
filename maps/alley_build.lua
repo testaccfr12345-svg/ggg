@@ -1,104 +1,6 @@
-local IS = game:GetService("InsertService")
-local Lighting = game:GetService("Lighting")
-local SS = game:GetService("ServerStorage")
+local map, F = newMap("Map_Alley")
+local fGround, fBuild, fProps, fLights, fBounds = F.Ground, F.Buildings, F.Props, F.Lights, F.Bounds
 
-local IDS = {
-	ACUnit = 94159025548696, Barrel = 121180733408793, Car = 90534561171535, Cardboard = 111348012056392,
-	Chair = 98041054199994, Crate = 125620499849398, Door = 140487777318686, Dumpster = 73705223735997,
-	FELadder = 89020267134946, Fence = 75880026325167, FireEscape = 122318308396862, MeterBox = 79870770851546,
-	Pallet = 74720402301850, Pipe = 117084093839838, Shutter = 82606316275253, StreetLamp = 121888203419227,
-	TrashBag = 93438564721186, TrashPile = 87896995824912, WallLamp = 91663520249753, Window = 127326537990152,
-}
-
-local C = Color3.fromRGB
-local M = Enum.Material
-local STYLE = {
-	Dumpster = { Body = { C(38, 70, 48), M.Metal }, Lid = { C(20, 20, 22), M.Plastic }, Wheel = { C(15, 15, 15), M.Plastic } },
-	FireEscape = { Rail = { C(34, 34, 36), M.Metal }, Grate = { C(30, 30, 32), M.DiamondPlate } },
-	FELadder = { Rail = { C(34, 34, 36), M.Metal } },
-	ACUnit = { Body = { C(150, 148, 140), M.Metal }, Grille = { C(40, 40, 40), M.Metal } },
-	TrashBag = { Bag = { C(14, 14, 16), M.Plastic } },
-	TrashPile = { Bag = { C(14, 14, 16), M.Plastic } },
-	Pallet = { Wood = { C(120, 90, 60), M.Wood } },
-	Barrel = { Body = { C(95, 40, 28), M.CorrodedMetal }, Rim = { C(20, 18, 16), M.Metal } },
-	StreetLamp = { Pole = { C(28, 28, 30), M.Metal }, Head = { C(24, 24, 26), M.Metal }, Bulb = { C(255, 190, 120), M.Neon } },
-	WallLamp = { Pole = { C(28, 28, 30), M.Metal }, Head = { C(24, 24, 26), M.Metal }, Bulb = { C(255, 200, 140), M.Neon } },
-	Pipe = { Pipe = { C(70, 74, 74), M.Metal } },
-	Door = { Frame = { C(32, 32, 34), M.Metal }, Door = { C(52, 62, 66), M.Metal }, Handle = { C(150, 150, 150), M.Metal } },
-	Window = { Frame = { C(96, 92, 86), M.Concrete }, Glass = { C(14, 17, 22), M.Glass } },
-	Car = { Body = { C(30, 34, 42), M.SmoothPlastic }, Glass = { C(10, 12, 15), M.Glass }, Wheel = { C(14, 14, 14), M.Plastic }, Light = { C(255, 245, 220), M.Neon }, Tail = { C(120, 15, 15), M.SmoothPlastic }, Chrome = { C(110, 110, 112), M.Metal } },
-	Fence = { Post = { C(105, 105, 108), M.Metal }, Wire = { C(120, 120, 124), M.Metal } },
-	Crate = { Wood = { C(130, 100, 66), M.WoodPlanks } },
-	Cardboard = { Card = { C(140, 104, 66), M.Cardboard } },
-	Chair = { Plastic = { C(200, 200, 195), M.Plastic } },
-	Shutter = { Shutter = { C(92, 92, 96), M.CorrodedMetal }, Housing = { C(60, 60, 62), M.Metal } },
-	MeterBox = { Box = { C(100, 104, 100), M.Metal } },
-}
-local SOLID = { Dumpster = true, Car = true, Fence = true, Crate = true, Barrel = true, Door = true, Shutter = true, Pallet = true }
-
-local store = SS:FindFirstChild("PropTemplates") or Instance.new("Folder")
-store.Name = "PropTemplates"
-store.Parent = SS
-
-local function tpl(name)
-	local t = store:FindFirstChild(name)
-	if t then return t end
-	local m = IS:LoadAsset(IDS[name])
-	local mm = m:GetChildren()[1]
-	local cube = mm:FindFirstChild("Cube")
-	if cube then cube:Destroy() end
-	mm:ScaleTo(0.01)
-	mm.Name = name
-	for _, p in ipairs(mm:GetDescendants()) do
-		if p:IsA("BasePart") then
-			local st = STYLE[name] and STYLE[name][p.Name]
-			if st then p.Color = st[1]; p.Material = st[2] end
-			p.Anchored = true
-			p.CastShadow = false
-			p.CanTouch = false
-			p.CanCollide = SOLID[name] == true
-			p.CanQuery = SOLID[name] == true
-			p.CollisionFidelity = Enum.CollisionFidelity.Box
-			p.RenderFidelity = Enum.RenderFidelity.Automatic
-		end
-	end
-	mm.Parent = store
-	m:Destroy()
-	return mm
-end
-
-local old = workspace:FindFirstChild("Map_Alley")
-if old then old:Destroy() end
-local map = Instance.new("Model")
-map.Name = "Map_Alley"
-local function folder(n) local f = Instance.new("Folder") f.Name = n f.Parent = map return f end
-local fGround, fBuild, fProps, fLights, fBounds = folder("Ground"), folder("Buildings"), folder("Props"), folder("Lights"), folder("Bounds")
-
-local function P(size, cf, color, mat, parent, opts)
-	local p = Instance.new("Part")
-	p.Anchored = true
-	p.Size = size
-	p.CFrame = typeof(cf) == "Vector3" and CFrame.new(cf) or cf
-	p.Color = color
-	p.Material = mat
-	p.TopSurface = Enum.SurfaceType.Smooth
-	p.BottomSurface = Enum.SurfaceType.Smooth
-	p.CanTouch = false
-	p.CastShadow = false
-	if opts then for k, v in pairs(opts) do p[k] = v end end
-	p.Parent = parent
-	return p
-end
-
-local function put(name, cf, parent, recolor)
-	local c = tpl(name):Clone()
-	c:PivotTo(cf)
-	if recolor then for part, col in pairs(recolor) do local x = c:FindFirstChild(part) if x then x.Color = col end end end
-	c.Parent = parent or fProps
-	return c
-end
-
-local function onWall(pos, n) return CFrame.lookAt(pos, pos - n) end
 local rng = Random.new(42)
 
 local ASPH, CONC, CURB = C(40, 40, 43), C(92, 90, 86), C(110, 108, 104)
@@ -123,7 +25,7 @@ P(Vector3.new(60, 1, 70), Vector3.new(94, -0.5, 135), C(58, 56, 52), M.Concrete,
 for i = 1, 9 do
 	local x, z
 	if i <= 6 then x, z = rng:NextNumber(-9, 9), rng:NextNumber(8, 150) else x, z = rng:NextNumber(18, 58), rng:NextNumber(115, 155) end
-	P(Vector3.new(rng:NextNumber(3, 7), 0.04, rng:NextNumber(2, 5)), CFrame.new(x, 0.03, z) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0), C(22, 24, 28), M.Glass, fGround, { CanCollide = false, CanQuery = false, Reflectance = 0.25, Transparency = 0.1 })
+	P(Vector3.new(0.04, rng:NextNumber(3, 7), rng:NextNumber(2, 5)), CFrame.new(x, 0.03, z) * CFrame.Angles(0, rng:NextNumber(0, 6.28), math.rad(90)), C(78, 84, 96), M.SmoothPlastic, fGround, { Shape = Enum.PartType.Cylinder, CanCollide = false, CanQuery = false, Reflectance = 0.15, Transparency = 0.78 })
 end
 
 local BRICKS = { C(86, 50, 40), C(98, 76, 58), C(72, 62, 56), C(90, 58, 46), C(80, 70, 64) }
@@ -279,6 +181,31 @@ table.insert(lamps, put("StreetLamp", CFrame.new(0, 0, -47) * CFrame.Angles(0, m
 put("TrashBag", CFrame.new(-16, 0, -2), fProps)
 put("Cardboard", CFrame.new(14.5, 0, -1.8) * CFrame.Angles(0, 0.4, 0), fProps)
 
+put("Van", CFrame.new(22, -0.6, -20.5), fProps)
+put("Cooler", CFrame.new(40.5, 0, 143) * CFrame.Angles(0, 0.4, 0), fProps)
+put("Boombox", CFrame.new(57, 6, 116.2) * CFrame.Angles(0, math.rad(180), 0), fProps)
+put("Bottles", CFrame.new(39.6, 0, 134.6), fProps)
+put("Bottles", CFrame.new(-9.5, 0, 31) * CFrame.Angles(0, 2, 0), fProps)
+put("TireStack", CFrame.new(16.5, 0, 114.5), fProps)
+put("TireStack", CFrame.new(19.4, 0, 115.2) * CFrame.Angles(0, 1, 0), fProps)
+put("TireStack", CFrame.new(10, 0, 40) * CFrame.Angles(0, 0.5, 0), fProps)
+
+local POSTER = { C(150, 132, 104), C(120, 58, 48), C(88, 98, 112), C(170, 160, 140), C(60, 70, 60) }
+for _, ps in ipairs({ { -11.95, 6.2, 6, E }, { -11.95, 5.8, 8.6, E }, { -11.95, 6.6, 58, E }, { 11.95, 6, 34, W }, { 11.95, 6.4, 36.4, W }, { -20, 6.5, -0.05, S }, { 40, 6, 110.05, N }, { 52, 5.8, 159.95, S } }) do
+	local n = ps[4]
+	local pos = Vector3.new(ps[1], ps[2], ps[3]) + n * 0.45
+	P(Vector3.new(rng:NextNumber(1.8, 2.6), rng:NextNumber(2.6, 3.4), 0.05), CFrame.lookAt(pos, pos - n) * CFrame.Angles(0, 0, rng:NextNumber(-0.06, 0.06)), POSTER[rng:NextInteger(1, #POSTER)], M.Fabric, fProps, { CanCollide = false, CanQuery = false })
+end
+for i = 1, 14 do
+	local side = i % 2 == 0
+	local z = rng:NextNumber(6, 150)
+	local y = rng:NextNumber(4, 30)
+	local x = side and -11.97 or 11.97
+	if side or z < 108 then
+		P(Vector3.new(0.06, rng:NextNumber(1.5, 4), rng:NextNumber(2, 6)), Vector3.new(x, y, z), C(58, 40, 34), M.Brick, fBuild, { CanCollide = false, CanQuery = false })
+	end
+end
+
 local WARM = C(255, 170, 96)
 for _, l in ipairs(lamps) do
 	local b = l.Bulb
@@ -386,7 +313,14 @@ rk.Name = "RookieSpawn"
 rk.CFrame = CFrame.lookAt(Vector3.new(36, 0.5, 136), Vector3.new(20, 0.5, 136))
 rk.Parent = map
 
-map:SetAttribute("ClockTime", 0.3)
+local LOOK = {
+	ClockTime = 0.3, Brightness = 2, Ambient = C(70, 72, 90), OutdoorAmbient = C(112, 120, 152),
+	EnvDiffuse = 0.4, EnvSpecular = 0.35, Exposure = 0.45,
+	AtmoDensity = 0.42, AtmoOffset = 0.1, AtmoColor = C(44, 46, 58), AtmoDecay = C(24, 24, 32), AtmoHaze = 1.6,
+	CCContrast = 0.12, CCSaturation = -0.12, CCTint = C(255, 246, 236),
+	BloomIntensity = 0.7, BloomSize = 24, BloomThreshold = 1.4,
+}
+for k, v in pairs(LOOK) do map:SetAttribute(k, v) end
 map.Parent = workspace
 
 local bp = workspace:FindFirstChild("Baseplate")
@@ -402,37 +336,6 @@ if sp then
 	local d = sp:FindFirstChildOfClass("Decal") if d then d:Destroy() end
 end
 
-Lighting.ClockTime = 0.3
-Lighting.Brightness = 1
-Lighting.Ambient = C(34, 34, 42)
-Lighting.OutdoorAmbient = C(62, 64, 80)
-Lighting.EnvironmentDiffuseScale = 0.25
-Lighting.EnvironmentSpecularScale = 0.35
-Lighting.ExposureCompensation = 0.15
-Lighting.GlobalShadows = true
-Lighting.FogEnd = 100000
-for _, c in ipairs(Lighting:GetChildren()) do
-	if c:IsA("Atmosphere") or c:IsA("PostEffect") or c:IsA("Sky") then c:Destroy() end
-end
-local at = Instance.new("Atmosphere")
-at.Density = 0.42
-at.Offset = 0.1
-at.Color = C(44, 46, 58)
-at.Decay = C(24, 24, 32)
-at.Glare = 0
-at.Haze = 1.6
-at.Parent = Lighting
-local cc = Instance.new("ColorCorrectionEffect")
-cc.Contrast = 0.12
-cc.Saturation = -0.12
-cc.TintColor = C(255, 246, 236)
-cc.Parent = Lighting
-local bl = Instance.new("BloomEffect")
-bl.Intensity = 0.7
-bl.Size = 24
-bl.Threshold = 1.4
-bl.Parent = Lighting
+applyLook(map)
 
-local parts, tris = 0, 0
-for _, d in ipairs(map:GetDescendants()) do if d:IsA("BasePart") then parts += 1 end end
-return parts
+return mapStats(map)
