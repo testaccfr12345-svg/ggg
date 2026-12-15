@@ -23,6 +23,7 @@
   .cd { position: absolute; inset: 0; border-radius: 50%; }
   .num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; z-index: 2; text-shadow: 0 1px 2px rgba(0,0,0,0.6); }
   .dim svg, .dim .lab { opacity: 0.35; }
+  .dim .sec { opacity: 1; font-size: 17px; }
   .pill { position: absolute; z-index: 3; height: 34px; border-radius: 17px; background: var(--dark); box-shadow: inset 0 0 0 1px rgba(237,232,220,0.25);
     display: flex; align-items: center; gap: 6px; padding: 0 12px 0 6px; font-size: 18px; overflow: hidden; }
   .pill .bar { position: absolute; left: 10px; right: 10px; bottom: 3px; height: 3px; border-radius: 2px; background: rgba(0,0,0,0.55); }
@@ -53,7 +54,7 @@ const BASE = [
   { name: "Sprint", icon: "sprint", right: 67, bottom: 133, d: 58, ic: 16 },
   { name: "Crouch", icon: "crouch", right: 124, bottom: 28, d: 54, ic: 16 },
 ];
-const SPOT = { cry: { right: 184, bottom: 114 }, breath: { right: 160, bottom: 186 } };
+const SPOT = { cry: { right: 192, bottom: 118 }, breath: { right: 164, bottom: 192 } };
 const GOLD = "#E9B949", GREY = "#CFC5B4";
 
 function svg(id, size) {
@@ -71,15 +72,14 @@ function optionA() {
   const ready = `<div class="btn on" style="${at(SPOT.cry)};width:54px;height:54px;box-shadow: inset 0 0 0 2px ${GOLD}">${svg("cry", 16)}<div class="lab">Cry</div></div>`;
   const cd = `<div class="btn dim" style="${at(SPOT.breath)};width:54px;height:54px">
     <div class="cd" style="background: conic-gradient(rgba(0,0,0,0) 0 70%, rgba(0,0,0,0.55) 70% 100%)"></div>
-    ${svg("breath", 16)}<div class="lab">Breath</div><div class="num">12</div></div>`;
-  return hud(ready + cd, "Primal Cry ready (gold rim = its rarity colour) · Deep Breath cooling down, 12s left");
+    ${svg("breath", 16)}<div class="lab sec">12s</div></div>`;
+  return hud(ready + cd, "Your 2 genetic traits (here Primal Cry + Deep Breath) · Cry ready: gold rim = its rarity colour · Breath cooling down: 12s left");
 }
 function optionB() {
   const ring = (s, pct, col, id, name, num) => `<div class="btn${num ? " dim" : ""}" style="${at(s)};width:54px;height:54px;box-shadow:none;background:transparent">
       <div class="cd" style="background: conic-gradient(${col} 0 ${pct}%, rgba(237,232,220,0.18) ${pct}% 100%); -webkit-mask: radial-gradient(circle, transparent 24px, #000 25px); mask: radial-gradient(circle, transparent 24px, #000 25px)"></div>
       <div class="cd" style="inset:3px;background:var(--dark)"></div>
-      <div style="position:relative;display:flex;flex-direction:column;align-items:center">${svg(id, 16)}<div class="lab">${name}</div></div>
-      ${num ? `<div class="num">${num}</div>` : ""}</div>`;
+      <div style="position:relative;display:flex;flex-direction:column;align-items:center">${svg(id, 16)}<div class="lab${num ? " sec" : ""}">${num ? num + "s" : name}</div></div></div>`;
   return hud(ring(SPOT.cry, 100, GOLD, "cry", "Cry", "") + ring(SPOT.breath, 70, GREY, "breath", "Breath", "12"),
     "The rim is a ring that fills back up while cooling down · full ring = ready");
 }
