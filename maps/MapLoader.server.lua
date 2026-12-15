@@ -65,15 +65,21 @@ local function place(player, c)
 	end
 end
 
-Players.PlayerAdded:Connect(function(player)
-	player.CharacterAdded:Connect(function(c) place(player, c) end)
-	if player.Character then place(player, player.Character) end
-end)
-
-remote.OnServerEvent:Connect(function(player, chapter)
-	if chapter ~= 1 or started[player] then return end
+local function start(player)
+	if started[player] then return end
 	started[player] = true
 	loadMap(MISSIONS[1])
 	if player.Character then place(player, player.Character) end
+end
+
+Players.PlayerAdded:Connect(function(player)
+	player.CharacterAdded:Connect(function(c) place(player, c) end)
+	if player.Character then place(player, player.Character) end
+	if not game:GetService("StarterGui"):FindFirstChild("MainMenu") then start(player) end
+end)
+
+remote.OnServerEvent:Connect(function(player, chapter)
+	if chapter ~= 1 then return end
+	start(player)
 end)
 Players.PlayerRemoving:Connect(function(p) started[p] = nil end)
