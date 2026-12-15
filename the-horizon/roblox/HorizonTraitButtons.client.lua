@@ -19,7 +19,7 @@ local TRAITS = {
 	iron_lunge = { name = "Iron Lungs", r = 5, icon = "rbxassetid://128252861673544", cooldown = 30 },
 	adrenaline_surge = { name = "Adrenaline Surge", r = 6, icon = "rbxassetid://83510710583566", cooldown = 60 },
 }
-local LAYOUT = { right = 34, top = 96, gap = 54, d = 46 }
+local LAYOUT = { right = 40, top = 100, gap = 66, d = 57.5 }
 local SHOW_TEST = true
 local TEST_TRAITS = { "primal_cry", "deep_breath" }
 
@@ -92,7 +92,7 @@ local function makeButton(key, index)
 	c.Parent = b
 	local st = Instance.new("UIStroke")
 	st.Color = col
-	st.Thickness = 2
+	st.Thickness = 1
 	st.Transparency = 0
 	st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	pcall(function()
@@ -105,7 +105,7 @@ local function makeButton(key, index)
 	icon.Name = "Icon"
 	icon.AnchorPoint = Vector2.new(0.5, 0.5)
 	icon.Position = UDim2.fromScale(0.5, 0.5)
-	icon.Size = UDim2.fromOffset(26, 26)
+	icon.Size = UDim2.fromOffset(32.5, 32.5)
 	icon.BackgroundTransparency = 1
 	icon.Image = t.icon
 	icon.ImageColor3 = col
@@ -116,7 +116,7 @@ local function makeButton(key, index)
 	inner.Name = "Inner"
 	inner.AnchorPoint = Vector2.new(0.5, 0.5)
 	inner.Position = UDim2.fromScale(0.5, 0.5)
-	inner.Size = UDim2.fromOffset(d - 4, d - 4)
+	inner.Size = UDim2.fromOffset(d - 2, d - 2)
 	inner.BackgroundTransparency = 1
 	inner.ZIndex = 3
 	inner.Parent = b
@@ -134,7 +134,7 @@ local function makeButton(key, index)
 	dark.Name = "Dark"
 	dark.AnchorPoint = Vector2.new(0, 1)
 	dark.Position = UDim2.fromScale(0, 1)
-	dark.Size = UDim2.fromOffset(d - 4, d - 4)
+	dark.Size = UDim2.fromOffset(d - 2, d - 2)
 	dark.BackgroundColor3 = Color3.new(0, 0, 0)
 	dark.BackgroundTransparency = 0.45
 	dark.BorderSizePixel = 0
@@ -148,7 +148,7 @@ local function makeButton(key, index)
 	secs.BackgroundTransparency = 1
 	secs.Size = UDim2.fromScale(1, 1)
 	secs.Font = FONT
-	secs.TextSize = 22
+	secs.TextSize = 27
 	secs.TextColor3 = CREAM
 	secs.Text = ""
 	secs.ZIndex = 4
@@ -159,7 +159,7 @@ local function makeButton(key, index)
 end
 
 local function setReady(B, ready)
-	TweenService:Create(B.stroke, FADE, { Color = ready and B.col or CREAM, Transparency = ready and 0 or 0.75, Thickness = ready and 2 or 1 }):Play()
+	TweenService:Create(B.stroke, FADE, { Color = ready and B.col or CREAM, Transparency = ready and 0 or 0.75, Thickness = ready and 1 or 0.5 }):Play()
 	TweenService:Create(B.icon, FADE, { ImageTransparency = ready and 0 or 0.65 }):Play()
 	if ready then
 		B.secs.Text = ""
