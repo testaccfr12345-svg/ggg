@@ -13,7 +13,6 @@ local ICONS = {
 	Jump = "rbxassetid://90498940473124",
 	Sprint = "rbxassetid://116064107344508",
 	Crouch = "rbxassetid://116577259921226",
-	Zoom = "rbxassetid://106994935734231",
 }
 local TOGGLE = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 
@@ -96,8 +95,6 @@ end
 local jump = makeButton("Jump", 70, 25, 20, 15, 2)
 local sprint = makeButton("Sprint", 48, 16, 15, 11, 1)
 local crouch = makeButton("Crouch", 48, 16, 15, 11, 1)
-local zoom = makeButton("Zoom", 48, 16, 15, 11, 1)
-zoom.button.Visible = false
 
 local touchGui, nativeJump
 local watch = {}
@@ -115,7 +112,6 @@ local LAYOUT = {
 	Jump = { right = 48, bottom = 46, d = 70 },
 	Sprint = { right = 67, bottom = 133, d = 58 },
 	Crouch = { right = 124, bottom = 28, d = 54 },
-	Zoom = { left = 48, bottom = 245, d = 58 },
 }
 local function place()
 	local vp = gui.AbsoluteSize
@@ -125,7 +121,7 @@ local function place()
 		local dx = tonumber(gui:GetAttribute(name .. "X")) or 0
 		local dy = tonumber(gui:GetAttribute(name .. "Y")) or 0
 		local sz = tonumber(gui:GetAttribute(name .. "Size")) or 100
-		t.button.Position = UDim2.fromOffset((spot.left and spot.left or vp.X - spot.right) + dx, vp.Y - spot.bottom + dy)
+		t.button.Position = UDim2.fromOffset(vp.X - spot.right + dx, vp.Y - spot.bottom + dy)
 		t.button.Size = UDim2.fromOffset(spot.d, spot.d)
 		t.scale.Scale = sz / 100
 		if t == jump then
@@ -138,7 +134,6 @@ local function place()
 	put(jump)
 	put(sprint)
 	put(crouch)
-	put(zoom)
 end
 gui.AttributeChanged:Connect(function()
 	place()
@@ -302,70 +297,6 @@ UserInputService.InputEnded:Connect(function(input)
 		end
 	end
 end)
-local ZOOM_FADE = TweenInfo.new(0.15, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
-local zoomShown = false
-local function zoomLook(on)
-	TweenService:Create(zoom.stroke, TOGGLE, { Transparency = on and 0 or 0.75 }):Play()
-end
-local function showZoom(on)
-	if zoomShown == on then
-		return
-	end
-	zoomShown = on
-	if on then
-		zoom.button.BackgroundTransparency = 1
-		zoom.stroke.Transparency = 1
-		zoom.icon.ImageTransparency = 1
-		zoom.icon.Parent.Label.TextTransparency = 1
-		zoom.button.Visible = true
-		TweenService:Create(zoom.button, ZOOM_FADE, { BackgroundTransparency = 0.5 }):Play()
-		TweenService:Create(zoom.stroke, ZOOM_FADE, { Transparency = player:GetAttribute("ZoomHeld") == true and 0 or 0.75 }):Play()
-		TweenService:Create(zoom.icon, ZOOM_FADE, { ImageTransparency = 0 }):Play()
-		TweenService:Create(zoom.icon.Parent.Label, ZOOM_FADE, { TextTransparency = 0 }):Play()
-	else
-		local t = TweenService:Create(zoom.button, ZOOM_FADE, { BackgroundTransparency = 1 })
-		t.Completed:Connect(function()
-			if not zoomShown then
-				zoom.button.Visible = false
-			end
-		end)
-		t:Play()
-		TweenService:Create(zoom.stroke, ZOOM_FADE, { Transparency = 1 }):Play()
-		TweenService:Create(zoom.icon, ZOOM_FADE, { ImageTransparency = 1 }):Play()
-		TweenService:Create(zoom.icon.Parent.Label, ZOOM_FADE, { TextTransparency = 1 }):Play()
-	end
-end
-local zoomInput
-zoom.button.InputBegan:Connect(function(input)
-	if input.UserInputType ~= Enum.UserInputType.Touch and input.UserInputType ~= Enum.UserInputType.MouseButton1 then
-		return
-	end
-	if player:GetAttribute("ZoomReady") ~= true then
-		return
-	end
-	if HorizonSettings.get("zoom") == "Hold" then
-		zoomInput = input
-		player:SetAttribute("ZoomHeld", true)
-	else
-		player:SetAttribute("ZoomHeld", not (player:GetAttribute("ZoomHeld") == true))
-	end
-end)
-UserInputService.InputEnded:Connect(function(input)
-	if input == zoomInput then
-		zoomInput = nil
-		player:SetAttribute("ZoomHeld", false)
-	end
-end)
-player:GetAttributeChangedSignal("ZoomHeld"):Connect(function()
-	if zoomShown then
-		zoomLook(player:GetAttribute("ZoomHeld") == true)
-	end
-end)
-player:GetAttributeChangedSignal("ZoomReady"):Connect(function()
-	showZoom(player:GetAttribute("ZoomReady") == true)
-end)
-showZoom(player:GetAttribute("ZoomReady") == true)
-
 local function resetToggles()
 	setState("Sprint", false)
 	setState("Crouch", false)
