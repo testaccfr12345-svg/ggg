@@ -589,3 +589,9 @@ All UI on the list is done (Map removed by user). User (2026-12-05): leave the r
 
 ## v927 (2026-12-15): bow zoom button + zoom setting REMOVED (user)
 - egg = user's latest.rbxl + only 3 scripts: ToolViewModelClient (tap punch/eat/bandage, right tap zone), GrappleClient (Crouch button lets go), HorizonMobileButtons (= user's original + trait buttons task.spawn block at the end). BowClient and the 4 settings scripts are the user's originals again. Zip: zips/Horizon_mobile_v927.zip. Zoom icon (rbxassetid://106994935734231) stays uploaded but unused.
+
+## v928 (2026-12-15): spear Thrust/Throw button + fist tap while panning
+- HorizonMobileButtons: "Spear" button at the old Zoom spot (LAYOUT Spear { left = 48, bottom = 245, d = 58 }, place() supports spot.left), icons Thrust 78381161174736 / Throw 98292175959468 / swap badge 94838953985791 (design/spear_icons, user picked A + badge 3 + old throw icon). Shows (0.15 Sine fade) only while the character holds a Tool whose ViewModel contains "Spear" (Stone SpearStabAnim1, Iron IronSpearStabAnim1). Tap = toggle player attr SpearMode Thrust/Throw, 0.5 s lock between switches, badge arrows spin +180 (0.4 Quint), big icon shrinks/fades 0.07 then pops back (0.22 Back), Jump-style press.
+- ToolViewModelClient: Q throw start is now startSpearThrow(); spear Activated with SpearMode "Throw" starts the throw instead of a thrust, spear Deactivated releases (vm.throw.held = false) = same as the bow on touch (quick tap = throws as soon as drawn back, hold = waits for release).
+- Fist tap fix: own touch tap detection (InputBegan/InputEnded, <=14 px, <0.4 s, right tap zone, not PromptAim) that also accepts touches the InteractionPrompt TouchCatcher sank (2nd finger while the 1st pans the camera); replaces TouchTapInWorld.
+- Zip: zips/Horizon_mobile_v928.zip (ToolViewModelClient, GrappleClient, HorizonMobileButtons).

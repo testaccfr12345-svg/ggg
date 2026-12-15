@@ -926,8 +926,40 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		end
 	end
 end)
-UserInputService.TouchTapInWorld:Connect(function(pos, processed)
-	if processed or UserInputService:GetFocusedTextBox() or not current or current.tool ~= FISTS then
+local fistTaps = {}
+local function onlyCatcher(pos)
+	local pg = Players.LocalPlayer:FindFirstChild("PlayerGui")
+	if not pg then
+		return false
+	end
+	local list = pg:GetGuiObjectsAtPosition(pos.X, pos.Y)
+	for _, g in ipairs(list) do
+		local sg = g:FindFirstAncestorOfClass("ScreenGui")
+		if g.Visible and g.Active and not (sg and sg.Name == "TouchCatcher") then
+			return false
+		end
+	end
+	return true
+end
+UserInputService.InputBegan:Connect(function(input, processed)
+	if input.UserInputType ~= Enum.UserInputType.Touch then
+		return
+	end
+	if processed and not onlyCatcher(input.Position) then
+		return
+	end
+	fistTaps[input] = { pos = input.Position, at = os.clock() }
+end)
+UserInputService.InputEnded:Connect(function(input)
+	local tap = fistTaps[input]
+	if not tap then
+		return
+	end
+	fistTaps[input] = nil
+	if (input.Position - tap.pos).Magnitude > 14 or os.clock() - tap.at > 0.4 then
+		return
+	end
+	if UserInputService:GetFocusedTextBox() or not current or current.tool ~= FISTS then
 		return
 	end
 	if Players.LocalPlayer:GetAttribute("PromptAim") then
@@ -937,6 +969,7 @@ UserInputService.TouchTapInWorld:Connect(function(pos, processed)
 	if not cam then
 		return
 	end
+	local pos = tap.pos
 	local inset = game:GetService("GuiService"):GetGuiInset()
 	local fx = (pos.X + inset.X) / cam.ViewportSize.X
 	local fy = (pos.Y + inset.Y) / cam.ViewportSize.Y
@@ -1213,10 +1246,7 @@ function THROW.step(vm, dt)
 	THROW.setLeft(vm, holder, th.lBase, pose.L, pose.sL)
 end
 -- Q: draw back (tap: it flies as soon as it's back; hold: it waits until you let go)
-UserInputService.InputBegan:Connect(function(input, processed)
-	if input.KeyCode ~= Spear.KEY or processed or UserInputService:GetFocusedTextBox() then
-		return
-	end
+local function startSpearThrow()
 	local vm = current
 	if not vm or not vm.mode.spear or vm.tool == FISTS or vm.busy or vm.throw or vm.tool:GetAttribute("Thrown") then
 		return
@@ -1234,6 +1264,12 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		ev:FireServer("throwDraw")
 	end
 	THROW.sound(vm, THROW.RUSTLE, THROW.RUSTLE[3], (0.95 + math.random() * 0.1) * spearState.speed())
+end
+UserInputService.InputBegan:Connect(function(input, processed)
+	if input.KeyCode ~= Spear.KEY or processed or UserInputService:GetFocusedTextBox() then
+		return
+	end
+	startSpearThrow()
 end)
 UserInputService.InputEnded:Connect(function(input)
 	if input.KeyCode == Spear.KEY and current and current.throw then
@@ -1597,6 +1633,11 @@ local function equip(tool)
 			end
 		end
 	end
+	table.insert(vm.connections, tool.Deactivated:Connect(function()
+		if current == vm and vm.mode.spear and vm.throw then
+			vm.throw.held = false
+		end
+	end))
 	table.insert(vm.connections, tool.Activated:Connect(function()
 		-- (third person: the sword still swings - nothing hit in third person before, 2026-11-30)
 		-- (and the fists - their own third-person punches: Tool3P, 2026-12-03)
@@ -1619,6 +1660,10 @@ local function equip(tool)
 			if seat and (seat:IsA("VehicleSeat") or seat.Name == "Helm" or seat.Name == "PaddleSeat") then
 				return
 			end
+		end
+		if vm.mode.spear and player:GetAttribute("SpearMode") == "Throw" then
+			startSpearThrow()
+			return
 		end
 		if vm.mode.spear then
 			-- (a thrust: its own clip; when the point is furthest out, whatever it reaches along the aim is hit)

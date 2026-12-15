@@ -378,6 +378,7 @@ local function showSpear(on)
 end
 local spearInput
 local spearSwapToken = 0
+local spearSwitchAt = -1
 spear.iconSize = spear.icon.Size.X.Offset
 spear.icon.AnchorPoint = Vector2.new(0.5, 0.5)
 spear.icon.Position = UDim2.new(0.5, 0, 0, spear.iconTop + spear.iconSize / 2)
@@ -388,6 +389,10 @@ spear.button.InputBegan:Connect(function(input)
 	spearInput = input
 	TweenService:Create(spear.fit, PRESS, { Scale = (LAYOUT.Spear.d / spear.base) * 0.95 }):Play()
 	TweenService:Create(spear.button, PRESS, { BackgroundTransparency = 0.46 }):Play()
+	if os.clock() - spearSwitchAt < 0.5 then
+		return
+	end
+	spearSwitchAt = os.clock()
 	sbi.Rotation = sbi.Rotation % 360
 	TweenService:Create(sbi, TweenInfo.new(0.4, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Rotation = sbi.Rotation + 180 }):Play()
 	local next = player:GetAttribute("SpearMode") == "Throw" and "Thrust" or "Throw"
