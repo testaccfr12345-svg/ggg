@@ -1,0 +1,55 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #0c0f0e; font-family: 'Patrick Hand', cursive; color: #EDE8DC; }
+  .wrap { display: flex; flex-direction: column; gap: 16px; padding: 16px; }
+  .cap { font-size: 26px; margin: 0 0 6px 4px; }
+  .cap small { font-size: 18px; opacity: 0.65; margin-left: 10px; }
+  .hud { position: relative; width: 896px; height: 414px; border-radius: 18px; overflow: hidden;
+    background: linear-gradient(180deg, #7d9a95 0%, #9db3a8 40%, #5c7a52 41%, #41593a 100%); }
+  .safe { position: absolute; top: 0; bottom: 0; left: 48px; right: 48px; }
+  .btn { position: absolute; border-radius: 50%; background: rgba(16,21,19,0.5); transform: translate(-50%,-50%);
+    box-shadow: inset 0 0 0 1px rgba(237,232,220,0.25); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .btn.on { box-shadow: inset 0 0 0 1px rgba(237,232,220,1); }
+  .lab { font-size: 15px; line-height: 11px; margin-top: 2px; }
+  .new::after { content: "NEW"; position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-size: 15px; color: #E9B949; }
+  .bow { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; border-radius: 50%; background: #fff; transform: translate(-50%,-50%); box-shadow: 0 0 4px rgba(0,0,0,0.6); }
+  .hotbar { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 5px; }
+  .hotbar div { width: 44px; height: 44px; border-radius: 8px; background: rgba(0,0,0,0.41); }
+  .hotbar .eq { background: linear-gradient(0deg, rgba(237,232,220,0.35), rgba(237,232,220,0) 75%), rgba(0,0,0,0.41); }
+  .zoomed { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 30%, rgba(0,0,0,0.25) 100%); }
+</style>
+</head>
+<body>
+<div class="wrap" id="w"></div>
+<script>
+const L = { Jump: [48, 46, 70], Sprint: [67, 133, 58], Crouch: [124, 28, 54], Zoom: [130, 100, 54] };
+const IC = {
+  Jump: '<path d="M5 15 L12.5 7.5 L20 15" stroke-width="2.6"/>',
+  Sprint: '<path d="M5 7 L11 12.5 L5 18"/><path d="M12 7 L18 12.5 L12 18"/>',
+  Crouch: '<path d="M6 8 L12.5 14 L19 8"/><path d="M6 18 L19 18"/>',
+  Zoom: '<circle cx="10.5" cy="10.5" r="5.6"/><path d="M15 15 L20 20" stroke-width="3"/>'
+};
+function btn(n, opts = {}) {
+  const [r, b, d] = L[n];
+  const ic = n === "Jump" ? 25 : 16;
+  return `<div class="btn${opts.on ? " on" : ""}${opts.isNew ? " new" : ""}" style="left:${800 - r}px;top:${414 - b}px;width:${d}px;height:${d}px">
+    <svg width="${ic}" height="${ic}" viewBox="0 0 25 25" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>
+    <div class="lab"${n === "Jump" ? ' style="font-size:20px;line-height:15px"' : ""}>${n}</div></div>`;
+}
+function hud(zoom, zoomOn, cap, sub) {
+  return `<div><div class="cap">${cap}<small>${sub}</small></div><div class="hud">${zoomOn ? '<div class="zoomed"></div>' : ""}
+    ${zoom ? '<div class="bow"></div>' : ""}
+    <div class="hotbar"><div class="eq"></div><div></div><div></div><div></div><div></div><div></div></div>
+    <div class="safe">${btn("Jump")}${btn("Sprint")}${btn("Crouch")}${zoom ? btn("Zoom", { on: zoomOn, isNew: true }) : ""}</div></div></div>`;
+}
+document.getElementById("w").innerHTML =
+  hud(false, false, "1. Bow not drawn", "no Zoom button") +
+  hud(true, false, "2. Bow drawn", "Zoom fades in (0.15s) between Sprint and Crouch") +
+  hud(true, true, "3. Tapped Zoom", "white rim = on, view zooms in; tap again or shoot = off");
+</script>
+</body>
+</html>
