@@ -115,7 +115,7 @@ local LAYOUT = {
 	Jump = { right = 48, bottom = 46, d = 70 },
 	Sprint = { right = 67, bottom = 133, d = 58 },
 	Crouch = { right = 124, bottom = 28, d = 54 },
-	Zoom = { right = 190, bottom = 245, d = 58 },
+	Zoom = { left = 48, bottom = 245, d = 58 },
 }
 local function place()
 	local vp = gui.AbsoluteSize
@@ -125,7 +125,7 @@ local function place()
 		local dx = tonumber(gui:GetAttribute(name .. "X")) or 0
 		local dy = tonumber(gui:GetAttribute(name .. "Y")) or 0
 		local sz = tonumber(gui:GetAttribute(name .. "Size")) or 100
-		t.button.Position = UDim2.fromOffset(vp.X - spot.right + dx, vp.Y - spot.bottom + dy)
+		t.button.Position = UDim2.fromOffset((spot.left and spot.left or vp.X - spot.right) + dx, vp.Y - spot.bottom + dy)
 		t.button.Size = UDim2.fromOffset(spot.d, spot.d)
 		t.scale.Scale = sz / 100
 		if t == jump then
