@@ -24,12 +24,37 @@ local SHOW_TEST = true
 local TEST_TRAITS = { "primal_cry", "deep_breath" }
 
 local TraitHooks = {}
+local player = Players.LocalPlayer
+local function findTrait(v)
+	if type(v) ~= "string" or v == "" then
+		return nil
+	end
+	if TRAITS[v] then
+		return v
+	end
+	local lv = v:lower()
+	for k, t in pairs(TRAITS) do
+		if t.name:lower() == lv or k == lv:gsub(" ", "_") then
+			return k
+		end
+	end
+	return nil
+end
 function TraitHooks.GetTraits()
-	return SHOW_TEST and TEST_TRAITS or {}
+	local out = {}
+	for _, a in ipairs({ "Trait1", "Trait2" }) do
+		local k = findTrait(player:GetAttribute(a))
+		if k then
+			table.insert(out, k)
+		end
+	end
+	if #out == 0 and SHOW_TEST then
+		return TEST_TRAITS
+	end
+	return out
 end
 function TraitHooks.UseTrait(key) end
 
-local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 local old = playerGui:FindFirstChild("HorizonTraitButtons")
 if old then
@@ -45,6 +70,23 @@ pcall(function()
 	gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 end)
 gui.Parent = playerGui
+
+local function isTouch()
+	local ok, pref = pcall(function()
+		return UserInputService.PreferredInput
+	end)
+	if ok and pref then
+		return pref == Enum.PreferredInput.Touch
+	end
+	return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+end
+local function updateEnabled()
+	gui.Enabled = isTouch()
+end
+pcall(function()
+	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(updateEnabled)
+end)
+updateEnabled()
 
 local stage = Instance.new("Frame")
 stage.Name = "Stage"
@@ -99,8 +141,15 @@ local function makeButton(key, index)
 		st.BorderStrokePosition = Enum.BorderStrokePosition.Inner
 	end)
 	st.Parent = b
+	local content = Instance.new("Frame")
+	content.Name = "Content"
+	content.AnchorPoint = Vector2.new(0.5, 0.5)
+	content.Position = UDim2.fromScale(0.5, 0.5)
+	content.Size = UDim2.fromScale(1, 1)
+	content.BackgroundTransparency = 1
+	content.Parent = b
 	local sc = Instance.new("UIScale")
-	sc.Parent = b
+	sc.Parent = content
 	local icon = Instance.new("ImageLabel")
 	icon.Name = "Icon"
 	icon.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -111,7 +160,7 @@ local function makeButton(key, index)
 	icon.ImageColor3 = col
 	icon.ScaleType = Enum.ScaleType.Fit
 	icon.ZIndex = 2
-	icon.Parent = b
+	icon.Parent = content
 	local inner = Instance.new("Frame")
 	inner.Name = "Inner"
 	inner.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -119,7 +168,7 @@ local function makeButton(key, index)
 	inner.Size = UDim2.fromOffset(d - 2, d - 2)
 	inner.BackgroundTransparency = 1
 	inner.ZIndex = 3
-	inner.Parent = b
+	inner.Parent = content
 	local shade = Instance.new("Frame")
 	shade.Name = "Cooldown"
 	shade.AnchorPoint = Vector2.new(0, 1)
@@ -152,7 +201,7 @@ local function makeButton(key, index)
 	secs.TextColor3 = CREAM
 	secs.Text = ""
 	secs.ZIndex = 4
-	secs.Parent = b
+	secs.Parent = content
 	local B = { key = key, t = t, col = col, button = b, stroke = st, scale = sc, icon = icon, shade = shade, secs = secs, readyAt = 0, token = 0 }
 	buttons[key] = B
 	return B
@@ -195,26 +244,48 @@ local function use(B)
 	if os.clock() < B.readyAt then
 		return
 	end
-	TweenService:Create(B.scale, PRESS, { Scale = 0.968 }):Play()
-	task.delay(0.1, function()
-		TweenService:Create(B.scale, PRESS, { Scale = 1 }):Play()
-	end)
 	TraitHooks.UseTrait(B.key)
 	startCooldown(B, B.t.cooldown)
 end
 
-local list = TraitHooks.GetTraits()
-for i, key in ipairs(list) do
-	local B = makeButton(key, i)
-	if B then
-		B.button.InputBegan:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-				use(B)
-			end
-		end)
-		setReady(B, true)
+local function pressLook(B, on)
+	TweenService:Create(B.scale, PRESS, { Scale = on and 0.95 or 1 }):Play()
+	TweenService:Create(B.button, PRESS, { BackgroundTransparency = on and 0.46 or 0.5 }):Play()
+end
+
+local list = {}
+local function build()
+	for k, B in pairs(buttons) do
+		B.token += 1
+		B.button:Destroy()
+		buttons[k] = nil
+	end
+	list = TraitHooks.GetTraits()
+	for i, key in ipairs(list) do
+		local B = makeButton(key, i)
+		if B then
+			B.button.InputBegan:Connect(function(input)
+				if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+					B.holdInput = input
+					pressLook(B, true)
+					use(B)
+				end
+			end)
+			setReady(B, true)
+		end
 	end
 end
+UserInputService.InputEnded:Connect(function(input)
+	for _, B in pairs(buttons) do
+		if B.holdInput == input then
+			B.holdInput = nil
+			pressLook(B, false)
+		end
+	end
+end)
+build()
+player:GetAttributeChangedSignal("Trait1"):Connect(build)
+player:GetAttributeChangedSignal("Trait2"):Connect(build)
 
 local KEYS = { Enum.KeyCode.G, Enum.KeyCode.V }
 UserInputService.InputBegan:Connect(function(input, processed)
@@ -228,6 +299,6 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	end
 end)
 
-if SHOW_TEST and buttons.deep_breath then
+if SHOW_TEST and buttons.deep_breath and #TraitHooks.GetTraits() > 0 and player:GetAttribute("Trait1") == nil then
 	startCooldown(buttons.deep_breath, 30, 12)
 end
