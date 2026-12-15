@@ -9,7 +9,6 @@ local panel = gui:WaitForChild("Panel")
 local box = panel:WaitForChild("Box")
 local send = panel:WaitForChild("Send")
 local close = panel:WaitForChild("Close")
-local flash = gui:WaitForChild("Flash")
 local toast = gui:WaitForChild("Toast")
 local shot
 local sent = 0
@@ -43,11 +42,6 @@ end
 button.Activated:Connect(function()
 	if panel.Visible then return end
 	capture()
-	flash.BackgroundTransparency = 0.3
-	flash.Visible = true
-	TweenService:Create(flash, TweenInfo.new(0.35), { BackgroundTransparency = 1 }).Completed:Connect(function()
-		flash.Visible = false
-	end)
 	box.Text = ""
 	panel.Visible = true
 	box:CaptureFocus()

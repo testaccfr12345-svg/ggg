@@ -9,7 +9,6 @@ local panel = gui:WaitForChild("Panel")
 local box = panel:WaitForChild("Box")
 local send = panel:WaitForChild("Send")
 local close = panel:WaitForChild("Close")
-local flash = gui:WaitForChild("Flash")
 local toast = gui:WaitForChild("Toast")
 local shot
 local sent = 0
@@ -43,11 +42,6 @@ end
 button.Activated:Connect(function()
 	if panel.Visible then return end
 	capture()
-	flash.BackgroundTransparency = 0.3
-	flash.Visible = true
-	TweenService:Create(flash, TweenInfo.new(0.35), { BackgroundTransparency = 1 }).Completed:Connect(function()
-		flash.Visible = false
-	end)
 	box.Text = ""
 	panel.Visible = true
 	box:CaptureFocus()
@@ -159,14 +153,6 @@ cnt.Text = "0"
 cnt.Visible = false
 cnt.Parent = b
 corner(cnt, UDim.new(1, 0))
-local fl = Instance.new("Frame")
-fl.Name = "Flash"
-fl.Size = UDim2.fromScale(1, 1)
-fl.BackgroundColor3 = C(255, 255, 255)
-fl.BackgroundTransparency = 1
-fl.Visible = false
-fl.ZIndex = 10
-fl.Parent = g
 local p = Instance.new("Frame")
 p.Name = "Panel"
 p.AnchorPoint = Vector2.new(0.5, 0)
