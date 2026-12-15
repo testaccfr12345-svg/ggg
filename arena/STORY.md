@@ -2,6 +2,7 @@
 
 Server max players = 1. Join -> menu -> Chapter 1 (Chapter 2 locked "Coming soon").
 Guns are never picked: you take them from enemies (Rookie pistol, Soldier AK, Heavy shotgun, Boss gold pistol).
+Gun set (user picked, from the Rustudio gun kit "THE COMPREHENSIVE GUNK KIT, BIG UPDATE 1"): USP Compact (starter, Rookie), AKM (have it), Mini Uzi collapsed stock (SMG), Remington 870 picatinny (shotgun), Desert Eagle Mark XIX L5 .357 (strong pistol) + gold copy (Vargo). Picture: arena/guns/gun_picks.png.
 Radio voices: Elena (UNKNOWN) guides, Rosa drives the van. They never fight.
 
 ## Intro cutscene
