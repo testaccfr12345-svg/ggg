@@ -85,26 +85,6 @@ fpsList:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
 	local k = fpsScale.Scale > 0 and fpsScale.Scale or 1
 	fpsHaze.Size = UDim2.fromOffset(fpsList.AbsoluteContentSize.X / k + 30, 42)
 end)
-local function fpsPiece(order, w, h)
-	local f = Instance.new("Frame")
-	f.BackgroundTransparency = 1
-	f.Size = UDim2.fromOffset(w, h)
-	f.LayoutOrder = order
-	f.Parent = fpsRow
-	return f
-end
-local function fpsBar(parent, x, y, w, h, r)
-	local f = Instance.new("Frame")
-	f.Position = UDim2.fromOffset(x, y)
-	f.Size = UDim2.fromOffset(w, h)
-	f.BackgroundColor3 = CREAM
-	f.BorderSizePixel = 0
-	f.Parent = parent
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, r)
-	c.Parent = f
-	return f
-end
 local function fpsText(order, size, padRight, faded)
 	local t = Instance.new("TextLabel")
 	t.BackgroundTransparency = 1
@@ -124,34 +104,22 @@ local function fpsText(order, size, padRight, faded)
 	t.Parent = fpsRow
 	return t
 end
-do
-	local icon = fpsPiece(1, 15, 15)
-	local screen = Instance.new("Frame")
-	screen.BackgroundTransparency = 1
-	screen.Position = UDim2.fromOffset(2.3, 3.25)
-	screen.Size = UDim2.fromOffset(10.4, 6.6)
-	screen.Parent = icon
-	local sc = Instance.new("UICorner")
-	sc.CornerRadius = UDim.new(0, 1.5)
-	sc.Parent = screen
-	local ss = Instance.new("UIStroke")
-	ss.Color = CREAM
-	ss.Thickness = 1.5
-	ss.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	ss.Parent = screen
-	fpsBar(icon, 6.75, 10.6, 1.5, 2.6, 0)
-	fpsBar(icon, 4.55, 12.4, 5.9, 1.5, 1)
+local function fpsIcon(order, image)
+	local i = Instance.new("ImageLabel")
+	i.BackgroundTransparency = 1
+	i.Size = UDim2.fromOffset(15, 15)
+	i.Image = image
+	i.ImageColor3 = CREAM
+	i.ScaleType = Enum.ScaleType.Fit
+	i.LayoutOrder = order
+	i.Parent = fpsRow
+	return i
 end
+local SIGNAL_ICONS = { "rbxassetid://125412216458911", "rbxassetid://115232059827555", "rbxassetid://136753705952023", "rbxassetid://110576567999815" }
+fpsIcon(1, "rbxassetid://109692820389331")
 local fpsValue = fpsText(2, 27, 0, false)
 fpsText(3, 17.6, 11, true).Text = "fps"
-local signalBars = {}
-do
-	local holder = fpsPiece(4, 15, 12)
-	local heights = { 3.75, 6.375, 9, 12 }
-	for i, h in ipairs(heights) do
-		signalBars[i] = fpsBar(holder, (i - 1) * 4.125, 12 - h, 2.625, h, 1)
-	end
-end
+local signalIcon = fpsIcon(4, SIGNAL_ICONS[4])
 local pingValue = fpsText(5, 27, 0, false)
 fpsText(6, 17.6, 0, true).Text = "ms"
 local function signalLevel(ms)
@@ -200,10 +168,7 @@ RunService.RenderStepped:Connect(function()
 			local ms = math.floor(ping + 0.5)
 			fpsValue.Text = tostring(math.floor(frames / (now - frameStart) + 0.5))
 			pingValue.Text = tostring(ms)
-			local level = signalLevel(ms)
-			for i, bar in ipairs(signalBars) do
-				bar.BackgroundTransparency = i <= level and 0 or 0.7
-			end
+			signalIcon.Image = SIGNAL_ICONS[signalLevel(ms)]
 		end
 		frames, frameStart = 0, now
 	end
