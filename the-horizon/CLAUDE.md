@@ -571,3 +571,12 @@ All UI on the list is done (Map removed by user). User (2026-12-05): leave the r
 - Sleep sizes = C (user picked from design/sleep_old_sizes.png): Title 42 at y196, Sub 17 at y230, Get up 130x36 T22 radius 10 at y374 touch / y352 PC, hint 15 at +14.
 - Zip for the user/friend: zips/Game_v903-v911.zip = 10 changed game scripts by Roblox path, WITHOUT the errors panel (user: never include the error report stuff). ClockHUD = loading block + small Test-menu hider + original clock. Workspace/Script (errors server) left out.
 - v920 (FULL GAME back on egg via publish-base): Performance mode row removed from Mobile + PC settings, HorizonSettingsClient ignores saved perf (applyPerf on=false, FOV no perf clamp). BucketClient prompt ActionText 'Scoop Water'/'Scoop Sand'. Hotbar<->backpack tap-move was already in the game since v905 (tapSlot); baseplate inventory never had it. Zip: zips/Game_latest.zip (12 scripts, no errors panel).
+
+## v924 (2026-12-15): user's latest.rbxl is the egg base now + mobile fixes
+- base/Base.rbxl = the user's latest.rbxl (Dec 14, 47 MB) with 4 scripts patched (copies in fixes_mobile/*.txt). Refs in this file: ToolViewModelClient 140037, BowClient 140039, GrappleClient 140044, HorizonMobileButtons 140068.
+- ToolViewModelClient: UserInputService.TouchTapInWorld = the fists' click (punch) + eat/bandage use on phone.
+- BowClient: sets player attrs ZoomReady (bow drawn / spear charging) and reads ZoomHeld; zoom = Z held OR ZoomHeld.
+- HorizonMobileButtons: "Zoom" button (LAYOUT right 130 bottom 100 d 54, magnifier drawn from Frames, no image), only shown while ZoomReady (0.15 Sine fade), tap toggles ZoomHeld (stroke 0 when on), ZoomHeld cleared when the draw ends.
+- GrappleClient: the mobile Crouch button (PlayerGui.HorizonMobileButtons.Crouch InputBegan) also lets go of the hook while attached.
+- Campfire/Forge "fixed 463x563" report: not a bug in this file; both are hosted by the inventory Station host, which resizes them to the menu (MENU_H + 3) and scales them with the menu canvas. Cooking Pot has no window yet (StationLink only maps Campfire + Furnace).
+- Traits G/V: no key handling exists in this file at all. Button design is for later (draft: design/trait_buttons.html, not shown to the user yet).
