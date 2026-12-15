@@ -74,7 +74,7 @@ punch.OnServerEvent:Connect(function(p, target)
 	if not th or not tr or th.Health <= 0 then return end
 	if (tr.Position - root.Position).Magnitude > PUNCH_RANGE then return end
 	lastPunch[p] = now
-	th:TakeDamage(PUNCH_DMG)
+	th:TakeDamage(target:GetAttribute("Blocking") and PUNCH_DMG * 0.3 or PUNCH_DMG)
 	target:SetAttribute("LastHitBy", p.UserId)
 end)
 
