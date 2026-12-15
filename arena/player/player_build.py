@@ -2,6 +2,7 @@ import json, os
 D = os.path.dirname(os.path.abspath(__file__))
 cli = open(os.path.join(D, "PlayerController.client.lua")).read()
 srv = open(os.path.join(D, "PlayerServer.server.lua")).read()
+fists = open(os.path.join(D, "FistsView.client.lua")).read()
 code = '''
 local SP = game:GetService("StarterPlayer")
 local SSS = game:GetService("ServerScriptService")
@@ -17,6 +18,7 @@ local function put(parent, cls, name, src, disabled)
 	return s
 end
 put(SP.StarterPlayerScripts, "LocalScript", "PlayerController", [==[''' + cli + ''']==])
+put(SP.StarterPlayerScripts, "LocalScript", "FistsView", [==[''' + fists + ''']==])
 put(SSS, "Script", "PlayerServer", [==[''' + srv + ''']==])
 put(SP.StarterCharacterScripts, "Script", "Health", "", true)
 SP.CameraMode = Enum.CameraMode.LockFirstPerson
