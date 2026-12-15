@@ -122,7 +122,7 @@ end
 local function onWall(pos, n) return CFrame.lookAt(pos, pos - n) end
 
 local VARIANT = {
-	[M.Asphalt] = "HitRoad", [M.Brick] = "HitBrickA", [M.Wood] = "HitWood", [M.CorrodedMetal] = "HitRust", [M.WoodPlanks] = "HitCrate",
+	[M.Asphalt] = "HitRoad", [M.Brick] = "HitBrickB", [M.Wood] = "HitWood", [M.CorrodedMetal] = "HitRust", [M.WoodPlanks] = "HitCrate",
 	[M.Cardboard] = "HitCardboard", [M.Concrete] = "HitConcrete", [M.Metal] = "HitMetal", [M.Plastic] = "HitPlastic", [M.Fabric] = "HitFabric",
 }
 local function texMap(map)

@@ -35,6 +35,11 @@ local function building(x0, x1, z0, z1, h, col, faces)
 	b.Parent = fBuild
 	local cx, cz, sx, sz = (x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0
 	P(Vector3.new(sx, h, sz), Vector3.new(cx, h / 2 - 0.5, cz), col, M.Brick, b)
+	for _, x in ipairs({ x0, x1 }) do
+		for _, z in ipairs({ z0, z1 }) do
+			P(Vector3.new(1.1, h - 0.4, 1.1), Vector3.new(x, h / 2 - 0.7, z), C(96, 94, 90), M.Concrete, b)
+		end
+	end
 	P(Vector3.new(sx + 0.8, 3, sz + 0.8), Vector3.new(cx, 1, cz), C(70, 68, 64), M.Concrete, b)
 	P(Vector3.new(sx + 1.2, 1.2, sz + 1.2), Vector3.new(cx, h, cz), C(84, 82, 78), M.Concrete, b)
 	P(Vector3.new(sx + 0.6, 2.4, sz + 0.6), Vector3.new(cx, h - 1.6, cz), col:Lerp(C(0, 0, 0), 0.2), M.Brick, b)
