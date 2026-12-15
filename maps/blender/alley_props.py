@@ -80,11 +80,11 @@ def pallet():
     finish("Pallet",{"Wood":WOOD},(5,-5,4),(0,0,0.3))
 
 def barrel():
-    b=[cyl("Body",1.15,3.44,(0,0,1.8),verts=24)]
+    b=[cyl("Body",1.15,3.32,(0,0,1.76),verts=24)]
     b+=[cyl("Body",1.21,0.16,(0,0,z),verts=24) for z in (1.2,2.4)]
-    b+=[cyl("Body",1.19,0.14,(0,0,z),verts=24) for z in (0.07,3.53)]
+    b+=[cyl("Body",1.19,0.14,(0,0,z),verts=24) for z in (0.07,3.46)]
     join("Body",b)
-    join("Rim",[cyl("Rim",1.08,0.04,(0,0,3.58),verts=24)]+[box("Rim",(0.5,0.3,0.06),(0,0,0.5),0,(0,0,R(a))) for a in ()])
+    join("Rim",[cyl("Rim",1.06,0.05,(0,0,3.555),verts=24)])
     finish("Barrel",{"Body":(0.32,0.12,0.08),"Rim":DARK},(4,-4,4),(0,0,1.8))
 
 def street_lamp():

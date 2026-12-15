@@ -206,7 +206,7 @@ put("TireStack", CFrame.new(10, 0, 40) * CFrame.Angles(0, 0.5, 0), fProps)
 local POSTER = { C(150, 132, 104), C(120, 58, 48), C(88, 98, 112), C(170, 160, 140), C(60, 70, 60) }
 for _, ps in ipairs({ { -11.95, 6.2, 6, E }, { -11.95, 5.8, 8.6, E }, { -11.95, 6.6, 58, E }, { 11.95, 6, 34, W }, { 11.95, 6.4, 36.4, W }, { -20, 6.5, -0.05, S }, { 22, 6, 110.05, N }, { 52, 5.8, 159.95, S } }) do
 	local n = ps[4]
-	local pos = Vector3.new(ps[1], ps[2], ps[3]) + n * 0.45
+	local pos = Vector3.new(ps[1], ps[2], ps[3]) + n * 0.03
 	P(Vector3.new(rng:NextNumber(1.8, 2.6), rng:NextNumber(2.6, 3.4), 0.05), CFrame.lookAt(pos, pos - n) * CFrame.Angles(0, 0, rng:NextNumber(-0.06, 0.06)), POSTER[rng:NextInteger(1, #POSTER)], M.Fabric, fProps, { CanCollide = false, CanQuery = false })
 end
 for i = 1, 14 do
@@ -241,7 +241,7 @@ for _, l in ipairs(lampsLit) do
 	s.Shadows = false
 	s.Parent = l.Bulb
 end
-local fb = P(Vector3.new(1.6, 0.4, 1.6), Vector3.new(38, 3.4, 138), C(20, 12, 8), M.Slate, fLights, { CanCollide = false, CanQuery = false })
+local fb = P(Vector3.new(1.2, 0.1, 1.2), Vector3.new(38, 3.72, 138), C(20, 12, 8), M.Slate, fLights, { CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1 })
 local function emit(props)
 	local e = Instance.new("ParticleEmitter")
 	for k, v in pairs(props) do e[k] = v end
@@ -250,10 +250,10 @@ local function emit(props)
 end
 local NS, CS = NumberSequence.new, ColorSequence.new
 local NK, CK = NumberSequenceKeypoint.new, ColorSequenceKeypoint.new
-emit({ Name = "Flame", Texture = "rbxasset://textures/particles/fire_main.dds", Rate = 34, Lifetime = NumberRange.new(0.45, 0.85), Speed = NumberRange.new(2.5, 4.5), SpreadAngle = Vector2.new(12, 12), Acceleration = Vector3.new(0, 3, 0), Drag = 1, LightEmission = 1, LightInfluence = 0, ZOffset = 0.3, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-90, 90), Size = NS({ NK(0, 1.3), NK(0.4, 1.6), NK(1, 0.2) }), Transparency = NS({ NK(0, 0.6), NK(0.15, 0.1), NK(0.7, 0.35), NK(1, 1) }), Color = CS({ CK(0, C(255, 236, 150)), CK(0.35, C(255, 150, 50)), CK(1, C(200, 50, 20)) }) })
-emit({ Name = "Core", Texture = "rbxasset://textures/particles/fire_main.dds", Rate = 20, Lifetime = NumberRange.new(0.25, 0.45), Speed = NumberRange.new(1.5, 2.5), SpreadAngle = Vector2.new(8, 8), LightEmission = 1, LightInfluence = 0, ZOffset = 0.4, Rotation = NumberRange.new(0, 360), Size = NS({ NK(0, 1), NK(1, 0.3) }), Transparency = NS({ NK(0, 0.3), NK(1, 1) }), Color = CS(C(255, 245, 200)) })
-emit({ Name = "Sparks", Texture = "rbxasset://textures/particles/sparkles_main.dds", Rate = 10, Lifetime = NumberRange.new(0.8, 1.8), Speed = NumberRange.new(5, 10), SpreadAngle = Vector2.new(30, 30), Acceleration = Vector3.new(0, 1.5, 0), Drag = 2.2, LightEmission = 1, LightInfluence = 0, Size = NS({ NK(0, 0.14), NK(1, 0) }), Transparency = NS({ NK(0, 0), NK(0.8, 0.2), NK(1, 1) }), Color = CS(C(255, 180, 80)), VelocityInheritance = 0 })
-emit({ Name = "Smoke", Texture = "rbxasset://textures/particles/smoke_main.dds", Rate = 5, Lifetime = NumberRange.new(2.5, 4), Speed = NumberRange.new(2.5, 4), SpreadAngle = Vector2.new(10, 10), Acceleration = Vector3.new(0.6, 0.8, 0), Drag = 0.5, LightInfluence = 0.6, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-20, 20), Size = NS({ NK(0, 1.4), NK(1, 5) }), Transparency = NS({ NK(0, 1), NK(0.15, 0.75), NK(1, 1) }), Color = CS(C(40, 36, 34)) })
+emit({ Name = "Flame", Texture = "rbxasset://textures/particles/fire_main.dds", EmissionDirection = Enum.NormalId.Top, Rate = 30, Lifetime = NumberRange.new(0.45, 0.8), Speed = NumberRange.new(2.5, 4), SpreadAngle = Vector2.new(8, 8), Acceleration = Vector3.new(0, 3, 0), Drag = 1, LightEmission = 1, LightInfluence = 0, ZOffset = 0.3, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-90, 90), Size = NS({ NK(0, 0.8), NK(0.35, 1.1), NK(1, 0.15) }), Transparency = NS({ NK(0, 0.6), NK(0.15, 0.1), NK(0.7, 0.35), NK(1, 1) }), Color = CS({ CK(0, C(255, 236, 150)), CK(0.35, C(255, 150, 50)), CK(1, C(200, 50, 20)) }) })
+emit({ Name = "Core", Texture = "rbxasset://textures/particles/fire_main.dds", EmissionDirection = Enum.NormalId.Top, Rate = 18, Lifetime = NumberRange.new(0.25, 0.45), Speed = NumberRange.new(1.5, 2.5), SpreadAngle = Vector2.new(6, 6), LightEmission = 1, LightInfluence = 0, ZOffset = 0.4, Rotation = NumberRange.new(0, 360), Size = NS({ NK(0, 0.7), NK(1, 0.2) }), Transparency = NS({ NK(0, 0.3), NK(1, 1) }), Color = CS(C(255, 245, 200)) })
+emit({ Name = "Sparks", Texture = "rbxasset://textures/particles/sparkles_main.dds", EmissionDirection = Enum.NormalId.Top, Rate = 10, Lifetime = NumberRange.new(0.8, 1.8), Speed = NumberRange.new(5, 10), SpreadAngle = Vector2.new(30, 30), Acceleration = Vector3.new(0, 1.5, 0), Drag = 2.2, LightEmission = 1, LightInfluence = 0, Size = NS({ NK(0, 0.14), NK(1, 0) }), Transparency = NS({ NK(0, 0), NK(0.8, 0.2), NK(1, 1) }), Color = CS(C(255, 180, 80)), VelocityInheritance = 0 })
+emit({ Name = "Smoke", Texture = "rbxasset://textures/particles/smoke_main.dds", EmissionDirection = Enum.NormalId.Top, Rate = 5, Lifetime = NumberRange.new(2.5, 4), Speed = NumberRange.new(2.5, 4), SpreadAngle = Vector2.new(10, 10), Acceleration = Vector3.new(0.6, 0.8, 0), Drag = 0.5, LightInfluence = 0.6, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-20, 20), Size = NS({ NK(0, 1.4), NK(1, 5) }), Transparency = NS({ NK(0, 1), NK(0.15, 0.75), NK(1, 1) }), Color = CS(C(40, 36, 34)) })
 local fl = Instance.new("PointLight")
 fl.Name = "FireLight"
 fl.Range = 26
