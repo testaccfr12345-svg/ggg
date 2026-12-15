@@ -27,3 +27,7 @@ Rookie (pistol), Soldier (AK, tank top #3), Heavy (shotgun, plate carrier #4), B
 
 ## Rules
 No blood images, nobody shown burning, no kids, no normal police.
+
+## Uploaded images
+- Chapter 1 card: decal 106975030034206, image rbxassetid://81409246213943 (picture is the left 716x544 of the image; use ImageRectSize 716,544)
+- Chapter 2 card: decal 116642123683507, image rbxassetid://134288653178502 (same crop)
