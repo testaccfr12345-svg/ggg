@@ -574,7 +574,7 @@ All UI on the list is done (Map removed by user). User (2026-12-05): leave the r
 
 ## v924 (2026-12-15): user's latest.rbxl is the egg base now + mobile fixes
 - base/Base.rbxl = the user's latest.rbxl (Dec 14, 47 MB) with 4 scripts patched (copies in fixes_mobile/*.txt). Refs in this file: ToolViewModelClient 140037, BowClient 140039, GrappleClient 140044, HorizonMobileButtons 140068.
-- ToolViewModelClient: UserInputService.TouchTapInWorld = the fists' click (punch) + eat/bandage use on phone.
+- ToolViewModelClient: UserInputService.TouchTapInWorld = the fists' click (punch) + eat/bandage on phone, ONLY in the InteractionPrompt tap zone (x 0.5-1, y 0.14-1 with GuiInset) and not while PromptAim (prompt wins). v925.
 - BowClient: sets player attrs ZoomReady (bow drawn / spear charging) and reads ZoomHeld; zoom = Z held OR ZoomHeld.
 - HorizonMobileButtons: "Zoom" button (LAYOUT right 130 bottom 100 d 54, magnifier drawn from Frames, no image), only shown while ZoomReady (0.15 Sine fade), tap toggles ZoomHeld (stroke 0 when on), ZoomHeld cleared when the draw ends.
 - GrappleClient: the mobile Crouch button (PlayerGui.HorizonMobileButtons.Crouch InputBegan) also lets go of the hook while attached.

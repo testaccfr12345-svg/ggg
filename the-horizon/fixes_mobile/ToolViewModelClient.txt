@@ -926,8 +926,21 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		end
 	end
 end)
-UserInputService.TouchTapInWorld:Connect(function(_, processed)
+UserInputService.TouchTapInWorld:Connect(function(pos, processed)
 	if processed or UserInputService:GetFocusedTextBox() or not current or current.tool ~= FISTS then
+		return
+	end
+	if Players.LocalPlayer:GetAttribute("PromptAim") then
+		return
+	end
+	local cam = workspace.CurrentCamera
+	if not cam then
+		return
+	end
+	local inset = game:GetService("GuiService"):GetGuiInset()
+	local fx = (pos.X + inset.X) / cam.ViewportSize.X
+	local fy = (pos.Y + inset.Y) / cam.ViewportSize.Y
+	if fx < 0.5 or fx > 1 or fy < 0.14 or fy > 1 then
 		return
 	end
 	if not current.heldId then
