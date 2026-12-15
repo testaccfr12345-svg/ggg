@@ -18,13 +18,13 @@ def place(buf,s,at): i=int(at*SR); buf[i:i+len(s)]+=s[:len(buf)-i]
 def make(name,lo,hi,scale):
     b=np.zeros(int(SR*0.26))
     place(b,burst(0.012,0.002,0.004,lo,hi,0.09),0.002)
-    place(b,click(0.22,0.003,[4200,6500],lo,hi),0.02)
-    place(b,click(0.7,0.004,[3800,5600,8200],lo,hi),0.054)
-    place(b,click(0.31,0.004,[4500,7000],lo,hi),0.072)
+    place(b,click(0.22,0.003,[3000,4600],lo,hi),0.02)
+    place(b,click(0.7,0.004,[2600,4000,5800],lo,hi),0.054)
+    place(b,click(0.31,0.004,[3300,5000],lo,hi),0.072)
     place(b,burst(0.07,0.001,0.014,lo,hi,0.29),0.122)
     place(b,burst(0.1,0.01,0.03,lo,hi,0.04),0.13)
     b=b/np.abs(b).max()*scale
     f=int(SR*0.015); b[-f:]*=np.linspace(1,0,f)
     wavfile.write(name+'.wav',SR,(b*32767).astype(np.int16))
-make('16_camera',2500,11000,0.8)
-make('17_camera_soft',2000,8000,0.45)
+make('16_camera',1300,8500,0.8)
+make('17_camera_soft',1100,7000,0.45)
