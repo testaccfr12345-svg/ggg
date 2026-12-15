@@ -30,22 +30,140 @@ fpsGui.Enabled = false
 pcall(function()
 	fpsGui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 end)
-local fpsLabel = Instance.new("TextLabel")
-fpsLabel.Name = "Text"
-fpsLabel.AnchorPoint = Vector2.new(1, 0)
-fpsLabel.Position = UDim2.new(1, -14, 0, 86)
-fpsLabel.Size = UDim2.fromOffset(200, 24)
-fpsLabel.BackgroundTransparency = 1
-fpsLabel.Font = Enum.Font.PatrickHand
-fpsLabel.TextSize = 22
-fpsLabel.TextColor3 = Color3.fromRGB(237, 232, 220)
-fpsLabel.TextXAlignment = Enum.TextXAlignment.Right
-fpsLabel.Text = ""
-local fpsStroke = Instance.new("UIStroke")
-fpsStroke.Color = Color3.fromRGB(24, 19, 15)
-fpsStroke.Transparency = 0.5
-fpsStroke.Parent = fpsLabel
-fpsLabel.Parent = fpsGui
+pcall(function()
+	fpsGui.ClipToDeviceSafeArea = false
+end)
+local CREAM = Color3.fromRGB(237, 232, 220)
+local fpsStage = Instance.new("Frame")
+fpsStage.Name = "Stage"
+fpsStage.BackgroundTransparency = 1
+fpsStage.AnchorPoint = Vector2.new(1, 0)
+fpsStage.Position = UDim2.fromScale(1, 0)
+fpsStage.Size = UDim2.fromOffset(896, 414)
+fpsStage.Parent = fpsGui
+local fpsScale = Instance.new("UIScale")
+fpsScale.Parent = fpsStage
+local function fitFps()
+	local sz = fpsGui.AbsoluteSize
+	if sz.X > 0 and sz.Y > 0 then
+		fpsScale.Scale = math.min(sz.X / 896, sz.Y / 414)
+	end
+end
+fpsGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitFps)
+fitFps()
+local fpsHolder = Instance.new("Frame")
+fpsHolder.Name = "Fps"
+fpsHolder.AnchorPoint = Vector2.new(0.5, 0.5)
+fpsHolder.Position = UDim2.new(1, -244, 0, 23.5)
+fpsHolder.Size = UDim2.fromOffset(240, 30)
+fpsHolder.BackgroundTransparency = 1
+fpsHolder.Parent = fpsStage
+local fpsHaze = Instance.new("ImageLabel")
+fpsHaze.Name = "Haze"
+fpsHaze.AnchorPoint = Vector2.new(0.5, 0.5)
+fpsHaze.Position = UDim2.fromScale(0.5, 0.5)
+fpsHaze.Size = UDim2.fromOffset(170, 42)
+fpsHaze.BackgroundTransparency = 1
+fpsHaze.Image = "rbxassetid://124518107594960"
+fpsHaze.ImageColor3 = Color3.new(0, 0, 0)
+fpsHaze.ImageTransparency = 0.88
+fpsHaze.ZIndex = 0
+fpsHaze.Parent = fpsHolder
+local fpsRow = Instance.new("Frame")
+fpsRow.Name = "Row"
+fpsRow.Size = UDim2.fromScale(1, 1)
+fpsRow.BackgroundTransparency = 1
+fpsRow.Parent = fpsHolder
+local fpsList = Instance.new("UIListLayout")
+fpsList.FillDirection = Enum.FillDirection.Horizontal
+fpsList.HorizontalAlignment = Enum.HorizontalAlignment.Center
+fpsList.VerticalAlignment = Enum.VerticalAlignment.Center
+fpsList.SortOrder = Enum.SortOrder.LayoutOrder
+fpsList.Padding = UDim.new(0, 4)
+fpsList.Parent = fpsRow
+fpsList:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+	local k = fpsScale.Scale > 0 and fpsScale.Scale or 1
+	fpsHaze.Size = UDim2.fromOffset(fpsList.AbsoluteContentSize.X / k + 30, 42)
+end)
+local function fpsPiece(order, w, h)
+	local f = Instance.new("Frame")
+	f.BackgroundTransparency = 1
+	f.Size = UDim2.fromOffset(w, h)
+	f.LayoutOrder = order
+	f.Parent = fpsRow
+	return f
+end
+local function fpsBar(parent, x, y, w, h, r)
+	local f = Instance.new("Frame")
+	f.Position = UDim2.fromOffset(x, y)
+	f.Size = UDim2.fromOffset(w, h)
+	f.BackgroundColor3 = CREAM
+	f.BorderSizePixel = 0
+	f.Parent = parent
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, r)
+	c.Parent = f
+	return f
+end
+local function fpsText(order, size, padRight, faded)
+	local t = Instance.new("TextLabel")
+	t.BackgroundTransparency = 1
+	t.AutomaticSize = Enum.AutomaticSize.X
+	t.Size = UDim2.fromOffset(0, 30)
+	t.Font = Enum.Font.PatrickHand
+	t.TextSize = size
+	t.TextColor3 = CREAM
+	t.TextTransparency = faded and 0.25 or 0
+	t.TextYAlignment = Enum.TextYAlignment.Bottom
+	t.Text = ""
+	t.LayoutOrder = order
+	local pad = Instance.new("UIPadding")
+	pad.PaddingRight = UDim.new(0, padRight)
+	pad.PaddingBottom = UDim.new(0, faded and 4 or 2)
+	pad.Parent = t
+	t.Parent = fpsRow
+	return t
+end
+do
+	local icon = fpsPiece(1, 15, 15)
+	local screen = Instance.new("Frame")
+	screen.BackgroundTransparency = 1
+	screen.Position = UDim2.fromOffset(2.3, 3.25)
+	screen.Size = UDim2.fromOffset(10.4, 6.6)
+	screen.Parent = icon
+	local sc = Instance.new("UICorner")
+	sc.CornerRadius = UDim.new(0, 1.5)
+	sc.Parent = screen
+	local ss = Instance.new("UIStroke")
+	ss.Color = CREAM
+	ss.Thickness = 1.5
+	ss.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	ss.Parent = screen
+	fpsBar(icon, 6.75, 10.6, 1.5, 2.6, 0)
+	fpsBar(icon, 4.55, 12.4, 5.9, 1.5, 1)
+end
+local fpsValue = fpsText(2, 27, 0, false)
+fpsText(3, 17.6, 11, true).Text = "fps"
+local signalBars = {}
+do
+	local holder = fpsPiece(4, 15, 12)
+	local heights = { 3.75, 6.375, 9, 12 }
+	for i, h in ipairs(heights) do
+		signalBars[i] = fpsBar(holder, (i - 1) * 4.125, 12 - h, 2.625, h, 1)
+	end
+end
+local pingValue = fpsText(5, 27, 0, false)
+fpsText(6, 17.6, 0, true).Text = "ms"
+local function signalLevel(ms)
+	if ms <= 80 then
+		return 4
+	elseif ms <= 150 then
+		return 3
+	elseif ms <= 250 then
+		return 2
+	end
+	return 1
+end
 fpsGui.Parent = playerGui
 
 local function refreshHud()
@@ -79,7 +197,13 @@ RunService.RenderStepped:Connect(function()
 			pcall(function()
 				ping = player:GetNetworkPing() * 1000
 			end)
-			fpsLabel.Text = string.format("%d FPS  |  %d ms", math.floor(frames / (now - frameStart) + 0.5), math.floor(ping + 0.5))
+			local ms = math.floor(ping + 0.5)
+			fpsValue.Text = tostring(math.floor(frames / (now - frameStart) + 0.5))
+			pingValue.Text = tostring(ms)
+			local level = signalLevel(ms)
+			for i, bar in ipairs(signalBars) do
+				bar.BackgroundTransparency = i <= level and 0 or 0.7
+			end
 		end
 		frames, frameStart = 0, now
 	end
@@ -174,33 +298,102 @@ local function applyPerf()
 	end
 end
 
-local function nameMode()
-	return Settings.get("names") == false and Enum.HumanoidDisplayDistanceType.None or Enum.HumanoidDisplayDistanceType.Viewer
-end
-local function applyNameTo(character)
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if humanoid then
-		humanoid.DisplayDistanceType = nameMode()
-	end
-end
-local function applyNames()
-	for _, other in ipairs(Players:GetPlayers()) do
-		if other ~= player then
-			applyNameTo(other.Character)
+local TextService = game:GetService("TextService")
+pcall(function()
+	game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.Health, false)
+end)
+local nameTags = {}
+local TAG_H, TAG_PAD, TAG_TEXT = 1, 0.22, 0.74
+local function quietHumanoid(humanoid)
+	humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	humanoid:GetPropertyChangedSignal("HealthDisplayType"):Connect(function()
+		if humanoid.HealthDisplayType ~= Enum.HumanoidHealthDisplayType.AlwaysOff then
+			humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
 		end
-	end
-end
-local function watchPlayer(other)
-	if other == player then
-		return
-	end
-	other.CharacterAdded:Connect(function(character)
-		character:WaitForChild("Humanoid", 10)
-		if Settings.loaded then
-			applyNameTo(character)
+	end)
+	humanoid:GetPropertyChangedSignal("DisplayDistanceType"):Connect(function()
+		if humanoid.DisplayDistanceType ~= Enum.HumanoidDisplayDistanceType.None then
+			humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 		end
 	end)
 end
+local function dropTag(other)
+	if nameTags[other] then
+		nameTags[other]:Destroy()
+		nameTags[other] = nil
+	end
+end
+local function makeTag(other, character)
+	dropTag(other)
+	local head = character:WaitForChild("Head", 10)
+	if not head or not character.Parent or other.Character ~= character then
+		return
+	end
+	local name = other.DisplayName
+	local w = TextService:GetTextSize(name, 100, Enum.Font.PatrickHand, Vector2.new(10000, 1000)).X / 100
+	local bb = Instance.new("BillboardGui")
+	bb.Name = "HorizonNameTag"
+	bb.Adornee = head
+	bb.Size = UDim2.fromScale(w * TAG_H * TAG_TEXT * 1.05 + TAG_PAD * 2, TAG_H)
+	bb.StudsOffsetWorldSpace = Vector3.new(0, 1.55, 0)
+	bb.MaxDistance = 100
+	bb.LightInfluence = 0
+	bb.ResetOnSpawn = false
+	bb.Enabled = Settings.get("names") ~= false
+	local box = Instance.new("Frame")
+	box.Size = UDim2.fromScale(1, 1)
+	box.BackgroundColor3 = Color3.fromRGB(16, 21, 19)
+	box.BackgroundTransparency = 0.45
+	box.BorderSizePixel = 0
+	box.Parent = bb
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0.06, 0)
+	corner.Parent = box
+	local label = Instance.new("TextLabel")
+	label.AnchorPoint = Vector2.new(0.5, 0.5)
+	label.Position = UDim2.fromScale(0.5, 0.5)
+	label.Size = UDim2.fromScale(1, TAG_TEXT)
+	label.BackgroundTransparency = 1
+	label.Font = Enum.Font.PatrickHand
+	label.TextScaled = true
+	label.TextColor3 = CREAM
+	label.Text = name
+	label.Parent = box
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = Color3.fromRGB(16, 21, 19)
+	stroke.Transparency = 0.6
+	stroke.Parent = label
+	bb.Parent = playerGui
+	nameTags[other] = bb
+end
+local function applyNames()
+	local on = Settings.get("names") ~= false
+	for _, tag in pairs(nameTags) do
+		tag.Enabled = on
+	end
+end
+local function watchCharacter(other, character)
+	local humanoid = character:WaitForChild("Humanoid", 10)
+	if humanoid then
+		quietHumanoid(humanoid)
+	end
+	if other ~= player then
+		makeTag(other, character)
+	end
+end
+local function watchPlayer(other)
+	other.CharacterAdded:Connect(function(character)
+		watchCharacter(other, character)
+	end)
+	other.CharacterRemoving:Connect(function()
+		dropTag(other)
+	end)
+	if other.Character then
+		task.spawn(watchCharacter, other, other.Character)
+	end
+end
+Players.PlayerRemoving:Connect(dropTag)
 Players.PlayerAdded:Connect(watchPlayer)
 for _, other in ipairs(Players:GetPlayers()) do
 	watchPlayer(other)

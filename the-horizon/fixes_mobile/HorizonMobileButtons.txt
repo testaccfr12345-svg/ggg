@@ -482,7 +482,7 @@ task.spawn(function()
 		iron_lunge = { name = "Iron Lungs", r = 5, icon = "rbxassetid://128252861673544", cooldown = 30 },
 		adrenaline_surge = { name = "Adrenaline Surge", r = 6, icon = "rbxassetid://83510710583566", cooldown = 60 },
 	}
-	local LAYOUT = { right = 40, top = 100, gap = 66, d = 57.5 }
+	local LAYOUT = { right = 40, top = 108, gap = 71, d = 57.5 }
 	local SHOW_TEST = true
 	local TEST_TRAITS = { "primal_cry", "deep_breath" }
 
@@ -583,7 +583,7 @@ task.spawn(function()
 		local col = RARITY[t.r] or CREAM
 		local d = LAYOUT.d
 		local b = Instance.new("TextButton")
-		b.Name = "Trait" .. index
+		b.Name = "Gene" .. index
 		b.Text = ""
 		b.AutoButtonColor = false
 		b.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -592,7 +592,7 @@ task.spawn(function()
 		b.BackgroundColor3 = DARK
 		b.BackgroundTransparency = 0.5
 		b.BorderSizePixel = 0
-		b.Parent = stage
+		b.Parent = gui
 		local c = Instance.new("UICorner")
 		c.CornerRadius = UDim.new(0.5, 0)
 		c.Parent = b
@@ -723,12 +723,12 @@ task.spawn(function()
 	local function placeTraits()
 		local k = stageScale.Scale > 0 and stageScale.Scale or 1
 		for _, B in pairs(buttons) do
-			local name = "Trait" .. B.index
+			local name = "Gene" .. B.index
 			local dx = tonumber(host:GetAttribute(name .. "X")) or 0
 			local dy = tonumber(host:GetAttribute(name .. "Y")) or 0
 			local sz = tonumber(host:GetAttribute(name .. "Size")) or 100
-			B.button.Position = UDim2.new(1, -LAYOUT.right + dx / k, 0, LAYOUT.top + (B.index - 1) * LAYOUT.gap + dy / k)
-			B.fit.Scale = sz / 100
+			B.button.Position = UDim2.new(1, math.floor(-LAYOUT.right * k + dx + 0.5), 0, math.floor((LAYOUT.top + (B.index - 1) * LAYOUT.gap) * k + dy + 0.5))
+			B.fit.Scale = k * sz / 100
 		end
 	end
 	host.AttributeChanged:Connect(placeTraits)

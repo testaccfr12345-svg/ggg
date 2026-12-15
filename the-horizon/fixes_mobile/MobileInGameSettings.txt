@@ -94,14 +94,14 @@ local DEFAULTS = {
 	sprint = "Toggle",
 	crouch = "Toggle",
 }
-local EDIT_BUTTONS = { "Jump", "Sprint", "Crouch", "Trait1", "Trait2", "Clock", "Hotbar", "Health", "RaftLeft", "RaftRight", "RaftForward", "RaftBack", "RaftHop", "RaftSpeed" }
+local EDIT_BUTTONS = { "Jump", "Sprint", "Crouch", "Gene1", "Gene2", "Clock", "Hotbar", "Health", "RaftLeft", "RaftRight", "RaftForward", "RaftBack", "RaftHop", "RaftSpeed" }
 local EDIT_PAGES = { "Buttons", "Raft" }
 local EDIT_ITEMS = {
 	Jump = { label = "Jump", page = "Buttons", gui = "HorizonMobileButtons", path = { "Jump" }, round = true },
 	Sprint = { label = "Sprint", page = "Buttons", gui = "HorizonMobileButtons", path = { "Sprint" }, round = true },
 	Crouch = { label = "Crouch", page = "Buttons", gui = "HorizonMobileButtons", path = { "Crouch" }, round = true },
-	Trait1 = { label = "Genetic 1", page = "Buttons", gui = "HorizonTraitButtons", path = { "Stage", "Trait1" }, round = true },
-	Trait2 = { label = "Genetic 2", page = "Buttons", gui = "HorizonTraitButtons", path = { "Stage", "Trait2" }, round = true },
+	Gene1 = { label = "Genetic 1", page = "Buttons", gui = "HorizonTraitButtons", path = { "Gene1" }, round = true },
+	Gene2 = { label = "Genetic 2", page = "Buttons", gui = "HorizonTraitButtons", path = { "Gene2" }, round = true },
 	Clock = { label = "Clock", page = "Buttons", gui = "HorizonClockHUD", path = { "Stage", "Clock" }, parts = { "TimeHaze", "TempHaze" }, inset = 8 },
 	Hotbar = { label = "Hotbar + Bag", page = "Buttons", gui = "HorizonInventoryUI", path = { "HotbarGroup" }, parts = { "Hotbar", "OpenInventory" }, inset = 0 },
 	Bag = { label = "Bag", page = "Buttons", gui = "HorizonInventoryUI", path = { "HotbarGroup", "OpenInventory" } },
