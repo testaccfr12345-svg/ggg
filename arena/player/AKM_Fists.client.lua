@@ -16,14 +16,23 @@ local GUARD = {
 	L = { fist = Vector3.new(-0.56, -0.56, -1.62), dir = Vector3.new(-0.45, -0.95, 1.1).Unit, roll = 18 },
 }
 local HIT = {
-	R = { fist = Vector3.new(0.16, -0.36, -2.55), dir = Vector3.new(0.72, -1.02, 2.75).Unit, roll = -75 },
-	L = { fist = Vector3.new(-0.14, -0.34, -2.6), dir = Vector3.new(-0.72, -1.0, 2.75).Unit, roll = 75 },
+	R = { fist = Vector3.new(0.14, -0.33, -2.2), dir = Vector3.new(0.7, -0.82, 2.5).Unit, roll = -80 },
+	L = { fist = Vector3.new(-0.12, -0.31, -2.12), dir = Vector3.new(-0.68, -0.8, 2.5).Unit, roll = 80 },
 }
-local WIND = { R = Vector3.new(0.05, -0.07, 0.18), L = Vector3.new(-0.05, -0.07, 0.18) }
-local TUCK = { R = Vector3.new(-0.07, 0.05, 0.1), L = Vector3.new(0.07, 0.05, 0.1) }
+local WIND = { R = Vector3.new(0.02, -0.05, 0.05), L = Vector3.new(-0.02, -0.04, 0.04) }
+local TUCK = { R = Vector3.new(-0.08, 0.07, 0.08), L = Vector3.new(0.08, 0.07, 0.08) }
 
-local T_WIND, T_STRIKE, T_IMPACT, T_END = 0.05, 0.1, 0.14, 0.36
-local GAP, RESET, REACH, RADIUS = 0.2, 0.8, 5, 0.8
+local TIME = {
+	R = { load = 0.08, out = 0.09, hold = 0.05, back = 0.24 },
+	L = { load = 0.05, out = 0.08, hold = 0.04, back = 0.2 },
+}
+for _, c in pairs(TIME) do
+	c.a = c.load
+	c.b = c.a + c.out
+	c.c = c.b + c.hold
+	c.e = c.c + c.back
+end
+local GAP, RESET, REACH, RADIUS = 0.26, 0.9, 4.2, 0.7
 
 local function makeArm(name)
 	local p = Instance.new("Part")
@@ -57,17 +66,18 @@ local function smooth(u)
 	return u * u * (3 - 2 * u)
 end
 
-local function curve(t)
-	if t == nil or t >= T_END then return 0, 0 end
-	if t < T_WIND then
-		return 0, math.sin(t / T_WIND * math.pi / 2)
-	elseif t < T_STRIKE then
-		local u = (t - T_WIND) / (T_STRIKE - T_WIND)
-		return u * u, 1 - u
-	elseif t < T_IMPACT then
-		return 1 + 0.07 * math.sin((t - T_STRIKE) / (T_IMPACT - T_STRIKE) * math.pi), 0
+local function curve(t, c)
+	if t == nil or t >= c.e then return 0, 0 end
+	if t < c.a then
+		return 0, math.sin(t / c.a * math.pi / 2)
+	elseif t < c.b then
+		local u = (t - c.a) / c.out
+		return u ^ 1.5, 1 - smooth(u)
+	elseif t < c.c then
+		return 1 + 0.03 * math.sin((t - c.b) / c.hold * math.pi), 0
 	end
-	return 1 - smooth((t - T_IMPACT) / (T_END - T_IMPACT)), 0
+	local u = (t - c.c) / c.back
+	return (1 - u) ^ 3, 0
 end
 
 local function place(part, cf, fist, dir, roll)
@@ -109,9 +119,9 @@ end
 local function tryPunch()
 	local want = (P.now - P.queued < 0.3) or P.held or P.mouse
 	if not want or P.now - P.lastStart < GAP then return end
-	local side = (P.now - P.lastStart > RESET) and "R" or (P.side == "R" and "L" or "R")
+	local side = (P.now - P.lastStart > RESET) and "L" or (P.side == "R" and "L" or "R")
 	local busy = P[side]
-	if busy and busy < T_END then return end
+	if busy and busy < TIME[side].e then return end
 	P[side] = 0
 	P.side = side
 	P.lastStart = P.now
@@ -163,8 +173,9 @@ RunService:BindToRenderStep("AKM_Fists", Enum.RenderPriority.Camera.Value + 2, f
 			local t = P[side]
 			if t then
 				local nt = t + dt
-				if t < T_STRIKE and nt >= T_STRIKE then hitCheck() end
-				P[side] = nt < T_END and nt or nil
+				local c = TIME[side]
+				if t < c.b and nt >= c.b then hitCheck() end
+				P[side] = nt < c.e and nt or nil
 			end
 		end
 	end
@@ -181,14 +192,14 @@ RunService:BindToRenderStep("AKM_Fists", Enum.RenderPriority.Camera.Value + 2, f
 	S.raise = math.max(0, S.raise - dt * 2.2)
 	S.shake = math.max(0, S.shake - dt * 9)
 
-	local kR, wR = curve(P.R)
-	local kL, wL = curve(P.L)
+	local kR, wR = curve(P.R, TIME.R)
+	local kL, wL = curve(P.L, TIME.L)
 	local twist = math.clamp(kR, 0, 1) - math.clamp(kL, 0, 1)
 	local push = math.max(math.clamp(kR, 0, 1), math.clamp(kL, 0, 1))
 	local jolt = S.shake * S.shake
 	camera.CFrame = camera.CFrame
-		* CFrame.new(math.sin(S.t * 90) * 0.015 * jolt, math.cos(S.t * 77) * 0.015 * jolt, -0.06 * push)
-		* CFrame.Angles(0, 0, math.rad(1.1 * twist + math.sin(S.t * 70) * 0.6 * jolt))
+		* CFrame.new(-0.035 * twist + math.sin(S.t * 90) * 0.015 * jolt, -0.03 * push + math.cos(S.t * 77) * 0.015 * jolt, -0.07 * push)
+		* CFrame.Angles(0, 0, math.rad(0.8 * twist + math.sin(S.t * 70) * 0.6 * jolt))
 	local cam = camera.CFrame
 
 	if S.last then
@@ -218,7 +229,7 @@ RunService:BindToRenderStep("AKM_Fists", Enum.RenderPriority.Camera.Value + 2, f
 		local fist = g.fist:Lerp(h.fist, ks) + WIND[side] * w[side] + TUCK[side] * tuck + common
 		if side == "L" then fist += Vector3.new(0, math.sin(S.t * 1.7 + 1) * 0.006, 0) end
 		local dir = g.dir:Lerp(h.dir, math.clamp(ks, 0, 1))
-		local roll = g.roll + (h.roll - g.roll) * math.clamp(ks, 0, 1)
+		local roll = g.roll + (h.roll - g.roll) * smooth(math.clamp((ks - 0.5) / 0.5, 0, 1))
 		place(arms[side], cam, fist, dir, roll)
 	end
 end)
