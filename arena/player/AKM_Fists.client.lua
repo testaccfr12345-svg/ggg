@@ -33,8 +33,8 @@ local function makeArm(name)
 end
 
 local folder = Instance.new("Folder")
-folder.Name = "FistsView"
-local armR, armL = makeArm("RightArm"), makeArm("LeftArm")
+folder.Name = "AKM_Fists"
+local armR, armL = makeArm("AKM_RightArm"), makeArm("AKM_LeftArm")
 armR.Parent, armL.Parent = folder, folder
 folder.Parent = camera
 
@@ -51,7 +51,7 @@ end
 
 player.CharacterAdded:Connect(function() S.raise = 1 end)
 
-RunService:BindToRenderStep("FistsView", Enum.RenderPriority.Camera.Value + 2, function(dt)
+RunService:BindToRenderStep("AKM_Fists", Enum.RenderPriority.Camera.Value + 2, function(dt)
 	local c = player.Character
 	local hum = c and c:FindFirstChildOfClass("Humanoid")
 	local root = c and c:FindFirstChild("HumanoidRootPart")
@@ -86,12 +86,11 @@ RunService:BindToRenderStep("FistsView", Enum.RenderPriority.Camera.Value + 2, f
 	S.swY += (-S.swY) * math.min(1, dt * 9)
 
 	local breathe = math.sin(S.t * 1.7) * 0.012
-	local a = S.bobA * (1 - S.run * 0.6)
+	local a = S.bobA
 	local bx = math.sin(S.bob) * 0.03 * a
 	local by = -math.abs(math.cos(S.bob)) * 0.035 * a
-	local pump = math.sin(S.bob * 1) * 0.28 * S.run
-	local drop = -0.3 * S.run - 0.06 * S.crouch - 1.4 * (S.raise * S.raise)
-	local common = Vector3.new(bx - S.swX, by + breathe + drop + S.swY, 0)
-	place(armR, cam, POSE.R, common + Vector3.new(0, pump * 0.35, -pump))
-	place(armL, cam, POSE.L, common + Vector3.new(0, -pump * 0.35, pump) + Vector3.new(0, math.sin(S.t * 1.7 + 1) * 0.006, 0))
+	local drop = -0.18 * S.run - 0.06 * S.crouch - 1.4 * (S.raise * S.raise)
+	local common = Vector3.new(bx - S.swX, by + breathe + drop + S.swY, 0.12 * S.run)
+	place(armR, cam, POSE.R, common)
+	place(armL, cam, POSE.L, common + Vector3.new(0, math.sin(S.t * 1.7 + 1) * 0.006, 0))
 end)
