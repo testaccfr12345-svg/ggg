@@ -9,6 +9,13 @@ local function flash(root)
 	fl.BackgroundTransparency=0.65
 	TweenService:Create(fl,FADE,{BackgroundTransparency=1}):Play()
 end
+local screen=gui:WaitForChild("ScreenFlash")
+local function swap(hide,show)
+	hide.Visible=false
+	show.Visible=true
+	screen.BackgroundTransparency=0.65
+	TweenService:Create(screen,FADE,{BackgroundTransparency=1}):Play()
+end
 local play=menu:WaitForChild("Play")
 local credits=menu:WaitForChild("Credits")
 local back=chapters:WaitForChild("Back")
@@ -16,8 +23,7 @@ local payback=chapters:WaitForChild("Payback")
 play.Activated:Connect(function()
 	flash(play)
 	task.wait(0.15)
-	menu.Visible=false
-	chapters.Visible=true
+	swap(menu,chapters)
 end)
 credits.Activated:Connect(function()
 	flash(credits)
@@ -26,6 +32,5 @@ payback:WaitForChild("Hit").Activated:Connect(function()
 	flash(payback)
 end)
 back.Activated:Connect(function()
-	chapters.Visible=false
-	menu.Visible=true
+	swap(chapters,menu)
 end)
