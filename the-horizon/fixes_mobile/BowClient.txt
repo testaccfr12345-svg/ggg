@@ -3031,7 +3031,7 @@ RunService.RenderStepped:Connect(function(dt)
 	if not zoom.base then
 		return
 	end
-	zoom.k = math.clamp(zoom.k + (want == 1 and dt or -dt) / 0.45, 0, 1)
+	zoom.k = math.clamp(zoom.k + (want == 1 and dt or -dt) / 0.2, 0, 1)
 	local e = (1 - math.cos(math.pi * zoom.k)) / 2
 	camera.FieldOfView = zoom.base * (1 - (1 - ZOOM_FOV) * e)
 	UserInputService.MouseDeltaSensitivity = zoom.sens * (1 - (1 - ZOOM_SENS) * e)
