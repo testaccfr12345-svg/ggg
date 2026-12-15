@@ -69,8 +69,8 @@ for _,s in {1,-1} do
 end
 word(back,"Label","CHAPTERS",30,Enum.FontWeight.SemiBold,W,3,UDim2.fromOffset(54,7.8))
 flash(back,3)
-local function card(name,x,fade,img)
-	local c=new("CanvasGroup",ch,{Name=name,BackgroundColor3=DARK,BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromOffset(x+250,380),Size=UDim2.fromOffset(500,380)})
+local function card(name,x,w,fade,img)
+	local c=new("CanvasGroup",ch,{Name=name,BackgroundColor3=DARK,BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromOffset(x+w/2,410),Size=UDim2.fromOffset(w,420)})
 	new("UIScale",c,{Name="Pop"})
 	new("UICorner",c,{CornerRadius=UDim.new(0,4)})
 	new("ImageLabel",c,{Name="Pic",BackgroundTransparency=1,Size=UDim2.fromScale(1,1),Image=img,ImageRectOffset=Vector2.zero,ImageRectSize=Vector2.new(716,544),ScaleType=Enum.ScaleType.Crop})
@@ -79,20 +79,22 @@ local function card(name,x,fade,img)
 	local b=new("TextButton",c,{Name="Hit",Text="",AutoButtonColor=false,BackgroundTransparency=1,Size=UDim2.fromScale(1,1),ZIndex=5})
 	return c,b
 end
-local c1=card("Payback",96,0.7,"rbxassetid://81409246213943")
-word(c1,"Label","PAYBACK",50,Enum.FontWeight.Bold,W,1.5,UDim2.fromOffset(30,280))
+local c1=card("Payback",96,680,0.7,"rbxassetid://81409246213943")
+word(c1,"Label","PAYBACK",50,Enum.FontWeight.Bold,W,1.5,UDim2.fromOffset(29,309)).UIScale.Scale=1.28
 local ring=new("Frame",c1,{Name="Border",BackgroundTransparency=1,Position=UDim2.fromOffset(3,3),Size=UDim2.new(1,-6,1,-6)})
 new("UIStroke",ring,{Color=RED,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border})
 new("UICorner",ring,{CornerRadius=UDim.new(0,1)})
-local t2=new("Frame",c1,{Name="Arrow",BackgroundColor3=RED,BorderSizePixel=0,ClipsDescendants=true,Position=UDim2.fromOffset(447.5,310.5),Size=UDim2.fromOffset(AW,AH)})
-for _,m in {{1,AH/4,-1},{-1,AH*3/4,1}} do
-	new("Frame",t2,{BackgroundColor3=DARK,BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0.5),Size=UDim2.fromOffset(80,60),Rotation=m[1]*math.deg(th),Position=UDim2.fromOffset(AW/2+30*math.sin(th),m[2]+m[3]*30*math.cos(th))})
+local PW,PH=25,36
+local pth=math.atan2(PH/2,PW)
+local t2=new("Frame",c1,{Name="Arrow",BackgroundColor3=RED,BorderSizePixel=0,ClipsDescendants=true,Position=UDim2.fromOffset(625,342.5),Size=UDim2.fromOffset(PW,PH)})
+for _,m in {{1,PH/4,-1},{-1,PH*3/4,1}} do
+	new("Frame",t2,{BackgroundColor3=DARK,BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0.5),Size=UDim2.fromOffset(90,60),Rotation=m[1]*math.deg(pth),Position=UDim2.fromOffset(PW/2+30*math.sin(pth),m[2]+m[3]*30*math.cos(pth))})
 end
 flash(c1,4)
-local c2=card("Locked",620,0.6,"rbxassetid://134288653178502")
-word(c2,"Label","???",50,Enum.FontWeight.Bold,GREY,2,UDim2.fromOffset(29,280))
+local c2=card("Locked",796,388,0.6,"rbxassetid://134288653178502")
+word(c2,"Label","???",50,Enum.FontWeight.Bold,GREY,2,UDim2.fromOffset(29,321.6)).UIScale.Scale=1.08
 flash(c2,4)
-local lock=new("Frame",c2,{Name="Lock",BackgroundTransparency=1,Position=UDim2.fromOffset(442.5,312.5),Size=UDim2.fromOffset(26,32)})
+local lock=new("Frame",c2,{Name="Lock",BackgroundTransparency=1,Position=UDim2.fromOffset(330.5,348.5),Size=UDim2.fromOffset(26,32)})
 local lb=new("Frame",lock,{Name="Body",BackgroundColor3=GREY,BorderSizePixel=0,Position=UDim2.fromOffset(2,13),Size=UDim2.fromOffset(22,17),ZIndex=2})
 new("UICorner",lb,{CornerRadius=UDim.new(0,2)})
 local sh=new("Frame",lock,{Name="Shackle",BackgroundTransparency=1,Position=UDim2.fromOffset(8.5,4.5),Size=UDim2.fromOffset(9,14)})
@@ -189,8 +191,8 @@ local function update()
 	back.Position=UDim2.fromOffset(96,by)
 	cback.Position=UDim2.fromOffset(96,by)
 	local cy=math.max(190,by+124)
-	c1.Position=UDim2.fromOffset(346,cy+190)
-	c2.Position=UDim2.fromOffset(870,cy+190)
+	c1.Position=UDim2.fromOffset(436,cy+210)
+	c2.Position=UDim2.fromOffset(990,cy+210)
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(update)
 GS:GetPropertyChangedSignal("TopbarInset"):Connect(update)
