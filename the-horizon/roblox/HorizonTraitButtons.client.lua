@@ -143,22 +143,6 @@ local function makeButton(key, index)
 	secs.Text = ""
 	secs.ZIndex = 4
 	secs.Parent = b
-	local name = Instance.new("TextLabel")
-	name.Name = "TraitName"
-	name.BackgroundTransparency = 1
-	name.AnchorPoint = Vector2.new(1, 0.5)
-	name.Position = UDim2.new(0, -8, 0.5, 0)
-	name.Size = UDim2.fromOffset(160, 24)
-	name.Font = FONT
-	name.TextSize = 19
-	name.TextColor3 = CREAM
-	name.TextXAlignment = Enum.TextXAlignment.Right
-	name.Text = t.name
-	name.Parent = b
-	pcall(function()
-		local sh = Instance.new("UIShadow")
-		sh.Parent = name
-	end)
 	local B = { key = key, t = t, col = col, button = b, stroke = st, scale = sc, icon = icon, shade = shade, grad = grad, secs = secs, readyAt = 0, token = 0 }
 	buttons[key] = B
 	return B
