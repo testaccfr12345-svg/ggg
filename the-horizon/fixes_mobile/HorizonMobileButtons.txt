@@ -115,7 +115,7 @@ local LAYOUT = {
 	Jump = { right = 48, bottom = 46, d = 70 },
 	Sprint = { right = 67, bottom = 133, d = 58 },
 	Crouch = { right = 124, bottom = 28, d = 54 },
-	Zoom = { right = 135, bottom = 205, d = 58 },
+	Zoom = { right = 150, bottom = 255, d = 58 },
 }
 local function place()
 	local vp = gui.AbsoluteSize
@@ -335,12 +335,25 @@ local function showZoom(on)
 		TweenService:Create(zoom.icon.Parent.Label, ZOOM_FADE, { TextTransparency = 1 }):Play()
 	end
 end
+local zoomInput
 zoom.button.InputBegan:Connect(function(input)
 	if input.UserInputType ~= Enum.UserInputType.Touch and input.UserInputType ~= Enum.UserInputType.MouseButton1 then
 		return
 	end
-	if player:GetAttribute("ZoomReady") == true then
+	if player:GetAttribute("ZoomReady") ~= true then
+		return
+	end
+	if HorizonSettings.get("zoom") == "Hold" then
+		zoomInput = input
+		player:SetAttribute("ZoomHeld", true)
+	else
 		player:SetAttribute("ZoomHeld", not (player:GetAttribute("ZoomHeld") == true))
+	end
+end)
+UserInputService.InputEnded:Connect(function(input)
+	if input == zoomInput then
+		zoomInput = nil
+		player:SetAttribute("ZoomHeld", false)
 	end
 end)
 player:GetAttributeChangedSignal("ZoomHeld"):Connect(function()
