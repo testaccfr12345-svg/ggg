@@ -11,7 +11,7 @@ P(Vector3.new(160, 1, 12), Vector3.new(0, -0.5, -51), CONC, M.Concrete, fGround)
 P(Vector3.new(160, 0.7, 0.6), Vector3.new(0, -0.35, -15.2), CURB, M.Concrete, fGround)
 P(Vector3.new(160, 0.7, 0.6), Vector3.new(0, -0.35, -44.8), CURB, M.Concrete, fGround)
 for x = -76, 76, 12 do
-	P(Vector3.new(6, 0.05, 0.5), Vector3.new(x, -0.58, -30), C(170, 140, 60), M.SmoothPlastic, fGround, { CanCollide = false, CanQuery = false })
+	if x ~= -28 and x ~= -16 then P(Vector3.new(6, 0.05, 0.5), Vector3.new(x, -0.58, -30), C(170, 140, 60), M.SmoothPlastic, fGround, { CanCollide = false, CanQuery = false }) end
 end
 for i = 0, 6 do
 	P(Vector3.new(1.6, 0.05, 12), Vector3.new(-34 + i * 3, -0.58, -30), C(170, 170, 165), M.SmoothPlastic, fGround, { CanCollide = false, CanQuery = false })
@@ -94,13 +94,13 @@ tl.Parent = sg
 
 local function door(pos, n)
 	put("Door", onWall(pos + n * 0.35, n), fProps)
-	return put("WallLamp", onWall(pos + Vector3.new(0, 10, 0), n), fProps)
+	return put("WallLamp", onWall(pos + Vector3.new(0, 9.2, 0), n), fProps)
 end
 local lampsLit = {}
 table.insert(lampsLit, door(Vector3.new(-12, 0, 45), E))
-door(Vector3.new(-12, 0, 110), E)
+table.insert(lampsLit, door(Vector3.new(-12, 0, 110), E))
 table.insert(lampsLit, door(Vector3.new(12, 0, 15), W))
-door(Vector3.new(12, 0, 95), W)
+table.insert(lampsLit, door(Vector3.new(12, 0, 95), W))
 table.insert(lampsLit, door(Vector3.new(30, 0, 110), N))
 table.insert(lampsLit, door(Vector3.new(-4, 0, 160), S))
 
@@ -125,8 +125,8 @@ for _, a in ipairs({ { -12, 62, E }, { -12, 152, E }, { 12, 66, W }, { 12, 4, W 
 	put("Pipe", onWall(Vector3.new(a[1], 0, a[2]) + a[3] * 0.4, a[3]), fProps)
 	put("Pipe", onWall(Vector3.new(a[1], 28, a[2]) + a[3] * 0.4, a[3]), fProps)
 end
-put("MeterBox", onWall(Vector3.new(-12, 7.5, 52), E), fProps)
-put("MeterBox", onWall(Vector3.new(12, 7.5, 22), W), fProps)
+put("MeterBox", onWall(Vector3.new(-12, 7.5, 52) + E * 0.45, E), fProps)
+put("MeterBox", onWall(Vector3.new(12, 7.5, 22) + W * 0.45, W), fProps)
 
 local R90 = CFrame.Angles(0, math.rad(90), 0)
 put("Dumpster", CFrame.new(-9.6, 0, 22) * R90, fProps)
@@ -140,7 +140,7 @@ put("TrashPile", CFrame.new(-9, 0, 98), fProps)
 put("TrashBag", CFrame.new(55, 0, 156), fProps)
 put("Cardboard", CFrame.new(-10, 0, 33) * CFrame.Angles(0, 0.3, 0), fProps)
 put("Cardboard", CFrame.new(-10.3, 0, 35.2) * CFrame.Angles(0, -0.2, 0), fProps)
-put("Cardboard", CFrame.new(-10.1, 1.95, 34) * CFrame.Angles(0, 0.8, 0), fProps)
+put("Cardboard", CFrame.new(-10.1, 1.6, 34) * CFrame.Angles(0, 0.8, 0), fProps)
 put("Cardboard", CFrame.new(9.6, 0, 74) * CFrame.Angles(0, 1.7, 0), fProps)
 put("Pallet", CFrame.new(-11.3, 2.1, 76) * CFrame.Angles(0, 0, math.rad(-80)), fProps)
 put("Pallet", CFrame.new(-11.1, 2.1, 80.5) * CFrame.Angles(0, 0.05, math.rad(-82)), fProps)
@@ -152,7 +152,7 @@ put("Barrel", CFrame.new(-7.8, 0, 121.4), fProps)
 
 put("Crate", CFrame.new(57, 0, 116), fProps)
 put("Crate", CFrame.new(60.5, 0, 116.3) * CFrame.Angles(0, 0.15, 0), fProps)
-put("Crate", CFrame.new(58.5, 3, 116.2) * CFrame.Angles(0, -0.2, 0), fProps)
+put("Crate", CFrame.new(58.5, 3.03, 116.2) * CFrame.Angles(0, -0.2, 0), fProps)
 put("Crate", CFrame.new(16, 0, 156), fProps)
 put("Pallet", CFrame.new(22, 0, 156), fProps)
 put("Pallet", CFrame.new(22, 0.7, 156.3) * CFrame.Angles(0, 0.3, 0), fProps)
@@ -171,7 +171,7 @@ put("Barrel", CFrame.new(70, 0, 150), fProps)
 put("Barrel", CFrame.new(72.6, 0, 151), fProps)
 put("TrashPile", CFrame.new(86, 0, 108), fProps)
 
-put("Car", CFrame.new(-30, -0.6, -24), fProps, { Body = C(28, 32, 40) })
+put("Car", CFrame.new(-52, -0.6, -24), fProps, { Body = C(28, 32, 40) })
 put("Car", CFrame.new(32, -0.6, -37) * CFrame.Angles(0, math.rad(180), 0), fProps, { Body = C(96, 96, 100) })
 put("Car", CFrame.new(-62, -0.6, -37) * CFrame.Angles(0, math.rad(180), 0), fProps, { Body = C(40, 24, 24) })
 local lamps = {}
@@ -183,7 +183,7 @@ put("Cardboard", CFrame.new(14.5, 0, -1.8) * CFrame.Angles(0, 0.4, 0), fProps)
 
 put("Van", CFrame.new(22, -0.6, -20.5), fProps)
 put("Cooler", CFrame.new(40.5, 0, 143) * CFrame.Angles(0, 0.4, 0), fProps)
-put("Boombox", CFrame.new(57, 6, 116.2) * CFrame.Angles(0, math.rad(180), 0), fProps)
+put("Boombox", CFrame.new(58.5, 6.06, 116.2) * CFrame.Angles(0, math.rad(180) - 0.2, 0), fProps)
 put("Bottles", CFrame.new(39.6, 0, 134.6), fProps)
 put("Bottles", CFrame.new(-9.5, 0, 31) * CFrame.Angles(0, 2, 0), fProps)
 put("TireStack", CFrame.new(16.5, 0, 114.5), fProps)
@@ -191,7 +191,7 @@ put("TireStack", CFrame.new(19.4, 0, 115.2) * CFrame.Angles(0, 1, 0), fProps)
 put("TireStack", CFrame.new(10, 0, 40) * CFrame.Angles(0, 0.5, 0), fProps)
 
 local POSTER = { C(150, 132, 104), C(120, 58, 48), C(88, 98, 112), C(170, 160, 140), C(60, 70, 60) }
-for _, ps in ipairs({ { -11.95, 6.2, 6, E }, { -11.95, 5.8, 8.6, E }, { -11.95, 6.6, 58, E }, { 11.95, 6, 34, W }, { 11.95, 6.4, 36.4, W }, { -20, 6.5, -0.05, S }, { 40, 6, 110.05, N }, { 52, 5.8, 159.95, S } }) do
+for _, ps in ipairs({ { -11.95, 6.2, 6, E }, { -11.95, 5.8, 8.6, E }, { -11.95, 6.6, 58, E }, { 11.95, 6, 34, W }, { 11.95, 6.4, 36.4, W }, { -20, 6.5, -0.05, S }, { 22, 6, 110.05, N }, { 52, 5.8, 159.95, S } }) do
 	local n = ps[4]
 	local pos = Vector3.new(ps[1], ps[2], ps[3]) + n * 0.45
 	P(Vector3.new(rng:NextNumber(1.8, 2.6), rng:NextNumber(2.6, 3.4), 0.05), CFrame.lookAt(pos, pos - n) * CFrame.Angles(0, 0, rng:NextNumber(-0.06, 0.06)), POSTER[rng:NextInteger(1, #POSTER)], M.Fabric, fProps, { CanCollide = false, CanQuery = false })
@@ -219,7 +219,9 @@ for _, l in ipairs(lamps) do
 	s.Parent = b
 end
 for _, l in ipairs(lampsLit) do
-	local s = Instance.new("PointLight")
+	local s = Instance.new("SpotLight")
+	s.Face = Enum.NormalId.Bottom
+	s.Angle = 120
 	s.Range = 20
 	s.Brightness = 1.6
 	s.Color = C(255, 180, 110)
@@ -271,7 +273,6 @@ for _, c in ipairs({
 	{ Vector3.new(-12, 44, 104), Vector3.new(12, 30, 100) },
 	{ Vector3.new(20, 33, 110), Vector3.new(26, 28, 160) },
 	{ Vector3.new(-12, 40, 146), Vector3.new(4, 30, 160) },
-	{ Vector3.new(-40, 26, -14), Vector3.new(30, 24, -14) },
 }) do
 	local a0 = anchorAt(c[1], cableHost)
 	local a1 = anchorAt(c[2], cableHost)

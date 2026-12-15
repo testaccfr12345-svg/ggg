@@ -3,8 +3,8 @@ local Lighting = game:GetService("Lighting")
 local SS = game:GetService("ServerStorage")
 
 local IDS = {
-	ACUnit = 94159025548696, Barrel = 121180733408793, Car = 90534561171535, Cardboard = 111348012056392,
-	Chair = 98041054199994, Crate = 125620499849398, Door = 140487777318686, Dumpster = 73705223735997,
+	ACUnit = 94159025548696, Barrel = 121180733408793, Car = 90534561171535, Cardboard = 90312821804888,
+	Chair = 98041054199994, Crate = 125620499849398, Door = 134552680876922, Dumpster = 73705223735997,
 	FELadder = 89020267134946, Fence = 75880026325167, FireEscape = 122318308396862, MeterBox = 79870770851546,
 	Pallet = 74720402301850, Pipe = 117084093839838, Shutter = 82606316275253, StreetLamp = 121888203419227,
 	TrashBag = 93438564721186, TrashPile = 87896995824912, WallLamp = 91663520249753, Window = 127326537990152,
@@ -34,7 +34,7 @@ local STYLE = {
 	Car = { Body = { C(30, 34, 42), M.SmoothPlastic }, Glass = { C(10, 12, 15), M.Glass }, Wheel = { C(14, 14, 14), M.Plastic }, Light = { C(255, 245, 220), M.Neon }, Tail = { C(120, 15, 15), M.SmoothPlastic }, Chrome = { C(110, 110, 112), M.Metal } },
 	Fence = { Post = { C(105, 105, 108), M.Metal }, Wire = { C(120, 120, 124), M.Metal } },
 	Crate = { Wood = { C(130, 100, 66), M.WoodPlanks } },
-	Cardboard = { Card = { C(140, 104, 66), M.Cardboard } },
+	Cardboard = { Card = { C(140, 104, 66), M.Cardboard }, Tape = { C(176, 150, 104), M.SmoothPlastic } },
 	Chair = { Plastic = { C(150, 150, 145), M.Plastic } },
 	Shutter = { Shutter = { C(86, 88, 92), M.Metal }, Housing = { C(56, 56, 58), M.Metal } },
 	MeterBox = { Box = { C(62, 66, 64), M.Metal } },
@@ -109,8 +109,10 @@ local function P(size, cf, color, mat, parent, opts)
 	return p
 end
 
+local GROUND = { TrashBag = 0.35, TrashPile = 0.28, TireStack = 0.06, Tarp = 0.12 }
 local function put(name, cf, parent, recolor)
 	local c = tpl(name):Clone()
+	if GROUND[name] then cf = cf * CFrame.new(0, -GROUND[name], 0) end
 	c:PivotTo(cf)
 	if recolor then for part, col in pairs(recolor) do local x = c:FindFirstChild(part) if x then x.Color = col end end end
 	c.Parent = parent

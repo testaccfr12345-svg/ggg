@@ -105,7 +105,7 @@ def pipe():
 
 def door():
     join("Frame",[box("Frame",(0.4,0.5,8.2),(x,0.2,4.1)) for x in (-2.2,2.2)]+[box("Frame",(4.8,0.5,0.4),(0,0.2,8.2))])
-    join("Door",[box("Door",(4.0,0.25,7.9),(0,0.1,3.95))]+[box("Door",(3.2,0.08,0.1),(0,0.25,z)) for z in (2.5,5.5)])
+    join("Door",[box("Door",(4.02,0.25,8.02),(0,0.1,4.0))])
     join("Handle",[box("Handle",(0.6,0.25,0.15),(1.4,0.35,3.8))])
     finish("Door",{"Frame":(0.12,0.12,0.12),"Door":(0.2,0.24,0.26),"Handle":(0.6,0.6,0.6)},(5,8,5),(0,0,4))
 
@@ -151,8 +151,9 @@ def crate():
     finish("Crate",{"Wood":(0.5,0.38,0.24)},(5,-5,5),(0,0,1.5))
 
 def cardboard():
-    join("Card",[box("Card",(2.4,1.8,1.6),(0,0,0.8),0.03),box("Card",(2.4,0.9,0.05),(0,-1.3,1.7),0,(R(-30),0,0))])
-    finish("Cardboard",{"Card":(0.55,0.4,0.25)},(3,-4,3),(0,0,0.8))
+    join("Card",[box("Card",(2.4,1.8,1.6),(0,0,0.8),0.03)])
+    join("Tape",[box("Tape",(2.44,0.36,0.02),(0,0,1.605))]+[box("Tape",(0.02,0.36,0.5),(x,0,1.37)) for x in (-1.215,1.215)])
+    finish("Cardboard",{"Card":(0.55,0.4,0.25),"Tape":(0.7,0.6,0.42)},(3,-4,3),(0,0,0.8))
 
 def chair():
     p=[box("Plastic",(1.9,1.9,0.15),(0,0,1.9),0.05),box("Plastic",(1.9,0.15,1.8),(0,0.95,2.85),0.05,(R(-8),0,0))]
@@ -171,5 +172,8 @@ def meter_box():
     finish("MeterBox",{"Box":(0.4,0.42,0.4)},(6,9,2),(0,0,-1.5))
 
 clear_all()
-for f in (dumpster,fire_escape,fe_ladder,ac_unit,trashbags,pallet,barrel,street_lamp,wall_lamp,pipe,door,window,car,fence,crate,cardboard,chair,shutter,meter_box):
-    f()
+ALL=(dumpster,fire_escape,fe_ladder,ac_unit,trashbags,pallet,barrel,street_lamp,wall_lamp,pipe,door,window,car,fence,crate,cardboard,chair,shutter,meter_box)
+ONLY=os.environ.get("ONLY","").split(",") if os.environ.get("ONLY") else None
+for f in ALL:
+    if ONLY is None or f.__name__ in ONLY:
+        f()
