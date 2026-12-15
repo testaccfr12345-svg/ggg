@@ -12,7 +12,9 @@ The arm from the AKM game (Dec 13). Use this one for fists and guns. Not `view_a
 ## Where it lives now
 - Script: `arena/player/AKM_Fists.client.lua` → StarterPlayerScripts "AKM_Fists"
 - In game: camera folder "AKM_Fists" with parts "AKM_RightArm", "AKM_LeftArm"
-- Picture: `arena/player/AKM_Fists_preview.png`
+- Picture: `arena/player/AKM_Fists_preview.png`, punch phases: `arena/player/AKM_Punch_preview.png`
+- Punch: in `AKM_Fists.client.lua` (click / R2 / phone button). Server damage: `PlayerServer.server.lua` (RemoteEvent "Punch", 10 dmg)
+- Phone buttons: `arena/player/TouchButtons.client.lua` (Punch, Crouch)
 - Install: `python3 arena/player/player_build.py` → run_luau (edit)
 
 ## Place files (on the phone)
