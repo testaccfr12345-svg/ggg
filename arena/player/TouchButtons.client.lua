@@ -53,13 +53,6 @@ local function button(name)
 	return b, s, sc
 end
 
-local punch, punchStroke, punchScale = button("Punch")
-bar(punch, UDim2.fromScale(0.42, 0.24), UDim2.fromScale(0.5, 0.6))
-for i = 0, 3 do
-	bar(punch, UDim2.fromScale(0.1, 0.17), UDim2.fromScale(0.335 + i * 0.11, 0.43))
-end
-bar(punch, UDim2.fromScale(0.24, 0.05), UDim2.fromScale(0.45, 0.55), 0, Color3.new(0, 0, 0), 0.55)
-
 local crouch, crouchStroke = button("Crouch")
 bar(crouch, UDim2.fromScale(0.3, 0.08), UDim2.fromScale(0.385, 0.42), 40)
 bar(crouch, UDim2.fromScale(0.3, 0.08), UDim2.fromScale(0.615, 0.42), -40)
@@ -79,34 +72,11 @@ local function layout()
 	gui.IgnoreGuiInset = tg.IgnoreGuiInset
 	local J = jump.AbsoluteSize.X
 	local jc = jump.AbsolutePosition + jump.AbsoluteSize / 2
-	punch.Size = UDim2.fromOffset(J * 1.15, J * 1.15)
-	punch.Position = UDim2.fromOffset(jc.X - J * 1.3, jc.Y - J * 0.5)
 	crouch.Size = UDim2.fromOffset(J * 0.8, J * 0.8)
 	crouch.Position = UDim2.fromOffset(jc.X, jc.Y - J * 1.2)
 	sprint.Size = UDim2.fromOffset(J * 0.8, J * 0.8)
-	sprint.Position = UDim2.fromOffset(jc.X - J * 1.45, jc.Y - J * 1.65)
+	sprint.Position = UDim2.fromOffset(jc.X - J * 1.15, jc.Y + J * 0.1)
 end
-
-local function press(b, scale, down)
-	b.BackgroundTransparency = down and 0.35 or 0.55
-	if scale then scale.Scale = down and 0.92 or 1 end
-end
-
-local punchInput
-punch.InputBegan:Connect(function(input)
-	if input.UserInputType ~= Enum.UserInputType.Touch or punchInput then return end
-	punchInput = input
-	press(punch, punchScale, true)
-	player:SetAttribute("PunchHeld", true)
-end)
-
-UIS.TouchEnded:Connect(function(input)
-	if input == punchInput then
-		punchInput = nil
-		press(punch, punchScale, false)
-		player:SetAttribute("PunchHeld", false)
-	end
-end)
 
 local function showCrouch()
 	local on = player:GetAttribute("Crouch") == true

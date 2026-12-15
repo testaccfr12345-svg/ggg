@@ -32,3 +32,4 @@ No blood images, nobody shown burning, no kids, no normal police.
 - Chapter 1 card: decal 106975030034206, image rbxassetid://81409246213943 (picture is the left 716x544 of the image; use ImageRectSize 716,544)
 - Chapter 2 card: decal 116642123683507, image rbxassetid://134288653178502 (same crop)
 - Click sounds: shutter rbxassetid://97620146067829, snap rbxassetid://104375002513508, soft rbxassetid://85956727683712, chhk rbxassetid://84757885134102, tk rbxassetid://72713456405077, soft tik rbxassetid://75625082576648 (in use, volume 0.13)
+- Fight sounds (made by us, no voices): swing rbxassetid://130364919729356, impact rbxassetid://123541905993597, impact2 rbxassetid://118341878370597, block rbxassetid://70835360829842

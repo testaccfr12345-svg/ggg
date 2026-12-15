@@ -23,6 +23,22 @@ local old = SP.StarterPlayerScripts:FindFirstChild("FistsView")
 if old then old:Destroy() end
 put(SP.StarterPlayerScripts, "LocalScript", "AKM_Fists", [==[''' + fists + ''']==])
 put(SP.StarterPlayerScripts, "LocalScript", "TouchButtons", [==[''' + btns + ''']==])
+for _, n in ipairs({ "HurtFlash", "EnemyAnim" }) do
+	local x = SP.StarterPlayerScripts:FindFirstChild(n)
+	if x then x:Destroy() end
+end
+for _, n in ipairs({ "EnemyAI" }) do
+	local x = SSS:FindFirstChild(n)
+	if x then x:Destroy() end
+end
+for _, n in ipairs({ "Punch", "PunchSwing", "PlayerHit" }) do
+	local x = game:GetService("ReplicatedStorage"):FindFirstChild(n)
+	if x then x:Destroy() end
+end
+for _, n in ipairs({ "Enemies", "EnemySpawns" }) do
+	local x = workspace:FindFirstChild(n)
+	if x then x:Destroy() end
+end
 put(SSS, "Script", "PlayerServer", [==[''' + srv + ''']==])
 put(SP.StarterCharacterScripts, "Script", "Health", "", true)
 SP.CameraMode = Enum.CameraMode.LockFirstPerson

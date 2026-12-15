@@ -1,5 +1,7 @@
 # ROOKIE (enemy)
 
+**Status: fist fighting removed from the game (pistol first). Look is still in ServerStorage.Enemies.Rookie. AI + anim files here are the last fist version, not installed.**
+
 Mission 1 enemy. Fist fighter, pistol in his waistband (taken later in the guns step).
 
 ## Files
