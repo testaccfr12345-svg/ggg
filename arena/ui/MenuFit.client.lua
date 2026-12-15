@@ -12,9 +12,9 @@ local function update()
 	menu.Fit.Scale=s
 	ch.Fit.Scale=s
 	local top=(v.Y-720*s)/2
-	local by=math.max(48,(GS.TopbarInset.Height+6-top)/s-20)
-	back.Position=UDim2.fromOffset(86,by)
-	local cy=math.max(190,by+142)
+	local by=math.max(48,(GS.TopbarInset.Height+6-top)/s-26)+18
+	back.Position=UDim2.fromOffset(81,by)
+	local cy=math.max(190,by+156)
 	c1.Position=UDim2.fromOffset(96,cy)
 	c2.Position=UDim2.fromOffset(620,cy)
 end

@@ -56,7 +56,8 @@ local DARK=Color3.fromRGB(22,22,23)
 local GREY=Color3.fromRGB(74,72,70)
 local ch=new("Frame",gui,{Name="Chapters",Visible=false,BackgroundTransparency=1,AnchorPoint=Vector2.new(0,0.5),Position=UDim2.fromScale(0,0.5),Size=UDim2.fromOffset(1280,720)})
 new("UIScale",ch,{Name="Fit"})
-local back=new("TextButton",ch,{Name="Back",Text="",AutoButtonColor=false,BackgroundTransparency=1,Position=UDim2.fromOffset(86,48),Size=UDim2.fromOffset(250,64)})
+local back=new("TextButton",ch,{Name="Back",Text="",AutoButtonColor=false,BackgroundTransparency=1,Position=UDim2.fromOffset(81,66),Size=UDim2.fromOffset(250,64)})
+new("UIScale",back,{Scale=1.3})
 local chev=new("Frame",back,{Name="Chevron",BackgroundTransparency=1,Position=UDim2.fromOffset(11.5,20),Size=UDim2.fromOffset(18,28)})
 for _,s in {1,-1} do
 	new("Frame",chev,{BackgroundColor3=W,BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromOffset(9,14-s*5.6),Size=UDim2.fromOffset(18,4),Rotation=-s*45})
@@ -103,9 +104,9 @@ local function update()
 	menu.Fit.Scale=s
 	ch.Fit.Scale=s
 	local top=(v.Y-720*s)/2
-	local by=math.max(48,(GS.TopbarInset.Height+6-top)/s-20)
-	back.Position=UDim2.fromOffset(86,by)
-	local cy=math.max(190,by+142)
+	local by=math.max(48,(GS.TopbarInset.Height+6-top)/s-26)+18
+	back.Position=UDim2.fromOffset(81,by)
+	local cy=math.max(190,by+156)
 	c1.Position=UDim2.fromOffset(96,cy)
 	c2.Position=UDim2.fromOffset(620,cy)
 end
@@ -114,68 +115,33 @@ GS:GetPropertyChangedSignal("TopbarInset"):Connect(update)
 update()
 ]==] fit.Parent=gui
 local nav=Instance.new("LocalScript") nav.Name="Nav" nav.Source=[==[local TweenService=game:GetService("TweenService")
-local UserInputService=game:GetService("UserInputService")
 local gui=script.Parent
 local menu=gui:WaitForChild("Canvas")
 local chapters=gui:WaitForChild("Chapters")
-local SLIDE=TweenInfo.new(0.15,Enum.EasingStyle.Quint,Enum.EasingDirection.Out)
 local FADE=TweenInfo.new(0.35,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)
-local held={}
-local function press(button,root,dir)
-	root=root or button
-	local parts={}
-	for name,dx in {Label=6,Arrow=10,Chevron=10} do
-		local o=root:FindFirstChild(name)
-		if o then parts[o]={o.Position,o.Position+UDim2.fromOffset(dx*dir,0)} end
-	end
+local function flash(root)
 	local fl=root:FindFirstChild("Flash")
-	local state={}
-	function state.down()
-		state.on=true
-		for o,p in parts do TweenService:Create(o,SLIDE,{Position=p[2]}):Play() end
-	end
-	function state.up()
-		if not state.on then return end
-		state.on=false
-		for o,p in parts do TweenService:Create(o,SLIDE,{Position=p[1]}):Play() end
-		if fl then
-			fl.BackgroundTransparency=0.65
-			TweenService:Create(fl,FADE,{BackgroundTransparency=1}):Play()
-		end
-	end
-	button.InputBegan:Connect(function(i)
-		if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then
-			state.down()
-			held[state]=true
-		end
-	end)
-	button.InputEnded:Connect(function(i)
-		if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then
-			held[state]=nil
-			state.up()
-		end
-	end)
+	if not fl then return end
+	fl.BackgroundTransparency=0.65
+	TweenService:Create(fl,FADE,{BackgroundTransparency=1}):Play()
 end
-UserInputService.InputEnded:Connect(function(i)
-	if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then
-		for s in held do s.up() end
-		table.clear(held)
-	end
-end)
 local play=menu:WaitForChild("Play")
+local credits=menu:WaitForChild("Credits")
 local back=chapters:WaitForChild("Back")
 local payback=chapters:WaitForChild("Payback")
-press(play,nil,1)
-press(menu:WaitForChild("Credits"),nil,1)
-press(back,nil,-1)
-press(payback:WaitForChild("Hit"),payback,1)
 play.Activated:Connect(function()
+	flash(play)
 	task.wait(0.15)
 	menu.Visible=false
 	chapters.Visible=true
 end)
+credits.Activated:Connect(function()
+	flash(credits)
+end)
+payback:WaitForChild("Hit").Activated:Connect(function()
+	flash(payback)
+end)
 back.Activated:Connect(function()
-	task.wait(0.15)
 	chapters.Visible=false
 	menu.Visible=true
 end)
