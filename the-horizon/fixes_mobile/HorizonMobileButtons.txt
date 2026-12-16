@@ -14,6 +14,7 @@ local ICONS = {
 	Sprint = "rbxassetid://116064107344508",
 	Crouch = "rbxassetid://116577259921226",
 	Spear = "rbxassetid://78381161174736",
+	Lower = "rbxassetid://115150083987663",
 }
 local SPEAR_ICONS = { Thrust = "rbxassetid://78381161174736", Throw = "rbxassetid://98292175959468", Swap = "rbxassetid://94838953985791" }
 local TOGGLE = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
@@ -98,6 +99,8 @@ local jump = makeButton("Jump", 70, 25, 20, 15, 2)
 local sprint = makeButton("Sprint", 48, 16, 15, 11, 1)
 local crouch = makeButton("Crouch", 48, 16, 15, 11, 1)
 local spear = makeButton("Spear", 48, 16, 15, 11, 1)
+local lower = makeButton("Lower", 48, 16, 15, 11, 1)
+lower.button.Visible = false
 spear.icon.Parent.Label.Text = "Thrust"
 spear.button.Visible = false
 local spearBadge = Instance.new("Frame")
@@ -149,6 +152,7 @@ local LAYOUT = {
 	Sprint = { right = 67, bottom = 133, d = 58 },
 	Crouch = { right = 124, bottom = 28, d = 54 },
 	Spear = { left = 48, bottom = 245, d = 58 },
+	Lower = { left = 48, bottom = 245, d = 58 },
 }
 local function place()
 	local vp = gui.AbsoluteSize
@@ -172,6 +176,7 @@ local function place()
 	put(sprint)
 	put(crouch)
 	put(spear)
+	put(lower)
 end
 gui.AttributeChanged:Connect(function()
 	place()
@@ -448,6 +453,65 @@ player:GetAttributeChangedSignal("SpearMode"):Connect(function()
 	spear.icon.Image = SPEAR_ICONS[mode]
 	spear.icon.Parent.Label.Text = mode
 end)
+
+local lowerShown = false
+local lowerInput
+local function lowerLook(on)
+	local t = on and 0 or 1
+	TweenService:Create(lower.button, SPEAR_FADE, { BackgroundTransparency = on and 0.5 or 1 }):Play()
+	TweenService:Create(lower.stroke, SPEAR_FADE, { Transparency = on and 0.75 or 1 }):Play()
+	TweenService:Create(lower.icon, SPEAR_FADE, { ImageTransparency = t }):Play()
+	TweenService:Create(lower.icon.Parent.Label, SPEAR_FADE, { TextTransparency = t }):Play()
+end
+local function lowerPress(on)
+	TweenService:Create(lower.fit, PRESS, { Scale = (LAYOUT.Lower.d / lower.base) * (on and 0.95 or 1) }):Play()
+	TweenService:Create(lower.button, PRESS, { BackgroundTransparency = on and 0.46 or 0.5 }):Play()
+end
+local function showLower(on)
+	if lowerShown == on then
+		return
+	end
+	lowerShown = on
+	if on then
+		lower.button.BackgroundTransparency = 1
+		lower.stroke.Transparency = 1
+		lower.icon.ImageTransparency = 1
+		lower.icon.Parent.Label.TextTransparency = 1
+		lower.button.Visible = true
+		lowerLook(true)
+	else
+		if lowerInput then
+			lowerInput = nil
+			lowerPress(false)
+		end
+		player:SetAttribute("GrappleLower", nil)
+		lowerLook(false)
+		task.delay(0.16, function()
+			if not lowerShown then
+				lower.button.Visible = false
+			end
+		end)
+	end
+end
+lower.button.InputBegan:Connect(function(input)
+	if not lowerShown or (input.UserInputType ~= Enum.UserInputType.Touch and input.UserInputType ~= Enum.UserInputType.MouseButton1) then
+		return
+	end
+	lowerInput = input
+	lowerPress(true)
+	player:SetAttribute("GrappleLower", true)
+end)
+UserInputService.InputEnded:Connect(function(input)
+	if input == lowerInput then
+		lowerInput = nil
+		lowerPress(false)
+		player:SetAttribute("GrappleLower", nil)
+	end
+end)
+player:GetAttributeChangedSignal("Grappling"):Connect(function()
+	showLower(player:GetAttribute("Grappling") == true)
+end)
+showLower(player:GetAttribute("Grappling") == true)
 
 local function resetToggles()
 	setState("Sprint", false)

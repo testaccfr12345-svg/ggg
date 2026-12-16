@@ -869,7 +869,7 @@ RunService.Heartbeat:Connect(function(dt)
 				windBack(true) -- (pulled far off - a respawn / a teleport)
 			else
 				local reelIn = reelHeld
-				local letOut = lowerHeld and not reelHeld
+				local letOut = (lowerHeld or player:GetAttribute("GrappleLower") == true) and not reelHeld
 				if reelIn then
 					-- (slack out: wound in fast first - the cable comes up taut, it doesn't jump to it)
 					local taut = dist + 0.5
