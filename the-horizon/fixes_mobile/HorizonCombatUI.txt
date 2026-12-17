@@ -13,9 +13,11 @@ local CONFIG = {
 	SkullSize = 18,
 	Gap = 5.25,
 	Color = Color3.fromRGB(224, 87, 74),
-	OutlineThickness = 1,
-	OutlineTransparency = 0.72,
-	SkullOutlineTransparency = 0.88,
+	SkullShadowIcon = "rbxassetid://139491548724328",
+	SkullShadowScale = 1.297,
+	ShadowDrop = 1,
+	ShadowBlur = 3,
+	ShadowTransparency = 0.55,
 	AboveHotbar = 10,
 	FallbackBottom = 68,
 	Duration = 10,
@@ -71,31 +73,35 @@ local function addLabel(char, x, width)
 	t.ZIndex = 2
 	t.Parent = holder
 	table.insert(parts, { inst = t, prop = "TextTransparency", on = 0 })
-	local stroke = Instance.new("UIStroke")
-	stroke.Color = Color3.new(0, 0, 0)
-	stroke.Thickness = CONFIG.OutlineThickness
-	stroke.Transparency = 1
-	stroke.LineJoinMode = Enum.LineJoinMode.Round
-	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
-	stroke.Parent = t
-	table.insert(parts, { inst = stroke, prop = "Transparency", on = CONFIG.OutlineTransparency })
+	local ok, shadow = pcall(function()
+		local u = Instance.new("UIShadow")
+		u.Mode = Enum.ApplyShadowMode.Text
+		u.Color = Color3.new(0, 0, 0)
+		u.Offset = UDim2.fromOffset(0, CONFIG.ShadowDrop)
+		u.BlurRadius = UDim.new(0, CONFIG.ShadowBlur)
+		u.Transparency = 1
+		u.Parent = t
+		return u
+	end)
+	if ok and shadow then
+		table.insert(parts, { inst = shadow, prop = "Transparency", on = CONFIG.ShadowTransparency })
+	end
 end
-local function addSkull(x, dx, dy)
-	local outline = dx ~= nil
-	local d = CONFIG.OutlineThickness
+local function addSkull(x, shadow)
 	local i = Instance.new("ImageLabel")
-	i.Name = outline and "SkullOutline" or "Skull"
+	i.Name = shadow and "SkullShadow" or "Skull"
 	i.BackgroundTransparency = 1
-	i.Image = CONFIG.SkullIcon
-	i.ImageColor3 = outline and Color3.new(0, 0, 0) or CONFIG.Color
+	i.Image = shadow and CONFIG.SkullShadowIcon or CONFIG.SkullIcon
+	i.ImageColor3 = shadow and Color3.new(0, 0, 0) or CONFIG.Color
 	i.ImageTransparency = 1
 	i.ScaleType = Enum.ScaleType.Fit
+	local size = shadow and CONFIG.SkullSize * CONFIG.SkullShadowScale or CONFIG.SkullSize
 	i.AnchorPoint = Vector2.new(0.5, 0.5)
-	i.Position = UDim2.new(0, x + CONFIG.SkullSize / 2 + (dx or 0) * d, 0.5, (dy or 0) * d)
-	i.Size = UDim2.fromOffset(CONFIG.SkullSize, CONFIG.SkullSize)
-	i.ZIndex = outline and 1 or 2
+	i.Position = UDim2.new(0, x + CONFIG.SkullSize / 2, 0.5, shadow and CONFIG.ShadowDrop or 0)
+	i.Size = UDim2.fromOffset(size, size)
+	i.ZIndex = shadow and 1 or 2
 	i.Parent = holder
-	table.insert(parts, { inst = i, prop = "ImageTransparency", on = outline and CONFIG.SkullOutlineTransparency or 0 })
+	table.insert(parts, { inst = i, prop = "ImageTransparency", on = 0 })
 end
 
 do
@@ -115,10 +121,8 @@ do
 		end
 	end
 	x += CONFIG.Gap
-	for _, o in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { -1, 1 }, { 1, -1 }, { -1, -1 } }) do
-		addSkull(x, o[1], o[2])
-	end
-	addSkull(x)
+	addSkull(x, true)
+	addSkull(x, false)
 	x += CONFIG.SkullSize
 	holder.Size = UDim2.fromOffset(x, math.max(CONFIG.TextSize, CONFIG.SkullSize))
 end
