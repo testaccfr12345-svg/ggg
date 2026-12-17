@@ -1065,9 +1065,9 @@ local GEAR_X, GEAR_Y = 172, 12
 local function placeGear()
 	local x = GEAR_X
 	pcall(function()
-		local free = GuiService.TopbarInset.Min.X - gearGui.AbsolutePosition.X
-		if free > GEAR_X + 20 then
-			x = free
+		local inset = GuiService.TopbarInset
+		if inset.Min.X > 0 and inset.Max.X > inset.Min.X then
+			x = math.floor(inset.Min.X - gearGui.AbsolutePosition.X + 0.5)
 		end
 	end)
 	gear.Position = UDim2.fromOffset(x, GEAR_Y)
