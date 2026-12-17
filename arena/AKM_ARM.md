@@ -24,3 +24,4 @@ The arm from the AKM game (Dec 13). Use this one for fists and guns. Not `view_a
 - Last punch version (realistic jab/cross + sounds + hit reactions): `arena/removed/AKM_Fists_punch.client.lua`
 - Red hurt flash: `arena/removed/HurtFlash.client.lua`
 - Fists now: idle hands only (breathing, bob, sprint, crouch, jump/landing)
+- USP hold = user's v_Pistol viewmodel (ReplicatedStorage.v_Pistol in TheHit): gun + arm CFrames taken from it relative to FakeCamera, scaled by our arm length / theirs (0.575), our arm size kept; then tuned: gun +0.095 up, arms moved in/up/back so the hands cover the grip (GunConfig View.HipCF / RightArmCF / LeftArmCF / LeftShoulderCam). Compare: arena/guns/pistol_hold_compare.png. User likes the ground-hit smoke: add it to the AK later.

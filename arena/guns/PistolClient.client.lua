@@ -548,7 +548,7 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 		end
 	end
 
-	local hip = CFrame.new(V.Hip.Pos) * rad(V.Hip.Rot)
+	local hip = V.HipCF or CFrame.new(V.Hip.Pos) * rad(V.Hip.Rot)
 	local spr = CFrame.new(V.Sprint.Pos) * rad(V.Sprint.Rot)
 	local base = hip:Lerp(spr, S.run)
 	local breathe = math.sin(S.t * 1.7) * 0.008
@@ -597,12 +597,24 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 		dropMag(gunCF * magCF * rel[magPart])
 	end
 
-	local rHand = (gunCF * CFrame.new(V.RightHand * SC)).Position
-	local rShoulder = (cam * CFrame.new(V.RightShoulder)).Position
-	placeArm(armR, rHand, rShoulder, V.RightInset)
-	local gripL = (gunCF * CFrame.new(V.LeftHand * SC)).Position
-	local magGrip = (gunCF * magCF * CFrame.new(V.MagGrip * SC)).Position
-	local lHand = gripL:Lerp(magGrip, left)
-	local lShoulder = (cam * CFrame.new(V.LeftShoulder)).Position
-	placeArm(armL, lHand, lShoulder, V.LeftInset)
+	if V.RightArmCF then
+		armR.CFrame = gunCF * V.RightArmCF
+		local rest = gunCF * V.LeftArmCF
+		if left > 0.001 then
+			local magGrip = (gunCF * magCF * CFrame.new(V.MagGrip * SC)).Position
+			placeArm(armL, magGrip, (cam * CFrame.new(V.LeftShoulderCam)).Position, V.LeftInset)
+			armL.CFrame = rest:Lerp(armL.CFrame, left)
+		else
+			armL.CFrame = rest
+		end
+	else
+		local rHand = (gunCF * CFrame.new(V.RightHand * SC)).Position
+		local rShoulder = (cam * CFrame.new(V.RightShoulder)).Position
+		placeArm(armR, rHand, rShoulder, V.RightInset)
+		local gripL = (gunCF * CFrame.new(V.LeftHand * SC)).Position
+		local magGrip = (gunCF * magCF * CFrame.new(V.MagGrip * SC)).Position
+		local lHand = gripL:Lerp(magGrip, left)
+		local lShoulder = (cam * CFrame.new(V.LeftShoulder)).Position
+		placeArm(armL, lHand, lShoulder, V.LeftInset)
+	end
 end)
