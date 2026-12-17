@@ -303,13 +303,6 @@ local function setState(name, on)
 end
 local holding = {}
 local function press(name, on)
-	if on then
-		for other in pairs(toggles) do
-			if other ~= name then
-				setState(other, false)
-			end
-		end
-	end
 	setState(name, on)
 end
 for name, t in pairs(toggles) do
