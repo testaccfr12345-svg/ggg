@@ -1,24 +1,24 @@
 local V = Vector3.new
 
-local R_POS = V(-0.4, 0.44, 0.22)
-local R_ROT = V(25, 62, -12)
+local R_POS = V(-0.2, 0.2, 0.16)
+local R_ROT = V(14, 46, -10)
 local R_FAR = V(0, -1.5, -0.6)
 
 local function reloadAnim(empty)
-	local events = { { 0.26, "MagDrop" }, { 1.12, "MagIn" } }
+	local events = { { 0.3, "MagDrop" }, { 1.1, "MagIn" } }
 	if empty then
-		table.insert(events, { 1.22, "SlideRelease" })
+		table.insert(events, { 1.2, "SlideRelease" })
 	end
 	return {
 		Time = 1.85,
-		pos = { { 0, V(0, 0, 0) }, { 0.28, R_POS, "out" }, { 0.62, R_POS + V(0.01, -0.012, 0) }, { 1.1, R_POS + V(0.015, -0.02, 0) }, { 1.15, R_POS + V(0.015, 0.02, 0), "out" }, { 1.3, R_POS + V(0.01, -0.01, 0) }, { 1.82, V(0, 0, 0), "smooth" } },
-		ori = { { 0, V(0, 0, 0) }, { 0.28, R_ROT, "out" }, { 0.62, R_ROT + V(-2, 1, 2) }, { 1.1, R_ROT + V(-3, 2, 3) }, { 1.16, R_ROT + V(2, 2, 3), "out" }, { 1.32, R_ROT }, { 1.82, V(0, 0, 0), "smooth" } },
-		rik = { { 0, 0 }, { 0.22, 1 }, { 1.4, 1 }, { 1.8, 0, "smooth" } },
-		away = { { 0, 0 }, { 0.24, 1, "in" }, { 0.5, 1 }, { 0.51, 0 } },
-		left = { { 0.5, 0 }, { 0.51, 1 }, { 1.2, 1 }, { 1.6, 0, "smooth" } },
-		magShow = { { 0, 1 }, { 0.26, 0 }, { 0.5, 1 } },
-		magOut = { { 0.26, 0 }, { 0.27, 0.45 }, { 0.98, 0.45 }, { 1.12, 0, "in" } },
-		magOff = { { 0.26, V(0, 0, 0) }, { 0.27, R_FAR }, { 0.51, R_FAR }, { 0.98, V(0, 0, 0), "out" } },
+		gpos = { { 0, V(0, 0, 0) }, { 0.05, V(0, 0, 0) }, { 0.32, R_POS, "smooth" }, { 0.95, R_POS + V(0.01, -0.01, 0), "smooth" }, { 1.2, R_POS + V(0, 0.008, 0), "smooth" }, { 1.6, V(0, 0, 0), "smooth" } },
+		ori = { { 0, V(0, 0, 0) }, { 0.07, V(0, 0, 0) }, { 0.36, R_ROT, "smooth" }, { 0.95, R_ROT + V(-2, 2, 1), "smooth" }, { 1.22, R_ROT, "smooth" }, { 1.64, V(0, 0, 0), "smooth" } },
+		rik = { { 0, 0 }, { 0.28, 1 }, { 1.4, 1 }, { 1.8, 0 } },
+		away = { { 0, 0 }, { 0.2, 1, "in" }, { 0.5, 1 }, { 0.51, 0 } },
+		left = { { 0.5, 0 }, { 0.51, 1 }, { 1.2, 1 }, { 1.5, 0 } },
+		magShow = { { 0, 1 }, { 0.3, 0 }, { 0.5, 1 } },
+		magOut = { { 0.18, 0 }, { 0.3, 0.35, "in" }, { 0.31, 0.45 }, { 0.9, 0.45 }, { 0.98, 0.42 }, { 1.1, 0, "in" } },
+		magOff = { { 0.3, V(0, 0, 0) }, { 0.31, R_FAR }, { 0.51, R_FAR }, { 0.9, V(0, 0, 0), "out" } },
 		events = events,
 	}
 end
@@ -60,7 +60,7 @@ Guns.USP_Compact = {
 		LeftHand = V(-0.14, -0.27, 0.06),
 		LeftInset = 0.22,
 		LeftAway = V(-0.45, -1.3, 0.35),
-		RightReloadShoulder = V(1.45, -1.05, -0.7),
+		RightReloadShoulder = V(1.2, -1.4, -0.6),
 		RightReloadHand = V(-0.12, -0.12, 0.3),
 		LeftReloadShoulder = V(-0.7, -1.6, -0.7),
 		LeftShoulder = V(-0.95, -1.5, -0.3),

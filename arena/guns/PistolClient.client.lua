@@ -127,9 +127,18 @@ shotSound.Parent = SoundService
 local S = {
 	equipped = false, tool = nil, ammo = G.MagSize, reserve = G.Reserve, last = 0, heat = 0,
 	anim = nil, animT = 0, events = {}, reloading = false, slide = 0, slideLock = false, slideAt = -1,
-	rp = { p = Vector3.zero, v = Vector3.zero }, rr = { p = Vector3.zero, v = Vector3.zero }, vk = { p = Vector3.zero, v = Vector3.zero },
+	rp = { p = Vector3.zero, v = Vector3.zero }, gp = { p = Vector3.zero, v = Vector3.zero }, go = { p = Vector3.zero, v = Vector3.zero }, rr = { p = Vector3.zero, v = Vector3.zero }, vk = { p = Vector3.zero, v = Vector3.zero },
 	t = 0, bob = 0, bobA = 0, run = 0, crouch = 0, swX = 0, swY = 0, sX = 0, sY = 0, lastCam = nil, held = false, tap = false,
 }
+
+local function chase(sp, target, w, zeta, dt)
+	local n = math.max(1, math.ceil(dt * 240))
+	local h = dt / n
+	for _ = 1, n do
+		sp.v += ((target - sp.p) * (w * w) - sp.v * (2 * zeta * w)) * h
+		sp.p += sp.v * h
+	end
+end
 
 local function spring(sp, k, damp, dt)
 	local n = math.max(1, math.ceil(dt * 240))
@@ -198,7 +207,7 @@ local function play(name, onDone)
 	end
 end
 
-local function dropMag(at)
+local function dropMag(at, dir)
 	if not magPart then
 		return
 	end
@@ -207,7 +216,7 @@ local function dropMag(at)
 	m.CanCollide = true
 	m.CFrame = at
 	m.Parent = workspace
-	m.AssemblyLinearVelocity = camera.CFrame.UpVector * -2
+	m.AssemblyLinearVelocity = dir and dir.Unit * 4 or camera.CFrame.UpVector * -2
 	Debris:AddItem(m, 6)
 end
 
@@ -217,6 +226,8 @@ local function onEvent(name)
 		S.ammo += take
 		S.reserve -= take
 		refreshAmmo()
+		S.gp.v += Vector3.new(0, 0.4, 0.05)
+		S.go.v += Vector3.new(-45, 5, 10)
 	elseif name == "MagDrop" then
 		S.dropMag = true
 	elseif name == "SlideRelease" then
@@ -422,6 +433,7 @@ local function equip(on, tool)
 	if touchGui then
 		touchGui.Enabled = on
 	end
+	S.gp.p, S.gp.v, S.go.p, S.go.v = Vector3.zero, Vector3.zero, Vector3.zero, Vector3.zero
 	if on then
 		folder.Parent = camera
 		S.reloading = false
@@ -523,7 +535,7 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 	S.sX += (S.swX - S.sX) * math.min(1, dt * 10)
 	S.sY += (S.swY - S.sY) * math.min(1, dt * 10)
 
-	local animPos, animRot, left, magOut, magOff, magShow, away, rik, animOri = Vector3.zero, Vector3.zero, 0, 0, Vector3.zero, 1, 0, 0, Vector3.zero
+	local animPos, animRot, left, magOut, magOff, magShow, away, rik, gTarget, oTarget = Vector3.zero, Vector3.zero, 0, 0, Vector3.zero, 1, 0, 0, Vector3.zero, Vector3.zero
 	if S.anim then
 		S.animT += dt
 		local a, t = S.anim, S.animT
@@ -535,7 +547,8 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 		magShow = sample(a.magShow, t, 1)
 		away = sample(a.away, t, 0)
 		rik = sample(a.rik, t, 0)
-		animOri = sample(a.ori, t, Vector3.zero)
+		gTarget = sample(a.gpos, t, Vector3.zero)
+		oTarget = sample(a.ori, t, Vector3.zero)
 		for i = #S.events, 1, -1 do
 			if t >= S.events[i][1] then
 				onEvent(S.events[i][2])
@@ -551,6 +564,10 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 		end
 	end
 
+	chase(S.gp, gTarget, 16, 0.62, dt)
+	chase(S.go, oTarget, 13, 0.55, dt)
+	local animOri = S.go.p
+	animPos += S.gp.p
 	local hip = V.HipCF or CFrame.new(V.Hip.Pos) * rad(V.Hip.Rot)
 	local spr = CFrame.new(V.Sprint.Pos) * rad(V.Sprint.Rot)
 	local base = hip:Lerp(spr, S.run)
@@ -597,7 +614,7 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 
 	if S.dropMag then
 		S.dropMag = nil
-		dropMag(gunCF * magCF * rel[magPart])
+		dropMag(gunCF * magCF * rel[magPart], (gunCF * magCF):VectorToWorldSpace(V.MagAxis))
 	end
 
 	if V.RightArmCF then
