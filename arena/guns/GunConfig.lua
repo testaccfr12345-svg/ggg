@@ -78,4 +78,13 @@ Guns.USP_Compact = {
 	},
 }
 
+Guns.AKM = {
+	Name = "AKM",
+	Model = "AKM",
+	Damage = 30,
+	HeadDamage = 90,
+	Range = 1000,
+	FireGap = 0.1,
+}
+
 return Guns

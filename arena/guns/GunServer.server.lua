@@ -7,10 +7,16 @@ if not remote then
 	remote.Name = "GunRemote"
 	remote.Parent = ReplicatedStorage
 end
-local G = Guns.USP_Compact
+local BY_TOOL = { ["USP Compact"] = Guns.USP_Compact, AKM = Guns.AKM }
 local last = {}
 remote.OnServerEvent:Connect(function(player, kind, model, head, from, to)
 	if kind ~= "hit" or typeof(model) ~= "Instance" or not model:IsA("Model") then
+		return
+	end
+	local char = player.Character
+	local tool = char and char:FindFirstChildOfClass("Tool")
+	local G = tool and BY_TOOL[tool.Name]
+	if not G then
 		return
 	end
 	local now = os.clock()
@@ -18,7 +24,6 @@ remote.OnServerEvent:Connect(function(player, kind, model, head, from, to)
 		return
 	end
 	last[player] = now
-	local char = player.Character
 	local root = char and char:FindFirstChild("HumanoidRootPart")
 	local hum = model:FindFirstChildOfClass("Humanoid")
 	if not root or not hum or hum.Health <= 0 or model == char then

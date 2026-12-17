@@ -3,19 +3,20 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local player = Players.LocalPlayer
 local V = require(ReplicatedStorage:WaitForChild("GunConfig")).USP_Compact.View
 
-local KEYS = { "HipCF", "RightArmCF", "LeftArmCF" }
-local TITLES = { "GUN", "RIGHT ARM", "LEFT ARM" }
+local TITLES = { "ALL", "GUN ONLY", "RIGHT ARM", "LEFT ARM" }
 local NAMES = { "X", "Y", "Z", "RX", "RY", "RZ" }
-local base, vals = {}, {}
-for i, k in ipairs(KEYS) do
-	base[i] = V[k]
+local baseHip, baseR, baseL = V.HipCF, V.RightArmCF, V.LeftArmCF
+local vals = {}
+for i = 1, #TITLES do
 	vals[i] = { 0, 0, 0, 0, 0, 0 }
 end
 local sel, fine = 1, false
 
-local function build(i)
-	local v, b = vals[i], base[i]
-	return CFrame.new(b.Position + Vector3.new(v[1], v[2], v[3])) * CFrame.Angles(math.rad(v[4]), math.rad(v[5]), math.rad(v[6])) * b.Rotation
+local function ang(v)
+	return CFrame.Angles(math.rad(v[4]), math.rad(v[5]), math.rad(v[6]))
+end
+local function build(v, b)
+	return CFrame.new(b.Position + Vector3.new(v[1], v[2], v[3])) * ang(v) * b.Rotation
 end
 local function fmt(cf)
 	local t = { cf:GetComponents() }
@@ -23,6 +24,14 @@ local function fmt(cf)
 		t[j] = string.format("%.4f", n)
 	end
 	return "CFrame.new(" .. table.concat(t, ", ") .. ")"
+end
+local function solve()
+	local a, p = vals[1], baseHip.Position
+	local T = CFrame.new(p + Vector3.new(a[1], a[2], a[3])) * ang(a) * CFrame.new(-p)
+	local gun = build(vals[2], baseHip)
+	V.HipCF = T * gun
+	V.RightArmCF = gun:Inverse() * baseHip * build(vals[3], baseR)
+	V.LeftArmCF = gun:Inverse() * baseHip * build(vals[4], baseL)
 end
 
 local gui = Instance.new("ScreenGui")
@@ -81,18 +90,18 @@ local function refresh()
 		labels[i].Text = n .. " " .. (i <= 3 and string.format("%.2f", v[i]) or string.format("%d", v[i]))
 	end
 	local lines = {}
-	for i, k in ipairs(KEYS) do
+	for _, k in ipairs({ "HipCF", "RightArmCF", "LeftArmCF" }) do
 		table.insert(lines, k .. " = " .. fmt(V[k]) .. ",")
 	end
 	copyBox.Text = table.concat(lines, "\n")
 end
 local function apply()
-	V[KEYS[sel]] = build(sel)
+	solve()
 	refresh()
 end
 
 btn("<", 6, 6, 36, frame, function()
-	sel = (sel - 2) % 3 + 1
+	sel = (sel - 2) % #TITLES + 1
 	refresh()
 end)
 title = Instance.new("TextLabel")
@@ -104,7 +113,7 @@ title.TextSize = 15
 title.TextColor3 = Color3.fromRGB(233, 185, 73)
 title.Parent = frame
 btn(">", 170, 6, 36, frame, function()
-	sel = sel % 3 + 1
+	sel = sel % #TITLES + 1
 	refresh()
 end)
 
