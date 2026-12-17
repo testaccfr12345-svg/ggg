@@ -1,7 +1,7 @@
 local V = Vector3.new
 
-local R_POS = V(-0.2, 0.2, 0.16)
-local R_ROT = V(14, 46, -10)
+local R_POS = V(-0.02, 0.02, 0.03)
+local R_ROT = V(40, 42, -4)
 local R_FAR = V(0, -1.5, -0.6)
 
 local function reloadAnim(empty)
@@ -11,9 +11,8 @@ local function reloadAnim(empty)
 	end
 	return {
 		Time = 1.85,
-		gpos = { { 0, V(0, 0, 0) }, { 0.05, V(0, 0, 0) }, { 0.32, R_POS, "smooth" }, { 0.95, R_POS + V(0.01, -0.01, 0), "smooth" }, { 1.2, R_POS + V(0, 0.008, 0), "smooth" }, { 1.6, V(0, 0, 0), "smooth" } },
+		gpos = { { 0, V(0, 0, 0) }, { 0.05, V(0, 0, 0) }, { 0.32, R_POS, "smooth" }, { 0.95, R_POS + V(0.004, -0.004, 0), "smooth" }, { 1.2, R_POS + V(0, 0.004, 0), "smooth" }, { 1.6, V(0, 0, 0), "smooth" } },
 		ori = { { 0, V(0, 0, 0) }, { 0.07, V(0, 0, 0) }, { 0.36, R_ROT, "smooth" }, { 0.95, R_ROT + V(-2, 2, 1), "smooth" }, { 1.22, R_ROT, "smooth" }, { 1.64, V(0, 0, 0), "smooth" } },
-		rik = { { 0, 0 }, { 0.28, 1 }, { 1.4, 1 }, { 1.8, 0 } },
 		away = { { 0, 0 }, { 0.2, 1, "in" }, { 0.5, 1 }, { 0.51, 0 } },
 		left = { { 0.5, 0 }, { 0.51, 1 }, { 1.2, 1 }, { 1.5, 0 } },
 		magShow = { { 0, 1 }, { 0.3, 0 }, { 0.5, 1 } },

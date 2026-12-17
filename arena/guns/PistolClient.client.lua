@@ -567,6 +567,9 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 	chase(S.gp, gTarget, 16, 0.62, dt)
 	chase(S.go, oTarget, 13, 0.55, dt)
 	local animOri = S.go.p
+	local rc = V.RightArmCF or CFrame.new()
+	local pe1, pe2 = rc.Position + rc.UpVector * (LEN / 2), rc.Position - rc.UpVector * (LEN / 2)
+	local pivot = pe1.Magnitude < pe2.Magnitude and pe1 or pe2
 	animPos += S.gp.p
 	local hip = V.HipCF or CFrame.new(V.Hip.Pos) * rad(V.Hip.Rot)
 	local spr = CFrame.new(V.Sprint.Pos) * rad(V.Sprint.Rot)
@@ -575,7 +578,9 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 	local a = S.bobA
 	local bob = Vector3.new(math.sin(S.bob) * 0.022 * a - S.sX, -math.abs(math.cos(S.bob)) * 0.026 * a + breathe + S.sY - 0.05 * S.crouch, 0)
 	local rp, rr = S.rp.p, S.rr.p
-	local gunCF = cam * CFrame.new(bob) * base * CFrame.new(rp * Vector3.new(0, 1, 1)) * CFrame.Angles(math.rad(rr.X), math.rad(rr.Y), math.rad(rr.Z)) * CFrame.new(animPos) * rad(animRot) * CFrame.fromOrientation(math.rad(animOri.X), math.rad(animOri.Y), math.rad(animOri.Z))
+	local gunCF = cam * CFrame.new(bob) * base * CFrame.new(rp * Vector3.new(0, 1, 1)) * CFrame.Angles(math.rad(rr.X), math.rad(rr.Y), math.rad(rr.Z)) * CFrame.new(animPos) * rad(animRot)
+	local handCF = gunCF
+	gunCF = gunCF * CFrame.new(pivot) * CFrame.fromOrientation(math.rad(animOri.X), math.rad(animOri.Y), math.rad(animOri.Z)) * CFrame.new(-pivot)
 
 	local now = os.clock()
 	local back
@@ -618,7 +623,7 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 	end
 
 	if V.RightArmCF then
-		armR.CFrame = gunCF * V.RightArmCF
+		armR.CFrame = handCF * V.RightArmCF
 		if rik > 0.001 then
 			local rc = V.RightArmCF
 			local e1, e2 = rc.Position + rc.UpVector * (LEN / 2), rc.Position - rc.UpVector * (LEN / 2)
