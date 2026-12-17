@@ -7,15 +7,15 @@ local R_FAR = V(0, -1.5, -0.6)
 local function reloadAnim(empty)
 	local events = { { 0.2, "MagRelease" }, { 0.28, "MagDrop" }, { 0.84, "MagIn" } }
 	if empty then
-		table.insert(events, { 0.96, "SlideRelease" })
+		table.insert(events, { 0.9, "SlideRelease" })
 	end
 	return {
-		Time = 1.45,
-		gpos = { { 0, V(0, 0, 0) }, { 0.04, V(0.004, -0.008, 0.004) }, { 0.24, R_POS, "smooth" }, { 0.7, R_POS + V(0.004, -0.006, 0), "smooth" }, { 0.86, R_POS + V(0, 0.004, 0), "smooth" }, { 0.92, R_POS, "smooth" }, { 1.28, V(0, 0, 0), "smooth" } },
-		ori = { { 0, V(0, 0, 0) }, { 0.04, V(-2, -2, 2) }, { 0.26, R_ROT, "smooth" }, { 0.7, R_ROT + V(-2, 2, 1), "smooth" }, { 0.86, R_ROT + V(1, 1, 1), "smooth" }, { 0.94, R_ROT, "smooth" }, { 1.32, V(0, 0, 0), "smooth" } },
-		pose = { { 0, 0 }, { 0.04, 0 }, { 0.26, 1 }, { 0.94, 1 }, { 1.34, 0 } },
+		Time = 1.3,
+		gpos = { { 0, V(0, 0, 0) }, { 0.04, V(0.004, -0.008, 0.004) }, { 0.24, R_POS, "smooth" }, { 0.7, R_POS + V(0.004, -0.006, 0), "smooth" }, { 0.84, R_POS + V(0, 0.004, 0), "smooth" }, { 0.88, R_POS, "smooth" }, { 1.16, V(0, 0, 0), "smooth" } },
+		ori = { { 0, V(0, 0, 0) }, { 0.04, V(-2, -2, 2) }, { 0.26, R_ROT, "smooth" }, { 0.7, R_ROT + V(-2, 2, 1), "smooth" }, { 0.84, R_ROT + V(1, 1, 1), "smooth" }, { 0.9, R_ROT, "smooth" }, { 1.2, V(0, 0, 0), "smooth" } },
+		pose = { { 0, 0 }, { 0.04, 0 }, { 0.26, 1 }, { 0.9, 1 }, { 1.22, 0 } },
 		away = { { 0, 0 }, { 0.16, 1, "in" }, { 0.38, 1 }, { 0.39, 0 } },
-		left = { { 0.38, 0 }, { 0.39, 1 }, { 0.9, 1 }, { 1.12, 0 } },
+		left = { { 0.38, 0 }, { 0.39, 1 }, { 0.86, 1 }, { 1.06, 0 } },
 		magShow = { { 0, 1 }, { 0.28, 0 }, { 0.38, 1 } },
 		magOut = { { 0.2, 0 }, { 0.28, 0.35, "in" }, { 0.29, 0.45 }, { 0.68, 0.45 }, { 0.76, 0.4 }, { 0.84, 0, "in" } },
 		magOff = { { 0.28, V(0, 0, 0) }, { 0.29, R_FAR }, { 0.39, R_FAR }, { 0.68, V(0, 0, 0), "out" } },

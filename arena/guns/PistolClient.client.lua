@@ -226,15 +226,15 @@ local function onEvent(name)
 		S.ammo += take
 		S.reserve -= take
 		refreshAmmo()
-		S.gp.v += Vector3.new(0, 0.4, 0.05)
-		S.go.v += Vector3.new(-45, 5, 10)
+		S.gp.v += Vector3.new(0, 0.32, 0.04)
+		S.go.v += Vector3.new(-36, 4, 8)
 	elseif name == "MagDrop" then
 		S.dropMag = true
 	elseif name == "MagRelease" then
 		S.go.v += Vector3.new(10, 0, -12)
 	elseif name == "SlideRelease" then
-		S.gp.v += Vector3.new(0, 0.12, 0.25)
-		S.go.v += Vector3.new(30, 0, 6)
+		S.gp.v += Vector3.new(0, 0.1, 0.2)
+		S.go.v += Vector3.new(24, 0, 5)
 		S.slideLock = false
 		S.slideAt = os.clock() - G.SlideTime.Back
 	end
@@ -569,8 +569,8 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 		end
 	end
 
-	chase(S.gp, gTarget, 19, 0.6, dt)
-	chase(S.go, oTarget, 16, 0.55, dt)
+	chase(S.gp, gTarget, 21, 0.85, dt)
+	chase(S.go, oTarget, 18, 0.82, dt)
 	chase(S.pw, pTarget, 16, 1, dt)
 	local animOri = S.go.p
 	local rc = V.RightArmCF or CFrame.new()
