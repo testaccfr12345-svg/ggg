@@ -289,7 +289,7 @@ newMag.CastShadow = false
 newMag.LocalTransparencyModifier = 1
 newMag.Parent = vm
 
-local GP, GR = V3(-0.04, 0.03, 0.05), V3(5, 6, -16)
+local GP, GR = V3(-0.1, 0.16, 0.02), V3(8, 6, -20)
 local POUCH = V3(0.15, -1.4, 0.6)
 local AKR = {
 	Time = 1.6,
@@ -297,11 +297,11 @@ local AKR = {
 	grot = { { 0, V3() }, { 0.05, V3(-1, 0, 1) }, { 0.32, GR }, { 0.52, GR + V3(-1, 1, 0) }, { 0.62, GR + V3(1, 0, -1), "out" }, { 0.9, GR + V3(-2, 1, 1) }, { 1.08, GR + V3(0, 1, 0), "out" }, { 1.5, V3() } },
 	away = { { 0, 0 }, { 0.06, 0 }, { 0.24, 1, "in" }, { 0.3, 1 }, { 0.31, 0 } },
 	hold = { { 0.3, 0 }, { 0.31, 1 }, { 1.12, 1 }, { 1.4, 0 } },
-	nmAng = { { 0.31, 10 }, { 0.52, 30, "out" }, { 0.6, 28, "in" }, { 0.86, 24 }, { 0.95, 24 }, { 1.08, 0, "in" } },
-	nmOff = { { 0.31, V3(0, -1.1, 0.45) }, { 0.52, V3(0, -0.32, 0.12), "out" }, { 0.6, V3(0, -0.2, -0.02), "in" }, { 0.86, V3(0, -0.07, -0.02) }, { 0.95, V3(), "out" } },
+	nmAng = { { 0.31, 0 }, { 0.52, -8, "out" }, { 0.6, -4, "in" }, { 0.86, 22 }, { 0.95, 22 }, { 1.08, 0, "in" } },
+	nmOff = { { 0.31, V3(0, -1.0, 0.5) }, { 0.52, V3(0, -0.18, 0.3), "out" }, { 0.6, V3(0, -0.14, 0.12), "in" }, { 0.86, V3(0, -0.08, -0.02) }, { 0.95, V3(), "out" } },
 	newShow = { { 0.3, 0 }, { 0.31, 1 }, { 1.08, 1 }, { 1.081, 0 } },
-	omAng = { { 0.52, 0 }, { 0.6, 22, "in" } },
-	omOff = { { 0.52, V3() }, { 0.6, V3(0, -0.06, -0.03), "in" } },
+	omAng = { { 0.52, 0 }, { 0.6, 25, "in" } },
+	omOff = { { 0.52, V3() }, { 0.6, V3(0, -0.05, -0.05), "in" } },
 	oldShow = { { 0, 1 }, { 0.6, 1 }, { 0.601, 0 }, { 1.08, 0 }, { 1.081, 1 } },
 	events = { { 0.6, "MagOut" }, { 1.08, "MagIn" } },
 }
@@ -636,7 +636,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	end
 	chase(S.gp, tg, 18, 0.82, dt)
 	chase(S.go, to, 16, 0.8, dt)
-	local W = TILT * HOLD * CFrame.new(S.gp.p) * CFrame.Angles(math.rad(S.go.p.X), math.rad(S.go.p.Y), math.rad(S.go.p.Z))
+	local W = TILT * HOLD * CFrame.new(S.gp.p) * PIVOT * CFrame.Angles(math.rad(S.go.p.X), math.rad(S.go.p.Y), math.rad(S.go.p.Z)) * PIVOT:Inverse()
 	if #S.th > 0 then
 		local tp, tr = V3(), V3()
 		local nowT = os.clock()
