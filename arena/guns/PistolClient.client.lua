@@ -230,10 +230,13 @@ local function onEvent(name)
 		S.go.v += Vector3.new(-45, 5, 10)
 	elseif name == "MagDrop" then
 		S.dropMag = true
+	elseif name == "MagRelease" then
+		S.go.v += Vector3.new(10, 0, -12)
 	elseif name == "SlideRelease" then
+		S.gp.v += Vector3.new(0, 0.12, 0.25)
+		S.go.v += Vector3.new(30, 0, 6)
 		S.slideLock = false
-		S.slideAt = os.clock()
-		S.slideKick = true
+		S.slideAt = os.clock() - G.SlideTime.Back
 	end
 end
 
@@ -564,18 +567,8 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 		end
 	end
 
-	if not S.anim and player:GetAttribute("ReloadTune") then
-		local ta, tt = G.Anims.ReloadTactical, 0.6
-		left = sample(ta.left, tt, 0)
-		magOut = sample(ta.magOut, tt, 0)
-		magOff = sample(ta.magOff, tt, Vector3.zero)
-		magShow = sample(ta.magShow, tt, 1)
-		away = sample(ta.away, tt, 0)
-		gTarget = ta.gpos[3][2]
-		oTarget = ta.ori[3][2]
-	end
-	chase(S.gp, gTarget, 16, 0.62, dt)
-	chase(S.go, oTarget, 13, 0.55, dt)
+	chase(S.gp, gTarget, 19, 0.6, dt)
+	chase(S.go, oTarget, 16, 0.55, dt)
 	local animOri = S.go.p
 	local rc = V.RightArmCF or CFrame.new()
 	local pe1, pe2 = rc.Position + rc.UpVector * (LEN / 2), rc.Position - rc.UpVector * (LEN / 2)

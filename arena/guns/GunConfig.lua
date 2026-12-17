@@ -5,23 +5,24 @@ local R_ROT = V(40, 42, -4)
 local R_FAR = V(0, -1.5, -0.6)
 
 local function reloadAnim(empty)
-	local events = { { 0.3, "MagDrop" }, { 1.1, "MagIn" } }
+	local events = { { 0.2, "MagRelease" }, { 0.28, "MagDrop" }, { 0.84, "MagIn" } }
 	if empty then
-		table.insert(events, { 1.2, "SlideRelease" })
+		table.insert(events, { 0.96, "SlideRelease" })
 	end
 	return {
-		Time = 1.85,
-		gpos = { { 0, V(0, 0, 0) }, { 0.05, V(0, 0, 0) }, { 0.32, R_POS, "smooth" }, { 0.95, R_POS + V(0.004, -0.004, 0), "smooth" }, { 1.2, R_POS + V(0, 0.004, 0), "smooth" }, { 1.6, V(0, 0, 0), "smooth" } },
-		ori = { { 0, V(0, 0, 0) }, { 0.07, V(0, 0, 0) }, { 0.36, R_ROT, "smooth" }, { 0.95, R_ROT + V(-2, 2, 1), "smooth" }, { 1.22, R_ROT, "smooth" }, { 1.64, V(0, 0, 0), "smooth" } },
-		away = { { 0, 0 }, { 0.2, 1, "in" }, { 0.5, 1 }, { 0.51, 0 } },
-		left = { { 0.5, 0 }, { 0.51, 1 }, { 1.2, 1 }, { 1.5, 0 } },
-		magShow = { { 0, 1 }, { 0.3, 0 }, { 0.5, 1 } },
-		magOut = { { 0.18, 0 }, { 0.3, 0.35, "in" }, { 0.31, 0.45 }, { 0.9, 0.45 }, { 0.98, 0.42 }, { 1.1, 0, "in" } },
-		magOff = { { 0.3, V(0, 0, 0) }, { 0.31, R_FAR }, { 0.51, R_FAR }, { 0.9, V(0, 0, 0), "out" } },
-		GunOnlyPos = V(0, 0, 0),
-		GunOnlyRot = V(0, 0, 0),
-		RightArmPos = V(0, 0, 0),
-		RightArmRot = V(0, 0, 0),
+		Time = 1.45,
+		gpos = { { 0, V(0, 0, 0) }, { 0.04, V(0.004, -0.008, 0.004) }, { 0.24, R_POS, "smooth" }, { 0.7, R_POS + V(0.004, -0.006, 0), "smooth" }, { 0.86, R_POS + V(0, 0.004, 0), "smooth" }, { 0.92, R_POS, "smooth" }, { 1.28, V(0, 0, 0), "smooth" } },
+		ori = { { 0, V(0, 0, 0) }, { 0.04, V(-2, -2, 2) }, { 0.26, R_ROT, "smooth" }, { 0.7, R_ROT + V(-2, 2, 1), "smooth" }, { 0.86, R_ROT + V(1, 1, 1), "smooth" }, { 0.94, R_ROT, "smooth" }, { 1.32, V(0, 0, 0), "smooth" } },
+		away = { { 0, 0 }, { 0.16, 1, "in" }, { 0.38, 1 }, { 0.39, 0 } },
+		left = { { 0.38, 0 }, { 0.39, 1 }, { 0.9, 1 }, { 1.12, 0 } },
+		magShow = { { 0, 1 }, { 0.28, 0 }, { 0.38, 1 } },
+		magOut = { { 0.2, 0 }, { 0.28, 0.35, "in" }, { 0.29, 0.45 }, { 0.68, 0.45 }, { 0.76, 0.4 }, { 0.84, 0, "in" } },
+		magOff = { { 0.28, V(0, 0, 0) }, { 0.29, R_FAR }, { 0.39, R_FAR }, { 0.68, V(0, 0, 0), "out" } },
+		events = events,
+		GunOnlyPos = V(-0.05, 0.04, 0),
+		GunOnlyRot = V(-25, -16, 0),
+		RightArmPos = V(0.07, -0.06, 0),
+		RightArmRot = V(0, 15, -20),
 		events = events,
 	}
 end
