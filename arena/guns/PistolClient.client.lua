@@ -564,6 +564,16 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 		end
 	end
 
+	if not S.anim and player:GetAttribute("ReloadTune") then
+		local ta, tt = G.Anims.ReloadTactical, 0.6
+		left = sample(ta.left, tt, 0)
+		magOut = sample(ta.magOut, tt, 0)
+		magOff = sample(ta.magOff, tt, Vector3.zero)
+		magShow = sample(ta.magShow, tt, 1)
+		away = sample(ta.away, tt, 0)
+		gTarget = ta.gpos[3][2]
+		oTarget = ta.ori[3][2]
+	end
 	chase(S.gp, gTarget, 16, 0.62, dt)
 	chase(S.go, oTarget, 13, 0.55, dt)
 	local animOri = S.go.p
