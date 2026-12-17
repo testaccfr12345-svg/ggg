@@ -2437,6 +2437,7 @@ openEditor = function()
 	edit.snapshot = readLayout()
 	edit.sel = "Jump"
 	edit.page = "Buttons"
+	edit.preview(false)
 	edit.collapsed = false
 	paintCollapse()
 	edApply(1)

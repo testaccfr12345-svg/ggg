@@ -236,6 +236,10 @@ local function measure(s, settings, scale, maxWidth)
     local boxWidth = settings.BoxWidth or settings.BoxHeight
     local actionLineHeight = math.max(25, settings.ActionTextSize + 5)
     local hintWidth = math.round(boxWidth * scale)
+    if s.tap.Visible then
+        local tapWidth = TextService:GetTextSize(s.tap.Text, math.max(1, math.round(settings.HintTextSize * scale)), s.tap.Font, Vector2.new(1000, 1000)).X
+        hintWidth = math.max(hintWidth, math.ceil(tapWidth + 8 * scale))
+    end
     local hintHeight = math.round(settings.BoxHeight * scale)
     local actionHeight = math.round(actionLineHeight * scale)
     local actionTop = hintHeight + math.round(settings.Gap * scale)
@@ -478,11 +482,13 @@ local function lookedPrompt()
     local wall = (hit and hit.Distance or LOOK_RANGE) + LOOK_PAD
     local near, nearT = nil, nil
     local best, bestDot = nil, LOOK_COS
-    for i = #shownPrompts, 1, -1 do
-        local p = shownPrompts[i]
+    for _, p in ipairs(shownPrompts) do
         if p:GetAttribute("AlwaysLook") == true then
             return p
         end
+    end
+    for i = #shownPrompts, 1, -1 do
+        local p = shownPrompts[i]
         local pos, owner = promptPosition(p)
         if owner and hitPart and not owner:IsA("Terrain") then
             local model = owner:IsA("Model") and owner or owner.Parent
@@ -575,7 +581,7 @@ local function showTop()
     setSlot(slots[1], top)
     setSlot(slots[2], second)
     layout()
-    Players.LocalPlayer:SetAttribute("PromptAim", isTouch and top ~= nil)
+    Players.LocalPlayer:SetAttribute("PromptAim", isTouch and top ~= nil and gui.Enabled)
     refreshToolBlock()
 end
 
@@ -720,7 +726,7 @@ local function beginTouch(input)
         end
         worldTouch = nil
     end
-    local usePrompt = slots[1].current ~= nil and slots[1].prompt.Visible and not holdInput
+    local usePrompt = slots[1].current ~= nil and slots[1].prompt.Visible and gui.Enabled and not holdInput
     local touch = { input = input, start = input.Position, time = os.clock(), prompt = usePrompt, began = false, tool = nil }
     worldTouch = touch
     if usePrompt then

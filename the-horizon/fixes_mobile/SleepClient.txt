@@ -392,8 +392,8 @@ local function leave()
 end
 
 getUp.Activated:Connect(leave)
-UserInputService.InputBegan:Connect(function(input)
-	if me.character and me.phase == "lie" and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) then
+UserInputService.InputBegan:Connect(function(input, processed)
+	if not processed and me.character and me.phase == "lie" and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) then
 		me.wantLeave = true
 	end
 end)
@@ -543,7 +543,7 @@ RunService:BindToRenderStep("SleepCutscene", Enum.RenderPriority.Camera.Value + 
 	local fade = math.min(1, dt * 5)
 	title.TextTransparency += ((showText and 0 or 1) - title.TextTransparency) * fade
 	sub.TextTransparency += ((showText and 0.3 or 1) - sub.TextTransparency) * fade
-	local showButton = showText and not skipAt
+	local showButton = showText and not skipAt and need > 1
 	getUp.Visible = getUp.BackgroundTransparency < 0.99 or showButton
 	getUp.BackgroundTransparency += ((showButton and 0 or 1) - getUp.BackgroundTransparency) * fade
 	getUp.TextTransparency = getUp.BackgroundTransparency

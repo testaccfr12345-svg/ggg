@@ -134,7 +134,7 @@ local function signalLevel(ms)
 end
 fpsGui.Parent = playerGui
 
-local HIDE = { guards = {}, wanted = {}, forced = {}, list = {
+local HIDE = { guards = setmetatable({}, { __mode = "k" }), wanted = setmetatable({}, { __mode = "k" }), forced = setmetatable({}, { __mode = "k" }), list = {
 	HorizonInventoryUI = true, HorizonInventoryMotion = true, HorizonMobileButtons = true, HorizonTraitButtons = true,
 	HorizonBuildButtons = true, HorizonBuildPrompt = true, HorizonBuildPieceMenu = true, HorizonRaftUI = true,
 	HorizonRaftButtons = true, HorizonStaminaUI = true, HorizonBreathUI = true, HorizonCombatUI = true,
@@ -193,7 +193,7 @@ local function refreshHud()
 	end
 	for name, extra in pairs(HUD) do
 		local gui = playerGui:FindFirstChild(name)
-		if gui and gui:IsA("ScreenGui") then
+		if gui and gui:IsA("ScreenGui") and not (name == "HorizonPlayerList" and player:GetAttribute("HudEditing") == true) then
 			local on = not hidden
 			if extra == "feed" then
 				on = on and Settings.get("feed") ~= false

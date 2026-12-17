@@ -748,8 +748,8 @@ task.spawn(function()
 	local function placeTraits()
 		local k = stageScale.Scale > 0 and stageScale.Scale or 1
 		local count = 0
-		for _ in pairs(buttons) do
-			count += 1
+		for _, B in pairs(buttons) do
+			count = math.max(count, B.index)
 		end
 		for _, B in pairs(buttons) do
 			local name = "Gene" .. B.index
@@ -770,7 +770,15 @@ task.spawn(function()
 			B.button:Destroy()
 			buttons[k] = nil
 		end
-		list = TraitHooks.GetTraits()
+		local seen = {}
+		local unique = {}
+		for _, key in ipairs(TraitHooks.GetTraits()) do
+			if not seen[key] then
+				seen[key] = true
+				table.insert(unique, key)
+			end
+		end
+		list = unique
 		for i, key in ipairs(list) do
 			local B = makeButton(key, i)
 			if B then

@@ -137,7 +137,9 @@ local function load(player)
 		p.settings.layout = {}
 		p.dirty = true
 	end
-	p.settings.hidehud = false
+	if type(p.settings.values) == "table" then
+		p.settings.values.hidehud = false
+	end
 	p.loaded = true
 	remote:FireClient(player, "load", p.settings)
 end

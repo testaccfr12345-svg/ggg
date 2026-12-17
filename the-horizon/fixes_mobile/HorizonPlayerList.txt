@@ -200,6 +200,8 @@ local divider = new("Frame", { Name = "Divider", LayoutOrder = 2, Size = UDim2.n
 new("Frame", { Name = "Line", Position = UDim2.fromOffset(2, 6), Size = UDim2.new(1, -4, 0, 1), BackgroundColor3 = CONFIG.Cream, BackgroundTransparency = 1, BorderSizePixel = 0 }, divider)
 local rowsHolder = new("ScrollingFrame", { Name = "Rows", LayoutOrder = 3, Size = UDim2.new(1, 0, 0, 0), CanvasSize = UDim2.new(0, 0, 0, 0), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = 3, ScrollBarImageColor3 = CONFIG.Cream, ScrollBarImageTransparency = 0.6, BackgroundTransparency = 1, BorderSizePixel = 0, ElasticBehavior = Enum.ElasticBehavior.Never }, drop)
 local rowsLayout = new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder }, rowsHolder)
+rowsHolder:SetAttribute("BaseScrollBarImageTransparency", 0.6)
+rowsHolder.ScrollBarImageTransparency = 1
 
 local state = { Open = false, Rows = {}, Fakes = {}, Headshots = {}, Token = 0 }
 function state.fitRows()
@@ -217,6 +219,7 @@ local FADE_PROPS = {
 	ImageLabel = { "ImageTransparency", "BackgroundTransparency" },
 	ImageButton = { "ImageTransparency", "BackgroundTransparency" },
 	UIStroke = { "Transparency" },
+	ScrollingFrame = { "ScrollBarImageTransparency" },
 }
 local function remember(object, look)
 	for key, value in pairs(look) do
