@@ -543,7 +543,7 @@ task.spawn(function()
 		iron_lunge = { name = "Iron Lungs", r = 5, icon = "rbxassetid://128252861673544", cooldown = 30 },
 		adrenaline_surge = { name = "Adrenaline Surge", r = 6, icon = "rbxassetid://83510710583566", cooldown = 60 },
 	}
-	local LAYOUT = { right = 40, top = 108, gap = 71, d = 57.5 }
+	local LAYOUT = { right = 40, top = 108, gap = 71, d = 58 }
 	local SHOW_TEST = true
 	local TEST_TRAITS = { "primal_cry", "deep_breath" }
 
@@ -648,7 +648,7 @@ task.spawn(function()
 		b.Text = ""
 		b.AutoButtonColor = false
 		b.AnchorPoint = Vector2.new(0.5, 0.5)
-		b.Position = UDim2.new(1, -LAYOUT.right, 0, LAYOUT.top + (index - 1) * LAYOUT.gap)
+		b.Position = UDim2.new(1, -LAYOUT.right, 0, LAYOUT.top)
 		b.Size = UDim2.fromOffset(d, d)
 		b.BackgroundColor3 = DARK
 		b.BackgroundTransparency = 0.5
@@ -658,9 +658,9 @@ task.spawn(function()
 		c.CornerRadius = UDim.new(0.5, 0)
 		c.Parent = b
 		local st = Instance.new("UIStroke")
-		st.Color = col
+		st.Color = CREAM
 		st.Thickness = 1
-		st.Transparency = 0
+		st.Transparency = 0.75
 		st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 		pcall(function()
 			st.BorderStrokePosition = Enum.BorderStrokePosition.Inner
@@ -679,68 +679,35 @@ task.spawn(function()
 		icon.Name = "Icon"
 		icon.AnchorPoint = Vector2.new(0.5, 0.5)
 		icon.Position = UDim2.fromScale(0.5, 0.5)
-		icon.Size = UDim2.fromOffset(32.5, 32.5)
+		icon.Size = UDim2.fromOffset(33, 33)
 		icon.BackgroundTransparency = 1
 		icon.Image = t.icon
-		icon.ImageColor3 = col
+		icon.ImageColor3 = Color3.new(1, 1, 1)
 		icon.ScaleType = Enum.ScaleType.Fit
 		icon.ZIndex = 2
 		icon.Parent = content
-		local inner = Instance.new("Frame")
-		inner.Name = "Inner"
-		inner.AnchorPoint = Vector2.new(0.5, 0.5)
-		inner.Position = UDim2.fromScale(0.5, 0.5)
-		inner.Size = UDim2.fromOffset(d - 2, d - 2)
-		inner.BackgroundTransparency = 1
-		inner.ZIndex = 3
-		inner.Parent = content
-		local shade = Instance.new("Frame")
-		shade.Name = "Cooldown"
-		shade.AnchorPoint = Vector2.new(0, 1)
-		shade.Position = UDim2.fromScale(0, 1)
-		shade.Size = UDim2.fromScale(1, 1)
-		shade.BackgroundTransparency = 1
-		shade.ClipsDescendants = true
-		shade.ZIndex = 3
-		shade.Visible = false
-		shade.Parent = inner
-		local dark = Instance.new("Frame")
-		dark.Name = "Dark"
-		dark.AnchorPoint = Vector2.new(0, 1)
-		dark.Position = UDim2.fromScale(0, 1)
-		dark.Size = UDim2.fromOffset(d - 2, d - 2)
-		dark.BackgroundColor3 = Color3.new(0, 0, 0)
-		dark.BackgroundTransparency = 0.45
-		dark.BorderSizePixel = 0
-		dark.ZIndex = 3
-		dark.Parent = shade
-		local dc = Instance.new("UICorner")
-		dc.CornerRadius = UDim.new(0.5, 0)
-		dc.Parent = dark
 		local secs = Instance.new("TextLabel")
 		secs.Name = "Seconds"
 		secs.BackgroundTransparency = 1
 		secs.Size = UDim2.fromScale(1, 1)
 		secs.Font = FONT
-		secs.TextSize = 27
-		secs.TextColor3 = CREAM
+		secs.TextSize = 30
+		secs.TextColor3 = Color3.new(1, 1, 1)
 		secs.Text = ""
 		secs.ZIndex = 4
 		secs.Parent = content
 		local fitScale = Instance.new("UIScale")
 		fitScale.Name = "Fit"
 		fitScale.Parent = b
-		local B = { key = key, index = index, t = t, col = col, button = b, stroke = st, scale = sc, fit = fitScale, icon = icon, shade = shade, secs = secs, readyAt = 0, token = 0 }
+		local B = { key = key, index = index, t = t, col = col, button = b, stroke = st, scale = sc, fit = fitScale, icon = icon, secs = secs, readyAt = 0, token = 0 }
 		buttons[key] = B
 		return B
 	end
 
 	local function setReady(B, ready)
-		TweenService:Create(B.stroke, FADE, { Color = ready and B.col or CREAM, Transparency = ready and 0 or 0.75, Thickness = ready and 1 or 0.5 }):Play()
-		TweenService:Create(B.icon, FADE, { ImageTransparency = ready and 0 or 0.65 }):Play()
+		TweenService:Create(B.icon, FADE, { ImageTransparency = ready and 0 or 0.82 }):Play()
 		if ready then
 			B.secs.Text = ""
-			B.shade.Visible = false
 		end
 	end
 
@@ -750,9 +717,6 @@ task.spawn(function()
 		left = left or total
 		B.readyAt = os.clock() + left
 		setReady(B, false)
-		B.shade.Visible = true
-		B.shade.Size = UDim2.fromScale(1, left / total)
-		TweenService:Create(B.shade, TweenInfo.new(left, Enum.EasingStyle.Linear), { Size = UDim2.fromScale(1, 0) }):Play()
 		local function tick()
 			if B.token ~= token then
 				return
@@ -783,12 +747,16 @@ task.spawn(function()
 
 	local function placeTraits()
 		local k = stageScale.Scale > 0 and stageScale.Scale or 1
+		local count = 0
+		for _ in pairs(buttons) do
+			count += 1
+		end
 		for _, B in pairs(buttons) do
 			local name = "Gene" .. B.index
 			local dx = tonumber(host:GetAttribute(name .. "X")) or 0
 			local dy = tonumber(host:GetAttribute(name .. "Y")) or 0
 			local sz = tonumber(host:GetAttribute(name .. "Size")) or 100
-			B.button.Position = UDim2.new(1, math.floor(-LAYOUT.right * k + dx + 0.5), 0, math.floor((LAYOUT.top + (B.index - 1) * LAYOUT.gap) * k + dy + 0.5))
+			B.button.Position = UDim2.new(1, math.floor(-(LAYOUT.right + (count - B.index) * LAYOUT.gap) * k + dx + 0.5), 0, math.floor(LAYOUT.top * k + dy + 0.5))
 			B.fit.Scale = k * sz / 100
 		end
 	end
