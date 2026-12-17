@@ -134,8 +134,63 @@ local function signalLevel(ms)
 end
 fpsGui.Parent = playerGui
 
+local HIDE = { guards = {}, wanted = {}, forced = {}, list = {
+	HorizonInventoryUI = true, HorizonInventoryMotion = true, HorizonMobileButtons = true, HorizonTraitButtons = true,
+	HorizonBuildButtons = true, HorizonBuildPrompt = true, HorizonBuildPieceMenu = true, HorizonRaftUI = true,
+	HorizonRaftButtons = true, HorizonStaminaUI = true, HorizonBreathUI = true, HorizonCombatUI = true,
+	HorizonCombatTest = true, HorizonDamageNumbers = true, HorizonInteractionPrompt = true, HorizonKeyHints = true,
+	HorizonTestMenu = true, HorizonNameTag = true,
+} }
+function HIDE.hide(g)
+	if HIDE.guards[g] then
+		return
+	end
+	HIDE.wanted[g] = g.Enabled
+	HIDE.guards[g] = g:GetPropertyChangedSignal("Enabled"):Connect(function()
+		if not g.Enabled and HIDE.forced[g] then
+			HIDE.forced[g] = nil
+			return
+		end
+		HIDE.wanted[g] = g.Enabled
+		if g.Enabled then
+			HIDE.forced[g] = true
+			g.Enabled = false
+		end
+	end)
+	if g.Enabled then
+		HIDE.forced[g] = true
+		g.Enabled = false
+	end
+end
+function HIDE.show(g)
+	local c = HIDE.guards[g]
+	if not c then
+		return
+	end
+	c:Disconnect()
+	HIDE.guards[g] = nil
+	HIDE.forced[g] = nil
+	local w = HIDE.wanted[g]
+	HIDE.wanted[g] = nil
+	if w ~= nil and not HUD[g.Name] then
+		g.Enabled = w
+	end
+end
+
 local function refreshHud()
-	local hidden = Settings.get("hidehud") == true
+	local hidden = Settings.get("hidehud") == true and player:GetAttribute("HudEditing") ~= true
+	for _, g in ipairs(playerGui:GetChildren()) do
+		if (g:IsA("ScreenGui") or g:IsA("BillboardGui")) and (HUD[g.Name] or HIDE.list[g.Name]) then
+			if hidden then
+				HIDE.hide(g)
+			else
+				HIDE.show(g)
+			end
+		end
+	end
+	if hidden then
+		return
+	end
 	for name, extra in pairs(HUD) do
 		local gui = playerGui:FindFirstChild(name)
 		if gui and gui:IsA("ScreenGui") then
@@ -150,10 +205,11 @@ local function refreshHud()
 	end
 end
 playerGui.ChildAdded:Connect(function(child)
-	if HUD[child.Name] then
+	if HUD[child.Name] or HIDE.list[child.Name] then
 		task.defer(refreshHud)
 	end
 end)
+player:GetAttributeChangedSignal("HudEditing"):Connect(refreshHud)
 
 local frames, frameStart = 0, os.clock()
 RunService.RenderStepped:Connect(function()
@@ -433,7 +489,7 @@ local function bindMobileButtons(gui)
 		end
 	end
 	layoutConnection = gui.AttributeChanged:Connect(function(attr)
-		local name = attr:match("^(%a-)[XY]$") or attr:match("^(%a-)Size$")
+		local name = attr:match("^(%w-)[XY]$") or attr:match("^(%w-)Size$")
 		if name and table.find(Settings.LAYOUT_NAMES, name) then
 			Settings.setLayout(name, tonumber(gui:GetAttribute(name .. "X")) or 0, tonumber(gui:GetAttribute(name .. "Y")) or 0, tonumber(gui:GetAttribute(name .. "Size")) or 100)
 		end

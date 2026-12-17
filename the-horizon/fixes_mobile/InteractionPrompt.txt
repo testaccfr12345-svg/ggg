@@ -480,8 +480,11 @@ local function lookedPrompt()
     local best, bestDot = nil, LOOK_COS
     for i = #shownPrompts, 1, -1 do
         local p = shownPrompts[i]
+        if p:GetAttribute("AlwaysLook") == true then
+            return p
+        end
         local pos, owner = promptPosition(p)
-        if owner and hitPart then
+        if owner and hitPart and not owner:IsA("Terrain") then
             local model = owner:IsA("Model") and owner or owner.Parent
             if hitPart == owner or hitPart:IsDescendantOf(owner) then
                 return p

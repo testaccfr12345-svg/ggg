@@ -159,6 +159,7 @@ local function place()
 	local function put(t)
 		local name = t.button.Name
 		local spot = LAYOUT[name]
+		name = name == "Lower" and "Spear" or name
 		local dx = tonumber(gui:GetAttribute(name .. "X")) or 0
 		local dy = tonumber(gui:GetAttribute(name .. "Y")) or 0
 		local sz = tonumber(gui:GetAttribute(name .. "Size")) or 100
@@ -425,7 +426,7 @@ local function spearHeld()
 	local char = player.Character
 	local tool = char and char:FindFirstChildOfClass("Tool")
 	local vm = tool and tool:GetAttribute("ViewModel")
-	return type(vm) == "string" and vm:find("Spear") ~= nil
+	return type(vm) == "string" and vm:find("Spear") ~= nil or gui:GetAttribute("Preview") == true
 end
 local spearWatch = {}
 local function watchSpear(char)
@@ -447,6 +448,9 @@ local function watchSpear(char)
 end
 player.CharacterAdded:Connect(watchSpear)
 watchSpear(player.Character)
+gui:GetAttributeChangedSignal("Preview"):Connect(function()
+	showSpear(spearHeld())
+end)
 setSpearMode(player:GetAttribute("SpearMode") == "Throw" and "Throw" or "Thrust")
 player:GetAttributeChangedSignal("SpearMode"):Connect(function()
 	local mode = player:GetAttribute("SpearMode") == "Throw" and "Throw" or "Thrust"

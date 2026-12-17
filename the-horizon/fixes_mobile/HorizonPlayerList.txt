@@ -198,10 +198,17 @@ label(header, { Name = "Title", Position = UDim2.fromOffset(26, 0), Size = UDim2
 local headerCount = label(header, { Name = "Count", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -4, 0, 0), Size = UDim2.fromOffset(80, 24), Text = "", TextSize = 16, TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Right })
 local divider = new("Frame", { Name = "Divider", LayoutOrder = 2, Size = UDim2.new(1, 0, 0, 11), BackgroundTransparency = 1 }, drop)
 new("Frame", { Name = "Line", Position = UDim2.fromOffset(2, 6), Size = UDim2.new(1, -4, 0, 1), BackgroundColor3 = CONFIG.Cream, BackgroundTransparency = 1, BorderSizePixel = 0 }, divider)
-local rowsHolder = new("Frame", { Name = "Rows", LayoutOrder = 3, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 }, drop)
-new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder }, rowsHolder)
+local rowsHolder = new("ScrollingFrame", { Name = "Rows", LayoutOrder = 3, Size = UDim2.new(1, 0, 0, 0), CanvasSize = UDim2.new(0, 0, 0, 0), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = 3, ScrollBarImageColor3 = CONFIG.Cream, ScrollBarImageTransparency = 0.6, BackgroundTransparency = 1, BorderSizePixel = 0, ElasticBehavior = Enum.ElasticBehavior.Never }, drop)
+local rowsLayout = new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder }, rowsHolder)
 
 local state = { Open = false, Rows = {}, Fakes = {}, Headshots = {}, Token = 0 }
+function state.fitRows()
+	local full = rowsLayout.AbsoluteContentSize.Y
+	local room = gui.AbsoluteSize.Y - (state.DropY or 62) - 59
+	rowsHolder.Size = UDim2.new(1, 0, 0, math.max(40, math.min(full, room)))
+end
+rowsLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(state.fitRows)
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(state.fitRows)
 
 local FADE_PROPS = {
 	Frame = { "BackgroundTransparency" },
@@ -402,6 +409,7 @@ local function placeAll()
 	end
 	pill.Position = UDim2.fromOffset(x, y)
 	state.DropY = y + 50
+	state.fitRows()
 	drop.Position = UDim2.fromOffset(x, state.DropY)
 	if testGear then
 		testGear.Visible = not realGear

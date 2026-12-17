@@ -94,12 +94,13 @@ local DEFAULTS = {
 	sprint = "Toggle",
 	crouch = "Toggle",
 }
-local EDIT_BUTTONS = { "Jump", "Sprint", "Crouch", "Gene1", "Gene2", "Clock", "Hotbar", "Health", "RaftLeft", "RaftRight", "RaftForward", "RaftBack", "RaftHop", "RaftSpeed" }
+local EDIT_BUTTONS = { "Jump", "Sprint", "Crouch", "Spear", "Gene1", "Gene2", "Clock", "Hotbar", "Health", "RaftLeft", "RaftRight", "RaftForward", "RaftBack", "RaftHop", "RaftSpeed" }
 local EDIT_PAGES = { "Buttons", "Raft" }
 local EDIT_ITEMS = {
 	Jump = { label = "Jump", page = "Buttons", gui = "HorizonMobileButtons", path = { "Jump" }, round = true },
 	Sprint = { label = "Sprint", page = "Buttons", gui = "HorizonMobileButtons", path = { "Sprint" }, round = true },
 	Crouch = { label = "Crouch", page = "Buttons", gui = "HorizonMobileButtons", path = { "Crouch" }, round = true },
+	Spear = { label = "Spear / Lower", page = "Buttons", gui = "HorizonMobileButtons", path = { "Spear" }, round = true },
 	Gene1 = { label = "Genetic 1", page = "Buttons", gui = "HorizonTraitButtons", path = { "Gene1" }, round = true },
 	Gene2 = { label = "Genetic 2", page = "Buttons", gui = "HorizonTraitButtons", path = { "Gene2" }, round = true },
 	Clock = { label = "Clock", page = "Buttons", gui = "HorizonClockHUD", path = { "Stage", "Clock" }, parts = { "TimeHaze", "TempHaze" }, inset = 8 },
@@ -1670,7 +1671,11 @@ end
 function edit.preview(on)
 	local raft = playerGui:FindFirstChild("HorizonRaftButtons")
 	if raft then
-		raft:SetAttribute("Preview", on)
+		raft:SetAttribute("Preview", on == true)
+	end
+	local buttons = playerGui:FindFirstChild("HorizonMobileButtons")
+	if buttons then
+		buttons:SetAttribute("Preview", on == false)
 	end
 end
 local function readLayout()
@@ -2388,7 +2393,7 @@ local function closeEditor()
 		return
 	end
 	busy = true
-	edit.preview(false)
+	edit.preview(nil)
 	edCapture()
 	edAlpha.Value = 1
 	edFade(0, TweenInfo.new(ANIM.pageOut, QUAD, IN))
@@ -2404,6 +2409,7 @@ local function closeEditor()
 	end
 	setButtonsLocked(false)
 	state.editing = false
+	Players.LocalPlayer:SetAttribute("HudEditing", nil)
 	local playerList = playerGui:FindFirstChild("HorizonPlayerList")
 	if playerList and playerList:IsA("ScreenGui") then
 		playerList.Enabled = true
@@ -2417,6 +2423,7 @@ openEditor = function()
 		return
 	end
 	state.editing = true
+	Players.LocalPlayer:SetAttribute("HudEditing", true)
 	local playerList = playerGui:FindFirstChild("HorizonPlayerList")
 	if playerList and playerList:IsA("ScreenGui") then
 		playerList.Enabled = false

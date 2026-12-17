@@ -2276,7 +2276,7 @@ local function selectPiece()
 end
 
 local function rotatePlacing()
-	if state.placing and not state.menuOpen then
+	if state.placing and not state.menuOpen or PX.toolPlacing and not state.hammer then
 		BuildHooks.RotatePlacing()
 	end
 end
@@ -2418,8 +2418,15 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	end
 end)
 
-UserInputService.TouchTapInWorld:Connect(function(_, processedByUI)
-	if not processedByUI and state.placing then
+UserInputService.TouchTapInWorld:Connect(function(pos, processedByUI)
+	if processedByUI or not state.placing or player:GetAttribute("PromptAim") == true then
+		return
+	end
+	local camera = workspace.CurrentCamera
+	local inset = game:GetService("GuiService"):GetGuiInset()
+	local fx = (pos.X + inset.X) / camera.ViewportSize.X
+	local fy = (pos.Y + inset.Y) / camera.ViewportSize.Y
+	if fx >= 0.5 and fy >= 0.14 then
 		placePiece()
 	end
 end)
