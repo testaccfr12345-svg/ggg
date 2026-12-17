@@ -226,7 +226,7 @@ local function onEvent(name)
 		S.ammo += take
 		S.reserve -= take
 		refreshAmmo()
-		table.insert(S.th, { os.clock(), 0.022, Vector3.new(0, 0.012, 0), Vector3.new(-1.6, (math.random() - 0.5) * 0.6, (math.random() - 0.5) * 1) })
+		table.insert(S.th, { os.clock(), 0.04, Vector3.new(0, 0.014, 0), Vector3.new(-1.2, (math.random() - 0.5) * 0.8, (math.random() - 0.5) * 1.2) })
 	elseif name == "MagDrop" then
 		S.dropMag = true
 	elseif name == "MagRelease" then
