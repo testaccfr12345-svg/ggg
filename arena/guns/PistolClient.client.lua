@@ -641,6 +641,12 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 
 	if V.RightArmCF then
 		armR.CFrame = handCF * V.RightArmCF
+		if gw > 0 and ra.RightArmPos then
+			local hw = (handCF * pivot)
+			local rr2 = ra.RightArmRot * gw
+			local spin = handCF.Rotation * CFrame.fromOrientation(math.rad(rr2.X), math.rad(rr2.Y), math.rad(rr2.Z)) * handCF.Rotation:Inverse()
+			armR.CFrame = (CFrame.new(hw) * spin * CFrame.new(-hw) * armR.CFrame) + handCF:VectorToWorldSpace(ra.RightArmPos * gw)
+		end
 		if rik > 0.001 then
 			local rc = V.RightArmCF
 			local e1, e2 = rc.Position + rc.UpVector * (LEN / 2), rc.Position - rc.UpVector * (LEN / 2)

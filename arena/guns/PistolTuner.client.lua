@@ -5,11 +5,11 @@ local G = require(ReplicatedStorage:WaitForChild("GunConfig")).USP_Compact
 local A = { G.Anims.ReloadTactical, G.Anims.ReloadEmpty }
 
 local NAMES = { "X", "Y", "Z", "TILT X", "TILT Y", "TILT Z" }
-local TITLES = { "GUN + HAND", "GUN ONLY" }
+local TITLES = { "GUN + HAND", "GUN ONLY", "RIGHT ARM" }
 local p0, o0 = A[1].gpos[3][2], A[1].ori[3][2]
 local g0, r0 = A[1].GunOnlyPos, A[1].GunOnlyRot
-local sets = { { p0.X, p0.Y, p0.Z, o0.X, o0.Y, o0.Z }, { g0.X, g0.Y, g0.Z, r0.X, r0.Y, r0.Z } }
-local starts = { table.clone(sets[1]), table.clone(sets[2]) }
+local sets = { { p0.X, p0.Y, p0.Z, o0.X, o0.Y, o0.Z }, { g0.X, g0.Y, g0.Z, r0.X, r0.Y, r0.Z }, { 0, 0, 0, 0, 0, 0 } }
+local starts = { table.clone(sets[1]), table.clone(sets[2]), table.clone(sets[3]) }
 local sel = 1
 local v = sets[1]
 local fine = false
@@ -22,6 +22,8 @@ local function apply()
 	for _, a in ipairs(A) do
 		a.GunOnlyPos = Vector3.new(g[1], g[2], g[3])
 		a.GunOnlyRot = Vector3.new(g[4], g[5], g[6])
+		a.RightArmPos = Vector3.new(sets[3][1], sets[3][2], sets[3][3])
+		a.RightArmRot = Vector3.new(sets[3][4], sets[3][5], sets[3][6])
 		a.gpos[3][2] = P
 		a.gpos[4][2] = P + Vector3.new(0.004, -0.004, 0)
 		a.gpos[5][2] = P + Vector3.new(0, 0.004, 0)
@@ -37,8 +39,8 @@ gui.ResetOnSpawn = false
 gui.DisplayOrder = 50
 gui.Parent = player:WaitForChild("PlayerGui")
 local frame = Instance.new("Frame")
-frame.Position = UDim2.new(0, 10, 0.5, -190)
-frame.Size = UDim2.fromOffset(212, 410)
+frame.Position = UDim2.new(0, 10, 0.5, -200)
+frame.Size = UDim2.fromOffset(212, 438)
 frame.BackgroundColor3 = Color3.new(0, 0, 0)
 frame.BackgroundTransparency = 0.35
 frame.Parent = gui
@@ -84,7 +86,7 @@ local function refresh()
 		labels[i].Text = n .. " " .. (i <= 3 and string.format("%.2f", v[i]) or string.format("%d", v[i]))
 	end
 	local h, g = sets[1], sets[2]
-	copyBox.Text = string.format("R_POS = V(%.3f, %.3f, %.3f)\nR_ROT = V(%d, %d, %d)\nGunOnlyPos = V(%.3f, %.3f, %.3f)\nGunOnlyRot = V(%d, %d, %d)", h[1], h[2], h[3], h[4], h[5], h[6], g[1], g[2], g[3], g[4], g[5], g[6])
+	copyBox.Text = string.format("R_POS = V(%.3f, %.3f, %.3f)\nR_ROT = V(%d, %d, %d)\nGunOnlyPos = V(%.3f, %.3f, %.3f)\nGunOnlyRot = V(%d, %d, %d)\nRightArmPos = V(%.3f, %.3f, %.3f)\nRightArmRot = V(%d, %d, %d)", h[1], h[2], h[3], h[4], h[5], h[6], g[1], g[2], g[3], g[4], g[5], g[6], sets[3][1], sets[3][2], sets[3][3], sets[3][4], sets[3][5], sets[3][6])
 	title.Text = "< " .. TITLES[sel] .. " >"
 	freezeB.Text = frozen and "Pose: HOLD" or "Pose: OFF"
 	player:SetAttribute("ReloadTune", frozen or nil)
@@ -98,13 +100,13 @@ title.Font = Enum.Font.GothamBold
 title.TextSize = 14
 title.TextColor3 = Color3.fromRGB(233, 185, 73)
 title.Parent = frame
-local function switch()
-	sel = sel % 2 + 1
+local function switch(dir)
+	sel = (sel - 1 + dir) % #TITLES + 1
 	v = sets[sel]
 	refresh()
 end
-btn("<", 6, 2, 32, frame, switch).Size = UDim2.fromOffset(32, 26)
-btn(">", 174, 2, 32, frame, switch).Size = UDim2.fromOffset(32, 26)
+btn("<", 6, 2, 32, frame, function() switch(-1) end).Size = UDim2.fromOffset(32, 26)
+btn(">", 174, 2, 32, frame, function() switch(1) end).Size = UDim2.fromOffset(32, 26)
 
 for i in ipairs(NAMES) do
 	local y = 30 + (i - 1) * 40
@@ -146,7 +148,7 @@ end)
 
 copyBox = Instance.new("TextBox")
 copyBox.Position = UDim2.fromOffset(6, 352)
-copyBox.Size = UDim2.fromOffset(200, 54)
+copyBox.Size = UDim2.fromOffset(200, 80)
 copyBox.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
 copyBox.TextColor3 = Color3.new(1, 1, 1)
 copyBox.Font = Enum.Font.Code
@@ -167,7 +169,7 @@ hideB = btn("Hide", 10, 0, 70, gui, function()
 	frame.Visible = not frame.Visible
 	hideB.Text = frame.Visible and "Hide" or "Tuner"
 end)
-hideB.Position = UDim2.new(0, 10, 0.5, -232)
+hideB.Position = UDim2.new(0, 10, 0.5, -242)
 
 apply()
 refresh()
