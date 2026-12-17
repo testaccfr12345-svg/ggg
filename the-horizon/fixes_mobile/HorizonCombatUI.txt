@@ -9,14 +9,13 @@ local CONFIG = {
 	Font = Enum.Font.PatrickHand,
 	TextSize = 24.15,
 	LetterSpacing = 2.5,
-	SkullIcon = "rbxassetid://127291044189297",
+	SkullIcon = "rbxassetid://118010739512401",
 	SkullSize = 18,
 	Gap = 5.25,
 	Color = Color3.fromRGB(224, 87, 74),
-	HazeTransparency = 0.98,
-	HazeLayers = 5,
-	HazePadX = 14,
-	HazeHeight = 14,
+	OutlineThickness = 1,
+	OutlineTransparency = 0.72,
+	SkullOutlineTransparency = 0.88,
 	AboveHotbar = 10,
 	FallbackBottom = 68,
 	Duration = 10,
@@ -72,21 +71,31 @@ local function addLabel(char, x, width)
 	t.ZIndex = 2
 	t.Parent = holder
 	table.insert(parts, { inst = t, prop = "TextTransparency", on = 0 })
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = Color3.new(0, 0, 0)
+	stroke.Thickness = CONFIG.OutlineThickness
+	stroke.Transparency = 1
+	stroke.LineJoinMode = Enum.LineJoinMode.Round
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+	stroke.Parent = t
+	table.insert(parts, { inst = stroke, prop = "Transparency", on = CONFIG.OutlineTransparency })
 end
-local function addSkull(x)
+local function addSkull(x, dx, dy)
+	local outline = dx ~= nil
+	local d = CONFIG.OutlineThickness
 	local i = Instance.new("ImageLabel")
-	i.Name = "Skull"
+	i.Name = outline and "SkullOutline" or "Skull"
 	i.BackgroundTransparency = 1
 	i.Image = CONFIG.SkullIcon
-	i.ImageColor3 = CONFIG.Color
+	i.ImageColor3 = outline and Color3.new(0, 0, 0) or CONFIG.Color
 	i.ImageTransparency = 1
 	i.ScaleType = Enum.ScaleType.Fit
 	i.AnchorPoint = Vector2.new(0.5, 0.5)
-	i.Position = UDim2.new(0, x + CONFIG.SkullSize / 2, 0.5, 0)
+	i.Position = UDim2.new(0, x + CONFIG.SkullSize / 2 + (dx or 0) * d, 0.5, (dy or 0) * d)
 	i.Size = UDim2.fromOffset(CONFIG.SkullSize, CONFIG.SkullSize)
-	i.ZIndex = 2
+	i.ZIndex = outline and 1 or 2
 	i.Parent = holder
-	table.insert(parts, { inst = i, prop = "ImageTransparency", on = 0 })
+	table.insert(parts, { inst = i, prop = "ImageTransparency", on = outline and CONFIG.SkullOutlineTransparency or 0 })
 end
 
 do
@@ -106,33 +115,12 @@ do
 		end
 	end
 	x += CONFIG.Gap
+	for _, o in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { -1, 1 }, { 1, -1 }, { -1, -1 } }) do
+		addSkull(x, o[1], o[2])
+	end
 	addSkull(x)
 	x += CONFIG.SkullSize
 	holder.Size = UDim2.fromOffset(x, math.max(CONFIG.TextSize, CONFIG.SkullSize))
-	for layer = 0, CONFIG.HazeLayers - 1 do
-		local haze = Instance.new("Frame")
-		haze.Name = "Haze"
-		haze.BackgroundColor3 = Color3.new(0, 0, 0)
-		haze.BackgroundTransparency = 1
-		haze.BorderSizePixel = 0
-		haze.AnchorPoint = Vector2.new(0.5, 0.5)
-		haze.Position = UDim2.fromScale(0.5, 0.5)
-		haze.Size = UDim2.fromOffset(x + CONFIG.HazePadX * 2 + layer * 9, CONFIG.HazeHeight + layer * 6)
-		haze.ZIndex = 1
-		haze.Parent = holder
-		local hazeCorner = Instance.new("UICorner")
-		hazeCorner.CornerRadius = UDim.new(0.5, 0)
-		hazeCorner.Parent = haze
-		local hazeFade = Instance.new("UIGradient")
-		hazeFade.Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 1),
-			NumberSequenceKeypoint.new(0.22, 0),
-			NumberSequenceKeypoint.new(0.78, 0),
-			NumberSequenceKeypoint.new(1, 1),
-		})
-		hazeFade.Parent = haze
-		table.insert(parts, { inst = haze, prop = "BackgroundTransparency", on = CONFIG.HazeTransparency })
-	end
 end
 
 local hotbar = nil
