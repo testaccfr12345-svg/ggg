@@ -2027,7 +2027,7 @@ local function renderHud()
 	player:SetAttribute("Building", placing ~= nil or nil)
 	PX.setBlock(hammer == true or placing ~= nil, placing ~= nil or (hammer == true and not state.menuOpen and not state.inv and state.piece ~= nil))
 	PX.hoeShown = false
-	if not showPrompt and mobile and PX.hoeOn and not hammer and not PX.hoeInv and player:GetAttribute("MenuOpen") ~= true then
+	if not showPrompt and mobile and PX.hoeOn and not hammer and not PX.hoeInv and player:GetAttribute("MenuOpen") ~= true and player:GetAttribute("PromptAim") ~= true then
 		placing = PX.HOE
 		showPrompt = true
 		PX.hoeShown = true
@@ -2539,6 +2539,7 @@ Bridge.toolPrompt = function(name)
 end
 
 player:GetAttributeChangedSignal("MenuOpen"):Connect(renderHud)
+player:GetAttributeChangedSignal("PromptAim"):Connect(renderHud)
 
 require(ReplicatedStorage:WaitForChild("HorizonSettings")).Changed:Connect(function(changedKey)
 	if changedKey == "keys" then

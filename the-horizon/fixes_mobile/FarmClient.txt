@@ -54,10 +54,20 @@ local lastSwing = 0
 local aimParams = RaycastParams.new()
 aimParams.FilterType = Enum.RaycastFilterType.Exclude
 
+local function isTouch()
+	local ok, preferred = pcall(function()
+		return UserInputService.PreferredInput
+	end)
+	if ok and preferred then
+		return preferred == Enum.PreferredInput.Touch
+	end
+	return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+end
+
 local function aim()
 	local camera = Workspace.CurrentCamera
 	aimParams.FilterDescendantsInstances = { player.Character, fx }
-	local m = UserInputService:GetMouseLocation()
+	local m = isTouch() and camera.ViewportSize / 2 or UserInputService:GetMouseLocation()
 	local ray = camera:ViewportPointToRay(m.X, m.Y)
 	return Workspace:Raycast(ray.Origin, ray.Direction.Unit * 120, aimParams)
 end
@@ -89,16 +99,6 @@ local function updateHoe(root)
 	plotLine.Visible = true
 	current.ok, current.cf, current.yaw, current.pos = ok, cf, y, pos
 	current.reason = ok and ("Dig here - " .. F.SOILS[soil].name) or why
-end
-
-local function isTouch()
-	local ok, preferred = pcall(function()
-		return UserInputService.PreferredInput
-	end)
-	if ok and preferred then
-		return preferred == Enum.PreferredInput.Touch
-	end
-	return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 end
 
 Bridge.hoeReason = function()
