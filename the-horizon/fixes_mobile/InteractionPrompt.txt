@@ -536,6 +536,7 @@ local function setSlot(s, p)
     local function refresh()
         local keyCode = p.KeyboardKeyCode
         s.key.Text = KEY_NAMES[keyCode.Name] or keyCode.Name
+        s.tap.Text = p.HoldDuration > 0 and "HOLD" or "TAP"
         local text = p.ActionText ~= "" and p.ActionText or p.ObjectText
         s.action.Text = string.upper(text)
         s.sub.Text = p:GetAttribute("Sub") or ""
@@ -802,6 +803,25 @@ UserInputService.InputEnded:Connect(function(input)
         end
     end
 end)
+
+local function resetTouches()
+    local touch = worldTouch
+    worldTouch = nil
+    if touch and touch.tool then
+        local tool = touch.tool
+        pcall(function()
+            tool:Deactivate()
+        end)
+    end
+    if holdInput then
+        releaseHold()
+    end
+    table.clear(panTouches)
+    refreshCatcher()
+end
+UserInputService.WindowFocusReleased:Connect(resetTouches)
+UserInputService.WindowFocused:Connect(resetTouches)
+Players.LocalPlayer.CharacterAdded:Connect(resetTouches)
 
 local function watchCharacter(character)
     character.ChildAdded:Connect(function(child)
