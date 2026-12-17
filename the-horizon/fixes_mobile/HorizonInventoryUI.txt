@@ -1751,10 +1751,10 @@ local function setOpen(open)
 
 	if UserInputService.TouchEnabled then
 		if open then
-			touchControlsBefore = GuiService.TouchControlsEnabled
+			touchControlsBefore = { GuiService.TouchControlsEnabled, game:GetService("Players").LocalPlayer.Character }
 			GuiService.TouchControlsEnabled = false
 		elseif touchControlsBefore ~= nil then
-			GuiService.TouchControlsEnabled = touchControlsBefore
+			GuiService.TouchControlsEnabled = touchControlsBefore[1] or touchControlsBefore[2] ~= game:GetService("Players").LocalPlayer.Character
 			touchControlsBefore = nil
 		end
 	end
@@ -2813,7 +2813,7 @@ gui.Destroying:Connect(function()
 	stopProgressTweens()
 	blur:Destroy()
 	if touchControlsBefore ~= nil then
-		GuiService.TouchControlsEnabled = touchControlsBefore
+		GuiService.TouchControlsEnabled = touchControlsBefore[1] or touchControlsBefore[2] ~= game:GetService("Players").LocalPlayer.Character
 	end
 	freeze(false)
 end)

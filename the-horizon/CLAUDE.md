@@ -648,3 +648,4 @@ All UI on the list is done (Map removed by user). User (2026-12-05): leave the r
   Sleep: SleepUI ScreenInsets None + ClipToDeviceSafeArea false; Get up button shows for solo sleepers too; any tap/click while lying = get up; touch hint "or tap the screen". SleepServer: SleepPrompt gets ObjectValue LookBody = the bed/mat model.
   Freezing/Overheating warning slides below the look-at box while it shows (HorizonLookInfo gui attr LookBottom, ClockHUD follow()).
 - v940: HorizonMobileButtons press() only sets the pressed attribute (Sprinting/Crouching); the movement LocalScript clears the other (it overwrote the button's value, so switching sprint<->crouch took 2 taps). Zip v940.
+- v941: HorizonInventoryUI stores touchControlsBefore = { value, character }; closing restores the value only for the same character, else turns touch controls ON (raft helm + open bag + death left the joystick off). Zip v941.
