@@ -6,15 +6,20 @@ local R_FAR = V(0, -1.5, -0.6)
 
 local function reloadAnim(empty)
 	local events = { { 0.2, "MagRelease" }, { 0.28, "MagDrop" }, { 0.84, "MagIn" } }
+	local home = { { 0.94, 1 }, { 1.0, 0, "in" }, { 1.025, 0.07, "out" }, { 1.05, 0, "in" } }
+	local slide = { { 0, 0 }, { 0.14, 1, "out" } }
 	if empty then
-		table.insert(events, { 0.9, "SlideRelease" })
-	else
-		table.insert(events, { 0.9, "SlideCycle" })
+		slide = { { 0, 1 } }
 	end
+	for _, k in ipairs(home) do
+		table.insert(slide, k)
+	end
+	table.insert(events, { 1.0, "SlideHome" })
 	return {
 		Time = 1.3,
 		gpos = { { 0, V(0, 0, 0) }, { 0.04, V(0.004, -0.008, 0.004) }, { 0.24, R_POS, "smooth" }, { 0.7, R_POS + V(0.004, -0.006, 0), "smooth" }, { 0.84, R_POS + V(0, 0.004, 0), "smooth" }, { 0.88, R_POS, "smooth" }, { 1.16, V(0, 0, 0), "smooth" } },
 		ori = { { 0, V(0, 0, 0) }, { 0.04, V(-2, -2, 2) }, { 0.26, R_ROT, "smooth" }, { 0.7, R_ROT + V(-2, 2, 1), "smooth" }, { 0.84, R_ROT + V(1, 1, 1), "smooth" }, { 0.9, R_ROT, "smooth" }, { 1.2, V(0, 0, 0), "smooth" } },
+		slide = slide,
 		pose = { { 0, 0 }, { 0.04, 0 }, { 0.26, 1 }, { 0.9, 1 }, { 1.22, 0 } },
 		away = { { 0, 0 }, { 0.16, 1, "in" }, { 0.38, 1 }, { 0.39, 0 } },
 		left = { { 0.38, 0 }, { 0.39, 1 }, { 0.86, 1 }, { 1.06, 0 } },

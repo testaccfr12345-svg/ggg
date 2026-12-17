@@ -232,10 +232,9 @@ local function onEvent(name)
 		S.dropMag = true
 	elseif name == "MagRelease" then
 		S.go.v += Vector3.new(10, 0, -12)
-	elseif name == "SlideCycle" then
-		S.rackAt = os.clock()
-		S.gp.v += Vector3.new(0, 0.08, 0.16)
-		S.go.v += Vector3.new(18, 0, 4)
+	elseif name == "SlideHome" then
+		S.gp.v += Vector3.new(0, 0.06, 0.14)
+		S.go.v += Vector3.new(14, 0, 3)
 	elseif name == "SlideRelease" then
 		S.gp.v += Vector3.new(0, 0.1, 0.2)
 		S.go.v += Vector3.new(24, 0, 5)
@@ -250,6 +249,7 @@ local function reload()
 	end
 	S.reloading = true
 	local empty = S.ammo == 0
+	S.slideLock = false
 	play(empty and "ReloadEmpty" or "ReloadTactical", function()
 		S.reloading = false
 	end)
@@ -602,15 +602,6 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 	local back
 	if S.slideLock then
 		back = 1
-	elseif S.rackAt and now - S.rackAt < 0.13 then
-		local e = now - S.rackAt
-		if e < 0.07 then
-			local u = e / 0.07
-			back = 1 - (1 - u) * (1 - u)
-		else
-			local u = (e - 0.07) / 0.06
-			back = 1 - u * u
-		end
 	else
 		local e = now - S.slideAt
 		local sb, sf = G.SlideTime.Back, G.SlideTime.Forward
@@ -621,6 +612,9 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 		else
 			back = 0
 		end
+	end
+	if S.anim and S.anim.slide then
+		back = sample(S.anim.slide, S.animT, 0)
 	end
 	local slideCF = CFrame.new(0, 0, V.SlideTravel * SC * back)
 	local magCF = CFrame.new(V.MagAxis * (magOut * SC) + magOff * SC)
