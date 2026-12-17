@@ -650,3 +650,4 @@ All UI on the list is done (Map removed by user). User (2026-12-05): leave the r
 - v940: HorizonMobileButtons press() only sets the pressed attribute (Sprinting/Crouching); the movement LocalScript clears the other (it overwrote the button's value, so switching sprint<->crouch took 2 taps). Zip v940.
 - v941: HorizonInventoryUI stores touchControlsBefore = { value, character }; closing restores the value only for the same character, else turns touch controls ON (raft helm + open bag + death left the joystick off). Zip v941.
 - v942: HorizonStaminaUI + HorizonBreathUI place() centre X on the HotbarGroup centre (was screen centre), so they follow a hotbar moved sideways in the HUD editor. Zip v942.
+- v943: BowClient markHit: damage numbers on PC too (numbers = dmg setting on every platform); the kill-flip of the hit marker stays mobile-only (friend's PC behaviour). Zip v943.
