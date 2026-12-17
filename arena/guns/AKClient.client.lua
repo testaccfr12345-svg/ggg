@@ -221,6 +221,121 @@ local function reloadRow(t)
 	return a.w:Lerp(b.w, u), a.arm:Lerp(b.arm, u), a.mag:Lerp(b.mag, u), a.aw + (b.aw - a.aw) * u, a.mw + (b.mw - a.mw) * u, a.rarm:Lerp(b.rarm, u)
 end
 
+local V3 = Vector3.new
+local function akEase(u, k)
+	if k == "out" then
+		return 1 - (1 - u) * (1 - u)
+	elseif k == "in" then
+		return u * u
+	end
+	return u * u * (3 - 2 * u)
+end
+local function akSample(tr, t, z)
+	if not tr or #tr == 0 then return z end
+	if t <= tr[1][1] then return tr[1][2] end
+	for i = 2, #tr do
+		local b = tr[i]
+		if t <= b[1] then
+			local a = tr[i - 1]
+			local u = akEase((t - a[1]) / math.max(1e-4, b[1] - a[1]), b[3])
+			return a[2] + (b[2] - a[2]) * u
+		end
+	end
+	return tr[#tr][2]
+end
+local function chase(sp, target, w, zeta, dt)
+	local n = math.max(1, math.ceil(dt * 240))
+	local h = dt / n
+	for _ = 1, n do
+		sp.v += ((target - sp.p) * (w * w) - sp.v * (2 * zeta * w)) * h
+		sp.p += sp.v * h
+	end
+end
+
+local MAG = motors.Mag.Part1
+local M0 = motors.Mag.C0
+local HANDMAG
+do
+	local f = RELOAD.frames[math.clamp(math.floor(RELOAD.magIn * RELOAD.fps) + 1, 1, #RELOAD.frames)]
+	HANDMAG = f.mag:Inverse() * f.arm
+end
+local MAG_P, MAG_Q
+do
+	local h = MAG.Size / 2
+	local bp, bq = -math.huge, -math.huge
+	for _, x in ipairs({ -1, 1 }) do
+		for _, y in ipairs({ -1, 1 }) do
+			for _, z in ipairs({ -1, 1 }) do
+				local c = (M0 * CFrame.new(h.X * x, h.Y * y, h.Z * z)).Position
+				if c.Y * 2 - c.Z > bp then bp, MAG_P = c.Y * 2 - c.Z, c end
+				if c.Y * 2 + c.Z > bq then bq, MAG_Q = c.Y * 2 + c.Z, c end
+			end
+		end
+	end
+end
+local function rockT(ang, off)
+	return CFrame.new(off) * CFrame.new(MAG_P) * CFrame.Angles(math.rad(ang), 0, 0) * CFrame.new(-MAG_P)
+end
+local newMag = MAG:Clone()
+for _, d in ipairs(newMag:GetDescendants()) do
+	if d:IsA("JointInstance") or d:IsA("Constraint") then d:Destroy() end
+end
+newMag.Name = "NewMag"
+newMag.Anchored = true
+newMag.CanCollide = false
+newMag.CanQuery = false
+newMag.CanTouch = false
+newMag.CastShadow = false
+newMag.LocalTransparencyModifier = 1
+newMag.Parent = vm
+
+local GP, GR = V3(-0.04, 0.03, 0.05), V3(5, 6, -16)
+local POUCH = V3(0.15, -1.4, 0.6)
+local AKR = {
+	Time = 1.6,
+	gpos = { { 0, V3() }, { 0.05, V3(0.003, -0.008, 0) }, { 0.3, GP }, { 0.52, GP + V3(0.003, -0.004, 0) }, { 0.6, GP + V3(0.002, 0.006, 0), "out" }, { 0.9, GP + V3(0, -0.006, 0) }, { 1.08, GP + V3(0, 0.004, 0), "out" }, { 1.45, V3() } },
+	grot = { { 0, V3() }, { 0.05, V3(-1, 0, 1) }, { 0.32, GR }, { 0.52, GR + V3(-1, 1, 0) }, { 0.62, GR + V3(1, 0, -1), "out" }, { 0.9, GR + V3(-2, 1, 1) }, { 1.08, GR + V3(0, 1, 0), "out" }, { 1.5, V3() } },
+	away = { { 0, 0 }, { 0.06, 0 }, { 0.24, 1, "in" }, { 0.3, 1 }, { 0.31, 0 } },
+	hold = { { 0.3, 0 }, { 0.31, 1 }, { 1.12, 1 }, { 1.4, 0 } },
+	nmAng = { { 0.31, 10 }, { 0.52, 30, "out" }, { 0.6, 28, "in" }, { 0.86, 24 }, { 0.95, 24 }, { 1.08, 0, "in" } },
+	nmOff = { { 0.31, V3(0, -1.1, 0.45) }, { 0.52, V3(0, -0.32, 0.12), "out" }, { 0.6, V3(0, -0.2, -0.02), "in" }, { 0.86, V3(0, -0.07, -0.02) }, { 0.95, V3(), "out" } },
+	newShow = { { 0.3, 0 }, { 0.31, 1 }, { 1.08, 1 }, { 1.081, 0 } },
+	omAng = { { 0.52, 0 }, { 0.6, 22, "in" } },
+	omOff = { { 0.52, V3() }, { 0.6, V3(0, -0.06, -0.03), "in" } },
+	oldShow = { { 0, 1 }, { 0.6, 1 }, { 0.601, 0 }, { 1.08, 0 }, { 1.081, 1 } },
+	events = { { 0.6, "MagOut" }, { 1.08, "MagIn" } },
+}
+S.gp = { p = V3(), v = V3() }
+S.go = { p = V3(), v = V3() }
+S.th = {}
+S.oldMagCF = nil
+
+local function akEvent(name)
+	if name == "MagOut" then
+		if S.oldMagCF then
+			local c = MAG:Clone()
+			for _, d in ipairs(c:GetDescendants()) do
+				if d:IsA("JointInstance") or d:IsA("Constraint") then d:Destroy() end
+			end
+			c.Anchored = false
+			c.CanCollide = true
+			c.Massless = false
+			c.LocalTransparencyModifier = 0
+			c.CFrame = S.oldMagCF
+			c.Parent = workspace
+			c.AssemblyLinearVelocity = handle.CFrame.LookVector * 2.2 + V3(0, -3, 0)
+			c.AssemblyAngularVelocity = handle.CFrame.RightVector * -4
+			Debris:AddItem(c, 6)
+		end
+		table.insert(S.th, { os.clock(), 0.035, V3(0, 0.005, -0.004), V3(0.6, (math.random() - 0.5) * 0.4, -0.4) })
+	elseif name == "MagIn" then
+		local take = math.min(CFG.Mag - S.ammo, S.reserve)
+		S.ammo += take
+		S.reserve -= take
+		table.insert(S.th, { os.clock(), 0.05, V3(0, 0.012, 0), V3(1.2, (math.random() - 0.5) * 0.6, (math.random() - 0.5) * 0.8) })
+	end
+end
+
 local function reload()
 	if S.reloading or S.ammo >= CFG.Mag or S.reserve <= 0 or not S.equipped then return end
 	S.reloading = true
@@ -492,36 +607,72 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	S.bobA += ((moving and not S.reloading and 1 or 0) - S.bobA) * math.min(1, dt * 8)
 	S.bob += dt * (S.sprint and 9.5 or 7) * S.bobA
 	local bob = CFrame.new(math.sin(S.bob) * 0.012 * S.bobA, (math.cos(2 * S.bob) - 1) * 0.006 * S.bobA, 0) * CFrame.Angles(0, 0, math.rad(math.sin(S.bob) * 0.5 * S.bobA))
-	local RW, RA, RM, raw, rmw, RR
+	local tg, to = V3(), V3()
+	local lhold, laway, oldShow, newShow = 0, 0, 1, 0
+	local nmA, nmO, omA, omO = 0, V3(), 0, V3()
 	if S.reloading then
 		local t = now - S.reloadStart
-		for i, m in ipairs(RELOAD.markers) do
-			if t >= m.t and not S.played[i] then
+		for i, e in ipairs(AKR.events) do
+			if t >= e[1] and not S.played[i] then
 				S.played[i] = true
-				if m.name == "Refill" then
-					local take = math.min(CFG.Mag - S.ammo, S.reserve)
-					S.ammo += take
-					S.reserve -= take
-				else
-					play(m.name, 0.97 + math.random() * 0.06)
-				end
+				akEvent(e[2])
 			end
 		end
-		if t >= RELOAD.length then
+		if t >= AKR.Time then
 			S.reloading = false
 			refreshAmmo()
 		else
-			RW, RA, RM, raw, rmw, RR = reloadRow(t)
+			tg = akSample(AKR.gpos, t, V3())
+			to = akSample(AKR.grot, t, V3())
+			laway = akSample(AKR.away, t, 0)
+			lhold = akSample(AKR.hold, t, 0)
+			nmA = akSample(AKR.nmAng, t, 0)
+			nmO = akSample(AKR.nmOff, t, V3())
+			omA = akSample(AKR.omAng, t, 0)
+			omO = akSample(AKR.omOff, t, V3())
+			oldShow = akSample(AKR.oldShow, t, 1)
+			newShow = akSample(AKR.newShow, t, 0)
 		end
 	end
-	local W = TILT * (RW or HOLD)
+	chase(S.gp, tg, 18, 0.82, dt)
+	chase(S.go, to, 16, 0.8, dt)
+	local W = TILT * HOLD * CFrame.new(S.gp.p) * CFrame.Angles(math.rad(S.go.p.X), math.rad(S.go.p.Y), math.rad(S.go.p.Z))
+	if #S.th > 0 then
+		local tp, tr = V3(), V3()
+		local nowT = os.clock()
+		for i = #S.th, 1, -1 do
+			local h = S.th[i]
+			local e = nowT - h[1]
+			if e > h[2] * 8 then
+				table.remove(S.th, i)
+			else
+				local k = (e / h[2]) * math.exp(1 - e / h[2])
+				tp += h[3] * k
+				tr += h[4] * k
+			end
+		end
+		W = W * CFrame.new(tp) * CFrame.Angles(math.rad(tr.X), math.rad(tr.Y), math.rad(tr.Z))
+	end
 	root.CFrame = camera.CFrame * bob * W * PIVOT * CFrame.Angles(S.sw.p.X, S.sw.p.Y, 0) * CFrame.Angles(S.rr.p.X, S.rr.p.Y, S.rr.p.Z) * PIVOT:Inverse() * CFrame.new(S.rp.p)
 	for _, m in pairs(motors) do
 		m.Transform = REST
 	end
-	motors.RightArm.Transform = RR and RSHIFT:Lerp(RC0_INV * RR, raw) or RSHIFT
-	motors.LeftArm.Transform = RA and LREST:Lerp(LC0_INV * RA, raw) or LREST
-	if RM then motors.Mag.Transform = REST:Lerp(MC0_INV * RM, rmw) end
+	motors.RightArm.Transform = RSHIFT
+	local newMagCF = rockT(nmA, nmO) * M0
+	local oldMagCF = rockT(omA, omO) * M0
+	motors.Mag.Transform = M0:Inverse() * oldMagCF
+	S.oldMagCF = handle.CFrame * oldMagCF
+	MAG.LocalTransparencyModifier = oldShow < 0.5 and 1 or 0
+	newMag.CFrame = handle.CFrame * newMagCF
+	newMag.LocalTransparencyModifier = newShow < 0.5 and 1 or 0
+	local armCF = motors.LeftArm.C0 * LREST
+	if lhold > 0.001 then
+		armCF = armCF:Lerp(newMagCF * HANDMAG, lhold)
+	end
+	if laway > 0.001 then
+		armCF = armCF + POUCH * laway
+	end
+	motors.LeftArm.Transform = LC0_INV * armCF
 	S.shake = CFrame.Angles(S.cam.p.X, S.cam.p.Y, 0)
 	camera.CFrame = camera.CFrame * S.shake
 	camera.FieldOfView = CFG.Fov
@@ -537,6 +688,10 @@ local function equip(on)
 		S.firing = false
 		S.reloading = false
 		for _, m in pairs(motors) do m.Transform = REST end
+		newMag.LocalTransparencyModifier = 1
+		MAG.LocalTransparencyModifier = 0
+		S.gp.p, S.gp.v, S.go.p, S.go.v = V3(), V3(), V3(), V3()
+		table.clear(S.th)
 		camera.CFrame = camera.CFrame * S.shake:Inverse()
 		S.shake = CFrame.new()
 	end
