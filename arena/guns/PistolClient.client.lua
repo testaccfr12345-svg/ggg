@@ -1,0 +1,608 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SoundService = game:GetService("SoundService")
+local Debris = game:GetService("Debris")
+
+local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+local Guns = require(ReplicatedStorage:WaitForChild("GunConfig"))
+local remote = ReplicatedStorage:WaitForChild("GunRemote")
+
+local TOOL_NAME = "USP Compact"
+local G = Guns.USP_Compact
+local V = G.View
+local K = G.Kick
+local SC = V.Scale
+local SKIN = Color3.fromRGB(234, 184, 146)
+local ARM = Vector3.new(0.348, 2.157, 0.361)
+local LEN = ARM.Y
+local FX = {
+	Flash = { "rbxassetid://129601674159879", "rbxassetid://100601335369827", "rbxassetid://78303964923788" },
+	Glow = "rbxassetid://78615440676567",
+	Spark = "rbxassetid://115254309039535",
+	Smoke = "rbxassetid://115713613702198",
+	Shot = { "rbxassetid://92548218332516", 1.2, 1.25 },
+}
+
+local function rad(v)
+	return CFrame.Angles(math.rad(v.X), math.rad(v.Y), math.rad(v.Z))
+end
+
+local folder = Instance.new("Folder")
+folder.Name = "PistolView"
+
+local function makeArm(name)
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Size = ARM
+	p.Color = SKIN
+	p.Material = Enum.Material.SmoothPlastic
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	local m = Instance.new("SpecialMesh")
+	m.MeshType = Enum.MeshType.FileMesh
+	m.MeshId = "rbxasset://fonts/leftarm.mesh"
+	m.Scale = Vector3.new(ARM.X, ARM.Y / 2, ARM.Z)
+	m.Parent = p
+	p.Parent = folder
+	return p
+end
+local armR, armL = makeArm("RightArm"), makeArm("LeftArm")
+
+local gun = ReplicatedStorage:WaitForChild("Guns"):WaitForChild(G.Model):Clone()
+gun:ScaleTo(SC)
+gun.Parent = folder
+local pivot = gun:GetPivot()
+local parts, rel, group = {}, {}, {}
+for _, p in ipairs(gun:GetDescendants()) do
+	if p:IsA("BasePart") then
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.CastShadow = false
+		table.insert(parts, p)
+		rel[p] = pivot:ToObjectSpace(p.CFrame)
+		group[p] = p.Name == G.Groups.Slide and "slide" or (p.Name == "Magazine" and "mag") or nil
+	end
+end
+local magPart = gun:FindFirstChild("Magazine", true)
+
+local muzzleAtt = Instance.new("Attachment")
+local muzzlePart = Instance.new("Part")
+muzzlePart.Name = "Muzzle"
+muzzlePart.Size = Vector3.new(0.05, 0.05, 0.05)
+muzzlePart.Transparency = 1
+muzzlePart.Anchored = true
+muzzlePart.CanCollide = false
+muzzlePart.CanQuery = false
+muzzlePart.CanTouch = false
+muzzlePart.Parent = folder
+muzzleAtt.Parent = muzzlePart
+
+local function emitter(texture, life)
+	local pe = Instance.new("ParticleEmitter")
+	pe.Texture = texture
+	pe.LightEmission = 1
+	pe.LightInfluence = 0
+	pe.Rate = 0
+	pe.Speed = NumberRange.new(0)
+	pe.Lifetime = NumberRange.new(life)
+	pe.Rotation = NumberRange.new(0, 360)
+	pe.LockedToPart = true
+	pe.Parent = muzzleAtt
+	return pe
+end
+local flash = emitter(FX.Flash[1], 0.035)
+flash.Size = NumberSequence.new(0.32)
+local glow = emitter(FX.Glow, 0.05)
+glow.Size = NumberSequence.new(0.55)
+glow.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.45), NumberSequenceKeypoint.new(1, 1) })
+local smoke = emitter(FX.Smoke, 0.7)
+smoke.LightEmission = 0
+smoke.LightInfluence = 0.6
+smoke.Color = ColorSequence.new(Color3.fromRGB(205, 206, 210))
+smoke.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.02), NumberSequenceKeypoint.new(1, 0.16) })
+smoke.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.8), NumberSequenceKeypoint.new(1, 1) })
+smoke.Speed = NumberRange.new(0.12, 0.25)
+smoke.Acceleration = Vector3.new(0, 0.5, 0)
+local light = Instance.new("PointLight")
+light.Color = Color3.fromRGB(255, 180, 90)
+light.Range = 10
+light.Brightness = 0
+light.Shadows = false
+light.Parent = muzzleAtt
+
+local shotSound = Instance.new("Sound")
+shotSound.SoundId = FX.Shot[1]
+shotSound.Volume = FX.Shot[2]
+shotSound.PlaybackSpeed = FX.Shot[3]
+shotSound.Parent = SoundService
+
+local S = {
+	equipped = false, tool = nil, ammo = G.MagSize, reserve = G.Reserve, last = 0, heat = 0,
+	anim = nil, animT = 0, events = {}, reloading = false, slide = 0, slideLock = false, slideAt = -1,
+	rp = { p = Vector3.zero, v = Vector3.zero }, rr = { p = Vector3.zero, v = Vector3.zero }, vk = { p = Vector3.zero, v = Vector3.zero },
+	t = 0, bob = 0, bobA = 0, run = 0, crouch = 0, swX = 0, swY = 0, sX = 0, sY = 0, lastCam = nil, held = false, tap = false,
+}
+
+local function spring(sp, k, damp, dt)
+	local n = math.max(1, math.ceil(dt * 240))
+	local h = dt / n
+	for _ = 1, n do
+		sp.v += (-sp.p * k - sp.v * damp) * h
+		sp.p += sp.v * h
+	end
+end
+
+local function ease(u, kind)
+	if kind == "out" then
+		return 1 - (1 - u) * (1 - u)
+	elseif kind == "in" then
+		return u * u
+	end
+	return u * u * (3 - 2 * u)
+end
+
+local function sample(track, t, zero)
+	if not track or #track == 0 then
+		return zero
+	end
+	if t <= track[1][1] then
+		return track[1][2]
+	end
+	for i = 2, #track do
+		local b = track[i]
+		if t <= b[1] then
+			local a = track[i - 1]
+			local u = ease((t - a[1]) / math.max(1e-4, b[1] - a[1]), b[3])
+			return a[2] + (b[2] - a[2]) * u
+		end
+	end
+	return track[#track][2]
+end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "PistolHUD"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
+gui.Enabled = false
+gui.Parent = player:WaitForChild("PlayerGui")
+local ammoLabel = Instance.new("TextLabel")
+ammoLabel.AnchorPoint = Vector2.new(1, 1)
+ammoLabel.Position = UDim2.new(1, -24, 1, -18)
+ammoLabel.Size = UDim2.fromOffset(220, 40)
+ammoLabel.BackgroundTransparency = 1
+ammoLabel.Font = Enum.Font.GothamBold
+ammoLabel.TextSize = 30
+ammoLabel.TextColor3 = Color3.new(1, 1, 1)
+ammoLabel.TextStrokeTransparency = 0.7
+ammoLabel.TextXAlignment = Enum.TextXAlignment.Right
+ammoLabel.Parent = gui
+local function refreshAmmo()
+	ammoLabel.Text = tostring(S.ammo) .. "  /  " .. tostring(S.reserve)
+end
+refreshAmmo()
+
+local function play(name, onDone)
+	local a = G.Anims[name]
+	S.anim, S.animT, S.animDone = a, 0, onDone
+	S.events = {}
+	for _, e in ipairs(a.events or {}) do
+		table.insert(S.events, { e[1], e[2] })
+	end
+end
+
+local function dropMag(at)
+	if not magPart then
+		return
+	end
+	local m = magPart:Clone()
+	m.Anchored = false
+	m.CanCollide = true
+	m.CFrame = at
+	m.Parent = workspace
+	m.AssemblyLinearVelocity = camera.CFrame.UpVector * -2
+	Debris:AddItem(m, 6)
+end
+
+local function onEvent(name)
+	if name == "MagIn" then
+		local take = math.min(G.MagSize - S.ammo, S.reserve)
+		S.ammo += take
+		S.reserve -= take
+		refreshAmmo()
+	elseif name == "MagDrop" then
+		S.dropMag = true
+	elseif name == "SlideRelease" then
+		S.slideLock = false
+		S.slideAt = os.clock()
+		S.slideKick = true
+	end
+end
+
+local function reload()
+	if not S.equipped or S.reloading or S.anim or S.ammo >= G.MagSize or S.reserve <= 0 then
+		return
+	end
+	S.reloading = true
+	local empty = S.ammo == 0
+	play(empty and "ReloadEmpty" or "ReloadTactical", function()
+		S.reloading = false
+	end)
+end
+
+local rayParams = RaycastParams.new()
+rayParams.FilterType = Enum.RaycastFilterType.Exclude
+
+local function impact(pos, normal)
+	local a = Instance.new("Attachment")
+	a.WorldCFrame = CFrame.lookAt(pos, pos + normal)
+	a.Parent = workspace.Terrain
+	local pe = Instance.new("ParticleEmitter")
+	pe.Texture = FX.Spark
+	pe.LightEmission = 1
+	pe.Speed = NumberRange.new(6, 14)
+	pe.Lifetime = NumberRange.new(0.06, 0.14)
+	pe.SpreadAngle = Vector2.new(40, 40)
+	pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.06), NumberSequenceKeypoint.new(1, 0.01) })
+	pe.EmissionDirection = Enum.NormalId.Front
+	pe.Rate = 0
+	pe.Parent = a
+	pe:Emit(6)
+	local dust = Instance.new("ParticleEmitter")
+	dust.Texture = FX.Smoke
+	dust.Color = ColorSequence.new(Color3.fromRGB(190, 186, 176))
+	dust.Speed = NumberRange.new(0.6, 1.4)
+	dust.Lifetime = NumberRange.new(0.4, 0.7)
+	dust.SpreadAngle = Vector2.new(25, 25)
+	dust.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.12), NumberSequenceKeypoint.new(1, 0.45) })
+	dust.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(1, 1) })
+	dust.EmissionDirection = Enum.NormalId.Front
+	dust.Rate = 0
+	dust.Parent = a
+	dust:Emit(3)
+	Debris:AddItem(a, 1)
+end
+
+local function shoot()
+	S.ammo -= 1
+	S.last = os.clock()
+	refreshAmmo()
+	local char = player.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	local moving = hum and hum.MoveDirection.Magnitude > 0.1
+	local air = hum and hum.FloorMaterial == Enum.Material.Air
+	local spread = G.Spread.Hip + S.heat + (moving and G.Spread.Move or 0) + (air and G.Spread.Air or 0)
+	S.heat = math.min(G.Spread.Max, S.heat + G.Spread.PerShot)
+	local cam = camera.CFrame
+	local r = math.rad(spread) * math.sqrt(math.random())
+	local a = math.random() * math.pi * 2
+	local dir = (cam * CFrame.Angles(math.sin(a) * r, math.cos(a) * r, 0)).LookVector
+	rayParams.FilterDescendantsInstances = { char, folder }
+	local hit = workspace:Raycast(cam.Position, dir * G.Range, rayParams)
+	if hit then
+		local model = hit.Instance:FindFirstAncestorOfClass("Model")
+		local h = model and model:FindFirstChildOfClass("Humanoid")
+		if h and model ~= char then
+			remote:FireServer("hit", model, hit.Instance.Name == "Head", cam.Position, hit.Position, hit.Instance, hit.Normal)
+		else
+			impact(hit.Position, hit.Normal)
+		end
+	end
+	flash.Texture = FX.Flash[math.random(1, #FX.Flash)]
+	flash:Emit(1)
+	glow:Emit(1)
+	smoke:Emit(2)
+	light.Brightness = 3
+	local c = shotSound:Clone()
+	c.PlaybackSpeed = FX.Shot[3] * (0.96 + math.random() * 0.08)
+	c.Parent = SoundService
+	c:Play()
+	Debris:AddItem(c, 2)
+	local side = math.random() < 0.5 and -1 or 1
+	S.rp.v += Vector3.new(0, 0.04, K.Back * 30)
+	S.rr.v += Vector3.new(K.Rise * 30, side * K.Twist * 20, side * K.Roll * 20)
+	S.vk.v += Vector3.new(K.Pitch * 14, side * K.Yaw * 14, 0)
+	S.slideAt = os.clock()
+	if S.ammo <= 0 then
+		S.slideLock = true
+	end
+end
+
+local function canFire()
+	return S.equipped and not S.reloading and not S.anim and os.clock() - S.last >= G.FireGap and S.run < 0.3
+end
+
+local function trigger()
+	if not canFire() then
+		return
+	end
+	if S.ammo > 0 then
+		shoot()
+	elseif S.reserve > 0 then
+		reload()
+	end
+end
+
+local touchGui
+local function touchButtons()
+	if not UIS.TouchEnabled or touchGui then
+		return
+	end
+	local pg = player:WaitForChild("PlayerGui")
+	touchGui = Instance.new("ScreenGui")
+	touchGui.Name = "PistolButtons"
+	touchGui.ResetOnSpawn = false
+	touchGui.DisplayOrder = 6
+	touchGui.Enabled = false
+	touchGui.Parent = pg
+	local function btn(name, text)
+		local b = Instance.new("TextButton")
+		b.Name = name
+		b.Text = text
+		b.Font = Enum.Font.GothamBold
+		b.TextColor3 = Color3.new(1, 1, 1)
+		b.TextScaled = true
+		b.AutoButtonColor = false
+		b.AnchorPoint = Vector2.new(0.5, 0.5)
+		b.BackgroundColor3 = Color3.new(0, 0, 0)
+		b.BackgroundTransparency = 0.55
+		local c = Instance.new("UICorner")
+		c.CornerRadius = UDim.new(0.5, 0)
+		c.Parent = b
+		local s = Instance.new("UIStroke")
+		s.Color = Color3.new(1, 1, 1)
+		s.Thickness = 2
+		s.Transparency = 0.45
+		s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		s.Parent = b
+		local pad = Instance.new("UIPadding")
+		pad.PaddingTop = UDim.new(0.3, 0)
+		pad.PaddingBottom = UDim.new(0.3, 0)
+		pad.Parent = b
+		b.Parent = touchGui
+		return b
+	end
+	local fire = btn("Fire", "FIRE")
+	local rel = btn("Reload", "R")
+	local function layout()
+		local tg = pg:FindFirstChild("TouchGui")
+		local jump = tg and tg:FindFirstChild("JumpButton", true)
+		if not jump or jump.AbsoluteSize.X <= 0 then
+			return false
+		end
+		touchGui.IgnoreGuiInset = tg.IgnoreGuiInset
+		local J = jump.AbsoluteSize.X
+		local jc = jump.AbsolutePosition + jump.AbsoluteSize / 2
+		fire.Size = UDim2.fromOffset(J * 1.05, J * 1.05)
+		fire.Position = UDim2.fromOffset(jc.X - J * 1.3, jc.Y - J * 1.25)
+		rel.Size = UDim2.fromOffset(J * 0.65, J * 0.65)
+		rel.Position = UDim2.fromOffset(jc.X, jc.Y - J * 2.25)
+		return true
+	end
+	task.spawn(function()
+		while not layout() do
+			task.wait(0.5)
+		end
+	end)
+	fire.InputBegan:Connect(function(i)
+		if i.UserInputType == Enum.UserInputType.Touch then
+			trigger()
+		end
+	end)
+	rel.InputBegan:Connect(function(i)
+		if i.UserInputType == Enum.UserInputType.Touch then
+			reload()
+		end
+	end)
+end
+
+UIS.InputBegan:Connect(function(input, processed)
+	if processed or not S.equipped then
+		return
+	end
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		trigger()
+	elseif input.KeyCode == Enum.KeyCode.R then
+		reload()
+	end
+end)
+
+local function equip(on, tool)
+	S.equipped = on
+	S.tool = on and tool or nil
+	player:SetAttribute("Holding", on or nil)
+	gui.Enabled = on
+	if touchGui then
+		touchGui.Enabled = on
+	end
+	if on then
+		folder.Parent = camera
+		S.reloading = false
+		play("Draw")
+	else
+		folder.Parent = nil
+		S.anim = nil
+		S.reloading = false
+	end
+end
+
+local function hookTool(tool)
+	if tool:IsA("Tool") and tool.Name == TOOL_NAME and not tool:GetAttribute("PistolHooked") then
+		tool:SetAttribute("PistolHooked", true)
+		tool.Equipped:Connect(function()
+			equip(true, tool)
+		end)
+		tool.Unequipped:Connect(function()
+			equip(false)
+		end)
+	end
+end
+
+local function hookChar(char)
+	S.ammo, S.reserve = G.MagSize, G.Reserve
+	S.slideLock = false
+	refreshAmmo()
+	equip(false)
+	char.ChildAdded:Connect(hookTool)
+	local bp = player:WaitForChild("Backpack")
+	bp.ChildAdded:Connect(hookTool)
+	for _, t in ipairs(bp:GetChildren()) do
+		hookTool(t)
+	end
+	for _, t in ipairs(char:GetChildren()) do
+		hookTool(t)
+	end
+end
+player.CharacterAdded:Connect(hookChar)
+if player.Character then
+	task.spawn(hookChar, player.Character)
+end
+touchButtons()
+
+local function placeArm(part, hand, shoulder, inset)
+	local dir = (shoulder - hand).Unit
+	local center = hand + dir * (LEN / 2 - inset)
+	local right = camera.CFrame.RightVector
+	right = (right - dir * right:Dot(dir))
+	if right.Magnitude < 1e-3 then
+		right = Vector3.xAxis
+	end
+	part.CFrame = CFrame.fromMatrix(center, right.Unit, dir)
+end
+
+local moveParts, moveCFs = {}, {}
+
+RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, function(dt)
+	dt = math.min(dt, 1 / 20)
+	S.heat = math.max(0, S.heat - G.Spread.Recover * dt)
+	light.Brightness = math.max(0, light.Brightness - dt * 40)
+	spring(S.rp, K.Stiff, K.Damp, dt)
+	spring(S.rr, K.Stiff, K.Damp, dt)
+	spring(S.vk, K.ViewStiff, K.ViewDamp, dt)
+	local c = player.Character
+	local hum = c and c:FindFirstChildOfClass("Humanoid")
+	local root = c and c:FindFirstChild("HumanoidRootPart")
+	if not S.equipped or not hum or not root or hum.Health <= 0 then
+		folder.Parent = nil
+		S.vkApplied = nil
+		return
+	end
+	folder.Parent = camera
+	local kickNow = S.vk.p
+	local kickLast = S.vkApplied or Vector3.zero
+	S.vkApplied = kickNow
+	camera.CFrame *= CFrame.Angles(math.rad(kickNow.X - kickLast.X), math.rad(kickNow.Y - kickLast.Y), 0)
+	local cam = camera.CFrame
+	S.t += dt
+
+	local vel = root.AssemblyLinearVelocity
+	local planar = Vector3.new(vel.X, 0, vel.Z).Magnitude
+	local grounded = hum.FloorMaterial ~= Enum.Material.Air
+	local moving = grounded and planar > 1
+	local sprint = c:GetAttribute("Sprinting") == true or player:GetAttribute("Sprint") == true or hum.WalkSpeed >= 22
+	S.bobA += ((moving and math.min(planar / 16, 1.5) or 0) - S.bobA) * math.min(1, dt * 8)
+	S.bob += dt * planar * 0.55
+	S.run += (((sprint and moving and not S.reloading) and 1 or 0) - S.run) * math.min(1, dt * 8)
+	S.crouch += ((player:GetAttribute("Crouch") and 1 or 0) - S.crouch) * math.min(1, dt * 8)
+	if S.lastCam then
+		local d = S.lastCam:ToObjectSpace(cam)
+		local rx, ry = d:ToEulerAnglesYXZ()
+		S.swX = math.clamp(S.swX + ry * 0.1, -0.04, 0.04)
+		S.swY = math.clamp(S.swY - rx * 0.1, -0.04, 0.04)
+	end
+	S.lastCam = cam
+	S.swX += (-S.swX) * math.min(1, dt * 6)
+	S.swY += (-S.swY) * math.min(1, dt * 6)
+	S.sX += (S.swX - S.sX) * math.min(1, dt * 10)
+	S.sY += (S.swY - S.sY) * math.min(1, dt * 10)
+
+	local animPos, animRot, left, magOut, magOff, magShow = Vector3.zero, Vector3.zero, 0, 0, Vector3.zero, 1
+	if S.anim then
+		S.animT += dt
+		local a, t = S.anim, S.animT
+		animPos = sample(a.pos, t, Vector3.zero)
+		animRot = sample(a.rot, t, Vector3.zero)
+		left = sample(a.left, t, 0)
+		magOut = sample(a.magOut, t, 0)
+		magOff = sample(a.magOff, t, Vector3.zero)
+		magShow = sample(a.magShow, t, 1)
+		for i = #S.events, 1, -1 do
+			if t >= S.events[i][1] then
+				onEvent(S.events[i][2])
+				table.remove(S.events, i)
+			end
+		end
+		if t >= a.Time then
+			local done = S.animDone
+			S.anim = nil
+			if done then
+				done()
+			end
+		end
+	end
+
+	local hip = CFrame.new(V.Hip.Pos) * rad(V.Hip.Rot)
+	local spr = CFrame.new(V.Sprint.Pos) * rad(V.Sprint.Rot)
+	local base = hip:Lerp(spr, S.run)
+	local breathe = math.sin(S.t * 1.7) * 0.008
+	local a = S.bobA
+	local bob = Vector3.new(math.sin(S.bob) * 0.022 * a - S.sX, -math.abs(math.cos(S.bob)) * 0.026 * a + breathe + S.sY - 0.05 * S.crouch, 0)
+	local rp, rr = S.rp.p, S.rr.p
+	local gunCF = cam * CFrame.new(bob) * base * CFrame.new(rp * Vector3.new(0, 1, 1)) * CFrame.Angles(math.rad(rr.X), math.rad(rr.Y), math.rad(rr.Z)) * CFrame.new(animPos) * rad(animRot)
+
+	local now = os.clock()
+	local back
+	if S.slideLock then
+		back = 1
+	else
+		local e = now - S.slideAt
+		local sb, sf = G.SlideTime.Back, G.SlideTime.Forward
+		if e < sb then
+			back = e / sb
+		elseif e < sb + sf then
+			back = 1 - (e - sb) / sf
+		else
+			back = 0
+		end
+	end
+	local slideCF = CFrame.new(0, 0, V.SlideTravel * SC * back)
+	local magCF = CFrame.new(V.MagAxis * (magOut * SC) + magOff * SC)
+
+	table.clear(moveParts)
+	table.clear(moveCFs)
+	for _, p in ipairs(parts) do
+		local g = group[p]
+		local cf = gunCF * rel[p]
+		if g == "slide" then
+			cf = gunCF * slideCF * rel[p]
+		elseif g == "mag" then
+			cf = gunCF * magCF * rel[p]
+			p.LocalTransparencyModifier = magShow < 0.5 and 1 or 0
+		end
+		table.insert(moveParts, p)
+		table.insert(moveCFs, cf)
+	end
+	workspace:BulkMoveTo(moveParts, moveCFs, Enum.BulkMoveMode.FireCFrameChanged)
+	muzzlePart.CFrame = gunCF * CFrame.new(V.Muzzle * SC)
+
+	if S.dropMag then
+		S.dropMag = nil
+		dropMag(gunCF * magCF * rel[magPart])
+	end
+
+	local rHand = (gunCF * CFrame.new(V.RightHand * SC)).Position
+	local rShoulder = (cam * CFrame.new(V.RightShoulder)).Position
+	placeArm(armR, rHand, rShoulder, V.RightInset)
+	local gripL = (gunCF * CFrame.new(V.LeftHand * SC)).Position
+	local magGrip = (gunCF * magCF * CFrame.new(V.MagGrip * SC)).Position
+	local lHand = gripL:Lerp(magGrip, left)
+	local lShoulder = (cam * CFrame.new(V.LeftShoulder)).Position
+	placeArm(armL, lHand, lShoulder, V.LeftInset)
+end)
