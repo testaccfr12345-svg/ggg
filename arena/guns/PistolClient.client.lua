@@ -127,7 +127,7 @@ shotSound.Parent = SoundService
 local S = {
 	equipped = false, tool = nil, ammo = G.MagSize, reserve = G.Reserve, last = 0, heat = 0,
 	anim = nil, animT = 0, events = {}, reloading = false, slide = 0, slideLock = false, slideAt = -1,
-	rp = { p = Vector3.zero, v = Vector3.zero }, pw = { p = 0, v = 0 }, gp = { p = Vector3.zero, v = Vector3.zero }, go = { p = Vector3.zero, v = Vector3.zero }, rr = { p = Vector3.zero, v = Vector3.zero }, vk = { p = Vector3.zero, v = Vector3.zero },
+	rp = { p = Vector3.zero, v = Vector3.zero }, pw = { p = 0, v = 0 }, ms = { p = Vector3.zero, v = Vector3.zero }, mr = { p = Vector3.zero, v = Vector3.zero }, gp = { p = Vector3.zero, v = Vector3.zero }, go = { p = Vector3.zero, v = Vector3.zero }, rr = { p = Vector3.zero, v = Vector3.zero }, vk = { p = Vector3.zero, v = Vector3.zero },
 	t = 0, bob = 0, bobA = 0, run = 0, crouch = 0, swX = 0, swY = 0, sX = 0, sY = 0, lastCam = nil, held = false, tap = false,
 }
 
@@ -226,8 +226,11 @@ local function onEvent(name)
 		S.ammo += take
 		S.reserve -= take
 		refreshAmmo()
-		S.gp.v += Vector3.new(0, 0.32, 0.04)
-		S.go.v += Vector3.new(-36, 4, 8)
+		S.gp.v += Vector3.new(0, 0.26, 0.04)
+		S.go.v += Vector3.new(-28, 3, 6)
+		S.ms.v += Vector3.new((math.random() - 0.5) * 0.2, 0.7, 0.18)
+		S.mr.v += Vector3.new(-150, (math.random() - 0.5) * 70, (math.random() - 0.5) * 90)
+		S.vk.v += Vector3.new(8, (math.random() - 0.5) * 4, 0)
 	elseif name == "MagDrop" then
 		S.dropMag = true
 	elseif name == "MagRelease" then
@@ -235,6 +238,8 @@ local function onEvent(name)
 	elseif name == "SlideHome" then
 		S.gp.v += Vector3.new(0, 0.06, 0.14)
 		S.go.v += Vector3.new(14, 0, 3)
+		S.ms.v += Vector3.new(0, 0.2, 0.35)
+		S.mr.v += Vector3.new(70, (math.random() - 0.5) * 30, (math.random() - 0.5) * 30)
 	elseif name == "SlideRelease" then
 		S.gp.v += Vector3.new(0, 0.1, 0.2)
 		S.go.v += Vector3.new(24, 0, 5)
@@ -442,6 +447,7 @@ local function equip(on, tool)
 	end
 	S.gp.p, S.gp.v, S.go.p, S.go.v = Vector3.zero, Vector3.zero, Vector3.zero, Vector3.zero
 	S.pw.p, S.pw.v = 0, 0
+	S.ms.p, S.ms.v, S.mr.p, S.mr.v = Vector3.zero, Vector3.zero, Vector3.zero, Vector3.zero
 	if on then
 		folder.Parent = camera
 		S.reloading = false
@@ -576,6 +582,8 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 	chase(S.gp, gTarget, 21, 0.85, dt)
 	chase(S.go, oTarget, 18, 0.82, dt)
 	chase(S.pw, pTarget, 16, 1, dt)
+	spring(S.ms, 3025, 31, dt)
+	spring(S.mr, 3025, 31, dt)
 	local animOri = S.go.p
 	local rc = V.RightArmCF or CFrame.new()
 	local pe1, pe2 = rc.Position + rc.UpVector * (LEN / 2), rc.Position - rc.UpVector * (LEN / 2)
@@ -589,6 +597,7 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 	local bob = Vector3.new(math.sin(S.bob) * 0.022 * a - S.sX, -math.abs(math.cos(S.bob)) * 0.026 * a + breathe + S.sY - 0.05 * S.crouch, 0)
 	local rp, rr = S.rp.p, S.rr.p
 	local gunCF = cam * CFrame.new(bob) * base * CFrame.new(rp * Vector3.new(0, 1, 1)) * CFrame.Angles(math.rad(rr.X), math.rad(rr.Y), math.rad(rr.Z)) * CFrame.new(animPos) * rad(animRot)
+	gunCF = gunCF * CFrame.new(S.ms.p) * CFrame.Angles(math.rad(S.mr.p.X), math.rad(S.mr.p.Y), math.rad(S.mr.p.Z))
 	local handCF = gunCF
 	gunCF = gunCF * CFrame.new(pivot) * CFrame.fromOrientation(math.rad(animOri.X), math.rad(animOri.Y), math.rad(animOri.Z)) * CFrame.new(-pivot)
 	local ra = G.Anims.ReloadTactical
