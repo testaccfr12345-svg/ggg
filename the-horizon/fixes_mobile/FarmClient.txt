@@ -91,8 +91,28 @@ local function updateHoe(root)
 	current.reason = ok and ("Dig here - " .. F.SOILS[soil].name) or why
 end
 
+local function isTouch()
+	local ok, preferred = pcall(function()
+		return UserInputService.PreferredInput
+	end)
+	if ok and preferred then
+		return preferred == Enum.PreferredInput.Touch
+	end
+	return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+end
+
+Bridge.hoeReason = function()
+	if flashText and os.clock() < flashUntil then
+		return flashText
+	end
+	if current.ok then
+		return nil
+	end
+	return current.reason
+end
+
 local function refreshHud()
-	hud.Visible = equipped ~= nil
+	hud.Visible = equipped ~= nil and not isTouch()
 	if not equipped then
 		return
 	end

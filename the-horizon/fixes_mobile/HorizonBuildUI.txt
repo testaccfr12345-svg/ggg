@@ -1957,14 +1957,19 @@ PX.PROMPT_TWEEN = TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirectio
 
 local function refreshPromptInfo(placing)
 	local cost = not placing.tool and costInfo(placing.name, placing.stone) or nil
-	local reason = placing.tool and Bridge.deployReason() or BuildHooks.GetPlaceBlockReason(placing.name, placing.stone)
+	local reason
+	if placing.hoe then
+		reason = Bridge.hoeReason and Bridge.hoeReason() or nil
+	else
+		reason = placing.tool and Bridge.deployReason() or BuildHooks.GetPlaceBlockReason(placing.name, placing.stone)
+	end
 	if reason == "" then
 		reason = nil
 	end
 	if not reason and cost and not cost.ok then
 		reason = "NEED " .. (cost.amount - cost.have) .. " MORE " .. cost.material
 	end
-	local status = reason and string.upper(tostring(reason)) or "READY TO PLACE"
+	local status = reason and string.upper(tostring(reason)) or (placing.hoe and "READY TO DIG" or "READY TO PLACE")
 	local bad = reason ~= nil
 	if status ~= PX.promptInfo.Status then
 		PX.promptInfo.Status = status
@@ -2021,8 +2026,17 @@ local function renderHud()
 	end
 	player:SetAttribute("Building", placing ~= nil or nil)
 	PX.setBlock(hammer == true or placing ~= nil, placing ~= nil or (hammer == true and not state.menuOpen and not state.inv and state.piece ~= nil))
+	PX.hoeShown = false
+	if not showPrompt and mobile and PX.hoeOn and not hammer and not PX.hoeInv and player:GetAttribute("MenuOpen") ~= true then
+		placing = PX.HOE
+		showPrompt = true
+		PX.hoeShown = true
+	end
 	if showPrompt then
-		local actionText = "PLACE " .. string.upper(fullName(placing.name, placing.stone, placing.structure))
+		PX.promptBar.Visible = not placing.hoe
+		PX.promptSupport.Visible = not placing.hoe
+		PX.promptCost.Visible = not placing.hoe
+		local actionText = placing.hoe and "DIG CROP PLOT" or "PLACE " .. string.upper(fullName(placing.name, placing.stone, placing.structure))
 		if promptAction.Text ~= actionText then
 			promptAction.Text = actionText
 			layoutPrompt()
@@ -2494,6 +2508,9 @@ local function promptTick()
 	if state.placing and promptWanted then
 		refreshPromptInfo(state.placing)
 	end
+	if PX.hoeShown then
+		refreshPromptInfo(PX.HOE)
+	end
 	if PX.hoeOn and (inventoryOpen() == true) ~= (PX.hoeInv == true) then
 		PX.hoeInv = inventoryOpen() == true
 		renderHud()
@@ -2509,6 +2526,7 @@ local function promptTick()
 end
 promptTick()
 
+PX.HOE = { name = "Crop Plot", tool = true, hoe = true }
 Bridge.hoePrompt = function(on)
 	PX.hoeOn = on == true
 	PX.hoeInv = on == true and inventoryOpen() == true
