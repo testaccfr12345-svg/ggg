@@ -8,6 +8,8 @@ local function reloadAnim(empty)
 	local events = { { 0.2, "MagRelease" }, { 0.28, "MagDrop" }, { 0.84, "MagIn" } }
 	if empty then
 		table.insert(events, { 0.9, "SlideRelease" })
+	else
+		table.insert(events, { 0.9, "SlideCycle" })
 	end
 	return {
 		Time = 1.3,

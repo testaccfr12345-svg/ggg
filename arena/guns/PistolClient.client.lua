@@ -232,6 +232,10 @@ local function onEvent(name)
 		S.dropMag = true
 	elseif name == "MagRelease" then
 		S.go.v += Vector3.new(10, 0, -12)
+	elseif name == "SlideCycle" then
+		S.rackAt = os.clock()
+		S.gp.v += Vector3.new(0, 0.08, 0.16)
+		S.go.v += Vector3.new(18, 0, 4)
 	elseif name == "SlideRelease" then
 		S.gp.v += Vector3.new(0, 0.1, 0.2)
 		S.go.v += Vector3.new(24, 0, 5)
@@ -598,6 +602,15 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 	local back
 	if S.slideLock then
 		back = 1
+	elseif S.rackAt and now - S.rackAt < 0.13 then
+		local e = now - S.rackAt
+		if e < 0.07 then
+			local u = e / 0.07
+			back = 1 - (1 - u) * (1 - u)
+		else
+			local u = (e - 0.07) / 0.06
+			back = 1 - u * u
+		end
 	else
 		local e = now - S.slideAt
 		local sb, sf = G.SlideTime.Back, G.SlideTime.Forward
