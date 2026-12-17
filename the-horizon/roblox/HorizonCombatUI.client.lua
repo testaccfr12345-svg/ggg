@@ -10,13 +10,14 @@ local CONFIG = {
 	TextSize = 24.15,
 	LetterSpacing = 2.5,
 	SkullIcon = "rbxassetid://127291044189297",
-	SkullShadowIcon = "rbxassetid://139962960453446",
+	SkullShadowIcon = "rbxassetid://105422285246188",
 	SkullSize = 18,
 	Gap = 5.25,
 	Color = Color3.fromRGB(224, 87, 74),
 	ShadowBlur = 2.5,
 	ShadowTransparency = 0.65,
-	SkullShadowScale = 1.5,
+	SkullShadowScale = 1.25,
+	SkullShadowTransparency = 0,
 	AboveHotbar = 10,
 	FallbackBottom = 68,
 	Duration = 10,
@@ -100,7 +101,7 @@ local function addSkull(x, shadow)
 	i.Size = UDim2.fromOffset(size, size)
 	i.ZIndex = shadow and 1 or 2
 	i.Parent = holder
-	table.insert(parts, { inst = i, prop = "ImageTransparency", on = shadow and CONFIG.ShadowTransparency or 0 })
+	table.insert(parts, { inst = i, prop = "ImageTransparency", on = shadow and CONFIG.SkullShadowTransparency or 0 })
 end
 
 do
