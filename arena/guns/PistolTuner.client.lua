@@ -5,16 +5,23 @@ local G = require(ReplicatedStorage:WaitForChild("GunConfig")).USP_Compact
 local A = { G.Anims.ReloadTactical, G.Anims.ReloadEmpty }
 
 local NAMES = { "X", "Y", "Z", "TILT X", "TILT Y", "TILT Z" }
+local TITLES = { "GUN + HAND", "GUN ONLY" }
 local p0, o0 = A[1].gpos[3][2], A[1].ori[3][2]
-local v = { p0.X, p0.Y, p0.Z, o0.X, o0.Y, o0.Z }
-local start = table.clone(v)
+local g0, r0 = A[1].GunOnlyPos, A[1].GunOnlyRot
+local sets = { { p0.X, p0.Y, p0.Z, o0.X, o0.Y, o0.Z }, { g0.X, g0.Y, g0.Z, r0.X, r0.Y, r0.Z } }
+local starts = { table.clone(sets[1]), table.clone(sets[2]) }
+local sel = 1
+local v = sets[1]
 local fine = false
 local frozen = true
 
 local function apply()
-	local P = Vector3.new(v[1], v[2], v[3])
-	local O = Vector3.new(v[4], v[5], v[6])
+	local h, g = sets[1], sets[2]
+	local P = Vector3.new(h[1], h[2], h[3])
+	local O = Vector3.new(h[4], h[5], h[6])
 	for _, a in ipairs(A) do
+		a.GunOnlyPos = Vector3.new(g[1], g[2], g[3])
+		a.GunOnlyRot = Vector3.new(g[4], g[5], g[6])
 		a.gpos[3][2] = P
 		a.gpos[4][2] = P + Vector3.new(0.004, -0.004, 0)
 		a.gpos[5][2] = P + Vector3.new(0, 0.004, 0)
@@ -31,13 +38,13 @@ gui.DisplayOrder = 50
 gui.Parent = player:WaitForChild("PlayerGui")
 local frame = Instance.new("Frame")
 frame.Position = UDim2.new(0, 10, 0.5, -190)
-frame.Size = UDim2.fromOffset(212, 380)
+frame.Size = UDim2.fromOffset(212, 410)
 frame.BackgroundColor3 = Color3.new(0, 0, 0)
 frame.BackgroundTransparency = 0.35
 frame.Parent = gui
 
 local labels = {}
-local copyBox, freezeB
+local copyBox, freezeB, title
 local function btn(text, x, y, w, parent, cb, repeatHold)
 	local b = Instance.new("TextButton")
 	b.Position = UDim2.fromOffset(x, y)
@@ -76,20 +83,28 @@ local function refresh()
 	for i, n in ipairs(NAMES) do
 		labels[i].Text = n .. " " .. (i <= 3 and string.format("%.2f", v[i]) or string.format("%d", v[i]))
 	end
-	copyBox.Text = string.format("R_POS = V(%.3f, %.3f, %.3f)\nR_ROT = V(%d, %d, %d)", v[1], v[2], v[3], v[4], v[5], v[6])
+	local h, g = sets[1], sets[2]
+	copyBox.Text = string.format("R_POS = V(%.3f, %.3f, %.3f)\nR_ROT = V(%d, %d, %d)\nGunOnlyPos = V(%.3f, %.3f, %.3f)\nGunOnlyRot = V(%d, %d, %d)", h[1], h[2], h[3], h[4], h[5], h[6], g[1], g[2], g[3], g[4], g[5], g[6])
+	title.Text = "< " .. TITLES[sel] .. " >"
 	freezeB.Text = frozen and "Pose: HOLD" or "Pose: OFF"
 	player:SetAttribute("ReloadTune", frozen or nil)
 end
 
-local title = Instance.new("TextLabel")
-title.Position = UDim2.fromOffset(6, 4)
-title.Size = UDim2.fromOffset(200, 24)
+title = Instance.new("TextLabel")
+title.Position = UDim2.fromOffset(40, 4)
+title.Size = UDim2.fromOffset(132, 24)
 title.BackgroundTransparency = 1
 title.Font = Enum.Font.GothamBold
 title.TextSize = 14
 title.TextColor3 = Color3.fromRGB(233, 185, 73)
-title.Text = "RELOAD GUN SPOT"
 title.Parent = frame
+local function switch()
+	sel = sel % 2 + 1
+	v = sets[sel]
+	refresh()
+end
+btn("<", 6, 2, 32, frame, switch).Size = UDim2.fromOffset(32, 26)
+btn(">", 174, 2, 32, frame, switch).Size = UDim2.fromOffset(32, 26)
 
 for i in ipairs(NAMES) do
 	local y = 30 + (i - 1) * 40
@@ -119,7 +134,8 @@ stepB = btn("Step: big", 6, 272, 98, frame, function()
 	stepB.Text = fine and "Step: small" or "Step: big"
 end)
 btn("Reset", 108, 272, 98, frame, function()
-	v = table.clone(start)
+	sets[sel] = table.clone(starts[sel])
+	v = sets[sel]
 	apply()
 	refresh()
 end)
@@ -130,7 +146,7 @@ end)
 
 copyBox = Instance.new("TextBox")
 copyBox.Position = UDim2.fromOffset(6, 352)
-copyBox.Size = UDim2.fromOffset(200, 24)
+copyBox.Size = UDim2.fromOffset(200, 54)
 copyBox.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
 copyBox.TextColor3 = Color3.new(1, 1, 1)
 copyBox.Font = Enum.Font.Code

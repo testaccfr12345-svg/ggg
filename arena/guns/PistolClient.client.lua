@@ -591,6 +591,13 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 	local gunCF = cam * CFrame.new(bob) * base * CFrame.new(rp * Vector3.new(0, 1, 1)) * CFrame.Angles(math.rad(rr.X), math.rad(rr.Y), math.rad(rr.Z)) * CFrame.new(animPos) * rad(animRot)
 	local handCF = gunCF
 	gunCF = gunCF * CFrame.new(pivot) * CFrame.fromOrientation(math.rad(animOri.X), math.rad(animOri.Y), math.rad(animOri.Z)) * CFrame.new(-pivot)
+	local ra = G.Anims.ReloadTactical
+	local rmag = ra.ori[3][2].Magnitude
+	local gw = rmag > 0 and math.clamp(animOri.Magnitude / rmag, 0, 1) or 0
+	if gw > 0 and ra.GunOnlyPos then
+		local gr = ra.GunOnlyRot * gw
+		gunCF = (gunCF + handCF:VectorToWorldSpace(ra.GunOnlyPos * gw)) * CFrame.fromOrientation(math.rad(gr.X), math.rad(gr.Y), math.rad(gr.Z))
+	end
 
 	local now = os.clock()
 	local back

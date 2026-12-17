@@ -18,6 +18,8 @@ local function reloadAnim(empty)
 		magShow = { { 0, 1 }, { 0.3, 0 }, { 0.5, 1 } },
 		magOut = { { 0.18, 0 }, { 0.3, 0.35, "in" }, { 0.31, 0.45 }, { 0.9, 0.45 }, { 0.98, 0.42 }, { 1.1, 0, "in" } },
 		magOff = { { 0.3, V(0, 0, 0) }, { 0.31, R_FAR }, { 0.51, R_FAR }, { 0.9, V(0, 0, 0), "out" } },
+		GunOnlyPos = V(0, 0, 0),
+		GunOnlyRot = V(0, 0, 0),
 		events = events,
 	}
 end
