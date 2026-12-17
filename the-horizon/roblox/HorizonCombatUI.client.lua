@@ -1,24 +1,23 @@
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local TextService = game:GetService("TextService")
-local GuiService = game:GetService("GuiService")
 
 local SHOW_TEST_BUTTONS = true
 
 local CONFIG = {
 	Text = "IN COMBAT",
 	Font = Enum.Font.PatrickHand,
-	TextSize = 32.2,
-	LetterSpacing = 3.3,
+	TextSize = 24.15,
+	LetterSpacing = 2.5,
 	SkullIcon = "rbxassetid://127291044189297",
-	SkullShadowIcon = "",
-	SkullSize = 24,
-	Gap = 7,
+	SkullShadowIcon = "rbxassetid://89662708817116",
+	SkullSize = 18,
+	Gap = 5.25,
 	Color = Color3.fromRGB(224, 87, 74),
 	ShadowDrop = 1,
 	ShadowTransparency = 0.6,
-	BelowTopbar = 16,
-	FallbackY = 71,
+	AboveHotbar = 10,
+	FallbackBottom = 68,
 	Duration = 10,
 	FadeIn = 0.2,
 	FadeOut = 0.35,
@@ -56,6 +55,7 @@ local scale = Instance.new("UIScale")
 scale.Parent = holder
 
 local parts = {}
+local topY
 local function addLabel(char, x, width, shadow)
 	local t = Instance.new("TextLabel")
 	t.Name = shadow and "Shadow" or "Char"
@@ -112,15 +112,32 @@ do
 	holder.Size = UDim2.fromOffset(x, math.max(CONFIG.TextSize, CONFIG.SkullSize))
 end
 
-local function topY()
-	local y = CONFIG.FallbackY
-	pcall(function()
-		local inset = GuiService.TopbarInset
-		if inset.Max.Y > 0 then
-			y = inset.Max.Y + CONFIG.BelowTopbar
-		end
-	end)
-	return y
+local hotbar = nil
+local function findHotbar()
+	if hotbar and hotbar.Parent then
+		return hotbar
+	end
+	hotbar = nil
+	local inv = playerGui:FindFirstChild("HorizonInventoryUI")
+	local hb = inv and inv:FindFirstChild("HotbarGroup", true)
+	if hb and hb:IsA("GuiObject") then
+		hotbar = hb
+		hb:GetPropertyChangedSignal("AbsolutePosition"):Connect(function()
+			if hotbar == hb and holder.Visible then
+				holder.Position = UDim2.new(0.5, 0, 0, topY())
+			end
+		end)
+	end
+	return hotbar
+end
+topY = function()
+	local k = scale.Scale
+	local h = holder.Size.Y.Offset * k / 2
+	local hb = findHotbar()
+	if hb and hb.Visible and hb.AbsoluteSize.Y > 0 then
+		return hb.AbsolutePosition.Y - gui.AbsolutePosition.Y - CONFIG.AboveHotbar * k - h
+	end
+	return gui.AbsoluteSize.Y - CONFIG.FallbackBottom * k - h
 end
 local function place(offset)
 	local s = gui.AbsoluteSize
@@ -131,11 +148,6 @@ local function place(offset)
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 	place()
-end)
-pcall(function()
-	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(function()
-		place()
-	end)
 end)
 place()
 
