@@ -13,9 +13,10 @@ local CONFIG = {
 	SkullSize = 18,
 	Gap = 5.25,
 	Color = Color3.fromRGB(224, 87, 74),
-	HazeTransparency = 0.86,
-	HazePadX = 22,
-	HazeHeight = 30,
+	HazeTransparency = 0.98,
+	HazeLayers = 5,
+	HazePadX = 14,
+	HazeHeight = 14,
 	AboveHotbar = 10,
 	FallbackBottom = 68,
 	Duration = 10,
@@ -108,28 +109,30 @@ do
 	addSkull(x)
 	x += CONFIG.SkullSize
 	holder.Size = UDim2.fromOffset(x, math.max(CONFIG.TextSize, CONFIG.SkullSize))
-	local haze = Instance.new("Frame")
-	haze.Name = "Haze"
-	haze.BackgroundColor3 = Color3.new(0, 0, 0)
-	haze.BackgroundTransparency = 1
-	haze.BorderSizePixel = 0
-	haze.AnchorPoint = Vector2.new(0.5, 0.5)
-	haze.Position = UDim2.fromScale(0.5, 0.5)
-	haze.Size = UDim2.fromOffset(x + CONFIG.HazePadX * 2, CONFIG.HazeHeight)
-	haze.ZIndex = 1
-	haze.Parent = holder
-	local hazeCorner = Instance.new("UICorner")
-	hazeCorner.CornerRadius = UDim.new(0.5, 0)
-	hazeCorner.Parent = haze
-	local hazeFade = Instance.new("UIGradient")
-	hazeFade.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 1),
-		NumberSequenceKeypoint.new(0.22, 0),
-		NumberSequenceKeypoint.new(0.78, 0),
-		NumberSequenceKeypoint.new(1, 1),
-	})
-	hazeFade.Parent = haze
-	table.insert(parts, { inst = haze, prop = "BackgroundTransparency", on = CONFIG.HazeTransparency })
+	for layer = 0, CONFIG.HazeLayers - 1 do
+		local haze = Instance.new("Frame")
+		haze.Name = "Haze"
+		haze.BackgroundColor3 = Color3.new(0, 0, 0)
+		haze.BackgroundTransparency = 1
+		haze.BorderSizePixel = 0
+		haze.AnchorPoint = Vector2.new(0.5, 0.5)
+		haze.Position = UDim2.fromScale(0.5, 0.5)
+		haze.Size = UDim2.fromOffset(x + CONFIG.HazePadX * 2 + layer * 9, CONFIG.HazeHeight + layer * 6)
+		haze.ZIndex = 1
+		haze.Parent = holder
+		local hazeCorner = Instance.new("UICorner")
+		hazeCorner.CornerRadius = UDim.new(0.5, 0)
+		hazeCorner.Parent = haze
+		local hazeFade = Instance.new("UIGradient")
+		hazeFade.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.22, 0),
+			NumberSequenceKeypoint.new(0.78, 0),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		hazeFade.Parent = haze
+		table.insert(parts, { inst = haze, prop = "BackgroundTransparency", on = CONFIG.HazeTransparency })
+	end
 end
 
 local hotbar = nil
