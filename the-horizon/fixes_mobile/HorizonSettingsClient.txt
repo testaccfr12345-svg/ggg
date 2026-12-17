@@ -146,12 +146,14 @@ function HIDE.hide(g)
 		return
 	end
 	HIDE.wanted[g] = g.Enabled
+	g:SetAttribute("HudWanted", g.Enabled)
 	HIDE.guards[g] = g:GetPropertyChangedSignal("Enabled"):Connect(function()
 		if not g.Enabled and HIDE.forced[g] then
 			HIDE.forced[g] = nil
 			return
 		end
 		HIDE.wanted[g] = g.Enabled
+		g:SetAttribute("HudWanted", g.Enabled)
 		if g.Enabled then
 			HIDE.forced[g] = true
 			g.Enabled = false
@@ -172,6 +174,7 @@ function HIDE.show(g)
 	HIDE.forced[g] = nil
 	local w = HIDE.wanted[g]
 	HIDE.wanted[g] = nil
+	g:SetAttribute("HudWanted", nil)
 	if w ~= nil and not HUD[g.Name] then
 		g.Enabled = w
 	end

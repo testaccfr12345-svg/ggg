@@ -489,7 +489,11 @@ local function setTouchControls(raftOn)
 		end
 		GuiService.TouchControlsEnabled = false
 		if mobile and hidden.mobile == nil then
-			hidden.mobile = mobile.Enabled
+			local wanted = mobile:GetAttribute("HudWanted")
+			if wanted == nil then
+				wanted = mobile.Enabled
+			end
+			hidden.mobile = wanted
 			mobile.Enabled = false
 		end
 	else

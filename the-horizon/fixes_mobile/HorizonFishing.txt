@@ -891,8 +891,23 @@ local function main()
 	end
 
 	UserInputService.InputBegan:Connect(function(input, gameProcessed)
-		if gameProcessed or phase ~= "play" then
+		if phase ~= "play" then
 			return
+		end
+		if gameProcessed then
+			if input.UserInputType ~= Enum.UserInputType.Touch then
+				return
+			end
+			local pg = Players.LocalPlayer:FindFirstChild("PlayerGui")
+			if not pg then
+				return
+			end
+			for _, g in ipairs(pg:GetGuiObjectsAtPosition(input.Position.X, input.Position.Y)) do
+				local sg = g:FindFirstAncestorOfClass("ScreenGui")
+				if g.Visible and g.Active and not (sg and sg.Name == "TouchCatcher") then
+					return
+				end
+			end
 		end
 		if input.UserInputType == Enum.UserInputType.MouseButton1 then
 			press()
