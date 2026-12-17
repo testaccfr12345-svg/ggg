@@ -10,12 +10,13 @@ local CONFIG = {
 	TextSize = 24.15,
 	LetterSpacing = 2.5,
 	SkullIcon = "rbxassetid://127291044189297",
-	SkullShadowIcon = "rbxassetid://89662708817116",
+	SkullShadowIcon = "",
 	SkullSize = 18,
 	Gap = 5.25,
 	Color = Color3.fromRGB(224, 87, 74),
-	ShadowDrop = 1,
-	ShadowTransparency = 0.6,
+	ShadowBlur = 2.5,
+	ShadowTransparency = 0.65,
+	SkullShadowScale = 1.5,
 	AboveHotbar = 10,
 	FallbackBottom = 68,
 	Duration = 10,
@@ -56,21 +57,34 @@ scale.Parent = holder
 
 local parts = {}
 local topY
-local function addLabel(char, x, width, shadow)
+local function addLabel(char, x, width)
 	local t = Instance.new("TextLabel")
-	t.Name = shadow and "Shadow" or "Char"
+	t.Name = "Char"
 	t.BackgroundTransparency = 1
 	t.Font = CONFIG.Font
 	t.TextSize = CONFIG.TextSize
 	t.Text = char
-	t.TextColor3 = shadow and Color3.new(0, 0, 0) or CONFIG.Color
+	t.TextColor3 = CONFIG.Color
 	t.TextTransparency = 1
 	t.AnchorPoint = Vector2.new(0, 0.5)
-	t.Position = UDim2.new(0, x, 0.5, shadow and CONFIG.ShadowDrop or 0)
+	t.Position = UDim2.new(0, x, 0.5, 0)
 	t.Size = UDim2.fromOffset(width, CONFIG.TextSize)
-	t.ZIndex = shadow and 1 or 2
+	t.ZIndex = 2
 	t.Parent = holder
-	table.insert(parts, { inst = t, prop = "TextTransparency", on = shadow and CONFIG.ShadowTransparency or 0 })
+	table.insert(parts, { inst = t, prop = "TextTransparency", on = 0 })
+	local ok, sh = pcall(function()
+		local u = Instance.new("UIShadow")
+		u.Mode = Enum.ApplyShadowMode.Text
+		u.Color = Color3.new(0, 0, 0)
+		u.Offset = UDim2.fromOffset(0, 0)
+		u.BlurRadius = UDim.new(0, CONFIG.ShadowBlur)
+		u.Transparency = 1
+		u.Parent = t
+		return u
+	end)
+	if ok and sh then
+		table.insert(parts, { inst = sh, prop = "Transparency", on = CONFIG.ShadowTransparency })
+	end
 end
 local function addSkull(x, shadow)
 	local i = Instance.new("ImageLabel")
@@ -80,9 +94,10 @@ local function addSkull(x, shadow)
 	i.ImageColor3 = shadow and Color3.new(0, 0, 0) or CONFIG.Color
 	i.ImageTransparency = 1
 	i.ScaleType = Enum.ScaleType.Fit
-	i.AnchorPoint = Vector2.new(0, 0.5)
-	i.Position = UDim2.new(0, x, 0.5, shadow and CONFIG.ShadowDrop or 0)
-	i.Size = UDim2.fromOffset(CONFIG.SkullSize, CONFIG.SkullSize)
+	local size = shadow and CONFIG.SkullSize * CONFIG.SkullShadowScale or CONFIG.SkullSize
+	i.AnchorPoint = Vector2.new(0.5, 0.5)
+	i.Position = UDim2.new(0, x + CONFIG.SkullSize / 2, 0.5, 0)
+	i.Size = UDim2.fromOffset(size, size)
 	i.ZIndex = shadow and 1 or 2
 	i.Parent = holder
 	table.insert(parts, { inst = i, prop = "ImageTransparency", on = shadow and CONFIG.ShadowTransparency or 0 })
@@ -97,8 +112,7 @@ do
 	for i, c in ipairs(chars) do
 		local w = TextService:GetTextSize(c, CONFIG.TextSize, CONFIG.Font, Vector2.new(1000, 1000)).X
 		if c ~= " " then
-			addLabel(c, x, w, true)
-			addLabel(c, x, w, false)
+			addLabel(c, x, w)
 		end
 		x += w
 		if i < #chars then
