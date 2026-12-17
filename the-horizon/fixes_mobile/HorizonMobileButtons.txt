@@ -695,7 +695,7 @@ task.spawn(function()
 		secs.TextColor3 = Color3.new(1, 1, 1)
 		secs.Text = ""
 		secs.ZIndex = 4
-		secs.Parent = content
+		secs.Parent = b
 		local fitScale = Instance.new("UIScale")
 		fitScale.Name = "Fit"
 		fitScale.Parent = b
@@ -775,7 +775,7 @@ task.spawn(function()
 			local B = makeButton(key, i)
 			if B then
 				B.button.InputBegan:Connect(function(input)
-					if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+					if (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) and os.clock() >= B.readyAt then
 						B.holdInput = input
 						pressLook(B, true)
 						use(B)
