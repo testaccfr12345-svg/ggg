@@ -523,7 +523,7 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 	S.sX += (S.swX - S.sX) * math.min(1, dt * 10)
 	S.sY += (S.swY - S.sY) * math.min(1, dt * 10)
 
-	local animPos, animRot, left, magOut, magOff, magShow = Vector3.zero, Vector3.zero, 0, 0, Vector3.zero, 1
+	local animPos, animRot, left, magOut, magOff, magShow, away, rik, animOri = Vector3.zero, Vector3.zero, 0, 0, Vector3.zero, 1, 0, 0, Vector3.zero
 	if S.anim then
 		S.animT += dt
 		local a, t = S.anim, S.animT
@@ -533,6 +533,9 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 		magOut = sample(a.magOut, t, 0)
 		magOff = sample(a.magOff, t, Vector3.zero)
 		magShow = sample(a.magShow, t, 1)
+		away = sample(a.away, t, 0)
+		rik = sample(a.rik, t, 0)
+		animOri = sample(a.ori, t, Vector3.zero)
 		for i = #S.events, 1, -1 do
 			if t >= S.events[i][1] then
 				onEvent(S.events[i][2])
@@ -555,7 +558,7 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 	local a = S.bobA
 	local bob = Vector3.new(math.sin(S.bob) * 0.022 * a - S.sX, -math.abs(math.cos(S.bob)) * 0.026 * a + breathe + S.sY - 0.05 * S.crouch, 0)
 	local rp, rr = S.rp.p, S.rr.p
-	local gunCF = cam * CFrame.new(bob) * base * CFrame.new(rp * Vector3.new(0, 1, 1)) * CFrame.Angles(math.rad(rr.X), math.rad(rr.Y), math.rad(rr.Z)) * CFrame.new(animPos) * rad(animRot)
+	local gunCF = cam * CFrame.new(bob) * base * CFrame.new(rp * Vector3.new(0, 1, 1)) * CFrame.Angles(math.rad(rr.X), math.rad(rr.Y), math.rad(rr.Z)) * CFrame.new(animPos) * rad(animRot) * CFrame.fromOrientation(math.rad(animOri.X), math.rad(animOri.Y), math.rad(animOri.Z))
 
 	local now = os.clock()
 	local back
@@ -599,10 +602,21 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 
 	if V.RightArmCF then
 		armR.CFrame = gunCF * V.RightArmCF
+		if rik > 0.001 then
+			local rc = V.RightArmCF
+			local e1, e2 = rc.Position + rc.UpVector * (LEN / 2), rc.Position - rc.UpVector * (LEN / 2)
+			local hand, far = e1, e2
+			if e2.Magnitude < e1.Magnitude then
+				hand, far = e2, e1
+			end
+			local rigid = armR.CFrame
+			placeArm(armR, gunCF * (V.RightReloadHand and V.RightReloadHand * SC or hand), cam * (V.RightReloadShoulder or hip * far), 0)
+			armR.CFrame = rigid:Lerp(armR.CFrame, rik)
+		end
 		local rest = gunCF * V.LeftArmCF
 		if left > 0.001 then
 			local magGrip = (gunCF * magCF * CFrame.new(V.MagGrip * SC)).Position
-			placeArm(armL, magGrip, (cam * CFrame.new(V.LeftShoulderCam)).Position, V.LeftInset)
+			placeArm(armL, magGrip, cam * (V.LeftReloadShoulder or V.LeftShoulderCam), V.LeftInset)
 			armL.CFrame = rest:Lerp(armL.CFrame, left)
 		else
 			armL.CFrame = rest
@@ -616,5 +630,8 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 		local lHand = gripL:Lerp(magGrip, left)
 		local lShoulder = (cam * CFrame.new(V.LeftShoulder)).Position
 		placeArm(armL, lHand, lShoulder, V.LeftInset)
+	end
+	if away > 0.001 and V.LeftAway then
+		armL.CFrame = armL.CFrame + cam:VectorToWorldSpace(V.LeftAway) * away
 	end
 end)

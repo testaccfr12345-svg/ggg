@@ -1,8 +1,27 @@
 local V = Vector3.new
 
-local TILT_POS = V(-0.07, 0.08, 0.05)
-local TILT_ROT = V(14, 6, 28)
-local AWAY = V(-0.28, -1.15, 0.2)
+local R_POS = V(-0.4, 0.44, 0.22)
+local R_ROT = V(25, 62, -12)
+local R_FAR = V(0, -1.5, -0.6)
+
+local function reloadAnim(empty)
+	local events = { { 0.26, "MagDrop" }, { 1.12, "MagIn" } }
+	if empty then
+		table.insert(events, { 1.22, "SlideRelease" })
+	end
+	return {
+		Time = 1.85,
+		pos = { { 0, V(0, 0, 0) }, { 0.28, R_POS, "out" }, { 0.62, R_POS + V(0.01, -0.012, 0) }, { 1.1, R_POS + V(0.015, -0.02, 0) }, { 1.15, R_POS + V(0.015, 0.02, 0), "out" }, { 1.3, R_POS + V(0.01, -0.01, 0) }, { 1.82, V(0, 0, 0), "smooth" } },
+		ori = { { 0, V(0, 0, 0) }, { 0.28, R_ROT, "out" }, { 0.62, R_ROT + V(-2, 1, 2) }, { 1.1, R_ROT + V(-3, 2, 3) }, { 1.16, R_ROT + V(2, 2, 3), "out" }, { 1.32, R_ROT }, { 1.82, V(0, 0, 0), "smooth" } },
+		rik = { { 0, 0 }, { 0.22, 1 }, { 1.4, 1 }, { 1.8, 0, "smooth" } },
+		away = { { 0, 0 }, { 0.24, 1, "in" }, { 0.5, 1 }, { 0.51, 0 } },
+		left = { { 0.5, 0 }, { 0.51, 1 }, { 1.2, 1 }, { 1.6, 0, "smooth" } },
+		magShow = { { 0, 1 }, { 0.26, 0 }, { 0.5, 1 } },
+		magOut = { { 0.26, 0 }, { 0.27, 0.45 }, { 0.98, 0.45 }, { 1.12, 0, "in" } },
+		magOff = { { 0.26, V(0, 0, 0) }, { 0.27, R_FAR }, { 0.51, R_FAR }, { 0.98, V(0, 0, 0), "out" } },
+		events = events,
+	}
+end
 
 local Guns = {}
 
@@ -26,7 +45,7 @@ Guns.USP_Compact = {
 	View = {
 		Scale = 0.9,
 		Hip = { Pos = V(0.34, -0.35, -1.3), Rot = V(2, 5, -4) },
-		HipCF = CFrame.new(0.3232, -0.3913, -1.5983, 0.9998, 0, 0.0199, 0.0004, 0.9998, -0.019, -0.0199, 0.019, 0.9996),
+		HipCF = CFrame.new(0.4732, -0.6413, -1.5983, 0.9998, 0, 0.0199, 0.0004, 0.9998, -0.019, -0.0199, 0.019, 0.9996),
 		RightArmCF = CFrame.new(0.12, -0.0694, 1.2228, 0.9967, 0.0723, 0.036, 0.0413, -0.0732, -0.9965, -0.0694, 0.9947, -0.076),
 		LeftArmCF = CFrame.new(-0.26, -0.5476, 0.9695, 0.839, -0.2843, 0.464, 0.3486, -0.3739, -0.8595, 0.4178, 0.8828, -0.2146),
 		LeftShoulderCam = V(-0.3524, -1.6773, 0.3119),
@@ -40,6 +59,10 @@ Guns.USP_Compact = {
 		RightShoulderAim = V(0.75, -2.3, 0.2),
 		LeftHand = V(-0.14, -0.27, 0.06),
 		LeftInset = 0.22,
+		LeftAway = V(-0.45, -1.3, 0.35),
+		RightReloadShoulder = V(1.45, -1.05, -0.7),
+		RightReloadHand = V(-0.12, -0.12, 0.3),
+		LeftReloadShoulder = V(-0.7, -1.6, -0.7),
 		LeftShoulder = V(-0.95, -1.5, -0.3),
 		LeftRest = V(-0.6, -1.7, -0.9),
 		LeftRestShoulder = V(-0.95, -3.6, -0.3),
@@ -56,25 +79,8 @@ Guns.USP_Compact = {
 			pos = { { 0, V(0.06, -0.8, 0.3) }, { 0.42, V(0, 0, 0), "out" } },
 			rot = { { 0, V(-42, 12, -18) }, { 0.42, V(0, 0, 0), "out" } },
 		},
-		ReloadTactical = {
-			Time = 1.65,
-			pos = { { 0, V(0, 0, 0) }, { 0.22, TILT_POS }, { 1.1, TILT_POS }, { 1.15, TILT_POS + V(0, 0.035, 0), "out" }, { 1.26, TILT_POS }, { 1.62, V(0, 0, 0) } },
-			rot = { { 0, V(0, 0, 0) }, { 0.22, TILT_ROT }, { 1.26, TILT_ROT }, { 1.62, V(0, 0, 0) } },
-			left = { { 0.04, 0 }, { 0.27, 1 }, { 1.2, 1 }, { 1.45, 0 } },
-			magOut = { { 0.3, 0 }, { 0.46, 0.8, "in" }, { 0.96, 0.8 }, { 1.11, 0, "in" } },
-			magOff = { { 0.46, V(0, 0, 0) }, { 0.68, AWAY }, { 0.8, AWAY }, { 0.98, V(0, 0, 0) } },
-			events = { { 1.11, "MagIn" } },
-		},
-		ReloadEmpty = {
-			Time = 1.85,
-			pos = { { 0, V(0, 0, 0) }, { 0.2, TILT_POS }, { 0.93, TILT_POS }, { 0.98, TILT_POS + V(0, 0.035, 0), "out" }, { 1.08, TILT_POS }, { 1.4, TILT_POS }, { 1.8, V(0, 0, 0) } },
-			rot = { { 0, V(0, 0, 0) }, { 0.2, TILT_ROT }, { 1.18, TILT_ROT }, { 1.4, V(6, 3, 12) }, { 1.8, V(0, 0, 0) } },
-			left = { { 0.3, 0 }, { 0.44, 1 }, { 1.02, 1 }, { 1.24, 0 } },
-			magShow = { { 0, 1 }, { 0.22, 0 }, { 0.44, 1 } },
-			magOut = { { 0.44, 0.8 }, { 0.8, 0.8 }, { 0.94, 0, "in" } },
-			magOff = { { 0.44, AWAY }, { 0.78, V(0, 0, 0) } },
-			events = { { 0.22, "MagDrop" }, { 0.94, "MagIn" }, { 1.28, "SlideRelease" } },
-		},
+		ReloadTactical = reloadAnim(false),
+		ReloadEmpty = reloadAnim(true),
 	},
 }
 
