@@ -362,6 +362,7 @@ local function akEvent(name)
 	end
 end
 
+_G.AKTune = { S = S, AKR = AKR, freeze = nil }
 local function reload()
 	if S.reloading or S.ammo >= CFG.Mag or S.reserve <= 0 or not S.equipped then return end
 	S.reloading = true
@@ -371,6 +372,29 @@ local function reload()
 	refreshAmmo()
 end
 
+_G.AKTune.get = function()
+	return GP, GR, LSH_CAM
+end
+_G.AKTune.setPose = function(gp, gr)
+	local dp, dr = gp - GP, gr - GR
+	for i = 3, #AKR.gpos - 1 do
+		AKR.gpos[i][2] += dp
+	end
+	for i = 3, #AKR.grot - 1 do
+		AKR.grot[i][2] += dr
+	end
+	GP, GR = gp, gr
+end
+_G.AKTune.setShoulder = function(v)
+	LSH_CAM = v
+end
+_G.AKTune.start = function()
+	if not S.equipped then return end
+	S.reloading = false
+	S.ammo = math.min(S.ammo, 10)
+	S.reserve = math.max(S.reserve, 60)
+	reload()
+end
 local touchGui
 local function touchButtons()
 	if not UserInputService.TouchEnabled or touchGui then return end
@@ -636,6 +660,18 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	local tg, to = V3(), V3()
 	local lhold, laway, oldShow, newShow = 0, 0, 1, 0
 	local nmA, nmO, omA, omO = 0, V3(), 0, V3()
+	local fz = _G.AKTune and _G.AKTune.freeze
+	if fz then
+		if not S.reloading then
+			S.reloading = true
+			S.played = {}
+			refreshAmmo()
+		end
+		S.reloadStart = now - fz
+		for i = 1, #AKR.events do
+			S.played[i] = true
+		end
+	end
 	if S.reloading then
 		local t = now - S.reloadStart
 		for i, e in ipairs(AKR.events) do
