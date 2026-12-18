@@ -10,7 +10,8 @@
 ## SECOND BRAIN (user, 2026-12-18)
 @brain/Index.md
 - `brain/` is an Obsidian vault in git: free, no limits, every session gets it.
-- Before work on a project, read its note in `brain/`. The moment the user decides something or a new fact comes up, add it to the project note and a line to `brain/Log.md`, then commit with the work.
+- Before work on a project, read its note in `brain/`.
+- NEVER SKIP (user, 2026-12-18 "dont skip writing"): every reply where the user decides, prefers, rejects or tells a fact, write it to the project note + a line in `brain/Log.md` in that same reply, then commit and push. No exceptions, even for small things.
 - Never write tokens, keys, relay URLs or the user's email into `brain/`.
 
 ## ALWAYS USE SKILLS (user, 2026-12-18, "important")

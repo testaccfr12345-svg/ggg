@@ -6,3 +6,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-18 - The Hit - Fists lower out before gun draw, rise after holster. AKM draw = pistol draw.
 - 2026-12-18 - Repo - Skills added: unslop, EGM, Agent Reach, caveman, obsidian-markdown.
 - 2026-12-18 - Repo - Second brain started in `brain/` (Obsidian vault, imported by CLAUDE.md).
+- 2026-12-18 - Repo - User: never skip writing to the brain. Every decision/fact saved in the same reply.
