@@ -340,8 +340,10 @@ local function akEvent(name)
 			c.LocalTransparencyModifier = 0
 			c.CFrame = S.oldMagCF
 			c.Parent = workspace
-			c.AssemblyLinearVelocity = handle.CFrame.LookVector * 2.2 + V3(0, -3, 0)
-			c.AssemblyAngularVelocity = handle.CFrame.RightVector * -4
+			local fwd = camera.CFrame.LookVector * V3(1, 0, 1)
+			fwd = fwd.Magnitude > 0.01 and fwd.Unit or handle.CFrame.LookVector
+			c.AssemblyLinearVelocity = fwd * 4.5 + V3(0, -0.5, 0)
+			c.AssemblyAngularVelocity = camera.CFrame.RightVector * -6
 			task.delay(5, function()
 		if c.Parent then
 			game:GetService("TweenService"):Create(c, TweenInfo.new(0.8, Enum.EasingStyle.Sine), { Transparency = 1 }):Play()
