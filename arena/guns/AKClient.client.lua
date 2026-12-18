@@ -273,8 +273,8 @@ do
 		end
 	end
 end
-local function rockT(ang, off)
-	return CFrame.new(off) * CFrame.new(MAG_P) * CFrame.Angles(math.rad(ang), 0, 0) * CFrame.new(-MAG_P)
+local function rockT(ang, off, roll)
+	return CFrame.new(off) * CFrame.new(MAG_P) * CFrame.Angles(math.rad(ang), 0, math.rad(roll or 0)) * CFrame.new(-MAG_P)
 end
 local newMag = MAG:Clone()
 for _, d in ipairs(newMag:GetDescendants()) do
@@ -307,18 +307,19 @@ do
 end
 local POUCH = V3(0.15, -1.4, 0.6)
 local AKR = {
-	Time = 1.5,
-	gpos = { { 0, V3() }, { 0.05, V3(0.003, -0.008, 0) }, { 0.3, GP }, { 0.52, GP + V3(0.003, -0.004, 0) }, { 0.6, GP + V3(0.002, 0.006, 0), "out" }, { 0.8, GP + V3(0, -0.006, 0) }, { 0.98, GP + V3(0, 0.004, 0), "out" }, { 1.35, V3() } },
-	grot = { { 0, V3() }, { 0.05, V3(-1, 0, 1) }, { 0.32, GR }, { 0.52, GR + V3(-1, 1, 0) }, { 0.62, GR + V3(1, 0, -1), "out" }, { 0.8, GR + V3(-2, 1, 1) }, { 0.98, GR + V3(0, 1, 0), "out" }, { 1.4, V3() } },
-	away = { { 0, 0 }, { 0.06, 0 }, { 0.24, 1, "in" }, { 0.3, 1 }, { 0.31, 0 } },
-	hold = { { 0.3, 0 }, { 0.31, 1 }, { 1.0, 1 }, { 1.32, 0 } },
-	nmAng = { { 0.31, 0 }, { 0.52, -8, "out" }, { 0.6, -4, "in" }, { 0.78, 20 }, { 0.86, 20 }, { 0.98, 0, "in" } },
-	nmOff = { { 0.31, V3(0, -1.0, 0.5) }, { 0.52, V3(0, -0.18, 0.3), "out" }, { 0.6, V3(0, -0.14, 0.12), "in" }, { 0.78, V3(0, -0.06, -0.02) }, { 0.86, V3(), "out" } },
-	newShow = { { 0.3, 0 }, { 0.31, 1 }, { 0.98, 1 }, { 0.981, 0 } },
-	omAng = { { 0.52, 0 }, { 0.6, 25, "in" }, { 0.97, 25 }, { 0.971, 0 } },
-	omOff = { { 0.52, V3() }, { 0.6, V3(0, -0.05, -0.05), "in" }, { 0.97, V3(0, -0.05, -0.05) }, { 0.971, V3() } },
-	oldShow = { { 0, 1 }, { 0.6, 1 }, { 0.601, 0 }, { 0.98, 0 }, { 0.981, 1 } },
-	events = { { 0.6, "MagOut" }, { 0.98, "MagIn" } },
+	Time = 1.62,
+	gpos = { { 0, V3() }, { 0.05, V3(0.003, -0.008, 0) }, { 0.3, GP }, { 0.5, GP + V3(0.003, -0.004, 0) }, { 0.56, GP + V3(0.004, 0.004, 0), "out" }, { 0.9, GP + V3(0, -0.006, 0) }, { 1.07, GP + V3(0, 0.004, 0), "out" }, { 1.45, V3() } },
+	grot = { { 0, V3() }, { 0.05, V3(-1, 0, 1) }, { 0.32, GR }, { 0.5, GR + V3(-1, 1, 0) }, { 0.58, GR + V3(1, -1, -2), "out" }, { 0.9, GR + V3(-2, 1, 1) }, { 1.07, GR + V3(0, 1, 0), "out" }, { 1.5, V3() } },
+	away = { { 0, 0 }, { 0.04, 0 }, { 0.2, 1, "in" }, { 0.3, 1 }, { 0.31, 0 } },
+	hold = { { 0.3, 0 }, { 0.31, 1 }, { 1.1, 1 }, { 1.42, 0 } },
+	nmAng = { { 0.31, 0 }, { 0.62, 0 }, { 0.85, 22 }, { 0.95, 22 }, { 1.07, 0, "in" } },
+	nmRoll = { { 0.31, -80 }, { 0.44, -82 }, { 0.52, -70, "in" }, { 0.62, -62, "out" }, { 0.75, -30 }, { 0.85, 0 } },
+	nmOff = { { 0.31, V3(-0.9, -0.9, 0.1) }, { 0.44, V3(-0.55, -0.22, 0), "out" }, { 0.52, V3(-0.18, -0.28, 0.02), "in" }, { 0.62, V3(-0.3, -0.32, 0.04), "out" }, { 0.75, V3(-0.16, -0.3, 0) }, { 0.85, V3(0, -0.12, -0.04) }, { 0.95, V3(), "out" } },
+	newShow = { { 0.3, 0 }, { 0.31, 1 }, { 1.07, 1 }, { 1.071, 0 } },
+	omAng = { { 0, 0 } },
+	omOff = { { 0, V3() } },
+	oldShow = { { 0, 1 }, { 0.52, 1 }, { 0.521, 0 }, { 1.07, 0 }, { 1.071, 1 } },
+	events = { { 0.52, "MagOut" }, { 1.07, "MagIn" } },
 }
 S.gp = { p = V3(), v = V3() }
 S.go = { p = V3(), v = V3() }
@@ -333,7 +334,10 @@ local function akEvent(name)
 				if d:IsA("JointInstance") or d:IsA("Constraint") then d:Destroy() end
 			end
 			c.Anchored = false
-			c.CanCollide = true
+			c.CanCollide = false
+			task.delay(0.35, function()
+				if c.Parent then c.CanCollide = true end
+			end)
 			c.CanQuery = false
 			c.CanTouch = false
 			c.Massless = false
@@ -342,8 +346,19 @@ local function akEvent(name)
 			c.Parent = workspace
 			local fwd = camera.CFrame.LookVector * V3(1, 0, 1)
 			fwd = fwd.Magnitude > 0.01 and fwd.Unit or handle.CFrame.LookVector
-			c.AssemblyLinearVelocity = fwd * 4.5 + V3(0, -0.5, 0)
-			c.AssemblyAngularVelocity = camera.CFrame.RightVector * -6
+			c.AssemblyLinearVelocity = fwd * 2 + camera.CFrame.RightVector * 3.2 + V3(0, 5, 0)
+			local att = Instance.new("Attachment")
+			att.Parent = c
+			local lift = Instance.new("VectorForce")
+			lift.Attachment0 = att
+			lift.RelativeTo = Enum.ActuatorRelativeTo.World
+			lift.ApplyAtCenterOfMass = true
+			lift.Force = V3(0, c.AssemblyMass * workspace.Gravity * 0.75, 0)
+			lift.Parent = c
+			task.delay(0.5, function()
+				lift:Destroy()
+			end)
+			c.AssemblyAngularVelocity = handle.CFrame.LookVector * -14 + camera.CFrame.UpVector * 5
 			task.delay(5, function()
 		if c.Parent then
 			game:GetService("TweenService"):Create(c, TweenInfo.new(0.8, Enum.EasingStyle.Sine), { Transparency = 1 }):Play()
@@ -353,7 +368,7 @@ local function akEvent(name)
 		end
 	end)
 		end
-		table.insert(S.th, { os.clock(), 0.035, V3(0, 0.005, -0.004), V3(0.6, (math.random() - 0.5) * 0.4, -0.4) })
+		table.insert(S.th, { os.clock(), 0.04, V3(0.008, 0.002, 0), V3(0.5, (math.random() - 0.5) * 0.4, 1.5) })
 	elseif name == "MagIn" then
 		local take = math.min(CFG.Mag - S.ammo, S.reserve)
 		S.ammo += take
@@ -659,7 +674,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	local bob = CFrame.new(math.sin(S.bob) * 0.012 * S.bobA, (math.cos(2 * S.bob) - 1) * 0.006 * S.bobA, 0) * CFrame.Angles(0, 0, math.rad(math.sin(S.bob) * 0.5 * S.bobA))
 	local tg, to = V3(), V3()
 	local lhold, laway, oldShow, newShow = 0, 0, 1, 0
-	local nmA, nmO, omA, omO = 0, V3(), 0, V3()
+	local nmA, nmO, omA, omO, nmR = 0, V3(), 0, V3(), 0
 	local fz = _G.AKTune and _G.AKTune.freeze
 	if fz then
 		if not S.reloading then
@@ -690,6 +705,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 			lhold = akSample(AKR.hold, t, 0)
 			nmA = akSample(AKR.nmAng, t, 0)
 			nmO = akSample(AKR.nmOff, t, V3())
+			nmR = akSample(AKR.nmRoll, t, 0)
 			omA = akSample(AKR.omAng, t, 0)
 			omO = akSample(AKR.omOff, t, V3())
 			oldShow = akSample(AKR.oldShow, t, 1)
@@ -720,7 +736,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 		m.Transform = REST
 	end
 	motors.RightArm.Transform = RSHIFT
-	local newMagCF = rockT(nmA, nmO) * M0
+	local newMagCF = rockT(nmA, nmO, nmR) * M0
 	local oldMagCF = rockT(omA, omO) * M0
 	motors.Mag.Transform = M0:Inverse() * oldMagCF
 	S.oldMagCF = handle.CFrame * oldMagCF
