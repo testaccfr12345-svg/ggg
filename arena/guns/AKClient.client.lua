@@ -27,7 +27,7 @@ local CFG = {
 	Sounds = { Shot = { "rbxassetid://92548218332516", 1.5 } },
 }
 
-local S = { rp = { p = Vector3.zero, v = Vector3.zero }, rr = { p = Vector3.zero, v = Vector3.zero }, cam = { p = Vector3.zero, v = Vector3.zero }, sw = { p = Vector3.zero, v = Vector3.zero }, bob = 0, bobA = 0, sprint = false, equipped = false, firing = false, reloading = false, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, heat = 0, smokeAlive = 0, blow = nil, shotsInBurst = 0, reloadStart = 0, lastLook = nil, shake = CFrame.new(), tailToken = 0, played = {}, th = {}, wsm = nil, vk = { p = Vector3.zero, v = Vector3.zero }, vkApplied = nil, burst = 0, lastBurst = 0, drift = 0 }
+local S = { rp = { p = Vector3.zero, v = Vector3.zero }, rr = { p = Vector3.zero, v = Vector3.zero }, cam = { p = Vector3.zero, v = Vector3.zero }, sw = { p = Vector3.zero, v = Vector3.zero }, bob = 0, bobA = 0, sprint = false, equipped = false, firing = false, reloading = false, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, heat = 0, smokeAlive = 0, blow = nil, shotsInBurst = 0, reloadStart = 0, lastLook = nil, shake = CFrame.new(), tailToken = 0, played = {}, th = {}, wsm = nil, vk = { p = Vector3.zero, v = Vector3.zero }, vkApplied = nil, burst = 0, lastBurst = 0, drift = 0, holsterAt = nil, drawAt = -10 }
 
 local vm = ReplicatedStorage:WaitForChild("AKM_Viewmodel"):Clone()
 vm.Name = "ViewModel"
@@ -208,8 +208,36 @@ local function reloadRow(t)
 	return a.w:Lerp(b.w, u), a.arm:Lerp(b.arm, u), a.mag:Lerp(b.mag, u), a.aw + (b.aw - a.aw) * u, a.mw + (b.mw - a.mw) * u, a.rarm:Lerp(b.rarm, u)
 end
 
+local DRAW_T, HOLSTER_T = 0.55, 0.24
+local OUT_POS, OUT_ROT = Vector3.new(0.16, -0.85, 0.3), Vector3.new(-34, 16, -26)
+local function backOut(u)
+	local s = 1.1
+	u -= 1
+	return 1 + u * u * ((s + 1) * u + s)
+end
+local function drawAmount(now)
+	if S.holsterAt then
+		local u = math.clamp((now - S.holsterAt) / HOLSTER_T, 0, 1)
+		return u * u, u >= 1
+	end
+	local u = math.clamp((now - (S.drawAt or -10)) / DRAW_T, 0, 1)
+	return 1 - backOut(u), false
+end
+local function drawRot(a)
+	return CFrame.Angles(math.rad(OUT_ROT.X * a), math.rad(OUT_ROT.Y * a), math.rad(OUT_ROT.Z * a))
+end
+local function drawing()
+	return S.holsterAt ~= nil or os.clock() - (S.drawAt or -10) < DRAW_T * 0.8
+end
+local function holsterDone()
+	S.holsterAt = nil
+	local ch = player.Character
+	if not (ch and ch:FindFirstChildOfClass("Tool")) then
+		player:SetAttribute("Holding", nil)
+	end
+end
 local function reload()
-	if S.reloading or S.ammo >= CFG.Mag or S.reserve <= 0 or not S.equipped then return end
+	if S.reloading or S.ammo >= CFG.Mag or S.reserve <= 0 or not S.equipped or drawing() then return end
 	S.reloading = true
 	S.firing = false
 	S.reloadStart = os.clock()
@@ -311,17 +339,72 @@ local function tracer(from, to)
 	Debris:AddItem(t, time + 0.1)
 end
 
-local function impact(pos, normal)
+local HOLE_ID = "rbxassetid://134931750297274"
+local function hole(hit)
+	local inst = hit.Instance
+	if not inst or (inst:IsA("BasePart") and (inst.Transparency > 0.6 or inst.Size.Magnitude < 0.6)) then
+		return
+	end
+	local folder = workspace:FindFirstChild("BulletHoles")
+	if not folder then
+		folder = Instance.new("Folder")
+		folder.Name = "BulletHoles"
+		folder.Parent = workspace
+	end
+	local kids = folder:GetChildren()
+	if #kids >= 40 then
+		local old = kids[1]
+		old.Parent = nil
+		old:Destroy()
+	end
+	local n = hit.Normal
+	local up = math.abs(n.Y) > 0.95 and Vector3.xAxis or Vector3.yAxis
+	local size = 0.26 + math.random() * 0.1
 	local p = Instance.new("Part")
-	p.Anchored = true
+	p.Name = "Hole"
+	p.Size = Vector3.new(size, size, 0.02)
+	p.Transparency = 1
 	p.CanCollide = false
 	p.CanQuery = false
-	p.Size = Vector3.new(0.15, 0.15, 0.02)
-	p.Color = Color3.fromRGB(30, 28, 26)
-	p.Material = Enum.Material.SmoothPlastic
-	p.CFrame = CFrame.lookAt(pos + normal * 0.01, pos + normal)
-	p.Parent = workspace
-	Debris:AddItem(p, 6)	local a = Instance.new("Attachment")
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Massless = true
+	p.CFrame = CFrame.lookAt(hit.Position + n * 0.012, hit.Position + n * 2, up) * CFrame.Angles(0, 0, math.random() * math.pi * 2)
+	local d = Instance.new("Decal")
+	d.Texture = HOLE_ID
+	d.Face = Enum.NormalId.Front
+	local base
+	if inst:IsA("Terrain") then
+		local ok, c = pcall(function()
+			return workspace.Terrain:GetMaterialColor(hit.Material)
+		end)
+		base = ok and c or Color3.fromRGB(130, 130, 125)
+	else
+		base = inst.Color
+	end
+	d.Color3 = base:Lerp(Color3.new(1, 1, 1), 0.45)
+	d.Parent = p
+	if inst:IsA("BasePart") and not inst.Anchored then
+		p.Anchored = false
+		local w = Instance.new("WeldConstraint")
+		w.Part0 = p
+		w.Part1 = inst
+		w.Parent = p
+	else
+		p.Anchored = true
+	end
+	p.Parent = folder
+	task.delay(60, function()
+		if p.Parent then
+			TweenService:Create(d, TweenInfo.new(1, Enum.EasingStyle.Sine), { Transparency = 1 }):Play()
+			task.delay(1.05, function()
+				p:Destroy()
+			end)
+		end
+	end)
+end
+local function impact(pos, normal)
+	local a = Instance.new("Attachment")
 	a.WorldCFrame = CFrame.lookAt(pos, pos + normal)
 	a.Parent = workspace.Terrain
 	local pe = Instance.new("ParticleEmitter")
@@ -407,6 +490,7 @@ local function shoot()
 			remote:FireServer("hit", model, hit.Instance.Name == "Head" or hit.Instance.Name == "HeadHitbox", cf.Position, endPos, hit.Instance, hit.Normal)
 		else
 			impact(hit.Position, hit.Normal)
+			hole(hit)
 		end
 	end
 	play("Shot", 0.96 + math.random() * 0.08)
@@ -453,7 +537,16 @@ local function stepRate(v)
 	return st * math.pi
 end
 RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1, function(dt)
-	if not S.equipped then return end
+	if not S.equipped and not S.holsterAt then return end
+	local drawA, holstered = drawAmount(os.clock())
+	if holstered then
+		holsterDone()
+		vm.Parent = nil
+		return
+	end
+	if vm.Parent ~= camera then
+		vm.Parent = camera
+	end
 	camera.CFrame = camera.CFrame * S.shake:Inverse()
 	local now = os.clock()
 	if S.lastLook then
@@ -461,7 +554,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 		S.sw.p += Vector3.new(d.Y * 0.15, -d.X * 0.15, 0)
 		S.sw.p = Vector3.new(math.clamp(S.sw.p.X, -SW_MAX, SW_MAX), math.clamp(S.sw.p.Y, -SW_MAX, SW_MAX), 0)
 	end
-	if (S.firing or S.tap) and not S.reloading and S.ammo > 0 and now - S.lastShot >= 60 / CFG.RPM then
+	if (S.firing or S.tap) and S.equipped and not drawing() and not S.reloading and S.ammo > 0 and now - S.lastShot >= 60 / CFG.RPM then
 		shoot()
 	elseif S.firing and S.ammo <= 0 and not S.reloading and now - S.lastShot > 0.2 then
 		reload()
@@ -544,7 +637,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 		end
 		W = W * CFrame.new(tp) * PIVOT * CFrame.Angles(math.rad(tr.X), math.rad(tr.Y), math.rad(tr.Z)) * PIVOT:Inverse()
 	end
-	root.CFrame = camera.CFrame * bob * W * PIVOT * CFrame.Angles(S.sw.p.X, S.sw.p.Y, 0) * CFrame.Angles(S.rr.p.X, S.rr.p.Y, S.rr.p.Z) * PIVOT:Inverse() * CFrame.new(S.rp.p)
+	root.CFrame = camera.CFrame * CFrame.new(OUT_POS * drawA) * bob * W * PIVOT * drawRot(drawA) * CFrame.Angles(S.sw.p.X, S.sw.p.Y, 0) * CFrame.Angles(S.rr.p.X, S.rr.p.Y, S.rr.p.Z) * PIVOT:Inverse() * CFrame.new(S.rp.p)
 	for _, m in pairs(motors) do
 		m.Transform = REST
 	end
@@ -559,11 +652,20 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 end)
 
 local function equip(on)
+	if on == S.equipped then return end
 	S.equipped = on
 	gui.Enabled = on
-	player:SetAttribute("Holding", on or nil)
 	if touchGui then touchGui.Enabled = on end
-	vm.Parent = on and camera or nil
+	if on then
+		player:SetAttribute("Holding", true)
+		local until_ = player:GetAttribute("GunHolsterUntil") or 0
+		S.holsterAt = nil
+		S.drawAt = math.max(os.clock(), until_)
+		vm.Parent = camera
+	else
+		S.holsterAt = os.clock()
+		player:SetAttribute("GunHolsterUntil", os.clock() + HOLSTER_T)
+	end
 	if not on then
 		S.firing = false
 		S.reloading = false
