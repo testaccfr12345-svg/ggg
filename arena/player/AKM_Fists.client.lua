@@ -105,8 +105,8 @@ RunService:BindToRenderStep("AKM_Fists", Enum.RenderPriority.Camera.Value + 2, f
 
 	local breathe = math.sin(S.t * 1.7) * 0.012
 	local a = S.bobA
-	local bx = math.sin(S.bob) * 0.008 * a
-	local by = -math.abs(math.cos(S.bob)) * 0.015 * a
+	local bx = 0
+	local by = (math.cos(2 * S.bob) - 1) * 0.5 * 0.013 * a
 	local drop = -0.18 * S.run - 0.06 * S.crouch - 1.4 * (S.raise * S.raise)
 	local common = Vector3.new(bx - S.sX, by + breathe + drop + S.sY + S.jy, 0.12 * S.run - S.jy * 0.4)
 	place(armR, cam, POSE.R, common)
