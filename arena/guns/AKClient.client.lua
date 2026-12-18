@@ -27,7 +27,7 @@ local CFG = {
 	Sounds = { Shot = { "rbxassetid://92548218332516", 1.5 } },
 }
 
-local S = { rp = { p = Vector3.zero, v = Vector3.zero }, rr = { p = Vector3.zero, v = Vector3.zero }, cam = { p = Vector3.zero, v = Vector3.zero }, sw = { p = Vector3.zero, v = Vector3.zero }, bob = 0, bobA = 0, sprint = false, equipped = false, firing = false, reloading = false, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, heat = 0, smokeAlive = 0, blow = nil, shotsInBurst = 0, reloadStart = 0, lastLook = nil, shake = CFrame.new(), tailToken = 0, played = {}, th = {}, wsm = nil }
+local S = { rp = { p = Vector3.zero, v = Vector3.zero }, rr = { p = Vector3.zero, v = Vector3.zero }, cam = { p = Vector3.zero, v = Vector3.zero }, sw = { p = Vector3.zero, v = Vector3.zero }, bob = 0, bobA = 0, sprint = false, equipped = false, firing = false, reloading = false, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, heat = 0, smokeAlive = 0, blow = nil, shotsInBurst = 0, reloadStart = 0, lastLook = nil, shake = CFrame.new(), tailToken = 0, played = {}, th = {}, wsm = nil, vk = { p = Vector3.zero, v = Vector3.zero }, vkApplied = nil, burst = 0, lastBurst = 0, drift = 0 }
 
 local vm = ReplicatedStorage:WaitForChild("AKM_Viewmodel"):Clone()
 vm.Name = "ViewModel"
@@ -135,19 +135,6 @@ gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = true
 gui.Enabled = false
 gui.Parent = player:WaitForChild("PlayerGui")
-for _, v in ipairs({ { 0, -5, 2, 4 }, { 0, 5, 2, 4 }, { -5, 0, 4, 2 }, { 5, 0, 4, 2 } }) do
-	local f = Instance.new("Frame")
-	f.AnchorPoint = Vector2.new(0.5, 0.5)
-	f.Position = UDim2.new(0.5, v[1], 0.5, v[2])
-	f.Size = UDim2.fromOffset(v[3], v[4])
-	f.BackgroundColor3 = Color3.new(1, 1, 1)
-	f.BorderSizePixel = 0
-	local st = Instance.new("UIStroke")
-	st.Thickness = 1
-	st.Transparency = 0.4
-	st.Parent = f
-	f.Parent = gui
-end
 local ammoLabel = Instance.new("TextLabel")
 ammoLabel.AnchorPoint = Vector2.new(1, 1)
 ammoLabel.Position = UDim2.new(1, -24, 1, -18)
@@ -424,8 +411,12 @@ local function shoot()
 	end
 	play("Shot", 0.96 + math.random() * 0.08)
 	muzzleFlash()
-	S.rp.v += Vector3.new((math.random() - 0.5) * 0.25, 0.35, 4.6)
-	S.rr.v += Vector3.new(3.3, (math.random() - 0.5) * 0.9, -(0.4 + math.random() * 0.8))
+	S.burst = (os.clock() - S.lastBurst < 0.16) and math.min(S.burst + 1, 12) or 0
+	S.lastBurst = os.clock()
+	local first = S.burst == 0 and 1.25 or 1
+	S.drift = math.clamp(S.drift + (math.random() - 0.45) * 0.5, -1, 1)
+	S.rp.v += Vector3.new((math.random() - 0.5) * 0.45, 0.9, 9.5 * first)
+	S.rr.v += Vector3.new(6.8 * first, S.drift * 1.6 + (math.random() - 0.5) * 1.2, (math.random() - 0.5) * 2.6)
 	S.heat = math.min(S.heat + 1, 14)
 	if os.clock() < S.smokeAlive then
 		barrel.TimeScale = 5
@@ -433,8 +424,9 @@ local function shoot()
 		S.blow = os.clock() + 0.16
 		S.smokeAlive = 0
 	end
-	S.cam.v += Vector3.new(math.rad(22), math.rad((math.random() - 0.5) * 12), 0)
-	camera.CFrame *= CFrame.Angles(math.rad(0.3), math.rad((math.random() - 0.5) * 0.25), 0)
+	S.cam.v += Vector3.new(math.rad(48 * first), math.rad((math.random() - 0.5) * 26), 0)
+	S.vk.v += Vector3.new(26 * first, S.drift * 10 + (math.random() - 0.5) * 8, 0)
+	camera.CFrame *= CFrame.Angles(math.rad(0.38 + S.burst * 0.02), math.rad(S.drift * 0.22 + (math.random() - 0.5) * 0.18), 0)
 	scheduleTail()
 end
 
@@ -485,6 +477,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 		if since >= 0.3 + dur then S.heat = 0 end
 	end
 	spring(S.cam, 220, dt)
+	spring(S.vk, 150, dt)
 	spring(S.sw, 120, dt)
 	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	local moving = hum and hum.MoveDirection.Magnitude > 0.1 and hum.FloorMaterial ~= Enum.Material.Air
@@ -545,6 +538,9 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	motors.RightArm.Transform = RR and RSHIFT:Lerp(RC0_INV * RR, raw) or RSHIFT
 	motors.LeftArm.Transform = RA and LREST:Lerp(LC0_INV * RA, raw) or LREST
 	if RM then motors.Mag.Transform = REST:Lerp(MC0_INV * RM, rmw) end
+	local vkNow, vkLast = S.vk.p, S.vkApplied or Vector3.zero
+	S.vkApplied = vkNow
+	camera.CFrame *= CFrame.Angles(math.rad(vkNow.X - vkLast.X), math.rad(vkNow.Y - vkLast.Y), 0)
 	S.shake = CFrame.Angles(S.cam.p.X, S.cam.p.Y, 0)
 	camera.CFrame = camera.CFrame * S.shake
 	camera.FieldOfView = CFG.Fov
@@ -564,6 +560,7 @@ local function equip(on)
 		table.clear(S.th)
 		camera.CFrame = camera.CFrame * S.shake:Inverse()
 		S.shake = CFrame.new()
+		S.vk.p, S.vk.v, S.vkApplied = Vector3.zero, Vector3.zero, nil
 	end
 	refreshAmmo()
 end
