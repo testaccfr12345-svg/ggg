@@ -15,3 +15,7 @@ Not installed: affaan-m/everything-claude-code (331 skills + 346 hook files, too
 - scenario-labs/skills: scenario-roblox-animation, scenario-blender-animation, scenario-blender-rigging
 - terminalskills/skills: ts-blender-animation, blender-motion-capture
 - omer-metin/skills-for-antigravity: rigging-animation, animation-systems, 3d-modeling, weapon-design, vfx-realtime
+## 2026-12-18 (2)
+- theclaymethod/unslop: unslop (prose de-slop)
+- google/elephant-goldfish-model: egm, egm-* (support files vendored in .claude/egm)
+- Panniantong/Agent-Reach: agent-reach skill (CLI must be pip-installed each new cloud session)

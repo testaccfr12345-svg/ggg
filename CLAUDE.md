@@ -13,4 +13,6 @@
 - Blender: blender-core + blender-animation / blender-character-rigging / blender-hardsurface-modeling / blender-game-optimization / blender-export-pipelines (+ scenario-blender-animation, rigging-animation, 3d-modeling).
 - Scripts: roblox-luau / luau-core / luau-performance + the matching roblox-* skill (networking, characters, physics, vfx, ui...).
 - Reviews/bug hunts: roblox-audit, ponytail-review, code-review-and-quality.
+- Research (animation refs, real-world behaviour, how games do it): use agent-reach + WebSearch + yt-dlp frame-by-frame before building; never guess.
+- Big plans/designs: egm (Elephant-Goldfish: draft with context, review with fresh-eyes subagents). Text for the user: unslop.
 - If no skill covers the task, search GitHub/catalog for one, check it is safe, install it into `.claude/skills/`, then use it.
