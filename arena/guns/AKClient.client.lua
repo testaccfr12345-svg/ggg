@@ -208,8 +208,8 @@ local function reloadRow(t)
 	return a.w:Lerp(b.w, u), a.arm:Lerp(b.arm, u), a.mag:Lerp(b.mag, u), a.aw + (b.aw - a.aw) * u, a.mw + (b.mw - a.mw) * u, a.rarm:Lerp(b.rarm, u)
 end
 
-local DRAW_T, HOLSTER_T = 0.55, 0.24
-local OUT_POS, OUT_ROT = Vector3.new(0.16, -0.85, 0.3), Vector3.new(-34, 16, -26)
+local DRAW_T, HOLSTER_T, FIST_LEAD = 0.5, 0.24, 0.07
+local OUT_POS, OUT_ROT = Vector3.new(0.1, -0.72, 0.22), Vector3.new(-44, 10, -20)
 local function backOut(u)
 	local s = 1.1
 	u -= 1
@@ -539,8 +539,10 @@ end
 RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1, function(dt)
 	if not S.equipped and not S.holsterAt then return end
 	local drawA, holstered = drawAmount(os.clock())
-	if holstered then
-		holsterDone()
+	if holstered or (not S.holsterAt and os.clock() < S.drawAt) then
+		if holstered then
+			holsterDone()
+		end
 		vm.Parent = nil
 		return
 	end
@@ -657,10 +659,11 @@ local function equip(on)
 	gui.Enabled = on
 	if touchGui then touchGui.Enabled = on end
 	if on then
+		local lead = player:GetAttribute("Holding") and 0 or FIST_LEAD
 		player:SetAttribute("Holding", true)
 		local until_ = player:GetAttribute("GunHolsterUntil") or 0
 		S.holsterAt = nil
-		S.drawAt = math.max(os.clock(), until_)
+		S.drawAt = math.max(os.clock() + lead, until_)
 		vm.Parent = camera
 	else
 		S.holsterAt = os.clock()

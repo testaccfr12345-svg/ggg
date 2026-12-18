@@ -19,3 +19,4 @@ Not installed: affaan-m/everything-claude-code (331 skills + 346 hook files, too
 - theclaymethod/unslop: unslop (prose de-slop)
 - google/elephant-goldfish-model: egm, egm-* (support files vendored in .claude/egm)
 - Panniantong/Agent-Reach: agent-reach skill (CLI must be pip-installed each new cloud session)
+- JuliusBrussee/caveman: caveman (terse replies) + caveman-* , cavecrew, megacave, ultracave, safe-refactor, surgical-patch, verify-and-stop, investigate-first, lean-build, migration

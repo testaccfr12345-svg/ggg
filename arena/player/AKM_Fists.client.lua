@@ -38,7 +38,8 @@ local armR, armL = makeArm("AKM_RightArm"), makeArm("AKM_LeftArm")
 armR.Parent, armL.Parent = folder, folder
 folder.Parent = camera
 
-local S = { t = 0, bob = 0, bobA = 0, run = 0, crouch = 0, raise = 1, swX = 0, swY = 0, sX = 0, sY = 0, last = nil, jy = 0, jv = 0, air = false, fall = 0 }
+local S = { t = 0, bob = 0, bobA = 0, run = 0, crouch = 0, swX = 0, swY = 0, sX = 0, sY = 0, last = nil, jy = 0, jv = 0, air = false, fall = 0, hideAt = nil, showAt = os.clock(), from = 1, out = 1 }
+local LOWER_T, RAISE_T, LAG = 0.17, 0.32, 0.035
 
 local function place(part, cf, base, extra)
 	local fist = cf * CFrame.new(base.fist + extra)
@@ -49,7 +50,35 @@ local function place(part, cf, base, extra)
 	part.CFrame = CFrame.fromMatrix(center, right, dir) * CFrame.Angles(0, math.rad(base.roll), 0)
 end
 
-player.CharacterAdded:Connect(function() S.raise = 1 end)
+player.CharacterAdded:Connect(function()
+	S.from = 1
+	if player:GetAttribute("Holding") then
+		S.hideAt = os.clock() - 1
+	else
+		S.hideAt, S.showAt = nil, os.clock()
+	end
+end)
+player:GetAttributeChangedSignal("Holding"):Connect(function()
+	S.from = S.out
+	if player:GetAttribute("Holding") then
+		S.hideAt = os.clock()
+	else
+		S.hideAt, S.showAt = nil, os.clock()
+		S.from = math.min(S.from, 0.6)
+	end
+end)
+
+local function outAmount(now, lag)
+	if S.hideAt then
+		local u = math.clamp((now - S.hideAt - lag) / LOWER_T, 0, 1)
+		return S.from + (1 - S.from) * u * u
+	end
+	local u = math.clamp((now - S.showAt - lag) / RAISE_T, 0, 1)
+	return S.from * (1 - u) * (1 - u)
+end
+local function outCF(cam, o)
+	return cam * CFrame.new(0.05 * o, -1.05 * o, 0.12 * o) * CFrame.Angles(math.rad(-22 * o), 0, math.rad(-6 * o))
+end
 
 local function bobAmp(v)
 	if v <= 12 then
@@ -65,8 +94,10 @@ RunService:BindToRenderStep("AKM_Fists", Enum.RenderPriority.Camera.Value + 2, f
 	local c = player.Character
 	local hum = c and c:FindFirstChildOfClass("Humanoid")
 	local root = c and c:FindFirstChild("HumanoidRootPart")
-	local show = hum and root and hum.Health > 0 and not player:GetAttribute("Holding")
-	if not show then
+	local now = os.clock()
+	local outR, outL = outAmount(now, 0), outAmount(now, LAG)
+	S.out = outR
+	if not (hum and root and hum.Health > 0) or (S.hideAt and math.min(outR, outL) >= 1) then
 		folder.Parent = nil
 		return
 	end
@@ -83,7 +114,6 @@ RunService:BindToRenderStep("AKM_Fists", Enum.RenderPriority.Camera.Value + 2, f
 	S.bob += dt * stepRate(planar)
 	S.run += (((sprint and moving) and 1 or 0) - S.run) * math.min(1, dt * 7)
 	S.crouch += ((player:GetAttribute("Crouch") and 1 or 0) - S.crouch) * math.min(1, dt * 8)
-	S.raise = math.max(0, S.raise - dt * 2.2)
 
 	if not grounded then
 		S.air = true
@@ -113,8 +143,8 @@ RunService:BindToRenderStep("AKM_Fists", Enum.RenderPriority.Camera.Value + 2, f
 	local a = S.bobA
 	local bx = math.sin(S.bob) * 0.0025 * a
 	local by = (math.cos(2 * S.bob) - 1) * 0.5 * 0.013 * a
-	local drop = -0.18 * S.run - 0.06 * S.crouch - 1.4 * (S.raise * S.raise)
+	local drop = -0.18 * S.run - 0.06 * S.crouch
 	local common = Vector3.new(bx - S.sX, by + breathe + drop + S.sY + S.jy, 0.12 * S.run - S.jy * 0.4)
-	place(armR, cam, POSE.R, common)
-	place(armL, cam, POSE.L, common + Vector3.new(0, math.sin(S.t * 1.7 + 1) * 0.006, 0))
+	place(armR, outCF(cam, outR), POSE.R, common)
+	place(armL, outCF(cam, outL), POSE.L, common + Vector3.new(0, math.sin(S.t * 1.7 + 1) * 0.006, 0))
 end)

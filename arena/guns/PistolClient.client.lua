@@ -252,7 +252,7 @@ local function onEvent(name)
 	end
 end
 
-local DRAW_T, HOLSTER_T = 0.5, 0.24
+local DRAW_T, HOLSTER_T, FIST_LEAD = 0.5, 0.24, 0.12
 local OUT_POS, OUT_ROT = Vector3.new(0.1, -0.72, 0.22), Vector3.new(-44, 10, -20)
 local function backOut(u)
 	local s = 1.1
@@ -541,10 +541,11 @@ local function equip(on, tool)
 	S.equipped = on
 	S.tool = on and tool or nil
 	if on then
+		local lead = player:GetAttribute("Holding") and 0 or FIST_LEAD
 		player:SetAttribute("Holding", true)
 		local until_ = player:GetAttribute("GunHolsterUntil") or 0
 		S.holsterAt = nil
-		S.drawAt = math.max(os.clock(), until_)
+		S.drawAt = math.max(os.clock() + lead, until_)
 	else
 		S.holsterAt = os.clock()
 		player:SetAttribute("GunHolsterUntil", os.clock() + HOLSTER_T)
@@ -638,8 +639,10 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 		return
 	end
 	local drawA, holstered = drawAmount(os.clock())
-	if holstered then
-		holsterDone()
+	if holstered or (not S.holsterAt and os.clock() < S.drawAt) then
+		if holstered then
+			holsterDone()
+		end
 		folder.Parent = nil
 		S.vkApplied = nil
 		return
