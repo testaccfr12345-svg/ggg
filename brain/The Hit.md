@@ -1,0 +1,29 @@
+# The Hit
+
+Solo story FPS on Roblox. Server max players = 1. Story: `arena/STORY.md` (Chapter 1 "Payback", 6 missions, Elena twist, Vargo boss, Chapter 2 "coming soon").
+Phone file (Rustudio): `Documents/TheHit.rbxl`. Code: `arena/` (guns `arena/guns`, player `arena/player`), maps `maps/`.
+Story rules: no blood images, nobody shown burning, no kids, no normal police.
+
+## Player
+- Speeds: walk 12, run 20, crouch 6. FOV 70 always (no run FOV change).
+- Fists (`arena/player/AKM_Fists.client.lua`) show when no gun. They lower out before a gun draws and rise back after holster.
+- View bob: smooth up-down dip only + very slight side sway; running bob smaller. User hated "dancing" left-right bob.
+
+## Guns (`arena/guns`)
+- In game: USP Compact (pistol) and AKM. Models saved for Mini Uzi, Remington 870, Desert Eagle .357 + gold (not scripted yet). See `arena/guns/GUNS.md`.
+- Equip: fists down, gun rises with a tilt + small overshoot (DRAW_T 0.5, HOLSTER_T 0.24). AKM uses the same draw as the pistol (user likes the pistol one).
+- Pistol reload: gun tips out to the right of the hand, mag drops (falls, fades after 5 s), new mag in, slide held back then snaps home. Spring motion, not tweens.
+- AKM reload: original reload + light upgrade. User REJECTED the mag-on-mag style. Don't retry it.
+- AKM recoil: hard, then 25% less. No crosshair on any gun.
+- Bullet hole decal: rbxassetid://134931750297274 (approved).
+- Not needed (solo): showing shots to others, friendly fire, server anti-cheat.
+
+## Maps (`maps/`)
+- Map loader: one map at a time from ServerStorage.Maps. Payback loads the alley.
+- Mission 1 alley: done. Mission 2 warehouse: in progress (`maps/warehouse_build.lua`).
+- Plan for missions 3-6: rooftops, parking garage + church, money house, mansion. Phone speed rules: ~10 lights, 1-2 shadow lights, fog, reused meshes.
+
+## Open
+- Bugs: AKM stays on screen after dying; AKM hooks Equipped/Unequipped again on every equip.
+- Offered, not picked: AKM empty reload with bolt, dropped mag, spread, sprint/crouch poses.
+- Continue Chapter 1 maps.

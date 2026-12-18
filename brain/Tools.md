@@ -1,0 +1,20 @@
+# Tools
+
+## Rustudio (Roblox Studio on the user's iPhone)
+- MCP relay over HTTPS. URL + token come from the user's Rustudio Connect tab (don't save them here). Reconnect: POST initialize, keep the mcp-session-id header, send notifications/initialized.
+- Tools: open_place, save_place {file, copy:false}, run_luau {target: edit|client|server}, play, stop, screenshot (3D view only).
+- run_luau target edit only works when Play is stopped. Relay drops often: ask the user to reopen the tab.
+- Frame captures: install a debug copy with a fake os.clock (`_G.FAKE_T`, set relative to the real clock), step it, screenshot. Reinstall the real scripts before save_place.
+
+## Asset upload
+- PNG / FBX into roblox-test `assets/upload`, push to main; the "Upload images" workflow uploads with secrets.TEMP_KEY. Read ids from the run log (UPLOADED lines), then delete the file.
+
+## Research
+- Agent Reach (reinstall each session: `pip install agent-reach && agent-reach setup --text`). Web, YouTube search, GitHub work; YouTube transcripts and Reddit are blocked from the cloud.
+- yt-dlp: `--extractor-args "youtube:player_client=web_embedded,mweb"` + deno, then ffmpeg frames.
+
+## Luau checks
+- luau-compile --null / luau-analyze (download the Luau release binaries into the scratchpad).
+
+## Blender
+- bpy in a venv; props in `maps/blender/props.py`; FBX -> upload as Model -> InsertService:LoadAsset + ScaleTo(0.01). Axis Blender (x,y,z) -> Roblox (-x, z, y).

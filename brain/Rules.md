@@ -1,0 +1,12 @@
+# User rules (standing)
+
+- Replies always short and plain. Fix reports: "Bugs fixed" / "Things added" numbered one-liners.
+- ‼️ on anything risky so the user can decide.
+- NEVER upload blood, gore, wounds, pain/scream/death voices or anything violent. Never upload anything the user hasn't approved.
+- API keys never in chat; they live in GitHub secrets. Keep the user's email private.
+- Never use ElevenLabs.
+- Test hooks / debug objects never stay saved or deployed.
+- Icons: 512 px, white, alpha-only, preview before upload.
+- No long Rustudio or agent runs unless asked.
+- Always load the matching skills first (CLAUDE.md list). Research real references before animation work.
+- Ask short questions before big changes when the user asks for it.

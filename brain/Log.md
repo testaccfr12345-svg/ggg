@@ -1,0 +1,8 @@
+# Log
+
+Newest at the bottom. One line per decision or fact. Format: date - project - what.
+
+- 2026-12-18 - The Hit - User: game is SOLO; drop multiplayer items (replication, friendly fire).
+- 2026-12-18 - The Hit - Fists lower out before gun draw, rise after holster. AKM draw = pistol draw.
+- 2026-12-18 - Repo - Skills added: unslop, EGM, Agent Reach, caveman, obsidian-markdown.
+- 2026-12-18 - Repo - Second brain started in `brain/` (Obsidian vault, imported by CLAUDE.md).

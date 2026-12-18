@@ -7,6 +7,12 @@
 - Questions: one short line each.
 - Use ‼️ for anything risky the user should decide.
 
+## SECOND BRAIN (user, 2026-12-18)
+@brain/Index.md
+- `brain/` is an Obsidian vault in git: free, no limits, every session gets it.
+- Before work on a project, read its note in `brain/`. The moment the user decides something or a new fact comes up, add it to the project note and a line to `brain/Log.md`, then commit with the work.
+- Never write tokens, keys, relay URLs or the user's email into `brain/`.
+
 ## ALWAYS USE SKILLS (user, 2026-12-18, "important")
 - Every script, animation, VFX, model or game-feel task: first load the matching skills/plugins (project skills in `.claude/skills/`, plugin skills, catalog skills) with the Skill tool and follow them. Every time, no skipping.
 - Animation: roblox-animation-craft + roblox-animation + roblox-animations + scenario-roblox-animation + animation-systems + game-feel; viewmodel/camera: roblox-camera.
