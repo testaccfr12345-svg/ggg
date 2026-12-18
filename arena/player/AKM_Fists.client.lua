@@ -51,6 +51,10 @@ end
 
 player.CharacterAdded:Connect(function() S.raise = 1 end)
 
+local function stepRate(v)
+	local st = v <= 6 and 1.4 * v / 6 or (v <= 12 and 1.4 + (v - 6) / 12 or 1.9 + (v - 12) * 0.1)
+	return st * math.pi
+end
 RunService:BindToRenderStep("AKM_Fists", Enum.RenderPriority.Camera.Value + 2, function(dt)
 	local c = player.Character
 	local hum = c and c:FindFirstChildOfClass("Humanoid")
@@ -69,8 +73,8 @@ RunService:BindToRenderStep("AKM_Fists", Enum.RenderPriority.Camera.Value + 2, f
 	local grounded = hum.FloorMaterial ~= Enum.Material.Air
 	local moving = grounded and planar > 1
 	local sprint = c:GetAttribute("Sprinting") == true or hum.WalkSpeed >= 22
-	S.bobA += ((moving and math.min(planar / 16, 1.5) or 0) - S.bobA) * math.min(1, dt * 8)
-	S.bob += dt * planar * 0.55
+	S.bobA += ((moving and math.min(planar / 12, 1.5) or 0) - S.bobA) * math.min(1, dt * 8)
+	S.bob += dt * stepRate(planar)
 	S.run += (((sprint and moving) and 1 or 0) - S.run) * math.min(1, dt * 7)
 	S.crouch += ((player:GetAttribute("Crouch") and 1 or 0) - S.crouch) * math.min(1, dt * 8)
 	S.raise = math.max(0, S.raise - dt * 2.2)

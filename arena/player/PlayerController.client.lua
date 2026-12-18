@@ -76,6 +76,10 @@ UIS.JumpRequest:Connect(function()
 	if crouching() then setCrouch(false) end
 end)
 
+local function stepRate(v)
+	local st = v <= 6 and 1.4 * v / 6 or (v <= 12 and 1.4 + (v - 6) / 12 or 1.9 + (v - 12) * 0.1)
+	return st * math.pi
+end
 RunService:BindToRenderStep("PlayerMove", Enum.RenderPriority.Camera.Value + 1, function(dt)
 	local hum, root = S.hum, S.root
 	if not hum or not root or not hum.Parent then return end
@@ -116,7 +120,7 @@ RunService:BindToRenderStep("PlayerMove", Enum.RenderPriority.Camera.Value + 1, 
 	local planar = Vector3.new(vel.X, 0, vel.Z).Magnitude
 	local moving = grounded and planar > 1
 	S.bobA += ((moving and math.min(planar / WALK, 1.5) or 0) - S.bobA) * math.min(1, dt * 8)
-	S.bob += dt * planar * 0.55
+	S.bob += dt * stepRate(planar)
 	S.drop += ((cr and CROUCH_DROP or 0) - S.drop) * math.min(1, dt * 10)
 	hum.CameraOffset = Vector3.new(0, -S.drop, 0)
 

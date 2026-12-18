@@ -508,6 +508,10 @@ end
 
 local moveParts, moveCFs = {}, {}
 
+local function stepRate(v)
+	local st = v <= 6 and 1.4 * v / 6 or (v <= 12 and 1.4 + (v - 6) / 12 or 1.9 + (v - 12) * 0.1)
+	return st * math.pi
+end
 RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, function(dt)
 	dt = math.min(dt, 1 / 20)
 	S.heat = math.max(0, S.heat - G.Spread.Recover * dt)
@@ -536,8 +540,8 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 	local grounded = hum.FloorMaterial ~= Enum.Material.Air
 	local moving = grounded and planar > 1
 	local sprint = c:GetAttribute("Sprinting") == true or player:GetAttribute("Sprint") == true or hum.WalkSpeed >= 19
-	S.bobA += ((moving and math.min(planar / 16, 1.5) or 0) - S.bobA) * math.min(1, dt * 8)
-	S.bob += dt * planar * 0.55
+	S.bobA += ((moving and math.min(planar / 12, 1.5) or 0) - S.bobA) * math.min(1, dt * 8)
+	S.bob += dt * stepRate(planar)
 	S.run += (((sprint and moving and not S.reloading) and 1 or 0) - S.run) * math.min(1, dt * 8)
 	S.crouch += ((player:GetAttribute("Crouch") and 1 or 0) - S.crouch) * math.min(1, dt * 8)
 	if S.lastCam then
