@@ -415,8 +415,8 @@ local function shoot()
 	S.lastBurst = os.clock()
 	local first = S.burst == 0 and 1.25 or 1
 	S.drift = math.clamp(S.drift + (math.random() - 0.45) * 0.5, -1, 1)
-	S.rp.v += Vector3.new((math.random() - 0.5) * 0.45, 0.9, 9.5 * first)
-	S.rr.v += Vector3.new(6.8 * first, S.drift * 1.6 + (math.random() - 0.5) * 1.2, (math.random() - 0.5) * 2.6)
+	S.rp.v += Vector3.new((math.random() - 0.5) * 0.35, 0.7, 7.4 * first)
+	S.rr.v += Vector3.new(5.3 * first, S.drift * 1.25 + (math.random() - 0.5) * 0.95, (math.random() - 0.5) * 2)
 	S.heat = math.min(S.heat + 1, 14)
 	if os.clock() < S.smokeAlive then
 		barrel.TimeScale = 5
@@ -424,9 +424,9 @@ local function shoot()
 		S.blow = os.clock() + 0.16
 		S.smokeAlive = 0
 	end
-	S.cam.v += Vector3.new(math.rad(48 * first), math.rad((math.random() - 0.5) * 26), 0)
-	S.vk.v += Vector3.new(26 * first, S.drift * 10 + (math.random() - 0.5) * 8, 0)
-	camera.CFrame *= CFrame.Angles(math.rad(0.38 + S.burst * 0.02), math.rad(S.drift * 0.22 + (math.random() - 0.5) * 0.18), 0)
+	S.cam.v += Vector3.new(math.rad(37 * first), math.rad((math.random() - 0.5) * 20), 0)
+	S.vk.v += Vector3.new(20 * first, S.drift * 7.5 + (math.random() - 0.5) * 6, 0)
+	camera.CFrame *= CFrame.Angles(math.rad(0.29 + S.burst * 0.015), math.rad(S.drift * 0.17 + (math.random() - 0.5) * 0.14), 0)
 	scheduleTail()
 end
 
