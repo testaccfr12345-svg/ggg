@@ -484,7 +484,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	S.sprint = player:GetAttribute("Sprint") == true
 	S.bobA += ((moving and not S.reloading and 1 or 0) - S.bobA) * math.min(1, dt * 8)
 	S.bob += dt * (S.sprint and 9.5 or 7) * S.bobA
-	local bob = CFrame.new(math.sin(S.bob) * 0.012 * S.bobA, (math.cos(2 * S.bob) - 1) * 0.006 * S.bobA, 0) * CFrame.Angles(0, 0, math.rad(math.sin(S.bob) * 0.5 * S.bobA))
+	local bob = CFrame.new(math.sin(S.bob) * 0.0072 * S.bobA, (math.cos(2 * S.bob) - 1) * 0.0036 * S.bobA, 0) * CFrame.Angles(0, 0, math.rad(math.sin(S.bob) * 0.3 * S.bobA))
 	local RW, RA, RM, raw, rmw, RR
 	if S.reloading then
 		local t = now - S.reloadStart
