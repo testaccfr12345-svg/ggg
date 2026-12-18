@@ -508,6 +508,12 @@ end
 
 local moveParts, moveCFs = {}, {}
 
+local function bobAmp(v)
+	if v <= 12 then
+		return v / 12
+	end
+	return math.max(0.7, 1 - (v - 12) / 8 * 0.3)
+end
 local function stepRate(v)
 	local st = v <= 6 and 1.4 * v / 6 or (v <= 12 and 1.4 + (v - 6) / 12 or 1.9 + (v - 12) * 0.1)
 	return st * math.pi
@@ -540,7 +546,7 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 	local grounded = hum.FloorMaterial ~= Enum.Material.Air
 	local moving = grounded and planar > 1
 
-	S.bobA += ((moving and math.min(planar / 12, 1.5) or 0) - S.bobA) * math.min(1, dt * 8)
+	S.bobA += ((moving and bobAmp(planar) or 0) - S.bobA) * math.min(1, dt * 8)
 	S.bob += dt * stepRate(planar)
 	S.run = 0
 	S.crouch += ((player:GetAttribute("Crouch") and 1 or 0) - S.crouch) * math.min(1, dt * 8)
@@ -599,7 +605,7 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 	local base = hip:Lerp(spr, S.run)
 	local breathe = math.sin(S.t * 1.7) * 0.008
 	local a = S.bobA
-	local bob = Vector3.new(-S.sX, (math.cos(2 * S.bob) - 1) * 0.5 * 0.01 * a + breathe + S.sY - 0.05 * S.crouch, 0)
+	local bob = Vector3.new(math.sin(S.bob) * 0.002 * a - S.sX, (math.cos(2 * S.bob) - 1) * 0.5 * 0.01 * a + breathe + S.sY - 0.05 * S.crouch, 0)
 	local rp, rr = S.rp.p, S.rr.p
 	local gunCF = cam * CFrame.new(bob) * base * CFrame.new(rp * Vector3.new(0, 1, 1)) * CFrame.Angles(math.rad(rr.X), math.rad(rr.Y), math.rad(rr.Z)) * CFrame.new(animPos) * rad(animRot)
 	local handCF = gunCF

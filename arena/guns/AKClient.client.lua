@@ -442,6 +442,12 @@ end)
 local ROLLP = Vector3.new(0.29, -0.54, -0.36)
 local TILT = CFrame.new(ROLLP) * CFrame.Angles(math.rad(-1), math.rad(-5), 0) * CFrame.Angles(0, 0, math.rad(-5)) * CFrame.new(-ROLLP)
 
+local function bobAmp(v)
+	if v <= 12 then
+		return v / 12
+	end
+	return math.max(0.7, 1 - (v - 12) / 8 * 0.3)
+end
 local function stepRate(v)
 	local st = v <= 6 and 1.4 * v / 6 or (v <= 12 and 1.4 + (v - 6) / 12 or 1.9 + (v - 12) * 0.1)
 	return st * math.pi
@@ -484,14 +490,14 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	spring(S.vk, 150, dt)
 	spring(S.sw, 120, dt)
 	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-	local moving = hum and hum.MoveDirection.Magnitude > 0.1 and hum.FloorMaterial ~= Enum.Material.Air
-	S.sprint = player:GetAttribute("Sprint") == true
 	local rootP = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	local rv = rootP and rootP.AssemblyLinearVelocity or Vector3.zero
 	local planar = Vector3.new(rv.X, 0, rv.Z).Magnitude
-	S.bobA += ((moving and not S.reloading and math.min(planar / 12, 1.5) or 0) - S.bobA) * math.min(1, dt * 8)
+	local moving = hum and (hum.MoveDirection.Magnitude > 0.1 or planar > 1) and hum.FloorMaterial ~= Enum.Material.Air
+	S.sprint = player:GetAttribute("Sprint") == true
+	S.bobA += ((moving and not S.reloading and bobAmp(planar) or 0) - S.bobA) * math.min(1, dt * 8)
 	S.bob += dt * stepRate(planar)
-	local bob = CFrame.new(0, (math.cos(2 * S.bob) - 1) * 0.0022 * S.bobA, 0)
+	local bob = CFrame.new(math.sin(S.bob) * 0.0009 * S.bobA, (math.cos(2 * S.bob) - 1) * 0.0022 * S.bobA, 0)
 	local RW, RA, RM, raw, rmw, RR
 	if S.reloading then
 		local t = now - S.reloadStart

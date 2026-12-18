@@ -51,6 +51,12 @@ end
 
 player.CharacterAdded:Connect(function() S.raise = 1 end)
 
+local function bobAmp(v)
+	if v <= 12 then
+		return v / 12
+	end
+	return math.max(0.7, 1 - (v - 12) / 8 * 0.3)
+end
 local function stepRate(v)
 	local st = v <= 6 and 1.4 * v / 6 or (v <= 12 and 1.4 + (v - 6) / 12 or 1.9 + (v - 12) * 0.1)
 	return st * math.pi
@@ -73,7 +79,7 @@ RunService:BindToRenderStep("AKM_Fists", Enum.RenderPriority.Camera.Value + 2, f
 	local grounded = hum.FloorMaterial ~= Enum.Material.Air
 	local moving = grounded and planar > 1
 	local sprint = c:GetAttribute("Sprinting") == true or hum.WalkSpeed >= 22
-	S.bobA += ((moving and math.min(planar / 12, 1.5) or 0) - S.bobA) * math.min(1, dt * 8)
+	S.bobA += ((moving and bobAmp(planar) or 0) - S.bobA) * math.min(1, dt * 8)
 	S.bob += dt * stepRate(planar)
 	S.run += (((sprint and moving) and 1 or 0) - S.run) * math.min(1, dt * 7)
 	S.crouch += ((player:GetAttribute("Crouch") and 1 or 0) - S.crouch) * math.min(1, dt * 8)
@@ -105,7 +111,7 @@ RunService:BindToRenderStep("AKM_Fists", Enum.RenderPriority.Camera.Value + 2, f
 
 	local breathe = math.sin(S.t * 1.7) * 0.012
 	local a = S.bobA
-	local bx = 0
+	local bx = math.sin(S.bob) * 0.0025 * a
 	local by = (math.cos(2 * S.bob) - 1) * 0.5 * 0.013 * a
 	local drop = -0.18 * S.run - 0.06 * S.crouch - 1.4 * (S.raise * S.raise)
 	local common = Vector3.new(bx - S.sX, by + breathe + drop + S.sY + S.jy, 0.12 * S.run - S.jy * 0.4)
