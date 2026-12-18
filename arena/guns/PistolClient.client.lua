@@ -214,10 +214,20 @@ local function dropMag(at, dir)
 	local m = magPart:Clone()
 	m.Anchored = false
 	m.CanCollide = true
+	m.CanQuery = false
+	m.CanTouch = false
+	m.LocalTransparencyModifier = 0
 	m.CFrame = at
 	m.Parent = workspace
 	m.AssemblyLinearVelocity = dir and dir.Unit * 4 or camera.CFrame.UpVector * -2
-	Debris:AddItem(m, 6)
+	task.delay(5, function()
+		if m.Parent then
+			game:GetService("TweenService"):Create(m, TweenInfo.new(0.8, Enum.EasingStyle.Sine), { Transparency = 1 }):Play()
+			task.delay(0.85, function()
+				m:Destroy()
+			end)
+		end
+	end)
 end
 
 local function onEvent(name)

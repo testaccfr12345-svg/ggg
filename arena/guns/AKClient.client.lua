@@ -334,13 +334,22 @@ local function akEvent(name)
 			end
 			c.Anchored = false
 			c.CanCollide = true
+			c.CanQuery = false
+			c.CanTouch = false
 			c.Massless = false
 			c.LocalTransparencyModifier = 0
 			c.CFrame = S.oldMagCF
 			c.Parent = workspace
 			c.AssemblyLinearVelocity = handle.CFrame.LookVector * 2.2 + V3(0, -3, 0)
 			c.AssemblyAngularVelocity = handle.CFrame.RightVector * -4
-			Debris:AddItem(c, 6)
+			task.delay(5, function()
+		if c.Parent then
+			game:GetService("TweenService"):Create(c, TweenInfo.new(0.8, Enum.EasingStyle.Sine), { Transparency = 1 }):Play()
+			task.delay(0.85, function()
+				c:Destroy()
+			end)
+		end
+	end)
 		end
 		table.insert(S.th, { os.clock(), 0.035, V3(0, 0.005, -0.004), V3(0.6, (math.random() - 0.5) * 0.4, -0.4) })
 	elseif name == "MagIn" then
