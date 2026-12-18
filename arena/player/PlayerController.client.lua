@@ -9,7 +9,7 @@ local stance = RS:WaitForChild("PlayerStance")
 
 local WALK, RUN, CROUCH = 12, 20, 6
 local JUMP = 4.5
-local FOV, RUN_FOV = 70, 78
+local FOV, RUN_FOV = 70, 70
 local CROUCH_DROP = 1.7
 
 player.CameraMode = Enum.CameraMode.LockFirstPerson

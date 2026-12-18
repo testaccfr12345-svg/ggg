@@ -539,10 +539,10 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 	local planar = Vector3.new(vel.X, 0, vel.Z).Magnitude
 	local grounded = hum.FloorMaterial ~= Enum.Material.Air
 	local moving = grounded and planar > 1
-	local sprint = c:GetAttribute("Sprinting") == true or player:GetAttribute("Sprint") == true or hum.WalkSpeed >= 19
+
 	S.bobA += ((moving and math.min(planar / 12, 1.5) or 0) - S.bobA) * math.min(1, dt * 8)
 	S.bob += dt * stepRate(planar)
-	S.run += (((sprint and moving and not S.reloading) and 1 or 0) - S.run) * math.min(1, dt * 8)
+	S.run = 0
 	S.crouch += ((player:GetAttribute("Crouch") and 1 or 0) - S.crouch) * math.min(1, dt * 8)
 	if S.lastCam then
 		local d = S.lastCam:ToObjectSpace(cam)
