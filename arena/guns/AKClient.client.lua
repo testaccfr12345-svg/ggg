@@ -289,21 +289,36 @@ newMag.CastShadow = false
 newMag.LocalTransparencyModifier = 1
 newMag.Parent = vm
 
-local GP, GR = V3(-0.1, 0.16, 0.02), V3(8, 6, -20)
+local GP, GR = V3(-0.08, 0.12, 0.02), V3(6, 4, -12)
+local LSH_CAM = V3(-0.85, -1.7, 0.15)
+local MAG_HAND
+do
+	local h = MAG.Size / 2
+	local minY = math.huge
+	for _, x in ipairs({ -1, 1 }) do
+		for _, y in ipairs({ -1, 1 }) do
+			for _, z in ipairs({ -1, 1 }) do
+				minY = math.min(minY, (M0 * CFrame.new(h.X * x, h.Y * y, h.Z * z)).Position.Y)
+			end
+		end
+	end
+	local c0 = M0.Position
+	MAG_HAND = M0:Inverse() * CFrame.new(c0.X, c0.Y + (minY - c0.Y) * 0.45, c0.Z)
+end
 local POUCH = V3(0.15, -1.4, 0.6)
 local AKR = {
-	Time = 1.6,
-	gpos = { { 0, V3() }, { 0.05, V3(0.003, -0.008, 0) }, { 0.3, GP }, { 0.52, GP + V3(0.003, -0.004, 0) }, { 0.6, GP + V3(0.002, 0.006, 0), "out" }, { 0.9, GP + V3(0, -0.006, 0) }, { 1.08, GP + V3(0, 0.004, 0), "out" }, { 1.45, V3() } },
-	grot = { { 0, V3() }, { 0.05, V3(-1, 0, 1) }, { 0.32, GR }, { 0.52, GR + V3(-1, 1, 0) }, { 0.62, GR + V3(1, 0, -1), "out" }, { 0.9, GR + V3(-2, 1, 1) }, { 1.08, GR + V3(0, 1, 0), "out" }, { 1.5, V3() } },
+	Time = 1.5,
+	gpos = { { 0, V3() }, { 0.05, V3(0.003, -0.008, 0) }, { 0.3, GP }, { 0.52, GP + V3(0.003, -0.004, 0) }, { 0.6, GP + V3(0.002, 0.006, 0), "out" }, { 0.8, GP + V3(0, -0.006, 0) }, { 0.98, GP + V3(0, 0.004, 0), "out" }, { 1.35, V3() } },
+	grot = { { 0, V3() }, { 0.05, V3(-1, 0, 1) }, { 0.32, GR }, { 0.52, GR + V3(-1, 1, 0) }, { 0.62, GR + V3(1, 0, -1), "out" }, { 0.8, GR + V3(-2, 1, 1) }, { 0.98, GR + V3(0, 1, 0), "out" }, { 1.4, V3() } },
 	away = { { 0, 0 }, { 0.06, 0 }, { 0.24, 1, "in" }, { 0.3, 1 }, { 0.31, 0 } },
-	hold = { { 0.3, 0 }, { 0.31, 1 }, { 1.12, 1 }, { 1.4, 0 } },
-	nmAng = { { 0.31, 0 }, { 0.52, -8, "out" }, { 0.6, -4, "in" }, { 0.86, 22 }, { 0.95, 22 }, { 1.08, 0, "in" } },
-	nmOff = { { 0.31, V3(0, -1.0, 0.5) }, { 0.52, V3(0, -0.18, 0.3), "out" }, { 0.6, V3(0, -0.14, 0.12), "in" }, { 0.86, V3(0, -0.08, -0.02) }, { 0.95, V3(), "out" } },
-	newShow = { { 0.3, 0 }, { 0.31, 1 }, { 1.08, 1 }, { 1.081, 0 } },
+	hold = { { 0.3, 0 }, { 0.31, 1 }, { 1.0, 1 }, { 1.32, 0 } },
+	nmAng = { { 0.31, 0 }, { 0.52, -8, "out" }, { 0.6, -4, "in" }, { 0.78, 20 }, { 0.86, 20 }, { 0.98, 0, "in" } },
+	nmOff = { { 0.31, V3(0, -1.0, 0.5) }, { 0.52, V3(0, -0.18, 0.3), "out" }, { 0.6, V3(0, -0.14, 0.12), "in" }, { 0.78, V3(0, -0.06, -0.02) }, { 0.86, V3(), "out" } },
+	newShow = { { 0.3, 0 }, { 0.31, 1 }, { 0.98, 1 }, { 0.981, 0 } },
 	omAng = { { 0.52, 0 }, { 0.6, 25, "in" } },
 	omOff = { { 0.52, V3() }, { 0.6, V3(0, -0.05, -0.05), "in" } },
-	oldShow = { { 0, 1 }, { 0.6, 1 }, { 0.601, 0 }, { 1.08, 0 }, { 1.081, 1 } },
-	events = { { 0.6, "MagOut" }, { 1.08, "MagIn" } },
+	oldShow = { { 0, 1 }, { 0.6, 1 }, { 0.601, 0 }, { 0.98, 0 }, { 0.981, 1 } },
+	events = { { 0.6, "MagOut" }, { 0.98, "MagIn" } },
 }
 S.gp = { p = V3(), v = V3() }
 S.go = { p = V3(), v = V3() }
@@ -667,7 +682,22 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	newMag.LocalTransparencyModifier = newShow < 0.5 and 1 or 0
 	local armCF = motors.LeftArm.C0 * LREST
 	if lhold > 0.001 then
-		armCF = armCF:Lerp(newMagCF * HANDMAG, lhold)
+		local hcf = handle.CFrame
+		local len = lArm.Size.Y
+		local restWorld = hcf * armCF
+		local restHand = (restWorld * CFrame.new(0, len / 2 - 0.08, 0)).Position
+		local magHand = (hcf * newMagCF * MAG_HAND).Position
+		local k = math.clamp(lhold, 0, 1)
+		local hand = restHand:Lerp(magHand, k)
+		local sh = (camera.CFrame * CFrame.new(LSH_CAM)).Position
+		local dir = (sh - hand).Unit
+		local right = camera.CFrame.RightVector
+		right = right - dir * right:Dot(dir)
+		if right.Magnitude < 1e-3 then right = Vector3.xAxis end
+		local armWorld = CFrame.fromMatrix(hand + dir * (len / 2 - 0.08), right.Unit, -dir)
+		local blend = math.clamp(k * 4, 0, 1)
+		blend = blend * blend * (3 - 2 * blend)
+		armCF = armCF:Lerp(hcf:Inverse() * armWorld, blend)
 	end
 	if laway > 0.001 then
 		armCF = armCF + POUCH * laway
