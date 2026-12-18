@@ -23,6 +23,11 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - Mission 1 alley: done. Mission 2 warehouse: in progress (`maps/warehouse_build.lua`).
 - Plan for missions 3-6: rooftops, parking garage + church, money house, mansion. Phone speed rules: ~10 lights, 1-2 shadow lights, fog, reused meshes.
 
+## UI (HUD + touch buttons)
+- 2026-12-18 user: make a DESIGN first for the gun/shoot/run/etc. UI, then build after the user picks.
+- Options made: A clean rings, B soft dark, C tactical squares (`arena/ui_hud_options.png` / `.html`). No crosshair (user removed it). Waiting for pick.
+- Now: plain black circles with white stroke, text FIRE / R (pistol), Sprint + Crouch buttons, ammo text bottom-right.
+
 ## Open
 - Bugs: AKM stays on screen after dying; AKM hooks Equipped/Unequipped again on every equip.
 - Offered, not picked: AKM empty reload with bolt, dropped mag, spread, sprint/crouch poses.

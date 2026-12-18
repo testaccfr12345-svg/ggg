@@ -8,3 +8,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-18 - Repo - Second brain started in `brain/` (Obsidian vault, imported by CLAUDE.md).
 - 2026-12-18 - Repo - User: never skip writing to the brain. Every decision/fact saved in the same reply.
 - 2026-12-18 - Repo - Added a UserPromptSubmit hook (.claude/settings.json) that reminds me every message to save decisions to the brain.
+- 2026-12-18 - The Hit - User: design the HUD/touch UI (fire, run, reload, etc.) first, build after a pick.
