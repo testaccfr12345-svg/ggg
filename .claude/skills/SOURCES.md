@@ -7,3 +7,11 @@
 - stackfox-labs/luau-skills (luau-*)
 - gamedev-skills/awesome-gamedev-agent-skills (roblox-luau, roblox-studio-workflow, roblox-characters, gd-roblox-physics, gd-performance-optimization, game-feel, create-game-assets, camera-systems, fps-shooter)
 Not installed: affaan-m/everything-claude-code (331 skills + 346 hook files, too big), roblox-devkit (repo not public).
+## Animation + Blender pack (2026-12-18)
+- EL4CTEO/blender-skills: blender-animation, blender-character-rigging, blender-game-optimization, blender-export-pipelines, blender-hardsurface-modeling, blender-core, blender-asset-qa, blender-environment-kits, blender-retopology-uv, blender-pbr-materials, blender-texture-baking
+- EL4CTEO/roblox-skills: roblox-characters-animation, el-roblox-performance
+- sentinelcore/roblox-skills: roblox-animations
+- TabooHarmony/roblox-brain: roblox-camera
+- scenario-labs/skills: scenario-roblox-animation, scenario-blender-animation, scenario-blender-rigging
+- terminalskills/skills: ts-blender-animation, blender-motion-capture
+- omer-metin/skills-for-antigravity: rigging-animation, animation-systems, 3d-modeling, weapon-design, vfx-realtime
