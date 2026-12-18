@@ -14,3 +14,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-18 - The Hit - User: HUD must match The Hit UI style (Oswald, off-white, red, dark). Made G/H/I.
 - 2026-12-18 - The Hit - User picked HUD style I (menu squares, jump circle).
 - 2026-12-18 - The Hit - Pistol tactical reload: dropped mag rounds are lost, +1 chambered (13 max).
+- 2026-12-18 - The Hit - User: build HUD style I now; fix AKM bugs + other audit bugs.

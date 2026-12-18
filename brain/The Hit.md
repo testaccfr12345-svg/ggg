@@ -35,6 +35,7 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - Now: plain black circles with white stroke, text FIRE / R (pistol), Sprint + Crouch buttons, ammo text bottom-right.
 
 ## Open
+- 2026-12-18 user: fix the AKM bugs "and etc" (death ghost, double hooks, other audit items).
 - Bugs: AKM stays on screen after dying; AKM hooks Equipped/Unequipped again on every equip.
 - Offered, not picked: AKM empty reload with bolt, dropped mag, spread, sprint/crouch poses.
 - Continue Chapter 1 maps.
