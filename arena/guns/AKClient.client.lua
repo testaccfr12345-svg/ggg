@@ -491,7 +491,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	local planar = Vector3.new(rv.X, 0, rv.Z).Magnitude
 	S.bobA += ((moving and not S.reloading and math.min(planar / 12, 1.5) or 0) - S.bobA) * math.min(1, dt * 8)
 	S.bob += dt * stepRate(planar)
-	local bob = CFrame.new(math.sin(S.bob) * 0.0072 * S.bobA, (math.cos(2 * S.bob) - 1) * 0.0036 * S.bobA, 0) * CFrame.Angles(0, 0, math.rad(math.sin(S.bob) * 0.3 * S.bobA))
+	local bob = CFrame.new(math.sin(S.bob) * 0.0025 * S.bobA, (math.cos(2 * S.bob) - 1) * 0.0022 * S.bobA, 0) * CFrame.Angles(0, 0, math.rad(math.sin(S.bob) * 0.1 * S.bobA))
 	local RW, RA, RM, raw, rmw, RR
 	if S.reloading then
 		local t = now - S.reloadStart

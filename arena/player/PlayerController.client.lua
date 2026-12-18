@@ -135,8 +135,8 @@ RunService:BindToRenderStep("PlayerMove", Enum.RenderPriority.Camera.Value + 1, 
 	local sh = S.shake * S.shake
 	local t = os.clock()
 	local a = S.bobA
-	local x = math.sin(S.bob) * 0.04 * a + math.sin(t * 37) * 0.06 * sh
-	local y = -math.abs(math.cos(S.bob)) * 0.06 * a - S.dip * 0.25 + math.sin(t * 43) * 0.05 * sh
-	local roll = math.sin(S.bob) * 0.35 * a + math.sin(t * 31) * 2.2 * sh
+	local x = math.sin(S.bob) * 0.012 * a + math.sin(t * 37) * 0.06 * sh
+	local y = -math.abs(math.cos(S.bob)) * 0.035 * a - S.dip * 0.25 + math.sin(t * 43) * 0.05 * sh
+	local roll = math.sin(S.bob) * 0.1 * a + math.sin(t * 31) * 2.2 * sh
 	camera.CFrame = camera.CFrame * CFrame.new(x, y, 0) * CFrame.Angles(0, 0, math.rad(roll))
 end)

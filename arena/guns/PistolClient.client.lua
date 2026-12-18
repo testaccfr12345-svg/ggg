@@ -599,7 +599,7 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 	local base = hip:Lerp(spr, S.run)
 	local breathe = math.sin(S.t * 1.7) * 0.008
 	local a = S.bobA
-	local bob = Vector3.new(math.sin(S.bob) * 0.022 * a - S.sX, -math.abs(math.cos(S.bob)) * 0.026 * a + breathe + S.sY - 0.05 * S.crouch, 0)
+	local bob = Vector3.new(math.sin(S.bob) * 0.006 * a - S.sX, -math.abs(math.cos(S.bob)) * 0.011 * a + breathe + S.sY - 0.05 * S.crouch, 0)
 	local rp, rr = S.rp.p, S.rr.p
 	local gunCF = cam * CFrame.new(bob) * base * CFrame.new(rp * Vector3.new(0, 1, 1)) * CFrame.Angles(math.rad(rr.X), math.rad(rr.Y), math.rad(rr.Z)) * CFrame.new(animPos) * rad(animRot)
 	local handCF = gunCF
