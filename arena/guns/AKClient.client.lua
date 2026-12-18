@@ -27,7 +27,7 @@ local CFG = {
 	Sounds = { Shot = { "rbxassetid://92548218332516", 1.5 } },
 }
 
-local S = { rp = { p = Vector3.zero, v = Vector3.zero }, rr = { p = Vector3.zero, v = Vector3.zero }, cam = { p = Vector3.zero, v = Vector3.zero }, sw = { p = Vector3.zero, v = Vector3.zero }, bob = 0, bobA = 0, sprint = false, equipped = false, firing = false, reloading = false, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, heat = 0, smokeAlive = 0, blow = nil, shotsInBurst = 0, reloadStart = 0, lastLook = nil, shake = CFrame.new(), tailToken = 0, played = {} }
+local S = { rp = { p = Vector3.zero, v = Vector3.zero }, rr = { p = Vector3.zero, v = Vector3.zero }, cam = { p = Vector3.zero, v = Vector3.zero }, sw = { p = Vector3.zero, v = Vector3.zero }, bob = 0, bobA = 0, sprint = false, equipped = false, firing = false, reloading = false, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, heat = 0, smokeAlive = 0, blow = nil, shotsInBurst = 0, reloadStart = 0, lastLook = nil, shake = CFrame.new(), tailToken = 0, played = {}, th = {}, wsm = nil }
 
 local vm = ReplicatedStorage:WaitForChild("AKM_Viewmodel"):Clone()
 vm.Name = "ViewModel"
@@ -221,160 +221,6 @@ local function reloadRow(t)
 	return a.w:Lerp(b.w, u), a.arm:Lerp(b.arm, u), a.mag:Lerp(b.mag, u), a.aw + (b.aw - a.aw) * u, a.mw + (b.mw - a.mw) * u, a.rarm:Lerp(b.rarm, u)
 end
 
-local V3 = Vector3.new
-local function akEase(u, k)
-	if k == "out" then
-		return 1 - (1 - u) * (1 - u)
-	elseif k == "in" then
-		return u * u
-	end
-	return u * u * (3 - 2 * u)
-end
-local function akSample(tr, t, z)
-	if not tr or #tr == 0 then return z end
-	if t <= tr[1][1] then return tr[1][2] end
-	for i = 2, #tr do
-		local b = tr[i]
-		if t <= b[1] then
-			local a = tr[i - 1]
-			local u = akEase((t - a[1]) / math.max(1e-4, b[1] - a[1]), b[3])
-			return a[2] + (b[2] - a[2]) * u
-		end
-	end
-	return tr[#tr][2]
-end
-local function chase(sp, target, w, zeta, dt)
-	local n = math.max(1, math.ceil(dt * 240))
-	local h = dt / n
-	for _ = 1, n do
-		sp.v += ((target - sp.p) * (w * w) - sp.v * (2 * zeta * w)) * h
-		sp.p += sp.v * h
-	end
-end
-
-local MAG = motors.Mag.Part1
-local M0 = motors.Mag.C0
-local HANDMAG
-do
-	local f = RELOAD.frames[math.clamp(math.floor(RELOAD.magIn * RELOAD.fps) + 1, 1, #RELOAD.frames)]
-	HANDMAG = f.mag:Inverse() * f.arm
-end
-local MAG_P, MAG_Q
-do
-	local h = MAG.Size / 2
-	local bp, bq = -math.huge, -math.huge
-	for _, x in ipairs({ -1, 1 }) do
-		for _, y in ipairs({ -1, 1 }) do
-			for _, z in ipairs({ -1, 1 }) do
-				local c = (M0 * CFrame.new(h.X * x, h.Y * y, h.Z * z)).Position
-				if c.Y * 2 - c.Z > bp then bp, MAG_P = c.Y * 2 - c.Z, c end
-				if c.Y * 2 + c.Z > bq then bq, MAG_Q = c.Y * 2 + c.Z, c end
-			end
-		end
-	end
-end
-local function rockT(ang, off, roll)
-	return CFrame.new(off) * CFrame.new(MAG_P) * CFrame.Angles(math.rad(ang), 0, math.rad(roll or 0)) * CFrame.new(-MAG_P)
-end
-local newMag = MAG:Clone()
-for _, d in ipairs(newMag:GetDescendants()) do
-	if d:IsA("JointInstance") or d:IsA("Constraint") then d:Destroy() end
-end
-newMag.Name = "NewMag"
-newMag.Anchored = true
-newMag.CanCollide = false
-newMag.CanQuery = false
-newMag.CanTouch = false
-newMag.CastShadow = false
-newMag.LocalTransparencyModifier = 1
-newMag.Parent = vm
-
-local GP, GR = V3(-0.263, -0.019, -0.165), V3(39.9, 7.1, -82.7)
-local LSH_CAM = V3(-0.85, -1.7, 0.15)
-local MAG_HAND
-do
-	local h = MAG.Size / 2
-	local minY = math.huge
-	for _, x in ipairs({ -1, 1 }) do
-		for _, y in ipairs({ -1, 1 }) do
-			for _, z in ipairs({ -1, 1 }) do
-				minY = math.min(minY, (M0 * CFrame.new(h.X * x, h.Y * y, h.Z * z)).Position.Y)
-			end
-		end
-	end
-	local c0 = M0.Position
-	MAG_HAND = M0:Inverse() * CFrame.new(c0.X, c0.Y + (minY - c0.Y) * 0.9, c0.Z)
-end
-local POUCH = V3(-0.5, -1.5, 0.3)
-local AKR = {
-	Time = 2.05,
-	gpos = { { 0, V3(0, 0, 0) }, { 0.05, V3(0.004, -0.008, 0) }, { 0.4, V3(-0.022, -0.085, -0.189) }, { 0.56, V3(-0.039, -0.206, -0.213) }, { 0.95, V3(-0.039, -0.212, -0.213) }, { 1.2, V3(-0.263, -0.019, -0.165) }, { 1.36, V3(-0.263, -0.027, -0.165) }, { 1.4, V3(-0.263, -0.015, -0.165), "out" }, { 1.6, V3(-0.263, -0.019, -0.165) }, { 2, V3(0, 0, 0) } },
-	grot = { { 0, V3(0, 0, 0) }, { 0.05, V3(-1, 0, 1) }, { 0.4, V3(15.2, 1.6, -30.4) }, { 0.56, V3(36, -4.1, -23) }, { 0.95, V3(35, -3.1, -22) }, { 1.2, V3(39.9, 7.1, -82.7) }, { 1.36, V3(38.9, 7.1, -82.7) }, { 1.4, V3(40.9, 7.1, -82.7), "out" }, { 1.6, V3(39.9, 7.1, -82.7) }, { 2, V3(0, 0, 0) } },
-	away = { { 0, 0 }, { 0.04, 0 }, { 0.2, 1, "in" }, { 0.42, 1 }, { 0.421, 0 } },
-	hold = { { 0.42, 0 }, { 0.421, 1 }, { 1.62, 1 }, { 1.92, 0 } },
-	nmOff = { { 0.42, V3(-0.894, -0.21, 0.52) }, { 0.52, V3(-0.532, -0.148, 0.162) }, { 0.57, V3(-0.114, -0.089, 0.008) }, { 0.6, V3(-0.014, -0.081, -0.012) }, { 0.66, V3(-0.29, -0.161, -0.068) }, { 0.76, V3(-0.523, 0.052, -0.339) }, { 0.84, V3(-0.467, 0.012, -0.325) }, { 0.94, V3(-0.339, -0.113, -0.246) }, { 1.07, V3(-0.113, -0.086, -0.201) }, { 1.17, V3(0, -0.02, 0) }, { 1.27, V3(0, -0.005, 0) }, { 1.36, V3(0, 0, 0), "in" } },
-	nmRot = { { 0.42, V3(31.588, 34.555, -34.015) }, { 0.52, V3(39.289, 25.464, -63.963) }, { 0.57, V3(42.733, 21.32, -70.18) }, { 0.6, V3(43.323, 20.089, -72.315) }, { 0.66, V3(40.574, 26.36, -72.209) }, { 0.76, V3(35.206, 36.074, -65.839) }, { 0.84, V3(33.67, 39.297, -64.278) }, { 0.94, V3(34.172, 40.462, -63.893) }, { 1.07, V3(13.883, 50.571, -42.431) }, { 1.17, V3(24, 0, 0) }, { 1.27, V3(10, 0, 0) }, { 1.36, V3(0, 0, 0), "in" } },
-	newShow = { { 0.42, 0 }, { 0.421, 1 }, { 1.36, 1 }, { 1.361, 0 } },
-	oldShow = { { 0, 1 }, { 0.6, 1 }, { 0.601, 0 }, { 1.36, 0 }, { 1.361, 1 } },
-	events = { { 0.6, "MagOut" }, { 1.36, "MagIn" } },
-}
-S.gp = { p = V3(), v = V3() }
-S.go = { p = V3(), v = V3() }
-S.th = {}
-S.oldMagCF = nil
-
-local function akEvent(name)
-	if name == "MagOut" then
-		if S.oldMagCF then
-			local c = MAG:Clone()
-			for _, d in ipairs(c:GetDescendants()) do
-				if d:IsA("JointInstance") or d:IsA("Constraint") then d:Destroy() end
-			end
-			c.Anchored = false
-			c.CanCollide = false
-			task.delay(0.35, function()
-				if c.Parent then c.CanCollide = true end
-			end)
-			c.CanQuery = false
-			c.CanTouch = false
-			c.Massless = false
-			c.LocalTransparencyModifier = 0
-			c.CFrame = S.oldMagCF
-			c.Parent = workspace
-			local fwd = camera.CFrame.LookVector * V3(1, 0, 1)
-			fwd = fwd.Magnitude > 0.01 and fwd.Unit or handle.CFrame.LookVector
-			c.AssemblyLinearVelocity = camera.CFrame:VectorToWorldSpace(V3(-1.2, 6.2, -1.5))
-			local att = Instance.new("Attachment")
-			att.Parent = c
-			local lift = Instance.new("VectorForce")
-			lift.Attachment0 = att
-			lift.RelativeTo = Enum.ActuatorRelativeTo.World
-			lift.ApplyAtCenterOfMass = true
-			lift.Force = V3(0, c.AssemblyMass * workspace.Gravity * 0.81, 0)
-			lift.Parent = c
-			task.delay(0.17, function()
-				lift:Destroy()
-			end)
-			c.AssemblyAngularVelocity = camera.CFrame.LookVector * 15
-			task.delay(5, function()
-		if c.Parent then
-			game:GetService("TweenService"):Create(c, TweenInfo.new(0.8, Enum.EasingStyle.Sine), { Transparency = 1 }):Play()
-			task.delay(0.85, function()
-				c:Destroy()
-			end)
-		end
-	end)
-		end
-		table.insert(S.th, { os.clock(), 0.04, V3(0.008, 0.002, 0), V3(0.5, (math.random() - 0.5) * 0.4, 1.5) })
-	elseif name == "MagIn" then
-		local take = math.min(CFG.Mag - S.ammo, S.reserve)
-		S.ammo += take
-		S.reserve -= take
-		table.insert(S.th, { os.clock(), 0.05, V3(0, 0.012, 0), V3(1.2, (math.random() - 0.5) * 0.6, (math.random() - 0.5) * 0.8) })
-	end
-end
-
-_G.AKTune = { S = S, AKR = AKR, freeze = nil }
 local function reload()
 	if S.reloading or S.ammo >= CFG.Mag or S.reserve <= 0 or not S.equipped then return end
 	S.reloading = true
@@ -384,32 +230,6 @@ local function reload()
 	refreshAmmo()
 end
 
-_G.AKTune.get = function()
-	return GP, GR, LSH_CAM
-end
-_G.AKTune.setPose = function(gp, gr)
-	local dp, dr = gp - GP, gr - GR
-	for i = 3, #AKR.gpos - 1 do
-		AKR.gpos[i][2] += dp
-	end
-	for i = 3, #AKR.grot - 1 do
-		AKR.grot[i][2] += dr
-	end
-	GP, GR = gp, gr
-end
-_G.AKTune.points = function()
-	return muzzle.WorldPosition, (handle.CFrame * CFrame.new(MAG_P)).Position, (handle.CFrame * M0).Position
-end
-_G.AKTune.setShoulder = function(v)
-	LSH_CAM = v
-end
-_G.AKTune.start = function()
-	if not S.equipped then return end
-	S.reloading = false
-	S.ammo = math.min(S.ammo, 10)
-	S.reserve = math.max(S.reserve, 60)
-	reload()
-end
 local touchGui
 local function touchButtons()
 	if not UserInputService.TouchEnabled or touchGui then return end
@@ -672,48 +492,38 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	S.bobA += ((moving and not S.reloading and 1 or 0) - S.bobA) * math.min(1, dt * 8)
 	S.bob += dt * (S.sprint and 9.5 or 7) * S.bobA
 	local bob = CFrame.new(math.sin(S.bob) * 0.012 * S.bobA, (math.cos(2 * S.bob) - 1) * 0.006 * S.bobA, 0) * CFrame.Angles(0, 0, math.rad(math.sin(S.bob) * 0.5 * S.bobA))
-	local tg, to = V3(), V3()
-	local lhold, laway, oldShow, newShow = 0, 0, 1, 0
-	local nmO, nmRot = V3(), V3()
-	local fz = _G.AKTune and _G.AKTune.freeze
-	if fz then
-		if not S.reloading then
-			S.reloading = true
-			S.played = {}
-			refreshAmmo()
-		end
-		S.reloadStart = now - fz
-		for i = 1, #AKR.events do
-			S.played[i] = true
-		end
-	end
+	local RW, RA, RM, raw, rmw, RR
 	if S.reloading then
 		local t = now - S.reloadStart
-		for i, e in ipairs(AKR.events) do
-			if t >= e[1] and not S.played[i] then
+		for i, m in ipairs(RELOAD.markers) do
+			if t >= m.t and not S.played[i] then
 				S.played[i] = true
-				akEvent(e[2])
+				if m.name == "Refill" then
+					local take = math.min(CFG.Mag - S.ammo, S.reserve)
+					S.ammo += take
+					S.reserve -= take
+				else
+					play(m.name, 0.97 + math.random() * 0.06)
+					if m.name == "MagIn" then
+						table.insert(S.th, { os.clock(), 0.05, Vector3.new(0, 0.012, 0.004), Vector3.new(1.3, (math.random() - 0.5) * 0.6, (math.random() - 0.5) * 0.8) })
+					elseif m.name == "MagOut" then
+						table.insert(S.th, { os.clock(), 0.04, Vector3.new(0, -0.006, 0), Vector3.new(-0.6, 0, (math.random() - 0.5) * 0.5) })
+					end
+				end
 			end
 		end
-		if t >= AKR.Time then
+		if t >= RELOAD.length then
 			S.reloading = false
 			refreshAmmo()
 		else
-			tg = akSample(AKR.gpos, t, V3())
-			to = akSample(AKR.grot, t, V3())
-			laway = akSample(AKR.away, t, 0)
-			lhold = akSample(AKR.hold, t, 0)
-			nmO = akSample(AKR.nmOff, t, V3())
-			nmRot = akSample(AKR.nmRot, t, V3())
-			oldShow = akSample(AKR.oldShow, t, 1)
-			newShow = akSample(AKR.newShow, t, 0)
+			RW, RA, RM, raw, rmw, RR = reloadRow(t)
 		end
 	end
-	chase(S.gp, tg, 18, 0.82, dt)
-	chase(S.go, to, 16, 0.8, dt)
-	local W = TILT * HOLD * CFrame.new(S.gp.p) * PIVOT * CFrame.Angles(math.rad(S.go.p.X), math.rad(S.go.p.Y), math.rad(S.go.p.Z)) * PIVOT:Inverse()
+	local target = TILT * (RW or HOLD)
+	S.wsm = S.wsm and S.wsm:Lerp(target, 1 - math.exp(-dt * 22)) or target
+	local W = S.wsm
 	if #S.th > 0 then
-		local tp, tr = V3(), V3()
+		local tp, tr = Vector3.zero, Vector3.zero
 		local nowT = os.clock()
 		for i = #S.th, 1, -1 do
 			local h = S.th[i]
@@ -726,43 +536,15 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 				tr += h[4] * k
 			end
 		end
-		W = W * CFrame.new(tp) * CFrame.Angles(math.rad(tr.X), math.rad(tr.Y), math.rad(tr.Z))
+		W = W * CFrame.new(tp) * PIVOT * CFrame.Angles(math.rad(tr.X), math.rad(tr.Y), math.rad(tr.Z)) * PIVOT:Inverse()
 	end
 	root.CFrame = camera.CFrame * bob * W * PIVOT * CFrame.Angles(S.sw.p.X, S.sw.p.Y, 0) * CFrame.Angles(S.rr.p.X, S.rr.p.Y, S.rr.p.Z) * PIVOT:Inverse() * CFrame.new(S.rp.p)
 	for _, m in pairs(motors) do
 		m.Transform = REST
 	end
-	motors.RightArm.Transform = RSHIFT
-	local newMagCF = CFrame.new(nmO) * CFrame.new(MAG_P) * CFrame.Angles(math.rad(nmRot.X), math.rad(nmRot.Y), math.rad(nmRot.Z)) * CFrame.new(-MAG_P) * M0
-	local oldMagCF = M0
-	motors.Mag.Transform = M0:Inverse() * oldMagCF
-	S.oldMagCF = handle.CFrame * oldMagCF
-	MAG.LocalTransparencyModifier = oldShow < 0.5 and 1 or 0
-	newMag.CFrame = handle.CFrame * newMagCF
-	newMag.LocalTransparencyModifier = newShow < 0.5 and 1 or 0
-	local armCF = motors.LeftArm.C0 * LREST
-	if lhold > 0.001 then
-		local hcf = handle.CFrame
-		local len = lArm.Size.Y
-		local restWorld = hcf * armCF
-		local restHand = (restWorld * CFrame.new(0, len / 2 - 0.08, 0)).Position
-		local magHand = (hcf * newMagCF * MAG_HAND).Position
-		local k = math.clamp(lhold, 0, 1)
-		local hand = restHand:Lerp(magHand, k)
-		local sh = (camera.CFrame * CFrame.new(LSH_CAM)).Position
-		local dir = (sh - hand).Unit
-		local right = camera.CFrame.RightVector
-		right = right - dir * right:Dot(dir)
-		if right.Magnitude < 1e-3 then right = Vector3.xAxis end
-		local armWorld = CFrame.fromMatrix(hand + dir * (len / 2 + 0.02), right.Unit, -dir)
-		local blend = math.clamp(k * 4, 0, 1)
-		blend = blend * blend * (3 - 2 * blend)
-		armCF = armCF:Lerp(hcf:Inverse() * armWorld, blend)
-	end
-	if laway > 0.001 then
-		armCF = armCF + handle.CFrame:VectorToObjectSpace(camera.CFrame:VectorToWorldSpace(POUCH)) * laway
-	end
-	motors.LeftArm.Transform = LC0_INV * armCF
+	motors.RightArm.Transform = RR and RSHIFT:Lerp(RC0_INV * RR, raw) or RSHIFT
+	motors.LeftArm.Transform = RA and LREST:Lerp(LC0_INV * RA, raw) or LREST
+	if RM then motors.Mag.Transform = REST:Lerp(MC0_INV * RM, rmw) end
 	S.shake = CFrame.Angles(S.cam.p.X, S.cam.p.Y, 0)
 	camera.CFrame = camera.CFrame * S.shake
 	camera.FieldOfView = CFG.Fov
@@ -778,9 +560,7 @@ local function equip(on)
 		S.firing = false
 		S.reloading = false
 		for _, m in pairs(motors) do m.Transform = REST end
-		newMag.LocalTransparencyModifier = 1
-		MAG.LocalTransparencyModifier = 0
-		S.gp.p, S.gp.v, S.go.p, S.go.v = V3(), V3(), V3(), V3()
+		S.wsm = nil
 		table.clear(S.th)
 		camera.CFrame = camera.CFrame * S.shake:Inverse()
 		S.shake = CFrame.new()
