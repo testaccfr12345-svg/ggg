@@ -177,27 +177,21 @@ local function sample(track, t, zero)
 	return track[#track][2]
 end
 
-local gui = Instance.new("ScreenGui")
-gui.Name = "PistolHUD"
-gui.ResetOnSpawn = false
-gui.IgnoreGuiInset = true
-gui.Enabled = false
-gui.Parent = player:WaitForChild("PlayerGui")
-local ammoLabel = Instance.new("TextLabel")
-ammoLabel.AnchorPoint = Vector2.new(1, 1)
-ammoLabel.Position = UDim2.new(1, -24, 1, -18)
-ammoLabel.Size = UDim2.fromOffset(220, 40)
-ammoLabel.BackgroundTransparency = 1
-ammoLabel.Font = Enum.Font.GothamBold
-ammoLabel.TextSize = 30
-ammoLabel.TextColor3 = Color3.new(1, 1, 1)
-ammoLabel.TextStrokeTransparency = 0.7
-ammoLabel.TextXAlignment = Enum.TextXAlignment.Right
-ammoLabel.Parent = gui
+local GUN_NAME = "USP Compact"
 local function refreshAmmo()
-	ammoLabel.Text = tostring(S.ammo) .. "  /  " .. tostring(S.reserve)
+	if not S.equipped then
+		return
+	end
+	player:SetAttribute("GunName", GUN_NAME)
+	player:SetAttribute("Ammo", S.ammo)
+	player:SetAttribute("AmmoReserve", S.reserve)
+	player:SetAttribute("AmmoMax", G.MagSize)
 end
-refreshAmmo()
+local function clearAmmo()
+	if player:GetAttribute("GunName") == GUN_NAME then
+		player:SetAttribute("GunName", nil)
+	end
+end
 
 local function play(name, onDone)
 	local a = G.Anims[name]
@@ -454,74 +448,18 @@ local function trigger()
 	end
 end
 
-local touchGui
-local function touchButtons()
-	if not UIS.TouchEnabled or touchGui then
+local function hookHUD()
+	local hud = player:WaitForChild("PlayerGui"):WaitForChild("HitHUD", 60)
+	if not hud then
 		return
 	end
-	local pg = player:WaitForChild("PlayerGui")
-	touchGui = Instance.new("ScreenGui")
-	touchGui.Name = "PistolButtons"
-	touchGui.ResetOnSpawn = false
-	touchGui.DisplayOrder = 6
-	touchGui.Enabled = false
-	touchGui.Parent = pg
-	local function btn(name, text)
-		local b = Instance.new("TextButton")
-		b.Name = name
-		b.Text = text
-		b.Font = Enum.Font.GothamBold
-		b.TextColor3 = Color3.new(1, 1, 1)
-		b.TextScaled = true
-		b.AutoButtonColor = false
-		b.AnchorPoint = Vector2.new(0.5, 0.5)
-		b.BackgroundColor3 = Color3.new(0, 0, 0)
-		b.BackgroundTransparency = 0.55
-		local c = Instance.new("UICorner")
-		c.CornerRadius = UDim.new(0.5, 0)
-		c.Parent = b
-		local s = Instance.new("UIStroke")
-		s.Color = Color3.new(1, 1, 1)
-		s.Thickness = 2
-		s.Transparency = 0.45
-		s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		s.Parent = b
-		local pad = Instance.new("UIPadding")
-		pad.PaddingTop = UDim.new(0.3, 0)
-		pad.PaddingBottom = UDim.new(0.3, 0)
-		pad.Parent = b
-		b.Parent = touchGui
-		return b
-	end
-	local fire = btn("Fire", "FIRE")
-	local rel = btn("Reload", "R")
-	local function layout()
-		local tg = pg:FindFirstChild("TouchGui")
-		local jump = tg and tg:FindFirstChild("JumpButton", true)
-		if not jump or jump.AbsoluteSize.X <= 0 then
-			return false
-		end
-		touchGui.IgnoreGuiInset = tg.IgnoreGuiInset
-		local J = jump.AbsoluteSize.X
-		local jc = jump.AbsolutePosition + jump.AbsoluteSize / 2
-		fire.Size = UDim2.fromOffset(J * 1.05, J * 1.05)
-		fire.Position = UDim2.fromOffset(jc.X - J * 1.3, jc.Y - J * 1.25)
-		rel.Size = UDim2.fromOffset(J * 0.65, J * 0.65)
-		rel.Position = UDim2.fromOffset(jc.X, jc.Y - J * 2.25)
-		return true
-	end
-	task.spawn(function()
-		while not layout() do
-			task.wait(0.5)
-		end
-	end)
-	fire.InputBegan:Connect(function(i)
-		if i.UserInputType == Enum.UserInputType.Touch then
+	hud:WaitForChild("FireDown").Event:Connect(function()
+		if S.equipped then
 			trigger()
 		end
 	end)
-	rel.InputBegan:Connect(function(i)
-		if i.UserInputType == Enum.UserInputType.Touch then
+	hud:WaitForChild("Reload").Event:Connect(function()
+		if S.equipped then
 			reload()
 		end
 	end)
@@ -554,9 +492,10 @@ local function equip(on, tool)
 		S.holsterAt = os.clock()
 		player:SetAttribute("GunHolsterUntil", os.clock() + HOLSTER_T)
 	end
-	gui.Enabled = on
-	if touchGui then
-		touchGui.Enabled = on
+	if on then
+		refreshAmmo()
+	else
+		clearAmmo()
 	end
 	S.gp.p, S.gp.v, S.go.p, S.go.v = Vector3.zero, Vector3.zero, Vector3.zero, Vector3.zero
 	S.pw.p, S.pw.v = 0, 0
@@ -599,7 +538,7 @@ player.CharacterAdded:Connect(hookChar)
 if player.Character then
 	task.spawn(hookChar, player.Character)
 end
-touchButtons()
+task.spawn(hookHUD)
 
 local function placeArm(part, hand, shoulder, inset)
 	local dir = (shoulder - hand).Unit

@@ -15,3 +15,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-18 - The Hit - User picked HUD style I (menu squares, jump circle).
 - 2026-12-18 - The Hit - Pistol tactical reload: dropped mag rounds are lost, +1 chambered (13 max).
 - 2026-12-18 - The Hit - User: build HUD style I now; fix AKM bugs + other audit bugs.
+- 2026-12-18 - The Hit - Uploaded HUD icons (run/crouch/jump/reload), ids in The Hit note.
+- 2026-12-18 - The Hit - HUD style I coded (HitHUD.client.lua); AKM death ghost + double hooks + server NaN fixed in code. Install waits for Rustudio reconnect.

@@ -129,25 +129,18 @@ local function play(name, pitch)
 	end
 end
 
-local gui = Instance.new("ScreenGui")
-gui.Name = "GunHUD"
-gui.ResetOnSpawn = false
-gui.IgnoreGuiInset = true
-gui.Enabled = false
-gui.Parent = player:WaitForChild("PlayerGui")
-local ammoLabel = Instance.new("TextLabel")
-ammoLabel.AnchorPoint = Vector2.new(1, 1)
-ammoLabel.Position = UDim2.new(1, -24, 1, -18)
-ammoLabel.Size = UDim2.fromOffset(200, 40)
-ammoLabel.BackgroundTransparency = 1
-ammoLabel.Font = Enum.Font.GothamBold
-ammoLabel.TextSize = 30
-ammoLabel.TextColor3 = Color3.new(1, 1, 1)
-ammoLabel.TextXAlignment = Enum.TextXAlignment.Right
-ammoLabel.Parent = gui
-
+local GUN_NAME = "AKM"
 local function refreshAmmo()
-	ammoLabel.Text = (S.reloading and "RELOADING" or tostring(S.ammo)) .. "  /  " .. S.reserve
+	if not S.equipped then
+		if player:GetAttribute("GunName") == GUN_NAME then
+			player:SetAttribute("GunName", nil)
+		end
+		return
+	end
+	player:SetAttribute("GunName", GUN_NAME)
+	player:SetAttribute("Ammo", S.ammo)
+	player:SetAttribute("AmmoReserve", S.reserve)
+	player:SetAttribute("AmmoMax", CFG.Mag)
 end
 
 local REST = CFrame.new()
@@ -245,69 +238,17 @@ local function reload()
 	refreshAmmo()
 end
 
-local touchGui
-local function touchButtons()
-	if not UserInputService.TouchEnabled or touchGui then return end
-	local pg = player:WaitForChild("PlayerGui")
-	touchGui = Instance.new("ScreenGui")
-	touchGui.Name = "AKButtons"
-	touchGui.ResetOnSpawn = false
-	touchGui.DisplayOrder = 6
-	touchGui.Enabled = false
-	touchGui.Parent = pg
-	local function btn(name, text)
-		local b = Instance.new("TextButton")
-		b.Name = name
-		b.Text = text
-		b.Font = Enum.Font.GothamBold
-		b.TextColor3 = Color3.new(1, 1, 1)
-		b.TextScaled = true
-		b.AutoButtonColor = false
-		b.AnchorPoint = Vector2.new(0.5, 0.5)
-		b.BackgroundColor3 = Color3.new(0, 0, 0)
-		b.BackgroundTransparency = 0.55
-		local c = Instance.new("UICorner")
-		c.CornerRadius = UDim.new(0.5, 0)
-		c.Parent = b
-		local s = Instance.new("UIStroke")
-		s.Color = Color3.new(1, 1, 1)
-		s.Thickness = 2
-		s.Transparency = 0.45
-		s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		s.Parent = b
-		local pad = Instance.new("UIPadding")
-		pad.PaddingTop = UDim.new(0.3, 0)
-		pad.PaddingBottom = UDim.new(0.3, 0)
-		pad.Parent = b
-		b.Parent = touchGui
-		return b
-	end
-	local fire = btn("Fire", "FIRE")
-	local rel = btn("Reload", "R")
-	local function layout()
-		local tg = pg:FindFirstChild("TouchGui")
-		local jump = tg and tg:FindFirstChild("JumpButton", true)
-		if not jump or jump.AbsoluteSize.X <= 0 then return false end
-		touchGui.IgnoreGuiInset = tg.IgnoreGuiInset
-		local J = jump.AbsoluteSize.X
-		local jc = jump.AbsolutePosition + jump.AbsoluteSize / 2
-		fire.Size = UDim2.fromOffset(J * 1.05, J * 1.05)
-		fire.Position = UDim2.fromOffset(jc.X - J * 1.3, jc.Y - J * 1.25)
-		rel.Size = UDim2.fromOffset(J * 0.65, J * 0.65)
-		rel.Position = UDim2.fromOffset(jc.X, jc.Y - J * 2.25)
-		return true
-	end
-	task.spawn(function()
-		while not layout() do task.wait(0.5) end
+local function hookHUD()
+	local hud = player:WaitForChild("PlayerGui"):WaitForChild("HitHUD", 60)
+	if not hud then return end
+	hud:WaitForChild("FireDown").Event:Connect(function()
+		if S.equipped then S.firing, S.tap = true, true end
 	end)
-	fire.InputBegan:Connect(function(i)
-		if i.UserInputType == Enum.UserInputType.Touch then S.firing, S.tap = true, true end
+	hud:WaitForChild("FireUp").Event:Connect(function()
+		S.firing = false
 	end)
-	fire.InputEnded:Connect(function(i)
-		if i.UserInputType == Enum.UserInputType.Touch then S.firing = false end
-	end)
-	rel.InputBegan:Connect(function(i)
-		if i.UserInputType == Enum.UserInputType.Touch then reload() end
+	hud:WaitForChild("Reload").Event:Connect(function()
+		if S.equipped then reload() end
 	end)
 end
 
@@ -538,6 +479,12 @@ local function stepRate(v)
 end
 RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1, function(dt)
 	if not S.equipped and not S.holsterAt then return end
+	local ch = player.Character
+	local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+	if not hum or hum.Health <= 0 then
+		vm.Parent = nil
+		return
+	end
 	local drawA, holstered = drawAmount(os.clock())
 	if holstered or (not S.holsterAt and os.clock() < S.drawAt) then
 		if holstered then
@@ -656,8 +603,6 @@ end)
 local function equip(on)
 	if on == S.equipped then return end
 	S.equipped = on
-	gui.Enabled = on
-	if touchGui then touchGui.Enabled = on end
 	if on then
 		local lead = player:GetAttribute("Holding") and 0 or FIST_LEAD
 		player:SetAttribute("Holding", true)
@@ -683,12 +628,18 @@ local function equip(on)
 end
 
 local function hookTool(tool)
-	if tool:IsA("Tool") and tool.Name == "AKM" then
+	if tool:IsA("Tool") and tool.Name == "AKM" and not tool:GetAttribute("AKHooked") then
+		tool:SetAttribute("AKHooked", true)
 		tool.Equipped:Connect(function() equip(true) end)
 		tool.Unequipped:Connect(function() equip(false) end)
 	end
 end
 local function hookChar(char)
+	if S.equipped or S.holsterAt then
+		equip(false)
+		holsterDone()
+		vm.Parent = nil
+	end
 	S.ammo, S.reserve, S.reloading = CFG.Mag, CFG.Reserve, false
 	refreshAmmo()
 	char.ChildAdded:Connect(hookTool)
@@ -697,4 +648,4 @@ local function hookChar(char)
 end
 player.CharacterAdded:Connect(hookChar)
 if player.Character then hookChar(player.Character) end
-touchButtons()
+task.spawn(hookHUD)

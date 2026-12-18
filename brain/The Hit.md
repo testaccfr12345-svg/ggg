@@ -16,6 +16,7 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - AKM reload: original reload + light upgrade. User REJECTED the mag-on-mag style. Don't retry it.
 - AKM recoil: hard, then 25% less. No crosshair on any gun.
 - Pistol ammo (2026-12-18): tactical reload drops the old mag WITH its rounds (lost); the chambered round stays, so a tactical reload gives 12+1 = 13. Empty reload gives 12. Reload is skipped if the new mag would not add ammo. Not yet installed in TheHit.rbxl (relay token changed).
+- HUD icons (uploaded 2026-12-18, white 512 alpha): Run rbxassetid://92707257000445, Crouch rbxassetid://76141437942977, Jump rbxassetid://86187702512774, Reload rbxassetid://131760245971668. Fire bullet is drawn with Frames (no upload). Files: arena/ui/icons/.
 - Bullet hole decal: rbxassetid://134931750297274 (approved).
 - Not needed (solo): showing shots to others, friendly fire, server anti-cheat.
 
@@ -36,6 +37,6 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 
 ## Open
 - 2026-12-18 user: fix the AKM bugs "and etc" (death ghost, double hooks, other audit items).
-- Bugs: AKM stays on screen after dying; AKM hooks Equipped/Unequipped again on every equip.
+- FIXED in code 2026-12-18 (not installed yet): AKM ghost after death, AKM double hooks, server NaN `from` check.
 - Offered, not picked: AKM empty reload with bolt, dropped mag, spread, sprint/crouch poses.
 - Continue Chapter 1 maps.

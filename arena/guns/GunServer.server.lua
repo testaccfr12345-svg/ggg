@@ -29,7 +29,7 @@ remote.OnServerEvent:Connect(function(player, kind, model, head, from, to)
 	if not root or not hum or hum.Health <= 0 or model == char then
 		return
 	end
-	if typeof(from) ~= "Vector3" or (from - root.Position).Magnitude > 8 then
+	if typeof(from) ~= "Vector3" or not ((from - root.Position).Magnitude <= 8) then
 		return
 	end
 	local tr = model:FindFirstChild("HumanoidRootPart") or model:FindFirstChild("Torso")
