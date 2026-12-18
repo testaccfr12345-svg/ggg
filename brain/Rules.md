@@ -10,3 +10,4 @@
 - No long Rustudio or agent runs unless asked.
 - Always load the matching skills first (CLAUDE.md list). Research real references before animation work.
 - Ask short questions before big changes when the user asks for it.
+- Design requests: just show style options (simple mockups). Don't open Rustudio or run the game for a design (user, 2026-12-18).
