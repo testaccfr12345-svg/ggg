@@ -7,7 +7,7 @@ local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 local stance = RS:WaitForChild("PlayerStance")
 
-local WALK, RUN, CROUCH = 16, 24, 8
+local WALK, RUN, CROUCH = 12, 20, 6
 local JUMP = 4.5
 local FOV, RUN_FOV = 70, 78
 local CROUCH_DROP = 1.7
