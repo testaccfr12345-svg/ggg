@@ -10,3 +10,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-18 - Repo - Added a UserPromptSubmit hook (.claude/settings.json) that reminds me every message to save decisions to the brain.
 - 2026-12-18 - The Hit - User: design the HUD/touch UI (fire, run, reload, etc.) first, build after a pick.
 - 2026-12-18 - All - User: for designs, just show style options; no Rustudio/game runs needed.
+- 2026-12-18 - The Hit - User rejected HUD styles A/B/C; jump = circle; jump/run/crouch at Horizon positions. Made D/E/F.

@@ -25,7 +25,9 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 
 ## UI (HUD + touch buttons)
 - 2026-12-18 user: make a DESIGN first for the gun/shoot/run/etc. UI, then build after the user picks.
-- Options made: A clean rings, B soft dark, C tactical squares (`arena/ui_hud_options.png` / `.html`). No crosshair (user removed it). Waiting for pick.
+- Round 1 A clean rings / B soft dark / C tactical squares: user REJECTED all three.
+- User: Jump must be a CIRCLE. Jump, Run, Crouch go in the SAME spots as Horizon (pts from safe-area bottom-right to centre): Jump R48 B46 d70, Run R67 B133 d58, Crouch R124 B28 d54. Fire R196 B112 d86, Reload R67 B214 d50 (my picks).
+- Round 2 (`arena/ui_hud_options2.png`): D Horizon look, E Noir red, F Frosted glass. Waiting for pick. No crosshair (user removed it).
 - Now: plain black circles with white stroke, text FIRE / R (pistol), Sprint + Crouch buttons, ammo text bottom-right.
 
 ## Open
