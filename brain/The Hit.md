@@ -15,6 +15,7 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - Pistol reload: gun tips out to the right of the hand, mag drops (falls, fades after 5 s), new mag in, slide held back then snaps home. Spring motion, not tweens.
 - AKM reload: original reload + light upgrade. User REJECTED the mag-on-mag style. Don't retry it.
 - AKM recoil: hard, then 25% less. No crosshair on any gun.
+- Pistol ammo (2026-12-18): tactical reload drops the old mag WITH its rounds (lost); the chambered round stays, so a tactical reload gives 12+1 = 13. Empty reload gives 12. Reload is skipped if the new mag would not add ammo. Not yet installed in TheHit.rbxl (relay token changed).
 - Bullet hole decal: rbxassetid://134931750297274 (approved).
 - Not needed (solo): showing shots to others, friendly fire, server anti-cheat.
 
@@ -29,7 +30,8 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - User: Jump must be a CIRCLE. Jump, Run, Crouch go in the SAME spots as Horizon (pts from safe-area bottom-right to centre): Jump R48 B46 d70, Run R67 B133 d58, Crouch R124 B28 d54. Fire R196 B112 d86, Reload R67 B214 d50 (my picks).
 - Round 2 (`arena/ui_hud_options2.png`) D/E/F: user wants it styled like THE HIT's own UI instead.
 - The Hit UI style (menu_build.lua): Oswald bold uppercase, letter-spaced; off-white rgb(233,230,225); red rgb(216,69,42) (PLAY button, loading bar); dark rgb(14,14,15)/(22,22,23); secondary = white @0.95 fill + white stroke @0.88; 4px corners; grey text rgb(143,138,131).
-- Round 3 (`arena/ui_hud_options3.png`): G circles+labels, H circles icons only, I menu squares (jump circle). Red fire, red when on, ammo in Oswald with a red mag line. Waiting for pick. No crosshair (user removed it).
+- Round 3 (`arena/ui_hud_options3.png`): G circles+labels, H circles icons only, I menu squares (jump circle).
+- PICKED: I (user, 2026-12-18). Menu-style 4px-corner squares, Jump a circle, red Fire, red rim/icon when on, labels in Oswald, ammo in Oswald with a red mag line. Not built yet. No crosshair (user removed it).
 - Now: plain black circles with white stroke, text FIRE / R (pistol), Sprint + Crouch buttons, ammo text bottom-right.
 
 ## Open

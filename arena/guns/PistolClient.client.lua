@@ -233,8 +233,8 @@ end
 
 local function onEvent(name)
 	if name == "MagIn" then
-		local take = math.min(G.MagSize - S.ammo, S.reserve)
-		S.ammo += take
+		local take = math.min(G.MagSize, S.reserve)
+		S.ammo = (S.chambered and 1 or 0) + take
 		S.reserve -= take
 		refreshAmmo()
 		table.insert(S.th, { os.clock(), 0.05, Vector3.new(0, 0.017, 0), Vector3.new(-1.45, (math.random() - 0.5) * 0.8, (math.random() - 0.5) * 1.2) })
@@ -284,8 +284,12 @@ local function reload()
 	if not S.equipped or drawing() or S.reloading or S.anim or S.ammo >= G.MagSize or S.reserve <= 0 then
 		return
 	end
-	S.reloading = true
 	local empty = S.ammo == 0
+	if not empty and math.min(G.MagSize, S.reserve) <= S.ammo - 1 then
+		return
+	end
+	S.reloading = true
+	S.chambered = not empty
 	S.slideLock = false
 	play(empty and "ReloadEmpty" or "ReloadTactical", function()
 		S.reloading = false
