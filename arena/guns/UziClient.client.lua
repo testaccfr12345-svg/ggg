@@ -699,7 +699,9 @@ UserInputService.InputEnded:Connect(function(i)
 end)
 
 local ROLLP = Vector3.new(0.29, -0.54, -0.36)
-local VIEW_OFF = CFrame.new(0.07, -0.05, -0.38)
+-- Uzi hold: further out and lower than the AKM grip spot, muzzle turned to point forward (the AKM yaw made the short Uzi look sideways), slight cant
+local VIEW_OFF = CFrame.new(0.02, -0.1, -0.52)
+local HOLD_U = HOLD * motors.Gun.C0 * CFrame.fromOrientation(math.rad(-2), math.rad(-8), math.rad(-6)) * motors.Gun.C0:Inverse()
 local TILT = CFrame.new(ROLLP) * CFrame.Angles(math.rad(-1), math.rad(-5), 0) * CFrame.Angles(0, 0, math.rad(-5)) * CFrame.new(-ROLLP)
 
 local function bobAmp(v)
@@ -860,9 +862,9 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	chase(S.ugo, S.reloading and S.goT or Vector3.zero, 18, 0.82, dt)
 	if S.ugp.p.Magnitude > 1e-4 or S.ugo.p.Magnitude > 1e-3 then
 		local o = S.ugo.p
-		RW = (RW or HOLD) * CFrame.new(S.ugp.p) * GC0 * CFrame.fromOrientation(math.rad(o.X), math.rad(o.Y), math.rad(o.Z)) * GC0_INV
+		RW = (RW or HOLD_U) * CFrame.new(S.ugp.p) * GC0 * CFrame.fromOrientation(math.rad(o.X), math.rad(o.Y), math.rad(o.Z)) * GC0_INV
 	end
-	local target = TILT * (RW or HOLD)
+	local target = TILT * (RW or HOLD_U)
 	target = VIEW_OFF * target -- the Uzi is short: hold it further out than the AKM so it is not in your face
 	S.wsm = S.wsm and S.wsm:Lerp(target, 1 - math.exp(-dt * 22)) or target
 	local W = S.wsm
