@@ -32,3 +32,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - User OK with Q style + figure icons, but wants a different Jump icon.
 - 2026-12-19 - The Hit - Jump icon options A Tuck / B Leap / C Hurdle / D Arc / E Spring up (arena/ui_jump_icons.png).
 - 2026-12-19 - The Hit - Jump icon: no stickman. Making non-figure options.
+- 2026-12-19 - The Hit - Jump icon options 2 (no stickman): A solid arrow, B lift off, C double up, D spring, E sneaker, F arc arrow.
