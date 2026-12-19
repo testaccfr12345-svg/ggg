@@ -297,7 +297,6 @@ end
 local FLAP_LEN = 0.18
 local SLOPE = CFrame.Angles(math.rad(3), 0, 0)
 local FLAP_HINGE = CFrame.new(0.006, 0.061, -0.34) * SLOPE
-local HOLE_CF = CFrame.new(0.006, 0.0585, -0.43) * SLOPE
 local function plate(name, size, color)
 	local p = Instance.new("Part")
 	p.Name = name
@@ -312,8 +311,7 @@ local function plate(name, size, color)
 	p.Parent = vm
 	return p
 end
-local portHole = plate("PortHole", Vector3.new(0.07, 0.003, 0.17), Color3.fromRGB(5, 5, 6))
-local flap = plate("Lifter", Vector3.new(0.068, 0.008, FLAP_LEN), Color3.fromRGB(38, 38, 40))
+local flap = plate("Lifter", Vector3.new(0.068, 0.008, FLAP_LEN), Color3.fromRGB(44, 43, 44))
 flap.Material = Enum.Material.Metal
 local pose = { cf = table.create(NT), pump = 0, vis = false }
 local function sample(name, t)
@@ -902,10 +900,7 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	local lo = S.rlHand and S.lift or 0
 	S.liftA = (S.liftA or 0) + (lo - (S.liftA or 0)) * math.min(1, dt * 25)
 	flap.CFrame = gunW * FLAP_HINGE * CFrame.Angles(math.rad(TUNE.lift * S.liftA), 0, 0) * CFrame.new(0, 0, -FLAP_LEN / 2)
-	portHole.CFrame = gunW * HOLE_CF
-	local shown = S.liftA > 0.02
-	portHole.Transparency = shown and 0 or 1
-	flap.Transparency = shown and 0 or 1
+	flap.Transparency = S.liftA > 0.02 and 0 or 1
 	local shellP, headP = pieces[4], pieces[5]
 	if S.rlHand and S.rlShow then
 		local push = S.rl and S.rl.stage == "shell" and (S.rlPush or 0) or 0
