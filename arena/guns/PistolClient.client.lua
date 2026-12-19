@@ -88,7 +88,7 @@ local SFX = {
 	PistolMagOut = "rbxassetid://124552343108788",
 	PistolMagIn = "rbxassetid://116536605285934",
 	SlideRelease = "rbxassetid://127004958396188",
-	MagFloor = "",
+	MagFloor = "rbxassetid://83449917197051",
 	ShellFloor = "rbxassetid://72854491055619",
 }
 local function sfx(id, parent, vol, pitch)

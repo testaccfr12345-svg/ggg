@@ -37,7 +37,7 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 
 ## Open
 - DONE + saved 2026-12-19: pistol mag-out sound cut to ONE click (the release click, 0.04-0.15s of #719243) -> rbxassetid://124552343108788 (old 76597266034209 unused).
-- 2026-12-19 user: mag-drop ground sound DISABLED for now (SFX.MagFloor = "" in both guns). Old id rbxassetid://83449917197051 to turn it back on.
+- 2026-12-19: mag-drop ground sound back ON (rbxassetid://83449917197051).
 - DONE + saved 2026-12-19: AKM mag-in sound cut to ONE latch click (same AK-47 recording, 1.088-1.33s) -> rbxassetid://89348317732309 (old 2-hit 79828491543713 unused). User likes the AKM reload.
 - TEST SETTING (user 2026-12-19): spare ammo 500 for both guns (GunConfig USP Reserve, AKClient CFG.Reserve). Put back (pistol 36, AKM 90) before release.
 - DONE + saved 2026-12-19: dropped mags use collision group GunDebris (registered in GunServer) which ignores group Players (all character parts); player no longer pushed; mag still lands + plays MagFloor sound.
