@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open picks</title>
+<style>
+@font-face{font-family:Osw;src:url(Oswald.ttf)}
+html,body{margin:0;background:#000;font-family:Osw;color:#e9e6e1}
+.wrap{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px}
+.tile{position:relative;aspect-ratio:16/9;overflow:hidden;background:#0d0d0e;border-radius:4px}
+.num{position:absolute;right:12px;top:8px;font-size:22px;font-weight:700;color:#5a5754;z-index:9}
+.stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+.scr{position:absolute;inset:0}
+.t{position:absolute;left:96px;top:140px;font-weight:700;font-size:112px;letter-spacing:2px;line-height:1}
+.play{position:absolute;left:96px;top:298px;width:380px;height:92px;background:#d8452a;border-radius:4px;box-shadow:0 10px 30px rgba(216,69,42,.25);overflow:hidden}
+.play b{position:absolute;left:26px;top:17px;font-size:44px;line-height:1.2;letter-spacing:4px;color:#fff}
+.play svg{position:absolute;right:26px;top:30px}
+.cred{position:absolute;left:96px;top:402px;width:380px;height:64px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:4px;box-sizing:border-box}
+.cred b{position:absolute;left:26px;top:9px;font-size:30px;font-weight:600;letter-spacing:4px}
+.fx{position:absolute;inset:0;background:#fff;opacity:0}
+.back{position:absolute;left:96px;top:84px;display:flex;align-items:center;gap:18px;font-size:39px;font-weight:600;letter-spacing:4px}
+.card{position:absolute;top:243px;width:500px;height:380px;border-radius:4px;overflow:hidden;background:#161617}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nm{position:absolute;left:28px;bottom:26px;font-size:50px;font-weight:700;letter-spacing:3px}
+.wipe{position:absolute;top:0;bottom:0;left:0;width:100%;background:#fff;transform:scaleX(0);transform-origin:left;opacity:.0}
+</style></head><body>
+<div class="wrap" id="w"></div>
+<script>
+const tpl=`<div class="stage">
+<div class="scr menu"><div class="t">THE HIT</div>
+<div class="play"><b>PLAY</b><svg width="26" height="32" viewBox="0 0 26 32"><path d="M3 2 L23 16 L3 30 Z" fill="#fff"/></svg><div class="fx"></div></div>
+<div class="cred"><b>CREDITS</b></div></div>
+<div class="scr chap" style="visibility:hidden">
+<div class="back"><svg width="23" height="36" viewBox="0 0 18 28"><path d="M15 2 L3 14 L15 26" stroke="#e9e6e1" stroke-width="4" fill="none"/></svg>CHAPTERS</div>
+<div class="card c1" style="left:96px"><img src="ch1_old.png"><div style="position:absolute;inset:0;background:linear-gradient(0deg,#161617 18%,rgba(22,22,23,0) 70%)"></div><div class="nm">PAYBACK</div><div style="position:absolute;inset:0;border:3px solid #d8452a;border-radius:4px"></div><svg style="position:absolute;right:30px;bottom:38px" width="26" height="32" viewBox="0 0 26 32"><path d="M3 2 L23 16 L3 30 Z" fill="#d8452a"/></svg><div class="fx"></div></div>
+<div class="card c2" style="left:620px"><img src="ch2_old.png" style="filter:brightness(1.4)"><div style="position:absolute;inset:0;background:linear-gradient(0deg,#161617 18%,rgba(22,22,23,0) 60%)"></div><div class="nm" style="color:#4a4846">???</div><svg style="position:absolute;right:30px;bottom:36px" width="26" height="32" viewBox="0 0 26 32"><rect x="2" y="13" width="22" height="17" rx="2" fill="#4a4846"/><path d="M7 13V9a6 6 0 0 1 12 0v4" stroke="#4a4846" stroke-width="3" fill="none"/></svg><div class="fx"></div></div>
+</div><div class="wipe"></div></div>`;
+const w=document.getElementById('w');const tiles=[];
+for(let i=1;i<=4;i++){const t=document.createElement('div');t.className='tile';t.innerHTML=tpl+`<div class="num">${i}</div>`;w.appendChild(t);tiles.push(t)}
+function fit(){tiles.forEach(t=>t.querySelector('.stage').style.transform=`scale(${t.clientWidth/1280})`)}
+addEventListener('resize',fit);fit();
+const E='cubic-bezier(.2,.8,.2,1)';
+const A=(el,k,d,dl=0,e=E)=>el.animate(k,{duration:d,delay:dl,easing:e,fill:'both'});
+function reset(t){const m=t.querySelector('.menu'),c=t.querySelector('.chap');t.getAnimations({subtree:true}).forEach(a=>a.cancel());m.style.visibility='visible';c.style.visibility='hidden'}
+const flash=el=>A(el,[{opacity:.35},{opacity:0}],350,0,'ease-out');
+const opens=[
+// 1 slide up + fade, staggered
+t=>{const m=t.querySelector('.menu'),c=t.querySelector('.chap');A(m,[{opacity:1,transform:'translateX(0)'},{opacity:0,transform:'translateX(-30px)'}],200);
+ setTimeout(()=>{m.style.visibility='hidden';c.style.visibility='visible';
+ A(t.querySelector('.back'),[{opacity:0,transform:'translateX(-20px)'},{opacity:1,transform:'none'}],350);
+ A(t.querySelector('.c1'),[{opacity:0,transform:'translateY(40px)'},{opacity:1,transform:'none'}],450,60);
+ A(t.querySelector('.c2'),[{opacity:0,transform:'translateY(40px)'},{opacity:1,transform:'none'}],450,140);},200)},
+// 2 white wipe
+t=>{const m=t.querySelector('.menu'),c=t.querySelector('.chap'),wp=t.querySelector('.wipe');
+ A(wp,[{opacity:.9,transform:'scaleX(0)',transformOrigin:'left'},{opacity:.9,transform:'scaleX(1)',transformOrigin:'left'}],260,0,'cubic-bezier(.7,0,.3,1)');
+ setTimeout(()=>{m.style.visibility='hidden';c.style.visibility='visible';A(wp,[{opacity:.9,transform:'scaleX(1)',transformOrigin:'right'},{opacity:.9,transform:'scaleX(0)',transformOrigin:'right'}],300,0,'cubic-bezier(.7,0,.3,1)')},260)},
+// 3 cards pop in with the click flash
+t=>{const m=t.querySelector('.menu'),c=t.querySelector('.chap');A(m,[{opacity:1},{opacity:0}],150);
+ setTimeout(()=>{m.style.visibility='hidden';c.style.visibility='visible';
+ A(t.querySelector('.back'),[{opacity:0},{opacity:1}],250);
+ [['.c1',0],['.c2',120]].forEach(([s,d])=>{const el=t.querySelector(s);A(el,[{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'scale(1)'}],300,d);
+ el.querySelector('.fx').animate([{opacity:.35},{opacity:0}],{duration:400,delay:d,easing:'ease-out',fill:'both'})})},150)},
+// 4 zoom through
+t=>{const m=t.querySelector('.menu'),c=t.querySelector('.chap');A(m,[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.94)'}],220);
+ setTimeout(()=>{m.style.visibility='hidden';c.style.visibility='visible';A(c,[{opacity:0,transform:'scale(1.06)'},{opacity:1,transform:'scale(1)'}],380)},180)},
+];
+function run(){tiles.forEach((t,i)=>{reset(t);setTimeout(()=>{flash(t.querySelector('.play .fx'));setTimeout(()=>opens[i](t),150)},600)})}
+run();setInterval(run,2800);
+</script></body></html>

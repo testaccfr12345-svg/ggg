@@ -1,0 +1,65 @@
+# The Horizon
+
+Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horizon/CLAUDE.md` (read it before any Horizon work).
+- Test game "egg" = place 18893238298, owned by the OLD account, suspended for "Violent Content and Gore". Publishing blocked until the ban ends.
+- All fixes are patched into roblox-test `base/Base.rbxl`, not published. Don't put Base.rbxl into The Hit.
+- No comments or prints in the user's Horizon game scripts.
+- 2026-12-18: old account UNBANNED. Blood images still on it (Arena_blood_*: 98652254464916, 109190174798130, 73186654107611, 118631068029218, 75243223671962, 98018097043368, 137714416698976, 92955927832731). Open Cloud cannot archive Images (400) -> user must archive them by hand in Creator Dashboard. Blood PNGs removed from the ggg repo (arena/blood).
+- Horizon BowClient uses blood images 96646303894008 / 90380207856235: not owned by the old account key (403).
+- 2026-12-19 user showed the avatar creator from another chat (branch claude/yo-yz28eq: design/avatar/Avatar.html + AvatarCustomization/AvatarCustomization.client.lua) and asked to upgrade it if possible. Upgraded mockup: the-horizon/design/avatar_v2/ (Avatar2.html + pngs): new Skin tab (6 tones), new Outfit tab (8 shirt + 6 pants colors), option thumbnails show only that part (no beard on hair picks), idle breathing preview + 'Drag to turn', Randomize covers skin/outfit. Waiting for OK before changing the Roblox script.
+- 2026-12-19 user: REMOVE the Outfit tab, KEEP the Skin tab. Mockup updated (avatar_v2).
+- 2026-12-19 user: avatar tab icons look bad, wants them upgraded (Skin, Hair, Beard, Eyebrows, Eyes, Mouth, Dice). White single-colour PNGs 512 for ImageColor3 tint.
+- 2026-12-19 new avatar icons v2 (filled, chunky, white 512 PNG): the-horizon/design/avatar_v2/icons/ (Skin hand, Hair, Beard, Eyebrows, Eyes with lashes, Mouth lips, Dice) + Avatar_Icons_Preview.png. Not uploaded.
+- 2026-12-19 user: NO to the filled style. Keep the ORIGINAL outline style, just make it better (better positions/proportions).
+- 2026-12-19 avatar icons v3 (original outline style, one stroke 8/100, all centred in the same ~76 box, + new Skin drop icon) replaced v2 in the-horizon/design/avatar_v2/icons/.
+- 2026-12-19 icons v3 shown on the customize screen: the-horizon/design/avatar_v2/w_both.png (Avatar3.html).
+- 2026-12-19 user: Mouth, Eyes and Skin icons need to be better (rest OK).
+- 2026-12-19 sent options for Eyes (A lashes, B two eyes, C filled iris+shine), Mouth (A open grin, B smile curve, C lips), Skin (A hand, B half-filled circle, C 3 swatch circles): the-horizon/design/avatar_v2/icons/options/opts.png. Waiting for pick.
+- 2026-12-19 user picks: Eyes C (filled iris + shine), Mouth B (smile curve), Skin B (half-filled circle). Final icons in the-horizon/design/avatar_v2/icons/ (Avatar_*.png 512 white + icons.js), mockup Avatar4.html / x_man.png.
+- 2026-12-19 user: Beard icon needs to be better.
+- 2026-12-19 beard icon options sent: A outline beard + mustache line, B head + solid beard (matches Eyes C), C mustache + goatee. options/beard_opts_c.png. Waiting.
+- 2026-12-19 user rejected beard options A/B/C ('none, better ones').
+- 2026-12-19 beard options round 2 sent: D solid beard + handlebar mustache, E face circle + eyes + solid beard, F outline beard + mustache stroke. options/beard_opts2_c.png. Waiting.
+- 2026-12-19 user: beard icon = JUST the beard, no mustache.
+- 2026-12-19 user: beard icon should look like the beard of the caveman on the Horizon loading screen: full, bushy, shaggy jagged bottom (tufts), covering the mouth.
+- 2026-12-19 user picked the BUSHY filled beard icon (caveman style). Applied: icons/Avatar_Beard.png + icons.js + Avatar4.html. Final set: Skin B, Hair v3, Beard Bushy, Eyebrows v3, Eyes C, Mouth B, Dice v3.
+- 2026-12-19 user: Hair icon needs to be better.
+- 2026-12-19 hair icon options sent: Mop (caveman, shaggy ends), Spiky (messy top), Long (face outline + long hair). options/hair_opts_c.png. Waiting.
+- 2026-12-19 user: hair icon must look like the caveman's hair in the loading screen image (wild, big, shaggy, to the shoulders).
+- 2026-12-19 user: caveman hair icon still not good enough ('better idk').
+- 2026-12-19 hair icon round 3 sent: Wild (bumpy dome, shaggy shoulder ends, fringe, chin outline) / Flowing (smooth, rounded ends). options/hair_opts4_c.png. Waiting.
+- 2026-12-19 user: hair icon = the earlier CAVEMAN one (options/Avatar_Hair_Caveman). Applied to icons/Avatar_Hair.png + icons.js + Avatar4.html. Final set: Skin B, Hair Caveman, Beard Bushy, Eyebrows v3, Eyes C, Mouth B, Dice v3.
+- 2026-12-19 user: Eyes icon better: more like a HUNTER / ALMOND eye.
+- 2026-12-19 eye icon options: Almond / Hunter (heavy hooded lid) / Flick (almond + outer lash). options/eye_opts2_c.png. Waiting.
+- 2026-12-19 user: Hunter eye but better.
+- 2026-12-19 hunter eye v2 sent: HunterA (heavy tapered upper lid, iris tucked under) / HunterB (+ brow crease). options/eye_opts3_c.png. Waiting.
+- 2026-12-19 user: hunter eye must MATCH the UI and the other icons (same line weight/style).
+- 2026-12-19 hunter eye v3 in the set style (8-wide outline, flat hooded top, sharp lifted outer corner, solid iris + shine): options/Avatar_Eyes_Hunter2.png, preview with all 7: options/set_hunter.png. Waiting.
+- 2026-12-19 user: Eyebrows icon better, ONLY eyebrows (no eyes).
+- 2026-12-19 eyebrow icons (brows only, filled, thick head tapering tail): Arched / Straight. options/brow_opts_c.png. Waiting.
+- 2026-12-19 user: eyebrow icons too thick, make them better (thinner, refined).
+- 2026-12-19 user: a bit more space between the two brows (gap 4 -> 10 units).
+- 2026-12-19 user picked STRAIGHT brows. Eyes = Hunter v3 (set style). Final icon set: Skin B, Hair Caveman, Beard Bushy, Eyebrows Straight, Eyes Hunter, Mouth B, Dice. Preview icons/Avatar_Icons_Set.png.
+- 2026-12-19 user: Mouth icon better.
+- 2026-12-19 mouth options round 2: Smile (filled tapered crescent) / Lips (filled, cupid's bow) / Grin (open D with teeth line). options/mouth_opts2_c.png. Waiting.
+- 2026-12-19 user rejected mouth Smile/Lips/Grin round 2 ('none, better').
+- 2026-12-19 mouth round 3: Smirk / Cheeks (smile + creases) / Happy (open + tongue) / LipSmile. options/mouth_opts3_c.png. Waiting.
+- 2026-12-19 user: icons APPROVED (mouth = keep the old Mouth B smile). Put all into the game. Rustudio is open. ALSO: no yellow outline select anywhere in the avatar UI, use OUR white select effect (cream bottom fade).
+- 2026-12-19 AVATAR UI built (the-horizon/roblox/AvatarCustomization.client.lua + txt/AvatarCustomization.txt, based on branch claude/yo-yz28eq): icons uploaded with the NEW account key (TEMP_KEY): Skin 120281685634463, Hair 119040797834906, Beard 124123134994142, Eyebrows 76580055290221, Eyes 126064127180948, Mouth 99755460236190, Dice 104121956964547 (in ICONS). New Skin tab first (CONFIG.Parts Skin swatch = Colors.Skin 6 tones, Defaults Skin = 2; tiles show a colour chip). Selection look = our white effect: selectFill() cream frame + UIGradient -90 (tiles 0.79, body cards 0.65) instead of the yellow outline/yellow tile; swatch ring cream instead of yellow. Tested in Rustudio (blank Place1, test hook only in a temp copy): select screen, Skin/Hair/Eyes tabs, 0 errors. Clean script installed.
+- 2026-12-19 user (avatar UI on phone): screen not good; title text sits on the Roblox chat/topbar buttons -> move everything down below the topbar; check with screenshots.
+- 2026-12-19 avatar UI fix: gui ScreenInsets CoreUISafeInsets (was DeviceSafeInsets with IgnoreGuiInset -> title sat on the Roblox topbar buttons); whole UI now starts below the topbar and scales to the space left. Card select fade 0.65 -> 0.79 (subtler). Checked in Rustudio with a topbar marker: design/avatar_v2/ingame_check2.png.
+- 2026-12-19 user: select-character screen needs better sizes/positions; NO checkmark on the selected card.
+- 2026-12-19 select screen v2: cards 330x460 (was 296x416), centred pair (left 290 / 660, gap 40), top 115 (selected lifts to 109), avatar image 230x330 at 28, name at 404; tick removed. design/avatar_v2/select_check.png.
+- 2026-12-19 user: Man/Woman names a bit lower -> name y 404 -> 420 in the 460 card.
+- 2026-12-19 user meant move the Man/Woman CARDS down (label move wasn't it). Cards top 115 -> 145 (selected 139).
+- 2026-12-19 user: Next button + its > need better size/position. Next = 210x64 at R(1022,616) (right edge 1232 like Done), text 30, chevron 22, gap 8.
+- 2026-12-19 user: fix the customize screen sizes too (like the select screen).
+- 2026-12-19 customize screen sizes: bottom buttons 64 tall at y616 (Back 160 L48, Randomize 220 R790, Done 210 R1022, text 28/30, icons 22); tabs panel 250 (tabs 210x56, icon 26, text 24); options panel 400 at R832 (tiles 78 step 92, title 34, choice 21, swatches 42 step 52); preview M(565,170) 280x430. design/avatar_v2/customize_check.png.
+- 2026-12-19 user asked to see the final icons alone: the-horizon/design/avatar_v2/icons/Avatar_Icons_Final.png (from the uploaded PNGs).
+- 2026-12-19 user: hair etc. will NOT have colour choices. Removed the Color rows from Hair/Beard/Eyebrows/Eyes; Skin tone tab is the only colour choice (style tabs stay).
+- 2026-12-19 user: card names Male / Female (was Man / Woman). Only the shown text changed; internal keys/Body value stay Man/Woman.
+- 2026-12-19 latest avatar script (Male/Female, skin-only colours) installed in Rustudio blank place and checked (0 errors).
+- 2026-12-19 user: on Done, fade out all the UI first, then 1.5 s later the black screen fades out smoothly. Built: UI fade 0.3 (Quad In + shrink 0.96), wait 1.5 s, black fades 1.0 s Sine InOut.
+- 2026-12-19 user: make the option tile images (Hair/Beard/Eyebrows/Eyes/Mouth styles) ONLY; leave everything else as it is. Rendering head thumbnails from the mockup drawings; preview first (upload only after OK).
+- 2026-12-19 option images preview sent (32: Hair 8, Beard 6, Eyebrows 6, Eyes 6, Mouth 6; light skin, dark brown hair, other features default): the-horizon/design/avatar_v2/options_img/preview.png. Waiting for OK before upload.
+- 2026-12-19 user (angry): wanted ONLY the 7 icon ids (Skin/Hair/Beard/Eyebrows/Eyes/Mouth/Dice), NOT option tile pictures. Option images dropped (nothing uploaded). Don't make things that weren't asked.

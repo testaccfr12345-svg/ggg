@@ -1,0 +1,93 @@
+THE HORIZON - HANDOFF (paste this whole file into the new chat, then send the scripts you want worked on)
+
+You are helping me build UI for my Roblox survival game "The Horizon". This file is everything from my previous chat: my rules, the look of the game, how my test setup behaves, and the state of every script. All scripts mentioned here are in the zip next to this file (.txt files, one folder each).
+
+==================================================
+1. MY RULES (follow these always)
+==================================================
+- NEVER put comments, TODOs, prints or warns in my scripts. None at all.
+- Only make the UI unless I say otherwise. Game logic is left as empty hook functions / placeholders.
+- Change ONLY what I ask. Don't touch anything else, don't "improve" things I didn't ask for.
+- If something is unclear, ask me short simple questions BEFORE you start (keep them short).
+- When I send an HTML mockup or a picture, match it EXACTLY (sizes, positions, colors). Measure it, don't guess.
+- When I ask for a change I'm not sure about, show me a picture/preview first and wait for my approval.
+- Send scripts as .txt files. Only zip when I ask. When I ask for zip, one folder per UI.
+- Keep answers short and simple. No code advice in prompts I ask you to write.
+- Inventory panel (the left panel in Forge / Drying Rack / Loot Bag / Armor Stand) must stay exactly like the Refining Forge one unless I ask.
+- Every animation must be smooth: use TweenService directly on the real properties (TextTransparency, Position, etc). Don't drive animations with NumberValue + Changed every frame (my test app is slow and it stutters). Avoid instant snaps; use Sine or Quint easing.
+- No sound when tapping something that is already selected (same tab, same Off/On option).
+
+==================================================
+2. MY TEST APP / LUA RULES (important, or scripts break)
+==================================================
+My test app runs scripts with an older Lua compiler. To be safe:
+- Do NOT use generalized iteration (for k, v in tbl do). Always use pairs()/ipairs().
+- Keep top-level locals in a script well under 200 (the compiler fails above 200 and shows a weird "invalid argument #2 to 'format'" error with no line number).
+- Avoid the utf8 library; use string.gmatch with a byte pattern if needed.
+- += and other compound operators are OK (my other scripts use them fine).
+- Connect Tween.Completed BEFORE calling :Play().
+
+==================================================
+3. THE LOOK (style)
+==================================================
+- Font: Patrick Hand (Enum.Font.PatrickHand). Roblox TextSize = CSS px * 1.354.
+- Colors: accent yellow rgb(233,185,73) #E9B949, text cream rgb(237,232,220) #EDE8DC, dark text rgb(27,26,20), panel rgb(16,21,19) at 0.32 transparency, dim rgb(6,9,8).
+- Panels: corner radius 14. Buttons: corner 12, white bg at 0.93 + cream stroke 0.86, yellow buttons solid.
+- Two-option switches (Off/On, Toggle/Hold): dark box (black 0.68), 46 tall, 3 inset, yellow pill 40 tall slides (0.22s Quint Out). "Off" selected = whitish pill (cream at 0.15), "On" = yellow pill.
+- Sliders: no outline, track black 0.68, yellow fill, cream dot, dot grows 3% while held, dot follows the finger smoothly.
+- Lobby canvas math (settings + lobby): s = max(min(vpY/720, vpX/1280), 0.2), 1280x720 design, UIScale s.
+- HUD scripts (ItemFeed, LookInfo, Objectives): 896x414 design scaled by min(width/896, height/414).
+- Forge-style screens (Forge, Drying Rack, Loot Bag, Armor Stand): 1280x720 design, inventory 464 wide + 20 gap + right panel 464, height 560, panels stretch wider on wide screens.
+
+==================================================
+4. SCRIPTS (all in the zip)
+==================================================
+HUD / IN-GAME
+- RespawnAndDeath (LocalScript): death screen "YOU DIED", respawn, spectate HUD with tally marks. Finished.
+- HealthHUD (LocalScript): health/hunger/thirst tally HUD bottom-left. Numbers turn red and flicker below 15. Finished.
+- InteractionPrompt (LocalScript): "E / TAP" prompt, cream Patrick Hand. Finished.
+- MobileButtons (LocalScript): custom Jump / Sprint / Crouch buttons (jump hold works via BindToRenderStep). Reads attributes on the HorizonMobileButtons gui: <Name>X, <Name>Y, <Name>Size (the button editor writes these).
+- PCKeyHints (LocalScript): Shift / C / Space key hints. FORCE_SHOW = true is ON for testing: set it to false before release.
+- Notification (ModuleScript): returns notify(text). Top-center lobby-style text. Slides left of the LookInfo box if it is showing.
+- LookInfo (LocalScript): info box when you look at things (Refining Forge test data with refining bar etc).
+- ItemFeed (LocalScript): item pickup feed above the health HUD. SHOW_TEST_BUTTONS = true.
+- Objectives (LocalScript): quest tracker (left, lined up with Roblox logo, 42% height) + NEW QUEST / QUEST COMPLETED pop-up (top center). +1 test button that disappears after all quests are done. Amount number fades in place, steps slide smoothly. Other scripts call playerGui.HorizonObjectives.SetQuest:Fire(name), SetProgress:Fire(n), CompleteStep:Fire(). Line image id 108505609547062. Hides while Settings / button editor open or player attribute HideHUD = true.
+
+SETTINGS
+- MobileInGameSettings (LocalScript): gear button next to Roblox menu pill, Settings (Display / HUD / Controls), Off/On switches, sliders, Return to lobby pop-up, Mobile Button Editor (edits the real mobile buttons live). UI only.
+- PCInGameSettings (LocalScript): same but PC rows (Build key hints, Key binds). P opens it. Key binds screen (Sprint Shift, Crouch C, Jump Space, Inventory Tab), Rebind button with keyboard icon, reset/save pop-ups. UI only.
+- Both: tab order Display / HUD / Controls, Controls order = quick settings first, Edit / Rebind last.
+- Still missing in the mobile one: image ids for Settings_editor_tab.png and Settings_editor_chevron.png (the curved open/close tab of the button editor). Until then it uses a plain rounded tab.
+
+FORGE-STYLE SCREENS (each = LocalScript + ModuleScript inside it)
+- Refining Forge (my own script, NOT in the zip): LocalScript HorizonForgeUI + ForgeModule. All the others are copies of it with only the right panel changed.
+- DryingRack + DryingRackModule: 12 slots, "Drying... (2:00)" timer where the forge's refining timer is, help text "Hang raw meat or fish. 1 meat = 4 jerky.", one "Take jerky" button (yellow only when jerky is there, moves all jerky instantly). Test: every 2 min 1 raw meat/fish -> 4 jerky. Raw meat / raw fish / jerky have NO image ids yet (they show their name).
+- LootBag + LootBagModule: take-only bag. Only filled slots show, 6 per row, scrolls after 4 rows with bottom fade. "Tap an item to take it.", "Take all". Closes when empty. Inventory full -> calls my Notification module with "Inventory full". Events: OpenLootBag:Fire(bagId, items), SetLootBagItems, CloseLootBag. Test buttons "Loot" (10) and "Loot 31".
+- ArmorStand + ArmorStandModule: 5 slots in order Helmet, Chestplate, Leggings, Boots, Gloves. Big preview with armor icon (120), name, "Chestplate · Armor 4", Take button. Empty slot shows faded slot icon (120) + "Empty". Pose picker (3 poses) slides like the settings Toggle/Hold. Backpack hint "Tap armor to put it on the stand". Only backpack armor can go on, only into its own slot (swaps if full). Test armor = Hide armor using placeholder images (stone, hide, fiber, leaves, rope).
+- All 4 inventories show the Equipment labels "Chestplate" and "Leggings" (internal names stay Chest / Legs). The Forge still needs this one-line change.
+
+LOBBY (folder Lobby, older work): HorizonLobbyUI + Lobby2Module + Genetics + GeneticsReveal.
+
+==================================================
+5. IMAGE IDS (already uploaded)
+==================================================
+Settings gear 93120520305809 | Display 87416244203700 | HUD 93361219046437 | Controls 130638751737176
+Reset 71974012930914 | Save 111286788745824 | Return to lobby 84917143654767
+Lobby back arrow 111560708284255 | Lobby chevron 137935344939357
+Move (Edit button) 112814575203769 | Keyboard (Rebind) 129169249218508
+Poses: normal 86094579359802, hands out 78804929230434, wave 139299437235846
+Objective line 108505609547062
+Mobile buttons: Jump 90498940473124, Sprint 116064107344508, Crouch 116577259921226
+Click sound 117258347937945 (0.7)
+Equipment slot icons (forge CONFIG.EquipmentIcons): Helmet 122411372685446, Chest 82728361755910, Gloves 140397145487659, Legs 109587618198386, Boots 104349095380038
+Item images are in the ITEMS table of the forge-style scripts.
+Not uploaded yet: Settings_editor_tab.png, Settings_editor_chevron.png (in Images folder).
+
+==================================================
+6. STILL TO DO (when I ask)
+==================================================
+- Forge: Chestplate / Leggings label change (only the shown text).
+- My main inventory and crafting UI: Chestplate / Leggings label change too (I'll send those scripts).
+- Image ids for raw meat, raw fish, jerky, real armor pieces.
+- Before release: PCKeyHints FORCE_SHOW = false, all SHOW_TEST_BUTTONS = false.
+- All the real game logic (saving, server hooks, real quests, real settings effects) is not done: everything is UI only with empty hooks.

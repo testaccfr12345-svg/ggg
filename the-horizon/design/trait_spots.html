@@ -1,0 +1,73 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #0c0f0e; font-family: 'Patrick Hand', cursive; color: #EDE8DC; }
+  .wrap { display: flex; flex-direction: column; gap: 16px; padding: 16px; }
+  .cap { font-size: 26px; margin: 0 0 6px 4px; }
+  .cap small { font-size: 18px; opacity: 0.65; margin-left: 10px; }
+  .hud { position: relative; width: 896px; height: 414px; border-radius: 18px; overflow: hidden;
+    background: linear-gradient(180deg, #7d9a95 0%, #9db3a8 40%, #5c7a52 41%, #41593a 100%); }
+  .safe { position: absolute; top: 0; bottom: 0; left: 48px; right: 48px; }
+  .btn { position: absolute; border-radius: 50%; background: rgba(16,21,19,0.5); transform: translate(-50%,-50%);
+    box-shadow: inset 0 0 0 1px rgba(237,232,220,0.25); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+  .lab { font-size: 15px; line-height: 11px; margin-top: 2px; position: relative; }
+  .btn svg { position: relative; }
+  .hotbar { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 5px; }
+  .hotbar div { width: 44px; height: 44px; border-radius: 8px; background: rgba(0,0,0,0.41); }
+  .health { position: absolute; left: 12px; bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .health div { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+  .health i { display: block; width: 120px; height: 6px; border-radius: 3px; background: rgba(0,0,0,0.45); position: relative; }
+  .health i b { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; }
+  .clock { position: absolute; right: 5px; top: 6px; text-align: right; font-size: 24px; line-height: 28px; }
+  .clock span { font-size: 19px; }
+  .stick { position: absolute; left: 70px; bottom: 70px; width: 74px; height: 74px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.25); }
+  .stick::after { content: ""; position: absolute; left: 19px; top: 19px; width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.25); }
+  .new { position: absolute; font-size: 14px; color: #E9B949; transform: translate(-50%, 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="wrap" id="w"></div>
+<script>
+const W = 800, H = 414, GOLD = "#E9B949";
+const IC = {
+  Jump: '<path d="M5 15 L12.5 7.5 L20 15" stroke-width="2.6"/>',
+  Sprint: '<path d="M5 7 L11 12.5 L5 18"/><path d="M12 7 L18 12.5 L12 18"/>',
+  Crouch: '<path d="M6 8 L12.5 14 L19 8"/><path d="M6 18 L19 18"/>',
+  Cry: '<path d="M4 9 L10 9 L15 5 L15 21 L10 17 L4 17 Z"/><path d="M19 9 Q22 13 19 17"/>',
+  Breath: '<circle cx="9" cy="15" r="5"/><circle cx="18" cy="8" r="3.4"/><circle cx="19" cy="18" r="2.2"/>'
+};
+function btn(n, x, y, d, extra = {}) {
+  const ic = n === "Jump" ? 25 : 16;
+  let rim = extra.gold ? `box-shadow: inset 0 0 0 2px ${GOLD};` : "";
+  let sweep = extra.cd ? `<div style="position:absolute;inset:0;background:conic-gradient(rgba(0,0,0,0) 0 70%, rgba(0,0,0,0.55) 70% 100%)"></div>` : "";
+  let label = extra.cd ? `<div class="lab" style="font-size:17px">12s</div>` : `<div class="lab"${n === "Jump" ? ' style="font-size:20px;line-height:15px"' : ""}>${n}</div>`;
+  return `<div class="btn" style="left:${x}px;top:${y}px;width:${d}px;height:${d}px;${rim}">${sweep}
+    <svg width="${ic}" height="${ic}" viewBox="0 0 25 25" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="${extra.cd ? "opacity:0.35" : ""}">${IC[n]}</svg>${label}</div>`;
+}
+const R = (r, b, d) => [W - r, H - b, d];
+function base() {
+  return btn("Jump", ...R(48, 46, 70)) + btn("Sprint", ...R(67, 133, 58)) + btn("Crouch", ...R(124, 28, 54));
+}
+function chrome() {
+  return `<div class="health">
+      <div><i><b style="width:90%;background:#C4553F"></b></i></div>
+      <div><i><b style="width:70%;background:#E9B949"></b></i></div>
+      <div><i><b style="width:80%;background:#7DB3E0"></b></i></div></div>
+    <div class="clock">7:20 PM ☀<br><span>18°C</span></div><div class="stick"></div>`;
+}
+function hud(cap, sub, traits) {
+  return `<div><div class="cap">${cap}<small>${sub}</small></div><div class="hud">
+    <div class="hotbar">${"<div></div>".repeat(6)}</div>
+    <div class="safe">${chrome()}${base()}${traits}</div></div></div>`;
+}
+const pair = (a, b) => btn("Cry", ...a, { gold: true }) + btn("Breath", ...b, { cd: true });
+document.getElementById("w").innerHTML =
+  hud("1. Right column", "stacked straight above Sprint, same right thumb", pair(R(67, 203, 54), R(67, 267, 54))) +
+  hud("2. Under the clock", "top right, small, out of the way", pair([W - 34, 96, 46], [W - 34, 150, 46])) +
+  hud("3. Left side", "above the health bars, left thumb (next to the joystick)", pair([34, 190, 54], [94, 190, 54]));
+</script>
+</body>
+</html>

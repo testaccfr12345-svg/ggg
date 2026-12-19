@@ -1,0 +1,248 @@
+# Log
+
+Newest at the bottom. One line per decision or fact. Format: date - project - what.
+
+- 2026-12-18 - The Hit - User: game is SOLO; drop multiplayer items (replication, friendly fire).
+- 2026-12-18 - The Hit - Fists lower out before gun draw, rise after holster. AKM draw = pistol draw.
+- 2026-12-18 - Repo - Skills added: unslop, EGM, Agent Reach, caveman, obsidian-markdown.
+- 2026-12-18 - Repo - Second brain started in `brain/` (Obsidian vault, imported by CLAUDE.md).
+- 2026-12-18 - Repo - User: never skip writing to the brain. Every decision/fact saved in the same reply.
+- 2026-12-18 - Repo - Added a UserPromptSubmit hook (.claude/settings.json) that reminds me every message to save decisions to the brain.
+- 2026-12-18 - The Hit - User: design the HUD/touch UI (fire, run, reload, etc.) first, build after a pick.
+- 2026-12-18 - All - User: for designs, just show style options; no Rustudio/game runs needed.
+- 2026-12-18 - The Hit - User rejected HUD styles A/B/C; jump = circle; jump/run/crouch at Horizon positions. Made D/E/F.
+- 2026-12-18 - The Hit - User: HUD must match The Hit UI style (Oswald, off-white, red, dark). Made G/H/I.
+- 2026-12-18 - The Hit - User picked HUD style I (menu squares, jump circle).
+- 2026-12-18 - The Hit - Pistol tactical reload: dropped mag rounds are lost, +1 chambered (13 max).
+- 2026-12-18 - The Hit - User: build HUD style I now; fix AKM bugs + other audit bugs.
+- 2026-12-18 - The Hit - Uploaded HUD icons (run/crouch/jump/reload), ids in The Hit note.
+- 2026-12-18 - The Hit - HUD style I coded (HitHUD.client.lua); AKM death ghost + double hooks + server NaN fixed in code. Install waits for Rustudio reconnect.
+- 2026-12-18 - All - Old account unbanned. API cannot archive the blood Images; user must archive by hand. Removed arena/blood from repo.
+- 2026-12-18 - All - Tried Open Cloud archive + content update on blood Images: both refused (Images not supported). Still live (thumbnails Completed). User is on mobile: must use the website in desktop mode.
+- 2026-12-19 - All - User cannot archive Images on phone (even desktop mode). I cannot log in for them (no passwords/cookies). Options: any computer, or a Roblox Support ticket to remove the 8 blood images.
+- 2026-12-19 - All - Cloud API cannot archive or change Image assets (tried, Roblox refuses). Website has no archive for Images either. Only Roblox Support can remove them. No script uses the 8 blood ids.
+- 2026-12-19 - All - User: leave the blood images (no more action).
+- 2026-12-19 - The Hit - HUD I + AKM fixes + pistol ammo installed in TheHit and tested (0 errors). Not saved yet: Play running.
+- 2026-12-19 - The Hit - User: "I" was not a pick. New button designs, not Horizon-like; smaller gun name; ammo top-right. AKM recoil ~10% less.
+- 2026-12-19 - The Hit - HUD round 4 made: J Light / K Red edge / L Outline.
+- 2026-12-19 - The Hit - User rejected HUD round 4 (J/K/L). Asking for a reference game.
+- 2026-12-19 - The Hit - HUD round 5: M COD / N PUBG / O Standoff 2 / P Arena Breakout feel.
+- 2026-12-19 - The Hit - User: circles + labels below icons, fire = in-game red, then new jump/run/crouch icons.
+- 2026-12-19 - The Hit - HUD round 6: Q style + 3 icon sets for jump/run/crouch.
+- 2026-12-19 - The Hit - User OK with Q style + figure icons, but wants a different Jump icon.
+- 2026-12-19 - The Hit - Jump icon options A Tuck / B Leap / C Hurdle / D Arc / E Spring up (arena/ui_jump_icons.png).
+- 2026-12-19 - The Hit - Jump icon: no stickman. Making non-figure options.
+- 2026-12-19 - The Hit - Jump icon options 2 (no stickman): A solid arrow, B lift off, C double up, D spring, E sneaker, F arc arrow.
+- 2026-12-19 - The Hit - Keep Jump; jump icon C (double chevron). Building HUD style Q.
+- 2026-12-19 - The Hit - HUD style Q built, tested, saved in TheHit. New icons uploaded. AKM recoil -10% saved. Fixed HUD event name clash (ReloadPressed).
+- 2026-12-19 - The Hit - User: fire = design bullet icon; active buttons = exact fire red (solid, like Fire).
+- 2026-12-19 - The Hit - Fire icon image + solid red ON state built, tested, saved.
+- 2026-12-19 - The Hit - User: ON state = same ring look as before, only fire red colour. No solid fill. Reverted + saved.
+- 2026-12-19 - The Hit - AKM: mag-in bump a bit left, smoke timing like pistol, no tracer.
+- 2026-12-19 - The Hit - AKM: bump left, instant smoke puff, no tracer. Tested (0 errors) + saved.
+- 2026-12-19 - The Hit - HUD: no shrink on press, fire outline, same-size centered icons.
+- 2026-12-19 - The Hit - HUD polish done (no shrink, fire outline, even centred icons). Saved.
+- 2026-12-19 - The Hit - User dislikes Fire rim outline; preview all-white outlines.
+- 2026-12-19 - The Hit - User: icon size should follow button size, not one fixed size.
+- 2026-12-19 - The Hit - Icons now scale with button size. Saved. White outline preview v2 sent.
+- 2026-12-19 - The Hit - User: white outlines on all buttons + white labels.
+- 2026-12-19 - The Hit - User: fire too big, icons too small. Resized all buttons + icons.
+- 2026-12-19 - The Hit - New button/icon sizes tested (0 errors) + saved.
+- 2026-12-19 - The Hit - User wants a tap animation for buttons (not the ON state). Making options.
+- 2026-12-19 - The Hit - Tap animation options GIF: A ring pulse / B flash / C ripple (arena/ui_tap_options.gif).
+- 2026-12-19 - All - User wants animation previews as interactive HTML.
+- 2026-12-19 - The Hit - Tap anims A/B/C rejected; want simple + good. Made D/E/F/G (HTML, hold to see).
+- 2026-12-19 - The Hit - Icons pure white (were off-white 92%). Saved.
+- 2026-12-19 - The Hit - Red ON look removed; press/hold/on = outline a bit brighter white.
+- 2026-12-19 - The Hit - Outline-brighten press/on built, tested (0 errors), saved.
+- 2026-12-19 - The Hit - Smooth outline fade; run + crouch = hold buttons.
+- 2026-12-19 - The Hit - Smooth 0.18s outline fade; run/crouch hold. Tested + saved.
+- 2026-12-19 - The Hit - Fix cut-off outlines; faster brighten.
+- 2026-12-19 - The Hit - Outlines inner + whole-pixel button positions; brighten 0.06s, fade 0.16s. Tested + saved.
+- 2026-12-19 - The Hit - BUG: HitHUD was missing from the place (failed install then saved). Reinstalled, verified in edit, saved. Screenshot tool shows 3D only (proof arena/ui_rustudio_screenshot_proof.png).
+- 2026-12-19 - The Hit - Crouch up 7 in code. Relay hung during install; place NOT saved; must verify HitHUD in edit before saving.
+- 2026-12-19 - All - User upset at slow small changes. Rule: patch one line in place, 20s timeouts, fail fast.
+- 2026-12-19 - All - Relay hangs because Safari pauses the Rustudio tab when the user switches apps. Tab must stay in front.
+- 2026-12-19 - The Hit - Crouch move up patched in place (one line) + saved in ~10s.
+- 2026-12-19 - The Hit - User: next = gun extras (spread etc.). Listing options.
+- 2026-12-19 - The Hit - Picks: AKM spread, AKM mag drop, casings, empty click. Sounds: real recordings only, user picks.
+- 2026-12-19 - The Hit - Gun extras built, tested (casings, mag drop, reload 30, 0 errors), saved.
+- 2026-12-19 - The Hit - Smaller walk spread; model real casings; AKM tactical reload loses dropped-mag rounds.
+- 2026-12-19 - The Hit - Casing meshes (main account), walk spread lower, AKM ammo like pistol. Tested + saved.
+- 2026-12-19 - The Hit - Fix AKM casing stuck; realistic right-side ejection; then sound pages.
+- 2026-12-19 - The Hit - Casing throw fixed (no stuck, real right-side arc). Saved.
+- 2026-12-19 - The Hit - Sound pick page with real CC0 recordings sent.
+- 2026-12-19 - The Hit - HTML audio did not play in the app; sent 8 group MP3s (A, gap, B, gap, C).
+- 2026-12-19 - The Hit - Sound picker as artifact page https://claude.ai/artifact/LdHpFSWETsepoE3BMpH37E (one play button per option).
+- 2026-12-19 - The Hit - Artifact audio did not play on the phone either. Sending 24 single MP3 files (1A_click.mp3 ...). Single audio files work in the app.
+- 2026-12-19 - The Hit - User wants sound files named by the moment they play (e.g. shoot with empty mag). Resent with clear names.
+- 2026-12-19 - The Hit - User let me pick sounds. Picks in The Hit note.
+- 2026-12-19 - The Hit - 9 real gun sounds uploaded + wired in code. Install pending (Rustudio tab paused).
+- 2026-12-19 - The Hit - Gun sounds installed, 9/9 load, saved.
+- 2026-12-19 - The Hit - Shells: thrown then vanish off screen, no ground.
+- 2026-12-19 - The Hit - Shells vanish off screen. Tested + saved.
+- 2026-12-19 - The Hit - Dropped mag collides with the player -> collision groups fix.
+- 2026-12-19 - The Hit - Test: 500 spare ammo both guns (revert before release).
+- 2026-12-19 - The Hit - Mag no longer pushes player (collision groups). 500 ammo test. Saved.
+- 2026-12-19 - The Hit - AKM mag-in = single click now. Saved.
+- 2026-12-19 - The Hit - Mag-drop ground sound disabled (temp). Saved.
+- 2026-12-19 - The Hit - Pistol mag-out = single click. Saved.
+- 2026-12-19 - The Hit - Mag-drop ground sound back on. Saved.
+- 2026-12-19 - The Hit - Next: shoot sounds + tail.
+- 2026-12-19 - The Hit - Shoot+tail options sent (3 pistol, 3 AKM).
+- 2026-12-19 - The Hit - User let me pick shoot sounds. Picked pistol #427592 + AKM #855843 with real tails. Installed, tested, saved.
+- 2026-12-19 - The Hit - User rejected new shoot sounds (old louder/better). Reverted to old shot sound. Saved.
+- 2026-12-19 - The Hit - User wants new shot sounds, louder than old. Sent 4+4 loud options.
+- 2026-12-19 - The Hit - Old shot sound was ElevenLabs. User asked for real sounds close to it. Sent 3+3 close matches + old reference.
+- 2026-12-19 - The Hit - Keep old shot sound. Added longer real tails (pistol #703342, AKM #427597). Saved.
+- 2026-12-19 - The Hit - User AFK: AKM empty reload w/ bolt (+pistol check), remove pistol ground-hit sound, then build Remington 870 shotgun with sounds. No questions.
+- 2026-12-19 - The Hit - Built Remington 870 (pump, pellets, shell reload, sounds) + AKM bolt pull + pistol ground sound off. Not saved in place yet (relay paused while user AFK).
+- 2026-12-19 - The Hit - Shotgun (Remington 870), AKM bolt pull, pistol ground sound off: tested 0 errors, saved.
+- 2026-12-19 - The Hit - Shotgun ok; user wants the shell-load hand animation less robotic.
+- 2026-12-19 - The Hit - Shotgun shell-load animation redone (arcs, twist, per-shell variation, gun reactions). Saved.
+- 2026-12-19 - The Hit - User sent shotgun reload reference video; wants the smooth shell push-in from it.
+- 2026-12-19 - The Hit - Shotgun reload v3 (smooth push along the gun like the reference). Saved.
+- 2026-12-19 - The Hit - User rejected shotgun reload v3; wants it animated in Blender.
+- 2026-12-19 - The Hit - Shotgun arms+reload rebuilt in Blender, baked to data, uploaded arms 98992333061764. Waiting on Rustudio to install/test.
+- 2026-12-19 - The Hit - User's power is out; waiting to install the Blender shotgun arms in Rustudio.
+- 2026-12-19 - The Hit - User rejected new sleeve/glove arm look (not asked for). Asking which arms to use.
+- 2026-12-19 - The Hit - Shotgun uses our block arms, driven by the Blender animation.
+- 2026-12-19 - The Hit - After the power cut the Rustudio relay token changed; need the new URL + token from the Connect tab.
+- 2026-12-19 - The Hit - Shotgun arm hold should match the AKM arm angles.
+- 2026-12-19 - The Hit - Shotgun Blender reload installed with our arms, AKM-style hold. Saved.
+- 2026-12-19 - The Hit - Shotgun Blender reload rejected: shell position wrong, hand clipping, motion should feel like the pistol.
+- 2026-12-19 - The Hit - Shotgun reload v5: shell into the real port, no hand clipping, springy gun motion. Saved.
+- 2026-12-19 - The Hit - User: my shotgun reload is trash; wants a free ready-made pump shotgun animation (Roblox or anywhere). Searching.
+- 2026-12-19 - The Hit - Searched free shotgun anims; best usable = TurboFusion 870 PF-style motion (portable). Asked user.
+- 2026-12-19 - The Hit - User: apply TurboFusion 870 reload motion to our shotgun as a test to see it.
+- 2026-12-19 - The Hit - User stopped the TurboFusion preview test (too slow, 'come on man'). TF 870 test tool + TFPreview script are in the unsaved edit place only.
+- 2026-12-19 - The Hit - User just wants to see the TF animation, not polish. Installed TF 870 test (unsaved) for them to Play.
+- 2026-12-19 - The Hit - TF preview: reload button hidden (no GunName attr); now auto-plays reload on loop.
+- 2026-12-19 - The Hit - TurboFusion removed. Keep our shotgun; user will say what to improve.
+- 2026-12-19 - The Hit - Build shotgun reload tuner (hand keys, timing, shell spot) + fix hand clipping.
+- 2026-12-19 - The Hit - Shotgun tuner installed + saved; hand lowered to stop clipping.
+- 2026-12-19 - The Hit - Tuner: add FREE VIEW button (orbit camera around the frozen viewmodel, hands still shown) to check under the gun.
+- 2026-12-19 - The Hit - Tuner free view added (orbit around frozen viewmodel). Saved.
+- 2026-12-19 - The Hit - Tuner free view: user wants to drag the screen to orbit freely (+ pinch zoom) while adjusting.
+- 2026-12-19 - The Hit - Tuner: make smaller + draggable (didn't fit on phone).
+- 2026-12-19 - The Hit - Tuner scale 0.62 too small -> 0.82; draggable bar; bright test lighting while tuner is in (removed with tuner).
+- 2026-12-19 - The Hit - Tuner bigger page buttons + right arm page; loading port flap opens on shell insert.
+- 2026-12-19 - The Hit - User: 'why it changed position'. Likely cause: tuner values live only in the Play session; my stop/reinstall wiped them. Rule: ALWAYS run mcp/tune_bake.py (reads _G.SGTune from client, bakes into ShotgunClient) BEFORE stopping Play.
+- 2026-12-19 - The Hit - User: the black port flap/hole part shows in the wrong place. Fix: sit flush on the real gun bottom slope, hidden when closed.
+- 2026-12-19 - The Hit - User still sees the black port thing during reload -> removed the black hole plate; only the gun-colored flap swings up into the gun.
+- 2026-12-19 - The Hit - User angry: flap shows on reload -> REVERT flap (gone). Then user wants to send bugs with the in-game BUG button; I watch Rustudio output for BUGREPORT.
+- 2026-12-19 - The Hit - Tuner UI rebuild: bigger, wide horizontal layout, clearer; fix +/- taps not registering (touch-safe hold repeat).
+- 2026-12-19 - The Hit - Port flap v3 (flap covers hole, opens on insert) + tuner smaller with hide.
+- 2026-12-19 - The Hit - Bug reports (BUG button) only carry camera spot + text ('look', 'then whats this bruh'), no picture. Rebuilt both views; asked user what's wrong in them.
+- 2026-12-19 - The Hit - Shell stuck out under the gun: shell now follows its own path up INTO the hole (tube height) then forward into the tube, hidden when inside.
+- 2026-12-19 - The Hit - User: shell STILL sticks out; check myself, don't ask user to check.
+- 2026-12-19 - The Hit - ROOT CAUSE: my 870 'bottom' measurements were raycasts on the part's collision BOX, not the visual mesh. Visual receiver bottom is y~0.14 (gun space) at z -0.35..-0.6 (side view with markers). Flap was floating 8cm below the gun = the black stick. Fixed flap/hole/hand heights to the real mesh.
+- 2026-12-19 - The Hit - User asked: use the gun's own part to open instead of new parts. Answer: lifter is baked into the receiver mesh (P5 = receiver+barrel+tube one mesh), can't move alone.
+- 2026-12-19 - The Hit - User asked if I can edit the 870 mesh to split the lifter. Possible path: download mesh, Blender split, re-upload (main acct). Offered to try.
+- 2026-12-19 - The Hit - Trying mesh split of 870 body (lifter). No model changes, no added parts.
+- 2026-12-19 - The Hit - 870 body mesh (rbxassetid://3634543992) read via EditableMesh in Rustudio (works in edit). It has 40 islands; island 8588 = the real lifter (red in arena/guns/blender/r870_lifter.png). Plan: split into Body + Lifter meshes with original normals, upload FBX, swap SP5, animate lifter on a Motor6D; remove my added flap/hole.
+- 2026-12-19 - The Hit - DONE + saved: 870 body mesh split into Body + real Lifter (uploaded 116487049478073, installer arena/guns/r870_split_install.lua). Lifter on Motor6D 'Lifter' swings up when the shell goes in (TUNE.lift 22 deg). My added flap/hole removed. Shell goes into the real port.
+- 2026-12-19 - The Hit - User asked if the lifter version works/good. Reported: yes, one flaw: when the lifter swings up you can see sky through the hollow body for a moment.
+- 2026-12-19 - The Hit - User: lifter must open only when the shell goes in (not at reload start). Fixed: closed in in/out stages; opens at shell contact (k3-0.03..k3+0.03), snaps shut at k4.
+- 2026-12-19 - The Hit - User wants one reusable tuner UI layout for every gun. Sent picture arena/guns/tuner_layout.png; waiting for OK.
+- 2026-12-19 - The Hit - Tuner layout approved; steps S 0.1 / M 0.5 / L 1. GunTuner.client.lua replaces SGTuner (in place, not saved yet: user tuning live). Shell model redo asked, paused.
+- 2026-12-19 - The Hit - Tuner 16% smaller (user). Baked user's live values, saved place.
+- 2026-12-19 - The Hit - New real-size shell model + fixed red shell showing through gun on insert. Next (user said last): tuner for idle viewmodel hold without animation.
+- 2026-12-19 - The Hit - Tuner HOLD tab added (gun on screen + left hand idle), place saved.
+- 2026-12-19 - The Hit - Fixed shell flashing inside the gun at the end of each shell loop. Saved.
+- 2026-12-19 - The Hit - Shell hidden while hand drops (grabbed off screen); reload slower (0.85) + smooth spline. Saved.
+- 2026-12-19 - The Hit - Reload a bit faster (0.95); hand drops straight down instead of flying left. Saved.
+- 2026-12-19 - The Hit - Shotgun: better muzzle flash, pump after every reload (saved). New insert/pump sound options A-D sent, waiting.
+- 2026-12-19 - The Hit - Pump waits 0.4 s after shot (saved). Shotgun shot sound options A-E sent.
+- 2026-12-19 - The Hit - Shotgun shot = Saiga-12 (107337274148741); SPAS-12 spare 132910718554322. Saved.
+- 2026-12-19 - The Hit - Shotgun shot = SPAS-12 (user pick). Saved.
+- 2026-12-19 - The Hit - SPAS-12 shot kept (user).
+- 2026-12-19 - The Hit - Guns left: Mini Uzi, Desert Eagle. User wants a silencer (from the kit, user re-adds kit).
+- 2026-12-19 - The Hit - Silencer options from kit shown (SIG SRD / SR-1MP on USP). Waiting.
+- 2026-12-19 - Rules - User: replies too long, keep very short.
+- 2026-12-19 - The Hit - Suggested SIG SRD + on/off button.
+- 2026-12-19 - The Hit - Silencer: SIG SRD, separate silenced USP (found with it), no toggle.
+- 2026-12-19 - The Hit - Building silenced USP.
+- 2026-12-19 - The Hit - Silenced USP built + checked + saved. Suppressed sound options next.
+- 2026-12-19 - The Hit - Silenced shot options A-D sent.
+- 2026-12-19 - The Hit - Silenced shot = SIG P226 (user pick). Saved.
+- 2026-12-19 - The Hit - Silenced USP approved.
+- 2026-12-19 - The Hit - Starting Mini Uzi.
+- 2026-12-19 - The Hit - User wants menu picture with character behind (after Uzi).
+- 2026-12-19 - The Hit - Found + saved menu-with-boss picture (arena/ui/menu_boss.png).
+- 2026-12-19 - The Hit - NPC type list sent.
+- 2026-12-19 - The Hit - Story v2 draft (mixed gameplay) sent: arena/STORY_v2.md.
+- 2026-12-19 - The Hit - Mini Uzi built, checked, saved (temp AK sounds, test ammo 500).
+- 2026-12-19 - The Hit - Uzi fixes asked: mag visible in reload, no knob pull.
+- 2026-12-19 - The Hit - Story walkthrough written (STORY_v2.md).
+- 2026-12-19 - The Hit - Between-missions hideout + transitions drafted.
+- 2026-12-19 - The Hit - Uzi reload: mag always visible, knob pull removed. Saved.
+- 2026-12-19 - The Hit - Uzi reload: less tilt, smoother like pistol.
+- 2026-12-19 - The Hit - Uzi reload: half the tilt, pistol-style springs. Saved.
+- 2026-12-19 - Switch: user moves back to The Horizon for a bit (The Hit paused: story v2 + hideout waiting for OK, Uzi done).
+- 2026-12-19 - Horizon - Avatar creator upgrade mockup (skin, outfit, clean thumbnails) sent.
+- 2026-12-19 - Horizon - Avatar: outfit tab removed, skin tab kept.
+- 2026-12-19 - Horizon - Avatar icons upgrade asked.
+- 2026-12-19 - Horizon - Avatar icons v2 sent.
+- 2026-12-19 - Horizon - Avatar icons: keep original outline style, improve.
+- 2026-12-19 - Horizon - Avatar icons v3 (outline style) sent.
+- 2026-12-19 - Horizon - Icons v3 shown in the UI.
+- 2026-12-19 - Horizon - Redo Mouth/Eyes/Skin icons.
+- 2026-12-19 - Horizon - Icon options sent (eyes/mouth/skin A-C).
+- 2026-12-19 - Horizon - Icon picks: Eyes C, Mouth B, Skin B. Applied.
+- 2026-12-19 - Horizon - Redo Beard icon.
+- 2026-12-19 - Horizon - Beard icon options sent.
+- 2026-12-19 - Horizon - Beard icons A-C rejected.
+- 2026-12-19 - Horizon - Beard icons D-F sent.
+- 2026-12-19 - Horizon - Beard icon: beard only, no mustache.
+- 2026-12-19 - Horizon - Beard icon ref = loading screen caveman beard (bushy, shaggy).
+- 2026-12-19 - Horizon - Beard icon = Bushy filled. Icon set final.
+- 2026-12-19 - Horizon - Redo Hair icon.
+- 2026-12-19 - Horizon - Hair icon options sent.
+- 2026-12-19 - Horizon - Hair icon ref = loading screen caveman hair.
+- 2026-12-19 - Horizon - Hair icon v2 rejected-ish, retry.
+- 2026-12-19 - Horizon - Hair icons Wild/Flowing sent.
+- 2026-12-19 - Horizon - Hair icon = Caveman. Icon set final.
+- 2026-12-19 - Horizon - Eye icon: hunter/almond.
+- 2026-12-19 - Horizon - Eye options Almond/Hunter/Flick sent.
+- 2026-12-19 - Horizon - Refine Hunter eye.
+- 2026-12-19 - Horizon - Hunter eye A/B sent.
+- 2026-12-19 - Horizon - Hunter eye in matching style.
+- 2026-12-19 - Horizon - Hunter eye v3 (matching style) sent.
+- 2026-12-19 - Horizon - Eyebrows icon: brows only.
+- 2026-12-19 - Horizon - Eyebrow options sent.
+- 2026-12-19 - Horizon - Brows too thick.
+- 2026-12-19 - Horizon - Brows: more gap.
+- 2026-12-19 - Horizon - Brows Straight; full icon set shown.
+- 2026-12-19 - Horizon - Redo mouth icon.
+- 2026-12-19 - Horizon - Mouth options sent.
+- 2026-12-19 - Horizon - Mouth round 2 rejected.
+- 2026-12-19 - Horizon - Mouth round 3 sent.
+- 2026-12-19 - Horizon - Avatar icons approved; build into game; white select instead of yellow outline.
+- 2026-12-19 - Horizon - Avatar UI: icons uploaded, Skin tab + white select built and checked in Rustudio.
+- 2026-12-19 - Horizon - Avatar UI overlaps topbar, move down.
+- 2026-12-19 - Horizon - Avatar UI below topbar (CoreUISafeInsets).
+- 2026-12-19 - Horizon - Avatar select screen resize, no tick.
+- 2026-12-19 - Horizon - Avatar select screen resized, no tick.
+- 2026-12-19 - Horizon - Avatar card names lower.
+- 2026-12-19 - Horizon - Avatar cards moved down.
+- 2026-12-19 - Horizon - Avatar Next button resized.
+- 2026-12-19 - Horizon - Avatar customize screen sizing.
+- 2026-12-19 - Horizon - Avatar: no colour rows except skin.
+- 2026-12-19 - Horizon - Avatar cards say Male/Female.
+- 2026-12-19 - Horizon - Avatar Done: UI out, 1.5s, black fades.
+- 2026-12-19 - Tools - Uploads back to the old key (ROBLOX_API_KEY); re-upload new-account assets.
+- 2026-12-19 - Tools - All new-account uploads re-uploaded on the user's account; ids swapped; TheHit saved.
+- 2026-12-19 - Horizon - Avatar option images requested.
+- 2026-12-19 - Horizon - Option pictures rejected; only the 7 icons.
+- 2026-12-19 - Switch: back to The Hit.
+- 2026-12-19 - The Hit - Confirmed The Hit place is back open, no avatar UI.
+- 2026-12-19 - The Hit - Uzi hold looks bad, fixing.
+- 2026-12-19 user: hurry on the Uzi hold fix.
+- 2026-12-19 - The Hit - Counter Blox MAC-10 reference sent.
+- 2026-12-19 - The Hit - Uzi idle hold fixed (forward, lower-right). Saved.
+- 2026-12-19 - The Hit - User wants Uzi one-handed (pending go).
+- 2026-12-19 - The Hit - Uzi one-hand go.
+- 2026-12-19 - The Hit - Uzi one-handed hold (MAC-10 style). Saved.
+- 2026-12-19 - The Hit - Uzi one-hand hold steeper nose-up. Saved.
+- 2026-12-19 - The Hit - Uzi one-hand v2 saved.

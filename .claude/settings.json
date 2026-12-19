@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '{\"hookSpecificOutput\":{\"hookEventName\":\"UserPromptSubmit\",\"additionalContext\":\"BRAIN RULE: if this message holds a decision, preference, rejection or fact, save it to the brain/ note + brain/Log.md in this same reply, then commit and push.\"}}'"
+          }
+        ]
+      }
+    ]
+  }
+}
