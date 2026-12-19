@@ -26,3 +26,14 @@ Rules stay: solo, no blood, nobody shown burning, no kids, no normal police. Pho
 
 ## Gun list change
 ‼️ Adds 1 gun: sniper rifle (kit has Remington 700 / SVD). Guns then = 8.
+
+## Walkthrough (step by step, v2 draft)
+START: menu (THE HIT, boss behind) -> PLAY -> Chapters (Ch1 Payback, Ch2 locked) -> loading -> intro.
+INTRO: Marco's car shop, day. Vargo's men want money, Marco says no. Night: fire glow from far away (no one shown burning), Vargo's car leaves. You find Marco's chain. Weeks later, your phone: UNKNOWN "I know who killed Marco."
+M1 FIRST STEP: alley bar at night. UNKNOWN: "Ask Sal at the bar." Talk to Sal (choices) -> he points to a Rookie out back. Fist fight tutorial, win, take his USP. Shoot 3 bottles (aim tutorial). Rookie says Vargo buys guns at the docks warehouse.
+M2 HIS GUNS: warehouse, night. Sneak in (flashlights, cameras, hide in shadows, silent takedowns). Find the dealer's locker: silenced USP. Corner the dealer, hold to make him talk: "Vargo has a spy watching you." Plant C4 on the gun stash, timer starts, run. Exit blocked: AK fight, grab an AKM, escape before the blast.
+M3 HIS EYES: day, city square. Elena drops a sniper rifle on a roof. Use clues (red cap, phone) to find the spy in the crowd. Take out his 3 lookouts. The spy runs: rooftop chase, jump gaps before the timer ends. Corner him: "The one texting you is lying, it's a trap." His guard drops an Uzi.
+M4 THE TRAP?: parking garage, meet UNKNOWN. Ambush. Hold your spot behind cover until Rosa's van crashes in. Jump in the back, shoot chasing cars (on rails) until you lose them. Text: "Not me. The spy told them. Come to the church." Church cutscene: UNKNOWN is Elena; Vargo killed her husband the same way.
+M5 HIS MONEY: night, Vargo's money house. Elena on the radio. Reach 3 terminals, hack each (quick phone puzzle) to loop cameras. Pick the office lock, crack the safe dial. Carry 3 money bags to Rosa's van. Alarm: Heavies with shotguns; take a shotgun and a Desert Eagle on the way out.
+M6 VARGO: night, mansion. From the hill, snipe the roof guards. Sneak to the generator, cut the power. Fight floor by floor in the dark (Soldiers, Heavies). Top floor: Bodyguard mini-boss. Vargo's office: boss fight in phases (desk cover, he calls guards, final on the balcony). He falls, you show him Marco's chain.
+END: Vargo: "I just did what I was told." His phone rings: "Is it done, Vargo?" Elena: "That voice... he was there when my husband died." CHAPTER 2: COMING SOON.
