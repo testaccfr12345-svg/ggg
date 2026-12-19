@@ -67,14 +67,21 @@ local function emitter(texture)
 	return pe
 end
 local core = emitter(CFG.Flash[1])
+core.Color = ColorSequence.new(Color3.fromRGB(255, 236, 190), Color3.fromRGB(255, 170, 80))
+local fire = emitter(CFG.Flash[2]) -- big orange 12-gauge fireball behind the core
+fire.Lifetime = NumberRange.new(0.045, 0.06)
+fire.Color = ColorSequence.new(Color3.fromRGB(255, 160, 60), Color3.fromRGB(230, 90, 30))
+fire.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.15), NumberSequenceKeypoint.new(1, 0.9) })
 local glow = emitter(CFG.Glow)
-glow.Lifetime = NumberRange.new(0.08)
+glow.Lifetime = NumberRange.new(0.09)
+glow.Color = ColorSequence.new(Color3.fromRGB(255, 170, 90))
 glow.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(1, 1) })
 local sparks = emitter(CFG.Spark)
 sparks.LockedToPart = false
-sparks.Speed = NumberRange.new(16, 30)
-sparks.Lifetime = NumberRange.new(0.05, 0.13)
-sparks.SpreadAngle = Vector2.new(26, 26)
+sparks.Speed = NumberRange.new(20, 40)
+sparks.Lifetime = NumberRange.new(0.06, 0.18)
+sparks.SpreadAngle = Vector2.new(20, 20)
+sparks.Color = ColorSequence.new(Color3.fromRGB(255, 210, 120), Color3.fromRGB(255, 120, 40))
 sparks.Drag = 8
 sparks.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.05), NumberSequenceKeypoint.new(1, 0.01) })
 sparks.EmissionDirection = Enum.NormalId.Front
@@ -89,9 +96,12 @@ side.TextureMode = Enum.TextureMode.Stretch
 side.Transparency = NumberSequence.new(0)
 side.Enabled = false
 side.Parent = handle
+local side2 = side:Clone() -- second, shorter and wider flame layer so the side view is full, not a thin streak
+side2.Color = ColorSequence.new(Color3.fromRGB(255, 170, 80))
+side2.Parent = handle
 local light = Instance.new("PointLight")
 light.Color = Color3.fromRGB(255, 180, 90)
-light.Range = 14
+light.Range = 18
 light.Brightness = 0
 light.Shadows = false
 light.Parent = muzzle
@@ -116,7 +126,7 @@ barrel.Parent = muzzle
 local puff = Instance.new("ParticleEmitter")
 puff.Texture = CFG.Smoke
 puff.Color = ColorSequence.new(Color3.fromRGB(205, 206, 210))
-puff.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.03), NumberSequenceKeypoint.new(1, 0.24) })
+puff.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.05), NumberSequenceKeypoint.new(1, 0.36) })
 puff.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.76), NumberSequenceKeypoint.new(1, 1) })
 puff.Lifetime = NumberRange.new(0.8)
 puff.Speed = NumberRange.new(0.15, 0.35)
@@ -482,25 +492,38 @@ end
 
 local function muzzleFlash()
 	core.Texture = CFG.Flash[math.random(1, #CFG.Flash)]
-	local s = 0.5 + math.random() * 0.25
-	core.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, s), NumberSequenceKeypoint.new(1, s * 1.2) })
+	local s = 0.8 + math.random() * 0.3
+	core.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, s), NumberSequenceKeypoint.new(1, s * 1.25) })
 	core:Emit(1)
 	core.Texture = CFG.Flash[math.random(1, #CFG.Flash)]
-	core.Size = NumberSequence.new(s * (0.6 + math.random() * 0.3))
+	core.Size = NumberSequence.new(s * (0.55 + math.random() * 0.25))
 	core:Emit(1)
-	local g = 1 + math.random() * 0.4
+	fire.Texture = CFG.Flash[math.random(1, #CFG.Flash)]
+	local f = s * (1.35 + math.random() * 0.3)
+	fire.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, f * 0.8), NumberSequenceKeypoint.new(1, f * 1.2) })
+	fire:Emit(1)
+	local g = 1.7 + math.random() * 0.5
 	glow.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, g), NumberSequenceKeypoint.new(1, g * 1.3) })
 	glow:Emit(1)
-	sparks:Emit(math.random(4, 9))
+	sparks:Emit(math.random(10, 18))
 	side.Texture = CFG.FlashSide[math.random(1, #CFG.FlashSide)]
-	local w = 0.2 + math.random() * 0.1
+	side2.Texture = CFG.FlashSide[math.random(1, #CFG.FlashSide)]
+	local w = 0.3 + math.random() * 0.12
 	side.Width0 = w
-	side.Width1 = w * (0.5 + math.random() * 0.4)
-	muzzleTip.Position = muzzle.Position + TIP_DIR * (0.4 + math.random() * 0.3)
-	side.Enabled = true
-	light.Brightness = 4 + math.random() * 1.5
-	task.delay(1 / 30, function()
+	side.Width1 = w * (0.55 + math.random() * 0.35)
+	side2.Width0 = w * 1.35
+	side2.Width1 = w * 0.9
+	muzzleTip.Position = muzzle.Position + TIP_DIR * (0.75 + math.random() * 0.35)
+	side.Enabled, side2.Enabled = true, true
+	light.Brightness = 8 + math.random() * 2
+	task.delay(1 / 40, function()
+		side2.Enabled = false
+	end)
+	task.delay(1 / 25, function()
 		side.Enabled = false
+		light.Brightness = 2
+	end)
+	task.delay(1 / 15, function()
 		light.Brightness = 0
 	end)
 end
@@ -554,7 +577,7 @@ local function shoot()
 		tailSound:Play()
 	end)
 	muzzleFlash()
-	puff:Emit(5)
+	puff:Emit(9)
 	S.rp.v += Vector3.new((math.random() - 0.5) * 0.4, 1.1, 12)
 	S.rr.v += Vector3.new(10, (math.random() - 0.5) * 2.4, (math.random() - 0.5) * 3)
 	S.heat = math.min(S.heat + 4, 14)
@@ -740,7 +763,7 @@ local function animStep(now)
 				S.reloading = false
 				S.rl = nil
 				S.rlHand = nil
-				if r.rack then
+				if r.rack or not r.stop then
 					S.pumpAt = now
 					S.pumpEv = {}
 					S.spent = false
