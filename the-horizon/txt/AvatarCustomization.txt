@@ -679,9 +679,28 @@ local function close()
 		st.busy = false
 	end)
 end
+local function finish()
+	if not st.open then
+		return
+	end
+	st.open = false
+	st.busy = true
+	tween(rootScale, 0.3, { Scale = 0.96 }, K.quad, K.inn)
+	fade(openScale, 0, 0.3, K.quad, K.inn, function()
+		gui.Enabled = false
+		ui.s1.Visible = false
+		ui.s2.Visible = false
+		task.delay(1.5, function()
+			fade(blackFrame, 0, 1, K.sine, Enum.EasingDirection.InOut, function()
+				back.Enabled = false
+				st.busy = false
+			end)
+		end)
+	end)
+end
 click(ui.done, function()
 	ev.Finished:Fire(snapshot())
-	close()
+	finish()
 end)
 
 local function open()
