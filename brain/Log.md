@@ -245,3 +245,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Uzi one-hand go.
 - 2026-12-19 - The Hit - Uzi one-handed hold (MAC-10 style). Saved.
 - 2026-12-19 - The Hit - Uzi one-hand hold steeper nose-up. Saved.
+- 2026-12-19 - The Hit - Uzi one-hand v2 saved.
