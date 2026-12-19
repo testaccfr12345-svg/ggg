@@ -32,7 +32,8 @@ local LAYOUT = {
 	Fire = { right = 196, bottom = 112, d = 74, label = "FIRE", text = 10 },
 	Reload = { right = 67, bottom = 214, d = 52, label = "RELOAD", text = 8 },
 }
-local PRESS = TweenInfo.new(0.18, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+local PRESS_ON = TweenInfo.new(0.06, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+local PRESS_OFF = TweenInfo.new(0.16, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
 
 local function osw(weight)
 	return Font.new("rbxasset://fonts/families/Oswald.json", weight)
@@ -209,8 +210,7 @@ local function makeButton(name)
 		Text = "",
 		AutoButtonColor = false,
 		Active = true,
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(1, -spot.right, 1, -spot.bottom),
+		AnchorPoint = Vector2.new(0, 0),
 		Size = UDim2.fromOffset(d, d),
 		BackgroundColor3 = fire and RED or FILL,
 		BackgroundTransparency = fire and 0 or 0.5,
@@ -223,6 +223,9 @@ local function makeButton(name)
 		Thickness = 1,
 		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 	})
+	pcall(function()
+		stroke.BorderStrokePosition = Enum.BorderStrokePosition.Inner
+	end)
 	local content = new("Frame", b, { Name = "Content", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) })
 	new("UIListLayout", content, {
 		FillDirection = Enum.FillDirection.Vertical,
@@ -255,9 +258,22 @@ for _, n in { "Jump", "Run", "Crouch", "Fire", "Reload" } do
 	makeButton(n)
 end
 
+local function placeButtons()
+	local size = gui.AbsoluteSize
+	for name, t in buttons do
+		local spot = LAYOUT[name]
+		local x = math.floor(size.X - spot.right - spot.d / 2 + 0.5)
+		local y = math.floor(size.Y - spot.bottom - spot.d / 2 + 0.5)
+		t.button.Position = UDim2.fromOffset(x, y)
+	end
+end
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeButtons)
+placeButtons()
+
 local function outline(t)
 	local base = t.fire and 0.25 or 0.4
-	TweenService:Create(t.stroke, PRESS, { Transparency = (t.pressed or t.active) and 0 or base }):Play()
+	local bright = t.pressed or t.active
+	TweenService:Create(t.stroke, bright and PRESS_ON or PRESS_OFF, { Transparency = bright and 0 or base }):Play()
 end
 
 local function pressLook(t, on)

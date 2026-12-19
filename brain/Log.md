@@ -57,3 +57,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Outline-brighten press/on built, tested (0 errors), saved.
 - 2026-12-19 - The Hit - Smooth outline fade; run + crouch = hold buttons.
 - 2026-12-19 - The Hit - Smooth 0.18s outline fade; run/crouch hold. Tested + saved.
+- 2026-12-19 - The Hit - Fix cut-off outlines; faster brighten.
+- 2026-12-19 - The Hit - Outlines inner + whole-pixel button positions; brighten 0.06s, fade 0.16s. Tested + saved.
