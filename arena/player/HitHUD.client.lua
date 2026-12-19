@@ -17,6 +17,7 @@ local ICONS = {
 	Crouch = "rbxassetid://96556375173182",
 	Jump = "rbxassetid://113162045466335",
 	Reload = "rbxassetid://131760245971668",
+	Fire = "rbxassetid://77329565528021",
 }
 local ICON_SIZE = { Run = 0.4, Crouch = 0.4, Jump = 0.4, Reload = 0.37, Fire = 0.4 }
 local LAYOUT = {
@@ -193,25 +194,6 @@ if not UIS.TouchEnabled then
 	return
 end
 
-local function bullet(parent)
-	local box = new("Frame", parent, { Name = "Icon", BackgroundTransparency = 1, LayoutOrder = 1 })
-	local function part(x, y, w, h, round)
-		local f = new("Frame", box, {
-			BackgroundColor3 = Color3.new(1, 1, 1),
-			BorderSizePixel = 0,
-			Position = UDim2.fromScale(x / 24, y / 24),
-			Size = UDim2.fromScale(w / 24, h / 24),
-		})
-		new("UICorner", f, { CornerRadius = round and UDim.new(0.5, 0) or UDim.new(0, 1) })
-		return f
-	end
-	part(9.1, 1.8, 5.8, 8.2, true)
-	part(9.1, 6, 5.8, 4, false)
-	part(9.1, 11.2, 5.8, 7.6, false)
-	part(8.4, 19.6, 7.2, 2.4, false)
-	return box
-end
-
 local buttons = {}
 local function makeButton(name)
 	local spot = LAYOUT[name]
@@ -245,20 +227,15 @@ local function makeButton(name)
 		SortOrder = Enum.SortOrder.LayoutOrder,
 		Padding = UDim.new(0, 3),
 	})
-	local icon
-	if fire then
-		icon = bullet(content)
-	else
-		icon = new("ImageLabel", content, {
-			Name = "Icon",
-			LayoutOrder = 1,
-			BackgroundTransparency = 1,
-			Image = ICONS[name],
-			ImageColor3 = INK,
-			ImageTransparency = 0.08,
-			ScaleType = Enum.ScaleType.Fit,
-		})
-	end
+	local icon = new("ImageLabel", content, {
+		Name = "Icon",
+		LayoutOrder = 1,
+		BackgroundTransparency = 1,
+		Image = ICONS[name],
+		ImageColor3 = fire and Color3.new(1, 1, 1) or INK,
+		ImageTransparency = fire and 0 or 0.08,
+		ScaleType = Enum.ScaleType.Fit,
+	})
 	local isz = math.floor(d * ICON_SIZE[name] + 0.5)
 	icon.Size = UDim2.fromOffset(isz, isz)
 	local _, _, paint = tracked(content, "Label", spot.label, spot.text, Enum.FontWeight.SemiBold, fire and Color3.new(1, 1, 1) or INK, spot.text >= 9 and 2 or 1, 2)
@@ -276,20 +253,19 @@ end
 
 local function pressLook(t, on)
 	TweenService:Create(t.scale, PRESS, { Scale = on and 0.95 or 1 }):Play()
-	if not t.fire then
+	if not t.fire and not t.active then
 		TweenService:Create(t.button, PRESS, { BackgroundTransparency = on and 0.4 or 0.5 }):Play()
 	end
 end
 
 local function activeLook(t, on)
-	t.stroke.Color = on and RED or RIM
-	t.stroke.Thickness = on and 1.5 or 1
-	t.stroke.Transparency = on and 0 or 0.55
-	if t.icon:IsA("ImageLabel") then
-		t.icon.ImageColor3 = on and RED or INK
-		t.icon.ImageTransparency = on and 0 or 0.08
-	end
-	t.paint(on and RED or INK, on and 0 or 0.22)
+	t.active = on
+	t.button.BackgroundColor3 = on and RED or FILL
+	t.button.BackgroundTransparency = on and 0 or 0.5
+	t.stroke.Transparency = on and 1 or 0.55
+	t.icon.ImageColor3 = on and Color3.new(1, 1, 1) or INK
+	t.icon.ImageTransparency = on and 0 or 0.08
+	t.paint(on and Color3.new(1, 1, 1) or INK, on and 0 or 0.22)
 end
 
 local held = {}
