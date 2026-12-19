@@ -86,3 +86,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Mag no longer pushes player (collision groups). 500 ammo test. Saved.
 - 2026-12-19 - The Hit - AKM mag-in = single click now. Saved.
 - 2026-12-19 - The Hit - Mag-drop ground sound disabled (temp). Saved.
+- 2026-12-19 - The Hit - Pistol mag-out = single click. Saved.
