@@ -130,3 +130,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - User: 'why it changed position'. Likely cause: tuner values live only in the Play session; my stop/reinstall wiped them. Rule: ALWAYS run mcp/tune_bake.py (reads _G.SGTune from client, bakes into ShotgunClient) BEFORE stopping Play.
 - 2026-12-19 - The Hit - User: the black port flap/hole part shows in the wrong place. Fix: sit flush on the real gun bottom slope, hidden when closed.
 - 2026-12-19 - The Hit - User still sees the black port thing during reload -> removed the black hole plate; only the gun-colored flap swings up into the gun.
+- 2026-12-19 - The Hit - User angry: flap shows on reload -> REVERT flap (gone). Then user wants to send bugs with the in-game BUG button; I watch Rustudio output for BUGREPORT.
