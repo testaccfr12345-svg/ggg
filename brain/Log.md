@@ -38,3 +38,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - User: fire = design bullet icon; active buttons = exact fire red (solid, like Fire).
 - 2026-12-19 - The Hit - Fire icon image + solid red ON state built, tested, saved.
 - 2026-12-19 - The Hit - User: ON state = same ring look as before, only fire red colour. No solid fill. Reverted + saved.
+- 2026-12-19 - The Hit - AKM: mag-in bump a bit left, smoke timing like pistol, no tracer.
