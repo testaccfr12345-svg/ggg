@@ -25,3 +25,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - HUD I + AKM fixes + pistol ammo installed in TheHit and tested (0 errors). Not saved yet: Play running.
 - 2026-12-19 - The Hit - User: "I" was not a pick. New button designs, not Horizon-like; smaller gun name; ammo top-right. AKM recoil ~10% less.
 - 2026-12-19 - The Hit - HUD round 4 made: J Light / K Red edge / L Outline.
+- 2026-12-19 - The Hit - User rejected HUD round 4 (J/K/L). Asking for a reference game.
