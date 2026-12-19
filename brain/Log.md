@@ -102,3 +102,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Shotgun shell-load animation redone (arcs, twist, per-shell variation, gun reactions). Saved.
 - 2026-12-19 - The Hit - User sent shotgun reload reference video; wants the smooth shell push-in from it.
 - 2026-12-19 - The Hit - Shotgun reload v3 (smooth push along the gun like the reference). Saved.
+- 2026-12-19 - The Hit - User rejected shotgun reload v3; wants it animated in Blender.
