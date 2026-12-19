@@ -197,11 +197,52 @@ btn("^", 74, 402, 30, 30, orbit(0, -0.08, 0), true)
 btn("v", 108, 402, 30, 30, orbit(0, 0.08, 0), true)
 btn("+", 142, 402, 30, 30, orbit(0, 0, -0.1), true)
 btn("-", 176, 402, 30, 30, orbit(0, 0, 0.1), true)
+local UIS = game:GetService("UserInputService")
+local function overPanel(pos)
+	local p, z = frame.AbsolutePosition, frame.AbsoluteSize
+	return pos.X >= p.X and pos.X <= p.X + z.X and pos.Y >= p.Y and pos.Y <= p.Y + z.Y
+end
+local drag = {}
+UIS.InputBegan:Connect(function(i)
+	if not T.viewCF then return end
+	if (i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1) and not overPanel(i.Position) then
+		drag[i] = i.Position
+	end
+end)
+UIS.InputChanged:Connect(function(i)
+	if not T.viewCF then return end
+	if i.UserInputType == Enum.UserInputType.MouseWheel then
+		view.dist = math.clamp(view.dist - i.Position.Z * 0.15, 0.3, 6)
+		return
+	end
+	local key = i.UserInputType == Enum.UserInputType.MouseMovement and next(drag) or i
+	local last = key and drag[key]
+	if last then
+		local n = 0
+		for _ in drag do n += 1 end
+		if n == 1 then
+			local d = i.Position - last
+			view.yaw -= d.X * 0.008
+			view.pitch = math.clamp(view.pitch - d.Y * 0.008, -1.55, 1.55)
+		end
+		drag[key] = i.Position
+	end
+end)
+UIS.InputEnded:Connect(function(i)
+	drag[i] = nil
+	if i.UserInputType == Enum.UserInputType.MouseButton1 then table.clear(drag) end
+end)
+UIS.TouchPinch:Connect(function(_, scale, _, state)
+	if not T.viewCF then return end
+	if state == Enum.UserInputState.Change then
+		view.dist = math.clamp(view.dist / math.max(0.5, math.min(2, 1 + (scale - 1) * 0.08)), 0.3, 6)
+	end
+end)
 RunService:BindToRenderStep("SGTunerView", Enum.RenderPriority.Last.Value, function()
 	if T.viewCF then
 		local focus = T.viewCF * Vector3.new(0.2, -0.55, -1.0)
 		camera.CFrame = CFrame.new(focus) * T.viewCF.Rotation * CFrame.Angles(0, view.yaw, 0) * CFrame.Angles(view.pitch, 0, 0) * CFrame.new(0, 0, view.dist)
 	end
 end)
-label(6, 436, 200, 56, 12, Color3.fromRGB(200, 200, 200)).Text = "Free view: < > ^ v turn, + - zoom.\nWhen happy, tell Claude: done"
+label(6, 436, 200, 56, 12, Color3.fromRGB(200, 200, 200)).Text = "Free view: drag screen to spin,\npinch to zoom. Tell Claude: done"
 refresh()
