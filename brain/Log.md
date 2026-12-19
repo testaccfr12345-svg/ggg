@@ -117,3 +117,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - User: apply TurboFusion 870 reload motion to our shotgun as a test to see it.
 - 2026-12-19 - The Hit - User stopped the TurboFusion preview test (too slow, 'come on man'). TF 870 test tool + TFPreview script are in the unsaved edit place only.
 - 2026-12-19 - The Hit - User just wants to see the TF animation, not polish. Installed TF 870 test (unsaved) for them to Play.
+- 2026-12-19 - The Hit - TF preview: reload button hidden (no GunName attr); now auto-plays reload on loop.

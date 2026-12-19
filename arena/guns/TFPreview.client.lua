@@ -106,6 +106,8 @@ local function reload()
 		tween("G", IDLE.G, 0.3)
 		task.wait(0.3)
 		busy = false
+		task.wait(1.2)
+		if equipped then reload() end
 	end)
 end
 
@@ -132,6 +134,11 @@ local function hook(tool)
 		tool.Equipped:Connect(function()
 			equipped = true
 			player:SetAttribute("Holding", true)
+			player:SetAttribute("GunName", "TF 870")
+			player:SetAttribute("Ammo", 2)
+			player:SetAttribute("AmmoReserve", 500)
+			player:SetAttribute("AmmoMax", 6)
+			task.delay(1, reload)
 		end)
 		tool.Unequipped:Connect(function()
 			equipped = false
