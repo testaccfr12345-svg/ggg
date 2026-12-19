@@ -37,3 +37,13 @@ M4 THE TRAP?: parking garage, meet UNKNOWN. Ambush. Hold your spot behind cover 
 M5 HIS MONEY: night, Vargo's money house. Elena on the radio. Reach 3 terminals, hack each (quick phone puzzle) to loop cameras. Pick the office lock, crack the safe dial. Carry 3 money bags to Rosa's van. Alarm: Heavies with shotguns; take a shotgun and a Desert Eagle on the way out.
 M6 VARGO: night, mansion. From the hill, snipe the roof guards. Sneak to the generator, cut the power. Fight floor by floor in the dark (Soldiers, Heavies). Top floor: Bodyguard mini-boss. Vargo's office: boss fight in phases (desk cover, he calls guards, final on the balcony). He falls, you show him Marco's chain.
 END: Vargo: "I just did what I was told." His phone rings: "Is it done, Vargo?" Elena: "That voice... he was there when my husband died." CHAPTER 2: COMING SOON.
+
+## Between missions (v2 draft)
+HIDEOUT = the back room of Marco's burned shop. Things in it: evidence board (shows the next target), gun table (pick guns + small shooting range out back), Marco's photo wall (collectibles), phone (texts/calls), mattress (sleep = next mission).
+- After intro: you are in the hideout. Phone: UNKNOWN "Ask Sal at the bar." Walk through your street to the bar (move tutorial).
+- After M1: walk back home at night. Pin the warehouse on the board. Text: "A friend will pick you up." Sleep. Rosa's van arrives (she says hi, short ride, drop at the docks).
+- After M2: van escape, explosion behind you. Hideout: try the AK at the range (optional). UNKNOWN sends a blurry photo of the spy -> board. Sleep. Walk to the roof, find the rifle case.
+- After M3: walk home. The spy's words in your head. Phone: you can answer UNKNOWN angry or calm (choice). UNKNOWN: "Garage, midnight. Come alone." Gun table, then Rosa drives.
+- After M4: van ride to the church -> twist cutscene. Elena joins the hideout (radio + laptop). Board: plan of the money house; choose how to enter (front gate or roof).
+- After M5: hideout, money on the table. Elena: "Vargo will come for us. We go first." Last prep at the gun table. Rosa drives to the hill by the mansion.
+- After M6: end cutscene -> back in the hideout, Marco's chain on the board, phone buzzes: Chapter 2 soon.
