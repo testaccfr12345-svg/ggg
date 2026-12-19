@@ -135,3 +135,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Port flap v3 (flap covers hole, opens on insert) + tuner smaller with hide.
 - 2026-12-19 - The Hit - Bug reports (BUG button) only carry camera spot + text ('look', 'then whats this bruh'), no picture. Rebuilt both views; asked user what's wrong in them.
 - 2026-12-19 - The Hit - Shell stuck out under the gun: shell now follows its own path up INTO the hole (tube height) then forward into the tube, hidden when inside.
+- 2026-12-19 - The Hit - User: shell STILL sticks out; check myself, don't ask user to check.
