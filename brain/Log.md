@@ -182,3 +182,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - Switch: user moves back to The Horizon for a bit (The Hit paused: story v2 + hideout waiting for OK, Uzi done).
 - 2026-12-19 - Horizon - Avatar creator upgrade mockup (skin, outfit, clean thumbnails) sent.
 - 2026-12-19 - Horizon - Avatar: outfit tab removed, skin tab kept.
+- 2026-12-19 - Horizon - Avatar icons upgrade asked.
