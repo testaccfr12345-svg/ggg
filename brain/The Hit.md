@@ -36,6 +36,8 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - Now: plain black circles with white stroke, text FIRE / R (pistol), Sprint + Crouch buttons, ammo text bottom-right.
 
 ## Open
+- 2026-12-19 user picked gun extras: AKM spread, AKM mag drop, shell casings, empty click.
+- SOUNDS (user 2026-12-19): do NOT generate sounds myself and NOT ElevenLabs. Use real recorded sounds (free libraries), user listens and picks.
 - 2026-12-19 user: button outlines look slightly CUT OFF (Run and others) -> fix: inner stroke + whole-pixel positions. Outline must brighten FASTER (0.06s on, 0.16s off).
 - 2026-12-19 user: outline change must be SMOOTH on and off; Run and Crouch are HOLD buttons (on while held), not toggles. Crouch "offside" = its SPOT: moved up 7 (bottom 28 -> 35) verified + saved in TheHit 2026-12-19.
 - 2026-12-19 user: REMOVE the red ON look. Pressing (tap or hold) AND being ON (run/crouch) = the white outline just gets a bit brighter. No fill/scale/red changes. Tap-anim options D-G not used.
