@@ -104,3 +104,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Shotgun reload v3 (smooth push along the gun like the reference). Saved.
 - 2026-12-19 - The Hit - User rejected shotgun reload v3; wants it animated in Blender.
 - 2026-12-19 - The Hit - Shotgun arms+reload rebuilt in Blender, baked to data, uploaded arms 98992333061764. Waiting on Rustudio to install/test.
+- 2026-12-19 - The Hit - User's power is out; waiting to install the Blender shotgun arms in Rustudio.
