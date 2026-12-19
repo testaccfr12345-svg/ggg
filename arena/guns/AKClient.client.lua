@@ -20,7 +20,6 @@ local CFG = {
 	SpreadMove = 0.7,
 	SpreadAir = 3,
 	SpreadRecover = 5,
-	DryClick = "rbxasset://sounds/clickfast.wav",
 	Range = 1000,
 	Fov = 80,
 	Skin = Color3.fromRGB(234, 184, 146),
@@ -29,7 +28,7 @@ local CFG = {
 	Glow = "rbxassetid://78615440676567",
 	Spark = "rbxassetid://115254309039535",
 	Smoke = "rbxassetid://115713613702198",
-	Sounds = { Shot = { "rbxassetid://92548218332516", 1.5 } },
+	Sounds = { Shot = { "rbxassetid://92548218332516", 1.5 }, MagOut = { "rbxassetid://79353004725229", 0.8 }, MagIn = { "rbxassetid://79828491543713", 0.9 } },
 }
 
 local S = { rp = { p = Vector3.zero, v = Vector3.zero }, rr = { p = Vector3.zero, v = Vector3.zero }, cam = { p = Vector3.zero, v = Vector3.zero }, sw = { p = Vector3.zero, v = Vector3.zero }, bob = 0, bobA = 0, sprint = false, equipped = false, firing = false, reloading = false, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, heat = 0, smokeAlive = 0, blow = nil, shotsInBurst = 0, reloadStart = 0, lastLook = nil, shake = CFrame.new(), tailToken = 0, played = {}, th = {}, wsm = nil, vk = { p = Vector3.zero, v = Vector3.zero }, vkApplied = nil, burst = 0, lastBurst = 0, drift = 0, holsterAt = nil, drawAt = -10 }
@@ -132,9 +131,43 @@ for name, d in pairs(CFG.Sounds) do
 	s.Parent = SoundService
 	sounds[name] = s
 end
+local SFX = {
+	DryPistol = "rbxassetid://112461196875781",
+	DryRifle = "rbxassetid://79215911493437",
+	AKMagOut = "rbxassetid://79353004725229",
+	AKMagIn = "rbxassetid://79828491543713",
+	PistolMagOut = "rbxassetid://76597266034209",
+	PistolMagIn = "rbxassetid://116536605285934",
+	SlideRelease = "rbxassetid://127004958396188",
+	MagFloor = "rbxassetid://83449917197051",
+	ShellFloor = "rbxassetid://72854491055619",
+}
+local function sfx(id, parent, vol, pitch)
+	local s = Instance.new("Sound")
+	s.SoundId = id
+	s.Volume = vol or 0.5
+	s.PlaybackSpeed = pitch or 1
+	s.RollOffMinDistance = 3
+	s.RollOffMaxDistance = 45
+	s.Parent = parent or SoundService
+	s:Play()
+	Debris:AddItem(s, 3)
+end
+local function landSound(part, id, vol)
+	local done = false
+	part.CanTouch = true
+	part.Touched:Connect(function(hit)
+		if done or not part.Parent then return end
+		local ch = player.Character
+		if ch and hit:IsDescendantOf(ch) then return end
+		if hit.Name == "Casing" then return end
+		done = true
+		sfx(id, part, vol, 0.92 + math.random() * 0.16)
+	end)
+end
 S.bloom, S.clickAt = 0, 0
 local dry = Instance.new("Sound")
-dry.SoundId = CFG.DryClick
+dry.SoundId = SFX.DryRifle
 dry.Volume = 0.6
 dry.Parent = SoundService
 local function dryClick()
@@ -176,6 +209,7 @@ local function eject(at, right, up, back)
 	c.AssemblyLinearVelocity = base + right * (12 + math.random() * 4) + up * (9 + math.random() * 3) + back * (2 + math.random() * 1.5)
 	c.AssemblyAngularVelocity = up * (18 + math.random() * 10) + right * ((math.random() - 0.5) * 12)
 	c.Parent = workspace
+	landSound(c, SFX.ShellFloor, 0.28)
 	table.insert(casings, c)
 	if #casings > 25 then
 		local old = table.remove(casings, 1)
@@ -211,11 +245,12 @@ local function dropMag()
 	m.Anchored = false
 	m.CanCollide = true
 	m.CanQuery = false
-	m.CanTouch = false
+	m.CanTouch = true
 	m.Massless = false
 	m.LocalTransparencyModifier = 0
 	m.CFrame = magVis.CFrame
 	m.Parent = workspace
+	landSound(m, SFX.MagFloor, 0.7)
 	local fwd = camera.CFrame.LookVector
 	m.AssemblyLinearVelocity = Vector3.new(fwd.X, 0, fwd.Z) * 1.2 + Vector3.new(0, -3, 0)
 	m.AssemblyAngularVelocity = camera.CFrame.RightVector * -2

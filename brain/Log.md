@@ -77,3 +77,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Artifact audio did not play on the phone either. Sending 24 single MP3 files (1A_click.mp3 ...). Single audio files work in the app.
 - 2026-12-19 - The Hit - User wants sound files named by the moment they play (e.g. shoot with empty mag). Resent with clear names.
 - 2026-12-19 - The Hit - User let me pick sounds. Picks in The Hit note.
+- 2026-12-19 - The Hit - 9 real gun sounds uploaded + wired in code. Install pending (Rustudio tab paused).

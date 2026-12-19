@@ -80,8 +80,42 @@ for _, p in ipairs(parts) do
 	end
 end
 
+local SFX = {
+	DryPistol = "rbxassetid://112461196875781",
+	DryRifle = "rbxassetid://79215911493437",
+	AKMagOut = "rbxassetid://79353004725229",
+	AKMagIn = "rbxassetid://79828491543713",
+	PistolMagOut = "rbxassetid://76597266034209",
+	PistolMagIn = "rbxassetid://116536605285934",
+	SlideRelease = "rbxassetid://127004958396188",
+	MagFloor = "rbxassetid://83449917197051",
+	ShellFloor = "rbxassetid://72854491055619",
+}
+local function sfx(id, parent, vol, pitch)
+	local s = Instance.new("Sound")
+	s.SoundId = id
+	s.Volume = vol or 0.5
+	s.PlaybackSpeed = pitch or 1
+	s.RollOffMinDistance = 3
+	s.RollOffMaxDistance = 45
+	s.Parent = parent or SoundService
+	s:Play()
+	Debris:AddItem(s, 3)
+end
+local function landSound(part, id, vol)
+	local done = false
+	part.CanTouch = true
+	part.Touched:Connect(function(hit)
+		if done or not part.Parent then return end
+		local ch = player.Character
+		if ch and hit:IsDescendantOf(ch) then return end
+		if hit.Name == "Casing" then return end
+		done = true
+		sfx(id, part, vol, 0.92 + math.random() * 0.16)
+	end)
+end
 local dry = Instance.new("Sound")
-dry.SoundId = "rbxasset://sounds/clickfast.wav"
+dry.SoundId = SFX.DryPistol
 dry.Volume = 0.6
 dry.Parent = SoundService
 local clickAt = 0
@@ -126,6 +160,7 @@ local function eject(at, right, up, back)
 	c.AssemblyLinearVelocity = base + right * (10 + math.random() * 3) + up * (8 + math.random() * 3) + back * (1.5 + math.random())
 	c.AssemblyAngularVelocity = up * (18 + math.random() * 10) + right * ((math.random() - 0.5) * 12)
 	c.Parent = workspace
+	landSound(c, SFX.ShellFloor, 0.25)
 	table.insert(casings, c)
 	if #casings > 25 then
 		local old = table.remove(casings, 1)
@@ -283,10 +318,11 @@ local function dropMag(at, dir)
 	m.Anchored = false
 	m.CanCollide = true
 	m.CanQuery = false
-	m.CanTouch = false
+	m.CanTouch = true
 	m.LocalTransparencyModifier = 0
 	m.CFrame = at
 	m.Parent = workspace
+	landSound(m, SFX.MagFloor, 0.6)
 	m.AssemblyLinearVelocity = dir and dir.Unit * 4 or camera.CFrame.UpVector * -2
 	task.delay(5, function()
 		if m.Parent then
@@ -304,12 +340,15 @@ local function onEvent(name)
 		S.ammo = (S.chambered and 1 or 0) + take
 		S.reserve -= take
 		refreshAmmo()
+		sfx(SFX.PistolMagIn, nil, 0.8, 0.97 + math.random() * 0.06)
 		table.insert(S.th, { os.clock(), 0.05, Vector3.new(0, 0.017, 0), Vector3.new(-1.45, (math.random() - 0.5) * 0.8, (math.random() - 0.5) * 1.2) })
 	elseif name == "MagDrop" then
 		S.dropMag = true
 	elseif name == "MagRelease" then
 		S.go.v += Vector3.new(10, 0, -12)
+		sfx(SFX.PistolMagOut, nil, 0.7, 0.97 + math.random() * 0.06)
 	elseif name == "SlideHome" then
+		sfx(SFX.SlideRelease, nil, 0.75, 0.97 + math.random() * 0.06)
 		table.insert(S.th, { os.clock(), 0.016, Vector3.new(0, 0, -0.006), Vector3.new(-0.8, 0, (math.random() - 0.5) * 0.4) })
 	elseif name == "SlideRelease" then
 		S.gp.v += Vector3.new(0, 0.1, 0.2)
