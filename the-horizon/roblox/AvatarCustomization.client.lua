@@ -48,14 +48,14 @@ local ICONS = {
 	Back = "rbxassetid://111560708284255",
 	Next = "rbxassetid://137935344939357",
 	Check = "rbxassetid://139970393039228",
-	Dice = "rbxassetid://104121956964547",
+	Dice = "rbxassetid://78232320864989",
 	Glow = "",
-	Hair = "rbxassetid://119040797834906",
-	Beard = "rbxassetid://124123134994142",
-	Eyebrows = "rbxassetid://76580055290221",
-	Eyes = "rbxassetid://126064127180948",
-	Mouth = "rbxassetid://99755460236190",
-	Skin = "rbxassetid://120281685634463",
+	Hair = "rbxassetid://79983276806369",
+	Beard = "rbxassetid://122346128396963",
+	Eyebrows = "rbxassetid://70517022505218",
+	Eyes = "rbxassetid://114795420616798",
+	Mouth = "rbxassetid://96958224435839",
+	Skin = "rbxassetid://85252329890215",
 }
 local CLICK_SOUND = { 117258347937945, 0.7 }
 

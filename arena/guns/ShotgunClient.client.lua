@@ -399,7 +399,7 @@ end
 local params = RaycastParams.new()
 params.FilterType = Enum.RaycastFilterType.Exclude
 
-local HOLE_ID = "rbxassetid://134931750297274"
+local HOLE_ID = "rbxassetid://106772930517072"
 local function hole(hit)
 	local inst = hit.Instance
 	if not inst or (inst:IsA("BasePart") and (inst.Transparency > 0.6 or inst.Size.Magnitude < 0.6)) then

@@ -11,11 +11,11 @@ local RED = Color3.fromRGB(216, 69, 42)
 local GREY = Color3.fromRGB(143, 138, 131)
 local FILL = Color3.fromRGB(28, 32, 28)
 local ICONS = {
-	Run = "rbxassetid://83186946157480",
-	Crouch = "rbxassetid://96556375173182",
-	Jump = "rbxassetid://113162045466335",
-	Reload = "rbxassetid://131760245971668",
-	Fire = "rbxassetid://77329565528021",
+	Run = "rbxassetid://126835466659325",
+	Crouch = "rbxassetid://134293526104722",
+	Jump = "rbxassetid://136453091126775",
+	Reload = "rbxassetid://78260709949321",
+	Fire = "rbxassetid://87957337954711",
 }
 local ICON_K = { Run = 0.42, Crouch = 0.42, Jump = 0.36, Reload = 0.38, Fire = 0.42 }
 local ICON_RECT = {
