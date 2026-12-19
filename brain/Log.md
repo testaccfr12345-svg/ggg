@@ -112,3 +112,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Shotgun Blender reload installed with our arms, AKM-style hold. Saved.
 - 2026-12-19 - The Hit - Shotgun Blender reload rejected: shell position wrong, hand clipping, motion should feel like the pistol.
 - 2026-12-19 - The Hit - Shotgun reload v5: shell into the real port, no hand clipping, springy gun motion. Saved.
+- 2026-12-19 - The Hit - User: my shotgun reload is trash; wants a free ready-made pump shotgun animation (Roblox or anywhere). Searching.
