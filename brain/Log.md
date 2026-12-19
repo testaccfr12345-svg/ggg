@@ -88,3 +88,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Mag-drop ground sound disabled (temp). Saved.
 - 2026-12-19 - The Hit - Pistol mag-out = single click. Saved.
 - 2026-12-19 - The Hit - Mag-drop ground sound back on. Saved.
+- 2026-12-19 - The Hit - Next: shoot sounds + tail.
