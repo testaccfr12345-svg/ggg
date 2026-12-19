@@ -255,19 +255,19 @@ for _, n in { "Jump", "Run", "Crouch", "Fire", "Reload" } do
 	makeButton(n)
 end
 
+local function outline(t)
+	local base = t.fire and 0.25 or 0.4
+	TweenService:Create(t.stroke, PRESS, { Transparency = (t.pressed or t.active) and 0 or base }):Play()
+end
+
 local function pressLook(t, on)
-	if not t.fire then
-		TweenService:Create(t.button, PRESS, { BackgroundTransparency = on and 0.4 or 0.5 }):Play()
-	end
+	t.pressed = on
+	outline(t)
 end
 
 local function activeLook(t, on)
-	t.stroke.Color = on and RED or Color3.new(1, 1, 1)
-	t.stroke.Thickness = on and 1.5 or 1
-	t.stroke.Transparency = on and 0 or 0.4
-	t.icon.ImageColor3 = on and RED or Color3.new(1, 1, 1)
-	t.icon.ImageTransparency = 0
-	t.paint(on and RED or Color3.new(1, 1, 1), 0)
+	t.active = on
+	outline(t)
 end
 
 local held = {}
