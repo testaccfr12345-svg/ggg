@@ -122,3 +122,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Build shotgun reload tuner (hand keys, timing, shell spot) + fix hand clipping.
 - 2026-12-19 - The Hit - Shotgun tuner installed + saved; hand lowered to stop clipping.
 - 2026-12-19 - The Hit - Tuner: add FREE VIEW button (orbit camera around the frozen viewmodel, hands still shown) to check under the gun.
+- 2026-12-19 - The Hit - Tuner free view added (orbit around frozen viewmodel). Saved.

@@ -21,8 +21,8 @@ gui.ResetOnSpawn = false
 gui.DisplayOrder = 50
 gui.Parent = player:WaitForChild("PlayerGui")
 local frame = Instance.new("Frame")
-frame.Position = UDim2.new(0, 10, 0.5, -215)
-frame.Size = UDim2.fromOffset(212, 430)
+frame.Position = UDim2.new(0, 10, 0.5, -250)
+frame.Size = UDim2.fromOffset(212, 500)
 frame.BackgroundColor3 = Color3.new(0, 0, 0)
 frame.BackgroundTransparency = 0.35
 frame.Parent = gui
@@ -168,5 +168,40 @@ fineB = btn("Fine: OFF", 6, 334, 200, 30, function()
 	fine = not fine
 	fineB.Text = fine and "Fine: ON" or "Fine: OFF"
 end)
-label(6, 368, 200, 56, 12, Color3.fromRGB(200, 200, 200)).Text = "Freeze + time -/+ to scrub.\nWhen happy, tell Claude: done"
+local RunService = game:GetService("RunService")
+local camera = workspace.CurrentCamera
+local view = { yaw = 0, pitch = 0, dist = 1.3 }
+local viewB
+viewB = btn("Free view: OFF", 6, 368, 200, 30, function()
+	if T.viewCF then
+		T.viewCF = nil
+		camera.CameraType = Enum.CameraType.Custom
+		viewB.Text = "Free view: OFF"
+	else
+		T.viewCF = camera.CFrame
+		view.yaw, view.pitch, view.dist = 0, 0, 1.3
+		camera.CameraType = Enum.CameraType.Scriptable
+		viewB.Text = "Free view: ON"
+	end
+end)
+local function orbit(dy, dp, dd)
+	return function()
+		view.yaw += dy
+		view.pitch = math.clamp(view.pitch + dp, -1.5, 1.5)
+		view.dist = math.clamp(view.dist + dd, 0.3, 6)
+	end
+end
+btn("<", 6, 402, 30, 30, orbit(0.08, 0, 0), true)
+btn(">", 40, 402, 30, 30, orbit(-0.08, 0, 0), true)
+btn("^", 74, 402, 30, 30, orbit(0, -0.08, 0), true)
+btn("v", 108, 402, 30, 30, orbit(0, 0.08, 0), true)
+btn("+", 142, 402, 30, 30, orbit(0, 0, -0.1), true)
+btn("-", 176, 402, 30, 30, orbit(0, 0, 0.1), true)
+RunService:BindToRenderStep("SGTunerView", Enum.RenderPriority.Last.Value, function()
+	if T.viewCF then
+		local focus = T.viewCF * Vector3.new(0.2, -0.55, -1.0)
+		camera.CFrame = CFrame.new(focus) * T.viewCF.Rotation * CFrame.Angles(0, view.yaw, 0) * CFrame.Angles(view.pitch, 0, 0) * CFrame.new(0, 0, view.dist)
+	end
+end)
+label(6, 436, 200, 56, 12, Color3.fromRGB(200, 200, 200)).Text = "Free view: < > ^ v turn, + - zoom.\nWhen happy, tell Claude: done"
 refresh()

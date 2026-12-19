@@ -774,7 +774,7 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	if vm.Parent ~= camera then
 		vm.Parent = camera
 	end
-	camera.CFrame = camera.CFrame * S.shake:Inverse()
+	if not TUNE.viewCF then camera.CFrame = camera.CFrame * S.shake:Inverse() end
 	local now = os.clock()
 	if S.lastLook then
 		local d = camera.CFrame:VectorToObjectSpace(S.lastLook)
@@ -859,7 +859,7 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 		end
 		W = W * CFrame.new(tp) * PIVOT * CFrame.Angles(math.rad(tr.X), math.rad(tr.Y), math.rad(tr.Z)) * PIVOT:Inverse()
 	end
-	root.CFrame = camera.CFrame * CFrame.new(OUT_POS * drawA) * bob * W * PIVOT * drawRot(drawA) * CFrame.Angles(S.sw.p.X, S.sw.p.Y, 0) * CFrame.Angles(S.rr.p.X, S.rr.p.Y, S.rr.p.Z) * PIVOT:Inverse() * CFrame.new(S.rp.p)
+	root.CFrame = (TUNE.viewCF or camera.CFrame) * CFrame.new(OUT_POS * drawA) * bob * W * PIVOT * drawRot(drawA) * CFrame.Angles(S.sw.p.X, S.sw.p.Y, 0) * CFrame.Angles(S.rr.p.X, S.rr.p.Y, S.rr.p.Z) * PIVOT:Inverse() * CFrame.new(S.rp.p)
 	motors.Gun.Transform = REST
 	motors.Pump.Transform = CFrame.new(0, 0, pose.pump)
 	local base = root.CFrame * W:Inverse()
@@ -884,9 +884,11 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	end
 	local vkNow, vkLast = S.vk.p, S.vkApplied or Vector3.zero
 	S.vkApplied = vkNow
-	camera.CFrame *= CFrame.Angles(math.rad(vkNow.X - vkLast.X), math.rad(vkNow.Y - vkLast.Y), 0)
-	S.shake = CFrame.Angles(S.cam.p.X, S.cam.p.Y, 0)
-	camera.CFrame = camera.CFrame * S.shake
+	if not TUNE.viewCF then
+		camera.CFrame *= CFrame.Angles(math.rad(vkNow.X - vkLast.X), math.rad(vkNow.Y - vkLast.Y), 0)
+		S.shake = CFrame.Angles(S.cam.p.X, S.cam.p.Y, 0)
+		camera.CFrame = camera.CFrame * S.shake
+	end
 end)
 
 local function equip(on)
