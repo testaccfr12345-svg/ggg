@@ -190,3 +190,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - Horizon - Redo Mouth/Eyes/Skin icons.
 - 2026-12-19 - Horizon - Icon options sent (eyes/mouth/skin A-C).
 - 2026-12-19 - Horizon - Icon picks: Eyes C, Mouth B, Skin B. Applied.
+- 2026-12-19 - Horizon - Redo Beard icon.
