@@ -76,3 +76,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Sound picker as artifact page https://claude.ai/artifact/LdHpFSWETsepoE3BMpH37E (one play button per option).
 - 2026-12-19 - The Hit - Artifact audio did not play on the phone either. Sending 24 single MP3 files (1A_click.mp3 ...). Single audio files work in the app.
 - 2026-12-19 - The Hit - User wants sound files named by the moment they play (e.g. shoot with empty mag). Resent with clear names.
+- 2026-12-19 - The Hit - User let me pick sounds. Picks in The Hit note.
