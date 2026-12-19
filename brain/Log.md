@@ -168,3 +168,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Silenced shot = SIG P226 (user pick). Saved.
 - 2026-12-19 - The Hit - Silenced USP approved.
 - 2026-12-19 - The Hit - Starting Mini Uzi.
+- 2026-12-19 - The Hit - User wants menu picture with character behind (after Uzi).

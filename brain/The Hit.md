@@ -128,3 +128,4 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - 2026-12-19 user picked silenced shot A (SIG P226 suppressed #828790) -> rbxassetid://108031286274628, vol 0.7. Saved.
 - 2026-12-19 user OK with silenced USP. Asked what next.
 - 2026-12-19 user: do the Mini Uzi next.
+- 2026-12-19 user asked for a PICTURE of THE HIT menu UI with the character standing behind it (menu now = plain dark bg). To do after the Uzi (relay busy).
