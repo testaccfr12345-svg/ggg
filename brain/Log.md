@@ -207,3 +207,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - Horizon - Eye options Almond/Hunter/Flick sent.
 - 2026-12-19 - Horizon - Refine Hunter eye.
 - 2026-12-19 - Horizon - Hunter eye A/B sent.
+- 2026-12-19 - Horizon - Hunter eye in matching style.

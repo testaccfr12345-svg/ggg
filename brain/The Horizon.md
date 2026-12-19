@@ -33,3 +33,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-19 eye icon options: Almond / Hunter (heavy hooded lid) / Flick (almond + outer lash). options/eye_opts2_c.png. Waiting.
 - 2026-12-19 user: Hunter eye but better.
 - 2026-12-19 hunter eye v2 sent: HunterA (heavy tapered upper lid, iris tucked under) / HunterB (+ brow crease). options/eye_opts3_c.png. Waiting.
+- 2026-12-19 user: hunter eye must MATCH the UI and the other icons (same line weight/style).
