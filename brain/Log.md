@@ -146,3 +146,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - User: lifter must open only when the shell goes in (not at reload start). Fixed: closed in in/out stages; opens at shell contact (k3-0.03..k3+0.03), snaps shut at k4.
 - 2026-12-19 - The Hit - User wants one reusable tuner UI layout for every gun. Sent picture arena/guns/tuner_layout.png; waiting for OK.
 - 2026-12-19 - The Hit - Tuner layout approved; steps S 0.1 / M 0.5 / L 1. GunTuner.client.lua replaces SGTuner (in place, not saved yet: user tuning live). Shell model redo asked, paused.
+- 2026-12-19 - The Hit - Tuner 16% smaller (user). Baked user's live values, saved place.

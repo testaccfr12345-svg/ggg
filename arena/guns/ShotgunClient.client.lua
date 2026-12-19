@@ -613,7 +613,7 @@ local SHELL_KEYS = {
 }
 local TUNE = {
 	keys = SHELL_KEYS,
-	shell = Vector3.new(0.000, 0.110, -0.060),
+	shell = Vector3.new(0.330, 0.110, -0.060),
 	push = Vector3.new(0.000, 0.030, -0.060),
 	rot = Vector3.new(26.000, 18.000, -54.000),
 	move = Vector3.new(-0.120, 0.170, 0.060),
@@ -621,8 +621,8 @@ local TUNE = {
 	insertT = 0.38,
 	goneT = 0.41,
 	freeze = nil,
-	rpos = Vector3.new(0.000, 0.000, 0.000),
-	rrot = Vector3.new(0.000, 0.000, 0.000),
+	rpos = Vector3.new(0.350, 0.200, 0.650),
+	rrot = Vector3.new(1.500, 0.500, 0.000),
 	lift = 22,
 }
 _G.SGTune = TUNE

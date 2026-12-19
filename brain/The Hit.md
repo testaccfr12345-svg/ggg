@@ -103,3 +103,4 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 
 - 2026-12-19 user APPROVED the tuner layout picture + wants step sizes S 0.1 / M 0.5 / L 1. Built arena/guns/GunTuner.client.lua (one tuner for every gun; a gun adds a DEFS entry). Shown numbers: position x10 (S = 0.01 stud), angles in degrees, times x100 (S = 0.001 s). Panel sized to screen height (no UIScale: Rustudio scales it from the centre). SAVE prints TUNESAVE json + _G.GunTuneSaved; tune_bake.py still bakes from _G.SGTune. TEMP: remove before release. Send_input mouse clicks do not reach GUI in phone Play, so I check by reading values.
 - 2026-12-19 user asked for a better shotgun shell model (looks see-through), right size. Paused when they sent the tuner OK; not started yet.
+- 2026-12-19 user: tuner UI 16% smaller -> K * 0.84. Live tuner values baked (rpos 0.35,0.2,0.65; rrot 1.5,0.5,0; shell X 0.33) and place saved.

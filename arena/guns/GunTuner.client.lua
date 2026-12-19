@@ -149,7 +149,7 @@ gui.Parent = player:WaitForChild("PlayerGui")
 
 -- everything is laid out in design units and multiplied by K (fits the screen height)
 while camera.ViewportSize.Y < 50 do task.wait() end
-local K = math.clamp((camera.ViewportSize.Y - 24) / PH, 0.6, 1.5)
+local K = math.clamp((camera.ViewportSize.Y - 24) / PH, 0.6, 1.5) * 0.84 -- user: 16% smaller
 local function corner(o, r) Instance.new("UICorner", o).CornerRadius = UDim.new(0, (r or 8) * K) end
 local function isPress(i) return i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 end
 
