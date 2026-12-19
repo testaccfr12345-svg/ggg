@@ -895,7 +895,7 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 		local push = S.rl and S.rl.stage == "shell" and (S.rlPush or 0) or 0
 		local c = S.rlHand + TUNE.shell + TUNE.push * push
 		local tt, K = TUNE.t or 0, TUNE.keys
-		if S.rl and S.rl.stage == "shell" and tt > K[2][1] then
+		if S.rl and S.rl.stage == "shell" and tt > K[2][1] and tt < K[6][1] then
 			local startC = K[2][2] + TUNE.shell
 			local inC, deepC = TUNE.inC, TUNE.deepC
 			if tt < K[3][1] then
