@@ -395,24 +395,36 @@ do
 	ui.s2, ui.s2Scale = s2, s2Scale
 	label(s2, "Customize", 46, L(48, 53), 800)
 	label(s2, "Make your survivor yours", 20, L(48, 96), 800, { TextColor3 = C.text, TextTransparency = K.mutedT })
-	local lp = new("Frame", { Name = "Tabs", Position = L(48, 128), Size = UDim2.fromOffset(240, 360), BackgroundColor3 = C.panel, BackgroundTransparency = K.panelT }, s2)
+	local lp = new("Frame", { Name = "Tabs", Position = L(48, 128), Size = UDim2.fromOffset(250, 360), BackgroundColor3 = C.panel, BackgroundTransparency = K.panelT }, s2)
 	round(lp, 14)
 	ui.left = lp
-	new("ImageLabel", { Name = "Glow", Image = ICONS.Glow, ImageColor3 = C.accent, ImageTransparency = 0.72, BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = M(570, 599), Size = UDim2.fromOffset(260, 30) }, s2)
-	local vp = new("ViewportFrame", { Name = "Preview", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = M(570, 192), Size = UDim2.fromOffset(264, 409), Ambient = Color3.fromRGB(200, 200, 200), LightColor = Color3.new(1, 1, 1) }, s2)
+	new("ImageLabel", { Name = "Glow", Image = ICONS.Glow, ImageColor3 = C.accent, ImageTransparency = 0.72, BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = M(565, 600), Size = UDim2.fromOffset(270, 30) }, s2)
+	local vp = new("ViewportFrame", { Name = "Preview", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = M(565, 170), Size = UDim2.fromOffset(280, 430), Ambient = Color3.fromRGB(200, 200, 200), LightColor = Color3.new(1, 1, 1) }, s2)
 	ui.preview = vp
 	local pv = Instance.new("ObjectValue")
 	pv.Name = "Preview"
 	pv.Value = vp
 	pv.Parent = api
-	local rp = new("Frame", { Name = "Options", Position = R(852, 128), Size = UDim2.fromOffset(380, 352), BackgroundColor3 = C.panel, BackgroundTransparency = K.panelT, ClipsDescendants = true }, s2)
+	local rp = new("Frame", { Name = "Options", Position = R(832, 128), Size = UDim2.fromOffset(400, 352), BackgroundColor3 = C.panel, BackgroundTransparency = K.panelT, ClipsDescendants = true }, s2)
 	round(rp, 14)
 	ui.right = rp
-	local bb = button(s2, L(48, 624), 140, "ghost", "Back", ICONS.Back, true)
+	local function big(b, t, i, size)
+		b.Size = UDim2.fromOffset(b.Size.X.Offset, 64)
+		t.TextSize = px(size)
+		t.Size = UDim2.fromOffset(0, 64)
+		if i then
+			i.Size = UDim2.fromOffset(22, 22)
+		end
+		b:FindFirstChildWhichIsA("Frame"):FindFirstChildWhichIsA("UIListLayout").Padding = UDim.new(0, 8)
+	end
+	local bb, bt, bi = button(s2, L(48, 616), 160, "ghost", "Back", ICONS.Back, true)
+	big(bb, bt, bi, 28)
 	ui.back = bb
-	local rb = button(s2, R(852, 624), 184, "ghost", "Randomize", ICONS.Dice, true)
+	local rb, rt, ri = button(s2, R(790, 616), 220, "ghost", "Randomize", ICONS.Dice, true)
+	big(rb, rt, ri, 28)
 	ui.random = rb
-	local db = button(s2, R(1052, 624), 180, "yellow", "Done", nil, false)
+	local db, dt = button(s2, R(1022, 616), 210, "yellow", "Done", nil, false)
+	big(db, dt, nil, 30)
 	ui.done = db
 end
 
@@ -453,12 +465,12 @@ local function buildTabs()
 	end
 	ui.tabs = {}
 	local list = partsForBody()
-	ui.left.Size = UDim2.fromOffset(240, 30 + 66 * #list)
+	ui.left.Size = UDim2.fromOffset(250, 30 + 66 * #list)
 	for i, p in ipairs(list) do
-		local b = new("TextButton", { Name = p.key, Text = "", AutoButtonColor = false, Position = L(20, 20 + (i - 1) * 66), Size = UDim2.fromOffset(200, 56), BackgroundColor3 = C.white, BackgroundTransparency = K.tileT, BorderSizePixel = 0 }, ui.left)
+		local b = new("TextButton", { Name = p.key, Text = "", AutoButtonColor = false, Position = L(20, 20 + (i - 1) * 66), Size = UDim2.fromOffset(210, 56), BackgroundColor3 = C.white, BackgroundTransparency = K.tileT, BorderSizePixel = 0 }, ui.left)
 		round(b, 12)
-		local ic = new("ImageLabel", { Image = ICONS[p.key] or "", ImageColor3 = C.text, BackgroundTransparency = 1, Position = UDim2.fromOffset(17, 16), Size = UDim2.fromOffset(24, 24) }, b)
-		local tx = label(b, p.key, 22, UDim2.fromOffset(53, 28), 140)
+		local ic = new("ImageLabel", { Image = ICONS[p.key] or "", ImageColor3 = C.text, BackgroundTransparency = 1, Position = UDim2.fromOffset(17, 15), Size = UDim2.fromOffset(26, 26) }, b)
+		local tx = label(b, p.key, 24, UDim2.fromOffset(56, 28), 145)
 		local tb = { btn = b, text = tx, icon = ic }
 		ui.tabs[p.key] = tb
 		styleTab(tb, st.tab == p.key)
@@ -484,14 +496,14 @@ local function styleSwatch(sw, on, t)
 end
 local function fillOptions(holder, p)
 	local key = p.key
-	local title = label(holder, key, 32, UDim2.fromOffset(20, 38), 200)
+	local title = label(holder, key, 34, UDim2.fromOffset(22, 38), 200)
 	title.Name = "Title"
-	local nameLabel = label(holder, p.names[st.sel[key]] or "", 20, UDim2.fromOffset(160, 43), 200, { TextXAlignment = Enum.TextXAlignment.Right, TextTransparency = K.mutedT })
+	local nameLabel = label(holder, p.names[st.sel[key]] or "", 21, UDim2.fromOffset(178, 43), 200, { TextXAlignment = Enum.TextXAlignment.Right, TextTransparency = K.mutedT })
 	nameLabel.Name = "Choice"
 	local tiles = {}
 	for i = 1, #p.names do
 		local col, row = (i - 1) % 4, math.floor((i - 1) / 4)
-		local b = new("TextButton", { Name = "Option" .. i, Text = "", AutoButtonColor = false, Position = UDim2.fromOffset(22 + col * 88, 72 + row * 88), Size = UDim2.fromOffset(72, 72), BackgroundColor3 = C.white, BackgroundTransparency = K.tileT, BorderSizePixel = 0 }, holder)
+		local b = new("TextButton", { Name = "Option" .. i, Text = "", AutoButtonColor = false, Position = UDim2.fromOffset(22 + col * 92, 72 + row * 92), Size = UDim2.fromOffset(78, 78), BackgroundColor3 = C.white, BackgroundTransparency = K.tileT, BorderSizePixel = 0 }, holder)
 		round(b, 10)
 		local s = selectFill(b, 10, 0.79)
 		if p.swatch then
@@ -518,20 +530,20 @@ local function fillOptions(holder, p)
 		end)
 	end
 	local rows = math.ceil(#p.names / 4)
-	local gridBottom = 70 + rows * 88 - 12
+	local gridBottom = 72 + rows * 92 - 14
 	if not p.colors then
 		return gridBottom + 20
 	end
-	label(holder, "Color", 22, UDim2.fromOffset(20, gridBottom + 18 + 15), 200)
+	label(holder, "Color", 24, UDim2.fromOffset(22, gridBottom + 18 + 15), 200)
 	local cy = gridBottom + 18 + 30 + 10
 	local swatches = {}
 	local ck = key .. "Color"
 	for i, color in ipairs(CONFIG.Colors[p.colors]) do
-		local sw = new("TextButton", { Name = "Color" .. i, Text = "", AutoButtonColor = false, Position = UDim2.fromOffset(20 + (i - 1) * 50, cy), Size = UDim2.fromOffset(40, 40), BackgroundColor3 = color, BackgroundTransparency = 0, BorderSizePixel = 0 }, holder)
-		round(sw, 20)
+		local sw = new("TextButton", { Name = "Color" .. i, Text = "", AutoButtonColor = false, Position = UDim2.fromOffset(22 + (i - 1) * 52, cy), Size = UDim2.fromOffset(42, 42), BackgroundColor3 = color, BackgroundTransparency = 0, BorderSizePixel = 0 }, holder)
+		round(sw, 21)
 		stroke(sw, C.white, 0.88, 1)
-		local ringFrame = new("Frame", { Name = "Ring", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(46, 46), BackgroundTransparency = 1 }, sw)
-		round(ringFrame, 23)
+		local ringFrame = new("Frame", { Name = "Ring", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(48, 48), BackgroundTransparency = 1 }, sw)
+		round(ringFrame, 24)
 		local ring = stroke(ringFrame, C.text, 1, 2)
 		local s = { ring = ring }
 		swatches[i] = s
@@ -548,7 +560,7 @@ local function fillOptions(holder, p)
 			return st.sel[ck] == i
 		end)
 	end
-	return cy + 40 + 20
+	return cy + 42 + 22
 end
 
 buildOptions = function(animate)
@@ -561,7 +573,7 @@ buildOptions = function(animate)
 		if old then
 			old:Destroy()
 		end
-		ui.right.Size = UDim2.fromOffset(380, h)
+		ui.right.Size = UDim2.fromOffset(400, h)
 		return
 	end
 	fade(holder, 0, 0)
@@ -570,7 +582,7 @@ buildOptions = function(animate)
 			old:Destroy()
 		end)
 	end
-	tween(ui.right, K.resize, { Size = UDim2.fromOffset(380, h) }, K.quint, K.out)
+	tween(ui.right, K.resize, { Size = UDim2.fromOffset(400, h) }, K.quint, K.out)
 	fade(holder, 1, K.contentIn, K.quad, K.out)
 end
 
