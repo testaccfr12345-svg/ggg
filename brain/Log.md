@@ -52,3 +52,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Tap animation options GIF: A ring pulse / B flash / C ripple (arena/ui_tap_options.gif).
 - 2026-12-19 - All - User wants animation previews as interactive HTML.
 - 2026-12-19 - The Hit - Tap anims A/B/C rejected; want simple + good. Made D/E/F/G (HTML, hold to see).
+- 2026-12-19 - The Hit - Icons pure white (were off-white 92%). Saved.

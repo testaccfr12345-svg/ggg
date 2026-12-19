@@ -36,6 +36,7 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - Now: plain black circles with white stroke, text FIRE / R (pistol), Sprint + Crouch buttons, ammo text bottom-right.
 
 ## Open
+- 2026-12-19 user: icons must be PURE WHITE (they looked grey). Done + saved: icons white, 0 transparency; red when ON.
 - 2026-12-19 user: buttons need a PRESS (tap) animation, separate from the ON state, and still no shrinking. Options A ring pulse / B flash / C ripple REJECTED ("ass"). User wants simple and good. Round 2: D hold fill / E icon pop / F rim glow / G press dark.
 - 2026-12-19 user: Fire button too BIG and its icon too small; redo every button size + icon size so each looks right. -> Fire 74, Jump 64, Run 56, Crouch 56, Reload 52; ICON_K Fire .42, Run/Crouch .42, Jump .36, Reload .38.
 - (old) icon px = button size x ICON_K (Run/Crouch 0.36, Jump 0.31, Reload 0.32, Fire 0.32); labels Fire 10, Jump 9, others 8.

@@ -10,7 +10,6 @@ local W = Color3.fromRGB(233, 230, 225)
 local RED = Color3.fromRGB(216, 69, 42)
 local GREY = Color3.fromRGB(143, 138, 131)
 local FILL = Color3.fromRGB(28, 32, 28)
-local INK = Color3.fromRGB(222, 226, 212)
 local ICONS = {
 	Run = "rbxassetid://83186946157480",
 	Crouch = "rbxassetid://96556375173182",
@@ -237,8 +236,8 @@ local function makeButton(name)
 		LayoutOrder = 1,
 		BackgroundTransparency = 1,
 		Image = ICONS[name],
-		ImageColor3 = fire and Color3.new(1, 1, 1) or INK,
-		ImageTransparency = fire and 0 or 0.08,
+		ImageColor3 = Color3.new(1, 1, 1),
+		ImageTransparency = 0,
 		ScaleType = Enum.ScaleType.Fit,
 	})
 	local r = ICON_RECT[name]
@@ -266,8 +265,8 @@ local function activeLook(t, on)
 	t.stroke.Color = on and RED or Color3.new(1, 1, 1)
 	t.stroke.Thickness = on and 1.5 or 1
 	t.stroke.Transparency = on and 0 or 0.4
-	t.icon.ImageColor3 = on and RED or INK
-	t.icon.ImageTransparency = on and 0 or 0.08
+	t.icon.ImageColor3 = on and RED or Color3.new(1, 1, 1)
+	t.icon.ImageTransparency = 0
 	t.paint(on and RED or Color3.new(1, 1, 1), 0)
 end
 
