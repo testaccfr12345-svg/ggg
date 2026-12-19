@@ -81,3 +81,6 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Gun sounds installed, 9/9 load, saved.
 - 2026-12-19 - The Hit - Shells: thrown then vanish off screen, no ground.
 - 2026-12-19 - The Hit - Shells vanish off screen. Tested + saved.
+- 2026-12-19 - The Hit - Dropped mag collides with the player -> collision groups fix.
+- 2026-12-19 - The Hit - Test: 500 spare ammo both guns (revert before release).
+- 2026-12-19 - The Hit - Mag no longer pushes player (collision groups). 500 ammo test. Saved.

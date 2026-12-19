@@ -13,7 +13,7 @@ local remote = ReplicatedStorage:WaitForChild("GunRemote")
 local CFG = {
 	RPM = 600,
 	Mag = 30,
-	Reserve = 90,
+	Reserve = 500,
 	Spread = 0.6,
 	SpreadPerShot = 0.35,
 	SpreadMax = 3.5,
@@ -237,6 +237,9 @@ local function dropMag()
 	m.Massless = false
 	m.LocalTransparencyModifier = 0
 	m.CFrame = magVis.CFrame
+	pcall(function()
+		m.CollisionGroup = "GunDebris"
+	end)
 	m.Parent = workspace
 	landSound(m, SFX.MagFloor, 0.7)
 	local fwd = camera.CFrame.LookVector

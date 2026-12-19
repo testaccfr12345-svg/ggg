@@ -1,5 +1,35 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local PhysicsService = game:GetService("PhysicsService")
+pcall(function()
+	PhysicsService:RegisterCollisionGroup("Players")
+end)
+pcall(function()
+	PhysicsService:RegisterCollisionGroup("GunDebris")
+end)
+PhysicsService:CollisionGroupSetCollidable("Players", "GunDebris", false)
+PhysicsService:CollisionGroupSetCollidable("GunDebris", "GunDebris", false)
+local function groupPart(d)
+	if d:IsA("BasePart") then
+		d.CollisionGroup = "Players"
+	end
+end
+local function groupChar(char)
+	for _, d in ipairs(char:GetDescendants()) do
+		groupPart(d)
+	end
+	char.DescendantAdded:Connect(groupPart)
+end
+local function hookPlayer(p)
+	p.CharacterAdded:Connect(groupChar)
+	if p.Character then
+		groupChar(p.Character)
+	end
+end
+Players.PlayerAdded:Connect(hookPlayer)
+for _, p in ipairs(Players:GetPlayers()) do
+	hookPlayer(p)
+end
 local Guns = require(ReplicatedStorage:WaitForChild("GunConfig"))
 local remote = ReplicatedStorage:FindFirstChild("GunRemote")
 if not remote then

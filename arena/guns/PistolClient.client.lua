@@ -305,6 +305,9 @@ local function dropMag(at, dir)
 	m.CanTouch = true
 	m.LocalTransparencyModifier = 0
 	m.CFrame = at
+	pcall(function()
+		m.CollisionGroup = "GunDebris"
+	end)
 	m.Parent = workspace
 	landSound(m, SFX.MagFloor, 0.6)
 	m.AssemblyLinearVelocity = dir and dir.Unit * 4 or camera.CFrame.UpVector * -2
