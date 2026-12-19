@@ -94,4 +94,5 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - 2026-12-19 user rejected shotgun reload v5 ("trash"). Wants free ready-made pump shotgun animations found online (Roblox toolbox or anywhere).
 - 2026-12-19 free shotgun animation search (Roblox toolbox ~100 results + web): (1) 8562942156 'Remington 870 animations' = KeyframeSequences for a 3rd-person R6 body, not first person; (2) 15379678904 'Old-School shotgun viewmodel' = Quake style, gun centered, one arm, shell insert KS; (3) 586005833 TurboFusion Remington 870 (128 likes, Phantom Forces style, block arms, code tweens, 3 moves per shell) - kit itself broken on today's Roblox, motion can be ported. Nothing else usable. Test items removed, place not saved.
 - 2026-12-19 user REJECTED TurboFusion reload ("hell nah"). Removed completely. Keep OUR shotgun reload (v5) and improve it step by step: user tells what to change.
+- 2026-12-19 user: fix shotgun hand clipping + add an in-game TUNER for the shotgun reload (hand positions, reload timing, where the shell goes) so the user can adjust it themselves.
 

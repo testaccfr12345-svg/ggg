@@ -119,3 +119,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - User just wants to see the TF animation, not polish. Installed TF 870 test (unsaved) for them to Play.
 - 2026-12-19 - The Hit - TF preview: reload button hidden (no GunName attr); now auto-plays reload on loop.
 - 2026-12-19 - The Hit - TurboFusion removed. Keep our shotgun; user will say what to improve.
+- 2026-12-19 - The Hit - Build shotgun reload tuner (hand keys, timing, shell spot) + fix hand clipping.
