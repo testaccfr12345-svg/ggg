@@ -378,7 +378,7 @@ do
 		local cs = stroke(card, C.text, K.lineT, 2)
 		local cf = selectFill(card, 16, 0.79)
 		new("ImageLabel", { Name = "Avatar", Image = CONFIG.BodyImages[body], BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 28), Size = UDim2.fromOffset(230, 330), ScaleType = Enum.ScaleType.Fit }, card)
-		label(card, body, 34, UDim2.new(0, 0, 0, 404), 330, { TextXAlignment = Enum.TextXAlignment.Center })
+		label(card, body, 34, UDim2.new(0, 0, 0, 420), 330, { TextXAlignment = Enum.TextXAlignment.Center })
 		ui.cards[body] = { card = card, stroke = cs, fill = cf, x = x + 2 }
 	end
 	local nb, nt, ni = button(s1, R(1072, 624), 160, "yellow", "Next", ICONS.Next, false)
