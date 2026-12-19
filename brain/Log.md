@@ -150,3 +150,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - New real-size shell model + fixed red shell showing through gun on insert. Next (user said last): tuner for idle viewmodel hold without animation.
 - 2026-12-19 - The Hit - Tuner HOLD tab added (gun on screen + left hand idle), place saved.
 - 2026-12-19 - The Hit - Fixed shell flashing inside the gun at the end of each shell loop. Saved.
+- 2026-12-19 - The Hit - Shell hidden while hand drops (grabbed off screen); reload slower (0.85) + smooth spline. Saved.

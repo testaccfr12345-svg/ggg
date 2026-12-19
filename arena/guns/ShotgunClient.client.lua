@@ -617,7 +617,7 @@ local TUNE = {
 	push = Vector3.new(0.000, 0.030, -0.060),
 	rot = Vector3.new(26.000, 18.000, -54.000),
 	move = Vector3.new(-0.120, 0.170, 0.060),
-	speed = 1,
+	speed = 0.85,
 	insertT = 0.38,
 	goneT = 0.41,
 	freeze = nil,
@@ -639,16 +639,33 @@ TUNE.start = function()
 	end
 end
 
-local IN_T, OUT_T = 0.34, 0.34
+local IN_T, OUT_T = 0.4, 0.4
 local function cubic(u)
 	u = math.clamp(u, 0, 1)
 	return u < 0.5 and 4 * u * u * u or 1 - (-2 * u + 2) ^ 3 / 2
+end
+-- smooth spline through the keys (no stop at every key); holds where two keys are at the same spot
+local function keyTangent(keys, i)
+	local n = #keys
+	local p = keys[i][2]
+	local prev = keys[i > 1 and i - 1 or n - 1]
+	local nxt = keys[i < n and i + 1 or 2]
+	local tp = i > 1 and prev[1] or prev[1] - keys[n][1]
+	local tn = i < n and nxt[1] or nxt[1] + keys[n][1]
+	if (nxt[2] - p).Magnitude < 0.03 or (p - prev[2]).Magnitude < 0.03 then
+		return Vector3.zero
+	end
+	return (nxt[2] - prev[2]) / math.max(0.01, tn - tp) * 0.8
 end
 local function keyPath(keys, t)
 	for i = 1, #keys - 1 do
 		local a, b = keys[i], keys[i + 1]
 		if t <= b[1] or i == #keys - 1 then
-			return a[2]:Lerp(b[2], cubic((t - a[1]) / (b[1] - a[1])))
+			local dt = b[1] - a[1]
+			local u = math.clamp((t - a[1]) / dt, 0, 1)
+			local u2, u3 = u * u, u * u * u
+			local m0, m1 = keyTangent(keys, i) * dt, keyTangent(keys, i + 1) * dt
+			return a[2] * (2 * u3 - 3 * u2 + 1) + m0 * (u3 - 2 * u2 + u) + b[2] * (-2 * u3 + 3 * u2) + m1 * (u3 - u2)
 		end
 	end
 	return keys[#keys][2]
@@ -709,7 +726,7 @@ local function animStep(now)
 			TUNE.keys[#TUNE.keys][2] = TUNE.keys[1][2]
 			TUNE.t = t
 			S.rlHand = keyPath(TUNE.keys, t)
-			S.rlShow = t < TUNE.goneT or t > TUNE.keys[6][1] + 0.04
+			S.rlShow = t < TUNE.goneT
 			S.rlPush = math.clamp((t - TUNE.keys[3][1]) / math.max(0.01, TUNE.keys[4][1] - TUNE.keys[3][1]), 0, 1)
 			local k3, k4 = TUNE.keys[3][1], TUNE.keys[4][1]
 			local open = t < k3 - 0.03 and 0 or t < k3 + 0.03 and (t - (k3 - 0.03)) / 0.06 or t < k4 and 1 or 1 - (t - k4) / 0.04
