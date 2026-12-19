@@ -64,3 +64,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - All - User upset at slow small changes. Rule: patch one line in place, 20s timeouts, fail fast.
 - 2026-12-19 - All - Relay hangs because Safari pauses the Rustudio tab when the user switches apps. Tab must stay in front.
 - 2026-12-19 - The Hit - Crouch move up patched in place (one line) + saved in ~10s.
+- 2026-12-19 - The Hit - User: next = gun extras (spread etc.). Listing options.
