@@ -14,7 +14,13 @@ local CFG = {
 	RPM = 600,
 	Mag = 30,
 	Reserve = 90,
-	Spread = 1.4,
+	Spread = 0.6,
+	SpreadPerShot = 0.35,
+	SpreadMax = 3.5,
+	SpreadMove = 1.4,
+	SpreadAir = 3,
+	SpreadRecover = 5,
+	DryClick = "rbxasset://sounds/clickfast.wav",
 	Range = 1000,
 	Fov = 80,
 	Skin = Color3.fromRGB(234, 184, 146),
@@ -126,6 +132,89 @@ for name, d in pairs(CFG.Sounds) do
 	s.Parent = SoundService
 	sounds[name] = s
 end
+S.bloom, S.clickAt = 0, 0
+local dry = Instance.new("Sound")
+dry.SoundId = CFG.DryClick
+dry.Volume = 0.6
+dry.Parent = SoundService
+local function dryClick()
+	if os.clock() - S.clickAt < 0.25 then return end
+	S.clickAt = os.clock()
+	dry.PlaybackSpeed = 0.95 + math.random() * 0.1
+	dry.TimePosition = 0
+	dry:Play()
+end
+
+local casings = {}
+local function eject(at, right, up, back)
+	local c = Instance.new("Part")
+	c.Name = "Casing"
+	c.Size = Vector3.new(0.03, 0.03, 0.1)
+	c.Color = Color3.fromRGB(196, 158, 72)
+	c.Material = Enum.Material.Metal
+	c.CanCollide = true
+	c.CanQuery = false
+	c.CanTouch = false
+	c.CastShadow = false
+	c.Massless = true
+	c.CFrame = CFrame.lookAt(at, at + right) * CFrame.Angles(0, math.rad(90), 0)
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	local base = root and root.AssemblyLinearVelocity or Vector3.zero
+	c.AssemblyLinearVelocity = base + right * (5 + math.random() * 2) + up * (3 + math.random() * 1.5) + back * (0.8 + math.random())
+	c.AssemblyAngularVelocity = Vector3.new(math.random(-30, 30), math.random(-30, 30), math.random(-30, 30))
+	c.Parent = workspace
+	table.insert(casings, c)
+	if #casings > 25 then
+		local old = table.remove(casings, 1)
+		if old then old:Destroy() end
+	end
+	task.delay(2.5, function()
+		if c.Parent then
+			TweenService:Create(c, TweenInfo.new(0.5), { Transparency = 1 }):Play()
+			task.delay(0.55, function()
+				local i = table.find(casings, c)
+				if i then table.remove(casings, i) end
+				c:Destroy()
+			end)
+		end
+	end)
+end
+
+local magVis = motors.Mag.Part1
+local function setMagHidden(hidden)
+	if magVis then
+		magVis.LocalTransparencyModifier = hidden and 1 or 0
+		for _, d in ipairs(magVis:GetDescendants()) do
+			if d:IsA("BasePart") then d.LocalTransparencyModifier = hidden and 1 or 0 end
+		end
+	end
+end
+local function dropMag()
+	if not magVis then return end
+	local m = magVis:Clone()
+	for _, d in ipairs(m:GetDescendants()) do
+		if d:IsA("JointInstance") or d:IsA("Constraint") or d:IsA("Attachment") then d:Destroy() end
+	end
+	m.Anchored = false
+	m.CanCollide = true
+	m.CanQuery = false
+	m.CanTouch = false
+	m.Massless = false
+	m.LocalTransparencyModifier = 0
+	m.CFrame = magVis.CFrame
+	m.Parent = workspace
+	local fwd = camera.CFrame.LookVector
+	m.AssemblyLinearVelocity = Vector3.new(fwd.X, 0, fwd.Z) * 1.2 + Vector3.new(0, -3, 0)
+	m.AssemblyAngularVelocity = camera.CFrame.RightVector * -2
+	setMagHidden(true)
+	task.delay(5, function()
+		if m.Parent then
+			TweenService:Create(m, TweenInfo.new(0.8, Enum.EasingStyle.Sine), { Transparency = 1 }):Play()
+			task.delay(0.85, function() m:Destroy() end)
+		end
+	end)
+end
+
 local function play(name, pitch)
 	local s = sounds[name]
 	if not s then return end
@@ -248,6 +337,7 @@ local function reload()
 	S.firing = false
 	S.reloadStart = os.clock()
 	S.played = {}
+	S.magHidden = nil
 	refreshAmmo()
 end
 
@@ -406,7 +496,11 @@ local function shoot()
 	refreshAmmo()
 	local char = player.Character
 	params.FilterDescendantsInstances = { char, vm }
-	local spread = math.rad(CFG.Spread)
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	local moving = hum and hum.MoveDirection.Magnitude > 0.1
+	local air = hum and hum.FloorMaterial == Enum.Material.Air
+	local spread = math.rad(CFG.Spread + S.bloom + (moving and CFG.SpreadMove or 0) + (air and CFG.SpreadAir or 0))
+	S.bloom = math.min(S.bloom + CFG.SpreadPerShot, CFG.SpreadMax)
 	local cf = camera.CFrame * CFrame.Angles((math.random() - 0.5) * spread, (math.random() - 0.5) * spread, 0)
 	local dir = cf.LookVector * CFG.Range
 	local hit = workspace:Raycast(cf.Position, dir, params)
@@ -424,6 +518,9 @@ local function shoot()
 	play("Shot", 0.96 + math.random() * 0.08)
 	muzzleFlash()
 	puff:Emit(2)
+	local bolt = handle:FindFirstChild("Bolt")
+	local gcf = handle.CFrame
+	eject(bolt and bolt.WorldPosition or gcf.Position, gcf.RightVector, gcf.UpVector, gcf.LookVector * -1)
 	S.burst = (os.clock() - S.lastBurst < 0.16) and math.min(S.burst + 1, 12) or 0
 	S.lastBurst = os.clock()
 	local first = S.burst == 0 and 1.25 or 1
@@ -486,6 +583,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	end
 	camera.CFrame = camera.CFrame * S.shake:Inverse()
 	local now = os.clock()
+	S.bloom = math.max(0, S.bloom - CFG.SpreadRecover * dt)
 	if S.lastLook then
 		local d = camera.CFrame:VectorToObjectSpace(S.lastLook)
 		S.sw.p += Vector3.new(d.Y * 0.15, -d.X * 0.15, 0)
@@ -494,6 +592,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	if (S.firing or S.tap) and S.equipped and not drawing() and not S.reloading and S.ammo > 0 and now - S.lastShot >= 60 / CFG.RPM then
 		shoot()
 	elseif S.firing and S.ammo <= 0 and not S.reloading and now - S.lastShot > 0.2 then
+		if S.tap and S.equipped and not drawing() then dryClick() end
 		reload()
 	end
 	S.tap = false
@@ -544,9 +643,15 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 						table.insert(S.th, { os.clock(), 0.05, Vector3.new(-0.006, 0.012, 0.004), Vector3.new(1.3, (math.random() - 0.5) * 0.6, (math.random() - 0.5) * 0.8) })
 					elseif m.name == "MagOut" then
 						table.insert(S.th, { os.clock(), 0.04, Vector3.new(0, -0.006, 0), Vector3.new(-0.6, 0, (math.random() - 0.5) * 0.5) })
+						dropMag()
 					end
 				end
 			end
+		end
+		if S.magHidden == nil and t >= RELOAD.magOut then S.magHidden = true end
+		if S.magHidden and t >= 0.85 then
+			S.magHidden = false
+			setMagHidden(false)
 		end
 		if t >= RELOAD.length then
 			S.reloading = false
@@ -605,6 +710,8 @@ local function equip(on)
 	if not on then
 		S.firing = false
 		S.reloading = false
+		S.magHidden = nil
+		setMagHidden(false)
 		for _, m in pairs(motors) do m.Transform = REST end
 		S.wsm = nil
 		table.clear(S.th)

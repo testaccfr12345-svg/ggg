@@ -73,6 +73,66 @@ for _, p in ipairs(gun:GetDescendants()) do
 	end
 end
 local magPart = gun:FindFirstChild("Magazine", true)
+local slidePart
+for _, p in ipairs(parts) do
+	if group[p] == "slide" and (not slidePart or p.Size.Magnitude > slidePart.Size.Magnitude) then
+		slidePart = p
+	end
+end
+
+local dry = Instance.new("Sound")
+dry.SoundId = "rbxasset://sounds/clickfast.wav"
+dry.Volume = 0.6
+dry.Parent = SoundService
+local clickAt = 0
+local function dryClick()
+	if os.clock() - clickAt < 0.25 then
+		return
+	end
+	clickAt = os.clock()
+	dry.PlaybackSpeed = 1.05 + math.random() * 0.1
+	dry.TimePosition = 0
+	dry:Play()
+end
+
+local casings = {}
+local function eject(at, right, up, back)
+	local c = Instance.new("Part")
+	c.Name = "Casing"
+	c.Size = Vector3.new(0.025, 0.025, 0.07)
+	c.Color = Color3.fromRGB(196, 158, 72)
+	c.Material = Enum.Material.Metal
+	c.CanCollide = true
+	c.CanQuery = false
+	c.CanTouch = false
+	c.CastShadow = false
+	c.Massless = true
+	c.CFrame = CFrame.lookAt(at, at + right) * CFrame.Angles(0, math.rad(90), 0)
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	local base = root and root.AssemblyLinearVelocity or Vector3.zero
+	c.AssemblyLinearVelocity = base + right * (4 + math.random() * 2) + up * (3 + math.random() * 1.5) + back * (0.5 + math.random())
+	c.AssemblyAngularVelocity = Vector3.new(math.random(-30, 30), math.random(-30, 30), math.random(-30, 30))
+	c.Parent = workspace
+	table.insert(casings, c)
+	if #casings > 25 then
+		local old = table.remove(casings, 1)
+		if old then
+			old:Destroy()
+		end
+	end
+	task.delay(2.5, function()
+		if c.Parent then
+			TweenService:Create(c, TweenInfo.new(0.5), { Transparency = 1 }):Play()
+			task.delay(0.55, function()
+				local i = table.find(casings, c)
+				if i then
+					table.remove(casings, i)
+				end
+				c:Destroy()
+			end)
+		end
+	end)
+end
 
 local muzzleAtt = Instance.new("Attachment")
 local muzzlePart = Instance.new("Part")
@@ -417,6 +477,10 @@ local function shoot()
 	flash:Emit(1)
 	glow:Emit(1)
 	smoke:Emit(2)
+	if slidePart then
+		local cam = camera.CFrame
+		eject(slidePart.Position + cam.RightVector * 0.03 + cam.UpVector * 0.02, cam.RightVector, cam.UpVector, -cam.LookVector)
+	end
 	light.Brightness = 3
 	local c = shotSound:Clone()
 	c.PlaybackSpeed = FX.Shot[3] * (0.96 + math.random() * 0.08)
@@ -443,8 +507,11 @@ local function trigger()
 	end
 	if S.ammo > 0 then
 		shoot()
-	elseif S.reserve > 0 then
-		reload()
+	else
+		dryClick()
+		if S.reserve > 0 then
+			reload()
+		end
 	end
 end
 
