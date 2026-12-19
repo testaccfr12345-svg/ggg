@@ -122,3 +122,4 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - 2026-12-19 kit check (LoadAsset 4561104325, not saved): no silenced pistol in the kit, but ATTACHMENTS.SUPPRESSORS has 14 cans. Pistol fits: SIG SRD (mesh 3776341167) and SR-1MP 9x21 (mesh 3866600446). Preview on our USP (scale 0.9, at the Muzzle part): arena/guns/silencer_options.png. Both kept in RS.Suppressors (place not saved yet). Kit removed. Waiting for pick + how it works (always on / separate gun / toggle).
 - 2026-12-19 user asked my pick for silencer. I suggested A SIG SRD + on/off button on the USP. Waiting for OK.
 - 2026-12-19 user DECISION: silencer = A slim SIG SRD. NO on/off button: the pistol is FOUND either with a silencer or without (separate silenced USP item).
+- 2026-12-19 user: build the silenced USP (slim SIG SRD), must be positioned right, no bugs, recheck.
