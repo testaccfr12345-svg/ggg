@@ -12,7 +12,7 @@ end
 table.insert(PAGES, { title = "SHELL IN HAND", rows = { { "X", "v", "shell", "X" }, { "Y", "v", "shell", "Y" }, { "Z", "v", "shell", "Z" }, { "PUSH X", "v", "push", "X" }, { "PUSH Y", "v", "push", "Y" }, { "PUSH Z", "v", "push", "Z" } } })
 table.insert(PAGES, { title = "GUN POSE", rows = { { "TILT X", "a", "rot", "X" }, { "TILT Y", "a", "rot", "Y" }, { "TILT Z", "a", "rot", "Z" }, { "MOVE X", "v", "move", "X" }, { "MOVE Y", "v", "move", "Y" }, { "MOVE Z", "v", "move", "Z" } } })
 table.insert(PAGES, { title = "RIGHT ARM", rows = { { "X", "v", "rpos", "X" }, { "Y", "v", "rpos", "Y" }, { "Z", "v", "rpos", "Z" }, { "TILT X", "a", "rrot", "X" }, { "TILT Y", "a", "rrot", "Y" }, { "TILT Z", "a", "rrot", "Z" } } })
-table.insert(PAGES, { title = "PORT FLAP", rows = { { "OPEN DEG", "n", "lift" } } })
+
 table.insert(PAGES, { title = "TIMING", rows = { { "SPEED", "n", "speed" }, { "SHELL IN", "n", "insertT" }, { "SHELL HIDE", "n", "goneT" }, { "LOOP END", "keyt", 7 } } })
 
 local sel, fine, t = 1, false, 0.3

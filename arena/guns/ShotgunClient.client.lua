@@ -294,25 +294,6 @@ do
 		end
 	end
 end
-local FLAP_LEN = 0.18
-local SLOPE = CFrame.Angles(math.rad(3), 0, 0)
-local FLAP_HINGE = CFrame.new(0.006, 0.061, -0.34) * SLOPE
-local function plate(name, size, color)
-	local p = Instance.new("Part")
-	p.Name = name
-	p.Size = size
-	p.Color = color
-	p.Material = Enum.Material.SmoothPlastic
-	p.Anchored = true
-	p.CanCollide = false
-	p.CanQuery = false
-	p.CanTouch = false
-	p.CastShadow = false
-	p.Parent = vm
-	return p
-end
-local flap = plate("Lifter", Vector3.new(0.068, 0.008, FLAP_LEN), Color3.fromRGB(44, 43, 44))
-flap.Material = Enum.Material.Metal
 local pose = { cf = table.create(NT), pump = 0, vis = false }
 local function sample(name, t)
 	local c = CLIP[name]
@@ -897,10 +878,6 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	x = (x - dir * x:Dot(dir)).Unit
 	lArm.CFrame = CFrame.fromMatrix(endW - dir * (L_HALF - 0.07), x, dir)
 	rArm.CFrame = gunW * RIGHT_C0 * RSHIFT * CFrame.new(TUNE.rpos) * CFrame.Angles(math.rad(TUNE.rrot.X), math.rad(TUNE.rrot.Y), math.rad(TUNE.rrot.Z))
-	local lo = S.rlHand and S.lift or 0
-	S.liftA = (S.liftA or 0) + (lo - (S.liftA or 0)) * math.min(1, dt * 25)
-	flap.CFrame = gunW * FLAP_HINGE * CFrame.Angles(math.rad(TUNE.lift * S.liftA), 0, 0) * CFrame.new(0, 0, -FLAP_LEN / 2)
-	flap.Transparency = S.liftA > 0.02 and 0 or 1
 	local shellP, headP = pieces[4], pieces[5]
 	if S.rlHand and S.rlShow then
 		local push = S.rl and S.rl.stage == "shell" and (S.rlPush or 0) or 0
