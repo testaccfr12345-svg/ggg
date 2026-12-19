@@ -25,3 +25,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-19 user picked the BUSHY filled beard icon (caveman style). Applied: icons/Avatar_Beard.png + icons.js + Avatar4.html. Final set: Skin B, Hair v3, Beard Bushy, Eyebrows v3, Eyes C, Mouth B, Dice v3.
 - 2026-12-19 user: Hair icon needs to be better.
 - 2026-12-19 hair icon options sent: Mop (caveman, shaggy ends), Spiky (messy top), Long (face outline + long hair). options/hair_opts_c.png. Waiting.
+- 2026-12-19 user: hair icon must look like the caveman's hair in the loading screen image (wild, big, shaggy, to the shoulders).
