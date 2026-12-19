@@ -363,6 +363,7 @@ local function holsterDone()
 		player:SetAttribute("Holding", nil)
 	end
 end
+local PUMP_DELAY = 0.4
 local function pumping()
 	return os.clock() - S.pumpAt < CLIP.Pump.len
 end
@@ -531,7 +532,7 @@ end
 local function shoot()
 	S.ammo -= 1
 	S.lastShot = os.clock()
-	S.pumpAt = os.clock()
+	S.pumpAt = os.clock() + PUMP_DELAY -- let the shot ring out before racking
 	S.pumpEv = {}
 	S.spent = true
 	refreshAmmo()
@@ -785,7 +786,10 @@ local function animStep(now)
 	S.rlHand = nil
 	S.rlMode = nil
 	local pu = now - S.pumpAt
-	if pu < CLIP.Pump.len then
+	if pu < 0 then
+		S.armW = 0
+		sample("Pump", 0)
+	elseif pu < CLIP.Pump.len then
 		local f = pu * FPS
 		local ev = S.pumpEv
 		if f >= PUMP_EV.back and not ev.b then
