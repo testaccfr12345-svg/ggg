@@ -31,3 +31,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-19 user: hair icon = the earlier CAVEMAN one (options/Avatar_Hair_Caveman). Applied to icons/Avatar_Hair.png + icons.js + Avatar4.html. Final set: Skin B, Hair Caveman, Beard Bushy, Eyebrows v3, Eyes C, Mouth B, Dice v3.
 - 2026-12-19 user: Eyes icon better: more like a HUNTER / ALMOND eye.
 - 2026-12-19 eye icon options: Almond / Hunter (heavy hooded lid) / Flick (almond + outer lash). options/eye_opts2_c.png. Waiting.
+- 2026-12-19 user: Hunter eye but better.
