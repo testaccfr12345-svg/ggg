@@ -213,3 +213,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - Horizon - Eyebrow options sent.
 - 2026-12-19 - Horizon - Brows too thick.
 - 2026-12-19 - Horizon - Brows: more gap.
+- 2026-12-19 - Horizon - Brows Straight; full icon set shown.
