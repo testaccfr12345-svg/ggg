@@ -108,3 +108,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - User rejected new sleeve/glove arm look (not asked for). Asking which arms to use.
 - 2026-12-19 - The Hit - Shotgun uses our block arms, driven by the Blender animation.
 - 2026-12-19 - The Hit - After the power cut the Rustudio relay token changed; need the new URL + token from the Connect tab.
+- 2026-12-19 - The Hit - Shotgun arm hold should match the AKM arm angles.
