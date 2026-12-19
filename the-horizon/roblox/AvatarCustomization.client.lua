@@ -363,13 +363,13 @@ do
 	label(s1, "Select your character", 46, L(48, 53), 800)
 	local names = { "Man", "Woman" }
 	for i, body in ipairs(names) do
-		local x = i == 1 and 300 or 680
+		local x = i == 1 and 288 or 658
 		local card = new("TextButton", {
 			Name = body,
 			Text = "",
 			AutoButtonColor = false,
-			Position = M(x + 2, 130),
-			Size = UDim2.fromOffset(296, 416),
+			Position = M(x + 2, 115),
+			Size = UDim2.fromOffset(330, 460),
 			BackgroundColor3 = C.panel,
 			BackgroundTransparency = K.panelT,
 			BorderSizePixel = 0,
@@ -377,14 +377,9 @@ do
 		round(card, 16)
 		local cs = stroke(card, C.text, K.lineT, 2)
 		local cf = selectFill(card, 16, 0.79)
-		new("ImageLabel", { Name = "Avatar", Image = CONFIG.BodyImages[body], BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 26), Size = UDim2.fromOffset(210, 300), ScaleType = Enum.ScaleType.Fit }, card)
-		label(card, body, 34, UDim2.new(0, 0, 0, 357), 296, { TextXAlignment = Enum.TextXAlignment.Center })
-		local tick = new("Frame", { Name = "Tick", Position = UDim2.fromOffset(248, 12), Size = UDim2.fromOffset(36, 36), BackgroundColor3 = C.accent, BackgroundTransparency = 0 }, card)
-		round(tick, 18)
-		local tickImg = new("ImageLabel", { Image = ICONS.Check, ImageColor3 = C.dark, BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(20, 20) }, tick)
-		setBase(tick, "BackgroundTransparency", 1)
-		setBase(tickImg, "ImageTransparency", 1)
-		ui.cards[body] = { card = card, stroke = cs, fill = cf, tick = tick, tickImg = tickImg, x = x + 2 }
+		new("ImageLabel", { Name = "Avatar", Image = CONFIG.BodyImages[body], BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 28), Size = UDim2.fromOffset(230, 330), ScaleType = Enum.ScaleType.Fit }, card)
+		label(card, body, 34, UDim2.new(0, 0, 0, 404), 330, { TextXAlignment = Enum.TextXAlignment.Center })
+		ui.cards[body] = { card = card, stroke = cs, fill = cf, x = x + 2 }
 	end
 	local nb, nt, ni = button(s1, R(1072, 624), 160, "yellow", "Next", ICONS.Next, false)
 	ui.next, ui.nextText, ui.nextIcon = nb, nt, ni
@@ -428,9 +423,7 @@ local function setCards(t)
 	for body, c in pairs(ui.cards) do
 		local on = st.body == body
 		setBase(c.fill, "BackgroundTransparency", on and 0 or 1, t)
-		setBase(c.tick, "BackgroundTransparency", on and 0 or 1, t)
-		setBase(c.tickImg, "ImageTransparency", on and 0 or 1, t)
-		local goal = M(c.x, on and 124 or 130)
+		local goal = M(c.x, on and 109 or 115)
 		if t and t > 0 then
 			tween(c.card, K.lift, { Position = goal }, K.quint, K.out)
 		else

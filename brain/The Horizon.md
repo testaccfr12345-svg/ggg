@@ -49,3 +49,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-19 user (avatar UI on phone): screen not good; title text sits on the Roblox chat/topbar buttons -> move everything down below the topbar; check with screenshots.
 - 2026-12-19 avatar UI fix: gui ScreenInsets CoreUISafeInsets (was DeviceSafeInsets with IgnoreGuiInset -> title sat on the Roblox topbar buttons); whole UI now starts below the topbar and scales to the space left. Card select fade 0.65 -> 0.79 (subtler). Checked in Rustudio with a topbar marker: design/avatar_v2/ingame_check2.png.
 - 2026-12-19 user: select-character screen needs better sizes/positions; NO checkmark on the selected card.
+- 2026-12-19 select screen v2: cards 330x460 (was 296x416), centred pair (left 290 / 660, gap 40), top 115 (selected lifts to 109), avatar image 230x330 at 28, name at 404; tick removed. design/avatar_v2/select_check.png.
