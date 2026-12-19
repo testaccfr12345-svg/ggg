@@ -32,10 +32,11 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - Round 2 (`arena/ui_hud_options2.png`) D/E/F: user wants it styled like THE HIT's own UI instead.
 - The Hit UI style (menu_build.lua): Oswald bold uppercase, letter-spaced; off-white rgb(233,230,225); red rgb(216,69,42) (PLAY button, loading bar); dark rgb(14,14,15)/(22,22,23); secondary = white @0.95 fill + white stroke @0.88; 4px corners; grey text rgb(143,138,131).
 - Round 3 (`arena/ui_hud_options3.png`): G circles+labels, H circles icons only, I menu squares (jump circle).
-- PICKED: I (user, 2026-12-18). Menu-style 4px-corner squares, Jump a circle, red Fire, red rim/icon when on, labels in Oswald, ammo in Oswald with a red mag line. Not built yet. No crosshair (user removed it).
+- NOT PICKED: the user says the "I" message was NOT a pick (2026-12-19). Style I was built anyway (HitHUD) and must be redesigned. Was: Menu-style 4px-corner squares, Jump a circle, red Fire, red rim/icon when on, labels in Oswald, ammo in Oswald with a red mag line. Not built yet. No crosshair (user removed it).
 - Now: plain black circles with white stroke, text FIRE / R (pistol), Sprint + Crouch buttons, ammo text bottom-right.
 
 ## Open
+- 2026-12-19 user: new button designs that do NOT copy Horizon; gun name smaller; ammo stays top-right. AKM recoil slightly less (done: ~10% less on all kick values).
 - 2026-12-18 user: fix the AKM bugs "and etc" (death ghost, double hooks, other audit items).
 - FIXED + tested 2026-12-19: AKM ghost after death, AKM double hooks, server NaN `from` check.
 - Offered, not picked: AKM empty reload with bolt, dropped mag, spread, sprint/crouch poses.

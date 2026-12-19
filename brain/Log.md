@@ -23,3 +23,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - All - Cloud API cannot archive or change Image assets (tried, Roblox refuses). Website has no archive for Images either. Only Roblox Support can remove them. No script uses the 8 blood ids.
 - 2026-12-19 - All - User: leave the blood images (no more action).
 - 2026-12-19 - The Hit - HUD I + AKM fixes + pistol ammo installed in TheHit and tested (0 errors). Not saved yet: Play running.
+- 2026-12-19 - The Hit - User: "I" was not a pick. New button designs, not Horizon-like; smaller gun name; ammo top-right. AKM recoil ~10% less.
