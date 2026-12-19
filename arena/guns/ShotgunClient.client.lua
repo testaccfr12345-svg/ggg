@@ -231,12 +231,24 @@ local SW_MAX = math.rad(1.5)
 local GUN_C0 = motors.Gun.C0
 local GUN_C0_INV = GUN_C0:Inverse()
 local TIP_DIR = (muzzleTip.Position - muzzle.Position).Unit
-for _, a in ipairs({ motors.LeftArm.Part1, motors.RightArm.Part1 }) do
-	a.Transparency = 1
-	for _, d in ipairs(a:GetDescendants()) do
-		if d:IsA("Decal") then d.Transparency = 1 end
-	end
+local lArm, rArm = motors.LeftArm.Part1, motors.RightArm.Part1
+lArm.Size *= 0.5
+rArm.Size *= 0.702
+for _, a in ipairs({ lArm, rArm }) do
+	a.Color = CFG.Skin
+	a.Material = Enum.Material.SmoothPlastic
+	a.Anchored = true
+	local m = a:FindFirstChildOfClass("SpecialMesh") or Instance.new("SpecialMesh")
+	m.MeshType = Enum.MeshType.FileMesh
+	m.MeshId = "rbxasset://fonts/leftarm.mesh"
+	m.Scale = a.Size * Vector3.new(1, 0.5, 1)
+	m.Parent = a
 end
+motors.LeftArm:Destroy()
+motors.RightArm:Destroy()
+motors.LeftArm, motors.RightArm = nil, nil
+local L_BACK = CFrame.new(0, -lArm.Size.Y / 2, 0)
+local R_BACK = CFrame.new(0, -rArm.Size.Y / 2, 0)
 
 local ANIM = require(ReplicatedStorage:WaitForChild("R870_AnimData"))
 local NT = #ANIM.Tracks
@@ -259,7 +271,7 @@ local SHELL_T = {}
 do
 	local src = ReplicatedStorage:WaitForChild("R870_Arms")
 	for t, n in ipairs(ANIM.Tracks) do
-		if t > 1 then
+		if t > 1 and not n:find("HandEnd") then
 			local p = src:WaitForChild(n):Clone()
 			p.Anchored = true
 			p.CanCollide = false
@@ -760,7 +772,9 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	motors.Gun.Transform = REST
 	motors.Pump.Transform = CFrame.new(0, 0, pose.pump)
 	local base = root.CFrame * W:Inverse()
-	for k = 2, NT do
+	lArm.CFrame = base * pose.cf[2] * L_BACK
+	rArm.CFrame = base * pose.cf[3] * R_BACK
+	for k = 4, NT do
 		local p = pieces[k]
 		p.CFrame = base * pose.cf[k]
 		if SHELL_T[k] then

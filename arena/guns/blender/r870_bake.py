@@ -36,7 +36,28 @@ def rcf(Mb):
     return [round(p.x, 4), round(p.y, 4), round(p.z, 4), round(q.x, 5), round(q.y, 5), round(q.z, 5), round(q.w, 5)]
 
 
-tracks = ["Gun"] + names
+armL, armR = bpy.data.objects["ArmL"], bpy.data.objects["ArmR"]
+HAND_END = 0.17   # wrist -> end of our block arm (palm)
+
+
+def hand_end(arm):
+    pb_f, pb_h = arm.pose.bones["fore"], arm.pose.bones["hand"]
+    mw = arm.matrix_world
+    elbow = mw @ pb_f.head
+    wrist = mw @ pb_h.head
+    hy = (mw.to_3x3() @ pb_h.matrix.to_3x3()).col[1].normalized()
+    end = wrist + hy * HAND_END
+    d = (end - elbow).normalized()
+    x = (mw.to_3x3() @ pb_f.matrix.to_3x3()).col[0]
+    x = (x - d * x.dot(d)).normalized()
+    z = x.cross(d)
+    M = Matrix((x, d, z)).transposed().to_4x4()
+    M.translation = end
+    return M
+
+
+names = ["Shell", "ShellHead"]
+tracks = ["Gun", "L_HandEnd", "R_HandEnd"] + names
 data = {}
 for cname, (f0, f1) in clips.items():
     frames = []
@@ -47,6 +68,10 @@ for cname, (f0, f1) in clips.items():
         for t in tracks:
             if t == "Gun":
                 M = gun.matrix_world
+            elif t == "L_HandEnd":
+                M = hand_end(armL)
+            elif t == "R_HandEnd":
+                M = hand_end(armR)
             else:
                 o = bpy.data.objects[t]
                 M = o.matrix_world @ Matrix.Translation(centers[t][0])
