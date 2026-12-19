@@ -72,3 +72,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Fix AKM casing stuck; realistic right-side ejection; then sound pages.
 - 2026-12-19 - The Hit - Casing throw fixed (no stuck, real right-side arc). Saved.
 - 2026-12-19 - The Hit - Sound pick page with real CC0 recordings sent.
+- 2026-12-19 - The Hit - HTML audio did not play in the app; sent 8 group MP3s (A, gap, B, gap, C).
