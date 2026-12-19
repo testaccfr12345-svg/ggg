@@ -99,3 +99,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Built Remington 870 (pump, pellets, shell reload, sounds) + AKM bolt pull + pistol ground sound off. Not saved in place yet (relay paused while user AFK).
 - 2026-12-19 - The Hit - Shotgun (Remington 870), AKM bolt pull, pistol ground sound off: tested 0 errors, saved.
 - 2026-12-19 - The Hit - Shotgun ok; user wants the shell-load hand animation less robotic.
+- 2026-12-19 - The Hit - Shotgun shell-load animation redone (arcs, twist, per-shell variation, gun reactions). Saved.

@@ -273,7 +273,7 @@ local LOAD_PIV = CFrame.new(PORT)
 local LOADPOSE = CFrame.new(-0.12, 0.09, 0.04) * GUN_C0 * LOAD_PIV * CFrame.Angles(math.rad(12), math.rad(6), math.rad(-46)) * LOAD_PIV:Inverse() * GUN_C0:Inverse()
 
 local PUMP = { back0 = 0.16, back1 = 0.27, fwd0 = 0.33, fwd1 = 0.43, T = 0.5, travel = 0.24 }
-local RL = { into = 0.28, cycle = 0.52, reach = 0.22, push = 0.3, sound = 0.25, out = 0.3 }
+local RL = { into = 0.3, cycle = 0.56, reach = 0.22, push = 0.3, sound = 0.25, out = 0.3 }
 
 local function spring(sp, k, dt)
 	local c = 2 * math.sqrt(k)
@@ -303,12 +303,12 @@ local function pumpPos(u)
 	if u < PUMP.fwd1 then return 1 - easeIn((u - PUMP.fwd0) / (PUMP.fwd1 - PUMP.fwd0)) end
 	return 0
 end
-local function armTo(handG, W, shoulderCam)
+local function armTo(handG, W, shoulderCam, twist)
 	local sh = (W * GUN_C0):PointToObjectSpace(shoulderCam)
 	local dir = (handG - sh).Unit
 	local x = REST_ARM.RightVector
 	x = (x - dir * x:Dot(dir)).Unit
-	return CFrame.fromMatrix(handG - dir * (ARM_HALF - 0.07), x, dir)
+	return CFrame.fromMatrix(handG - dir * (ARM_HALF - 0.07), x, dir) * CFrame.Angles(0, math.rad(twist or 0), 0)
 end
 
 local DRAW_T, HOLSTER_T, FIST_LEAD = 0.5, 0.24, 0.07
@@ -580,52 +580,120 @@ local function stepRate(v)
 	return st * math.pi
 end
 
+local PORT_PUSH = PORT_DEEP + Vector3.new(0, 0.01, -0.04)
+local function bez(a, c, b, u)
+	local v = 1 - u
+	return a * (v * v) + c * (2 * v * u) + b * (u * u)
+end
+local function outCubic(u)
+	u = math.clamp(u, 0, 1)
+	return 1 - (1 - u) ^ 3
+end
+local function inOutCubic(u)
+	u = math.clamp(u, 0, 1)
+	return u < 0.5 and 4 * u * u * u or 1 - (-2 * u + 2) ^ 3 / 2
+end
+local function rnd(a)
+	return (math.random() - 0.5) * 2 * a
+end
+local function newVar()
+	return {
+		dur = RL.cycle * (0.92 + math.random() * 0.16),
+		pouch = START + Vector3.new(rnd(0.05), rnd(0.04), rnd(0.05)),
+		swing = Vector3.new(-0.05 - math.random() * 0.06, -0.02 - math.random() * 0.05, 0.07 + math.random() * 0.07),
+		drop = Vector3.new(rnd(0.03), -0.14 - math.random() * 0.06, 0.04 + math.random() * 0.05),
+		roll = rnd(2.6),
+		pitch = rnd(1.6),
+		yaw = rnd(1.2),
+		sy = 50 + math.random() * 25,
+		sp = 12 + math.random() * 14,
+	}
+end
+local function gunOff(now, roll, pitch, yaw)
+	local h = math.sin(now * 1.7) * 0.5
+	local h2 = math.sin(now * 1.13 + 1) * 0.4
+	return PIVOT * CFrame.Angles(math.rad(pitch + h2), math.rad(yaw + h * 0.6), math.rad(roll + h)) * PIVOT:Inverse()
+end
 local function reloadStep(now)
 	local r = S.rl
 	local t = now - r.t0
+	r.var = r.var or newVar()
+	local v = r.var
 	if r.stage == "in" then
-		local u = smooth(t / RL.into)
+		local a = math.clamp(t / RL.into, 0, 1)
+		local w = smooth(a)
+		local bump = math.sin(math.pi * math.clamp((a - 0.45) / 0.55, 0, 1))
+		local hand = bez(PUMP_HAND, PUMP_HAND:Lerp(v.pouch, 0.5) + Vector3.new(-0.06, -0.15, 0.05), v.pouch, inOutCubic(a))
+		local g = gunOff(now, v.roll * w - 3 * bump, -2.2 * math.sin(math.pi * a) + v.pitch * w, v.yaw * w)
 		if r.stop then
-			r.stage, r.t0 = "out", now - (1 - u) * RL.out
-			return u, PUMP_HAND:Lerp(START, u), false
+			r.stage, r.t0, r.from = "out", now, hand
+			r.w0 = w
+		elseif a >= 1 then
+			r.stage, r.t0, r.ev = "shell", now, {}
 		end
-		if t >= RL.into then
-			r.stage, r.t0 = "shell", now
-			r.ev = {}
-		end
-		return u, PUMP_HAND:Lerp(START, u), u > 0.6
+		return w, hand, a > 0.72, { g = g, twist = -22 * w, fetch = w, sy = v.sy, sp = v.sp, push = 0 }
 	elseif r.stage == "shell" then
-		local hand, show
-		if t < RL.reach then
-			hand, show = START:Lerp(PORT_IN, easeOut(t / RL.reach)), true
-		elseif t < RL.push then
-			hand, show = PORT_IN:Lerp(PORT_DEEP, smooth((t - RL.reach) / (RL.push - RL.reach))), true
+		local u = t / v.dur
+		local prev = r.prev or v
+		local blend = smooth(u / 0.35)
+		local roll = prev.roll + (v.roll - prev.roll) * blend
+		local pitch = prev.pitch + (v.pitch - prev.pitch) * blend
+		local yaw = prev.yaw + (v.yaw - prev.yaw) * blend
+		local meet = math.sin(math.pi * math.clamp((u - 0.18) / 0.22, 0, 1))
+		local hand, show, twist, fetch, push, sy, sp
+		if u < 0.32 then
+			local a = outCubic(u / 0.32)
+			hand = bez(v.pouch, v.pouch:Lerp(PORT_IN, 0.5) + v.swing, PORT_IN, a)
+			show, twist, fetch, push = true, -22 + 22 * a, 1 - a, 0
+			sy, sp = v.sy * (1 - smooth(a)), v.sp * (1 - a)
+		elseif u < 0.42 then
+			local a = inOutCubic((u - 0.32) / 0.1)
+			hand = PORT_IN:Lerp(PORT_PUSH, a)
+			show, twist, fetch, push, sy, sp = a < 0.92, 14 * a, 0, a, 0, 0
+		elseif u < 0.5 then
+			local a = (u - 0.42) / 0.08
+			hand = PORT_PUSH + Vector3.new(0, -0.006 * a, 0.005 * a)
+			show, twist, fetch, push, sy, sp = false, 14, 0, 1, 0, 0
 		else
-			hand, show = PORT_DEEP:Lerp(START, smooth((t - RL.push) / (RL.cycle - RL.push))), false
+			local a = inOutCubic((u - 0.5) / 0.5)
+			r.nextVar = r.nextVar or newVar()
+			local nv = r.nextVar
+			hand = bez(PORT_PUSH, PORT_PUSH + v.drop, nv.pouch, a)
+			local more = not r.last
+			show, twist, fetch, push = more and a > 0.78, 14 - 36 * a, a, 0
+			sy, sp = nv.sy, nv.sp
 		end
-		if t >= RL.sound and not r.ev.s then
+		if u >= 0.37 and not r.ev.s then
 			r.ev.s = true
 			sfx(SFX.ShellIn, 0.85)
 			S.ammo += 1
 			S.reserve -= 1
 			r.n += 1
 			refreshAmmo()
-			table.insert(S.th, { now, 0.04, Vector3.new(0, 0.006, -0.004), Vector3.new(0.8, 0, (math.random() - 0.5) * 0.6) })
+			table.insert(S.th, { now, 0.045, Vector3.new(0, 0.009, -0.007), Vector3.new(1.7, rnd(0.6), -1.6 + rnd(0.6)) })
+			S.cam.v += Vector3.new(math.rad(5), math.rad(rnd(2)), 0)
+			r.last = S.ammo >= CFG.Mag or S.reserve <= 0 or r.stop
 		end
-		if t >= RL.cycle then
-			if S.ammo >= CFG.Mag or S.reserve <= 0 or r.stop then
-				r.stage, r.t0 = "out", now
-			else
-				r.t0 = now
-				r.ev = {}
-			end
+		local g = gunOff(now, roll - 1.4 * meet, pitch - 0.8 * meet, yaw)
+		if (u >= 0.47 and r.last) or (u >= 0.5 and r.stop) then
+			r.stage, r.t0, r.from = "out", now, hand
+			r.w0 = 1
+		elseif u >= 1 then
+			r.prev, r.var, r.nextVar, r.t0, r.ev = v, r.nextVar or newVar(), nil, now, {}
 		end
-		return 1, hand, show
+		return 1, hand, show, { g = g, twist = twist, fetch = fetch, sy = sy, sp = sp, push = push }
 	else
-		local u = 1 - smooth(t / RL.out)
-		if t >= RL.out then
+		local a = math.clamp(t / RL.out, 0, 1)
+		local e = inOutCubic(a)
+		local w = (r.w0 or 1) * (1 - e)
+		local from = r.from or v.pouch
+		local hand = bez(from, from:Lerp(PUMP_HAND, 0.5) + Vector3.new(-0.04, -0.13, 0.05), PUMP_HAND, e)
+		local settle = math.sin(math.pi * math.clamp((a - 0.55) / 0.45, 0, 1))
+		local g = gunOff(now, v.roll * w + 2.2 * settle, v.pitch * w - 1.2 * settle, v.yaw * w)
+		if a >= 1 then
 			S.reloading = false
 			S.rl = nil
+			table.insert(S.th, { now, 0.04, Vector3.new(0, -0.004, 0.004), Vector3.new(-0.8, rnd(0.4), rnd(0.6)) })
 			if r.rack then
 				S.pumpAt = now - PUMP.back0 + 0.02
 				S.pumpEv = {}
@@ -633,7 +701,7 @@ local function reloadStep(now)
 			end
 			refreshAmmo()
 		end
-		return u, PUMP_HAND:Lerp(START, u), false
+		return w, hand, false, { g = g, twist = -22 * w, fetch = w * 0.5, sy = 0, sp = 0, push = 0 }
 	end
 end
 
@@ -732,13 +800,13 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 		end
 	end
 
-	local loadW, hand, show = 0, nil, false
+	local loadW, hand, show, ex = 0, nil, false, nil
 	if S.reloading and S.rl then
-		loadW, hand, show = reloadStep(now)
+		loadW, hand, show, ex = reloadStep(now)
 	end
 	S.load = loadW
 	local pumpPose = CFrame.new(0, -0.01 * pump, 0.025 * pump) * CFrame.Angles(math.rad(2 * pump), math.rad(-2 * pump), math.rad(-5 * pump))
-	local target = TILT * HOLD * pumpPose * CFrame.new():Lerp(LOADPOSE, loadW)
+	local target = TILT * HOLD * pumpPose * CFrame.new():Lerp(LOADPOSE, loadW) * (ex and ex.g or REST)
 	S.wsm = S.wsm and S.wsm:Lerp(target, 1 - math.exp(-dt * 22)) or target
 	local W = S.wsm
 	if #S.th > 0 then
@@ -761,11 +829,13 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	motors.Pump.Transform = CFrame.new(0, 0, PUMP.travel * pump)
 	motors.RightArm.Transform = RSHIFT
 	local handG = hand or (PUMP_HAND + PUMP_AXIS * (PUMP.travel * pump))
-	local shoulder = SHOULDER_HI:Lerp(SHOULDER_LO, loadW)
-	motors.LeftArm.Transform = LC0_INV * armTo(handG, W, shoulder)
+	local shoulder = SHOULDER_HI:Lerp(SHOULDER_LO, loadW) + Vector3.new(0, -0.07, 0.05) * (ex and ex.fetch or 0)
+	motors.LeftArm.Transform = LC0_INV * armTo(handG, W, shoulder, ex and ex.twist)
 	showHandShell(show)
 	if show then
-		handShell.CFrame = root.CFrame * GUN_C0 * CFrame.new(handG + Vector3.new(0.01, 0.13, -0.02)) * CFrame.Angles(0, math.rad(-90), 0)
+		local push = ex and ex.push or 0
+		local tilt = ex and CFrame.Angles(math.rad(ex.sp), math.rad(ex.sy), 0) or REST
+		handShell.CFrame = root.CFrame * GUN_C0 * CFrame.new(handG + Vector3.new(0.01, 0.13 + 0.03 * push, -0.02 - 0.12 * push)) * tilt * CFrame.Angles(0, math.rad(-90), 0)
 		handHead.CFrame = handShell.CFrame * CFrame.new(0.14, 0, 0)
 	end
 	local vkNow, vkLast = S.vk.p, S.vkApplied or Vector3.zero
