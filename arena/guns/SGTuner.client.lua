@@ -1,0 +1,172 @@
+-- TEMP shotgun reload tuner. Remove before release.
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+while not _G.SGTune do task.wait(0.2) end
+local T = _G.SGTune
+
+local KEY_NAMES = { "1 POUCH", "2 UNDER GUN", "3 INTO HOLE", "4 PUSHED IN", "5 HOLD", "6 HAND DROPS" }
+local PAGES = {}
+for k = 1, 6 do
+	table.insert(PAGES, { title = "HAND " .. KEY_NAMES[k], rows = { { "X", "key", k, "X" }, { "Y", "key", k, "Y" }, { "Z", "key", k, "Z" }, k > 1 and { "TIME", "keyt", k } or nil } })
+end
+table.insert(PAGES, { title = "SHELL IN HAND", rows = { { "X", "v", "shell", "X" }, { "Y", "v", "shell", "Y" }, { "Z", "v", "shell", "Z" }, { "PUSH X", "v", "push", "X" }, { "PUSH Y", "v", "push", "Y" }, { "PUSH Z", "v", "push", "Z" } } })
+table.insert(PAGES, { title = "GUN POSE", rows = { { "TILT X", "a", "rot", "X" }, { "TILT Y", "a", "rot", "Y" }, { "TILT Z", "a", "rot", "Z" }, { "MOVE X", "v", "move", "X" }, { "MOVE Y", "v", "move", "Y" }, { "MOVE Z", "v", "move", "Z" } } })
+table.insert(PAGES, { title = "TIMING", rows = { { "SPEED", "n", "speed" }, { "SHELL IN", "n", "insertT" }, { "SHELL HIDE", "n", "goneT" }, { "LOOP END", "keyt", 7 } } })
+
+local sel, fine, t = 1, false, 0.3
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "SGTuner"
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 50
+gui.Parent = player:WaitForChild("PlayerGui")
+local frame = Instance.new("Frame")
+frame.Position = UDim2.new(0, 10, 0.5, -215)
+frame.Size = UDim2.fromOffset(212, 430)
+frame.BackgroundColor3 = Color3.new(0, 0, 0)
+frame.BackgroundTransparency = 0.35
+frame.Parent = gui
+
+local function btn(text, x, y, w, h, cb, rep)
+	local b = Instance.new("TextButton")
+	b.Position = UDim2.fromOffset(x, y)
+	b.Size = UDim2.fromOffset(w, h)
+	b.Text = text
+	b.Font = Enum.Font.GothamBold
+	b.TextSize = 15
+	b.TextColor3 = Color3.new(1, 1, 1)
+	b.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+	b.Parent = frame
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, 6)
+	c.Parent = b
+	if rep then
+		local token = 0
+		b.MouseButton1Down:Connect(function()
+			token += 1
+			local my = token
+			cb()
+			task.delay(0.35, function()
+				while token == my do
+					cb()
+					task.wait(0.06)
+				end
+			end)
+		end)
+		b.MouseButton1Up:Connect(function() token += 1 end)
+		b.MouseLeave:Connect(function() token += 1 end)
+	else
+		b.Activated:Connect(cb)
+	end
+	return b
+end
+local function label(x, y, w, h, size, color)
+	local l = Instance.new("TextLabel")
+	l.Position = UDim2.fromOffset(x, y)
+	l.Size = UDim2.fromOffset(w, h)
+	l.BackgroundTransparency = 1
+	l.Font = Enum.Font.GothamBold
+	l.TextSize = size
+	l.TextColor3 = color or Color3.new(1, 1, 1)
+	l.TextScaled = size == 0
+	l.Parent = frame
+	return l
+end
+
+local function get(r)
+	local kind = r[2]
+	if kind == "key" then return T.keys[r[3]][2][r[4]] end
+	if kind == "keyt" then return T.keys[r[3]][1] end
+	if kind == "v" or kind == "a" then return T[r[3]][r[4]] end
+	return T[r[3]]
+end
+local function set(r, val)
+	local kind = r[2]
+	local function withAxis(v, ax)
+		return Vector3.new(ax == "X" and val or v.X, ax == "Y" and val or v.Y, ax == "Z" and val or v.Z)
+	end
+	if kind == "key" then
+		T.keys[r[3]][2] = withAxis(T.keys[r[3]][2], r[4])
+	elseif kind == "keyt" then
+		local k = r[3]
+		local lo = T.keys[k - 1][1] + 0.02
+		local hi = T.keys[k + 1] and T.keys[k + 1][1] - 0.02 or 3
+		T.keys[k][1] = math.clamp(val, lo, hi)
+	elseif kind == "v" or kind == "a" then
+		T[r[3]] = withAxis(T[r[3]], r[4])
+	else
+		T[r[3]] = math.max(0.05, val)
+	end
+end
+
+local timeLabel = label(44, 4, 124, 30, 15, Color3.fromRGB(233, 185, 73))
+local title = label(40, 74, 132, 26, 13, Color3.fromRGB(233, 185, 73))
+local rows = {}
+local playB
+
+local function refresh()
+	local len = T.keys[#T.keys][1]
+	timeLabel.Text = T.freeze and string.format("TIME %.2f / %.2f", t, len) or "PLAYING"
+	title.Text = PAGES[sel].title
+	local pr = PAGES[sel].rows
+	for i, ui in ipairs(rows) do
+		local r = pr[i]
+		ui.minus.Visible, ui.plus.Visible, ui.label.Visible = r ~= nil, r ~= nil, r ~= nil
+		if r then
+			local v = get(r)
+			ui.label.Text = r[1] .. " " .. (r[2] == "a" and string.format("%d", v) or string.format("%.2f", v))
+		end
+	end
+	playB.Text = T.freeze and "Play" or "Freeze"
+end
+
+local function setTime(nt)
+	t = math.clamp(nt, 0, T.keys[#T.keys][1] - 0.01)
+	T.freeze = t
+	T.start()
+	refresh()
+end
+
+btn("-", 6, 4, 36, 30, function() setTime(t - (fine and 0.01 or 0.03)) end, true)
+btn("+", 170, 4, 36, 30, function() setTime(t + (fine and 0.01 or 0.03)) end, true)
+playB = btn("Freeze", 6, 38, 98, 30, function()
+	if T.freeze then
+		T.freeze = nil
+	else
+		setTime(T.t or t)
+	end
+	refresh()
+end)
+btn("Reload", 108, 38, 98, 30, function()
+	T.start()
+	refresh()
+end)
+btn("<", 6, 74, 32, 26, function()
+	sel = (sel - 2) % #PAGES + 1
+	refresh()
+end)
+btn(">", 174, 74, 32, 26, function()
+	sel = sel % #PAGES + 1
+	refresh()
+end)
+for i = 1, 6 do
+	local y = 104 + (i - 1) * 38
+	local function step(sign)
+		return function()
+			local r = PAGES[sel].rows[i]
+			if not r then return end
+			local big = r[2] == "a" and 5 or (r[2] == "keyt" or r[2] == "n") and 0.03 or 0.03
+			local small = r[2] == "a" and 1 or 0.01
+			set(r, get(r) + sign * (fine and small or big))
+			refresh()
+		end
+	end
+	rows[i] = { minus = btn("-", 6, y, 44, 34, step(-1), true), label = label(52, y, 108, 34, 14), plus = btn("+", 162, y, 44, 34, step(1), true) }
+end
+local fineB
+fineB = btn("Fine: OFF", 6, 334, 200, 30, function()
+	fine = not fine
+	fineB.Text = fine and "Fine: ON" or "Fine: OFF"
+end)
+label(6, 368, 200, 56, 12, Color3.fromRGB(200, 200, 200)).Text = "Freeze + time -/+ to scrub.\nWhen happy, tell Claude: done"
+refresh()

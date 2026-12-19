@@ -603,16 +603,33 @@ local LOAD_ROT = CFrame.Angles(math.rad(24), math.rad(16), math.rad(-42))
 local POUCH = Vector3.new(-0.34, -0.72, -0.22)
 local SHELL_KEYS = {
 	{ 0, POUCH },
-	{ 0.2, Vector3.new(-0.02, -0.24, -0.34) },
-	{ 0.29, Vector3.new(0, 0.035, -0.37) },
-	{ 0.41, Vector3.new(0, 0.035, -0.56) },
-	{ 0.46, Vector3.new(0, 0.03, -0.56) },
-	{ 0.58, Vector3.new(-0.07, -0.26, -0.44) },
+	{ 0.2, Vector3.new(-0.02, -0.26, -0.34) },
+	{ 0.29, Vector3.new(0, -0.03, -0.37) },
+	{ 0.41, Vector3.new(0, -0.03, -0.56) },
+	{ 0.46, Vector3.new(0, -0.035, -0.56) },
+	{ 0.58, Vector3.new(-0.07, -0.28, -0.44) },
 	{ 0.7, POUCH },
 }
-local CYCLE = 0.7
-local SHELL_IN_T = 0.38
-local SHELL_GONE_T = 0.41
+local TUNE = {
+	keys = SHELL_KEYS,
+	shell = Vector3.new(0, 0.11, -0.06),
+	push = Vector3.new(0, 0.03, -0.06),
+	rot = Vector3.new(26, 18, -54),
+	move = Vector3.new(-0.12, 0.17, 0.06),
+	speed = 1,
+	insertT = 0.38,
+	goneT = 0.41,
+	freeze = nil,
+}
+_G.SGTune = TUNE
+TUNE.start = function()
+	if not S.reloading and S.equipped then
+		S.ammo = 0
+		S.pumpAt = -10
+		reload()
+	end
+end
+
 local IN_T, OUT_T = 0.34, 0.34
 local function cubic(u)
 	u = math.clamp(u, 0, 1)
@@ -650,12 +667,17 @@ local function animStep(now)
 				return animStep(now)
 			end
 			local u = t / IN_T
-			local mid = IDLE_HAND:Lerp(POUCH, 0.5) + Vector3.new(-0.1, -0.3, 0.1)
+			local mid = IDLE_HAND:Lerp(TUNE.keys[1][2], 0.5) + Vector3.new(-0.1, -0.3, 0.1)
 			local a = cubic(u)
-			S.rlHand = IDLE_HAND:Lerp(mid, a):Lerp(mid:Lerp(POUCH, a), a)
+			S.rlHand = IDLE_HAND:Lerp(mid, a):Lerp(mid:Lerp(TUNE.keys[1][2], a), a)
 			S.rlShow = u > 0.75
 		elseif r.stage == "shell" then
-			if t >= SHELL_IN_T and not r.ev.s then
+			local CYCLE = TUNE.keys[#TUNE.keys][1]
+			t *= TUNE.speed
+			if TUNE.freeze then
+				t, r.t0 = TUNE.freeze, now - TUNE.freeze / TUNE.speed
+			end
+			if t >= TUNE.insertT and not r.ev.s and not TUNE.freeze then
 				r.ev.s = true
 				sfx(SFX.ShellIn, 0.85)
 				S.ammo += 1
@@ -666,17 +688,19 @@ local function animStep(now)
 				S.cam.v += Vector3.new(math.rad(3), math.rad(rnd(1.2)), 0)
 				r.last = S.ammo >= CFG.Mag or S.reserve <= 0
 			end
-			if t >= 0.46 and (r.last or r.stop) then
+			if t >= TUNE.keys[5][1] and (r.last or r.stop) and not TUNE.freeze then
 				r.stage, r.t0, r.from = "out", now, S.rlHand
 				return animStep(now)
 			end
 			if t >= CYCLE then
-				r.t0, r.ev = r.t0 + CYCLE, {}
+				r.t0, r.ev = r.t0 + CYCLE / TUNE.speed, {}
 				return animStep(now)
 			end
-			S.rlHand = keyPath(SHELL_KEYS, t)
-			S.rlShow = t < SHELL_GONE_T or t > 0.62
-			S.rlPush = math.clamp((t - 0.29) / 0.12, 0, 1)
+			TUNE.keys[#TUNE.keys][2] = TUNE.keys[1][2]
+			TUNE.t = t
+			S.rlHand = keyPath(TUNE.keys, t)
+			S.rlShow = t < TUNE.goneT or t > TUNE.keys[6][1] + 0.04
+			S.rlPush = math.clamp((t - TUNE.keys[3][1]) / math.max(0.01, TUNE.keys[4][1] - TUNE.keys[3][1]), 0, 1)
 		else
 			S.loadTarget = 0
 			if t >= OUT_T then
@@ -692,7 +716,7 @@ local function animStep(now)
 				return animStep(now)
 			end
 			local u = t / OUT_T
-			local from = r.from or POUCH
+			local from = r.from or TUNE.keys[1][2]
 			local mid = from:Lerp(IDLE_HAND, 0.5) + Vector3.new(-0.08, -0.28, 0.08)
 			local a = cubic(u)
 			S.rlHand = from:Lerp(mid, a):Lerp(mid:Lerp(IDLE_HAND, a), a)
@@ -818,7 +842,7 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	ld.p += ld.v * dt
 	if math.abs(ld.p) > 0.0005 then
 		local w = ld.p
-		W = CFrame.new(Vector3.new(-0.12, 0.17, 0.06) * w) * W * GUN_C0 * LOAD_PIV * CFrame.new():Lerp(CFrame.Angles(math.rad(26), math.rad(18), math.rad(-54)), math.clamp(w, -0.2, 1.2)) * LOAD_PIV:Inverse() * GUN_C0_INV
+		W = CFrame.new(TUNE.move * w) * W * GUN_C0 * LOAD_PIV * CFrame.new():Lerp(CFrame.Angles(math.rad(TUNE.rot.X), math.rad(TUNE.rot.Y), math.rad(TUNE.rot.Z)), math.clamp(w, -0.2, 1.2)) * LOAD_PIV:Inverse() * GUN_C0_INV
 	end
 	if #S.th > 0 then
 		local tp, tr = Vector3.zero, Vector3.zero
@@ -851,7 +875,7 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	local shellP, headP = pieces[4], pieces[5]
 	if S.rlHand and S.rlShow then
 		local push = S.rl and S.rl.stage == "shell" and (S.rlPush or 0) or 0
-		local c = S.rlHand + Vector3.new(0, 0.05 + 0.03 * push, -0.06 - 0.06 * push)
+		local c = S.rlHand + TUNE.shell + TUNE.push * push
 		shellP.CFrame = gunW * CFrame.new(c) * CFrame.Angles(0, math.pi, 0)
 		headP.CFrame = shellP.CFrame * CFrame.new(0, 0, -0.1225)
 		shellP.Transparency, headP.Transparency = 0, 0
