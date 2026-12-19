@@ -42,3 +42,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-19 user picked STRAIGHT brows. Eyes = Hunter v3 (set style). Final icon set: Skin B, Hair Caveman, Beard Bushy, Eyebrows Straight, Eyes Hunter, Mouth B, Dice. Preview icons/Avatar_Icons_Set.png.
 - 2026-12-19 user: Mouth icon better.
 - 2026-12-19 mouth options round 2: Smile (filled tapered crescent) / Lips (filled, cupid's bow) / Grin (open D with teeth line). options/mouth_opts2_c.png. Waiting.
+- 2026-12-19 user rejected mouth Smile/Lips/Grin round 2 ('none, better').
