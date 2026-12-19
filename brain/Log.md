@@ -43,3 +43,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - HUD: no shrink on press, fire outline, same-size centered icons.
 - 2026-12-19 - The Hit - HUD polish done (no shrink, fire outline, even centred icons). Saved.
 - 2026-12-19 - The Hit - User dislikes Fire rim outline; preview all-white outlines.
+- 2026-12-19 - The Hit - User: icon size should follow button size, not one fixed size.
