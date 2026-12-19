@@ -6,10 +6,10 @@ local CONFIG = {
 	BodyImages = { Man = "", Woman = "" },
 	Parts = {
 		{ key = "Skin", colors = nil, swatch = "Skin", man = true, woman = true, names = { "Pale", "Light", "Tan", "Olive", "Brown", "Dark" }, images = { "", "", "", "", "", "" } },
-		{ key = "Hair", colors = "Hair", man = true, woman = true, names = { "Bald", "Buzz", "Messy", "Side part", "Curly", "Long", "Bun", "Ponytail" }, images = { "", "", "", "", "", "", "", "" } },
-		{ key = "Beard", colors = "Hair", man = true, woman = false, names = { "None", "Stubble", "Full", "Goatee", "Mustache", "Chinstrap" }, images = { "", "", "", "", "", "" } },
-		{ key = "Eyebrows", colors = "Hair", man = true, woman = true, names = { "None", "Straight", "Arched", "Thick", "Thin", "Angry" }, images = { "", "", "", "", "", "" } },
-		{ key = "Eyes", colors = "Eye", man = true, woman = true, names = { "Dots", "Round", "Sleepy", "Wide", "Narrow", "Lashes" }, images = { "", "", "", "", "", "" } },
+		{ key = "Hair", colors = nil, man = true, woman = true, names = { "Bald", "Buzz", "Messy", "Side part", "Curly", "Long", "Bun", "Ponytail" }, images = { "", "", "", "", "", "", "", "" } },
+		{ key = "Beard", colors = nil, man = true, woman = false, names = { "None", "Stubble", "Full", "Goatee", "Mustache", "Chinstrap" }, images = { "", "", "", "", "", "" } },
+		{ key = "Eyebrows", colors = nil, man = true, woman = true, names = { "None", "Straight", "Arched", "Thick", "Thin", "Angry" }, images = { "", "", "", "", "", "" } },
+		{ key = "Eyes", colors = nil, man = true, woman = true, names = { "Dots", "Round", "Sleepy", "Wide", "Narrow", "Lashes" }, images = { "", "", "", "", "", "" } },
 		{ key = "Mouth", colors = nil, man = true, woman = true, names = { "Smile", "Flat", "Smirk", "Grin", "Frown", "Small" }, images = { "", "", "", "", "", "" } },
 	},
 	Colors = {
@@ -39,8 +39,8 @@ local CONFIG = {
 		},
 	},
 	Defaults = {
-		Man = { Skin = 2, Hair = 3, HairColor = 2, Beard = 3, BeardColor = 2, Eyebrows = 2, EyebrowsColor = 2, Eyes = 1, EyesColor = 2, Mouth = 1 },
-		Woman = { Skin = 2, Hair = 6, HairColor = 4, Eyebrows = 3, EyebrowsColor = 2, Eyes = 6, EyesColor = 2, Mouth = 1 },
+		Man = { Skin = 2, Hair = 3, Beard = 3, Eyebrows = 2, Eyes = 1, Mouth = 1 },
+		Woman = { Skin = 2, Hair = 6, Eyebrows = 3, Eyes = 6, Mouth = 1 },
 	},
 }
 
@@ -378,7 +378,7 @@ do
 		local cs = stroke(card, C.text, K.lineT, 2)
 		local cf = selectFill(card, 16, 0.79)
 		new("ImageLabel", { Name = "Avatar", Image = CONFIG.BodyImages[body], BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 28), Size = UDim2.fromOffset(230, 330), ScaleType = Enum.ScaleType.Fit }, card)
-		label(card, body, 34, UDim2.new(0, 0, 0, 420), 330, { TextXAlignment = Enum.TextXAlignment.Center })
+		label(card, body == "Man" and "Male" or "Female", 34, UDim2.new(0, 0, 0, 420), 330, { TextXAlignment = Enum.TextXAlignment.Center })
 		ui.cards[body] = { card = card, stroke = cs, fill = cf, x = x + 2 }
 	end
 	local nb, nt, ni = button(s1, R(1022, 616), 210, "yellow", "Next", ICONS.Next, false)

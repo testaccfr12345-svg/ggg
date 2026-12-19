@@ -228,3 +228,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - Horizon - Avatar cards moved down.
 - 2026-12-19 - Horizon - Avatar Next button resized.
 - 2026-12-19 - Horizon - Avatar customize screen sizing.
+- 2026-12-19 - Horizon - Avatar: no colour rows except skin.
+- 2026-12-19 - Horizon - Avatar cards say Male/Female.

@@ -56,3 +56,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-19 user: fix the customize screen sizes too (like the select screen).
 - 2026-12-19 customize screen sizes: bottom buttons 64 tall at y616 (Back 160 L48, Randomize 220 R790, Done 210 R1022, text 28/30, icons 22); tabs panel 250 (tabs 210x56, icon 26, text 24); options panel 400 at R832 (tiles 78 step 92, title 34, choice 21, swatches 42 step 52); preview M(565,170) 280x430. design/avatar_v2/customize_check.png.
 - 2026-12-19 user asked to see the final icons alone: the-horizon/design/avatar_v2/icons/Avatar_Icons_Final.png (from the uploaded PNGs).
+- 2026-12-19 user: hair etc. will NOT have colour choices. Removed the Color rows from Hair/Beard/Eyebrows/Eyes; Skin tone tab is the only colour choice (style tabs stay).
+- 2026-12-19 user: card names Male / Female (was Man / Woman). Only the shown text changed; internal keys/Body value stay Man/Woman.
