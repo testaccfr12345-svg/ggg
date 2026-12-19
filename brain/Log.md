@@ -193,3 +193,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - Horizon - Redo Beard icon.
 - 2026-12-19 - Horizon - Beard icon options sent.
 - 2026-12-19 - Horizon - Beard icons A-C rejected.
+- 2026-12-19 - Horizon - Beard icons D-F sent.
