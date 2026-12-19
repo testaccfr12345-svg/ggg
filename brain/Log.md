@@ -42,3 +42,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - AKM: bump left, instant smoke puff, no tracer. Tested (0 errors) + saved.
 - 2026-12-19 - The Hit - HUD: no shrink on press, fire outline, same-size centered icons.
 - 2026-12-19 - The Hit - HUD polish done (no shrink, fire outline, even centred icons). Saved.
+- 2026-12-19 - The Hit - User dislikes Fire rim outline; preview all-white outlines.
