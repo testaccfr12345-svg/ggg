@@ -144,3 +144,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - DONE + saved: 870 body mesh split into Body + real Lifter (uploaded 116487049478073, installer arena/guns/r870_split_install.lua). Lifter on Motor6D 'Lifter' swings up when the shell goes in (TUNE.lift 22 deg). My added flap/hole removed. Shell goes into the real port.
 - 2026-12-19 - The Hit - User asked if the lifter version works/good. Reported: yes, one flaw: when the lifter swings up you can see sky through the hollow body for a moment.
 - 2026-12-19 - The Hit - User: lifter must open only when the shell goes in (not at reload start). Fixed: closed in in/out stages; opens at shell contact (k3-0.03..k3+0.03), snaps shut at k4.
+- 2026-12-19 - The Hit - User wants one reusable tuner UI layout for every gun. Sent picture arena/guns/tuner_layout.png; waiting for OK.
