@@ -37,6 +37,6 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 
 ## Open
 - 2026-12-18 user: fix the AKM bugs "and etc" (death ghost, double hooks, other audit items).
-- FIXED in code 2026-12-18 (not installed yet): AKM ghost after death, AKM double hooks, server NaN `from` check.
+- FIXED + tested 2026-12-19: AKM ghost after death, AKM double hooks, server NaN `from` check.
 - Offered, not picked: AKM empty reload with bolt, dropped mag, spread, sprint/crouch poses.
 - Continue Chapter 1 maps.
