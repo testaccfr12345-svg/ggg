@@ -203,3 +203,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - Horizon - Hair icon v2 rejected-ish, retry.
 - 2026-12-19 - Horizon - Hair icons Wild/Flowing sent.
 - 2026-12-19 - Horizon - Hair icon = Caveman. Icon set final.
+- 2026-12-19 - Horizon - Eye icon: hunter/almond.
