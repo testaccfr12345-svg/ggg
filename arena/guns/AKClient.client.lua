@@ -17,7 +17,7 @@ local CFG = {
 	Spread = 0.6,
 	SpreadPerShot = 0.35,
 	SpreadMax = 3.5,
-	SpreadMove = 1.4,
+	SpreadMove = 0.7,
 	SpreadAir = 3,
 	SpreadRecover = 5,
 	DryClick = "rbxasset://sounds/clickfast.wav",
@@ -146,22 +146,30 @@ local function dryClick()
 end
 
 local casings = {}
+local casingTpl = ReplicatedStorage:FindFirstChild("GunFX") and ReplicatedStorage.GunFX:FindFirstChild("Casing762")
+local BRASS = PhysicalProperties.new(8.5, 0.35, 0.45, 1, 1)
 local function eject(at, right, up, back)
-	local c = Instance.new("Part")
+	local c
+	if casingTpl then
+		c = casingTpl:Clone()
+	else
+		c = Instance.new("Part")
+		c.Size = Vector3.new(0.046, 0.046, 0.16)
+		c.Color = Color3.fromRGB(196, 158, 72)
+		c.Material = Enum.Material.Metal
+	end
 	c.Name = "Casing"
-	c.Size = Vector3.new(0.03, 0.03, 0.1)
-	c.Color = Color3.fromRGB(196, 158, 72)
-	c.Material = Enum.Material.Metal
+	c.Anchored = false
 	c.CanCollide = true
 	c.CanQuery = false
 	c.CanTouch = false
 	c.CastShadow = false
-	c.Massless = true
-	c.CFrame = CFrame.lookAt(at, at + right) * CFrame.Angles(0, math.rad(90), 0)
+	c.CustomPhysicalProperties = BRASS
+	c.CFrame = CFrame.lookAt(at, at - back)
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	local base = root and root.AssemblyLinearVelocity or Vector3.zero
 	c.AssemblyLinearVelocity = base + right * (5 + math.random() * 2) + up * (3 + math.random() * 1.5) + back * (0.8 + math.random())
-	c.AssemblyAngularVelocity = Vector3.new(math.random(-30, 30), math.random(-30, 30), math.random(-30, 30))
+	c.AssemblyAngularVelocity = up * (18 + math.random() * 10) + right * ((math.random() - 0.5) * 12)
 	c.Parent = workspace
 	table.insert(casings, c)
 	if #casings > 25 then
@@ -333,6 +341,8 @@ local function holsterDone()
 end
 local function reload()
 	if S.reloading or S.ammo >= CFG.Mag or S.reserve <= 0 or not S.equipped or drawing() then return end
+	if S.ammo > 0 and math.min(CFG.Mag, S.reserve) <= S.ammo - 1 then return end
+	S.chambered = S.ammo > 0
 	S.reloading = true
 	S.firing = false
 	S.reloadStart = os.clock()
@@ -634,8 +644,8 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 			if t >= m.t and not S.played[i] then
 				S.played[i] = true
 				if m.name == "Refill" then
-					local take = math.min(CFG.Mag - S.ammo, S.reserve)
-					S.ammo += take
+					local take = math.min(CFG.Mag, S.reserve)
+					S.ammo = (S.chambered and 1 or 0) + take
 					S.reserve -= take
 				else
 					play(m.name, 0.97 + math.random() * 0.06)

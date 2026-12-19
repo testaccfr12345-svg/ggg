@@ -96,22 +96,30 @@ local function dryClick()
 end
 
 local casings = {}
+local casingTpl = ReplicatedStorage:FindFirstChild("GunFX") and ReplicatedStorage.GunFX:FindFirstChild("Casing9mm")
+local BRASS = PhysicalProperties.new(8.5, 0.35, 0.45, 1, 1)
 local function eject(at, right, up, back)
-	local c = Instance.new("Part")
+	local c
+	if casingTpl then
+		c = casingTpl:Clone()
+	else
+		c = Instance.new("Part")
+		c.Size = Vector3.new(0.042, 0.042, 0.08)
+		c.Color = Color3.fromRGB(196, 158, 72)
+		c.Material = Enum.Material.Metal
+	end
 	c.Name = "Casing"
-	c.Size = Vector3.new(0.025, 0.025, 0.07)
-	c.Color = Color3.fromRGB(196, 158, 72)
-	c.Material = Enum.Material.Metal
+	c.Anchored = false
 	c.CanCollide = true
 	c.CanQuery = false
 	c.CanTouch = false
 	c.CastShadow = false
-	c.Massless = true
-	c.CFrame = CFrame.lookAt(at, at + right) * CFrame.Angles(0, math.rad(90), 0)
+	c.CustomPhysicalProperties = BRASS
+	c.CFrame = CFrame.lookAt(at, at - back)
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	local base = root and root.AssemblyLinearVelocity or Vector3.zero
 	c.AssemblyLinearVelocity = base + right * (4 + math.random() * 2) + up * (3 + math.random() * 1.5) + back * (0.5 + math.random())
-	c.AssemblyAngularVelocity = Vector3.new(math.random(-30, 30), math.random(-30, 30), math.random(-30, 30))
+	c.AssemblyAngularVelocity = up * (18 + math.random() * 10) + right * ((math.random() - 0.5) * 12)
 	c.Parent = workspace
 	table.insert(casings, c)
 	if #casings > 25 then

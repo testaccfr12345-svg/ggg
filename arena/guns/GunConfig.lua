@@ -47,7 +47,7 @@ Guns.USP_Compact = {
 	HeadDamage = 60,
 	Range = 400,
 	FireGap = 0.15,
-	Spread = { Hip = 1.5, Aim = 0.2, Move = 1.2, Air = 2.5, PerShot = 0.8, Max = 4.5, Recover = 9 },
+	Spread = { Hip = 1.5, Aim = 0.2, Move = 0.6, Air = 2.5, PerShot = 0.8, Max = 4.5, Recover = 9 },
 	Kick = {
 		Pitch = 1.3, Yaw = 0.45, AimScale = 0.7,
 		Back = 0.11, Rise = 7.5, Twist = 1.8, Roll = 2.2,

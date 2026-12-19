@@ -11,6 +11,7 @@
 - Frame captures: install a debug copy with a fake os.clock (`_G.FAKE_T`, set relative to the real clock), step it, screenshot. Reinstall the real scripts before save_place.
 
 ## Asset upload
+- MODELS (FBX) must be owned by the Rustudio user (7192261501) or LoadAsset fails "not authorized": use roblox-test workflow upload-fbx-main.yml (ROBLOX_API_KEY = account 7192261501, unbanned) with files in assets/upload_main/. Images can stay on TEMP_KEY.
 - PNG / FBX into roblox-test `assets/upload`, push to main; the "Upload images" workflow uploads with secrets.TEMP_KEY. Read ids from the run log (UPLOADED lines), then delete the file.
 
 ## Research
