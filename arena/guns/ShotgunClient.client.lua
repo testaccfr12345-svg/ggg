@@ -28,7 +28,7 @@ local CFG = {
 	Smoke = "rbxassetid://115713613702198",
 }
 local SFX = {
-	Shot = "rbxassetid://79686886534175",
+	Shot = "rbxassetid://107337274148741", -- Saiga-12 (spare SPAS-12: 132910718554322)
 	Tail = "rbxassetid://128307833126881",
 	PumpBack = "rbxassetid://92722797422899",
 	PumpFwd = "rbxassetid://85197641273374",
