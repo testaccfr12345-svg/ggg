@@ -231,3 +231,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - Horizon - Avatar: no colour rows except skin.
 - 2026-12-19 - Horizon - Avatar cards say Male/Female.
 - 2026-12-19 - Horizon - Avatar Done: UI out, 1.5s, black fades.
+- 2026-12-19 - Tools - Uploads back to the old key (ROBLOX_API_KEY); re-upload new-account assets.

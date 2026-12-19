@@ -23,3 +23,4 @@
 
 ## Blender
 - bpy in a venv; props in `maps/blender/props.py`; FBX -> upload as Model -> InsertService:LoadAsset + ScaleTo(0.01). Axis Blender (x,y,z) -> Roblox (-x, z, y).
+- 2026-12-19 user (angry): IGNORE the new account (TEMP_KEY). Upload EVERYTHING with the OLD key (GitHub secret ROBLOX_API_KEY = user's own account). Re-uploading the 7 avatar icons + all other assets that went to the new account since 2026-12-17 and swapping the ids.
