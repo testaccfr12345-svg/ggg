@@ -702,8 +702,8 @@ end)
 
 local ROLLP = Vector3.new(0.29, -0.54, -0.36)
 -- one-handed Uzi hold (like a CS-style MAC-10): right hand only, gun low on the right, turned to show its right side and tilted up-left toward the screen centre
-local VIEW_OFF = CFrame.new(0.04, -0.04, -0.6)
-local HOLD_U = HOLD * motors.Gun.C0 * CFrame.fromOrientation(math.rad(15), math.rad(35), math.rad(15)) * motors.Gun.C0:Inverse()
+local VIEW_OFF = CFrame.new(0.04, 0.16, -0.45)
+local HOLD_U = HOLD * motors.Gun.C0 * CFrame.fromOrientation(math.rad(40), math.rad(65), math.rad(35)) * motors.Gun.C0:Inverse() -- steep nose-up, right side to you
 local TILT = CFrame.new(ROLLP) * CFrame.Angles(math.rad(-1), math.rad(-5), 0) * CFrame.Angles(0, 0, math.rad(-5)) * CFrame.new(-ROLLP)
 
 local function bobAmp(v)
