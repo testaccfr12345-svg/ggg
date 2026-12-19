@@ -187,3 +187,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - Horizon - Avatar icons: keep original outline style, improve.
 - 2026-12-19 - Horizon - Avatar icons v3 (outline style) sent.
 - 2026-12-19 - Horizon - Icons v3 shown in the UI.
+- 2026-12-19 - Horizon - Redo Mouth/Eyes/Skin icons.
