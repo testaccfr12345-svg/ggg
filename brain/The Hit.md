@@ -36,6 +36,7 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - Now: plain black circles with white stroke, text FIRE / R (pistol), Sprint + Crouch buttons, ammo text bottom-right.
 
 ## Open
+- 2026-12-19 user: walking spread penalty smaller ("not that much"); MODEL a very good shell casing (real mesh) + good drop; AKM dropped mag = its rounds are LOST (like pistol).
 - DONE + saved 2026-12-19 gun extras: AKM spread (0.6 base +0.35/shot max 3.5, +1.4 moving, +3 air, recovers 5/s); AKM mag drop at MagOut (clone falls slightly forward, fades after 5s; in-hand mag hidden until 0.85s = new mag); brass casings on both guns (max 25, fade 2.5s; AK from Bolt attachment, pistol from slide); empty click (temp sound rbxasset://sounds/clickfast.wav until real sounds are picked). AKM ammo math unchanged (dropped mag rounds still kept).
 - SOUNDS (user 2026-12-19): do NOT generate sounds myself and NOT ElevenLabs. Use real recorded sounds (free libraries), user listens and picks.
 - 2026-12-19 user: button outlines look slightly CUT OFF (Run and others) -> fix: inner stroke + whole-pixel positions. Outline must brighten FASTER (0.06s on, 0.16s off).

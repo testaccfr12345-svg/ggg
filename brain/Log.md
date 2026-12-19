@@ -67,3 +67,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - User: next = gun extras (spread etc.). Listing options.
 - 2026-12-19 - The Hit - Picks: AKM spread, AKM mag drop, casings, empty click. Sounds: real recordings only, user picks.
 - 2026-12-19 - The Hit - Gun extras built, tested (casings, mag drop, reload 30, 0 errors), saved.
+- 2026-12-19 - The Hit - Smaller walk spread; model real casings; AKM tactical reload loses dropped-mag rounds.
