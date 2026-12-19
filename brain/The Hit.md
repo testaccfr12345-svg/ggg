@@ -36,6 +36,7 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - Now: plain black circles with white stroke, text FIRE / R (pistol), Sprint + Crouch buttons, ammo text bottom-right.
 
 ## Open
+- 2026-12-19 user: AKM casing glitches (comes out and gets stuck, not thrown); pistol casing better but must be a realistic THROW to the right side. Then make the sound pages.
 - DONE + saved 2026-12-19: walk spread smaller (AK 0.7, pistol 0.6); modeled casings in Blender (maps/blender/casings.py: 7.62x39 bottleneck + 9mm, rim/extractor groove/primer/open mouth) -> ReplicatedStorage.GunFX.Casing762 (rbxassetid://124933528367831) / Casing9mm (rbxassetid://130725066315099), brass Metal, bouncy brass physics, tumble spin; AKM tactical reload loses dropped-mag rounds (+1 chambered = 31).
 - DONE + saved 2026-12-19 gun extras: AKM spread (0.6 base +0.35/shot max 3.5, +1.4 moving, +3 air, recovers 5/s); AKM mag drop at MagOut (clone falls slightly forward, fades after 5s; in-hand mag hidden until 0.85s = new mag); brass casings on both guns (max 25, fade 2.5s; AK from Bolt attachment, pistol from slide); empty click (temp sound rbxasset://sounds/clickfast.wav until real sounds are picked). AKM ammo math unchanged (dropped mag rounds still kept).
 - SOUNDS (user 2026-12-19): do NOT generate sounds myself and NOT ElevenLabs. Use real recorded sounds (free libraries), user listens and picks.
