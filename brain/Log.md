@@ -155,3 +155,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Shotgun: better muzzle flash, pump after every reload (saved). New insert/pump sound options A-D sent, waiting.
 - 2026-12-19 - The Hit - Pump waits 0.4 s after shot (saved). Shotgun shot sound options A-E sent.
 - 2026-12-19 - The Hit - Shotgun shot = Saiga-12 (107337274148741); SPAS-12 spare 132910718554322. Saved.
+- 2026-12-19 - The Hit - Shotgun shot = SPAS-12 (user pick). Saved.

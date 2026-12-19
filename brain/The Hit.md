@@ -116,3 +116,4 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - 2026-12-19 user: shot + pump sounded at the same time -> pump now waits 0.4 s after the shot (PUMP_DELAY; pump moves ~0.55 s after). Saved.
 - 2026-12-19 user wants a NEW, better shotgun SHOT sound. Sent options (arena/sounds/shotgun_shot/): A craigsmith #486060 loud 12ga, B Saiga-12 #569309, C SPAS-12 #882375, D db465 #865986, E 20 gauge #427595, NOW = current #660299. All cut to one shot + natural tail, made loud (soft-clip). Waiting for pick (also still waiting on reload sound set A-D).
 - 2026-12-19 user: SPAS-12 and Saiga shot both good, try Saiga first. Uploaded Saiga 107337274148741 (now SFX.Shot, vol 1.6) + SPAS-12 spare 132910718554322. Saved.
+- 2026-12-19 user picked SPAS-12 shot: SFX.Shot = 132910718554322 (Saiga 107337274148741 unused). Saved.
