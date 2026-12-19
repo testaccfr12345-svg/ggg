@@ -458,7 +458,7 @@ local function hookHUD()
 			trigger()
 		end
 	end)
-	hud:WaitForChild("Reload").Event:Connect(function()
+	hud:WaitForChild("ReloadPressed").Event:Connect(function()
 		if S.equipped then
 			reload()
 		end

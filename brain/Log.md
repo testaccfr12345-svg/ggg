@@ -34,3 +34,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Jump icon: no stickman. Making non-figure options.
 - 2026-12-19 - The Hit - Jump icon options 2 (no stickman): A solid arrow, B lift off, C double up, D spring, E sneaker, F arc arrow.
 - 2026-12-19 - The Hit - Keep Jump; jump icon C (double chevron). Building HUD style Q.
+- 2026-12-19 - The Hit - HUD style Q built, tested, saved in TheHit. New icons uploaded. AKM recoil -10% saved. Fixed HUD event name clash (ReloadPressed).

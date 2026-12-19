@@ -247,7 +247,7 @@ local function hookHUD()
 	hud:WaitForChild("FireUp").Event:Connect(function()
 		S.firing = false
 	end)
-	hud:WaitForChild("Reload").Event:Connect(function()
+	hud:WaitForChild("ReloadPressed").Event:Connect(function()
 		if S.equipped then reload() end
 	end)
 end

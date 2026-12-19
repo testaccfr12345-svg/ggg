@@ -16,7 +16,7 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - AKM reload: original reload + light upgrade. User REJECTED the mag-on-mag style. Don't retry it.
 - AKM recoil: hard, then 25% less. No crosshair on any gun.
 - Pistol ammo (2026-12-18): tactical reload drops the old mag WITH its rounds (lost); the chambered round stays, so a tactical reload gives 12+1 = 13. Empty reload gives 12. Reload is skipped if the new mag would not add ammo. Not yet installed in TheHit.rbxl (relay token changed).
-- HUD icons (uploaded 2026-12-18, white 512 alpha): Run rbxassetid://92707257000445, Crouch rbxassetid://76141437942977, Jump rbxassetid://86187702512774, Reload rbxassetid://131760245971668. Fire bullet is drawn with Frames (no upload). Files: arena/ui/icons/.
+- HUD icons IN USE (white 512 alpha): Run rbxassetid://83186946157480, Crouch rbxassetid://96556375173182, Jump (double chevron) rbxassetid://113162045466335, Reload rbxassetid://131760245971668. Old unused: Run 92707257000445, Crouch 76141437942977, Jump 86187702512774. Fire bullet is drawn with Frames (no upload). Files: arena/ui/icons/.
 - Bullet hole decal: rbxassetid://134931750297274 (approved).
 - Not needed (solo): showing shots to others, friendly fire, server anti-cheat.
 
@@ -36,12 +36,12 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - Now: plain black circles with white stroke, text FIRE / R (pistol), Sprint + Crouch buttons, ammo text bottom-right.
 
 ## Open
-- 2026-12-19 user: new button designs that do NOT copy Horizon; gun name smaller; ammo stays top-right. AKM recoil slightly less (done: ~10% less on all kick values).
+- 2026-12-19 user: new button designs that do NOT copy Horizon; gun name smaller; ammo stays top-right. AKM recoil slightly less (done + saved in TheHit: ~10% less on all kick values).
 - Round 4 (`arena/ui_hud_options4.png`): J Light (off-white buttons), K Red edge (dark glass + red bottom glow), L Outline (thick rings). All circles, no labels, smaller gun name (9px). User REJECTED all ("booty", 2026-12-19). 4 rounds rejected: next ask which real game HUD they like and copy that feel.
 - User said "show all" -> round 5 (`arena/ui_hud_options5.png`): M COD Mobile feel, N PUBG Mobile feel, O Standoff 2 feel, P Arena Breakout feel.
 - 2026-12-19 user: ALL CIRCLES, keep the text labels BELOW the icons (like P), Fire = the current in-game fire red rgb(216,69,42) (solid), use those icons. Then NEW icons for Jump, Run, Crouch.
 - Round 6 (`arena/ui_hud_options6.png`): Q final style (P look, circles, labels under, red fire, red when on) + icon sets 1 Figures / 2 Arrows / 3 Figure+motion. User: "good" (Q style OK, figures set 1) BUT change the Jump icon (2026-12-19). Jump options round 1 (figures A-E) rejected: user wants NO stickman for Jump.
-- FINAL (2026-12-19): keep Jump. Jump icon = C double up-chevron. Run + Crouch = figure icons (set 1). Style Q: circles, dark grey-green rgba(28,32,28,.5) + rim rgba(190,200,175,.45), icons/labels rgb(222,226,212), Oswald labels under icons, Fire solid red rgb(216,69,42) white icon/label, red ring+icon when on. Gun name 9px. Building now.
+- FINAL (2026-12-19): keep Jump. Jump icon = C double up-chevron. Run + Crouch = figure icons (set 1). Style Q: circles, dark grey-green rgba(28,32,28,.5) + rim rgba(190,200,175,.45), icons/labels rgb(222,226,212), Oswald labels under icons, Fire solid red rgb(216,69,42) white icon/label, red ring+icon when on. Gun name 9px. BUILT + tested + SAVED in TheHit 2026-12-19 (HitHUD).
 - 2026-12-18 user: fix the AKM bugs "and etc" (death ghost, double hooks, other audit items).
 - FIXED + tested 2026-12-19: AKM ghost after death, AKM double hooks, server NaN `from` check.
 - Offered, not picked: AKM empty reload with bolt, dropped mag, spread, sprint/crouch poses.

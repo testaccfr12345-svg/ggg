@@ -8,20 +8,23 @@ local pg = player:WaitForChild("PlayerGui")
 
 local W = Color3.fromRGB(233, 230, 225)
 local RED = Color3.fromRGB(216, 69, 42)
-local DARK = Color3.fromRGB(14, 14, 15)
 local GREY = Color3.fromRGB(143, 138, 131)
+local FILL = Color3.fromRGB(28, 32, 28)
+local RIM = Color3.fromRGB(190, 200, 175)
+local INK = Color3.fromRGB(222, 226, 212)
 local ICONS = {
-	Run = "rbxassetid://92707257000445",
-	Crouch = "rbxassetid://76141437942977",
-	Jump = "rbxassetid://86187702512774",
+	Run = "rbxassetid://83186946157480",
+	Crouch = "rbxassetid://96556375173182",
+	Jump = "rbxassetid://113162045466335",
 	Reload = "rbxassetid://131760245971668",
 }
+local ICON_SIZE = { Run = 0.4, Crouch = 0.4, Jump = 0.4, Reload = 0.37, Fire = 0.4 }
 local LAYOUT = {
-	Jump = { right = 48, bottom = 46, d = 70, label = "JUMP", text = 13 },
-	Run = { right = 67, bottom = 133, d = 58, label = "RUN", text = 10 },
-	Crouch = { right = 124, bottom = 28, d = 54, label = "CROUCH", text = 10 },
-	Fire = { right = 196, bottom = 112, d = 86, label = "FIRE", text = 13 },
-	Reload = { right = 67, bottom = 214, d = 50, label = "RELOAD", text = 10 },
+	Jump = { right = 48, bottom = 46, d = 70, label = "JUMP", text = 9 },
+	Run = { right = 67, bottom = 133, d = 58, label = "RUN", text = 8 },
+	Crouch = { right = 124, bottom = 28, d = 54, label = "CROUCH", text = 8 },
+	Fire = { right = 196, bottom = 112, d = 86, label = "FIRE", text = 9 },
+	Reload = { right = 67, bottom = 214, d = 50, label = "RELOAD", text = 8 },
 }
 local PRESS = TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 
@@ -75,9 +78,10 @@ local function tracked(parent, name, text, size, weight, color, gap, order)
 		end
 	end
 	set(text)
-	local function paint(c)
+	local function paint(c, t)
 		for _, l in letters do
 			l.TextColor3 = c
+			l.TextTransparency = t or 0
 		end
 	end
 	return f, set, paint
@@ -91,7 +95,7 @@ local gui = new("ScreenGui", pg, {
 })
 local fireDown = new("BindableEvent", gui, { Name = "FireDown" })
 local fireUp = new("BindableEvent", gui, { Name = "FireUp" })
-local reloadEv = new("BindableEvent", gui, { Name = "Reload" })
+local reloadEv = new("BindableEvent", gui, { Name = "ReloadPressed" })
 
 local ammo = new("Frame", gui, {
 	Name = "Ammo",
@@ -107,7 +111,7 @@ new("UIListLayout", ammo, {
 	SortOrder = Enum.SortOrder.LayoutOrder,
 	Padding = UDim.new(0, 2),
 })
-local _, setGunName = tracked(ammo, "Gun", "", 11, Enum.FontWeight.SemiBold, GREY, 3, 1)
+local _, setGunName = tracked(ammo, "Gun", "", 9, Enum.FontWeight.SemiBold, GREY, 2, 1)
 local row = new("Frame", ammo, {
 	Name = "Count",
 	LayoutOrder = 2,
@@ -150,7 +154,7 @@ local line = new("Frame", ammo, {
 	BackgroundColor3 = Color3.new(1, 1, 1),
 	BackgroundTransparency = 0.88,
 	BorderSizePixel = 0,
-	Size = UDim2.fromOffset(120, 2),
+	Size = UDim2.fromOffset(110, 2),
 })
 local fill = new("Frame", line, { Name = "Fill", BackgroundColor3 = RED, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1) })
 local tick = new("Frame", line, {
@@ -221,14 +225,14 @@ local function makeButton(name)
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(1, -spot.right, 1, -spot.bottom),
 		Size = UDim2.fromOffset(d, d),
-		BackgroundColor3 = fire and RED or DARK,
-		BackgroundTransparency = fire and 0 or 0.45,
+		BackgroundColor3 = fire and RED or FILL,
+		BackgroundTransparency = fire and 0 or 0.5,
 		BorderSizePixel = 0,
 	})
-	new("UICorner", b, { CornerRadius = name == "Jump" and UDim.new(0.5, 0) or UDim.new(0, 4) })
+	new("UICorner", b, { CornerRadius = UDim.new(0.5, 0) })
 	local stroke = new("UIStroke", b, {
-		Color = Color3.new(1, 1, 1),
-		Transparency = fire and 1 or 0.88,
+		Color = RIM,
+		Transparency = fire and 1 or 0.55,
 		Thickness = 1,
 		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 	})
@@ -239,7 +243,7 @@ local function makeButton(name)
 		HorizontalAlignment = Enum.HorizontalAlignment.Center,
 		VerticalAlignment = Enum.VerticalAlignment.Center,
 		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 2),
+		Padding = UDim.new(0, 3),
 	})
 	local icon
 	if fire then
@@ -250,12 +254,17 @@ local function makeButton(name)
 			LayoutOrder = 1,
 			BackgroundTransparency = 1,
 			Image = ICONS[name],
-			ImageColor3 = W,
+			ImageColor3 = INK,
+			ImageTransparency = 0.08,
 			ScaleType = Enum.ScaleType.Fit,
 		})
 	end
-	icon.Size = UDim2.fromOffset(math.floor(d * 0.4), math.floor(d * 0.4))
-	local _, _, paint = tracked(content, "Label", spot.label, spot.text, Enum.FontWeight.SemiBold, fire and Color3.new(1, 1, 1) or W, 2, 2)
+	local isz = math.floor(d * ICON_SIZE[name] + 0.5)
+	icon.Size = UDim2.fromOffset(isz, isz)
+	local _, _, paint = tracked(content, "Label", spot.label, spot.text, Enum.FontWeight.SemiBold, fire and Color3.new(1, 1, 1) or INK, spot.text >= 9 and 2 or 1, 2)
+	if not fire then
+		paint(INK, 0.22)
+	end
 	local t = { button = b, stroke = stroke, scale = scale, icon = icon, paint = paint, fire = fire }
 	buttons[name] = t
 	return t
@@ -268,18 +277,19 @@ end
 local function pressLook(t, on)
 	TweenService:Create(t.scale, PRESS, { Scale = on and 0.95 or 1 }):Play()
 	if not t.fire then
-		TweenService:Create(t.button, PRESS, { BackgroundTransparency = on and 0.35 or 0.45 }):Play()
+		TweenService:Create(t.button, PRESS, { BackgroundTransparency = on and 0.4 or 0.5 }):Play()
 	end
 end
 
 local function activeLook(t, on)
-	t.stroke.Color = on and RED or Color3.new(1, 1, 1)
-	t.stroke.Thickness = on and 2 or 1
-	t.stroke.Transparency = on and 0 or 0.88
+	t.stroke.Color = on and RED or RIM
+	t.stroke.Thickness = on and 1.5 or 1
+	t.stroke.Transparency = on and 0 or 0.55
 	if t.icon:IsA("ImageLabel") then
-		t.icon.ImageColor3 = on and RED or W
+		t.icon.ImageColor3 = on and RED or INK
+		t.icon.ImageTransparency = on and 0 or 0.08
 	end
-	t.paint(on and RED or W)
+	t.paint(on and RED or INK, on and 0 or 0.22)
 end
 
 local held = {}
