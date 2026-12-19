@@ -30,3 +30,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - User: circles + labels below icons, fire = in-game red, then new jump/run/crouch icons.
 - 2026-12-19 - The Hit - HUD round 6: Q style + 3 icon sets for jump/run/crouch.
 - 2026-12-19 - The Hit - User OK with Q style + figure icons, but wants a different Jump icon.
+- 2026-12-19 - The Hit - Jump icon options A Tuck / B Leap / C Hurdle / D Arc / E Spring up (arena/ui_jump_icons.png).
