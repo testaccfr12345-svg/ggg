@@ -10,7 +10,6 @@ local W = Color3.fromRGB(233, 230, 225)
 local RED = Color3.fromRGB(216, 69, 42)
 local GREY = Color3.fromRGB(143, 138, 131)
 local FILL = Color3.fromRGB(28, 32, 28)
-local RIM = Color3.fromRGB(190, 200, 175)
 local INK = Color3.fromRGB(222, 226, 212)
 local ICONS = {
 	Run = "rbxassetid://83186946157480",
@@ -220,8 +219,8 @@ local function makeButton(name)
 	})
 	new("UICorner", b, { CornerRadius = UDim.new(0.5, 0) })
 	local stroke = new("UIStroke", b, {
-		Color = RIM,
-		Transparency = fire and 0.3 or 0.55,
+		Color = Color3.new(1, 1, 1),
+		Transparency = fire and 0.25 or 0.4,
 		Thickness = 1,
 		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 	})
@@ -247,10 +246,7 @@ local function makeButton(name)
 	icon.ImageRectSize = Vector2.new(r[3], r[4])
 	local isz = math.floor(d * ICON_K[name] + 0.5)
 	icon.Size = UDim2.fromOffset(isz, isz)
-	local _, _, paint = tracked(content, "Label", spot.label, spot.text, Enum.FontWeight.SemiBold, fire and Color3.new(1, 1, 1) or INK, 1, 2)
-	if not fire then
-		paint(INK, 0.22)
-	end
+	local _, _, paint = tracked(content, "Label", spot.label, spot.text, Enum.FontWeight.SemiBold, Color3.new(1, 1, 1), 1, 2)
 	local t = { button = b, stroke = stroke, icon = icon, paint = paint, fire = fire }
 	buttons[name] = t
 	return t
@@ -267,12 +263,12 @@ local function pressLook(t, on)
 end
 
 local function activeLook(t, on)
-	t.stroke.Color = on and RED or RIM
+	t.stroke.Color = on and RED or Color3.new(1, 1, 1)
 	t.stroke.Thickness = on and 1.5 or 1
-	t.stroke.Transparency = on and 0 or 0.55
+	t.stroke.Transparency = on and 0 or 0.4
 	t.icon.ImageColor3 = on and RED or INK
 	t.icon.ImageTransparency = on and 0 or 0.08
-	t.paint(on and RED or INK, on and 0 or 0.22)
+	t.paint(on and RED or Color3.new(1, 1, 1), 0)
 end
 
 local held = {}
