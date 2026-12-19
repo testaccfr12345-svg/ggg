@@ -137,3 +137,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Shell stuck out under the gun: shell now follows its own path up INTO the hole (tube height) then forward into the tube, hidden when inside.
 - 2026-12-19 - The Hit - User: shell STILL sticks out; check myself, don't ask user to check.
 - 2026-12-19 - The Hit - ROOT CAUSE: my 870 'bottom' measurements were raycasts on the part's collision BOX, not the visual mesh. Visual receiver bottom is y~0.14 (gun space) at z -0.35..-0.6 (side view with markers). Flap was floating 8cm below the gun = the black stick. Fixed flap/hole/hand heights to the real mesh.
+- 2026-12-19 - The Hit - User asked: use the gun's own part to open instead of new parts. Answer: lifter is baked into the receiver mesh (P5 = receiver+barrel+tube one mesh), can't move alone.
