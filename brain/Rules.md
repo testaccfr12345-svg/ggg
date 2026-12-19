@@ -11,3 +11,4 @@
 - Always load the matching skills first (CLAUDE.md list). Research real references before animation work.
 - Ask short questions before big changes when the user asks for it.
 - Design requests: just show style options (simple mockups). Don't open Rustudio or run the game for a design (user, 2026-12-18).
+- Animation previews: send an interactive HTML page (tap to play), not a GIF (user, 2026-12-19).
