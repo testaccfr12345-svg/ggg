@@ -59,3 +59,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Smooth 0.18s outline fade; run/crouch hold. Tested + saved.
 - 2026-12-19 - The Hit - Fix cut-off outlines; faster brighten.
 - 2026-12-19 - The Hit - Outlines inner + whole-pixel button positions; brighten 0.06s, fade 0.16s. Tested + saved.
+- 2026-12-19 - The Hit - BUG: HitHUD was missing from the place (failed install then saved). Reinstalled, verified in edit, saved. Screenshot tool shows 3D only (proof arena/ui_rustudio_screenshot_proof.png).
