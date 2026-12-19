@@ -515,7 +515,7 @@ local function muzzleFlash()
 	local w = 0.14 + math.random() * 0.1
 	side.Width0 = w
 	side.Width1 = w * (0.4 + math.random() * 0.4)
-	muzzleTip.Position = Vector3.new(0, 0, -(0.3 + math.random() * 0.25))
+	muzzleTip.Position = muzzle.Position + Vector3.new(0, 0, -(0.3 + math.random() * 0.25))
 	side.Enabled = math.random() > 0.15
 	light.Brightness = 2 + math.random() * 1.5
 	task.delay(1 / 40, function()

@@ -56,7 +56,7 @@ remote.OnServerEvent:Connect(function(player, kind, model, head, from, to, _inst
 		last[player] = seen
 	end
 	local key = G.Pellets and model or "shot"
-	if seen[key] and now - seen[key] < G.FireGap * 0.8 then
+	if seen[key] and now - seen[key] < G.FireGap * 0.5 then
 		return
 	end
 	seen[key] = now
@@ -74,8 +74,8 @@ remote.OnServerEvent:Connect(function(player, kind, model, head, from, to, _inst
 	end
 	model:SetAttribute("HitFrom", root.Position)
 	if G.Pellets then
-		local n = typeof(count) == "number" and math.clamp(math.floor(count), 1, G.Pellets) or 1
-		local h = typeof(heads) == "number" and math.clamp(math.floor(heads), 0, n) or 0
+		local n = typeof(count) == "number" and count == count and math.clamp(math.floor(count), 1, G.Pellets) or 1
+		local h = typeof(heads) == "number" and heads == heads and math.clamp(math.floor(heads), 0, n) or 0
 		local dist = (tr.Position - root.Position).Magnitude
 		local f = G.Falloff
 		local k = dist <= f.Full and 1 or math.max(f.Floor, 1 - (dist - f.Full) / (f.Zero - f.Full))

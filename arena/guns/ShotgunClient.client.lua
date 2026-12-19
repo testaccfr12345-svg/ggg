@@ -263,8 +263,10 @@ local REST_ARM = CFrame.new(-0.1916, -0.4165, -0.6440, 0.9288, 0.2885, 0.2324, -
 local SHOULDER_HI = TILT * HOLD * GUN_C0 * (REST_ARM.Position - REST_ARM.UpVector * ARM_HALF)
 local SHOULDER_LO = TILT * HOLD * GUN_C0 * Vector3.new(-0.37, -1.24, 0.63)
 local PUMP_HAND = pumpAtt.Position + Vector3.new(0, -0.1, 0.02)
+local PUMP_AXIS = motors.Pump.C0.ZVector
+local TIP_DIR = (muzzleTip.Position - muzzle.Position).Unit
 local PORT = loadAtt.Position
-local PORT_IN = PORT + Vector3.new(0.01, -0.1, 0.03)
+local PORT_IN = PORT + Vector3.new(0.03, -0.07, 0.03)
 local PORT_DEEP = PORT + Vector3.new(0.01, -0.02, -0.05)
 local START = PORT + Vector3.new(-0.22, -0.42, 0.12)
 local LOAD_PIV = CFrame.new(PORT)
@@ -354,7 +356,10 @@ local function hookHUD()
 	hud:WaitForChild("FireDown").Event:Connect(function()
 		if S.equipped then
 			S.firing, S.tap = true, true
-			if S.rl and S.ammo > 0 then S.rl.stop = true end
+			if S.rl and S.ammo > 0 then
+				S.rl.stop = true
+				S.queued = true
+			end
 		end
 	end)
 	hud:WaitForChild("FireUp").Event:Connect(function()
@@ -476,7 +481,7 @@ local function muzzleFlash()
 	local w = 0.2 + math.random() * 0.1
 	side.Width0 = w
 	side.Width1 = w * (0.5 + math.random() * 0.4)
-	muzzleTip.Position = muzzle.Position + Vector3.new(0, 0, -(0.4 + math.random() * 0.3))
+	muzzleTip.Position = muzzle.Position + TIP_DIR * (0.4 + math.random() * 0.3)
 	side.Enabled = true
 	light.Brightness = 4 + math.random() * 1.5
 	task.delay(1 / 30, function()
@@ -553,7 +558,10 @@ UserInputService.InputBegan:Connect(function(i, gp)
 	if not S.equipped or gp then return end
 	if i.UserInputType == Enum.UserInputType.MouseButton1 then
 		S.firing, S.tap = true, true
-		if S.rl and S.ammo > 0 then S.rl.stop = true end
+		if S.rl and S.ammo > 0 then
+			S.rl.stop = true
+			S.queued = true
+		end
 	end
 	if i.KeyCode == Enum.KeyCode.R then reload() end
 end)
@@ -577,6 +585,10 @@ local function reloadStep(now)
 	local t = now - r.t0
 	if r.stage == "in" then
 		local u = smooth(t / RL.into)
+		if r.stop then
+			r.stage, r.t0 = "out", now - (1 - u) * RL.out
+			return u, PUMP_HAND:Lerp(START, u), false
+		end
 		if t >= RL.into then
 			r.stage, r.t0 = "shell", now
 			r.ev = {}
@@ -652,13 +664,21 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 		S.sw.p = Vector3.new(math.clamp(S.sw.p.X, -SW_MAX, SW_MAX), math.clamp(S.sw.p.Y, -SW_MAX, SW_MAX), 0)
 	end
 	local ready = S.equipped and not drawing() and not S.reloading and not pumping()
-	if (S.firing or S.tap) and ready and S.ammo > 0 then
+	if ready and S.needRack then
+		S.needRack = false
+		S.pumpAt = now - PUMP.back0 + 0.02
+		S.pumpEv = {}
+		ready = false
+	end
+	if (S.firing or S.tap or S.queued) and ready and S.ammo > 0 then
+		S.queued = false
 		shoot()
 	elseif (S.firing or S.tap) and ready and S.ammo <= 0 then
 		if S.tap then dryClick() end
 		reload()
 	end
 	S.tap = false
+	if ready and S.ammo <= 0 then S.queued = false end
 	S.lastLook = camera.CFrame.LookVector
 	spring(S.rp, 520, dt)
 	spring(S.rr, 400, dt)
@@ -740,7 +760,7 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	motors.Gun.Transform = REST
 	motors.Pump.Transform = CFrame.new(0, 0, PUMP.travel * pump)
 	motors.RightArm.Transform = RSHIFT
-	local handG = hand or (PUMP_HAND + Vector3.new(0, 0, PUMP.travel * pump))
+	local handG = hand or (PUMP_HAND + PUMP_AXIS * (PUMP.travel * pump))
 	local shoulder = SHOULDER_HI:Lerp(SHOULDER_LO, loadW)
 	motors.LeftArm.Transform = LC0_INV * armTo(handG, W, shoulder)
 	showHandShell(show)
@@ -769,6 +789,10 @@ local function equip(on)
 		S.holsterAt = os.clock()
 		player:SetAttribute("GunHolsterUntil", os.clock() + HOLSTER_T)
 		S.firing = false
+		if (S.rl and S.rl.rack and S.rl.n > 0) or os.clock() - S.pumpAt < PUMP.fwd1 then
+			S.needRack = true
+		end
+		S.queued = false
 		S.reloading = false
 		S.rl = nil
 		S.pumpAt = -10
@@ -796,7 +820,7 @@ local function hookChar(char)
 		holsterDone()
 		vm.Parent = nil
 	end
-	S.ammo, S.reserve, S.reloading, S.rl = CFG.Mag, CFG.Reserve, false, nil
+	S.ammo, S.reserve, S.reloading, S.rl, S.needRack, S.queued = CFG.Mag, CFG.Reserve, false, nil, false, false
 	refreshAmmo()
 	char.ChildAdded:Connect(hookTool)
 	for _, c in ipairs(char:GetChildren()) do hookTool(c) end
