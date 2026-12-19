@@ -69,3 +69,4 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - FIXED + tested 2026-12-19: AKM ghost after death, AKM double hooks, server NaN `from` check.
 - Offered, not picked: AKM empty reload with bolt, dropped mag, spread, sprint/crouch poses.
 - Continue Chapter 1 maps.
+- DONE + saved 2026-12-19: shoot + tail sounds. User: "idk just pick best one". Picks: pistol #427592 (9mm pistol shot) shot 0.32s + tail 1.27s; AKM #855843 (AK-47 shot) shot 0.20s + tail 1.8s. Ids (main account): PistolShot 90249307331464, PistolTail 122049347858323, AKShot 94460410512342, AKTail 107748948594775. Tail plays 0.3s after the last shot (pistol S.tailToken; AKM scheduleTail). 4/4 load, 0 errors.
