@@ -19,12 +19,19 @@ local ICONS = {
 	Reload = "rbxassetid://131760245971668",
 	Fire = "rbxassetid://77329565528021",
 }
-local ICON_SIZE = { Run = 0.4, Crouch = 0.4, Jump = 0.4, Reload = 0.37, Fire = 0.4 }
+local ICON_PX = { Run = 20, Crouch = 20, Jump = 18, Reload = 18, Fire = 24 }
+local ICON_RECT = {
+	Run = { 75, 38, 369, 442 },
+	Crouch = { 132, 49, 252, 422 },
+	Jump = { 81, 92, 350, 350 },
+	Reload = { 40, 40, 432, 432 },
+	Fire = { 173, 32, 166, 444 },
+}
 local LAYOUT = {
-	Jump = { right = 48, bottom = 46, d = 70, label = "JUMP", text = 9 },
+	Jump = { right = 48, bottom = 46, d = 70, label = "JUMP", text = 8 },
 	Run = { right = 67, bottom = 133, d = 58, label = "RUN", text = 8 },
 	Crouch = { right = 124, bottom = 28, d = 54, label = "CROUCH", text = 8 },
-	Fire = { right = 196, bottom = 112, d = 86, label = "FIRE", text = 9 },
+	Fire = { right = 196, bottom = 112, d = 86, label = "FIRE", text = 8 },
 	Reload = { right = 67, bottom = 214, d = 50, label = "RELOAD", text = 8 },
 }
 local PRESS = TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
@@ -214,11 +221,10 @@ local function makeButton(name)
 	new("UICorner", b, { CornerRadius = UDim.new(0.5, 0) })
 	local stroke = new("UIStroke", b, {
 		Color = RIM,
-		Transparency = fire and 1 or 0.55,
+		Transparency = fire and 0.3 or 0.55,
 		Thickness = 1,
 		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 	})
-	local scale = new("UIScale", b, {})
 	local content = new("Frame", b, { Name = "Content", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) })
 	new("UIListLayout", content, {
 		FillDirection = Enum.FillDirection.Vertical,
@@ -236,13 +242,15 @@ local function makeButton(name)
 		ImageTransparency = fire and 0 or 0.08,
 		ScaleType = Enum.ScaleType.Fit,
 	})
-	local isz = math.floor(d * ICON_SIZE[name] + 0.5)
-	icon.Size = UDim2.fromOffset(isz, isz)
-	local _, _, paint = tracked(content, "Label", spot.label, spot.text, Enum.FontWeight.SemiBold, fire and Color3.new(1, 1, 1) or INK, spot.text >= 9 and 2 or 1, 2)
+	local r = ICON_RECT[name]
+	icon.ImageRectOffset = Vector2.new(r[1], r[2])
+	icon.ImageRectSize = Vector2.new(r[3], r[4])
+	icon.Size = UDim2.fromOffset(ICON_PX[name], ICON_PX[name])
+	local _, _, paint = tracked(content, "Label", spot.label, spot.text, Enum.FontWeight.SemiBold, fire and Color3.new(1, 1, 1) or INK, 1, 2)
 	if not fire then
 		paint(INK, 0.22)
 	end
-	local t = { button = b, stroke = stroke, scale = scale, icon = icon, paint = paint, fire = fire }
+	local t = { button = b, stroke = stroke, icon = icon, paint = paint, fire = fire }
 	buttons[name] = t
 	return t
 end
@@ -252,7 +260,6 @@ for _, n in { "Jump", "Run", "Crouch", "Fire", "Reload" } do
 end
 
 local function pressLook(t, on)
-	TweenService:Create(t.scale, PRESS, { Scale = on and 0.95 or 1 }):Play()
 	if not t.fire then
 		TweenService:Create(t.button, PRESS, { BackgroundTransparency = on and 0.4 or 0.5 }):Play()
 	end
