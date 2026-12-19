@@ -52,3 +52,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-19 select screen v2: cards 330x460 (was 296x416), centred pair (left 290 / 660, gap 40), top 115 (selected lifts to 109), avatar image 230x330 at 28, name at 404; tick removed. design/avatar_v2/select_check.png.
 - 2026-12-19 user: Man/Woman names a bit lower -> name y 404 -> 420 in the 460 card.
 - 2026-12-19 user meant move the Man/Woman CARDS down (label move wasn't it). Cards top 115 -> 145 (selected 139).
+- 2026-12-19 user: Next button + its > need better size/position. Next = 210x64 at R(1022,616) (right edge 1232 like Done), text 30, chevron 22, gap 8.

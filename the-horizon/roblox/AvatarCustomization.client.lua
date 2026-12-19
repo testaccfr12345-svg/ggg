@@ -381,7 +381,12 @@ do
 		label(card, body, 34, UDim2.new(0, 0, 0, 420), 330, { TextXAlignment = Enum.TextXAlignment.Center })
 		ui.cards[body] = { card = card, stroke = cs, fill = cf, x = x + 2 }
 	end
-	local nb, nt, ni = button(s1, R(1072, 624), 160, "yellow", "Next", ICONS.Next, false)
+	local nb, nt, ni = button(s1, R(1022, 616), 210, "yellow", "Next", ICONS.Next, false)
+	nb.Size = UDim2.fromOffset(210, 64)
+	nt.TextSize = px(30)
+	nt.Size = UDim2.fromOffset(0, 64)
+	ni.Size = UDim2.fromOffset(22, 22)
+	nb:FindFirstChildWhichIsA("Frame"):FindFirstChildWhichIsA("UIListLayout").Padding = UDim.new(0, 8)
 	ui.next, ui.nextText, ui.nextIcon = nb, nt, ni
 end
 
