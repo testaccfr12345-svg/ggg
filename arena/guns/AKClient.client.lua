@@ -28,7 +28,7 @@ local CFG = {
 	Glow = "rbxassetid://78615440676567",
 	Spark = "rbxassetid://115254309039535",
 	Smoke = "rbxassetid://115713613702198",
-	Sounds = { Shot = { "rbxassetid://92548218332516", 1.5 }, MagOut = { "rbxassetid://79353004725229", 0.8 }, MagIn = { "rbxassetid://79828491543713", 0.9 } },
+	Sounds = { Shot = { "rbxassetid://92548218332516", 1.5 }, MagOut = { "rbxassetid://79353004725229", 0.8 }, MagIn = { "rbxassetid://89348317732309", 0.9 } },
 }
 
 local S = { rp = { p = Vector3.zero, v = Vector3.zero }, rr = { p = Vector3.zero, v = Vector3.zero }, cam = { p = Vector3.zero, v = Vector3.zero }, sw = { p = Vector3.zero, v = Vector3.zero }, bob = 0, bobA = 0, sprint = false, equipped = false, firing = false, reloading = false, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, heat = 0, smokeAlive = 0, blow = nil, shotsInBurst = 0, reloadStart = 0, lastLook = nil, shake = CFrame.new(), tailToken = 0, played = {}, th = {}, wsm = nil, vk = { p = Vector3.zero, v = Vector3.zero }, vkApplied = nil, burst = 0, lastBurst = 0, drift = 0, holsterAt = nil, drawAt = -10 }
@@ -135,7 +135,7 @@ local SFX = {
 	DryPistol = "rbxassetid://112461196875781",
 	DryRifle = "rbxassetid://79215911493437",
 	AKMagOut = "rbxassetid://79353004725229",
-	AKMagIn = "rbxassetid://79828491543713",
+	AKMagIn = "rbxassetid://89348317732309",
 	PistolMagOut = "rbxassetid://76597266034209",
 	PistolMagIn = "rbxassetid://116536605285934",
 	SlideRelease = "rbxassetid://127004958396188",
