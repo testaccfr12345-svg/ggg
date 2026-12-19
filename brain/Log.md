@@ -195,3 +195,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - Horizon - Beard icons A-C rejected.
 - 2026-12-19 - Horizon - Beard icons D-F sent.
 - 2026-12-19 - Horizon - Beard icon: beard only, no mustache.
+- 2026-12-19 - Horizon - Beard icon ref = loading screen caveman beard (bushy, shaggy).
