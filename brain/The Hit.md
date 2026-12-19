@@ -96,4 +96,5 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - 2026-12-19 user REJECTED TurboFusion reload ("hell nah"). Removed completely. Keep OUR shotgun reload (v5) and improve it step by step: user tells what to change.
 - 2026-12-19 user: fix shotgun hand clipping + add an in-game TUNER for the shotgun reload (hand positions, reload timing, where the shell goes) so the user can adjust it themselves.
 - 2026-12-19 shotgun reload tuner added (TEMP, arena/guns/SGTuner.client.lua, saved in place; REMOVE before release). Pages: HAND keys 1-6 (X/Y/Z gun space + time), SHELL IN HAND (offset + push), GUN POSE (tilt/move), TIMING (speed, shell-in, shell-hide, loop end). Values live in _G.SGTune; read them from the client when the user says done, then bake into ShotgunClient. Hand keys lowered to fix clipping (hand stays under the gun bottom).
+- 2026-12-19 user: tuner page buttons (< >) too hard to hit -> big PREV/NEXT buttons + RIGHT ARM page. Wants the loading port to OPEN (lifter flap swings up) when the shell goes in.
 
