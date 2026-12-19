@@ -54,7 +54,7 @@ DEFS.R870 = {
 			tabs = {
 				{ name = "L HAND", steps = hand },
 				{ name = "R HAND", steps = { { name = "RIGHT ARM", MOVE = field("rpos", POS), TURN = field("rrot", ANG) } } },
-				{ name = "SHELL", steps = { { name = "IN HAND", MOVE = field("shell", POS) }, { name = "PUSH IN", MOVE = field("push", POS) } } },
+				{ name = "SHELL", steps = { { name = "IN HAND", MOVE = field("shell", POS) }, { name = "PUSH IN", MOVE = field("push", POS) }, { name = "AT HOLE", MOVE = field("inC", POS) }, { name = "IN TUBE", MOVE = field("deepC", POS) } } },
 				{ name = "GUN", steps = { { name = "DURING RELOAD", MOVE = field("move", POS), TURN = field("rot", ANG) } } },
 				{ name = "LIFTER", steps = { { name = "OPEN ANGLE", TURN = rows({ num("OPEN", "lift", ANG) }) } } },
 				{ name = "TIMING", steps = { { name = "TIMING", TIME = rows({ num("SPEED", "speed", 10, 0.05), num("SHELL IN", "insertT", TIME), num("SHELL HIDE", "goneT", TIME) }) } } },
@@ -79,7 +79,7 @@ DEFS.R870 = {
 				local function v3(v) return { v.X, v.Y, v.Z } end
 				local keys = {}
 				for i, k in ipairs(T.keys) do keys[i] = { k[1], v3(k[2]) } end
-				return { gun = "R870", keys = keys, shell = v3(T.shell), push = v3(T.push), rot = v3(T.rot), move = v3(T.move), rpos = v3(T.rpos), rrot = v3(T.rrot), speed = T.speed, insertT = T.insertT, goneT = T.goneT, lift = T.lift }
+				return { gun = "R870", keys = keys, shell = v3(T.shell), push = v3(T.push), rot = v3(T.rot), move = v3(T.move), rpos = v3(T.rpos), rrot = v3(T.rrot), speed = T.speed, insertT = T.insertT, goneT = T.goneT, lift = T.lift, inC = v3(T.inC), deepC = v3(T.deepC) }
 			end,
 		}
 	end,

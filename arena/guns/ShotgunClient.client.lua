@@ -624,6 +624,8 @@ local TUNE = {
 	rpos = Vector3.new(0.350, 0.200, 0.650),
 	rrot = Vector3.new(1.500, 0.500, 0.000),
 	lift = 22,
+	inC = Vector3.new(0.006, 0.200, -0.470),
+	deepC = Vector3.new(0.006, 0.170, -0.600),
 }
 _G.SGTune = TUNE
 TUNE.start = function()
@@ -891,8 +893,7 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 		local tt, K = TUNE.t or 0, TUNE.keys
 		if S.rl and S.rl.stage == "shell" and tt > K[2][1] then
 			local startC = K[2][2] + TUNE.shell
-			local inC = Vector3.new(0.006, 0.2, -0.47)
-			local deepC = Vector3.new(0.006, 0.19, -0.68)
+			local inC, deepC = TUNE.inC, TUNE.deepC
 			if tt < K[3][1] then
 				local u = (tt - K[2][1]) / (K[3][1] - K[2][1])
 				c = startC:Lerp(inC, u * u * (3 - 2 * u))
@@ -902,7 +903,7 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 			end
 		end
 		shellP.CFrame = gunW * CFrame.new(c) * CFrame.Angles(0, math.pi, 0)
-		headP.CFrame = shellP.CFrame * CFrame.new(0, 0, -0.1225)
+		headP.CFrame = shellP.CFrame * CFrame.new(0, 0, -0.0825)
 		shellP.Transparency, headP.Transparency = 0, 0
 	else
 		shellP.Transparency, headP.Transparency = 1, 1
