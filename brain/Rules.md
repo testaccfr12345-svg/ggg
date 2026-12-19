@@ -16,3 +16,4 @@
 - Sound previews: send single MP3 files with SendUserFile (one per option). HTML/artifact audio does not play on the user's phone (2026-12-19).
 - Gun shot sounds: user prefers LOUD, punchy shots. Keep the old shot 92548218332516 (user 2026-12-19: "just keep our shi"). Tails: real, long (~3s).
 - Never change a look (arms, style, colors) the user didn't ask for. Ask first (2026-12-19).
+- Tuners: never stop the user's Play without first reading the live tuner values and baking them into the script (they reset on stop) (2026-12-19).
