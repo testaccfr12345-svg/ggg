@@ -242,3 +242,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Counter Blox MAC-10 reference sent.
 - 2026-12-19 - The Hit - Uzi idle hold fixed (forward, lower-right). Saved.
 - 2026-12-19 - The Hit - User wants Uzi one-handed (pending go).
+- 2026-12-19 - The Hit - Uzi one-hand go.
