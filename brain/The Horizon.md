@@ -14,3 +14,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-19 avatar icons v3 (original outline style, one stroke 8/100, all centred in the same ~76 box, + new Skin drop icon) replaced v2 in the-horizon/design/avatar_v2/icons/.
 - 2026-12-19 icons v3 shown on the customize screen: the-horizon/design/avatar_v2/w_both.png (Avatar3.html).
 - 2026-12-19 user: Mouth, Eyes and Skin icons need to be better (rest OK).
+- 2026-12-19 sent options for Eyes (A lashes, B two eyes, C filled iris+shine), Mouth (A open grin, B smile curve, C lips), Skin (A hand, B half-filled circle, C 3 swatch circles): the-horizon/design/avatar_v2/icons/options/opts.png. Waiting for pick.
