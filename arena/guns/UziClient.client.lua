@@ -385,11 +385,11 @@ local HAND_T = {
 	{ 0.2, GRAB + DN * 0.14 + LFT * 0.06 + BACK * 0.03 },
 	{ 0.3, GRAB },
 	{ 0.36, GRAB + DN * 0.012 },
-	{ 0.62, GRAB + DN * 0.5 + LFT * 0.05 },
-	{ 0.86, GRAB + DN * 1.3 + LFT * 0.55 + BACK * 0.15 },
-	{ 1.02, GRAB + DN * 1.2 + LFT * 0.45 + BACK * 0.12 },
-	{ 1.2, GRAB + DN * 0.5 + LFT * 0.03 },
-	{ 1.28, GRAB + DN * 0.42 },
+	{ 0.62, GRAB + DN * 0.34 + LFT * 0.08 },
+	{ 0.86, GRAB + DN * 0.85 + LFT * 0.95 + BACK * 0.15 },
+	{ 1.02, GRAB + DN * 0.8 + LFT * 0.85 + BACK * 0.12 },
+	{ 1.2, GRAB + DN * 0.4 + LFT * 0.12 },
+	{ 1.28, GRAB + DN * 0.34 },
 	{ 1.41, GRAB + DN * 0.015 },
 	{ 1.46, GRAB - DN * 0.004 },
 	{ 1.53, GRAB + DN * 0.08 + LFT * 0.02 },
@@ -398,7 +398,46 @@ local HAND_T = {
 local POSE_W = { { 0, 0 }, { 0.26, 1 }, { 1.5, 1 }, { 1.95, 0 } }
 local GC0, GC0_INV = motors.Gun.C0, motors.Gun.C0:Inverse()
 -- magazine pose: gun comes up, turns its left side to you and rolls so the grip floor points left (mag comes out down-left, clear of the right arm)
-local MAG_POSE = CFrame.new(-0.2, 0.3, -0.15) * GC0 * CFrame.fromOrientation(math.rad(20), math.rad(45), math.rad(-80)) * GC0_INV
+-- gun pose during the mag change, keyed like the pistol reload (small tilt, moving hold, push on insert, settle)
+-- then chased by springs so it moves with weight instead of a straight tween
+local MAG_P, MAG_R = Vector3.new(-0.14, 0.3, -0.1), Vector3.new(10, 22, -40) -- about half the old tilt
+local function ease(u, kind)
+	u = math.clamp(u, 0, 1)
+	if kind == "out" then return 1 - (1 - u) * (1 - u) end
+	if kind == "in" then return u * u end
+	return u * u * (3 - 2 * u)
+end
+local function sampleK(track, t)
+	if t <= track[1][1] then return track[1][2] end
+	for i = 2, #track do
+		local b = track[i]
+		if t <= b[1] then
+			local a = track[i - 1]
+			return a[2]:Lerp(b[2], ease((t - a[1]) / math.max(1e-4, b[1] - a[1]), b[3]))
+		end
+	end
+	return track[#track][2]
+end
+local function poseKeys()
+	local P, R, V3 = MAG_P, MAG_R, Vector3.new
+	return {
+		{ 0, Vector3.zero }, { 0.05, V3(0.004, -0.008, 0.004), "out" }, { 0.3, P }, { 0.6, P + V3(0.004, -0.006, 0) },
+		{ 1.3, P + V3(0.006, -0.02, 0) }, { 1.42, P + V3(0.004, -0.004, 0), "out" }, { 1.88, Vector3.zero },
+	}, {
+		{ 0, Vector3.zero }, { 0.05, V3(-2, -2, 2), "out" }, { 0.3, R }, { 0.6, R + V3(-2, 2, 1) },
+		{ 1.3, R + V3(-4, 3, -2) }, { 1.43, R + V3(-1, 2, 0), "out" }, { 1.88, Vector3.zero },
+	}
+end
+local POS_K, ORI_K = poseKeys()
+local function chase(sp, target, w, z, dt)
+	local n = math.max(1, math.ceil(dt * 240))
+	local h = dt / n
+	for _ = 1, n do
+		sp.v += ((target - sp.p) * w * w - sp.v * 2 * z * w) * h
+		sp.p += sp.v * h
+	end
+end
+S.ugp, S.ugo = { p = Vector3.zero, v = Vector3.zero }, { p = Vector3.zero, v = Vector3.zero }
 local function magOffset(t, hand)
 	-- mag CFrame in handle space while it is in the left hand; nil = seated in the grip
 	local attached = (t >= 0.3 and t < RL.drop) or (t >= RL.newMag and t < RL.slap)
@@ -811,11 +850,17 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 			S.empty = false
 			refreshAmmo()
 		else
-			RW = HOLD * CFrame.new():Lerp(MAG_POSE, weightAt(POSE_W, t))
+			S.gpT, S.goT = sampleK(POS_K, t), sampleK(ORI_K, t)
 			handG = path(HAND_T, t)
 			S.rdrop = weightAt(POSE_W, t)
 			magCF = magOffset(t, handG)
 		end
+	end
+	chase(S.ugp, S.reloading and S.gpT or Vector3.zero, 21, 0.85, dt)
+	chase(S.ugo, S.reloading and S.goT or Vector3.zero, 18, 0.82, dt)
+	if S.ugp.p.Magnitude > 1e-4 or S.ugo.p.Magnitude > 1e-3 then
+		local o = S.ugo.p
+		RW = (RW or HOLD) * CFrame.new(S.ugp.p) * GC0 * CFrame.fromOrientation(math.rad(o.X), math.rad(o.Y), math.rad(o.Z)) * GC0_INV
 	end
 	local target = TILT * (RW or HOLD)
 	target = VIEW_OFF * target -- the Uzi is short: hold it further out than the AKM so it is not in your face
@@ -873,6 +918,7 @@ local function equip(on)
 		setMagHidden(false)
 		for _, m in pairs(motors) do m.Transform = REST end
 		S.wsm = nil
+		S.ugp.p, S.ugp.v, S.ugo.p, S.ugo.v = Vector3.zero, Vector3.zero, Vector3.zero, Vector3.zero
 		table.clear(S.th)
 		camera.CFrame = camera.CFrame * S.shake:Inverse()
 		S.shake = CFrame.new()

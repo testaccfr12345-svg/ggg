@@ -178,3 +178,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Between-missions hideout + transitions drafted.
 - 2026-12-19 - The Hit - Uzi reload: mag always visible, knob pull removed. Saved.
 - 2026-12-19 - The Hit - Uzi reload: less tilt, smoother like pistol.
+- 2026-12-19 - The Hit - Uzi reload: half the tilt, pistol-style springs. Saved.
