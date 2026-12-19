@@ -40,6 +40,7 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - Round 4 (`arena/ui_hud_options4.png`): J Light (off-white buttons), K Red edge (dark glass + red bottom glow), L Outline (thick rings). All circles, no labels, smaller gun name (9px). User REJECTED all ("booty", 2026-12-19). 4 rounds rejected: next ask which real game HUD they like and copy that feel.
 - User said "show all" -> round 5 (`arena/ui_hud_options5.png`): M COD Mobile feel, N PUBG Mobile feel, O Standoff 2 feel, P Arena Breakout feel.
 - 2026-12-19 user: ALL CIRCLES, keep the text labels BELOW the icons (like P), Fire = the current in-game fire red rgb(216,69,42) (solid), use those icons. Then NEW icons for Jump, Run, Crouch.
+- Round 6 (`arena/ui_hud_options6.png`): Q final style (P look, circles, labels under, red fire, red when on) + icon sets 1 Figures / 2 Arrows / 3 Figure+motion. Waiting for OK + icon set pick.
 - 2026-12-18 user: fix the AKM bugs "and etc" (death ghost, double hooks, other audit items).
 - FIXED + tested 2026-12-19: AKM ghost after death, AKM double hooks, server NaN `from` check.
 - Offered, not picked: AKM empty reload with bolt, dropped mag, spread, sprint/crouch poses.

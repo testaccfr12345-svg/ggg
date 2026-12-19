@@ -28,3 +28,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - User rejected HUD round 4 (J/K/L). Asking for a reference game.
 - 2026-12-19 - The Hit - HUD round 5: M COD / N PUBG / O Standoff 2 / P Arena Breakout feel.
 - 2026-12-19 - The Hit - User: circles + labels below icons, fire = in-game red, then new jump/run/crouch icons.
+- 2026-12-19 - The Hit - HUD round 6: Q style + 3 icon sets for jump/run/crouch.
