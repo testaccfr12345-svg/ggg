@@ -603,13 +603,13 @@ local LOAD_PIV = CFrame.new(PORT_G)
 local LOAD_ROT = CFrame.Angles(math.rad(24), math.rad(16), math.rad(-42))
 local POUCH = Vector3.new(-0.34, -0.72, -0.22)
 local SHELL_KEYS = {
-	{ 0, Vector3.new(-0.340, -0.720, -0.220) },
+	{ 0, Vector3.new(-0.490, -0.840, -0.220) },
 	{ 0.200, Vector3.new(-0.020, -0.260, -0.340) },
 	{ 0.290, Vector3.new(0.000, 0.060, -0.400) },
 	{ 0.410, Vector3.new(0.000, 0.060, -0.560) },
 	{ 0.460, Vector3.new(0.000, 0.055, -0.560) },
 	{ 0.580, Vector3.new(-0.070, -0.280, -0.440) },
-	{ 0.700, Vector3.new(-0.340, -0.720, -0.220) },
+	{ 0.700, Vector3.new(-0.490, -0.840, -0.220) },
 }
 local TUNE = {
 	keys = SHELL_KEYS,
