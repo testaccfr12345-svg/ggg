@@ -24,8 +24,7 @@ local FX = {
 	Glow = "rbxassetid://78615440676567",
 	Spark = "rbxassetid://115254309039535",
 	Smoke = "rbxassetid://115713613702198",
-	Shot = { "rbxassetid://90249307331464", 1.1, 1 },
-	Tail = { "rbxassetid://122049347858323", 1.1 },
+	Shot = { "rbxassetid://92548218332516", 1.2, 1.25 },
 }
 
 local function rad(v)
@@ -527,19 +526,6 @@ local function shoot()
 	c.Parent = SoundService
 	c:Play()
 	Debris:AddItem(c, 2)
-	S.tailToken = (S.tailToken or 0) + 1
-	local my = S.tailToken
-	task.delay(0.3, function()
-		if my == S.tailToken then
-			local t = Instance.new("Sound")
-			t.SoundId = FX.Tail[1]
-			t.Volume = FX.Tail[2]
-			t.PlaybackSpeed = 0.97 + math.random() * 0.06
-			t.Parent = SoundService
-			t:Play()
-			Debris:AddItem(t, 2.5)
-		end
-	end)
 	local side = math.random() < 0.5 and -1 or 1
 	S.rp.v += Vector3.new(0, 0.04, K.Back * 30)
 	S.rr.v += Vector3.new(K.Rise * 30, side * K.Twist * 20, side * K.Roll * 20)

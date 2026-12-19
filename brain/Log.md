@@ -91,3 +91,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Next: shoot sounds + tail.
 - 2026-12-19 - The Hit - Shoot+tail options sent (3 pistol, 3 AKM).
 - 2026-12-19 - The Hit - User let me pick shoot sounds. Picked pistol #427592 + AKM #855843 with real tails. Installed, tested, saved.
+- 2026-12-19 - The Hit - User rejected new shoot sounds (old louder/better). Reverted to old shot sound. Saved.

@@ -14,3 +14,4 @@
 - Animation previews: send an interactive HTML page (tap to play), not a GIF (user, 2026-12-19).
 - Sounds: never generate them myself, never ElevenLabs. Real recorded free sounds only, user listens first (2026-12-19).
 - Sound previews: send single MP3 files with SendUserFile (one per option). HTML/artifact audio does not play on the user's phone (2026-12-19).
+- Gun shot sounds: user prefers LOUD, punchy shots. Keep the old shot 92548218332516 unless a clearly louder/better one is approved (2026-12-19).
