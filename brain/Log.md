@@ -148,3 +148,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Tuner layout approved; steps S 0.1 / M 0.5 / L 1. GunTuner.client.lua replaces SGTuner (in place, not saved yet: user tuning live). Shell model redo asked, paused.
 - 2026-12-19 - The Hit - Tuner 16% smaller (user). Baked user's live values, saved place.
 - 2026-12-19 - The Hit - New real-size shell model + fixed red shell showing through gun on insert. Next (user said last): tuner for idle viewmodel hold without animation.
+- 2026-12-19 - The Hit - Tuner HOLD tab added (gun on screen + left hand idle), place saved.

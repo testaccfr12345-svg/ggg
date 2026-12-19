@@ -626,6 +626,9 @@ local TUNE = {
 	lift = 22,
 	inC = Vector3.new(0.006, 0.200, -0.470),
 	deepC = Vector3.new(0.006, 0.170, -0.600),
+	hpos = Vector3.new(0.000, 0.000, 0.000),
+	hrot = Vector3.new(0.000, 0.000, 0.000),
+	lpos = Vector3.new(0.000, 0.000, 0.000),
 }
 _G.SGTune = TUNE
 TUNE.start = function()
@@ -661,11 +664,12 @@ local function animStep(now)
 		if not IDLE_HAND then
 			IDLE_HAND = (pose.cf[1]:Inverse() * pose.cf[2]).Position
 		end
+		local IH = IDLE_HAND + TUNE.lpos
 		local t = now - r.t0
 		S.loadTarget = 1
 		if r.stage == "in" then
 			if r.stop then
-				r.stage, r.t0, r.from = "out", now, S.rlHand or IDLE_HAND
+				r.stage, r.t0, r.from = "out", now, S.rlHand or IH
 				return animStep(now)
 			end
 			if t >= IN_T then
@@ -673,9 +677,9 @@ local function animStep(now)
 				return animStep(now)
 			end
 			local u = t / IN_T
-			local mid = IDLE_HAND:Lerp(TUNE.keys[1][2], 0.5) + Vector3.new(-0.1, -0.3, 0.1)
+			local mid = IH:Lerp(TUNE.keys[1][2], 0.5) + Vector3.new(-0.1, -0.3, 0.1)
 			local a = cubic(u)
-			S.rlHand = IDLE_HAND:Lerp(mid, a):Lerp(mid:Lerp(TUNE.keys[1][2], a), a)
+			S.rlHand = IH:Lerp(mid, a):Lerp(mid:Lerp(TUNE.keys[1][2], a), a)
 			S.rlShow = u > 0.75
 		elseif r.stage == "shell" then
 			local CYCLE = TUNE.keys[#TUNE.keys][1]
@@ -726,9 +730,9 @@ local function animStep(now)
 			end
 			local u = t / OUT_T
 			local from = r.from or TUNE.keys[1][2]
-			local mid = from:Lerp(IDLE_HAND, 0.5) + Vector3.new(-0.08, -0.28, 0.08)
+			local mid = from:Lerp(IH, 0.5) + Vector3.new(-0.08, -0.28, 0.08)
 			local a = cubic(u)
-			S.rlHand = from:Lerp(mid, a):Lerp(mid:Lerp(IDLE_HAND, a), a)
+			S.rlHand = from:Lerp(mid, a):Lerp(mid:Lerp(IH, a), a)
 			S.rlShow = false
 		end
 		return
@@ -868,13 +872,13 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 		end
 		W = W * CFrame.new(tp) * PIVOT * CFrame.Angles(math.rad(tr.X), math.rad(tr.Y), math.rad(tr.Z)) * PIVOT:Inverse()
 	end
-	root.CFrame = (TUNE.viewCF or camera.CFrame) * CFrame.new(OUT_POS * drawA) * bob * W * PIVOT * drawRot(drawA) * CFrame.Angles(S.sw.p.X, S.sw.p.Y, 0) * CFrame.Angles(S.rr.p.X, S.rr.p.Y, S.rr.p.Z) * PIVOT:Inverse() * CFrame.new(S.rp.p)
+	root.CFrame = (TUNE.viewCF or camera.CFrame) * CFrame.new(TUNE.hpos) * PIVOT * CFrame.Angles(math.rad(TUNE.hrot.X), math.rad(TUNE.hrot.Y), math.rad(TUNE.hrot.Z)) * PIVOT:Inverse() * CFrame.new(OUT_POS * drawA) * bob * W * PIVOT * drawRot(drawA) * CFrame.Angles(S.sw.p.X, S.sw.p.Y, 0) * CFrame.Angles(S.rr.p.X, S.rr.p.Y, S.rr.p.Z) * PIVOT:Inverse() * CFrame.new(S.rp.p)
 	motors.Gun.Transform = REST
 	motors.Pump.Transform = CFrame.new(0, 0, pose.pump)
 	local base = root.CFrame * W:Inverse()
 	local gunW = root.CFrame * GUN_C0
 	local armW = math.clamp(ld.p, 0, 1)
-	local endW = S.rlHand and gunW * S.rlHand or (base * pose.cf[2]).Position
+	local endW = S.rlHand and gunW * S.rlHand or (base * pose.cf[2]).Position + gunW:VectorToWorldSpace(TUNE.lpos)
 	local shW = base * SH_HI:Lerp(SH_LO, armW)
 	local dir = (endW - shW).Unit
 	local x = gunW:VectorToWorldSpace(REST_ARM.RightVector)
