@@ -18,7 +18,7 @@ local ICONS = {
 	Reload = "rbxassetid://131760245971668",
 	Fire = "rbxassetid://77329565528021",
 }
-local ICON_K = { Run = 0.36, Crouch = 0.36, Jump = 0.31, Reload = 0.32, Fire = 0.32 }
+local ICON_K = { Run = 0.42, Crouch = 0.42, Jump = 0.36, Reload = 0.38, Fire = 0.42 }
 local ICON_RECT = {
 	Run = { 75, 38, 369, 442 },
 	Crouch = { 132, 49, 252, 422 },
@@ -27,11 +27,11 @@ local ICON_RECT = {
 	Fire = { 173, 32, 166, 444 },
 }
 local LAYOUT = {
-	Jump = { right = 48, bottom = 46, d = 70, label = "JUMP", text = 9 },
-	Run = { right = 67, bottom = 133, d = 58, label = "RUN", text = 8 },
-	Crouch = { right = 124, bottom = 28, d = 54, label = "CROUCH", text = 8 },
-	Fire = { right = 196, bottom = 112, d = 86, label = "FIRE", text = 10 },
-	Reload = { right = 67, bottom = 214, d = 50, label = "RELOAD", text = 8 },
+	Jump = { right = 48, bottom = 46, d = 64, label = "JUMP", text = 9 },
+	Run = { right = 67, bottom = 133, d = 56, label = "RUN", text = 8 },
+	Crouch = { right = 124, bottom = 28, d = 56, label = "CROUCH", text = 8 },
+	Fire = { right = 196, bottom = 112, d = 74, label = "FIRE", text = 10 },
+	Reload = { right = 67, bottom = 214, d = 52, label = "RELOAD", text = 8 },
 }
 local PRESS = TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 

@@ -46,3 +46,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - User: icon size should follow button size, not one fixed size.
 - 2026-12-19 - The Hit - Icons now scale with button size. Saved. White outline preview v2 sent.
 - 2026-12-19 - The Hit - User: white outlines on all buttons + white labels.
+- 2026-12-19 - The Hit - User: fire too big, icons too small. Resized all buttons + icons.
