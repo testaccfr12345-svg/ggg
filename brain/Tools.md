@@ -3,6 +3,7 @@
 ## Rustudio (Roblox Studio on the user's iPhone)
 - MCP relay over HTTPS. URL + token come from the user's Rustudio Connect tab (don't save them here). Reconnect: POST initialize, keep the mcp-session-id header, send notifications/initialized.
 - Tools: open_place, save_place {file, copy:false}, run_luau {target: edit|client|server}, play, stop, screenshot. The screenshot tool's own description: "A PNG of the 3D view" - tested 2026-12-19 with HitHUD live: buttons NOT in the picture. User believes it shows the screen; for UI checks ask the user for a phone screenshot.
+- SPEED (user 2026-12-19, "3+ mins for a crouch move"): small edits = patch the script Source in place with one short run_luau (string replace of the changed line), timeout 20s, fail fast and tell the user if the relay hangs. Never resend the whole script for a one-line change.
 - AFTER EVERY INSTALL: read back the script from the edit DataModel (exists + Source length) BEFORE save_place. 2026-12-19 an install half-failed (relay), HitHUD got deleted and the place was saved without it -> user saw no buttons.
 - run_luau target edit only works when Play is stopped. Relay drops often: ask the user to reopen the tab.
 - Frame captures: install a debug copy with a fake os.clock (`_G.FAKE_T`, set relative to the real clock), step it, screenshot. Reinstall the real scripts before save_place.
