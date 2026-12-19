@@ -70,3 +70,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Smaller walk spread; model real casings; AKM tactical reload loses dropped-mag rounds.
 - 2026-12-19 - The Hit - Casing meshes (main account), walk spread lower, AKM ammo like pistol. Tested + saved.
 - 2026-12-19 - The Hit - Fix AKM casing stuck; realistic right-side ejection; then sound pages.
+- 2026-12-19 - The Hit - Casing throw fixed (no stuck, real right-side arc). Saved.

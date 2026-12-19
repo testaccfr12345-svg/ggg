@@ -110,15 +110,20 @@ local function eject(at, right, up, back)
 	end
 	c.Name = "Casing"
 	c.Anchored = false
-	c.CanCollide = true
+	c.CanCollide = false
 	c.CanQuery = false
 	c.CanTouch = false
 	c.CastShadow = false
 	c.CustomPhysicalProperties = BRASS
+	task.delay(0.15, function()
+		if c.Parent then
+			c.CanCollide = true
+		end
+	end)
 	c.CFrame = CFrame.lookAt(at, at - back)
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	local base = root and root.AssemblyLinearVelocity or Vector3.zero
-	c.AssemblyLinearVelocity = base + right * (4 + math.random() * 2) + up * (3 + math.random() * 1.5) + back * (0.5 + math.random())
+	c.AssemblyLinearVelocity = base + right * (10 + math.random() * 3) + up * (8 + math.random() * 3) + back * (1.5 + math.random())
 	c.AssemblyAngularVelocity = up * (18 + math.random() * 10) + right * ((math.random() - 0.5) * 12)
 	c.Parent = workspace
 	table.insert(casings, c)

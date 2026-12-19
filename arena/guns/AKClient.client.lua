@@ -160,15 +160,20 @@ local function eject(at, right, up, back)
 	end
 	c.Name = "Casing"
 	c.Anchored = false
-	c.CanCollide = true
+	c.CanCollide = false
 	c.CanQuery = false
 	c.CanTouch = false
 	c.CastShadow = false
 	c.CustomPhysicalProperties = BRASS
+	task.delay(0.15, function()
+		if c.Parent then
+			c.CanCollide = true
+		end
+	end)
 	c.CFrame = CFrame.lookAt(at, at - back)
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	local base = root and root.AssemblyLinearVelocity or Vector3.zero
-	c.AssemblyLinearVelocity = base + right * (5 + math.random() * 2) + up * (3 + math.random() * 1.5) + back * (0.8 + math.random())
+	c.AssemblyLinearVelocity = base + right * (12 + math.random() * 4) + up * (9 + math.random() * 3) + back * (2 + math.random() * 1.5)
 	c.AssemblyAngularVelocity = up * (18 + math.random() * 10) + right * ((math.random() - 0.5) * 12)
 	c.Parent = workspace
 	table.insert(casings, c)
@@ -529,8 +534,8 @@ local function shoot()
 	muzzleFlash()
 	puff:Emit(2)
 	local bolt = handle:FindFirstChild("Bolt")
-	local gcf = handle.CFrame
-	eject(bolt and bolt.WorldPosition or gcf.Position, gcf.RightVector, gcf.UpVector, gcf.LookVector * -1)
+	local cam = camera.CFrame
+	eject((bolt and bolt.WorldPosition or handle.Position) + cam.RightVector * 0.04, cam.RightVector, cam.UpVector, -cam.LookVector)
 	S.burst = (os.clock() - S.lastBurst < 0.16) and math.min(S.burst + 1, 12) or 0
 	S.lastBurst = os.clock()
 	local first = S.burst == 0 and 1.25 or 1
