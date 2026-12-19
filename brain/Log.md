@@ -218,3 +218,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - Horizon - Mouth options sent.
 - 2026-12-19 - Horizon - Mouth round 2 rejected.
 - 2026-12-19 - Horizon - Mouth round 3 sent.
+- 2026-12-19 - Horizon - Avatar icons approved; build into game; white select instead of yellow outline.
