@@ -58,3 +58,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-19 user asked to see the final icons alone: the-horizon/design/avatar_v2/icons/Avatar_Icons_Final.png (from the uploaded PNGs).
 - 2026-12-19 user: hair etc. will NOT have colour choices. Removed the Color rows from Hair/Beard/Eyebrows/Eyes; Skin tone tab is the only colour choice (style tabs stay).
 - 2026-12-19 user: card names Male / Female (was Man / Woman). Only the shown text changed; internal keys/Body value stay Man/Woman.
+- 2026-12-19 latest avatar script (Male/Female, skin-only colours) installed in Rustudio blank place and checked (0 errors).
