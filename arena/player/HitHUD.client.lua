@@ -28,7 +28,7 @@ local ICON_RECT = {
 local LAYOUT = {
 	Jump = { right = 48, bottom = 46, d = 64, label = "JUMP", text = 9 },
 	Run = { right = 67, bottom = 133, d = 56, label = "RUN", text = 8 },
-	Crouch = { right = 124, bottom = 28, d = 56, label = "CROUCH", text = 8 },
+	Crouch = { right = 124, bottom = 35, d = 56, label = "CROUCH", text = 8 },
 	Fire = { right = 196, bottom = 112, d = 74, label = "FIRE", text = 10 },
 	Reload = { right = 67, bottom = 214, d = 52, label = "RELOAD", text = 8 },
 }
