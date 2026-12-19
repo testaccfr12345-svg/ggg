@@ -17,3 +17,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-19 sent options for Eyes (A lashes, B two eyes, C filled iris+shine), Mouth (A open grin, B smile curve, C lips), Skin (A hand, B half-filled circle, C 3 swatch circles): the-horizon/design/avatar_v2/icons/options/opts.png. Waiting for pick.
 - 2026-12-19 user picks: Eyes C (filled iris + shine), Mouth B (smile curve), Skin B (half-filled circle). Final icons in the-horizon/design/avatar_v2/icons/ (Avatar_*.png 512 white + icons.js), mockup Avatar4.html / x_man.png.
 - 2026-12-19 user: Beard icon needs to be better.
+- 2026-12-19 beard icon options sent: A outline beard + mustache line, B head + solid beard (matches Eyes C), C mustache + goatee. options/beard_opts_c.png. Waiting.
