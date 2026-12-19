@@ -130,3 +130,4 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - 2026-12-19 user: do the Mini Uzi next.
 - 2026-12-19 user asked for a PICTURE of THE HIT menu UI with the character standing behind it (menu now = plain dark bg). To do after the Uzi (relay busy).
 - 2026-12-19 FACT: the approved menu WITH the boss behind = arena/ui/menu_boss.png (was scratchpad/menu/m2_a.png, boss render scratchpad/menu/boss.png now arena/ui/mockups/boss.png). In-game menu currently has no boss.
+- 2026-12-19 user: make the NPCs next (while Uzi builds); first list all NPC types. Sent list: enemies Rookie, Soldier, Heavy, Bodyguard, Gun Dealer, Spy, Vargo; story Marco, Elena, Rosa, Kingpin (voice only).

@@ -170,3 +170,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Starting Mini Uzi.
 - 2026-12-19 - The Hit - User wants menu picture with character behind (after Uzi).
 - 2026-12-19 - The Hit - Found + saved menu-with-boss picture (arena/ui/menu_boss.png).
+- 2026-12-19 - The Hit - NPC type list sent.
