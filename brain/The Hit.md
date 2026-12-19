@@ -86,4 +86,5 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - 2026-12-19 user REJECTED shotgun reload v3 in-game (sent RPReplay video: "genuinely wtf is this reloading"). Asked to make it in Blender instead of code tweens.
 - WIP 2026-12-19: shotgun FP arms + reload made in Blender (arena/guns/blender/r870_arms.py build+animate, r870_render.py previews, r870_bake.py bake+FBX). Rigid arm pieces (dark sleeves, black gloves, 2-part fingers, thumb) on IK armatures; clips Pump(16f)/In(9f)/Loop(20f)/Out(9f) at 30fps; baked to arena/guns/R870_AnimData.lua (camera-space CFrames per piece). Arms FBX uploaded (main account) rbxassetid://98992333061764 -> RS.R870_Arms. ShotgunClient now plays the baked clips (old block arms hidden).
 - 2026-12-19 user REJECTED the new Blender arm look (dark sleeves + black gloves): "i never told u those arms". Don't change the arm style without asking. Keep the animation work.
+- 2026-12-19 user: "use our hand" -> shotgun keeps OUR arms (same skin-colored block arms as AKM/pistol). Blender animation now drives the block arms (hand end follows the animated hand, along the forearm).
 
