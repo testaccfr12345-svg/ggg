@@ -253,7 +253,7 @@ back.Parent = playerGui
 
 local gui = new("ScreenGui", { Name = "HorizonAvatar", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 61, Enabled = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling })
 pcall(function()
-	gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 end)
 pcall(function()
 	gui.ClipToDeviceSafeArea = false
@@ -376,7 +376,7 @@ do
 		}, s1)
 		round(card, 16)
 		local cs = stroke(card, C.text, K.lineT, 2)
-		local cf = selectFill(card, 16, 0.65)
+		local cf = selectFill(card, 16, 0.79)
 		new("ImageLabel", { Name = "Avatar", Image = CONFIG.BodyImages[body], BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 26), Size = UDim2.fromOffset(210, 300), ScaleType = Enum.ScaleType.Fit }, card)
 		label(card, body, 34, UDim2.new(0, 0, 0, 357), 296, { TextXAlignment = Enum.TextXAlignment.Center })
 		local tick = new("Frame", { Name = "Tick", Position = UDim2.fromOffset(248, 12), Size = UDim2.fromOffset(36, 36), BackgroundColor3 = C.accent, BackgroundTransparency = 0 }, card)
