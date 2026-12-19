@@ -105,4 +105,15 @@ Guns.AKM = {
 	FireGap = 0.1,
 }
 
+Guns.R870 = {
+	Name = "Remington 870",
+	Model = "Remington870",
+	Damage = 12,
+	HeadDamage = 22,
+	Pellets = 8,
+	Falloff = { Full = 25, Zero = 100, Floor = 0.3 },
+	Range = 300,
+	FireGap = 0.45,
+}
+
 return Guns

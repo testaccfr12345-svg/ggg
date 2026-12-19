@@ -141,6 +141,8 @@ local SFX = {
 	SlideRelease = "rbxassetid://127004958396188",
 	MagFloor = "rbxassetid://83449917197051",
 	ShellFloor = "rbxassetid://72854491055619",
+	BoltPull = "rbxassetid://125672379880361",
+	BoltRelease = "rbxassetid://83017477788592",
 }
 local function sfx(id, parent, vol, pitch)
 	local s = Instance.new("Sound")
@@ -374,6 +376,7 @@ local function reload()
 	if S.reloading or S.ammo >= CFG.Mag or S.reserve <= 0 or not S.equipped or drawing() then return end
 	if S.ammo > 0 and math.min(CFG.Mag, S.reserve) <= S.ammo - 1 then return end
 	S.chambered = S.ammo > 0
+	S.empty = S.ammo <= 0
 	S.reloading = true
 	S.firing = false
 	S.reloadStart = os.clock()
@@ -603,6 +606,54 @@ local function stepRate(v)
 	local st = v <= 6 and 1.4 * v / 6 or (v <= 12 and 1.4 + (v - 6) / 12 or 1.9 + (v - 12) * 0.1)
 	return st * math.pi
 end
+local ARM_HALF = lArm.Size.Y / 2
+local REST_ARM = RELOAD.frames[1].arm
+local REST_HAND = REST_ARM.Position + REST_ARM.UpVector * (ARM_HALF - 0.07)
+local SHOULDER_C = TILT * HOLD * motors.Gun.C0 * Vector3.new(-0.37, -1.24, 0.63)
+local BOLT_P = handle:FindFirstChild("Bolt") and handle.Bolt.Position or Vector3.new(0.07, 0.145, -0.587)
+local RACK_PIV = CFrame.new(0, 0.05, -0.5)
+local RACK = CFrame.new(-0.08, 0.05, 0.02) * motors.Gun.C0 * RACK_PIV * CFrame.Angles(math.rad(10), math.rad(4), math.rad(-32)) * RACK_PIV:Inverse() * motors.Gun.C0:Inverse()
+local BOLT = { T = 0.8, pull = 0.24, release = 0.355, slam = 0.445 }
+local BOLT_KEYS = {
+	{ 0, REST_HAND },
+	{ 0.2, BOLT_P + Vector3.new(-0.12, -0.2, -0.02) },
+	{ 0.25, BOLT_P + Vector3.new(0.05, -0.04, 0) },
+	{ 0.33, BOLT_P + Vector3.new(0.05, -0.04, 0.17) },
+	{ 0.38, BOLT_P + Vector3.new(0.05, -0.035, 0.18) },
+	{ 0.47, BOLT_P + Vector3.new(-0.04, -0.22, 0.22) },
+	{ 0.8, REST_HAND },
+}
+local function smooth(u)
+	u = math.clamp(u, 0, 1)
+	return u * u * (3 - 2 * u)
+end
+local function boltHand(t)
+	for i = 1, #BOLT_KEYS - 1 do
+		local a, b = BOLT_KEYS[i], BOLT_KEYS[i + 1]
+		if t <= b[1] then
+			return a[2]:Lerp(b[2], smooth((t - a[1]) / (b[1] - a[1])))
+		end
+	end
+	return REST_HAND
+end
+local function boltRack(t)
+	if t < 0.22 then return smooth(t / 0.22) end
+	if t < 0.47 then return 1 end
+	return 1 - smooth((t - 0.47) / 0.33)
+end
+local function boltWeight(t)
+	if t < 0.12 then return smooth(t / 0.12) end
+	if t < 0.6 then return 1 end
+	return 1 - smooth((t - 0.6) / 0.2)
+end
+local function armTo(handG, W)
+	local sh = (W * motors.Gun.C0):PointToObjectSpace(SHOULDER_C)
+	local dir = (handG - sh).Unit
+	local x = REST_ARM.RightVector
+	x = (x - dir * x:Dot(dir)).Unit
+	return CFrame.fromMatrix(handG - dir * (ARM_HALF - 0.07), x, dir)
+end
+
 RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1, function(dt)
 	if not S.equipped and not S.holsterAt then return end
 	local ch = player.Character
@@ -669,6 +720,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	S.bob += dt * stepRate(planar)
 	local bob = CFrame.new(math.sin(S.bob) * 0.0009 * S.bobA, (math.cos(2 * S.bob) - 1) * 0.0022 * S.bobA, 0)
 	local RW, RA, RM, raw, rmw, RR
+	local boltT
 	if S.reloading then
 		local t = now - S.reloadStart
 		for i, m in ipairs(RELOAD.markers) do
@@ -694,8 +746,24 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 			S.magHidden = false
 			setMagHidden(false)
 		end
-		if t >= RELOAD.length then
+		if t >= RELOAD.length and S.empty and t < RELOAD.length + BOLT.T then
+			boltT = t - RELOAD.length
+			if boltT >= BOLT.pull and not S.played.bp then
+				S.played.bp = true
+				sfx(SFX.BoltPull, nil, 0.8, 0.97 + math.random() * 0.06)
+			end
+			if boltT >= BOLT.release and not S.played.br then
+				S.played.br = true
+				sfx(SFX.BoltRelease, nil, 0.85, 0.97 + math.random() * 0.06)
+			end
+			if boltT >= BOLT.slam and not S.played.bs then
+				S.played.bs = true
+				table.insert(S.th, { os.clock(), 0.045, Vector3.new(0.004, -0.01, 0.006), Vector3.new(-1.6, (math.random() - 0.5) * 0.8, (math.random() - 0.5) * 1.2) })
+			end
+			RW = HOLD * CFrame.new():Lerp(RACK, boltRack(boltT))
+		elseif t >= RELOAD.length then
 			S.reloading = false
+			S.empty = false
 			refreshAmmo()
 		else
 			RW, RA, RM, raw, rmw, RR = reloadRow(t)
@@ -704,6 +772,9 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	local target = TILT * (RW or HOLD)
 	S.wsm = S.wsm and S.wsm:Lerp(target, 1 - math.exp(-dt * 22)) or target
 	local W = S.wsm
+	if boltT then
+		RA, raw = armTo(boltHand(boltT), W), boltWeight(boltT)
+	end
 	if #S.th > 0 then
 		local tp, tr = Vector3.zero, Vector3.zero
 		local nowT = os.clock()
@@ -751,6 +822,7 @@ local function equip(on)
 	if not on then
 		S.firing = false
 		S.reloading = false
+		S.empty = false
 		S.magHidden = nil
 		setMagHidden(false)
 		for _, m in pairs(motors) do m.Transform = REST end

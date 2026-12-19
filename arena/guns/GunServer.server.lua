@@ -37,9 +37,9 @@ if not remote then
 	remote.Name = "GunRemote"
 	remote.Parent = ReplicatedStorage
 end
-local BY_TOOL = { ["USP Compact"] = Guns.USP_Compact, AKM = Guns.AKM }
+local BY_TOOL = { ["USP Compact"] = Guns.USP_Compact, AKM = Guns.AKM, ["Remington 870"] = Guns.R870 }
 local last = {}
-remote.OnServerEvent:Connect(function(player, kind, model, head, from, to)
+remote.OnServerEvent:Connect(function(player, kind, model, head, from, to, _inst, _normal, count, heads)
 	if kind ~= "hit" or typeof(model) ~= "Instance" or not model:IsA("Model") then
 		return
 	end
@@ -50,10 +50,16 @@ remote.OnServerEvent:Connect(function(player, kind, model, head, from, to)
 		return
 	end
 	local now = os.clock()
-	if last[player] and now - last[player] < G.FireGap * 0.8 then
+	local seen = last[player]
+	if not seen then
+		seen = setmetatable({}, { __mode = "k" })
+		last[player] = seen
+	end
+	local key = G.Pellets and model or "shot"
+	if seen[key] and now - seen[key] < G.FireGap * 0.8 then
 		return
 	end
-	last[player] = now
+	seen[key] = now
 	local root = char and char:FindFirstChild("HumanoidRootPart")
 	local hum = model:FindFirstChildOfClass("Humanoid")
 	if not root or not hum or hum.Health <= 0 or model == char then
@@ -67,7 +73,16 @@ remote.OnServerEvent:Connect(function(player, kind, model, head, from, to)
 		return
 	end
 	model:SetAttribute("HitFrom", root.Position)
-	hum:TakeDamage(head == true and G.HeadDamage or G.Damage)
+	if G.Pellets then
+		local n = typeof(count) == "number" and math.clamp(math.floor(count), 1, G.Pellets) or 1
+		local h = typeof(heads) == "number" and math.clamp(math.floor(heads), 0, n) or 0
+		local dist = (tr.Position - root.Position).Magnitude
+		local f = G.Falloff
+		local k = dist <= f.Full and 1 or math.max(f.Floor, 1 - (dist - f.Full) / (f.Zero - f.Full))
+		hum:TakeDamage(((n - h) * G.Damage + h * G.HeadDamage) * k)
+	else
+		hum:TakeDamage(head == true and G.HeadDamage or G.Damage)
+	end
 end)
 Players.PlayerRemoving:Connect(function(p)
 	last[p] = nil

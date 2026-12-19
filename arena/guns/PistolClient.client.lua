@@ -315,7 +315,6 @@ local function dropMag(at, dir)
 		m.CollisionGroup = "GunDebris"
 	end)
 	m.Parent = workspace
-	landSound(m, SFX.MagFloor, 0.6)
 	m.AssemblyLinearVelocity = dir and dir.Unit * 4 or camera.CFrame.UpVector * -2
 	task.delay(5, function()
 		if m.Parent then
