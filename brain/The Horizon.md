@@ -34,3 +34,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-19 user: Hunter eye but better.
 - 2026-12-19 hunter eye v2 sent: HunterA (heavy tapered upper lid, iris tucked under) / HunterB (+ brow crease). options/eye_opts3_c.png. Waiting.
 - 2026-12-19 user: hunter eye must MATCH the UI and the other icons (same line weight/style).
+- 2026-12-19 hunter eye v3 in the set style (8-wide outline, flat hooded top, sharp lifted outer corner, solid iris + shine): options/Avatar_Eyes_Hunter2.png, preview with all 7: options/set_hunter.png. Waiting.
