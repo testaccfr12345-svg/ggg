@@ -165,3 +165,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Building silenced USP.
 - 2026-12-19 - The Hit - Silenced USP built + checked + saved. Suppressed sound options next.
 - 2026-12-19 - The Hit - Silenced shot options A-D sent.
+- 2026-12-19 - The Hit - Silenced shot = SIG P226 (user pick). Saved.

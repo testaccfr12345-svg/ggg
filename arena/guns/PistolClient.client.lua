@@ -26,7 +26,7 @@ local FX = {
 	Smoke = "rbxassetid://115713613702198",
 	Shot = { "rbxassetid://92548218332516", 1.2, 1.25 },
 	Tail = { "rbxassetid://71845278316159", 0.08 },
-	ShotSD = { "rbxassetid://92548218332516", 0.32, 1.9 }, -- TEMP until the user picks a real suppressed recording
+	ShotSD = { "rbxassetid://108031286274628", 0.7, 1 }, -- SIG P226 suppressed (real recording, user pick)
 }
 
 local function rad(v)
