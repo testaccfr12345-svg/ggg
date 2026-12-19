@@ -222,3 +222,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - Horizon - Avatar UI: icons uploaded, Skin tab + white select built and checked in Rustudio.
 - 2026-12-19 - Horizon - Avatar UI overlaps topbar, move down.
 - 2026-12-19 - Horizon - Avatar UI below topbar (CoreUISafeInsets).
+- 2026-12-19 - Horizon - Avatar select screen resize, no tick.
