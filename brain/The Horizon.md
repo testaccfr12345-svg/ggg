@@ -10,3 +10,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-19 user: REMOVE the Outfit tab, KEEP the Skin tab. Mockup updated (avatar_v2).
 - 2026-12-19 user: avatar tab icons look bad, wants them upgraded (Skin, Hair, Beard, Eyebrows, Eyes, Mouth, Dice). White single-colour PNGs 512 for ImageColor3 tint.
 - 2026-12-19 new avatar icons v2 (filled, chunky, white 512 PNG): the-horizon/design/avatar_v2/icons/ (Skin hand, Hair, Beard, Eyebrows, Eyes with lashes, Mouth lips, Dice) + Avatar_Icons_Preview.png. Not uploaded.
+- 2026-12-19 user: NO to the filled style. Keep the ORIGINAL outline style, just make it better (better positions/proportions).
