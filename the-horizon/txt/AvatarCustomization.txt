@@ -368,7 +368,7 @@ do
 			Name = body,
 			Text = "",
 			AutoButtonColor = false,
-			Position = M(x + 2, 115),
+			Position = M(x + 2, 145),
 			Size = UDim2.fromOffset(330, 460),
 			BackgroundColor3 = C.panel,
 			BackgroundTransparency = K.panelT,
@@ -423,7 +423,7 @@ local function setCards(t)
 	for body, c in pairs(ui.cards) do
 		local on = st.body == body
 		setBase(c.fill, "BackgroundTransparency", on and 0 or 1, t)
-		local goal = M(c.x, on and 109 or 115)
+		local goal = M(c.x, on and 139 or 145)
 		if t and t > 0 then
 			tween(c.card, K.lift, { Position = goal }, K.quint, K.out)
 		else

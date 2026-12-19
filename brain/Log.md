@@ -225,3 +225,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - Horizon - Avatar select screen resize, no tick.
 - 2026-12-19 - Horizon - Avatar select screen resized, no tick.
 - 2026-12-19 - Horizon - Avatar card names lower.
+- 2026-12-19 - Horizon - Avatar cards moved down.
