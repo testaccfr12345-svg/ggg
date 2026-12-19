@@ -185,3 +185,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - Horizon - Avatar icons upgrade asked.
 - 2026-12-19 - Horizon - Avatar icons v2 sent.
 - 2026-12-19 - Horizon - Avatar icons: keep original outline style, improve.
+- 2026-12-19 - Horizon - Avatar icons v3 (outline style) sent.
