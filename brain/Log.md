@@ -19,3 +19,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-18 - The Hit - HUD style I coded (HitHUD.client.lua); AKM death ghost + double hooks + server NaN fixed in code. Install waits for Rustudio reconnect.
 - 2026-12-18 - All - Old account unbanned. API cannot archive the blood Images; user must archive by hand. Removed arena/blood from repo.
 - 2026-12-18 - All - Tried Open Cloud archive + content update on blood Images: both refused (Images not supported). Still live (thumbnails Completed). User is on mobile: must use the website in desktop mode.
+- 2026-12-19 - All - User cannot archive Images on phone (even desktop mode). I cannot log in for them (no passwords/cookies). Options: any computer, or a Roblox Support ticket to remove the 8 blood images.
