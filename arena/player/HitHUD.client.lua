@@ -19,7 +19,7 @@ local ICONS = {
 	Reload = "rbxassetid://131760245971668",
 	Fire = "rbxassetid://77329565528021",
 }
-local ICON_PX = { Run = 20, Crouch = 20, Jump = 18, Reload = 18, Fire = 24 }
+local ICON_K = { Run = 0.36, Crouch = 0.36, Jump = 0.31, Reload = 0.32, Fire = 0.32 }
 local ICON_RECT = {
 	Run = { 75, 38, 369, 442 },
 	Crouch = { 132, 49, 252, 422 },
@@ -28,10 +28,10 @@ local ICON_RECT = {
 	Fire = { 173, 32, 166, 444 },
 }
 local LAYOUT = {
-	Jump = { right = 48, bottom = 46, d = 70, label = "JUMP", text = 8 },
+	Jump = { right = 48, bottom = 46, d = 70, label = "JUMP", text = 9 },
 	Run = { right = 67, bottom = 133, d = 58, label = "RUN", text = 8 },
 	Crouch = { right = 124, bottom = 28, d = 54, label = "CROUCH", text = 8 },
-	Fire = { right = 196, bottom = 112, d = 86, label = "FIRE", text = 8 },
+	Fire = { right = 196, bottom = 112, d = 86, label = "FIRE", text = 10 },
 	Reload = { right = 67, bottom = 214, d = 50, label = "RELOAD", text = 8 },
 }
 local PRESS = TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
@@ -245,7 +245,8 @@ local function makeButton(name)
 	local r = ICON_RECT[name]
 	icon.ImageRectOffset = Vector2.new(r[1], r[2])
 	icon.ImageRectSize = Vector2.new(r[3], r[4])
-	icon.Size = UDim2.fromOffset(ICON_PX[name], ICON_PX[name])
+	local isz = math.floor(d * ICON_K[name] + 0.5)
+	icon.Size = UDim2.fromOffset(isz, isz)
 	local _, _, paint = tracked(content, "Label", spot.label, spot.text, Enum.FontWeight.SemiBold, fire and Color3.new(1, 1, 1) or INK, 1, 2)
 	if not fire then
 		paint(INK, 0.22)

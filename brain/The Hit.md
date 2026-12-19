@@ -36,7 +36,7 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - Now: plain black circles with white stroke, text FIRE / R (pistol), Sprint + Crouch buttons, ammo text bottom-right.
 
 ## Open
-- 2026-12-19 user: icons must NOT all be the same px; size each icon to fit its own button (bigger button = bigger icon), still centred.
+- DONE + saved: icon px = button size x ICON_K (Run/Crouch 0.36, Jump 0.31, Reload 0.32, Fire 0.32); labels Fire 10, Jump 9, others 8.
 - 2026-12-19 user: the Fire outline (grey-green rim) looks bad; wants to SEE all outlines white (preview first, not built).
 - DONE + saved 2026-12-19 (HUD): no shrink on press (only a slight darken); Fire has a rim outline (@0.3); icons cropped to their shape (ImageRectOffset/Size) and sized Run/Crouch 20, Jump/Reload 18, Fire 24 px; all labels 8px; icon+label centred.
 - DONE + saved 2026-12-19 (AKM): mag-in bump nudged left (-0.006 X); per-shot smoke puff like the pistol (2 particles, 0.7s) on top of the after-fire wisp; tracer removed.
