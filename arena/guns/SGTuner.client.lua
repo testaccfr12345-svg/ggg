@@ -21,11 +21,43 @@ gui.ResetOnSpawn = false
 gui.DisplayOrder = 50
 gui.Parent = player:WaitForChild("PlayerGui")
 local frame = Instance.new("Frame")
-frame.Position = UDim2.new(0, 10, 0.5, -250)
+frame.Position = UDim2.fromOffset(8, 34)
 frame.Size = UDim2.fromOffset(212, 500)
 frame.BackgroundColor3 = Color3.new(0, 0, 0)
 frame.BackgroundTransparency = 0.35
 frame.Parent = gui
+local uiScale = Instance.new("UIScale")
+uiScale.Scale = 0.82
+uiScale.Parent = frame
+do
+	local h = Instance.new("TextButton")
+	h.Name = "DragBar"
+	h.Position = UDim2.fromOffset(0, -30)
+	h.Size = UDim2.fromOffset(212, 28)
+	h.Text = "= DRAG ="
+	h.Font = Enum.Font.GothamBold
+	h.TextSize = 15
+	h.TextColor3 = Color3.new(1, 1, 1)
+	h.BackgroundColor3 = Color3.fromRGB(150, 40, 30)
+	h.AutoButtonColor = false
+	h.Parent = frame
+	local UISd = game:GetService("UserInputService")
+	local active, start, startPos
+	h.InputBegan:Connect(function(i)
+		if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
+			active, start, startPos = i, i.Position, frame.Position
+		end
+	end)
+	UISd.InputChanged:Connect(function(i)
+		if active and (i == active or i.UserInputType == Enum.UserInputType.MouseMovement) then
+			local d = i.Position - start
+			frame.Position = UDim2.fromOffset(startPos.X.Offset + d.X, startPos.Y.Offset + d.Y)
+		end
+	end)
+	UISd.InputEnded:Connect(function(i)
+		if i == active or i.UserInputType == Enum.UserInputType.MouseButton1 then active = nil end
+	end)
+end
 
 local function btn(text, x, y, w, h, cb, rep)
 	local b = Instance.new("TextButton")
@@ -200,7 +232,7 @@ btn("-", 176, 402, 30, 30, orbit(0, 0, 0.1), true)
 local UIS = game:GetService("UserInputService")
 local function overPanel(pos)
 	local p, z = frame.AbsolutePosition, frame.AbsoluteSize
-	return pos.X >= p.X and pos.X <= p.X + z.X and pos.Y >= p.Y and pos.Y <= p.Y + z.Y
+	return pos.X >= p.X and pos.X <= p.X + z.X and pos.Y >= p.Y - 24 and pos.Y <= p.Y + z.Y
 end
 local drag = {}
 UIS.InputBegan:Connect(function(i)
@@ -246,3 +278,22 @@ RunService:BindToRenderStep("SGTunerView", Enum.RenderPriority.Last.Value, funct
 end)
 label(6, 436, 200, 56, 12, Color3.fromRGB(200, 200, 200)).Text = "Free view: drag screen to spin,\npinch to zoom. Tell Claude: done"
 refresh()
+
+-- BRIGHT test lighting while the tuner is in the game
+local Lighting = game:GetService("Lighting")
+task.spawn(function()
+	while gui.Parent do
+		Lighting.Brightness = 3
+		Lighting.ClockTime = 13
+		Lighting.Ambient = Color3.fromRGB(170, 170, 170)
+		Lighting.OutdoorAmbient = Color3.fromRGB(190, 190, 190)
+		Lighting.ExposureCompensation = 0.3
+		Lighting.FogEnd = 100000
+		Lighting.FogStart = 100000
+		for _, e in ipairs(Lighting:GetChildren()) do
+			if e:IsA("Atmosphere") then e.Density = 0 end
+			if e:IsA("ColorCorrectionEffect") then e.Brightness = 0.05 e.Contrast = 0 end
+		end
+		task.wait(1)
+	end
+end) -- BRIGHT

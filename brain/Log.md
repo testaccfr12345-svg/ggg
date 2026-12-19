@@ -125,3 +125,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Tuner free view added (orbit around frozen viewmodel). Saved.
 - 2026-12-19 - The Hit - Tuner free view: user wants to drag the screen to orbit freely (+ pinch zoom) while adjusting.
 - 2026-12-19 - The Hit - Tuner: make smaller + draggable (didn't fit on phone).
+- 2026-12-19 - The Hit - Tuner scale 0.62 too small -> 0.82; draggable bar; bright test lighting while tuner is in (removed with tuner).
