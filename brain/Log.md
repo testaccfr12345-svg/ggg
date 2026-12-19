@@ -140,3 +140,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - User asked: use the gun's own part to open instead of new parts. Answer: lifter is baked into the receiver mesh (P5 = receiver+barrel+tube one mesh), can't move alone.
 - 2026-12-19 - The Hit - User asked if I can edit the 870 mesh to split the lifter. Possible path: download mesh, Blender split, re-upload (main acct). Offered to try.
 - 2026-12-19 - The Hit - Trying mesh split of 870 body (lifter). No model changes, no added parts.
+- 2026-12-19 - The Hit - 870 body mesh (rbxassetid://3634543992) read via EditableMesh in Rustudio (works in edit). It has 40 islands; island 8588 = the real lifter (red in arena/guns/blender/r870_lifter.png). Plan: split into Body + Lifter meshes with original normals, upload FBX, swap SP5, animate lifter on a Motor6D; remove my added flap/hole.
