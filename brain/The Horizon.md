@@ -38,3 +38,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-19 user: Eyebrows icon better, ONLY eyebrows (no eyes).
 - 2026-12-19 eyebrow icons (brows only, filled, thick head tapering tail): Arched / Straight. options/brow_opts_c.png. Waiting.
 - 2026-12-19 user: eyebrow icons too thick, make them better (thinner, refined).
+- 2026-12-19 user: a bit more space between the two brows (gap 4 -> 10 units).
