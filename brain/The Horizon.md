@@ -62,3 +62,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-19 user: on Done, fade out all the UI first, then 1.5 s later the black screen fades out smoothly. Built: UI fade 0.3 (Quad In + shrink 0.96), wait 1.5 s, black fades 1.0 s Sine InOut.
 - 2026-12-19 user: make the option tile images (Hair/Beard/Eyebrows/Eyes/Mouth styles) ONLY; leave everything else as it is. Rendering head thumbnails from the mockup drawings; preview first (upload only after OK).
 - 2026-12-19 option images preview sent (32: Hair 8, Beard 6, Eyebrows 6, Eyes 6, Mouth 6; light skin, dark brown hair, other features default): the-horizon/design/avatar_v2/options_img/preview.png. Waiting for OK before upload.
+- 2026-12-19 user (angry): wanted ONLY the 7 icon ids (Skin/Hair/Beard/Eyebrows/Eyes/Mouth/Dice), NOT option tile pictures. Option images dropped (nothing uploaded). Don't make things that weren't asked.
