@@ -906,6 +906,19 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	if S.rlHand and S.rlShow then
 		local push = S.rl and S.rl.stage == "shell" and (S.rlPush or 0) or 0
 		local c = S.rlHand + TUNE.shell + TUNE.push * push
+		local tt, K = TUNE.t or 0, TUNE.keys
+		if S.rl and S.rl.stage == "shell" and tt > K[2][1] then
+			local startC = K[2][2] + TUNE.shell
+			local inC = Vector3.new(0.006, 0.19, -0.44)
+			local deepC = Vector3.new(0.006, 0.19, -0.68)
+			if tt < K[3][1] then
+				local u = (tt - K[2][1]) / (K[3][1] - K[2][1])
+				c = startC:Lerp(inC, u * u * (3 - 2 * u))
+			else
+				local u = math.clamp((tt - K[3][1]) / math.max(0.01, K[4][1] - K[3][1]), 0, 1)
+				c = inC:Lerp(deepC, u * u * (3 - 2 * u))
+			end
+		end
 		shellP.CFrame = gunW * CFrame.new(c) * CFrame.Angles(0, math.pi, 0)
 		headP.CFrame = shellP.CFrame * CFrame.new(0, 0, -0.1225)
 		shellP.Transparency, headP.Transparency = 0, 0
