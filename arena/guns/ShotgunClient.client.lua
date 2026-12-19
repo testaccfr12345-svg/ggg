@@ -603,13 +603,13 @@ local LOAD_PIV = CFrame.new(PORT_G)
 local LOAD_ROT = CFrame.Angles(math.rad(24), math.rad(16), math.rad(-42))
 local POUCH = Vector3.new(-0.34, -0.72, -0.22)
 local SHELL_KEYS = {
-	{ 0, Vector3.new(-0.490, -0.840, -0.220) },
+	{ 0, Vector3.new(-0.530, -0.930, -0.290) },
 	{ 0.200, Vector3.new(-0.020, -0.260, -0.340) },
 	{ 0.290, Vector3.new(0.000, 0.060, -0.400) },
 	{ 0.410, Vector3.new(0.000, 0.060, -0.560) },
 	{ 0.460, Vector3.new(0.000, 0.055, -0.560) },
 	{ 0.580, Vector3.new(-0.070, -0.280, -0.440) },
-	{ 0.700, Vector3.new(-0.490, -0.840, -0.220) },
+	{ 0.700, Vector3.new(-0.530, -0.930, -0.290) },
 }
 local TUNE = {
 	keys = SHELL_KEYS,
@@ -617,7 +617,7 @@ local TUNE = {
 	push = Vector3.new(0.000, 0.030, -0.060),
 	rot = Vector3.new(26.000, 18.000, -54.000),
 	move = Vector3.new(-0.120, 0.170, 0.060),
-	speed = 0.85,
+	speed = 0.95,
 	insertT = 0.38,
 	goneT = 0.41,
 	freeze = nil,
@@ -628,7 +628,7 @@ local TUNE = {
 	deepC = Vector3.new(0.006, 0.170, -0.600),
 	hpos = Vector3.new(0.000, 0.000, 0.000),
 	hrot = Vector3.new(0.000, 0.000, 0.000),
-	lpos = Vector3.new(0.000, 0.000, 0.000),
+	lpos = Vector3.new(-0.030, -0.050, -0.020),
 }
 _G.SGTune = TUNE
 TUNE.start = function()
@@ -639,7 +639,7 @@ TUNE.start = function()
 	end
 end
 
-local IN_T, OUT_T = 0.4, 0.4
+local IN_T, OUT_T = 0.36, 0.36
 local function cubic(u)
 	u = math.clamp(u, 0, 1)
 	return u < 0.5 and 4 * u * u * u or 1 - (-2 * u + 2) ^ 3 / 2
@@ -694,11 +694,14 @@ local function animStep(now)
 				return animStep(now)
 			end
 			local u = t / IN_T
-			local mid = IH:Lerp(TUNE.keys[1][2], 0.5) + Vector3.new(-0.1, -0.3, 0.1)
+			local k1 = TUNE.keys[1][2]
+			local mid = Vector3.new(IH.X, k1.Y, (IH.Z + k1.Z) / 2) -- drop straight down first, swing to the pouch off screen
 			local a = cubic(u)
 			S.rlHand = IH:Lerp(mid, a):Lerp(mid:Lerp(TUNE.keys[1][2], a), a)
+			S.rlMode, S.rlA = "in", a
 			S.rlShow = u > 0.75
 		elseif r.stage == "shell" then
+			S.rlMode = nil
 			local CYCLE = TUNE.keys[#TUNE.keys][1]
 			t *= TUNE.speed
 			if TUNE.freeze then
@@ -747,15 +750,17 @@ local function animStep(now)
 			end
 			local u = t / OUT_T
 			local from = r.from or TUNE.keys[1][2]
-			local mid = from:Lerp(IH, 0.5) + Vector3.new(-0.08, -0.28, 0.08)
+			local mid = Vector3.new(IH.X, from.Y, (from.Z + IH.Z) / 2) -- move across low, then rise straight up to the pump
 			local a = cubic(u)
 			S.rlHand = from:Lerp(mid, a):Lerp(mid:Lerp(IH, a), a)
+			S.rlMode, S.rlA = "out", a
 			S.rlShow = false
 		end
 		return
 	end
 	S.loadTarget = 0
 	S.rlHand = nil
+	S.rlMode = nil
 	local pu = now - S.pumpAt
 	if pu < CLIP.Pump.len then
 		local f = pu * FPS
@@ -895,7 +900,25 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	local base = root.CFrame * W:Inverse()
 	local gunW = root.CFrame * GUN_C0
 	local armW = math.clamp(ld.p, 0, 1)
-	local endW = S.rlHand and gunW * S.rlHand or (base * pose.cf[2]).Position + gunW:VectorToWorldSpace(TUNE.lpos)
+	local idleW = (base * pose.cf[2]).Position + gunW:VectorToWorldSpace(TUNE.lpos)
+	local camCF = TUNE.viewCF or camera.CFrame
+	local endW
+	if S.rlMode and S.rl then
+		-- going to / from the pouch: path in SCREEN space so the gun's roll does not swing the hand sideways
+		if S.rlP0Mode ~= S.rlMode then
+			S.rlP0Mode, S.rlP0 = S.rlMode, S.rlLastC or camCF:PointToObjectSpace(idleW)
+		end
+		local P0 = S.rlP0
+		local P1 = camCF:PointToObjectSpace(S.rlMode == "in" and gunW * TUNE.keys[1][2] or idleW)
+		local ctrl = S.rlMode == "in" and Vector3.new(P0.X, P1.Y, (P0.Z + P1.Z) / 2) or Vector3.new(P1.X, P0.Y, (P0.Z + P1.Z) / 2)
+		local a = S.rlA
+		endW = camCF * P0:Lerp(ctrl, a):Lerp(ctrl:Lerp(P1, a), a)
+		S.rlHand = gunW:PointToObjectSpace(endW)
+	else
+		S.rlP0Mode = nil
+		endW = S.rlHand and gunW * S.rlHand or idleW
+	end
+	S.rlLastC = camCF:PointToObjectSpace(endW)
 	local shW = base * SH_HI:Lerp(SH_LO, armW)
 	local dir = (endW - shW).Unit
 	local x = gunW:VectorToWorldSpace(REST_ARM.RightVector)

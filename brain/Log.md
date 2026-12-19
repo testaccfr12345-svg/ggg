@@ -151,3 +151,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Tuner HOLD tab added (gun on screen + left hand idle), place saved.
 - 2026-12-19 - The Hit - Fixed shell flashing inside the gun at the end of each shell loop. Saved.
 - 2026-12-19 - The Hit - Shell hidden while hand drops (grabbed off screen); reload slower (0.85) + smooth spline. Saved.
+- 2026-12-19 - The Hit - Reload a bit faster (0.95); hand drops straight down instead of flying left. Saved.
