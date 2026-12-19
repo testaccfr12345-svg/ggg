@@ -37,3 +37,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-19 hunter eye v3 in the set style (8-wide outline, flat hooded top, sharp lifted outer corner, solid iris + shine): options/Avatar_Eyes_Hunter2.png, preview with all 7: options/set_hunter.png. Waiting.
 - 2026-12-19 user: Eyebrows icon better, ONLY eyebrows (no eyes).
 - 2026-12-19 eyebrow icons (brows only, filled, thick head tapering tail): Arched / Straight. options/brow_opts_c.png. Waiting.
+- 2026-12-19 user: eyebrow icons too thick, make them better (thinner, refined).
