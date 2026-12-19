@@ -42,6 +42,7 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - 2026-12-19 user: ALL CIRCLES, keep the text labels BELOW the icons (like P), Fire = the current in-game fire red rgb(216,69,42) (solid), use those icons. Then NEW icons for Jump, Run, Crouch.
 - Round 6 (`arena/ui_hud_options6.png`): Q final style (P look, circles, labels under, red fire, red when on) + icon sets 1 Figures / 2 Arrows / 3 Figure+motion. User: "good" (Q style OK, figures set 1) BUT change the Jump icon (2026-12-19). Jump options round 1 (figures A-E) rejected: user wants NO stickman for Jump.
 - FINAL (2026-12-19): keep Jump. Jump icon = C double up-chevron. Run + Crouch = figure icons (set 1). Style Q: circles, dark grey-green rgba(28,32,28,.5) + rim rgba(190,200,175,.45), icons/labels rgb(222,226,212), Oswald labels under icons, Fire solid red rgb(216,69,42) white icon/label, red ring+icon when on. Gun name 9px. BUILT + tested + SAVED in TheHit 2026-12-19 (HitHUD).
+- 2026-12-19 user: Fire must use the bullet icon from the design picture (as an image, not Frames). ON state (e.g. Run on) = the EXACT fire red, same look as the Fire button (solid red fill, white icon/label).
 - 2026-12-18 user: fix the AKM bugs "and etc" (death ghost, double hooks, other audit items).
 - FIXED + tested 2026-12-19: AKM ghost after death, AKM double hooks, server NaN `from` check.
 - Offered, not picked: AKM empty reload with bolt, dropped mag, spread, sprint/crouch poses.
