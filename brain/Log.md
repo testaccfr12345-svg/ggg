@@ -237,3 +237,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - Horizon - Option pictures rejected; only the 7 icons.
 - 2026-12-19 - Switch: back to The Hit.
 - 2026-12-19 - The Hit - Confirmed The Hit place is back open, no avatar UI.
+- 2026-12-19 - The Hit - Uzi hold looks bad, fixing.
