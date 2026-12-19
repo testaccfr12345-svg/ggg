@@ -294,6 +294,26 @@ do
 		end
 	end
 end
+local FLAP_LEN = 0.2
+local SLOPE = CFrame.Angles(math.rad(3), 0, 0)
+local FLAP_HINGE = CFrame.new(0.006, 0.054, -0.33) * SLOPE
+local HOLE_CF = CFrame.new(0.006, 0.059, -0.43) * SLOPE
+local function plate(name, size, color, mat)
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Size = size
+	p.Color = color
+	p.Material = mat or Enum.Material.SmoothPlastic
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Parent = vm
+	return p
+end
+local portHole = plate("PortHole", Vector3.new(0.06, 0.003, 0.16), Color3.fromRGB(4, 4, 5))
+local flap = plate("Lifter", Vector3.new(0.084, 0.008, FLAP_LEN), Color3.fromRGB(42, 41, 42), Enum.Material.Metal)
 local pose = { cf = table.create(NT), pump = 0, vis = false }
 local function sample(name, t)
 	local c = CLIP[name]
@@ -877,6 +897,10 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	local x = gunW:VectorToWorldSpace(REST_ARM.RightVector)
 	x = (x - dir * x:Dot(dir)).Unit
 	lArm.CFrame = CFrame.fromMatrix(endW - dir * (L_HALF - 0.07), x, dir)
+	local lo = S.rlHand and S.lift or 0
+	S.liftA = (S.liftA or 0) + (lo - (S.liftA or 0)) * math.min(1, dt * 25)
+	flap.CFrame = gunW * FLAP_HINGE * CFrame.Angles(math.rad(TUNE.lift * S.liftA), 0, 0) * CFrame.new(0, 0, -FLAP_LEN / 2)
+	portHole.CFrame = gunW * HOLE_CF
 	rArm.CFrame = gunW * RIGHT_C0 * RSHIFT * CFrame.new(TUNE.rpos) * CFrame.Angles(math.rad(TUNE.rrot.X), math.rad(TUNE.rrot.Y), math.rad(TUNE.rrot.Z))
 	local shellP, headP = pieces[4], pieces[5]
 	if S.rlHand and S.rlShow then

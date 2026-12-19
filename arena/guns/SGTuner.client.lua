@@ -15,6 +15,7 @@ end
 table.insert(PAGES, { title = "SHELL IN HAND", rows = { { "LEFT/RIGHT", "v", "shell", "X" }, { "UP/DOWN", "v", "shell", "Y" }, { "FWD/BACK", "v", "shell", "Z" }, { "PUSH L/R", "v", "push", "X" }, { "PUSH U/D", "v", "push", "Y" }, { "PUSH F/B", "v", "push", "Z" } } })
 table.insert(PAGES, { title = "GUN DURING RELOAD", rows = { { "TILT UP", "a", "rot", "X" }, { "TURN", "a", "rot", "Y" }, { "ROLL", "a", "rot", "Z" }, { "MOVE L/R", "v", "move", "X" }, { "MOVE U/D", "v", "move", "Y" }, { "MOVE F/B", "v", "move", "Z" } } })
 table.insert(PAGES, { title = "RIGHT ARM", rows = { { "LEFT/RIGHT", "v", "rpos", "X" }, { "UP/DOWN", "v", "rpos", "Y" }, { "FWD/BACK", "v", "rpos", "Z" }, { "TILT X", "a", "rrot", "X" }, { "TILT Y", "a", "rrot", "Y" }, { "TILT Z", "a", "rrot", "Z" } } })
+table.insert(PAGES, { title = "HOLE FLAP UNDER GUN", rows = { { "OPEN ANGLE", "a", "lift" } } })
 table.insert(PAGES, { title = "TIMING", rows = { { "SPEED", "n", "speed" }, { "SHELL IN AT", "n", "insertT" }, { "SHELL HIDE AT", "n", "goneT" }, { "LOOP LENGTH", "keyt", 7 } } })
 
 local sel, fine, t = 1, false, 0.3
@@ -29,6 +30,9 @@ gui.IgnoreGuiInset = true
 gui.Parent = player:WaitForChild("PlayerGui")
 local frame = Instance.new("Frame")
 frame.Position = UDim2.fromOffset(10, 40)
+local sc = Instance.new("UIScale")
+sc.Scale = 0.72
+sc.Parent = frame
 frame.Size = UDim2.fromOffset(W, H)
 frame.BackgroundColor3 = Color3.fromRGB(12, 12, 14)
 frame.BackgroundTransparency = 0.2
@@ -93,6 +97,7 @@ local function get(r)
 	local kind = r[2]
 	if kind == "key" then return T.keys[r[3]][2][r[4]] end
 	if kind == "keyt" then return T.keys[r[3]][1] end
+	if kind == "a" and not r[4] then return T[r[3]] end
 	if kind == "v" or kind == "a" then return T[r[3]][r[4]] end
 	return T[r[3]]
 end
@@ -108,6 +113,8 @@ local function set(r, val)
 		local lo = T.keys[k - 1][1] + 0.02
 		local hi = T.keys[k + 1] and T.keys[k + 1][1] - 0.02 or 3
 		T.keys[k][1] = math.clamp(val, lo, hi)
+	elseif kind == "a" and not r[4] then
+		T[r[3]] = val
 	elseif kind == "v" or kind == "a" then
 		T[r[3]] = withAxis(T[r[3]], r[4])
 	else
@@ -117,7 +124,7 @@ end
 
 local bar = Instance.new("TextButton")
 bar.Position = UDim2.fromOffset(0, -30)
-bar.Size = UDim2.fromOffset(W, 28)
+bar.Size = UDim2.fromOffset(W - 110, 28)
 bar.Text = "=  DRAG TO MOVE  ="
 bar.Font = Enum.Font.GothamBold
 bar.TextSize = 14
@@ -126,6 +133,25 @@ bar.BackgroundColor3 = Color3.fromRGB(150, 40, 30)
 bar.AutoButtonColor = false
 bar.Parent = frame
 Instance.new("UICorner", bar).CornerRadius = UDim.new(0, 8)
+local hideB = Instance.new("TextButton")
+hideB.Position = UDim2.fromOffset(W - 104, -30)
+hideB.Size = UDim2.fromOffset(104, 28)
+hideB.Text = "HIDE"
+hideB.Font = Enum.Font.GothamBold
+hideB.TextSize = 14
+hideB.TextColor3 = Color3.new(1, 1, 1)
+hideB.BackgroundColor3 = Color3.fromRGB(40, 40, 46)
+hideB.Parent = frame
+Instance.new("UICorner", hideB).CornerRadius = UDim.new(0, 8)
+local hidden = false
+hideB.Activated:Connect(function()
+	hidden = not hidden
+	hideB.Text = hidden and "SHOW" or "HIDE"
+	frame.BackgroundTransparency = hidden and 1 or 0.2
+	for _, ch in ipairs(frame:GetChildren()) do
+		if ch:IsA("GuiObject") and ch ~= bar and ch ~= hideB then ch.Visible = not hidden end
+	end
+end)
 do
 	local active, start, startPos
 	bar.InputBegan:Connect(function(i)
@@ -206,6 +232,7 @@ end, false, Color3.fromRGB(110, 60, 30))
 label("LOOK: drag screen to spin around, pinch to zoom.  When happy tell Claude: done", 8, H - 4, W - 16, 16, 11, Color3.fromRGB(170, 170, 170))
 
 RunService.RenderStepped:Connect(function()
+	if hidden then return end
 	local p = PAGES[sel]
 	title.Text = p.title
 	pageNo.Text = sel .. " / " .. #PAGES
