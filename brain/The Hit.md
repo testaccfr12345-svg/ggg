@@ -127,3 +127,4 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - 2026-12-19 silenced shot options sent (arena/sounds/silenced/): A SIG P226 suppressed #828790, B craigsmith #675677, C FNX-45 Osprey #693855, D 9mm suppressor #867604. Waiting for pick.
 - 2026-12-19 user picked silenced shot A (SIG P226 suppressed #828790) -> rbxassetid://108031286274628, vol 0.7. Saved.
 - 2026-12-19 user OK with silenced USP. Asked what next.
+- 2026-12-19 user: do the Mini Uzi next.
