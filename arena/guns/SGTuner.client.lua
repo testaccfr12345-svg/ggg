@@ -11,6 +11,8 @@ for k = 1, 6 do
 end
 table.insert(PAGES, { title = "SHELL IN HAND", rows = { { "X", "v", "shell", "X" }, { "Y", "v", "shell", "Y" }, { "Z", "v", "shell", "Z" }, { "PUSH X", "v", "push", "X" }, { "PUSH Y", "v", "push", "Y" }, { "PUSH Z", "v", "push", "Z" } } })
 table.insert(PAGES, { title = "GUN POSE", rows = { { "TILT X", "a", "rot", "X" }, { "TILT Y", "a", "rot", "Y" }, { "TILT Z", "a", "rot", "Z" }, { "MOVE X", "v", "move", "X" }, { "MOVE Y", "v", "move", "Y" }, { "MOVE Z", "v", "move", "Z" } } })
+table.insert(PAGES, { title = "RIGHT ARM", rows = { { "X", "v", "rpos", "X" }, { "Y", "v", "rpos", "Y" }, { "Z", "v", "rpos", "Z" }, { "TILT X", "a", "rrot", "X" }, { "TILT Y", "a", "rrot", "Y" }, { "TILT Z", "a", "rrot", "Z" } } })
+table.insert(PAGES, { title = "PORT FLAP", rows = { { "OPEN DEG", "n", "lift" } } })
 table.insert(PAGES, { title = "TIMING", rows = { { "SPEED", "n", "speed" }, { "SHELL IN", "n", "insertT" }, { "SHELL HIDE", "n", "goneT" }, { "LOOP END", "keyt", 7 } } })
 
 local sel, fine, t = 1, false, 0.3
@@ -127,12 +129,12 @@ local function set(r, val)
 	elseif kind == "v" or kind == "a" then
 		T[r[3]] = withAxis(T[r[3]], r[4])
 	else
-		T[r[3]] = math.max(0.05, val)
+		T[r[3]] = math.max(r[3] == "lift" and 0 or 0.05, val)
 	end
 end
 
 local timeLabel = label(44, 4, 124, 30, 15, Color3.fromRGB(233, 185, 73))
-local title = label(40, 74, 132, 26, 13, Color3.fromRGB(233, 185, 73))
+local title = label(6, 104, 200, 22, 14, Color3.fromRGB(233, 185, 73))
 local rows = {}
 local playB
 
@@ -146,7 +148,7 @@ local function refresh()
 		ui.minus.Visible, ui.plus.Visible, ui.label.Visible = r ~= nil, r ~= nil, r ~= nil
 		if r then
 			local v = get(r)
-			ui.label.Text = r[1] .. " " .. (r[2] == "a" and string.format("%d", v) or string.format("%.2f", v))
+			ui.label.Text = r[1] .. " " .. ((r[2] == "a" or r[3] == "lift") and string.format("%d", v) or string.format("%.2f", v))
 		end
 	end
 	playB.Text = T.freeze and "Play" or "Freeze"
@@ -173,30 +175,30 @@ btn("Reload", 108, 38, 98, 30, function()
 	T.start()
 	refresh()
 end)
-btn("<", 6, 74, 32, 26, function()
+btn("< PAGE", 6, 72, 98, 30, function()
 	sel = (sel - 2) % #PAGES + 1
 	refresh()
 end)
-btn(">", 174, 74, 32, 26, function()
+btn("PAGE >", 108, 72, 98, 30, function()
 	sel = sel % #PAGES + 1
 	refresh()
 end)
 for i = 1, 6 do
-	local y = 104 + (i - 1) * 38
+	local y = 128 + (i - 1) * 36
 	local function step(sign)
 		return function()
 			local r = PAGES[sel].rows[i]
 			if not r then return end
-			local big = r[2] == "a" and 5 or (r[2] == "keyt" or r[2] == "n") and 0.03 or 0.03
-			local small = r[2] == "a" and 1 or 0.01
+			local big = (r[2] == "a" or r[3] == "lift") and 5 or (r[2] == "keyt" or r[2] == "n") and 0.03 or 0.03
+			local small = (r[2] == "a" or r[3] == "lift") and 1 or 0.01
 			set(r, get(r) + sign * (fine and small or big))
 			refresh()
 		end
 	end
-	rows[i] = { minus = btn("-", 6, y, 44, 34, step(-1), true), label = label(52, y, 108, 34, 14), plus = btn("+", 162, y, 44, 34, step(1), true) }
+	rows[i] = { minus = btn("-", 6, y, 44, 32, step(-1), true), label = label(52, y, 108, 32, 14), plus = btn("+", 162, y, 44, 32, step(1), true) }
 end
 local fineB
-fineB = btn("Fine: OFF", 6, 334, 200, 30, function()
+fineB = btn("Fine: OFF", 6, 346, 200, 28, function()
 	fine = not fine
 	fineB.Text = fine and "Fine: ON" or "Fine: OFF"
 end)
@@ -204,7 +206,7 @@ local RunService = game:GetService("RunService")
 local camera = workspace.CurrentCamera
 local view = { yaw = 0, pitch = 0, dist = 1.3 }
 local viewB
-viewB = btn("Free view: OFF", 6, 368, 200, 30, function()
+viewB = btn("Free view: OFF", 6, 378, 200, 28, function()
 	if T.viewCF then
 		T.viewCF = nil
 		camera.CameraType = Enum.CameraType.Custom
@@ -223,12 +225,12 @@ local function orbit(dy, dp, dd)
 		view.dist = math.clamp(view.dist + dd, 0.3, 6)
 	end
 end
-btn("<", 6, 402, 30, 30, orbit(0.08, 0, 0), true)
-btn(">", 40, 402, 30, 30, orbit(-0.08, 0, 0), true)
-btn("^", 74, 402, 30, 30, orbit(0, -0.08, 0), true)
-btn("v", 108, 402, 30, 30, orbit(0, 0.08, 0), true)
-btn("+", 142, 402, 30, 30, orbit(0, 0, -0.1), true)
-btn("-", 176, 402, 30, 30, orbit(0, 0, 0.1), true)
+btn("<", 6, 408, 30, 30, orbit(0.08, 0, 0), true)
+btn(">", 40, 408, 30, 30, orbit(-0.08, 0, 0), true)
+btn("^", 74, 408, 30, 30, orbit(0, -0.08, 0), true)
+btn("v", 108, 408, 30, 30, orbit(0, 0.08, 0), true)
+btn("+", 142, 408, 30, 30, orbit(0, 0, -0.1), true)
+btn("-", 176, 408, 30, 30, orbit(0, 0, 0.1), true)
 local UIS = game:GetService("UserInputService")
 local function overPanel(pos)
 	local p, z = frame.AbsolutePosition, frame.AbsoluteSize
@@ -276,7 +278,7 @@ RunService:BindToRenderStep("SGTunerView", Enum.RenderPriority.Last.Value, funct
 		camera.CFrame = CFrame.new(focus) * T.viewCF.Rotation * CFrame.Angles(0, view.yaw, 0) * CFrame.Angles(view.pitch, 0, 0) * CFrame.new(0, 0, view.dist)
 	end
 end)
-label(6, 436, 200, 56, 12, Color3.fromRGB(200, 200, 200)).Text = "Free view: drag screen to spin,\npinch to zoom. Tell Claude: done"
+label(6, 440, 200, 56, 12, Color3.fromRGB(200, 200, 200)).Text = "Free view: drag screen to spin,\npinch to zoom. Tell Claude: done"
 refresh()
 
 -- BRIGHT test lighting while the tuner is in the game

@@ -294,6 +294,26 @@ do
 		end
 	end
 end
+local FLAP_LEN = 0.22
+local FLAP_HINGE = CFrame.new(0.008, 0.05, -0.31)
+local HOLE_CF = CFrame.new(0.008, 0.053, -0.43)
+local function plate(name, size, color)
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Size = size
+	p.Color = color
+	p.Material = Enum.Material.SmoothPlastic
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Parent = vm
+	return p
+end
+local portHole = plate("PortHole", Vector3.new(0.075, 0.004, 0.2), Color3.fromRGB(5, 5, 6))
+local flap = plate("Lifter", Vector3.new(0.085, 0.01, FLAP_LEN), Color3.fromRGB(38, 38, 40))
+flap.Material = Enum.Material.Metal
 local pose = { cf = table.create(NT), pump = 0, vis = false }
 local function sample(name, t)
 	local c = CLIP[name]
@@ -620,6 +640,9 @@ local TUNE = {
 	insertT = 0.38,
 	goneT = 0.41,
 	freeze = nil,
+	rpos = Vector3.zero,
+	rrot = Vector3.zero,
+	lift = 60,
 }
 _G.SGTune = TUNE
 TUNE.start = function()
@@ -701,6 +724,9 @@ local function animStep(now)
 			S.rlHand = keyPath(TUNE.keys, t)
 			S.rlShow = t < TUNE.goneT or t > TUNE.keys[6][1] + 0.04
 			S.rlPush = math.clamp((t - TUNE.keys[3][1]) / math.max(0.01, TUNE.keys[4][1] - TUNE.keys[3][1]), 0, 1)
+			local k2, k3, k5 = TUNE.keys[2][1], TUNE.keys[3][1], TUNE.keys[5][1]
+			local open = t < k2 and 0 or t < k3 and (t - k2) / (k3 - k2) or t < k5 and 1 or 1 - (t - k5) / 0.08
+			S.lift = math.clamp(open, 0, 1)
 		else
 			S.loadTarget = 0
 			if t >= OUT_T then
@@ -871,7 +897,11 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	local x = gunW:VectorToWorldSpace(REST_ARM.RightVector)
 	x = (x - dir * x:Dot(dir)).Unit
 	lArm.CFrame = CFrame.fromMatrix(endW - dir * (L_HALF - 0.07), x, dir)
-	rArm.CFrame = gunW * RIGHT_C0 * RSHIFT
+	rArm.CFrame = gunW * RIGHT_C0 * RSHIFT * CFrame.new(TUNE.rpos) * CFrame.Angles(math.rad(TUNE.rrot.X), math.rad(TUNE.rrot.Y), math.rad(TUNE.rrot.Z))
+	local lo = S.rlHand and S.lift or 0
+	S.liftA = (S.liftA or 0) + (lo - (S.liftA or 0)) * math.min(1, dt * 25)
+	flap.CFrame = gunW * FLAP_HINGE * CFrame.Angles(math.rad(TUNE.lift * S.liftA), 0, 0) * CFrame.new(0, 0, -FLAP_LEN / 2)
+	portHole.CFrame = gunW * HOLE_CF
 	local shellP, headP = pieces[4], pieces[5]
 	if S.rlHand and S.rlShow then
 		local push = S.rl and S.rl.stage == "shell" and (S.rlPush or 0) or 0
