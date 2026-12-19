@@ -118,3 +118,4 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - 2026-12-19 user: SPAS-12 and Saiga shot both good, try Saiga first. Uploaded Saiga 107337274148741 (now SFX.Shot, vol 1.6) + SPAS-12 spare 132910718554322. Saved.
 - 2026-12-19 user picked SPAS-12 shot: SFX.Shot = 132910718554322 (Saiga 107337274148741 unused). Saved.
 - 2026-12-19 user: SPAS-12 shot: KEEP. Asked what's next.
+- 2026-12-19 user: not all guns done. Left: Mini Uzi + Desert Eagle .357 (+ gold Vargo copy). User wants a SILENCER: they will put the gun kit back in the place; I take a suppressed pistol or a silencer from it (if none, find a silencer) and fit it on a pistol that suits it.
