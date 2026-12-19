@@ -119,3 +119,4 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - 2026-12-19 user picked SPAS-12 shot: SFX.Shot = 132910718554322 (Saiga 107337274148741 unused). Saved.
 - 2026-12-19 user: SPAS-12 shot: KEEP. Asked what's next.
 - 2026-12-19 user: not all guns done. Left: Mini Uzi + Desert Eagle .357 (+ gold Vargo copy). User wants a SILENCER: they will put the gun kit back in the place; I take a suppressed pistol or a silencer from it (if none, find a silencer) and fit it on a pistol that suits it.
+- 2026-12-19 kit check (LoadAsset 4561104325, not saved): no silenced pistol in the kit, but ATTACHMENTS.SUPPRESSORS has 14 cans. Pistol fits: SIG SRD (mesh 3776341167) and SR-1MP 9x21 (mesh 3866600446). Preview on our USP (scale 0.9, at the Muzzle part): arena/guns/silencer_options.png. Both kept in RS.Suppressors (place not saved yet). Kit removed. Waiting for pick + how it works (always on / separate gun / toggle).
