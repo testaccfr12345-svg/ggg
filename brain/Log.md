@@ -176,3 +176,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Uzi fixes asked: mag visible in reload, no knob pull.
 - 2026-12-19 - The Hit - Story walkthrough written (STORY_v2.md).
 - 2026-12-19 - The Hit - Between-missions hideout + transitions drafted.
+- 2026-12-19 - The Hit - Uzi reload: mag always visible, knob pull removed. Saved.

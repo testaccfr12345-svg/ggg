@@ -370,70 +370,35 @@ end
 
 local MAG_C0 = motors.Mag.C0
 local MAG_C0_INV = MAG_C0:Inverse()
-local KC0 = motors.Charge.C0
 local UP = MAG_C0.UpVector -- along the magazine, up into the grip
 local DN = -UP
 local FWD = MAG_C0.LookVector -- toward the muzzle
 local BACK = -FWD
 local LFT = -MAG_C0.RightVector -- toward the shooter's left
 local MAG_BOT = MAG_C0.Position + DN * (motors.Mag.Part1.Size.Y / 2)
-local GRAB = MAG_BOT + DN * 0.035 -- palm just under the magazine floor plate
+local GRAB = MAG_BOT + DN * 0.09 + BACK * 0.03 -- palm under the floor plate, low enough that the mag itself stays in view
 local SUP = handle:WaitForChild("Support").Position -- left hand under the front of the receiver
-local KNOB = KC0.Position + UP * 0.03 + FWD * 0.03 -- cocking knob on the top cover
 
-local RL = {
-	magOut = 0.34, drop = 0.56, newMag = 0.8, magIn = 1.27, refill = 1.3, slap = 1.33, done = 1.8,
-	pull = 1.75, release = 1.85, emptyDone = 2.3,
-}
+local RL = { magOut = 0.36, drop = 0.74, newMag = 0.95, magIn = 1.4, refill = 1.43, slap = 1.46, done = 1.95 }
 local HAND_T = {
 	{ 0.0, SUP },
 	{ 0.2, GRAB + DN * 0.14 + LFT * 0.06 + BACK * 0.03 },
 	{ 0.3, GRAB },
-	{ 0.34, GRAB + DN * 0.01 },
-	{ 0.5, GRAB + DN * 0.4 + LFT * 0.04 },
-	{ 0.72, GRAB + DN * 1.25 + LFT * 0.55 + BACK * 0.15 },
-	{ 0.9, GRAB + DN * 1.2 + LFT * 0.45 + BACK * 0.12 },
-	{ 1.1, GRAB + DN * 0.42 + LFT * 0.02 },
-	{ 1.17, GRAB + DN * 0.36 },
-	{ 1.28, GRAB + DN * 0.015 },
-	{ 1.33, GRAB - DN * 0.004 },
-	{ 1.4, GRAB + DN * 0.07 + LFT * 0.02 },
-	{ 1.8, SUP },
+	{ 0.36, GRAB + DN * 0.012 },
+	{ 0.62, GRAB + DN * 0.5 + LFT * 0.05 },
+	{ 0.86, GRAB + DN * 1.3 + LFT * 0.55 + BACK * 0.15 },
+	{ 1.02, GRAB + DN * 1.2 + LFT * 0.45 + BACK * 0.12 },
+	{ 1.2, GRAB + DN * 0.5 + LFT * 0.03 },
+	{ 1.28, GRAB + DN * 0.42 },
+	{ 1.41, GRAB + DN * 0.015 },
+	{ 1.46, GRAB - DN * 0.004 },
+	{ 1.53, GRAB + DN * 0.08 + LFT * 0.02 },
+	{ 1.95, SUP },
 }
-local HAND_E = {}
-for i = 1, 12 do
-	HAND_E[i] = HAND_T[i]
-end
-for _, k in ipairs({
-	{ 1.58, KNOB + LFT * 0.12 + UP * 0.1 + FWD * 0.04 },
-	{ 1.68, KNOB + LFT * 0.02 + UP * 0.012 },
-	{ 1.73, KNOB },
-	{ 1.83, KNOB + BACK * 0.13 },
-	{ 1.86, KNOB + BACK * 0.135 + UP * 0.01 },
-	{ 1.98, KNOB + BACK * 0.08 + LFT * 0.14 + UP * 0.12 },
-	{ 2.3, SUP },
-}) do
-	table.insert(HAND_E, k)
-end
-local POSE_W = { { 0, 0 }, { 0.26, 1 }, { 1.36, 1 }, { 1.8, 0 } }
-local POSE_WE = { { 0, 0 }, { 0.26, 1 }, { 1.4, 1 }, { 1.62, 0.35 }, { 1.95, 0.35 }, { 2.3, 0 } }
-local CHARGE_W = { { 1.45, 0 }, { 1.65, 1 }, { 1.95, 1 }, { 2.3, 0 } }
+local POSE_W = { { 0, 0 }, { 0.26, 1 }, { 1.5, 1 }, { 1.95, 0 } }
 local GC0, GC0_INV = motors.Gun.C0, motors.Gun.C0:Inverse()
 -- magazine pose: gun comes up, turns its left side to you and rolls so the grip floor points left (mag comes out down-left, clear of the right arm)
-local MAG_POSE = CFrame.new(-0.08, 0.3, -0.2) * GC0 * CFrame.fromOrientation(math.rad(10), math.rad(30), math.rad(-65)) * GC0_INV
--- cocking pose: gun rolls right a little so the top cover faces the left hand
-local CHARGE_POSE = CFrame.new(-0.03, 0.04, 0.02) * GC0 * CFrame.Angles(math.rad(6), math.rad(6), math.rad(-14)) * GC0_INV
-local function knobAt(t)
-	-- knob rides back with the hand, then snaps forward on release (springy)
-	if t < 1.73 then
-		return 0
-	end
-	if t < RL.release then
-		return math.clamp((t - 1.73) / 0.1, 0, 1) * 0.12
-	end
-	local e = t - RL.release
-	return 0.12 * math.exp(-e * 38) * math.cos(e * 60)
-end
+local MAG_POSE = CFrame.new(-0.2, 0.3, -0.15) * GC0 * CFrame.fromOrientation(math.rad(20), math.rad(45), math.rad(-80)) * GC0_INV
 local function magOffset(t, hand)
 	-- mag CFrame in handle space while it is in the left hand; nil = seated in the grip
 	local attached = (t >= 0.3 and t < RL.drop) or (t >= RL.newMag and t < RL.slap)
@@ -722,17 +687,19 @@ do
 end
 local R_SIGN = (R_HAND - R_REST.Position):Dot(R_REST.UpVector) > 0 and 1 or -1
 local SHOULDER_RC = VIEW_OFF * TILT * HOLD * motors.Gun.C0 * R_FAR
-local R_DROP = Vector3.new(0.35, -0.7, 0.1) -- during the mag change the right elbow drops out of the view
+local R_DROP = Vector3.new(1.2, -1.4, 0.4) -- during the mag change the right elbow drops low and out of the view
+local R_UPGRIP = Vector3.new(0, 0.14, 0.08) -- during the mag change the right hand rides up to the top of the grip so the mag well shows
 local function rightArm(W, drop)
-	local sh = (W * motors.Gun.C0):PointToObjectSpace(SHOULDER_RC + R_DROP * (drop or 0))
-	local dir = (R_HAND - sh).Unit * R_SIGN
+	drop = drop or 0
+	local hand = R_HAND + R_UPGRIP * drop
+	local sh = (W * motors.Gun.C0):PointToObjectSpace(SHOULDER_RC + R_DROP * drop)
+	local dir = (hand - sh).Unit * R_SIGN
 	local x = R_REST.RightVector
 	x = (x - dir * x:Dot(dir)).Unit
-	return CFrame.fromMatrix(R_HAND - dir * R_SIGN * R_HALF, x, dir)
+	return CFrame.fromMatrix(hand - dir * R_SIGN * R_HALF, x, dir)
 end
-local L_UP = Vector3.new(-0.55, 0.75, 0.1) -- cocking: the left arm comes over from the upper left instead of through the gun
-local function armTo(handG, W, up)
-	local sh = (W * motors.Gun.C0):PointToObjectSpace(SHOULDER_C + L_UP * (up or 0))
+local function armTo(handG, W)
+	local sh = (W * motors.Gun.C0):PointToObjectSpace(SHOULDER_C)
 	local dir = (handG - sh).Unit
 	local x = REST_ARM.RightVector
 	x = (x - dir * x:Dot(dir)).Unit
@@ -806,8 +773,8 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	S.bobA += ((moving and not S.reloading and bobAmp(planar) or 0) - S.bobA) * math.min(1, dt * 8)
 	S.bob += dt * stepRate(planar)
 	local bob = CFrame.new(math.sin(S.bob) * 0.0009 * S.bobA, (math.cos(2 * S.bob) - 1) * 0.0022 * S.bobA, 0)
-	local RW, handG, magCF, knob
-	S.rdrop, S.lup = 0, 0
+	local RW, handG, magCF
+	S.rdrop = 0
 	if S.reloading then
 		local t = now - S.reloadStart
 		local function once(key, at)
@@ -839,29 +806,15 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 		if once("slap", RL.slap) then
 			table.insert(S.th, { os.clock(), 0.05, Vector3.new(-0.004, 0.014, 0.004), Vector3.new(1.5, (math.random() - 0.5) * 0.6, (math.random() - 0.5) * 0.8) })
 		end
-		if S.empty then
-			if once("bp", RL.pull) then
-				sfx(SFX.BoltPull, nil, 0.8, 1.05 + math.random() * 0.06)
-			end
-			if once("br", RL.release) then
-				sfx(SFX.BoltRelease, nil, 0.85, 1.05 + math.random() * 0.06)
-				table.insert(S.th, { os.clock(), 0.045, Vector3.new(0.003, -0.008, 0.005), Vector3.new(-1.4, (math.random() - 0.5) * 0.8, (math.random() - 0.5) * 1.2) })
-			end
-		end
-		if t >= (S.empty and RL.emptyDone or RL.done) then
+		if t >= RL.done then
 			S.reloading = false
 			S.empty = false
 			refreshAmmo()
 		else
-			RW = HOLD * CFrame.new():Lerp(MAG_POSE, weightAt(S.empty and POSE_WE or POSE_W, t))
-			if S.empty then
-				RW = RW * CFrame.new():Lerp(CHARGE_POSE, weightAt(CHARGE_W, t))
-			end
-			handG = path(S.empty and HAND_E or HAND_T, t)
-			S.rdrop = weightAt(S.empty and POSE_WE or POSE_W, t)
-			S.lup = S.empty and weightAt(CHARGE_W, t) or 0
+			RW = HOLD * CFrame.new():Lerp(MAG_POSE, weightAt(POSE_W, t))
+			handG = path(HAND_T, t)
+			S.rdrop = weightAt(POSE_W, t)
 			magCF = magOffset(t, handG)
-			knob = S.empty and knobAt(t) or nil
 		end
 	end
 	local target = TILT * (RW or HOLD)
@@ -889,9 +842,8 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 		m.Transform = REST
 	end
 	motors.RightArm.Transform = RC0_INV * rightArm(W, S.rdrop)
-	motors.LeftArm.Transform = LC0_INV * armTo(handG or SUP, W, S.lup)
+	motors.LeftArm.Transform = LC0_INV * armTo(handG or SUP, W)
 	if magCF then motors.Mag.Transform = MAG_C0_INV * magCF end
-	if knob then motors.Charge.Transform = CFrame.new(0, 0, knob) end
 	local vkNow, vkLast = S.vk.p, S.vkApplied or Vector3.zero
 	S.vkApplied = vkNow
 	camera.CFrame *= CFrame.Angles(math.rad(vkNow.X - vkLast.X), math.rad(vkNow.Y - vkLast.Y), 0)
