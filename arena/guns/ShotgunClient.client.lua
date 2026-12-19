@@ -622,26 +622,26 @@ local LOAD_PIV = CFrame.new(PORT_G)
 local LOAD_ROT = CFrame.Angles(math.rad(24), math.rad(16), math.rad(-42))
 local POUCH = Vector3.new(-0.34, -0.72, -0.22)
 local SHELL_KEYS = {
-	{ 0, POUCH },
-	{ 0.2, Vector3.new(-0.02, -0.26, -0.34) },
-	{ 0.29, Vector3.new(0, -0.03, -0.37) },
-	{ 0.41, Vector3.new(0, -0.03, -0.56) },
-	{ 0.46, Vector3.new(0, -0.035, -0.56) },
-	{ 0.58, Vector3.new(-0.07, -0.28, -0.44) },
-	{ 0.7, POUCH },
+	{ 0, Vector3.new(-0.340, -0.720, -0.220) },
+	{ 0.200, Vector3.new(-0.020, -0.260, -0.340) },
+	{ 0.290, Vector3.new(0.000, -0.030, -0.370) },
+	{ 0.410, Vector3.new(0.000, -0.030, -0.560) },
+	{ 0.460, Vector3.new(0.000, -0.035, -0.560) },
+	{ 0.580, Vector3.new(-0.070, -0.280, -0.440) },
+	{ 0.700, Vector3.new(-0.340, -0.720, -0.220) },
 }
 local TUNE = {
 	keys = SHELL_KEYS,
-	shell = Vector3.new(0, 0.11, -0.06),
-	push = Vector3.new(0, 0.03, -0.06),
-	rot = Vector3.new(26, 18, -54),
-	move = Vector3.new(-0.12, 0.17, 0.06),
+	shell = Vector3.new(0.000, 0.110, -0.060),
+	push = Vector3.new(0.000, 0.030, -0.060),
+	rot = Vector3.new(26.000, 18.000, -54.000),
+	move = Vector3.new(-0.120, 0.170, 0.060),
 	speed = 1,
 	insertT = 0.38,
 	goneT = 0.41,
 	freeze = nil,
-	rpos = Vector3.zero,
-	rrot = Vector3.zero,
+	rpos = Vector3.new(0.000, 0.000, 0.000),
+	rrot = Vector3.new(0.000, 0.000, 0.000),
 	lift = 60,
 }
 _G.SGTune = TUNE
