@@ -43,3 +43,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-19 user: Mouth icon better.
 - 2026-12-19 mouth options round 2: Smile (filled tapered crescent) / Lips (filled, cupid's bow) / Grin (open D with teeth line). options/mouth_opts2_c.png. Waiting.
 - 2026-12-19 user rejected mouth Smile/Lips/Grin round 2 ('none, better').
+- 2026-12-19 mouth round 3: Smirk / Cheeks (smile + creases) / Happy (open + tongue) / LipSmile. options/mouth_opts3_c.png. Waiting.
