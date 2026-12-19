@@ -114,3 +114,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Shotgun reload v5: shell into the real port, no hand clipping, springy gun motion. Saved.
 - 2026-12-19 - The Hit - User: my shotgun reload is trash; wants a free ready-made pump shotgun animation (Roblox or anywhere). Searching.
 - 2026-12-19 - The Hit - Searched free shotgun anims; best usable = TurboFusion 870 PF-style motion (portable). Asked user.
+- 2026-12-19 - The Hit - User: apply TurboFusion 870 reload motion to our shotgun as a test to see it.
