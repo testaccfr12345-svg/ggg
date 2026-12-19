@@ -161,3 +161,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Silencer options from kit shown (SIG SRD / SR-1MP on USP). Waiting.
 - 2026-12-19 - Rules - User: replies too long, keep very short.
 - 2026-12-19 - The Hit - Suggested SIG SRD + on/off button.
+- 2026-12-19 - The Hit - Silencer: SIG SRD, separate silenced USP (found with it), no toggle.
