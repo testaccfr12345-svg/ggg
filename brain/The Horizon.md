@@ -23,3 +23,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-19 user: beard icon = JUST the beard, no mustache.
 - 2026-12-19 user: beard icon should look like the beard of the caveman on the Horizon loading screen: full, bushy, shaggy jagged bottom (tufts), covering the mouth.
 - 2026-12-19 user picked the BUSHY filled beard icon (caveman style). Applied: icons/Avatar_Beard.png + icons.js + Avatar4.html. Final set: Skin B, Hair v3, Beard Bushy, Eyebrows v3, Eyes C, Mouth B, Dice v3.
+- 2026-12-19 user: Hair icon needs to be better.
