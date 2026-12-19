@@ -98,3 +98,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - User AFK: AKM empty reload w/ bolt (+pistol check), remove pistol ground-hit sound, then build Remington 870 shotgun with sounds. No questions.
 - 2026-12-19 - The Hit - Built Remington 870 (pump, pellets, shell reload, sounds) + AKM bolt pull + pistol ground sound off. Not saved in place yet (relay paused while user AFK).
 - 2026-12-19 - The Hit - Shotgun (Remington 870), AKM bolt pull, pistol ground sound off: tested 0 errors, saved.
+- 2026-12-19 - The Hit - Shotgun ok; user wants the shell-load hand animation less robotic.
