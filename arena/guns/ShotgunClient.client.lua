@@ -296,8 +296,8 @@ do
 end
 local FLAP_LEN = 0.2
 local SLOPE = CFrame.Angles(math.rad(3), 0, 0)
-local FLAP_HINGE = CFrame.new(0.006, 0.054, -0.33) * SLOPE
-local HOLE_CF = CFrame.new(0.006, 0.059, -0.43) * SLOPE
+local FLAP_HINGE = CFrame.new(0.006, 0.137, -0.36)
+local HOLE_CF = CFrame.new(0.006, 0.143, -0.46)
 local function plate(name, size, color, mat)
 	local p = Instance.new("Part")
 	p.Name = name
@@ -624,9 +624,9 @@ local POUCH = Vector3.new(-0.34, -0.72, -0.22)
 local SHELL_KEYS = {
 	{ 0, Vector3.new(-0.340, -0.720, -0.220) },
 	{ 0.200, Vector3.new(-0.020, -0.260, -0.340) },
-	{ 0.290, Vector3.new(0.000, -0.030, -0.370) },
-	{ 0.410, Vector3.new(0.000, -0.030, -0.560) },
-	{ 0.460, Vector3.new(0.000, -0.035, -0.560) },
+	{ 0.290, Vector3.new(0.000, 0.060, -0.400) },
+	{ 0.410, Vector3.new(0.000, 0.060, -0.560) },
+	{ 0.460, Vector3.new(0.000, 0.055, -0.560) },
 	{ 0.580, Vector3.new(-0.070, -0.280, -0.440) },
 	{ 0.700, Vector3.new(-0.340, -0.720, -0.220) },
 }
@@ -909,7 +909,7 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 		local tt, K = TUNE.t or 0, TUNE.keys
 		if S.rl and S.rl.stage == "shell" and tt > K[2][1] then
 			local startC = K[2][2] + TUNE.shell
-			local inC = Vector3.new(0.006, 0.19, -0.44)
+			local inC = Vector3.new(0.006, 0.2, -0.47)
 			local deepC = Vector3.new(0.006, 0.19, -0.68)
 			if tt < K[3][1] then
 				local u = (tt - K[2][1]) / (K[3][1] - K[2][1])
