@@ -48,3 +48,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - User: white outlines on all buttons + white labels.
 - 2026-12-19 - The Hit - User: fire too big, icons too small. Resized all buttons + icons.
 - 2026-12-19 - The Hit - New button/icon sizes tested (0 errors) + saved.
+- 2026-12-19 - The Hit - User wants a tap animation for buttons (not the ON state). Making options.
