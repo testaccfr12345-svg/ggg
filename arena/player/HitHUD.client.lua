@@ -253,19 +253,18 @@ end
 
 local function pressLook(t, on)
 	TweenService:Create(t.scale, PRESS, { Scale = on and 0.95 or 1 }):Play()
-	if not t.fire and not t.active then
+	if not t.fire then
 		TweenService:Create(t.button, PRESS, { BackgroundTransparency = on and 0.4 or 0.5 }):Play()
 	end
 end
 
 local function activeLook(t, on)
-	t.active = on
-	t.button.BackgroundColor3 = on and RED or FILL
-	t.button.BackgroundTransparency = on and 0 or 0.5
-	t.stroke.Transparency = on and 1 or 0.55
-	t.icon.ImageColor3 = on and Color3.new(1, 1, 1) or INK
+	t.stroke.Color = on and RED or RIM
+	t.stroke.Thickness = on and 1.5 or 1
+	t.stroke.Transparency = on and 0 or 0.55
+	t.icon.ImageColor3 = on and RED or INK
 	t.icon.ImageTransparency = on and 0 or 0.08
-	t.paint(on and Color3.new(1, 1, 1) or INK, on and 0 or 0.22)
+	t.paint(on and RED or INK, on and 0 or 0.22)
 end
 
 local held = {}

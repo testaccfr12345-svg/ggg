@@ -37,3 +37,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - HUD style Q built, tested, saved in TheHit. New icons uploaded. AKM recoil -10% saved. Fixed HUD event name clash (ReloadPressed).
 - 2026-12-19 - The Hit - User: fire = design bullet icon; active buttons = exact fire red (solid, like Fire).
 - 2026-12-19 - The Hit - Fire icon image + solid red ON state built, tested, saved.
+- 2026-12-19 - The Hit - User: ON state = same ring look as before, only fire red colour. No solid fill. Reverted + saved.
