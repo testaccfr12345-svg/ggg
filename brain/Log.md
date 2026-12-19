@@ -163,3 +163,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Suggested SIG SRD + on/off button.
 - 2026-12-19 - The Hit - Silencer: SIG SRD, separate silenced USP (found with it), no toggle.
 - 2026-12-19 - The Hit - Building silenced USP.
+- 2026-12-19 - The Hit - Silenced USP built + checked + saved. Suppressed sound options next.

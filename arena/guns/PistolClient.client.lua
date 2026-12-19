@@ -11,7 +11,7 @@ local camera = workspace.CurrentCamera
 local Guns = require(ReplicatedStorage:WaitForChild("GunConfig"))
 local remote = ReplicatedStorage:WaitForChild("GunRemote")
 
-local TOOL_NAME = "USP Compact"
+local TOOL_NAMES = { ["USP Compact"] = false, ["USP Compact SD"] = true } -- true = found with the SIG SRD silencer
 local G = Guns.USP_Compact
 local V = G.View
 local K = G.Kick
@@ -26,6 +26,7 @@ local FX = {
 	Smoke = "rbxassetid://115713613702198",
 	Shot = { "rbxassetid://92548218332516", 1.2, 1.25 },
 	Tail = { "rbxassetid://71845278316159", 0.08 },
+	ShotSD = { "rbxassetid://92548218332516", 0.32, 1.9 }, -- TEMP until the user picks a real suppressed recording
 }
 
 local function rad(v)
@@ -179,6 +180,35 @@ muzzlePart.CanTouch = false
 muzzlePart.Parent = folder
 muzzleAtt.Parent = muzzlePart
 
+-- SIG SRD silencer (from the gun kit), screwed onto the muzzle; the muzzle effects move to its front end
+local silencer
+do
+	local src = ReplicatedStorage:FindFirstChild("Suppressors")
+	src = src and src:FindFirstChild("SIG SRD")
+	local part = src and src:FindFirstChildWhichIsA("BasePart", true)
+	if part then
+		silencer = part:Clone()
+		silencer.Name = "Silencer"
+		silencer.Anchored = true
+		silencer.CanCollide = false
+		silencer.CanQuery = false
+		silencer.CanTouch = false
+		silencer.CastShadow = false
+		silencer.Size *= SC
+		local m = silencer:FindFirstChildOfClass("SpecialMesh")
+		if m then m.Scale *= SC end
+		silencer.Transparency = 1
+		silencer.Parent = folder
+	end
+end
+local SIL_INSET = 0.045 -- muzzle point is 0.032 ahead of the barrel/slide face; can overlaps the barrel 0.013 (no gap)
+local function setSilencer(on)
+	if silencer then
+		silencer.Transparency = on and 0 or 1
+		muzzleAtt.Position = on and Vector3.new(0, 0, -(silencer.Size.Z - SIL_INSET)) or Vector3.zero
+	end
+end
+
 local function emitter(texture, life)
 	local pe = Instance.new("ParticleEmitter")
 	pe.Texture = texture
@@ -218,6 +248,10 @@ shotSound.Volume = FX.Shot[2]
 shotSound.PlaybackSpeed = FX.Shot[3]
 shotSound.Parent = SoundService
 
+local shotSoundSD = Instance.new("Sound")
+shotSoundSD.SoundId = FX.ShotSD[1]
+shotSoundSD.Volume = FX.ShotSD[2]
+shotSoundSD.Parent = SoundService
 local tailSound = Instance.new("Sound")
 tailSound.SoundId = FX.Tail[1]
 tailSound.Volume = FX.Tail[2]
@@ -280,6 +314,7 @@ local function refreshAmmo()
 	if not S.equipped then
 		return
 	end
+	GUN_NAME = S.sd and "USP Compact SD" or "USP Compact"
 	player:SetAttribute("GunName", GUN_NAME)
 	player:SetAttribute("Ammo", S.ammo)
 	player:SetAttribute("AmmoReserve", S.reserve)
@@ -517,25 +552,31 @@ local function shoot()
 			hole(hit)
 		end
 	end
-	flash.Texture = FX.Flash[math.random(1, #FX.Flash)]
-	flash:Emit(1)
-	glow:Emit(1)
-	smoke:Emit(2)
+	if S.sd then
+		smoke:Emit(1)
+	else
+		flash.Texture = FX.Flash[math.random(1, #FX.Flash)]
+		flash:Emit(1)
+		glow:Emit(1)
+		smoke:Emit(2)
+	end
 	if slidePart then
 		local cam = camera.CFrame
 		eject(slidePart.Position + cam.RightVector * 0.03 + cam.UpVector * 0.02, cam.RightVector, cam.UpVector, -cam.LookVector)
 	end
-	light.Brightness = 3
-	local c = shotSound:Clone()
-	c.PlaybackSpeed = FX.Shot[3] * (0.96 + math.random() * 0.08)
+	light.Brightness = S.sd and 0 or 3
+	local c = (S.sd and shotSoundSD or shotSound):Clone()
+	c.PlaybackSpeed = (S.sd and FX.ShotSD[3] or FX.Shot[3]) * (0.96 + math.random() * 0.08)
 	c.Parent = SoundService
 	c:Play()
 	Debris:AddItem(c, 2)
-	task.delay(0.05, function()
-		tailSound.PlaybackSpeed = 0.97 + math.random() * 0.06
-		tailSound.TimePosition = 0
-		tailSound:Play()
-	end)
+	if not S.sd then
+		task.delay(0.05, function()
+			tailSound.PlaybackSpeed = 0.97 + math.random() * 0.06
+			tailSound.TimePosition = 0
+			tailSound:Play()
+		end)
+	end
 	local side = math.random() < 0.5 and -1 or 1
 	S.rp.v += Vector3.new(0, 0.04, K.Back * 30)
 	S.rr.v += Vector3.new(K.Rise * 30, side * K.Twist * 20, side * K.Roll * 20)
@@ -599,6 +640,10 @@ local function equip(on, tool)
 	S.equipped = on
 	S.tool = on and tool or nil
 	if on then
+		S.sd = TOOL_NAMES[tool.Name] == true
+		setSilencer(S.sd)
+	end
+	if on then
 		local lead = player:GetAttribute("Holding") and 0 or FIST_LEAD
 		player:SetAttribute("Holding", true)
 		local until_ = player:GetAttribute("GunHolsterUntil") or 0
@@ -624,7 +669,7 @@ local function equip(on, tool)
 end
 
 local function hookTool(tool)
-	if tool:IsA("Tool") and tool.Name == TOOL_NAME and not tool:GetAttribute("PistolHooked") then
+	if tool:IsA("Tool") and TOOL_NAMES[tool.Name] ~= nil and not tool:GetAttribute("PistolHooked") then
 		tool:SetAttribute("PistolHooked", true)
 		tool.Equipped:Connect(function()
 			equip(true, tool)
@@ -844,6 +889,9 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 	end
 	workspace:BulkMoveTo(moveParts, moveCFs, Enum.BulkMoveMode.FireCFrameChanged)
 	muzzlePart.CFrame = gunCF * CFrame.new(V.Muzzle * SC)
+	if silencer and S.sd then
+		silencer.CFrame = muzzlePart.CFrame * CFrame.new(0, 0, -(silencer.Size.Z / 2 - SIL_INSET))
+	end
 
 	if S.dropMag then
 		S.dropMag = nil
