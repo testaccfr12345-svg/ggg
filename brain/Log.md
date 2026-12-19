@@ -79,3 +79,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - User let me pick sounds. Picks in The Hit note.
 - 2026-12-19 - The Hit - 9 real gun sounds uploaded + wired in code. Install pending (Rustudio tab paused).
 - 2026-12-19 - The Hit - Gun sounds installed, 9/9 load, saved.
+- 2026-12-19 - The Hit - Shells: thrown then vanish off screen, no ground.
+- 2026-12-19 - The Hit - Shells vanish off screen. Tested + saved.

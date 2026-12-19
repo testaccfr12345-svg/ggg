@@ -131,7 +131,6 @@ end
 
 local casings = {}
 local casingTpl = ReplicatedStorage:FindFirstChild("GunFX") and ReplicatedStorage.GunFX:FindFirstChild("Casing9mm")
-local BRASS = PhysicalProperties.new(8.5, 0.35, 0.45, 1, 1)
 local function eject(at, right, up, back)
 	local c
 	if casingTpl then
@@ -148,39 +147,24 @@ local function eject(at, right, up, back)
 	c.CanQuery = false
 	c.CanTouch = false
 	c.CastShadow = false
-	c.CustomPhysicalProperties = BRASS
-	task.delay(0.15, function()
-		if c.Parent then
-			c.CanCollide = true
-		end
-	end)
 	c.CFrame = CFrame.lookAt(at, at - back)
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	local base = root and root.AssemblyLinearVelocity or Vector3.zero
 	c.AssemblyLinearVelocity = base + right * (10 + math.random() * 3) + up * (8 + math.random() * 3) + back * (1.5 + math.random())
 	c.AssemblyAngularVelocity = up * (18 + math.random() * 10) + right * ((math.random() - 0.5) * 12)
 	c.Parent = workspace
-	landSound(c, SFX.ShellFloor, 0.25)
-	table.insert(casings, c)
-	if #casings > 25 then
-		local old = table.remove(casings, 1)
-		if old then
-			old:Destroy()
+	casings[c] = os.clock()
+end
+RunService.Heartbeat:Connect(function()
+	local now = os.clock()
+	for c, born in casings do
+		local _, onScreen = camera:WorldToViewportPoint(c.Position)
+		if not onScreen or now - born > 1.2 or not c.Parent then
+			casings[c] = nil
+			c:Destroy()
 		end
 	end
-	task.delay(2.5, function()
-		if c.Parent then
-			TweenService:Create(c, TweenInfo.new(0.5), { Transparency = 1 }):Play()
-			task.delay(0.55, function()
-				local i = table.find(casings, c)
-				if i then
-					table.remove(casings, i)
-				end
-				c:Destroy()
-			end)
-		end
-	end)
-end
+end)
 
 local muzzleAtt = Instance.new("Attachment")
 local muzzlePart = Instance.new("Part")
