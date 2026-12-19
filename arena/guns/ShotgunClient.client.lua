@@ -232,6 +232,8 @@ local GUN_C0 = motors.Gun.C0
 local GUN_C0_INV = GUN_C0:Inverse()
 local TIP_DIR = (muzzleTip.Position - muzzle.Position).Unit
 local lArm, rArm = motors.LeftArm.Part1, motors.RightArm.Part1
+local RIGHT_C0 = motors.RightArm.C0
+local RLEN = rArm.Size.Y
 lArm.Size *= 0.5
 rArm.Size *= 0.702
 for _, a in ipairs({ lArm, rArm }) do
@@ -247,8 +249,14 @@ end
 motors.LeftArm:Destroy()
 motors.RightArm:Destroy()
 motors.LeftArm, motors.RightArm = nil, nil
-local L_BACK = CFrame.new(0, -lArm.Size.Y / 2, 0)
-local R_BACK = CFrame.new(0, -rArm.Size.Y / 2, 0)
+local RSHIFT = CFrame.new(0, (RLEN - rArm.Size.Y) / 2, 0)
+local L_HALF = lArm.Size.Y / 2
+local HOLD = CFrame.new(-0.2425, 0.0635, 0.0678, 0.9988, -0.0328, -0.0366, 0.0346, 0.9983, 0.0475, 0.0350, -0.0487, 0.9982)
+local ROLLP = Vector3.new(0.29, -0.54, -0.36)
+local TILT = CFrame.new(ROLLP) * CFrame.Angles(math.rad(-1), math.rad(-5), 0) * CFrame.Angles(0, 0, math.rad(-5)) * CFrame.new(-ROLLP)
+local REST_ARM = CFrame.new(-0.1916, -0.4165, -0.6440, 0.9288, 0.2885, 0.2324, -0.3586, 0.5424, 0.7598, 0.0931, -0.7890, 0.6072)
+local SH_HI = TILT * HOLD * GUN_C0 * (REST_ARM.Position - REST_ARM.UpVector * L_HALF)
+local SH_LO = TILT * HOLD * GUN_C0 * Vector3.new(-0.37, -1.24, 0.63)
 
 local ANIM = require(ReplicatedStorage:WaitForChild("R870_AnimData"))
 local NT = #ANIM.Tracks
@@ -266,6 +274,8 @@ for name, rows in pairs(ANIM.Clips) do
 	CLIP[name] = { f = list, len = (#list - 1) / ANIM.Fps }
 end
 local FPS = ANIM.Fps
+local PUMP_EV = { back = 3, eject = 6, fwd = 9, home = 12 }
+local LOOP_EV = { insert = 11.5, release = 16 }
 local pieces = {}
 local SHELL_T = {}
 do
@@ -601,6 +611,8 @@ local function animStep(now)
 				r.stage, r.t0, r.ev = "loop", r.t0 + CLIP.In.len, {}
 				return animStep(now)
 			end
+			S.armW = t / CLIP.In.len
+			S.armW = S.armW * S.armW * (3 - 2 * S.armW)
 			sample("In", t)
 		elseif r.stage == "loop" then
 			local f = t * FPS
@@ -627,6 +639,7 @@ local function animStep(now)
 				end
 				return animStep(now)
 			end
+			S.armW = 1
 			sample("Loop", t)
 		else
 			if t >= CLIP.Out.len then
@@ -640,6 +653,8 @@ local function animStep(now)
 				refreshAmmo()
 				return animStep(now)
 			end
+			local u = t / CLIP.Out.len
+			S.armW = 1 - u * u * (3 - 2 * u)
 			sample("Out", t)
 		end
 		return
@@ -665,8 +680,10 @@ local function animStep(now)
 			ev.h = true
 			table.insert(S.th, { now, 0.04, Vector3.new(0, 0, -0.006), Vector3.new(-0.9, rnd(0.25), rnd(0.4)) })
 		end
+		S.armW = 0
 		sample("Pump", pu)
 	else
+		S.armW = 0
 		sample("Pump", 0)
 	end
 end
@@ -772,8 +789,14 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	motors.Gun.Transform = REST
 	motors.Pump.Transform = CFrame.new(0, 0, pose.pump)
 	local base = root.CFrame * W:Inverse()
-	lArm.CFrame = base * pose.cf[2] * L_BACK
-	rArm.CFrame = base * pose.cf[3] * R_BACK
+	local gunW = root.CFrame * GUN_C0
+	local endW = (base * pose.cf[2]).Position
+	local shW = base * SH_HI:Lerp(SH_LO, S.armW or 0)
+	local dir = (endW - shW).Unit
+	local x = gunW:VectorToWorldSpace(REST_ARM.RightVector)
+	x = (x - dir * x:Dot(dir)).Unit
+	lArm.CFrame = CFrame.fromMatrix(endW - dir * (L_HALF - 0.07), x, dir)
+	rArm.CFrame = gunW * RIGHT_C0 * RSHIFT
 	for k = 4, NT do
 		local p = pieces[k]
 		p.CFrame = base * pose.cf[k]
