@@ -36,7 +36,7 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - Now: plain black circles with white stroke, text FIRE / R (pistol), Sprint + Crouch buttons, ammo text bottom-right.
 
 ## Open
-- 2026-12-19 user (AKM): mag-in bump a little to the LEFT; muzzle smoke must appear as fast as the pistol's; remove AKM bullet tracer (pistol has none).
+- DONE + saved 2026-12-19 (AKM): mag-in bump nudged left (-0.006 X); per-shot smoke puff like the pistol (2 particles, 0.7s) on top of the after-fire wisp; tracer removed.
 - 2026-12-19 user: new button designs that do NOT copy Horizon; gun name smaller; ammo stays top-right. AKM recoil slightly less (done + saved in TheHit: ~10% less on all kick values).
 - Round 4 (`arena/ui_hud_options4.png`): J Light (off-white buttons), K Red edge (dark glass + red bottom glow), L Outline (thick rings). All circles, no labels, smaller gun name (9px). User REJECTED all ("booty", 2026-12-19). 4 rounds rejected: next ask which real game HUD they like and copy that feel.
 - User said "show all" -> round 5 (`arena/ui_hud_options5.png`): M COD Mobile feel, N PUBG Mobile feel, O Standoff 2 feel, P Arena Breakout feel.

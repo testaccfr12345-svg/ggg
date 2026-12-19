@@ -18,7 +18,6 @@ local CFG = {
 	Range = 1000,
 	Fov = 80,
 	Skin = Color3.fromRGB(234, 184, 146),
-	TracerSpeed = 750,
 	Flash = { "rbxassetid://129601674159879", "rbxassetid://100601335369827", "rbxassetid://78303964923788", "rbxassetid://106897958959119", "rbxassetid://121086473214481" },
 	FlashSide = { "rbxassetid://105351628561684", "rbxassetid://73008001060642", "rbxassetid://71064639702569", "rbxassetid://131209131786921" },
 	Glow = "rbxassetid://78615440676567",
@@ -103,6 +102,20 @@ barrel.EmissionDirection = Enum.NormalId.Top
 barrel.Rate = 0
 barrel.LockedToPart = true
 barrel.Parent = muzzle
+local puff = Instance.new("ParticleEmitter")
+puff.Texture = CFG.Smoke
+puff.Color = ColorSequence.new(Color3.fromRGB(205, 206, 210))
+puff.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.02), NumberSequenceKeypoint.new(1, 0.16) })
+puff.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.8), NumberSequenceKeypoint.new(1, 1) })
+puff.Lifetime = NumberRange.new(0.7)
+puff.Speed = NumberRange.new(0.12, 0.25)
+puff.Acceleration = Vector3.new(0, 0.5, 0)
+puff.Rotation = NumberRange.new(0, 360)
+puff.LightEmission = 0
+puff.LightInfluence = 0.6
+puff.Rate = 0
+puff.LockedToPart = true
+puff.Parent = muzzle
 
 local sounds = {}
 for name, d in pairs(CFG.Sounds) do
@@ -255,31 +268,6 @@ end
 local params = RaycastParams.new()
 params.FilterType = Enum.RaycastFilterType.Exclude
 
-local function tracer(from, to)
-	local dist = (to - from).Magnitude
-	if dist < 3 then return end
-	local len = math.min(3, dist * 0.4)
-	local t = Instance.new("Part")
-	t.Anchored = true
-	t.CanCollide = false
-	t.CanQuery = false
-	t.CanTouch = false
-	t.CastShadow = false
-	t.Material = Enum.Material.Neon
-	t.Color = Color3.fromRGB(255, 205, 140)
-	t.Size = Vector3.new(0.035, 0.035, len)
-	t.Transparency = 0.05
-	local dir = (to - from).Unit
-	t.CFrame = CFrame.lookAt(from + dir * len / 2, to)
-	t.Parent = workspace
-	local time = dist / CFG.TracerSpeed
-	TweenService:Create(t, TweenInfo.new(time, Enum.EasingStyle.Linear), { CFrame = CFrame.lookAt(to - dir * len / 2, to + dir) }):Play()
-	task.delay(time, function()
-		TweenService:Create(t, TweenInfo.new(0.05), { Transparency = 1 }):Play()
-	end)
-	Debris:AddItem(t, time + 0.1)
-end
-
 local HOLE_ID = "rbxassetid://134931750297274"
 local function hole(hit)
 	local inst = hit.Instance
@@ -423,7 +411,6 @@ local function shoot()
 	local dir = cf.LookVector * CFG.Range
 	local hit = workspace:Raycast(cf.Position, dir, params)
 	local endPos = hit and hit.Position or (cf.Position + dir)
-	tracer(muzzle.WorldPosition, endPos)
 	if hit then
 		local model = hit.Instance:FindFirstAncestorOfClass("Model")
 		local hum = model and model:FindFirstChildOfClass("Humanoid")
@@ -436,6 +423,7 @@ local function shoot()
 	end
 	play("Shot", 0.96 + math.random() * 0.08)
 	muzzleFlash()
+	puff:Emit(2)
 	S.burst = (os.clock() - S.lastBurst < 0.16) and math.min(S.burst + 1, 12) or 0
 	S.lastBurst = os.clock()
 	local first = S.burst == 0 and 1.25 or 1
@@ -553,7 +541,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 				else
 					play(m.name, 0.97 + math.random() * 0.06)
 					if m.name == "MagIn" then
-						table.insert(S.th, { os.clock(), 0.05, Vector3.new(0, 0.012, 0.004), Vector3.new(1.3, (math.random() - 0.5) * 0.6, (math.random() - 0.5) * 0.8) })
+						table.insert(S.th, { os.clock(), 0.05, Vector3.new(-0.006, 0.012, 0.004), Vector3.new(1.3, (math.random() - 0.5) * 0.6, (math.random() - 0.5) * 0.8) })
 					elseif m.name == "MagOut" then
 						table.insert(S.th, { os.clock(), 0.04, Vector3.new(0, -0.006, 0), Vector3.new(-0.6, 0, (math.random() - 0.5) * 0.5) })
 					end
