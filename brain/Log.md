@@ -94,3 +94,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - User rejected new shoot sounds (old louder/better). Reverted to old shot sound. Saved.
 - 2026-12-19 - The Hit - User wants new shot sounds, louder than old. Sent 4+4 loud options.
 - 2026-12-19 - The Hit - Old shot sound was ElevenLabs. User asked for real sounds close to it. Sent 3+3 close matches + old reference.
+- 2026-12-19 - The Hit - Keep old shot sound. Added longer real tails (pistol #703342, AKM #427597). Saved.

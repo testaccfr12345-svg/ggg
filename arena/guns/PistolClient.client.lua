@@ -25,6 +25,7 @@ local FX = {
 	Spark = "rbxassetid://115254309039535",
 	Smoke = "rbxassetid://115713613702198",
 	Shot = { "rbxassetid://92548218332516", 1.2, 1.25 },
+	Tail = { "rbxassetid://71845278316159", 0.08 },
 }
 
 local function rad(v)
@@ -216,6 +217,11 @@ shotSound.SoundId = FX.Shot[1]
 shotSound.Volume = FX.Shot[2]
 shotSound.PlaybackSpeed = FX.Shot[3]
 shotSound.Parent = SoundService
+
+local tailSound = Instance.new("Sound")
+tailSound.SoundId = FX.Tail[1]
+tailSound.Volume = FX.Tail[2]
+tailSound.Parent = SoundService
 
 local S = {
 	equipped = false, tool = nil, ammo = G.MagSize, reserve = G.Reserve, last = 0, heat = 0,
@@ -526,6 +532,11 @@ local function shoot()
 	c.Parent = SoundService
 	c:Play()
 	Debris:AddItem(c, 2)
+	task.delay(0.05, function()
+		tailSound.PlaybackSpeed = 0.97 + math.random() * 0.06
+		tailSound.TimePosition = 0
+		tailSound:Play()
+	end)
 	local side = math.random() < 0.5 and -1 or 1
 	S.rp.v += Vector3.new(0, 0.04, K.Back * 30)
 	S.rr.v += Vector3.new(K.Rise * 30, side * K.Twist * 20, side * K.Roll * 20)
