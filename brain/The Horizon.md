@@ -20,3 +20,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-19 beard icon options sent: A outline beard + mustache line, B head + solid beard (matches Eyes C), C mustache + goatee. options/beard_opts_c.png. Waiting.
 - 2026-12-19 user rejected beard options A/B/C ('none, better ones').
 - 2026-12-19 beard options round 2 sent: D solid beard + handlebar mustache, E face circle + eyes + solid beard, F outline beard + mustache stroke. options/beard_opts2_c.png. Waiting.
+- 2026-12-19 user: beard icon = JUST the beard, no mustache.
