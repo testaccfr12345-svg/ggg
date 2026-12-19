@@ -105,6 +105,15 @@ Guns.AKM = {
 	FireGap = 0.1,
 }
 
+Guns.MiniUzi = {
+	Name = "Mini Uzi",
+	Model = "MiniUzi",
+	Damage = 14,
+	HeadDamage = 28,
+	Range = 250,
+	FireGap = 0.063,
+}
+
 Guns.R870 = {
 	Name = "Remington 870",
 	Model = "Remington870",

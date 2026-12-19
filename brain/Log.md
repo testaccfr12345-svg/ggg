@@ -172,3 +172,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Found + saved menu-with-boss picture (arena/ui/menu_boss.png).
 - 2026-12-19 - The Hit - NPC type list sent.
 - 2026-12-19 - The Hit - Story v2 draft (mixed gameplay) sent: arena/STORY_v2.md.
+- 2026-12-19 - The Hit - Mini Uzi built, checked, saved (temp AK sounds, test ammo 500).
