@@ -28,3 +28,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-19 user: hair icon must look like the caveman's hair in the loading screen image (wild, big, shaggy, to the shoulders).
 - 2026-12-19 user: caveman hair icon still not good enough ('better idk').
 - 2026-12-19 hair icon round 3 sent: Wild (bumpy dome, shaggy shoulder ends, fringe, chin outline) / Flowing (smooth, rounded ends). options/hair_opts4_c.png. Waiting.
+- 2026-12-19 user: hair icon = the earlier CAVEMAN one (options/Avatar_Hair_Caveman). Applied to icons/Avatar_Hair.png + icons.js + Avatar4.html. Final set: Skin B, Hair Caveman, Beard Bushy, Eyebrows v3, Eyes C, Mouth B, Dice v3.
