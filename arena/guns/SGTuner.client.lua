@@ -15,7 +15,7 @@ end
 table.insert(PAGES, { title = "SHELL IN HAND", rows = { { "LEFT/RIGHT", "v", "shell", "X" }, { "UP/DOWN", "v", "shell", "Y" }, { "FWD/BACK", "v", "shell", "Z" }, { "PUSH L/R", "v", "push", "X" }, { "PUSH U/D", "v", "push", "Y" }, { "PUSH F/B", "v", "push", "Z" } } })
 table.insert(PAGES, { title = "GUN DURING RELOAD", rows = { { "TILT UP", "a", "rot", "X" }, { "TURN", "a", "rot", "Y" }, { "ROLL", "a", "rot", "Z" }, { "MOVE L/R", "v", "move", "X" }, { "MOVE U/D", "v", "move", "Y" }, { "MOVE F/B", "v", "move", "Z" } } })
 table.insert(PAGES, { title = "RIGHT ARM", rows = { { "LEFT/RIGHT", "v", "rpos", "X" }, { "UP/DOWN", "v", "rpos", "Y" }, { "FWD/BACK", "v", "rpos", "Z" }, { "TILT X", "a", "rrot", "X" }, { "TILT Y", "a", "rrot", "Y" }, { "TILT Z", "a", "rrot", "Z" } } })
-table.insert(PAGES, { title = "HOLE FLAP UNDER GUN", rows = { { "OPEN ANGLE", "a", "lift" } } })
+table.insert(PAGES, { title = "LIFTER (UNDER GUN)", rows = { { "OPEN ANGLE", "a", "lift" } } })
 table.insert(PAGES, { title = "TIMING", rows = { { "SPEED", "n", "speed" }, { "SHELL IN AT", "n", "insertT" }, { "SHELL HIDE AT", "n", "goneT" }, { "LOOP LENGTH", "keyt", 7 } } })
 
 local sel, fine, t = 1, false, 0.3
