@@ -36,7 +36,7 @@ local SFX = {
 	Dry = "rbxassetid://79215911493437",
 }
 
-local S = { rp = { p = Vector3.zero, v = Vector3.zero }, rr = { p = Vector3.zero, v = Vector3.zero }, cam = { p = Vector3.zero, v = Vector3.zero }, sw = { p = Vector3.zero, v = Vector3.zero }, vk = { p = Vector3.zero, v = Vector3.zero }, bob = 0, bobA = 0, equipped = false, firing = false, tap = false, reloading = false, rl = nil, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, heat = 0, smokeAlive = 0, blow = nil, th = {}, wsm = nil, vkApplied = nil, holsterAt = nil, drawAt = -10, shake = CFrame.new(), lastLook = nil, pumpAt = -10, pumpEv = {}, spent = false, clickAt = 0 }
+local S = { rp = { p = Vector3.zero, v = Vector3.zero }, rr = { p = Vector3.zero, v = Vector3.zero }, cam = { p = Vector3.zero, v = Vector3.zero }, sw = { p = Vector3.zero, v = Vector3.zero }, vk = { p = Vector3.zero, v = Vector3.zero }, bob = 0, bobA = 0, equipped = false, firing = false, tap = false, reloading = false, rl = nil, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, heat = 0, smokeAlive = 0, blow = nil, th = {}, wsm = nil, vkApplied = nil, holsterAt = nil, drawAt = -10, shake = CFrame.new(), lastLook = nil, pumpAt = -10, pumpEv = {}, spent = false, clickAt = 0, ld = { p = 0, v = 0 } }
 
 local vm = ReplicatedStorage:WaitForChild("R870_Viewmodel"):Clone()
 vm.Name = "ShotgunVM"
@@ -597,54 +597,92 @@ end
 local function rnd(a)
 	return (math.random() - 0.5) * 2 * a
 end
+local PORT_G = loadAtt.Position
+local LOAD_PIV = CFrame.new(PORT_G)
+local LOAD_ROT = CFrame.Angles(math.rad(24), math.rad(16), math.rad(-42))
+local POUCH = Vector3.new(-0.34, -0.72, -0.22)
+local SHELL_KEYS = {
+	{ 0, POUCH },
+	{ 0.2, Vector3.new(-0.02, -0.24, -0.34) },
+	{ 0.29, Vector3.new(0, 0.035, -0.37) },
+	{ 0.41, Vector3.new(0, 0.035, -0.56) },
+	{ 0.46, Vector3.new(0, 0.03, -0.56) },
+	{ 0.58, Vector3.new(-0.07, -0.26, -0.44) },
+	{ 0.7, POUCH },
+}
+local CYCLE = 0.7
+local SHELL_IN_T = 0.38
+local SHELL_GONE_T = 0.41
+local IN_T, OUT_T = 0.34, 0.34
+local function cubic(u)
+	u = math.clamp(u, 0, 1)
+	return u < 0.5 and 4 * u * u * u or 1 - (-2 * u + 2) ^ 3 / 2
+end
+local function keyPath(keys, t)
+	for i = 1, #keys - 1 do
+		local a, b = keys[i], keys[i + 1]
+		if t <= b[1] or i == #keys - 1 then
+			return a[2]:Lerp(b[2], cubic((t - a[1]) / (b[1] - a[1])))
+		end
+	end
+	return keys[#keys][2]
+end
+local function rnd(a)
+	return (math.random() - 0.5) * 2 * a
+end
+local IDLE_HAND
 local function animStep(now)
 	local r = S.rl
 	if S.reloading and r then
+		sample("Pump", 0)
+		if not IDLE_HAND then
+			IDLE_HAND = (pose.cf[1]:Inverse() * pose.cf[2]).Position
+		end
 		local t = now - r.t0
+		S.loadTarget = 1
 		if r.stage == "in" then
 			if r.stop then
-				r.stage, r.t0 = "out", now
-				startFade()
+				r.stage, r.t0, r.from = "out", now, S.rlHand or IDLE_HAND
 				return animStep(now)
 			end
-			if t >= CLIP.In.len then
-				r.stage, r.t0, r.ev = "loop", r.t0 + CLIP.In.len, {}
+			if t >= IN_T then
+				r.stage, r.t0, r.ev = "shell", r.t0 + IN_T, {}
 				return animStep(now)
 			end
-			S.armW = t / CLIP.In.len
-			S.armW = S.armW * S.armW * (3 - 2 * S.armW)
-			sample("In", t)
-		elseif r.stage == "loop" then
-			local f = t * FPS
-			if f >= LOOP_EV.insert and not r.ev.s then
+			local u = t / IN_T
+			local mid = IDLE_HAND:Lerp(POUCH, 0.5) + Vector3.new(-0.1, -0.3, 0.1)
+			local a = cubic(u)
+			S.rlHand = IDLE_HAND:Lerp(mid, a):Lerp(mid:Lerp(POUCH, a), a)
+			S.rlShow = u > 0.75
+		elseif r.stage == "shell" then
+			if t >= SHELL_IN_T and not r.ev.s then
 				r.ev.s = true
 				sfx(SFX.ShellIn, 0.85)
 				S.ammo += 1
 				S.reserve -= 1
 				r.n += 1
 				refreshAmmo()
-				table.insert(S.th, { now, 0.05, Vector3.new(0, 0.006, -0.008), Vector3.new(1.2, rnd(0.4), -1 + rnd(0.4)) })
+				table.insert(S.th, { now, 0.05, Vector3.new(0, 0.008, -0.006), Vector3.new(1.4, rnd(0.4), -1.2 + rnd(0.4)) })
 				S.cam.v += Vector3.new(math.rad(3), math.rad(rnd(1.2)), 0)
 				r.last = S.ammo >= CFG.Mag or S.reserve <= 0
 			end
-			if f >= LOOP_EV.release and (r.last or (r.stop and r.ev.s)) then
-				r.stage, r.t0 = "out", r.t0 + LOOP_EV.release / FPS
+			if t >= 0.46 and (r.last or r.stop) then
+				r.stage, r.t0, r.from = "out", now, S.rlHand
 				return animStep(now)
 			end
-			if t >= CLIP.Loop.len then
-				r.t0, r.ev = r.t0 + CLIP.Loop.len, {}
-				if r.stop then
-					r.stage = "out"
-					startFade()
-				end
+			if t >= CYCLE then
+				r.t0, r.ev = r.t0 + CYCLE, {}
 				return animStep(now)
 			end
-			S.armW = 1
-			sample("Loop", t)
+			S.rlHand = keyPath(SHELL_KEYS, t)
+			S.rlShow = t < SHELL_GONE_T or t > 0.62
+			S.rlPush = math.clamp((t - 0.29) / 0.12, 0, 1)
 		else
-			if t >= CLIP.Out.len then
+			S.loadTarget = 0
+			if t >= OUT_T then
 				S.reloading = false
 				S.rl = nil
+				S.rlHand = nil
 				if r.rack then
 					S.pumpAt = now
 					S.pumpEv = {}
@@ -653,12 +691,17 @@ local function animStep(now)
 				refreshAmmo()
 				return animStep(now)
 			end
-			local u = t / CLIP.Out.len
-			S.armW = 1 - u * u * (3 - 2 * u)
-			sample("Out", t)
+			local u = t / OUT_T
+			local from = r.from or POUCH
+			local mid = from:Lerp(IDLE_HAND, 0.5) + Vector3.new(-0.08, -0.28, 0.08)
+			local a = cubic(u)
+			S.rlHand = from:Lerp(mid, a):Lerp(mid:Lerp(IDLE_HAND, a), a)
+			S.rlShow = false
 		end
 		return
 	end
+	S.loadTarget = 0
+	S.rlHand = nil
 	local pu = now - S.pumpAt
 	if pu < CLIP.Pump.len then
 		local f = pu * FPS
@@ -770,6 +813,13 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	end
 	for k = 1, NT do lastOut[k] = pose.cf[k] end
 	local W = pose.cf[1] * GUN_C0_INV
+	local ld = S.ld
+	ld.v += ((S.loadTarget or 0) - ld.p) * 260 * dt - ld.v * 2 * 0.62 * math.sqrt(260) * dt
+	ld.p += ld.v * dt
+	if math.abs(ld.p) > 0.0005 then
+		local w = ld.p
+		W = CFrame.new(Vector3.new(-0.12, 0.17, 0.06) * w) * W * GUN_C0 * LOAD_PIV * CFrame.new():Lerp(CFrame.Angles(math.rad(26), math.rad(18), math.rad(-54)), math.clamp(w, -0.2, 1.2)) * LOAD_PIV:Inverse() * GUN_C0_INV
+	end
 	if #S.th > 0 then
 		local tp, tr = Vector3.zero, Vector3.zero
 		for i = #S.th, 1, -1 do
@@ -790,19 +840,23 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	motors.Pump.Transform = CFrame.new(0, 0, pose.pump)
 	local base = root.CFrame * W:Inverse()
 	local gunW = root.CFrame * GUN_C0
-	local endW = (base * pose.cf[2]).Position
-	local shW = base * SH_HI:Lerp(SH_LO, S.armW or 0)
+	local armW = math.clamp(ld.p, 0, 1)
+	local endW = S.rlHand and gunW * S.rlHand or (base * pose.cf[2]).Position
+	local shW = base * SH_HI:Lerp(SH_LO, armW)
 	local dir = (endW - shW).Unit
 	local x = gunW:VectorToWorldSpace(REST_ARM.RightVector)
 	x = (x - dir * x:Dot(dir)).Unit
 	lArm.CFrame = CFrame.fromMatrix(endW - dir * (L_HALF - 0.07), x, dir)
 	rArm.CFrame = gunW * RIGHT_C0 * RSHIFT
-	for k = 4, NT do
-		local p = pieces[k]
-		p.CFrame = base * pose.cf[k]
-		if SHELL_T[k] then
-			p.Transparency = pose.vis and 0 or 1
-		end
+	local shellP, headP = pieces[4], pieces[5]
+	if S.rlHand and S.rlShow then
+		local push = S.rl and S.rl.stage == "shell" and (S.rlPush or 0) or 0
+		local c = S.rlHand + Vector3.new(0, 0.05 + 0.03 * push, -0.06 - 0.06 * push)
+		shellP.CFrame = gunW * CFrame.new(c) * CFrame.Angles(0, math.pi, 0)
+		headP.CFrame = shellP.CFrame * CFrame.new(0, 0, -0.1225)
+		shellP.Transparency, headP.Transparency = 0, 0
+	else
+		shellP.Transparency, headP.Transparency = 1, 1
 	end
 	local vkNow, vkLast = S.vk.p, S.vkApplied or Vector3.zero
 	S.vkApplied = vkNow
@@ -831,6 +885,8 @@ local function equip(on)
 		S.queued = false
 		S.reloading = false
 		S.rl = nil
+		S.rlHand = nil
+		S.ld.p, S.ld.v = 0, 0
 		S.pumpAt = -10
 		for _, m in pairs(motors) do m.Transform = REST end
 		S.wsm = nil
