@@ -55,3 +55,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Icons pure white (were off-white 92%). Saved.
 - 2026-12-19 - The Hit - Red ON look removed; press/hold/on = outline a bit brighter white.
 - 2026-12-19 - The Hit - Outline-brighten press/on built, tested (0 errors), saved.
+- 2026-12-19 - The Hit - Smooth outline fade; run + crouch = hold buttons.
+- 2026-12-19 - The Hit - Smooth 0.18s outline fade; run/crouch hold. Tested + saved.

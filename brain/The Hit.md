@@ -36,6 +36,7 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - Now: plain black circles with white stroke, text FIRE / R (pistol), Sprint + Crouch buttons, ammo text bottom-right.
 
 ## Open
+- 2026-12-19 user: outline change must be SMOOTH on and off; Run and Crouch are HOLD buttons (on while held), not toggles. Crouch "slightly offside" (asked: spot or icon).
 - 2026-12-19 user: REMOVE the red ON look. Pressing (tap or hold) AND being ON (run/crouch) = the white outline just gets a bit brighter. No fill/scale/red changes. Tap-anim options D-G not used.
 - 2026-12-19 user: icons must be PURE WHITE (they looked grey). Done + saved: icons white, 0 transparency; red when ON.
 - 2026-12-19 user: buttons need a PRESS (tap) animation, separate from the ON state, and still no shrinking. Options A ring pulse / B flash / C ripple REJECTED ("ass"). User wants simple and good. Round 2: D hold fill / E icon pop / F rim glow / G press dark.

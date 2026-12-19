@@ -32,7 +32,7 @@ local LAYOUT = {
 	Fire = { right = 196, bottom = 112, d = 74, label = "FIRE", text = 10 },
 	Reload = { right = 67, bottom = 214, d = 52, label = "RELOAD", text = 8 },
 }
-local PRESS = TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local PRESS = TweenInfo.new(0.18, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
 
 local function osw(weight)
 	return Font.new("rbxasset://fonts/families/Oswald.json", weight)
@@ -303,14 +303,16 @@ releases.Reload = hold("Reload", function()
 	reloadEv:Fire()
 end)
 releases.Run = hold("Run", function()
-	local on = not (player:GetAttribute("Sprint") == true)
-	if on then
-		player:SetAttribute("Crouch", false)
-	end
-	player:SetAttribute("Sprint", on)
+	player:SetAttribute("Crouch", false)
+	player:SetAttribute("Sprint", true)
+end, function()
+	player:SetAttribute("Sprint", false)
 end)
 releases.Crouch = hold("Crouch", function()
-	player:SetAttribute("Crouch", not (player:GetAttribute("Crouch") == true))
+	player:SetAttribute("Sprint", false)
+	player:SetAttribute("Crouch", true)
+end, function()
+	player:SetAttribute("Crouch", false)
 end)
 
 UIS.InputEnded:Connect(function(i)
@@ -322,6 +324,12 @@ UIS.InputEnded:Connect(function(i)
 end)
 
 RunService.Heartbeat:Connect(function()
+	if held.Run and player:GetAttribute("Sprint") ~= true then
+		player:SetAttribute("Sprint", true)
+	end
+	if held.Crouch and player:GetAttribute("Crouch") ~= true then
+		player:SetAttribute("Crouch", true)
+	end
 	if held.Jump then
 		local c = player.Character
 		local h = c and c:FindFirstChildOfClass("Humanoid")
