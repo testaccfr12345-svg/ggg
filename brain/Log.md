@@ -235,3 +235,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - Tools - All new-account uploads re-uploaded on the user's account; ids swapped; TheHit saved.
 - 2026-12-19 - Horizon - Avatar option images requested.
 - 2026-12-19 - Horizon - Option pictures rejected; only the 7 icons.
+- 2026-12-19 - Switch: back to The Hit.
