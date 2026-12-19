@@ -377,11 +377,13 @@ local BACK = -FWD
 local LFT = -MAG_C0.RightVector -- toward the shooter's left
 local MAG_BOT = MAG_C0.Position + DN * (motors.Mag.Part1.Size.Y / 2)
 local GRAB = MAG_BOT + DN * 0.09 + BACK * 0.03 -- palm under the floor plate, low enough that the mag itself stays in view
-local SUP = handle:WaitForChild("Support").Position -- left hand under the front of the receiver
+local SUP = handle:WaitForChild("Support").Position
+-- one-handed hold: the left hand waits off screen (bottom left) and only comes in for the mag swap
+local PARK = SUP + DN * 1.4 + LFT * 0.9 + BACK * 0.4
 
 local RL = { magOut = 0.36, drop = 0.74, newMag = 0.95, magIn = 1.4, refill = 1.43, slap = 1.46, done = 1.95 }
 local HAND_T = {
-	{ 0.0, SUP },
+	{ 0.0, PARK },
 	{ 0.2, GRAB + DN * 0.14 + LFT * 0.06 + BACK * 0.03 },
 	{ 0.3, GRAB },
 	{ 0.36, GRAB + DN * 0.012 },
@@ -393,7 +395,7 @@ local HAND_T = {
 	{ 1.41, GRAB + DN * 0.015 },
 	{ 1.46, GRAB - DN * 0.004 },
 	{ 1.53, GRAB + DN * 0.08 + LFT * 0.02 },
-	{ 1.95, SUP },
+	{ 1.95, PARK },
 }
 local POSE_W = { { 0, 0 }, { 0.26, 1 }, { 1.5, 1 }, { 1.95, 0 } }
 local GC0, GC0_INV = motors.Gun.C0, motors.Gun.C0:Inverse()
@@ -675,7 +677,7 @@ local function shoot()
 	local first = S.burst == 0 and 1.3 or 1
 	S.drift = math.clamp(S.drift + (math.random() - 0.45) * 0.7, -1, 1)
 	S.rp.v += Vector3.new((math.random() - 0.5) * 0.4, 0.5, 4.4 * first)
-	S.rr.v += Vector3.new(3.4 * first, S.drift * 1.3 + (math.random() - 0.5) * 1.4, (math.random() - 0.5) * 2.4)
+	S.rr.v += Vector3.new(3.9 * first, S.drift * 1.5 + (math.random() - 0.5) * 1.6, (math.random() - 0.5) * 2.8) -- one hand: a bit snappier
 	S.heat = math.min(S.heat + 1, 14)
 	if os.clock() < S.smokeAlive then
 		barrel.TimeScale = 5
@@ -699,9 +701,9 @@ UserInputService.InputEnded:Connect(function(i)
 end)
 
 local ROLLP = Vector3.new(0.29, -0.54, -0.36)
--- Uzi hold: further out and lower than the AKM grip spot, muzzle turned to point forward (the AKM yaw made the short Uzi look sideways), slight cant
-local VIEW_OFF = CFrame.new(0.02, -0.1, -0.52)
-local HOLD_U = HOLD * motors.Gun.C0 * CFrame.fromOrientation(math.rad(-2), math.rad(-8), math.rad(-6)) * motors.Gun.C0:Inverse()
+-- one-handed Uzi hold (like a CS-style MAC-10): right hand only, gun low on the right, turned to show its right side and tilted up-left toward the screen centre
+local VIEW_OFF = CFrame.new(0.04, -0.04, -0.6)
+local HOLD_U = HOLD * motors.Gun.C0 * CFrame.fromOrientation(math.rad(15), math.rad(35), math.rad(15)) * motors.Gun.C0:Inverse()
 local TILT = CFrame.new(ROLLP) * CFrame.Angles(math.rad(-1), math.rad(-5), 0) * CFrame.Angles(0, 0, math.rad(-5)) * CFrame.new(-ROLLP)
 
 local function bobAmp(v)
@@ -889,8 +891,8 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 		m.Transform = REST
 	end
 	motors.RightArm.Transform = RC0_INV * rightArm(W, S.rdrop)
-	motors.LeftArm.Transform = LC0_INV * armTo(handG or SUP, W)
-	if magCF then motors.Mag.Transform = MAG_C0_INV * magCF end
+	motors.LeftArm.Transform = LC0_INV * armTo(handG or PARK, W)
+	lArm.LocalTransparencyModifier = handG and 0 or 1	if magCF then motors.Mag.Transform = MAG_C0_INV * magCF end
 	local vkNow, vkLast = S.vk.p, S.vkApplied or Vector3.zero
 	S.vkApplied = vkNow
 	camera.CFrame *= CFrame.Angles(math.rad(vkNow.X - vkLast.X), math.rad(vkNow.Y - vkLast.Y), 0)
