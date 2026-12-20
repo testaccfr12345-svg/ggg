@@ -707,7 +707,7 @@ local TUNE = {
 	grip = Vector3.new(0.350, -0.550, -0.900),
 	rot = Vector3.new(0.000, -4.000, 0.000), -- degrees: barrel straight, turned a hair so you see the back
 	sh = Vector3.new(0.600, -0.500, 1.950), -- right shoulder from the grip: arm goes straight up from the bottom of the screen
-	goff = Vector3.new(0.000, 0.000, 0.000), -- moves only the gun, the hand stays where it is
+	goff = Vector3.new(0.002, -0.000, -0.052), -- moves only the gun, the hand stays where it is
 	arot = Vector3.new(-16.000, -19.000, 10.000), -- degrees: X/Y tilt the arm around the hand, Z twists it
 	hand = Vector3.new(0.080, -0.010, -0.120), -- hand higher on the grip so it wraps it
 }
@@ -715,6 +715,7 @@ TUNE.start = function() -- TEMP tuner hook: play a reload even with a full mag
 	if S.ammo >= CFG.Mag then S.ammo = CFG.Mag - 1 end
 	reload()
 end
+TUNE.keys, TUNE.magP, TUNE.magR = HAND_T, MAG_P, MAG_R -- reload: left hand path + gun pose (TEMP tuner)
 _G.UziTune = TUNE -- TEMP tuner hook, remove with GunTuner before release
 local function holdU()
 	return CFrame.new(TUNE.grip + TUNE.goff) * CFrame.fromOrientation(math.rad(TUNE.rot.X), math.rad(TUNE.rot.Y), math.rad(TUNE.rot.Z)) * KIT_R:Inverse() * GC0_INV
@@ -834,6 +835,15 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	S.rdrop = 0
 	if S.reloading then
 		local t = now - S.reloadStart
+		if TUNE.freeze then -- TEMP tuner: hold the reload at one moment
+			t = TUNE.freeze
+			S.reloadStart = now - t
+		end
+		TUNE.t = t
+		if TUNE.magP ~= MAG_P or TUNE.magR ~= MAG_R then
+			MAG_P, MAG_R = TUNE.magP, TUNE.magR
+			POS_K, ORI_K = poseKeys()
+		end
 		local function once(key, at)
 			if t >= at and not S.played[key] then
 				S.played[key] = true
@@ -863,6 +873,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 		if once("slap", RL.slap) then
 			table.insert(S.th, { os.clock(), 0.05, Vector3.new(-0.004, 0.014, 0.004), Vector3.new(1.5, (math.random() - 0.5) * 0.6, (math.random() - 0.5) * 0.8) })
 		end
+		if TUNE.freeze then setMagHidden(t >= RL.drop and t < RL.newMag) end
 		if t >= RL.done then
 			S.reloading = false
 			S.empty = false

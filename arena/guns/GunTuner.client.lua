@@ -94,6 +94,18 @@ DEFS.MiniUzi = {
 		local function field(f, scale)
 			return vec(function() return T[f] end, function(v) T[f] = v end, scale)
 		end
+		local names = { "REACH", "GRAB MAG", "MAG OUT", "PULL DOWN", "TOSS", "HOLD LOW", "NEW MAG UP", "UNDER GRIP", "MAG IN", "SLAP", "LET GO" }
+		local hand = {}
+		for k = 2, #T.keys - 1 do
+			hand[k - 1] = {
+				name = names[k - 1] or ("KEY " .. k),
+				at = function() return T.keys[k][1] end,
+				MOVE = vec(function() return T.keys[k][2] end, function(v) T.keys[k][2] = v end, 50),
+				TIME = rows({ { "AT TIME", function() return T.keys[k][1] end, function(v)
+					T.keys[k][1] = math.clamp(v, T.keys[k - 1][1] + 0.02, T.keys[k + 1][1] - 0.02)
+				end, TIME } }),
+			}
+		end
 		local UP, UA = 50, 0.2 -- steps: S/M/L = 0.002/0.01/0.02 studs and 0.5/2.5/5 degrees
 		return {
 			title = "MINI UZI",
@@ -101,19 +113,30 @@ DEFS.MiniUzi = {
 				{ name = "GUN", steps = { { name = "GUN ONLY (hand stays)", MOVE = field("goff", UP), TURN = field("rot", UA) } } },
 				{ name = "HOLD", steps = { { name = "GUN + ARM TOGETHER", MOVE = field("grip", UP), TURN = field("rot", UA) } } },
 				{ name = "R HAND", steps = { { name = "ARM", MOVE = field("sh", UP), TURN = field("arot", UA) }, { name = "HAND ON GRIP", MOVE = field("hand", UP) } } },
+				{ name = "L HAND", steps = hand },
+				{ name = "RLD GUN", steps = { { name = "GUN DURING RELOAD", MOVE = field("magP", UP), TURN = field("magR", UA) } } },
 			},
 			reload = function() T.start() end,
-			getT = function() return 0 end,
-			setT = function() end,
-			play = function() end,
-			paused = function() return false end,
-			loopEnd = function() return 1 end,
-			ticks = function() return {} end,
+			getT = function() return T.freeze or T.t or 0 end,
+			setT = function(t)
+				T.freeze = math.clamp(t, 0, T.keys[#T.keys][1] - 0.01)
+				T.start()
+			end,
+			play = function() T.freeze = nil end,
+			paused = function() return T.freeze ~= nil end,
+			loopEnd = function() return T.keys[#T.keys][1] end,
+			ticks = function()
+				local out = {}
+				for _, k in ipairs(T.keys) do table.insert(out, k[1]) end
+				return out
+			end,
 			look = function(cf) T.viewCF = cf end,
 			looking = function() return T.viewCF end,
 			dump = function()
 				local function v3(v) return { v.X, v.Y, v.Z } end
-				return { gun = "MiniUzi", grip = v3(T.grip), rot = v3(T.rot), sh = v3(T.sh), arot = v3(T.arot), goff = v3(T.goff), hand = v3(T.hand) }
+				local keys = {}
+				for i, k in ipairs(T.keys) do keys[i] = { k[1], v3(k[2]) } end
+				return { gun = "MiniUzi", keys = keys, magP = v3(T.magP), magR = v3(T.magR), grip = v3(T.grip), rot = v3(T.rot), sh = v3(T.sh), arot = v3(T.arot), goff = v3(T.goff), hand = v3(T.hand) }
 			end,
 		}
 	end,
