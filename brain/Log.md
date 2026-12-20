@@ -248,3 +248,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-19 - The Hit - Uzi one-hand v2 saved.
 - 2026-12-20 Rustudio restarted blank; reopened TheHit.rbxl (has Uzi one-hand v2) and started Play.
 - 2026-12-20 - The Hit - Uzi: straight-forward hold like ref pic; nose-up rejected.
+- 2026-12-20 - The Hit - Uzi one-hand hold straight forward (user ref). Saved.
