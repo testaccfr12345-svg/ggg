@@ -26,7 +26,7 @@ local FX = {
 	Glow = "rbxassetid://78615440676567",
 	Spark = "rbxassetid://115254309039535",
 	Smoke = "rbxassetid://115713613702198",
-	Shot = { "rbxassetid://92548218332516", 1.2, 1.25 },
+	Shot = { "rbxassetid://127983700182255", 1.3, 1 }, -- heavy real recording (freesound 876006, CC0), picked for the Deagle
 	Tail = { "rbxassetid://71845278316159", 0.08 },
 	ShotSD = { "rbxassetid://108031286274628", 0.7, 1 }, -- SIG P226 suppressed (real recording, user pick)
 }
