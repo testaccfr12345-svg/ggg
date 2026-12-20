@@ -160,3 +160,4 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - 2026-12-20 user: gun kit lagged a lot -> removed "THE COMPREHENSIVE GUNK KIT, BIG UPDATE 1" (3850 parts) from workspace, saved. RS.Suppressors (SIG SRD) stays.
 - 2026-12-20 user: tuner steps for the Uzi were too tiny (0.01 stud) and no arm tilt. Fixed: Uzi steps S/M/L = 0.05/0.25/0.5 studs, 0.5/2.5/5 deg; R HAND tab step ARM: MOVE = shoulder, TURN = tilt X/Y + twist Z (TUNE.arot). User live values baked + saved.
 - 2026-12-20 user: wanted to move the gun on its own. Added tuner tab GUN (first tab): MOVE = gun only, hand stays (TUNE.goff), TURN = gun turn. HOLD tab = gun + arm together. User live values baked + saved (arot -16,-19,10; sh 0.6,-0.5,1.95; hand 0.08,-0.01,-0.12).
+- 2026-12-20 user: Uzi move step still too big (S 0.05 = a lot). Now S/M/L = 0.02/0.1/0.2 studs (UP=5). Swapped live in Play (no stop); place file still has old tuner -> install + save at next stop.
