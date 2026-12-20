@@ -254,3 +254,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-20 user rushed (HURRY). Uzi straight v2 already saved + in Play.
 - 2026-12-20 - The Hit - Uzi still wrong; precise retry.
 - 2026-12-20 - The Hit - Uzi: simple straight arm + gun forward.
+- 2026-12-20 - Rules - Do quick fixes myself, not via agents.
