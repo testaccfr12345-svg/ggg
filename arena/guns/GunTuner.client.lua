@@ -94,7 +94,7 @@ DEFS.MiniUzi = {
 		local function field(f, scale)
 			return vec(function() return T[f] end, function(v) T[f] = v end, scale)
 		end
-		local UP, UA = 20, 0.2 -- steps: S/M/L = 0.005/0.025/0.05 studs and 0.5/2.5/5 degrees
+		local UP, UA = 50, 0.2 -- steps: S/M/L = 0.002/0.01/0.02 studs and 0.5/2.5/5 degrees
 		return {
 			title = "MINI UZI",
 			tabs = {
@@ -242,7 +242,7 @@ local function press(b, cb, repeatHold, onStart)
 			end
 		end)
 		if repeatHold then
-			task.delay(0.35, function()
+			task.delay(0.5, function()
 				while live do
 					cb()
 					task.wait(0.06)
