@@ -43,7 +43,7 @@ end
 -- "AT THIS MOMENT": edits a key at the current timeline time (adds one if there is none there), so the change only applies around that moment
 local function autoKey(track, t, v, ease)
 	for i, k in ipairs(track) do
-		if math.abs(k[1] - t) < 0.012 then
+		if math.abs(k[1] - t) < 0.004 then -- same frame only: every frame you step to keeps its own key
 			-- snap the key onto this exact moment, so what you edit is what you see here
 			local lo = track[i - 1] and track[i - 1][1] + 0.001 or 0
 			local hi = track[i + 1] and track[i + 1][1] - 0.001 or 99
@@ -601,8 +601,13 @@ do
 end
 
 -- controls
+-- ◀◀ ▶▶ step whole frames (60 per second): S = 1 frame, M = 5, L = 10, and always land on a frame
+local FRAME, FRAMES = 1 / 60, { 1, 5, 10 }
 local function nudgeT(d)
-	return function() G.setT(G.getT() + d * SIZES[sizeI][2] / TIME) end
+	return function()
+		local f = math.floor(G.getT() / FRAME + 0.5) + d * FRAMES[sizeI]
+		G.setT(math.max(0, f * FRAME))
+	end
 end
 local cw = (PW - 16 - 16) / 5
 local ctl = {}
