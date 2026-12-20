@@ -2409,7 +2409,7 @@ local function beginPress(area, index, input)
 		if entry and entry.n >= 2 and not pick and area ~= "hb" and input.UserInputType == Enum.UserInputType.Touch then
 			kind = "pick"
 		end
-	elseif area == "hb" and entry then
+	elseif area == "hb" and entry and input.UserInputType ~= Enum.UserInputType.Touch then
 		kind = "throw"
 	end
 	hold = {
