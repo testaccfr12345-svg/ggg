@@ -275,3 +275,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-20 - The Hit - Uzi mag no longer clips the grip when pulled out/in.
 - 2026-12-20 - Rule: every change goes into the place file + save, never live-swap only.
 - 2026-12-20 - The Hit - Tuner autosave watcher; Uzi mag out straight down, new mag from below.
+- 2026-12-20 - The Hit - Uzi realistic mag insert (2.25 s reload).

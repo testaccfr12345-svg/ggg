@@ -15,7 +15,7 @@ for k in [x for x in ['grip','rot','sh','hand','arot','goff','shRl'] if v.get(x)
 if v.get('magP'):
   s,n=re.subn(r'local MAG_P, MAG_R = Vector3\.new\([^)]*\), Vector3\.new\([^)]*\)', 'local MAG_P, MAG_R = %s, %s'%(v['magP'],v['magR']), s, count=1); print('mag',v['magP'],v['magR'],n)
 keys=v['keys'] or []
-m=re.search(r'local HAND_T = \{\n(?:\t\{[^\n]*\},\n)+\}\n',s)
+m=re.search(r'local HAND_T = \{\n(?:\t\{[^\n]*\n)+\}\n',s)
 lines=[]
 for i,(tt,vv) in enumerate(keys):
     tt=tt.rstrip('0').rstrip('.') if '.' in tt else tt

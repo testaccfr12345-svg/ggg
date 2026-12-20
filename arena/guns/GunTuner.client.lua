@@ -135,7 +135,7 @@ DEFS.MiniUzi = {
 		local function field(f, scale)
 			return vec(function() return T[f] end, function(v) T[f] = v end, scale)
 		end
-		local names = { "REACH", "GRAB MAG", "MAG OUT", "PULL DOWN", "TOSS", "HOLD LOW", "NEW MAG UP", "UNDER GRIP", "MAG IN", "SLAP", "LET GO" }
+		local names = { "REACH", "GRAB MAG", "MAG OUT", "PULL DOWN", "DROP LOW", "NEW MAG LOW", "COMES UP", "LINE UP", "TOUCHES WELL", "SLIDES IN", "ALMOST IN", "PUSH HOME", "BOUNCE", "LET GO" }
 		local function len() return T.rl.done end
 		local hand = { { name = "HAND AT THIS MOMENT", MOVE = moment(T, T.trk.hand, len, 10) } }
 		for k = 2, #T.keys - 1 do

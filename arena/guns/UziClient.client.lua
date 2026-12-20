@@ -381,24 +381,27 @@ local SUP = handle:WaitForChild("Support").Position
 -- one-handed hold: the left hand waits off screen (bottom left) and only comes in for the mag swap
 local PARK = SUP + DN * 1.4 + LFT * 0.9 + BACK * 0.4
 
-local RL = { magOut = 0.360, drop = 0.740, newMag = 0.950, magIn = 1.400, refill = 1.430, slap = 1.460, done = 1.950 }
--- mag out: straight down and off the bottom of the screen; the new mag comes up from below
+local RL = { magOut = 0.36, drop = 0.74, newMag = 0.95, magIn = 1.62, refill = 1.64, slap = 1.64, done = 2.25 }
+-- mag out: straight down and off the bottom of the screen; the new mag comes up from below, lines up, slides in and gets pushed home
 local HAND_T = {
 	{ 0, PARK },
-	{ 0.2, Vector3.new(-0.031, -0.508, 0.061) },
-	{ 0.3, Vector3.new(0.026, -0.369, 0.023) },
-	{ 0.36, Vector3.new(0.026, -0.381, 0.024) },
-	{ 0.62, Vector3.new(0.034, -0.728, 0.043) },
-	{ 0.86, Vector3.new(0.053, -1.614, 0.140) },
-	{ 1.02, Vector3.new(0.054, -1.664, 0.143) },
-	{ 1.2, Vector3.new(0.039, -0.968, 0.055) },
-	{ 1.28, Vector3.new(0.034, -0.728, 0.043) },
-	{ 1.41, Vector3.new(0.026, -0.384, 0.024) },
-	{ 1.46, Vector3.new(0.026, -0.365, 0.023) },
-	{ 1.53, Vector3.new(0.007, -0.449, 0.028) },
-	{ 1.95, PARK },
+	{ 0.2, GRAB + DN * 0.14 + LFT * 0.06 + BACK * 0.03 },
+	{ 0.3, GRAB },
+	{ 0.36, GRAB + DN * 0.012 },
+	{ 0.62, GRAB + DN * 0.36 },
+	{ 0.8, GRAB + DN * 1.25 + BACK * 0.05 },
+	{ 1.0, GRAB + DN * 1.35 + BACK * 0.05 },
+	{ 1.22, GRAB + DN * 0.58 + BACK * 0.02 }, -- new mag comes up into view
+	{ 1.34, GRAB + DN * 0.41 }, -- slows down right under the well, lines it up
+	{ 1.42, GRAB + DN * 0.345 }, -- top of the mag touches the well: tiny stop
+	{ 1.52, GRAB + DN * 0.2 }, -- slides in
+	{ 1.59, GRAB + DN * 0.05 },
+	{ 1.63, GRAB - DN * 0.006 }, -- palm pushes it home (click)
+	{ 1.68, GRAB + DN * 0.035 }, -- hand bounces off the floor plate
+	{ 1.82, GRAB + DN * 0.14 + LFT * 0.04 },
+	{ 2.25, PARK },
 }
-local POSE_W = { { 0, 0 }, { 0.26, 1 }, { 1.5, 1 }, { 1.95, 0 } }
+local POSE_W = { { 0, 0 }, { 0.26, 1 }, { 1.8, 1 }, { 2.25, 0 } }
 local GC0, GC0_INV = motors.Gun.C0, motors.Gun.C0:Inverse()
 -- magazine pose: gun comes up, turns its left side to you and rolls so the grip floor points left (mag comes out down-left, clear of the right arm)
 -- gun pose during the mag change, keyed like the pistol reload (small tilt, moving hold, push on insert, settle)
@@ -423,12 +426,15 @@ local function sampleK(track, t)
 end
 local function poseKeys()
 	local P, R, V3 = MAG_P, MAG_R, Vector3.new
+	-- the gun dips a little to meet the new mag, the push home knocks it up, then it settles
 	return {
 		{ 0, Vector3.zero }, { 0.05, V3(0.004, -0.008, 0.004), "out" }, { 0.3, P }, { 0.6, P + V3(0.004, -0.006, 0) },
-		{ 1.3, P + V3(0.006, -0.02, 0) }, { 1.42, P + V3(0.004, -0.004, 0), "out" }, { 1.88, Vector3.zero },
+		{ 1.36, P + V3(0.006, -0.024, 0) }, { 1.56, P + V3(0.004, -0.03, 0) }, { 1.65, P + V3(0.002, 0.008, 0), "out" },
+		{ 1.76, P + V3(0.004, -0.006, 0) }, { 2.15, Vector3.zero },
 	}, {
 		{ 0, Vector3.zero }, { 0.05, V3(-2, -2, 2), "out" }, { 0.3, R }, { 0.6, R + V3(-2, 2, 1) },
-		{ 1.3, R + V3(-4, 3, -2) }, { 1.43, R + V3(-1, 2, 0), "out" }, { 1.88, Vector3.zero },
+		{ 1.36, R + V3(-4, 3, -2) }, { 1.56, R + V3(-5, 3, -2) }, { 1.65, R + V3(1, 2, 0), "out" },
+		{ 1.76, R + V3(-2, 2, -1) }, { 2.15, Vector3.zero },
 	}
 end
 local POS_K, ORI_K = poseKeys()
@@ -896,7 +902,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 			refreshAmmo()
 		end
 		if once("slap", RL.slap) then
-			table.insert(S.th, { os.clock(), 0.05, Vector3.new(-0.004, 0.014, 0.004), Vector3.new(1.5, (math.random() - 0.5) * 0.6, (math.random() - 0.5) * 0.8) })
+			table.insert(S.th, { os.clock(), 0.05, Vector3.new(-0.006, 0.02, 0.006), Vector3.new(2.4, (math.random() - 0.5) * 0.8, (math.random() - 0.5) * 1.0) })
 		end
 		if TUNE.freeze then setMagHidden(t >= RL.drop and t < RL.newMag) end
 		if t >= RL.done then
