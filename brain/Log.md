@@ -292,3 +292,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-20 - The Hit - Deagle shot options round 2 sent.
 - 2026-12-20 - The Hit - Deagle shot = A (#876006).
 - 2026-12-20 - The Hit - Keep USP shot sound. AKM/USP tuner moment keys in screen axes. Next NPCs.
+- 2026-12-20 - The Hit - NPC look: R6 + my shirt/pants + Roblox hair/faces, no armor.
