@@ -17,10 +17,10 @@ local folder = Instance.new("Folder")
 folder.Name = "HorizonNameTags"
 folder.Parent = workspace.CurrentCamera
 local tags = {}
-local function drop(model)
-	local t = tags[model]
+local function drop(key)
+	local t = tags[key]
 	if t then
-		tags[model] = nil
+		tags[key] = nil
 		t.card:Destroy()
 	end
 end
@@ -33,15 +33,13 @@ local function setShown(t, on)
 	local tw = TweenService:Create(t.label, FADE, { TextTransparency = on and 0 or 1 })
 	if not on then
 		tw.Completed:Connect(function()
-			if t.token == token and tags[t.model] == t then t.gui.Enabled = false end
+			if t.token == token and tags[t.key] == t then t.gui.Enabled = false end
 		end)
 	end
 	tw:Play()
 end
-local function make(model, name)
-	drop(model)
-	local root = model:WaitForChild("HumanoidRootPart", 10)
-	if not root or not model.Parent then return end
+local function make(key, root, name)
+	drop(key)
 	local wpx = math.ceil(TextService:GetTextSize(name, TEXT_SIZE, Enum.Font.PatrickHand, Vector2.new(100000, 1000)).X * 1.06) + PAD * 2
 	local card = Instance.new("Part")
 	card.Name = "NameCard"
@@ -85,7 +83,7 @@ local function make(model, name)
 	label.Text = name
 	label.Parent = box
 	card.Parent = folder
-	tags[model] = { model = model, card = card, gui = gui, box = box, label = label, root = root, shown = false, token = 0 }
+	tags[key] = { key = key, card = card, gui = gui, box = box, label = label, root = root, name = name, shown = false, token = 0 }
 end
 local function myPos()
 	local c = player.Character
@@ -106,10 +104,22 @@ RunService:BindToRenderStep("HorizonNameTags", Enum.RenderPriority.Camera.Value 
 	end
 end)
 RunService.Heartbeat:Connect(function()
+	for _, p in ipairs(Players:GetPlayers()) do
+		if p ~= player then
+			local c = p.Character
+			local root = c and c.Parent and c:FindFirstChild("HumanoidRootPart")
+			local t = tags[p]
+			if not root then
+				if t then drop(p) end
+			elseif not t or t.root ~= root or t.name ~= p.DisplayName then
+				make(p, root, p.DisplayName)
+			end
+		end
+	end
 	local me = myPos()
-	for model, t in pairs(tags) do
-		if not model.Parent or not t.root.Parent then
-			drop(model)
+	for key, t in pairs(tags) do
+		if not key.Parent or not t.root.Parent then
+			drop(key)
 		else
 			local d = me and (t.root.Position - me).Magnitude or math.huge
 			if t.shown and d > SHOW_DIST then
@@ -120,17 +130,4 @@ RunService.Heartbeat:Connect(function()
 		end
 	end
 end)
-local function watchPlayer(other)
-	if other == player then return end
-	other.CharacterAdded:Connect(function(c) make(c, other.DisplayName) end)
-	other.CharacterRemoving:Connect(drop)
-	if other.Character then task.spawn(make, other.Character, other.DisplayName) end
-end
-for _, p in ipairs(Players:GetPlayers()) do watchPlayer(p) end
-Players.PlayerAdded:Connect(watchPlayer)
-Players.PlayerRemoving:Connect(function(p) if p.Character then drop(p.Character) end end)
-local test = workspace:WaitForChild("TagTestRigs", 5)
-if test then
-	for _, m in ipairs(test:GetChildren()) do task.spawn(make, m, m.Name) end
-	test.ChildAdded:Connect(function(m) task.spawn(make, m, m.Name) end)
-end
+Players.PlayerRemoving:Connect(drop)
