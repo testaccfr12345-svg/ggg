@@ -702,8 +702,8 @@ end)
 
 local ROLLP = Vector3.new(0.29, -0.54, -0.36)
 -- one-handed Uzi hold (like the Counter Blox MAC-10): right hand only, gun centre-right and a bit low, pointing straight into the screen
-local VIEW_OFF = CFrame.new(-0.05, -0.1, -0.42)
-local HOLD_U = HOLD * motors.Gun.C0 * CFrame.fromOrientation(0, math.rad(-8), 0) * motors.Gun.C0:Inverse() -- points straight forward, seen from behind (back + top, a sliver of the right side)
+local VIEW_OFF = CFrame.new(-0.12, 0.02, -0.29)
+local HOLD_U = HOLD * motors.Gun.C0 * CFrame.fromOrientation(math.rad(-21), 0, math.rad(2)) * motors.Gun.C0:Inverse() -- barrel straight into the screen (cancels the AKM rake), you see the back face
 local TILT = CFrame.new(ROLLP) * CFrame.Angles(math.rad(-1), math.rad(-5), 0) * CFrame.Angles(0, 0, math.rad(-5)) * CFrame.new(-ROLLP)
 
 local function bobAmp(v)
@@ -729,7 +729,7 @@ do
 	if e1.Magnitude < e2.Magnitude then R_HAND, R_FAR = e1, e2 else R_HAND, R_FAR = e2, e1 end
 end
 local R_SIGN = (R_HAND - R_REST.Position):Dot(R_REST.UpVector) > 0 and 1 or -1
-local R_SH = Vector3.zero -- idle right-shoulder offset (camera space)
+local R_SH = Vector3.new(0.5, -0.1, -0.9) -- right shoulder lower-right so the forearm shows going down-right off the screen
 local SHOULDER_RC = VIEW_OFF * TILT * HOLD * motors.Gun.C0 * R_FAR
 local R_DROP = Vector3.new(1.2, -1.4, 0.4) -- during the mag change the right elbow drops low and out of the view
 local R_UPGRIP = Vector3.new(0, 0.14, 0.08) -- during the mag change the right hand rides up to the top of the grip so the mag well shows
