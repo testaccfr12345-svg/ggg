@@ -312,3 +312,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-20 - Horizon - Use Base.rbxl as the latest source (nametag_v2 dump is older); test place redone.
 - 2026-12-20 - Horizon - Craft progress behind UI + soft shadow instead of outline; test chests added.
 - 2026-12-20 - Horizon - No pop on craft amount; waiting for user's newest UI file; MC touch features researched.
+- 2026-12-20 - Horizon - Newest UIs from live place 97634015028581 saved (live_ui_1220); changes moved onto them.

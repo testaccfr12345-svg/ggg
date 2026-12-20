@@ -353,6 +353,20 @@ end
 
 -- (UPDATE 286) is there room for this now (the same rules as addItem / InventoryServer)? - for the screens that show
 -- a pick-up before the server confirms it
+shared.InvCount = function(id)
+	local n = 0
+	for _, area in ipairs({ "bp", "hb" }) do
+		local list = slotsOf(area)
+		for index = 1, sizeOf(area) do
+			local entry = list[index]
+			if entry and entry.id == id then
+				n += tonumber(entry.n) or 0
+			end
+		end
+	end
+	return n
+end
+
 shared.InvRoom = function(id, amount)
 	local def = ITEMS[id]
 	if not def then
@@ -734,8 +748,8 @@ for _, category in ipairs(K.ALL_CATS) do
 			ZIndex = 3,
 		})
 		local pop = new("UIScale", {}, tile)
-		recipeTiles[recipe.id] = { Button = tile, Icon = icon, NameLabel = nameLabel, Badge = badge, BadgeText = badgeText, Category = category, Pop = pop }
-		motion:selectParts(recipeTiles[recipe.id], 10)
+		recipeTiles[category .. "|" .. recipe.id] = { Id = recipe.id, Button = tile, Icon = icon, NameLabel = nameLabel, Badge = badge, BadgeText = badgeText, Category = category, Pop = pop }
+		motion:selectParts(recipeTiles[category .. "|" .. recipe.id], 10)
 	end
 end
 
@@ -1445,7 +1459,8 @@ local function refreshCrafting(instant)
 	end
 
 	local recipe = currentRecipe()
-	for id, tile in pairs(recipeTiles) do
+	for _, tile in pairs(recipeTiles) do
+		local id = tile.Id
 		local on = id == recipe.id
 		local n = queuedCount(id)
 		if instant then
@@ -1464,7 +1479,7 @@ local function refreshCrafting(instant)
 	previewIcon.Set(recipe.id)
 	previewName.Text = item.Name
 	previewCategory.Text = K.TAB_TEXT[selectedCategory] or selectedCategory
-	previewDesc.Text = item.Desc or ""
+	previewDesc.Text = K.touch() and (item.Desc or ""):gsub("Press E on it", "Tap it"):gsub("Press E", "Tap") or item.Desc or ""
 	layoutPreview()
 
 	local mats = recipe.mats or {}
@@ -1631,18 +1646,78 @@ local function flashItem(id)
 	end
 end
 
+K.clearGhosts = function()
+	for _, list in ipairs({ bp, hb }) do
+		for i, e in pairs(list) do
+			if e.g then
+				e.n -= e.g
+				e.g = nil
+				if e.n <= 0 then
+					list[i] = nil
+				end
+			end
+		end
+	end
+end
+
+shared.InvPredictGive = function(id, amount)
+	local def = ITEMS[id]
+	if not K.ready or not def or type(amount) ~= "number" or amount < 1 then
+		return
+	end
+	local cap = def.Stack or math.huge
+	local stacks = not (def.Tool or def.Durability or def.Wear)
+	if stacks then
+		for _, area in ipairs({ "bp", "hb" }) do
+			local list = slotsOf(area)
+			for index = 1, sizeOf(area) do
+				local entry = list[index]
+				if amount > 0 and entry and entry.id == id and entry.n < cap then
+					local put = math.min(amount, cap - entry.n)
+					entry.n += put
+					entry.g = (entry.g or 0) + put
+					amount -= put
+				end
+			end
+		end
+	end
+	for _, area in ipairs({ "hb", "bp" }) do
+		local list = slotsOf(area)
+		for index = 1, sizeOf(area) do
+			if amount > 0 and not list[index] then
+				local put = stacks and math.min(amount, cap) or amount
+				list[index] = { id = id, n = put, g = put }
+				amount -= put
+			end
+		end
+	end
+	refreshSlots()
+	local stamp = os.clock()
+	K.ghostAt = stamp
+	task.delay(2.5, function()
+		if K.ghostAt == stamp then
+			K.clearGhosts()
+			refreshSlots()
+		end
+	end)
+end
+
 local function requestCraft(recipe, amount)
 	if amount < 1 or not canQueue(recipe) then
 		return
 	end
-	if #queue == 0 and K.touch() then
+	if #queue == 0 then
 		local def = ITEMS[recipe.id]
 		local stacks = def and not (def.Tool or def.Durability or def.Wear)
 		local room = false
 		for _, area in ipairs({ { bp, CONFIG.BackpackSlots }, { hb, K.HOTBAR_COUNT } }) do
 			for i = 1, area[2] do
 				local e = area[1][i]
-				if not e or (stacks and e.id == recipe.id) then
+				local used = false
+				for _, mat in ipairs(recipe.mats or {}) do
+					used = used or (e and e.id == mat[1] and e.n <= mat[2])
+				end
+				if not e or used or (stacks and e.id == recipe.id) then
 					room = true
 					break
 				end
@@ -1655,6 +1730,10 @@ local function requestCraft(recipe, amount)
 			motion:toast(recipe.id, "Backpack is full")
 			return
 		end
+	end
+	if #queue == 0 then
+		K.craftGuess = true
+		unitElapsed = 0
 	end
 	remote:FireServer("craft", recipe.id, amount)
 	local last = queue[#queue]
@@ -1719,12 +1798,20 @@ local function setOpen(open)
 	if os.clock() < menuLockUntil then
 		return
 	end
+	if open then
+		local sign = playerGui:FindFirstChild("HorizonSignUI")
+		local signPanel = sign and sign:FindFirstChild("SignPanel", true)
+		if signPanel and signPanel.Visible then
+			return
+		end
+	end
 	menuLockUntil = os.clock() + (open and 0.26 or 0.18) + 0.1
 	if open and K.TABLE and not K.TABLE_OPENING then
 		K.setTable(false)
 	end
 	isOpen = open
 	modal.Visible = open
+	game:GetService("Players").LocalPlayer:SetAttribute("InvOpen", open or nil)
 	if open then
 		game:GetService("Players").LocalPlayer:SetAttribute("OpenUI", "Inventory")
 	end
@@ -1904,7 +1991,8 @@ for name, tab in pairs(categoryButtons) do
 	end)
 end
 
-for id, tile in pairs(recipeTiles) do
+for _, tile in pairs(recipeTiles) do
+	local id = tile.Id
 	connect(tile.Button.Activated, function()
 		selectedRecipe = id
 		refreshCrafting()
@@ -1916,12 +2004,6 @@ local function showToast(id, message)
 end
 
 local function afterItemsChanged()
-	if os.clock() - (K.slotAt or 0) > 0.08 then
-		K.slotAt = os.clock()
-		K.slotSound.SoundId = K.slotIds[math.random(#K.slotIds)]
-		K.slotSound.PlaybackSpeed = 0.95 + math.random() * 0.1
-		K.slotSound:Play()
-	end
 	refreshSlots()
 	refreshCrafting()
 	motion.st.sync()
@@ -2596,6 +2678,11 @@ pc = motion:attachPC({
 		end
 		return false
 	end,
+	toHotbar = function(area, index, slot)
+		motion:finishAll()
+		pick = { area = area, i = index }
+		return moveTo("hb", slot)
+	end,
 	toBackpack = function(index)
 		local entry = hb[index]
 		if not entry then
@@ -2718,6 +2805,51 @@ end)
 
 connect(RunService.RenderStepped, updateHold)
 
+K.tip = new("Frame", {
+	Name = "ItemTip",
+	AnchorPoint = Vector2.new(0.5, 1),
+	AutomaticSize = Enum.AutomaticSize.X,
+	Size = UDim2.fromOffset(0, 30),
+	BackgroundColor3 = CONFIG.PanelColor,
+	BackgroundTransparency = 0.06,
+	BorderSizePixel = 0,
+	Visible = false,
+	ZIndex = 60,
+}, gui)
+corner(K.tip, 9)
+stroke(K.tip, CONFIG.Accent, 1, 0.5)
+new("UIPadding", { PaddingLeft = UDim.new(0, 11), PaddingRight = UDim.new(0, 11) }, K.tip)
+K.tipScale = new("UIScale", {}, K.tip)
+K.tipText = text(K.tip, { Name = "ItemName", AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromScale(0, 1), TextSize = 16, ZIndex = 61 })
+connect(RunService.RenderStepped, function()
+	local entry, ui = nil, nil
+	if isOpen and not (hold and hold.drag) then
+		local target = nil
+		if K.touch() then
+			target = pick
+		else
+			target = motion:hit(UserInputService:GetMouseLocation() - GuiService:GetGuiInset(), slotLookup, gui)
+		end
+		if target and target.area and target.i then
+			local list = slotsOf(target.area)
+			entry = list and list[target.i]
+			ui = entry and slotUi(target.area, target.i)
+		end
+	end
+	local item = entry and ITEMS[entry.id]
+	if not (item and ui and ui.Button) then
+		K.tip.Visible = false
+		return
+	end
+	if K.tipText.Text ~= item.Name then
+		K.tipText.Text = item.Name
+	end
+	local p, size = ui.Button.AbsolutePosition, ui.Button.AbsoluteSize
+	K.tipScale.Scale = canvasScale.Scale
+	K.tip.Position = UDim2.fromOffset(p.X + size.X / 2, p.Y - 4 * canvasScale.Scale)
+	K.tip.Visible = true
+end)
+
 connect(craftButton.Activated, function()
 	local recipe = currentRecipe()
 	if maxCraftable(recipe) < 1 then
@@ -2786,7 +2918,7 @@ end)
 
 connect(RunService.Heartbeat, function(dt)
 	local job = queue[1]
-	if job and unitStarted then
+	if job and (unitStarted or K.craftGuess) then
 		unitElapsed = math.min(unitElapsed + dt, job.dur)
 	end
 
@@ -2794,7 +2926,7 @@ connect(RunService.Heartbeat, function(dt)
 		local target
 		local current = queue[1]
 		if current then
-			target = unitStarted and math.clamp(unitElapsed / current.dur, 0, 1) or 0
+			target = (unitStarted or K.craftGuess) and math.clamp(unitElapsed / current.dur, 0, 1) or 0
 		else
 			target = 1
 		end
@@ -2864,8 +2996,8 @@ local function packList(list, size)
 	local out = {}
 	for i = 1, size do
 		local e = list[i]
-		if e then
-			table.insert(out, { i = i, id = e.id, n = e.n })
+		if e and e.n - (e.g or 0) > 0 then
+			table.insert(out, { i = i, id = e.id, n = e.n - (e.g or 0) })
 		end
 	end
 	return out
@@ -2908,7 +3040,7 @@ function K.equip(force)
 	if not humanoid or humanoid.Health <= 0 then
 		return
 	end
-	local entry = not localPlayer:GetAttribute("Sleeping") and hb[selectedHotbar] or nil
+	local entry = not localPlayer:GetAttribute("Sleeping") and character:GetAttribute("Ragdolled") ~= true and character:GetAttribute("PrimalCry") ~= true and hb[selectedHotbar] or nil
 	local tool = entry and entry.t
 	local backpack = localPlayer:FindFirstChildOfClass("Backpack")
 	if tool and not (tool.Parent and (tool.Parent == character or tool.Parent == backpack)) then
@@ -2938,7 +3070,7 @@ function K.equip(force)
 		if held ~= tool then
 			humanoid:EquipTool(tool)
 		end
-	elseif held then
+	elseif held and held:GetAttribute("Thrown") ~= true then
 		humanoid:UnequipTools()
 	end
 end
@@ -3022,6 +3154,20 @@ function K.submit()
 				payload.aim = workspace.CurrentCamera.CFrame.LookVector
 				local root = localPlayer.Character and localPlayer.Character:FindFirstChild("HumanoidRootPart")
 				payload.from = root and root.Position
+				if root then
+					for _, raft in game:GetService("CollectionService"):GetTagged("Raft") do
+						local rp = raft:FindFirstChild("RootPart")
+						local lo, hi = raft:GetAttribute("RaftBoxMin"), raft:GetAttribute("RaftBoxMax")
+						if rp and typeof(lo) == "Vector3" and typeof(hi) == "Vector3" then
+							local c = rp.CFrame:PointToObjectSpace(root.Position)
+							if c.X >= lo.X and c.X <= hi.X and c.Z >= lo.Z and c.Z <= hi.Z and c.Y >= lo.Y and c.Y <= hi.Y then
+								payload.fromRaft, payload.fromRel = raft, c
+								payload.aimRel = rp.CFrame:VectorToObjectSpace(payload.aim)
+								break
+							end
+						end
+					end
+				end
 			end
 			remote:FireServer("submit", payload)
 			K.feedPredict(payload)
@@ -3061,7 +3207,13 @@ local function applyCraft(c)
 	end
 	queue = newQueue
 	unitStarted = c.started == true
-	unitElapsed = math.max(0, c.elapsed or 0)
+	if K.craftGuess and #queue > 0 then
+		unitElapsed = math.max(unitElapsed, c.elapsed or 0)
+		K.craftGuess = not unitStarted or nil
+	else
+		K.craftGuess = nil
+		unitElapsed = math.max(0, c.elapsed or 0)
+	end
 	local finished = K.done ~= nil and c.done > K.done
 	K.done = c.done
 	if finished and c.lastId and ITEMS[c.lastId] then
@@ -3081,7 +3233,7 @@ local function applyCraft(c)
 	elseif progressState == "showing" and not finishing then
 		hideProgress()
 	end
-	local working = #queue > 0
+	local working = #queue > 0 and c.full ~= true
 	if K.workSound.Playing ~= working then
 		K.workSound.Playing = working
 	end
@@ -3111,10 +3263,15 @@ K.edits = function(base)
 end
 
 local function applyState(s)
+	if s.reject == "stale" and K.okPend and K.okPend.v - 1 == s.v then
+		return
+	end
 	for id, def in pairs(s.defs or {}) do
 		ITEMS[id] = def
 	end
-	local keep = pc and pc.holding() and K.base and K.edits(K.base)
+	K.clearGhosts()
+	local held = pc and pc.holding()
+	local keep = K.base and (held or (s.reject ~= true and (K.okPend or s.reject == "stale"))) and K.edits(K.base)
 	fillList(bp, s.bp)
 	fillList(hb, s.hb)
 	local base = K.base
@@ -3142,12 +3299,17 @@ local function applyState(s)
 	K.feedBase = K.countsOf(s.bp or {}, s.hb or {}, s.worn or {})
 	local _, sig = K.pack()
 	K.sentSig = sig
-	K.okSig = keep and "" or sig
+	local kept = keep and (held or next(keep.bp) ~= nil or next(keep.hb) ~= nil)
+	K.okSig = kept and "" or sig
 	K.okPend = nil
 	refreshSlots()
 	applyCraft(s.craft)
 	refreshCrafting()
 	K.equip()
+	if kept and not held then
+		K.sentSig = nil
+		K.submit()
+	end
 end
 
 -- (UPDATE 286) a loot bag / station opened from the contents sent ahead (StationLink): its id / version now, so
@@ -3233,6 +3395,7 @@ connect(game:GetService("ProximityPromptService").PromptTriggered, function(prom
 	end
 	local token = {}
 	K.tableWait = token
+	K.tableModel = model
 	K.openTable()
 	task.delay(6, function()
 		if K.tableWait == token then
@@ -3244,10 +3407,47 @@ connect(game:GetService("ProximityPromptService").PromptTriggered, function(prom
 	end)
 end)
 
-connect(localPlayer.CharacterAdded, function()
+task.spawn(function()
+	while gui.Parent do
+		task.wait(0.25)
+		local m = K.tableModel
+		if m and not (isOpen and K.TABLE) then
+			K.tableModel = nil
+		elseif m then
+			local root = localPlayer.Character and localPlayer.Character:FindFirstChild("HumanoidRootPart")
+			if not m.Parent or not root or (root.Position - m:GetBoundingBox().Position).Magnitude > 14 then
+				setOpen(false)
+			end
+		end
+	end
+end)
+
+function K.watchRagdoll(character)
+	if character then
+		connect(character:GetAttributeChangedSignal("Ragdolled"), function()
+			K.equip(true)
+		end)
+		connect(character:GetAttributeChangedSignal("PrimalCry"), function()
+			K.equip(true)
+		end)
+		task.spawn(function()
+			local hum = character:WaitForChild("Humanoid", 10)
+			if hum then
+				connect(hum:GetPropertyChangedSignal("SeatPart"), function()
+					if not hum.SeatPart then
+						K.equip(true)
+					end
+				end)
+			end
+		end)
+	end
+end
+connect(localPlayer.CharacterAdded, function(character)
 	K.equipKey = nil
 	K.holdKey = nil
+	K.watchRagdoll(character)
 end)
+K.watchRagdoll(localPlayer.Character)
 
 task.spawn(function()
 	while gui.Parent do

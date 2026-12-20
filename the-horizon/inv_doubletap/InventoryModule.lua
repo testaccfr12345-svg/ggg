@@ -670,80 +670,130 @@ function Motion:pillHide()
 end
 
 function Motion:toast(id, message)
-	local playerGui = game:GetService("Players").LocalPlayer:FindFirstChildOfClass("PlayerGui")
-	local death = playerGui and playerGui:FindFirstChild("HorizonDeath")
-	local notifyEvent = death and death:FindFirstChild("Notify")
-	local UserInputService = game:GetService("UserInputService")
-	if notifyEvent and type(message) == "string" and UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then
-		notifyEvent:Fire(message)
+	if type(message) ~= "string" or message == "" then
 		return
 	end
+	local playerGui = game:GetService("Players").LocalPlayer:FindFirstChildOfClass("PlayerGui")
+	local UserInputService = game:GetService("UserInputService")
+	local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+	local C = self.CONFIG
 	if not self.toastFrame then
 		local frame = new("Frame", {
 			Name = "Toast",
 			AnchorPoint = Vector2.new(0.5, 0),
-			Size = UDim2.fromOffset(0, 34),
-			AutomaticSize = Enum.AutomaticSize.X,
-			BackgroundColor3 = Color3.fromRGB(16, 21, 19),
+			Size = UDim2.fromOffset(200, 38),
 			BackgroundTransparency = 1,
 			Visible = false,
 			ZIndex = 101,
 		}, self.layer)
-		new("UICorner", { CornerRadius = UDim.new(0, 17) }, frame)
-		local border = new("UIStroke", { Color = self.CONFIG.Text, Thickness = 1, Transparency = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, frame)
-		new("UIPadding", { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 14) }, frame)
-		new("UIListLayout", {
-			FillDirection = Enum.FillDirection.Horizontal,
-			VerticalAlignment = Enum.VerticalAlignment.Center,
-			SortOrder = Enum.SortOrder.LayoutOrder,
-			Padding = UDim.new(0, 8),
-		}, frame)
-		local icon = new("ImageLabel", { LayoutOrder = 1, Size = UDim2.fromOffset(24, 24), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = 102 }, frame)
-		local label = new("TextLabel", {
-			LayoutOrder = 2,
-			Size = UDim2.fromOffset(0, 34),
-			AutomaticSize = Enum.AutomaticSize.X,
+		local box = new("Frame", {
+			Name = "Box",
+			Size = UDim2.fromScale(1, 1),
+			BackgroundColor3 = C.PanelColor,
 			BackgroundTransparency = 1,
-			FontFace = Font.fromEnum(self.CONFIG.FontEnum),
-			TextSize = math.floor(18 * self.CONFIG.FontScale + 0.5),
-			TextColor3 = self.CONFIG.Text,
+			BorderSizePixel = 0,
+			ZIndex = 101,
+		}, frame)
+		new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new(0, 0.18) }, box)
+		local bars = {}
+		for _, spec in ipairs({ { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 } }) do
+			local ax = Vector2.new(spec[1], spec[2])
+			local at = UDim2.new(spec[1], (spec[1] * 2 - 1) * 3, spec[2], (spec[2] * 2 - 1) * 3)
+			table.insert(bars, new("Frame", { AnchorPoint = ax, Position = at, Size = UDim2.fromOffset(11, 2), BackgroundColor3 = C.Accent, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 103 }, frame))
+			table.insert(bars, new("Frame", { AnchorPoint = ax, Position = at, Size = UDim2.fromOffset(2, 11), BackgroundColor3 = C.Accent, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 103 }, frame))
+		end
+		local icon = new("ImageLabel", {
+			AnchorPoint = Vector2.new(0, 0.5),
+			Position = UDim2.new(0, 14, 0.5, 0),
+			Size = UDim2.fromOffset(26, 26),
+			BackgroundTransparency = 1,
+			ScaleType = Enum.ScaleType.Fit,
+			ImageTransparency = 1,
 			ZIndex = 102,
 		}, frame)
+		local label = new("TextLabel", {
+			AnchorPoint = Vector2.new(0, 0.5),
+			Position = UDim2.new(0, 18, 0.5, 0),
+			Size = UDim2.fromOffset(100, 30),
+			BackgroundTransparency = 1,
+			FontFace = Font.fromEnum(C.FontEnum),
+			TextSize = math.floor(19 * C.FontScale + 0.5),
+			TextColor3 = C.Text,
+			TextWrapped = true,
+			TextXAlignment = Enum.TextXAlignment.Center,
+			TextTransparency = 1,
+			ZIndex = 102,
+		}, frame)
+		new("UIStroke", { Color = Color3.new(0, 0, 0), Thickness = 1, Transparency = 1 }, label)
 		local alpha = new("NumberValue", { Value = 0 }, frame)
+		local stroke = label:FindFirstChildOfClass("UIStroke")
 		alpha.Changed:Connect(function(a)
-			frame.BackgroundTransparency = 1 - 0.9 * a
-			border.Transparency = 1 - 0.14 * a
+			box.BackgroundTransparency = 1 - 0.8 * a
+			for _, bar in ipairs(bars) do
+				bar.BackgroundTransparency = 1 - a
+			end
 			label.TextTransparency = 1 - a
+			stroke.Transparency = 1 - 0.55 * a
 			icon.ImageTransparency = 1 - a
 		end)
 		self.toastFrame = frame
-		self.toastParts = { icon = icon, label = label, alpha = alpha, scale = new("UIScale", {}, frame), token = 0 }
+		self.toastParts = { icon = icon, label = label, alpha = alpha, scale = new("UIScale", {}, frame), token = 0, text = nil }
 	end
 	local parts = self.toastParts
-	local item = self.ITEMS[id]
-	parts.icon.Image = item and item.Image or ""
-	parts.label.Text = message
+	local frame = self.toastFrame
 	local sc = self.getScale()
-	parts.scale.Scale = sc
+	if touch then
+		sc = math.max(sc, 0.72)
+	end
 	local top = 18 * sc
+	if touch then
+		top = math.max(top, game:GetService("GuiService"):GetGuiInset().Y + 6 * sc)
+	end
 	local lookGui = playerGui and playerGui:FindFirstChild("HorizonLookInfo")
 	local lookBox = lookGui and lookGui:FindFirstChild("LookInfo")
 	if lookBox and lookBox.Visible then
-		top = math.max(top, lookBox.AbsolutePosition.Y + lookBox.AbsoluteSize.Y + 8 * sc - self.layer.AbsolutePosition.Y)
+		top = math.max(top, lookBox.AbsolutePosition.Y + lookBox.AbsoluteSize.Y + 10 * sc - self.layer.AbsolutePosition.Y)
 	end
-	self.toastFrame.Position = UDim2.new(0.5, 0, 0, top)
-	self.toastFrame.Visible = true
+	local item = self.ITEMS[id]
+	local again = frame.Visible and parts.text == message and parts.alpha.Value > 0.5
+	parts.text = message
+	if not again then
+		local image = item and item.Image or ""
+		parts.label.Text = message
+		parts.icon.Image = image
+		parts.icon.Visible = image ~= ""
+		local iconW = image ~= "" and 34 or 0
+		local maxW = math.max(160, self.layer.AbsoluteSize.X * 0.86 / sc - 36 - iconW)
+		local size = game:GetService("TextService"):GetTextSize(message, parts.label.TextSize, C.FontEnum, Vector2.new(maxW, 1000))
+		local w, h = math.ceil(size.X) + 4, math.ceil(size.Y)
+		parts.label.Position = UDim2.new(0, 18 + iconW, 0.5, 0)
+		parts.label.Size = UDim2.fromOffset(w, h)
+		frame.Size = UDim2.fromOffset(36 + iconW + w, math.max(h, 26) + 14)
+	end
 	parts.token += 1
 	local token = parts.token
-	tween(parts.alpha, 0.15, { Value = 1 }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
-	task.delay(1.9, function()
+	frame.Visible = true
+	if again then
+		parts.scale.Scale = sc * 1.07
+		tween(parts.scale, 0.25, { Scale = sc }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+	else
+		frame.Position = UDim2.new(0.5, 0, 0, top - 12 * sc)
+		parts.scale.Scale = sc * 0.92
+		parts.alpha.Value = math.min(parts.alpha.Value, 0.3)
+		tween(parts.alpha, 0.3, { Value = 1 }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+		tween(parts.scale, 0.35, { Scale = sc }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+		tween(frame, 0.4, { Position = UDim2.new(0.5, 0, 0, top) })
+	end
+	task.delay(2.6, function()
 		if token ~= parts.token then
 			return
 		end
+		tween(frame, 0.3, { Position = UDim2.new(0.5, 0, 0, top - 8 * sc) }, Enum.EasingStyle.Sine, Enum.EasingDirection.In)
 		local out = tween(parts.alpha, 0.3, { Value = 0 }, Enum.EasingStyle.Sine, Enum.EasingDirection.In)
 		out.Completed:Once(function(state)
 			if state == Enum.PlaybackState.Completed and token == parts.token then
-				self.toastFrame.Visible = false
+				frame.Visible = false
+				parts.text = nil
 			end
 		end)
 	end)
@@ -1414,6 +1464,18 @@ function Motion:attachPC(api)
 		;(api.dropped or api.changed)()
 	end)
 
+	UserInputService.InputBegan:Connect(function(input)
+		local slot = ({ [Enum.KeyCode.One] = 1, [Enum.KeyCode.Two] = 2, [Enum.KeyCode.Three] = 3, [Enum.KeyCode.Four] = 4, [Enum.KeyCode.Five] = 5, [Enum.KeyCode.Six] = 6 })[input.KeyCode]
+		if not slot or not api.isOpen() or cursor or spread or not api.toHotbar or UserInputService:GetFocusedTextBox() then
+			return
+		end
+		updateMouse()
+		local target = hoverTarget()
+		if target and (target.area == "bp" or target.area == "hb" or target.area == "st") and api.list(target.area)[target.i] and not (target.area == "hb" and target.i == slot) then
+			api.toHotbar(target.area, target.i, slot)
+		end
+	end)
+
 	UserInputService.InputEnded:Connect(function(input)
 		if not pc.eqDrag or input.UserInputType ~= Enum.UserInputType.MouseButton1 then
 			return
@@ -1688,7 +1750,7 @@ function Motion:fader(panels)
 			if d:IsA("GuiObject") then
 				props = { BackgroundTransparency = d.BackgroundTransparency }
 				if d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox") then
-					textProps = { TextTransparency = d.TextTransparency, TextStrokeTransparency = d.TextStrokeTransparency }
+					textProps = { TextTransparency = d:GetAttribute("SlotCount") and 0 or d.TextTransparency, TextStrokeTransparency = d.TextStrokeTransparency }
 				elseif d:IsA("ImageLabel") or d:IsA("ImageButton") then
 					props.ImageTransparency = d.ImageTransparency
 				end
@@ -1753,6 +1815,7 @@ function Motion:slotParts(holder, slot, d, iconSize)
 		TextXAlignment = Enum.TextXAlignment.Right,
 		ZIndex = 2,
 	})
+	count:SetAttribute("SlotCount", true)
 	local ui = { Holder = holder, Button = slot, Stroke = outline, Icon = icon, Count = count, Bar = d.makeBar(slot) }
 	self:selectParts(ui, 8)
 	return ui
