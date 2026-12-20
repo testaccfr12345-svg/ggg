@@ -383,18 +383,18 @@ local PARK = SUP + DN * 1.4 + LFT * 0.9 + BACK * 0.4
 
 local RL = { magOut = 0.360, drop = 0.740, newMag = 0.950, magIn = 1.400, refill = 1.430, slap = 1.460, done = 1.950 }
 local HAND_T = {
-	{ 0, PARK },
-	{ 0.2, Vector3.new(-0.031, -0.508, 0.061) },
-	{ 0.3, Vector3.new(0.026, -0.369, 0.023) },
-	{ 0.36, Vector3.new(0.026, -0.381, 0.024) },
-	{ 0.62, Vector3.new(-0.047, -0.710, 0.041) },
-	{ 0.86, Vector3.new(-0.906, -1.231, 0.217) },
-	{ 1.02, Vector3.new(-0.807, -1.180, 0.184) },
-	{ 1.2, Vector3.new(-0.085, -0.771, 0.045) },
-	{ 1.28, Vector3.new(0.033, -0.708, 0.042) },
-	{ 1.41, Vector3.new(0.026, -0.384, 0.024) },
-	{ 1.46, Vector3.new(0.026, -0.365, 0.023) },
-	{ 1.53, Vector3.new(0.007, -0.449, 0.028) },
+	{ 0.0, PARK },
+	{ 0.2, GRAB + DN * 0.14 + LFT * 0.06 + BACK * 0.03 },
+	{ 0.3, GRAB },
+	{ 0.36, GRAB + DN * 0.012 },
+	{ 0.62, GRAB + DN * 0.34 + LFT * 0.08 },
+	{ 0.86, GRAB + DN * 0.85 + LFT * 0.95 + BACK * 0.15 },
+	{ 1.02, GRAB + DN * 0.8 + LFT * 0.85 + BACK * 0.12 },
+	{ 1.2, GRAB + DN * 0.4 + LFT * 0.12 },
+	{ 1.28, GRAB + DN * 0.34 },
+	{ 1.41, GRAB + DN * 0.015 },
+	{ 1.46, GRAB - DN * 0.004 },
+	{ 1.53, GRAB + DN * 0.08 + LFT * 0.02 },
 	{ 1.95, PARK },
 }
 local POSE_W = { { 0, 0 }, { 0.26, 1 }, { 1.5, 1 }, { 1.95, 0 } }
@@ -440,7 +440,7 @@ local function chase(sp, target, w, z, dt)
 	end
 end
 S.ugp, S.ugo = { p = Vector3.zero, v = Vector3.zero }, { p = Vector3.zero, v = Vector3.zero }
-local MAG_OFF, MAG_ROT = Vector3.new(0.060, -0.000, -0.008), Vector3.new(0.000, 0.000, 0.000) -- mag in the left hand: extra offset (handle space) + turn (degrees)
+local MAG_OFF, MAG_ROT = Vector3.new(0, 0, 0), Vector3.new(0, 0, 0) -- mag in the left hand: extra offset (handle space) + turn (degrees)
 local RL_SPEED = 1
 local function magOffset(t, hand)
 	-- mag CFrame in handle space while it is in the left hand; nil = seated in the grip
@@ -721,7 +721,7 @@ end
 TUNE.keys, TUNE.magP, TUNE.magR = HAND_T, MAG_P, MAG_R -- reload: left hand path + gun pose (TEMP tuner)
 TUNE.rl = RL
 TUNE.magOff, TUNE.magRot, TUNE.speed = MAG_OFF, MAG_ROT, RL_SPEED
-TUNE.trk = { hand = { { 0.567, Vector3.new(0.000, -0.040, -0.000) } }, mag = { { 0.114, Vector3.new(0.017, 0.000, 0.009) }, { 0.214, Vector3.new(0.016, 0.008, 0.005) }, { 0.238, Vector3.new(-0.012, 0.012, 0.004) }, { 0.250, Vector3.new(-0.007, 0.014, 0.004) }, { 0.264, Vector3.new(0.022, 0.016, 0.003) }, { 0.283, Vector3.new(0.011, 0.032, 0.005) }, { 0.300, Vector3.new(-0.063, 0.045, 0.017) }, { 0.417, Vector3.new(-0.069, 0.045, 0.017) }, { 0.450, Vector3.new(-0.079, 0.045, 0.027) }, { 0.533, Vector3.new(-0.056, 0.045, 0.026) }, { 0.550, Vector3.new(-0.046, 0.045, 0.026) }, { 0.567, Vector3.new(-0.036, 0.055, 0.016) }, { 0.583, Vector3.new(-0.016, 0.045, 0.016) }, { 0.600, Vector3.new(0.014, 0.045, 0.016) }, { 1.422, Vector3.new(0.054, 0.044, 0.006) } }, magR = { { 0.267, Vector3.new(6.052, 0.000, -11.044) }, { 0.567, Vector3.new(4.500, 0.000, 1.000) }, { 0.583, Vector3.new(1.498, 0.000, 4.500) }, { 0.600, Vector3.new(-1.003, 0.000, 6.499) }, { 0.617, Vector3.new(-3.002, 0.000, 2.996) }, { 0.633, Vector3.new(-4.501, 0.000, -1.505) }, { 0.650, Vector3.new(-4.499, 0.000, -3.504) } }, gun = { { 0.567, Vector3.new(0.000, -0.000, 0.000) } }, gunR = { } } -- BAKE: keys set in the tuner at a moment of the reload
+TUNE.trk = { hand = {}, mag = {}, magR = {}, gun = {}, gunR = {} } -- BAKE: keys set in the tuner at a moment of the reload
 local function offAt(track, t, len) -- TEMP tuner keys: smooth between keys, zero at the start and the end
 	local pt, pv = 0, Vector3.zero
 	for _, k in ipairs(track) do
