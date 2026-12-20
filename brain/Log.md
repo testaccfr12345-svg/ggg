@@ -289,3 +289,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-20 - The Hit - Shotgun rack R1 + original insert.
 - 2026-12-20 - The Hit - Desert Eagle + gold copy built; shot sound options sent.
 - 2026-12-20 - The Hit - New Blender casings for every gun (45/9mm/357/762/12ga). Deagle sounds rejected.
+- 2026-12-20 - The Hit - Deagle shot options round 2 sent.
