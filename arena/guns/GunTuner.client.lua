@@ -342,6 +342,16 @@ DEFS.USP = {
 	end,
 }
 
+DEFS.Deagle = {
+	tool = { "Desert Eagle", "Gold Desert Eagle" },
+	ready = function() return _G.DeagleTune end,
+	build = function(T)
+		local g = DEFS.USP.build(T)
+		g.title = "DEAGLE"
+		return g
+	end,
+}
+
 -- the panel follows the gun in your hand
 local function equippedDef()
 	local ch = player.Character

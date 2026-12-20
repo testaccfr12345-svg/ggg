@@ -37,7 +37,7 @@ if not remote then
 	remote.Name = "GunRemote"
 	remote.Parent = ReplicatedStorage
 end
-local BY_TOOL = { ["USP Compact"] = Guns.USP_Compact, ["USP Compact SD"] = Guns.USP_Compact, AKM = Guns.AKM, ["Mini Uzi"] = Guns.MiniUzi, ["Remington 870"] = Guns.R870 }
+local BY_TOOL = { ["USP Compact"] = Guns.USP_Compact, ["USP Compact SD"] = Guns.USP_Compact, AKM = Guns.AKM, ["Mini Uzi"] = Guns.MiniUzi, ["Remington 870"] = Guns.R870, ["Desert Eagle"] = Guns.DesertEagle, ["Gold Desert Eagle"] = Guns.DesertEagle }
 local last = {}
 remote.OnServerEvent:Connect(function(player, kind, model, head, from, to, _inst, _normal, count, heads)
 	if kind ~= "hit" or typeof(model) ~= "Instance" or not model:IsA("Model") then
