@@ -257,3 +257,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-20 - Rules - Do quick fixes myself, not via agents.
 - 2026-12-20 - Rules - Agents only for script bug fixes that speed things up; not viewmodel/muzzle/look work.
 - 2026-12-20 - The Hit - User tunes Uzi hold themself; tuner got HOLD ON/OFF toggle + Uzi support.
+- 2026-12-20 - The Hit - Removed laggy gun kit from workspace, saved.
