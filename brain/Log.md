@@ -301,3 +301,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-20 - Horizon - Name tag text: no outline.
 - 2026-12-20 - Horizon - Name tag v2 test running in Rustudio.
 - 2026-12-20 - Horizon - Name tag: black @0.5, text centred.
+- 2026-12-20 - Horizon - Name tag approved; box width now fits the name; text centred (measured).

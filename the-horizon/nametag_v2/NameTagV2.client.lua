@@ -18,11 +18,13 @@ local function make(model, name)
 	drop(model)
 	local root = model:WaitForChild("HumanoidRootPart", 10)
 	if not root then return end
-	local tw = TextService:GetTextSize(name, 100, Enum.Font.PatrickHand, Vector2.new(10000, 1000)).X / 100 * TAG_H * 0.8
+	local tw = TextService:GetTextSize(name, 100, Enum.Font.PatrickHand, Vector2.new(10000, 1000)).X / 100 * TAG_H * 0.86 * 1.06
+	local pad = TAG_H * 0.42
+	local w = math.max(TAG_H * 2.2, tw + pad * 2)
 	local bb = Instance.new("BillboardGui")
 	bb.Name = "HorizonNameTag"
 	bb.Adornee = root
-	bb.Size = UDim2.fromScale(math.max(3.4, tw * 1.9 + 0.9), TAG_H)
+	bb.Size = UDim2.fromScale(w, TAG_H)
 	bb.StudsOffsetWorldSpace = Vector3.new(0, 3.35, 0)
 	bb.LightInfluence = 0
 	bb.ResetOnSpawn = false
@@ -45,8 +47,8 @@ local function make(model, name)
 	edge.Parent = box
 	local label = Instance.new("TextLabel")
 	label.AnchorPoint = Vector2.new(0.5, 0.5)
-	label.Position = UDim2.fromScale(0.5, 0.45)
-	label.Size = UDim2.fromScale(0.94, 0.86)
+	label.Position = UDim2.fromScale(0.5, 0.37)
+	label.Size = UDim2.fromScale(math.min(1, (tw + pad) / w), 0.86)
 	label.TextXAlignment = Enum.TextXAlignment.Center
 	label.TextYAlignment = Enum.TextYAlignment.Center
 	label.BackgroundTransparency = 1
