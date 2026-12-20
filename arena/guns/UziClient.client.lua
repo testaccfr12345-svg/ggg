@@ -743,7 +743,7 @@ end
 TUNE.keys, TUNE.magP, TUNE.magR = HAND_T, MAG_P, MAG_R -- reload: left hand path + gun pose (TEMP tuner)
 TUNE.rl = RL
 TUNE.magOff, TUNE.magRot, TUNE.speed = MAG_OFF, MAG_ROT, RL_SPEED
-TUNE.trk = { hand = { }, mag = { }, magR = { }, gun = { }, gunR = { } } -- BAKE: keys set in the tuner at a moment of the reload
+TUNE.trk = { hand = { }, mag = { { 1.750, Vector3.new(-0.000, 0.000, 0.000) } }, magR = { { 1.733, Vector3.new(-0.500, -0.500, 3.000) }, { 1.738, Vector3.new(-0.241, -0.500, 4.000) }, { 1.742, Vector3.new(-0.370, -0.500, 3.000) }, { 1.746, Vector3.new(1.500, 1.500, 3.000) }, { 1.750, Vector3.new(3.500, 4.500, 2.500) }, { 1.754, Vector3.new(3.875, 4.499, 2.733) }, { 1.758, Vector3.new(3.870, 4.498, 3.060) }, { 1.762, Vector3.new(3.935, 4.496, 3.527) }, { 1.767, Vector3.new(4.000, 4.495, 3.994) }, { 1.879, Vector3.new(0.500, 4.271, 3.796) }, { 1.887, Vector3.new(1.000, 4.270, 3.794) }, { 1.892, Vector3.new(0.500, 4.269, 3.794) }, { 1.896, Vector3.new(-0.000, 4.269, 3.793) }, { 1.917, Vector3.new(0.500, 4.258, 3.784) }, { 1.933, Vector3.new(2.999, 4.250, 3.777) } }, gun = { }, gunR = { } } -- BAKE: keys set in the tuner at a moment of the reload
 local function offAt(track, t, len) -- TEMP tuner keys: smooth between keys, zero at the start and the end
 	local pt, pv = 0, Vector3.zero
 	for _, k in ipairs(track) do
