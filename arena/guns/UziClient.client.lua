@@ -382,19 +382,20 @@ local SUP = handle:WaitForChild("Support").Position
 local PARK = SUP + DN * 1.4 + LFT * 0.9 + BACK * 0.4
 
 local RL = { magOut = 0.360, drop = 0.740, newMag = 0.950, magIn = 1.400, refill = 1.430, slap = 1.460, done = 1.950 }
+-- mag out: straight down and off the bottom of the screen; the new mag comes up from below
 local HAND_T = {
 	{ 0, PARK },
-	{ 0.2, Vector3.new(-0.031, -0.508, 0.061) },
-	{ 0.3, Vector3.new(0.026, -0.369, 0.023) },
-	{ 0.36, Vector3.new(0.026, -0.381, 0.024) },
-	{ 0.62, Vector3.new(-0.047, -0.710, 0.041) },
-	{ 0.86, Vector3.new(-0.906, -1.231, 0.217) },
-	{ 1.02, Vector3.new(-0.807, -1.180, 0.184) },
-	{ 1.2, Vector3.new(-0.085, -0.771, 0.045) },
-	{ 1.28, Vector3.new(0.033, -0.708, 0.042) },
-	{ 1.41, Vector3.new(0.026, -0.384, 0.024) },
-	{ 1.46, Vector3.new(0.026, -0.365, 0.023) },
-	{ 1.53, Vector3.new(0.007, -0.449, 0.028) },
+	{ 0.2, GRAB + DN * 0.14 + LFT * 0.06 + BACK * 0.03 },
+	{ 0.3, GRAB },
+	{ 0.36, GRAB + DN * 0.012 },
+	{ 0.62, GRAB + DN * 0.36 },
+	{ 0.86, GRAB + DN * 1.25 + BACK * 0.05 },
+	{ 1.02, GRAB + DN * 1.3 + BACK * 0.05 },
+	{ 1.2, GRAB + DN * 0.6 },
+	{ 1.28, GRAB + DN * 0.36 },
+	{ 1.41, GRAB + DN * 0.015 },
+	{ 1.46, GRAB - DN * 0.004 },
+	{ 1.53, GRAB + DN * 0.08 + LFT * 0.02 },
 	{ 1.95, PARK },
 }
 local POSE_W = { { 0, 0 }, { 0.26, 1 }, { 1.5, 1 }, { 1.95, 0 } }
@@ -455,7 +456,7 @@ local function magOffset(t, hand)
 	local lat = off - DN * dd
 	off = DN * dd + lat * math.clamp((dd - 0.34) / 0.06, 0, 1)
 	local far = math.clamp((dd - 0.4) / 0.5, 0, 1)
-	return CFrame.new(off + MAG_OFF) * MAG_C0 * CFrame.Angles(0, 0, math.rad(-28) * far) * CFrame.Angles(math.rad(12) * far, 0, 0) * CFrame.fromOrientation(math.rad(MAG_ROT.X), math.rad(MAG_ROT.Y), math.rad(MAG_ROT.Z))
+	return CFrame.new(off + MAG_OFF) * MAG_C0 * CFrame.Angles(0, 0, math.rad(-10) * far) * CFrame.Angles(math.rad(5) * far, 0, 0) * CFrame.fromOrientation(math.rad(MAG_ROT.X), math.rad(MAG_ROT.Y), math.rad(MAG_ROT.Z))
 end
 
 local DRAW_T, HOLSTER_T, FIST_LEAD = 0.5, 0.24, 0.07
