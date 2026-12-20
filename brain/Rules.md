@@ -22,3 +22,4 @@
 - 2026-12-20 user advice: use agents for scripts ONLY when it speeds things up (script bug fixes). NOT for viewmodel setup, muzzle flash or other important look work.
 - 2026-12-20 user: ALWAYS put every script change into the saved place file (install in edit + save_place). A live swap in Play alone is not enough.
 - 2026-12-20 user: prompts for the other Claude must NOT name the game or its place id.
+- 2026-12-20 user: apply prompts for the other Claude: no 'Play once, check errors, save, report' step.

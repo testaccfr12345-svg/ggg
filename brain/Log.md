@@ -325,3 +325,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-20 - Horizon - All death-screen notifications outline 0.94.
 - 2026-12-20 - Horizon - Update zip + apply prompt for the other Claude made.
 - 2026-12-20 - Rule - Don't put the game name/place id in prompts for the other Claude.
+- 2026-12-20 - Rule - No play/save/report step in apply prompts.
