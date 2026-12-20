@@ -42,8 +42,12 @@ local function keyTime(track, k)
 end
 -- "AT THIS MOMENT": edits a key at the current timeline time (adds one if there is none there), so the change only applies around that moment
 local function autoKey(track, t, v, ease)
-	for _, k in ipairs(track) do
+	for i, k in ipairs(track) do
 		if math.abs(k[1] - t) < 0.012 then
+			-- snap the key onto this exact moment, so what you edit is what you see here
+			local lo = track[i - 1] and track[i - 1][1] + 0.001 or 0
+			local hi = track[i + 1] and track[i + 1][1] - 0.001 or 99
+			k[1] = math.clamp(t, lo, hi)
 			k[2] = v
 			return
 		end

@@ -264,3 +264,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-20 - The Hit - Uzi tuner steps 0.002/0.01/0.02, repeat delay 0.5 s.
 - 2026-12-20 - The Hit - GunTuner now covers all 5 guns (AKM, USP, USP SD, Uzi, R870).
 - 2026-12-20 - The Hit - Tuner: per-moment reload keys (AT THIS MOMENT) for Uzi/AKM/USP + bake_all.
+- 2026-12-20 - The Hit - Tuner +/- one-way bug fixed (key snaps to moment). Never stop Play while user tunes.
