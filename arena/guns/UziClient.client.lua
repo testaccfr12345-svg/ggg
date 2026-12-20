@@ -700,11 +700,24 @@ UserInputService.InputEnded:Connect(function(i)
 	if i.UserInputType == Enum.UserInputType.MouseButton1 then S.firing = false end
 end)
 
-local ROLLP = Vector3.new(0.29, -0.54, -0.36)
--- one-handed Uzi hold (like the Counter Blox MAC-10): right hand only, gun centre-right and a bit low, pointing straight into the screen
-local VIEW_OFF = CFrame.new(-0.12, 0.02, -0.29)
-local HOLD_U = HOLD * motors.Gun.C0 * CFrame.fromOrientation(math.rad(-21), 0, math.rad(2)) * motors.Gun.C0:Inverse() -- barrel straight into the screen (cancels the AKM rake), you see the back face
-local TILT = CFrame.new(ROLLP) * CFrame.Angles(math.rad(-1), math.rad(-5), 0) * CFrame.Angles(0, 0, math.rad(-5)) * CFrame.new(-ROLLP)
+-- one-handed Uzi hold: right hand only, gun right of centre and a bit low, barrel level and straight into the screen
+local KIT_R = motors.Charge.C0.Rotation -- Uzi axes (-Z barrel, +Y up) inside the Gun part
+-- TUNE is read every frame so the GunTuner (TEMP) can edit it live; grip = right hand on the pistol grip, camera space
+local TUNE = {
+	grip = Vector3.new(0.340, -0.550, -0.900),
+	rot = Vector3.new(0.000, -4.000, 0.000), -- degrees: barrel straight, turned a hair so you see the back
+	sh = Vector3.new(0.400, -2.300, 0.700), -- right shoulder from the grip: arm goes straight up from the bottom of the screen
+	hand = Vector3.new(0.000, 0.200, 0.050), -- hand higher on the grip so it wraps it
+}
+TUNE.start = function() -- TEMP tuner hook: play a reload even with a full mag
+	if S.ammo >= CFG.Mag then S.ammo = CFG.Mag - 1 end
+	reload()
+end
+_G.UziTune = TUNE -- TEMP tuner hook, remove with GunTuner before release
+local function holdU()
+	return CFrame.new(TUNE.grip) * CFrame.fromOrientation(math.rad(TUNE.rot.X), math.rad(TUNE.rot.Y), math.rad(TUNE.rot.Z)) * KIT_R:Inverse() * GC0_INV
+end
+local L_SHOULDER_TILT = CFrame.new(0.29, -0.54, -0.36) * CFrame.Angles(math.rad(-1), math.rad(-5), 0) * CFrame.Angles(0, 0, math.rad(-5)) * CFrame.new(-0.29, 0.54, 0.36)
 
 local function bobAmp(v)
 	if v <= 12 then
@@ -718,7 +731,7 @@ local function stepRate(v)
 end
 local ARM_HALF = lArm.Size.Y / 2
 local REST_ARM = CFrame.new(-0.1916, -0.4165, -0.6440, 0.9288, 0.2885, 0.2324, -0.3586, 0.5424, 0.7598, 0.0931, -0.7890, 0.6072)
-local SHOULDER_C = TILT * HOLD * motors.Gun.C0 * Vector3.new(-0.37, -1.24, 0.63)
+local SHOULDER_C = L_SHOULDER_TILT * HOLD * motors.Gun.C0 * Vector3.new(-0.37, -1.24, 0.63)
 local RIGHT_C0 = motors.RightArm.C0
 local RC0_INV = RIGHT_C0:Inverse()
 local R_REST = RIGHT_C0 * RSHIFT -- right arm at rest, handle space
@@ -729,14 +742,12 @@ do
 	if e1.Magnitude < e2.Magnitude then R_HAND, R_FAR = e1, e2 else R_HAND, R_FAR = e2, e1 end
 end
 local R_SIGN = (R_HAND - R_REST.Position):Dot(R_REST.UpVector) > 0 and 1 or -1
-local R_SH = Vector3.new(0.5, -0.1, -0.9) -- right shoulder lower-right so the forearm shows going down-right off the screen
-local SHOULDER_RC = VIEW_OFF * TILT * HOLD * motors.Gun.C0 * R_FAR
 local R_DROP = Vector3.new(1.2, -1.4, 0.4) -- during the mag change the right elbow drops low and out of the view
 local R_UPGRIP = Vector3.new(0, 0.14, 0.08) -- during the mag change the right hand rides up to the top of the grip so the mag well shows
 local function rightArm(W, drop)
 	drop = drop or 0
-	local hand = R_HAND + R_UPGRIP * drop
-	local sh = (W * motors.Gun.C0):PointToObjectSpace(SHOULDER_RC + R_SH + R_DROP * drop)
+	local hand = R_HAND + TUNE.hand + R_UPGRIP * drop
+	local sh = (W * motors.Gun.C0):PointToObjectSpace(TUNE.grip + TUNE.sh + R_DROP * drop)
 	local dir = (hand - sh).Unit * R_SIGN
 	local x = R_REST.RightVector
 	x = (x - dir * x:Dot(dir)).Unit
@@ -769,7 +780,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	if vm.Parent ~= camera then
 		vm.Parent = camera
 	end
-	camera.CFrame = camera.CFrame * S.shake:Inverse()
+	if not TUNE.viewCF then camera.CFrame = camera.CFrame * S.shake:Inverse() end
 	local now = os.clock()
 	S.bloom = math.max(0, S.bloom - CFG.SpreadRecover * dt)
 	if S.lastLook then
@@ -861,14 +872,14 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 			magCF = magOffset(t, handG)
 		end
 	end
+	local HOLD_U = holdU()
 	chase(S.ugp, S.reloading and S.gpT or Vector3.zero, 21, 0.85, dt)
 	chase(S.ugo, S.reloading and S.goT or Vector3.zero, 18, 0.82, dt)
 	if S.ugp.p.Magnitude > 1e-4 or S.ugo.p.Magnitude > 1e-3 then
 		local o = S.ugo.p
 		RW = (RW or HOLD_U) * CFrame.new(S.ugp.p) * GC0 * CFrame.fromOrientation(math.rad(o.X), math.rad(o.Y), math.rad(o.Z)) * GC0_INV
 	end
-	local target = TILT * (RW or HOLD_U)
-	target = VIEW_OFF * target -- the Uzi is short: hold it further out than the AKM so it is not in your face
+	local target = RW or HOLD_U
 	S.wsm = S.wsm and S.wsm:Lerp(target, 1 - math.exp(-dt * 22)) or target
 	local W = S.wsm
 	if #S.th > 0 then
@@ -887,18 +898,21 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 		end
 		W = W * CFrame.new(tp) * PIVOT * CFrame.Angles(math.rad(tr.X), math.rad(tr.Y), math.rad(tr.Z)) * PIVOT:Inverse()
 	end
-	root.CFrame = camera.CFrame * CFrame.new(OUT_POS * drawA) * bob * W * PIVOT * drawRot(drawA) * CFrame.Angles(S.sw.p.X, S.sw.p.Y, 0) * CFrame.Angles(S.rr.p.X, S.rr.p.Y, S.rr.p.Z) * PIVOT:Inverse() * CFrame.new(S.rp.p)
+	root.CFrame = (TUNE.viewCF or camera.CFrame) * CFrame.new(OUT_POS * drawA) * bob * W * PIVOT * drawRot(drawA) * CFrame.Angles(S.sw.p.X, S.sw.p.Y, 0) * CFrame.Angles(S.rr.p.X, S.rr.p.Y, S.rr.p.Z) * PIVOT:Inverse() * CFrame.new(S.rp.p)
 	for _, m in pairs(motors) do
 		m.Transform = REST
 	end
 	motors.RightArm.Transform = RC0_INV * rightArm(W, S.rdrop)
 	motors.LeftArm.Transform = LC0_INV * armTo(handG or PARK, W)
-	lArm.LocalTransparencyModifier = handG and 0 or 1	if magCF then motors.Mag.Transform = MAG_C0_INV * magCF end
+	lArm.LocalTransparencyModifier = handG and 0 or 1
+	if magCF then motors.Mag.Transform = MAG_C0_INV * magCF end
 	local vkNow, vkLast = S.vk.p, S.vkApplied or Vector3.zero
 	S.vkApplied = vkNow
-	camera.CFrame *= CFrame.Angles(math.rad(vkNow.X - vkLast.X), math.rad(vkNow.Y - vkLast.Y), 0)
 	S.shake = CFrame.Angles(S.cam.p.X, S.cam.p.Y, 0)
-	camera.CFrame = camera.CFrame * S.shake
+	if not TUNE.viewCF then
+		camera.CFrame *= CFrame.Angles(math.rad(vkNow.X - vkLast.X), math.rad(vkNow.Y - vkLast.Y), 0)
+		camera.CFrame = camera.CFrame * S.shake
+	end
 end)
 
 local function equip(on)

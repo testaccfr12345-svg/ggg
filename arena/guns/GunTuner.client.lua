@@ -23,6 +23,7 @@ end
 
 local DEFS = {}
 DEFS.R870 = {
+	tool = "Remington 870",
 	ready = function() return _G.SGTune end,
 	build = function(T)
 		local function field(f, scale)
@@ -86,16 +87,66 @@ DEFS.R870 = {
 	end,
 }
 
-local G
-while not G do
-	for _, d in pairs(DEFS) do
-		local T = d.ready()
-		if T then
-			G = d.build(T)
-			break
+DEFS.MiniUzi = {
+	tool = "Mini Uzi",
+	ready = function() return _G.UziTune end,
+	build = function(T)
+		local function field(f, scale)
+			return vec(function() return T[f] end, function(v) T[f] = v end, scale)
 		end
+		return {
+			title = "MINI UZI",
+			tabs = {
+				{ name = "HOLD", steps = { { name = "GUN ON SCREEN", MOVE = field("grip", POS), TURN = field("rot", ANG) } } },
+				{ name = "R HAND", steps = { { name = "HAND ON GRIP", MOVE = field("hand", POS) }, { name = "ARM / SHOULDER", MOVE = field("sh", POS) } } },
+			},
+			reload = function() T.start() end,
+			getT = function() return 0 end,
+			setT = function() end,
+			play = function() end,
+			paused = function() return false end,
+			loopEnd = function() return 1 end,
+			ticks = function() return {} end,
+			look = function(cf) T.viewCF = cf end,
+			looking = function() return T.viewCF end,
+			dump = function()
+				local function v3(v) return { v.X, v.Y, v.Z } end
+				return { gun = "MiniUzi", grip = v3(T.grip), rot = v3(T.rot), sh = v3(T.sh), hand = v3(T.hand) }
+			end,
+		}
+	end,
+}
+
+-- the panel follows the gun in your hand
+local function equippedDef()
+	local ch = player.Character
+	local tool = ch and ch:FindFirstChildOfClass("Tool")
+	if not tool then return nil end
+	for key, d in pairs(DEFS) do
+		if d.tool == tool.Name and d.ready() then return key, d end
 	end
-	if not G then task.wait(0.3) end
+	return nil
+end
+local G, GKEY
+while not G do
+	local key, d = equippedDef()
+	if d then
+		G, GKEY = d.build(d.ready()), key
+	else
+		task.wait(0.3)
+	end
+end
+
+-- HOLD ONLY: when on, nothing starts a reload, so you can tune the idle viewmodel
+local holdOnly = false
+do
+	local rawSetT, rawReload = G.setT, G.reload
+	G.setT = function(t)
+		if not holdOnly then rawSetT(t) end
+	end
+	G.reload = function()
+		if not holdOnly then rawReload() end
+	end
 end
 
 -- ===== state =====
@@ -208,11 +259,16 @@ stroke.Color = Color3.fromRGB(58, 63, 76)
 stroke.Thickness = 2
 
 local head = mk("TextButton", panel, 0, 0, PW, 32, RED, "", 13)
-local title = mk("TextLabel", head, 10, 0, 200, 32, RED, "≡  TUNE · " .. G.title .. "   drag", 13)
+local title = mk("TextLabel", head, 10, 0, 140, 32, RED, "≡  TUNE · " .. G.title, 12)
 title.BackgroundTransparency = 1
 title.TextXAlignment = Enum.TextXAlignment.Left
 local hideB = mk("TextButton", head, PW - 70, 5, 62, 22, Color3.new(1, 1, 1), "HIDE", 12)
 hideB.TextColor3 = RED
+local holdB = mk("TextButton", head, PW - 150, 5, 74, 22, MID, "HOLD OFF", 11)
+press(holdB, function()
+	holdOnly = not holdOnly
+	if holdOnly then G.play() end
+end)
 
 -- tabs
 local tabBtns = {}
@@ -475,6 +531,9 @@ RunService.RenderStepped:Connect(function()
 	ctl[2].BackgroundColor3 = G.paused() and GOLD or MID
 	ctl[4].BackgroundColor3 = looking and BLUE or MID
 	saveB.Text = os.clock() - savedAt < 1.2 and "SAVED!" or "SAVE"
+	holdB.Text = holdOnly and "HOLD ON" or "HOLD OFF"
+	holdB.BackgroundColor3 = holdOnly and GOLD or MID
+	holdB.TextColor3 = holdOnly and Color3.new(0.07, 0.07, 0.07) or Color3.new(1, 1, 1)
 end)
 
 -- ===== free view (drag = orbit, pinch / wheel = zoom) =====
@@ -537,5 +596,24 @@ task.spawn(function()
 			end
 		end
 		task.wait(1)
+	end
+end)
+
+-- switched to another tuned gun: restart the tuner for it
+task.spawn(function()
+	while gui.Parent do
+		task.wait(0.3)
+		local key = equippedDef()
+		if key and key ~= GKEY then
+			if G.looking() then
+				G.look(nil)
+				camera.CameraType = Enum.CameraType.Custom
+			end
+			local c = script:Clone()
+			c.Parent = script.Parent
+			gui:Destroy()
+			script:Destroy()
+			return
+		end
 	end
 end)

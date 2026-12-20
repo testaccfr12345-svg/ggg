@@ -19,3 +19,4 @@
 - Tuners: never stop the user's Play without first reading the live tuner values and baking them into the script (they reset on stop) (2026-12-19).
 - 2026-12-19 user: "short pls" again. Keep replies VERY short (few lines).
 - 2026-12-20 user: do it MYSELF, not the agent (agent stopped). Rule: for quick visual fixes the user wants me directly, no agents.
+- 2026-12-20 user advice: use agents for scripts ONLY when it speeds things up (script bug fixes). NOT for viewmodel setup, muzzle flash or other important look work.
