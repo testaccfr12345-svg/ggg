@@ -3,35 +3,37 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local TextService = game:GetService("TextService")
 local player = Players.LocalPlayer
-local playerGui = player:WaitForChild("PlayerGui")
 local SHOW_DIST = 150
 local SHOW_IN = 148
-local MAX_TS = 16
-local MIN_TS = 8
-local NEAR = 10
-local FALL = 0.7
+local PPS = 100
+local TAG_H = 0.9
+local TEXT_SIZE = 77
+local PAD = 38
+local LIFT = 3.35
 local BOX_T = 0.5
-local EDGE_T = 0.25
 local FADE = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local FLIP = CFrame.Angles(0, math.pi, 0)
+local folder = Instance.new("Folder")
+folder.Name = "HorizonNameTags"
+folder.Parent = workspace.CurrentCamera
 local tags = {}
 local function drop(model)
 	local t = tags[model]
 	if t then
 		tags[model] = nil
-		t.bb:Destroy()
+		t.card:Destroy()
 	end
 end
 local function setShown(t, on)
 	t.shown = on
-	if on then t.bb.Enabled = true end
+	if on then t.gui.Enabled = true end
 	t.token += 1
 	local token = t.token
 	TweenService:Create(t.box, FADE, { BackgroundTransparency = on and BOX_T or 1 }):Play()
-	TweenService:Create(t.edge, FADE, { Transparency = on and EDGE_T or 1 }):Play()
 	local tw = TweenService:Create(t.label, FADE, { TextTransparency = on and 0 or 1 })
 	if not on then
 		tw.Completed:Connect(function()
-			if t.token == token and tags[t.model] == t then t.bb.Enabled = false end
+			if t.token == token and tags[t.model] == t then t.gui.Enabled = false end
 		end)
 	end
 	tw:Play()
@@ -40,56 +42,50 @@ local function make(model, name)
 	drop(model)
 	local root = model:WaitForChild("HumanoidRootPart", 10)
 	if not root or not model.Parent then return end
-	local bb = Instance.new("BillboardGui")
-	bb.Name = "HorizonNameTag"
-	bb.Adornee = root
-	bb.StudsOffsetWorldSpace = Vector3.new(0, 2.85, 0)
-	bb.SizeOffset = Vector2.new(0, 0.5)
-	bb.AlwaysOnTop = true
-	bb.LightInfluence = 0
-	bb.ResetOnSpawn = false
-	bb.ClipsDescendants = false
-	bb.Enabled = false
+	local wpx = math.ceil(TextService:GetTextSize(name, TEXT_SIZE, Enum.Font.PatrickHand, Vector2.new(100000, 1000)).X * 1.06) + PAD * 2
+	local card = Instance.new("Part")
+	card.Name = "NameCard"
+	card.Size = Vector3.new(wpx / PPS, TAG_H, 0.05)
+	card.Transparency = 1
+	card.Anchored = true
+	card.CanCollide = false
+	card.CanQuery = false
+	card.CanTouch = false
+	card.CastShadow = false
+	card.Locked = true
+	card.CFrame = root.CFrame + Vector3.new(0, LIFT, 0)
+	local gui = Instance.new("SurfaceGui")
+	gui.Name = "HorizonNameTag"
+	gui.Face = Enum.NormalId.Front
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = PPS
+	gui.AlwaysOnTop = true
+	gui.LightInfluence = 0
+	gui.ClipsDescendants = false
+	gui.Enabled = false
+	gui.Adornee = card
+	gui.Parent = card
 	local box = Instance.new("Frame")
 	box.Size = UDim2.fromScale(1, 1)
 	box.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
 	box.BackgroundTransparency = 1
 	box.BorderSizePixel = 0
-	box.Parent = bb
-	local edge = Instance.new("UIStroke")
-	edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	edge.Color = Color3.fromRGB(22, 24, 26)
-	edge.Thickness = 1.5
-	edge.Transparency = 1
-	edge.Parent = box
+	box.Parent = gui
 	local label = Instance.new("TextLabel")
-	label.Size = UDim2.fromScale(1, 1)
+	label.AnchorPoint = Vector2.new(0.5, 0.5)
+	label.Position = UDim2.fromScale(0.5, 0.37)
+	label.Size = UDim2.new(1, -PAD, 0.86, 0)
 	label.TextXAlignment = Enum.TextXAlignment.Center
 	label.TextYAlignment = Enum.TextYAlignment.Center
 	label.BackgroundTransparency = 1
 	label.Font = Enum.Font.PatrickHand
+	label.TextSize = TEXT_SIZE
 	label.TextColor3 = Color3.fromRGB(248, 248, 246)
 	label.TextTransparency = 1
 	label.Text = name
 	label.Parent = box
-	bb.Parent = playerGui
-	tags[model] = { model = model, bb = bb, box = box, edge = edge, label = label, root = root, shown = false, token = 0, name = name, ts = 0, widths = {} }
-end
-local function applySize(t, ts)
-	t.ts = ts
-	local w = t.widths[ts]
-	if not w then
-		w = math.ceil(TextService:GetTextSize(t.name, ts, Enum.Font.PatrickHand, Vector2.new(10000, 1000)).X)
-		t.widths[ts] = w
-	end
-	local pad = math.floor(ts * 0.55 + 0.5)
-	t.bb.Size = UDim2.fromOffset(w + pad * 2, math.floor(ts * 1.35 + 0.5))
-	t.label.TextSize = ts
-	t.edge.Thickness = ts >= 12 and 1.5 or 1
-end
-local function wantSize(dist)
-	local k = dist <= NEAR and 1 or (NEAR / dist) ^ FALL
-	return math.clamp(MAX_TS * k, MIN_TS, MAX_TS)
+	card.Parent = folder
+	tags[model] = { model = model, card = card, gui = gui, box = box, label = label, root = root, shown = false, token = 0 }
 end
 local function myPos()
 	local c = player.Character
@@ -98,16 +94,14 @@ local function myPos()
 	local cam = workspace.CurrentCamera
 	return cam and cam.Focus.Position
 end
-RunService.RenderStepped:Connect(function()
+RunService:BindToRenderStep("HorizonNameTags", Enum.RenderPriority.Camera.Value + 1, function()
 	local cam = workspace.CurrentCamera
 	if not cam then return end
-	local cp = cam.CFrame.Position
+	if folder.Parent ~= cam then folder.Parent = cam end
+	local rot = cam.CFrame.Rotation * FLIP
 	for _, t in pairs(tags) do
-		if t.root.Parent then
-			local want = wantSize((t.root.Position + Vector3.new(0, 2.85, 0) - cp).Magnitude)
-			if t.ts == 0 or math.abs(want - t.ts) > 0.6 then
-				applySize(t, math.floor(want + 0.5))
-			end
+		if t.gui.Enabled and t.root.Parent then
+			t.card.CFrame = CFrame.new(t.root.Position + Vector3.new(0, LIFT, 0)) * rot
 		end
 	end
 end)
