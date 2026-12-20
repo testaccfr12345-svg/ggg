@@ -721,7 +721,7 @@ end
 TUNE.keys, TUNE.magP, TUNE.magR = HAND_T, MAG_P, MAG_R -- reload: left hand path + gun pose (TEMP tuner)
 TUNE.rl = RL
 TUNE.magOff, TUNE.magRot, TUNE.speed = MAG_OFF, MAG_ROT, RL_SPEED
-TUNE.trk = { hand = { }, mag = { { 0.114, Vector3.new(-0.019, 0.000, 0.000) }, { 0.264, Vector3.new(-0.027, 0.000, 0.000) }, { 0.300, Vector3.new(-0.073, 0.000, 0.000) }, { 1.422, Vector3.new(-0.070, 0.000, 0.000) } }, magR = { }, gun = { }, gunR = { } } -- BAKE: keys set in the tuner at a moment of the reload
+TUNE.trk = { hand = { }, mag = { { 0.114, Vector3.new(0.017, 0.000, 0.009) }, { 0.214, Vector3.new(0.016, 0.008, 0.005) }, { 0.263, Vector3.new(0.021, 0.016, 0.003) }, { 0.264, Vector3.new(0.022, 0.016, 0.003) }, { 0.300, Vector3.new(0.057, 0.045, 0.007) }, { 1.422, Vector3.new(0.054, 0.044, 0.006) } }, magR = { }, gun = { }, gunR = { } } -- BAKE: keys set in the tuner at a moment of the reload
 local function offAt(track, t, len) -- TEMP tuner keys: smooth between keys, zero at the start and the end
 	local pt, pv = 0, Vector3.zero
 	for _, k in ipairs(track) do
@@ -849,7 +849,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	S.bobA += ((moving and not S.reloading and bobAmp(planar) or 0) - S.bobA) * math.min(1, dt * 8)
 	S.bob += dt * stepRate(planar)
 	local bob = CFrame.new(math.sin(S.bob) * 0.0009 * S.bobA, (math.cos(2 * S.bob) - 1) * 0.0022 * S.bobA, 0)
-	local RW, handG, magCF
+	local RW, handG, magCF, magT
 	S.rdrop = 0
 	if S.reloading then
 		MAG_OFF, MAG_ROT, RL_SPEED = TUNE.magOff, TUNE.magRot, TUNE.speed
@@ -900,13 +900,9 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 		else
 			local K = TUNE.trk
 			S.gpT, S.goT = sampleK(POS_K, t) + offAt(K.gun, t, RL.done), sampleK(ORI_K, t) + offAt(K.gunR, t, RL.done)
-			handG = path(HAND_T, t) + offAt(K.hand, t, RL.done)
+			handG = path(HAND_T, t)
 			S.rdrop = weightAt(POSE_W, t)
-			magCF = magOffset(t, handG)
-			local mo, mr = offAt(K.mag, t, RL.done), offAt(K.magR, t, RL.done)
-			if magCF or mo.Magnitude > 1e-4 or mr.Magnitude > 1e-3 then
-				magCF = CFrame.new(mo) * (magCF or MAG_C0) * CFrame.fromOrientation(math.rad(mr.X), math.rad(mr.Y), math.rad(mr.Z))
-			end
+			magT = t
 		end
 	end
 	local HOLD_U = holdU()
@@ -940,6 +936,18 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 		m.Transform = REST
 	end
 	motors.RightArm.Transform = RC0_INV * rightArm(W, S.rdrop)
+	if magT then
+		-- tuner keys for the left hand and the mag are in SCREEN axes (X = left/right, Y = up/down, Z = in/out)
+		local gr, K = (W * GC0).Rotation, TUNE.trk
+		handG += gr:VectorToObjectSpace(offAt(K.hand, magT, RL.done))
+		magCF = magOffset(magT, handG)
+		local mo, mr = offAt(K.mag, magT, RL.done), offAt(K.magR, magT, RL.done)
+		if magCF or mo.Magnitude > 1e-4 or mr.Magnitude > 1e-3 then
+			local base = magCF or MAG_C0
+			local rc = gr:Inverse() * CFrame.fromOrientation(math.rad(mr.X), math.rad(mr.Y), math.rad(mr.Z)) * gr
+			magCF = CFrame.new(base.Position + gr:VectorToObjectSpace(mo)) * rc * base.Rotation
+		end
+	end
 	motors.LeftArm.Transform = LC0_INV * armTo(handG or PARK, W)
 	lArm.LocalTransparencyModifier = handG and 0 or 1
 	if magCF then motors.Mag.Transform = MAG_C0_INV * magCF end

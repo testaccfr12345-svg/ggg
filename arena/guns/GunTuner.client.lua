@@ -143,7 +143,7 @@ DEFS.MiniUzi = {
 		end
 		local names = { "REACH", "GRAB MAG", "MAG OUT", "PULL DOWN", "TOSS", "HOLD LOW", "NEW MAG UP", "UNDER GRIP", "MAG IN", "SLAP", "LET GO" }
 		local function len() return T.rl.done end
-		local hand = { { name = "HAND AT THIS MOMENT", MOVE = moment(T, T.trk.hand, len, 50) } }
+		local hand = { { name = "HAND AT THIS MOMENT", MOVE = moment(T, T.trk.hand, len, 10) } }
 		for k = 2, #T.keys - 1 do
 			hand[k] = {
 				name = names[k - 1] or ("KEY " .. k),
@@ -166,7 +166,7 @@ DEFS.MiniUzi = {
 				{ name = "R HAND", steps = { { name = "ARM", MOVE = field("sh", UP), TURN = field("arot", UA) }, { name = "HAND ON GRIP", MOVE = field("hand", UP) }, { name = "ARM DURING RELOAD", MOVE = field("shRl", 10) } } },
 				{ name = "L HAND", steps = hand },
 				{ name = "RLD GUN", steps = { { name = "GUN AT THIS MOMENT", MOVE = moment(T, T.trk.gun, len, UP), TURN = moment(T, T.trk.gunR, len, UA) }, { name = "GUN WHOLE RELOAD", MOVE = field("magP", UP), TURN = field("magR", UA) } } },
-				{ name = "MAG", steps = { { name = "MAG AT THIS MOMENT", MOVE = moment(T, T.trk.mag, len, UP), TURN = moment(T, T.trk.magR, len, UA) } } },
+				{ name = "MAG", steps = { { name = "MAG AT THIS MOMENT", MOVE = moment(T, T.trk.mag, len, 10), TURN = moment(T, T.trk.magR, len, UA) } } },
 				{ name = "TIMING", steps = (function()
 					local st = chunk("EVENTS", { ev("MAG OUT", "magOut"), ev("MAG DROPS", "drop"), ev("NEW MAG", "newMag"), ev("MAG IN", "magIn"), ev("SLAP", "slap"), ev("DONE", "done") })
 					table.insert(st, { name = "SPEED", TIME = rows({ { "SPEED", function() return T.speed end, function(v) T.speed = math.max(0.1, v) end, 10 } }) })
