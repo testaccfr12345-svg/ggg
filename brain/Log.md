@@ -273,3 +273,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-20 - The Hit - Tuner: 1/240 s steps, stuck +/- near mag grab fixed.
 - 2026-12-20 - The Hit - Uzi reload reverted to the old animation.
 - 2026-12-20 - The Hit - Uzi mag no longer clips the grip when pulled out/in.
+- 2026-12-20 - Rule: every change goes into the place file + save, never live-swap only.

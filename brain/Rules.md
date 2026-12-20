@@ -20,3 +20,4 @@
 - 2026-12-19 user: "short pls" again. Keep replies VERY short (few lines).
 - 2026-12-20 user: do it MYSELF, not the agent (agent stopped). Rule: for quick visual fixes the user wants me directly, no agents.
 - 2026-12-20 user advice: use agents for scripts ONLY when it speeds things up (script bug fixes). NOT for viewmodel setup, muzzle flash or other important look work.
+- 2026-12-20 user: ALWAYS put every script change into the saved place file (install in edit + save_place). A live swap in Play alone is not enough.
