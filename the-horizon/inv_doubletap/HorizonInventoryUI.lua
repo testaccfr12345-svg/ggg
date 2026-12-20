@@ -2175,6 +2175,79 @@ end
 
 local tapEquip
 
+K.gather = function(area, index)
+	local to = slotsOf(area)[index]
+	local def = to and ITEMS[to.id]
+	if not def or def.Tool or def.Durability or def.Wear then
+		return false
+	end
+	local cap = def.Stack or math.huge
+	motion:finishAll()
+	local dstUi = slotUi(area, index)
+	local moved = false
+	for _, a in ipairs({ "bp", "hb" }) do
+		local list = slotsOf(a)
+		for j = 1, sizeOf(a) do
+			local e = list[j]
+			if e and e ~= to and e.id == to.id and to.n < cap then
+				local put = math.min(e.n, cap - to.n)
+				if not moved then
+					dstUi.FrozenCount = dstUi.Count.Text
+				end
+				local fromAbs = centerOf(slotUi(a, j).Icon.Image)
+				to.n += put
+				e.n -= put
+				if e.n <= 0 then
+					list[j] = nil
+				end
+				flyInto(to.id, fromAbs, dstUi, dstUi.Icon.Image, false, false)
+				motion.st.moved(a, j, area, index, put)
+				moved = true
+			end
+		end
+	end
+	if moved then
+		afterItemsChanged()
+	end
+	return moved
+end
+
+K.doubleTap = function(area, index)
+	local entry = slotsOf(area)[index]
+	if not isOpen or not entry then
+		return
+	end
+	local wear = ITEMS[entry.id] and ITEMS[entry.id].Wear
+	if motion.st.def and (area == "bp" or area == "st") then
+		pick = nil
+		if motion.st.quickMove(area, index) then
+			afterItemsChanged()
+		else
+			refreshSlots()
+		end
+		return
+	end
+	if wear and area ~= "st" then
+		pick = nil
+		tapEquip(wear, false, true)
+		refreshSlots()
+		return
+	end
+	if area == "bp" or area == "hb" then
+		local toArea = area == "bp" and "hb" or "bp"
+		local toList = slotsOf(toArea)
+		for j = 1, sizeOf(toArea) do
+			if not toList[j] then
+				pick = { area = area, i = index }
+				moveTo(toArea, j)
+				return
+			end
+		end
+	end
+	pick = nil
+	refreshSlots()
+end
+
 local function tapSlot(area, index)
 	if area == "hb" and not isOpen then
 		selectHotbar(index)
@@ -2184,6 +2257,33 @@ local function tapSlot(area, index)
 		return
 	end
 	local entry = slotsOf(area)[index]
+	if K.touch() and not (pick and pick.n) then
+		local now = os.clock()
+		local t = K.taps
+		if t and t.area == area and t.i == index and now - t.t < 0.35 then
+			t.n += 1
+			t.t = now
+		else
+			t = { area = area, i = index, n = 1, t = now }
+			K.taps = t
+		end
+		if t.n >= 3 then
+			K.taps = nil
+			pick = nil
+			if not ((area == "bp" or area == "hb") and K.gather(area, index)) then
+				refreshSlots()
+			end
+			return
+		elseif t.n == 2 and entry then
+			task.delay(0.3, function()
+				if K.taps == t and t.n == 2 then
+					K.taps = nil
+					K.doubleTap(area, index)
+				end
+			end)
+			return
+		end
+	end
 	local quick = motion.st.tap(area, index, entry, pick)
 	if quick then
 		pick = nil
@@ -2204,18 +2304,8 @@ local function tapSlot(area, index)
 	end
 	if pick.area == area and pick.i == index then
 		local wear = entry and ITEMS[entry.id] and ITEMS[entry.id].Wear
-		local double = entry and not pick.n and os.clock() - (K.pickAt or 0) < 0.35
-		if wear and double then
+		if wear and os.clock() - (K.pickAt or 0) < 0.35 then
 			tapEquip(wear, false, true)
-		elseif double and K.touch() and (area == "bp" or area == "hb") then
-			local toArea = area == "bp" and "hb" or "bp"
-			local toList = slotsOf(toArea)
-			for j = 1, sizeOf(toArea) do
-				if not toList[j] then
-					moveTo(toArea, j)
-					return
-				end
-			end
 		end
 		pick = nil
 		refreshSlots()
