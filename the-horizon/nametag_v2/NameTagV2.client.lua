@@ -33,8 +33,8 @@ local function make(model, name)
 	group.Parent = bb
 	local box = Instance.new("Frame")
 	box.Size = UDim2.fromScale(1, 1)
-	box.BackgroundColor3 = Color3.fromRGB(58, 62, 66)
-	box.BackgroundTransparency = 0.38
+	box.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+	box.BackgroundTransparency = 0.5
 	box.BorderSizePixel = 0
 	box.Parent = group
 	local edge = Instance.new("UIStroke")
@@ -45,8 +45,10 @@ local function make(model, name)
 	edge.Parent = box
 	local label = Instance.new("TextLabel")
 	label.AnchorPoint = Vector2.new(0.5, 0.5)
-	label.Position = UDim2.fromScale(0.5, 0.52)
-	label.Size = UDim2.fromScale(1, 1.02)
+	label.Position = UDim2.fromScale(0.5, 0.45)
+	label.Size = UDim2.fromScale(0.94, 0.86)
+	label.TextXAlignment = Enum.TextXAlignment.Center
+	label.TextYAlignment = Enum.TextYAlignment.Center
 	label.BackgroundTransparency = 1
 	label.Font = Enum.Font.PatrickHand
 	label.TextScaled = true
