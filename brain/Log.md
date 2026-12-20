@@ -331,3 +331,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-20 - Horizon - Thumbnail only (no icon); title designs on all 3 images.
 - 2026-12-20 - Horizon - Thumbnail v1 rejected (too samey); v2 distinct concepts sent.
 - 2026-12-20 - Horizon - Thumbnails picked: U2 Dive Deep, C4 Survive.
+- 2026-12-20 - Horizon - Dive Deep subtitle 'in The Horizon'.
