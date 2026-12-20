@@ -83,5 +83,25 @@ local a = g:FindFirstChild("Support") or Instance.new("Attachment")
 a.Name = "Support"
 a.Position = toGun(SUPPORT)
 a.Parent = g
+-- open mag well: the kit grip mesh is closed at the bottom, so a dark plate at the grip floor reads as the opening (hidden inside the mag when it is seated)
+local function addMagWell(model)
+	local gun, mag = model.Gun, model.Mag
+	local old = model:FindFirstChild("MagWell")
+	if old then old:Destroy() end
+	local kit = gun.CFrame * gun.Charge.C0.Rotation
+	local r = kit:ToObjectSpace(mag.CFrame)
+	local w = Instance.new("Part")
+	w.Name = "MagWell"
+	w.Size = Vector3.new(mag.Size.X * 0.86, 0.004, mag.Size.Z * 0.88)
+	w.Color = Color3.fromRGB(10, 10, 11)
+	w.Material = Enum.Material.SmoothPlastic
+	w.CanCollide, w.CanTouch, w.CanQuery, w.CastShadow, w.Massless, w.Anchored = false, false, false, false, true, false
+	w.CFrame = kit * CFrame.new(r.X, -0.036, r.Z)
+	local weld = Instance.new("Weld")
+	weld.Part0, weld.Part1, weld.C0 = gun, w, gun.CFrame:ToObjectSpace(w.CFrame)
+	weld.Parent = w
+	w.Parent = model
+end
+addMagWell(vm)
 vm.Parent = RS
 return "Uzi_Viewmodel parts=" .. #vm:GetChildren()

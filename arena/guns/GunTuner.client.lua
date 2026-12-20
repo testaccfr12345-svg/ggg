@@ -163,7 +163,7 @@ DEFS.MiniUzi = {
 			tabs = {
 				{ name = "GUN", steps = { { name = "GUN ONLY (hand stays)", MOVE = field("goff", UP), TURN = field("rot", UA) } } },
 				{ name = "HOLD", steps = { { name = "GUN + ARM TOGETHER", MOVE = field("grip", UP), TURN = field("rot", UA) } } },
-				{ name = "R HAND", steps = { { name = "ARM", MOVE = field("sh", UP), TURN = field("arot", UA) }, { name = "HAND ON GRIP", MOVE = field("hand", UP) } } },
+				{ name = "R HAND", steps = { { name = "ARM", MOVE = field("sh", UP), TURN = field("arot", UA) }, { name = "HAND ON GRIP", MOVE = field("hand", UP) }, { name = "ARM DURING RELOAD", MOVE = field("shRl", 10) } } },
 				{ name = "L HAND", steps = hand },
 				{ name = "RLD GUN", steps = { { name = "GUN AT THIS MOMENT", MOVE = moment(T, T.trk.gun, len, UP), TURN = moment(T, T.trk.gunR, len, UA) }, { name = "GUN WHOLE RELOAD", MOVE = field("magP", UP), TURN = field("magR", UA) } } },
 				{ name = "MAG", steps = { { name = "MAG AT THIS MOMENT", MOVE = moment(T, T.trk.mag, len, UP), TURN = moment(T, T.trk.magR, len, UA) } } },

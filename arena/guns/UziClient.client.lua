@@ -709,6 +709,7 @@ local TUNE = {
 	grip = Vector3.new(0.350, -0.550, -0.900),
 	rot = Vector3.new(0.000, -4.000, 0.000), -- degrees: barrel straight, turned a hair so you see the back
 	sh = Vector3.new(0.600, -0.500, 1.950), -- right shoulder from the grip: arm goes straight up from the bottom of the screen
+	shRl = Vector3.new(0.550, -2.200, 0.350), -- right shoulder during the mag change (from the grip): arm hangs down-right so the grip and mag stay in view
 	goff = Vector3.new(0.002, -0.000, -0.052), -- moves only the gun, the hand stays where it is
 	arot = Vector3.new(-16.000, -19.000, 10.000), -- degrees: X/Y tilt the arm around the hand, Z twists it
 	hand = Vector3.new(0.080, -0.010, -0.120), -- hand higher on the grip so it wraps it
@@ -763,12 +764,11 @@ do
 	if e1.Magnitude < e2.Magnitude then R_HAND, R_FAR = e1, e2 else R_HAND, R_FAR = e2, e1 end
 end
 local R_SIGN = (R_HAND - R_REST.Position):Dot(R_REST.UpVector) > 0 and 1 or -1
-local R_DROP = Vector3.new(1.2, -1.4, 0.4) -- during the mag change the right elbow drops low and out of the view
 local R_UPGRIP = Vector3.new(0, 0.14, 0.08) -- during the mag change the right hand rides up to the top of the grip so the mag well shows
 local function rightArm(W, drop)
 	drop = drop or 0
 	local hand = R_HAND + TUNE.hand + R_UPGRIP * drop - (W * motors.Gun.C0):VectorToObjectSpace(TUNE.goff)
-	local sh = (W * motors.Gun.C0):PointToObjectSpace(TUNE.grip + CFrame.fromOrientation(math.rad(TUNE.arot.X), math.rad(TUNE.arot.Y), 0) * TUNE.sh + R_DROP * drop)
+	local sh = (W * motors.Gun.C0):PointToObjectSpace(TUNE.grip + (CFrame.fromOrientation(math.rad(TUNE.arot.X), math.rad(TUNE.arot.Y), 0) * TUNE.sh):Lerp(TUNE.shRl, drop))
 	local dir = (hand - sh).Unit * R_SIGN
 	local x = R_REST.RightVector
 	x = CFrame.fromAxisAngle(dir, math.rad(TUNE.arot.Z)) * (x - dir * x:Dot(dir)).Unit
@@ -903,7 +903,9 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 			handG = path(HAND_T, t) + offAt(K.hand, t, RL.done)
 			S.rdrop = weightAt(POSE_W, t)
 			magCF = magOffset(t, handG)
-			local mo, mr = offAt(K.mag, t, RL.done), offAt(K.magR, t, RL.done)
+			-- tuned mag moves only apply while the mag is out of the gun: seated, it always sits in the well
+			local mw = math.clamp((t - (RL.magOut - 0.06)) / 0.06, 0, 1) * math.clamp((RL.magIn - t) / 0.06, 0, 1)
+			local mo, mr = offAt(K.mag, t, RL.done) * mw, offAt(K.magR, t, RL.done) * mw
 			if magCF or mo.Magnitude > 1e-4 or mr.Magnitude > 1e-3 then
 				magCF = CFrame.new(mo) * (magCF or MAG_C0) * CFrame.fromOrientation(math.rad(mr.X), math.rad(mr.Y), math.rad(mr.Z))
 			end
