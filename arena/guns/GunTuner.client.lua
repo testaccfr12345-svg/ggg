@@ -94,11 +94,12 @@ DEFS.MiniUzi = {
 		local function field(f, scale)
 			return vec(function() return T[f] end, function(v) T[f] = v end, scale)
 		end
+		local UP, UA = 2, 0.2 -- bigger steps: S/M/L = 0.05/0.25/0.5 studs and 0.5/2.5/5 degrees
 		return {
 			title = "MINI UZI",
 			tabs = {
-				{ name = "HOLD", steps = { { name = "GUN ON SCREEN", MOVE = field("grip", POS), TURN = field("rot", ANG) } } },
-				{ name = "R HAND", steps = { { name = "HAND ON GRIP", MOVE = field("hand", POS) }, { name = "ARM / SHOULDER", MOVE = field("sh", POS) } } },
+				{ name = "HOLD", steps = { { name = "GUN ON SCREEN", MOVE = field("grip", UP), TURN = field("rot", UA) } } },
+				{ name = "R HAND", steps = { { name = "ARM", MOVE = field("sh", UP), TURN = field("arot", UA) }, { name = "HAND ON GRIP", MOVE = field("hand", UP) } } },
 			},
 			reload = function() T.start() end,
 			getT = function() return 0 end,
@@ -111,7 +112,7 @@ DEFS.MiniUzi = {
 			looking = function() return T.viewCF end,
 			dump = function()
 				local function v3(v) return { v.X, v.Y, v.Z } end
-				return { gun = "MiniUzi", grip = v3(T.grip), rot = v3(T.rot), sh = v3(T.sh), hand = v3(T.hand) }
+				return { gun = "MiniUzi", grip = v3(T.grip), rot = v3(T.rot), sh = v3(T.sh), arot = v3(T.arot), hand = v3(T.hand) }
 			end,
 		}
 	end,

@@ -704,10 +704,11 @@ end)
 local KIT_R = motors.Charge.C0.Rotation -- Uzi axes (-Z barrel, +Y up) inside the Gun part
 -- TUNE is read every frame so the GunTuner (TEMP) can edit it live; grip = right hand on the pistol grip, camera space
 local TUNE = {
-	grip = Vector3.new(0.340, -0.550, -0.900),
+	grip = Vector3.new(0.350, -0.550, -0.900),
 	rot = Vector3.new(0.000, -4.000, 0.000), -- degrees: barrel straight, turned a hair so you see the back
 	sh = Vector3.new(0.400, -2.300, 0.700), -- right shoulder from the grip: arm goes straight up from the bottom of the screen
-	hand = Vector3.new(0.000, 0.200, 0.050), -- hand higher on the grip so it wraps it
+	arot = Vector3.new(0, 0, 0), -- degrees: X/Y tilt the arm around the hand, Z twists it
+	hand = Vector3.new(0.030, 0.190, 0.030), -- hand higher on the grip so it wraps it
 }
 TUNE.start = function() -- TEMP tuner hook: play a reload even with a full mag
 	if S.ammo >= CFG.Mag then S.ammo = CFG.Mag - 1 end
@@ -747,10 +748,10 @@ local R_UPGRIP = Vector3.new(0, 0.14, 0.08) -- during the mag change the right h
 local function rightArm(W, drop)
 	drop = drop or 0
 	local hand = R_HAND + TUNE.hand + R_UPGRIP * drop
-	local sh = (W * motors.Gun.C0):PointToObjectSpace(TUNE.grip + TUNE.sh + R_DROP * drop)
+	local sh = (W * motors.Gun.C0):PointToObjectSpace(TUNE.grip + CFrame.fromOrientation(math.rad(TUNE.arot.X), math.rad(TUNE.arot.Y), 0) * TUNE.sh + R_DROP * drop)
 	local dir = (hand - sh).Unit * R_SIGN
 	local x = R_REST.RightVector
-	x = (x - dir * x:Dot(dir)).Unit
+	x = CFrame.fromAxisAngle(dir, math.rad(TUNE.arot.Z)) * (x - dir * x:Dot(dir)).Unit
 	return CFrame.fromMatrix(hand - dir * R_SIGN * R_HALF, x, dir)
 end
 local function armTo(handG, W)
