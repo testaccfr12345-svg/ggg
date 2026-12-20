@@ -42,15 +42,9 @@ local function keyTime(track, k)
 end
 -- "AT THIS MOMENT": edits a key at the current timeline time (adds one if there is none there), so the change only applies around that moment
 local function autoKey(track, t, v, ease)
-	for i, k in ipairs(track) do
-		if math.abs(k[1] - t) < 0.004 then -- same frame only: every frame you step to keeps its own key
-			-- snap the key onto this exact moment, so what you edit is what you see here
-			local lo = track[i - 1] and track[i - 1][1] + 0.001 or 0
-			local hi = track[i + 1] and track[i + 1][1] - 0.001 or 99
-			k[1] = math.clamp(t, lo, hi)
-			k[2] = v
-			return
-		end
+	-- one key per moment: drop any key on this moment, then put the new one exactly here (no near-duplicates that fight each other)
+	for i = #track, 1, -1 do
+		if math.abs(track[i][1] - t) < 0.001 then table.remove(track, i) end
 	end
 	local i = 1
 	while track[i] and track[i][1] < t do i += 1 end
@@ -601,8 +595,8 @@ do
 end
 
 -- controls
--- ◀◀ ▶▶ step whole frames (60 per second): S = 1 frame, M = 5, L = 10, and always land on a frame
-local FRAME, FRAMES = 1 / 60, { 1, 5, 10 }
+-- ◀◀ ▶▶ step tiny frames (240 per second): S = 1, M = 4, L = 12, and always land on a frame
+local FRAME, FRAMES = 1 / 240, { 1, 4, 12 } -- tiny steps: S = 1/240 s
 local function nudgeT(d)
 	return function()
 		local f = math.floor(G.getT() / FRAME + 0.5) + d * FRAMES[sizeI]
