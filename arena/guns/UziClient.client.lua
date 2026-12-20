@@ -381,27 +381,34 @@ local SUP = handle:WaitForChild("Support").Position
 -- one-handed hold: the left hand waits off screen (bottom left) and only comes in for the mag swap
 local PARK = SUP + DN * 1.4 + LFT * 0.9 + BACK * 0.4
 
-local RL = { magOut = 0.360, drop = 0.740, newMag = 0.950, magIn = 1.620, refill = 1.640, slap = 1.640, done = 2.250 }
--- mag out: straight down and off the bottom of the screen; the new mag comes up from below, lines up, slides in and gets pushed home
+local RL = { magOut = 0.44, drop = 0.8, newMag = 1.05, magIn = 1.96, refill = 1.97, slap = 1.97, done = 2.6 }
+-- Real Uzi mag change (operation manual: tilt the gun right, LEFT THUMB presses the knurled catch on the heel of the grip,
+-- withdraw the mag, insert a full one and push it fully home until the catch clicks), timed like real hands:
+-- reach and ease in, thumb press, slow first pull (friction) then fast, drop, dwell at the pouch, rise in an arc,
+-- slow down and find the well, slide in, firm palm push, tug test, let go.
 local HAND_T = {
 	{ 0, PARK },
-	{ 0.2, Vector3.new(-0.031, -0.508, 0.061) },
-	{ 0.3, Vector3.new(0.026, -0.369, 0.023) },
-	{ 0.36, Vector3.new(0.026, -0.381, 0.024) },
-	{ 0.62, Vector3.new(0.034, -0.728, 0.043) },
-	{ 0.8, Vector3.new(0.053, -1.614, 0.140) },
-	{ 1, Vector3.new(0.055, -1.714, 0.145) },
-	{ 1.22, Vector3.new(0.038, -0.947, 0.074) },
-	{ 1.34, Vector3.new(0.035, -0.778, 0.045) },
-	{ 1.42, Vector3.new(0.033, -0.713, 0.042) },
-	{ 1.52, Vector3.new(0.030, -0.568, 0.034) },
-	{ 1.59, Vector3.new(0.027, -0.419, 0.026) },
-	{ 1.63, Vector3.new(0.026, -0.363, 0.023) },
-	{ 1.68, Vector3.new(0.026, -0.404, 0.025) },
-	{ 1.82, Vector3.new(-0.011, -0.509, 0.031) },
-	{ 2.25, PARK },
+	{ 0.18, GRAB + DN * 0.22 + LFT * 0.08 + BACK * 0.06 },
+	{ 0.3, GRAB + DN * 0.05 + LFT * 0.015 },
+	{ 0.36, GRAB },
+	{ 0.42, GRAB - DN * 0.006 },
+	{ 0.46, GRAB + DN * 0.01 },
+	{ 0.56, GRAB + DN * 0.12 },
+	{ 0.66, GRAB + DN * 0.36 },
+	{ 0.86, GRAB + DN * 1.15 + BACK * 0.15 },
+	{ 1.05, GRAB + DN * 1.32 + BACK * 0.18 },
+	{ 1.3, GRAB + DN * 1.22 + BACK * 0.12 },
+	{ 1.52, GRAB + DN * 0.62 + BACK * 0.04 },
+	{ 1.66, GRAB + DN * 0.44 + LFT * 0.012 },
+	{ 1.74, GRAB + DN * 0.37 },
+	{ 1.88, GRAB + DN * 0.12 },
+	{ 1.97, GRAB - DN * 0.006 },
+	{ 2.06, GRAB + DN * 0.02 },
+	{ 2.12, GRAB },
+	{ 2.22, GRAB + DN * 0.1 + LFT * 0.03 },
+	{ 2.6, PARK },
 }
-local POSE_W = { { 0, 0 }, { 0.26, 1 }, { 1.8, 1 }, { 2.25, 0 } }
+local POSE_W = { { 0, 0 }, { 0.3, 1 }, { 2.1, 1 }, { 2.6, 0 } }
 local GC0, GC0_INV = motors.Gun.C0, motors.Gun.C0:Inverse()
 -- magazine pose: gun comes up, turns its left side to you and rolls so the grip floor points left (mag comes out down-left, clear of the right arm)
 -- gun pose during the mag change, keyed like the pistol reload (small tilt, moving hold, push on insert, settle)
@@ -426,15 +433,18 @@ local function sampleK(track, t)
 end
 local function poseKeys()
 	local P, R, V3 = MAG_P, MAG_R, Vector3.new
-	-- the gun dips a little to meet the new mag, the push home knocks it up, then it settles
+	-- small dip before the cant, thumb press nudges the gun up, the pull drags it down, it springs back on release,
+	-- it lowers to meet the new mag, the push home knocks it up, the tug pulls it down, then it settles with a small overshoot
 	return {
-		{ 0, Vector3.zero }, { 0.05, V3(0.004, -0.008, 0.004), "out" }, { 0.3, P }, { 0.6, P + V3(0.004, -0.006, 0) },
-		{ 1.36, P + V3(0.006, -0.024, 0) }, { 1.56, P + V3(0.004, -0.03, 0) }, { 1.65, P + V3(0.002, 0.008, 0), "out" },
-		{ 1.76, P + V3(0.004, -0.006, 0) }, { 2.15, Vector3.zero },
+		{ 0, Vector3.zero }, { 0.06, V3(0.004, -0.01, 0.004), "out" }, { 0.34, P }, { 0.44, P + V3(0, 0.004, 0) },
+		{ 0.6, P + V3(0.003, -0.012, 0) }, { 0.72, P + V3(0.002, 0.004, 0), "out" }, { 1.3, P + V3(0.004, -0.004, 0) },
+		{ 1.7, P + V3(0.006, -0.02, 0) }, { 1.92, P + V3(0.004, -0.026, 0) }, { 1.99, P + V3(0.002, 0.01, 0), "out" },
+		{ 2.07, P + V3(0.004, -0.012, 0) }, { 2.16, P + V3(0.003, 0, 0) }, { 2.42, V3(0, 0.002, 0) }, { 2.6, Vector3.zero },
 	}, {
-		{ 0, Vector3.zero }, { 0.05, V3(-2, -2, 2), "out" }, { 0.3, R }, { 0.6, R + V3(-2, 2, 1) },
-		{ 1.36, R + V3(-4, 3, -2) }, { 1.56, R + V3(-5, 3, -2) }, { 1.65, R + V3(1, 2, 0), "out" },
-		{ 1.76, R + V3(-2, 2, -1) }, { 2.15, Vector3.zero },
+		{ 0, Vector3.zero }, { 0.06, V3(-2, -2, 2), "out" }, { 0.34, R }, { 0.44, R + V3(1, 0, 0) },
+		{ 0.6, R + V3(-2, 1, 1) }, { 0.72, R + V3(1, 0, 0), "out" }, { 1.3, R + V3(-1, 2, 1) },
+		{ 1.7, R + V3(-4, 3, -2) }, { 1.92, R + V3(-5, 3, -2) }, { 1.99, R + V3(2, 2, 0), "out" },
+		{ 2.07, R + V3(-2, 2, -1) }, { 2.16, R + V3(0, 1, 0) }, { 2.42, V3(1.5, -1, 0.5) }, { 2.6, Vector3.zero },
 	}
 end
 local POS_K, ORI_K = poseKeys()
@@ -451,7 +461,7 @@ local MAG_OFF, MAG_ROT = Vector3.new(0.000, 0.000, 0.000), Vector3.new(0.000, 0.
 local RL_SPEED = 1
 local function magOffset(t, hand)
 	-- mag CFrame in handle space while it is in the left hand; nil = seated in the grip
-	local attached = (t >= 0.3 and t < RL.drop) or (t >= RL.newMag and t < RL.slap)
+	local attached = (t >= 0.36 and t < RL.drop) or (t >= RL.newMag and t < RL.slap)
 	if not attached then
 		return nil
 	end
