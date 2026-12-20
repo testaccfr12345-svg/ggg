@@ -707,7 +707,7 @@ local TUNE = {
 	grip = Vector3.new(0.350, -0.550, -0.900),
 	rot = Vector3.new(0.000, -4.000, 0.000), -- degrees: barrel straight, turned a hair so you see the back
 	sh = Vector3.new(0.600, -0.500, 1.950), -- right shoulder from the grip: arm goes straight up from the bottom of the screen
-	goff = Vector3.new(-0.060, 0.000, 0.000), -- moves only the gun, the hand stays where it is
+	goff = Vector3.new(0.000, 0.000, 0.000), -- moves only the gun, the hand stays where it is
 	arot = Vector3.new(-16.000, -19.000, 10.000), -- degrees: X/Y tilt the arm around the hand, Z twists it
 	hand = Vector3.new(0.080, -0.010, -0.120), -- hand higher on the grip so it wraps it
 }
