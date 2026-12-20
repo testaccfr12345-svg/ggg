@@ -706,9 +706,10 @@ local KIT_R = motors.Charge.C0.Rotation -- Uzi axes (-Z barrel, +Y up) inside th
 local TUNE = {
 	grip = Vector3.new(0.350, -0.550, -0.900),
 	rot = Vector3.new(0.000, -4.000, 0.000), -- degrees: barrel straight, turned a hair so you see the back
-	sh = Vector3.new(0.400, -2.300, 0.700), -- right shoulder from the grip: arm goes straight up from the bottom of the screen
-	arot = Vector3.new(0, 0, 0), -- degrees: X/Y tilt the arm around the hand, Z twists it
-	hand = Vector3.new(0.030, 0.190, 0.030), -- hand higher on the grip so it wraps it
+	sh = Vector3.new(0.600, -0.500, 1.950), -- right shoulder from the grip: arm goes straight up from the bottom of the screen
+	goff = Vector3.new(0, 0, 0), -- moves only the gun, the hand stays where it is
+	arot = Vector3.new(-16.000, -19.000, 10.000), -- degrees: X/Y tilt the arm around the hand, Z twists it
+	hand = Vector3.new(0.080, -0.010, -0.120), -- hand higher on the grip so it wraps it
 }
 TUNE.start = function() -- TEMP tuner hook: play a reload even with a full mag
 	if S.ammo >= CFG.Mag then S.ammo = CFG.Mag - 1 end
@@ -716,7 +717,7 @@ TUNE.start = function() -- TEMP tuner hook: play a reload even with a full mag
 end
 _G.UziTune = TUNE -- TEMP tuner hook, remove with GunTuner before release
 local function holdU()
-	return CFrame.new(TUNE.grip) * CFrame.fromOrientation(math.rad(TUNE.rot.X), math.rad(TUNE.rot.Y), math.rad(TUNE.rot.Z)) * KIT_R:Inverse() * GC0_INV
+	return CFrame.new(TUNE.grip + TUNE.goff) * CFrame.fromOrientation(math.rad(TUNE.rot.X), math.rad(TUNE.rot.Y), math.rad(TUNE.rot.Z)) * KIT_R:Inverse() * GC0_INV
 end
 local L_SHOULDER_TILT = CFrame.new(0.29, -0.54, -0.36) * CFrame.Angles(math.rad(-1), math.rad(-5), 0) * CFrame.Angles(0, 0, math.rad(-5)) * CFrame.new(-0.29, 0.54, 0.36)
 
@@ -747,7 +748,7 @@ local R_DROP = Vector3.new(1.2, -1.4, 0.4) -- during the mag change the right el
 local R_UPGRIP = Vector3.new(0, 0.14, 0.08) -- during the mag change the right hand rides up to the top of the grip so the mag well shows
 local function rightArm(W, drop)
 	drop = drop or 0
-	local hand = R_HAND + TUNE.hand + R_UPGRIP * drop
+	local hand = R_HAND + TUNE.hand + R_UPGRIP * drop - (W * motors.Gun.C0):VectorToObjectSpace(TUNE.goff)
 	local sh = (W * motors.Gun.C0):PointToObjectSpace(TUNE.grip + CFrame.fromOrientation(math.rad(TUNE.arot.X), math.rad(TUNE.arot.Y), 0) * TUNE.sh + R_DROP * drop)
 	local dir = (hand - sh).Unit * R_SIGN
 	local x = R_REST.RightVector

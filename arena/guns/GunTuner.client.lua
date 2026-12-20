@@ -98,7 +98,8 @@ DEFS.MiniUzi = {
 		return {
 			title = "MINI UZI",
 			tabs = {
-				{ name = "HOLD", steps = { { name = "GUN ON SCREEN", MOVE = field("grip", UP), TURN = field("rot", UA) } } },
+				{ name = "GUN", steps = { { name = "GUN ONLY (hand stays)", MOVE = field("goff", UP), TURN = field("rot", UA) } } },
+				{ name = "HOLD", steps = { { name = "GUN + ARM TOGETHER", MOVE = field("grip", UP), TURN = field("rot", UA) } } },
 				{ name = "R HAND", steps = { { name = "ARM", MOVE = field("sh", UP), TURN = field("arot", UA) }, { name = "HAND ON GRIP", MOVE = field("hand", UP) } } },
 			},
 			reload = function() T.start() end,
@@ -112,7 +113,7 @@ DEFS.MiniUzi = {
 			looking = function() return T.viewCF end,
 			dump = function()
 				local function v3(v) return { v.X, v.Y, v.Z } end
-				return { gun = "MiniUzi", grip = v3(T.grip), rot = v3(T.rot), sh = v3(T.sh), arot = v3(T.arot), hand = v3(T.hand) }
+				return { gun = "MiniUzi", grip = v3(T.grip), rot = v3(T.rot), sh = v3(T.sh), arot = v3(T.arot), goff = v3(T.goff), hand = v3(T.hand) }
 			end,
 		}
 	end,

@@ -259,3 +259,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-20 - The Hit - User tunes Uzi hold themself; tuner got HOLD ON/OFF toggle + Uzi support.
 - 2026-12-20 - The Hit - Removed laggy gun kit from workspace, saved.
 - 2026-12-20 - The Hit - Uzi tuner: bigger steps + arm tilt/twist.
+- 2026-12-20 - The Hit - Uzi tuner: GUN tab (move gun only).
