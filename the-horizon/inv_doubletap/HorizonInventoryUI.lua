@@ -2805,51 +2805,6 @@ end)
 
 connect(RunService.RenderStepped, updateHold)
 
-K.tip = new("Frame", {
-	Name = "ItemTip",
-	AnchorPoint = Vector2.new(0.5, 1),
-	AutomaticSize = Enum.AutomaticSize.X,
-	Size = UDim2.fromOffset(0, 30),
-	BackgroundColor3 = CONFIG.PanelColor,
-	BackgroundTransparency = 0.06,
-	BorderSizePixel = 0,
-	Visible = false,
-	ZIndex = 60,
-}, gui)
-corner(K.tip, 9)
-stroke(K.tip, CONFIG.Accent, 1, 0.5)
-new("UIPadding", { PaddingLeft = UDim.new(0, 11), PaddingRight = UDim.new(0, 11) }, K.tip)
-K.tipScale = new("UIScale", {}, K.tip)
-K.tipText = text(K.tip, { Name = "ItemName", AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromScale(0, 1), TextSize = 16, ZIndex = 61 })
-connect(RunService.RenderStepped, function()
-	local entry, ui = nil, nil
-	if isOpen and not (hold and hold.drag) then
-		local target = nil
-		if K.touch() then
-			target = nil
-		else
-			target = motion:hit(UserInputService:GetMouseLocation() - GuiService:GetGuiInset(), slotLookup, gui)
-		end
-		if target and target.area and target.i then
-			local list = slotsOf(target.area)
-			entry = list and list[target.i]
-			ui = entry and slotUi(target.area, target.i)
-		end
-	end
-	local item = entry and ITEMS[entry.id]
-	if not (item and ui and ui.Button) then
-		K.tip.Visible = false
-		return
-	end
-	if K.tipText.Text ~= item.Name then
-		K.tipText.Text = item.Name
-	end
-	local p, size = ui.Button.AbsolutePosition, ui.Button.AbsoluteSize
-	K.tipScale.Scale = canvasScale.Scale
-	K.tip.Position = UDim2.fromOffset(p.X + size.X / 2, p.Y - 4 * canvasScale.Scale)
-	K.tip.Visible = true
-end)
-
 connect(craftButton.Activated, function()
 	local recipe = currentRecipe()
 	if maxCraftable(recipe) < 1 then

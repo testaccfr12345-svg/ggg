@@ -315,3 +315,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-20 - Horizon - Newest UIs from live place 97634015028581 saved (live_ui_1220); changes moved onto them.
 - 2026-12-20 - Horizon - Item name tip on tap removed (mobile).
 - 2026-12-20 - Horizon - Old vs live UI diff summarized; flagged double name tags, PlayerFinder no admin check.
+- 2026-12-20 - Horizon - Item tip removed on PC too; jump keeps sprint, only crouch cancels; answer only what's asked.
