@@ -108,3 +108,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-20 user: icon designs I1-I8 rejected ('none good, too big'). Made smaller-title versions J1-J8 (design/icon/icon_small_sheet.png, icons.html now holds J). Waiting.
 - 2026-12-20 user picked icon J1 'a bit bigger': THE 38px, HORIZON 126px Oswald at top of crop A. Final: design/icon/Icon_TheHorizon_1024.png + _512.png.
 - 2026-12-20 user: icon must show the WHOLE scene like the old icon (zoomed out: man, ship, fire smaller, sky above, grass below), not a tight crop. Now: source x100-1700 scaled to 1024 wide (691 tall) placed at y185, sky extended above (stretched/blurred), dark blurred grass below, J1 bigger title on top. Final Icon_TheHorizon_1024/_512.png.
+- 2026-12-20 user: icon bottom = the upside-down mirrored reflection version (flipped grass/fire, darkened).
