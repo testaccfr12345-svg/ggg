@@ -976,6 +976,7 @@ K.progressHolder = new("Frame", {
 	Name = "CraftingProgressHolder",
 	Size = UDim2.fromScale(1, 1),
 	BackgroundTransparency = 1,
+	ZIndex = 0,
 }, gui)
 local progress = new("Frame", {
 	Name = "CraftingProgress",
@@ -1013,7 +1014,7 @@ local progressTitle = text(progress, {
 	TextSize = 17,
 	TextColor3 = Color3.new(1, 1, 1),
 	TextTruncate = Enum.TextTruncate.AtEnd,
-	TextStrokeTransparency = 0.6,
+	TextStrokeTransparency = 1,
 })
 local progressAmount = text(progress, {
 	AnchorPoint = Vector2.new(1, 0),
@@ -1022,7 +1023,7 @@ local progressAmount = text(progress, {
 	TextSize = 17,
 	TextColor3 = Color3.new(1, 1, 1),
 	TextXAlignment = Enum.TextXAlignment.Right,
-	TextStrokeTransparency = 0.6,
+	TextStrokeTransparency = 1,
 })
 local amountScale = new("UIScale", {}, progressAmount)
 local barBack = new("Frame", {
@@ -1041,13 +1042,15 @@ local barFill = new("Frame", {
 }, barBack)
 new("UICorner", { CornerRadius = UDim.new(1, 0) }, barFill)
 
+K.titleShadow = new("UIShadow", { Mode = Enum.ApplyShadowMode.Text, Color = Color3.new(0, 0, 0), Offset = UDim2.fromOffset(0, 1), BlurRadius = UDim.new(0, 3), Transparency = 1 }, progressTitle)
+K.amountShadow = new("UIShadow", { Mode = Enum.ApplyShadowMode.Text, Color = Color3.new(0, 0, 0), Offset = UDim2.fromOffset(0, 1), BlurRadius = UDim.new(0, 3), Transparency = 1 }, progressAmount)
 local progressAlpha = new("NumberValue", { Name = "ProgressAlpha", Value = 1 }, gui)
 local function applyProgressAlpha()
 	local a = progressAlpha.Value
 	progressTitle.TextTransparency = a
 	progressAmount.TextTransparency = a
-	progressTitle.TextStrokeTransparency = 0.6 + 0.4 * a
-	progressAmount.TextStrokeTransparency = 0.6 + 0.4 * a
+	K.titleShadow.Transparency = 0.55 + 0.45 * a
+	K.amountShadow.Transparency = 0.55 + 0.45 * a
 	barBack.BackgroundTransparency = 0.8 + 0.2 * a
 	barFill.BackgroundTransparency = a
 end
