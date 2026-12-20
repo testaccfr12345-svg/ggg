@@ -106,6 +106,9 @@ DEFS.MiniUzi = {
 				end, TIME } }),
 			}
 		end
+		local function ev(label, f)
+			return { label, function() return T.rl[f] end, function(v) T.rl[f] = math.max(0, v) end, TIME }
+		end
 		local UP, UA = 50, 0.2 -- steps: S/M/L = 0.002/0.01/0.02 studs and 0.5/2.5/5 degrees
 		return {
 			title = "MINI UZI",
@@ -115,6 +118,10 @@ DEFS.MiniUzi = {
 				{ name = "R HAND", steps = { { name = "ARM", MOVE = field("sh", UP), TURN = field("arot", UA) }, { name = "HAND ON GRIP", MOVE = field("hand", UP) } } },
 				{ name = "L HAND", steps = hand },
 				{ name = "RLD GUN", steps = { { name = "GUN DURING RELOAD", MOVE = field("magP", UP), TURN = field("magR", UA) } } },
+				{ name = "MAG", steps = { { name = "MAG IN LEFT HAND", MOVE = field("magOff", UP), TURN = field("magRot", UA) } } },
+				{ name = "TIMING", steps = { { name = "SOUNDS / EVENTS", TIME = rows({
+					ev("MAG OUT", "magOut"), ev("MAG DROPS", "drop"), ev("NEW MAG", "newMag"), ev("MAG IN", "magIn"), ev("SLAP", "slap"), ev("DONE", "done"),
+				}) }, { name = "SPEED", TIME = rows({ { "SPEED", function() return T.speed end, function(v) T.speed = math.max(0.1, v) end, 10 } }) } } },
 			},
 			reload = function() T.start() end,
 			getT = function() return T.freeze or T.t or 0 end,
@@ -136,7 +143,7 @@ DEFS.MiniUzi = {
 				local function v3(v) return { v.X, v.Y, v.Z } end
 				local keys = {}
 				for i, k in ipairs(T.keys) do keys[i] = { k[1], v3(k[2]) } end
-				return { gun = "MiniUzi", keys = keys, magP = v3(T.magP), magR = v3(T.magR), grip = v3(T.grip), rot = v3(T.rot), sh = v3(T.sh), arot = v3(T.arot), goff = v3(T.goff), hand = v3(T.hand) }
+				return { gun = "MiniUzi", keys = keys, rl = T.rl, speed = T.speed, magOff = v3(T.magOff), magRot = v3(T.magRot), magP = v3(T.magP), magR = v3(T.magR), grip = v3(T.grip), rot = v3(T.rot), sh = v3(T.sh), arot = v3(T.arot), goff = v3(T.goff), hand = v3(T.hand) }
 			end,
 		}
 	end,

@@ -383,18 +383,18 @@ local PARK = SUP + DN * 1.4 + LFT * 0.9 + BACK * 0.4
 
 local RL = { magOut = 0.36, drop = 0.74, newMag = 0.95, magIn = 1.4, refill = 1.43, slap = 1.46, done = 1.95 }
 local HAND_T = {
-	{ 0.0, PARK },
-	{ 0.2, GRAB + DN * 0.14 + LFT * 0.06 + BACK * 0.03 },
-	{ 0.3, GRAB },
-	{ 0.36, GRAB + DN * 0.012 },
-	{ 0.62, GRAB + DN * 0.34 + LFT * 0.08 },
-	{ 0.86, GRAB + DN * 0.85 + LFT * 0.95 + BACK * 0.15 },
-	{ 1.02, GRAB + DN * 0.8 + LFT * 0.85 + BACK * 0.12 },
-	{ 1.2, GRAB + DN * 0.4 + LFT * 0.12 },
-	{ 1.28, GRAB + DN * 0.34 },
-	{ 1.41, GRAB + DN * 0.015 },
-	{ 1.46, GRAB - DN * 0.004 },
-	{ 1.53, GRAB + DN * 0.08 + LFT * 0.02 },
+	{ 0, PARK },
+	{ 0.2, Vector3.new(-0.031, -0.508, 0.061) },
+	{ 0.3, Vector3.new(0.026, -0.369, 0.023) },
+	{ 0.36, Vector3.new(0.026, -0.381, 0.024) },
+	{ 0.62, Vector3.new(-0.047, -0.710, 0.041) },
+	{ 0.86, Vector3.new(-0.906, -1.231, 0.217) },
+	{ 1.02, Vector3.new(-0.807, -1.180, 0.184) },
+	{ 1.2, Vector3.new(-0.085, -0.771, 0.045) },
+	{ 1.28, Vector3.new(0.033, -0.708, 0.042) },
+	{ 1.41, Vector3.new(0.026, -0.384, 0.024) },
+	{ 1.46, Vector3.new(0.026, -0.365, 0.023) },
+	{ 1.53, Vector3.new(0.007, -0.449, 0.028) },
 	{ 1.95, PARK },
 }
 local POSE_W = { { 0, 0 }, { 0.26, 1 }, { 1.5, 1 }, { 1.95, 0 } }
@@ -402,7 +402,7 @@ local GC0, GC0_INV = motors.Gun.C0, motors.Gun.C0:Inverse()
 -- magazine pose: gun comes up, turns its left side to you and rolls so the grip floor points left (mag comes out down-left, clear of the right arm)
 -- gun pose during the mag change, keyed like the pistol reload (small tilt, moving hold, push on insert, settle)
 -- then chased by springs so it moves with weight instead of a straight tween
-local MAG_P, MAG_R = Vector3.new(-0.14, 0.3, -0.1), Vector3.new(10, 22, -40) -- about half the old tilt
+local MAG_P, MAG_R = Vector3.new(-0.140, 0.300, -0.100), Vector3.new(10.000, 22.000, -40.000) -- about half the old tilt
 local function ease(u, kind)
 	u = math.clamp(u, 0, 1)
 	if kind == "out" then return 1 - (1 - u) * (1 - u) end
@@ -440,6 +440,8 @@ local function chase(sp, target, w, z, dt)
 	end
 end
 S.ugp, S.ugo = { p = Vector3.zero, v = Vector3.zero }, { p = Vector3.zero, v = Vector3.zero }
+local MAG_OFF, MAG_ROT = Vector3.new(0, 0, 0), Vector3.new(0, 0, 0) -- mag in the left hand: extra offset (handle space) + turn (degrees)
+local RL_SPEED = 1
 local function magOffset(t, hand)
 	-- mag CFrame in handle space while it is in the left hand; nil = seated in the grip
 	local attached = (t >= 0.3 and t < RL.drop) or (t >= RL.newMag and t < RL.slap)
@@ -448,7 +450,7 @@ local function magOffset(t, hand)
 	end
 	local off = hand - GRAB
 	local far = math.clamp((off.Magnitude - 0.35) / 0.6, 0, 1)
-	return CFrame.new(off) * MAG_C0 * CFrame.Angles(0, 0, math.rad(-28) * far) * CFrame.Angles(math.rad(12) * far, 0, 0)
+	return CFrame.new(off + MAG_OFF) * MAG_C0 * CFrame.Angles(0, 0, math.rad(-28) * far) * CFrame.Angles(math.rad(12) * far, 0, 0) * CFrame.fromOrientation(math.rad(MAG_ROT.X), math.rad(MAG_ROT.Y), math.rad(MAG_ROT.Z))
 end
 
 local DRAW_T, HOLSTER_T, FIST_LEAD = 0.5, 0.24, 0.07
@@ -716,6 +718,8 @@ TUNE.start = function() -- TEMP tuner hook: play a reload even with a full mag
 	reload()
 end
 TUNE.keys, TUNE.magP, TUNE.magR = HAND_T, MAG_P, MAG_R -- reload: left hand path + gun pose (TEMP tuner)
+TUNE.rl = RL
+TUNE.magOff, TUNE.magRot, TUNE.speed = MAG_OFF, MAG_ROT, RL_SPEED
 _G.UziTune = TUNE -- TEMP tuner hook, remove with GunTuner before release
 local function holdU()
 	return CFrame.new(TUNE.grip + TUNE.goff) * CFrame.fromOrientation(math.rad(TUNE.rot.X), math.rad(TUNE.rot.Y), math.rad(TUNE.rot.Z)) * KIT_R:Inverse() * GC0_INV
@@ -834,10 +838,11 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	local RW, handG, magCF
 	S.rdrop = 0
 	if S.reloading then
-		local t = now - S.reloadStart
+		MAG_OFF, MAG_ROT, RL_SPEED = TUNE.magOff, TUNE.magRot, TUNE.speed
+		local t = (now - S.reloadStart) * RL_SPEED
 		if TUNE.freeze then -- TEMP tuner: hold the reload at one moment
 			t = TUNE.freeze
-			S.reloadStart = now - t
+			S.reloadStart = now - t / RL_SPEED
 		end
 		TUNE.t = t
 		if TUNE.magP ~= MAG_P or TUNE.magR ~= MAG_R then
