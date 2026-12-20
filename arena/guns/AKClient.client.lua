@@ -198,7 +198,7 @@ local function eject(at, right, up, back)
 	c.CanQuery = false
 	c.CanTouch = false
 	c.CastShadow = false
-	c.CFrame = CFrame.lookAt(at, at - back)
+	c.CFrame = CFrame.lookAt(at, at + back) -- base toward the back, mouth toward the muzzle, like it sat in the chamber
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	local base = root and root.AssemblyLinearVelocity or Vector3.zero
 	c.AssemblyLinearVelocity = base + right * (12 + math.random() * 4) + up * (9 + math.random() * 3) + back * (2 + math.random() * 1.5)

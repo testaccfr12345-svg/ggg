@@ -166,19 +166,12 @@ local function dryClick()
 	dry:Play()
 end
 
+local FXF = ReplicatedStorage:WaitForChild("GunFX")
 local function shellModel(anchored)
-	local hull = Instance.new("Part")
-	hull.Name = "Casing"
-	hull.Shape = Enum.PartType.Cylinder
-	hull.Size = Vector3.new(0.24, 0.08, 0.08)
-	hull.Color = Color3.fromRGB(176, 32, 30)
-	hull.Material = Enum.Material.SmoothPlastic
-	local head = Instance.new("Part")
-	head.Name = "Casing"
-	head.Shape = Enum.PartType.Cylinder
-	head.Size = Vector3.new(0.06, 0.086, 0.086)
-	head.Color = Color3.fromRGB(196, 158, 72)
-	head.Material = Enum.Material.Metal
+	-- Blender-made fired 12 gauge shell: red hull with the opened star crimp + brass head (length along X, head on +X)
+	local hull = FXF.Shell12Hull:Clone()
+	local head = FXF.Shell12Head:Clone()
+	hull.Name, head.Name = "Casing", "Casing"
 	for _, p in ipairs({ hull, head }) do
 		p.Anchored = anchored
 		p.CanCollide = false
@@ -187,7 +180,7 @@ local function shellModel(anchored)
 		p.CastShadow = false
 		p.Massless = p == head
 	end
-	head.CFrame = hull.CFrame * CFrame.new(0.14, 0, 0)
+	head.CFrame = hull.CFrame * CFrame.new(0.1397, 0, 0)
 	if not anchored then
 		local w = Instance.new("WeldConstraint")
 		w.Part0 = hull
@@ -203,7 +196,7 @@ local function eject()
 	local at = portAtt.WorldPosition + cam.RightVector * 0.03
 	local c, hd = shellModel(false)
 	c.CFrame = CFrame.lookAt(at, at + cam.RightVector) * CFrame.Angles(0, math.rad(90), 0)
-	hd.CFrame = c.CFrame * CFrame.new(0.14, 0, 0)
+	hd.CFrame = c.CFrame * CFrame.new(0.1397, 0, 0)
 	local rootP = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	local base = rootP and rootP.AssemblyLinearVelocity or Vector3.zero
 	c.Parent = workspace

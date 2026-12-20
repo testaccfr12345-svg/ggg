@@ -132,7 +132,7 @@ local function dryClick()
 end
 
 local casings = {}
-local casingTpl = ReplicatedStorage:FindFirstChild("GunFX") and ReplicatedStorage.GunFX:FindFirstChild("Casing9mm")
+local casingTpl = ReplicatedStorage:FindFirstChild("GunFX") and ReplicatedStorage.GunFX:FindFirstChild("Casing45")
 local function eject(at, right, up, back)
 	local c
 	if casingTpl then
@@ -149,7 +149,7 @@ local function eject(at, right, up, back)
 	c.CanQuery = false
 	c.CanTouch = false
 	c.CastShadow = false
-	c.CFrame = CFrame.lookAt(at, at - back)
+	c.CFrame = CFrame.lookAt(at, at + back) -- base toward the back, mouth toward the muzzle, like it sat in the chamber
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	local base = root and root.AssemblyLinearVelocity or Vector3.zero
 	c.AssemblyLinearVelocity = base + right * (10 + math.random() * 3) + up * (8 + math.random() * 3) + back * (1.5 + math.random())

@@ -187,7 +187,7 @@ local function eject(at, right, up, back)
 	c.CanQuery = false
 	c.CanTouch = false
 	c.CastShadow = false
-	c.CFrame = CFrame.lookAt(at, at - back) -- lies along the barrel, like it sat in the chamber
+	c.CFrame = CFrame.lookAt(at, at + back) -- base toward the back, mouth toward the muzzle, like it sat in the chamber
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	local base = root and root.AssemblyLinearVelocity or Vector3.zero
 	-- 9mm out of the right-side port: kicked right and up, a little back, tumbling end over end
