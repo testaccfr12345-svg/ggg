@@ -341,3 +341,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-20 - Horizon - Icon + thumbnails finished; user list done.
 - 2026-12-20 - Horizon items 1-3 done by user; back to The Hit.
 - 2026-12-20 - The Hit - Soldier v3 render shown.
+- 2026-12-20 - The Hit - Soldier v3 fixes: real R6 head, hair fit, no jewelry, clean collar, pocket + cigarettes, boots.

@@ -39,6 +39,8 @@ solid("Lace", (0.08, 0.05, 0.03), 0.8)
 solid("Piping", (0.55, 0.40, 0.14), 0.35, 0.0)    # thin gold piping on the collar edge
 solid("WatchFace", (0.04, 0.05, 0.06), 0.2)
 solid("Skin", SKIN, 0.55)
+solid("Paper", (0.92, 0.9, 0.86), 0.7)
+solid("Filter", (0.78, 0.48, 0.22), 0.7)
 
 def obj_from_bm(name, bm, mat):
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
@@ -75,22 +77,26 @@ def torso_clothes():
     # blouse over the belt: a soft roll where the shirt is tucked in
     roll = rbox("roll", (2.1, 1.12, 0.14), (0, 0, -0.6), "Silk", 0.06, 3); folds(roll, 0.03, 0.3, 2); parts.append(roll)
     # open collar: tank top in the V, two collar points lying on the chest, a stand-up band round the neck
-    tank = rbox("tank", (0.6, 0.02, 0.62), (0, -0.553, 0.66), "Cotton", 0.0, 0); parts.append(tank)
-    for s in (-1, 1):
+    bm = bmesh.new()
+    vt = [bm.verts.new(p) for p in ((-0.3, -0.575, 1.0), (0.3, -0.575, 1.0), (0, -0.575, 0.4))]
+    bm.faces.new((vt[0], vt[2], vt[1])); parts.append(obj_from_bm("vneck", bm, "Cotton"))
+    for s_ in (-1, 1):
         bm = bmesh.new()
-        pts = [(s * 0.3, -0.56, 1.0), (s * 0.72, -0.56, 1.0), (s * 0.42, -0.6, 0.58), (s * 0.08, -0.58, 0.4)]
-        top = [bm.verts.new(p) for p in pts]; bot = [bm.verts.new((p[0], p[1] + 0.035, p[2])) for p in pts]
-        bm.faces.new(top if s < 0 else top[::-1]); bm.faces.new(bot[::-1] if s < 0 else bot)
+        pts = [(s_ * 0.28, 1.0), (s_ * 0.66, 1.0), (s_ * 0.2, 0.46), (s_ * 0.02, 0.42)]
+        top = [bm.verts.new((x, -0.6, z)) for x, z in pts]; bot = [bm.verts.new((x, -0.57, z)) for x, z in pts]
+        bm.faces.new(top if s_ < 0 else top[::-1]); bm.faces.new(bot[::-1] if s_ < 0 else bot)
         for i in range(4):
             a, b2 = top[i], top[(i + 1) % 4]; c, d = bot[(i + 1) % 4], bot[i]
-            bm.faces.new((a, b2, c, d) if s < 0 else (d, c, b2, a))
-        parts.append(obj_from_bm("collar%d" % s, bm, "Silk"))
+            bm.faces.new((a, b2, c, d) if s_ < 0 else (d, c, b2, a))
+        parts.append(obj_from_bm("collar%d" % s_, bm, "Silk"))
     band = rbox("band", (1.0, 1.0, 0.1), (0, 0.05, 1.03), "Silk", 0.04, 2); parts.append(band)
     placket = rbox("placket", (0.12, 0.03, 0.78), (0, -0.56, -0.02), "Silk", 0.01, 1); parts.append(placket)
     for k in range(4):
         parts.append(cyl("btn%d" % k, 0.035, 0.03, (0, -0.58, 0.28 - k * 0.2), "Button", rot=(math.radians(90), 0, 0), verts=12))
-    pocket = rbox("pocket", (0.4, 0.025, 0.42), (0.5, -0.555, 0.42), "Silk", 0.01, 1); parts.append(pocket)
-    flap = rbox("flap", (0.42, 0.04, 0.1), (0.5, -0.565, 0.6), "Silk", 0.015, 1); parts.append(flap)
+    pocket = rbox("pocket", (0.4, 0.04, 0.4), (0.62, -0.565, 0.3), "Silk", 0.01, 1); parts.append(pocket)
+    for k, (dx, h) in enumerate(((-0.06, 0.2), (0.05, 0.15))):
+        parts.append(cyl("cig%d" % k, 0.024, h, (0.62 + dx, -0.57, 0.5 + h / 2 - 0.08), "Paper", verts=12))
+        parts.append(cyl("cigf%d" % k, 0.025, 0.055, (0.62 + dx, -0.57, 0.5 + h - 0.08 - 0.0275), "Filter", verts=12))
     # jeans waist + belt + big gold buckle
     jt = rbox("jeanstop", (2.07, 1.09, 0.42), (0, 0, -0.79), "Denim", 0.04, 2); parts.append(jt)
     belt = rbox("belt", (2.1, 1.12, 0.16), (0, 0, -0.66), "Belt", 0.02, 1); parts.append(belt)
@@ -98,18 +104,6 @@ def torso_clothes():
         parts.append(rbox("loop", (0.07, 0.02, 0.22), (x, -0.565, -0.66), "Denim", 0.005, 1))
     parts.append(rbox("buckle", (0.36, 0.06, 0.24), (0, -0.58, -0.66), "Gold", 0.04, 3))
     parts.append(rbox("buckle_in", (0.24, 0.03, 0.12), (0, -0.615, -0.66), "Belt", 0.01, 1))
-    parts.append(rbox("fly", (0.02, 0.015, 0.26), (0.06, -0.552, -0.88), "Stitch", 0.0, 0))
-    for s in (-1, 1):
-        parts.append(rbox("pk%d" % s, (0.02, 0.015, 0.3), (s * 0.7, -0.552, -0.83), "Stitch", 0.0, 0, rot=(0, s * math.radians(35), 0)))
-    # gold chain round the neck with a round medallion on the tank top
-    cu = bpy.data.curves.new("chain", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = 0.016; cu.bevel_resolution = 3
-    sp = cu.splines.new("POLY"); n = 24; sp.points.add(n - 1)
-    for i in range(n):
-        a = math.pi * (0.06 + 0.88 * i / (n - 1)); sp.points[i].co = (0.29 * math.cos(a), -0.575 - 0.015 * math.sin(a), 1.0 - 0.38 * math.sin(a), 1)
-    co_ = bpy.data.objects.new("chain", cu); bpy.context.collection.objects.link(co_); bpy.context.view_layer.objects.active = co_
-    bpy.ops.object.select_all(action="DESELECT"); co_.select_set(True); bpy.ops.object.convert(target="MESH"); co_ = bpy.context.object
-    co_.data.materials.append(MATS["Gold"]); parts.append(co_)
-    parts.append(cyl("medal", 0.075, 0.025, (0, -0.585, 0.58), "Gold", rot=(math.radians(90), 0, 0), verts=20))
     return join("C_Torso", parts)
 def sleeve(side):
     s = 1 if side == "L" else -1
@@ -119,21 +113,15 @@ def sleeve(side):
     folds(sl, 0.03, 0.35, 10 + s)
     hem = rbox("hem", (1.13, 1.13, 0.08), (0, 0, 0.11), "Silk", 0.03, 2)
     parts = [sl, hem]
-    if side == "L":
-        parts.append(rbox("watch", (1.03, 1.03, 0.09), (0, 0, -0.72), "Gold", 0.02, 2))
-        parts.append(cyl("wbezel", 0.13, 0.04, (0.525, 0, -0.72), "Gold", rot=(0, math.radians(90), 0), verts=24))
-        parts.append(cyl("wface", 0.105, 0.02, (0.55, 0, -0.72), "WatchFace", rot=(0, math.radians(90), 0), verts=24))
     return join("C_" + ("Left" if side == "L" else "Right") + "Arm", parts)
 def leg(side):
     s = 1 if side == "L" else -1
     j = rbox("jean", (1.06, 1.07, 1.5), (0, 0, 0.25), "Denim", 0.05, 2); folds(j, 0.03, 0.45, 20 + s)
     cuff = rbox("cuff", (1.12, 1.12, 0.12), (0, 0, -0.46), "Denim", 0.04, 2); folds(cuff, 0.02, 0.2, 30 + s)
     seam = rbox("seam", (0.02, 0.02, 1.4), (s * 0.535, 0, 0.25), "Stitch", 0.0, 0)
-    boot = rbox("boot", (1.06, 1.08, 0.5), (0, -0.01, -0.73), "Leather", 0.1, 3)
-    toe = rbox("toe", (1.0, 0.5, 0.32), (0, -0.48, -0.83), "Leather", 0.14, 3)
-    sole = rbox("sole", (1.1, 1.62, 0.1), (0, -0.2, -0.97), "Sole", 0.03, 1)
-    heel = rbox("heel", (1.08, 0.4, 0.12), (0, 0.36, -0.96), "Sole", 0.02, 1)
-    parts = [j, cuff, seam, boot, toe, sole, heel]
+    boot = rbox("boot", (1.1, 1.12, 0.58), (0, -0.01, -0.765), "Leather", 0.1, 3)
+    toe = rbox("toe", (1.0, 0.5, 0.34), (0, -0.48, -0.85), "Leather", 0.14, 3)
+    parts = [j, cuff, seam, boot, toe]
     for k in range(4):
         parts.append(rbox("lace%d" % k, (0.36, 0.02, 0.035), (0, -0.535, -0.56 - k * 0.09), "Lace", 0.0, 0, rot=(0, math.radians(14 if k % 2 else -14), 0)))
     return join("C_" + ("Left" if side == "L" else "Right") + "Leg", parts)
@@ -190,21 +178,19 @@ am.node_tree.links.new(t.outputs["Color"], am.node_tree.nodes["Principled BSDF"]
 for o in clothes.values(): o.data.materials.clear(); o.data.materials.append(am)
 for nm, sz, loc in (("Torso", (2, 1, 2), (0, 0, 0)), ("LArm", (1, 1, 2), (1.5, 0, 0)), ("RArm", (1, 1, 2), (-1.5, 0, 0)), ("LLeg", (1, 1, 2), (0.5, 0, -2)), ("RLeg", (1, 1, 2), (-0.5, 0, -2))):
     rbox(nm, sz, loc, "Skin", 0.02, 2)
-bpy.ops.mesh.primitive_cylinder_add(radius=0.62, depth=1.22, vertices=40, location=(0, 0, 1.6)); h = bpy.context.object
-bv = h.modifiers.new("b", "BEVEL"); bv.width = 0.2; bv.segments = 6; bv.limit_method = "ANGLE"
-for p in h.data.polygons: p.use_smooth = True
+def rbx_obj(name, path, scale, loc):
+    ver, V, N, UV, F = rbxmesh.load(path)
+    me = bpy.data.meshes.new(name); me.from_pydata([(-x, z, y) for (x, y, z) in V], [], [tuple(f) for f in F]); me.update(); uvl = me.uv_layers.new()
+    for poly in me.polygons:
+        for li in poly.loop_indices: u, v = UV[me.loops[li].vertex_index]; uvl.data[li].uv = (u, 1 - v)
+    for p in me.polygons: p.use_smooth = True
+    o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); o.scale = (scale,) * 3; o.location = loc; return o
+h = rbx_obj("Head", os.path.join(NPC, "rbx/head.mesh"), 1.0, (0, 0, 1.5))
 hm = bpy.data.materials.new("HeadM"); hm.use_nodes = True; nt = hm.node_tree; b = nt.nodes["Principled BSDF"]
-tc = nt.nodes.new("ShaderNodeTexCoord"); mp = nt.nodes.new("ShaderNodeMapping"); mp.inputs["Location"].default_value = (0.5, 0.5, 0); mp.inputs["Scale"].default_value = (0.84, 0.84, 1); mp.inputs["Rotation"].default_value = (math.radians(90), 0, 0)
-nt.links.new(tc.outputs["Object"], mp.inputs["Vector"]); ft = nt.nodes.new("ShaderNodeTexImage"); ft.image = bpy.data.images.load(os.path.join(NPC, "rbx/face_thumb.png")); ft.extension = "CLIP"; nt.links.new(mp.outputs["Vector"], ft.inputs["Vector"])
-sep = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Object"], sep.inputs["Vector"]); fr = nt.nodes.new("ShaderNodeMath"); fr.operation = "LESS_THAN"; fr.inputs[1].default_value = 0; nt.links.new(sep.outputs["Y"], fr.inputs[0])
-fa = nt.nodes.new("ShaderNodeMath"); fa.operation = "MULTIPLY"; nt.links.new(ft.outputs["Alpha"], fa.inputs[0]); nt.links.new(fr.outputs[0], fa.inputs[1])
-sk = nt.nodes.new("ShaderNodeRGB"); sk.outputs[0].default_value = (*SKIN, 1); mx = nt.nodes.new("ShaderNodeMixRGB"); nt.links.new(fa.outputs[0], mx.inputs["Fac"]); nt.links.new(sk.outputs[0], mx.inputs[1]); nt.links.new(ft.outputs["Color"], mx.inputs[2]); nt.links.new(mx.outputs[0], b.inputs["Base Color"]); h.data.materials.append(hm)
-ver, V, N, UV, F = rbxmesh.load(os.path.join(NPC, "rbx/m_6938205353.bin"))
-me = bpy.data.meshes.new("Hair"); me.from_pydata([(-x, z, y) for (x, y, z) in V], [], [tuple(f) for f in F]); me.update(); uvl = me.uv_layers.new()
-for poly in me.polygons:
-    for li in poly.loop_indices: u, v = UV[me.loops[li].vertex_index]; uvl.data[li].uv = (u, 1 - v)
-for p in me.polygons: p.use_smooth = True
-hair = bpy.data.objects.new("Hair", me); bpy.context.collection.objects.link(hair); hair.scale = (2.15,) * 3; hair.location = (0, 0.06, 1.85)
+ft = nt.nodes.new("ShaderNodeTexImage"); ft.image = bpy.data.images.load(os.path.join(NPC, "rbx/face_thumb.png")); ft.extension = "CLIP"
+sk = nt.nodes.new("ShaderNodeRGB"); sk.outputs[0].default_value = (*SKIN, 1); mx = nt.nodes.new("ShaderNodeMixRGB")
+nt.links.new(ft.outputs["Alpha"], mx.inputs["Fac"]); nt.links.new(sk.outputs[0], mx.inputs[1]); nt.links.new(ft.outputs["Color"], mx.inputs[2]); nt.links.new(mx.outputs[0], b.inputs["Base Color"]); h.data.materials.append(hm)
+hair = rbx_obj("Hair", os.path.join(NPC, "rbx/m_6938205353.bin"), 2.55, (0, 0.1, 1.6))
 hmt = bpy.data.materials.new("HairM"); hmt.use_nodes = True; t2 = hmt.node_tree.nodes.new("ShaderNodeTexImage"); t2.image = bpy.data.images.load(os.path.join(NPC, "rbx/hair_color.png"))
 hmt.node_tree.links.new(t2.outputs["Color"], hmt.node_tree.nodes["Principled BSDF"].inputs["Base Color"]); hair.data.materials.append(hmt)
 bpy.context.view_layer.update()
