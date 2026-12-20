@@ -2826,7 +2826,7 @@ connect(RunService.RenderStepped, function()
 	if isOpen and not (hold and hold.drag) then
 		local target = nil
 		if K.touch() then
-			target = pick
+			target = nil
 		else
 			target = motion:hit(UserInputService:GetMouseLocation() - GuiService:GetGuiInset(), slotLookup, gui)
 		end
