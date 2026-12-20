@@ -64,3 +64,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-19 option images preview sent (32: Hair 8, Beard 6, Eyebrows 6, Eyes 6, Mouth 6; light skin, dark brown hair, other features default): the-horizon/design/avatar_v2/options_img/preview.png. Waiting for OK before upload.
 - 2026-12-19 user (angry): wanted ONLY the 7 icon ids (Skin/Hair/Beard/Eyebrows/Eyes/Mouth/Dice), NOT option tile pictures. Option images dropped (nothing uploaded). Don't make things that weren't asked.
 - 2026-12-20 user: name tags like their ref video (wide grey see-through box, white name), attached so head moves do not move it (always straight above the player), shown only within 167 studs, fade in/out fast + smooth. Waiting for Rustudio connect.
+- 2026-12-20 user: name tag text has NO outline at all.
