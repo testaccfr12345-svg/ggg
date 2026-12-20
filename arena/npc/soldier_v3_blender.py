@@ -31,12 +31,12 @@ tile_mat("Denim", "tile_denim.png", 0.9)
 tile_mat("Leather", "tile_leather.png", 1.4, rough=0.5)
 tile_mat("Cotton", "tile_cotton.png", 1.0)
 tile_mat("Belt", "tile_leather.png", 2.0, tint=(0.45, 0.38, 0.32), rough=0.45)
-solid("Gold", (0.80, 0.56, 0.17), 0.25, 1.0)
+solid("Gold", (0.80, 0.56, 0.17), 0.3, 0.0)
 solid("Button", (0.75, 0.72, 0.66), 0.3)
 solid("Stitch", (0.75, 0.45, 0.12), 0.8)          # orange jeans stitching
 solid("Sole", (0.05, 0.04, 0.035), 0.85)
 solid("Lace", (0.08, 0.05, 0.03), 0.8)
-solid("Piping", (0.55, 0.40, 0.14), 0.35, 0.6)    # thin gold piping on the collar edge
+solid("Piping", (0.55, 0.40, 0.14), 0.35, 0.0)    # thin gold piping on the collar edge
 solid("WatchFace", (0.04, 0.05, 0.06), 0.2)
 solid("Skin", SKIN, 0.55)
 
@@ -62,6 +62,10 @@ def join(name, objs):
     for o in objs: o.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]; bpy.ops.object.join(); o = bpy.context.object; o.name = name
     for p in o.data.polygons: p.use_smooth = True
+    try:
+        o.data.set_sharp_from_angle(angle=math.radians(40))
+    except Exception:
+        pass
     return o
 
 # ---------- clothes, each built around its R6 part centre ----------
@@ -81,7 +85,6 @@ def torso_clothes():
             a, b2 = top[i], top[(i + 1) % 4]; c, d = bot[(i + 1) % 4], bot[i]
             bm.faces.new((a, b2, c, d) if s < 0 else (d, c, b2, a))
         parts.append(obj_from_bm("collar%d" % s, bm, "Silk"))
-        pip = rbox("pip%d" % s, (0.025, 0.02, 0.5), (s * 0.19, -0.592, 0.7), "Piping", 0.0, 0, rot=(0, s * math.radians(-36), 0)); parts.append(pip)
     band = rbox("band", (1.0, 1.0, 0.1), (0, 0.05, 1.03), "Silk", 0.04, 2); parts.append(band)
     placket = rbox("placket", (0.12, 0.03, 0.78), (0, -0.56, -0.02), "Silk", 0.01, 1); parts.append(placket)
     for k in range(4):
@@ -99,11 +102,13 @@ def torso_clothes():
     for s in (-1, 1):
         parts.append(rbox("pk%d" % s, (0.02, 0.015, 0.3), (s * 0.7, -0.552, -0.83), "Stitch", 0.0, 0, rot=(0, s * math.radians(35), 0)))
     # gold chain round the neck with a round medallion on the tank top
-    n = 28
+    cu = bpy.data.curves.new("chain", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = 0.016; cu.bevel_resolution = 3
+    sp = cu.splines.new("POLY"); n = 24; sp.points.add(n - 1)
     for i in range(n):
-        a = math.pi * (0.08 + 0.84 * i / (n - 1)); x = 0.3 * math.cos(a); z = 1.0 - 0.36 * math.sin(a); y = -0.57 - 0.02 * math.sin(a)
-        bpy.ops.mesh.primitive_torus_add(major_radius=0.026, minor_radius=0.009, location=(x, y, z), rotation=(math.radians(90), (math.pi / 2) * (i % 2), 0), major_segments=8, minor_segments=4)
-        o = bpy.context.object; o.data.materials.append(MATS["Gold"]); parts.append(o)
+        a = math.pi * (0.06 + 0.88 * i / (n - 1)); sp.points[i].co = (0.29 * math.cos(a), -0.575 - 0.015 * math.sin(a), 1.0 - 0.38 * math.sin(a), 1)
+    co_ = bpy.data.objects.new("chain", cu); bpy.context.collection.objects.link(co_); bpy.context.view_layer.objects.active = co_
+    bpy.ops.object.select_all(action="DESELECT"); co_.select_set(True); bpy.ops.object.convert(target="MESH"); co_ = bpy.context.object
+    co_.data.materials.append(MATS["Gold"]); parts.append(co_)
     parts.append(cyl("medal", 0.075, 0.025, (0, -0.585, 0.58), "Gold", rot=(math.radians(90), 0, 0), verts=20))
     return join("C_Torso", parts)
 def sleeve(side):
@@ -115,19 +120,19 @@ def sleeve(side):
     hem = rbox("hem", (1.13, 1.13, 0.08), (0, 0, 0.11), "Silk", 0.03, 2)
     parts = [sl, hem]
     if side == "L":
-        parts.append(rbox("watch", (1.03, 1.03, 0.12), (0, 0, -0.7), "Gold", 0.03, 2))
-        parts.append(cyl("wface", 0.17, 0.04, (0, -0.52, -0.7), "WatchFace", rot=(math.radians(90), 0, 0), verts=20))
-        parts.append(cyl("wbezel", 0.2, 0.03, (0, -0.51, -0.7), "Gold", rot=(math.radians(90), 0, 0), verts=20))
+        parts.append(rbox("watch", (1.03, 1.03, 0.09), (0, 0, -0.72), "Gold", 0.02, 2))
+        parts.append(cyl("wbezel", 0.13, 0.04, (0.525, 0, -0.72), "Gold", rot=(0, math.radians(90), 0), verts=24))
+        parts.append(cyl("wface", 0.105, 0.02, (0.55, 0, -0.72), "WatchFace", rot=(0, math.radians(90), 0), verts=24))
     return join("C_" + ("Left" if side == "L" else "Right") + "Arm", parts)
 def leg(side):
     s = 1 if side == "L" else -1
     j = rbox("jean", (1.06, 1.07, 1.5), (0, 0, 0.25), "Denim", 0.05, 2); folds(j, 0.03, 0.45, 20 + s)
     cuff = rbox("cuff", (1.12, 1.12, 0.12), (0, 0, -0.46), "Denim", 0.04, 2); folds(cuff, 0.02, 0.2, 30 + s)
     seam = rbox("seam", (0.02, 0.02, 1.4), (s * 0.535, 0, 0.25), "Stitch", 0.0, 0)
-    boot = rbox("boot", (1.04, 1.04, 0.5), (0, -0.02, -0.73), "Leather", 0.1, 3)
+    boot = rbox("boot", (1.06, 1.08, 0.5), (0, -0.01, -0.73), "Leather", 0.1, 3)
     toe = rbox("toe", (1.0, 0.5, 0.32), (0, -0.48, -0.83), "Leather", 0.14, 3)
     sole = rbox("sole", (1.1, 1.62, 0.1), (0, -0.2, -0.97), "Sole", 0.03, 1)
-    heel = rbox("heel", (1.06, 0.4, 0.12), (0, 0.32, -0.96), "Sole", 0.02, 1)
+    heel = rbox("heel", (1.08, 0.4, 0.12), (0, 0.36, -0.96), "Sole", 0.02, 1)
     parts = [j, cuff, seam, boot, toe, sole, heel]
     for k in range(4):
         parts.append(rbox("lace%d" % k, (0.36, 0.02, 0.035), (0, -0.535, -0.56 - k * 0.09), "Lace", 0.0, 0, rot=(0, math.radians(14 if k % 2 else -14), 0)))
@@ -144,9 +149,9 @@ def bake_atlas(objs, size=2048):
     for o in objs: o.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]
     bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.uv.smart_project(angle_limit=math.radians(55), island_margin=0.003); bpy.ops.uv.pack_islands(margin=0.003)
+    bpy.ops.uv.smart_project(angle_limit=math.radians(55), island_margin=0.006); bpy.ops.uv.pack_islands(margin=0.006)
     bpy.ops.object.mode_set(mode="OBJECT")
-    sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.samples = 64; sc.render.bake.margin = 8
+    sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.samples = 64; sc.render.bake.margin = 4
     def target(im):
         for m in MATS.values():
             nt = m.node_tree; t = nt.nodes.get("BakeT") or nt.nodes.new("ShaderNodeTexImage"); t.name = "BakeT"; t.image = im; nt.nodes.active = t
