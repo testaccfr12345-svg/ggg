@@ -841,7 +841,7 @@ local function notify(str, kind)
 	noteText, noteUntil = str, os.clock() + 2.6
 	note.Text = str
 	noteIcon.Visible = kind == "x"
-	gNote.items[noteStroke].Transparency = kind == "x" and 0.934 or 0.4
+	gNote.items[noteStroke].Transparency = kind == "x" and 0.94 or 0.4
 	noteRow.Visible = true
 	noteRow.Position = UDim2.new(0.5, 0, 0, -10)
 	fadeTo(gNote, 0, 0)

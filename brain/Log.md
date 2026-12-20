@@ -319,3 +319,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-20 - Horizon - Error toasts = our notification + lobby X; jump 5 stamina; instant crafting tab switch.
 - 2026-12-20 - Horizon - X notification outline -94%.
 - 2026-12-20 - Horizon - X notification outline +5% (0.934).
+- 2026-12-20 - Horizon - X outline 10%; fish got away uses X notification too.
