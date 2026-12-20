@@ -251,3 +251,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-20 - The Hit - Uzi one-hand hold straight forward (user ref). Saved.
 - 2026-12-20 - The Hit - Uzi hold faces straight away, bigger, forearm visible. Saved.
 - 2026-12-20 - The Hit - Uzi straight v2 sent.
+- 2026-12-20 user rushed (HURRY). Uzi straight v2 already saved + in Play.
