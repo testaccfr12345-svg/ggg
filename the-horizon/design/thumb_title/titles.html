@@ -3,7 +3,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Cinzel:wght@500;700&family=Oswald:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IM+Fell+English+SC&family=Pirata+One&family=Bebas+Neue&display=block" rel="stylesheet">
 <style>
 html,body{margin:0;padding:0;background:#000}
-.t{position:relative;width:1920px;height:1080px;background:url(base.png) center/cover;overflow:hidden;display:none}
+.t{position:relative;width:1920px;height:1080px;background:var(--bg) center/cover;overflow:hidden;display:none}
+body.left .c{text-align:left;left:80px;right:auto;transform:scale(.7);transform-origin:0 0}
+body.left .top{height:100%;background:linear-gradient(100deg,rgba(0,0,0,.5),rgba(0,0,0,0) 55%)}
+body.strong .top{height:470px;background:linear-gradient(rgba(0,20,40,.62),rgba(0,20,40,0))}
 .t.on{display:block}
 .top{position:absolute;left:0;right:0;top:0;height:430px;background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,0))}
 .c{position:absolute;left:0;right:0;text-align:center;color:#EDE8DC}
@@ -71,7 +74,9 @@ html,body{margin:0;padding:0;background:#000}
 </div>
 
 <script>
-const id=new URLSearchParams(location.search).get('d')||'d1';
+const q=new URLSearchParams(location.search);const id=q.get('d')||'d1';
+const bg=q.get('bg')||'base';document.documentElement.style.setProperty('--bg','url('+bg+'.png)');
+if(q.get('m'))document.body.classList.add(q.get('m'));
 document.getElementById(id).classList.add('on');
 </script>
 </body></html>
