@@ -311,3 +311,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-20 - Horizon - Double tap rules (inv->hotbar 1st empty, hotbar->inv, chest both ways); inventory test set up in Rustudio.
 - 2026-12-20 - Horizon - Use Base.rbxl as the latest source (nametag_v2 dump is older); test place redone.
 - 2026-12-20 - Horizon - Craft progress behind UI + soft shadow instead of outline; test chests added.
+- 2026-12-20 - Horizon - No pop on craft amount; waiting for user's newest UI file; MC touch features researched.

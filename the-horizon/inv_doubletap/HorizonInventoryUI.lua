@@ -1609,8 +1609,7 @@ local function finishProgress(job)
 end
 
 local function popAmount()
-	amountScale.Scale = 1.25
-	tween(amountScale, 0.18, { Scale = 1 }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+	amountScale.Scale = 1
 end
 
 local function flashItem(id)
