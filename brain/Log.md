@@ -250,3 +250,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-20 - The Hit - Uzi: straight-forward hold like ref pic; nose-up rejected.
 - 2026-12-20 - The Hit - Uzi one-hand hold straight forward (user ref). Saved.
 - 2026-12-20 - The Hit - Uzi hold faces straight away, bigger, forearm visible. Saved.
+- 2026-12-20 - The Hit - Uzi straight v2 sent.
