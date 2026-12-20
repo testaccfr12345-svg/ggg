@@ -532,7 +532,7 @@ new("UIListLayout", { Parent = noteRow, FillDirection = Enum.FillDirection.Horiz
 local noteIcon = icon(noteRow, "rbxassetid://93698556793330", 40, WHITE, { Name = "Icon", LayoutOrder = 1, Visible = false, ZIndex = 20 })
 task.spawn(pcall, ContentProvider.PreloadAsync, ContentProvider, { noteIcon })
 local note = text(noteRow, "", 45, { Name = "Notification", Size = UDim2.fromOffset(0, 37.4), AutomaticSize = Enum.AutomaticSize.X, TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = WHITE, LayoutOrder = 2, ZIndex = 20 })
-new("UIStroke", { Parent = note, Color = BLACK, Thickness = 1.5, Transparency = 0.4 })
+local noteStroke = new("UIStroke", { Parent = note, Color = BLACK, Thickness = 1.5, Transparency = 0.4 })
 building = nil
 
 local hudGui = Instance.new("ScreenGui")
@@ -841,6 +841,7 @@ local function notify(str, kind)
 	noteText, noteUntil = str, os.clock() + 2.6
 	note.Text = str
 	noteIcon.Visible = kind == "x"
+	gNote.items[noteStroke].Transparency = kind == "x" and 0.964 or 0.4
 	noteRow.Visible = true
 	noteRow.Position = UDim2.new(0.5, 0, 0, -10)
 	fadeTo(gNote, 0, 0)

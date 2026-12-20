@@ -317,3 +317,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-20 - Horizon - Old vs live UI diff summarized; flagged double name tags, PlayerFinder no admin check.
 - 2026-12-20 - Horizon - Item tip removed on PC too; jump keeps sprint, only crouch cancels; answer only what's asked.
 - 2026-12-20 - Horizon - Error toasts = our notification + lobby X; jump 5 stamina; instant crafting tab switch.
+- 2026-12-20 - Horizon - X notification outline -94%.
