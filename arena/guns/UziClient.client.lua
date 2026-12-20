@@ -385,17 +385,17 @@ local RL = { magOut = 0.360, drop = 0.740, newMag = 0.950, magIn = 1.400, refill
 -- mag out: straight down and off the bottom of the screen; the new mag comes up from below
 local HAND_T = {
 	{ 0, PARK },
-	{ 0.2, GRAB + DN * 0.14 + LFT * 0.06 + BACK * 0.03 },
-	{ 0.3, GRAB },
-	{ 0.36, GRAB + DN * 0.012 },
-	{ 0.62, GRAB + DN * 0.36 },
-	{ 0.86, GRAB + DN * 1.25 + BACK * 0.05 },
-	{ 1.02, GRAB + DN * 1.3 + BACK * 0.05 },
-	{ 1.2, GRAB + DN * 0.6 },
-	{ 1.28, GRAB + DN * 0.36 },
-	{ 1.41, GRAB + DN * 0.015 },
-	{ 1.46, GRAB - DN * 0.004 },
-	{ 1.53, GRAB + DN * 0.08 + LFT * 0.02 },
+	{ 0.2, Vector3.new(-0.031, -0.508, 0.061) },
+	{ 0.3, Vector3.new(0.026, -0.369, 0.023) },
+	{ 0.36, Vector3.new(0.026, -0.381, 0.024) },
+	{ 0.62, Vector3.new(0.034, -0.728, 0.043) },
+	{ 0.86, Vector3.new(0.053, -1.614, 0.140) },
+	{ 1.02, Vector3.new(0.054, -1.664, 0.143) },
+	{ 1.2, Vector3.new(0.039, -0.968, 0.055) },
+	{ 1.28, Vector3.new(0.034, -0.728, 0.043) },
+	{ 1.41, Vector3.new(0.026, -0.384, 0.024) },
+	{ 1.46, Vector3.new(0.026, -0.365, 0.023) },
+	{ 1.53, Vector3.new(0.007, -0.449, 0.028) },
 	{ 1.95, PARK },
 }
 local POSE_W = { { 0, 0 }, { 0.26, 1 }, { 1.5, 1 }, { 1.95, 0 } }
