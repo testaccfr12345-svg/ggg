@@ -94,7 +94,7 @@ DEFS.MiniUzi = {
 		local function field(f, scale)
 			return vec(function() return T[f] end, function(v) T[f] = v end, scale)
 		end
-		local UP, UA = 5, 0.2 -- steps: S/M/L = 0.02/0.1/0.2 studs and 0.5/2.5/5 degrees
+		local UP, UA = 20, 0.2 -- steps: S/M/L = 0.005/0.025/0.05 studs and 0.5/2.5/5 degrees
 		return {
 			title = "MINI UZI",
 			tabs = {
