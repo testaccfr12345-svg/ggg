@@ -53,8 +53,8 @@ for i, p in enumerate(pts): d.ellipse((p[0] - 2.2 * S, p[1] - 2.2 * S, p[0] + 2.
 mx, my = cx, fy + 44 * S; d.ellipse((mx - 7 * S, my - 7 * S, mx + 7 * S, my + 7 * S), fill=GOLD, outline=GOLD2, width=S)
 d.rectangle((fx + 76 * S, fy + 50 * S, fx + 104 * S, fy + 76 * S), outline=(40, 40, 46), width=2 * S)   # pocket
 # shirt hem / bottom edge shadow on all torso faces
-for b in ("front", "back", "left", "right"):
-    x, y, x1, y1 = R(T[b]); d.rectangle((x, y1 - 6 * S, x1, y1), fill=(10, 10, 12))
+for b in ("front", "back", "left", "right"):   # shirt tucked in: the belt + gold buckle of the pants show below it
+    x, y, x1, y1 = R(T[b]); d.rectangle((x, y1 - 24 * S, x1, y1), fill=(0, 0, 0, 0)); d.rectangle((x, y1 - 30 * S, x1, y1 - 24 * S), fill=(10, 10, 12))
 # short sleeves: shirt on the top half of each arm, cuff, then transparent (skin shows) below
 for A in (RA, LA):
     for k in ("front", "back", "l", "r"):

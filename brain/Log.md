@@ -294,3 +294,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-20 - The Hit - Keep USP shot sound. AKM/USP tuner moment keys in screen axes. Next NPCs.
 - 2026-12-20 - The Hit - NPC look: R6 + my shirt/pants + Roblox hair/faces, no armor.
 - 2026-12-20 - The Hit - Soldier clothes made + uploaded; build waits for relay.
+- 2026-12-20 - The Hit - Soldier shown in Blender (R6 + clothes + Roblox hair/face).
