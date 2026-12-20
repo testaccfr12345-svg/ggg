@@ -291,3 +291,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-20 - The Hit - New Blender casings for every gun (45/9mm/357/762/12ga). Deagle sounds rejected.
 - 2026-12-20 - The Hit - Deagle shot options round 2 sent.
 - 2026-12-20 - The Hit - Deagle shot = A (#876006).
+- 2026-12-20 - The Hit - Keep USP shot sound. AKM/USP tuner moment keys in screen axes. Next NPCs.

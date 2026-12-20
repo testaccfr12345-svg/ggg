@@ -57,8 +57,15 @@ local function nowOf(T)
 	end
 	return T.freeze
 end
-local function moment(T, track, len, scale)
-	return vec(function() return T.offAt(track, T.freeze or T.t or 0, len()) end, function(v) autoKey(track, nowOf(T), v) end, scale)
+-- screen = true: the keys live in the gun's own axes, but X/Y/Z on the panel are the screen (right / up / in-out)
+local function moment(T, track, len, scale, screen)
+	return vec(function()
+		local v = T.offAt(track, T.freeze or T.t or 0, len())
+		return (screen and T.gunRot) and T.gunRot * v or v
+	end, function(v)
+		local t = nowOf(T)
+		autoKey(track, t, (screen and T.gunRot) and T.gunRot:Inverse() * v or v)
+	end, scale)
 end
 local FINE, TURN = 50, 0.2 -- S/M/L = 0.002/0.01/0.02 studs, 0.5/2.5/5 degrees
 
@@ -207,10 +214,10 @@ DEFS.AKM = {
 			title = "AKM",
 			tabs = {
 				{ name = "HOLD", steps = { { name = "GUN ON SCREEN", MOVE = field("hpos", FINE), TURN = field("hrot", TURN) } } },
-				{ name = "RLD GUN", steps = { { name = "GUN AT THIS MOMENT", MOVE = moment(T, T.trk.gun, len, FINE), TURN = moment(T, T.trk.gunR, len, TURN) } } },
-				{ name = "L HAND", steps = { { name = "L HAND AT THIS MOMENT", MOVE = moment(T, T.trk.hand, len, FINE) } } },
-				{ name = "MAG", steps = { { name = "MAG AT THIS MOMENT", MOVE = moment(T, T.trk.mag, len, FINE) } } },
-				{ name = "R HAND", steps = { { name = "R HAND AT THIS MOMENT", MOVE = moment(T, T.trk.rhand, len, FINE) } } },
+				{ name = "RLD GUN", steps = { { name = "GUN AT THIS MOMENT", MOVE = moment(T, T.trk.gun, len, 10), TURN = moment(T, T.trk.gunR, len, TURN) } } },
+				{ name = "L HAND", steps = { { name = "L HAND AT THIS MOMENT", MOVE = moment(T, T.trk.hand, len, 10, true) } } },
+				{ name = "MAG", steps = { { name = "MAG AT THIS MOMENT", MOVE = moment(T, T.trk.mag, len, 10, true) } } },
+				{ name = "R HAND", steps = { { name = "R HAND AT THIS MOMENT", MOVE = moment(T, T.trk.rhand, len, 10, true) } } },
 				{ name = "TIMING", steps = timing },
 			},
 			reload = function() T.start() end,
@@ -259,14 +266,18 @@ DEFS.USP = {
 		local function bothField(key, scale)
 			return vec(function() return A[key] end, function(v) A[key] = v E[key] = v end, scale)
 		end
-		local function pmoment(track, scale)
-			return vec(function() return T.sample(A[track], T.freeze or T.t or 0, Vector3.zero) end, function(v)
+		local function pmoment(track, scale, screen)
+			return vec(function()
+				local v = T.sample(A[track], T.freeze or T.t or 0, Vector3.zero)
+				return (screen and T.gunRot) and T.gunRot * v or v
+			end, function(v)
 				local t = nowOf(T)
+				if screen and T.gunRot then v = T.gunRot:Inverse() * v end
 				autoKey(A[track], t, v, "smooth")
 				autoKey(E[track], t, v, "smooth")
 			end, scale)
 		end
-		local gun = { { name = "GUN AT THIS MOMENT", MOVE = pmoment("gpos", FINE), TURN = pmoment("ori", TURN) } }
+		local gun = { { name = "GUN AT THIS MOMENT", MOVE = pmoment("gpos", 10), TURN = pmoment("ori", TURN) } }
 		for k = 1, #A.gpos do
 			gun[k + 1] = {
 				name = "KEY " .. k,
@@ -276,7 +287,7 @@ DEFS.USP = {
 				TIME = rows({ { "MOVE TIME", function() return A.gpos[k][1] end, bothTime("gpos", k), TIME }, A.ori[k] and { "TURN TIME", function() return A.ori[k][1] end, bothTime("ori", k), TIME } or nil }),
 			}
 		end
-		local mag = { { name = "MAG AT THIS MOMENT", MOVE = pmoment("magOff", FINE) } }
+		local mag = { { name = "MAG AT THIS MOMENT", MOVE = pmoment("magOff", 10, true) } }
 		for k = 1, #A.magOff do
 			table.insert(mag, {
 				name = "MAG POS " .. k,

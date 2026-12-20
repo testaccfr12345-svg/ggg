@@ -809,6 +809,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	local target = CFrame.new(TUNE.hpos) * PIVOT * degCF(TUNE.hrot) * PIVOT:Inverse() * TILT * (RW or HOLD)
 	S.wsm = S.wsm and S.wsm:Lerp(target, 1 - math.exp(-dt * 22)) or target
 	local W = S.wsm
+	TUNE.gunRot = (W * motors.Gun.C0).Rotation -- TEMP tuner: lets it edit reload keys in screen axes
 	if boltT then
 		RA, raw = armTo(boltHand(boltT), W), boltWeight(boltT)
 	end

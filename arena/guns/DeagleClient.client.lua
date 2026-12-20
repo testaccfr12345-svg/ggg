@@ -880,6 +880,7 @@ RunService:BindToRenderStep("DeagleView", Enum.RenderPriority.Camera.Value + 1, 
 		local gr = ra.GunOnlyRot * gw
 		gunCF = (gunCF + handCF:VectorToWorldSpace(ra.GunOnlyPos * gw)) * CFrame.fromOrientation(math.rad(gr.X), math.rad(gr.Y), math.rad(gr.Z))
 	end
+	TUNE.gunRot = cam:ToObjectSpace(gunCF).Rotation -- TEMP tuner: lets it edit reload keys in screen axes
 
 	local now = os.clock()
 	local back
