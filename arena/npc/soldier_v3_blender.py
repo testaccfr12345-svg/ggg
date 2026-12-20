@@ -95,8 +95,8 @@ def torso_clothes():
         parts.append(cyl("btn%d" % k, 0.035, 0.03, (0, -0.58, 0.28 - k * 0.2), "Button", rot=(math.radians(90), 0, 0), verts=12))
     pocket = rbox("pocket", (0.4, 0.04, 0.4), (0.62, -0.565, 0.3), "Silk", 0.01, 1); parts.append(pocket)
     for k, (dx, h) in enumerate(((-0.06, 0.2), (0.05, 0.15))):
-        parts.append(cyl("cig%d" % k, 0.024, h, (0.62 + dx, -0.57, 0.5 + h / 2 - 0.08), "Paper", verts=12))
-        parts.append(cyl("cigf%d" % k, 0.025, 0.055, (0.62 + dx, -0.57, 0.5 + h - 0.08 - 0.0275), "Filter", verts=12))
+        parts.append(cyl("cig%d" % k, 0.02, h, (0.62 + dx, -0.56, 0.5 + h / 2 - 0.08), "Paper", verts=12))
+        parts.append(cyl("cigf%d" % k, 0.021, 0.055, (0.62 + dx, -0.56, 0.5 + h - 0.08 - 0.0275), "Filter", verts=12))
     # jeans waist + belt + big gold buckle
     jt = rbox("jeanstop", (2.07, 1.09, 0.42), (0, 0, -0.79), "Denim", 0.04, 2); parts.append(jt)
     belt = rbox("belt", (2.1, 1.12, 0.16), (0, 0, -0.66), "Belt", 0.02, 1); parts.append(belt)
@@ -121,7 +121,8 @@ def leg(side):
     seam = rbox("seam", (0.02, 0.02, 1.4), (s * 0.535, 0, 0.25), "Stitch", 0.0, 0)
     boot = rbox("boot", (1.1, 1.12, 0.58), (0, -0.01, -0.765), "Leather", 0.1, 3)
     toe = rbox("toe", (1.0, 0.5, 0.34), (0, -0.48, -0.85), "Leather", 0.14, 3)
-    parts = [j, cuff, seam, boot, toe]
+    insole = rbox("insole", (1.06, 1.08, 0.1), (0, -0.01, -1.0), "Sole", 0.02, 1)
+    parts = [j, cuff, seam, boot, toe, insole]
     for k in range(4):
         parts.append(rbox("lace%d" % k, (0.36, 0.02, 0.035), (0, -0.535, -0.56 - k * 0.09), "Lace", 0.0, 0, rot=(0, math.radians(14 if k % 2 else -14), 0)))
     return join("C_" + ("Left" if side == "L" else "Right") + "Leg", parts)
