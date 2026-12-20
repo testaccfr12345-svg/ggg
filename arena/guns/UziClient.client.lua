@@ -381,7 +381,7 @@ local SUP = handle:WaitForChild("Support").Position
 -- one-handed hold: the left hand waits off screen (bottom left) and only comes in for the mag swap
 local PARK = SUP + DN * 1.4 + LFT * 0.9 + BACK * 0.4
 
-local RL = { magOut = 0.36, drop = 0.74, newMag = 0.95, magIn = 1.4, refill = 1.43, slap = 1.46, done = 1.95 }
+local RL = { magOut = 0.360, drop = 0.740, newMag = 0.950, magIn = 1.400, refill = 1.430, slap = 1.460, done = 1.950 }
 local HAND_T = {
 	{ 0, PARK },
 	{ 0.2, Vector3.new(-0.031, -0.508, 0.061) },
@@ -440,7 +440,7 @@ local function chase(sp, target, w, z, dt)
 	end
 end
 S.ugp, S.ugo = { p = Vector3.zero, v = Vector3.zero }, { p = Vector3.zero, v = Vector3.zero }
-local MAG_OFF, MAG_ROT = Vector3.new(0, 0, 0), Vector3.new(0, 0, 0) -- mag in the left hand: extra offset (handle space) + turn (degrees)
+local MAG_OFF, MAG_ROT = Vector3.new(0.060, -0.000, -0.008), Vector3.new(0.000, 0.000, 0.000) -- mag in the left hand: extra offset (handle space) + turn (degrees)
 local RL_SPEED = 1
 local function magOffset(t, hand)
 	-- mag CFrame in handle space while it is in the left hand; nil = seated in the grip

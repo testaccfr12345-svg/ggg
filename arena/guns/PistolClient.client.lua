@@ -428,6 +428,14 @@ local function reload()
 		S.reloading = false
 	end)
 end
+-- TEMP tuner hooks (GunTuner): hold offset + live access to the View and the reload keys. Remove with the GunTuner before release.
+local TUNE = { hpos = Vector3.new(0, 0, 0), hrot = Vector3.new(0, 0, 0) }
+TUNE.V, TUNE.anims = V, G.Anims
+TUNE.start = function()
+	if S.ammo >= G.MagSize then S.ammo = G.MagSize - 1 end
+	reload()
+end
+_G.PistolTune = TUNE
 
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Exclude
@@ -755,8 +763,8 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 	local kickNow = S.vk.p
 	local kickLast = S.vkApplied or Vector3.zero
 	S.vkApplied = kickNow
-	camera.CFrame *= CFrame.Angles(math.rad(kickNow.X - kickLast.X), math.rad(kickNow.Y - kickLast.Y), 0)
-	local cam = camera.CFrame
+	if not TUNE.viewCF then camera.CFrame *= CFrame.Angles(math.rad(kickNow.X - kickLast.X), math.rad(kickNow.Y - kickLast.Y), 0) end
+	local cam = TUNE.viewCF or camera.CFrame
 	S.t += dt
 
 	local vel = root.AssemblyLinearVelocity
@@ -783,6 +791,8 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 	local animPos, animRot, left, magOut, magOff, magShow, away, rik, gTarget, oTarget, pTarget = Vector3.zero, Vector3.zero, 0, 0, Vector3.zero, 1, 0, 0, Vector3.zero, Vector3.zero, 0
 	if S.anim then
 		S.animT += dt
+		if TUNE.freeze then S.animT = TUNE.freeze end
+		TUNE.t = S.animT
 		local a, t = S.anim, S.animT
 		animPos = sample(a.pos, t, Vector3.zero)
 		animRot = sample(a.rot, t, Vector3.zero)
@@ -818,7 +828,7 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 	local pe1, pe2 = rc.Position + rc.UpVector * (LEN / 2), rc.Position - rc.UpVector * (LEN / 2)
 	local pivot = pe1.Magnitude < pe2.Magnitude and pe1 or pe2
 	animPos += S.gp.p
-	local hip = V.HipCF or CFrame.new(V.Hip.Pos) * rad(V.Hip.Rot)
+	local hip = CFrame.new(TUNE.hpos) * (V.HipCF or CFrame.new(V.Hip.Pos) * rad(V.Hip.Rot)) * rad(TUNE.hrot)
 	local spr = CFrame.new(V.Sprint.Pos) * rad(V.Sprint.Rot)
 	local base = hip:Lerp(spr, S.run)
 	local breathe = math.sin(S.t * 1.7) * 0.008

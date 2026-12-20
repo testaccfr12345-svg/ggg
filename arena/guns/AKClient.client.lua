@@ -614,6 +614,22 @@ local BOLT_P = handle:FindFirstChild("Bolt") and handle.Bolt.Position or Vector3
 local RACK_PIV = CFrame.new(0, 0.05, -0.5)
 local RACK = CFrame.new(-0.08, 0.05, 0.02) * motors.Gun.C0 * RACK_PIV * CFrame.Angles(math.rad(10), math.rad(4), math.rad(-32)) * RACK_PIV:Inverse() * motors.Gun.C0:Inverse()
 local BOLT = { T = 0.8, pull = 0.24, release = 0.355, slam = 0.445 }
+-- TEMP tuner hooks (GunTuner): live hold + offsets on top of the baked reload. Remove with the GunTuner before release.
+local TUNE = {
+	hpos = Vector3.new(0, 0, 0), hrot = Vector3.new(0, 0, 0), -- whole gun on screen
+	gpos = Vector3.new(0, 0, 0), grot = Vector3.new(0, 0, 0), -- gun during the reload
+	lpos = Vector3.new(0, 0, 0), mpos = Vector3.new(0, 0, 0), rpos = Vector3.new(0, 0, 0), -- left hand / mag / right hand during the reload
+	speed = 1,
+}
+TUNE.rl, TUNE.bolt = RELOAD, BOLT
+TUNE.start = function()
+	if S.ammo >= CFG.Mag then S.ammo = CFG.Mag - 1 end
+	reload()
+end
+_G.AKTune = TUNE
+local function degCF(v)
+	return CFrame.fromOrientation(math.rad(v.X), math.rad(v.Y), math.rad(v.Z))
+end
 local BOLT_KEYS = {
 	{ 0, REST_HAND },
 	{ 0.2, BOLT_P + Vector3.new(-0.12, -0.2, -0.02) },
@@ -673,7 +689,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	if vm.Parent ~= camera then
 		vm.Parent = camera
 	end
-	camera.CFrame = camera.CFrame * S.shake:Inverse()
+	if not TUNE.viewCF then camera.CFrame = camera.CFrame * S.shake:Inverse() end
 	local now = os.clock()
 	S.bloom = math.max(0, S.bloom - CFG.SpreadRecover * dt)
 	if S.lastLook then
@@ -722,7 +738,13 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	local RW, RA, RM, raw, rmw, RR
 	local boltT
 	if S.reloading then
-		local t = now - S.reloadStart
+		local t = (now - S.reloadStart) * TUNE.speed
+		if TUNE.freeze then
+			t = TUNE.freeze
+			S.reloadStart = now - t / TUNE.speed
+		end
+		TUNE.t = t
+		RELOAD.markers[1].t, RELOAD.markers[2].t, RELOAD.markers[3].t = RELOAD.magOut, RELOAD.magIn, RELOAD.refill
 		for i, m in ipairs(RELOAD.markers) do
 			if t >= m.t and not S.played[i] then
 				S.played[i] = true
@@ -767,9 +789,13 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 			refreshAmmo()
 		else
 			RW, RA, RM, raw, rmw, RR = reloadRow(t)
+			local w = math.clamp(math.min(t, RELOAD.length - t) / 0.25, 0, 1)
+			w = w * w * (3 - 2 * w)
+			RW = RW * CFrame.new(TUNE.gpos * w) * motors.Gun.C0 * degCF(TUNE.grot * w) * motors.Gun.C0:Inverse()
+			RA, RM, RR = RA + TUNE.lpos * w, RM + TUNE.mpos * w, RR + TUNE.rpos * w
 		end
 	end
-	local target = TILT * (RW or HOLD)
+	local target = CFrame.new(TUNE.hpos) * PIVOT * degCF(TUNE.hrot) * PIVOT:Inverse() * TILT * (RW or HOLD)
 	S.wsm = S.wsm and S.wsm:Lerp(target, 1 - math.exp(-dt * 22)) or target
 	local W = S.wsm
 	if boltT then
@@ -791,7 +817,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 		end
 		W = W * CFrame.new(tp) * PIVOT * CFrame.Angles(math.rad(tr.X), math.rad(tr.Y), math.rad(tr.Z)) * PIVOT:Inverse()
 	end
-	root.CFrame = camera.CFrame * CFrame.new(OUT_POS * drawA) * bob * W * PIVOT * drawRot(drawA) * CFrame.Angles(S.sw.p.X, S.sw.p.Y, 0) * CFrame.Angles(S.rr.p.X, S.rr.p.Y, S.rr.p.Z) * PIVOT:Inverse() * CFrame.new(S.rp.p)
+	root.CFrame = (TUNE.viewCF or camera.CFrame) * CFrame.new(OUT_POS * drawA) * bob * W * PIVOT * drawRot(drawA) * CFrame.Angles(S.sw.p.X, S.sw.p.Y, 0) * CFrame.Angles(S.rr.p.X, S.rr.p.Y, S.rr.p.Z) * PIVOT:Inverse() * CFrame.new(S.rp.p)
 	for _, m in pairs(motors) do
 		m.Transform = REST
 	end
@@ -800,9 +826,11 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	if RM then motors.Mag.Transform = REST:Lerp(MC0_INV * RM, rmw) end
 	local vkNow, vkLast = S.vk.p, S.vkApplied or Vector3.zero
 	S.vkApplied = vkNow
-	camera.CFrame *= CFrame.Angles(math.rad(vkNow.X - vkLast.X), math.rad(vkNow.Y - vkLast.Y), 0)
 	S.shake = CFrame.Angles(S.cam.p.X, S.cam.p.Y, 0)
-	camera.CFrame = camera.CFrame * S.shake
+	if not TUNE.viewCF then
+		camera.CFrame *= CFrame.Angles(math.rad(vkNow.X - vkLast.X), math.rad(vkNow.Y - vkLast.Y), 0)
+		camera.CFrame = camera.CFrame * S.shake
+	end
 end)
 
 local function equip(on)

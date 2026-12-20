@@ -20,6 +20,27 @@ end
 local function rows(list)
 	return { kind = "rows", rows = list }
 end
+-- the panel shows 3 rows: split a long list into steps of 3
+local function chunk(name, list)
+	local out = {}
+	for i = 1, #list, 3 do
+		local part = {}
+		for j = i, math.min(i + 2, #list) do table.insert(part, list[j]) end
+		table.insert(out, { name = name .. (#list > 3 and (" " .. math.ceil(i / 3)) or ""), TIME = rows(part) })
+	end
+	return out
+end
+local function tfield(tbl, key, scale)
+	return vec(function() return tbl[key] end, function(v) tbl[key] = v end, scale)
+end
+local function keyTime(track, k)
+	return function(v)
+		local lo = track[k - 1] and track[k - 1][1] + 0.02 or 0
+		local hi = track[k + 1] and track[k + 1][1] - 0.02 or 99
+		track[k][1] = math.clamp(v, lo, hi)
+	end
+end
+local FINE, TURN = 50, 0.2 -- S/M/L = 0.002/0.01/0.02 studs, 0.5/2.5/5 degrees
 
 local DEFS = {}
 DEFS.R870 = {
@@ -119,9 +140,11 @@ DEFS.MiniUzi = {
 				{ name = "L HAND", steps = hand },
 				{ name = "RLD GUN", steps = { { name = "GUN DURING RELOAD", MOVE = field("magP", UP), TURN = field("magR", UA) } } },
 				{ name = "MAG", steps = { { name = "MAG IN LEFT HAND", MOVE = field("magOff", UP), TURN = field("magRot", UA) } } },
-				{ name = "TIMING", steps = { { name = "SOUNDS / EVENTS", TIME = rows({
-					ev("MAG OUT", "magOut"), ev("MAG DROPS", "drop"), ev("NEW MAG", "newMag"), ev("MAG IN", "magIn"), ev("SLAP", "slap"), ev("DONE", "done"),
-				}) }, { name = "SPEED", TIME = rows({ { "SPEED", function() return T.speed end, function(v) T.speed = math.max(0.1, v) end, 10 } }) } } },
+				{ name = "TIMING", steps = (function()
+					local st = chunk("EVENTS", { ev("MAG OUT", "magOut"), ev("MAG DROPS", "drop"), ev("NEW MAG", "newMag"), ev("MAG IN", "magIn"), ev("SLAP", "slap"), ev("DONE", "done") })
+					table.insert(st, { name = "SPEED", TIME = rows({ { "SPEED", function() return T.speed end, function(v) T.speed = math.max(0.1, v) end, 10 } }) })
+					return st
+				end)() },
 			},
 			reload = function() T.start() end,
 			getT = function() return T.freeze or T.t or 0 end,
@@ -149,13 +172,155 @@ DEFS.MiniUzi = {
 	end,
 }
 
+DEFS.AKM = {
+	tool = "AKM",
+	ready = function() return _G.AKTune end,
+	build = function(T)
+		local function field(f, scale) return tfield(T, f, scale) end
+		local function num(tbl, label, f) return { label, function() return tbl[f] end, function(v) tbl[f] = math.max(0, v) end, TIME } end
+		local timing = chunk("EVENTS", { num(T.rl, "MAG OUT", "magOut"), num(T.rl, "MAG IN", "magIn"), num(T.rl, "REFILL", "refill") })
+		for _, st in ipairs(chunk("EMPTY BOLT", { num(T.bolt, "PULL", "pull"), num(T.bolt, "RELEASE", "release"), num(T.bolt, "SLAM", "slam") })) do table.insert(timing, st) end
+		table.insert(timing, { name = "SPEED", TIME = rows({ { "SPEED", function() return T.speed end, function(v) T.speed = math.max(0.1, v) end, 10 } }) })
+		return {
+			title = "AKM",
+			tabs = {
+				{ name = "HOLD", steps = { { name = "GUN ON SCREEN", MOVE = field("hpos", FINE), TURN = field("hrot", TURN) } } },
+				{ name = "RLD GUN", steps = { { name = "GUN DURING RELOAD", MOVE = field("gpos", FINE), TURN = field("grot", TURN) } } },
+				{ name = "L HAND", steps = { { name = "LEFT HAND DURING RELOAD", MOVE = field("lpos", FINE) } } },
+				{ name = "MAG", steps = { { name = "MAG DURING RELOAD", MOVE = field("mpos", FINE) } } },
+				{ name = "R HAND", steps = { { name = "RIGHT HAND DURING RELOAD", MOVE = field("rpos", FINE) } } },
+				{ name = "TIMING", steps = timing },
+			},
+			reload = function() T.start() end,
+			getT = function() return T.freeze or T.t or 0 end,
+			setT = function(t)
+				T.freeze = math.clamp(t, 0, T.rl.length - 0.01)
+				T.start()
+			end,
+			play = function() T.freeze = nil end,
+			paused = function() return T.freeze ~= nil end,
+			loopEnd = function() return T.rl.length end,
+			ticks = function() return { T.rl.magOut, T.rl.magIn, T.rl.refill } end,
+			look = function(cf) T.viewCF = cf end,
+			looking = function() return T.viewCF end,
+			dump = function()
+				local function v3(v) return { v.X, v.Y, v.Z } end
+				return { gun = "AKM", hpos = v3(T.hpos), hrot = v3(T.hrot), gpos = v3(T.gpos), grot = v3(T.grot), lpos = v3(T.lpos), mpos = v3(T.mpos), rpos = v3(T.rpos), speed = T.speed, magOut = T.rl.magOut, magIn = T.rl.magIn, refill = T.rl.refill, pull = T.bolt.pull, release = T.bolt.release, slam = T.bolt.slam }
+			end,
+		}
+	end,
+}
+
+DEFS.USP = {
+	tool = { "USP Compact", "USP Compact SD" },
+	ready = function() return _G.PistolTune end,
+	build = function(T)
+		local V, A, E = T.V, T.anims.ReloadTactical, T.anims.ReloadEmpty
+		-- both reloads share the same keys: every edit goes into both
+		local function both(track, k, slot)
+			return function() return A[track][k][slot] end, function(v)
+				A[track][k][slot] = v
+				if E[track][k] then E[track][k][slot] = v end
+			end
+		end
+		local function bothVec(track, k, scale)
+			local g, st = both(track, k, 2)
+			return vec(g, st, scale)
+		end
+		local function bothTime(track, k)
+			local set = keyTime(A[track], k)
+			return function(v)
+				set(v)
+				if E[track][k] then E[track][k][1] = A[track][k][1] end
+			end
+		end
+		local function bothField(key, scale)
+			return vec(function() return A[key] end, function(v) A[key] = v E[key] = v end, scale)
+		end
+		local gun = {}
+		for k = 1, #A.gpos do
+			gun[k] = {
+				name = "KEY " .. k,
+				at = function() return A.gpos[k][1] end,
+				MOVE = bothVec("gpos", k, FINE),
+				TURN = A.ori[k] and bothVec("ori", k, TURN) or nil,
+				TIME = rows({ { "MOVE TIME", function() return A.gpos[k][1] end, bothTime("gpos", k), TIME }, A.ori[k] and { "TURN TIME", function() return A.ori[k][1] end, bothTime("ori", k), TIME } or nil }),
+			}
+		end
+		local mag = {}
+		for k = 1, #A.magOff do
+			table.insert(mag, {
+				name = "MAG POS " .. k,
+				at = function() return A.magOff[k][1] end,
+				MOVE = bothVec("magOff", k, FINE),
+				TIME = rows({ { "AT TIME", function() return A.magOff[k][1] end, bothTime("magOff", k), TIME } }),
+			})
+		end
+		for k = 1, #A.magOut do
+			local g, st = both("magOut", k, 2)
+			table.insert(mag, {
+				name = "MAG SLIDE " .. k,
+				at = function() return A.magOut[k][1] end,
+				TIME = rows({ { "OUT", g, st, 100 }, { "AT TIME", function() return A.magOut[k][1] end, bothTime("magOut", k), TIME } }),
+			})
+		end
+		local evs = {}
+		for i, e in ipairs(A.events) do
+			table.insert(evs, { string.upper(e[2]):sub(1, 9), function() return A.events[i][1] end, function(v)
+				A.events[i][1] = math.max(0, v)
+				if E.events[i] then E.events[i][1] = A.events[i][1] end
+			end, TIME })
+		end
+		table.insert(evs, { "LENGTH", function() return A.Time end, function(v) A.Time = math.max(0.3, v) E.Time = A.Time end, TIME })
+		return {
+			title = "USP",
+			tabs = {
+				{ name = "HOLD", steps = { { name = "GUN ON SCREEN", MOVE = tfield(T, "hpos", FINE), TURN = tfield(T, "hrot", TURN) } } },
+				{ name = "R HAND", steps = { { name = "HAND ON GUN", MOVE = tfield(V, "RightHand", FINE) }, { name = "SHOULDER", MOVE = tfield(V, "RightShoulder", FINE) } } },
+				{ name = "L HAND", steps = { { name = "HAND ON GUN", MOVE = tfield(V, "LeftHand", FINE) }, { name = "SHOULDER", MOVE = tfield(V, "LeftShoulder", FINE) } } },
+				{ name = "RLD GUN", steps = gun },
+				{ name = "RLD ARMS", steps = {
+					{ name = "R HAND (RELOAD)", MOVE = tfield(V, "RightReloadHand", FINE) },
+					{ name = "R SHOULDER (RELOAD)", MOVE = tfield(V, "RightReloadShoulder", FINE) },
+					{ name = "L SHOULDER (RELOAD)", MOVE = tfield(V, "LeftReloadShoulder", FINE) },
+					{ name = "L HAND AWAY", MOVE = tfield(V, "LeftAway", FINE) },
+					{ name = "GUN ONLY", MOVE = bothField("GunOnlyPos", FINE), TURN = bothField("GunOnlyRot", TURN) },
+				} },
+				{ name = "MAG", steps = mag },
+				{ name = "TIMING", steps = chunk("EVENTS", evs) },
+			},
+			reload = function() T.start() end,
+			getT = function() return T.freeze or T.t or 0 end,
+			setT = function(t)
+				T.freeze = math.clamp(t, 0, A.Time - 0.01)
+				T.start()
+			end,
+			play = function() T.freeze = nil end,
+			paused = function() return T.freeze ~= nil end,
+			loopEnd = function() return A.Time end,
+			ticks = function()
+				local out = {}
+				for _, k in ipairs(A.gpos) do table.insert(out, k[1]) end
+				return out
+			end,
+			look = function(cf) T.viewCF = cf end,
+			looking = function() return T.viewCF end,
+			dump = function()
+				local function v3(v) return { v.X, v.Y, v.Z } end
+				return { gun = "USP", hpos = v3(T.hpos), hrot = v3(T.hrot) }
+			end,
+		}
+	end,
+}
+
 -- the panel follows the gun in your hand
 local function equippedDef()
 	local ch = player.Character
 	local tool = ch and ch:FindFirstChildOfClass("Tool")
 	if not tool then return nil end
 	for key, d in pairs(DEFS) do
-		if d.tool == tool.Name and d.ready() then return key, d end
+		local match = d.tool == tool.Name or (type(d.tool) == "table" and table.find(d.tool, tool.Name) ~= nil)
+		if match and d.ready() then return key, d end
 	end
 	return nil
 end
