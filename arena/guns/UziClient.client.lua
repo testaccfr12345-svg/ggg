@@ -29,7 +29,7 @@ local CFG = {
 	Spark = "rbxassetid://115254309039535",
 	Smoke = "rbxassetid://115713613702198",
 	-- TEMP: AK sounds pitched up until the user picks real Uzi recordings
-	Sounds = { Shot = { "rbxassetid://92548218332516", 1.1 }, Tail = { "rbxassetid://128307833126881", 0.12 }, MagOut = { "rbxassetid://79353004725229", 0.75 }, MagIn = { "rbxassetid://89348317732309", 0.85 } },
+	Sounds = { Shot = { "rbxassetid://92548218332516", 1.1 }, Tail = { "rbxassetid://128307833126881", 0.12 }, MagOut = { "rbxassetid://95331427148600", 0.8 }, MagIn = { "rbxassetid://105392527214989", 0.9 } },
 	ShotPitch = 1.3,
 }
 
