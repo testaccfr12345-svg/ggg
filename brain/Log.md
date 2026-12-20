@@ -285,3 +285,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-20 - The Hit - Uzi stock fully removed (parts + bracket edited in Blender).
 - 2026-12-20 - The Hit - Pistol mag insert lines up under the well first (no grip clipping).
 - 2026-12-20 - The Hit - Shotgun reload sounds D, synced to the pump/insert.
+- 2026-12-20 - The Hit - Shotgun rack R1-R4 + insert I1-I4 options sent.
