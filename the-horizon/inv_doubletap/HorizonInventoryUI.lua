@@ -1751,10 +1751,10 @@ local function setOpen(open)
 
 	if UserInputService.TouchEnabled then
 		if open then
-			touchControlsBefore = GuiService.TouchControlsEnabled
+			touchControlsBefore = { GuiService.TouchControlsEnabled, game:GetService("Players").LocalPlayer.Character }
 			GuiService.TouchControlsEnabled = false
 		elseif touchControlsBefore ~= nil then
-			GuiService.TouchControlsEnabled = touchControlsBefore
+			GuiService.TouchControlsEnabled = touchControlsBefore[1] or touchControlsBefore[2] ~= game:GetService("Players").LocalPlayer.Character
 			touchControlsBefore = nil
 		end
 	end
@@ -2823,7 +2823,7 @@ gui.Destroying:Connect(function()
 	stopProgressTweens()
 	blur:Destroy()
 	if touchControlsBefore ~= nil then
-		GuiService.TouchControlsEnabled = touchControlsBefore
+		GuiService.TouchControlsEnabled = touchControlsBefore[1] or touchControlsBefore[2] ~= game:GetService("Players").LocalPlayer.Character
 	end
 	freeze(false)
 end)
@@ -3273,6 +3273,49 @@ end)
 connect(localPlayer:GetAttributeChangedSignal("Sleeping"), function()
 	K.equip(true)
 end)
+K.awayTools = setmetatable({}, { __mode = "k" })
+function K.watchTools(holder)
+	if not holder then
+		return
+	end
+	holder.ChildRemoved:Connect(function(child)
+		if child:IsA("Tool") then
+			task.defer(function()
+				if not child.Parent then
+					K.awayTools[child] = true
+				end
+			end)
+		end
+	end)
+	if not holder:IsA("Backpack") then
+		return
+	end
+	holder.ChildAdded:Connect(function(child)
+		if not child:IsA("Tool") then
+			return
+		end
+		local back = K.awayTools[child]
+		K.awayTools[child] = nil
+		local entry = hb[selectedHotbar]
+		if not entry or not ITEMS[entry.id] then
+			return
+		end
+		local old = entry.t
+		local same = old == child or ITEMS[entry.id].Tool == child.Name
+		if same and (back or (old ~= child and not (old and old.Parent))) then
+			entry.t = child
+			K.equip(true)
+		end
+	end)
+end
+K.watchTools(localPlayer:FindFirstChildOfClass("Backpack"))
+K.watchTools(localPlayer.Character)
+connect(localPlayer.ChildAdded, function(child)
+	if child:IsA("Backpack") then
+		K.watchTools(child)
+	end
+end)
+connect(localPlayer.CharacterAdded, K.watchTools)
 remote:FireServer("ready")
 
 refreshSlots()
