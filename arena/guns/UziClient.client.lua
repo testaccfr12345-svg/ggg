@@ -381,31 +381,31 @@ local SUP = handle:WaitForChild("Support").Position
 -- one-handed hold: the left hand waits off screen (bottom left) and only comes in for the mag swap
 local PARK = SUP + DN * 1.4 + LFT * 0.9 + BACK * 0.4
 
-local RL = { magOut = 0.44, drop = 0.8, newMag = 1.05, magIn = 1.96, refill = 1.97, slap = 1.97, done = 2.6 }
+local RL = { magOut = 0.440, drop = 0.800, newMag = 1.050, magIn = 1.960, refill = 1.970, slap = 1.970, done = 2.600 }
 -- Real Uzi mag change (operation manual: tilt the gun right, LEFT THUMB presses the knurled catch on the heel of the grip,
 -- withdraw the mag, insert a full one and push it fully home until the catch clicks), timed like real hands:
 -- reach and ease in, thumb press, slow first pull (friction) then fast, drop, dwell at the pouch, rise in an arc,
 -- slow down and find the well, slide in, firm palm push, tug test, let go.
 local HAND_T = {
 	{ 0, PARK },
-	{ 0.18, GRAB + DN * 0.22 + LFT * 0.08 + BACK * 0.06 },
-	{ 0.3, GRAB + DN * 0.05 + LFT * 0.015 },
-	{ 0.36, GRAB },
-	{ 0.42, GRAB - DN * 0.006 },
-	{ 0.46, GRAB + DN * 0.01 },
-	{ 0.56, GRAB + DN * 0.12 },
-	{ 0.66, GRAB + DN * 0.36 },
-	{ 0.86, GRAB + DN * 1.15 + BACK * 0.15 },
-	{ 1.05, GRAB + DN * 1.32 + BACK * 0.18 },
-	{ 1.3, GRAB + DN * 1.22 + BACK * 0.12 },
-	{ 1.52, GRAB + DN * 0.62 + BACK * 0.04 },
-	{ 1.66, GRAB + DN * 0.44 + LFT * 0.012 },
-	{ 1.74, GRAB + DN * 0.37 },
-	{ 1.88, GRAB + DN * 0.12 },
-	{ 1.97, GRAB - DN * 0.006 },
-	{ 2.06, GRAB + DN * 0.02 },
-	{ 2.12, GRAB },
-	{ 2.22, GRAB + DN * 0.1 + LFT * 0.03 },
+	{ 0.18, Vector3.new(-0.050, -0.587, 0.095) },
+	{ 0.3, Vector3.new(0.012, -0.419, 0.026) },
+	{ 0.36, Vector3.new(0.026, -0.369, 0.023) },
+	{ 0.42, Vector3.new(0.026, -0.363, 0.023) },
+	{ 0.46, Vector3.new(0.026, -0.379, 0.024) },
+	{ 0.56, Vector3.new(0.028, -0.489, 0.030) },
+	{ 0.66, Vector3.new(0.034, -0.728, 0.043) },
+	{ 0.86, Vector3.new(0.051, -1.509, 0.234) },
+	{ 1.05, Vector3.new(0.054, -1.677, 0.273) },
+	{ 1.3, Vector3.new(0.052, -1.580, 0.208) },
+	{ 1.52, Vector3.new(0.039, -0.986, 0.096) },
+	{ 1.66, Vector3.new(0.023, -0.808, 0.047) },
+	{ 1.74, Vector3.new(0.034, -0.738, 0.043) },
+	{ 1.88, Vector3.new(0.028, -0.489, 0.030) },
+	{ 1.97, Vector3.new(0.026, -0.363, 0.023) },
+	{ 2.06, Vector3.new(0.026, -0.389, 0.025) },
+	{ 2.12, Vector3.new(0.026, -0.369, 0.023) },
+	{ 2.22, Vector3.new(-0.002, -0.469, 0.029) },
 	{ 2.6, PARK },
 }
 local POSE_W = { { 0, 0 }, { 0.3, 1 }, { 2.1, 1 }, { 2.6, 0 } }
