@@ -280,3 +280,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-20 - The Hit - User Uzi mag tuning applied + saved.
 - 2026-12-20 - The Hit - Uzi ejection from the real port + knob kick per shot.
 - 2026-12-20 - The Hit - Uzi sound options A-E + reload R1-R3 sent.
+- 2026-12-20 - The Hit - Uzi smoke reduced (5+ shots, 0.5 s delay, light).

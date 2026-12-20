@@ -95,7 +95,7 @@ light.Parent = muzzle
 local barrel = Instance.new("ParticleEmitter")
 barrel.Texture = CFG.Smoke
 barrel.Color = ColorSequence.new(Color3.fromRGB(205, 206, 210))
-barrel.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.76), NumberSequenceKeypoint.new(0.6, 0.87), NumberSequenceKeypoint.new(1, 1) })
+barrel.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.86), NumberSequenceKeypoint.new(0.6, 0.93), NumberSequenceKeypoint.new(1, 1) })
 barrel.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.025), NumberSequenceKeypoint.new(0.5, 0.1), NumberSequenceKeypoint.new(1, 0.2) })
 barrel.Lifetime = NumberRange.new(0.6, 0.9)
 barrel.Speed = NumberRange.new(0.12, 0.25)
@@ -110,20 +110,6 @@ barrel.EmissionDirection = Enum.NormalId.Top
 barrel.Rate = 0
 barrel.LockedToPart = true
 barrel.Parent = muzzle
-local puff = Instance.new("ParticleEmitter")
-puff.Texture = CFG.Smoke
-puff.Color = ColorSequence.new(Color3.fromRGB(205, 206, 210))
-puff.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.02), NumberSequenceKeypoint.new(1, 0.16) })
-puff.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.8), NumberSequenceKeypoint.new(1, 1) })
-puff.Lifetime = NumberRange.new(0.7)
-puff.Speed = NumberRange.new(0.12, 0.25)
-puff.Acceleration = Vector3.new(0, 0.5, 0)
-puff.Rotation = NumberRange.new(0, 360)
-puff.LightEmission = 0
-puff.LightInfluence = 0.6
-puff.Rate = 0
-puff.LockedToPart = true
-puff.Parent = muzzle
 
 local sounds = {}
 for name, d in pairs(CFG.Sounds) do
@@ -693,7 +679,6 @@ local function shoot()
 	end
 	play("Shot", CFG.ShotPitch * (0.96 + math.random() * 0.08))
 	muzzleFlash()
-	puff:Emit(2)
 	-- the bolt kicks back, and the empty case flies out of the ejection port (right side, above the mag) as it does
 	S.boltAt = os.clock()
 	task.delay(0.016, function()
@@ -849,20 +834,21 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	spring(S.rp, 600, dt)
 	spring(S.rr, 470, dt)
 	local since = now - S.lastShot
-	local dur = 0.3 + math.min(S.heat, 14) * 0.035
+	local dur = 0.25 + math.min(S.heat, 14) * 0.02
 	if S.blow and now >= S.blow then
 		barrel:Clear()
 		barrel.TimeScale = 1
 		barrel.Acceleration = Vector3.new(0, 0.5, 0)
 		S.blow = nil
 	end
-	if S.heat > 0 and not S.blow and since >= 0.3 and since < 0.3 + dur then
-		local u = (since - 0.3) / dur
-		barrel.Rate = (5 + S.heat * 0.45) * math.sin(u * math.pi)
+	-- barrel smoke only after a real burst (5+ shots in a row), 0.5 s after you stop, and only a light wisp
+	if S.heat >= 5 and not S.blow and since >= 0.5 and since < 0.5 + dur then
+		local u = (since - 0.5) / dur
+		barrel.Rate = (1.2 + S.heat * 0.12) * math.sin(u * math.pi)
 		S.smokeAlive = now + 0.9
 	else
 		barrel.Rate = 0
-		if since >= 0.3 + dur then S.heat = 0 end
+		if since >= 0.5 + dur then S.heat = 0 end
 	end
 	spring(S.cam, 220, dt)
 	spring(S.vk, 150, dt)
