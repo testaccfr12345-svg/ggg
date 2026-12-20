@@ -381,24 +381,24 @@ local SUP = handle:WaitForChild("Support").Position
 -- one-handed hold: the left hand waits off screen (bottom left) and only comes in for the mag swap
 local PARK = SUP + DN * 1.4 + LFT * 0.9 + BACK * 0.4
 
-local RL = { magOut = 0.36, drop = 0.74, newMag = 0.95, magIn = 1.62, refill = 1.64, slap = 1.64, done = 2.25 }
+local RL = { magOut = 0.360, drop = 0.740, newMag = 0.950, magIn = 1.620, refill = 1.640, slap = 1.640, done = 2.250 }
 -- mag out: straight down and off the bottom of the screen; the new mag comes up from below, lines up, slides in and gets pushed home
 local HAND_T = {
 	{ 0, PARK },
-	{ 0.2, GRAB + DN * 0.14 + LFT * 0.06 + BACK * 0.03 },
-	{ 0.3, GRAB },
-	{ 0.36, GRAB + DN * 0.012 },
-	{ 0.62, GRAB + DN * 0.36 },
-	{ 0.8, GRAB + DN * 1.25 + BACK * 0.05 },
-	{ 1.0, GRAB + DN * 1.35 + BACK * 0.05 },
-	{ 1.22, GRAB + DN * 0.58 + BACK * 0.02 }, -- new mag comes up into view
-	{ 1.34, GRAB + DN * 0.41 }, -- slows down right under the well, lines it up
-	{ 1.42, GRAB + DN * 0.345 }, -- top of the mag touches the well: tiny stop
-	{ 1.52, GRAB + DN * 0.2 }, -- slides in
-	{ 1.59, GRAB + DN * 0.05 },
-	{ 1.63, GRAB - DN * 0.006 }, -- palm pushes it home (click)
-	{ 1.68, GRAB + DN * 0.035 }, -- hand bounces off the floor plate
-	{ 1.82, GRAB + DN * 0.14 + LFT * 0.04 },
+	{ 0.2, Vector3.new(-0.031, -0.508, 0.061) },
+	{ 0.3, Vector3.new(0.026, -0.369, 0.023) },
+	{ 0.36, Vector3.new(0.026, -0.381, 0.024) },
+	{ 0.62, Vector3.new(0.034, -0.728, 0.043) },
+	{ 0.8, Vector3.new(0.053, -1.614, 0.140) },
+	{ 1, Vector3.new(0.055, -1.714, 0.145) },
+	{ 1.22, Vector3.new(0.038, -0.947, 0.074) },
+	{ 1.34, Vector3.new(0.035, -0.778, 0.045) },
+	{ 1.42, Vector3.new(0.033, -0.713, 0.042) },
+	{ 1.52, Vector3.new(0.030, -0.568, 0.034) },
+	{ 1.59, Vector3.new(0.027, -0.419, 0.026) },
+	{ 1.63, Vector3.new(0.026, -0.363, 0.023) },
+	{ 1.68, Vector3.new(0.026, -0.404, 0.025) },
+	{ 1.82, Vector3.new(-0.011, -0.509, 0.031) },
 	{ 2.25, PARK },
 }
 local POSE_W = { { 0, 0 }, { 0.26, 1 }, { 1.8, 1 }, { 2.25, 0 } }
