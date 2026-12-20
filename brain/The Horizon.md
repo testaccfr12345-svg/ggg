@@ -91,3 +91,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-20 user: a jump costs 5 stamina (was 10): HorizonStaminaUI LAGS (client) + VitalsServer STAMINA.jump (server, Base copy in inv_doubletap/VitalsServer.lua).
 - 2026-12-20 user: switching crafting tabs must be INSTANT (no dark/fade flash): edge fade jumps instantly when the shown strip changes, tile select look instant (refreshCrafting(true)).
 - 2026-12-20 user: X notifications (storage/backpack full etc.) outline reduced 94% (stroke transparency 0.4 -> 0.964, only when kind "x"; Back on your feet unchanged).
+- 2026-12-20 user: X notification outline +5% (now 11% of the original: stroke transparency 0.934).
