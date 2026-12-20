@@ -184,7 +184,7 @@ local function dryClick()
 end
 
 local casings = {}
-local casingTpl = ReplicatedStorage:FindFirstChild("GunFX") and ReplicatedStorage.GunFX:FindFirstChild("Casing762")
+local casingTpl = ReplicatedStorage:FindFirstChild("GunFX") and ReplicatedStorage.GunFX:FindFirstChild("Casing9mm")
 local function eject(at, right, up, back)
 	local c
 	if casingTpl then
@@ -201,11 +201,12 @@ local function eject(at, right, up, back)
 	c.CanQuery = false
 	c.CanTouch = false
 	c.CastShadow = false
-	c.CFrame = CFrame.lookAt(at, at - back)
+	c.CFrame = CFrame.lookAt(at, at - back) -- lies along the barrel, like it sat in the chamber
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	local base = root and root.AssemblyLinearVelocity or Vector3.zero
-	c.AssemblyLinearVelocity = base + right * (12 + math.random() * 4) + up * (9 + math.random() * 3) + back * (2 + math.random() * 1.5)
-	c.AssemblyAngularVelocity = up * (18 + math.random() * 10) + right * ((math.random() - 0.5) * 12)
+	-- 9mm out of the right-side port: kicked right and up, a little back, tumbling end over end
+	c.AssemblyLinearVelocity = base + right * (7 + math.random() * 2.5) + up * (5 + math.random() * 2.5) + back * (1 + math.random() * 1.2)
+	c.AssemblyAngularVelocity = up * (22 + math.random() * 10) + back * ((math.random() - 0.5) * 10)
 	c.Parent = workspace
 	casings[c] = os.clock()
 end
@@ -693,9 +694,13 @@ local function shoot()
 	play("Shot", CFG.ShotPitch * (0.96 + math.random() * 0.08))
 	muzzleFlash()
 	puff:Emit(2)
-	local bolt = handle:FindFirstChild("Bolt")
-	local cam = camera.CFrame
-	eject((bolt and bolt.WorldPosition or handle.Position) + cam.RightVector * 0.04, cam.RightVector, cam.UpVector, -cam.LookVector)
+	-- the bolt kicks back, and the empty case flies out of the ejection port (right side, above the mag) as it does
+	S.boltAt = os.clock()
+	task.delay(0.016, function()
+		local bolt = handle:FindFirstChild("Bolt")
+		local kit = handle.CFrame * motors.Charge.C0.Rotation
+		eject(bolt and bolt.WorldPosition or handle.Position, kit.RightVector, kit.UpVector, kit.LookVector * -1)
+	end)
 	S.burst = (os.clock() - S.lastBurst < 0.16) and math.min(S.burst + 1, 12) or 0
 	S.lastBurst = os.clock()
 	local first = S.burst == 0 and 1.3 or 1
@@ -957,6 +962,9 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	for _, m in pairs(motors) do
 		m.Transform = REST
 	end
+	local be = os.clock() - (S.boltAt or -1)
+	local bk = be < 0.022 and be / 0.022 or (be < 0.052 and 1 - (be - 0.022) / 0.03 or 0)
+	motors.Charge.Transform = CFrame.new(0, 0, 0.05 * bk) -- cocking knob rides back with the bolt on every shot
 	motors.RightArm.Transform = RC0_INV * rightArm(W, S.rdrop)
 	if magT then
 		-- tuner keys for the left hand and the mag are in SCREEN axes (X = left/right, Y = up/down, Z = in/out)

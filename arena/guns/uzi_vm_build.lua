@@ -16,7 +16,7 @@ local DATA = {
 local K = 0.7
 local GRIP = Vector3.new(-0.0125, -0.15, 0.25) -- right hand on the pistol grip = Gun origin
 local MUZZLE = Vector3.new(-0.0125, 0.33, -0.80)
-local PORT = Vector3.new(0.07, 0.38, -0.12) -- ejection port, right side
+local PORT = Vector3.new(0.059, 0.364, 0.164) -- ejection port: the lighter window on the right side, right above the mag
 local SUPPORT = Vector3.new(-0.0125, 0.06, -0.47) -- left hand under the front of the receiver
 
 local old = RS:FindFirstChild("Uzi_Viewmodel")

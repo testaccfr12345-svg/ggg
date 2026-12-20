@@ -278,3 +278,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-20 - The Hit - Uzi realistic mag insert (2.25 s reload).
 - 2026-12-20 - The Hit - Uzi reload rebuilt from the real Uzi manual, human timing (2.6 s).
 - 2026-12-20 - The Hit - User Uzi mag tuning applied + saved.
+- 2026-12-20 - The Hit - Uzi ejection from the real port + knob kick per shot.
