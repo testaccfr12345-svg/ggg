@@ -720,6 +720,20 @@ end
 TUNE.keys, TUNE.magP, TUNE.magR = HAND_T, MAG_P, MAG_R -- reload: left hand path + gun pose (TEMP tuner)
 TUNE.rl = RL
 TUNE.magOff, TUNE.magRot, TUNE.speed = MAG_OFF, MAG_ROT, RL_SPEED
+TUNE.trk = { hand = { }, mag = { }, magR = { }, gun = { }, gunR = { } } -- BAKE: keys set in the tuner at a moment of the reload
+local function offAt(track, t, len) -- TEMP tuner keys: smooth between keys, zero at the start and the end
+	local pt, pv = 0, Vector3.zero
+	for _, k in ipairs(track) do
+		if t <= k[1] then
+			local u = math.clamp((t - pt) / math.max(1e-4, k[1] - pt), 0, 1)
+			return pv:Lerp(k[2], u * u * (3 - 2 * u))
+		end
+		pt, pv = k[1], k[2]
+	end
+	local u = math.clamp((t - pt) / math.max(1e-4, len - pt), 0, 1)
+	return pv:Lerp(Vector3.zero, u * u * (3 - 2 * u))
+end
+TUNE.offAt = offAt
 _G.UziTune = TUNE -- TEMP tuner hook, remove with GunTuner before release
 local function holdU()
 	return CFrame.new(TUNE.grip + TUNE.goff) * CFrame.fromOrientation(math.rad(TUNE.rot.X), math.rad(TUNE.rot.Y), math.rad(TUNE.rot.Z)) * KIT_R:Inverse() * GC0_INV
@@ -884,10 +898,15 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 			S.empty = false
 			refreshAmmo()
 		else
-			S.gpT, S.goT = sampleK(POS_K, t), sampleK(ORI_K, t)
-			handG = path(HAND_T, t)
+			local K = TUNE.trk
+			S.gpT, S.goT = sampleK(POS_K, t) + offAt(K.gun, t, RL.done), sampleK(ORI_K, t) + offAt(K.gunR, t, RL.done)
+			handG = path(HAND_T, t) + offAt(K.hand, t, RL.done)
 			S.rdrop = weightAt(POSE_W, t)
 			magCF = magOffset(t, handG)
+			local mo, mr = offAt(K.mag, t, RL.done), offAt(K.magR, t, RL.done)
+			if magCF or mo.Magnitude > 1e-4 or mr.Magnitude > 1e-3 then
+				magCF = CFrame.new(mo) * (magCF or MAG_C0) * CFrame.fromOrientation(math.rad(mr.X), math.rad(mr.Y), math.rad(mr.Z))
+			end
 		end
 	end
 	local HOLD_U = holdU()

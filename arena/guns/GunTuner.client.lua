@@ -40,6 +40,28 @@ local function keyTime(track, k)
 		track[k][1] = math.clamp(v, lo, hi)
 	end
 end
+-- "AT THIS MOMENT": edits a key at the current timeline time (adds one if there is none there), so the change only applies around that moment
+local function autoKey(track, t, v, ease)
+	for _, k in ipairs(track) do
+		if math.abs(k[1] - t) < 0.012 then
+			k[2] = v
+			return
+		end
+	end
+	local i = 1
+	while track[i] and track[i][1] < t do i += 1 end
+	table.insert(track, i, { t, v, ease })
+end
+local function nowOf(T)
+	if not T.freeze then
+		T.freeze = T.t or 0 -- editing pauses the reload where it is
+		T.start()
+	end
+	return T.freeze
+end
+local function moment(T, track, len, scale)
+	return vec(function() return T.offAt(track, T.freeze or T.t or 0, len()) end, function(v) autoKey(track, nowOf(T), v) end, scale)
+end
 local FINE, TURN = 50, 0.2 -- S/M/L = 0.002/0.01/0.02 studs, 0.5/2.5/5 degrees
 
 local DEFS = {}
@@ -116,9 +138,10 @@ DEFS.MiniUzi = {
 			return vec(function() return T[f] end, function(v) T[f] = v end, scale)
 		end
 		local names = { "REACH", "GRAB MAG", "MAG OUT", "PULL DOWN", "TOSS", "HOLD LOW", "NEW MAG UP", "UNDER GRIP", "MAG IN", "SLAP", "LET GO" }
-		local hand = {}
+		local function len() return T.rl.done end
+		local hand = { { name = "HAND AT THIS MOMENT", MOVE = moment(T, T.trk.hand, len, 50) } }
 		for k = 2, #T.keys - 1 do
-			hand[k - 1] = {
+			hand[k] = {
 				name = names[k - 1] or ("KEY " .. k),
 				at = function() return T.keys[k][1] end,
 				MOVE = vec(function() return T.keys[k][2] end, function(v) T.keys[k][2] = v end, 50),
@@ -138,8 +161,8 @@ DEFS.MiniUzi = {
 				{ name = "HOLD", steps = { { name = "GUN + ARM TOGETHER", MOVE = field("grip", UP), TURN = field("rot", UA) } } },
 				{ name = "R HAND", steps = { { name = "ARM", MOVE = field("sh", UP), TURN = field("arot", UA) }, { name = "HAND ON GRIP", MOVE = field("hand", UP) } } },
 				{ name = "L HAND", steps = hand },
-				{ name = "RLD GUN", steps = { { name = "GUN DURING RELOAD", MOVE = field("magP", UP), TURN = field("magR", UA) } } },
-				{ name = "MAG", steps = { { name = "MAG IN LEFT HAND", MOVE = field("magOff", UP), TURN = field("magRot", UA) } } },
+				{ name = "RLD GUN", steps = { { name = "GUN AT THIS MOMENT", MOVE = moment(T, T.trk.gun, len, UP), TURN = moment(T, T.trk.gunR, len, UA) }, { name = "GUN WHOLE RELOAD", MOVE = field("magP", UP), TURN = field("magR", UA) } } },
+				{ name = "MAG", steps = { { name = "MAG AT THIS MOMENT", MOVE = moment(T, T.trk.mag, len, UP), TURN = moment(T, T.trk.magR, len, UA) } } },
 				{ name = "TIMING", steps = (function()
 					local st = chunk("EVENTS", { ev("MAG OUT", "magOut"), ev("MAG DROPS", "drop"), ev("NEW MAG", "newMag"), ev("MAG IN", "magIn"), ev("SLAP", "slap"), ev("DONE", "done") })
 					table.insert(st, { name = "SPEED", TIME = rows({ { "SPEED", function() return T.speed end, function(v) T.speed = math.max(0.1, v) end, 10 } }) })
@@ -177,6 +200,7 @@ DEFS.AKM = {
 	ready = function() return _G.AKTune end,
 	build = function(T)
 		local function field(f, scale) return tfield(T, f, scale) end
+		local function len() return T.rl.length end
 		local function num(tbl, label, f) return { label, function() return tbl[f] end, function(v) tbl[f] = math.max(0, v) end, TIME } end
 		local timing = chunk("EVENTS", { num(T.rl, "MAG OUT", "magOut"), num(T.rl, "MAG IN", "magIn"), num(T.rl, "REFILL", "refill") })
 		for _, st in ipairs(chunk("EMPTY BOLT", { num(T.bolt, "PULL", "pull"), num(T.bolt, "RELEASE", "release"), num(T.bolt, "SLAM", "slam") })) do table.insert(timing, st) end
@@ -185,10 +209,10 @@ DEFS.AKM = {
 			title = "AKM",
 			tabs = {
 				{ name = "HOLD", steps = { { name = "GUN ON SCREEN", MOVE = field("hpos", FINE), TURN = field("hrot", TURN) } } },
-				{ name = "RLD GUN", steps = { { name = "GUN DURING RELOAD", MOVE = field("gpos", FINE), TURN = field("grot", TURN) } } },
-				{ name = "L HAND", steps = { { name = "LEFT HAND DURING RELOAD", MOVE = field("lpos", FINE) } } },
-				{ name = "MAG", steps = { { name = "MAG DURING RELOAD", MOVE = field("mpos", FINE) } } },
-				{ name = "R HAND", steps = { { name = "RIGHT HAND DURING RELOAD", MOVE = field("rpos", FINE) } } },
+				{ name = "RLD GUN", steps = { { name = "GUN AT THIS MOMENT", MOVE = moment(T, T.trk.gun, len, FINE), TURN = moment(T, T.trk.gunR, len, TURN) } } },
+				{ name = "L HAND", steps = { { name = "L HAND AT THIS MOMENT", MOVE = moment(T, T.trk.hand, len, FINE) } } },
+				{ name = "MAG", steps = { { name = "MAG AT THIS MOMENT", MOVE = moment(T, T.trk.mag, len, FINE) } } },
+				{ name = "R HAND", steps = { { name = "R HAND AT THIS MOMENT", MOVE = moment(T, T.trk.rhand, len, FINE) } } },
 				{ name = "TIMING", steps = timing },
 			},
 			reload = function() T.start() end,
@@ -205,7 +229,7 @@ DEFS.AKM = {
 			looking = function() return T.viewCF end,
 			dump = function()
 				local function v3(v) return { v.X, v.Y, v.Z } end
-				return { gun = "AKM", hpos = v3(T.hpos), hrot = v3(T.hrot), gpos = v3(T.gpos), grot = v3(T.grot), lpos = v3(T.lpos), mpos = v3(T.mpos), rpos = v3(T.rpos), speed = T.speed, magOut = T.rl.magOut, magIn = T.rl.magIn, refill = T.rl.refill, pull = T.bolt.pull, release = T.bolt.release, slam = T.bolt.slam }
+				return { gun = "AKM", hpos = v3(T.hpos), hrot = v3(T.hrot), speed = T.speed, magOut = T.rl.magOut, magIn = T.rl.magIn, refill = T.rl.refill, pull = T.bolt.pull, release = T.bolt.release, slam = T.bolt.slam }
 			end,
 		}
 	end,
@@ -237,9 +261,16 @@ DEFS.USP = {
 		local function bothField(key, scale)
 			return vec(function() return A[key] end, function(v) A[key] = v E[key] = v end, scale)
 		end
-		local gun = {}
+		local function pmoment(track, scale)
+			return vec(function() return T.sample(A[track], T.freeze or T.t or 0, Vector3.zero) end, function(v)
+				local t = nowOf(T)
+				autoKey(A[track], t, v, "smooth")
+				autoKey(E[track], t, v, "smooth")
+			end, scale)
+		end
+		local gun = { { name = "GUN AT THIS MOMENT", MOVE = pmoment("gpos", FINE), TURN = pmoment("ori", TURN) } }
 		for k = 1, #A.gpos do
-			gun[k] = {
+			gun[k + 1] = {
 				name = "KEY " .. k,
 				at = function() return A.gpos[k][1] end,
 				MOVE = bothVec("gpos", k, FINE),
@@ -247,7 +278,7 @@ DEFS.USP = {
 				TIME = rows({ { "MOVE TIME", function() return A.gpos[k][1] end, bothTime("gpos", k), TIME }, A.ori[k] and { "TURN TIME", function() return A.ori[k][1] end, bothTime("ori", k), TIME } or nil }),
 			}
 		end
-		local mag = {}
+		local mag = { { name = "MAG AT THIS MOMENT", MOVE = pmoment("magOff", FINE) } }
 		for k = 1, #A.magOff do
 			table.insert(mag, {
 				name = "MAG POS " .. k,

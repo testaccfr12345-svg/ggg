@@ -429,8 +429,8 @@ local function reload()
 	end)
 end
 -- TEMP tuner hooks (GunTuner): hold offset + live access to the View and the reload keys. Remove with the GunTuner before release.
-local TUNE = { hpos = Vector3.new(0, 0, 0), hrot = Vector3.new(0, 0, 0) }
-TUNE.V, TUNE.anims = V, G.Anims
+local TUNE = { hpos = Vector3.new(0.000, 0.000, 0.000), hrot = Vector3.new(0.000, 0.000, 0.000) }
+TUNE.V, TUNE.anims, TUNE.sample = V, G.Anims, sample
 TUNE.start = function()
 	if S.ammo >= G.MagSize then S.ammo = G.MagSize - 1 end
 	reload()

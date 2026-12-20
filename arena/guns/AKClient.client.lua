@@ -613,12 +613,10 @@ local SHOULDER_C = TILT * HOLD * motors.Gun.C0 * Vector3.new(-0.37, -1.24, 0.63)
 local BOLT_P = handle:FindFirstChild("Bolt") and handle.Bolt.Position or Vector3.new(0.07, 0.145, -0.587)
 local RACK_PIV = CFrame.new(0, 0.05, -0.5)
 local RACK = CFrame.new(-0.08, 0.05, 0.02) * motors.Gun.C0 * RACK_PIV * CFrame.Angles(math.rad(10), math.rad(4), math.rad(-32)) * RACK_PIV:Inverse() * motors.Gun.C0:Inverse()
-local BOLT = { T = 0.8, pull = 0.24, release = 0.355, slam = 0.445 }
+local BOLT = { T = 0.800, pull = 0.240, release = 0.355, slam = 0.445 }
 -- TEMP tuner hooks (GunTuner): live hold + offsets on top of the baked reload. Remove with the GunTuner before release.
 local TUNE = {
-	hpos = Vector3.new(0, 0, 0), hrot = Vector3.new(0, 0, 0), -- whole gun on screen
-	gpos = Vector3.new(0, 0, 0), grot = Vector3.new(0, 0, 0), -- gun during the reload
-	lpos = Vector3.new(0, 0, 0), mpos = Vector3.new(0, 0, 0), rpos = Vector3.new(0, 0, 0), -- left hand / mag / right hand during the reload
+	hpos = Vector3.new(0.000, 0.000, 0.000), hrot = Vector3.new(0.000, 0.000, 0.000), -- whole gun on screen
 	speed = 1,
 }
 TUNE.rl, TUNE.bolt = RELOAD, BOLT
@@ -626,6 +624,20 @@ TUNE.start = function()
 	if S.ammo >= CFG.Mag then S.ammo = CFG.Mag - 1 end
 	reload()
 end
+TUNE.trk = { gun = { }, gunR = { }, hand = { }, mag = { }, rhand = { } } -- BAKE: keys set in the tuner at a moment of the reload
+local function offAt(track, t, len) -- TEMP tuner keys: smooth between keys, zero at the start and the end
+	local pt, pv = 0, Vector3.zero
+	for _, k in ipairs(track) do
+		if t <= k[1] then
+			local u = math.clamp((t - pt) / math.max(1e-4, k[1] - pt), 0, 1)
+			return pv:Lerp(k[2], u * u * (3 - 2 * u))
+		end
+		pt, pv = k[1], k[2]
+	end
+	local u = math.clamp((t - pt) / math.max(1e-4, len - pt), 0, 1)
+	return pv:Lerp(Vector3.zero, u * u * (3 - 2 * u))
+end
+TUNE.offAt = offAt
 _G.AKTune = TUNE
 local function degCF(v)
 	return CFrame.fromOrientation(math.rad(v.X), math.rad(v.Y), math.rad(v.Z))
@@ -789,10 +801,9 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 			refreshAmmo()
 		else
 			RW, RA, RM, raw, rmw, RR = reloadRow(t)
-			local w = math.clamp(math.min(t, RELOAD.length - t) / 0.25, 0, 1)
-			w = w * w * (3 - 2 * w)
-			RW = RW * CFrame.new(TUNE.gpos * w) * motors.Gun.C0 * degCF(TUNE.grot * w) * motors.Gun.C0:Inverse()
-			RA, RM, RR = RA + TUNE.lpos * w, RM + TUNE.mpos * w, RR + TUNE.rpos * w
+			local K, L = TUNE.trk, RELOAD.length
+			RW = RW * CFrame.new(offAt(K.gun, t, L)) * motors.Gun.C0 * degCF(offAt(K.gunR, t, L)) * motors.Gun.C0:Inverse()
+			RA, RM, RR = RA + offAt(K.hand, t, L), RM + offAt(K.mag, t, L), RR + offAt(K.rhand, t, L)
 		end
 	end
 	local target = CFrame.new(TUNE.hpos) * PIVOT * degCF(TUNE.hrot) * PIVOT:Inverse() * TILT * (RW or HOLD)
