@@ -449,7 +449,12 @@ local function magOffset(t, hand)
 		return nil
 	end
 	local off = hand - GRAB
-	local far = math.clamp((off.Magnitude - 0.35) / 0.6, 0, 1)
+	-- while the top of the mag is still in the grip (first ~0.34 studs down) it slides straight along the well:
+	-- no sideways drift and no tilt, so it never cuts through the grip; once clear it follows the hand and tilts
+	local dd = off:Dot(DN)
+	local lat = off - DN * dd
+	off = DN * dd + lat * math.clamp((dd - 0.34) / 0.06, 0, 1)
+	local far = math.clamp((dd - 0.4) / 0.5, 0, 1)
 	return CFrame.new(off + MAG_OFF) * MAG_C0 * CFrame.Angles(0, 0, math.rad(-28) * far) * CFrame.Angles(math.rad(12) * far, 0, 0) * CFrame.fromOrientation(math.rad(MAG_ROT.X), math.rad(MAG_ROT.Y), math.rad(MAG_ROT.Z))
 end
 
