@@ -282,3 +282,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-20 - The Hit - Uzi sound options A-E + reload R1-R3 sent.
 - 2026-12-20 - The Hit - Uzi smoke reduced (5+ shots, 0.5 s delay, light).
 - 2026-12-20 - The Hit - Uzi reload sounds: real Uzi mag out + single-click mag in.
+- 2026-12-20 - The Hit - Uzi stock fully removed (parts + bracket edited in Blender).

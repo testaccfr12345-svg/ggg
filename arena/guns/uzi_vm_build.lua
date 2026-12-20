@@ -2,16 +2,14 @@
 -- and the Mini Uzi kit parts (arena/guns/models/MiniUzi.lua).
 -- P4 = magazine (Motor6D "Mag", slides down out of the grip), P1 = top cover cocking knob (Motor6D "Charge", slides back).
 local RS = game:GetService("ReplicatedStorage")
-local DATA = {
+local DATA = { -- P7 (folding stock arms) and P9 (stock butt plate) removed on purpose (user: no stock)
 	{ n = "P1", id = "rbxassetid://5095316879", sc = 0.0165, c = "424143", cf = { -0.0125, 0.48747, -0.16 }, s = { 0.15, 0.075, 0.345 } },
 	{ n = "P2", id = "rbxassetid://4951531299", sc = 3.5, c = "454447", cf = { -0.0125, 0.11248, 0.31249 }, s = { 0.3, 0.125, 0.1 } },
 	{ n = "P3", id = "rbxassetid://5095309205", sc = 0.015, c = "555457", cf = { 0, 0.39747, 0.075 }, s = { 0.18, 0.15, 0.45 } },
 	{ n = "P4", id = "rbxassetid://4951514570", sc = 3.5, c = "4a494b", cf = { 0.0125, -0.13747, 0.21252 }, s = { 0.1, 0.825, 0.15 } },
 	{ n = "P5", id = "rbxassetid://4951522273", sc = 3.5, c = "454447", cf = { -0.0125, 0.16249, 0.0375 }, s = { 0.3, 0.125, 0.1 } },
 	{ n = "P6", id = "rbxassetid://5095271850", sc = 0.03, c = "3c3c3d", cf = { -0.0125, 0.17497, 0 }, s = { 0.1, 0.75, 1.525 } },
-	{ n = "P7", id = "rbxassetid://5095292878", sc = 0.0225, c = "3c3c3d", cf = { 0.05, 0.27497, 0.18749 }, s = { 0.125, 0.3, 1.15 } },
 	{ n = "P8", id = "rbxassetid://5095284863", sc = 0.0165, c = "2f2f30", cf = { -0.0125, 0.28748, -0.31 }, s = { 0.15, 0.125, 0.345 } },
-	{ n = "P9", id = "rbxassetid://5095296898", sc = 0.015, c = "2f2f30", cf = { 0.125, -3e-05, -0.3875 }, s = { 0.075, 0.4, 0.1 } },
 }
 local K = 0.7
 local GRIP = Vector3.new(-0.0125, -0.15, 0.25) -- right hand on the pistol grip = Gun origin
@@ -104,4 +102,5 @@ local function addMagWell(model)
 end
 addMagWell(vm)
 vm.Parent = RS
+-- then run arena/guns/uzi_swap_body.lua: swaps UP6 (body) for the Blender-edited mesh with the stock hinge bracket removed (model 78877974408687)
 return "Uzi_Viewmodel parts=" .. #vm:GetChildren()
