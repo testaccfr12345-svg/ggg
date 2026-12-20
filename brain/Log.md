@@ -336,3 +336,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-20 - Horizon - Old icon rejected; 8 icon title designs sent.
 - 2026-12-20 - Horizon - Icon I1-8 rejected (too big); small-title J1-8 sent.
 - 2026-12-20 - Horizon - Icon = J1 bigger (final files saved).
+- 2026-12-20 - Horizon - Icon reframed to full scene like old icon.
