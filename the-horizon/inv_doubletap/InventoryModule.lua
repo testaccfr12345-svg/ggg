@@ -674,6 +674,12 @@ function Motion:toast(id, message)
 		return
 	end
 	local playerGui = game:GetService("Players").LocalPlayer:FindFirstChildOfClass("PlayerGui")
+	local deathGui = playerGui and playerGui:FindFirstChild("HorizonDeath")
+	local notifyEvent = deathGui and deathGui:FindFirstChild("Notify")
+	if notifyEvent and notifyEvent:IsA("BindableEvent") then
+		notifyEvent:Fire(message, "x")
+		return
+	end
 	local UserInputService = game:GetService("UserInputService")
 	local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 	local C = self.CONFIG
@@ -1088,13 +1094,19 @@ function Motion:edgeFadeItems(strips, isShown)
 	leftEdge.Changed:Connect(draw)
 	rightEdge.Changed:Connect(draw)
 	local state = {}
-	local function target(value, on)
-		if state[value] == on then
+	local tweens = {}
+	local lastStrip = nil
+	local function target(value, on, instant)
+		if state[value] == on and not instant then
 			return
 		end
 		state[value] = on
-		if isShown() then
-			tween(value, 0.18, { Value = on and 1 or 0 }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+		if tweens[value] then
+			tweens[value]:Cancel()
+			tweens[value] = nil
+		end
+		if isShown() and not instant then
+			tweens[value] = tween(value, 0.18, { Value = on and 1 or 0 }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
 		else
 			value.Value = on and 1 or 0
 		end
@@ -1102,9 +1114,11 @@ function Motion:edgeFadeItems(strips, isShown)
 	local function update()
 		for _, strip in pairs(strips) do
 			if strip.Visible then
+				local instant = strip ~= lastStrip
+				lastStrip = strip
 				local x = strip.CanvasPosition.X
-				target(leftEdge, x > 1)
-				target(rightEdge, x + strip.AbsoluteWindowSize.X < strip.AbsoluteCanvasSize.X - 1)
+				target(leftEdge, x > 1, instant)
+				target(rightEdge, x + strip.AbsoluteWindowSize.X < strip.AbsoluteCanvasSize.X - 1, instant)
 			end
 		end
 		draw()

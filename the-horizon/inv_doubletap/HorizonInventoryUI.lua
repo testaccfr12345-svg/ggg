@@ -1986,7 +1986,7 @@ for name, tab in pairs(categoryButtons) do
 		selectedCategory = name
 		selectedRecipe = RECIPES[name][1].id
 		strips[name].CanvasPosition = Vector2.zero
-		refreshCrafting()
+		refreshCrafting(true)
 
 	end)
 end
