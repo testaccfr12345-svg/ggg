@@ -903,9 +903,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 			handG = path(HAND_T, t) + offAt(K.hand, t, RL.done)
 			S.rdrop = weightAt(POSE_W, t)
 			magCF = magOffset(t, handG)
-			-- tuned mag moves only apply while the mag is out of the gun: seated, it always sits in the well
-			local mw = math.clamp((t - (RL.magOut - 0.06)) / 0.06, 0, 1) * math.clamp((RL.magIn - t) / 0.06, 0, 1)
-			local mo, mr = offAt(K.mag, t, RL.done) * mw, offAt(K.magR, t, RL.done) * mw
+			local mo, mr = offAt(K.mag, t, RL.done), offAt(K.magR, t, RL.done)
 			if magCF or mo.Magnitude > 1e-4 or mr.Magnitude > 1e-3 then
 				magCF = CFrame.new(mo) * (magCF or MAG_C0) * CFrame.fromOrientation(math.rad(mr.X), math.rad(mr.Y), math.rad(mr.Z))
 			end

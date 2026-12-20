@@ -267,3 +267,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-20 - The Hit - Tuner +/- one-way bug fixed (key snaps to moment). Never stop Play while user tunes.
 - 2026-12-20 - The Hit - AFK task: test tuner, check/open Uzi mag well.
 - 2026-12-20 - The Hit - Uzi mag well opened (plate), mag seats correctly, arm out of the way in reload.
+- 2026-12-20 - The Hit - Uzi mag can be moved at any moment again (lock removed).
