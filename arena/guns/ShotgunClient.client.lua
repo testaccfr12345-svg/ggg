@@ -30,9 +30,9 @@ local CFG = {
 local SFX = {
 	Shot = "rbxassetid://132910718554322", -- SPAS-12 (old pick Saiga-12: 107337274148741)
 	Tail = "rbxassetid://128307833126881",
-	PumpBack = "rbxassetid://77485693557053", -- set D (user pick): rack sample freesound 613801, back half
-	PumpFwd = "rbxassetid://106574160040954", -- rack sample, forward half
-	ShellIn = "rbxassetid://129584791403732", -- tube loading freesound 884979
+	PumpBack = "rbxassetid://93253659271157", -- R1 (user pick): real Remington 870 rack, freesound 755495, back stroke
+	PumpFwd = "rbxassetid://119322001360049", -- R1 forward stroke
+	ShellIn = "rbxassetid://115301073608375", -- our original shell insert (user: keep it)
 	Dry = "rbxassetid://79215911493437",
 }
 
@@ -285,9 +285,9 @@ for name, rows in pairs(ANIM.Clips) do
 end
 local FPS = ANIM.Fps
 -- pump clip (30 fps): moves back frames 3-7, hits the rear stop at 7, comes forward 9-12, hits the front stop at 12.
--- the sounds start early by their own lead so the clack in each recording lands exactly on the stop (back 0.05 s, forward 0.11 s)
-local PUMP_EV = { back = 7 - 0.05 * 30, eject = 6, fwd = 12 - 0.11 * 30, home = 12 }
-local SHELL_IN_LEAD = 0.09 -- the click in the tube-loading sound is 0.09 s in
+-- the sounds start early by their own lead so the clack in each recording lands exactly on the stop (back 0.1 s, forward 0.105 s)
+local PUMP_EV = { back = 7 - 0.1 * 30, eject = 6, fwd = 12 - 0.105 * 30, home = 12 }
+local SHELL_IN_LEAD = 0 -- original insert sound plays right as the shell goes in
 local LOOP_EV = { insert = 11.5, release = 16 }
 local pieces = {}
 local SHELL_T = {}
