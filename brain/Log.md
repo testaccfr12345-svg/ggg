@@ -306,3 +306,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-20 - Horizon - Name tag: no box outline; SurfaceGui card approved.
 - 2026-12-20 - Horizon - Name tag range 200 studs.
 - 2026-12-20 - Horizon - Name tag final script given (all players, not self, DisplayName).
+- 2026-12-20 - Horizon - Name tag: tricky names tested OK.
