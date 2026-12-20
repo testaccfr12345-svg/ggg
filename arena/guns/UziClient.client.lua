@@ -720,7 +720,7 @@ end
 TUNE.keys, TUNE.magP, TUNE.magR = HAND_T, MAG_P, MAG_R -- reload: left hand path + gun pose (TEMP tuner)
 TUNE.rl = RL
 TUNE.magOff, TUNE.magRot, TUNE.speed = MAG_OFF, MAG_ROT, RL_SPEED
-TUNE.trk = { hand = { }, mag = { }, magR = { }, gun = { }, gunR = { } } -- BAKE: keys set in the tuner at a moment of the reload
+TUNE.trk = { hand = { }, mag = { { 0.114, Vector3.new(-0.019, 0.000, 0.000) }, { 0.264, Vector3.new(-0.027, 0.000, 0.000) }, { 0.300, Vector3.new(-0.073, 0.000, 0.000) }, { 1.422, Vector3.new(-0.070, 0.000, 0.000) } }, magR = { }, gun = { }, gunR = { } } -- BAKE: keys set in the tuner at a moment of the reload
 local function offAt(track, t, len) -- TEMP tuner keys: smooth between keys, zero at the start and the end
 	local pt, pv = 0, Vector3.zero
 	for _, k in ipairs(track) do
