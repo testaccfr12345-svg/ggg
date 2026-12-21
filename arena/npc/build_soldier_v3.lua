@@ -104,9 +104,64 @@ hair.Massless = true
 hair.Parent = m
 weld(m.Head, hair, CFrame.new(0, 0.1, 0.1))
 
--- AKM: right hand on the grip, gun runs from the right hand toward the left hand (old NPC carry line),
--- left arm re-aimed so the left hand sits on the handguard. Gun a bit smaller (1.15).
-local GUN_SCALE = 1.15
+-- AKM hold (researched: real shooters stand BLADED - torso turned so the support shoulder is forward, head still
+-- facing the target - which is what lets the support hand reach the handguard). Idle = low ready: stock in the
+-- right shoulder pocket, muzzle pitched down. Arms: rigid R6 blocks aimed from the shoulder at their hand point;
+-- if the point is closer than an arm length the arm keeps its top at the shoulder, else it slides in (Roblox R6 trick).
+if HOLD == "old" then
+	-- old NPC pose kept exactly; only the gun is smaller and placed so the grip is in the right hand and the gun
+	-- runs toward the left hand (left hand ends on the front of the gun)
+	local ak = RS.Guns.AKM:Clone()
+	ak.Name = "AKM"
+	for _, d in ipairs(ak:GetDescendants()) do
+		if d:IsA("Script") or d:IsA("LocalScript") or d:IsA("Sound") or d:IsA("ParticleEmitter") or d:IsA("JointInstance") or d:IsA("WeldConstraint") then d:Destroy() end
+	end
+	ak:ScaleTo(GSCALE or 1.15)
+	local handle = ak.PrimaryPart
+	local rHand = m["Right Arm"].CFrame * Vector3.new(0, -0.95, 0)
+	local lHand = m["Left Arm"].CFrame * Vector3.new(0, -0.95, 0)
+	local f = (lHand - rHand).Unit
+	local up = (t.CFrame.UpVector - f * t.CFrame.UpVector:Dot(f)).Unit
+	local gunCF = CFrame.lookAt(rHand, rHand + f, up)
+	ak:PivotTo(gunCF * handle.CFrame:ToObjectSpace(ak:GetPivot()))
+	for _, p in ipairs(ak:GetDescendants()) do
+		if p:IsA("BasePart") then
+			p.Anchored = false
+			p.CanCollide = false
+			p.CanQuery = false
+			p.Massless = true
+			if p ~= handle then
+				local w = Instance.new("WeldConstraint")
+				w.Part0 = handle
+				w.Part1 = p
+				w.Parent = p
+			end
+		end
+	end
+	local hw = Instance.new("Weld")
+	hw.Part0 = m["Right Arm"]
+	hw.Part1 = handle
+	hw.C0 = m["Right Arm"].CFrame:ToObjectSpace(handle.CFrame)
+	hw.Parent = handle
+	ak.Parent = m
+	REACH = string.format("hands %.2f apart", (lHand - rHand).Magnitude)
+else
+local YAW = math.rad(BLADE or -38)
+local PITCH = math.rad(PITCH_DEG or -28)
+local GUN_SCALE = GSCALE or 1.1
+local hrp = m.HumanoidRootPart
+local rj = hrp.RootJoint
+rj.C0 = CFrame.Angles(0, YAW, 0)
+rj.C1 = CFrame.new()
+t.CFrame = hrp.CFrame * rj.C0
+t.Neck.C0 = CFrame.new(0, 1.5, 0) * CFrame.Angles(math.rad(-6), -YAW, 0)
+for _, j in ipairs({ t["Right Hip"], t["Left Hip"], t.Neck }) do
+	j.Part1.CFrame = t.CFrame * j.C0
+end
+for _, c in ipairs({ "Clothes_Torso", "Clothes_LeftLeg", "Clothes_RightLeg", "Hair" }) do
+	local cl = m:FindFirstChild(c)
+	if cl then local w = cl:FindFirstChildOfClass("Weld") cl.CFrame = w.Part0.CFrame * w.C0 end
+end
 local ak = RS.Guns.AKM:Clone()
 ak.Name = "AKM"
 for _, d in ipairs(ak:GetDescendants()) do
@@ -114,30 +169,40 @@ for _, d in ipairs(ak:GetDescendants()) do
 end
 ak:ScaleTo(GUN_SCALE)
 local handle = ak.PrimaryPart
-local lgAtt = ak:FindFirstChild("LeftGrip", true)
-local lgLocal = handle.CFrame:PointToObjectSpace(lgAtt.WorldPosition)
+local lgLocal = handle.CFrame:PointToObjectSpace(ak:FindFirstChild("LeftGrip", true).WorldPosition)
+local stockZ = 0
+for _, d in ipairs(ak:GetDescendants()) do
+	if d:IsA("BasePart") then
+		stockZ = math.max(stockZ, handle.CFrame:PointToObjectSpace(d.Position).Z)
+	end
+end
 local tcf = t.CFrame
-local rArm, lArm = m["Right Arm"], m["Left Arm"]
-local rHand = rArm.CFrame * Vector3.new(0, -0.95, 0)
-local lHand0 = lArm.CFrame * Vector3.new(0, -1, 0)
-local f = (lHand0 - rHand).Unit
-local up = (tcf.UpVector - f * tcf.UpVector:Dot(f)).Unit
-local gunCF = CFrame.lookAt(rHand, rHand + f, up)
+local f = (hrp.CFrame * CFrame.Angles(PITCH, 0, 0)).LookVector
+local up = (Vector3.yAxis - f * Vector3.yAxis:Dot(f)).Unit
+local stockW = tcf * Vector3.new(0.62, 0.55, -0.5)
+local gripW = stockW + f * stockZ
+local gunCF = CFrame.lookAt(gripW, gripW + f, up)
 ak:PivotTo(gunCF * handle.CFrame:ToObjectSpace(ak:GetPivot()))
-local lTarget = gunCF * lgLocal
-local pivot = lArm.CFrame * Vector3.new(0, 1, 0)
-local d = (lTarget - pivot).Unit
-local Y = -d
-local X = tcf.UpVector:Cross(Y)
-if X.Magnitude < 0.1 then X = tcf.RightVector end
-X = X.Unit
-local Z = X:Cross(Y).Unit
-local lCF = CFrame.fromMatrix(lTarget - d * 1, X, Y, Z)
-t["Left Shoulder"].C0 = tcf:ToObjectSpace(lCF)
-t["Left Shoulder"].C1 = CFrame.new()
-lArm.CFrame = lCF
-local lw = m:FindFirstChild("Clothes_LeftArm"):FindFirstChildOfClass("Weld")
-m.Clothes_LeftArm.CFrame = lArm.CFrame * lw.C0
+local function aimArm(arm, motor, pivotLocal, target)
+	local pivotW = tcf * pivotLocal
+	local dist = (target - pivotW).Magnitude
+	local d = (target - pivotW).Unit
+	local center = dist <= 2 and (pivotW + d * 1) or (target - d * 1)
+	local Y = -d
+	local X = Y:Cross(tcf.LookVector)
+	if X.Magnitude < 0.1 then X = tcf.RightVector end
+	X = X.Unit
+	if X:Dot(tcf.RightVector) < 0 then X = -X end
+	local cf = CFrame.fromMatrix(center, X, Y, X:Cross(Y).Unit)
+	motor.C0 = tcf:ToObjectSpace(cf)
+	motor.C1 = CFrame.new()
+	arm.CFrame = cf
+	local cl = m:FindFirstChild("Clothes_" .. arm.Name:gsub(" ", ""))
+	if cl then cl.CFrame = cf * cl:FindFirstChildOfClass("Weld").C0 end
+	return dist
+end
+local dR = aimArm(m["Right Arm"], t["Right Shoulder"], Vector3.new(1.5, 0.5, 0), gripW)
+local dL = aimArm(m["Left Arm"], t["Left Shoulder"], Vector3.new(-1.5, 0.5, 0), gunCF * lgLocal)
 for _, p in ipairs(ak:GetDescendants()) do
 	if p:IsA("BasePart") then
 		p.Anchored = false
@@ -153,11 +218,13 @@ for _, p in ipairs(ak:GetDescendants()) do
 	end
 end
 local hw = Instance.new("Weld")
-hw.Part0 = rArm
+hw.Part0 = m["Right Arm"]
 hw.Part1 = handle
-hw.C0 = rArm.CFrame:ToObjectSpace(handle.CFrame)
+hw.C0 = m["Right Arm"].CFrame:ToObjectSpace(handle.CFrame)
 hw.Parent = handle
 ak.Parent = m
+REACH = string.format("R %.2f L %.2f", dR, dL)
+end
 m.Parent = E
 
 local pv = workspace:FindFirstChild("SoldierPreview")
@@ -168,4 +235,4 @@ pv.HumanoidRootPart.Anchored = true
 pv:PivotTo(CFrame.new(0, 3.05, -10) * CFrame.Angles(0, math.rad(180), 0))
 pv:PivotTo(pv:GetPivot() + Vector3.new(0, 3.02 - pv.Torso.Position.Y, 0))
 pv.Parent = workspace
-return "ok"
+return "ok " .. tostring(REACH)

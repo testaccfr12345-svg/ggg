@@ -356,3 +356,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-21 - The Hit - Soldier old AK hold saved in place.
 - 2026-12-21 - The Hit - Soldier AK hold: hands on gun, gun 1.15.
 - 2026-12-21 - The Hit - AK hold v2 rejected; research + skills first.
+- 2026-12-21 - The Hit - AK hold A (old fixed) vs B (bladed) sent after research.
