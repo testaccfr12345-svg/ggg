@@ -1,3 +1,5 @@
+-- default hold = user-approved idle (2026-12-21): blade -12, left hand target, stock on shoulder
+HOLD = HOLD or "blade"; BLADE = BLADE or -12; LT = LT or Vector3.new(-0.45,-1.1,-0.95); STX = STX or 0.7; STY = STY or 0.6
 -- Builds the Soldier (cartel gunman): R6 body (from the Rookie rig), 3D clothes made in Blender (soldier_v3_blender.py),
 -- Roblox hair "Short and Sleek - Black", face "Serious Scarred Ninja", AKM in his hands.
 -- Result: ServerStorage.Enemies.Soldier + a preview copy in workspace.SoldierPreview.
@@ -108,7 +110,52 @@ weld(m.Head, hair, CFrame.new(0, 0.1, 0.1))
 -- facing the target - which is what lets the support hand reach the handguard). Idle = low ready: stock in the
 -- right shoulder pocket, muzzle pitched down. Arms: rigid R6 blocks aimed from the shoulder at their hand point;
 -- if the point is closer than an arm length the arm keeps its top at the shoulder, else it slides in (Roblox R6 trick).
-if HOLD == "shoulder2" then
+if HOLD == "oldshoulder" then
+	-- idle: the old NPC pose (left arm as it was), but the stock rests on the right shoulder and the front of the gun
+	-- sits on the left hand; only the right arm is re-aimed onto the grip
+	local tcf = t.CFrame
+	local ak = RS.Guns.AKM:Clone()
+	ak.Name = "AKM"
+	for _, dd in ipairs(ak:GetDescendants()) do
+		if dd:IsA("Script") or dd:IsA("LocalScript") or dd:IsA("Sound") or dd:IsA("ParticleEmitter") or dd:IsA("JointInstance") or dd:IsA("WeldConstraint") then dd:Destroy() end
+	end
+	ak:ScaleTo(GS or 1.1)
+	local handle = ak.PrimaryPart
+	local lgLocal = handle.CFrame:PointToObjectSpace(ak:FindFirstChild("LeftGrip", true).WorldPosition)
+	local stockW = tcf * (SHO or Vector3.new(0.72, 0.62, -0.5))
+	local lHand = m["Left Arm"].CFrame * Vector3.new(0, -(LHY or 1.05), LHZ or 0)
+	local f = (lHand - stockW).Unit
+	local up = (tcf.UpVector - f * tcf.UpVector:Dot(f)).Unit
+	local rot = CFrame.lookAt(Vector3.zero, f, up) * CFrame.Angles(0, 0, math.rad(GROLL or 0))
+	-- place the gun so its handguard point (LeftGrip) is on the left hand
+	local gunCF = rot + (lHand - (rot * lgLocal))
+	ak:PivotTo(gunCF * handle.CFrame:ToObjectSpace(ak:GetPivot()))
+	local gripW = handle.Position
+	local pivotW = tcf * Vector3.new(1.5, 0.5, 0)
+	local d = (gripW - pivotW).Unit
+	local Y = -d
+	local X = Y:Cross(tcf.LookVector)
+	if X.Magnitude < 0.1 then X = tcf.RightVector end
+	X = X.Unit
+	if X:Dot(tcf.RightVector) < 0 then X = -X end
+	local armCF = CFrame.fromMatrix(gripW - d * 1, X, Y, X:Cross(Y).Unit)
+	t["Right Shoulder"].C0 = tcf:ToObjectSpace(armCF)
+	t["Right Shoulder"].C1 = CFrame.new()
+	m["Right Arm"].CFrame = armCF
+	local cl = m.Clothes_RightArm cl.CFrame = armCF * cl:FindFirstChildOfClass("Weld").C0
+	for _, p in ipairs(ak:GetDescendants()) do
+		if p:IsA("BasePart") then
+			p.Anchored = false p.CanCollide = false p.CanQuery = false p.Massless = true
+			if p ~= handle then local w = Instance.new("WeldConstraint") w.Part0 = handle w.Part1 = p w.Parent = p end
+		end
+	end
+	local hw = Instance.new("Weld")
+	hw.Part0 = m["Right Arm"] hw.Part1 = handle hw.C0 = m["Right Arm"].CFrame:ToObjectSpace(handle.CFrame) hw.Parent = handle
+	ak.Parent = m
+	local stockEnd = 0
+	for _, p in ipairs(ak:GetDescendants()) do if p:IsA("BasePart") then stockEnd = math.max(stockEnd, handle.CFrame:PointToObjectSpace(p.Position).Z) end end
+	REACH = string.format("stock->shoulder %.2f  grip->pivot %.2f", ((handle.CFrame * Vector3.new(0, 0, stockEnd)) - stockW).Magnitude, (gripW - pivotW).Magnitude)
+elseif HOLD == "shoulder2" then
 	-- shoulder carry as R6 games pose it: right arm raised forward, rifle lying along the top of the forearm, grip in the
 	-- hand, muzzle running back up over the right shoulder; left arm hangs relaxed
 	local tcf = t.CFrame
@@ -273,6 +320,7 @@ for _, d in ipairs(ak:GetDescendants()) do
 end
 local tcf = t.CFrame
 local f = (hrp.CFrame * CFrame.Angles(PITCH, 0, 0)).LookVector
+if LT then f = ((t.CFrame * LT) - (t.CFrame * Vector3.new(STX or 0.62, STY or 0.55, -0.5))).Unit end
 local up = (Vector3.yAxis - f * Vector3.yAxis:Dot(f)).Unit
 local stockW = tcf * Vector3.new(STX or 0.62, STY or 0.55, -0.5)
 local gripW = stockW + f * stockZ

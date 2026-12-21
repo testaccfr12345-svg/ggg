@@ -364,3 +364,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-21 - The Hit - Hold = shouldered rifle, both hands.
 - 2026-12-21 - The Hit - Shouldered two-hand AK hold built + saved.
 - 2026-12-21 - The Hit - Hold must be idle (low ready), not aiming.
+- 2026-12-21 - The Hit - Soldier AK idle hold approved + saved.
