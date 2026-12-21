@@ -320,9 +320,9 @@ for _, d in ipairs(ak:GetDescendants()) do
 end
 local tcf = t.CFrame
 local f = (hrp.CFrame * CFrame.Angles(PITCH, 0, 0)).LookVector
-if LT then f = ((t.CFrame * LT) - (t.CFrame * Vector3.new(STX or 0.62, STY or 0.55, -0.5))).Unit end
+if LT then f = ((t.CFrame * LT) - (t.CFrame * Vector3.new(STX or 0.62, STY or 0.55, STZ or -0.5))).Unit end
 local up = (Vector3.yAxis - f * Vector3.yAxis:Dot(f)).Unit
-local stockW = tcf * Vector3.new(STX or 0.62, STY or 0.55, -0.5)
+local stockW = tcf * Vector3.new(STX or 0.62, STY or 0.55, STZ or -0.5)
 local gripW = stockW + f * stockZ
 local gunCF = CFrame.lookAt(gripW, gripW + f, up)
 ak:PivotTo(gunCF * handle.CFrame:ToObjectSpace(ak:GetPivot()))
