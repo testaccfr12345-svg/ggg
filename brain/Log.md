@@ -390,3 +390,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-21 - The Horizon - Pins list = tiles (narrower); aim text ok.
 - 2026-12-21 - The Horizon - Pins tiles: no select, edit+delete, New pin not yellow.
 - 2026-12-21 - The Horizon - Pins: long names truncate.
+- 2026-12-21 - The Horizon - Pins: no show-on-bar switch in New/Edit.
+- 2026-12-21 - The Horizon - Pins tiles: eye + edit only, delete in Edit.

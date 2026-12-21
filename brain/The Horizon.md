@@ -138,3 +138,6 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-21 user: in the Pins tiles: pins NOT selectable (no selected look); each pin must be DELETABLE and CHANGEABLE (edit after placing); the New pin tile must NOT be yellow (we use yellow for that effect) -> something new.
 - 2026-12-21 sent pins_ui5.png: tiles not selectable, each tile top row = eye (bar) + pencil (edit) + red bin (delete); Home (bed) only eye; New pin tile = dashed cream outline + plus (no yellow). Edit pin window (320 wide): name, colours, Show on compass bar, 'Move it to where I look', red bin + Cancel + Save.
 - 2026-12-21 user worry: long pin names / big distances colliding with the tile buttons -> names cut with '…' to the tile width (full name in Edit), distance short (1.2k).
+- 2026-12-21 user: REMOVE the 'Show on compass bar' switch from New/Edit pin (the eye on each tile stays).
+- 2026-12-21 user: tiles only get EYE (view on bar) + PENCIL (edit). No bin on tiles: delete lives inside the Edit pin window.
+- 2026-12-21 sent pins_ui8.png: Pins tiles (eye + pencil, Home eye only, dashed + New pin), Edit pin (name, colours, Move it to where I look, red bin + Cancel + Save), New pin (name, colours, Cancel + Save pin). No show-on-bar switch.
