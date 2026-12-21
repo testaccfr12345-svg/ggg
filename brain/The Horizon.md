@@ -152,3 +152,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-21 ALL pin screens sent in one picture (design/compass_pins/pins_all.png): HUD bar + Pins button, Pins 4, 10 (bottom fade), scrolled half (both fade), scrolled down (top fade), aim ok, too far, sky, New pin, Edit pin.
 - 2026-12-21 user: pin colour picker = like the old avatar hair-colour swatches: round swatch with faint white edge, selected = just a cream/white ring around it (gap), no dark ring.
 - 2026-12-21 sent pins_colours.png: New/Edit pin colour swatches 30 round + faint white edge, selected = cream 2px ring with a gap (avatar hair-colour style).
+- 2026-12-21 user: colour picker 'goated'. Fix: typed name + 'n/20' counter not centred in the text box. Then show all UIs again.
+- 2026-12-21 name box text + counter now vertically centred; all pin screens re-sent (design/compass_pins/pins_all2.png).
