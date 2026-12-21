@@ -108,7 +108,54 @@ weld(m.Head, hair, CFrame.new(0, 0.1, 0.1))
 -- facing the target - which is what lets the support hand reach the handguard). Idle = low ready: stock in the
 -- right shoulder pocket, muzzle pitched down. Arms: rigid R6 blocks aimed from the shoulder at their hand point;
 -- if the point is closer than an arm length the arm keeps its top at the shoulder, else it slides in (Roblox R6 trick).
-if HOLD == "shoulder" then
+if HOLD == "shoulder2" then
+	-- shoulder carry as R6 games pose it: right arm raised forward, rifle lying along the top of the forearm, grip in the
+	-- hand, muzzle running back up over the right shoulder; left arm hangs relaxed
+	local tcf = t.CFrame
+	local pr, yr = math.rad(SP or 35), math.rad(SY or 12)
+	local dl = Vector3.new(-math.sin(yr) * math.cos(pr), -math.sin(pr), -math.cos(yr) * math.cos(pr))
+	local d = tcf:VectorToWorldSpace(dl)
+	local Y = -d
+	local X = Y:Cross(tcf.UpVector)
+	if X.Magnitude < 0.1 then X = tcf.RightVector end
+	X = X.Unit
+	if X:Dot(tcf.RightVector) < 0 then X = -X end
+	local Z = X:Cross(Y).Unit
+	local armCF = CFrame.fromMatrix(tcf * Vector3.new(1.5, 0.5, 0) + d, X, Y, Z)
+	t["Right Shoulder"].C0 = tcf:ToObjectSpace(armCF)
+	t["Right Shoulder"].C1 = CFrame.new()
+	m["Right Arm"].CFrame = armCF
+	local lcf = tcf * CFrame.new(-1.5, 0, 0) * CFrame.Angles(math.rad(4), 0, math.rad(-4))
+	t["Left Shoulder"].C0 = tcf:ToObjectSpace(lcf)
+	t["Left Shoulder"].C1 = CFrame.new()
+	m["Left Arm"].CFrame = lcf
+	for _, n in ipairs({ "Clothes_RightArm", "Clothes_LeftArm" }) do
+		local cl = m[n] local w = cl:FindFirstChildOfClass("Weld") cl.CFrame = w.Part0.CFrame * w.C0
+	end
+	local ak = RS.Guns.AKM:Clone()
+	ak.Name = "AKM"
+	for _, dd in ipairs(ak:GetDescendants()) do
+		if dd:IsA("Script") or dd:IsA("LocalScript") or dd:IsA("Sound") or dd:IsA("ParticleEmitter") or dd:IsA("JointInstance") or dd:IsA("WeldConstraint") then dd:Destroy() end
+	end
+	ak:ScaleTo(GS or 1.1)
+	local handle = ak.PrimaryPart
+	-- "above the forearm" = the arm side facing up
+	local upSide = (tcf.UpVector - d * tcf.UpVector:Dot(d)).Unit
+	local f = -d
+	local grip = armCF * Vector3.new(0, -(GY or 0.85), 0) + upSide * (GU or 0.55)
+	local gunCF = CFrame.lookAt(grip, grip + f, upSide)
+	ak:PivotTo(gunCF * handle.CFrame:ToObjectSpace(ak:GetPivot()))
+	for _, p in ipairs(ak:GetDescendants()) do
+		if p:IsA("BasePart") then
+			p.Anchored = false p.CanCollide = false p.CanQuery = false p.Massless = true
+			if p ~= handle then local w = Instance.new("WeldConstraint") w.Part0 = handle w.Part1 = p w.Parent = p end
+		end
+	end
+	local hw = Instance.new("Weld")
+	hw.Part0 = m["Right Arm"] hw.Part1 = handle hw.C0 = m["Right Arm"].CFrame:ToObjectSpace(handle.CFrame) hw.Parent = handle
+	ak.Parent = m
+	REACH = "shoulder2"
+elseif HOLD == "shoulder" then
 	-- over-the-shoulder carry (searched offline: arena/npc/shoulder_search.py): right arm forward-down 30 deg holding the
 	-- grip, barrel resting on the right shoulder, muzzle up and back; left arm hangs relaxed
 	local tcf = t.CFrame
