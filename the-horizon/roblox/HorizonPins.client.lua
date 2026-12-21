@@ -628,7 +628,7 @@ end)
 
 UI.aim = K.new("Frame", { Name = "Aim", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false }, UI.stage)
 UI.aimDot = K.image(UI.aim, "rbxassetid://123785513666688", 8, { Name = "Dot", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(448, 207), ImageRectOffset = Vector2.new(0, 0), ImageRectSize = Vector2.new(128, 128), ImageColor3 = Color3.new(1, 1, 1) })
-UI.aimText = K.text(UI.aim, 16, { Text = "Pin this spot", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(448, 216), Size = UDim2.fromOffset(300, 22), TextXAlignment = Enum.TextXAlignment.Center, TextStrokeTransparency = 0.7 })
+UI.aimText = K.text(UI.aim, 16, { Text = "Pin this spot", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(448, 216), Size = UDim2.fromOffset(300, 22), TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = Color3.new(1, 1, 1) })
 UI.aimCancel = K.button(UI.aim, "Cancel", 110, 34, false, 17)
 UI.aimCancel.BackgroundColor3 = CONFIG.Panel
 UI.aimCancel.BackgroundTransparency = 0.45
@@ -926,7 +926,7 @@ function K.aimCheck()
 	if state ~= S.aimState then
 		S.aimState = state
 		UI.aimText.Text = state == "ok" and "Pin this spot" or state == "far" and "Too far to pin" or "Can't pin here"
-		UI.aimText.TextColor3 = state == "ok" and CONFIG.Text or CONFIG.Red
+		UI.aimText.TextColor3 = state == "ok" and Color3.new(1, 1, 1) or CONFIG.Red
 		local info = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 		TweenService:Create(UI.aimPin, info, { BackgroundTransparency = state == "ok" and 0 or 0.65 }):Play()
 		TweenService:Create(UI.aimPinLabel, info, { TextTransparency = state == "ok" and 0 or 0.45 }):Play()
