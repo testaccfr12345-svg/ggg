@@ -120,7 +120,6 @@ def leg(side):
     cuff = rbox("cuff", (1.12, 1.12, 0.12), (0, 0, -0.46), "Denim", 0.04, 2); folds(cuff, 0.02, 0.2, 30 + s)
     seam = rbox("seam", (0.02, 0.02, 1.4), (s * 0.535, 0, 0.25), "Stitch", 0.0, 0)
     boot = rbox("boot", (1.1, 1.12, 0.58), (0, -0.01, -0.765), "Leather", 0.1, 3)
-    toe = rbox("toe", (1.0, 0.5, 0.34), (0, -0.48, -0.85), "Leather", 0.14, 3)
     insole = rbox("insole", (1.06, 1.08, 0.1), (0, -0.01, -1.0), "Sole", 0.02, 1)
     parts = [j, cuff, seam, boot, insole]
     for k in range(4):
