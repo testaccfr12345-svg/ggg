@@ -118,11 +118,13 @@ if HOLD == "old" then
 	end
 	ak:ScaleTo(GSCALE or 1.15)
 	local handle = ak.PrimaryPart
-	local rHand = m["Right Arm"].CFrame * Vector3.new(0, -0.95, 0)
-	local lHand = m["Left Arm"].CFrame * Vector3.new(0, -0.95, 0)
+	-- placement found by a clip search (arena/npc/clipsearch.lua): no gun point inside either arm block,
+	-- both hand ends within 0.22 studs of the gun
+	local rHand = m["Right Arm"].CFrame * Vector3.new(0, -1.40, -0.2)
+	local lHand = m["Left Arm"].CFrame * Vector3.new(0, -1.35, 0)
 	local f = (lHand - rHand).Unit
 	local up = (t.CFrame.UpVector - f * t.CFrame.UpVector:Dot(f)).Unit
-	local gunCF = CFrame.lookAt(rHand, rHand + f, up)
+	local gunCF = CFrame.lookAt(rHand, rHand + f, up) * CFrame.Angles(0, 0, math.rad(-10))
 	ak:PivotTo(gunCF * handle.CFrame:ToObjectSpace(ak:GetPivot()))
 	for _, p in ipairs(ak:GetDescendants()) do
 		if p:IsA("BasePart") then
