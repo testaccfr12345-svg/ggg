@@ -376,3 +376,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-21 - The Horizon - Compass pin designs A/B sent.
 - 2026-12-21 - The Horizon - Pin designs: one picture, no blur.
 - 2026-12-21 - The Horizon - Pins: remove preview box; show open + create flow.
+- 2026-12-21 - The Horizon - Pins open/create flow pics sent.
