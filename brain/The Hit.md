@@ -209,3 +209,4 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - 2026-12-21 user picked face B = Serious Scarred Ninja (image 255828374, same as the old NPCs). Soldier v3 render updated; build_soldier.lua face changed.
 - 2026-12-21 user OK'd upload but then: 'make it a little better, more professional'. Added: boots = laces through eyelets on a leather tongue, thin dark sole edge (flush, no flop), back pull tab; jeans = back pocket patches with dark top hem, front pocket opening seams, side seam now dark tonal (no yellow); shirt = back yoke seam + side seams. Renders arena/npc/soldier_v3.png + soldier_v3_details.png. Export to FBX not done yet (was stopped).
 - 2026-12-21 user: 'add him' = approved Soldier v3 upload + build in Rustudio.
+- 2026-12-21 user: Soldier weapon = AKM. Add him in Rustudio.
