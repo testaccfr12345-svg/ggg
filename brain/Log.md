@@ -426,3 +426,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-21 - The Horizon - Aim text white, no stroke.
 - 2026-12-21 - The Horizon - Pins always on + top toggle for the bar.
 - 2026-12-21 - The Horizon - Pins always on + bar toggle; topbar overlap flagged.
+- 2026-12-21 - The Horizon - Bar toggle moved into Pins window header.
+- 2026-12-21 - The Horizon - Bar toggle removed; Pins button only.

@@ -259,12 +259,6 @@ function K.updateBar(force)
 	end
 end
 
-UI.toggleHolder = K.new("Frame", { Name = "BarToggle", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromOffset(896, 70), BackgroundTransparency = 1 }, UI.gui)
-UI.toggleFit = K.new("UIScale", { Scale = UI.barFit.Scale }, UI.toggleHolder)
-UI.gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-	UI.toggleFit.Scale = UI.barFit.Scale
-end)
-
 UI.btnGui = K.new("ScreenGui", { Name = "HorizonPinsButton", ResetOnSpawn = false, DisplayOrder = 13, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Enabled = touch }, playerGui)
 pcall(function()
 	UI.btnGui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
@@ -553,20 +547,6 @@ function K.updateDistances()
 	end
 end
 
-do
-	local b = K.new("ImageButton", { Name = "Toggle", AutoButtonColor = false, Image = "", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(448 - BAR.W / 2 - 26, BAR.Top + 14), Size = UDim2.fromOffset(28, 28), BackgroundColor3 = CONFIG.Panel, BackgroundTransparency = 0.5, BorderSizePixel = 0 }, UI.toggleHolder)
-	K.corner(b, UDim.new(0.5, 0))
-	local st = K.stroke(b, CONFIG.Text, 0.75, 1)
-	pcall(function()
-		st.BorderStrokePosition = Enum.BorderStrokePosition.Inner
-	end)
-	UI.toggleIcon = K.image(b, CONFIG.Icons.Eye, 15, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ImageColor3 = CONFIG.Text })
-	K.tap(b, Vector2.new(-8, -8), Vector2.new(44, 44), function()
-		S.barOn = not S.barOn
-		K.swapIcon(UI.toggleIcon, S.barOn and CONFIG.Icons.Eye or CONFIG.Icons.EyeOff, S.barOn and 0 or 0.4)
-	end)
-	UI.barToggle = b
-end
 
 UI.form = K.panel("PinForm", 320, 196)
 do
