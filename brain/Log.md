@@ -385,3 +385,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-21 - The Horizon - Compass bar approved; pin icons rejected.
 - 2026-12-21 - The Horizon - Compass pins: same-colour problem raised.
 - 2026-12-21 - The Horizon - Compass pins: pin drop + name only.
+- 2026-12-21 - The Horizon - Compass bar approved; showing pin UI again.

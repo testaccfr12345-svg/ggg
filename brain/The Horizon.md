@@ -129,3 +129,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-21 same-colour fix options sent (design/compass_pins/bar_pubg5.html/.png): E numbered colour markers (pin 1,2,3...) + distance; F pin drop + name + distance.
 - 2026-12-21 user picked F (pin drop + name) but name ONLY, no distance (e.g. just 'Copper' under the pin).
 - 2026-12-21 final bar picture sent (design/compass_pins/bar_final.html/.png): PUBG layout + pin drop in pin colour + name only under it.
+- 2026-12-21 user APPROVED the compass bar (bar_final.png: PUBG layout, pin drop in pin colour + name). Next: show the pin UI again (button/list/create) to match.
