@@ -136,36 +136,36 @@ h+=`<div class="cap" style="left:14px;bottom:12px">LIST C · SLIDES IN FROM THE 
 <div class="frame" id="v4"><div class="bg"></div>
 <script>{let h=bar(448,4,340,130,55);
 h+=`<div class="t" style="left:445.5px;top:204.5px;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)"></div>`;
-h+=`<div class="t" style="left:448px;top:222px;transform:translateX(-50%);font-size:16px;text-shadow:0 1px 3px rgba(0,0,0,.5)">Pin this spot · 12 studs</div>`;
+h+=`<div class="t" style="left:448px;top:222px;transform:translateX(-50%);font-size:16px;text-shadow:0 1px 3px rgba(0,0,0,.5)">Pin this spot</div>`;
 h+=`<div class="btn grey" style="left:${448-108}px;top:306px;width:110px;height:34px;font-size:17px;background:rgba(16,21,19,.55)">Cancel</div>`;
 h+=`<div class="btn yel" style="left:${448+12}px;top:306px;width:110px;height:34px;font-size:17px;gap:5px">${ico('pin',15,'#1B1A14',2.4)}Pin here</div>`;
 for(let i=0;i<6;i++)h+=`<div class="t" style="left:${306+i*48}px;top:356px;width:44px;height:44px;border-radius:6px;background:rgba(16,21,19,${i==0?.62:.42})"></div>`;
 h+=`<div class="t" style="left:316px;top:366px">${ico('compass',24,'#EDE8DC')}</div>`;
 h+=hudBits().replace(/<div class="t" style="left:306px[\s\S]*$/,'');
-h+=`<div class="cap" style="left:14px;bottom:12px">AIM · JUST THE CROSSHAIR, TEXT UNDER IT, SMALL BUTTONS</div>`;document.write(h)}</script></div>
+h+=`<div class="cap" style="left:14px;bottom:12px">CAN PIN</div>`;document.write(h)}</script></div>
 
 <!-- AIM sky -->
 <div class="frame" id="v5"><div class="bg" style="background:linear-gradient(#5fa9d0,#a9d2e2) !important"></div>
 <script>{let h=bar(448,4,340,130,55);
 h+=`<div class="t" style="left:445.5px;top:204.5px;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)"></div>`;
-h+=`<div class="t" style="left:448px;top:222px;transform:translateX(-50%);font-size:16px;color:#F4A497;text-shadow:0 1px 2px rgba(0,0,0,.75),0 0 6px rgba(0,0,0,.35)">Can't pin the sky</div>`;
+h+=`<div class="t" style="left:448px;top:222px;transform:translateX(-50%);font-size:16px;color:#F4A497;text-shadow:0 1px 2px rgba(0,0,0,.75),0 0 6px rgba(0,0,0,.35)">Can't pin here</div>`;
 h+=`<div class="btn grey" style="left:${448-108}px;top:306px;width:110px;height:34px;font-size:17px;background:rgba(16,21,19,.55)">Cancel</div>`;
 h+=`<div class="btn" style="left:${448+12}px;top:306px;width:110px;height:34px;font-size:17px;background:rgba(233,185,73,.35);color:rgba(27,26,20,.55);gap:5px">${ico('pin',15,'rgba(27,26,20,.55)',2.4)}Pin here</div>`;
 for(let i=0;i<6;i++)h+=`<div class="t" style="left:${306+i*48}px;top:356px;width:44px;height:44px;border-radius:6px;background:rgba(16,21,19,${i==0?.62:.42})"></div>`;
 h+=`<div class="t" style="left:316px;top:366px">${ico('compass',24,'#EDE8DC')}</div>`;
-h+=`<div class="cap" style="left:14px;bottom:12px">AIM · CAN'T MARK (SKY / TOO FAR): RED TEXT, BUTTON OFF</div>`;document.write(h)}</script></div>
+h+=`<div class="cap" style="left:14px;bottom:12px">CAN'T PIN HERE (SKY, WATER, ETC.)</div>`;document.write(h)}</script></div>
 
 <!-- AIM ok -->
 <div class="frame" id="v7"><div class="bg"></div>
 <script>{let h=bar(448,4,340,130,55);
 h+=`<div class="t" style="left:445.5px;top:204.5px;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)"></div>`;
-h+=`<div class="t" style="left:448px;top:222px;transform:translateX(-50%);font-size:16px;color:#F4A497;text-shadow:0 1px 2px rgba(0,0,0,.75),0 0 6px rgba(0,0,0,.35)">Too far to pin · max 300 studs</div>`;
+h+=`<div class="t" style="left:448px;top:222px;transform:translateX(-50%);font-size:16px;color:#F4A497;text-shadow:0 1px 2px rgba(0,0,0,.75),0 0 6px rgba(0,0,0,.35)">Too far · 300 studs max</div>`;
 h+=`<div class="btn grey" style="left:${448-108}px;top:306px;width:110px;height:34px;font-size:17px;background:rgba(16,21,19,.55)">Cancel</div>`;
 h+=`<div class="btn" style="left:${448+12}px;top:306px;width:110px;height:34px;font-size:17px;background:rgba(233,185,73,.35);color:rgba(27,26,20,.55);gap:5px">${ico('pin',15,'rgba(27,26,20,.55)',2.4)}Pin here</div>`;
 for(let i=0;i<6;i++)h+=`<div class="t" style="left:${306+i*48}px;top:356px;width:44px;height:44px;border-radius:6px;background:rgba(16,21,19,${i==0?.62:.42})"></div>`;
 h+=`<div class="t" style="left:316px;top:366px">${ico('compass',24,'#EDE8DC')}</div>`;
 h+=hudBits().replace(/<div class="t" style="left:306px[\s\S]*$/,'');
-h+=`<div class="cap" style="left:14px;bottom:12px">CAN'T PLACE · RED TEXT, PIN HERE GOES DIM (SKY = "CAN'T PIN THE SKY")</div>`;document.write(h)}</script></div>
+h+=`<div class="cap" style="left:14px;bottom:12px">TOO FAR</div>`;document.write(h)}</script></div>
 
 <!-- NEW PIN narrow -->
 <div class="frame" id="v6"><div class="bg"></div><div class="dim"></div>

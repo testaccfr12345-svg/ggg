@@ -161,3 +161,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-21 newest full set sent: design/compass_pins/pins_all4.png (bar + Pins button, Pins 4/10/scroll fades, aim ok/too far/sky, New pin, Edit pin with bin B, no distances).
 - 2026-12-21 user: Edit pin buttons evenly spaced (Cancel sat too close to Save); aim screens: NO dark circle/haze at the aim spot; Pin here button gets an icon.
 - 2026-12-21 sent pins_all5.png: Edit pin buttons evenly spaced (8 gaps), no dark haze behind the aim text (red text keeps a tight text shadow), Pin here has a pin icon (dimmed when blocked).
+- 2026-12-21 user: aim text = 3 states only: 'Pin this spot' (no studs), 'Can't pin here' (sky / bad spot), too far (only this one says 300 studs) -> 'Too far · 300 studs max'.
+- 2026-12-21 sent pins_aim_texts.png: 'Pin this spot' (white), 'Can't pin here' (red), 'Too far · 300 studs max' (red); Pin here dims when red.
