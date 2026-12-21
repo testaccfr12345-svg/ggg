@@ -45,7 +45,7 @@ local CONFIG = {
 		Arrow = "rbxassetid://128158067063257",
 		Haze = "rbxassetid://124518107594960",
 	},
-	Bar = { W = 340, Span = 94, Top = 4 },
+	Bar = { W = 300, Span = 300 / 3.6, Top = 4 },
 	Window = { Tile = Vector2.new(100, 72), Gap = 6, Cols = 3, Pad = 10 },
 }
 
@@ -166,6 +166,55 @@ end
 UI.barArrow = K.image(UI.barHolder, CONFIG.Icons.Arrow, 9, { Name = "Arrow", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(448, BAR.Top - 3), ImageColor3 = CONFIG.Accent })
 UI.bearing = K.text(UI.barHolder, 17, { Name = "Bearing", Text = "0", AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(40, 20), Position = UDim2.fromOffset(448, BAR.Top + 4), TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = CONFIG.Accent })
 
+function K.edgeRight(gui, name)
+	local g = playerGui:FindFirstChild(gui)
+	local o = g and g.Enabled and g:FindFirstChild(name, true)
+	if o and o:IsA("GuiObject") and o.Visible and o.AbsoluteSize.X > 0 then
+		return o.AbsolutePosition.X + o.AbsoluteSize.X
+	end
+end
+
+function K.edgeLeft(gui, name)
+	local g = playerGui:FindFirstChild(gui)
+	local o = g and g.Enabled and g:FindFirstChild(name, true)
+	if o and o:IsA("GuiObject") and o.Visible and o.AbsoluteSize.X > 0 then
+		return o.AbsolutePosition.X
+	end
+end
+
+function K.layoutBar()
+	local k = math.max(UI.barFit.Scale, 0.01)
+	local origin = UI.gui.AbsolutePosition.X
+	local screenW = UI.gui.AbsoluteSize.X
+	local left = GuiService.TopbarInset.Min.X + origin
+	for _, r in ipairs({ K.edgeRight("HorizonPlayerList", "PlayersButton"), K.edgeRight("HorizonSettingsGear", "SettingsButton"), K.edgeRight("HorizonPCSettingsGear", "SettingsButton") }) do
+		left = math.max(left, r)
+	end
+	local right = K.edgeLeft("HorizonFps", "Haze") or (origin + screenW)
+	local margin = 10 * k
+	local cx = origin + screenW / 2
+	local half = math.min(cx - left, right - cx) - margin
+	local w = math.floor(math.clamp(half * 2 / k - 70, 0, 340))
+	local y = 0
+	if w < 120 then
+		cx = (left + right) / 2
+		w = math.floor(math.clamp((right - left - 2 * margin) / k - 70, 0, 340))
+		if w < 120 then
+			cx = origin + screenW / 2
+			w = 300
+			y = GuiService.TopbarInset.Max.Y + 2 - (UI.gui.AbsolutePosition.Y + GuiService:GetGuiInset().Y)
+		end
+	end
+	if w ~= BAR.W or cx ~= S.barX or y ~= S.barY then
+		BAR.W = w
+		BAR.Span = w / 3.6
+		S.barX, S.barY = cx, y
+		UI.barHolder.Position = UDim2.fromOffset(cx - origin, math.max(0, y))
+		UI.barHaze.Size = UDim2.fromOffset(w + 60, 66)
+		K.updateBar(true)
+	end
+end
+
 function K.barPin(i)
 	local e = UI.bar.pins[i]
 	if e then
@@ -173,7 +222,7 @@ function K.barPin(i)
 	end
 	local f = K.new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(90, 32), BackgroundTransparency = 1 }, UI.barHolder)
 	local drop = K.image(f, CONFIG.Icons.Drop, 14, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 0) })
-	local name = K.text(f, 12, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 16), Size = UDim2.fromOffset(90, 13), TextXAlignment = Enum.TextXAlignment.Center, TextTruncate = Enum.TextTruncate.AtEnd })
+	local name = K.text(f, 12, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 16), Size = UDim2.fromOffset(70, 13), TextXAlignment = Enum.TextXAlignment.Center, TextTruncate = Enum.TextTruncate.AtEnd })
 	e = { f = f, drop = drop, name = name }
 	UI.bar.pins[i] = e
 	return e
@@ -991,6 +1040,10 @@ do
 		end
 		tick = 0
 		K.setHolding(K.heldCompass())
+		S.layoutT = (S.layoutT or 0) + 1
+		if S.layoutT % 10 == 1 then
+			K.layoutBar()
+		end
 		if S.holding then
 			K.updateBar(true)
 		end
