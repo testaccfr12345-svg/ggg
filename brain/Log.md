@@ -352,3 +352,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-21 - The Hit - Soldier v3 approved for upload.
 - 2026-12-21 - The Hit - Soldier gets the AKM; build in Rustudio.
 - 2026-12-21 - The Hit - Soldier uploaded + built in TheHit with AKM, saved.
+- 2026-12-21 - The Hit - Soldier AK hold = old NPC idle pose.

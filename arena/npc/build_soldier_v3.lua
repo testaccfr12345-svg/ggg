@@ -53,17 +53,27 @@ local logo = m.Torso:FindFirstChild("roblox")
 if logo then logo:Destroy() end
 m.Head.face.Texture = "rbxassetid://" .. FACE
 
--- ready stance: both arms forward to hold the rifle (set before welding so the arm parts are already posed)
+-- same AK hold as the old AK NPCs (arena/NPCAnim.lua idle pose: joint C1 = identity, C0 = pose)
+local CF = CFrame.new
+local POSE = {
+	gun = CF(-0.583096504, -1.87343168, 0.0918724537, 0.808914721, -0.582031429, 0.0830438882, -0.166903317, -0.0918986499, 0.981681228, -0.56373775, -0.807956576, -0.171481162),
+	rs = CF(1.32261992, 0.220639229, -0.279059082, 0.766044497, 0.604022682, -0.219846413, -0.492403805, 0.331587851, -0.804728508, -0.413175881, 0.724711061, 0.551434159),
+	ls = CF(-1.16202736, -0.00836706161, -0.880517244, 0.939692557, -0.342020094, -2.98023224e-08, 0.171009958, 0.46984598, -0.866025567, 0.296198159, 0.813797832, 0.499999642),
+	lh = CF(-0.599619389, -1.99128425, 0, 0.996194661, 0.087155968, 0, -0.087155968, 0.996194661, 0, 0, 0, 1),
+	rh = CF(0.599619389, -1.99128449, 0, 0.996194661, -0.087155968, 0, 0.087155968, 0.996194661, 0, 0, 0, 1),
+	neck = CF(0, 1.5, 0),
+}
 local t = m.Torso
 m:PivotTo(CFrame.new(0, 3, 0))
-local RY, RS_, LY, LS = math.rad(RYAW or 20), math.rad(RSW or 75), math.rad(LYAW or -45), math.rad(LSW or -80)
-t["Right Shoulder"].C0 = t["Right Shoulder"].C0 * CFrame.Angles(0, RY, 0) * CFrame.Angles(0, 0, RS_)
-t["Left Shoulder"].C0 = t["Left Shoulder"].C0 * CFrame.Angles(0, LY, 0) * CFrame.Angles(0, 0, LS)
-local function poseCF(motor)
-	return motor.Part0.CFrame * motor.C0 * motor.C1:Inverse()
+local J = { { t["Right Shoulder"], POSE.rs }, { t["Left Shoulder"], POSE.ls }, { t["Right Hip"], POSE.rh }, { t["Left Hip"], POSE.lh }, { t.Neck, POSE.neck } }
+m.HumanoidRootPart.RootJoint.C0 = CF()
+m.HumanoidRootPart.RootJoint.C1 = CF()
+t.CFrame = m.HumanoidRootPart.CFrame
+for _, j in ipairs(J) do
+	j[1].C0 = j[2]
+	j[1].C1 = CF()
+	j[1].Part1.CFrame = t.CFrame * j[2]
 end
-m["Right Arm"].CFrame = poseCF(t["Right Shoulder"])
-m["Left Arm"].CFrame = poseCF(t["Left Shoulder"])
 
 for _, c in ipairs(CLOTHES) do
 	local mp = firstMeshPart(IS:LoadAsset(c[2]))
@@ -94,33 +104,35 @@ hair.Massless = true
 hair.Parent = m
 weld(m.Head, hair, CFrame.new(0, 0.1, 0.1))
 
--- AKM in the right hand, pointing forward
+-- AKM: same offsets as the old NPCs (scale 1.3, handle 0.966 along the old gun part, tuned nudge)
 local ak = RS.Guns.AKM:Clone()
 ak.Name = "AKM"
+for _, d in ipairs(ak:GetDescendants()) do
+	if d:IsA("Script") or d:IsA("LocalScript") or d:IsA("Sound") or d:IsA("ParticleEmitter") or d:IsA("JointInstance") or d:IsA("WeldConstraint") then d:Destroy() end
+end
+ak:ScaleTo(1.3)
+local handle = ak.PrimaryPart
+local gunPart = m["Right Arm"].CFrame * POSE.gun
+local target = gunPart * CF(0, 0, 0.966) * CF(-0.01, 0.06, 0) * CFrame.Angles(math.rad(3), 0, math.rad(2))
+ak:PivotTo(target * handle.CFrame:ToObjectSpace(ak:GetPivot()))
 for _, d in ipairs(ak:GetDescendants()) do
 	if d:IsA("BasePart") then
 		d.Anchored = false
 		d.CanCollide = false
 		d.CanQuery = false
 		d.Massless = true
-	end
-end
-local handle = ak.PrimaryPart
-local c0 = CFrame.new(0, -1.05, -0.15) * CFrame.Angles(math.rad(-90), 0, 0)
-local target = m["Right Arm"].CFrame * c0
-ak:PivotTo(target * handle.CFrame:Inverse() * ak:GetPivot())
-for _, d in ipairs(ak:GetDescendants()) do
-	if d:IsA("BasePart") and d ~= handle then
-		local w = Instance.new("WeldConstraint")
-		w.Part0 = handle
-		w.Part1 = d
-		w.Parent = d
+		if d ~= handle then
+			local w = Instance.new("WeldConstraint")
+			w.Part0 = handle
+			w.Part1 = d
+			w.Parent = d
+		end
 	end
 end
 local hw = Instance.new("Weld")
 hw.Part0 = m["Right Arm"]
 hw.Part1 = handle
-hw.C0 = c0
+hw.C0 = m["Right Arm"].CFrame:ToObjectSpace(handle.CFrame)
 hw.Parent = handle
 ak.Parent = m
 m.Parent = E
