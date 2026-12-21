@@ -198,3 +198,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-21 Pins: always on (no compass item needed), test button removed, top eye toggle left of the bar fades the bar in/out (0.18/0.14). Recheck done: 0 errors. ‼️ On the real phone the bar (278..618 design) overlaps the Roblox topbar player-count pill (ends ~334) and the FPS counter (starts ~570); asked user how to fix.
 - 2026-12-21 bar toggle eye was hidden under Roblox's top-left topbar buttons (CoreGui draws above). Moved the toggle into the Pins window header (left of the X).
 - 2026-12-21 user (angry): NO bar toggle/eye button at all. Only the Pins button. Compass bar always shown. Removed.
+- 2026-12-21 user: compass bar fits between the left topbar buttons (players pill / gear) and the FPS counter on every phone; text not tiny. Rustudio: stop/play freely.

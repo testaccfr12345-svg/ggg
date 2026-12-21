@@ -23,3 +23,4 @@
 - 2026-12-20 user: ALWAYS put every script change into the saved place file (install in edit + save_place). A live swap in Play alone is not enough.
 - 2026-12-20 user: prompts for the other Claude must NOT name the game or its place id.
 - 2026-12-20 user: apply prompts for the other Claude: no 'Play once, check errors, save, report' step.
+- 2026-12-21 USER RULE: never ask 'should I stop/play' - just stop and start Play in Rustudio myself when needed. Compass bar must not collide with the FPS counter / players pill on any phone, but not get tiny.
