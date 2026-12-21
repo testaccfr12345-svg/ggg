@@ -167,3 +167,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-21 user: too-far text = 'Too far to pin' (no studs at all). Final aim texts: 'Pin this spot' / 'Can't pin here' / 'Too far to pin'.
 - 2026-12-21 newest all-in-one sent (design/compass_pins/pins_all6.png, zoomed crops).
 - 2026-12-21 user: panel corners now too round -> a bit sharper (18 -> 15 on all pin windows).
+- 2026-12-21 user: make all icons the pins UI needs, SHOW FIRST (no upload until approved).
+- 2026-12-21 pin icons drawn (NOT uploaded): the-horizon/design/compass_pins/icons/ Pins, PinDrop (solid, tinted per pin colour), PinEye, PinEyeOff, PinEdit, PinDelete, PinPlus, PinClose; 512 white alpha-only; preview pin_icons_preview.png. Waiting for approval.

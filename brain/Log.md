@@ -406,3 +406,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-21 - The Horizon - Aim texts: 3 states.
 - 2026-12-21 - The Horizon - Aim texts final (no studs).
 - 2026-12-21 - The Horizon - Pin panels radius 15.
+- 2026-12-21 - The Horizon - Pin icons: preview first.
