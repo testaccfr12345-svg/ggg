@@ -349,3 +349,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-21 - The Hit - Old NPC faces (Furious George / Serious Scarred Ninja) shown.
 - 2026-12-21 - The Hit - Soldier face = Serious Scarred Ninja.
 - 2026-12-21 - The Hit - Soldier detail pass (boots laces, jeans pockets, shirt seams).
+- 2026-12-21 - The Hit - Soldier v3 approved for upload.
