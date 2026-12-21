@@ -45,7 +45,7 @@ local CONFIG = {
 		Arrow = "rbxassetid://128158067063257",
 		Haze = "rbxassetid://124518107594960",
 	},
-	Bar = { W = 340, Span = 130, Top = 4 },
+	Bar = { W = 400, Span = 110, Top = 4 },
 	Window = { Tile = Vector2.new(100, 72), Gap = 6, Cols = 3, Pad = 10 },
 }
 
@@ -154,17 +154,17 @@ for a = 0, 345, 15 do
 	local L = ({ [0] = "N", [90] = "E", [180] = "S", [270] = "W" })[a]
 	local o
 	if L then
-		o = K.text(UI.barHolder, 21, { Text = L, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(30, 22), Position = UDim2.fromOffset(448, BAR.Top + 1), TextXAlignment = Enum.TextXAlignment.Center, TextStrokeTransparency = 0.88 })
+		o = K.text(UI.barHolder, 21, { Text = L, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(30, 22), Position = UDim2.fromOffset(448, BAR.Top + 1), TextXAlignment = Enum.TextXAlignment.Center })
 	elseif a % 45 == 0 then
 		o = K.new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(1.5, 10), Position = UDim2.fromOffset(448, BAR.Top + 6), BackgroundColor3 = CONFIG.Text, BackgroundTransparency = 0.3, BorderSizePixel = 0 }, UI.barHolder)
 		K.corner(o, 1)
 	else
-		o = K.text(UI.barHolder, 14, { Text = tostring(a), AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(30, 15), Position = UDim2.fromOffset(448, BAR.Top + 5), TextXAlignment = Enum.TextXAlignment.Center, TextStrokeTransparency = 0.88 })
+		o = K.text(UI.barHolder, 14, { Text = tostring(a), AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(30, 15), Position = UDim2.fromOffset(448, BAR.Top + 5), TextXAlignment = Enum.TextXAlignment.Center })
 	end
 	table.insert(UI.bar.labels, { o = o, a = a, base = o:IsA("TextLabel") and (L and 0 or 0.15) or 0.3 })
 end
 K.image(UI.barHolder, CONFIG.Icons.Arrow, 9, { Name = "Arrow", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(448, BAR.Top - 3), ImageColor3 = CONFIG.Accent })
-UI.bearing = K.text(UI.barHolder, 19, { Name = "Bearing", Text = "0", AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(40, 20), Position = UDim2.fromOffset(448, BAR.Top + 4), TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = CONFIG.Accent, TextStrokeTransparency = 0.88 })
+UI.bearing = K.text(UI.barHolder, 17, { Name = "Bearing", Text = "0", AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(40, 20), Position = UDim2.fromOffset(448, BAR.Top + 4), TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = CONFIG.Accent })
 
 function K.barPin(i)
 	local e = UI.bar.pins[i]
@@ -173,7 +173,7 @@ function K.barPin(i)
 	end
 	local f = K.new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(90, 32), BackgroundTransparency = 1 }, UI.barHolder)
 	local drop = K.image(f, CONFIG.Icons.Drop, 14, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 0) })
-	local name = K.text(f, 12, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 16), Size = UDim2.fromOffset(90, 13), TextXAlignment = Enum.TextXAlignment.Center, TextStrokeTransparency = 0.85, TextTruncate = Enum.TextTruncate.AtEnd })
+	local name = K.text(f, 12, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 16), Size = UDim2.fromOffset(90, 13), TextXAlignment = Enum.TextXAlignment.Center, TextTruncate = Enum.TextTruncate.AtEnd })
 	e = { f = f, drop = drop, name = name }
 	UI.bar.pins[i] = e
 	return e
@@ -192,11 +192,16 @@ function K.updateBar(force)
 	local half = BAR.Span / 2
 	for _, l in ipairs(UI.bar.labels) do
 		local rel = K.wrap(l.a - h)
-		local show = math.abs(rel) <= half and math.abs(rel) >= 9
+		local show = math.abs(rel) <= half
 		l.o.Visible = show
 		if show then
-			l.o.Position = UDim2.fromOffset(448 + rel / BAR.Span * BAR.W, l.o.Position.Y.Offset)
-			local fade = 1 - math.clamp(1 - (math.abs(rel) / half) ^ 4, 0, 1)
+			local dx = rel / BAR.Span * BAR.W
+			l.o.Position = UDim2.fromOffset(448 + dx, l.o.Position.Y.Offset)
+			local k = math.max(UI.barFit.Scale, 0.01)
+			local hw = l.o:IsA("TextLabel") and l.o.TextBounds.X / 2 / k or 1
+			local gap = math.abs(dx) - hw - UI.bearing.TextBounds.X / 2 / k
+			local cover = math.clamp(1 - (gap - 1) / 6, 0, 1)
+			local fade = math.max(1 - math.clamp(1 - (math.abs(rel) / half) ^ 4, 0, 1), cover)
 			if l.o:IsA("TextLabel") then
 				l.o.TextTransparency = l.base + (1 - l.base) * fade
 			else
@@ -222,15 +227,16 @@ function K.updateBar(force)
 		do
 			n += 1
 			local e = K.barPin(n)
-			local rel = K.wrap(K.bearing(p.pos - root.Position) - h)
-			local off = math.abs(rel) > half
-			rel = math.clamp(rel, -half, half)
+			local raw = K.wrap(K.bearing(p.pos - root.Position) - h)
+			local off = math.abs(raw) > half
+			local rel = math.clamp(raw, -half, half)
+			local dim = math.clamp((math.abs(raw) - (half - 14)) / 14, 0, 1) * 0.5
 			e.f.Visible = true
-			e.f.Position = UDim2.fromOffset(448 + rel / BAR.Span * BAR.W * (off and 1.04 or 1), BAR.Top + 26)
+			e.f.Position = UDim2.fromOffset(448 + rel / BAR.Span * BAR.W, BAR.Top + 26)
 			e.drop.ImageColor3 = CONFIG.Colors[p.color] or CONFIG.Text
-			e.drop.ImageTransparency = off and 0.5 or 0
-			e.name.Text = (off and rel < 0 and "‹" or "") .. p.name .. (off and rel > 0 and "›" or "")
-			e.name.TextTransparency = off and 0.5 or 0
+			e.drop.ImageTransparency = dim
+			e.name.Text = (off and raw < 0 and "‹" or "") .. p.name .. (off and raw > 0 and "›" or "")
+			e.name.TextTransparency = dim
 			local x = e.f.Position.X.Offset
 			local clash = false
 			for _, tx in ipairs(taken) do
@@ -971,6 +977,9 @@ do
 		end
 		tick = 0
 		K.setHolding(K.heldCompass())
+		if S.holding then
+			K.updateBar(true)
+		end
 		UI.pinsButton.Visible = touch and S.holding and not K.inventoryOpen()
 		if S.open == "aim" then
 			K.aimCheck()
