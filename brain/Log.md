@@ -392,3 +392,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-21 - The Horizon - Pins: long names truncate.
 - 2026-12-21 - The Horizon - Pins: no show-on-bar switch in New/Edit.
 - 2026-12-21 - The Horizon - Pins tiles: eye + edit only, delete in Edit.
+- 2026-12-21 - The Horizon - Pins: Home editable + deletable.

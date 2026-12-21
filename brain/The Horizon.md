@@ -141,3 +141,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-21 user: REMOVE the 'Show on compass bar' switch from New/Edit pin (the eye on each tile stays).
 - 2026-12-21 user: tiles only get EYE (view on bar) + PENCIL (edit). No bin on tiles: delete lives inside the Edit pin window.
 - 2026-12-21 sent pins_ui8.png: Pins tiles (eye + pencil, Home eye only, dashed + New pin), Edit pin (name, colours, Move it to where I look, red bin + Cancel + Save), New pin (name, colours, Cancel + Save pin). No show-on-bar switch.
+- 2026-12-21 user: Home must be removable/editable too (gets the pencil like the others).
