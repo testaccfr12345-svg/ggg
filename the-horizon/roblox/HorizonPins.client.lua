@@ -166,45 +166,11 @@ end
 UI.barArrow = K.image(UI.barHolder, CONFIG.Icons.Arrow, 9, { Name = "Arrow", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(448, BAR.Top - 3), ImageColor3 = CONFIG.Accent })
 UI.bearing = K.text(UI.barHolder, 17, { Name = "Bearing", Text = "0", AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(40, 20), Position = UDim2.fromOffset(448, BAR.Top + 4), TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = CONFIG.Accent })
 
-function K.edgeRight(gui, name)
-	local g = playerGui:FindFirstChild(gui)
-	local o = g and g.Enabled and g:FindFirstChild(name, true)
-	if o and o:IsA("GuiObject") and o.Visible and o.AbsoluteSize.X > 0 then
-		return o.AbsolutePosition.X + o.AbsoluteSize.X
-	end
-end
-
-function K.edgeLeft(gui, name)
-	local g = playerGui:FindFirstChild(gui)
-	local o = g and g.Enabled and g:FindFirstChild(name, true)
-	if o and o:IsA("GuiObject") and o.Visible and o.AbsoluteSize.X > 0 then
-		return o.AbsolutePosition.X
-	end
-end
-
 function K.layoutBar()
-	local k = math.max(UI.barFit.Scale, 0.01)
 	local origin = UI.gui.AbsolutePosition.X
-	local screenW = UI.gui.AbsoluteSize.X
-	local left = GuiService.TopbarInset.Min.X + origin
-	for _, r in ipairs({ K.edgeRight("HorizonPlayerList", "PlayersButton"), K.edgeRight("HorizonSettingsGear", "SettingsButton"), K.edgeRight("HorizonPCSettingsGear", "SettingsButton") }) do
-		left = math.max(left, r)
-	end
-	local right = K.edgeLeft("HorizonFps", "Haze") or (origin + screenW)
-	local margin = 10 * k
-	local cx = origin + screenW / 2
-	local half = math.min(cx - left, right - cx) - margin
-	local w = math.floor(math.clamp(half * 2 / k - 70, 0, 340))
-	local y = 0
-	if w < 120 then
-		cx = (left + right) / 2
-		w = math.floor(math.clamp((right - left - 2 * margin) / k - 70, 0, 340))
-		if w < 120 then
-			cx = origin + screenW / 2
-			w = 300
-			y = GuiService.TopbarInset.Max.Y + 2 - (UI.gui.AbsolutePosition.Y + GuiService:GetGuiInset().Y)
-		end
-	end
+	local cx = origin + UI.gui.AbsoluteSize.X / 2
+	local w = 300
+	local y = GuiService.TopbarInset.Max.Y + 2 - (UI.gui.AbsolutePosition.Y + GuiService:GetGuiInset().Y)
 	if w ~= BAR.W or cx ~= S.barX or y ~= S.barY then
 		BAR.W = w
 		BAR.Span = w / 3.6

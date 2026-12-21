@@ -1070,7 +1070,7 @@ local function placeGear()
 	pcall(function()
 		local inset = GuiService.TopbarInset
 		if inset.Min.X > 0 and inset.Max.X > inset.Min.X then
-			x = math.floor(inset.Min.X - gearGui.AbsolutePosition.X + 0.5)
+			x = math.floor(inset.Min.X + 8 - gearGui.AbsolutePosition.X + 0.5)
 		end
 	end)
 	gear.Position = UDim2.fromOffset(x, GEAR_Y)
