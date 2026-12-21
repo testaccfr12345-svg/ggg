@@ -7,7 +7,7 @@ local LOOK = {
 	shirt = "rbxassetid://90972835906291", -- our baroque cartel shirt (open collar, tank top, gold chain, short sleeves)
 	pants = "rbxassetid://107876928493412", -- our dark jeans, gold buckle belt, work boots
 	hair = 9243992729, -- Roblox "Short and Sleek - Black"
-	face = 86487700, -- Roblox "Man Face"
+	face = 255828374, -- Roblox "Serious Scarred Ninja" (old NPC face, user pick)
 }
 local desc = Instance.new("HumanoidDescription")
 for _, k in ipairs({ "HeadColor", "TorsoColor", "LeftArmColor", "RightArmColor", "LeftLegColor", "RightLegColor" }) do desc[k] = SKIN end

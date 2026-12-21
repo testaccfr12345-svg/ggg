@@ -187,7 +187,7 @@ def rbx_obj(name, path, scale, loc):
     o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); o.scale = (scale,) * 3; o.location = loc; return o
 h = rbx_obj("Head", os.path.join(NPC, "rbx/head.mesh"), 1.0, (0, 0, 1.5))
 hm = bpy.data.materials.new("HeadM"); hm.use_nodes = True; nt = hm.node_tree; b = nt.nodes["Principled BSDF"]
-ft = nt.nodes.new("ShaderNodeTexImage"); ft.image = bpy.data.images.load(os.path.join(NPC, "rbx/face_thumb.png")); ft.extension = "CLIP"
+ft = nt.nodes.new("ShaderNodeTexImage"); ft.image = bpy.data.images.load(os.path.join(NPC, "rbx/face_ninja.png")); ft.extension = "CLIP"
 sk = nt.nodes.new("ShaderNodeRGB"); sk.outputs[0].default_value = (*SKIN, 1); mx = nt.nodes.new("ShaderNodeMixRGB")
 nt.links.new(ft.outputs["Alpha"], mx.inputs["Fac"]); nt.links.new(sk.outputs[0], mx.inputs[1]); nt.links.new(ft.outputs["Color"], mx.inputs[2]); nt.links.new(mx.outputs[0], b.inputs["Base Color"]); h.data.materials.append(hm)
 hair = rbx_obj("Hair", os.path.join(NPC, "rbx/m_6938205353.bin"), 2.55, (0, 0.1, 1.6))
