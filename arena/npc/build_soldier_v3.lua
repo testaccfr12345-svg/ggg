@@ -274,7 +274,7 @@ end
 local tcf = t.CFrame
 local f = (hrp.CFrame * CFrame.Angles(PITCH, 0, 0)).LookVector
 local up = (Vector3.yAxis - f * Vector3.yAxis:Dot(f)).Unit
-local stockW = tcf * Vector3.new(0.62, 0.55, -0.5)
+local stockW = tcf * Vector3.new(STX or 0.62, STY or 0.55, -0.5)
 local gripW = stockW + f * stockZ
 local gunCF = CFrame.lookAt(gripW, gripW + f, up)
 ak:PivotTo(gunCF * handle.CFrame:ToObjectSpace(ak:GetPivot()))
@@ -282,7 +282,7 @@ local function aimArm(arm, motor, pivotLocal, target)
 	local pivotW = tcf * pivotLocal
 	local dist = (target - pivotW).Magnitude
 	local d = (target - pivotW).Unit
-	local center = dist <= 2 and (pivotW + d * 1) or (target - d * 1)
+	local center = target - d * 1
 	local Y = -d
 	local X = Y:Cross(tcf.LookVector)
 	if X.Magnitude < 0.1 then X = tcf.RightVector end
