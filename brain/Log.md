@@ -346,3 +346,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-21 - The Hit - Soldier: toe bumps removed; 8 face options sent.
 - 2026-12-21 - The Hit - Scarier Roblox face options sent.
 - 2026-12-21 - The Hit - Soldier face = Man Face (kept); toe bumps gone.
+- 2026-12-21 - The Hit - Old NPC faces (Furious George / Serious Scarred Ninja) shown.
