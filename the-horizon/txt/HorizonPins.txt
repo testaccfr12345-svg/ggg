@@ -45,7 +45,7 @@ local CONFIG = {
 		Arrow = "rbxassetid://128158067063257",
 		Haze = "rbxassetid://124518107594960",
 	},
-	Bar = { W = 400, Span = 110, Top = 4 },
+	Bar = { W = 340, Span = 94, Top = 4 },
 	Window = { Tile = Vector2.new(100, 72), Gap = 6, Cols = 3, Pad = 10 },
 }
 
@@ -627,9 +627,7 @@ UI.input:GetPropertyChangedSignal("Text"):Connect(function()
 end)
 
 UI.aim = K.new("Frame", { Name = "Aim", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false }, UI.stage)
-UI.aimDot = K.new("Frame", { Name = "Dot", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(448, 207), Size = UDim2.fromOffset(5, 5), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0 }, UI.aim)
-K.corner(UI.aimDot, UDim.new(0.5, 0))
-K.stroke(UI.aimDot, Color3.new(0, 0, 0), 0.65, 1)
+UI.aimDot = K.image(UI.aim, "rbxassetid://123785513666688", 8, { Name = "Dot", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(448, 207), ImageRectOffset = Vector2.new(0, 0), ImageRectSize = Vector2.new(128, 128), ImageColor3 = Color3.new(1, 1, 1) })
 UI.aimText = K.text(UI.aim, 16, { Text = "Pin this spot", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(448, 216), Size = UDim2.fromOffset(300, 22), TextXAlignment = Enum.TextXAlignment.Center, TextStrokeTransparency = 0.7 })
 UI.aimCancel = K.button(UI.aim, "Cancel", 110, 34, false, 17)
 UI.aimCancel.BackgroundColor3 = CONFIG.Panel
@@ -640,6 +638,7 @@ UI.aimPin.Position = UDim2.fromOffset(448 + 8, 306)
 UI.aimPinLabel.Size = UDim2.new(1, -18, 1, 0)
 UI.aimPinLabel.Position = UDim2.fromOffset(18, 0)
 UI.aimPinIcon = K.image(UI.aimPin, CONFIG.Icons.Pins, 15, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 16, 0.5, 0), ImageColor3 = CONFIG.Dark })
+UI.aimHint = K.text(UI.aim, 13, { Text = "Click to pin  ·  Right click to cancel", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(448, 344), Size = UDim2.fromOffset(300, 16), TextXAlignment = Enum.TextXAlignment.Center, TextTransparency = 0.4, Visible = not touch })
 
 function K.collect(root)
 	local list = {}
@@ -765,6 +764,7 @@ function K.show(which, instant)
 	end
 	if which == "aim" then
 		K.backdrop(false)
+		UI.aimDot.Visible = playerGui:FindFirstChild("HorizonCrosshair") == nil
 		UI.aim.Visible = true
 	elseif which then
 		if not prev or prev == "aim" then
@@ -962,6 +962,14 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	end
 	if input.KeyCode == Enum.KeyCode.P then
 		K.togglePins()
+	elseif S.open == "aim" and not touch then
+		if input.UserInputType == Enum.UserInputType.MouseButton1 then
+			if S.aimOk and S.aimPos then
+				K.openNew(S.aimPos)
+			end
+		elseif input.UserInputType == Enum.UserInputType.MouseButton2 then
+			K.openList()
+		end
 	end
 end)
 

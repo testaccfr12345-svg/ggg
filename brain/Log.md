@@ -421,3 +421,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-21 - The Horizon - Pins: press no shrink, dist lower, eye plain fade.
 - 2026-12-21 - The Horizon - Compass bar: overlap-only fade + smooth pin edge fade.
 - 2026-12-21 - The Horizon - Compass bar plain text (no strokes).
+- 2026-12-21 - The Horizon - Pins PC aim controls.
+- 2026-12-21 - The Horizon - Pins aim uses our blob cursor.
