@@ -355,3 +355,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-21 - The Hit - Soldier AK hold = old NPC idle pose.
 - 2026-12-21 - The Hit - Soldier old AK hold saved in place.
 - 2026-12-21 - The Hit - Soldier AK hold: hands on gun, gun 1.15.
+- 2026-12-21 - The Hit - AK hold v2 rejected; research + skills first.
