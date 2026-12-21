@@ -146,3 +146,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-21 sent pins_ui9.png: title moved up, count in a small pill next to it, corners 18, bottom gap = side gap (10), grid shows 3 rows (7 pins + New pin fit), more = scroll with bottom edge fade like the build menu.
 - 2026-12-21 user: make the Pins window narrower (tiles smaller horizontally) if it causes no glitches.
 - 2026-12-21 Pins window narrower: tiles 100 wide (was 116), window 332 wide; drop + eye + pencil still fit; names cut at 84.
+- 2026-12-21 user: Pins window ALWAYS the same size (2 rows of tiles). Over 6 tiles -> scroll + bottom shadow/fade, window does not grow.
+- 2026-12-21 sent pins_ui11.png: fixed-size Pins window (2 rows, 332x210), tiles 100 wide, over 6 tiles the bottom row fades (scroll).
