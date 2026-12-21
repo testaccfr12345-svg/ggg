@@ -418,6 +418,56 @@ function K.paintFade()
 end
 UI.grid:GetPropertyChangedSignal("CanvasPosition"):Connect(K.paintFade)
 
+function K.tap(parent, pos, size, fn)
+	local hit = K.new("TextButton", { Name = "Hit", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Position = UDim2.fromOffset(pos.X, pos.Y), Size = UDim2.fromOffset(size.X, size.Y), ZIndex = 5 }, parent)
+	local last = 0
+	local down
+	local function fire()
+		if os.clock() - last < 0.3 then
+			return
+		end
+		last = os.clock()
+		fn()
+	end
+	hit.Activated:Connect(fire)
+	hit.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch then
+			down = { input = input, at = os.clock(), pos = Vector2.new(input.Position.X, input.Position.Y) }
+		end
+	end)
+	hit.InputEnded:Connect(function(input)
+		if down and input == down.input then
+			local moved = (Vector2.new(input.Position.X, input.Position.Y) - down.pos).Magnitude
+			if moved < 14 and os.clock() - down.at < 0.5 then
+				fire()
+			end
+			down = nil
+		end
+	end)
+	return hit
+end
+
+function K.press(b)
+	local sc = b:FindFirstChild("Bump") or K.new("UIScale", { Name = "Bump" }, b)
+	sc.Scale = 0.9
+	TweenService:Create(sc, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+end
+
+function K.swapIcon(icon, image, target)
+	local sc = icon:FindFirstChild("Swap") or K.new("UIScale", { Name = "Swap" }, icon)
+	local out = TweenService:Create(icon, TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { ImageTransparency = 1 })
+	TweenService:Create(sc, TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0.7 }):Play()
+	out.Completed:Connect(function(state)
+		if state ~= Enum.PlaybackState.Completed then
+			return
+		end
+		icon.Image = image
+		TweenService:Create(icon, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { ImageTransparency = target }):Play()
+		TweenService:Create(sc, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	end)
+	out:Play()
+end
+
 function K.buildTiles()
 	for _, t in ipairs(UI.tiles) do
 		t.f:Destroy()
@@ -468,14 +518,15 @@ function K.buildTiles()
 			local dist = K.text(f, 13, { Name = "Dist", Text = "", Position = UDim2.fromOffset(9, 52), Size = UDim2.fromOffset(T.X - 16, 15), TextTransparency = 0.45 })
 			table.insert(grads, K.grad(name))
 			table.insert(grads, K.grad(dist))
-			eye.Activated:Connect(function()
+			K.tap(f, Vector2.new(T.X - 60, 0), Vector2.new(30, 40), function()
 				p.visible = not p.visible
 				PinHooks.SetVisible(p.id, p.visible)
-				eyeIcon.Image = p.visible and CONFIG.Icons.Eye or CONFIG.Icons.EyeOff
-				eyeIcon.ImageTransparency = p.visible and 0 or 0.6
+				K.swapIcon(eyeIcon, p.visible and CONFIG.Icons.Eye or CONFIG.Icons.EyeOff, p.visible and 0 or 0.6)
+				K.press(eye)
 				K.updateBar(true)
 			end)
-			edit.Activated:Connect(function()
+			K.tap(f, Vector2.new(T.X - 30, 0), Vector2.new(30, 40), function()
+				K.press(edit)
 				K.openEdit(p)
 			end)
 			p.distLabel = dist
@@ -514,10 +565,12 @@ do
 	UI.counter = K.text(box, 14, { Text = "0/20", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 0), Size = UDim2.fromOffset(44, 40), TextXAlignment = Enum.TextXAlignment.Right, TextTransparency = 0.6 })
 	UI.swatches = {}
 	for i, col in ipairs(CONFIG.Colors) do
-		local s = K.new("TextButton", { Name = "Color" .. i, Text = "", AutoButtonColor = false, Position = UDim2.fromOffset(16 + (i - 1) * 49, 106), Size = UDim2.fromOffset(30, 30), BackgroundColor3 = col, BorderSizePixel = 0 }, f)
-		K.corner(s, UDim.new(0.5, 0))
-		K.stroke(s, Color3.new(1, 1, 1), 0.88, 1)
-		local ring = K.new("Frame", { Name = "Ring", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(38, 38), BackgroundTransparency = 1 }, s)
+		local cx = 12 + 296 * (2 * i - 1) / (2 * #CONFIG.Colors)
+		local s = K.new("TextButton", { Name = "Color" .. i, Text = "", AutoButtonColor = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(cx, 121), Size = UDim2.fromOffset(44, 40), BackgroundTransparency = 1 }, f)
+		local dot = K.new("Frame", { Name = "Swatch", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(26, 26), BackgroundColor3 = col, BorderSizePixel = 0 }, s)
+		K.corner(dot, UDim.new(0.5, 0))
+		K.stroke(dot, Color3.new(1, 1, 1), 0.88, 1)
+		local ring = K.new("Frame", { Name = "Ring", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(34, 34), BackgroundTransparency = 1 }, s)
 		K.corner(ring, UDim.new(0.5, 0))
 		local rs = K.stroke(ring, CONFIG.Text, 1, 2)
 		pcall(function()
