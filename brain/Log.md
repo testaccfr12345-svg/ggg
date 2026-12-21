@@ -387,3 +387,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-21 - The Horizon - Compass pins: pin drop + name only.
 - 2026-12-21 - The Horizon - Compass bar approved; showing pin UI again.
 - 2026-12-21 - The Horizon - Pins: button approved; list redo; aim = crosshair only + small button; new pin narrower.
+- 2026-12-21 - The Horizon - Pins list = tiles (narrower); aim text ok.
