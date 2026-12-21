@@ -116,3 +116,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-21 user: show the pin designs in ONE picture with NO blur (blurred game background disliked).
 - 2026-12-21 user: New place screen = nice but REMOVE the marker preview box. Wants pics of the flow: first time opening Pins + creating a pin.
 - 2026-12-21 pins flow pics sent (design/compass_pins/pins_flow.html/.png): 1 first open (Home auto row + 'No places yet' + Pin where I look / stand), 2 aim mode (menu hides, ghost pin at crosshair, distance, Cancel / Pin here), 3 New place without preview (name, 9 icons, colours, Show Off/On, Save), 4 list with the new pin. Menu A used.
+- 2026-12-21 user REJECTED the pins menu flow (list/radar/new place). Wants ONLY the compass bar (N/E/S/W tape) at the top, alone, with the pinned positions shown on it. Must match our HUD style (clock/feed look), NOT cartoony (no round badge circles / boxy dark bar).
