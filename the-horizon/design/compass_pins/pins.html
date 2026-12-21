@@ -1,0 +1,171 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: PH; src: url(PatrickHand-Regular.ttf); }
+:root { --cream:#EDE8DC; --yellow:#E9B949; --panel:rgba(16,21,19,.70); --dark:#1B1A14; --red:#E07A6E; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:#111; font-family:PH; color:var(--cream); }
+.frame { width:896px; height:414px; position:relative; overflow:hidden; margin:0 0 20px 0; }
+.bg { position:absolute; inset:0; background-size:896px 414px; }
+.dim { position:absolute; inset:0; background:rgba(12,11,6,.28); }
+.panel { position:absolute; background:var(--panel); border-radius:14px; }
+.t { position:absolute; white-space:nowrap; }
+svg { display:block; }
+.ico { stroke:currentColor; fill:none; stroke-width:2.1; stroke-linecap:round; stroke-linejoin:round; }
+.btn { position:absolute; border-radius:12px; display:flex; align-items:center; justify-content:center; gap:7px; font-size:20px; }
+.grey { background:rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(237,232,220,.14); }
+.yel { background:var(--yellow); color:var(--dark); }
+.row { position:absolute; left:14px; right:14px; height:46px; border-radius:10px; display:flex; align-items:center; }
+.sel { background:linear-gradient(to top, rgba(237,232,220,.21), rgba(237,232,220,0) 75%); }
+.badge { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 10px 0 8px; flex:none; }
+.name { font-size:20px; line-height:20px; }
+.sub { font-size:14px; opacity:.5; line-height:16px; }
+.sep { position:absolute; left:14px; right:14px; height:1px; background:rgba(237,232,220,.1); }
+.lbl { font-size:15px; opacity:.45; letter-spacing:.5px; }
+.cap { position:absolute; font-size:13px; letter-spacing:2px; opacity:.4; }
+</style></head>
+<body>
+<script>
+const P={
+ flag:'<path d="M5 21V4"/><path d="M5 4c3-1.5 6 1.5 9 0s4-1 5-.5v9c-1-.5-2-1-5 .5s-6-1.5-9 0"/>',
+ home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h14V9"/><path d="M10 20v-6h4v6"/>',
+ chest:'<rect x="3" y="9" width="18" height="11" rx="1.5"/><path d="M4 9c0-3 2-5 8-5s8 2 8 5"/><path d="M10.5 12.5h3v2.5h-3z"/>',
+ skull:'<path d="M12 3a7.5 7.5 0 0 0-7.5 7.5c0 2.6 1.2 4.3 2.5 5.3V19h10v-3.2c1.3-1 2.5-2.7 2.5-5.3A7.5 7.5 0 0 0 12 3z"/><circle cx="9.2" cy="11" r="1.6"/><circle cx="14.8" cy="11" r="1.6"/><path d="M10.5 19v2M13.5 19v2"/>',
+ pick:'<path d="M4.5 20.5 13 12"/><path d="M8 6.5c4-3 9-2.5 12.5 1-3.5-1-7.5-.5-10.5 2.5"/><path d="m10.5 8.5 4 4"/>',
+ tree:'<path d="M12 3 7 10h3l-4 6h12l-4-6h3z"/><path d="M12 16v5"/>',
+ fish:'<path d="M3 12c3-4.5 6.5-6 10-6 3.5 0 6 2.5 7.5 6-1.5 3.5-4 6-7.5 6-3.5 0-7-1.5-10-6z"/><path d="M3 12 1 8.5M3 12l-2 3.5"/><circle cx="16" cy="11" r=".9" fill="currentColor"/>',
+ cave:'<path d="M2.5 20 9 7l3 4 2.5-3 7 12z"/><path d="M10 20c0-2.5 1-4 2.3-4s2.2 1.5 2.2 4"/>',
+ star:'<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6-4.5-4.2 6.1-.8z"/>',
+ compass:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+ pin:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+ eye:'<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>',
+ eyeoff:'<path d="M3 3l18 18"/><path d="M10.6 5.6A10 10 0 0 1 12 5.5C18.5 5.5 22 12 22 12a17 17 0 0 1-3 3.7M6.5 6.6C3.6 8.4 2 12 2 12s3.5 6.5 10 6.5c1.7 0 3.2-.4 4.4-1"/>',
+ trash:'<path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l1 13h9l1-13"/>',
+ x:'<path d="M17 7 7 17M7 7l10 10"/>',
+ arrow:'<path d="M12 3.5 18 20l-6-3.6L6 20z" fill="currentColor"/>',
+ bed:'<path d="M3 5v15M3 16h18v4M3 11h7v5H3zM10 11h8a3 3 0 0 1 3 3v2"/>',
+ eyeSm:'<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>',
+ look:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/>',
+ feet:'<circle cx="12" cy="4.5" r="2.2"/><path d="M12 8v7M8 11h8M12 15l-3 6M12 15l3 6"/>',
+ pencil:'<path d="M4 20l1-4.5L16 4.5 19.5 8 8.5 19z"/><path d="M14 7l3 3"/>',
+};
+function ico(n,s,c,w){return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" class="ico" style="color:${c||'currentColor'};stroke-width:${w||2.1}">${P[n]}</svg>`}
+const C={yellow:'#E9B949',blue:'#6EC8F5',green:'#8FD07A',red:'#E07A6E',purple:'#B79BE8',cream:'#EDE8DC'};
+function badge(n,col,size){size=size||32;return `<div class="badge" style="width:${size}px;height:${size}px;background:${col}26;box-shadow:inset 0 0 0 1.5px ${col}">${ico(n,Math.round(size*.56),col)}</div>`}
+const places=[
+ {n:'home',c:C.yellow,name:'Home',sub:'Your bed',d:'84',dir:-30,auto:true},
+ {n:'skull',c:C.red,name:'Last death',sub:'Your loot bag is here',d:'312',dir:140,auto:true},
+ {n:'home',c:C.cream,name:'Main base',d:'84',dir:-28,track:true},
+ {n:'pick',c:C.blue,name:'Copper rocks',d:'230',dir:65,track:true},
+ {n:'fish',c:C.green,name:'Fishing spot',d:'57',dir:-110},
+ {n:'cave',c:C.purple,name:'Big cave',d:'1.2k',dir:170},
+];
+</script>
+
+<!-- FRAME 1: HUD holding the compass -->
+<div class="frame" id="f1"><div class="bg" style="background-image:url(bg_clean.png)"></div>
+<script>
+let h='';
+// compass tape (top centre)
+h+=`<div class="t" style="left:258px;top:58px;width:380px;height:44px">
+ <div style="position:absolute;left:0;right:0;top:0;height:30px;border-radius:15px;background:linear-gradient(90deg,rgba(16,21,19,0),rgba(16,21,19,.55) 18%,rgba(16,21,19,.55) 82%,rgba(16,21,19,0))"></div>`;
+const heading=10, span=150; // degrees shown
+const marks=[['N',0],['NE',45],['E',90],['SE',135],['S',180],['SW',225],['W',270],['NW',315]];
+for(let a=-180;a<540;a+=15){const rel=((a-heading+540)%360)-180; if(Math.abs(rel)>span/2)continue; const x=190+rel/span*380; const lab=marks.find(m=>m[1]===((a%360)+360)%360);
+ if(lab){h+=`<div class="t" style="left:${x}px;top:5px;transform:translateX(-50%);font-size:${lab[0].length==1?17:14}px;opacity:${lab[0]=='N'?1:.8};color:${lab[0]=='N'?'#E07A6E':'#EDE8DC'}">${lab[0]}</div>`}
+ else h+=`<div class="t" style="left:${x}px;top:11px;width:1.5px;height:8px;background:rgba(237,232,220,.45)"></div>`;}
+h+=`<div class="t" style="left:189px;top:-4px;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #E9B949"></div>`;
+// tracked pins on the tape
+[[C.cream,'home',-28,'84'],[C.blue,'pick',55,'230'],[C.yellow,'home',-30,'']].slice(0,2).forEach(p=>{const x=190+(p[2]-heading)/span*380;
+ h+=`<div class="t" style="left:${x}px;top:30px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center">${badge(p[1],p[0],20).replace('margin:0 10px 0 8px','')}<div style="font-size:12px;opacity:.85;margin-top:1px">${p[3]}</div></div>`});
+h+=`</div>`;
+// in-world marker of a tracked pin
+h+=`<div class="t" style="left:300px;top:150px;display:flex;flex-direction:column;align-items:center;transform:translateX(-50%)">
+ ${badge('home',C.cream,34).replace('margin:0 10px 0 8px','')}
+ <div style="margin-top:3px;font-size:17px;text-shadow:0 1px 3px rgba(0,0,0,.6)">Main base</div>
+ <div style="font-size:13px;opacity:.75;text-shadow:0 1px 3px rgba(0,0,0,.6)">84 studs</div></div>`;
+// compass button at the BUILD button spot (Jump centre + 26.5,-131)
+h+=`<div class="t" style="left:${800+26.5-24}px;top:${368-131-24}px;width:48px;height:48px;border-radius:50%;background:rgba(16,21,19,.5);box-shadow:inset 0 0 0 1px rgba(237,232,220,.25);display:flex;flex-direction:column;align-items:center;justify-content:center">
+ ${ico('pin',16,'#fff',2.3)}<div style="font-size:15px;line-height:12px;margin-top:2px">Pins</div></div>`;
+h+=`<div class="cap" style="left:14px;top:112px;">HOLDING THE COMPASS</div>`;
+document.write(h);
+</script></div>
+
+<!-- FRAME 2: Places list (option A) -->
+<div class="frame" id="f2"><div class="bg" style="background-image:url(bg_blur.png)"></div><div class="dim"></div>
+<script>
+h='';const W=470,H=340,L=(896-W)/2,T=(414-H)/2+4;
+h+=`<div class="panel" style="left:${L}px;top:${T}px;width:${W}px;height:${H}px">`;
+h+=`<div class="t" style="left:18px;top:12px;display:flex;align-items:center;gap:8px">${ico('compass',24,'#EDE8DC')}<span style="font-size:30px">Places</span></div>`;
+h+=`<div class="t" style="right:58px;top:21px;font-size:17px;opacity:.45">4 / 10 pins</div>`;
+h+=`<div class="t" style="right:12px;top:12px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center">${ico('x',18,'#EDE8DC')}</div>`;
+h+=`<div class="t" style="left:0;right:0;top:52px;height:222px;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,#000 80%,transparent)">`;let y=4;
+places.forEach((p,i)=>{
+ if(i==2){h+=`<div class="sep" style="top:${y+3}px"></div>`;y+=8}
+ h+=`<div class="row ${i==3?'sel':''}" style="top:${y}px">${badge(p.n,p.c)}
+  <div style="flex:1"><div class="name">${p.name}</div><div class="sub">${p.auto?p.sub+' · ':''}${p.d} studs</div></div>
+  <div style="width:30px;display:flex;justify-content:center;transform:rotate(${p.dir}deg);opacity:.85">${ico('arrow',15,'#EDE8DC')}</div>
+  <div style="width:40px;display:flex;justify-content:center;opacity:${p.track||p.auto?1:.35}">${ico(p.track||p.auto?'eye':'eyeoff',20,p.track?C.yellow:'#EDE8DC')}</div>
+  <div style="width:34px;display:flex;justify-content:center;opacity:${p.auto?0:.6}">${ico('pencil',17,'#EDE8DC')}</div></div>`;
+ y+=42;
+});
+h+=`</div><div class="t" style="right:6px;top:60px;width:3px;height:150px;border-radius:2px;background:rgba(237,232,220,.08)"><div style="width:3px;height:110px;border-radius:2px;background:rgba(237,232,220,.35)"></div></div>`;
+h+=`<div class="btn yel" style="left:14px;bottom:14px;width:214px;height:44px">${ico('look',19,'#1B1A14',2.3)}Pin where I look</div>`;
+h+=`<div class="btn grey" style="right:14px;bottom:14px;width:214px;height:44px">${ico('feet',19,'#EDE8DC')}Pin where I stand</div>`;
+h+=`</div><div class="cap" style="left:14px;bottom:12px;">A · PLACES LIST</div>`;
+document.write(h);
+</script></div>
+
+<!-- FRAME 3: New / edit place -->
+<div class="frame" id="f3"><div class="bg" style="background-image:url(bg_blur.png)"></div><div class="dim"></div>
+<script>
+h='';{const W=470,H=330,L=(896-W)/2,T=(414-H)/2+6;
+h+=`<div class="panel" style="left:${L}px;top:${T}px;width:${W}px;height:${H}px">`;
+h+=`<div class="t" style="left:18px;top:12px;font-size:30px">New place</div>`;
+h+=`<div class="t" style="right:58px;top:21px;font-size:17px;opacity:.45">where you look · 12 studs</div>`;
+h+=`<div class="t" style="right:12px;top:12px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center">${ico('x',18,'#EDE8DC')}</div>`;
+h+=`<div class="t" style="left:18px;top:60px;width:300px;height:44px;border-radius:10px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(237,232,220,.16)">
+ <div class="t" style="left:14px;top:9px;font-size:21px">Copper rocks<span style="display:inline-block;width:1.5px;height:20px;background:#E9B949;margin-left:2px;vertical-align:-3px"></span></div>
+ <div class="t" style="right:12px;top:13px;font-size:15px;opacity:.4">12/20</div></div>`;
+// preview of the marker
+h+=`<div class="t" style="left:334px;top:56px;width:118px;height:150px;border-radius:12px;background:rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:center;justify-content:center">
+ ${badge('pick',C.blue,38).replace('margin:0 10px 0 8px','')}<div style="font-size:16px;margin-top:4px">Copper rocks</div><div style="font-size:12px;opacity:.6">12 studs</div>
+ <div class="t" style="bottom:-1px;font-size:12px;opacity:.35">preview</div></div>`;
+h+=`<div class="t lbl" style="left:20px;top:112px">ICON</div>`;
+['flag','home','chest','skull','pick','tree','fish','cave','star'].forEach((n,i)=>{const x=18+i*34;const s=(n=='pick');
+ h+=`<div class="t" style="left:${x}px;top:132px;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;${s?'background:linear-gradient(to top,rgba(237,232,220,.24),rgba(237,232,220,0) 80%);':''}">${ico(n,19,s?C.blue:'#EDE8DC')}</div>`});
+h+=`<div class="t lbl" style="left:20px;top:170px">COLOUR</div>`;
+Object.values(C).forEach((c,i)=>{const s=c==C.blue;h+=`<div class="t" style="left:${20+i*34}px;top:191px;width:24px;height:24px;border-radius:50%;background:${c};${s?'box-shadow:0 0 0 2px #1d241f,0 0 0 4px rgba(237,232,220,.85)':''}"></div>`});
+h+=`<div class="t lbl" style="left:20px;top:234px">SHOW ON SCREEN</div>`;
+h+=`<div class="t" style="left:150px;top:226px;width:118px;height:34px;border-radius:10px;background:rgba(0,0,0,.32)"><div class="t" style="left:58px;top:3px;width:57px;height:28px;border-radius:8px;background:#E9B949"></div>
+ <div class="t" style="left:17px;top:6px;font-size:16px;opacity:.55">Off</div><div class="t" style="left:76px;top:6px;font-size:16px;color:#1B1A14">On</div></div>`;
+
+h+=`<div class="btn grey" style="left:14px;bottom:14px;width:140px;height:44px">Cancel</div>`;
+h+=`<div class="btn yel" style="right:14px;bottom:14px;width:290px;height:44px">${ico('pin',18,'#1B1A14',2.3)}Save place</div>`;
+h+=`</div><div class="cap" style="left:14px;bottom:12px;">NEW PLACE (EDIT = SAME + RED DELETE)</div>`;}
+document.write(h);
+</script></div>
+
+<!-- FRAME 4: Option B radar + list -->
+<div class="frame" id="f4"><div class="bg" style="background-image:url(bg_blur.png)"></div><div class="dim"></div>
+<script>
+h='';{const W=560,H=320,L=(896-W)/2,T=(414-H)/2+6;
+h+=`<div class="panel" style="left:${L}px;top:${T}px;width:${W}px;height:${H}px">`;
+// radar dial
+const R=118,cx=18+R,cy=26+R;
+h+=`<div class="t" style="left:18px;top:26px;width:${2*R}px;height:${2*R}px;border-radius:50%;background:radial-gradient(circle,rgba(0,0,0,.18),rgba(0,0,0,.32));box-shadow:inset 0 0 0 1.5px rgba(237,232,220,.25)"></div>`;
+[0.33,0.66].forEach(k=>h+=`<div class="t" style="left:${cx-R*k}px;top:${cy-R*k}px;width:${2*R*k}px;height:${2*R*k}px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(237,232,220,.1)"></div>`);
+[['N',0],['E',90],['S',180],['W',270]].forEach(m=>{const a=(m[1]-10)*Math.PI/180;h+=`<div class="t" style="left:${cx+Math.sin(a)*(R-13)}px;top:${cy-Math.cos(a)*(R-13)}px;transform:translate(-50%,-50%);font-size:16px;color:${m[0]=='N'?'#E07A6E':'#EDE8DC'};opacity:${m[0]=='N'?1:.6}">${m[0]}</div>`});
+h+=`<div class="t" style="left:${cx}px;top:${cy}px;transform:translate(-50%,-50%) ;color:#E9B949">${ico('arrow',18,'#E9B949')}</div>`;
+const pr=[['home',C.yellow,-30,.32],['home',C.cream,-28,.32],['pick',C.blue,65,.62],['fish',C.green,-110,.45],['skull',C.red,140,.88],['cave',C.purple,170,1]];
+pr.slice(1).forEach(p=>{const a=p[2]*Math.PI/180,r=Math.min(p[3],0.86)*(R-26);h+=`<div class="t" style="left:${cx+Math.sin(a)*r}px;top:${cy-Math.cos(a)*r}px;transform:translate(-50%,-50%)">${badge(p[0],p[1],p==pr[2]?30:24).replace('margin:0 10px 0 8px','')}</div>`});
+h+=`<div class="t" style="left:${cx}px;top:${cy+R+4}px;transform:translateX(-50%);font-size:14px;opacity:.45">range 400 studs</div>`;
+// list
+h+=`<div class="t" style="left:270px;top:12px;font-size:30px">Places</div>`;
+h+=`<div class="t" style="right:12px;top:12px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center">${ico('x',18,'#EDE8DC')}</div>`;
+let y=56; places.slice(0,6).forEach((p,i)=>{h+=`<div class="row ${i==3?'sel':''}" style="left:262px;right:12px;top:${y}px;height:36px">${badge(p.n,p.c,26)}<div style="flex:1;font-size:18px">${p.name}</div><div style="font-size:14px;opacity:.5;margin-right:8px">${p.d}</div><div style="width:28px;display:flex;justify-content:center;opacity:${p.track||p.auto?1:.35}">${ico(p.track||p.auto?'eye':'eyeoff',17,p.track?C.yellow:'#EDE8DC')}</div></div>`;y+=34});
+h+=`<div class="btn yel" style="left:262px;right:12px;bottom:14px;height:42px">${ico('pin',18,'#1B1A14',2.3)}Pin a new place</div>`;
+h+=`</div><div class="cap" style="left:14px;bottom:12px;">B · RADAR + LIST</div>`;}
+document.write(h);
+</script></div>
+</body></html>
