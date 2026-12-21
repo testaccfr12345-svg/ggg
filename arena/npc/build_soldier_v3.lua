@@ -1,5 +1,5 @@
 -- default hold = user-approved idle (2026-12-21): blade -12, left hand target, stock on shoulder
-HOLD = HOLD or "blade"; BLADE = BLADE or -12; LT = LT or Vector3.new(-0.45,-1.1,-0.95); STX = STX or 0.7; STY = STY or 0.6
+HOLD = HOLD or "blade"; BLADE = BLADE or -12; if LT == false then LT = nil else LT = LT or Vector3.new(-0.45,-1.1,-0.95) end; STX = STX or 0.7; STY = STY or 0.6
 -- Builds the Soldier (cartel gunman): R6 body (from the Rookie rig), 3D clothes made in Blender (soldier_v3_blender.py),
 -- Roblox hair "Short and Sleek - Black", face "Serious Scarred Ninja", AKM in his hands.
 -- Result: ServerStorage.Enemies.Soldier + a preview copy in workspace.SoldierPreview.

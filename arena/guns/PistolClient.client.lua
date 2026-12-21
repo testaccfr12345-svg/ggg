@@ -538,6 +538,7 @@ local function shoot()
 	S.ammo -= 1
 	S.last = os.clock()
 	refreshAmmo()
+	remote:FireServer("shot")
 	local char = player.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	local moving = hum and hum.MoveDirection.Magnitude > 0.1

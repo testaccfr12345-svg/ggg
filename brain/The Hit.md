@@ -227,3 +227,4 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - 2026-12-21 'upgrade it': real AKM sizes measured (stock 1.54 behind grip, LeftGrip 2.22 ahead, at GSCALE 1.1). Left arm in the approved pose floats 1.1 off the shoulder. Upgrade options (arms attached, no clipping, muzzle 40 deg down across body): A GSCALE 0.935 LT(0.046,0.163,-1.004) ST(0.85,0.7,-0.75); B GSCALE 0.88 LT(0.169,0.007,-0.93) ST(0.9,0.65,-0.7). Waiting for pick. Saved place still = approved pose.
 - 2026-12-21 user rejected upgrade A/B: the first idle hold (top row, BLADE -12, GSCALE 1.1) 'was good'. Kept as default + saved. Don't change the soldier hold again unless asked.
 - 2026-12-21 user picked next: ENEMY AI for The Hit.
+- 2026-12-21 user: enemy hold must AIM left/right by twisting the upper body (gun with it) ~180 deg total (+-90) WITHOUT the character/legs turning; body only turns past that. 'do some good shi' = make the AI good.

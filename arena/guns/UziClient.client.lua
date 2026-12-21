@@ -656,6 +656,7 @@ local function shoot()
 	S.ammo -= 1
 	S.lastShot = os.clock()
 	refreshAmmo()
+	remote:FireServer("shot")
 	local char = player.Character
 	params.FilterDescendantsInstances = { char, vm }
 	local hum = char and char:FindFirstChildOfClass("Humanoid")

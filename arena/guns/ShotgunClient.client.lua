@@ -532,6 +532,7 @@ local function shoot()
 	S.pumpEv = {}
 	S.spent = true
 	refreshAmmo()
+	remote:FireServer("shot")
 	local char = player.Character
 	params.FilterDescendantsInstances = { char, vm }
 	local hum = char and char:FindFirstChildOfClass("Humanoid")

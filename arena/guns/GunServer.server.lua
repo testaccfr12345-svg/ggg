@@ -40,6 +40,16 @@ end
 local BY_TOOL = { ["USP Compact"] = Guns.USP_Compact, ["USP Compact SD"] = Guns.USP_Compact, AKM = Guns.AKM, ["Mini Uzi"] = Guns.MiniUzi, ["Remington 870"] = Guns.R870, ["Desert Eagle"] = Guns.DesertEagle, ["Gold Desert Eagle"] = Guns.DesertEagle }
 local last = {}
 remote.OnServerEvent:Connect(function(player, kind, model, head, from, to, _inst, _normal, count, heads)
+	if kind == "shot" then
+		local c = player.Character
+		local tl = c and c:FindFirstChildOfClass("Tool")
+		if tl and BY_TOOL[tl.Name] and c:FindFirstChild("HumanoidRootPart") then
+			player:SetAttribute("ShotAt", os.clock())
+			player:SetAttribute("ShotPos", c.HumanoidRootPart.Position)
+			player:SetAttribute("ShotQuiet", tl.Name:find(" SD") ~= nil)
+		end
+		return
+	end
 	if kind ~= "hit" or typeof(model) ~= "Instance" or not model:IsA("Model") then
 		return
 	end
