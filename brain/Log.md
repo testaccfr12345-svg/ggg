@@ -409,3 +409,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-21 - The Horizon - Pin icons: preview first.
 - 2026-12-21 - The Horizon - Pin icons: fix EyeOff, add BarArrow + DashedTile.
 - 2026-12-21 - The Horizon - PinEyeOff redrawn closed.
+- 2026-12-21 - The Horizon - Dashed tile border in code, no image.
