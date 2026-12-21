@@ -115,7 +115,7 @@ function pinsWin(n,id,cap,scroll){scroll=scroll||0;const G=10,TW=100,TH=72,GAP=6
  const rows=Math.ceil(items.length/COLS), more=rows>2;
  const gridH=2*TH+GAP;
  const W=G*2+COLS*TW+(COLS-1)*GAP, H=46+gridH+G, L=(896-W)/2, T=(414-H)/2;
- let h=`<div class="frame" id="${id}"><div class="bg"></div><div class="dim"></div><div class="panel" style="left:${L}px;top:${T}px;width:${W}px;height:${H}px;border-radius:18px">`;
+ let h=`<div class="frame" id="${id}"><div class="bg"></div><div class="dim"></div><div class="panel" style="left:${L}px;top:${T}px;width:${W}px;height:${H}px;border-radius:15px">`;
  h+=`<div class="t" style="left:14px;top:4px;font-size:28px;line-height:38px">Pins</div>`;
  h+=`<div class="t" style="left:68px;top:15px;padding:1px 8px;border-radius:9px;background:rgba(255,255,255,.07);font-size:15px;line-height:18px;opacity:.75">${n} / 10</div>`;
  h+=`<div class="t" style="right:8px;top:8px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center">${ico('x',16,'#EDE8DC')}</div>`;
