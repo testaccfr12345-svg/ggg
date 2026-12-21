@@ -402,3 +402,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-21 - The Horizon - New pin no distance; Edit pin no Move button.
 - 2026-12-21 - The Horizon - Edit pin: trash icon rejected.
 - 2026-12-21 - The Horizon - Edit pin: bin B, no distance.
+- 2026-12-21 - The Horizon - Pins: even button gaps, no aim haze, Pin here icon.

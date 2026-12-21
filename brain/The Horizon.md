@@ -159,3 +159,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-21 delete options sent (design/compass_pins/pins_delete_opts.png): A red 'Delete' text button, B new cleaner bin icon (lid + handle + 2 lines), C red 'Delete pin' text link under the window.
 - 2026-12-21 user picked delete option B (new cleaner bin icon). REMOVE the '230 studs' text from Edit pin too (no distance on New or Edit).
 - 2026-12-21 newest full set sent: design/compass_pins/pins_all4.png (bar + Pins button, Pins 4/10/scroll fades, aim ok/too far/sky, New pin, Edit pin with bin B, no distances).
+- 2026-12-21 user: Edit pin buttons evenly spaced (Cancel sat too close to Save); aim screens: NO dark circle/haze at the aim spot; Pin here button gets an icon.
+- 2026-12-21 sent pins_all5.png: Edit pin buttons evenly spaced (8 gaps), no dark haze behind the aim text (red text keeps a tight text shadow), Pin here has a pin icon (dimmed when blocked).
