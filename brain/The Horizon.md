@@ -111,3 +111,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-20 user: icon bottom = the upside-down mirrored reflection version (flipped grass/fire, darkened).
 - 2026-12-20 user: icon + thumbnails FINISHED. Horizon list (nametag, UI comfort, thumbnail, icon) all done.
 - 2026-12-20 user: did items 1-3 themselves (new name tags in game, player finder lock, trait server move). Back to The Hit.
+- 2026-12-21 user (back to Horizon for a sec): compass needs a mobile button at the SAME position + size as the hammer's BUILD button that opens a menu; and a NEW pin menu for the compass (like the current 'New pin' window but way better): save positions with names (house etc.) and find them later. Show pictures first.

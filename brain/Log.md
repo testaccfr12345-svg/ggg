@@ -372,3 +372,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-21 - The Hit - Enemy AI v1 built, tested, saved.
 - 2026-12-21 - The Hit - Enemy aim pose rejected (gun buried in arm).
 - 2026-12-21 - The Hit - Enemy aim pose v2 (hands under gun).
+- 2026-12-21 - The Horizon - Compass button + pin menu redesign requested (pics first).
