@@ -127,3 +127,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-21 pin marker options on the approved bar sent (design/compass_pins/bar_pubg4.html/.png): A pin drop, B dot, C triangle, D diamond, each in the pin colour + distance under.
 - 2026-12-21 user concern: two pins with the same colour look the same on the bar -> need a way to tell them apart.
 - 2026-12-21 same-colour fix options sent (design/compass_pins/bar_pubg5.html/.png): E numbered colour markers (pin 1,2,3...) + distance; F pin drop + name + distance.
+- 2026-12-21 user picked F (pin drop + name) but name ONLY, no distance (e.g. just 'Copper' under the pin).
+- 2026-12-21 final bar picture sent (design/compass_pins/bar_final.html/.png): PUBG layout + pin drop in pin colour + name only under it.
