@@ -163,3 +163,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-21 sent pins_all5.png: Edit pin buttons evenly spaced (8 gaps), no dark haze behind the aim text (red text keeps a tight text shadow), Pin here has a pin icon (dimmed when blocked).
 - 2026-12-21 user: aim text = 3 states only: 'Pin this spot' (no studs), 'Can't pin here' (sky / bad spot), too far (only this one says 300 studs) -> 'Too far · 300 studs max'.
 - 2026-12-21 sent pins_aim_texts.png: 'Pin this spot' (white), 'Can't pin here' (red), 'Too far · 300 studs max' (red); Pin here dims when red.
+- 2026-12-21 user: pictures too small/blurry on the phone -> send bigger crops (one state per image or stacked zoomed crops).
