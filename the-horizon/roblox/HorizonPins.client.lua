@@ -50,7 +50,7 @@ local CONFIG = {
 }
 
 local PinHooks = {}
-local S = { pins = {}, nextId = 1, holding = false, open = nil, heading = -999, aimOk = false, aimPos = nil, edit = nil, color = 2, touchBefore = nil }
+local S = { pins = {}, nextId = 1, holding = false, barOn = true, barA = 1, open = nil, heading = -999, aimOk = false, aimPos = nil, edit = nil, color = 2, touchBefore = nil }
 local UI = {}
 local K = {}
 
@@ -149,7 +149,7 @@ K.fit()
 
 local BAR = CONFIG.Bar
 UI.bar = { labels = {}, pins = {} }
-K.image(UI.barHolder, CONFIG.Icons.Haze, 0, { Name = "Haze", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(448, BAR.Top - 22), Size = UDim2.fromOffset(BAR.W + 60, 66), ImageColor3 = Color3.new(0, 0, 0), ImageTransparency = 0.84, ScaleType = Enum.ScaleType.Stretch })
+UI.barHaze = K.image(UI.barHolder, CONFIG.Icons.Haze, 0, { Name = "Haze", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(448, BAR.Top - 22), Size = UDim2.fromOffset(BAR.W + 60, 66), ImageColor3 = Color3.new(0, 0, 0), ImageTransparency = 0.84, ScaleType = Enum.ScaleType.Stretch })
 for a = 0, 345, 15 do
 	local L = ({ [0] = "N", [90] = "E", [180] = "S", [270] = "W" })[a]
 	local o
@@ -163,7 +163,7 @@ for a = 0, 345, 15 do
 	end
 	table.insert(UI.bar.labels, { o = o, a = a, base = o:IsA("TextLabel") and (L and 0 or 0.15) or 0.3 })
 end
-K.image(UI.barHolder, CONFIG.Icons.Arrow, 9, { Name = "Arrow", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(448, BAR.Top - 3), ImageColor3 = CONFIG.Accent })
+UI.barArrow = K.image(UI.barHolder, CONFIG.Icons.Arrow, 9, { Name = "Arrow", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(448, BAR.Top - 3), ImageColor3 = CONFIG.Accent })
 UI.bearing = K.text(UI.barHolder, 17, { Name = "Bearing", Text = "0", AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(40, 20), Position = UDim2.fromOffset(448, BAR.Top + 4), TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = CONFIG.Accent })
 
 function K.barPin(i)
@@ -202,14 +202,18 @@ function K.updateBar(force)
 			local gap = math.abs(dx) - hw - UI.bearing.TextBounds.X / 2 / k
 			local cover = math.clamp(1 - (gap - 1) / 6, 0, 1)
 			local fade = math.max(1 - math.clamp(1 - (math.abs(rel) / half) ^ 4, 0, 1), cover)
+			local t = 1 - (1 - (l.base + (1 - l.base) * fade)) * S.barA
 			if l.o:IsA("TextLabel") then
-				l.o.TextTransparency = l.base + (1 - l.base) * fade
+				l.o.TextTransparency = t
 			else
-				l.o.BackgroundTransparency = l.base + (1 - l.base) * fade
+				l.o.BackgroundTransparency = t
 			end
 		end
 	end
 	UI.bearing.Text = tostring(math.floor(h + 0.5) % 360)
+	UI.bearing.TextTransparency = 1 - S.barA
+	UI.barArrow.ImageTransparency = 1 - S.barA
+	UI.barHaze.ImageTransparency = 1 - 0.16 * S.barA
 	local root = K.root()
 	local n = 0
 	local order = {}
@@ -234,9 +238,9 @@ function K.updateBar(force)
 			e.f.Visible = true
 			e.f.Position = UDim2.fromOffset(448 + rel / BAR.Span * BAR.W, BAR.Top + 26)
 			e.drop.ImageColor3 = CONFIG.Colors[p.color] or CONFIG.Text
-			e.drop.ImageTransparency = dim
+			e.drop.ImageTransparency = 1 - (1 - dim) * S.barA
 			e.name.Text = (off and raw < 0 and "‹" or "") .. p.name .. (off and raw > 0 and "›" or "")
-			e.name.TextTransparency = dim
+			e.name.TextTransparency = 1 - (1 - dim) * S.barA
 			local x = e.f.Position.X.Offset
 			local clash = false
 			for _, tx in ipairs(taken) do
@@ -254,6 +258,12 @@ function K.updateBar(force)
 		UI.bar.pins[i].f.Visible = false
 	end
 end
+
+UI.toggleHolder = K.new("Frame", { Name = "BarToggle", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromOffset(896, 70), BackgroundTransparency = 1 }, UI.gui)
+UI.toggleFit = K.new("UIScale", { Scale = UI.barFit.Scale }, UI.toggleHolder)
+UI.gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+	UI.toggleFit.Scale = UI.barFit.Scale
+end)
 
 UI.btnGui = K.new("ScreenGui", { Name = "HorizonPinsButton", ResetOnSpawn = false, DisplayOrder = 13, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Enabled = touch }, playerGui)
 pcall(function()
@@ -541,6 +551,21 @@ function K.updateDistances()
 			p.distLabel.Text = root and K.dist((p.pos - root.Position).Magnitude) or ""
 		end
 	end
+end
+
+do
+	local b = K.new("ImageButton", { Name = "Toggle", AutoButtonColor = false, Image = "", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(448 - BAR.W / 2 - 26, BAR.Top + 14), Size = UDim2.fromOffset(28, 28), BackgroundColor3 = CONFIG.Panel, BackgroundTransparency = 0.5, BorderSizePixel = 0 }, UI.toggleHolder)
+	K.corner(b, UDim.new(0.5, 0))
+	local st = K.stroke(b, CONFIG.Text, 0.75, 1)
+	pcall(function()
+		st.BorderStrokePosition = Enum.BorderStrokePosition.Inner
+	end)
+	UI.toggleIcon = K.image(b, CONFIG.Icons.Eye, 15, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ImageColor3 = CONFIG.Text })
+	K.tap(b, Vector2.new(-8, -8), Vector2.new(44, 44), function()
+		S.barOn = not S.barOn
+		K.swapIcon(UI.toggleIcon, S.barOn and CONFIG.Icons.Eye or CONFIG.Icons.EyeOff, S.barOn and 0 or 0.4)
+	end)
+	UI.barToggle = b
 end
 
 UI.form = K.panel("PinForm", 320, 196)
@@ -939,7 +964,7 @@ function K.setHolding(on)
 		return
 	end
 	S.holding = on
-	UI.barHolder.Visible = on
+	UI.barHolder.Visible = on and S.barA > 0
 	if on then
 		K.updateBar(true)
 	elseif S.open then
@@ -949,11 +974,7 @@ function K.setHolding(on)
 end
 
 function K.heldCompass()
-	if S.testHolding then
-		return true
-	end
-	local c = player.Character
-	return c ~= nil and c:GetAttribute("HeldItem") == "compass"
+	return true
 end
 
 UserInputService.InputBegan:Connect(function(input, processed)
@@ -976,7 +997,12 @@ end)
 do
 	local tick = 0
 	RunService.RenderStepped:Connect(function(dt)
-		if S.holding then
+		local target = S.barOn and 1 or 0
+		if S.barA ~= target then
+			S.barA = target > S.barA and math.min(1, S.barA + dt / 0.18) or math.max(0, S.barA - dt / 0.14)
+			UI.barHolder.Visible = S.holding and S.barA > 0
+			K.updateBar(true)
+		elseif S.holding and S.barA > 0 then
 			K.updateBar(false)
 		end
 		tick += dt
@@ -1005,11 +1031,4 @@ if CONFIG.ShowTest then
 		{ id = 4, name = "Big cave", color = 5, pos = Vector3.new(-200, 3, 900), visible = false },
 	}
 	S.nextId = 5
-	local tg = K.new("ScreenGui", { Name = "HorizonPinsTest", ResetOnSpawn = false, DisplayOrder = 12 }, playerGui)
-	local b = K.new("TextButton", { Name = "Compass", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0), Size = UDim2.fromOffset(110, 30), BackgroundColor3 = CONFIG.Panel, BackgroundTransparency = 0.3, Font = CONFIG.Font, TextSize = 20, TextColor3 = CONFIG.Text, Text = "Compass: off" }, tg)
-	K.corner(b, 8)
-	b.Activated:Connect(function()
-		S.testHolding = not S.testHolding
-		b.Text = S.testHolding and "Compass: on" or "Compass: off"
-	end)
 end

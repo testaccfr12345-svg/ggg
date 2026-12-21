@@ -424,3 +424,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-21 - The Horizon - Pins PC aim controls.
 - 2026-12-21 - The Horizon - Pins aim uses our blob cursor.
 - 2026-12-21 - The Horizon - Aim text white, no stroke.
+- 2026-12-21 - The Horizon - Pins always on + top toggle for the bar.
+- 2026-12-21 - The Horizon - Pins always on + bar toggle; topbar overlap flagged.
