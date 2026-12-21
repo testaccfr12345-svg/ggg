@@ -169,3 +169,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-21 user: panel corners now too round -> a bit sharper (18 -> 15 on all pin windows).
 - 2026-12-21 user: make all icons the pins UI needs, SHOW FIRST (no upload until approved).
 - 2026-12-21 pin icons drawn (NOT uploaded): the-horizon/design/compass_pins/icons/ Pins, PinDrop (solid, tinted per pin colour), PinEye, PinEyeOff, PinEdit, PinDelete, PinPlus, PinClose; 512 white alpha-only; preview pin_icons_preview.png. Waiting for approval.
+- 2026-12-21 user: PinEyeOff must not show the pupil bit on the left (eye outline + slash only). Asked if that's all icons needed -> added BarArrow (yellow down triangle) + DashedTile (9-slice dashed rounded box for the New pin tile, Roblox strokes can't dash); bar haze reuses the clock haze image 124518107594960, crosshair dot already in game.
