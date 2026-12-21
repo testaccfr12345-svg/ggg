@@ -82,27 +82,26 @@ function barC(cx,top,W,span){let h='';
 
 // D: PUBG-style tape: N E S W letters, degrees every 15, ticks every 5, bearing under the centre, pins above
 function barD(cx,top,W,span){let h='';
- h+=`<div class="haze" style="left:${cx-W/2-40}px;top:${top-44}px;width:${W+80}px;height:104px"></div>`;
+ h+=`<div class="haze" style="left:${cx-W/2-40}px;top:${top-30}px;width:${W+80}px;height:110px"></div>`;
  for(let a=-180;a<720;a+=5){const rel=((a-HEAD+540)%360)-180;if(Math.abs(rel)>span/2)continue;
   const x=cx+rel/span*W, fade=Math.max(0,1-Math.pow(Math.abs(rel)/(span/2),3)), n=((a%360)+360)%360;
   if(a>=180 && a<540){} else continue;
   const L={0:'N',90:'E',180:'S',270:'W'}[n];
   if(L) h+=`<div class="t sh" style="left:${x}px;top:${top-1}px;transform:translateX(-50%);font-size:21px;line-height:21px;color:${L=='N'?Y:CR};opacity:${fade}">${L}</div>`;
   else if(n%15==0) h+=`<div class="t sh" style="left:${x}px;top:${top+3}px;transform:translateX(-50%);font-size:14px;line-height:14px;opacity:${fade*.8}">${n}</div>`;
-  else h+=`<div class="t" style="left:${x-0.75}px;top:${top+5}px;width:1.5px;height:7px;border-radius:1px;background:${CR};opacity:${fade*.45}"></div>`;}
+}
  h+=`<div class="t" style="left:${cx-W/2}px;top:${top+23}px;width:${W}px;height:1.5px;background:linear-gradient(90deg,rgba(237,232,220,0),rgba(237,232,220,.5) 20%,rgba(237,232,220,.5) 80%,rgba(237,232,220,0))"></div>`;
  // bearing under the centre
- h+=`<div class="t" style="left:${cx-4}px;top:${top+27}px;width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:5px solid ${Y}"></div>`;
- h+=`<div class="t sh" style="left:${cx}px;top:${top+32}px;transform:translateX(-50%);font-size:17px;line-height:17px;color:${Y}">${HEAD}</div>`;
+ h+=`<div class="t" style="left:${cx-1}px;top:${top+20}px;width:2px;height:8px;border-radius:1px;background:${Y}"></div>`;
  // pins sit above the numbers
  PINS.forEach(p=>{let rel=((p[3]-HEAD+540)%360)-180;const off=Math.abs(rel)>span/2;rel=Math.max(-span/2,Math.min(span/2,rel));const x=cx+rel/span*W*(off?1.03:1);
-  h+=`<div class="t" style="left:${x}px;top:${top-38}px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;opacity:${off?.5:1}">${ico(p[1],off?14:17,p[2],2.4)}<div class="sh" style="font-size:12px;line-height:12px;margin-top:1px">${off&&rel<0?'‹ ':''}${dist(p[4])}${off&&rel>0?' ›':''}</div></div>`});
+  h+=`<div class="t" style="left:${x}px;top:${top+29}px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;opacity:${off?.5:1}">${ico(p[1],off?14:17,p[2],2.4)}<div class="sh" style="font-size:12px;line-height:12px;margin-top:1px">${off&&rel<0?'‹ ':''}${dist(p[4])}${off&&rel>0?' ›':''}</div></div>`});
  return h}
 
 let out='';
-[['D','barD','PUBG STYLE · N E S W + DEGREES · YOUR DIRECTION UNDER THE CENTRE · PINS ON THE BAR WITH DISTANCE']].forEach(o=>{
+[['D','barD','AT THE VERY TOP · N E S W + DEGREES · NO TICK LINES · PINS UNDER WITH DISTANCE']].forEach(o=>{
  out+=`<div class="frame">${clouds()}<div class="t" style="left:14px;top:12px;width:96px;height:38px;border-radius:19px;background:rgba(17,18,22,.92)"></div>`;
- out+=window[o[1]](448,62,400,150);
+ out+=window[o[1]](448,6,400,150);
  out+=`<div class="t" style="right:14px;top:10px;font-size:24px" class="sh">8:26 AM</div><div class="cap">${o[2]}</div></div>`});
 document.write(out);
 </script>

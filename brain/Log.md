@@ -380,3 +380,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-21 - The Horizon - Pins: only the top compass bar with pins, our HUD style.
 - 2026-12-21 - The Horizon - Compass bar options A/B/C sent.
 - 2026-12-21 - The Horizon - Compass bar = PUBG style (N E S W + degrees).
+- 2026-12-21 - The Horizon - Compass bar: very top, no tick lines.
+- 2026-12-21 - The Horizon - Compass bar: copy PUBG Mobile layout (ref screenshot).
