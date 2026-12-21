@@ -344,3 +344,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-20 - The Hit - Soldier v3 fixes: real R6 head, hair fit, no jewelry, clean collar, pocket + cigarettes, boots.
 - 2026-12-20 - The Hit - Soldier boots corners + cigarettes inside pocket fixed.
 - 2026-12-21 - The Hit - Soldier: toe bumps removed; 8 face options sent.
+- 2026-12-21 - The Hit - Scarier Roblox face options sent.
