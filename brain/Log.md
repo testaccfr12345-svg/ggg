@@ -400,3 +400,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-21 - The Horizon - Pin colours: avatar-style ring select.
 - 2026-12-21 - The Horizon - Pin colours approved; centre text in name box.
 - 2026-12-21 - The Horizon - New pin no distance; Edit pin no Move button.
+- 2026-12-21 - The Horizon - Edit pin: trash icon rejected.

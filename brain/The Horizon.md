@@ -155,3 +155,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-21 user: colour picker 'goated'. Fix: typed name + 'n/20' counter not centred in the text box. Then show all UIs again.
 - 2026-12-21 name box text + counter now vertically centred; all pin screens re-sent (design/compass_pins/pins_all2.png).
 - 2026-12-21 user: New pin: remove the '12 studs' text. Edit pin: remove the 'Move it to where I look' button.
+- 2026-12-21 user: the bin/trash icon in Edit pin looks bad -> delete button options.
+- 2026-12-21 delete options sent (design/compass_pins/pins_delete_opts.png): A red 'Delete' text button, B new cleaner bin icon (lid + handle + 2 lines), C red 'Delete pin' text link under the window.
