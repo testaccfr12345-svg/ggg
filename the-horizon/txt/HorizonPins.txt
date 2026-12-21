@@ -22,7 +22,9 @@ local CONFIG = {
 	Red = Color3.fromRGB(244, 164, 151),
 	RedIcon = Color3.fromRGB(240, 148, 138),
 	DimColor = Color3.fromRGB(12, 11, 6),
-	PanelTransparency = 0.3,
+	PanelTransparency = 0.32,
+	DimTransparency = 0.16,
+	BlurSize = 12,
 	Colors = {
 		Color3.fromRGB(233, 185, 73),
 		Color3.fromRGB(126, 200, 238),
@@ -122,7 +124,7 @@ function PinHooks.EditPin(id, name, color) end
 function PinHooks.DeletePin(id) end
 function PinHooks.SetVisible(id, visible) end
 
-UI.gui = K.new("ScreenGui", { Name = "HorizonPins", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 30, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, playerGui)
+UI.gui = K.new("ScreenGui", { Name = "HorizonPins", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 12, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, playerGui)
 pcall(function()
 	UI.gui.ScreenInsets = Enum.ScreenInsets.None
 end)
@@ -618,7 +620,8 @@ end
 
 function K.fade(root, show, done)
 	local list = K.collect(root)
-	local info = TweenInfo.new(show and 0.16 or 0.12, Enum.EasingStyle.Sine, show and Enum.EasingDirection.Out or Enum.EasingDirection.In)
+	local Sine, Quint = Enum.EasingStyle.Sine, Enum.EasingStyle.Quint
+	local Out, In = Enum.EasingDirection.Out, Enum.EasingDirection.In
 	local pop = root:FindFirstChild("Pop")
 	if show then
 		for _, e in ipairs(list) do
@@ -627,31 +630,39 @@ function K.fade(root, show, done)
 		root.Visible = true
 		if pop then
 			pop.Scale = 0.985
-			TweenService:Create(pop, info, { Scale = 1 }):Play()
+			TweenService:Create(pop, TweenInfo.new(0.26, Quint, Out), { Scale = 1 }):Play()
 		end
-	elseif pop then
-		TweenService:Create(pop, info, { Scale = 0.96 }):Play()
+		for _, e in ipairs(list) do
+			TweenService:Create(e.o, TweenInfo.new(0.2, Sine, Out), { [e.p] = e.v }):Play()
+		end
+		return
 	end
-	local last
+	if pop then
+		TweenService:Create(pop, TweenInfo.new(0.12, Sine, In, 0, false, 0.06), { Scale = 0.96 }):Play()
+	end
 	for _, e in ipairs(list) do
-		last = TweenService:Create(e.o, info, { [e.p] = show and e.v or 1 })
-		last:Play()
+		local textual = e.p == "TextTransparency"
+		TweenService:Create(e.o, TweenInfo.new(textual and 0.07 or 0.18, Sine, In), { [e.p] = 1 }):Play()
 	end
-	if not show then
-		task.delay(info.Time, function()
+	task.delay(0.18, function()
+		if S.shown ~= root then
 			root.Visible = false
-			for _, e in ipairs(list) do
-				e.o[e.p] = e.v
-			end
-			if done then
-				done()
-			end
-		end)
-	end
+		end
+		for _, e in ipairs(list) do
+			e.o[e.p] = e.v
+		end
+		if pop then
+			pop.Scale = 1
+		end
+		if done then
+			done()
+		end
+	end)
 end
 
 function K.backdrop(on)
-	local info = TweenInfo.new(on and 0.16 or 0.12, Enum.EasingStyle.Sine)
+	local Sine = Enum.EasingStyle.Sine
+	local info = on and TweenInfo.new(0.2, Sine, Enum.EasingDirection.Out) or TweenInfo.new(0.16, Sine, Enum.EasingDirection.In)
 	if on then
 		UI.dim.Visible = true
 		UI.blur.Enabled = true
@@ -660,8 +671,8 @@ function K.backdrop(on)
 			GuiService.TouchControlsEnabled = false
 		end
 	else
-		task.delay(info.Time, function()
-			if not S.open then
+		task.delay(0.16, function()
+			if not S.open or S.open == "aim" then
 				UI.dim.Visible = false
 				UI.blur.Enabled = false
 			end
@@ -671,28 +682,81 @@ function K.backdrop(on)
 			S.touchBefore = nil
 		end
 	end
-	TweenService:Create(UI.dim, info, { BackgroundTransparency = on and 0.16 or 1 }):Play()
-	TweenService:Create(UI.blur, info, { Size = on and 12 or 0 }):Play()
+	TweenService:Create(UI.dim, info, { BackgroundTransparency = on and CONFIG.DimTransparency or 1 }):Play()
+	TweenService:Create(UI.blur, info, { Size = on and CONFIG.BlurSize or 0 }):Play()
 end
 
-function K.show(which)
+function K.inventoryOpen()
+	local inv = playerGui:FindFirstChild("HorizonInventoryUI")
+	local unlock = inv and inv:FindFirstChild("MouseUnlock")
+	return unlock ~= nil and unlock.Visible and inv.Enabled
+end
+
+function K.show(which, instant)
 	local prev = S.open
+	if prev == which then
+		return
+	end
+	local now = os.clock()
+	if not instant and (prev == nil or which == nil) and now < (S.lockUntil or 0) then
+		return
+	end
+	if prev == nil or which == nil then
+		S.lockUntil = now + (which and 0.26 or 0.18) + 0.1
+	end
 	S.open = which
 	local windows = { list = UI.list, form = UI.form, aim = UI.aim }
-	if prev and windows[prev] and prev ~= which then
-		K.fade(windows[prev], false)
+	S.shown = which and windows[which] or nil
+	if which and which ~= "aim" then
+		player:SetAttribute("OpenUI", "Pins")
 	end
-	if which then
-		K.backdrop(which ~= "aim")
-		if which == "aim" then
-			UI.aim.Visible = true
+	if prev and windows[prev] then
+		if instant or prev == "aim" then
+			windows[prev].Visible = false
 		else
-			K.fade(windows[which], true)
+			K.fade(windows[prev], false)
 		end
-	else
-		K.backdrop(false)
 	end
-	UI.pinsButton.Visible = touch and S.holding and not which
+	if which == "aim" then
+		K.backdrop(false)
+		UI.aim.Visible = true
+	elseif which then
+		if not prev or prev == "aim" then
+			K.backdrop(true)
+		end
+		K.fade(windows[which], true)
+	else
+		if instant then
+			UI.dim.Visible = false
+			UI.dim.BackgroundTransparency = 1
+			UI.blur.Size = 0
+			UI.blur.Enabled = false
+			if S.touchBefore ~= nil then
+				GuiService.TouchControlsEnabled = S.touchBefore
+				S.touchBefore = nil
+			end
+		else
+			K.backdrop(false)
+		end
+	end
+	UI.pinsButton.Visible = touch and S.holding and not K.inventoryOpen()
+end
+
+player:GetAttributeChangedSignal("OpenUI"):Connect(function()
+	if S.open and S.open ~= "aim" and player:GetAttribute("OpenUI") ~= "Pins" then
+		K.show(nil, true)
+	end
+end)
+
+function K.togglePins()
+	if not S.holding or K.inventoryOpen() then
+		return
+	end
+	if S.open then
+		K.show(nil)
+	else
+		K.openList()
+	end
 end
 
 function K.openList()
@@ -760,11 +824,7 @@ function K.delete()
 	K.openList()
 end
 
-UI.pinsButton.Activated:Connect(function()
-	if S.holding and not S.open then
-		K.openList()
-	end
-end)
+UI.pinsButton.Activated:Connect(K.togglePins)
 UI.listClose.Activated:Connect(function()
 	K.show(nil)
 end)
@@ -839,7 +899,7 @@ function K.setHolding(on)
 	elseif S.open then
 		K.show(nil)
 	end
-	UI.pinsButton.Visible = touch and on and not S.open
+	UI.pinsButton.Visible = touch and on and not K.inventoryOpen()
 end
 
 function K.heldCompass()
@@ -854,12 +914,8 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	if processed or UserInputService:GetFocusedTextBox() then
 		return
 	end
-	if input.KeyCode == Enum.KeyCode.P and S.holding then
-		if S.open then
-			K.show(nil)
-		else
-			K.openList()
-		end
+	if input.KeyCode == Enum.KeyCode.P then
+		K.togglePins()
 	end
 end)
 
@@ -875,6 +931,7 @@ do
 		end
 		tick = 0
 		K.setHolding(K.heldCompass())
+		UI.pinsButton.Visible = touch and S.holding and not K.inventoryOpen()
 		if S.open == "aim" then
 			K.aimCheck()
 		elseif S.open == "list" then
