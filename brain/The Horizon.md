@@ -164,3 +164,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-21 user: aim text = 3 states only: 'Pin this spot' (no studs), 'Can't pin here' (sky / bad spot), too far (only this one says 300 studs) -> 'Too far · 300 studs max'.
 - 2026-12-21 sent pins_aim_texts.png: 'Pin this spot' (white), 'Can't pin here' (red), 'Too far · 300 studs max' (red); Pin here dims when red.
 - 2026-12-21 user: pictures too small/blurry on the phone -> send bigger crops (one state per image or stacked zoomed crops).
+- 2026-12-21 user: too-far text = 'Too far to pin' (no studs at all). Final aim texts: 'Pin this spot' / 'Can't pin here' / 'Too far to pin'.

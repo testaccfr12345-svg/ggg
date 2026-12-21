@@ -404,3 +404,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-21 - The Horizon - Edit pin: bin B, no distance.
 - 2026-12-21 - The Horizon - Pins: even button gaps, no aim haze, Pin here icon.
 - 2026-12-21 - The Horizon - Aim texts: 3 states.
+- 2026-12-21 - The Horizon - Aim texts final (no studs).
