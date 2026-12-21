@@ -125,3 +125,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-21 PUBG-copy bar sent (design/compass_pins/bar_pubg3.html/.png): very top, N E S W letters, numbers every 15, a | at the 45s, yellow down-triangle + yellow bearing number in the centre (scale hidden there), pins under the numbers as small icon + distance, off-screen pins faded at the edges.
 - 2026-12-21 user: PUBG-style bar = 'goated' (approved layout). But the pin ICONS on it (fish, bed...) look bad -> replace with simpler markers.
 - 2026-12-21 pin marker options on the approved bar sent (design/compass_pins/bar_pubg4.html/.png): A pin drop, B dot, C triangle, D diamond, each in the pin colour + distance under.
+- 2026-12-21 user concern: two pins with the same colour look the same on the bar -> need a way to tell them apart.
+- 2026-12-21 same-colour fix options sent (design/compass_pins/bar_pubg5.html/.png): E numbered colour markers (pin 1,2,3...) + distance; F pin drop + name + distance.
