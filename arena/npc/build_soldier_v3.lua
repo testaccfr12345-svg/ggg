@@ -344,8 +344,9 @@ local function aimArm(arm, motor, pivotLocal, target)
 	if cl then cl.CFrame = cf * cl:FindFirstChildOfClass("Weld").C0 end
 	return dist
 end
-local dR = aimArm(m["Right Arm"], t["Right Shoulder"], Vector3.new(1.5, 0.5, 0), gripW)
-local dL = aimArm(m["Left Arm"], t["Left Shoulder"], Vector3.new(-1.5, 0.5, 0), gunCF * lgLocal)
+-- HUNDER: hands sit UNDER the gun (gun rests on top of them, stays visible)
+local dR = aimArm(m["Right Arm"], t["Right Shoulder"], Vector3.new(1.5, 0.5, 0), gripW - up * (HUNDER and 0.2 or 0))
+local dL = aimArm(m["Left Arm"], t["Left Shoulder"], Vector3.new(-1.5, 0.5, 0), gunCF * lgLocal - up * (HUNDER and 0.42 or 0))
 for _, p in ipairs(ak:GetDescendants()) do
 	if p:IsA("BasePart") then
 		p.Anchored = false
