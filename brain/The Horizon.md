@@ -150,3 +150,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-21 sent pins_ui11.png: fixed-size Pins window (2 rows, 332x210), tiles 100 wide, over 6 tiles the bottom row fades (scroll).
 - 2026-12-21 user: Pins window fixed size approved ('good'); when scrolled down the TOP must fade too (shadow on top). Then show all screens in one picture.
 - 2026-12-21 ALL pin screens sent in one picture (design/compass_pins/pins_all.png): HUD bar + Pins button, Pins 4, 10 (bottom fade), scrolled half (both fade), scrolled down (top fade), aim ok, too far, sky, New pin, Edit pin.
+- 2026-12-21 user: pin colour picker = like the old avatar hair-colour swatches: round swatch with faint white edge, selected = just a cream/white ring around it (gap), no dark ring.
+- 2026-12-21 sent pins_colours.png: New/Edit pin colour swatches 30 round + faint white edge, selected = cream 2px ring with a gap (avatar hair-colour style).
