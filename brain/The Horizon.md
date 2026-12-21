@@ -148,3 +148,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-21 Pins window narrower: tiles 100 wide (was 116), window 332 wide; drop + eye + pencil still fit; names cut at 84.
 - 2026-12-21 user: Pins window ALWAYS the same size (2 rows of tiles). Over 6 tiles -> scroll + bottom shadow/fade, window does not grow.
 - 2026-12-21 sent pins_ui11.png: fixed-size Pins window (2 rows, 332x210), tiles 100 wide, over 6 tiles the bottom row fades (scroll).
+- 2026-12-21 user: Pins window fixed size approved ('good'); when scrolled down the TOP must fade too (shadow on top). Then show all screens in one picture.
+- 2026-12-21 ALL pin screens sent in one picture (design/compass_pins/pins_all.png): HUD bar + Pins button, Pins 4, 10 (bottom fade), scrolled half (both fade), scrolled down (top fade), aim ok, too far, sky, New pin, Edit pin.

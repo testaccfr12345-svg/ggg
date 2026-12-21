@@ -396,3 +396,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-21 - The Horizon - Pins window polish + scroll fade.
 - 2026-12-21 - The Horizon - Pins window narrower.
 - 2026-12-21 - The Horizon - Pins window fixed size, fade when more.
+- 2026-12-21 - The Horizon - Pins: top fade when scrolled; show all.
