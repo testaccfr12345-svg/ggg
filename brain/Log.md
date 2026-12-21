@@ -366,3 +366,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-21 - The Hit - Hold must be idle (low ready), not aiming.
 - 2026-12-21 - The Hit - Soldier AK idle hold approved + saved.
 - 2026-12-21 - The Hit - Hold upgrade options A/B shown.
+- 2026-12-21 - The Hit - Kept original idle hold, upgrades rejected.
