@@ -369,3 +369,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-21 - The Hit - Kept original idle hold, upgrades rejected.
 - 2026-12-21 - The Hit - Next task: enemy AI.
 - 2026-12-21 - The Hit - Enemy aims with upper-body twist +-90, legs stay.
+- 2026-12-21 - The Hit - Enemy AI v1 built, tested, saved.
