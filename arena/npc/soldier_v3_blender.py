@@ -34,6 +34,9 @@ tile_mat("Belt", "tile_leather.png", 2.0, tint=(0.45, 0.38, 0.32), rough=0.45)
 solid("Gold", (0.80, 0.56, 0.17), 0.3, 0.0)
 solid("Button", (0.75, 0.72, 0.66), 0.3)
 solid("Stitch", (0.75, 0.45, 0.12), 0.8)          # orange jeans stitching
+solid("SeamDark", (0.07, 0.09, 0.16), 0.8)
+solid("ShirtSeam", (0.05, 0.05, 0.05), 0.6)
+solid("Eyelet", (0.35, 0.3, 0.22), 0.4)
 solid("Sole", (0.05, 0.04, 0.035), 0.85)
 solid("Lace", (0.08, 0.05, 0.03), 0.8)
 solid("Piping", (0.55, 0.40, 0.14), 0.35, 0.0)    # thin gold piping on the collar edge
@@ -89,6 +92,9 @@ def torso_clothes():
             a, b2 = top[i], top[(i + 1) % 4]; c, d = bot[(i + 1) % 4], bot[i]
             bm.faces.new((a, b2, c, d) if s_ < 0 else (d, c, b2, a))
         parts.append(obj_from_bm("collar%d" % s_, bm, "Silk"))
+    parts.append(rbox("yoke", (2.0, 0.018, 0.018), (0, 0.548, 0.72), "ShirtSeam", 0.0, 0))
+    for sx in (-1, 1):
+        parts.append(rbox("sideseam%d" % sx, (0.018, 0.018, 1.5), (sx * 1.037, 0, 0.2), "ShirtSeam", 0.0, 0))
     band = rbox("band", (1.0, 1.0, 0.1), (0, 0.05, 1.03), "Silk", 0.04, 2); parts.append(band)
     placket = rbox("placket", (0.12, 0.03, 0.78), (0, -0.56, -0.02), "Silk", 0.01, 1); parts.append(placket)
     for k in range(4):
@@ -118,12 +124,23 @@ def leg(side):
     s = 1 if side == "L" else -1
     j = rbox("jean", (1.06, 1.07, 1.5), (0, 0, 0.25), "Denim", 0.05, 2); folds(j, 0.03, 0.45, 20 + s)
     cuff = rbox("cuff", (1.12, 1.12, 0.12), (0, 0, -0.46), "Denim", 0.04, 2); folds(cuff, 0.02, 0.2, 30 + s)
-    seam = rbox("seam", (0.02, 0.02, 1.4), (s * 0.535, 0, 0.25), "Stitch", 0.0, 0)
-    boot = rbox("boot", (1.1, 1.12, 0.58), (0, -0.01, -0.765), "Leather", 0.1, 3)
-    insole = rbox("insole", (1.06, 1.08, 0.1), (0, -0.01, -1.0), "Sole", 0.02, 1)
-    parts = [j, cuff, seam, boot, insole]
+    seam = rbox("seam", (0.018, 0.018, 1.36), (s * 0.536, 0, 0.27), "SeamDark", 0.0, 0)
+    parts = [j, cuff, seam]
+    # back pocket patch with a darker top hem, front pocket opening seam
+    parts.append(rbox("bpocket", (0.4, 0.02, 0.4), (-s * 0.04, 0.545, 0.62), "Denim", 0.02, 1))
+    parts.append(rbox("bphem", (0.4, 0.022, 0.025), (-s * 0.04, 0.547, 0.81), "SeamDark", 0.0, 0))
+    parts.append(rbox("fpseam", (0.4, 0.016, 0.018), (s * 0.34, -0.546, 0.84), "SeamDark", 0.0, 0, rot=(0, s * math.radians(40), 0)))
+    # boot: body, thin sole edge, tongue, laces through eyelets, pull tab
+    parts.append(rbox("boot", (1.1, 1.12, 0.58), (0, -0.01, -0.765), "Leather", 0.08, 3))
+    parts.append(rbox("insole", (1.06, 1.08, 0.1), (0, -0.01, -1.0), "Sole", 0.02, 1))
+    parts.append(rbox("soleedge", (1.115, 1.135, 0.07), (0, -0.01, -1.02), "Sole", 0.015, 1))
+    parts.append(rbox("tongue", (0.36, 0.02, 0.44), (0, -0.575, -0.68), "Belt", 0.02, 1))
     for k in range(4):
-        parts.append(rbox("lace%d" % k, (0.36, 0.02, 0.035), (0, -0.535, -0.56 - k * 0.09), "Lace", 0.0, 0, rot=(0, math.radians(14 if k % 2 else -14), 0)))
+        z = -0.52 - k * 0.1
+        parts.append(rbox("lace%d" % k, (0.34, 0.016, 0.024), (0, -0.588, z), "Lace", 0.0, 0, rot=(0, math.radians(12 if k % 2 else -12), 0)))
+        for e in (-1, 1):
+            parts.append(cyl("eye%d%d" % (k, e), 0.02, 0.012, (e * 0.2, -0.581, z), "Eyelet", rot=(math.radians(90), 0, 0), verts=10))
+    parts.append(rbox("pulltab", (0.16, 0.025, 0.12), (0, 0.575, -0.47), "Belt", 0.015, 1))
     return join("C_" + ("Left" if side == "L" else "Right") + "Leg", parts)
 
 LAYOUT = {"C_Torso": (0, 0, 0), "C_LeftArm": (1.5, 0, 0), "C_RightArm": (-1.5, 0, 0), "C_LeftLeg": (0.5, 0, -2), "C_RightLeg": (-0.5, 0, -2)}
