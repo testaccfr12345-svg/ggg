@@ -154,3 +154,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-21 sent pins_colours.png: New/Edit pin colour swatches 30 round + faint white edge, selected = cream 2px ring with a gap (avatar hair-colour style).
 - 2026-12-21 user: colour picker 'goated'. Fix: typed name + 'n/20' counter not centred in the text box. Then show all UIs again.
 - 2026-12-21 name box text + counter now vertically centred; all pin screens re-sent (design/compass_pins/pins_all2.png).
+- 2026-12-21 user: New pin: remove the '12 studs' text. Edit pin: remove the 'Move it to where I look' button.
