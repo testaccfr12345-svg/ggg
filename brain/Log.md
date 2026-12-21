@@ -415,3 +415,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-21 - The Horizon - 9 pin icons uploaded (ids in note).
 - 2026-12-21 - The Horizon - Building pins UI.
 - 2026-12-21 - The Horizon - Pins UI built + tested in Rustudio.
+- 2026-12-21 - The Horizon - Pins UI scale by height.

@@ -138,7 +138,7 @@ function K.fit()
 	if s.X < 1 then
 		return
 	end
-	local k = math.min(s.X / 896, s.Y / 414)
+	local k = math.min(s.Y / 414, s.X / 480)
 	UI.fit.Scale = k
 	UI.barFit.Scale = k
 end
