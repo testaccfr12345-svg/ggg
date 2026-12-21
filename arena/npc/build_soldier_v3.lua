@@ -104,35 +104,58 @@ hair.Massless = true
 hair.Parent = m
 weld(m.Head, hair, CFrame.new(0, 0.1, 0.1))
 
--- AKM: same offsets as the old NPCs (scale 1.3, handle 0.966 along the old gun part, tuned nudge)
+-- AKM: right hand on the grip, gun runs from the right hand toward the left hand (old NPC carry line),
+-- left arm re-aimed so the left hand sits on the handguard. Gun a bit smaller (1.15).
+local GUN_SCALE = 1.15
 local ak = RS.Guns.AKM:Clone()
 ak.Name = "AKM"
 for _, d in ipairs(ak:GetDescendants()) do
 	if d:IsA("Script") or d:IsA("LocalScript") or d:IsA("Sound") or d:IsA("ParticleEmitter") or d:IsA("JointInstance") or d:IsA("WeldConstraint") then d:Destroy() end
 end
-ak:ScaleTo(1.3)
+ak:ScaleTo(GUN_SCALE)
 local handle = ak.PrimaryPart
-local gunPart = m["Right Arm"].CFrame * POSE.gun
-local target = gunPart * CF(0, 0, 0.966) * CF(-0.01, 0.06, 0) * CFrame.Angles(math.rad(3), 0, math.rad(2))
-ak:PivotTo(target * handle.CFrame:ToObjectSpace(ak:GetPivot()))
-for _, d in ipairs(ak:GetDescendants()) do
-	if d:IsA("BasePart") then
-		d.Anchored = false
-		d.CanCollide = false
-		d.CanQuery = false
-		d.Massless = true
-		if d ~= handle then
+local lgAtt = ak:FindFirstChild("LeftGrip", true)
+local lgLocal = handle.CFrame:PointToObjectSpace(lgAtt.WorldPosition)
+local tcf = t.CFrame
+local rArm, lArm = m["Right Arm"], m["Left Arm"]
+local rHand = rArm.CFrame * Vector3.new(0, -0.95, 0)
+local lHand0 = lArm.CFrame * Vector3.new(0, -1, 0)
+local f = (lHand0 - rHand).Unit
+local up = (tcf.UpVector - f * tcf.UpVector:Dot(f)).Unit
+local gunCF = CFrame.lookAt(rHand, rHand + f, up)
+ak:PivotTo(gunCF * handle.CFrame:ToObjectSpace(ak:GetPivot()))
+local lTarget = gunCF * lgLocal
+local pivot = lArm.CFrame * Vector3.new(0, 1, 0)
+local d = (lTarget - pivot).Unit
+local Y = -d
+local X = tcf.UpVector:Cross(Y)
+if X.Magnitude < 0.1 then X = tcf.RightVector end
+X = X.Unit
+local Z = X:Cross(Y).Unit
+local lCF = CFrame.fromMatrix(lTarget - d * 1, X, Y, Z)
+t["Left Shoulder"].C0 = tcf:ToObjectSpace(lCF)
+t["Left Shoulder"].C1 = CFrame.new()
+lArm.CFrame = lCF
+local lw = m:FindFirstChild("Clothes_LeftArm"):FindFirstChildOfClass("Weld")
+m.Clothes_LeftArm.CFrame = lArm.CFrame * lw.C0
+for _, p in ipairs(ak:GetDescendants()) do
+	if p:IsA("BasePart") then
+		p.Anchored = false
+		p.CanCollide = false
+		p.CanQuery = false
+		p.Massless = true
+		if p ~= handle then
 			local w = Instance.new("WeldConstraint")
 			w.Part0 = handle
-			w.Part1 = d
-			w.Parent = d
+			w.Part1 = p
+			w.Parent = p
 		end
 	end
 end
 local hw = Instance.new("Weld")
-hw.Part0 = m["Right Arm"]
+hw.Part0 = rArm
 hw.Part1 = handle
-hw.C0 = m["Right Arm"].CFrame:ToObjectSpace(handle.CFrame)
+hw.C0 = rArm.CFrame:ToObjectSpace(handle.CFrame)
 hw.Parent = handle
 ak.Parent = m
 m.Parent = E
