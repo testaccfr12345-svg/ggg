@@ -270,14 +270,12 @@ do
 	b.InputBegan:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
 			hold = input
-			TweenService:Create(fit, press, { Scale = 0.985 }):Play()
 			TweenService:Create(b, press, { BackgroundTransparency = 0.46 }):Play()
 		end
 	end)
 	UserInputService.InputEnded:Connect(function(input)
 		if input == hold then
 			hold = nil
-			TweenService:Create(fit, press, { Scale = 1 }):Play()
 			TweenService:Create(b, press, { BackgroundTransparency = 0.5 }):Play()
 		end
 	end)
@@ -447,23 +445,14 @@ function K.tap(parent, pos, size, fn)
 	return hit
 end
 
-function K.press(b)
-	local sc = b:FindFirstChild("Bump") or K.new("UIScale", { Name = "Bump" }, b)
-	sc.Scale = 0.9
-	TweenService:Create(sc, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
-end
-
 function K.swapIcon(icon, image, target)
-	local sc = icon:FindFirstChild("Swap") or K.new("UIScale", { Name = "Swap" }, icon)
-	local out = TweenService:Create(icon, TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { ImageTransparency = 1 })
-	TweenService:Create(sc, TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0.7 }):Play()
+	local out = TweenService:Create(icon, TweenInfo.new(0.1, Enum.EasingStyle.Sine, Enum.EasingDirection.In), { ImageTransparency = 1 })
 	out.Completed:Connect(function(state)
 		if state ~= Enum.PlaybackState.Completed then
 			return
 		end
 		icon.Image = image
-		TweenService:Create(icon, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { ImageTransparency = target }):Play()
-		TweenService:Create(sc, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+		TweenService:Create(icon, TweenInfo.new(0.12, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { ImageTransparency = target }):Play()
 	end)
 	out:Play()
 end
@@ -515,18 +504,16 @@ function K.buildTiles()
 				table.insert(grads, K.grad(o))
 			end
 			local name = K.text(f, 18, { Text = p.name, Position = UDim2.fromOffset(9, 33), Size = UDim2.fromOffset(T.X - 16, 20), TextTruncate = Enum.TextTruncate.AtEnd })
-			local dist = K.text(f, 13, { Name = "Dist", Text = "", Position = UDim2.fromOffset(9, 52), Size = UDim2.fromOffset(T.X - 16, 15), TextTransparency = 0.45 })
+			local dist = K.text(f, 13, { Name = "Dist", Text = "", Position = UDim2.fromOffset(9, 55), Size = UDim2.fromOffset(T.X - 16, 14), TextTransparency = 0.45 })
 			table.insert(grads, K.grad(name))
 			table.insert(grads, K.grad(dist))
 			K.tap(f, Vector2.new(T.X - 60, 0), Vector2.new(30, 40), function()
 				p.visible = not p.visible
 				PinHooks.SetVisible(p.id, p.visible)
 				K.swapIcon(eyeIcon, p.visible and CONFIG.Icons.Eye or CONFIG.Icons.EyeOff, p.visible and 0 or 0.6)
-				K.press(eye)
 				K.updateBar(true)
 			end)
 			K.tap(f, Vector2.new(T.X - 30, 0), Vector2.new(30, 40), function()
-				K.press(edit)
 				K.openEdit(p)
 			end)
 			p.distLabel = dist
