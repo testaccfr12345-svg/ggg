@@ -157,3 +157,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-21 user: New pin: remove the '12 studs' text. Edit pin: remove the 'Move it to where I look' button.
 - 2026-12-21 user: the bin/trash icon in Edit pin looks bad -> delete button options.
 - 2026-12-21 delete options sent (design/compass_pins/pins_delete_opts.png): A red 'Delete' text button, B new cleaner bin icon (lid + handle + 2 lines), C red 'Delete pin' text link under the window.
+- 2026-12-21 user picked delete option B (new cleaner bin icon). REMOVE the '230 studs' text from Edit pin too (no distance on New or Edit).
