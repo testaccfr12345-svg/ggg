@@ -110,7 +110,7 @@ function iconBtn(n,col,bg){return `<div style="width:24px;height:24px;border-rad
 <script>const LIST=[['Home',Y,'Your bed · 84 studs',true,'auto'],['Copper','#7EC8EE','230 studs',true,''],['Farm','#9AD488','57 studs',true,''],['Big cave','#C2A8EE','1.2k studs',false,'']];</script><!-- tiles v4 -->
 <script>
 const ALL=[['Home',Y,'84 studs',true],['Copper','#7EC8EE','230 studs',true],['Farm','#9AD488','57 studs',true],['Big cave','#C2A8EE','1.2k studs',false],['Iron','#EDE8DC','410 studs',true],['Dock','#7EC8EE','96 studs',true],['Berries','#E8857A','150 studs',false],['Camp 2','#E9B949','2.1k studs',true],['Clay','#9AD488','320 studs',true],['Sand','#C2A8EE','75 studs',false]];
-function pinsWin(n,id,cap){const G=10,TW=116,TH=72,GAP=6,COLS=3,ROWS=3;
+function pinsWin(n,id,cap){const G=10,TW=100,TH=72,GAP=6,COLS=3,ROWS=3;
  const items=ALL.slice(0,n).concat([['+','','','','new']]);
  const rows=Math.ceil(items.length/COLS), vis=Math.min(rows,ROWS), more=rows>ROWS;
  const gridH=vis*TH+(vis-1)*GAP + (more?TH*0.45:0);
@@ -125,7 +125,7 @@ function pinsWin(n,id,cap){const G=10,TW=116,TH=72,GAP=6,COLS=3,ROWS=3;
   h+=`<div class="t" style="left:${x}px;top:${y}px;width:${TW}px;height:${TH}px;border-radius:12px;background:rgba(255,255,255,.06)">
    <div class="t" style="left:9px;top:9px">${drop(p[1],1.3)}</div>
    <div class="t" style="right:6px;top:6px;display:flex;gap:3px"><div style="opacity:${p[3]?1:.4}">${iconBtn(p[3]?'eye':'eyeoff')}</div>${iconBtn('pencil')}</div>
-   <div class="t" style="left:9px;top:34px;width:98px;overflow:hidden;text-overflow:ellipsis;font-size:18px;line-height:20px">${p[0]}</div><div class="t" style="left:9px;top:54px;font-size:13px;opacity:.45">${p[2]}</div></div>`});
+   <div class="t" style="left:9px;top:34px;width:84px;overflow:hidden;text-overflow:ellipsis;font-size:18px;line-height:20px">${p[0]}</div><div class="t" style="left:9px;top:54px;font-size:13px;opacity:.45">${p[2]}</div></div>`});
  h+=`</div></div><div class="cap" style="left:14px;bottom:12px">${cap}</div></div>`;return h}
 document.write(pinsWin(4,'x1','4 PINS · TITLE UP, COUNT IN A PILL, ROUNDER CORNERS, SAME GAP AT THE BOTTOM AS THE SIDES'));
 document.write(pinsWin(7,'x2','7 PINS · STILL FITS, NO FADE'));

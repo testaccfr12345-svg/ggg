@@ -394,3 +394,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-21 - The Horizon - Pins tiles: eye + edit only, delete in Edit.
 - 2026-12-21 - The Horizon - Pins: Home editable + deletable.
 - 2026-12-21 - The Horizon - Pins window polish + scroll fade.
+- 2026-12-21 - The Horizon - Pins window narrower.

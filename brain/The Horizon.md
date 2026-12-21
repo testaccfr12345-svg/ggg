@@ -144,3 +144,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-21 user: Home must be removable/editable too (gets the pencil like the others).
 - 2026-12-21 user Pins window: move the 'Pins' title up; '3/10' better size + position; rounder (softer) panel corners; bottom padding = side padding; when there are more pins than fit (over 7), scroll with the build-menu edge fade (shadow) at the bottom.
 - 2026-12-21 sent pins_ui9.png: title moved up, count in a small pill next to it, corners 18, bottom gap = side gap (10), grid shows 3 rows (7 pins + New pin fit), more = scroll with bottom edge fade like the build menu.
+- 2026-12-21 user: make the Pins window narrower (tiles smaller horizontally) if it causes no glitches.
+- 2026-12-21 Pins window narrower: tiles 100 wide (was 116), window 332 wide; drop + eye + pencil still fit; names cut at 84.
