@@ -142,3 +142,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-21 user: tiles only get EYE (view on bar) + PENCIL (edit). No bin on tiles: delete lives inside the Edit pin window.
 - 2026-12-21 sent pins_ui8.png: Pins tiles (eye + pencil, Home eye only, dashed + New pin), Edit pin (name, colours, Move it to where I look, red bin + Cancel + Save), New pin (name, colours, Cancel + Save pin). No show-on-bar switch.
 - 2026-12-21 user: Home must be removable/editable too (gets the pencil like the others).
+- 2026-12-21 user Pins window: move the 'Pins' title up; '3/10' better size + position; rounder (softer) panel corners; bottom padding = side padding; when there are more pins than fit (over 7), scroll with the build-menu edge fade (shadow) at the bottom.
+- 2026-12-21 sent pins_ui9.png: title moved up, count in a small pill next to it, corners 18, bottom gap = side gap (10), grid shows 3 rows (7 pins + New pin fit), more = scroll with bottom edge fade like the build menu.
