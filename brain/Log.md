@@ -485,3 +485,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 User: "no puddle, dont get us banned, be smart". Removed puddle, ground spots and stains on clothes for good. Only a red puff that vanishes stays, which counts as unrealistic blood for Roblox.
 - 2026-12-22 User rejected the swagger walk and the run ("cartoon"): serious cartel tone everywhere. New walk, new run, crouching and shooting crouched for NPCs, better idle.
 - 2026-12-22 Found by the story agent, checked: tobacco, drugs and alcohol rules. Cigarettes in the soldier pocket, the liquor sign and Sal's bar have to go.
+- 2026-12-22 User wants constant updates with videos and pictures.
