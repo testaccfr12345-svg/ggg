@@ -55,6 +55,8 @@ def run(tag,k,sc,dir_,fps,jit,extra=None,hitches=None):
     for d in filter(None,[dir_,REPO+'/guns']):
         for f in os.listdir(d):
             if f.startswith('Gun') and f.endswith('.lua') and '.client' not in f and '.server' not in f and f!='GunConfig.lua' and f[:-4] not in mods: mods[f[:-4]]=os.path.join(d,f)
+    q=os.path.join(REPO,'guns/GunFx.lua')
+    if os.path.exists(q) and 'GunMotion' in mods: mods['GunFx']=q
     s=dict(name=sc,gun=k,fps=fps,jitter=jit,dur=dur,events=[e for e in ev],scripts=scripts,modules=mods)
     if hitches: s['hitches']=hitches
     o='%s/runs/%s'%(D,tag); os.makedirs(o,exist_ok=True); b='%s/%s_%s'%(o,k,sc)

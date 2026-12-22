@@ -10,6 +10,7 @@ local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 local remote = ReplicatedStorage:WaitForChild("GunRemote")
 local Motion = require(ReplicatedStorage:WaitForChild("GunMotion")) -- springs, hand paths, breathing, sway, arms
+local Fx = require(ReplicatedStorage:WaitForChild("GunFx")) -- flash, smoke, shells, bullet marks
 local V3, ZERO, deg = Vector3.new, Vector3.zero, Motion.deg
 
 local TOOL_NAME = "Remington 870"
@@ -23,11 +24,6 @@ local CFG = {
 	SpreadAir = 3,
 	Range = 300,
 	Skin = Color3.fromRGB(234, 184, 146),
-	Flash = { "rbxassetid://129601674159879", "rbxassetid://100601335369827", "rbxassetid://78303964923788", "rbxassetid://106897958959119", "rbxassetid://121086473214481" },
-	FlashSide = { "rbxassetid://105351628561684", "rbxassetid://73008001060642", "rbxassetid://71064639702569", "rbxassetid://131209131786921" },
-	Glow = "rbxassetid://78615440676567",
-	Spark = "rbxassetid://115254309039535",
-	Smoke = "rbxassetid://115713613702198",
 }
 local SFX = {
 	Shot = "rbxassetid://132910718554322", -- SPAS-12 (old pick Saiga-12: 107337274148741)
@@ -55,91 +51,8 @@ local pumpAtt = handle:WaitForChild("PumpGrip")
 local motors = { Gun = root:WaitForChild("Gun"), Pump = handle:WaitForChild("Pump"), LeftArm = handle:WaitForChild("LeftArm"), RightArm = handle:WaitForChild("RightArm") }
 root.Anchored = true
 
-local function emitter(texture)
-	local pe = Instance.new("ParticleEmitter")
-	pe.Texture = texture
-	pe.LightEmission = 1
-	pe.LightInfluence = 0
-	pe.Rate = 0
-	pe.Speed = NumberRange.new(0)
-	pe.Lifetime = NumberRange.new(0.05)
-	pe.Rotation = NumberRange.new(0, 360)
-	pe.LockedToPart = true
-	pe.Parent = muzzle
-	return pe
-end
-local core = emitter(CFG.Flash[1])
-core.Color = ColorSequence.new(Color3.fromRGB(255, 236, 190), Color3.fromRGB(255, 170, 80))
-local fire = emitter(CFG.Flash[2]) -- big orange 12-gauge fireball behind the core
-fire.Lifetime = NumberRange.new(0.045, 0.06)
-fire.Color = ColorSequence.new(Color3.fromRGB(255, 160, 60), Color3.fromRGB(230, 90, 30))
-fire.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.15), NumberSequenceKeypoint.new(1, 0.9) })
-local glow = emitter(CFG.Glow)
-glow.Lifetime = NumberRange.new(0.09)
-glow.Color = ColorSequence.new(Color3.fromRGB(255, 170, 90))
-glow.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(1, 1) })
-local sparks = emitter(CFG.Spark)
-sparks.LockedToPart = false
-sparks.Speed = NumberRange.new(20, 40)
-sparks.Lifetime = NumberRange.new(0.06, 0.18)
-sparks.SpreadAngle = Vector2.new(20, 20)
-sparks.Color = ColorSequence.new(Color3.fromRGB(255, 210, 120), Color3.fromRGB(255, 120, 40))
-sparks.Drag = 8
-sparks.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.05), NumberSequenceKeypoint.new(1, 0.01) })
-sparks.EmissionDirection = Enum.NormalId.Front
-local side = Instance.new("Beam")
-side.Attachment0 = muzzle
-side.Attachment1 = muzzleTip
-side.FaceCamera = true
-side.LightInfluence = 0
-side.LightEmission = 1
-side.Segments = 1
-side.TextureMode = Enum.TextureMode.Stretch
-side.Transparency = NumberSequence.new(0)
-side.Enabled = false
-side.Parent = handle
-local side2 = side:Clone() -- second, shorter and wider flame layer so the side view is full, not a thin streak
-side2.Color = ColorSequence.new(Color3.fromRGB(255, 170, 80))
-side2.Parent = handle
-local light = Instance.new("PointLight")
-light.Color = Color3.fromRGB(255, 180, 90)
-light.Range = 18
-light.Brightness = 0
-light.Shadows = false
-light.Parent = muzzle
-local barrel = Instance.new("ParticleEmitter")
-barrel.Texture = CFG.Smoke
-barrel.Color = ColorSequence.new(Color3.fromRGB(205, 206, 210))
-barrel.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.74), NumberSequenceKeypoint.new(0.6, 0.86), NumberSequenceKeypoint.new(1, 1) })
-barrel.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.03), NumberSequenceKeypoint.new(0.5, 0.12), NumberSequenceKeypoint.new(1, 0.24) })
-barrel.Lifetime = NumberRange.new(0.6, 0.9)
-barrel.Speed = NumberRange.new(0.12, 0.25)
-barrel.SpreadAngle = Vector2.new(4, 4)
-barrel.Acceleration = Vector3.new(0, 0.5, 0)
-barrel.Drag = 2
-barrel.Rotation = NumberRange.new(0, 360)
-barrel.RotSpeed = NumberRange.new(-15, 15)
-barrel.LightInfluence = 0.6
-barrel.LightEmission = 0
-barrel.EmissionDirection = Enum.NormalId.Top
-barrel.Rate = 0
-barrel.LockedToPart = true
-barrel.Parent = muzzle
-local puff = Instance.new("ParticleEmitter")
-puff.Texture = CFG.Smoke
-puff.Color = ColorSequence.new(Color3.fromRGB(205, 206, 210))
-puff.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.05), NumberSequenceKeypoint.new(1, 0.36) })
-puff.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.76), NumberSequenceKeypoint.new(1, 1) })
-puff.Lifetime = NumberRange.new(0.8)
-puff.Speed = NumberRange.new(0.15, 0.35)
-puff.SpreadAngle = Vector2.new(10, 10)
-puff.Acceleration = Vector3.new(0, 0.5, 0)
-puff.Rotation = NumberRange.new(0, 360)
-puff.LightEmission = 0
-puff.LightInfluence = 0.6
-puff.Rate = 0
-puff.LockedToPart = true
-puff.Parent = muzzle
+local fx = Fx.new("R870")
+local PORT = CFrame.new(0.057, 0.260, -0.522) -- the real ejection port on this model (gun space)
 
 local function newSound(id, vol)
 	local s = Instance.new("Sound")
@@ -167,55 +80,6 @@ local function dryClick()
 	dry.TimePosition = 0
 	dry:Play()
 end
-
-local FXF = ReplicatedStorage:WaitForChild("GunFX")
-local function shellModel(anchored)
-	-- Blender-made fired 12 gauge shell: red hull with the opened star crimp + brass head (length along X, head on +X)
-	local hull = FXF.Shell12Hull:Clone()
-	local head = FXF.Shell12Head:Clone()
-	hull.Name, head.Name = "Casing", "Casing"
-	for _, p in ipairs({ hull, head }) do
-		p.Anchored = anchored
-		p.CanCollide = false
-		p.CanQuery = false
-		p.CanTouch = false
-		p.CastShadow = false
-		p.Massless = p == head
-	end
-	head.CFrame = hull.CFrame * CFrame.new(0.1397, 0, 0)
-	if not anchored then
-		local w = Instance.new("WeldConstraint")
-		w.Part0 = hull
-		w.Part1 = head
-		w.Parent = hull
-	end
-	head.Parent = hull
-	return hull, head
-end
-local casings = {}
-local function eject()
-	local cam = camera.CFrame
-	local at = portAtt.WorldPosition + cam.RightVector * 0.03
-	local c, hd = shellModel(false)
-	c.CFrame = CFrame.lookAt(at, at + cam.RightVector) * CFrame.Angles(0, math.rad(90), 0)
-	hd.CFrame = c.CFrame * CFrame.new(0.1397, 0, 0)
-	local rootP = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-	local base = rootP and rootP.AssemblyLinearVelocity or Vector3.zero
-	c.Parent = workspace
-	c.AssemblyLinearVelocity = base + cam.RightVector * (8 + math.random() * 3) + cam.UpVector * (6 + math.random() * 2.5) - cam.LookVector * (1 + math.random())
-	c.AssemblyAngularVelocity = cam.UpVector * (10 + math.random() * 8) + cam.LookVector * ((math.random() - 0.5) * 10)
-	casings[c] = os.clock()
-end
-RunService.Heartbeat:Connect(function()
-	local now = os.clock()
-	for c, born in casings do
-		local _, onScreen = camera:WorldToViewportPoint(c.Position)
-		if not onScreen or now - born > 1.4 or not c.Parent then
-			casings[c] = nil
-			c:Destroy()
-		end
-	end
-end)
 
 local function refreshAmmo()
 	if not S.equipped then
@@ -370,136 +234,6 @@ end
 local params = RaycastParams.new()
 params.FilterType = Enum.RaycastFilterType.Exclude
 
-local HOLE_ID = "rbxassetid://106772930517072"
-local function hole(hit)
-	local inst = hit.Instance
-	if not inst or (inst:IsA("BasePart") and (inst.Transparency > 0.6 or inst.Size.Magnitude < 0.6)) then
-		return
-	end
-	local folder = workspace:FindFirstChild("BulletHoles")
-	if not folder then
-		folder = Instance.new("Folder")
-		folder.Name = "BulletHoles"
-		folder.Parent = workspace
-	end
-	local kids = folder:GetChildren()
-	if #kids >= 40 then
-		kids[1]:Destroy()
-	end
-	local n = hit.Normal
-	local up = math.abs(n.Y) > 0.95 and Vector3.xAxis or Vector3.yAxis
-	local size = 0.2 + math.random() * 0.08
-	local p = Instance.new("Part")
-	p.Name = "Hole"
-	p.Size = Vector3.new(size, size, 0.02)
-	p.Transparency = 1
-	p.CanCollide = false
-	p.CanQuery = false
-	p.CanTouch = false
-	p.CastShadow = false
-	p.Massless = true
-	p.CFrame = CFrame.lookAt(hit.Position + n * 0.012, hit.Position + n * 2, up) * CFrame.Angles(0, 0, math.random() * math.pi * 2)
-	local d = Instance.new("Decal")
-	d.Texture = HOLE_ID
-	d.Face = Enum.NormalId.Front
-	local base
-	if inst:IsA("Terrain") then
-		local ok, c = pcall(function()
-			return workspace.Terrain:GetMaterialColor(hit.Material)
-		end)
-		base = ok and c or Color3.fromRGB(130, 130, 125)
-	else
-		base = inst.Color
-	end
-	d.Color3 = base:Lerp(Color3.new(1, 1, 1), 0.45)
-	d.Parent = p
-	if inst:IsA("BasePart") and not inst.Anchored then
-		p.Anchored = false
-		local w = Instance.new("WeldConstraint")
-		w.Part0 = p
-		w.Part1 = inst
-		w.Parent = p
-	else
-		p.Anchored = true
-	end
-	p.Parent = folder
-	task.delay(60, function()
-		if p.Parent then
-			TweenService:Create(d, TweenInfo.new(1, Enum.EasingStyle.Sine), { Transparency = 1 }):Play()
-			task.delay(1.05, function()
-				p:Destroy()
-			end)
-		end
-	end)
-end
-local function impact(pos, normal, n)
-	local a = Instance.new("Attachment")
-	a.WorldCFrame = CFrame.lookAt(pos, pos + normal)
-	a.Parent = workspace.Terrain
-	local pe = Instance.new("ParticleEmitter")
-	pe.Texture = CFG.Spark
-	pe.LightEmission = 1
-	pe.Speed = NumberRange.new(6, 14)
-	pe.Lifetime = NumberRange.new(0.06, 0.14)
-	pe.SpreadAngle = Vector2.new(40, 40)
-	pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.05), NumberSequenceKeypoint.new(1, 0.01) })
-	pe.EmissionDirection = Enum.NormalId.Front
-	pe.Rate = 0
-	pe.Parent = a
-	pe:Emit(n)
-	local dust = Instance.new("ParticleEmitter")
-	dust.Texture = CFG.Smoke
-	dust.Color = ColorSequence.new(Color3.fromRGB(190, 186, 176))
-	dust.Speed = NumberRange.new(0.6, 1.4)
-	dust.Lifetime = NumberRange.new(0.4, 0.7)
-	dust.SpreadAngle = Vector2.new(25, 25)
-	dust.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(1, 0.4) })
-	dust.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(1, 1) })
-	dust.EmissionDirection = Enum.NormalId.Front
-	dust.Rate = 0
-	dust.Parent = a
-	dust:Emit(2)
-	Debris:AddItem(a, 1)
-end
-
-local function muzzleFlash()
-	core.Texture = CFG.Flash[math.random(1, #CFG.Flash)]
-	local s = 0.8 + math.random() * 0.3
-	core.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, s), NumberSequenceKeypoint.new(1, s * 1.25) })
-	core:Emit(1)
-	core.Texture = CFG.Flash[math.random(1, #CFG.Flash)]
-	core.Size = NumberSequence.new(s * (0.55 + math.random() * 0.25))
-	core:Emit(1)
-	fire.Texture = CFG.Flash[math.random(1, #CFG.Flash)]
-	local f = s * (1.35 + math.random() * 0.3)
-	fire.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, f * 0.8), NumberSequenceKeypoint.new(1, f * 1.2) })
-	fire:Emit(1)
-	local g = 1.7 + math.random() * 0.5
-	glow.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, g), NumberSequenceKeypoint.new(1, g * 1.3) })
-	glow:Emit(1)
-	sparks:Emit(math.random(10, 18))
-	side.Texture = CFG.FlashSide[math.random(1, #CFG.FlashSide)]
-	side2.Texture = CFG.FlashSide[math.random(1, #CFG.FlashSide)]
-	local w = 0.3 + math.random() * 0.12
-	side.Width0 = w
-	side.Width1 = w * (0.55 + math.random() * 0.35)
-	side2.Width0 = w * 1.35
-	side2.Width1 = w * 0.9
-	muzzleTip.Position = muzzle.Position + TIP_DIR * (0.75 + math.random() * 0.35)
-	side.Enabled, side2.Enabled = true, true
-	light.Brightness = 8 + math.random() * 2
-	task.delay(1 / 40, function()
-		side2.Enabled = false
-	end)
-	task.delay(1 / 25, function()
-		side.Enabled = false
-		light.Brightness = 2
-	end)
-	task.delay(1 / 15, function()
-		light.Brightness = 0
-	end)
-end
-
 local function shoot()
 	S.ammo -= 1
 	S.lastShot = os.clock()
@@ -531,8 +265,7 @@ local function shoot()
 				hits[model] = e
 			elseif marks < 5 then
 				marks += 1
-				impact(hit.Position, hit.Normal, 3)
-				hole(hit)
+				Fx.hit(hit, marks > 1)
 			end
 		end
 	end
@@ -549,19 +282,11 @@ local function shoot()
 		tailSound.TimePosition = 0
 		tailSound:Play()
 	end)
-	muzzleFlash()
-	puff:Emit(9)
+	fx:shot()
 	local side = math.random() < 0.5 and -1 or 1
 	kick:hit(V3(wob(0.0032), -0.0015, 0.0896), V3(0.0880, wob(0.018), 0), V3(0, 0.0040, 0.1168), V3(0.1146, wob(0.010), side * 0.016 + wob(0.014))) -- same peaks as the tuned recoil
 	head:shot(0.45, 0, side * 0.55)
 	head:hit(0, 0, side * 0.9)
-	S.heat = math.min(S.heat + 4, 14)
-	if os.clock() < S.smokeAlive then
-		barrel.TimeScale = 5
-		barrel.Acceleration = camera.CFrame.LookVector * 30 + Vector3.new(0, 3, 0)
-		S.blow = os.clock() + 0.16
-		S.smokeAlive = 0
-	end
 	S.cam.v += Vector3.new(math.rad(48), math.rad(wob(11)), 0)
 	S.vk.v += Vector3.new(36, (math.random() - 0.5) * 12, 0)
 	camera.CFrame *= CFrame.Angles(math.rad(0.9), math.rad((math.random() - 0.5) * 0.4), 0)
@@ -758,7 +483,7 @@ local function animStep(now)
 		end
 		if pu >= PUMP_EV.eject and not ev.e then
 			ev.e = true
-			if S.spent then eject() end
+			if S.spent then fx:eject() end
 			S.spent = false
 		end
 		if pu >= 0.233 and not ev.s then
@@ -830,22 +555,6 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	end
 	S.tap = false
 	if ready and S.ammo <= 0 then S.queued = false end
-	local since = now - S.lastShot
-	local dur = 0.3 + math.min(S.heat, 14) * 0.035
-	if S.blow and now >= S.blow then
-		barrel:Clear()
-		barrel.TimeScale = 1
-		barrel.Acceleration = Vector3.new(0, 0.5, 0)
-		S.blow = nil
-	end
-	if S.heat > 0 and not S.blow and since >= 0.3 and since < 0.3 + dur then
-		local u = (since - 0.3) / dur
-		barrel.Rate = (6 + S.heat * 0.5) * math.sin(u * math.pi)
-		S.smokeAlive = now + 0.9
-	else
-		barrel.Rate = 0
-		if since >= 0.3 + dur then S.heat = 0 end
-	end
 	Motion.spring(S.cam, ZERO, S.holsterAt and 4.5 or 2.25, S.holsterAt and 1 or 0.6, dt)
 	Motion.spring(S.vk, ZERO, 1.88, 1, dt)
 
@@ -899,6 +608,7 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	local np, nr = knock:step(dt)
 	local gun = Motion.around(PIVOT, lp + bob, lr) * base * GUN_C0_INV * Motion.around(PIVOT, kp + np, kr + nr) * GUN_C0
 	root.CFrame = cam * gun * GUN_C0_INV
+	fx:place(cam * gun * muzzle.CFrame, cam * gun * PORT, rv)
 	motors.Gun.Transform = REST
 	motors.Pump.Transform = CFrame.new(0, 0, pump)
 	S.liftA = (S.liftA or 0) + ((mode == "shell" and S.lift or 0) - (S.liftA or 0)) * (1 - math.exp(-dt * 40))

@@ -7,6 +7,7 @@ def run(k,ev,dur,tag,fps=60,dir_=None):
     sc=[p('PlayerController.client.lua','player'),p('AKM_Fists.client.lua','player')]+[p(s,'guns') for s in sorted({'PistolClient.client.lua','AKClient.client.lua',g['script']})]
     mods={'GunConfig':p('GunConfig.lua','guns'),'R870_AnimData':p('R870_AnimData.lua','guns')}
     if not dir_: mods['GunMotion']=suite.REPO+'/guns/GunMotion.lua'
+    if not dir_: mods['GunFx']=suite.REPO+'/guns/GunFx.lua'
     s=dict(name=tag,gun=k,fps=fps,dur=dur,events=ev,scripts=sc,modules=mods); b='runs/sw_%s_%s%s'%(k,tag,'_o' if dir_ else ''); open(b+'.sc','w').write(json.dumps(s))
     r=subprocess.run(['../lune/lune','run','sim.luau',b+'.sc',b+'.json'],capture_output=True,text=True,env=dict(os.environ,GUNSIM=os.getcwd()),timeout=50); os.remove(b+'.sc'); d=json.load(open(b+'.json')); os.remove(b+'.json'); return d
 def one(a):

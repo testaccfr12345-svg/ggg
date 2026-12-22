@@ -10,6 +10,7 @@ local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 local remote = ReplicatedStorage:WaitForChild("GunRemote")
 local Motion = require(ReplicatedStorage:WaitForChild("GunMotion")) -- springs, hand paths, breathing, sway, arms
+local Fx = require(ReplicatedStorage:WaitForChild("GunFx")) -- flash, smoke, shells, bullet marks
 
 local CFG = {
 	RPM = 600,
@@ -24,11 +25,6 @@ local CFG = {
 	Range = 1000,
 	Fov = 80,
 	Skin = Color3.fromRGB(234, 184, 146),
-	Flash = { "rbxassetid://129601674159879", "rbxassetid://100601335369827", "rbxassetid://78303964923788", "rbxassetid://106897958959119", "rbxassetid://121086473214481" },
-	FlashSide = { "rbxassetid://105351628561684", "rbxassetid://73008001060642", "rbxassetid://71064639702569", "rbxassetid://131209131786921" },
-	Glow = "rbxassetid://78615440676567",
-	Spark = "rbxassetid://115254309039535",
-	Smoke = "rbxassetid://115713613702198",
 	Sounds = { Shot = { "rbxassetid://92548218332516", 1.5 }, Tail = { "rbxassetid://128307833126881", 0.15 }, MagOut = { "rbxassetid://79353004725229", 0.8 }, MagIn = { "rbxassetid://89348317732309", 0.9 } },
 }
 
@@ -48,80 +44,8 @@ local muzzleTip = handle:WaitForChild("MuzzleTip")
 local motors = { Gun = root:WaitForChild("Gun"), Mag = handle:WaitForChild("Mag"), LeftArm = handle:WaitForChild("LeftArm"), RightArm = handle:WaitForChild("RightArm") }
 root.Anchored = true
 
-local function emitter(texture)
-	local pe = Instance.new("ParticleEmitter")
-	pe.Texture = texture
-	pe.LightEmission = 1
-	pe.LightInfluence = 0
-	pe.Rate = 0
-	pe.Speed = NumberRange.new(0)
-	pe.Lifetime = NumberRange.new(0.04)
-	pe.Rotation = NumberRange.new(0, 360)
-	pe.LockedToPart = true
-	pe.Parent = muzzle
-	return pe
-end
-local core = emitter(CFG.Flash[1])
-local glow = emitter(CFG.Glow)
-glow.Lifetime = NumberRange.new(0.06)
-glow.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 1) })
-local sparks = emitter(CFG.Spark)
-sparks.LockedToPart = false
-sparks.Speed = NumberRange.new(14, 26)
-sparks.Lifetime = NumberRange.new(0.05, 0.11)
-sparks.SpreadAngle = Vector2.new(22, 22)
-sparks.Drag = 8
-sparks.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.045), NumberSequenceKeypoint.new(1, 0.01) })
-sparks.EmissionDirection = Enum.NormalId.Front
-local side = Instance.new("Beam")
-side.Attachment0 = muzzle
-side.Attachment1 = muzzleTip
-side.FaceCamera = true
-side.LightInfluence = 0
-side.LightEmission = 1
-side.Segments = 1
-side.TextureMode = Enum.TextureMode.Stretch
-side.Transparency = NumberSequence.new(0)
-side.Enabled = false
-side.Parent = handle
-local light = Instance.new("PointLight")
-light.Color = Color3.fromRGB(255, 180, 90)
-light.Range = 12
-light.Brightness = 0
-light.Shadows = false
-light.Parent = muzzle
-local barrel = Instance.new("ParticleEmitter")
-barrel.Texture = CFG.Smoke
-barrel.Color = ColorSequence.new(Color3.fromRGB(205, 206, 210))
-barrel.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.76), NumberSequenceKeypoint.new(0.6, 0.87), NumberSequenceKeypoint.new(1, 1) })
-barrel.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.025), NumberSequenceKeypoint.new(0.5, 0.1), NumberSequenceKeypoint.new(1, 0.2) })
-barrel.Lifetime = NumberRange.new(0.6, 0.9)
-barrel.Speed = NumberRange.new(0.12, 0.25)
-barrel.SpreadAngle = Vector2.new(4, 4)
-barrel.Acceleration = Vector3.new(0, 0.5, 0)
-barrel.Drag = 2
-barrel.Rotation = NumberRange.new(0, 360)
-barrel.RotSpeed = NumberRange.new(-15, 15)
-barrel.LightInfluence = 0.6
-barrel.LightEmission = 0
-barrel.EmissionDirection = Enum.NormalId.Top
-barrel.Rate = 0
-barrel.LockedToPart = true
-barrel.Parent = muzzle
-local puff = Instance.new("ParticleEmitter")
-puff.Texture = CFG.Smoke
-puff.Color = ColorSequence.new(Color3.fromRGB(205, 206, 210))
-puff.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.02), NumberSequenceKeypoint.new(1, 0.16) })
-puff.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.8), NumberSequenceKeypoint.new(1, 1) })
-puff.Lifetime = NumberRange.new(0.7)
-puff.Speed = NumberRange.new(0.12, 0.25)
-puff.Acceleration = Vector3.new(0, 0.5, 0)
-puff.Rotation = NumberRange.new(0, 360)
-puff.LightEmission = 0
-puff.LightInfluence = 0.6
-puff.Rate = 0
-puff.LockedToPart = true
-puff.Parent = muzzle
+local fx = Fx.new("AKM")
+local PORT = CFrame.new(0.043, 0.258, -0.462) -- the real ejection port on this model (gun space)
 
 local sounds = {}
 for name, d in pairs(CFG.Sounds) do
@@ -181,42 +105,6 @@ local function dryClick()
 	dry:Play()
 end
 
-local casings = {}
-local casingTpl = ReplicatedStorage:FindFirstChild("GunFX") and ReplicatedStorage.GunFX:FindFirstChild("Casing762")
-local function eject(at, right, up, back)
-	local c
-	if casingTpl then
-		c = casingTpl:Clone()
-	else
-		c = Instance.new("Part")
-		c.Size = Vector3.new(0.046, 0.046, 0.16)
-		c.Color = Color3.fromRGB(196, 158, 72)
-		c.Material = Enum.Material.Metal
-	end
-	c.Name = "Casing"
-	c.Anchored = false
-	c.CanCollide = false
-	c.CanQuery = false
-	c.CanTouch = false
-	c.CastShadow = false
-	c.CFrame = CFrame.lookAt(at, at + back) -- base toward the back, mouth toward the muzzle, like it sat in the chamber
-	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-	local base = root and root.AssemblyLinearVelocity or Vector3.zero
-	c.AssemblyLinearVelocity = base + right * (12 + math.random() * 4) + up * (9 + math.random() * 3) + back * (2 + math.random() * 1.5)
-	c.AssemblyAngularVelocity = up * (18 + math.random() * 10) + right * ((math.random() - 0.5) * 12)
-	c.Parent = workspace
-	casings[c] = os.clock()
-end
-RunService.Heartbeat:Connect(function()
-	local now = os.clock()
-	for c, born in casings do
-		local _, onScreen = camera:WorldToViewportPoint(c.Position)
-		if not onScreen or now - born > 1.2 or not c.Parent then
-			casings[c] = nil
-			c:Destroy()
-		end
-	end
-end)
 
 local magVis = motors.Mag.Part1
 local function setMagHidden(hidden)
@@ -425,128 +313,6 @@ end
 local params = RaycastParams.new()
 params.FilterType = Enum.RaycastFilterType.Exclude
 
-local HOLE_ID = "rbxassetid://106772930517072"
-local function hole(hit)
-	local inst = hit.Instance
-	if not inst or (inst:IsA("BasePart") and (inst.Transparency > 0.6 or inst.Size.Magnitude < 0.6)) then
-		return
-	end
-	local folder = workspace:FindFirstChild("BulletHoles")
-	if not folder then
-		folder = Instance.new("Folder")
-		folder.Name = "BulletHoles"
-		folder.Parent = workspace
-	end
-	local kids = folder:GetChildren()
-	if #kids >= 40 then
-		local old = kids[1]
-		old.Parent = nil
-		old:Destroy()
-	end
-	local n = hit.Normal
-	local up = math.abs(n.Y) > 0.95 and Vector3.xAxis or Vector3.yAxis
-	local size = 0.26 + math.random() * 0.1
-	local p = Instance.new("Part")
-	p.Name = "Hole"
-	p.Size = Vector3.new(size, size, 0.02)
-	p.Transparency = 1
-	p.CanCollide = false
-	p.CanQuery = false
-	p.CanTouch = false
-	p.CastShadow = false
-	p.Massless = true
-	p.CFrame = CFrame.lookAt(hit.Position + n * 0.012, hit.Position + n * 2, up) * CFrame.Angles(0, 0, math.random() * math.pi * 2)
-	local d = Instance.new("Decal")
-	d.Texture = HOLE_ID
-	d.Face = Enum.NormalId.Front
-	local base
-	if inst:IsA("Terrain") then
-		local ok, c = pcall(function()
-			return workspace.Terrain:GetMaterialColor(hit.Material)
-		end)
-		base = ok and c or Color3.fromRGB(130, 130, 125)
-	else
-		base = inst.Color
-	end
-	d.Color3 = base:Lerp(Color3.new(1, 1, 1), 0.45)
-	d.Parent = p
-	if inst:IsA("BasePart") and not inst.Anchored then
-		p.Anchored = false
-		local w = Instance.new("WeldConstraint")
-		w.Part0 = p
-		w.Part1 = inst
-		w.Parent = p
-	else
-		p.Anchored = true
-	end
-	p.Parent = folder
-	task.delay(60, function()
-		if p.Parent then
-			TweenService:Create(d, TweenInfo.new(1, Enum.EasingStyle.Sine), { Transparency = 1 }):Play()
-			task.delay(1.05, function()
-				p:Destroy()
-			end)
-		end
-	end)
-end
-local function impact(pos, normal)
-	local a = Instance.new("Attachment")
-	a.WorldCFrame = CFrame.lookAt(pos, pos + normal)
-	a.Parent = workspace.Terrain
-	local pe = Instance.new("ParticleEmitter")
-	pe.Texture = CFG.Spark
-	pe.LightEmission = 1
-	pe.Speed = NumberRange.new(6, 14)
-	pe.Lifetime = NumberRange.new(0.06, 0.14)
-	pe.SpreadAngle = Vector2.new(40, 40)
-	pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.06), NumberSequenceKeypoint.new(1, 0.01) })
-	pe.EmissionDirection = Enum.NormalId.Front
-	pe.Rate = 0
-	pe.Parent = a
-	pe:Emit(6)
-	local dust = Instance.new("ParticleEmitter")
-	dust.Texture = CFG.Smoke
-	dust.Color = ColorSequence.new(Color3.fromRGB(190, 186, 176))
-	dust.Speed = NumberRange.new(0.6, 1.4)
-	dust.Lifetime = NumberRange.new(0.4, 0.7)
-	dust.SpreadAngle = Vector2.new(25, 25)
-	dust.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.12), NumberSequenceKeypoint.new(1, 0.45) })
-	dust.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(1, 1) })
-	dust.EmissionDirection = Enum.NormalId.Front
-	dust.Rate = 0
-	dust.Parent = a
-	dust:Emit(3)
-	Debris:AddItem(a, 1)
-end
-
-
-local function muzzleFlash()
-	core.Texture = CFG.Flash[math.random(1, #CFG.Flash)]
-	local s = 0.32 + math.random() * 0.22
-	core.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, s), NumberSequenceKeypoint.new(1, s * 1.15) })
-	core:Emit(1)
-	if math.random() < 0.6 then
-		core.Texture = CFG.Flash[math.random(1, #CFG.Flash)]
-		core.Size = NumberSequence.new(s * (0.55 + math.random() * 0.3))
-		core:Emit(1)
-	end
-	local g = 0.7 + math.random() * 0.3
-	glow.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, g), NumberSequenceKeypoint.new(1, g * 1.3) })
-	glow:Emit(1)
-	sparks:Emit(math.random(0, 4))
-	side.Texture = CFG.FlashSide[math.random(1, #CFG.FlashSide)]
-	local w = 0.14 + math.random() * 0.1
-	side.Width0 = w
-	side.Width1 = w * (0.4 + math.random() * 0.4)
-	muzzleTip.Position = muzzle.Position + Vector3.new(0, 0, -(0.3 + math.random() * 0.25))
-	side.Enabled = math.random() > 0.15
-	light.Brightness = 2 + math.random() * 1.5
-	task.delay(1 / 40, function()
-		side.Enabled = false
-		light.Brightness = 0
-	end)
-end
-
 local function scheduleTail()
 	S.tailToken += 1
 	local my = S.tailToken
@@ -579,16 +345,11 @@ local function shoot()
 		if hum then
 			remote:FireServer("hit", model, hit.Instance.Name == "Head" or hit.Instance.Name == "HeadHitbox", cf.Position, endPos, hit.Instance, hit.Normal)
 		else
-			impact(hit.Position, hit.Normal)
-			hole(hit)
+			Fx.hit(hit)
 		end
 	end
 	play("Shot", 0.96 + math.random() * 0.08)
-	muzzleFlash()
-	puff:Emit(2)
-	local bolt = handle:FindFirstChild("Bolt")
-	local cam = camera.CFrame
-	eject((bolt and bolt.WorldPosition or handle.Position) + cam.RightVector * 0.04, cam.RightVector, cam.UpVector, -cam.LookVector)
+	fx:shot()
 	S.burst = (os.clock() - S.lastBurst < 0.16) and math.min(S.burst + 1, 12) or 0
 	S.lastBurst = os.clock()
 	local first = S.burst == 0 and 1.25 or 1
@@ -596,13 +357,6 @@ local function shoot()
 	S.boltAt = os.clock()
 	kick:hit(V3(wob(0.0018), 0.0071, 0.0850), V3(0.083, S.drift * 0.019 + wob(0.0072), wob(0.0153)), V3(wob(0.0008), 0.0030, 0.0230)) -- same peaks as the tuned recoil
 	head:shot(0, 0, wob(0.24))
-	S.heat = math.min(S.heat + 1, 14)
-	if os.clock() < S.smokeAlive then
-		barrel.TimeScale = 5
-		barrel.Acceleration = camera.CFrame.LookVector * 30 + Vector3.new(0, 3, 0)
-		S.blow = os.clock() + 0.16
-		S.smokeAlive = 0
-	end
 	S.cam.v += Vector3.new(math.rad(24.5 * (S.burst == 0 and 1.11 or 1)), math.rad(wob(6.7)), 0)
 	S.vk.v += Vector3.new(18 * first, S.drift * 6.75 + (math.random() - 0.5) * 5.4, 0)
 	camera.CFrame *= CFrame.Angles(math.rad(0.26 + S.burst * 0.0135), math.rad(S.drift * 0.15 + (math.random() - 0.5) * 0.13), 0)
@@ -813,22 +567,6 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 		reload()
 	end
 	S.tap = false
-	local since = now - S.lastShot
-	local dur = 0.3 + math.min(S.heat, 14) * 0.035
-	if S.blow and now >= S.blow then
-		barrel:Clear()
-		barrel.TimeScale = 1
-		barrel.Acceleration = Vector3.new(0, 0.5, 0)
-		S.blow = nil
-	end
-	if S.heat > 0 and not S.blow and since >= 0.3 and since < 0.3 + dur then
-		local u = (since - 0.3) / dur
-		barrel.Rate = (5 + S.heat * 0.45) * math.sin(u * math.pi)
-		S.smokeAlive = now + 0.9
-	else
-		barrel.Rate = 0
-		if since >= 0.3 + dur then S.heat = 0 end
-	end
 	Motion.spring(S.cam, ZERO, S.holsterAt and 4.5 or 2.36, S.holsterAt and 1 or 0.6, dt)
 	Motion.spring(S.vk, ZERO, 1.95, 1, dt)
 
@@ -894,6 +632,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	local np, nr = knock:step(dt)
 	local gun = Motion.around(PIVOT, lp + bob, lr) * base * GC0_INV * Motion.around(PIVOT, kp + np, kr + nr) * GC0
 	root.CFrame = cam * gun * GC0_INV
+	fx:place(cam * gun * muzzle.CFrame, cam * gun * PORT, rv)
 	setBolt(bolt)
 
 	-- the left hand and the magazine: on the gun they ride with it, away from the gun they belong to the body

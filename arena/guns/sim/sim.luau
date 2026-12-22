@@ -237,6 +237,7 @@ IMT.__newindex = function(self, k, v)
 	end
 	if cls == "Attachment" then
 		if k == "Position" then p.CFrame = CFrame.new(v) * p.CFrame.Rotation return end
+		if k == "WorldPosition" then local w = self.WorldCFrame self.WorldCFrame = CFrame.new(v) * w.Rotation return end
 		if k == "WorldCFrame" then p.CFrame = (p.Parent and PARTS[p.Parent.ClassName]) and worldCF(p.Parent):Inverse() * v or v return end
 	end
 	if PARTS[cls] then
@@ -393,14 +394,38 @@ function M:Play()
 end
 function M:Stop() rawget(self, "_p").IsPlaying = false end
 function M:Pause() end
-function M:Emit(n) log("emit", self.Texture or self.Name, n) end
-function M:Clear() end
+local FXE, FXN, FXS = {}, 0, {} -- particles for the picture tool: every Emit with all settings, live emitters per frame
+local function kp(q, f) local o = {} for _, k in q.Keypoints do table.insert(o, f and { k.Time, k.Value.R, k.Value.G, k.Value.B } or { k.Time, k.Value }) end return o end
+function M:Emit(n)
+	log("emit", self.Texture or self.Name, n)
+	if not SC.fx then return end
+	local id = FXE[self]
+	if not id then FXN += 1 id = FXN FXE[self] = id end
+	local function g(k, d) local v = self[k] if v == nil then return d end return v end
+	local e = { id = id, t = now - T0, n = n, tex = g("Texture", ""), life = { self.Lifetime.Min, self.Lifetime.Max }, speed = { g("Speed", R.NumberRange.new(0)).Min, g("Speed", R.NumberRange.new(0)).Max }, spread = g("SpreadAngle", R.Vector2.new(0, 0)).X, drag = g("Drag", 0), le = g("LightEmission", 0), li = g("LightInfluence", 1), lock = g("LockedToPart", false), dir = g("EmissionDirection", R.Enum.NormalId.Top).Name, orient = g("Orientation", R.Enum.ParticleOrientation.FacingCamera).Name, grid = g("FlipbookLayout", R.Enum.ParticleFlipbookLayout.None).Name, rnd = g("FlipbookStartRandom", false), z = g("ZOffset", 0), bright = g("Brightness", 1) }
+	local a, w, q = g("Acceleration", Vector3.zero), g("Rotation", R.NumberRange.new(0)), g("RotSpeed", R.NumberRange.new(0))
+	e.acc, e.rot, e.rs = { a.X, a.Y, a.Z }, { w.Min, w.Max }, { q.Min, q.Max }
+	e.color = self.Color and kp(self.Color, true) or nil
+	e.squash = self.Squash and self.Squash.Keypoints[1].Value or 0
+	local c = self.Parent.WorldCFrame or worldCF(self.Parent)
+	e.cf = { c:GetComponents() }
+	table.insert(FXS, e)
+	FXE["until" .. id] = { self, now + self.Lifetime.Max }
+end
+function M:Clear() local id = FXE[self] if id then FXE["until" .. id] = nil table.insert(FXS, { id = id, t = now - T0, clear = true }) end end
 function M:Fire(...) sig(self, "Event"):Fire(...) end
 function M:FireServer(...)
 	local a = { ... }
 	log("remote", tostring(a[1]))
 end
-function M:Raycast() return nil end
+local GROUND
+function M:Raycast(o, d)
+	if not SC.ground or d.Y >= 0 then return nil end
+	local t = (SC.floorY or 0) - o.Y
+	if t > 0 or t < d.Y then return nil end
+	GROUND = GROUND or { Name = "Floor", Anchored = true, Color = Color3.fromRGB(110, 108, 104), IsA = function(_, c) return c == "BasePart" end, FindFirstAncestorOfClass = function() return nil end, IsDescendantOf = function() return false end }
+	return { Instance = GROUND, Position = o + d * (t / d.Y), Normal = Vector3.new(0, 1, 0), Material = R.Enum.Material[SC.material or "Concrete"], Distance = t }
+end
 function M:Spherecast() return nil end
 function M:GetMaterialColor() return Color3.new(0.5, 0.5, 0.5) end
 function M:BulkMoveTo(parts, cfs) for i, p in parts do p.CFrame = cfs[i] end end
@@ -688,6 +713,17 @@ local function record(dt)
 		end
 	end
 	local f = { t = r5(now - T0), dt = r5(dt), cam = comps(cam), parts = list, hid = hidden, v = { r5(vel.X), r5(vy), r5(vel.Z) } }
+	if SC.fx then
+		f.fx = {}
+		for id = 1, FXN do
+			local u = FXE["until" .. id]
+			if u and u[2] >= now - 0.05 then local c = u[1].Parent.WorldCFrame or worldCF(u[1].Parent) table.insert(f.fx, { id = id, cf = { c:GetComponents() }, size = kp(u[1].Size), tr = u[1].Transparency and kp(u[1].Transparency) or { { 0, 0 }, { 1, 0 } } }) end
+		end
+		for _, x in M.GetDescendants(camera) do
+			if x.ClassName == "PointLight" and (x.Brightness or 0) > 0 then local c = x.Parent.WorldCFrame or worldCF(x.Parent) f.light = { x.Brightness, x.Range, c.X, c.Y, c.Z } end
+			if x.ClassName == "Beam" and x.Enabled then local a, b = x.Attachment0.WorldCFrame, x.Attachment1.WorldCFrame f.beam = { x.Texture, x.Width0, x.Width1, a.X, a.Y, a.Z, b.X, b.Y, b.Z } end
+		end
+	end
 	if SC.probe then
 		local ok, r = pcall(SC._probe, G)
 		if ok then f.probe = r end
@@ -819,7 +855,7 @@ while now - T0 < maxT do
 	if not SC.profile then record(dt) end
 	sig(RunService, "Heartbeat"):Fire(dt)
 end
-fs.writeFile(OUT, serde.encode("json", { scenario = SC.name or "", gun = SC.gun, fps = fps, statics = statics, frames = frames, logs = logs }))
+fs.writeFile(OUT, serde.encode("json", { scenario = SC.name or "", gun = SC.gun, fps = fps, statics = statics, frames = frames, logs = logs, fx = SC.fx and FXS or nil }))
 if SC.profile then for n, p in PROF do print(string.format("PROF %s %.1f us/frame %.2f KB/frame", n, p.t / p.n * 1e6, p.kb / p.n)) end end
 local errs = 0
 for _, l in logs do if l[2] == "error" then errs += 1 end end

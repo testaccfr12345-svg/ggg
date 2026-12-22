@@ -11,6 +11,7 @@ local camera = workspace.CurrentCamera
 local Guns = require(ReplicatedStorage:WaitForChild("GunConfig"))
 local remote = ReplicatedStorage:WaitForChild("GunRemote")
 local Motion = require(ReplicatedStorage:WaitForChild("GunMotion")) -- springs, hand paths, breathing, sway, arms
+local Fx = require(ReplicatedStorage:WaitForChild("GunFx")) -- flash, smoke, shells, bullet marks
 
 -- Desert Eagle .357 client: same system as PistolClient (USP), its own gun model and stats. The gold one (Vargo) only changes the paint.
 local TOOL_NAMES = { ["Desert Eagle"] = false, ["Gold Desert Eagle"] = false } -- no silencer for the Deagle
@@ -150,42 +151,6 @@ local function dryClick()
 	dry:Play()
 end
 
-local casings = {}
-local casingTpl = ReplicatedStorage:FindFirstChild("GunFX") and ReplicatedStorage.GunFX:FindFirstChild("Casing357")
-local function eject(at, right, up, back)
-	local c
-	if casingTpl then
-		c = casingTpl:Clone()
-	else
-		c = Instance.new("Part")
-		c.Size = Vector3.new(0.042, 0.042, 0.08)
-		c.Color = Color3.fromRGB(196, 158, 72)
-		c.Material = Enum.Material.Metal
-	end
-	c.Name = "Casing"
-	c.Anchored = false
-	c.CanCollide = false
-	c.CanQuery = false
-	c.CanTouch = false
-	c.CastShadow = false
-	c.CFrame = CFrame.lookAt(at, at + back) -- base toward the back, mouth toward the muzzle, like it sat in the chamber
-	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-	local base = root and root.AssemblyLinearVelocity or Vector3.zero
-	c.AssemblyLinearVelocity = base + right * (10 + math.random() * 3) + up * (8 + math.random() * 3) + back * (1.5 + math.random())
-	c.AssemblyAngularVelocity = up * (18 + math.random() * 10) + right * ((math.random() - 0.5) * 12)
-	c.Parent = workspace
-	casings[c] = os.clock()
-end
-RunService.Heartbeat:Connect(function()
-	local now = os.clock()
-	for c, born in casings do
-		local _, onScreen = camera:WorldToViewportPoint(c.Position)
-		if not onScreen or now - born > 1.2 or not c.Parent then
-			casings[c] = nil
-			c:Destroy()
-		end
-	end
-end)
 
 local muzzleAtt = Instance.new("Attachment")
 local muzzlePart = Instance.new("Part")
@@ -228,38 +193,7 @@ local function setSilencer(on)
 	end
 end
 
-local function emitter(texture, life)
-	local pe = Instance.new("ParticleEmitter")
-	pe.Texture = texture
-	pe.LightEmission = 1
-	pe.LightInfluence = 0
-	pe.Rate = 0
-	pe.Speed = NumberRange.new(0)
-	pe.Lifetime = NumberRange.new(life)
-	pe.Rotation = NumberRange.new(0, 360)
-	pe.LockedToPart = true
-	pe.Parent = muzzleAtt
-	return pe
-end
-local flash = emitter(FX.Flash[1], 0.035)
-flash.Size = NumberSequence.new(0.32)
-local glow = emitter(FX.Glow, 0.05)
-glow.Size = NumberSequence.new(0.55)
-glow.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.45), NumberSequenceKeypoint.new(1, 1) })
-local smoke = emitter(FX.Smoke, 0.7)
-smoke.LightEmission = 0
-smoke.LightInfluence = 0.6
-smoke.Color = ColorSequence.new(Color3.fromRGB(205, 206, 210))
-smoke.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.02), NumberSequenceKeypoint.new(1, 0.16) })
-smoke.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.8), NumberSequenceKeypoint.new(1, 1) })
-smoke.Speed = NumberRange.new(0.12, 0.25)
-smoke.Acceleration = Vector3.new(0, 0.5, 0)
-local light = Instance.new("PointLight")
-light.Color = Color3.fromRGB(255, 180, 90)
-light.Range = 10
-light.Brightness = 0
-light.Shadows = false
-light.Parent = muzzleAtt
+local fxPlain, fxQuiet = Fx.new("DEAGLE"), Fx.new("DEAGLE")
 
 local shotSound = Instance.new("Sound")
 shotSound.SoundId = FX.Shot[1]
@@ -435,100 +369,6 @@ _G.DeagleTune = TUNE
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Exclude
 
-local HOLE_ID = "rbxassetid://106772930517072"
-local function hole(hit)
-	local inst = hit.Instance
-	if not inst or (inst:IsA("BasePart") and (inst.Transparency > 0.6 or inst.Size.Magnitude < 0.6)) then
-		return
-	end
-	local folder = workspace:FindFirstChild("BulletHoles")
-	if not folder then
-		folder = Instance.new("Folder")
-		folder.Name = "BulletHoles"
-		folder.Parent = workspace
-	end
-	local kids = folder:GetChildren()
-	if #kids >= 40 then
-		local old = kids[1]
-		old.Parent = nil
-		old:Destroy()
-	end
-	local n = hit.Normal
-	local up = math.abs(n.Y) > 0.95 and Vector3.xAxis or Vector3.yAxis
-	local size = 0.26 + math.random() * 0.1
-	local p = Instance.new("Part")
-	p.Name = "Hole"
-	p.Size = Vector3.new(size, size, 0.02)
-	p.Transparency = 1
-	p.CanCollide = false
-	p.CanQuery = false
-	p.CanTouch = false
-	p.CastShadow = false
-	p.Massless = true
-	p.CFrame = CFrame.lookAt(hit.Position + n * 0.012, hit.Position + n * 2, up) * CFrame.Angles(0, 0, math.random() * math.pi * 2)
-	local d = Instance.new("Decal")
-	d.Texture = HOLE_ID
-	d.Face = Enum.NormalId.Front
-	local base
-	if inst:IsA("Terrain") then
-		local ok, c = pcall(function()
-			return workspace.Terrain:GetMaterialColor(hit.Material)
-		end)
-		base = ok and c or Color3.fromRGB(130, 130, 125)
-	else
-		base = inst.Color
-	end
-	d.Color3 = base:Lerp(Color3.new(1, 1, 1), 0.45)
-	d.Parent = p
-	if inst:IsA("BasePart") and not inst.Anchored then
-		p.Anchored = false
-		local w = Instance.new("WeldConstraint")
-		w.Part0 = p
-		w.Part1 = inst
-		w.Parent = p
-	else
-		p.Anchored = true
-	end
-	p.Parent = folder
-	task.delay(60, function()
-		if p.Parent then
-			TweenService:Create(d, TweenInfo.new(1, Enum.EasingStyle.Sine), { Transparency = 1 }):Play()
-			task.delay(1.05, function()
-				p:Destroy()
-			end)
-		end
-	end)
-end
-local function impact(pos, normal)
-	local a = Instance.new("Attachment")
-	a.WorldCFrame = CFrame.lookAt(pos, pos + normal)
-	a.Parent = workspace.Terrain
-	local pe = Instance.new("ParticleEmitter")
-	pe.Texture = FX.Spark
-	pe.LightEmission = 1
-	pe.Speed = NumberRange.new(6, 14)
-	pe.Lifetime = NumberRange.new(0.06, 0.14)
-	pe.SpreadAngle = Vector2.new(40, 40)
-	pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.06), NumberSequenceKeypoint.new(1, 0.01) })
-	pe.EmissionDirection = Enum.NormalId.Front
-	pe.Rate = 0
-	pe.Parent = a
-	pe:Emit(6)
-	local dust = Instance.new("ParticleEmitter")
-	dust.Texture = FX.Smoke
-	dust.Color = ColorSequence.new(Color3.fromRGB(190, 186, 176))
-	dust.Speed = NumberRange.new(0.6, 1.4)
-	dust.Lifetime = NumberRange.new(0.4, 0.7)
-	dust.SpreadAngle = Vector2.new(25, 25)
-	dust.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.12), NumberSequenceKeypoint.new(1, 0.45) })
-	dust.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(1, 1) })
-	dust.EmissionDirection = Enum.NormalId.Front
-	dust.Rate = 0
-	dust.Parent = a
-	dust:Emit(3)
-	Debris:AddItem(a, 1)
-end
-
 local function shoot()
 	S.ammo -= 1
 	S.last = os.clock()
@@ -552,23 +392,10 @@ local function shoot()
 		if h and model ~= char then
 			remote:FireServer("hit", model, hit.Instance.Name == "Head", cam.Position, hit.Position, hit.Instance, hit.Normal)
 		else
-			impact(hit.Position, hit.Normal)
-			hole(hit)
+			Fx.hit(hit)
 		end
 	end
-	if S.sd then
-		smoke:Emit(1)
-	else
-		flash.Texture = FX.Flash[math.random(1, #FX.Flash)]
-		flash:Emit(1)
-		glow:Emit(1)
-		smoke:Emit(2)
-	end
-	if slidePart then
-		local cam = camera.CFrame
-		eject(slidePart.Position + cam.RightVector * 0.03 + cam.UpVector * 0.02, cam.RightVector, cam.UpVector, -cam.LookVector)
-	end
-	light.Brightness = S.sd and 0 or 3
+	(S.sd and fxQuiet or fxPlain):shot()
 	local c = (S.sd and shotSoundSD or shotSound):Clone()
 	c.PlaybackSpeed = (S.sd and FX.ShotSD[3] or FX.Shot[3]) * (0.96 + math.random() * 0.08)
 	c.Parent = SoundService
@@ -781,7 +608,6 @@ RunService:BindToRenderStep("DeagleView", Enum.RenderPriority.Camera.Value + 1, 
 	local real = math.min(dt, 0.5) -- the draw keeps up with the clock, the rest takes long frames in small steps
 	dt = math.min(dt, 1 / 20)
 	S.heat = math.max(0, S.heat - G.Spread.Recover * dt)
-	light.Brightness = math.max(0, light.Brightness - dt * 40)
 	Motion.spring(S.vk, ZERO, VK_HZ, VK_Z, dt)
 	Motion.spring(S.cam, ZERO, S.holsterAt and 4.5 or 2.4, S.holsterAt and 1 or 0.6, dt)
 	local c = player.Character
@@ -917,6 +743,8 @@ RunService:BindToRenderStep("DeagleView", Enum.RenderPriority.Camera.Value + 1, 
 	if silencer and silencer.Transparency < 1 then
 		silencer.CFrame = muzzlePart.CFrame * CFrame.new(0, 0, -(silencer.Size.Z / 2 - SIL_INSET))
 	end
+	local shown = S.sd and fxQuiet or fxPlain
+	shown:place(muzzlePart.CFrame * CFrame.new(muzzleAtt.Position), gunCF * CFrame.new(V.Eject), vel)
 	if S.dropMag then
 		S.dropMag = nil
 		dropMag(cam * magV * rel[magPart], (cam * magV):VectorToWorldSpace(V.MagAxis))

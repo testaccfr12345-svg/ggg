@@ -32,7 +32,7 @@ def run(seed):
     ev,H,fps,jit,dur=make(seed); p=lambda n,sub: os.path.join(A.dir,n) if A.dir and os.path.exists(os.path.join(A.dir,n)) else os.path.join(suite.REPO,sub,n)
     sc=[p('PlayerController.client.lua','player'),p('AKM_Fists.client.lua','player')]+[p(s,'guns') for s in sorted({suite.GUNS[g]['script'] for g in GUNS})]
     mods={'GunConfig':p('GunConfig.lua','guns'),'R870_AnimData':p('R870_AnimData.lua','guns')}
-    if not A.dir or os.path.exists(os.path.join(A.dir,'GunMotion.lua')): mods['GunMotion']=p('GunMotion.lua','guns')
+    if not A.dir or os.path.exists(os.path.join(A.dir,'GunMotion.lua')): mods['GunMotion']=p('GunMotion.lua','guns'); mods['GunFx']=p('GunFx.lua','guns')
     s=dict(name='fz%d'%seed,gun=GUNS[0],fps=fps,jitter=jit,dur=dur,seed=seed,events=ev,scripts=sc,modules=mods,hitches=H); b='runs/fuzz/%s%d'%('o' if A.dir else 'n',seed)
     open(b+'.sc','w').write(json.dumps(s))
     try: q=subprocess.run(['../lune/lune','run','sim.luau',b+'.sc',b+'.json'],capture_output=True,text=True,env=dict(os.environ,GUNSIM=os.getcwd()),timeout=80)
