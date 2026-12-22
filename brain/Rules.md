@@ -32,3 +32,4 @@
 - ‼️ Roblox: never show or name tobacco or drugs, no alcohol / bars (18+ only), no blood that stays, no wounds. (2026-12-22)
 
 - **Always show progress with videos and pictures**, by myself, not only when asked (user, 2026-12-22: "show me vids and pics update me always bruh, im curious").
+- User has no Robux (2026-12-22): only free solutions, in every project.

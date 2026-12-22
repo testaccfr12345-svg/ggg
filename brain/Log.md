@@ -498,3 +498,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 The Horizon: ancestors = our own Roblox caveman avatar in several looks (hair, beard colour, sticks), realistic old man cancelled. May install any skill or plugin.
 - 2026-12-22 The Horizon: ancestors look = "goated". Making a video.
 - 2026-12-22 The Horizon: ancestors sketch video "kinda ass". New plan: trailer cuts, one close shot per stomp. Next video only when it is really good.
+- 2026-12-22 User has no Robux: everything must be free, no paid video uploads.
