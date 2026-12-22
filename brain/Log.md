@@ -478,3 +478,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 The Hit: first version of the 12-point wish list installed and saved (brain, damage, blood, dead face, dark inside, hit effect, dead bodies catch bullets). New walk, falls and footsteps are still being made.
 - 2026-12-22 User: NPC animations must be VERY good and realistic: walking, running, most of all dying / getting killed. Asked about the sounds (in progress, he listens first).
 - 2026-12-22 The Hit: found free real motion capture (CMU) and put it on the soldier: base for his new walk, run and idle.
+- 2026-12-22 User picked Mission 1 (fully playable) as the next big job: extremely detailed, great graphics and light on PC and mobile, optimized, no bugs, many agents, all effort. NOT started yet, he said wait.

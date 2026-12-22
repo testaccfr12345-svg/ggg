@@ -341,3 +341,7 @@ For ALL guns in The Hit:
 
 - **User 2026-12-22 (after the first version):** "now make VERYYY good and realistic animations for npcs, walking, and other animation things. running, especially when dying getting killed." Most important: the death, then running and walking. He also asked where the sounds are: they are being made, he has to hear them before upload.
 - **Real motion capture for the soldier** (`arena/enemies/mocap/`): 58 clips of the CMU Graphics Lab database (free, also for games that are sold; the raw data itself may not be resold). Put on his six blocks: CoolWalk, MachoWalk, SternWalk, sprint, start, stop, waiting, looking around, falls. The final walk / run / idle is built on these curves. Best calm walk: 91_23 at about 3.2 studs/s, sprint: 104_37.
+
+## NEXT BIG THING: Mission 1 (user, 2026-12-22)
+- "make it EXTREMELY detailed, good ass graphics, good lighting for PC and mobile, good optimized, no bugs. idc put all effort in, all usage. use agents, stack them for everything, multitask."
+- **"dont start yet"**: he first wants to hear what else could go in. Start only when he says so. First finish soldier body, gun sounds, footsteps.
