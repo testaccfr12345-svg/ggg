@@ -1,15 +1,16 @@
 """writes the picked hold into SoldierAnim.client.lua (numbers + the few lines that keep both hands on the gun)"""
 import re,sys
 from moves import *
+from kit3 import make3,AIM3
 F='/home/user/ggg/arena/enemies/SoldierAnim.client.lua'
 def cfs(M): v=list(M[:3,3])+list(M[:3,:3].ravel()); return 'CF(%s)'%', '.join(('%.4f'%x).rstrip('0').rstrip('.') if abs(x)>5e-5 else '0' for x in v)
 def table(I,A,PL):
     o='local POSE = {\n'
-    for n,P,c in(('idle',I,'low ready: stock at the chest, both hands on the gun, muzzle down to his left'),('aim',A,'stock in the shoulder, cheek on it, left shoulder forward')):
+    for n,P,c in(('idle',I,'low ready: stock at the chest, both hands on the gun, muzzle down to his left'),('aim',A,'stock in the shoulder, right arm level, left arm comes up from below, left hand ahead of the magazine')):
         o+='\t%s = { -- %s\n'%(n,c)+''.join('\t\t%s = %s,\n'%(k,cfs(P[k])) for k in('rs','ls','neck','root','gun'))+'\t},\n'
     return o+'}\nlocal BELT = %s -- left hand at the magazines on his belt (reload)\n'%cfs(PL)
 if __name__=='__main__':
-    I,A=make(**LOW),make(**AIM); PL=BELT; s=open(F).read()
+    I,A=make(**LOW),make3(**AIM3); PL=BELT; s=open(F).read()
     def r(a,b):
         global s
         assert s.count(a)==1,(s.count(a),a[:90]); s=s.replace(a,b)

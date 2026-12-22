@@ -119,7 +119,7 @@ host.CFrame = CFrame.identity
 
 -- ===== smoke =====
 -- Small soft clouds. Each one hangs on its own point: it is pushed out, brakes, then floats up while the gun moves away from it.
-local now = os.clock()
+local now, frame = os.clock(), 1 / 60 -- frame = how long a picture takes on this device
 local GREY = ColorSequence.new(Color3.fromRGB(205, 206, 210))
 local TURN = NumberRange.new(0, 360)
 local BRAKE, RISE = 5.0, 0.55
@@ -232,6 +232,8 @@ function Gun:shot()
 		end
 	end
 	local power = c.beat[(self.shots - 1) % #c.beat + 1] * (0.9 + 0.2 * random()) -- no two shots of a burst are the same
+	self.life = math.max(c.life, frame * 1.7) -- on a slow phone the fire must not fall between two pictures
+	self.glow.Lifetime = NumberRange.new(self.life * 1.15)
 	self.bright = roll(c.light[2]) * power
 	self.light.Brightness = self.bright
 	if c.ember then
@@ -243,6 +245,7 @@ function Gun:shot()
 	end
 	local size = roll(c.star[2]) * power
 	local turn = c.star[3] and c.star[3][1] + (random() * 2 - 1) * c.star[3][2] or random() * 360
+	self.core.Lifetime, self.back.Lifetime = NumberRange.new(self.life), NumberRange.new(self.life * 1.2)
 	self.core.Texture, self.core.Rotation, self.core.Size = TEX.Flash[any(c.star[1])], NumberRange.new(turn), seq(0, size * 0.86, 0.35, size * 1.08, 1, size * 1.25)
 	self.core:Emit(1)
 	self.back.Texture, self.back.Rotation, self.back.Size = any(TEX.Flash), NumberRange.new(turn + 30 + random() * 40), seq(0, size * c.hot * 0.8, 1, size * c.hot * 1.2)
@@ -266,7 +269,7 @@ end
 local function stepGun(g)
 	local c, since = g.c, now - g.last
 	-- light and flames: full in the frame of the shot, half burnt out in the next, then gone
-	local u = since / c.life
+	local u = since / (g.life or c.life)
 	g.light.Brightness = u < 0.3 and g.bright or u < 0.75 and (g.bright or 0) * 0.35 or 0
 	for _, f in ipairs(g.flames) do
 		local on = f.on and u < 0.85
@@ -641,6 +644,7 @@ end
 local function step(dt)
 	now = os.clock()
 	dt = min(dt, 0.1)
+	frame += (dt - frame) * 0.1
 	if host.Parent ~= camera then
 		host.Parent = camera
 	end
