@@ -129,15 +129,6 @@ local function stepDead(r, now, dt)
 	if not r.rest then
 		r.rest = r.fall:step(math.min(dt, 1 / 20))
 		showFall(r)
-		if r.rest and not r.stain then -- a small puddle that looks out from under him
-			r.stain = true
-			local a = math.random() * 6.28
-			local at = r.fall.parts.torso.Position + V3(math.cos(a), 0, math.sin(a)) * 1.15
-			local ground = workspace:Raycast(at + V3(0, 0.6, 0), V3(0, -3, 0), rays)
-			if ground then
-				Fx.stain(ground.Position, ground.Normal)
-			end
-		end
 	end
 	if t > BODY_STAYS then
 		local k = math.clamp((t - BODY_STAYS) / 0.9, 0, 1)
@@ -162,7 +153,7 @@ local function stepDead(r, now, dt)
 			end
 		end
 		GunHit.alive(r.m)
-		r.fall, r.stain, r.fx = nil, nil, Fx.other("AKM", r.tip)
+		r.fall, r.fx = nil, Fx.other("AKM", r.tip)
 		dead[r.m], rigs[r.m] = nil, r
 	end
 end

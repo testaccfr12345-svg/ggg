@@ -512,10 +512,12 @@ local function gunLoop(E)
 			end
 			task.wait(rnd(E.C.pause[1], E.C.pause[2]))
 		elseif free and E.lastKnown and E.ammo > 10 and now() - E.lastSeen > 0.25 and now() - E.lastSeen < 2.4 and math.random() < 0.5 then
-			say(E, "suppress")
-			for _ = 1, math.random(3, 6) do
+			for i = 1, math.random(3, 6) do
 				if not E.alive or E.visible or E.running or E.hiding or E.state ~= "combat" or not fireAt(E, E.lastKnown + Vector3.new(0, 0.8, 0)) then
 					break
+				end
+				if i == 2 then
+					say(E, "suppress")
 				end
 				task.wait(E.C.gap)
 			end
@@ -642,6 +644,7 @@ local function alertSquad(E, pos)
 			task.delay(rnd(0.3, 0.9), function()
 				if o.alive and o.state ~= "combat" and o.state ~= "alert" then
 					o.lastKnown = pos
+					o.lastSeen = now() - 2.5 -- he was told where: he goes there, he does not ask where you are
 					o.target = E.target
 					setState(o, "alert")
 				end
@@ -658,7 +661,7 @@ function setState(E, s)
 	E.stateAt = now()
 	E.model:SetAttribute("State", s)
 	setCrouch(E, false)
-	E.hiding = false
+	E.hiding, E.hunting, E.arrives = false, false, false
 	if s == "calm" then
 		E.model:SetAttribute("Aim", false)
 	elseif s == "suspicious" then
@@ -679,6 +682,7 @@ function setState(E, s)
 		alertSquad(E, E.lastKnown)
 	elseif s == "search" then
 		E.aware = 0 -- he has to see him again, or he shouts "there he is" for ever
+		E.model:SetAttribute("Aim", false) -- half up while he looks around (SoldierLife knows the state)
 		E.searchUntil = now() + E.C.searchTime
 		E.searchLook = 0
 		say(E, "lost")
@@ -704,7 +708,7 @@ local function patrol(E)
 	end
 	E.pi = E.pi % #pts + 1
 	goTo(E, pts[E.pi].Position, false, function()
-		E.waitUntil = now() + rnd(1.5, 4)
+		E.waitUntil = now() + rnd(3, 9) -- stands there, looks around, does something with his gun
 		local f = pts[E.pi].CFrame.LookVector
 		lookAt(E, E.hrp.Position + f * 20 + Vector3.new(0, 1.5, 0))
 	end)
