@@ -437,3 +437,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 - The Horizon - Objective UI options A/B/C sent, waiting for pick.
 - 2026-12-22 - The Horizon - Showed the old objective script + picture.
 - 2026-12-22 - The Horizon - Objective UI v1 rejected; v2 (card / ring / item slots) sent.
+- 2026-12-22 - The Horizon - Objective UI v2 rejected (looks AI); v3 from real game references sent.

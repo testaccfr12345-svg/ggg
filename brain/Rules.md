@@ -24,3 +24,4 @@
 - 2026-12-20 user: prompts for the other Claude must NOT name the game or its place id.
 - 2026-12-20 user: apply prompts for the other Claude: no 'Play once, check errors, save, report' step.
 - 2026-12-21 USER RULE: never ask 'should I stop/play' - just stop and start Play in Rustudio myself when needed. Compass bar must not collide with the FPS counter / players pill on any phone, but not get tiny.
+- 2026-12-22 - UI designs: user hates the 'AI look' (rounded cards, chips, dots, progress bars). Start from real game HUD references and our own HUD (clock, health, compass) instead.
