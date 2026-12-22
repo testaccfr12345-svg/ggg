@@ -37,9 +37,7 @@ if pz:
     p='/home/user/ggg/arena/guns/GunConfig.lua'; s=open(p).read()
     for k in ['gpos','ori','magOff','magOut']:
         s,n=re.subn(r'(?m)^(\t\t%s = )\{.*\},$'%k, lambda m:m.group(1)+pz[k]+',', s, count=1); print(k,n)
-    s,n=re.subn(r'local events = \{.*\}\n', lambda m:'local events = { '+', '.join(pz['ev'][:3])+' }\n', s, count=1); print('ev',n)
-    if len(pz['ev'])>3:
-        s,n=re.subn(r'table\.insert\(events, \{ [0-9.]+, "SlideHome" \}\)', lambda m:'table.insert(events, '+pz['ev'][3]+')', s, count=1); print('slidehome',n)
+    s,n=re.subn(r'local events = \{.*\}\n', lambda m:'local events = { '+', '.join(pz['ev'])+' }\n', s, count=1); print('ev',n)
     s,n=re.subn(r'\t\tTime = [0-9.]+,', lambda m:'\t\tTime = %g,'%pz['Time'], s, count=1); print('time',n)
     s,n=re.subn(r'GunOnlyPos = V\([^)]*\)', lambda m:'GunOnlyPos = '+pz['gop'], s, count=1)
     s,n=re.subn(r'GunOnlyRot = V\([^)]*\)', lambda m:'GunOnlyRot = '+pz['gor'], s, count=1)

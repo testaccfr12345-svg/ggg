@@ -307,11 +307,9 @@ local kick = Motion.kick({ posHz = 3.9, posZ = 0.74, rotHz = 3.45, rotZ = 0.74 }
 local knock = Motion.kick({ posHz = 5.8, posZ = 0.42, rotHz = 5.2, rotZ = 0.40 })
 local gunP, gunR, drop = Motion.vec(), Motion.vec(), Motion.num()
 local handover, magover = Motion.blend(3.6), Motion.blend(4.5)
+local head = Motion.head() -- the camera leans with the work and feels the knocks
 local function wob(a) -- small random part, so no two are the same
 	return (math.random() - 0.5) * 2 * a
-end
-local function camKnock(x, y, z) -- the head feels it too (degrees at the peak), always comes back to zero
-	S.cam.v += V3(math.rad(x), math.rad(y), math.rad(z)) * Motion.push(1, 2.36, 0.6)
 end
 
 -- ===== procedural Mini Uzi reload (all positions in Gun/handle space) =====
@@ -412,14 +410,14 @@ local function poseKeys()
 	-- down; then the wrist turns it back, a little too far, and it settles
 	return {
 		{ 0, ZERO }, { 0.05, V3(0.002, -0.010, 0.003) }, { 0.18, P * 0.55 + V3(0, -0.004, 0) }, { 0.31, P + V3(-0.004, 0.012, 0) }, { 0.41, P + V3(0, -0.002, 0) }, { 0.46, P + V3(0.002, 0.006, -0.002) },
-		{ 0.57, P + V3(0.004, -0.022, 0.004) }, { 0.68, P + V3(-0.002, 0.012, -0.004) }, { 0.84, P + V3(0.002, -0.002, 0.004) }, { 1.10, P + V3(0.010, -0.016, 0.010) }, { 1.36, P + V3(0.002, 0.003, 0.004) },
-		{ 1.60, P + V3(0.008, -0.024, 0) }, { 1.78, P + V3(0.006, -0.030, -0.002) }, { 1.89, P + V3(0.004, -0.018, 0) }, { 1.97, P + V3(0, 0.012, -0.004) }, { 2.06, P + V3(0.005, -0.016, 0.002) }, { 2.14, P + V3(0.003, 0.002, 0) },
-		{ 2.26, P * 0.62 }, { 2.41, V3(0.004, -0.008, 0.002) }, { 2.52, V3(0, 0.002, 0) }, { 2.6, ZERO },
+		{ 0.57, P + V3(0.004, -0.022, 0.004) }, { 0.68, P + V3(-0.002, 0.012, -0.004) }, { 0.84, P + V3(0.002, -0.002, 0.004) }, { 1.10, P + V3(0.014, -0.024, 0.012) }, { 1.36, P + V3(0.001, 0.006, 0.003) },
+		{ 1.60, P + V3(0.009, -0.026, 0) }, { 1.78, P + V3(0.007, -0.036, -0.002) }, { 1.88, P + V3(0.005, -0.028, 0) }, { 1.97, P + V3(-0.001, 0.018, -0.005) }, { 2.06, P + V3(0.006, -0.022, 0.002) }, { 2.14, P + V3(0.003, 0.002, 0) },
+		{ 2.25, P * 0.62 }, { 2.40, V3(0.005, -0.016, 0.003) }, { 2.50, V3(0, 0.005, 0) }, { 2.6, ZERO },
 	}, {
 		{ 0, ZERO }, { 0.05, V3(-2.2, -1.5, 2.5) }, { 0.17, R * 0.45 }, { 0.30, R + V3(2.5, 2.0, -4.0) }, { 0.41, R }, { 0.46, R + V3(2.0, -0.5, 1.0) },
-		{ 0.57, R + V3(-4.0, 2.0, 3.0) }, { 0.68, R + V3(3.0, -1.5, -2.0) }, { 0.84, R + V3(0, 0.5, 0) }, { 1.10, R + V3(-3.5, -2.5, 5.0) }, { 1.36, R + V3(1.0, 1.5, -1.0) },
+		{ 0.57, R + V3(-4.0, 2.0, 3.0) }, { 0.68, R + V3(3.0, -1.5, -2.0) }, { 0.84, R + V3(0, 0.5, 0) }, { 1.10, R + V3(-4.5, -3.5, 6.5) }, { 1.36, R + V3(1.5, 2.0, -2.0) },
 		{ 1.60, R + V3(-4.5, 3.5, -3.0) }, { 1.78, R + V3(-5.0, 3.5, -2.0) }, { 1.89, R + V3(-3.0, 3.0, -1.0) }, { 1.97, R + V3(3.0, 1.5, 1.5) }, { 2.06, R + V3(-2.5, 2.5, -1.5) }, { 2.14, R + V3(0, 1.0, 0) },
-		{ 2.27, R * 0.56 }, { 2.42, V3(-2.0, -1.2, 2.8) }, { 2.53, V3(0.6, 0.3, -0.6) }, { 2.6, ZERO },
+		{ 2.26, R * 0.56 }, { 2.41, V3(-2.8, -1.6, 3.6) }, { 2.51, V3(0.9, 0.4, -1.0) }, { 2.6, ZERO },
 	}
 end
 local POS_K, ORI_K = poseKeys()
@@ -762,6 +760,20 @@ local GRIP_V = TUNE.grip -- the body turns the gun around the hand on the grip (
 local L_REST_V = holdU() * GC0 * armTo(PARK, holdU()) -- left arm waiting below the picture (view space)
 local L_LEN = ARM_HALF - 0.07
 local magMove, magTurn = Motion.vec(), Motion.vec()
+local function level() -- take the rest of the shake off the view, the aim stays where the player left it
+	if not TUNE.viewCF then
+		camera.CFrame *= S.shake:Inverse()
+	end
+	S.shake = CFrame.new()
+	S.cam.p, S.cam.v = ZERO, ZERO
+	S.vk.p, S.vk.v, S.vkApplied = ZERO, ZERO, nil
+	head:reset()
+end
+
+local HEAD_K = { -- degrees: pitch, yaw, roll
+	{ 0, ZERO }, { 0.10, V3(-0.30, 0, -1.10) }, { 0.30, V3(0.15, 0, -0.75) }, { 0.46, V3(0.05, 0, -0.80) }, { 0.57, V3(-0.35, 0, -0.60) }, { 0.70, V3(0.30, 0, -0.45) }, { 0.95, V3(-0.45, 0, 0.05) }, { 1.25, V3(-0.35, 0, -0.15) },
+	{ 1.55, V3(0.05, 0, -0.80) }, { 1.80, V3(-0.25, 0, -0.90) }, { 1.98, V3(0.40, 0, -0.70) }, { 2.10, V3(-0.10, 0, -0.60) }, { 2.28, V3(0, 0, -0.15) }, { 2.42, V3(0.10, 0, 0.25) }, { 2.58, ZERO },
+}
 local function reloadEvents(t)
 	local function once(key, at)
 		if t >= at and not S.played[key] then
@@ -772,13 +784,15 @@ local function reloadEvents(t)
 	end
 	if once("grab", 0.33) then
 		knock:hit(V3(0.003, 0.005, 0.002), deg(0.8, 0.3, 0.8)) -- fingers close around the magazine
+		head:hit(0.10, 0, 0.08)
 	end
 	if once("mo", RL.magOut) then
 		play("MagOut", 0.97 + math.random() * 0.06)
-		knock:hit(V3(0.001, -0.006, 0.003), deg(-1.0, wob(0.3), 0.5 + wob(0.3))) -- the catch lets go, the pull drags the gun down
+		knock:hit(V3(0.001, -0.009, 0.004), deg(-1.4, wob(0.3), 0.7 + wob(0.3))) -- the catch lets go, the pull drags the gun down
+		head:hit(-0.24, 0, 0.12)
 	end
 	if once("clear", 0.63) then
-		knock:hit(V3(-0.001, 0.006, -0.002), deg(1.1, -0.3, -0.7)) -- magazine out of the grip: the hand on the gun has nothing to pull against any more
+		knock:hit(V3(-0.001, 0.006, -0.002), deg(1.4, -0.4, -0.9)) -- magazine out of the grip: the hand on the gun has nothing to pull against any more
 	end
 	if once("drop", RL.drop) then
 		dropMag()
@@ -787,7 +801,8 @@ local function reloadEvents(t)
 		setMagHidden(false)
 	end
 	if once("touch", 1.74) then
-		knock:hit(V3(0.001, 0.004, 0.001), deg(0.6, wob(0.2), 0.4)) -- the new one finds the well
+		knock:hit(V3(0.001, 0.004, 0.001), deg(0.8, wob(0.2), 0.5)) -- the new one finds the well
+		head:hit(0.10, 0, -0.06)
 	end
 	if once("mi", RL.magIn) then
 		play("MagIn", 0.97 + math.random() * 0.06)
@@ -800,7 +815,7 @@ local function reloadEvents(t)
 	end
 	if once("slap", RL.slap) then
 		knock:hit(V3(-0.004, 0.017, 0.004), deg(2.0 + wob(0.3), wob(0.5), -0.9 + wob(0.5))) -- palm drives it home
-		camKnock(0.2, 0.05, -0.1)
+		head:hit(0.42, 0, -0.26)
 	end
 end
 
@@ -809,13 +824,17 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	local ch = player.Character
 	local hum = ch and ch:FindFirstChildOfClass("Humanoid")
 	if not hum or hum.Health <= 0 then
-		vm.Parent = nil
+		if vm.Parent then
+			level()
+			vm.Parent = nil
+		end
 		return
 	end
 	local now = os.clock()
 	local holstered = S.holsterAt ~= nil and now - S.holsterAt >= HOLSTER_T
 	if holstered or (not S.holsterAt and now < S.drawAt) then
 		if holstered then
+			level()
 			holsterDone()
 		end
 		vm.Parent = nil
@@ -852,7 +871,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 		barrel.Rate = 0
 		if since >= 0.5 + dur then S.heat = 0 end
 	end
-	Motion.spring(S.cam, ZERO, 2.36, 0.6, dt)
+	Motion.spring(S.cam, ZERO, S.holsterAt and 4.5 or 2.36, S.holsterAt and 1 or 0.6, dt)
 	Motion.spring(S.vk, ZERO, 1.95, 1, dt)
 
 	-- walking: the small up and down the user approved
@@ -865,7 +884,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	local bob = V3(math.sin(S.bob) * 0.0009 * S.bobA, (math.cos(2 * S.bob) - 1) * 0.0022 * S.bobA, 0)
 
 	-- what the hands are doing
-	local gp, gr, handG, away = ZERO, ZERO, nil, 0
+	local gp, gr, handG, away, lean = ZERO, ZERO, nil, 0, ZERO
 	local t = S.poseT -- reload cut short: the hand runs out of speed where it is while the gun goes down
 	if t and S.holsterAt then
 		t += dt * math.max(0, 1 - (now - S.holsterAt) / 0.16)
@@ -896,7 +915,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 		local K = TUNE.trk
 		gp, gr = Motion.at(POS_K, t) + offAt(K.gun, t, RL.done), Motion.at(ORI_K, t) + offAt(K.gunR, t, RL.done)
 		handG = path(HAND_T, t)
-		away = weightAt(POSE_W, t)
+		away, lean = weightAt(POSE_W, t), Motion.at(HEAD_K, t)
 	end
 	Motion.spring(gunP, gp, 4.6, 0.80, dt)
 	Motion.spring(gunR, gr, 4.2, 0.74, dt)
@@ -955,13 +974,15 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 
 	local vkNow, vkLast = S.vk.p, S.vkApplied or ZERO
 	S.vkApplied = vkNow
-	S.shake = CFrame.Angles(S.cam.p.X, S.cam.p.Y, 0)
+	local shake = S.cam.p + head:step(lean, dt, S.holsterAt)
+	S.shake = CFrame.Angles(shake.X, shake.Y, 0) -- taken off again next frame; the roll goes away by itself (the camera script rebuilds it level)
 	if not TUNE.viewCF then
-		camera.CFrame *= CFrame.Angles(math.rad(vkNow.X - vkLast.X), math.rad(vkNow.Y - vkLast.Y), 0) * S.shake * CFrame.Angles(0, 0, S.cam.p.Z)
+		camera.CFrame *= CFrame.Angles(math.rad(vkNow.X - vkLast.X), math.rad(vkNow.Y - vkLast.Y), 0) * S.shake * CFrame.Angles(0, 0, shake.Z)
 	end
 end)
 
 local function restPose() -- everything back in place while nobody can see it
+	level()
 	S.poseT = nil
 	setMagHidden(false)
 	gunP.p, gunP.v, gunR.p, gunR.v, drop.p, drop.v = ZERO, ZERO, ZERO, ZERO, 0, 0
@@ -997,15 +1018,11 @@ local function equip(on)
 	else
 		S.holsterAt = now
 		player:SetAttribute("GunHolsterUntil", now + HOLSTER_T)
-		draw:down(now, HOLSTER_T)
+		draw:down(now, HOLSTER_T, S.reloading and 1.3 or 1)
 		S.poseT = S.reloading and TUNE.t or nil
 		S.firing = false
 		S.reloading = false
 		S.empty = false
-		camera.CFrame = camera.CFrame * S.shake:Inverse()
-		S.shake = CFrame.new()
-		S.cam.p, S.cam.v = ZERO, ZERO
-		S.vk.p, S.vk.v, S.vkApplied = ZERO, ZERO, nil
 	end
 	refreshAmmo()
 end
@@ -1020,6 +1037,7 @@ end
 local function hookChar(char)
 	if S.equipped or S.holsterAt then
 		equip(false)
+		level()
 		holsterDone()
 		vm.Parent = nil
 	end

@@ -321,13 +321,16 @@ end
 
 -- ===== kicks: recoil and every knock the gun takes =====
 -- Underdamped springs: out fast, back slower, a little past the rest line, then still.
+-- Recoil can have two layers, like slow motion footage of real shots: the wrists snap first, the arms rise later and slower. Together the
+-- gun goes up, drops half way, is held there for a moment while the arms still move, then sinks back with a tiny dip.
 local Kick = {}
 Kick.__index = Kick
+-- posHz, posZ, rotHz, rotZ = first layer; armHz, armZ = second layer (only needed when hit() gets the arm values)
 function GunMotion.kick(cfg)
-	return setmetatable({ c = cfg, pos = GunMotion.vec(), rot = GunMotion.vec(), p = ZERO, r = ZERO }, Kick)
+	return setmetatable({ c = cfg, pos = GunMotion.vec(), rot = GunMotion.vec(), apos = GunMotion.vec(), arot = GunMotion.vec(), p = ZERO, r = ZERO }, Kick)
 end
--- peak = how far the first swing goes (studs / radians)
-function Kick:hit(pos, rot)
+-- peaks = how far the first swing of each layer goes (studs / radians)
+function Kick:hit(pos, rot, armPos, armRot)
 	local c = self.c
 	if pos then
 		self.pos.v += pos * GunMotion.push(1, c.posHz, c.posZ)
@@ -335,15 +338,51 @@ function Kick:hit(pos, rot)
 	if rot then
 		self.rot.v += rot * GunMotion.push(1, c.rotHz, c.rotZ)
 	end
+	if armPos then
+		local k = GunMotion.push(1, c.armHz, c.armZ)
+		self.apos.v += armPos * k
+		self.arot.v += (armRot or ZERO) * k
+	end
 end
 function Kick:step(dt)
 	local c = self.c
 	self.p = spring(self.pos, ZERO, c.posHz, c.posZ, dt)
 	self.r = spring(self.rot, ZERO, c.rotHz, c.rotZ, dt)
+	if c.armHz then
+		self.p += spring(self.apos, ZERO, c.armHz, c.armZ, dt)
+		self.r += spring(self.arot, ZERO, c.armHz, c.armZ, dt)
+	end
 	return self.p, self.r
 end
 function Kick:reset()
-	self.pos, self.rot = GunMotion.vec(), GunMotion.vec()
+	self.pos, self.rot, self.apos, self.arot = GunMotion.vec(), GunMotion.vec(), GunMotion.vec(), GunMotion.vec()
+end
+
+-- ===== head =====
+-- The camera while the hands work: it leans a little with the gun and takes a small part of every knock (measured on real shooters:
+-- the view is never parked during a reload). Rotation only, and it always comes back to exactly zero, so the aim is never touched.
+local Head = {}
+Head.__index = Head
+function GunMotion.head()
+	return setmetatable({ lean = GunMotion.vec(), jolt = GunMotion.vec(), buzz = GunMotion.vec(), r = ZERO }, Head)
+end
+function Head:hit(pitch, yaw, roll) -- degrees at the first peak
+	self.jolt.v += GunMotion.deg(pitch, yaw, roll) * GunMotion.push(1, 4.8, 0.4)
+end
+-- a shot: two or three very small, very fast beats (degrees)
+function Head:shot(pitch, yaw, roll)
+	self.buzz.v += GunMotion.deg(pitch, yaw, roll) * GunMotion.push(1, 11, 0.16)
+end
+-- goal = where the head leans right now (degrees); off = the gun is going away, be level before it is gone
+function Head:step(goal, dt, off)
+	spring(self.lean, off and ZERO or goal * math.rad(1), off and 4.5 or 3.2, off and 1 or 0.55, dt)
+	spring(self.jolt, ZERO, 4.8, off and 1 or 0.4, dt)
+	spring(self.buzz, ZERO, 11, off and 1 or 0.16, dt)
+	self.r = self.lean.p + self.jolt.p + self.buzz.p
+	return self.r
+end
+function Head:reset()
+	self.lean, self.jolt, self.buzz, self.r = GunMotion.vec(), GunMotion.vec(), GunMotion.vec(), ZERO
 end
 
 -- ===== glide =====
@@ -416,8 +455,9 @@ end
 function Draw:up(at)
 	self.at, self.off, self.from = at, nil, nil
 end
-function Draw:down(at, T)
-	self.off, self.T, self.from = at, T, {}
+-- deep = how far out it has to go: 1 = normal, more when the gun is held higher than usual (in the middle of a reload)
+function Draw:down(at, T, deep)
+	self.off, self.T, self.from, self.deep = at, T, {}, deep or 1
 end
 -- fully out again (character reset)
 function Draw:hide()
@@ -439,7 +479,7 @@ function Draw:step(now, dt)
 				local acc = self.from[n]
 				if not acc then
 					local T = math.max(0.05, self.T - c.down[n])
-					acc = 2 * (1 - s.p - s.v * T) / (T * T)
+					acc = 2 * (self.deep - s.p - s.v * T) / (T * T)
 					self.from[n] = acc
 				end
 				s.p += s.v * dt + 0.5 * acc * dt * dt

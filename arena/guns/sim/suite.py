@@ -62,7 +62,8 @@ def run(tag,k,sc,dir_,fps,jit,extra=None,hitches=None):
     r=subprocess.run([os.environ.get('LUNE',D+'/../lune/lune'),'run',D+'/sim.luau',b+'.sc',b+'.json'],capture_output=True,text=True,env=dict(os.environ,GUNSIM=D),timeout=60)
     os.remove(b+'.sc')
     out=(r.stdout.strip().split('\n') or [''])[-1]; err=r.stderr.strip()
-    return '%-7s %-9s %s%s'%(k,sc,out,('\n   '+err[:600]) if err else '')
+    e=[l.strip() for l in err.split('\n') if 'ERROR' in l]
+    return '%-7s %-9s %s%s'%(k,sc,out,('\n   '+e[0][:200]) if e else '')
 if __name__=='__main__':
     a=argparse.ArgumentParser(); a.add_argument('tag'); a.add_argument('--guns',default='AKM,USP,DEAGLE,R870,UZI'); a.add_argument('--sc',default=''); a.add_argument('--dir',default=''); a.add_argument('--fps',type=float,default=60); a.add_argument('--jitter',type=float,default=0); a.add_argument('--quiet',action='store_true')
     a=a.parse_args(); jobs=[]
@@ -71,4 +72,4 @@ if __name__=='__main__':
     with ThreadPoolExecutor(4) as ex:
         R=list(ex.map(lambda j: run(a.tag,j[0],j[1],a.dir,a.fps,a.jitter),jobs))
     bad=[r for r in R if ' 0 errors' not in r]
-    print('\n'.join(bad if a.quiet else R)); print(len(R),'runs,',len(bad),'with errors')
+    print('\n'.join((bad[:6]+['... %d more'%(len(bad)-6)] if len(bad)>6 else bad) if a.quiet else R)); print(len(R),'runs,',len(bad),'with errors')

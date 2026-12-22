@@ -296,17 +296,17 @@ local L_LOW = V3(-0.30, -1.50, -0.85) -- left hand below the picture
 local M = G.Motion
 local K_HZ, K_Z = math.sqrt(K.Stiff) / (2 * math.pi), K.Damp / (2 * math.sqrt(K.Stiff))
 local life = Motion.life(M.Life)
-local kick = Motion.kick({ posHz = K_HZ, posZ = K_Z, rotHz = K_HZ, rotZ = K_Z }) -- the tuned recoil springs
+local Q = M.Kick
+local kick = Motion.kick({ posHz = Q.wristHz, posZ = Q.wristZ, rotHz = Q.wristHz, rotZ = Q.wristZ, armHz = Q.armHz, armZ = Q.armZ })
+local KICK_FAR = 1 / Motion.push(1, K_HZ, K_Z) -- how far the tuned recoil goes for its strength
 local knock = Motion.kick({ posHz = M.KnockHz, posZ = 0.42, rotHz = M.KnockHz * 0.9, rotZ = 0.42 })
-local draw = Motion.draw(V3(0.1, -0.72, 0.22), deg(-44, 10, -20), M.Draw)
+local draw = Motion.draw(V3(0.1, -0.80, 0.22), deg(-44, 10, -20), M.Draw)
 local grip = Motion.glide(0) -- left hand: 0 = below the picture, 1 = on the gun
 local handover = Motion.blend(3.8)
+local head = Motion.head() -- the camera leans with the work and feels the knocks
 local gunP, gunR, pose = Motion.vec(), Motion.vec(), Motion.num()
 local function wob(a) -- small random part, so no two are the same
 	return (math.random() - 0.5) * 2 * a
-end
-local function camKnock(x, y, z) -- the head feels it too (degrees at the peak), always comes back to zero
-	S.cam.v += V3(math.rad(x), math.rad(y), math.rad(z)) * Motion.push(1, 2.4, 0.6)
 end
 local function sample(track, t, zero)
 	if not track or #track == 0 then
@@ -374,19 +374,21 @@ local function onEvent(name)
 		S.reserve -= take
 		refreshAmmo()
 		sfx(SFX.PistolMagIn, nil, 0.8, 0.97 + math.random() * 0.06)
-		knock:hit(V3(wob(0.002), 0.016, 0.003) * M.Seat, deg(-1.5, 0.5 + wob(0.4), -0.9 + wob(0.6)) * M.Seat) -- palm drives it home from below
-		camKnock(0.16, 0.05, -0.12)
+		knock:hit(V3(wob(0.002), 0.020, 0.003) * M.Seat, deg(-1.9, 0.6 + wob(0.4), -1.1 + wob(0.6)) * M.Seat) -- palm drives it home from below
+		head:hit(0.42 * M.Head, 0, -0.26 * M.Head)
 	elseif name == "MagDrop" then
 		S.dropMag = true
 	elseif name == "MagRelease" then
-		knock:hit(V3(-0.002, 0.003, 0.004), deg(1.3, -0.4, -1.2 + wob(0.3))) -- thumb on the button, the wrist flicks
+		knock:hit(V3(-0.002, 0.004, 0.005), deg(1.6, -0.5, -1.5 + wob(0.3))) -- thumb on the button, the wrist flicks
+		head:hit(0.14 * M.Head, 0, -0.10 * M.Head)
 		sfx(SFX.PistolMagOut, nil, 0.7, 0.97 + math.random() * 0.06)
 	elseif name == "SlideHome" then
 		sfx(SFX.SlideRelease, nil, 0.75, 0.97 + math.random() * 0.06)
 		knock:hit(V3(0, -0.002, -0.010) * M.Slam, deg(-1.6, wob(0.2), 0.4 + wob(0.3)) * M.Slam) -- the slide slams home and drags the muzzle down
-		camKnock(-0.12, 0, 0.06)
+		head:hit(-0.30 * M.Head, 0, 0.16 * M.Head)
 	elseif name == "Regrip" then
 		knock:hit(V3(0.004, 0.003, 0.002), deg(0.3, 0.5, 0.5)) -- left palm closes around the right hand
+		head:hit(0.10 * M.Head, 0, 0.06 * M.Head)
 	elseif name == "SlideRelease" then
 		S.slideLock = false
 		S.slideAt = os.clock() - G.SlideTime.Back
@@ -579,9 +581,10 @@ local function shoot()
 		end)
 	end
 	local side = math.random() < 0.5 and -1 or 1
-	-- the tuned kick; the arms absorb it (they bend, they are not part of the gun any more)
-	kick.pos.v += V3(0, K.Back * 3, K.Back * 28)
-	kick.rot.v += deg(K.Rise * 28, side * K.Twist * 20, side * K.Roll * 20)
+	-- the tuned strength, in the shape of a real shot: wrists snap up, the arms rise later and hold it for a moment, then all of it sinks back
+	local back, rise, twist, roll = K.Back * 28 * KICK_FAR, K.Rise * 28 * KICK_FAR, side * K.Twist * 20 * KICK_FAR, side * K.Roll * 20 * KICK_FAR
+	kick:hit(V3(0, 0, back * Q.wrist), deg(rise * Q.wrist, twist, 0), V3(0, Q.lift, back * Q.arms), deg(rise * Q.arms, -twist * 0.3, roll))
+	head:shot(Q.shiver.X, 0, side * Q.shiver.Z)
 	S.vk.v += Vector3.new(K.Pitch * 14, side * K.Yaw * 14, 0)
 	S.slideAt = os.clock()
 	if S.ammo <= 0 then
@@ -635,7 +638,17 @@ UIS.InputBegan:Connect(function(input, processed)
 	end
 end)
 
+local function level() -- take the rest of the shake off the view, the aim stays where the player left it
+	if not TUNE.viewCF then
+		camera.CFrame *= S.shake:Inverse()
+	end
+	S.shake = CFrame.new()
+	S.cam.p, S.cam.v = ZERO, ZERO
+	S.vk.p, S.vk.v, S.vkApplied = ZERO, ZERO, nil
+	head:reset()
+end
 local function restPose() -- everything back in place while nobody can see it
+	level()
 	S.anim = nil
 	gunP.p, gunP.v, gunR.p, gunR.v, pose.p, pose.v = ZERO, ZERO, ZERO, ZERO, 0, 0
 	kick:reset()
@@ -678,12 +691,9 @@ local function equip(on, tool)
 	else
 		S.holsterAt = now
 		player:SetAttribute("GunHolsterUntil", now + HOLSTER_T)
-		draw:down(now, HOLSTER_T)
+		draw:down(now, HOLSTER_T, S.anim and 1.32 or 1)
 		grip:to(0, 0.22)
 		S.events = {} -- a reload that is cut short keeps its pose while the gun goes down, but nothing more happens
-		camera.CFrame = camera.CFrame * S.shake:Inverse()
-		S.shake = CFrame.new()
-		S.cam.p, S.cam.v = ZERO, ZERO
 		clearAmmo()
 	end
 	S.reloading = false
@@ -740,6 +750,12 @@ local L_REST, R_REST = HIP * L_ARM, HIP * R_ARM
 local L_ELBOW = L_REST * V3(0, -L_HALF * 1.3, 0)
 local VK_HZ, VK_Z = math.sqrt(K.ViewStiff) / (2 * math.pi), K.ViewDamp / (2 * math.sqrt(K.ViewStiff))
 local hammer = gun:FindFirstChild("Hammer", true)
+local function timeOf(a, name)
+	for _, e in ipairs(a.events) do
+		if e[2] == name then return e[1] end
+	end
+	return a.Time
+end
 local hammerAt = hammer and (rel[hammer] * V3(0, -hammer.Size.Y * 0.4, 0)) or ZERO
 
 RunService:BindToRenderStep("DeagleView", Enum.RenderPriority.Camera.Value + 1, function(dt)
@@ -747,18 +763,20 @@ RunService:BindToRenderStep("DeagleView", Enum.RenderPriority.Camera.Value + 1, 
 	S.heat = math.max(0, S.heat - G.Spread.Recover * dt)
 	light.Brightness = math.max(0, light.Brightness - dt * 40)
 	Motion.spring(S.vk, ZERO, VK_HZ, VK_Z, dt)
-	Motion.spring(S.cam, ZERO, 2.4, 0.6, dt)
+	Motion.spring(S.cam, ZERO, S.holsterAt and 4.5 or 2.4, S.holsterAt and 1 or 0.6, dt)
 	local c = player.Character
 	local hum = c and c:FindFirstChildOfClass("Humanoid")
 	local root = c and c:FindFirstChild("HumanoidRootPart")
 	local now = os.clock()
 	local gone = (not S.equipped and not S.holsterAt) or not hum or not root or hum.Health <= 0 or (S.holsterAt ~= nil and now - S.holsterAt >= HOLSTER_T)
 	if gone or (not S.holsterAt and now < S.drawAt) then
+		if folder.Parent then
+			level()
+			folder.Parent = nil
+		end
 		if gone and S.holsterAt then
 			holsterDone()
 		end
-		folder.Parent = nil
-		S.vkApplied = nil
 		return
 	end
 	folder.Parent = camera
@@ -779,16 +797,16 @@ RunService:BindToRenderStep("DeagleView", Enum.RenderPriority.Camera.Value + 1, 
 	local bob = V3(math.sin(S.bob) * 0.002 * S.bobA, (math.cos(2 * S.bob) - 1) * 0.5 * 0.01 * S.bobA - 0.05 * S.crouch, 0)
 
 	-- what the hands want at this moment of the reload
-	local gp, gr, pw, left, out, off, show, slide = ZERO, ZERO, 0, 0, 0, ZERO, 1, nil
+	local gp, gr, pw, left, out, off, show, slide, lean = ZERO, ZERO, 0, 0, 0, ZERO, 1, nil, ZERO
 	local a, t = S.anim, 0
 	if a then
 		S.animT += S.holsterAt and dt * math.max(0, 1 - (now - S.holsterAt) / 0.16) or dt
 		if TUNE.freeze then S.animT = TUNE.freeze end
 		t = S.animT
 		TUNE.t = t
-		gp, gr, pw = sample(a.gpos, t, ZERO), sample(a.ori, t, ZERO), sample(a.pose, t, 0)
-		left, slide = sample(a.left, t, 0), sample(a.slide, t, 0)
-		out, off, show = sample(a.magOut, t, 0), sample(a.magOff, t, ZERO), t < a.Old and 1 or t < a.New and 0 or 1
+		gp, gr, pw = sample(a.gpos, t, ZERO) + sample(M.AddPos, t, ZERO), sample(a.ori, t, ZERO) + sample(M.AddRot, t, ZERO), sample(a.pose, t, 0)
+		left, slide, lean = sample(a.left, t, 0), sample(a.slide, t, 0), sample(a.head, t, ZERO) * M.Head
+		out, off, show = sample(a.magOut, t, 0), sample(a.magOff, t, ZERO), t < timeOf(a, "MagDrop") and 1 or t < a.New and 0 or 1
 		for i = #S.events, 1, -1 do
 			if t >= S.events[i][1] then
 				onEvent(S.events[i][2])
@@ -888,7 +906,7 @@ RunService:BindToRenderStep("DeagleView", Enum.RenderPriority.Camera.Value + 1, 
 	if l > 0 then
 		local tm = math.max(t, ra.New)
 		local carry = t >= ra.New and magV or base * CFrame.new(V.MagAxis * (sample(ra.magOut, tm, 0) * SC) + sample(ra.magOff, tm, ZERO) * SC)
-		handL = handL:Lerp(carry * (V.MagGrip * SC), left) + (t < 0.6 and V3(-0.16, -0.04, 0.10) or V3(-0.05, -0.05, 0.06)) * math.sin(math.pi * l)
+		handL = handL:Lerp(carry * (V.MagGrip * SC), left) + (t < 0.6 and V.LeftAway * 0.3 or V3(-0.05, -0.05, 0.06)) * math.sin(math.pi * l)
 	end
 	if up < 1 then
 		handL = L_LOW:Lerp(handL, up) + V3(-0.08, 0.02, 0) * math.sin(math.pi * math.clamp(up, 0, 1))
@@ -900,8 +918,9 @@ RunService:BindToRenderStep("DeagleView", Enum.RenderPriority.Camera.Value + 1, 
 	local elbow = L_ELBOW:Lerp(V.LeftReloadShoulder, Motion.smooth(l)) + lp * 0.35
 	armL.CFrame = cam * Motion.arm(L_REST, L_HALF * (1 - (V.LeftInset / HALF) * Motion.smooth(l)), elbow, handL)
 
-	S.shake = CFrame.Angles(S.cam.p.X, S.cam.p.Y, 0)
+	local shake = S.cam.p + head:step(lean, dt, S.holsterAt)
+	S.shake = CFrame.Angles(shake.X, shake.Y, 0) -- taken off again next frame; the roll goes away by itself (the camera script rebuilds it level)
 	if not TUNE.viewCF then
-		camera.CFrame *= S.shake * CFrame.Angles(0, 0, S.cam.p.Z)
+		camera.CFrame *= S.shake * CFrame.Angles(0, 0, shake.Z)
 	end
 end)
