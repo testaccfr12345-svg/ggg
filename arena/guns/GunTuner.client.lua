@@ -833,6 +833,7 @@ end)
 -- bright test lighting while the tuner exists
 task.spawn(function()
 	while gui.Parent do
+		if workspace:GetAttribute("MapReady") then return end -- a map brings its own light
 		Lighting.Brightness = 3
 		Lighting.ClockTime = 13
 		Lighting.Ambient = Color3.fromRGB(170, 170, 170)

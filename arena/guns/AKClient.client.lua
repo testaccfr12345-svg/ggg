@@ -29,7 +29,7 @@ local CFG = {
 	Skin = Color3.fromRGB(234, 184, 146),
 }
 
-local S = { cam = Motion.vec(), vk = Motion.vec(), vkApplied = nil, shake = CFrame.new(), bob = 0, bobA = 0, equipped = false, firing = false, reloading = false, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, heat = 0, smokeAlive = 0, blow = nil, reloadStart = 0, tailToken = 0, played = {}, burst = 0, lastBurst = 0, drift = 0, holsterAt = nil, drawAt = -10, boltAt = -1 }
+local S = { cam = Motion.vec(), vk = Motion.vec(), vkApplied = nil, shake = CFrame.new(), bob = 0, bobA = 0, equipped = false, firing = false, reloading = false, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, heat = 0, smokeAlive = 0, blow = nil, reloadStart = 0, played = {}, burst = 0, lastBurst = 0, drift = 0, holsterAt = nil, drawAt = -10, boltAt = -1 }
 
 local vm = ReplicatedStorage:WaitForChild("AKM_Viewmodel"):Clone()
 vm.Name = "ViewModel"
@@ -290,16 +290,6 @@ end
 local params = RaycastParams.new()
 params.FilterType = Enum.RaycastFilterType.Exclude
 
-local function scheduleTail()
-	S.tailToken += 1
-	local my = S.tailToken
-	task.delay(60 / CFG.RPM + 0.03, function()
-		if my == S.tailToken and not S.firing then
-			Sounds.echo("tail_rifle")
-		end
-	end)
-end
-
 local function spreadNow(hum) -- degrees, from one side of the spread to the other
 	local moving = hum and hum.MoveDirection.Magnitude > 0.1
 	local air = hum and hum.FloorMaterial == Enum.Material.Air
@@ -307,7 +297,8 @@ local function spreadNow(hum) -- degrees, from one side of the spread to the oth
 end
 local function shoot()
 	S.ammo -= 1
-	S.lastShot = os.clock()
+	local now, due = os.clock(), S.lastShot + 60 / CFG.RPM
+	S.lastShot = now - due < 0.035 and due or now -- count from the beat, not from the picture: really 600 a minute, and even
 	refreshAmmo()
 	remote:FireServer("shot", camera.CFrame.LookVector)
 	local char = player.Character
@@ -327,7 +318,7 @@ local function shoot()
 			Fx.hit(hit)
 		end
 	end
-	Sounds.shot("ak_shot")
+	Sounds.akm()
 	fx:shot()
 	S.burst = (os.clock() - S.lastBurst < 0.16) and math.min(S.burst + 1, 12) or 0
 	S.lastBurst = os.clock()
@@ -342,7 +333,6 @@ local function shoot()
 	S.cam.v += Vector3.new(math.rad(24.5 * (S.burst == 0 and 1.11 or 1)), math.rad(wob(6.7)), 0)
 	S.vk.v += Vector3.new(18 * first, S.drift * 6.75 + (math.random() - 0.5) * 5.4, 0)
 	camera.CFrame *= CFrame.Angles(math.rad(0.26 + S.burst * 0.0135), math.rad(S.drift * 0.15 + (math.random() - 0.5) * 0.13), 0)
-	scheduleTail()
 end
 
 UserInputService.InputBegan:Connect(function(i, gp)
@@ -570,7 +560,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	end
 	if not TUNE.viewCF then camera.CFrame = camera.CFrame * S.shake:Inverse() end
 	S.bloom = math.max(0, S.bloom - CFG.SpreadRecover * dt)
-	if (S.firing or S.tap) and S.equipped and not drawing() and not S.reloading and S.ammo > 0 and now - S.lastShot >= 60 / CFG.RPM then
+	if (S.firing or S.tap) and S.equipped and not drawing() and not S.reloading and S.ammo > 0 and now + dt / 2 - S.lastShot >= 60 / CFG.RPM and now - S.lastBurst > 0.075 then -- the picture nearest to the beat
 		dropClip(true)
 		shoot()
 	elseif S.firing and S.ammo <= 0 and not S.reloading and now - S.lastShot > 0.2 then

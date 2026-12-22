@@ -353,12 +353,7 @@ local function shoot()
 		end
 	end
 	fx:shot()
-	Sounds.shot("de_shot")
-	if not S.sd then
-		task.delay(0.05, function()
-			Sounds.echo("tail_pistol")
-		end)
-	end
+	Sounds.eagle()
 	local side = math.random() < 0.5 and -1 or 1
 	-- the tuned strength, in the shape of a real shot: wrists snap up, the arms rise later and hold it for a moment, then all of it sinks back
 	local back, rise, twist, roll = K.Back * 28 * KICK_FAR, K.Rise * 28 * KICK_FAR, side * K.Twist * 20 * KICK_FAR, side * K.Roll * 20 * KICK_FAR

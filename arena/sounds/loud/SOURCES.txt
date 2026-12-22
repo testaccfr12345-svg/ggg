@@ -1,0 +1,26 @@
+All recordings are CC0 1.0. Freesound pages (https://freesound.org/s/ID/) read 2026-12-22.
+AK / 7.62
+ 812210, 812211  mahecic         Kalashnikov 1 + 2 (indoor), AK-47 at the top of a staircase   body, hallway
+ 520934, 520935  ninebilly       ak 47 - single shot / burst                                   body
+ 201669          Franki-01234    AK47 down the block                                           outside echo
+ 231245          AugustSandberg  FN SCAR-H 7.62x51, shooting hall                              hallway
+ 592264          ikbenraar       Shooting_inside (HK416, closed hall)                          end of the hallway tail
+Desert Eagle .50
+ 712310          areniporgen     Magnum Research Desert Eagle, close                           bang
+ 231243          AugustSandberg  Desert Eagle .50, shooting hall                               body
+ 151069          vabadus         Desert Eagle .50AE Last round shot                            room (cut before the shell falls)
+ 231248          AugustSandberg  S&W 686 .357 Mag, shooting hall                               body, room
+ 541818          Nox_Sound       Weapon_Revolver_Shots_Stereo                                  outside slap
+ 737219          areniporgen     Browning M2 chamber                                           slide
+Rooms (measured echoes, a real near shot is thrown into them)
+ 732450, 732457  djericmark      Long Parking Garage IR
+ 568086          kirkpatrick.live IR_artisan_garage_B1_01
+Near microphones, bolt, hills
+ The Free Firearm Sound Library, Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney, CC0 (https://opengameart.org/content/the-free-firearm-sound-library):
+ AK-47 C_27P C_28P C_29P C_31P C_36P, SKS U_14P, Mosin Nagant M_26P, 1911 A_34P A_42P, Winchester 1894 L_23P, 1917 B_16P
+Left out on purpose: freesound "ZM_..." AK-47 set (user _Linus_Sebastian): marked CC0, but the names look like ripped game files.
+
+One layer from ../loud_b (bright part of ak_in_end, de_in): its last hallway echo, made from real shots and a hallway echo calculated from the walls (2.5 x 2.6 x 20 m)
+ 815698          modusmogulus    AR15 Indoors (open windows)                                   CC0
+ 343435          simenfo1        Gunshot in a big hallway                                      CC0
+ 201669, Free Firearm Sound Library                                                            as above

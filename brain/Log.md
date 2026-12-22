@@ -509,3 +509,6 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 Horizon legendary: first real cut "nice", remove the sparks at the start. The Hit soldier: chest never turned against the legs (being fixed by hand).
 - 2026-12-22 The Hit: soldier chest straight, installed and saved. Next: choke from behind + knife (user asked).
 - 2026-12-22 The Hit: new mission 1 map approved, whole map being built while he is afk, NPCs off for now.
+- 2026-12-22 The Hit: AKM and Deagle shots must be louder, hallway-like, great on full auto; remaking them.
+- 2026-12-22 The Hit: gold Deagle look redesigned (same model), other guns get better reflecting surfaces, optimized.
+- 2026-12-22 The Hit: new map with 26 real house fronts, rain and lamps installed; loud AKM and Deagle installed.

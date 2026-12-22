@@ -584,7 +584,7 @@ end
 -- ===== the place around you =====
 -- Outside a shot is dry and its echo rolls away. In a room the echo is cut and the walls answer: louder in the low end, dull, short in a small room,
 -- long in a hall. An alley (walls but no roof) gives a little of it. One ray every 0.05 s looks around, the whole picture is never older than half a second
-local Room = { wet = 0, size = 0, tail = 1, seen = {}, at = 0, next = 0, look = { UP } }
+local Room = { inside = false, wet = 0, size = 0, tail = 1, seen = {}, at = 0, next = 0, look = { UP } }
 for i = 0, 7 do
 	table.insert(Room.look, (CFrame.Angles(0, i * math.pi / 4, 0) * CFrame.Angles(math.rad(10), 0, 0)).LookVector)
 end
@@ -597,6 +597,8 @@ Room.tone = Instance.new("EqualizerSoundEffect")
 Room.tone.LowGain, Room.tone.MidGain, Room.tone.HighGain, Room.tone.Enabled = 0, 0, 0, false
 Room.tone.Parent = GunFx.Sounds
 GunFx.Sounds.Parent = SoundService
+GunFx.Loud = Instance.new("SoundGroup") -- shots that have their room in the recording: no echo on top
+GunFx.Loud.Name, GunFx.Loud.Volume, GunFx.Loud.Parent = "LoudGuns", 1, SoundService
 local function lookAround()
 	if now < Room.next then
 		return
@@ -658,6 +660,10 @@ function GunFx.bang(sound, pitch, start, length) -- plays a shot
 		v.fade[v.n] = TweenService:Create(s, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Volume = sound.Volume * (1 - 0.85 * Room.wet) })
 		v.fade[v.n]:Play()
 	end
+end
+function GunFx.inside() -- a roof and walls around you? An alley without a roof is outside (wet 0.3 at most). Two limits, so a doorway does not flip it with every shot
+	Room.inside = Room.wet > (Room.inside and 0.32 or 0.42)
+	return Room.inside
 end
 function GunFx.echo(volume) -- how loud the echo sample of a gun is here
 	return volume * Room.tail

@@ -4,12 +4,14 @@ local SS = game:GetService("ServerStorage")
 local Lighting = game:GetService("Lighting")
 
 local remote = RS:WaitForChild("StartChapter")
-local MISSIONS = { "Map_Alley", "Map_Warehouse" }
+local MISSIONS = { "Map_M1", "Map_Warehouse" }
 local current
 
 local function applyLook(m)
 	local g = function(k) return m:GetAttribute(k) end
 	Lighting.ClockTime = g("ClockTime")
+	Lighting.GeographicLatitude = g("Latitude") or 41.7
+	Lighting.ColorShift_Top = g("ShiftTop") or Color3.new()
 	Lighting.Brightness = g("Brightness")
 	Lighting.Ambient = g("Ambient")
 	Lighting.OutdoorAmbient = g("OutdoorAmbient")
@@ -29,10 +31,13 @@ local function applyLook(m)
 	at.Glare = 0
 	at.Haze = g("AtmoHaze")
 	at.Parent = Lighting
+	local sky = m:FindFirstChildOfClass("Sky")
+	if sky then sky:Clone().Parent = Lighting end
 	local cc = Instance.new("ColorCorrectionEffect")
 	cc.Contrast = g("CCContrast")
 	cc.Saturation = g("CCSaturation")
 	cc.TintColor = g("CCTint")
+	cc.Brightness = g("CCBrightness") or 0
 	cc.Parent = Lighting
 	local bl = Instance.new("BloomEffect")
 	bl.Intensity = g("BloomIntensity")
@@ -45,6 +50,10 @@ local function loadMap(name)
 	if current and current.Name == name then return current end
 	if current then current:Destroy() end
 	workspace:SetAttribute("MapReady", nil)
+	for _, n in ipairs({ "EnemyTestYard", "Baseplate" }) do -- the empty test ground stands in the way
+		local x = workspace:FindFirstChild(n)
+		if x then x.Parent = SS end
+	end
 	current = SS.Maps[name]:Clone()
 	current.Parent = workspace
 	applyLook(current)

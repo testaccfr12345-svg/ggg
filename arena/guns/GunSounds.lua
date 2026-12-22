@@ -1,5 +1,5 @@
 -- THE HIT: every sound of the guns (ReplicatedStorage.GunSounds). Real CC0 recordings, cut and layered for these animations (how and from what: arena/sounds/make).
--- They lie one after the other in two files: HANDLING = everything the hands do, SHOTS = shots and echoes
+-- They lie one after the other in three files: HANDLING = everything the hands do, SHOTS = shots and echoes, LOUD = AKM and Desert Eagle, inside and outside (stereo, the room is in the recording)
 -- name = { asset id, volume, seconds from the start of the sound to the moment things touch, how much the speed may wobble, where it starts in the file, how long it is }
 local ContentProvider = game:GetService("ContentProvider")
 local Debris = game:GetService("Debris")
@@ -8,7 +8,7 @@ local SoundService = game:GetService("SoundService")
 local Fx = require(game:GetService("ReplicatedStorage"):WaitForChild("GunFx"))
 
 local GunSounds = {}
-local HANDLING, SHOTS = 138773039946323, 97647817655256
+local HANDLING, SHOTS, LOUD = 138773039946323, 97647817655256, 91967186502364
 local LIST = {
 	-- AKM
 	ak_reach = { HANDLING, 0.80, 0.006, 0.03, 0.00, 0.302 },
@@ -66,11 +66,7 @@ local LIST = {
 	cloth_b = { HANDLING, 0.80, 0.079, 0.06, 33.95, 0.280 },
 	cloth_c = { HANDLING, 0.80, 0.108, 0.06, 34.65, 0.200 },
 	-- shots (more takes of one gun come in turn), the soldier far away, echoes
-	ak_shot = { SHOTS, 0.72, 0.001, 0.03, 0.00, 0.750 },
-	ak_shot_2 = { SHOTS, 0.72, 0.001, 0.03, 1.25, 0.750 },
-	ak_shot_3 = { SHOTS, 0.72, 0.001, 0.03, 2.50, 0.750 },
 	usp_shot = { SHOTS, 0.75, 0.001, 0.03, 3.75, 0.600 },
-	de_shot = { SHOTS, 1.35, 0.001, 0.03, 4.85, 0.850 },
 	sg_shot = { SHOTS, 1.40, 0.001, 0.03, 6.20, 1.200 },
 	uzi_shot = { SHOTS, 0.60, 0.001, 0.03, 7.90, 0.500 },
 	uzi_shot_2 = { SHOTS, 0.60, 0.001, 0.03, 8.90, 0.500 },
@@ -81,6 +77,23 @@ local LIST = {
 	tail_pistol = { SHOTS, 0.25, 0, 0.03, 17.20, 2.600 },
 	tail_shotgun = { SHOTS, 0.30, 0, 0.03, 20.30, 3.400 },
 	tail_room = { SHOTS, 0.25, 0, 0.03, 24.20, 1.100 },
+	-- AKM: ak_dry = the bang, ak_in / ak_out = the room under every shot, _end = what rolls on after the last one. Desert Eagle: bang and room in one piece
+	ak_dry_1 = { LOUD, 0.730, 0.001, 0.03, 0.00, 0.240 },
+	ak_dry_2 = { LOUD, 0.730, 0.001, 0.03, 0.75, 0.240 },
+	ak_dry_3 = { LOUD, 0.730, 0.001, 0.03, 1.50, 0.240 },
+	ak_dry_4 = { LOUD, 0.730, 0.001, 0.03, 2.25, 0.240 },
+	ak_dry_5 = { LOUD, 0.730, 0.001, 0.03, 3.00, 0.240 },
+	ak_in_1 = { LOUD, 0.425, 0.001, 0.03, 3.75, 1.300 },
+	ak_in_2 = { LOUD, 0.425, 0.001, 0.03, 5.55, 1.300 },
+	ak_in_3 = { LOUD, 0.425, 0.001, 0.03, 7.35, 1.300 },
+	ak_in_end = { LOUD, 0.545, 0.001, 0.01, 9.15, 3.000 },
+	ak_out_1 = { LOUD, 0.355, 0.001, 0.03, 12.65, 1.200 },
+	ak_out_2 = { LOUD, 0.355, 0.001, 0.03, 14.35, 1.200 },
+	ak_out_end = { LOUD, 0.530, 0.001, 0.01, 16.05, 3.400 },
+	de_in_1 = { LOUD, 0.980, 0.001, 0.03, 19.95, 3.200 },
+	de_in_2 = { LOUD, 0.980, 0.001, 0.03, 23.65, 3.200 },
+	de_out_1 = { LOUD, 0.980, 0.001, 0.03, 27.35, 3.600 },
+	de_out_2 = { LOUD, 0.980, 0.001, 0.03, 31.45, 3.600 },
 }
 GunSounds.LIST = LIST
 
@@ -100,7 +113,8 @@ local function hand(name)
 	local v = hands[name]
 	if not v then
 		v = { n = 1, new(name, SoundService), new(name, SoundService) }
-		v[1].SoundGroup, v[2].SoundGroup = Fx.Sounds, Fx.Sounds
+		local group = LIST[name][1] == LOUD and Fx.Loud or Fx.Sounds
+		v[1].SoundGroup, v[2].SoundGroup = group, group
 		hands[name] = v
 	end
 	return v
@@ -117,7 +131,7 @@ function GunSounds.play(name, loud)
 	Fx.piece(s, d[5], d[6])
 end
 -- a shot. More takes of the same gun come in turn, so a burst never repeats one recording
-local TAKES = { ak_shot = { "ak_shot", "ak_shot_2", "ak_shot_3" }, uzi_shot = { "uzi_shot", "uzi_shot_2", "uzi_shot_3" } }
+local TAKES = { uzi_shot = { "uzi_shot", "uzi_shot_2", "uzi_shot_3" } }
 local turn = 0
 function GunSounds.shot(name)
 	turn += 1
@@ -125,6 +139,29 @@ function GunSounds.shot(name)
 	name = t and t[turn % #t + 1] or name
 	local d = LIST[name]
 	Fx.bang(hand(name)[1], speed(d), d[5], d[6])
+end
+-- The loud guns. Room and end tail start with EVERY shot, on one voice each: in full auto the next shot takes them over before the end tail opens (0.1 s),
+-- after the last one it opens by itself. So nothing has to be told that the burst is over, and old echoes never pile up
+local function take(voice, name, loud)
+	local d, s = LIST[name], hand(voice)[1]
+	s.PlaybackSpeed, s.Volume = speed(d), d[2] * loud
+	Fx.piece(s, d[5], d[6])
+end
+local akAt, akRow = 0, 0
+function GunSounds.akm()
+	local now = os.clock()
+	akRow = now - akAt < 0.25 and akRow + 1 or 0 -- the wall grows with the burst
+	akAt = now
+	turn += 1
+	local inside = Fx.inside()
+	local dry = "ak_dry_" .. turn % 5 + 1
+	take(dry, dry, 1)
+	take("ak_in_1", inside and "ak_in_" .. turn % 3 + 1 or "ak_out_" .. turn % 2 + 1, math.min(1, 0.6 + 0.08 * akRow))
+	take("ak_in_end", inside and "ak_in_end" or "ak_out_end", math.min(1, 0.62 + 0.05 * akRow))
+end
+function GunSounds.eagle()
+	turn += 1
+	take("de_in_1", (Fx.inside() and "de_in_" or "de_out_") .. turn % 2 + 1, 1)
 end
 -- the echo that rolls away after a shot, softer in a room. The next one cuts it
 function GunSounds.echo(name, loud)
