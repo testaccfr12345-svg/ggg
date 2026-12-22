@@ -75,9 +75,7 @@ local fit = make("UIScale", {}, tracker)
 local slide = make("Frame", { Name = "Slide", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, tracker)
 local haze = make("ImageLabel", { Name = "Haze", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, -14, 0.5, 2), Size = UDim2.fromOffset(180, 78), BackgroundTransparency = 1, Image = CONFIG.HazeImage, ImageColor3 = Color3.new(0, 0, 0), ImageTransparency = 1, ZIndex = 0 }, slide)
 local ring = make("Frame", { Name = "Ring", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, CONFIG.RingX, 0.5, 0), Size = UDim2.fromOffset(CONFIG.RingCell, CONFIG.RingCell), BackgroundTransparency = 1, ZIndex = 2 }, slide)
-local ringScale = make("UIScale", {}, ring)
 local item = make("ImageLabel", { Name = "Item", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(CONFIG.ItemSize, CONFIG.ItemSize), BackgroundTransparency = 1, ImageTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = 3 }, ring)
-local itemScale = make("UIScale", {}, item)
 
 local function label(name, size, color, y)
 	local t = make("TextLabel", {
@@ -141,7 +139,6 @@ local function buildRing(need)
 	for _, p in ipairs(pieces) do
 		tweens[p.Dim] = nil
 		tweens[p.Bright] = nil
-		tweens[p.Scale] = nil
 		p.Holder:Destroy()
 	end
 	pieces = {}
@@ -165,12 +162,11 @@ local function buildRing(need)
 				ZIndex = v == 1 and 2 or 1,
 			}, holder)
 		end
-		p.Scale = make("UIScale", {}, p.Bright)
 		pieces[i] = p
 	end
 end
 
-local function drawRing(have, need, animate)
+local function drawRing(have, need)
 	local on = filled(have, need)
 	for i, p in ipairs(pieces) do
 		local want = i <= on
@@ -178,14 +174,9 @@ local function drawRing(have, need, animate)
 			p.On = want
 			if not shown then
 				p.Dim.ImageTransparency = 1
-			elseif want and animate then
-				p.Scale.Scale = 1.16
-				tween(p.Scale, 0.38, "Back", "Out", { Scale = 1 })
-				tween(p.Bright, 0.12, "Sine", "Out", { ImageTransparency = 0 })
-				tween(p.Dim, 0.12, "Sine", "Out", { ImageTransparency = 1 })
 			else
-				tween(p.Bright, 0.2, "Sine", "Out", { ImageTransparency = want and 0 or 1 })
-				tween(p.Dim, 0.2, "Sine", "Out", { ImageTransparency = want and 1 or CONFIG.OldAlpha })
+				tween(p.Bright, 0.35, "Sine", "InOut", { ImageTransparency = want and 0 or 1 })
+				tween(p.Dim, 0.35, "Sine", "InOut", { ImageTransparency = want and 1 or CONFIG.OldAlpha })
 			end
 		end
 	end
@@ -215,18 +206,15 @@ end
 
 local function fade(show)
 	shown = show
-	local time, dir = show and 0.45 or 0.3, show and "Out" or "In"
-	slide.Position = UDim2.fromOffset(show and -12 or 0, 0)
-	tween(slide, time, show and "Quint" or "Sine", dir, { Position = UDim2.fromOffset(show and 0 or -10, 0) })
-	tween(haze, time, "Sine", dir, { ImageTransparency = show and 0.4 or 1 })
-	tween(item, time, "Sine", dir, { ImageTransparency = show and 0 or 1 })
-	tween(title, time, "Sine", dir, { TextTransparency = show and 0 or 1 }, show and 0.06 or 0)
-	tween(count, time, "Sine", dir, { TextTransparency = show and 0 or 1 }, show and 0.06 or 0)
-	tween(hint, time, "Sine", dir, { TextTransparency = show and 0 or 1 }, show and 0.12 or 0)
-	for i, p in ipairs(pieces) do
-		local late = show and math.min(i * 0.035, 0.3) or 0
-		tween(p.Dim, time, "Sine", dir, { ImageTransparency = (show and not p.On) and CONFIG.OldAlpha or 1 }, late)
-		tween(p.Bright, time, "Sine", dir, { ImageTransparency = (show and p.On) and 0 or 1 }, late)
+	local time = show and 0.5 or 0.35
+	tween(haze, time, "Sine", "InOut", { ImageTransparency = show and 0.4 or 1 })
+	tween(item, time, "Sine", "InOut", { ImageTransparency = show and 0 or 1 })
+	tween(title, time, "Sine", "InOut", { TextTransparency = show and 0 or 1 })
+	tween(count, time, "Sine", "InOut", { TextTransparency = show and 0 or 1 })
+	tween(hint, time, "Sine", "InOut", { TextTransparency = show and 0 or 1 })
+	for _, p in ipairs(pieces) do
+		tween(p.Dim, time, "Sine", "InOut", { ImageTransparency = (show and not p.On) and CONFIG.OldAlpha or 1 })
+		tween(p.Bright, time, "Sine", "InOut", { ImageTransparency = (show and p.On) and 0 or 1 })
 	end
 end
 
@@ -261,7 +249,7 @@ function setObjective(text, tip, image, have, need)
 	end
 	if shown then
 		fade(false)
-		task.delay(0.34, put)
+		task.delay(0.4, put)
 	else
 		put()
 	end
@@ -275,30 +263,20 @@ local function setProgress(have)
 	if now == state.Have then
 		return
 	end
-	local up = now > state.Have
 	state.Have = now
-	drawRing(now, state.Need, up)
+	drawRing(now, state.Need)
 	local my = serial
 	if state.Need > 1 then
-		tween(count, 0.08, "Sine", "In", { TextTransparency = 1 })
-		task.delay(0.09, function()
+		tween(count, 0.14, "Sine", "InOut", { TextTransparency = 1 })
+		task.delay(0.15, function()
 			if my == serial and state then
 				count.Text = state.Have .. "/" .. state.Need
-				tween(count, 0.16, "Sine", "Out", { TextTransparency = 0 })
+				tween(count, 0.22, "Sine", "InOut", { TextTransparency = 0 })
 			end
 		end)
 	end
-	if up then
-		itemScale.Scale = 1.12
-		tween(itemScale, 0.32, "Back", "Out", { Scale = 1 })
-	end
 	if now >= state.Need then
 		state.Done = true
-		ringScale.Scale = 1
-		tween(ringScale, 0.14, "Sine", "Out", { Scale = 1.08 })
-		task.delay(0.15, function()
-			tween(ringScale, 0.4, "Back", "Out", { Scale = 1 })
-		end)
 		local finished = state.Title
 		task.delay(CONFIG.HoldDone, function()
 			if my ~= serial then
