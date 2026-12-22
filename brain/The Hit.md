@@ -363,3 +363,4 @@ For ALL guns in The Hit:
 - **Crouch for NPCs**: they crouch, and sometimes shoot while crouched.
 - Idle: "not bad but could be better".
 - ‼️ **Tobacco and drugs are forbidden on Roblox at any rating (shown or named); alcohol, bars, beer / wine bottles, liquor stores only in 18+ games** (create.roblox.com content maturity page, checked 2026-12-22). So: no cigarettes anywhere (the Soldier v3 has two in his shirt pocket: remove), no bar (SAL'S DINER instead), no "LIQUOR 24H" sign (old alley map), no beer bottles, no drug talk. The cartel's business stays unnamed: money, guns, protection.
+- Soldier jacket now = model 78958699357674 (no cigarettes). Old one 105495645578967 is not used any more. Soldiers kneel and shoot sometimes (28% of the stops in the open, 40% at corners), installed together with the new moves.

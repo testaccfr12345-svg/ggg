@@ -11,6 +11,7 @@ A SOLO story first person shooter on Roblox (1 player per server), played on iPh
 - "do an animation so good and realistic that you go behind the npc, grab them with your hand, choke them until they die"
 - "make an extremely good knife. Animation for the knife too: you go behind, you hold his neck and cut his neck and he dies, SUPER REALISTIC AND GOOD, DON'T GET BANNED, I SAID THE ANIMATION, NOT A LOT OF BLOOD"
 - ‼️ TONE, newest and above everything: "dude u think its a cartoon game, its a damn cartel game where u kill a boss, get that in ur head." Every pose, walk, face, line, light and sound has to belong in a serious, dangerous cartel crime film. No swagger, no bounce, no comic faces, no jokes.
+- FACES: the main session looked at m1/cutscene/face/faces.png: classic Roblox smirks, egg eyes and curved mouths = cartoon, not allowed. Draw our own serious faces for the round block head (small tired eyes with lids and shadow under the brow, straight hard mouth, stubble, scar, bags under the eyes, matte skin tones), readable from 10 studs, a few changes only (eyes narrow, look aside, blink, jaw set). Hats and hair with real shapes, no plain cylinders. The soldier's present face and hair (arena/npc) are the minimum level. When in doubt keep faces in shadow, from behind, from the side.
 - NPCs crouch, and sometimes shoot while crouched.
 - general taste: realistic, never robotic, never a tween look, no pops, no slow floaty moves, nothing "AI looking", nothing cartoony, no slop. He notices every small thing.
 

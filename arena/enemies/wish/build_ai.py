@@ -658,5 +658,48 @@ r("""			say(E, "suppress")
 r("""		E.waitUntil = now() + rnd(1.5, 4)
 ""","""		E.waitUntil = now() + rnd(3, 9) -- stands there, looks around, does something with his gun
 """)
+# he kneels and shoots (user, 2026-12-22)
+r("""	E.side = math.random() < 0.65 and -(E.side or 1) or (E.side or 1)
+	local close = (threat - E.hrp.Position).Magnitude < E.C.keepAway + 2
+""","""	E.side = math.random() < 0.65 and -(E.side or 1) or (E.side or 1)
+	local dist = (threat - E.hrp.Position).Magnitude
+	local close = dist < E.C.keepAway + 2
+	-- not right after somebody shot at him: down on one knee, steady, a long burst from there
+	if not E.crouch and dist > 15 and E.visible and t - (E.hurtAt or -9) > 1 and math.random() < 0.28 and canSeeLow(E) then
+		setCrouch(E, true)
+		E.fireAfter = math.max(E.fireAfter, t + 0.45)
+		E.nextMove = t + rnd(1.6, 3.2)
+		return
+	end
+	setCrouch(E, false)
+""")
+r("""local function strafe(E, threat, t)
+""","""local function canSeeLow(E) -- would he still see you from down there?
+	local c, _, root = playerParts(E.target or {})
+	return c ~= nil and canSee(E.hrp.Position + Vector3.new(0, EYE_LOW, 0), c, root.Position)
+end
+local function strafe(E, threat, t)
+""")
+r("""				goTo(E, C.peek, false)
+""","""				local low = math.random() < 0.4
+				goTo(E, C.peek, false, function()
+					if low and E.alive and E.state == "combat" and not E.hiding and canSeeLow(E) then -- now and then round the corner on one knee
+						setCrouch(E, true)
+						E.fireAfter = math.max(E.fireAfter, now() + 0.4)
+					end
+				end)
+""")
+r("""			setCrouch(E, true)
+		else
+			goTo(E, C.at, false)
+""","""			setCrouch(E, true)
+		else
+			setCrouch(E, false)
+			goTo(E, C.at, false)
+""")
+r("""		if E.visible and (threat - E.hrp.Position).Magnitude < E.C.keepAway - 2 then
+""","""		if E.visible and (threat - E.hrp.Position).Magnitude < E.C.keepAway - 2 then
+			setCrouch(E, false)
+""")
 r('"Ahí está!"','"¡AHÍ ESTÁ!"')
 open('SoldierAI.server.lua','w').write(s); print(len(s.split('\n')),'lines')

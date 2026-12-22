@@ -15,7 +15,7 @@ local ATLAS = "rbxassetid://113716920381282"
 local HAIR_ACC = 9243992729
 local CLOTHES = {
 	-- part, model id, size (X, Y, Z), offset from the part centre
-	{ "Torso", 105495645578967, Vector3.new(2.1086, 2.0800, 1.1943), Vector3.new(-0.0023, 0.0400, -0.0329) },
+	{ "Torso", 78958699357674, Vector3.new(2.1086, 2.0800, 1.1943), Vector3.new(-0.0023, 0.0400, -0.0329) },
 	{ "Left Arm", 129550588107585, Vector3.new(1.1596, 0.9464, 1.1541), Vector3.new(0.0019, 0.5432, 0.0019) },
 	{ "Right Arm", 88885153691173, Vector3.new(1.1596, 0.9464, 1.1541), Vector3.new(0.0019, 0.5432, 0.0019) },
 	{ "Left Leg", 128016894986736, Vector3.new(1.1276, 2.0633, 1.1835), Vector3.new(-0.0014, -0.0234, -0.0043) },
