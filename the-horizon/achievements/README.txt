@@ -7,6 +7,8 @@ LOBBY PLACE
 
 GAME PLACE
 3. AchievementPopup.txt = new LocalScript in StarterPlayerScripts, next to HorizonClockHUD.
-   To see it once, change TEST_ON_START = false to true. Put it back to false after.
+   This one stays hidden until something unlocks an achievement.
+   To SEE it, use AchievementPopup_TEST.txt instead: it shows "Crab hunter" 2 seconds after you join.
+   Only for testing, never leave the TEST one in the live game.
 
 Nothing is saved yet and nothing unlocks by itself yet. That needs a server script and your real list.
