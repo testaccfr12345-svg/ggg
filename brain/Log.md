@@ -440,3 +440,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 - The Horizon - Objective UI v2 rejected (looks AI); v3 from real game references sent.
 - 2026-12-22 - The Horizon - Objective UI v3 style liked but too big; v4 smaller and lined up with health sent.
 - 2026-12-22 - The Horizon - Objective UI v4 look approved ('its so good'); left vs right sent, my pick left.
+- 2026-12-22 - The Horizon - Objective UI: user wants the ONE SENTENCE style (v3 number 2), not the big title. Smaller v6 sent.
