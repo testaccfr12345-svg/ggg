@@ -541,16 +541,32 @@ function Wall:at(k) -- 0 = at the hold, 1 = as far out of the way as it goes
 	local p, r = (c.pos * rest + c.level * f + c.workPos * w) * k, (c.rot * (rest + f * 0.15) + c.workRot * w) * turn
 	return GunMotion.around(c.pivot, p, r), p, r
 end
-local function blocks(hit) -- things a gun bumps into. Not people, not invisible borders, not small loose stuff
+local function blocks(hit) -- things a gun bumps into. Not people, not invisible borders, not small loose stuff (a thrown magazine flies right past the eye)
 	local i = hit.Instance
 	if i:IsA("Terrain") then
 		return true
 	end
-	if i.Transparency > 0.9 or not i.CanCollide and i.Size.Magnitude < 3 then
+	if i.Transparency > 0.9 or i.Size.Magnitude < 3 and not (i.Anchored and i.CanCollide) then
 		return false
 	end
 	local m = i:FindFirstAncestorOfClass("Model")
 	return not (m and m:FindFirstChildOfClass("Humanoid"))
+end
+local function roomAhead(from, dir, length, rays) -- studs to the next real wall, looks past everything else
+	local gone = 0
+	for _ = 1, 4 do
+		local hit = workspace:Raycast(from + dir * gone, dir * (length - gone), rays)
+		if not hit then
+			break
+		elseif blocks(hit) then
+			return gone + hit.Distance
+		end
+		gone += hit.Distance + 0.02
+		if gone >= length then
+			break
+		end
+	end
+	return math.huge
 end
 -- every frame. cam = the view, character = the player's own, firing = shot a moment ago, busy = reloading
 -- returns the CFrame to put in front of the gun, how far it gave way (0..1), and the same way as move + turn around the pivot (for the arms)
@@ -563,10 +579,7 @@ function Wall:step(dt, cam, character, firing, busy)
 	local free = math.huge
 	for i = 1, 2 do -- from the eye, and from where the barrel is
 		local from = i == 1 and cam.Position or cam * V3(front.X, front.Y * 0.6, 0)
-		local hit = workspace:Raycast(from, cam.LookVector * (full + lead), self.rays)
-		if hit and hit.Distance < free and blocks(hit) then
-			free = hit.Distance
-		end
+		free = math.min(free, roomAhead(from, cam.LookVector, full + lead, self.rays))
 	end
 	free -= lead
 	spring(self.fire, firing and 1 or 0, firing and 7 or 2.2, 1, dt)

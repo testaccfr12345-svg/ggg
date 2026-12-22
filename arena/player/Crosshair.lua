@@ -1,7 +1,7 @@
 -- THE HIT: crosshair (client only, ReplicatedStorage). Picked by the user on 2026-12-22 out of eight:
 -- a small white plus that never moves for every gun, the open ring of the pellets for the shotgun. No dark outlines, no hit mark.
 -- The gun in the hand calls show() every frame. When nobody calls it, it is gone. It sits in the exact middle: the bullets go there.
-local Crosshair = {}
+local Crosshair = { gap = 0 } -- gap = radius of the ring right now (pixels)
 
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
