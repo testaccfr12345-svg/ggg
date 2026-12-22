@@ -242,7 +242,12 @@ local function lamp(id, kind, at, col, bright, range, angle, aim, zone, flicker,
 		return p
 	end
 	local bulb
-	if kind == "cobra" then
+	if THINGS and kind ~= "candle" and id ~= "L1" and id ~= "M1" then
+		kind = "model"
+	end
+	if kind == "model" then
+		bulb = nil
+	elseif kind == "cobra" then
 		local toRoad = at.Z > -30 and -1 or 1
 		local foot = V(at.X, at.Z > -30 and 0 or 0, at.Z - toRoad * 7)
 		local top = V(at.X, at.Y + 0.6, foot.Z)
@@ -268,7 +273,7 @@ local function lamp(id, kind, at, col, bright, range, angle, aim, zone, flicker,
 	elseif kind == "bulb" then
 		cyl(at, at + UP * 2, 0.06, DARK, M.SmoothPlastic, h)
 		bulb = part(V(0.5, 0.5, 0.5), CF(at), col, M.Neon, Enum.PartType.Ball)
-	elseif kind == "candle" then
+	elseif kind == "candle" and not THINGS then
 		for i, d in ipairs({ { 25.6, -58.3, 0.7 }, { 26.0, -58.5, 0.45 }, { 27.3, -58.3, 0.6 }, { 27.8, -58.5, 0.35 } }) do
 			part(V(d[3], 0.3, 0.3), CF(d[1], d[3] / 2, d[2]) * LAY, C(214, 204, 184), M.SmoothPlastic, CY)
 			bulb = part(V(0.09, 0.2, 0.09), CF(d[1], d[3] + 0.12, d[2]), C(255, 190, 110), M.Neon)
@@ -296,6 +301,7 @@ end
 buildAll()
 
 -- ===== single places =====
+if not THINGS then -- stand-ins until the finished models are there
 -- neon: DINER downwards, SAL'S on top
 local back = P(V(3.2, 15.4, 0.5), CF(-5, 17.4, 2.2), C(26, 14, 14), M.Metal, F.Props, NO)
 back.Name = "NeonDiner"
@@ -350,13 +356,14 @@ stretch("Fence", CF(-3.5, 0, 41.2) * CFrame.Angles(0, math.rad(80), 0), 0.337)
 stretch("Fence", CF(3.5, 0, 41.2) * CFrame.Angles(0, math.rad(-80), 0), 0.337)
 for i = 0, 1 do stretch("Fence", CF(63, 0, 115.5 + i * 11) * CFrame.Angles(0, math.pi / 2, 0), 1.06) end
 stretch("Fence", CF(63, 0, 154) * CFrame.Angles(0, math.pi / 2, 0), 1.15)
+end
 -- iron rail on the steps and wood along the lot
 for _, x in ipairs({ 13.5, 26.5 }) do cyl(V(x, 3.2, 62), V(x, 7.2, 70), 0.2, IRON, M.Metal) cyl(V(x, 0, 62.2), V(x, 3.2, 62.2), 0.2, IRON, M.Metal) cyl(V(x, 4, 69.8), V(x, 7.2, 69.8), 0.2, IRON, M.Metal) end
+if not THINGS then
 -- ends of the street
 for _, z in ipairs({ -16, -44 }) do P(V(3, 15, 1.2), CF(-75.5, 7.5, z), C(58, 62, 64), M.Metal, F.Buildings, { CanCollide = true }) end
 P(V(17, 4.5, 60), CF(-75.5, 17.25, -30), C(62, 58, 54), M.CorrodedMetal, F.Buildings, { CanCollide = true })
 for z = -58, -2, 4 do P(V(17.4, 4, 0.4), CF(-75.5, 17.2, z), C(52, 50, 48), M.Metal, F.Buildings, NO) end
-for _, d in ipairs({ { V(10, 34, 100), V(-117, 17, -30) }, { V(10, 34, 100), V(117, 17, -30) }, { V(12, 26, 80), V(124, 13, 135) } }) do P(d[1], d[2], C(40, 44, 50), M.Concrete, F.Buildings, { CanCollide = true }) end
 for i = 0, 3 do -- road works
 	thing("RoadWorks", CF(61 + i * 4, -0.6, -33.5), { { V(3.6, 0.8, 0.2), CF(0, 3, 0), C(190, 84, 40), M.SmoothPlastic, nil, true }, { V(3.6, 0.8, 0.2), CF(0, 1.6, 0), C(200, 200, 196), M.SmoothPlastic, nil, true }, { V(0.2, 3.6, 0.8), CF(-1.6, 1.8, 0), IRON, M.Metal }, { V(0.2, 3.6, 0.8), CF(1.6, 1.8, 0), IRON, M.Metal } })
 end
@@ -364,6 +371,8 @@ for x = 58, 76, 6 do for _, z in ipairs({ -7.6, -1 }) do cyl(V(x, 0, z), V(x, 24
 for y = 7, 23, 8 do P(V(18, 0.3, 6.6), CF(67, y, -4.3), WOOD, M.WoodPlanks, F.Props, { CanCollide = true }) cyl(V(58, y + 3, -7.6), V(76, y + 3, -7.6), 0.2, C(96, 100, 104), M.Metal) end
 -- road paint
 for x = -86, 86, 10 do P(V(4.5, 0.03, 0.4), CF(x, -0.585, -30), C(150, 134, 84), M.SmoothPlastic, F.Ground, { CanCollide = false, CanQuery = false, Transparency = 0.35 }) end
+end
+for _, d in ipairs({ { V(10, 34, 100), V(-117, 17, -30) }, { V(10, 34, 100), V(117, 17, -30) }, { V(12, 26, 80), V(124, 13, 135) } }) do P(d[1], d[2], C(40, 44, 50), M.Concrete, F.Buildings, { CanCollide = true }) end
 -- nobody leaves
 for _, b in ipairs({ { -72, -71, 0, 40, -62, 2 }, { 78, 79, 0, 40, -62, 2 }, { 62.8, 63.2, 0, 40, 132, 148 } }) do wall(unpack(b)) end
 
@@ -385,6 +394,12 @@ for _, c in ipairs(SS.Maps:GetChildren()) do
 		for _, n in ipairs({ "Houses", "Things" }) do
 			local f = c:FindFirstChild(n)
 			if f then f.Parent = map end
+		end
+		for _, l in ipairs(c.Lights:GetChildren()) do -- the finished lamp bodies hang in their lamps
+			local to = F.Lights:FindFirstChild(l.Name)
+			for _, b in ipairs(l:GetChildren()) do
+				if to and b:GetAttribute("Finished") then b.Parent = to end
+			end
 		end
 		c:Destroy()
 	end

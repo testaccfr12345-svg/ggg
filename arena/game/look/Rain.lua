@@ -255,8 +255,8 @@ function Rain.lamp(lamp)
 		TextureMode = Enum.TextureMode.Wrap,
 		TextureLength = 16,
 		TextureSpeed = 4.4 * Kit.FALL,
-		Width0 = top,
-		Width1 = wide,
+		Width0 = wide * 0.62, -- the same width all the way: a beam that widens bends its picture into zigzags
+		Width1 = wide * 0.62,
 		Segments = 6,
 	})
 	Kit.ends(b, Vector3.new(x, y, z), Vector3.new(x - (y - foot) * SLANT, foot, z))

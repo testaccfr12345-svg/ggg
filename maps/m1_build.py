@@ -3,6 +3,8 @@ import json,sys,os
 H=os.path.dirname(os.path.abspath(__file__))
 L=json.load(open(H+'/m1/layout.json')); IDS=json.load(open(sys.argv[2]))
 o=[]; w=o.append
+TH=os.path.exists(H+'/m1/thing_ids.json') and 'nothings' not in sys.argv # finished street models: no stand-ins
+KEEP=('concrete_road_barrier_02','Barrel_02','barrel_stove','plastic_crate_02','utility_box_02','metal_tool_chest')
 D={'-Z':(0,0,-1),'+Z':(0,0,1),'-X':(-1,0,0),'+X':(1,0,0)}
 DIM=float(os.environ.get('DIM','0.1')) # the plan's lamp numbers are for another engine
 def n(v): return ('%.3f'%v).rstrip('0').rstrip('.') if isinstance(v,float) else str(v)
@@ -33,24 +35,25 @@ for c in L['colliders']:
     if k in('LockFrontR','LockFrontL','LockOver'): box(x0,x1,y0,min(y1,12),z0+.45,z1,look,'F.Buildings','In'+k,'{CanCollide=false,CanQuery=false}')
     if k in('MarcoWallR','MarcoWallM','MarcoOver'): box(x0,x1,y0,min(y1,12),z0,z1-.9,look,'F.Buildings','In'+k,'{CanCollide=false,CanQuery=false}')
 for x0,x1,y0,y1,z0,z1,look,k in[(-84,-67,0,19.5,0,40,'BrickGrey','EmbankNear'),(-84,-67,0,19.5,-100,-60,'BrickGrey','EmbankFar'),(63,130,0,12,175,177,'BrickGrey','LotWall'),(130,131,0,12,95,177,'BrickGrey','LotWallE'),(68,130,0,12,94,95,'BrickGrey','LotWallS')]: box(x0,x1,y0,y1,z0,z1,look,'F.Buildings',k)
-for a in L['ac']: w('put("ACUnit",onWall(%s,%s),F.Props)'%(V(a['x']+a['nx']*1.1,a['y'],a['z']+a['nz']*1.1),V(a['nx'],0,a['nz'])))
-for d in L['dumpsters']: w('put("Dumpster",CF(%s,0,%s)*CFrame.Angles(0,math.rad(%s),0),F.Props)'%(n(d['x']),n(d['z']),d['yaw']))
-for e in L['fireEscapes']:
+for a in (() if TH else L['ac']): w('put("ACUnit",onWall(%s,%s),F.Props)'%(V(a['x']+a['nx']*1.1,a['y'],a['z']+a['nz']*1.1),V(a['nx'],0,a['nz'])))
+for d in (() if TH else L['dumpsters']): w('put("Dumpster",CF(%s,0,%s)*CFrame.Angles(0,math.rad(%s),0),F.Props)'%(n(d['x']),n(d['z']),d['yaw']))
+for e in (() if TH else L['fireEscapes']):
     for h in e['heights']: w('put("FireEscape",onWall(%s,%s),F.Props)'%(V(e['x'],h,e['z']),V(e['nx'],0,e['nz'])))
-for x,z,y,t in L['pipes']: w('cyl(%s,%s,0.5,C(58,62,64),M.Metal)'%(V(x,y,z),V(x,t,z)))
-for a,b in L['pipesAlong']: w('cyl(%s,%s,0.35,C(58,62,64),M.Metal)'%(V(*a),V(*b)))
-for a,b,s in L['cables']: w('cable(%s,%s,%s)'%(V(*a),V(*b),n(float(s))))
-for a,b,s in L['laundry']: w('cable(%s,%s,%s) cloths(%s,%s)'%(V(*a),V(*b),n(float(s)),V(*a),V(*b)))
+for x,z,y,t in (() if TH else L['pipes']): w('cyl(%s,%s,0.5,C(58,62,64),M.Metal)'%(V(x,y,z),V(x,t,z)))
+for a,b in (() if TH else L['pipesAlong']): w('cyl(%s,%s,0.35,C(58,62,64),M.Metal)'%(V(*a),V(*b)))
+for a,b,s in (() if TH else L['cables']): w('cable(%s,%s,%s)'%(V(*a),V(*b),n(float(s))))
+for a,b,s in L['laundry']: w('cloths(%s,%s)'%(V(*a),V(*b)) if TH else 'cable(%s,%s,%s) cloths(%s,%s)'%(V(*a),V(*b),n(float(s)),V(*a),V(*b)))
 for k,x,z,hx,hz,y,t in L['puddles']: w('puddle(%s,%s,%s)'%(V(x,y+0.02,z),n(float(hx)),n(float(hz))))
-for p in L['props']: w('prop("%s",%s,%s,%s)'%(p['asset'],V(p['x'],p['y'],p['z']),n(float(p['yaw'])),n(float(p['scale']))))
-for d in L['details']:
+for p in L['props']:
+  if not TH or p['asset'] in KEEP: w('prop("%s",%s,%s,%s)'%(p['asset'],V(p['x'],p['y'],p['z']),n(float(p['yaw'])),n(float(p['scale']))))
+for d in (() if TH else L['details']):
     if isinstance(d[4],str): w('wallthing("%s",%s,%s)'%(d[0],V(*d[1:4]),('nil,"%s"'%d[4][-2:]) if 'lean' in d[4] else V(*D[d[4]])))
     else: w('prop("%s",%s,%s,1)'%(d[0],V(*d[1:4]),n(float(d[4]))))
-for t in L['posters']: w('poster([[%s]],%s,%s,%s,%s,%s,%s)'%(t[0].replace(' / ','\n'),V(*t[1:4]),V(*D[t[4]]),n(t[5]),n(t[6]),n(float(t[7])),RGB(t[8])))
+for t in (() if TH else L['posters']): w('poster([[%s]],%s,%s,%s,%s,%s,%s)'%(t[0].replace(' / ','\n'),V(*t[1:4]),V(*D[t[4]]),n(t[5]),n(t[6]),n(float(t[7])),RGB(t[8])))
 for l in L['lamps']:
     if l['id'] in('HL','HR'): continue # Tito's car comes with the mission
     w('lamp("%s","%s",%s,%s,%s,%s,%s,%s,"%s","%s",%d)'%(l['id'],l['kind'],V(*l['pos']),RGB(l['color']),n(float(l['brightness'])*DIM*{'N1':.3,'F1':1,'Y2':.5,'A1':.8}.get(l['id'],1)),n(float(l['range'])),n(float(l['angle'])),V(*l['aim']) if l.get('aim') else 'nil',l['zone'],l['flicker'],l['shadow']))
 for q in L['playerwalls']: w('wall(%s)'%','.join(n(float(x)) for x in q[1:7]))
 S=open(H+'/lib.lua').read(); P=open(H+'/m1/parts.lua').read()
-open(sys.argv[1],'w').write(S+'\nlocal PIC='+'{'+','.join('%s="rbxassetid://%s"'%(k,v) for k,v in IDS.items())+'}\n'+P.replace('--@BUILD@','\n'.join('do %s end'%x if False else x for x in o)))
+open(sys.argv[1],'w').write(S+'\nlocal THINGS=%s'%('true' if TH else 'false')+'\nlocal PIC='+'{'+','.join('%s="rbxassetid://%s"'%(k,v) for k,v in IDS.items())+'}\n'+P.replace('--@BUILD@','\n'.join('do %s end'%x if False else x for x in o)))
 print(len(o),'calls')

@@ -13,6 +13,11 @@ local function skin(p, s)
 	p.CollisionFidelity = Enum.CollisionFidelity.Box
 	pcall(function() p.RenderFidelity = Enum.RenderFidelity.Automatic end)
 	p.Color = Color3.new(1, 1, 1)
+	if s.col and not s.C then -- glass, wires, glowing parts
+		p.Color, p.Transparency = Color3.fromRGB(unpack(s.col)), s.tr or 0
+		pcall(function() p.Material = Enum.Material[s.mat or "SmoothPlastic"] end)
+		return
+	end
 	if s.neon then
 		p.Material, p.Color = Enum.Material.Neon, Color3.fromRGB(unpack(s.neon))
 		p:SetAttribute("LitOrder", s.order or 0)
@@ -24,10 +29,13 @@ local function skin(p, s)
 		local a = Instance.new("SurfaceAppearance")
 		local ok, e = pcall(function()
 			a.ColorMap = "rbxassetid://" .. s.C
+			if s.alpha then a.AlphaMode = Enum.AlphaMode.Transparency end
 			if s.N then a.NormalMap = "rbxassetid://" .. s.N end
 			if s.R then a.RoughnessMap = "rbxassetid://" .. s.R end
+			if p.Name:find("Brick") then pcall(function() a.Color = Color3.fromRGB(186, 196, 206) end) end -- old wet brick, not orange
 			a.Parent = p
 		end)
+		if s.alpha then p.Transparency = s.tr or 0.02 end
 		if not ok then bad[#bad + 1] = "skin " .. tostring(e):sub(1, 60) end
 	end
 end
@@ -59,10 +67,25 @@ for _, d in ipairs(LIST) do
 	if m then
 		local places = d.inst or { d.cf or CFrame.new() }
 		for i, at in ipairs(places) do
+			local id, scale = nil, 1
+			if typeof(at) == "table" then at, id, scale = at[1], at[2], at[3] end
+			local lampModel = id and map.Lights:FindFirstChild("Lamp_" .. (d.name == "DinerSign" and "N1" or id))
+			if lampModel and lampModel:FindFirstChild(d.name) then lampModel[d.name]:Destroy() end
 			local c = m:Clone()
 			c.Name = d.name
+			for k, v in pairs(d.attr or {}) do c:SetAttribute(k, v) end
+			if id then c:SetAttribute("Place", id) end
+			if lampModel then c:SetAttribute("Finished", true) end
+			for _, b in ipairs(d.collide or {}) do -- what you bump into and hit
+				local w = Instance.new("Part")
+				w.Name, w.Anchored, w.Transparency, w.CanTouch, w.CastShadow = "Solid", true, 1, false, false
+				w.Size, w.CFrame, w.Material, w.Color = b.size * scale, at * CFrame.new(b.at * scale) * CFrame.Angles(0, math.rad(b.yaw), 0), Enum.Material.Metal, Color3.fromRGB(70, 72, 74)
+				w:SetAttribute("Surface", true)
+				w:SetAttribute("Solid", true)
+				w.Parent = c
+			end
 			for _, p in ipairs(c:GetDescendants()) do
-				if p:IsA("BasePart") then
+				if p:IsA("BasePart") and not p:GetAttribute("Solid") then
 					local s = d.meshes[p.Name]
 					if not s then
 						if p.Name ~= "Cube" and i == 1 then bad[#bad + 1] = d.name .. " unknown mesh " .. p.Name end
@@ -70,12 +93,17 @@ for _, d in ipairs(LIST) do
 					else
 						if i == 1 and (p.Size - s.size).Magnitude > 0.1 and (p.Size - Vector3.new(s.size.Z, s.size.Y, s.size.X)).Magnitude > 0.1 then bad[#bad + 1] = string.format("%s.%s size %.2f %.2f %.2f wanted %.2f %.2f %.2f", d.name, p.Name, p.Size.X, p.Size.Y, p.Size.Z, s.size.X, s.size.Y, s.size.Z) end
 						if not p:GetAttribute("Skinned") then skin(p, s) p:SetAttribute("Skinned", true) end
-						p.CFrame = d.inst and at * CFrame.new(s.off or Vector3.zero) or s.cf or at
+						if KIND == "things" then
+							p.Size = s.size * scale
+							p.CastShadow = d.shadow == true
+							if p.Name == "RedN" or p.Name == "RedFaceN" then p:SetAttribute("Letter", "N") end
+						end
+						p.CFrame = d.inst and at * CFrame.new((s.off or Vector3.zero) * scale) or s.cf or at
 						count += 1
 					end
 				end
 			end
-			c.Parent = folder
+			c.Parent = lampModel or folder
 		end
 		if d.dark then
 			local b = Instance.new("Part")
