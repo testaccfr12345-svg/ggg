@@ -45,7 +45,7 @@ Guns.USP_Compact = {
 	Spread = { Hip = 1.5, Aim = 0.2, Move = 0.6, Air = 2.5, PerShot = 0.8, Max = 4.5, Recover = 9 },
 	Kick = {
 		Pitch = 1.3, Yaw = 0.45, AimScale = 0.7,
-		Back = 0.11, Rise = 7.5, Twist = 1.8, Roll = 2.2,
+		Back = 0.16, Rise = 10.5, Twist = 2.6, Roll = 3.4,
 		Stiff = 190, Damp = 17, ViewStiff = 150, ViewDamp = 22,
 	},
 	SlideTime = { Back = 0.025, Forward = 0.055 },
@@ -86,7 +86,7 @@ Guns.USP_Compact = {
 		Join = 0.26, JoinWait = 0.05, -- left hand: how long it needs to the grip, how long it waits
 		GunHz = 4.8, KnockHz = 6.4, Seat = 1, Slam = 1, Head = 1,
 		-- shape of the kick (the strength is Kick above): share and speed of the wrists and of the arms, how far the hands rise, camera shiver
-		Kick = { wrist = 0.47, wristHz = 5.85, wristZ = 0.37, arms = 0.57, armHz = 3.06, armZ = 0.77, lift = 0.012, shiver = V(0.16, 0, 0.20) }, -- like slow motion of a real .45 USP: up in 0.045 s, almost down at 0.13 s, then it lingers and settles
+		Kick = { wrist = 0.53, wristHz = 6.3, wristZ = 0.36, arms = 0.52, armHz = 3.0, armZ = 0.74, lift = 0.020, shiver = V(0.30, 0, 0.35) }, -- like slow motion of a real .45 USP: up in 0.045 s, almost down at 0.13 s, then it lingers and settles
 	},
 	Groups = { Slide = "Slide", Magazine = "Mag" },
 	Anims = {
@@ -114,7 +114,7 @@ Guns.DesertEagle = {
 	Spread = { Hip = 1.8, Aim = 0.25, Move = 0.8, Air = 3, PerShot = 1.6, Max = 6, Recover = 6 },
 	Kick = {
 		Pitch = 2.8, Yaw = 0.7, AimScale = 0.7,
-		Back = 0.2, Rise = 13, Twist = 3, Roll = 3.6,
+		Back = 0.32, Rise = 20, Twist = 4.5, Roll = 6,
 		Stiff = 150, Damp = 14, ViewStiff = 110, ViewDamp = 17,
 	},
 	SlideTime = { Back = 0.032, Forward = 0.070 },
@@ -155,7 +155,7 @@ Guns.DesertEagle = {
 		Join = 0.28, JoinWait = 0.06,
 		GunHz = 4.2, KnockHz = 5.4, Seat = 1.2, Slam = 1.6, Head = 1.25,
 		-- fitted to slow motion of a real .50: up in 0.045 s, half way down at 0.1 s, held until 0.17 s, home at 0.3 s, small dip
-		Kick = { wrist = 0.49, wristHz = 6.27, wristZ = 0.35, arms = 0.70, armHz = 2.02, armZ = 0.66, lift = 0.040, shiver = V(0.42, 0, 0.60) },
+		Kick = { wrist = 0.49, wristHz = 5.6, wristZ = 0.36, arms = 0.70, armHz = 1.75, armZ = 0.64, lift = 0.075, shiver = V(0.90, 0, 1.10) },
 		-- what the weight adds to the reload (time, move / turn): pops up when the old magazine is gone, sags under the new one, drops low at the end
 		AddPos = { { 0.27, V(0, 0, 0) }, { 0.36, V(0, 0.018, -0.004) }, { 0.48, V(0, 0, 0) }, { 0.60, V(0.004, -0.014, 0.004) }, { 0.70, V(0.002, -0.012, 0.003) }, { 0.78, V(-0.004, -0.020, 0) }, { 0.85, V(-0.003, 0.008, 0) }, { 0.95, V(0, 0, 0) }, { 1.09, V(0.003, -0.020, -0.004) }, { 1.20, V(0, -0.004, 0) }, { 1.30, V(0, 0, 0) } },
 		AddRot = { { 0.27, V(0, 0, 0) }, { 0.36, V(3.5, 0, -1.5) }, { 0.48, V(0, 0, 0) }, { 0.70, V(-2, 0, 1) }, { 0.78, V(-3, 0.5, 1.5) }, { 0.85, V(2.5, -1, -4) }, { 0.95, V(0, 0, 0) }, { 1.09, V(-1.5, 0, 1.5) }, { 1.20, V(0, 0, 0) }, { 1.30, V(0, 0, 0) } },

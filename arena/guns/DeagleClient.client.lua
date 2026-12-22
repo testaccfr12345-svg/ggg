@@ -210,7 +210,7 @@ tailSound.SoundId = FX.Tail[1]
 tailSound.Volume = FX.Tail[2]
 tailSound.Parent = SoundService
 
-local S = {
+local S = { known = {},
 	equipped = false, tool = nil, ammo = G.MagSize, reserve = G.Reserve, last = 0, heat = 0,
 	anim = nil, animT = 0, events = {}, reloading = false, slideLock = false, slideAt = -1,
 	vk = Motion.vec(), cam = Motion.vec(), shake = CFrame.new(), vkApplied = nil, bob = 0, bobA = 0, crouch = 0, holsterAt = nil, drawAt = -10,
@@ -341,6 +341,31 @@ local function holsterDone()
 		player:SetAttribute("Holding", nil)
 	end
 end
+-- first draw and looking at the gun
+local clip = Motion.clip()
+local function handBack(t) -- the left hand comes back to the gun
+	if S.away then
+		S.away, S.gripped = nil, false
+		grip:to(1, t)
+	end
+end
+local function dropClip(fast) -- something more important happens: the gun comes back to the hold, the hand to the gun
+	if clip.def then
+		if clip.def.hand then handover:cut() end
+		clip:stop()
+		handBack(0.22)
+		S.rush = fast and os.clock() + 0.25 or 0
+	end
+end
+local function look()
+	if clip.def == Motion.LOOK.short then
+		dropClip()
+	elseif S.equipped and not clip.def and not drawing() and not S.reloading then
+		clip:play(Motion.LOOK.short)
+		S.away = true
+		grip:to(0, 0.30)
+	end
+end
 local function reload()
 	if not S.equipped or drawing() or S.reloading or S.anim or S.ammo >= G.MagSize or S.reserve <= 0 then
 		return
@@ -349,6 +374,7 @@ local function reload()
 	if not empty and math.min(G.MagSize, S.reserve) <= S.ammo - 1 then
 		return
 	end
+	dropClip()
 	S.reloading = true
 	S.chambered = not empty
 	S.vary = V3(wob(1.4), wob(1.6), wob(1.8)) -- nobody holds it the same way twice
@@ -428,6 +454,7 @@ local function trigger()
 	if not canFire() then
 		return
 	end
+	dropClip(true)
 	if S.ammo > 0 then
 		shoot()
 	else
@@ -454,6 +481,7 @@ local function hookHUD()
 			reload()
 		end
 	end)
+	hud:WaitForChild("InspectPressed").Event:Connect(look)
 end
 
 UIS.InputBegan:Connect(function(input, processed)
@@ -464,6 +492,8 @@ UIS.InputBegan:Connect(function(input, processed)
 		trigger()
 	elseif input.KeyCode == Enum.KeyCode.R then
 		reload()
+	elseif input.KeyCode == Enum.KeyCode.F then
+		look()
 	end
 end)
 
@@ -480,8 +510,36 @@ local function level() -- take the rest of the shake off the view, the aim stays
 	S.vk.p, S.vk.v, S.vkApplied = ZERO, ZERO, nil
 	head:reset()
 end
+-- a pistol that was just picked up: the left hand takes the slide from above, pulls it back and lets it fly
+local SLIDE_AT, TRAVEL = V3(-0.21, 0.23, 0.28), V.SlideTravel * SC
+local FIRST = {
+	to = 1.08,
+	hand = Motion.path({ { 0, L_HAND + V3(-0.10, -0.30, 0.10) }, { 0.20, SLIDE_AT + V3(-0.17, -0.10, 0.02) }, { 0.32, SLIDE_AT, "hit" }, { 0.40, SLIDE_AT + V3(0, -0.004, -0.004), "rest" }, { 0.49, SLIDE_AT + V3(0, 0.004, TRAVEL), "hit" }, { 0.54, SLIDE_AT + V3(-0.02, 0.02, TRAVEL + 0.05) }, { 0.70, SLIDE_AT + V3(-0.19, -0.17, 0.06) }, { 0.86, L_HAND, "hit" } }),
+	part = Motion.path({ { 0, 0 }, { 0.40, 0, "rest" }, { 0.49, 1, "hit" }, { 0.525, 1, "rest" }, { 0.565, 0, "hit" } }),
+	pos = Motion.path({ { 0, ZERO }, { 0.30, V3(-0.050, 0.030, 0.050) }, { 0.40, V3(-0.055, 0.035, 0.045) }, { 0.49, V3(-0.050, 0.022, 0.085) }, { 0.60, V3(-0.045, 0.030, 0) }, { 0.86, V3(-0.002, -0.010, 0.004) }, { 1.08, ZERO } }),
+	rot = Motion.path({ { 0, ZERO }, { 0.30, V3(7, 9, 24) }, { 0.40, V3(8, 10, 28) }, { 0.49, V3(4, 9, 31) }, { 0.60, V3(8, 8, 23) }, { 0.86, V3(-1.4, 0, -2.2) }, { 1.08, ZERO } }),
+	head = Motion.path({ { 0, ZERO }, { 0.36, V3(-0.55, -0.2, -0.7) }, { 0.49, V3(-0.30, -0.3, -1.0) }, { 0.62, V3(-0.55, -0.2, -0.7) }, { 0.90, V3(0.15, 0, 0.15) }, { 1.08, ZERO } }),
+	events = {
+		{ 0.32, function()
+			knock:hit(V3(0.003, -0.006, 0.002), deg(-0.8, 0.4, 0.8)) -- the hand closes around the slide
+			head:hit(0.10, 0, 0.08)
+		end },
+		{ 0.49, function()
+			knock:hit(V3(0.002, 0.002, 0.009), deg(1.4, wob(0.3), -0.8 + wob(0.3))) -- back stop
+			head:hit(0.20, 0, -0.18)
+		end },
+		{ 0.525, function()
+			onEvent("SlideHome")
+		end },
+		{ 0.86, function()
+			onEvent("Regrip")
+		end },
+	},
+}
 local function restPose() -- everything back in place while nobody can see it
 	level()
+	clip:stop()
+	S.away = nil
 	S.anim = nil
 	gunP.p, gunP.v, gunR.p, gunR.v, pose.p, pose.v = ZERO, ZERO, ZERO, ZERO, 0, 0
 	kick:reset()
@@ -497,6 +555,12 @@ local function comeUp() -- from below, dressed as the tool that is held now
 	dress()
 	draw:up(S.drawAt)
 	grip:to(1, M.Join, M.JoinWait) -- counts from the moment the gun starts to rise
+	local name = S.tool and S.tool.Name or ""
+	if not S.known[name] and S.ammo > 0 then
+		clip:play(FIRST, S.drawAt + 0.14)
+		S.gripped = true -- the clip has its own touch
+	end
+	S.known[name] = true
 end
 local function equip(on, tool)
 	if on == S.equipped then
@@ -533,6 +597,7 @@ local function equip(on, tool)
 			S.next = nil -- away again before the next one came up: the old one just keeps going down
 		else
 			S.holsterAt = now
+			dropClip()
 			draw:down(now, HOLSTER_T, S.anim and (S.sd and 1.6 or 1.32) or 1)
 			grip:to(0, 0.22)
 		end
@@ -610,9 +675,9 @@ RunService:BindToRenderStep("DeagleView", Enum.RenderPriority.Camera.Value + 1, 
 	S.heat = math.max(0, S.heat - G.Spread.Recover * dt)
 	Motion.spring(S.vk, ZERO, VK_HZ, VK_Z, dt)
 	Motion.spring(S.cam, ZERO, S.holsterAt and 4.5 or 2.4, S.holsterAt and 1 or 0.6, dt)
-	local c = player.Character
-	local hum = c and c:FindFirstChildOfClass("Humanoid")
-	local root = c and c:FindFirstChild("HumanoidRootPart")
+	local ch = player.Character
+	local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+	local root = ch and ch:FindFirstChild("HumanoidRootPart")
 	local now = os.clock()
 	local gone = (not S.equipped and not S.holsterAt) or not hum or not root or hum.Health <= 0 or (S.holsterAt ~= nil and now - S.holsterAt >= HOLSTER_T)
 	if gone or (not S.holsterAt and now < S.drawAt) then
@@ -672,8 +737,15 @@ RunService:BindToRenderStep("DeagleView", Enum.RenderPriority.Camera.Value + 1, 
 			end
 		end
 	end
-	Motion.spring(gunP, gp, M.GunHz, 0.80, dt)
-	Motion.spring(gunR, gr, M.GunHz * 0.92, 0.74, dt)
+	local c, ct = clip:step(now)
+	if c then
+		gp, gr, lean = c.pos:at(ct), c.rot:at(ct), c.head:at(ct)
+		slide = c.part and c.part:at(ct) or slide
+		if c.back and ct > c.back then handBack(M.Join) end
+	end
+	local rush = now < (S.rush or 0) and 1.8 or 1
+	Motion.spring(gunP, gp, M.GunHz * rush, 0.80, dt)
+	Motion.spring(gunR, gr, M.GunHz * 0.92 * rush, 0.74, dt)
 	Motion.spring(pose, pw, M.GunHz, 0.82, dt)
 
 	-- hold > hands: the gun turns in the right hand, the right arm makes room
@@ -755,7 +827,7 @@ RunService:BindToRenderStep("DeagleView", Enum.RenderPriority.Camera.Value + 1, 
 
 	-- left arm: gun > pouch > new magazine > gun
 	local l = math.clamp(left, 0, 1)
-	local handL = gunV * L_HAND
+	local handL = gunV * (c and c.hand and c.hand:at(ct) or L_HAND)
 	if l > 0 then
 		local tm = math.max(t, ra.New)
 		local carry = t >= ra.New and magV or base * CFrame.new(V.MagAxis * (sample(ra.magOut, tm, 0) * SC) + sample(ra.magOff, tm, ZERO) * SC)

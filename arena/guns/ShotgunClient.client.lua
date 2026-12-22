@@ -203,8 +203,24 @@ local function pumping()
 	return os.clock() - S.pumpAt < PUMP_BUSY
 end
 
+local clip = Motion.clip() -- looking at the gun
+local lookP, lookR = Motion.vec(), Motion.vec()
+local function dropClip(fast) -- something more important happens: the gun comes back to the hold
+	if clip.def then
+		clip:stop()
+		S.rush = fast and os.clock() + 0.25 or 0
+	end
+end
+local function look()
+	if clip.def then
+		dropClip()
+	elseif S.equipped and not drawing() and not S.reloading and not S.firing and not pumping() then
+		clip:play(Motion.LOOK.long)
+	end
+end
 local function reload()
 	if S.reloading or S.ammo >= CFG.Mag or S.reserve <= 0 or not S.equipped or drawing() or pumping() then return end
+	dropClip()
 	S.reloading = true
 	S.rl = { stage = "in", t0 = os.clock(), rack = S.ammo <= 0, stop = false, n = 0, ev = {}, pace = 1, side = ZERO }
 	elbow:to(1, 0.34, 0.02)
@@ -229,6 +245,7 @@ local function hookHUD()
 	hud:WaitForChild("ReloadPressed").Event:Connect(function()
 		if S.equipped then reload() end
 	end)
+	hud:WaitForChild("InspectPressed").Event:Connect(look)
 end
 
 local params = RaycastParams.new()
@@ -284,9 +301,10 @@ local function shoot()
 	end)
 	fx:shot()
 	local side = math.random() < 0.5 and -1 or 1
-	kick:hit(V3(wob(0.0032), -0.0015, 0.0896), V3(0.0880, wob(0.018), 0), V3(0, 0.0040, 0.1168), V3(0.1146, wob(0.010), side * 0.016 + wob(0.014))) -- same peaks as the tuned recoil
-	head:shot(0.45, 0, side * 0.55)
-	head:hit(0, 0, side * 0.9)
+	-- a shove through the whole body: gun back, muzzle up, shoulders roll to one side, the head goes with it
+	kick:hit(V3(wob(0.004), -0.002, 0.125), V3(0.120, wob(0.020), side * 0.012), V3(side * 0.012, 0.010, 0.175), V3(0.172, side * -0.012 + wob(0.012), side * 0.050 + wob(0.014)))
+	head:shot(0.90, 0, side * 0.90)
+	head:hit(1.00, 0, side * 1.60)
 	S.cam.v += Vector3.new(math.rad(48), math.rad(wob(11)), 0)
 	S.vk.v += Vector3.new(36, (math.random() - 0.5) * 12, 0)
 	camera.CFrame *= CFrame.Angles(math.rad(0.9), math.rad((math.random() - 0.5) * 0.4), 0)
@@ -302,6 +320,7 @@ UserInputService.InputBegan:Connect(function(i, gp)
 		end
 	end
 	if i.KeyCode == Enum.KeyCode.R then reload() end
+	if i.KeyCode == Enum.KeyCode.F then look() end
 end)
 UserInputService.InputEnded:Connect(function(i)
 	if i.UserInputType == Enum.UserInputType.MouseButton1 then S.firing = false end
@@ -548,6 +567,7 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	end
 	if (S.firing or S.tap or S.queued) and ready and S.ammo > 0 then
 		S.queued = false
+		dropClip(true)
 		shoot()
 	elseif (S.firing or S.tap) and ready and S.ammo <= 0 then
 		if S.tap then dryClick() knock:hit(V3(0, -0.003, 0.003), deg(-0.5, wob(0.2), 0.5)) end
@@ -591,7 +611,12 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	Motion.spring(pressP, PRESS_P * press + MEET_P * meet, 4.6, 0.50, dt)
 	Motion.spring(pressR, PRESS_R * press + MEET_R * meet + side, 4.2, 0.50, dt)
 
-	-- the gun: hold > pump > loading pose > draw > body > recoil and knocks
+	local c, ct = clip:step(now)
+	local rush = now < (S.rush or 0) and 1.8 or 1
+	Motion.spring(lookP, c and c.pos:at(ct) or ZERO, 4.8 * rush, 0.8, dt)
+	Motion.spring(lookR, c and c.rot:at(ct) or ZERO, 4.4 * rush, 0.74, dt)
+
+	-- the gun: hold > pump > loading pose > look > draw > body > recoil and knocks
 	local cam = TUNE.viewCF or camera.CFrame
 	local quiet = TUNE.freeze ~= nil or TUNE.viewCF ~= nil
 	local up = grip:step(dt)
@@ -603,7 +628,8 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	local L = TUNE.rot
 	local ref = Motion.around(PIVOT, TUNE.hpos, deg(TUNE.hrot.X, TUNE.hrot.Y, TUNE.hrot.Z)) * CFrame.new(TUNE.move * loadP.p + P + pressP.p) * GUN_REST
 		* LOAD_PIV * CFrame.Angles(math.rad(L.X * loadR.p), math.rad(L.Y * loadR.p), math.rad(L.Z * loadZ.p)) * Motion.euler((R + pressR.p) * math.rad(1)) * LOAD_PIV:Inverse()
-	local base = Motion.around(PIVOT, dp, dr) * ref
+	local far = Motion.smooth(lookP.p.Z / -0.5) -- looking at the gun: this one sits right next to the eye, so it has to go further out
+	local base = Motion.around(PIVOT, dp, dr) * Motion.around(PIVOT, lookP.p + V3(0.02, -0.36, -0.36) * far, lookR.p * math.rad(1)) * ref
 	local kp, kr = kick:step(dt)
 	local np, nr = knock:step(dt)
 	local gun = Motion.around(PIVOT, lp + bob, lr) * base * GUN_C0_INV * Motion.around(PIVOT, kp + np, kr + nr) * GUN_C0
@@ -658,7 +684,9 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	local rTune = CFrame.new(TUNE.rpos) * CFrame.Angles(math.rad(TUNE.rrot.X), math.rad(TUNE.rrot.Y), math.rad(TUNE.rrot.Z))
 	local rGun = RIGHT_C0 * RSHIFT * rTune
 	local rRef = Motion.around(PIVOT, dp, dr) * ref * rGun
-	rArm.CFrame = cam * Motion.arm(rRef, R_HALF, rRef * V3(0, -R_HALF * 1.4, 0), lp * 0.35, gun * (rGun * V3(0, R_HALF, 0)))
+	local rHand, rElbow = gun * (rGun * V3(0, R_HALF, 0)), rRef * V3(0, -R_HALF * 1.4, 0)
+	local low = (rHand + V3(0.30, -1.35, 0.70) - rElbow) * far -- the elbow hangs below the hand
+	rArm.CFrame = cam * Motion.arm(rRef, R_HALF, rElbow, lp * 0.35 + low, rHand)
 
 	local gunW = cam * gun
 	local shellP, headP = pieces.Shell, pieces.ShellHead
@@ -691,7 +719,9 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	S.vkApplied = vkNow
 	-- the head: rolls into the loading pose with the gun, looks down at the pouch between the shells, nods with every push and pump stroke
 	local lean = pumpT > 0 and PUMP.head:at(pumpT) or ZERO
-	if S.load == 1 then
+	if c then
+		lean = c.head:at(ct)
+	elseif S.load == 1 then
 		lean = V3(0.15, 0, -1.25) + V3(-0.40, 0, 0.45) * (1 - math.clamp(meet + press, 0, 1)) + V3(-0.20, 0, 0.05) * meet + V3(0.40, 0, -0.20) * press
 	end
 	local shake = S.cam.p + head:step(lean, dt, S.holsterAt)
@@ -710,6 +740,7 @@ local function restPose() -- everything back in place while nobody can see it
 	end
 	pressP.p, pressP.v, pressR.p, pressR.v = ZERO, ZERO, ZERO, ZERO
 	strokeP.p, strokeP.v, strokeR.p, strokeR.v = ZERO, ZERO, ZERO, ZERO
+	lookP.p, lookP.v, lookR.p, lookR.v = ZERO, ZERO, ZERO, ZERO
 	wrist.p, wrist.v = 0, 0
 	kick:reset()
 	knock:reset()
@@ -737,11 +768,14 @@ local function equip(on)
 		end
 		S.holsterAt = nil
 		S.gripped = false
+		if not S.known and S.ammo > 0 then S.needRack = true end -- just picked up: it gets pumped once
+		S.known = true
 		draw:up(S.drawAt)
 		grip:to(1, 0.30, 0.06) -- counts from the moment the gun starts to rise
 		vm.Parent = camera
 	else
 		S.holsterAt = now
+		dropClip()
 		player:SetAttribute("GunHolsterUntil", now + HOLSTER_T)
 		draw:down(now, HOLSTER_T, S.reloading and 1.25 or 1)
 		grip:to(0, 0.22)

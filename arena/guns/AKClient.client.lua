@@ -266,10 +266,26 @@ local function drawing()
 end
 -- the body behind the gun: breathing, lag, inertia / recoil / knocks from hands and magazines
 local life = Motion.life({ seed = 3 })
-local kick = Motion.kick({ posHz = 6.0, posZ = 0.70, rotHz = 3.1, rotZ = 0.50, armHz = 2.8, armZ = 0.70 }) -- the push lands after 2 frames, the muzzle is up after 4, both sink back at their own pace
+local kick = Motion.kick({ posHz = 5.2, posZ = 0.75, rotHz = 5.6, rotZ = 0.30, armHz = 2.7, armZ = 0.68 }) -- the push lands after 2 frames, the muzzle is up after 4, both sink back at their own pace
 local knock = Motion.kick({ posHz = 6.0, posZ = 0.42, rotHz = 5.4, rotZ = 0.42 })
 local head = Motion.head() -- the camera leans with the work and feels the knocks
 local gunP, gunR = Motion.vec(), Motion.vec()
+local clip = Motion.clip() -- first draw, looking at the gun
+local handover, magover = Motion.blend(3.6), Motion.blend(4.5)
+local function dropClip(fast) -- something more important happens: the gun comes back to the hold, the hand to the gun
+	if clip.def then
+		if clip.def.hand then handover:cut() end
+		clip:stop()
+		S.rush = fast and os.clock() + 0.25 or 0
+	end
+end
+local function look()
+	if clip.def == Motion.LOOK.long then
+		dropClip()
+	elseif S.equipped and not clip.def and not drawing() and not S.reloading and not S.firing then
+		clip:play(Motion.LOOK.long)
+	end
+end
 local function wob(a) -- small random turn in degrees, so no two are the same
 	return (math.random() - 0.5) * 2 * a
 end
@@ -284,6 +300,7 @@ end
 local function reload()
 	if S.reloading or S.ammo >= CFG.Mag or S.reserve <= 0 or not S.equipped or drawing() then return end
 	if S.ammo > 0 and math.min(CFG.Mag, S.reserve) <= S.ammo - 1 then return end
+	dropClip()
 	S.chambered = S.ammo > 0
 	S.empty = S.ammo <= 0
 	S.poseEmpty, S.poseT, S.reloadT = S.empty, nil, 0
@@ -308,6 +325,7 @@ local function hookHUD()
 	hud:WaitForChild("ReloadPressed").Event:Connect(function()
 		if S.equipped then reload() end
 	end)
+	hud:WaitForChild("InspectPressed").Event:Connect(look)
 end
 
 local params = RaycastParams.new()
@@ -355,8 +373,11 @@ local function shoot()
 	local first = S.burst == 0 and 1.25 or 1
 	S.drift = math.clamp(S.drift + (math.random() - 0.45) * 0.5, -1, 1)
 	S.boltAt = os.clock()
-	kick:hit(V3(wob(0.0018), 0.0071, 0.0850), V3(0.083, S.drift * 0.019 + wob(0.0072), wob(0.0153)), V3(wob(0.0008), 0.0030, 0.0230)) -- same peaks as the tuned recoil
-	head:shot(0, 0, wob(0.24))
+	-- the stock slams into the shoulder; the muzzle jumps a little, pulls to the right and never lands on the same spot twice
+	local size = (S.burst == 0 and 1.2 or 1) * (0.82 + 0.36 * math.random())
+	local side = math.clamp(S.drift * 0.5 + (math.random() - 0.42) * 1.1, -1, 1)
+	kick:hit(V3(wob(0.002), 0.004, 0.102 * size), V3(0.046 * size, -0.020 * side, 0), V3(-0.008 * side, 0.010, 0.042 * size), V3(0.044 * size, -0.024 * side, -0.044 * side))
+	head:shot(0.30 * size, 0.10 * side, -0.34 * side)
 	S.cam.v += Vector3.new(math.rad(24.5 * (S.burst == 0 and 1.11 or 1)), math.rad(wob(6.7)), 0)
 	S.vk.v += Vector3.new(18 * first, S.drift * 6.75 + (math.random() - 0.5) * 5.4, 0)
 	camera.CFrame *= CFrame.Angles(math.rad(0.26 + S.burst * 0.0135), math.rad(S.drift * 0.15 + (math.random() - 0.5) * 0.13), 0)
@@ -367,6 +388,7 @@ UserInputService.InputBegan:Connect(function(i, gp)
 	if not S.equipped then return end
 	if i.UserInputType == Enum.UserInputType.MouseButton1 and not gp then S.firing, S.tap = true, true end
 	if i.KeyCode == Enum.KeyCode.R and not gp then reload() end
+	if i.KeyCode == Enum.KeyCode.F and not gp then look() end
 end)
 UserInputService.InputEnded:Connect(function(i)
 	if i.UserInputType == Enum.UserInputType.MouseButton1 then S.firing = false end
@@ -410,6 +432,20 @@ local function offAt(track, t, len) -- TEMP tuner keys: smooth between keys, zer
 end
 TUNE.offAt = offAt
 _G.AKTune = TUNE
+local BOLT_EV = { -- what is heard and felt when the bolt is pulled
+	{ BOLT_AT + BOLT.pull, function()
+		sfx(SFX.BoltPull, nil, 0.8, 0.97 + math.random() * 0.06)
+		head:hit(0.25, 0, -0.25)
+	end },
+	{ BOLT_AT + BOLT.release, function()
+		sfx(SFX.BoltRelease, nil, 0.85, 0.97 + math.random() * 0.06)
+	end },
+	{ BOLT_AT + BOLT.slam, function()
+		knock:hit(V3(0.002, -0.005, -0.024), deg(-1.4, wob(0.4), -1.7 + wob(0.5))) -- the carrier slams shut and throws the gun forward
+		head:hit(-0.38, 0, 0.22)
+		head:shot(-0.18, 0, 0.55)
+	end },
+}
 local function reloadEvents(t)
 	local function once(key, at)
 		if t >= at and not S.played[key] then
@@ -452,20 +488,10 @@ local function reloadEvents(t)
 		knock:hit(V3(0.002, 0.006, 0.002), deg(0.6, 0, 0.6)) -- palm lands on the handguard
 		head:hit(0.12, 0, 0.08)
 	end
-	if not S.empty then
-		return
-	end
-	if once("bp", BOLT_AT + BOLT.pull) then
-		sfx(SFX.BoltPull, nil, 0.8, 0.97 + math.random() * 0.06)
-		head:hit(0.25, 0, -0.25)
-	end
-	if once("br", BOLT_AT + BOLT.release) then
-		sfx(SFX.BoltRelease, nil, 0.85, 0.97 + math.random() * 0.06)
-	end
-	if once("bs", BOLT_AT + BOLT.slam) then
-		knock:hit(V3(0.002, -0.005, -0.024), deg(-1.4, wob(0.4), -1.7 + wob(0.5))) -- the carrier slams shut and throws the gun forward
-		head:hit(-0.38, 0, 0.22)
-		head:shot(-0.18, 0, 0.55)
+	if S.empty then
+		for i, e in ipairs(BOLT_EV) do
+			if once(i, e[1]) then e[2]() end
+		end
 	end
 end
 
@@ -495,6 +521,8 @@ do
 	PATH.touch2 = Motion.path({ { 1.86, 1 }, { 1.98, 0.4 }, { 2.14, 0.8 }, { B + 0.31, 1, "rest" }, { B + 0.48, 1, "rest" }, { B + 0.68, 0.4 }, { B + 0.88, 1, "rest" } })
 	PATH.help2 = Motion.path({ { 1.86, 0.5 }, { 1.96, 0, "rest" }, { B + 0.31, 0.1 }, { B + 0.40, 0.35 }, { B + 0.50, 0, "rest" }, { B + 0.72, 0.1 }, { B + 0.89, 1, "rest" } })
 end
+-- a gun that was just picked up: the hand comes from below straight to the bolt and pulls it
+local FIRST = { from = 1.94, to = BOLT_AT + BOLT.T, pos = PATH.gunP2, rot = PATH.gunR2, head = PATH.head2, hand = PATH.bolt, part = PATH.carrier, touch = PATH.touch2, help = PATH.help2, elbow = PATH.elbow, events = BOLT_EV }
 local function magPose(t)
 	return CFrame.new(MC0.Position + PATH.magP:at(t)) * MC0.Rotation * CFrame.Angles(math.rad(PATH.magR:at(t)), 0, 0)
 end
@@ -521,7 +549,6 @@ local function setBolt(b) -- 0 = closed, 1 = all the way back
 		boltWeld.C0 = BOLT_C0 * CFrame.new(0, 0, b * BOLT_BACK)
 	end
 end
-local handover, magover = Motion.blend(3.6), Motion.blend(4.5)
 local grip = Motion.glide(0) -- left hand: 0 = below the picture, 1 = on the gun
 
 local function level() -- take the rest of the shake off the view, the aim stays where the player left it
@@ -561,6 +588,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	if not TUNE.viewCF then camera.CFrame = camera.CFrame * S.shake:Inverse() end
 	S.bloom = math.max(0, S.bloom - CFG.SpreadRecover * dt)
 	if (S.firing or S.tap) and S.equipped and not drawing() and not S.reloading and S.ammo > 0 and now - S.lastShot >= 60 / CFG.RPM then
+		dropClip(true)
 		shoot()
 	elseif S.firing and S.ammo <= 0 and not S.reloading and now - S.lastShot > 0.2 then
 		if S.tap and S.equipped and not drawing() then dryClick() knock:hit(V3(0, -0.003, 0.003), deg(-0.5, wob(0.2), 0.5)) end
@@ -617,8 +645,16 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 		end
 		mag = mag and mag + offAt(K.mag, t, L)
 	end
-	Motion.spring(gunP, gp, 4.8, 0.8, dt)
-	Motion.spring(gunR, gr, 4.4, 0.74, dt)
+	local c, ct = clip:step(now)
+	if c then
+		gp, gr, lean = c.pos:at(ct), c.rot:at(ct), c.head:at(ct)
+		if c.hand then
+			hand, bolt, touch, help, elbow = c.hand:at(ct), c.part:at(ct), c.touch:at(ct), c.help:at(ct), c.elbow:at(ct)
+		end
+	end
+	local rush = now < (S.rush or 0) and 1.8 or 1
+	Motion.spring(gunP, gp, 4.8 * rush, 0.8, dt)
+	Motion.spring(gunR, gr, 4.4 * rush, 0.74, dt)
 
 	-- the gun: hold > hands > draw > body > recoil and knocks
 	local cam = TUNE.viewCF or camera.CFrame
@@ -702,9 +738,14 @@ local function equip(on)
 		S.grabbed = false
 		draw:up(S.drawAt)
 		grip:to(1, 0.30, 0.06) -- counts from the moment the gun starts to rise
+		if not S.known and S.ammo > 0 then
+			clip:play(FIRST, S.drawAt + 0.16)
+		end
+		S.known = true
 		vm.Parent = camera
 	else
 		S.holsterAt = now
+		dropClip()
 		player:SetAttribute("GunHolsterUntil", now + HOLSTER_T)
 		draw:down(now, HOLSTER_T, S.reloading and 1.12 or 1)
 		grip:to(0, 0.22)

@@ -203,7 +203,7 @@ local LC0_INV = motors.LeftArm.C0:Inverse()
 
 -- the body behind the gun. One hand only: it wanders more than the two-handed guns
 local life = Motion.life({ seed = 9, breathY = 0.0065, breathRot = V3(0.0055, 0.0012, 0.0030), drift = V3(0.0055, 0.0048, 0.0045), driftRot = V3(0.0085, 0.0095, 0.0085), lagHz = 1.9, lagZ = 0.66, inertia = 0.0030 })
-local kick = Motion.kick({ posHz = 3.9, posZ = 0.74, rotHz = 3.45, rotZ = 0.74 })
+local kick = Motion.kick({ posHz = 8.5, posZ = 0.42, rotHz = 8.0, rotZ = 0.40, armHz = 2.4, armZ = 0.80 })
 local knock = Motion.kick({ posHz = 5.8, posZ = 0.42, rotHz = 5.2, rotZ = 0.40 })
 local gunP, gunR, drop = Motion.vec(), Motion.vec(), Motion.num()
 local magMove, magTurn = Motion.vec(), Motion.vec() -- tuner offsets of the magazine
@@ -352,9 +352,40 @@ local function holsterDone()
 		player:SetAttribute("Holding", nil)
 	end
 end
+local clip = Motion.clip() -- first draw, looking at the gun
+local function dropClip(fast) -- something more important happens: the gun comes back to the hold, the left hand goes down
+	if clip.def then
+		if clip.def.hand then handover:cut() end
+		clip:stop()
+		S.rush = fast and os.clock() + 0.25 or 0
+	end
+end
+local function look()
+	if clip.def == Motion.LOOK.short then
+		dropClip()
+	elseif S.equipped and not clip.def and not drawing() and not S.reloading and not S.firing then
+		clip:play(Motion.LOOK.short)
+	end
+end
+-- a gun that was just picked up: the left palm comes up and drives the magazine home once more
+local FIRST = {
+	to = 0.98,
+	hand = Motion.path({ { 0, PARK }, { 0.18, Vector3.new(-0.050, -0.640, 0.100) }, { 0.34, Vector3.new(0.024, -0.480, 0.030) }, { 0.42, GRAB, "hit" }, { 0.50, GRAB + Vector3.new(0, -0.010, 0.001), "rest" }, { 0.62, Vector3.new(-0.004, -0.480, 0.032) }, { 0.98, PARK } }),
+	help = Motion.path({ { 0, 0 }, { 0.32, 0.85 }, { 0.52, 0.85 }, { 0.90, 0 }, { 0.98, 0 } }),
+	pos = Motion.path({ { 0, ZERO }, { 0.32, Vector3.new(-0.05, 0.05, 0.02) }, { 0.44, Vector3.new(-0.05, 0.062, 0.02) }, { 0.60, Vector3.new(-0.04, 0.045, 0.015) }, { 0.86, Vector3.new(0.002, -0.010, 0.004) }, { 0.98, ZERO } }),
+	rot = Motion.path({ { 0, ZERO }, { 0.32, Vector3.new(7, -8, -16) }, { 0.44, Vector3.new(9, -9, -18) }, { 0.60, Vector3.new(6, -6, -12) }, { 0.86, Vector3.new(-1.4, 0.4, 1.2) }, { 0.98, ZERO } }),
+	head = Motion.path({ { 0, ZERO }, { 0.36, Vector3.new(-0.5, 0, 0.6) }, { 0.60, Vector3.new(-0.3, 0, 0.3) }, { 0.90, ZERO }, { 0.98, ZERO } }),
+	events = { { 0.41, function()
+		play("MagIn", 1.10)
+	end }, { 0.42, function()
+		knock:hit(Vector3.new(-0.004, 0.017, 0.004), deg(2.0 + wob(0.3), wob(0.5), -0.9 + wob(0.5)))
+		head:hit(0.42, 0, -0.26)
+	end } },
+}
 local function reload()
 	if S.reloading or S.ammo >= CFG.Mag or S.reserve <= 0 or not S.equipped or drawing() then return end
 	if S.ammo > 0 and math.min(CFG.Mag, S.reserve) <= S.ammo - 1 then return end
+	dropClip()
 	S.chambered = S.ammo > 0
 	S.empty = S.ammo <= 0
 	S.reloading = true
@@ -379,6 +410,7 @@ local function hookHUD()
 	hud:WaitForChild("ReloadPressed").Event:Connect(function()
 		if S.equipped then reload() end
 	end)
+	hud:WaitForChild("InspectPressed").Event:Connect(look)
 end
 
 local params = RaycastParams.new()
@@ -426,8 +458,10 @@ local function shoot()
 	S.lastBurst = os.clock()
 	local first = S.burst == 0 and 1.3 or 1
 	S.drift = math.clamp(S.drift + (math.random() - 0.45) * 0.7, -1, 1)
-	local hard = S.burst == 0 and 1.06 or 0.97 -- same peaks as before
-	kick:hit(V3(wob(0.003), 0.0010, 0.066 * hard), V3(0.0655 * hard, S.drift * 0.0255 + wob(0.0136), wob(0.0238)))
+	-- a rattle in one hand: every shot has another size and another direction, the muzzle climbs about 5 degrees and stays there
+	local size = (S.burst == 0 and 1.25 or 1) * (0.65 + 0.70 * math.random())
+	kick:hit(V3(wob(0.004), wob(0.003), 0.050 * size), V3(0.030 * size, wob(0.020), wob(0.030)), V3(0, 0.003, 0.028 * size), V3(0.030 * size, S.drift * 0.014, S.drift * -0.016))
+	head:shot(0.10 * size, wob(0.10), wob(0.24))
 	S.cam.v += Vector3.new(math.rad(14.8 * (S.burst == 0 and 1.08 or 1)), math.rad(wob(8.1)), 0)
 	S.vk.v += Vector3.new(11 * first, S.drift * 6 + (math.random() - 0.5) * 6.5, 0)
 	camera.CFrame *= CFrame.Angles(math.rad(0.17 + S.burst * 0.012), math.rad(S.drift * 0.14 + (math.random() - 0.5) * 0.16), 0)
@@ -438,6 +472,7 @@ UserInputService.InputBegan:Connect(function(i, gp)
 	if not S.equipped then return end
 	if i.UserInputType == Enum.UserInputType.MouseButton1 and not gp then S.firing, S.tap = true, true end
 	if i.KeyCode == Enum.KeyCode.R and not gp then reload() end
+	if i.KeyCode == Enum.KeyCode.F and not gp then look() end
 end)
 UserInputService.InputEnded:Connect(function(i)
 	if i.UserInputType == Enum.UserInputType.MouseButton1 then S.firing = false end
@@ -615,6 +650,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	local gap = 60 / CFG.RPM
 	if (S.firing or S.tap) and S.equipped and not drawing() and not S.reloading and S.ammo > 0 and now >= (S.nextShot or 0) then
 		S.nextShot = (now - (S.nextShot or 0) < gap) and S.nextShot + gap or now + gap
+		dropClip(true)
 		shoot()
 	elseif S.firing and S.ammo <= 0 and not S.reloading and now - S.lastShot > 0.2 then
 		if S.tap and S.equipped and not drawing() then dryClick() knock:hit(V3(0, -0.003, 0.003), deg(-0.5, wob(0.2), 0.5)) end
@@ -670,8 +706,16 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 		handG = path(HAND_T, t)
 		away, lean = weightAt(POSE_W, t), Motion.at(HEAD_K, t)
 	end
-	Motion.spring(gunP, gp, 4.6, 0.80, dt)
-	Motion.spring(gunR, gr, 4.2, 0.74, dt)
+	local c, ct = clip:step(now)
+	if c then
+		gp, gr, lean = c.pos:at(ct), c.rot:at(ct), c.head:at(ct)
+		if c.hand then
+			handG, away, t = c.hand:at(ct), c.help:at(ct), RL.done -- the magazine stays where it is
+		end
+	end
+	local rush = now < (S.rush or 0) and 1.8 or 1
+	Motion.spring(gunP, gp, 4.6 * rush, 0.80, dt)
+	Motion.spring(gunR, gr, 4.2 * rush, 0.74, dt)
 	Motion.spring(drop, away, 4.4, 0.85, dt)
 
 	-- the gun: hold > hands > draw > body > recoil and knocks
@@ -772,9 +816,14 @@ local function equip(on)
 		end
 		S.holsterAt = nil
 		draw:up(S.drawAt)
+		if not S.known and S.ammo > 0 then
+			clip:play(FIRST, S.drawAt + 0.14)
+		end
+		S.known = true
 		vm.Parent = camera
 	else
 		S.holsterAt = now
+		dropClip()
 		player:SetAttribute("GunHolsterUntil", now + HOLSTER_T)
 		draw:down(now, HOLSTER_T, S.reloading and 1.3 or 1)
 		S.poseT = S.reloading and S.reloadT or nil
