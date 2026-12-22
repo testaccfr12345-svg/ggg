@@ -508,3 +508,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 The Hit: soldier kneel fixed by hand (was a flat split), installed and saved.
 - 2026-12-22 Horizon legendary: first real cut "nice", remove the sparks at the start. The Hit soldier: chest never turned against the legs (being fixed by hand).
 - 2026-12-22 The Hit: soldier chest straight, installed and saved. Next: choke from behind + knife (user asked).
+- 2026-12-22 The Hit: new mission 1 map approved, whole map being built while he is afk, NPCs off for now.
