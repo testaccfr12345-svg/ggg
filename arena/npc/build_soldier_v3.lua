@@ -3,6 +3,7 @@ HOLD = HOLD or "blade"; BLADE = BLADE or -12; if LT == false then LT = nil else 
 -- Builds the Soldier (cartel gunman): R6 body (from the Rookie rig), 3D clothes made in Blender (soldier_v3_blender.py),
 -- Roblox hair "Short and Sleek - Black", face "Serious Scarred Ninja", AKM in his hands.
 -- Result: ServerStorage.Enemies.Soldier + a preview copy in workspace.SoldierPreview.
+-- AFTER this one always run arena/enemies/pose/apply_hold.lua: it gives him the real hold (numbers from SoldierAnim) and the smaller gun.
 local IS = game:GetService("InsertService")
 local SS = game:GetService("ServerStorage")
 local RS = game:GetService("ReplicatedStorage")

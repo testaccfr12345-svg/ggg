@@ -7,21 +7,22 @@ local Debris = game:GetService("Debris")
 
 local CF = CFrame.new
 local POSE = {
-	idle = {
-		rs = CF(0.6152, -0.1171, -0.4470, 0.5720, 0.7578, -0.3140, -0.8202, 0.5285, -0.2190, 0.0000, 0.3828, 0.9238),
-		ls = CF(-1.5210, -1.4089, -0.9231, 0.9999, 0.0099, -0.0048, -0.0110, 0.9002, -0.4353, 0.0000, 0.4353, 0.9003),
-		neck = CF(0, 1.5, 0, 0.9781, 0, 0.2079, -0.0217, 0.9945, 0.1022, -0.2068, -0.1045, 0.9728),
-		root = CF(0, 0, 0, 0.9781, 0, -0.2079, 0, 1, 0, 0.2079, 0, 0.9781),
-		gun = CF(0, -1, 0, 0.2085, -0.9131, -0.3505, -0.0803, -0.3732, 0.9243, -0.9747, -0.1645, -0.1511),
+	idle = { -- low ready: stock at the chest, both hands on the gun, muzzle down to his left
+		rs = CF(0.7905, -0.0155, -0.5274, 0.6919, 0.722, 0, -0.5318, 0.5096, -0.6764, -0.4884, 0.4679, 0.7366),
+		ls = CF(-1.352, -0.3623, -0.6821, 0.9986, -0.0531, 0, 0.0449, 0.844, -0.5345, 0.0284, 0.5338, 0.8452),
+		neck = CF(0, 1.5, 0, 0.8988, 0, 0.4384, -0.0306, 0.9976, 0.0627, -0.4373, -0.0698, 0.8966),
+		root = CF(0, 0, 0, 0.8988, 0, -0.4384, 0, 1, 0, 0.4384, 0, 0.8988),
+		gun = CF(-0.3012, -0.9393, -0.2729, 0.7275, -0.685, 0.038, -0.1338, -0.0873, 0.9872, -0.6729, -0.7233, -0.1552),
 	},
-	aim = {
-		rs = CF(0.3325, 0.5000, -0.6609, 0.0000, 0.8702, 0.4926, 1.0000, 0.0000, 0.0000, 0.0000, 0.4926, -0.8702),
-		ls = CF(-2.1171, 0.5023, -1.0398, 0.0038, 0.5104, 0.8599, 1.0000, -0.0019, -0.0032, 0.0000, 0.8600, -0.5104),
-		neck = CF(0, 1.5, 0, 0.3420, 0, 0.9397, -0.0982, 0.9945, 0.0358, -0.9345, -0.1045, 0.3401),
-		root = CF(0, 0, 0, 0.3420, 0, -0.9397, 0, 1, 0, 0.9397, 0, 0.3420),
-		gun = CF(0.2, -1, 0, 0, 1, 0, -0.1653, 0, 0.9862, 0.9862, 0, 0.1653),
+	aim = { -- stock in the shoulder, cheek on it, left shoulder forward
+		rs = CF(0.5269, 0.4976, -0.8646, 0.6429, 0.766, 0, 0.0238, -0.02, -0.9995, -0.7656, 0.6425, -0.0311),
+		ls = CF(-1.2312, 0.3599, -1.3326, 0.9999, 0.0126, 0, 0.0016, -0.1236, -0.9923, -0.0125, 0.9923, -0.1236),
+		neck = CF(0.03, 1.5, -0.04, 0.7154, 0.0752, 0.6947, -0.1762, 0.9815, 0.0752, -0.6761, -0.1762, 0.7154),
+		root = CF(0, 0, 0, 0.7193, 0, -0.6947, 0, 1, 0, 0.6947, 0, 0.7193),
+		gun = CF(-0.02, -0.7773, -0.3235, 0.9943, 0.0238, -0.1042, 0.1047, -0.02, 0.9943, 0.0216, -0.9995, -0.0224),
 	},
 }
+local BELT = CF(-1.48, 0.02, -0.42, 0.9752, -0.172, 0.1392, 0.2206, 0.8029, -0.5538, -0.0165, 0.5707, 0.821) -- left hand at the magazines on his belt (reload)
 local HIP_R = CF(0.5996, -1.9913, 0, 0.9962, -0.0872, 0, 0.0872, 0.9962, 0, 0, 0, 1)
 local HIP_L = CF(-0.5996, -1.9913, 0, 0.9962, 0.0872, 0, -0.0872, 0.9962, 0, 0, 0, 1)
 local MAX_TWIST = math.rad(90)
@@ -183,20 +184,23 @@ RunService.RenderStepped:Connect(function(dt)
 		r.kick = math.max(0, r.kick - dt * 14)
 		local k = r.kick
 
-		-- torso rotation relative to the root part (blade from pose + twist + pitch)
-		local rootRot = CFrame.Angles(0, r.twist, 0) * p.root * CFrame.Angles(r.pitch * 0.55 - k * 0.04, 0, 0)
+		-- legs stay, the chest turns to the target and takes half of the up and down. Then his stance (left shoulder forward)
+		local rootRot = CFrame.Angles(0, r.twist, 0) * CFrame.Angles(r.pitch * 0.55 - k * 0.04, 0, 0) * p.root
 		r.j.root.C0 = CF(0, -bob, 0) * rootRot
 		local inv = rootRot:Inverse()
 		local legR = HIP_R * CF(0, 1, 0) * CFrame.Angles(swing, 0, 0) * CF(0, -1, 0)
 		local legL = HIP_L * CF(0, 1, 0) * CFrame.Angles(-swing, 0, 0) * CF(0, -1, 0)
 		r.j.rh.C0 = inv * legR
 		r.j.lh.C0 = inv * legL
-		-- arms carry the rest of the pitch (shoulder line), plus recoil and reload
-		local armPitch = CFrame.Angles(r.pitch * 0.45 + k * 0.09 + br, 0, 0)
-		r.j.rs.C0 = CF(0, 0.5, 0) * armPitch * CF(0, -0.5, 0) * p.rs * CF(0, 0, k * 0.12)
-		r.j.ls.C0 = CF(0, 0.5, 0) * armPitch * CF(0, -0.5, 0) * p.ls * CFrame.Angles(-rl * 0.9, 0, rl * 0.3) * CF(0, -rl * 0.3, 0)
+		-- the rest of the up and down, breathing and recoil move gun and both arms as ONE piece around the shoulders, in the direction he aims,
+		-- so the hands never leave the gun
+		local stance = p.root.Rotation
+		local turn = stance:Inverse() * CFrame.Angles(r.pitch * 0.45 + k * 0.09 + br, 0, 0) * CF(0, 0, k * 0.12) * stance
+		local lift = CF(0, 0.5, 0) * turn * CF(0, -0.5, 0)
+		r.j.rs.C0 = lift * p.rs
+		r.j.ls.C0 = lift * p.ls:Lerp(BELT, rl)
 		r.j.gun.C0 = p.gun * CFrame.Angles(0, 0, rl * 0.35)
-		r.j.neck.C0 = p.neck * CFrame.Angles(-r.pitch * 0.2 + br * 0.5, 0, 0)
+		r.j.neck.C0 = p.neck * CFrame.Angles(r.pitch * 0.35 + br * 0.5, 0, 0) -- the head stays on the stock
 	end
 end)
 
