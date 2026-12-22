@@ -454,3 +454,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 - The Hit - Put the hold test (OLD / A / B buttons) into his running Rustudio, not saved. Waiting for his pick per gun.
 - 2026-12-22 - The Hit - Picks: old holds except AKM + shotgun (A), old muzzle flash + old light smoke back, calm bullet hits, fix the mag take-out moment, no inspect until he sends references, continue the rest.
 - 2026-12-22 - The Hit - Round 2 installed and saved: his picks (holds, old flash + smoke), new AK mag take-out, shells, calm hits, kickback, first draw, room sound. Inspect out. 6 hit pictures wait for his OK.
+- 2026-12-22 - Rules - User: "shorter please" about a finished-work report. Reports = a few lines max, questions as one-liners.
