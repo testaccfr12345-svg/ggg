@@ -1,0 +1,188 @@
+{
+ "job": 13,
+ "needs": [],
+ "scripts": [
+  {
+   "path": "arena/game/control/Clock.lua",
+   "class": "ModuleScript",
+   "parent": "ReplicatedStorage",
+   "name": "Clock"
+  },
+  {
+   "path": "arena/game/control/Control.lua",
+   "class": "ModuleScript",
+   "parent": "ReplicatedStorage",
+   "name": "Control"
+  },
+  {
+   "path": "arena/game/control/Arms.lua",
+   "class": "ModuleScript",
+   "parent": "ReplicatedStorage",
+   "name": "Arms"
+  },
+  {
+   "path": "arena/game/control/Grabbed.lua",
+   "class": "ModuleScript",
+   "parent": "ReplicatedStorage",
+   "name": "Grabbed"
+  },
+  {
+   "path": "arena/game/control/GameRules.lua",
+   "class": "ModuleScript",
+   "parent": "ReplicatedStorage",
+   "name": "GameRules"
+  },
+  {
+   "path": "arena/game/server/EnemyHub.lua",
+   "class": "ModuleScript",
+   "parent": "ServerScriptService",
+   "name": "EnemyHub"
+  },
+  {
+   "path": "arena/game/takedown/TakedownKeys.lua",
+   "class": "ModuleScript",
+   "parent": "ReplicatedStorage",
+   "name": "TakedownKeys"
+  },
+  {
+   "path": "arena/game/takedown/Takedown.lua",
+   "class": "ModuleScript",
+   "parent": "ReplicatedStorage",
+   "name": "Takedown"
+  },
+  {
+   "path": "arena/game/takedown/KnifeKeys.lua",
+   "class": "ModuleScript",
+   "parent": "ReplicatedStorage",
+   "name": "KnifeKeys"
+  },
+  {
+   "path": "arena/game/takedown/KnifeJobs.lua",
+   "class": "ModuleScript",
+   "parent": "ReplicatedStorage",
+   "name": "KnifeJobs"
+  },
+  {
+   "path": "arena/game/takedown/MoveSounds.lua",
+   "class": "ModuleScript",
+   "parent": "ReplicatedStorage",
+   "name": "MoveSounds"
+  },
+  {
+   "path": "arena/game/takedown/KnifeModel.lua",
+   "class": "ModuleScript",
+   "parent": "ReplicatedStorage",
+   "name": "KnifeModel"
+  },
+  {
+   "path": "arena/game/takedown/TakedownServer.server.lua",
+   "class": "Script",
+   "parent": "ServerScriptService",
+   "name": "TakedownServer"
+  },
+  {
+   "path": "arena/game/takedown/KnifeClient.client.lua",
+   "class": "LocalScript",
+   "parent": "StarterPlayer.StarterPlayerScripts",
+   "name": "KnifeClient"
+  },
+  {
+   "path": "arena/game/takedown/TakedownClient.client.lua",
+   "class": "LocalScript",
+   "parent": "StarterPlayer.StarterPlayerScripts",
+   "name": "TakedownClient"
+  },
+  {
+   "path": "arena/game/takedown/patched/GunConfig.lua",
+   "class": "ModuleScript",
+   "parent": "ReplicatedStorage",
+   "name": "GunConfig",
+   "replace": true
+  },
+  {
+   "path": "arena/game/takedown/patched/GunFx.lua",
+   "class": "ModuleScript",
+   "parent": "ReplicatedStorage",
+   "name": "GunFx",
+   "replace": true
+  },
+  {
+   "path": "arena/game/takedown/patched/GunHit.lua",
+   "class": "ModuleScript",
+   "parent": "ReplicatedStorage",
+   "name": "GunHit",
+   "replace": true
+  },
+  {
+   "path": "arena/game/takedown/patched/SoldierFall.lua",
+   "class": "ModuleScript",
+   "parent": "ReplicatedStorage",
+   "name": "SoldierFall",
+   "replace": true
+  },
+  {
+   "path": "arena/game/takedown/patched/GunServer.server.lua",
+   "class": "Script",
+   "parent": "ServerScriptService",
+   "name": "GunServer",
+   "replace": true
+  },
+  {
+   "path": "arena/game/takedown/patched/SoldierAI.server.lua",
+   "class": "Script",
+   "parent": "ServerScriptService",
+   "name": "SoldierAI",
+   "replace": true
+  },
+  {
+   "path": "arena/game/takedown/patched/SoldierAnim.client.lua",
+   "class": "LocalScript",
+   "parent": "StarterPlayer.StarterPlayerScripts",
+   "name": "SoldierAnim",
+   "replace": true
+  },
+  {
+   "path": "arena/game/takedown/patched/PlayerController.client.lua",
+   "class": "LocalScript",
+   "parent": "StarterPlayer.StarterPlayerScripts",
+   "name": "PlayerController",
+   "replace": true
+  },
+  {
+   "path": "arena/game/takedown/patched/HurtFlash.client.lua",
+   "class": "LocalScript",
+   "parent": "StarterPlayer.StarterPlayerScripts",
+   "name": "HurtFlash",
+   "replace": true
+  },
+  {
+   "path": "arena/game/takedown/patched/AKM_Fists.client.lua",
+   "class": "LocalScript",
+   "parent": "StarterPlayer.StarterPlayerScripts",
+   "name": "AKM_Fists",
+   "replace": true
+  },
+  {
+   "path": "arena/game/takedown/patched/HitHUD.client.lua",
+   "class": "LocalScript",
+   "parent": "StarterPlayer.StarterPlayerScripts",
+   "name": "HitHUD",
+   "replace": true
+  }
+ ],
+ "make": [
+  {
+   "class": "Tool",
+   "parent": "StarterPack",
+   "name": "Knife",
+   "properties": {
+    "RequiresHandle": false,
+    "CanBeDropped": false,
+    "ToolTip": ""
+   }
+  }
+ ],
+ "move": [],
+ "remove": [],
+ "attributes": []
+}

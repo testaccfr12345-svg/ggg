@@ -1,0 +1,29 @@
+--- a/arena/enemies/SoldierFall.lua
++++ b/arena/enemies/SoldierFall.lua
+@@ -1868,6 +1868,10 @@
+ 	elseif A.low then
+ 		b.hold, b.limp = 0.36 / b.tip, 0.36 / b.tip + 0.2
+ 	end
++	if hit.limp then -- he lies there already (a takedown): no reaction, no muscles, only weight from the first frame on
++		b.give, b.hold, b.limp, b.push, b.slump, b.goes[3], b.goes[4], b.under, b.down, step = 0, 0, 0.02, 0, 0, 0, 0, false, 0.12, false
++		b.mode[3], b.mode[4], power = 1, 1, 0
++	end
+ 
+ 	-- the bullet itself: the first frame already shows it
+ 	local up = (A.up or 0) * (tall < 2.25 and 0.4 or 1)
+@@ -1879,13 +1883,13 @@
+ 		b.uz[i] += wz * b.push * share
+ 	end
+ 	local i = LIMB[part]
+-	if i then
++	if i and not hit.limp then
+ 		local k = (i == 5 and 16 or 13) * power ^ 0.5
+ 		b.ux[i] += dir.X * k
+ 		b.uy[i] += dir.Y * k
+ 		b.uz[i] += dir.Z * k
+ 	end
+-	if not i or isArm then
++	if not hit.limp and (not i or isArm) then
+ 		local k = min(1.5, power ^ 0.5) * (isArm and 0.6 or 1)
+ 		b.wx, b.wy, b.wz = wz * 4 * k, b.spin * min(1, 0.35 + abs(lever)) * 9 * k, -wx * 4 * k
+ 	end

@@ -1,0 +1,33 @@
+--- a/arena/guns/GunHit.lua
++++ b/arena/guns/GunHit.lua
+@@ -44,8 +44,8 @@
+ 	local dist = (body.Position - root.Position).Magnitude
+ 	local zones, damage, best = {}, 0, nil
+ 	for i, hit in ipairs(hits) do
+-		local zone = Guns.zone(hit.Instance.Name)
+-		if zone == "Limb" and not lies then
++		local zone = hit.Zone or Guns.zone(hit.Instance.Name)
++		if zone == "Limb" and not lies and not (G.Blade and (hit.Instance.Name:find("Arm") or hit.Instance.Name:find("Leg"))) then -- a blade stops at the arm
+ 			zone = reaches(model:FindFirstChild("Head"), hit.Position, dir) and "Head" or reaches(model:FindFirstChild("Torso"), hit.Position, dir) and "Torso" or zone
+ 		end
+ 		zones[zone] = (zones[zone] or 0) + 1
+@@ -53,7 +53,9 @@
+ 		if not best or zone == "Head" then
+ 			best = hit
+ 		end
+-		if i <= 4 then
++		if G.Blade then
++			Fx.nick(hit, dir)
++		elseif i <= 4 then
+ 			Fx.blood(hit, dir, lies, i > 1)
+ 		end
+ 	end
+@@ -67,7 +69,7 @@
+ 	local health = last and now - last[2] < 0.4 and math.min(last[1], hum.Health) or hum.Health
+ 	health -= damage
+ 	left[model] = { health, now }
+-	remote:FireServer("hit", model, zones, from)
++	remote:FireServer("hit", model, zones, from, G.Name)
+ 	felt:Fire(model, best.Instance.Name, best.Position, dir, push, health <= 0, false)
+ end
+ function GunHit.alive(model) -- the server did not agree: he lives

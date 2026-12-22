@@ -1,0 +1,70 @@
+{
+ "job": 5,
+ "needs": [],
+ "scripts": [
+  {
+   "path": "arena/game/look/AlleyData.lua",
+   "class": "ModuleScript",
+   "parent": "ReplicatedStorage",
+   "name": "AlleyData"
+  },
+  {
+   "path": "arena/game/look/Ids.lua",
+   "class": "ModuleScript",
+   "parent": "ReplicatedStorage",
+   "name": "Ids"
+  },
+  {
+   "path": "arena/game/look/LookKit.lua",
+   "class": "ModuleScript",
+   "parent": "ReplicatedStorage",
+   "name": "LookKit"
+  },
+  {
+   "path": "arena/game/look/Flicker.lua",
+   "class": "ModuleScript",
+   "parent": "ReplicatedStorage",
+   "name": "Flicker"
+  },
+  {
+   "path": "arena/game/look/Judge.lua",
+   "class": "ModuleScript",
+   "parent": "ReplicatedStorage",
+   "name": "Judge"
+  },
+  {
+   "path": "arena/game/look/Shine.lua",
+   "class": "ModuleScript",
+   "parent": "ReplicatedStorage",
+   "name": "Shine"
+  },
+  {
+   "path": "arena/game/look/Rain.lua",
+   "class": "ModuleScript",
+   "parent": "ReplicatedStorage",
+   "name": "Rain"
+  },
+  {
+   "path": "arena/game/look/Air.lua",
+   "class": "ModuleScript",
+   "parent": "ReplicatedStorage",
+   "name": "Air"
+  },
+  {
+   "path": "arena/game/look/Graphics.lua",
+   "class": "ModuleScript",
+   "parent": "ReplicatedStorage",
+   "name": "Graphics"
+  },
+  {
+   "path": "arena/game/look/MapLife.client.lua",
+   "class": "LocalScript",
+   "parent": "StarterPlayer.StarterPlayerScripts",
+   "name": "MapLife"
+  }
+ ],
+ "make": [],
+ "move": [],
+ "remove": [],
+ "attributes": []
+}
