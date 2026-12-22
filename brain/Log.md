@@ -500,3 +500,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 The Horizon: ancestors sketch video "kinda ass". New plan: trailer cuts, one close shot per stomp. Next video only when it is really good.
 - 2026-12-22 User has no Robux: everything must be free, no paid video uploads.
 - 2026-12-22 The Hit: new gun sounds and the realistic death are in the game and saved.
+- 2026-12-22 User angry about used sound uploads. Real count 79 of 100 (not 98). From now on everything packed, about 3 more needed (footsteps, legendary).
