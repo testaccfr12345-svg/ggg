@@ -515,3 +515,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 The Horizon: objective UI (ring) built, goes into Rustudio together with the pins for testing.
 - 2026-12-22 The Horizon: objective UI size fixed before the first phone test.
 - 2026-12-22 The Horizon: legendary spin finished, videos sent, being uploaded and put into the lobby test place.
+- 2026-12-22 The Horizon: objective + pins running in Rustudio; spin pictures and sound uploaded.
