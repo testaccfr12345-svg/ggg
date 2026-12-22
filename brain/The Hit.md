@@ -287,3 +287,12 @@ For ALL guns in The Hit:
 - Soldier hold, final numbers 2026-12-22 (after an own review with real photos, picture `arena/enemies/soldier_hold_v4.jpg`): right fist closed around the pistol grip (it used to stick out in front = the "gun coming out of his hand" look he hated), left arm starts under the left shoulder, from the front his face is 97% free and the gun is seen beside it. Search tool `arena/enemies/pose/search3.py` counts what is really visible.
 - Bug fixed 2026-12-22: with the USP / Deagle you could still shoot while dead, and the shells + smoke came out all at once after the respawn (`arena/guns/sim/deadshots.py` proves it: 5 shots > 0).
 - Two OLD soldier bugs found, NOT touched (he said only the hold), asked him: his flash + tracer start about 0.9 studs in front of the barrel (MuzzleTip), and a soldier killed while reloading still makes the magazine click.
+- USER 2026-12-22 (new list, video + picture):
+  1. AKM reload: ours grabs the old mag and takes it out. He wants it PUSHED out like in his video (Roblox game CALIBER, frames in `arena/refs/ak_mag_knock_1.jpg` + `_2.jpg`): hand comes up with the NEW mag, presses it behind the old one, flicks it away forward. "WE JUST WANT THAT, keep our exact animation and just add that part."
+     Times in his video: 0.52 hand off, 0.75 new mag touches, 0.98-1.03 flick, old mag spins forward and falls, 1.35-1.50 new mag back at the gun, 1.80-1.87 rocked in.
+  2. Crosshairs: 5 or more options, "much smoother, better, more comfortable", in Rustudio with a switch so he can test and pick.
+  3. Soldier: good muzzle flash, good position for the AK reload and a good reload, a good falling animation when he dies, mild blood. "i dont wanna get banned, NO IMAGES". So blood only from parts / particles, nothing uploaded.
+  4. Soldier looks up or down: head, gun and arms go up / down (picture `arena/refs/npc_aim_up_IMG_9068.png`: the chest stays upright).
+  5. Any gun held close to a wall: the GUN pulls back (only the gun, never the player).
+  6. "do sound urself for every single audio for the guns, even mag drop", must match the animations, good, not AI sounding, not cartoony. He hears them before anything is uploaded.
+  7. He allows questions.
