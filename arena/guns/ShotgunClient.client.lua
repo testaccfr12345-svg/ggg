@@ -825,7 +825,7 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 		S.queued = false
 		shoot()
 	elseif (S.firing or S.tap) and ready and S.ammo <= 0 then
-		if S.tap then dryClick() end
+		if S.tap then dryClick() knock:hit(V3(0, -0.003, 0.003), deg(-0.5, wob(0.2), 0.5)) end
 		reload()
 	end
 	S.tap = false
@@ -942,13 +942,13 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 		local K = TUNE.keys
 		twist = math.rad(26) * Motion.smooth(u / K[2][1]) * (1 - Motion.smooth((u - K[2][1]) / (K[4][1] - K[2][1]))) - math.rad(14) * Motion.smooth((u - K[4][1]) / 0.05) * (1 - Motion.smooth((u - K[5][1]) / 0.16))
 	end
-	lArm.CFrame = cam * Motion.arm(L_REST, L_LEN, SH_HI:Lerp(SH_LO, el) + lp * 0.35, handV, Motion.spring(wrist, twist, 4.6, 0.8, dt))
+	lArm.CFrame = cam * Motion.arm(L_REST, L_LEN, SH_HI, (SH_LO - SH_HI) * el + lp * 0.35, handV, Motion.spring(wrist, twist, 4.6, 0.8, dt))
 
 	-- the right arm: hand on the grip, elbow with the body
 	local rTune = CFrame.new(TUNE.rpos) * CFrame.Angles(math.rad(TUNE.rrot.X), math.rad(TUNE.rrot.Y), math.rad(TUNE.rrot.Z))
 	local rGun = RIGHT_C0 * RSHIFT * rTune
 	local rRef = Motion.around(PIVOT, dp, dr * 0.35) * ref * rGun
-	rArm.CFrame = cam * Motion.arm(rRef, R_HALF, rRef * V3(0, -R_HALF * 1.4, 0) + lp * 0.35, gun * (rGun * V3(0, R_HALF, 0)))
+	rArm.CFrame = cam * Motion.arm(rRef, R_HALF, rRef * V3(0, -R_HALF * 1.4, 0), lp * 0.35, gun * (rGun * V3(0, R_HALF, 0)))
 
 	local gunW = cam * gun
 	local shellP, headP = pieces.Shell, pieces.ShellHead

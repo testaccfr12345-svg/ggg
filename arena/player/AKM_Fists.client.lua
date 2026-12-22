@@ -113,6 +113,6 @@ RunService:BindToRenderStep("AKM_Fists", Enum.RenderPriority.Camera.Value + 2, f
 		local p = h.life:step(dt, cam, root, hum, 1)
 		local d = h.draw:step(now, dt)
 		local fist = h.fist + p + step + d + V3(0, -0.06 * S.crouch, 0)
-		h.part.CFrame = cam * Motion.arm(h.rest, -HALF, h.elbow + V3(d.X, d.Y * 0.35, d.Z) + p * 0.3, fist)
+		h.part.CFrame = cam * Motion.arm(h.rest, -HALF, h.elbow, V3(d.X, d.Y * 0.35, d.Z) + p * 0.3, fist)
 	end
 end)

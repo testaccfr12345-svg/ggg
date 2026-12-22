@@ -291,7 +291,6 @@ local HIP = V.HipCF
 local R_ARM, L_ARM = V.RightArmCF, V.LeftArmCF
 local R_HALF, L_HALF = handEnd(R_ARM), handEnd(L_ARM)
 local R_HAND, L_HAND = R_ARM * V3(0, R_HALF, 0), L_ARM * V3(0, L_HALF, 0) -- where the hands touch the gun
-local WRIST = R_HAND + V3(0, -0.02, 0.10) -- the gun flips around the wrist, not around its own middle
 local L_LOW = V3(-0.30, -1.50, -0.85) -- left hand below the picture
 local M = G.Motion
 local K_HZ, K_Z = math.sqrt(K.Stiff) / (2 * math.pi), K.Damp / (2 * math.sqrt(K.Stiff))
@@ -302,7 +301,7 @@ local KICK_FAR = 1 / Motion.push(1, K_HZ, K_Z) -- how far the tuned recoil goes 
 local knock = Motion.kick({ posHz = M.KnockHz, posZ = 0.42, rotHz = M.KnockHz * 0.9, rotZ = 0.42 })
 local draw = Motion.draw(V3(0.1, -0.80, 0.22), deg(-44, 10, -20), M.Draw)
 local grip = Motion.glide(0) -- left hand: 0 = below the picture, 1 = on the gun
-local handover, magover = Motion.blend(3.8), Motion.blend(4.5)
+local handover = Motion.blend(3.8)
 local head = Motion.head() -- the camera leans with the work and feels the knocks
 local gunP, gunR, pose = Motion.vec(), Motion.vec(), Motion.num()
 local function wob(a) -- small random part, so no two are the same
@@ -418,6 +417,7 @@ local function reload()
 	end
 	S.reloading = true
 	S.chambered = not empty
+	S.vary = V3(wob(1.4), wob(1.6), wob(1.8)) -- nobody holds it the same way twice
 	S.slideLock = false
 	play(empty and "ReloadEmpty" or "ReloadTactical", function()
 		S.reloading = false
@@ -605,6 +605,7 @@ local function trigger()
 		shoot()
 	else
 		dryClick()
+		knock:hit(V3(0, -0.003, 0.003), deg(-0.5, wob(0.2), 0.5))
 		if S.reserve > 0 then
 			reload()
 		end
@@ -639,6 +640,10 @@ UIS.InputBegan:Connect(function(input, processed)
 	end
 end)
 
+local function dress()
+	setSilencer(false)
+	setGold(S.gold)
+end
 local function level() -- take the rest of the shake off the view, the aim stays where the player left it
 	if not TUNE.viewCF then
 		camera.CFrame *= S.shake:Inverse()
@@ -656,9 +661,15 @@ local function restPose() -- everything back in place while nobody can see it
 	knock:reset()
 	life:reset()
 	handover:reset()
-	magover:reset()
 	draw:hide()
 	grip:set(0)
+end
+local function comeUp() -- from below, dressed as the tool that is held now
+	restPose()
+	S.gripped = false
+	dress()
+	draw:up(S.drawAt)
+	grip:to(1, M.Join, M.JoinWait) -- counts from the moment the gun starts to rise
 end
 local function equip(on, tool)
 	if on == S.equipped then
@@ -668,38 +679,40 @@ local function equip(on, tool)
 	S.tool = on and tool or nil
 	if on then
 		S.sd = false
-		setSilencer(false)
 		S.gold = tool.Name == GOLD_TOOL
-		setGold(S.gold)
 	end
 	local now = os.clock()
 	if on then
 		local lead = player:GetAttribute("Holding") and 0 or FIST_LEAD
 		player:SetAttribute("Holding", true)
-		if S.holsterAt and now - S.holsterAt < HOLSTER_T then
-			S.drawAt = now -- same gun again while it is still going down: turn around from here
+		local down = S.holsterAt and now - S.holsterAt < HOLSTER_T
+		if down and tool == S.lastTool and not S.anim then
+			-- same gun again while it is still going down: turn around from here
+			S.drawAt, S.holsterAt, S.gripped = now, nil, false
 			handover:cut()
-			if S.anim then
-				if S.magGone then magover.last = CFrame.new(V.MagAxis * (0.9 * SC)) end -- it was dropped already: the new one slides in from below
-				magover:cut()
-			end
+			draw:up(now)
+			grip:to(1, M.Join, M.JoinWait)
+		elseif down then
+			S.drawAt, S.next = S.holsterAt + HOLSTER_T, true -- the other version of it, or a reload was cut: this one goes down first
 		else
-			restPose()
-			S.drawAt = math.max(now + lead, player:GetAttribute("GunHolsterUntil") or 0)
+			S.drawAt, S.holsterAt = math.max(now + lead, player:GetAttribute("GunHolsterUntil") or 0), nil
+			comeUp()
 		end
-		S.holsterAt = nil
-		S.anim = nil
-		S.gripped = false
-		draw:up(S.drawAt)
-		grip:to(1, M.Join, M.JoinWait) -- counts from the moment the gun starts to rise
+		S.lastTool = tool
 		refreshAmmo()
 		folder.Parent = camera
 	else
-		S.holsterAt = now
+		if S.next then
+			S.next = nil -- away again before the next one came up: the old one just keeps going down
+		else
+			S.holsterAt = now
+			draw:down(now, HOLSTER_T, S.anim and (S.sd and 1.6 or 1.32) or 1)
+			grip:to(0, 0.22)
+		end
 		player:SetAttribute("GunHolsterUntil", now + HOLSTER_T)
-		draw:down(now, HOLSTER_T, S.anim and 1.32 or 1)
-		grip:to(0, 0.22)
-		S.events = {} -- a reload that is cut short keeps its pose while the gun goes down, but nothing more happens
+		for i = #S.events, 1, -1 do -- a reload that is cut short keeps its pose while the gun goes down; only a magazine that is already loose still falls out
+			if S.events[i][2] ~= "MagDrop" then table.remove(S.events, i) end
+		end
 		clearAmmo()
 	end
 	S.reloading = false
@@ -752,7 +765,7 @@ local function stepRate(v)
 end
 local HAND_V = HIP * R_HAND -- right hand at the hold (view space): the point the body turns the gun around
 local KICK_AT = V3(0, 0, 0.08)
-local L_REST, R_REST = HIP * L_ARM, HIP * R_ARM
+local L_REST = HIP * L_ARM
 local L_ELBOW = L_REST * V3(0, -L_HALF * 1.3, 0)
 local VK_HZ, VK_Z = math.sqrt(K.ViewStiff) / (2 * math.pi), K.ViewDamp / (2 * math.sqrt(K.ViewStiff))
 local hammer = gun:FindFirstChild("Hammer", true)
@@ -765,6 +778,7 @@ end
 local hammerAt = hammer and (rel[hammer] * V3(0, -hammer.Size.Y * 0.4, 0)) or ZERO
 
 RunService:BindToRenderStep("DeagleView", Enum.RenderPriority.Camera.Value + 1, function(dt)
+	local real = math.min(dt, 0.5) -- the draw keeps up with the clock, the rest takes long frames in small steps
 	dt = math.min(dt, 1 / 20)
 	S.heat = math.max(0, S.heat - G.Spread.Recover * dt)
 	light.Brightness = math.max(0, light.Brightness - dt * 40)
@@ -782,6 +796,10 @@ RunService:BindToRenderStep("DeagleView", Enum.RenderPriority.Camera.Value + 1, 
 		end
 		if gone and S.holsterAt then
 			holsterDone()
+			if S.next and S.equipped then
+				S.next = nil
+				comeUp()
+			end
 		end
 		return
 	end
@@ -811,6 +829,7 @@ RunService:BindToRenderStep("DeagleView", Enum.RenderPriority.Camera.Value + 1, 
 		t = S.animT
 		TUNE.t = t
 		gp, gr, pw = sample(a.gpos, t, ZERO) + sample(M.AddPos, t, ZERO), sample(a.ori, t, ZERO) + sample(M.AddRot, t, ZERO), sample(a.pose, t, 0)
+		if S.vary and not TUNE.freeze then gr += S.vary * (Motion.smooth(t / 0.3) * (1 - Motion.smooth((t - 0.85) / 0.2))) end
 		left, slide, lean = sample(a.left, t, 0), sample(a.slide, t, 0), sample(a.head, t, ZERO) * M.Head
 		out, off, show = sample(a.magOut, t, 0), sample(a.magOff, t, ZERO), t < timeOf(a, "MagDrop") and 1 or t < a.New and 0 or 1
 		for i = #S.events, 1, -1 do
@@ -844,9 +863,9 @@ RunService:BindToRenderStep("DeagleView", Enum.RenderPriority.Camera.Value + 1, 
 
 	-- draw > body > recoil and knocks
 	local quiet = TUNE.freeze ~= nil or TUNE.viewCF ~= nil
-	local up = grip:step(dt)
+	local up = grip:step(real)
 	local lp, lr = life:step(dt, camera.CFrame, root, hum, (1 - math.clamp(left, 0, 1)) * math.clamp(up, 0, 1), quiet)
-	local dp, dr = draw:step(now, dt)
+	local dp, dr = draw:step(now, real)
 	local base = Motion.around(HAND_V, dp, dr) * ref
 	local held = ref:Inverse() * (armRef * V3(0, R_HALF, 0)) -- where the right hand sits on the gun right now
 	armRef = Motion.around(HAND_V, dp, dr * 0.2) * armRef -- drawing: the wrist bends, the forearm comes up from below
@@ -875,8 +894,7 @@ RunService:BindToRenderStep("DeagleView", Enum.RenderPriority.Camera.Value + 1, 
 	local slideCF = CFrame.new(0, 0, V.SlideTravel * SC * back)
 	local magCF = CFrame.new(V.MagAxis * (out * SC) + off * SC)
 	local inWell = 1 - math.clamp((out - 0.3) / 0.12, 0, 1) -- in the grip it rides with the gun, out of it with the hand
-	local magV = gunV * magover:step(gunV:Inverse() * base:Lerp(gunV, a and inWell or 1) * magCF, dt)
-	S.magGone = show < 0.5
+	local magV = base:Lerp(gunV, a and inWell or 1) * magCF
 
 	table.clear(moveParts)
 	table.clear(moveCFs)
@@ -896,7 +914,7 @@ RunService:BindToRenderStep("DeagleView", Enum.RenderPriority.Camera.Value + 1, 
 	end
 	workspace:BulkMoveTo(moveParts, moveCFs, Enum.BulkMoveMode.FireCFrameChanged)
 	muzzlePart.CFrame = gunCF * CFrame.new(V.Muzzle * SC)
-	if silencer and S.sd then
+	if silencer and silencer.Transparency < 1 then
 		silencer.CFrame = muzzlePart.CFrame * CFrame.new(0, 0, -(silencer.Size.Z / 2 - SIL_INSET))
 	end
 	if S.dropMag then
@@ -905,7 +923,7 @@ RunService:BindToRenderStep("DeagleView", Enum.RenderPriority.Camera.Value + 1, 
 	end
 
 	-- right arm: the hand stays on the grip, the elbow stays with the body, so the forearm gives a little with every kick
-	armR.CFrame = cam * Motion.arm(armRef, R_HALF, armRef * V3(0, -R_HALF * 1.5, 0) + lp * 0.35, gunV * held)
+	armR.CFrame = cam * Motion.arm(armRef, R_HALF, armRef * V3(0, -R_HALF * 1.5, 0), lp * 0.35, gunV * held)
 
 	-- left arm: gun > pouch > new magazine > gun
 	local l = math.clamp(left, 0, 1)
@@ -922,8 +940,8 @@ RunService:BindToRenderStep("DeagleView", Enum.RenderPriority.Camera.Value + 1, 
 		onEvent("Regrip")
 	end
 	handL = handover:step(CFrame.new(handL), dt).Position
-	local elbow = L_ELBOW:Lerp(V.LeftReloadShoulder, Motion.smooth(l)) + lp * 0.35
-	armL.CFrame = cam * Motion.arm(L_REST, L_HALF * (1 - (V.LeftInset / HALF) * Motion.smooth(l)), elbow, handL)
+	local elbow = (V.LeftReloadShoulder - L_ELBOW) * Motion.smooth(l) + lp * 0.35
+	armL.CFrame = cam * Motion.arm(L_REST, L_HALF * (1 - (V.LeftInset / HALF) * Motion.smooth(l)), L_ELBOW, elbow, handL)
 
 	local shake = S.cam.p + head:step(lean, dt, S.holsterAt)
 	S.shake = CFrame.Angles(shake.X, shake.Y, 0) -- taken off again next frame; the roll goes away by itself (the camera script rebuilds it level)

@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 import suite, view as VW
 A=argparse.ArgumentParser(); A.add_argument('lo',type=int); A.add_argument('hi',type=int); A.add_argument('--dir'); A.add_argument('--guns',default='AKM,USP,DEAGLE,R870,UZI'); A.add_argument('--show',type=int,default=30); A.add_argument('--jump',type=float,default=0.10); A=A.parse_args()
 os.makedirs('runs/fuzz',exist_ok=True); GUNS=A.guns.split(',')
-GR={'ViewModel':('Gun','Mag','LeftArm','RightArm'),'ShotgunVM':('Gun','LeftArm','RightArm'),'PistolView':('Frame','Slide','Magazine','LeftArm','RightArm'),'DeagleView':('Frame','Slide','Magazine','LeftArm','RightArm')}
+GR={'ViewModel':('Gun','Mag','LeftArm','RightArm'),'ShotgunVM':('Gun','LeftArm','RightArm'),'PistolView':('Frame','Slide','Magazine','LeftArm','RightArm','Silencer','Suppressor'),'DeagleView':('Frame','Slide','Magazine','LeftArm','RightArm')}
 def make(seed):
     r=random.Random(seed); ev=[]; t=0.3; cur=None; dur=9.0; ev2=[]
     while t<dur-1.6:

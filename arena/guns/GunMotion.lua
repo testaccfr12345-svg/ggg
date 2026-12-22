@@ -121,7 +121,7 @@ GunMotion.at = at
 local Path = {}
 Path.__index = Path
 function GunMotion.path(keys)
-	return setmetatable({ keys = keys, len = keys[#keys][1] }, Path)
+	return setmetatable({ keys = keys }, Path)
 end
 function Path:at(t)
 	return at(self.keys, t)
@@ -171,11 +171,12 @@ end
 
 -- ===== arms =====
 -- The shoulder stays with the body, the hand stays on the gun, so the forearm bends a little with every move instead of
--- being glued to the gun. rest = arm part CFrame at the approved hold, half = signed half length toward the hand,
--- shoulder / hand = points, twist = extra roll around the forearm. At the rest pose the result is exactly `rest`.
-function GunMotion.arm(rest, half, shoulder, hand, twist)
+-- being glued to the gun. rest = arm part CFrame at the approved hold, half = signed half length toward the hand, shoulder = its place at
+-- the hold, shift = how far the shoulder moved since, hand = where the hand is now, twist = extra roll around the forearm.
+-- With no shift and the hand at its place the result is exactly `rest`.
+function GunMotion.arm(rest, half, shoulder, shift, hand, twist)
 	local restHand = rest:PointToWorldSpace(V3(0, half, 0))
-	local a, b = restHand - shoulder, hand - shoulder
+	local a, b = restHand - shoulder, hand - shoulder - shift
 	if a.Magnitude < 1e-3 or b.Magnitude < 1e-3 then
 		return rest + (hand - restHand)
 	end
@@ -235,7 +236,7 @@ function GunMotion.life(cfg)
 		c[k] = v
 	end
 	return setmetatable({
-		c = c, t = 0, ph = 0, tired = 0, w = 1,
+		c = c, t = 0, ph = 0, tired = 0, still = 1, w = 1,
 		look = GunMotion.vec(), body = GunMotion.vec(), tilt = GunMotion.num(), hold = GunMotion.num(1), move = GunMotion.num(),
 		vel = ZERO, camY = nil, last = nil, p = ZERO, r = ZERO,
 	}, Life)
@@ -260,7 +261,8 @@ function Life:step(dt, cam, root, hum, support, quiet)
 	self.ph += dt * TAU * c.breathHz * (1 + 0.75 * self.tired) * (1 + 0.35 * noise(t * 0.21, s))
 	local br = sin(self.ph) + 0.18 * sin(2 * self.ph + 0.7)
 	local br2 = sin(self.ph - 0.55) + 0.18 * sin(2 * self.ph + 0.15) -- rotation follows the chest a moment later
-	local deep = 1 + 0.9 * self.tired
+	self.still += ((flat > 1 and 0 or 1) - self.still) * (1 - exp(-dt * 2.5))
+	local deep = 1 + 0.9 * self.tired * self.still -- the deep breaths come when you stop, running does not shake the gun more than walking
 	local hold = spring(self.hold, support or 1, c.sagHz, c.sagZ, dt)
 	local free = 1 - hold
 	local more = 1 + (c.alone - 1) * clamp(free, 0, 1)
@@ -492,7 +494,7 @@ function Draw:step(now, dt)
 				-- drop: keeps the speed it has and gathers more until it is out of the picture
 				local acc = self.from[n]
 				if not acc then
-					local T = math.max(0.05, self.T - c.down[n])
+					local T = math.max(h, self.off + self.T - now + h) -- the time that is really left, also after a long frame
 					acc = 2 * (self.deep - s.p - s.v * T) / (T * T)
 					self.from[n] = acc
 				end

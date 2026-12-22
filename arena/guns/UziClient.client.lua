@@ -462,6 +462,7 @@ local function reload()
 	S.reloadStart = os.clock()
 	S.played = {}
 	S.poseT, S.reloadT = nil, 0
+	S.vary = V3(wob(1.3), wob(1.2), wob(2.2)) -- nobody holds it the same way twice
 	magMove.p, magMove.v, magTurn.p, magTurn.v = ZERO, ZERO, ZERO, ZERO
 	refreshAmmo()
 end
@@ -852,7 +853,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 		S.nextShot = (now - (S.nextShot or 0) < gap) and S.nextShot + gap or now + gap
 		shoot()
 	elseif S.firing and S.ammo <= 0 and not S.reloading and now - S.lastShot > 0.2 then
-		if S.tap and S.equipped and not drawing() then dryClick() end
+		if S.tap and S.equipped and not drawing() then dryClick() knock:hit(V3(0, -0.003, 0.003), deg(-0.5, wob(0.2), 0.5)) end
 		reload()
 	end
 	S.tap = false
@@ -918,6 +919,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	if t then
 		local K = TUNE.trk
 		gp, gr = Motion.at(POS_K, t) + offAt(K.gun, t, RL.done), Motion.at(ORI_K, t) + offAt(K.gunR, t, RL.done)
+		if not TUNE.freeze then gr += S.vary * (Motion.smooth(t / 0.4) * (1 - Motion.smooth((t - 2.0) / 0.3))) end
 		handG = path(HAND_T, t)
 		away, lean = weightAt(POSE_W, t), Motion.at(HEAD_K, t)
 	end
@@ -949,7 +951,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	local arm = rightArm(W, math.clamp(drop.p, -0.05, 1.05))
 	local handR = R_SIGN * R_HALF
 	local armV = Motion.around(GRIP_V, dp, dr * 0.25) * ref * arm
-	motors.RightArm.Transform = RC0_INV * inv * Motion.arm(armV, handR, armV * V3(0, -handR * 1.5, 0) + lp * 0.35, gun * (arm * V3(0, handR, 0)))
+	motors.RightArm.Transform = RC0_INV * inv * Motion.arm(armV, handR, armV * V3(0, -handR * 1.5, 0), lp * 0.35, gun * (arm * V3(0, handR, 0)))
 
 	-- left hand and magazine: on the gun they ride with it, away from it they belong to the body
 	if handG then
@@ -968,12 +970,12 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 		if t < 0.34 or t > 2.12 then near = math.min(near, 1 - math.clamp((handG - GRAB).Magnitude / 0.35, 0, 1)) end
 		local held = base:Lerp(gun, near)
 		local handV = handover:step(CFrame.new(held * handG), dt).Position
-		motors.LeftArm.Transform = LC0_INV * inv * Motion.arm(L_REST_V, L_LEN, SHOULDER_C + lp * 0.35, handV)
+		motors.LeftArm.Transform = LC0_INV * inv * Motion.arm(L_REST_V, L_LEN, SHOULDER_C, lp * 0.35, handV)
 		motors.Mag.Transform = magover:step(MAG_C0_INV * inv * (magG and (inHand and held or gun) * magG or gun * MAG_C0), dt)
 		lArm.LocalTransparencyModifier = 0
 	else
 		local out = handover:step(L_PARK_V, dt).Position
-		motors.LeftArm.Transform = LC0_INV * inv * (handover.live and Motion.arm(L_REST_V, L_LEN, SHOULDER_C, out) or L_REST_V)
+		motors.LeftArm.Transform = LC0_INV * inv * (handover.live and Motion.arm(L_REST_V, L_LEN, SHOULDER_C, ZERO, out) or L_REST_V)
 		motors.Mag.Transform = magover:step(REST, dt)
 		lArm.LocalTransparencyModifier = handover.live and 0 or 1 -- the left hand waits below the picture
 	end

@@ -399,6 +399,7 @@ local function reload()
 	S.chambered = S.ammo > 0
 	S.empty = S.ammo <= 0
 	S.poseEmpty, S.poseT, S.reloadT = S.empty, nil, 0
+	S.vary = V3(wob(1.3), wob(1.1), wob(2.0)) -- nobody holds it the same way twice
 	S.reloading = true
 	S.firing = false
 	S.reloadStart = os.clock()
@@ -655,9 +656,6 @@ local function offAt(track, t, len) -- TEMP tuner keys: smooth between keys, zer
 end
 TUNE.offAt = offAt
 _G.AKTune = TUNE
-local function degCF(v)
-	return CFrame.fromOrientation(math.rad(v.X), math.rad(v.Y), math.rad(v.Z))
-end
 local function reloadEvents(t)
 	local function once(key, at)
 		if t >= at and not S.played[key] then
@@ -811,7 +809,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	if (S.firing or S.tap) and S.equipped and not drawing() and not S.reloading and S.ammo > 0 and now - S.lastShot >= 60 / CFG.RPM then
 		shoot()
 	elseif S.firing and S.ammo <= 0 and not S.reloading and now - S.lastShot > 0.2 then
-		if S.tap and S.equipped and not drawing() then dryClick() end
+		if S.tap and S.equipped and not drawing() then dryClick() knock:hit(V3(0, -0.003, 0.003), deg(-0.5, wob(0.2), 0.5)) end
 		reload()
 	end
 	S.tap = false
@@ -875,6 +873,10 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 		local K, L = TUNE.trk, RELOAD.length
 		gp, gr = gp + offAt(K.gun, t, L), gr + offAt(K.gunR, t, L)
 		hand += offAt(K.hand, t, L)
+		if not TUNE.freeze then
+			local stop = S.poseEmpty and RELOAD.lengthEmpty or L
+			gr += S.vary * (Motion.smooth(t / 0.4) * (1 - Motion.smooth((t - stop + 0.80) / 0.35)))
+		end
 		mag = mag and mag + offAt(K.mag, t, L)
 	end
 	Motion.spring(gunP, gp, 4.8, 0.8, dt)
@@ -907,8 +909,8 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 		head:hit(0.12, 0, 0.08)
 	end
 	handV = handover:step(CFrame.new(handV), dt).Position
-	local lArmV = Motion.arm(L_REST, L_HALF, L_SHOULDER + lp * 0.35 + elbow, handV)
-	local rArmV = Motion.arm(R_REST, R_HALF, R_SHOULDER + lp * 0.35, gun * (R_HAND + (t and offAt(TUNE.trk.rhand, t, RELOAD.length) or ZERO)))
+	local lArmV = Motion.arm(L_REST, L_HALF, L_SHOULDER, lp * 0.35 + elbow, handV)
+	local rArmV = Motion.arm(R_REST, R_HALF, R_SHOULDER, lp * 0.35, gun * (R_HAND + (t and offAt(TUNE.trk.rhand, t, RELOAD.length) or ZERO)))
 	local inv = gun:Inverse()
 	motors.LeftArm.Transform = LC0_INV * inv * lArmV
 	motors.RightArm.Transform = RC0_INV * inv * rArmV
