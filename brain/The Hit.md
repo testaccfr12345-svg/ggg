@@ -345,3 +345,5 @@ For ALL guns in The Hit:
 ## NEXT BIG THING: Mission 1 (user, 2026-12-22)
 - "make it EXTREMELY detailed, good ass graphics, good lighting for PC and mobile, good optimized, no bugs. idc put all effort in, all usage. use agents, stack them for everything, multitask."
 - **"dont start yet"**: he first wants to hear what else could go in. Start only when he says so. First finish soldier body, gun sounds, footsteps.
+- **User picks for Mission 1 so far (still not started):** (1) fist fighting YES, must be insanely realistic, for the player AND the NPC. (2) The Rookie with taking his pistol YES. (3) Intro cutscene YES: "do it with rigs, no avatars, just a rig with nothing, animate everything so good", super important, may take hours (4 h is fine), has to be super good.
+- Still open: 4 objectives / checkpoints / death + end screen, 5 rain at night, 6 city sounds + music, 7 things that react, 8 sneak or fight, 9 short pistol shootout at the end, 10 secrets, 11 graphics settings, fists only at the start or not, how the cutscene rigs should look (blank or dressed).
