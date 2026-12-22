@@ -656,7 +656,7 @@ local function shoot()
 	local first = S.burst == 0 and 1.3 or 1
 	S.drift = math.clamp(S.drift + (math.random() - 0.45) * 0.7, -1, 1)
 	local hard = S.burst == 0 and 1.06 or 0.97 -- same peaks as before
-	kick:hit(V3(wob(0.003), 0.0030, 0.066 * hard), V3(0.0655 * hard, S.drift * 0.0255 + wob(0.0136), wob(0.0238)))
+	kick:hit(V3(wob(0.003), 0.0010, 0.066 * hard), V3(0.0655 * hard, S.drift * 0.0255 + wob(0.0136), wob(0.0238)))
 	S.heat = math.min(S.heat + 1, 14)
 	if os.clock() < S.smokeAlive then
 		barrel.TimeScale = 5

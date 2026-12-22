@@ -54,6 +54,10 @@ local LOWER_T, LAG = 0.19, 0.035
 
 local function raise(now)
 	S.hideAt = nil
+	if not folder.Parent then -- they are out of the picture: a fresh start from below, whatever the clock did in between
+		R.draw:hide()
+		L.draw:hide()
+	end
 	R.draw:up(now + R.first)
 	L.draw:up(now + L.first)
 end

@@ -93,6 +93,9 @@ local function slopes(keys, i, none)
 	end
 	local sb = (b[2] - k[2]) / math.max(1e-4, b[1] - k[1])
 	local da, db = k[1] - a[1], b[1] - k[1]
+	if math.max(da, db) > 8 * math.min(da, db) then
+		da, db = db, da -- two keys almost on top of each other must not bend the long way next to them
+	end
 	local m = (sa * db + sb * da) / (da + db)
 	return m, m
 end
@@ -410,9 +413,12 @@ function Glide:set(p)
 	self.p, self.v, self.goal, self.left = p, 0, p, 0
 end
 function Glide:to(goal, time, wait)
-	self.goal, self.left, self.wait = goal, time, wait or 0
+	self.goal, self.left, self.wait, self.fresh = goal, time, wait or 0, true
 end
 function Glide:step(dt)
+	if self.fresh then
+		self.fresh, dt = false, math.min(dt, 1 / 60) -- the button press can sit in the middle of a long frame
+	end
 	if self.wait and self.wait > 0 then
 		self.wait -= dt
 		self.p += self.v * dt
@@ -472,7 +478,7 @@ function Draw:up(at)
 end
 -- deep = how far out it has to go: 1 = normal, more when the gun is held higher than usual (in the middle of a reload)
 function Draw:down(at, T, deep)
-	self.off, self.T, self.from, self.deep = at, T, {}, deep or 1
+	self.off, self.T, self.from, self.deep = at, math.max(0.08, T - 0.03), {}, deep or 1 -- out of the picture two frames before it is hidden
 end
 -- fully out again (character reset)
 function Draw:hide()

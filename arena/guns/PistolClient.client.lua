@@ -523,7 +523,7 @@ local function shoot()
 	local air = hum and hum.FloorMaterial == Enum.Material.Air
 	local spread = G.Spread.Hip + S.heat + (moving and G.Spread.Move or 0) + (air and G.Spread.Air or 0)
 	S.heat = math.min(G.Spread.Max, S.heat + G.Spread.PerShot)
-	local cam = camera.CFrame
+	local cam = S.aim or camera.CFrame -- where the player looks, without the lean and the shake
 	local r = math.rad(spread) * math.sqrt(math.random())
 	local a = math.random() * math.pi * 2
 	local dir = (cam * CFrame.Angles(math.sin(a) * r, math.cos(a) * r, 0)).LookVector
@@ -927,6 +927,7 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 	local shake = S.cam.p + head:step(lean, dt, S.holsterAt)
 	S.shake = CFrame.Angles(shake.X, shake.Y, 0) -- taken off again next frame; the roll goes away by itself (the camera script rebuilds it level)
 	if not TUNE.viewCF then
+		S.aim = camera.CFrame
 		camera.CFrame *= S.shake * CFrame.Angles(0, 0, shake.Z)
 	end
 end)

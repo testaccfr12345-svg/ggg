@@ -3,9 +3,9 @@ Finds script errors, parts that jump or pop inside the picture, impossible poses
 import json,os,sys,subprocess,random,argparse,numpy as np
 from concurrent.futures import ThreadPoolExecutor
 import suite, view as VW
-A=argparse.ArgumentParser(); A.add_argument('lo',type=int); A.add_argument('hi',type=int); A.add_argument('--dir'); A.add_argument('--guns',default='AKM,USP,DEAGLE,R870,UZI'); A.add_argument('--show',type=int,default=30); A.add_argument('--jump',type=float,default=0.10); A=A.parse_args()
+A=argparse.ArgumentParser(); A.add_argument('lo',type=int); A.add_argument('hi',type=int); A.add_argument('--dir'); A.add_argument('--guns',default='AKM,USP,DEAGLE,R870,UZI'); A.add_argument('--show',type=int,default=30); A.add_argument('--jump',type=float,default=0.10); A.add_argument('-j',type=int,default=5); A=A.parse_args()
 os.makedirs('runs/fuzz',exist_ok=True); GUNS=A.guns.split(',')
-GR={'ViewModel':('Gun','Mag','LeftArm','RightArm'),'ShotgunVM':('Gun','LeftArm','RightArm'),'PistolView':('Frame','Slide','Magazine','LeftArm','RightArm','Silencer','Suppressor'),'DeagleView':('Frame','Slide','Magazine','LeftArm','RightArm')}
+GR={'AKM_Fists':('AKM_RightArm','AKM_LeftArm'),'ViewModel':('Gun','Mag','LeftArm','RightArm'),'ShotgunVM':('Gun','LeftArm','RightArm'),'PistolView':('Frame','Slide','Magazine','LeftArm','RightArm','Silencer','Suppressor'),'DeagleView':('Frame','Slide','Magazine','LeftArm','RightArm')}
 def make(seed):
     r=random.Random(seed); ev=[]; t=0.3; cur=None; dur=9.0; ev2=[]
     while t<dur-1.6:
@@ -92,7 +92,7 @@ def scan(d):
     return out
 if __name__=='__main__':
     from collections import Counter
-    with ThreadPoolExecutor(5) as ex: R=list(ex.map(run,range(A.lo,A.hi)))
+    with ThreadPoolExecutor(A.j) as ex: R=list(ex.map(run,range(A.lo,A.hi)))
     C=Counter(); n=0
     for seed,o,s in R:
         for x in o:

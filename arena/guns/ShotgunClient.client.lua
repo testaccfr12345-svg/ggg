@@ -552,7 +552,7 @@ local function shoot()
 	muzzleFlash()
 	puff:Emit(9)
 	local side = math.random() < 0.5 and -1 or 1
-	kick:hit(V3(wob(0.0032), 0.0010, 0.0896), V3(0.0880, wob(0.018), 0), V3(0, 0.0100, 0.1168), V3(0.1146, wob(0.010), side * 0.016 + wob(0.014))) -- same peaks as the tuned recoil
+	kick:hit(V3(wob(0.0032), -0.0015, 0.0896), V3(0.0880, wob(0.018), 0), V3(0, 0.0040, 0.1168), V3(0.1146, wob(0.010), side * 0.016 + wob(0.014))) -- same peaks as the tuned recoil
 	head:shot(0.45, 0, side * 0.55)
 	head:hit(0, 0, side * 0.9)
 	S.heat = math.min(S.heat + 4, 14)
@@ -867,7 +867,7 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	end
 	local pumpT = mode == nil and u or -1
 	local pump = pumpT > 0 and PUMP.slide:at(pumpT) or 0
-	local side = S.rl and S.rl.stage == "shell" and S.rl.side or ZERO
+	local side = not TUNE.freeze and S.rl and S.rl.stage == "shell" and S.rl.side or ZERO
 	local wait = S.load == 1 and 0.05 or 0.03 -- the hand leaves first, the gun answers
 	S.loadFor = (S.load == S.loadGoal) and (S.loadFor or 0) + dt or 0
 	S.loadGoal = S.load
@@ -947,7 +947,7 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	-- the right arm: hand on the grip, elbow with the body
 	local rTune = CFrame.new(TUNE.rpos) * CFrame.Angles(math.rad(TUNE.rrot.X), math.rad(TUNE.rrot.Y), math.rad(TUNE.rrot.Z))
 	local rGun = RIGHT_C0 * RSHIFT * rTune
-	local rRef = Motion.around(PIVOT, dp, dr * 0.35) * ref * rGun
+	local rRef = Motion.around(PIVOT, dp, dr) * ref * rGun
 	rArm.CFrame = cam * Motion.arm(rRef, R_HALF, rRef * V3(0, -R_HALF * 1.4, 0), lp * 0.35, gun * (rGun * V3(0, R_HALF, 0)))
 
 	local gunW = cam * gun
