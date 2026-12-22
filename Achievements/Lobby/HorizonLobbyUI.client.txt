@@ -61,8 +61,8 @@ local ICONS = {
 	crown = "rbxassetid://120466349341485",
 	dna = "rbxassetid://133124219242510",
 	shop = "rbxassetid://81603692822674",
-	grid = "rbxassetid://0",
-	cup = "rbxassetid://0",
+	grid = "rbxassetid://80532138654924",
+	cup = "rbxassetid://88822470024355",
 }
 local ICON_FALLBACK = { chevron = ">", back = "<", plus = "+" }
 local Players = game:GetService("Players")

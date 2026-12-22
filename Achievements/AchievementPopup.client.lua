@@ -2,10 +2,10 @@ local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local ContentProvider = game:GetService("ContentProvider")
 
-local TEST_ON_START = true
+local TEST_ON_START = false
 
 local ACHIEVEMENTS = {
-	{ Key = "Crab", Name = "Crab hunter", Text = "Catch 25 crabs", Stars = 2, Image = "rbxassetid://0", Photo = true },
+	{ Key = "Crab", Name = "Crab hunter", Text = "Catch 25 crabs", Stars = 2, Image = "rbxassetid://117580687518212", Photo = true },
 	{ Key = "Planks", Name = "Woodworker", Text = "Get your first planks", Stars = 1, Image = "rbxassetid://78387750873126" },
 	{ Key = "Stone", Name = "Rock solid", Text = "Collect 100 stone", Stars = 3, Image = "rbxassetid://127351259030040" },
 	{ Key = "Fiber", Name = "Fiber collector", Text = "Collect 50 fiber", Stars = 2, Image = "rbxassetid://85899584797851" },
@@ -14,7 +14,7 @@ local ACHIEVEMENTS = {
 
 local CONFIG = {
 	Title = "Achievement",
-	Star = "rbxassetid://0",
+	Star = "rbxassetid://133040329827392",
 	MaxStars = 4,
 	Hold = 4,
 	SlideIn = 0.6,
