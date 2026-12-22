@@ -462,3 +462,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 - The Hit - Crosshair C, no hit mark. NPC: only the gun hold better, nothing else. Flash + smoke: same style as the old ones but better, better timings, different per gun.
 - 2026-12-22 - The Hit - Crosshair C, new flash + smoke (old style, different per gun) and the new soldier hold are installed and tested live; he is trying them right now.
 - 2026-12-22 - The Hit - Soldier hold polished (grip in the fist, face free, gun visible from the front), old/new photo sent. Fixed: shooting with the pistols while dead. Asked him about two old soldier bugs (flash in front of the barrel, reload click after death).
+- 2026-12-22 - The Hit - Everything saved in TheHit.rbxl (crosshair C, flash + smoke, final soldier hold, dead-shooting fix). Waiting for his answer about the two old soldier bugs.
