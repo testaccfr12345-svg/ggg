@@ -368,8 +368,14 @@ function Gun:eject()
 	if not port then
 		return
 	end
-	if #shells >= SHELL_MAX then
-		drop(table.remove(shells, 1))
+	local n, first = 0, nil -- the soldiers have places of their own, theirs must not push the player's shells away
+	for i, s in ipairs(shells) do
+		if s.own == self.own then
+			n, first = n + 1, first or i
+		end
+	end
+	if n >= (self.own and SHELL_MAX or 6) then
+		drop(table.remove(shells, first))
 	end
 	local kind = self.own and c[1] or c[1] .. "Far"
 	local s = pool[kind] and table.remove(pool[kind])
@@ -382,9 +388,11 @@ function Gun:eject()
 	s.rot = port.Rotation * CFrame.Angles(0, math.pi, 0) -- base to the back, like it sat in the chamber
 	s.axis = (port.UpVector * (0.7 + random()) + port.RightVector * (random() - 0.5) + port.LookVector * (random() - 0.5)).Unit
 	s.spin = c[6] * (0.75 + random() * 0.5)
-	s.hits, s.rest, s.born = 0, nil, now
+	s.hits, s.rest, s.born, s.own = 0, nil, now, self.own
 	-- where is the floor, is there a wall next to the port? two rays, then the flight is only arithmetic
-	rays.FilterDescendantsInstances = { camera, player.Character }
+	local skip = { camera, player.Character }
+	skip[#skip + 1] = workspace:FindFirstChild("Enemies") -- his own arm is not the floor
+	rays.FilterDescendantsInstances = skip
 	local flat = V3(s.vel.X, 0, s.vel.Z)
 	local wall = flat.Magnitude > 1 and workspace:Raycast(s.pos, flat * 0.5, rays)
 	s.wall = wall and { p = wall.Position, n = wall.Normal } or nil
@@ -399,7 +407,7 @@ local function stepShells(dt)
 	for i = #shells, 1, -1 do
 		local s = shells[i]
 		if s.rest then
-			if now - s.rest > SHELL_STAY or #shells > SHELL_MAX then
+			if now - s.rest > SHELL_STAY then
 				table.remove(shells, i)
 				drop(s)
 			end

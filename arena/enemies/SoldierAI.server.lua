@@ -506,7 +506,7 @@ local function perceive(E, dt)
 				E.heardShot = shotAt
 				local sp = plr:GetAttribute("ShotPos")
 				local range = plr:GetAttribute("ShotQuiet") and E.C.hearQuiet or E.C.hearLoud
-				if typeof(sp) == "Vector3" and (sp - eye).Magnitude < range then
+				if typeof(sp) == "Vector3" and now() - shotAt < 1 and (sp - eye).Magnitude < range then
 					E.heard = sp
 					E.heardAt = now()
 				end
@@ -583,6 +583,7 @@ function setState(E, s)
 		E.nextMove = now() + rnd(0.3, 1.2)
 		alertSquad(E, E.lastKnown)
 	elseif s == "search" then
+		E.aware = 0 -- he has to see him again, or he shouts "there he is" for ever
 		E.searchUntil = now() + E.C.searchTime
 		E.searchLook = 0
 		say(E, "lost")
@@ -925,9 +926,11 @@ local function spawnAt(sp)
 				E.lastKnown = from
 				if E.state ~= "combat" then
 					E.lastSeen = now() - 1
-					say(E, "hurt", true)
+					if hp > 0 then
+						say(E, "hurt", true)
+					end
 					setState(E, "combat")
-				elseif math.random() < 0.35 then
+				elseif hp > 0 and math.random() < 0.35 then
 					say(E, "hurt")
 				end
 			end

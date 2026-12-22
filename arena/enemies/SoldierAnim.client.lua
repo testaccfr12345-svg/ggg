@@ -77,6 +77,10 @@ local function find(m)
 			end
 		end
 	end
+	local grip = Instance.new("Motor6D") -- a Weld counts as rigid: changing it every frame makes Roblox go through the whole body every time
+	grip.Name, grip.Part0, grip.Part1, grip.C0, grip.C1, grip.Parent = "Grip", ra, handle, gw.C0, gw.C1, handle
+	gw:Destroy()
+	j.gun = grip
 	local tip = Instance.new("Attachment")
 	tip.Name, tip.Position, tip.Parent = "BarrelEnd", MUZZLE, handle
 	local r = {
@@ -128,7 +132,7 @@ end
 local function bareMag(r)
 	local p = r.mag:Clone()
 	for _, d in ipairs(p:GetDescendants()) do
-		if d:IsA("JointInstance") or d:IsA("Constraint") or d:IsA("Attachment") then
+		if d:IsA("JointInstance") or d:IsA("WeldConstraint") or d:IsA("Constraint") or d:IsA("Attachment") then
 			d:Destroy()
 		end
 	end
@@ -221,7 +225,7 @@ end
 local function dropGun(r) -- the gun leaves his hands: a copy that really falls
 	local ak = r.ak:Clone()
 	for _, d in ipairs(ak:GetDescendants()) do
-		if d:IsA("Attachment") or d:IsA("Beam") or d:IsA("Light") or d:IsA("ParticleEmitter") or (d:IsA("Weld") and not (d.Part1 and d.Part1:IsDescendantOf(ak) and d.Part0 and d.Part0:IsDescendantOf(ak))) then
+		if d:IsA("Attachment") or d:IsA("Beam") or d:IsA("Light") or d:IsA("ParticleEmitter") or (d:IsA("JointInstance") and not (d.Part1 and d.Part1:IsDescendantOf(ak) and d.Part0 and d.Part0:IsDescendantOf(ak))) then
 			d:Destroy()
 		end
 	end
@@ -241,6 +245,7 @@ local function dropGun(r) -- the gun leaves his hands: a copy that really falls
 	end
 	ak.Name = "DroppedAKM"
 	ak.Parent = workspace
+	r.drop = ak
 	local aside = Vector3.yAxis:Cross(r.fall.push) * (math.random() < 0.5 and 1 or -1) -- beside him, not under him
 	loose(main, aside * (5.5 + math.random() * 2) + r.fall.push * 1.5 + V3(0, 3.5, 0), V3(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 9, 20, nil)
 	Debris:AddItem(ak, 20)
@@ -277,9 +282,11 @@ local function stepFall(r, now)
 		end
 	end
 	if t > BODY_STAYS then
-		for _, d in ipairs(r.m:GetDescendants()) do
-			if d:IsA("BasePart") and not d:IsDescendantOf(r.ak) then
-				d.LocalTransparencyModifier = math.clamp((t - BODY_STAYS) / 0.9, 0, 1)
+		for _, m in ipairs({ r.m, r.drop }) do
+			for _, d in ipairs(m:GetDescendants()) do
+				if (d:IsA("BasePart") or d:IsA("Decal")) and not d:IsDescendantOf(r.ak) then
+					d.LocalTransparencyModifier = math.clamp((t - BODY_STAYS) / 0.9, 0, 1)
+				end
 			end
 		end
 	end

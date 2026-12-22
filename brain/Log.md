@@ -473,3 +473,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 - The Hit - He recorded the CALIBER AK reload in slow motion for me; copy its times and angles.
 - 2026-12-22 - The Hit - AK reload rebuilt 1:1 from his slow motion clip, soldier update in, both saved. Next: his OK, reviewers findings for the soldier, then all gun sounds.
 - 2026-12-22 - The Hit - AK reload approved ("its good"), but the gun came too close: distance put back to the hold, installed + saved. Rule: never move a gun closer without asking.
+- 2026-12-22 - The Hit - Soldier: 8 bugs found by reviewers and fixed. Team of agents makes all gun sounds from real CC0 recordings, he listens before anything is uploaded.

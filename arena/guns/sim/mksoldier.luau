@@ -21,7 +21,7 @@ local ak = Instance.new("Model") ak.Name = "AKM"
 local handle = part("Handle", Vector3.new(0.18, 0.18, 0.18), ak) handle.Transparency = 1
 ak.PrimaryPart = handle
 local w = Instance.new("Weld") w.Part0 = ra w.Part1 = handle w.C0 = CFrame.new(0, -1, 0) w.C1 = CFrame.new() w.Parent = handle
-local function fix(name, size, at) local p = part(name, size, ak) local k = Instance.new("Weld") k.Part0 = handle k.Part1 = p k.C0 = CFrame.new(at) k.C1 = CFrame.new() k.Parent = p return p end
+local function fix(name, size, at) local p = part(name, size, ak) p.CFrame = handle.CFrame * CFrame.new(at) local k = Instance.new("WeldConstraint") k.Part0 = handle k.Part1 = p k.Parent = p return p end -- like in the place: a WeldConstraint inside each part
 fix("P6", Vector3.new(0.113, 0.9, 0.72), Vector3.new(-0.011, -0.141, -0.782))
 fix("P15", Vector3.new(0.11, 0.35, 1.7), Vector3.new(-0.02, 0.3, -1.9))
 fix("P4", Vector3.new(0.17, 0.5, 1.3), Vector3.new(-0.02, 0.2, 0.62))

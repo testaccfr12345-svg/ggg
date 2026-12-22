@@ -137,7 +137,7 @@ local PARTS = { Part = true, MeshPart = true, UnionOperation = true, WedgePart =
 local JOINTS = { Motor6D = true, Weld = true, WeldConstraint = true, Motor = true }
 local PARENT = { -- IsA chains we need
 	Part = { "BasePart", "PVInstance", "FormFactorPart" }, MeshPart = { "BasePart", "PVInstance", "TriangleMeshPart" }, Model = { "PVInstance" }, Tool = { "BackpackItem", "Model", "PVInstance" },
-	Motor6D = { "JointInstance", "Motor" }, Weld = { "JointInstance" }, WeldConstraint = { "Constraint" }, SpecialMesh = { "DataModelMesh", "FileMesh" }, Folder = {},
+	Motor6D = { "JointInstance", "Motor" }, Weld = { "JointInstance" }, WeldConstraint = {}, SpecialMesh = { "DataModelMesh", "FileMesh" }, Folder = {},
 	LocalScript = { "BaseScript", "LuaSourceContainer" }, ModuleScript = { "LuaSourceContainer" },
 }
 local SIGNALS = {}
@@ -261,7 +261,10 @@ IMT.__newindex = function(self, k, v)
 	if JOINTS[cls] then
 		if k == "Part1" then
 			if p.Part1 and rawget(p.Part1, "_joint") == self then rawset(p.Part1, "_joint", nil) end
-			if v then rawset(v, "_joint", self) end
+			if v then
+				if cls == "WeldConstraint" and p.Part0 then p._rel = worldCF(p.Part0):ToObjectSpace(worldCF(v)) end -- it keeps the parts as they are now
+				rawset(v, "_joint", self)
+			end
 		end
 		if k == "Transform" then
 			local x = v.X
