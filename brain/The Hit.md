@@ -338,3 +338,5 @@ For ALL guns in The Hit:
 - `SoldierLife` / `SoldierFall` = FIRST versions (old poses + kneeling + flinch). The motion team builds the real ones, same interface.
 - `Steps` (footsteps) is in, its list is empty until the user approves the recordings. `RbxCharacterSounds` override waits for that (`enemies/wish/`).
 - Removed `workspace.SoldierPreview` (my old frozen copy in front of the spawn, it caught bullets).
+
+- **User 2026-12-22 (after the first version):** "now make VERYYY good and realistic animations for npcs, walking, and other animation things. running, especially when dying getting killed." Most important: the death, then running and walking. He also asked where the sounds are: they are being made, he has to hear them before upload.
