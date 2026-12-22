@@ -82,7 +82,7 @@ Guns.USP_Compact = {
 	-- how it is carried (GunMotion): light gun, quick hands
 	Motion = {
 		Life = { seed = 7, breathY = 0.0075, breathRot = V(0.0035, 0.0008, 0.0022) },
-		Draw = {},
+		Draw = { y = { 0, 1.95, 0.73 }, pitch = { 0.01, 2.35, 0.55 }, roll = { 0.06, 1.9, 0.56 } }, -- flicks up past the line and settles
 		Join = 0.26, JoinWait = 0.05, -- left hand: how long it needs to the grip, how long it waits
 		GunHz = 4.8, KnockHz = 6.4, Seat = 1, Slam = 1, Head = 1,
 		-- shape of the kick (the strength is Kick above): share and speed of the wrists and of the arms, how far the hands rise, camera shiver
@@ -151,7 +151,7 @@ Guns.DesertEagle = {
 	-- how it is carried (GunMotion): two kilos, everything takes a bit longer to start and to stop
 	Motion = {
 		Life = { seed = 13, breathY = 0.0085, breathRot = V(0.0045, 0.0010, 0.0028), lagHz = 1.75, lagZ = 0.68, inertia = 0.0032, sagRot = V(-0.030, -0.008, 0.022), sag = V(0, -0.018, 0.005) },
-		Draw = { y = { 0, 1.75, 0.84 }, pitch = { 0.05, 1.8, 0.64 }, roll = { 0.09, 1.55, 0.60 } }, -- less swing up than a light gun, then a short sag
+		Draw = { y = { 0, 1.95, 0.80 }, pitch = { 0.02, 2.1, 0.62 }, roll = { 0.08, 1.7, 0.58 } }, -- less swing up than a light gun, then a short sag
 		Join = 0.28, JoinWait = 0.06,
 		GunHz = 4.2, KnockHz = 5.4, Seat = 1.2, Slam = 1.6, Head = 1.25,
 		-- fitted to slow motion of a real .50: up in 0.045 s, half way down at 0.1 s, held until 0.17 s, home at 0.3 s, small dip

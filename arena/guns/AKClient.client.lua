@@ -900,7 +900,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	end
 	if up >= 1 and not S.grabbed and not S.holsterAt then
 		S.grabbed = true
-		knock:hit(V3(0.002, 0.006, 0.002), deg(0.6, 0, 0.6)) -- palm lands on the handguard
+		knock:hit(V3(0.002, -0.011, 0.003), deg(-0.9, 0, 0.9)) -- the weight drops into the left palm
 		head:hit(0.12, 0, 0.08)
 	end
 	handV = handover:step(CFrame.new(handV), dt).Position

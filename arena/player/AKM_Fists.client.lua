@@ -41,7 +41,7 @@ local function makeHand(name, fist, dir, roll, seed, first)
 	local rest = CFrame.fromMatrix(fist + dir * HALF, right, dir) * CFrame.Angles(0, math.rad(roll), 0)
 	return {
 		part = part, fist = fist, rest = rest, elbow = fist + dir * (HALF * 2.4), first = first,
-		life = Motion.life({ seed = seed, breathY = 0.011, breathRot = ZERO, driftRot = ZERO, drift = V3(0.006, 0.006, 0.006), lag = 0.13, lagMax = 0.05, lagPos = 0.9, strafeRoll = 0 }),
+		life = Motion.life({ seed = seed, breathY = 0.011, breathRot = ZERO, driftRot = ZERO, drift = V3(0.006, 0.006, 0.006), lag = 0.13, lagMax = 0.05, lagPos = 0.9, strafeRoll = 0, carryRot = ZERO }),
 		draw = Motion.draw(V3(fist.X > 0 and 0.05 or -0.05, -1.05, 0.16), ZERO, { y = { 0, 2.0, 0.68 }, x = { 0.03, 1.8, 0.8 }, z = { 0.05, 1.7, 0.66 } }),
 	}
 end

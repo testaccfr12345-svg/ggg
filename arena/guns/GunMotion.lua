@@ -207,14 +207,19 @@ local LIFE = {
 	lagHz = 2.0,
 	lagZ = 0.72,
 	lagPos = 0.45,
-	lagRoll = 0.30,
+	lagRoll = 0.45,
 	-- body speed changes, all axes: offset per stud/s of speed change
 	inertia = 0.0026,
 	inertiaHz = 2.1,
 	inertiaZ = 0.62,
 	inertiaPitch = 0.55,
-	inertiaMax = 0.045,
+	inertiaMax = 0.052,
 	strafeRoll = 0.012,
+	-- on the move the gun is carried a little lower and looser: it sinks with the first steps and comes back up after the last one
+	carry = V3(0.002, -0.017, 0.006),
+	carryRot = V3(-0.009, 0.002, 0.015),
+	carryHz = 1.65,
+	carryZ = 0.62,
 	-- one hand only: the muzzle sinks a little and everything wanders more
 	sag = V3(0, -0.012, 0.004),
 	sagRot = V3(-0.020, -0.006, 0.016),
@@ -231,13 +236,13 @@ function GunMotion.life(cfg)
 	end
 	return setmetatable({
 		c = c, t = 0, ph = 0, tired = 0, w = 1,
-		look = GunMotion.vec(), body = GunMotion.vec(), tilt = GunMotion.num(), hold = GunMotion.num(1),
+		look = GunMotion.vec(), body = GunMotion.vec(), tilt = GunMotion.num(), hold = GunMotion.num(1), move = GunMotion.num(),
 		vel = ZERO, camY = nil, last = nil, p = ZERO, r = ZERO,
 	}, Life)
 end
 function Life:reset()
 	self.last, self.camY = nil, nil
-	self.look, self.body, self.tilt = GunMotion.vec(), GunMotion.vec(), GunMotion.num()
+	self.look, self.body, self.tilt, self.move = GunMotion.vec(), GunMotion.vec(), GunMotion.num(), GunMotion.num()
 	self.vel = ZERO
 end
 -- cam = camera CFrame before shake, root = HumanoidRootPart, hum = Humanoid, support = 1 both hands on the gun .. 0 only one
@@ -310,6 +315,9 @@ function Life:step(dt, cam, root, hum, support, quiet)
 	rot += V3((bp.Y - bp.Z * 0.5) * c.inertiaPitch, -bp.X * c.inertiaPitch * 0.6, 0)
 	spring(self.tilt, -clamp(self.vel.X / 12, -1.2, 1.2) * c.strafeRoll, 1.7, 0.8, dt)
 	rot += V3(0, 0, self.tilt.p)
+	local on = spring(self.move, clamp((flat - 1) / 8, 0, 1), c.carryHz, c.carryZ, dt)
+	pos += c.carry * on
+	rot += c.carryRot * on
 
 	-- one hand
 	pos += c.sag * free
