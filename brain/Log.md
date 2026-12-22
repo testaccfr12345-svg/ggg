@@ -459,3 +459,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 - The Hit - 6 hit pictures uploaded, installed, checked live, saved. Gun round 2 finished; inspect waits for his references.
 - 2026-12-22 - The Hit - User wants a crosshair now (old rule was: no crosshair). Picture first.
 - 2026-12-22 - The Hit - Crosshair options A-D sent, waiting for his pick.
+- 2026-12-22 - The Hit - Crosshair C, no hit mark. NPC: only the gun hold better, nothing else. Flash + smoke: same style as the old ones but better, better timings, different per gun.

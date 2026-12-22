@@ -275,3 +275,7 @@ For ALL guns in The Hit:
 
 - User 2026-12-22: "we need a crosshair" (replaces the old "no crosshair" rule). Picture with options first.
 - Crosshair picture sent 2026-12-22 (`arena/guns/sim/crosspic.py`, white with thin dark edge, on a real screenshot): A dot, B 4 lines that open with the real spread, C 4 lines + dot, D open top + dot; shotgun = ring the size of the pellet cone. My pick B. Waiting for his pick.
+- USER 2026-12-22 (three jobs):
+  1. Crosshair = C (4 lines + dot, opens with the real spread; shotgun ring as shown). NO hit mark.
+  2. NPC: make the way the soldier HOLDS the gun better. ONLY that, nothing else on the NPC.
+  3. Muzzle flash + smoke: "i didnt mean same thing, i meant literal same STYLE just better, better timings, and each different for each gun". So: keep the old look (same kind of pictures, little smoke), but upgraded, better timed, and every gun its own.
