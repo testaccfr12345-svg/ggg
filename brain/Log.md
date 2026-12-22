@@ -434,3 +434,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 - The Horizon - Sent all lobby UIs zip (Horizon_Lobby_UIs.zip).
 - 2026-12-22 - The Horizon - Sent Horizon_All_UIs.zip (lobby + avatar + in-game + new).
 - 2026-12-22 - The Horizon - Lobby zip only (+avatar); all-UIs zip removed.
+- 2026-12-22 - The Horizon - Objective UI options A/B/C sent, waiting for pick.
