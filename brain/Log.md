@@ -520,3 +520,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 The Horizon: new legendary spin rejected and removed, his old one is back. Topic closed, no mythic.
 - 2026-12-22 The Horizon: Quartz logo removed from the lobby.
 - 2026-12-22 The Horizon: objective UI without the dark shadow, smaller ring, lined up with the health icons.
+- 2026-12-22 The Horizon: objective UI a bit bigger and in the middle of the screen height.
+- 2026-12-22: the container restarted and stopped 3 background jobs of The Hit (soldier walk/run/crouch, gun looks, choke + knife playable). Not started again until the user says go.

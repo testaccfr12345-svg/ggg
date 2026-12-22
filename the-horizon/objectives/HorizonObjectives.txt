@@ -10,13 +10,13 @@ local CONFIG = {
 	FontScale = 1.354,
 	DesignWidth = 896,
 	DesignHeight = 414,
-	RingX = 31,
-	CenterY = 166,
-	RingCell = 38,
-	ItemSize = 22,
-	TextX = 57,
-	TitleSize = 14,
-	HintSize = 11,
+	RingX = 33,
+	CenterY = 0.5,
+	RingCell = 42,
+	ItemSize = 24,
+	TextX = 61,
+	TitleSize = 15.5,
+	HintSize = 12,
 	CountGap = 5.5,
 	OldAlpha = 0.64,
 	HoldDone = 0.9,
@@ -101,9 +101,9 @@ local function label(name, size, color, y)
 	end)
 	return t
 end
-local title = label("Title", CONFIG.TitleSize, CONFIG.Cream, -7)
-local count = label("Count", CONFIG.TitleSize, CONFIG.Cream, -7)
-local hint = label("Hint", CONFIG.HintSize, CONFIG.Yellow, 8)
+local title = label("Title", CONFIG.TitleSize, CONFIG.Cream, -8)
+local count = label("Count", CONFIG.TitleSize, CONFIG.Cream, -8)
+local hint = label("Hint", CONFIG.HintSize, CONFIG.Yellow, 9)
 
 local tweens = {}
 local function tween(obj, time, style, dir, goal, delay)
@@ -187,7 +187,7 @@ end
 local function drawText()
 	title.Text = state.Title
 	hint.Text = state.Hint
-	local y = state.Hint ~= "" and -7 or 0
+	local y = state.Hint ~= "" and -8 or 0
 	local w = widthOf(title, state.Title)
 	title.Position = UDim2.new(0, CONFIG.TextX, 0.5, y)
 	title.Size = UDim2.fromOffset(w + 4, 20)
@@ -302,19 +302,27 @@ for name, fn in pairs(api) do
 end
 
 local lowered = 0
+local function middle()
+	local size = full.AbsoluteSize
+	if size.Y < 1 then
+		return gui.AbsoluteSize.Y * CONFIG.CenterY
+	end
+	return full.AbsolutePosition.Y + size.Y * CONFIG.CenterY - gui.AbsolutePosition.Y
+end
+
 local function blockedBy()
 	local buttons = playerGui:FindFirstChild("HorizonMobileButtons")
 	if not buttons or (buttons:IsA("ScreenGui") and not buttons.Enabled) then
 		return 0
 	end
 	local k = fit.Scale
-	local top = CONFIG.CenterY * k - 24 * k
+	local top = middle() - 26 * k
 	local left = CONFIG.RingX * k
 	for _, name in ipairs({ "Spear", "Lower" }) do
 		local b = buttons:FindFirstChild(name, true)
 		if b and b:IsA("GuiObject") and b.Visible then
 			local p, s = b.AbsolutePosition - gui.AbsolutePosition, b.AbsoluteSize
-			if p.X < left + 110 * k and p.X + s.X > left - 24 * k and p.Y < top + 48 * k and p.Y + s.Y > top then
+			if p.X < left + 110 * k and p.X + s.X > left - 24 * k and p.Y < top + 52 * k and p.Y + s.Y > top then
 				return p.Y + s.Y + 6 * k - top
 			end
 		end
@@ -331,7 +339,7 @@ local function place(animate)
 	end
 	fit.Scale = math.max(0.6, math.min(size.X / CONFIG.DesignWidth, size.Y / CONFIG.DesignHeight))
 	lowered = math.floor(blockedBy() + 0.5)
-	local at = UDim2.fromOffset(0, math.floor(CONFIG.CenterY * fit.Scale + lowered + 0.5))
+	local at = UDim2.fromOffset(0, math.floor(middle() + lowered + 0.5))
 	if animate then
 		tween(tracker, 0.3, "Quint", "Out", { Position = at })
 	else
@@ -379,7 +387,7 @@ if TEST_BUTTON then
 		local o = OBJECTIVES[index]
 		setObjective(o.Title, o.Hint, o.Image, 0, o.Need)
 	end
-	local b = make("TextButton", { Name = "TestPlusOne", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 48), Size = UDim2.fromOffset(44, 26), BackgroundColor3 = CONFIG.Yellow, AutoButtonColor = false, Font = CONFIG.Font, Text = "+1", TextSize = 20, TextColor3 = Color3.fromRGB(27, 26, 20) }, tracker)
+	local b = make("TextButton", { Name = "TestPlusOne", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 52), Size = UDim2.fromOffset(44, 26), BackgroundColor3 = CONFIG.Yellow, AutoButtonColor = false, Font = CONFIG.Font, Text = "+1", TextSize = 20, TextColor3 = Color3.fromRGB(27, 26, 20) }, tracker)
 	make("UICorner", { CornerRadius = UDim.new(0, 7) }, b)
 	b.Activated:Connect(function()
 		if state then
