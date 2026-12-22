@@ -4,9 +4,21 @@ local Players = game:GetService("Players")
 local SoundService = game:GetService("SoundService")
 
 local Steps = {}
--- LIST[kind] = { volume, asset id }. One file holds 8 different steps, a new one starts every 0.8 s
+-- All of them lie in one file. LIST[kind] = { volume, where its 8 different steps begin in the file }, a new one starts every 0.8 s
+local PACK = "rbxassetid://137459509372459"
 local LIST = {
-	--LIST
+	concrete = { 0.50, 0.0 },
+	tile = { 0.42, 6.4 },
+	wood = { 0.45, 12.8 },
+	metal = { 0.42, 19.2 },
+	gravel = { 0.40, 25.6 },
+	water = { 0.42, 32.0 },
+	grass = { 0.62, 38.4 },
+	dirt = { 0.65, 44.8 },
+	sand = { 0.62, 51.2 },
+	snow = { 0.48, 57.6 },
+	carpet = { 0.70, 64.0 },
+	gear = { 0.60, 70.4 },
 }
 Steps.LIST = LIST
 local TAKES, GRID, LONG = 8, 0.8, 0.6
@@ -34,7 +46,7 @@ local function sound(parent, kind) -- two for every kind of ground and whoever w
 		p = { at = 1 }
 		for i = 1, 2 do
 			local s = Instance.new("Sound")
-			s.Name, s.SoundId = "Step", "rbxassetid://" .. LIST[kind][2]
+			s.Name, s.SoundId = "Step", PACK
 			s.RollOffMode, s.RollOffMinDistance, s.RollOffMaxDistance = Enum.RollOffMode.InverseTapered, 7, 70
 			s.Parent = parent
 			p[i] = s
@@ -56,7 +68,7 @@ local function play(parent, kind, loud, slow)
 	last[kind] = n
 	s.Volume = LIST[kind][1] * loud * (0.88 + 0.24 * math.random())
 	s.PlaybackSpeed = (0.95 + 0.10 * math.random()) * (slow and 0.86 or 1)
-	s.TimePosition = (n - 1) * GRID
+	s.TimePosition = LIST[kind][2] + (n - 1) * GRID
 	s:Play()
 	local mark = {}
 	stamp[s] = mark
@@ -91,13 +103,9 @@ function Steps.npc(root, speed) -- somebody else's: heard from where he is
 end
 
 task.spawn(function()
-	local all = {}
-	for _, l in pairs(LIST) do
-		local s = Instance.new("Sound")
-		s.SoundId = "rbxassetid://" .. l[2]
-		all[#all + 1] = s
-	end
-	ContentProvider:PreloadAsync(all)
+	local s = Instance.new("Sound")
+	s.SoundId = PACK
+	ContentProvider:PreloadAsync({ s })
 end)
 
 return Steps

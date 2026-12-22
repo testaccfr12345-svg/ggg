@@ -1,0 +1,323 @@
+[
+ {
+  "name": "grass",
+  "takes": 8,
+  "grid": 0.8,
+  "contact": 0.02,
+  "loud": [
+   -24.0,
+   -24.0,
+   -24.0,
+   -24.0,
+   -24.2,
+   -23.7,
+   -24.0,
+   -24.0
+  ],
+  "length": [
+   0.458,
+   0.458,
+   0.457,
+   0.456,
+   0.457,
+   0.456,
+   0.458,
+   0.456
+  ],
+  "what": "mountain boots on short grass; over it, 4 dB lower, the grass blades of another recording for the swish",
+  "sources": [
+   {
+    "id": "556042",
+    "author": "Nox_Sound",
+    "title": "Footsteps_Mountain_Boots_Grass_Mono.wav",
+    "page": "https://freesound.org/people/Nox_Sound/sounds/556042/",
+    "part": "the step: at 0.02, 1.11, 8.57, 11.53, 14.59, 16.86, 17.79, 18.88 s"
+   },
+   {
+    "id": "571933",
+    "author": "Joao_Janz",
+    "title": "Footsteps_Grass+Dirt_1",
+    "page": "https://freesound.org/people/Joao_Janz/sounds/571933/",
+    "part": "swish of the blades: at 5.74, 2.89, 12.54, 13.44, 7.70, 14.37 s"
+   },
+   {
+    "id": "571932",
+    "author": "Joao_Janz",
+    "title": "Footsteps_Grass+Dirt_2",
+    "page": "https://freesound.org/people/Joao_Janz/sounds/571932/",
+    "part": "swish of the blades: at 15.62, 16.45 s"
+   }
+  ]
+ },
+ {
+  "name": "dirt",
+  "takes": 8,
+  "grid": 0.8,
+  "contact": 0.02,
+  "loud": [
+   -24.1,
+   -23.8,
+   -23.7,
+   -24.2,
+   -24.0,
+   -24.0,
+   -24.4,
+   -23.9
+  ],
+  "length": [
+   0.445,
+   0.447,
+   0.446,
+   0.446,
+   0.444,
+   0.441,
+   0.445,
+   0.383
+  ],
+  "what": "leather boots on packed earth, one recording family and nothing added: more body around 380 Hz for the phone, stone taps held down. The squeak of a small stone at 5.5 kHz in takes 4 and 5 is cut out",
+  "sources": [
+   {
+    "id": "530385",
+    "author": "Nox_Sound",
+    "title": "Footsteps_Boots_Gritty_Ground_Pebbles_Barks_Mono.wav",
+    "page": "https://freesound.org/people/Nox_Sound/sounds/530385/",
+    "part": "the step: at 0.04, 1.02, 2.19, 3.23, 4.22, 8.21, 9.20 s"
+   },
+   {
+    "id": "530383",
+    "author": "Nox_Sound",
+    "title": "Footsteps_Boots_Gritty_Ground_Woods_Barks_Mono.wav",
+    "page": "https://freesound.org/people/Nox_Sound/sounds/530383/",
+    "part": "the step (take 6, same boots, same author): at 3.65 s"
+   }
+  ]
+ },
+ {
+  "name": "sand",
+  "takes": 8,
+  "grid": 0.8,
+  "contact": 0.02,
+  "loud": [
+   -23.9,
+   -24.0,
+   -24.0,
+   -24.0,
+   -24.0,
+   -24.1,
+   -24.0,
+   -24.0
+  ],
+  "length": [
+   0.437,
+   0.438,
+   0.437,
+   0.438,
+   0.438,
+   0.437,
+   0.438,
+   0.438
+  ],
+  "what": "mountain boots in sand; a little weight comes from the same boots on grass",
+  "sources": [
+   {
+    "id": "564893",
+    "author": "Nox_Sound",
+    "title": "Footsteps_Mountain_Boots_Wet_Sand_Sequence_Mono.wav",
+    "page": "https://freesound.org/people/Nox_Sound/sounds/564893/",
+    "part": "the step: at 1.03, 3.42, 8.83, 7.78, 12.03, 17.46, 19.69, 20.76 s"
+   },
+   {
+    "id": "556042",
+    "author": "Nox_Sound",
+    "title": "Footsteps_Mountain_Boots_Grass_Mono.wav",
+    "page": "https://freesound.org/people/Nox_Sound/sounds/556042/",
+    "part": "weight of the same boots, under 200 Hz: at 0.02, 1.11, 8.57, 12.48, 16.86, 18.88, 11.53, 14.59 s"
+   }
+  ]
+ },
+ {
+  "name": "snow",
+  "takes": 8,
+  "grid": 0.8,
+  "contact": 0.02,
+  "loud": [
+   -20.9,
+   -21.1,
+   -21.1,
+   -21.0,
+   -21.0,
+   -21.2,
+   -20.9,
+   -21.0
+  ],
+  "length": [
+   0.417,
+   0.417,
+   0.416,
+   0.413,
+   0.417,
+   0.415,
+   0.416,
+   0.415
+  ],
+  "what": "heavy winter boots on packed, crusty snow",
+  "sources": [
+   {
+    "id": "451988",
+    "author": "kyles",
+    "title": "footsteps heavy rubber boots packed crusty snow medium speed heavier faster.flac",
+    "page": "https://freesound.org/people/kyles/sounds/451988/",
+    "part": "the step: at 10.31, 20.68, 23.63, 43.68, 38.03, 40.79, 35.95, 19.22 s"
+   }
+  ]
+ },
+ {
+  "name": "carpet",
+  "takes": 8,
+  "grid": 0.8,
+  "contact": 0.02,
+  "loud": [
+   -27.5,
+   -26.9,
+   -27.5,
+   -26.5,
+   -26.7,
+   -27.2,
+   -27.3,
+   -26.4
+  ],
+  "length": [
+   0.373,
+   0.372,
+   0.374,
+   0.374,
+   0.374,
+   0.375,
+   0.375,
+   0.374
+  ],
+  "what": "leather shoe on a thick rug (weight, heel and ball); over it the soft hit of a man walking on carpet with the brush of his toe, one more of his soft hits, duller, for the ball, and 20 dB lower the rustle of leather boots on carpet",
+  "sources": [
+   {
+    "id": "205731",
+    "author": "Yuval",
+    "title": "footsteps rug",
+    "page": "https://freesound.org/people/Yuval/sounds/205731/",
+    "part": "weight, heel and ball: at 0.17, 3.57, 7.09, 10.03, 10.78, 13.14, 16.08, 17.53 s"
+   },
+   {
+    "id": "419163",
+    "author": "14GPanskaHonc_Petr",
+    "title": "04-Man walking carpet.wav",
+    "page": "https://freesound.org/people/14GPanskaHonc_Petr/sounds/419163/",
+    "part": "soft hit with the brush of the toe, then one for the ball, for each take: at 1.75, 3.45, 2.32, 0.53, 5.17, 6.66, 9.60, 5.68, 16.61, 7.83, 8.39, 4.00, 13.12, 10.19, 2.90, 14.38 s"
+   },
+   {
+    "id": "523290",
+    "author": "Sheyvan",
+    "title": "Steps: Leather Boots on Carpet",
+    "page": "https://freesound.org/people/Sheyvan/sounds/523290/",
+    "part": "rustle of leather boots on carpet, very soft: at 0.03, 2.05, 8.06, 10.06, 11.10, 12.05, 12.73, 16.06 s"
+   }
+  ]
+ },
+ {
+  "name": "gear",
+  "takes": 8,
+  "grid": 0.8,
+  "contact": 0.02,
+  "loud": [
+   -28.0,
+   -28.0,
+   -28.0,
+   -28.0,
+   -28.0,
+   -28.0,
+   -28.0,
+   -28.0
+  ],
+  "length": [
+   0.395,
+   0.395,
+   0.396,
+   0.395,
+   0.393,
+   0.394,
+   0.394,
+   0.397
+  ],
+  "what": "no step: packed army webbing jolts, the sling moves, the rifle rattles. Where a small metal part rings on one tone, that tone is cut out",
+  "sources": [
+   {
+    "id": "264694",
+    "author": "Michael Klier",
+    "title": "Bundeswehr Bag, Heavy, Medium Movement, PROCESSED, 24bit96kHz_000.wav",
+    "page": "https://freesound.org/people/Michael%20Klier/sounds/264694/",
+    "part": "one jolt of a packed army bag: at 0.24 s"
+   },
+   {
+    "id": "460850",
+    "author": "MPierluissi",
+    "title": "GUNMech_M1 GARAND HANDLING_MP.wav",
+    "page": "https://freesound.org/people/MPierluissi/sounds/460850/",
+    "part": "rifle rattles: at 14.35, 14.90, 22.53, 16.16, 18.01, 19.09, 29.96, 25.83 s"
+   },
+   {
+    "id": "463671",
+    "author": "alec_mackay",
+    "title": "harness rustle.wav",
+    "page": "https://freesound.org/people/alec_mackay/sounds/463671/",
+    "part": "sling and harness: at 14.80, 9.26, 29.96, 17.36, 5.72, 11.01, 40.57, 27.08 s"
+   },
+   {
+    "id": "264697",
+    "author": "Michael Klier",
+    "title": "Bundeswehr Bag, Heavy, Medium Movement, PROCESSED, 24bit96kHz_001.wav",
+    "page": "https://freesound.org/people/Michael%20Klier/sounds/264697/",
+    "part": "one jolt of a packed army bag: at 0.28 s"
+   },
+   {
+    "id": "264696",
+    "author": "Michael Klier",
+    "title": "Bundeswehr Bag, Heavy, Medium Movement, PROCESSED, 24bit96kHz_002.wav",
+    "page": "https://freesound.org/people/Michael%20Klier/sounds/264696/",
+    "part": "one jolt of a packed army bag: at 0.24 s"
+   },
+   {
+    "id": "264691",
+    "author": "Michael Klier",
+    "title": "Bundeswehr Bag, Heavy, Medium Movement, PROCESSED, 24bit96kHz_003.wav",
+    "page": "https://freesound.org/people/Michael%20Klier/sounds/264691/",
+    "part": "one jolt of a packed army bag: at 0.27 s"
+   },
+   {
+    "id": "264690",
+    "author": "Michael Klier",
+    "title": "Bundeswehr Bag, Heavy, Medium Movement, PROCESSED, 24bit96kHz_004.wav",
+    "page": "https://freesound.org/people/Michael%20Klier/sounds/264690/",
+    "part": "one jolt of a packed army bag: at 0.26 s"
+   },
+   {
+    "id": "264699",
+    "author": "Michael Klier",
+    "title": "Bundeswehr Bag, Heavy, Medium Movement, PROCESSED, 24bit96kHz_007.wav",
+    "page": "https://freesound.org/people/Michael%20Klier/sounds/264699/",
+    "part": "one jolt of a packed army bag: at 0.28 s"
+   },
+   {
+    "id": "264692",
+    "author": "Michael Klier",
+    "title": "Bundeswehr Bag, Heavy, Medium Movement, PROCESSED, 24bit96kHz_006.wav",
+    "page": "https://freesound.org/people/Michael%20Klier/sounds/264692/",
+    "part": "one jolt of a packed army bag: at 0.27 s"
+   },
+   {
+    "id": "264695",
+    "author": "Michael Klier",
+    "title": "Bundeswehr Bag, Heavy, Light Movement, PROCESSED, 24bit96kHz_012.wav",
+    "page": "https://freesound.org/people/Michael%20Klier/sounds/264695/",
+    "part": "one jolt of a packed army bag: at 0.23 s"
+   }
+  ]
+ }
+]

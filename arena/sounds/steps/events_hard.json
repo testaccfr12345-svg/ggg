@@ -1,0 +1,234 @@
+[
+ {
+  "name": "concrete",
+  "takes": 8,
+  "grid": 0.8,
+  "contact": 0.02,
+  "loud": [
+   -21.0,
+   -21.0,
+   -21.0,
+   -21.0,
+   -21.0,
+   -21.0,
+   -21.0,
+   -21.0
+  ],
+  "length": [
+   0.397,
+   0.397,
+   0.398,
+   0.396,
+   0.397,
+   0.397,
+   0.397,
+   0.397
+  ],
+  "sources": [
+   {
+    "id": "455056",
+    "author": "audioninja001",
+    "title": "footsteps-concrete-asphalt.wav",
+    "page": "https://freesound.org/people/audioninja001/sounds/455056/",
+    "licence": "CC0 1.0",
+    "part": "the step itself: the steps at 1.47, 5.39, 12.58, 22.78, 23.85, 26.01, 27.63, 34.04 s"
+   }
+  ]
+ },
+ {
+  "name": "tile",
+  "takes": 8,
+  "grid": 0.8,
+  "contact": 0.02,
+  "loud": [
+   -19.3,
+   -19.3,
+   -19.3,
+   -19.3,
+   -19.3,
+   -19.3,
+   -19.3,
+   -19.3
+  ],
+  "length": [
+   0.208,
+   0.358,
+   0.358,
+   0.358,
+   0.358,
+   0.287,
+   0.257,
+   0.239
+  ],
+  "sources": [
+   {
+    "id": "235712",
+    "author": "speedygonzo",
+    "title": "Footsteps_boots on tile.wav",
+    "page": "https://freesound.org/people/speedygonzo/sounds/235712/",
+    "licence": "CC0 1.0",
+    "part": "the step itself: the steps at 39.23, 16.56, 17.21, 26.00, 28.52, 29.10, 33.86, 40.49 s"
+   }
+  ]
+ },
+ {
+  "name": "wood",
+  "takes": 8,
+  "grid": 0.8,
+  "contact": 0.02,
+  "loud": [
+   -19.3,
+   -19.3,
+   -19.3,
+   -19.3,
+   -19.3,
+   -19.3,
+   -19.3,
+   -19.3
+  ],
+  "length": [
+   0.315,
+   0.338,
+   0.358,
+   0.377,
+   0.374,
+   0.353,
+   0.373,
+   0.374
+  ],
+  "sources": [
+   {
+    "id": "533044",
+    "author": "Nox_Sound",
+    "title": "Footsteps_Boots_Wood_Mono.wav",
+    "page": "https://freesound.org/people/Nox_Sound/sounds/533044/",
+    "licence": "CC0 1.0",
+    "part": "the step itself: the steps at 0.01, 1.01, 3.25, 4.51, 6.84, 7.74, 8.63, 10.55 s"
+   }
+  ]
+ },
+ {
+  "name": "metal",
+  "takes": 8,
+  "grid": 0.8,
+  "contact": 0.02,
+  "loud": [
+   -19.0,
+   -19.0,
+   -19.0,
+   -19.0,
+   -19.0,
+   -19.0,
+   -19.0,
+   -19.0
+  ],
+  "length": [
+   0.416,
+   0.437,
+   0.297,
+   0.417,
+   0.418,
+   0.436,
+   0.318,
+   0.417
+  ],
+  "sources": [
+   {
+    "id": "398937",
+    "author": "SoftDistortionFX",
+    "title": "Metal Footsteps",
+    "page": "https://freesound.org/people/SoftDistortionFX/sounds/398937/",
+    "licence": "CC0 1.0",
+    "part": "the step itself: the steps at 11.19, 13.63, 17.89, 23.81, 27.33, 40.97, 11.82, 58.83 s"
+   }
+  ]
+ },
+ {
+  "name": "gravel",
+  "takes": 8,
+  "grid": 0.8,
+  "contact": 0.02,
+  "loud": [
+   -19.0,
+   -19.0,
+   -19.0,
+   -19.0,
+   -19.0,
+   -19.0,
+   -19.0,
+   -19.0
+  ],
+  "length": [
+   0.412,
+   0.412,
+   0.417,
+   0.417,
+   0.414,
+   0.418,
+   0.416,
+   0.415
+  ],
+  "sources": [
+   {
+    "id": "455055",
+    "author": "audioninja001",
+    "title": "footsteps-gravel-01.wav",
+    "page": "https://freesound.org/people/audioninja001/sounds/455055/",
+    "licence": "CC0 1.0",
+    "part": "the step itself: the steps at 2.50, 7.18, 10.08, 14.79, 25.92, 31.20, 32.31, 32.92 s"
+   },
+   {
+    "id": "530589",
+    "author": "Nox_Sound",
+    "title": "Footsteps_Boots_Gritty_Ground_(Gravel).wav",
+    "page": "https://freesound.org/people/Nox_Sound/sounds/530589/",
+    "licence": "CC0 1.0",
+    "part": "the boot: thud with a few stones: the steps at 3.33, 0.01, 7.36, 10.39, 8.40, 4.25, 2.15, 6.35 s"
+   }
+  ]
+ },
+ {
+  "name": "water",
+  "takes": 8,
+  "grid": 0.8,
+  "contact": 0.02,
+  "loud": [
+   -19.0,
+   -19.0,
+   -19.0,
+   -19.0,
+   -19.0,
+   -19.0,
+   -19.0,
+   -19.0
+  ],
+  "length": [
+   0.477,
+   0.478,
+   0.476,
+   0.476,
+   0.477,
+   0.48,
+   0.327,
+   0.474
+  ],
+  "sources": [
+   {
+    "id": "265582",
+    "author": "aglinder",
+    "title": "Footsteps Water 01",
+    "page": "https://freesound.org/people/aglinder/sounds/265582/",
+    "licence": "CC0 1.0",
+    "part": "the step itself: the steps at 1.06, 33.38, 34.84, 36.28, 37.02, 42.96, 45.16, 46.47 s"
+   },
+   {
+    "id": "455056",
+    "author": "audioninja001",
+    "title": "footsteps-concrete-asphalt.wav",
+    "page": "https://freesound.org/people/audioninja001/sounds/455056/",
+    "licence": "CC0 1.0",
+    "part": "the boot under the water, its second hit 8 dB softer: the steps at 31.36, 11.49, 10.94, 14.21, 38.30, 24.93, 9.84, 35.11 s"
+   }
+  ]
+ }
+]
