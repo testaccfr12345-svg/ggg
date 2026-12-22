@@ -378,6 +378,9 @@ local function shoot()
 		local h = model and model:FindFirstChildOfClass("Humanoid")
 		if h and model ~= char then
 			remote:FireServer("hit", model, hit.Instance.Name == "Head", cam.Position, hit.Position, hit.Instance, hit.Normal)
+			if h.Health > 0 then
+				Fx.blood(hit.Position, dir, hit.Instance.Name == "Head", model)
+			end
 		else
 			Fx.hit(hit)
 		end

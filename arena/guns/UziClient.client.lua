@@ -443,6 +443,9 @@ local function shoot()
 		local hum = model and model:FindFirstChildOfClass("Humanoid")
 		if hum then
 			remote:FireServer("hit", model, hit.Instance.Name == "Head" or hit.Instance.Name == "HeadHitbox", cf.Position, endPos, hit.Instance, hit.Normal)
+			if hum.Health > 0 then
+				Fx.blood(hit.Position, cf.LookVector, hit.Instance.Name == "Head", model)
+			end
 		else
 			Fx.hit(hit)
 		end

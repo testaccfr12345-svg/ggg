@@ -89,8 +89,10 @@ remote.OnServerEvent:Connect(function(player, kind, model, head, from, to, _inst
 		local dist = (tr.Position - root.Position).Magnitude
 		local f = G.Falloff
 		local k = dist <= f.Full and 1 or math.max(f.Floor, 1 - (dist - f.Full) / (f.Zero - f.Full))
+		model:SetAttribute("HitHead", h * 2 >= n)
 		hum:TakeDamage(((n - h) * G.Damage + h * G.HeadDamage) * k)
 	else
+		model:SetAttribute("HitHead", head == true)
 		hum:TakeDamage(head == true and G.HeadDamage or G.Damage)
 	end
 end)

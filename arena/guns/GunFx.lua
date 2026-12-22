@@ -124,8 +124,8 @@ local GREY = ColorSequence.new(Color3.fromRGB(205, 206, 210))
 local TURN = NumberRange.new(0, 360)
 local BRAKE, RISE = 5.0, 0.55
 local clouds, cloudAt = {}, 0
-local function cloud(pos, vel, from, to, life, strength)
-	cloudAt = cloudAt % 40 + 1
+local function cloud(pos, vel, from, to, life, strength, own)
+	cloudAt = cloudAt % 56 + 1
 	local c = clouds[cloudAt]
 	if not c then
 		c = { at = Instance.new("Attachment") }
@@ -136,7 +136,7 @@ local function cloud(pos, vel, from, to, life, strength)
 	if c.off then
 		c.e:Clear()
 	end
-	c.pos, c.vel, c.off, c.sway = pos, vel, now + life, random() * 6
+	c.pos, c.vel, c.off, c.sway, c.own = pos, vel, now + life, random() * 6, own
 	c.at.Position = pos
 	c.e.Lifetime = NumberRange.new(life)
 	c.e.Size = seq(0, from, 0.12, from + (to - from) * 0.42, 0.4, from + (to - from) * 0.72, 1, to) -- opens fast, then only drifts apart
@@ -151,7 +151,7 @@ local function stepClouds(dt, carry)
 				c.off = nil
 			else
 				c.vel = c.vel * slow + V3(0, RISE * dt * (1 - slow) * 6, 0)
-				c.pos += (c.vel + V3(math.sin(now * 2.6 + c.sway) * 0.05, RISE * 0.5, math.cos(now * 2.1 + c.sway) * 0.05) + carry) * dt
+				c.pos += (c.vel + V3(math.sin(now * 2.6 + c.sway) * 0.05, RISE * 0.5, math.cos(now * 2.1 + c.sway) * 0.05) + (c.own and carry or ZERO)) * dt
 				c.at.Position = c.pos
 			end
 		end
@@ -168,10 +168,11 @@ local FADE, FADE_HOT, FADE_GLOW = seq(0, 0, 0.35, 0.12, 0.72, 0.72, 1, 1), seq(0
 local Gun = {}
 Gun.__index = Gun
 local held -- the gun that was placed last
--- muzzle = attachment at the end of the barrel, its -Z looks out of it
-function GunFx.new(name, muzzle)
+-- muzzle = attachment at the end of the barrel, its -Z looks out of it. big = 1 in the player's hands, about 3 for a gun seen from a distance
+function GunFx.new(name, muzzle, big)
 	local c = GunFx.GUNS[name]
-	local g = setmetatable({ c = c, muzzle = muzzle, port = nil, vel = ZERO, heat = 0, last = -10, seen = -10, shots = 0, due = {}, later = {}, flames = {} }, Gun)
+	big = big or 1
+	local g = setmetatable({ c = c, big = big, own = big == 1, muzzle = muzzle, port = nil, vel = ZERO, heat = 0, last = -10, seen = -10, shots = 0, due = {}, later = {}, flames = {} }, Gun)
 	local function shine(texture, set)
 		local e = emitter(muzzle, texture, { LightEmission = 1, LightInfluence = 0, Lifetime = NumberRange.new(c.life), Rotation = TURN, LockedToPart = true })
 		for k, v in pairs(set) do
@@ -183,7 +184,7 @@ function GunFx.new(name, muzzle)
 	if c.star then
 		g.back = shine(TEX.Flash[1], { Color = HOT, Transparency = FADE_HOT, Lifetime = NumberRange.new(c.life * 1.2) })
 		g.core = shine(TEX.Flash[1], { Color = BURN, Transparency = FADE, ZOffset = 0.02 })
-		g.sparks = shine(TEX.Spark, { LockedToPart = false, Speed = NumberRange.new(14, 30), Lifetime = NumberRange.new(0.05, 0.15), SpreadAngle = Vector2.new(20, 20), Drag = 7, Acceleration = V3(0, -26, 0), EmissionDirection = Enum.NormalId.Front, Color = tint(0, Color3.fromRGB(255, 226, 160), 1, Color3.fromRGB(255, 120, 40)), Size = seq(0, 0.05, 1, 0.012) })
+		g.sparks = shine(TEX.Spark, { LockedToPart = false, Speed = NumberRange.new(14, 30), Lifetime = NumberRange.new(0.05, 0.15), SpreadAngle = Vector2.new(20, 20), Drag = 7, Acceleration = V3(0, -26, 0), EmissionDirection = Enum.NormalId.Front, Color = tint(0, Color3.fromRGB(255, 226, 160), 1, Color3.fromRGB(255, 120, 40)), Size = seq(0, 0.05 * big ^ 0.6, 1, 0.012 * big ^ 0.6) })
 	end
 	for i, f in ipairs(c.flames) do
 		local tip = Instance.new("Attachment")
@@ -196,7 +197,7 @@ function GunFx.new(name, muzzle)
 		g.flames[i] = { beam = b, tip = tip, dir = f[1].Unit }
 	end
 	local l = Instance.new("PointLight")
-	l.Color, l.Range, l.Brightness, l.Shadows = Color3.fromRGB(255, 180, 90), c.light[1], 0, false
+	l.Color, l.Range, l.Brightness, l.Shadows = Color3.fromRGB(255, 180, 90), c.light[1] * (big > 1 and 1.25 or 1), 0, false
 	l.Parent = muzzle
 	g.light = l
 	return g
@@ -241,19 +242,19 @@ function Gun:shot()
 	self.light.Brightness = self.bright
 	if c.ember then
 		if random() < c.ember then
-			self.glow.Size = NumberSequence.new(roll(c.glow))
+			self.glow.Size = NumberSequence.new(roll(c.glow) * self.big)
 			self.glow:Emit(1)
 		end
 		return
 	end
-	local size = roll(c.star[2]) * power
+	local size = roll(c.star[2]) * power * self.big
 	local turn = c.star[3] and c.star[3][1] + (random() * 2 - 1) * c.star[3][2] or random() * 360
 	self.core.Lifetime, self.back.Lifetime = NumberRange.new(self.life), NumberRange.new(self.life * 1.2)
 	self.core.Texture, self.core.Rotation, self.core.Size = TEX.Flash[any(c.star[1])], NumberRange.new(turn), seq(0, size * 0.86, 0.35, size * 1.08, 1, size * 1.25)
 	self.core:Emit(1)
 	self.back.Texture, self.back.Rotation, self.back.Size = any(TEX.Flash), NumberRange.new(turn + 30 + random() * 40), seq(0, size * c.hot * 0.8, 1, size * c.hot * 1.2)
 	self.back:Emit(1)
-	local w = roll(c.glow) * (0.6 + 0.4 * power)
+	local w = roll(c.glow) * (0.6 + 0.4 * power) * self.big
 	self.glow.Size = seq(0, w, 1, w * 1.2)
 	self.glow:Emit(1)
 	local n = random(c.sparks[1], c.sparks[2])
@@ -264,7 +265,7 @@ function Gun:shot()
 		local d = c.flames[i]
 		f.on = random() < d[4] * (0.5 + 0.5 * power)
 		if f.on then
-			f.width, f.reach = roll(d[2]) * power, roll(d[3]) * power
+			f.width, f.reach = roll(d[2]) * power * self.big, roll(d[3]) * power * self.big
 			f.beam.Texture = any(TEX.Side)
 		end
 	end
@@ -297,7 +298,7 @@ local function stepGun(g)
 			for k = 1, d[4] do -- the fast ones run ahead and open wide, the slow ones stay thin at the barrel: together one streak
 				local q = k / d[4]
 				local side = V3(random() - 0.5, random() - 0.5, random() - 0.5) * (0.5 * q)
-				cloud(at.Position + out * 0.03, (out + side) * (force * (0.25 + 0.75 * q)), 0.03, d[5] * (0.45 + 0.55 * q) * (0.85 + 0.3 * random()), d[6] * (0.7 + 0.4 * random()), d[7] * (1.15 - 0.3 * q))
+				cloud(at.Position + out * 0.03, (out + side) * (force * (0.25 + 0.75 * q) * g.big ^ 0.7), 0.03 * g.big, d[5] * g.big ^ 0.85 * (0.45 + 0.55 * q) * (0.85 + 0.3 * random()), d[6] * g.big ^ 0.3 * (0.7 + 0.4 * random()), d[7] * (1.15 - 0.3 * q), g.own)
 			end
 		end
 	end
@@ -308,7 +309,7 @@ local function stepGun(g)
 		local v = (since - b[2]) / long
 		if now >= (g.wisp or 0) then
 			g.wisp = now + 0.085 + 0.10 * v
-			cloud(g.muzzle.WorldPosition, V3((random() - 0.5) * 0.16, 0.42, (random() - 0.5) * 0.16), 0.02, b[6] * (0.8 + 0.4 * random()), 0.75 + 0.35 * random(), b[5] * (1 - v) ^ 0.8)
+			cloud(g.muzzle.WorldPosition, V3((random() - 0.5) * 0.16, 0.42, (random() - 0.5) * 0.16), 0.02 * g.big, b[6] * g.big ^ 0.8 * (0.8 + 0.4 * random()), 0.75 + 0.35 * random(), b[5] * (1 - v) ^ 0.8, g.own)
 		end
 	elseif since >= b[2] + long then
 		g.heat = 0
@@ -366,10 +367,10 @@ function Gun:eject()
 	if #shells >= SHELL_MAX then
 		drop(table.remove(shells, 1))
 	end
-	local kind = c[1]
+	local kind = self.own and c[1] or c[1] .. "Far"
 	local s = pool[kind] and table.remove(pool[kind])
 	if not s then
-		local part, r = makeShell(kind, c[7])
+		local part, r = makeShell(c[1], c[7] * (self.own and 1 or 1.64)) -- his gun is built bigger than the one in front of the eye
 		s = { kind = kind, part = part, r = r }
 	end
 	s.pos = port.Position
@@ -643,6 +644,130 @@ function GunFx.echo(volume) -- how loud the echo sample of a gun is here
 	return volume * Room.tail
 end
 
+-- ===== guns in other hands (soldiers) =====
+-- the very same fire as in the player's hands, only made for looking at it from a distance
+local others = {}
+function GunFx.other(name, muzzle) -- call :shot() for a shot (set .port before, that is where the shell comes out), :gone() when nobody holds it any more
+	local g = GunFx.new(name, muzzle, 3)
+	others[g] = true
+	return g
+end
+function Gun:gone()
+	others[self] = nil
+	self:off()
+end
+
+-- ===== blood =====
+-- Mild on purpose: a few small dark red blocks that fall and leave little flat spots, a faint puff, nothing on the bodies. Only parts, no picture was made or uploaded.
+-- Roblox: "light unrealistic blood" is allowed in every rating, it has to be ticked in the maturity questions of the game. BLOOD = false turns all of it off.
+GunFx.BLOOD = true
+local RED1, RED2 = Color3.fromRGB(122, 14, 12), Color3.fromRGB(88, 8, 8)
+local DROPS, SPOTS, SPOT_STAY = 26, 30, 16 -- how many exist at once, seconds a spot stays
+local drops, dropAt, spots, spotAt = {}, 0, {}, 0
+local puffs, puffAt = {}, 0
+local function red(size)
+	local p = Instance.new("Part")
+	p.Material, p.Color, p.Size, p.TopSurface, p.BottomSurface = Enum.Material.SmoothPlastic, RED1:Lerp(RED2, random()), size, Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+	p.Name = "Red"
+	return p
+end
+local function spot(pos, normal, wide, grow) -- a flat round spot, opens to `wide` in `grow` seconds
+	spotAt = spotAt % SPOTS + 1
+	local s = spots[spotAt]
+	if not s then
+		s = { part = red(V3(0.02, 0.1, 0.1)) }
+		s.part.Shape = Enum.PartType.Cylinder
+		spots[spotAt] = s
+	end
+	local up = math.abs(normal.X) > 0.9 and UP or Vector3.xAxis
+	s.at, s.wide, s.grow, s.born = CFrame.lookAt(pos + normal * (0.004 + 0.006 * random()), pos + normal, up) * CFrame.Angles(0, math.pi / 2, 0), wide, grow, now
+	s.part.Transparency = 0.06
+	s.part.Parent = host.Parent and host or camera
+end
+local bloodRays = RaycastParams.new()
+bloodRays.FilterType, bloodRays.IgnoreWater = Enum.RaycastFilterType.Exclude, true
+-- a bullet hits a body: pos, dir = where the bullet flies to, strong = headshot, body = the model that was hit
+function GunFx.blood(pos, dir, strong, body)
+	if not GunFx.BLOOD then
+		return
+	end
+	bloodRays.FilterDescendantsInstances = { camera, player.Character, body, workspace:FindFirstChild("Enemies") }
+	for _ = 1, strong and 6 or random(3, 4) do
+		dropAt = dropAt % DROPS + 1
+		local d = drops[dropAt]
+		if not d then
+			d = { part = red(V3(0.08, 0.08, 0.08)) }
+			drops[dropAt] = d
+		end
+		local size = 0.05 + 0.06 * random()
+		d.part.Size = V3(size, size, size * (1 + random()))
+		-- most of it goes out the way the bullet flies, a little comes back
+		local way = dir * (random() < 0.7 and 3 + 5 * random() or -1.5 - 2 * random())
+		d.vel = way + V3((random() - 0.5) * 4, 1 + 3.5 * random(), (random() - 0.5) * 4)
+		d.pos, d.rot, d.spin, d.born, d.wide = pos, CFrame.Angles(random() * 6, random() * 6, 0), V3(random() - 0.5, random() - 0.5, random() - 0.5) * 30, now, size * (2 + 1.6 * random())
+		d.part.CFrame = CFrame.new(pos) * d.rot
+		d.part.Parent = host.Parent and host or camera
+		d.live = true
+	end
+	puffAt = puffAt % 5 + 1
+	local e = puffs[puffAt]
+	if not e then
+		local a = Instance.new("Attachment")
+		a.Parent = host
+		e = emitter(a, "rbxasset://textures/particles/smoke_main.dds", { Color = ColorSequence.new(RED1), Rotation = TURN, Lifetime = NumberRange.new(0.16, 0.26), Speed = NumberRange.new(0.6, 1.6), SpreadAngle = Vector2.new(180, 180), Transparency = seq(0, 0.62, 1, 1), LightEmission = 0, LightInfluence = 1 })
+		puffs[puffAt] = e
+	end
+	e.Parent.WorldPosition = pos + dir * 0.1
+	e.Size = seq(0, 0.12, 1, strong and 0.75 or 0.5)
+	e:Emit(strong and 3 or 2)
+end
+function GunFx.stain(pos, normal) -- under somebody who does not get up again: three small spots that grow into each other
+	if not GunFx.BLOOD then
+		return
+	end
+	for i = 1, 3 do
+		local a = random() * 6.28
+		spot(pos + V3(math.cos(a), 0, math.sin(a)) * (i == 1 and 0 or 0.25 + 0.2 * random()), normal, i == 1 and 1.0 or 0.5 + 0.35 * random(), 3 + 2 * random())
+	end
+end
+local function stepBlood(dt)
+	for _, d in ipairs(drops) do
+		if d.live then
+			d.vel -= V3(0, 60 * dt, 0)
+			local move = d.vel * dt
+			local hit = workspace:Raycast(d.pos, move, bloodRays)
+			if hit or now - d.born > 1.2 then
+				d.live, d.part.Parent = false, nil
+				if hit and hit.Instance.Transparency < 0.9 then
+					spot(hit.Position, hit.Normal, d.wide, 0.12)
+				end
+			else
+				d.pos += move
+				d.rot *= CFrame.Angles(d.spin.X * dt, d.spin.Y * dt, d.spin.Z * dt)
+				d.part.CFrame = CFrame.new(d.pos) * d.rot
+			end
+		end
+	end
+	for _, s in ipairs(spots) do
+		if s.born then
+			local age = now - s.born
+			local w = s.wide * (1 - (1 - min(1, age / s.grow)) ^ 2)
+			if w ~= s.now then
+				s.now = w
+				s.part.Size = V3(0.02, math.max(w, 0.03), math.max(w, 0.03))
+				s.part.CFrame = s.at
+			end
+			if age > SPOT_STAY then
+				s.part.Transparency = 0.06 + (age - SPOT_STAY) / 2
+				if age > SPOT_STAY + 2 then
+					s.born, s.part.Parent = nil, nil
+				end
+			end
+		end
+	end
+end
+
 -- ===== every frame, after the guns were moved =====
 local function step(dt)
 	now = os.clock()
@@ -665,8 +790,16 @@ local function step(dt)
 			held = nil
 		end
 	end
+	for o in pairs(others) do
+		stepGun(o)
+		while o.due[1] and now >= o.due[1] do
+			table.remove(o.due, 1)
+			o:eject()
+		end
+	end
 	stepClouds(dt, held and held.vel * 0.93 or ZERO)
 	stepShells(dt)
+	stepBlood(dt)
 	for _, o in ipairs(holes) do
 		if o.gone and now > o.gone then
 			o.decal.Transparency = min(1, o.decal.Transparency + dt)

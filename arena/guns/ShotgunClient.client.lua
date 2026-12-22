@@ -273,6 +273,7 @@ local function shoot()
 	end
 	for model, e in pairs(hits) do
 		remote:FireServer("hit", model, e.head > 0, cf.Position, e.hit.Position, e.hit.Instance, e.hit.Normal, e.n, e.head)
+		Fx.blood(e.hit.Position, cf.LookVector, e.n > 4, model)
 	end
 	Fx.bang(shotSound, 0.96 + math.random() * 0.08)
 	task.delay(0.06, function()

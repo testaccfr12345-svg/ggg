@@ -229,9 +229,14 @@ local BOLT_BACK = 0.3
 -- One person, two hands: the left hand always moves first, the gun answers a moment later, every touch pushes the gun a little,
 -- and while the left hand is away the right arm alone holds a heavy rifle (it sinks and wanders).
 local RELOAD = { length = 2.550, refill = 1.700, magOut = 0.715, magIn = 1.680 }
-local NEW_MAG, TAP, KNOCK = 0.30, 0.565, 0.735 -- the new one is in the hand (below the picture), it touches the catch, it throws the old one out
+local NEW_MAG, TAP, KNOCK, HOOK = 0.30, 0.565, 0.735, 1.32 -- the new one is in the hand (below the picture), it touches the catch, it throws the old one out, it hangs in the front lug
 local GRAB = V3(-0.085, -0.235, -0.473) -- left hand on the magazine (gun space)
-local GRAB_M = MC0_INV * GRAB
+local HOLD_NEW = GRAB + V3(-0.004, -0.070, -0.022) -- the new magazine is held lower, that makes the swing bigger
+local GRAB_M = MC0_INV * HOLD_NEW
+local LUG = V3(0, 0.10, -0.50) - MC0.Position -- front lug: hooked in there the magazine can only turn around it
+local function hooked(tilt) -- how far its middle is from its place in the gun while it hangs on the lug, bottom swung forward by tilt degrees
+	return LUG - CFrame.Angles(math.rad(tilt), 0, 0) * LUG
+end
 local PATH = {}
 do
 	-- the left hand lets go and drops to the pouch
@@ -242,43 +247,43 @@ do
 	-- It comes up lying on its side with the lips under the receiver, presses the catch behind the old one, whips forward, swings out with it, comes back
 	PATH.magP = Motion.path({
 		{ 0.30, V3(-0.232, -1.080, 0.200), "rest" }, { 0.42, V3(-0.262, -0.520, 0.222) }, { 0.51, V3(-0.270, -0.075, 0.228) }, { TAP, V3(-0.258, -0.030, 0.200), "hit" }, { 0.62, V3(-0.256, -0.032, 0.190) }, { 0.685, V3(-0.256, -0.034, 0.180) },
-		{ KNOCK, V3(-0.268, -0.012, 0.010) }, { 0.785, V3(-0.385, 0.012, -0.235) }, { 0.86, V3(-0.545, -0.060, -0.350) }, { 0.96, V3(-0.615, -0.170, -0.330) }, { 1.08, V3(-0.560, -0.265, -0.262) }, { 1.24, V3(-0.292, -0.318, -0.160) },
-		{ 1.38, V3(-0.030, -0.262, -0.101) }, { 1.46, V3(0.012, -0.152, -0.117) }, { 1.535, V3(-0.002, -0.104, -0.106) },
-		{ 1.595, V3(0, -0.087, -0.096), "hit" }, { 1.64, V3(0, -0.074, -0.076) }, { 1.68, ZERO, "hit" },
+		{ KNOCK, V3(-0.268, -0.012, 0.010) }, { 0.785, V3(-0.385, 0.012, -0.235) }, { 0.86, V3(-0.545, -0.060, -0.350) }, { 0.96, V3(-0.615, -0.170, -0.330) }, { 1.07, V3(-0.545, -0.215, -0.262) }, { 1.17, V3(-0.330, -0.085, -0.200) }, { 1.25, V3(-0.105, -0.020, -0.165) },
+		-- like in the user's video: hooks in at the front lug, the hand winds up, waits a moment, then swings it in hard
+		{ HOOK, hooked(43) + V3(0, -0.006, 0), "hit" }, { 1.42, hooked(50) }, { 1.55, hooked(58), "rest" }, { 1.605, hooked(58), "rest" }, { 1.635, hooked(37) }, { 1.660, hooked(13) }, { 1.68, ZERO, "hit" },
 	})
 	PATH.magR = Motion.path({
-		{ 0.30, 0 }, { TAP, 2 }, { 0.685, 4 }, { KNOCK, 2 }, { 0.86, 14 }, { 1.08, 24 }, { 1.24, 24 },
-		{ 1.38, 21.5 }, { 1.46, 18.5 }, { 1.535, 17.6 }, { 1.595, 17, "hit" }, { 1.64, 13.5 }, { 1.68, 0, "hit" },
+		{ 0.30, 0 }, { TAP, 2 }, { 0.685, 4 }, { KNOCK, 2 }, { 0.86, 14 }, { 1.07, 28 }, { 1.17, 41 }, { 1.25, 45 },
+		{ HOOK, 43, "hit" }, { 1.42, 50 }, { 1.55, 58, "rest" }, { 1.605, 58, "rest" }, { 1.635, 37 }, { 1.660, 13 }, { 1.68, 0, "hit" },
 	})
 	PATH.magT = Motion.path({
-		{ 0.30, V3(0, 8, -58) }, { 0.42, V3(0, 6, -76) }, { TAP, V3(0, 0, -83), "hit" }, { 0.685, V3(0, 2, -82) }, { KNOCK, V3(0, 14, -78) }, { 0.785, V3(0, 20, -62) }, { 0.86, V3(0, 16, -42) }, { 0.96, V3(0, 10, -30) }, { 1.08, V3(0, 5, -24) }, { 1.24, V3(0, 1, -10) }, { 1.38, ZERO, "rest" },
+		{ 0.30, V3(0, 8, -58) }, { 0.42, V3(0, 6, -76) }, { TAP, V3(0, 0, -83), "hit" }, { 0.685, V3(0, 2, -82) }, { KNOCK, V3(0, 14, -78) }, { 0.785, V3(0, 20, -62) }, { 0.86, V3(0, 16, -42) }, { 0.96, V3(0, 10, -30) }, { 1.07, V3(0, 6, -24) }, { 1.17, V3(0, 3, -13) }, { HOOK, ZERO, "rest" },
 	})
 	-- the OLD magazine: gives a little under the push, then rocks out over its front lug
 	PATH.oldP = Motion.path({ { TAP, ZERO }, { 0.60, V3(0, -0.002, -0.005) }, { 0.685, V3(0, -0.006, -0.012) }, { 0.712, V3(0, -0.028, -0.050) }, { KNOCK, V3(0, -0.070, -0.105) } })
 	PATH.oldR = Motion.path({ { TAP, 0 }, { 0.60, 1.2 }, { 0.685, 2.6 }, { 0.712, 12 }, { KNOCK, 27 } })
 	-- after the click: palm stays on it, a short pull to check it holds, then back to the handguard
 	PATH.back = Motion.path({
-		{ 1.68, GRAB }, { 1.73, GRAB + V3(0, 0.010, 0.004) }, { 1.80, GRAB + V3(0, -0.014, -0.005) }, { 1.86, GRAB + V3(0, -0.004, 0), "rest" },
+		{ 1.68, HOLD_NEW }, { 1.72, HOLD_NEW + V3(0, 0.012, 0.010) }, { 1.79, HOLD_NEW + V3(0, -0.012, -0.002) }, { 1.86, HOLD_NEW + V3(0, -0.002, 0), "rest" },
 		{ 1.92, V3(-0.112, -0.262, -0.520) }, { 2.01, V3(-0.134, -0.172, -0.830) }, { 2.10, V3(-0.042, -0.078, -1.110) }, { 2.155, L_HAND, "hit" },
 	})
 	-- the gun: move (view axes) and turn (degrees around the grip)
 	PATH.gunP = Motion.path({
 		{ 0, ZERO }, { 0.075, V3(0.004, -0.016, 0.002) }, { 0.25, V3(-0.020, 0.060, 0.020) }, { 0.42, V3(-0.034, 0.098, 0.012) }, { 0.54, V3(-0.038, 0.108, 0.010) }, { 0.60, V3(-0.034, 0.098, 0.002) }, { 0.69, V3(-0.037, 0.092, -0.006) },
-		{ 0.76, V3(-0.028, 0.124, 0.034) }, { 0.86, V3(-0.036, 0.100, 0.016) }, { 1.04, V3(-0.034, 0.088, 0.022) }, { 1.22, V3(-0.032, 0.066, 0.026) }, { 1.40, V3(-0.031, 0.036, 0.038) }, { 1.53, V3(-0.026, 0.040, 0.034) }, { 1.61, V3(-0.023, 0.029, 0.028) }, { 1.69, V3(-0.028, 0.049, 0.036) }, { 1.78, V3(-0.025, 0.034, 0.030) }, { 1.87, V3(-0.024, 0.041, 0.026) },
+		{ 0.76, V3(-0.028, 0.124, 0.034) }, { 0.86, V3(-0.036, 0.100, 0.016) }, { 1.04, V3(-0.036, 0.096, 0.020) }, { 1.24, V3(-0.040, 0.106, 0.020) }, { 1.34, V3(-0.036, 0.098, 0.030) }, { 1.55, V3(-0.042, 0.112, 0.016) }, { 1.61, V3(-0.043, 0.114, 0.014) }, { 1.685, V3(-0.030, 0.082, 0.036) }, { 1.75, V3(-0.036, 0.100, 0.028) }, { 1.86, V3(-0.031, 0.074, 0.026) },
 		{ 1.95, V3(-0.019, 0.033, -0.008) }, { 2.08, V3(-0.007, 0.008, -0.084) }, { 2.14, V3(-0.001, -0.006, -0.076) }, { 2.25, V3(0.003, -0.018, 0.017) }, { 2.36, V3(-0.001, 0.006, -0.007) }, { 2.47, V3(0, -0.001, 0.002) }, { 2.55, ZERO },
 	})
 	PATH.gunR = Motion.path({
 		{ 0, ZERO }, { 0.07, V3(-1.9, -0.3, 0.5) }, { 0.165, V3(1.2, 0.9, -4.6) }, { 0.28, V3(4.6, 2.8, -12.0) }, { 0.42, V3(6.2, 3.6, -17.0) }, { 0.54, V3(6.8, 3.9, -18.5) }, { 0.60, V3(5.2, 4.3, -17.4) }, { 0.69, V3(4.0, 4.7, -18.4) },
-		{ 0.76, V3(9.6, 2.4, -14.6) }, { 0.86, V3(6.4, 3.5, -17.2) }, { 1.04, V3(6.6, 3.4, -15.6) }, { 1.22, V3(5.8, 3.6, -13.6) }, { 1.40, V3(5.4, 3.7, -12.6) }, { 1.53, V3(4.5, 3.0, -10.8) }, { 1.62, V3(3.3, 2.6, -10.2) }, { 1.70, V3(5.9, 3.1, -10.6) }, { 1.78, V3(3.7, 2.5, -9.6) }, { 1.88, V3(4.5, 2.7, -10.1) },
+		{ 0.76, V3(9.6, 2.4, -14.6) }, { 0.86, V3(6.4, 3.5, -17.2) }, { 1.04, V3(6.6, 3.6, -18.0) }, { 1.24, V3(7.0, 4.0, -23.0) }, { 1.34, V3(5.8, 4.4, -22.0) }, { 1.55, V3(8.2, 4.6, -26.0) }, { 1.61, V3(8.6, 4.6, -26.5) }, { 1.685, V3(1.8, 3.0, -17.0) }, { 1.75, V3(6.6, 3.2, -21.0) }, { 1.87, V3(5.2, 2.9, -17.0) },
 		{ 2.01, V3(2.6, 1.7, -6.4) }, { 2.12, V3(0.5, 0.5, -1.6) }, { 2.24, V3(-1.5, -0.6, 2.0) }, { 2.36, V3(0.8, 0.25, -0.8) }, { 2.47, V3(-0.3, 0, 0.2) }, { 2.55, ZERO },
 	})
 	-- the head: leans in at once, follows the pull, looks down at the pouch, dips with the push (degrees: pitch, yaw, roll)
 	PATH.head = Motion.path({
-		{ 0, ZERO }, { 0.10, V3(-0.40, 0, -1.25) }, { 0.27, V3(-0.30, 0, -0.85) }, { 0.42, V3(-0.55, 0, -0.95) }, { 0.57, V3(-0.80, 0, -1.20) }, { 0.69, V3(-0.95, 0, -1.30) }, { 0.78, V3(-0.35, 0, -0.60) }, { 0.95, V3(-0.55, 0, -0.45) }, { 1.20, V3(-0.95, 0, -0.60) },
+		{ 0, ZERO }, { 0.10, V3(-0.40, 0, -1.25) }, { 0.27, V3(-0.30, 0, -0.85) }, { 0.42, V3(-0.55, 0, -0.95) }, { 0.57, V3(-0.80, 0, -1.20) }, { 0.69, V3(-0.95, 0, -1.30) }, { 0.78, V3(-0.35, 0, -0.60) }, { 0.95, V3(-0.55, 0, -0.45) }, { 1.18, V3(-0.85, 0, -0.70) }, { 1.34, V3(-0.60, 0, -1.05) },
 		{ 1.42, V3(-0.80, 0, -1.10) }, { 1.60, V3(-1.15, 0, -0.95) }, { 1.74, V3(-0.45, 0, -0.85) }, { 1.90, V3(-0.50, 0, -0.75) }, { 2.08, V3(-0.30, 0, -0.10) }, { 2.25, V3(0.16, 0, 0.30) }, { 2.45, ZERO },
 	})
-	PATH.touch = Motion.path({ { 0, 1 }, { 0.05, 0.9 }, { 0.14, 0.4 }, { 0.24, 0, "rest" }, { 0.36, 0, "rest" }, { 0.50, 0.7 }, { TAP, 1, "rest" }, { 0.72, 1, "rest" }, { 0.80, 0.5 }, { 0.95, 0.15 }, { 1.22, 0.15 }, { 1.48, 0.7 }, { 1.58, 1, "rest" }, { 1.88, 1, "rest" }, { 2.01, 0.5 }, { 2.14, 1, "rest" } }) -- 1 = the left hand rides on the gun, 0 = it belongs to the body
-	PATH.help = Motion.path({ { 0, 1 }, { 0.09, 0.2 }, { 0.20, 0, "rest" }, { 0.52, 0, "rest" }, { 0.62, 0.3 }, { 0.70, 0.35 }, { 0.77, 0, "rest" }, { 1.44, 0, "rest" }, { 1.60, 0.55 }, { 1.70, 0.8 }, { 1.88, 0.5 }, { 1.98, 0.2 }, { 2.15, 1, "rest" } }) -- how much of the weight the left hand carries
+	PATH.touch = Motion.path({ { 0, 1 }, { 0.05, 0.9 }, { 0.14, 0.4 }, { 0.24, 0, "rest" }, { 0.36, 0, "rest" }, { 0.50, 0.7 }, { TAP, 1, "rest" }, { 0.72, 1, "rest" }, { 0.80, 0.5 }, { 0.95, 0.15 }, { 1.08, 0.2 }, { 1.24, 0.75 }, { HOOK, 1, "rest" }, { 1.88, 1, "rest" }, { 2.01, 0.5 }, { 2.14, 1, "rest" } }) -- 1 = the left hand rides on the gun, 0 = it belongs to the body
+	PATH.help = Motion.path({ { 0, 1 }, { 0.09, 0.2 }, { 0.20, 0, "rest" }, { 0.52, 0, "rest" }, { 0.62, 0.3 }, { 0.70, 0.35 }, { 0.77, 0, "rest" }, { 1.22, 0, "rest" }, { 1.40, 0.45 }, { 1.60, 0.35 }, { 1.70, 0.85 }, { 1.88, 0.5 }, { 1.98, 0.2 }, { 2.15, 1, "rest" } }) -- how much of the weight the left hand carries
 end
 local DRAW_T, HOLSTER_T, FIST_LEAD = 0.5, 0.24, 0.07
 local draw = Motion.draw(V3(0.1, -0.72, 0.22), deg(-44, 10, -20))
@@ -379,6 +384,9 @@ local function shoot()
 		local hum = model and model:FindFirstChildOfClass("Humanoid")
 		if hum then
 			remote:FireServer("hit", model, hit.Instance.Name == "Head" or hit.Instance.Name == "HeadHitbox", cf.Position, endPos, hit.Instance, hit.Normal)
+			if hum.Health > 0 then
+				Fx.blood(hit.Position, cf.LookVector, hit.Instance.Name == "Head", model)
+			end
 		else
 			Fx.hit(hit)
 		end
@@ -484,14 +492,14 @@ local function reloadEvents(t)
 	if once("knock", KNOCK) then
 		dropMag()
 	end
-	if once("hook", 1.595) then
-		knock:hit(V3(0.001, 0.007, 0.005), deg(0.8, -0.3, 0.6))
+	if once("hook", HOOK) then
+		knock:hit(V3(0.002, 0.008, 0.009), deg(1.0, -0.5, 0.8))
 		head:hit(0.12, 0, 0.08)
 	end
 	if once("in", RELOAD.magIn) then
 		play("MagIn", 0.97 + math.random() * 0.06)
-		knock:hit(V3(-0.005, -0.007, 0.009), deg(1.7 + wob(0.3), 0.4, 1.4 + wob(0.4))) -- the click: grip goes down and back, front up, springs back in 0.1 s
-		head:hit(0.45, 0, -0.30)
+		knock:hit(V3(-0.006, -0.010, 0.014), deg(2.3 + wob(0.4), 0.6, 2.0 + wob(0.5))) -- the swing ends in the click: grip goes down and back, front up, springs back in 0.1 s
+		head:hit(0.55, 0, -0.36)
 		head:shot(0.10, 0, 0.22)
 	end
 	if once("refill", RELOAD.refill) then
@@ -517,17 +525,17 @@ do
 	local B = BOLT_AT
 	local BP = BOLT_P + V3(0.170, -0.075, 0.070) -- hand block beside the gun, not inside it and never in front of the magazine
 	PATH.bolt = Motion.path({
-		{ 1.86, GRAB + V3(0, -0.004, 0) }, { 1.93, V3(-0.105, -0.360, -0.430) }, { 2.02, V3(0.040, -0.520, -0.270) }, { 2.11, V3(0.230, -0.360, -0.330) }, { B + 0.31, BP, "hit" }, { B + BOLT.pull, BP + V3(0, 0.004, 0.006), "rest" },
+		{ 1.86, HOLD_NEW + V3(0, -0.002, 0) }, { 1.93, V3(-0.105, -0.360, -0.430) }, { 2.02, V3(0.040, -0.520, -0.270) }, { 2.11, V3(0.230, -0.360, -0.330) }, { B + 0.31, BP, "hit" }, { B + BOLT.pull, BP + V3(0, 0.004, 0.006), "rest" },
 		{ B + 0.455, BP + V3(0, 0.002, 0.225), "hit" }, { B + 0.48, BP + V3(0.004, -0.004, 0.235) }, { B + 0.57, V3(0.200, -0.300, -0.250) }, { B + 0.66, V3(0.010, -0.480, -0.360) }, { B + 0.75, V3(-0.170, -0.300, -0.740) }, { B + 0.84, V3(-0.060, -0.090, -1.090) }, { B + 0.89, L_HAND, "hit" },
 	})
 	PATH.elbow = Motion.path({ { 1.86, ZERO }, { 2.06, V3(0.40, -0.10, 0.10) }, { B + 0.31, V3(0.62, -0.05, 0.16), "rest" }, { B + 0.48, V3(0.62, -0.05, 0.24), "rest" }, { B + 0.66, V3(0.30, -0.10, 0.08) }, { B + 0.89, ZERO, "rest" } }) -- the elbow swings under the gun with the hand
 	PATH.carrier = Motion.path({ { 1.86, 0 }, { B + BOLT.pull, 0, "rest" }, { B + 0.455, 1, "hit" }, { B + BOLT.release, 1, "rest" }, { B + BOLT.slam, 0, "hit" } })
 	PATH.gunP2 = Motion.path({
-		{ 1.86, V3(-0.025, 0.041, 0.032) }, { 1.94, V3(-0.027, 0.036, 0.031) }, { 2.12, V3(-0.040, 0.064, 0.030) }, { B + BOLT.pull, V3(-0.044, 0.068, 0.020) }, { B + 0.44, V3(-0.038, 0.048, 0.060) }, { B + 0.53, V3(-0.040, 0.060, -0.010) },
+		{ 1.86, V3(-0.031, 0.074, 0.026) }, { 1.95, V3(-0.031, 0.056, 0.028) }, { 2.12, V3(-0.040, 0.064, 0.030) }, { B + BOLT.pull, V3(-0.044, 0.068, 0.020) }, { B + 0.44, V3(-0.038, 0.048, 0.060) }, { B + 0.53, V3(-0.040, 0.060, -0.010) },
 		{ B + 0.64, V3(-0.032, 0.046, -0.034) }, { B + 0.80, V3(-0.010, 0.012, -0.086) }, { B + 0.87, V3(-0.002, -0.004, -0.078) }, { B + 0.98, V3(0.003, -0.018, 0.018) }, { B + 1.05, V3(0, 0.003, 0.002) },
 	})
 	PATH.gunR2 = Motion.path({
-		{ 1.86, V3(4.3, 2.7, -9.9) }, { 1.94, V3(4.0, 2.9, -11.8) }, { 2.10, V3(6.6, 3.4, -26.0) }, { B + BOLT.pull, V3(7.6, 3.8, -28.5) }, { B + 0.44, V3(5.6, 2.8, -32.5) }, { B + 0.53, V3(6.8, 3.6, -27.0) },
+		{ 1.86, V3(5.2, 2.9, -17.0) }, { 1.95, V3(4.9, 3.0, -18.0) }, { 2.10, V3(6.6, 3.4, -26.0) }, { B + BOLT.pull, V3(7.6, 3.8, -28.5) }, { B + 0.44, V3(5.6, 2.8, -32.5) }, { B + 0.53, V3(6.8, 3.6, -27.0) },
 		{ B + 0.66, V3(4.8, 2.7, -18.0) }, { B + 0.80, V3(1.6, 1.0, -5.5) }, { B + 0.97, V3(-1.6, -0.6, 2.2) }, { B + 1.05, V3(0.4, 0.1, -0.4) },
 	})
 	PATH.head2 = Motion.path({

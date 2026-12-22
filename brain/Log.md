@@ -469,3 +469,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 - The Hit - Mag knock, final crosshair and wall pull-back installed and saved. Fixed the glitch he saw (gun jumped close when the mag is knocked out). Going on with the soldier and the sounds.
 - 2026-12-22 - The Hit - AK reload 15% faster (his wish), installed and saved.
 - 2026-12-22 - The Hit - AK: also make the mag insert like in his video (hook in front, wait, hard swing in).
+- 2026-12-22 - The Hit - He sent the YouTube original (high fps) for the AK reload: copy insert + kick timing exactly. Soldier update (looks, reload, falls, mild blood, flash) installed, testing live.

@@ -797,87 +797,21 @@ local function think(E, dt)
 	end
 end
 
--------------------------------------------------------------------- death (ragdoll, gun drops, no blood)
-local function ragdoll(E)
+-------------------------------------------------------------------- death
+-- The server only turns him into a still thing that nothing bumps into. How he falls, the gun that drops and the rest is shown by SoldierAnim (attribute Dead)
+local function fallen(E)
 	local m = E.model
-	m:SetAttribute("Dead", true)
 	m:SetAttribute("Aim", false)
 	E.align.Enabled = false
-	local hrp = E.hrp
-	local hum = E.hum
-	hum.PlatformStand = true
-	hum.AutoRotate = false
-	for _, st in ipairs({ Enum.HumanoidStateType.GettingUp, Enum.HumanoidStateType.Running, Enum.HumanoidStateType.Jumping, Enum.HumanoidStateType.Climbing }) do
-		hum:SetStateEnabled(st, false)
-	end
-	hum:ChangeState(Enum.HumanoidStateType.Physics)
-	for _, j in ipairs(m:GetDescendants()) do
-		if j:IsA("Motor6D") and j.Part0 and j.Part1 then
-			if j.Name == "RootJoint" then
-				j:Destroy()
-			else
-				local a0 = Instance.new("Attachment")
-				a0.CFrame = j.C0
-				a0.Parent = j.Part0
-				local a1 = Instance.new("Attachment")
-				a1.CFrame = j.C1
-				a1.Parent = j.Part1
-				local b = Instance.new("BallSocketConstraint")
-				b.Attachment0 = a0
-				b.Attachment1 = a1
-				b.LimitsEnabled = true
-				b.TwistLimitsEnabled = true
-				b.UpperAngle = j.Name == "Neck" and 35 or 70
-				b.TwistLowerAngle = -40
-				b.TwistUpperAngle = 40
-				b.Parent = j.Part0
-				j.Enabled = false
-			end
-		end
-	end
-	for _, n in ipairs({ "Head", "Torso", "Left Arm", "Right Arm", "Left Leg", "Right Leg" }) do
-		local p = m:FindFirstChild(n)
-		if p then
-			p.CanCollide = true
-		end
-	end
-	hrp.CanCollide = false
-	local w = hrp:FindFirstChildOfClass("Weld")
-	if not w then
-		w = Instance.new("WeldConstraint")
-		w.Part0 = hrp
-		w.Part1 = m:FindFirstChild("Torso")
-		w.Parent = hrp
-	end
-	hrp.Massless = true
-	-- the AKM falls out of his hands
-	local gun = m:FindFirstChild("AKM")
-	if gun then
-		for _, d in ipairs(gun:GetDescendants()) do
-			if d:IsA("Weld") and d.Part0 == m:FindFirstChild("Right Arm") then
-				d:Destroy()
-			end
-		end
-		local h = gun.PrimaryPart
-		if h then
-			h.CanCollide = true
-			h.Massless = false
-		end
-	end
-	local torso = m:FindFirstChild("Torso")
-	local from = m:GetAttribute("HitFrom")
-	if torso and typeof(from) == "Vector3" then
-		local d = flat(torso.Position - from)
-		d = d.Magnitude > 0.1 and d.Unit or torso.CFrame.LookVector * -1
-		torso:ApplyImpulse((d * 18 + Vector3.new(0, 6, 0)) * torso.AssemblyMass)
-	end
+	E.hum.PlatformStand = true
+	E.hum.AutoRotate = false
+	E.hrp.Anchored = true
 	for _, p in ipairs(m:GetDescendants()) do
 		if p:IsA("BasePart") then
-			pcall(function()
-				p:SetNetworkOwner(nil)
-			end)
+			p.CanCollide, p.CanTouch, p.CanQuery = false, false, false
 		end
 	end
+	m:SetAttribute("Dead", true)
 end
 
 -------------------------------------------------------------------- spawning
@@ -1009,7 +943,7 @@ local function spawnAt(sp)
 		E.alive = false
 		stopMove(E)
 		enemies[m] = nil
-		ragdoll(E)
+		fallen(E)
 		local respawn = sp:GetAttribute("Respawn")
 		task.delay(20, function()
 			if m.Parent then
