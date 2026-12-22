@@ -272,3 +272,5 @@ For ALL guns in The Hit:
 - Testing tip: the soldiers in EnemyTestYard kill the test player; remove the yard inside Play (server) before gun tests.
 - User 2026-12-22: OK to upload the 6 hit pictures; KEEP the new stronger kickback; KEEP the 0.4 s faster empty AK reload (all three closed).
 - DONE + SAVED 2026-12-22: 6 hit pictures uploaded (account 7192261501) and in `GunFx`: ChipStone 120272873745376, ChipWood 114629784341835, ChipGlass 72941688619685, HoleMetal 103307374759077, HoleWood 119527643885698, HoleGlass 74613841937516. Seen live on all 5 materials. Fact: Roblox wood grain always runs sideways (part X, or Z on the X faces), whatever the part's size. Round 2 is finished; next for guns = inspect, when he sends references.
+
+- User 2026-12-22: "we need a crosshair" (replaces the old "no crosshair" rule). Picture with options first.

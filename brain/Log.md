@@ -457,3 +457,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 - Rules - User: "shorter please" about a finished-work report. Reports = a few lines max, questions as one-liners.
 - 2026-12-22 - The Hit - User: upload the 6 hit pictures = yes, new kickback stays, faster empty AK reload stays.
 - 2026-12-22 - The Hit - 6 hit pictures uploaded, installed, checked live, saved. Gun round 2 finished; inspect waits for his references.
+- 2026-12-22 - The Hit - User wants a crosshair now (old rule was: no crosshair). Picture first.
