@@ -11,6 +11,7 @@ local camera = workspace.CurrentCamera
 local remote = ReplicatedStorage:WaitForChild("GunRemote")
 local Motion = require(ReplicatedStorage:WaitForChild("GunMotion")) -- springs, hand paths, breathing, sway, arms
 local Fx = require(ReplicatedStorage:WaitForChild("GunFx")) -- flash, smoke, shells, bullet marks
+local Cross = require(ReplicatedStorage:WaitForChild("Crosshair"))
 
 local CFG = {
 	RPM = 600,
@@ -345,6 +346,11 @@ local function scheduleTail()
 	end)
 end
 
+local function spreadNow(hum) -- degrees, from one side of the spread to the other
+	local moving = hum and hum.MoveDirection.Magnitude > 0.1
+	local air = hum and hum.FloorMaterial == Enum.Material.Air
+	return CFG.Spread + S.bloom + (moving and CFG.SpreadMove or 0) + (air and CFG.SpreadAir or 0)
+end
 local function shoot()
 	S.ammo -= 1
 	S.lastShot = os.clock()
@@ -353,9 +359,7 @@ local function shoot()
 	local char = player.Character
 	params.FilterDescendantsInstances = { char, vm }
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
-	local moving = hum and hum.MoveDirection.Magnitude > 0.1
-	local air = hum and hum.FloorMaterial == Enum.Material.Air
-	local spread = math.rad(CFG.Spread + S.bloom + (moving and CFG.SpreadMove or 0) + (air and CFG.SpreadAir or 0))
+	local spread = math.rad(spreadNow(hum))
 	S.bloom = math.min(S.bloom + CFG.SpreadPerShot, CFG.SpreadMax)
 	local cf = camera.CFrame * CFrame.Angles((math.random() - 0.5) * spread, (math.random() - 0.5) * spread, 0)
 	local dir = cf.LookVector * CFG.Range
@@ -702,7 +706,9 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	local shake = S.cam.p + head:step(lean, dt, S.holsterAt)
 	S.shake = CFrame.Angles(shake.X, shake.Y, 0) -- taken off again next frame; the roll goes away by itself (the camera script rebuilds it level)
 	if not TUNE.viewCF then
-		camera.CFrame *= CFrame.Angles(math.rad(vkNow.X - vkLast.X), math.rad(vkNow.Y - vkLast.Y), 0) * S.shake * CFrame.Angles(0, 0, shake.Z)
+		camera.CFrame *= CFrame.Angles(math.rad(vkNow.X - vkLast.X), math.rad(vkNow.Y - vkLast.Y), 0)
+		Cross.show("lines", spreadNow(hum) / 2, camera.CFrame) -- this is where a bullet goes, the shake on top is only for the eye
+		camera.CFrame *= S.shake * CFrame.Angles(0, 0, shake.Z)
 	end
 end)
 

@@ -11,6 +11,7 @@ local Guns = require(ReplicatedStorage:WaitForChild("GunConfig"))
 local remote = ReplicatedStorage:WaitForChild("GunRemote")
 local Motion = require(ReplicatedStorage:WaitForChild("GunMotion")) -- springs, hand paths, breathing, sway, arms
 local Fx = require(ReplicatedStorage:WaitForChild("GunFx")) -- flash, smoke, shells, bullet marks
+local Cross = require(ReplicatedStorage:WaitForChild("Crosshair"))
 
 -- Desert Eagle .357 client: same system as PistolClient (USP), its own gun model and stats. The gold one (Vargo) only changes the paint.
 local TOOL_NAMES = { ["Desert Eagle"] = false, ["Gold Desert Eagle"] = false } -- no silencer for the Deagle
@@ -367,6 +368,11 @@ _G.DeagleTune = TUNE
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Exclude
 
+local function spreadNow(hum) -- degrees, from the middle to the edge of the spread
+	local moving = hum and hum.MoveDirection.Magnitude > 0.1
+	local air = hum and hum.FloorMaterial == Enum.Material.Air
+	return G.Spread.Hip + S.heat + (moving and G.Spread.Move or 0) + (air and G.Spread.Air or 0)
+end
 local function shoot()
 	S.ammo -= 1
 	S.last = os.clock()
@@ -374,9 +380,7 @@ local function shoot()
 	remote:FireServer("shot")
 	local char = player.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
-	local moving = hum and hum.MoveDirection.Magnitude > 0.1
-	local air = hum and hum.FloorMaterial == Enum.Material.Air
-	local spread = G.Spread.Hip + S.heat + (moving and G.Spread.Move or 0) + (air and G.Spread.Air or 0)
+	local spread = spreadNow(hum)
 	S.heat = math.min(G.Spread.Max, S.heat + G.Spread.PerShot)
 	local cam = S.aim or camera.CFrame -- where the player looks, without the lean and the shake
 	local r = math.rad(spread) * math.sqrt(math.random())
@@ -780,6 +784,7 @@ RunService:BindToRenderStep("DeagleView", Enum.RenderPriority.Camera.Value + 1, 
 		silencer.CFrame = muzzlePart.CFrame * CFrame.new(0, 0, -(silencer.Size.Z / 2 - SIL_INSET))
 	end
 	fx:place(gunCF * CFrame.new(V.Eject), vel)
+	Cross.show("lines", spreadNow(hum), cam)
 	if S.dropMag then
 		S.dropMag = nil
 		dropMag(cam * magV * rel[magPart], (cam * magV):VectorToWorldSpace(V.MagAxis))
