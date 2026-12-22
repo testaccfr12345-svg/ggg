@@ -569,7 +569,7 @@ local function shoot()
 	local back, rise, twist, roll = K.Back * 28 * KICK_FAR, K.Rise * 28 * KICK_FAR, side * K.Twist * 20 * KICK_FAR, side * K.Roll * 20 * KICK_FAR
 	kick:hit(V3(0, 0, back * Q.wrist), deg(rise * Q.wrist, twist, 0), V3(0, Q.lift, back * Q.arms), deg(rise * Q.arms, -twist * 0.3, roll))
 	head:shot(Q.shiver.X, 0, side * Q.shiver.Z)
-	S.vk.v += Vector3.new(K.Pitch * 12.4, side * K.Yaw * 12.4, 0)
+	S.vk.v += Vector3.new(K.Pitch * 12.0, side * K.Yaw * 12.0, 0)
 	S.slideAt = os.clock()
 	if S.ammo <= 0 then
 		S.slideLock = true
