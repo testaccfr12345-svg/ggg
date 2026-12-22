@@ -86,7 +86,7 @@ Guns.USP_Compact = {
 		Join = 0.26, JoinWait = 0.05, -- left hand: how long it needs to the grip, how long it waits
 		GunHz = 4.8, KnockHz = 6.4, Seat = 1, Slam = 1, Head = 1,
 		-- shape of the kick (the strength is Kick above): share and speed of the wrists and of the arms, how far the hands rise, camera shiver
-		Kick = { wrist = 0.40, wristHz = 6.35, wristZ = 0.35, arms = 0.70, armHz = 2.65, armZ = 0.65, lift = 0.014, shiver = V(0.16, 0, 0.20) },
+		Kick = { wrist = 0.47, wristHz = 5.85, wristZ = 0.37, arms = 0.57, armHz = 3.06, armZ = 0.77, lift = 0.012, shiver = V(0.16, 0, 0.20) }, -- like slow motion of a real .45 USP: up in 0.045 s, almost down at 0.13 s, then it lingers and settles
 	},
 	Groups = { Slide = "Slide", Magazine = "Mag" },
 	Anims = {

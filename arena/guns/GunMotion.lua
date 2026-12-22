@@ -283,6 +283,10 @@ function Life:step(dt, cam, root, hum, support, quiet)
 				add *= math.max(0, 1 - m * m) -- soft limit, no hard stop
 			end
 			look.p += add
+			local far = look.p.Magnitude
+			if far > c.lagMax then
+				look.p *= c.lagMax / far -- one long frame must not throw it past the limit
+			end
 		end
 	end
 	self.last = cam
@@ -461,6 +465,7 @@ function GunMotion.draw(pos, rot, cfg)
 	return setmetatable({ c = c, pos = pos, rot = rot, a = a, at = nil, off = nil, T = 0.24, from = nil }, Draw)
 end
 function Draw:up(at)
+	self.turn = self.off ~= nil -- it was on its way down: every axis turns around at once, no staggered start
 	self.at, self.off, self.from = at, nil, nil
 end
 -- deep = how far out it has to go: 1 = normal, more when the gun is held higher than usual (in the middle of a reload)
@@ -479,10 +484,11 @@ function Draw:step(now, dt)
 	for _, n in ipairs(AXES) do
 		local s, k = a[n], c[n]
 		if self.off then
-			local t0 = self.off + c.down[n]
-			if now < t0 then
-				spring(s, 0, k[2], k[3], dt)
-			else
+			local h = clamp(now - self.off - c.down[n], 0, dt) -- the part of this frame that belongs to the drop
+			if h < dt then
+				spring(s, 0, k[2], k[3], dt - h)
+			end
+			if h > 0 then
 				-- drop: keeps the speed it has and gathers more until it is out of the picture
 				local acc = self.from[n]
 				if not acc then
@@ -490,9 +496,11 @@ function Draw:step(now, dt)
 					acc = 2 * (self.deep - s.p - s.v * T) / (T * T)
 					self.from[n] = acc
 				end
-				s.p += s.v * dt + 0.5 * acc * dt * dt
-				s.v += acc * dt
+				s.p += s.v * h + 0.5 * acc * h * h
+				s.v += acc * h
 			end
+		elseif self.at and self.turn then
+			spring(s, 0, k[2], k[3], dt)
 		elseif self.at and now >= self.at + k[1] then
 			if s.p > 0.98 and s.v == 0 and (n == "x" or n == "y" or n == "z") then
 				s.v = -c.rise
@@ -501,6 +509,25 @@ function Draw:step(now, dt)
 		end
 	end
 	return V3(a.x.p, a.y.p, a.z.p) * self.pos, V3(a.pitch.p, a.yaw.p, a.roll.p) * self.rot
+end
+
+-- ===== loose magazines =====
+-- The gun is held close to the eye, there a real fall looks like about 60 studs/s2. Roblox pulls three times harder and a dropped magazine
+-- is gone after 3 frames, so most of the pull is held back until it is out of the picture.
+function GunMotion.fall(part, velocity, spin)
+	part.AssemblyLinearVelocity = velocity
+	part.AssemblyAngularVelocity = spin or ZERO
+	local a, f = Instance.new("Attachment"), Instance.new("VectorForce")
+	a.Parent = part
+	f.Attachment0 = a
+	f.ApplyAtCenterOfMass = true
+	f.RelativeTo = Enum.ActuatorRelativeTo.World
+	f.Force = V3(0, part.Mass * (workspace.Gravity - 75), 0)
+	f.Parent = part
+	task.delay(0.35, function()
+		f:Destroy()
+		a:Destroy()
+	end)
 end
 
 return GunMotion

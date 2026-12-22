@@ -246,8 +246,8 @@ local function dropMag()
 	m.Parent = workspace
 	landSound(m, SFX.MagFloor, 0.7)
 	local fwd = camera.CFrame.LookVector
-	m.AssemblyLinearVelocity = Vector3.new(fwd.X, 0, fwd.Z) * 1.2 + Vector3.new(0, -3, 0)
-	m.AssemblyAngularVelocity = camera.CFrame.RightVector * -2
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	Motion.fall(m, (root and root.AssemblyLinearVelocity or Vector3.zero) + Vector3.new(fwd.X, 0, fwd.Z) * -0.6 + Vector3.new(0, -1.8, 0), camera.CFrame.RightVector * 3.2)
 	setMagHidden(true)
 	task.delay(5, function()
 		if m.Parent then
@@ -354,19 +354,19 @@ do
 	})
 	-- the gun: move (view axes) and turn (degrees around the grip)
 	PATH.gunP = Motion.path({
-		{ 0, ZERO }, { 0.045, V3(0.002, -0.007, 0.003) }, { 0.25, V3(-0.018, 0.044, 0.027) }, { 0.34, V3(-0.022, 0.040, 0.022) }, { 0.42, V3(-0.021, 0.029, 0.014) }, { 0.52, V3(-0.017, 0.057, 0.034) }, { 0.66, V3(-0.022, 0.044, 0.030) },
-		{ 0.96, V3(-0.009, 0.028, 0.040) }, { 1.20, V3(-0.024, 0.052, 0.026) }, { 1.40, V3(-0.031, 0.036, 0.038) }, { 1.53, V3(-0.026, 0.040, 0.034) }, { 1.61, V3(-0.023, 0.029, 0.028) }, { 1.69, V3(-0.028, 0.053, 0.036) }, { 1.78, V3(-0.025, 0.034, 0.032) }, { 1.88, V3(-0.024, 0.043, 0.031) },
-		{ 1.99, V3(-0.019, 0.031, 0.025) }, { 2.18, V3(0.003, -0.014, -0.003) }, { 2.32, V3(-0.001, 0.005, 0.001) }, { 2.46, V3(0, -0.001, 0) }, { 2.55, ZERO },
+		{ 0, ZERO }, { 0.075, V3(0.004, -0.016, 0.002) }, { 0.25, V3(-0.018, 0.042, 0.024) }, { 0.34, V3(-0.022, 0.040, 0.022) }, { 0.42, V3(-0.021, 0.029, 0.014) }, { 0.52, V3(-0.017, 0.057, 0.034) }, { 0.66, V3(-0.022, 0.044, 0.030) },
+		{ 0.96, V3(-0.009, 0.028, 0.040) }, { 1.20, V3(-0.024, 0.052, 0.026) }, { 1.40, V3(-0.031, 0.036, 0.038) }, { 1.53, V3(-0.026, 0.040, 0.034) }, { 1.61, V3(-0.023, 0.029, 0.028) }, { 1.69, V3(-0.028, 0.049, 0.036) }, { 1.78, V3(-0.025, 0.034, 0.030) }, { 1.87, V3(-0.024, 0.041, 0.026) },
+		{ 1.95, V3(-0.019, 0.033, -0.008) }, { 2.08, V3(-0.007, 0.008, -0.084) }, { 2.14, V3(-0.001, -0.006, -0.076) }, { 2.25, V3(0.003, -0.018, 0.017) }, { 2.36, V3(-0.001, 0.006, -0.007) }, { 2.47, V3(0, -0.001, 0.002) }, { 2.55, ZERO },
 	})
 	PATH.gunR = Motion.path({
-		{ 0, ZERO }, { 0.045, V3(-0.8, 0.3, 0.9) }, { 0.15, V3(2.0, 1.1, -5.0) }, { 0.28, V3(4.5, 2.7, -11.2) }, { 0.36, V3(3.2, 3.0, -9.6) }, { 0.43, V3(1.6, 2.9, -8.6) }, { 0.53, V3(6.2, 1.9, -11.2) }, { 0.67, V3(4.2, 1.8, -9.6) },
-		{ 0.96, V3(2.0, 0.4, -7.0) }, { 1.19, V3(5.2, 3.0, -11.0) }, { 1.40, V3(5.4, 3.7, -12.6) }, { 1.53, V3(4.5, 3.0, -10.8) }, { 1.62, V3(3.3, 2.6, -9.9) }, { 1.70, V3(6.3, 3.1, -11.3) }, { 1.78, V3(3.5, 2.5, -9.2) }, { 1.88, V3(4.5, 2.7, -10.1) },
-		{ 2.01, V3(2.9, 1.9, -7.2) }, { 2.19, V3(-1.3, -0.5, 1.9) }, { 2.34, V3(0.5, 0.2, -0.6) }, { 2.47, V3(-0.1, 0, 0.1) }, { 2.55, ZERO },
+		{ 0, ZERO }, { 0.07, V3(-1.9, -0.3, 0.5) }, { 0.165, V3(1.2, 0.9, -4.6) }, { 0.28, V3(4.5, 2.7, -11.2) }, { 0.36, V3(3.2, 3.0, -9.6) }, { 0.43, V3(1.6, 2.9, -8.6) }, { 0.53, V3(6.2, 1.9, -11.2) }, { 0.67, V3(4.2, 1.8, -9.6) },
+		{ 0.96, V3(2.0, 0.4, -7.0) }, { 1.19, V3(5.2, 3.0, -11.0) }, { 1.40, V3(5.4, 3.7, -12.6) }, { 1.53, V3(4.5, 3.0, -10.8) }, { 1.62, V3(3.3, 2.6, -10.2) }, { 1.70, V3(5.9, 3.1, -10.6) }, { 1.78, V3(3.7, 2.5, -9.6) }, { 1.88, V3(4.5, 2.7, -10.1) },
+		{ 2.01, V3(2.6, 1.7, -6.4) }, { 2.12, V3(0.5, 0.5, -1.6) }, { 2.24, V3(-1.5, -0.6, 2.0) }, { 2.36, V3(0.8, 0.25, -0.8) }, { 2.47, V3(-0.3, 0, 0.2) }, { 2.55, ZERO },
 	})
 	-- the head: leans in at once, follows the pull, looks down at the pouch, dips with the push (degrees: pitch, yaw, roll)
 	PATH.head = Motion.path({
-		{ 0, ZERO }, { 0.10, V3(-0.35, 0, -1.25) }, { 0.27, V3(0.10, 0, -0.85) }, { 0.42, V3(-0.15, 0, -1.00) }, { 0.55, V3(0.45, 0, -0.90) }, { 0.75, V3(0.10, 0, -0.35) }, { 0.95, V3(-0.55, 0, 0.15) }, { 1.20, V3(-0.10, 0, -0.45) },
-		{ 1.42, V3(0.15, 0, -1.10) }, { 1.60, V3(-0.35, 0, -0.95) }, { 1.74, V3(0.35, 0, -0.85) }, { 1.90, V3(0, 0, -0.75) }, { 2.08, V3(-0.10, 0, -0.10) }, { 2.25, V3(0.12, 0, 0.28) }, { 2.45, ZERO },
+		{ 0, ZERO }, { 0.10, V3(-0.40, 0, -1.25) }, { 0.27, V3(-0.30, 0, -0.85) }, { 0.42, V3(-0.70, 0, -1.00) }, { 0.55, V3(-0.35, 0, -0.90) }, { 0.75, V3(-0.85, 0, -0.35) }, { 0.95, V3(-1.35, 0, 0.15) }, { 1.20, V3(-1.05, 0, -0.45) },
+		{ 1.42, V3(-0.80, 0, -1.10) }, { 1.60, V3(-1.15, 0, -0.95) }, { 1.74, V3(-0.45, 0, -0.85) }, { 1.90, V3(-0.50, 0, -0.75) }, { 2.08, V3(-0.30, 0, -0.10) }, { 2.25, V3(0.16, 0, 0.30) }, { 2.45, ZERO },
 	})
 	PATH.touch = Motion.path({ { 0, 1 }, { 0.05, 0.9 }, { 0.14, 0.4 }, { 0.24, 1, "rest" }, { 0.47, 1, "rest" }, { 0.64, 0.1 }, { 0.80, 0, "rest" }, { 1.22, 0, "rest" }, { 1.48, 0.7 }, { 1.58, 1, "rest" }, { 1.88, 1, "rest" }, { 2.01, 0.5 }, { 2.14, 1, "rest" } }) -- 1 = the left hand rides on the gun, 0 = it belongs to the body
 	PATH.help = Motion.path({ { 0, 1 }, { 0.09, 0.2 }, { 0.27, 0.65 }, { 0.44, 0.6 }, { 0.56, 0, "rest" }, { 1.44, 0, "rest" }, { 1.60, 0.55 }, { 1.70, 0.8 }, { 1.88, 0.5 }, { 1.98, 0.2 }, { 2.15, 1, "rest" } }) -- how much of the weight the left hand carries
@@ -378,7 +378,7 @@ local function drawing()
 end
 -- the body behind the gun: breathing, lag, inertia / recoil / knocks from hands and magazines
 local life = Motion.life({ seed = 3 })
-local kick = Motion.kick({ posHz = 3.9, posZ = 0.62, rotHz = 3.45, rotZ = 0.62 })
+local kick = Motion.kick({ posHz = 6.0, posZ = 0.70, rotHz = 3.1, rotZ = 0.50, armHz = 2.8, armZ = 0.70 }) -- the push lands after 2 frames, the muzzle is up after 4, both sink back at their own pace
 local knock = Motion.kick({ posHz = 6.0, posZ = 0.42, rotHz = 5.4, rotZ = 0.42 })
 local head = Motion.head() -- the camera leans with the work and feels the knocks
 local gunP, gunR = Motion.vec(), Motion.vec()
@@ -398,7 +398,7 @@ local function reload()
 	if S.ammo > 0 and math.min(CFG.Mag, S.reserve) <= S.ammo - 1 then return end
 	S.chambered = S.ammo > 0
 	S.empty = S.ammo <= 0
-	S.poseEmpty, S.poseT = S.empty, nil
+	S.poseEmpty, S.poseT, S.reloadT = S.empty, nil, 0
 	S.reloading = true
 	S.firing = false
 	S.reloadStart = os.clock()
@@ -593,7 +593,8 @@ local function shoot()
 	local first = S.burst == 0 and 1.25 or 1
 	S.drift = math.clamp(S.drift + (math.random() - 0.45) * 0.5, -1, 1)
 	S.boltAt = os.clock()
-	kick:hit(V3(wob(0.0024), 0.0095, 0.107), V3(0.083, S.drift * 0.019 + wob(0.0072), wob(0.0153))) -- same peaks as the tuned recoil
+	kick:hit(V3(wob(0.0018), 0.0071, 0.0850), V3(0.083, S.drift * 0.019 + wob(0.0072), wob(0.0153)), V3(wob(0.0008), 0.0030, 0.0230)) -- same peaks as the tuned recoil
+	head:shot(0, 0, wob(0.24))
 	S.heat = math.min(S.heat + 1, 14)
 	if os.clock() < S.smokeAlive then
 		barrel.TimeScale = 5
@@ -601,7 +602,7 @@ local function shoot()
 		S.blow = os.clock() + 0.16
 		S.smokeAlive = 0
 	end
-	S.cam.v += Vector3.new(math.rad(24.5 * first), math.rad(wob(6.7)), 0)
+	S.cam.v += Vector3.new(math.rad(24.5 * (S.burst == 0 and 1.11 or 1)), math.rad(wob(6.7)), 0)
 	S.vk.v += Vector3.new(18 * first, S.drift * 6.75 + (math.random() - 0.5) * 5.4, 0)
 	camera.CFrame *= CFrame.Angles(math.rad(0.26 + S.burst * 0.0135), math.rad(S.drift * 0.15 + (math.random() - 0.5) * 0.13), 0)
 	scheduleTail()
@@ -671,7 +672,7 @@ local function reloadEvents(t)
 	end
 	if once("out", RELOAD.magOut) then
 		play("MagOut", 0.97 + math.random() * 0.06)
-		knock:hit(V3(0, 0.007, 0.010), deg(1.4, wob(0.3), -0.9 + wob(0.3))) -- magazine rocks out: the front of the gun jumps up
+		knock:hit(V3(0, 0.006, 0.010), deg(1.4, wob(0.3), -1.8 + wob(0.4))) -- magazine rocks out: the hand twists the gun with it
 		head:hit(0.30, 0, -0.20)
 		dropMag()
 		S.magHidden = true
@@ -686,8 +687,9 @@ local function reloadEvents(t)
 	end
 	if once("in", RELOAD.magIn) then
 		play("MagIn", 0.97 + math.random() * 0.06)
-		knock:hit(V3(-0.007, 0.012, 0.004), deg(1.3 + wob(0.2), 0.4, -1.1 + wob(0.4)))
+		knock:hit(V3(-0.005, -0.007, 0.009), deg(1.7 + wob(0.3), 0.4, 1.4 + wob(0.4))) -- the click: grip goes down and back, front up, springs back in 0.1 s
 		head:hit(0.45, 0, -0.30)
+		head:shot(0.10, 0, 0.22)
 	end
 	if once("refill", RELOAD.refill) then
 		local take = math.min(CFG.Mag, S.reserve)
@@ -709,8 +711,9 @@ local function reloadEvents(t)
 		sfx(SFX.BoltRelease, nil, 0.85, 0.97 + math.random() * 0.06)
 	end
 	if once("bs", BOLT_AT + BOLT.slam) then
-		knock:hit(V3(0.002, -0.006, -0.009), deg(-1.5, wob(0.4), wob(0.6)))
+		knock:hit(V3(0.002, -0.005, -0.024), deg(-1.4, wob(0.4), -1.7 + wob(0.5))) -- the carrier slams shut and throws the gun forward
 		head:hit(-0.38, 0, 0.22)
+		head:shot(-0.18, 0, 0.55)
 	end
 end
 
@@ -727,15 +730,15 @@ do
 	PATH.elbow = Motion.path({ { 1.86, ZERO }, { 2.06, V3(0.40, -0.10, 0.10) }, { B + 0.31, V3(0.62, -0.05, 0.16), "rest" }, { B + 0.48, V3(0.62, -0.05, 0.24), "rest" }, { B + 0.66, V3(0.30, -0.10, 0.08) }, { B + 0.89, ZERO, "rest" } }) -- the elbow swings under the gun with the hand
 	PATH.carrier = Motion.path({ { 1.86, 0 }, { B + BOLT.pull, 0, "rest" }, { B + 0.455, 1, "hit" }, { B + BOLT.release, 1, "rest" }, { B + BOLT.slam, 0, "hit" } })
 	PATH.gunP2 = Motion.path({
-		{ 1.86, V3(-0.025, 0.041, 0.032) }, { 1.94, V3(-0.027, 0.036, 0.031) }, { 2.12, V3(-0.040, 0.064, 0.030) }, { B + BOLT.pull, V3(-0.044, 0.070, 0.024) }, { B + 0.44, V3(-0.040, 0.056, 0.060) }, { B + 0.53, V3(-0.040, 0.064, 0.016) },
-		{ B + 0.66, V3(-0.032, 0.052, 0.024) }, { B + 0.87, V3(0.003, -0.014, -0.003) }, { B + 0.98, V3(-0.001, 0.004, 0.001) }, { B + 1.05, ZERO },
+		{ 1.86, V3(-0.025, 0.041, 0.032) }, { 1.94, V3(-0.027, 0.036, 0.031) }, { 2.12, V3(-0.040, 0.064, 0.030) }, { B + BOLT.pull, V3(-0.044, 0.068, 0.020) }, { B + 0.44, V3(-0.038, 0.048, 0.060) }, { B + 0.53, V3(-0.040, 0.060, -0.010) },
+		{ B + 0.64, V3(-0.032, 0.046, -0.034) }, { B + 0.80, V3(-0.010, 0.012, -0.086) }, { B + 0.87, V3(-0.002, -0.004, -0.078) }, { B + 0.98, V3(0.003, -0.018, 0.018) }, { B + 1.05, V3(0, 0.003, 0.002) },
 	})
 	PATH.gunR2 = Motion.path({
-		{ 1.86, V3(4.3, 2.7, -9.9) }, { 1.94, V3(4.0, 2.9, -11.8) }, { 2.10, V3(6.6, 3.4, -26.0) }, { B + BOLT.pull, V3(7.4, 3.6, -31.0) }, { B + 0.44, V3(9.4, 2.4, -29.0) }, { B + 0.53, V3(6.0, 3.6, -29.5) },
-		{ B + 0.66, V3(5.0, 2.8, -20.0) }, { B + 0.88, V3(-1.3, -0.5, 2.2) }, { B + 0.99, V3(0.4, 0.1, -0.6) }, { B + 1.05, ZERO },
+		{ 1.86, V3(4.3, 2.7, -9.9) }, { 1.94, V3(4.0, 2.9, -11.8) }, { 2.10, V3(6.6, 3.4, -26.0) }, { B + BOLT.pull, V3(7.6, 3.8, -28.5) }, { B + 0.44, V3(5.6, 2.8, -32.5) }, { B + 0.53, V3(6.8, 3.6, -27.0) },
+		{ B + 0.66, V3(4.8, 2.7, -18.0) }, { B + 0.80, V3(1.6, 1.0, -5.5) }, { B + 0.97, V3(-1.6, -0.6, 2.2) }, { B + 1.05, V3(0.4, 0.1, -0.4) },
 	})
 	PATH.head2 = Motion.path({
-		{ 1.86, V3(0, 0, -0.78) }, { 2.04, V3(-0.25, 0, -1.30) }, { B + BOLT.pull, V3(0.05, 0, -1.60) }, { B + 0.44, V3(0.55, 0, -1.30) }, { B + 0.55, V3(-0.40, 0, -1.20) }, { B + 0.70, V3(0, 0, -0.50) }, { B + 0.90, V3(0.10, 0, 0.28) }, { B + 1.05, ZERO },
+		{ 1.86, V3(-0.50, 0, -0.78) }, { 2.04, V3(-0.75, -0.20, -1.30) }, { B + BOLT.pull, V3(-0.55, -0.45, -1.60) }, { B + 0.44, V3(-0.10, -0.60, -1.30) }, { B + 0.55, V3(-0.75, -0.35, -1.20) }, { B + 0.70, V3(-0.35, -0.10, -0.50) }, { B + 0.92, V3(0.16, 0, 0.30) }, { B + 1.05, ZERO },
 	})
 	PATH.touch2 = Motion.path({ { 1.86, 1 }, { 1.98, 0.4 }, { 2.14, 0.8 }, { B + 0.31, 1, "rest" }, { B + 0.48, 1, "rest" }, { B + 0.68, 0.4 }, { B + 0.88, 1, "rest" } })
 	PATH.help2 = Motion.path({ { 1.86, 0.5 }, { 1.96, 0, "rest" }, { B + 0.31, 0.1 }, { B + 0.40, 0.35 }, { B + 0.50, 0, "rest" }, { B + 0.72, 0.1 }, { B + 0.89, 1, "rest" } })
@@ -858,7 +861,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 			t = TUNE.freeze
 			S.reloadStart = now - t / TUNE.speed
 		end
-		TUNE.t = t
+		TUNE.t, S.reloadT = t, t
 		reloadEvents(t)
 		if t >= (S.empty and RELOAD.lengthEmpty or RELOAD.length) then
 			S.reloading = false
@@ -957,14 +960,14 @@ local function equip(on)
 		S.holsterAt = nil
 		S.grabbed = false
 		draw:up(S.drawAt)
-		grip:to(1, 0.30, math.max(0, S.drawAt - now) + 0.06)
+		grip:to(1, 0.30, 0.06) -- counts from the moment the gun starts to rise
 		vm.Parent = camera
 	else
 		S.holsterAt = now
 		player:SetAttribute("GunHolsterUntil", now + HOLSTER_T)
 		draw:down(now, HOLSTER_T, S.reloading and 1.12 or 1)
 		grip:to(0, 0.22)
-		S.poseT = S.reloading and TUNE.t or nil
+		S.poseT = S.reloading and S.reloadT or nil
 		S.firing = false
 		S.reloading = false
 		S.empty = false

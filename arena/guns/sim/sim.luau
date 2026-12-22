@@ -144,6 +144,7 @@ local function newInst(class, name)
 		p.CFrame, p.Size, p.Transparency, p.LocalTransparencyModifier, p.Anchored = CFrame.new(), Vector3.new(4, 1, 2), 0, 0, false
 		p.Color, p.AssemblyLinearVelocity, p.AssemblyAngularVelocity = Color3.new(0.64, 0.64, 0.65), Vector3.zero, Vector3.zero
 		p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow, p.PivotOffset, p.Massless = true, true, true, true, CFrame.new(), false
+		p.Mass = 1
 	elseif class == "SpecialMesh" then
 		p.Scale, p.Offset, p.VertexColor, p.MeshId, p.TextureId = Vector3.one, Vector3.zero, Vector3.one, "", ""
 	elseif class == "Attachment" then
@@ -734,6 +735,7 @@ function handlers.respawn()
 end
 function handlers.lua(src) compile("local G, player, hum = ... " .. src, "evt")(G, player, hum) end
 
+local PROF = {}
 local events = SC.events or {}
 table.sort(events, function(a, b) return a[1] < b[1] end)
 local ei = 1
@@ -760,7 +762,9 @@ while now - T0 < maxT do
 	for _, x in rawget(workspace, "_ch") do
 		if PARTS[x.ClassName] and not rawget(x, "_p").Anchored then
 			local p = rawget(x, "_p")
-			p.AssemblyLinearVelocity = p.AssemblyLinearVelocity - Vector3.new(0, 196.2 * dt, 0)
+			local pull = 196.2
+			for _, k in rawget(x, "_ch") do if k.ClassName == "VectorForce" and k.Force then pull -= k.Force.Y / (p.Mass or 1) end end
+			p.AssemblyLinearVelocity = p.AssemblyLinearVelocity - Vector3.new(0, pull * dt, 0)
 			local w = p.AssemblyAngularVelocity
 			local a = w.Magnitude * dt
 			local rot = p.CFrame.Rotation
@@ -791,7 +795,15 @@ while now - T0 < maxT do
 	for _, b in table.clone(binds) do
 		if not camDone and b.prio > 200 then camStep() end
 		local co = coroutine.create(b.fn)
+		local c0, m0 = realClock(), SC.profile and gcinfo() or 0
 		local ok, err = coroutine.resume(co, dt)
+		if SC.profile then
+			local pr = PROF[b.name] or { t = 0, n = 0, kb = 0 }
+			PROF[b.name] = pr
+			pr.t += realClock() - c0
+			pr.n += 1
+			pr.kb += math.max(0, gcinfo() - m0)
+		end
 		if not ok then
 			if not stepErr[err] then
 				stepErr[err] = true
@@ -804,10 +816,11 @@ while now - T0 < maxT do
 	rawget(RunService, "_sig").RenderStepped = rawget(RunService, "_sig").RenderStepped or Signal()
 	sig(RunService, "RenderStepped"):Fire(dt)
 	sig(RunService, "PreRender"):Fire(dt)
-	record(dt)
+	if not SC.profile then record(dt) end
 	sig(RunService, "Heartbeat"):Fire(dt)
 end
 fs.writeFile(OUT, serde.encode("json", { scenario = SC.name or "", gun = SC.gun, fps = fps, statics = statics, frames = frames, logs = logs }))
+if SC.profile then for n, p in PROF do print(string.format("PROF %s %.1f us/frame %.2f KB/frame", n, p.t / p.n * 1e6, p.kb / p.n)) end end
 local errs = 0
 for _, l in logs do if l[2] == "error" then errs += 1 end end
 print(string.format("sim ok: %d frames, %d parts, %d errors, %.2fs", #frames, #statics, errs, realClock() - T_START))

@@ -285,7 +285,7 @@ local KICK_FAR = 1 / Motion.push(1, K_HZ, K_Z) -- how far the tuned recoil goes 
 local knock = Motion.kick({ posHz = M.KnockHz, posZ = 0.42, rotHz = M.KnockHz * 0.9, rotZ = 0.42 })
 local draw = Motion.draw(V3(0.1, -0.80, 0.22), deg(-44, 10, -20), M.Draw)
 local grip = Motion.glide(0) -- left hand: 0 = below the picture, 1 = on the gun
-local handover = Motion.blend(3.8)
+local handover, magover = Motion.blend(3.8), Motion.blend(4.5)
 local head = Motion.head() -- the camera leans with the work and feels the knocks
 local gunP, gunR, pose = Motion.vec(), Motion.vec(), Motion.num()
 local function wob(a) -- small random part, so no two are the same
@@ -339,7 +339,8 @@ local function dropMag(at, dir)
 		m.CollisionGroup = "GunDebris"
 	end)
 	m.Parent = workspace
-	m.AssemblyLinearVelocity = dir and dir.Unit * 4 or camera.CFrame.UpVector * -2
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	Motion.fall(m, (root and root.AssemblyLinearVelocity or Vector3.zero) + (dir and dir.Unit or -camera.CFrame.UpVector) * 7, camera.CFrame.RightVector * -1.5)
 	task.delay(5, function()
 		if m.Parent then
 			game:GetService("TweenService"):Create(m, TweenInfo.new(0.8, Enum.EasingStyle.Sine), { Transparency = 1 }):Play()
@@ -568,7 +569,7 @@ local function shoot()
 	local back, rise, twist, roll = K.Back * 28 * KICK_FAR, K.Rise * 28 * KICK_FAR, side * K.Twist * 20 * KICK_FAR, side * K.Roll * 20 * KICK_FAR
 	kick:hit(V3(0, 0, back * Q.wrist), deg(rise * Q.wrist, twist, 0), V3(0, Q.lift, back * Q.arms), deg(rise * Q.arms, -twist * 0.3, roll))
 	head:shot(Q.shiver.X, 0, side * Q.shiver.Z)
-	S.vk.v += Vector3.new(K.Pitch * 14, side * K.Yaw * 14, 0)
+	S.vk.v += Vector3.new(K.Pitch * 12.4, side * K.Yaw * 12.4, 0)
 	S.slideAt = os.clock()
 	if S.ammo <= 0 then
 		S.slideLock = true
@@ -638,6 +639,7 @@ local function restPose() -- everything back in place while nobody can see it
 	knock:reset()
 	life:reset()
 	handover:reset()
+	magover:reset()
 	draw:hide()
 	grip:set(0)
 end
@@ -658,6 +660,10 @@ local function equip(on, tool)
 		if S.holsterAt and now - S.holsterAt < HOLSTER_T then
 			S.drawAt = now -- same gun again while it is still going down: turn around from here
 			handover:cut()
+			if S.anim then
+				if S.magGone then magover.last = CFrame.new(V.MagAxis * (0.9 * SC)) end -- it was dropped already: the new one slides in from below
+				magover:cut()
+			end
 		else
 			restPose()
 			S.drawAt = math.max(now + lead, player:GetAttribute("GunHolsterUntil") or 0)
@@ -666,7 +672,7 @@ local function equip(on, tool)
 		S.anim = nil
 		S.gripped = false
 		draw:up(S.drawAt)
-		grip:to(1, M.Join, math.max(0, S.drawAt - now) + M.JoinWait)
+		grip:to(1, M.Join, M.JoinWait) -- counts from the moment the gun starts to rise
 		refreshAmmo()
 		folder.Parent = camera
 	else
@@ -850,7 +856,8 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 	local slideCF = CFrame.new(0, 0, V.SlideTravel * SC * back)
 	local magCF = CFrame.new(V.MagAxis * (out * SC) + off * SC)
 	local inWell = 1 - math.clamp((out - 0.3) / 0.12, 0, 1) -- in the grip it rides with the gun, out of it with the hand
-	local magV = base:Lerp(gunV, a and inWell or 1) * magCF
+	local magV = gunV * magover:step(gunV:Inverse() * base:Lerp(gunV, a and inWell or 1) * magCF, dt)
+	S.magGone = show < 0.5
 
 	table.clear(moveParts)
 	table.clear(moveCFs)

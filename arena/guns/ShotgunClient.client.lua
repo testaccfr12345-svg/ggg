@@ -328,6 +328,7 @@ local function drawing()
 end
 local function holsterDone()
 	S.holsterAt, S.held = nil, nil
+	S.pumpAt = -10
 	local ch = player.Character
 	if not (ch and ch:FindFirstChildOfClass("Tool")) then
 		player:SetAttribute("Holding", nil)
@@ -551,7 +552,7 @@ local function shoot()
 	muzzleFlash()
 	puff:Emit(9)
 	local side = math.random() < 0.5 and -1 or 1
-	kick:hit(V3(wob(0.0032), 0.0080, 0.0896), V3(0.0880, wob(0.018), 0), V3(0, 0.0160, 0.1168), V3(0.1146, wob(0.010), side * 0.016 + wob(0.014))) -- same peaks as the tuned recoil
+	kick:hit(V3(wob(0.0032), 0.0010, 0.0896), V3(0.0880, wob(0.018), 0), V3(0, 0.0100, 0.1168), V3(0.1146, wob(0.010), side * 0.016 + wob(0.014))) -- same peaks as the tuned recoil
 	head:shot(0.45, 0, side * 0.55)
 	head:hit(0, 0, side * 0.9)
 	S.heat = math.min(S.heat + 4, 14)
@@ -561,7 +562,7 @@ local function shoot()
 		S.blow = os.clock() + 0.16
 		S.smokeAlive = 0
 	end
-	S.cam.v += Vector3.new(math.rad(55), math.rad(wob(11)), 0)
+	S.cam.v += Vector3.new(math.rad(48), math.rad(wob(11)), 0)
 	S.vk.v += Vector3.new(36, (math.random() - 0.5) * 12, 0)
 	camera.CFrame *= CFrame.Angles(math.rad(0.9), math.rad((math.random() - 0.5) * 0.4), 0)
 end
@@ -859,10 +860,12 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 
 	-- what the hands are doing
 	local mode, u
-	if not S.holsterAt then
+	if S.holsterAt then
+		u = now - S.pumpAt -- a stroke that is cut short runs out on the way down
+	else
 		mode, u = animStep(now)
 	end
-	local pumpT = mode == nil and not S.holsterAt and u or -1
+	local pumpT = mode == nil and u or -1
 	local pump = pumpT > 0 and PUMP.slide:at(pumpT) or 0
 	local side = S.rl and S.rl.stage == "shell" and S.rl.side or ZERO
 	local wait = S.load == 1 and 0.05 or 0.03 -- the hand leaves first, the gun answers
@@ -1025,7 +1028,7 @@ local function equip(on)
 		S.holsterAt = nil
 		S.gripped = false
 		draw:up(S.drawAt)
-		grip:to(1, 0.30, math.max(0, S.drawAt - now) + 0.06)
+		grip:to(1, 0.30, 0.06) -- counts from the moment the gun starts to rise
 		vm.Parent = camera
 	else
 		S.holsterAt = now
@@ -1040,7 +1043,7 @@ local function equip(on)
 		S.queued = false
 		S.reloading = false
 		S.rl = nil
-		S.pumpAt = -10
+		S.pumpEv = { b = true, e = true, s = true, f = true, h = true } -- a stroke that is cut short runs out silently on the way down
 	end
 	refreshAmmo()
 end
