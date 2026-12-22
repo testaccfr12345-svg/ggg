@@ -14,7 +14,7 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - Equip: fists down, gun rises with a tilt + small overshoot (DRAW_T 0.5, HOLSTER_T 0.24). AKM uses the same draw as the pistol (user likes the pistol one).
 - Pistol reload: gun tips out to the right of the hand, mag drops (falls, fades after 5 s), new mag in, slide held back then snaps home. Spring motion, not tweens.
 - AKM reload: original reload + light upgrade. User REJECTED the mag-on-mag style. Don't retry it.
-- AKM recoil: hard, then 25% less. No crosshair on any gun.
+- AKM recoil: hard, then 25% less. (Old rule "no crosshair" ended 2026-12-22: he wants one.)
 - Pistol ammo (2026-12-18): tactical reload drops the old mag WITH its rounds (lost); the chambered round stays, so a tactical reload gives 12+1 = 13. Empty reload gives 12. Reload is skipped if the new mag would not add ammo. Not yet installed in TheHit.rbxl (relay token changed).
 - HUD icons IN USE (white 512 alpha): Run rbxassetid://83186946157480, Crouch rbxassetid://96556375173182, Jump (double chevron) rbxassetid://113162045466335, Reload rbxassetid://131760245971668. Old unused: Run 92707257000445, Crouch 76141437942977, Jump 86187702512774. Fire bullet is drawn with Frames (no upload). Files: arena/ui/icons/.
 - Bullet hole decal: rbxassetid://134931750297274 (approved).
@@ -274,3 +274,4 @@ For ALL guns in The Hit:
 - DONE + SAVED 2026-12-22: 6 hit pictures uploaded (account 7192261501) and in `GunFx`: ChipStone 120272873745376, ChipWood 114629784341835, ChipGlass 72941688619685, HoleMetal 103307374759077, HoleWood 119527643885698, HoleGlass 74613841937516. Seen live on all 5 materials. Fact: Roblox wood grain always runs sideways (part X, or Z on the X faces), whatever the part's size. Round 2 is finished; next for guns = inspect, when he sends references.
 
 - User 2026-12-22: "we need a crosshair" (replaces the old "no crosshair" rule). Picture with options first.
+- Crosshair picture sent 2026-12-22 (`arena/guns/sim/crosspic.py`, white with thin dark edge, on a real screenshot): A dot, B 4 lines that open with the real spread, C 4 lines + dot, D open top + dot; shotgun = ring the size of the pellet cone. My pick B. Waiting for his pick.
