@@ -82,31 +82,22 @@ end
 --   kind nil   = pass through without stopping
 --   kind "rest" = the hand really stops here (eases in and out)
 --   kind "hit"  = arrives fast and is stopped by contact (mag against the gun, hand on the grip)
-local Path = {}
-Path.__index = Path
-function GunMotion.path(keys)
-	local n = #keys
-	local tin, tout = table.create(n), table.create(n)
-	local none = keys[1][2] * 0
-	for i = 1, n do
-		local k = keys[i]
-		local a, b = keys[i - 1], keys[i + 1]
-		local sa = a and (k[2] - a[2]) / math.max(1e-4, k[1] - a[1])
-		local sb = b and (b[2] - k[2]) / math.max(1e-4, b[1] - k[1])
-		if k[3] == "hit" then
-			tin[i], tout[i] = (sa or none) * 0.9, none
-		elseif k[3] == "rest" or not a or not b then
-			tin[i], tout[i] = none, none
-		else
-			local da, db = k[1] - a[1], b[1] - k[1]
-			local m = (sa * db + sb * da) / (da + db)
-			tin[i], tout[i] = m, m
-		end
+local function slopes(keys, i, none)
+	local k, a, b = keys[i], keys[i - 1], keys[i + 1]
+	local sa = a and (k[2] - a[2]) / math.max(1e-4, k[1] - a[1])
+	if k[3] == "hit" then
+		return (sa or none) * 0.9, none
 	end
-	return setmetatable({ keys = keys, tin = tin, tout = tout, len = keys[n][1] }, Path)
+	if k[3] == "rest" or not a or not b then
+		return none, none
+	end
+	local sb = (b[2] - k[2]) / math.max(1e-4, b[1] - k[1])
+	local da, db = k[1] - a[1], b[1] - k[1]
+	local m = (sa * db + sb * da) / (da + db)
+	return m, m
 end
-function Path:at(t)
-	local keys = self.keys
+-- value of a key list at time t. The keys may change while the game runs (the tuner does that)
+local function at(keys, t)
 	local n = #keys
 	if t <= keys[1][1] then
 		return keys[1][2]
@@ -114,14 +105,26 @@ function Path:at(t)
 	for i = 1, n - 1 do
 		local a, b = keys[i], keys[i + 1]
 		if t <= b[1] then
+			local none = a[2] * 0
+			local _, m0 = slopes(keys, i, none)
+			local m1 = slopes(keys, i + 1, none)
 			local d = b[1] - a[1]
 			local u = d > 0 and (t - a[1]) / d or 1
 			local u2 = u * u
 			local u3 = u2 * u
-			return a[2] * (2 * u3 - 3 * u2 + 1) + self.tout[i] * (d * (u3 - 2 * u2 + u)) + b[2] * (3 * u2 - 2 * u3) + self.tin[i + 1] * (d * (u3 - u2))
+			return a[2] * (2 * u3 - 3 * u2 + 1) + m0 * (d * (u3 - 2 * u2 + u)) + b[2] * (3 * u2 - 2 * u3) + m1 * (d * (u3 - u2))
 		end
 	end
 	return keys[n][2]
+end
+GunMotion.at = at
+local Path = {}
+Path.__index = Path
+function GunMotion.path(keys)
+	return setmetatable({ keys = keys, len = keys[#keys][1] }, Path)
+end
+function Path:at(t)
+	return at(self.keys, t)
 end
 
 -- ===== handover =====
@@ -386,12 +389,13 @@ end
 -- 1 = out of the picture, 0 = at the hold. It can turn around at any moment (draw, holster, draw) without a jump.
 local DRAW = {
 	--        start  Hz    damping
-	y = { 0.00, 1.90, 0.70 },
+	y = { 0.00, 1.90, 0.76 },
 	x = { 0.02, 1.80, 0.85 },
 	z = { 0.03, 1.80, 0.80 },
 	pitch = { 0.05, 2.00, 0.62 },
 	yaw = { 0.05, 1.80, 0.74 },
 	roll = { 0.09, 1.75, 0.64 },
+	rise = 4.2, -- it comes into the picture already moving (the slow start happens where nobody can see it)
 	-- holster: who leaves first (seconds)
 	down = { y = 0.03, x = 0.03, z = 0.0, pitch = 0.0, yaw = 0.02, roll = 0.0 },
 }
@@ -442,6 +446,9 @@ function Draw:step(now, dt)
 				s.v += acc * dt
 			end
 		elseif self.at and now >= self.at + k[1] then
+			if s.p > 0.98 and s.v == 0 and (n == "x" or n == "y" or n == "z") then
+				s.v = -c.rise
+			end
 			spring(s, 0, k[2], k[3], math.min(dt, now - self.at - k[1]))
 		end
 	end

@@ -1,37 +1,36 @@
 local V = Vector3.new
 
-local R_POS = V(-0.02, 0.02, 0.03)
-local R_ROT = V(40, 42, -4)
-local R_FAR = V(0, -1.5, -0.6)
-
+-- One reload for both pistols (the tuner edits these keys live). Key = { time, value, kind }: no kind = keep moving through it,
+-- "rest" = really stop there, "hit" = arrive fast and be stopped by contact.
+-- Right wrist loads and tips the gun out, thumb drops the old magazine, the light gun floats in one hand while the left hand
+-- fetches a new one, both meet, line up, push, seat; thumb frees the slide on the way back, left hand closes around the grip.
 local function reloadAnim(empty)
-	local events = { { 0.200, "MagRelease" }, { 0.280, "MagDrop" }, { 0.840, "MagIn" } }
-	local home = { { 0.94, 1 }, { 1.0, 0, "in" }, { 1.025, 0.07, "out" }, { 1.05, 0, "in" } }
-	local slide = { { 0, 0 }, { 0.14, 1, "out" } }
+	local slide = { { 0, 0 }, { 0.05, 0.3 }, { 0.13, 1, "hit" }, { 0.93, 1, "rest" }, { 0.985, 0, "hit" }, { 1.005, 0.06 }, { 1.03, 0, "hit" } }
 	if empty then
-		slide = { { 0, 1 } }
+		slide = { { 0, 1, "rest" }, { 0.93, 1, "rest" }, { 0.985, 0, "hit" }, { 1.005, 0.06 }, { 1.03, 0, "hit" } }
 	end
-	for _, k in ipairs(home) do
-		table.insert(slide, k)
-	end
-	table.insert(events, { 1.000, "SlideHome" })
 	return {
 		Time = 1.3,
-		gpos = { { 0.000, V(0.000, 0.000, 0.000) }, { 0.040, V(0.004, -0.008, 0.004) }, { 0.240, V(-0.020, 0.020, 0.030), "smooth" }, { 0.600, V(-0.016, 0.014, 0.030), "smooth" }, { 0.800, V(-0.014, 0.000, 0.030), "smooth" }, { 0.870, V(-0.016, 0.016, 0.030), "out" }, { 1.150, V(0.000, 0.000, 0.000), "smooth" } },
-		ori = { { 0.000, V(0.000, 0.000, 0.000) }, { 0.040, V(-2.000, -2.000, 2.000) }, { 0.260, V(40.000, 42.000, -4.000), "smooth" }, { 0.600, V(38.000, 44.000, -3.000), "smooth" }, { 0.800, V(36.000, 45.000, -6.000), "smooth" }, { 0.880, V(39.000, 44.000, -4.000), "out" }, { 1.190, V(0.000, 0.000, 0.000), "smooth" } },
+		Old = 0.28, -- the old magazine leaves the gun (a real one falls to the ground)
+		New = 0.36, -- the new one is in the left hand, below the picture
+		gpos = {
+			{ 0.000, V(0.000, 0.000, 0.000) }, { 0.045, V(0.004, -0.010, 0.004) }, { 0.130, V(-0.006, 0.006, 0.016) }, { 0.225, V(-0.022, 0.025, 0.030) }, { 0.310, V(-0.018, 0.012, 0.034) }, { 0.440, V(-0.023, 0.026, 0.026) },
+			{ 0.570, V(-0.013, 0.010, 0.034) }, { 0.690, V(-0.009, -0.008, 0.030) }, { 0.770, V(-0.012, -0.012, 0.026) }, { 0.830, V(-0.018, 0.018, 0.030) }, { 0.900, V(-0.015, 0.008, 0.030) }, { 0.980, V(-0.009, 0.006, 0.018) }, { 1.100, V(0.001, -0.007, 0.000) }, { 1.200, V(0.000, 0.002, 0.000) }, { 1.300, V(0.000, 0.000, 0.000) },
+		},
+		ori = {
+			{ 0.000, V(0.000, 0.000, 0.000) }, { 0.045, V(-2.500, -2.500, 3.000) }, { 0.130, V(17.000, 16.000, 0.000) }, { 0.220, V(42.000, 41.000, -7.000) }, { 0.290, V(36.500, 43.000, -2.000) }, { 0.430, V(41.000, 46.000, -6.500) },
+			{ 0.570, V(35.500, 41.500, -1.500) }, { 0.690, V(34.000, 45.500, -7.500) }, { 0.770, V(36.500, 46.000, -6.000) }, { 0.835, V(41.000, 43.500, -2.500) }, { 0.900, V(37.000, 42.500, -4.500) }, { 0.970, V(28.000, 31.000, -2.000) }, { 1.090, V(1.000, 2.000, 2.500) }, { 1.170, V(-2.600, -1.800, 1.800) }, { 1.300, V(0.000, 0.000, 0.000) },
+		},
+		pose = { { 0, 0 }, { 0.05, 0 }, { 0.23, 1.05 }, { 0.33, 0.97 }, { 0.60, 1.03 }, { 0.88, 1 }, { 1.11, -0.03 }, { 1.22, 0 } },
 		slide = slide,
-		pose = { { 0, 0 }, { 0.04, 0 }, { 0.26, 1 }, { 0.87, 1 }, { 1.2, 0 } },
-		away = { { 0, 0 }, { 0.16, 1, "in" }, { 0.38, 1 }, { 0.39, 0 } },
-		left = { { 0.38, 0 }, { 0.39, 1 }, { 0.86, 1 }, { 1.06, 0 } },
-		magShow = { { 0, 1 }, { 0.28, 0 }, { 0.38, 1 } },
-		magOut = { { 0.200, 0.000 }, { 0.280, 0.350, "in" }, { 0.290, 0.450 }, { 0.680, 0.450 }, { 0.760, 0.400 }, { 0.840, 0.000, "in" } },
-		magOff = { { 0.280, V(0.000, 0.000, 0.000) }, { 0.290, V(0.000, -1.500, -0.600) }, { 0.390, V(0.000, -1.500, -0.600) }, { 0.560, V(0.000, -0.244, 0.052), "out" }, { 0.680, V(0.000, 0.000, 0.000), "smooth" } },
-		events = events,
+		left = { { 0, 0 }, { 0.04, 0.02 }, { 0.34, 1, "rest" }, { 0.865, 1, "rest" }, { 1.07, 0, "hit" } },
+		magOut = { { 0.200, 0.000 }, { 0.280, 0.400, "hit" }, { 0.360, 0.480, "rest" }, { 0.620, 0.480, "rest" }, { 0.690, 0.410, "hit" }, { 0.725, 0.400 }, { 0.780, 0.250 }, { 0.840, 0.000, "hit" } },
+		magOff = { { 0.280, V(0.000, 0.000, 0.000) }, { 0.360, V(-0.080, -1.480, -0.420) }, { 0.460, V(-0.075, -0.980, -0.160) }, { 0.560, V(-0.030, -0.330, 0.010) }, { 0.635, V(0.016, -0.045, -0.014) }, { 0.690, V(0.000, 0.000, 0.000), "rest" } },
+		events = { { 0.200, "MagRelease" }, { 0.280, "MagDrop" }, { 0.840, "MagIn" }, { 0.985, "SlideHome" }, { 1.070, "Regrip" } },
 		GunOnlyPos = V(-0.050, 0.040, 0.000),
 		GunOnlyRot = V(-25.000, -16.000, 0.000),
 		RightArmPos = V(0.07, -0.06, 0),
 		RightArmRot = V(0, 15, -20),
-		events = events,
 	}
 end
 
@@ -83,6 +82,13 @@ Guns.USP_Compact = {
 		SlideTravel = 0.2,
 		MagAxis = V(0, -0.978, 0.208),
 		MagGrip = V(0, -0.36, 0.12),
+	},
+	-- how it is carried (GunMotion): light gun, quick hands
+	Motion = {
+		Life = { seed = 7, breathY = 0.0075, breathRot = V(0.0035, 0.0008, 0.0022) },
+		Draw = {},
+		Join = 0.26, JoinWait = 0.05, -- left hand: how long it needs to the grip, how long it waits
+		GunHz = 4.8, KnockHz = 6.4, Seat = 1, Slam = 1,
 	},
 	Groups = { Slide = "Slide", Magazine = "Mag" },
 	Anims = {
@@ -143,6 +149,13 @@ Guns.DesertEagle = {
 		SlideTravel = 0.22,
 		MagAxis = V(0, -0.978, 0.208),
 		MagGrip = V(-0.0075, -0.3, 0.3),
+	},
+	-- how it is carried (GunMotion): two kilos, everything takes a bit longer to start and to stop
+	Motion = {
+		Life = { seed = 13, breathY = 0.0085, breathRot = V(0.0045, 0.0010, 0.0028), lagHz = 1.75, lagZ = 0.68, inertia = 0.0032, sagRot = V(-0.030, -0.008, 0.022), sag = V(0, -0.018, 0.005) },
+		Draw = { y = { 0, 1.7, 0.72 }, pitch = { 0.05, 1.75, 0.58 }, roll = { 0.09, 1.55, 0.60 } },
+		Join = 0.28, JoinWait = 0.06,
+		GunHz = 4.2, KnockHz = 5.4, Seat = 1.15, Slam = 1.5,
 	},
 	Groups = { Slide = "Slide", Magazine = "Mag" },
 	Anims = {

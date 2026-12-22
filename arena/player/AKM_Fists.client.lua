@@ -1,17 +1,14 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+local Motion = require(game:GetService("ReplicatedStorage"):WaitForChild("GunMotion"))
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 
 local SKIN = Color3.fromRGB(234, 184, 146)
 local SIZE = Vector3.new(0.348, 2.157, 0.361)
-local LEN = SIZE.Y
-
-local POSE = {
-	R = { fist = Vector3.new(0.6, -0.62, -1.5), dir = Vector3.new(0.42, -0.95, 1.15), roll = -18 },
-	L = { fist = Vector3.new(-0.56, -0.56, -1.62), dir = Vector3.new(-0.45, -0.95, 1.1), roll = 18 },
-}
+local HALF = SIZE.Y / 2
+local V3, ZERO = Vector3.new, Vector3.zero
 
 local function makeArm(name)
 	local p = Instance.new("Part")
@@ -27,58 +24,61 @@ local function makeArm(name)
 	local m = Instance.new("SpecialMesh")
 	m.MeshType = Enum.MeshType.FileMesh
 	m.MeshId = "rbxasset://fonts/leftarm.mesh"
-	m.Scale = Vector3.new(SIZE.X, SIZE.Y / 2, SIZE.Z)
+	m.Scale = V3(SIZE.X, SIZE.Y / 2, SIZE.Z)
 	m.Parent = p
 	return p
 end
 
 local folder = Instance.new("Folder")
 folder.Name = "AKM_Fists"
-local armR, armL = makeArm("AKM_RightArm"), makeArm("AKM_LeftArm")
-armR.Parent, armL.Parent = folder, folder
+
+-- one hand = its own rest pose, its own breathing and its own timing, so left and right never move as twins
+local function makeHand(name, fist, dir, roll, seed, first)
+	local part = makeArm(name)
+	part.Parent = folder
+	dir = dir.Unit
+	local right = (Vector3.xAxis - dir * dir.X).Unit
+	local rest = CFrame.fromMatrix(fist + dir * HALF, right, dir) * CFrame.Angles(0, math.rad(roll), 0)
+	return {
+		part = part, fist = fist, rest = rest, elbow = fist + dir * (HALF * 2.4), first = first,
+		life = Motion.life({ seed = seed, breathY = 0.011, breathRot = ZERO, driftRot = ZERO, drift = V3(0.006, 0.006, 0.006), lag = 0.13, lagMax = 0.05, lagPos = 0.9, strafeRoll = 0 }),
+		draw = Motion.draw(V3(fist.X > 0 and 0.05 or -0.05, -1.05, 0.16), ZERO, { y = { 0, 2.0, 0.68 }, x = { 0.03, 1.8, 0.8 }, z = { 0.05, 1.7, 0.66 } }),
+	}
+end
+local R = makeHand("AKM_RightArm", V3(0.6, -0.62, -1.5), V3(0.42, -0.95, 1.15), -18, 11, 0)
+local L = makeHand("AKM_LeftArm", V3(-0.56, -0.56, -1.62), V3(-0.45, -0.95, 1.1), 18, 23, 0.045)
 folder.Parent = camera
 
-local S = { t = 0, bob = 0, bobA = 0, run = 0, crouch = 0, swX = 0, swY = 0, sX = 0, sY = 0, last = nil, jy = 0, jv = 0, air = false, fall = 0, hideAt = nil, showAt = os.clock(), from = 1, out = 1 }
-local LOWER_T, RAISE_T, LAG = 0.17, 0.32, 0.035
+local S = { bob = 0, bobA = 0, crouch = 0, hideAt = nil }
+local LOWER_T, LAG = 0.19, 0.035
 
-local function place(part, cf, base, extra)
-	local fist = cf * CFrame.new(base.fist + extra)
-	local dir = cf:VectorToWorldSpace(base.dir.Unit)
-	local center = fist.Position + dir * (LEN / 2)
-	local right = cf.RightVector
-	right = (right - dir * right:Dot(dir)).Unit
-	part.CFrame = CFrame.fromMatrix(center, right, dir) * CFrame.Angles(0, math.rad(base.roll), 0)
+local function raise(now)
+	S.hideAt = nil
+	R.draw:up(now + R.first)
+	L.draw:up(now + L.first)
 end
-
+local function lower(now)
+	S.hideAt = now
+	R.draw:down(now, LOWER_T)
+	L.draw:down(now + LAG, LOWER_T)
+end
+raise(os.clock())
 player.CharacterAdded:Connect(function()
-	S.from = 1
+	R.draw:hide()
+	L.draw:hide()
 	if player:GetAttribute("Holding") then
 		S.hideAt = os.clock() - 1
 	else
-		S.hideAt, S.showAt = nil, os.clock()
+		raise(os.clock())
 	end
 end)
 player:GetAttributeChangedSignal("Holding"):Connect(function()
-	S.from = S.out
 	if player:GetAttribute("Holding") then
-		S.hideAt = os.clock()
+		lower(os.clock())
 	else
-		S.hideAt, S.showAt = nil, os.clock()
-		S.from = math.min(S.from, 0.6)
+		raise(os.clock())
 	end
 end)
-
-local function outAmount(now, lag)
-	if S.hideAt then
-		local u = math.clamp((now - S.hideAt - lag) / LOWER_T, 0, 1)
-		return S.from + (1 - S.from) * u * u
-	end
-	local u = math.clamp((now - S.showAt - lag) / RAISE_T, 0, 1)
-	return S.from * (1 - u) * (1 - u)
-end
-local function outCF(cam, o)
-	return cam * CFrame.new(0.05 * o, -1.05 * o, 0.12 * o) * CFrame.Angles(math.rad(-22 * o), 0, math.rad(-6 * o))
-end
 
 local function bobAmp(v)
 	if v <= 12 then
@@ -95,56 +95,24 @@ RunService:BindToRenderStep("AKM_Fists", Enum.RenderPriority.Camera.Value + 2, f
 	local hum = c and c:FindFirstChildOfClass("Humanoid")
 	local root = c and c:FindFirstChild("HumanoidRootPart")
 	local now = os.clock()
-	local outR, outL = outAmount(now, 0), outAmount(now, LAG)
-	S.out = outR
-	if not (hum and root and hum.Health > 0) or (S.hideAt and math.min(outR, outL) >= 1) then
+	if not (hum and root and hum.Health > 0) or (S.hideAt and now - S.hideAt > LOWER_T + LAG) then
 		folder.Parent = nil
 		return
 	end
 	folder.Parent = camera
 	local cam = camera.CFrame
-	S.t += dt
-
 	local vel = root.AssemblyLinearVelocity
-	local planar = Vector3.new(vel.X, 0, vel.Z).Magnitude
-	local grounded = hum.FloorMaterial ~= Enum.Material.Air
-	local moving = grounded and planar > 1
-	local sprint = c:GetAttribute("Sprinting") == true or hum.WalkSpeed >= 22
-	S.bobA += ((moving and bobAmp(planar) or 0) - S.bobA) * math.min(1, dt * 8)
+	local planar = V3(vel.X, 0, vel.Z).Magnitude
+	local moving = hum.FloorMaterial ~= Enum.Material.Air and planar > 1
+	S.bobA += ((moving and bobAmp(planar) or 0) - S.bobA) * (1 - math.exp(-dt * 8))
 	S.bob += dt * stepRate(planar)
-	S.run += (((sprint and moving) and 1 or 0) - S.run) * math.min(1, dt * 7)
-	S.crouch += ((player:GetAttribute("Crouch") and 1 or 0) - S.crouch) * math.min(1, dt * 8)
-
-	if not grounded then
-		S.air = true
-		S.fall = math.max(S.fall, -vel.Y)
-	elseif S.air then
-		S.air = false
-		S.jv -= math.clamp(S.fall / 40, 0.25, 1.6) * 0.4
-		S.fall = 0
+	S.crouch += ((player:GetAttribute("Crouch") and 1 or 0) - S.crouch) * (1 - math.exp(-dt * 8))
+	for i, h in ipairs({ R, L }) do
+		local ph = S.bob - (i - 1) * 0.35 -- the left hand follows the step a moment later
+		local step = V3(math.sin(ph) * 0.0025, (math.cos(2 * ph) - 1) * 0.5 * 0.013, 0) * S.bobA
+		local p = h.life:step(dt, cam, root, hum, 1)
+		local d = h.draw:step(now, dt)
+		local fist = h.fist + p + step + d + V3(0, -0.06 * S.crouch, 0)
+		h.part.CFrame = cam * Motion.arm(h.rest, -HALF, h.elbow + V3(d.X, d.Y * 0.35, d.Z) + p * 0.3, fist)
 	end
-	local jt = grounded and 0 or math.clamp(-vel.Y * 0.0015, -0.022, 0.03)
-	S.jv += ((jt - S.jy) * 140 - S.jv * 13) * math.min(dt, 1 / 30)
-	S.jy += S.jv * math.min(dt, 1 / 30)
-
-	if S.last then
-		local d = S.last:ToObjectSpace(cam)
-		local rx, ry = d:ToEulerAnglesYXZ()
-		S.swX = math.clamp(S.swX + ry * 0.12, -0.05, 0.05)
-		S.swY = math.clamp(S.swY - rx * 0.12, -0.05, 0.05)
-	end
-	S.last = cam
-	S.swX += (-S.swX) * math.min(1, dt * 6)
-	S.swY += (-S.swY) * math.min(1, dt * 6)
-	S.sX += (S.swX - S.sX) * math.min(1, dt * 10)
-	S.sY += (S.swY - S.sY) * math.min(1, dt * 10)
-
-	local breathe = math.sin(S.t * 1.7) * 0.012
-	local a = S.bobA
-	local bx = math.sin(S.bob) * 0.0025 * a
-	local by = (math.cos(2 * S.bob) - 1) * 0.5 * 0.013 * a
-	local drop = -0.18 * S.run - 0.06 * S.crouch
-	local common = Vector3.new(bx - S.sX, by + breathe + drop + S.sY + S.jy, 0.12 * S.run - S.jy * 0.4)
-	place(armR, outCF(cam, outR), POSE.R, common)
-	place(armL, outCF(cam, outL), POSE.L, common + Vector3.new(0, math.sin(S.t * 1.7 + 1) * 0.006, 0))
 end)

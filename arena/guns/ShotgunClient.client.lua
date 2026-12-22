@@ -9,6 +9,8 @@ local SoundService = game:GetService("SoundService")
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 local remote = ReplicatedStorage:WaitForChild("GunRemote")
+local Motion = require(ReplicatedStorage:WaitForChild("GunMotion")) -- springs, hand paths, breathing, sway, arms
+local V3, ZERO, deg = Vector3.new, Vector3.zero, Motion.deg
 
 local TOOL_NAME = "Remington 870"
 local GUN_NAME = "R870"
@@ -36,7 +38,7 @@ local SFX = {
 	Dry = "rbxassetid://79215911493437",
 }
 
-local S = { rp = { p = Vector3.zero, v = Vector3.zero }, rr = { p = Vector3.zero, v = Vector3.zero }, cam = { p = Vector3.zero, v = Vector3.zero }, sw = { p = Vector3.zero, v = Vector3.zero }, vk = { p = Vector3.zero, v = Vector3.zero }, bob = 0, bobA = 0, equipped = false, firing = false, tap = false, reloading = false, rl = nil, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, heat = 0, smokeAlive = 0, blow = nil, th = {}, wsm = nil, vkApplied = nil, holsterAt = nil, drawAt = -10, shake = CFrame.new(), lastLook = nil, pumpAt = -10, pumpEv = {}, spent = false, clickAt = 0, ld = { p = 0, v = 0 } }
+local S = { cam = Motion.vec(), vk = Motion.vec(), vkApplied = nil, shake = CFrame.new(), bob = 0, bobA = 0, equipped = false, firing = false, tap = false, reloading = false, rl = nil, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, heat = 0, smokeAlive = 0, blow = nil, holsterAt = nil, drawAt = -10, pumpAt = -10, pumpEv = {}, spent = false, clickAt = 0, lift = 0 }
 
 local vm = ReplicatedStorage:WaitForChild("R870_Viewmodel"):Clone()
 vm.Name = "ShotgunVM"
@@ -229,8 +231,6 @@ local function refreshAmmo()
 end
 
 local REST = CFrame.new()
-local PIVOT = CFrame.new(0.42, -0.72, -0.5)
-local SW_MAX = math.rad(1.5)
 local GUN_C0 = motors.Gun.C0
 local GUN_C0_INV = GUN_C0:Inverse()
 local TIP_DIR = (muzzleTip.Position - muzzle.Position).Unit
@@ -253,107 +253,75 @@ motors.LeftArm:Destroy()
 motors.RightArm:Destroy()
 motors.LeftArm, motors.RightArm = nil, nil
 local RSHIFT = CFrame.new(0, (RLEN - rArm.Size.Y) / 2, 0)
-local L_HALF = lArm.Size.Y / 2
+local L_HALF, R_HALF = lArm.Size.Y / 2, rArm.Size.Y / 2
+-- ===== rig facts. gun space = inside the invisible "Gun" part, view space = in front of the camera =====
 local HOLD = CFrame.new(-0.2425, 0.0635, 0.0678, 0.9988, -0.0328, -0.0366, 0.0346, 0.9983, 0.0475, 0.0350, -0.0487, 0.9982)
-local ROLLP = Vector3.new(0.29, -0.54, -0.36)
+local ROLLP = V3(0.29, -0.54, -0.36)
 local TILT = CFrame.new(ROLLP) * CFrame.Angles(math.rad(-1), math.rad(-5), 0) * CFrame.Angles(0, 0, math.rad(-5)) * CFrame.new(-ROLLP)
-local REST_ARM = CFrame.new(-0.1916, -0.4165, -0.6440, 0.9288, 0.2885, 0.2324, -0.3586, 0.5424, 0.7598, 0.0931, -0.7890, 0.6072)
-local SH_HI = TILT * HOLD * GUN_C0 * (REST_ARM.Position - REST_ARM.UpVector * L_HALF)
-local SH_LO = TILT * HOLD * GUN_C0 * Vector3.new(-0.37, -1.24, 0.63)
-
-local ANIM = require(ReplicatedStorage:WaitForChild("R870_AnimData"))
-local NT = #ANIM.Tracks
-local CLIP = {}
-for name, rows in pairs(ANIM.Clips) do
-	local list = {}
-	for i, row in ipairs(rows) do
-		local cfs = table.create(NT)
-		for t = 1, NT do
-			local o = (t - 1) * 7
-			cfs[t] = CFrame.new(row[o + 1], row[o + 2], row[o + 3], row[o + 4], row[o + 5], row[o + 6], row[o + 7])
-		end
-		list[i] = { cf = cfs, pump = row[NT * 7 + 1], vis = row[NT * 7 + 2] == 1 }
-	end
-	CLIP[name] = { f = list, len = (#list - 1) / ANIM.Fps }
+local PIVOT = V3(0.42, -0.72, -0.5) -- the gun turns around this point (grip / shoulder)
+local GUN_REST = CFrame.new(0.29, -0.5401, -0.36, -0.00455, 0.00833, -0.04351, 0.99901) -- the gun at the hold (view space)
+local PUMP_HAND = V3(0.040, 0.056, -1.178) -- left hand on the pump (gun space)
+local L_LEN = L_HALF - 0.07
+local L_LOW = V3(-0.24, -1.45, -0.95) -- left hand below the picture (view space)
+local SH_HI, SH_LO, L_REST -- left elbow at the pump, left elbow while loading, left arm at the hold (view space)
+do
+	local restArm = CFrame.new(-0.1916, -0.4165, -0.6440, 0.9288, 0.2885, 0.2324, -0.3586, 0.5424, 0.7598, 0.0931, -0.7890, 0.6072)
+	SH_HI = TILT * HOLD * GUN_C0 * (restArm.Position - restArm.UpVector * L_HALF)
+	SH_LO = TILT * HOLD * GUN_C0 * V3(-0.37, -1.24, 0.63)
+	local hand = GUN_REST * (PUMP_HAND + V3(-0.030, -0.050, -0.020))
+	local dir = (hand - SH_HI).Unit
+	local x = GUN_REST:VectorToWorldSpace(restArm.RightVector)
+	x = (x - dir * x:Dot(dir)).Unit
+	L_REST = CFrame.fromMatrix(hand - dir * L_LEN, x, dir)
 end
-local FPS = ANIM.Fps
--- pump clip (30 fps): moves back frames 3-7, hits the rear stop at 7, comes forward 9-12, hits the front stop at 12.
--- the sounds start early by their own lead so the clack in each recording lands exactly on the stop (back 0.1 s, forward 0.105 s)
-local PUMP_EV = { back = 7 - 0.1 * 30, eject = 6, fwd = 12 - 0.105 * 30, home = 12 }
+
+-- ===== pump =====
+-- the clacks of the recordings land exactly on the stops: back stop 0.233 s, front stop 0.400 s (the sounds start earlier by their own lead)
+local PUMP_LEN = 0.56
+local PUMP_EV = { back = 0.133, eject = 0.2, fwd = 0.295, home = 0.4 }
 local SHELL_IN_LEAD = 0 -- original insert sound plays right as the shell goes in
-local LOOP_EV = { insert = 11.5, release = 16 }
+local PUMP = {
+	slide = Motion.path({ { 0, 0 }, { 0.095, 0, "rest" }, { 0.175, 0.125 }, { 0.233, 0.240, "hit" }, { 0.295, 0.240, "rest" }, { 0.350, 0.110 }, { 0.400, 0, "hit" } }),
+	-- the arm drags the whole gun back, then shoves it forward; both stops can be felt
+	pos = Motion.path({ { 0, ZERO }, { 0.08, V3(0, 0.002, -0.006) }, { 0.165, V3(0.001, -0.002, 0.012) }, { 0.250, V3(0.002, -0.006, 0.034) }, { 0.305, V3(0.002, -0.004, 0.028) }, { 0.375, V3(0, 0.002, -0.012) }, { 0.430, V3(-0.001, 0.003, -0.018) }, { 0.500, V3(0, 0, 0.002) }, { 0.560, ZERO } }),
+	rot = Motion.path({ { 0, ZERO }, { 0.07, V3(-0.3, 0.1, 0.5) }, { 0.150, V3(1.2, -0.6, -2.4) }, { 0.250, V3(2.2, -1.3, -5.3) }, { 0.305, V3(1.7, -1.1, -4.6) }, { 0.380, V3(0.2, -0.1, -1.0) }, { 0.435, V3(-0.8, 0.3, 1.1) }, { 0.505, V3(0.1, 0, -0.2) }, { 0.560, ZERO } }),
+}
 local pieces = {}
-local SHELL_T = {}
 do
 	local src = ReplicatedStorage:WaitForChild("R870_Arms")
-	for t, n in ipairs(ANIM.Tracks) do
-		if t > 1 and not n:find("HandEnd") then
-			local p = src:WaitForChild(n):Clone()
-			p.Anchored = true
-			p.CanCollide = false
-			p.CanQuery = false
-			p.CanTouch = false
-			p.CastShadow = false
-			p.Parent = vm
-			pieces[t] = p
-			if n == "Shell" or n == "ShellHead" then SHELL_T[t] = true end
-		end
+	for _, n in ipairs({ "Shell", "ShellHead" }) do
+		local p = src:WaitForChild(n):Clone()
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.CastShadow = false
+		p.Transparency = 1
+		p.Parent = vm
+		pieces[n] = p
 	end
 end
 local lifterMotor = handle:FindFirstChild("Lifter")
-local pose = { cf = table.create(NT), pump = 0, vis = false }
-local function sample(name, t)
-	local c = CLIP[name]
-	local x = math.clamp(t * FPS, 0, #c.f - 1)
-	local i = math.floor(x)
-	local a, b = c.f[i + 1], c.f[math.min(i + 2, #c.f)]
-	local u = x - i
-	for k = 1, NT do
-		pose.cf[k] = a.cf[k]:Lerp(b.cf[k], u)
-	end
-	pose.pump = a.pump + (b.pump - a.pump) * u
-	pose.vis = u < 0.5 and a.vis or b.vis
-end
-local fade = { from = table.create(NT), t0 = -10, dur = 0.12 }
-local lastOut = table.create(NT)
-local function startFade()
-	if not lastOut[1] then return end
-	for k = 1, NT do fade.from[k] = lastOut[k] end
-	fade.t0 = os.clock()
-end
-
-local function spring(sp, k, dt)
-	local c = 2 * math.sqrt(k)
-	local n = math.max(1, math.ceil(dt * 240))
-	local h = dt / n
-	for _ = 1, n do
-		sp.v += (-sp.p * k - sp.v * c) * h
-		sp.p += sp.v * h
-	end
+-- the body behind the gun: breathing, lag, inertia / recoil / knocks from hands, pump stops and shells
+local life = Motion.life({ seed = 5 })
+local kick = Motion.kick({ posHz = 3.63, posZ = 0.62, rotHz = 3.18, rotZ = 0.62 })
+local knock = Motion.kick({ posHz = 6.0, posZ = 0.42, rotHz = 5.4, rotZ = 0.42 })
+local loadP, loadR, loadZ = Motion.num(), Motion.num(), Motion.num() -- gun into the loading pose: place, turn, roll (each a bit later)
+local pressP, pressR = Motion.vec(), Motion.vec() -- how the shells push the gun around
+local grip = Motion.glide(0) -- left hand: 0 = below the picture, 1 = on the gun
+local elbow = Motion.glide(0) -- left elbow: 0 = pumping, 1 = loading
+local wrist = Motion.num() -- twist of the left forearm
+local handover = Motion.blend(3.6)
+local function wob(a) -- small random part, so no two are the same
+	return (math.random() - 0.5) * 2 * a
 end
 local DRAW_T, HOLSTER_T, FIST_LEAD = 0.5, 0.24, 0.07
-local OUT_POS, OUT_ROT = Vector3.new(0.1, -0.72, 0.22), Vector3.new(-44, 10, -20)
-local function backOut(u)
-	local s = 1.1
-	u -= 1
-	return 1 + u * u * ((s + 1) * u + s)
-end
-local function drawAmount(now)
-	if S.holsterAt then
-		local u = math.clamp((now - S.holsterAt) / HOLSTER_T, 0, 1)
-		return u * u, u >= 1
-	end
-	local u = math.clamp((now - (S.drawAt or -10)) / DRAW_T, 0, 1)
-	return 1 - backOut(u), false
-end
-local function drawRot(a)
-	return CFrame.Angles(math.rad(OUT_ROT.X * a), math.rad(OUT_ROT.Y * a), math.rad(OUT_ROT.Z * a))
-end
+local draw = Motion.draw(V3(0.1, -0.72, 0.22), deg(-44, 10, -20))
 local function drawing()
 	return S.holsterAt ~= nil or os.clock() - (S.drawAt or -10) < DRAW_T * 0.8
 end
 local function holsterDone()
-	S.holsterAt = nil
+	S.holsterAt, S.held = nil, nil
 	local ch = player.Character
 	if not (ch and ch:FindFirstChildOfClass("Tool")) then
 		player:SetAttribute("Holding", nil)
@@ -361,14 +329,14 @@ local function holsterDone()
 end
 local PUMP_DELAY = 0.4
 local function pumping()
-	return os.clock() - S.pumpAt < CLIP.Pump.len
+	return os.clock() - S.pumpAt < PUMP_LEN - 0.03
 end
 
 local function reload()
 	if S.reloading or S.ammo >= CFG.Mag or S.reserve <= 0 or not S.equipped or drawing() or pumping() then return end
 	S.reloading = true
-	S.rl = { stage = "in", t0 = os.clock(), rack = S.ammo <= 0, stop = false, n = 0, ev = {} }
-	startFade()
+	S.rl = { stage = "in", t0 = os.clock(), rack = S.ammo <= 0, stop = false, n = 0, ev = {}, pace = 1, side = ZERO }
+	elbow:to(1, 0.34, 0.02)
 	refreshAmmo()
 end
 
@@ -576,8 +544,7 @@ local function shoot()
 	end)
 	muzzleFlash()
 	puff:Emit(9)
-	S.rp.v += Vector3.new((math.random() - 0.5) * 0.4, 1.1, 12)
-	S.rr.v += Vector3.new(10, (math.random() - 0.5) * 2.4, (math.random() - 0.5) * 3)
+	kick:hit(V3(wob(0.0032), 0.0165, 0.160), V3(0.157, wob(0.021), wob(0.026))) -- same peaks as the tuned recoil
 	S.heat = math.min(S.heat + 4, 14)
 	if os.clock() < S.smokeAlive then
 		barrel.TimeScale = 5
@@ -585,7 +552,7 @@ local function shoot()
 		S.blow = os.clock() + 0.16
 		S.smokeAlive = 0
 	end
-	S.cam.v += Vector3.new(math.rad(75), math.rad((math.random() - 0.5) * 30), 0)
+	S.cam.v += Vector3.new(math.rad(55), math.rad(wob(11)), 0)
 	S.vk.v += Vector3.new(36, (math.random() - 0.5) * 12, 0)
 	camera.CFrame *= CFrame.Angles(math.rad(0.9), math.rad((math.random() - 0.5) * 0.4), 0)
 end
@@ -616,13 +583,8 @@ local function stepRate(v)
 	return st * math.pi
 end
 
-local function rnd(a)
-	return (math.random() - 0.5) * 2 * a
-end
 local PORT_G = loadAtt.Position
 local LOAD_PIV = CFrame.new(PORT_G)
-local LOAD_ROT = CFrame.Angles(math.rad(24), math.rad(16), math.rad(-42))
-local POUCH = Vector3.new(-0.34, -0.72, -0.22)
 local SHELL_KEYS = {
 	{ 0, Vector3.new(-0.530, -0.930, -0.290) },
 	{ 0.200, Vector3.new(-0.020, -0.260, -0.340) },
@@ -661,10 +623,6 @@ TUNE.start = function()
 end
 
 local IN_T, OUT_T = 0.36, 0.36
-local function cubic(u)
-	u = math.clamp(u, 0, 1)
-	return u < 0.5 and 4 * u * u * u or 1 - (-2 * u + 2) ^ 3 / 2
-end
 -- smooth spline through the keys (no stop at every key); holds where two keys are at the same spot
 local function keyTangent(keys, i)
 	local n = #keys
@@ -691,44 +649,42 @@ local function keyPath(keys, t)
 	end
 	return keys[#keys][2]
 end
-local function rnd(a)
-	return (math.random() - 0.5) * 2 * a
+-- one step of the hands: decides where the left hand goes (gun space), what the gun should answer and when things happen.
+-- returns hand mode "in" / "shell" / "out" / nil and its progress
+local PRESS_P, PRESS_R = V3(0.001, 0.010, -0.017), V3(1.3, -0.5, -2.0)
+local MEET_P, MEET_R = V3(-0.003, -0.007, 0.003), V3(-1.1, 0.5, 1.4)
+local function nextShell(r, t0)
+	r.stage, r.t0, r.ev = "shell", t0, {}
+	-- no two shells are loaded the same way: pace and the way the gun is held change a little
+	r.pace = TUNE.freeze and 1 or 1 + wob(0.05)
+	r.side = V3(wob(1.2), wob(1.0), wob(1.6))
 end
-local IDLE_HAND
 local function animStep(now)
 	local r = S.rl
 	if S.reloading and r then
-		sample("Pump", 0)
-		if not IDLE_HAND then
-			IDLE_HAND = (pose.cf[1]:Inverse() * pose.cf[2]).Position
-		end
-		local IH = IDLE_HAND + TUNE.lpos
 		local t = now - r.t0
-		S.loadTarget = 1
+		S.load = 1
 		if r.stage == "in" then
 			if r.stop then
-				r.stage, r.t0, r.from = "out", now, S.rlHand or IH
+				r.stage, r.t0 = "out", now
+				elbow:to(0, 0.34)
 				return animStep(now)
 			end
 			if t >= IN_T then
-				r.stage, r.t0, r.ev = "shell", r.t0 + IN_T, {}
+				nextShell(r, r.t0 + IN_T)
 				return animStep(now)
 			end
-			local u = t / IN_T
-			local k1 = TUNE.keys[1][2]
-			local mid = Vector3.new(IH.X, k1.Y, (IH.Z + k1.Z) / 2) -- drop straight down first, swing to the pouch off screen
-			local a = cubic(u)
-			S.rlHand = IH:Lerp(mid, a):Lerp(mid:Lerp(TUNE.keys[1][2], a), a)
-			S.rlMode, S.rlA = "in", a
-			S.rlShow = u > 0.75
+			S.rlShow = t / IN_T > 0.75
+			return "in", Motion.reach(t / IN_T)
 		elseif r.stage == "shell" then
-			S.rlMode = nil
-			local CYCLE = TUNE.keys[#TUNE.keys][1]
-			t *= TUNE.speed
+			local K = TUNE.keys
+			local CYCLE = K[#K][1]
+			local pace = TUNE.speed * r.pace
+			t *= pace
 			if TUNE.freeze then
-				t, r.t0 = TUNE.freeze, now - TUNE.freeze / TUNE.speed
+				t, r.t0 = TUNE.freeze, now - TUNE.freeze / pace
 			end
-			if t >= TUNE.insertT - SHELL_IN_LEAD * TUNE.speed and not r.ev.snd and not TUNE.freeze then
+			if t >= TUNE.insertT - SHELL_IN_LEAD * pace and not r.ev.snd and not TUNE.freeze then
 				r.ev.snd = true
 				sfx(SFX.ShellIn, 0.85) -- starts a bit early so its click lands when the shell goes in
 			end
@@ -738,32 +694,38 @@ local function animStep(now)
 				S.reserve -= 1
 				r.n += 1
 				refreshAmmo()
-				table.insert(S.th, { now, 0.05, Vector3.new(0, 0.008, -0.006), Vector3.new(1.4, rnd(0.4), -1.2 + rnd(0.4)) })
-				S.cam.v += Vector3.new(math.rad(3), math.rad(rnd(1.2)), 0)
+				knock:hit(V3(0.001, 0.006, -0.009), deg(1.3 + wob(0.3), wob(0.4), -1.2 + wob(0.4))) -- the shell snaps past the catch
+				S.cam.v += V3(math.rad(2.3), math.rad(wob(0.9)), 0)
 				r.last = S.ammo >= CFG.Mag or S.reserve <= 0
 			end
-			if t >= TUNE.keys[5][1] and (r.last or r.stop) and not TUNE.freeze then
+			if t >= K[5][1] and (r.last or r.stop) and not TUNE.freeze then
 				r.stage, r.t0, r.from = "out", now, S.rlHand
+				elbow:to(0, 0.34)
 				return animStep(now)
 			end
 			if t >= CYCLE then
-				r.t0, r.ev = r.t0 + CYCLE / TUNE.speed, {}
+				nextShell(r, r.t0 + CYCLE / pace)
 				return animStep(now)
 			end
-			TUNE.keys[#TUNE.keys][2] = TUNE.keys[1][2]
+			K[#K][2] = K[1][2]
 			TUNE.t = t
-			S.rlHand = keyPath(TUNE.keys, t)
+			S.rlHand = keyPath(K, t)
 			S.rlShow = t < TUNE.goneT
-			S.rlPush = math.clamp((t - TUNE.keys[3][1]) / math.max(0.01, TUNE.keys[4][1] - TUNE.keys[3][1]), 0, 1)
-			local k3, k4 = TUNE.keys[3][1], TUNE.keys[4][1]
+			S.rlPush = math.clamp((t - K[3][1]) / math.max(0.01, K[4][1] - K[3][1]), 0, 1)
+			local k3, k4 = K[3][1], K[4][1]
 			local open = t < k3 - 0.03 and 0 or t < k3 + 0.03 and (t - (k3 - 0.03)) / 0.06 or t < k4 and 1 or 1 - (t - k4) / 0.04
 			S.lift = math.clamp(open, 0, 1)
+			-- the gun leans toward the hand that comes, gives way while the thumb pushes, comes back when the hand leaves
+			S.meet = Motion.smooth((t - (k3 - 0.16)) / 0.12) * (1 - Motion.smooth((t - k3) / 0.05))
+			S.press = Motion.smooth((t - k3) / (k4 - k3)) * (1 - Motion.smooth((t - K[5][1]) / 0.09))
+			return "shell", t
 		else
-			S.loadTarget = 0
+			S.load = 0
+			S.rlShow, S.meet, S.press = false, 0, 0
 			if t >= OUT_T then
 				S.reloading = false
 				S.rl = nil
-				S.rlHand = nil
+				knock:hit(V3(0.002, 0.004, 0.002), deg(0.5, 0, 0.5)) -- palm lands on the pump
 				if r.rack or not r.stop then
 					S.pumpAt = now
 					S.pumpEv = {}
@@ -772,49 +734,36 @@ local function animStep(now)
 				refreshAmmo()
 				return animStep(now)
 			end
-			local u = t / OUT_T
-			local from = r.from or TUNE.keys[1][2]
-			local mid = Vector3.new(IH.X, from.Y, (from.Z + IH.Z) / 2) -- move across low, then rise straight up to the pump
-			local a = cubic(u)
-			S.rlHand = from:Lerp(mid, a):Lerp(mid:Lerp(IH, a), a)
-			S.rlMode, S.rlA = "out", a
-			S.rlShow = false
+			return "out", Motion.reach(t / OUT_T)
 		end
-		return
 	end
-	S.loadTarget = 0
-	S.rlHand = nil
-	S.rlMode = nil
+	S.load, S.rlShow, S.meet, S.press, S.lift = 0, false, 0, 0, 0
 	local pu = now - S.pumpAt
-	if pu < 0 then
-		S.armW = 0
-		sample("Pump", 0)
-	elseif pu < CLIP.Pump.len then
-		local f = pu * FPS
+	if pu >= 0 and pu < PUMP_LEN then
 		local ev = S.pumpEv
-		if f >= PUMP_EV.back and not ev.b then
+		if pu >= PUMP_EV.back and not ev.b then
 			ev.b = true
 			sfx(SFX.PumpBack, 0.9)
 		end
-		if f >= PUMP_EV.eject and not ev.e then
+		if pu >= PUMP_EV.eject and not ev.e then
 			ev.e = true
 			if S.spent then eject() end
 			S.spent = false
 		end
-		if f >= PUMP_EV.fwd and not ev.f then
+		if pu >= 0.233 and not ev.s then
+			ev.s = true
+			knock:hit(V3(0, -0.002, 0.007), deg(0.7, wob(0.2), -0.6 + wob(0.3))) -- back stop
+		end
+		if pu >= PUMP_EV.fwd and not ev.f then
 			ev.f = true
 			sfx(SFX.PumpFwd, 0.9)
 		end
-		if f >= PUMP_EV.home and not ev.h then
+		if pu >= PUMP_EV.home and not ev.h then
 			ev.h = true
-			table.insert(S.th, { now, 0.04, Vector3.new(0, 0, -0.006), Vector3.new(-0.9, rnd(0.25), rnd(0.4)) })
+			knock:hit(V3(0, 0.001, -0.009), deg(-1.1, wob(0.25), 0.5 + wob(0.4))) -- front stop, bolt locks
 		end
-		S.armW = 0
-		sample("Pump", pu)
-	else
-		S.armW = 0
-		sample("Pump", 0)
 	end
+	return nil, pu
 end
 
 RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value + 1, function(dt)
@@ -825,8 +774,9 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 		vm.Parent = nil
 		return
 	end
-	local drawA, holstered = drawAmount(os.clock())
-	if holstered or (not S.holsterAt and os.clock() < S.drawAt) then
+	local now = os.clock()
+	local holstered = S.holsterAt ~= nil and now - S.holsterAt >= HOLSTER_T
+	if holstered or (not S.holsterAt and now < S.drawAt) then
 		if holstered then
 			holsterDone()
 		end
@@ -837,12 +787,6 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 		vm.Parent = camera
 	end
 	if not TUNE.viewCF then camera.CFrame = camera.CFrame * S.shake:Inverse() end
-	local now = os.clock()
-	if S.lastLook then
-		local d = camera.CFrame:VectorToObjectSpace(S.lastLook)
-		S.sw.p += Vector3.new(d.Y * 0.15, -d.X * 0.15, 0)
-		S.sw.p = Vector3.new(math.clamp(S.sw.p.X, -SW_MAX, SW_MAX), math.clamp(S.sw.p.Y, -SW_MAX, SW_MAX), 0)
-	end
 	local ready = S.equipped and not drawing() and not S.reloading and not pumping()
 	if ready and S.needRack then
 		S.needRack = false
@@ -859,9 +803,6 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	end
 	S.tap = false
 	if ready and S.ammo <= 0 then S.queued = false end
-	S.lastLook = camera.CFrame.LookVector
-	spring(S.rp, 520, dt)
-	spring(S.rr, 400, dt)
 	local since = now - S.lastShot
 	local dur = 0.3 + math.min(S.heat, 14) * 0.035
 	if S.blow and now >= S.blow then
@@ -878,145 +819,197 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 		barrel.Rate = 0
 		if since >= 0.3 + dur then S.heat = 0 end
 	end
-	spring(S.cam, 200, dt)
-	spring(S.vk, 140, dt)
-	spring(S.sw, 120, dt)
-	local rootP = ch:FindFirstChild("HumanoidRootPart")
-	local rv = rootP and rootP.AssemblyLinearVelocity or Vector3.zero
-	local planar = Vector3.new(rv.X, 0, rv.Z).Magnitude
-	local moving = (hum.MoveDirection.Magnitude > 0.1 or planar > 1) and hum.FloorMaterial ~= Enum.Material.Air
-	S.bobA += ((moving and not S.reloading and bobAmp(planar) or 0) - S.bobA) * math.min(1, dt * 8)
-	S.bob += dt * stepRate(planar)
-	local bob = CFrame.new(math.sin(S.bob) * 0.0009 * S.bobA, (math.cos(2 * S.bob) - 1) * 0.0022 * S.bobA, 0)
+	Motion.spring(S.cam, ZERO, 2.25, 0.6, dt)
+	Motion.spring(S.vk, ZERO, 1.88, 1, dt)
 
-	animStep(now)
-	local fu = (now - fade.t0) / fade.dur
-	if fu < 1 then
-		local w = fu * fu * (3 - 2 * fu)
-		for k = 1, NT do
-			pose.cf[k] = fade.from[k]:Lerp(pose.cf[k], w)
-		end
+	-- walking: the small up and down the user approved
+	local rootP = ch:FindFirstChild("HumanoidRootPart")
+	local rv = rootP and rootP.AssemblyLinearVelocity or ZERO
+	local planar = V3(rv.X, 0, rv.Z).Magnitude
+	local moving = (hum.MoveDirection.Magnitude > 0.1 or planar > 1) and hum.FloorMaterial ~= Enum.Material.Air
+	S.bobA += ((moving and not S.reloading and bobAmp(planar) or 0) - S.bobA) * (1 - math.exp(-dt * 8))
+	S.bob += dt * stepRate(planar)
+	local bob = V3(math.sin(S.bob) * 0.0009 * S.bobA, (math.cos(2 * S.bob) - 1) * 0.0022 * S.bobA, 0)
+
+	-- what the hands are doing
+	local mode, u
+	if not S.holsterAt then
+		mode, u = animStep(now)
 	end
-	for k = 1, NT do lastOut[k] = pose.cf[k] end
-	local W = pose.cf[1] * GUN_C0_INV
-	local ld = S.ld
-	ld.v += ((S.loadTarget or 0) - ld.p) * 260 * dt - ld.v * 2 * 0.62 * math.sqrt(260) * dt
-	ld.p += ld.v * dt
-	if math.abs(ld.p) > 0.0005 then
-		local w = ld.p
-		W = CFrame.new(TUNE.move * w) * W * GUN_C0 * LOAD_PIV * CFrame.new():Lerp(CFrame.Angles(math.rad(TUNE.rot.X), math.rad(TUNE.rot.Y), math.rad(TUNE.rot.Z)), math.clamp(w, -0.2, 1.2)) * LOAD_PIV:Inverse() * GUN_C0_INV
+	local pumpT = mode == nil and not S.holsterAt and u or -1
+	local pump = pumpT > 0 and PUMP.slide:at(pumpT) or 0
+	local side = S.rl and S.rl.stage == "shell" and S.rl.side or ZERO
+	local wait = S.load == 1 and 0.05 or 0.03 -- the hand leaves first, the gun answers
+	S.loadFor = (S.load == S.loadGoal) and (S.loadFor or 0) + dt or 0
+	S.loadGoal = S.load
+	local function answer(sp, after, hz, z)
+		Motion.spring(sp, S.loadFor >= wait + after and S.load or sp.goal or 0, hz, z, dt)
+		if S.loadFor >= wait + after then sp.goal = S.load end
 	end
-	if #S.th > 0 then
-		local tp, tr = Vector3.zero, Vector3.zero
-		for i = #S.th, 1, -1 do
-			local h = S.th[i]
-			local e = now - h[1]
-			if e > h[2] * 8 then
-				table.remove(S.th, i)
-			else
-				local k = (e / h[2]) * math.exp(1 - e / h[2])
-				tp += h[3] * k
-				tr += h[4] * k
-			end
-		end
-		W = W * CFrame.new(tp) * PIVOT * CFrame.Angles(math.rad(tr.X), math.rad(tr.Y), math.rad(tr.Z)) * PIVOT:Inverse()
-	end
-	root.CFrame = (TUNE.viewCF or camera.CFrame) * CFrame.new(TUNE.hpos) * PIVOT * CFrame.Angles(math.rad(TUNE.hrot.X), math.rad(TUNE.hrot.Y), math.rad(TUNE.hrot.Z)) * PIVOT:Inverse() * CFrame.new(OUT_POS * drawA) * bob * W * PIVOT * drawRot(drawA) * CFrame.Angles(S.sw.p.X, S.sw.p.Y, 0) * CFrame.Angles(S.rr.p.X, S.rr.p.Y, S.rr.p.Z) * PIVOT:Inverse() * CFrame.new(S.rp.p)
+	answer(loadP, 0, 2.5, 0.68)
+	answer(loadR, 0.02, 2.55, 0.64)
+	answer(loadZ, 0.05, 2.35, 0.60)
+	local meet, press = S.meet or 0, S.press or 0
+	Motion.spring(pressP, PRESS_P * press + MEET_P * meet, 4.6, 0.62, dt)
+	Motion.spring(pressR, PRESS_R * press + MEET_R * meet + side, 4.2, 0.62, dt)
+
+	-- the gun: hold > pump > loading pose > draw > body > recoil and knocks
+	local cam = TUNE.viewCF or camera.CFrame
+	local quiet = TUNE.freeze ~= nil or TUNE.viewCF ~= nil
+	local up = grip:step(dt)
+	local el = elbow:step(dt)
+	local lp, lr = life:step(dt, camera.CFrame, rootP, hum, math.min(up, 1 - el), quiet)
+	local dp, dr = draw:step(now, dt)
+	local P = pumpT > 0 and PUMP.pos:at(pumpT) or ZERO
+	local R = pumpT > 0 and PUMP.rot:at(pumpT) or ZERO
+	local L = TUNE.rot
+	local ref = Motion.around(PIVOT, TUNE.hpos, deg(TUNE.hrot.X, TUNE.hrot.Y, TUNE.hrot.Z)) * CFrame.new(TUNE.move * loadP.p + P + pressP.p) * GUN_REST
+		* LOAD_PIV * CFrame.Angles(math.rad(L.X * loadR.p), math.rad(L.Y * loadR.p), math.rad(L.Z * loadZ.p)) * Motion.euler((R + pressR.p) * math.rad(1)) * LOAD_PIV:Inverse()
+	local base = Motion.around(PIVOT, dp, dr) * ref
+	local kp, kr = kick:step(dt)
+	local np, nr = knock:step(dt)
+	local gun = Motion.around(PIVOT, lp + bob, lr) * base * GUN_C0_INV * Motion.around(PIVOT, kp + np, kr + nr) * GUN_C0
+	root.CFrame = cam * gun * GUN_C0_INV
 	motors.Gun.Transform = REST
-	motors.Pump.Transform = CFrame.new(0, 0, pose.pump)
-	local base = root.CFrame * W:Inverse()
-	local gunW = root.CFrame * GUN_C0
-	local armW = math.clamp(ld.p, 0, 1)
-	local idleW = (base * pose.cf[2]).Position + gunW:VectorToWorldSpace(TUNE.lpos)
-	local camCF = TUNE.viewCF or camera.CFrame
-	local endW
-	if S.rlMode and S.rl then
-		-- going to / from the pouch: path in SCREEN space so the gun's roll does not swing the hand sideways
-		if S.rlP0Mode ~= S.rlMode then
-			S.rlP0Mode, S.rlP0 = S.rlMode, S.rlLastC or camCF:PointToObjectSpace(idleW)
-		end
-		local P0 = S.rlP0
-		local P1 = camCF:PointToObjectSpace(S.rlMode == "in" and gunW * TUNE.keys[1][2] or idleW)
-		local ctrl = S.rlMode == "in" and Vector3.new(P0.X, P1.Y, (P0.Z + P1.Z) / 2) or Vector3.new(P1.X, P0.Y, (P0.Z + P1.Z) / 2)
-		local a = S.rlA
-		endW = camCF * P0:Lerp(ctrl, a):Lerp(ctrl:Lerp(P1, a), a)
-		S.rlHand = gunW:PointToObjectSpace(endW)
-	else
-		S.rlP0Mode = nil
-		endW = S.rlHand and gunW * S.rlHand or idleW
-	end
-	S.rlLastC = camCF:PointToObjectSpace(endW)
-	local shW = base * SH_HI:Lerp(SH_LO, armW)
-	local dir = (endW - shW).Unit
-	local x = gunW:VectorToWorldSpace(REST_ARM.RightVector)
-	x = (x - dir * x:Dot(dir)).Unit
-	lArm.CFrame = CFrame.fromMatrix(endW - dir * (L_HALF - 0.07), x, dir)
-	local lo = (S.rl and S.rl.stage == "shell") and S.lift or 0
-	S.liftA = (S.liftA or 0) + (lo - (S.liftA or 0)) * math.min(1, dt * 40)
+	motors.Pump.Transform = CFrame.new(0, 0, pump)
+	S.liftA = (S.liftA or 0) + ((mode == "shell" and S.lift or 0) - (S.liftA or 0)) * (1 - math.exp(-dt * 40))
 	if lifterMotor then
 		lifterMotor.Transform = CFrame.Angles(math.rad(TUNE.lift * S.liftA), 0, 0)
 	end
-	rArm.CFrame = gunW * RIGHT_C0 * RSHIFT * CFrame.new(TUNE.rpos) * CFrame.Angles(math.rad(TUNE.rrot.X), math.rad(TUNE.rrot.Y), math.rad(TUNE.rrot.Z))
-	local shellP, headP = pieces[4], pieces[5]
-	if S.rlHand and S.rlShow then
-		local push = S.rl and S.rl.stage == "shell" and (S.rlPush or 0) or 0
+
+	-- the left hand: on the pump it rides with the gun, on the way to the pouch it belongs to the body
+	local onPump = gun * (PUMP_HAND + TUNE.lpos + V3(0, 0, pump))
+	local handV = onPump
+	if mode == "in" or mode == "out" then
+		-- path in SCREEN space so the roll of the gun does not swing the hand sideways: straight down first, then over (and back the same way)
+		if S.rlMode ~= mode then
+			S.rlP0 = S.rlLast or onPump
+		end
+		local P0 = S.rlP0
+		local P1 = mode == "in" and base * TUNE.keys[1][2] or onPump
+		local ctrl = mode == "in" and V3(P0.X, P1.Y, (P0.Z + P1.Z) / 2) or V3(P1.X, P0.Y, (P0.Z + P1.Z) / 2)
+		handV = P0:Lerp(ctrl, u):Lerp(ctrl:Lerp(P1, u), u)
+	elseif mode == "shell" then
+		local K = TUNE.keys
+		local touch = Motion.smooth((u - K[2][1]) / 0.07) * (1 - Motion.smooth((u - K[5][1]) / 0.08))
+		handV = base:Lerp(gun, touch) * S.rlHand
+	elseif S.held then
+		handV = gun * S.held -- cut short: the hand goes down with the gun
+	end
+	S.rlMode = mode
+	S.rlHand = gun:PointToObjectSpace(handV)
+	S.rlLast = handV
+	if up < 1 then
+		handV = L_LOW:Lerp(handV, up) + V3(-0.07, 0.05, 0.02) * math.sin(math.pi * math.clamp(up, 0, 1))
+	elseif not S.gripped and not S.holsterAt then
+		S.gripped = true
+		knock:hit(V3(0.002, 0.005, 0.002), deg(0.45, 0, 0.5)) -- palm lands on the pump
+	end
+	handV = handover:step(CFrame.new(handV), dt).Position
+	-- the wrist turns while it works: palm up under the gun, flat for the push
+	local twist = 0
+	if mode == "shell" then
+		local K = TUNE.keys
+		twist = math.rad(26) * Motion.smooth(u / K[2][1]) * (1 - Motion.smooth((u - K[2][1]) / (K[4][1] - K[2][1]))) - math.rad(14) * Motion.smooth((u - K[4][1]) / 0.05) * (1 - Motion.smooth((u - K[5][1]) / 0.16))
+	end
+	lArm.CFrame = cam * Motion.arm(L_REST, L_LEN, SH_HI:Lerp(SH_LO, el) + lp * 0.35, handV, Motion.spring(wrist, twist, 4.6, 0.8, dt))
+
+	-- the right arm: hand on the grip, elbow with the body
+	local rTune = CFrame.new(TUNE.rpos) * CFrame.Angles(math.rad(TUNE.rrot.X), math.rad(TUNE.rrot.Y), math.rad(TUNE.rrot.Z))
+	local rGun = RIGHT_C0 * RSHIFT * rTune
+	local rRef = Motion.around(PIVOT, dp, dr * 0.35) * ref * rGun
+	rArm.CFrame = cam * Motion.arm(rRef, R_HALF, rRef * V3(0, -R_HALF * 1.4, 0) + lp * 0.35, gun * (rGun * V3(0, R_HALF, 0)))
+
+	local gunW = cam * gun
+	local shellP, headP = pieces.Shell, pieces.ShellHead
+	if S.rlShow and (mode == "in" or mode == "shell") then
+		local push = mode == "shell" and (S.rlPush or 0) or 0
 		local c = S.rlHand + TUNE.shell + TUNE.push * push
 		local tt, K = TUNE.t or 0, TUNE.keys
-		if S.rl and S.rl.stage == "shell" and tt > K[2][1] and tt < K[6][1] then
+		local slant = 1
+		if mode == "shell" and tt > K[2][1] and tt < K[6][1] then
 			local startC = K[2][2] + TUNE.shell
 			local inC, deepC = TUNE.inC, TUNE.deepC
 			if tt < K[3][1] then
-				local u = (tt - K[2][1]) / (K[3][1] - K[2][1])
-				c = startC:Lerp(inC, u * u * (3 - 2 * u))
+				local q = (tt - K[2][1]) / (K[3][1] - K[2][1])
+				c = (S.rlHand + TUNE.shell):Lerp(startC:Lerp(inC, Motion.reach(q)), Motion.smooth(q * 2.5))
+				slant = 1 - Motion.smooth(q * 1.25)
 			else
-				local u = math.clamp((tt - K[3][1]) / math.max(0.01, K[4][1] - K[3][1]), 0, 1)
-				c = inC:Lerp(deepC, u * u * (3 - 2 * u))
+				c = inC:Lerp(deepC, Motion.smooth((tt - K[3][1]) / math.max(0.01, K[4][1] - K[3][1])))
+				slant = 0
 			end
 		end
-		shellP.CFrame = gunW * CFrame.new(c) * CFrame.Angles(0, math.pi, 0)
+		-- it comes up at an angle and is lined up with the tube before it goes in
+		shellP.CFrame = gunW * CFrame.new(c) * CFrame.Angles(math.rad(-16 * slant), math.pi + math.rad(12 * slant), 0)
 		headP.CFrame = shellP.CFrame * CFrame.new(0, 0, -0.0825)
 		shellP.Transparency, headP.Transparency = 0, 0
 	else
 		shellP.Transparency, headP.Transparency = 1, 1
 	end
-	local vkNow, vkLast = S.vk.p, S.vkApplied or Vector3.zero
+
+	local vkNow, vkLast = S.vk.p, S.vkApplied or ZERO
 	S.vkApplied = vkNow
+	S.shake = CFrame.Angles(S.cam.p.X, S.cam.p.Y, 0)
 	if not TUNE.viewCF then
-		camera.CFrame *= CFrame.Angles(math.rad(vkNow.X - vkLast.X), math.rad(vkNow.Y - vkLast.Y), 0)
-		S.shake = CFrame.Angles(S.cam.p.X, S.cam.p.Y, 0)
-		camera.CFrame = camera.CFrame * S.shake
+		camera.CFrame *= CFrame.Angles(math.rad(vkNow.X - vkLast.X), math.rad(vkNow.Y - vkLast.Y), 0) * S.shake
 	end
 end)
 
+local function restPose() -- everything back in place while nobody can see it
+	S.held, S.rlMode, S.rlLast, S.rlHand, S.rlShow = nil, nil, nil, nil, false
+	S.load, S.loadGoal, S.meet, S.press, S.lift = 0, 0, 0, 0, 0
+	for _, s in ipairs({ loadP, loadR, loadZ }) do
+		s.p, s.v, s.goal = 0, 0, 0
+	end
+	pressP.p, pressP.v, pressR.p, pressR.v = ZERO, ZERO, ZERO, ZERO
+	wrist.p, wrist.v = 0, 0
+	kick:reset()
+	knock:reset()
+	life:reset()
+	handover:reset()
+	draw:hide()
+	grip:set(0)
+	elbow:set(0)
+end
 local function equip(on)
 	if on == S.equipped then return end
 	S.equipped = on
+	local now = os.clock()
 	if on then
 		local lead = player:GetAttribute("Holding") and 0 or FIST_LEAD
 		player:SetAttribute("Holding", true)
-		local until_ = player:GetAttribute("GunHolsterUntil") or 0
+		if S.holsterAt and now - S.holsterAt < HOLSTER_T then
+			S.drawAt = now -- same gun again while it is still going down: turn around from here
+			S.held = nil
+			handover:cut()
+			elbow:to(0, 0.3)
+		else
+			restPose()
+			S.drawAt = math.max(now + lead, player:GetAttribute("GunHolsterUntil") or 0)
+		end
 		S.holsterAt = nil
-		S.drawAt = math.max(os.clock() + lead, until_)
+		S.gripped = false
+		draw:up(S.drawAt)
+		grip:to(1, 0.30, math.max(0, S.drawAt - now) + 0.06)
 		vm.Parent = camera
 	else
-		S.holsterAt = os.clock()
-		player:SetAttribute("GunHolsterUntil", os.clock() + HOLSTER_T)
+		S.holsterAt = now
+		player:SetAttribute("GunHolsterUntil", now + HOLSTER_T)
+		draw:down(now, HOLSTER_T)
+		grip:to(0, 0.22)
 		S.firing = false
-		if (S.rl and S.rl.rack and S.rl.n > 0) or (os.clock() - S.pumpAt) * FPS < PUMP_EV.home then
+		if (S.rl and S.rl.rack and S.rl.n > 0) or now - S.pumpAt < PUMP_EV.home then
 			S.needRack = true
 		end
+		S.held = S.reloading and S.rlHand or nil
 		S.queued = false
 		S.reloading = false
 		S.rl = nil
-		S.rlHand = nil
-		S.ld.p, S.ld.v = 0, 0
 		S.pumpAt = -10
-		for _, m in pairs(motors) do m.Transform = REST end
-		S.wsm = nil
-		table.clear(S.th)
 		camera.CFrame = camera.CFrame * S.shake:Inverse()
 		S.shake = CFrame.new()
-		S.vk.p, S.vk.v, S.vkApplied = Vector3.zero, Vector3.zero, nil
+		S.cam.p, S.cam.v = ZERO, ZERO
+		S.vk.p, S.vk.v, S.vkApplied = ZERO, ZERO, nil
 	end
 	refreshAmmo()
 end

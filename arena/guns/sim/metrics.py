@@ -61,7 +61,7 @@ def snaps(T,P,R,V,sv=2.2,sw=260,shots=()):
     if len(T)<4: return []
     dt=np.diff(T); ok=dt<0.05; v=np.diff(P,axis=0)/dt[:,None]; w=rotvec(R)/dt[:,None]; out=[]
     for i in range(1,len(v)):
-        if not (ok[i] and ok[i-1]) or not (V[i] and V[i+1]): continue
+        if not (ok[i] and ok[i-1]) or not (V[i-1] and V[i] and V[i+1]): continue
         if any(-0.02<T[i]-s<0.06 for s in shots): continue
         a=np.linalg.norm(v[i]-v[i-1]); b=np.linalg.norm(w[i]-w[i-1])
         if a>sv or b>sw: out.append((round(float(T[i]),3),round(float(a),1),int(b)))

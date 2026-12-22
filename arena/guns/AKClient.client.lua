@@ -621,7 +621,7 @@ local function stepRate(v)
 	local st = v <= 6 and 1.4 * v / 6 or (v <= 12 and 1.4 + (v - 6) / 12 or 1.9 + (v - 12) * 0.1)
 	return st * math.pi
 end
-local BOLT = { at = 1.900, T = 1.150, pull = 0.420, release = 0.560, slam = 0.600 } -- empty gun: the hand goes from the new magazine straight to the bolt
+local BOLT = { at = 1.900, T = 1.050, pull = 0.335, release = 0.470, slam = 0.510 } -- empty gun: the hand goes from the new magazine straight to the bolt
 RELOAD.lengthEmpty = BOLT.at + BOLT.T
 -- TEMP tuner hooks (GunTuner): live hold + offsets on top of the baked reload. Remove with the GunTuner before release.
 local TUNE = {
@@ -688,10 +688,10 @@ local function reloadEvents(t)
 		S.ammo = (S.chambered and 1 or 0) + take
 		S.reserve -= take
 	end
+	if once("home", S.empty and BOLT.at + 0.89 or 2.155) then
+		knock:hit(V3(0.002, 0.005, 0.002), deg(0.5, 0, 0.5)) -- palm lands on the handguard
+	end
 	if not S.empty then
-		if once("back", 2.155) then
-			knock:hit(V3(0.002, 0.005, 0.002), deg(0.5, 0, 0.5))
-		end
 		return
 	end
 	if once("bp", BOLT.at + BOLT.pull) then
@@ -708,24 +708,26 @@ end
 
 local BOLT_P = handle:FindFirstChild("Bolt") and handle.Bolt.Position or V3(0.07, 0.145, -0.587)
 do
-	-- empty gun, from 1.86 on (same clock): palm leaves the magazine, goes under the gun to the charging handle, rips it back, lets go
+	-- empty gun, from 1.86 on (same clock): the hand drops off the magazine, dives under the gun behind the magazine, hooks the
+	-- charging handle on the far side, rips it back, lets it fly, and comes back the same way to the handguard
 	local B = BOLT.at
-	local BP = BOLT_P
+	local BP = BOLT_P + V3(0.115, -0.060, 0) -- hand block beside the gun, not inside it
 	PATH.bolt = Motion.path({
-		{ 1.86, GRAB + V3(0, -0.004, 0) }, { 1.95, V3(-0.120, -0.300, -0.560) }, { 2.10, V3(-0.070, -0.250, -0.700) }, { 2.24, BP + V3(0.030, -0.110, -0.050) }, { B + 0.38, BP + V3(0.050, -0.045, 0), "hit" }, { B + 0.42, BP + V3(0.050, -0.045, 0.004), "rest" },
-		{ B + 0.54, BP + V3(0.050, -0.040, 0.205), "hit" }, { B + 0.56, BP + V3(0.048, -0.045, 0.215) }, { B + 0.66, BP + V3(-0.030, -0.200, 0.190) }, { B + 0.78, V3(-0.120, -0.230, -0.560) }, { B + 0.90, V3(-0.105, -0.140, -0.930) }, { B + 0.99, L_HAND, "hit" },
+		{ 1.86, GRAB + V3(0, -0.004, 0) }, { 1.93, V3(-0.105, -0.360, -0.430) }, { 2.02, V3(0.020, -0.500, -0.300) }, { 2.11, V3(0.190, -0.330, -0.360) }, { B + 0.31, BP, "hit" }, { B + BOLT.pull, BP + V3(0, 0.004, 0.006), "rest" },
+		{ B + 0.455, BP + V3(0, 0.002, 0.225), "hit" }, { B + 0.48, BP + V3(0.004, -0.004, 0.235) }, { B + 0.57, V3(0.200, -0.300, -0.250) }, { B + 0.66, V3(0.010, -0.480, -0.360) }, { B + 0.75, V3(-0.170, -0.300, -0.740) }, { B + 0.84, V3(-0.060, -0.090, -1.090) }, { B + 0.89, L_HAND, "hit" },
 	})
-	PATH.carrier = Motion.path({ { 1.86, 0 }, { B + 0.42, 0, "rest" }, { B + 0.54, 0.98, "hit" }, { B + BOLT.release, 1, "rest" }, { B + BOLT.slam, 0, "hit" } })
+	PATH.elbow = Motion.path({ { 1.86, ZERO }, { 2.06, V3(0.40, -0.10, 0.10) }, { B + 0.31, V3(0.62, -0.05, 0.16), "rest" }, { B + 0.48, V3(0.62, -0.05, 0.24), "rest" }, { B + 0.66, V3(0.30, -0.10, 0.08) }, { B + 0.89, ZERO, "rest" } }) -- the elbow swings under the gun with the hand
+	PATH.carrier = Motion.path({ { 1.86, 0 }, { B + BOLT.pull, 0, "rest" }, { B + 0.455, 1, "hit" }, { B + BOLT.release, 1, "rest" }, { B + BOLT.slam, 0, "hit" } })
 	PATH.gunP2 = Motion.path({
-		{ 1.86, V3(-0.025, 0.041, 0.032) }, { 2.00, V3(-0.030, 0.036, 0.030) }, { 2.18, V3(-0.052, 0.056, 0.034) }, { B + 0.40, V3(-0.058, 0.060, 0.030) }, { B + 0.52, V3(-0.054, 0.050, 0.062) }, { B + 0.62, V3(-0.052, 0.054, 0.022) },
-		{ B + 0.76, V3(-0.034, 0.040, 0.026) }, { B + 0.96, V3(0.001, -0.004, 0) }, { B + 1.10, ZERO }, { B + 1.15, ZERO },
+		{ 1.86, V3(-0.025, 0.041, 0.032) }, { 1.94, V3(-0.027, 0.036, 0.031) }, { 2.12, V3(-0.040, 0.064, 0.030) }, { B + BOLT.pull, V3(-0.044, 0.070, 0.024) }, { B + 0.44, V3(-0.040, 0.056, 0.060) }, { B + 0.53, V3(-0.040, 0.064, 0.016) },
+		{ B + 0.66, V3(-0.032, 0.052, 0.024) }, { B + 0.87, V3(0.001, -0.005, 0) }, { B + 0.99, V3(0, 0.001, 0) }, { B + 1.05, ZERO },
 	})
 	PATH.gunR2 = Motion.path({
-		{ 1.86, V3(4.3, 2.7, -9.9) }, { 2.00, V3(4.0, 2.8, -11.5) }, { 2.18, V3(7.6, 3.6, -25.0) }, { B + 0.40, V3(8.6, 4.0, -29.5) }, { B + 0.52, V3(6.6, 3.2, -27.5) }, { B + 0.62, V3(7.6, 3.6, -26.5) },
-		{ B + 0.76, V3(4.6, 2.4, -14.0) }, { B + 0.97, V3(-0.8, -0.3, 1.4) }, { B + 1.10, V3(0.1, 0, -0.2) }, { B + 1.15, ZERO },
+		{ 1.86, V3(4.3, 2.7, -9.9) }, { 1.94, V3(4.0, 2.9, -11.8) }, { 2.10, V3(6.6, 3.4, -26.0) }, { B + BOLT.pull, V3(7.4, 3.6, -31.0) }, { B + 0.44, V3(9.4, 2.4, -29.0) }, { B + 0.53, V3(6.0, 3.6, -29.5) },
+		{ B + 0.66, V3(5.0, 2.8, -20.0) }, { B + 0.88, V3(-0.8, -0.3, 1.6) }, { B + 1.00, V3(0.1, 0, -0.3) }, { B + 1.05, ZERO },
 	})
-	PATH.touch2 = Motion.path({ { 1.86, 1 }, { 2.00, 0.5 }, { 2.24, 0.9 }, { B + 0.38, 1, "rest" }, { B + 0.56, 1, "rest" }, { B + 0.78, 0.5 }, { B + 0.98, 1, "rest" } })
-	PATH.help2 = Motion.path({ { 1.86, 0.5 }, { 2.00, 0, "rest" }, { B + 0.36, 0.1 }, { B + 0.46, 0.35 }, { B + 0.60, 0, "rest" }, { B + 0.80, 0.1 }, { B + 0.99, 1, "rest" } })
+	PATH.touch2 = Motion.path({ { 1.86, 1 }, { 1.98, 0.4 }, { 2.14, 0.8 }, { B + 0.31, 1, "rest" }, { B + 0.48, 1, "rest" }, { B + 0.68, 0.4 }, { B + 0.88, 1, "rest" } })
+	PATH.help2 = Motion.path({ { 1.86, 0.5 }, { 1.96, 0, "rest" }, { B + 0.31, 0.1 }, { B + 0.40, 0.35 }, { B + 0.50, 0, "rest" }, { B + 0.72, 0.1 }, { B + 0.89, 1, "rest" } })
 end
 local function magPose(t)
 	return CFrame.new(MC0.Position + PATH.magP:at(t)) * MC0.Rotation * CFrame.Angles(math.rad(PATH.magR:at(t)), 0, 0)
@@ -739,7 +741,7 @@ local function reloadAt(t, empty)
 		mag = magPose(t)
 		hand = mag * GRAB_M
 	elseif empty and t > 1.86 then
-		return PATH.gunP2:at(t), PATH.gunR2:at(t), PATH.bolt:at(t), nil, PATH.touch2:at(t), PATH.help2:at(t), PATH.carrier:at(t)
+		return PATH.gunP2:at(t), PATH.gunR2:at(t), PATH.bolt:at(t), nil, PATH.touch2:at(t), PATH.help2:at(t), PATH.carrier:at(t), PATH.elbow:at(t)
 	else
 		hand = PATH.back:at(t)
 	end
@@ -815,7 +817,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 
 	-- what the hands are doing
 	local gp, gr, hand, mag, touch, help = ZERO, ZERO, L_HAND, nil, 1, 1
-	local bolt = 0
+	local bolt, elbow = 0, ZERO
 	local since = now - S.boltAt
 	if since < 0.075 then -- the bolt flies back and forward with every shot
 		bolt = since < 0.025 and since / 0.025 or 1 - (since - 0.025) / 0.05
@@ -841,7 +843,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 		end
 	end
 	if t then
-		gp, gr, hand, mag, touch, help, bolt = reloadAt(t, S.poseEmpty)
+		gp, gr, hand, mag, touch, help, bolt, elbow = reloadAt(t, S.poseEmpty)
 		local K, L = TUNE.trk, RELOAD.length
 		gp, gr = gp + offAt(K.gun, t, L), gr + offAt(K.gunR, t, L)
 		hand += offAt(K.hand, t, L)
@@ -876,7 +878,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 		knock:hit(V3(0.002, 0.005, 0.002), deg(0.45, 0, 0.5)) -- palm lands on the handguard
 	end
 	handV = handover:step(CFrame.new(handV), dt).Position
-	local lArmV = Motion.arm(L_REST, L_HALF, L_SHOULDER + lp * 0.35, handV)
+	local lArmV = Motion.arm(L_REST, L_HALF, L_SHOULDER + lp * 0.35 + (elbow or ZERO), handV)
 	local rArmV = Motion.arm(R_REST, R_HALF, R_SHOULDER + lp * 0.35, gun * (R_HAND + (t and offAt(TUNE.trk.rhand, t, RELOAD.length) or ZERO)))
 	local inv = gun:Inverse()
 	motors.LeftArm.Transform = LC0_INV * inv * lArmV
@@ -885,10 +887,9 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 
 	local vkNow, vkLast = S.vk.p, S.vkApplied or ZERO
 	S.vkApplied = vkNow
-	S.shake = CFrame.Angles(S.cam.p.X, S.cam.p.Y, S.cam.p.Z)
+	S.shake = CFrame.Angles(S.cam.p.X, S.cam.p.Y, 0) -- taken off again next frame; the roll goes away by itself (the camera script rebuilds it level)
 	if not TUNE.viewCF then
-		camera.CFrame *= CFrame.Angles(math.rad(vkNow.X - vkLast.X), math.rad(vkNow.Y - vkLast.Y), 0)
-		camera.CFrame = camera.CFrame * S.shake
+		camera.CFrame *= CFrame.Angles(math.rad(vkNow.X - vkLast.X), math.rad(vkNow.Y - vkLast.Y), 0) * S.shake * CFrame.Angles(0, 0, S.cam.p.Z)
 	end
 end)
 
