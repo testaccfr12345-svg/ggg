@@ -241,3 +241,15 @@ Story rules: no blood images, nobody shown burning, no kids, no normal police.
 - Rustudio: the user may be playing on the phone while I test (touch input shows up as shots / gun switches in my numbers). Check with a touch counter before stopping Play.
 - Offline animation lab: arena/guns/sim (runs the real gun scripts without the phone, real meshes, frame sheets, curves, freeze/snap numbers). User taste rules for gun motion collected in arena/guns/sim/BRIEF.md: NO sprint pose, tiny walk bob, hands lead and gun follows, not too smooth/slow, no whole-arm bounce.
 - Measured before the upgrade: AK, shotgun and Uzi were 100% frozen when standing; in reloads the gun froze 0.5-2 s while only the hand moved; cancelled reloads and quick switches had hard snaps.
+
+## Gun look + feel round 2 (user approved here 2026-12-22: "1, 2, 3, 4, 5, 6, all them")
+For ALL guns in The Hit:
+1. New, better gun holds are allowed now (this replaces the old "keep the hold" rule for the guns; pictures first).
+2. Realistic muzzle flash for every gun.
+3. Better, realistic smoke with better timing (keep in mind: he said the Uzi smoke was way too much on 2026-12-20).
+4. Own kickback for each gun, clearly better (this includes the Uzi now; before it was "keep the shoot as it is").
+5. Better looking shells for every gun.
+6. Shells come out of the real ejection port of each gun (USP and Deagle still use the middle of the slide = wrong).
+- User also asked for more suggestions and picks from them himself: do not start changing the game before he picked.
+- Still open: keep the 0.4 s faster empty AK reload or not (asked, no answer yet).
+
