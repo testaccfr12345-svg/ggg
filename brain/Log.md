@@ -529,3 +529,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 The Hit: user wants an AWM model, plain, good looking, smooth.
 - 2026-12-22 The Hit: AWM model finished, picture sent, waiting for his OK.
 - 2026-12-22 The Hit: user wants a modded M4A1, very good, all parts separate for animation.
+- 2026-12-22 The Hit: M4A1 has to match the reference photo exactly, the front was too long.
