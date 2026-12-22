@@ -522,7 +522,7 @@ end
 -- ===== loose magazines =====
 -- The gun is held close to the eye, there a real fall looks like about 60 studs/s2. Roblox pulls three times harder and a dropped magazine
 -- is gone after 3 frames, so most of the pull is held back until it is out of the picture.
-function GunMotion.fall(part, velocity, spin)
+function GunMotion.fall(part, velocity, spin, pull)
 	part.AssemblyLinearVelocity = velocity
 	part.AssemblyAngularVelocity = spin or ZERO
 	local a, f = Instance.new("Attachment"), Instance.new("VectorForce")
@@ -530,7 +530,7 @@ function GunMotion.fall(part, velocity, spin)
 	f.Attachment0 = a
 	f.ApplyAtCenterOfMass = true
 	f.RelativeTo = Enum.ActuatorRelativeTo.World
-	f.Force = V3(0, part.Mass * (workspace.Gravity - 75), 0)
+	f.Force = V3(0, part.Mass * (workspace.Gravity - (pull or 75)), 0)
 	f.Parent = part
 	task.delay(0.35, function()
 		f:Destroy()
