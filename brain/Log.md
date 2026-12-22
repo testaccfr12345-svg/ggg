@@ -487,3 +487,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 Found by the story agent, checked: tobacco, drugs and alcohol rules. Cigarettes in the soldier pocket, the liquor sign and Sal's bar have to go.
 - 2026-12-22 User wants constant updates with videos and pictures.
 - 2026-12-22 New jacket mesh without the two cigarettes uploaded (model 78958699357674) and in the soldier template, saved. Brain: soldiers now sometimes kneel and shoot (comes with the new moves). Cutscene faces must be serious, no Roblox smirks.
+- 2026-12-22 User wants to do some new UI for The Horizon in between, while the The Hit teams keep working in the background. Which UI: asked.
