@@ -531,3 +531,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 The Hit: user wants a modded M4A1, very good, all parts separate for animation.
 - 2026-12-22 The Hit: M4A1 has to match the reference photo exactly, the front was too long.
 - 2026-12-22 The Hit: M4A1 rebuilt exactly from the photo, 21 separate parts, pictures sent.
+- 2026-12-22 The Hit: serious soldier moves finished in the lab, video sent.
