@@ -252,4 +252,5 @@ For ALL guns in The Hit:
 6. Shells come out of the real ejection port of each gun (USP and Deagle still use the middle of the slide = wrong).
 - User also asked for more suggestions and picks from them himself: do not start changing the game before he picked.
 - Still open: keep the 0.4 s faster empty AK reload or not (asked, no answer yet).
-
+- Suggestions offered 2026-12-22 (he picks by number, nothing here is approved yet; my picks 7-10): 7 soldiers react where they are hit (now only a shout + short fire pause), 8 different bullet impacts per material (now the same sparks everywhere), 9 special first draw when a gun is picked up the first time (rack / pump / bolt), 10 phone vibration per gun, 11 enemy bullets whiz past, 12 shots sound different inside and outside, 13 inspect button, 14 hit with the gun up close, 15 slow motion on the last soldier of a fight, 16 shells stay on the floor for a few seconds (now gone after 1.2 s).
+- Background research for the 6 approved points: brief + results in the session scratchpad fx/, plan comes as fx/PLAN.md. Measured motion reference saved in arena/guns/sim/research/REFERENCE.md.

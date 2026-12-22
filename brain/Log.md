@@ -447,3 +447,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 - The Hit - All guns + fists rebuilt on the new motion engine, checked against measured real/AAA footage, 40 review findings worked through (many double), 60 fps live on the phone. User tried it live during the tests.
 - 2026-12-22 - The Hit - Gun animation upgrade installed and saved in TheHit.rbxl; waiting for the user's verdict.
 - 2026-12-22 - The Hit - User approved all 6: new gun holds, realistic muzzle flash, better smoke + timing, own kickback per gun (Uzi too), better shells, shells from the real port. Wants suggestions to pick from first.
+- 2026-12-22 - The Hit - Sent suggestions 7 to 16 for the guns; waiting for his picks.
