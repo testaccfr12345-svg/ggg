@@ -58,6 +58,10 @@ local function arm(from, hand)
 end
 local HIP_R = CF(0.5996, -1.9913, 0, 0.9962, -0.0872, 0, 0.0872, 0.9962, 0, 0, 0, 1)
 local HIP_L = CF(-0.5996, -1.9913, 0, 0.9962, 0.0872, 0, -0.0872, 0.9962, 0, 0, 0, 1)
+-- on one knee (space of his feet, the ground is 3 below): the right leg goes back to the toes behind him, the left boot stands in front and the leg goes up into him
+local KNEEL_SINK = 1.25
+local KNEEL_R = CF(0.62, -1.946, 0.839) * CFrame.Angles(0, -0.12, 0) * CFrame.Angles(-0.803, 0, 0)
+local KNEEL_L = CF(-0.62, -1.96, -0.38) * CFrame.Angles(0.09, 0.12, 0)
 
 -- ===== reload (seconds, for a reload of 2.6 s) =====
 -- like the player's: the left hand fetches a new magazine from the belt, knocks the old one out with it, rocks it in, goes back to the wood;
@@ -95,7 +99,7 @@ local PULL = V3(1.62, 0.34, 0.50) -- back end of the right arm at the bolt
 
 -- ===== the pose of a living soldier =====
 -- s: aim 0..1, twist = chest against the legs, pitch = up / down to the target (both radians), kick = recoil, breath (radians), reload = seconds (of 2.6) or nil,
---    swing = legs (radians), bob = studs
+--    swing = legs (radians), bob = studs, kneel 0..1 = down on one knee
 -- returns the C0 of every joint, newMag = magazine in the left hand (torso space) or nil, oldTilt = how far the old one gave way (degrees)
 function Moves.pose(s)
 	local st = mix(IDLE, AIM, s.aim)
@@ -146,14 +150,22 @@ function Moves.pose(s)
 		end
 	end
 	local rs, ls = arm(er, hr), arm(el, hl)
-	local inv = root:Inverse()
+	local kn = s.kneel or 0
+	local down = CF(0, -(s.bob or 0), 0)
+	local sunk = CF(0, -KNEEL_SINK * kn, 0) * down * root
+	local seat = sunk:Inverse() * down -- the legs stay on the ground when the body goes down
+	local legR = HIP_R * CF(0, 1, 0) * CFrame.Angles(s.swing or 0, 0, 0) * CF(0, -1, 0)
+	local legL = HIP_L * CF(0, 1, 0) * CFrame.Angles(-(s.swing or 0), 0, 0) * CF(0, -1, 0)
+	if kn > 0 then
+		legR, legL = legR:Lerp(KNEEL_R, kn), legL:Lerp(KNEEL_L, kn)
+	end
 	local head = t and PATH.head:at(t) or ZERO
 	return {
-		root = CF(0, -(s.bob or 0), 0) * root,
+		root = sunk,
 		neck = st.neck * CFrame.Angles(look * 0.92 + s.breath * 0.5, 0, 0) * turn(head),
 		rs = rs, ls = ls, gun = rs:Inverse() * gun,
-		rh = inv * HIP_R * CF(0, 1, 0) * CFrame.Angles(s.swing or 0, 0, 0) * CF(0, -1, 0),
-		lh = inv * HIP_L * CF(0, 1, 0) * CFrame.Angles(-(s.swing or 0), 0, 0) * CF(0, -1, 0),
+		rh = seat * legR,
+		lh = seat * legL,
 		newMag = newMag, oldTilt = oldTilt,
 	}
 end

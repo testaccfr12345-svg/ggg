@@ -330,7 +330,7 @@ local function stepAlive(r, dt)
 	local tw, pt = 0, 0
 	local at = m:GetAttribute("AimAt")
 	if typeof(at) == "Vector3" then
-		local d = at - (here.Position + V3(0, 1.4 - 1.5 * r.crouchK, 0))
+		local d = at - (here.Position + V3(0, 1.4 - 1.25 * r.crouchK, 0))
 		local flat = V3(d.X, 0, d.Z)
 		if flat.Magnitude > 0.5 then
 			tw = math.clamp(wrap(yawOf(flat) - yaw), -MAX_TWIST, MAX_TWIST)

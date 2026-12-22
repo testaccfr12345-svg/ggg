@@ -26,11 +26,11 @@ function Life:step(dt, s)
 	-- hit: thrown by the bullet, back in a third of a second
 	self.v += (-self.p * 230 - self.v * 21) * math.min(dt, 1 / 30)
 	self.p += self.v * math.min(dt, 1 / 30)
-	local kneel = s.crouch
+	local kneel = s.crouch * (1 - 0.7 * self.walkK) -- still walking he only ducks
+	kneel = kneel * kneel * (3 - 2 * kneel)
 	local swing = math.sin(self.phase) * (0.5 + 0.25 * self.runK) * self.walkK
-	swing += (1.30 - swing) * kneel
 	local J = Moves.pose({ aim = s.aim, twist = s.twist + self.look.Y * 0.35 * (1 - s.aim), pitch = s.pitch, kick = s.kick, breath = math.sin(self.t * 1.6) * 0.012, reload = s.reload,
-		swing = swing, bob = math.abs(math.cos(self.phase)) * (0.06 + 0.06 * self.runK) * self.walkK + 1.47 * kneel })
+		swing = swing, kneel = kneel, bob = math.abs(math.cos(self.phase)) * (0.06 + 0.06 * self.runK) * self.walkK })
 	J.root = J.root * CFrame.Angles(self.p.X, self.p.Y, self.p.Z)
 	J.neck = J.neck * CFrame.Angles(self.look.X * (1 - s.aim) - self.p.X * 0.8, self.look.Y * 0.55 * (1 - s.aim), 0)
 	if self.walkK > 0.3 and math.floor(self.phase / math.pi) ~= math.floor(old / math.pi) then

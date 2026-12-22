@@ -505,3 +505,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 User switched the chat to the strongest model. Watch his usage: fewer teams at once.
 - 2026-12-22 User wants the legendary FASTER, usage does not matter. Wall version paused, cutting started at once in a fast lane, checks run in parallel.
 - 2026-12-22 The Hit: footsteps for 11 grounds are in the game and saved.
+- 2026-12-22 The Hit: soldier kneel fixed by hand (was a flat split), installed and saved.
