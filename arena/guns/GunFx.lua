@@ -33,17 +33,17 @@ local TEX = GunFx.TEX
 -- wisp = shots until the barrel smokes, wait after the last shot, size, strength, life. port = size, strength of the smoke at the port.
 -- shell = model, wait, right / up / forward speed in gun axes, spin, scale of the model (the guns are not all built at the same scale)
 GunFx.GUNS = {
-	AKM = { flash = { 0.72, 1.20 }, weak = 0.35, shift = { 0.05, 0.06 }, sparks = { 0, 3 }, light = { 14, 3.2 }, puff = { 1.05, 0.90, 0.52, 1.9, 1 }, wisp = { 4, 0.30, 0.80, 0.42, 2.0 }, port = { 0.18, 0.16 },
+	AKM = { flash = { 0.72, 1.20 }, weak = 0.35, shift = { 0.05, 0.06 }, sparks = { 0, 3 }, light = { 14, 3.2 }, puff = { 1.05, 0.90, 0.52, 1.9, 1 }, wisp = { 4, 0.30, 0.80, 0.60, 2.2 }, port = { 0.18, 0.16 },
 		shell = { "Casing762", 0.025, { 3.6, 5.0 }, { 5.6, 7.2 }, { 0.6, 2.2 }, 26, 0.68 } },
-	USP = { flash = { 0.34, 0.70 }, weak = 0.50, shift = { 0, 0.01 }, sparks = { 0, 1 }, light = { 9, 1.8 }, puff = { 0.62, 0.70, 0.40, 1.4, 1 }, wisp = { 4, 0.35, 0.48, 0.28, 1.5 }, port = { 0.11, 0.12 },
+	USP = { flash = { 0.34, 0.70 }, weak = 0.50, shift = { 0, 0.01 }, sparks = { 0, 1 }, light = { 9, 1.8 }, puff = { 0.62, 0.70, 0.40, 1.4, 1 }, wisp = { 4, 0.35, 0.55, 0.45, 1.7 }, port = { 0.11, 0.12 },
 		shell = { "Casing45", 0.025, { 5.6, 7.4 }, { 5.6, 7.4 }, { -1.6, -0.2 }, 30, 1.24 } },
-	USPSD = { flash = { 0.08, 0.18 }, weak = 0.80, chance = 0.18, shift = { 0, 0 }, sparks = { 0, 0 }, light = { 5, 0.25 }, puff = { 0.85, 1.10, 0.55, 0.8, 1 }, wisp = { 3, 0.25, 0.50, 0.34, 1.7 }, port = { 0.13, 0.16 },
+	USPSD = { flash = { 0.08, 0.18 }, weak = 0.80, chance = 0.18, shift = { 0, 0 }, sparks = { 0, 0 }, light = { 5, 0.25 }, puff = { 0.85, 1.10, 0.55, 0.8, 1 }, wisp = { 3, 0.25, 0.58, 0.55, 1.9 }, port = { 0.13, 0.16 },
 		shell = { "Casing45", 0.025, { 5.6, 7.4 }, { 5.6, 7.4 }, { -1.6, -0.2 }, 30, 1.24 } },
-	DEAGLE = { flash = { 1.05, 1.70 }, weak = 0.10, shift = { 0, 0.03 }, jet = { 0.85, 0.34 }, sparks = { 2, 5 }, light = { 16, 4.0 }, puff = { 1.45, 1.10, 0.64, 2.0, 1 }, wisp = { 2, 0.28, 0.72, 0.40, 1.9 }, port = { 0.20, 0.20 },
+	DEAGLE = { flash = { 1.05, 1.70 }, weak = 0.10, shift = { 0, 0.03 }, jet = { 0.85, 0.34 }, sparks = { 2, 5 }, light = { 16, 4.0 }, puff = { 1.45, 1.10, 0.64, 2.0, 1 }, wisp = { 2, 0.28, 0.78, 0.58, 2.1 }, port = { 0.20, 0.20 },
 		shell = { "Casing357", 0.032, { 5.4, 7.0 }, { 6.4, 8.2 }, { -2.0, -0.4 }, 24, 1.0 } },
-	R870 = { flash = { 1.40, 2.20 }, weak = 0.05, shift = { 0, 0.02 }, jet = { 1.15, 0.44 }, sparks = { 7, 12 }, light = { 20, 5.6 }, puff = { 1.85, 1.35, 0.66, 2.6, 1 }, wisp = { 1, 0.36, 0.92, 0.42, 2.2 }, port = { 0.24, 0.22 },
+	R870 = { flash = { 1.40, 2.20 }, weak = 0.05, shift = { 0, 0.02 }, jet = { 1.15, 0.44 }, sparks = { 7, 12 }, light = { 20, 5.6 }, puff = { 1.85, 1.35, 0.66, 2.6, 1 }, wisp = { 1, 0.36, 0.95, 0.62, 2.4 }, port = { 0.24, 0.22 },
 		shell = { "Shell12", nil, { 4.2, 5.4 }, { 4.8, 6.2 }, { -1.4, 0.2 }, 15, 0.68 } },
-	UZI = { flash = { 0.42, 0.86 }, weak = 0.55, shift = { 0, 0.01 }, sparks = { 0, 1 }, light = { 10, 1.8 }, puff = { 0.55, 0.60, 0.26, 1.6, 2 }, wisp = { 9, 0.40, 0.50, 0.22, 1.4 },
+	UZI = { flash = { 0.42, 0.86 }, weak = 0.55, shift = { 0, 0.01 }, sparks = { 0, 1 }, light = { 10, 1.8 }, puff = { 0.55, 0.60, 0.26, 1.6, 2 }, wisp = { 9, 0.40, 0.55, 0.36, 1.6 },
 		shell = { "Casing9mm", 0.016, { 4.4, 6.0 }, { 4.6, 6.2 }, { -0.8, 0.6 }, 34, 0.66 } },
 }
 
@@ -276,40 +276,36 @@ local function stepShells(dt)
 end
 
 -- ===== what a bullet does to the thing it hits =====
-local M = Enum.Material
-local KIND = {}
+local KIND = {} -- material name -> kind
 for kind, list in pairs({
 	metal = { "Metal", "DiamondPlate", "CorrodedMetal", "Foil" },
 	wood = { "Wood", "WoodPlanks" },
 	stone = { "Concrete", "Brick", "Cobblestone", "Granite", "Marble", "Slate", "Pavement", "Limestone", "Basalt", "Rock", "Asphalt", "Sandstone", "Plaster", "CeramicTiles", "RoofShingles", "ClayRoofTiles", "Pebble" },
 	dirt = { "Ground", "Mud", "Grass", "LeafyGrass", "Sand", "Snow", "Salt" },
 	glass = { "Glass", "Ice", "Glacier" },
-	soft = { "Fabric", "Carpet", "Cardboard", "Leather", "Rubber" },
 }) do
 	for _, n in ipairs(list) do
-		local ok, m = pcall(function()
-			return M[n]
-		end)
-		if ok then
-			KIND[m] = kind
-		end
+		KIND[n] = kind
 	end
 end
--- chips = picture, how many, size, speed, life. dust = size, life, strength. spark = how many. hole = picture, size, how much of the wall colour it takes
+-- chips = picture, how many, size, speed, life, how much of the wall colour. dust = size, life, strength, how many, speed, colour it goes to, how far
+-- spark = how many. hole = picture, size, how much white is mixed into the wall colour
+local PALE, SOIL = Color3.fromRGB(226, 221, 211), Color3.fromRGB(150, 120, 88)
 local HIT = {
-	metal = { spark = { 6, 10 }, dust = { 0.30, 0.45, 0.16 }, hole = { "HoleMetal", { 0.16, 0.24 }, 0.35 } },
-	wood = { chips = { "ChipWood", { 5, 8 }, { 0.05, 0.13 }, { 6, 14 }, { 0.35, 0.60 } }, dust = { 0.50, 0.60, 0.26 }, hole = { "HoleWood", { 0.22, 0.34 }, 0.30 } },
-	stone = { chips = { "ChipStone", { 4, 7 }, { 0.04, 0.10 }, { 7, 16 }, { 0.30, 0.55 } }, dust = { 0.85, 0.85, 0.42 }, spark = { 0, 2 }, hole = { "HoleStone", { 0.26, 0.36 }, 0.45 } },
-	dirt = { chips = { "ChipStone", { 5, 9 }, { 0.04, 0.09 }, { 5, 11 }, { 0.35, 0.60 } }, dust = { 1.00, 0.95, 0.46 } },
-	glass = { chips = { "ChipGlass", { 6, 10 }, { 0.04, 0.12 }, { 5, 13 }, { 0.35, 0.60 } }, dust = { 0.30, 0.40, 0.14 }, hole = { "HoleGlass", { 0.42, 0.62 }, 1 } },
-	soft = { dust = { 0.42, 0.55, 0.24 }, chips = { "ChipStone", { 1, 3 }, { 0.03, 0.06 }, { 4, 8 }, { 0.25, 0.40 } }, hole = { "HoleStone", { 0.18, 0.26 }, 0.45 } },
+	metal = { spark = { 9, 15 }, glow = 0.8, dust = { 0.55, 0.45, 0.30, 1, { 2, 4 }, PALE, 0.5 }, hole = { "HoleMetal", { 0.18, 0.26 }, 0.45 } },
+	wood = { chips = { "ChipWood", { 6, 9 }, { 0.16, 0.34 }, { 7, 17 }, { 0.35, 0.65 }, 0.25 }, dust = { 1.05, 0.70, 0.50, 2, { 3, 8 }, PALE, 0.45 }, hole = { "HoleWood", { 0.24, 0.36 }, 0.45 } },
+	stone = { chips = { "ChipStone", { 5, 8 }, { 0.14, 0.30 }, { 8, 19 }, { 0.30, 0.60 }, 0.6 }, dust = { 1.70, 1.00, 0.62, 3, { 4, 13 }, PALE, 0.55 }, spark = { 0, 2 }, hole = { "HoleStone", { 0.28, 0.40 }, 0.45 } },
+	dirt = { chips = { "ChipStone", { 7, 11 }, { 0.12, 0.26 }, { 7, 15 }, { 0.40, 0.70 }, 0.95 }, dust = { 1.80, 1.05, 0.70, 3, { 5, 14 }, SOIL, 0.45 } },
+	glass = { chips = { "ChipGlass", { 7, 11 }, { 0.16, 0.34 }, { 6, 15 }, { 0.35, 0.65 }, 0 }, dust = { 0.80, 0.50, 0.38, 1, { 2, 5 }, Color3.new(1, 1, 1), 0.9 }, hole = { "HoleGlass", { 0.50, 0.75 }, 1 } },
+	soft = { chips = { "ChipStone", { 2, 4 }, { 0.08, 0.16 }, { 5, 10 }, { 0.25, 0.45 }, 0.9 }, dust = { 0.90, 0.65, 0.42, 2, { 3, 7 }, PALE, 0.35 }, hole = { "HoleStone", { 0.20, 0.28 }, 0.45 } },
 }
 local burst = { at = point("Hit") }
 for _, n in ipairs({ "ChipStone", "ChipWood", "ChipGlass" }) do
 	burst[n] = emitter(burst.at, TEX[n], with(flipbook("Grid2x2", false), { SpreadAngle = Vector2.new(48, 48), Drag = 1.5, Acceleration = V3(0, -62, 0), RotSpeed = NumberRange.new(-420, 420), Rotation = NumberRange.new(0, 360), LightEmission = 0, LightInfluence = 1, EmissionDirection = Enum.NormalId.Front, Transparency = seq(0, 0, 0.8, 0, 1, 1) }))
 end
-burst.dust = emitter(burst.at, TEX.Puff, with(flipbook("Grid8x8", true), { Speed = NumberRange.new(1.2, 2.6), SpreadAngle = Vector2.new(24, 24), Drag = 3, LightEmission = 0, LightInfluence = 1, EmissionDirection = Enum.NormalId.Front, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-30, 30) }))
-burst.spark = emitter(burst.at, TEX.Spark, { Lifetime = NumberRange.new(0.08, 0.26), Speed = NumberRange.new(14, 34), SpreadAngle = Vector2.new(52, 52), Drag = 4, Acceleration = V3(0, -70, 0), LightEmission = 1, LightInfluence = 0, EmissionDirection = Enum.NormalId.Front, Orientation = Enum.ParticleOrientation.VelocityParallel, Color = ColorSequence.new(Color3.fromRGB(255, 232, 180), Color3.fromRGB(255, 130, 50)), Size = seq(0, 0.055, 1, 0.012), Squash = NumberSequence.new(2) })
+burst.dust = emitter(burst.at, TEX.Puff, with(flipbook("Grid8x8", true), { SpreadAngle = Vector2.new(20, 20), Drag = 6, Acceleration = V3(0, -1.5, 0), LightEmission = 0, LightInfluence = 1, EmissionDirection = Enum.NormalId.Front, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-40, 40) }))
+burst.spark = emitter(burst.at, TEX.Spark, { Lifetime = NumberRange.new(0.08, 0.30), Speed = NumberRange.new(14, 38), SpreadAngle = Vector2.new(55, 55), Drag = 4, Acceleration = V3(0, -70, 0), LightEmission = 1, LightInfluence = 0, Brightness = 3, EmissionDirection = Enum.NormalId.Front, Orientation = Enum.ParticleOrientation.VelocityParallel, Color = ColorSequence.new(Color3.fromRGB(255, 236, 190), Color3.fromRGB(255, 130, 50)), Size = seq(0, 0.11, 1, 0.03), Squash = NumberSequence.new(3) })
+burst.glow = emitter(burst.at, TEX.Glow, { Lifetime = NumberRange.new(0.05), LightEmission = 1, LightInfluence = 0, Brightness = 2, Transparency = seq(0, 0.25, 1, 1), ZOffset = 0.1 })
 
 local HOLES, holes, holeAt = 40, {}, 0
 local holeFolder
@@ -326,29 +322,33 @@ end
 -- hit = RaycastResult, small = one of many pellets (only the mark, no cloud)
 function GunFx.hit(hit, small)
 	local inst, n, pos = hit.Instance, hit.Normal, hit.Position
-	local kind = KIND[hit.Material] or "soft"
+	local kind = KIND[hit.Material.Name] or "soft" -- plastic, cloth, carpet, rubber
 	local h, tint = HIT[kind], wallColour(hit)
 	local up = math.abs(n.Y) > 0.95 and Vector3.xAxis or UP -- floors and ceilings need another "up"
 	burst.at.WorldCFrame = CFrame.lookAt(pos + n * 0.02, pos + n, up)
-	if h.chips then
-		local c = h.chips
+	local c, d = h.chips, h.dust
+	if c then
 		local e, z = burst[c[1]], between(c[3])
-		e.Size = seq(0, z, 1, z * 0.8)
+		e.Size = seq(0, z, 1, z * 0.85)
 		e.Speed, e.Lifetime = NumberRange.new(c[4][1], c[4][2]), NumberRange.new(c[5][1], c[5][2])
-		e.Color = ColorSequence.new(kind == "glass" and Color3.fromRGB(225, 238, 240) or tint:Lerp(Color3.new(1, 1, 1), 0.18))
-		e:Emit(small and 1 or random(c[2][1], c[2][2]))
+		e.Color = ColorSequence.new(Color3.new(1, 1, 1):Lerp(tint, c[6]))
+		e:Emit(small and 2 or random(c[2][1], c[2][2]))
 	end
 	if h.spark and not (small and kind ~= "metal") then
-		burst.spark:Emit(small and 2 or random(h.spark[1], h.spark[2]))
+		burst.spark:Emit(small and 3 or random(h.spark[1], h.spark[2]))
 	end
-	if not small then
-		local d = h.dust
-		burst.dust.Lifetime = NumberRange.new(d[2] * 0.8, d[2])
-		burst.dust.Size = seq(0, d[1] * 0.15, 0.10, d[1] * 0.5, 0.35, d[1] * 0.8, 1, d[1])
-		burst.dust.Transparency = seq(0, 1 - d[3] * 0.8, 0.12, 1 - d[3], 1, 1)
-		burst.dust.Color = ColorSequence.new(tint:Lerp(Color3.fromRGB(205, 200, 190), 0.45))
-		burst.dust:Emit(1)
+	if h.glow and not small then
+		burst.glow.Size = NumberSequence.new(h.glow * (0.7 + 0.6 * random()))
+		burst.glow:Emit(1)
 	end
+	local e = burst.dust
+	local z = d[1] * (0.8 + 0.4 * random()) * (small and 0.6 or 1)
+	e.Lifetime = NumberRange.new(d[2] * 0.7, d[2])
+	e.Speed = NumberRange.new(d[5][1], d[5][2])
+	e.Size = seq(0, z * 0.18, 0.06, z * 0.5, 0.25, z * 0.78, 1, z) -- bursts out, then hangs
+	e.Transparency = seq(0, 1 - d[3], 0.10, 1 - d[3], 0.45, 1 - d[3] * 0.5, 1, 1)
+	e.Color = ColorSequence.new(tint:Lerp(d[6], d[7]))
+	e:Emit(small and 1 or d[4])
 	local q = h.hole
 	if not q or TEX[q[1]] == "rbxassetid://0" and TEX.HoleStone == "rbxassetid://0" then
 		return
@@ -377,7 +377,15 @@ function GunFx.hit(hit, small)
 	o.weld.Enabled, o.weld.Part1 = false, nil
 	o.part.Anchored = true
 	o.part.Size = V3(size, size, 0.02)
-	o.part.CFrame = CFrame.lookAt(pos + n * 0.012, pos + n * 2, up) * CFrame.Angles(0, 0, random() * math.pi * 2)
+	if kind == "wood" and inst:IsA("BasePart") then -- torn along the plank: the longest side of the part that lies in this face
+		local z, c, best = inst.Size, inst.CFrame, 0
+		for _, a in ipairs({ { z.X, c.RightVector }, { z.Y, c.UpVector }, { z.Z, c.LookVector } }) do
+			if a[1] > best and math.abs(a[2]:Dot(n)) < 0.7 then
+				best, up = a[1], a[2]
+			end
+		end
+	end
+	o.part.CFrame = CFrame.lookAt(pos + n * 0.012, pos + n * 2, up) * CFrame.Angles(0, 0, kind == "wood" and (random() - 0.5) * 0.2 or random() * math.pi * 2)
 	o.decal.Texture, o.decal.Transparency = TEX[q[1]] ~= "rbxassetid://0" and TEX[q[1]] or TEX.HoleStone, 0
 	o.decal.Color3 = tint:Lerp(Color3.new(1, 1, 1), q[3])
 	o.part.Parent = holeFolder
@@ -466,7 +474,7 @@ local function step(dt)
 			s.e.Lifetime = NumberRange.new(w[5])
 			s.e.Size = NumberSequence.new(w[3])
 			s.e.Transparency = seq(0, 1, 0.10, 1 - power, 0.6, 1 - power * 0.8, 1, 1)
-			s.at.WorldPosition = s.pos + V3(0, w[3] * 0.44, 0)
+			s.at.WorldPosition = s.pos + V3(0, w[3] * 0.42, 0)
 			s.e:Emit(1)
 		end
 	elseif jet.Enabled then
@@ -501,7 +509,7 @@ local function step(dt)
 					s.e.Transparency = NumberSequence.new(1 - s.power * 0.8 * (1 - (now - s.cut) / 0.08))
 				end
 				s.pos = s.pos:Lerp(g.muzzle.Position, 1 - exp(-dt * 16))
-				s.at.WorldPosition = s.pos + V3(0, s.size * 0.44, 0)
+				s.at.WorldPosition = s.pos + V3(0, s.size * 0.42, 0)
 			end
 		end
 	end

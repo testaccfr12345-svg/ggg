@@ -7,7 +7,17 @@ local process = require("@lune/process")
 local luau = require("@lune/luau")
 local stdio = require("@lune/stdio")
 local R = require("@lune/roblox")
-local CFrame, Vector3, Vector2, Color3 = R.CFrame, R.Vector3, R.Vector2, R.Color3
+local Vector3, Vector2, Color3 = R.Vector3, R.Vector2, R.Color3
+local CFrame = setmetatable({ -- lune's own lookAt looks the wrong way, this one is like Roblox
+	lookAt = function(at, to, up)
+		local look = (to - at).Unit
+		up = up or Vector3.new(0, 1, 0)
+		local right = look:Cross(up)
+		if right.Magnitude < 1e-4 then up = Vector3.new(1, 0, 0) right = look:Cross(up) end
+		right = right.Unit
+		return R.CFrame.fromMatrix(at, right, right:Cross(look), -look)
+	end,
+}, { __index = R.CFrame })
 local realClock = os.clock
 local T_START = realClock()
 
@@ -420,6 +430,10 @@ function M:FireServer(...)
 end
 local GROUND
 function M:Raycast(o, d)
+	if SC.wall and d.Z < 0 and o.Z > -SC.wall and o.Z + d.Z < -SC.wall then
+		GROUND = GROUND or { Name = "Wall", Anchored = true, Size = Vector3.new(4, 12, 1), CFrame = CFrame.new(0, 0, -SC.wall), Color = Color3.fromRGB(table.unpack(SC.wallColor or { 150, 146, 138 })), IsA = function(_, c) return c == "BasePart" end, FindFirstAncestorOfClass = function() return nil end, IsDescendantOf = function() return false end }
+		return { Instance = GROUND, Position = o + d * ((-SC.wall - o.Z) / d.Z), Normal = Vector3.new(0, 0, 1), Material = R.Enum.Material[SC.material or "Concrete"], Distance = SC.wall }
+	end
 	if not SC.ground or d.Y >= 0 then return nil end
 	local t = (SC.floorY or 0) - o.Y
 	if t > 0 or t < d.Y then return nil end

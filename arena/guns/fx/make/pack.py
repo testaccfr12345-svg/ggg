@@ -15,15 +15,16 @@ def flash_sheet(px=256):
         g=g/np.percentile(g,99.6)*(0.62 if weak else 1.0); g=g+(0.0 if weak else 0.85)*np.exp(-(r/0.16)**2); g=np.clip(g,0,1)**0.80; g*=np.clip((1-r)/0.18,0,1); g=np.clip(zoom(g,px/g.shape[0],order=3),0,1)[:px,:px]
         R=[(0,0,0),(1.0,.36,.16),(1.0,.60,.30),(1.0,.80,.56),(1.0,.95,.84)]; K=[0,.18,.42,.70,1]; col=np.stack([np.interp(g,K,[q[c] for q in R]) for c in range(3)],-1); al=np.clip(g*1.15,0,1); y,x=i//4*px,i%4*px; S[y:y+px,x:x+px,:3]=np.clip(col,0,1)*255; S[y:y+px,x:x+px,3]=al*255
     Image.fromarray(S,'RGBA').save('GunFlash.png')
-def book(src,dst,px=128,gain=1.0,crop=0):
+def book(src,dst,px=128,gain=1.0,crop=0,box=None):
     d=np.load(src); L,A=d['l'].astype(np.float32),d['a'].astype(np.float32); A=1-(1-np.clip(A,0,.98))**gain
+    if box: h0,w0=L.shape[1:]; y0,y1,x0,x1=[int(v*u) for v,u in zip(box,(h0,h0,w0,w0))]; L,A=L[:,y0:y1,x0:x1],A[:,y0:y1,x0:x1]
     if crop: q=int(L.shape[1]*crop); L,A=L[:,q-7:-q-7,q:-q],A[:,q-7:-q-7,q:-q]
     S=np.zeros((px*8,px*8,4),np.uint8); n=A.shape[1]; e=np.minimum(np.arange(n),np.arange(n)[::-1])/(n*0.07); E=np.clip(np.minimum.outer(e,e),0,1); E[-int(n*.07):]=np.clip(e,0,1)[None] if 'wisp' in src else E[-int(n*.07):]
     for i in range(64):
         im=Image.fromarray(np.dstack([(np.clip(L[i],0,1)*255).astype(np.uint8)]*3+[(np.clip(A[i]*E,0,1)*255).astype(np.uint8)]),'RGBA').resize((px,px),Image.LANCZOS); S[i//8*px:(i//8+1)*px,i%8*px:(i%8+1)*px]=np.array(im)
     Image.fromarray(S,'RGBA').save(dst)
 if __name__=='__main__':
-    flash_sheet(); book('puff3_4.npz','GunPuff.png',gain=1.9,crop=0.15); book('wisp3_6.npz','GunWisp.png',gain=1.7)
+    flash_sheet(); book('puff3_4.npz','GunPuff.png',gain=1.9,crop=0.15); book('wisp3_6.npz','GunWisp.png',gain=5.0,box=(.41,.99,.21,.79))
     f=Image.open('GunFlash.png'); o=Image.new('RGB',(1600,404),(12,14,18)); B=np.array(o).astype(np.float32)
     for i in range(8):
         k=[0,1,2,3,4,6,9,14][i]; t=np.array(f.crop((k%4*256,k//4*256,k%4*256+256,k//4*256+256)).resize((200,200),Image.LANCZOS)).astype(np.float32); B[0:200,i*200:i*200+200]+=t[...,:3]*t[...,3:]/255
