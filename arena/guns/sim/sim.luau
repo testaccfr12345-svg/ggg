@@ -430,14 +430,19 @@ function M:FireServer(...)
 end
 local GROUND
 function M:Raycast(o, d)
+	if SC.room then -- { walls (studs), roof (studs or 0), open sides (number of the 8 directions without a wall) }
+		local u = d.Unit
+		local k = u.Y > 0.9 and SC.room[2] or u.Y > -0.5 and math.floor((math.atan2(u.X, -u.Z) / (math.pi / 4)) % 8 + 0.5) % 8 >= (SC.room[3] or 0) and SC.room[1] or 0
+		if k > 0 and k < d.Magnitude then return { Instance = { Name = "Room", Transparency = 0, Anchored = true, Color = Color3.fromRGB(120, 120, 120), IsA = function(_, c) return c == "BasePart" end, FindFirstAncestorOfClass = function() return nil end }, Position = o + u * k, Normal = -u, Material = R.Enum.Material.Concrete, Distance = k } end
+	end
 	if SC.wall and d.Z < 0 and o.Z > -SC.wall and o.Z + d.Z < -SC.wall then
-		GROUND = GROUND or { Name = "Wall", Anchored = true, Size = Vector3.new(4, 12, 1), CFrame = CFrame.new(0, 0, -SC.wall), Color = Color3.fromRGB(table.unpack(SC.wallColor or { 150, 146, 138 })), IsA = function(_, c) return c == "BasePart" end, FindFirstAncestorOfClass = function() return nil end, IsDescendantOf = function() return false end }
+		GROUND = GROUND or { Name = "Wall", Transparency = 0, Anchored = true, Size = Vector3.new(4, 12, 1), CFrame = CFrame.new(0, 0, -SC.wall), Color = Color3.fromRGB(table.unpack(SC.wallColor or { 150, 146, 138 })), IsA = function(_, c) return c == "BasePart" end, FindFirstAncestorOfClass = function() return nil end, IsDescendantOf = function() return false end }
 		return { Instance = GROUND, Position = o + d * ((-SC.wall - o.Z) / d.Z), Normal = Vector3.new(0, 0, 1), Material = R.Enum.Material[SC.material or "Concrete"], Distance = SC.wall }
 	end
 	if not SC.ground or d.Y >= 0 then return nil end
 	local t = (SC.floorY or 0) - o.Y
 	if t > 0 or t < d.Y then return nil end
-	GROUND = GROUND or { Name = "Floor", Anchored = true, Color = Color3.fromRGB(110, 108, 104), IsA = function(_, c) return c == "BasePart" end, FindFirstAncestorOfClass = function() return nil end, IsDescendantOf = function() return false end }
+	GROUND = GROUND or { Name = "Floor", Transparency = 0, Anchored = true, Color = Color3.fromRGB(110, 108, 104), IsA = function(_, c) return c == "BasePart" end, FindFirstAncestorOfClass = function() return nil end, IsDescendantOf = function() return false end }
 	return { Instance = GROUND, Position = o + d * (t / d.Y), Normal = Vector3.new(0, 1, 0), Material = R.Enum.Material[SC.material or "Concrete"], Distance = t }
 end
 function M:Spherecast() return nil end
@@ -591,7 +596,7 @@ local pgui = newInst("PlayerGui", "PlayerGui")
 pgui.Parent = player
 local hud = newInst("ScreenGui", "HitHUD")
 hud.Parent = pgui
-for _, n in { "FireDown", "FireUp", "ReloadPressed" } do newInst("BindableEvent", n).Parent = hud end
+for _, n in { "FireDown", "FireUp", "ReloadPressed", "InspectPressed" } do newInst("BindableEvent", n).Parent = hud end
 local char = newInst("Model", "Char")
 local hrp = newInst("Part", "HumanoidRootPart")
 hrp.Size = Vector3.new(2, 2, 1)
@@ -770,6 +775,7 @@ function handlers.fire_down() hud.FireDown:Fire() end
 function handlers.fire_up() hud.FireUp:Fire() end
 function handlers.tap() hud.FireDown:Fire() taskx.delay(0.05, function() hud.FireUp:Fire() end) end
 function handlers.reload() hud.ReloadPressed:Fire() end
+function handlers.inspect() hud.InspectPressed:Fire() end
 function handlers.move(x, z, spd) wish = Vector3.new(x or 0, 0, z or 0) if spd then speed = spd end end
 function handlers.speed(s) speed = s hum.WalkSpeed = s end
 function handlers.sprint(on) player:SetAttribute("Sprint", on) speed = on and 20 or 12 hum.WalkSpeed = speed end
