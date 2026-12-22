@@ -44,7 +44,7 @@ local muzzle = handle:WaitForChild("Muzzle")
 local motors = { Gun = root:WaitForChild("Gun"), Mag = handle:WaitForChild("Mag"), LeftArm = handle:WaitForChild("LeftArm"), RightArm = handle:WaitForChild("RightArm") }
 root.Anchored = true
 
-local fx = Fx.new("AKM", muzzle, handle:WaitForChild("MuzzleTip"))
+local fx = Fx.new("AKM", muzzle)
 local PORT = CFrame.new(0.043, 0.258, -0.462) -- the real ejection port on this model (gun space)
 
 local sounds = {}

@@ -404,6 +404,7 @@ function M:Play()
 end
 function M:Stop() rawget(self, "_p").IsPlaying = false end
 function M:Pause() end
+local FXR = {}
 local FXE, FXN, FXS = {}, 0, {} -- particles for the picture tool: every Emit with all settings, live emitters per frame
 local function kp(q, f) local o = {} for _, k in q.Keypoints do table.insert(o, f and { k.Time, k.Value.R, k.Value.G, k.Value.B } or { k.Time, k.Value }) end return o end
 function M:Emit(n)
@@ -430,6 +431,7 @@ function M:FireServer(...)
 end
 local GROUND
 function M:Raycast(o, d)
+	if SC.rays and d.Magnitude > 100 then log("ray", { o.X, o.Y, o.Z }, { d.X, d.Y, d.Z }) end
 	if SC.room then -- { walls (studs), roof (studs or 0), open sides (number of the 8 directions without a wall) }
 		local u = d.Unit
 		local k = u.Y > 0.9 and SC.room[2] or u.Y > -0.5 and math.floor((math.atan2(u.X, -u.Z) / (math.pi / 4)) % 8 + 0.5) % 8 >= (SC.room[3] or 0) and SC.room[1] or 0
@@ -583,6 +585,7 @@ end
 local mods = SC.modules or {}
 local base = { GunConfig = GUNS .. "/GunConfig.lua", R870_AnimData = GUNS .. "/R870_AnimData.lua" }
 for k, v in base do if mods[k] == nil then mods[k] = v end end
+if mods.GunFx and mods.Crosshair == nil then mods.Crosshair = "/home/user/ggg/arena/player/Crosshair.lua" end
 for k, v in mods do if fs.isFile(v) then addModule(k, v) end end
 
 -- ===== player =====
@@ -734,6 +737,13 @@ local function record(dt)
 	local f = { t = r5(now - T0), dt = r5(dt), cam = comps(cam), parts = list, hid = hidden, v = { r5(vel.X), r5(vy), r5(vel.Z) } }
 	if SC.fx then
 		f.fx = {}
+		for _, x in M.GetDescendants(camera) do
+			if x.ClassName == "ParticleEmitter" and (x.Rate or 0) > 0 then
+				local acc = (FXR[x] or 0) + x.Rate * dt
+				while acc >= 1 do acc -= 1 x:Emit(1) end
+				FXR[x] = acc
+			end
+		end
 		for id = 1, FXN do
 			local u = FXE["until" .. id]
 			if u and u[2] >= now - 0.05 then local c = u[1].Parent.WorldCFrame or worldCF(u[1].Parent) table.insert(f.fx, { id = id, cf = { c:GetComponents() }, size = kp(u[1].Size), tr = u[1].Transparency and kp(u[1].Transparency) or { { 0, 0 }, { 1, 0 } } }) end

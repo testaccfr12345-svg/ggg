@@ -48,7 +48,7 @@ local loadAtt = handle:WaitForChild("LoadPort")
 local motors = { Gun = root:WaitForChild("Gun"), Pump = handle:WaitForChild("Pump"), LeftArm = handle:WaitForChild("LeftArm"), RightArm = handle:WaitForChild("RightArm") }
 root.Anchored = true
 
-local fx = Fx.new("R870", muzzle, handle:WaitForChild("MuzzleTip"))
+local fx = Fx.new("R870", muzzle)
 local PORT = CFrame.new(0.057, 0.260, -0.522) -- the real ejection port on this model (gun space)
 
 local function newSound(id, vol)
