@@ -554,7 +554,7 @@ local function armTo(handG, W)
 end
 
 local GRIP_V = TUNE.grip -- the body turns the gun around the hand on the grip (view space)
-local wall = Motion.wall({ pivot = GRIP_V, front = V3(0.38, -0.23, -1.66), pos = V3(0.05, -0.16, 0.60), rot = deg(46, 10, -10), level = V3(0.02, -0.08, 0.85) })
+local wall = Motion.wall({ pivot = GRIP_V, front = V3(0.38, -0.23, -1.66), pos = V3(0.05, -0.16, 0.60), rot = deg(46, 10, -10), level = V3(0.02, -0.08, 0.85), workPos = V3(0.02, 0.02, 0.48), workRot = deg(34, 34, -8) })
 local L_REST_V = holdU() * GC0 * armTo(PARK, holdU()) -- left arm waiting below the picture (view space)
 local L_LEN = ARM_HALF - 0.07
 local L_PARK_V = CFrame.new(L_REST_V * V3(0, L_LEN, 0)) -- and where its hand is then
@@ -721,7 +721,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	local dp, dr = draw:step(now, dt)
 	local W = holdU() * CFrame.new(gunP.p) * GC0 * Motion.euler(gunR.p * math.rad(1)) * GC0_INV
 	local ref = W * GC0
-	local away, near, wp, wr = wall:step(dt, cam, ch, now - S.lastShot < 0.45)
+	local away, near, wp, wr = wall:step(dt, cam, ch, now - S.lastShot < 0.45, S.reloading)
 	S.near = near
 	local base = Motion.around(GRIP_V, dp, dr) * away * ref
 	local kp, kr = kick:step(dt)

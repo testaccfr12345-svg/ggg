@@ -626,7 +626,7 @@ local function stepRate(v)
 	return st * math.pi
 end
 local HAND_V = HIP * R_HAND -- right hand at the hold (view space): the point the body turns the gun around
-local wall = Motion.wall({ pivot = HAND_V, front = V3(0.50, -0.36, -2.11), pos = V3(0.02, -0.20, 1.04), rot = deg(62, 7, -9), level = V3(0.02, -0.08, 1.22) })
+local wall = Motion.wall({ pivot = HAND_V, front = V3(0.50, -0.36, -2.11), pos = V3(0.02, -0.20, 1.04), rot = deg(62, 7, -9), level = V3(0.02, -0.08, 1.22), workPos = V3(0.02, 0.02, 0.66), workRot = deg(44, 30, -6) })
 local KICK_AT = V3(0, 0, 0.08)
 local L_REST = HIP * L_ARM
 local L_ELBOW = L_REST * V3(0, -L_HALF * 1.3, 0)
@@ -734,7 +734,7 @@ RunService:BindToRenderStep("DeagleView", Enum.RenderPriority.Camera.Value + 1, 
 	local up = grip:step(real)
 	local lp, lr = life:step(dt, camera.CFrame, root, hum, (1 - math.clamp(left, 0, 1)) * math.clamp(up, 0, 1), quiet)
 	local dp, dr = draw:step(now, real)
-	local away, near, wp, wr = wall:step(dt, cam, ch, now - S.last < 0.45)
+	local away, near, wp, wr = wall:step(dt, cam, ch, now - S.last < 0.45, S.reloading or S.anim ~= nil)
 	S.near = near
 	local base = Motion.around(HAND_V, dp, dr) * away * ref
 	local held = ref:Inverse() * (armRef * V3(0, R_HALF, 0)) -- where the right hand sits on the gun right now

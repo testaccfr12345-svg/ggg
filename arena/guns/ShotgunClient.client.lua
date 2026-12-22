@@ -180,7 +180,7 @@ local elbow = Motion.glide(0) -- left elbow: 0 = pumping, 1 = loading
 local wrist = Motion.num() -- twist of the left forearm
 local handover = Motion.blend(3.6)
 local head = Motion.head() -- the camera leans with the work and feels the knocks
-local wall = Motion.wall({ pivot = PIVOT, front = V3(0.29, -0.28, -2.10), pos = V3(0.12, -0.50, 0.72), rot = deg(56, 14, -22), level = V3(0.02, -0.12, 0.98) })
+local wall = Motion.wall({ pivot = PIVOT, front = V3(0.29, -0.28, -2.10), pos = V3(0.12, -0.50, 0.72), rot = deg(56, 14, -22), level = V3(0.02, -0.12, 0.98), workPos = V3(0.08, -0.08, 0.38), workRot = deg(21, 44, -10) })
 local function wob(a) -- small random part, so no two are the same
 	return (math.random() - 0.5) * 2 * a
 end
@@ -603,7 +603,7 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	local L = TUNE.rot
 	local ref = Motion.around(PIVOT, TUNE.hpos, deg(TUNE.hrot.X, TUNE.hrot.Y, TUNE.hrot.Z)) * CFrame.new(TUNE.move * loadP.p + P + pressP.p) * GUN_REST
 		* LOAD_PIV * CFrame.Angles(math.rad(L.X * loadR.p), math.rad(L.Y * loadR.p), math.rad(L.Z * loadZ.p)) * Motion.euler((R + pressR.p) * math.rad(1)) * LOAD_PIV:Inverse()
-	local away, near = wall:step(dt, cam, ch, now - S.lastShot < 0.45)
+	local away, near = wall:step(dt, cam, ch, now - S.lastShot < 0.45, S.reloading)
 	S.near = near
 	local base = Motion.around(PIVOT, dp, dr) * away * ref
 	local kp, kr = kick:step(dt)

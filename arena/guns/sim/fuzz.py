@@ -25,6 +25,7 @@ def make(seed):
         if k<0.4: ev2.append([t,'move',r.choice([-1,0,1]),r.choice([-1,0,1])])
         elif k<0.7: ev2.append([t,'look',r.uniform(-90,90),r.uniform(-20,20),r.choice([0.1,0.3])])
         else: ev2.append([t,'jump'])
+        if os.environ.get('WALL') and r.random()<.4: ev2.append([t+.01,'wall',round(r.uniform(.5,3.5),2),round(r.uniform(.05,.5),2)])
         t+=r.uniform(0.3,1.2)
     ev2.append([dur-1.5,'move',0,0]); ev2.append([dur-1.45,'fire_up'])
     H=[[r.uniform(0.5,dur-2),r.choice([0.1,0.1,0.3])] for _ in range(r.randint(0,3))]

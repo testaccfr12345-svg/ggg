@@ -438,8 +438,8 @@ function M:Raycast(o, d)
 		if k > 0 and k < d.Magnitude then return { Instance = { Name = "Room", Transparency = 0, Anchored = true, Color = Color3.fromRGB(120, 120, 120), IsA = function(_, c) return c == "BasePart" end, FindFirstAncestorOfClass = function() return nil end }, Position = o + u * k, Normal = -u, Material = R.Enum.Material.Concrete, Distance = k } end
 	end
 	if SC.wall and d.Z < 0 and o.Z > -SC.wall and o.Z + d.Z < -SC.wall then
-		GROUND = GROUND or { Name = "Wall", Transparency = 0, Anchored = true, Size = Vector3.new(4, 12, 1), CFrame = CFrame.new(0, 0, -SC.wall), Color = Color3.fromRGB(table.unpack(SC.wallColor or { 150, 146, 138 })), IsA = function(_, c) return c == "BasePart" end, FindFirstAncestorOfClass = function() return nil end, IsDescendantOf = function() return false end }
-		return { Instance = GROUND, Position = o + d * ((-SC.wall - o.Z) / d.Z), Normal = Vector3.new(0, 0, 1), Material = R.Enum.Material[SC.material or "Concrete"], Distance = SC.wall }
+		GROUND = GROUND or { Name = "Wall", Transparency = 0, Anchored = true, CanCollide = true, Size = Vector3.new(4, 12, 1), CFrame = CFrame.new(0, 0, -SC.wall), Color = Color3.fromRGB(table.unpack(SC.wallColor or { 150, 146, 138 })), IsA = function(_, c) return c == "BasePart" end, FindFirstAncestorOfClass = function() return nil end, IsDescendantOf = function() return false end }
+		return { Instance = GROUND, Position = o + d * ((-SC.wall - o.Z) / d.Z), Normal = Vector3.new(0, 0, 1), Material = R.Enum.Material[SC.material or "Concrete"], Distance = d.Magnitude * ((-SC.wall - o.Z) / d.Z) }
 	end
 	if not SC.ground or d.Y >= 0 then return nil end
 	local t = (SC.floorY or 0) - o.Y
@@ -755,8 +755,10 @@ local function record(dt)
 	end
 	if SC.probe then
 		local ok, r = pcall(SC._probe, G)
-		if ok then f.probe = r end
+		if ok then f.probe = r elseif not SC.PROBE_ERR then SC.PROBE_ERR = true print('PROBE ' .. tostring(r)) end
 	end
+	if SC.wallMove then local m = SC.wallMove local u = math.clamp((now - m[3]) / m[4], 0, 1) SC.wall = m[1] + (m[2] - m[1]) * u end
+	f.wall = SC.wall
 	table.insert(frames, f)
 end
 if SC.probe then
@@ -795,6 +797,7 @@ function handlers.look(yawDeg, pitchDeg, dur) table.insert(lookTweens, { t0 = no
 function handlers.lookrate(y, p) yawRate, pitchRate = math.rad(y), math.rad(p or 0) end
 function handlers.attr(k, v) player:SetAttribute(k, v) end
 function handlers.die() hum.Health = 0 end
+function handlers.wall(to, dur) SC.wallMove = { SC.wall or 30, to, now, dur or 0.001 } SC.wall = SC.wall or 30 end -- a wall in front of the player glides to this distance
 function handlers.respawn()
 	hum.Health = 100
 	player.CharacterAdded:Fire(char)

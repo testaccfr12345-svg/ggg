@@ -75,6 +75,13 @@ def render(d,fr,W=640,H=296,ss=2,bg=True,only=None):
         base=np.array(st['col'],np.float32)*255
         lift=18 if max(st['col'])<0.35 else 0
         TT.append(v.reshape(-1,9)); CC.append(np.clip(base[None]*k[:,None]+lift*k[:,None],0,255))
+    if fr.get('wall') and fr['wall']<20: # a brick wall in front of the player
+        z=-fr['wall']; q=[];qc=[]
+        for i in range(-12,12):
+            for j in range(-6,10):
+                x0,y0=i*1.0+(.5 if j%2 else 0),j*.5; e=.03; c0=(142,116,98) if (i*7+j*3)%5 else (128,104,90)
+                for (a0,b0,a1,b1,cc,dz) in ((x0,y0,x0+1,y0+.5,(96,92,88),0),(x0+e,y0+e,x0+1-e,y0+.5-e,c0,.004)): q+=[[a0,b0,z+dz,a1,b0,z+dz,a1,b1,z+dz],[a0,b0,z+dz,a1,b1,z+dz,a0,b1,z+dz]]; qc+=[cc,cc]
+        q=(np.array(q,np.float32).reshape(-1,3)-np.array([pc[0],1.5,pc[2]],np.float32))@Rc; TT.append(q.reshape(-1,9)); CC.append(np.array(qc,np.float32))
     if TT:
         T=np.ascontiguousarray(np.concatenate(TT),np.float32); C=np.ascontiguousarray(np.concatenate(CC),np.float32)
         L.raster(len(T),T,C,zb,img,w,h,f)

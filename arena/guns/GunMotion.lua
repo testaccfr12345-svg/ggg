@@ -521,26 +521,25 @@ end
 
 -- ===== a wall right in front of the gun =====
 -- Only the gun gives way, never the player: it comes back to the body and turns out of the way, just as far as it has to, so the muzzle
--- always stops a little in front of the wall. While shooting it is level (only pulled back), a moment later it goes up again.
--- cfg: pivot = point the gun turns around, front = its foremost point (both view space), pos / rot = where it is when there is no room at all, level = same while shooting
+-- always stops a little in front of the wall. While shooting it is level (only pulled back), while reloading it lies across the body.
+-- cfg: pivot = point the gun turns around, front = its foremost point (both view space), pos / rot = where it is when there is no room at all,
+-- level = the place while shooting, workPos / workRot = the place while reloading
 local Wall = {}
 Wall.__index = Wall
 local AIR, STEPS = 0.14, 24 -- studs between muzzle and wall
-local function giveWay(cfg, k, fire)
-	local p, r = cfg.pos:Lerp(cfg.level, fire) * k, cfg.rot * ((1 - fire * 0.85) * k * (0.45 + 0.55 * k)) -- first back, then more and more turning
-	return GunMotion.around(cfg.pivot, p, r), p, r
-end
 function GunMotion.wall(cfg)
-	local w = setmetatable({ cfg = cfg, k = { p = 0, v = 0 }, fire = { p = 0, v = 0 }, need = {}, rays = RaycastParams.new() }, Wall)
+	local w = setmetatable({ cfg = cfg, k = { p = 0, v = 0 }, fire = { p = 0, v = 0 }, work = { p = 0, v = 0 }, rays = RaycastParams.new() }, Wall)
 	w.rays.FilterType = Enum.RaycastFilterType.Exclude
 	w.rays.IgnoreWater = true
-	for f = 0, 1 do -- how much room it needs on every step of the way
-		w.need[f] = {}
-		for i = 0, STEPS do
-			w.need[f][i] = -(giveWay(cfg, i / STEPS, f) * cfg.front).Z + AIR
-		end
-	end
 	return w
+end
+function Wall:at(k) -- 0 = at the hold, 1 = as far out of the way as it goes
+	local c, f = self.cfg, clamp(self.fire.p, 0, 1)
+	local w = clamp(self.work.p, 0, 1) * (1 - f)
+	local rest = 1 - f - w
+	local turn = k * (0.45 + 0.55 * k) -- first back, then more and more turning
+	local p, r = (c.pos * rest + c.level * f + c.workPos * w) * k, (c.rot * (rest + f * 0.15) + c.workRot * w) * turn
+	return GunMotion.around(c.pivot, p, r), p, r
 end
 local function blocks(hit) -- things a gun bumps into. Not people, not invisible borders, not small loose stuff
 	local i = hit.Instance
@@ -553,44 +552,45 @@ local function blocks(hit) -- things a gun bumps into. Not people, not invisible
 	local m = i:FindFirstAncestorOfClass("Model")
 	return not (m and m:FindFirstChildOfClass("Humanoid"))
 end
--- every frame. cam = the view, character = the player's own, firing = shot a moment ago
+-- every frame. cam = the view, character = the player's own, firing = shot a moment ago, busy = reloading
 -- returns the CFrame to put in front of the gun, how far it gave way (0..1), and the same way as move + turn around the pivot (for the arms)
-function Wall:step(dt, cam, character, firing)
-	local full = self.need[0][0]
+function Wall:step(dt, cam, character, firing, busy)
+	local front = self.cfg.front
+	local full = AIR - front.Z
 	self.rays.FilterDescendantsInstances = { workspace.CurrentCamera, character }
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	local lead = root and math.max(0, root.AssemblyLinearVelocity:Dot(cam.LookVector)) * 0.07 or 0 -- running at a wall: start earlier
-	full += lead
 	local free = math.huge
 	for i = 1, 2 do -- from the eye, and from where the barrel is
-		local from = i == 1 and cam.Position or cam * V3(self.cfg.front.X, self.cfg.front.Y * 0.6, 0)
-		local hit = workspace:Raycast(from, cam.LookVector * full, self.rays)
+		local from = i == 1 and cam.Position or cam * V3(front.X, front.Y * 0.6, 0)
+		local hit = workspace:Raycast(from, cam.LookVector * (full + lead), self.rays)
 		if hit and hit.Distance < free and blocks(hit) then
 			free = hit.Distance
 		end
 	end
 	free -= lead
 	spring(self.fire, firing and 1 or 0, firing and 7 or 2.2, 1, dt)
-	local f = clamp(self.fire.p, 0, 1)
+	spring(self.work, busy and 1 or 0, 2.4, 1, dt)
 	local goal = 0
-	if free < full - lead then
+	if free < full then -- the smallest step that leaves enough room
 		goal = 1
+		local last = full
 		for i = 1, STEPS do
-			local need = self.need[0][i] + (self.need[1][i] - self.need[0][i]) * f
+			local need = AIR - (self:at(i / STEPS) * front).Z
 			if need <= free then
-				local last = self.need[0][i - 1] + (self.need[1][i - 1] - self.need[0][i - 1]) * f
 				goal = (i - clamp((free - need) / math.max(last - need, 1e-4), 0, 1)) / STEPS
 				break
 			end
+			last = need
 		end
 	end
 	spring(self.k, goal, goal > self.k.p and 5.2 or 3.0, 1, dt) -- out of the way quickly, back without a jump
 	local k = clamp(self.k.p, 0, 1)
-	local cf, p, r = giveWay(self.cfg, k, f)
+	local cf, p, r = self:at(k)
 	return cf, k, p, r
 end
 function Wall:reset()
-	self.k.p, self.k.v, self.fire.p, self.fire.v = 0, 0, 0, 0
+	self.k.p, self.k.v, self.fire.p, self.fire.v, self.work.p, self.work.v = 0, 0, 0, 0, 0, 0
 end
 
 -- ===== loose magazines =====

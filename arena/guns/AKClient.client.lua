@@ -290,7 +290,7 @@ local life = Motion.life({ seed = 3 })
 local kick = Motion.kick({ posHz = 5.2, posZ = 0.75, rotHz = 5.6, rotZ = 0.30, armHz = 2.7, armZ = 0.68 }) -- the push lands after 2 frames, the muzzle is up after 4, both sink back at their own pace
 local knock = Motion.kick({ posHz = 6.0, posZ = 0.42, rotHz = 5.4, rotZ = 0.42 })
 local head = Motion.head() -- the camera leans with the work and feels the knocks
-local wall = Motion.wall({ pivot = PIVOT, front = V3(0.24, -0.37, -2.23), pos = V3(0.12, -0.50, 0.72), rot = deg(56, 14, -22), level = V3(0.02, -0.12, 1.05) })
+local wall = Motion.wall({ pivot = PIVOT, front = V3(0.24, -0.37, -2.23), pos = V3(0.12, -0.50, 0.72), rot = deg(56, 14, -22), level = V3(0.02, -0.12, 1.05), workPos = V3(0.08, -0.08, 0.38), workRot = deg(21, 44, -10) })
 local gunP, gunR, elbowP = Motion.vec(), Motion.vec(), Motion.vec()
 local clip = Motion.clip() -- first draw
 local handover, magover = Motion.blend(3.6), Motion.blend(4.5)
@@ -683,7 +683,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	local dp, dr = draw:step(now, dt)
 	local ref = Motion.around(PIVOT, TUNE.hpos, deg(TUNE.hrot.X, TUNE.hrot.Y, TUNE.hrot.Z)) * TILT * CFrame.new(gunP.p) * HOLD * GC0 * Motion.euler(gunR.p * math.rad(1))
 	TUNE.gunRot = ref.Rotation -- TEMP tuner: lets it edit reload keys in screen axes
-	local away, near = wall:step(dt, cam, ch, now - S.lastShot < 0.45)
+	local away, near = wall:step(dt, cam, ch, now - S.lastShot < 0.45, S.reloading)
 	S.near = near
 	local base = Motion.around(PIVOT, dp, dr) * away * ref
 	local kp, kr = kick:step(dt)
