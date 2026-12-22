@@ -539,3 +539,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 The Hit: knife textured, pictures sent, uploading.
 - 2026-12-22 The Hit: tactical knife uploaded and wired into the takedown install, cut still hidden.
 - 2026-12-22 The Horizon: gave the user the 9 genetics sound ids.
+- 2026-12-22 The Horizon: genetics sound files wanted, originals are gone, key may not download; asked the user how to go on.
