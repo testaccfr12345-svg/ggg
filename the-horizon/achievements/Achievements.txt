@@ -1,0 +1,229 @@
+local CFG = {
+	Star = "rbxassetid://133040329827392",
+	MaxStars = 4,
+	List = {
+		{ Key = "Crab", Name = "Crab hunter", Text = "Catch 25 crabs", Stars = 2, Image = "rbxassetid://117580687518212", Photo = true },
+		{ Key = "Planks", Name = "Woodworker", Text = "Get your first planks", Stars = 1, Image = "rbxassetid://78387750873126" },
+		{ Key = "Stone", Name = "Rock solid", Text = "Collect 100 stone", Stars = 3, Image = "rbxassetid://127351259030040" },
+		{ Key = "Fiber", Name = "Fiber collector", Text = "Collect 50 fiber", Stars = 2, Image = "rbxassetid://85899584797851" },
+		{ Key = "Rope", Name = "Tied up", Text = "Craft a rope", Stars = 1, Image = "rbxassetid://94728420315409" },
+		{ Key = "Leaves", Name = "Leaf picker", Text = "Collect 50 leaves", Stars = 1, Image = "rbxassetid://94252892154991" },
+		{ Key = "Scrap", Name = "Scrapper", Text = "Collect 100 scrap", Stars = 3, Image = "rbxassetid://123247338574784" },
+		{ Key = "Hide", Name = "Tough skin", Text = "Collect 200 hide", Stars = 4, Image = "rbxassetid://137106848150031" },
+	},
+	Demo = { "Crab", "Planks", "Stone" },
+	Columns = 4,
+	Circle = 126,
+	Ring = 3.5,
+	StarSize = 31,
+	Left = 31,
+	Top = 36,
+	StepX = 194.67,
+	StepY = 240,
+	Height = 196,
+	Bottom = 48,
+	ShadowTop = 64,
+	ShadowBottom = 80,
+	ShadowDark = 0.96,
+	ShadowEase = 48,
+}
+
+return function(K, env)
+	local C, new, frame, text, round = K.C, K.new, K.frame, K.text, K.round
+	local V2, MID = K.V2, K.MID
+	local ui = env.ui
+	local WHITE = Color3.new(1, 1, 1)
+	local INSIDE = Color3.fromRGB(11, 15, 13)
+	local SHADOW = Color3.fromRGB(7, 10, 9)
+	local SCENE = ColorSequence.new(Color3.fromRGB(139, 94, 92), Color3.fromRGB(70, 47, 37))
+	local HALF = UDim2.fromScale(0.5, 0.5)
+	local have = {}
+	local prev = K.getBuilding()
+
+	K.setBuilding(env.subG)
+	local tabsFrame = frame(env.nav, { Name = "AchievementTabs", Position = UDim2.fromOffset(20, 118.5), Size = UDim2.new(1, -40, 0, 120), Visible = false })
+	K.listLayout(tabsFrame, K.V, 8)
+	local tabs = {
+		All = env.navTab(tabsFrame, 1, "grid", "All"),
+		Unlocked = env.navTab(tabsFrame, 2, "cup", "Unlocked"),
+	}
+
+	local g, page = env.tabGroup(env.subLateG, env.content, nil, nil, "Achievements")
+	local title = env.header(page, "All")
+	local scroll = new("ScrollingFrame", { Parent = page, Name = "Badges", Position = UDim2.fromOffset(0, 54), Size = UDim2.new(1, 0, 0, 502), BackgroundTransparency = 1, ScrollBarThickness = 0, CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y })
+	local function shadow(name, y, height, rotation)
+		local f = frame(page, { Name = name, Position = UDim2.fromOffset(-24, y), Size = UDim2.new(1, 48, 0, height), BackgroundColor3 = SHADOW, BackgroundTransparency = 0, ZIndex = 5, Visible = false })
+		local gradient = Instance.new("UIGradient")
+		gradient.Rotation = rotation
+		gradient.Parent = f
+		local last = -1
+		return f, function(amount)
+			amount = math.floor(math.clamp(amount, 0, 1) * 50 + 0.5) / 50
+			if amount == last then
+				return
+			end
+			last = amount
+			f.Visible = amount > 0
+			gradient.Transparency = NumberSequence.new(1 - CFG.ShadowDark * amount, 1)
+		end
+	end
+	local _, setTop = shadow("ShadowTop", 54, CFG.ShadowTop, 90)
+	local low, setLow = shadow("ShadowBottom", 556 - CFG.ShadowBottom, CFG.ShadowBottom, -90)
+	round(low, 14)
+	local function shadows()
+		local y = scroll.CanvasPosition.Y
+		local rest = scroll.AbsoluteCanvasSize.Y - scroll.AbsoluteWindowSize.Y
+		if rest < 2 then
+			setTop(0)
+			setLow(0)
+			return
+		end
+		setTop(y / CFG.ShadowEase)
+		setLow((rest - y) / CFG.ShadowEase)
+	end
+	scroll:GetPropertyChangedSignal("CanvasPosition"):Connect(shadows)
+	scroll:GetPropertyChangedSignal("AbsoluteCanvasSize"):Connect(shadows)
+	scroll:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(shadows)
+	local empty = text(page, "Nothing unlocked yet", 46, { Name = "Empty", AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 265), Size = UDim2.new(1, 0, 0, 50), TextXAlignment = MID, TextTransparency = 0.4, Visible = false })
+
+	local function disc(parent, name, size, color, transparency)
+		local d = frame(parent, { Name = name, AnchorPoint = V2(0.5, 0.5), Position = HALF, Size = UDim2.fromOffset(size, size), BackgroundColor3 = color, BackgroundTransparency = transparency })
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0.5, 0)
+		corner.Parent = d
+		return d
+	end
+	local function line(parent, str, y, size, transparency)
+		return text(parent, str, size, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, y), Size = UDim2.fromOffset(CFG.StepX - 4, size + 2), TextXAlignment = MID, TextTransparency = transparency })
+	end
+
+	local cells = {}
+	for i, item in ipairs(CFG.List) do
+		local cell = frame(scroll, { Name = item.Key, Size = UDim2.fromOffset(CFG.Circle, CFG.Height) })
+		local on = frame(cell, { Name = "Unlocked", Size = UDim2.fromScale(1, 1), Visible = false })
+		local spot = frame(on, { Name = "Circle", Size = UDim2.fromOffset(CFG.Circle, CFG.Circle) })
+		disc(spot, "Ring", CFG.Circle, C.text, 0)
+		local scene = disc(spot, "Scene", CFG.Circle - CFG.Ring * 2, WHITE, 0)
+		local shade = Instance.new("UIGradient")
+		shade.Color = SCENE
+		shade.Rotation = 90
+		shade.Parent = scene
+		local pic = new("ImageLabel", { Parent = scene, Name = "Picture", Image = item.Image, AnchorPoint = V2(0.5, 0.5), Position = HALF, Size = item.Photo and UDim2.fromScale(1, 1) or UDim2.fromScale(0.78, 0.78), BackgroundTransparency = 1, ScaleType = item.Photo and Enum.ScaleType.Crop or Enum.ScaleType.Fit })
+		if item.Photo then
+			local corner = Instance.new("UICorner")
+			corner.CornerRadius = UDim.new(0.5, 0)
+			corner.Parent = pic
+		end
+		local count = math.clamp(item.Stars or 1, 1, CFG.MaxStars)
+		for n = 1, count do
+			new("ImageLabel", { Parent = spot, Name = "Star" .. n, Image = CFG.Star, AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, (n - (count + 1) / 2) * CFG.StarSize * 0.9, 0, CFG.Circle - 2), Size = UDim2.fromOffset(CFG.StarSize, CFG.StarSize), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = 3 })
+		end
+		line(on, item.Name, 160, 38, 0).Name = "Title"
+		line(on, item.Text, 186.5, 26, 0.25).Name = "Description"
+
+		local off = frame(cell, { Name = "Locked", Size = UDim2.fromScale(1, 1) })
+		local dark = frame(off, { Name = "Circle", Size = UDim2.fromOffset(CFG.Circle, CFG.Circle) })
+		disc(dark, "Ring", CFG.Circle, C.text, 0.76)
+		disc(dark, "Inside", CFG.Circle - CFG.Ring * 2, INSIDE, 0)
+		K.icon(dark, "lock", 44, C.text, { AnchorPoint = V2(0.5, 0.5), Position = HALF, ZIndex = 2 }, 0.45)
+		line(off, "???", 160, 38, 0.5).Name = "Title"
+		cells[i] = { item = item, root = cell, on = on, off = off }
+	end
+	K.setBuilding(prev)
+
+	local cur = "All"
+	local seq = 0
+	local function place()
+		local list = {}
+		local total = 0
+		for _, cell in ipairs(cells) do
+			local own = have[cell.item.Key] == true
+			cell.on.Visible = own
+			cell.off.Visible = not own
+			cell.root.Visible = own or cur == "All"
+			if own then
+				total = total + 1
+				table.insert(list, cell)
+			end
+		end
+		if cur == "All" then
+			for _, cell in ipairs(cells) do
+				if not have[cell.item.Key] then
+					table.insert(list, cell)
+				end
+			end
+		end
+		for i, cell in ipairs(list) do
+			local column = (i - 1) % CFG.Columns
+			local row = math.floor((i - 1) / CFG.Columns)
+			cell.root.Position = UDim2.fromOffset(CFG.Left + column * CFG.StepX, CFG.Top + row * CFG.StepY)
+		end
+		local rows = math.ceil(#list / CFG.Columns)
+		scroll.CanvasSize = UDim2.fromOffset(0, rows > 2 and CFG.Top + (rows - 1) * CFG.StepY + CFG.Height + CFG.Bottom or 0)
+		empty.Visible = #list == 0
+		title.Text = cur
+		return total
+	end
+	local function paint(time)
+		for name, tab in pairs(tabs) do
+			env.paintNavTab(tab, name == cur, time)
+		end
+	end
+	local open = false
+	local function refresh()
+		local total = place()
+		if open then
+			ui.navSub.Text = total .. " of " .. #cells .. " unlocked"
+		end
+	end
+	for name, tab in pairs(tabs) do
+		tab.btn.Activated:Connect(function()
+			if name == cur or not open or env.isBusy() then
+				return
+			end
+			env.sfx("click")
+			cur = name
+			seq = seq + 1
+			local my = seq
+			paint(0)
+			env.tabOut(g)
+			task.wait(env.ANIM.tabOut)
+			if my ~= seq then
+				return
+			end
+			scroll.CanvasPosition = Vector2.zero
+			refresh()
+			env.tabIn(g)
+		end)
+	end
+
+	local function setUnlocked(keys)
+		have = {}
+		for _, key in ipairs(keys) do
+			have[key] = true
+		end
+		refresh()
+	end
+	local event = Instance.new("BindableEvent")
+	event.Name = "SetAchievements"
+	event.Parent = env.gui
+	event.Event:Connect(setUnlocked)
+	setUnlocked(env.demo and CFG.Demo or {})
+	K.showNow(g, false)
+
+	return {
+		group = g,
+		setup = function(screen)
+			seq = seq + 1
+			open = screen == "achievements"
+			tabsFrame.Visible = open
+			env.showTab(g, open)
+			if open then
+				cur = "All"
+				scroll.CanvasPosition = Vector2.zero
+				paint(0)
+				refresh()
+			end
+		end,
+	}
+end
