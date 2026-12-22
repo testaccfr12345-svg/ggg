@@ -467,3 +467,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 - The Hit - Soldier flash must look as good as the player flash (last on the list). Bugs I find: fix without asking.
 - 2026-12-22 - The Hit - Crosshair picked: small plus (no. 8) for all guns, shotgun ring stays, no dark outlines.
 - 2026-12-22 - The Hit - Mag knock, final crosshair and wall pull-back installed and saved. Fixed the glitch he saw (gun jumped close when the mag is knocked out). Going on with the soldier and the sounds.
+- 2026-12-22 - The Hit - AK reload 15% faster (his wish), installed and saved.

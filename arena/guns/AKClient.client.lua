@@ -426,7 +426,7 @@ RELOAD.lengthEmpty = BOLT_AT + BOLT.T
 -- TEMP tuner hooks (GunTuner): live hold + offsets on top of the baked reload. Remove with the GunTuner before release.
 local TUNE = {
 	hpos = Vector3.new(0.000, 0.000, 0.000), hrot = Vector3.new(0.000, 0.000, 0.000), -- whole gun on screen
-	speed = 1,
+	speed = 1.15,
 }
 TUNE.rl, TUNE.bolt = RELOAD, BOLT
 TUNE.start = function()
