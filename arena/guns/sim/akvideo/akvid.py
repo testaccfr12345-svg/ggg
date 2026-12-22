@@ -2,13 +2,14 @@
 import sys,json,subprocess,re,numpy as np
 REV='249dc39'; OUT=sys.argv[1] if len(sys.argv)>1 else 'ak2/AKClient.client.lua'
 HOLD=eval(sys.argv[2]) if len(sys.argv)>2 else (.060,-.400,-.700)
-SLIP=eval(sys.argv[3]) if len(sys.argv)>3 else (-.10,.225,.10)
+SLIP=eval(sys.argv[3]) if len(sys.argv)>3 else (-.10,.17,.075)
 ELB=eval(sys.argv[4]) if len(sys.argv)>4 else (.55,-.05,.45)
 s=subprocess.run(['git','-C','/home/user/ggg','show',REV+':arena/guns/AKClient.client.lua'],capture_output=True,text=True).stdout
 def r(a,b,n=1):
     global s
     assert s.count(a)==n,(s.count(a),a[:130]); s=s.replace(a,b)
-K=json.load(open('keys.json')); D=np.load('facts.npz'); G=D['G']
+KEYS=sys.argv[5] if len(sys.argv)>5 else 'keys.json'
+K=json.load(open(KEYS)); D=np.load('facts.npz'); G=D['G']
 f=lambda x,n=3:('%.*f'%(n,x)).replace('-0.'+'0'*n,'0.'+'0'*n); v3=lambda v,n=3:'V3(%s, %s, %s)'%tuple(f(x,n) for x in v)
 def keys(L,n=3,per=7,ind='\t\t'):
     o=[]
@@ -23,7 +24,7 @@ import keygen as KG
 def gunR(tau): m=KG.tomine(gv(max(tau,.2)))[0]; return m[:3,:3]
 for tau,dy in((.200,-.36),(.222,-.17),(.244,-.085),(.267,-.045)): low.append((tau*SP,(p0+gunR(tau).T@np.array([0,dy,0])).tolist(),v0))
 mag=low+mag
-DX=lambda u:float(np.interp(u,[0,.5,.517,.533,.55,.567,.583],[.125,.125,.105,.075,.04,.018,0])) # before the kick it sits further right: its bottom stays inside the hand
+DX=lambda u:float(np.interp(u,[0,.5,.517,.533,.55,.567,.583],[.185,.185,.155,.11,.06,.025,0])) # before the kick it sits further right: its bottom stays inside the hand
 mag=[(t,(np.array(p)+gunR(t/SP).T@np.array([DX(t/SP),0,0])).tolist(),v) for t,p,v in mag]
 hk=lambda t:'hooked(%g)'%t
 SLAM=[(1.0,24,'hit'),(1.067,25),(1.133,35),(1.20,43),(1.29,42,'rest'),(1.317,38),(1.333,28),(1.350,16),(1.367,6),(1.383,0,'hit')]
@@ -81,7 +82,7 @@ do
 	PATH.elbowL = Motion.path({ { 0.08, ZERO }, { 0.24, '''+v3(ELB)+''', "rest" }, { 0.58, '''+v3(ELB)+''', "rest" }, { 0.72, V3(-0.16, 0.14, 0) }, { 0.98, V3(-0.30, 0.36, 0) }, { HOOK, V3(-0.38, 0.50, 0) }, { 1.50, V3(-0.38, 0.50, 0) }, { 1.65, V3(-0.24, 0.28, 0) }, { LEAVE, V3(-0.18, 0.18, 0) }, { 1.978, ZERO, "rest" } }) -- the elbow goes out to the left while he feeds it in
 end
 '''+s[j:]
-hand0=v3(p0+gunR(.2).T@np.array([.125,-.36,0])) # where the hand waits when the magazine appears
+hand0=v3(p0+gunR(.2).T@np.array([.185,-.36,0])) # where the hand waits when the magazine appears
 s=s.replace('{ 0.230, HAND_IN, "rest" }','{ NEW_MAG, CFrame.new(MC0.Position + '+hand0+') * turned('+v3(v0,1)+') * MC0.Rotation * (MC0_INV * (HOLD_NEW + '+v3(SLIP)+')), "rest" }')
 # old numbers of the part after the click
 r('		hand = mag * GRAB_M\n','		hand = mag * (MC0_INV * (HOLD_NEW + PATH.slip:at(t)))\n')

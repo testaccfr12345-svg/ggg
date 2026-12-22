@@ -1,5 +1,5 @@
 """keygen.py : turns the solved poses into key lists for AKClient (writes keys.json, prints them). Gun keys are bent beforehand so that the springs of the script put the gun where his is at that moment"""
-import sys; sys.argv=[sys.argv[0]]
+import sys; POS=eval(sys.argv[1]) if len(sys.argv)>1 else (1,1,1); KF=sys.argv[2] if len(sys.argv)>2 else "keys.json"; sys.argv=[sys.argv[0]]
 import numpy as np,json
 from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation as Ro
@@ -34,7 +34,7 @@ def played(K,hz,z,T1,dt=1/60):
     for i in range(int(T1/SP/dt)+1): p,v=spring(p,v,at(K,i*dt*SP),hz,z,dt); o.append(p.copy())
     return np.array(o)
 if __name__=='__main__':
-    TG=sorted(GV); tg={t:togun(tomine(GV[t])[0]) for t in TG}
+    TG=sorted(GV); tg={t:(lambda q:(q[0]*np.array(POS),q[1]))(togun(tomine(GV[t])[0])) for t in TG}
     # what the gun shall do (tau): out of the hold with the hand, his poses, back; shaken values smoothed a little
     want=[(0,np.zeros(3),np.zeros(3)),(.05,np.array([.004,-.012,.006]),np.array([-1.2,0,.4])),(.10,tg[.2][0]*.22,tg[.2][1]*.22),(.15,tg[.2][0]*.62,tg[.2][1]*.60)]
     for t in TG:
@@ -58,5 +58,5 @@ if __name__=='__main__':
             a=np.linalg.norm(v); alt=v*(1-360/a) if a>1 else v; v=alt if np.linalg.norm(alt-prev)<np.linalg.norm(v-prev) else v
         prev=v; mp.append((t,MG[t][:3,3]-M[:3,3],v))
     for t,p,v in mp: print('%.3f T %.3f'%(t,t*SP),'magP',np.round(p,3),'magV',np.round(v,1),'|%.0f|'%np.linalg.norm(v))
-    out['mag']=[(t,p.tolist(),v.tolist()) for t,p,v in mp]; json.dump(out,open('keys.json','w'))
+    out['mag']=[(t,p.tolist(),v.tolist()) for t,p,v in mp]; json.dump(out,open(KF,'w'))
     for n in('gunP','gunR'): print(n,out[n])
