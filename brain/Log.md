@@ -452,3 +452,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 - The Hit - Built the shared gun effects module and 9 effect pictures offline; sent him the pictures for holds (NOW/A/B), flash + smoke, bullet hits. Waiting for his picks. Nothing uploaded or installed.
 - 2026-12-22 - The Hit - User is not sure about the new gun holds, does not like them in the pictures; wants them in Rustudio to test himself. Not approved yet.
 - 2026-12-22 - The Hit - Put the hold test (OLD / A / B buttons) into his running Rustudio, not saved. Waiting for his pick per gun.
+- 2026-12-22 - The Hit - Picks: old holds except AKM + shotgun (A), old muzzle flash + old light smoke back, calm bullet hits, fix the mag take-out moment, no inspect until he sends references, continue the rest.

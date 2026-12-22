@@ -260,3 +260,11 @@ For ALL guns in The Hit:
 - Pictures sent 2026-12-22, waiting for his answer: holds NOW / A / B per gun (my pick A for all; numbers in `arena/guns/sim/h_final.py`), flash + smoke of 6 guns, bullet hits on metal / wood / concrete / dirt / glass. Small copies in `arena/guns/fx/preview/`.
 - User 2026-12-22 on the new holds / viewmodels (pictures + videos): "idk i dont like those new viewmodels, import them in rustudio lemme test". NOT approved. He tests NOW / A / B himself in the game with a small temporary switch, on top of the round 1 scripts. Flash, smoke, hits, kickback, first draw, inspect, room sound: not answered yet, not installed, nothing uploaded.
 - Hold test running in his Rustudio since 2026-12-22: round 1 scripts + TEMP buttons OLD / A / B at the top of the screen (`HoldTest` LocalScript + `_G.HoldPick` hook, copies in `arena/guns/sim/holdtest/`, built by `arena/guns/sim/holdtest_build.py`). ‼️ NOT saved in TheHit.rbxl on purpose: test hooks must never be saved. After his pick: bake the numbers, remove HoldTest + the hook, reinstall, save. 60 fps, no errors.
+- USER PICKS 2026-12-22 after testing the holds in the game (these win over everything above):
+  1. Holds: OLD hold for every gun, only AKM and shotgun get the new hold A.
+  2. OLD muzzle flash and OLD kind of smoke back on every gun ("they are so much better"). The new smoke is way too much and unrealistic: gun smoke = little.
+  3. Bullet hits per material: yes, but do not overdo them.
+  4. Reload: the moment the magazine is first taken off does not look good: fix ONLY that, the rest of the reloads is good.
+  5. Inspect: NOT now, he sends references later. No inspect button.
+  6. Continue with the other things (kickback, first draw, shells from the port, shells on the floor, inside / outside sound).
+
