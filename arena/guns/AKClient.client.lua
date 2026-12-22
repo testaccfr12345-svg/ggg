@@ -369,7 +369,7 @@ local function shoot()
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	local spread = math.rad(spreadNow(hum))
 	S.bloom = math.min(S.bloom + CFG.SpreadPerShot, CFG.SpreadMax)
-	local cf = camera.CFrame * CFrame.Angles((math.random() - 0.5) * spread, (math.random() - 0.5) * spread, 0)
+	local cf = camera.CFrame * S.shake * CFrame.Angles((math.random() - 0.5) * spread, (math.random() - 0.5) * spread, 0)
 	local dir = cf.LookVector * CFG.Range
 	local hit = workspace:Raycast(cf.Position, dir, params)
 	local endPos = hit and hit.Position or (cf.Position + dir)
@@ -721,7 +721,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	S.shake = CFrame.Angles(shake.X, shake.Y, 0) -- taken off again next frame; the roll goes away by itself (the camera script rebuilds it level)
 	if not TUNE.viewCF then
 		camera.CFrame *= CFrame.Angles(math.rad(vkNow.X - vkLast.X), math.rad(vkNow.Y - vkLast.Y), 0)
-		Cross.show("lines", spreadNow(hum) / 2, camera.CFrame) -- this is where a bullet goes, the shake on top is only for the eye
+		Cross.show("lines", spreadNow(hum) / 2, (S.reloading or drawing()) and 0.35 or 1) -- fades back while it cannot shoot
 		camera.CFrame *= S.shake * CFrame.Angles(0, 0, shake.Z)
 	end
 end)

@@ -249,7 +249,7 @@ local function shoot()
 	params.FilterDescendantsInstances = { char, vm }
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	local cone = math.rad(spreadNow(hum))
-	local cf = camera.CFrame
+	local cf = camera.CFrame * S.shake -- the middle of what the player sees
 	local hits, marks = {}, 0
 	for _ = 1, CFG.Pellets do
 		local a = math.random() * math.pi * 2
@@ -697,7 +697,7 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	S.shake = CFrame.Angles(shake.X, shake.Y, 0) -- taken off again next frame; the roll goes away by itself (the camera script rebuilds it level)
 	if not TUNE.viewCF then
 		camera.CFrame *= CFrame.Angles(math.rad(vkNow.X - vkLast.X), math.rad(vkNow.Y - vkLast.Y), 0)
-		Cross.show("ring", spreadNow(hum), camera.CFrame) -- this is where a bullet goes, the shake on top is only for the eye
+		Cross.show("ring", spreadNow(hum), (S.reloading or drawing()) and 0.35 or 1) -- fades back while it cannot shoot
 		camera.CFrame *= S.shake * CFrame.Angles(0, 0, shake.Z)
 	end
 end)

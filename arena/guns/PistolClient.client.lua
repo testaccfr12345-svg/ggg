@@ -367,7 +367,7 @@ local function shoot()
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	local spread = spreadNow(hum)
 	S.heat = math.min(G.Spread.Max, S.heat + G.Spread.PerShot)
-	local cam = S.aim or camera.CFrame -- where the player looks, without the lean and the shake
+	local cam = S.aim or camera.CFrame -- the middle of what the player sees
 	local r = math.rad(spread) * math.sqrt(math.random())
 	local a = math.random() * math.pi * 2
 	local dir = (cam * CFrame.Angles(math.sin(a) * r, math.cos(a) * r, 0)).LookVector
@@ -773,7 +773,7 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 	end
 	local shown = S.sd and fxQuiet or fxPlain
 	shown:place(gunCF * CFrame.new(V.Eject), vel)
-	Cross.show("lines", spreadNow(hum), cam)
+	Cross.show("lines", spreadNow(hum), (S.reloading or drawing()) and 0.35 or 1) -- fades back while it cannot shoot
 	if S.dropMag then
 		S.dropMag = nil
 		dropMag(cam * magV * rel[magPart], (cam * magV):VectorToWorldSpace(V.MagAxis))
@@ -803,7 +803,7 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 	local shake = S.cam.p + head:step(lean, dt, S.holsterAt)
 	S.shake = CFrame.Angles(shake.X, shake.Y, 0) -- taken off again next frame; the roll goes away by itself (the camera script rebuilds it level)
 	if not TUNE.viewCF then
-		S.aim = camera.CFrame
+		S.aim = camera.CFrame * S.shake -- the middle of what the player sees, bullets go there
 		camera.CFrame *= S.shake * CFrame.Angles(0, 0, shake.Z)
 	end
 end)
