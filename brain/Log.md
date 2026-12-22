@@ -448,3 +448,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 - The Hit - Gun animation upgrade installed and saved in TheHit.rbxl; waiting for the user's verdict.
 - 2026-12-22 - The Hit - User approved all 6: new gun holds, realistic muzzle flash, better smoke + timing, own kickback per gun (Uzi too), better shells, shells from the real port. Wants suggestions to pick from first.
 - 2026-12-22 - The Hit - Sent suggestions 7 to 16 for the guns; waiting for his picks.
+- 2026-12-22 - The Hit - User picked 8, 9, 12, 13, 16 (shells must still go away). No NPC work now. Save tokens. Rustudio not always open (battery): notify when needed.

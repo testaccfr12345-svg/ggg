@@ -25,3 +25,5 @@
 - 2026-12-20 user: apply prompts for the other Claude: no 'Play once, check errors, save, report' step.
 - 2026-12-21 USER RULE: never ask 'should I stop/play' - just stop and start Play in Rustudio myself when needed. Compass bar must not collide with the FPS counter / players pill on any phone, but not get tiny.
 - 2026-12-22 - UI designs: user hates the 'AI look' (rounded cards, chips, dots, progress bars). Start from real game HUD references and our own HUD (clock, health, compass) instead.
+- 2026-12-22 user: do not waste tokens, but still make it as good as possible. So: no big agent swarms, reuse research that exists, few and small tool outputs.
+- 2026-12-22 user: his phone battery is low, Rustudio is NOT always open. Do everything offline first, then tell him (or send a push notification) when it is needed, and do all installs and live tests in one go.
