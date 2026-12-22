@@ -1,0 +1,11 @@
+const fs=require('fs'),{chromium}=require('playwright');process.chdir(__dirname);
+const b=(f,m='image/png')=>`data:${m};base64,${fs.readFileSync(f).toString('base64')}`;
+const GAME=b('bg_game.png'),PL=b('items/planks.png'),Y='#E9B949',CR='#EDE8DC';
+const O='';
+const tx=(x,y,s,t,c)=>['-webkit-text-stroke:2.2px #000;color:#000;opacity:.6;','color:'+c+';'].map(q=>`<div class="t" style="left:${x}px;top:${y}px;font-size:${s}px;line-height:${s}px;${q}transform:translateX(-100%)">${t}</div>`).join('');
+const D=78,CX=838-D/2,CY=118,TX=CX-D/2-14;
+const pop=`<div class="t" style="left:${CX-D/2}px;top:${CY-D/2}px;width:${D}px;height:${D}px;border-radius:50%;background:rgba(14,18,16,.62);box-shadow:inset 0 0 0 1.4px ${CR}"></div><img class="t" src="${PL}" style="left:${CX-27}px;top:${CY-27}px;width:54px;height:54px">`+tx(TX,80,17,'Achievement',Y)+tx(TX,97,36,'Woodworker','#fff')+tx(TX,136,17,'Get your first planks','#fff');
+const view=(w,h,z,x,y)=>`<div style="position:relative;overflow:hidden;border-radius:10px;width:${w}px;height:${h}px;background:url(${GAME}) ${-x*z}px ${-y*z}px/${896*z}px ${414*z}px"><div style="position:absolute;left:0;top:0;transform-origin:0 0;transform:scale(${z}) translate(${-x}px,${-y}px)">${pop}</div></div>`;
+(async()=>{const br=await chromium.launch(),p=await br.newPage({viewport:{width:940,height:300},deviceScaleFactor:2});
+await p.setContent(`<!doctype html><meta charset=utf-8><style>@font-face{font-family:PH;src:url(${b('PatrickHand-Regular.ttf','font/ttf')})}*{box-sizing:border-box;margin:0}body{background:#14161a;font-family:PH;color:${CR};width:940px;padding:22px}.t{position:absolute;white-space:nowrap}</style>${view(896,414,1,0,0)}<div style="height:18px"></div>${view(896,290,2.4,500,62)}`);
+await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(250);await p.screenshot({path:'final.png',fullPage:true});await br.close()})();
