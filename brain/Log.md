@@ -445,3 +445,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 - The Hit - User wants every gun's animation upgraded a lot (realistic, smooth, no robot/instant moves). Ultracode on.
 - 2026-12-22 user said continue on the gun animations. Built the offline animation lab + GunMotion engine; AK first version done, research on real footage running.
 - 2026-12-22 - The Hit - All guns + fists rebuilt on the new motion engine, checked against measured real/AAA footage, 40 review findings worked through (many double), 60 fps live on the phone. User tried it live during the tests.
+- 2026-12-22 - The Hit - Gun animation upgrade installed and saved in TheHit.rbxl; waiting for the user's verdict.
