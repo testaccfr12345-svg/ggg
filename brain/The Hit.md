@@ -362,3 +362,4 @@ For ALL guns in The Hit:
 - REJECTED: the swagger walk (CoolWalk / MachoWalk, gun hanging in one hand, arm swinging) and the bouncy run. **New walk and new run** wanted.
 - **Crouch for NPCs**: they crouch, and sometimes shoot while crouched.
 - Idle: "not bad but could be better".
+- ‼️ **Tobacco and drugs are forbidden on Roblox at any rating (shown or named); alcohol, bars, beer / wine bottles, liquor stores only in 18+ games** (create.roblox.com content maturity page, checked 2026-12-22). So: no cigarettes anywhere (the Soldier v3 has two in his shirt pocket: remove), no bar (SAL'S DINER instead), no "LIQUOR 24H" sign (old alley map), no beer bottles, no drug talk. The cartel's business stays unnamed: money, guns, protection.

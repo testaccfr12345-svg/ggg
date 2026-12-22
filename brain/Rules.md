@@ -28,3 +28,5 @@
 - 2026-12-22 user: do not waste tokens, but still make it as good as possible. So: no big agent swarms, reuse research that exists, few and small tool outputs.
 - 2026-12-22 user: his phone battery is low, Rustudio is NOT always open. Do everything offline first, then tell him (or send a push notification) when it is needed, and do all installs and live tests in one go.
 - 2026-12-22 user again: reports must be SHORTER (a few lines, not lists of everything).
+
+- ‼️ Roblox: never show or name tobacco or drugs, no alcohol / bars (18+ only), no blood that stays, no wounds. (2026-12-22)
