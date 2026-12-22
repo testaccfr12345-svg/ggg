@@ -490,3 +490,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 User wants to do some new UI for The Horizon in between, while the The Hit teams keep working in the background. Which UI: asked.
 - 2026-12-22 The Horizon: achievements UI from the other chat: pictures uploaded, ids in, tested in Rustudio, zip ready. Needs the real list and a server script for saving.
 - 2026-12-22 User did not see the achievements UI: it is not in a game yet. Sent a popup version that shows itself.
+- 2026-12-22 Opened the achievements UI for the user in Rustudio as HorizonAchievements.rbxl and started Play. The Hit is saved in TheHit.rbxl, open it again before installing anything there.
