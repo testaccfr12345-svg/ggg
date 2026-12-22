@@ -1,0 +1,17 @@
+const fs=require('fs'),{chromium}=require('playwright');process.chdir(__dirname);
+const b=(f,m='image/png')=>`data:${m};base64,${fs.readFileSync(f).toString('base64')}`;
+const GAME=b('bg_game.png'),SP=b('items/StoneSpear.png'),Y='#E9B949',CR='#EDE8DC',DK='#1B1A14';
+const box=(x,y,w,h,bg,ex='')=>`<div class="t" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${bg};${ex}"></div>`;
+const tx=(x,y,s,t,c,o=1,m=0)=>`<div class="t" style="left:${x}px;top:${y}px;font-size:${s}px;line-height:${s}px;color:${c};opacity:${o};${m?'transform:translateX(-50%)':''}">${t}</div>`;
+const it=(cx,cy,s)=>`<img class="t" src="${SP}" style="left:${cx-s/2}px;top:${cy-s/2}px;width:${s}px;height:${s}px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))">`;
+const words=(x,y,a=Y,n=CR,m=0)=>tx(x,y,15,'Achievement',a,1,m)+tx(x,y+16,31,'First spear',n,1,m)+tx(x,y+50,16,'Craft a stone spear',n,.85,m);
+const D='rgba(14,17,15,';
+const right=box(560,74,336,82,`linear-gradient(90deg,transparent,${D}.3) 12%,${D}.68) 24%,${D}.86) 38%,${D}.86))`)+it(662,115,62)+words(706,81);
+const left=box(0,66,356,80,`linear-gradient(270deg,transparent,${D}.3) 12%,${D}.68) 24%,${D}.86) 38%,${D}.86))`)+it(117,106,60)+words(160,72);
+const top=box(338,0,220,92,D+'.88)','border-radius:0 0 12px 12px')+words(448,10,Y,CR,1);
+const yel=box(620,74,276,82,Y,'border-radius:10px 0 0 10px;box-shadow:0 2px 8px rgba(0,0,0,.35)')+it(662,115,62)+words(706,81,'#6b4a10',DK);
+const Z=.98;
+const card=(k,t,i,gx)=>`<div><div class="cap"><span>${k}</span>${t}</div><div style="position:relative;overflow:hidden;border-radius:10px;width:439px;height:206px;background:url(${GAME}) ${-gx*Z}px 0/${896*Z}px ${414*Z}px"><div style="position:absolute;left:0;top:0;transform-origin:0 0;transform:scale(${Z}) translate(${-gx}px,0)">${i}</div></div></div>`;
+(async()=>{const br=await chromium.launch(),p=await br.newPage({viewport:{width:940,height:300},deviceScaleFactor:2});
+await p.setContent(`<!doctype html><meta charset=utf-8><style>@font-face{font-family:PH;src:url(${b('PatrickHand-Regular.ttf','font/ttf')})}*{box-sizing:border-box;margin:0}body{background:#14161a;font-family:PH;color:${CR};width:940px;padding:22px}.t{position:absolute;white-space:nowrap}.cap{font-size:23px;line-height:28px;margin:0 0 6px 2px}.cap span{color:${Y};margin-right:8px}</style><div style="display:grid;grid-template-columns:439px 439px;gap:16px 18px">${card(1,'Slides in from the right',right,448)}${card(2,'Slides in from the left',left,0)}${card(3,'Drops in from the top',top,224)}${card(4,'From the right, yellow',yel,448)}</div>`);
+await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(250);await p.screenshot({path:'slide.png',fullPage:true});await br.close()})();
