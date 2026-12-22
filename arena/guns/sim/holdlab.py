@@ -10,6 +10,7 @@ def once(s,a,b):
     assert s.count(a)==1,(s.count(a),a[:80]); return s.replace(a,b)
 def v3(p): return 'Vector3.new(%s)'%', '.join('%.4f'%x for x in p)
 def patch(k,o):
+    if not o: return open(G+suite.GUNS[k]['script']).read(),open(G+'GunConfig.lua').read()
     f=suite.GUNS[k]['script']; s=open(G+f).read(); cfg=open(G+'GunConfig.lua').read(); d=o.get('d',(0,0,0)); r=o.get('r',(0,0,0)); el=o.get('el'); lh=o.get('lh',(0,0,0))
     X='CFrame.new(PIVOT) * CFrame.Angles(math.rad(%.3f), math.rad(%.3f), math.rad(%.3f)) * CFrame.new(-PIVOT0)'%tuple(r)
     if k in('AKM','R870'):

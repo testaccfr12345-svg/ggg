@@ -46,7 +46,7 @@ local muzzle = handle:WaitForChild("Muzzle")
 local motors = { Gun = root:WaitForChild("Gun"), Mag = handle:WaitForChild("Mag"), Charge = handle:WaitForChild("Charge"), LeftArm = handle:WaitForChild("LeftArm"), RightArm = handle:WaitForChild("RightArm") }
 root.Anchored = true
 
-local fx = Fx.new("UZI")
+local fx = Fx.new("UZI", muzzle, handle:WaitForChild("MuzzleTip"))
 local PORT = CFrame.new(0.035, 0.389, -0.067) -- the real ejection port on this model (gun space)
 
 local sounds = {}
@@ -352,19 +352,12 @@ local function holsterDone()
 		player:SetAttribute("Holding", nil)
 	end
 end
-local clip = Motion.clip() -- first draw, looking at the gun
+local clip = Motion.clip() -- first draw
 local function dropClip(fast) -- something more important happens: the gun comes back to the hold, the left hand goes down
 	if clip.def then
 		if clip.def.hand then handover:cut() end
 		clip:stop()
 		S.rush = fast and os.clock() + 0.25 or 0
-	end
-end
-local function look()
-	if clip.def == Motion.LOOK.short then
-		dropClip()
-	elseif S.equipped and not clip.def and not drawing() and not S.reloading and not S.firing then
-		clip:play(Motion.LOOK.short)
 	end
 end
 -- a gun that was just picked up: the left palm comes up and drives the magazine home once more
@@ -410,7 +403,6 @@ local function hookHUD()
 	hud:WaitForChild("ReloadPressed").Event:Connect(function()
 		if S.equipped then reload() end
 	end)
-	hud:WaitForChild("InspectPressed").Event:Connect(look)
 end
 
 local params = RaycastParams.new()
@@ -472,7 +464,6 @@ UserInputService.InputBegan:Connect(function(i, gp)
 	if not S.equipped then return end
 	if i.UserInputType == Enum.UserInputType.MouseButton1 and not gp then S.firing, S.tap = true, true end
 	if i.KeyCode == Enum.KeyCode.R and not gp then reload() end
-	if i.KeyCode == Enum.KeyCode.F and not gp then look() end
 end)
 UserInputService.InputEnded:Connect(function(i)
 	if i.UserInputType == Enum.UserInputType.MouseButton1 then S.firing = false end
@@ -730,7 +721,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	local np, nr = knock:step(dt)
 	local gun = Motion.around(GRIP_V, lp + bob, lr) * base * GC0_INV * Motion.around(PIVOT, kp, kr) * GC0 * Motion.around(R_HAND, np, nr)
 	root.CFrame = cam * gun * GC0_INV
-	fx:place(cam * gun * muzzle.CFrame, cam * gun * PORT, rv)
+	fx:place(cam * gun * PORT, rv)
 	for _, m in pairs(motors) do
 		m.Transform = REST
 	end

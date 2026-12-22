@@ -43,7 +43,7 @@ local muzzle = handle:WaitForChild("Muzzle")
 local motors = { Gun = root:WaitForChild("Gun"), Mag = handle:WaitForChild("Mag"), LeftArm = handle:WaitForChild("LeftArm"), RightArm = handle:WaitForChild("RightArm") }
 root.Anchored = true
 
-local fx = Fx.new("AKM")
+local fx = Fx.new("AKM", muzzle, handle:WaitForChild("MuzzleTip"))
 local PORT = CFrame.new(0.043, 0.258, -0.462) -- the real ejection port on this model (gun space)
 
 local sounds = {}
@@ -135,9 +135,9 @@ local function dropMag()
 	end)
 	m.Parent = workspace
 	landSound(m, SFX.MagFloor, 0.7)
-	local fwd = camera.CFrame.LookVector
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-	Motion.fall(m, (root and root.AssemblyLinearVelocity or Vector3.zero) + Vector3.new(fwd.X, 0, fwd.Z) * -0.6 + Vector3.new(0, -1.8, 0), camera.CFrame.RightVector * 3.2)
+	local cam = camera.CFrame
+	Motion.fall(m, (root and root.AssemblyLinearVelocity or Vector3.zero) - cam.RightVector * 1.2 + Vector3.new(0, -4.5, 0), cam.RightVector * 2.5) -- it leaves the hand with the speed of the hand
 	setMagHidden(true)
 	task.delay(5, function()
 		if m.Parent then
@@ -197,16 +197,26 @@ local V3, ZERO, deg = Vector3.new, Vector3.zero, Motion.deg
 local GC0, GC0_INV = motors.Gun.C0, motors.Gun.C0:Inverse()
 local MC0, MC0_INV = motors.Mag.C0, motors.Mag.C0:Inverse()
 local LC0_INV, RC0_INV = motors.LeftArm.C0:Inverse(), motors.RightArm.C0:Inverse()
-local PIVOT = V3(0.42, -0.72, -0.5) -- the gun turns around this point (grip / shoulder)
+local PIVOT = V3(0.45, -0.70, -0.65) -- the gun turns around this point (grip / shoulder)
 local ROLLP = V3(0.29, -0.54, -0.36)
-local TILT = CFrame.new(ROLLP) * CFrame.Angles(math.rad(-1), math.rad(-5), 0) * CFrame.Angles(0, 0, math.rad(-5)) * CFrame.new(-ROLLP)
+-- the hold the user picked on 2026-12-22: a little further out, turned so the left side shows, forearm from the lower left
+local TILT = CFrame.new(PIVOT) * CFrame.Angles(math.rad(2), math.rad(2), 0) * CFrame.new(-0.42, 0.72, 0.5) * CFrame.new(ROLLP) * CFrame.Angles(math.rad(-1), math.rad(-5), 0) * CFrame.Angles(0, 0, math.rad(-5)) * CFrame.new(-ROLLP)
 local L_HALF, R_HALF = lArm.Size.Y / 2 - 0.07, rArm.Size.Y / 2
 local L_ARM = CFrame.new(-0.1916, -0.4165, -0.6440, 0.9288, 0.2885, 0.2324, -0.3586, 0.5424, 0.7598, 0.0931, -0.7890, 0.6072) -- left arm on the handguard (gun space)
+local L_SHOULDER = V3(-0.90, -1.60, -0.30)
+do -- same hand, but the arm points at that shoulder
+	local g = TILT * HOLD * GC0
+	local hand = g * (L_ARM * V3(0, L_HALF, 0))
+	local dir = (hand - L_SHOULDER).Unit
+	local x = g:VectorToWorldSpace(L_ARM.RightVector)
+	x = (x - dir * x:Dot(dir)).Unit
+	L_ARM = g:Inverse() * CFrame.fromMatrix(hand - dir * L_HALF, x, dir)
+end
 local R_ARM = motors.RightArm.C0 * CFrame.new(0, (RLEN - rArm.Size.Y) / 2, 0)
 local L_HAND, R_HAND = L_ARM * V3(0, L_HALF, 0), R_ARM * V3(0, R_HALF, 0)
 local GUN_REST = TILT * HOLD * GC0 -- the gun at the hold (view space)
 local L_REST, R_REST = GUN_REST * L_ARM, GUN_REST * R_ARM
-local L_SHOULDER, R_SHOULDER = V3(-0.219, -1.403, -0.272), R_REST * V3(0, -R_HALF, 0)
+local R_SHOULDER = R_REST * V3(0, -R_HALF, 0)
 local L_LOW = V3(-0.24, -1.45, -0.95) -- left hand below the picture (view space)
 local boltWeld = vm:WaitForChild("P5"):FindFirstChildOfClass("Weld") -- bolt carrier with the charging handle
 local BOLT_C0 = boltWeld.C0
@@ -217,6 +227,7 @@ local BOLT_BACK = 0.3
 -- and while the left hand is away the right arm alone holds a heavy rifle (it sinks and wanders).
 local RELOAD = { length = 2.550, refill = 1.700, magOut = 0.460, magIn = 1.680 }
 local NEW_MAG = 0.85
+local MAG_GONE = 0.76 -- the hand lets go of the old magazine
 local GRAB = V3(-0.085, -0.235, -0.473) -- left hand on the magazine (gun space)
 local GRAB_M = MC0_INV * GRAB
 local PATH = {}
@@ -227,12 +238,13 @@ do
 	})
 	-- the magazine: way out of the well and tilt around its own middle
 	PATH.magP = Motion.path({
-		{ 0.33, ZERO }, { 0.39, V3(0, -0.012, -0.020) }, { 0.45, V3(0, -0.038, -0.062) }, { 0.51, V3(0, -0.062, -0.082) }, { 0.60, V3(-0.004, -0.165, -0.108) }, { 0.71, V3(-0.052, -0.540, -0.145) }, { 0.86, V3(-0.160, -0.965, -0.080), "rest" },
+		-- thumb on the catch, it gives a hair, then the hand rocks it forward around the front lug, peels it off and takes it down out of the picture
+		{ 0.33, ZERO }, { 0.40, V3(0, -0.008, -0.010) }, { 0.45, V3(0, -0.034, -0.044) }, { 0.50, V3(-0.002, -0.096, -0.112) }, { 0.55, V3(-0.012, -0.172, -0.160) }, { 0.61, V3(-0.045, -0.330, -0.185) }, { 0.69, V3(-0.105, -0.660, -0.160) }, { 0.77, V3(-0.148, -0.885, -0.115) }, { 0.86, V3(-0.160, -0.965, -0.080), "rest" },
 		{ 1.00, V3(-0.150, -0.990, -0.062) }, { 1.13, V3(-0.146, -0.955, -0.045) }, { 1.27, V3(-0.088, -0.600, -0.064) }, { 1.38, V3(-0.030, -0.262, -0.101) }, { 1.46, V3(0.012, -0.152, -0.117) }, { 1.535, V3(-0.002, -0.104, -0.106) },
 		{ 1.595, V3(0, -0.087, -0.096), "hit" }, { 1.64, V3(0, -0.074, -0.076) }, { 1.68, ZERO, "hit" },
 	})
 	PATH.magR = Motion.path({
-		{ 0.33, 0 }, { 0.39, 4 }, { 0.45, 12.5 }, { 0.51, 14.5 }, { 0.60, 17 }, { 0.71, 24 }, { 0.86, 34, "rest" },
+		{ 0.33, 0 }, { 0.40, 2 }, { 0.45, 8.5 }, { 0.50, 20 }, { 0.55, 27 }, { 0.61, 30.5 }, { 0.69, 33.5 }, { 0.77, 35 }, { 0.86, 34, "rest" },
 		{ 1.00, 35 }, { 1.13, 31 }, { 1.27, 26 }, { 1.38, 21.5 }, { 1.46, 18.5 }, { 1.535, 17.6 }, { 1.595, 17, "hit" }, { 1.64, 13.5 }, { 1.68, 0, "hit" },
 	})
 	-- after the click: palm stays on it, a short pull to check it holds, then back to the handguard
@@ -242,12 +254,12 @@ do
 	})
 	-- the gun: move (view axes) and turn (degrees around the grip)
 	PATH.gunP = Motion.path({
-		{ 0, ZERO }, { 0.075, V3(0.004, -0.016, 0.002) }, { 0.25, V3(-0.018, 0.042, 0.024) }, { 0.34, V3(-0.022, 0.040, 0.022) }, { 0.42, V3(-0.021, 0.029, 0.014) }, { 0.52, V3(-0.017, 0.057, 0.034) }, { 0.66, V3(-0.022, 0.044, 0.030) },
+		{ 0, ZERO }, { 0.075, V3(0.004, -0.016, 0.002) }, { 0.25, V3(-0.018, 0.042, 0.024) }, { 0.34, V3(-0.022, 0.040, 0.022) }, { 0.44, V3(-0.024, 0.022, 0.008) }, { 0.54, V3(-0.018, 0.056, 0.032) }, { 0.66, V3(-0.022, 0.044, 0.030) },
 		{ 0.96, V3(-0.009, 0.028, 0.040) }, { 1.20, V3(-0.024, 0.052, 0.026) }, { 1.40, V3(-0.031, 0.036, 0.038) }, { 1.53, V3(-0.026, 0.040, 0.034) }, { 1.61, V3(-0.023, 0.029, 0.028) }, { 1.69, V3(-0.028, 0.049, 0.036) }, { 1.78, V3(-0.025, 0.034, 0.030) }, { 1.87, V3(-0.024, 0.041, 0.026) },
 		{ 1.95, V3(-0.019, 0.033, -0.008) }, { 2.08, V3(-0.007, 0.008, -0.084) }, { 2.14, V3(-0.001, -0.006, -0.076) }, { 2.25, V3(0.003, -0.018, 0.017) }, { 2.36, V3(-0.001, 0.006, -0.007) }, { 2.47, V3(0, -0.001, 0.002) }, { 2.55, ZERO },
 	})
 	PATH.gunR = Motion.path({
-		{ 0, ZERO }, { 0.07, V3(-1.9, -0.3, 0.5) }, { 0.165, V3(1.2, 0.9, -4.6) }, { 0.28, V3(4.5, 2.7, -11.2) }, { 0.36, V3(3.2, 3.0, -9.6) }, { 0.43, V3(1.6, 2.9, -8.6) }, { 0.53, V3(6.2, 1.9, -11.2) }, { 0.67, V3(4.2, 1.8, -9.6) },
+		{ 0, ZERO }, { 0.07, V3(-1.9, -0.3, 0.5) }, { 0.165, V3(1.2, 0.9, -4.6) }, { 0.28, V3(4.5, 2.7, -11.2) }, { 0.36, V3(3.2, 3.0, -9.6) }, { 0.45, V3(0.2, 2.8, -10.8) }, { 0.55, V3(6.2, 1.9, -11.4) }, { 0.67, V3(4.2, 1.8, -9.6) },
 		{ 0.96, V3(2.0, 0.4, -7.0) }, { 1.19, V3(5.2, 3.0, -11.0) }, { 1.40, V3(5.4, 3.7, -12.6) }, { 1.53, V3(4.5, 3.0, -10.8) }, { 1.62, V3(3.3, 2.6, -10.2) }, { 1.70, V3(5.9, 3.1, -10.6) }, { 1.78, V3(3.7, 2.5, -9.6) }, { 1.88, V3(4.5, 2.7, -10.1) },
 		{ 2.01, V3(2.6, 1.7, -6.4) }, { 2.12, V3(0.5, 0.5, -1.6) }, { 2.24, V3(-1.5, -0.6, 2.0) }, { 2.36, V3(0.8, 0.25, -0.8) }, { 2.47, V3(-0.3, 0, 0.2) }, { 2.55, ZERO },
 	})
@@ -270,20 +282,13 @@ local kick = Motion.kick({ posHz = 5.2, posZ = 0.75, rotHz = 5.6, rotZ = 0.30, a
 local knock = Motion.kick({ posHz = 6.0, posZ = 0.42, rotHz = 5.4, rotZ = 0.42 })
 local head = Motion.head() -- the camera leans with the work and feels the knocks
 local gunP, gunR, elbowP = Motion.vec(), Motion.vec(), Motion.vec()
-local clip = Motion.clip() -- first draw, looking at the gun
+local clip = Motion.clip() -- first draw
 local handover, magover = Motion.blend(3.6), Motion.blend(4.5)
 local function dropClip(fast) -- something more important happens: the gun comes back to the hold, the hand to the gun
 	if clip.def then
 		if clip.def.hand then handover:cut() end
 		clip:stop()
 		S.rush = fast and os.clock() + 0.25 or 0
-	end
-end
-local function look()
-	if clip.def == Motion.LOOK.long then
-		dropClip()
-	elseif S.equipped and not clip.def and not drawing() and not S.reloading and not S.firing then
-		clip:play(Motion.LOOK.long)
 	end
 end
 local function wob(a) -- small random turn in degrees, so no two are the same
@@ -325,7 +330,6 @@ local function hookHUD()
 	hud:WaitForChild("ReloadPressed").Event:Connect(function()
 		if S.equipped then reload() end
 	end)
-	hud:WaitForChild("InspectPressed").Event:Connect(look)
 end
 
 local params = RaycastParams.new()
@@ -388,7 +392,6 @@ UserInputService.InputBegan:Connect(function(i, gp)
 	if not S.equipped then return end
 	if i.UserInputType == Enum.UserInputType.MouseButton1 and not gp then S.firing, S.tap = true, true end
 	if i.KeyCode == Enum.KeyCode.R and not gp then reload() end
-	if i.KeyCode == Enum.KeyCode.F and not gp then look() end
 end)
 UserInputService.InputEnded:Connect(function(i)
 	if i.UserInputType == Enum.UserInputType.MouseButton1 then S.firing = false end
@@ -462,6 +465,8 @@ local function reloadEvents(t)
 		play("MagOut", 0.97 + math.random() * 0.06)
 		knock:hit(V3(0, 0.006, 0.010), deg(1.4, wob(0.3), -1.8 + wob(0.4))) -- magazine rocks out: the hand twists the gun with it
 		head:hit(0.30, 0, -0.20)
+	end
+	if once("let go", MAG_GONE) then -- the hand is below the picture by now
 		dropMag()
 		S.magHidden = true
 	end
@@ -669,7 +674,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	local np, nr = knock:step(dt)
 	local gun = Motion.around(PIVOT, lp + bob, lr) * base * GC0_INV * Motion.around(PIVOT, kp + np, kr + nr) * GC0
 	root.CFrame = cam * gun * GC0_INV
-	fx:place(cam * gun * muzzle.CFrame, cam * gun * PORT, rv)
+	fx:place(cam * gun * PORT, rv)
 	setBolt(bolt)
 
 	-- the left hand and the magazine: on the gun they ride with it, away from the gun they belong to the body

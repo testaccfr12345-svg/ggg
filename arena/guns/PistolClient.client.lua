@@ -161,7 +161,7 @@ local function setSilencer(on)
 	end
 end
 
-local fxPlain, fxQuiet = Fx.new("USP"), Fx.new("USPSD")
+local fxPlain, fxQuiet = Fx.new("USP", muzzleAtt), Fx.new("USPSD", muzzleAtt)
 
 local shotSound = Instance.new("Sound")
 shotSound.SoundId = FX.Shot[1]
@@ -314,29 +314,13 @@ local function holsterDone()
 		player:SetAttribute("Holding", nil)
 	end
 end
--- first draw and looking at the gun
+-- first draw
 local clip = Motion.clip()
-local function handBack(t) -- the left hand comes back to the gun
-	if S.away then
-		S.away, S.gripped = nil, false
-		grip:to(1, t)
-	end
-end
 local function dropClip(fast) -- something more important happens: the gun comes back to the hold, the hand to the gun
 	if clip.def then
 		if clip.def.hand then handover:cut() end
 		clip:stop()
-		handBack(0.22)
 		S.rush = fast and os.clock() + 0.25 or 0
-	end
-end
-local function look()
-	if clip.def == Motion.LOOK.short then
-		dropClip()
-	elseif S.equipped and not clip.def and not drawing() and not S.reloading then
-		clip:play(Motion.LOOK.short)
-		S.away = true
-		grip:to(0, 0.30)
 	end
 end
 local function reload()
@@ -455,7 +439,6 @@ local function hookHUD()
 			reload()
 		end
 	end)
-	hud:WaitForChild("InspectPressed").Event:Connect(look)
 end
 
 UIS.InputBegan:Connect(function(input, processed)
@@ -466,8 +449,6 @@ UIS.InputBegan:Connect(function(input, processed)
 		trigger()
 	elseif input.KeyCode == Enum.KeyCode.R then
 		reload()
-	elseif input.KeyCode == Enum.KeyCode.F then
-		look()
 	end
 end)
 
@@ -512,7 +493,6 @@ local FIRST = {
 local function restPose() -- everything back in place while nobody can see it
 	level()
 	clip:stop()
-	S.away = nil
 	S.anim = nil
 	gunP.p, gunP.v, gunR.p, gunR.v, pose.p, pose.v = ZERO, ZERO, ZERO, ZERO, 0, 0
 	kick:reset()
@@ -713,7 +693,6 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 	if c then
 		gp, gr, lean = c.pos:at(ct), c.rot:at(ct), c.head:at(ct)
 		slide = c.part and c.part:at(ct) or slide
-		if c.back and ct > c.back then handBack(M.Join) end
 	end
 	local rush = now < (S.rush or 0) and 1.8 or 1
 	Motion.spring(gunP, gp, M.GunHz * rush, 0.80, dt)
@@ -788,7 +767,7 @@ RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, 
 		silencer.CFrame = muzzlePart.CFrame * CFrame.new(0, 0, -(silencer.Size.Z / 2 - SIL_INSET))
 	end
 	local shown = S.sd and fxQuiet or fxPlain
-	shown:place(muzzlePart.CFrame * CFrame.new(muzzleAtt.Position), gunCF * CFrame.new(V.Eject), vel)
+	shown:place(gunCF * CFrame.new(V.Eject), vel)
 	if S.dropMag then
 		S.dropMag = nil
 		dropMag(cam * magV * rel[magPart], (cam * magV):VectorToWorldSpace(V.MagAxis))

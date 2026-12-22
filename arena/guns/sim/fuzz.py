@@ -13,7 +13,7 @@ def make(seed):
         if cur is None: cur=r.choice(GUNS); ev.append([t,'equip',suite.GUNS[cur]['tool']]); t+=r.choice([0.02,0.1,0.3,0.45,0.6,1.0])
         elif k<0.38:
             n=r.choice([0.03,0.1,0.3,0.8,2.0]); ev.append([t,'fire_down']); ev.append([t+n,'fire_up']); t+=n*r.choice([0.3,1,1])+r.choice([0.0,0.05,0.2])
-        elif k>=0.94: ev.append([t,'inspect']); t+=r.choice([0.05,0.3,0.7,1.5,2.4,3.4])
+        elif k>=0.94: t+=0.3
         elif k<0.70: ev.append([t,'reload']); t+=r.choice([0.02,0.1,0.35,0.5,0.75,0.9,1.3,1.6,2.0,2.65,2.9])
         elif k<0.85:
             ev.append([t,'unequip']); cur=None; t+=r.choice([0.0,0.03,0.1,0.18,0.26,0.6])

@@ -539,7 +539,7 @@ function GunMotion.fall(part, velocity, spin)
 end
 
 -- ===== clip =====
--- A played movement besides shooting and reloading: the first draw of a new gun, looking at the gun. One at a time, can be dropped any moment.
+-- A played movement besides shooting and reloading: the first draw of a new gun. One at a time, can be dropped any moment.
 -- def: from / to = the part of the timeline that is played, pos / rot / hand / part / head = paths, events = { { time, function } }
 local Clip = {}
 Clip.__index = Clip
@@ -570,24 +570,5 @@ function Clip:step(now) -- what plays and where it is, nil when nothing plays
 	end
 	return d, t
 end
-
--- looking at the gun: up in front of the chest, one side, the other side, back. Never quite still in between
-local function v(x, y, z)
-	return Vector3.new(x, y, z)
-end
-GunMotion.LOOK = {
-	long = { -- both hands stay on the gun
-		to = 3.25,
-		pos = GunMotion.path({ { 0, ZERO }, { 0.28, v(-0.01, 0.05, -0.10) }, { 0.66, v(0.02, 0.17, -0.52) }, { 1.28, v(0.015, 0.185, -0.54) }, { 1.58, v(-0.02, 0.12, -0.44) }, { 1.92, v(-0.06, 0.16, -0.46) }, { 2.54, v(-0.055, 0.178, -0.475) }, { 2.94, v(-0.005, 0.004, -0.02) }, { 3.09, v(0.002, -0.016, 0.008) }, { 3.25, ZERO } }),
-		rot = GunMotion.path({ { 0, ZERO }, { 0.26, v(5, -6, -6) }, { 0.64, v(17, -46, -24) }, { 1.26, v(19, -52, -29) }, { 1.58, v(20, -10, 6) }, { 1.94, v(18, 30, 47) }, { 2.56, v(20, 35, 53) }, { 2.96, v(1, 1, 3) }, { 3.10, v(-1.6, -0.5, -1.2) }, { 3.25, ZERO } }),
-		head = GunMotion.path({ { 0, ZERO }, { 0.58, v(-0.7, 0.3, 0.8) }, { 1.28, v(-0.9, 0.4, 0.9) }, { 1.93, v(-0.8, -0.4, -1.0) }, { 2.58, v(-0.9, -0.5, -1.1) }, { 3.05, v(0.15, 0, 0.15) }, { 3.25, ZERO } }),
-	},
-	short = { -- one hand, the other one waits below
-		to = 2.95, back = 2.30,
-		pos = GunMotion.path({ { 0, ZERO }, { 0.24, v(-0.02, 0.05, 0.03) }, { 0.58, v(-0.10, 0.15, 0.08) }, { 1.16, v(-0.11, 0.165, 0.085) }, { 1.42, v(-0.09, 0.11, 0.05) }, { 1.72, v(-0.10, 0.13, 0.05) }, { 2.28, v(-0.095, 0.145, 0.055) }, { 2.62, v(-0.01, 0.01, 0.015) }, { 2.78, v(0.002, -0.014, 0.004) }, { 2.95, ZERO } }),
-		rot = GunMotion.path({ { 0, ZERO }, { 0.22, v(5, -8, -5) }, { 0.56, v(12, -52, -16) }, { 1.14, v(14, -58, -21) }, { 1.42, v(20, -12, 8) }, { 1.74, v(19, 40, 38) }, { 2.30, v(21, 45, 43) }, { 2.64, v(1, 2, 3) }, { 2.80, v(-1.8, -0.6, -1.4) }, { 2.95, ZERO } }),
-		head = GunMotion.path({ { 0, ZERO }, { 0.52, v(-0.6, 0.3, 0.7) }, { 1.16, v(-0.8, 0.4, 0.8) }, { 1.75, v(-0.7, -0.4, -0.9) }, { 2.32, v(-0.8, -0.5, -1.0) }, { 2.75, v(0.15, 0, 0.15) }, { 2.95, ZERO } }),
-	},
-}
 
 return GunMotion

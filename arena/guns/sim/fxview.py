@@ -4,7 +4,7 @@ import json,os,sys,math,subprocess,random,numpy as np
 from PIL import Image,ImageDraw
 import view as V, suite
 MK='/tmp/claude-0/s/616169558719/scratchpad/fx/make/'; AS='/home/user/ggg/arena/assets/'
-TEXF={'flash':MK+'GunFlash.png','puff':MK+'GunPuff.png','wisp':MK+'GunWisp.png','78615440676567':AS+'mf_glow.png','115254309039535':AS+'mf_spark.png','105351628561684':AS+'mf_side1.png','73008001060642':AS+'mf_side2.png','71064639702569':AS+'mf_side3.png','131209131786921':AS+'mf_side4.png','chipstone':MK+'ChipStone.png','chipwood':MK+'ChipWood.png','chipglass':MK+'ChipGlass.png','holemetal':MK+'HoleMetal.png','holewood':MK+'HoleWood.png','holeglass':MK+'HoleGlass.png'}
+TEXF={'flash':MK+'GunFlash.png','puff':MK+'GunPuff.png','wisp':MK+'GunWisp.png','78615440676567':AS+'mf_glow.png','115254309039535':AS+'mf_spark.png','105351628561684':AS+'mf_side1.png','73008001060642':AS+'mf_side2.png','71064639702569':AS+'mf_side3.png','131209131786921':AS+'mf_side4.png','chipstone':MK+'ChipStone.png','chipwood':MK+'ChipWood.png','chipglass':MK+'ChipGlass.png','115713613702198':AS+'smoke.png','129601674159879':AS+'mf_front1.png','100601335369827':AS+'mf_front2.png','78303964923788':AS+'mf_front3.png','106897958959119':AS+'mf_front4.png','121086473214481':AS+'mf_front5.png','holemetal':MK+'HoleMetal.png','holewood':MK+'HoleWood.png','holeglass':MK+'HoleGlass.png'}
 TC={}
 def tex(k):
     k=k.replace('rbxassetid://','').replace('local://','')
@@ -83,7 +83,7 @@ def blit(I,S,c,al,le,col,_,iz,z):
     s=S[y0-y:y1-y,x0-x:x1-x]; vis=(iz[y0:y1,x0:x1]<1/max(z,.05)+1e-4)[...,None]; a=s[...,3:4]*al*vis; I[y0:y1,x0:x1]=I[y0:y1,x0:x1]*(1-a*(1-le))+s[...,:3]*col*a
 def run(k,ev,dur,tag='fx',mat='Concrete',edit=None,**extra):
     g=suite.GUNS[k]; D='runs/fxsrc'; os.makedirs(D,exist_ok=True); src=open(suite.REPO+'/guns/GunFx.lua').read()
-    for a,b in(('Flash','flash'),('Puff','puff'),('Wisp','wisp'),('ChipStone','chipstone'),('ChipWood','chipwood'),('ChipGlass','chipglass'),('HoleMetal','holemetal'),('HoleWood','holewood'),('HoleGlass','holeglass')): src=src.replace('\t%s = "rbxassetid://0"'%a,'\t%s = "local://%s"'%(a,b))
+    for a,b in(('Flash','flash'),('Puff','puff'),('Wisp','wisp'),('ChipStone','chipstone'),('ChipWood','chipwood'),('ChipGlass','chipglass'),('HoleMetal','holemetal'),('HoleWood','holewood'),('HoleGlass','holeglass')): src=src.replace('\t%s = NONE'%a,'\t%s = "local://%s"'%(a,b))
     if edit: src=edit(src)
     open(D+'/GunFx.lua','w').write(src); s=dict(name=tag,gun=k,fps=60,dur=dur,events=ev,fx=True,ground=True,material=mat,scripts=[suite.REPO+'/player/PlayerController.client.lua',suite.REPO+'/player/AKM_Fists.client.lua',suite.REPO+'/guns/'+g['script']],modules={'GunConfig':suite.REPO+'/guns/GunConfig.lua','GunMotion':suite.REPO+'/guns/GunMotion.lua','GunFx':os.path.abspath(D+'/GunFx.lua'),'R870_AnimData':suite.REPO+'/guns/R870_AnimData.lua'},**extra); b='runs/fx_%s_%s'%(k,tag); open(b+'.sc','w').write(json.dumps(s)); r=subprocess.run(['../lune/lune','run','sim.luau',b+'.sc',b+'.json'],capture_output=True,text=True,env=dict(os.environ,GUNSIM=os.getcwd()),timeout=55); d=json.load(open(b+'.json')); os.remove(b+'.json')
     E=[l for l in d['logs'] if l[1]=='error']; 

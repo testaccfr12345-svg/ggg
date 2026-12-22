@@ -47,7 +47,7 @@ local loadAtt = handle:WaitForChild("LoadPort")
 local motors = { Gun = root:WaitForChild("Gun"), Pump = handle:WaitForChild("Pump"), LeftArm = handle:WaitForChild("LeftArm"), RightArm = handle:WaitForChild("RightArm") }
 root.Anchored = true
 
-local fx = Fx.new("R870")
+local fx = Fx.new("R870", muzzle, handle:WaitForChild("MuzzleTip"))
 local PORT = CFrame.new(0.057, 0.260, -0.522) -- the real ejection port on this model (gun space)
 
 local function newSound(id, vol)
@@ -119,15 +119,15 @@ local L_HALF, R_HALF = lArm.Size.Y / 2, rArm.Size.Y / 2
 local HOLD = CFrame.new(-0.2425, 0.0635, 0.0678, 0.9988, -0.0328, -0.0366, 0.0346, 0.9983, 0.0475, 0.0350, -0.0487, 0.9982)
 local ROLLP = V3(0.29, -0.54, -0.36)
 local TILT = CFrame.new(ROLLP) * CFrame.Angles(math.rad(-1), math.rad(-5), 0) * CFrame.Angles(0, 0, math.rad(-5)) * CFrame.new(-ROLLP)
-local PIVOT = V3(0.42, -0.72, -0.5) -- the gun turns around this point (grip / shoulder)
-local GUN_REST = CFrame.new(0.29, -0.5401, -0.36, -0.00455, 0.00833, -0.04351, 0.99901) -- the gun at the hold (view space)
+local PIVOT = V3(0.45, -0.70, -0.65) -- the gun turns around this point (grip / shoulder)
+local GUN_REST = CFrame.new(PIVOT) * CFrame.Angles(math.rad(2), math.rad(2), 0) * CFrame.new(-0.13, 0.1799, 0.14, -0.00455, 0.00833, -0.04351, 0.99901) -- the gun at the hold (view space): the hold the user picked on 2026-12-22
 local PUMP_HAND = V3(0.040, 0.056, -1.178) -- left hand on the pump (gun space)
 local L_LEN = L_HALF - 0.07
 local L_LOW = V3(-0.24, -1.45, -0.95) -- left hand below the picture (view space)
 local SH_HI, SH_LO, L_REST -- left elbow at the pump, left elbow while loading, left arm at the hold (view space)
 do
 	local restArm = CFrame.new(-0.1916, -0.4165, -0.6440, 0.9288, 0.2885, 0.2324, -0.3586, 0.5424, 0.7598, 0.0931, -0.7890, 0.6072)
-	SH_HI = TILT * HOLD * GUN_C0 * (restArm.Position - restArm.UpVector * L_HALF)
+	SH_HI = V3(-0.90, -1.60, -0.55) -- the forearm comes in from the lower left
 	SH_LO = TILT * HOLD * GUN_C0 * V3(-0.37, -1.24, 0.63)
 	local hand = GUN_REST * (PUMP_HAND + V3(-0.030, -0.050, -0.020))
 	local dir = (hand - SH_HI).Unit
@@ -200,24 +200,8 @@ local function pumping()
 	return os.clock() - S.pumpAt < PUMP_BUSY
 end
 
-local clip = Motion.clip() -- looking at the gun
-local lookP, lookR = Motion.vec(), Motion.vec()
-local function dropClip(fast) -- something more important happens: the gun comes back to the hold
-	if clip.def then
-		clip:stop()
-		S.rush = fast and os.clock() + 0.25 or 0
-	end
-end
-local function look()
-	if clip.def then
-		dropClip()
-	elseif S.equipped and not drawing() and not S.reloading and not S.firing and not pumping() then
-		clip:play(Motion.LOOK.long)
-	end
-end
 local function reload()
 	if S.reloading or S.ammo >= CFG.Mag or S.reserve <= 0 or not S.equipped or drawing() or pumping() then return end
-	dropClip()
 	S.reloading = true
 	S.rl = { stage = "in", t0 = os.clock(), rack = S.ammo <= 0, stop = false, n = 0, ev = {}, pace = 1, side = ZERO }
 	elbow:to(1, 0.34, 0.02)
@@ -242,7 +226,6 @@ local function hookHUD()
 	hud:WaitForChild("ReloadPressed").Event:Connect(function()
 		if S.equipped then reload() end
 	end)
-	hud:WaitForChild("InspectPressed").Event:Connect(look)
 end
 
 local params = RaycastParams.new()
@@ -314,7 +297,6 @@ UserInputService.InputBegan:Connect(function(i, gp)
 		end
 	end
 	if i.KeyCode == Enum.KeyCode.R then reload() end
-	if i.KeyCode == Enum.KeyCode.F then look() end
 end)
 UserInputService.InputEnded:Connect(function(i)
 	if i.UserInputType == Enum.UserInputType.MouseButton1 then S.firing = false end
@@ -561,7 +543,6 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	end
 	if (S.firing or S.tap or S.queued) and ready and S.ammo > 0 then
 		S.queued = false
-		dropClip(true)
 		shoot()
 	elseif (S.firing or S.tap) and ready and S.ammo <= 0 then
 		if S.tap then dryClick() knock:hit(V3(0, -0.003, 0.003), deg(-0.5, wob(0.2), 0.5)) end
@@ -605,12 +586,7 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	Motion.spring(pressP, PRESS_P * press + MEET_P * meet, 4.6, 0.50, dt)
 	Motion.spring(pressR, PRESS_R * press + MEET_R * meet + side, 4.2, 0.50, dt)
 
-	local c, ct = clip:step(now)
-	local rush = now < (S.rush or 0) and 1.8 or 1
-	Motion.spring(lookP, c and c.pos:at(ct) or ZERO, 4.8 * rush, 0.8, dt)
-	Motion.spring(lookR, c and c.rot:at(ct) or ZERO, 4.4 * rush, 0.74, dt)
-
-	-- the gun: hold > pump > loading pose > look > draw > body > recoil and knocks
+	-- the gun: hold > pump > loading pose > draw > body > recoil and knocks
 	local cam = TUNE.viewCF or camera.CFrame
 	local quiet = TUNE.freeze ~= nil or TUNE.viewCF ~= nil
 	local up = grip:step(dt)
@@ -622,13 +598,12 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	local L = TUNE.rot
 	local ref = Motion.around(PIVOT, TUNE.hpos, deg(TUNE.hrot.X, TUNE.hrot.Y, TUNE.hrot.Z)) * CFrame.new(TUNE.move * loadP.p + P + pressP.p) * GUN_REST
 		* LOAD_PIV * CFrame.Angles(math.rad(L.X * loadR.p), math.rad(L.Y * loadR.p), math.rad(L.Z * loadZ.p)) * Motion.euler((R + pressR.p) * math.rad(1)) * LOAD_PIV:Inverse()
-	local far = Motion.smooth(lookP.p.Z / -0.5) -- looking at the gun: this one sits right next to the eye, so it has to go further out
-	local base = Motion.around(PIVOT, dp, dr) * Motion.around(PIVOT, lookP.p + V3(0.02, -0.36, -0.36) * far, lookR.p * math.rad(1)) * ref
+	local base = Motion.around(PIVOT, dp, dr) * ref
 	local kp, kr = kick:step(dt)
 	local np, nr = knock:step(dt)
 	local gun = Motion.around(PIVOT, lp + bob, lr) * base * GUN_C0_INV * Motion.around(PIVOT, kp + np, kr + nr) * GUN_C0
 	root.CFrame = cam * gun * GUN_C0_INV
-	fx:place(cam * gun * muzzle.CFrame, cam * gun * PORT, rv)
+	fx:place(cam * gun * PORT, rv)
 	motors.Gun.Transform = REST
 	motors.Pump.Transform = CFrame.new(0, 0, pump)
 	S.liftA = (S.liftA or 0) + ((mode == "shell" and S.lift or 0) - (S.liftA or 0)) * (1 - math.exp(-dt * 40))
@@ -678,9 +653,7 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	local rTune = CFrame.new(TUNE.rpos) * CFrame.Angles(math.rad(TUNE.rrot.X), math.rad(TUNE.rrot.Y), math.rad(TUNE.rrot.Z))
 	local rGun = RIGHT_C0 * RSHIFT * rTune
 	local rRef = Motion.around(PIVOT, dp, dr) * ref * rGun
-	local rHand, rElbow = gun * (rGun * V3(0, R_HALF, 0)), rRef * V3(0, -R_HALF * 1.4, 0)
-	local low = (rHand + V3(0.30, -1.35, 0.70) - rElbow) * far -- the elbow hangs below the hand
-	rArm.CFrame = cam * Motion.arm(rRef, R_HALF, rElbow, lp * 0.35 + low, rHand)
+	rArm.CFrame = cam * Motion.arm(rRef, R_HALF, rRef * V3(0, -R_HALF * 1.4, 0), lp * 0.35, gun * (rGun * V3(0, R_HALF, 0)))
 
 	local gunW = cam * gun
 	local shellP, headP = pieces.Shell, pieces.ShellHead
@@ -713,9 +686,7 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	S.vkApplied = vkNow
 	-- the head: rolls into the loading pose with the gun, looks down at the pouch between the shells, nods with every push and pump stroke
 	local lean = pumpT > 0 and PUMP.head:at(pumpT) or ZERO
-	if c then
-		lean = c.head:at(ct)
-	elseif S.load == 1 then
+	if S.load == 1 then
 		lean = V3(0.15, 0, -1.25) + V3(-0.40, 0, 0.45) * (1 - math.clamp(meet + press, 0, 1)) + V3(-0.20, 0, 0.05) * meet + V3(0.40, 0, -0.20) * press
 	end
 	local shake = S.cam.p + head:step(lean, dt, S.holsterAt)
@@ -734,7 +705,6 @@ local function restPose() -- everything back in place while nobody can see it
 	end
 	pressP.p, pressP.v, pressR.p, pressR.v = ZERO, ZERO, ZERO, ZERO
 	strokeP.p, strokeP.v, strokeR.p, strokeR.v = ZERO, ZERO, ZERO, ZERO
-	lookP.p, lookP.v, lookR.p, lookR.v = ZERO, ZERO, ZERO, ZERO
 	wrist.p, wrist.v = 0, 0
 	kick:reset()
 	knock:reset()
@@ -769,7 +739,6 @@ local function equip(on)
 		vm.Parent = camera
 	else
 		S.holsterAt = now
-		dropClip()
 		player:SetAttribute("GunHolsterUntil", now + HOLSTER_T)
 		draw:down(now, HOLSTER_T, S.reloading and 1.25 or 1)
 		grip:to(0, 0.22)
