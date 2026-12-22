@@ -431,3 +431,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-21 - Rules - Stop/start Rustudio Play without asking.
 - 2026-12-21 - The Horizon - Compass bar auto-fits between topbar and FPS.
 - 2026-12-21 - The Horizon - Compass bar centred below topbar, 300 wide; gear +8 right.
+- 2026-12-22 - The Horizon - Sent all lobby UIs zip (Horizon_Lobby_UIs.zip).
