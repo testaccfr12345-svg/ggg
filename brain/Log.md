@@ -496,3 +496,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 The Horizon: legendary reveal in two versions, the cave wall and the ancestor (user idea). He picks.
 - 2026-12-22 The Horizon: wall sketch "not bad ig", he is excited for the ancestor version.
 - 2026-12-22 The Horizon: ancestors = our own Roblox caveman avatar in several looks (hair, beard colour, sticks), realistic old man cancelled. May install any skill or plugin.
+- 2026-12-22 The Horizon: ancestors look = "goated". Making a video.
