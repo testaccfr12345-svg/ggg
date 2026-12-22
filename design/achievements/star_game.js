@@ -1,0 +1,14 @@
+const fs=require('fs'),{chromium}=require('playwright');process.chdir(__dirname);
+const b=(f,m='image/png')=>`data:${m};base64,${fs.readFileSync(f).toString('base64')}`;
+const GAME=b('bg_game.png'),PL=b('items/crab.png'),Y='#E9B949',CR='#EDE8DC';
+const O='';
+const tx=(x,y,s,t,c)=>['-webkit-text-stroke:1.7px #000;color:#000;opacity:.6;','color:'+c+';'].map(q=>`<div class="t" style="left:${x}px;top:${y}px;font-size:${s}px;line-height:${s}px;${q}transform:translateX(-100%)">${t}</div>`).join('');
+const D=54,CX=839-D/2,CY=104,TX=CX-D/2-10;
+const pop=`<div class="t" style="left:${CX-D/2}px;top:${CY-D/2}px;width:${D}px;height:${D}px;border-radius:50%;background:rgba(14,18,16,.62);"></div><img class="t" src="${PL}" style="left:${CX-D/2+1}px;top:${CY-D/2+1}px;width:${D-2}px;height:${D-2}px;border-radius:50%"><div class="t" style="left:${CX-D/2}px;top:${CY-D/2}px;width:${D}px;height:${D}px;border-radius:50%;box-shadow:inset 0 0 0 1.5px ${CR}"></div>`+tx(TX,77,13.5,'Achievement',Y)+tx(TX,90.5,24,'Crab hunter','#fff')+tx(TX,116,13.5,'Catch 25 crabs','#fff');
+const star=(x,y,s,on=1)=>`<svg class="t" style="left:${x-s/2}px;top:${y-s/2}px" width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.1L12 17.9l-6.3 3.5L7 14.3l-5.2-5 7.1-.9z" fill="${on?Y:'#8b8d86'}" stroke="#15120a" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke"/></svg>`;
+const stars=(cx,y,s,n,on=1)=>Array.from({length:n},(_,k)=>star(cx+(k-(n-1)/2)*s*.9,y,s,on)).join('');
+const pop2=pop+stars(CX,CY+D/2-2,15,2);
+const view=(w,h,z,x,y)=>`<div style="position:relative;overflow:hidden;border-radius:10px;width:${w}px;height:${h}px;background:url(${GAME}) ${-x*z}px ${-y*z}px/${896*z}px ${414*z}px"><div style="position:absolute;left:0;top:0;transform-origin:0 0;transform:scale(${z}) translate(${-x}px,${-y}px)">${pop2}</div></div>`;
+(async()=>{const br=await chromium.launch(),p=await br.newPage({viewport:{width:940,height:300},deviceScaleFactor:2});
+await p.setContent(`<!doctype html><meta charset=utf-8><style>@font-face{font-family:PH;src:url(${b('PatrickHand-Regular.ttf','font/ttf')})}*{box-sizing:border-box;margin:0}body{background:#14161a;font-family:PH;color:${CR};width:940px;padding:22px}.t{position:absolute;white-space:nowrap}</style>${view(896,414,1,0,0)}<div style="height:18px"></div>${view(896,270,3.2,580,60)}`);
+await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(250);await p.screenshot({path:'star_game.png',fullPage:true});await br.close()})();
