@@ -356,3 +356,9 @@ For ALL guns in The Hit:
 - **Permission:** he cannot open the app: "U HAVE PERMS FOR EVERYTHING". So do not wait for a yes on sounds, uploads (own CC0 sounds, own models / textures), installs and saves for this job. His hard rules stay: never upload blood / gore / wounds / pain or death voices, never ElevenLabs, never the temp key, nothing that risks the account.
 - ‼️ **Rating facts (create.roblox.com, read 2026-12-22):** blood that splatters, pools or stains clothes = REALISTIC, even a little. "Minimal detail, such as red particle effects" = UNREALISTIC. Since the puddle, spots and stains are gone, the honest answer is "unrealistic, a little". Strong violence or a lot of realistic blood = Restricted, 18+ only. Realistic violence can be moderated whatever the label says. So: no wound, no spray, the knife cut is hidden, choke short, a switch for each to make it milder.
 - Today's alley (photo) is flat, orange, black and empty: gets rebuilt. Plan and specs: scratchpad `m1/` (copied to `arena/m1/` when done).
+
+## ‼️ TONE (user, 2026-12-22, after seeing the first moves video)
+- "dude u think its a cartoon game, its a damn cartel game where u kill a boss, get that in ur head." Everything (moves, light, faces, cutscene, sounds, texts) has to feel like a serious, dangerous cartel crime film. No swagger, no bounce, no comic poses.
+- REJECTED: the swagger walk (CoolWalk / MachoWalk, gun hanging in one hand, arm swinging) and the bouncy run. **New walk and new run** wanted.
+- **Crouch for NPCs**: they crouch, and sometimes shoot while crouched.
+- Idle: "not bad but could be better".
