@@ -311,3 +311,17 @@ For ALL guns in The Hit:
 - Roblox facts (2026-12-22): a WeldConstraint is NOT a "Constraint" (IsA) and stays in a cloned part: remove it by its own name, or the copy stays glued to the original. Changing the C0 of a Weld every frame is expensive, use a Motor6D.
 - Soldier bugs found by the review team and fixed: thrown mag stayed on his gun and the new one dragged him, soldiers shouted "there he is" for ever after losing you, respawned soldiers heard old shots, "I'M HIT" while dying, his shells pushed yours away, face stayed when the body faded. His flash grows with distance (x1 at 16 studs to x2 at 32).
 - Sounds: the official limit is 2,000 free audio uploads per 30 days for a verified account (100 otherwise), so every sound can be its own file.
+
+### SOLDIER WISH LIST (USER 2026-12-22, do it right after the sounds, WITHOUT asking)
+1. Dead body: bullets go through it now and the ground shows a metal impact. The body must be hit and show blood, also when he is dead. Blood better and good, NO images, but not gushing over the ground, nothing that gets him banned.
+2. Dying "like instant", super realistic: pushed a little and falls, with detail.
+3. A cool, slow, good walk with style.
+4. They do not attack if they do not see you inside their radius. They get alerted if they see you or hear you walk behind them. If you crouch behind them they do not notice.
+5. They shoot continuously, but not 100% aim: about 30-45% misses, 50-65% hits.
+6. Effects for getting hit.
+7. Super smart: hide behind things, faster reactions (not super fast), many real animations so he looks like a human, looking around, not a stiff block.
+8. An idle animation holding the gun, looking around.
+9. When he dies his face becomes a dead Roblox face.
+10. When he falls or his legs open you can see inside his body in skin colour: must not show.
+11. Footstep sounds for most materials, realistic, for the player AND the NPCs.
+12. Realistic damage: 1 headshot = dead, the rest realistic too.
