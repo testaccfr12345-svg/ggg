@@ -618,5 +618,45 @@ r("""			E.outUntil = t + rnd(2.2, 4.2)
 r("""		E.hideUntil = t + rnd(0.6, 1.5) * (E.hum.Health < 45 and 1.8 or 1)
 ""","""		E.hideUntil = t + rnd(0.5, 1.2) * (E.hum.Health < 45 and 1.8 or 1)
 """)
+# second reading (2026-12-22)
+r("""			task.delay(rnd(0.3, 0.9), function()
+				if o.alive and o.state ~= "combat" and o.state ~= "alert" then
+					o.lastKnown = pos
+""","""			task.delay(rnd(0.3, 0.9), function()
+				if o.alive and o.state ~= "combat" and o.state ~= "alert" then
+					o.lastKnown = pos
+					o.lastSeen = now() - 2.5 -- he was told where: he goes there, he does not ask where you are
+""")
+r("""	setCrouch(E, false)
+	E.hiding = false
+	if s == "calm" then
+""","""	setCrouch(E, false)
+	E.hiding, E.hunting, E.arrives = false, false, false
+	if s == "calm" then
+""")
+r("""		E.aware = 0 -- he has to see him again, or he shouts "there he is" for ever
+""","""		E.aware = 0 -- he has to see him again, or he shouts "there he is" for ever
+		E.model:SetAttribute("Aim", false) -- half up while he looks around (SoldierLife knows the state)
+""")
+r("""			say(E, "suppress")
+			for _ = 1, math.random(3, 6) do
+				if not E.alive or E.visible or E.running or E.hiding or E.state ~= "combat" or not fireAt(E, E.lastKnown + Vector3.new(0, 0.8, 0)) then
+					break
+				end
+				task.wait(E.C.gap)
+			end
+""","""			for i = 1, math.random(3, 6) do
+				if not E.alive or E.visible or E.running or E.hiding or E.state ~= "combat" or not fireAt(E, E.lastKnown + Vector3.new(0, 0.8, 0)) then
+					break
+				end
+				if i == 2 then
+					say(E, "suppress")
+				end
+				task.wait(E.C.gap)
+			end
+""")
+r("""		E.waitUntil = now() + rnd(1.5, 4)
+""","""		E.waitUntil = now() + rnd(3, 9) -- stands there, looks around, does something with his gun
+""")
 r('"Ahí está!"','"¡AHÍ ESTÁ!"')
 open('SoldierAI.server.lua','w').write(s); print(len(s.split('\n')),'lines')
