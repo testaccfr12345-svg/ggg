@@ -8,17 +8,13 @@ local Debris = game:GetService("Debris")
 local Moves = require(RS:WaitForChild("SoldierMoves"))
 local Motion = require(RS:WaitForChild("GunMotion"))
 local Fx = require(RS:WaitForChild("GunFx"))
+local Sounds = require(RS:WaitForChild("GunSounds"))
 
 local CF, V3 = CFrame.new, Vector3.new
 local MAX_TWIST, MAX_PITCH = math.rad(90), math.rad(40)
 local MUZZLE, PORT = V3(-0.021, 0.232, -2.845), CF(0.07, 0.40, -0.76) -- real end of the barrel, ejection port (gun space)
 local SND = {
 	shot = "rbxassetid://92548218332516",
-	magOut = "rbxassetid://79353004725229",
-	magIn = "rbxassetid://89348317732309",
-	magFloor = "rbxassetid://83449917197051",
-	boltPull = "rbxassetid://125672379880361",
-	boltRelease = "rbxassetid://83017477788592",
 }
 local BODY_STAYS = 18.8 -- seconds until the body fades (the server takes it away at 20)
 
@@ -119,13 +115,7 @@ local function loose(p, vel, spin, stay, noise)
 	end)
 	p.AssemblyLinearVelocity, p.AssemblyAngularVelocity = vel, spin
 	if noise then
-		local heard
-		p.Touched:Connect(function(hit)
-			if not heard and hit.CanCollide and not hit:IsDescendantOf(folder) then
-				heard = true
-				sound(noise, p, 0.5, 0.94 + math.random() * 0.12, 50)
-			end
-		end)
+		Sounds.lands(p, noise, folder)
 	end
 	Debris:AddItem(p, stay)
 end
@@ -150,29 +140,22 @@ local function endReload(r) -- finished or cut short: one magazine, in the gun
 	r.reload = nil
 end
 local STEPS = { -- what is heard and thrown while he reloads
-	{ Moves.RELOAD.knock - 0.02, function(r)
-		sound(SND.magOut, r.handle, 0.8, 1)
-	end },
 	{ Moves.RELOAD.knock, function(r)
 		if r.mag then
 			local p = bareMag(r)
 			p.CFrame = r.mag.CFrame
 			p.Parent = workspace
 			local g = r.handle.CFrame
-			loose(p, g.LookVector * 7 - g.UpVector * 3 + Vector3.yAxis * 4 + r.hrp.AssemblyLinearVelocity, g.RightVector * 11 + Vector3.yAxis * (math.random() * 8 - 4), 12, SND.magFloor)
+			loose(p, g.LookVector * 7 - g.UpVector * 3 + Vector3.yAxis * 4 + r.hrp.AssemblyLinearVelocity, g.RightVector * 11 + Vector3.yAxis * (math.random() * 8 - 4), 12, "mag_floor_rifle")
 			hide(r.mag, true)
 		end
 	end },
-	{ Moves.RELOAD.click - 0.01, function(r)
-		sound(SND.magIn, r.handle, 0.9, 1)
-	end },
-	{ Moves.RELOAD.bolt - 0.02, function(r)
-		sound(SND.boltPull, r.handle, 0.8, 1)
-	end },
-	{ Moves.RELOAD.release, function(r)
-		sound(SND.boltRelease, r.handle, 0.85, 1)
-	end },
 }
+for name, at in pairs({ ak_knock = Moves.RELOAD.knock, ak_slam = Moves.RELOAD.click, ak_bolt_back = Moves.RELOAD.release - 0.01, ak_bolt_fwd = Moves.RELOAD.release + 0.045 }) do
+	table.insert(STEPS, { Sounds.before(name, at), function(r)
+		Sounds.at(r.handle, name, 1, 6, 60)
+	end })
+end
 
 -- ===== dying =====
 -- The body stays anchored on the server, only the picture falls. Which way: away from the shot. A wall in the way shortens the fall, the ground may be higher, lower or tilted

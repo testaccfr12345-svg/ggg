@@ -12,6 +12,7 @@ local remote = ReplicatedStorage:WaitForChild("GunRemote")
 local Motion = require(ReplicatedStorage:WaitForChild("GunMotion")) -- springs, hand paths, breathing, sway, arms
 local Fx = require(ReplicatedStorage:WaitForChild("GunFx")) -- flash, smoke, shells, bullet marks
 local Cross = require(ReplicatedStorage:WaitForChild("Crosshair"))
+local Sounds = require(ReplicatedStorage:WaitForChild("GunSounds")) -- everything but the shots
 
 local CFG = {
 	RPM = 600,
@@ -26,7 +27,7 @@ local CFG = {
 	Range = 1000,
 	Fov = 80,
 	Skin = Color3.fromRGB(234, 184, 146),
-	Sounds = { Shot = { "rbxassetid://92548218332516", 1.5 }, Tail = { "rbxassetid://128307833126881", 0.15 }, MagOut = { "rbxassetid://79353004725229", 0.8 }, MagIn = { "rbxassetid://89348317732309", 0.9 } },
+	Sounds = { Shot = { "rbxassetid://92548218332516", 1.5 }, Tail = { "rbxassetid://128307833126881", 0.15 } },
 }
 
 local S = { cam = Motion.vec(), vk = Motion.vec(), vkApplied = nil, shake = CFrame.new(), bob = 0, bobA = 0, equipped = false, firing = false, reloading = false, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, heat = 0, smokeAlive = 0, blow = nil, reloadStart = 0, tailToken = 0, played = {}, burst = 0, lastBurst = 0, drift = 0, holsterAt = nil, drawAt = -10, boltAt = -1 }
@@ -57,57 +58,12 @@ for name, d in pairs(CFG.Sounds) do
 	s.Parent = SoundService
 	sounds[name] = s
 end
-local SFX = {
-	DryPistol = "rbxassetid://112461196875781",
-	DryRifle = "rbxassetid://79215911493437",
-	AKMagOut = "rbxassetid://79353004725229",
-	AKMagIn = "rbxassetid://89348317732309",
-	PistolMagOut = "rbxassetid://124552343108788",
-	PistolMagIn = "rbxassetid://116536605285934",
-	SlideRelease = "rbxassetid://127004958396188",
-	MagFloor = "rbxassetid://83449917197051",
-	ShellFloor = "rbxassetid://72854491055619",
-	BoltPull = "rbxassetid://125672379880361",
-	BoltRelease = "rbxassetid://83017477788592",
-}
-local function sfx(id, parent, vol, pitch)
-	local s = Instance.new("Sound")
-	s.SoundId = id
-	s.Volume = vol or 0.5
-	s.PlaybackSpeed = pitch or 1
-	s.RollOffMinDistance = 3
-	s.RollOffMaxDistance = 45
-	s.SoundGroup = Fx.Sounds
-	s.Parent = parent or SoundService
-	s:Play()
-	Debris:AddItem(s, 3)
-end
-local function landSound(part, id, vol)
-	local done = false
-	part.CanTouch = true
-	part.Touched:Connect(function(hit)
-		if done or not part.Parent then return end
-		local ch = player.Character
-		if ch and hit:IsDescendantOf(ch) then return end
-		if hit.Name == "Casing" then return end
-		done = true
-		sfx(id, part, vol, 0.92 + math.random() * 0.16)
-	end)
-end
 S.bloom, S.clickAt = 0, 0
-local dry = Instance.new("Sound")
-dry.SoundId = SFX.DryRifle
-dry.Volume = 0.6
-dry.SoundGroup = Fx.Sounds
-dry.Parent = SoundService
 local function dryClick()
 	if os.clock() - S.clickAt < 0.25 then return end
 	S.clickAt = os.clock()
-	dry.PlaybackSpeed = 0.95 + math.random() * 0.1
-	dry.TimePosition = 0
-	dry:Play()
+	Sounds.play("dry_rifle")
 end
-
 
 local magVis = motors.Mag.Part1
 local function bareMag() -- a magazine without the joints that hold it in the gun
@@ -137,7 +93,7 @@ local function dropMag() -- the old magazine, hit by the new one: it flies off f
 		m.CollisionGroup = "GunDebris"
 	end)
 	m.Parent = workspace
-	landSound(m, SFX.MagFloor, 0.7)
+	Sounds.lands(m, "mag_floor_rifle")
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	local cam = camera.CFrame
 	local fling = cam.LookVector * (7.6 + math.random() * 1.2) - cam.RightVector * (0.9 + math.random() * 0.8) + Vector3.new(0, 4.7 + math.random() * 0.6, 0)
@@ -467,18 +423,17 @@ TUNE.offAt = offAt
 _G.AKTune = TUNE
 local BOLT_EV = { -- what is heard and felt when the bolt is pulled
 	{ BOLT_AT + BOLT.pull, function()
-		sfx(SFX.BoltPull, nil, 0.8, 0.97 + math.random() * 0.06)
 		head:hit(0.25, 0, -0.25)
-	end },
-	{ BOLT_AT + BOLT.release, function()
-		sfx(SFX.BoltRelease, nil, 0.85, 0.97 + math.random() * 0.06)
 	end },
 	{ BOLT_AT + BOLT.slam, function()
 		knock:hit(V3(0.002, -0.005, -0.024), deg(-1.4, wob(0.4), -1.7 + wob(0.5))) -- the carrier slams shut and throws the gun forward
 		head:hit(-0.38, 0, 0.22)
 		head:shot(-0.18, 0, 0.55)
 	end },
+	{ Sounds.before("ak_bolt_back", BOLT_AT + 0.455, 1.07), function() Sounds.play("ak_bolt_back") end }, -- 1.07: between the clock of the reload and the one of the first draw
+	{ Sounds.before("ak_bolt_fwd", BOLT_AT + BOLT.slam, 1.07), function() Sounds.play("ak_bolt_fwd") end },
 }
+table.sort(BOLT_EV, function(a, b) return a[1] < b[1] end)
 local function reloadEvents(t)
 	local function once(key, at)
 		if t >= at and not S.played[key] then
@@ -487,6 +442,15 @@ local function reloadEvents(t)
 		end
 		return false
 	end
+	local function heard(name, at) -- the hit in the recording lands on this moment
+		if once(name, Sounds.before(name, at, TUNE.speed)) then Sounds.play(name) end
+	end
+	heard("ak_reach", 0)
+	heard("ak_tap", TAP)
+	heard("ak_knock", 0.595)
+	heard("ak_hook", HOOK)
+	heard("ak_slam", RELOAD.magIn)
+	heard("ak_grab", S.empty and BOLT_AT + 0.89 or 1.978)
 	S.knocked = t >= KNOCK
 	showNewMag(t >= NEW_MAG and not S.knocked)
 	if once("tap", TAP) then -- steel on steel: the new magazine lands on the catch
@@ -494,7 +458,6 @@ local function reloadEvents(t)
 		head:hit(0.14, 0, 0.10)
 	end
 	if once("out", RELOAD.magOut) then
-		play("MagOut", 0.97 + math.random() * 0.06)
 		knock:hit(V3(0.002, 0.010, 0.014), deg(2.2, wob(0.4), -2.0 + wob(0.4))) -- the catch gives, the whole gun jumps with the flick
 		head:hit(0.42, 0, -0.26)
 	end
@@ -506,7 +469,6 @@ local function reloadEvents(t)
 		head:hit(0.12, 0, 0.08)
 	end
 	if once("in", RELOAD.magIn) then
-		play("MagIn", 0.97 + math.random() * 0.06)
 		knock:hit(V3(-0.006, -0.010, 0.014), deg(2.3 + wob(0.4), 0.6, 2.0 + wob(0.5))) -- the swing ends in the click: grip goes down and back, front up, springs back in 0.1 s
 		head:hit(0.55, 0, -0.36)
 		head:shot(0.10, 0, 0.22)
@@ -625,6 +587,10 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	end
 	if vm.Parent ~= camera then
 		vm.Parent = camera
+	end
+	if S.rising then
+		S.rising = false
+		Sounds.play("draw_rifle")
 	end
 	if not TUNE.viewCF then camera.CFrame = camera.CFrame * S.shake:Inverse() end
 	S.bloom = math.max(0, S.bloom - CFG.SpreadRecover * dt)
@@ -789,6 +755,7 @@ local function equip(on)
 		S.holsterAt = nil
 		S.grabbed = false
 		draw:up(S.drawAt)
+		S.rising = true
 		grip:to(1, 0.30, 0.06) -- counts from the moment the gun starts to rise
 		if not S.known and S.ammo > 0 then
 			clip:play(FIRST, S.drawAt + 0.16)
@@ -799,6 +766,7 @@ local function equip(on)
 		S.holsterAt = now
 		dropClip()
 		player:SetAttribute("GunHolsterUntil", now + HOLSTER_T)
+		Sounds.play("holster_rifle")
 		draw:down(now, HOLSTER_T, (S.reloading and 1.12 or 1) + (S.near or 0) * 0.8) -- a gun that is up at a wall has a longer way down
 		grip:to(0, 0.22)
 		S.poseT = S.reloading and S.reloadT or nil

@@ -12,6 +12,7 @@ local remote = ReplicatedStorage:WaitForChild("GunRemote")
 local Motion = require(ReplicatedStorage:WaitForChild("GunMotion")) -- springs, hand paths, breathing, sway, arms
 local Fx = require(ReplicatedStorage:WaitForChild("GunFx")) -- flash, smoke, shells, bullet marks
 local Cross = require(ReplicatedStorage:WaitForChild("Crosshair"))
+local Sounds = require(ReplicatedStorage:WaitForChild("GunSounds")) -- everything but the shots
 
 local TOOL_NAMES = { ["USP Compact"] = false, ["USP Compact SD"] = true } -- true = found with the SIG SRD silencer
 local G = Guns.USP_Compact
@@ -81,43 +82,13 @@ for _, p in ipairs(parts) do
 	end
 end
 
-local SFX = {
-	DryPistol = "rbxassetid://112461196875781",
-	DryRifle = "rbxassetid://79215911493437",
-	AKMagOut = "rbxassetid://79353004725229",
-	AKMagIn = "rbxassetid://79828491543713",
-	PistolMagOut = "rbxassetid://124552343108788",
-	PistolMagIn = "rbxassetid://116536605285934",
-	SlideRelease = "rbxassetid://127004958396188",
-	MagFloor = "rbxassetid://83449917197051",
-	ShellFloor = "rbxassetid://72854491055619",
-}
-local function sfx(id, parent, vol, pitch)
-	local s = Instance.new("Sound")
-	s.SoundId = id
-	s.Volume = vol or 0.5
-	s.PlaybackSpeed = pitch or 1
-	s.RollOffMinDistance = 3
-	s.RollOffMaxDistance = 45
-	s.SoundGroup = Fx.Sounds
-	s.Parent = parent or SoundService
-	s:Play()
-	Debris:AddItem(s, 3)
-end
-local dry = Instance.new("Sound")
-dry.SoundId = SFX.DryPistol
-dry.Volume = 0.6
-dry.SoundGroup = Fx.Sounds
-dry.Parent = SoundService
 local clickAt = 0
 local function dryClick()
 	if os.clock() - clickAt < 0.25 then
 		return
 	end
 	clickAt = os.clock()
-	dry.PlaybackSpeed = 1.05 + math.random() * 0.1
-	dry.TimePosition = 0
-	dry:Play()
+	Sounds.play("dry_pistol")
 end
 
 
@@ -239,12 +210,16 @@ local function clearAmmo()
 	end
 end
 
+local HEARD = { usp_mag_out = 0.200, usp_mag_touch = 0.790, usp_mag_in = 0.840, usp_slide = 0.985, usp_grip = 1.070 } -- what touches when in the reload
 local function play(name, onDone)
 	local a = G.Anims[name]
 	S.anim, S.animT, S.animDone = a, 0, onDone
 	S.events = {}
 	for _, e in ipairs(a.events or {}) do
 		table.insert(S.events, { e[1], e[2] })
+	end
+	for sound, at in pairs(HEARD) do
+		table.insert(S.events, { Sounds.before(sound, at), sound })
 	end
 end
 
@@ -263,6 +238,7 @@ local function dropMag(at, dir)
 		m.CollisionGroup = "GunDebris"
 	end)
 	m.Parent = workspace
+	Sounds.lands(m, "mag_floor_pistol")
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	Motion.fall(m, (root and root.AssemblyLinearVelocity or Vector3.zero) + (dir and dir.Unit or -camera.CFrame.UpVector) * 7, camera.CFrame.RightVector * -1.5)
 	task.delay(5, function()
@@ -276,12 +252,15 @@ local function dropMag(at, dir)
 end
 
 local function onEvent(name)
+	if HEARD[name] then
+		Sounds.play(name)
+		return
+	end
 	if name == "MagIn" then
 		local take = math.min(G.MagSize, S.reserve)
 		S.ammo = (S.chambered and 1 or 0) + take
 		S.reserve -= take
 		refreshAmmo()
-		sfx(SFX.PistolMagIn, nil, 0.8, 0.97 + math.random() * 0.06)
 		knock:hit(V3(wob(0.002), 0.020, 0.003) * M.Seat, deg(-1.9, 0.6 + wob(0.4), -1.1 + wob(0.6)) * M.Seat) -- palm drives it home from below
 		head:hit(0.42 * M.Head, 0, -0.26 * M.Head)
 	elseif name == "MagDrop" then
@@ -289,9 +268,7 @@ local function onEvent(name)
 	elseif name == "MagRelease" then
 		knock:hit(V3(-0.002, 0.004, 0.005), deg(1.6, -0.5, -1.5 + wob(0.3))) -- thumb on the button, the wrist flicks
 		head:hit(0.14 * M.Head, 0, -0.10 * M.Head)
-		sfx(SFX.PistolMagOut, nil, 0.7, 0.97 + math.random() * 0.06)
 	elseif name == "SlideHome" then
-		sfx(SFX.SlideRelease, nil, 0.75, 0.97 + math.random() * 0.06)
 		knock:hit(V3(0, -0.002, -0.010) * M.Slam, deg(-1.6, wob(0.2), 0.4 + wob(0.3)) * M.Slam) -- the slide slams home and drags the muzzle down
 		head:hit(-0.30 * M.Head, 0, 0.16 * M.Head)
 	elseif name == "Regrip" then
@@ -493,11 +470,14 @@ local FIRST = {
 		{ 0.525, function()
 			onEvent("SlideHome")
 		end },
+		{ Sounds.before("usp_slide_back", 0.49), function() Sounds.play("usp_slide_back") end },
+		{ Sounds.before("usp_slide", 0.565), function() Sounds.play("usp_slide") end },
 		{ 0.86, function()
 			onEvent("Regrip")
 		end },
 	},
 }
+table.sort(FIRST.events, function(a, b) return a[1] < b[1] end)
 local function restPose() -- everything back in place while nobody can see it
 	level()
 	clip:stop()
@@ -558,6 +538,7 @@ local function equip(on, tool)
 		else
 			S.holsterAt = now
 			dropClip()
+			Sounds.play("holster_pistol")
 			draw:down(now, HOLSTER_T, (S.anim and (S.sd and 1.6 or 1.32) or 1) + (S.near or 0) * 0.8) -- a gun that is up at a wall has a longer way down
 			grip:to(0, 0.22)
 		end

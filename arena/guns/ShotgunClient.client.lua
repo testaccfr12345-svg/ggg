@@ -11,6 +11,7 @@ local remote = ReplicatedStorage:WaitForChild("GunRemote")
 local Motion = require(ReplicatedStorage:WaitForChild("GunMotion")) -- springs, hand paths, breathing, sway, arms
 local Fx = require(ReplicatedStorage:WaitForChild("GunFx")) -- flash, smoke, shells, bullet marks
 local Cross = require(ReplicatedStorage:WaitForChild("Crosshair"))
+local Sounds = require(ReplicatedStorage:WaitForChild("GunSounds")) -- everything but the shots
 local V3, ZERO, deg = Vector3.new, Vector3.zero, Motion.deg
 
 local TOOL_NAME = "Remington 870"
@@ -28,10 +29,6 @@ local CFG = {
 local SFX = {
 	Shot = "rbxassetid://132910718554322", -- SPAS-12 (old pick Saiga-12: 107337274148741)
 	Tail = "rbxassetid://128307833126881",
-	PumpBack = "rbxassetid://93253659271157", -- R1 (user pick): real Remington 870 rack, freesound 755495, back stroke
-	PumpFwd = "rbxassetid://119322001360049", -- R1 forward stroke
-	ShellIn = "rbxassetid://115301073608375", -- our original shell insert (user: keep it)
-	Dry = "rbxassetid://79215911493437",
 }
 
 local S = { cam = Motion.vec(), vk = Motion.vec(), vkApplied = nil, shake = CFrame.new(), bob = 0, bobA = 0, equipped = false, firing = false, tap = false, reloading = false, rl = nil, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, heat = 0, smokeAlive = 0, blow = nil, holsterAt = nil, drawAt = -10, pumpAt = -10, pumpEv = {}, spent = false, clickAt = 0, lift = 0 }
@@ -61,23 +58,10 @@ local function newSound(id, vol)
 end
 local shotSound = newSound(SFX.Shot, 1.6)
 local tailSound = newSound(SFX.Tail, 0.2)
-local dry = newSound(SFX.Dry, 0.6)
-local function sfx(id, vol, pitch)
-	local s = Instance.new("Sound")
-	s.SoundId = id
-	s.Volume = vol
-	s.PlaybackSpeed = pitch or (0.97 + math.random() * 0.06)
-	s.SoundGroup = Fx.Sounds
-	s.Parent = SoundService
-	s:Play()
-	Debris:AddItem(s, 2)
-end
 local function dryClick()
 	if os.clock() - S.clickAt < 0.25 then return end
 	S.clickAt = os.clock()
-	dry.PlaybackSpeed = 0.95 + math.random() * 0.1
-	dry.TimePosition = 0
-	dry:Play()
+	Sounds.play("dry_shotgun")
 end
 
 local function refreshAmmo()
@@ -142,8 +126,8 @@ end
 -- in between the hand holds it for 0.1 s. The clacks of the recordings land exactly on the stops: back stop 0.233 s, front stop 0.400 s
 -- (the sounds start earlier by their own lead)
 local PUMP_LEN, PUMP_BUSY = 0.70, 16 / 30 -- how long the hands move, how long the next shot has to wait (as before)
-local PUMP_EV = { back = 0.133, eject = 0.2, fwd = 0.295, home = 0.4 }
-local SHELL_IN_LEAD = 0 -- original insert sound plays right as the shell goes in
+local PUMP_EV = { back = 0.233, eject = 0.2, home = 0.4 } -- back stop, hull out, front stop
+local SHELL_IN = { "sg_shell_a", "sg_shell_b", "sg_shell_c" } -- three takes, so six shells never sound like a copy
 local PUMP = {
 	slide = Motion.path({ { 0, 0 }, { 0.138, 0, "rest" }, { 0.165, 0.040 }, { 0.215, 0.195 }, { 0.233, 0.240, "hit" }, { 0.248, 0.230 }, { 0.268, 0.239 }, { 0.312, 0.240 }, { 0.330, 0.247 }, { 0.348, 0.205 }, { 0.386, 0.055 }, { 0.400, 0, "hit" }, { 0.424, 0.024 }, { 0.458, 0, "rest" } }),
 	-- the whole gun answers every stroke: dragged back, right and down at the rear stop, thrown forward and left at the front stop, then it sinks
@@ -420,9 +404,10 @@ local function animStep(now)
 			if TUNE.freeze then
 				t, r.t0 = TUNE.freeze, now - TUNE.freeze / pace
 			end
-			if t >= TUNE.insertT - SHELL_IN_LEAD * pace and not r.ev.snd and not TUNE.freeze then
+			local shell = SHELL_IN[r.n % 3 + 1]
+			if t >= Sounds.before(shell, TUNE.insertT, pace) and not r.ev.snd and not TUNE.freeze then
 				r.ev.snd = true
-				sfx(SFX.ShellIn, 0.85) -- starts a bit early so its click lands when the shell goes in
+				Sounds.play(shell)
 			end
 			if t >= TUNE.insertT and not r.ev.s and not TUNE.freeze then
 				r.ev.s = true
@@ -461,6 +446,7 @@ local function animStep(now)
 			if t >= OUT_T then
 				S.reloading = false
 				S.rl = nil
+				Sounds.play("sg_grab")
 				knock:hit(V3(0.002, 0.006, 0.002), deg(0.6, 0, 0.6)) -- palm lands on the pump
 				head:hit(0.12, 0, 0.08)
 				if r.rack or not r.stop then
@@ -478,23 +464,23 @@ local function animStep(now)
 	local pu = now - S.pumpAt
 	if pu >= 0 and pu < PUMP_LEN then
 		local ev = S.pumpEv
-		if pu >= PUMP_EV.back and not ev.b then
+		if pu >= Sounds.before("sg_pump_back", PUMP_EV.back) and not ev.b then
 			ev.b = true
-			sfx(SFX.PumpBack, 0.9)
+			Sounds.play("sg_pump_back")
 		end
 		if pu >= PUMP_EV.eject and not ev.e then
 			ev.e = true
 			if S.spent then fx:eject() end
 			S.spent = false
 		end
-		if pu >= 0.233 and not ev.s then
+		if pu >= PUMP_EV.back and not ev.s then
 			ev.s = true
 			knock:hit(V3(0.003, -0.004, 0.012), deg(1.0, wob(0.2), -1.1 + wob(0.3))) -- back stop
 			head:hit(0.28, 0, -0.30)
 		end
-		if pu >= PUMP_EV.fwd and not ev.f then
+		if pu >= Sounds.before("sg_pump_fwd", PUMP_EV.home) and not ev.f then
 			ev.f = true
-			sfx(SFX.PumpFwd, 0.9)
+			Sounds.play("sg_pump_fwd")
 		end
 		if pu >= PUMP_EV.home and not ev.h then
 			ev.h = true
@@ -538,6 +524,10 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	end
 	if vm.Parent ~= camera then
 		vm.Parent = camera
+	end
+	if S.rising then
+		S.rising = false
+		Sounds.play("draw_shotgun")
 	end
 	if not TUNE.viewCF then camera.CFrame = camera.CFrame * S.shake:Inverse() end
 	local ready = S.equipped and not drawing() and not S.reloading and not pumping()
@@ -745,11 +735,13 @@ local function equip(on)
 		if not S.known and S.ammo > 0 then S.needRack = true end -- just picked up: it gets pumped once
 		S.known = true
 		draw:up(S.drawAt)
+		S.rising = true
 		grip:to(1, 0.30, 0.06) -- counts from the moment the gun starts to rise
 		vm.Parent = camera
 	else
 		S.holsterAt = now
 		player:SetAttribute("GunHolsterUntil", now + HOLSTER_T)
+		Sounds.play("holster_rifle")
 		draw:down(now, HOLSTER_T, (S.reloading and 1.25 or 1) + (S.near or 0) * 0.8) -- a gun that is up at a wall has a longer way down
 		grip:to(0, 0.22)
 		S.firing = false
