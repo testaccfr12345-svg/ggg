@@ -523,3 +523,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 The Horizon: objective UI a bit bigger and in the middle of the screen height.
 - 2026-12-22: the container restarted and stopped 3 background jobs of The Hit (soldier walk/run/crouch, gun looks, choke + knife playable). Not started again until the user says go.
 - 2026-12-22 The Horizon: zip with objective (no + button, no icons), pins and achievements given to the user.
+- 2026-12-22 The Horizon: fake test pins switched off in the pins script and the zip.

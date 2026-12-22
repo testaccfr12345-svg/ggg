@@ -9,7 +9,7 @@ local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
 local CONFIG = {
-	ShowTest = true,
+	ShowTest = false,
 	MaxPins = 10,
 	NameMax = 20,
 	Range = 300,
