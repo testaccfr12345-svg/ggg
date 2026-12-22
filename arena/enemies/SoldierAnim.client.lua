@@ -320,7 +320,7 @@ local function stepAlive(r, dt)
 	r.aimK += ((aiming and 1 or 0) - r.aimK) * (1 - math.exp(-9 * dt))
 	r.crouchK += ((m:GetAttribute("Crouch") == true and 1 or 0) - r.crouchK) * (1 - math.exp(-8 * dt))
 
-	-- the chest turns to the target, head, gun and arms look up and down to it; when the legs turn under him the chest stays on the target
+	-- head, arms and gun turn to the target, the chest stays straight; when he steps around they stay on the target
 	local here = r.hrp.CFrame
 	local yaw = yawOf(here.LookVector)
 	local turned = wrap(yaw - (r.yaw or yaw))

@@ -4,6 +4,7 @@
 -- States: calm (patrol / stand) -> suspicious (heard or half saw something) -> alert (reaction) -> combat (cover, peek, long bursts, reload)
 --         -> search (last known spot) -> return.
 -- He only shoots at what he sees. He notices you with his eyes (cone, distance, how long, crouched = later) or his ears: running far, walking near, crouching never.
+local Moves = require(game:GetService("ReplicatedStorage"):WaitForChild("SoldierMoves"))
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local SS = game:GetService("ServerStorage")
@@ -262,7 +263,8 @@ local function goTo(E, goal, run, onDone)
 	end)
 end
 
--------------------------------------------------------------------- facing (legs turn only past ~80 deg; the upper body twists +-90 on the client)
+-------------------------------------------------------------------- facing (the chest never turns against the legs: the whole man turns, head, arms and gun do the last bit on the client)
+local BLADE = math.rad(14) -- he stands a little sideways, left foot in front, so both arms reach the gun
 local function yawTo(E, point)
 	local d = flat(point - E.hrp.Position)
 	if d.Magnitude < 0.5 then
@@ -278,7 +280,7 @@ local function faceBody(E, point)
 	if d.Magnitude < 0.5 then
 		return
 	end
-	E.align.CFrame = CFrame.lookAt(Vector3.zero, d.Unit)
+	E.align.CFrame = CFrame.lookAt(Vector3.zero, d.Unit) * CFrame.Angles(0, -BLADE, 0)
 	E.align.Enabled = true
 	E.hum.AutoRotate = false
 end
@@ -286,6 +288,20 @@ end
 local function freeBody(E)
 	E.align.Enabled = false
 	E.hum.AutoRotate = true
+	E.turning = false
+end
+
+-- keeps the point in front of him. Standing he lets it go some degrees to the side before he steps around, walking he always faces it
+local function follow(E, point, slack)
+	local off = math.abs(yawTo(E, point) - BLADE)
+	if E.moving or off > slack then
+		E.turning = true
+	elseif off < math.rad(4) then
+		E.turning = false
+	end
+	if E.turning then
+		faceBody(E, point)
+	end
 end
 
 local function lookAt(E, point)
@@ -493,7 +509,8 @@ end
 
 -- gun thread: long bursts while he sees you, short ones into your corner when you just went behind it
 local function facing(E)
-	return math.abs(yawTo(E, E.aimAt or E.hrp.Position)) < math.rad(95)
+	local y = yawTo(E, E.aimAt or E.hrp.Position)
+	return y > math.rad(-30) and y < math.rad(58) -- as far as his arms take the gun
 end
 local function gunLoop(E)
 	while E.alive do
@@ -740,13 +757,11 @@ local function combat(E)
 	local tHead = threat + Vector3.new(0, 1.5, 0)
 	lookAt(E, tHead)
 
-	-- legs: when standing, turn the whole body only if the twist is not enough
-	if not E.moving then
-		if math.abs(yawTo(E, threat)) > math.rad(70) then
-			faceBody(E, threat)
-		end
-	elseif E.running then
+	-- running, or walking to where he lost you: he looks where he goes. Else he faces you
+	if E.moving and (E.running or E.hunting and not E.visible) then
 		freeBody(E)
+	else
+		follow(E, threat, math.rad(26))
 	end
 
 	-- lost him: first the gun stays on the corner, then he goes and looks
@@ -862,7 +877,11 @@ local function search(E)
 		return
 	end
 	if E.moving then
+		freeBody(E)
 		return
+	end
+	if E.aimAt then
+		follow(E, E.aimAt, math.rad(40))
 	end
 	if t > E.searchLook then
 		E.searchLook = t + rnd(1.2, 2.2)
@@ -913,14 +932,16 @@ local function think(E, dt)
 	end
 
 	if E.state == "calm" then
-		freeBody(E)
+		if E.moving or not E.aimAt then
+			freeBody(E)
+		else
+			follow(E, E.aimAt, math.rad(75)) -- the head looks around, he only steps around when it is behind him
+		end
 		patrol(E)
 	elseif E.state == "suspicious" then
 		if E.lastKnown then
 			lookAt(E, E.lastKnown + Vector3.new(0, 1.5, 0))
-			if math.abs(yawTo(E, E.lastKnown)) > math.rad(50) then
-				faceBody(E, E.lastKnown)
-			end
+			follow(E, E.lastKnown, math.rad(45))
 		end
 		if E.aware <= 0.05 then
 			freeBody(E)
@@ -931,9 +952,7 @@ local function think(E, dt)
 	elseif E.state == "alert" then
 		if E.lastKnown then
 			lookAt(E, E.lastKnown + Vector3.new(0, 1.5, 0))
-			if math.abs(yawTo(E, E.lastKnown)) > math.rad(80) then
-				faceBody(E, E.lastKnown)
-			end
+			follow(E, E.lastKnown, math.rad(26))
 		end
 		if t >= E.reactUntil then
 			setState(E, "combat")
@@ -1001,6 +1020,17 @@ local function spawnAt(sp)
 			end
 		end
 	end
+	-- the server's own copy stands in the same straight pose the clients draw, else its old one shines through on the screen
+	local J = Moves.pose({ aim = 0, twist = 0, pitch = 0, breath = 0 })
+	local ra = m["Right Arm"]
+	for n, jt in pairs({ root = hrp:FindFirstChild("RootJoint"), neck = m.Torso:FindFirstChild("Neck"), rs = m.Torso:FindFirstChild("Right Shoulder"), ls = m.Torso:FindFirstChild("Left Shoulder"), rh = m.Torso:FindFirstChild("Right Hip"), lh = m.Torso:FindFirstChild("Left Hip") }) do
+		jt.C0 = J[n]
+	end
+	for _, w in ipairs(m:GetDescendants()) do
+		if w:IsA("Weld") and w.Part0 == ra and w:FindFirstAncestor("AKM") then
+			w.C0 = J.gun
+		end
+	end
 	local base = sp.CFrame
 	local look = flat(base.LookVector)
 	look = look.Magnitude > 0.1 and look.Unit or Vector3.new(0, 0, -1)
@@ -1014,6 +1044,7 @@ local function spawnAt(sp)
 	align.Attachment0 = att
 	align.MaxTorque = 1e6
 	align.Responsiveness = 14
+	align.MaxAngularVelocity = 7 -- he steps around, he does not snap
 	align.Enabled = false
 	align.Parent = hrp
 	m.Parent = folder

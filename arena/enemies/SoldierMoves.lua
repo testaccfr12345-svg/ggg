@@ -14,25 +14,25 @@ local function turn(v)
 end
 
 -- ===== stances =====
--- er, el = where the back ends of the arms sit on the body. hr, hl = where the ends of the hands sit on the gun
+-- The chest never turns against the legs. Head, arms and gun turn to the target, and the server turns the whole man for the rest.
+-- er, el = shoulders: where the back ends of the arms come from (chest). hr, hl = where the ends of the hands sit on the gun
 local IDLE = { -- low ready: stock at the chest, muzzle down to his left, wood in the left hand
-	root = CF(0, 0, 0, 0.8988, 0, -0.4384, 0, 1, 0, 0.4384, 0, 0.8988),
-	neck = CF(0, 1.5, 0, 0.8988, 0, 0.4384, -0.0306, 0.9976, 0.0627, -0.4373, -0.0698, 0.8966),
+	neck = CF(0, 1.5, 0) * ang(-3.6, 0, -1.8),
 	gun = CF(-0.0561, -0.0894, -0.9509, 0.4067, -0.537, 0.7391, 0, 0.809, 0.5878, -0.9135, -0.2391, 0.3291),
 	er = V3(1.431, 0.438, -0.111), el = V3(-1.413, 0.509, -0.138), hr = V3(0.044, -0.338, -0.291), hl = V3(-0.311, -0.253, -1.574),
 }
-local AIM = { -- stock in the shoulder, right arm level, left arm up from under the left shoulder
-	root = CF(0, 0, 0, 0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071),
-	neck = CF(0.04, 1.5, -0.05, 0.7061, 0.0619, 0.7054, -0.1561, 0.9853, 0.0698, -0.6907, -0.1593, 0.7054),
-	gun = CF(0.0624, 0.816, -1.1731, 0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071),
-	er = V3(1.025, 0.218, 0.112), el = V3(-0.913, -0.341, -0.606), hr = V3(0.1, -0.29, -0.36), hl = V3(-0.145, -0.252, -1.801),
+local AIM = { -- stock on the shoulder beside the cheek. neck and gun: the target is straight ahead (-z), they turn around his neck with it
+	neck = CF(0, 1.5, 0) * ang(-4, 0, -9),
+	gun = CF(0.80, 0.84, -0.95),
+	er = V3(1.45, 0.25, 0.30), el = V3(-1.15, -0.15, -0.30), hr = V3(0.1, -0.29, -0.36), hl = V3(-0.145, -0.252, -1.45),
 }
 local WORK = { -- reload: stock under the arm, barrel up and across, the well turned to the left hand, eyes on it
-	root = ang(2, -30, 0),
 	neck = CF(0.04, 1.47, -0.08) * ang(-17, 40, -4),
 	gun = CF(0.16, 0.30, -1.06) * ang(27, 52, -24),
 	er = V3(1.32, 0.20, 0.30), el = V3(-1.30, 0.50, -0.20), hr = V3(0.07, -0.31, -0.32), hl = V3(-0.25, -0.25, -1.65),
 }
+local LEFT, RIGHT, HEAD = rad(50), rad(22), rad(70) -- how far the arms take the gun, how far the head turns
+Moves.LEFT, Moves.RIGHT = LEFT, RIGHT
 Moves.GUN_SCALE = 0.902
 local function mix(a, b, k)
 	if k <= 0 then
@@ -98,8 +98,8 @@ local RIBS = V3(-0.80, -0.62, 0.02) -- back end of the left arm while it works c
 local PULL = V3(1.62, 0.34, 0.50) -- back end of the right arm at the bolt
 
 -- ===== the pose of a living soldier =====
--- s: aim 0..1, twist = chest against the legs, pitch = up / down to the target (both radians), kick = recoil, breath (radians), reload = seconds (of 2.6) or nil,
---    swing = legs (radians), bob = studs, kneel 0..1 = down on one knee
+-- s: aim 0..1, twist = how far the target is to his left, pitch = up / down to the target (both radians), kick = recoil, breath (radians), reload = seconds (of 2.6) or nil,
+--    swing = legs (radians), open = feet apart (radians), bob = studs, kneel 0..1 = down on one knee
 -- returns the C0 of every joint, newMag = magazine in the left hand (torso space) or nil, oldTilt = how far the old one gave way (degrees)
 function Moves.pose(s)
 	local st = mix(IDLE, AIM, s.aim)
@@ -109,15 +109,17 @@ function Moves.pose(s)
 		st = mix(st, WORK, work)
 	end
 	local k = s.kick or 0
-	-- the chest stays upright, it only leans a little with him. Head, gun and arms do the looking up and down
+	-- the chest stays straight over the legs, it only leans a little with him. Head, gun and arms do the looking
 	local look = s.pitch * (1 - 0.75 * work)
 	local body = t and PATH.body:at(t) or ZERO
-	local root = CFrame.Angles(0, s.twist, 0) * CFrame.Angles(look * 0.10 - k * 0.04, 0, 0) * st.root * turn(body)
-	-- the gun turns up and down around the shoulders, in the direction he looks, not in the direction of his chest
-	local stance = st.root.Rotation
-	local reach = (0.45 + 0.55 * s.aim) * 0.90 -- the rest does the chest
-	local lift = CF(0, 0.55, 0) * stance:Inverse() * CFrame.Angles(look * reach + k * 0.09 + s.breath, 0, 0) * CF(0, 0, k * 0.12 + math.max(0, look) * 0.34 * s.aim) * stance * CF(0, -0.55, 0)
+	local lean = CFrame.Angles(look * 0.10 - k * 0.04, 0, 0)
+	local root = lean * turn(V3(body.X, body.Y * 0.3, body.Z))
+	-- the gun turns to the target around his neck and up and down around the shoulders. Not aiming it stays in front of the chest
+	local side = lean:Inverse() * CFrame.Angles(0, math.clamp(s.twist, -RIGHT, LEFT) * s.aim * (1 - work), 0)
+	local reach = 0.505 + 0.495 * s.aim
+	local lift = CF(0, 0.55, 0) * side * CFrame.Angles(look * reach + k * 0.09 + s.breath, 0, 0) * CF(0, 0, k * 0.12 + math.max(0, look) * 0.34 * s.aim) * CF(0, -0.55, 0)
 	local gun = lift * st.gun
+	lift *= side:Inverse() -- for the shoulders: only up and down
 	local half, more = lift:Lerp(CFrame.identity, 0.5), lift:Lerp(CFrame.identity, 0.3) -- the shoulders give a part of it
 	if t then
 		local g = PATH.gunR:at(t)
@@ -154,15 +156,15 @@ function Moves.pose(s)
 	local down = CF(0, -(s.bob or 0), 0)
 	local sunk = CF(0, -KNEEL_SINK * kn, 0) * down * root
 	local seat = sunk:Inverse() * down -- the legs stay on the ground when the body goes down
-	local legR = HIP_R * CF(0, 1, 0) * CFrame.Angles(s.swing or 0, 0, 0) * CF(0, -1, 0)
-	local legL = HIP_L * CF(0, 1, 0) * CFrame.Angles(-(s.swing or 0), 0, 0) * CF(0, -1, 0)
+	local legR = HIP_R * CF(0, 1, 0) * CFrame.Angles(s.swing or 0, 0, s.open or 0) * CF(0, -1, 0)
+	local legL = HIP_L * CF(0, 1, 0) * CFrame.Angles(-(s.swing or 0), 0, -(s.open or 0)) * CF(0, -1, 0)
 	if kn > 0 then
 		legR, legL = legR:Lerp(KNEEL_R, kn), legL:Lerp(KNEEL_L, kn)
 	end
 	local head = t and PATH.head:at(t) or ZERO
 	return {
 		root = sunk,
-		neck = st.neck * CFrame.Angles(look * 0.92 + s.breath * 0.5, 0, 0) * turn(head),
+		neck = CF(st.neck.Position) * lean:Inverse() * CFrame.Angles(0, math.clamp(s.twist, -HEAD, HEAD) * (1 - 0.7 * work), 0) * st.neck.Rotation * CFrame.Angles(look * 0.92 + s.breath * 0.5, 0, 0) * turn(head),
 		rs = rs, ls = ls, gun = rs:Inverse() * gun,
 		rh = seat * legR,
 		lh = seat * legL,
