@@ -518,3 +518,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 The Horizon: objective + pins running in Rustudio; spin pictures and sound uploaded.
 - 2026-12-22 The Horizon: objective UI good, pop animations removed (looked AI); legendary spin installed in the lobby test place.
 - 2026-12-22 The Horizon: new legendary spin rejected and removed, his old one is back. Topic closed, no mythic.
+- 2026-12-22 The Horizon: Quartz logo removed from the lobby.
