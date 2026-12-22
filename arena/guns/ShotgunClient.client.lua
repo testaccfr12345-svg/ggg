@@ -180,6 +180,7 @@ local elbow = Motion.glide(0) -- left elbow: 0 = pumping, 1 = loading
 local wrist = Motion.num() -- twist of the left forearm
 local handover = Motion.blend(3.6)
 local head = Motion.head() -- the camera leans with the work and feels the knocks
+local wall = Motion.wall({ pivot = PIVOT, front = V3(0.29, -0.28, -2.10), pos = V3(0.12, -0.50, 0.72), rot = deg(56, 14, -22), level = V3(0.02, -0.12, 0.98) })
 local function wob(a) -- small random part, so no two are the same
 	return (math.random() - 0.5) * 2 * a
 end
@@ -602,7 +603,9 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	local L = TUNE.rot
 	local ref = Motion.around(PIVOT, TUNE.hpos, deg(TUNE.hrot.X, TUNE.hrot.Y, TUNE.hrot.Z)) * CFrame.new(TUNE.move * loadP.p + P + pressP.p) * GUN_REST
 		* LOAD_PIV * CFrame.Angles(math.rad(L.X * loadR.p), math.rad(L.Y * loadR.p), math.rad(L.Z * loadZ.p)) * Motion.euler((R + pressR.p) * math.rad(1)) * LOAD_PIV:Inverse()
-	local base = Motion.around(PIVOT, dp, dr) * ref
+	local away, near = wall:step(dt, cam, ch, now - S.lastShot < 0.45)
+	S.near = near
+	local base = Motion.around(PIVOT, dp, dr) * away * ref
 	local kp, kr = kick:step(dt)
 	local np, nr = knock:step(dt)
 	local gun = Motion.around(PIVOT, lp + bob, lr) * base * GUN_C0_INV * Motion.around(PIVOT, kp + np, kr + nr) * GUN_C0
@@ -697,7 +700,7 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	S.shake = CFrame.Angles(shake.X, shake.Y, 0) -- taken off again next frame; the roll goes away by itself (the camera script rebuilds it level)
 	if not TUNE.viewCF then
 		camera.CFrame *= CFrame.Angles(math.rad(vkNow.X - vkLast.X), math.rad(vkNow.Y - vkLast.Y), 0)
-		Cross.show("ring", spreadNow(hum), (S.reloading or drawing()) and 0.35 or 1) -- fades back while it cannot shoot
+		Cross.show("ring", spreadNow(hum), (S.reloading or drawing()) and 0.35 or 1 - 0.6 * near) -- fades back while it cannot shoot
 		camera.CFrame *= S.shake * CFrame.Angles(0, 0, shake.Z)
 	end
 end)
@@ -746,7 +749,7 @@ local function equip(on)
 	else
 		S.holsterAt = now
 		player:SetAttribute("GunHolsterUntil", now + HOLSTER_T)
-		draw:down(now, HOLSTER_T, S.reloading and 1.25 or 1)
+		draw:down(now, HOLSTER_T, (S.reloading and 1.25 or 1) + (S.near or 0) * 0.8) -- a gun that is up at a wall has a longer way down
 		grip:to(0, 0.22)
 		S.firing = false
 		if (S.rl and S.rl.rack and S.rl.n > 0) or now - S.pumpAt < PUMP_EV.home then

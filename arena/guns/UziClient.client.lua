@@ -554,6 +554,7 @@ local function armTo(handG, W)
 end
 
 local GRIP_V = TUNE.grip -- the body turns the gun around the hand on the grip (view space)
+local wall = Motion.wall({ pivot = GRIP_V, front = V3(0.38, -0.23, -1.66), pos = V3(0.05, -0.16, 0.60), rot = deg(46, 10, -10), level = V3(0.02, -0.08, 0.85) })
 local L_REST_V = holdU() * GC0 * armTo(PARK, holdU()) -- left arm waiting below the picture (view space)
 local L_LEN = ARM_HALF - 0.07
 local L_PARK_V = CFrame.new(L_REST_V * V3(0, L_LEN, 0)) -- and where its hand is then
@@ -720,7 +721,9 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	local dp, dr = draw:step(now, dt)
 	local W = holdU() * CFrame.new(gunP.p) * GC0 * Motion.euler(gunR.p * math.rad(1)) * GC0_INV
 	local ref = W * GC0
-	local base = Motion.around(GRIP_V, dp, dr) * ref
+	local away, near, wp, wr = wall:step(dt, cam, ch, now - S.lastShot < 0.45)
+	S.near = near
+	local base = Motion.around(GRIP_V, dp, dr) * away * ref
 	local kp, kr = kick:step(dt)
 	local np, nr = knock:step(dt)
 	local gun = Motion.around(GRIP_V, lp + bob, lr) * base * GC0_INV * Motion.around(PIVOT, kp, kr) * GC0 * Motion.around(R_HAND, np, nr)
@@ -737,7 +740,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	-- right arm: the hand stays on the grip, the elbow with the body, the forearm gives with every shot
 	local arm = rightArm(W, math.clamp(drop.p, -0.05, 1.05))
 	local handR = R_SIGN * R_HALF
-	local armV = Motion.around(GRIP_V, dp, dr * 0.25) * ref * arm
+	local armV = Motion.around(GRIP_V, dp + wp, (dr + wr) * 0.25) * ref * arm
 	motors.RightArm.Transform = RC0_INV * inv * Motion.arm(armV, handR, armV * V3(0, -handR * 1.5, 0), lp * 0.35, gun * (arm * V3(0, handR, 0)))
 
 	-- left hand and magazine: on the gun they ride with it, away from it they belong to the body
@@ -773,7 +776,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	S.shake = CFrame.Angles(shake.X, shake.Y, 0) -- taken off again next frame; the roll goes away by itself (the camera script rebuilds it level)
 	if not TUNE.viewCF then
 		camera.CFrame *= CFrame.Angles(math.rad(vkNow.X - vkLast.X), math.rad(vkNow.Y - vkLast.Y), 0)
-		Cross.show("lines", spreadNow(hum) / 2, (S.reloading or drawing()) and 0.35 or 1) -- fades back while it cannot shoot
+		Cross.show("lines", spreadNow(hum) / 2, (S.reloading or drawing()) and 0.35 or 1 - 0.6 * near) -- fades back while it cannot shoot
 		camera.CFrame *= S.shake * CFrame.Angles(0, 0, shake.Z)
 	end
 end)
@@ -822,7 +825,7 @@ local function equip(on)
 		S.holsterAt = now
 		dropClip()
 		player:SetAttribute("GunHolsterUntil", now + HOLSTER_T)
-		draw:down(now, HOLSTER_T, S.reloading and 1.3 or 1)
+		draw:down(now, HOLSTER_T, (S.reloading and 1.3 or 1) + (S.near or 0) * 0.8) -- a gun that is up at a wall has a longer way down
 		S.poseT = S.reloading and S.reloadT or nil
 		S.firing = false
 		S.reloading = false

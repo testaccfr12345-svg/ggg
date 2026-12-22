@@ -568,7 +568,7 @@ local function equip(on, tool)
 		else
 			S.holsterAt = now
 			dropClip()
-			draw:down(now, HOLSTER_T, S.anim and (S.sd and 1.6 or 1.32) or 1)
+			draw:down(now, HOLSTER_T, (S.anim and (S.sd and 1.6 or 1.32) or 1) + (S.near or 0) * 0.8) -- a gun that is up at a wall has a longer way down
 			grip:to(0, 0.22)
 		end
 		player:SetAttribute("GunHolsterUntil", now + HOLSTER_T)
@@ -626,6 +626,7 @@ local function stepRate(v)
 	return st * math.pi
 end
 local HAND_V = HIP * R_HAND -- right hand at the hold (view space): the point the body turns the gun around
+local wall = Motion.wall({ pivot = HAND_V, front = V3(0.50, -0.36, -2.11), pos = V3(0.02, -0.20, 1.04), rot = deg(62, 7, -9), level = V3(0.02, -0.08, 1.22) })
 local KICK_AT = V3(0, 0, 0.08)
 local L_REST = HIP * L_ARM
 local L_ELBOW = L_REST * V3(0, -L_HALF * 1.3, 0)
@@ -733,9 +734,11 @@ RunService:BindToRenderStep("DeagleView", Enum.RenderPriority.Camera.Value + 1, 
 	local up = grip:step(real)
 	local lp, lr = life:step(dt, camera.CFrame, root, hum, (1 - math.clamp(left, 0, 1)) * math.clamp(up, 0, 1), quiet)
 	local dp, dr = draw:step(now, real)
-	local base = Motion.around(HAND_V, dp, dr) * ref
+	local away, near, wp, wr = wall:step(dt, cam, ch, now - S.last < 0.45)
+	S.near = near
+	local base = Motion.around(HAND_V, dp, dr) * away * ref
 	local held = ref:Inverse() * (armRef * V3(0, R_HALF, 0)) -- where the right hand sits on the gun right now
-	armRef = Motion.around(HAND_V, dp, dr * 0.2) * armRef -- drawing: the wrist bends, the forearm comes up from below
+	armRef = Motion.around(HAND_V, dp + wp, dr * 0.2 + wr * 0.25) * armRef -- drawing: the wrist bends, the forearm comes up from below
 	local kp, kr = kick:step(dt)
 	local np, nr = knock:step(dt)
 	local gunV = Motion.around(HAND_V, lp + bob, lr) * base * Motion.around(KICK_AT, kp, kr) * Motion.around(R_HAND, np, nr)
@@ -785,7 +788,7 @@ RunService:BindToRenderStep("DeagleView", Enum.RenderPriority.Camera.Value + 1, 
 		silencer.CFrame = muzzlePart.CFrame * CFrame.new(0, 0, -(silencer.Size.Z / 2 - SIL_INSET))
 	end
 	fx:place(gunCF * CFrame.new(V.Eject), vel)
-	Cross.show("lines", spreadNow(hum), (S.reloading or drawing()) and 0.35 or 1) -- fades back while it cannot shoot
+	Cross.show("lines", spreadNow(hum), (S.reloading or S.anim or drawing()) and 0.35 or 1 - 0.6 * near) -- fades back while it cannot shoot
 	if S.dropMag then
 		S.dropMag = nil
 		dropMag(cam * magV * rel[magPart], (cam * magV):VectorToWorldSpace(V.MagAxis))

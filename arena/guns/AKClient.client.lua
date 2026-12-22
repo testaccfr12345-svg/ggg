@@ -290,6 +290,7 @@ local life = Motion.life({ seed = 3 })
 local kick = Motion.kick({ posHz = 5.2, posZ = 0.75, rotHz = 5.6, rotZ = 0.30, armHz = 2.7, armZ = 0.68 }) -- the push lands after 2 frames, the muzzle is up after 4, both sink back at their own pace
 local knock = Motion.kick({ posHz = 6.0, posZ = 0.42, rotHz = 5.4, rotZ = 0.42 })
 local head = Motion.head() -- the camera leans with the work and feels the knocks
+local wall = Motion.wall({ pivot = PIVOT, front = V3(0.24, -0.37, -2.23), pos = V3(0.12, -0.50, 0.72), rot = deg(56, 14, -22), level = V3(0.02, -0.12, 1.05) })
 local gunP, gunR, elbowP = Motion.vec(), Motion.vec(), Motion.vec()
 local clip = Motion.clip() -- first draw
 local handover, magover = Motion.blend(3.6), Motion.blend(4.5)
@@ -682,7 +683,9 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	local dp, dr = draw:step(now, dt)
 	local ref = Motion.around(PIVOT, TUNE.hpos, deg(TUNE.hrot.X, TUNE.hrot.Y, TUNE.hrot.Z)) * TILT * CFrame.new(gunP.p) * HOLD * GC0 * Motion.euler(gunR.p * math.rad(1))
 	TUNE.gunRot = ref.Rotation -- TEMP tuner: lets it edit reload keys in screen axes
-	local base = Motion.around(PIVOT, dp, dr) * ref
+	local away, near = wall:step(dt, cam, ch, now - S.lastShot < 0.45)
+	S.near = near
+	local base = Motion.around(PIVOT, dp, dr) * away * ref
 	local kp, kr = kick:step(dt)
 	local np, nr = knock:step(dt)
 	local gun = Motion.around(PIVOT, lp + bob, lr) * base * GC0_INV * Motion.around(PIVOT, kp + np, kr + nr) * GC0
@@ -721,7 +724,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	S.shake = CFrame.Angles(shake.X, shake.Y, 0) -- taken off again next frame; the roll goes away by itself (the camera script rebuilds it level)
 	if not TUNE.viewCF then
 		camera.CFrame *= CFrame.Angles(math.rad(vkNow.X - vkLast.X), math.rad(vkNow.Y - vkLast.Y), 0)
-		Cross.show("lines", spreadNow(hum) / 2, (S.reloading or drawing()) and 0.35 or 1) -- fades back while it cannot shoot
+		Cross.show("lines", spreadNow(hum) / 2, (S.reloading or drawing()) and 0.35 or 1 - 0.6 * near) -- fades back while it cannot shoot
 		camera.CFrame *= S.shake * CFrame.Angles(0, 0, shake.Z)
 	end
 end)
@@ -733,6 +736,7 @@ local function restPose() -- everything back in place while nobody can see it
 	setBolt(0)
 	gunP.p, gunP.v, gunR.p, gunR.v, elbowP.p, elbowP.v = ZERO, ZERO, ZERO, ZERO, ZERO, ZERO
 	kick:reset()
+	wall:reset()
 	knock:reset()
 	life:reset()
 	handover:reset()
@@ -773,7 +777,7 @@ local function equip(on)
 		S.holsterAt = now
 		dropClip()
 		player:SetAttribute("GunHolsterUntil", now + HOLSTER_T)
-		draw:down(now, HOLSTER_T, S.reloading and 1.12 or 1)
+		draw:down(now, HOLSTER_T, (S.reloading and 1.12 or 1) + (S.near or 0) * 0.8) -- a gun that is up at a wall has a longer way down
 		grip:to(0, 0.22)
 		S.poseT = S.reloading and S.reloadT or nil
 		S.firing = false
