@@ -20,7 +20,7 @@ def strip(L,out,W=230,Hh=270,views=((0,8),(38,8),(-90,8)),cols=1):
         for j,(az,el) in enumerate(views): im=shot(r,az,el,W=W,Hh=Hh); 
         for j,(az,el) in enumerate(views): im=shot(r,az,el,W=W,Hh=Hh); ImageDraw.Draw(im).text((4,3),n if j==0 else '',fill=(255,220,80),font=V.font(14)); o.paste(im,(i*(W+2),j*(Hh+2)))
     o.save(out); print(o.size)
-LOW=dict(K=.82,B=-26,butt=(.76,.74,-.62),pitch=-36,yaw=40,lh=1.92,dropR=.30,backR=-.14,outR=.06,dropL=.33,outL=-.30,pr=(1.45,.45,-.1),pl=(-1.40,.40,-.2),headP=-4)
+LOW=dict(K=.82,B=-26,butt=(.80,.80,-.55),pitch=-36,yaw=40,lh=1.92,dropR=.24,backR=-.34,outR=.06,dropL=.42,outL=-.30,pr=(1.45,.45,-.1),pl=(-1.40,.40,-.2),headP=-4)
 AIM=dict(K=.82,B=-44,butt=(.80,1.00,-.40),lh=1.85,dropR=.22,backR=-.28,outR=.02,dropL=.52,outL=-.14,pr=(1.2,.48,-.3),pl=(-1.22,.25,-.45),headP=-6,headR=-6,neckAt=(.03,1.5,-.04))
 BELT=CF(-1.48,.02,-.42)@ang(34,8,10) # left hand at the magazines on his belt, arm still on the shoulder
 if __name__=='__main__':

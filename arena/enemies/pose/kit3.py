@@ -22,5 +22,6 @@ def show3(L,out,W=290,Hh=290,views=(('front right',38),('at you',3),('his right'
         P=make3(**a) if 'rs' not in a else a; K=a.get('K',.80) if 'rs' not in a else .82; r=rig(P,K=K); print(n,info(P,K),{k:v for k,v in report(P,K=K).items() if k.startswith('gun in')})
         for i,(v,az) in enumerate(views): im=shot(r,az,4,dist=11,fov=31,W=W,Hh=Hh,look=(0,3.0,0)); ImageDraw.Draw(im).text((5,3),n if i==0 else v,fill=(255,220,80) if i==0 else (240,240,240),font=V.font(18 if i==0 else 13)); o.paste(im,(i*(W+3),j*(Hh+3)))
     o.save(out); print(o.size)
-# the picked aim (2026-12-22): stock in the shoulder, right arm level like a raised elbow, left arm up from below, hand ahead of the magazine
-AIM3=dict(K=.82,B=-43,butt=(.86,1.00,-.17),el=(-.68,-.62,-.42),hl=(-.20,-.43,-.32),er=(1.35,.15,.40),hr=(.04,-.40,-.20),headP=-6,headR=-7,neckAt=(.04,1.5,-.05))
+# the picked aim (2026-12-22): stock in the shoulder, right arm level like a raised elbow, left arm up from under the left shoulder, hand low on the wood so that
+# from the front the face is free (97%) and the gun is seen beside it. Found with search3.py, two arms at the same height look like a zombie
+AIM3=dict(K=.82,B=-45,butt=(.96,.98,-.25),el=(-.90,-.37,-.55),hl=(-.12,-.58,-.44),er=(1.28,.15,.47),hr=(.10,-.29,-.36),headP=-4,headR=-9,neckAt=(.04,1.5,-.05))

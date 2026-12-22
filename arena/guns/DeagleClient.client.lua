@@ -420,7 +420,8 @@ local function shoot()
 end
 
 local function canFire()
-	return S.equipped and not drawing() and not S.reloading and not S.anim and os.clock() - S.last >= G.FireGap
+	local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	return S.equipped and h and h.Health > 0 and not drawing() and not S.reloading and not S.anim and os.clock() - S.last >= G.FireGap
 end
 
 local function trigger()

@@ -211,8 +211,11 @@ function Gun:off() -- put away
 end
 -- every frame after the gun was moved: where the port is (right = out of the port), how fast the player moves
 function Gun:place(port, vel)
-	if held and held ~= self then
-		held:off()
+	if held ~= self then
+		if held then
+			held:off()
+		end
+		self:off() -- nothing left over from the last time it was out
 	end
 	self.port, self.vel, self.seen = port, vel, os.clock()
 	held = self

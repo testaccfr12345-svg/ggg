@@ -1,10 +1,10 @@
 -- Gives the soldier in the place the hold from SoldierAnim (idle pose) and the gun its size.
 -- Run in edit mode after build_soldier_v3.lua or after changing POSE. Works on ServerStorage.Enemies.Soldier and workspace.SoldierPreview.
--- The numbers are read from the script itself, so there is only one place to change them.
+-- The numbers are read from the script itself, so there is only one place to change them. GUN_SCALE, WHICH ("idle" or "aim"), ONLY (list of models) and SRC can be set as locals in front (photos).
 local GUN_SCALE = GUN_SCALE or 0.902
 local WHICH = WHICH or "idle"
 local CF = CFrame.new
-local src = game.StarterPlayer.StarterPlayerScripts.SoldierAnim.Source
+local src = SRC or game.StarterPlayer.StarterPlayerScripts.SoldierAnim.Source
 local function read(block, name)
 	local s = block:match("[%s]" .. name .. " = CF%(([^)]*)%)")
 	local n = {}
