@@ -4,20 +4,19 @@ local TextService = game:GetService("TextService")
 
 local CONFIG = {
 	RingImage = "rbxassetid://90249391405298",
-	HazeImage = "rbxassetid://124518107594960",
 	Cream = Color3.fromRGB(237, 232, 220),
 	Yellow = Color3.fromRGB(233, 185, 73),
 	Font = Enum.Font.PatrickHand,
 	FontScale = 1.354,
 	DesignWidth = 896,
 	DesignHeight = 414,
-	RingX = 34.5,
-	CenterY = 173,
-	RingCell = 42.5,
-	ItemSize = 25,
-	TextX = 62,
+	RingX = 31,
+	CenterY = 166,
+	RingCell = 38,
+	ItemSize = 22,
+	TextX = 57,
 	TitleSize = 14,
-	HintSize = 11.5,
+	HintSize = 11,
 	CountGap = 5.5,
 	OldAlpha = 0.64,
 	HoldDone = 0.9,
@@ -73,7 +72,6 @@ full.Parent = playerGui
 local tracker = make("Frame", { Name = "Tracker", AnchorPoint = Vector2.new(0, 0.5), Size = UDim2.fromOffset(240, 60), BackgroundTransparency = 1 }, gui)
 local fit = make("UIScale", {}, tracker)
 local slide = make("Frame", { Name = "Slide", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, tracker)
-local haze = make("ImageLabel", { Name = "Haze", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, -14, 0.5, 2), Size = UDim2.fromOffset(180, 78), BackgroundTransparency = 1, Image = CONFIG.HazeImage, ImageColor3 = Color3.new(0, 0, 0), ImageTransparency = 1, ZIndex = 0 }, slide)
 local ring = make("Frame", { Name = "Ring", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, CONFIG.RingX, 0.5, 0), Size = UDim2.fromOffset(CONFIG.RingCell, CONFIG.RingCell), BackgroundTransparency = 1, ZIndex = 2 }, slide)
 local item = make("ImageLabel", { Name = "Item", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(CONFIG.ItemSize, CONFIG.ItemSize), BackgroundTransparency = 1, ImageTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = 3 }, ring)
 
@@ -98,7 +96,7 @@ local function label(name, size, color, y)
 		s.Color = Color3.new(0, 0, 0)
 		s.Offset = UDim2.fromOffset(0, 1)
 		s.BlurRadius = UDim.new(0, 3)
-		s.Transparency = 0.45
+		s.Transparency = 0.4
 		s.Parent = t
 	end)
 	return t
@@ -196,18 +194,11 @@ local function drawText()
 	count.Position = UDim2.new(0, math.floor(CONFIG.TextX + w + CONFIG.CountGap + 0.5), 0.5, y)
 	local c = state.Need > 1 and (state.Have .. "/" .. state.Need) or ""
 	count.Text = c
-	local right = w
-	if c ~= "" then
-		right = w + CONFIG.CountGap + widthOf(count, state.Need .. "/" .. state.Need)
-	end
-	right = math.max(right, widthOf(hint, state.Hint))
-	haze.Size = UDim2.fromOffset(CONFIG.TextX + right + 44, 78)
 end
 
 local function fade(show)
 	shown = show
 	local time = show and 0.5 or 0.35
-	tween(haze, time, "Sine", "InOut", { ImageTransparency = show and 0.4 or 1 })
 	tween(item, time, "Sine", "InOut", { ImageTransparency = show and 0 or 1 })
 	tween(title, time, "Sine", "InOut", { TextTransparency = show and 0 or 1 })
 	tween(count, time, "Sine", "InOut", { TextTransparency = show and 0 or 1 })
@@ -388,7 +379,7 @@ if TEST_BUTTON then
 		local o = OBJECTIVES[index]
 		setObjective(o.Title, o.Hint, o.Image, 0, o.Need)
 	end
-	local b = make("TextButton", { Name = "TestPlusOne", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 14, 0.5, 52), Size = UDim2.fromOffset(44, 26), BackgroundColor3 = CONFIG.Yellow, AutoButtonColor = false, Font = CONFIG.Font, Text = "+1", TextSize = 20, TextColor3 = Color3.fromRGB(27, 26, 20) }, tracker)
+	local b = make("TextButton", { Name = "TestPlusOne", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 48), Size = UDim2.fromOffset(44, 26), BackgroundColor3 = CONFIG.Yellow, AutoButtonColor = false, Font = CONFIG.Font, Text = "+1", TextSize = 20, TextColor3 = Color3.fromRGB(27, 26, 20) }, tracker)
 	make("UICorner", { CornerRadius = UDim.new(0, 7) }, b)
 	b.Activated:Connect(function()
 		if state then
