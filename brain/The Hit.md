@@ -347,3 +347,10 @@ For ALL guns in The Hit:
 - **"dont start yet"**: he first wants to hear what else could go in. Start only when he says so. First finish soldier body, gun sounds, footsteps.
 - **User picks for Mission 1 so far (still not started):** (1) fist fighting YES, must be insanely realistic, for the player AND the NPC. (2) The Rookie with taking his pistol YES. (3) Intro cutscene YES: "do it with rigs, no avatars, just a rig with nothing, animate everything so good", super important, may take hours (4 h is fine), has to be super good.
 - Still open: 4 objectives / checkpoints / death + end screen, 5 rain at night, 6 city sounds + music, 7 things that react, 8 sneak or fight, 9 short pistol shootout at the end, 10 secrets, 11 graphics settings, fists only at the start or not, how the cutscene rigs should look (blank or dressed).
+
+## MISSION 1 = GO (user, 2026-12-22): "GOOO GOO DO ALL OF THEM"
+- In: fists (insanely realistic, player + NPC), Rookie + taking his pistol, intro cutscene with animated rigs, objectives / checkpoints / death + end screen, **rain at night (5)**, city sounds, **things that react (7)**, sneak or fight, short pistol shootout, **secrets (10)**, graphics settings, fights that use the alley, skip + subtitles.
+- **Stealth choke (instead of the slow motion finisher):** "do a animation so fucking good and realistic that u go behind npc grab them with hand choke them until they die".
+- **Knife:** "extremely good knife", and its own stealth kill: go behind him, hold his neck, cut, he dies, "SUPER REALISTIC AND GOOD, DONT GET BANNED, I SAID THE ANIMATION NOT ALOT BLOOD". So: animation yes, almost no blood, no wound shown.
+- Not answered, my defaults: rigs are dressed (clothes, hair, face), fists only until you take the pistol (story), no voices, subtitles only.
+- **Permission:** he cannot open the app: "U HAVE PERMS FOR EVERYTHING". So do not wait for a yes on sounds, uploads (own CC0 sounds, own models / textures), installs and saves for this job. His hard rules stay: never upload blood / gore / wounds / pain or death voices, never ElevenLabs, never the temp key, nothing that risks the account.

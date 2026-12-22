@@ -480,3 +480,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 The Hit: found free real motion capture (CMU) and put it on the soldier: base for his new walk, run and idle.
 - 2026-12-22 User picked Mission 1 (fully playable) as the next big job: extremely detailed, great graphics and light on PC and mobile, optimized, no bugs, many agents, all effort. NOT started yet, he said wait.
 - 2026-12-22 User on Mission 1: yes to very realistic fist fighting (player + NPC), yes to the Rookie, yes to the intro cutscene with animated rigs instead of avatars (super important, hours are fine). Rest not picked yet.
+- 2026-12-22 User: GO for Mission 1 with everything. New: choke from behind, a very good knife with its own stealth kill (animation, hardly any blood, must not risk a ban). He cannot open the app, gave permission for everything.
