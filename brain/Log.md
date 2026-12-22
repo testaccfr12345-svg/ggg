@@ -502,3 +502,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 The Hit: new gun sounds and the realistic death are in the game and saved.
 - 2026-12-22 User angry about used sound uploads. Real count 79 of 100 (not 98). From now on everything packed, about 3 more needed (footsteps, legendary).
 - 2026-12-22 The Hit: footsteps uploaded in one file, waiting for Rustudio to install.
+- 2026-12-22 User switched the chat to the strongest model. Watch his usage: fewer teams at once.

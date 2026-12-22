@@ -33,3 +33,4 @@
 
 - **Always show progress with videos and pictures**, by myself, not only when asked (user, 2026-12-22: "show me vids and pics update me always bruh, im curious").
 - User has no Robux (2026-12-22): only free solutions, in every project.
+- 2026-12-22: User switched this chat to the strongest (most expensive) model himself, after I advised against it because of his usage. Respect it. Costs about twice the usage, the teams run on it too: use fewer teams at once, and offer to put the teams back on the cheaper model if he hits his limit.
