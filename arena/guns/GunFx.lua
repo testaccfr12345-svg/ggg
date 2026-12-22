@@ -22,13 +22,13 @@ GunFx.TEX = {
 	Glow = "rbxassetid://78615440676567",
 	Spark = "rbxassetid://115254309039535",
 	Smoke = "rbxassetid://115713613702198",
-	ChipStone = NONE, -- 2x2 each
-	ChipWood = NONE,
-	ChipGlass = NONE,
+	ChipStone = "rbxassetid://120272873745376", -- 2x2 each
+	ChipWood = "rbxassetid://114629784341835",
+	ChipGlass = "rbxassetid://72941688619685",
 	HoleStone = "rbxassetid://106772930517072",
-	HoleMetal = NONE,
-	HoleWood = NONE,
-	HoleGlass = NONE,
+	HoleMetal = "rbxassetid://103307374759077",
+	HoleWood = "rbxassetid://119527643885698",
+	HoleGlass = "rbxassetid://74613841937516",
 }
 local TEX = GunFx.TEX
 
@@ -375,9 +375,9 @@ local PALE, SOIL = Color3.fromRGB(214, 209, 199), Color3.fromRGB(150, 120, 88)
 local HIT = {
 	metal = { spark = { 4, 7 }, dust = { 1, 0.30, 0.22, PALE, 0.5 }, hole = { "HoleMetal", { 0.18, 0.26 }, 0.45 } },
 	wood = { chips = { "ChipWood", { 2, 4 }, { 0.12, 0.22 }, { 5, 11 }, 0.25 }, dust = { 2, 0.42, 0.32, PALE, 0.4 }, hole = { "HoleWood", { 0.24, 0.34 }, 0.45 } },
-	stone = { chips = { "ChipStone", { 2, 4 }, { 0.08, 0.16 }, { 6, 13 }, 0.6 }, dust = { 3, 0.55, 0.44, PALE, 0.55 }, spark = { 0, 2 }, hole = { "HoleStone", { 0.26, 0.36 }, 0.45 } },
+	stone = { chips = { "ChipStone", { 2, 4 }, { 0.08, 0.16 }, { 6, 13 }, 0.6 }, dust = { 3, 0.55, 0.30, PALE, 0.35 }, spark = { 0, 2 }, hole = { "HoleStone", { 0.26, 0.36 }, 0.45 } },
 	dirt = { chips = { "ChipStone", { 3, 5 }, { 0.07, 0.14 }, { 5, 10 }, 0.95 }, dust = { 3, 0.62, 0.52, SOIL, 0.5 } },
-	glass = { chips = { "ChipGlass", { 3, 5 }, { 0.10, 0.20 }, { 5, 11 }, 0 }, dust = { 1, 0.35, 0.28, Color3.new(1, 1, 1), 0.8 }, hole = { "HoleGlass", { 0.45, 0.65 }, 1 } },
+	glass = { chips = { "ChipGlass", { 3, 5 }, { 0.10, 0.20 }, { 5, 11 }, 0 }, dust = { 1, 0.35, 0.20, Color3.new(1, 1, 1), 0.6 }, hole = { "HoleGlass", { 0.45, 0.65 }, 1 } },
 	soft = { dust = { 2, 0.36, 0.30, PALE, 0.35 }, hole = { "HoleStone", { 0.20, 0.28 }, 0.45 } },
 }
 -- eight bursts take turns, so a hit never moves or recolours the one before it. Their emitters are made the first time they are needed
@@ -480,13 +480,9 @@ function GunFx.hit(hit, small)
 	o.weld.Enabled, o.weld.Part1 = false, nil
 	o.part.Anchored = true
 	o.part.Size = V3(size, size, 0.02)
-	if kind == "wood" and inst:IsA("BasePart") then -- torn along the plank: the longest side of the part that lies in this face
-		local box, cf, best = inst.Size, inst.CFrame, 0
-		for _, a in ipairs({ { box.X, cf.RightVector }, { box.Y, cf.UpVector }, { box.Z, cf.LookVector } }) do
-			if a[1] > best and math.abs(a[2]:Dot(n)) < 0.7 then
-				best, up = a[1], a[2]
-			end
-		end
+	if kind == "wood" and not ground then -- torn along the grain: Roblox wood runs sideways on every face
+		local cf = inst.CFrame
+		up = math.abs(cf.RightVector:Dot(n)) < 0.7 and cf.RightVector or cf.LookVector
 	end
 	o.part.CFrame = CFrame.lookAt(pos + n * 0.012, pos + n * 2, up) * CFrame.Angles(0, 0, kind == "wood" and (random() - 0.5) * 0.2 or random() * math.pi * 2)
 	o.decal.Texture, o.decal.Transparency = TEX[q[1]] ~= NONE and TEX[q[1]] or TEX.HoleStone, 0
