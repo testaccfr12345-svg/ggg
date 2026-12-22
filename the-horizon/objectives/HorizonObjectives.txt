@@ -21,13 +21,12 @@ local CONFIG = {
 	OldAlpha = 0.64,
 	HoldDone = 0.9,
 }
-local TEST_BUTTON = true
 
 local OBJECTIVES = {
-	{ Title = "Collect fiber", Hint = "Pull plants", Image = "rbxassetid://85899584797851", Need = 3 },
-	{ Title = "Collect stone", Hint = "Hit small rocks", Image = "rbxassetid://127351259030040", Need = 5 },
-	{ Title = "Craft a Stone Axe", Hint = "Open your backpack", Image = "rbxassetid://73396827796121", Need = 1 },
-	{ Title = "Collect planks", Hint = "Chop a tree", Image = "rbxassetid://78387750873126", Need = 10 },
+	{ Title = "Collect fiber", Hint = "Pull plants", Image = "", Need = 3 },
+	{ Title = "Collect stone", Hint = "Hit small rocks", Image = "", Need = 5 },
+	{ Title = "Craft a Stone Axe", Hint = "Open your backpack", Image = "", Need = 1 },
+	{ Title = "Collect planks", Hint = "Chop a tree", Image = "", Need = 10 },
 }
 
 local player = Players.LocalPlayer
@@ -210,7 +209,7 @@ local function fade(show)
 end
 
 local event = make("BindableEvent", { Name = "ObjectiveDone" }, gui)
-local testNext = nil
+local following = nil
 local setObjective
 
 local function clearObjective()
@@ -276,8 +275,12 @@ local function setProgress(have)
 			event:Fire(finished)
 			if my == serial then
 				clearObjective()
-				if testNext then
-					task.delay(0.7, testNext)
+				if following then
+					task.delay(0.7, function()
+						if my + 1 == serial and following then
+							following()
+						end
+					end)
 				end
 			end
 		end)
@@ -285,14 +288,20 @@ local function setProgress(have)
 end
 
 local api = {
-	SetObjective = setObjective,
+	SetObjective = function(...)
+		following = nil
+		setObjective(...)
+	end,
 	SetProgress = setProgress,
 	CompleteObjective = function()
 		if state then
 			setProgress(state.Need)
 		end
 	end,
-	ClearObjective = clearObjective,
+	ClearObjective = function()
+		following = nil
+		clearObjective()
+	end,
 }
 for name, fn in pairs(api) do
 	local e = Instance.new("BindableEvent")
@@ -380,19 +389,18 @@ end)
 place(false)
 task.defer(place, false)
 
-if TEST_BUTTON then
-	local index = 0
-	testNext = function()
-		index = index % #OBJECTIVES + 1
-		local o = OBJECTIVES[index]
+local index = 0
+following = function()
+	index = index + 1
+	local o = OBJECTIVES[index]
+	if o then
 		setObjective(o.Title, o.Hint, o.Image, 0, o.Need)
+	else
+		following = nil
 	end
-	local b = make("TextButton", { Name = "TestPlusOne", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 52), Size = UDim2.fromOffset(44, 26), BackgroundColor3 = CONFIG.Yellow, AutoButtonColor = false, Font = CONFIG.Font, Text = "+1", TextSize = 20, TextColor3 = Color3.fromRGB(27, 26, 20) }, tracker)
-	make("UICorner", { CornerRadius = UDim.new(0, 7) }, b)
-	b.Activated:Connect(function()
-		if state then
-			setProgress(state.Have + 1)
-		end
-	end)
-	task.delay(0.5, testNext)
 end
+task.delay(0.5, function()
+	if following and index == 0 then
+		following()
+	end
+end)
