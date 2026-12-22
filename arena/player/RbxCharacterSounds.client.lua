@@ -31,7 +31,7 @@ RunService.Heartbeat:Connect(function(dt)
 		fall = 0
 	end
 	local speed = Vector3.new(v.X, 0, v.Z).Magnitude
-	if speed < 1 or hum.MoveDirection.Magnitude < 0.05 then
+	if speed < 1 or (hum.MoveDirection.Magnitude < 0.05 and speed < 2.5) then -- carried along slowly is not walking
 		phase = 0.55 -- the first step comes soon after he starts
 		return
 	end
