@@ -21,7 +21,11 @@ local CFG = {
 	StepX = 194.67,
 	StepY = 240,
 	Height = 196,
-	Bottom = 24,
+	Bottom = 48,
+	ShadowTop = 64,
+	ShadowBottom = 80,
+	ShadowDark = 0.96,
+	ShadowEase = 48,
 }
 
 return function(K, env)
@@ -30,6 +34,7 @@ return function(K, env)
 	local ui = env.ui
 	local WHITE = Color3.new(1, 1, 1)
 	local INSIDE = Color3.fromRGB(11, 15, 13)
+	local SHADOW = Color3.fromRGB(7, 10, 9)
 	local SCENE = ColorSequence.new(Color3.fromRGB(139, 94, 92), Color3.fromRGB(70, 47, 37))
 	local HALF = UDim2.fromScale(0.5, 0.5)
 	local have = {}
@@ -45,7 +50,40 @@ return function(K, env)
 
 	local g, page = env.tabGroup(env.subLateG, env.content, nil, nil, "Achievements")
 	local title = env.header(page, "All")
-	local scroll = new("ScrollingFrame", { Parent = page, Name = "Badges", Position = UDim2.fromOffset(0, 54), Size = UDim2.new(1, 12, 0, 478), BackgroundTransparency = 1, ScrollBarThickness = 4, ScrollBarImageColor3 = C.text, ScrollBarImageTransparency = 0.75, CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y })
+	local scroll = new("ScrollingFrame", { Parent = page, Name = "Badges", Position = UDim2.fromOffset(0, 54), Size = UDim2.new(1, 0, 0, 502), BackgroundTransparency = 1, ScrollBarThickness = 0, CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y })
+	local function shadow(name, y, height, rotation)
+		local f = frame(page, { Name = name, Position = UDim2.fromOffset(-24, y), Size = UDim2.new(1, 48, 0, height), BackgroundColor3 = SHADOW, BackgroundTransparency = 0, ZIndex = 5, Visible = false })
+		local gradient = Instance.new("UIGradient")
+		gradient.Rotation = rotation
+		gradient.Parent = f
+		local last = -1
+		return f, function(amount)
+			amount = math.floor(math.clamp(amount, 0, 1) * 50 + 0.5) / 50
+			if amount == last then
+				return
+			end
+			last = amount
+			f.Visible = amount > 0
+			gradient.Transparency = NumberSequence.new(1 - CFG.ShadowDark * amount, 1)
+		end
+	end
+	local _, setTop = shadow("ShadowTop", 54, CFG.ShadowTop, 90)
+	local low, setLow = shadow("ShadowBottom", 556 - CFG.ShadowBottom, CFG.ShadowBottom, -90)
+	round(low, 14)
+	local function shadows()
+		local y = scroll.CanvasPosition.Y
+		local rest = scroll.AbsoluteCanvasSize.Y - scroll.AbsoluteWindowSize.Y
+		if rest < 2 then
+			setTop(0)
+			setLow(0)
+			return
+		end
+		setTop(y / CFG.ShadowEase)
+		setLow((rest - y) / CFG.ShadowEase)
+	end
+	scroll:GetPropertyChangedSignal("CanvasPosition"):Connect(shadows)
+	scroll:GetPropertyChangedSignal("AbsoluteCanvasSize"):Connect(shadows)
+	scroll:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(shadows)
 	local empty = text(page, "Nothing unlocked yet", 46, { Name = "Empty", AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 265), Size = UDim2.new(1, 0, 0, 50), TextXAlignment = MID, TextTransparency = 0.4, Visible = false })
 
 	local function disc(parent, name, size, color, transparency)
