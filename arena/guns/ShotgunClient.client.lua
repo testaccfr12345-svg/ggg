@@ -11,6 +11,8 @@ local Motion = require(ReplicatedStorage:WaitForChild("GunMotion")) -- springs, 
 local Fx = require(ReplicatedStorage:WaitForChild("GunFx")) -- flash, smoke, shells, bullet marks
 local Cross = require(ReplicatedStorage:WaitForChild("Crosshair"))
 local Sounds = require(ReplicatedStorage:WaitForChild("GunSounds")) -- everything but the shots
+local GunHit = require(ReplicatedStorage:WaitForChild("GunHit")) -- what a bullet does to somebody
+local G = require(ReplicatedStorage:WaitForChild("GunConfig")).R870
 local V3, ZERO, deg = Vector3.new, Vector3.zero, Motion.deg
 
 local TOOL_NAME = "Remington 870"
@@ -228,7 +230,7 @@ local function shoot()
 	S.pumpEv = {}
 	S.spent = true
 	refreshAmmo()
-	remote:FireServer("shot")
+	remote:FireServer("shot", camera.CFrame.LookVector)
 	local char = player.Character
 	params.FilterDescendantsInstances = { char, vm }
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
@@ -244,9 +246,8 @@ local function shoot()
 			local model = hit.Instance:FindFirstAncestorOfClass("Model")
 			local h = model and model:FindFirstChildOfClass("Humanoid")
 			if h then
-				local e = hits[model] or { n = 0, head = 0, hit = hit }
-				e.n += 1
-				if hit.Instance.Name == "Head" or hit.Instance.Name == "HeadHitbox" then e.head += 1 end
+				local e = hits[model] or { hum = h }
+				table.insert(e, hit)
 				hits[model] = e
 			elseif marks < 5 then
 				marks += 1
@@ -255,8 +256,7 @@ local function shoot()
 		end
 	end
 	for model, e in pairs(hits) do
-		remote:FireServer("hit", model, e.head > 0, cf.Position, e.hit.Position, e.hit.Instance, e.hit.Normal, e.n, e.head)
-		Fx.blood(e.hit.Position, cf.LookVector, e.n > 4, model)
+		GunHit.send(G, model, e.hum, e, cf.Position, cf.LookVector)
 	end
 	Fx.bang(shotSound, 0.96 + math.random() * 0.08)
 	task.delay(0.06, function()

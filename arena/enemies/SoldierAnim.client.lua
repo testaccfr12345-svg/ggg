@@ -1,21 +1,29 @@
--- THE HIT: everything you see of a soldier (StarterPlayerScripts): stance, looking up and down, walking, recoil, reload, flash, tracer, falls, sounds of his gun.
--- How the body moves is worked out in SoldierMoves, the fire is the player's own (GunFx). The server only says: Aim, AimAt, ReloadAt, Dead, HitFrom, HitHead.
+-- THE HIT: everything you see and hear of a soldier (StarterPlayerScripts). How he moves is worked out in SoldierLife, how he falls in SoldierFall, his fire is the player's own (GunFx).
+-- The server only says: State, Aim, AimAt, Crouch, ReloadAt, Dead. What the player's bullets do to him comes from GunHit in the same frame, the server confirms it later.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local RS = game:GetService("ReplicatedStorage")
 local Debris = game:GetService("Debris")
 
 local Moves = require(RS:WaitForChild("SoldierMoves"))
-local Motion = require(RS:WaitForChild("GunMotion"))
 local Fx = require(RS:WaitForChild("GunFx"))
 local Sounds = require(RS:WaitForChild("GunSounds"))
+local Life = require(RS:WaitForChild("SoldierLife"))
+local Fall = require(RS:WaitForChild("SoldierFall"))
+local GunHit = require(RS:WaitForChild("GunHit"))
+local Steps = require(RS:WaitForChild("Steps"))
 
-local CF, V3 = CFrame.new, Vector3.new
+local CF, V3, ZERO = CFrame.new, Vector3.new, Vector3.zero
 local MAX_TWIST, MAX_PITCH = math.rad(90), math.rad(40)
 local MUZZLE, PORT = V3(-0.021, 0.232, -2.845), CF(0.07, 0.40, -0.76) -- real end of the barrel, ejection port (gun space)
 local SND = {
 	shot = "rbxassetid://92548218332516",
 }
+local LIMBS = { torso = "Torso", head = "Head", ra = "Right Arm", la = "Left Arm", rl = "Right Leg", ll = "Left Leg" }
+local SHORT = {}
+for k, n in pairs(LIMBS) do
+	SHORT[n] = k
+end
 local BODY_STAYS = 18.8 -- seconds until the body fades (the server takes it away at 20)
 
 local enemyRemote = RS:WaitForChild("EnemyRemote")
@@ -82,8 +90,8 @@ local function find(m)
 	local r = {
 		m = m, hrp = hrp, torso = t, j = j, ak = ak, handle = handle, mag = mag, tip = tip,
 		magAt = mag and handle.CFrame:ToObjectSpace(mag.CFrame),
-		fx = Fx.other("AKM", tip),
-		t = math.random() * 3, aimK = 0, twist = 0, pitch = 0, kick = 0, walkK = 0, phase = 0, done = {},
+		fx = Fx.other("AKM", tip), life = Life.new(math.random(1, 1e6)), hum = m:FindFirstChildOfClass("Humanoid"),
+		aimK = 0, crouchK = 0, twist = 0, pitch = 0, kick = 0, turn = 0, vel = ZERO, done = {},
 	}
 	return r
 end
@@ -158,54 +166,37 @@ for name, at in pairs({ ak_knock = Moves.RELOAD.knock, ak_slam = Moves.RELOAD.cl
 end
 
 -- ===== dying =====
--- The body stays anchored on the server, only the picture falls. Which way: away from the shot. A wall in the way shortens the fall, the ground may be higher, lower or tilted
-local function down(from, length)
-	return workspace:Raycast(from, V3(0, -(length or 9), 0), rays)
+-- He falls here, in the frame the bullet arrives (SoldierFall). The body stays where the server anchored it, only the picture falls.
+local function world(from, to)
+	local hit = workspace:Raycast(from, to - from, rays)
+	if hit then
+		return hit.Position, hit.Normal
+	end
+	return nil, nil
 end
-local function die(r)
-	local m = r.m
-	endReload(r)
-	r.fx:gone()
-	rays.FilterDescendantsInstances = { folder, workspace.CurrentCamera, Players.LocalPlayer.Character }
-	local hrp = r.hrp.CFrame
-	local flat = V3(hrp.LookVector.X, 0, hrp.LookVector.Z).Unit
-	local base = CFrame.lookAt(hrp.Position, hrp.Position + flat)
-	local from = m:GetAttribute("HitFrom")
-	local push = typeof(from) == "Vector3" and (hrp.Position - from) * V3(1, 0, 1) or -flat
-	push = push.Magnitude > 0.2 and push.Unit or -flat
-	local p = base:VectorToObjectSpace(push) -- where the shot throws him: -z = on his face, z = on his back
-	local side = p.X >= 0 and 1 or -1
-	local name = p.Z > 0.55 and (math.random() < 0.6 and "back" or "sit") or p.Z < -0.55 and "front" or "side"
-	if m:GetAttribute("HitHead") and p.Z > -0.7 and math.random() < 0.75 then
-		name = "drop"
-		side = math.random() < 0.5 and 1 or -1
-	elseif name ~= "side" then
-		side = math.random() < 0.5 and 1 or -1
+-- X for the eyes and a dead mouth: small black strips glued to the front of his head
+local FACE = {
+	{ -0.20, 0.10, 45, 0.27, 0.05 }, { -0.20, 0.10, -45, 0.27, 0.05 }, { 0.20, 0.10, 45, 0.27, 0.05 }, { 0.20, 0.10, -45, 0.27, 0.05 }, { -0.05, -0.245, 9, 0.13, 0.045 }, { 0.055, -0.247, -13, 0.12, 0.045 },
+}
+local function deadFace(r)
+	local head = r.m.Head
+	local decal = head:FindFirstChildOfClass("Decal")
+	if decal then
+		decal.LocalTransparencyModifier = 1
 	end
-	local _, u, way = Moves.fall(name, 9, side)
-	local want = math.atan2(-p.X, -p.Z) - math.atan2(-u.X, -u.Z) -- the rest of the way he turns until he falls exactly along the shot
-	want = math.clamp((want + math.pi) % (2 * math.pi) - math.pi, -0.9, 0.9)
-	local world = (base * CFrame.Angles(0, want, 0)):VectorToWorldSpace(u)
-	local length = way + 1.9
-	local wall = workspace:Raycast(hrp.Position - V3(0, 1.6, 0), world * length, rays) or workspace:Raycast(hrp.Position + V3(0, 0.6, 0), world * length, rays)
-	local short = wall and math.max(0, length - wall.Distance) or 0
-	local g0 = down(hrp.Position)
-	local y0 = g0 and g0.Position.Y or hrp.Position.Y - 3
-	local g1 = down(hrp.Position + world * (way - short) + V3(0, 0.5, 0), 7)
-	local y1, n = y0, Vector3.yAxis
-	if g1 and math.abs(g1.Position.Y - y0) < 3.4 then
-		y1, n = g1.Position.Y, g1.Normal.Y > 0.6 and g1.Normal or n
+	r.face = {}
+	for i, f in ipairs(FACE) do
+		local p, w = Instance.new("Part"), Instance.new("Weld")
+		p.Size, p.Color, p.Material = V3(f[4], f[5], 0.02), Color3.fromRGB(16, 12, 12), Enum.Material.SmoothPlastic
+		p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow, p.Massless = false, false, false, false, true
+		w.Part0, w.Part1 = head, p
+		w.C0 = CFrame.Angles(0, -math.asin(f[1] / 0.63), 0) * CF(0, f[2], -0.632) * CFrame.Angles(0, 0, math.rad(f[3])) -- the front of the head is round
+		w.Parent = p
+		p.Parent = r.m
+		r.face[i] = p
 	end
-	local last = {}
-	for k, jt in pairs(r.j) do
-		last[k] = jt.C0
-	end
-	local axis = Vector3.yAxis:Cross(n)
-	r.fall = { name = name, side = side, at = os.clock(), want = want, base = base, inv = r.hrp.CFrame:Inverse(), y0 = y0 - (hrp.Position.Y - 3), y1 = y1 - (hrp.Position.Y - 3), way = way, short = short, u = u,
-		lean = axis.Magnitude > 1e-3 and CFrame.fromAxisAngle(axis.Unit, math.acos(math.clamp(n.Y, -1, 1))) or CFrame.identity, normal = n, last = last, push = push }
-	dead[m] = r
 end
-local function dropGun(r) -- the gun leaves his hands: a copy that really falls
+local function dropGun(r, push) -- the gun leaves his hands: a copy that really falls
 	local ak = r.ak:Clone()
 	for _, d in ipairs(ak:GetDescendants()) do
 		if d:IsA("Attachment") or d:IsA("Beam") or d:IsA("Light") or d:IsA("ParticleEmitter") or (d:IsA("JointInstance") and not (d.Part1 and d.Part1:IsDescendantOf(ak) and d.Part0 and d.Part0:IsDescendantOf(ak))) then
@@ -217,7 +208,6 @@ local function dropGun(r) -- the gun leaves his hands: a copy that really falls
 			hide(d, true)
 		end
 	end
-	local main = ak.PrimaryPart
 	for _, d in ipairs(ak:GetDescendants()) do
 		if d:IsA("BasePart") then
 			d.Anchored, d.CanTouch, d.CanCollide, d.LocalTransparencyModifier = false, false, d.Size.Magnitude > 0.9, 0
@@ -229,51 +219,102 @@ local function dropGun(r) -- the gun leaves his hands: a copy that really falls
 	ak.Name = "DroppedAKM"
 	ak.Parent = workspace
 	r.drop = ak
-	local aside = Vector3.yAxis:Cross(r.fall.push) * (math.random() < 0.5 and 1 or -1) -- beside him, not under him
-	loose(main, aside * (5.5 + math.random() * 2) + r.fall.push * 1.5 + V3(0, 3.5, 0), V3(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 9, 20, nil)
+	local aside = Vector3.yAxis:Cross(push) * (math.random() < 0.5 and 1 or -1) -- beside him, not under him
+	loose(ak.PrimaryPart, aside * (4.5 + math.random() * 2) + push * 1.5 + r.vel + V3(0, 3, 0), V3(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 9, 20, nil)
 	Debris:AddItem(ak, 20)
 end
-local function stepFall(r, now)
-	local f = r.fall
-	local t = now - f.at
-	local J, _, way = Moves.fall(f.name, t, f.side)
-	local go = f.way > 0 and math.clamp(way / f.way, 0, 1) or 1
-	local yaw = CFrame.Angles(0, f.want * Motion.smooth(t / 0.45), 0)
-	-- the whole fall in the world: turned along the shot, shortened at a wall, down or up to the ground it lands on, laid flat on a slope
-	local shift = f.u * (-f.short * go) + V3(0, f.y0 * Motion.smooth(t / 0.25) * (1 - go) + f.y1 * go, 0)
-	local body = f.base * yaw * CF(shift) * J.root
-	if go > 0 then
-		local feet = f.base * yaw * V3(f.u.X * (way - f.short * go), -3, f.u.Z * (way - f.short * go)) + V3(0, f.y1, 0)
-		body = CF(feet) * CFrame.identity:Lerp(f.lean, go * go) * CF(-feet) * body
+local function showFall(r) -- the falling blocks, written into the joints
+	local p, j = r.fall.parts, r.j
+	local inv = p.torso:Inverse()
+	j.root.C0 = r.hrp.CFrame:Inverse() * p.torso
+	j.neck.C0, j.rs.C0, j.ls.C0, j.rh.C0, j.lh.C0 = inv * p.head, inv * p.ra, inv * p.la, inv * p.rl, inv * p.ll
+end
+local function die(r, hit)
+	if r.newMag then -- it falls out of his hand
+		local p = r.newMag
+		r.newMag = nil
+		p.Parent = workspace
+		loose(p, V3(0, 2, 0) + r.vel, V3(6, 0, 0), 12, "mag_floor_rifle")
 	end
-	local k = Motion.smooth(t / 0.17) -- out of whatever he was doing
-	local root = f.inv * body
-	r.j.root.C0 = k < 1 and f.last.root:Lerp(root, k) or root
-	for _, n in ipairs({ "neck", "rs", "ls", "rh", "lh" }) do
-		r.j[n].C0 = k < 1 and f.last[n]:Lerp(J[n], k) or J[n]
+	endReload(r)
+	r.fx:gone()
+	rays.FilterDescendantsInstances = { folder, workspace.CurrentCamera, Players.LocalPlayer.Character }
+	if not hit then -- not a bullet of the player: he goes down away from whoever did it
+		local from = r.m:GetAttribute("HitFrom")
+		local d = typeof(from) == "Vector3" and (r.torso.Position - from) * V3(1, 0, 1) or -r.hrp.CFrame.LookVector
+		d = d.Magnitude > 0.1 and d.Unit or -r.hrp.CFrame.LookVector
+		hit = { part = "torso", point = r.torso.Position - d * 0.5, dir = d, power = 1 }
 	end
-	if t > 0.07 and not f.gun then
-		f.gun = true
-		dropGun(r)
+	local parts = {}
+	for k, n in pairs(LIMBS) do
+		parts[k] = r.m[n].CFrame
 	end
-	if t > Moves.FALLS[f.name] and not f.stain then
-		f.stain = true
-		local chest = body.Position
-		local g = down(chest + V3(0, 0.5, 0), 4)
-		if g then
-			Fx.stain(g.Position, g.Normal)
+	r.fall, r.fellAt, r.rest = Fall.new(parts, r.vel, hit, world, math.random(1, 1e6)), os.clock(), false
+	deadFace(r)
+	dropGun(r, (hit.dir * V3(1, 0, 1)).Magnitude > 0.1 and (hit.dir * V3(1, 0, 1)).Unit or Vector3.zAxis)
+	rigs[r.m], dead[r.m] = nil, r
+end
+local function stepDead(r, now, dt)
+	local t = now - r.fellAt
+	if not r.torso.CanQuery then -- the server switches it off: bullets must still find the body
+		for _, n in pairs(LIMBS) do
+			r.m[n].CanQuery = true
 		end
 	end
-	if t > BODY_STAYS then
-		for _, m in ipairs({ r.m, r.drop }) do
-			for _, d in ipairs(m:GetDescendants()) do
-				if (d:IsA("BasePart") or d:IsA("Decal")) and not d:IsDescendantOf(r.ak) then
-					d.LocalTransparencyModifier = math.clamp((t - BODY_STAYS) / 0.9, 0, 1)
-				end
+	if not r.rest then
+		r.rest = r.fall:step(math.min(dt, 1 / 20))
+		showFall(r)
+		if r.rest and not r.stain then -- a small puddle that looks out from under him
+			r.stain = true
+			local a = math.random() * 6.28
+			local at = r.fall.parts.torso.Position + V3(math.cos(a), 0, math.sin(a)) * 1.15
+			local ground = workspace:Raycast(at + V3(0, 0.6, 0), V3(0, -3, 0), rays)
+			if ground then
+				Fx.stain(ground.Position, ground.Normal)
 			end
 		end
 	end
+	if t > BODY_STAYS then
+		local k = math.clamp((t - BODY_STAYS) / 0.9, 0, 1)
+		for _, m in ipairs({ r.m, r.drop }) do
+			for _, d in ipairs(m:GetDescendants()) do
+				if d:IsA("BasePart") and not d:IsDescendantOf(r.ak) then
+					d.LocalTransparencyModifier = k
+				end
+			end
+		end
+	elseif t > 1.5 and not r.m:GetAttribute("Dead") and r.hum.Health > 0 then -- the server counted differently: he lives
+		for _, f in ipairs(r.face) do
+			f:Destroy()
+		end
+		local decal = r.m.Head:FindFirstChildOfClass("Decal")
+		if decal then
+			decal.LocalTransparencyModifier = 0
+		end
+		for _, d in ipairs(r.ak:GetDescendants()) do
+			if d:IsA("BasePart") then
+				hide(d, false)
+			end
+		end
+		GunHit.alive(r.m)
+		r.fall, r.stain, r.fx = nil, nil, Fx.other("AKM", r.tip)
+		dead[r.m], rigs[r.m] = nil, r
+	end
 end
+GunHit.Felt:Connect(function(m, part, point, dir, power, kills, lies)
+	local r = rigs[m] or dead[m]
+	if not r then
+		return
+	end
+	if r.fall then
+		r.fall:hit(SHORT[part] or "torso", point, dir, power)
+		r.rest = false
+	elseif kills then
+		die(r, { part = SHORT[part] or "torso", point = point, dir = dir, power = power })
+	elseif not lies then
+		r.life:flinch(part, r.hrp.CFrame:VectorToObjectSpace(dir), power)
+	end
+end)
 
 for _, m in ipairs(folder:GetChildren()) do
 	track(m)
@@ -281,9 +322,12 @@ end
 folder.ChildAdded:Connect(track)
 folder.ChildRemoved:Connect(function(m)
 	local r = rigs[m]
+	r = r or dead[m]
 	if r then
-		r.fx:gone()
-		endReload(r)
+		if not r.fall then
+			r.fx:gone()
+			endReload(r)
+		end
 	end
 	rigs[m], dead[m] = nil, nil
 end)
@@ -297,31 +341,31 @@ local function wrap(a)
 end
 local function stepAlive(r, dt)
 	local m = r.m
-	r.t += dt
 	local aiming = m:GetAttribute("Aim") == true
 	r.aimK += ((aiming and 1 or 0) - r.aimK) * (1 - math.exp(-9 * dt))
+	r.crouchK += ((m:GetAttribute("Crouch") == true and 1 or 0) - r.crouchK) * (1 - math.exp(-8 * dt))
 
-	-- the chest turns to the target, head, gun and arms look up and down to it; the legs stay with the root part
+	-- the chest turns to the target, head, gun and arms look up and down to it; when the legs turn under him the chest stays on the target
+	local here = r.hrp.CFrame
+	local yaw = yawOf(here.LookVector)
+	local turned = wrap(yaw - (r.yaw or yaw))
+	r.yaw = yaw
+	r.turn += (turned / math.max(dt, 1e-3) - r.turn) * (1 - math.exp(-12 * dt))
+	r.twist = math.clamp(wrap(r.twist - turned), -MAX_TWIST, MAX_TWIST)
 	local tw, pt = 0, 0
 	local at = m:GetAttribute("AimAt")
 	if typeof(at) == "Vector3" then
-		local d = at - (r.hrp.Position + V3(0, 1.4, 0))
+		local d = at - (here.Position + V3(0, 1.4 - 1.5 * r.crouchK, 0))
 		local flat = V3(d.X, 0, d.Z)
 		if flat.Magnitude > 0.5 then
-			tw = math.clamp(wrap(yawOf(flat) - yawOf(r.hrp.CFrame.LookVector)), -MAX_TWIST, MAX_TWIST)
+			tw = math.clamp(wrap(yawOf(flat) - yaw), -MAX_TWIST, MAX_TWIST)
 			pt = math.clamp(math.atan2(d.Y, flat.Magnitude), -MAX_PITCH, MAX_PITCH)
 		end
 	end
-	local ease = 1 - math.exp(-10 * dt)
+	local ease = 1 - math.exp(-(aiming and 11 or 5) * dt)
 	r.twist += (tw - r.twist) * ease
 	r.pitch += (pt - r.pitch) * ease
-
-	-- legs: walk / run cycle from real ground speed
-	local v = r.hrp.AssemblyLinearVelocity
-	local speed = V3(v.X, 0, v.Z).Magnitude
-	r.walkK += ((speed > 1.5 and 1 or 0) - r.walkK) * (1 - math.exp(-8 * dt))
-	local run = speed > 12
-	r.phase += dt * (run and 11 or 7.5) * math.clamp(speed / (run and 16 or 9), 0.5, 1.3)
+	r.vel = r.hrp.AssemblyLinearVelocity * V3(1, 0, 1)
 	r.kick = math.max(0, r.kick - dt * 14)
 
 	-- reload: the clock of the server, stretched to its length
@@ -351,8 +395,10 @@ local function stepAlive(r, dt)
 		endReload(r)
 	end
 
-	local J = Moves.pose({ aim = r.aimK, twist = r.twist, pitch = r.pitch, kick = r.kick, breath = math.sin(r.t * 1.6) * 0.012, reload = t,
-		swing = math.sin(r.phase) * (run and 0.75 or 0.5) * r.walkK, bob = math.abs(math.cos(r.phase)) * (run and 0.12 or 0.06) * r.walkK })
+	local J = r.life:step(dt, { vel = here:VectorToObjectSpace(r.vel), turn = r.turn, state = m:GetAttribute("State") or "calm", aim = r.aimK, twist = r.twist, pitch = r.pitch, crouch = r.crouchK, reload = t, kick = r.kick })
+	if J.foot then
+		Steps.npc(r.hrp, r.vel.Magnitude)
+	end
 	for n, jt in pairs(r.j) do
 		jt.C0 = J[n]
 	end
@@ -372,7 +418,7 @@ local function stepAlive(r, dt)
 		end
 	end
 	r.fx.port = r.handle.CFrame * PORT
-	r.fx.vel = v
+	r.fx.vel = r.vel
 end
 RunService.RenderStepped:Connect(function(dt)
 	local eye = workspace.CurrentCamera.CFrame.Position
@@ -380,21 +426,15 @@ RunService.RenderStepped:Connect(function(dt)
 		if not m.Parent then
 			rigs[m] = nil
 		elseif m:GetAttribute("Dead") then
-			rigs[m] = nil
-			die(r)
+			die(r, nil)
 		elseif (r.hrp.Position - eye).Magnitude < 350 then
 			stepAlive(r, dt)
 		end
 	end
 	local now = os.clock()
 	for m, r in pairs(dead) do
-		if m.Parent and r.fall then
-			if not r.rest then
-				stepFall(r, now)
-				r.rest = now - r.fall.at > 3 -- it lies still, nothing to do until it fades
-			elseif now - r.fall.at > BODY_STAYS then
-				stepFall(r, now)
-			end
+		if m.Parent then
+			stepDead(r, now, dt)
 		else
 			dead[m] = nil
 		end

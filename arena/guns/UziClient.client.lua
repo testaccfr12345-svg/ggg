@@ -12,6 +12,8 @@ local Motion = require(ReplicatedStorage:WaitForChild("GunMotion")) -- springs, 
 local Fx = require(ReplicatedStorage:WaitForChild("GunFx")) -- flash, smoke, shells, bullet marks
 local Cross = require(ReplicatedStorage:WaitForChild("Crosshair"))
 local Sounds = require(ReplicatedStorage:WaitForChild("GunSounds")) -- everything but the shots
+local GunHit = require(ReplicatedStorage:WaitForChild("GunHit")) -- what a bullet does to somebody
+local G = require(ReplicatedStorage:WaitForChild("GunConfig")).MiniUzi
 local V3, ZERO, deg = Vector3.new, Vector3.zero, Motion.deg
 
 local CFG = {
@@ -383,7 +385,7 @@ local function shoot()
 	S.ammo -= 1
 	S.lastShot = os.clock()
 	refreshAmmo()
-	remote:FireServer("shot")
+	remote:FireServer("shot", camera.CFrame.LookVector)
 	local char = player.Character
 	params.FilterDescendantsInstances = { char, vm }
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
@@ -392,15 +394,11 @@ local function shoot()
 	local cf = camera.CFrame * S.shake * CFrame.Angles((math.random() - 0.5) * spread, (math.random() - 0.5) * spread, 0)
 	local dir = cf.LookVector * CFG.Range
 	local hit = workspace:Raycast(cf.Position, dir, params)
-	local endPos = hit and hit.Position or (cf.Position + dir)
 	if hit then
 		local model = hit.Instance:FindFirstAncestorOfClass("Model")
 		local hum = model and model:FindFirstChildOfClass("Humanoid")
 		if hum then
-			remote:FireServer("hit", model, hit.Instance.Name == "Head" or hit.Instance.Name == "HeadHitbox", cf.Position, endPos, hit.Instance, hit.Normal)
-			if hum.Health > 0 then
-				Fx.blood(hit.Position, cf.LookVector, hit.Instance.Name == "Head", model)
-			end
+			GunHit.send(G, model, hum, { hit }, cf.Position, cf.LookVector)
 		else
 			Fx.hit(hit)
 		end

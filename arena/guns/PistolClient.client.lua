@@ -12,6 +12,7 @@ local Motion = require(ReplicatedStorage:WaitForChild("GunMotion")) -- springs, 
 local Fx = require(ReplicatedStorage:WaitForChild("GunFx")) -- flash, smoke, shells, bullet marks
 local Cross = require(ReplicatedStorage:WaitForChild("Crosshair"))
 local Sounds = require(ReplicatedStorage:WaitForChild("GunSounds")) -- everything but the shots
+local GunHit = require(ReplicatedStorage:WaitForChild("GunHit")) -- what a bullet does to somebody
 
 local TOOL_NAMES = { ["USP Compact"] = false, ["USP Compact SD"] = true } -- true = found with the SIG SRD silencer
 local G = Guns.USP_Compact
@@ -338,7 +339,7 @@ local function shoot()
 	S.ammo -= 1
 	S.last = os.clock()
 	refreshAmmo()
-	remote:FireServer("shot")
+	remote:FireServer("shot", camera.CFrame.LookVector)
 	local char = player.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	local spread = spreadNow(hum)
@@ -353,10 +354,7 @@ local function shoot()
 		local model = hit.Instance:FindFirstAncestorOfClass("Model")
 		local h = model and model:FindFirstChildOfClass("Humanoid")
 		if h and model ~= char then
-			remote:FireServer("hit", model, hit.Instance.Name == "Head", cam.Position, hit.Position, hit.Instance, hit.Normal)
-			if h.Health > 0 then
-				Fx.blood(hit.Position, dir, hit.Instance.Name == "Head", model)
-			end
+			GunHit.send(G, model, h, { hit }, cam.Position, dir)
 		else
 			Fx.hit(hit)
 		end

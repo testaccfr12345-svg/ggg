@@ -670,111 +670,185 @@ function Gun:gone()
 end
 
 -- ===== blood =====
--- Mild on purpose: a few small dark red blocks that fall and leave little flat spots, a faint puff, nothing on the bodies. Only parts, no picture was made or uploaded.
+-- Mild on purpose: a few drops, small spots where they land, a dark dot on the clothes, a small puddle under somebody who lies there. Only shapes, no picture was made or uploaded.
 -- Roblox: "light unrealistic blood" is allowed in every rating, it has to be ticked in the maturity questions of the game. BLOOD = false turns all of it off.
 GunFx.BLOOD = true
-local RED1, RED2 = Color3.fromRGB(122, 14, 12), Color3.fromRGB(88, 8, 8)
-local DROPS, SPOTS, SPOT_STAY = 26, 30, 16 -- how many exist at once, seconds a spot stays
-local drops, dropAt, spots, spotAt = {}, 0, {}, 0
-local puffs, puffAt = {}, 0
-local function red(size)
+local MIST, FRESH, DRY = Color3.fromRGB(88, 8, 8), Color3.fromRGB(74, 5, 6), Color3.fromRGB(46, 3, 4)
+local DROPS, SPOTS, WOUNDS, SPOT_STAY = 40, 46, 14, 18 -- how many exist at once, seconds a spot stays
+local drops, dropAt, spots, spotAt, wounds, woundAt, puffs, puffAt = {}, 0, {}, 0, {}, 0, {}, 0
+local function red() -- a round drop: a ball that can be squeezed to any shape
 	local p = Instance.new("Part")
-	p.Material, p.Color, p.Size, p.TopSurface, p.BottomSurface = Enum.Material.SmoothPlastic, RED1:Lerp(RED2, random()), size, Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+	p.Material, p.Color, p.TopSurface, p.BottomSurface = Enum.Material.SmoothPlastic, FRESH:Lerp(DRY, random()), Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
 	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
 	p.Name = "Red"
+	local m = Instance.new("SpecialMesh")
+	m.MeshType = Enum.MeshType.Sphere
+	m.Parent = p
 	return p
 end
-local function spot(pos, normal, wide, grow) -- a flat round spot, opens to `wide` in `grow` seconds
+local function spread(dir, wide) -- dir, turned away from itself by up to `wide`
+	return (dir + V3(random() - 0.5, random() - 0.5, random() - 0.5) * (2 * wide)).Unit
+end
+local function spot(pos, normal, along, wide, long, grow) -- lies flat on whatever it hit, opens in `grow` seconds
 	spotAt = spotAt % SPOTS + 1
 	local s = spots[spotAt]
 	if not s then
-		s = { part = red(V3(0.02, 0.1, 0.1)) }
-		s.part.Shape = Enum.PartType.Cylinder
+		s = { part = red() }
 		spots[spotAt] = s
 	end
-	local up = math.abs(normal.X) > 0.9 and UP or Vector3.xAxis
-	s.at, s.wide, s.grow, s.born = CFrame.lookAt(pos + normal * (0.004 + 0.006 * random()), pos + normal, up) * CFrame.Angles(0, math.pi / 2, 0), wide, grow, now
-	s.part.Transparency = 0.06
+	local flat = along - normal * along:Dot(normal)
+	if flat.Magnitude < 0.05 then
+		flat = normal:Cross(V3(random() - 0.5, random() - 0.5, random() - 0.5))
+	end
+	flat = flat.Unit
+	s.at = CFrame.fromMatrix(pos + normal * 0.006, normal:Cross(flat), normal) -- up = away from the wall, back = along the smear
+	s.wide, s.long, s.grow, s.born, s.now = wide, long, grow, now, -1
+	s.part.Color, s.part.Transparency, s.part.Size, s.part.CFrame = FRESH:Lerp(DRY, 0.3 + 0.7 * random()), 0, V3(0.02, 0.02, 0.02), s.at -- place it before it shows, or the old one flashes up
 	s.part.Parent = host.Parent and host or camera
 end
 local bloodRays = RaycastParams.new()
 bloodRays.FilterType, bloodRays.IgnoreWater = Enum.RaycastFilterType.Exclude, true
--- a bullet hits a body: pos, dir = where the bullet flies to, strong = headshot, body = the model that was hit
-function GunFx.blood(pos, dir, strong, body)
-	if not GunFx.BLOOD then
-		return
+local function spray(pos, vel, size)
+	dropAt = dropAt % DROPS + 1
+	local d = drops[dropAt]
+	if not d then
+		d = { part = red() }
+		drops[dropAt] = d
 	end
-	bloodRays.FilterDescendantsInstances = { camera, player.Character, body, workspace:FindFirstChild("Enemies") }
-	for _ = 1, strong and 6 or random(3, 4) do
-		dropAt = dropAt % DROPS + 1
-		local d = drops[dropAt]
-		if not d then
-			d = { part = red(V3(0.08, 0.08, 0.08)) }
-			drops[dropAt] = d
-		end
-		local size = 0.05 + 0.06 * random()
-		d.part.Size = V3(size, size, size * (1 + random()))
-		-- most of it goes out the way the bullet flies, a little comes back
-		local way = dir * (random() < 0.7 and 3 + 5 * random() or -1.5 - 2 * random())
-		d.vel = way + V3((random() - 0.5) * 4, 1 + 3.5 * random(), (random() - 0.5) * 4)
-		d.pos, d.rot, d.spin, d.born, d.wide = pos, CFrame.Angles(random() * 6, random() * 6, 0), V3(random() - 0.5, random() - 0.5, random() - 0.5) * 30, now, size * (2 + 1.6 * random())
-		d.part.CFrame = CFrame.new(pos) * d.rot
-		d.part.Parent = host.Parent and host or camera
-		d.live = true
-	end
-	puffAt = puffAt % 5 + 1
-	local e = puffs[puffAt]
-	if not e then
-		local a = Instance.new("Attachment")
-		a.Parent = host
-		e = emitter(a, "rbxasset://textures/particles/smoke_main.dds", { Color = ColorSequence.new(RED1), Rotation = TURN, Lifetime = NumberRange.new(0.16, 0.26), Speed = NumberRange.new(0.6, 1.6), SpreadAngle = Vector2.new(180, 180), Transparency = seq(0, 0.62, 1, 1), LightEmission = 0, LightInfluence = 1 })
-		puffs[puffAt] = e
-	end
-	e.Parent.WorldPosition = pos + dir * 0.1
-	e.Size = seq(0, 0.12, 1, strong and 0.75 or 0.5)
-	e:Emit(strong and 3 or 2)
+	d.pos, d.vel, d.size, d.born, d.live = pos, vel, size, now, true
+	d.part.Parent = host.Parent and host or camera
 end
-function GunFx.stain(pos, normal) -- under somebody who does not get up again: three small spots that grow into each other
+-- the clothes stand a little outside of the body blocks, the head you see is a round one inside its block
+local CLOTH = { Torso = V3(0.075, 0.05, 0.11), ["Left Leg"] = V3(0.08, 0.04, 0.10), ["Right Leg"] = V3(0.08, 0.04, 0.10), ["Left Arm"] = V3(0.09, 0.03, 0.09), ["Right Arm"] = V3(0.09, 0.03, 0.09) }
+local function skin(part, pos, normal, dir) -- the place you would see it at, and which way it looks there (both in the space of the part)
+	local p, n = part.CFrame:PointToObjectSpace(pos), part.CFrame:VectorToObjectSpace(normal)
+	if part.Name == "Head" then
+		local d = part.CFrame:VectorToObjectSpace(dir)
+		local flat, back = V3(d.X, 0, d.Z), V3(p.X, 0, p.Z)
+		if flat.Magnitude < 0.05 then
+			return p, n
+		end
+		flat = flat.Unit
+		local side = back - flat * back:Dot(flat) -- how far the bullet passes beside the middle
+		side = side.Magnitude > 0.5 and side.Unit * 0.5 or side
+		local out = side - flat * math.sqrt(0.64 ^ 2 - side.Magnitude ^ 2)
+		return V3(out.X, math.clamp(p.Y, -0.5, 0.5), out.Z), out.Unit
+	end
+	local c = CLOTH[part.Name]
+	if c and not (part.Name:find("Arm") and p.Y < 0.1) then -- short sleeves
+		p += V3(n.X * c.X, n.Y * c.Y, n.Z * c.Z)
+	end
+	return p, n
+end
+-- a bullet goes into a body: hit = the raycast result, dir = where the bullet flies, lies = he is dead already (then it is much less), few = one more pellet of the same shot
+function GunFx.blood(hit, dir, lies, few)
 	if not GunFx.BLOOD then
 		return
 	end
-	for i = 1, 3 do
-		local a = random() * 6.28
-		spot(pos + V3(math.cos(a), 0, math.sin(a)) * (i == 1 and 0 or 0.25 + 0.2 * random()), normal, i == 1 and 1.0 or 0.5 + 0.35 * random(), 3 + 2 * random())
+	local part, pos = hit.Instance, hit.Position
+	local body = part:FindFirstAncestorOfClass("Model")
+	local head = part.Name == "Head"
+	bloodRays.FilterDescendantsInstances = { camera, player.Character, body, workspace:FindFirstChild("Enemies") }
+	local at, out = skin(part, pos, hit.Normal, dir)
+	-- most of it leaves on the far side with the bullet, a little jumps back to the shooter and to the sides
+	for _ = 1, (lies or few) and 2 or head and 8 or random(4, 6) do
+		spray(pos + dir * (0.7 + 0.4 * random()), spread(dir, 0.32) * between({ 7, lies and 10 or 19 }) + V3(0, 1.5 * random(), 0), 0.035 + 0.05 * random() ^ 2)
+	end
+	for _ = 1, few and 0 or lies and 1 or random(2, 3) do
+		spray(part.CFrame * at, spread(part.CFrame:VectorToWorldSpace(out), 0.9) * between({ 3, lies and 5 or 9 }) + V3(0, lies and 1 or 3, 0), 0.03 + 0.035 * random())
+	end
+	if not few then
+		puffAt = puffAt % 5 + 1
+		local e = puffs[puffAt]
+		if not e then
+			local a = Instance.new("Attachment")
+			a.Parent = host
+			e = emitter(a, "rbxasset://textures/particles/smoke_main.dds", { Color = ColorSequence.new(MIST), Rotation = TURN, Lifetime = NumberRange.new(0.12, 0.28), Speed = NumberRange.new(1, 9), SpreadAngle = Vector2.new(75, 75), Drag = 10, Transparency = seq(0, 0.45, 0.4, 0.66, 1, 1), LightEmission = 0, LightInfluence = 1 })
+			puffs[puffAt] = e
+		end
+		local from = part.CFrame * at - dir * 0.12 -- in front of his clothes, inside the body nobody would see it
+		e.Parent.WorldCFrame = CFrame.lookAt(from, from - dir) * CFrame.Angles(-math.pi / 2, 0, 0) -- opens toward the eye that looks at it
+		local big = lies and 0.45 or head and 1.2 or 0.9
+		e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2 * big), NumberSequenceKeypoint.new(0.35, 0.62 * big, 0.25 * big), NumberSequenceKeypoint.new(1, big, 0.3 * big) }) -- no two puffs the same size
+		e:Emit(lies and 3 or head and 8 or 6)
+	end
+	if head then -- nothing stays on a face, that would be gore
+		return
+	end
+	-- a small dark dot stays on the clothes
+	woundAt = woundAt % WOUNDS + 1
+	local w = wounds[woundAt]
+	if not w then
+		w = { part = red() }
+		wounds[woundAt] = w
+	end
+	local size = 0.13 + 0.09 * random()
+	local side = math.abs(out.Y) > 0.9 and Vector3.xAxis or UP
+	w.on, w.rel, w.born = part, CFrame.fromMatrix(at, side:Cross(out).Unit, out), now
+	w.part.Size, w.part.Color = V3(size, 0.016, size * (0.85 + 0.5 * random())), DRY
+	w.part.Parent = host.Parent and host or camera
+end
+function GunFx.stain(pos, normal) -- under somebody who does not get up again: small spots that grow into one little puddle, never more than a stud and a half
+	if not GunFx.BLOOD then
+		return
+	end
+	local turn = random() * 6.28
+	for i = 1, 6 do
+		local a = turn + i * 1.05 + random() * 0.5
+		local out = i == 1 and 0 or 0.22 + 0.24 * random()
+		local w = i == 1 and 0.75 or 0.30 + 0.30 * random()
+		spot(pos + V3(math.cos(a), 0, math.sin(a)) * out, normal, V3(math.cos(a), 0, math.sin(a)), w, w * (1 + 0.4 * random()), 4 + 4 * random())
 	end
 end
 local function stepBlood(dt)
 	for _, d in ipairs(drops) do
 		if d.live then
-			d.vel -= V3(0, 60 * dt, 0)
+			d.vel = d.vel * (1 - min(1, 0.9 * dt)) - V3(0, 58 * dt, 0)
 			local move = d.vel * dt
 			local hit = workspace:Raycast(d.pos, move, bloodRays)
-			if hit or now - d.born > 1.2 then
+			if hit or now - d.born > 1.3 then
 				d.live, d.part.Parent = false, nil
-				if hit and hit.Instance.Transparency < 0.9 then
-					spot(hit.Position, hit.Normal, d.wide, 0.12)
+				if hit and hit.Instance.Transparency < 0.9 and hit.Instance.Anchored then -- on something that moves it would hang in the air
+					local steep = math.abs(d.vel.Unit:Dot(hit.Normal)) -- a flat hit leaves a long smear, a straight one a round spot
+					local w = d.size * (2.2 + 1.6 * random())
+					spot(hit.Position, hit.Normal, d.vel, w, w * (1 + 2.2 * (1 - steep)), 0.05)
+					if d.size > 0.06 then
+						local on = spread(d.vel - hit.Normal * d.vel:Dot(hit.Normal) + hit.Normal * 0.01, 0.3)
+						spot(hit.Position + (on - hit.Normal * on:Dot(hit.Normal)) * (w * 1.6), hit.Normal, d.vel, w * 0.4, w * 0.5, 0.05)
+					end
 				end
 			else
 				d.pos += move
-				d.rot *= CFrame.Angles(d.spin.X * dt, d.spin.Y * dt, d.spin.Z * dt)
-				d.part.CFrame = CFrame.new(d.pos) * d.rot
+				local v = d.vel.Magnitude
+				d.part.Size = V3(d.size, d.size, d.size * (1 + min(3, v * 0.14)))
+				d.part.CFrame = CFrame.lookAt(d.pos, d.pos + d.vel)
 			end
 		end
 	end
 	for _, s in ipairs(spots) do
 		if s.born then
 			local age = now - s.born
-			local w = s.wide * (1 - (1 - min(1, age / s.grow)) ^ 2)
-			if w ~= s.now then
-				s.now = w
-				s.part.Size = V3(0.02, math.max(w, 0.03), math.max(w, 0.03))
+			local k = 1 - (1 - min(1, age / s.grow)) ^ 2
+			if k ~= s.now then
+				s.now = k
+				s.part.Size = V3(math.max(s.wide * k, 0.02), 0.014, math.max(s.long * k, 0.02))
 				s.part.CFrame = s.at
 			end
 			if age > SPOT_STAY then
-				s.part.Transparency = 0.06 + (age - SPOT_STAY) / 2
+				s.part.Transparency = (age - SPOT_STAY) / 2
 				if age > SPOT_STAY + 2 then
 					s.born, s.part.Parent = nil, nil
 				end
+			end
+		end
+	end
+	for _, w in ipairs(wounds) do
+		if w.on then
+			if not w.on:IsDescendantOf(workspace) or now - w.born > 40 then
+				w.on, w.part.Parent = nil, nil
+			else
+				w.part.CFrame = w.on.CFrame * w.rel
+				w.part.LocalTransparencyModifier = w.on.LocalTransparencyModifier -- fades with the body
 			end
 		end
 	end

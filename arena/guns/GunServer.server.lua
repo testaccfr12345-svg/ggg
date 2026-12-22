@@ -39,18 +39,21 @@ if not remote then
 end
 local BY_TOOL = { ["USP Compact"] = Guns.USP_Compact, ["USP Compact SD"] = Guns.USP_Compact, AKM = Guns.AKM, ["Mini Uzi"] = Guns.MiniUzi, ["Remington 870"] = Guns.R870, ["Desert Eagle"] = Guns.DesertEagle, ["Gold Desert Eagle"] = Guns.DesertEagle }
 local last = {}
-remote.OnServerEvent:Connect(function(player, kind, model, head, from, to, _inst, _normal, count, heads)
+remote.OnServerEvent:Connect(function(player, kind, model, zones, from)
 	if kind == "shot" then
 		local c = player.Character
 		local tl = c and c:FindFirstChildOfClass("Tool")
 		if tl and BY_TOOL[tl.Name] and c:FindFirstChild("HumanoidRootPart") then
+			if typeof(model) == "Vector3" and model.Magnitude > 0.5 then -- "shot" sends the direction: soldiers hear bullets that pass them
+				player:SetAttribute("ShotDir", model.Unit)
+			end
 			player:SetAttribute("ShotAt", os.clock())
 			player:SetAttribute("ShotPos", c.HumanoidRootPart.Position)
 			player:SetAttribute("ShotQuiet", tl.Name:find(" SD") ~= nil)
 		end
 		return
 	end
-	if kind ~= "hit" or typeof(model) ~= "Instance" or not model:IsA("Model") then
+	if kind ~= "hit" or typeof(model) ~= "Instance" or not model:IsA("Model") or typeof(zones) ~= "table" then
 		return
 	end
 	local char = player.Character
@@ -83,18 +86,14 @@ remote.OnServerEvent:Connect(function(player, kind, model, head, from, to, _inst
 		return
 	end
 	model:SetAttribute("HitFrom", root.Position)
-	if G.Pellets then
-		local n = typeof(count) == "number" and count == count and math.clamp(math.floor(count), 1, G.Pellets) or 1
-		local h = typeof(heads) == "number" and heads == heads and math.clamp(math.floor(heads), 0, n) or 0
-		local dist = (tr.Position - root.Position).Magnitude
-		local f = G.Falloff
-		local k = dist <= f.Full and 1 or math.max(f.Floor, 1 - (dist - f.Full) / (f.Zero - f.Full))
-		model:SetAttribute("HitHead", h * 2 >= n)
-		hum:TakeDamage(((n - h) * G.Damage + h * G.HeadDamage) * k)
-	else
-		model:SetAttribute("HitHead", head == true)
-		hum:TakeDamage(head == true and G.HeadDamage or G.Damage)
+	local dist, left, damage = (tr.Position - root.Position).Magnitude, G.Pellets or 1, 0
+	for _, zone in ipairs({ "Head", "Torso", "Limb" }) do
+		local n = zones[zone]
+		n = typeof(n) == "number" and n == n and math.clamp(math.floor(n), 0, left) or 0
+		left -= n
+		damage += n * Guns.damage(G, zone, dist)
 	end
+	hum:TakeDamage(damage)
 end)
 Players.PlayerRemoving:Connect(function(p)
 	last[p] = nil

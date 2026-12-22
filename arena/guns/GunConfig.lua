@@ -38,8 +38,9 @@ Guns.USP_Compact = {
 	Auto = false,
 	MagSize = 12,
 	Reserve = 500,
-	Damage = 25,
-	HeadDamage = 60,
+	Damage = { Head = 300, Torso = 34, Limb = 21 },
+	Fade = { 80, 300, 0.65 },
+	Push = 0.6,
 	Range = 400,
 	FireGap = 0.15,
 	Spread = { Hip = 1.5, Aim = 0.2, Move = 0.6, Air = 2.5, PerShot = 0.8, Max = 4.5, Recover = 9 },
@@ -107,8 +108,9 @@ Guns.DesertEagle = {
 	Auto = false,
 	MagSize = 9,
 	Reserve = 500,
-	Damage = 55,
-	HeadDamage = 130,
+	Damage = { Head = 400, Torso = 70, Limb = 45 },
+	Fade = { 120, 450, 0.7 },
+	Push = 1.6,
 	Range = 450,
 	FireGap = 0.3,
 	Spread = { Hip = 1.8, Aim = 0.25, Move = 0.8, Air = 3, PerShot = 1.6, Max = 6, Recover = 6 },
@@ -175,8 +177,9 @@ Guns.DesertEagle = {
 Guns.AKM = {
 	Name = "AKM",
 	Model = "AKM",
-	Damage = 30,
-	HeadDamage = 90,
+	Damage = { Head = 300, Torso = 40, Limb = 26 },
+	Fade = { 250, 1000, 0.8 },
+	Push = 1,
 	Range = 1000,
 	FireGap = 0.1,
 }
@@ -184,8 +187,9 @@ Guns.AKM = {
 Guns.MiniUzi = {
 	Name = "Mini Uzi",
 	Model = "MiniUzi",
-	Damage = 14,
-	HeadDamage = 28,
+	Damage = { Head = 300, Torso = 27, Limb = 17 },
+	Fade = { 60, 220, 0.55 },
+	Push = 0.5,
 	Range = 250,
 	FireGap = 0.063,
 }
@@ -193,12 +197,24 @@ Guns.MiniUzi = {
 Guns.R870 = {
 	Name = "Remington 870",
 	Model = "Remington870",
-	Damage = 12,
-	HeadDamage = 22,
+	Damage = { Head = 45, Torso = 17, Limb = 11 }, -- one of 8 pellets
 	Pellets = 8,
-	Falloff = { Full = 25, Zero = 100, Floor = 0.3 },
+	Fade = { 22, 90, 0.25 },
+	Push = 3.2,
 	Range = 300,
 	FireGap = 0.45,
 }
+
+-- What a bullet does to somebody with 100 health. One in the head kills with every gun (shotgun: three pellets).
+-- AKM: 3 in the chest. USP: 3. Desert Eagle: 2. Uzi: 4. Shotgun: one shot from close up. Arms and legs take about a third less.
+-- Fade = full until the first distance, then weaker down to the last number at the second distance
+local ZONE = { Head = "Head", HeadHitbox = "Head", Torso = "Torso", HumanoidRootPart = "Torso", UpperTorso = "Torso", LowerTorso = "Torso" }
+function Guns.zone(part)
+	return ZONE[part] or "Limb"
+end
+function Guns.damage(G, zone, dist)
+	local f = G.Fade
+	return G.Damage[zone] * (1 - (1 - f[3]) * math.clamp((dist - f[1]) / (f[2] - f[1]), 0, 1))
+end
 
 return Guns

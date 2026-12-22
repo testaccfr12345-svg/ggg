@@ -67,8 +67,8 @@ function GunHit.send(G, model, hum, hits, from, dir)
 	local health = last and now - last[2] < 0.4 and math.min(last[1], hum.Health) or hum.Health
 	health -= damage
 	left[model] = { health, now }
-	felt:Fire(model, best.Instance.Name, best.Position, dir, push, health <= 0, false)
 	remote:FireServer("hit", model, zones, from)
+	felt:Fire(model, best.Instance.Name, best.Position, dir, push, health <= 0, false)
 end
 function GunHit.alive(model) -- the server did not agree: he lives
 	left[model] = nil
