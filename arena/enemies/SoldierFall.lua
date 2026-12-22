@@ -55,7 +55,7 @@ function Fall.new(parts, vel, hit, world, seed)
 		y1, n = math.abs(y1 - y0) > 3.4 and y0 or y1, Vector3.yAxis
 	end
 	local axis = Vector3.yAxis:Cross(n)
-	local self = setmetatable({ parts = {}, t = 0.02, name = name, side = side, want = want, base = base - V3(0, pos.Y, 0) + V3(0, y0 + 3, 0), y1 = y1 - y0, way = way, short = short, u = u, carry = carry, from = torso, rel = {}, jolts = {},
+	local self = setmetatable({ parts = {}, t = 0.05, name = name, side = side, want = want, base = base - V3(0, pos.Y, 0) + V3(0, y0 + 3, 0), y1 = y1 - y0, way = way, short = short, u = u, carry = carry, from = torso, rel = {}, jolts = {},
 		lean = axis.Magnitude > 1e-3 and CFrame.fromAxisAngle(axis.Unit, math.acos(math.clamp(n.Y, -1, 1))) or CFrame.identity }, Fall)
 	for _, k in ipairs(NAMES) do
 		self.rel[k] = torso:ToObjectSpace(parts[k])
@@ -64,7 +64,7 @@ function Fall.new(parts, vel, hit, world, seed)
 	return self
 end
 function Fall:step(dt)
-	self.t += dt
+	self.t += dt * 1.2 -- faster than they were made: he has to go down at once
 	local t = self.t
 	local J, _, way = Moves.fall(self.name, t, self.side)
 	local go = self.way > 0 and math.clamp(way / self.way, 0, 1) or 1
@@ -75,7 +75,7 @@ function Fall:step(dt)
 		local feet = flat * V3(self.u.X * way, -3, self.u.Z * way)
 		body = CF(feet) * CFrame.identity:Lerp(self.lean, go * go) * CF(-feet) * body
 	end
-	local k = Motion.smooth(t / 0.15) -- out of whatever he was doing
+	local k = Motion.smooth(t / 0.12) -- out of whatever he was doing
 	body = k < 1 and self.from:Lerp(body, k) or body
 	local out = self.parts
 	out.torso = body

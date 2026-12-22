@@ -325,3 +325,16 @@ For ALL guns in The Hit:
 10. When he falls or his legs open you can see inside his body in skin colour: must not show.
 11. Footstep sounds for most materials, realistic, for the player AND the NPCs.
 12. Realistic damage: 1 headshot = dead, the rest realistic too.
+
+## Wish list, first version installed + saved (2026-12-22, evening)
+- **Damage** (`GunConfig`: Damage = Head/Torso/Limb, Fade = distances, Push): AKM 40 chest (3 shots), USP 34 (3), Deagle 70 (2), Uzi 27 (4), shotgun one shot close. One headshot kills with every gun. A bullet that goes through an arm counts for the chest/head behind it.
+- **`GunHit` (ReplicatedStorage, client)**: every hit of the player goes through it: blood, how he takes it and his death are shown in the same frame, the server counts afterwards with the same numbers. Remote is now `"hit", model, zones, from` and `"shot", direction`.
+- **Dead bodies** catch bullets (client sets CanQuery on the body parts), small blood, small jolt.
+- **Blood**: mist + few dark drops + small spots + a dark dot on the clothes (never on the face) + a small puddle under him. Only shapes, no image. `GunFx.BLOOD = false` turns it off. Roblox maturity questions must say: blood, light, unrealistic.
+- **Dead face**: 6 thin black strips (X X and a mouth) welded to the head, no upload.
+- **Inside of the clothes is dark** (`enemies/SoldierInside.lua`, run once in edit mode).
+- **New brain** (`SoldierAI`): sees 120 studs in front, hears running 38 / walking 18 / crouched nothing, hides behind low and tall things, peeks, reloads in cover, suppresses, searches, squad talk. Measured: 54 to 65 of 100 bullets hit.
+- **`HurtFlash`**: red arc to the shooter, red edges, small head throw, grey and beating edges under 40 health.
+- `SoldierLife` / `SoldierFall` = FIRST versions (old poses + kneeling + flinch). The motion team builds the real ones, same interface.
+- `Steps` (footsteps) is in, its list is empty until the user approves the recordings. `RbxCharacterSounds` override waits for that (`enemies/wish/`).
+- Removed `workspace.SoldierPreview` (my old frozen copy in front of the spawn, it caught bullets).

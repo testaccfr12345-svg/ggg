@@ -475,3 +475,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 - The Hit - AK reload approved ("its good"), but the gun came too close: distance put back to the hold, installed + saved. Rule: never move a gun closer without asking.
 - 2026-12-22 - The Hit - Soldier: 8 bugs found by reviewers and fixed. Team of agents makes all gun sounds from real CC0 recordings, he listens before anything is uploaded.
 - 2026-12-22 - The Hit - Big soldier wish list from him (12 points, written in the project note): do it after the sounds without asking.
+- 2026-12-22 The Hit: first version of the 12-point wish list installed and saved (brain, damage, blood, dead face, dark inside, hit effect, dead bodies catch bullets). New walk, falls and footsteps are still being made.
