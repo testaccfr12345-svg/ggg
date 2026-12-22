@@ -494,3 +494,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 The Horizon: achievements UI approved ("its good"), logo evened out, All page scrolls with 10 more locked ones. In Rustudio (HorizonAchievements.rbxl) and in the zip.
 - 2026-12-22 The Horizon: new legendary reveal animation ordered (old one stays saved), mythic after that if he likes it.
 - 2026-12-22 The Horizon: legendary reveal in two versions, the cave wall and the ancestor (user idea). He picks.
+- 2026-12-22 The Horizon: wall sketch "not bad ig", he is excited for the ancestor version.
