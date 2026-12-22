@@ -464,3 +464,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 - The Hit - Soldier hold polished (grip in the fist, face free, gun visible from the front), old/new photo sent. Fixed: shooting with the pistols while dead. Asked him about two old soldier bugs (flash in front of the barrel, reload click after death).
 - 2026-12-22 - The Hit - Everything saved in TheHit.rbxl (crosshair C, flash + smoke, final soldier hold, dead-shooting fix). Waiting for his answer about the two old soldier bugs.
 - 2026-12-22 - The Hit - New list from him: AK mag knock-out like in his video, 5+ crosshair options to test, soldier flash / reload / death fall / mild blood (no images), soldier looks up and down with head + gun + arms, gun pulls back at walls, all gun sounds made new by me.
+- 2026-12-22 - The Hit - Soldier flash must look as good as the player flash (last on the list). Bugs I find: fix without asking.

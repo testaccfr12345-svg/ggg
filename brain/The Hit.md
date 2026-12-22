@@ -296,3 +296,4 @@ For ALL guns in The Hit:
   5. Any gun held close to a wall: the GUN pulls back (only the gun, never the player).
   6. "do sound urself for every single audio for the guns, even mag drop", must match the animations, good, not AI sounding, not cartoony. He hears them before anything is uploaded.
   7. He allows questions.
+- USER 2026-12-22 (added while I worked): the soldier's muzzle flash is "so bad", make it as good as the player's own flash. Do it at the END of the list. "keep going, dont stop." Any bug I find: just fix it (so the two old soldier bugs too: flash in front of the barrel, reload click after death).
