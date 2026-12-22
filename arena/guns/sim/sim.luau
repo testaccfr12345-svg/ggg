@@ -430,7 +430,49 @@ function M:FireServer(...)
 	log("remote", tostring(a[1]))
 end
 local GROUND
-function M:Raycast(o, d)
+local function boxHit(p, o, d) -- ray against a turned box: how far along the ray (0..1) and which side
+	local cf, z = p.CFrame, p.Size
+	local lo, ld = cf:PointToObjectSpace(o), cf:VectorToObjectSpace(d)
+	local t0, t1, n = 0, 1, nil
+	for i, c in { { lo.X, ld.X, z.X, cf.RightVector }, { lo.Y, ld.Y, z.Y, cf.UpVector }, { lo.Z, ld.Z, z.Z, -cf.LookVector } } do
+		local h = c[3] / 2
+		if math.abs(c[2]) < 1e-9 then
+			if math.abs(c[1]) > h then return nil end
+		else
+			local u, v, g = (-h - c[1]) / c[2], (h - c[1]) / c[2], -1
+			if u > v then u, v, g = v, u, 1 end
+			if u > t0 then t0, n = u, c[4] * g end
+			t1 = math.min(t1, v)
+			if t0 > t1 then return nil end
+		end
+	end
+	if n then return t0, n end
+end
+local function solidHit(ws, o, d, params) -- SC.solid: everything lying around and everybody standing there can be hit, like in Roblox (CanQuery = false does not help while CanCollide = true)
+	local skip, best, bt, bn = params and params.FilterDescendantsInstances or {}, nil, 1, nil
+	for _, p in ws:GetDescendants() do
+		if p:IsA("BasePart") and p.Size and (p.CanQuery ~= false or p.CanCollide) then
+			local out = false
+			for _, f in skip do
+				if f and (p == f or p:IsDescendantOf(f)) then out = true break end
+			end
+			if not out then
+				local t, n = boxHit(p, o, d)
+				if t and t < bt then best, bt, bn = p, t, n end
+			end
+		end
+	end
+	if best then return { Instance = best, Position = o + d * bt, Normal = bn, Material = best.Material or R.Enum.Material.SmoothPlastic, Distance = d.Magnitude * bt } end
+end
+function M:Raycast(o, d, params)
+	local r = M.RaycastWorld(self, o, d)
+	if SC.solid then
+		local b = solidHit(self, o, d, params)
+		if b and (not r or b.Distance < (r.Position - o).Magnitude) then return b end
+	end
+	return r
+end
+function M:RaycastWorld(o, d)
 	if SC.rays and d.Magnitude > 100 then log("ray", { o.X, o.Y, o.Z }, { d.X, d.Y, d.Z }) end
 	if SC.room then -- { walls (studs), roof (studs or 0), open sides (number of the 8 directions without a wall) }
 		local u = d.Unit
@@ -444,10 +486,11 @@ function M:Raycast(o, d)
 	if not SC.ground or d.Y >= 0 then return nil end
 	local t = (SC.floorY or 0) - o.Y
 	if t > 0 or t < d.Y then return nil end
-	GROUND = GROUND or { Name = "Floor", Transparency = 0, Anchored = true, Color = Color3.fromRGB(110, 108, 104), IsA = function(_, c) return c == "BasePart" end, FindFirstAncestorOfClass = function() return nil end, IsDescendantOf = function() return false end }
+	GROUND = GROUND or { Name = "Floor", Transparency = 0, Anchored = true, Size = Vector3.new(400, 1, 400), CFrame = CFrame.new(0, (SC.floorY or 0) - 0.5, 0), CanCollide = true, Color = Color3.fromRGB(110, 108, 104), IsA = function(_, c) return c == "BasePart" end, FindFirstAncestorOfClass = function() return nil end, IsDescendantOf = function() return false end }
 	return { Instance = GROUND, Position = o + d * (t / d.Y), Normal = Vector3.new(0, 1, 0), Material = R.Enum.Material[SC.material or "Concrete"], Distance = t }
 end
 function M:Spherecast() return nil end
+function M:GetServerTimeNow() return now end
 function M:GetMaterialColor() return Color3.new(0.5, 0.5, 0.5) end
 function M:BulkMoveTo(parts, cfs) for i, p in parts do p.CFrame = cfs[i] end end
 function M:WorldToViewportPoint(pos)
@@ -797,6 +840,8 @@ function handlers.look(yawDeg, pitchDeg, dur) table.insert(lookTweens, { t0 = no
 function handlers.lookrate(y, p) yawRate, pitchRate = math.rad(y), math.rad(p or 0) end
 function handlers.attr(k, v) player:SetAttribute(k, v) end
 function handlers.die() hum.Health = 0 end
+function handlers.enemy(...) sig(game:GetService("ReplicatedStorage"):FindFirstChild("EnemyRemote"), "OnClientEvent"):Fire(...) end
+function handlers.enemyshot(x, y, z) sig(game:GetService("ReplicatedStorage"):FindFirstChild("EnemyRemote"), "OnClientEvent"):Fire("shot", workspace.Enemies:FindFirstChild("Soldier"), Vector3.new(0, 1.5, -12), Vector3.new(x, y, z)) end
 function handlers.wall(to, dur) SC.wallMove = { SC.wall or 30, to, now, dur or 0.001 } SC.wall = SC.wall or 30 end -- a wall in front of the player glides to this distance
 function handlers.respawn()
 	hum.Health = 100

@@ -471,3 +471,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 - The Hit - AK: also make the mag insert like in his video (hook in front, wait, hard swing in).
 - 2026-12-22 - The Hit - He sent the YouTube original (high fps) for the AK reload: copy insert + kick timing exactly. Soldier update (looks, reload, falls, mild blood, flash) installed, testing live.
 - 2026-12-22 - The Hit - He recorded the CALIBER AK reload in slow motion for me; copy its times and angles.
+- 2026-12-22 - The Hit - AK reload rebuilt 1:1 from his slow motion clip, soldier update in, both saved. Next: his OK, reviewers findings for the soldier, then all gun sounds.
