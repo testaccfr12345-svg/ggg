@@ -514,3 +514,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 The Hit: new map with 26 real house fronts, rain and lamps installed; loud AKM and Deagle installed.
 - 2026-12-22 The Horizon: objective UI (ring) built, goes into Rustudio together with the pins for testing.
 - 2026-12-22 The Horizon: objective UI size fixed before the first phone test.
+- 2026-12-22 The Horizon: legendary spin finished, videos sent, being uploaded and put into the lobby test place.
