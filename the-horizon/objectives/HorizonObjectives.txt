@@ -18,7 +18,7 @@ local CONFIG = {
 	TextX = 62,
 	TitleSize = 14,
 	HintSize = 11.5,
-	CountGap = 8,
+	CountGap = 5.5,
 	OldAlpha = 0.64,
 	HoldDone = 0.9,
 }
@@ -33,9 +33,11 @@ local OBJECTIVES = {
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
-local old = playerGui:FindFirstChild("HorizonObjectives")
-if old then
-	old:Destroy()
+for _, name in ipairs({ "HorizonObjectives", "HorizonObjectivesScreen" }) do
+	local old = playerGui:FindFirstChild(name)
+	if old then
+		old:Destroy()
+	end
 end
 
 local function make(class, props, parent)
@@ -58,6 +60,15 @@ pcall(function()
 	gui.ClipToDeviceSafeArea = false
 end)
 gui.Parent = playerGui
+
+local full = Instance.new("ScreenGui")
+full.Name = "HorizonObjectivesScreen"
+full.ResetOnSpawn = false
+full.IgnoreGuiInset = true
+pcall(function()
+	full.ScreenInsets = Enum.ScreenInsets.None
+end)
+full.Parent = playerGui
 
 local tracker = make("Frame", { Name = "Tracker", AnchorPoint = Vector2.new(0, 0.5), Size = UDim2.fromOffset(240, 60), BackgroundTransparency = 1 }, gui)
 local fit = make("UIScale", {}, tracker)
@@ -328,7 +339,7 @@ local function blockedBy()
 		return 0
 	end
 	local k = fit.Scale
-	local top = gui.AbsoluteSize.Y * CONFIG.CenterY / CONFIG.DesignHeight - 24 * k
+	local top = CONFIG.CenterY * k - 24 * k
 	local left = CONFIG.RingX * k
 	for _, name in ipairs({ "Spear", "Lower" }) do
 		local b = buttons:FindFirstChild(name, true)
@@ -342,19 +353,25 @@ local function blockedBy()
 	return 0
 end
 local function place(animate)
-	local size = gui.AbsoluteSize
+	local size = full.AbsoluteSize
+	if size.X < 1 or size.Y < 1 then
+		size = gui.AbsoluteSize
+	end
 	if size.X < 1 or size.Y < 1 then
 		return
 	end
 	fit.Scale = math.max(0.6, math.min(size.X / CONFIG.DesignWidth, size.Y / CONFIG.DesignHeight))
 	lowered = math.floor(blockedBy() + 0.5)
-	local at = UDim2.new(0, 0, CONFIG.CenterY / CONFIG.DesignHeight, lowered)
+	local at = UDim2.fromOffset(0, math.floor(CONFIG.CenterY * fit.Scale + lowered + 0.5))
 	if animate then
 		tween(tracker, 0.3, "Quint", "Out", { Position = at })
 	else
 		tracker.Position = at
 	end
 end
+full:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+	place(false)
+end)
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 	place(false)
 end)
