@@ -1,0 +1,17 @@
+const fs=require('fs'),{chromium}=require('playwright');process.chdir(__dirname);
+const b=(f,m='image/png')=>`data:${m};base64,${fs.readFileSync(f).toString('base64')}`;
+const GAME=b('bg_game.png'),PL=b('items/planks.png'),Y='#E9B949',CR='#EDE8DC';
+const O='-webkit-text-stroke:2.4px rgba(0,0,0,.6);paint-order:stroke fill;';
+const box=(x,y,w,h,bg,ex='')=>`<div class="t" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${bg};${ex}"></div>`;
+const tx=(x,y,s,t,c,o={})=>`<div class="t" style="left:${x}px;top:${y}px;font-size:${s}px;line-height:${s}px;color:${c};opacity:${o.a||1};${o.o?O:''}${o.r?'transform:translateX(-100%)':''}">${t}</div>`;
+const it=(cx,cy,s)=>`<img class="t" src="${PL}" style="left:${cx-s/2}px;top:${cy-s/2}px;width:${s}px;height:${s}px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))">`;
+const N='Woodworker',T='Get your first planks',R=838;
+const own=it(R-32,116,72)+tx(R-76,76,18,'Achievement',Y,{o:1,r:1})+tx(R-76,94,38,N,'#fff',{o:1,r:1})+tx(R-76,134,18,T,'#fff',{o:1,r:1});
+const mc=box(590,74,248,82,'#1d1f1c','border:3px solid #0c0d0c;border-radius:4px;box-shadow:inset 0 0 0 2px #5b605a')+it(630,115,54)+tx(668,84,16,'Achievement get!',Y)+tx(668,102,24,N,CR)+tx(668,129,16,T,CR,{a:.75});
+const st=box(590,74,306,84,'linear-gradient(100deg,#262b28,#151816)','box-shadow:0 3px 12px rgba(0,0,0,.45)')+box(600,84,64,64,'#3a423c')+it(632,116,52)+tx(677,83,14,'Achievement unlocked',Y)+tx(677,99,26,N,CR)+tx(677,129,16,T,CR,{a:.65});
+const xb=box(570,76,268,78,'#191d1a','border-radius:39px;box-shadow:0 3px 10px rgba(0,0,0,.4)')+box(570,76,78,78,Y,'border-radius:39px')+it(609,115,52)+tx(662,84,15,'Achievement unlocked',Y)+tx(662,100,25,N,CR)+tx(662,128,16,T,CR,{a:.75});
+const Z=.98,gx=448;
+const card=(k,t,i)=>`<div><div class="cap"><span>${k}</span>${t}</div><div style="position:relative;overflow:hidden;border-radius:10px;width:439px;height:190px;background:url(${GAME}) ${-gx*Z}px 0/${896*Z}px ${414*Z}px"><div style="position:absolute;left:0;top:0;transform-origin:0 0;transform:scale(${Z}) translate(${-gx}px,0)">${i}</div></div></div>`;
+(async()=>{const br=await chromium.launch(),p=await br.newPage({viewport:{width:940,height:300},deviceScaleFactor:2});
+await p.setContent(`<!doctype html><meta charset=utf-8><style>@font-face{font-family:PH;src:url(${b('PatrickHand-Regular.ttf','font/ttf')})}*{box-sizing:border-box;margin:0}body{background:#14161a;font-family:PH;color:${CR};width:940px;padding:22px}.t{position:absolute;white-space:nowrap}.cap{font-size:23px;line-height:28px;margin:0 0 6px 2px}.cap span{color:${Y};margin-right:8px}</style><div style="display:grid;grid-template-columns:439px 439px;gap:16px 18px">${card(1,'Your notification style, no box',own)}${card(2,'Like Minecraft',mc)}${card(3,'Like Steam',st)}${card(4,'Like Xbox',xb)}</div>`);
+await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(250);await p.screenshot({path:'games.png',fullPage:true});await br.close()})();
