@@ -2,7 +2,6 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UIS = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local SoundService = game:GetService("SoundService")
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
@@ -11,7 +10,7 @@ local remote = ReplicatedStorage:WaitForChild("GunRemote")
 local Motion = require(ReplicatedStorage:WaitForChild("GunMotion")) -- springs, hand paths, breathing, sway, arms
 local Fx = require(ReplicatedStorage:WaitForChild("GunFx")) -- flash, smoke, shells, bullet marks
 local Cross = require(ReplicatedStorage:WaitForChild("Crosshair"))
-local Sounds = require(ReplicatedStorage:WaitForChild("GunSounds")) -- everything but the shots
+local Sounds = require(ReplicatedStorage:WaitForChild("GunSounds")) -- everything you hear
 local GunHit = require(ReplicatedStorage:WaitForChild("GunHit")) -- what a bullet does to somebody
 
 -- Desert Eagle .357 client: same system as PistolClient (USP), its own gun model and stats. The gold one (Vargo) only changes the paint.
@@ -25,11 +24,6 @@ local V3, ZERO, deg = Vector3.new, Vector3.zero, Motion.deg
 local SKIN = Color3.fromRGB(234, 184, 146)
 local ARM = Vector3.new(0.348, 2.157, 0.361)
 local LEN = ARM.Y
-local FX = {
-	Shot = { "rbxassetid://127983700182255", 1.3, 1 }, -- heavy real recording (freesound 876006, CC0), picked for the Deagle
-	Tail = { "rbxassetid://71845278316159", 0.08 },
-	ShotSD = { "rbxassetid://108031286274628", 0.7, 1 }, -- SIG P226 suppressed (real recording, user pick)
-}
 
 local function rad(v)
 	return CFrame.Angles(math.rad(v.X), math.rad(v.Y), math.rad(v.Z))
@@ -152,24 +146,6 @@ end
 
 local fx = Fx.new("DEAGLE", muzzleAtt)
 
-local shotSound = Instance.new("Sound")
-shotSound.SoundId = FX.Shot[1]
-shotSound.Volume = FX.Shot[2]
-shotSound.PlaybackSpeed = FX.Shot[3]
-shotSound.SoundGroup = Fx.Sounds
-shotSound.Parent = SoundService
-
-local shotSoundSD = Instance.new("Sound")
-shotSoundSD.SoundId = FX.ShotSD[1]
-shotSoundSD.Volume = FX.ShotSD[2]
-shotSoundSD.SoundGroup = Fx.Sounds
-shotSoundSD.Parent = SoundService
-local tailSound = Instance.new("Sound")
-tailSound.SoundId = FX.Tail[1]
-tailSound.Volume = FX.Tail[2]
-tailSound.SoundGroup = Fx.Sounds
-tailSound.Parent = SoundService
-
 local S = { known = {},
 	equipped = false, tool = nil, ammo = G.MagSize, reserve = G.Reserve, last = 0, heat = 0,
 	anim = nil, animT = 0, events = {}, reloading = false, slideLock = false, slideAt = -1,
@@ -225,7 +201,7 @@ local function clearAmmo()
 	end
 end
 
-local HEARD = { de_mag_out = 0.200, de_mag_touch = 0.790, de_mag_in = 0.840, de_slide = 0.985, de_grip = 1.070 } -- what touches when in the reload
+local HEARD = { de_slide_back = 0.130, de_mag_out = 0.200, de_mag_touch = 0.690, de_mag_in = 0.840, de_slide = 0.985, de_grip = 1.070 } -- what touches when in the reload
 local function play(name, onDone)
 	local a = G.Anims[name]
 	S.anim, S.animT, S.animDone = a, 0, onDone
@@ -234,7 +210,9 @@ local function play(name, onDone)
 		table.insert(S.events, { e[1], e[2] })
 	end
 	for sound, at in pairs(HEARD) do
-		table.insert(S.events, { Sounds.before(sound, at), sound })
+		if sound ~= "de_slide_back" or name == "ReloadTactical" then -- empty: the slide is back already
+			table.insert(S.events, { Sounds.before(sound, at), sound })
+		end
 	end
 end
 
@@ -268,7 +246,7 @@ end
 
 local function onEvent(name)
 	if HEARD[name] then
-		Sounds.play(name)
+		Sounds.play(name, name == "de_slide_back" and 0.56 or 1) -- softer than in the first draw
 		return
 	end
 	if name == "MagIn" then
@@ -375,13 +353,10 @@ local function shoot()
 		end
 	end
 	fx:shot()
-	Fx.bang(S.sd and shotSoundSD or shotSound, (S.sd and FX.ShotSD[3] or FX.Shot[3]) * (0.96 + math.random() * 0.08))
+	Sounds.shot("de_shot")
 	if not S.sd then
 		task.delay(0.05, function()
-			tailSound.PlaybackSpeed = 0.97 + math.random() * 0.06
-			tailSound.Volume = Fx.echo(FX.Tail[2])
-			tailSound.TimePosition = 0
-			tailSound:Play()
+			Sounds.echo("tail_pistol")
 		end)
 	end
 	local side = math.random() < 0.5 and -1 or 1
@@ -504,6 +479,7 @@ local function comeUp() -- from below, dressed as the tool that is held now
 	S.gripped = false
 	dress()
 	draw:up(S.drawAt)
+	S.rising = true
 	grip:to(1, M.Join, M.JoinWait) -- counts from the moment the gun starts to rise
 	local name = S.tool and S.tool.Name or ""
 	if not S.known[name] and S.ammo > 0 then
@@ -532,6 +508,7 @@ local function equip(on, tool)
 			S.drawAt, S.holsterAt, S.gripped = now, nil, false
 			handover:cut()
 			draw:up(now)
+			S.rising = true
 			grip:to(1, M.Join, M.JoinWait)
 		elseif down then
 			S.drawAt, S.next = S.holsterAt + HOLSTER_T, true -- the other version of it, or a reload was cut: this one goes down first
@@ -647,6 +624,10 @@ RunService:BindToRenderStep("DeagleView", Enum.RenderPriority.Camera.Value + 1, 
 		return
 	end
 	folder.Parent = camera
+	if S.rising and now >= S.drawAt + 0.03 then -- heavy: the left hand arrives later
+		S.rising = false
+		Sounds.play("draw_pistol")
+	end
 	if not TUNE.viewCF then camera.CFrame *= S.shake:Inverse() end
 	local kickNow = S.vk.p
 	local kickLast = S.vkApplied or ZERO

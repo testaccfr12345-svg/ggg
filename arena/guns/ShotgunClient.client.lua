@@ -2,7 +2,6 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local SoundService = game:GetService("SoundService")
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
@@ -10,7 +9,7 @@ local remote = ReplicatedStorage:WaitForChild("GunRemote")
 local Motion = require(ReplicatedStorage:WaitForChild("GunMotion")) -- springs, hand paths, breathing, sway, arms
 local Fx = require(ReplicatedStorage:WaitForChild("GunFx")) -- flash, smoke, shells, bullet marks
 local Cross = require(ReplicatedStorage:WaitForChild("Crosshair"))
-local Sounds = require(ReplicatedStorage:WaitForChild("GunSounds")) -- everything but the shots
+local Sounds = require(ReplicatedStorage:WaitForChild("GunSounds")) -- everything you hear
 local GunHit = require(ReplicatedStorage:WaitForChild("GunHit")) -- what a bullet does to somebody
 local G = require(ReplicatedStorage:WaitForChild("GunConfig")).R870
 local V3, ZERO, deg = Vector3.new, Vector3.zero, Motion.deg
@@ -26,10 +25,6 @@ local CFG = {
 	SpreadAir = 3,
 	Range = 300,
 	Skin = Color3.fromRGB(234, 184, 146),
-}
-local SFX = {
-	Shot = "rbxassetid://132910718554322", -- SPAS-12 (old pick Saiga-12: 107337274148741)
-	Tail = "rbxassetid://128307833126881",
 }
 
 local S = { cam = Motion.vec(), vk = Motion.vec(), vkApplied = nil, shake = CFrame.new(), bob = 0, bobA = 0, equipped = false, firing = false, tap = false, reloading = false, rl = nil, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, heat = 0, smokeAlive = 0, blow = nil, holsterAt = nil, drawAt = -10, pumpAt = -10, pumpEv = {}, spent = false, clickAt = 0, lift = 0 }
@@ -49,16 +44,6 @@ root.Anchored = true
 local fx = Fx.new("R870", muzzle)
 local PORT = CFrame.new(0.057, 0.260, -0.522) -- the real ejection port on this model (gun space)
 
-local function newSound(id, vol)
-	local s = Instance.new("Sound")
-	s.SoundId = id
-	s.Volume = vol
-	s.SoundGroup = Fx.Sounds
-	s.Parent = SoundService
-	return s
-end
-local shotSound = newSound(SFX.Shot, 1.6)
-local tailSound = newSound(SFX.Tail, 0.2)
 local function dryClick()
 	if os.clock() - S.clickAt < 0.25 then return end
 	S.clickAt = os.clock()
@@ -258,12 +243,9 @@ local function shoot()
 	for model, e in pairs(hits) do
 		GunHit.send(G, model, e.hum, e, cf.Position, cf.LookVector)
 	end
-	Fx.bang(shotSound, 0.96 + math.random() * 0.08)
+	Sounds.shot("sg_shot")
 	task.delay(0.06, function()
-		tailSound.PlaybackSpeed = 0.84 + math.random() * 0.05
-		tailSound.Volume = Fx.echo(0.2)
-		tailSound.TimePosition = 0
-		tailSound:Play()
+		Sounds.echo("tail_shotgun")
 	end)
 	fx:shot()
 	local side = math.random() < 0.5 and -1 or 1

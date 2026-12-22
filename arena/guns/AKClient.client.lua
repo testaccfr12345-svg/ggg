@@ -3,7 +3,6 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
-local SoundService = game:GetService("SoundService")
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
@@ -11,7 +10,7 @@ local remote = ReplicatedStorage:WaitForChild("GunRemote")
 local Motion = require(ReplicatedStorage:WaitForChild("GunMotion")) -- springs, hand paths, breathing, sway, arms
 local Fx = require(ReplicatedStorage:WaitForChild("GunFx")) -- flash, smoke, shells, bullet marks
 local Cross = require(ReplicatedStorage:WaitForChild("Crosshair"))
-local Sounds = require(ReplicatedStorage:WaitForChild("GunSounds")) -- everything but the shots
+local Sounds = require(ReplicatedStorage:WaitForChild("GunSounds")) -- everything you hear
 local GunHit = require(ReplicatedStorage:WaitForChild("GunHit")) -- what a bullet does to somebody
 local G = require(ReplicatedStorage:WaitForChild("GunConfig")).AKM
 
@@ -28,7 +27,6 @@ local CFG = {
 	Range = 1000,
 	Fov = 80,
 	Skin = Color3.fromRGB(234, 184, 146),
-	Sounds = { Shot = { "rbxassetid://92548218332516", 1.5 }, Tail = { "rbxassetid://128307833126881", 0.15 } },
 }
 
 local S = { cam = Motion.vec(), vk = Motion.vec(), vkApplied = nil, shake = CFrame.new(), bob = 0, bobA = 0, equipped = false, firing = false, reloading = false, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, heat = 0, smokeAlive = 0, blow = nil, reloadStart = 0, tailToken = 0, played = {}, burst = 0, lastBurst = 0, drift = 0, holsterAt = nil, drawAt = -10, boltAt = -1 }
@@ -49,16 +47,6 @@ root.Anchored = true
 local fx = Fx.new("AKM", muzzle)
 local PORT = CFrame.new(0.043, 0.258, -0.462) -- the real ejection port on this model (gun space)
 
-local sounds = {}
-for name, d in pairs(CFG.Sounds) do
-	local s = Instance.new("Sound")
-	s.Name = "AK_" .. name
-	s.SoundId = d[1]
-	s.Volume = d[2]
-	s.SoundGroup = Fx.Sounds
-	s.Parent = SoundService
-	sounds[name] = s
-end
 S.bloom, S.clickAt = 0, 0
 local function dryClick()
 	if os.clock() - S.clickAt < 0.25 then return end
@@ -105,20 +93,6 @@ local function dropMag() -- the old magazine, hit by the new one: it flies off f
 			task.delay(0.85, function() m:Destroy() end)
 		end
 	end)
-end
-
-local TAIL_VOLUME = sounds.Tail and sounds.Tail.Volume or 0
-local function play(name, pitch)
-	local s = sounds[name]
-	if not s then return end
-	if name == "Shot" then
-		Fx.bang(s, pitch or 1)
-	else
-		if name == "Tail" then s.Volume = Fx.echo(TAIL_VOLUME) end
-		s.PlaybackSpeed = pitch or 1
-		s.TimePosition = 0
-		s:Play()
-	end
 end
 
 local GUN_NAME = "AKM"
@@ -321,7 +295,7 @@ local function scheduleTail()
 	local my = S.tailToken
 	task.delay(60 / CFG.RPM + 0.03, function()
 		if my == S.tailToken and not S.firing then
-			play("Tail", 0.97 + math.random() * 0.06)
+			Sounds.echo("tail_rifle")
 		end
 	end)
 end
@@ -353,7 +327,7 @@ local function shoot()
 			Fx.hit(hit)
 		end
 	end
-	play("Shot", 0.96 + math.random() * 0.08)
+	Sounds.shot("ak_shot")
 	fx:shot()
 	S.burst = (os.clock() - S.lastBurst < 0.16) and math.min(S.burst + 1, 12) or 0
 	S.lastBurst = os.clock()
@@ -418,7 +392,7 @@ local function offAt(track, t, len) -- TEMP tuner keys: smooth between keys, zer
 end
 TUNE.offAt = offAt
 _G.AKTune = TUNE
-local BOLT_EV = { -- what is heard and felt when the bolt is pulled
+local BOLT_EV = { -- what is felt when the bolt is pulled
 	{ BOLT_AT + BOLT.pull, function()
 		head:hit(0.25, 0, -0.25)
 	end },
@@ -427,10 +401,7 @@ local BOLT_EV = { -- what is heard and felt when the bolt is pulled
 		head:hit(-0.38, 0, 0.22)
 		head:shot(-0.18, 0, 0.55)
 	end },
-	{ Sounds.before("ak_bolt_back", BOLT_AT + 0.455, 1.07), function() Sounds.play("ak_bolt_back") end }, -- 1.07: between the clock of the reload and the one of the first draw
-	{ Sounds.before("ak_bolt_fwd", BOLT_AT + BOLT.slam, 1.07), function() Sounds.play("ak_bolt_fwd") end },
 }
-table.sort(BOLT_EV, function(a, b) return a[1] < b[1] end)
 local function reloadEvents(t)
 	local function once(key, at)
 		if t >= at and not S.played[key] then
@@ -480,6 +451,8 @@ local function reloadEvents(t)
 		head:hit(0.12, 0, 0.08)
 	end
 	if S.empty then
+		heard("ak_bolt_back", BOLT_AT + 0.455)
+		heard("ak_bolt_fwd", BOLT_AT + BOLT.slam)
 		for i, e in ipairs(BOLT_EV) do
 			if once(i, e[1]) then e[2]() end
 		end
@@ -518,7 +491,13 @@ do
 	PATH.help2 = Motion.path({ { LEAVE, 0.5 }, { 1.96, 0, "rest" }, { B + 0.31, 0.1 }, { B + 0.40, 0.35 }, { B + 0.50, 0, "rest" }, { B + 0.72, 0.1 }, { B + 0.89, 1, "rest" } })
 end
 -- a gun that was just picked up: the hand comes from below straight to the bolt and pulls it
-local FIRST = { from = 1.94, to = BOLT_AT + BOLT.T, pos = PATH.firstP, rot = PATH.firstR, head = PATH.head2, hand = PATH.bolt, part = PATH.carrier, touch = PATH.touch2, help = PATH.help2, elbow = PATH.elbow, events = BOLT_EV }
+local FIRST_EV = {
+	BOLT_EV[1], BOLT_EV[2],
+	{ Sounds.before("ak_bolt_back", BOLT_AT + 0.455), function() Sounds.play("ak_bolt_back") end },
+	{ Sounds.before("ak_bolt_fwd", BOLT_AT + BOLT.slam), function() Sounds.play("ak_bolt_fwd") end },
+}
+table.sort(FIRST_EV, function(a, b) return a[1] < b[1] end)
+local FIRST = { from = 1.94, to = BOLT_AT + BOLT.T, pos = PATH.firstP, rot = PATH.firstR, head = PATH.head2, hand = PATH.bolt, part = PATH.carrier, touch = PATH.touch2, help = PATH.help2, elbow = PATH.elbow, events = FIRST_EV }
 local function magPose(t)
 	return CFrame.new(MC0.Position + PATH.magP:at(t)) * turned(PATH.magV:at(t)) * MC0.Rotation
 end

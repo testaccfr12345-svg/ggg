@@ -3,7 +3,6 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
-local SoundService = game:GetService("SoundService")
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
@@ -11,7 +10,7 @@ local remote = ReplicatedStorage:WaitForChild("GunRemote")
 local Motion = require(ReplicatedStorage:WaitForChild("GunMotion")) -- springs, hand paths, breathing, sway, arms
 local Fx = require(ReplicatedStorage:WaitForChild("GunFx")) -- flash, smoke, shells, bullet marks
 local Cross = require(ReplicatedStorage:WaitForChild("Crosshair"))
-local Sounds = require(ReplicatedStorage:WaitForChild("GunSounds")) -- everything but the shots
+local Sounds = require(ReplicatedStorage:WaitForChild("GunSounds")) -- everything you hear
 local GunHit = require(ReplicatedStorage:WaitForChild("GunHit")) -- what a bullet does to somebody
 local G = require(ReplicatedStorage:WaitForChild("GunConfig")).MiniUzi
 local V3, ZERO, deg = Vector3.new, Vector3.zero, Motion.deg
@@ -29,9 +28,6 @@ local CFG = {
 	Range = 250,
 	Fov = 80,
 	Skin = Color3.fromRGB(234, 184, 146),
-	-- TEMP: AK sounds pitched up until the user picks real Uzi recordings
-	Sounds = { Shot = { "rbxassetid://92548218332516", 1.1 }, Tail = { "rbxassetid://128307833126881", 0.12 } },
-	ShotPitch = 1.3,
 }
 
 local S = { cam = Motion.vec(), vk = Motion.vec(), vkApplied = nil, shake = CFrame.new(), bob = 0, bobA = 0, equipped = false, firing = false, reloading = false, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, heat = 0, smokeAlive = 0, blow = nil, reloadStart = 0, tailToken = 0, played = {}, burst = 0, lastBurst = 0, drift = 0, holsterAt = nil, drawAt = -10, boltAt = -1 }
@@ -52,16 +48,6 @@ root.Anchored = true
 local fx = Fx.new("UZI", muzzle)
 local PORT = CFrame.new(0.035, 0.389, -0.067) -- the real ejection port on this model (gun space)
 
-local sounds = {}
-for name, d in pairs(CFG.Sounds) do
-	local s = Instance.new("Sound")
-	s.Name = "Uzi_" .. name
-	s.SoundId = d[1]
-	s.Volume = d[2]
-	s.SoundGroup = Fx.Sounds
-	s.Parent = SoundService
-	sounds[name] = s
-end
 S.bloom, S.clickAt = 0, 0
 local function dryClick()
 	if os.clock() - S.clickAt < 0.25 then return end
@@ -106,20 +92,6 @@ local function dropMag()
 			task.delay(0.85, function() m:Destroy() end)
 		end
 	end)
-end
-
-local TAIL_VOLUME = sounds.Tail and sounds.Tail.Volume or 0
-local function play(name, pitch)
-	local s = sounds[name]
-	if not s then return end
-	if name == "Shot" then
-		Fx.bang(s, pitch or 1)
-	else
-		if name == "Tail" then s.Volume = Fx.echo(TAIL_VOLUME) end
-		s.PlaybackSpeed = pitch or 1
-		s.TimePosition = 0
-		s:Play()
-	end
 end
 
 local GUN_NAME = "Mini Uzi"
@@ -326,8 +298,8 @@ local FIRST = {
 	pos = Motion.path({ { 0, ZERO }, { 0.32, Vector3.new(-0.05, 0.05, 0.02) }, { 0.44, Vector3.new(-0.05, 0.062, 0.02) }, { 0.60, Vector3.new(-0.04, 0.045, 0.015) }, { 0.86, Vector3.new(0.002, -0.010, 0.004) }, { 0.98, ZERO } }),
 	rot = Motion.path({ { 0, ZERO }, { 0.32, Vector3.new(7, -8, -16) }, { 0.44, Vector3.new(9, -9, -18) }, { 0.60, Vector3.new(6, -6, -12) }, { 0.86, Vector3.new(-1.4, 0.4, 1.2) }, { 0.98, ZERO } }),
 	head = Motion.path({ { 0, ZERO }, { 0.36, Vector3.new(-0.5, 0, 0.6) }, { 0.60, Vector3.new(-0.3, 0, 0.3) }, { 0.90, ZERO }, { 0.98, ZERO } }),
-	events = { { Sounds.before("uzi_mag_in", 0.42), function()
-		Sounds.play("uzi_mag_in", 0.8)
+	events = { { Sounds.before("uzi_slap", 0.42), function()
+		Sounds.play("uzi_slap")
 	end }, { 0.42, function()
 		knock:hit(Vector3.new(-0.004, 0.017, 0.004), deg(2.0 + wob(0.3), wob(0.5), -0.9 + wob(0.5)))
 		head:hit(0.42, 0, -0.26)
@@ -371,7 +343,7 @@ local function scheduleTail()
 	local my = S.tailToken
 	task.delay(60 / CFG.RPM + 0.03, function()
 		if my == S.tailToken and not S.firing then
-			play("Tail", 1.12 + math.random() * 0.06)
+			Sounds.echo("tail_rifle", 0.7)
 		end
 	end)
 end
@@ -403,7 +375,7 @@ local function shoot()
 			Fx.hit(hit)
 		end
 	end
-	play("Shot", CFG.ShotPitch * (0.96 + math.random() * 0.08))
+	Sounds.shot("uzi_shot")
 	fx:shot()
 	S.boltAt = os.clock()
 	S.burst = (os.clock() - S.lastBurst < 0.16) and math.min(S.burst + 1, 12) or 0
@@ -539,10 +511,11 @@ local function reloadEvents(t)
 	local function heard(name, at) -- the hit in the recording lands on this moment
 		if once(name, Sounds.before(name, at, TUNE.speed)) then Sounds.play(name) end
 	end
+	heard("uzi_reach", 0.335)
 	heard("uzi_mag_out", RL.magOut)
 	heard("uzi_mag_touch", 1.74)
 	heard("uzi_mag_in", RL.slap)
-	heard("uzi_grab", RL.done)
+	heard("uzi_grab", 2.46) -- the gun stops in the hand
 	if once("grab", 0.33) then
 		knock:hit(V3(0.003, 0.005, 0.002), deg(0.8, 0.3, 0.8)) -- fingers close around the magazine
 		head:hit(0.10, 0, 0.08)
@@ -602,7 +575,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	end
 	if S.rising then
 		S.rising = false
-		Sounds.play("draw_pistol")
+		Sounds.play("draw_pistol", 0.7) -- only one hand
 	end
 	if not TUNE.viewCF then camera.CFrame = camera.CFrame * S.shake:Inverse() end
 	S.bloom = math.max(0, S.bloom - CFG.SpreadRecover * dt)

@@ -1,5 +1,6 @@
 -- THE HIT: every sound of the guns (ReplicatedStorage.GunSounds). Real CC0 recordings, cut and layered for these animations (how and from what: arena/sounds/make).
--- name = { asset id, volume, seconds from the start of the file to the moment things touch, how much the speed may wobble }
+-- They lie one after the other in two files: HANDLING = everything the hands do, SHOTS = shots and echoes
+-- name = { asset id, volume, seconds from the start of the sound to the moment things touch, how much the speed may wobble, where it starts in the file, how long it is }
 local ContentProvider = game:GetService("ContentProvider")
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
@@ -7,30 +8,79 @@ local SoundService = game:GetService("SoundService")
 local Fx = require(game:GetService("ReplicatedStorage"):WaitForChild("GunFx"))
 
 local GunSounds = {}
+local HANDLING, SHOTS = 138773039946323, 97647817655256
 local LIST = {
-	-- TEMP: the old sounds under the new names, until the user has heard the new ones
-	ak_knock = { 79353004725229, 0.80, 0.02, 0.03 },
-	ak_slam = { 89348317732309, 0.90, 0.01, 0.03 },
-	ak_bolt_back = { 125672379880361, 0.80, 0.10, 0.03 },
-	ak_bolt_fwd = { 83017477788592, 0.85, 0.035, 0.03 },
-	mag_floor_rifle = { 83449917197051, 0.70, 0, 0.08 },
-	mag_floor_uzi = { 83449917197051, 0.70, 0, 0.08 },
-	dry_rifle = { 79215911493437, 0.60, 0, 0.05 },
-	dry_shotgun = { 79215911493437, 0.60, 0, 0.05 },
-	dry_pistol = { 112461196875781, 0.60, 0, 0.05 },
-	usp_mag_out = { 124552343108788, 0.70, 0, 0.03 },
-	usp_mag_in = { 116536605285934, 0.80, 0, 0.03 },
-	usp_slide = { 127004958396188, 0.75, 0, 0.03 },
-	de_mag_out = { 124552343108788, 0.70, 0, 0.03 },
-	de_mag_in = { 116536605285934, 0.80, 0, 0.03 },
-	de_slide = { 127004958396188, 0.75, 0, 0.03 },
-	sg_pump_back = { 93253659271157, 0.90, 0.10, 0.03 },
-	sg_pump_fwd = { 119322001360049, 0.90, 0.105, 0.03 },
-	sg_shell_a = { 115301073608375, 0.85, 0, 0.03 },
-	sg_shell_b = { 115301073608375, 0.85, 0, 0.03 },
-	sg_shell_c = { 115301073608375, 0.85, 0, 0.03 },
-	uzi_mag_out = { 95331427148600, 0.80, 0, 0.03 },
-	uzi_mag_in = { 105392527214989, 0.90, 0.01, 0.03 },
+	-- AKM
+	ak_reach = { HANDLING, 0.80, 0.006, 0.03, 0.00, 0.302 },
+	ak_tap = { HANDLING, 0.80, 0.0295, 0.03, 0.75, 0.105 },
+	ak_knock = { HANDLING, 0.80, 0.0446, 0.03, 1.30, 0.281 },
+	ak_hook = { HANDLING, 0.80, 0.045, 0.03, 2.00, 0.212 },
+	ak_slam = { HANDLING, 0.80, 0.098, 0.03, 2.65, 0.263 },
+	ak_grab = { HANDLING, 0.80, 0.1448, 0.03, 3.35, 0.257 },
+	ak_bolt_back = { HANDLING, 0.80, 0.1225, 0.03, 4.05, 0.254 },
+	ak_bolt_fwd = { HANDLING, 0.80, 0.041, 0.03, 4.75, 0.193 },
+	-- Uzi
+	uzi_reach = { HANDLING, 0.80, 0.1148, 0.03, 5.35, 0.182 },
+	uzi_mag_out = { HANDLING, 0.80, 0.0496, 0.03, 5.95, 0.312 },
+	uzi_mag_touch = { HANDLING, 0.80, 0.0206, 0.03, 6.70, 0.120 },
+	uzi_mag_in = { HANDLING, 0.80, 0.1195, 0.03, 7.25, 0.274 },
+	uzi_slap = { HANDLING, 0.80, 0.012, 0.03, 7.95, 0.125 },
+	uzi_grab = { HANDLING, 0.80, 0.1337, 0.03, 8.50, 0.270 },
+	-- USP
+	usp_mag_out = { HANDLING, 0.80, 0.014, 0.03, 9.20, 0.202 },
+	usp_mag_touch = { HANDLING, 0.80, 0.01, 0.03, 9.85, 0.134 },
+	usp_mag_in = { HANDLING, 0.80, 0.125, 0.03, 10.40, 0.354 },
+	usp_slide = { HANDLING, 0.80, 0.06, 0.03, 11.20, 0.257 },
+	usp_slide_back = { HANDLING, 0.80, 0.085, 0.03, 11.90, 0.271 },
+	usp_grip = { HANDLING, 0.80, 0.014, 0.03, 12.60, 0.170 },
+	-- Desert Eagle
+	de_mag_out = { HANDLING, 0.80, 0.014, 0.03, 13.20, 0.254 },
+	de_mag_touch = { HANDLING, 0.80, 0.01, 0.03, 13.90, 0.154 },
+	de_mag_in = { HANDLING, 0.80, 0.125, 0.03, 14.50, 0.390 },
+	de_slide = { HANDLING, 0.80, 0.06, 0.03, 15.30, 0.376 },
+	de_slide_back = { HANDLING, 0.80, 0.1, 0.03, 16.10, 0.333 },
+	de_grip = { HANDLING, 0.80, 0.014, 0.03, 16.85, 0.205 },
+	-- Remington 870
+	sg_pump_back = { HANDLING, 0.80, 0.112, 0.03, 17.50, 0.260 },
+	sg_pump_fwd = { HANDLING, 0.80, 0.097, 0.03, 18.20, 0.300 },
+	sg_shell_a = { HANDLING, 0.80, 0.108, 0.03, 18.90, 0.310 },
+	sg_shell_b = { HANDLING, 0.80, 0.108, 0.03, 19.65, 0.310 },
+	sg_shell_c = { HANDLING, 0.80, 0.108, 0.03, 20.40, 0.310 },
+	sg_shell_touch = { HANDLING, 0.80, 0.006, 0.05, 21.15, 0.130 },
+	sg_grab = { HANDLING, 0.80, 0.006, 0.05, 21.70, 0.150 },
+	sg_shell_pick = { HANDLING, 0.80, 0.09, 0.06, 22.25, 0.180 },
+	-- all guns
+	mag_floor_rifle = { HANDLING, 1.00, 0.003, 0.05, 22.85, 0.820 },
+	mag_floor_rifle_b = { HANDLING, 1.00, 0.003, 0.05, 24.10, 0.880 },
+	mag_floor_pistol = { HANDLING, 1.00, 0.003, 0.05, 25.40, 0.620 },
+	mag_floor_uzi = { HANDLING, 1.00, 0.003, 0.05, 26.45, 0.580 },
+	dry_rifle = { HANDLING, 1.00, 0.014, 0.03, 27.45, 0.180 },
+	dry_pistol = { HANDLING, 1.00, 0.004, 0.03, 28.05, 0.150 },
+	dry_shotgun = { HANDLING, 1.00, 0.012, 0.03, 28.60, 0.190 },
+	draw_rifle = { HANDLING, 0.80, 0.342, 0.03, 29.20, 0.500 },
+	draw_shotgun = { HANDLING, 0.80, 0.34, 0.03, 30.10, 0.480 },
+	draw_pistol = { HANDLING, 0.80, 0.3, 0.03, 31.00, 0.400 },
+	holster_rifle = { HANDLING, 0.80, 0.227, 0.04, 31.80, 0.310 },
+	holster_pistol = { HANDLING, 0.80, 0.209, 0.04, 32.55, 0.279 },
+	cloth_a = { HANDLING, 0.80, 0.196, 0.06, 33.25, 0.280 },
+	cloth_b = { HANDLING, 0.80, 0.079, 0.06, 33.95, 0.280 },
+	cloth_c = { HANDLING, 0.80, 0.108, 0.06, 34.65, 0.200 },
+	-- shots (more takes of one gun come in turn), the soldier far away, echoes
+	ak_shot = { SHOTS, 0.72, 0.001, 0.03, 0.00, 0.750 },
+	ak_shot_2 = { SHOTS, 0.72, 0.001, 0.03, 1.25, 0.750 },
+	ak_shot_3 = { SHOTS, 0.72, 0.001, 0.03, 2.50, 0.750 },
+	usp_shot = { SHOTS, 0.75, 0.001, 0.03, 3.75, 0.600 },
+	de_shot = { SHOTS, 1.35, 0.001, 0.03, 4.85, 0.850 },
+	sg_shot = { SHOTS, 1.40, 0.001, 0.03, 6.20, 1.200 },
+	uzi_shot = { SHOTS, 0.60, 0.001, 0.03, 7.90, 0.500 },
+	uzi_shot_2 = { SHOTS, 0.60, 0.001, 0.03, 8.90, 0.500 },
+	uzi_shot_3 = { SHOTS, 0.60, 0.001, 0.03, 9.90, 0.500 },
+	usp_sd = { SHOTS, 0.75, 0.001, 0.03, 10.90, 0.500 },
+	ak_far = { SHOTS, 0.65, 0.0188, 0.03, 11.90, 1.200 },
+	tail_rifle = { SHOTS, 0.25, 0, 0.03, 13.60, 3.100 },
+	tail_pistol = { SHOTS, 0.25, 0, 0.03, 17.20, 2.600 },
+	tail_shotgun = { SHOTS, 0.30, 0, 0.03, 20.30, 3.400 },
+	tail_room = { SHOTS, 0.25, 0, 0.03, 24.20, 1.100 },
 }
 GunSounds.LIST = LIST
 
@@ -63,8 +113,24 @@ function GunSounds.play(name, loud)
 	local v = hand(name)
 	v.n = 3 - v.n
 	local s = v[v.n]
-	s.PlaybackSpeed, s.Volume, s.TimePosition = speed(d), d[2] * (loud or 1), 0
-	s:Play()
+	s.PlaybackSpeed, s.Volume = speed(d), d[2] * (loud or 1)
+	Fx.piece(s, d[5], d[6])
+end
+-- a shot. More takes of the same gun come in turn, so a burst never repeats one recording
+local TAKES = { ak_shot = { "ak_shot", "ak_shot_2", "ak_shot_3" }, uzi_shot = { "uzi_shot", "uzi_shot_2", "uzi_shot_3" } }
+local turn = 0
+function GunSounds.shot(name)
+	turn += 1
+	local t = TAKES[name]
+	name = t and t[turn % #t + 1] or name
+	local d = LIST[name]
+	Fx.bang(hand(name)[1], speed(d), d[5], d[6])
+end
+-- the echo that rolls away after a shot, softer in a room. The next one cuts it
+function GunSounds.echo(name, loud)
+	local d, s = LIST[name], hand(name)[1]
+	s.PlaybackSpeed, s.Volume = speed(d), Fx.echo(d[2] * (loud or 1))
+	Fx.piece(s, d[5], d[6])
 end
 -- when a sound has to start so that its hit lands on `at` (rate = how fast the clock of the animation runs). Half a frame early: a frame is always a little late
 function GunSounds.before(name, at, rate)
@@ -81,7 +147,7 @@ function GunSounds.at(parent, name, loud, near, far)
 	local s = new(name, parent)
 	s.PlaybackSpeed, s.Volume = speed(d), d[2] * (loud or 1)
 	s.RollOffMode, s.RollOffMinDistance, s.RollOffMaxDistance = Enum.RollOffMode.InverseTapered, near or 4, far or 50
-	s:Play()
+	Fx.piece(s, d[5], d[6])
 	Debris:AddItem(s, 5)
 end
 -- a magazine that falls: heard when it reaches something solid (ignore = whoever threw it)

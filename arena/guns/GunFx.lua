@@ -627,8 +627,15 @@ local function lookAround()
 	end
 	Room.tail = 1 - 0.75 * w
 end
+-- Many sounds lie one after the other in one file (few uploads). This plays one of them and stops it in the silence before the next one
+local over = {} -- sound -> when to stop. A newer play of the same sound moves it, so that one is never cut
+function GunFx.piece(s, start, length)
+	s.TimePosition = start or 0
+	s:Play()
+	over[s] = length and os.clock() + length / s.PlaybackSpeed + 0.1 or nil -- 0.1: a phone may begin a little late
+end
 local voices = {} -- sound -> eight copies that take turns, so nothing piles up in full auto
-function GunFx.bang(sound, pitch) -- plays a shot
+function GunFx.bang(sound, pitch, start, length) -- plays a shot
 	local v = voices[sound]
 	if not v then
 		v = { n = 0, fade = {} }
@@ -645,8 +652,8 @@ function GunFx.bang(sound, pitch) -- plays a shot
 		v.fade[v.n]:Cancel()
 		v.fade[v.n] = nil
 	end
-	s.PlaybackSpeed, s.Volume, s.TimePosition = pitch, sound.Volume, 0
-	s:Play()
+	s.PlaybackSpeed, s.Volume = pitch, sound.Volume
+	GunFx.piece(s, start, length)
 	if Room.wet > 0.25 then -- the recorded outdoor echo does not belong in a room
 		v.fade[v.n] = TweenService:Create(s, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Volume = sound.Volume * (1 - 0.85 * Room.wet) })
 		v.fade[v.n]:Play()
@@ -781,6 +788,12 @@ local function step(dt)
 	frame += (dt - frame) * 0.1
 	if host.Parent ~= camera then
 		host.Parent = camera
+	end
+	for s, t in pairs(over) do
+		if now > t then
+			over[s] = nil
+			s:Stop()
+		end
 	end
 	local g = held
 	if g then

@@ -16,9 +16,6 @@ local Steps = require(RS:WaitForChild("Steps"))
 local CF, V3, ZERO = CFrame.new, Vector3.new, Vector3.zero
 local MAX_TWIST, MAX_PITCH = math.rad(90), math.rad(40)
 local MUZZLE, PORT = V3(-0.021, 0.232, -2.845), CF(0.07, 0.40, -0.76) -- real end of the barrel, ejection port (gun space)
-local SND = {
-	shot = "rbxassetid://92548218332516",
-}
 local LIMBS = { torso = "Torso", head = "Head", ra = "Right Arm", la = "Left Arm", rl = "Right Leg", ll = "Left Leg" }
 local SHORT = {}
 for k, n in pairs(LIMBS) do
@@ -31,19 +28,6 @@ local folder = workspace:WaitForChild("Enemies")
 local rigs, dead = {}, {}
 local rays = RaycastParams.new()
 rays.FilterType, rays.IgnoreWater = Enum.RaycastFilterType.Exclude, true
-
-local function sound(id, parent, vol, pitch, dist)
-	local s = Instance.new("Sound")
-	s.SoundId = id
-	s.Volume = vol
-	s.PlaybackSpeed = pitch or 1
-	s.RollOffMode = Enum.RollOffMode.InverseTapered
-	s.RollOffMinDistance = 8
-	s.RollOffMaxDistance = dist or 60
-	s.Parent = parent
-	s:Play()
-	Debris:AddItem(s, 4)
-end
 
 -- ===== finding the parts of a new soldier =====
 local function find(m)
@@ -477,7 +461,7 @@ enemyRemote.OnClientEvent:Connect(function(kind, m, a, to, normal, inst)
 	local sp = Instance.new("Attachment")
 	sp.Parent = workspace.Terrain
 	sp.WorldPosition = from
-	sound(SND.shot, sp, 1.3, 0.97 + math.random() * 0.06, 450)
+	Sounds.at(sp, "ak_far", 1, 8, 450)
 	Debris:AddItem(sp, 4)
 	tracer(from, to)
 	if typeof(normal) == "Vector3" and inst and inst:IsA("BasePart") and not inst:IsDescendantOf(folder) and not Players:GetPlayerFromCharacter(inst:FindFirstAncestorOfClass("Model")) then
