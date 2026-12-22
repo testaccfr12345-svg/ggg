@@ -584,7 +584,7 @@ local function timeOf(a, name)
 	end
 	return a.Time
 end
-local hammerAt = hammer and (rel[hammer] * V3(0, -hammer.Size.Y * 0.4, 0)) or ZERO
+local hammerAt = hammer and (rel[hammer] * V3(0, -hammer.Size.Y * 0.526, 0)) or ZERO
 
 RunService:BindToRenderStep("PistolView", Enum.RenderPriority.Camera.Value + 1, function(dt)
 	local real = math.min(dt, 0.5) -- the draw keeps up with the clock, the rest takes long frames in small steps
