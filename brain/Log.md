@@ -525,3 +525,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 The Horizon: zip with objective (no + button, no icons), pins and achievements given to the user.
 - 2026-12-22 The Horizon: fake test pins switched off in the pins script and the zip.
 - 2026-12-22 The Hit: user says back to The Hit; 3 stopped jobs continue, gold Deagle look finished and shown.
+- 2026-12-22 The Hit: gold Deagle, 110 street models and light rain uploaded / tested, ready to install.

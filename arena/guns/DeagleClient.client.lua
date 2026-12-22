@@ -13,7 +13,7 @@ local Cross = require(ReplicatedStorage:WaitForChild("Crosshair"))
 local Sounds = require(ReplicatedStorage:WaitForChild("GunSounds")) -- everything you hear
 local GunHit = require(ReplicatedStorage:WaitForChild("GunHit")) -- what a bullet does to somebody
 
--- Desert Eagle .357 client: same system as PistolClient (USP), its own gun model and stats. The gold one (Vargo) only changes the paint.
+-- Desert Eagle .357 client: same system as PistolClient (USP), its own gun model and stats. The gold one (Vargo) is a second model with the same parts.
 local TOOL_NAMES = { ["Desert Eagle"] = false, ["Gold Desert Eagle"] = false } -- no silencer for the Deagle
 local GOLD_TOOL = "Gold Desert Eagle"
 local G = Guns.DesertEagle
@@ -53,44 +53,41 @@ local function makeArm(name)
 end
 local armR, armL = makeArm("RightArm"), makeArm("LeftArm")
 
-local gun = ReplicatedStorage:WaitForChild("Guns"):WaitForChild(G.Model):Clone()
-gun:ScaleTo(SC)
-gun.Parent = folder
-local pivot = gun:GetPivot()
-local parts, rel, group = {}, {}, {}
-for _, p in ipairs(gun:GetDescendants()) do
-	if p:IsA("BasePart") then
-		p.Anchored = true
-		p.CanCollide = false
-		p.CanQuery = false
-		p.CanTouch = false
-		p.CastShadow = false
-		table.insert(parts, p)
-		rel[p] = pivot:ToObjectSpace(p.CFrame)
-		group[p] = p.Name == G.Groups.Slide and "slide" or (p.Name == "Magazine" and "mag") or (p.Name == "Hammer" and "hammer") or nil
+local rel, group = {}, {}
+local function load(src)
+	local m, list = src:Clone(), {}
+	m:ScaleTo(SC)
+	local pivot = m:GetPivot()
+	for _, p in ipairs(m:GetDescendants()) do
+		if p:IsA("BasePart") then
+			p.Anchored = true
+			p.CanCollide = false
+			p.CanQuery = false
+			p.CanTouch = false
+			p.CastShadow = false
+			table.insert(list, p)
+			rel[p] = pivot:ToObjectSpace(p.CFrame)
+			group[p] = p.Name == G.Groups.Slide and "slide" or (p.Name == "Magazine" and "mag") or (p.Name == "Hammer" and "hammer") or nil
+		end
 	end
+	return { model = m, parts = list, mag = m:FindFirstChild("Magazine", true) }
 end
-local magPart = gun:FindFirstChild("Magazine", true)
--- gold copy: same parts, colours taken from ReplicatedStorage.Guns.DesertEagle357_Gold
-local paint = {}
+local BLACK = load(ReplicatedStorage:WaitForChild("Guns"):WaitForChild(G.Model))
+BLACK.model.Parent = folder
+local gun, parts, magPart = BLACK.model, BLACK.parts, BLACK.mag
+-- the gold one (Vargo) is its own model with its own pictures: same parts, same places, so the same moves. Only the one in the hand is drawn
+local GOLD
 do
-	local goldSrc = ReplicatedStorage.Guns:FindFirstChild("DesertEagle357_Gold")
-	for _, p in ipairs(parts) do
-		local g = goldSrc and goldSrc:FindFirstChild(p.Name, true)
-		paint[p] = { p.Color, p.Material, g and g.Color or p.Color, g and g.Material or p.Material }
-	end
+	local src = ReplicatedStorage.Guns:FindFirstChild("DesertEagle357_Gold")
+	GOLD = src and load(src) or BLACK
 end
 local function setGold(on)
-	for p, c in pairs(paint) do
-		p.Color = on and c[3] or c[1]
-		p.Material = on and c[4] or c[2]
+	local now, off = on and GOLD or BLACK, on and BLACK or GOLD
+	if off ~= now then
+		off.model.Parent = nil
 	end
-end
-local slidePart
-for _, p in ipairs(parts) do
-	if group[p] == "slide" and (not slidePart or p.Size.Magnitude > slidePart.Size.Magnitude) then
-		slidePart = p
-	end
+	now.model.Parent = folder
+	parts, magPart = now.parts, now.mag
 end
 
 local clickAt = 0
