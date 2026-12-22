@@ -16,14 +16,16 @@ local ICONS = {
 	Jump = "rbxassetid://136453091126775",
 	Reload = "rbxassetid://78260709949321",
 	Fire = "rbxassetid://87957337954711",
+	Inspect = "rbxassetid://0",
 }
-local ICON_K = { Run = 0.42, Crouch = 0.42, Jump = 0.36, Reload = 0.38, Fire = 0.42 }
+local ICON_K = { Run = 0.42, Crouch = 0.42, Jump = 0.36, Reload = 0.38, Fire = 0.42, Inspect = 0.44 }
 local ICON_RECT = {
 	Run = { 75, 38, 369, 442 },
 	Crouch = { 132, 49, 252, 422 },
 	Jump = { 81, 92, 350, 350 },
 	Reload = { 40, 40, 432, 432 },
 	Fire = { 173, 32, 166, 444 },
+	Inspect = { 24, 96, 464, 320 },
 }
 local LAYOUT = {
 	Jump = { right = 48, bottom = 46, d = 64, label = "JUMP", text = 9 },
@@ -31,6 +33,7 @@ local LAYOUT = {
 	Crouch = { right = 124, bottom = 35, d = 56, label = "CROUCH", text = 8 },
 	Fire = { right = 196, bottom = 112, d = 74, label = "FIRE", text = 10 },
 	Reload = { right = 67, bottom = 214, d = 52, label = "RELOAD", text = 8 },
+	Inspect = { right = 67, bottom = 283, d = 44, label = "INSPECT", text = 7 },
 }
 local PRESS_ON = TweenInfo.new(0.06, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
 local PRESS_OFF = TweenInfo.new(0.16, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
@@ -103,6 +106,7 @@ local gui = new("ScreenGui", pg, {
 local fireDown = new("BindableEvent", gui, { Name = "FireDown" })
 local fireUp = new("BindableEvent", gui, { Name = "FireUp" })
 local reloadEv = new("BindableEvent", gui, { Name = "ReloadPressed" })
+local inspectEv = new("BindableEvent", gui, { Name = "InspectPressed" })
 
 local ammo = new("Frame", gui, {
 	Name = "Ammo",
@@ -254,7 +258,7 @@ local function makeButton(name)
 	return t
 end
 
-for _, n in { "Jump", "Run", "Crouch", "Fire", "Reload" } do
+for _, n in { "Jump", "Run", "Crouch", "Fire", "Reload", "Inspect" } do
 	makeButton(n)
 end
 
@@ -318,6 +322,9 @@ end)
 releases.Reload = hold("Reload", function()
 	reloadEv:Fire()
 end)
+releases.Inspect = hold("Inspect", function()
+	inspectEv:Fire()
+end)
 releases.Run = hold("Run", function()
 	player:SetAttribute("Crouch", false)
 	player:SetAttribute("Sprint", true)
@@ -367,6 +374,7 @@ local function showGunButtons()
 	local on = player:GetAttribute("GunName") ~= nil
 	buttons.Fire.button.Visible = on
 	buttons.Reload.button.Visible = on
+	buttons.Inspect.button.Visible = on
 	if not on then
 		releases.Fire()
 		releases.Reload()

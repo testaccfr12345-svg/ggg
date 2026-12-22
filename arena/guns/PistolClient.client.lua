@@ -4,7 +4,6 @@ local UIS = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
 local Debris = game:GetService("Debris")
-local TweenService = game:GetService("TweenService")
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
@@ -23,10 +22,6 @@ local SKIN = Color3.fromRGB(234, 184, 146)
 local ARM = Vector3.new(0.348, 2.157, 0.361)
 local LEN = ARM.Y
 local FX = {
-	Flash = { "rbxassetid://129601674159879", "rbxassetid://100601335369827", "rbxassetid://78303964923788" },
-	Glow = "rbxassetid://78615440676567",
-	Spark = "rbxassetid://115254309039535",
-	Smoke = "rbxassetid://115713613702198",
 	Shot = { "rbxassetid://92548218332516", 1.2, 1.25 },
 	Tail = { "rbxassetid://71845278316159", 0.08 },
 	ShotSD = { "rbxassetid://108031286274628", 0.7, 1 }, -- SIG P226 suppressed (real recording, user pick)
@@ -103,25 +98,15 @@ local function sfx(id, parent, vol, pitch)
 	s.PlaybackSpeed = pitch or 1
 	s.RollOffMinDistance = 3
 	s.RollOffMaxDistance = 45
+	s.SoundGroup = Fx.Sounds
 	s.Parent = parent or SoundService
 	s:Play()
 	Debris:AddItem(s, 3)
 end
-local function landSound(part, id, vol)
-	local done = false
-	part.CanTouch = true
-	part.Touched:Connect(function(hit)
-		if done or not part.Parent then return end
-		local ch = player.Character
-		if ch and hit:IsDescendantOf(ch) then return end
-		if hit.Name == "Casing" then return end
-		done = true
-		sfx(id, part, vol, 0.92 + math.random() * 0.16)
-	end)
-end
 local dry = Instance.new("Sound")
 dry.SoundId = SFX.DryPistol
 dry.Volume = 0.6
+dry.SoundGroup = Fx.Sounds
 dry.Parent = SoundService
 local clickAt = 0
 local function dryClick()
@@ -182,15 +167,18 @@ local shotSound = Instance.new("Sound")
 shotSound.SoundId = FX.Shot[1]
 shotSound.Volume = FX.Shot[2]
 shotSound.PlaybackSpeed = FX.Shot[3]
+shotSound.SoundGroup = Fx.Sounds
 shotSound.Parent = SoundService
 
 local shotSoundSD = Instance.new("Sound")
 shotSoundSD.SoundId = FX.ShotSD[1]
 shotSoundSD.Volume = FX.ShotSD[2]
+shotSoundSD.SoundGroup = Fx.Sounds
 shotSoundSD.Parent = SoundService
 local tailSound = Instance.new("Sound")
 tailSound.SoundId = FX.Tail[1]
 tailSound.Volume = FX.Tail[2]
+tailSound.SoundGroup = Fx.Sounds
 tailSound.Parent = SoundService
 
 local S = { known = {},
@@ -407,14 +395,11 @@ local function shoot()
 		end
 	end
 	(S.sd and fxQuiet or fxPlain):shot()
-	local c = (S.sd and shotSoundSD or shotSound):Clone()
-	c.PlaybackSpeed = (S.sd and FX.ShotSD[3] or FX.Shot[3]) * (0.96 + math.random() * 0.08)
-	c.Parent = SoundService
-	c:Play()
-	Debris:AddItem(c, 2)
+	Fx.bang(S.sd and shotSoundSD or shotSound, (S.sd and FX.ShotSD[3] or FX.Shot[3]) * (0.96 + math.random() * 0.08))
 	if not S.sd then
 		task.delay(0.05, function()
 			tailSound.PlaybackSpeed = 0.97 + math.random() * 0.06
+			tailSound.Volume = Fx.echo(FX.Tail[2])
 			tailSound.TimePosition = 0
 			tailSound:Play()
 		end)

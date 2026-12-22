@@ -2,7 +2,6 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TweenService = game:GetService("TweenService")
 local Debris = game:GetService("Debris")
 local SoundService = game:GetService("SoundService")
 
@@ -44,10 +43,7 @@ end
 local root = vm:WaitForChild("HumanoidRootPart")
 local handle = vm:WaitForChild("Gun")
 local muzzle = handle:WaitForChild("Muzzle")
-local muzzleTip = handle:WaitForChild("MuzzleTip")
-local portAtt = handle:WaitForChild("Bolt")
 local loadAtt = handle:WaitForChild("LoadPort")
-local pumpAtt = handle:WaitForChild("PumpGrip")
 local motors = { Gun = root:WaitForChild("Gun"), Pump = handle:WaitForChild("Pump"), LeftArm = handle:WaitForChild("LeftArm"), RightArm = handle:WaitForChild("RightArm") }
 root.Anchored = true
 
@@ -58,6 +54,7 @@ local function newSound(id, vol)
 	local s = Instance.new("Sound")
 	s.SoundId = id
 	s.Volume = vol
+	s.SoundGroup = Fx.Sounds
 	s.Parent = SoundService
 	return s
 end
@@ -69,6 +66,7 @@ local function sfx(id, vol, pitch)
 	s.SoundId = id
 	s.Volume = vol
 	s.PlaybackSpeed = pitch or (0.97 + math.random() * 0.06)
+	s.SoundGroup = Fx.Sounds
 	s.Parent = SoundService
 	s:Play()
 	Debris:AddItem(s, 2)
@@ -97,7 +95,6 @@ end
 local REST = CFrame.new()
 local GUN_C0 = motors.Gun.C0
 local GUN_C0_INV = GUN_C0:Inverse()
-local TIP_DIR = (muzzleTip.Position - muzzle.Position).Unit
 local lArm, rArm = motors.LeftArm.Part1, motors.RightArm.Part1
 local RIGHT_C0 = motors.RightArm.C0
 local RLEN = rArm.Size.Y
@@ -289,13 +286,10 @@ local function shoot()
 	for model, e in pairs(hits) do
 		remote:FireServer("hit", model, e.head > 0, cf.Position, e.hit.Position, e.hit.Instance, e.hit.Normal, e.n, e.head)
 	end
-	local c = shotSound:Clone()
-	c.PlaybackSpeed = 0.96 + math.random() * 0.08
-	c.Parent = SoundService
-	c:Play()
-	Debris:AddItem(c, 2)
+	Fx.bang(shotSound, 0.96 + math.random() * 0.08)
 	task.delay(0.06, function()
 		tailSound.PlaybackSpeed = 0.84 + math.random() * 0.05
+		tailSound.Volume = Fx.echo(0.2)
 		tailSound.TimePosition = 0
 		tailSound:Play()
 	end)

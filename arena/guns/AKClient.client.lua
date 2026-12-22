@@ -40,7 +40,6 @@ if saves then saves.Parent = nil end
 local root = vm:WaitForChild("HumanoidRootPart")
 local handle = vm:WaitForChild("Gun")
 local muzzle = handle:WaitForChild("Muzzle")
-local muzzleTip = handle:WaitForChild("MuzzleTip")
 local motors = { Gun = root:WaitForChild("Gun"), Mag = handle:WaitForChild("Mag"), LeftArm = handle:WaitForChild("LeftArm"), RightArm = handle:WaitForChild("RightArm") }
 root.Anchored = true
 
@@ -53,6 +52,7 @@ for name, d in pairs(CFG.Sounds) do
 	s.Name = "AK_" .. name
 	s.SoundId = d[1]
 	s.Volume = d[2]
+	s.SoundGroup = Fx.Sounds
 	s.Parent = SoundService
 	sounds[name] = s
 end
@@ -76,6 +76,7 @@ local function sfx(id, parent, vol, pitch)
 	s.PlaybackSpeed = pitch or 1
 	s.RollOffMinDistance = 3
 	s.RollOffMaxDistance = 45
+	s.SoundGroup = Fx.Sounds
 	s.Parent = parent or SoundService
 	s:Play()
 	Debris:AddItem(s, 3)
@@ -96,6 +97,7 @@ S.bloom, S.clickAt = 0, 0
 local dry = Instance.new("Sound")
 dry.SoundId = SFX.DryRifle
 dry.Volume = 0.6
+dry.SoundGroup = Fx.Sounds
 dry.Parent = SoundService
 local function dryClick()
 	if os.clock() - S.clickAt < 0.25 then return end
@@ -145,16 +147,14 @@ local function dropMag()
 	end)
 end
 
+local TAIL_VOLUME = sounds.Tail and sounds.Tail.Volume or 0
 local function play(name, pitch)
 	local s = sounds[name]
 	if not s then return end
 	if name == "Shot" then
-		local c = s:Clone()
-		c.PlaybackSpeed = pitch or 1
-		c.Parent = SoundService
-		c:Play()
-		Debris:AddItem(c, 2.3)
+		Fx.bang(s, pitch or 1)
 	else
+		if name == "Tail" then s.Volume = Fx.echo(TAIL_VOLUME) end
 		s.PlaybackSpeed = pitch or 1
 		s.TimePosition = 0
 		s:Play()
@@ -269,7 +269,7 @@ local life = Motion.life({ seed = 3 })
 local kick = Motion.kick({ posHz = 5.2, posZ = 0.75, rotHz = 5.6, rotZ = 0.30, armHz = 2.7, armZ = 0.68 }) -- the push lands after 2 frames, the muzzle is up after 4, both sink back at their own pace
 local knock = Motion.kick({ posHz = 6.0, posZ = 0.42, rotHz = 5.4, rotZ = 0.42 })
 local head = Motion.head() -- the camera leans with the work and feels the knocks
-local gunP, gunR = Motion.vec(), Motion.vec()
+local gunP, gunR, elbowP = Motion.vec(), Motion.vec(), Motion.vec()
 local clip = Motion.clip() -- first draw, looking at the gun
 local handover, magover = Motion.blend(3.6), Motion.blend(4.5)
 local function dropClip(fast) -- something more important happens: the gun comes back to the hold, the hand to the gun
@@ -655,6 +655,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 	local rush = now < (S.rush or 0) and 1.8 or 1
 	Motion.spring(gunP, gp, 4.8 * rush, 0.8, dt)
 	Motion.spring(gunR, gr, 4.4 * rush, 0.74, dt)
+	Motion.spring(elbowP, elbow, 7, 1, dt)
 
 	-- the gun: hold > hands > draw > body > recoil and knocks
 	local cam = TUNE.viewCF or camera.CFrame
@@ -684,7 +685,7 @@ RunService:BindToRenderStep("GunViewModel", Enum.RenderPriority.Camera.Value + 1
 		head:hit(0.12, 0, 0.08)
 	end
 	handV = handover:step(CFrame.new(handV), dt).Position
-	local lArmV = Motion.arm(L_REST, L_HALF, L_SHOULDER, lp * 0.35 + elbow, handV)
+	local lArmV = Motion.arm(L_REST, L_HALF, L_SHOULDER, lp * 0.35 + elbowP.p, handV)
 	local rArmV = Motion.arm(R_REST, R_HALF, R_SHOULDER, lp * 0.35, gun * (R_HAND + (t and offAt(TUNE.trk.rhand, t, RELOAD.length) or ZERO)))
 	local inv = gun:Inverse()
 	motors.LeftArm.Transform = LC0_INV * inv * lArmV
@@ -705,7 +706,7 @@ local function restPose() -- everything back in place while nobody can see it
 	S.poseT, S.magHidden = nil, nil
 	setMagHidden(false)
 	setBolt(0)
-	gunP.p, gunP.v, gunR.p, gunR.v = ZERO, ZERO, ZERO, ZERO
+	gunP.p, gunP.v, gunR.p, gunR.v, elbowP.p, elbowP.v = ZERO, ZERO, ZERO, ZERO, ZERO, ZERO
 	kick:reset()
 	knock:reset()
 	life:reset()

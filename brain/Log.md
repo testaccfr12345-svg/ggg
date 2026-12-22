@@ -450,3 +450,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 - The Hit - Sent suggestions 7 to 16 for the guns; waiting for his picks.
 - 2026-12-22 - The Hit - User picked 8, 9, 12, 13, 16 (shells must still go away). No NPC work now. Save tokens. Rustudio not always open (battery): notify when needed.
 - 2026-12-22 - The Hit - Built the shared gun effects module and 9 effect pictures offline; sent him the pictures for holds (NOW/A/B), flash + smoke, bullet hits. Waiting for his picks. Nothing uploaded or installed.
+- 2026-12-22 - The Hit - User is not sure about the new gun holds, does not like them in the pictures; wants them in Rustudio to test himself. Not approved yet.

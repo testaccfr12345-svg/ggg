@@ -43,7 +43,6 @@ if saves then saves.Parent = nil end
 local root = vm:WaitForChild("HumanoidRootPart")
 local handle = vm:WaitForChild("Gun")
 local muzzle = handle:WaitForChild("Muzzle")
-local muzzleTip = handle:WaitForChild("MuzzleTip")
 local motors = { Gun = root:WaitForChild("Gun"), Mag = handle:WaitForChild("Mag"), Charge = handle:WaitForChild("Charge"), LeftArm = handle:WaitForChild("LeftArm"), RightArm = handle:WaitForChild("RightArm") }
 root.Anchored = true
 
@@ -56,6 +55,7 @@ for name, d in pairs(CFG.Sounds) do
 	s.Name = "Uzi_" .. name
 	s.SoundId = d[1]
 	s.Volume = d[2]
+	s.SoundGroup = Fx.Sounds
 	s.Parent = SoundService
 	sounds[name] = s
 end
@@ -79,6 +79,7 @@ local function sfx(id, parent, vol, pitch)
 	s.PlaybackSpeed = pitch or 1
 	s.RollOffMinDistance = 3
 	s.RollOffMaxDistance = 45
+	s.SoundGroup = Fx.Sounds
 	s.Parent = parent or SoundService
 	s:Play()
 	Debris:AddItem(s, 3)
@@ -99,6 +100,7 @@ S.bloom, S.clickAt = 0, 0
 local dry = Instance.new("Sound")
 dry.SoundId = SFX.DryRifle
 dry.Volume = 0.6
+dry.SoundGroup = Fx.Sounds
 dry.Parent = SoundService
 local function dryClick()
 	if os.clock() - S.clickAt < 0.25 then return end
@@ -148,16 +150,14 @@ local function dropMag()
 	end)
 end
 
+local TAIL_VOLUME = sounds.Tail and sounds.Tail.Volume or 0
 local function play(name, pitch)
 	local s = sounds[name]
 	if not s then return end
 	if name == "Shot" then
-		local c = s:Clone()
-		c.PlaybackSpeed = pitch or 1
-		c.Parent = SoundService
-		c:Play()
-		Debris:AddItem(c, 2.3)
+		Fx.bang(s, pitch or 1)
 	else
+		if name == "Tail" then s.Volume = Fx.echo(TAIL_VOLUME) end
 		s.PlaybackSpeed = pitch or 1
 		s.TimePosition = 0
 		s:Play()
@@ -185,7 +185,7 @@ local HOLD = CFrame.new(-0.2425,0.0635,0.0678,0.9988,-0.0328,-0.0366,0.0346,0.99
 local ARM_SCALE = 0.702
 local LARM_SCALE = 0.50
 local lArm, rArm = motors.LeftArm.Part1, motors.RightArm.Part1
-local LLEN, RLEN = lArm.Size.Y, rArm.Size.Y
+local RLEN = rArm.Size.Y
 lArm.Size *= LARM_SCALE
 rArm.Size *= ARM_SCALE
 for _, a in ipairs({ lArm, rArm }) do
@@ -534,10 +534,10 @@ local RIGHT_C0 = motors.RightArm.C0
 local RC0_INV = RIGHT_C0:Inverse()
 local R_REST = RIGHT_C0 * RSHIFT -- right arm at rest, handle space
 local R_HALF = rArm.Size.Y / 2
-local R_HAND, R_FAR
+local R_HAND
 do
 	local e1, e2 = R_REST.Position + R_REST.UpVector * R_HALF, R_REST.Position - R_REST.UpVector * R_HALF
-	if e1.Magnitude < e2.Magnitude then R_HAND, R_FAR = e1, e2 else R_HAND, R_FAR = e2, e1 end
+	if e1.Magnitude < e2.Magnitude then R_HAND = e1 else R_HAND = e2 end
 end
 local R_SIGN = (R_HAND - R_REST.Position):Dot(R_REST.UpVector) > 0 and 1 or -1
 local R_UPGRIP = Vector3.new(0, 0.14, 0.08) -- during the mag change the right hand rides up to the top of the grip so the mag well shows

@@ -6,6 +6,9 @@ local GunFx = {}
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ContentProvider = game:GetService("ContentProvider")
+local SoundService = game:GetService("SoundService")
+local TweenService = game:GetService("TweenService")
+local player = game:GetService("Players").LocalPlayer
 local camera = workspace.CurrentCamera
 
 local V3, ZERO, UP = Vector3.new, Vector3.zero, Vector3.yAxis
@@ -217,7 +220,7 @@ function Gun:eject()
 	s.spin = c[6] * (0.75 + random() * 0.5)
 	s.hits, s.rest, s.born = 0, nil, now
 	-- where is the floor, is there a wall next to the port? two rays, then the flight is only arithmetic
-	rays.FilterDescendantsInstances = { camera, game:GetService("Players").LocalPlayer.Character }
+	rays.FilterDescendantsInstances = { camera, player.Character }
 	local flat = V3(s.vel.X, 0, s.vel.Z)
 	local wall = flat.Magnitude > 1 and workspace:Raycast(s.pos, flat * 0.5, rays)
 	s.wall = wall and { p = wall.Position, n = wall.Normal } or nil
@@ -322,6 +325,9 @@ end
 -- hit = RaycastResult, small = one of many pellets (only the mark, no cloud)
 function GunFx.hit(hit, small)
 	local inst, n, pos = hit.Instance, hit.Normal, hit.Position
+	if inst.Transparency > 0.95 then
+		return -- an invisible border
+	end
 	local kind = KIND[hit.Material.Name] or "soft" -- plastic, cloth, carpet, rubber
 	local h, tint = HIT[kind], wallColour(hit)
 	local up = math.abs(n.Y) > 0.95 and Vector3.xAxis or UP -- floors and ceilings need another "up"
@@ -359,14 +365,14 @@ function GunFx.hit(hit, small)
 		local p = Instance.new("Part")
 		p.Name, p.Transparency, p.Massless = "Hole", 1, true
 		p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = false, false, false, false
-		local d = Instance.new("Decal")
-		d.Face = Enum.NormalId.Front
-		d.Parent = p
+		local mark = Instance.new("Decal")
+		mark.Face = Enum.NormalId.Front
+		mark.Parent = p
 		local w = Instance.new("WeldConstraint")
 		w.Enabled = false
 		w.Part0 = p
 		w.Parent = p
-		o = { part = p, decal = d, weld = w }
+		o = { part = p, decal = mark, weld = w }
 		holes[holeAt] = o
 	end
 	if not holeFolder or not holeFolder.Parent then
@@ -378,8 +384,8 @@ function GunFx.hit(hit, small)
 	o.part.Anchored = true
 	o.part.Size = V3(size, size, 0.02)
 	if kind == "wood" and inst:IsA("BasePart") then -- torn along the plank: the longest side of the part that lies in this face
-		local z, c, best = inst.Size, inst.CFrame, 0
-		for _, a in ipairs({ { z.X, c.RightVector }, { z.Y, c.UpVector }, { z.Z, c.LookVector } }) do
+		local box, cf, best = inst.Size, inst.CFrame, 0
+		for _, a in ipairs({ { box.X, cf.RightVector }, { box.Y, cf.UpVector }, { box.Z, cf.LookVector } }) do
 			if a[1] > best and math.abs(a[2]:Dot(n)) < 0.7 then
 				best, up = a[1], a[2]
 			end
@@ -395,6 +401,81 @@ function GunFx.hit(hit, small)
 		o.weld.Enabled = true
 	end
 	o.gone = now + 60
+end
+
+-- ===== the place around you =====
+-- Outside a shot is dry and its echo rolls away. In a room the echo is cut and the walls answer: louder in the low end, dull, short in a small room,
+-- long in a hall. An alley (walls but no roof) gives a little of it. One ray every 0.05 s looks around, the whole picture is never older than half a second
+local Room = { wet = 0, size = 0, tail = 1, seen = {}, at = 0, next = 0, look = { UP } }
+for i = 0, 7 do
+	table.insert(Room.look, (CFrame.Angles(0, i * math.pi / 4, 0) * CFrame.Angles(math.rad(10), 0, 0)).LookVector)
+end
+GunFx.Sounds = Instance.new("SoundGroup") -- every sound of the guns in your hands
+GunFx.Sounds.Name, GunFx.Sounds.Volume = "Guns", 1
+Room.echo = Instance.new("ReverbSoundEffect")
+Room.echo.DryLevel, Room.echo.WetLevel, Room.echo.Density, Room.echo.Diffusion, Room.echo.Enabled = 0, -80, 1, 0.8, false
+Room.echo.Parent = GunFx.Sounds
+Room.tone = Instance.new("EqualizerSoundEffect")
+Room.tone.LowGain, Room.tone.MidGain, Room.tone.HighGain, Room.tone.Enabled = 0, 0, 0, false
+Room.tone.Parent = GunFx.Sounds
+GunFx.Sounds.Parent = SoundService
+local function lookAround()
+	if now < Room.next then
+		return
+	end
+	Room.next = now + 0.05
+	Room.at = Room.at % #Room.look + 1
+	rays.FilterDescendantsInstances = { camera, player.Character }
+	local hit = workspace:Raycast(camera.CFrame.Position, Room.look[Room.at] * 70, rays)
+	Room.seen[Room.at] = hit and hit.Instance.Transparency < 0.9 and hit.Distance or nil -- invisible borders of the map do not echo
+	local walls, far = 0, 0
+	for i = 2, #Room.look do
+		if Room.seen[i] then
+			walls += 1 / 8
+			far += Room.seen[i]
+		end
+	end
+	local size = walls > 0 and far / (walls * 8) or 0
+	local goal = Room.seen[1] and math.max(walls - 0.25, 0) / 0.75 or walls > 0.4 and 0.30 * (1 - size / 70) or 0
+	Room.wet += (goal - Room.wet) * 0.16
+	Room.size += (size - Room.size) * 0.2
+	local w = Room.wet
+	local on = w > 0.04
+	Room.echo.Enabled, Room.tone.Enabled = on, on
+	if on then
+		Room.echo.WetLevel = -26 + 22 * math.sqrt(w)
+		Room.echo.DecayTime = clamp(0.35 + Room.size * 0.045, 0.4, 2.4)
+		Room.tone.LowGain, Room.tone.MidGain, Room.tone.HighGain = 2.5 * w, 1 * w, -4 * w
+	end
+	Room.tail = 1 - 0.75 * w
+end
+local voices = {} -- sound -> eight copies that take turns, so nothing piles up in full auto
+function GunFx.bang(sound, pitch) -- plays a shot
+	local v = voices[sound]
+	if not v then
+		v = { n = 0, fade = {} }
+		for i = 1, 8 do
+			v[i] = sound:Clone()
+			v[i].SoundGroup = GunFx.Sounds
+			v[i].Parent = SoundService
+		end
+		voices[sound] = v
+	end
+	v.n = v.n % 8 + 1
+	local s = v[v.n]
+	if v.fade[v.n] then
+		v.fade[v.n]:Cancel()
+		v.fade[v.n] = nil
+	end
+	s.PlaybackSpeed, s.Volume, s.TimePosition = pitch, sound.Volume, 0
+	s:Play()
+	if Room.wet > 0.25 then -- the recorded outdoor echo does not belong in a room
+		v.fade[v.n] = TweenService:Create(s, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Volume = sound.Volume * (1 - 0.85 * Room.wet) })
+		v.fade[v.n]:Play()
+	end
+end
+function GunFx.echo(volume) -- how loud the echo sample of a gun is here
+	return volume * Room.tail
 end
 
 -- ===== every frame, after the guns were moved =====
@@ -446,6 +527,7 @@ local function step(dt)
 	local g = held
 	local on = g and now - g.seen < 0.05 and g.muzzle ~= nil
 	if on then
+		lookAround()
 		local c = g.c
 		local m = g.muzzle * CFrame.new(c.shift[1], c.shift[2], 0)
 		muz.WorldCFrame = m
