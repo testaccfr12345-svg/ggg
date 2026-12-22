@@ -236,25 +236,29 @@ function Gun:shot()
 		end
 	end
 	local power = c.beat[(self.shots - 1) % #c.beat + 1] * (0.9 + 0.2 * random()) -- no two shots of a burst are the same
-	self.life = math.max(c.life, frame * 1.7) -- on a slow phone the fire must not fall between two pictures
+	self.life = math.max(c.life, frame * 1.7) * (self.own and 1 or 1.2) -- on a slow phone the fire must not fall between two pictures
+	local big = self.big
+	if not self.own then -- from far away it would only be a dot: you must see where the shot came from
+		big *= clamp((self.muzzle.WorldPosition - camera.CFrame.Position).Magnitude / 16, 1, 2)
+	end
 	self.glow.Lifetime = NumberRange.new(self.life * 1.15)
 	self.bright = roll(c.light[2]) * power
 	self.light.Brightness = self.bright
 	if c.ember then
 		if random() < c.ember then
-			self.glow.Size = NumberSequence.new(roll(c.glow) * self.big)
+			self.glow.Size = NumberSequence.new(roll(c.glow) * big)
 			self.glow:Emit(1)
 		end
 		return
 	end
-	local size = roll(c.star[2]) * power * self.big
+	local size = roll(c.star[2]) * power * big
 	local turn = c.star[3] and c.star[3][1] + (random() * 2 - 1) * c.star[3][2] or random() * 360
 	self.core.Lifetime, self.back.Lifetime = NumberRange.new(self.life), NumberRange.new(self.life * 1.2)
 	self.core.Texture, self.core.Rotation, self.core.Size = TEX.Flash[any(c.star[1])], NumberRange.new(turn), seq(0, size * 0.86, 0.35, size * 1.08, 1, size * 1.25)
 	self.core:Emit(1)
 	self.back.Texture, self.back.Rotation, self.back.Size = any(TEX.Flash), NumberRange.new(turn + 30 + random() * 40), seq(0, size * c.hot * 0.8, 1, size * c.hot * 1.2)
 	self.back:Emit(1)
-	local w = roll(c.glow) * (0.6 + 0.4 * power) * self.big
+	local w = roll(c.glow) * (0.6 + 0.4 * power) * big
 	self.glow.Size = seq(0, w, 1, w * 1.2)
 	self.glow:Emit(1)
 	local n = random(c.sparks[1], c.sparks[2])
@@ -265,7 +269,7 @@ function Gun:shot()
 		local d = c.flames[i]
 		f.on = random() < d[4] * (0.5 + 0.5 * power)
 		if f.on then
-			f.width, f.reach = roll(d[2]) * power * self.big, roll(d[3]) * power * self.big
+			f.width, f.reach = roll(d[2]) * power * big, roll(d[3]) * power * big
 			f.beam.Texture = any(TEX.Side)
 		end
 	end

@@ -241,7 +241,8 @@ local function dropGun(r) -- the gun leaves his hands: a copy that really falls
 	end
 	ak.Name = "DroppedAKM"
 	ak.Parent = workspace
-	loose(main, r.fall.push * 3.5 + V3(0, 2.5, 0), V3(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 9, 20, nil)
+	local aside = Vector3.yAxis:Cross(r.fall.push) * (math.random() < 0.5 and 1 or -1) -- beside him, not under him
+	loose(main, aside * (5.5 + math.random() * 2) + r.fall.push * 1.5 + V3(0, 3.5, 0), V3(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 9, 20, nil)
 	Debris:AddItem(ak, 20)
 end
 local function stepFall(r, now)
