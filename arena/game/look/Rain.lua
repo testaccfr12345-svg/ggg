@@ -1,4 +1,4 @@
--- the rain hangs on the camera: thin sheets, a few near drops, splashes on the floor. Never under a roof, there it falls in the opening
+-- light rain (the user wants it slight: no puddles, no water hitting the ground). It hangs on the camera: thin sheets, a few near drops. Never under a roof, there it falls in the opening
 local Kit = require(script.Parent:WaitForChild("LookKit"))
 local Data = Kit.Data
 local Rain = {}
@@ -6,7 +6,7 @@ local Rain = {}
 local GREY = ColorSequence.new(Color3.fromRGB(150, 165, 190))
 local RAIN = { [0] = 0.2, 0.35, 0.65, 1 } -- share of the rates per level
 local LIT = { [0] = 2, 2, 4, 4 }
-local RINGS_NEAR = { [0] = 2, 2, 3, 3 } -- puddles with rings
+local SLIGHT = 0.5 -- how hard it rains at most
 -- distance, width, picture length, speed, see-through. The art text has .80 .84 .88: drawn over the grey map that was
 -- two to three times as much rain as in the approved pictures, so they are thinner here. This is the place to change it
 local SHEETS = {
@@ -19,11 +19,11 @@ local SLANT = math.tan(math.rad(4)) -- toward -x
 local DROP = CFrame.Angles(0, 0, math.rad(-4))
 local LITLAMPS = { S1 = 1, S2 = 1, A1 = 1, A2 = 1, K1 = 1, B1 = 1, Y1 = 1, HL = 1, HR = 1 }
 
-local want, now, speed = 1, 1, 0 -- how hard it rains
+local want, now, speed = SLIGHT, SLIGHT, 0 -- how hard it rains
 local inside, told = 0, -1
 local sheets, sheetLevel = {}, nil
-local drops, splashes, rings, drips, curtains, lit, water = {}, {}, {}, {}, {}, {}, {}
-local hit, turn, slowAt = nil, 0, 0
+local drops, curtains, lit, water = {}, {}, {}, {}
+local slowAt = 0
 local last = CFrame.new(0, 1e5, 0)
 
 local function emitter(parent, picture, props)
@@ -74,37 +74,6 @@ local function makeSheets()
 	last = CFrame.new(0, 1e5, 0)
 end
 
-local function splashEmitter(part)
-	return emitter(part, "Splash", {
-		Size = NumberSequence.new(0.5, 0.8), -- the crown grows
-		Lifetime = NumberRange.new(0.28),
-		Speed = NumberRange.new(0.01),
-		FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4,
-		FlipbookMode = Enum.ParticleFlipbookMode.OneShot,
-		Orientation = Enum.ParticleOrientation.FacingCameraWorldUp,
-		EmissionDirection = Enum.NormalId.Top,
-		SpreadAngle = Vector2.new(0, 0),
-		Transparency = NumberSequence.new(0.15),
-		ZOffset = 0.2,
-		LightInfluence = 1,
-		LightEmission = 0.1,
-	})
-end
-
-local function ringEmitter(part, from, to)
-	return emitter(part, "Ring", {
-		Size = NumberSequence.new(from, to),
-		Lifetime = NumberRange.new(0.55, 0.7),
-		Speed = NumberRange.new(0.02),
-		Orientation = Enum.ParticleOrientation.VelocityPerpendicular,
-		EmissionDirection = Enum.NormalId.Top,
-		SpreadAngle = Vector2.new(0, 0),
-		Transparency = NumberSequence.new(0.55, 1),
-		LightInfluence = 1,
-		LightEmission = 0.1,
-	})
-end
-
 function Rain.start()
 	inside, told, slowAt = 0, -1, 0
 	makeSheets()
@@ -131,44 +100,6 @@ function Rain.start()
 			}),
 		})
 	end
-	for i = 0, 3 do
-		local part = Kit.plate("Splashes", 9, 0.05, 9)
-		table.insert(splashes, { part = part, i = i % 2 - 0.5, k = i // 2 - 0.5, rate = 0, wx = 0, wz = 0, e = splashEmitter(part) })
-	end
-	for _ = 1, 3 do
-		local part = Kit.plate("Rings", 4, 0.05, 4)
-		table.insert(rings, { part = part, rate = 0, e = ringEmitter(part, 0.2, 1.7), at = nil })
-	end
-	local part = Kit.plate("StepSplash", 0.4, 0.05, 0.4)
-	hit = { part = part, splash = splashEmitter(part), ring = ringEmitter(part, 0.3, 2.2) }
-
-	for _, d in Data.drips do -- edges that drip, in pieces 5 wide
-		local edge = { x0 = d[2], x1 = d[3], z0 = d[6], z1 = d[7], y = (d[4] + d[5]) / 2, beams = {}, on = 0, near = false }
-		local long = math.max(d[3] - d[2], d[7] - d[6])
-		local n = math.max(1, math.floor(long / 5 + 0.5))
-		for i = 1, n do
-			local f = (i - 0.5) / n
-			local x, z = d[2] + (d[3] - d[2]) * f, d[6] + (d[7] - d[6]) * f
-			local b = Kit.beam("Drip", 0.62, "flat", {
-				FaceCamera = false, -- they hang along the edge. Turned to the camera they stood across the alley when you look along it
-				LightInfluence = 0.7,
-				LightEmission = 0.1,
-				TextureMode = Enum.TextureMode.Wrap,
-				TextureLength = 30, -- art says 12: the drops looked like fat teeth, now they are thin streaks. Same speed in studs
-				TextureSpeed = 0.96 * Kit.FALL,
-				Width0 = math.min(5, long / n),
-				Width1 = math.min(5, long / n),
-				Segments = 1,
-			})
-			pcall(function()
-				b.beam:SetTextureOffset(i * 0.37 % 1)
-			end)
-			Kit.lay(b, Vector3.new(x, d[4], z), Vector3.new(x, d[5], z), d[3] - d[2] > d[7] - d[6] and Vector3.xAxis or Vector3.zAxis)
-			table.insert(edge.beams, b)
-		end
-		table.insert(drips, edge)
-	end
-
 	for _, c in Data.curtains do -- the rain you see from inside, in the opening
 		local flat = c[7] - c[6] < c[3] - c[2]
 		local long = math.max(c[3] - c[2], c[7] - c[6])
@@ -198,7 +129,7 @@ function Rain.start()
 		table.insert(curtains, list)
 	end
 
-	-- water that runs: gutters flat on the floor, pipe ends, the shop pane
+	-- water that runs down the shop pane
 	local function run(picture, clear, p0, p1, side, wide, long, fast, emission, reach)
 		local b = Kit.beam(picture, clear, "flat", {
 			FaceCamera = side == nil,
@@ -220,17 +151,6 @@ function Rain.start()
 		b.p0, b.p1, b.reach, b.on = p0, p1, reach, 0
 		table.insert(water, b)
 		return b
-	end
-	for _, r in Data.runoff do -- a little higher than written: puddles lie over the written height and would cover it
-		local along = r[3] - r[2] > r[6] - r[5]
-		run("Flow", 0.9, Vector3.new(r[2], r[4] + 0.03, r[5]), Vector3.new(r[3], r[4] + 0.03, r[6]), along and Vector3.zAxis or Vector3.xAxis, r[7], 6, 0.25, 0.2, 55)
-	end
-	for _, s in Data.streams do
-		local foot = Vector3.new(s[2], s[4], s[5])
-		local b = run("Stream", 0.35, Vector3.new(s[2], s[3], s[5]), foot, nil, s[6], 8, 1.6, 0.15, 70)
-		b.foot = Kit.plate("PipeSplash", 0.6, 0.05, 0.6)
-		b.foot.CFrame = CFrame.new(foot + Vector3.new(0, 0.2, 0))
-		b.splash = { e = splashEmitter(b.foot), rate = 0 }
 	end
 	run("Stream", 0.7, Vector3.new(40, 9.2, -59.85), Vector3.new(40, 1.8, -59.85), Vector3.xAxis, 17.6, 9, 0.05, 0.1, 60)
 	run("Stream", 0.85, Vector3.new(40, 9.2, -59.83), Vector3.new(40, 1.8, -59.83), Vector3.xAxis, 17.6, 9, 0.13, 0.1, 60)
@@ -267,7 +187,7 @@ end
 ----------------------------------------------------------------- for others
 -- v 0 to 1, over so many seconds
 function Rain.set(v, seconds)
-	want = math.clamp(v, 0, 1)
+	want = math.clamp(v, 0, 1) * SLIGHT
 	speed = seconds and seconds > 0 and math.abs(want - now) / seconds or 1e3
 end
 
@@ -276,32 +196,10 @@ function Rain.ground(p)
 	if not piece or piece.dry then
 		return "dry"
 	end
-	for _, q in Data.puddles do
-		local dx, dz = (p.X - q[2]) / q[4], (p.Z - q[3]) / q[5]
-		if dx * dx + dz * dz < 1 and math.abs(y - q[6]) < 0.3 then
-			return "puddle"
-		end
-	end
 	return "wet"
 end
 
--- a foot in a puddle
-function Rain.splash(p)
-	if hit then
-		hit.part.CFrame = CFrame.new(p.X, p.Y + 0.05, p.Z)
-		hit.splash:Emit(3)
-		hit.ring:Emit(1)
-	end
-end
-
 ----------------------------------------------------------------- the frame
-local function segment(edge, eye) -- square of the distance to an edge
-	local x = eye.X - math.clamp(eye.X, edge.x0, edge.x1)
-	local z = eye.Z - math.clamp(eye.Z, edge.z0, edge.z1)
-	local y = eye.Y - edge.y
-	return x * x + z * z + y * y * 0.25
-end
-
 -- marks the n nearest of a list, list[..].d is the distance
 local function nearest(list, n, most)
 	for _, o in list do
@@ -321,45 +219,13 @@ local function nearest(list, n, most)
 	end
 end
 
-local puddles = {}
-for _, q in Data.puddles do
-	table.insert(puddles, { x = q[2], z = q[3], y = q[6], w = q[4], h = q[5], d = 0, near = false, by = nil })
-end
-
 local function slow()
 	local eye, level = Kit.eye, Kit.level
-	for _, e in drips do
-		e.d = segment(e, eye)
-	end
-	nearest(drips, 3, 60 * 60)
 	for _, b in lit do
 		local dx, dz = b.x - eye.X, b.z - eye.Z
 		b.d = b.lamp.power > 0.02 and dx * dx + dz * dz or 1e9
 	end
 	nearest(lit, LIT[level], 100 * 100)
-	for _, p in puddles do
-		local dx, dz = p.x - eye.X, p.z - eye.Z
-		p.d = dx * dx + dz * dz
-	end
-	nearest(puddles, RINGS_NEAR[level], 45 * 45)
-	for _, r in rings do -- one that lost its puddle takes a new one
-		if r.at and not r.at.near then
-			r.at.by = nil
-			r.at = nil
-		end
-	end
-	for _, p in puddles do
-		if p.near and not p.by then
-			for _, r in rings do
-				if not r.at then
-					r.at, p.by = p, r
-					r.part.Size = Vector3.new(p.w * 1.3, 0.05, p.h * 1.3)
-					r.part.CFrame = CFrame.new(p.x, p.y + 0.1, p.z) -- over the top of the puddle
-					break
-				end
-			end
-		end
-	end
 	for _, b in water do
 		local p0, p1 = b.p0, b.p1
 		local dx = eye.X - math.clamp(eye.X, math.min(p0.X, p1.X), math.max(p0.X, p1.X))
@@ -420,28 +286,6 @@ local function placeDrops(share)
 	end
 end
 
-local function placeSplash(p, share) -- one plate per frame
-	local eye, f = Kit.eye, Kit.front
-	local r = 0
-	if share > 0 then
-		local x, z = eye.X + f.X * 5 + p.i * 9, eye.Z + f.Z * 5 + p.k * 9
-		local y, g = Kit.ground(x, z)
-		if g and not g.ramp and not g.dry and eye.Y > y then
-			local x0, x1, z0, z1 = Kit.outside(math.max(x - 4.5, g.x0), math.min(x + 4.5, g.x1), math.max(z - 4.5, g.z0), math.min(z + 4.5, g.z1), y + 0.5)
-			if x0 and x1 - x0 > 0.5 and z1 - z0 > 0.5 then
-				local wx, wz = math.floor((x1 - x0) * 2) / 2, math.floor((z1 - z0) * 2) / 2
-				if wx ~= p.wx or wz ~= p.wz then
-					p.wx, p.wz = wx, wz
-					p.part.Size = Vector3.new(wx, 0.05, wz)
-				end
-				p.part.CFrame = CFrame.new((x0 + x1) / 2, y + 0.2, (z0 + z1) / 2) -- the picture has its foot under its middle
-				r = 17.5 * share * wx * wz / 81
-			end
-		end
-	end
-	rate(p, r)
-end
-
 function Rain.step(dt)
 	now = Kit.toward(now, want, speed * dt)
 	local eye = Kit.eye
@@ -463,21 +307,10 @@ function Rain.step(dt)
 	end
 	placeSheets(dt, open)
 	placeDrops(open * share)
-	turn = turn % 4 + 1
-	placeSplash(splashes[turn], now * share * (roof and 0.4 or 1))
-	for _, r in rings do
-		rate(r, r.at and 9 * now * share or 0)
-	end
 	for _, c in curtains do
 		c.on = Kit.toward(c.on, roof and roof.name == c.name and 1 or 0, dt / 0.35)
 		for _, b in c.beams do
 			Kit.alpha(b, c.on * now)
-		end
-	end
-	for _, e in drips do
-		e.on = Kit.toward(e.on, e.near and 1 or 0, dt / 0.4)
-		for _, b in e.beams do
-			Kit.alpha(b, e.on * math.min(1, now * 2))
 		end
 	end
 	for _, b in lit do
@@ -486,20 +319,13 @@ function Rain.step(dt)
 	end
 	for _, b in water do
 		Kit.alpha(b, b.on * math.min(1, now * 2))
-		if b.splash then
-			rate(b.splash, b.on * 8 * now * share)
-		end
 	end
 end
 
 function Rain.stop()
-	for _, list in { sheets, drops, splashes, rings, drips, curtains, lit, water } do
+	for _, list in { sheets, drops, curtains, lit, water } do
 		table.clear(list)
 	end
-	for _, p in puddles do
-		p.by, p.near = nil, false
-	end
-	hit = nil
 	local player = game:GetService("Players").LocalPlayer
 	if player then
 		player:SetAttribute("RainCover", nil)

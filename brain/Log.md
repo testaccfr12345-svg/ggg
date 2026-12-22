@@ -512,3 +512,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 The Hit: AKM and Deagle shots must be louder, hallway-like, great on full auto; remaking them.
 - 2026-12-22 The Hit: gold Deagle look redesigned (same model), other guns get better reflecting surfaces, optimized.
 - 2026-12-22 The Hit: new map with 26 real house fronts, rain and lamps installed; loud AKM and Deagle installed.
+- 2026-12-22 The Horizon: objective UI (ring) built, goes into Rustudio together with the pins for testing.

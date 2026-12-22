@@ -73,15 +73,6 @@ local function cloths(a, b)
 		P(V(2, 2.6, 0.06), CFrame.lookAt(q, q + (b - a):Cross(UP)), C(96 - i * 12, 98 - i * 10, 104 - i * 8), M.Fabric, F.Props, NO)
 	end
 end
-local function puddle(at, hx, hz)
-	local p = P(V(0.03, hx * 2, hz * 2), CF(at) * CFrame.Angles(0, 0, math.pi / 2), C(20, 24, 31), M.Glass, F.Ground, { CanCollide = false, CanQuery = false, Transparency = 0.72, Reflectance = 0.12 })
-	p.Size = V(0.03, math.min(hx, hz) * 2, math.min(hx, hz) * 2)
-	p.Shape = Enum.PartType.Cylinder
-	p.Name = "Puddle"
-	p:SetAttribute("Kind", "puddle")
-	local mesh = Instance.new("SpecialMesh") -- an oval
-	mesh.MeshType, mesh.Scale, mesh.Parent = Enum.MeshType.Cylinder, V(1, hx / math.min(hx, hz), hz / math.min(hx, hz)), p
-end
 local function label(p, face, text, col, font, stroke)
 	local g = Instance.new("SurfaceGui")
 	g.Face, g.SizingMode, g.PixelsPerStud, g.LightInfluence, g.Parent = face, Enum.SurfaceGuiSizingMode.PixelsPerStud, 50, 1, p

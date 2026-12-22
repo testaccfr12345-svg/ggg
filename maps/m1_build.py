@@ -43,7 +43,6 @@ for x,z,y,t in (() if TH else L['pipes']): w('cyl(%s,%s,0.5,C(58,62,64),M.Metal)
 for a,b in (() if TH else L['pipesAlong']): w('cyl(%s,%s,0.35,C(58,62,64),M.Metal)'%(V(*a),V(*b)))
 for a,b,s in (() if TH else L['cables']): w('cable(%s,%s,%s)'%(V(*a),V(*b),n(float(s))))
 for a,b,s in L['laundry']: w('cloths(%s,%s)'%(V(*a),V(*b)) if TH else 'cable(%s,%s,%s) cloths(%s,%s)'%(V(*a),V(*b),n(float(s)),V(*a),V(*b)))
-for k,x,z,hx,hz,y,t in L['puddles']: w('puddle(%s,%s,%s)'%(V(x,y+0.02,z),n(float(hx)),n(float(hz))))
 for p in L['props']:
   if not TH or p['asset'] in KEEP: w('prop("%s",%s,%s,%s)'%(p['asset'],V(p['x'],p['y'],p['z']),n(float(p['yaw'])),n(float(p['scale']))))
 for d in (() if TH else L['details']):

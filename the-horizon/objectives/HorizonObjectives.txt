@@ -1,0 +1,404 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local TextService = game:GetService("TextService")
+
+local CONFIG = {
+	RingImage = "rbxassetid://90249391405298",
+	HazeImage = "rbxassetid://124518107594960",
+	Cream = Color3.fromRGB(237, 232, 220),
+	Yellow = Color3.fromRGB(233, 185, 73),
+	Font = Enum.Font.PatrickHand,
+	FontScale = 1.354,
+	DesignWidth = 896,
+	DesignHeight = 414,
+	RingX = 34.5,
+	CenterY = 173,
+	RingCell = 42.5,
+	ItemSize = 25,
+	TextX = 62,
+	TitleSize = 14,
+	HintSize = 11.5,
+	CountGap = 8,
+	OldAlpha = 0.64,
+	HoldDone = 0.9,
+}
+local TEST_BUTTON = true
+
+local OBJECTIVES = {
+	{ Title = "Collect fiber", Hint = "Pull plants", Image = "rbxassetid://85899584797851", Need = 3 },
+	{ Title = "Collect stone", Hint = "Hit small rocks", Image = "rbxassetid://127351259030040", Need = 5 },
+	{ Title = "Craft a Stone Axe", Hint = "Open your backpack", Image = "rbxassetid://73396827796121", Need = 1 },
+	{ Title = "Collect planks", Hint = "Chop a tree", Image = "rbxassetid://78387750873126", Need = 10 },
+}
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+local old = playerGui:FindFirstChild("HorizonObjectives")
+if old then
+	old:Destroy()
+end
+
+local function make(class, props, parent)
+	local o = Instance.new(class)
+	for k, v in pairs(props) do
+		o[k] = v
+	end
+	o.Parent = parent
+	return o
+end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "HorizonObjectives"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.DisplayOrder = 6
+pcall(function()
+	gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+	gui.ClipToDeviceSafeArea = false
+end)
+gui.Parent = playerGui
+
+local tracker = make("Frame", { Name = "Tracker", AnchorPoint = Vector2.new(0, 0.5), Size = UDim2.fromOffset(240, 60), BackgroundTransparency = 1 }, gui)
+local fit = make("UIScale", {}, tracker)
+local slide = make("Frame", { Name = "Slide", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, tracker)
+local haze = make("ImageLabel", { Name = "Haze", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, -14, 0.5, 2), Size = UDim2.fromOffset(180, 78), BackgroundTransparency = 1, Image = CONFIG.HazeImage, ImageColor3 = Color3.new(0, 0, 0), ImageTransparency = 1, ZIndex = 0 }, slide)
+local ring = make("Frame", { Name = "Ring", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, CONFIG.RingX, 0.5, 0), Size = UDim2.fromOffset(CONFIG.RingCell, CONFIG.RingCell), BackgroundTransparency = 1, ZIndex = 2 }, slide)
+local ringScale = make("UIScale", {}, ring)
+local item = make("ImageLabel", { Name = "Item", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(CONFIG.ItemSize, CONFIG.ItemSize), BackgroundTransparency = 1, ImageTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = 3 }, ring)
+local itemScale = make("UIScale", {}, item)
+
+local function label(name, size, color, y)
+	local t = make("TextLabel", {
+		Name = name,
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, CONFIG.TextX, 0.5, y),
+		Size = UDim2.fromOffset(170, 20),
+		BackgroundTransparency = 1,
+		Font = CONFIG.Font,
+		TextSize = size * CONFIG.FontScale,
+		TextColor3 = color,
+		TextTransparency = 1,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Text = "",
+		ZIndex = 2,
+	}, slide)
+	pcall(function()
+		local s = Instance.new("UIShadow")
+		s.ApplyShadowMode = Enum.ApplyShadowMode.Text
+		s.Color = Color3.new(0, 0, 0)
+		s.Offset = UDim2.fromOffset(0, 1)
+		s.BlurRadius = UDim.new(0, 3)
+		s.Transparency = 0.45
+		s.Parent = t
+	end)
+	return t
+end
+local title = label("Title", CONFIG.TitleSize, CONFIG.Cream, -7)
+local count = label("Count", CONFIG.TitleSize, CONFIG.Cream, -7)
+local hint = label("Hint", CONFIG.HintSize, CONFIG.Yellow, 8)
+
+local tweens = {}
+local function tween(obj, time, style, dir, goal, delay)
+	local list = tweens[obj]
+	if not list then
+		list = {}
+		tweens[obj] = list
+	end
+	local prop = next(goal)
+	if list[prop] then
+		list[prop]:Cancel()
+	end
+	local tw = TweenService:Create(obj, TweenInfo.new(time, Enum.EasingStyle[style], Enum.EasingDirection[dir], 0, false, delay or 0), goal)
+	list[prop] = tw
+	tw:Play()
+end
+
+local pieces = {}
+local shown = false
+local state = nil
+local serial = 0
+
+local function filled(have, need)
+	if need <= 10 then
+		return math.min(have, need)
+	end
+	return math.floor(have / need * 10 + 0.0001)
+end
+
+local function buildRing(need)
+	for _, p in ipairs(pieces) do
+		tweens[p.Dim] = nil
+		tweens[p.Bright] = nil
+		tweens[p.Scale] = nil
+		p.Holder:Destroy()
+	end
+	pieces = {}
+	local n = math.clamp(need, 1, 10)
+	for i = 1, n do
+		local holder = make("Frame", { Name = "Piece" .. i, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), Rotation = (i - 1) * 360 / n, BackgroundTransparency = 1 }, ring)
+		local p = { Holder = holder, On = false }
+		for v, name in ipairs({ "Bright", "Dim" }) do
+			local cell = (v - 1) * 10 + n - 1
+			p[name] = make("ImageLabel", {
+				Name = name,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.fromScale(1, 1),
+				BackgroundTransparency = 1,
+				Image = CONFIG.RingImage,
+				ImageRectSize = Vector2.new(204, 204),
+				ImageRectOffset = Vector2.new(cell % 5 * 204, math.floor(cell / 5) * 204),
+				ImageColor3 = v == 1 and CONFIG.Yellow or CONFIG.Cream,
+				ImageTransparency = 1,
+				ZIndex = v == 1 and 2 or 1,
+			}, holder)
+		end
+		p.Scale = make("UIScale", {}, p.Bright)
+		pieces[i] = p
+	end
+end
+
+local function drawRing(have, need, animate)
+	local on = filled(have, need)
+	for i, p in ipairs(pieces) do
+		local want = i <= on
+		if want ~= p.On then
+			p.On = want
+			if not shown then
+				p.Dim.ImageTransparency = 1
+			elseif want and animate then
+				p.Scale.Scale = 1.16
+				tween(p.Scale, 0.38, "Back", "Out", { Scale = 1 })
+				tween(p.Bright, 0.12, "Sine", "Out", { ImageTransparency = 0 })
+				tween(p.Dim, 0.12, "Sine", "Out", { ImageTransparency = 1 })
+			else
+				tween(p.Bright, 0.2, "Sine", "Out", { ImageTransparency = want and 0 or 1 })
+				tween(p.Dim, 0.2, "Sine", "Out", { ImageTransparency = want and 1 or CONFIG.OldAlpha })
+			end
+		end
+	end
+end
+
+local function widthOf(t, text)
+	return TextService:GetTextSize(text, t.TextSize, t.Font, Vector2.new(2000, 200)).X
+end
+
+local function drawText()
+	title.Text = state.Title
+	hint.Text = state.Hint
+	local y = state.Hint ~= "" and -7 or 0
+	local w = widthOf(title, state.Title)
+	title.Position = UDim2.new(0, CONFIG.TextX, 0.5, y)
+	title.Size = UDim2.fromOffset(w + 4, 20)
+	count.Position = UDim2.new(0, math.floor(CONFIG.TextX + w + CONFIG.CountGap + 0.5), 0.5, y)
+	local c = state.Need > 1 and (state.Have .. "/" .. state.Need) or ""
+	count.Text = c
+	local right = w
+	if c ~= "" then
+		right = w + CONFIG.CountGap + widthOf(count, state.Need .. "/" .. state.Need)
+	end
+	right = math.max(right, widthOf(hint, state.Hint))
+	haze.Size = UDim2.fromOffset(CONFIG.TextX + right + 44, 78)
+end
+
+local function fade(show)
+	shown = show
+	local time, dir = show and 0.45 or 0.3, show and "Out" or "In"
+	slide.Position = UDim2.fromOffset(show and -12 or 0, 0)
+	tween(slide, time, show and "Quint" or "Sine", dir, { Position = UDim2.fromOffset(show and 0 or -10, 0) })
+	tween(haze, time, "Sine", dir, { ImageTransparency = show and 0.4 or 1 })
+	tween(item, time, "Sine", dir, { ImageTransparency = show and 0 or 1 })
+	tween(title, time, "Sine", dir, { TextTransparency = show and 0 or 1 }, show and 0.06 or 0)
+	tween(count, time, "Sine", dir, { TextTransparency = show and 0 or 1 }, show and 0.06 or 0)
+	tween(hint, time, "Sine", dir, { TextTransparency = show and 0 or 1 }, show and 0.12 or 0)
+	for i, p in ipairs(pieces) do
+		local late = show and math.min(i * 0.035, 0.3) or 0
+		tween(p.Dim, time, "Sine", dir, { ImageTransparency = (show and not p.On) and CONFIG.OldAlpha or 1 }, late)
+		tween(p.Bright, time, "Sine", dir, { ImageTransparency = (show and p.On) and 0 or 1 }, late)
+	end
+end
+
+local event = make("BindableEvent", { Name = "ObjectiveDone" }, gui)
+local testNext = nil
+local setObjective
+
+local function clearObjective()
+	serial = serial + 1
+	state = nil
+	if shown then
+		fade(false)
+	end
+end
+
+function setObjective(text, tip, image, have, need)
+	serial = serial + 1
+	local my = serial
+	local function put()
+		if my ~= serial then
+			return
+		end
+		local n = math.max(1, math.floor(tonumber(need) or 1))
+		state = { Title = tostring(text or ""), Hint = tostring(tip or ""), Have = math.clamp(math.floor(tonumber(have) or 0), 0, n), Need = n, Done = false }
+		item.Image = image or ""
+		buildRing(n)
+		drawText()
+		for i, p in ipairs(pieces) do
+			p.On = i <= filled(state.Have, n)
+		end
+		fade(true)
+	end
+	if shown then
+		fade(false)
+		task.delay(0.34, put)
+	else
+		put()
+	end
+end
+
+local function setProgress(have)
+	if not state or state.Done then
+		return
+	end
+	local now = math.clamp(math.floor(tonumber(have) or 0), 0, state.Need)
+	if now == state.Have then
+		return
+	end
+	local up = now > state.Have
+	state.Have = now
+	drawRing(now, state.Need, up)
+	local my = serial
+	if state.Need > 1 then
+		tween(count, 0.08, "Sine", "In", { TextTransparency = 1 })
+		task.delay(0.09, function()
+			if my == serial and state then
+				count.Text = state.Have .. "/" .. state.Need
+				tween(count, 0.16, "Sine", "Out", { TextTransparency = 0 })
+			end
+		end)
+	end
+	if up then
+		itemScale.Scale = 1.12
+		tween(itemScale, 0.32, "Back", "Out", { Scale = 1 })
+	end
+	if now >= state.Need then
+		state.Done = true
+		ringScale.Scale = 1
+		tween(ringScale, 0.14, "Sine", "Out", { Scale = 1.08 })
+		task.delay(0.15, function()
+			tween(ringScale, 0.4, "Back", "Out", { Scale = 1 })
+		end)
+		local finished = state.Title
+		task.delay(CONFIG.HoldDone, function()
+			if my ~= serial then
+				return
+			end
+			event:Fire(finished)
+			if my == serial then
+				clearObjective()
+				if testNext then
+					task.delay(0.7, testNext)
+				end
+			end
+		end)
+	end
+end
+
+local api = {
+	SetObjective = setObjective,
+	SetProgress = setProgress,
+	CompleteObjective = function()
+		if state then
+			setProgress(state.Need)
+		end
+	end,
+	ClearObjective = clearObjective,
+}
+for name, fn in pairs(api) do
+	local e = Instance.new("BindableEvent")
+	e.Name = name
+	e.Event:Connect(fn)
+	e.Parent = gui
+end
+
+local lowered = 0
+local function blockedBy()
+	local buttons = playerGui:FindFirstChild("HorizonMobileButtons")
+	if not buttons or (buttons:IsA("ScreenGui") and not buttons.Enabled) then
+		return 0
+	end
+	local k = fit.Scale
+	local top = gui.AbsoluteSize.Y * CONFIG.CenterY / CONFIG.DesignHeight - 24 * k
+	local left = CONFIG.RingX * k
+	for _, name in ipairs({ "Spear", "Lower" }) do
+		local b = buttons:FindFirstChild(name, true)
+		if b and b:IsA("GuiObject") and b.Visible then
+			local p, s = b.AbsolutePosition - gui.AbsolutePosition, b.AbsoluteSize
+			if p.X < left + 110 * k and p.X + s.X > left - 24 * k and p.Y < top + 48 * k and p.Y + s.Y > top then
+				return p.Y + s.Y + 6 * k - top
+			end
+		end
+	end
+	return 0
+end
+local function place(animate)
+	local size = gui.AbsoluteSize
+	if size.X < 1 or size.Y < 1 then
+		return
+	end
+	fit.Scale = math.max(0.6, math.min(size.X / CONFIG.DesignWidth, size.Y / CONFIG.DesignHeight))
+	lowered = math.floor(blockedBy() + 0.5)
+	local at = UDim2.new(0, 0, CONFIG.CenterY / CONFIG.DesignHeight, lowered)
+	if animate then
+		tween(tracker, 0.3, "Quint", "Out", { Position = at })
+	else
+		tracker.Position = at
+	end
+end
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+	place(false)
+end)
+
+local function refreshHidden()
+	local hide = player:GetAttribute("HideHUD") == true
+	for _, name in ipairs({ "HorizonSettings", "HorizonPCSettings" }) do
+		local g = playerGui:FindFirstChild(name)
+		local dim = g and g:FindFirstChild("Dim")
+		if dim and dim.Visible then
+			hide = true
+		end
+	end
+	local editor = playerGui:FindFirstChild("HorizonButtonEditor")
+	if editor and editor.Enabled then
+		hide = true
+	end
+	tracker.Visible = not hide
+end
+task.spawn(function()
+	while gui.Parent do
+		refreshHidden()
+		if math.abs(math.floor(blockedBy() + 0.5) - lowered) > 1 then
+			place(true)
+		end
+		task.wait(0.25)
+	end
+end)
+place(false)
+task.defer(place, false)
+
+if TEST_BUTTON then
+	local index = 0
+	testNext = function()
+		index = index % #OBJECTIVES + 1
+		local o = OBJECTIVES[index]
+		setObjective(o.Title, o.Hint, o.Image, 0, o.Need)
+	end
+	local b = make("TextButton", { Name = "TestPlusOne", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 14, 0.5, 52), Size = UDim2.fromOffset(44, 26), BackgroundColor3 = CONFIG.Yellow, AutoButtonColor = false, Font = CONFIG.Font, Text = "+1", TextSize = 20, TextColor3 = Color3.fromRGB(27, 26, 20) }, tracker)
+	make("UICorner", { CornerRadius = UDim.new(0, 7) }, b)
+	b.Activated:Connect(function()
+		if state then
+			setProgress(state.Have + 1)
+		end
+	end)
+	task.delay(0.5, testNext)
+end
