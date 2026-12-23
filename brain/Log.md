@@ -562,3 +562,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: Creative extras picked: friendly animals, clean up, hide UI; more ideas proposed.
 - 2026-12-23 The Horizon: Creative feature list final (animal size, all genetics, jump, time speed except you), making the picture.
 - 2026-12-23 The Horizon: Creative picture paused, more features proposed.
+- 2026-12-23 The Horizon: Creative list complete (clear inventory, be an animal, weather, one hit kill, noclip added), waiting for go on the picture.
