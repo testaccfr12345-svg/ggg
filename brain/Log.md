@@ -554,3 +554,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: recommended level UI A, waiting for his yes.
 - 2026-12-23 The Horizon: level UI A picked, building it.
 - 2026-12-23 The Horizon: level UI A built and sent, not tested in Roblox yet, needs his old level script to connect the real level.
+- 2026-12-23 The Horizon: level UI A liked ("ez good"), making it better.
