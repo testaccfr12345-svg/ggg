@@ -153,7 +153,7 @@ K.fit()
 
 local BAR = CONFIG.Bar
 UI.bar = { labels = {}, pins = {} }
-UI.barHaze = K.image(UI.barHolder, CONFIG.Icons.Haze, 0, { Name = "Haze", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(448, BAR.Top - 22), Size = UDim2.fromOffset(BAR.W + 60, 66), ImageColor3 = Color3.new(0, 0, 0), ImageTransparency = 0.84, ScaleType = Enum.ScaleType.Stretch })
+UI.barHaze = K.image(UI.barHolder, CONFIG.Icons.Haze, 0, { Name = "Haze", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(448, BAR.Top - 22), Size = UDim2.fromOffset(BAR.W + 60, 66), ImageColor3 = Color3.new(0, 0, 0), ImageTransparency = 0.95, ScaleType = Enum.ScaleType.Stretch })
 for a = 0, 345, 15 do
 	local L = ({ [0] = "N", [90] = "E", [180] = "S", [270] = "W" })[a]
 	local o
@@ -232,7 +232,7 @@ function K.updateBar(force)
 	UI.bearing.Text = tostring(math.floor(h + 0.5) % 360)
 	UI.bearing.TextTransparency = 1 - S.barA
 	UI.barArrow.ImageTransparency = 1 - S.barA
-	UI.barHaze.ImageTransparency = 1 - 0.16 * S.barA
+	UI.barHaze.ImageTransparency = 1 - 0.05 * S.barA
 	local root = K.root()
 	local n = 0
 	local order = {}

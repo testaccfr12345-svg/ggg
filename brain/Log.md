@@ -632,3 +632,7 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: player list v2 rejected, old one restored.
 - 2026-12-23 The Horizon: better world code row for the player list wanted; flicker fix on hold.
 - 2026-12-23 The Horizon: 5 world code designs sent.
+- 2026-12-23 The Horizon: world code = letter tiles.
+- 2026-12-23 The Horizon: weaker compass shadow, divider above the world code.
+- 2026-12-23 The Horizon: player list max 5 rows, scroll fade, no bar.
+- 2026-12-23 The Horizon: world code tiles, 5 rows, weaker compass shadow built.

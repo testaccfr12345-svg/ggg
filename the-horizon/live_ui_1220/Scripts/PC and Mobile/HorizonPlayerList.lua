@@ -27,6 +27,7 @@ local CONFIG = {
 	FontScale = 1.354,
 	HoldTime = 1,
 	MaxPlayers = 10,
+	MaxRows = 5,
 	KickCardScale = 0.7,
 	Icons = {
 		Players = "rbxassetid://114433010356989",
@@ -198,17 +199,48 @@ label(header, { Name = "Title", Position = UDim2.fromOffset(26, 0), Size = UDim2
 local headerCount = label(header, { Name = "Count", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -4, 0, 0), Size = UDim2.fromOffset(80, 24), Text = "", TextSize = 16, TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Right })
 local divider = new("Frame", { Name = "Divider", LayoutOrder = 2, Size = UDim2.new(1, 0, 0, 11), BackgroundTransparency = 1 }, drop)
 new("Frame", { Name = "Line", Position = UDim2.fromOffset(2, 6), Size = UDim2.new(1, -4, 0, 1), BackgroundColor3 = CONFIG.Cream, BackgroundTransparency = 1, BorderSizePixel = 0 }, divider)
-local rowsHolder = new("ScrollingFrame", { Name = "Rows", LayoutOrder = 3, Size = UDim2.new(1, 0, 0, 0), CanvasSize = UDim2.new(0, 0, 0, 0), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = 3, ScrollBarImageColor3 = CONFIG.Cream, ScrollBarImageTransparency = 0.6, BackgroundTransparency = 1, BorderSizePixel = 0, ElasticBehavior = Enum.ElasticBehavior.Never }, drop)
+local rowsHolder = new("ScrollingFrame", { Name = "Rows", LayoutOrder = 3, Size = UDim2.new(1, 0, 0, 0), CanvasSize = UDim2.new(0, 0, 0, 0), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = 0, ScrollBarImageColor3 = CONFIG.Cream, ScrollBarImageTransparency = 0.6, BackgroundTransparency = 1, BorderSizePixel = 0, ElasticBehavior = Enum.ElasticBehavior.Never }, drop)
 local rowsLayout = new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder }, rowsHolder)
 rowsHolder:SetAttribute("BaseScrollBarImageTransparency", 0.6)
 rowsHolder.ScrollBarImageTransparency = 1
 
-local state = { Open = false, Rows = {}, Fakes = {}, Headshots = {}, Token = 0 }
+local state = { Open = false, Fades = {}, Rows = {}, Fakes = {}, Headshots = {}, Token = 0 }
 function state.fitRows()
 	local full = rowsLayout.AbsoluteContentSize.Y
-	local room = gui.AbsoluteSize.Y - (state.DropY or 62) - 59
-	rowsHolder.Size = UDim2.new(1, 0, 0, math.max(40, math.min(full, room)))
+	local room = gui.AbsoluteSize.Y - (state.DropY or 62) - 59 - (state.CodeHeight or 0)
+	rowsHolder.Size = UDim2.new(1, 0, 0, math.max(40, math.min(full, room, CONFIG.MaxRows * 40)))
+	task.defer(state.paintFade)
 end
+function state.paintFade()
+	local top, view = rowsHolder.AbsolutePosition.Y, rowsHolder.AbsoluteWindowSize.Y
+	if view < 1 then
+		return
+	end
+	local y = rowsHolder.CanvasPosition.Y
+	local rest = rowsLayout.AbsoluteContentSize.Y - view
+	local above = rest > 1 and math.clamp(y / 24, 0, 1) or 0
+	local below = rest > 1 and math.clamp((rest - y) / 24, 0, 1) or 0
+	local band = 38
+	for _, item in ipairs(state.Fades) do
+		local object = item.Object
+		local y0, h = object.AbsolutePosition.Y - top, math.max(1, object.AbsoluteSize.Y)
+		local near = (above > 0 and y0 < band) or (below > 0 and y0 + h > view - band)
+		if near then
+			local points = {}
+			for i = 0, 4 do
+				local at = y0 + h * i / 4
+				local a = math.max(above * math.clamp(1 - at / band, 0, 1), below * math.clamp(1 - (view - at) / band, 0, 1))
+				points[i + 1] = NumberSequenceKeypoint.new(i / 4, a)
+			end
+			item.Gradient.Transparency = NumberSequence.new(points)
+			item.On = true
+		elseif item.On then
+			item.Gradient.Transparency = NumberSequence.new(0)
+			item.On = false
+		end
+	end
+end
+rowsHolder:GetPropertyChangedSignal("CanvasPosition"):Connect(state.paintFade)
 rowsLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(state.fitRows)
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(state.fitRows)
 
@@ -257,6 +289,43 @@ remember(header:FindFirstChild("Icon"), { ImageTransparency = 0 })
 remember(header:FindFirstChild("Title"), { TextTransparency = 0 })
 remember(headerCount, { TextTransparency = 0.45 })
 remember(divider:FindFirstChild("Line"), { BackgroundTransparency = 0.9 })
+
+function state.setCode(code)
+	code = type(code) == "string" and string.sub(string.upper(string.gsub(code, "%s", "")), 1, 8) or ""
+	if state.Code == code then
+		return
+	end
+	state.Code = code
+	if state.CodeRow then
+		state.CodeRow:Destroy()
+		state.CodeRow = nil
+	end
+	state.CodeHeight = code ~= "" and 74 or 0
+	state.fitRows()
+	if code == "" then
+		return
+	end
+	local holder = new("Frame", { Name = "WorldCode", LayoutOrder = 4, Size = UDim2.new(1, 0, 0, 74), BackgroundTransparency = 1 }, drop)
+	local line = new("Frame", { Name = "Line", Position = UDim2.fromOffset(2, 6), Size = UDim2.new(1, -4, 0, 1), BackgroundColor3 = CONFIG.Cream, BackgroundTransparency = 1, BorderSizePixel = 0 }, holder)
+	remember(line, { BackgroundTransparency = 0.9 })
+	state.CodeRow = holder
+	local title = label(holder, { Name = "Title", Position = UDim2.fromOffset(4, 15), Size = UDim2.new(1, -8, 0, 18), Text = "World code", TextSize = 14, TextTransparency = 1 })
+	remember(title, { TextTransparency = 0.45 })
+	local count, gap, room = #code, 5, 202
+	local width = math.floor((room - gap * (count - 1)) / count)
+	local extra = room - gap * (count - 1) - width * count
+	local x = 4
+	for i = 1, count do
+		local w = width + (i <= extra and 1 or 0)
+		local tile = new("Frame", { Name = "Tile" .. i, Position = UDim2.fromOffset(x, 37), Size = UDim2.fromOffset(w, 32), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, BorderSizePixel = 0 }, holder)
+		round(tile, UDim.new(0, 7))
+		remember(tile, { BackgroundTransparency = 0.64 })
+		local letter = label(tile, { Name = "Letter", Size = UDim2.fromScale(1, 1), Text = string.sub(code, i, i), TextSize = 21, TextColor3 = CONFIG.Accent, TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Center })
+		remember(letter, { TextTransparency = 0 })
+		x += w + gap
+	end
+	fadeTree(holder, state.Open, 0)
+end
 
 local function headshot(userId, image)
 	local cached = state.Headshots[userId]
@@ -360,6 +429,7 @@ local function rebuild(time)
 		row:Destroy()
 	end
 	table.clear(state.Rows)
+	table.clear(state.Fades)
 	local list = everyone()
 	local ownerId = PlayerListHooks.GetOwnerUserId()
 	local iAmOwner = ownerId == player.UserId
@@ -371,7 +441,14 @@ local function rebuild(time)
 		return string.lower(a.DisplayName) < string.lower(b.DisplayName)
 	end)
 	for index, entry in ipairs(list) do
-		state.Rows[entry] = makeRow(entry, index, ownerId, iAmOwner)
+		local row = makeRow(entry, index, ownerId, iAmOwner)
+		state.Rows[entry] = row
+		for _, part in ipairs(row:GetDescendants()) do
+			local stroke = part:IsA("UIStroke")
+			if stroke or part:IsA("ImageLabel") or part:IsA("TextLabel") or part:IsA("TextButton") then
+				table.insert(state.Fades, { Object = stroke and part.Parent or part, Gradient = new("UIGradient", { Name = "EdgeFade", Rotation = 90 }, part), On = false })
+			end
+		end
 	end
 	pillCount.Text = tostring(#list)
 	sizePill()
@@ -439,6 +516,7 @@ local function setOpen(on)
 	local mine = state.Token
 	if on then
 		player:SetAttribute("OpenUI", "PlayerList")
+		rowsHolder.CanvasPosition = Vector2.new(0, 0)
 		rebuild(0)
 		fadeTree(drop, false, 0)
 		drop.Visible = true
@@ -734,6 +812,12 @@ Players.PlayerRemoving:Connect(function()
 		rebuild(0.15)
 	end)
 end)
+
+local function readCode()
+	state.setCode(workspace:GetAttribute("WorldCode") or (SHOW_TEST_PLAYERS and "KB42XT" or ""))
+end
+workspace:GetAttributeChangedSignal("WorldCode"):Connect(readCode)
+readCode()
 
 if SHOW_TEST_PLAYERS then
 	testGear = new("TextButton", {
