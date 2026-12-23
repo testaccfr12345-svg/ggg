@@ -579,3 +579,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: Get spins shop gets the gift background.
 - 2026-12-23 The Horizon: spins shop full-screen campfire rejected, only the panel gets the gift look; spin page bottom buttons down a bit; new Get spins design wanted (picture first).
 - 2026-12-23 The Horizon: spins panel glass + lowered buttons done, 3 scripts to replace.
+- 2026-12-23 The Horizon: new Get spins designs A and B sent.
