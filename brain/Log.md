@@ -576,3 +576,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: gift UI built and in Rustudio (one script: Shop). Playerlist in the place but off. Keep testing short.
 - 2026-12-23 The Horizon: gift UI: white selection bug, bigger "To" text, better sizes.
 - 2026-12-23 The Horizon: gift UI fixed (selection fade, bigger "Gift to", sizes, brighter campfire), in Rustudio.
+- 2026-12-23 The Horizon: Get spins shop gets the gift background.
+- 2026-12-23 The Horizon: spins shop full-screen campfire rejected, only the panel gets the gift look; spin page bottom buttons down a bit; new Get spins design wanted (picture first).
