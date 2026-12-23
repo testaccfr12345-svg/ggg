@@ -588,3 +588,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: 3 new Get spins designs sent (wheel shop, side panel, tall cards).
 - 2026-12-23 The Horizon: Get spins wheel design liked, making it better.
 - 2026-12-23 The Horizon: Get spins wheel v2 sent.
+- 2026-12-23 The Horizon: spins wheel: same spin wheel look, blurry see-through circles, 100 only in the ball.
+- 2026-12-23 The Horizon: Get spins wheel v3 sent.
