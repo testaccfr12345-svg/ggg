@@ -542,3 +542,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 The Horizon: genetics sound files wanted, originals are gone, key may not download; asked the user how to go on.
 - 2026-12-22 The Hit: new looks of all six guns finished, uploading, installer has to get the new ids.
 - 2026-12-22 The Hit: before/after picture of the guns sent, installer ready and waiting for Rustudio.
+- 2026-12-23 The Hit: installer timed out (Rustudio not opened), made safer and restarted; link refused at the moment.
