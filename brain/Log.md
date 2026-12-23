@@ -544,3 +544,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-22 The Hit: before/after picture of the guns sent, installer ready and waiting for Rustudio.
 - 2026-12-23 The Hit: installer timed out (Rustudio not opened), made safer and restarted; link refused at the moment.
 - 2026-12-23 The Hit: waiting for Rustudio stopped, link refused for 2 hours, new link needed.
+- 2026-12-23 The Horizon: user wants better level UI designs; the old level box was found in his own screenshot.
