@@ -461,7 +461,7 @@ function LAGS.hook(character)
 			end
 			LAGS.waterJump = now
 		end
-		LAGS.v = math.max(0, LAGS.v - 10 * LAGS.use(character))
+		LAGS.v = math.max(0, LAGS.v - 5 * LAGS.use(character))
 		LAGS.rest = math.max(LAGS.rest, now + 0.4)
 	end)
 end
