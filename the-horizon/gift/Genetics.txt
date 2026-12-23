@@ -529,7 +529,7 @@ return function(K, Party, env)
 	gShop.root = shopRoot
 	local shopDim = new("TextButton", { Parent = shopRoot, Name = "Dim", Text = "", AutoButtonColor = false, Position = UDim2.fromOffset(-200, -200), Size = UDim2.new(1, 400, 1, 400), BackgroundColor3 = Color3.fromRGB(6, 9, 8), BackgroundTransparency = 0.72 })
 	local shopBtns
-	shopBtns, S.paintShop = RvMod.shop(K, shopRoot, CFG.SpinPacks, textW)
+	shopBtns, S.turnShop = RvMod.shop(K, shopRoot, CFG.SpinPacks, textW)
 	local gCode = newGroup(gAll)
 	K.setBuilding(gCode)
 	local codeRoot = frame(root, { Name = "Codes", Size = UDim2.fromScale(1, 1), ZIndex = 10, Visible = false })
@@ -1483,8 +1483,8 @@ return function(K, Party, env)
 			return
 		end
 		S.shopOpen = false
-		fade(gShop, 0, time, QUAD, IN)
-		fade(S.view == "orb" and gOrb or gRes, 1, time * 2, QUAD, OUT)
+		S.turnShop(false, time)
+		fade(S.view == "orb" and gOrb or gRes, 1, 0.22, QUAD, OUT)
 	end
 	S.openShop = function()
 		if S.shopOpen or switching or S.phase ~= "idle" or S.autoRunning then
@@ -1492,9 +1492,8 @@ return function(K, Party, env)
 		end
 		S.shopOpen = true
 		paintTop()
-		S.paintShop()
-		fade(S.view == "orb" and gOrb or gRes, 0, 0.16, QUAD, IN)
-		fade(gShop, 1, 0.35, QUAD, OUT)
+		S.turnShop(true)
+		fade(S.view == "orb" and gOrb or gRes, 0, 0.18, QUAD, IN)
 		task.spawn(function()
 			while S.shopOpen do
 				if S.phase ~= "idle" or S.autoRunning or not S.open then

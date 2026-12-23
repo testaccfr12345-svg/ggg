@@ -598,3 +598,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: Get spins wheel shop built, spin guard tested, saved in Rustudio.
 - 2026-12-23 The Horizon: "25 spins +" corner is one big button now.
 - 2026-12-23 The Horizon: spins wheel: no ball glow, ball = SPIN ball spot and size, all circles like 25.
+- 2026-12-23 The Horizon: quick transition for the Get spins wheel.
