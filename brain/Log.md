@@ -664,3 +664,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: weather clock approved.
 - 2026-12-23 The Horizon: clock script sent alone.
 - 2026-12-23 The Horizon: weather icons are restricted, not public.
+- 2026-12-23 The Horizon: the live game is owned by a group.
