@@ -613,3 +613,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: 8 pins designs sent, my pick 2.
 - 2026-12-23 The Horizon: pins design B (big cards) preferred.
 - 2026-12-23 The Horizon: pins B2 sent (no button boxes, pin colour fade).
+- 2026-12-23 The Horizon: pins B2 goated, 5 / 10 moved next to the X.
