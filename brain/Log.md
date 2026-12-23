@@ -586,3 +586,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: new Get spins designs A and B rejected, current layout stays.
 - 2026-12-23 The Horizon: he wants more new Get spins designs, really different ones.
 - 2026-12-23 The Horizon: 3 new Get spins designs sent (wheel shop, side panel, tall cards).
+- 2026-12-23 The Horizon: Get spins wheel design liked, making it better.
+- 2026-12-23 The Horizon: Get spins wheel v2 sent.
