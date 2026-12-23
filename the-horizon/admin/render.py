@@ -18,11 +18,15 @@ local function dump(o) local u=function(v) return v and string.format("[%%g,%%g,
  local ro=o.ImageRectOffset
  return string.format('{"c":%%s,"n":%%s,"p":%%s,"s":%%s,"a":[%%g,%%g],"b":%%g,"bc":%%s,"t":%%s,"ts":%%g,"tc":%%s,"tt":%%g,"xa":%%s,"wr":%%s,"img":%%s,"ro":[%%g,%%g],"ic":%%s,"it":%%g,"r":%%s,"st":%%s,"g":%%s,"z":%%g,"ph":%%s,"k":[%%s]}',q(o.ClassName),q(o.Name),u(o.Position),u(o.Size),a and a.X or 0,a and a.Y or 0,o.BackgroundTransparency,col(o.BackgroundColor3),q(o.Text),o.TextSize or 0,col(o.TextColor3),o.TextTransparency,q(o.TextXAlignment and o.TextXAlignment.Name or ""),o.TextWrapped and "true" or "false",q(o.Image or ""),ro and ro.X or 0,ro and ro.Y or 0,col(o.ImageColor3),o.ImageTransparency,cor,st,gr,o.ZIndex or 1,q(o.PlaceholderText or ""),table.concat(kids,",")) end
 RUN(1) K.show(true) RUN(1)
-local function snap(n) RUN(1) print("@@"..n.."@@"..dump(UI.window)) end
-S.on.fly=true S.on.ghost=true S.on.freebuild=true for _,p in ipairs(S.paints) do p(true) end snap("1 Me")
-K.goto(2) RUN(1) snap("2 Items") K.goto(3) RUN(1) snap("3 Animals")
-S.weather="Storm" K.goto(4) snap("4 World") S.who=2 K.goto(5) snap("5 Players") UI.players.choose({id="all",name="Everyone",user="e"},UI.players.list.rows[1].f) snap("5b Everyone") S.who=2 K.goto(5) K.goto(7) RUN(1) UI.inventory.choose("bag",1) snap("6 Inventory") K.goto(6) snap("7 Servers")
-K.goto(5) RUN(1) K.message("Big message","Send to everyone",function() end) snap("8 Big message") S.closeCover() RUN(1) K.goto(2) K.choose(UI.items.card,"Who gets it?",function() end) snap("9 Who gets it") K.goto(3,function() S.animalFor={id=2,kind="send"} end) snap("10 Send animal") K.ask("Remove all animals","Every animal and zombie in this world goes away.","Remove",function() end) snap("11 Ask")
+local function snap(n,o) RUN(1) print("@@"..n.."@@"..dump(o or UI.window)) end
+local function pop(n) RUN(1) snap(n,S.cover) S.closeCover() RUN(1) end
+S.on.fly=true S.on.ghost=true S.on.freebuild=true for _,p in ipairs(S.paints) do p(true) end snap("Me")
+K.goto(2) snap("Items") K.goto(3) snap("Animals") S.weather="Storm" K.goto(4) snap("World") S.who=2 K.goto(5) snap("Players") K.goto(6) snap("Other servers")
+K.ask({title="Clear inventory",head=2,name="Nova",text="All items and armor are gone for good.",yes="Hold to clear",hold=true}) pop("p Clear")
+UI.animals.trash.Activated:Fire() pop("p Animals") K.ask({title="Join hidden",head=261,name="Shedletsky's world",text="Nobody there can see you.",yes="Join"}) pop("p Join")
+K.ask({title="Reset all",icon="rotate-ccw",name="Turn everything off",text="Your powers and everyone's go back to normal.",yes="Reset"}) pop("p Reset")
+K.message({title="Big message",who="Everyone in this server sees it",yes="Send"}) pop("p Message empty")
+K.message({title="Big message",who="Everyone in this server sees it",yes="Send"}) S.cover:FindFirstChild("Input",true).Text="Event starts in 10 minutes, everyone come to the beach!" pop("p Message")
 '''%tab
 open(S+'adm/dump.lua','w').write(src)
 r=subprocess.run([S+'luau/luau',S+'adm/dump.lua'],capture_output=True,text=True,timeout=55)

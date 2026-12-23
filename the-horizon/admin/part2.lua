@@ -64,17 +64,9 @@ for _, it in ipairs(CONFIG.Items) do
 	table.insert(Q.Items, { id = it.Id or it.Name, name = it.Name, image = image, kind = it.Tab or "All" })
 end
 Q.Animals = {}
-for kind, names in string.gmatch("@ANIMALS@", "(%a+):([^;]+);") do
-	for name in string.gmatch(names, "[^,]+") do
-		table.insert(Q.Animals, { name = name, kind = kind })
-	end
+for _, a in ipairs(CONFIG.Animals) do
+	table.insert(Q.Animals, { name = a.Name, kind = a.Tab or "All" })
 end
-table.sort(Q.Animals, function(a, b)
-	if (a.kind == "Zombies") ~= (b.kind == "Zombies") then
-		return b.kind == "Zombies"
-	end
-	return a.name < b.name
-end)
 Q.ItemById = {}
 for _, it in ipairs(Q.Items) do
 	Q.ItemById[it.id] = it
@@ -89,7 +81,7 @@ function K.itemPicture(parent, item, size, x, y, px)
 		return K.icon(parent, "package", size * 0.62, x, y, 0.35)
 	end
 	local img = K.new("ImageLabel", { Name = "Picture", BackgroundTransparency = 1, Image = item.image, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(size, size) }, parent)
-	local name = px and K.text(parent, px, item.name, x - size / 2 - 9, y - size / 2, size + 18, { Name = "Fallback", Size = UDim2.fromOffset(size + 18, size), TextXAlignment = MID, TextWrapped = true, Visible = item.image == "" })
+	local name = px and K.text(parent, px, item.name, x - size / 2 - 9, y - size / 2, size + 18, { Name = "Fallback", H = size, TextXAlignment = MID, TextWrapped = true, Visible = item.image == "" })
 	return img, name
 end
 
@@ -111,7 +103,7 @@ end
 function K.modelPicture(parent, name, size, x, y)
 	local source = UI.models and UI.models:FindFirstChild(name)
 	if not source then
-		return K.icon(parent, name == "Zombie" and "skull" or "paw-print", size * 0.62, x, y, 0.35)
+		return K.icon(parent, "paw-print", size * 0.62, x, y, 0.35)
 	end
 	local view = K.new("ViewportFrame", { Name = "Model", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(size, size), Ambient = Color3.fromRGB(170, 170, 170), LightColor = CONFIG.White, LightDirection = Vector3.new(-1, -1, -0.6) }, parent)
 	local copy = source:Clone()
@@ -195,17 +187,17 @@ function P.Items()
 		E.fill()
 	end)
 	E.list = K.list(f, W.X, W.Row, W.Grid, W.Low)
-	E.none = K.text(f, 24, "Nothing found", W.X, 310, W.Grid, { TextXAlignment = MID, TextTransparency = 0.5, Visible = false })
+	E.none = K.text(f, 24, "Nothing found", W.X, 310, W.Grid, { TextXAlignment = MID, T = 0.5, Visible = false })
 	local c = K.card(f, W.X + 588, W.Row, W.Card, W.Low)
 	E.card = c
 	E.picture = K.new("Frame", { Name = "Big", BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 8), Size = UDim2.fromOffset(W.Card, 80) }, c)
-	E.name = K.text(c, 27, "", 10, 87, W.Card - 20, { TextXAlignment = MID, TextTruncate = Enum.TextTruncate.AtEnd })
+	E.name = K.text(c, 27, "", 10, 87, W.Card - 20, { TextXAlignment = MID, Cut = true })
 	K.trash(c, 322, function()
 		local p = S.target and K.playerById(S.target)
-		K.ask(p and "Clear " .. p.name .. "'s inventory" or "Clear your inventory", "All items and armor are gone for good.", "Clear", function()
+		K.ask({ title = "Clear inventory", head = p and p.id or player.UserId, name = p and p.name or "You", text = "All items and armor are gone for good.", yes = "Hold to clear", hold = true, fn = function()
 			K.fire("ClearInventory", p and p.id or player.UserId)
 			K.note("Inventory cleared")
-		end)
+		end })
 	end)
 	local quick = {}
 	local function paintQuick()
@@ -232,7 +224,7 @@ function P.Items()
 	end)
 	E.head = K.head(who, player.UserId, 40, 12, 9)
 	K.corner(E.head, "round")
-	E.who = K.text(who, 24, "To you", 64, 0, W.Card - 140, { Size = UDim2.fromOffset(W.Card - 140, 58), TextTruncate = Enum.TextTruncate.AtEnd })
+	E.who = K.text(who, 24, "To you", 64, 0, W.Card - 140, { H = 58, Cut = true })
 	K.icon(who, "chevron-right", 24, W.Card - 56, 29, 0.4)
 	E.give, E.giveText = K.button(c, 86, 322, W.Card - 102, 60, "Take", { yellow = true, px = 30 }, function()
 		local it = E.pick
@@ -257,7 +249,7 @@ function P.Items()
 			S.target = nil
 		end
 		who.Visible = not S.loot
-		E.head.Image = "rbxthumb://type=AvatarHeadShot&id=" .. (p and p.id or player.UserId) .. "&w=150&h=150"
+		E.head.Image = K.face(p and p.id or player.UserId)
 		E.who.Text = p and "To " .. p.name or "To you"
 		E.giveText(S.loot and "Drop it" or p and "Give" or "Take")
 	end
@@ -298,7 +290,7 @@ function P.Items()
 				end)
 				b.Name = it.id
 				K.itemPicture(b, it, 62, 54, 40)
-				K.text(b, 20, it.name, 4, 74, 100, { TextXAlignment = MID, TextTransparency = 0.15, TextTruncate = Enum.TextTruncate.AtEnd })
+				K.text(b, 20, it.name, 4, 74, 100, { TextXAlignment = MID, T = 0.15, Cut = true })
 				E.list.add(b, y, 104)
 				if E.pick == it then
 					E.tile = b
@@ -335,17 +327,17 @@ function P.Animals()
 		E.fill()
 	end)
 	E.list = K.list(f, W.X, W.Row, W.Grid, 300)
-	E.none = K.text(f, 24, "Nothing found", W.X, 270, W.Grid, { TextXAlignment = MID, TextTransparency = 0.5, Visible = false })
-	for i, m in ipairs({ { "heart", "Friendly", "friendly" }, { "paw-print", "Army", "army" }, { "cloud-rain", "Raining", "raining" }, { "skull", "Zombie waves", "waves" } }) do
+	E.none = K.text(f, 24, "Nothing found", W.X, 270, W.Grid, { TextXAlignment = MID, T = 0.5, Visible = false })
+	for i, m in ipairs({ { "heart", "Friendly", "friendly" }, { "army", "Army", "army" }, { "animalrain", "Raining", "raining" }, { "skull", "Zombie waves", "waves" } }) do
 		K.squareToggle(f, W.X + (i - 1) * 145, 456, 137, 86, m[1], m[2], m[3])
 	end
 	local c = K.card(f, W.X + 588, W.Row, W.Card, W.Low)
 	E.picture = K.new("Frame", { Name = "Big", BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 6), Size = UDim2.fromOffset(W.Card, 84) }, c)
 	E.trash = K.trash(c, 322, function()
-		K.ask("Remove all animals", "Every animal and zombie in this world goes away.", "Remove", function()
+		K.ask({ title = "Remove all animals", icon = "paw-print", name = "Every animal", text = "Zombies too. The whole world is empty after.", yes = "Hold to remove", hold = true, fn = function()
 			K.fire("RemoveAnimals")
 			K.note("All animals are gone")
-		end)
+		end })
 	end)
 	E.name = K.text(c, 27, "", 10, 87, W.Card - 20, { TextXAlignment = MID })
 	local seg = K.frame(c, 16, 130, W.Card - 32, 54, 0.55, CONFIG.Black)
@@ -384,7 +376,7 @@ function P.Animals()
 	local hw = (W.Card - 42) / 2
 	E.be = K.button(E.normal, 16, 256, hw, 58, "Be it", { icon = "user" }, function()
 		K.fire("BeAnimal", player.UserId, E.pick.name, S.size)
-		K.note("You are now a " .. string.lower(E.pick.name))
+		K.note("You are now " .. E.pick.name)
 	end)
 	E.ride = K.button(E.normal, 26 + hw, 256, hw, 58, "Ride it", { icon = "arrow-up" }, function()
 		K.fire("RideAnimal", E.pick.name, S.size)
@@ -393,7 +385,7 @@ function P.Animals()
 	E.who = K.new("Frame", { Name = "Who", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false }, c)
 	E.whoHead = K.head(E.who, player.UserId, 76, W.Card / 2 - 38, 194)
 	K.corner(E.whoHead, "round")
-	E.whoText = K.text(E.who, 24, "", 10, 278, W.Card - 20, { TextXAlignment = MID, TextTransparency = 0.2 })
+	E.whoText = K.text(E.who, 24, "", 10, 278, W.Card - 20, { TextXAlignment = MID, T = 0.2 })
 	local _, setGo = K.button(c, 86, 322, W.Card - 102, 60, "Spawn", { yellow = true, px = 27 }, function()
 		local a = E.pick
 		local m = S.animalFor
@@ -401,7 +393,7 @@ function P.Animals()
 			local p = K.playerById(m.id)
 			if p then
 				K.fire(m.kind == "send" and "SendAnimal" or "BeAnimal", p.id, a.name, S.size)
-				K.note(m.kind == "send" and "The " .. string.lower(a.name) .. " hunts " .. p.name or p.name .. " is now a " .. string.lower(a.name))
+				K.note(m.kind == "send" and a.name .. " hunts " .. p.name or p.name .. " is now " .. a.name)
 			end
 			K.goto(5)
 			return
@@ -415,7 +407,7 @@ function P.Animals()
 		E.normal.Visible = m == nil
 		E.who.Visible = m ~= nil
 		if m and p then
-			E.whoHead.Image = "rbxthumb://type=AvatarHeadShot&id=" .. p.id .. "&w=150&h=150"
+			E.whoHead.Image = K.face(p.id)
 			E.whoText.Text = m.kind == "send" and "It hunts " .. p.name or p.name .. " turns into it"
 		end
 		setGo(m and (m.kind == "send" and "Send it" or "Turn into it") or "Spawn " .. S.spawn)
@@ -443,7 +435,7 @@ function P.Animals()
 		local kind = Q.AnimalChips[S.chip.animals]
 		local n = 0
 		for _, a in ipairs(Q.Animals) do
-			if (S.chip.animals == 1 or a.kind == kind) and (S.search[2] == "" or string.find(string.lower(a.name), S.search[2], 1, true)) then
+			if (S.chip.animals == 1 or a.kind == "All" or a.kind == kind) and (S.search[2] == "" or string.find(string.lower(a.name), S.search[2], 1, true)) then
 				local x, y = (n % 5) * 116, math.floor(n / 5) * 112
 				local b
 				b = K.press(E.list.sc, x, y, 108, 104, 0.945, function()
@@ -451,7 +443,7 @@ function P.Animals()
 				end)
 				b.Name = a.name
 				K.modelPicture(b, a.name, 66, 54, 41)
-				K.text(b, 21, a.name, 0, 72, 108, { TextXAlignment = MID, TextTransparency = 0.15 })
+				K.text(b, 21, a.name, 0, 72, 108, { TextXAlignment = MID, T = 0.15 })
 				E.list.add(b, y, 104)
 				if E.pick == a then
 					E.tile = b
@@ -465,7 +457,9 @@ function P.Animals()
 		S.building = was
 	end
 	E.fill()
-	E.choose(Q.Animals[1], E.list.rows[1].f)
+	if Q.Animals[1] then
+		E.choose(Q.Animals[1], E.list.rows[1].f)
+	end
 	E.show = E.paint
 	return f, E
 end
@@ -494,7 +488,7 @@ function P.World()
 	local E = { f = f }
 	local c = K.card(f, W.X, W.Top, W.Width, 120)
 	local label = K.text(c, 48, "", 24, 6, 210)
-	local part = K.text(c, 23, "", 26, 70, 180, { TextTransparency = 0.4 })
+	local part = K.text(c, 23, "", 26, 70, 180, { T = 0.4 })
 	local tw = W.Width - 262
 	for _, m in ipairs({ { "sunrise", 1 / 24 }, { "sun", 7 / 24 }, { "moon", 19 / 24 } }) do
 		K.icon(c, m[1], 26, 236 + tw * m[2], 34, 0.35)
@@ -533,8 +527,8 @@ function P.World()
 	end
 	local s = K.card(f, W.X, 312, W.Width, 90)
 	K.addSlider(s, 26, 16, W.Width / 2 - 60, "gauge", "World speed", "world", Q.World, 4)
-	K.text(s, 22, "Slows down or speeds up\neverything except you", W.Width / 2 + 20, 14, 400, { Size = UDim2.fromOffset(400, 60), TextTransparency = 0.4 })
-	K.text(f, 25, "Chaos", W.X, 412, 300, { TextTransparency = 0.4 })
+	K.text(s, 22, "Slows down or speeds up\neverything except you", W.Width / 2 + 20, 14, 400, { H = 60, T = 0.4 })
+	K.text(f, 25, "Chaos", W.X, 412, 300, { T = 0.4 })
 	K.square(f, W.X, 458, w4, 84, "zap", "Lightning", function()
 		K.fire("Lightning", K.look())
 		K.show(false)
@@ -543,7 +537,7 @@ function P.World()
 		K.fire("Earthquake")
 		K.show(false)
 	end)
-	K.square(f, W.X + 2 * (w4 + 12), 458, w4, 84, "package", "Loot drop", function()
+	K.square(f, W.X + 2 * (w4 + 12), 458, w4, 84, "loot", "Loot drop", function()
 		K.goto(2, function()
 			S.from = 4
 			S.loot = true

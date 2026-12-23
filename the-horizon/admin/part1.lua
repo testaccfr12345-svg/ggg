@@ -12,6 +12,9 @@ local CONFIG = {
 	Items = {
 		{ Name = "SON", Id = "son", Image = "", Tab = "All" },
 	},
+	Animals = {
+		{ Name = "SON", Tab = "All" },
+	},
 	ShowTest = @TEST@,
 	Admins = {},
 	OpenKey = Enum.KeyCode.F4,
@@ -29,6 +32,7 @@ local CONFIG = {
 	PanelTransparency = 0.3,
 	DimTransparency = 0.16,
 	BlurSize = 12,
+	HoldTime = 1,
 	Sheet = "@SHEET@",
 	IconNames = "@ICONS@",
 	MaxItem = 9999,
@@ -45,6 +49,7 @@ local Q = {}
 local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 local MID = Enum.TextXAlignment.Center
 local RIGHT = Enum.TextXAlignment.Right
+local QUINT, QUAD, TYPE = Enum.EasingStyle.Quint, Enum.EasingStyle.Quad, Enum.UserInputType
 local OUT = TweenInfo.new(0.14, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
 
 do
@@ -82,7 +87,15 @@ function K.text(parent, px, text, x, y, w, props)
 		Size = UDim2.fromOffset(w or 300, h),
 	}, parent)
 	for k, v in pairs(props or {}) do
-		t[k] = v
+		if k == "H" then
+			t.Size = UDim2.fromOffset(w, v)
+		elseif k == "Cut" then
+			t.TextTruncate = Enum.TextTruncate.AtEnd
+		elseif k == "T" then
+			t.TextTransparency = v
+		else
+			t[k] = v
+		end
 	end
 	return t
 end
@@ -126,7 +139,7 @@ function K.tap(b, fn)
 	end
 	b.Activated:Connect(fire)
 	b.InputBegan:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.Touch then
+		if input.UserInputType == TYPE.Touch then
 			down = { input = input, at = os.clock(), pos = Vector2.new(input.Position.X, input.Position.Y) }
 		end
 	end)
@@ -217,8 +230,8 @@ function K.toggle(parent, x, y, w, h, icon, name, key, get, set)
 	end)
 	b.Name = key
 	ic = K.icon(b, icon, 29, 31, h / 2, 0.4)
-	label = K.text(b, 25, name, 57, 0, w - 105, { Size = UDim2.fromOffset(w - 105, h) })
-	state = K.text(b, 22, "Off", w - 66, 0, 50, { Size = UDim2.fromOffset(50, h), TextXAlignment = RIGHT })
+	label = K.text(b, 25, name, 57, 0, w - 105, { H = h })
+	state = K.text(b, 22, "Off", w - 66, 0, 50, { H = h, TextXAlignment = RIGHT })
 	paint(true)
 	return b, paint
 end
@@ -277,7 +290,7 @@ end
 function K.drag(parent, x, y, w, h, fn)
 	local hit = K.new("TextButton", { Name = "Drag", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), ZIndex = 4 }, parent)
 	hit.InputBegan:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+		if input.UserInputType == TYPE.Touch or input.UserInputType == TYPE.MouseButton1 then
 			S.drag = { input = input, fn = fn, x = input.Position.X }
 			fn(input.Position.X, false)
 		end
@@ -287,7 +300,7 @@ end
 
 UserInputService.InputChanged:Connect(function(input)
 	local d = S.drag
-	if d and (input == d.input or input.UserInputType == Enum.UserInputType.MouseMovement and d.input.UserInputType == Enum.UserInputType.MouseButton1) then
+	if d and (input == d.input or input.UserInputType == TYPE.MouseMovement and d.input.UserInputType == TYPE.MouseButton1) then
 		d.x = input.Position.X
 		d.fn(d.x, false)
 	end
@@ -376,11 +389,29 @@ function K.list(parent, x, y, w, h, band)
 	return list
 end
 
+function K.face(id)
+	return "rbxthumb://type=AvatarHeadShot&id=" .. id .. "&w=150&h=150"
+end
+
+function K.input(parent, px, props)
+	K.new("UIStroke", { Color = CONFIG.Text, Transparency = 0.84, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, parent)
+	local box = K.new("TextBox", { Name = "Input", Text = "", ClearTextOnFocus = false, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Font = CONFIG.Font, TextSize = math.floor(px * CONFIG.FontScale + 0.5), TextColor3 = CONFIG.Text, PlaceholderColor3 = Color3.fromRGB(130, 127, 119), ClipsDescendants = true })
+	for k, v in pairs(props) do
+		box[k] = v
+	end
+	box.Parent = parent
+	return box
+end
+
+function K.enter(o)
+	K.slide(o, UDim2.new(), -12, 0, 0.3, QUINT)
+	K.fade(o, true, 0.3, nil, QUINT)
+end
+
 function K.search(parent, x, y, w, hint, fn)
 	local box = K.frame(parent, x, y, w, 54, 0.66, CONFIG.Black)
-	K.new("UIStroke", { Color = CONFIG.Text, Transparency = 0.84, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, box)
 	K.icon(box, "search", 25, 29, 27, 0.3)
-	local input = K.new("TextBox", { Name = "Input", Text = "", PlaceholderText = hint, ClearTextOnFocus = false, Position = UDim2.fromOffset(54, 0), Size = UDim2.new(1, -66, 1, 0), BackgroundTransparency = 1, Font = CONFIG.Font, TextSize = math.floor(25 * CONFIG.FontScale + 0.5), TextColor3 = CONFIG.Text, PlaceholderColor3 = Color3.fromRGB(130, 127, 119), TextXAlignment = Enum.TextXAlignment.Left, ClipsDescendants = true }, box)
+	local input = K.input(box, 25, { PlaceholderText = hint, Position = UDim2.fromOffset(54, 0), Size = UDim2.new(1, -66, 1, 0), TextXAlignment = Enum.TextXAlignment.Left })
 	input:GetPropertyChangedSignal("Text"):Connect(function()
 		fn(string.lower(input.Text))
 	end)
@@ -407,7 +438,7 @@ function K.chips(parent, x, y, names, get, set)
 				K.tween(o.t, { TextTransparency = j == i and 0 or 0.28 })
 			end
 		end)
-		local t = K.text(b, 24, name, 0, 0, w, { Size = UDim2.fromScale(1, 1), TextXAlignment = MID, TextTransparency = i == get() and 0 or 0.28 })
+		local t = K.text(b, 24, name, 0, 0, w, { Size = UDim2.fromScale(1, 1), TextXAlignment = MID, T = i == get() and 0 or 0.28 })
 		K.select(b, i == get(), true)
 		buttons[i] = { b = b, t = t }
 		px += w + 8
@@ -415,7 +446,7 @@ function K.chips(parent, x, y, names, get, set)
 end
 
 function K.head(parent, userId, size, x, y)
-	return K.new("ImageLabel", { Name = "Head", Image = "rbxthumb://type=AvatarHeadShot&id=" .. userId .. "&w=150&h=150", BackgroundColor3 = Color3.fromRGB(56, 66, 62), BorderSizePixel = 0, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(size, size) }, parent)
+	return K.new("ImageLabel", { Name = "Head", Image = K.face(userId), BackgroundColor3 = Color3.fromRGB(56, 66, 62), BorderSizePixel = 0, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(size, size) }, parent)
 end
 
 function K.stepper(parent, x, y, w, get, set, low, high)
@@ -432,8 +463,7 @@ function K.stepper(parent, x, y, w, get, set, low, high)
 		put(get() + 1)
 	end)
 	local box = K.frame(parent, x + 68, y, w - 136, 56, 0.66, CONFIG.Black)
-	K.new("UIStroke", { Color = CONFIG.Text, Transparency = 0.84, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, box)
-	input = K.new("TextBox", { Name = "Amount", Text = tostring(get()), ClearTextOnFocus = true, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Font = CONFIG.Font, TextSize = math.floor(30 * CONFIG.FontScale + 0.5), TextColor3 = CONFIG.Text, TextXAlignment = MID }, box)
+	input = K.input(box, 30, { Name = "Amount", Text = tostring(get()), ClearTextOnFocus = true, TextXAlignment = MID })
 	input.FocusLost:Connect(function()
 		put(tonumber((string.gsub(input.Text, "%D", ""))) or get())
 	end)
@@ -478,7 +508,12 @@ function K.settle(root)
 	end
 end
 
-function K.fade(root, show, time, after)
+function K.slide(o, base, from, to, time, style)
+	o.Position = base + UDim2.fromOffset(0, from)
+	TweenService:Create(o, TweenInfo.new(time, style, to == 0 and Enum.EasingDirection.Out or Enum.EasingDirection.In), { Position = base + UDim2.fromOffset(0, to) }):Play()
+end
+
+function K.fade(root, show, time, after, style)
 	for r in pairs(S.fx) do
 		if r == root or r:IsDescendantOf(root) or root:IsDescendantOf(r) then
 			K.settle(r)
@@ -490,7 +525,7 @@ function K.fade(root, show, time, after)
 	local list = K.collect(root)
 	local fx = { list = list, tweens = {} }
 	S.fx[root] = fx
-	local info = TweenInfo.new(time, Enum.EasingStyle.Sine, show and Enum.EasingDirection.Out or Enum.EasingDirection.In)
+	local info = TweenInfo.new(time, style or QUAD, show and Enum.EasingDirection.Out or Enum.EasingDirection.In)
 	for _, e in ipairs(list) do
 		if e.v < 1 then
 			if show then

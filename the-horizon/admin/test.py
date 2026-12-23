@@ -22,6 +22,7 @@ function methods:IsA(c) if c=="GuiObject" then return not nong[self.ClassName] e
 local gd=instMT.__index
 local defaults={BackgroundTransparency=0,TextTransparency=0,ImageTransparency=0,Transparency=0,Visible=true,CanvasPosition=vec(0,0),Text=""}
 instMT.__index=function(self,k) local v=gd(self,k) if v==nil and defaults[k]~=nil then return defaults[k] end return v end
+for _,k in ipairs({'x'}) do end
 RaycastParams={new=function() return {} end}
 NumberSequence={new=function(a) return a end} NumberSequenceKeypoint={new=function(a,b) assert(b>=-1e-6 and b<=1.000001,"key "..tostring(b)) return {a,b} end}
 ColorSequence={new=function(a) return a end} ColorSequenceKeypoint={new=function(a,b) return {a,b} end}
