@@ -670,3 +670,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: admin panel feature list proposed; release in 1-2 days.
 - 2026-12-23 The Horizon: admin panel gets ghost mode + both teleports; he said wait.
 - 2026-12-23 The Horizon: admin panel = probably the Creative menu; list found, 3 features added.
+- 2026-12-23 The Horizon: admin panel = Creative menu, list accepted ("alr"); 6 extra ideas proposed, waiting for his picks.
