@@ -1504,7 +1504,7 @@ return function(K, Party, env)
 			end
 		end)
 	end
-	onClick(plus, S.openShop)
+	onClick(new("TextButton", { Parent = root, Name = "MoreSpinsArea", Text = "", AutoButtonColor = false, AnchorPoint = V2(1, 0), Position = UDim2.new(1, 0, 0, -24), Size = UDim2.fromOffset(260, 84), BackgroundTransparency = 1, ZIndex = 5 }), S.openShop)
 	onClick(shopRoot.BackButton, function()
 		S.closeShop(0.16)
 	end)

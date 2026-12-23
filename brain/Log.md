@@ -596,3 +596,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: "Buy spins" or "Get spins" for the title, waiting; wheel shop written, not checked yet.
 - 2026-12-23 The Horizon: "Get spins" stays; spins shop closes itself if a spin happens.
 - 2026-12-23 The Horizon: Get spins wheel shop built, spin guard tested, saved in Rustudio.
+- 2026-12-23 The Horizon: "25 spins +" corner is one big button now.
