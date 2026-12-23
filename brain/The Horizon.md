@@ -371,3 +371,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-23: organize PICKED: 1 = pill like the crafting tabs next to 13 / 24, NOT yellow (dark like an unpicked tab).
 - 2026-12-23: organize pill ("do it lets see") BUILT + saved in HorizonInventoryTest.rbxl: copy of the unpicked crafting tab (40 high, white 0.93, text 30), left of the count, tap area 78 high. Script `inv_organize/HorizonInventoryUI.lua` = `txt/HorizonInventoryUI.txt`.
 - 2026-12-23: organize pill good, moved a little down (5 units).
+- 2026-12-23: organize pill dropped again: he wants ONLY THE ICON (no pill, no circle), in a good position.
+- 2026-12-23: organize = icon alone BUILT + saved (3 lines 22 wide, no background, left of 13 / 24, same line, tap area 80x78, dims while pressed). Install tool bug fixed (gm_inst.py replaced the words "return name" inside scripts: only the Rustudio copy of the inventory was hit, holding a stack gave an error there; sent files were fine).

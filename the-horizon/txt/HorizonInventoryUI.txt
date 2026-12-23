@@ -567,27 +567,32 @@ local invInfo = text(invPanel, {
 })
 
 do
-	local right = 20 + math.ceil(textWidth(CONFIG.BackpackSlots .. " / " .. CONFIG.BackpackSlots, 32 / CONFIG.FontScale)) + 14
-	local mid = usedLabel.Position.Y.Offset + usedLabel.Size.Y.Offset / 2 + 5
-	local size = 30 / CONFIG.FontScale
-	local width = math.ceil(textWidth("Organize", size)) + 30
-	local pill = textButton(invPanel, {
+	local right = 20 + math.ceil(textWidth(CONFIG.BackpackSlots .. " / " .. CONFIG.BackpackSlots, 32 / CONFIG.FontScale)) + 16
+	local mid = usedLabel.Position.Y.Offset + usedLabel.Size.Y.Offset / 2 + 1
+	local icon = new("Frame", {
 		Name = "Organize",
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, -right, 0, mid),
-		Size = UDim2.fromOffset(width, 40),
-		BackgroundColor3 = Color3.new(1, 1, 1),
-		BackgroundTransparency = 0.93,
-		Text = "Organize",
-		TextSize = size,
-	})
-	corner(pill, 20)
-	K.organizeFace = pill
-	K.organizeButton = textButton(pill, {
+		Size = UDim2.fromOffset(22, 17),
+		BackgroundTransparency = 1,
+	}, invPanel)
+	K.organizeLines = {}
+	for i, width in ipairs({ 22, 15, 9 }) do
+		local line = new("Frame", {
+			Position = UDim2.fromOffset(0, (i - 1) * 7),
+			Size = UDim2.fromOffset(width, 3),
+			BackgroundColor3 = CONFIG.Text,
+			BackgroundTransparency = 0.15,
+			BorderSizePixel = 0,
+		}, icon)
+		corner(line, 2)
+		K.organizeLines[i] = line
+	end
+	K.organizeButton = textButton(icon, {
 		Name = "Hit",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.new(1, 20, 0, 78),
+		Size = UDim2.fromOffset(80, 78),
 		BackgroundTransparency = 1,
 		ZIndex = 5,
 	})
@@ -3054,13 +3059,18 @@ end)
 connect(K.organizeButton.Activated, function()
 	K.organize()
 end)
+K.organizeLook = function(time, transparency)
+	for _, line in ipairs(K.organizeLines) do
+		tween(line, time, { BackgroundTransparency = transparency }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+	end
+end
 connect(K.organizeButton.InputBegan, function(input)
 	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-		tween(K.organizeFace, 0.08, { BackgroundTransparency = 0.84 }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+		K.organizeLook(0.08, 0.55)
 	end
 end)
 connect(K.organizeButton.InputEnded, function()
-	tween(K.organizeFace, 0.15, { BackgroundTransparency = 0.93 }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+	K.organizeLook(0.15, 0.15)
 end)
 connect(closeButton.Activated, function()
 	setOpen(false)
