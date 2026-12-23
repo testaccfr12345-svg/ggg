@@ -685,3 +685,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: admin panel is in Rustudio, he tests it.
 - 2026-12-23 The Horizon: admin panel must be smaller and stay under the Roblox buttons.
 - 2026-12-23 The Horizon: smaller admin panel installed and saved, waiting for his ok.
+- 2026-12-23 The Horizon: admin panel v3 asked: This server / Other servers, Back button, new item tabs, only 1 item SON, menu in the middle.
