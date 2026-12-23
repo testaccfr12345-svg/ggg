@@ -666,3 +666,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: weather icons are restricted, not public.
 - 2026-12-23 The Horizon: the live game is owned by a group.
 - 2026-12-23 The Horizon: he makes the weather icons public himself; never mention the group.
+- 2026-12-23 The Horizon: start the admin panel.
+- 2026-12-23 The Horizon: admin panel feature list proposed; release in 1-2 days.
