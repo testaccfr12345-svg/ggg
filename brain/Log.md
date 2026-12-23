@@ -552,3 +552,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: level UI round 3 sent with real game references (A 7 Days, B Fallout 76, C Palworld).
 - 2026-12-23 The Horizon: level UI A and C approved ("very good"), now both together at real size and building the script.
 - 2026-12-23 The Horizon: recommended level UI A, waiting for his yes.
+- 2026-12-23 The Horizon: level UI A picked, building it.
