@@ -647,3 +647,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: pins save built, update zip + prompt sent.
 - 2026-12-23 The Horizon: update zip good, clear Rustudio.
 - 2026-12-23 The Horizon: test place cleared, backup on the phone.
+- 2026-12-23 The Horizon: inventory organize button wanted.
+- 2026-12-23 The Horizon: inventory organize button built, in Rustudio.
