@@ -592,3 +592,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: Get spins wheel v3 sent.
 - 2026-12-23 The Horizon: spins wheel v3 good, black price box in the ball must go.
 - 2026-12-23 The Horizon: spins wheel v4 A/B sent (no black box).
+- 2026-12-23 The Horizon: spins wheel A picked, 10 without the white effect.
+- 2026-12-23 The Horizon: "Buy spins" or "Get spins" for the title, waiting; wheel shop written, not checked yet.
