@@ -680,3 +680,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: Creative / admin list closed (+ player inventory view and edit, bring all, fly / no damage / speed for players); new team-only Servers page (see + join any server hidden); go for the UI design.
 - 2026-12-23 The Horizon: Creative menu design v1 sent (7 pages + 2 other layouts), waiting for approval.
 - 2026-12-23 The Horizon: admin panel (creators only) and Creative (gamepass) are two separate menus; split proposed.
+- 2026-12-23 The Horizon: admin panel first, Creative after.
+- 2026-12-23 The Horizon: admin panel script written and tested offline; waiting for icon approval + Rustudio.

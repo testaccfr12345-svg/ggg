@@ -28,7 +28,7 @@ const chips=(x,y,L,s)=>{let X=x,o='';L.forEach((n,i)=>{const w=n.length*11.2+42;
 const slot=(x,y,s,i,n,sel,cap)=>box(x,y,s,s,`${i}${n?`<div class="t" style="right:8px;bottom:4px;font-size:20px;line-height:22px">${n}</div>`:''}${cap?`<div class="t" style="left:0;width:${s}px;text-align:center;bottom:7px;font-size:20px;line-height:22px;opacity:.85">${cap}</div>`:''}`,'f'+(sel?' on':''),cap?'padding-bottom:22px':'');
 const TABS=[['user','Me'],['backpack','Items'],['paw-print','Animals'],['cloud-sun','World'],['users','Players'],['server','Servers']];
 const W=1190,H=620,X0=184,Y0=50,CX=222,CW=944;
-const shell=(sel,body,team)=>`<div class="v"><div class="s"><div class="a" style="inset:0;background:url(${BL}) center/cover"></div><div class="a" style="inset:0;background:rgba(6,9,8,.4)"></div><div class="w" style="left:${X0}px;top:${Y0}px;width:${W}px;height:${H}px">${t(26,18,40,'Creative')}
+const shell=(sel,body,team)=>`<div class="v"><div class="s"><div class="a" style="inset:0;background:url(${BL}) center/cover"></div><div class="a" style="inset:0;background:rgba(6,9,8,.4)"></div><div class="w" style="left:${X0}px;top:${Y0}px;width:${W}px;height:${H}px">${t(26,18,40,'Admin')}
 ${TABS.map((q,i)=>box(20,88+i*74,182,66,`${li(q[0],29,i==sel?1:.8,i==sel?D:C)}<span style="font-size:27px;line-height:1">${q[1]}</span>`,'f'+(i==sel?' y':''),`justify-content:flex-start;padding-left:18px;gap:14px;${i==sel?'':'background:rgba(255,255,255,.04)'}`)).join('')}
 ${btn(20,546,182,54,'Reset all',{i:'rotate-ccw',is:23,fs:23})}
 <div class="a f" style="left:${W-70}px;top:22px;width:50px;height:50px;border-radius:25px;background:rgba(255,255,255,.085)">${li('x',26)}</div>${body}</div></div></div>`;
