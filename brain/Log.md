@@ -687,3 +687,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: smaller admin panel installed and saved, waiting for his ok.
 - 2026-12-23 The Horizon: admin panel v3 asked: This server / Other servers, Back button, new item tabs, only 1 item SON, menu in the middle.
 - 2026-12-23 The Horizon: admin panel v3 is on the phone, waiting for his feedback.
+- 2026-12-23 The Horizon: admin panel round 3: good confirmations + announcement, lobby slide-up animation, all icons redrawn, animals = 1 SON.
