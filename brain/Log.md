@@ -620,3 +620,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: new pins windows approved, building.
 - 2026-12-23 The Horizon: new pins windows built, in Rustudio.
 - 2026-12-23 The Horizon: pins name / studs overlap fixed.
+- 2026-12-23 The Horizon: pins windows 18 % smaller, X at the forge spot.
+- 2026-12-23 The Horizon: smaller pins windows saved, tap areas kept big.

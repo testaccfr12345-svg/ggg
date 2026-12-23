@@ -11,6 +11,7 @@ local playerGui = player:WaitForChild("PlayerGui")
 local CONFIG = {
 	ShowTest = false,
 	MaxPins = 10,
+	MenuScale = 0.82,
 	NameMax = 20,
 	Range = 300,
 	FontScale = 1.354,
@@ -145,7 +146,7 @@ function K.fit()
 	local k = math.min(s.Y / 414, s.X / 480)
 	UI.fit.Scale = k
 	UI.barFit.Scale = k
-	UI.menuFit.Scale = k * 414 / 720
+	UI.menuFit.Scale = k * 414 / 720 * CONFIG.MenuScale
 end
 UI.gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(K.fit)
 K.fit()
@@ -356,9 +357,8 @@ end
 local WIN = CONFIG.Window
 UI.list = K.panel("PinsWindow", 860, 520)
 K.text(UI.list, 40, { Name = "Title", Text = "Pins", Position = UDim2.fromOffset(26, 16), Size = UDim2.fromOffset(300, 54) })
-UI.listClose = K.iconButton(UI.list, CONFIG.Icons.Close, 46, 24)
-UI.listClose.AnchorPoint = Vector2.new(1, 0)
-UI.listClose.Position = UDim2.new(1, -24, 0, 20)
+UI.listClose = K.iconButton(UI.list, CONFIG.Icons.Close, 41, 22)
+UI.listClose.Position = UDim2.new(1, -54, 0, 12)
 UI.grid = K.new("ScrollingFrame", { Name = "Grid", Position = UDim2.fromOffset(WIN.Pad, WIN.Top), Size = UDim2.fromOffset(WIN.Cols * WIN.Tile.X + (WIN.Cols - 1) * WIN.Gap, 2 * WIN.Tile.Y + WIN.Gap), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 0, ScrollingDirection = Enum.ScrollingDirection.Y, CanvasSize = UDim2.new(), ElasticBehavior = Enum.ElasticBehavior.Never }, UI.list)
 UI.tiles = {}
 
@@ -493,14 +493,14 @@ function K.buildTiles()
 			parts = { f, drop, eye, edit, name, dist }
 			p.look = { drop = drop, name = name, dist = dist }
 			K.paintPin(p, 0)
-			K.tap(f, Vector2.new(0, 0), Vector2.new(88, 88), function()
+			K.tap(f, Vector2.new(0, 0), Vector2.new(96, 96), function()
 				p.visible = not p.visible
 				PinHooks.SetVisible(p.id, p.visible)
 				K.swapIcon(eye, p.visible and CONFIG.Icons.Eye or CONFIG.Icons.EyeOff, p.visible and 0.2 or 0.55)
 				K.paintPin(p, 0.2)
 				K.updateBar(true)
 			end)
-			K.tap(f, Vector2.new(T.X - 88, 0), Vector2.new(88, 88), function()
+			K.tap(f, Vector2.new(T.X - 96, 0), Vector2.new(96, 96), function()
 				K.openEdit(p)
 			end)
 			p.distLabel = dist
@@ -893,7 +893,7 @@ function K.delete()
 end
 
 UI.pinsButton.Activated:Connect(K.togglePins)
-UI.listClose.Activated:Connect(function()
+K.tap(UI.listClose, Vector2.new(-27, -27), Vector2.new(95, 95), function()
 	K.show(nil)
 end)
 UI.cancel.Activated:Connect(function()
