@@ -317,3 +317,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-23: transition "good". "25 spins +" must NOT get dim when the Get spins shop is open, and sits very slightly lower (5 units: y -8 -> -3).
 - 2026-12-23: EVERY purchase shows "Purchase was successful" (green check): all genetics things, all passes and items on the Shop page. Gifts keep "<item> sent to <name>", donations keep their own thank you.
 - 2026-12-23: when the spin number goes up, it COUNTS up fast (not instant).
+- 2026-12-23: wants a PROMPT for another Claude with ONLY the new / changed parts of the lobby UI (gift UI alone, things alone, updates alone), never the full scripts. Made in `the-horizon/gift/prompt/`.
