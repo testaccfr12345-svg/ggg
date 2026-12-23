@@ -564,3 +564,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: Creative picture paused, more features proposed.
 - 2026-12-23 The Horizon: Creative list complete (clear inventory, be an animal, weather, one hit kill, noclip added), waiting for go on the picture.
 - 2026-12-23 The Horizon: Creative parked, making a gift UI for the shop (friends + username).
+- 2026-12-23 The Horizon: gift UI, one screen with his Creative icon.
+- 2026-12-23 The Horizon: gift UI picture sent, waiting for approval.
