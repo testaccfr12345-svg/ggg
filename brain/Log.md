@@ -662,3 +662,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: weather in the clock built, Rustudio token expired.
 - 2026-12-23 The Horizon: weather clock in Rustudio, waiting for his look.
 - 2026-12-23 The Horizon: weather clock approved.
+- 2026-12-23 The Horizon: clock script sent alone.
