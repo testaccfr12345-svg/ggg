@@ -560,3 +560,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: Creative menu wanted, feature list proposed, waiting for picks.
 - 2026-12-23 The Horizon: Creative features confirmed (9999 items, any animal, any time, fly, god, speed, build all), extras proposed.
 - 2026-12-23 The Horizon: Creative extras picked: friendly animals, clean up, hide UI; more ideas proposed.
+- 2026-12-23 The Horizon: Creative feature list final (animal size, all genetics, jump, time speed except you), making the picture.
