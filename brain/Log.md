@@ -584,3 +584,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: spins panel = same dark see-through as gift, no campfire in it.
 - 2026-12-23 The Horizon: spins panel dark see-through + soft ball glow, saved in Rustudio.
 - 2026-12-23 The Horizon: new Get spins designs A and B rejected, current layout stays.
+- 2026-12-23 The Horizon: he wants more new Get spins designs, really different ones.
+- 2026-12-23 The Horizon: 3 new Get spins designs sent (wheel shop, side panel, tall cards).
