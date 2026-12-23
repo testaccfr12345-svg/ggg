@@ -1053,34 +1053,6 @@ do
 				fire.turn(false, time)
 			end
 		end,
-		glass = function(parent, radius)
-			local group = Instance.new("CanvasGroup")
-			group.Name = "Glass"
-			group.Size = UDim2.fromScale(1, 1)
-			group.BackgroundTransparency = 1
-			group.BorderSizePixel = 0
-			group.GroupTransparency = 1
-			group.Visible = false
-			group.ZIndex = 0
-			round(group, radius)
-			for i, look in ipairs({ { C.dim, 0.58 }, { C.panel, PANEL_T } }) do
-				local cover = Instance.new("Frame")
-				cover.Name = "Cover" .. i
-				cover.Size = UDim2.fromScale(1, 1)
-				cover.BackgroundColor3 = look[1]
-				cover.BackgroundTransparency = look[2]
-				cover.BorderSizePixel = 0
-				cover.ZIndex = 10 + i
-				cover.Parent = group
-			end
-			group.Parent = parent
-			local turn = turner(group)
-			return function(on, time, style)
-				if not on or fillInto(group) then
-					turn(on, time, style)
-				end
-			end
-		end,
 		warm = function()
 			if fire.warm then
 				return

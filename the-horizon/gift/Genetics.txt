@@ -528,9 +528,15 @@ return function(K, Party, env)
 	local shopRoot = frame(root, { Name = "Shop", Size = UDim2.fromScale(1, 1), ZIndex = 10, Visible = false })
 	gShop.root = shopRoot
 	local shopDim = new("TextButton", { Parent = shopRoot, Name = "Dim", Text = "", AutoButtonColor = false, Position = UDim2.fromOffset(-200, -200), Size = UDim2.new(1, 400, 1, 400), BackgroundColor3 = Color3.fromRGB(6, 9, 8), BackgroundTransparency = 0.72 })
-	local sBox = frame(shopRoot, { Name = "Box", AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 360), Size = UDim2.fromOffset(593, 467), BackgroundTransparency = 0.02, BackgroundColor3 = Color3.fromRGB(16, 21, 19), Active = true })
+	local sBox = frame(shopRoot, { Name = "Box", AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 360), Size = UDim2.fromOffset(593, 467), BackgroundTransparency = PANEL_T, BackgroundColor3 = Color3.fromRGB(16, 21, 19), Active = true })
 	round(sBox, 16)
-	S.glass = K.campfire.glass(sBox, 16)
+	do
+		local frost = frame(sBox, { Name = "Frost", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(58, 53, 44), ClipsDescendants = true, ZIndex = 0 })
+		round(frost, 16)
+		new("ImageLabel", { Parent = frost, Name = "BallBlur", AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, CY - 126), Size = UDim2.fromOffset(620, 620), BackgroundTransparency = 1, Image = IMG.glow, ImageColor3 = C.accent, ImageTransparency = 0.1 })
+		local tint = frame(frost, { Name = "Tint", Size = UDim2.fromScale(1, 1), BackgroundTransparency = PANEL_T, BackgroundColor3 = C.panel, ZIndex = 2 })
+		round(tint, 16)
+	end
 	text(sBox, "Get spins", 52, { Position = UDim2.fromOffset(18, 5), Size = UDim2.fromOffset(300, 52) })
 	local haveL = text(sBox, "", 24, { Position = UDim2.fromOffset(18, 60), Size = UDim2.fromOffset(300, 24), RichText = true })
 	local shopBtns = RvMod.shop(K, sBox, CFG.SpinPacks, textW)
@@ -1490,7 +1496,6 @@ return function(K, Party, env)
 		end
 		shopOpen = false
 		fade(gShop, 0, 0.13, QUAD, IN)
-		S.glass(false, 0.13)
 	end
 	onClick(plus, function()
 		if shopOpen then
@@ -1501,7 +1506,6 @@ return function(K, Party, env)
 		paintTop()
 		sBox.Position = UDim2.new(0.5, 0, 0, 340)
 		fade(gShop, 1, 0.32, QUINT, OUT)
-		S.glass(true, 0.32, QUINT)
 		TweenService:Create(sBox, TweenInfo.new(0.32, QUINT, OUT), { Position = UDim2.new(0.5, 0, 0, 360) }):Play()
 	end)
 	onClick(shopDim, closeShop)
@@ -1536,7 +1540,6 @@ return function(K, Party, env)
 	local G = {}
 	function G.open()
 		S.open = true
-		K.campfire.warm()
 		fit()
 		showNow(gRes, false)
 		showNow(gOrb, true)
