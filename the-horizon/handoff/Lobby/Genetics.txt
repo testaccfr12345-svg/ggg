@@ -528,18 +528,8 @@ return function(K, Party, env)
 	local shopRoot = frame(root, { Name = "Shop", Size = UDim2.fromScale(1, 1), ZIndex = 10, Visible = false })
 	gShop.root = shopRoot
 	local shopDim = new("TextButton", { Parent = shopRoot, Name = "Dim", Text = "", AutoButtonColor = false, Position = UDim2.fromOffset(-200, -200), Size = UDim2.new(1, 400, 1, 400), BackgroundColor3 = Color3.fromRGB(6, 9, 8), BackgroundTransparency = 0.72 })
-	local sBox = frame(shopRoot, { Name = "Box", AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 360), Size = UDim2.fromOffset(593, 467), BackgroundTransparency = PANEL_T, BackgroundColor3 = Color3.fromRGB(16, 21, 19), Active = true })
-	round(sBox, 16)
-	do
-		local frost = frame(sBox, { Name = "Frost", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(58, 53, 44), ClipsDescendants = true, ZIndex = 0 })
-		round(frost, 16)
-		new("ImageLabel", { Parent = frost, Name = "BallBlur", AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, CY - 126), Size = UDim2.fromOffset(620, 620), BackgroundTransparency = 1, Image = IMG.glow, ImageColor3 = C.accent, ImageTransparency = 0.1 })
-		local tint = frame(frost, { Name = "Tint", Size = UDim2.fromScale(1, 1), BackgroundTransparency = PANEL_T, BackgroundColor3 = C.panel, ZIndex = 2 })
-		round(tint, 16)
-	end
-	text(sBox, "Get spins", 52, { Position = UDim2.fromOffset(18, 5), Size = UDim2.fromOffset(300, 52) })
-	local haveL = text(sBox, "", 24, { Position = UDim2.fromOffset(18, 60), Size = UDim2.fromOffset(300, 24), RichText = true })
-	local shopBtns = RvMod.shop(K, sBox, CFG.SpinPacks, textW)
+	local shopBtns
+	shopBtns, S.paintShop = RvMod.shop(K, shopRoot, CFG.SpinPacks, textW)
 	local gCode = newGroup(gAll)
 	K.setBuilding(gCode)
 	local codeRoot = frame(root, { Name = "Codes", Size = UDim2.fromScale(1, 1), ZIndex = 10, Visible = false })
@@ -593,6 +583,7 @@ return function(K, Party, env)
 			local b = orbScr[name]
 			b.Position = UDim2.new(b.Position.X.Scale, b.Position.X.Offset, 0, 636 + S.low)
 		end
+		shopRoot.BackButton.Position = UDim2.fromOffset(13, 636 + S.low)
 	end
 	local blackF = frame(rc, { Name = "Black", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 0, BackgroundColor3 = BLACK, Visible = false, ZIndex = 50 })
 
@@ -628,7 +619,6 @@ return function(K, Party, env)
 	end
 	local function paintTop()
 		setText(spinsL, '<font color="#E9B949">' .. S.spins .. "</font> spins")
-		setText(haveL, '<font transparency="0.35">You have </font><font color="#E9B949">' .. S.spins .. (S.spins == 1 and " spin" or " spins") .. "</font>")
 		local h = S.have
 		curRing.Visible, curDash.Visible = h ~= nil, h == nil
 		if h then
@@ -1488,30 +1478,41 @@ return function(K, Party, env)
 			end
 		end
 	end)
-	do
-	local shopOpen = false
-	local function closeShop()
-		if not shopOpen then
+	S.closeShop = function(time)
+		if not S.shopOpen then
 			return
 		end
-		shopOpen = false
-		fade(gShop, 0, 0.13, QUAD, IN)
+		S.shopOpen = false
+		fade(gShop, 0, time, QUAD, IN)
+		fade(S.view == "orb" and gOrb or gRes, 1, time * 2, QUAD, OUT)
 	end
-	onClick(plus, function()
-		if shopOpen then
-			closeShop()
+	S.openShop = function()
+		if S.shopOpen or switching or S.phase ~= "idle" or S.autoRunning then
 			return
 		end
-		shopOpen = true
+		S.shopOpen = true
 		paintTop()
-		sBox.Position = UDim2.new(0.5, 0, 0, 340)
-		fade(gShop, 1, 0.32, QUINT, OUT)
-		TweenService:Create(sBox, TweenInfo.new(0.32, QUINT, OUT), { Position = UDim2.new(0.5, 0, 0, 360) }):Play()
-	end)
-	onClick(shopDim, closeShop)
+		S.paintShop()
+		fade(S.view == "orb" and gOrb or gRes, 0, 0.16, QUAD, IN)
+		fade(gShop, 1, 0.35, QUAD, OUT)
+		task.spawn(function()
+			while S.shopOpen do
+				if S.phase ~= "idle" or S.autoRunning or not S.open then
+					S.closeShop(0.12)
+				end
+				task.wait()
+			end
+		end)
 	end
+	onClick(plus, S.openShop)
+	onClick(shopRoot.BackButton, function()
+		S.closeShop(0.16)
+	end)
 	for btn, pk in shopBtns do
 		onAction(btn, function()
+			if not S.shopOpen then
+				return
+			end
 			if pk[3] == 0 then
 				if demo then
 					purchased()

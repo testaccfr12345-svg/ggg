@@ -528,80 +528,8 @@ return function(K, Party, env)
 	local shopRoot = frame(root, { Name = "Shop", Size = UDim2.fromScale(1, 1), ZIndex = 10, Visible = false })
 	gShop.root = shopRoot
 	local shopDim = new("TextButton", { Parent = shopRoot, Name = "Dim", Text = "", AutoButtonColor = false, Position = UDim2.fromOffset(-200, -200), Size = UDim2.new(1, 400, 1, 400), BackgroundColor3 = Color3.fromRGB(6, 9, 8), BackgroundTransparency = 0.72 })
-	local shopBtns = {}
-	do
-		local CXY, RW, RH, SIZE = 356, 310, 203, 134
-		local packs = CFG.SpinPacks
-		local title = text(shopRoot, "Get spins", 97, { Name = "Title", Position = UDim2.fromOffset(40, 84), Size = UDim2.fromOffset(600, 68.4) })
-		new("UIStroke", { Parent = title, Color = BLACK, Thickness = 1.5, Transparency = 0.75 })
-		for k = 0, 119 do
-			local a = k / 120 * math.pi * 2
-			frame(shopRoot, { Name = "Dash", AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, RW * math.cos(a), 0, CXY + RH * math.sin(a)), Size = UDim2.fromOffset(8, 2), Rotation = math.deg(math.atan2(RH * math.cos(a), -RW * math.sin(a))), BackgroundTransparency = 0.72, BackgroundColor3 = C.text })
-		end
-		local function line(parent, str, size, y, props)
-			props.AnchorPoint = V2(0.5, 0.5)
-			props.Position = UDim2.new(0.5, 0, 0.5, y)
-			props.Size = UDim2.new(1, 60, 0, size + 4)
-			props.TextXAlignment = MID
-			props.ZIndex = 5
-			return text(parent, str, size, props)
-		end
-		local function save(pk)
-			return "Save " .. math.floor((1 - pk[2] / (pk[1] * packs[1][2])) * 100 + 0.5) .. "%"
-		end
-		local GREEN = hex("9CCB86")
-		local rounds = {}
-		for i, angle in ipairs({ 126, 198, 270, 342, 54 }) do
-			local pk, a = packs[i], math.rad(angle)
-			local b = new("TextButton", { Parent = shopRoot, Name = "Spins" .. pk[1], Text = "", AutoButtonColor = false, AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, math.floor(RW * math.cos(a) + 0.5), 0, math.floor(CXY + RH * math.sin(a) + 0.5)), Size = UDim2.fromOffset(SIZE, SIZE), BackgroundColor3 = WHITE, BackgroundTransparency = 0, ZIndex = 3 })
-			round(b, UDim.new(0.5, 0))
-			local blur = Instance.new("UIGradient")
-			blur.Rotation = 90
-			blur.Parent = b
-			line(b, tostring(pk[1]), 68, -25, { Name = "Amount" })
-			line(b, i > 1 and save(pk) or "spin", 24, 10, { Name = "Save", TextColor3 = i > 1 and GREEN or C.text, TextTransparency = i > 1 and 0 or 0.35 })
-			local price = frame(b, { Name = "Price", AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 52), Size = UDim2.fromOffset(96, 42), BackgroundTransparency = 0, BackgroundColor3 = C.accent, ZIndex = 5 })
-			round(price, 10)
-			text(price, "R$ " .. pk[2], 31, { Size = UDim2.fromScale(1, 1), TextXAlignment = MID, TextColor3 = C.dark, ZIndex = 6 })
-			shopBtns[b] = pk
-			table.insert(rounds, { b = b, blur = blur })
-		end
-		local best = packs[#packs]
-		for k = 20, 1, -1 do
-			circle(shopRoot, 236 + k * 6, C.accent, 0.985, { Name = "Glow", AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, CXY), ZIndex = 2 })
-		end
-		local ball = new("TextButton", { Parent = shopRoot, Name = "Best", Text = "", AutoButtonColor = false, AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, CXY), Size = UDim2.fromOffset(236, 236), BackgroundColor3 = WHITE, BackgroundTransparency = 0, ZIndex = 4 })
-		round(ball, UDim.new(0.5, 0))
-		local gold = Instance.new("UIGradient")
-		gold.Rotation = 55
-		gold.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, hex("F8DC92")), ColorSequenceKeypoint.new(0.45, hex("E9B949")), ColorSequenceKeypoint.new(1, hex("A07818")) })
-		gold.Parent = ball
-		line(ball, "BEST VALUE", 24, -89, { Name = "Tag", TextColor3 = C.dark, TextTransparency = 0.25 })
-		local big = line(ball, tostring(best[1]), 100, -36, { Name = "Amount", TextColor3 = C.dark })
-		local grow = Instance.new("UIScale")
-		grow.Scale = 1.19
-		grow.Parent = big
-		line(ball, "spins", 32, 17, { Name = "Word", TextColor3 = C.dark })
-		line(ball, "R$ " .. best[2], 54, 58, { Name = "Price", TextColor3 = C.dark })
-		shopBtns[ball] = best
-		local was = text(shopRoot, "R$ " .. best[1] * packs[1][2], 30, { Name = "Was", AnchorPoint = V2(1, 0.5), Position = UDim2.new(0.5, -7, 0, CXY + 147), Size = UDim2.fromOffset(textW("R$ " .. best[1] * packs[1][2], 30) + 2, 34), TextXAlignment = MID, TextTransparency = 0.45, ZIndex = 3 })
-		frame(was, { Name = "Strike", AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 2), Size = UDim2.new(1, 4, 0, 2), BackgroundColor3 = C.text, BackgroundTransparency = 0.45, ZIndex = 4 })
-		text(shopRoot, save(best), 30, { Name = "BestSave", AnchorPoint = V2(0, 0.5), Position = UDim2.new(0.5, 7, 0, CXY + 147), Size = UDim2.fromOffset(140, 34), TextColor3 = GREEN, ZIndex = 3 })
-		local leave = button(shopRoot, { name = "BackButton", pos = UDim2.fromOffset(13, 636), size = UDim2.fromOffset(160, 48), r = 11, bg = C.panel, bgT = PANEL_T, strokeT = 0.84 })
-		leave.ZIndex = 3
-		K.icon(leave, "back", 26, C.text, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromOffset(26, 24) })
-		text(leave, "Back", 30, { AnchorPoint = V2(0, 0.5), Position = UDim2.new(0, 46, 0.5, 0), Size = UDim2.new(1, -56, 0, 30) })
-		S.paintShop = function()
-			for _, r in ipairs(rounds) do
-				local at, size = r.b.AbsolutePosition, r.b.AbsoluteSize
-				local keys = {}
-				for i = 0, 4 do
-					keys[i + 1] = ColorSequenceKeypoint.new(i / 4, K.campfire.tone(at + Vector2.new(size.X / 2, size.Y * i / 4)):Lerp(C.panel, 0.6))
-				end
-				r.blur.Color = ColorSequence.new(keys)
-			end
-		end
-	end
+	local shopBtns
+	shopBtns, S.paintShop = RvMod.shop(K, shopRoot, CFG.SpinPacks, textW)
 	local gCode = newGroup(gAll)
 	K.setBuilding(gCode)
 	local codeRoot = frame(root, { Name = "Codes", Size = UDim2.fromScale(1, 1), ZIndex = 10, Visible = false })
@@ -1550,32 +1478,41 @@ return function(K, Party, env)
 			end
 		end
 	end)
-	do
-	local shopOpen = false
-	local function openShop()
-		if shopOpen or S.phase ~= "idle" or S.autoRunning then
+	S.closeShop = function(time)
+		if not S.shopOpen then
 			return
 		end
-		shopOpen = true
-		local page = S.view == "orb" and gOrb or gRes
-		S.shopPage = page
+		S.shopOpen = false
+		fade(gShop, 0, time, QUAD, IN)
+		fade(S.view == "orb" and gOrb or gRes, 1, time * 2, QUAD, OUT)
+	end
+	S.openShop = function()
+		if S.shopOpen or switching or S.phase ~= "idle" or S.autoRunning then
+			return
+		end
+		S.shopOpen = true
 		paintTop()
 		S.paintShop()
-		fade(page, 0, 0.16, QUAD, IN)
+		fade(S.view == "orb" and gOrb or gRes, 0, 0.16, QUAD, IN)
 		fade(gShop, 1, 0.35, QUAD, OUT)
+		task.spawn(function()
+			while S.shopOpen do
+				if S.phase ~= "idle" or S.autoRunning or not S.open then
+					S.closeShop(0.12)
+				end
+				task.wait()
+			end
+		end)
 	end
-	onClick(plus, openShop)
+	onClick(plus, S.openShop)
 	onClick(shopRoot.BackButton, function()
-		if not shopOpen then
-			return
-		end
-		shopOpen = false
-		fade(gShop, 0, 0.16, QUAD, IN)
-		fade(S.shopPage, 1, 0.35, QUAD, OUT)
+		S.closeShop(0.16)
 	end)
-	end
 	for btn, pk in shopBtns do
 		onAction(btn, function()
+			if not S.shopOpen then
+				return
+			end
 			if pk[3] == 0 then
 				if demo then
 					purchased()

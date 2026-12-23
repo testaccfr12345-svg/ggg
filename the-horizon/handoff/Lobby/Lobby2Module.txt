@@ -1041,6 +1041,19 @@ do
 		return true
 	end
 	K.campfire = {
+		tone = function(at)
+			if not make() then
+				return C.panel
+			end
+			local back, grid = screen(), fire.grid
+			local size = back.AbsoluteSize
+			local wide = math.max(size.X, size.Y * ASPECT, 1)
+			local p = at - back.AbsolutePosition - size / 2
+			local u = math.clamp(p.X / wide + 0.5, 0, 1) * 19 + 1
+			local v = math.clamp(p.Y / (wide / ASPECT) + 0.5, 0, 1) * (#grid - 1) + 1
+			local c, r = math.min(math.floor(u), 19), math.min(math.floor(v), #grid - 1)
+			return grid[r][c]:Lerp(grid[r][c + 1], u - c):Lerp(grid[r + 1][c]:Lerp(grid[r + 1][c + 1], u - c), v - r)
+		end,
 		show = function(z, time)
 			if make() and fillInto(fire.group) then
 				fire.group.ZIndex = z
