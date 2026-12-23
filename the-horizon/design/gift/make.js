@@ -1,5 +1,5 @@
 const fs=require('fs'),{chromium}=require('playwright');const S='/tmp/claude-0/s/616169558719/scratchpad/gift/';const b=(f,m)=>`data:${m};base64,${fs.readFileSync(f).toString('base64')}`;
-const F=b('/home/user/ggg/the-horizon/design/objectives/PatrickHand-Regular.ttf','font/ttf'),BG=b('/tmp/claude-0/s/616169558719/scratchpad/lshop/bg.jpg','image/jpeg'),IC=b(S+'creative.png','image/png'),H=i=>b(S+'h/'+i+'.png','image/png');
+const F=b('/home/user/ggg/the-horizon/design/objectives/PatrickHand-Regular.ttf','font/ttf'),BG=b('/tmp/claude-0/s/616169558719/scratchpad/gender/bg_photo.jpg','image/jpeg'),IC=b(S+'creative.png','image/png'),H=i=>b(S+'h/'+i+'.png','image/png');
 const Y='#E9B949',C='#EDE8DC',D='#1B1A14';
 const css=`@font-face{font-family:PH;src:url(${F})}*{box-sizing:border-box;margin:0;padding:0}body{background:#14161a;font-family:PH;color:${C};width:1040px;padding:20px}
 .cap{font-size:25px;line-height:30px;margin:0 0 8px 2px}.cap b{font-weight:400;color:${Y};margin-right:9px}
@@ -26,4 +26,4 @@ let g='';PEOPLE.forEach((p,i)=>{g+=row(p,(i%2)*391,Math.floor(i/2)*86,{on:i==1,d
 const friends=`${t(24,142,21,'Your friends','opacity:.75')}<div class="t" style="right:24px;top:142px;font-size:21px;line-height:21px;opacity:.5">23</div><div class="a" style="left:24px;top:174px;width:772px;height:314px;overflow:hidden;-webkit-mask:linear-gradient(0deg,transparent 0,#000 26%);mask:linear-gradient(0deg,transparent 0,#000 26%)">${g}</div>`;
 const typed=`${t(24,142,21,'Player found','opacity:.75')}<div class="a" style="left:24px;top:174px;width:772px;height:90px">${row(['Roblox','Roblox',1,0],0,0,{on:1,w:772,r:'Not on your friends list'})}</div>`;
 const html=`<!doctype html><meta charset=utf-8><style>${css}</style><div class="cap"><b>1</b>Gift a friend</div>${shell(friends,foot(PEOPLE[1],1),'')}<div class="cap"><b>2</b>Gift anyone by username</div>${shell(typed,foot(['Roblox','Roblox',1],1),'Roblox')}`;
-(async()=>{const br=await chromium.launch(),p=await br.newPage({viewport:{width:1040,height:600},deviceScaleFactor:2});await p.setContent(html);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(400);await p.screenshot({path:S+'gift_v2.png',fullPage:true});await br.close()})();
+(async()=>{const br=await chromium.launch(),p=await br.newPage({viewport:{width:1040,height:600},deviceScaleFactor:2});await p.setContent(html);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(400);await p.screenshot({path:S+'gift_v3.png',fullPage:true});await br.close()})();
