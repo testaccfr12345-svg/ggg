@@ -10,7 +10,7 @@ local playerGui = player:WaitForChild("PlayerGui")
 
 local CONFIG = {
 	ShowTest = false,
-	MaxPins = 10,
+	MaxPins = 9,
 	MenuScale = 0.738,
 	NameMax = 20,
 	Range = 300,
@@ -50,7 +50,6 @@ local CONFIG = {
 	Window = { Tile = Vector2.new(261, 196), Gap = 14, Cols = 3, Pad = 24, Top = 90, Fade = 80 },
 }
 
-local PinHooks = {}
 local S = { pins = {}, nextId = 1, holding = false, barOn = true, barA = 1, open = nil, heading = -999, aimOk = false, aimPos = nil, edit = nil, color = 2, touchBefore = nil, fx = {} }
 local UI = {}
 local K = {}
@@ -117,13 +116,41 @@ function K.wrap(a)
 	return (a + 180) % 360 - 180
 end
 
-function PinHooks.GetPins()
-	return S.pins
+function K.push()
+	if not S.remote or not S.loaded then
+		return
+	end
+	local list = {}
+	for _, p in ipairs(S.pins) do
+		table.insert(list, { n = p.name, c = p.color, x = p.pos.X, y = p.pos.Y, z = p.pos.Z, h = not p.visible })
+	end
+	S.remote:FireServer("save", list)
 end
-function PinHooks.AddPin(pos, name, color) end
-function PinHooks.EditPin(id, name, color) end
-function PinHooks.DeletePin(id) end
-function PinHooks.SetVisible(id, visible) end
+
+function K.receive(list)
+	if S.loaded or type(list) ~= "table" then
+		return
+	end
+	S.loaded = true
+	local mine = S.pins
+	S.pins = {}
+	for _, q in ipairs(list) do
+		table.insert(S.pins, { id = S.nextId, name = q.n, color = q.c, pos = Vector3.new(q.x, q.y, q.z), visible = not q.h })
+		S.nextId += 1
+	end
+	for _, p in ipairs(mine) do
+		if #S.pins < CONFIG.MaxPins then
+			table.insert(S.pins, p)
+		end
+	end
+	if #mine > 0 then
+		K.push()
+	end
+	K.updateBar(true)
+	if S.open == "list" then
+		K.buildTiles()
+	end
+end
 
 UI.gui = K.new("ScreenGui", { Name = "HorizonPins", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 12, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, playerGui)
 pcall(function()
@@ -495,7 +522,7 @@ function K.buildTiles()
 			K.paintPin(p, 0)
 			K.tap(f, Vector2.new(0, 0), Vector2.new(104, 104), function()
 				p.visible = not p.visible
-				PinHooks.SetVisible(p.id, p.visible)
+				K.push()
 				K.swapIcon(eye, p.visible and CONFIG.Icons.Eye or CONFIG.Icons.EyeOff, p.visible and 0.2 or 0.55)
 				K.paintPin(p, 0.2)
 				K.updateBar(true)
@@ -890,7 +917,6 @@ function K.save()
 		local p = S.edit
 		p.name = name ~= "" and name or p.name
 		p.color = S.color
-		PinHooks.EditPin(p.id, p.name, p.color)
 	elseif S.newPos then
 		if #S.pins >= CONFIG.MaxPins then
 			return
@@ -898,8 +924,8 @@ function K.save()
 		local p = { id = S.nextId, name = name ~= "" and name or ("Pin " .. (#S.pins + 1)), color = S.color, pos = S.newPos, visible = true }
 		S.nextId += 1
 		table.insert(S.pins, p)
-		PinHooks.AddPin(p.pos, p.name, p.color)
 	end
+	K.push()
 	K.updateBar(true)
 	K.openList()
 end
@@ -926,7 +952,7 @@ function K.delete()
 			break
 		end
 	end
-	PinHooks.DeletePin(p.id)
+	K.push()
 	K.updateBar(true)
 	K.openList()
 end
@@ -1072,6 +1098,19 @@ do
 		end
 	end)
 end
+
+task.spawn(function()
+	local remote = game:GetService("ReplicatedStorage"):WaitForChild("PinsRemote", 60)
+	if not remote then
+		return
+	end
+	S.remote = remote
+	remote.OnClientEvent:Connect(function(command, list)
+		if command == "load" then
+			K.receive(list)
+		end
+	end)
+end)
 
 if CONFIG.ShowTest then
 	S.pins = {

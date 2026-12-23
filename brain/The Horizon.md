@@ -358,3 +358,7 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-23: he said yes: installed + saved in HorizonGameTest.rbxl: no kick flicker, kick message at the purchase spot, list / message over all buttons, list cut at half of player 5, 7 test players. 0 errors.
 - 2026-12-23: pins: X a little bigger (41 -> 48, same centre); aim buttons Cancel / Pin here smaller (110x34 -> 96x30) and sharper corners (12 -> 7).
 - 2026-12-23: bigger X + smaller sharper Cancel / Pin here BUILT + saved in HorizonGameTest.rbxl (tap areas 112x46 units, X 104).
+- 2026-12-23: pins max 9 (not 10). YES to saving pins when you leave.
+- 2026-12-23: wants ONE updated zip (lobby parts + pins + player list + everything new) and HIS prompt text unchanged with only new points added; new: lobby player size 10.
+- 2026-12-23: PINS SAVE built + tested with a stand-in storage (Rustudio has no DataStore in an unpublished place): `txt/HorizonPinsServer.txt` (Script in ServerScriptService, store HorizonPins_v1, key u<userId>_<world>, world = workspace attribute WorldId, else PrivateServerId, else "main"; max 9, checks everything, never saves before a good load). UI: K.push / K.receive over ReplicatedStorage.PinsRemote. PinHooks removed. Installed in HorizonGameTest.rbxl.
+- 2026-12-23: UPDATE ZIP `zips/Horizon_UI_Update.zip` (source `update_1223/`: Lobby = the 4 old parts, Game = pins, pins save, player list edits (against the 12-20 live export, rebuild checked), settings button gap). Prompt = his own text + points 5-8, given in chat.

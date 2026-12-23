@@ -642,3 +642,6 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: final player list installed and saved.
 - 2026-12-23 The Horizon: pins X bigger, aim buttons smaller and sharper.
 - 2026-12-23 The Horizon: pins X and aim buttons saved.
+- 2026-12-23 The Horizon: 9 pins max, make pins save.
+- 2026-12-23 The Horizon: update zip + prompt with pins, player list, lobby size 10.
+- 2026-12-23 The Horizon: pins save built, update zip + prompt sent.
