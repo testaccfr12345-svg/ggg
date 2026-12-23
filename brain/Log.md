@@ -568,3 +568,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: gift UI picture sent, waiting for approval.
 - 2026-12-23 The Horizon: gift UI must be a small window over the shop, friends + optional search.
 - 2026-12-23 The Horizon: gift UI v2 (window over the shop) sent.
+- 2026-12-23 The Horizon: gift UI v2 rejected, back to the blurred campfire look of v1 without the left panel.
+- 2026-12-23 The Horizon: gift UI v3 sent (campfire look, one panel).
