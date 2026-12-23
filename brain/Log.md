@@ -583,3 +583,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: spins panel glass must match the gift picture exactly (brighter, more campfire visible).
 - 2026-12-23 The Horizon: spins panel = same dark see-through as gift, no campfire in it.
 - 2026-12-23 The Horizon: spins panel dark see-through + soft ball glow, saved in Rustudio.
+- 2026-12-23 The Horizon: new Get spins designs A and B rejected, current layout stays.
