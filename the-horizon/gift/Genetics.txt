@@ -237,7 +237,7 @@ return function(K, Party, env)
 	local root = frame(cv, { Name = "Genetics", Size = UDim2.fromScale(1, 1), Visible = false })
 	gAll.root = root
 	local dim = frame(root, { Name = "Dim", Position = UDim2.fromOffset(-500, -300), Size = UDim2.new(1, 1000, 1, 600), BackgroundTransparency = 0.4, BackgroundColor3 = Color3.fromRGB(6, 8, 7) })
-	local topRow = frame(root, { Name = "Spins", AnchorPoint = V2(1, 0), Position = UDim2.new(1, -15, 0, -8), Size = UDim2.fromOffset(0, 50), AutomaticSize = AUTO_X })
+	local topRow = frame(root, { Name = "Spins", AnchorPoint = V2(1, 0), Position = UDim2.new(1, -15, 0, -3), Size = UDim2.fromOffset(0, 50), AutomaticSize = AUTO_X })
 	K.listLayout(topRow, H, 12, Enum.HorizontalAlignment.Right, CENTER_Y)
 	local spinsL = text(topRow, "", 38, { Size = UDim2.fromOffset(0, 38), AutomaticSize = AUTO_X, RichText = true, LayoutOrder = 1 })
 	new("UIStroke", { Parent = spinsL, Color = BLACK, Thickness = 1.5, Transparency = 0.55 })
@@ -1484,6 +1484,11 @@ return function(K, Party, env)
 		end
 		S.shopOpen = false
 		S.turnShop(false, time)
+		task.delay(time + 0.03, function()
+			if not S.shopOpen then
+				topRow.ZIndex = 1
+			end
+		end)
 		fade(S.view == "orb" and gOrb or gRes, 1, 0.22, QUAD, OUT)
 	end
 	S.openShop = function()
@@ -1492,6 +1497,7 @@ return function(K, Party, env)
 		end
 		S.shopOpen = true
 		paintTop()
+		topRow.ZIndex = 11
 		S.turnShop(true)
 		fade(S.view == "orb" and gOrb or gRes, 0, 0.18, QUAD, IN)
 		task.spawn(function()
