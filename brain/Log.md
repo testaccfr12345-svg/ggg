@@ -636,3 +636,6 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: weaker compass shadow, divider above the world code.
 - 2026-12-23 The Horizon: player list max 5 rows, scroll fade, no bar.
 - 2026-12-23 The Horizon: world code tiles, 5 rows, weaker compass shadow built.
+- 2026-12-23 The Horizon: player list cut at half of player 5, 7 test players.
+- 2026-12-23 The Horizon: fix kick flicker, kick message at the purchase message spot.
+- 2026-12-23 The Horizon: player list and kick message over all buttons (script only, install stopped by him).
