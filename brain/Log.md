@@ -600,3 +600,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: spins wheel: no ball glow, ball = SPIN ball spot and size, all circles like 25.
 - 2026-12-23 The Horizon: quick transition for the Get spins wheel.
 - 2026-12-23 The Horizon: spins count stays bright in the shop and 5 units lower.
+- 2026-12-23 The Horizon: "Purchase was successful" for all genetics purchases.

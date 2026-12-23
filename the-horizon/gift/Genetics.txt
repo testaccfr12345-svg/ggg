@@ -1416,7 +1416,7 @@ return function(K, Party, env)
 			if demo then
 				purchased()
 				S[own] = true
-				notify(name .. " unlocked", true)
+				notify("Purchase was successful", true)
 				paintOrb()
 			end
 			return
@@ -1442,7 +1442,7 @@ return function(K, Party, env)
 						purchased()
 						S[own] = true
 						S.autoOn = S.autoOn or id == "auto"
-						notify(p.name .. " unlocked", true)
+						notify("Purchase was successful", true)
 						paintTop()
 					end
 					return
@@ -1465,7 +1465,7 @@ return function(K, Party, env)
 				S[id == "auto" and "ownAuto" or "ownLuck"] = true
 				S.autoOn = S.autoOn or id == "auto"
 				purchased()
-				notify(p.name .. " unlocked", true)
+				notify("Purchase was successful", true)
 				paintTop()
 			end
 		end
@@ -1473,7 +1473,7 @@ return function(K, Party, env)
 			if CFG[q[1]] == pid then
 				S[q[2]] = true
 				purchased()
-				notify(q[3] .. " unlocked", true)
+				notify("Purchase was successful", true)
 				paintOrb()
 			end
 		end
@@ -1522,7 +1522,7 @@ return function(K, Party, env)
 				if demo then
 					purchased()
 					S.spins += pk[1]
-					notify("+" .. pk[1] .. (pk[1] == 1 and " spin" or " spins"), true)
+					notify("Purchase was successful", true)
 					paintOrb()
 				end
 				return
@@ -1537,6 +1537,7 @@ return function(K, Party, env)
 		end
 		if uid == player.UserId and bought and isPack then
 			play("purchase")
+			notify("Purchase was successful", true)
 			task.delay(1, function()
 				load()
 				paintOrb()
