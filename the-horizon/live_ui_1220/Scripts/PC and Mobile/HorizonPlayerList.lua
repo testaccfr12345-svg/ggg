@@ -28,8 +28,6 @@ local CONFIG = {
 	HoldTime = 1,
 	MaxPlayers = 10,
 	KickCardScale = 0.7,
-	PanelTransparency = 0.32,
-	List = { Width = 276, Pad = 12, Top = 50, Row = 48, Gap = 6 },
 	Icons = {
 		Players = "rbxassetid://114433010356989",
 		Kick = "rbxassetid://78651065260272",
@@ -173,52 +171,46 @@ end
 pressLook(pill)
 local testGear = nil
 
-local LIST = CONFIG.List
-local ROW_W = LIST.Width - LIST.Pad * 2
 local drop = new("Frame", {
 	Name = "List",
-	Size = UDim2.fromOffset(LIST.Width, 110),
+	Size = UDim2.fromOffset(228, 0),
+	AutomaticSize = Enum.AutomaticSize.Y,
 	BackgroundColor3 = CONFIG.Panel,
 	BackgroundTransparency = 1,
 	BorderSizePixel = 0,
-	Active = true,
 	Visible = false,
 }, gui)
 round(drop, UDim.new(0, 14))
-local header = new("Frame", { Name = "Header", Position = UDim2.fromOffset(LIST.Pad, 12), Size = UDim2.fromOffset(ROW_W, 28), BackgroundTransparency = 1 }, drop)
+new("UIPadding", { PaddingLeft = UDim.new(0, 9), PaddingRight = UDim.new(0, 9), PaddingTop = UDim.new(0, 9), PaddingBottom = UDim.new(0, 7) }, drop)
+new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 0) }, drop)
+local header = new("Frame", { Name = "Header", LayoutOrder = 1, Size = UDim2.new(1, 0, 0, 24), BackgroundTransparency = 1 }, drop)
 new("ImageLabel", {
 	Name = "Icon",
-	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.new(0, 25, 0.5, 0),
-	Size = UDim2.fromOffset(20, 20),
+	AnchorPoint = Vector2.new(0, 0.5),
+	Position = UDim2.new(0, 4, 0.5, 0),
+	Size = UDim2.fromOffset(16, 16),
 	BackgroundTransparency = 1,
 	Image = CONFIG.Icons.Players,
 	ImageColor3 = CONFIG.Cream,
 	ImageTransparency = 1,
-	ScaleType = Enum.ScaleType.Fit,
 }, header)
-label(header, { Name = "Title", Position = UDim2.fromOffset(52, 0), Size = UDim2.new(1, -130, 1, 0), Text = "Players", TextSize = 21, TextTransparency = 1 })
-local headerCount = label(header, { Name = "Count", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 0), Size = UDim2.fromOffset(80, 28), Text = "", TextSize = 17, TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Right })
-local rowsHolder = new("ScrollingFrame", { Name = "Rows", Position = UDim2.fromOffset(LIST.Pad, LIST.Top), Size = UDim2.fromOffset(ROW_W + 8, LIST.Row), CanvasSize = UDim2.fromOffset(0, LIST.Row), ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = 3, ScrollBarImageColor3 = CONFIG.Cream, BackgroundTransparency = 1, BorderSizePixel = 0, ElasticBehavior = Enum.ElasticBehavior.Never }, drop)
+label(header, { Name = "Title", Position = UDim2.fromOffset(26, 0), Size = UDim2.new(1, -100, 1, 0), Text = "Players", TextSize = 18, TextTransparency = 1 })
+local headerCount = label(header, { Name = "Count", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -4, 0, 0), Size = UDim2.fromOffset(80, 24), Text = "", TextSize = 16, TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Right })
+local divider = new("Frame", { Name = "Divider", LayoutOrder = 2, Size = UDim2.new(1, 0, 0, 11), BackgroundTransparency = 1 }, drop)
+new("Frame", { Name = "Line", Position = UDim2.fromOffset(2, 6), Size = UDim2.new(1, -4, 0, 1), BackgroundColor3 = CONFIG.Cream, BackgroundTransparency = 1, BorderSizePixel = 0 }, divider)
+local rowsHolder = new("ScrollingFrame", { Name = "Rows", LayoutOrder = 3, Size = UDim2.new(1, 0, 0, 0), CanvasSize = UDim2.new(0, 0, 0, 0), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = 3, ScrollBarImageColor3 = CONFIG.Cream, ScrollBarImageTransparency = 0.6, BackgroundTransparency = 1, BorderSizePixel = 0, ElasticBehavior = Enum.ElasticBehavior.Never }, drop)
+local rowsLayout = new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder }, rowsHolder)
 rowsHolder:SetAttribute("BaseScrollBarImageTransparency", 0.6)
 rowsHolder.ScrollBarImageTransparency = 1
 
-local state = { Open = false, Rows = {}, Leaving = {}, Gone = {}, Shown = 1, Fakes = {}, Headshots = {}, Token = 0 }
-function state.fitRows(time)
-	local full = math.max(1, state.Shown) * (LIST.Row + LIST.Gap) - LIST.Gap
-	local room = gui.AbsoluteSize.Y - (state.DropY or 62) - LIST.Top - LIST.Pad - 10
-	local height = math.max(LIST.Row, math.min(full, room))
-	local holderSize = UDim2.fromOffset(ROW_W + 8, height)
-	local dropSize = UDim2.fromOffset(LIST.Width, LIST.Top + height + LIST.Pad)
-	rowsHolder.CanvasSize = UDim2.fromOffset(0, full)
-	if time and time > 0 then
-		tween(rowsHolder, time, { Size = holderSize }, Enum.EasingStyle.Quint)
-		tween(drop, time, { Size = dropSize }, Enum.EasingStyle.Quint)
-	else
-		rowsHolder.Size = holderSize
-		drop.Size = dropSize
-	end
+local state = { Open = false, Rows = {}, Fakes = {}, Headshots = {}, Token = 0 }
+function state.fitRows()
+	local full = rowsLayout.AbsoluteContentSize.Y
+	local room = gui.AbsoluteSize.Y - (state.DropY or 62) - 59
+	rowsHolder.Size = UDim2.new(1, 0, 0, math.max(40, math.min(full, room)))
 end
+rowsLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(state.fitRows)
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(state.fitRows)
 
 local FADE_PROPS = {
 	Frame = { "BackgroundTransparency" },
@@ -260,10 +252,11 @@ local function fadeTree(root, on, time)
 	end
 end
 
-remember(drop, { BackgroundTransparency = CONFIG.PanelTransparency })
+remember(drop, { BackgroundTransparency = 0.1 })
 remember(header:FindFirstChild("Icon"), { ImageTransparency = 0 })
 remember(header:FindFirstChild("Title"), { TextTransparency = 0 })
 remember(headerCount, { TextTransparency = 0.45 })
+remember(divider:FindFirstChild("Line"), { BackgroundTransparency = 0.9 })
 
 local function headshot(userId, image)
 	local cached = state.Headshots[userId]
@@ -287,9 +280,7 @@ end
 local function everyone()
 	local list = {}
 	for _, p in ipairs(Players:GetPlayers()) do
-		if not state.Gone[p.UserId] then
-			table.insert(list, { UserId = p.UserId, Name = p.Name, DisplayName = p.DisplayName, Player = p })
-		end
+		table.insert(list, { UserId = p.UserId, Name = p.Name, DisplayName = p.DisplayName, Player = p })
 	end
 	for _, fake in ipairs(state.Fakes) do
 		table.insert(list, fake)
@@ -299,56 +290,64 @@ end
 
 local popup
 
-local function makeRow(entry, y, ownerId, iAmOwner)
+local function makeRow(entry, order, ownerId, iAmOwner)
 	local me = entry.UserId == player.UserId and entry.Player == player
-	local canKick = iAmOwner and not me
-	local row = new("Frame", { Name = "Row" .. entry.UserId, Position = UDim2.fromOffset(0, y), Size = UDim2.fromOffset(ROW_W, LIST.Row), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ClipsDescendants = true }, rowsHolder)
-	round(row, UDim.new(0, 10))
-	remember(row, { BackgroundTransparency = 0.94 })
+	local row = new("Frame", { Name = "Row" .. entry.UserId, LayoutOrder = order, Size = UDim2.new(1, 0, 0, 40), BackgroundTransparency = 1 }, rowsHolder)
 	local avatar = new("ImageLabel", {
 		Name = "Avatar",
-		Position = UDim2.fromOffset(8, 7),
-		Size = UDim2.fromOffset(34, 34),
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 4, 0.5, 0),
+		Size = UDim2.fromOffset(28, 28),
 		BackgroundColor3 = Color3.fromRGB(40, 46, 43),
 		BackgroundTransparency = 1,
 		ImageTransparency = 1,
 	}, row)
 	round(avatar)
+	local ring = new("UIStroke", { Color = CONFIG.Cream, Thickness = 1.5, Transparency = 1 }, avatar)
 	remember(avatar, { BackgroundTransparency = 0, ImageTransparency = 0 })
+	remember(ring, { Transparency = 0.78 })
 	headshot(entry.UserId, avatar)
-	local room = ROW_W - 52 - (canKick and 88 or 10)
-	local isOwner = ownerId and entry.UserId == ownerId
-	local nameRoom = room - (isOwner and 21 or 0) - (me and 42 or 0)
-	local nameLabel = label(row, { Name = "Name", Position = UDim2.fromOffset(52, 3), Text = entry.DisplayName, TextSize = 19, TextTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd })
-	local width = math.ceil(game:GetService("TextService"):GetTextSize(entry.DisplayName, nameLabel.TextSize, nameLabel.Font, Vector2.new(2000, 100)).X) + 1
-	width = math.min(width, nameRoom)
-	nameLabel.Size = UDim2.fromOffset(width, 26)
+	local nameLine = new("Frame", { Name = "NameLine", Position = UDim2.fromOffset(41, 3), Size = UDim2.new(1, -110, 0, 20), BackgroundTransparency = 1 }, row)
+	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 5) }, nameLine)
+	local nameLabel = label(nameLine, { Name = "Name", LayoutOrder = 1, Size = UDim2.fromOffset(0, 20), AutomaticSize = Enum.AutomaticSize.X, Text = entry.DisplayName, TextSize = 17, TextTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd })
 	remember(nameLabel, { TextTransparency = 0 })
-	local after = 52 + width + 6
-	if isOwner then
-		local crown = new("ImageLabel", { Name = "Crown", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(after, 16), Size = UDim2.fromOffset(15, 15), BackgroundTransparency = 1, Image = CONFIG.Icons.Crown, ImageColor3 = CONFIG.Accent, ImageTransparency = 1, ScaleType = Enum.ScaleType.Fit }, row)
+	if ownerId and entry.UserId == ownerId then
+		local crown = new("ImageLabel", { Name = "Crown", LayoutOrder = 2, Size = UDim2.fromOffset(13, 13), BackgroundTransparency = 1, Image = CONFIG.Icons.Crown, ImageColor3 = CONFIG.Accent, ImageTransparency = 1 }, nameLine)
 		remember(crown, { ImageTransparency = 0 })
-		after += 21
 	end
 	if me then
-		local tag = label(row, { Name = "You", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(after, 16), Size = UDim2.fromOffset(36, 18), Text = "You", TextSize = 13, TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Center })
+		local tag = label(nameLine, { Name = "You", LayoutOrder = 3, Size = UDim2.fromOffset(0, 14), AutomaticSize = Enum.AutomaticSize.X, Text = "You", TextSize = 11, BackgroundTransparency = 1, TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Center })
 		tag.BackgroundColor3 = CONFIG.Cream
+		tag.BackgroundTransparency = 1
 		round(tag, UDim.new(0, 6))
+		new("UIPadding", { PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6) }, tag)
 		remember(tag, { TextTransparency = 0.15, BackgroundTransparency = 0.88 })
 	end
-	local userLabel = label(row, { Name = "Username", Position = UDim2.fromOffset(52, 26), Size = UDim2.fromOffset(room, 18), Text = "@" .. entry.Name, TextSize = 13, TextTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd })
-	remember(userLabel, { TextTransparency = 0.5 })
-	if canKick then
-		local kick = new("TextButton", { Name = "Kick", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 0), Size = UDim2.fromOffset(88, LIST.Row), BackgroundTransparency = 1, AutoButtonColor = false, Text = "" }, row)
-		local back = new("Frame", { Name = "Back", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Size = UDim2.fromOffset(74, 32), BackgroundColor3 = CONFIG.Red, BackgroundTransparency = 1, BorderSizePixel = 0 }, kick)
-		round(back, UDim.new(0, 8))
-		remember(back, { BackgroundTransparency = 0 })
-		local kickIcon = new("ImageLabel", { Name = "Icon", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 11, 0.5, 0), Size = UDim2.fromOffset(15, 15), BackgroundTransparency = 1, Image = CONFIG.Icons.Kick, ImageColor3 = CONFIG.Cream, ImageTransparency = 1, ScaleType = Enum.ScaleType.Fit }, back)
+	local userLabel = label(row, { Name = "Username", Position = UDim2.fromOffset(41, 22), Size = UDim2.new(1, -110, 0, 14), Text = "@" .. entry.Name, TextSize = 12, TextTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd })
+	remember(userLabel, { TextTransparency = 0.55 })
+	if iAmOwner and not me then
+		local kick = new("TextButton", {
+			Name = "Kick",
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.new(1, -4, 0.5, 0),
+			Size = UDim2.fromOffset(0, 26),
+			AutomaticSize = Enum.AutomaticSize.X,
+			BackgroundColor3 = CONFIG.Red,
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			AutoButtonColor = false,
+			Text = "",
+		}, row)
+		round(kick)
+		remember(kick, { BackgroundTransparency = 0.1 })
+		new("UIPadding", { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 10) }, kick)
+		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 5) }, kick)
+		local kickIcon = new("ImageLabel", { Name = "Icon", LayoutOrder = 1, Size = UDim2.fromOffset(13, 13), BackgroundTransparency = 1, Image = CONFIG.Icons.Kick, ImageColor3 = CONFIG.Cream, ImageTransparency = 1 }, kick)
 		remember(kickIcon, { ImageTransparency = 0 })
-		local kickText = label(back, { Name = "Label", Position = UDim2.fromOffset(31, 0), Size = UDim2.new(1, -31, 1, 0), Text = "Kick", TextSize = 16, TextTransparency = 1 })
+		local kickText = label(kick, { Name = "Label", LayoutOrder = 2, Size = UDim2.fromOffset(0, 20), AutomaticSize = Enum.AutomaticSize.X, Text = "Kick", TextSize = 15, TextTransparency = 1 })
 		remember(kickText, { TextTransparency = 0 })
 		kick.Activated:Connect(function()
-			if state.Open and state.Rows[entry.UserId] and state.Rows[entry.UserId].Frame == row then
+			if state.Open then
 				popup.Open(entry)
 			end
 		end)
@@ -357,13 +356,10 @@ local function makeRow(entry, y, ownerId, iAmOwner)
 end
 
 local function rebuild(time)
-	time = state.Open and time or 0
-	if time == 0 then
-		for frame in pairs(state.Leaving) do
-			frame:Destroy()
-		end
-		table.clear(state.Leaving)
+	for _, row in pairs(state.Rows) do
+		row:Destroy()
 	end
+	table.clear(state.Rows)
 	local list = everyone()
 	local ownerId = PlayerListHooks.GetOwnerUserId()
 	local iAmOwner = ownerId == player.UserId
@@ -374,50 +370,15 @@ local function rebuild(time)
 		end
 		return string.lower(a.DisplayName) < string.lower(b.DisplayName)
 	end)
-	local keep = {}
 	for index, entry in ipairs(list) do
-		local y = (index - 1) * (LIST.Row + LIST.Gap)
-		local look = table.concat({ entry.DisplayName, entry.Name, tostring(entry.UserId == ownerId), tostring(iAmOwner) }, "|")
-		local row = state.Rows[entry.UserId]
-		if row and row.Look ~= look then
-			row.Frame:Destroy()
-			row = nil
-		end
-		if not row then
-			row = { Frame = makeRow(entry, y, ownerId, iAmOwner), Look = look }
-			state.Rows[entry.UserId] = row
-			if time > 0 then
-				fadeTree(row.Frame, true, time)
-			end
-		elseif time > 0 then
-			tween(row.Frame, time, { Position = UDim2.fromOffset(0, y) }, Enum.EasingStyle.Quint)
-		else
-			row.Frame.Position = UDim2.fromOffset(0, y)
-		end
-		keep[entry.UserId] = true
-	end
-	for userId, row in pairs(state.Rows) do
-		if not keep[userId] then
-			local frame = row.Frame
-			state.Rows[userId] = nil
-			if time > 0 then
-				state.Leaving[frame] = true
-				fadeTree(frame, false, time * 0.55)
-				tween(frame, time, { Size = UDim2.fromOffset(ROW_W, 0) }, Enum.EasingStyle.Quint)
-				task.delay(time + 0.02, function()
-					state.Leaving[frame] = nil
-					frame:Destroy()
-				end)
-			else
-				frame:Destroy()
-			end
-		end
+		state.Rows[entry] = makeRow(entry, index, ownerId, iAmOwner)
 	end
 	pillCount.Text = tostring(#list)
 	sizePill()
 	headerCount.Text = #list .. " / " .. CONFIG.MaxPlayers
-	state.Shown = #list
-	state.fitRows(time)
+	if state.Open then
+		fadeTree(rowsHolder, true, time or 0)
+	end
 end
 
 local function placeAll()
@@ -474,7 +435,6 @@ local function setOpen(on)
 		return
 	end
 	state.Open = on
-	player:SetAttribute("PlayerListOpen", on)
 	state.Token += 1
 	local mine = state.Token
 	if on then
@@ -722,16 +682,7 @@ do
 		end
 		hide()
 		notify("Successfully kicked " .. target.DisplayName)
-		if target.Player then
-			state.Gone[target.UserId] = true
-			task.delay(6, function()
-				state.Gone[target.UserId] = nil
-				rebuild(0.22)
-			end)
-		end
-		task.delay(0.1, function()
-			rebuild(0.22)
-		end)
+		rebuild(0.15)
 	end
 	local function startHold(input)
 		if p.Done or p.Holding then
@@ -775,13 +726,12 @@ do
 	close.Activated:Connect(hide)
 end
 
-Players.PlayerAdded:Connect(function(joined)
-	state.Gone[joined.UserId] = nil
-	rebuild(0.22)
+Players.PlayerAdded:Connect(function()
+	rebuild(0.15)
 end)
 Players.PlayerRemoving:Connect(function()
 	task.defer(function()
-		rebuild(0.22)
+		rebuild(0.15)
 	end)
 end)
 
