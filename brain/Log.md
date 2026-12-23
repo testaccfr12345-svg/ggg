@@ -557,3 +557,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: level UI A liked ("ez good"), making it better.
 - 2026-12-23 The Horizon: level UI left as it is, next = inventory mobile fixes.
 - 2026-12-23 The Horizon: inventory work paused, next = new UIs for the Creative gamepass.
+- 2026-12-23 The Horizon: Creative menu wanted, feature list proposed, waiting for picks.
