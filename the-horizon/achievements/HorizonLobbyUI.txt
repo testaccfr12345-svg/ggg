@@ -1721,7 +1721,7 @@ MarketplaceService.PromptProductPurchaseFinished:Connect(function(userId, produc
 			loadWorlds()
 			if state.maxWorlds > before then
 				sfx("success")
-				Notify("World slot unlocked", true)
+				Notify("Purchase was successful", true)
 			end
 		end)
 		return

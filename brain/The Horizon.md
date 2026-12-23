@@ -315,4 +315,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-23: Get spins wheel: NO glow around the middle ball; ball = EXACT position and size of the SPIN ball (y 330, 220); all ring circles the same colour as the 25 circle (others looked too golden/orange).
 - 2026-12-23: wants a QUICK TRANSITION when Get spins opens (+) and closes. Built: ball stays solid (SPIN turns into 100), page fades, circles glide out from behind the ball 0.3 s, close = backwards 0.16 s. No pops / bounces.
 - 2026-12-23: transition "good". "25 spins +" must NOT get dim when the Get spins shop is open, and sits very slightly lower (5 units: y -8 -> -3).
-- 2026-12-23: buying anything from GENETICS (spins, 2x Luck, Auto spin, 2 Genetics, Genetics Book) shows "Purchase was successful" (green check), on the genetics page AND the main Shop page. Worlds / items (Creative, Death Beacon, slots, Starter Kit...) keep their own texts.
+- 2026-12-23: EVERY purchase shows "Purchase was successful" (green check): all genetics things, all passes and items on the Shop page. Gifts keep "<item> sent to <name>", donations keep their own thank you.

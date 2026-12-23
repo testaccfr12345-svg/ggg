@@ -818,7 +818,7 @@ return function(K, env)
 					if it.kind == "pass" then
 						unlock(it)
 					end
-					notify(it.cat == "Genetics" and "Purchase was successful" or it.kind == "pass" and it.name .. " unlocked" or it.name .. " bought", true)
+					notify("Purchase was successful", true)
 				else
 					notify("Coming soon", false)
 				end
@@ -838,13 +838,13 @@ return function(K, env)
 		local it = byId[pid]
 		if pl == player and bought and it then
 			unlock(it)
-			notify(it.cat == "Genetics" and "Purchase was successful" or it.name .. " unlocked", true)
+			notify("Purchase was successful", true)
 		end
 	end)
 	MarketplaceService.PromptProductPurchaseFinished:Connect(function(uid, pid, bought)
 		local it = byId[pid]
 		if uid == player.UserId and bought and it then
-			notify(it.name .. " bought", true)
+			notify("Purchase was successful", true)
 		end
 	end)
 	K.showNow(g, false)
