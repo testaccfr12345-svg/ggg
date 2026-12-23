@@ -1040,7 +1040,7 @@ end)
 do
 	local tick = 0
 	RunService.RenderStepped:Connect(function(dt)
-		local target = S.barOn and (not S.open or S.open == "aim") and 1 or 0
+		local target = S.barOn and (not S.open or S.open == "aim") and not player:GetAttribute("PlayerListOpen") and 1 or 0
 		if S.barA ~= target then
 			S.barA = target > S.barA and math.min(1, S.barA + dt / 0.18) or math.max(0, S.barA - dt / 0.14)
 			UI.barHolder.Visible = S.holding and S.barA > 0

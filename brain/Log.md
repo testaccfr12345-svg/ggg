@@ -627,3 +627,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: player list goes into the pins test place.
 - 2026-12-23 The Horizon: player list installed next to the pins.
 - 2026-12-23 The Horizon: settings gear no longer touches chat.
+- 2026-12-23 The Horizon: player list: smooth kick, new sizes, gift look.
+- 2026-12-23 The Horizon: player list v2 built (no flicker, gift look).
