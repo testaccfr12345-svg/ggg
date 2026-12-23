@@ -11,7 +11,7 @@ local playerGui = player:WaitForChild("PlayerGui")
 local CONFIG = {
 	ShowTest = false,
 	MaxPins = 10,
-	MenuScale = 0.82,
+	MenuScale = 0.738,
 	NameMax = 20,
 	Range = 300,
 	FontScale = 1.354,
@@ -493,14 +493,14 @@ function K.buildTiles()
 			parts = { f, drop, eye, edit, name, dist }
 			p.look = { drop = drop, name = name, dist = dist }
 			K.paintPin(p, 0)
-			K.tap(f, Vector2.new(0, 0), Vector2.new(96, 96), function()
+			K.tap(f, Vector2.new(0, 0), Vector2.new(104, 104), function()
 				p.visible = not p.visible
 				PinHooks.SetVisible(p.id, p.visible)
 				K.swapIcon(eye, p.visible and CONFIG.Icons.Eye or CONFIG.Icons.EyeOff, p.visible and 0.2 or 0.55)
 				K.paintPin(p, 0.2)
 				K.updateBar(true)
 			end)
-			K.tap(f, Vector2.new(T.X - 96, 0), Vector2.new(96, 96), function()
+			K.tap(f, Vector2.new(T.X - 104, 0), Vector2.new(104, 104), function()
 				K.openEdit(p)
 			end)
 			p.distLabel = dist
@@ -565,6 +565,28 @@ do
 	end
 	UI.cancel:FindFirstChildOfClass("UIStroke"):Destroy()
 	UI.cancel.BackgroundTransparency = 0.92
+end
+
+UI.sure = K.panel("PinDelete", 520, 346)
+do
+	local f = UI.sure
+	local MID = Enum.TextXAlignment.Center
+	K.text(f, 40, { Name = "Title", Text = "Delete pin", Position = UDim2.fromOffset(26, 16), Size = UDim2.fromOffset(400, 54) })
+	UI.sureDrop = K.image(f, CONFIG.Icons.Drop, 84, { Name = "Drop", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 120) })
+	UI.sureName = K.text(f, 34, { Name = "PinName", Text = "", Position = UDim2.fromOffset(24, 162), Size = UDim2.new(1, -48, 0, 46), TextXAlignment = MID, TextTruncate = Enum.TextTruncate.AtEnd })
+	K.text(f, 22, { Name = "Note", Text = "This cannot be undone.", Position = UDim2.fromOffset(24, 211), Size = UDim2.new(1, -48, 0, 30), TextXAlignment = MID, TextTransparency = 0.35 })
+	UI.sureNo = K.button(f, "Cancel", 230, 64, false, 27)
+	UI.sureNo.Position = UDim2.fromOffset(24, 258)
+	UI.sureNo:FindFirstChildOfClass("UIStroke"):Destroy()
+	UI.sureNo.BackgroundTransparency = 0.92
+	local label
+	UI.sureYes, label = K.button(f, "Delete", 230, 64, true, 30)
+	UI.sureYes.Position = UDim2.fromOffset(266, 258)
+	UI.sureYes.BackgroundColor3 = Color3.fromRGB(196, 85, 63)
+	label.TextColor3 = CONFIG.Text
+	for _, b in ipairs({ UI.sureNo, UI.sureYes }) do
+		b:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 10)
+	end
 end
 
 function K.pickColor(i, animate)
@@ -768,7 +790,7 @@ function K.show(which, instant)
 		S.lockUntil = now + (which and 0.26 or 0.18) + 0.1
 	end
 	S.open = which
-	local windows = { list = UI.list, form = UI.form, aim = UI.aim }
+	local windows = { list = UI.list, form = UI.form, sure = UI.sure, aim = UI.aim }
 	S.shown = which and windows[which] or nil
 	if which and which ~= "aim" then
 		player:SetAttribute("OpenUI", "Pins")
@@ -857,6 +879,9 @@ function K.openEdit(p)
 end
 
 function K.save()
+	if S.open ~= "form" then
+		return
+	end
 	local name = UI.input.Text:gsub("^%s+", ""):gsub("%s+$", "")
 	if S.edit then
 		local p = S.edit
@@ -876,9 +901,20 @@ function K.save()
 	K.openList()
 end
 
+function K.askDelete()
+	local p = S.edit
+	if not p or S.open ~= "form" then
+		return
+	end
+	K.settle(UI.sure)
+	UI.sureDrop.ImageColor3 = CONFIG.Colors[p.color] or CONFIG.Text
+	UI.sureName.Text = p.name
+	K.show("sure")
+end
+
 function K.delete()
 	local p = S.edit
-	if not p then
+	if not p or S.open ~= "sure" then
 		return
 	end
 	for i, q in ipairs(S.pins) do
@@ -893,14 +929,26 @@ function K.delete()
 end
 
 UI.pinsButton.Activated:Connect(K.togglePins)
-K.tap(UI.listClose, Vector2.new(-27, -27), Vector2.new(95, 95), function()
+K.tap(UI.listClose, Vector2.new(-32, -32), Vector2.new(105, 105), function()
 	K.show(nil)
 end)
-UI.cancel.Activated:Connect(function()
-	K.openList()
+function K.wideTap(b, side, extra, fn)
+	local hit = K.tap(b, Vector2.new(-side, -16), Vector2.new(0, 0), fn)
+	hit.Size = UDim2.new(1, side + extra, 0, 104)
+end
+K.wideTap(UI.cancel, 6, 6, function()
+	if S.open == "form" then
+		K.openList()
+	end
 end)
-UI.save.Activated:Connect(K.save)
-UI.del.Activated:Connect(K.delete)
+K.wideTap(UI.save, 6, 24, K.save)
+K.wideTap(UI.del, 24, 6, K.askDelete)
+K.wideTap(UI.sureNo, 24, 6, function()
+	if S.open == "sure" then
+		K.show("form")
+	end
+end)
+K.wideTap(UI.sureYes, 6, 24, K.delete)
 UI.aimCancel.Activated:Connect(function()
 	K.openList()
 end)

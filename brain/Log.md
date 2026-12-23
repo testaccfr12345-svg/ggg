@@ -622,3 +622,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: pins name / studs overlap fixed.
 - 2026-12-23 The Horizon: pins windows 18 % smaller, X at the forge spot.
 - 2026-12-23 The Horizon: smaller pins windows saved, tap areas kept big.
+- 2026-12-23 The Horizon: pins delete confirmation, windows 10 % smaller.
+- 2026-12-23 The Horizon: pins delete confirmation built and saved.
