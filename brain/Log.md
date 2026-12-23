@@ -677,3 +677,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: Creative menu + 10 more features (3-12 of the list, no super punch / explosion); 10 new ideas proposed.
 - 2026-12-23 The Horizon: Creative menu + earthquake, loot drop, cage; 8 more ideas proposed.
 - 2026-12-23 The Horizon: Creative menu + watch player, animal hunts a player; 20 more ideas proposed.
+- 2026-12-23 The Horizon: Creative / admin list closed (+ player inventory view and edit, bring all, fly / no damage / speed for players); new team-only Servers page (see + join any server hidden); go for the UI design.
