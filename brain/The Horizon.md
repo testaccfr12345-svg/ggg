@@ -356,3 +356,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-23: GO for the kick flicker fix (old look stays). "Successfully kicked" message sits too high -> same spot as "Purchase was successful" in the lobby.
 - 2026-12-23: player list + kick message must lie OVER all buttons and the compass ("overlay all buttons, even the pointer too"): DisplayOrder list 38, pop-up 40, message 58. In the script file, NOT installed yet: he stopped the install / save of the flicker fix, wait for his go.
 - 2026-12-23: he said yes: installed + saved in HorizonGameTest.rbxl: no kick flicker, kick message at the purchase spot, list / message over all buttons, list cut at half of player 5, 7 test players. 0 errors.
+- 2026-12-23: pins: X a little bigger (41 -> 48, same centre); aim buttons Cancel / Pin here smaller (110x34 -> 96x30) and sharper corners (12 -> 7).
+- 2026-12-23: bigger X + smaller sharper Cancel / Pin here BUILT + saved in HorizonGameTest.rbxl (tap areas 112x46 units, X 104).

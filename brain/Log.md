@@ -640,3 +640,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: fix kick flicker, kick message at the purchase message spot.
 - 2026-12-23 The Horizon: player list and kick message over all buttons (script only, install stopped by him).
 - 2026-12-23 The Horizon: final player list installed and saved.
+- 2026-12-23 The Horizon: pins X bigger, aim buttons smaller and sharper.
+- 2026-12-23 The Horizon: pins X and aim buttons saved.

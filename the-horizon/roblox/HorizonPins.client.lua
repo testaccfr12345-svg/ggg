@@ -357,8 +357,8 @@ end
 local WIN = CONFIG.Window
 UI.list = K.panel("PinsWindow", 860, 520)
 K.text(UI.list, 40, { Name = "Title", Text = "Pins", Position = UDim2.fromOffset(26, 16), Size = UDim2.fromOffset(300, 54) })
-UI.listClose = K.iconButton(UI.list, CONFIG.Icons.Close, 41, 22)
-UI.listClose.Position = UDim2.new(1, -54, 0, 12)
+UI.listClose = K.iconButton(UI.list, CONFIG.Icons.Close, 48, 26)
+UI.listClose.Position = UDim2.new(1, -58, 0, 9)
 UI.grid = K.new("ScrollingFrame", { Name = "Grid", Position = UDim2.fromOffset(WIN.Pad, WIN.Top), Size = UDim2.fromOffset(WIN.Cols * WIN.Tile.X + (WIN.Cols - 1) * WIN.Gap, 2 * WIN.Tile.Y + WIN.Gap), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 0, ScrollingDirection = Enum.ScrollingDirection.Y, CanvasSize = UDim2.new(), ElasticBehavior = Enum.ElasticBehavior.Never }, UI.list)
 UI.tiles = {}
 
@@ -651,15 +651,18 @@ end)
 UI.aim = K.new("Frame", { Name = "Aim", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false }, UI.stage)
 UI.aimDot = K.image(UI.aim, "rbxassetid://123785513666688", 8, { Name = "Dot", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(448, 207), ImageRectOffset = Vector2.new(0, 0), ImageRectSize = Vector2.new(128, 128), ImageColor3 = Color3.new(1, 1, 1) })
 UI.aimText = K.text(UI.aim, 16, { Text = "Pin this spot", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(448, 216), Size = UDim2.fromOffset(300, 22), TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = Color3.new(1, 1, 1) })
-UI.aimCancel = K.button(UI.aim, "Cancel", 110, 34, false, 17)
+UI.aimCancel = K.button(UI.aim, "Cancel", 96, 30, false, 15)
 UI.aimCancel.BackgroundColor3 = CONFIG.Panel
 UI.aimCancel.BackgroundTransparency = 0.45
-UI.aimCancel.Position = UDim2.fromOffset(448 - 118, 306)
-UI.aimPin, UI.aimPinLabel = K.button(UI.aim, "Pin here", 110, 34, true, 17)
-UI.aimPin.Position = UDim2.fromOffset(448 + 8, 306)
-UI.aimPinLabel.Size = UDim2.new(1, -18, 1, 0)
-UI.aimPinLabel.Position = UDim2.fromOffset(18, 0)
-UI.aimPinIcon = K.image(UI.aimPin, CONFIG.Icons.Pins, 15, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 16, 0.5, 0), ImageColor3 = CONFIG.Dark })
+UI.aimCancel.Position = UDim2.fromOffset(448 - 102, 308)
+UI.aimPin, UI.aimPinLabel = K.button(UI.aim, "Pin here", 96, 30, true, 15)
+UI.aimPin.Position = UDim2.fromOffset(448 + 6, 308)
+UI.aimPinLabel.Size = UDim2.new(1, -16, 1, 0)
+UI.aimPinLabel.Position = UDim2.fromOffset(16, 0)
+for _, b in ipairs({ UI.aimCancel, UI.aimPin }) do
+	b:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 7)
+end
+UI.aimPinIcon = K.image(UI.aimPin, CONFIG.Icons.Pins, 14, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 13, 0.5, 0), ImageColor3 = CONFIG.Dark })
 UI.aimHint = K.text(UI.aim, 13, { Text = "Click to pin  ·  Right click to cancel", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(448, 344), Size = UDim2.fromOffset(300, 16), TextXAlignment = Enum.TextXAlignment.Center, TextTransparency = 0.4, Visible = not touch })
 
 function K.collect(root)
@@ -929,7 +932,7 @@ function K.delete()
 end
 
 UI.pinsButton.Activated:Connect(K.togglePins)
-K.tap(UI.listClose, Vector2.new(-32, -32), Vector2.new(105, 105), function()
+K.tap(UI.listClose, Vector2.new(-28, -28), Vector2.new(104, 104), function()
 	K.show(nil)
 end)
 function K.wideTap(b, side, extra, fn)
@@ -949,10 +952,10 @@ K.wideTap(UI.sureNo, 24, 6, function()
 	end
 end)
 K.wideTap(UI.sureYes, 6, 24, K.delete)
-UI.aimCancel.Activated:Connect(function()
+K.tap(UI.aimCancel, Vector2.new(-10, -8), Vector2.new(112, 46), function()
 	K.openList()
 end)
-UI.aimPin.Activated:Connect(function()
+K.tap(UI.aimPin, Vector2.new(-6, -8), Vector2.new(112, 46), function()
 	if S.aimOk and S.aimPos then
 		K.openNew(S.aimPos)
 	end
