@@ -675,3 +675,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: Creative menu + zombies, lightning, low gravity, big message; proposed Reset all + recent items as the last two.
 - 2026-12-23 The Horizon: Creative menu, he wants more; 12 new ideas proposed.
 - 2026-12-23 The Horizon: Creative menu + 10 more features (3-12 of the list, no super punch / explosion); 10 new ideas proposed.
+- 2026-12-23 The Horizon: Creative menu + earthquake, loot drop, cage; 8 more ideas proposed.
