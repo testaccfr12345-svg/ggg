@@ -605,3 +605,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: update prompt for another Claude, only changed parts.
 - 2026-12-23 The Horizon: prompt goes in chat as text, parts in one zip.
 - 2026-12-23 RULE: prompts for another Claude = only what is new and what it applies to, no scripting or server advice.
+- 2026-12-23 The Horizon: gift message is "Purchase was successful" too.

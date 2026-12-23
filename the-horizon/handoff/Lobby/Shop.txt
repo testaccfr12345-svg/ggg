@@ -732,7 +732,7 @@ return function(K, env)
 					Gift.owners[it.key] = map
 					Gift.pick = nil
 				end
-				notify(it.name .. " sent to " .. p.name, true)
+				notify("Purchase was successful", true)
 			elseif type(msg) == "string" then
 				notify(msg, false)
 			end

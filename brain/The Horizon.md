@@ -320,3 +320,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-23: wants a PROMPT for another Claude with ONLY the new / changed parts of the lobby UI (gift UI alone, things alone, updates alone), never the full scripts. Made in `the-horizon/gift/prompt/`.
 - 2026-12-23: update prompt: he wants the prompt as TEXT IN CHAT (not a file) and the parts in ONE zip (`zips/Lobby_UI_Update_Parts.zip`: PART_1-3 + SMALL_EDITS, no full scripts).
 - 2026-12-23: RULE for prompts to another Claude: only say what it IS and what it applies to ("gift UI, applied to all shop items"). NO script locations, NO scripting advice, NO how-to, especially NOTHING about server side.
+- 2026-12-23: gifts do NOT say "<item> sent to <name>", they say "Purchase was successful" like every purchase. Prompt for the other Claude = UI only, nothing extra.
