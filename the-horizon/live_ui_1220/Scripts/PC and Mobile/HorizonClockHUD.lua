@@ -777,6 +777,8 @@ local CONFIG = {
 	Icons = {
 		Sun = { Image = "rbxassetid://76346199364539", Size = 42 },
 		Moon = { Image = "rbxassetid://110725796272024", Size = 42 },
+		Rain = { Image = "rbxassetid://106946776804664", Size = 42 },
+		Thunderstorm = { Image = "rbxassetid://76259879159102", Size = 42 },
 		Cold = { Image = "rbxassetid://106049028984223", Size = 35 },
 		Normal = { Image = "rbxassetid://78891740843126", Size = 35 },
 		Hot = { Image = "rbxassetid://94030415428041", Size = 42 },
@@ -793,6 +795,15 @@ local function GetTemperature()
 		return temperature
 	end
 	return testTemperature
+end
+
+local function GetWeather()
+	local weather = workspace:GetAttribute("Weather")
+	weather = type(weather) == "string" and string.lower(weather) or ""
+	if string.find(weather, "thunder", 1, true) or string.find(weather, "storm", 1, true) then
+		return "Thunderstorm"
+	end
+	return string.find(weather, "rain", 1, true) and "Rain" or nil
 end
 
 local player = Players.LocalPlayer
@@ -1178,7 +1189,7 @@ local function warnTween(object, goal)
 	t:Play()
 end
 
-local shown = { Time = nil, Day = nil, Temp = nil, Icon = nil, Warn = false }
+local shown = { Time = nil, TimeIcon = nil, Temp = nil, Icon = nil, Warn = false }
 local pendingMessage = nil
 
 local function lookOpen()
@@ -1211,6 +1222,26 @@ local function setWarning(kind)
 	return previous
 end
 
+local function showTimeIcon(name)
+	if name == shown.TimeIcon then
+		return
+	end
+	local first = shown.TimeIcon == nil
+	shown.TimeIcon = name
+	if first then
+		timeIcon.Image = CONFIG.Icons[name].Image
+		return
+	end
+	local out = TweenService:Create(timeIcon, TweenInfo.new(0.2, Enum.EasingStyle.Sine, Enum.EasingDirection.In), { ImageTransparency = 1 })
+	out.Completed:Connect(function(state)
+		if state == Enum.PlaybackState.Completed and shown.TimeIcon == name then
+			timeIcon.Image = CONFIG.Icons[name].Image
+			TweenService:Create(timeIcon, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { ImageTransparency = 0 }):Play()
+		end
+	end)
+	out:Play()
+end
+
 local function update()
 	local text, isDay = formatTime(Lighting.ClockTime)
 	if text ~= shown.Time then
@@ -1218,10 +1249,7 @@ local function update()
 		timeLabel.Text = text
 		placeHaze(timeHaze, text, CONFIG.TimeSize, CONFIG.Top, CONFIG.Icons.Sun.Size)
 	end
-	if isDay ~= shown.Day then
-		shown.Day = isDay
-		timeIcon.Image = isDay and CONFIG.Icons.Sun.Image or CONFIG.Icons.Moon.Image
-	end
+	showTimeIcon(GetWeather() or (isDay and "Sun" or "Moon"))
 	local temp = math.floor((tonumber(GetTemperature()) or 0) + 0.5)
 	if temp ~= shown.Temp then
 		shown.Temp = temp
@@ -1259,6 +1287,7 @@ local function tick()
 	task.delay(CONFIG.UpdateEvery, tick)
 end
 tick()
+workspace:GetAttributeChangedSignal("Weather"):Connect(update)
 
 if SHOW_TEST_BUTTONS then
 	local testGui = new("ScreenGui", {
@@ -1271,7 +1300,7 @@ if SHOW_TEST_BUTTONS then
 		Name = "TestButtons",
 		AnchorPoint = Vector2.new(0, 0.5),
 		Position = UDim2.new(0, 16, 0.5, 0),
-		Size = UDim2.fromOffset(100, 4 * 42 - 6),
+		Size = UDim2.fromOffset(100, 5 * 42 - 6),
 		BackgroundTransparency = 1,
 	}, testGui)
 	new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }, holder)
@@ -1311,6 +1340,10 @@ if SHOW_TEST_BUTTONS then
 		else
 			Lighting.ClockTime = 11 + 5 / 60
 		end
+	end)
+	local weathers = { Clear = "Rain", Rain = "Thunderstorm", Thunderstorm = "Clear" }
+	testButton(5, "Weather", function()
+		workspace:SetAttribute("Weather", weathers[workspace:GetAttribute("Weather") or "Clear"] or "Clear")
 	end)
 	gui.Destroying:Connect(function()
 		testGui:Destroy()
