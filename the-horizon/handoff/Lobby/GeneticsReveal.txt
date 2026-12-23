@@ -758,10 +758,10 @@ local function reveal(K, E)
 	end }
 end
 local function buildShop(K, shopRoot, packs, textW)
-	local new, frame, text, round, circle, button = K.new, K.frame, K.text, K.round, K.circle, K.button
+	local new, frame, text, round, button = K.new, K.frame, K.text, K.round, K.button
 	local V2, MID, C = K.V2, K.MID, K.C
 	local shopBtns = {}
-	local CXY, RW, RH, SIZE = 356, 310, 203, 134
+	local CXY, RW, RH, SIZE = 330, 310, 203, 134
 	local title = text(shopRoot, "Get spins", 97, { Name = "Title", Position = UDim2.fromOffset(40, 84), Size = UDim2.fromOffset(600, 68.4) })
 	new("UIStroke", { Parent = title, Color = BLACK, Thickness = 1.5, Transparency = 0.75 })
 	for k = 0, 119 do
@@ -797,37 +797,34 @@ local function buildShop(K, shopRoot, packs, textW)
 		table.insert(rounds, { b = b, blur = blur })
 	end
 	local best = packs[#packs]
-	for k = 20, 1, -1 do
-		circle(shopRoot, 236 + k * 6, C.accent, 0.985, { Name = "Glow", AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, CXY), ZIndex = 2 })
-	end
-	local ball = new("TextButton", { Parent = shopRoot, Name = "Best", Text = "", AutoButtonColor = false, AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, CXY), Size = UDim2.fromOffset(236, 236), BackgroundColor3 = WHITE, BackgroundTransparency = 0, ZIndex = 4 })
+	local ball = new("TextButton", { Parent = shopRoot, Name = "Best", Text = "", AutoButtonColor = false, AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, CXY), Size = UDim2.fromOffset(220, 220), BackgroundColor3 = WHITE, BackgroundTransparency = 0, ZIndex = 4 })
 	round(ball, UDim.new(0.5, 0))
 	local gold = Instance.new("UIGradient")
 	gold.Rotation = 55
 	gold.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, hex("F8DC92")), ColorSequenceKeypoint.new(0.45, hex("E9B949")), ColorSequenceKeypoint.new(1, hex("A07818")) })
 	gold.Parent = ball
-	line(ball, "BEST VALUE", 24, -89, { Name = "Tag", TextColor3 = C.dark, TextTransparency = 0.25 })
-	local big = line(ball, tostring(best[1]), 100, -36, { Name = "Amount", TextColor3 = C.dark })
+	line(ball, "BEST VALUE", 23, -82, { Name = "Tag", TextColor3 = C.dark, TextTransparency = 0.25 })
+	local big = line(ball, tostring(best[1]), 100, -34, { Name = "Amount", TextColor3 = C.dark })
 	local grow = Instance.new("UIScale")
-	grow.Scale = 1.19
+	grow.Scale = 1.1
 	grow.Parent = big
-	line(ball, "spins", 32, 17, { Name = "Word", TextColor3 = C.dark })
-	line(ball, "R$ " .. best[2], 54, 58, { Name = "Price", TextColor3 = C.dark })
+	line(ball, "spins", 30, 15, { Name = "Word", TextColor3 = C.dark })
+	line(ball, "R$ " .. best[2], 50, 53, { Name = "Price", TextColor3 = C.dark })
 	shopBtns[ball] = best
-	local was = text(shopRoot, "R$ " .. best[1] * packs[1][2], 30, { Name = "Was", AnchorPoint = V2(1, 0.5), Position = UDim2.new(0.5, -7, 0, CXY + 147), Size = UDim2.fromOffset(textW("R$ " .. best[1] * packs[1][2], 30) + 2, 34), TextXAlignment = MID, TextTransparency = 0.45, ZIndex = 3 })
+	local was = text(shopRoot, "R$ " .. best[1] * packs[1][2], 30, { Name = "Was", AnchorPoint = V2(1, 0.5), Position = UDim2.new(0.5, -7, 0, CXY + 137), Size = UDim2.fromOffset(textW("R$ " .. best[1] * packs[1][2], 30) + 2, 34), TextXAlignment = MID, TextTransparency = 0.45, ZIndex = 3 })
 	frame(was, { Name = "Strike", AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 2), Size = UDim2.new(1, 4, 0, 2), BackgroundColor3 = C.text, BackgroundTransparency = 0.45, ZIndex = 4 })
-	text(shopRoot, save(best), 30, { Name = "BestSave", AnchorPoint = V2(0, 0.5), Position = UDim2.new(0.5, 7, 0, CXY + 147), Size = UDim2.fromOffset(140, 34), TextColor3 = GREEN, ZIndex = 3 })
+	text(shopRoot, save(best), 30, { Name = "BestSave", AnchorPoint = V2(0, 0.5), Position = UDim2.new(0.5, 7, 0, CXY + 137), Size = UDim2.fromOffset(140, 34), TextColor3 = GREEN, ZIndex = 3 })
 	local leave = button(shopRoot, { name = "BackButton", pos = UDim2.fromOffset(13, 636), size = UDim2.fromOffset(160, 48), r = 11, bg = C.panel, bgT = K.PANEL_T, strokeT = 0.84 })
 	leave.ZIndex = 3
 	K.icon(leave, "back", 26, C.text, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromOffset(26, 24) })
 	text(leave, "Back", 30, { AnchorPoint = V2(0, 0.5), Position = UDim2.new(0, 46, 0.5, 0), Size = UDim2.new(1, -56, 0, 30) })
 	return shopBtns, function()
+		local at, size = rounds[4].b.AbsolutePosition, rounds[4].b.AbsoluteSize
+		local keys = {}
+		for i = 0, 4 do
+			keys[i + 1] = ColorSequenceKeypoint.new(i / 4, K.campfire.tone(at + Vector2.new(size.X / 2, size.Y * i / 4)):Lerp(C.panel, 0.52))
+		end
 		for _, r in ipairs(rounds) do
-			local at, size = r.b.AbsolutePosition, r.b.AbsoluteSize
-			local keys = {}
-			for i = 0, 4 do
-				keys[i + 1] = ColorSequenceKeypoint.new(i / 4, K.campfire.tone(at + Vector2.new(size.X / 2, size.Y * i / 4)):Lerp(C.panel, 0.52))
-			end
 			r.blur.Color = ColorSequence.new(keys)
 		end
 	end
