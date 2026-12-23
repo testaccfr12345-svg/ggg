@@ -630,3 +630,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: player list: smooth kick, new sizes, gift look.
 - 2026-12-23 The Horizon: player list v2 built (no flicker, gift look).
 - 2026-12-23 The Horizon: player list v2 rejected, old one restored.
+- 2026-12-23 The Horizon: better world code row for the player list wanted; flicker fix on hold.
+- 2026-12-23 The Horizon: 5 world code designs sent.
