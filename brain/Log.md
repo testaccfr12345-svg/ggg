@@ -607,3 +607,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 RULE: prompts for another Claude = only what is new and what it applies to, no scripting or server advice.
 - 2026-12-23 The Horizon: gift message is "Purchase was successful" too.
 - 2026-12-23 The Horizon: back to pins; admin panel parked as an idea.
+- 2026-12-23 The Horizon: pins sizing hated, redo.
+- 2026-12-23 The Horizon: pins resize A/B/C sent.

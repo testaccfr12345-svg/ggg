@@ -322,3 +322,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-23: RULE for prompts to another Claude: only say what it IS and what it applies to ("gift UI, applied to all shop items"). NO script locations, NO scripting advice, NO how-to, especially NOTHING about server side.
 - 2026-12-23: gifts do NOT say "<item> sent to <name>", they say "Purchase was successful" like every purchase. Prompt for the other Claude = UI only, nothing extra.
 - 2026-12-23: gift + spins done. He mentioned "admin panel" (idea, not started), then said "back to PINS". Now on pins again.
+- 2026-12-23: PINS window: "we need a better design, not design, like the SIZINGS, i fucking hate it, its so bad". Redo sizes and spacing of the pins windows, picture first.
+- 2026-12-23: pins resize designs sent (`design/compass_pins/pins_resize_v1.png`): A = rows 379x86 in 2 columns like the gift window (820x396), B = big cards 261x202 in 3 columns, C = side panel 430x620 on the right. Pin icons 46-66, buttons 50+ units, name 29-31, thin dashed New pin. My pick A. Waiting.
