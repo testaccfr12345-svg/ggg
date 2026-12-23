@@ -660,3 +660,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: 4 rain + thunderstorm icon styles sent.
 - 2026-12-23 The Horizon: weather icons = cream cloud, upload.
 - 2026-12-23 The Horizon: weather in the clock built, Rustudio token expired.
+- 2026-12-23 The Horizon: weather clock in Rustudio, waiting for his look.
