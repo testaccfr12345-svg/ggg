@@ -102,7 +102,7 @@ local gui = new("ScreenGui", {
 	Name = "HorizonPlayerList",
 	ResetOnSpawn = false,
 	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-	DisplayOrder = 25,
+	DisplayOrder = 38,
 }, playerGui)
 pcall(function()
 	gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
@@ -204,11 +204,16 @@ local rowsLayout = new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder 
 rowsHolder:SetAttribute("BaseScrollBarImageTransparency", 0.6)
 rowsHolder.ScrollBarImageTransparency = 1
 
-local state = { Open = false, Fades = {}, Rows = {}, Fakes = {}, Headshots = {}, Token = 0 }
-function state.fitRows()
-	local full = rowsLayout.AbsoluteContentSize.Y
+local state = { Open = false, Fades = {}, Leaving = {}, Gone = {}, Count = 1, Rows = {}, Fakes = {}, Headshots = {}, Token = 0 }
+function state.fitRows(time)
 	local room = gui.AbsoluteSize.Y - (state.DropY or 62) - 59 - (state.CodeHeight or 0)
-	rowsHolder.Size = UDim2.new(1, 0, 0, math.max(40, math.min(full, room, CONFIG.MaxRows * 40)))
+	local full = state.Count > CONFIG.MaxRows and CONFIG.MaxRows * 40 - 17 or state.Count * 40
+	local goal = UDim2.new(1, 0, 0, math.max(40, math.min(full, room)))
+	if time and time > 0 then
+		tween(rowsHolder, time, { Size = goal }, Enum.EasingStyle.Quint)
+	else
+		rowsHolder.Size = goal
+	end
 	task.defer(state.paintFade)
 end
 function state.paintFade()
@@ -220,7 +225,7 @@ function state.paintFade()
 	local rest = rowsLayout.AbsoluteContentSize.Y - view
 	local above = rest > 1 and math.clamp(y / 24, 0, 1) or 0
 	local below = rest > 1 and math.clamp((rest - y) / 24, 0, 1) or 0
-	local band = 38
+	local band = 28
 	for _, item in ipairs(state.Fades) do
 		local object = item.Object
 		local y0, h = object.AbsolutePosition.Y - top, math.max(1, object.AbsoluteSize.Y)
@@ -241,8 +246,11 @@ function state.paintFade()
 	end
 end
 rowsHolder:GetPropertyChangedSignal("CanvasPosition"):Connect(state.paintFade)
-rowsLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(state.fitRows)
-gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(state.fitRows)
+rowsLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(state.paintFade)
+rowsHolder:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(state.paintFade)
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+	state.fitRows()
+end)
 
 local FADE_PROPS = {
 	Frame = { "BackgroundTransparency" },
@@ -349,7 +357,9 @@ end
 local function everyone()
 	local list = {}
 	for _, p in ipairs(Players:GetPlayers()) do
-		table.insert(list, { UserId = p.UserId, Name = p.Name, DisplayName = p.DisplayName, Player = p })
+		if not state.Gone[p.UserId] then
+			table.insert(list, { UserId = p.UserId, Name = p.Name, DisplayName = p.DisplayName, Player = p })
+		end
 	end
 	for _, fake in ipairs(state.Fakes) do
 		table.insert(list, fake)
@@ -416,7 +426,7 @@ local function makeRow(entry, order, ownerId, iAmOwner)
 		local kickText = label(kick, { Name = "Label", LayoutOrder = 2, Size = UDim2.fromOffset(0, 20), AutomaticSize = Enum.AutomaticSize.X, Text = "Kick", TextSize = 15, TextTransparency = 1 })
 		remember(kickText, { TextTransparency = 0 })
 		kick.Activated:Connect(function()
-			if state.Open then
+			if state.Open and not state.Leaving[row] then
 				popup.Open(entry)
 			end
 		end)
@@ -424,12 +434,27 @@ local function makeRow(entry, order, ownerId, iAmOwner)
 	return row
 end
 
-local function rebuild(time)
-	for _, row in pairs(state.Rows) do
-		row:Destroy()
+local function dropRow(frame)
+	state.Leaving[frame] = nil
+	for i = #state.Fades, 1, -1 do
+		if state.Fades[i].Row == frame then
+			table.remove(state.Fades, i)
+		end
 	end
-	table.clear(state.Rows)
-	table.clear(state.Fades)
+	frame:Destroy()
+end
+
+local function rebuild(time)
+	time = state.Open and time or 0
+	if time == 0 then
+		local old = {}
+		for frame in pairs(state.Leaving) do
+			table.insert(old, frame)
+		end
+		for _, frame in ipairs(old) do
+			dropRow(frame)
+		end
+	end
 	local list = everyone()
 	local ownerId = PlayerListHooks.GetOwnerUserId()
 	local iAmOwner = ownerId == player.UserId
@@ -440,22 +465,56 @@ local function rebuild(time)
 		end
 		return string.lower(a.DisplayName) < string.lower(b.DisplayName)
 	end)
+	local keep = {}
 	for index, entry in ipairs(list) do
-		local row = makeRow(entry, index, ownerId, iAmOwner)
-		state.Rows[entry] = row
-		for _, part in ipairs(row:GetDescendants()) do
-			local stroke = part:IsA("UIStroke")
-			if stroke or part:IsA("ImageLabel") or part:IsA("TextLabel") or part:IsA("TextButton") then
-				table.insert(state.Fades, { Object = stroke and part.Parent or part, Gradient = new("UIGradient", { Name = "EdgeFade", Rotation = 90 }, part), On = false })
+		local look = table.concat({ entry.DisplayName, entry.Name, tostring(entry.UserId == ownerId), tostring(iAmOwner) }, "|")
+		local row = state.Rows[entry.UserId]
+		if row and row.Look ~= look then
+			dropRow(row.Frame)
+			row = nil
+		end
+		if row then
+			row.Frame.LayoutOrder = index * 2
+		else
+			local frame = makeRow(entry, index * 2, ownerId, iAmOwner)
+			state.Rows[entry.UserId] = { Frame = frame, Look = look }
+			for _, part in ipairs(frame:GetDescendants()) do
+				local stroke = part:IsA("UIStroke")
+				if stroke or part:IsA("ImageLabel") or part:IsA("TextLabel") or part:IsA("TextButton") then
+					table.insert(state.Fades, { Row = frame, Object = stroke and part.Parent or part, Gradient = new("UIGradient", { Name = "EdgeFade", Rotation = 90 }, part), On = false })
+				end
+			end
+			if state.Open then
+				fadeTree(frame, true, time)
+			end
+		end
+		keep[entry.UserId] = true
+	end
+	for userId, row in pairs(state.Rows) do
+		if not keep[userId] then
+			local frame = row.Frame
+			state.Rows[userId] = nil
+			if time > 0 then
+				state.Leaving[frame] = true
+				frame.LayoutOrder -= 1
+				frame.ClipsDescendants = true
+				fadeTree(frame, false, time * 0.55)
+				tween(frame, time, { Size = UDim2.new(1, 0, 0, 0) }, Enum.EasingStyle.Quint)
+				task.delay(time + 0.02, function()
+					if state.Leaving[frame] then
+						dropRow(frame)
+					end
+				end)
+			else
+				dropRow(frame)
 			end
 		end
 	end
+	state.Count = #list
+	state.fitRows(time)
 	pillCount.Text = tostring(#list)
 	sizePill()
 	headerCount.Text = #list .. " / " .. CONFIG.MaxPlayers
-	if state.Open then
-		fadeTree(rowsHolder, true, time or 0)
-	end
 end
 
 local function placeAll()
@@ -568,7 +627,7 @@ do
 		ResetOnSpawn = false,
 		IgnoreGuiInset = true,
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-		DisplayOrder = 50,
+		DisplayOrder = 58,
 	}, playerGui)
 	pcall(function()
 		notifyGui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
@@ -585,16 +644,16 @@ do
 			vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
 		end
 		local sc = math.max(math.min(vp.Y / 720, vp.X / 1280), 0.2)
-		local top = 0
+		local top = math.max(0, math.min(GuiService:GetGuiInset().Y + 6 - 84 * sc, vp.Y - 690 * sc))
 		canvas.Position = UDim2.fromOffset(vp.X / 2, top + 360 * sc)
 		canvas.Size = UDim2.fromOffset(vp.X / sc, 720)
 		canvasScale.Scale = sc
 	end
 	notifyGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 	layout()
-	local REST = UDim2.new(0.5, 0, 0, 8)
+	local REST = UDim2.new(0.5, 0, 0, 18)
 	local function at(dy)
-		return UDim2.new(0.5, 0, 0, 8 + dy)
+		return UDim2.new(0.5, 0, 0, 18 + dy)
 	end
 	local row = new("Frame", { Name = "Notification", AnchorPoint = Vector2.new(0.5, 0), Position = REST, Size = UDim2.fromOffset(0, 37.4), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1, Visible = false, ZIndex = 20 }, canvas)
 	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 10) }, row)
@@ -760,7 +819,16 @@ do
 		end
 		hide()
 		notify("Successfully kicked " .. target.DisplayName)
-		rebuild(0.15)
+		if target.Player then
+			state.Gone[target.UserId] = true
+			task.delay(6, function()
+				state.Gone[target.UserId] = nil
+				rebuild(0.22)
+			end)
+		end
+		task.delay(0.1, function()
+			rebuild(0.22)
+		end)
 	end
 	local function startHold(input)
 		if p.Done or p.Holding then
@@ -804,12 +872,13 @@ do
 	close.Activated:Connect(hide)
 end
 
-Players.PlayerAdded:Connect(function()
-	rebuild(0.15)
+Players.PlayerAdded:Connect(function(joined)
+	state.Gone[joined.UserId] = nil
+	rebuild(0.22)
 end)
 Players.PlayerRemoving:Connect(function()
 	task.defer(function()
-		rebuild(0.15)
+		rebuild(0.22)
 	end)
 end)
 
