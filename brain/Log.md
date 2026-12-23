@@ -609,3 +609,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: back to pins; admin panel parked as an idea.
 - 2026-12-23 The Horizon: pins sizing hated, redo.
 - 2026-12-23 The Horizon: pins resize A/B/C sent.
+- 2026-12-23 The Horizon: pins: many designs, pick best.
+- 2026-12-23 The Horizon: 8 pins designs sent, my pick 2.
