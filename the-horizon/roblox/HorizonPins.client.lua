@@ -46,11 +46,11 @@ local CONFIG = {
 		Haze = "rbxassetid://124518107594960",
 	},
 	Bar = { W = 300, Span = 300 / 3.6, Top = 4 },
-	Window = { Tile = Vector2.new(100, 72), Gap = 6, Cols = 3, Pad = 10 },
+	Window = { Tile = Vector2.new(261, 196), Gap = 14, Cols = 3, Pad = 24, Top = 90, Fade = 80 },
 }
 
 local PinHooks = {}
-local S = { pins = {}, nextId = 1, holding = false, barOn = true, barA = 1, open = nil, heading = -999, aimOk = false, aimPos = nil, edit = nil, color = 2, touchBefore = nil }
+local S = { pins = {}, nextId = 1, holding = false, barOn = true, barA = 1, open = nil, heading = -999, aimOk = false, aimPos = nil, edit = nil, color = 2, touchBefore = nil, fx = {} }
 local UI = {}
 local K = {}
 
@@ -132,6 +132,8 @@ UI.barHolder = K.new("Frame", { Name = "CompassBar", AnchorPoint = Vector2.new(0
 UI.barFit = K.new("UIScale", {}, UI.barHolder)
 UI.stage = K.new("Frame", { Name = "Stage", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(896, 414), BackgroundTransparency = 1 }, UI.gui)
 UI.fit = K.new("UIScale", {}, UI.stage)
+UI.menu = K.new("Frame", { Name = "Menu", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(1558, 720), BackgroundTransparency = 1 }, UI.gui)
+UI.menuFit = K.new("UIScale", {}, UI.menu)
 UI.dim = K.new("TextButton", { Name = "Dim", Text = "", AutoButtonColor = false, Modal = true, Size = UDim2.fromScale(1, 1), BackgroundColor3 = CONFIG.DimColor, BackgroundTransparency = 1, BorderSizePixel = 0, Visible = false, ZIndex = 0 }, UI.gui)
 UI.blur = K.new("BlurEffect", { Name = "HorizonPinsBlur", Size = 0, Enabled = false }, Lighting)
 
@@ -143,6 +145,7 @@ function K.fit()
 	local k = math.min(s.Y / 414, s.X / 480)
 	UI.fit.Scale = k
 	UI.barFit.Scale = k
+	UI.menuFit.Scale = k * 414 / 720
 end
 UI.gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(K.fit)
 K.fit()
@@ -327,8 +330,8 @@ UI.btnGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(K.placeButton)
 task.defer(K.placeButton)
 
 function K.panel(name, w, h)
-	local p = K.new("Frame", { Name = name, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(448, 207), Size = UDim2.fromOffset(w, h), BackgroundColor3 = CONFIG.Panel, BackgroundTransparency = CONFIG.PanelTransparency, BorderSizePixel = 0, Visible = false, Active = true }, UI.stage)
-	K.corner(p, 15)
+	local p = K.new("Frame", { Name = name, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(w, h), BackgroundColor3 = CONFIG.Panel, BackgroundTransparency = CONFIG.PanelTransparency, BorderSizePixel = 0, Visible = false, Active = true }, UI.menu)
+	K.corner(p, 14)
 	K.new("UIScale", { Name = "Pop" }, p)
 	return p
 end
@@ -351,55 +354,17 @@ function K.button(parent, label, w, h, yellow, px)
 end
 
 local WIN = CONFIG.Window
-UI.list = K.panel("PinsWindow", WIN.Pad * 2 + WIN.Cols * WIN.Tile.X + (WIN.Cols - 1) * WIN.Gap, 46 + 2 * WIN.Tile.Y + WIN.Gap + WIN.Pad)
-K.text(UI.list, 28, { Name = "Title", Text = "Pins", Position = UDim2.fromOffset(14, 4), Size = UDim2.fromOffset(60, 38) })
-do
-	local pill = K.new("Frame", { Name = "Count", Position = UDim2.fromOffset(68, 15), Size = UDim2.fromOffset(46, 20), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.93, BorderSizePixel = 0 }, UI.list)
-	K.corner(pill, 9)
-	UI.count = K.text(pill, 15, { Text = "0 / 10", Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, TextTransparency = 0.25 })
-	UI.countPill = pill
-end
-UI.listClose = K.iconButton(UI.list, CONFIG.Icons.Close, 30, 16)
+UI.list = K.panel("PinsWindow", 860, 520)
+K.text(UI.list, 40, { Name = "Title", Text = "Pins", Position = UDim2.fromOffset(26, 16), Size = UDim2.fromOffset(300, 54) })
+UI.listClose = K.iconButton(UI.list, CONFIG.Icons.Close, 46, 24)
 UI.listClose.AnchorPoint = Vector2.new(1, 0)
-UI.listClose.Position = UDim2.new(1, -8, 0, 8)
-UI.grid = K.new("ScrollingFrame", { Name = "Grid", Position = UDim2.fromOffset(WIN.Pad, 46), Size = UDim2.fromOffset(WIN.Cols * WIN.Tile.X + (WIN.Cols - 1) * WIN.Gap, 2 * WIN.Tile.Y + WIN.Gap), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 0, ScrollingDirection = Enum.ScrollingDirection.Y, CanvasSize = UDim2.new(), ElasticBehavior = Enum.ElasticBehavior.Never }, UI.list)
+UI.listClose.Position = UDim2.new(1, -24, 0, 20)
+UI.grid = K.new("ScrollingFrame", { Name = "Grid", Position = UDim2.fromOffset(WIN.Pad, WIN.Top), Size = UDim2.fromOffset(WIN.Cols * WIN.Tile.X + (WIN.Cols - 1) * WIN.Gap, 2 * WIN.Tile.Y + WIN.Gap), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 0, ScrollingDirection = Enum.ScrollingDirection.Y, CanvasSize = UDim2.new(), ElasticBehavior = Enum.ElasticBehavior.Never }, UI.list)
 UI.tiles = {}
 
 function K.grad(o)
 	local g = K.new("UIGradient", { Name = "EdgeFade", Rotation = 90 }, o)
 	return g
-end
-
-function K.makeDashes(f, w, h)
-	local c = CONFIG.Text
-	local list = {}
-	for _, a in ipairs({ Vector2.new(0, 0), Vector2.new(1, 0), Vector2.new(1, 1), Vector2.new(0, 1) }) do
-		local clip = K.new("Frame", { BackgroundTransparency = 1, ClipsDescendants = true, AnchorPoint = a, Position = UDim2.fromScale(a.X, a.Y), Size = UDim2.fromOffset(6.5, 6.5) }, f)
-		local arc = K.new("Frame", { BackgroundTransparency = 1, AnchorPoint = a, Position = UDim2.new(a.X, 2 - 4 * a.X, a.Y, 2 - 4 * a.Y), Size = UDim2.fromOffset(20, 20) }, clip)
-		K.corner(arc, 6)
-		K.stroke(arc, c, 0.45, 2)
-	end
-	local function bar(cx, cy, horizontal)
-		local d = K.new("Frame", { BorderSizePixel = 0, BackgroundColor3 = c, BackgroundTransparency = 0.45, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(cx, cy), Size = horizontal and UDim2.fromOffset(8, 2) or UDim2.fromOffset(2, 8) }, f)
-		K.corner(d, UDim.new(1, 0))
-		table.insert(list, d)
-	end
-	local half = math.pi * 7 / 4
-	for _, side in ipairs({ { w, true }, { h, false } }) do
-		local seg = side[1] - 16 + half * 2
-		local k = math.max(0, math.floor(seg / 15 + 0.5) - 1)
-		for j = 1, k do
-			local t = 8 + seg * j / (k + 1) - half
-			if side[2] then
-				bar(t, 1, true)
-				bar(t, h - 1, true)
-			else
-				bar(1, t, false)
-				bar(w - 1, t, false)
-			end
-		end
-	end
-	return list
 end
 
 function K.paintFade()
@@ -408,12 +373,13 @@ function K.paintFade()
 	if viewH < 1 then
 		return
 	end
+	local unit = UI.menuFit.Scale
 	local top = sc.AbsolutePosition.Y
-	local canvasH = sc.AbsoluteCanvasSize.Y
-	local y = sc.CanvasPosition.Y * (UI.fit.Scale)
-	local above = sc.CanvasPosition.Y > 1
-	local below = sc.CanvasPosition.Y + sc.AbsoluteWindowSize.Y / UI.fit.Scale < canvasH / UI.fit.Scale - 1
-	local band = viewH * 0.38
+	local y = sc.CanvasPosition.Y
+	local rest = sc.AbsoluteCanvasSize.Y - viewH
+	local above = math.clamp(y / (40 * unit), 0, 1)
+	local below = rest > 2 and math.clamp((rest - y) / (40 * unit), 0, 1) or 0
+	local band = WIN.Fade * unit
 	for _, t in ipairs(UI.tiles) do
 		for _, g in ipairs(t.grads) do
 			local o = g.Parent
@@ -421,23 +387,16 @@ function K.paintFade()
 				local y0 = o.AbsolutePosition.Y - top
 				local hh = math.max(1, o.AbsoluteSize.Y)
 				local kps = {}
-				for s = 0, 4 do
-					local tt = s / 4
-					local yy = y0 + tt * hh
-					local a = 0
-					if above then
-						a = math.max(a, 1 - yy / band)
-					end
-					if below then
-						a = math.max(a, 1 - (viewH - yy) / band)
-					end
-					table.insert(kps, NumberSequenceKeypoint.new(tt, math.clamp(a, 0, 1) * 0.92))
+				for i = 0, 6 do
+					local yy = y0 + i / 6 * hh
+					local a = above * math.clamp(1 - yy / band, 0, 1)
+					a = math.max(a, below * math.clamp(1 - (viewH - yy) / band, 0, 1))
+					kps[i + 1] = NumberSequenceKeypoint.new(i / 6, a)
 				end
 				g.Transparency = NumberSequence.new(kps)
 			end
 		end
 	end
-	return y
 end
 UI.grid:GetPropertyChangedSignal("CanvasPosition"):Connect(K.paintFade)
 
@@ -482,6 +441,21 @@ function K.swapIcon(icon, image, target)
 	out:Play()
 end
 
+function K.paintPin(p, time)
+	local look = p.look
+	if not look then
+		return
+	end
+	local on = p.visible
+	for _, e in ipairs({ { look.drop, "ImageTransparency", on and 0 or 0.6 }, { look.name, "TextTransparency", on and 0 or 0.5 }, { look.dist, "TextTransparency", on and 0.35 or 0.68 } }) do
+		if time > 0 then
+			TweenService:Create(e[1], TweenInfo.new(time, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { [e[2]] = e[3] }):Play()
+		else
+			e[1][e[2]] = e[3]
+		end
+	end
+end
+
 function K.buildTiles()
 	for _, t in ipairs(UI.tiles) do
 		t.f:Destroy()
@@ -495,60 +469,50 @@ function K.buildTiles()
 		table.insert(items, "new")
 	end
 	local T = WIN.Tile
+	local MID = Enum.TextXAlignment.Center
 	for i, p in ipairs(items) do
 		local x = ((i - 1) % WIN.Cols) * (T.X + WIN.Gap)
 		local y = math.floor((i - 1) / WIN.Cols) * (T.Y + WIN.Gap)
-		local grads = {}
+		local parts = {}
 		local f
 		if p == "new" then
-			f = K.new("TextButton", { Name = "NewPin", Text = "", AutoButtonColor = false, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(T.X, T.Y), BackgroundTransparency = 1 }, UI.grid)
-			for _, d in ipairs(K.makeDashes(f, T.X, T.Y)) do
-				table.insert(grads, K.grad(d))
-			end
-			local plus = K.image(f, CONFIG.Icons.Plus, 20, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -10), ImageColor3 = CONFIG.Text })
-			local lbl = K.text(f, 16, { Text = "New pin", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 12), Size = UDim2.fromOffset(T.X, 20), TextXAlignment = Enum.TextXAlignment.Center, TextTransparency = 0.12 })
-			table.insert(grads, K.grad(plus))
-			table.insert(grads, K.grad(lbl))
-			f.Activated:Connect(function()
-				K.startAim()
-			end)
+			f = K.new("TextButton", { Name = "NewPin", Text = "", AutoButtonColor = false, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(T.X, T.Y), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.97, BorderSizePixel = 0 }, UI.grid)
+			K.corner(f, 10)
+			local plus = K.image(f, CONFIG.Icons.Plus, 54, { Name = "Plus", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 74), ImageColor3 = CONFIG.Text })
+			local label = K.text(f, 30, { Name = "Label", Text = "New pin", Position = UDim2.fromOffset(0, 116), Size = UDim2.new(1, 0, 0, 40), TextXAlignment = MID })
+			parts = { f, plus, label }
+			f.Activated:Connect(K.startAim)
 		else
 			f = K.new("Frame", { Name = "Pin", Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(T.X, T.Y), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.94, BorderSizePixel = 0 }, UI.grid)
-			K.corner(f, 12)
-			table.insert(grads, K.grad(f))
-			local drop = K.image(f, CONFIG.Icons.Drop, 18, { Position = UDim2.fromOffset(6, 7), ImageColor3 = CONFIG.Colors[p.color] or CONFIG.Text })
-			table.insert(grads, K.grad(drop))
-			local eye, eyeIcon = K.iconButton(f, p.visible and CONFIG.Icons.Eye or CONFIG.Icons.EyeOff, 24, 15)
-			eye.AnchorPoint = Vector2.new(1, 0)
-			eye.Position = UDim2.new(1, -33, 0, 6)
-			eyeIcon.ImageTransparency = p.visible and 0 or 0.6
-			local edit, editIcon = K.iconButton(f, CONFIG.Icons.Edit, 24, 15)
-			edit.AnchorPoint = Vector2.new(1, 0)
-			edit.Position = UDim2.new(1, -6, 0, 6)
-			for _, o in ipairs({ eye, eyeIcon, edit, editIcon }) do
-				table.insert(grads, K.grad(o))
-			end
-			local name = K.text(f, 18, { Text = p.name, Position = UDim2.fromOffset(9, 33), Size = UDim2.fromOffset(T.X - 16, 20), TextTruncate = Enum.TextTruncate.AtEnd })
-			local dist = K.text(f, 13, { Name = "Dist", Text = "", Position = UDim2.fromOffset(9, 55), Size = UDim2.fromOffset(T.X - 16, 14), TextTransparency = 0.45 })
-			table.insert(grads, K.grad(name))
-			table.insert(grads, K.grad(dist))
-			K.tap(f, Vector2.new(T.X - 60, 0), Vector2.new(30, 40), function()
+			K.corner(f, 10)
+			local drop = K.image(f, CONFIG.Icons.Drop, 88, { Name = "Drop", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 64), ImageColor3 = CONFIG.Colors[p.color] or CONFIG.Text })
+			local eye = K.image(f, p.visible and CONFIG.Icons.Eye or CONFIG.Icons.EyeOff, 32, { Name = "Eye", Position = UDim2.fromOffset(15, 13), ImageColor3 = CONFIG.Text, ImageTransparency = p.visible and 0.2 or 0.55 })
+			local edit = K.image(f, CONFIG.Icons.Edit, 30, { Name = "Edit", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -15, 0, 14), ImageColor3 = CONFIG.Text, ImageTransparency = 0.2 })
+			local name = K.text(f, 34, { Name = "PinName", Text = p.name, Position = UDim2.fromOffset(12, 112), Size = UDim2.new(1, -24, 0, 46), TextXAlignment = MID, TextTruncate = Enum.TextTruncate.AtEnd })
+			local dist = K.text(f, 22, { Name = "Dist", Text = "", Position = UDim2.fromOffset(12, 151), Size = UDim2.new(1, -24, 0, 30), TextXAlignment = MID })
+			parts = { f, drop, eye, edit, name, dist }
+			p.look = { drop = drop, name = name, dist = dist }
+			K.paintPin(p, 0)
+			K.tap(f, Vector2.new(0, 0), Vector2.new(88, 88), function()
 				p.visible = not p.visible
 				PinHooks.SetVisible(p.id, p.visible)
-				K.swapIcon(eyeIcon, p.visible and CONFIG.Icons.Eye or CONFIG.Icons.EyeOff, p.visible and 0 or 0.6)
+				K.swapIcon(eye, p.visible and CONFIG.Icons.Eye or CONFIG.Icons.EyeOff, p.visible and 0.2 or 0.55)
+				K.paintPin(p, 0.2)
 				K.updateBar(true)
 			end)
-			K.tap(f, Vector2.new(T.X - 30, 0), Vector2.new(30, 40), function()
+			K.tap(f, Vector2.new(T.X - 88, 0), Vector2.new(88, 88), function()
 				K.openEdit(p)
 			end)
 			p.distLabel = dist
+		end
+		local grads = {}
+		for _, o in ipairs(parts) do
+			table.insert(grads, K.grad(o))
 		end
 		table.insert(UI.tiles, { f = f, grads = grads })
 	end
 	local rows = math.ceil(#items / WIN.Cols)
 	UI.grid.CanvasSize = UDim2.fromOffset(0, rows * (T.Y + WIN.Gap) - WIN.Gap)
-	UI.count.Text = #S.pins .. " / " .. CONFIG.MaxPins
-	UI.countPill.Size = UDim2.fromOffset(#S.pins >= 10 and 52 or 46, 20)
 	K.updateDistances()
 	task.defer(K.paintFade)
 end
@@ -563,48 +527,49 @@ function K.updateDistances()
 end
 
 
-UI.form = K.panel("PinForm", 320, 196)
+UI.form = K.panel("PinForm", 760, 350)
 do
 	local f = UI.form
-	UI.formDrop = K.image(f, CONFIG.Icons.Drop, 20, { Position = UDim2.fromOffset(13, 13) })
-	UI.formTitle = K.text(f, 26, { Text = "New pin", Position = UDim2.fromOffset(38, 8), Size = UDim2.fromOffset(200, 30) })
-	UI.formClose = K.iconButton(f, CONFIG.Icons.Close, 30, 16)
-	UI.formClose.AnchorPoint = Vector2.new(1, 0)
-	UI.formClose.Position = UDim2.new(1, -10, 0, 10)
-	local box = K.new("Frame", { Name = "NameBox", Position = UDim2.fromOffset(12, 52), Size = UDim2.fromOffset(296, 40), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.93, BorderSizePixel = 0 }, f)
+	local MID = Enum.TextXAlignment.Center
+	UI.formTitle = K.text(f, 40, { Name = "Title", Text = "New pin", Position = UDim2.fromOffset(26, 16), Size = UDim2.fromOffset(400, 54) })
+	local card = K.new("Frame", { Name = "Preview", Position = UDim2.fromOffset(24, 90), Size = UDim2.fromOffset(236, 236), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.94, BorderSizePixel = 0 }, f)
+	K.corner(card, 10)
+	UI.formDrop = K.image(card, CONFIG.Icons.Drop, 110, { Name = "Drop", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 84) })
+	UI.formName = K.text(card, 36, { Name = "PinName", Text = "", Position = UDim2.fromOffset(12, 143), Size = UDim2.new(1, -24, 0, 50), TextXAlignment = MID, TextTruncate = Enum.TextTruncate.AtEnd })
+	UI.formDist = K.text(card, 22, { Name = "Dist", Text = "", Position = UDim2.fromOffset(12, 186), Size = UDim2.new(1, -24, 0, 30), TextXAlignment = MID, TextTransparency = 0.35 })
+	local box = K.new("Frame", { Name = "NameBox", Position = UDim2.fromOffset(280, 90), Size = UDim2.fromOffset(456, 66), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.66, BorderSizePixel = 0 }, f)
 	K.corner(box, 10)
-	K.stroke(box, CONFIG.Text, 0.84, 1)
-	UI.input = K.new("TextBox", { Name = "Input", Text = "", PlaceholderText = "Name it", ClearTextOnFocus = false, Position = UDim2.fromOffset(12, 0), Size = UDim2.new(1, -64, 1, 0), BackgroundTransparency = 1, Font = CONFIG.Font, TextSize = math.floor(20 * CONFIG.FontScale + 0.5), TextColor3 = CONFIG.Text, PlaceholderColor3 = Color3.fromRGB(150, 147, 138), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Center }, box)
-	UI.counter = K.text(box, 14, { Text = "0/20", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 0), Size = UDim2.fromOffset(44, 40), TextXAlignment = Enum.TextXAlignment.Right, TextTransparency = 0.6 })
+	K.stroke(box, CONFIG.Text, 0.82, 1)
+	UI.input = K.new("TextBox", { Name = "Input", Text = "", PlaceholderText = "Name it", ClearTextOnFocus = false, Position = UDim2.fromOffset(20, 0), Size = UDim2.new(1, -40, 1, 0), BackgroundTransparency = 1, Font = CONFIG.Font, TextSize = math.floor(28 * CONFIG.FontScale + 0.5), TextColor3 = CONFIG.Text, PlaceholderColor3 = Color3.fromRGB(130, 127, 119), TextXAlignment = Enum.TextXAlignment.Left, ClipsDescendants = true }, box)
 	UI.swatches = {}
 	for i, col in ipairs(CONFIG.Colors) do
-		local cx = 12 + 296 * (2 * i - 1) / (2 * #CONFIG.Colors)
-		local s = K.new("TextButton", { Name = "Color" .. i, Text = "", AutoButtonColor = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(cx, 121), Size = UDim2.fromOffset(44, 40), BackgroundTransparency = 1 }, f)
-		local dot = K.new("Frame", { Name = "Swatch", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(26, 26), BackgroundColor3 = col, BorderSizePixel = 0 }, s)
+		local s = K.new("TextButton", { Name = "Color" .. i, Text = "", AutoButtonColor = false, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(math.floor(310 + (i - 1) * 79.2 + 0.5), 206), Size = UDim2.fromOffset(78, 78), BackgroundTransparency = 1 }, f)
+		local dot = K.new("Frame", { Name = "Swatch", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(52, 52), BackgroundColor3 = col, BorderSizePixel = 0 }, s)
 		K.corner(dot, UDim.new(0.5, 0))
-		K.stroke(dot, Color3.new(1, 1, 1), 0.88, 1)
-		local ring = K.new("Frame", { Name = "Ring", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(34, 34), BackgroundTransparency = 1 }, s)
+		local ring = K.new("Frame", { Name = "Ring", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(60, 60), BackgroundTransparency = 1 }, s)
 		K.corner(ring, UDim.new(0.5, 0))
-		local rs = K.stroke(ring, CONFIG.Text, 1, 2)
-		pcall(function()
-			rs.BorderStrokePosition = Enum.BorderStrokePosition.Inner
-		end)
-		UI.swatches[i] = rs
+		UI.swatches[i] = K.stroke(ring, Color3.new(1, 1, 1), 1, 4)
 		s.Activated:Connect(function()
-			K.pickColor(i, true)
+			if S.color ~= i then
+				K.pickColor(i, true)
+			end
 		end)
 	end
-	UI.del = K.new("ImageButton", { Name = "Delete", AutoButtonColor = false, Image = "", Size = UDim2.fromOffset(42, 38), Position = UDim2.new(0, 12, 1, -50), BackgroundColor3 = CONFIG.RedIcon, BackgroundTransparency = 0.88, BorderSizePixel = 0 }, f)
-	K.corner(UI.del, 12)
-	K.stroke(UI.del, CONFIG.RedIcon, 0.7, 1)
-	K.image(UI.del, CONFIG.Icons.Delete, 19, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ImageColor3 = CONFIG.RedIcon })
-	UI.cancel = K.button(f, "Cancel", 96, 38, false, 18)
-	UI.save, UI.saveLabel = K.button(f, "Save pin", 190, 38, true, 18)
+	UI.del = K.new("ImageButton", { Name = "Delete", AutoButtonColor = false, Image = "", Size = UDim2.fromOffset(64, 64), Position = UDim2.fromOffset(280, 262), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.92, BorderSizePixel = 0 }, f)
+	K.corner(UI.del, 10)
+	K.image(UI.del, CONFIG.Icons.Delete, 32, { Name = "Icon", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ImageColor3 = CONFIG.Text })
+	UI.cancel = K.button(f, "Cancel", 150, 64, false, 27)
+	UI.save, UI.saveLabel = K.button(f, "Save pin", 274, 64, true, 30)
+	for _, b in ipairs({ UI.cancel, UI.save }) do
+		b:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 10)
+	end
+	UI.cancel:FindFirstChildOfClass("UIStroke"):Destroy()
+	UI.cancel.BackgroundTransparency = 0.92
 end
 
 function K.pickColor(i, animate)
 	S.color = i
-	local info = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	local info = TweenInfo.new(0.15, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
 	for j, rs in ipairs(UI.swatches) do
 		if animate then
 			TweenService:Create(rs, info, { Transparency = j == i and 0 or 1 }):Play()
@@ -612,27 +577,42 @@ function K.pickColor(i, animate)
 			rs.Transparency = j == i and 0 or 1
 		end
 	end
-	UI.formDrop.ImageColor3 = CONFIG.Colors[i]
+	if animate then
+		TweenService:Create(UI.formDrop, info, { ImageColor3 = CONFIG.Colors[i] }):Play()
+	else
+		UI.formDrop.ImageColor3 = CONFIG.Colors[i]
+	end
+end
+
+function K.previewName()
+	local t = UI.input.Text
+	UI.formName.Text = t ~= "" and t or "Name"
+	UI.formName.TextColor3 = t ~= "" and CONFIG.Text or Color3.fromRGB(130, 127, 119)
 end
 
 function K.layoutForm(editing)
 	UI.del.Visible = editing
-	if editing then
-		UI.cancel.Position = UDim2.new(0, 62, 1, -50)
-		UI.cancel.Size = UDim2.fromOffset(88, 38)
-		UI.save.Position = UDim2.new(1, -162, 1, -50)
-		UI.save.Size = UDim2.fromOffset(150, 38)
-		UI.saveLabel.Text = "Save"
-		UI.formTitle.Text = "Edit pin"
-	else
-		UI.cancel.Position = UDim2.new(0, 12, 1, -50)
-		UI.cancel.Size = UDim2.fromOffset(96, 38)
-		UI.save.Position = UDim2.new(1, -202, 1, -50)
-		UI.save.Size = UDim2.fromOffset(190, 38)
-		UI.saveLabel.Text = "Save pin"
-		UI.formTitle.Text = "New pin"
-	end
+	UI.cancel.Position = UDim2.fromOffset(editing and 356 or 280, 262)
+	UI.cancel.Size = UDim2.fromOffset(editing and 150 or 170, 64)
+	UI.save.Position = UDim2.fromOffset(editing and 518 or 462, 262)
+	UI.save.Size = UDim2.fromOffset(editing and 218 or 274, 64)
+	UI.saveLabel.Text = editing and "Save" or "Save pin"
+	UI.formTitle.Text = editing and "Edit pin" or "New pin"
+	local root = K.root()
+	local at = editing and S.edit.pos or S.newPos
+	UI.formDist.Text = root and at and K.dist((at - root.Position).Magnitude) or ""
+	K.previewName()
 end
+
+function K.liftForm(up)
+	local goal = up and UDim2.new(0.5, 0, 0, 199) or UDim2.fromScale(0.5, 0.5)
+	TweenService:Create(UI.form, TweenInfo.new(0.22, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { Position = goal }):Play()
+end
+UI.input.Focused:Connect(function()
+	if touch then
+		K.liftForm(true)
+	end
+end)
 
 UI.input:GetPropertyChangedSignal("Text"):Connect(function()
 	local t = UI.input.Text:gsub("[\n\r\t]", "")
@@ -643,7 +623,7 @@ UI.input:GetPropertyChangedSignal("Text"):Connect(function()
 		UI.input.Text = t
 		return
 	end
-	UI.counter.Text = #t .. "/" .. CONFIG.NameMax
+	K.previewName()
 end)
 
 UI.aim = K.new("Frame", { Name = "Aim", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false }, UI.stage)
@@ -683,44 +663,62 @@ function K.collect(root)
 	return list
 end
 
-function K.fade(root, show, done)
+function K.settle(root)
+	local fx = S.fx[root]
+	if not fx then
+		return
+	end
+	S.fx[root] = nil
+	for _, tw in ipairs(fx.tweens) do
+		tw:Cancel()
+	end
+	for _, e in ipairs(fx.list) do
+		e.o[e.p] = e.v
+	end
+	root.Pop.Scale = 1
+end
+
+function K.fade(root, show)
+	K.settle(root)
 	local list = K.collect(root)
 	local Sine, Quint = Enum.EasingStyle.Sine, Enum.EasingStyle.Quint
 	local Out, In = Enum.EasingDirection.Out, Enum.EasingDirection.In
-	local pop = root:FindFirstChild("Pop")
+	local fx = { list = list, tweens = {} }
+	S.fx[root] = fx
+	local function play(o, info, goal)
+		local tw = TweenService:Create(o, info, goal)
+		table.insert(fx.tweens, tw)
+		tw:Play()
+	end
 	if show then
 		for _, e in ipairs(list) do
 			e.o[e.p] = 1
 		end
 		root.Visible = true
-		if pop then
-			pop.Scale = 0.985
-			TweenService:Create(pop, TweenInfo.new(0.26, Quint, Out), { Scale = 1 }):Play()
-		end
+		root.Pop.Scale = 0.985
+		play(root.Pop, TweenInfo.new(0.26, Quint, Out), { Scale = 1 })
 		for _, e in ipairs(list) do
-			TweenService:Create(e.o, TweenInfo.new(0.2, Sine, Out), { [e.p] = e.v }):Play()
+			if e.v < 1 then
+				play(e.o, TweenInfo.new(0.2, Sine, Out), { [e.p] = e.v })
+			end
 		end
+		task.delay(0.28, function()
+			if S.fx[root] == fx then
+				S.fx[root] = nil
+			end
+		end)
 		return
 	end
-	if pop then
-		TweenService:Create(pop, TweenInfo.new(0.12, Sine, In, 0, false, 0.06), { Scale = 0.96 }):Play()
-	end
+	play(root.Pop, TweenInfo.new(0.16, Sine, In), { Scale = 0.97 })
 	for _, e in ipairs(list) do
-		local textual = e.p == "TextTransparency"
-		TweenService:Create(e.o, TweenInfo.new(textual and 0.07 or 0.18, Sine, In), { [e.p] = 1 }):Play()
+		if e.v < 1 then
+			play(e.o, TweenInfo.new(e.p == "TextTransparency" and 0.09 or 0.16, Sine, In), { [e.p] = 1 })
+		end
 	end
-	task.delay(0.18, function()
-		if S.shown ~= root then
+	task.delay(0.17, function()
+		if S.fx[root] == fx then
 			root.Visible = false
-		end
-		for _, e in ipairs(list) do
-			e.o[e.p] = e.v
-		end
-		if pop then
-			pop.Scale = 1
-		end
-		if done then
-			done()
+			K.settle(root)
 		end
 	end)
 end
@@ -777,6 +775,7 @@ function K.show(which, instant)
 	end
 	if prev and windows[prev] then
 		if instant or prev == "aim" then
+			K.settle(windows[prev])
 			windows[prev].Visible = false
 		else
 			K.fade(windows[prev], false)
@@ -826,6 +825,7 @@ function K.togglePins()
 end
 
 function K.openList()
+	K.settle(UI.list)
 	K.buildTiles()
 	UI.grid.CanvasPosition = Vector2.zero
 	K.show("list")
@@ -840,6 +840,7 @@ end
 function K.openNew(pos)
 	S.edit = nil
 	S.newPos = pos
+	K.settle(UI.form)
 	UI.input.Text = ""
 	K.layoutForm(false)
 	K.pickColor(2, false)
@@ -848,6 +849,7 @@ end
 
 function K.openEdit(p)
 	S.edit = p
+	K.settle(UI.form)
 	UI.input.Text = p.name
 	K.layoutForm(true)
 	K.pickColor(p.color, false)
@@ -894,9 +896,6 @@ UI.pinsButton.Activated:Connect(K.togglePins)
 UI.listClose.Activated:Connect(function()
 	K.show(nil)
 end)
-UI.formClose.Activated:Connect(function()
-	K.openList()
-end)
 UI.cancel.Activated:Connect(function()
 	K.openList()
 end)
@@ -911,6 +910,7 @@ UI.aimPin.Activated:Connect(function()
 	end
 end)
 UI.input.FocusLost:Connect(function(enter)
+	K.liftForm(false)
 	if enter and S.open == "form" then
 		K.save()
 	end
@@ -992,7 +992,7 @@ end)
 do
 	local tick = 0
 	RunService.RenderStepped:Connect(function(dt)
-		local target = S.barOn and 1 or 0
+		local target = S.barOn and (not S.open or S.open == "aim") and 1 or 0
 		if S.barA ~= target then
 			S.barA = target > S.barA and math.min(1, S.barA + dt / 0.18) or math.max(0, S.barA - dt / 0.14)
 			UI.barHolder.Visible = S.holding and S.barA > 0

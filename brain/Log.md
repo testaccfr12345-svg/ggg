@@ -617,3 +617,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: pins cards without colour.
 - 2026-12-23 The Horizon: pins counter removed, New pin hidden at 10, new edit window wanted.
 - 2026-12-23 The Horizon: pins, edit and new pin windows sent together.
+- 2026-12-23 The Horizon: new pins windows approved, building.
+- 2026-12-23 The Horizon: new pins windows built, in Rustudio.
