@@ -921,32 +921,25 @@ function K.paintPrimary(p, enabled, time)
 end
 do
 	local BLUR = "6d6356aa977ea28e7698856e877563aa967cb6a182a08f718c7f64766e587969586d6252675f516e6858685b484e4431453c2f42392f423a3134312e686052988770a08c75937f6c8674609b8770a99778938565877d5f766c54786452625246564b41625a4d675845514433453c3041382e3e382f35312e625c4b81755e97856d8775637f705c8e7a649c8a6d85795a7f7557766851705a48564439463a33534b40655442514431463d3040382e3d352e35312c5b57486d644f8b79627c6b5876685386715b927d647c6d52786c4f75634a644d3c513c304233284b403767534153453149403141392f3d352e37312c5b5345675c498271587665526e604b876b538e715a79654d78644a7a6048604635563c2c4931244a3c316b53415746334d4133453c313e372e38332c645a496b5f497f6e54796551725e4890674990684d7c634a83674d926b4f74513d5f402e4b31234f3d317257425c4a334f4434493e3440382f38312b716b4d72684b7d6b517e67517d604aa46b419b65408263499c7556bb85649f6d526846344831265b45387e5e46624d344f44344b413541382f37302a79794e786e4d79674e7e655186644ab7723daa69388b6446bc865fe19d76c88a6875513e4e3d347154448e674b654f355144344e423542393037302a787d4b78704b76624b7e634e8e6549c87d3dbc7235976744d39060f6a97de09b788a634e69584f886856986c4f684f354f44334f4437443a303a332b747c49756c49755e4982624b9c6b48d98b42d1833ca46840d48c5bf8a879eaa5819f765f8674679d7d689c7052694f344f42334f4437443a303e372e727a48716745765a448c644aad754ae7984ae49245b16c3ec78153f2a06eeea985ac82688f7d6bad8c76a075566b51354f44334f4435453c30423a307176456d60407a5840996948b17f4de2974fe18e4ab36b3eb17149e49262eba581a8826486745fb3937ca4795b6d52375245334f4435463d33453d336e70426c5c3d825b3da27048a4834dbf854ec27945a2633c99623ecc8153de98719b7a5778654fa98770a2785a6e53385348344f44354a40344940376d68416b5a3c855e3ea4754894854a997448a16840945b39905a39ad6c45c2835b8a6e49715a4297725b9b6e516c52385246344f44354b41354b42387065426757398160409d7d4a8e87488e7544a16b3ea0633a985e398c58389d6b4578623c7252398860498e6346654e354f45335145374d42374b42387167446253377a644198864e888a48927d44b67844b67141a56c3d7c57337d5f376b5a34754f347a533d7a543d5e48334d42315145374e44374a41357268445e5335756c42928e4f7e86458a7d44b97e49b379459f7640766433695e33655831755230684b346048345444304f44335145375144384d4135766b445f5a377174428a8e4b6d7a3e7a7642a57c48977841857a3d717134606031635c30705b2e5a4d2c4b412b4e412f5246355245375144375142357a6e456362387078427d86445e6d386e70408c79457a753d727a3c6b78355b633362653068652b5353284441264a3e2f5348385346384e42355344377874426467386e7941717a3c536431686d407a79416c763d747d3e697838586435626d33636b2b4f5327403d24463c2e5246375348394d4135524437"
-	local STRIPS, ASPECT, EDGE = 180, 2, 60
+	local STRIPS, ASPECT = 180, 2
 	local fire = { made = 0 }
 	local function screen()
 		return Players.LocalPlayer.PlayerGui:FindFirstChild("HorizonLobbyBackground")
 	end
 	local function fit()
 		local back = screen()
-		local parent = fire.group and fire.group.Parent
-		if not back or not parent then
+		local holder = fire.fill and fire.fill.Parent
+		if not back or not holder then
 			return
 		end
-		local size = back.AbsoluteSize
-		if size.X < 10 or size.Y < 10 then
+		local size, room = back.AbsoluteSize, holder.AbsoluteSize
+		if size.X < 10 or size.Y < 10 or room.X < 10 or room.Y < 10 then
 			return
 		end
-		if parent:IsA("GuiObject") then
-			local at = (back.AbsolutePosition - parent.AbsolutePosition) / inputScale
-			size = size / inputScale + Vector2.new(EDGE * 2, EDGE * 2)
-			fire.group.Position = UDim2.fromOffset(math.floor(at.X) - EDGE, math.floor(at.Y) - EDGE)
-			fire.group.Size = UDim2.fromOffset(math.ceil(size.X), math.ceil(size.Y))
-		else
-			fire.group.Position = UDim2.new()
-			fire.group.Size = UDim2.fromScale(1, 1)
-		end
-		local wide = math.max(size.X / size.Y, ASPECT)
-		fire.fill.Size = UDim2.fromScale(wide / (size.X / size.Y), wide / ASPECT)
+		local wide = math.max(size.X, size.Y * ASPECT)
+		local mid = back.AbsolutePosition + size / 2 - holder.AbsolutePosition
+		fire.fill.Position = UDim2.fromScale(mid.X / room.X, mid.Y / room.Y)
+		fire.fill.Size = UDim2.fromScale(wide / room.X, wide / ASPECT / room.Y)
 	end
 	local function make()
 		local back = screen()
@@ -959,6 +952,7 @@ do
 		group.BorderSizePixel = 0
 		group.GroupTransparency = 1
 		group.Visible = false
+		group.Size = UDim2.fromScale(1, 1)
 		local fill = Instance.new("Frame")
 		fill.Name = "Fill"
 		fill.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -1011,45 +1005,80 @@ do
 		end
 		return fire.made >= STRIPS
 	end
-	local function turn(on, time)
-		if fire.tween then
-			fire.tween:Cancel()
-			fire.tween = nil
-		end
-		if time <= 0 then
-			fire.group.GroupTransparency = on and 0 or 1
-			fire.group.Visible = on
-			return
-		end
-		local tw = TweenService:Create(fire.group, TweenInfo.new(time, Enum.EasingStyle.Sine, OUT), { GroupTransparency = on and 0 or 1 })
-		fire.tween = tw
-		tw.Completed:Connect(function(state)
-			if state == Enum.PlaybackState.Completed and fire.tween == tw then
-				fire.tween = nil
-				fire.group.Visible = on
+	local function turner(group)
+		local current = nil
+		return function(on, time, style)
+			if current then
+				current:Cancel()
+				current = nil
 			end
-		end)
-		tw:Play()
-	end
-	K.campfire = {
-		show = function(parent, z, time)
-			if not make() then
+			if on then
+				group.Visible = true
+			end
+			if time <= 0 then
+				group.GroupTransparency = on and 0 or 1
+				group.Visible = on
 				return
 			end
-			build(STRIPS)
-			parent = parent or screen()
-			if fire.group.Parent ~= parent then
-				fire.group.GroupTransparency = 1
-				fire.group.Parent = parent
+			local tw = TweenService:Create(group, TweenInfo.new(time, style or Enum.EasingStyle.Sine, OUT), { GroupTransparency = on and 0 or 1 })
+			current = tw
+			tw.Completed:Connect(function(state)
+				if state == Enum.PlaybackState.Completed and current == tw then
+					current = nil
+					group.Visible = on
+				end
+			end)
+			tw:Play()
+		end
+	end
+	local function fillInto(group)
+		if not make() then
+			return false
+		end
+		build(STRIPS)
+		fire.fill.Parent = group
+		fit()
+		return true
+	end
+	K.campfire = {
+		show = function(z, time)
+			if make() and fillInto(fire.group) then
+				fire.group.ZIndex = z
+				fire.turn = fire.turn or turner(fire.group)
+				fire.turn(true, time)
 			end
-			fire.group.ZIndex = z
-			fit()
-			fire.group.Visible = true
-			turn(true, time)
 		end,
 		hide = function(time)
-			if fire.group and fire.group.Visible then
-				turn(false, time)
+			if fire.turn then
+				fire.turn(false, time)
+			end
+		end,
+		glass = function(parent, radius)
+			local group = Instance.new("CanvasGroup")
+			group.Name = "Glass"
+			group.Size = UDim2.fromScale(1, 1)
+			group.BackgroundTransparency = 1
+			group.BorderSizePixel = 0
+			group.GroupTransparency = 1
+			group.Visible = false
+			group.ZIndex = 0
+			round(group, radius)
+			for i, look in ipairs({ { C.dim, 0.58 }, { C.panel, PANEL_T } }) do
+				local cover = Instance.new("Frame")
+				cover.Name = "Cover" .. i
+				cover.Size = UDim2.fromScale(1, 1)
+				cover.BackgroundColor3 = look[1]
+				cover.BackgroundTransparency = look[2]
+				cover.BorderSizePixel = 0
+				cover.ZIndex = 10 + i
+				cover.Parent = group
+			end
+			group.Parent = parent
+			local turn = turner(group)
+			return function(on, time, style)
+				if not on or fillInto(group) then
+					turn(on, time, style)
+				end
 			end
 		end,
 		warm = function()

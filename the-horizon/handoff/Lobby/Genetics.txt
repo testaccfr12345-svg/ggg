@@ -371,6 +371,7 @@ return function(K, Party, env)
 	K.icon(codesB, "key", 24, C.text, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromOffset(26, 24) })
 	text(codesB, "Codes", 30, { AnchorPoint = V2(0, 0.5), Position = UDim2.new(0, 44, 0.5, 0), Size = UDim2.new(1, -56, 0, 30) })
 	local passes = {}
+	do
 	local PS = { { "auto", "Auto spin", "AutoPassId", "AutoPrice", "with 2x spin speed" }, { "luck", "2x Luck", "LuckPassId", "LuckPrice", "Rare+ twice as likely" } }
 	local pw = {}
 	for i, p in PS do
@@ -405,6 +406,7 @@ return function(K, Party, env)
 		passes[p[1]] = { b = b, price = price, track = track, knob = knob, act = act, gear = gear, id = p[3], name = p[2] }
 	end
 
+	end
 	local gRes = newGroup(gAll)
 	K.setBuilding(gRes)
 	local resScr = frame(root, { Name = "Result", Size = UDim2.fromScale(1, 1), Visible = false })
@@ -528,6 +530,7 @@ return function(K, Party, env)
 	local shopDim = new("TextButton", { Parent = shopRoot, Name = "Dim", Text = "", AutoButtonColor = false, Position = UDim2.fromOffset(-200, -200), Size = UDim2.new(1, 400, 1, 400), BackgroundColor3 = Color3.fromRGB(6, 9, 8), BackgroundTransparency = 0.72 })
 	local sBox = frame(shopRoot, { Name = "Box", AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 360), Size = UDim2.fromOffset(593, 467), BackgroundTransparency = 0.02, BackgroundColor3 = Color3.fromRGB(16, 21, 19), Active = true })
 	round(sBox, 16)
+	S.glass = K.campfire.glass(sBox, 16)
 	text(sBox, "Get spins", 52, { Position = UDim2.fromOffset(18, 5), Size = UDim2.fromOffset(300, 52) })
 	local haveL = text(sBox, "", 24, { Position = UDim2.fromOffset(18, 60), Size = UDim2.fromOffset(300, 24), RichText = true })
 	local shopBtns = RvMod.shop(K, sBox, CFG.SpinPacks, textW)
@@ -578,6 +581,12 @@ return function(K, Party, env)
 		FW, FH = vp.X / s, vp.Y / s
 		rc.Size = UDim2.fromOffset(FW, FH)
 		rcScale.Scale = s
+		local top = cv.AbsolutePosition.Y - env.gui.AbsolutePosition.Y
+		S.low = math.clamp(math.floor((sa.Y - top) / s - 697 + 0.5), 0, 40)
+		for _, name in ipairs({ "BackButton", "CodesButton", "AutoSpinPass", "LuckPass" }) do
+			local b = orbScr[name]
+			b.Position = UDim2.new(b.Position.X.Scale, b.Position.X.Offset, 0, 636 + S.low)
+		end
 	end
 	local blackF = frame(rc, { Name = "Black", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 0, BackgroundColor3 = BLACK, Visible = false, ZIndex = 50 })
 
@@ -1147,6 +1156,7 @@ return function(K, Party, env)
 			keepIn(k)
 		end)
 	end
+	do
 	local function canTap(key)
 		return S.ownBook and (S.unlocked[key] or S.have ~= nil and key == S.have.key or S.have2 ~= nil and key == S.have2.key) and S.phase == "idle" and not S.autoRunning and S.view == "orb" and not switching
 	end
@@ -1227,6 +1237,8 @@ return function(K, Party, env)
 			end
 		end)
 	end
+	end
+	do
 	local function paintAuto(time)
 		for r, q in rules do
 			local skip = S.autoSkip[r]
@@ -1260,9 +1272,9 @@ return function(K, Party, env)
 		end
 		setOpen = true
 		paintAuto()
-		box.Position = UDim2.new(1, -40, 0, 220.2)
+		box.Position = UDim2.new(1, -40, 0, 220.2 + S.low)
 		fade(gSet, 1, 0.32, QUINT, OUT)
-		TweenService:Create(box, TweenInfo.new(0.32, QUINT, OUT), { Position = UDim2.new(1, -40, 0, 240.2) }):Play()
+		TweenService:Create(box, TweenInfo.new(0.32, QUINT, OUT), { Position = UDim2.new(1, -40, 0, 240.2 + S.low) }):Play()
 	end)
 	onClick(setDim, closeAuto)
 	onClick(doneB.btn, closeAuto)
@@ -1281,6 +1293,8 @@ return function(K, Party, env)
 			paintAuto(0.15)
 		end)
 	end
+	end
+	do
 	local CODES = { HORIZON = 10, RELEASE = 5 }
 	local usedCodes = {}
 	local codesOpen = false
@@ -1357,9 +1371,9 @@ return function(K, Party, env)
 		codeIn.box.Text = ""
 		setMsg("", true)
 		paintCode()
-		cBox.Position = UDim2.fromOffset(40, 435)
+		cBox.Position = UDim2.fromOffset(40, 435 + S.low)
 		fade(gCode, 1, 0.32, QUINT, OUT)
-		TweenService:Create(cBox, TweenInfo.new(0.32, QUINT, OUT), { Position = UDim2.fromOffset(40, 455) }):Play()
+		TweenService:Create(cBox, TweenInfo.new(0.32, QUINT, OUT), { Position = UDim2.fromOffset(40, 455 + S.low) }):Play()
 	end)
 	onClick(codeDim, closeCodes)
 	onAction(redeemB.btn, function()
@@ -1372,6 +1386,7 @@ return function(K, Party, env)
 			Party.tap(redeem)
 		end
 	end)
+	end
 	local function keepNone()
 		if switching then
 			return
@@ -1467,6 +1482,7 @@ return function(K, Party, env)
 			end
 		end
 	end)
+	do
 	local shopOpen = false
 	local function closeShop()
 		if not shopOpen then
@@ -1474,6 +1490,7 @@ return function(K, Party, env)
 		end
 		shopOpen = false
 		fade(gShop, 0, 0.13, QUAD, IN)
+		S.glass(false, 0.13)
 	end
 	onClick(plus, function()
 		if shopOpen then
@@ -1484,9 +1501,11 @@ return function(K, Party, env)
 		paintTop()
 		sBox.Position = UDim2.new(0.5, 0, 0, 340)
 		fade(gShop, 1, 0.32, QUINT, OUT)
+		S.glass(true, 0.32, QUINT)
 		TweenService:Create(sBox, TweenInfo.new(0.32, QUINT, OUT), { Position = UDim2.new(0.5, 0, 0, 360) }):Play()
 	end)
 	onClick(shopDim, closeShop)
+	end
 	for btn, pk in shopBtns do
 		onAction(btn, function()
 			if pk[3] == 0 then
@@ -1517,6 +1536,7 @@ return function(K, Party, env)
 	local G = {}
 	function G.open()
 		S.open = true
+		K.campfire.warm()
 		fit()
 		showNow(gRes, false)
 		showNow(gOrb, true)
