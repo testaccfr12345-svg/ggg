@@ -547,3 +547,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: user wants better level UI designs; the old level box was found in his own screenshot.
 - 2026-12-23 The Horizon: 6 level UI designs sent, waiting for the pick.
 - 2026-12-23 The Horizon: level UI round 1 rejected completely, round 2 with real game references.
+- 2026-12-23 The Horizon: level UI round 2 sent (arrowhead, stone, bone, real 3D with gold), waiting for the pick.
