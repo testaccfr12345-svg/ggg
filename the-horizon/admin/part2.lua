@@ -79,7 +79,7 @@ end
 
 function K.itemPicture(parent, item, size, x, y, px)
 	local img = K.new("ImageLabel", { Name = "Picture", BackgroundTransparency = 1, Image = item.image, ScaleType = Enum.ScaleType.Fit, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(size, size) }, parent)
-	local name = K.text(parent, px or 17, item.name, x - size / 2 - 10, y - size / 2, size + 20, { Name = "Fallback", Size = UDim2.fromOffset(size + 20, size), TextXAlignment = MID, TextWrapped = true, Visible = item.image == "" })
+	local name = K.text(parent, px or 17, item.name, x - size / 2 - 5, y - size / 2, size + 10, { Name = "Fallback", Size = UDim2.fromOffset(size + 10, size), TextXAlignment = MID, TextWrapped = true, Visible = item.image == "" })
 	return img, name
 end
 
