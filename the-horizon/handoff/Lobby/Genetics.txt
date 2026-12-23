@@ -201,6 +201,7 @@ return function(K, Party, env)
 		elseif demo and not S.loaded then
 			S.spins, S.pity, S.loaded = 25, 12, true
 		end
+		S.known = true
 		for _, p in { { "AutoPassId", "ownAuto" }, { "LuckPassId", "ownLuck" }, { "DualPassId", "ownDual" }, { "BookPassId", "ownBook" } } do
 			local id = CFG[p[1]]
 			if id ~= 0 and not S[p[2]] then
@@ -617,8 +618,37 @@ return function(K, Party, env)
 			l.Text = s
 		end
 	end
+	local function writeSpins(n)
+		S.shown = n
+		setText(spinsL, '<font color="#E9B949">' .. n .. "</font> spins")
+	end
+	local function paintSpins()
+		if S.counting == S.spins then
+			return
+		end
+		S.counting = nil
+		local from, to = S.shown, S.spins
+		if not S.countReady or not S.open or from == nil or to <= from then
+			S.countReady = S.known
+			writeSpins(to)
+			return
+		end
+		S.counting = to
+		task.spawn(function()
+			local t0, time = os.clock(), math.clamp(0.3 + (to - from) * 0.004, 0.3, 0.6)
+			while S.counting == to do
+				local t = math.min((os.clock() - t0) / time, 1)
+				writeSpins(math.floor(from + (to - from) * (1 - (1 - t) ^ 2) + 0.5))
+				if t >= 1 then
+					S.counting = nil
+					return
+				end
+				task.wait()
+			end
+		end)
+	end
 	local function paintTop()
-		setText(spinsL, '<font color="#E9B949">' .. S.spins .. "</font> spins")
+		paintSpins()
 		local h = S.have
 		curRing.Visible, curDash.Visible = h ~= nil, h == nil
 		if h then

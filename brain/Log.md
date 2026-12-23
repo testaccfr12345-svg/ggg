@@ -601,3 +601,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: quick transition for the Get spins wheel.
 - 2026-12-23 The Horizon: spins count stays bright in the shop and 5 units lower.
 - 2026-12-23 The Horizon: "Purchase was successful" for ALL purchases.
+- 2026-12-23 The Horizon: spins number counts up fast.

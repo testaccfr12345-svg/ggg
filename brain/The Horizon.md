@@ -316,3 +316,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-23: wants a QUICK TRANSITION when Get spins opens (+) and closes. Built: ball stays solid (SPIN turns into 100), page fades, circles glide out from behind the ball 0.3 s, close = backwards 0.16 s. No pops / bounces.
 - 2026-12-23: transition "good". "25 spins +" must NOT get dim when the Get spins shop is open, and sits very slightly lower (5 units: y -8 -> -3).
 - 2026-12-23: EVERY purchase shows "Purchase was successful" (green check): all genetics things, all passes and items on the Shop page. Gifts keep "<item> sent to <name>", donations keep their own thank you.
+- 2026-12-23: when the spin number goes up, it COUNTS up fast (not instant).
