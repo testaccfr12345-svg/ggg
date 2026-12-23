@@ -569,31 +569,25 @@ local invInfo = text(invPanel, {
 do
 	local right = 20 + math.ceil(textWidth(CONFIG.BackpackSlots .. " / " .. CONFIG.BackpackSlots, 32 / CONFIG.FontScale)) + 14
 	local mid = usedLabel.Position.Y.Offset + usedLabel.Size.Y.Offset / 2
-	local face = new("Frame", {
+	local size = 30 / CONFIG.FontScale
+	local width = math.ceil(textWidth("Organize", size)) + 30
+	local pill = textButton(invPanel, {
 		Name = "Organize",
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, -right, 0, mid),
-		Size = UDim2.fromOffset(41, 41),
+		Size = UDim2.fromOffset(width, 40),
 		BackgroundColor3 = Color3.new(1, 1, 1),
 		BackgroundTransparency = 0.93,
-		BorderSizePixel = 0,
-	}, invPanel)
-	corner(face, 18)
-	for i, width in ipairs({ 18, 13, 8 }) do
-		local line = new("Frame", {
-			Position = UDim2.new(0.5, -9, 0.5, -8 + (i - 1) * 7),
-			Size = UDim2.fromOffset(width, 3),
-			BackgroundColor3 = CONFIG.Text,
-			BorderSizePixel = 0,
-		}, face)
-		corner(line, 2)
-	end
-	K.organizeFace = face
-	K.organizeButton = textButton(face, {
+		Text = "Organize",
+		TextSize = size,
+	})
+	corner(pill, 20)
+	K.organizeFace = pill
+	K.organizeButton = textButton(pill, {
 		Name = "Hit",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(78, 78),
+		Size = UDim2.new(1, 20, 0, 78),
 		BackgroundTransparency = 1,
 		ZIndex = 5,
 	})
