@@ -566,3 +566,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: Creative parked, making a gift UI for the shop (friends + username).
 - 2026-12-23 The Horizon: gift UI, one screen with his Creative icon.
 - 2026-12-23 The Horizon: gift UI picture sent, waiting for approval.
+- 2026-12-23 The Horizon: gift UI must be a small window over the shop, friends + optional search.
+- 2026-12-23 The Horizon: gift UI v2 (window over the shop) sent.
