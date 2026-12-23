@@ -673,3 +673,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: admin panel = Creative menu, list accepted ("alr"); 6 extra ideas proposed, waiting for his picks.
 - 2026-12-23 The Horizon: Creative menu + give items, heal all, own size; no pins teleport, free camera or freeze animals; 4 last ideas proposed.
 - 2026-12-23 The Horizon: Creative menu + zombies, lightning, low gravity, big message; proposed Reset all + recent items as the last two.
+- 2026-12-23 The Horizon: Creative menu, he wants more; 12 new ideas proposed.
