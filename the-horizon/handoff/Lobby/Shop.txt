@@ -108,14 +108,16 @@ return function(K, env)
 	do
 		local GIFT = {
 			Fade = 64,
+			RowH = 72,
+			NameW = 236,
 			Rows = 10,
-			Pitch = 72,
-			ViewW = 672,
-			ViewH = 270,
+			Pitch = 80,
+			ViewW = 712,
+			ViewH = 280,
 			Strips = 180,
 			Aspect = 2,
 			Reload = 90,
-			Blur = "544c428374617d6d5b756655685a4c83735f8c7c647b6e576c624d5b55445d5144544b3f4f493e5550445046373c3426352e24332c24332d26282623504a3f7568567b6c5a71625367594a77685682745c71664e6860495b53415c4d3f4b3f36423a324b453b4f44353e3427352e25322b23302b242926234b473a635a48746654685a4c6256476d5e4d786a54665d45625a435b503e56453742342c362d27403a314e41333e3426362f25312b232f2923292622464337544d3d6b5d4b5f52445b504067574670604d5f543f5c533d5a4c394d3b2e3e2e2533271f3a312a4f4032403526383126322c242f29232a26224640354f47386457445b4e3f554a3a6852406d57455d4e3b5c4d395e4a374a3629422e2238261c392e265240324336273b3227352e26302a232b27224d45385249386255415d4e3e5848376f4f386f503b5f4c39654f3b70523d593e2f4931233a261b3d2f265843334739273d3428383028312b242b262157523b58503a60523e614f3e604a397e5232774e31644c38785a4290664d7a543f50362837261d46352b6148364b3b283d34283a3229322b242a25205d5d3c5c553b5d4f3c614e3e674d398d582f83512b6b4d36916749ad795b9a6a505a3e303c2f285741346d4f3a4e3d293e34283c3329332c252a25205c603a5c563a5b4b3a614c3c6d4e389a602f915829744f34a26f4abd8260ac775c6a4c3c51443d69504275533d503d293d34273d342a342d252d2721595f385a53385a4838644b3a785237a76b33a1652e7e5031a36c46bf815db47f637a5b4967594f79605078563f513d283d33273d342a342d25302a23585e37574f355b45346c4d39855a39b27539af7035885330996340ba7b55b782668464506e6052856c5b7b5a42523e293d34273d3429352e25332d25575b35544a315e443176513788623bae743dad6d398a5230885738af704bb57f6381644d6759498a715f7e5d46543f2a3f35273d3429362f27352f2755563353472f64462f7d56377e653b93663c955d357d4c2e764b309d6340ab7557775e435c4e3d8268567d5c4555402b4037283d342939312838312a54503252452e6648307e5a377266397659377c503172462c6f452c8553359565466a553857453374584677553e533f2b3f36283d34293a32293a332b564e334f432c634a317960396d68376d5a347c52307b4c2d75482c6c442b7952355c4b2e583f2c694a386d4c364e3c293d35273e352a3b332a3a332b574f344b402a5e4d3275673c696a377060348c5c348c57327f532f5f432760492a5245285a3d285e402f5e412f4837273b33263e352a3c342a3932295850344840295a5333706d3d6167356a60348e61388a5d357a5b315b4d275148274e44265a3f25503a284a37284134253d34273e352a3e342b3b32295b523449452a5759336a6d3a545e305e5b337f5f37745c32665e2f5757284a4a264c4725564623453b223a32213c32243f36293f352a3e342a3e33295e55354c4b2b565c3360673448542b5556316c5d355e5a2f585e2e525c29464c274b4e25504e2140401f34321d39302440372b40362b3c332940342a5c59334d4f2b555d32575e2e404d265054315e5d32535b2f596030515c2b444d294b54274c52213d401e312f1c362e233f362a40372c3b32293f342a",
+			Blur = "6d6356aa977ea28e7698856e877563aa967cb6a182a08f718c7f64766e587969586d6252675f516e6858685b484e4431453c2f42392f423a3134312e686052988770a08c75937f6c8674609b8770a99778938565877d5f766c54786452625246564b41625a4d675845514433453c3041382e3e382f35312e625c4b81755e97856d8775637f705c8e7a649c8a6d85795a7f7557766851705a48564439463a33534b40655442514431463d3040382e3d352e35312c5b57486d644f8b79627c6b5876685386715b927d647c6d52786c4f75634a644d3c513c304233284b403767534153453149403141392f3d352e37312c5b5345675c498271587665526e604b876b538e715a79654d78644a7a6048604635563c2c4931244a3c316b53415746334d4133453c313e372e38332c645a496b5f497f6e54796551725e4890674990684d7c634a83674d926b4f74513d5f402e4b31234f3d317257425c4a334f4434493e3440382f38312b716b4d72684b7d6b517e67517d604aa46b419b65408263499c7556bb85649f6d526846344831265b45387e5e46624d344f44344b413541382f37302a79794e786e4d79674e7e655186644ab7723daa69388b6446bc865fe19d76c88a6875513e4e3d347154448e674b654f355144344e423542393037302a787d4b78704b76624b7e634e8e6549c87d3dbc7235976744d39060f6a97de09b788a634e69584f886856986c4f684f354f44334f4437443a303a332b747c49756c49755e4982624b9c6b48d98b42d1833ca46840d48c5bf8a879eaa5819f765f8674679d7d689c7052694f344f42334f4437443a303e372e727a48716745765a448c644aad754ae7984ae49245b16c3ec78153f2a06eeea985ac82688f7d6bad8c76a075566b51354f44334f4435453c30423a307176456d60407a5840996948b17f4de2974fe18e4ab36b3eb17149e49262eba581a8826486745fb3937ca4795b6d52375245334f4435463d33453d336e70426c5c3d825b3da27048a4834dbf854ec27945a2633c99623ecc8153de98719b7a5778654fa98770a2785a6e53385348344f44354a40344940376d68416b5a3c855e3ea4754894854a997448a16840945b39905a39ad6c45c2835b8a6e49715a4297725b9b6e516c52385246344f44354b41354b42387065426757398160409d7d4a8e87488e7544a16b3ea0633a985e398c58389d6b4578623c7252398860498e6346654e354f45335145374d42374b42387167446253377a644198864e888a48927d44b67844b67141a56c3d7c57337d5f376b5a34754f347a533d7a543d5e48334d42315145374e44374a41357268445e5335756c42928e4f7e86458a7d44b97e49b379459f7640766433695e33655831755230684b346048345444304f44335145375144384d4135766b445f5a377174428a8e4b6d7a3e7a7642a57c48977841857a3d717134606031635c30705b2e5a4d2c4b412b4e412f5246355245375144375142357a6e456362387078427d86445e6d386e70408c79457a753d727a3c6b78355b633362653068652b5353284441264a3e2f5348385346384e42355344377874426467386e7941717a3c536431686d407a79416c763d747d3e697838586435626d33636b2b4f5327403d24463c2e5246375348394d4135524437",
 		}
 		local FACES = { Color3.fromRGB(142, 201, 234), Color3.fromRGB(156, 203, 142), Color3.fromRGB(224, 122, 110), Color3.fromRGB(217, 201, 163) }
 		local FACE_BACK = Color3.fromRGB(58, 67, 63)
@@ -252,36 +254,60 @@ return function(K, env)
 		local giftG = K.newGroup(nil)
 		K.setBuilding(giftG)
 		local HOME = UDim2.new(0.5, 0, 0, 372)
-		local panel = frame(canvas, { Name = "Gift", AnchorPoint = V2(0.5, 0.5), Position = HOME, Size = UDim2.fromOffset(720, 532), BackgroundTransparency = K.PANEL_T, BackgroundColor3 = C.panel, Active = true, Visible = false })
+		local panel = frame(canvas, { Name = "Gift", AnchorPoint = V2(0.5, 0.5), Position = HOME, Size = UDim2.fromOffset(760, 576), BackgroundTransparency = K.PANEL_T, BackgroundColor3 = C.panel, Active = true, Visible = false })
 		giftG.root = panel
 		round(panel, 14)
-		local headIcon = new("ImageLabel", { Parent = panel, Name = "Icon", Image = "", Position = UDim2.fromOffset(24, 20), Size = UDim2.fromOffset(54, 54), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, Visible = false })
-		local headName = text(panel, "", 39, { Name = "Title", Position = UDim2.fromOffset(92, 17), Size = UDim2.new(1, -116, 0, 40), TextTruncate = Enum.TextTruncate.AtEnd })
-		local headSub = text(panel, "Pick who gets it", 24, { Name = "Sub", Position = UDim2.fromOffset(92, 51), Size = UDim2.new(1, -116, 0, 24), TextTransparency = 0.4 })
+		local headIcon = new("ImageLabel", { Parent = panel, Name = "Icon", Image = "", Position = UDim2.fromOffset(24, 20), Size = UDim2.fromOffset(64, 64), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, Visible = false })
+		local headName = text(panel, "", 45, { Name = "Title", Position = UDim2.fromOffset(104, 17), Size = UDim2.new(1, -128, 0, 44), TextTruncate = Enum.TextTruncate.AtEnd })
+		local headSub = text(panel, "Pick who gets it", 27, { Name = "Sub", Position = UDim2.fromOffset(104, 58), Size = UDim2.new(1, -128, 0, 28), TextTransparency = 0.4 })
 
-		local search = K.input(panel, { pos = UDim2.fromOffset(24, 90), size = UDim2.fromOffset(GIFT.ViewW, 48), textSize = 30, placeholder = "Search any username" })
-		search.box:FindFirstChildOfClass("UIPadding").PaddingLeft = UDim.new(0, 48)
+		local search = K.input(panel, { pos = UDim2.fromOffset(24, 100), size = UDim2.fromOffset(GIFT.ViewW, 54), textSize = 32, placeholder = "" })
+		search.box:FindFirstChildOfClass("UIPadding").PaddingLeft = UDim.new(0, 52)
 		K.floatBox(search)
-		local lens = frame(search.field, { Name = "Lens", Position = UDim2.fromOffset(16, 13), Size = UDim2.fromOffset(22, 22), ZIndex = 3 })
-		local glass = frame(lens, { Name = "Glass", Position = UDim2.fromOffset(3, 3), Size = UDim2.fromOffset(12, 12) })
+		local lens = frame(search.field, { Name = "Lens", Position = UDim2.fromOffset(17, 15), Size = UDim2.fromOffset(24, 24), ZIndex = 3 })
+		local glass = frame(lens, { Name = "Glass", Position = UDim2.fromOffset(3, 3), Size = UDim2.fromOffset(14, 14) })
 		round(glass, UDim.new(0.5, 0))
 		K.addStroke(glass, C.text, 0.3, 2)
-		local handle = frame(lens, { Name = "Handle", AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromOffset(16, 16), Size = UDim2.fromOffset(7, 2), Rotation = 45, BackgroundColor3 = C.text, BackgroundTransparency = 0.3 })
+		local handle = frame(lens, { Name = "Handle", AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromOffset(18, 18), Size = UDim2.fromOffset(8, 3), Rotation = 45, BackgroundColor3 = C.text, BackgroundTransparency = 0.3 })
 		round(handle, 1)
+		local hint = text(search.field, "Search any username", 32, { Name = "Hint", Position = UDim2.fromOffset(52, 0), Size = UDim2.new(1, -68, 1, 0), TextTransparency = 0.5, ZIndex = 3 })
+		search.box:GetPropertyChangedSignal("Text"):Connect(function()
+			hint.Visible = search.box.Text == ""
+		end)
 
-		local caption = text(panel, "Your friends", 24, { Name = "Caption", Position = UDim2.fromOffset(24, 149), Size = UDim2.fromOffset(400, 24), TextTransparency = 0.3 })
-		local total = text(panel, "", 24, { Name = "Total", AnchorPoint = V2(1, 0), Position = UDim2.new(1, -24, 0, 149), Size = UDim2.fromOffset(120, 24), TextXAlignment = K.RIGHT, TextTransparency = 0.5 })
-		local view = new("ScrollingFrame", { Parent = panel, Name = "Friends", Position = UDim2.fromOffset(24, 178), Size = UDim2.fromOffset(GIFT.ViewW, GIFT.ViewH), BackgroundTransparency = 1, ScrollBarThickness = 0, ScrollBarImageTransparency = 1, CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y, ElasticBehavior = Enum.ElasticBehavior.Never, ClipsDescendants = true })
-		local message = text(panel, "", 30, { Name = "Message", Position = UDim2.fromOffset(84, 178), Size = UDim2.fromOffset(552, GIFT.ViewH), TextXAlignment = MID, TextWrapped = true, TextTransparency = 0.4, Visible = false })
-		frame(panel, { Name = "Line", Position = UDim2.fromOffset(24, 448), Size = UDim2.fromOffset(GIFT.ViewW, 1), BackgroundColor3 = C.text, BackgroundTransparency = 0.88 })
+		local caption = text(panel, "Your friends", 27, { Name = "Caption", Position = UDim2.fromOffset(24, 164), Size = UDim2.fromOffset(400, 28), TextTransparency = 0.3 })
+		local total = text(panel, "", 27, { Name = "Total", AnchorPoint = V2(1, 0), Position = UDim2.new(1, -24, 0, 164), Size = UDim2.fromOffset(120, 28), TextXAlignment = K.RIGHT, TextTransparency = 0.5 })
+		local view = new("ScrollingFrame", { Parent = panel, Name = "Friends", Position = UDim2.fromOffset(24, 200), Size = UDim2.fromOffset(GIFT.ViewW, GIFT.ViewH), BackgroundTransparency = 1, ScrollBarThickness = 0, ScrollBarImageTransparency = 1, CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y, ElasticBehavior = Enum.ElasticBehavior.Never, ClipsDescendants = true })
+		local message = text(panel, "", 32, { Name = "Message", Position = UDim2.fromOffset(84, 200), Size = UDim2.fromOffset(592, GIFT.ViewH), TextXAlignment = MID, TextWrapped = true, TextTransparency = 0.4, Visible = false })
+		frame(panel, { Name = "Line", Position = UDim2.fromOffset(24, 480), Size = UDim2.fromOffset(GIFT.ViewW, 2), BackgroundColor3 = C.text, BackgroundTransparency = 0.88 })
 
-		local backButton = K.button(panel, { name = "BackButton", pos = UDim2.fromOffset(24, 462), size = UDim2.fromOffset(132, 50), bgT = 0.93, strokeT = 0.86 })
-		K.icon(backButton, "back", 26, C.text, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromOffset(27, 25) })
-		text(backButton, "Back", 30, { AnchorPoint = V2(0, 0.5), Position = UDim2.new(0, 47, 0.5, 0), Size = UDim2.new(1, -52, 0, 30) })
-		local send = K.primaryButton(panel, { size = UDim2.fromOffset(190, 50), anchor = V2(1, 0), pos = UDim2.new(1, -24, 0, 462) }, "Gift", 34)
+		local backButton = K.button(panel, { name = "BackButton", pos = UDim2.fromOffset(24, 500), size = UDim2.fromOffset(140, 56), bgT = 0.93, strokeT = 0.86 })
+		K.icon(backButton, "back", 26, C.text, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromOffset(29, 28) })
+		text(backButton, "Back", 32, { AnchorPoint = V2(0, 0.5), Position = UDim2.new(0, 50, 0.5, 0), Size = UDim2.new(1, -54, 0, 32) })
+		local send = K.primaryButton(panel, { size = UDim2.fromOffset(216, 56), anchor = V2(1, 0), pos = UDim2.new(1, -24, 0, 500) }, "Gift", 38)
 		send.btn.Name = "Send"
-		local toName = text(panel, "", 30, { Name = "ToName", AnchorPoint = V2(1, 0), Position = UDim2.new(1, -230, 0, 472), Size = UDim2.fromOffset(280, 30), TextXAlignment = K.RIGHT, TextTruncate = Enum.TextTruncate.AtEnd })
-		local toWord = text(panel, "To", 30, { Name = "ToWord", AnchorPoint = V2(1, 0), Position = UDim2.new(1, -230, 0, 472), Size = UDim2.fromOffset(40, 30), TextXAlignment = K.RIGHT, TextTransparency = 0.45 })
+		local toFace = K.circle(panel, 56, FACES[1], 0, { Name = "ToFace", Position = UDim2.fromOffset(188, 500) })
+		local toLetter = text(panel, "", 38, { Name = "ToLetter", Position = UDim2.fromOffset(188, 500), Size = UDim2.fromOffset(56, 56), TextXAlignment = MID, TextColor3 = C.dark, ZIndex = 2 })
+		local toPic = new("ImageLabel", { Parent = panel, Name = "ToPicture", Position = UDim2.fromOffset(188, 500), Size = UDim2.fromOffset(56, 56), BackgroundTransparency = 1, Image = "", ZIndex = 2 })
+		round(toPic, UDim.new(0.5, 0))
+		local toWord = text(panel, "Gift to", 25, { Name = "ToWord", Position = UDim2.fromOffset(256, 499), Size = UDim2.fromOffset(GIFT.NameW, 25), TextTransparency = 0.4 })
+		local toName = text(panel, "", 40, { Name = "ToName", Position = UDim2.fromOffset(256, 520), Size = UDim2.fromOffset(GIFT.NameW, 38), TextTruncate = Enum.TextTruncate.AtEnd })
+		local toHint = text(panel, "Pick a friend", 32, { Name = "ToHint", Position = UDim2.fromOffset(188, 500), Size = UDim2.fromOffset(300, 56), TextTransparency = 0.5 })
+		local function isLoaded(pic)
+			local ok, loaded = pcall(function()
+				return pic.IsLoaded
+			end)
+			return ok and loaded and pic.Image ~= ""
+		end
+		local function paintToFace()
+			local p = Gift.pick
+			local done = isLoaded(toPic)
+			toLetter.Visible = p ~= nil and not done
+			K.setLook(toFace, { BackgroundColor3 = done and FACE_BACK or p and FACES[p.id % #FACES + 1] or FACE_BACK })
+		end
+		pcall(function()
+			toPic:GetPropertyChangedSignal("IsLoaded"):Connect(paintToFace)
+		end)
 
 		local function clickSound()
 			local s = SoundService:FindFirstChild("Horizon_click")
@@ -305,18 +331,17 @@ return function(K, env)
 		local function paintSend(time)
 			local p = Gift.pick
 			K.paintPrimary(send, p ~= nil and not Gift.sending, time)
+			toFace.Visible = p ~= nil
+			toPic.Visible = p ~= nil
 			toWord.Visible = p ~= nil
+			toName.Visible = p ~= nil
+			toHint.Visible = p == nil
 			if p then
-				local w = math.min(math.ceil(textW(p.name, 30)) + 2, 280)
 				toName.Text = p.name
-				toName.Size = UDim2.fromOffset(w, 30)
-				toWord.Position = UDim2.new(1, -230 - w - 7, 0, 472)
-				K.setLook(toName, { TextTransparency = 0 })
-			else
-				toName.Text = "Pick a friend"
-				toName.Size = UDim2.fromOffset(280, 30)
-				K.setLook(toName, { TextTransparency = 0.5 })
+				toLetter.Text = string.upper(string.sub(p.name, 1, 1))
+				toPic.Image = "rbxthumb://type=AvatarHeadShot&id=" .. p.id .. "&w=150&h=150"
 			end
+			paintToFace()
 		end
 
 		local PLAIN = NumberSequence.new(0)
@@ -331,37 +356,39 @@ return function(K, env)
 			local rg = K.newGroup(giftG)
 			local before = K.getBuilding()
 			K.setBuilding(rg)
-			local btn = new("TextButton", { Parent = view, Name = "Row", Text = "", AutoButtonColor = false, Size = UDim2.fromOffset(width, 64), BackgroundColor3 = WHITE, BackgroundTransparency = 0.94, Visible = false })
+			local btn = new("TextButton", { Parent = view, Name = "Row", Text = "", AutoButtonColor = false, Size = UDim2.fromOffset(width, GIFT.RowH), BackgroundColor3 = WHITE, BackgroundTransparency = 0.94, Visible = false })
 			round(btn, 10)
 			rg.root = btn
 			local mark = frame(btn, { Name = "SelectFade", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.text, BackgroundTransparency = 1, ZIndex = 0 })
 			round(mark, 10)
-			local face = K.circle(btn, 44, FACES[1], 0, { Name = "Face", Position = UDim2.fromOffset(12, 10) })
-			local letter = text(btn, "", 31, { Name = "Letter", Position = UDim2.fromOffset(12, 10), Size = UDim2.fromOffset(44, 44), TextXAlignment = MID, TextColor3 = C.dark, ZIndex = 2 })
-			local pic = new("ImageLabel", { Parent = btn, Name = "Picture", Position = UDim2.fromOffset(12, 10), Size = UDim2.fromOffset(44, 44), BackgroundTransparency = 1, Image = "", ZIndex = 2 })
+			local face = K.circle(btn, 52, FACES[1], 0, { Name = "Face", Position = UDim2.fromOffset(12, 10) })
+			local letter = text(btn, "", 35, { Name = "Letter", Position = UDim2.fromOffset(12, 10), Size = UDim2.fromOffset(52, 52), TextXAlignment = MID, TextColor3 = C.dark, ZIndex = 2 })
+			local pic = new("ImageLabel", { Parent = btn, Name = "Picture", Position = UDim2.fromOffset(12, 10), Size = UDim2.fromOffset(52, 52), BackgroundTransparency = 1, Image = "", ZIndex = 2 })
 			round(pic, UDim.new(0.5, 0))
-			local ring = K.circle(btn, 17, C.ring, 0, { Name = "OnlineRing", Position = UDim2.fromOffset(42, 40), ZIndex = 3 })
-			local dot = K.circle(btn, 11, C.accent, 0, { Name = "Online", Position = UDim2.fromOffset(45, 43), ZIndex = 4 })
-			local name = text(btn, "", 30, { Name = "DisplayName", Position = UDim2.fromOffset(68, 7), Size = UDim2.fromOffset(width - 82, 30), TextTruncate = Enum.TextTruncate.AtEnd })
-			local user = text(btn, "", 23, { Name = "Username", Position = UDim2.fromOffset(68, 33), Size = UDim2.fromOffset(width - 82, 24), TextTransparency = 0.42, TextTruncate = Enum.TextTruncate.AtEnd })
-			local tag = text(btn, "", 23, { Name = "Tag", AnchorPoint = V2(1, 0), Position = UDim2.new(1, -14, 0, 20), Size = UDim2.fromOffset(200, 24), TextXAlignment = K.RIGHT, TextTransparency = 0.25 })
+			local ring = K.circle(btn, 20, C.ring, 0, { Name = "OnlineRing", Position = UDim2.fromOffset(47, 45), ZIndex = 3 })
+			local dot = K.circle(btn, 14, C.accent, 0, { Name = "Online", Position = UDim2.fromOffset(50, 48), ZIndex = 4 })
+			local name = text(btn, "", 34, { Name = "DisplayName", Position = UDim2.fromOffset(78, 8), Size = UDim2.fromOffset(width - 92, 34), TextTruncate = Enum.TextTruncate.AtEnd })
+			local user = text(btn, "", 25, { Name = "Username", Position = UDim2.fromOffset(78, 38), Size = UDim2.fromOffset(width - 92, 26), TextTransparency = 0.42, TextTruncate = Enum.TextTruncate.AtEnd })
+			local tag = text(btn, "", 25, { Name = "Tag", AnchorPoint = V2(1, 0), Position = UDim2.new(1, -16, 0, 23), Size = UDim2.fromOffset(260, 26), TextXAlignment = K.RIGHT, TextTransparency = 0.25 })
 			K.setBuilding(before)
-			local row = { root = btn, group = rg, mark = mark, face = face, letter = letter, pic = pic, ring = ring, dot = dot, name = name, user = user, tag = tag, width = width, parts = {}, plain = true }
-			for _, part in ipairs({ { btn, 0, 64 }, { mark, 0, 64, selectBase }, { face, 10, 44 }, { letter, 10, 44 }, { pic, 10, 44 }, { ring, 40, 17 }, { dot, 43, 11 }, { name, 7, 30 }, { user, 33, 24 }, { tag, 20, 24 } }) do
+			local row = { root = btn, group = rg, mark = mark, face = face, letter = letter, pic = pic, ring = ring, dot = dot, name = name, user = user, tag = tag, width = width, parts = {}, plain = false }
+			for _, part in ipairs({ { btn, 0, 72 }, { mark, 0, 72, selectBase }, { face, 10, 52 }, { letter, 10, 52 }, { pic, 10, 52 }, { ring, 45, 20 }, { dot, 48, 14 }, { name, 8, 34 }, { user, 38, 26 }, { tag, 23, 26 } }) do
 				local gradient = Instance.new("UIGradient")
 				gradient.Rotation = 90
 				gradient.Parent = part[1]
 				table.insert(row.parts, { gradient = gradient, y = part[2], h = part[3], base = part[4] or flat })
 			end
 			local function paintFace()
-				local ok, loaded = pcall(function()
-					return pic.IsLoaded
-				end)
-				local done = ok and loaded and pic.Image ~= ""
+				local done = isLoaded(pic)
+				row.done = done
 				letter.Visible = not done
 				K.setLook(face, { BackgroundColor3 = done and FACE_BACK or row.color or FACES[1] })
 			end
-			row.paintFace = paintFace
+			row.checkFace = function()
+				if row.person and isLoaded(pic) ~= row.done then
+					paintFace()
+				end
+			end
 			pcall(function()
 				pic:GetPropertyChangedSignal("IsLoaded"):Connect(paintFace)
 			end)
@@ -389,10 +416,10 @@ return function(K, env)
 				local p = row.person
 				local block = blockedText(p)
 				local str = block or (p and row == Gift.found and "Not on your friends list") or ""
-				local room = str ~= "" and math.ceil(textW(str, 23)) + 14 or 0
+				local room = str ~= "" and math.ceil(textW(str, 25)) + 14 or 0
 				tag.Text = str
-				name.Size = UDim2.fromOffset(width - 82 - room, 30)
-				user.Size = UDim2.fromOffset(width - 82 - room, 24)
+				name.Size = UDim2.fromOffset(width - 92 - room, 34)
+				user.Size = UDim2.fromOffset(width - 92 - room, 26)
 				rg.value.Value = block and 0.42 or 1
 			end
 			function row.bind(p)
@@ -429,7 +456,7 @@ return function(K, env)
 		end
 		local function paintEdges(row, y, topK, lowK)
 			local H, F = GIFT.ViewH, GIFT.Fade
-			local soft = (topK > 0 and y < F) or (lowK > 0 and y + 64 > H - F)
+			local soft = (topK > 0 and y < F) or (lowK > 0 and y + GIFT.RowH > H - F)
 			if not soft and row.plain then
 				return
 			end
@@ -439,12 +466,12 @@ return function(K, env)
 					part.gradient.Transparency = PLAIN
 				else
 					local keys = {}
-					for i = 0, 6 do
-						local at = i / 6 * part.h
+					for i = 0, 8 do
+						local at = i / 8 * part.h
 						local py = y + part.y + at
 						local a = 1 - topK * (1 - math.clamp(py / F, 0, 1))
 						a = a * (1 - lowK * (1 - math.clamp((H - py) / F, 0, 1)))
-						keys[i + 1] = NumberSequenceKeypoint.new(i / 6, math.clamp(1 - (1 - part.base(at, part.h)) * a, 0, 1))
+						keys[i + 1] = NumberSequenceKeypoint.new(i / 8, math.clamp(1 - (1 - part.base(at, part.h)) * a, 0, 1))
 					end
 					part.gradient.Transparency = NumberSequence.new(keys)
 				end
@@ -736,14 +763,14 @@ return function(K, env)
 			Gift.item = it
 			resetGift()
 			local icon = it.icon ~= ""
-			local x = icon and 92 or 24
+			local x = icon and 104 or 24
 			headIcon.Visible = icon
 			headIcon.Image = it.icon
 			headName.Text = "Gift " .. it.name
 			headName.Position = UDim2.fromOffset(x, 17)
-			headName.Size = UDim2.new(1, -x - 24, 0, 40)
-			headSub.Position = UDim2.fromOffset(x, 51)
-			headSub.Size = UDim2.new(1, -x - 24, 0, 24)
+			headName.Size = UDim2.new(1, -x - 24, 0, 44)
+			headSub.Position = UDim2.fromOffset(x, 58)
+			headSub.Size = UDim2.new(1, -x - 24, 0, 28)
 			send.label.Text = "Gift R$ " .. it.price
 			loadFriends()
 			show(false)
@@ -757,6 +784,18 @@ return function(K, env)
 			K.showNow(giftG, false)
 			K.fade(giftG, 1, 0.3, K.QUINT, K.OUT)
 			tween(panel, 0.3, K.QUINT, K.OUT, { Position = HOME })
+			task.spawn(function()
+				while Gift.open and Gift.item == it do
+					for _, r in ipairs(Gift.rows) do
+						r.checkFace()
+					end
+					Gift.found.checkFace()
+					if Gift.pick and isLoaded(toPic) == toLetter.Visible then
+						paintToFace()
+					end
+					task.wait(0.2)
+				end
+			end)
 			Gift.moving = false
 		end
 		local function closeGift()

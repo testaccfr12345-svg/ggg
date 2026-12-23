@@ -574,3 +574,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: gift UI v4 sent (smaller, Back instead of X).
 - 2026-12-23 The Horizon: gift UI v4 approved, build it (no uploads), then into Rustudio with the playerlist.
 - 2026-12-23 The Horizon: gift UI built and in Rustudio (one script: Shop). Playerlist in the place but off. Keep testing short.
+- 2026-12-23 The Horizon: gift UI: white selection bug, bigger "To" text, better sizes.
+- 2026-12-23 The Horizon: gift UI fixed (selection fade, bigger "Gift to", sizes, brighter campfire), in Rustudio.
