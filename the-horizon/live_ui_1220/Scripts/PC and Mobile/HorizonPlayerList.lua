@@ -406,7 +406,7 @@ local function placeAll()
 		pcall(function()
 			local inset = GuiService.TopbarInset
 			if inset.Min.X > 0 and inset.Max.X > inset.Min.X then
-				x = math.floor(inset.Min.X - gui.AbsolutePosition.X + 0.5) + 52
+				x = math.floor(inset.Min.X - gui.AbsolutePosition.X + 0.5) + 60
 			end
 		end)
 	end

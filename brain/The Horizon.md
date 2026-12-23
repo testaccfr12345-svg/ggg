@@ -341,3 +341,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-23: pins delete confirmation + 10 % smaller BUILT and saved (HorizonGameTest.rbxl). UI.sure 520x346, K.askDelete -> K.delete (only works from that window). Tap areas 104 units (44 px on a 414 high phone). One test run lost the Farm pin with the Delete window open; could not be repeated with the same steps, most likely a real tap on the phone.
 - 2026-12-23: user wants the player list UI in Rustudio next to the pins (HorizonGameTest.rbxl), enabled.
 - 2026-12-23: player list is IN HorizonGameTest.rbxl and on (live_ui_1220 version, only there SHOW_TEST_PLAYERS = true: 3 fake players + test gear). Pill does not touch the compass bar; the OPEN list (x 216-444) covers the left numbers of the bar.
+- 2026-12-23: settings gear slightly touches the Roblox chat button in the player list test -> move it a bit right (small gap).
+- 2026-12-23: fixed: stand-in gear + player button 8 px right (HorizonPlayerList fallback +60), same gap as the real settings scripts. Saved in HorizonGameTest.rbxl.
