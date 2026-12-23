@@ -373,3 +373,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-23: organize pill good, moved a little down (5 units).
 - 2026-12-23: organize pill dropped again: he wants ONLY THE ICON (no pill, no circle), in a good position.
 - 2026-12-23: organize = icon alone BUILT + saved (3 lines 22 wide, no background, left of 13 / 24, same line, tap area 80x78, dims while pressed). Install tool bug fixed (gm_inst.py replaced the words "return name" inside scripts: only the Rustudio copy of the inventory was hit, holding a stack gave an error there; sent files were fine).
+- 2026-12-23: inventory organize: "nah leave it" = stop there, do not push it again. NOW: time + clock HUD: needs a RAIN and a THUNDERSTORM icon (new update has that weather).
+- 2026-12-23: weather icons sent (`design/weather_icons/weather_v1.png`, make.js, svgs): 1 cream cloud, 2 one color, 3 no cloud (drops / bolt), 4 grey storm cloud. My pick: 1. The weather icon replaces the sun / moon while it rains. Waiting for his pick, NOT uploaded.

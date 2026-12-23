@@ -656,3 +656,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: organize pill 5 units lower.
 - 2026-12-23 The Horizon: organize = icon alone.
 - 2026-12-23 The Horizon: organize icon alone in Rustudio.
+- 2026-12-23 The Horizon: clock HUD needs rain + thunderstorm icons.
+- 2026-12-23 The Horizon: 4 rain + thunderstorm icon styles sent.
