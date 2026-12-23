@@ -683,3 +683,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: admin panel first, Creative after.
 - 2026-12-23 The Horizon: admin panel script written and tested offline; waiting for icon approval + Rustudio.
 - 2026-12-23 The Horizon: admin panel is in Rustudio, he tests it.
+- 2026-12-23 The Horizon: admin panel must be smaller and stay under the Roblox buttons.
+- 2026-12-23 The Horizon: smaller admin panel installed and saved, waiting for his ok.

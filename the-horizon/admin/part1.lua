@@ -32,7 +32,7 @@ local CONFIG = {
 	MaxAnimals = 20,
 }
 
-local W = { Size = Vector2.new(1190, 620), X = 222, Width = 944, Top = 88, Card = 294, Grid = 636 }
+local W = { Size = Vector2.new(1080, 560), X = 202, Width = 860, Top = 84, Card = 272, Grid = 572, H = 458 }
 local S = { on = {}, sliders = {}, page = nil, open = false, amount = 1, spawn = 1, size = 2, chip = {}, search = { "", "", "" }, fx = {}, lists = {}, target = nil, weather = "Clear", playerState = {}, icons = {} }
 local UI = {}
 local K = {}
@@ -213,9 +213,9 @@ function K.toggle(parent, x, y, w, h, icon, name, key, get, set)
 		paint(false)
 	end)
 	b.Name = key
-	ic = K.icon(b, icon, 30, 35, h / 2, 0.4)
-	label = K.text(b, 26, name, 64, 0, w - 120, { Size = UDim2.fromOffset(w - 120, h) })
-	state = K.text(b, 21, "Off", w - 78, 0, 60, { Size = UDim2.fromOffset(60, h), TextXAlignment = RIGHT })
+	ic = K.icon(b, icon, 29, 31, h / 2, 0.4)
+	label = K.text(b, 25, name, 57, 0, w - 105, { Size = UDim2.fromOffset(w - 105, h) })
+	state = K.text(b, 22, "Off", w - 66, 0, 50, { Size = UDim2.fromOffset(50, h), TextXAlignment = RIGHT })
 	paint(true)
 	return b, paint
 end
@@ -224,7 +224,7 @@ function K.square(parent, x, y, w, h, icon, name, fn)
 	local b = K.press(parent, x, y, w, h, 0.945, fn)
 	b.Name = name
 	K.icon(b, icon, 34, w / 2, h * 0.34, 0.15)
-	K.text(b, w < 180 and 23 or 24, name, 0, h * 0.54, w, { TextXAlignment = MID })
+	K.text(b, w < 180 and 22 or 24, name, 0, h * 0.54, w, { TextXAlignment = MID })
 	return b
 end
 
@@ -374,9 +374,9 @@ function K.list(parent, x, y, w, h, band)
 end
 
 function K.search(parent, x, y, w, hint, fn)
-	local box = K.frame(parent, x, y, w, 56, 0.66, CONFIG.Black)
+	local box = K.frame(parent, x, y, w, 54, 0.66, CONFIG.Black)
 	K.new("UIStroke", { Color = CONFIG.Text, Transparency = 0.84, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, box)
-	K.icon(box, "search", 25, 29, 28, 0.3)
+	K.icon(box, "search", 25, 29, 27, 0.3)
 	local input = K.new("TextBox", { Name = "Input", Text = "", PlaceholderText = hint, ClearTextOnFocus = false, Position = UDim2.fromOffset(54, 0), Size = UDim2.new(1, -66, 1, 0), BackgroundTransparency = 1, Font = CONFIG.Font, TextSize = math.floor(25 * CONFIG.FontScale + 0.5), TextColor3 = CONFIG.Text, PlaceholderColor3 = Color3.fromRGB(130, 127, 119), TextXAlignment = Enum.TextXAlignment.Left, ClipsDescendants = true }, box)
 	input:GetPropertyChangedSignal("Text"):Connect(function()
 		fn(string.lower(input.Text))
@@ -422,13 +422,13 @@ function K.stepper(parent, x, y, w, get, set, low, high)
 		set(v)
 		input.Text = tostring(v)
 	end
-	K.button(parent, x, y, 64, 60, "", { icon = "minus" }, function()
+	K.button(parent, x, y, 60, 56, "", { icon = "minus" }, function()
 		put(get() - 1)
 	end)
-	K.button(parent, x + w - 64, y, 64, 60, "", { icon = "plus" }, function()
+	K.button(parent, x + w - 60, y, 60, 56, "", { icon = "plus" }, function()
 		put(get() + 1)
 	end)
-	local box = K.frame(parent, x + 72, y, w - 144, 60, 0.66, CONFIG.Black)
+	local box = K.frame(parent, x + 68, y, w - 136, 56, 0.66, CONFIG.Black)
 	K.new("UIStroke", { Color = CONFIG.Text, Transparency = 0.84, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, box)
 	input = K.new("TextBox", { Name = "Amount", Text = tostring(get()), ClearTextOnFocus = true, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Font = CONFIG.Font, TextSize = math.floor(30 * CONFIG.FontScale + 0.5), TextColor3 = CONFIG.Text, TextXAlignment = MID }, box)
 	input.FocusLost:Connect(function()
