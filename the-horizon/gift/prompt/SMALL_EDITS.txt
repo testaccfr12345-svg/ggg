@@ -1,40 +1,4 @@
-You are updating the lobby UI of a Roblox game. The scripts already exist in the game. You get ONLY the new and changed parts, never the full scripts. Apply everything below to the existing scripts. All of it must be applied, nothing skipped.
-
-FILES YOU GET
-- this prompt: what is new, and all small edits
-- PART_1_blurry_background.txt: new code for the script Lobby2Module
-- PART_2_gift_window.txt: new code for the script Shop
-- PART_3_spin_wheel_shop.txt: one new function for the script GeneticsReveal
-
-WHERE THE SCRIPTS ARE
-StarterPlayer > StarterPlayerScripts > HorizonLobbyUI (LocalScript). Inside it are the ModuleScripts Lobby2Module, Shop, Genetics and GeneticsReveal.
-
-RULES
-1. Change only what is listed here. Keep every other line, name, id, price, colour and size exactly as it is.
-2. No comments, no print, no warn in the scripts.
-3. Every FIND text is in its script exactly once. If one is missing or there twice, stop and show me which one. Do not guess.
-4. Keep the tabs exactly. The scripts are indented with tabs.
-5. In each script do the small edits first, in the order listed, then paste the PART file last.
-6. The 5 scripts depend on each other. Update all of them together, or the lobby breaks.
-7. Do not rewrite or tidy up anything, and do not upload any image.
-
-WHAT IS NEW
-1. Gift window: the Gift buttons on the Shop page open a window (760x576) with your Roblox friends, online first, and a search box for any username. Picked person = soft cream fade at the bottom of the row, never fully white. Bottom: Back, "Gift to" with face and name, yellow Gift button with the price. People who own the pass show "Has it already". No X button, only Back.
-2. Blurry background behind the gift window, made from coloured strips in code. No image needed.
-3. Get spins is now the spin wheel itself: 100 spins in the golden ball (same place and size as the SPIN ball), 1, 5, 10, 25 and 50 on the dashed ring, each with its own price. No glow around the ball, all ring circles have the same colour.
-4. Quick transition: the ball stays, the circles glide out from behind it in 0.3 s. Closing is the same backwards. No pops, no bounces.
-5. Spin guard: the shop cannot open while a spin or auto spin runs. If a spin starts while it is open, it closes by itself.
-6. The whole "25 spins +" corner is one button, stays bright while the shop is open and sits 5 lower.
-7. The spins number counts up fast when it gets bigger (0.3 to 0.6 s). It drops instantly when a spin is used.
-8. Back, Codes, Auto spin and 2x Luck sit lower: the gap to the bottom of the screen is the same as the gap to the side (13).
-9. Every purchase shows "Purchase was successful". Gifts keep "<item> sent to <name>".
-10. Genetics had too many local variables in one function. The do/end edits fix that. Each do has its end in this list, so apply all of them.
-
-SERVER PART, NOT INCLUDED
-The UI calls two RemoteFunctions in ReplicatedStorage.LobbyRemotes if they exist:
-- SendGift(itemKey, userId) returns true, or false and a message
-- GiftOwners(itemKey, listOfUserIds) returns the list of userIds that already own the item
-Without them the UI only pretends in demo mode. Do not build the server part unless I ask.
+Each FIND text is in its script exactly once. Replace it with the REPLACE text. Small edits first, in this order, then paste the PART file.
 
 ==============================
 SCRIPT 1: Lobby2Module
@@ -433,7 +397,3 @@ FIND>>
 <<REPLACE
 				Notify("Purchase was successful", true)
 REPLACE>>
-
-==============================
-WHEN YOU ARE DONE
-Answer with one short list: which script got which edits, and any FIND text you could not find.

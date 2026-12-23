@@ -318,3 +318,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-23: EVERY purchase shows "Purchase was successful" (green check): all genetics things, all passes and items on the Shop page. Gifts keep "<item> sent to <name>", donations keep their own thank you.
 - 2026-12-23: when the spin number goes up, it COUNTS up fast (not instant).
 - 2026-12-23: wants a PROMPT for another Claude with ONLY the new / changed parts of the lobby UI (gift UI alone, things alone, updates alone), never the full scripts. Made in `the-horizon/gift/prompt/`.
+- 2026-12-23: update prompt: he wants the prompt as TEXT IN CHAT (not a file) and the parts in ONE zip (`zips/Lobby_UI_Update_Parts.zip`: PART_1-3 + SMALL_EDITS, no full scripts).
