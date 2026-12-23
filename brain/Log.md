@@ -624,3 +624,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: smaller pins windows saved, tap areas kept big.
 - 2026-12-23 The Horizon: pins delete confirmation, windows 10 % smaller.
 - 2026-12-23 The Horizon: pins delete confirmation built and saved.
+- 2026-12-23 The Horizon: player list goes into the pins test place.
+- 2026-12-23 The Horizon: player list installed next to the pins.
