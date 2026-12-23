@@ -9,6 +9,9 @@ local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
 local CONFIG = {
+	Items = {
+		{ Name = "SON", Id = "son", Image = "", Tab = "All" },
+	},
 	ShowTest = @TEST@,
 	Admins = {},
 	OpenKey = Enum.KeyCode.F4,
@@ -32,7 +35,7 @@ local CONFIG = {
 	MaxAnimals = 20,
 }
 
-local W = { Size = Vector2.new(1080, 560), X = 202, Width = 860, Top = 84, Card = 272, Grid = 572, H = 458 }
+local W = { Size = Vector2.new(1080, 560), X = 202, Width = 860, Top = 84, Card = 272, Grid = 572, H = 458, Row = 146, Low = 396 }
 local S = { on = {}, sliders = {}, page = nil, open = false, amount = 1, spawn = 1, size = 2, chip = {}, search = { "", "", "" }, fx = {}, lists = {}, target = nil, weather = "Clear", playerState = {}, icons = {} }
 local UI = {}
 local K = {}
@@ -394,7 +397,7 @@ function K.chips(parent, x, y, names, get, set)
 	local pad = math.min(42, (W.Grid - (#names - 1) * 8 - total) / #names)
 	for i, name in ipairs(names) do
 		local w = math.floor(K.width(name, 24) + pad)
-		local b = K.press(parent, px, y, w, 48, 0.945, function()
+		local b = K.press(parent, px, y, w, 54, 0.945, function()
 			if get() == i then
 				return
 			end

@@ -20,9 +20,9 @@ local function dump(o) local u=function(v) return v and string.format("[%%g,%%g,
 RUN(1) K.show(true) RUN(1)
 local function snap(n) RUN(1) print("@@"..n.."@@"..dump(UI.window)) end
 S.on.fly=true S.on.ghost=true S.on.freebuild=true for _,p in ipairs(S.paints) do p(true) end snap("1 Me")
-K.goto(2) RUN(1) UI.items.choose(Q.Items[14],UI.items.list.rows[14].f) snap("2 Items") K.goto(3) RUN(1) snap("3 Animals")
-S.weather="Storm" K.goto(4) snap("4 World") S.who=2 K.goto(5) snap("5 Players") K.goto(7) RUN(1) UI.inventory.choose("bag",1) snap("6 Inventory") K.goto(6) snap("7 Servers")
-K.goto(5) RUN(1) K.message() snap("8 Big message") S.closeCover() RUN(1) K.goto(2) K.choose(UI.items.card,"Who gets it?",function() end) snap("9 Who gets it") K.goto(3,function() S.animalFor={id=2,kind="send"} end) snap("10 Send animal") K.ask("Remove all animals","Every animal and zombie in this world goes away.","Remove",function() end) snap("11 Ask")
+K.goto(2) RUN(1) snap("2 Items") K.goto(3) RUN(1) snap("3 Animals")
+S.weather="Storm" K.goto(4) snap("4 World") S.who=2 K.goto(5) snap("5 Players") UI.players.choose({id="all",name="Everyone",user="e"},UI.players.list.rows[1].f) snap("5b Everyone") S.who=2 K.goto(5) K.goto(7) RUN(1) UI.inventory.choose("bag",1) snap("6 Inventory") K.goto(6) snap("7 Servers")
+K.goto(5) RUN(1) K.message("Big message","Send to everyone",function() end) snap("8 Big message") S.closeCover() RUN(1) K.goto(2) K.choose(UI.items.card,"Who gets it?",function() end) snap("9 Who gets it") K.goto(3,function() S.animalFor={id=2,kind="send"} end) snap("10 Send animal") K.ask("Remove all animals","Every animal and zombie in this world goes away.","Remove",function() end) snap("11 Ask")
 '''%tab
 open(S+'adm/dump.lua','w').write(src)
 r=subprocess.run([S+'luau/luau',S+'adm/dump.lua'],capture_output=True,text=True,timeout=55)

@@ -48,16 +48,16 @@ function K.ask(title, note, yes, fn)
 	open()
 end
 
-function K.message()
+function K.message(title, yes, fn)
 	if S.cover then
 		return
 	end
 	local card, close, open = K.sheet(680, 264)
-	K.text(card, 34, "Big message", 26, 20, 400)
+	K.text(card, 34, title, 26, 20, 490, { TextTruncate = Enum.TextTruncate.AtEnd })
 	local count = K.text(card, 21, "0 / 80", 534, 32, 120, { TextXAlignment = RIGHT, TextTransparency = 0.45 })
 	local box = K.frame(card, 24, 84, 632, 72, 0.5, CONFIG.Black)
 	K.new("UIStroke", { Color = CONFIG.Text, Transparency = 0.84, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, box)
-	local input = K.new("TextBox", { Name = "Input", Text = "", PlaceholderText = "Shows on everyone's screen", ClearTextOnFocus = false, Position = UDim2.fromOffset(20, 0), Size = UDim2.new(1, -40, 1, 0), BackgroundTransparency = 1, Font = CONFIG.Font, TextSize = math.floor(27 * CONFIG.FontScale + 0.5), TextColor3 = CONFIG.Text, PlaceholderColor3 = Color3.fromRGB(130, 127, 119), TextXAlignment = Enum.TextXAlignment.Left, ClipsDescendants = true }, box)
+	local input = K.new("TextBox", { Name = "Input", Text = "", PlaceholderText = "Shows on their screen", ClearTextOnFocus = false, Position = UDim2.fromOffset(20, 0), Size = UDim2.new(1, -40, 1, 0), BackgroundTransparency = 1, Font = CONFIG.Font, TextSize = math.floor(27 * CONFIG.FontScale + 0.5), TextColor3 = CONFIG.Text, PlaceholderColor3 = Color3.fromRGB(130, 127, 119), TextXAlignment = Enum.TextXAlignment.Left, ClipsDescendants = true }, box)
 	input:GetPropertyChangedSignal("Text"):Connect(function()
 		if #input.Text > 80 then
 			input.Text = string.sub(input.Text, 1, 80)
@@ -74,13 +74,13 @@ function K.message()
 		K.tween(card, { Position = UDim2.fromScale(0.5, 0.5) }, 0.2)
 	end)
 	K.button(card, 24, 176, 240, 64, "Cancel", { px = 27 }, close)
-	K.button(card, 276, 176, 380, 64, "Send to everyone", { yellow = true, px = 29 }, function()
+	K.button(card, 276, 176, 380, 64, yes, { yellow = true, px = 29 }, function()
 		local t = string.gsub(string.gsub(input.Text, "^%s+", ""), "%s+$", "")
 		if t == "" then
 			return
 		end
 		close()
-		K.fire("BigMessage", t)
+		fn(t)
 		K.note("Message sent")
 	end)
 	open()
@@ -91,13 +91,15 @@ function K.choose(card, title, fn)
 	K.corner(o, 10)
 	S.chooser = o
 	local function close()
+		S.chooser = nil
 		K.fade(o, false, 0.1, function()
 			o:Destroy()
 		end)
 	end
+	S.closeChooser = close
 	K.button(o, 12, 12, 56, 52, "", { icon = "chevron-left" }, close)
 	K.text(o, 25, title, 80, 20, W.Card - 90)
-	local list = K.list(o, 12, 74, W.Card - 24, 372, 60)
+	local list = K.list(o, 12, 74, W.Card - 24, card.Size.Y.Offset - 86, 60)
 	local people = K.players()
 	for i, p in ipairs(people) do
 		local b = K.press(list.sc, 0, (i - 1) * 68, W.Card - 24, 62, 0.945, function()
@@ -121,18 +123,34 @@ function P.Players()
 	local f = K.pageFrame("Players")
 	local E = { f = f }
 	UI.players = E
-	E.count = K.text(f, 27, "", W.X, 22, 230, { TextTransparency = 0.25 })
-	K.button(f, W.X + 230, 18, 208, 54, "Bring everyone", { icon = "users-round", px = 23, isz = 24 }, function()
-		K.fire("BringAll")
-		K.note("Everyone is with you")
-	end)
-	K.button(f, W.X + 446, 18, 138, 54, "Heal all", { icon = "heart", px = 23, isz = 23 }, function()
-		K.fire("HealAll")
-		K.note("Everyone is healed")
-	end)
-	K.button(f, W.X + 592, 18, 184, 54, "Big message", { icon = "megaphone", px = 23, isz = 24 }, K.message)
 	E.list = K.list(f, W.X, W.Top, 262, W.H)
 	local cw = W.Width - 276
+	local all = K.card(f, W.X + 276, W.Top, cw, W.H)
+	all.Name = "Everyone"
+	all.Visible = false
+	K.text(all, 28, "Everyone", 20, 7, 270)
+	E.count = K.text(all, 21, "", 20, 40, 270, { TextTransparency = 0.45 })
+	for i, m in ipairs({
+		{ "users-round", "Bring everyone", "They all come to you", function()
+			K.fire("BringAll")
+			K.note("Everyone is with you")
+		end },
+		{ "heart", "Heal all", "Everyone gets full health", function()
+			K.fire("HealAll")
+			K.note("Everyone is healed")
+		end },
+		{ "megaphone", "Big message", "Shows on everyone's screen", function()
+			K.message("Big message", "Send to everyone", function(text)
+				K.fire("BigMessage", text)
+			end)
+		end },
+	}) do
+		local b = K.press(all, 16, 82 + (i - 1) * 98, cw - 32, 88, 0.945, m[4])
+		b.Name = m[2]
+		K.icon(b, m[1], 36, 46, 44, 0.1)
+		K.text(b, 27, m[2], 88, 9, cw - 140)
+		K.text(b, 22, m[3], 88, 46, cw - 140, { TextTransparency = 0.45 })
+	end
 	local c = K.card(f, W.X + 276, W.Top, cw, W.H)
 	E.head = K.head(c, player.UserId, 52, 16, 13)
 	K.corner(E.head, "round")
@@ -149,6 +167,7 @@ function P.Players()
 	E.send = K.button(c, cw - 206, 12, 190, 54, "Send animal", { icon = "crosshair", px = 24, isz = 24 }, function()
 		local id = S.who
 		K.goto(3, function()
+			S.from = 5
 			S.animalFor = { id = id, kind = "send" }
 		end)
 	end)
@@ -171,6 +190,7 @@ function P.Players()
 		{ "paw-print", "Make animal", function()
 			local id = S.who
 			K.goto(3, function()
+				S.from = 5
 				S.animalFor = { id = id, kind = "be" }
 			end)
 		end },
@@ -215,6 +235,11 @@ function P.Players()
 		end
 		E.tile = tile
 		K.select(tile, true)
+		all.Visible = p.id == "all"
+		c.Visible = p.id ~= "all"
+		if p.id == "all" then
+			return
+		end
 		E.head.Image = "rbxthumb://type=AvatarHeadShot&id=" .. p.id .. "&w=150&h=150"
 		E.name.Text = p.name
 		E.user.Text = "@" .. p.user
@@ -232,6 +257,7 @@ function P.Players()
 		E.tile = nil
 		local people = K.players()
 		E.count.Text = #people .. " in this world"
+		table.insert(people, 1, { id = "all", name = "Everyone", user = "everyone", count = #people })
 		local first, picked
 		for i, p in ipairs(people) do
 			local b
@@ -241,13 +267,18 @@ function P.Players()
 				end
 			end)
 			b.Name = p.user
-			K.corner(K.head(b, p.id, 46, 12, 11), "round")
-			K.text(b, 25, p.name, 70, 0, p.me and 132 or 182, { Size = UDim2.fromOffset(p.me and 132 or 182, 68), TextTruncate = Enum.TextTruncate.AtEnd })
-			if p.me then
-				K.text(b, 21, "You", 198, 0, 50, { Size = UDim2.fromOffset(50, 68), TextXAlignment = RIGHT, TextTransparency = 0.45 })
+			if p.count then
+				K.icon(b, "users-round", 32, 35, 34, 0.1)
+			else
+				K.corner(K.head(b, p.id, 46, 12, 11), "round")
+			end
+			local tag = p.me and "You" or p.count and tostring(p.count)
+			K.text(b, 25, p.name, 70, 0, tag and 132 or 182, { Size = UDim2.fromOffset(tag and 132 or 182, 68), TextTruncate = Enum.TextTruncate.AtEnd })
+			if tag then
+				K.text(b, 21, tag, 198, 0, 50, { Size = UDim2.fromOffset(50, 68), TextXAlignment = RIGHT, TextTransparency = 0.45 })
 			end
 			E.list.add(b, (i - 1) * 76, 68)
-			if i == math.min(2, #people) then
+			if i == math.min(3, #people) then
 				first = { p, b }
 			end
 			if p.id == S.who then
@@ -269,16 +300,14 @@ function P.Inventory()
 	local f = K.pageFrame("Inventory")
 	local E = { f = f, slots = {} }
 	UI.inventory = E
-	K.button(f, W.X, 18, 56, 54, "", { icon = "chevron-left" }, function()
-		K.goto(5)
-	end)
-	E.head = K.head(f, player.UserId, 46, W.X + 68, 22)
+	local c = K.card(f, W.X + 588, W.Top, W.Card, W.H)
+	E.head = K.head(c, player.UserId, 46, 16, 14)
 	K.corner(E.head, "round")
-	E.title = K.text(f, 29, "", W.X + 126, 24, 440, { TextTruncate = Enum.TextTruncate.AtEnd })
-	K.button(f, W.X + 588, 18, 188, 54, "Clear all", { icon = "trash", px = 23, isz = 23 }, function()
+	E.title = K.text(c, 26, "", 74, 18, W.Card - 90, { TextTruncate = Enum.TextTruncate.AtEnd })
+	K.trash(c, 382, function()
 		local p = K.playerById(S.who)
 		if p then
-			K.ask("Clear everything", p.name .. " loses all items and armor.", "Clear", function()
+			K.ask(p.me and "Clear your inventory" or "Clear " .. p.name .. "'s inventory", "All items and armor are gone for good.", "Clear", function()
 				local inv = K.inventory(p.id)
 				inv.armor, inv.bag, inv.bar = {}, {}, {}
 				K.fire("ClearInventory", p.id)
@@ -309,10 +338,9 @@ function P.Inventory()
 	for i = 1, 6 do
 		slot("bar", i, W.X + 100 + (i - 1) * 79, 470, 72)
 	end
-	local c = K.card(f, W.X + 588, W.Top, W.Card, W.H)
-	E.picture = K.new("Frame", { Name = "Big", BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 14), Size = UDim2.fromOffset(W.Card, 100) }, c)
-	E.name = K.text(c, 29, "", 10, 114, W.Card - 20, { TextXAlignment = MID, TextTruncate = Enum.TextTruncate.AtEnd })
-	E.amount = K.text(c, 22, "", 10, 150, W.Card - 20, { TextXAlignment = MID, TextTransparency = 0.45 })
+	E.picture = K.new("Frame", { Name = "Big", BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 70), Size = UDim2.fromOffset(W.Card, 84) }, c)
+	E.name = K.text(c, 27, "", 10, 156, W.Card - 20, { TextXAlignment = MID, TextTruncate = Enum.TextTruncate.AtEnd })
+	E.amount = K.text(c, 22, "", 10, 190, W.Card - 20, { TextXAlignment = MID, TextTransparency = 0.45 })
 	local function remove(event, note)
 		return function()
 			local p = K.playerById(S.who)
@@ -322,15 +350,16 @@ function P.Inventory()
 			end
 			K.inventory(p.id)[E.area][E.index] = nil
 			K.fire(event, p.id, E.area, E.index, entry[1], entry[2])
-			K.note(string.format(note, Q.ItemById[entry[1]].name))
+			K.note(string.format(note, Q.item(entry[1]).name))
 			E.fill()
 		end
 	end
-	E.take = K.button(c, 16, 198, W.Card - 32, 60, "Take it", { icon = "hand" }, remove("TakeItem", "You took %s"))
-	E.delete = K.button(c, 16, 268, W.Card - 32, 60, "Delete it", { icon = "trash" }, remove("DeleteItem", "%s deleted"))
-	K.button(c, 16, 382, W.Card - 32, 60, "Put an item in", { yellow = true, px = 28 }, function()
+	E.take = K.button(c, 16, 232, W.Card - 32, 58, "Take it", { icon = "hand" }, remove("TakeItem", "You took %s"))
+	E.delete = K.button(c, 16, 300, W.Card - 32, 58, "Delete it", { icon = "x" }, remove("DeleteItem", "%s deleted"))
+	K.button(c, 86, 382, W.Card - 102, 60, "Put item in", { yellow = true, px = 27 }, function()
 		local id = S.who
 		K.goto(2, function()
+			S.from = 7
 			S.target = id
 		end)
 	end)
@@ -346,13 +375,13 @@ function P.Inventory()
 		for _, o in ipairs(E.picture:GetChildren()) do
 			o:Destroy()
 		end
-		local it = entry and Q.ItemById[entry[1]]
+		local it = entry and Q.item(entry[1])
 		E.take.Visible = it ~= nil
 		E.delete.Visible = it ~= nil
 		E.name.Text = it and it.name or "Pick an item"
 		E.amount.Text = it and (area == "armor" and "Wearing it" or "Amount " .. entry[2]) or ""
 		if it then
-			K.itemPicture(E.picture, it, 98, W.Card / 2, 50, 24)
+			K.itemPicture(E.picture, it, 82, W.Card / 2, 42)
 		end
 	end
 	function E.fill()
@@ -363,7 +392,7 @@ function P.Inventory()
 		end
 		S.building = true
 		E.head.Image = "rbxthumb://type=AvatarHeadShot&id=" .. p.id .. "&w=150&h=150"
-		E.title.Text = p.me and "Your inventory" or p.name .. "'s inventory"
+		E.title.Text = p.me and "You" or p.name
 		local inv = K.inventory(p.id)
 		local pictures = {}
 		for _, s in ipairs(E.slots) do
@@ -374,7 +403,7 @@ function P.Inventory()
 				end
 			end
 			local entry = inv[s.area][s.i]
-			local it = entry and Q.ItemById[entry[1]]
+			local it = entry and Q.item(entry[1])
 			if it then
 				local img, name = K.itemPicture(s.b, it, 54, s.s / 2, s.s / 2, 16)
 				table.insert(pictures, { img, name })
@@ -400,9 +429,9 @@ function K.inventory(id)
 	if not inv then
 		inv = { armor = {}, bag = {}, bar = {} }
 		if CONFIG.ShowTest then
-			inv.armor = { [1] = { "hide_helmet", 1 }, [2] = { "hide_chest", 1 }, [5] = { "hide_boots", 1 } }
-			inv.bag = { { "planks", 64 }, { "stone", 40 }, { "rope", 12 }, { "leaves", 99 }, { "nails", 30 }, [7] = { "hide", 7 }, [8] = { "fiber", 55 }, [9] = { "cup_clean", 2 }, [11] = { "stone_sword", 1 }, [14] = { "scrap", 18 }, [15] = { "map", 1 } }
-			inv.bar = { { "stone_axe", 1 }, { "torch", 5 }, { "stone_spear", 1 }, { "wooden_shield", 1 } }
+			inv.armor = { { "son", 1 } }
+			inv.bag = { { "son", 64 }, { "son", 12 } }
+			inv.bar = { { "son", 5 } }
 		end
 		S.inventories[id] = inv
 		K.fire("GetInventory", id)
@@ -418,23 +447,23 @@ function P.Servers()
 	local f = K.pageFrame("Servers")
 	local E = { f = f }
 	UI.serversPage = E
-	K.search(f, W.X, 18, 370, "Player, world or code", function(t)
+	K.search(f, 18, W.Top, 326, "Player, world or code", function(t)
 		S.search[3] = t
 		E.fill()
 	end)
-	E.count = K.text(f, 24, "", W.X + 388, 27, 320, { RichText = true })
-	K.button(f, W.X + 712, 18, 64, 54, "", { icon = "refresh-cw" }, function()
+	E.count = K.text(f, 23, "", 358, 95, 190, { RichText = true })
+	K.button(f, 554, W.Top, 64, 54, "", { icon = "refresh-cw" }, function()
 		K.fire("GetServers")
 	end)
-	E.list = K.list(f, W.X, W.Top, 500, W.H)
-	E.none = K.text(f, 24, "Nothing found", W.X, 300, 500, { TextXAlignment = MID, TextTransparency = 0.5, Visible = false })
-	local cw = W.Width - 514
-	local c = K.card(f, W.X + 514, W.Top, cw, W.H)
+	E.list = K.list(f, 18, W.Row, 600, W.Low)
+	E.none = K.text(f, 24, "Nothing found", 18, 310, 600, { TextXAlignment = MID, TextTransparency = 0.5, Visible = false })
+	local cw = 430
+	local c = K.card(f, 632, W.Top, cw, W.H)
 	E.name = K.text(c, 28, "", 20, 9, cw - 40, { TextTruncate = Enum.TextTruncate.AtEnd })
 	E.info = K.text(c, 22, "", 20, 43, cw - 40, { TextTransparency = 0.45 })
 	K.frame(c, 20, 80, cw - 40, 1, 0.88, CONFIG.Text, 0)
-	E.people = K.list(c, 0, 89, cw, 230, 60)
-	E.hint = K.new("Frame", { Name = "Hint", BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 326), Size = UDim2.fromOffset(cw, 32) }, c)
+	E.people = K.list(c, 0, 87, cw, 178, 50)
+	E.hint = K.new("Frame", { Name = "Hint", BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 338), Size = UDim2.fromOffset(cw, 32) }, c)
 	local hw = K.width("Nobody can see you there", 22)
 	K.icon(E.hint, "ghost", 25, cw / 2 - hw / 2 - 6, 16, 0.25)
 	K.text(E.hint, 22, "Nobody can see you there", cw / 2 - hw / 2 + 16, 1, hw + 10, { TextTransparency = 0.25 })
@@ -446,8 +475,19 @@ function P.Servers()
 			end
 		end
 	end
-	local jb = K.button(c, 16, 368, 106, 74, "Join\nnormal", { px = 22 }, join(false))
-	E.go = K.button(c, 132, 368, cw - 148, 74, "Join hidden", { yellow = true, px = 31 }, join(true))
+	local half = (cw - 42) / 2
+	K.button(c, 16, 274, half, 58, "Message", { icon = "megaphone", px = 24 }, function()
+		local s = E.pick
+		K.message("Message to " .. s.name, "Send", function(text)
+			K.fire("ServerMessage", s.id, text)
+		end)
+	end)
+	K.button(c, 26 + half, 274, half, 58, "Heal all", { icon = "heart", px = 24 }, function()
+		K.fire("ServerHeal", E.pick.id)
+		K.note("Everyone there is healed")
+	end)
+	K.button(c, 16, 376, 144, 66, "Join normal", { px = 23 }, join(false))
+	E.go = K.button(c, 170, 376, cw - 186, 66, "Join hidden", { yellow = true, px = 29 }, join(true))
 	function E.choose(s, tile)
 		E.pick = s
 		if E.tile and E.tile ~= tile then
@@ -484,21 +524,21 @@ function P.Servers()
 			end
 			if hit then
 				local b
-				b = K.press(E.list.sc, 0, n * 86, 500, 78, 0.945, function()
+				b = K.press(E.list.sc, 0, n * 86, 600, 78, 0.945, function()
 					if E.pick ~= s then
 						E.choose(s, b)
 					end
 				end)
 				b.Name = "Server" .. s.id
-				K.text(b, 26, s.name, 18, 5, 270, { TextTruncate = Enum.TextTruncate.AtEnd })
-				K.text(b, 22, s.mode .. "  ·  " .. s.time, 18, 39, 270, { TextTransparency = 0.45 })
+				K.text(b, 26, s.name, 18, 5, 350, { TextTruncate = Enum.TextTruncate.AtEnd })
+				K.text(b, 22, s.mode .. "  ·  " .. s.time, 18, 39, 350, { TextTransparency = 0.45 })
 				local shown = math.min(4, #s.players)
 				for i = 1, shown do
-					local h = K.head(b, s.players[i].id, 40, 356 - (shown - i) * 27, 19)
+					local h = K.head(b, s.players[i].id, 40, 446 - (shown - i) * 27, 19)
 					h.ZIndex = 1 + i
 					K.corner(h, "round")
 				end
-				K.text(b, 25, #s.players .. " / " .. s.max, 384, 0, 100, { Size = UDim2.fromOffset(100, 78), TextXAlignment = RIGHT, TextTransparency = #s.players >= s.max and 0.5 or 0 })
+				K.text(b, 25, #s.players .. " / " .. s.max, 484, 0, 100, { Size = UDim2.fromOffset(100, 78), TextXAlignment = RIGHT, TextTransparency = #s.players >= s.max and 0.5 or 0 })
 				E.list.add(b, n * 86, 78)
 				first = first or { s, b }
 				if E.pick and E.pick.id == s.id then
@@ -524,15 +564,61 @@ function P.Servers()
 	return f, E
 end
 
-Q.Tabs = { { "user", "Me" }, { "backpack", "Items" }, { "paw-print", "Animals" }, { "cloud-sun", "World" }, { "users", "Players" }, { "server", "Servers" } }
+Q.Tabs = { { "user", "Me" }, { "backpack", "Items" }, { "paw-print", "Animals" }, { "cloud-sun", "World" }, { "users", "Players" } }
 Q.Order = { "Me", "Items", "Animals", "World", "Players", "Servers", "Inventory" }
 S.servers = {}
-S.recent = {}
 S.pages = {}
+
+function K.set1(o, goal)
+	if not S.opening then
+		K.tween(o, goal)
+		return
+	end
+	for prop, v in pairs(goal) do
+		o[prop] = v
+	end
+end
+
+function K.section(n)
+	if S.section == n then
+		return
+	end
+	S.section = n
+	K.set1(UI.pill, { Position = UDim2.fromOffset(4 + (n - 1) * 282, 4) })
+	for i, m in ipairs(UI.mains) do
+		local color = i == n and CONFIG.Dark or CONFIG.Text
+		K.set1(m.icon, { ImageColor3 = color, ImageTransparency = i == n and 0 or 0.25 })
+		K.set1(m.text, { TextColor3 = color, TextTransparency = i == n and 0 or 0.2 })
+	end
+	for i, side in ipairs({ UI.here, UI.away }) do
+		K.settle(side)
+		side.Visible = i == n
+		if i == n and S.open and not S.opening then
+			K.fade(side, true, 0.12)
+		end
+	end
+end
+
+function K.back()
+	if S.chooser then
+		S.closeChooser()
+	elseif S.page == 7 then
+		K.goto(5)
+	elseif S.from then
+		K.goto(S.from)
+	else
+		K.show(false)
+	end
+end
 
 function K.goto(i, before)
 	S.loot = false
 	S.animalFor = nil
+	S.from = nil
+	K.section(i == 6 and 2 or 1)
+	if i ~= 6 then
+		S.home = i == 7 and 5 or i
+	end
 	if i ~= 2 then
 		S.target = nil
 	end
@@ -545,18 +631,11 @@ function K.goto(i, before)
 	S.chooser = nil
 	local prev = S.page
 	local tab = i == 7 and 5 or i
-	for j, t in ipairs(UI.tabs) do
+	for j, t in ipairs(i == 6 and {} or UI.tabs) do
 		local on = j == tab
-		local color = on and CONFIG.Dark or CONFIG.Text
-		for _, g in ipairs({ { t.b, { BackgroundColor3 = on and CONFIG.Accent or CONFIG.White, BackgroundTransparency = on and 0 or 0.96 } }, { t.icon, { ImageColor3 = color, ImageTransparency = on and 0 or 0.2 } }, { t.text, { TextColor3 = color } } }) do
-			if S.opening then
-				for prop, v in pairs(g[2]) do
-					g[1][prop] = v
-				end
-			else
-				K.tween(g[1], g[2])
-			end
-		end
+		K.select(t.b, on, S.opening)
+		K.set1(t.icon, { ImageTransparency = on and 0 or 0.3 })
+		K.set1(t.text, { TextTransparency = on and 0 or 0.25 })
 	end
 	local e = S.pages[i]
 	if not e then
@@ -660,10 +739,11 @@ function K.build()
 	local function fit()
 		local v = UI.gui.AbsoluteSize
 		if v.X > 1 then
-			local top = math.max(GuiService.TopbarInset.Max.Y, 36)
-			local share = v.Y > 600 and 0.64 or 0.72
-			UI.fit.Scale = math.min(v.Y * share / W.Size.Y, (v.Y - top - 20) / W.Size.Y, v.X * 0.9 / W.Size.X) * CONFIG.MenuScale
-			UI.stage.Position = UDim2.new(0.5, 0, 0, top + (v.Y - top) / 2 - 2)
+			local top = math.max(GuiService.TopbarInset.Max.Y, 36) + 6
+			local high = math.max(v.Y * (v.Y > 600 and 0.64 or 0.72), 320)
+			high = math.min(high, v.Y - top - 26, v.X * 0.9 * W.Size.Y / W.Size.X)
+			UI.fit.Scale = high / W.Size.Y * CONFIG.MenuScale
+			UI.stage.Position = UDim2.new(0.5, 0, 0, math.max(v.Y / 2, top + high / 2))
 		end
 	end
 	UI.gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
@@ -672,26 +752,41 @@ function K.build()
 	UI.window = K.new("Frame", { Name = "Window", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(W.Size.X, W.Size.Y), BackgroundColor3 = CONFIG.Panel, BackgroundTransparency = CONFIG.PanelTransparency, BorderSizePixel = 0, Active = true }, UI.stage)
 	K.corner(UI.window, 14)
 	UI.pop = K.new("UIScale", {}, UI.window)
-	UI.note = K.text(UI.stage, 26, "", 279, 38, 1000, { Name = "Note", TextXAlignment = MID, TextTransparency = 1 })
-	K.text(UI.window, 40, "Admin", 24, 14, 160, { Name = "Title" })
-	local x = K.press(UI.window, W.Size.X - 66, 20, 48, 48, 0.915, nil)
-	x:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0.5, 0)
-	K.icon(x, "x", 25, 24, 24)
-	local hit = K.new("TextButton", { Name = "CloseHit", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Position = UDim2.fromOffset(W.Size.X - 90, 4), Size = UDim2.fromOffset(86, 80), ZIndex = 6 }, UI.window)
-	K.tap(hit, function()
-		K.show(false)
-	end)
+	UI.note = K.text(UI.stage, 26, "", 279, 643, 1000, { Name = "Note", TextXAlignment = MID, TextTransparency = 1 })
+	local back = K.button(UI.window, 18, 16, 168, 54, "Back", { icon = "chevron-left", px = 27 }, K.back)
+	back.Name = "Back"
+	local bar = K.frame(UI.window, W.X, 16, W.Grid, 54, 0.6, CONFIG.Black)
+	bar.Name = "Main"
+	UI.pill = K.frame(bar, 4, 4, 282, 46, 0, CONFIG.Accent, 8)
+	UI.mains = {}
+	for i, m in ipairs({ { "map-pin", "This server" }, { "server", "Other servers" } }) do
+		local b = K.press(bar, (i - 1) * 286, 0, 286, 54, 1, function()
+			if S.section ~= i then
+				K.goto(i == 2 and 6 or S.home or 1)
+			end
+		end)
+		b.Name = m[2]
+		local x = (286 - K.width(m[2], 26) - 38) / 2
+		UI.mains[i] = { icon = K.icon(b, m[1], 27, x + 13, 27, 0), text = K.text(b, 26, m[2], x + 38, 0, 230, { Size = UDim2.fromOffset(230, 54) }) }
+	end
+	UI.here = K.new("Frame", { Name = "Here", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) }, UI.window)
+	UI.away = K.new("Frame", { Name = "Away", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false }, UI.window)
 	UI.tabs = {}
 	for i, t in ipairs(Q.Tabs) do
-		local b = K.press(UI.window, 18, 84 + (i - 1) * 66, 168, 58, 0.96, function()
-			if S.page ~= i or S.loot or S.animalFor then
+		local b = K.press(UI.here, 18, W.Top + (i - 1) * 93.5, 168, 84, 0.945, function()
+			if S.page ~= i or S.from then
 				K.goto(i)
 			end
 		end)
 		b.Name = "Tab" .. t[2]
-		UI.tabs[i] = { b = b, icon = K.icon(b, t[1], 28, 31, 29, 0.2), text = K.text(b, 26, t[2], 57, 0, 110, { Size = UDim2.fromOffset(110, 58) }) }
+		UI.tabs[i] = { b = b, icon = K.icon(b, t[1], 32, 36, 42, 0.3), text = K.text(b, 27, t[2], 66, 0, 100, { Size = UDim2.fromOffset(100, 84), TextTransparency = 0.25 }) }
 	end
-	K.button(UI.window, 18, 484, 168, 58, "Reset all", { icon = "rotate-ccw", px = 23, isz = 23 }, K.resetAll)
+	K.button(UI.here, W.X + 588, 16, W.Card, 54, "Reset all", { icon = "rotate-ccw", px = 25 }, K.resetAll)
+	K.button(UI.away, W.X + 588, 16, W.Card, 54, "Message all servers", { icon = "megaphone", px = 25 }, function()
+		K.message("Message all servers", "Send to every server", function(text)
+			K.fire("AllServersMessage", text)
+		end)
+	end)
 
 	UI.setServers.Event:Connect(function(list)
 		if type(list) ~= "table" then
