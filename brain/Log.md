@@ -653,3 +653,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: 6 organize button designs sent.
 - 2026-12-23 The Horizon: organize = dark pill like the tabs.
 - 2026-12-23 The Horizon: organize pill in Rustudio.
+- 2026-12-23 The Horizon: organize pill 5 units lower.

@@ -370,3 +370,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-23: 6 new organize designs sent (`inv_organize/organize_v2.png`, make.js): 1 pill like the crafting tabs next to the count (my pick), 2 small pill next to Backpack, 3 only the icon, 4 icon + word on the Backpack line (item name shows there when picked), 5 wide button under the items, 6 slot next to the bag button. Waiting for his pick. Rustudio still has the round one.
 - 2026-12-23: organize PICKED: 1 = pill like the crafting tabs next to 13 / 24, NOT yellow (dark like an unpicked tab).
 - 2026-12-23: organize pill ("do it lets see") BUILT + saved in HorizonInventoryTest.rbxl: copy of the unpicked crafting tab (40 high, white 0.93, text 30), left of the count, tap area 78 high. Script `inv_organize/HorizonInventoryUI.lua` = `txt/HorizonInventoryUI.txt`.
+- 2026-12-23: organize pill good, moved a little down (5 units).

@@ -568,7 +568,7 @@ local invInfo = text(invPanel, {
 
 do
 	local right = 20 + math.ceil(textWidth(CONFIG.BackpackSlots .. " / " .. CONFIG.BackpackSlots, 32 / CONFIG.FontScale)) + 14
-	local mid = usedLabel.Position.Y.Offset + usedLabel.Size.Y.Offset / 2
+	local mid = usedLabel.Position.Y.Offset + usedLabel.Size.Y.Offset / 2 + 5
 	local size = 30 / CONFIG.FontScale
 	local width = math.ceil(textWidth("Organize", size)) + 30
 	local pill = textButton(invPanel, {
