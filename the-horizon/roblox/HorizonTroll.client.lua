@@ -523,26 +523,10 @@ function K.troll(troll, id)
 		K.note(troll.Name .. " stopped")
 	else
 		S.ends[key] = os.clock() + troll.Time
-		S.last = { troll = troll, id = id }
 		K.fire("Troll", troll.Name, id)
 		K.note(troll.Name .. ": " .. K.short(name, 18))
 	end
-	K.quick()
 	K.paint(false)
-end
-
-function K.quick()
-	local last = S.last
-	local name = last and K.nameOf(last.id)
-	if last and not name then
-		S.last = nil
-	end
-	UI.again.Visible = name ~= nil
-	if name then
-		local text = last.troll.Name .. " " .. K.short(name, 12)
-		UI.againText.Text = text
-		UI.again.Size = UDim2.fromOffset(math.ceil(K.width(text, 16)) + 32, 44)
-	end
 end
 
 function K.disguise(f, col, row, cw, rh)
@@ -653,14 +637,10 @@ function K.show(on)
 			UI.dim.Visible = false
 			UI.blur.Enabled = false
 		end)
-		K.quick()
 	end
-	for _, b in ipairs({ UI.openButton, UI.again }) do
-		b.Interactable = not on
-		K.tween(b, { BackgroundTransparency = on and 1 or 0.08 })
-	end
+	UI.openButton.Interactable = not on
+	K.tween(UI.openButton, { BackgroundTransparency = on and 1 or 0.08 })
 	K.tween(UI.openIcon, { ImageTransparency = on and 1 or 0 })
-	K.tween(UI.againText, { TextTransparency = on and 1 or 0 })
 	K.tween(UI.dim, { BackgroundTransparency = on and CONFIG.DimTransparency or 1 }, on and 0.18 or 0.14)
 	K.tween(UI.blur, { Size = on and CONFIG.BlurSize or 0 }, on and 0.18 or 0.14)
 end
@@ -694,18 +674,8 @@ function K.openButton()
 	UI.buttons = gui
 	UI.openButton = K.pill(gui, "Open", 44)
 	UI.openIcon = K.new("ImageLabel", { Name = "Icon", BackgroundTransparency = 1, Image = CONFIG.ButtonIcon, ImageColor3 = CONFIG.White, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(21, 21) }, UI.openButton)
-	UI.again = K.pill(gui, "Again", 100)
-	UI.againText = K.text(UI.again, 16, "", 0, 0, 100, { Name = "Label", Size = UDim2.fromScale(1, 1), TextXAlignment = MID, TextColor3 = CONFIG.White })
-	UI.again.Visible = false
 	K.tap(UI.openButton, function()
 		K.show(true)
-	end)
-	K.tap(UI.again, function()
-		if S.last and not S.open then
-			K.fire("Troll", S.last.troll.Name, S.last.id)
-			S.ends[tostring(S.last.id) .. "/" .. S.last.troll.Name] = os.clock() + S.last.troll.Time
-			K.quick()
-		end
 	end)
 	task.spawn(function()
 		while gui.Parent do
@@ -720,7 +690,6 @@ function K.openButton()
 			end
 			at = at or Vector2.new(math.max(0, GuiService.TopbarInset.Min.X - gui.AbsolutePosition.X) + 104, 12)
 			UI.openButton.Position = UDim2.fromOffset(at.X, at.Y)
-			UI.again.Position = UDim2.fromOffset(at.X + 52, at.Y)
 			task.wait(1)
 		end
 	end)
@@ -781,7 +750,6 @@ function K.build()
 		if S.open then
 			K.people()
 		end
-		K.quick()
 	end
 	Players.PlayerAdded:Connect(changed)
 	Players.PlayerRemoving:Connect(function()

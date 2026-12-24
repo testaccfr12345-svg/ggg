@@ -21,4 +21,4 @@ const icon=(h,id,s)=>h.replace(/<\/div>$/,im(id,s)+'</div>');
 const V=(t,i,dim=0)=>`<div class="cap">${t}</div><div class="v"><div class="s">${bgd}<div class="a" style="inset:0;background:rgba(6,9,8,${dim})"></div>${i}</div></div>`;
 const ss=`<style>:root{--s:url(${SH})}@font-face{font-family:SS;font-weight:400;src:url(${bb(FF+'400-normal.woff2','font/woff2')})}@font-face{font-family:SS;font-weight:600;src:url(${bb(FF+'600-normal.woff2','font/woff2')})}.kk *{font-family:SS}</style>`;
 const kick=o=>{const h=n(o).replace(/font-size:([\d.]+)px;line-height:([\d.]+)px/g,(m,a,l)=>`font-size:${(l/1.257).toFixed(2)}px;line-height:${l}px`).replace(/(<div>)(Disconnected)/,'$1<b style="font-weight:600">$2</b>');return `<div class="kk">${phone(h)}</div>`};
-shot(ss+V('Troll menu',n(g['Troll menu']),.25)+V('Menu closed',phone(put(g['Menu closed'],351)+put(g['again'],403))),S+'troll_icons_menu.png');
+shot(ss+V('Troll menu',n(g['Troll menu']),.25)+V('Menu closed',phone(put(g['Menu closed'],351))),S+'troll_icons_menu.png');

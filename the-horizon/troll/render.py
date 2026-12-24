@@ -19,7 +19,7 @@ local function dump(o) local u=function(v) return v and string.format("[%%g,%%g,
  return string.format('{"c":%%s,"n":%%s,"p":%%s,"s":%%s,"a":[%%g,%%g],"b":%%g,"bc":%%s,"t":%%s,"ts":%%g,"tc":%%s,"tt":%%g,"xa":%%s,"wr":%%s,"img":%%s,"ro":[%%g,%%g],"ic":%%s,"it":%%g,"r":%%s,"st":%%s,"g":%%s,"z":%%g,"ph":%%s,"k":[%%s]}',q(o.ClassName),q(o.Name),u(o.Position),u(o.Size),a and a.X or 0,a and a.Y or 0,o.BackgroundTransparency,col(o.BackgroundColor3),q(o.Text),o.TextSize or 0,col(o.TextColor3),o.TextTransparency,q(o.TextXAlignment and o.TextXAlignment.Name or ""),o.TextWrapped and "true" or "false",q(o.Image or ""),ro and ro.X or 0,ro and ro.Y or 0,col(o.ImageColor3),o.ImageTransparency,cor,st,gr,o.ZIndex or 1,q(o.PlaceholderText or ""),table.concat(kids,",")) end
 local function snap(n,o) RUN(0.5) print("@@"..n.."@@"..dump(o)) end
 RUN(1) K.show(true) RUN(1) UI.rows[2].Activated:Fire() RUN(.3) UI.window:FindFirstChild("Chicken army",true).Activated:Fire() RUN(3) snap("Troll menu",UI.window)
-K.troll({Name="Slap",Time=1},2) K.show(false) RUN(1) snap("Menu closed",UI.openButton) snap("again",UI.again)
+K.troll({Name="Slap",Time=1},2) K.show(false) RUN(1) snap("Menu closed",UI.openButton)
 local G=PGUI():FindFirstChild("HorizonTrollScreens") G:FindFirstChild("Play"):Fire("Fake kick") RUN(.5) snap("Fake kick",G:FindFirstChild("Screen",true)) RUN(2.5) snap("Fake kick, 3 seconds later",G:FindFirstChild("Screen",true)) RUN(3)
 '''%tab
 open(S+'cre/tdump.lua','w').write(src)
