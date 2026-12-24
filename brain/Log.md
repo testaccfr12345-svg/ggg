@@ -703,3 +703,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: Creative menu approved, building it + a Creative button.
 - 2026-12-24 The Horizon: Creative + spawn pirates (marksman, swordsman, captain), no boat.
 - 2026-12-24 The Horizon: Creative menu script built and sent; admin quick-tap bug fixed.
+- 2026-12-24 The Horizon: sent the Creative button alone.

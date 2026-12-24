@@ -422,3 +422,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-24: CREATIVE design v1 APPROVED ("approved make it"). Also wants a CREATIVE BUTTON to open it: text button "Creative" next to the players button. Building `HorizonCreative` (one script, UI only).
 - 2026-12-24: CREATIVE also gets SPAWN PIRATES: Marksman, Swordsman, Captain. NO boat. Own "Pirates" tab (5 tabs now: Items, Animals, Pirates, World, Me).
 - 2026-12-24: CREATIVE script BUILT (txt/HorizonCreative.txt, 40k) with Pirates tab + "Creative" button; shows only with player attribute Creative = true. Fake-world test 0 fails, NOT tested on the phone (Rustudio link dead, needs a new one). Admin script updated too (quick-tap look bug).
+- 2026-12-24: "the button show alone kid" -> sent a picture of only the Creative button (design/creative/creative_button.png). Asked if he meant the button should show by itself without the attribute.
