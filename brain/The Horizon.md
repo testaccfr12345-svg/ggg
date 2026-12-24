@@ -425,3 +425,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-24: "the button show alone kid" -> sent a picture of only the Creative button (design/creative/creative_button.png). Asked if he meant the button should show by itself without the attribute.
 - 2026-12-24: Creative BUTTON: wants an ICON on it and SMALLER. Options drawn (design/creative/icon_options.png): A Blocks, B Cube, C Brush, D Wand, E Infinity, F Shapes; 1 = icon only round 44, 2 = icon + small text. Waiting for his pick, then upload. (The menu itself stays without icons.)
 - 2026-12-24: Creative BUTTON picked = B cube, ICON ONLY, round 44. Uploaded = rbxassetid://103149563656273 (he must make it public). In the script.
+- 2026-12-24: "now troll ui" = he wants a TROLL menu next. No list existed. Asked who it is for + proposed features to pick, then picture first.

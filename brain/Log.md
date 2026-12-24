@@ -706,3 +706,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: sent the Creative button alone.
 - 2026-12-24 The Horizon: Creative button gets an icon and gets smaller, options sent.
 - 2026-12-24 The Horizon: Creative button = cube icon only, uploaded 103149563656273.
+- 2026-12-24 The Horizon: Troll UI is the next menu, features to be picked.
