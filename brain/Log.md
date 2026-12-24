@@ -763,3 +763,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: Discord logo: two real stone spears crossed in front of the sun + THE HORIZON.
 - 2026-12-24 The Horizon: spears logo sent, waiting for OK.
 - 2026-12-24 The Horizon: Discord logo crossed spears rejected (looks AI, more effort).
+- 2026-12-24 The Horizon: Discord logo: the I of HORIZON is the real spear, 2 versions (cave wall, yellow print).
