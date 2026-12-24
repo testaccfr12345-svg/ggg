@@ -696,3 +696,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: new line icon for Achievements asked (old one is filled), 4 options shown.
 - 2026-12-24 The Horizon: achievements icon = D star, uploaded (127735353002156), he applies it himself.
 - 2026-12-24 The Horizon: creative pass started, 10 new ideas proposed, waiting for his picks.
+- 2026-12-24 The Horizon: Hide UI removed from the Creative list (already in settings).
