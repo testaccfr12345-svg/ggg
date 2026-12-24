@@ -500,3 +500,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-24: BOT NAME PICKED from the list: 6 = **Uncle Stone** (picture stays the caveman).
 - 2026-12-24: bot is Uncle Stone everywhere now (server name + profile name), checked on Discord. DONE.
 - 2026-12-24: he likes the bot (Uncle Stone + caveman picture): "great". Bot look = approved, do not change.
+- 2026-12-24: NEW JOB: TUTORIAL UI. "people play our game and they get confused" -> new players need a tutorial UI. Pictures first, then build.
