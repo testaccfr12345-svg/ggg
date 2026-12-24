@@ -769,3 +769,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: cave logo goated; bot icon wanted in the same look.
 - 2026-12-24 The Horizon: bot icon, 2 versions (caveman, spear tip).
 - 2026-12-24 The Horizon: bot = caveman picture, name Mr. Unga.
+- 2026-12-24 The Horizon: bot names Mr. Unga and Cave Dave rejected, sending a list to pick from.
