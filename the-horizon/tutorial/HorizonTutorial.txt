@@ -15,15 +15,15 @@ local CONFIG = {
 	Yellow = Color3.fromRGB(233, 185, 73),
 	Dim = Color3.fromRGB(6, 9, 8),
 	DimTransparency = 0.34,
+	MenuDimTransparency = 0.2,
 	Font = Enum.Font.PatrickHand,
 	FontScale = 1.354,
 	SayTime = 8,
 	RemindTime = 25,
 	LostTime = 60,
 	PointDelay = 3.5,
-	Range = 400,
+	Range = 1500,
 	LineStart = 5,
-	LineTalkStart = 10.5,
 	LineEnd = 3,
 	LineGap = 3.1,
 	LineWidth = 0.35,
@@ -33,8 +33,11 @@ local CONFIG = {
 }
 
 local STEPS = {
-	{ Say = "Pull plants. Make rope.", Mark = "Pull this plant", Find = { "bush", "fern", "plant" }, Skip = { "berry", "crop", "carrot", "potato", "wheat" }, Item = "fiber", Need = 3, NextEach = true },
-	{ Say = "Now make axe. Axe good.", Craft = "stone_axe", CraftText = "Pick the Stone Axe", GiveUp = 90 },
+	{ Say = "Pull plants. Make rope.", Mark = "Pull this plant", Give = "fiber", Have = 6, SkipIf = { rope = 2, stone_axe = 1 } },
+	{ Say = "Need wood. Pick up.", Mark = "Pick up this wood", Give = "planks", Have = 3, SkipIf = { stone_axe = 1 } },
+	{ Say = "Need stone. Stone is best.", Mark = "Pick up this stone", Give = "stone", Have = 4, SkipIf = { stone_axe = 1 } },
+	{ Say = "Good. Now make rope.", Craft = "rope", Have = 2, Tab = "Resources", TabText = "Tap Resources", CraftText = "Pick Rope", SkipIf = { stone_axe = 1 }, GiveUp = 90 },
+	{ Say = "Now make axe. Axe good.", Craft = "stone_axe", Have = 1, Tab = "Tools", TabText = "Tap Tools", CraftText = "Pick the Stone Axe", GiveUp = 90 },
 	{ Say = "Hit tree. Get wood.", Mark = "Chop this tree", Find = { "tree", "palm", "jungle giant", "junglegiant" }, Skip = { "treehouse" }, Item = "planks", Need = 5 },
 	{ Say = "Hungry? Eat berries.", Mark = "Pick these berries", Find = { "berry bush" }, Item = "berries", Need = 1, NextEach = true },
 	{ Say = "You ready. Uncle proud.", Time = 6 },
@@ -225,10 +228,10 @@ local function placePointer()
 	local w, h = obj.AbsoluteSize.X, obj.AbsoluteSize.Y
 	local x0, y0 = math.floor(at.X), math.floor(at.Y)
 	local x1, y1 = math.ceil(at.X + w), math.ceil(at.Y + h)
-	dims[1].Position, dims[1].Size = UDim2.fromOffset(0, 0), UDim2.fromOffset(full.X, math.max(y0, 0))
-	dims[2].Position, dims[2].Size = UDim2.fromOffset(0, y1), UDim2.fromOffset(full.X, math.max(full.Y - y1, 0))
-	dims[3].Position, dims[3].Size = UDim2.fromOffset(0, y0), UDim2.fromOffset(math.max(x0, 0), y1 - y0)
-	dims[4].Position, dims[4].Size = UDim2.fromOffset(x1, y0), UDim2.fromOffset(math.max(full.X - x1, 0), y1 - y0)
+	dims[1].Position, dims[1].Size = UDim2.fromOffset(-2, -2), UDim2.fromOffset(full.X + 4, math.max(y0 + 2, 0))
+	dims[2].Position, dims[2].Size = UDim2.fromOffset(-2, y1), UDim2.fromOffset(full.X + 4, math.max(full.Y - y1 + 2, 0))
+	dims[3].Position, dims[3].Size = UDim2.fromOffset(-2, y0), UDim2.fromOffset(math.max(x0 + 2, 0), y1 - y0)
+	dims[4].Position, dims[4].Size = UDim2.fromOffset(x1, y0), UDim2.fromOffset(math.max(full.X - x1 + 2, 0), y1 - y0)
 	local cx, cy = at.X + w / 2, at.Y + h / 2
 	local rw, rh = w + 26 * k, h + 26 * k
 	if w > h * 1.8 then
@@ -271,7 +274,11 @@ local function point(obj, text)
 		end
 		return
 	end
-	if S.pointAt == obj and pointText.Text == text then
+	if S.pointAt == obj then
+		if pointText.Text ~= text then
+			pointText.Text = text
+			placePointer()
+		end
 		return
 	end
 	for _, c in ipairs(S.pointConns or {}) do
@@ -287,7 +294,7 @@ local function point(obj, text)
 		obj:GetPropertyChangedSignal("AbsoluteSize"):Connect(placePointer),
 	}
 	for _, d in ipairs(dims) do
-		fade(d, "BackgroundTransparency", CONFIG.DimTransparency, 0.35)
+		fade(d, "BackgroundTransparency", S.menuOpen and CONFIG.MenuDimTransparency or CONFIG.DimTransparency, 0.35)
 	end
 	ring.ImageTransparency, arrow.ImageTransparency, pointText.TextTransparency = 1, 1, 1
 	fade(ring, "ImageTransparency", 0, 0.45)
@@ -362,7 +369,7 @@ local function drawLine(from, to)
 			n = n + 1
 			local d = dashAt(n)
 			d.part.CFrame = CFrame.fromMatrix(hit.Position + normal * CONFIG.LineLift, ahead:Cross(normal), normal, -ahead)
-			d.pos = hit.Position
+			d.near = hit.Position - ahead * (CONFIG.LineLength / 2)
 			d.at = at
 			d.on = false
 			d.paint.Transparency = 1
@@ -373,6 +380,21 @@ local function drawLine(from, to)
 	S.path.length = length
 	S.path.bend = bend
 	S.path.right = right
+end
+
+local function behindHud(point)
+	local at = workspace.CurrentCamera:WorldToViewportPoint(point)
+	if at.Z <= 0 then
+		return false
+	end
+	local inventory = playerGui:FindFirstChild("HorizonInventoryUI")
+	local cover = S.uncleOn and uncle or inventory and inventory:FindFirstChild("HotbarGroup", true)
+	if not cover then
+		return false
+	end
+	local corner = cover.AbsolutePosition - gui.AbsolutePosition
+	local gap = 6 * screenScale()
+	return at.Y > corner.Y - gap and at.X > corner.X - gap and at.X < corner.X + cover.AbsoluteSize.X + gap
 end
 
 local function updateLine(root, goal)
@@ -410,15 +432,22 @@ local function updateLine(root, goal)
 	for i = 1, path.count do
 		local d = S.dashes[i]
 		local ahead = d.at - (path.along or 0)
-		local want = ahead > (S.uncleOn and CONFIG.LineTalkStart or 2) and ahead < 60
+		local want = ahead > 2 and ahead < 60 and not behindHud(d.near)
 		if d.on ~= want then
 			d.on = want
-			fade(d.paint, "Transparency", want and 0.05 or 1, 0.5)
+			fade(d.paint, "Transparency", want and 0.05 or 1, 0.3)
 		end
 	end
 end
 
+local function gives(o, step)
+	return step.Give ~= nil and o:GetAttribute("Item") == step.Give
+end
+
 local function matches(name, step)
+	if not step.Find then
+		return false
+	end
 	name = string.lower(name)
 	for _, word in ipairs(step.Skip or {}) do
 		if string.find(name, word, 1, true) then
@@ -444,10 +473,13 @@ local function scan(step)
 			if i % 4000 == 0 then
 				task.wait()
 			end
-			if (o:IsA("Model") or o:IsA("MeshPart")) and matches(o.Name, step) then
+			local solid = o:IsA("Model") or o:IsA("BasePart")
+			if solid and gives(o, step) then
+				table.insert(found, o)
+			elseif solid and not o:IsA("Part") and matches(o.Name, step) then
 				local parent = o.Parent
 				local inside = parent and parent ~= workspace and parent:IsA("Model")
-				if parent and not (inside and (o:IsA("MeshPart") or matches(parent.Name, step))) and not Players:GetPlayerFromCharacter(o) then
+				if parent and not (inside and (o:IsA("BasePart") or matches(parent.Name, step))) and not Players:GetPlayerFromCharacter(o) then
 					table.insert(found, o)
 				end
 			end
@@ -555,18 +587,26 @@ local function nextStep()
 	S.fixed = false
 	S.began = os.clock()
 	S.picked = false
+	S.taps = 0
 	setTarget(nil)
 	showBoard(false)
-	point(nil)
 	if not step then
 		finish()
 		return
 	end
-	if step.Craft and (S.counts[step.Craft] or 0) > 0 then
+	local goal = step.Give or step.Craft
+	local done = goal and (S.counts[goal] or 0) >= (step.Have or 1)
+	for id, n in pairs(step.SkipIf or {}) do
+		done = done or (S.counts[id] or 0) >= n
+	end
+	if done then
 		nextStep()
 		return
 	end
-	say(step.Say)
+	if not (step.Craft and S.closeFirst) then
+		point(nil)
+		say(step.Say)
+	end
 	S.saidAt = os.clock()
 	if step.Mark then
 		boardText.Text = step.Mark
@@ -580,12 +620,19 @@ local function gain(id, amount)
 	if not S.running or not step or amount <= 0 then
 		return
 	end
-	if step.Craft and id == step.Craft then
-		S.closeFirst = true
-		nextStep()
+	S.saidAt = os.clock()
+	local goal = step.Give or step.Craft
+	if goal then
+		if id == goal then
+			if (S.counts[id] or 0) >= (step.Have or 1) then
+				S.closeFirst = step.Craft ~= nil
+				nextStep()
+			elseif step.Craft then
+				S.taps = math.max(S.taps - amount, 0)
+			end
+		end
 	elseif step.Item and id == step.Item then
 		S.gained = S.gained + amount
-		S.saidAt = os.clock()
 		if S.gained >= (step.Need or 1) then
 			nextStep()
 		elseif step.NextEach and S.target and typeof(S.target) ~= "Vector3" and not S.fixed then
@@ -601,33 +648,58 @@ local function craftTick(step)
 		nextStep()
 		return
 	end
-	if os.clock() - S.began < CONFIG.PointDelay then
+	local open = menuOpen()
+	S.menuOpen = open
+	if not open and not S.closeFirst and os.clock() - S.began < CONFIG.PointDelay then
 		return
 	end
 	hush()
-	if not menuOpen() then
+	if not open then
 		S.picked = false
-		local bag = inMenu("OpenInventory", "GuiButton")
-		point(bag, "Open your backpack")
+		S.closeFirst = false
+		point(inMenu("OpenInventory", "GuiButton"), "Open your backpack")
 		return
 	end
 	local tile = inMenu(step.Craft, "GuiButton")
-	if tile and S.tile ~= tile then
+	if not tile then
+		S.picked = false
+		point(step.Tab and inMenu(step.Tab .. "Tab", "GuiButton"), step.TabText or "Tap here")
+		return
+	end
+	if S.tile ~= tile then
 		S.tile = tile
 		tile.Activated:Connect(function()
 			S.picked = true
 		end)
 	end
-	local button = inMenu("Craft", "TextButton")
-	if S.picked and button then
-		point(button, "Tap Craft")
-	else
+	if not S.picked then
 		point(tile, step.CraftText or "Pick this")
+		return
 	end
+	local button = inMenu("Craft", "TextButton")
+	if button and S.craftButton ~= button then
+		S.craftButton = button
+		button.Activated:Connect(function()
+			if S.step and S.step.Craft and S.picked then
+				S.taps = S.taps + 1
+				S.tapAt = os.clock()
+			end
+		end)
+	end
+	local left = (step.Have or 1) - (S.counts[step.Craft] or 0) - S.taps
+	if left <= 0 then
+		point(nil)
+		if os.clock() - (S.tapAt or 0) > 10 then
+			S.taps = 0
+		end
+		return
+	end
+	point(button, left > 1 and "Tap Craft " .. left .. " times" or "Tap Craft")
 end
 
 local function worldTick(step)
 	local open = menuOpen()
+	S.menuOpen = open
 	if S.closeFirst then
 		if open then
 			hush()
