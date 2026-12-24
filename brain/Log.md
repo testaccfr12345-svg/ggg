@@ -698,3 +698,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: creative pass started, 10 new ideas proposed, waiting for his picks.
 - 2026-12-24 The Horizon: Hide UI removed from the Creative list (already in settings).
 - 2026-12-24 The Horizon: Creative = old list + infinite building; designing the UI (pictures only, no Rustudio).
+- 2026-12-24 The Horizon: Creative menu = no icons, text only.
+- 2026-12-24 The Horizon: Creative menu design v1 sent, waiting for his ok.
