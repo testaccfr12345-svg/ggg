@@ -714,3 +714,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: Troll menu only for YouTubers + admins, no gamepass. 14 trolls. Design started.
 - 2026-12-24 The Horizon: Troll menu design v1 sent.
 - 2026-12-24 The Horizon: fake kick = copy of the Roblox kick window, only "You have been kicked".
+- 2026-12-24 The Horizon: fake kick in the Roblox look sent, risk told.
