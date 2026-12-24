@@ -693,3 +693,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: admin + announcement merged into ONE script (his wish). Rustudio link needs renewing.
 - 2026-12-24 The Horizon: admin icon sheet uploaded (120414831158254), final script sent.
 - 2026-12-24 The Horizon: admin icon picture is private until he makes it public.
+- 2026-12-24 The Horizon: new line icon for Achievements asked (old one is filled), 4 options shown.
