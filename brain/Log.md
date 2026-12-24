@@ -716,3 +716,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: fake kick = copy of the Roblox kick window, only "You have been kicked".
 - 2026-12-24 The Horizon: fake kick in the Roblox look sent, risk told.
 - 2026-12-24 The Horizon: fake kick realistic with error code 267 (his decision, risk told).
+- 2026-12-24 The Horizon: Troll menu approved, building it.
