@@ -786,3 +786,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: tutorial paint line now has a different shape every time (left, right, wave, almost straight). Not in Rustudio yet (phone not answering). Still waiting: OK to upload the 3 pictures.
 - 2026-12-24 The Horizon: sent Admin + Creative + Troll zip. Tutorial line: always straight, never moves on the ground, dashes go one by one, always to the closest one.
 - 2026-12-24 The Horizon: tutorial guide: no NPC, visuals only. Sent 3 new ideas (smoke, arrow by the dot, big arrow + ring), waiting for his pick.
+- 2026-12-24 The Horizon: tutorial = the OLD line with less curve (new ideas dropped). In Rustudio, saved.
