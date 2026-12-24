@@ -463,3 +463,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-24: DISCORD welcome: descriptions under the channel links made bigger too (link = # heading, description = ## heading).
 - 2026-12-24: DISCORD welcome spacing: name + its description tight together, space only BETWEEN the different channels (separate text blocks with invisible separators).
 - 2026-12-24: DISCORD: OUR FONT DROPPED ("js use the old one no font shit"). Live now = banner + normal Discord text, bigger version (welcome = the 4th picture, rules = A with lines, update-log one line). Source: `design/discord/live_messages.json`. Do not suggest custom fonts on Discord again.
+- 2026-12-24: DISCORD welcome: he likes the normal text ("nice") but wants NO gap between the # name and its description. Both are now inside one heading with a U+2028 line break (expected: 2 tight lines on iPhone, 1 line on PC; not seen on his phone yet).
