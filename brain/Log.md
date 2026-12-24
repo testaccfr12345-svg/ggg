@@ -753,3 +753,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: Discord welcome without colons.
 - 2026-12-24 The Horizon: Discord welcome back to name + description below.
 - 2026-12-24 The Horizon: Discord welcome + rules = big title, small text below.
+- 2026-12-24 The Horizon: new Discord logo options A/B/C shown, waiting for pick.

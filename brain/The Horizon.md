@@ -473,3 +473,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-24: DISCORD welcome: NO ":" after the # names (rules keep the ":" he asked for).
 - 2026-12-24: DISCORD welcome: one-line look REJECTED there. Back to the old one: big # name, description right BELOW it, space between each (the U+2028 version). Rules stay on one line with ":".
 - 2026-12-24: DISCORD FINAL ASK for welcome + rules: OLD look on both: big # name / big title, SMALL normal text below. Live (Discord adds a small gap itself).
+- 2026-12-24: DISCORD: he likes welcome + rules now ("nice"). NEW SERVER LOGO wanted: the exact mountain from the current logo, on a different picture, SHOW BEFORE UPLOAD. Options sent: A sunset ship, B underwater, C sunset fire (`design/discord/logo/`, mountain redrawn sharp in mountain.json). Nothing uploaded, waiting for his pick.
