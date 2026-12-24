@@ -12,7 +12,7 @@ local function hold(b, t) b.InputBegan:Fire(TOUCH) RUN(t) b.InputEnded:Fire(TOUC
 local function note(t) check("note " .. t, UI.note.Text == t) end
 RUN(1)
 local open = find(PGUI(), "Open")
-check("button shown", PGUI():FindFirstChild("HorizonCreativeButton").Enabled and UI.openText.Text == "Creative")
+check("button shown", PGUI():FindFirstChild("HorizonCreativeButton").Enabled and UI.openIcon.Image == "rbxassetid://103149563656273" and UI.open.Size.X.Offset == 44)
 click(open) check("open", S.open and W.Visible and S.page == 1) check("button hidden while open", UI.open.BackgroundTransparency == 1)
 for i = 2, 5 do click(find(W, "Tab" .. Q.Pages[i])) check("tab " .. i, S.page == i and S.pages[i].f.Visible and not S.pages[i - 1].f.Visible) for j, t in ipairs(UI.tabs) do check("tab text", math.abs(t.TextTransparency - (j == i and 0 or 0.25)) < 0.01) end end
 click(find(W, "TabItems"))

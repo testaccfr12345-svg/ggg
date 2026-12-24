@@ -20,7 +20,7 @@ local CONFIG = {
 		{ Name = "Swordsman", Text = "Fights up close", Image = "" },
 		{ Name = "Captain", Text = "The boss of the crew", Image = "" },
 	},
-	ButtonText = "Creative",
+	ButtonIcon = "rbxassetid://103149563656273",
 	OpenKey = Enum.KeyCode.F6,
 	MenuScale = 1,
 	FontScale = 1.354,
@@ -608,7 +608,7 @@ function K.show(on)
 	end
 	UI.open.Interactable = not on
 	K.tween(UI.open, { BackgroundTransparency = on and 1 or 0.08 })
-	K.tween(UI.openText, { TextTransparency = on and 1 or 0 })
+	K.tween(UI.openIcon, { ImageTransparency = on and 1 or 0 })
 	K.tween(UI.dim, { BackgroundTransparency = on and CONFIG.DimTransparency or 1 }, on and 0.18 or 0.14)
 	K.tween(UI.blur, { Size = on and CONFIG.BlurSize or 0 }, on and 0.18 or 0.14)
 end
@@ -686,13 +686,11 @@ function K.openButton()
 		gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 		gui.ClipToDeviceSafeArea = false
 	end)
-	local px = 20 / CONFIG.FontScale * 1.1
-	local wide = math.ceil(K.width(CONFIG.ButtonText, px)) + 32
-	local b = K.new("TextButton", { Name = "Open", Text = "", AutoButtonColor = false, Size = UDim2.fromOffset(wide, 44), BackgroundColor3 = Color3.fromRGB(17, 18, 22), BackgroundTransparency = 0.08, BorderSizePixel = 0 }, gui)
+	local b = K.new("TextButton", { Name = "Open", Text = "", AutoButtonColor = false, Size = UDim2.fromOffset(44, 44), BackgroundColor3 = Color3.fromRGB(17, 18, 22), BackgroundTransparency = 0.08, BorderSizePixel = 0 }, gui)
 	K.corner(b, "round")
-	local glow = K.frame(b, 4, 4, wide - 8, 36, 1, CONFIG.White, "round")
+	local glow = K.frame(b, 4, 4, 36, 36, 1, CONFIG.White, "round")
 	UI.open = b
-	UI.openText = K.text(b, px, CONFIG.ButtonText, 0, 0, wide, { Size = UDim2.fromScale(1, 1), TextXAlignment = MID, TextColor3 = CONFIG.White })
+	UI.openIcon = K.new("ImageLabel", { Name = "Icon", BackgroundTransparency = 1, Image = CONFIG.ButtonIcon, ImageColor3 = CONFIG.White, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(20, 20) }, b)
 	b.InputBegan:Connect(function(input)
 		if input.UserInputType == TYPE.Touch or input.UserInputType == TYPE.MouseButton1 then
 			K.tween(glow, { BackgroundTransparency = 0.93 }, 0.08)

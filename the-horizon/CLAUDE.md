@@ -681,6 +681,6 @@ All UI on the list is done (Map removed by user). User (2026-12-05): leave the r
 ## Creative menu (2026-12-24)
 - `creative/main.lua` + `creative/build.py` (takes the shared helpers out of admin/part1-3) -> `roblox/HorizonCreative.client.lua` = `txt/HorizonCreative.txt`. Tests: `creative/test.py`, pictures: `creative/render.py` + `render.js`.
 - NO icons, text only. 5 tabs: Items, Animals, Pirates (Marksman, Swordsman, Captain, no boat), World, Me. Window 900x540. Items and Animals only have SON; he adds the rest in CONFIG (Image optional).
-- "Creative" text button right of the players button (right of the admin button if that is there). Only visible when the player has the attribute Creative = true. Hidden while the menu is open.
+- Round 44 button with only the cube icon (rbxassetid://103149563656273, picked B1, `design/creative/HorizonCreativeCube.png`, 20 px) right of the players button (right of the admin button if that is there). Only visible when the player has the attribute Creative = true. Hidden while the menu is open.
 - PlayerGui.HorizonCreative.Action fires: GiveItem, ClearInventory, SpawnAnimal, BeAnimal (nil = yourself), RemoveAnimals, SpawnPirate, RemovePirates, Time, Weather, Toggle, Slider.
 - K.tween also updates a running page fade, so a tap in the first 0.3 s keeps the right look (fixed in the admin menu too).
