@@ -736,3 +736,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: Discord bot token already in GitHub (roblox-test), Discord work continues in this chat.
 - 2026-12-24 The Horizon: building the Discord server (channels, roles, permissions, bot messages).
 - 2026-12-24 The Horizon: Discord server is live.
+- 2026-12-24 The Horizon: Discord 2 s timer in all chats; bigger rules design A/B sent.
