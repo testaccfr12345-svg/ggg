@@ -332,6 +332,23 @@ local function dashAt(i)
 	return d
 end
 
+local function newShape()
+	S.side = -(S.side or (math.random() < 0.5 and 1 or -1))
+	S.lines = (S.lines or math.random(0, 2)) + 1
+	local bend, wave = 0.5 + math.random() * 0.5, (math.random() - 0.5) * 0.5
+	if S.lines % 3 == 0 then
+		bend = math.random() * 0.15
+	elseif S.lines % 3 == 2 then
+		bend, wave = 0.25, 0.9
+	end
+	S.shape = { bend = S.side * bend, wave = S.side * wave }
+end
+
+local function sideOf(path, along)
+	local t = math.clamp(along / path.length, 0, 1)
+	return path.reach * (path.shape.bend * math.sin(t * math.pi) + path.shape.wave * 0.5 * math.sin(t * math.pi * 2))
+end
+
 local function drawLine(from, to)
 	local flat = Vector3.new(to.X - from.X, 0, to.Z - from.Z)
 	local length = flat.Magnitude
@@ -341,7 +358,8 @@ local function drawLine(from, to)
 	end
 	local dir = flat.Unit
 	local right = Vector3.new(-dir.Z, 0, dir.X)
-	local bend = math.min(length * 0.06, 3)
+	local path = S.path
+	path.length, path.reach, path.shape = length, math.min(length * 0.07, 3.5), S.shape
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	local ignore = { folder }
@@ -352,7 +370,7 @@ local function drawLine(from, to)
 	local height = from.Y
 	local n = 0
 	local function spot(at)
-		return from + dir * at + right * (math.sin(at / length * math.pi) * bend)
+		return from + dir * at + right * sideOf(path, at)
 	end
 	for i = 1, CONFIG.LineMax do
 		local at = CONFIG.LineStart + (i - 1) * CONFIG.LineGap + CONFIG.LineLength / 2
@@ -375,11 +393,7 @@ local function drawLine(from, to)
 			d.paint.Transparency = 1
 		end
 	end
-	S.path.count = n
-	S.path.dir = dir
-	S.path.length = length
-	S.path.bend = bend
-	S.path.right = right
+	path.count, path.dir, path.right = n, dir, right
 end
 
 local function behindHud(point)
@@ -406,8 +420,7 @@ local function updateLine(root, goal)
 		if path.dir then
 			local v = now - path.from
 			local along = v.X * path.dir.X + v.Z * path.dir.Z
-			local want = path.right * (math.sin(math.clamp(along / path.length, 0, 1) * math.pi) * path.bend)
-			local side = v.X * path.right.X + v.Z * path.right.Z - (want.X * path.right.X + want.Z * path.right.Z)
+			local side = v.X * path.right.X + v.Z * path.right.Z - sideOf(path, along)
 			off = math.abs(side) > 9 or along < -8 or along > CONFIG.LineMax * CONFIG.LineGap - 12 and along < path.length - 20
 			path.along = along
 		else
@@ -538,6 +551,9 @@ end
 local function setTarget(o)
 	if S.target ~= o then
 		S.target = o
+		if o then
+			newShape()
+		end
 		clearLine()
 		S.lineWait = os.clock() + 0.3
 	end
