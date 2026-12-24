@@ -744,3 +744,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: Discord welcome spacing between channels.
 - 2026-12-24 The Horizon: Discord back to normal text, no custom font.
 - 2026-12-24 The Horizon: Discord welcome, no gap under the # names.
+- 2026-12-24 The Horizon: Discord messages reposted, never edit them (no 'edited' tag).
