@@ -735,3 +735,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: map icon approved, uploaded 107416870602833.
 - 2026-12-24 The Horizon: Discord bot token already in GitHub (roblox-test), Discord work continues in this chat.
 - 2026-12-24 The Horizon: building the Discord server (channels, roles, permissions, bot messages).
+- 2026-12-24 The Horizon: Discord server is live.
