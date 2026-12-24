@@ -741,3 +741,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: Discord bot messages in our font are live.
 - 2026-12-24 The Horizon: Discord welcome: real channel links, no ALT badges.
 - 2026-12-24 The Horizon: Discord welcome descriptions bigger.
+- 2026-12-24 The Horizon: Discord welcome spacing between channels.

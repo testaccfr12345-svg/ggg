@@ -461,3 +461,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-24: DISCORD messages in our font APPROVED and LIVE (welcome with 4 link buttons, rules, update-log); the old messages were edited, not reposted.
 - 2026-12-24: DISCORD fix (his report): NO picture descriptions on bot images (Discord shows an "ALT" badge), and channel names must be REAL channel links, never drawn in a picture (a tap on a picture only opens it). Welcome now = banner + text picture + 4 big real channel links, buttons removed (double).
 - 2026-12-24: DISCORD welcome: descriptions under the channel links made bigger too (link = # heading, description = ## heading).
+- 2026-12-24: DISCORD welcome spacing: name + its description tight together, space only BETWEEN the different channels (separate text blocks with invisible separators).
