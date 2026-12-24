@@ -470,3 +470,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-24: DISCORD rules: he picked the BOLD normal-size titles with small text right under (no gap). Live.
 - 2026-12-24: DISCORD rules: his idea = title and text on ONE line ("**1. Be nice:** No bullying, hate or drama."). Live.
 - 2026-12-24: DISCORD welcome: same one-line look as the rules ("#rules: Read this first", links tappable, lines between). He likes the rules like that. Live.
+- 2026-12-24: DISCORD welcome: NO ":" after the # names (rules keep the ":" he asked for).
