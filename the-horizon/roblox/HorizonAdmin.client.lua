@@ -15,7 +15,6 @@ local CONFIG = {
 	Animals = {
 		{ Name = "SON", Tab = "All" },
 	},
-	ShowTest = false,
 	Admins = {},
 	OpenKey = Enum.KeyCode.F4,
 	MenuScale = 1,
@@ -483,7 +482,7 @@ function K.collect(root, list)
 		if root:IsA("ImageLabel") or root:IsA("ImageButton") then
 			table.insert(list, { o = root, p = "ImageTransparency", v = root.ImageTransparency })
 		end
-	elseif root:IsA("UIStroke") then
+	elseif root:IsA("UIStroke") or root:IsA("UIShadow") then
 		table.insert(list, { o = root, p = "Transparency", v = root.Transparency })
 	end
 	for _, c in ipairs(root:GetChildren()) do
@@ -690,11 +689,6 @@ function K.players()
 	local list = {}
 	for _, p in ipairs(Players:GetPlayers()) do
 		table.insert(list, { id = p.UserId, name = p.DisplayName, user = p.Name, me = p == player })
-	end
-	if CONFIG.ShowTest then
-		for _, q in ipairs({ { 261, "Shedletsky", "Shedletsky" }, { 2, "Nova", "novaaa22" }, { 156, "Milo", "milo_builds" }, { 3, "Jane Doe", "Jane_Doe" }, { 1, "Sam", "sam_b" } }) do
-			table.insert(list, { id = q[1], name = q[2], user = q[3] })
-		end
 	end
 	table.sort(list, function(a, b)
 		if a.me ~= b.me then
@@ -1349,7 +1343,6 @@ function P.Players()
 			K.message({ title = "Big message", who = "Everyone in this server sees it", yes = "Send", fn = function(text)
 				K.fire("BigMessage", text)
 				K.show(false)
-				K.preview(text)
 			end })
 		end },
 	}) do
@@ -1637,11 +1630,6 @@ function K.inventory(id)
 	local inv = S.inventories[id]
 	if not inv then
 		inv = { armor = {}, bag = {}, bar = {} }
-		if CONFIG.ShowTest then
-			inv.armor = { { "son", 1 } }
-			inv.bag = { { "son", 64 }, { "son", 12 } }
-			inv.bar = { { "son", 5 } }
-		end
 		S.inventories[id] = inv
 		K.fire("GetInventory", id)
 	end
@@ -2010,7 +1998,6 @@ function K.build()
 		K.message({ title = "Message all servers", who = "Every player in the game sees it", yes = "Send to all", fn = function(text)
 			K.fire("AllServersMessage", text)
 			K.show(false)
-			K.preview(text)
 		end })
 	end)
 
@@ -2056,9 +2043,6 @@ function K.build()
 		end
 	end)
 	K.openButton()
-	if CONFIG.ShowTest then
-		K.testServers()
-	end
 end
 
 function K.openButton()
@@ -2100,30 +2084,62 @@ function K.openButton()
 	end)
 end
 
-function K.preview(text)
-	local gui = CONFIG.ShowTest and playerGui:FindFirstChild("HorizonAnnouncement")
-	local show = gui and gui:FindFirstChild("Announce")
-	if show then
-		task.delay(0.25, function()
-			show:Fire(text)
-		end)
-	end
-end
-
-function K.testServers()
-	local people = { { 261, "Shedletsky" }, { 3, "Jane Doe" }, { 2, "Nova" }, { 1, "Sam" }, { 156, "Milo" } }
-	for i, m in ipairs({ { "Shedletsky's world", 8, "2h 14m" }, { "Iron Valley", 5, "48m" }, { "Milo's playground", 10, "5h 02m" }, { "Island 7", 3, "12m" }, { "Fish town", 4, "1h 30m" }, { "Base camp", 1, "3m" } }) do
-		local s = { id = i, name = m[1], mode = i == 3 and "Creative" or "Survival", time = m[3], max = 10, code = "KB4" .. i, players = {} }
-		for j = 1, m[2] do
-			local p = people[(i + j - 2) % 5 + 1]
-			s.players[j] = { id = p[1], name = j > 5 and p[2] .. " " .. j or p[2], owner = j == 1 }
+function K.announcer()
+	local gui = K.new("ScreenGui", { Name = "HorizonAnnouncement", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 58, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, playerGui)
+	pcall(function()
+		gui.ScreenInsets = Enum.ScreenInsets.None
+	end)
+	local event = K.new("BindableEvent", { Name = "Announce" }, gui)
+	local stage = K.new("Frame", { Name = "Stage", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromOffset(896, 414), BackgroundTransparency = 1 }, gui)
+	local scale = K.new("UIScale", {}, stage)
+	local holder = K.new("Frame", { Name = "Holder", AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(612, 112), BackgroundTransparency = 1, Visible = false }, stage)
+	local words = K.announceLook(holder, 0, 612)
+	words.Name = "Words"
+	for _, label in ipairs(holder:GetChildren()) do
+		if label:IsA("TextLabel") then
+			pcall(function()
+				local shadow = K.new("UIShadow", { Color = CONFIG.Black, Transparency = 0.4 }, label)
+				shadow.Mode = Enum.ApplyShadowMode.Text
+				shadow.Offset = UDim2.fromOffset(0, 1)
+				shadow.BlurRadius = UDim.new(0, 3)
+			end)
 		end
-		S.servers[i] = s
 	end
+	local function home()
+		local v = gui.AbsoluteSize
+		scale.Scale = math.max(math.min(v.X / 896, v.Y / 414), 0.2)
+		return UDim2.new(0.5, 0, 0, math.max(GuiService.TopbarInset.Max.Y, 36) / scale.Scale + 14)
+	end
+	local queue, busy = {}, false
+	local function run()
+		if busy then
+			return
+		end
+		busy = true
+		while #queue > 0 do
+			local text = table.remove(queue, 1)
+			local base = home()
+			words.Text = text
+			K.slide(holder, base, -16, 0, 0.4, QUINT)
+			K.fade(holder, true, 0.4, nil, QUINT)
+			task.wait(math.max(5, #text * 0.05 + 2.5))
+			K.slide(holder, base, 0, -8, 0.2, QUAD)
+			K.fade(holder, false, 0.2)
+			task.wait(0.4)
+		end
+		busy = false
+	end
+	event.Event:Connect(function(text)
+		if type(text) == "string" and string.find(text, "%S") then
+			table.insert(queue, text)
+			task.spawn(run)
+		end
+	end)
+	S.announce = event
 end
 
 function K.isAdmin()
-	if CONFIG.ShowTest or player:GetAttribute("Admin") == true then
+	if player:GetAttribute("Admin") == true then
 		return true
 	end
 	for _, id in ipairs(CONFIG.Admins) do
@@ -2134,6 +2150,7 @@ function K.isAdmin()
 	return false
 end
 
+K.announcer()
 if K.isAdmin() then
 	K.build()
 else

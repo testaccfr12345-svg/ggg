@@ -77,3 +77,12 @@ RUN(1) click(back) check("closed", not S.open and not UI.stage.Visible)
 RUN(1) click(find(PGUI(), "Open")) check("reopen", S.open and S.page == 5 and lit(tab(5)))
 local n = 0 for _, d in ipairs(W:GetDescendants()) do n += 1 if d.ClassName == "TextLabel" and d.Visible and d.TextTransparency > 0.7 then print("faint", d.Text, d.TextTransparency) end end
 print("objects", n, "fails", bad)
+do
+	local PG = PGUI() local g = PG:FindFirstChild("HorizonAnnouncement")
+	check("one script has the announcement", g ~= nil and g:FindFirstChild("Announce") ~= nil)
+	for _ = 1, 80 do RUN(0.5) end
+	g:FindFirstChild("Announce"):Fire("Hello all")
+	RUN(0.2)
+	check("announcement text", find(g, "Words").Text == "Hello all")
+	print("fails after announcement", bad)
+end

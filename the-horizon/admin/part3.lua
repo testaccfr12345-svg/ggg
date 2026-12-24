@@ -988,14 +988,64 @@ function K.openButton()
 	end)
 end
 
-function K.preview(text)
-	local gui = CONFIG.ShowTest and playerGui:FindFirstChild("HorizonAnnouncement")
-	local show = gui and gui:FindFirstChild("Announce")
-	if show then
-		task.delay(0.25, function()
-			show:Fire(text)
-		end)
+function K.announcer()
+	local gui = K.new("ScreenGui", { Name = "HorizonAnnouncement", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 58, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, playerGui)
+	pcall(function()
+		gui.ScreenInsets = Enum.ScreenInsets.None
+	end)
+	local event = K.new("BindableEvent", { Name = "Announce" }, gui)
+	local stage = K.new("Frame", { Name = "Stage", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromOffset(896, 414), BackgroundTransparency = 1 }, gui)
+	local scale = K.new("UIScale", {}, stage)
+	local holder = K.new("Frame", { Name = "Holder", AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(612, 112), BackgroundTransparency = 1, Visible = false }, stage)
+	local words = K.announceLook(holder, 0, 612)
+	words.Name = "Words"
+	for _, label in ipairs(holder:GetChildren()) do
+		if label:IsA("TextLabel") then
+			pcall(function()
+				local shadow = K.new("UIShadow", { Color = CONFIG.Black, Transparency = 0.4 }, label)
+				shadow.Mode = Enum.ApplyShadowMode.Text
+				shadow.Offset = UDim2.fromOffset(0, 1)
+				shadow.BlurRadius = UDim.new(0, 3)
+			end)
+		end
 	end
+	local function home()
+		local v = gui.AbsoluteSize
+		scale.Scale = math.max(math.min(v.X / 896, v.Y / 414), 0.2)
+		return UDim2.new(0.5, 0, 0, math.max(GuiService.TopbarInset.Max.Y, 36) / scale.Scale + 14)
+	end
+	local queue, busy = {}, false
+	local function run()
+		if busy then
+			return
+		end
+		busy = true
+		while #queue > 0 do
+			local text = table.remove(queue, 1)
+			local base = home()
+			words.Text = text
+			K.slide(holder, base, -16, 0, 0.4, QUINT)
+			K.fade(holder, true, 0.4, nil, QUINT)
+			task.wait(math.max(5, #text * 0.05 + 2.5))
+			K.slide(holder, base, 0, -8, 0.2, QUAD)
+			K.fade(holder, false, 0.2)
+			task.wait(0.4)
+		end
+		busy = false
+	end
+	event.Event:Connect(function(text)
+		if type(text) == "string" and string.find(text, "%S") then
+			table.insert(queue, text)
+			task.spawn(run)
+		end
+	end)
+	S.announce = event
+end
+
+function K.preview(text)
+	task.delay(0.25, function()
+		S.announce:Fire(text)
+	end)
 end
 
 function K.testServers()
@@ -1022,6 +1072,7 @@ function K.isAdmin()
 	return false
 end
 
+K.announcer()
 if K.isAdmin() then
 	K.build()
 else

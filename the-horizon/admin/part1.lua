@@ -483,7 +483,7 @@ function K.collect(root, list)
 		if root:IsA("ImageLabel") or root:IsA("ImageButton") then
 			table.insert(list, { o = root, p = "ImageTransparency", v = root.ImageTransparency })
 		end
-	elseif root:IsA("UIStroke") then
+	elseif root:IsA("UIStroke") or root:IsA("UIShadow") then
 		table.insert(list, { o = root, p = "Transparency", v = root.Transparency })
 	end
 	for _, c in ipairs(root:GetChildren()) do

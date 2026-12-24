@@ -15,7 +15,7 @@ local oldff=methods.FindFirstChild
 function methods:FindFirstChild(n,r) local c=oldff(self,n) if c or not r then return c end for _,d in ipairs(self:GetDescendants()) do if d.Name==n then return d end end end
 LOG={}
 local oldnew=Instance.new
-Instance={new=function(c,p) local i=oldnew(c,p) if c=="BindableEvent" then rawset(i,"_ev",Signal("e")) rawget(i,"_props").Event=rawget(i,"_ev") rawset(i,"Fire",function(_,...) table.insert(LOG,{...}) rawget(i,"_ev"):Fire(...) end) end return i end}
+Instance={new=function(c,p) local i=oldnew(c,p) if c=="BindableEvent" then rawset(i,"_ev",Signal("e")) rawget(i,"_props").Event=rawget(i,"_ev") rawset(i,"Fire",function(_,...) if i.Name~="Announce" then table.insert(LOG,{...}) end rawget(i,"_ev"):Fire(...) end) end return i end}
 local isa=methods.IsA
 local nong={UICorner=1,UIStroke=1,UIGradient=1,UIScale=1,BindableEvent=1,ScreenGui=1,BlurEffect=1,Camera=1}
 function methods:IsA(c) if c=="GuiObject" then return not nong[self.ClassName] end return self.ClassName==c end
@@ -33,7 +33,7 @@ function workspace:Raycast() return nil end
 game:GetService("GuiService").TopbarInset={Min=vec(172,0),Max=vec(890,58)}
 game:GetService("GuiService").TouchControlsEnabled=true
 local oldwait=task.wait
-task={delay=task.delay,spawn=function(f,...) local co=coroutine.create(f) local ok,e=coroutine.resume(co,...) if not ok then error(e) end end,defer=task.defer,wait=function() coroutine.yield() end}
+task={delay=task.delay,spawn=function(f,...) local co=coroutine.create(f) local ok,e=coroutine.resume(co,...) if not ok then error(e) end end,defer=task.defer,wait=function(t) local co=coroutine.running() if t and t~=1 then task.delay(t,function() local ok,e=coroutine.resume(co) if not ok then error(e) end end) end coroutine.yield() end}
 local V2=Vector2 Vector2={new=V2.new,zero=V2.zero}
 '''
 src=open(S+'adm/t.lua').read().replace('if K.isAdmin() then\n	K.build()','_G_K,_G_S,_G_UI,_G_Q=K,S,UI,Q\nif K.isAdmin() then\n	K.build()')

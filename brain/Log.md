@@ -690,3 +690,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-23 The Horizon: admin panel round 3: good confirmations + announcement, lobby slide-up animation, all icons redrawn, animals = 1 SON.
 - 2026-12-23 The Horizon: admin panel round 3 is on the phone and saved, waiting for his ok + "upload" for the icons.
 - 2026-12-24 The Horizon: he asked for the admin script; sent HorizonAdmin.txt + HorizonAnnouncement.txt (icons still not uploaded, so they are blank until he says "upload").
+- 2026-12-24 The Horizon: admin + announcement merged into ONE script (his wish). Rustudio link needs renewing.

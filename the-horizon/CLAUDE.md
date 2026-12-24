@@ -671,7 +671,7 @@ All UI on the list is done (Map removed by user). User (2026-12-05): leave the r
   Message = `K.message{ title, who, yes, fn }`: 80 letters, counter, live preview in the same proportions as the real announcement.
   Small note = `K.note(text)`: lobby notification look (top, drop in from -28).
   Animations = the lobby numbers: window -28 -> 0 (0.4 Quint), out -14 (0.16 Quad); pop-ups from -20 (0.32 Quint); pages from -12 (0.3 Quint). No grow.
-  ANNOUNCEMENT = own LocalScript `roblox/HorizonAnnouncement.client.lua` (+ txt) that EVERY player needs: `PlayerGui.HorizonAnnouncement.Announce:Fire(text)`, megaphone + yellow title + white text 14 under the Roblox buttons, several messages wait in line.
+  ANNOUNCEMENT is INSIDE the same script (user 2026-12-24: one script, it is only UI): `K.announcer()` runs for EVERY player, the menu is built only for admins. Show one: `PlayerGui.HorizonAnnouncement.Announce:Fire(text)`; several messages wait in line. `build.py` (ShowTest false) strips all test data from the sent script.
 - ANIMALS: only one, SON, filled in by the user like the items: `CONFIG.Animals = { { Name = "SON", Tab = "All" } }`, Tab = Land / Sea / Birds / Zombies or "All".
 - Script is ~72k raw (same as the inventory script); don't let it grow.
 - ITEMS: the user fills them in at the top of the script: `CONFIG.Items = { { Name = "SON", Id = "son", Image = "", Tab = "All" } }`. Tab = Tools / Weapons / Armor / Food / Parts / Builds, or "All" = shows in every tab. Image = id number or rbxassetid. Never put items back in ourselves. Unknown ids in a player's inventory show their id as the name.
