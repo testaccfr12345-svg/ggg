@@ -7,7 +7,7 @@ local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
 local CONFIG = {
-	Icon = "",
+	Icon = "rbxassetid://107416870602833",
 	ItemId = "map",
 	ToolName = "Map",
 	Key = Enum.KeyCode.M,
