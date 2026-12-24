@@ -774,3 +774,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: bot profile name changed to Uncle Stone too, done.
 - 2026-12-24 The Horizon: bot name + picture approved ("great").
 - 2026-12-24 The Horizon: new job = tutorial UI for new players (they get confused).
+- 2026-12-24 The Horizon: tutorial designs v1 sent (Uncle Stone, show the button, footprints, cave wall).
