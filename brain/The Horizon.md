@@ -516,3 +516,6 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
   - Fixes from the test: dashes hide behind the hotbar and Uncle Stone, darker screen inside menus (0.2), rope is under the Resources tab, same tree stays marked until enough wood.
   - Test tools (scratchpad tut/): photo.py (world + UI in one picture), drive.py (walk + pick up), tap.py (test presses), reinst.py.
 - 2026-12-24: he asked for "the icon we made, the horizon with spear" = `design/discord/logo/logo_cave.png` (1024), sent.
+- 2026-12-24: TUTORIAL feedback: "the only thing that needs fixing is the icons are pixelated, dont change the icons or anything" + "make sure they are not blurry at all, same style". So design + flow stay EXACTLY as they are.
+  - FIXED: same drawings, sized for the screen (`tutorial/sharp.py`, masters in `images/big/`): Uncle Stone 320 px, ring 256, arrow 128x256, small arrow 96x144, paint line 64x256, no softening. Cause: head was packed at 128 px in the test, and the screenshots I sent are only 966x544 (blown up). Checked in the game at 3 px per point: sharp. Installed + saved in HorizonTutorialTest.rbxl. Still NOT uploaded.
+- LESSON (UI pictures): file size = 1.2 to 2.2x the size on the screen in real pixels (points x 2 or 3), never 4x+. Send close-ups at 3 px per point, not blown-up Rustudio screenshots.
