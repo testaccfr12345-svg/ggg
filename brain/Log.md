@@ -731,3 +731,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: map model parked. New job: Discord server, built by Claude through a bot.
 - 2026-12-24 The Horizon: Discord server design v1 sent, waiting for OK + server + bot Application ID.
 - 2026-12-24 The Horizon: Discord design v1 approved, waiting for the bot Application ID.
+- 2026-12-24 The Horizon: map button built in the Pins spot, icon waiting for OK.
