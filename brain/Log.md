@@ -767,3 +767,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: Discord logo picked: 1 cave wall.
 - 2026-12-24 The Horizon: new Discord logo is live.
 - 2026-12-24 The Horizon: cave logo goated; bot icon wanted in the same look.
+- 2026-12-24 The Horizon: bot icon, 2 versions (caveman, spear tip).
