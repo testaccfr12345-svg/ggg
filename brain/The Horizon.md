@@ -498,3 +498,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-24: BOT ICON PICKED: 1 caveman (`bot_man.png`). Name: he let me choose ("smt like mr caveman or smt good and funny") -> **Mr. Unga** (my pick, can change).
 - 2026-12-24: BOT NAME: "Mr. Unga" and "Cave Dave" REJECTED ("no smt else"). Do NOT rename the bot again before he picks a name from a list. Bot picture (caveman) stays.
 - 2026-12-24: BOT NAME PICKED from the list: 6 = **Uncle Stone** (picture stays the caveman).
+- 2026-12-24: bot is Uncle Stone everywhere now (server name + profile name), checked on Discord. DONE.
