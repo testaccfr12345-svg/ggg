@@ -72,6 +72,16 @@ elif which=='B':
         u,v=(x-.5)*2,(y-.5)*2;c=max(0,u*.6+v*.55-.72);c2=max(0,-u*.6-v*.55-.76)
         return((x-.5)*W-c*.35,-.05*math.sin(x*math.pi)+.035*math.sin(x*8+y*2)+.03*math.cos(y*7-x*3)-c*c*2.6-c2*c2*2.4,(y-.5)*HH-c*.25+c2*.2-.03*math.sin(x*math.pi))
     sheet(sh,eg)
+elif which=='D':
+    L=1.5
+    def sh(x,y):
+        a=x*3.35*6.2832+1.0;rr=.075+.0052*a+.004*math.sin(a*2.3+y*5)*x;ez=(y-.5)*(L+.05*(1-x)*2)
+        return(math.cos(a)*rr,math.sin(a)*rr,ez+.012*math.sin(a*1.7))
+    sheet(sh,lambda a,b:(a,rag(a,b,.012)[1]),84,10,.011)
+    me=bpy.data.objects['Sheet'].data;me.materials[0]=B;me.materials[1]=F
+    for z in((.40,) if shot=='hand' else(-.40,.40)):
+        for q in(-.03,0,.03):loop((0,0,z+q),(.05,0,1),.203,.014,20)
+        tube([(.02,-.205,z),(.07,-.25,z-.05),(.08,-.245,z-.16),(.06,-.225,z-.24)],.012,6,CORD);tube([(-.02,-.205,z),(-.05,-.25,z-.06),(-.075,-.24,z-.13)],.012,6,CORD);tube([(-.05,-.215,z),(0,-.24,z+.012),(.05,-.215,z)],.03,6,CORD)
 else:
     def sh(x,y):
         z=(y-.5)*HH*1.0
@@ -86,7 +96,14 @@ else:
         x=s*(.34*W+.012);tube([(x,-.083,-.98+k*.245) for k in range(9)],lambda q:.047,10)
         for z in(-.86,.86):
             for q in(-.02,.0,.02):loop((x,-.083,z+q),(0,0,1),.056,.012)
-if shot=='hand':
+if shot=='hand' and which=='D':
+    R=Euler((math.radians(-14),math.radians(38),math.radians(10))).to_matrix().to_4x4();T=Matrix.Translation((.80,-1.05,-.28))
+    for o in list(sc.objects):o.matrix_world=T@R@Matrix.Scale(.95,4)@o.matrix_world
+    bpy.ops.mesh.primitive_cube_add(size=1);o=bpy.context.object;o.scale=(.5,1.9,.5);d=Vector((.16,-1.5,-.78)).normalized();o.rotation_euler=d.to_track_quat('-Y','Z').to_euler();o.location=Vector((.70,-1.12,-.50))+d*.78
+    bpy.ops.object.transform_apply(location=False,rotation=False,scale=True);m=o.modifiers.new('b','BEVEL');m.width=.05;m.segments=4;o.data.materials.append(SKIN)
+    for p in o.data.polygons:p.use_smooth=True
+    SKIN.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(.50,.17,.055,1)
+elif shot=='hand':
     for s in(-1,1):
         x=s*{'A':1.22,'B':1.05,'C':.795}[which];z=-.42 if which!='B' else -.5
         bpy.ops.mesh.primitive_cube_add(size=1);o=bpy.context.object;o.scale=(.5,1.9,.5)
@@ -104,6 +121,14 @@ if shot=='hand':
 else:
     w.node_tree.nodes['Background'].inputs[0].default_value=(.012,.016,.015,1);light((-3,-3.5,3.5),330,2,(1,.88,.72));light((4,-2,1),90,3,(.6,.75,1));light((1,4,3),260,2,(1,.8,.6));cam.location=(1.55,-4.3,.85);t=Vector((0,0,-.03));cd.lens=50
 cam.rotation_euler=(t-cam.location).to_track_quat('-Z','Y').to_euler()
-sc.render.engine='CYCLES';sc.cycles.samples=40;sc.cycles.use_denoising=True;sc.render.threads_mode='FIXED';sc.render.threads=4
+sc.render.engine='CYCLES';sc.cycles.samples=40;sc.cycles.use_denoising=True;sc.render.threads_mode='FIXED';sc.render.threads=3
 sc.render.resolution_x,sc.render.resolution_y=760,560;sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast';sc.view_settings.exposure=.25
+if which=='D':
+    if shot=='hand':
+        sc.render.film_transparent=True;sc.render.resolution_x,sc.render.resolution_y=1240,573;bpy.data.objects['Plane'].hide_render=True
+        cam.location=(0,-3.35,.45);cam.rotation_euler=(math.radians(88),0,0);cd.lens=22
+    else:
+        for o in list(sc.objects):
+            if o.type=='MESH':o.matrix_world=Euler((0,math.radians(62),math.radians(12))).to_matrix().to_4x4()@o.matrix_world
+        cam.location=(.5,-3.3,1.1);cam.rotation_euler=(Vector((0,0,0))-cam.location).to_track_quat('-Z','Y').to_euler()
 sc.render.filepath=out;bpy.ops.render.render(write_still=True)

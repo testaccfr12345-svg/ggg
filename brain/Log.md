@@ -726,3 +726,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: holdable map model wanted.
 - 2026-12-24 The Horizon: 3 holdable map designs sent, waiting for a pick.
 - 2026-12-24 The Horizon: map item = button that opens a map UI, model does not show the map.
+- 2026-12-24 The Horizon: rolled map + Map button + 2 map screens sent, waiting for a pick.

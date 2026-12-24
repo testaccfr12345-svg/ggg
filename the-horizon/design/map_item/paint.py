@@ -81,6 +81,7 @@ def paint():
     h=h.rotate(-14,resample=Image.BICUBIC).resize((185,185),Image.LANCZOS).filter(ImageFilter.GaussianBlur(1.4));m=Image.new('L',(W,H));m.paste(h,(1285,790));m=np.asarray(m,np.float32)/255
     c=mix(c,[140,44,24],m*(.3+.62*pig)*.85)
     c*=(1+(fine-.5)*.06)[...,None];return np.clip(c,0,255)
-F=paint();Image.fromarray(F.astype(np.uint8)).save('map_front.png')
-B,_,_=hide(768,528,40,.1);Image.fromarray(B.astype(np.uint8)).save('map_back.png')
-y,x=np.mgrid[0:256,0:1024];g=noise(1024,256,3,60,5,90);k=noise(1024,256,10,5,4,91);w=np.ones((256,1024,3),np.float32)*np.array([112,76,46],np.float32);w=mix(w,[62,40,24],ss(g,.45,.8)*.8);w=mix(w,[150,110,70],ss(1-g,.55,.9)*.5);w*=(1+(k-.5)*.3)[...,None];Image.fromarray(np.clip(w,0,255).astype(np.uint8)).save('wood.png')
+if __name__=="__main__":
+  F=paint();Image.fromarray(F.astype(np.uint8)).save('map_front.png')
+  B,_,_=hide(768,528,40,.1);Image.fromarray(B.astype(np.uint8)).save('map_back.png')
+  y,x=np.mgrid[0:256,0:1024];g=noise(1024,256,3,60,5,90);k=noise(1024,256,10,5,4,91);w=np.ones((256,1024,3),np.float32)*np.array([112,76,46],np.float32);w=mix(w,[62,40,24],ss(g,.45,.8)*.8);w=mix(w,[150,110,70],ss(1-g,.55,.9)*.5);w*=(1+(k-.5)*.3)[...,None];Image.fromarray(np.clip(w,0,255).astype(np.uint8)).save('wood.png')
