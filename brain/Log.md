@@ -712,3 +712,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: Troll menu + fake kick, dizzy, UFO, scary sounds (10 trolls now). 10 more proposed.
 - 2026-12-24 The Horizon: Troll menu + shadow man, fake pirates (12 trolls now). 8 more proposed.
 - 2026-12-24 The Horizon: Troll menu only for YouTubers + admins, no gamepass. 14 trolls. Design started.
+- 2026-12-24 The Horizon: Troll menu design v1 sent.
