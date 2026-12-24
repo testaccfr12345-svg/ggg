@@ -14,9 +14,9 @@ local CONFIG = {
 		{ Name = "Slap", Text = "A giant hand", Time = 1 },
 		{ Name = "Banana", Text = "They slip and fall", Time = 3 },
 		{ Name = "Chicken army", Text = "Hens follow them", Time = 20 },
-		{ Name = "Dancing bear", Text = "Charges, then dances", Time = 10 },
+		{ Name = "Dancing bear", Text = "Then it dances", Time = 10 },
 		{ Name = "Zombie hug", Text = "Runs up and hugs", Time = 6 },
-		{ Name = "Fake pirates", Text = "Surround, then dance", Time = 15 },
+		{ Name = "Fake pirates", Text = "Then they dance", Time = 15 },
 		{ Name = "Fake death", Text = "Just kidding", Time = 4 },
 		{ Name = "Fake kick", Text = "Just kidding", Time = 5 },
 		{ Name = "UFO", Text = "Lifts them up", Time = 8 },
@@ -29,6 +29,8 @@ local CONFIG = {
 	JumpscareModel = "Bear",
 	JumpscareSound = "",
 	ButtonIcon = "@ICON@",
+	Sheet = "@SHEET@",
+	Icons = { "Slap", "Banana", "Chicken army", "Dancing bear", "Zombie hug", "Fake pirates", "Fake death", "Fake kick", "UFO", "Jumpscare", "Shadow man", "Scary sounds", "Dizzy", "Disguise", "Rock", "Tree", "Animal" },
 	PeopleIcon = "rbxassetid://114433010356989",
 	DiedImage = "rbxassetid://131110407134601",
 	OpenKey = Enum.KeyCode.F7,
@@ -84,6 +86,21 @@ function K.button(parent, x, y, w, h, text, o, fn)
 	K.corner12(b)
 	K.text(b, o.px or 28, text, 0, 0, w, { Name = "Label", Size = UDim2.fromScale(1, 1), TextXAlignment = MID })
 	return b
+end
+
+function K.pic(parent, name, x, y, size, fade)
+	local i = (table.find(CONFIG.Icons, name) or 1) - 1
+	return K.new("ImageLabel", {
+		Name = "Icon",
+		BackgroundTransparency = 1,
+		Image = CONFIG.Sheet,
+		ImageColor3 = CONFIG.Text,
+		ImageTransparency = fade or 0,
+		ImageRectOffset = Vector2.new(i % 8 * 128, math.floor(i / 8) * 128),
+		ImageRectSize = Vector2.new(128, 128),
+		Position = UDim2.fromOffset(x, y),
+		Size = UDim2.fromOffset(size, size),
+	}, parent)
 end
 
 function K.nameOf(id)
@@ -224,15 +241,19 @@ function K.disguise(f, col, row, cw, rh)
 	local w = cw * 2 + 8
 	local c = K.frame(f, W.GridX + col * (cw + 8), W.Top + row * (rh + 8), w, rh, 0.945)
 	c.Name = "Disguise"
-	K.text(c, 27, "Disguise", 18, 10, 130)
-	K.text(c, 19, "You look like a", 18, 44, 130, { T = 0.5 })
-	local seg = K.frame(c, 156, 8, w - 164, rh - 16, 0.58, CONFIG.Black)
-	local sw = (w - 172) / #CONFIG.Disguises
+	K.pic(c, "Disguise", 11, (rh - 38) / 2, 38)
+	K.text(c, 25, "Disguise", 59, 12, 108)
+	K.text(c, 19, "You look like a", 59, 43, 108, { T = 0.5 })
+	local seg = K.frame(c, 170, 8, w - 178, rh - 16, 0.58, CONFIG.Black)
+	local sw = (w - 186) / #CONFIG.Disguises
 	local list = {}
 	local function paint()
 		for name, o in pairs(list) do
 			K.select(o.b, name == S.disguise)
 			K.tween(o.t, { TextTransparency = name == S.disguise and 0 or 0.35 })
+			if o.i then
+				K.tween(o.i, { ImageTransparency = name == S.disguise and 0 or 0.35 })
+			end
 		end
 	end
 	for i, name in ipairs(CONFIG.Disguises) do
@@ -246,7 +267,13 @@ function K.disguise(f, col, row, cw, rh)
 			paint()
 		end)
 		b.Name = name
-		list[name] = { b = b, t = K.text(b, 22, name, 0, 0, sw, { Size = UDim2.fromScale(1, 1), TextXAlignment = MID, T = name == S.disguise and 0 or 0.35 }) }
+		local fade = name == S.disguise and 0 or 0.35
+		local pic = name ~= "Off"
+		list[name] = {
+			b = b,
+			i = pic and K.pic(b, name, (sw - 25) / 2, 5, 25, fade) or nil,
+			t = K.text(b, pic and 17 or 22, name, 0, pic and 31 or 0, sw, { H = pic and 20 or rh - 24, TextXAlignment = MID, T = fade }),
+		}
 		K.select(b, name == S.disguise, true)
 	end
 end
@@ -267,8 +294,9 @@ function K.page()
 			K.troll(troll, S.target)
 		end)
 		b.Name = troll.Name
-		K.text(b, 27, troll.Name, 18, 10, cw - 26)
-		local count = K.text(b, 19, troll.Text, 18, 44, cw - 26, { Name = "Count", T = 0.5 })
+		K.pic(b, troll.Name, 11, (rh - 38) / 2, 38)
+		K.text(b, 25, troll.Name, 59, 12, cw - 64)
+		local count = K.text(b, 19, troll.Text, 59, 43, cw - 64, { Name = "Count", T = 0.5 })
 		S.tiles[i] = { b = b, name = troll.Name, text = troll.Text, count = count, lit = false, left = 0 }
 	end
 	K.disguise(f, col, row, cw, rh)
