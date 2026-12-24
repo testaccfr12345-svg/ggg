@@ -499,3 +499,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-24: BOT NAME: "Mr. Unga" and "Cave Dave" REJECTED ("no smt else"). Do NOT rename the bot again before he picks a name from a list. Bot picture (caveman) stays.
 - 2026-12-24: BOT NAME PICKED from the list: 6 = **Uncle Stone** (picture stays the caveman).
 - 2026-12-24: bot is Uncle Stone everywhere now (server name + profile name), checked on Discord. DONE.
+- 2026-12-24: he likes the bot (Uncle Stone + caveman picture): "great". Bot look = approved, do not change.
