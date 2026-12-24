@@ -728,3 +728,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: map item = button that opens a map UI, model does not show the map.
 - 2026-12-24 The Horizon: rolled map + Map button + 2 map screens sent, waiting for a pick.
 - 2026-12-24 The Horizon: map model first, shown in our own game hands.
+- 2026-12-24 The Horizon: map model parked. New job: Discord server, built by Claude through a bot.
