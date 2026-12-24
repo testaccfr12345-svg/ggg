@@ -536,3 +536,7 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
   - The circle measures the free space to the buttons next to it (`buttonsBeside`, `freeSpace`) and stays inside it. Checked: 352 circles on 8 screen sizes, 0 show another button, 0 gaps in the dark. Looked at in the game: Resources, Tools, X. Saved in HorizonTutorialTest.rbxl.
   - `final.js` (old preview picture) still draws the old square hole: don't use it.
   - Still waiting: OK to upload the 3 pictures (Uncle Stone, circles + arrows, paint line).
+- 2026-12-24: TUTORIAL pictures APPROVED + UPLOADED: Uncle Stone 99236957797012, circles + arrows 78673289153168, yellow line 112549332034190 (he makes them public himself; 403 = still private at upload). IDs are in CONFIG of `tutorial/HorizonTutorial.txt`, script sent to him.
+  - Bug check, fixed: waits for the loading screen (HorizonLoading, HorizonLoadingFade, HorizonLobby, HorizonTravel, max 60 s); nothing shows while dead; wrong recipe tapped = shows the right one again; "Clear queue" never inside the Craft circle; PC says "Click", phone "Tap"; items you already have count from the first message; pictures load early; lighter search for the closest thing. Marker gui is now called HorizonTutorialMarker.
+  - `test.py` has a second part that tests all fixes. On the phone: whole craft part + wrong recipe checked; Clear queue circle only in the test, not looked at on the phone (he said hurry).
+  - Still open before release: "tutorial seen" must be saved (player attribute TutorialDone = true skips it).

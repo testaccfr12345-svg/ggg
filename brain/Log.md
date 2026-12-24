@@ -788,3 +788,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: tutorial guide: no NPC, visuals only. Sent 3 new ideas (smoke, arrow by the dot, big arrow + ring), waiting for his pick.
 - 2026-12-24 The Horizon: tutorial = the OLD line with less curve (new ideas dropped). In Rustudio, saved.
 - 2026-12-24 The Horizon: tutorial circles "goated": round hole in the dark, smooth circles + arrows, never another button inside (Tools, Consumables, X). Saved. Waiting: OK to upload the 3 pictures.
+- 2026-12-24 The Horizon: tutorial pictures approved + uploaded (3 IDs in the note), bugs fixed, final script sent. Open: save "tutorial seen".

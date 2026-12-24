@@ -4,13 +4,16 @@ local TextService = game:GetService("TextService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
+local ContentProvider = game:GetService("ContentProvider")
 
 local CONFIG = {
 	AutoStart = true,
 	StartDelay = 4,
-	HeadImage = "",
-	MarksImage = "",
-	LineImage = "",
+	WaitFor = { "HorizonLoading", "HorizonLoadingFade", "HorizonLobby", "HorizonTravel" },
+	MaxWait = 60,
+	HeadImage = "rbxassetid://99236957797012",
+	MarksImage = "rbxassetid://78673289153168",
+	LineImage = "rbxassetid://112549332034190",
 	Cream = Color3.fromRGB(237, 232, 220),
 	Yellow = Color3.fromRGB(233, 185, 73),
 	Dim = Color3.fromRGB(6, 9, 8),
@@ -56,6 +59,10 @@ local playerGui = player:WaitForChild("PlayerGui")
 local oldGui = playerGui:FindFirstChild("HorizonTutorial")
 if oldGui then
 	oldGui:Destroy()
+end
+local oldMarker = playerGui:FindFirstChild("HorizonTutorialMarker")
+if oldMarker then
+	oldMarker:Destroy()
 end
 local oldFolder = workspace:FindFirstChild("HorizonTutorialLine")
 if oldFolder then
@@ -133,13 +140,13 @@ local arrow = mark(pointer, { Name = "Arrow", AnchorPoint = Vector2.new(0.5, 0.5
 local pointText = label(pointer, { Name = "PointText", AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 2 })
 
 local anchor = make("Part", { Name = "Target", Size = Vector3.new(0.2, 0.2, 0.2), Transparency = 1, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false }, folder)
-local board = make("BillboardGui", { Name = "Marker", AlwaysOnTop = true, LightInfluence = 0, SizeOffset = Vector2.new(0, 0.5), Size = UDim2.fromOffset(260, 66), Adornee = anchor, Enabled = false, ResetOnSpawn = false }, playerGui)
+local board = make("BillboardGui", { Name = "HorizonTutorialMarker", AlwaysOnTop = true, LightInfluence = 0, SizeOffset = Vector2.new(0, 0.5), Size = UDim2.fromOffset(260, 66), Adornee = anchor, Enabled = false, ResetOnSpawn = false }, playerGui)
 local boardBox = make("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.fromOffset(260, 66), BackgroundTransparency = 1 }, board)
 local boardScale = make("UIScale", {}, boardBox)
 local boardText = label(boardBox, { Name = "MarkText", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 14), Size = UDim2.fromOffset(260, 30), TextSize = textSize(22) })
 local boardArrow = mark(boardBox, { Name = "MarkArrow", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 2, 1, 0), Size = UDim2.fromOffset(24, 36), ImageRectOffset = Vector2.new(508, 4), ImageRectSize = Vector2.new(96, 144) })
 
-local S = { index = 0, step = nil, serial = 0, gained = 0, counts = {}, dashes = {}, used = setmetatable({}, { __mode = "k" }), found = {}, known = {} }
+local S = { index = 0, step = nil, serial = 0, gained = 0, counts = {}, dashes = {}, tiles = setmetatable({}, { __mode = "k" }), used = setmetatable({}, { __mode = "k" }), found = {}, known = {} }
 local api = {}
 
 local function screenScale()
@@ -296,6 +303,9 @@ local function placePointer()
 end
 
 local function point(obj, text)
+	if obj and not UserInputService.TouchEnabled then
+		text = string.gsub(text, "^Tap", "Click")
+	end
 	if not obj then
 		if S.pointAt then
 			S.pointAt = nil
@@ -321,8 +331,10 @@ local function point(obj, text)
 		return
 	end
 	if S.pointAt == obj then
-		if pointText.Text ~= text then
+		if pointText.Text ~= text or os.clock() - S.nearAt > 0.5 then
 			pointText.Text = text
+			S.nearAt = os.clock()
+			S.pointNear = buttonsBeside(obj)
 			placePointer()
 		end
 		return
@@ -334,6 +346,7 @@ local function point(obj, text)
 	S.pointToken = (S.pointToken or 0) + 1
 	pointText.Text = text
 	pointer.Visible = true
+	S.nearAt = os.clock()
 	S.pointNear = buttonsBeside(obj)
 	placePointer()
 	S.pointConns = {
@@ -734,11 +747,13 @@ local function craftTick(step)
 		point(step.Tab and inMenu(step.Tab .. "Tab", "GuiButton"), step.TabText or "Tap here")
 		return
 	end
-	if S.tile ~= tile then
-		S.tile = tile
-		tile.Activated:Connect(function()
-			S.picked = true
-		end)
+	for _, o in ipairs(tile.Parent:GetChildren()) do
+		if o:IsA("GuiButton") and not S.tiles[o] then
+			S.tiles[o] = true
+			o.Activated:Connect(function()
+				S.picked = S.step ~= nil and o.Name == S.step.Craft
+			end)
+		end
 	end
 	if not S.picked then
 		point(tile, step.CraftText or "Pick this")
@@ -799,7 +814,8 @@ local function worldTick(step)
 	if S.target and not alive(S.target) then
 		setTarget(nil)
 	end
-	if not S.fixed and not S.scanning then
+	if not S.fixed and not S.scanning and (not S.target or os.clock() - (S.pickedAt or 0) > 0.5) then
+		S.pickedAt = os.clock()
 		local near, nearAt = pickTarget(root)
 		local far = S.target and farFrom(root, S.target)
 		if near and near ~= S.target and (not far or nearAt < far - math.max(CONFIG.SwitchBy, far * 0.15)) then
@@ -878,7 +894,7 @@ task.spawn(function()
 					end
 				end
 			end
-			if known then
+			if known or S.running then
 				for id, n in pairs(counts) do
 					up[id] = n - (S.counts[id] or 0)
 				end
@@ -917,7 +933,13 @@ task.spawn(function()
 		local step = S.running and S.step
 		if step then
 			placeUncle()
-			if step.Craft then
+			if not rootPart() then
+				hush()
+				showBoard(false)
+				clearLine()
+				point(nil)
+				S.saidAt = os.clock() - CONFIG.RemindTime
+			elseif step.Craft then
 				craftTick(step)
 			elseif step.Time then
 				if S.closeFirst and menuOpen() then
@@ -938,8 +960,28 @@ task.spawn(function()
 	end
 end)
 
+local function covered()
+	for _, name in ipairs(CONFIG.WaitFor) do
+		local screen = playerGui:FindFirstChild(name)
+		if screen and screen:IsA("ScreenGui") and screen.Enabled then
+			return true
+		end
+	end
+	return not rootPart()
+end
+
+task.spawn(function()
+	pcall(function()
+		ContentProvider:PreloadAsync({ CONFIG.HeadImage, CONFIG.MarksImage, CONFIG.LineImage })
+	end)
+end)
+
 if CONFIG.AutoStart then
 	task.delay(CONFIG.StartDelay, function()
+		local from = os.clock()
+		while covered() and os.clock() - from < CONFIG.MaxWait do
+			task.wait(0.5)
+		end
 		if not player:GetAttribute("TutorialDone") and not S.running then
 			start()
 		end
