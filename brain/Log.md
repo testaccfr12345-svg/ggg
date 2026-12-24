@@ -733,3 +733,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: Discord design v1 approved, waiting for the bot Application ID.
 - 2026-12-24 The Horizon: map button built in the Pins spot, icon waiting for OK.
 - 2026-12-24 The Horizon: map icon approved, uploaded 107416870602833.
+- 2026-12-24 The Horizon: Discord bot token already in GitHub (roblox-test), Discord work continues in this chat.
