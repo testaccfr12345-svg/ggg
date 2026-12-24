@@ -723,3 +723,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: troll button icon = one from row A of the candidates, number open.
 - 2026-12-24 The Horizon: troll button = joker hat, script with icons sent.
 - 2026-12-24 The Horizon: removed the repeat-last-troll button.
+- 2026-12-24 The Horizon: holdable map model wanted.
