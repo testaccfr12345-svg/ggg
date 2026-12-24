@@ -492,3 +492,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - LESSON (logos): study his liked art first; one light, few colours, one idea where tool and name are the same thing; own letters instead of a font; no clutter.
 - 2026-12-24: DISCORD LOGO PICKED: 1 = cave wall (`logo_cave.png`, the I = real stone spear). Goes on the server as the icon. Old black logo saved as `logo/current.png`.
 - 2026-12-24: DISCORD LOGO LIVE: cave wall logo set as the server icon (checked on the Discord picture link).
+- 2026-12-24: cave wall logo = "goateddd" (APPROVED LOOK: painted cream letters on rock, real spear, one warm light). Reuse this look for new Horizon pictures.
+- 2026-12-24: BOT ICON wanted ("we need an icon for the bot too"). Same look as the logo, must work as a small circle, no full name on it. SHOW BEFORE UPLOAD.
