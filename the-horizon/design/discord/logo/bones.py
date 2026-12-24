@@ -74,12 +74,15 @@ def carved(a0,a1,b0,b1,z0,z1,seed,over=0.):
     a0,a1,b0,b1=[at(*q) for q in(a0,a1,b0,b1)]; N=90; n=30; vs=[];fs=[]; L=((a1+b1)/2-(a0+b0)/2); X=L.normalized(); Y=Vector((-X.y,X.x,0)); M=Matrix((X,Y,Vector((0,0,1)))).transposed().to_4x4(); M.translation=(a0+b0)/2; Mi=M.inverted(); off=Vector((seed*7.3,seed*3.1,0))
     from mathutils import noise as mn
     for i in range(N+1):
-        u=i/N*(1+over); a=a0.lerp(a1,u); b=b0.lerp(b1,u); c=(a+b)/2; h=(a-b)/2*FAT; wd=abs(h.dot(Y)); wd=max(wd,.012); h=h if h.length>.012 else Y*.012; z=z0+(z1-z0)*min(1,u); w=1+.07*mn.noise(Vector((u*9,seed,0)))
+        u=i/N*(1+over); a=a0.lerp(a1,u); b=b0.lerp(b1,u); c=(a+b)/2; h=(a-b)/2*FAT; wd=abs(h.dot(Y)); wd=max(wd,.003); h=h if h.length>.003 else Y*.003; z=z0+(z1-z0)*min(1,u); w=1+.07*mn.noise(Vector((u*9,seed,0)))
         for k in range(n):
-            t=2*math.pi*k/n; cs,sn=math.cos(t),math.sin(t); q=c+h*math.copysign(abs(cs)**.80,cs)*w+Vector((0,0,z+wd*1.05*math.copysign(abs(sn)**.80,sn))); q+=Vector((0,0,1))*.030*mn.noise(q*2.6+off)+Vector((0,0,1))*.016*mn.noise(q*8+off); vs.append(tuple(Mi@q))
+            t=2*math.pi*k/n; cs,sn=math.cos(t),math.sin(t); q=c+h*math.copysign(abs(cs)**.80,cs)*w+Vector((0,0,z+wd*1.05*math.copysign(abs(sn)**.80,sn))); q+=Vector((0,0,1))*min(1,wd*8)*(.030*mn.noise(q*2.6+off)+.016*mn.noise(q*8+off)); vs.append(tuple(Mi@q))
     for i in range(N): fs+=[(i*n+k,i*n+(k+1)%n,(i+1)*n+(k+1)%n,(i+1)*n+k) for k in range(n)]
     fs+=[tuple(range(n-1,-1,-1)),tuple(range(N*n,(N+1)*n))]; o=meshobj('bone',vs,fs,bone,M); me=o.data; me.polygons[-1].use_smooth=me.polygons[-2].use_smooth=False; m=o.modifiers.new('e','EDGE_SPLIT'); m.split_angle=math.radians(60)
-    m=o.modifiers.new('b','BEVEL'); m.width=.035; m.segments=3; m.limit_method='ANGLE'; m.angle_limit=math.radians(60); o.modifiers.move(1,0); return o
+    m=o.modifiers.new('b','BEVEL'); m.width=.035; m.segments=3; m.limit_method='WEIGHT'; o.modifiers.move(1,0)
+    tip=(a1-b1).length<.05; w_=me.attributes.new('bevel_weight_edge','FLOAT','EDGE')      # only the thick ends get a soft edge, the tips stay sharp
+    for e in me.edges: i,j=e.vertices; w_.data[e.index].value=1. if (i<n and j<n) or (not tip and i>=N*n and j>=N*n) else 0.
+    return o
 def band(e0,e1,f0,f1,u,z,loops,r,wide=1.13):
     """rope around a carved bone at u"""
     a=at(*e0).lerp(at(*e1),u); b=at(*f0).lerp(at(*f1),u); X=(((at(*e1)+at(*f1))-(at(*e0)+at(*f0)))/2).normalized(); Y=Vector((-X.y,X.x,0)); A=abs(((a-b)/2).dot(Y))*FAT; c=(a+b)/2; lash(c,math.atan2(Y.y,Y.x),A*wide+r*.5,A*1.05+r*.6,z,loops,r*1.9,r); return c,A,X,Y
