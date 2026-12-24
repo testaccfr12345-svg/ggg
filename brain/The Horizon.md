@@ -469,3 +469,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-24: DISCORD rules: he wants the DESCRIPTIONS SMALL (normal text) under big titles. Reposted. Discord always puts a small gap between a big title and small text; both sizes with zero gap is not possible (alternative offered: bold normal-size title, no gap).
 - 2026-12-24: DISCORD rules: he picked the BOLD normal-size titles with small text right under (no gap). Live.
 - 2026-12-24: DISCORD rules: his idea = title and text on ONE line ("**1. Be nice:** No bullying, hate or drama."). Live.
+- 2026-12-24: DISCORD welcome: same one-line look as the rules ("#rules: Read this first", links tappable, lines between). He likes the rules like that. Live.

@@ -749,3 +749,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: Discord rules, small descriptions, reposted.
 - 2026-12-24 The Horizon: Discord rules = bold titles, no gap.
 - 2026-12-24 The Horizon: Discord rules on one line each.
+- 2026-12-24 The Horizon: Discord welcome on one line each too.
