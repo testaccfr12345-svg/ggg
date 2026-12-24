@@ -15,7 +15,6 @@ local CONFIG = {
 	Yellow = Color3.fromRGB(233, 185, 73),
 	Dim = Color3.fromRGB(6, 9, 8),
 	DimTransparency = 0.34,
-	MenuDimTransparency = 0.2,
 	Font = Enum.Font.PatrickHand,
 	FontScale = 1.354,
 	SayTime = 8,
@@ -33,6 +32,12 @@ local CONFIG = {
 	LineCurve = 0.024,
 	LineOff = 6,
 	SwitchBy = 4,
+}
+
+local RINGS = {
+	Round = { Inner = Vector2.new(0.847, 0.829), Size = Vector2.new(192, 192), Line = Vector2.new(4, 4), Dark = Vector2.new(204, 4) },
+	Wide = { Inner = Vector2.new(0.901, 0.812), Size = Vector2.new(208, 116), Line = Vector2.new(612, 4), Dark = Vector2.new(612, 132) },
+	Long = { Inner = Vector2.new(0.959, 0.816), Size = Vector2.new(480, 116), Line = Vector2.new(4, 212), Dark = Vector2.new(4, 340) },
 }
 
 local STEPS = {
@@ -122,8 +127,9 @@ local dims = {}
 for i = 1, 4 do
 	dims[i] = make("Frame", { Name = "Dim" .. i, BorderSizePixel = 0, BackgroundColor3 = CONFIG.Dim, BackgroundTransparency = 1 }, pointer)
 end
-local ring = mark(pointer, { Name = "Ring", AnchorPoint = Vector2.new(0.5, 0.5), ImageRectSize = Vector2.new(256, 256), ZIndex = 2 })
-local arrow = mark(pointer, { Name = "Arrow", AnchorPoint = Vector2.new(0.5, 0.5), ImageRectOffset = Vector2.new(256, 0), ImageRectSize = Vector2.new(128, 256), ZIndex = 2 })
+local hole = mark(pointer, { Name = "Hole", ImageColor3 = CONFIG.Dim })
+local ring = mark(pointer, { Name = "Ring", ZIndex = 2 })
+local arrow = mark(pointer, { Name = "Arrow", AnchorPoint = Vector2.new(0.5, 0.5), ImageRectOffset = Vector2.new(404, 4), ImageRectSize = Vector2.new(96, 192), ZIndex = 2 })
 local pointText = label(pointer, { Name = "PointText", AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 2 })
 
 local anchor = make("Part", { Name = "Target", Size = Vector3.new(0.2, 0.2, 0.2), Transparency = 1, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false }, folder)
@@ -131,7 +137,7 @@ local board = make("BillboardGui", { Name = "Marker", AlwaysOnTop = true, LightI
 local boardBox = make("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.fromOffset(260, 66), BackgroundTransparency = 1 }, board)
 local boardScale = make("UIScale", {}, boardBox)
 local boardText = label(boardBox, { Name = "MarkText", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 14), Size = UDim2.fromOffset(260, 30), TextSize = textSize(22) })
-local boardArrow = mark(boardBox, { Name = "MarkArrow", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 2, 1, 0), Size = UDim2.fromOffset(24, 36), ImageRectOffset = Vector2.new(384, 0), ImageRectSize = Vector2.new(96, 144) })
+local boardArrow = mark(boardBox, { Name = "MarkArrow", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 2, 1, 0), Size = UDim2.fromOffset(24, 36), ImageRectOffset = Vector2.new(508, 4), ImageRectSize = Vector2.new(96, 144) })
 
 local S = { index = 0, step = nil, serial = 0, gained = 0, counts = {}, dashes = {}, used = setmetatable({}, { __mode = "k" }), found = {}, known = {} }
 local api = {}
@@ -220,6 +226,32 @@ local function isShown(obj)
 	return false
 end
 
+local function buttonsBeside(obj)
+	local near = {}
+	local screen = obj:FindFirstAncestorWhichIsA("ScreenGui")
+	for _, o in ipairs(screen and screen:GetDescendants() or {}) do
+		if o:IsA("GuiButton") and o ~= obj and not o:IsDescendantOf(obj) and not obj:IsDescendantOf(o) and isShown(o) then
+			table.insert(near, o)
+		end
+	end
+	return near
+end
+
+local function freeSpace(obj)
+	local a, b = obj.AbsolutePosition, obj.AbsolutePosition + obj.AbsoluteSize
+	local x, y = math.huge, math.huge
+	for _, o in ipairs(S.pointNear or {}) do
+		local c, d = o.AbsolutePosition, o.AbsolutePosition + o.AbsoluteSize
+		local gapX, gapY = math.max(c.X - b.X, a.X - d.X), math.max(c.Y - b.Y, a.Y - d.Y)
+		if gapX > -1 and gapY < 0 then
+			x = math.min(x, math.max(gapX, 1))
+		elseif gapY > -1 and gapX < 0 then
+			y = math.min(y, math.max(gapY, 1))
+		end
+	end
+	return x, y
+end
+
 local function placePointer()
 	local obj = S.pointAt
 	if not obj then
@@ -229,18 +261,28 @@ local function placePointer()
 	local full = gui.AbsoluteSize
 	local at = obj.AbsolutePosition - gui.AbsolutePosition
 	local w, h = obj.AbsoluteSize.X, obj.AbsoluteSize.Y
-	local x0, y0 = math.floor(at.X), math.floor(at.Y)
-	local x1, y1 = math.ceil(at.X + w), math.ceil(at.Y + h)
+	local cx, cy = at.X + w / 2, at.Y + h / 2
+	local rw, rh = w + 26 * k, h + 26 * k
+	if w > h * 1.5 then
+		rw, rh = w * 1.12 + 18 * k, h * 1.5 + 10 * k
+	end
+	local shape = rw > rh * 3 and RINGS.Long or rw > rh * 1.25 and RINGS.Wide or RINGS.Round
+	local freeX, freeY = freeSpace(obj)
+	rw = math.min(rw, (w + freeX * 2) / shape.Inner.X)
+	rh = math.min(rh, (h + freeY * 2) / shape.Inner.Y)
+	if shape == RINGS.Round then
+		rw, rh = math.min(rw, rh), math.min(rw, rh)
+	end
+	local x0, x1 = math.ceil(cx - rw / 2), math.floor(cx + rw / 2)
+	local y0, y1 = math.ceil(cy - rh / 2), math.floor(cy + rh / 2)
+	for part, from in pairs({ [ring] = shape.Line, [hole] = shape.Dark }) do
+		part.Position, part.Size = UDim2.fromOffset(x0, y0), UDim2.fromOffset(x1 - x0, y1 - y0)
+		part.ImageRectOffset, part.ImageRectSize = from, shape.Size
+	end
 	dims[1].Position, dims[1].Size = UDim2.fromOffset(-2, -2), UDim2.fromOffset(full.X + 4, math.max(y0 + 2, 0))
 	dims[2].Position, dims[2].Size = UDim2.fromOffset(-2, y1), UDim2.fromOffset(full.X + 4, math.max(full.Y - y1 + 2, 0))
 	dims[3].Position, dims[3].Size = UDim2.fromOffset(-2, y0), UDim2.fromOffset(math.max(x0 + 2, 0), y1 - y0)
 	dims[4].Position, dims[4].Size = UDim2.fromOffset(x1, y0), UDim2.fromOffset(math.max(full.X - x1 + 2, 0), y1 - y0)
-	local cx, cy = at.X + w / 2, at.Y + h / 2
-	local rw, rh = w + 26 * k, h + 26 * k
-	if w > h * 1.8 then
-		rw, rh = w * 1.12 + 18 * k, h * 1.5 + 10 * k
-	end
-	ring.Position, ring.Size = UDim2.fromOffset(cx, cy), UDim2.fromOffset(rw, rh)
 	local up = cy > full.Y * 0.5
 	local side = up and -1 or 1
 	arrow.Size = UDim2.fromOffset(40 * k, 80 * k)
@@ -266,6 +308,7 @@ local function point(obj, text)
 			for _, d in ipairs(dims) do
 				fade(d, "BackgroundTransparency", 1, 0.25)
 			end
+			fade(hole, "ImageTransparency", 1, 0.25)
 			fade(ring, "ImageTransparency", 1, 0.25)
 			fade(arrow, "ImageTransparency", 1, 0.25)
 			fade(pointText, "TextTransparency", 1, 0.25)
@@ -291,14 +334,16 @@ local function point(obj, text)
 	S.pointToken = (S.pointToken or 0) + 1
 	pointText.Text = text
 	pointer.Visible = true
+	S.pointNear = buttonsBeside(obj)
 	placePointer()
 	S.pointConns = {
 		obj:GetPropertyChangedSignal("AbsolutePosition"):Connect(placePointer),
 		obj:GetPropertyChangedSignal("AbsoluteSize"):Connect(placePointer),
 	}
 	for _, d in ipairs(dims) do
-		fade(d, "BackgroundTransparency", S.menuOpen and CONFIG.MenuDimTransparency or CONFIG.DimTransparency, 0.35)
+		fade(d, "BackgroundTransparency", CONFIG.DimTransparency, 0.35)
 	end
+	fade(hole, "ImageTransparency", CONFIG.DimTransparency, 0.35)
 	ring.ImageTransparency, arrow.ImageTransparency, pointText.TextTransparency = 1, 1, 1
 	fade(ring, "ImageTransparency", 0, 0.45)
 	fade(arrow, "ImageTransparency", 0, 0.45)
