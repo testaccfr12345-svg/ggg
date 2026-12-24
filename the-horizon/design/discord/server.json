@@ -1,0 +1,12 @@
+{"name":"The Horizon",
+"roles":[["Owner","#E9B949"],["Developer","#E07A6E"],["Moderator","#8CC98A"],["YouTuber","#F2925A"],["Survivor","#EDE8DC"]],
+"pings":["Update pings","Sneak peek pings","Mobile","PC","Console"],
+"channels":[
+["START HERE",[["welcome","read"],["rules","read"],["announcements","news"],["update-log","news"],["sneak-peeks","read"]]],
+["COMMUNITY",[["general","text"],["find-a-team","text"],["screenshots","text"],["clips","text"],["off-topic","text"]]],
+["THE GAME",[["tips-and-help","text"],["suggestions","forum"],["bug-reports","forum"]]],
+["CREATORS",[["creator-chat","lock"]]],
+["VOICE",[["Campfire","voice"],["Raft (4 max)","voice"],["Cave (2 max)","voice"]]],
+["STAFF",[["staff-chat","lock"],["mod-log","lock"]]]],
+"welcome":["**You wake up on an island with nothing.**","Chop, craft, build a home, sail to the next island. Alone or with friends.",[["#rules","read this first"],["#find-a-team","find people to play with"],["#update-log","what changed in the game"],["#bug-reports","something broke? tell us"]]],
+"rules":[["Be nice","No bullying, hate or drama."],["Keep it clean","Nothing 18+, no gore, no slurs."],["No spam or ads","That includes server invites in DMs."],["Stay safe","Never share passwords or personal info. Staff will never ask for them."],["No cheats","No exploits, scripts or account selling."],["13 or older","That is Discord's own rule."]]}
