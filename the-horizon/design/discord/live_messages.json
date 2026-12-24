@@ -38,34 +38,34 @@
       },
       {
        "type": 10,
-       "content": "**<#1585693374860492933>** Read this first"
+       "content": "## <#1585693374860492933> \u2028Read this first"
       },
       {
        "type": 14,
-       "divider": true,
+       "divider": false,
        "spacing": 1
       },
       {
        "type": 10,
-       "content": "**<#1585693384993939556>** Find people to play with"
+       "content": "## <#1585693384993939556> \u2028Find people to play with"
       },
       {
        "type": 14,
-       "divider": true,
+       "divider": false,
        "spacing": 1
       },
       {
        "type": 10,
-       "content": "**<#1585693380309033011>** What changed in the game"
+       "content": "## <#1585693380309033011> \u2028What changed in the game"
       },
       {
        "type": 14,
-       "divider": true,
+       "divider": false,
        "spacing": 1
       },
       {
        "type": 10,
-       "content": "**<#1585693433203396772>** Something broke? Tell us"
+       "content": "## <#1585693433203396772> \u2028Something broke? Tell us"
       }
      ]
     }
