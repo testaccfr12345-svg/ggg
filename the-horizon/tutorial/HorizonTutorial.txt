@@ -4,6 +4,7 @@ local TextService = game:GetService("TextService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
 
 local CONFIG = {
 	AutoStart = true,
@@ -30,6 +31,8 @@ local CONFIG = {
 	LineLength = 2.26,
 	LineLift = 0.12,
 	LineMax = 40,
+	LineOff = 10,
+	SwitchBy = 4,
 }
 
 local STEPS = {
@@ -130,7 +133,7 @@ local boardScale = make("UIScale", {}, boardBox)
 local boardText = label(boardBox, { Name = "MarkText", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 14), Size = UDim2.fromOffset(260, 30), TextSize = textSize(22) })
 local boardArrow = mark(boardBox, { Name = "MarkArrow", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 2, 1, 0), Size = UDim2.fromOffset(24, 36), ImageRectOffset = Vector2.new(384, 0), ImageRectSize = Vector2.new(96, 144) })
 
-local S = { index = 0, step = nil, serial = 0, gained = 0, counts = {}, dashes = {}, used = setmetatable({}, { __mode = "k" }) }
+local S = { index = 0, step = nil, serial = 0, gained = 0, counts = {}, dashes = {}, used = setmetatable({}, { __mode = "k" }), found = {}, known = {} }
 local api = {}
 
 local function screenScale()
@@ -312,12 +315,13 @@ local function rootPart()
 end
 
 local function clearLine()
-	for _, d in ipairs(S.dashes) do
+	for _, d in pairs(S.dashes) do
 		if d.on then
 			d.on = false
-			fade(d.paint, "Transparency", 1, 0.4)
+			fade(d.paint, "Transparency", 1, 0.25)
 		end
 	end
+	S.goal = nil
 	S.path = nil
 end
 
@@ -332,123 +336,97 @@ local function dashAt(i)
 	return d
 end
 
-local function newShape()
-	S.side = -(S.side or (math.random() < 0.5 and 1 or -1))
-	S.lines = (S.lines or math.random(0, 2)) + 1
-	local bend, wave = 0.5 + math.random() * 0.5, (math.random() - 0.5) * 0.5
-	if S.lines % 3 == 0 then
-		bend = math.random() * 0.15
-	elseif S.lines % 3 == 2 then
-		bend, wave = 0.25, 0.9
-	end
-	S.shape = { bend = S.side * bend, wave = S.side * wave }
-end
-
-local function sideOf(path, along)
-	local t = math.clamp(along / path.length, 0, 1)
-	return path.reach * (path.shape.bend * math.sin(t * math.pi) + path.shape.wave * 0.5 * math.sin(t * math.pi * 2))
-end
-
-local function drawLine(from, to)
-	local flat = Vector3.new(to.X - from.X, 0, to.Z - from.Z)
-	local length = flat.Magnitude
-	S.path = { from = from, to = to, count = 0 }
-	if length < CONFIG.LineStart + CONFIG.LineEnd + CONFIG.LineLength then
-		return
-	end
-	local dir = flat.Unit
-	local right = Vector3.new(-dir.Z, 0, dir.X)
-	local path = S.path
-	path.length, path.reach, path.shape = length, math.min(length * 0.07, 3.5), S.shape
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
+local function lineRays()
 	local ignore = { folder }
 	for _, o in pairs({ a = player.Character, b = workspace.CurrentCamera, c = typeof(S.target) == "Instance" and S.target or nil }) do
 		table.insert(ignore, o)
 	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = ignore
-	local height = from.Y
-	local n = 0
-	local function spot(at)
-		return from + dir * at + right * sideOf(path, at)
-	end
-	for i = 1, CONFIG.LineMax do
-		local at = CONFIG.LineStart + (i - 1) * CONFIG.LineGap + CONFIG.LineLength / 2
-		if at > length - CONFIG.LineEnd then
-			break
-		end
-		local p = spot(at)
-		local hit = workspace:Raycast(Vector3.new(p.X, height + 7, p.Z), Vector3.new(0, -40, 0), params)
-		if hit then
-			height = hit.Position.Y
-			local normal = hit.Normal.Y > 0.35 and hit.Normal or Vector3.new(0, 1, 0)
-			local ahead = spot(at + 0.5) - p
-			ahead = (ahead - normal * ahead:Dot(normal)).Unit
-			n = n + 1
-			local d = dashAt(n)
-			d.part.CFrame = CFrame.fromMatrix(hit.Position + normal * CONFIG.LineLift, ahead:Cross(normal), normal, -ahead)
-			d.near = hit.Position - ahead * (CONFIG.LineLength / 2)
-			d.at = at
-			d.on = false
-			d.paint.Transparency = 1
-		end
-	end
-	path.count, path.dir, path.right = n, dir, right
+	S.rays = params
 end
 
-local function behindHud(point)
-	local at = workspace.CurrentCamera:WorldToViewportPoint(point)
-	if at.Z <= 0 then
-		return false
+local function placeDash(d, x, z, height, toward)
+	local hit = workspace:Raycast(Vector3.new(x, height + 7, z), Vector3.new(0, -40, 0), S.rays)
+	d.spot = hit and hit.Position
+	if not hit then
+		return
 	end
+	local normal = hit.Normal.Y > 0.35 and hit.Normal or Vector3.new(0, 1, 0)
+	local ahead = (toward - normal * toward:Dot(normal)).Unit
+	d.near = d.spot - ahead * (CONFIG.LineLength / 2)
+	d.part.CFrame = CFrame.fromMatrix(d.spot + normal * CONFIG.LineLift, ahead:Cross(normal), normal, -ahead)
+end
+
+local function hudCover()
 	local inventory = playerGui:FindFirstChild("HorizonInventoryUI")
 	local cover = S.uncleOn and uncle or inventory and inventory:FindFirstChild("HotbarGroup", true)
 	if not cover then
-		return false
+		return nil
 	end
 	local corner = cover.AbsolutePosition - gui.AbsolutePosition
 	local gap = 6 * screenScale()
-	return at.Y > corner.Y - gap and at.X > corner.X - gap and at.X < corner.X + cover.AbsoluteSize.X + gap
+	return { left = corner.X - gap, right = corner.X + cover.AbsoluteSize.X + gap, top = corner.Y - gap }
 end
 
-local function updateLine(root, goal)
+local function isCovered(cover, point)
+	if not cover then
+		return false
+	end
+	local at = workspace.CurrentCamera:WorldToViewportPoint(point)
+	return at.Z > 0 and at.Y > cover.top and at.X > cover.left and at.X < cover.right
+end
+
+local function updateLine()
+	local root = S.goal and rootPart()
+	if not root or os.clock() < (S.lineNext or 0) then
+		return
+	end
+	S.lineNext = os.clock() + 0.05
+	local from, goal = root.Position, S.goal
 	local path = S.path
-	local now = root.Position
+	local v = Vector3.new(from.X - goal.X, 0, from.Z - goal.Z)
 	if path then
-		local moved = (path.to - goal).Magnitude > 3
-		local off = false
-		if path.dir then
-			local v = now - path.from
-			local along = v.X * path.dir.X + v.Z * path.dir.Z
-			local side = v.X * path.right.X + v.Z * path.right.Z - sideOf(path, along)
-			off = math.abs(side) > 9 or along < -8 or along > CONFIG.LineMax * CONFIG.LineGap - 12 and along < path.length - 20
-			path.along = along
-		else
-			off = (path.from - now).Magnitude > 8
-		end
-		if (moved or off) and os.clock() - (S.lineAt or 0) > 1 then
+		local side = math.abs(v.X * path.dir.Z - v.Z * path.dir.X)
+		local off = side > CONFIG.LineOff or v:Dot(path.dir) < 0 and v.Magnitude > CONFIG.LineOff
+		if (off or (path.goal - goal).Magnitude > 3) and os.clock() - path.began > 1.2 then
 			clearLine()
-			S.lineAt = os.clock()
-			S.lineWait = os.clock() + 0.45
+			S.lineWait = os.clock() + 0.3
 			return
 		end
-	end
-	if not S.path then
-		if os.clock() < (S.lineWait or 0) then
+	else
+		if v.Magnitude < 0.5 then
 			return
 		end
-		S.lineAt = os.clock()
-		drawLine(now - Vector3.new(0, 3, 0), goal)
-		path = S.path
-		path.along = 0
+		S.lineSerial = (S.lineSerial or 0) + 1
+		path = { goal = goal, dir = v.Unit, began = os.clock(), serial = S.lineSerial }
+		S.path = path
 	end
-	for i = 1, path.count do
-		local d = S.dashes[i]
-		local ahead = d.at - (path.along or 0)
-		local want = ahead > 2 and ahead < 60 and not behindHud(d.near)
+	local along = v:Dot(path.dir)
+	local last = math.floor((along - CONFIG.LineStart - CONFIG.LineEnd - CONFIG.LineLength) / CONFIG.LineGap)
+	local first = math.max(last - CONFIG.LineMax + 1, 0)
+	for _, d in pairs(S.dashes) do
+		if d.on and (d.number > last or d.number < first) then
+			d.on = false
+			fade(d.paint, "Transparency", 1, 0.25)
+		end
+	end
+	local cover = hudCover()
+	local height = from.Y - 3
+	for number = last, first, -1 do
+		local d = dashAt(number % CONFIG.LineMax + 1)
+		if d.number ~= number or d.serial ~= path.serial then
+			d.number, d.serial, d.on = number, path.serial, false
+			d.paint.Transparency = 1
+			local at = CONFIG.LineEnd + number * CONFIG.LineGap + CONFIG.LineLength / 2
+			placeDash(d, path.goal.X + path.dir.X * at, path.goal.Z + path.dir.Z * at, height, -path.dir)
+		end
+		height = d.spot and d.spot.Y or height
+		local want = d.spot ~= nil and not isCovered(cover, d.near)
 		if d.on ~= want then
 			d.on = want
-			fade(d.paint, "Transparency", want and 0.05 or 1, 0.3)
+			fade(d.paint, "Transparency", want and 0.05 or 1, 0.25)
 		end
 	end
 end
@@ -475,33 +453,40 @@ local function matches(name, step)
 	return false
 end
 
-local function scan(step)
-	if S.scanning then
+local function addFound(o, step)
+	if S.known[o] or not (o:IsA("Model") or o:IsA("BasePart")) then
 		return
 	end
+	local fits = gives(o, step)
+	if not fits and not o:IsA("Part") and matches(o.Name, step) then
+		local parent = o.Parent
+		local inside = parent and parent ~= workspace and parent:IsA("Model")
+		fits = parent and not (inside and (o:IsA("BasePart") or matches(parent.Name, step))) and not Players:GetPlayerFromCharacter(o)
+	end
+	if fits then
+		S.known[o] = true
+		table.insert(S.found, o)
+	end
+end
+
+local function scan(step)
+	S.scanId = (S.scanId or 0) + 1
+	local id = S.scanId
 	S.scanning = true
+	S.found = {}
+	S.known = setmetatable({}, { __mode = "k" })
 	task.spawn(function()
-		local found = {}
 		for i, o in ipairs(workspace:GetDescendants()) do
 			if i % 4000 == 0 then
 				task.wait()
-			end
-			local solid = o:IsA("Model") or o:IsA("BasePart")
-			if solid and gives(o, step) then
-				table.insert(found, o)
-			elseif solid and not o:IsA("Part") and matches(o.Name, step) then
-				local parent = o.Parent
-				local inside = parent and parent ~= workspace and parent:IsA("Model")
-				if parent and not (inside and (o:IsA("BasePart") or matches(parent.Name, step))) and not Players:GetPlayerFromCharacter(o) then
-					table.insert(found, o)
+				if S.scanId ~= id then
+					return
 				end
 			end
+			addFound(o, step)
 		end
 		S.scanning = false
 		S.scannedAt = os.clock()
-		if S.step == step then
-			S.found = found
-		end
 	end)
 end
 
@@ -523,18 +508,27 @@ local function alive(o)
 	return typeof(o) == "Vector3" or (o and o:IsDescendantOf(workspace))
 end
 
+local function farFrom(root, o)
+	local p = typeof(o) == "Vector3" and o or o:IsA("Model") and o:GetPivot().Position or o.Position
+	local v = p - root.Position
+	return Vector3.new(v.X, 0, v.Z).Magnitude + math.max(math.abs(v.Y) - 40, 0)
+end
+
 local function pickTarget(root)
 	local best, bestAt = nil, CONFIG.Range
-	for _, o in ipairs(S.found or {}) do
-		if alive(o) and not S.used[o] then
-			local p = o:IsA("Model") and o:GetPivot().Position or o.Position
-			local far = (p - root.Position).Magnitude
+	for i = #S.found, 1, -1 do
+		local o = S.found[i]
+		if not alive(o) then
+			S.known[o] = nil
+			table.remove(S.found, i)
+		elseif not S.used[o] then
+			local far = farFrom(root, o)
 			if far < bestAt then
 				best, bestAt = o, far
 			end
 		end
 	end
-	return best
+	return best, bestAt
 end
 
 local function useNear()
@@ -543,7 +537,7 @@ local function useNear()
 		S.used[S.target] = true
 	end
 	local near = root and pickTarget(root)
-	if near and (near:GetPivot().Position - root.Position).Magnitude < 12 then
+	if near and farFrom(root, near) < 12 then
 		S.used[near] = true
 	end
 end
@@ -551,10 +545,8 @@ end
 local function setTarget(o)
 	if S.target ~= o then
 		S.target = o
-		if o then
-			newShape()
-		end
 		clearLine()
+		showBoard(false)
 		S.lineWait = os.clock() + 0.3
 	end
 end
@@ -598,7 +590,10 @@ local function nextStep()
 	S.step = step
 	S.serial = S.serial + 1
 	S.gained = 0
-	S.found = nil
+	S.found = {}
+	S.known = {}
+	S.scanId = (S.scanId or 0) + 1
+	S.scanning = false
 	S.used = setmetatable({}, { __mode = "k" })
 	S.fixed = false
 	S.began = os.clock()
@@ -747,25 +742,26 @@ local function worldTick(step)
 	if S.target and not alive(S.target) then
 		setTarget(nil)
 	end
+	if not S.fixed and not S.scanning then
+		local near, nearAt = pickTarget(root)
+		local far = S.target and farFrom(root, S.target)
+		if near and near ~= S.target and (not far or nearAt < far - math.max(CONFIG.SwitchBy, far * 0.15)) then
+			setTarget(near)
+		end
+	end
 	if not S.target then
-		setTarget(pickTarget(root))
-		if not S.target then
+		if not S.scanning then
 			S.used = setmetatable({}, { __mode = "k" })
-			showBoard(false)
 			if os.clock() - S.began > CONFIG.LostTime then
 				nextStep()
 			elseif os.clock() - (S.scannedAt or 0) > 5 then
 				scan(step)
 			end
-			return
 		end
+		return
 	end
-	local far = (placeOf(S.target) - root.Position).Magnitude
-	if not S.fixed and far > 20 then
-		local other = pickTarget(root)
-		if other and other ~= S.target and (other:GetPivot().Position - root.Position).Magnitude < far * 0.5 then
-			setTarget(other)
-		end
+	if os.clock() < (S.lineWait or 0) then
+		return
 	end
 	local base, height = placeOf(S.target)
 	if not base then
@@ -774,7 +770,8 @@ local function worldTick(step)
 	end
 	anchor.CFrame = CFrame.new(base + Vector3.new(0, math.min(height, 7) + 0.4, 0))
 	showBoard(true)
-	updateLine(root, base)
+	lineRays()
+	S.goal = base
 end
 
 local function start()
@@ -851,6 +848,15 @@ gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 	placePointer()
 end)
 placeUncle()
+
+workspace.DescendantAdded:Connect(function(o)
+	local step = S.running and S.step
+	if step and step.Mark and S.known then
+		addFound(o, step)
+	end
+end)
+
+RunService.Heartbeat:Connect(updateLine)
 
 task.spawn(function()
 	while gui.Parent do

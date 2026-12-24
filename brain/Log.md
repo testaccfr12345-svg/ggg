@@ -784,3 +784,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: sent him the THE HORIZON spear icon again (logo_cave.png).
 - 2026-12-24 The Horizon: tutorial pictures were pixelated -> made sharp at the right size, nothing else changed. Waiting: OK to upload the 3 pictures.
 - 2026-12-24 The Horizon: tutorial paint line now has a different shape every time (left, right, wave, almost straight). Not in Rustudio yet (phone not answering). Still waiting: OK to upload the 3 pictures.
+- 2026-12-24 The Horizon: sent Admin + Creative + Troll zip. Tutorial line: always straight, never moves on the ground, dashes go one by one, always to the closest one.
