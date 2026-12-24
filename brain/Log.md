@@ -777,3 +777,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: tutorial designs v1 sent (Uncle Stone, show the button, footprints, cave wall).
 - 2026-12-24 The Horizon: tutorial picture sent again as a tall phone version.
 - 2026-12-24 The Horizon: tutorial: Uncle Stone better size/spot, no footprints, plant arrow stays.
+- 2026-12-24 The Horizon: tutorial v2 sent (Uncle Stone A/B/C, way 1/2/3).

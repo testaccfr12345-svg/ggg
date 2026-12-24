@@ -1,9 +1,9 @@
 # tutorial pictures from the logo scene: tut.py wall = cave wall with the painted steps, tut.py man = Uncle Stone, head only, clear background. <wall|man> <px> <samples> <out.png> [threads]
-import sys; MODE=sys.argv.pop(1); PXX,SPP,OUT=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3]; TH=int(sys.argv[4]) if len(sys.argv)>4 else 4
+import sys; MODE=sys.argv.pop(1); BUST=MODE=='bust'; MODE='man' if BUST else MODE; DZ=.62 if BUST else 0.; PXX,SPP,OUT=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3]; TH=int(sys.argv[4]) if len(sys.argv)>4 else 4
 sys.path.insert(0,'/home/user/ggg/the-horizon/design/discord/logo'); from rock import *
 from PIL import Image,ImageDraw,ImageFilter
 from scipy.ndimage import gaussian_filter as gf, map_coordinates as mc
-FW=2.72 if MODE=='man' else 6.34; BASE=.80; N=2048; ROLL=.14; rs=np.random.default_rng(4)
+FW=4.5 if BUST else 2.72 if MODE=='man' else 6.34; BASE=.80; N=2048; ROLL=.14; rs=np.random.default_rng(4)
 ux=lambda x:(x/FW+.5)*N; uy=lambda y:(BASE-y/FW)*N; Q=2
 def draw(items):
     a=Image.new('L',(N*Q,N*Q),0); d=ImageDraw.Draw(a)
@@ -35,14 +35,14 @@ if MODE=='man':
     for k_ in('body','arm','head','stick','fur'):
         for o_ in C[k_]:
             if not o_.users_collection: s.collection.objects.link(o_)
-            o_.matrix_world=Matrix.Translation((0,-.2,-hz+.03))@o_.matrix_world
+            o_.matrix_world=Matrix.Translation((0,-.2,-hz+.03+DZ))@o_.matrix_world
             for m_ in o_.data.materials:
                 if m_ and m_.use_nodes and 'Principled BSDF' in m_.node_tree.nodes: m_.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value=.35 if k_=='head' and 'hair' in m_.name else .08
-    bpy.data.objects['wall'].hide_render=True; s.render.film_transparent=True; [setattr(o_,'hide_render',True) for k_ in('body','arm','fur') for o_ in C[k_]]; LX=(-3.4,-5.0,.7); KE=560; light('AREA',(2.3,1.0,2.2),(0,0,.3),130,(1,.50,.22),.8)
+    bpy.data.objects['wall'].hide_render=True; s.render.film_transparent=True; [setattr(o_,'hide_render',True) for k_ in(() if BUST else ('body','arm','fur')) for o_ in C[k_]]; LX=(-3.4,-5.0,.7+DZ); KE=560; light('AREA',(2.3,1.0,2.2),(0,0,.3),130,(1,.50,.22),.8)
 if MODE=='man':
-    bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get(); ok,hit,*_=s.ray_cast(dg,Vector((.235,-9,-.17)),Vector((0,1,0))); print('mouth',ok,hit,flush=True)      # beard hair behind the gap at the mouth, no skin shows
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=1,location=(.235,hit.y+.10,-.18)); q_=bpy.context.object; q_.scale=(.12,.05,.09); q_.data.materials.append(cast_.hairmat('gap',(.075,.045,.028)))
-    l_=light('SPOT',(-3.2,-5.0,2.3),(.02,-.4,.02),1350,(1,.64,.38),.22); l_.data.spot_size=math.radians(34); l_.data.spot_blend=1.; KE=230; light('AREA',(-2.6,1.1,1.6),(0,0,.1),150,(1,.55,.26),.7)
+    bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get(); ok,hit,*_=s.ray_cast(dg,Vector((.235,-9,-.17+DZ)),Vector((0,1,0))); print('mouth',ok,hit,flush=True)      # beard hair behind the gap at the mouth, no skin shows
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=1,location=(.235,hit.y+.10,-.18+DZ)); q_=bpy.context.object; q_.scale=(.12,.05,.09); q_.data.materials.append(cast_.hairmat('gap',(.075,.045,.028)))
+    l_=light('SPOT',(-3.2,-5.0,2.3),(.02,-.4,.02+DZ),1350,(1,.64,.38),.22); l_.data.spot_size=math.radians(34); l_.data.spot_blend=1.; KE=230; light('AREA',(-2.6,1.1,1.6),(0,0,.1),150,(1,.55,.26),.7)
 light('AREA',LX,(.1,0,.1),KE,(1,.62,.36),.34); light('AREA',(3.8,-7,1.5),(0,0,0),40,(1,.70,.50),3.); world((.10,.07,.06),.10)
 camera((0,-26,0),(0,0,0),36*26/FW)
 import inspect; src=inspect.getsource(render); src=src.replace('s.render.resolution_x=s.render.resolution_y=px',"s.render.resolution_x=px; s.render.resolution_y=round(px*414/896) if W_ else px; s.render.image_settings.color_mode='RGB' if W_ else 'RGBA'"); exec(src); render(PXX,SPP,OUT,TH)
