@@ -754,3 +754,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: Discord welcome back to name + description below.
 - 2026-12-24 The Horizon: Discord welcome + rules = big title, small text below.
 - 2026-12-24 The Horizon: new Discord logo options A/B/C shown, waiting for pick.
+- 2026-12-24 The Horizon: Discord logo: old art + dark close-ups rejected; nature world with the elder and spear made in Blender, waiting for his OK.
