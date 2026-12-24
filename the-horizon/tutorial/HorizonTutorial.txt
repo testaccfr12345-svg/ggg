@@ -1,0 +1,799 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local TextService = game:GetService("TextService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GuiService = game:GetService("GuiService")
+local UserInputService = game:GetService("UserInputService")
+
+local CONFIG = {
+	AutoStart = true,
+	StartDelay = 4,
+	HeadImage = "",
+	MarksImage = "",
+	LineImage = "",
+	Cream = Color3.fromRGB(237, 232, 220),
+	Yellow = Color3.fromRGB(233, 185, 73),
+	Dim = Color3.fromRGB(6, 9, 8),
+	DimTransparency = 0.34,
+	Font = Enum.Font.PatrickHand,
+	FontScale = 1.354,
+	SayTime = 8,
+	RemindTime = 25,
+	LostTime = 60,
+	PointDelay = 3.5,
+	Range = 400,
+	LineStart = 5,
+	LineTalkStart = 10.5,
+	LineEnd = 3,
+	LineGap = 3.1,
+	LineWidth = 0.35,
+	LineLength = 2.26,
+	LineLift = 0.12,
+	LineMax = 40,
+}
+
+local STEPS = {
+	{ Say = "Pull plants. Make rope.", Mark = "Pull this plant", Find = { "bush", "fern", "plant" }, Skip = { "berry", "crop", "carrot", "potato", "wheat" }, Item = "fiber", Need = 3, NextEach = true },
+	{ Say = "Now make axe. Axe good.", Craft = "stone_axe", CraftText = "Pick the Stone Axe", GiveUp = 90 },
+	{ Say = "Hit tree. Get wood.", Mark = "Chop this tree", Find = { "tree", "palm", "jungle giant", "junglegiant" }, Skip = { "treehouse" }, Item = "planks", Need = 5 },
+	{ Say = "Hungry? Eat berries.", Mark = "Pick these berries", Find = { "berry bush" }, Item = "berries", Need = 1, NextEach = true },
+	{ Say = "You ready. Uncle proud.", Time = 6 },
+}
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+local oldGui = playerGui:FindFirstChild("HorizonTutorial")
+if oldGui then
+	oldGui:Destroy()
+end
+local oldFolder = workspace:FindFirstChild("HorizonTutorialLine")
+if oldFolder then
+	oldFolder:Destroy()
+end
+
+local function make(class, props, parent)
+	local o = Instance.new(class)
+	for k, v in pairs(props) do
+		o[k] = v
+	end
+	o.Parent = parent
+	return o
+end
+
+local gui = make("ScreenGui", { Name = "HorizonTutorial", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 40, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, nil)
+pcall(function()
+	gui.ScreenInsets = Enum.ScreenInsets.None
+	gui.ClipToDeviceSafeArea = false
+end)
+gui.Parent = playerGui
+local folder = make("Folder", { Name = "HorizonTutorialLine" }, workspace)
+
+local function fade(obj, prop, value, time)
+	TweenService:Create(obj, TweenInfo.new(time or 0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { [prop] = value }):Play()
+end
+
+local function shadow(label, strength)
+	pcall(function()
+		local s = Instance.new("UIShadow")
+		s.ApplyShadowMode = Enum.ApplyShadowMode.Text
+		s.Color = Color3.new(0, 0, 0)
+		s.Offset = UDim2.fromOffset(0, 1)
+		s.BlurRadius = UDim.new(0, 3)
+		s.Transparency = strength
+		s.Parent = label
+	end)
+end
+
+local function label(parent, props)
+	local t = make("TextLabel", { BackgroundTransparency = 1, Font = CONFIG.Font, TextColor3 = CONFIG.Cream, TextTransparency = 1, Text = "" }, parent)
+	for k, v in pairs(props) do
+		t[k] = v
+	end
+	shadow(t, 0.4)
+	return t
+end
+
+local function textSize(px)
+	return px * CONFIG.FontScale
+end
+
+local function mark(parent, props)
+	local i = make("ImageLabel", { BackgroundTransparency = 1, Image = CONFIG.MarksImage, ImageColor3 = CONFIG.Yellow, ImageTransparency = 1 }, parent)
+	for k, v in pairs(props) do
+		i[k] = v
+	end
+	return i
+end
+
+local uncle = make("Frame", { Name = "UncleStone", AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(300, 74), BackgroundTransparency = 1 }, gui)
+local uncleScale = make("UIScale", {}, uncle)
+local head = make("ImageLabel", { Name = "Head", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(38, 37), Size = UDim2.fromOffset(72, 72), BackgroundTransparency = 1, Image = CONFIG.HeadImage, ImageTransparency = 1, ScaleType = Enum.ScaleType.Fit }, uncle)
+local uncleName = label(uncle, { Name = "UncleName", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(85, 21), Size = UDim2.fromOffset(215, 20), TextSize = textSize(14), TextColor3 = CONFIG.Yellow, TextXAlignment = Enum.TextXAlignment.Left, Text = "Uncle Stone" })
+local uncleLine = label(uncle, { Name = "Line", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(85, 43), Size = UDim2.fromOffset(215, 30), TextSize = textSize(22), TextXAlignment = Enum.TextXAlignment.Left })
+
+local pointer = make("Frame", { Name = "Pointer", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false }, gui)
+local dims = {}
+for i = 1, 4 do
+	dims[i] = make("Frame", { Name = "Dim" .. i, BorderSizePixel = 0, BackgroundColor3 = CONFIG.Dim, BackgroundTransparency = 1 }, pointer)
+end
+local ring = mark(pointer, { Name = "Ring", AnchorPoint = Vector2.new(0.5, 0.5), ImageRectSize = Vector2.new(256, 256), ZIndex = 2 })
+local arrow = mark(pointer, { Name = "Arrow", AnchorPoint = Vector2.new(0.5, 0.5), ImageRectOffset = Vector2.new(256, 0), ImageRectSize = Vector2.new(128, 256), ZIndex = 2 })
+local pointText = label(pointer, { Name = "PointText", AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 2 })
+
+local anchor = make("Part", { Name = "Target", Size = Vector3.new(0.2, 0.2, 0.2), Transparency = 1, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false }, folder)
+local board = make("BillboardGui", { Name = "Marker", AlwaysOnTop = true, LightInfluence = 0, SizeOffset = Vector2.new(0, 0.5), Size = UDim2.fromOffset(260, 66), Adornee = anchor, Enabled = false, ResetOnSpawn = false }, playerGui)
+local boardBox = make("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.fromOffset(260, 66), BackgroundTransparency = 1 }, board)
+local boardScale = make("UIScale", {}, boardBox)
+local boardText = label(boardBox, { Name = "MarkText", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 14), Size = UDim2.fromOffset(260, 30), TextSize = textSize(22) })
+local boardArrow = mark(boardBox, { Name = "MarkArrow", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 2, 1, 0), Size = UDim2.fromOffset(24, 36), ImageRectOffset = Vector2.new(384, 0), ImageRectSize = Vector2.new(128, 192) })
+
+local S = { index = 0, step = nil, serial = 0, gained = 0, counts = {}, dashes = {}, used = setmetatable({}, { __mode = "k" }) }
+local api = {}
+
+local function screenScale()
+	local size = gui.AbsoluteSize
+	return math.max(math.min(size.X / 896, size.Y / 414), 0.5)
+end
+
+local function placeUncle()
+	local k = screenScale()
+	uncleScale.Scale = k
+	local bottom = gui.AbsoluteSize.Y - 78 * k
+	local inventory = playerGui:FindFirstChild("HorizonInventoryUI")
+	local hotbar = inventory and inventory:FindFirstChild("HotbarGroup", true)
+	if hotbar and hotbar.AbsoluteSize.Y > 0 then
+		bottom = hotbar.AbsolutePosition.Y - gui.AbsolutePosition.Y - 20 * k
+	end
+	uncle.Position = UDim2.new(0.5, 0, 0, math.floor(bottom + 0.5))
+	boardScale.Scale = k
+	board.Size = UDim2.fromOffset(260 * k, 66 * k)
+end
+
+local function showUncle(on, time)
+	if S.uncleOn == on then
+		return
+	end
+	S.uncleOn = on
+	local goal = on and 0 or 1
+	fade(head, "ImageTransparency", goal, time)
+	fade(uncleName, "TextTransparency", goal, time)
+	fade(uncleLine, "TextTransparency", goal, time)
+end
+
+local function say(text)
+	S.sayToken = (S.sayToken or 0) + 1
+	local token = S.sayToken
+	local wait = S.uncleOn and 0.3 or 0
+	showUncle(false, 0.25)
+	task.delay(wait, function()
+		if S.sayToken ~= token then
+			return
+		end
+		uncleLine.Text = text
+		placeUncle()
+		showUncle(true, 0.4)
+	end)
+end
+
+local function hush()
+	S.sayToken = (S.sayToken or 0) + 1
+	showUncle(false, 0.35)
+end
+
+local function showBoard(on)
+	if S.boardOn == on then
+		return
+	end
+	S.boardOn = on
+	if on then
+		board.Enabled = true
+	end
+	fade(boardText, "TextTransparency", on and 0 or 1, 0.35)
+	fade(boardArrow, "ImageTransparency", on and 0 or 1, 0.35)
+	task.delay(0.4, function()
+		if not S.boardOn then
+			board.Enabled = false
+		end
+	end)
+end
+
+local function isShown(obj)
+	if not obj or not obj.Parent or obj.AbsoluteSize.X < 1 then
+		return false
+	end
+	local o = obj
+	while o and o ~= playerGui do
+		if o:IsA("GuiObject") and not o.Visible then
+			return false
+		end
+		if o:IsA("ScreenGui") then
+			return o.Enabled
+		end
+		o = o.Parent
+	end
+	return false
+end
+
+local function placePointer()
+	local obj = S.pointAt
+	if not obj then
+		return
+	end
+	local k = screenScale()
+	local full = gui.AbsoluteSize
+	local at = obj.AbsolutePosition - gui.AbsolutePosition
+	local w, h = obj.AbsoluteSize.X, obj.AbsoluteSize.Y
+	local x0, y0 = math.floor(at.X), math.floor(at.Y)
+	local x1, y1 = math.ceil(at.X + w), math.ceil(at.Y + h)
+	dims[1].Position, dims[1].Size = UDim2.fromOffset(0, 0), UDim2.fromOffset(full.X, math.max(y0, 0))
+	dims[2].Position, dims[2].Size = UDim2.fromOffset(0, y1), UDim2.fromOffset(full.X, math.max(full.Y - y1, 0))
+	dims[3].Position, dims[3].Size = UDim2.fromOffset(0, y0), UDim2.fromOffset(math.max(x0, 0), y1 - y0)
+	dims[4].Position, dims[4].Size = UDim2.fromOffset(x1, y0), UDim2.fromOffset(math.max(full.X - x1, 0), y1 - y0)
+	local cx, cy = at.X + w / 2, at.Y + h / 2
+	local rw, rh = w + 26 * k, h + 26 * k
+	if w > h * 1.8 then
+		rw, rh = w * 1.12 + 18 * k, h * 1.5 + 10 * k
+	end
+	ring.Position, ring.Size = UDim2.fromOffset(cx, cy), UDim2.fromOffset(rw, rh)
+	local up = cy > full.Y * 0.5
+	local side = up and -1 or 1
+	arrow.Size = UDim2.fromOffset(40 * k, 80 * k)
+	arrow.Rotation = up and 0 or 180
+	arrow.Position = UDim2.fromOffset(cx + (up and 13 or -13) * k, cy + side * (rh / 2 + 44 * k))
+	pointText.TextSize = textSize(27) * k
+	local width = TextService:GetTextSize(pointText.Text, pointText.TextSize, CONFIG.Font, Vector2.new(2000, 200)).X + 8
+	pointText.Size = UDim2.fromOffset(width, 40 * k)
+	local tx = math.clamp(cx - (up and 50 or -50) * k, width / 2 + 60 * k, math.max(full.X - width / 2 - 60 * k, width / 2 + 60 * k))
+	pointText.Position = UDim2.fromOffset(tx, cy + side * (rh / 2 + 100 * k))
+end
+
+local function point(obj, text)
+	if not obj then
+		if S.pointAt then
+			S.pointAt = nil
+			for _, c in ipairs(S.pointConns or {}) do
+				c:Disconnect()
+			end
+			S.pointConns = nil
+			S.pointToken = (S.pointToken or 0) + 1
+			local token = S.pointToken
+			for _, d in ipairs(dims) do
+				fade(d, "BackgroundTransparency", 1, 0.25)
+			end
+			fade(ring, "ImageTransparency", 1, 0.25)
+			fade(arrow, "ImageTransparency", 1, 0.25)
+			fade(pointText, "TextTransparency", 1, 0.25)
+			task.delay(0.3, function()
+				if S.pointToken == token then
+					pointer.Visible = false
+				end
+			end)
+		end
+		return
+	end
+	if S.pointAt == obj and pointText.Text == text then
+		return
+	end
+	for _, c in ipairs(S.pointConns or {}) do
+		c:Disconnect()
+	end
+	S.pointAt = obj
+	S.pointToken = (S.pointToken or 0) + 1
+	pointText.Text = text
+	pointer.Visible = true
+	placePointer()
+	S.pointConns = {
+		obj:GetPropertyChangedSignal("AbsolutePosition"):Connect(placePointer),
+		obj:GetPropertyChangedSignal("AbsoluteSize"):Connect(placePointer),
+	}
+	for _, d in ipairs(dims) do
+		fade(d, "BackgroundTransparency", CONFIG.DimTransparency, 0.35)
+	end
+	ring.ImageTransparency, arrow.ImageTransparency, pointText.TextTransparency = 1, 1, 1
+	fade(ring, "ImageTransparency", 0, 0.45)
+	fade(arrow, "ImageTransparency", 0, 0.45)
+	fade(pointText, "TextTransparency", 0, 0.45)
+end
+
+local function rootPart()
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if humanoid and humanoid.Health > 0 then
+		return character:FindFirstChild("HumanoidRootPart")
+	end
+	return nil
+end
+
+local function clearLine()
+	for _, d in ipairs(S.dashes) do
+		if d.on then
+			d.on = false
+			fade(d.paint, "Transparency", 1, 0.4)
+		end
+	end
+	S.path = nil
+end
+
+local function dashAt(i)
+	local d = S.dashes[i]
+	if not d then
+		local part = make("Part", { Name = "Paint", Size = Vector3.new(CONFIG.LineWidth, 0.05, CONFIG.LineLength), Transparency = 1, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false }, folder)
+		local paint = make("Decal", { Face = Enum.NormalId.Top, Texture = CONFIG.LineImage, Color3 = CONFIG.Yellow, Transparency = 1 }, part)
+		d = { part = part, paint = paint, on = false }
+		S.dashes[i] = d
+	end
+	return d
+end
+
+local function drawLine(from, to)
+	local flat = Vector3.new(to.X - from.X, 0, to.Z - from.Z)
+	local length = flat.Magnitude
+	S.path = { from = from, to = to, count = 0 }
+	if length < CONFIG.LineStart + CONFIG.LineEnd + CONFIG.LineLength then
+		return
+	end
+	local dir = flat.Unit
+	local right = Vector3.new(-dir.Z, 0, dir.X)
+	local bend = math.min(length * 0.06, 3)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local ignore = { folder }
+	for _, o in pairs({ a = player.Character, b = workspace.CurrentCamera, c = typeof(S.target) == "Instance" and S.target or nil }) do
+		table.insert(ignore, o)
+	end
+	params.FilterDescendantsInstances = ignore
+	local height = from.Y
+	local n = 0
+	local function spot(at)
+		return from + dir * at + right * (math.sin(at / length * math.pi) * bend)
+	end
+	for i = 1, CONFIG.LineMax do
+		local at = CONFIG.LineStart + (i - 1) * CONFIG.LineGap + CONFIG.LineLength / 2
+		if at > length - CONFIG.LineEnd then
+			break
+		end
+		local p = spot(at)
+		local hit = workspace:Raycast(Vector3.new(p.X, height + 7, p.Z), Vector3.new(0, -40, 0), params)
+		if hit then
+			height = hit.Position.Y
+			local normal = hit.Normal.Y > 0.35 and hit.Normal or Vector3.new(0, 1, 0)
+			local ahead = spot(at + 0.5) - p
+			ahead = (ahead - normal * ahead:Dot(normal)).Unit
+			n = n + 1
+			local d = dashAt(n)
+			d.part.CFrame = CFrame.fromMatrix(hit.Position + normal * CONFIG.LineLift, ahead:Cross(normal), normal, -ahead)
+			d.pos = hit.Position
+			d.at = at
+			d.on = false
+			d.paint.Transparency = 1
+		end
+	end
+	S.path.count = n
+	S.path.dir = dir
+	S.path.length = length
+	S.path.bend = bend
+	S.path.right = right
+end
+
+local function updateLine(root, goal)
+	local path = S.path
+	local now = root.Position
+	if path then
+		local moved = (path.to - goal).Magnitude > 3
+		local off = false
+		if path.dir then
+			local v = now - path.from
+			local along = v.X * path.dir.X + v.Z * path.dir.Z
+			local want = path.right * (math.sin(math.clamp(along / path.length, 0, 1) * math.pi) * path.bend)
+			local side = v.X * path.right.X + v.Z * path.right.Z - (want.X * path.right.X + want.Z * path.right.Z)
+			off = math.abs(side) > 9 or along < -8 or along > CONFIG.LineMax * CONFIG.LineGap - 12 and along < path.length - 20
+			path.along = along
+		else
+			off = (path.from - now).Magnitude > 8
+		end
+		if (moved or off) and os.clock() - (S.lineAt or 0) > 1 then
+			clearLine()
+			S.lineAt = os.clock()
+			S.lineWait = os.clock() + 0.45
+			return
+		end
+	end
+	if not S.path then
+		if os.clock() < (S.lineWait or 0) then
+			return
+		end
+		S.lineAt = os.clock()
+		drawLine(now - Vector3.new(0, 3, 0), goal)
+		path = S.path
+		path.along = 0
+	end
+	for i = 1, path.count do
+		local d = S.dashes[i]
+		local ahead = d.at - (path.along or 0)
+		local want = ahead > (S.uncleOn and CONFIG.LineTalkStart or 2) and ahead < 60
+		if d.on ~= want then
+			d.on = want
+			fade(d.paint, "Transparency", want and 0.05 or 1, 0.5)
+		end
+	end
+end
+
+local function matches(name, step)
+	name = string.lower(name)
+	for _, word in ipairs(step.Skip or {}) do
+		if string.find(name, word, 1, true) then
+			return false
+		end
+	end
+	for _, word in ipairs(step.Find) do
+		if string.find(name, word, 1, true) then
+			return true
+		end
+	end
+	return false
+end
+
+local function scan(step)
+	if S.scanning then
+		return
+	end
+	S.scanning = true
+	task.spawn(function()
+		local found = {}
+		for i, o in ipairs(workspace:GetDescendants()) do
+			if i % 4000 == 0 then
+				task.wait()
+			end
+			if (o:IsA("Model") or o:IsA("MeshPart")) and matches(o.Name, step) then
+				local parent = o.Parent
+				local inside = parent and parent ~= workspace and parent:IsA("Model")
+				if parent and not (inside and (o:IsA("MeshPart") or matches(parent.Name, step))) and not Players:GetPlayerFromCharacter(o) then
+					table.insert(found, o)
+				end
+			end
+		end
+		S.scanning = false
+		S.scannedAt = os.clock()
+		if S.step == step then
+			S.found = found
+		end
+	end)
+end
+
+local function placeOf(o)
+	if typeof(o) == "Vector3" then
+		return o, 0
+	end
+	if o:IsA("Model") then
+		local frame, size = o:GetBoundingBox()
+		return frame.Position - Vector3.new(0, size.Y / 2, 0), size.Y
+	end
+	if o:IsA("BasePart") then
+		return o.Position - Vector3.new(0, o.Size.Y / 2, 0), o.Size.Y
+	end
+	return nil
+end
+
+local function alive(o)
+	return typeof(o) == "Vector3" or (o and o:IsDescendantOf(workspace))
+end
+
+local function pickTarget(root)
+	local best, bestAt = nil, CONFIG.Range
+	for _, o in ipairs(S.found or {}) do
+		if alive(o) and not S.used[o] then
+			local p = o:IsA("Model") and o:GetPivot().Position or o.Position
+			local far = (p - root.Position).Magnitude
+			if far < bestAt then
+				best, bestAt = o, far
+			end
+		end
+	end
+	return best
+end
+
+local function useNear()
+	local root = rootPart()
+	if S.target and typeof(S.target) ~= "Vector3" then
+		S.used[S.target] = true
+	end
+	local near = root and pickTarget(root)
+	if near and (near:GetPivot().Position - root.Position).Magnitude < 12 then
+		S.used[near] = true
+	end
+end
+
+local function setTarget(o)
+	if S.target ~= o then
+		S.target = o
+		clearLine()
+		S.lineWait = os.clock() + 0.3
+	end
+end
+
+local function menuOpen()
+	local inventory = playerGui:FindFirstChild("HorizonInventoryUI")
+	local unlock = inventory and inventory:FindFirstChild("MouseUnlock")
+	if unlock and unlock.Visible then
+		return true
+	end
+	return UserInputService.TouchEnabled and not GuiService.TouchControlsEnabled
+end
+
+local function inMenu(name, class)
+	local inventory = playerGui:FindFirstChild("HorizonInventoryUI")
+	if not inventory then
+		return nil
+	end
+	for _, o in ipairs(inventory:GetDescendants()) do
+		if o:IsA(class) and (o.Name == name or (class == "TextButton" and o.Text == name)) and isShown(o) then
+			return o
+		end
+	end
+	return nil
+end
+
+local function finish()
+	S.step = nil
+	S.running = false
+	hush()
+	showBoard(false)
+	clearLine()
+	point(nil)
+	player:SetAttribute("TutorialDone", true)
+	api.Finished:Fire()
+end
+
+local function nextStep()
+	S.index = S.index + 1
+	local step = STEPS[S.index]
+	S.step = step
+	S.serial = S.serial + 1
+	S.gained = 0
+	S.found = nil
+	S.used = setmetatable({}, { __mode = "k" })
+	S.fixed = false
+	S.began = os.clock()
+	S.picked = false
+	setTarget(nil)
+	showBoard(false)
+	point(nil)
+	if not step then
+		finish()
+		return
+	end
+	if step.Craft and (S.counts[step.Craft] or 0) > 0 then
+		nextStep()
+		return
+	end
+	say(step.Say)
+	S.saidAt = os.clock()
+	if step.Mark then
+		boardText.Text = step.Mark
+		scan(step)
+	end
+	api.StepChanged:Fire(S.index, step.Say)
+end
+
+local function gain(id, amount)
+	local step = S.step
+	if not S.running or not step or amount <= 0 then
+		return
+	end
+	if step.Craft and id == step.Craft then
+		S.closeFirst = true
+		nextStep()
+	elseif step.Item and id == step.Item then
+		S.gained = S.gained + amount
+		S.saidAt = os.clock()
+		if S.gained >= (step.Need or 1) then
+			nextStep()
+		elseif step.NextEach and S.target and typeof(S.target) ~= "Vector3" and not S.fixed then
+			useNear()
+			setTarget(nil)
+		end
+	end
+end
+
+local function craftTick(step)
+	if step.GiveUp and os.clock() - S.began > step.GiveUp then
+		S.closeFirst = menuOpen()
+		nextStep()
+		return
+	end
+	if os.clock() - S.began < CONFIG.PointDelay then
+		return
+	end
+	hush()
+	if not menuOpen() then
+		S.picked = false
+		local bag = inMenu("OpenInventory", "GuiButton")
+		point(bag, "Open your backpack")
+		return
+	end
+	local tile = inMenu(step.Craft, "GuiButton")
+	if tile and S.tile ~= tile then
+		S.tile = tile
+		tile.Activated:Connect(function()
+			S.picked = true
+		end)
+	end
+	local button = inMenu("Craft", "TextButton")
+	if S.picked and button then
+		point(button, "Tap Craft")
+	else
+		point(tile, step.CraftText or "Pick this")
+	end
+end
+
+local function worldTick(step)
+	local open = menuOpen()
+	if S.closeFirst then
+		if open then
+			hush()
+			point(inMenu("Close", "GuiButton"), "Close your backpack")
+			return
+		end
+		S.closeFirst = false
+		point(nil)
+		say(step.Say)
+		S.saidAt = os.clock()
+	end
+	local root = rootPart()
+	if open or not root then
+		hush()
+		showBoard(false)
+		clearLine()
+		return
+	end
+	local since = os.clock() - S.saidAt
+	if since > CONFIG.SayTime and since < CONFIG.SayTime + 1 then
+		hush()
+	elseif since > CONFIG.RemindTime then
+		S.saidAt = os.clock()
+		say(step.Say)
+	end
+	if not step.Mark then
+		return
+	end
+	if S.target and not alive(S.target) then
+		setTarget(nil)
+	end
+	if not S.target then
+		setTarget(pickTarget(root))
+		if not S.target then
+			S.used = setmetatable({}, { __mode = "k" })
+			showBoard(false)
+			if os.clock() - S.began > CONFIG.LostTime then
+				nextStep()
+			elseif os.clock() - (S.scannedAt or 0) > 5 then
+				scan(step)
+			end
+			return
+		end
+	end
+	local far = (placeOf(S.target) - root.Position).Magnitude
+	if not S.fixed and far > 20 then
+		local other = pickTarget(root)
+		if other and other ~= S.target and (other:GetPivot().Position - root.Position).Magnitude < far * 0.5 then
+			setTarget(other)
+		end
+	end
+	local base, height = placeOf(S.target)
+	if not base then
+		setTarget(nil)
+		return
+	end
+	anchor.CFrame = CFrame.new(base + Vector3.new(0, math.min(height, 7) + 0.4, 0))
+	showBoard(true)
+	updateLine(root, base)
+end
+
+local function start()
+	S.index = 0
+	S.running = true
+	S.closeFirst = false
+	nextStep()
+end
+
+for _, name in ipairs({ "StartTutorial", "StopTutorial", "NextStep", "SetTarget", "ItemGained", "StepChanged", "Finished" }) do
+	api[name] = make("BindableEvent", { Name = name }, gui)
+end
+api.StartTutorial.Event:Connect(start)
+api.StopTutorial.Event:Connect(function()
+	if S.running then
+		finish()
+	end
+end)
+api.NextStep.Event:Connect(function()
+	if S.running then
+		nextStep()
+	end
+end)
+api.SetTarget.Event:Connect(function(target)
+	S.fixed = target ~= nil
+	setTarget(target)
+end)
+api.ItemGained.Event:Connect(gain)
+
+task.spawn(function()
+	local inventory = ReplicatedStorage:FindFirstChild("Inventory") or ReplicatedStorage:WaitForChild("Inventory", 10)
+	local remote = inventory and inventory:WaitForChild("Remote", 10)
+	if not remote then
+		return
+	end
+	local known = false
+	remote.OnClientEvent:Connect(function(kind, info)
+		if type(info) ~= "table" then
+			return
+		end
+		local up = {}
+		if kind == "state" then
+			local counts = {}
+			for _, list in ipairs({ info.bp or {}, info.hb or {}, info.worn or {} }) do
+				for _, entry in pairs(list) do
+					if type(entry) == "table" and type(entry.id) == "string" then
+						counts[entry.id] = (counts[entry.id] or 0) + (tonumber(entry.n) or 1)
+					end
+				end
+			end
+			if known then
+				for id, n in pairs(counts) do
+					up[id] = n - (S.counts[id] or 0)
+				end
+			end
+			S.counts = counts
+			known = true
+		elseif type(info.feed) == "table" then
+			for id, change in pairs(info.feed) do
+				if type(id) == "string" and type(change) == "number" then
+					S.counts[id] = (S.counts[id] or 0) + change
+					up[id] = change
+				end
+			end
+		end
+		for id, amount in pairs(up) do
+			gain(id, amount)
+		end
+	end)
+end)
+
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+	placeUncle()
+	placePointer()
+end)
+placeUncle()
+
+task.spawn(function()
+	while gui.Parent do
+		local step = S.running and S.step
+		if step then
+			placeUncle()
+			if step.Craft then
+				craftTick(step)
+			elseif step.Time then
+				if S.closeFirst and menuOpen() then
+					point(inMenu("Close", "GuiButton"), "Close your backpack")
+					S.began = os.clock()
+				else
+					point(nil)
+					S.closeFirst = false
+					if os.clock() - S.began > step.Time then
+						nextStep()
+					end
+				end
+			else
+				worldTick(step)
+			end
+		end
+		task.wait(0.2)
+	end
+end)
+
+if CONFIG.AutoStart then
+	task.delay(CONFIG.StartDelay, function()
+		if not player:GetAttribute("TutorialDone") and not S.running then
+			start()
+		end
+	end)
+end
