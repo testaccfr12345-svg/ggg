@@ -719,3 +719,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: Troll menu approved, building it.
 - 2026-12-24 The Horizon: Troll menu script built and sent, mask icon 107762382307922.
 - 2026-12-24 The Horizon: troll menu gets icons, all in 1 picture; sent for approval.
+- 2026-12-24 The Horizon: troll icons approved; wants a new button icon instead of the mask.
