@@ -491,3 +491,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-24: DISCORD LOGO new idea: the I of HORIZON is exactly in the middle, so the I = the REAL stone spear of the game; own hand-drawn chipped letters (`logo/glyphs.py`). Two versions: 1 cave wall (`cave.py` + `rock.py`, cream paint on rock, one warm light) and 2 flat print in the game yellow E9B949 (`cut.py` + `flat.py`). Stone letters on a beach were too weak, not shown. SHOW BEFORE UPLOAD, waiting for his pick.
 - LESSON (logos): study his liked art first; one light, few colours, one idea where tool and name are the same thing; own letters instead of a font; no clutter.
 - 2026-12-24: DISCORD LOGO PICKED: 1 = cave wall (`logo_cave.png`, the I = real stone spear). Goes on the server as the icon. Old black logo saved as `logo/current.png`.
+- 2026-12-24: DISCORD LOGO LIVE: cave wall logo set as the server icon (checked on the Discord picture link).
