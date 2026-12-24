@@ -710,3 +710,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: Troll UI next, made for YouTubers / clips, to get the game famous.
 - 2026-12-24 The Horizon: Troll menu picks: slap (small), banana, chicken army, fake death, jumpscare, disguise. 12 more proposed.
 - 2026-12-24 The Horizon: Troll menu + fake kick, dizzy, UFO, scary sounds (10 trolls now). 10 more proposed.
+- 2026-12-24 The Horizon: Troll menu + shadow man, fake pirates (12 trolls now). 8 more proposed.
