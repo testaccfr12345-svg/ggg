@@ -111,7 +111,14 @@ rock(bo[0],-3.7,.6,1.25,.6); rock(bo[0],4.3,-.8,1.0,2.4); [rock(rk[i%len(rk)],x,
 # ---- the elder with the real face of the game, his hand on the spear in the ground
 fa=Image.open(TR_+'/../avatar/tex/male_face.png').convert('RGBA'); el=Image.open(TR_+'/tmp/face_elder.png').convert('RGBA').resize(fa.size,Image.LANCZOS); h_=fa.size[1]; band=(0,int(h_*.415),fa.size[0],int(h_*.505)); fa.alpha_composite(el.crop(band),(0,band[1])); fa.save(TR_+'/tmp/face_logo.png')
 G=mats(); st=game_stick('spear',1.20); [o.data.transform(Matrix.Diagonal((1.25,1,1.25,1))) for o in st]
-C=figure(G,'elder','male',(0,.02,0),-4,1.07,(.76,.53,.39),'logo',(.93,.91,.87),[('male_hat',(1.06,1.03,1.05),(0,0,0))],pose={'Left Arm':(38,5,-13),'Right Arm':(6,0,4),'Head':(-7,1,0),'Left Leg':(5,0,-2),'Right Leg':(-4,0,2)},hand='Left Arm',stickobjs=st,tilt=1.5,band='fur',headsc=1.02,extra=elder_extra)
+HAIR={'white':(.83,.815,.78),'brown':(.20,.115,.065)}[os.environ.get('HAIR','white')]
+def fur_only(G,put,hm,out):                                 # normal game hair: only the fur on the shoulders stays, no extra hair or beard pieces
+    def p2(o,l,ow,part):
+        if part=='head': bpy.data.objects.remove(o); return None
+        return put(o,Matrix.Translation((0,-.045,.075))@l,ow,part)      # a little lower and back: nothing pokes through the beard
+    elder_extra(G,p2,hm,out)
+import cast as cast_; cast_.hairmat=lambda n,rgb,*a: hair(n,rgb,.74)      # smooth hair like in the game
+C=figure(G,'elder','male',(0,.02,0),-4,1.07,(.76,.53,.39),'logo',HAIR,[('male_hat',(1,1,1),(0,0,0))],pose={'Left Arm':(38,5,-13),'Right Arm':(6,0,4),'Head':(-7,1,0),'Left Leg':(5,0,-2),'Right Leg':(-4,0,2)},hand='Left Arm',stickobjs=st,tilt=1.5,band='fur',headsc=1.0,extra=fur_only)
 for o in st: o.matrix_world=Matrix.Translation((0,0,-.35))@o.matrix_world
 bpy.context.view_layer.update()
 # ---- sunset sky: warm at the horizon, deep and calm at the top where the logo sits
@@ -129,4 +136,8 @@ def area(p,to,e,c,size): l=bpy.data.lights.new('a','AREA'); l.energy=e; l.color=
 area((-5.5,-11,7.5),(0,0,3.8),900,(1,.82,.62),1.6); area((5.5,5,8),(0,0,4.2),1000,(1,.62,.32),1.4)
 c=bpy.data.cameras.new('c'); c.sensor_width=36; c.lens=36*-CAM/FW; c.clip_end=900; o=bpy.data.objects.new('c',c); o.location=(0,CAM,CZ); o.rotation_euler=(math.pi/2,0,0); s.collection.objects.link(o); s.camera=o
 s.render.engine='CYCLES'; s.cycles.samples=SPP; s.cycles.use_denoising=True; s.cycles.max_bounces=5; s.cycles.transparent_max_bounces=12; s.cycles.sample_clamp_indirect=4; s.render.threads_mode='FIXED'; s.render.threads=int(sys.argv[4]) if len(sys.argv)>4 else 4; s.render.resolution_x=s.render.resolution_y=PX; s.view_settings.view_transform='Standard'; s.view_settings.exposure=EXP
+if os.environ.get('CLOSE'):                                 # close look at the head
+    for o in list(s.objects):
+        if o.name.startswith(('tree','grass','flower','rock')): bpy.data.objects.remove(o)
+    h=C['_head']; a_=float(os.environ['CLOSE']); cam=s.camera; cam.location=(h.x+11*math.sin(a_),h.y-11*math.cos(a_),h.z+.2); cam.rotation_euler=(math.pi/2,0,a_); cam.data.lens=110
 s.render.image_settings.file_format='PNG'; s.render.filepath=OUT[:-4]+'_raw.png'; bpy.ops.render.render(write_still=True); print('OK',flush=True)
