@@ -495,3 +495,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-24: cave wall logo = "goateddd" (APPROVED LOOK: painted cream letters on rock, real spear, one warm light). Reuse this look for new Horizon pictures.
 - 2026-12-24: BOT ICON wanted ("we need an icon for the bot too"). Same look as the logo, must work as a small circle, no full name on it. SHOW BEFORE UPLOAD.
 - 2026-12-24: BOT ICON: 2 versions made with `logo/bot.py`: 1 caveman of the game close up (my pick), 2 spear tip. Painted H versions were weak, not shown. Waiting for his pick.
+- 2026-12-24: BOT ICON PICKED: 1 caveman (`bot_man.png`). Name: he let me choose ("smt like mr caveman or smt good and funny") -> **Mr. Unga** (my pick, can change).
