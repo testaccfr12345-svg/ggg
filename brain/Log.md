@@ -742,3 +742,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: Discord welcome: real channel links, no ALT badges.
 - 2026-12-24 The Horizon: Discord welcome descriptions bigger.
 - 2026-12-24 The Horizon: Discord welcome spacing between channels.
+- 2026-12-24 The Horizon: Discord back to normal text, no custom font.
