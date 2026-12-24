@@ -700,3 +700,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: Creative = old list + infinite building; designing the UI (pictures only, no Rustudio).
 - 2026-12-24 The Horizon: Creative menu = no icons, text only.
 - 2026-12-24 The Horizon: Creative menu design v1 sent, waiting for his ok.
+- 2026-12-24 The Horizon: Creative menu approved, building it + a Creative button.

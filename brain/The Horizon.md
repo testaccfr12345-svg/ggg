@@ -419,3 +419,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-24: CREATIVE LIST CLOSED: none of the 10 new ideas, only + INFINITE BUILDING (never need materials; replaces "free building"). NOW: draw the Creative UI, picture first, NO Rustudio until he approves.
 - 2026-12-24: CREATIVE design: "DONT PUT ICONS" = no icons in it, text only, only SON as item and animal; he adds his own pictures.
 - 2026-12-24: CREATIVE design v1 drawn (design/creative/, make.js): smaller window than admin, 4 yellow tabs on top (Items, Animals, World, Me), Back button, text only, only SON; red hold confirms; note on top. Waiting for his ok, then build the script. Open: how the menu opens (idea: a "Creative" button next to the players button).
+- 2026-12-24: CREATIVE design v1 APPROVED ("approved make it"). Also wants a CREATIVE BUTTON to open it: text button "Creative" next to the players button. Building `HorizonCreative` (one script, UI only).
