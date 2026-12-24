@@ -1,6 +1,6 @@
 const fs=require('fs');const D='/home/user/ggg/the-horizon/design/admin/',S='/tmp/claude-0/s/616169558719/scratchpad/cre/';const {b,shot,SP}=require(D+'lib.js');
 const SH=b(D+'../troll/HorizonTrollIcons.png','image/png'),BL=b(SP+'pins/blur.jpg','image/jpeg'),esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-const PNG={'107762382307922':'../troll/HorizonTrollMask.png','114433010356989':'../player_icons/people.png'};
+const PNG={'126775417805039':'../troll/button/1.png','114433010356989':'../player_icons/people.png'};
 const u=(v,i)=>`calc(${v[i]*100}% + ${v[i+1]}px)`;
 const hd=id=>{for(const p of[SP+'gift/h/'+id+'.png',SP+'adm/h/'+id+'.png'])if(fs.existsSync(p)&&fs.statSync(p).size>3000)return b(p,'image/png');return ''};
 const n=o=>{if(o.n=='HoldFill')return '';const p=o.p||[0,0,0,0],s=o.s||[1,0,1,0];let c=`position:absolute;left:${u(p,0)};top:${u(p,2)};width:${u(s,0)};height:${u(s,2)};transform:translate(${-o.a[0]*100}%,${-o.a[1]*100}%);z-index:${o.z};`;

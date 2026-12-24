@@ -687,7 +687,7 @@ All UI on the list is done (Map removed by user). User (2026-12-05): leave the r
 
 ## Troll menu (2026-12-24)
 - For YOUTUBERS and ADMINS only, no gamepass, made for clips. `troll/main.lua` + `troll/build.py` (shared helpers from admin) -> `roblox/HorizonTroll.client.lua` = `txt/HorizonTroll.txt` (one script, runs for every player). Tests `troll/test.py`, pictures `troll/render.py` + `render.js`.
-- Menu + round mask button (rbxassetid://107762382307922) only with player attribute Troll = true or Admin = true. "Slap Nova" pill next to it repeats the last troll. F7 on PC.
+- Menu + round joker hat button (rbxassetid://126775417805039, he picked 1 of button_row_a.png; the mask 107762382307922 is unused) only with player attribute Troll = true or Admin = true. "Slap Nova" pill next to it repeats the last troll. F7 on PC.
 - 13 trolls + Disguise. Tap = goes off on the picked player, tap again = stops it (only trolls longer than 3 s). Times in CONFIG.Trolls.
 - PlayerGui.HorizonTroll.Action fires: Troll (name, userId or "all"), StopTroll, StopAll, Disguise (name or nil).
 - PlayerGui.HorizonTrollScreens (every player): Play:Fire("Fake death" | "Fake kick" | "Jumpscare"), Stop:Fire(). Jumpscare shows ReplicatedStorage.AnimalPreviews.Bear; nothing happens without that model. The other trolls are buttons only.
