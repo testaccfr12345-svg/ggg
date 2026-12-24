@@ -737,3 +737,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: building the Discord server (channels, roles, permissions, bot messages).
 - 2026-12-24 The Horizon: Discord server is live.
 - 2026-12-24 The Horizon: Discord 2 s timer in all chats; bigger rules design A/B sent.
+- 2026-12-24 The Horizon: Discord bot messages in our font sent, waiting for OK.
