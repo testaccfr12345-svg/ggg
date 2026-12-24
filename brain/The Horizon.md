@@ -426,3 +426,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-24: Creative BUTTON: wants an ICON on it and SMALLER. Options drawn (design/creative/icon_options.png): A Blocks, B Cube, C Brush, D Wand, E Infinity, F Shapes; 1 = icon only round 44, 2 = icon + small text. Waiting for his pick, then upload. (The menu itself stays without icons.)
 - 2026-12-24: Creative BUTTON picked = B cube, ICON ONLY, round 44. Uploaded = rbxassetid://103149563656273 (he must make it public). In the script.
 - 2026-12-24: "now troll ui" = he wants a TROLL menu next. No list existed. Asked who it is for + proposed features to pick, then picture first.
+- 2026-12-24: TROLL UI (new menu, "now troll ui") = for YOUTUBERS and people who post clips, so the game gets famous. Trolls must be funny to watch and easy to film. Features: he picks from my list, then picture first.
