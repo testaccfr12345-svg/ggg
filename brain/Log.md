@@ -762,3 +762,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: Discord logo: bone icon out; use the real game tools (axe, pickaxe) + THE HORIZON text, no new models.
 - 2026-12-24 The Horizon: Discord logo: two real stone spears crossed in front of the sun + THE HORIZON.
 - 2026-12-24 The Horizon: spears logo sent, waiting for OK.
+- 2026-12-24 The Horizon: Discord logo crossed spears rejected (looks AI, more effort).
