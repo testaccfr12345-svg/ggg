@@ -684,3 +684,11 @@ All UI on the list is done (Map removed by user). User (2026-12-05): leave the r
 - Round 44 button with only the cube icon (rbxassetid://103149563656273, picked B1, `design/creative/HorizonCreativeCube.png`, 20 px) right of the players button (right of the admin button if that is there). Only visible when the player has the attribute Creative = true. Hidden while the menu is open.
 - PlayerGui.HorizonCreative.Action fires: GiveItem, ClearInventory, SpawnAnimal, BeAnimal (nil = yourself), RemoveAnimals, SpawnPirate, RemovePirates, Time, Weather, Toggle, Slider.
 - K.tween also updates a running page fade, so a tap in the first 0.3 s keeps the right look (fixed in the admin menu too).
+
+## Troll menu (2026-12-24)
+- For YOUTUBERS and ADMINS only, no gamepass, made for clips. `troll/main.lua` + `troll/build.py` (shared helpers from admin) -> `roblox/HorizonTroll.client.lua` = `txt/HorizonTroll.txt` (one script, runs for every player). Tests `troll/test.py`, pictures `troll/render.py` + `render.js`.
+- Menu + round mask button (rbxassetid://107762382307922) only with player attribute Troll = true or Admin = true. "Slap Nova" pill next to it repeats the last troll. F7 on PC.
+- 13 trolls + Disguise. Tap = goes off on the picked player, tap again = stops it (only trolls longer than 3 s). Times in CONFIG.Trolls.
+- PlayerGui.HorizonTroll.Action fires: Troll (name, userId or "all"), StopTroll, StopAll, Disguise (name or nil).
+- PlayerGui.HorizonTrollScreens (every player): Play:Fire("Fake death" | "Fake kick" | "Jumpscare"), Stop:Fire(). Jumpscare shows ReplicatedStorage.AnimalPreviews.Bear; nothing happens without that model. The other trolls are buttons only.
+- Fake kick copies the Roblox kick window (his decision after the ‼️ risk warning). CONFIG.FakeKick = false removes it.
