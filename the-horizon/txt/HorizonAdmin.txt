@@ -163,6 +163,13 @@ function K.press(parent, x, y, w, h, t, fn, color)
 end
 
 function K.tween(o, goal, time)
+	for _, fx in pairs(S.fx) do
+		for _, e in ipairs(fx.list) do
+			if e.o == o and goal[e.p] ~= nil then
+				e.v = goal[e.p]
+			end
+		end
+	end
 	TweenService:Create(o, time and TweenInfo.new(time, Enum.EasingStyle.Sine, Enum.EasingDirection.Out) or OUT, goal):Play()
 end
 
