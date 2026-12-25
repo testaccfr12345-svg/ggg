@@ -6,7 +6,7 @@ for k,p in R['bones'].items():
     q=loc(p)*UNIT;L.append(f"MAKE('Bone',{{Name='{k}',CFrame=CFrame.Angles(.3,.2,-.5):Inverse()*CFrame.new({q[0]},{q[1]},{q[2]})*CFrame.Angles(-1.2,.4,.7)}},root)")
 LOOK=len(sys.argv)>1 and sys.argv[1]=='look';FPS=60
 drv='''
-local RS=game:GetService('ReplicatedStorage');local rig=MAKE('Model',{Name='MapRig'},RS)
+local RS=game:GetService('ReplicatedStorage');script=MAKE('LocalScript',{Name='HorizonMap'},nil);local rig=MAKE('Model',{Name='MapRig'},script)
 '''+'\n'.join(L)+'''
 local P=game:GetService('Players');local me=MAKE('Player',{Name='Me',UserId=1,DisplayName='Me'},P);P.LocalPlayer=me
 local pg=MAKE('PlayerGui',{Name='PlayerGui'},me);local function person(pl,x,z) local ch=MAKE('Model',{Name=pl.Name},workspace);local hu=MAKE('Humanoid',{Health=100,State=1},ch);MAKE('Part',{Name='Head',CFrame=CFrame.new(x,5,z)},ch).Position=Vector3.new(x,5,z);local r=MAKE('Part',{Name='HumanoidRootPart',CFrame=CFrame.new(x,3,z),Position=Vector3.new(x,3,z),AssemblyLinearVelocity=Vector3.new(0,0,0)},ch);MAKE('BodyColors',{LeftArmColor3={1,.8,.6},RightArmColor3={1,.8,.6}},ch);pl.Character=ch;return ch,hu end

@@ -376,7 +376,7 @@ local function frameOf(a, b)
 end
 
 local function buildMap()
-	local source = ReplicatedStorage:FindFirstChild(CONFIG.Model)
+	local source = script:FindFirstChild(CONFIG.Model) or ReplicatedStorage:FindFirstChild(CONFIG.Model)
 	if not source then
 		return
 	end
