@@ -812,3 +812,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-25 The Horizon: user opened a new Rustudio session and gave the new connection; connected. The map fixes (feedback round 3) were stopped by the user before anything changed, waiting for a go.
 - 2026-12-25 The Horizon map: user said go on; round 3 fixes built and tested offline, installing in the new Rustudio.
 - 2026-12-25 The Horizon map round 3 is live in the new Rustudio Baseplate (test copy with made-up Spots, not saved): tooth calm, swings on turns, closes then goes down in 0.9 s, 0 errors. Waiting for the user's opinion.
+- 2026-12-25 The Horizon map: user says the map looks super blurry in Rustudio. Cause found: Rustudio Web's 256 px texture limit on phones, not our picture. Sent a side-by-side.
