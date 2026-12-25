@@ -838,3 +838,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-25 The Horizon: guards wheel v2 APPROVED; send UI script + whistle model.
 - 2026-12-25 The Horizon: guards wheel script + whistle model files sent; ready whistle file waits for Rustudio.
 - 2026-12-25 Rustudio now opened on the iPhone 11, waiting for its Connect screen.
+- 2026-12-25 The Horizon: whistle button now an exact Build copy; Rustudio draws ~15% smaller than Roblox.

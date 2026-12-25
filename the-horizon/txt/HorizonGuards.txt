@@ -540,9 +540,16 @@ end)
 local button = new("TextButton", { Name = "Whistle", Text = "", AutoButtonColor = false, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(48, 48), BackgroundColor3 = CONFIG.Panel, BackgroundTransparency = 0.5, BorderSizePixel = 0, Visible = false }, buttonGui)
 round(button, 0.5, 0)
 outline(button, 0.75)
-local buttonIcon = icon("whistle", 21, UDim2.new(0.5, 0, 0, 18), button)
-buttonIcon.ImageColor3 = Color3.new(1, 1, 1)
-buttonLabel = text("Label", "Orders", 15, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 28), Size = UDim2.new(1, 0, 0, 11) }, button)
+local content = new("Frame", { Name = "Content", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(48, 48), BackgroundTransparency = 1, Active = false }, button)
+local contentFit = new("UIScale", { Name = "Fit" }, content)
+icon("whistle", 20, UDim2.fromOffset(24, 18), content).ImageColor3 = Color3.new(1, 1, 1)
+buttonLabel = text("Label", "Orders", 15, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 27), Size = UDim2.new(1, 0, 0, 11) }, content)
+
+local function pressed(on)
+	local info = TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	TweenService:Create(contentFit, info, { Scale = on and 0.985 or 1 }):Play()
+	TweenService:Create(button, info, { BackgroundTransparency = on and 0.46 or 0.5 }):Play()
+end
 
 local function putButton()
 	local cx, cy
@@ -583,13 +590,13 @@ end
 button.InputBegan:Connect(function(input)
 	if press(input) then
 		S.buttonFinger = input
-		tween(button, 0.1, { BackgroundTransparency = 0.46 })
+		pressed(true)
 	end
 end)
 UserInputService.InputEnded:Connect(function(input)
 	if S.buttonFinger and input == S.buttonFinger then
 		S.buttonFinger = nil
-		tween(button, 0.1, { BackgroundTransparency = 0.5 })
+		pressed(false)
 	end
 end)
 button.Activated:Connect(function()
