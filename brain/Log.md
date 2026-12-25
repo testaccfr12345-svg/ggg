@@ -844,3 +844,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-25 Guard icons checked on the iPhone 11: sharp like Build.
 - 2026-12-25 Wheel middle text balanced (looked too far left).
 - 2026-12-25 Guards wheel + whistle approved by the user, final zip sent.
+- 2026-12-25 Pirate ship / prisoner release: not my job (user). Final whistle + UI script sent.
