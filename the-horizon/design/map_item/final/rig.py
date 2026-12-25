@@ -13,7 +13,7 @@ def bend(x,z):
     return y-.040*max(0,-t)**3*(1-q*q*.6)+.040*max(0,t)**4*(1-q*q*.5)
 def P(x,z,off):
     e=.004;n=Vector((bend(x+e,z)-bend(x-e,z),-2*e,bend(x,z+e)-bend(x,z-e))).normalized();return Vector((x,bend(x,z),z))+n*off
-NT=26;NC=20;TLEN=.74;TAIL=.74*6/26
+NT=14;NC=8;TLEN=.47;TAIL=.2
 def thong_rest(anchor):
     return [anchor+Vector((-.012*math.sin(i/NT*3),-.010*i/NT,-TLEN*i/NT)) for i in range(NT+1)]
 def build_mesh():

@@ -57,7 +57,7 @@ LW=cum[-1];wat=lambda l:(lambda i,k:(WP[i].lerp(WP[i+1],k),lp(WA[i],WA[i+1],k)))
 # ---- the game's own arms: torch hold pose from the rblx file, 0.7 thick (drawn .764 with its rounded mesh), 4.4 long
 K=Matrix(((1,0,0,0),(0,0,-1,0),(0,1,0,0),(0,0,0,1)));Qm=lambda v:Tr(v[:3])@Quaternion((v[6],*v[3:6])).to_matrix().to_4x4();X2=Matrix(((1,0,0,0),(0,0,1,0),(0,-1,0,0),(0,0,0,1)))
 hold=Tr((.05,-.01,.1))@Tr((-.379,.277,0));LAT=K@hold@Tr((-1.495,-1.014,-2.405))@K@Qm((.8461,0,.3186,.3171,.1891,.2215,.9026))@Tr((0,1.685,0));RAT=K@hold@Tr((1.505,-1.014,-2.405))@K@Qm((.8375,-.2447,.4574,.4448,.231,.0206,.8651))@Tr((0,1.685,0))
-GRT=RAT@Tr((-1.219,-2.821,-.273))@X2@Qm((.817,-.6849,1.1754,-.2743,.0766,-.0865,.9547));UPH,SPH=float(os.environ.get('UP','.90')),float(os.environ.get('SPIN','-20'))
+GRT=RAT@Tr((-1.219,-2.821,-.273))@X2@Qm((.817,-.6849,1.1754,-.2743,.0766,-.0865,.9547));UPH,SPH=float(os.environ.get('UP','.90')),float(os.environ.get('SPIN','48'))
 COREH=GRT@Tr((-.02,UPH,0))@Rot(SPH,'Y')@X2;CC,_,_,_=sheet(DC);MH0=COREH@Tr(-CC);RREL=MH0.inverted()@RAT
 def split(M):return M@Vector((0,-2.2,0)),M.to_quaternion()
 def armat(H,q):R=q.to_matrix().to_4x4();return Tr(H)@R@Tr((0,2.2,0))
@@ -68,26 +68,23 @@ def solved(g,S,ref,over=.33):
         if b is None or d>b[0]:b=(d,q if q.dot(ref)>0 else -q)
     return g-Y*over,b[1]
 SR,SL=Vector((1.75,-1.35,-3.0)),Vector((-1.75,-1.35,-3.0));SX2=Vector((-2.1,.1,-3.6));GZ=-1.40
-READY=Tr((.05,1.98,-.02))@Rot(-7,'X')@Rot(3,'Y')@Rot(10,'Z');OPEN=Tr((0,2.02,.10))@Rot(-9,'X')
+READY=Tr((.10,1.90,-.34))@Rot(-3,'X')@Rot(9,'Y')@Rot(12,'Z');OPEN=Tr((0,2.02,.10))@Rot(-9,'X');R2T=Tr((.08,1.90,-.30))@Rot(-4,'X')@Rot(6,'Y')@Rot(10,'Z')
 def mix(A,B,k):
     a,b=A.to_quaternion(),B.to_quaternion()
     if a.dot(b)<0:b=-b
     return Tr(A.translation.lerp(B.translation,k))@a.slerp(b,k).to_matrix().to_4x4()
-TO,TH,TC,TE=1.62,2.0,1.36,.75;T0S=.55
-# key times (s), opening then closing
-O=dict(raise_=(0,.34),tooth=.33,flick=.41,un=(.35,.68),grab=.68,squeeze=(.62,.78),pull=(.77,1.15));Cc=dict(pre=(0,.12),push=(.10,.52),wind=(.54,.92),tap=.94,down=(.94,1.30))
+TO,TH,TC,TE=1.40,1.9,1.04,.75;T0S=.55;GRAB,PULL,CL,LET=.27,(.26,.87),(.07,.50),.53
 def state(t):
-    # returns the keyed state at clip time t: opening 0..TO, open hold, closing
-    o=t-T0S;c=o-TO-TH;s={}
+    # clip time t: one flowing move, opening 0..TO, open hold, closing
+    o=t-T0S;c=o-TO-TH;s={'w':0}
     if c<0:
-        k=seg(o,*O['raise_'],(.3,0,.25,1));up=seg(o,.0,.34,(.3,0,.25,1));s['M']=mix(MH0,READY,k);s['M']=Tr((0,0,.085*math.sin(math.pi*sm(o/.40))))@s['M']
-        s['M']=Tr((0,0,-.035*math.sin(math.pi*sm((o-O['grab']+.03)/.16))))@s['M'];sq=sm((o-O['squeeze'][0])/.12)*(1-sm((o-O['squeeze'][1])/.10));s['M']=Tr((0,-.07*sq,-.03*sq))@s['M']@Rot(3*sq,'X')
-        p=seg(o,*O['pull'],(.46,0,.58,.95));e=seg(o,.80,1.26,(.35,0,.2,1));s['M']=mix(s['M'],OPEN,e);q=o-O['pull'][1];s['D']=lp(DC,DO,p)+.020*damp(q,3.4,7);s['M']=Tr((0,.055*damp(q,1.7,5.5),.020*damp(q,2.1,6)))@s['M']@Rot(1.8*damp(q,1.9,5),'X')
-        s['open']=p;s['belly']=.055*math.sin(math.pi*p)+.085*damp(q,2.6,5.2);s['wave']=.030*math.exp(-4*q) if q>0 else .030*p;s['ph']=o*3.2;s['w']=1-.27*seg(o,.335,.43,(.3,0,.8,.8))-.73*seg(o,.43,.70,(.15,.12,.7,.8));s['held']=o>.315 and o<.43;s['slide']=seg(o,.10,.36,(.4,0,.3,1));s['rel']=seg(o,.04,.36,(.4,0,.3,1));s['marks']=sm((q-.10)/.28)
+        q=o-PULL[1];k=seg(o,0,.31,(.35,0,.35,1));e=seg(o,.22,1.0,(.40,0,.24,1));M=mix(mix(MH0,READY,k),OPEN,e);sq=sm((o-.21)/.09)*(1-sm((o-.31)/.10));p=seg(o,*PULL,(.35,0,.46,.96))
+        s['M']=Tr((0,-.05*sq+.075*damp(q,1.8,5.5),.05*math.sin(math.pi*sm(o/.36))-.045*sq+.026*damp(q,2.2,6)))@M@Rot(2.4*damp(q,1.9,5),'X')@Rot(-1.6*damp(q+.05,1.6,5),'Y');s['D']=lp(DC,DO,p)+.026*damp(q,3.2,7)
+        s['open']=p;s['belly']=.060*math.sin(math.pi*p)+.105*damp(q,2.5,4.8);s['wave']=(.042*math.exp(-3.6*q) if q>0 else .042*p);s['ph']=o*3.4;s['slide']=seg(o,.04,.27,(.4,0,.4,1));s['rel']=seg(o,.02,.28,(.4,0,.4,1));s['marks']=sm((q-.06)/.26)
     else:
-        a=sm(c/.10)*(1-sm((c-.10)/.10));p=seg(c,*Cc['push'],(.5,0,.80,.82));q=c-Cc['push'][1];s['D']=lp(DO,DC,p)+.018*a;R2=Tr((.05,1.96,-.05))@Rot(-6,'X')@Rot(-3,'Y')@Rot(10,'Z');s['M']=mix(OPEN,R2,seg(c,.08,.60,(.4,0,.3,1)));s['M']=Tr((0,.05*a+.03*damp(q,2.6,8),-.045*damp(q,2.4,8)))@s['M']@Rot(-2.2*damp(q,2.2,7),'X')
-        tp=c-Cc['tap'];s['M']=Tr((.02*damp(tp,3,9),.05*damp(tp,2.6,9),0))@s['M'];k=seg(c,*Cc['down'],(.45,0,.3,1));ov=.03*damp(c-1.24,1.9,6);s['M']=Tr((0,0,-ov+.05*math.sin(math.pi*sm((c-.90)/.38))))@mix(s['M'],MH0,k)
-        s['open']=1-p;s['belly']=-.02*a+.07*math.sin(math.pi*p);s['wave']=.022*(1-p)*p*4;s['ph']=-c*3;s['w']=seg(c,*Cc['wind'],(.35,0,.6,.9));s['slide']=1-seg(c,.96,1.26,(.4,0,.3,1));s['rel']=1-seg(c,.94,1.26,(.4,0,.3,1));s['marks']=1-sm((c-.0)/.12)
+        a=sm(c/.08)*(1-sm((c-.08)/.10));p=seg(c,*CL,(.46,0,.74,.86));q=c-CL[1];k=seg(c,.46,.96,(.40,0,.28,1));M=mix(mix(OPEN,R2T,seg(c,.04,.52,(.42,0,.45,1))),MH0,k)
+        s['M']=Tr((0,.05*a+.022*damp(q,2.8,9),-.034*damp(q,2.6,9)+.045*math.sin(math.pi*sm((c-.48)/.40))-.022*damp(c-.92,1.9,7)))@M@Rot(-1.6*damp(q,2.4,8),'X');s['D']=lp(DO,DC,p)+.020*a
+        s['open']=1-p;s['belly']=-.02*a+.070*math.sin(math.pi*p);s['wave']=.026*(1-p)*p*4;s['ph']=-c*3;s['slide']=1-seg(c,.56,.86,(.4,0,.4,1));s['rel']=1-seg(c,.54,.88,(.4,0,.4,1));s['marks']=1-sm(c/.10)
     br=math.sin(t*1.9);s['M']=Tr((.004*math.sin(t*1.1),0,.007*br))@s['M']@Rot(.25*math.sin(t*1.3),'Y');s['belly']+=.007*math.sin(t*2.1)*s['open'];s['wave']+=.004*s['open'];s['ph']+=t*.35;return s,o,c
 def hermite(keys,t):
     # smooth path through (time, point) keys, stops only at the ends
@@ -112,21 +109,16 @@ def simulate(fps=60,sub=6):
             LSM=M@TL@Tr(Vector((-D/2,sheet_by(D),0)));anc=LSM@Vector((-.088+STK[0],-.028+STK[1],TOPZ-.16));w=s['w'];sp=lp(REST,LW/NC,sm(w*1.25));lens=[sp if i<NC else REST for i in range(NT)]
             if X is None:X=[anc+Vector((0,0,-.03*i)) for i in range(NT+1)];Y=[p.copy() for p in X]
             pin={0:anc};fa=None
-            HP=None
-            if s.get('held'):
-                hq=hermite([(.02,LH0),(.325,READY@Vector((-.17,-.36,.33))),(.43,READY@Vector((-.92,-.30,.10))),(.57,READY@Vector((-.84,-.16,-.80)))],o);HP=hq+(SX2-hq).normalized()*.10+Vector((.12,0,.10))
             if w>.002:
                 for i in range(1,NC+1):
                     if i/NC<=w+1e-6:pin[i]=M@TL@wat(i/NC*LW)[0]
                 k=max(q for q in pin if q<=NC);bp,ang=wat(max(k/NC,w)*LW);fa=(k,ang)
             g=Vector((0,0,-46*dt*dt))
-            if s.get('held') and HP is not None:
-                j=max(0,min(1,(o-.315)/.03));pin[NT-3]=X[NT-3].lerp(HP,max(.12,j))
             for i in range(NT+1):
                 if i in pin:Y[i]=X[i];X[i]=pin[i].copy();continue
                 v=(X[i]-Y[i])*(1-(7 if w>.02 else 13)*dt);vm=7.5*dt;v=v*(vm/v.length) if v.length>vm else v;Y[i]=X[i].copy();X[i]=X[i]+v+g
             whirl=max(0,min(1,w*6))*max(0,min(1,(1-w)*9)) if w>0 else 0
-            if fa and whirl>0 and not s.get('held'):
+            if fa and whirl>0:
                 p=X[fa[0]].copy();R=M.to_3x3()
                 for i in range(fa[0]+1,NT+1):
                     a=fa[1]+.05*(i-fa[0]);d=(R@Vector((-math.sin(a),math.cos(a),0))+Vector((0,0,-.35))).normalized();rad=R@Vector((math.cos(a),math.sin(a),0))*.10;p=p+(d+rad).normalized()*lens[i-1];nw=X[i].lerp(p,.5*whirl);Y[i]+=(nw-X[i])*.72;X[i]=nw
@@ -156,16 +148,16 @@ def simulate(fps=60,sub=6):
         gz=lp(-UPH,GZ,s['slide']);off=lp(.27,.13,sm(op));RST=M@TR;gR=RST@Vector((D/2+off,C.y,gz));rh,rq=split(M@RREL);sh,sq=solved(gR,SR,rq);k=s['rel'];RH=armat(rh.lerp(sh,k),rq.slerp(sq,k))
         LST=M@TL;gL=LST@Vector((-D/2-off,B.y,GZ));th,tq=solved(gL,SL,LQ0);tooth=lambda x,y,z:M@Vector((x,y,z));Hp=lambda p:p.copy()
         if c<0:
-            keys=[(.02,LH0),(.325,Hp(READY@Vector((-.17,-.36,.33)))),(.43,Hp(READY@Vector((-.92,-.30,.10)))),(.57,Hp(READY@Vector((-.84,-.16,-.80)))),(O['grab'],th)]
-            if o>=O['grab']:LHp,LQp=th,tq
-            else:LHp=hermite(keys,o);k=seg(o,.02,.26);sh2=SL.lerp(SX2,sm((o-.02)/.22)*(1-sm((o-.42)/.24)));LQp=LQ0.slerp(solved(LHp,sh2,LQ0,0)[1],k)
+            keys=[(0,LH0),(.15,READY@Vector((-.74,-.26,-1.30))),(GRAB,th)]
+            if o>=GRAB:LHp,LQp=th,tq
+            else:LHp=hermite(keys,o);LQp=LQ0.slerp(solved(LHp,SL,LQ0,0)[1],seg(o,0,GRAB))
         else:
-            w1=Cc['wind'][0];keys=[(w1,th),(w1+.12,Hp(tooth(-.78,-.18,-.35))),(w1+.25,Hp(tooth(-.62,-.22,.30))),(Cc['tap'],Hp(tooth(-.26,-.20,.32))),(Cc['tap']+.10,Hp(R2T@Vector((-.60,-.26,.05)))),(1.30,LH0)]
-            if c<=w1:LHp,LQp=th,tq
-            else:LHp=hermite(keys,c);k=seg(c,1.0,1.30);sh2=SL.lerp(SX2,sm((c-w1)/.22));LQp=solved(LHp,sh2,LQ0,0)[1].slerp(LQ0,k)
+            keys=[(LET,th),(LET+.13,MH0.lerp(R2T,.6)@Vector((-.80,-.30,-1.25))),(.92,LH0)]
+            if c<=LET:LHp,LQp=th,tq
+            else:LHp=hermite(keys,c);LQp=solved(LHp,SL,LQ0,0)[1].slerp(LQ0,seg(c,LET,.92))
         LHm=armat(LHp,LQp);OUTF.append((bm,RH,LHm,s['marks'],s))
     return OUTF
-R2T=Tr((.05,1.96,-.05))@Rot(-6,'X')@Rot(10,'Z');STK=(0,0);_c={}
+STK=(0,0);_c={}
 def sheet_by(D):
     k=round(D,3)
     if k not in _c:_c[k]=sheet(D)[1].y

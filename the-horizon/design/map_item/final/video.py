@@ -15,4 +15,4 @@ def run(out,seq):
         for k in range(0,len(seq),32):
             for a in ex.map(one,seq[k:k+32]):p.stdin.write(a)
     p.stdin.close();p.wait()
-n=len(fs);idx=list(range(n));slow=[i for i in range(28,140) for _ in range(3)]+[i for i in range(246,345) for _ in range(3)];run(W+'map_open_close.mp4',[(fs[i],None) for i in idx]+[(fs[i],'Slow') for i in slow])
+n=len(fs);idx=list(range(n));slow=[i for i in range(28,132) for _ in range(3)]+[i for i in range(228,310) for _ in range(3)];run(W+'map_open_close.mp4',[(fs[i],None) for i in idx]+[(fs[i],'Slow') for i in slow])
