@@ -828,3 +828,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-25 The Horizon: whistle hold + size rejected again, wants more effort in the holding.
 - 2026-12-25 The Horizon: whistle hold v3 (in the fist, smaller, cord on the wrist, blowing pose) sent, waiting for his OK.
 - 2026-12-25 The Horizon: whistle hold ok, he wants the animation as a video; made with the wood one.
+- 2026-12-25 The Horizon: whistle animation video sent (`design/whistle/whistle_anim.mp4`, wood, test sound), waiting for his OK.
