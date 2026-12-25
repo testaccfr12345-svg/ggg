@@ -96,7 +96,7 @@ def hermite(keys,t):
         return (keys[j+1][1]-keys[j-1][1])/(keys[j+1][0]-keys[j-1][0])
     m0,m1=tan(i)*h,tan(i+1)*h;return p0*(2*x**3-3*x*x+1)+m0*(x**3-2*x*x+x)+p1*(3*x*x-2*x**3)+m1*(x**3-x*x)
 def simulate(fps=60,sub=6):
-    dt=1/(fps*sub);tot=T0S+TO+TH+TC+TE;n=int(round(tot*fps));REST=TLEN/NT;TA=thong_rest(Vector((0,0,0)));spr=[[0,0],[0,0]];pg=[None,None];pv=[Vector(),Vector()];X=None;OUTF=[];LH0,LQ0=split(LAT);AR=thong_rest(Vector((-.088,-.028,0)))
+    dt=1/(fps*sub);tot=T0S+TO+TH+TC+TE;n=int(round(tot*fps));REST=TLEN/NT;TA=thong_rest(Vector((0,0,0)));spr=[[0,0],[0,0]];pg=[None,None];pv=[Vector(),Vector()];X=None;OUTF=[];LH0,LQ0=split(LAT);RQ0=split(RAT)[1];AR=thong_rest(Vector((-.088,-.028,0)))
     for fr in range(-40,n+1):
         for ss in range(sub):
             t=max(0,(fr+(ss+1)/sub)/fps) if fr>=0 else 0;s,o,c=state(t);M,D=s['M'],s['D'];op=s['open']
@@ -145,7 +145,7 @@ def simulate(fps=60,sub=6):
         for i in range(NT+1):
             d=(X[min(NT,i+1)]-X[max(0,i-1)]).normalized();q=dp.rotation_difference(d)@q;dp=d;bm['T%d'%i]=Tr(X[i])@q.to_matrix().to_4x4()@Tr(-T0R[i])
         # arms
-        gz=lp(-UPH,GZ,s['slide']);off=lp(.27,.13,sm(op));RST=M@TR;gR=RST@Vector((D/2+off,C.y,gz));rh,rq=split(M@RREL);sh,sq=solved(gR,SR,rq);k=s['rel'];RH=armat(rh.lerp(sh,k),rq.slerp(sq,k))
+        gz=lp(-UPH,GZ,s['slide']);off=lp(.27,.13,sm(op));RST=M@TR;gR=RST@Vector((D/2+off,C.y,gz));rh,rq=split(M@RREL);sh,sq=solved(gR,SR,RQ0);sq=sq if sq.dot(rq)>0 else -sq;k=s['rel'];RH=armat(rh.lerp(sh,k),rq.slerp(sq,k))
         LST=M@TL;gL=LST@Vector((-D/2-off,B.y,GZ));th,tq=solved(gL,SL,LQ0);tooth=lambda x,y,z:M@Vector((x,y,z));Hp=lambda p:p.copy()
         if c<0:
             keys=[(0,LH0),(.15,READY@Vector((-.74,-.26,-1.30))),(GRAB,th)]
