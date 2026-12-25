@@ -839,3 +839,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-25 The Horizon: guards wheel script + whistle model files sent; ready whistle file waits for Rustudio.
 - 2026-12-25 Rustudio now opened on the iPhone 11, waiting for its Connect screen.
 - 2026-12-25 The Horizon: whistle button now an exact Build copy; Rustudio draws ~15% smaller than Roblox.
+- 2026-12-25 IMPORTANT RULE: best icon quality always, own 512 picture per icon (no sheets), re-check on the phone next to Build before sending.
+- 2026-12-25 Whistle button: text never shrinks on click.

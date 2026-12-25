@@ -11,7 +11,21 @@ local CONFIG = {
 	Range = 400,
 	Test = false,
 	TestGuards = { "Rusk", "Moss", "Flint" },
-	Sheet = "rbxassetid://73870115430548",
+	Icons = {
+		whistle = "rbxassetid://91421593583239",
+		follow = "rbxassetid://87823129025521",
+		go = "rbxassetid://114773096771002",
+		attack = "rbxassetid://91056168237444",
+		patrol = "rbxassetid://92591126176230",
+		guard = "rbxassetid://75463935271566",
+		stay = "rbxassetid://74623468574034",
+		passive = "rbxassetid://103639096194281",
+		raft = "rbxassetid://80428306009361",
+		aggressive = "rbxassetid://76232361555330",
+		more = "rbxassetid://72383201399790",
+		light = "rbxassetid://90906964734080",
+		line = "rbxassetid://83528739194783",
+	},
 	Click = "rbxassetid://117258347937945",
 	Text = Color3.fromRGB(237, 232, 220),
 	Panel = Color3.fromRGB(16, 21, 19),
@@ -19,8 +33,6 @@ local CONFIG = {
 	Dim = Color3.fromRGB(12, 11, 6),
 	Low = Color3.fromRGB(233, 185, 73),
 }
-
-local ICON = { whistle = 0, follow = 1, go = 2, attack = 3, patrol = 4, guard = 5, stay = 6, passive = 7, raft = 8, aggressive = 9, more = 10 }
 
 local ORDERS = {
 	{ Name = "Follow", Text = "Follow me", Icon = "follow", Doing = "Following" },
@@ -80,13 +92,8 @@ local function level(e, value, shown)
 	end
 end
 
-local function rect(name)
-	local i = ICON[name]
-	return Vector2.new(i % 4 * 128, math.floor(i / 4) * 128)
-end
-
 local function icon(name, size, position, parent)
-	return new("ImageLabel", { Name = "Icon", AnchorPoint = Vector2.new(0.5, 0.5), Position = position, Size = UDim2.fromOffset(size, size), BackgroundTransparency = 1, Image = CONFIG.Sheet, ImageRectOffset = rect(name), ImageRectSize = Vector2.new(128, 128), ImageColor3 = CONFIG.Text, Active = false }, parent)
+	return new("ImageLabel", { Name = "Icon", AnchorPoint = Vector2.new(0.5, 0.5), Position = position, Size = UDim2.fromOffset(size, size), BackgroundTransparency = 1, Image = CONFIG.Icons[name], ImageColor3 = CONFIG.Text, Active = false }, parent)
 end
 
 local function text(name, value, size, props, parent)
@@ -139,10 +146,10 @@ fades(S.fade, wheel, "BackgroundTransparency")
 for i, order in ipairs(ORDERS) do
 	local angle = (i - 1) * 45
 	local slice = {}
-	slice.light = new("ImageLabel", { Name = "Light" .. i, AnchorPoint = Vector2.new(0.5, 0.5), Position = at(95.25, angle), Size = UDim2.fromScale(112 / SIZE, 94.5 / SIZE), Rotation = angle, BackgroundTransparency = 1, Image = CONFIG.Sheet, ImageRectOffset = Vector2.new(512, 0), ImageRectSize = Vector2.new(512, 432), ImageColor3 = CONFIG.Text, ImageTransparency = 1 }, wheel)
-	local line = new("ImageLabel", { Name = "Line" .. i, AnchorPoint = Vector2.new(0.5, 0.5), Position = at(96.5, angle + 22.5), Size = UDim2.fromScale(80 / SIZE, 5 / SIZE), Rotation = angle + 22.5 - 90, BackgroundTransparency = 1, Image = CONFIG.Sheet, ImageRectOffset = Vector2.new(512, 440), ImageRectSize = Vector2.new(512, 32), ImageColor3 = CONFIG.Text, ImageTransparency = 0.85 }, wheel)
+	slice.light = new("ImageLabel", { Name = "Light" .. i, AnchorPoint = Vector2.new(0.5, 0.5), Position = at(95.25, angle), Size = UDim2.fromScale(112 / SIZE, 94.5 / SIZE), Rotation = angle, BackgroundTransparency = 1, Image = CONFIG.Icons.light, ImageColor3 = CONFIG.Text, ImageTransparency = 1 }, wheel)
+	local line = new("ImageLabel", { Name = "Line" .. i, AnchorPoint = Vector2.new(0.5, 0.5), Position = at(96.5, angle + 22.5), Size = UDim2.fromScale(80 / SIZE, 5 / SIZE), Rotation = angle + 22.5 - 90, BackgroundTransparency = 1, Image = CONFIG.Icons.line, ImageColor3 = CONFIG.Text, ImageTransparency = 0.85 }, wheel)
 	fades(S.fade, line, "ImageTransparency")
-	slice.icon = icon(order.Icon, 31, at(100, angle, -9.5), wheel)
+	slice.icon = icon(order.Icon, 26, at(100, angle, -9.5), wheel)
 	slice.text = text("Order" .. i, order.Text, 20, { AnchorPoint = Vector2.new(0.5, 0.5), Position = at(100, angle, 15), Size = UDim2.fromOffset(92, 22), ZIndex = 2 }, wheel)
 	slice.icon.ZIndex = 2
 	slice.a = fades(S.fade, slice.icon, "ImageTransparency")
@@ -159,7 +166,7 @@ local whoName = text("WhoName", "Everyone", 32, { AnchorPoint = Vector2.new(0.5,
 local whoDoing = text("WhoDoing", "", 19, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 6), Size = UDim2.fromOffset(96, 22), TextTransparency = 0.4 }, middle)
 fades(S.fade, whoName, "TextTransparency")
 fades(S.fade, whoDoing, "TextTransparency")
-local more = icon("more", 15, UDim2.new(0.5, 0, 0.5, 35), middle)
+local more = icon("more", 13, UDim2.new(0.5, 0, 0.5, 35), middle)
 local moreFade = fades(S.fade, more, "ImageTransparency")
 
 local function healthLine(parent, position, anchor, width, group)
@@ -231,7 +238,7 @@ local function put(slice, name, value)
 	end
 	slice.shown = key
 	local function set()
-		slice.icon.ImageRectOffset = rect(name)
+		slice.icon.Image = CONFIG.Icons[name]
 		slice.text.Text = value
 	end
 	if not S.open then
@@ -541,14 +548,11 @@ local button = new("TextButton", { Name = "Whistle", Text = "", AutoButtonColor 
 round(button, 0.5, 0)
 outline(button, 0.75)
 local content = new("Frame", { Name = "Content", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(48, 48), BackgroundTransparency = 1, Active = false }, button)
-local contentFit = new("UIScale", { Name = "Fit" }, content)
-icon("whistle", 20, UDim2.fromOffset(24, 18), content).ImageColor3 = Color3.new(1, 1, 1)
+icon("whistle", 17, UDim2.fromOffset(24, 18), content).ImageColor3 = Color3.new(1, 1, 1)
 buttonLabel = text("Label", "Orders", 15, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 27), Size = UDim2.new(1, 0, 0, 11) }, content)
 
 local function pressed(on)
-	local info = TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-	TweenService:Create(contentFit, info, { Scale = on and 0.985 or 1 }):Play()
-	TweenService:Create(button, info, { BackgroundTransparency = on and 0.46 or 0.5 }):Play()
+	TweenService:Create(button, TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { BackgroundTransparency = on and 0.46 or 0.5 }):Play()
 end
 
 local function putButton()
@@ -639,3 +643,18 @@ while true do
 	button.Visible = on and touch
 	task.wait(0.1)
 end
+
+task.spawn(function()
+	local list = {}
+	for _, id in pairs(CONFIG.Icons) do
+		local image = Instance.new("ImageLabel")
+		image.Image = id
+		table.insert(list, image)
+	end
+	pcall(function()
+		game:GetService("ContentProvider"):PreloadAsync(list)
+	end)
+	for _, image in ipairs(list) do
+		image:Destroy()
+	end
+end)

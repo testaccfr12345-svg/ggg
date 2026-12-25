@@ -36,3 +36,7 @@
 - 2026-12-22: User switched this chat to the strongest (most expensive) model himself, after I advised against it because of his usage. Respect it. Costs about twice the usage, the teams run on it too: use fewer teams at once, and offer to put the teams back on the cheaper model if he hits his limit.
 - 2026-12-22: User: speed matters more than usage ("u can burn 10X time usage just make it faster"). Use many teams in parallel, do not save usage, but the machine has only 4 cores: parallel only where it really makes things faster.
 - Prompts for another Claude (2026-12-23): only what is new and what it applies to. No script locations, no scripting advice, nothing about server side. Prompt as text in chat, parts in one zip, never full scripts.
+- **ICON QUALITY (user, 2026-12-25, "important rule")**: every icon must be the best quality, never blurry, and RE-CHECKED before sending.
+  - Each icon = its OWN 512x512 picture (white, alpha only). NEVER pack icons into one sheet: phones shrink the sheet and every icon gets blurry (guards sheet: 64 px per icon).
+  - After the upload: load it in the real game / Rustudio next to the Build icon (101709534722383), take a picture, look at it big. Not as sharp as Build = redo it, don't send.
+  - Same check for every other UI picture (glow, lines, frames).

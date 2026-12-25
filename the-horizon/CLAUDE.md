@@ -353,6 +353,10 @@ The user's target is her reference screenshot (older design iteration), "just li
 - **Keep their existing names, assets and structure** (see the overview's rules section).
 
 ## Icon PNG rules (user's rules, follow exactly)
+- ICON QUALITY (user, 2026-12-25, "important rule"): every icon must be the best quality, never blurry, and RE-CHECKED before sending.
+  - Each icon = its OWN 512x512 picture (white, alpha only). NEVER pack icons into one sheet: phones shrink the sheet and every icon gets blurry (guards sheet: 64 px per icon).
+  - After the upload: load it in the real game / Rustudio next to the Build icon (101709534722383), take a picture, look at it big. Not as sharp as Build = redo it, don't send.
+  - Same check for every other UI picture (glow, lines, frames).
 0. NEVER upload an image to Roblox until you have SHOWN it clearly (preview: big, small, on dark + yellow) and the user has APPROVED it. Always, for every image.
    Previews: ALL the icons together in ONE picture, each with its NAME written above it, each shown ALONE in its real game colour on the dark background (no yellow boxes, no extra sizes/zooms/colours).
 1. 512x512 PNG, transparent background. The icon is pure WHITE (255,255,255); Roblox tints it with ImageColor3.
