@@ -29,6 +29,8 @@ class Mesh:
             s.add(cv,[s.fix(cv,(0,1+i,1+(i+1)%n),dd) for i in range(n)],[rg(*capuv)]+[rg(capuv[0]+.3*math.cos(i/n*6.28),capuv[1]+.02*math.sin(i/n*6.28)) for i in range(n)])
     def build(s,name,tex):
         me=bpy.data.meshes.new(name);me.from_pydata([tuple(p) for p in s.V],[],s.F);l=me.uv_layers.new(name='UVMap')
+        if hasattr(s,'part'):
+            s.names=sorted(set(s.part));at=me.attributes.new('part','INT','POINT');at.data.foreach_set('value',[s.names.index(x) for x in s.part])
         for p in me.polygons:
             p.use_smooth=True
             for li,vi in zip(p.loop_indices,p.vertices):l.data[li].uv=s.U[vi]
