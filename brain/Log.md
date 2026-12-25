@@ -810,3 +810,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-25 The Horizon: map v2 installed in the test Baseplate and checked live on the phone.
 - 2026-12-25 The Horizon map: less wiggle, calm tooth, smaller pointer, plain game arms (no clothes), same equip/unequip as the other tools, closes before unequip.
 - 2026-12-25 The Horizon: user opened a new Rustudio session and gave the new connection; connected. The map fixes (feedback round 3) were stopped by the user before anything changed, waiting for a go.
+- 2026-12-25 The Horizon map: user said go on; round 3 fixes built and tested offline, installing in the new Rustudio.

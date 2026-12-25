@@ -15,6 +15,7 @@ local CONFIG = {
 	ItemId = "map",
 	ToolName = "Map",
 	Key = Enum.KeyCode.M,
+	Skin = Color3.fromRGB(255, 204, 153),
 	Text = Color3.fromRGB(237, 232, 220),
 	Panel = Color3.fromRGB(16, 21, 19),
 	Spots = {},
@@ -131,7 +132,7 @@ for i = 1, NB do
 	restA[i] = atan2(bend(a, 0) - bend(b, 0), a - b)
 end
 
-local sheet = { x = {}, y = {}, a = {}, f = {}, D = -1, belly = 0, wave = 0, ph = 0, by = MIDY, rho = 0, r = 0, new = true }
+local sheet = { x = {}, y = {}, a = {}, f = {}, D = -1, belly = 0, wave = 0, ph = 0, by = MIDY, rho = 0, new = true }
 local function rollOut(D, belly, wave, ph)
 	local flat = belly == 0 and wave == 0
 	if flat and sheet.D == D and sheet.belly == 0 and sheet.wave == 0 then
@@ -190,7 +191,6 @@ local function rollOut(D, belly, wave, ph)
 		sheet.f[i] = max(0, min(1, (s - se) / span))
 	end
 	sheet.by = by + 0.105 * (1 - sm((D - GAP) / 0.24))
-	sheet.r = b == 0 and R0 + KS * th or 0
 	sheet.rho = b == 0 and -pi / 2 - th or f - pi
 end
 
@@ -225,7 +225,7 @@ local function clip(p, opening, x, j)
 	end
 end
 
-local anim = { opening = false, want = false, x = 10, t = 0, ph = 0, raise = 0, old = nil, oldX = 0, j = 1, oldJ = 1 }
+local anim = { opening = false, want = false, x = 10, t = 0, ph = 0, raise = 0, old = nil, oldX = 0, j = 0.34, oldJ = 0.34, back = false }
 local now, was = {}, {}
 local function pose(t, x, oldX)
 	clip(now, anim.opening, x, anim.j)
@@ -237,9 +237,9 @@ local function pose(t, x, oldX)
 		now.belly += was.belly * k
 		now.wave += was.wave * k
 	end
-	now.M = CF(0.004 * sin(t * 1.1), 0, 0.007 * sin(t * 1.9)) * now.M * rotY(0.25 * sin(t * 1.3))
-	now.belly += 0.007 * sin(t * 2.1) * now.open
-	now.wave += 0.004 * now.open
+	now.M = CF(0.002 * sin(t * 1.1), 0, 0.005 * sin(t * 1.6)) * now.M * rotY(0.12 * sin(t * 1.3))
+	now.belly += 0.003 * sin(t * 1.7) * now.open
+	now.wave += 0.0015 * now.open
 	return now
 end
 
@@ -281,13 +281,57 @@ local function glide(t0, p0, t1, p1, t2, p2, t)
 	return a * (2 * c - 3 * q + 1) + m0 * h * (c - 2 * q + t) + b * (3 * q - 2 * c) + m1 * h * (c - q)
 end
 
-local sim = { a = { 0, 0 }, v = { 0, 0 }, g = {}, gv = {}, X = nil, Y = {}, h = 1 / 120, TR = CFrame.identity, TL = CFrame.identity }
+local sim = { a = { 0, 0 }, v = { 0, 0 }, g = {}, gv = {}, X = {}, cord = nil, turn = V3(0, 0, 0), TR = CFrame.identity, TL = CFrame.identity }
 local function tilt(i, D)
 	local side = i == 1 and 1 or -1
 	local a = max(-0.1, min(0.045, sim.a[i] * side)) * side * sm(now.open * 4)
 	local p = V3(side * D / 2, 0, GRIP)
 	return a == 0 and CFrame.identity or CF(p) * CFrame.Angles(0, a, 0) * CF(-p)
 end
+local function hang(h)
+	local TL = sim.TL
+	local MT = now.M * TL
+	local at = MT * V3(-now.D / 2, sheet.by, TOP)
+	local c = sim.cord
+	local push = V3(0, 0, 0)
+	if c then
+		c.push = c.push:Lerp((at - c.at) * (0.07 / h) + sim.turn, 1 - exp(-15 * h))
+		push = c.push / (1 + c.push.Magnitude / 0.9)
+	end
+	local g = MT:VectorToObjectSpace(V3(0, 0, -1) - push)
+	local k = max(0.35, -g.Z)
+	local x, y = max(0.06, min(0.9, -g.X / k)), max(-0.26, min(0.45, g.Y / k))
+	if not c then
+		c = { push = push, x = x, y = y, u = x, w = y, vx = 0, vy = 0, vu = 0, vw = 0 }
+		sim.cord = c
+	end
+	c.at = at
+	c.vx += ((x - c.x) * 78 - c.vx * 4.6) * h
+	c.vy += ((y - c.y) * 78 - c.vy * 4.6) * h
+	c.x += c.vx * h
+	c.y += c.vy * h
+	c.vu += ((c.x - c.u) * 190 - c.vu * 11) * h
+	c.vw += ((c.y - c.w) * 190 - c.vw * 11) * h
+	c.u += c.vu * h
+	c.w += c.vw * h
+	if c.x < 0.04 then
+		c.x, c.vx = 0.04, max(0, c.vx)
+	end
+	if c.u < 0.04 then
+		c.u, c.vu = 0.04, max(0, c.vu)
+	end
+end
+local function drape()
+	local c, X, TL = sim.cord, sim.X, sim.TL
+	local ox, oy = -now.D / 2 + STX - 0.088, sheet.by + STY - 0.028
+	local p = V3(0, 0, TOP - 0.16)
+	for i = 0, NT do
+		X[i + 1] = TL * V3(ox + p.X - 0.03 * sm(i * LINK / 0.08), oy + p.Y, p.Z)
+		local t = i / NT
+		p += V3(-lp(c.x, c.u, t), lp(c.y, c.w, t), -1).Unit * LINK
+	end
+end
+
 local function settle(h)
 	local M, D = now.M, now.D
 	local axis = M.RightVector
@@ -305,69 +349,7 @@ local function settle(h)
 	end
 	sim.TR, sim.TL = tilt(1, D), tilt(2, D)
 	rollOut(D, now.belly, now.wave, anim.ph)
-	local MT = M * sim.TL
-	local ox, oy = -D / 2 + STX, sheet.by + STY
-	local anchor = MT * V3(ox - 0.088, oy - 0.028, TOP - 0.16)
-	local X, Y = sim.X, sim.Y
-	if not X then
-		X = {}
-		for i = 1, NT + 1 do
-			X[i] = anchor - V3(0, 0, 0.03 * (i - 1))
-			Y[i] = X[i]
-		end
-		sim.X = X
-	end
-	local fall = V3(0, 0, -46 * h * h)
-	local keep, cap = (1 - 13 * h) * h / sim.h, 7.5 * h
-	sim.h = h
-	X[1] = anchor
-	for i = 2, NT + 1 do
-		local v = (X[i] - Y[i]) * keep
-		local m = v.Magnitude
-		if m > cap then
-			v *= cap / m
-		end
-		Y[i] = X[i]
-		X[i] = X[i] + v + fall
-	end
-	for it = 1, 9 do
-		for i = 1, NT do
-			local a, b = X[i], X[i + 1]
-			local d = b - a
-			local l = max(d.Magnitude, 1e-6)
-			local e = d * ((l - LINK) / l)
-			if i == 1 then
-				X[2] = b - e
-			else
-				X[i], X[i + 1] = a + e * 0.42, b - e * 0.58
-			end
-		end
-		if it % 3 == 0 then
-			for i = 2, NT + 1 do
-				local p = MT:PointToObjectSpace(X[i])
-				local qx, qy = p.X - ox, p.Y - oy
-				local r = i >= NT - 3 and 0.132 or 0.112
-				local l = sqrt(qx * qx + qy * qy)
-				if l < r or qx > -0.02 then
-					qx, qy = min(qx, -0.03), qy - 0.004
-					l = sqrt(qx * qx + qy * qy)
-					local k = max(r, l) / l
-					local n = MT * V3(ox + qx * k, oy + qy * k, p.Z)
-					Y[i] += (n - X[i]) * 0.97
-					X[i] = n
-					p = MT:PointToObjectSpace(n)
-				end
-				qx, qy = p.X - D / 2, p.Y - MIDY
-				r = sheet.r + (i >= NT - 3 and 0.052 or 0.036)
-				l = sqrt(qx * qx + qy * qy)
-				if l < r then
-					local n = MT * V3(D / 2 + qx * r / l, MIDY + qy * r / l, p.Z)
-					Y[i] += (n - X[i]) * 0.97
-					X[i] = n
-				end
-			end
-		end
-	end
+	hang(h)
 end
 
 local function new(className, props, parent)
@@ -493,38 +475,32 @@ local function buildArms(character)
 	model.Name = "HorizonMapView"
 	local kits = ReplicatedStorage:FindFirstChild("ToolViewModels")
 	local kit = kits and kits:FindFirstChild("TorchHoldAnim1")
-	local colors = character:FindFirstChildOfClass("BodyColors")
 	view.arms = {}
 	for _, side in ipairs({ "Left", "Right" }) do
 		local name = side .. " Arm"
 		local arm = kit and kit:FindFirstChild(name, true)
-		arm = arm and arm:Clone() or Instance.new("Part")
-		for _, d in ipairs(arm:GetChildren()) do
-			if not d:IsA("SpecialMesh") then
-				d:Destroy()
+		if arm then
+			arm = arm:Clone()
+			for _, d in ipairs(arm:GetChildren()) do
+				if not d:IsA("SpecialMesh") then
+					d:Destroy()
+				end
 			end
+		else
+			arm = new("Part", { Size = V3(0.55, 4.4, 0.55), Color = CONFIG.Skin }, nil)
+			new("SpecialMesh", { MeshType = Enum.MeshType.FileMesh, MeshId = side == "Left" and "rbxassetid://488154609" or "rbxassetid://488154808", Scale = V3(0.006, 0.022, 0.006) }, arm)
 		end
 		arm.Name = name
-		arm.Transparency, arm.LocalTransparencyModifier = 0, 0
+		arm.Transparency = 0
 		arm.Material = Enum.Material.SmoothPlastic
-		arm.Size = V3(arm.Size.X, 4.4, arm.Size.Z)
-		if colors then
-			arm.Color = side == "Left" and colors.LeftArmColor3 or colors.RightArmColor3
+		local mesh = arm:FindFirstChildWhichIsA("SpecialMesh")
+		if mesh then
+			local k = 0.7 / arm.Size.X
+			mesh.Scale = V3(mesh.Scale.X * k, mesh.Scale.Y, mesh.Scale.Z * k)
 		end
+		arm.Size = V3(0.7, 4.4, 0.7)
 		arm.Parent = model
 		view.arms[side] = arm
-	end
-	view.extra = {}
-	local dressed = Look and pcall(Look.dress, model, character, 0.7)
-	if not dressed then
-		for _, arm in pairs(view.arms) do
-			arm.Size = V3(0.7, 4.4, 0.7)
-		end
-	end
-	for _, d in ipairs(model:GetDescendants()) do
-		if d:IsA("Weld") and d.Part0 and d.Part1 then
-			table.insert(view.extra, { part = d.Part1, arm = d.Part0, at = d.C0 * d.C1:Inverse() })
-		end
 	end
 	for _, d in ipairs(model:GetDescendants()) do
 		if d:IsA("BasePart") then
@@ -534,11 +510,8 @@ local function buildArms(character)
 		elseif d:IsA("SpecialMesh") then
 			d.Scale *= S
 			d.Offset *= S
-		elseif d:IsA("JointInstance") then
-			d:Destroy()
 		end
 	end
-	view.shirt, view.colors, view.armor = character:FindFirstChildOfClass("Shirt"), colors, character:GetAttribute("ArmorSet") or ""
 	view.owner = character
 	view.model = model
 	if view.map then
@@ -570,13 +543,13 @@ local function buildMark(own, text, color)
 	local part = new("Part", { Name = "Mark", Transparency = 1, Size = V3(480 / FACE * S, 240 / FACE * S, 0.002) }, nil)
 	ghost(part)
 	local gui = new("SurfaceGui", { Face = Enum.NormalId.Front, SizingMode = Enum.SurfaceGuiSizingMode.FixedSize, CanvasSize = Vector2.new(480, 240), LightInfluence = 1, Adornee = part }, part)
-	local size = own and 93.4 or 72.3
+	local size = own and 74 or 58
 	local mark = { part = part, images = {}, own = own }
 	for i = 1, 2 do
 		mark.images[i] = new("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(240, 70), Size = UDim2.fromOffset(size, size), BackgroundTransparency = 1, Image = CONFIG.Arrow, ImageRectOffset = Vector2.new((i - 1) * 256, 0), ImageRectSize = Vector2.new(256, 256), ImageColor3 = i == 1 and Color3.new(1, 1, 1) or color, ZIndex = i }, gui)
 	end
-	mark.label = new("TextLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(240, own and 132 or 124), Size = UDim2.fromOffset(470, 90), BackgroundTransparency = 1, Font = Enum.Font.PatrickHand, Text = text, TextSize = own and 84 or 76, TextColor3 = own and CONFIG.YouText or CONFIG.FriendText, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 3 }, gui)
-	mark.stroke = new("UIStroke", { Color = CONFIG.Halo, Thickness = 5, Transparency = 0.35, LineJoinMode = Enum.LineJoinMode.Round }, mark.label)
+	mark.label = new("TextLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(240, own and 120 or 114), Size = UDim2.fromOffset(470, 90), BackgroundTransparency = 1, Font = Enum.Font.PatrickHand, Text = text, TextSize = own and 68 or 62, TextColor3 = own and CONFIG.YouText or CONFIG.FriendText, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 3 }, gui)
+	mark.stroke = new("UIStroke", { Color = CONFIG.Halo, Thickness = 4, Transparency = 0.35, LineJoinMode = Enum.LineJoinMode.Round }, mark.label)
 	return mark
 end
 
@@ -666,15 +639,16 @@ local function drawMarks(space, camera, alpha)
 end
 
 local function toggle()
-	if view.shown then
+	if view.shown and not view.leaving then
 		anim.want = not anim.want
 	end
 end
 
 local function reset()
 	anim.opening, anim.want, anim.x, anim.t, anim.ph, anim.raise, anim.old = false, false, 10, 0, 0, 0, nil
-	sim.X, sim.g, sim.gv, sim.a, sim.v = nil, {}, {}, { 0, 0 }, { 0, 0 }
+	sim.cord, sim.g, sim.gv, sim.a, sim.v = nil, {}, {}, { 0, 0 }, { 0, 0 }
 	sheet.D = -1
+	anim.back, view.look, view.shift, view.last, sim.turn = false, nil, nil, nil, V3(0, 0, 0)
 	view.motion = Look and Look.newMotion and Look.newMotion() or nil
 	view.pull = {}
 end
@@ -716,18 +690,19 @@ local function place(shift)
 			set(2 + i, cf)
 		end
 	end
+	drape()
 	local X = sim.X
 	local q = sim.TL.Rotation
 	local last = q * V3(0, 0, -1)
 	for i = 1, NT + 1 do
-		local d = M:VectorToObjectSpace(X[min(NT + 1, i + 1)] - X[max(1, i - 1)]).Unit
+		local d = (X[min(NT + 1, i + 1)] - X[max(1, i - 1)]).Unit
 		local axis = last:Cross(d)
 		local s = axis.Magnitude
 		if s > 1e-5 then
 			q = CFrame.fromAxisAngle(axis / s, atan2(s, last:Dot(d))) * q
 		end
 		last = d
-		set(2 + NB + i, CF(M:PointToObjectSpace(X[i])) * q)
+		set(2 + NB + i, CF(X[i]) * q)
 	end
 	local grip = M * sim.TR * V3(D / 2 + lp(0.27, 0.13, sm(now.open)), MIDY, lp(-0.9, GRIP, now.slide))
 	local held = M * RREL
@@ -752,11 +727,6 @@ local function place(shift)
 	for part, cf in pairs(arms) do
 		part.CFrame = view.camera.CFrame * small(cf)
 	end
-	for _, e in ipairs(view.extra) do
-		if arms[e.arm] then
-			e.part.CFrame = view.camera.CFrame * small(arms[e.arm] * e.at)
-		end
-	end
 	return space
 end
 
@@ -777,26 +747,74 @@ local function canShow(character, camera)
 	return (eye - camera.Focus.Position).Magnitude < 1 or (eye - head.Position).Magnitude < 1
 end
 
+local function lift(r)
+	local k = 1 - r * r * r * (r * (r * 6 - 15) + 10)
+	return CF(0, -1.5 * k, 0.4 * k) * CFrame.Angles(-0.4 * k, 0, 0)
+end
+local function others(camera, cf)
+	local parts, cfs = {}, {}
+	local at = camera.CFrame * cf * camera.CFrame:Inverse()
+	for _, m in ipairs(camera:GetChildren()) do
+		if m ~= view.model and m:IsA("Model") and m:FindFirstChild("Right Arm") then
+			for _, d in ipairs(m:GetDescendants()) do
+				if d:IsA("BasePart") then
+					table.insert(parts, d)
+					table.insert(cfs, at * d.CFrame)
+				end
+			end
+		end
+	end
+	if #parts > 0 then
+		workspace:BulkMoveTo(parts, cfs, Enum.BulkMoveMode.FireCFrameChanged)
+	end
+end
+local function hide()
+	view.shown, view.leaving = false, false
+	view.model.Parent = nil
+	reset()
+end
+
+local AWAY = CF(0, -60, 0)
 local function step(dt)
 	dt = min(dt, 0.1)
 	local camera = workspace.CurrentCamera
 	local character = player.Character
 	local held, tool = heldMap(character)
-	local show = held and camera ~= nil and canShow(character, camera)
+	local can = (held or view.shown or view.rise) and camera ~= nil and canShow(character, camera)
+	local show = held and can
 	if show and not view.map then
 		show = buildMap() ~= nil
 	end
-	if not show then
+	local leaving = not held and can and view.shown and view.owner == character
+	if not held and view.tool then
+		hideTool(view.tool, 0)
+		view.tool = nil
+	end
+	if not show and not leaving then
 		if view.shown then
-			view.shown = false
-			view.model.Parent = nil
-			reset()
+			hide()
 		end
 		if view.tool then
 			hideTool(view.tool, 0)
 			view.tool = nil
 		end
+		if view.rise then
+			view.rise = can and view.rise + dt / 0.45 or 1
+			if view.rise < 1 then
+				others(camera, small(lift(view.rise)))
+			else
+				view.rise = nil
+			end
+		end
 		return
+	end
+	view.rise = nil
+	view.leaving = leaving
+	if leaving then
+		anim.want = false
+		if anim.opening and anim.x < PULL1 then
+			anim.back = true
+		end
 	end
 	if not Look and not view.asked then
 		view.asked = true
@@ -806,7 +824,7 @@ local function step(dt)
 			Look = ok and type(result) == "table" and result or nil
 		end
 	end
-	if view.owner ~= character or view.shirt ~= character:FindFirstChildOfClass("Shirt") or view.colors ~= character:FindFirstChildOfClass("BodyColors") or view.armor ~= (character:GetAttribute("ArmorSet") or "") then
+	if view.owner ~= character then
 		buildArms(character)
 	end
 	if not view.shown then
@@ -817,48 +835,68 @@ local function step(dt)
 	if view.model.Parent ~= camera then
 		view.model.Parent = camera
 	end
-	if tool then
+	if held and tool then
 		view.tool = tool
 		hideTool(tool, 1)
-	else
-		for _, other in ipairs(camera:GetChildren()) do
-			if other ~= view.model and other:IsA("Model") and other:FindFirstChild("Right Arm") then
-				hideTool(other, 1)
-			end
-		end
 	end
+	others(camera, AWAY)
 	lens(max(0.68, min(1, 0.70020754 / math.tan(rad(camera.FieldOfView) / 2))))
-	if anim.want ~= anim.opening and anim.x >= (anim.opening and TO or TC) then
+	if anim.want ~= anim.opening and not anim.back and anim.x >= (leaving and PULL1 or anim.opening and TO or TC) then
 		anim.old, anim.oldX, anim.oldJ = anim.opening, anim.x, anim.j
-		anim.j = anim.j < 1 and math.random() < 0.5 and 1 or 0.45 + 0.25 * math.random()
+		anim.j = anim.j < 0.3 and math.random() < 0.5 and 0.34 or 0.14 + 0.09 * math.random()
 		anim.opening, anim.x, anim.ph = anim.want, 0, 0
 	end
+	local rx, ry = 0, 0
+	if view.look then
+		rx, ry = view.look:ToObjectSpace(camera.CFrame):ToEulerAnglesYXZ()
+		rx, ry = max(-9, min(9, rx / dt)), max(-9, min(9, ry / dt))
+	end
+	local move = view.shift and view.last and (view.shift.Position - view.last.Position) / dt or V3(0, 0, 0)
+	view.look, view.last = camera.CFrame, view.shift
+	sim.turn = V3(-0.2 * ry + 0.06 * rx + 0.22 * move.X, -0.09 * rx - 0.1 * ry - 0.22 * move.Z, 0.12 * move.Y)
 	local n = max(1, min(6, math.ceil(dt * 120 - 0.01)))
 	local h = dt / n
 	for _ = 1, n do
+		local go = h * (view.leaving and 1.5 or 1)
 		anim.t += h
-		anim.x += h
-		anim.oldX += h
+		if anim.back then
+			anim.x -= h * 1.6
+			if anim.x <= 0 then
+				anim.back, anim.opening, anim.x, anim.old = false, false, 10, nil
+			end
+		else
+			anim.x += go
+		end
+		anim.oldX += go
 		anim.ph += h * (anim.opening and 0.35 + 3.4 * (1 - sm((anim.x - TO) / 1.5)) or -2.65)
 		pose(anim.t, anim.x, anim.oldX)
 		settle(h)
 	end
 	local shift = CFrame.identity
 	if view.motion then
-		local ok, cf = pcall(Look.motion, view.motion, dt, camera, character, 1 - 0.5 * now.open)
+		local ok, cf = pcall(Look.motion, view.motion, dt, camera, character, 1 - 0.6 * now.open)
 		shift = ok and cf or shift
 	end
-	if anim.raise < 1 then
+	if not leaving then
 		anim.raise = min(1, anim.raise + dt / 0.45)
-		local r = anim.raise
-		local k = 1 - r * r * r * (r * (r * 6 - 15) + 10)
-		shift *= CF(0, -1.5 * k, 0.4 * k) * CFrame.Angles(-0.4 * k, 0, 0)
+	elseif not anim.opening and anim.x >= 0.86 then
+		anim.raise = max(0, anim.raise - dt / 0.3)
+		if anim.raise <= 0 then
+			hide()
+			view.rise = 0
+			others(camera, small(lift(0)))
+			return
+		end
+	end
+	if anim.raise < 1 then
+		shift *= lift(anim.raise)
 	end
 	if Look and Look.wallPull then
 		local at = B2G * now.M.Position
 		local ok, cf = pcall(Look.wallPull, view.pull, camera.CFrame, at.Unit * (at.Magnitude + 0.5), S, max(0.8, -at.Z - 0.4), at)
 		shift = ok and cf * shift or shift
 	end
+	view.shift = shift
 	drawMarks(place(shift), camera, now.marks)
 end
 
@@ -924,7 +962,7 @@ task.defer(putButton)
 
 RunService:BindToRenderStep("HorizonMap", Enum.RenderPriority.Camera.Value + 4, function(dt)
 	step(dt)
-	local show = touch and view.shown and not menuOpen()
+	local show = touch and view.shown and not view.leaving and not menuOpen()
 	if show and not button.Visible then
 		putButton()
 	end

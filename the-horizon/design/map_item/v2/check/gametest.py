@@ -13,10 +13,11 @@ local pg=MAKE('PlayerGui',{Name='PlayerGui'},me);local function person(pl,x,z) l
 local ch,hu=person(me,10,20);local cam=MAKE('Camera',{Name='Camera',FieldOfView=70,CameraSubject=hu,CFrame=CFrame.new(10,5,20)*CFrame.Angles(0,.8,0)*CFrame.Angles(-.2,0,0)},workspace);cam.Focus=cam.CFrame;workspace.CurrentCamera=cam
 local pal=MAKE('Player',{Name='Pal',UserId=2,DisplayName='Milo'},P);person(pal,300,-200)
 local foe=MAKE('Player',{Name='Foe',UserId=99,DisplayName='Stranger'},P);person(foe,0,0)
-local u=game:GetService('UserInputService');u.TouchEnabled=true;u.KeyboardEnabled=false
-'''+('''
 local kits=MAKE('Folder',{Name='ToolViewModels'},RS);local kit=MAKE('Model',{Name='TorchHoldAnim1'},kits)
 for _,n in ipairs({'Left Arm','Right Arm'}) do local a=MAKE('Part',{Name=n,Size=Vector3.new(.55,4.4,.55)},kit);MAKE('SpecialMesh',{Scale=Vector3.new(1,1,1),Offset=Vector3.new(0,0,0)},a) end
+workspace.BulkMoveTo=function(_,ps,cs) for i,q in ipairs(ps) do q.CFrame=cs[i] end end
+local u=game:GetService('UserInputService');u.TouchEnabled=true;u.KeyboardEnabled=false
+'''+('''
 local lm=MAKE('ModuleScript',{Name='ViewModelLook'},RS);require=function() return LOOKMOD end
 local armor=MAKE('Folder',{Name='Armor'},ch);local ap=MAKE('Part',{Name='Sleeve',Size=Vector3.new(1.1,.9,1.1)},armor);ap:SetAttribute('Limb','Right Arm');ap:SetAttribute('Offset',CFrame.new(0,-.5,0))
 ''' if LOOK else '')+'''
@@ -41,14 +42,30 @@ for f=1,math.floor(5.6*FPSV+.5) do
   for _,b in ipairs(m:GetDescendants()) do if b.ClassName=='Bone' and b.Name~='Root' then out('b:'..b.Name,b.Transform) end end
   for _,x in ipairs(v:GetChildren()) do if x.Name=='Mark' then local g=x:GetChildren()[1];local l=g:FindFirstChildOfClass('TextLabel');out('mark:'..l.Text,x.CFrame);print('ang '..l.Text..' '..g:FindFirstChildOfClass('ImageLabel').Rotation..' '..l.TextTransparency) end end
 end
-tool.Parent=nil;STEP(dt);assert(not btn.Visible);assert(cam:FindFirstChild('HorizonMapView')==nil)
+
+local function gone() return cam:FindFirstChild('HorizonMapView')==nil end
+local function gap() local v=cam:FindFirstChild('HorizonMapView');if not v then return -1 end local h=v:FindFirstChild('Handle');local a,b=h:FindFirstChild('RS',true),h:FindFirstChild('LS',true) return (a.Transform.p-b.Transform.p).Magnitude end
+local function away(tag) local n=0;tool.Parent=nil;while not gone() and n<400 do STEP(dt);n+=1;assert(not btn.Visible,'button hidden while leaving') end;print('LOGIC put away '..tag..' takes '..n/FPSV..' s') return n end
+local fist=MAKE('Model',{Name='Fists'},cam);local fa=MAKE('Part',{Name='Right Arm',CFrame=cam.CFrame*CFrame.new(0,-.3,-.6)},fist);local home=fa.CFrame
+local function fists() local r=cam.CFrame:Inverse()*fa.CFrame;fa.CFrame=home return r.p end
+local n=away('closed');assert(n<=20)
+local q=fists();print('LOGIC hands start at '..q.X..' '..q.Y..' '..q.Z);for i=1,60 do STEP(dt);if i==10 or i==60 then q=fists();print('LOGIC hands after '..i..' '..q.X..' '..q.Y..' '..q.Z) else fists() end end
+tool.Parent=ch;for i=1,60 do STEP(dt);fists() end;btn.Activated:Fire();for i=1,120 do STEP(dt);fists() end;assert(btn:FindFirstChild('Label').Text=='Close');n=away('open');assert(n>40 and n<75)
+for _,k in ipairs({6,14,24,40,60}) do tool.Parent=ch;for i=1,60 do STEP(dt);fists() end;btn.Activated:Fire();for i=1,k do STEP(dt);fists() end;away('while opening '..k) end
+tool.Parent=ch;for i=1,60 do STEP(dt);fists() end;btn.Activated:Fire();for i=1,20 do STEP(dt);fists() end;tool.Parent=nil;for i=1,5 do STEP(dt);fists() end;tool.Parent=ch;for i=1,120 do STEP(dt);fists() end;assert(btn.Visible and btn:FindFirstChild('Label').Text=='Open','back in hand closed')
+fist:Destroy()
+local function tip() local h=cam:FindFirstChild('HorizonMapView'):FindFirstChild('Handle');return (cam.CFrame:Inverse()*(h.CFrame*h:FindFirstChild('Root').CFrame*h:FindFirstChild('T14',true).CFrame*h:FindFirstChild('T14',true).Transform)).p end
+local function shake(tag) for i=1,300 do STEP(dt) end local p,w,jit,big=tip(),nil,0,0;for i=1,300 do local e=1/60*(.55+.9*math.random());STEP(e);local z=tip();local v=z-p;if w then jit=math.max(jit,(v-w).Magnitude) end;big=math.max(big,v.Magnitude);w=v;p=z end;print('LOGIC tooth '..tag..' standing still: biggest step '..big*4 ..' biggest shake '..jit*4)
+ local keep=cam.CFrame;local a=tip();local m=0;for i=1,20 do cam.CFrame=cam.CFrame*CFrame.Angles(0,-3*dt,0);cam.Focus=cam.CFrame;STEP(dt);m=math.max(m,(tip()-a).Magnitude) end;local w2,p2,j2=nil,tip(),0;for i=1,120 do STEP(dt);local z=tip();local v=z-p2;m=math.max(m,(z-a).Magnitude);if w2 then j2=math.max(j2,(v-w2).Magnitude) end;w2=v;p2=z end;print('LOGIC tooth '..tag..' after a turn: swings '..m*4 ..' studs, roughest step change '..j2*4);cam.CFrame=keep;cam.Focus=keep end
+if SHAKE then shake('closed');btn.Activated:Fire();shake('open');btn.Activated:Fire();for i=1,120 do STEP(dt) end end
+tool.Parent=nil;for i=1,60 do STEP(dt) end;assert(not btn.Visible);assert(cam:FindFirstChild('HorizonMapView')==nil)
 tool.Parent=ch;STEP(dt);STEP(dt);assert(btn:FindFirstChild('Label').Text=='Open')
 btn.Activated:Fire();btn.Activated:Fire();btn.Activated:Fire();for i=1,30 do STEP(dt) end;btn.Activated:Fire();for i=1,300 do STEP(dt) end;assert(btn:FindFirstChild('Label').Text=='Open')
 hu.State=Enum.HumanoidStateType.Swimming;STEP(dt);assert(not btn.Visible);hu.State=1;CLOCK+=1;STEP(dt);assert(btn.Visible)
 hu.Health=0;STEP(dt);assert(not btn.Visible);local ch2,hu2=person(me,50,60);cam.CameraSubject=hu2;tool.Parent=ch2;ch:Destroy();STEP(dt);assert(btn.Visible)
 local function snap() local r={} for _,b in ipairs(cam:FindFirstChild('HorizonMapView'):FindFirstChild('Handle'):GetDescendants()) do if b.ClassName=='Bone' and b.Name:sub(1,1)=='S' then local t=b.Transform r[b.Name]={t.p.X,t.p.Y,t.p.Z,table.unpack(t.r)} end end return r end
 local function far(a,b) local m=0 for k,v in pairs(a) do for i,x in ipairs(v) do m=math.max(m,math.abs(x-b[k][i])) end end return m end
-for i=1,60 do STEP(dt) end;local shut=snap();btn.Activated:Fire();for i=1,200 do STEP(dt) end;local open=snap();tool.Parent=nil;STEP(dt);tool.Parent=ch2;STEP(dt);local again=snap()
+for i=1,60 do STEP(dt) end;local shut=snap();btn.Activated:Fire();for i=1,200 do STEP(dt) end;local open=snap();tool.Parent=nil;for i=1,90 do STEP(dt) end;tool.Parent=ch2;STEP(dt);local again=snap()
 print('LOGIC open vs closed '..far(shut,open)..' | put away open, take out again vs closed '..far(shut,again))
 btn.Activated:Fire();for i=1,200 do STEP(dt) end;btn.Activated:Fire();for i=1,400 do STEP(dt) end;print('LOGIC opened and closed again vs closed '..far(shut,snap()))
 local worst=0;for i,fps in ipairs({15,24,120,240}) do for j=1,60 do STEP(1/fps) end btn.Activated:Fire() for j=1,fps*2 do STEP(1/fps) local q=cam:FindFirstChild('HorizonMapView'):FindFirstChild('Handle');local h=q:FindFirstChild('T0',true);local a,b=h.Transform.p,q:FindFirstChild('T14',true).Transform.p;worst=math.max(worst,a.Magnitude,b.Magnitude) end end
@@ -62,9 +79,9 @@ if '--spots' in sys.argv:src=src.replace('Spots = {}','Spots = { { World = Vecto
 look=open(S+'vm/ViewModelLook.lua').read()
 J=[x[2:] for x in sys.argv if x.startswith('j=')]
 if J:
-    q='anim.j = anim.j < 1 and math.random() < 0.5 and 1 or 0.45 + 0.25 * math.random()';assert src.count(q)==1;src=src.replace(q,'anim.j = '+J[0])
+    q='anim.j = anim.j < 0.3 and math.random() < 0.5 and 0.34 or 0.14 + 0.09 * math.random()';assert src.count(q)==1;src=src.replace(q,'anim.j = '+J[0])
 
-full='realclock=os.clock\n'+open(W+'mock.lua').read()+f'\nFPSV={FPS}\nLOOKMOD=(function()\n{look}\nend)()\nlocal function MAIN()\n{src}\nend\n'+drv
+full='realclock=os.clock\n'+open(W+'mock.lua').read()+f'\nFPSV={FPS}\nSHAKE=true\nLOOKMOD=(function()\n{look}\nend)()\nlocal function MAIN()\n{src}\nend\n'+drv
 open(W+'run%d.lua'%__import__('os').getpid(),'w').write(full);r=subprocess.run([S+'luau/luau',W+'run%d.lua'%__import__('os').getpid()],capture_output=True,text=True,timeout=55)
 if r.returncode or r.stderr:print(r.stderr[:1500],r.stdout[-600:]);sys.exit(1)
 fr=[];rest={};cam=None
