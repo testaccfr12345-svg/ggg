@@ -796,3 +796,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-25 The Horizon: map open/close animation with the game's own arms; map face = only his picture.
 - 2026-12-25 The Horizon: map animation must be simple: just open it well, no rope taken off.
 - 2026-12-25 The Horizon: no-rope map video sent; previews must be quick to make.
+- 2026-12-25 The Horizon: map model + animation approved, upload OK, button opens and closes.
