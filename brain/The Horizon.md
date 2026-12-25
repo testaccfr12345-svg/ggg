@@ -579,3 +579,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - User idea: the PIRATE SHIP carries PRISONERS. Kill ALL the pirates on it, then you can release the prisoners and they become GUARDS for you.
 - He wants a COMMANDING UI for them: whistle to guard, whistle to follow, "and other things". Picture first, then build (UI only).
 - I have never seen the ship or pirate models (not in my Dec 17 copy of the game).
+- 2026-12-25: showed 3 command UIs (A whistle wheel with 6 orders + "Everyone" in the middle, B quick buttons around the whistle button, C guards window; `design/guards/make.js <out> <background>`). HE PICKED "something like A" = the WHEEL. Before more drawing he wants the LIST OF COMMANDS. Sent him 13 numbered ones to pick from (max 8 fit on the wheel), my pick 1-8.
