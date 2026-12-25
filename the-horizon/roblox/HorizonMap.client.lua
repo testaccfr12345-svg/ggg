@@ -33,14 +33,14 @@ local TAU = pi * 2
 local S = 0.25
 local BW, BH, MW, MH, SX = 0.985, 1.075, 1.73, 1.926, 1.105
 local GAP = SX - BW
-local R0 = 0.1
-local KS = 0.058 / TAU
+local R0 = 0.13
+local KS = 0.079 / TAU
 local WID = 2 * BW
 local NB, NT = 24, 14
 local LINK = 0.47 / NT
 local TOP, GRIP = 1.25, -1.4
 local DC, DO = GAP, 2 * SX
-local STX, STY = 0.017625074, 0.027217863
+local STX, STY = 0.008088737, 0.021584695
 local TO, TC = 1.4, 1.04
 local PULL0, PULL1, GRAB, LET = 0.26, 0.87, 0.27, 0.53
 
@@ -59,7 +59,7 @@ end
 
 local LAT = CF(-1.44957, 1.1242, -2.1713, 0.830358, -0.279925, 0.481839, -0.519779, -0.700771, 0.488658, 0.200888, -0.6562, -0.727378)
 local RAT = CF(2.29971, 1.53287, -2.5172, 0.892429, 0.169855, 0.418002, -0.24114, -0.603457, 0.760076, 0.38135, -0.77911, -0.497584)
-local HOLD = CF(1.46351, 2.60676, -0.837125, 0.552283, -0.765495, -0.330164, 0.686999, 0.642259, -0.339962, 0.47229, -0.0390683, 0.880603)
+local HOLD = CF(1.46487, 2.60562, -0.837055, 0.552283, -0.765495, -0.330164, 0.686999, 0.642259, -0.339962, 0.47229, -0.0390683, 0.880603)
 local RREL = HOLD:Inverse() * RAT
 local LEFT0 = LAT * V3(0, -2.2, 0)
 local LROT, RROT = LAT.Rotation, RAT.Rotation
@@ -111,8 +111,8 @@ end
 local function bend(x, z)
 	local q = min(1.2, math.abs(x) / BW)
 	local t = z / BH
-	local y = -0.07 * q ^ 2.2 + 0.013 * sin(x * 4.1 + z * 1.6 + 0.6) + 0.009 * cos(z * 4.7 + x * 1.9) + 0.01 * cos((z - 0.9) / 0.288 * 6.283) * q ^ 4
-	return y - 0.04 * max(0, -t) ^ 3 * (1 - q * q * 0.6) + 0.04 * max(0, t) ^ 4 * (1 - q * q * 0.5)
+	local y = -0.07 * q ^ 2.2 + 0.006 * sin(x * 4.1 + z * 1.6 + 0.6) + 0.005 * cos(z * 4.7 + x * 1.9) + 0.004 * cos((z - 0.864) / 0.288 * 6.283) * q ^ 4
+	return y - 0.018 * max(0, -t) ^ 3 * (1 - q * q * 0.6) + 0.018 * max(0, t) ^ 4 * (1 - q * q * 0.5)
 end
 
 local YR, YL = bend(BW, 0), bend(-BW, 0)
@@ -189,7 +189,7 @@ local function rollOut(D, belly, wave, ph)
 		sheet.a[i] = atan2(y1 - y0, x1 - x0) - restA[i]
 		sheet.f[i] = max(0, min(1, (s - se) / span))
 	end
-	sheet.by = by
+	sheet.by = by + 0.105 * (1 - sm((D - GAP) / 0.24))
 	sheet.rho = b == 0 and -pi / 2 - th or f - pi
 end
 
@@ -345,7 +345,7 @@ local function settle(h)
 			for i = 2, NT + 1 do
 				local p = MT:PointToObjectSpace(X[i])
 				local qx, qy = p.X - ox, p.Y - oy
-				local r = i >= NT - 3 and 0.12 or 0.1
+				local r = i >= NT - 3 and 0.126 or 0.106
 				local l = sqrt(qx * qx + qy * qy)
 				if l < r or qx > -0.02 then
 					qx, qy = min(qx, -0.03), qy - 0.004
@@ -413,7 +413,7 @@ local function buildMap()
 		mesh.TextureID = CONFIG.Paper
 	end
 	local size = mesh.Size
-	mesh.Size = size * (2.903886 * S / max(size.X, size.Y, size.Z))
+	mesh.Size = size * (2.894 * S / max(size.X, size.Y, size.Z))
 	local found, all = {}, {}
 	for _, d in ipairs(mesh:GetDescendants()) do
 		if d:IsA("Bone") then
@@ -613,7 +613,7 @@ local function drawMarks(space, camera, alpha)
 			end
 			local mark = view.marks[other.UserId]
 			if not mark then
-				mark = buildMark(own, own and "You" or other.DisplayName, own and CONFIG.You or CONFIG.Friends[(tone - 1) % #CONFIG.Friends + 1])
+				mark = buildMark(own, own and "Me" or other.DisplayName, own and CONFIG.You or CONFIG.Friends[(tone - 1) % #CONFIG.Friends + 1])
 				mark.who = other
 				view.marks[other.UserId] = mark
 			end
@@ -631,7 +631,7 @@ local function drawMarks(space, camera, alpha)
 				if dir and dir.X * dir.X + dir.Z * dir.Z > 1e-4 then
 					mark.turn = math.deg(atan2(re * dir.X - im * dir.Z, -(im * dir.X + re * dir.Z)))
 				end
-				u, v = max(0.07, min(MW - 0.07, u)), max(0.07, min(MH - 0.12, v))
+				u, v = max(0.13, min(MW - 0.13, u)), max(0.13, min(MH - 0.2, v))
 				local x, z = u - MW / 2, MH / 2 - v
 				local g = max(0, min(NB - 1.001, turnAt(BW - x) / FULL * (NB - 1)))
 				local i = floor(g) + 1
