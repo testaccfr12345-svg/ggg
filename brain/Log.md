@@ -834,3 +834,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-25 The Horizon: he wants only the whistle model + the wheel UI script, UI first.
 - 2026-12-25 The Horizon: wheel slice "Don't fight" -> switch Aggressive / Passive.
 - 2026-12-25 The Horizon: middle of the wheel = choose who (everyone or a guard by name).
+- 2026-12-25 The Horizon: "show me the pic first": always the picture before building on. Wheel v2 sent, waiting for OK.
