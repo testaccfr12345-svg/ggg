@@ -34,7 +34,7 @@ local S = 0.25
 local BW, BH, MW, MH, SX = 0.985, 1.075, 1.73, 1.926, 1.105
 local GAP = SX - BW
 local R0 = 0.13
-local KS = 0.079 / TAU
+local KS = 0.082 / TAU
 local WID = 2 * BW
 local NB, NT = 24, 14
 local LINK = 0.47 / NT
@@ -131,7 +131,7 @@ for i = 1, NB do
 	restA[i] = atan2(bend(a, 0) - bend(b, 0), a - b)
 end
 
-local sheet = { x = {}, y = {}, a = {}, f = {}, D = -1, belly = 0, wave = 0, ph = 0, by = MIDY, rho = 0, new = true }
+local sheet = { x = {}, y = {}, a = {}, f = {}, D = -1, belly = 0, wave = 0, ph = 0, by = MIDY, rho = 0, r = 0, new = true }
 local function rollOut(D, belly, wave, ph)
 	local flat = belly == 0 and wave == 0
 	if flat and sheet.D == D and sheet.belly == 0 and sheet.wave == 0 then
@@ -190,6 +190,7 @@ local function rollOut(D, belly, wave, ph)
 		sheet.f[i] = max(0, min(1, (s - se) / span))
 	end
 	sheet.by = by + 0.105 * (1 - sm((D - GAP) / 0.24))
+	sheet.r = b == 0 and R0 + KS * th or 0
 	sheet.rho = b == 0 and -pi / 2 - th or f - pi
 end
 
@@ -345,13 +346,22 @@ local function settle(h)
 			for i = 2, NT + 1 do
 				local p = MT:PointToObjectSpace(X[i])
 				local qx, qy = p.X - ox, p.Y - oy
-				local r = i >= NT - 3 and 0.126 or 0.106
+				local r = i >= NT - 3 and 0.132 or 0.112
 				local l = sqrt(qx * qx + qy * qy)
 				if l < r or qx > -0.02 then
 					qx, qy = min(qx, -0.03), qy - 0.004
 					l = sqrt(qx * qx + qy * qy)
 					local k = max(r, l) / l
 					local n = MT * V3(ox + qx * k, oy + qy * k, p.Z)
+					Y[i] += (n - X[i]) * 0.97
+					X[i] = n
+					p = MT:PointToObjectSpace(n)
+				end
+				qx, qy = p.X - D / 2, p.Y - MIDY
+				r = sheet.r + (i >= NT - 3 and 0.052 or 0.036)
+				l = sqrt(qx * qx + qy * qy)
+				if l < r then
+					local n = MT * V3(D / 2 + qx * r / l, MIDY + qy * r / l, p.Z)
 					Y[i] += (n - X[i]) * 0.97
 					X[i] = n
 				end

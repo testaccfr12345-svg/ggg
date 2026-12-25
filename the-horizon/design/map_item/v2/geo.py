@@ -1,7 +1,7 @@
 # shared sizes of the map (no bpy): used by the texture and the model
 import math,random
 MW,MH=1.73,1.926;BW,BH=.985,1.075;PIT=.288;Z0=.864;SX=1.105;GAP=SX-BW
-R0=.130;TK=.079;KS=TK/6.28319;WID=2*BW
+R0=.130;TK=.082;KS=TK/6.28319;WID=2*BW
 RC=.0112          # cord radius
 HF=.010           # half thickness of the hide
 HX=.905           # lacing holes, from the middle

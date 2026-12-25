@@ -75,6 +75,8 @@ def hermite(keys,t):
         if j in(0,len(keys)-1) or (len(keys[j])>2 and keys[j][2]):return Vector((0,0,0))
         return (keys[j+1][1]-keys[j-1][1])/(keys[j+1][0]-keys[j-1][0])
     m0,m1=tan(i)*h,tan(i+1)*h;return p0*(2*x**3-3*x*x+1)+m0*(x**3-2*x*x+x)+p1*(3*x*x-2*x**3)+m1*(x**3-x*x)
+def rolled(D):
+    th,b=solve(D);return R0+KS*th if b==0 else 0
 def simulate(fps=60,sub=6):
     dt=1/(fps*sub);tot=T0S+TO+TH+TC+TE;n=int(round(tot*fps));REST=TLEN/NT;TA=thong_rest(Vector((0,0,0)));spr=[[0,0],[0,0]];pg=[None,None];pv=[Vector(),Vector()];X=None;OUTF=[];LH0,LQ0=split(LAT);RQ0=split(RAT)[1];AR=thong_rest(Vector((-.088,-.028,0)))
     for fr in range(-40,n+1):
@@ -100,8 +102,10 @@ def simulate(fps=60,sub=6):
                     else:X[i]=a+e*.42;X[i+1]=b-e*.58
                 if it%3==2:
                     for i in range(1,NT+1):
-                        p=iM@X[i];q=Vector((p.x+D/2-STK[0],p.y-sheet_by(D)-STK[1],0));r=.106+(.02 if i>=NT-4 else 0)
-                        if q.length<r or q.x>-.02:q=Vector((min(q.x,-.03),q.y-.004,0));q=q.normalized()*max(r,q.length);nw=MT@Vector((-D/2+STK[0]+q.x,sheet_by(D)+STK[1]+q.y,p.z));Y[i]+=(nw-X[i])*.97;X[i]=nw
+                        p=iM@X[i];q=Vector((p.x+D/2-STK[0],p.y-sheet_by(D)-STK[1],0));r=.112+(.02 if i>=NT-4 else 0)
+                        if q.length<r or q.x>-.02:q=Vector((min(q.x,-.03),q.y-.004,0));q=q.normalized()*max(r,q.length);nw=MT@Vector((-D/2+STK[0]+q.x,sheet_by(D)+STK[1]+q.y,p.z));Y[i]+=(nw-X[i])*.97;X[i]=nw;p=iM@nw
+                        q=Vector((p.x-D/2,p.y-C0.y,0));r=rolled(D)+(.052 if i>=NT-4 else .036)
+                        if q.length<r:q=q.normalized()*r;nw=MT@Vector((D/2+q.x,C0.y+q.y,p.z));Y[i]+=(nw-X[i])*.97;X[i]=nw
         if fr<0:continue
         m,C,B=bones(D,TR,TL,s['belly'],s['wave'],s['ph']);bm={k:M@v for k,v in m.items()};q=(M@TL).to_quaternion();dp=q@Vector((0,0,-1))
         for i in range(NT+1):

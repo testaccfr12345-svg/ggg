@@ -65,7 +65,7 @@ def coil(M,sg,z0,turns,a0=0,rc=RC,pitch=1.93,seg=13,dirn=1):
             q=f[3*k+w];mp={4*k+i:8*k+i for i in range(4)};mp.update({4*k+4+i:8*k+4+i for i in range(4)});ff.append(tuple(mp[i] for i in q))
     w0=len(M.V);M.add(vv,ff,uu);M.weld.append((w0,len(M.V)))
 # ---- lacing: a rope pulled tight round the stick and through the holes, worked out as a real tight string
-lim_=lambda x,rc,G:HF+rc+G+.004+1.1*max(0,x-.985)
+lim_=lambda x,rc,G:HF+rc+G+.0005+1.0*max(0,x-.988)
 def lacing(sg,edge,rc=RC*1.04,G=.0015):
     path=[];pin=[]
     def add(x,y,z,p=False):path.append([x,y,z]);pin.append(p)
@@ -80,7 +80,7 @@ def lacing(sg,edge,rc=RC*1.04,G=.0015):
         z=Z0-k*PIT
         add(sg*(HX+.075),hy(z)+HF+rc,z+.016);add(sg*(HX+.040),hy(z)+HF+rc,z+.010);add(sg*HX,hy(z)+HF+rc*.9,z+.004);add(sg*HX,hy(z)-HF-rc*.9,z-.004,False);add(sg*(HX+.045),hy(z)-HF-rc,z-.012)
         if k<6:turn(z-.065,z-PIT+.085,.35,2*math.pi+2.75,20)
-        else:turn(z-.045,z-.115,.35,1.5*math.pi*2,17)
+        else:turn(z-.036,z-.078,.35,1.5*math.pi*2,17)
     X=np.array(path);n=len(X);Z=X[:,2].copy()
     ez=np.array(sorted(edge));exz=lambda z:np.interp(z,ez[:,1],ez[:,0])
     hole=[i for i in range(n) if abs(abs(X[i,0])-HX)<1e-9]
