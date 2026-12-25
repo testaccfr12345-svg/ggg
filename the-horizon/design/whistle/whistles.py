@@ -1,7 +1,7 @@
 # three whistles: python whistles.py <work dir> build|studio|hand A|B|C   (A horn, B carved wood whistle, C reed pipes)
 import os,sys;HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE);sys.dont_write_bytecode=True
 _t=open(HERE+'/whistle.py').read();exec(_t[:_t.index('BANDS=')]);exec(_t[_t.index('def cordm('):_t.index('def build():')]);exec(_t[_t.index('def light('):_t.index("if mode=='build':")])
-import numpy as np;KIND=sys.argv[3];NM={'A':'Horn','B':'Carved','C':'Pipes','D':'WhistleWood','E':'WhistleBone'}[KIND];V3=Vector
+import numpy as np;KIND=sys.argv[3];NM={'A':'Horn','B':'Carved','C':'Pipes','D':'WhistleWood','E':'WhistleBone'}[KIND]+('NC' if os.environ.get('NC') else '');V3=Vector
 def vec(s,*a):n=s.nd('CombineXYZ');[s.put(n.inputs[i],v) for i,v in enumerate(a)];return n.outputs[0]
 def nov(s,v,sc,d=4,ds=0.):n=s.nd('TexNoise');s.put(n.inputs['Vector'],v);n.inputs['Scale'].default_value=sc;n.inputs['Detail'].default_value=d;n.inputs['Distortion'].default_value=ds;return n.outputs[0]
 def aux(s,off=0.,k=1.,rr=.25):
@@ -114,7 +114,9 @@ def plain():
     an=math.radians(-52);d=V3((math.cos(an),0,math.sin(an)));c0=d*(R0+.034);e=V3((0,0,1));rg=strand('ring',[c0+d*(math.cos(i/18*2*pi)*.056)+V3((0,0,1)).cross(d).cross(d)*0+V3((-d.z,0,d.x))*(math.sin(i/18*2*pi)*.056) for i in range(18)],.0185,wm,9,True)
     CM=leather();P0=c0+d*.034;lp=[]
     for i in range(34):q=i/34*2*pi;t=(1-math.cos(q))/2;lp.append(P0+V3((.012*math.sin(t*3)+.02*t,(.020+.105*math.sin(t*pi)**.8*(1-.35*t))*math.sin(q) if 0<i<34 else 0,.018-.50*t)))
-    lo=lp[17];return[o,rg,strand('cord',lp,.0135,CM,7,True),strand('knot',[lo+V3((.024*math.cos(t*2*pi),.024*math.sin(t*2*pi),.030-(t*.026))) for t in(i/9 for i in range(24))],.0125,CM,6)]
+    lo=lp[17]
+    if os.environ.get('NC'):return[o,rg]
+    return[o,rg,strand('cord',lp,.0135,CM,7,True),strand('knot',[lo+V3((.024*math.cos(t*2*pi),.024*math.sin(t*2*pi),.030-(t*.026))) for t in(i/9 for i in range(24))],.0125,CM,6)]
 def pipes():
     LEN=(1.02,.90,.79,.69,.60);R0=(.071,.067,.063,.060,.057);xs=[];x=0
     for i,r in enumerate(R0):x+=(R0[i-1]+r)*.985 if i else 0;xs.append(x)
@@ -180,3 +182,36 @@ if mode=='hand':
     if os.environ.get('P'):mouth,up,off,sc_=eval(os.environ['P'])
     X_=-V3(mouth).normalized();Z_=(V3(up)-X_*V3(up).dot(X_)).normalized();Y_=Z_.cross(X_);o.matrix_world=Matrix.Translation(he+V3(off))@Matrix((X_,Y_,Z_)).transposed().to_4x4()@Matrix.Scale(sc_,4)
     u=bpy.data.lights.new('s','SUN');u.energy=2.5;u.angle=.04;u.color=(1,.90,.76);x=bpy.data.objects.new('s',u);sc.collection.objects.link(x);x.rotation_euler=V3((.45,.75,-.7)).to_track_quat('-Z','Y').to_euler();cam((0,0,0),(0,1,0),sensor_fit='VERTICAL');sc.camera.data.angle=math.radians(70);k=float(os.environ.get('K','.5'));shot(int(1792*k),int(828*k),NM+'_hand',True)
+
+if mode=='hold':
+    # real grip: python whistles.py <work> hold D   POSES=json list of {n,he,ax,near,off,mouth,up,sc,wrap,cam}
+    import json;poses=json.loads(os.environ['POSES']);bg.inputs[0].default_value=(.34,.31,.29,1);u=bpy.data.lights.new('s','SUN');u.energy=2.5;u.angle=.05;u.color=(1,.90,.76);x=bpy.data.objects.new('s',u);sc.collection.objects.link(x);x.rotation_euler=V3((.45,.75,-.7)).to_track_quat('-Z','Y').to_euler();cam((0,0,0),(0,1,0),sensor_fit='VERTICAL');sc.camera.data.angle=math.radians(70)
+    m=bpy.data.materials.new('s');m.use_nodes=True;q=m.node_tree.nodes['Principled BSDF'];q.inputs['Base Color'].default_value=lin(255,204,153);q.inputs['Roughness'].default_value=.8;TH=.70;CM=leather();from pose import ARM_L;k=float(os.environ.get('K','.5'))
+    def arm(he,ax,near):
+        ax=V3(ax).normalized();nr=V3(near);nr=(nr-ax*nr.dot(ax)).normalized();sd=ax.cross(nr);R=Matrix((sd,-ax,-nr)).transposed();bpy.ops.mesh.primitive_cube_add(size=1);h=bpy.context.object;h.scale=(TH,4.4,TH);bpy.ops.object.transform_apply(scale=True);h.matrix_world=Matrix.Translation(V3(he)-ax*2.2)@R.to_4x4();b=h.modifiers.new('b','BEVEL');b.width=.085;b.segments=5;h.data.materials.append(m)
+        for f in h.data.polygons:f.use_smooth=True
+        return h,R
+    for P in poses:
+        T=[];h,R=arm(P['he'],P['ax'],P['near']);T.append(h);HM=Matrix.Translation(V3(P['he']))@R.to_4x4();pt=lambda s_,n_,b_:HM@V3((s_,b_,-n_))
+        if P.get('left')=='game':z=arm((0,0,0),(0,0,1),(0,-1,0))[0];z.matrix_world=Matrix.Translation(V3(P.get('lsh',(0,0,0))))@Matrix(ARM_L.tolist());T.append(z)
+        elif P.get('left'):T.append(arm(*P['left'])[0])
+        X_=-V3(P['mouth']).normalized();Z_=(V3(P['up'])-X_*V3(P['up']).dot(X_)).normalized();Y_=Z_.cross(X_);WM=Matrix.Translation(V3(P['he'])+V3(P['ax']).normalized()*P['grip']+V3(P.get('sh',(0,0,0))) if 'grip' in P else pt(*P['off']))@Matrix((X_,Y_,Z_)).transposed().to_4x4()@Matrix.Scale(P['sc'],4);o.matrix_world=WM
+        an=math.radians(-52);ring=WM@(V3((math.cos(an),0,math.sin(an)))*(.255+.034+.05))
+        if P.get('wrap'):
+            w=P['wrap'];r=.020;hf=TH/2+r*.75;cr=.085;n=48;tn=w.get('turns',2);pts=[]
+            def rr(q):
+                c,s_=math.cos(q),math.sin(q);e=5.;return hf/((abs(c)**e+abs(s_)**e)**(1/e))
+            q0=math.radians(w.get('a0',90))
+            for i in range(int(n*tn)+1):
+                q=q0+i/n*2*pi;d=rr(q);pts.append(pt(math.cos(q)*d,math.sin(q)*d,w['b']+i/n*r*2.15+w.get('tilt',0)*math.cos(q)))
+            T.append(strand('wr',pts,r,CM,8));a0=pts[0];sag=w.get('sag',.10)
+            if 'face' in w:
+                s0,s1=w['face'];h=TH/2+r*.7
+                for j,o_ in enumerate((-.024,.024)):T.append(strand('ld%d'%j,[pt(s0+o_,h-.16,-.03),pt(s0+o_,h-.05,-.012),pt(s0+o_,h,.05)]+[pt(s0+(s1-s0)*(t*t*(3-2*t))+o_*(1-.3*t)+.02*math.sin(t*pi)*(1-2*j),h,.05+(w['b']+.02-.05)*t) for t in(i/12 for i in range(1,13))],r*.9,CM,8))
+            for j,(e0,dx) in enumerate(((pts[0],-.012),(pts[-1],.012)) if 'face' not in w else ()):
+                out=(HM.to_3x3()@V3((math.cos(q0),0,-math.sin(q0)))).normalized();cu=[]
+                for i in range(15):
+                    t=i/14;p=e0.lerp(ring,t)+V3((dx*math.sin(t*pi)*2,0,-sag*(1+.35*j)*4*t*(1-t)))+out*(w.get('out',.05)*math.sin(t*pi));cu.append(p)
+                T.append(strand('ld%d'%j,cu,r*.9,CM,8))
+        shot(int(1792*k),int(828*k),NM+'_'+P['n'],True)
+        for z in T:bpy.data.objects.remove(z)
