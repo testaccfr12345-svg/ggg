@@ -821,3 +821,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-25 The Horizon guards: whistle button = option 3 (only near guards or in a fight); icon preview sent for approval.
 - 2026-12-25 The Horizon guards: whistle = held item after all; making the 3D model, he waits for me to say when to open Rustudio.
 - 2026-12-25 The Horizon: bone whistle model v1 sent for approval (front, back, in hand).
+- 2026-12-25 The Horizon: bone whistle v1 rejected (holding + whistle); 3 new ones coming.
