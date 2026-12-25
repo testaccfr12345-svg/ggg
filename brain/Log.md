@@ -800,3 +800,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-25 The Horizon: check pictures I open are visible to him, avoid odd ones; islands are not in the old rbxl.
 - 2026-12-25 The Horizon: Arabic writing found in the ground of the old game file; map button work stopped until he says go.
 - 2026-12-25 The Horizon: he said go on with the map button.
+- 2026-12-25 The Horizon: map script with the open/close button built and tested offline; waiting for Rustudio (install + live test) and 2 island positions for the arrows.
