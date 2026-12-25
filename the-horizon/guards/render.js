@@ -2,12 +2,12 @@
 const OUT=process.argv[3],WK=process.argv[2];process.argv[3]=process.argv[4];__dirname=__dirname+'/../design/guards';
 var src=require('fs').readFileSync(__dirname+'/make.js','utf8');eval(src.slice(0,src.indexOf('// ---- A wheel')).replace(/\bconst\b/g,'var').replace(/\blet\b/g,'var'));
 const css=src.slice(src.indexOf('const css=`')+11,src.indexOf('`;',src.indexOf('const css=`'))).replace('${F}',F).replace('${C}',C);
-const J=JSON.parse(fs.readFileSync(WK+'/g.json')),SH=u(__dirname+'/GuardSheet.png'),q=(v,i)=>`calc(${v[i]*100}% + ${v[i+1]}px)`,esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const J=JSON.parse(fs.readFileSync(WK+'/g.json')),IDS=JSON.parse(fs.readFileSync(__dirname+'/icons/ids.json')),IMG=Object.fromEntries(Object.entries(IDS).map(([k,v])=>['rbxassetid://'+v,u(__dirname+'/icons/Guard_'+k+'.png')])),q=(v,i)=>`calc(${v[i]*100}% + ${v[i+1]}px)`,esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const n=o=>{const p=o.p||[0,0,0,0],s=o.s||[1,0,1,0];let c=`position:absolute;left:${q(p,0)};top:${q(p,2)};width:${q(s,0)};height:${q(s,2)};transform:translate(${-o.a[0]*100}%,${-o.a[1]*100}%) rotate(${o.rot}deg);z-index:${o.z};`,i='';
 if(o.r)c+=`border-radius:${o.r[0]?'999px':o.r[1]+'px'};`;if(o.st!==null)c+=`box-shadow:inset 0 0 0 1px rgba(237,232,220,${1-o.st});`;
 if(o.g=='sel')c+=`background:linear-gradient(0deg,rgba(237,232,220,.35),rgba(237,232,220,0) 75%);opacity:${1-o.b};`;else if(o.bc&&o.c!='TextLabel')c+=`background-color:rgba(${o.bc},${1-o.b});`;
 if(o.n=='Wheel'||o.n=='List')c+='';if(o.c=='ScrollingFrame')c+='overflow:hidden;';
-if(o.c=='ImageLabel')i=`<svg style="position:absolute;inset:0;width:100%;height:100%" preserveAspectRatio="none" viewBox="${o.ro[0]} ${o.ro[1]} ${o.rs[0]} ${o.rs[1]}" opacity="${1-o.it}"><image href="${SH}" width="1024" height="512" style="filter:url(#cream)"/></svg>`;
+if(o.c=='ImageLabel')i=`<img src="${IMG[o.img]}" style="position:absolute;inset:0;width:100%;height:100%;filter:url(#cream);opacity:${1-o.it}">`;
 if(o.c.startsWith('Text')&&o.t)i=`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:${o.xa.includes('Left')?'flex-start':'center'};font-size:${o.ts/1.354}px;line-height:${o.ts}px;color:rgba(${o.tc},${1-o.tt});white-space:nowrap">${esc(o.t)}</div>`;
 return `<div style="${c}">${i}${o.k.map(n).join('')}</div>`};
 const btn=t=>{const b=JSON.parse(JSON.stringify(J.b.k[0]));b.p=[0,814,0,207];b.k.forEach(k=>{if(k.n=='Label')k.t=t});return n(b)};

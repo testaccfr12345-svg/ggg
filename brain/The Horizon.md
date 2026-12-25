@@ -611,3 +611,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-25 GUARDS WHEEL ICONS were blurry (user right): the phone halves the 1024 sheet = 64 px per icon. Now 13 own pictures (11 icons 512, Guard_light 512x432, Guard_line 512x32) in `design/guards/icons/`, ids in CONFIG.Icons of `txt/HorizonGuards.txt`; the old sheet 73870115430548 is unused. Drawings unchanged.
 - 2026-12-25 user: clicking the whistle button must NOT make the text smaller -> no scale on press, only the background lights up.
 - 2026-12-25 he wants script + whistle model in ONE zip after the icon fix.
+- 2026-12-25 `zips/Guards_Whistle.zip` = HorizonGuards.txt (sharp icons, Test false) + Whistle.rbxm, SENT. He must make 13 new icon ids public (list in `design/guards/icons/ids.json`). Sharpness checked here next to Build; the check on his iPhone 11 is still open (Rustudio stopped answering).
