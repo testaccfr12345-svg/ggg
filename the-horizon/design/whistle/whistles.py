@@ -215,3 +215,20 @@ if mode=='hold':
                 T.append(strand('ld%d'%j,cu,r*.9,CM,8))
         shot(int(1792*k),int(828*k),NM+'_'+P['n'],True)
         for z in T:bpy.data.objects.remove(z)
+if mode=='anim':
+    # NC=1 IDS="range(0,266,2)" python whistles.py <work> anim D   -> <work>/an/%04d.png
+    import json,motion as MO;from pose import ARM_L;bg.inputs[0].default_value=(.34,.31,.29,1);u=bpy.data.lights.new('s','SUN');u.energy=2.5;u.angle=.05;u.color=(1,.90,.76);x=bpy.data.objects.new('s',u);sc.collection.objects.link(x);x.rotation_euler=V3((.45,.75,-.7)).to_track_quat('-Z','Y').to_euler();cam((0,0,0),(0,1,0),sensor_fit='VERTICAL');sc.camera.data.angle=math.radians(70)
+    m=bpy.data.materials.new('s');m.use_nodes=True;q=m.node_tree.nodes['Principled BSDF'];q.inputs['Base Color'].default_value=lin(255,204,153);q.inputs['Roughness'].default_value=.8;TH=.70;CM=leather();k=float(os.environ.get('K','.5'));os.makedirs(W+'an',exist_ok=True)
+    def block():
+        bpy.ops.mesh.primitive_cube_add(size=1);h=bpy.context.object;h.scale=(TH,4.4,TH);bpy.ops.object.transform_apply(scale=True);b=h.modifiers.new('b','BEVEL');b.width=.085;b.segments=5;h.data.materials.append(m)
+        for f in h.data.polygons:f.use_smooth=True
+        return h
+    hand=bpy.data.objects.new('hand',None);sc.collection.objects.link(hand);hand.matrix_world=Matrix.Identity(4);RA=block();RA.location=(0,2.2,0);LA=block();pt=lambda s_,n_,b_:V3((s_,b_,-n_));w=MO.H['wrap'];r=.020;hf=TH/2+r*.75;pts=[]
+    for i in range(97):
+        q=math.radians(w['a0'])+i/48*2*pi;c,s_=math.cos(q),math.sin(q);d=hf/((abs(c)**5+abs(s_)**5)**.2);pts.append(pt(c*d,s_*d,w['b']+i/48*r*2.15))
+    T=[RA,strand('wr',pts,r,CM,8)];s0,s1=w['face'];h=TH/2+r*.7
+    for j,o_ in enumerate((-.024,.024)):T.append(strand('ld%d'%j,[pt(s0+o_,h-.16,-.03),pt(s0+o_,h-.05,-.012),pt(s0+o_,h,.05)]+[pt(s0+(s1-s0)*(t*t*(3-2*t))+o_*(1-.3*t)+.02*math.sin(t*pi)*(1-2*j),h,.05+(w['b']+.02-.05)*t) for t in(i/12 for i in range(1,13))],r*.9,CM,8))
+    for z in T:z.parent=hand
+    sc.render.use_persistent_data=True
+    for i in eval(os.environ['IDS']):
+        A,Wm,Lm=MO.at(i/MO.FPS);hand.matrix_world=Matrix(A.tolist());o.matrix_world=Matrix(Wm.tolist());LA.matrix_world=Matrix(Lm.tolist())@Matrix(ARM_L.tolist());shot(int(1792*k),int(828*k),'an/%04d'%i,True)
