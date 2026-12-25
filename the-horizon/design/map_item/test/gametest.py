@@ -60,8 +60,12 @@ local t0=realclock();for i=1,600 do STEP(1/60) end;local a=realclock()-t0;btn.Ac
 src=open('/home/user/ggg/the-horizon/roblox/HorizonMap.client.lua').read()
 if '--spots' in sys.argv:src=src.replace('Spots = {}','Spots = { { World = Vector2.new(-500, -500), Map = Vector2.new(0.2, 0.2) }, { World = Vector2.new(500, 500), Map = Vector2.new(0.8, 0.739) } }')
 look=open(S+'vm/ViewModelLook.lua').read()
+J=[x[2:] for x in sys.argv if x.startswith('j=')]
+if J:
+    q='anim.j = anim.j < 1 and math.random() < 0.5 and 1 or 0.45 + 0.25 * math.random()';assert src.count(q)==1;src=src.replace(q,'anim.j = '+J[0])
+
 full='realclock=os.clock\n'+open(W+'mock.lua').read()+f'\nFPSV={FPS}\nLOOKMOD=(function()\n{look}\nend)()\nlocal function MAIN()\n{src}\nend\n'+drv
-open(W+'run.lua','w').write(full);r=subprocess.run([S+'luau/luau',W+'run.lua'],capture_output=True,text=True,timeout=55)
+open(W+'run%d.lua'%__import__('os').getpid(),'w').write(full);r=subprocess.run([S+'luau/luau',W+'run%d.lua'%__import__('os').getpid()],capture_output=True,text=True,timeout=55)
 if r.returncode or r.stderr:print(r.stderr[:1500],r.stdout[-600:]);sys.exit(1)
 fr=[];rest={};cam=None
 def M4(v):m=np.eye(4);v=list(map(float,v));m[:3,3]=v[:3];m[:3,:3]=np.array(v[3:]).reshape(3,3);return m
@@ -95,6 +99,6 @@ if not LOOK:
         for s,key in(('R','R'),('L','L')):
             a=ci@f[s];a=a.copy();a[:3,3]/=K;b=B2G@d[key][i];h=np.array([0,-2.2,0,1]);Ea.append((np.linalg.norm((a@h-b@h)[:3]),f['t'],s));Er.append((np.degrees(np.arccos(np.clip((np.trace(a[:3,:3].T@b[:3,:3])-1)/2,-1,1))),f['t'],s))
     print('map worst (studs of a 2.9 stud map)',max(E),'mean',np.mean([x[0] for x in E]));print('cord worst',max(Ec));print('hand worst',max(Ea),'arm turn worst deg',max(Er))
-import pickle;pickle.dump((fr,rest,cam),open(W+('g_look.pkl' if LOOK else 'g.pkl'),'wb'))
+import pickle;pickle.dump((fr,rest,cam),open(W+('g_look.pkl' if LOOK else 'g'+(J[0] if J else '')+'.pkl'),'wb'))
 if not LOOK:
     print('worst times map',[(round(float(a),3),round(b,2)) for a,b in sorted(E,reverse=True)[:6]],'cord',[(round(float(a),3),round(b,2)) for a,b in sorted(Ec,reverse=True)[:6]],'hand',[(round(float(a),3),round(b,2),c) for a,b,c in sorted(Ea,reverse=True)[:6]])

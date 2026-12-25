@@ -803,3 +803,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-25 The Horizon: map script with the open/close button built and tested offline; waiting for Rustudio (install + live test) and 2 island positions for the arrows.
 - 2026-12-25 The Horizon: user sent a new Rustudio link; map model checked live (bones OK); test place = empty Baseplate.
 - 2026-12-25 The Horizon: map works live; giant shadow fixed (closed model was 100x too big, now x0.01 and no shadow).
+- 2026-12-25 The Horizon: map approved live; end wiggle now varies (sometimes full, sometimes softer).

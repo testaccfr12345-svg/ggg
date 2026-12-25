@@ -193,17 +193,17 @@ local function rollOut(D, belly, wave, ph)
 	sheet.rho = b == 0 and -pi / 2 - th or f - pi
 end
 
-local function clip(p, opening, x)
+local function clip(p, opening, x, j)
 	if opening then
 		local q = x - PULL1
 		local k, e = seg(x, 0, 0.31, 0.35, 0, 0.35, 1), seg(x, 0.22, 1, 0.4, 0, 0.24, 1)
 		local sq = sm((x - 0.21) / 0.09) * (1 - sm((x - 0.31) / 0.1))
 		local o = seg(x, PULL0, PULL1, 0.35, 0, 0.46, 0.96)
-		p.M = CF(0, -0.05 * sq + 0.075 * damp(q, 1.8, 5.5), 0.05 * sin(pi * sm(x / 0.36)) - 0.045 * sq + 0.026 * damp(q, 2.2, 6)) * HOLD:Lerp(READY, k):Lerp(OPEN, e) * rotX(2.4 * damp(q, 1.9, 5)) * rotY(-1.6 * damp(q + 0.05, 1.6, 5))
-		p.D = lp(DC, DO, o) + 0.026 * damp(q, 3.2, 7)
+		p.M = CF(0, -0.05 * sq + 0.075 * j * damp(q, 1.8, 5.5), 0.05 * sin(pi * sm(x / 0.36)) - 0.045 * sq + 0.026 * j * damp(q, 2.2, 6)) * HOLD:Lerp(READY, k):Lerp(OPEN, e) * rotX(2.4 * j * damp(q, 1.9, 5)) * rotY(-1.6 * j * damp(q + 0.05, 1.6, 5))
+		p.D = lp(DC, DO, o) + 0.026 * j * damp(q, 3.2, 7)
 		p.open = o
-		p.belly = 0.06 * sin(pi * o) + 0.105 * damp(q, 2.5, 4.8)
-		p.wave = q > 0 and 0.042 * exp(-3.6 * q) or 0.042 * o
+		p.belly = 0.06 * sin(pi * o) + 0.105 * j * damp(q, 2.5, 4.8)
+		p.wave = q > 0 and 0.042 * exp(-3.6 / j * q) or 0.042 * o
 		p.slide = seg(x, 0.04, 0.27, 0.4, 0, 0.4, 1)
 		p.rel = seg(x, 0.02, 0.28, 0.4, 0, 0.4, 1)
 		p.marks = sm((q - 0.06) / 0.26)
@@ -213,7 +213,7 @@ local function clip(p, opening, x)
 		local a = sm(x / 0.08) * (1 - sm((x - 0.08) / 0.1))
 		local o, q = seg(x, 0.07, 0.5, 0.46, 0, 0.74, 0.86), x - 0.5
 		local k = seg(x, 0.46, 0.96, 0.4, 0, 0.28, 1)
-		p.M = CF(0, 0.05 * a + 0.022 * damp(q, 2.8, 9), -0.034 * damp(q, 2.6, 9) + 0.045 * sin(pi * sm((x - 0.48) / 0.4)) - 0.022 * damp(x - 0.92, 1.9, 7)) * OPEN:Lerp(BACK, seg(x, 0.04, 0.52, 0.42, 0, 0.45, 1)):Lerp(HOLD, k) * rotX(-1.6 * damp(q, 2.4, 8))
+		p.M = CF(0, 0.05 * a + 0.022 * j * damp(q, 2.8, 9), -0.034 * j * damp(q, 2.6, 9) + 0.045 * sin(pi * sm((x - 0.48) / 0.4)) - 0.022 * j * damp(x - 0.92, 1.9, 7)) * OPEN:Lerp(BACK, seg(x, 0.04, 0.52, 0.42, 0, 0.45, 1)):Lerp(HOLD, k) * rotX(-1.6 * j * damp(q, 2.4, 8))
 		p.D = lp(DO, DC, o) + 0.02 * a
 		p.open = 1 - o
 		p.belly = -0.02 * a + 0.07 * sin(pi * o)
@@ -224,12 +224,12 @@ local function clip(p, opening, x)
 	end
 end
 
-local anim = { opening = false, want = false, x = 10, t = 0, ph = 0, raise = 0, old = nil, oldX = 0 }
+local anim = { opening = false, want = false, x = 10, t = 0, ph = 0, raise = 0, old = nil, oldX = 0, j = 1, oldJ = 1 }
 local now, was = {}, {}
 local function pose(t, x, oldX)
-	clip(now, anim.opening, x)
+	clip(now, anim.opening, x, anim.j)
 	if anim.old ~= nil and x < 0.2 and oldX < 4 then
-		clip(was, anim.old, oldX)
+		clip(was, anim.old, oldX, anim.oldJ)
 		local k = 1 - sm(x / 0.2)
 		now.M *= CFrame.identity:Lerp((anim.old and OPEN or HOLD):Inverse() * was.M, k)
 		now.D += (was.D - (anim.old and DO or DC)) * k
@@ -299,7 +299,7 @@ local function settle(h)
 		end
 		sim.g[i] = g
 		local w = i == 1 and 24 or 21
-		sim.v[i] += (-w * w * sim.a[i] - 0.68 * w * sim.v[i] - ac * 1.05) * h
+		sim.v[i] += (-w * w * sim.a[i] - 0.68 * w * sim.v[i] - ac * 1.05 * anim.j) * h
 		sim.a[i] += sim.v[i] * h
 	end
 	sim.TR, sim.TL = tilt(1, D), tilt(2, D)
@@ -819,7 +819,8 @@ local function step(dt)
 	end
 	lens(max(0.68, min(1, 0.70020754 / math.tan(rad(camera.FieldOfView) / 2))))
 	if anim.want ~= anim.opening and anim.x >= (anim.opening and TO or TC) then
-		anim.old, anim.oldX = anim.opening, anim.x
+		anim.old, anim.oldX, anim.oldJ = anim.opening, anim.x, anim.j
+		anim.j = anim.j < 1 and math.random() < 0.5 and 1 or 0.45 + 0.25 * math.random()
 		anim.opening, anim.x, anim.ph = anim.want, 0, 0
 	end
 	local n = max(1, min(6, math.ceil(dt * 120 - 0.01)))
