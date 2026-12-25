@@ -693,3 +693,10 @@ All UI on the list is done (Map removed by user). User (2026-12-05): leave the r
 - PlayerGui.HorizonTrollScreens (every player): Play:Fire("Fake death" | "Fake kick" | "Jumpscare"), Stop:Fire(). Jumpscare shows ReplicatedStorage.AnimalPreviews.Bear; nothing happens without that model. The other trolls are buttons only.
 - Fake kick copies the Roblox kick window (his decision after the ‼️ risk warning). CONFIG.FakeKick = false removes it.
 - TROLL ICONS (2026-12-24, approved, uploaded = rbxassetid://112996419136515): 17 solid icons in ONE sheet `design/troll/HorizonTrollIcons.png` (1024x512, 128 px cells, 8 per row, order = CONFIG.Icons), made by `design/troll/icons.js` + `icons.py`; preview `troll_icons.png`. Menu uses them through `K.pic`; id lives in `troll/sheet_id`, button icon in `troll/icon_id`.
+
+## Guards wheel (UI only, one LocalScript, 2026-12-25, approved)
+- `guards/main.lua` = `roblox/HorizonGuards.client.lua` = `txt/HorizonGuards.txt`. Test `guards/test.py <work dir>`, picture `guards/render.js <work dir> <out> <background>`. One image for everything (icons, lit slice, divider): `design/guards/GuardSheet.png` = rbxassetid://73870115430548 (made by `design/guards/sheet.js`).
+- Shows only while the whistle is held (Tool named "Whistle" or character attribute HeldItem = "whistle"). Phone: round button in the Build / Pins / Map spot ("Orders" / "Close"). PC: click or T.
+- 8 slices: Follow me, Go there, Attack that, Patrol, Guard here, Stay, Passive / Aggressive (switch, wheel stays open), Get on / off raft. Tap the middle = list Everyone + each guard (name, what he does, health line).
+- PlayerGui.HorizonGuards.Action fires (order, who, position, object): order = Follow, GoThere, Attack, Patrol, GuardHere, Stay, Aggressive, Passive, GetOnRaft, GetOffRaft; who = "all" or the guard's Id. Attack uses what you looked at when the wheel opened if the crosshair is not on something alive.
+- PlayerGui.HorizonGuards.SetGuards:Fire({ { Id, Name, Doing, Health (0-1), Aggressive, OnRaft } }) fills it. CONFIG.Test = true shows 3 fake guards (must be false for release).

@@ -11,7 +11,7 @@ local CONFIG = {
 	Range = 400,
 	Test = false,
 	TestGuards = { "Rusk", "Moss", "Flint" },
-	Sheet = "rbxassetid://0",
+	Sheet = "rbxassetid://73870115430548",
 	Click = "rbxassetid://117258347937945",
 	Text = Color3.fromRGB(237, 232, 220),
 	Panel = Color3.fromRGB(16, 21, 19),
@@ -380,7 +380,11 @@ local function aim()
 	local from, way = camera.CFrame.Position, camera.CFrame.LookVector * CONFIG.Range
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { player.Character, camera }
+	local skip = { camera }
+	if player.Character then
+		table.insert(skip, player.Character)
+	end
+	params.FilterDescendantsInstances = skip
 	local ray = workspace:Raycast(from, way, params)
 	return ray and ray.Position or from + way, ray and ray.Instance or nil
 end
