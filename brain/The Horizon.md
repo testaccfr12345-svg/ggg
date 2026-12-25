@@ -612,3 +612,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-25 user: clicking the whistle button must NOT make the text smaller -> no scale on press, only the background lights up.
 - 2026-12-25 he wants script + whistle model in ONE zip after the icon fix.
 - 2026-12-25 `zips/Guards_Whistle.zip` = HorizonGuards.txt (sharp icons, Test false) + Whistle.rbxm, SENT. He must make 13 new icon ids public (list in `design/guards/icons/ids.json`). Sharpness checked here next to Build; the check on his iPhone 11 is still open (Rustudio stopped answering).
+- 2026-12-25 New guard icons CHECKED live on his iPhone 11 next to Build: all sharp, 27/27 pictures loaded, 0 errors (`design/guards/guards_icons_before_after.jpg`). The sent zip is this version.

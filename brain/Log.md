@@ -841,3 +841,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-25 The Horizon: whistle button now an exact Build copy; Rustudio draws ~15% smaller than Roblox.
 - 2026-12-25 IMPORTANT RULE: best icon quality always, own 512 picture per icon (no sheets), re-check on the phone next to Build before sending.
 - 2026-12-25 Whistle button: text never shrinks on click.
+- 2026-12-25 Guard icons checked on the iPhone 11: sharp like Build.
