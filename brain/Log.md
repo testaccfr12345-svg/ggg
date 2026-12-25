@@ -797,3 +797,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-25 The Horizon: map animation must be simple: just open it well, no rope taken off.
 - 2026-12-25 The Horizon: no-rope map video sent; previews must be quick to make.
 - 2026-12-25 The Horizon: map model + animation approved, upload OK, button opens and closes.
+- 2026-12-25 The Horizon: check pictures I open are visible to him, avoid odd ones; islands are not in the old rbxl.
