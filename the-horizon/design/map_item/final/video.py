@@ -3,7 +3,7 @@ import sys,subprocess,glob
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 S=sys.argv[1]+'/';W=S+'map/';fs=sorted(glob.glob(W+'fr/*.png'));w,h=Image.open(fs[0]).size
-BG=Image.open(S+'scene.png').convert('RGB').crop((420,125,1100,439)).filter(ImageFilter.GaussianBlur(1.6)).resize((w,h),Image.BICUBIC).filter(ImageFilter.GaussianBlur(3)).convert('RGBA');F=ImageFont.truetype(S+'PatrickHand-Regular.ttf',34)
+SC=Image.open(S+'scene.png').convert('RGB');SC.paste(SC.crop((840,398,870,430)),(881,398));BG=SC.crop((420,125,1100,439)).filter(ImageFilter.GaussianBlur(1.6)).resize((w,h),Image.BICUBIC).filter(ImageFilter.GaussianBlur(3)).convert('RGBA');F=ImageFont.truetype(S+'PatrickHand-Regular.ttf',34)
 def one(a):
     f,lab=a;b=BG.copy();b.alpha_composite(Image.open(f).convert('RGBA'))
     if lab:
