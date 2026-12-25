@@ -816,3 +816,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-25 The Horizon map: user keeps the map picture as it is ("alr", blur is only Rustudio) and asked for script + model all in one; sent HorizonMap.rbxm.
 - 2026-12-25 The Horizon: map part done, new job = prisoners on the pirate ship: kill all pirates, release them, they become guards; needs a command UI (whistle guard / follow / more).
 - 2026-12-25 The Horizon guards: command UI = something like A (whistle wheel); first the list of commands, waiting for his picks.
+- 2026-12-25 The Horizon guards: he picked commands 1 2 3 4 5 7 8 9; wheel picture with these 8 sent for approval.
