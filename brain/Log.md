@@ -791,3 +791,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-24 The Horizon: tutorial pictures approved + uploaded (3 IDs in the note), bugs fixed, final script sent. Open: save "tutorial seen".
 - 2026-12-25 The Horizon: real map picture received; held map model built with it (2 hides, sticks, cord), waiting for OK.
 - 2026-12-25 The Horizon: map = closed + opened model, shows you and your friends on it.
+- 2026-12-25 The Horizon: closed + open map models v2 with you/friends marks sent, waiting for OK.
