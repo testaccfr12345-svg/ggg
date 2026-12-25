@@ -1,7 +1,7 @@
 # three whistles: python whistles.py <work dir> build|studio|hand A|B|C   (A horn, B carved wood whistle, C reed pipes)
 import os,sys;HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE);sys.dont_write_bytecode=True
 _t=open(HERE+'/whistle.py').read();exec(_t[:_t.index('BANDS=')]);exec(_t[_t.index('def cordm('):_t.index('def build():')]);exec(_t[_t.index('def light('):_t.index("if mode=='build':")])
-import numpy as np;KIND=sys.argv[3];NM={'A':'Horn','B':'Carved','C':'Pipes'}[KIND];V3=Vector
+import numpy as np;KIND=sys.argv[3];NM={'A':'Horn','B':'Carved','C':'Pipes','D':'WhistleWood','E':'WhistleBone'}[KIND];V3=Vector
 def vec(s,*a):n=s.nd('CombineXYZ');[s.put(n.inputs[i],v) for i,v in enumerate(a)];return n.outputs[0]
 def nov(s,v,sc,d=4,ds=0.):n=s.nd('TexNoise');s.put(n.inputs['Vector'],v);n.inputs['Scale'].default_value=sc;n.inputs['Detail'].default_value=d;n.inputs['Distortion'].default_value=ds;return n.outputs[0]
 def aux(s,off=0.,k=1.,rr=.25):
@@ -96,6 +96,25 @@ def carved():
     rp=mesh('ramp',[V3((X,Y,Z)) for Y in(-.080,.080) for X,Z in((-.13,.165),(.045,.300),(-.13,.300))],[(0,1,2),(3,4,5),(0,1,4,3),(1,2,5,4),(2,0,3,5)]);cut(o,dk(rp,0));cut(o,dk(mesh('mouth',[V3((X,Y,Z)) for X in(-.80,-.42) for Y,Z in((-.062,.168),(.062,.168),(.062,.212),(-.062,.212))],[(0,1,2,3),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)])))
     CM=leather();bx=lambda s:(V3((-.50+s,0,(top-.012+.10)/2+.0)),V3((0,1,0)),V3((0,0,1)),V3((1,0,0)),lambda q:min(.112/max(1e-3,abs(math.cos(q))),.082/max(1e-3,abs(math.sin(q))))*.955);w1=coil('w1',bx,0,3,.0155,CM,20)
     return[o,w1]+hang(V3((-.475,-.128,.085)),V3((0,-1,0)),CM,.22,True,.28,1.)
+def plain():
+    # a normal whistle: round chamber, straight mouthpiece, ring and neck cord
+    bn=KIND=='E';K1,K2,K3=((lin(196,168,122),lin(231,213,176),lin(120,88,54)) if bn else (lin(104,66,37),lin(166,116,70),lin(62,37,21)))
+    M=N('Body');q=M.nd('SeparateXYZ');M.put(q.inputs[0],M.p);x,y,z=q.outputs;gr=M.no(6,(.40,3,3),5,.5);f2=M.no(28,(.22,2,2),3);c=M.mix(M.step(gr,.30,.70),K1,K2);c=M.mix(M.ma('MULTIPLY',M.step(f2,.54,.70),.42),c,K3);r=M.ma('SQRT',M.ma('ADD',M.ma('POWER',x,2.),M.ma('POWER',z,2.)));sd=M.step(M.ma('ABSOLUTE',y),.122,.130);g=M.ma('MULTIPLY',M.ma('SUBTRACT',1.,M.step(M.ma('ABSOLUTE',M.ma('SUBTRACT',r,.196)),.0035,.0095)),sd)
+    c=M.mix(M.ma('MULTIPLY',g,.85),c,lin(60,38,22) if bn else lin(36,20,12));c=M.mix(M.ma('MULTIPLY',M.step(x,-.50,-.64),.45),c,K3);wm=M.done(c,M.ma('SUBTRACT',M.ma('ADD',M.ma('MULTIPLY',gr,.22),M.ma('MULTIPLY',f2,.14)),M.ma('MULTIPLY',g,1.2)),M.ma('ADD',.40 if bn else .48,M.ma('MULTIPLY',gr,.22)),.8,.011,.012)
+    I=N('Inner');im=I.done(I.mix(I.no(12),lin(40,24,14),lin(74,46,28)),I.no(12),.9);n=40;R0=.255;H=.145;top=R0-.004
+    def dk(c,i=1):
+        c.data.materials.append(wm);c.data.materials.append(im)
+        for p in c.data.polygons:p.material_index=i
+        return c
+    cyl=lambda nm,r_,h,k:mesh(nm,[V3((math.cos(i/k*2*pi)*r_,Y,math.sin(i/k*2*pi)*r_)) for Y in(-h,h) for i in range(k)],[(i,(i+1)%k,k+(i+1)%k,k+i) for i in range(k)]+[tuple(range(k)),tuple(range(k,2*k))]);o=dk(cyl('Whistle',R0,H,n),0)
+    b=dk(mesh('bar',[V3((X,Y*w,Z)) for X,w,Z0,Z1 in((-.66,.112,.120,top-.020),(-.36,.128,.088,top-.003),(0,.1435,.030,top)) for Y,Z in((-1,Z0),(1,Z0),(1,Z1),(-1,Z1))],[(0,1,2,3),(8,9,10,11)]+[(k*4+i,k*4+(i+1)%4,k*4+4+(i+1)%4,k*4+4+i) for k in(0,1) for i in range(4)]),0);cut(o,b,'UNION')
+    m=o.modifiers.new('bv','BEVEL');m.width=.030;m.segments=4;m.limit_method='ANGLE';m.angle_limit=math.radians(40);bpy.context.view_layer.objects.active=o;bpy.ops.object.modifier_apply(modifier='bv')
+    cut(o,dk(cyl('cav',.190,.092,24)));cut(o,dk(prism('slot',[(-.086,.40),(.086,.40),(.086,.10),(-.086,.10)],-.205,-.095)))
+    cut(o,dk(mesh('ramp',[V3((X,Y,Z)) for Y in(-.086,.086) for X,Z in((-.105,.160),(.070,.295),(-.105,.295))],[(0,1,2),(3,4,5),(0,1,4,3),(1,2,5,4),(2,0,3,5)]),0));cut(o,dk(mesh('mouth',[V3((X,Y,Z)) for X in(-.80,-.40) for Y,Z in((-.070,.172),(.070,.172),(.070,.206),(-.070,.206))],[(0,1,2,3),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)])))
+    an=math.radians(-52);d=V3((math.cos(an),0,math.sin(an)));c0=d*(R0+.034);e=V3((0,0,1));rg=strand('ring',[c0+d*(math.cos(i/18*2*pi)*.056)+V3((0,0,1)).cross(d).cross(d)*0+V3((-d.z,0,d.x))*(math.sin(i/18*2*pi)*.056) for i in range(18)],.0185,wm,9,True)
+    CM=leather();P0=c0+d*.034;lp=[]
+    for i in range(34):q=i/34*2*pi;t=(1-math.cos(q))/2;lp.append(P0+V3((.012*math.sin(t*3)+.02*t,(.020+.105*math.sin(t*pi)**.8*(1-.35*t))*math.sin(q) if 0<i<34 else 0,.018-.50*t)))
+    lo=lp[17];return[o,rg,strand('cord',lp,.0135,CM,7,True),strand('knot',[lo+V3((.024*math.cos(t*2*pi),.024*math.sin(t*2*pi),.030-(t*.026))) for t in(i/9 for i in range(24))],.0125,CM,6)]
 def pipes():
     LEN=(1.02,.90,.79,.69,.60);R0=(.071,.067,.063,.060,.057);xs=[];x=0
     for i,r in enumerate(R0):x+=(R0[i-1]+r)*.985 if i else 0;xs.append(x)
@@ -145,10 +164,10 @@ else:bpy.ops.wm.open_mainfile(filepath=W+NM+'.blend')
 sc=bpy.context.scene;sc.render.engine='CYCLES';sc.render.threads_mode='FIXED';sc.render.threads=int(os.environ.get('THR','2'))
 if not sc.world:sc.world=bpy.data.worlds.new('w')
 sc.world.use_nodes=True;bg=sc.world.node_tree.nodes.get('Background') or sc.world.node_tree.nodes.new('ShaderNodeBackground')
-if mode=='build':finish({'A':horn,'B':carved,'C':pipes}[KIND](),NM)
+if mode=='build':finish({'A':horn,'B':carved,'C':pipes,'D':plain,'E':plain}[KIND](),NM)
 else:o=bpy.data.objects['Handle'];look(o)
 if mode=='studio':
-    rx,rz,z0,dist=dict(A=(0,-14,.02,5.6),B=(6,-38,.06,5.0),C=(0,-22,.02,4.9))[KIND];o.rotation_euler=(math.radians(rx),0,math.radians(rz));bb=[o.matrix_basis@V3(c) for c in o.bound_box];bpy.context.view_layer.update();P=[o.matrix_world@v.co for v in o.data.vertices];ct=V3([(min(p[i] for p in P)+max(p[i] for p in P))/2 for i in range(3)]);o.location=-ct;sp=max(max(p[2] for p in P)-min(p[2] for p in P),(max(p[0] for p in P)-min(p[0] for p in P))*.90)
+    rx,rz,z0,dist=dict(D=(8,-34,0,5),E=(8,-34,0,5),A=(0,-14,.02,5.6),B=(6,-38,.06,5.0),C=(0,-22,.02,4.9))[KIND];o.rotation_euler=(math.radians(rx),0,math.radians(rz));bb=[o.matrix_basis@V3(c) for c in o.bound_box];bpy.context.view_layer.update();P=[o.matrix_world@v.co for v in o.data.vertices];ct=V3([(min(p[i] for p in P)+max(p[i] for p in P))/2 for i in range(3)]);o.location=-ct;sp=max(max(p[2] for p in P)-min(p[2] for p in P),(max(p[0] for p in P)-min(p[0] for p in P))*.90)
     bg.inputs[0].default_value=(.018,.022,.021,1);light((-2.4,-3.4,3.2),190,1.1,(1,.88,.70));light((3.2,-2.2,.2),34,2,(.70,.82,1));light((.6,3,2.6),150,1.4,(1,.82,.62));cam((0,-5.4,.55),(0,0,0),lens=36*5.4/(sp*1.24));shot(720,720,NM+'_studio')
 
 if mode=='hand':
@@ -157,7 +176,7 @@ if mode=='hand':
     for M_ in(AR,AL):
         bpy.ops.mesh.primitive_cube_add(size=1);h=bpy.context.object;h.scale=(.7,4.4,.7);bpy.ops.object.transform_apply(scale=True);h.matrix_world=M_;b=h.modifiers.new('b','BEVEL');b.width=.06;b.segments=4;h.data.materials.append(m)
         for f in h.data.polygons:f.use_smooth=True
-    he=AR@V3((0,-2.2,0));ax=(AR.to_3x3()@V3((0,-1,0))).normalized();mouth,up,off,sc_=dict(A=((-.88,-.46,-.02),(-.05,-.14,1),(-.26,.02,.26),1.4),B=((-.90,-.42,.16),(.1,-.05,1),(-.26,.02,.20),1.6),C=((-.95,.22,.10),(-.20,-.22,1),(-.20,.06,.24),1.35))[KIND]
+    he=AR@V3((0,-2.2,0));ax=(AR.to_3x3()@V3((0,-1,0))).normalized();mouth,up,off,sc_=dict(D=((-.88,-.46,.14),(.12,-.08,1),(-.30,-.02,.22),1.45),E=((-.88,-.46,.14),(.12,-.08,1),(-.30,-.02,.22),1.45),A=((-.88,-.46,-.02),(-.05,-.14,1),(-.26,.02,.26),1.4),B=((-.90,-.42,.16),(.1,-.05,1),(-.26,.02,.20),1.6),C=((-.95,.22,.10),(-.20,-.22,1),(-.20,.06,.24),1.35))[KIND]
     if os.environ.get('P'):mouth,up,off,sc_=eval(os.environ['P'])
     X_=-V3(mouth).normalized();Z_=(V3(up)-X_*V3(up).dot(X_)).normalized();Y_=Z_.cross(X_);o.matrix_world=Matrix.Translation(he+V3(off))@Matrix((X_,Y_,Z_)).transposed().to_4x4()@Matrix.Scale(sc_,4)
     u=bpy.data.lights.new('s','SUN');u.energy=2.5;u.angle=.04;u.color=(1,.90,.76);x=bpy.data.objects.new('s',u);sc.collection.objects.link(x);x.rotation_euler=V3((.45,.75,-.7)).to_track_quat('-Z','Y').to_euler();cam((0,0,0),(0,1,0),sensor_fit='VERTICAL');sc.camera.data.angle=math.radians(70);k=float(os.environ.get('K','.5'));shot(int(1792*k),int(828*k),NM+'_hand',True)

@@ -824,3 +824,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-25 The Horizon: bone whistle v1 rejected (holding + whistle); 3 new ones coming.
 - 2026-12-25 The Horizon: 3 new whistles (horn, carved wood, reed pipes) sent in the game's real torch hold; waiting for his pick.
 - 2026-12-25 The Horizon: whistle = like B but normal (classic shape, plain); 2 versions coming.
+- 2026-12-25 The Horizon: 2 normal whistles (wood, bone) sent, waiting for his pick.
