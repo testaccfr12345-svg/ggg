@@ -807,3 +807,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-25 The Horizon: map model must be better (ropes inside things = bug, more quality) and the pointers must show: own one "Me", others their display name. v2 model in work.
 - 2026-12-25 The Horizon: map v2 (real ropes, sharper, no clipping) built and shown to the user; waiting for the OK before upload.
 - 2026-12-25 The Horizon: user approved map v2; uploaded, new ids in [[The Horizon]].
+- 2026-12-25 The Horizon: map v2 installed in the test Baseplate and checked live on the phone.
