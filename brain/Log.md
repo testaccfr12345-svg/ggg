@@ -837,3 +837,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-25 The Horizon: "show me the pic first": always the picture before building on. Wheel v2 sent, waiting for OK.
 - 2026-12-25 The Horizon: guards wheel v2 APPROVED; send UI script + whistle model.
 - 2026-12-25 The Horizon: guards wheel script + whistle model files sent; ready whistle file waits for Rustudio.
+- 2026-12-25 Rustudio now opened on the iPhone 11, waiting for its Connect screen.
