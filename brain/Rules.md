@@ -40,3 +40,4 @@
   - Each icon = its OWN 512x512 picture (white, alpha only). NEVER pack icons into one sheet: phones shrink the sheet and every icon gets blurry (guards sheet: 64 px per icon).
   - After the upload: load it in the real game / Rustudio next to the Build icon (101709534722383), take a picture, look at it big. Not as sharp as Build = redo it, don't send.
   - Same check for every other UI picture (glow, lines, frames).
+- Script + model together (2026-12-25): always send them in ONE zip, not as loose files.
