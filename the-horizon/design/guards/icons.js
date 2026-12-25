@@ -1,0 +1,9 @@
+// the wheel's icons: one white sheet (128 px cells, 4 per row) + the preview picture. usage: node icons.js
+var fs=require('fs'),{chromium}=require('playwright');var m=fs.readFileSync(__dirname+'/make.js','utf8'),w=fs.readFileSync(__dirname+'/wheel.js','utf8');
+eval(m.slice(m.indexOf('const I={'),m.indexOf('const ic=')).replace('const I','var I'));eval(w.match(/I\.patrol=.*;/)[0]);eval(w.match(/I\.raft=.*;/)[0]);eval(w.match(/I\.peace=.*;/)[0]);
+const N=[['whistle','Whistle button'],['follow','Follow me'],['go','Go there'],['attack','Attack that'],['patrol','Patrol'],['guard','Guard here'],['stay','Stay'],['peace',"Don't fight"],['raft','Raft on / off']];
+const F='data:font/ttf;base64,'+fs.readFileSync(__dirname+'/../objectives/PatrickHand-Regular.ttf').toString('base64');
+const g=(n,c)=>`fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:512,height:512}});
+await p.setContent('<body style="margin:0;background:transparent">'+N.map(([n],i)=>`<svg style="position:absolute;left:${i%4*128+10}px;top:${(i>>2)*128+10}px" width="108" height="108" viewBox="0 0 24 24" ${g(n,'#fff')}`).join(''));await p.screenshot({path:'GuardIcons.png',omitBackground:true});
+const q=await b.newPage({viewport:{width:900,height:900},deviceScaleFactor:1.6});await q.setContent(`<style>@font-face{font-family:PH;src:url(${F})}body{margin:0;background:#10151300;background:#101513;font-family:PH;color:#EDE8DC;display:grid;grid-template-columns:repeat(3,300px);grid-auto-rows:285px;padding:20px 0}div{text-align:center;font-size:31px}svg{margin-top:20px}</style>`+N.map(([n,t])=>`<div>${t}<br><svg width="165" height="165" viewBox="0 0 24 24" ${g(n,'#EDE8DC')}</div>`).join(''));await q.evaluate(()=>document.fonts.ready);await q.screenshot({path:'guards_icons.jpg',type:'jpeg',quality:93,fullPage:true});await b.close()})();

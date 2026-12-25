@@ -1,7 +1,7 @@
 // guard orders UI: three ways (wheel, quick buttons, guards window), drawn on the 896x414 phone screen
 const fs=require('fs'),{chromium}=require('playwright');const D=__dirname+'/../',u=(f,m)=>`data:${m||'image/png'};base64,`+fs.readFileSync(f).toString('base64');
 const BG=u(process.argv[3]),F=u(D+'objectives/PatrickHand-Regular.ttf','font/ttf'),C='#EDE8DC',Y='#E9B949';
-const I={whistle:'<path d="M20.8 9H9a6 6 0 1 0 5.9 7.1l.3-1.7h5.6a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1Z"/><circle cx="9" cy="15" r="1.7"/><path d="M9 3v2.4M4 4.6l1.5 2M14 4.6l-1.5 2"/>',
+const I={whistle:'<path d="M20.8 9H9a6 6 0 1 0 5.9 7.1l.3-1.7h5.6a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1Z"/><circle cx="9" cy="15" r="1"/><path d="M9 3v2.4M4 4.6l1.5 2M14 4.6l-1.5 2"/>',
 follow:'<path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4M4 13h4"/>',
 guard:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
 attack:'<path d="M3 21 13.6 10.4"/><path d="M13.2 10.8 14.6 6.2 21 3l-3.2 6.400Z"/><path d="m8.200 13.200 2.600 2.600"/>',
