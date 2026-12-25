@@ -831,3 +831,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-25 The Horizon: whistle animation video sent (`design/whistle/whistle_anim.mp4`, wood, test sound), waiting for his OK.
 - 2026-12-25 The Horizon: whistle animation v1 rejected (must go into the mouth, smoother); redoing it.
 - 2026-12-25 The Horizon: whistle animation v2 made (goes into the mouth and stays there), sent for OK.
+- 2026-12-25 The Horizon: he wants only the whistle model + the wheel UI script, UI first.
