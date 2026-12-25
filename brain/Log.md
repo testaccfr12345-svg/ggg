@@ -804,3 +804,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-25 The Horizon: user sent a new Rustudio link; map model checked live (bones OK); test place = empty Baseplate.
 - 2026-12-25 The Horizon: map works live; giant shadow fixed (closed model was 100x too big, now x0.01 and no shadow).
 - 2026-12-25 The Horizon: map approved live; end wiggle now varies (sometimes full, sometimes softer).
+- 2026-12-25 The Horizon: map model must be better (ropes inside things = bug, more quality) and the pointers must show: own one "Me", others their display name. v2 model in work.
