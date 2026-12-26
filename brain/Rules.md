@@ -41,3 +41,4 @@
   - After the upload: load it in the real game / Rustudio next to the Build icon (101709534722383), take a picture, look at it big. Not as sharp as Build = redo it, don't send.
   - Same check for every other UI picture (glow, lines, frames).
 - Script + model together (2026-12-25): always send them in ONE zip, not as loose files.
+- 2026-12-26: "new design" for a UI part = KEEP THE SAME LAYOUT, only a better icon / sizes / positions. A new layout only when he asks for one.
