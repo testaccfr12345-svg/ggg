@@ -856,3 +856,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-26 Lobby "No worlds yet": 2 (world) picked, layout approved; globe lines must be clean and the best view.
 - 2026-12-26 Lobby world icon redrawn clean, sent, waiting for approval before the upload.
 - 2026-12-26 Lobby world icon with outline continents rejected, making better looks.
+- 2026-12-26 Lobby: 3 new detailed world icons sent, waiting for his pick.
