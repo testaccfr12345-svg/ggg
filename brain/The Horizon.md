@@ -633,3 +633,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
   - 4 normal earth icons sent (`no_worlds_earths.jpg`, `Earth_1..4.png` 512 white alpha only, `earth.js` + `earth_icons.json`): 1 lucide earth (ISC, 3 lands, my pick), 2 phosphor west (MIT), 3 fluent earth (MIT), 4 mynaui earth (MIT). Icon box 224 px on his 2000 px screenshot. Not uploaded, waiting for his pick.
   - REJECTED the 4 normal line earths: "they look like its drawn inside of the ball" = lines on a flat circle. He wants a real round earth: land that is land, on the ball's surface. Next: solid land wrapping around the edge + light.
   - 3 round earths sent (`no_worlds_earths.jpg`, `Earth_1..3.png` 512 white alpha only, made by `ball.py` + `w.py`, screen by `show.js`, view -43,9,6): 1 shaded ball without ring (my pick), 2 shaded ball with ring, 3 flat solid land with ring. Icon box 224 px on his 2000 px screenshot. Not uploaded, waiting for his pick.
+  - APPROVED: 3 = flat solid land with ring (`Earth_3.png`), big icon size. Uploading.
+  - NEW JOB: Join friends page, the "join with key" part, needs the same kind of new icon/look too (same layout, picture first).
