@@ -853,3 +853,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-26 Lobby: 4 "No worlds yet" designs sent (A-D), waiting for his pick.
 - 2026-12-26 Lobby "No worlds yet": A-D rejected, same layout must stay, only better icon + sizes + positions.
 - 2026-12-26 Lobby "No worlds yet" round 2 sent: same layout, 4 new icons (island, world, mountain, campfire).
+- 2026-12-26 Lobby "No worlds yet": 2 (world) picked, layout approved; globe lines must be clean and the best view.
