@@ -871,3 +871,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-26 Lobby: 4 better key icons for Join with code sent, waiting for his pick.
 - 2026-12-26 Lobby: key icon 2 (world + key) approved for Join with code.
 - 2026-12-26 Lobby: new No worlds yet + Join with code built and sent (HorizonLobbyUI.txt); key icon id 76682409926393.
+- 2026-12-26 New lobby pages go to his friend's Claude: zip Lobby_New_Pages + prompt sent.
