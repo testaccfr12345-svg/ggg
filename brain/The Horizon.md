@@ -640,3 +640,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
   - Same old grey circle also on Friends playing > "No friends playing" (emptyState "friends") and Supporters board (trophy): asked if he wants the friends one too.
   - REJECTED the 3 key icons: "do better" (too plain, the world key looked like a magnifying glass). Making better ones.
   - Round 2 key icons sent (`design/join_key/join_key.jpg`, `Key_1..4.png` 512 white alpha only, `keys.py` + `mask.js` + `show.js`): 1 chunky key with the approved world as its head (my pick), 2 world + key in front, 3 world as a padlock, 4 chunky key alone (phosphor key-fill, MIT). Same page sizes as round 1. Not uploaded, waiting for his pick.
+  - APPROVED: key icon 2 = the world with a chunky key in front (`design/join_key/Key_2.png`). Uploading, then one lobby script with both pages.

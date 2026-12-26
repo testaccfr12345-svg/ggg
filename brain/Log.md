@@ -869,3 +869,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-26 Lobby: world icon uploaded (78390904676008); 3 key icons for Join with code sent, waiting for his pick.
 - 2026-12-26 Lobby: first 3 key icons rejected ("do better").
 - 2026-12-26 Lobby: 4 better key icons for Join with code sent, waiting for his pick.
+- 2026-12-26 Lobby: key icon 2 (world + key) approved for Join with code.
