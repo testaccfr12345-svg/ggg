@@ -1,0 +1,5 @@
+const {chromium}=require('playwright'),fs=require('fs');const S='/tmp/claude-0/s/616169558719/scratchpad/',U=p=>'file://'+p,D=__dirname+'/';
+const src=fs.readFileSync(D+'render2.js','utf8').match(/const css=`([\s\S]*?)`;/)[1].replace(/\$\{U\(S\+'([^']+)'\)\}/g,(m,p)=>U(S+p));
+const ic=(n,w)=>`<div style="width:${w}px;height:${w}px;background:#ede8dc;-webkit-mask:url(data:image/png;base64,${fs.readFileSync(D+`World_${n}.png`).toString('base64')}) center/100% 100%"></div>`;
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:2000,height:1125}});const go=async(h,o)=>{fs.writeFileSync(S+'nw3.html',h);await p.goto(U(S+'nw3.html'));await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(200);await p.screenshot({path:S+'nw/'+o})};
+for(const n of [1,2,3])await go(`<style>${src}</style><div class=c>${ic(n,184)}<h1>No worlds yet</h1><div class=d>Make your first survival world to start playing.</div><div class=btn>Create new world</div></div>`,`w_${n}.png`);await b.close()})();

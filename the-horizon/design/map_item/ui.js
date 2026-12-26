@@ -1,0 +1,16 @@
+const {b,li,t,shot,SP,C,Y,D,DD}=require('../admin/lib.js');const S=SP+'cre/',ic=n=>b(DD+'compass_pins/icons/'+n+'.png','image/png');
+const BG=b(DD+'compass_pins/bg_clean.png','image/png'),k=1558/896;
+const drop=(c,s)=>`<div style="width:${s}px;height:${s}px;background:${c};-webkit-mask:url(${ic('PinDrop')}) center/contain no-repeat;filter:none"></div>`;
+const PIN=[['Home','#E9B949',.40,.56],['Mine','#5AA9E6',.585,.42],['Boat','#E07A6E',.855,.70]];
+const pin=(p,x,y,w,h,ink)=>`<div class="a" style="left:${x+w*p[2]}px;top:${y+h*p[3]}px;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center"><div style="font-size:29px;line-height:31px;color:${ink?'#24170E':C};${ink?'text-shadow:'+'0 0 5px #C79A63,'.repeat(5)+'0 0 9px #C79A63':'text-shadow:0 1px 4px rgba(0,0,0,.8)'}">${p[0]}</div><div style="filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))">${drop(p[1],44)}</div></div>`;
+const me=(x,y,w,h)=>`<div class="a" style="left:${x+w*.475}px;top:${y+h*.70}px;transform:translate(-50%,-50%) rotate(38deg)"><svg width="46" height="46" viewBox="0 0 24 24"><path d="M12 2.500l7 18.500-7-4.200L5 21z" fill="#fff" stroke="#1B1A14" stroke-width="1.800" stroke-linejoin="round"/></svg></div>`;
+const round=(cx,cy,icon,txt)=>`<div class="a f" style="left:${(cx-24)*k}px;top:${(cy-24)*k}px;width:${48*k}px;height:${48*k}px;border-radius:50%;background:rgba(27,26,20,.62);outline:1px solid rgba(237,232,220,.25);flex-direction:column;gap:1px">${icon}<span style="font-size:${11*k}px;line-height:${12*k}px">${txt}</span></div>`;
+const pinsI=`<div style="width:${20*k}px;height:${20*k}px;background:${C};-webkit-mask:url(${ic('Pins')}) center/contain no-repeat"></div>`;
+const game=(dim,blur=0)=>`<div class="a" style="inset:0;background:url(${BG}) center/cover;filter:brightness(1.45) ${blur?`blur(${blur}px)`:''}"></div><div class="a" style="inset:0;background:rgba(12,11,6,${dim})"></div>`;
+const back=(x,y,o='')=>`<div class="a f" style="left:${x}px;top:${y}px;width:136px;height:64px;border-radius:12px;background:rgba(16,21,19,.7);font-size:28px;${o}">Back</div>`;
+const V=(c,i)=>`<div class="cap">${c}</div><div class="v"><div class="s">${i}</div></div>`;
+const x=330,y=112,w=970,h=582;
+(async()=>{
+await shot(V('1  You hold the map: tap Map',game(0)+`<img class="a" src="${b(S+'mD_hand.png','image/png')}" style="left:0;top:0;width:1558px;height:720px">`+[[612,711,1256,802,'8px'],[1394,718,1503,826,'70px']].map(q=>{const m=1558/1792,[l,t2,r2,b2]=q.map(v=>v*m);return `<div class="a" style="inset:0;clip-path:inset(${t2}px ${1558-r2}px ${720-b2}px ${l}px round ${q[4]});background:url(${BG}) center/cover;filter:brightness(1.45)"></div>`}).join('')+round(826.5,179,li('map',20*k),'Map')+round(826.5,237,pinsI,'Pins'))
++V('2A  Hide map',game(.45,5)+`<img class="a" src="${b(S+'ui_A.png','image/png')}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.5))">`+PIN.map(p=>pin(p,x,y,w,h,1)).join('')+me(x,y,w,h)+back(170,y+10))
++V('2B  Clean map',game(.45,5)+`<div class="a" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:14px;overflow:hidden;background:url(${b(S+'ui_B.png','image/png')}) center/cover"></div>`+PIN.map(p=>pin(p,x,y,w,h,0)).join('')+me(x,y,w,h)+back(170,y)),__dirname+'/map_ui.png')})();

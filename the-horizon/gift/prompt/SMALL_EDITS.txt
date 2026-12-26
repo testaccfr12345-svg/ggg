@@ -1,0 +1,399 @@
+Each FIND text is in its script exactly once. Replace it with the REPLACE text. Small edits first, in this order, then paste the PART file.
+
+==============================
+SCRIPT 1: Lobby2Module
+==============================
+Paste all of PART_1_blurry_background.txt directly before this line:
+function K.emptyState(parent, iconName, title, sub)
+
+==============================
+SCRIPT 2: Shop
+==============================
+--- Shop EDIT 1: Gift button opens the window ---
+<<FIND
+			notify("Gifting coming soon", false)
+FIND>>
+<<REPLACE
+			openGift(e.item)
+REPLACE>>
+
+--- Shop EDIT 2: Prepare the blur when the shop opens ---
+<<FIND
+				setTab("All")
+FIND>>
+<<REPLACE
+				setTab("All")
+				K.campfire.warm()
+REPLACE>>
+
+--- Shop EDIT 3: Close the window when the page changes ---
+<<FIND
+		setup = function(screen)
+FIND>>
+<<REPLACE
+		setup = function(screen)
+			dropGift()
+REPLACE>>
+
+--- Shop EDIT 4: Purchase text ---
+<<FIND
+			notify(it.name .. " unlocked", true)
+FIND>>
+<<REPLACE
+			notify("Purchase was successful", true)
+REPLACE>>
+
+--- Shop EDIT 5: Purchase text ---
+<<FIND
+			notify(it.name .. " bought", true)
+FIND>>
+<<REPLACE
+			notify("Purchase was successful", true)
+REPLACE>>
+
+--- Shop EDIT 6: Purchase text ---
+<<FIND
+					notify(it.name .. (it.kind == "pass" and " unlocked" or " bought"), true)
+FIND>>
+<<REPLACE
+					notify("Purchase was successful", true)
+REPLACE>>
+
+--- Shop EDIT 7: New locals ---
+<<FIND
+	local entries = {}
+FIND>>
+<<REPLACE
+	local entries = {}
+	local openGift, dropGift
+REPLACE>>
+
+--- Shop EDIT 8: New services ---
+<<FIND
+local TextService = game:GetService("TextService")
+FIND>>
+<<REPLACE
+local TextService = game:GetService("TextService")
+local TweenService = game:GetService("TweenService")
+local SoundService = game:GetService("SoundService")
+local UserService = game:GetService("UserService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+REPLACE>>
+
+LAST STEP: paste all of PART_2_gift_window.txt directly after this line (it is there once):
+	K.setBuilding(prev)
+
+==============================
+SCRIPT 3: GeneticsReveal
+==============================
+Replace the whole function buildShop, from "local function buildShop(K, sBox, P, textW)" to its last "end", with all of PART_3_spin_wheel_shop.txt. The next line after it stays "local makeCelebration".
+
+==============================
+SCRIPT 4: Genetics
+==============================
+--- Genetics EDIT 1: do/end block 1, start ---
+<<FIND
+	local passes = {}
+FIND>>
+<<REPLACE
+	local passes = {}
+	do
+REPLACE>>
+
+--- Genetics EDIT 2: do/end block 1, end ---
+<<FIND
+
+	local gRes = newGroup(gAll)
+FIND>>
+<<REPLACE
+
+	end
+	local gRes = newGroup(gAll)
+REPLACE>>
+
+--- Genetics EDIT 3: do/end block 2, start ---
+<<FIND
+	end
+	local function canTap(key)
+FIND>>
+<<REPLACE
+	end
+	do
+	local function canTap(key)
+REPLACE>>
+
+--- Genetics EDIT 4: do/end block 2, end ---
+<<FIND
+	end)
+	local function keepNone()
+FIND>>
+<<REPLACE
+	end)
+	end
+	local function keepNone()
+REPLACE>>
+
+--- Genetics EDIT 5: Purchase text ---
+<<FIND
+				notify(name .. " unlocked", true)
+FIND>>
+<<REPLACE
+				notify("Purchase was successful", true)
+REPLACE>>
+
+--- Genetics EDIT 6: Purchase text ---
+<<FIND
+				notify(q[3] .. " unlocked", true)
+FIND>>
+<<REPLACE
+				notify("Purchase was successful", true)
+REPLACE>>
+
+--- Genetics EDIT 7: Purchase text ---
+<<FIND
+					notify("+" .. pk[1] .. (pk[1] == 1 and " spin" or " spins"), true)
+FIND>>
+<<REPLACE
+					notify("Purchase was successful", true)
+REPLACE>>
+
+--- Genetics EDIT 8: do/end block 3, end of the one before and start of the next ---
+<<FIND
+	end
+	local function paintAuto(time)
+FIND>>
+<<REPLACE
+	end
+	end
+	do
+	local function paintAuto(time)
+REPLACE>>
+
+--- Genetics EDIT 9: Purchase text ---
+<<FIND
+						notify(p.name .. " unlocked", true)
+FIND>>
+<<REPLACE
+						notify("Purchase was successful", true)
+REPLACE>>
+
+--- Genetics EDIT 10: do/end block 4, end of the one before and start of the next ---
+<<FIND
+	end
+	local CODES = {
+FIND>>
+<<REPLACE
+	end
+	end
+	do
+	local CODES = {
+REPLACE>>
+
+--- Genetics EDIT 11: Purchase text ---
+<<FIND
+				purchased()
+				notify(p.name .. " unlocked", true)
+FIND>>
+<<REPLACE
+				purchased()
+				notify("Purchase was successful", true)
+REPLACE>>
+
+--- Genetics EDIT 12: Purchase text for real spin purchases ---
+<<FIND
+			play("purchase")
+FIND>>
+<<REPLACE
+			play("purchase")
+			notify("Purchase was successful", true)
+REPLACE>>
+
+--- Genetics EDIT 13: The old Get spins box goes away, the wheel shop comes in ---
+<<FIND
+	local sBox = frame(shopRoot, { Name = "Box", AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 360), Size = UDim2.fromOffset(593, 467), BackgroundTransparency = 0.02, BackgroundColor3 = Color3.fromRGB(16, 21, 19), Active = true })
+	round(sBox, 16)
+	text(sBox, "Get spins", 52, { Position = UDim2.fromOffset(18, 5), Size = UDim2.fromOffset(300, 52) })
+	local haveL = text(sBox, "", 24, { Position = UDim2.fromOffset(18, 60), Size = UDim2.fromOffset(300, 24), RichText = true })
+	local shopBtns = RvMod.shop(K, sBox, CFG.SpinPacks, textW)
+FIND>>
+<<REPLACE
+	local shopBtns
+	shopBtns, S.turnShop = RvMod.shop(K, shopRoot, CFG.SpinPacks, textW)
+REPLACE>>
+
+--- Genetics EDIT 14: Remember when the data is loaded ---
+<<FIND
+		end
+		for _, p in { { "AutoPassId", "ownAuto" }, { "LuckPassId", "ownLuck" }, { "DualPassId", "ownDual" }, { "BookPassId", "ownBook" } } do
+FIND>>
+<<REPLACE
+		end
+		S.known = true
+		for _, p in { { "AutoPassId", "ownAuto" }, { "LuckPassId", "ownLuck" }, { "DualPassId", "ownDual" }, { "BookPassId", "ownBook" } } do
+REPLACE>>
+
+--- Genetics EDIT 15: Spins number 5 lower ---
+<<FIND
+	local topRow = frame(root, { Name = "Spins", AnchorPoint = V2(1, 0), Position = UDim2.new(1, -15, 0, -8), Size = UDim2.fromOffset(0, 50), AutomaticSize = AUTO_X })
+FIND>>
+<<REPLACE
+	local topRow = frame(root, { Name = "Spins", AnchorPoint = V2(1, 0), Position = UDim2.new(1, -15, 0, -3), Size = UDim2.fromOffset(0, 50), AutomaticSize = AUTO_X })
+REPLACE>>
+
+--- Genetics EDIT 16: Codes popup moves along ---
+<<FIND
+		cBox.Position = UDim2.fromOffset(40, 435)
+		fade(gCode, 1, 0.32, QUINT, OUT)
+		TweenService:Create(cBox, TweenInfo.new(0.32, QUINT, OUT), { Position = UDim2.fromOffset(40, 455) }):Play()
+FIND>>
+<<REPLACE
+		cBox.Position = UDim2.fromOffset(40, 435 + S.low)
+		fade(gCode, 1, 0.32, QUINT, OUT)
+		TweenService:Create(cBox, TweenInfo.new(0.32, QUINT, OUT), { Position = UDim2.fromOffset(40, 455 + S.low) }):Play()
+REPLACE>>
+
+--- Genetics EDIT 17: Auto spin popup moves along ---
+<<FIND
+		box.Position = UDim2.new(1, -40, 0, 220.2)
+		fade(gSet, 1, 0.32, QUINT, OUT)
+		TweenService:Create(box, TweenInfo.new(0.32, QUINT, OUT), { Position = UDim2.new(1, -40, 0, 240.2) }):Play()
+FIND>>
+<<REPLACE
+		box.Position = UDim2.new(1, -40, 0, 220.2 + S.low)
+		fade(gSet, 1, 0.32, QUINT, OUT)
+		TweenService:Create(box, TweenInfo.new(0.32, QUINT, OUT), { Position = UDim2.new(1, -40, 0, 240.2 + S.low) }):Play()
+REPLACE>>
+
+--- Genetics EDIT 18: Back, Codes, Auto spin and 2x Luck lower ---
+<<FIND
+		rcScale.Scale = s
+FIND>>
+<<REPLACE
+		rcScale.Scale = s
+		local top = cv.AbsolutePosition.Y - env.gui.AbsolutePosition.Y
+		S.low = math.clamp(math.floor((sa.Y - top) / s - 697 + 0.5), 0, 40)
+		for _, name in ipairs({ "BackButton", "CodesButton", "AutoSpinPass", "LuckPass" }) do
+			local b = orbScr[name]
+			b.Position = UDim2.new(b.Position.X.Scale, b.Position.X.Offset, 0, 636 + S.low)
+		end
+		shopRoot.BackButton.Position = UDim2.fromOffset(13, 636 + S.low)
+REPLACE>>
+
+--- Genetics EDIT 19: Spins number counts up fast ---
+<<FIND
+	local function paintTop()
+		setText(spinsL, '<font color="#E9B949">' .. S.spins .. "</font> spins")
+		setText(haveL, '<font transparency="0.35">You have </font><font color="#E9B949">' .. S.spins .. (S.spins == 1 and " spin" or " spins") .. "</font>")
+FIND>>
+<<REPLACE
+	local function writeSpins(n)
+		S.shown = n
+		setText(spinsL, '<font color="#E9B949">' .. n .. "</font> spins")
+	end
+	local function paintSpins()
+		if S.counting == S.spins then
+			return
+		end
+		S.counting = nil
+		local from, to = S.shown, S.spins
+		if not S.countReady or not S.open or from == nil or to <= from then
+			S.countReady = S.known
+			writeSpins(to)
+			return
+		end
+		S.counting = to
+		task.spawn(function()
+			local t0, time = os.clock(), math.clamp(0.3 + (to - from) * 0.004, 0.3, 0.6)
+			while S.counting == to do
+				local t = math.min((os.clock() - t0) / time, 1)
+				writeSpins(math.floor(from + (to - from) * (1 - (1 - t) ^ 2) + 0.5))
+				if t >= 1 then
+					S.counting = nil
+					return
+				end
+				task.wait()
+			end
+		end)
+	end
+	local function paintTop()
+		paintSpins()
+REPLACE>>
+
+--- Genetics EDIT 20: Open and close the shop, with the spin guard ---
+<<FIND
+	local shopOpen = false
+	local function closeShop()
+		if not shopOpen then
+			return
+		end
+		shopOpen = false
+		fade(gShop, 0, 0.13, QUAD, IN)
+	end
+	onClick(plus, function()
+		if shopOpen then
+			closeShop()
+			return
+		end
+		shopOpen = true
+		paintTop()
+		sBox.Position = UDim2.new(0.5, 0, 0, 340)
+		fade(gShop, 1, 0.32, QUINT, OUT)
+		TweenService:Create(sBox, TweenInfo.new(0.32, QUINT, OUT), { Position = UDim2.new(0.5, 0, 0, 360) }):Play()
+	end)
+	onClick(shopDim, closeShop)
+	for btn, pk in shopBtns do
+		onAction(btn, function()
+FIND>>
+<<REPLACE
+	S.closeShop = function(time)
+		if not S.shopOpen then
+			return
+		end
+		S.shopOpen = false
+		S.turnShop(false, time)
+		task.delay(time + 0.03, function()
+			if not S.shopOpen then
+				topRow.ZIndex = 1
+			end
+		end)
+		fade(S.view == "orb" and gOrb or gRes, 1, 0.22, QUAD, OUT)
+	end
+	S.openShop = function()
+		if S.shopOpen or switching or S.phase ~= "idle" or S.autoRunning then
+			return
+		end
+		S.shopOpen = true
+		paintTop()
+		topRow.ZIndex = 11
+		S.turnShop(true)
+		fade(S.view == "orb" and gOrb or gRes, 0, 0.18, QUAD, IN)
+		task.spawn(function()
+			while S.shopOpen do
+				if S.phase ~= "idle" or S.autoRunning or not S.open then
+					S.closeShop(0.12)
+				end
+				task.wait()
+			end
+		end)
+	end
+	onClick(new("TextButton", { Parent = root, Name = "MoreSpinsArea", Text = "", AutoButtonColor = false, AnchorPoint = V2(1, 0), Position = UDim2.new(1, 0, 0, -24), Size = UDim2.fromOffset(260, 84), BackgroundTransparency = 1, ZIndex = 5 }), S.openShop)
+	onClick(shopRoot.BackButton, function()
+		S.closeShop(0.16)
+	end)
+	for btn, pk in shopBtns do
+		onAction(btn, function()
+			if not S.shopOpen then
+				return
+			end
+REPLACE>>
+
+==============================
+SCRIPT 5: HorizonLobbyUI (the main LocalScript, only this one line, keep the scripts inside it)
+==============================
+--- HorizonLobbyUI EDIT 1: Purchase text ---
+<<FIND
+				Notify("World slot unlocked", true)
+FIND>>
+<<REPLACE
+				Notify("Purchase was successful", true)
+REPLACE>>

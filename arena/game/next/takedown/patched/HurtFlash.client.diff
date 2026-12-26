@@ -1,0 +1,29 @@
+--- a/arena/player/HurtFlash.client.lua
++++ b/arena/player/HurtFlash.client.lua
+@@ -2,6 +2,7 @@
+ -- the head is thrown a little. With little health left the picture gets grey and the edges beat slowly.
+ local Players = game:GetService("Players")
+ local RS = game:GetService("ReplicatedStorage")
++local Control = require(RS:WaitForChild("Control"))
+ local RunService = game:GetService("RunService")
+ local Lighting = game:GetService("Lighting")
+ local Sounds = require(RS:WaitForChild("GunSounds"))
+@@ -64,7 +65,6 @@
+ 
+ local flash, last = 0, nil
+ local p, v = Vector3.zero, Vector3.zero -- how far the head is thrown: up, side, tilt (degrees)
+-local applied = CFrame.identity
+ playerHit.OnClientEvent:Connect(function(origin, damage)
+ 	flash = math.min(1, flash + 0.3 + (typeof(damage) == "number" and damage or 8) * 0.03)
+ 	Sounds.play("hit_me")
+@@ -113,9 +113,5 @@
+ 	if health <= 0 then
+ 		p, v = Vector3.zero, Vector3.zero
+ 	end
+-	if p.Magnitude > 0.002 or applied ~= CFrame.identity then
+-		local kick = p.Magnitude > 0.002 and CFrame.Angles(math.rad(p.X), math.rad(-p.Y), math.rad(p.Z)) or CFrame.identity
+-		camera.CFrame *= applied:Inverse() * kick
+-		applied = kick
+-	end
++	Control.lean("hurt", p.Magnitude > 0.002 and Vector3.new(p.X, -p.Y, p.Z) or nil) -- taken off again before the camera reads its own picture: the aim never drifts, also when a takedown breaks off
+ end)

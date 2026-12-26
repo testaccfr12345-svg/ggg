@@ -1,0 +1,98 @@
+{
+ "ak_dry_1": {
+  "start": 0.0,
+  "length": 0.24,
+  "volume": 0.73,
+  "truepeak_dB": -1.43
+ },
+ "ak_dry_2": {
+  "start": 0.75,
+  "length": 0.24,
+  "volume": 0.73,
+  "truepeak_dB": -1.6
+ },
+ "ak_dry_3": {
+  "start": 1.5,
+  "length": 0.24,
+  "volume": 0.73,
+  "truepeak_dB": -1.58
+ },
+ "ak_dry_4": {
+  "start": 2.25,
+  "length": 0.24,
+  "volume": 0.73,
+  "truepeak_dB": -1.65
+ },
+ "ak_dry_5": {
+  "start": 3.0,
+  "length": 0.24,
+  "volume": 0.73,
+  "truepeak_dB": -1.44
+ },
+ "ak_in_1": {
+  "start": 3.75,
+  "length": 1.3,
+  "volume": 0.425,
+  "truepeak_dB": -1.38
+ },
+ "ak_in_2": {
+  "start": 5.55,
+  "length": 1.3,
+  "volume": 0.425,
+  "truepeak_dB": -1.27
+ },
+ "ak_in_3": {
+  "start": 7.35,
+  "length": 1.3,
+  "volume": 0.425,
+  "truepeak_dB": -1.29
+ },
+ "ak_in_end": {
+  "start": 9.15,
+  "length": 3.0,
+  "volume": 0.545,
+  "truepeak_dB": -1.41
+ },
+ "ak_out_1": {
+  "start": 12.65,
+  "length": 1.2,
+  "volume": 0.355,
+  "truepeak_dB": -1.35
+ },
+ "ak_out_2": {
+  "start": 14.35,
+  "length": 1.2,
+  "volume": 0.355,
+  "truepeak_dB": -1.39
+ },
+ "ak_out_end": {
+  "start": 16.05,
+  "length": 3.4,
+  "volume": 0.53,
+  "truepeak_dB": -1.33
+ },
+ "de_in_1": {
+  "start": 19.95,
+  "length": 3.2,
+  "volume": 0.98,
+  "truepeak_dB": -1.35
+ },
+ "de_in_2": {
+  "start": 23.65,
+  "length": 3.2,
+  "volume": 0.98,
+  "truepeak_dB": -1.39
+ },
+ "de_out_1": {
+  "start": 27.35,
+  "length": 3.6,
+  "volume": 0.98,
+  "truepeak_dB": -1.36
+ },
+ "de_out_2": {
+  "start": 31.45,
+  "length": 3.6,
+  "volume": 0.98,
+  "truepeak_dB": -1.35
+ }
+}

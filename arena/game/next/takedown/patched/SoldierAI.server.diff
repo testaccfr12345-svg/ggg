@@ -1,0 +1,235 @@
+--- a/arena/enemies/SoldierAI.server.lua
++++ b/arena/enemies/SoldierAI.server.lua
+@@ -10,6 +10,7 @@
+ local SS = game:GetService("ServerStorage")
+ local PathfindingService = game:GetService("PathfindingService")
+ local RunService = game:GetService("RunService")
++local Hub = require(game:GetService("ServerScriptService"):WaitForChild("EnemyHub")) -- knows who is held by the neck and who is gone
+ 
+ local templates = SS:WaitForChild("Enemies")
+ local folder = workspace:FindFirstChild("Enemies") or Instance.new("Folder")
+@@ -432,7 +433,8 @@
+ 	local pHum = c:FindFirstChildOfClass("Humanoid")
+ 	-- how many hit is fixed (near 65, far 50 of 100). Only the first two of a fight go past you, so you know where it comes from
+ 	E.shotsThisFight += 1
+-	local p = C.hit[1] + (C.hit[2] - C.hit[1]) * math.clamp((dist - 15) / 60, 0, 1)
++	local takes = plr:GetAttribute("Takes") -- he has a friend of theirs in his arms: they shoot worse and it hurts less
++	local p = (C.hit[1] + (C.hit[2] - C.hit[1]) * math.clamp((dist - 15) / 60, 0, 1)) * (takes and 0.5 or 1)
+ 	local hit = E.shotsThisFight > 2 and math.random() < p
+ 	local aimPart
+ 	local target
+@@ -460,8 +462,11 @@
+ 	if r and r.Instance:IsDescendantOf(c) then
+ 		local name = r.Instance.Name
+ 		local dmg = name == "Head" and C.dmgHead or (name:find("Arm") or name:find("Leg")) and C.dmgLimb or C.dmg
+-		pHum:TakeDamage(dmg)
+-		playerHit:FireClient(plr, origin, dmg)
++		dmg *= takes or 1
++		if dmg > 0 then
++			pHum:TakeDamage(dmg)
++			playerHit:FireClient(plr, origin, dmg)
++		end
+ 	end
+ 	enemyRemote:FireAllClients("shot", E.model, origin, endPos, r and r.Normal, r and r.Instance)
+ 	E.ammo -= 1
+@@ -478,9 +483,10 @@
+ 	if r then
+ 		local hum = r.Instance.Parent and r.Instance.Parent:FindFirstChildOfClass("Humanoid")
+ 		local plr = hum and Players:GetPlayerFromCharacter(r.Instance.Parent)
+-		if plr then
+-			hum:TakeDamage(E.C.dmgLimb)
+-			playerHit:FireClient(plr, origin, E.C.dmgLimb)
++		local dmg = plr and E.C.dmgLimb * (plr:GetAttribute("Takes") or 1) or 0
++		if dmg > 0 then
++			hum:TakeDamage(dmg)
++			playerHit:FireClient(plr, origin, dmg)
+ 		end
+ 	end
+ 	enemyRemote:FireAllClients("shot", E.model, origin, r and r.Position or origin + dir, r and r.Normal, r and r.Instance)
+@@ -515,13 +521,13 @@
+ local function gunLoop(E)
+ 	while E.alive do
+ 		local plr = E.target
+-		local free = E.state == "combat" and plr and not E.reloading and not E.running and not E.hiding and now() >= E.fireAfter and facing(E)
++		local free = not E.held and E.state == "combat" and plr and not E.reloading and not E.running and not E.hiding and now() >= E.fireAfter and facing(E)
+ 		if free and E.ammo <= 0 then
+ 			reload(E)
+ 			task.wait(0.1)
+ 		elseif free and E.visible then
+ 			for _ = 1, math.random(E.C.burst[1], E.C.burst[2]) do
+-				if not (E.alive and E.visible and E.ammo > 0 and not E.running and not E.hiding and E.state == "combat") then
++				if not (E.alive and not E.held and E.visible and E.ammo > 0 and not E.running and not E.hiding and E.state == "combat") then
+ 					break
+ 				end
+ 				fire(E, plr)
+@@ -530,7 +536,7 @@
+ 			task.wait(rnd(E.C.pause[1], E.C.pause[2]))
+ 		elseif free and E.lastKnown and E.ammo > 10 and now() - E.lastSeen > 0.25 and now() - E.lastSeen < 2.4 and math.random() < 0.5 then
+ 			for i = 1, math.random(3, 6) do
+-				if not E.alive or E.visible or E.running or E.hiding or E.state ~= "combat" or not fireAt(E, E.lastKnown + Vector3.new(0, 0.8, 0)) then
++				if not E.alive or E.held or E.visible or E.running or E.hiding or E.state ~= "combat" or not fireAt(E, E.lastKnown + Vector3.new(0, 0.8, 0)) then
+ 					break
+ 				end
+ 				if i == 2 then
+@@ -561,7 +567,8 @@
+ 			local d = head.Position - eye
+ 			local dist = d.Magnitude
+ 			local sneaking = c:GetAttribute("Crouching") == true
+-			local speed = flat(root.AssemblyLinearVelocity).Magnitude
++			local speed = plr:GetAttribute("Takes") and 0 or flat(root.AssemblyLinearVelocity).Magnitude -- while he holds somebody he stands still on his phone, but the server keeps the last speed it heard of
++			local behind = Hub.now() - (plr:GetAttribute("BehindAt") or -9) < 0.8 -- the button to grab somebody is there: on a phone the thumb has to leave CROUCH for it, nobody hears that
+ 			local seen = false
+ 			local middle = 1 -- how much in the middle of his view
+ 			if dist < E.C.sight then
+@@ -572,7 +579,7 @@
+ 				if ad and ad.Magnitude > 0.5 then
+ 					dot = math.max(dot, dir:Dot(ad.Unit))
+ 				end
+-				if (dist < E.C.near or dot > cone) and (canSee(eye, c, head.Position) or canSee(eye, c, root.Position)) then
++				if (dist < E.C.near and not behind or dot > cone) and (canSee(eye, c, head.Position) or canSee(eye, c, root.Position)) then
+ 					seen = true
+ 					middle = math.clamp((dot - cone) / (1 - cone), 0, 1)
+ 				end
+@@ -597,7 +604,7 @@
+ 					end
+ 				end
+ 			end
+-			local ear = speed > 15 and E.C.hearRun or speed > 7 and not sneaking and E.C.hearWalk or 0
++			local ear = behind and 0 or speed > 15 and E.C.hearRun or speed > 7 and not sneaking and E.C.hearWalk or 0
+ 			if ear > 0 and not seen and dist < ear then
+ 				if dist > ear * 0.55 and not canSee(eye, c, head.Position) then
+ 					ear = 0 -- a wall in between swallows half of it
+@@ -609,6 +616,9 @@
+ 			if seen and (not bestD or dist < bestD) then
+ 				best, bestD = plr, dist
+ 				E.notice = math.clamp(3.6 - dist / 28, 0.5, 3.4) * (0.45 + 0.55 * middle) * (sneaking and 0.55 or 1) * (speed < 1 and 0.75 or speed > 15 and 1.4 or 1)
++				if plr:GetAttribute("Takes") then -- he sees how a friend is grabbed: no doubt any more
++					E.notice = 12
++				end
+ 			end
+ 		end
+ 	end
+@@ -656,10 +666,10 @@
+ 
+ local function alertSquad(E, pos)
+ 	for _, o in pairs(enemies) do
+-		if o ~= E and o.alive and (o.state == "calm" or o.state == "suspicious" or o.state == "search")
++		if o ~= E and o.alive and not o.held and (o.state == "calm" or o.state == "suspicious" or o.state == "search")
+ 			and (o.hrp.Position - E.hrp.Position).Magnitude < 65 then
+ 			task.delay(rnd(0.3, 0.9), function()
+-				if o.alive and o.state ~= "combat" and o.state ~= "alert" then
++				if o.alive and not o.held and o.state ~= "combat" and o.state ~= "alert" then
+ 					o.lastKnown = pos
+ 					o.lastSeen = now() - 2.5 -- he was told where: he goes there, he does not ask where you are
+ 					o.target = E.target
+@@ -677,6 +687,7 @@
+ 	E.state = s
+ 	E.stateAt = now()
+ 	E.model:SetAttribute("State", s)
++	Hub.state(E.model, s)
+ 	setCrouch(E, false)
+ 	E.hiding, E.hunting, E.arrives = false, false, false
+ 	if s == "calm" then
+@@ -692,7 +703,7 @@
+ 			lookAt(E, E.lastKnown + Vector3.new(0, 1.5, 0))
+ 		end
+ 	elseif s == "combat" then
+-		E.fireAfter = now() + (E.model:GetAttribute("Aim") and 0.1 or 0.35) -- the gun has to come up first
++		E.fireAfter = now() + (E.model:GetAttribute("Aim") and 0.1 or 0.35) + (E.target and E.target:GetAttribute("Takes") and 1.2 or 0) -- the gun has to come up first. A friend in the line: he waits
+ 		E.model:SetAttribute("Aim", true)
+ 		E.shotsThisFight = 0
+ 		E.nextMove = now() + rnd(0.3, 1.2)
+@@ -1101,6 +1112,9 @@
+ 
+ 	local lastHp = hum.Health
+ 	hum.HealthChanged:Connect(function(hp)
++		if m:GetAttribute("Killed") then -- from behind, without a sound: he tells nobody anything
++			return
++		end
+ 		if hp < lastHp and E.alive then
+ 			E.hurtAt = now()
+ 			local from = m:GetAttribute("HitFrom")
+@@ -1121,14 +1135,15 @@
+ 		end
+ 		lastHp = hp
+ 	end)
+-	hum.Died:Connect(function()
++	function E.finish()
+ 		if not E.alive then
+ 			return
+ 		end
+ 		E.alive = false
+ 		stopMove(E)
+ 		enemies[m] = nil
+-		table.insert(bodies, { at = hrp.Position - Vector3.new(0, 2, 0), t = now(), found = {} })
++		Hub.gone(m, m:GetAttribute("Killed"))
++		table.insert(bodies, { at = m:GetAttribute("Lies") or hrp.Position - Vector3.new(0, 2, 0), t = now(), found = {} })
+ 		fallen(E)
+ 		local respawn = sp:GetAttribute("Respawn")
+ 		task.delay(20, function()
+@@ -1143,9 +1158,56 @@
+ 				end
+ 			end)
+ 		end
++	end
++	hum.Died:Connect(E.finish)
++	Hub.add(m, sp, function(on) -- somebody has him by the neck (on), or had to let him go
++		if on then
++			E.held = true
++			stopMove(E)
++			align.Enabled = false
++			m:SetAttribute("Aim", false)
++			hrp.Anchored = true -- the client draws him against this root: it may not move under him
++			local words = head:FindFirstChild("Callout")
++			if words then
++				words:Destroy()
++			end
++			return
++		elseif not (E.alive and E.held) then
++			return
++		end
++		hrp.Anchored = false
++		pcall(function() -- anchoring forgot that he belongs to the server: else my phone would move him, because I stand next to him
++			hrp:SetNetworkOwner(nil)
++		end)
++		hum:MoveTo(hrp.Position) -- he stands somewhere else now: not back to where he was grabbed
++		local wait = (m:GetAttribute("Stun") or 0) - Hub.now()
++		if wait <= 0 then
++			E.held = false
++			return
++		end
++		task.delay(wait, function() -- dazed for a moment, then he knows very well who that was
++			if not E.alive or Hub.held(m) then
++				return
++			end
++			E.held = false
++			for _, plr in ipairs(Players:GetPlayers()) do
++				local _, _, root = playerParts(plr)
++				if root then
++					E.target, E.lastKnown, E.lastSeen, E.aware = plr, root.Position, now(), 1.2
++					setState(E, "alert")
++				end
++			end
++		end)
+ 	end)
+ 	task.spawn(gunLoop, E)
+ end
++
++Hub.Died:Connect(function(m) -- the engine did not say Died for an anchored man: he is gone all the same
++	local E = enemies[m]
++	if E then
++		E.finish()
++	end
++end)
+ 
+ local function consider(d)
+ 	if d:IsA("BasePart") and d:GetAttribute("Enemy") and not spawned[d] then
+@@ -1172,7 +1234,7 @@
+ 	local step = acc
+ 	acc = 0
+ 	for _, E in pairs(enemies) do
+-		if E.alive and E.model.Parent then
++		if E.alive and not E.held and E.model.Parent then
+ 			local ok, err = pcall(think, E, step)
+ 			if not ok then
+ 				warn("SoldierAI", err)

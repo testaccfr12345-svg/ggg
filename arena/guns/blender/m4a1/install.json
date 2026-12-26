@@ -1,0 +1,423 @@
+{
+ "gun": "M4A1",
+ "note": "origin = bore axis at the front face of the receiver, front = -Z, up = +Y, right = +X (Roblox); pos = middle of each part, sizes in studs; two texture sets: M4A = body and small parts, M4B = Handguard, Barrel, Muzzle, Foregrip, RedDot; Glass = clear, Dot = Neon red",
+ "parts": [
+  {
+   "part": "Barrel",
+   "size": [
+    0.07003,
+    0.25588,
+    0.99302
+   ],
+   "pos": [
+    -0.0,
+    0.06308,
+    -0.49651
+   ],
+   "triangles": 2728,
+   "uv": 1
+  },
+  {
+   "part": "BoltCarrier",
+   "size": [
+    0.07146,
+    0.08467,
+    0.45633
+   ],
+   "pos": [
+    0.00043,
+    0.00703,
+    0.26548
+   ],
+   "triangles": 980,
+   "uv": 1
+  },
+  {
+   "part": "BoltCatch",
+   "size": [
+    0.01378,
+    0.07462,
+    0.04161
+   ],
+   "pos": [
+    -0.0442,
+    -0.09471,
+    0.23462
+   ],
+   "triangles": 588,
+   "uv": 1
+  },
+  {
+   "part": "ChargingHandle",
+   "size": [
+    0.1831,
+    0.02727,
+    0.28413
+   ],
+   "pos": [
+    -0.0,
+    0.04979,
+    0.39463
+   ],
+   "triangles": 560,
+   "uv": 1
+  },
+  {
+   "part": "Dot",
+   "size": [
+    0.00241,
+    0.00241,
+    0.0
+   ],
+   "pos": [
+    -0.0,
+    0.19229,
+    0.1148
+   ],
+   "triangles": 10,
+   "uv": 1
+  },
+  {
+   "part": "DustCover",
+   "size": [
+    0.01779,
+    0.06414,
+    0.23821
+   ],
+   "pos": [
+    0.05022,
+    0.00042,
+    0.15067
+   ],
+   "triangles": 828,
+   "uv": 1
+  },
+  {
+   "part": "Foregrip",
+   "size": [
+    0.10504,
+    0.39204,
+    0.13489
+   ],
+   "pos": [
+    -0.0,
+    -0.26146,
+    -0.39175
+   ],
+   "triangles": 2052,
+   "uv": 1
+  },
+  {
+   "part": "ForwardAssist",
+   "size": [
+    0.03788,
+    0.03731,
+    0.04133
+   ],
+   "pos": [
+    0.03875,
+    -0.00574,
+    0.52578
+   ],
+   "triangles": 176,
+   "uv": 1
+  },
+  {
+   "part": "Glass",
+   "size": [
+    0.0861,
+    0.08563,
+    0.32747
+   ],
+   "pos": [
+    -0.0,
+    0.19229,
+    0.15828
+   ],
+   "triangles": 316,
+   "uv": 1
+  },
+  {
+   "part": "Grip",
+   "size": [
+    0.0779,
+    0.26882,
+    0.21412
+   ],
+   "pos": [
+    -0.0,
+    -0.27217,
+    0.48392
+   ],
+   "triangles": 1312,
+   "uv": 1
+  },
+  {
+   "part": "Handguard",
+   "size": [
+    0.16302,
+    0.16302,
+    0.5189
+   ],
+   "pos": [
+    -0.0,
+    0.00144,
+    -0.26289
+   ],
+   "triangles": 4664,
+   "uv": 1
+  },
+  {
+   "part": "Magazine",
+   "size": [
+    0.07347,
+    0.47573,
+    0.22861
+   ],
+   "pos": [
+    -0.0,
+    -0.25968,
+    0.0952
+   ],
+   "triangles": 2910,
+   "uv": 1
+  },
+  {
+   "part": "MagButton",
+   "size": [
+    0.01435,
+    0.033,
+    0.02296
+   ],
+   "pos": [
+    0.04449,
+    -0.10978,
+    0.23534
+   ],
+   "triangles": 272,
+   "uv": 1
+  },
+  {
+   "part": "Muzzle",
+   "size": [
+    0.05855,
+    0.05795,
+    0.13604
+   ],
+   "pos": [
+    -0.0,
+    0.0,
+    -1.05702
+   ],
+   "triangles": 1294,
+   "uv": 1
+  },
+  {
+   "part": "RearSight",
+   "size": [
+    0.09643,
+    0.06558,
+    0.16219
+   ],
+   "pos": [
+    0.00631,
+    0.09708,
+    0.41828
+   ],
+   "triangles": 1368,
+   "uv": 1
+  },
+  {
+   "part": "Receiver",
+   "size": [
+    0.11222,
+    0.30919,
+    1.01406
+   ],
+   "pos": [
+    0.00674,
+    -0.07538,
+    0.50608
+   ],
+   "triangles": 5864,
+   "uv": 1
+  },
+  {
+   "part": "RedDot",
+   "size": [
+    0.13058,
+    0.21382,
+    0.3576
+   ],
+   "pos": [
+    0.00617,
+    0.17062,
+    0.16273
+   ],
+   "triangles": 3524,
+   "uv": 1
+  },
+  {
+   "part": "Rounds",
+   "size": [
+    0.04563,
+    0.04523,
+    0.1633
+   ],
+   "pos": [
+    0.00072,
+    -0.04764,
+    0.11781
+   ],
+   "triangles": 680,
+   "uv": 1
+  },
+  {
+   "part": "Selector",
+   "size": [
+    0.08151,
+    0.02939,
+    0.07806
+   ],
+   "pos": [
+    -0.00574,
+    -0.10045,
+    0.42878
+   ],
+   "triangles": 432,
+   "uv": 1
+  },
+  {
+   "part": "Stock",
+   "size": [
+    0.11824,
+    0.32896,
+    0.4788
+   ],
+   "pos": [
+    -0.0,
+    -0.12545,
+    0.82201
+   ],
+   "triangles": 3498,
+   "uv": 1
+  },
+  {
+   "part": "Trigger",
+   "size": [
+    0.01952,
+    0.08214,
+    0.029
+   ],
+   "pos": [
+    -0.0,
+    -0.17596,
+    0.31816
+   ],
+   "triangles": 370,
+   "uv": 1
+  }
+ ],
+ "moves": {
+  "BoltCarrier": {
+   "slide": [
+    0,
+    0,
+    0.2698
+   ],
+   "note": "back when fired, locked back when empty"
+  },
+  "ChargingHandle": {
+   "slide": [
+    0,
+    0,
+    0.2296
+   ],
+   "note": "takes the bolt carrier with it"
+  },
+  "DustCover": {
+   "hinge": [
+    0.05166,
+    -0.02755,
+    0.14924
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "open": 168,
+   "note": "exported closed, springs open with the first shot or pull, stays open"
+  },
+  "Trigger": {
+   "hinge": [
+    0.0,
+    -0.1148,
+    0.32718
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "pull": 12
+  },
+  "Selector": {
+   "hinge": [
+    0.0,
+    -0.10045,
+    0.40467
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "safe": 90,
+   "semi": 0,
+   "auto": -90
+  },
+  "BoltCatch": {
+   "hinge": [
+    -0.04018,
+    -0.09758,
+    0.23247
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "press": 8
+  },
+  "MagButton": {
+   "slide": [
+    -0.0086,
+    0,
+    0
+   ]
+  },
+  "ForwardAssist": {
+   "slide": [
+    0,
+    0,
+    -0.023
+   ]
+  },
+  "Magazine": {
+   "out": [
+    0,
+    -0.3444,
+    -0.0402
+   ],
+   "note": "Rounds go with it, hide them when it is empty"
+  },
+  "Stock": {
+   "slide": [
+    0,
+    0,
+    0.2296
+   ]
+  }
+ }
+}

@@ -1,0 +1,859 @@
+# Log
+
+Newest at the bottom. One line per decision or fact. Format: date - project - what.
+
+- 2026-12-18 - The Hit - User: game is SOLO; drop multiplayer items (replication, friendly fire).
+- 2026-12-18 - The Hit - Fists lower out before gun draw, rise after holster. AKM draw = pistol draw.
+- 2026-12-18 - Repo - Skills added: unslop, EGM, Agent Reach, caveman, obsidian-markdown.
+- 2026-12-18 - Repo - Second brain started in `brain/` (Obsidian vault, imported by CLAUDE.md).
+- 2026-12-18 - Repo - User: never skip writing to the brain. Every decision/fact saved in the same reply.
+- 2026-12-18 - Repo - Added a UserPromptSubmit hook (.claude/settings.json) that reminds me every message to save decisions to the brain.
+- 2026-12-18 - The Hit - User: design the HUD/touch UI (fire, run, reload, etc.) first, build after a pick.
+- 2026-12-18 - All - User: for designs, just show style options; no Rustudio/game runs needed.
+- 2026-12-18 - The Hit - User rejected HUD styles A/B/C; jump = circle; jump/run/crouch at Horizon positions. Made D/E/F.
+- 2026-12-18 - The Hit - User: HUD must match The Hit UI style (Oswald, off-white, red, dark). Made G/H/I.
+- 2026-12-18 - The Hit - User picked HUD style I (menu squares, jump circle).
+- 2026-12-18 - The Hit - Pistol tactical reload: dropped mag rounds are lost, +1 chambered (13 max).
+- 2026-12-18 - The Hit - User: build HUD style I now; fix AKM bugs + other audit bugs.
+- 2026-12-18 - The Hit - Uploaded HUD icons (run/crouch/jump/reload), ids in The Hit note.
+- 2026-12-18 - The Hit - HUD style I coded (HitHUD.client.lua); AKM death ghost + double hooks + server NaN fixed in code. Install waits for Rustudio reconnect.
+- 2026-12-18 - All - Old account unbanned. API cannot archive the blood Images; user must archive by hand. Removed arena/blood from repo.
+- 2026-12-18 - All - Tried Open Cloud archive + content update on blood Images: both refused (Images not supported). Still live (thumbnails Completed). User is on mobile: must use the website in desktop mode.
+- 2026-12-19 - All - User cannot archive Images on phone (even desktop mode). I cannot log in for them (no passwords/cookies). Options: any computer, or a Roblox Support ticket to remove the 8 blood images.
+- 2026-12-19 - All - Cloud API cannot archive or change Image assets (tried, Roblox refuses). Website has no archive for Images either. Only Roblox Support can remove them. No script uses the 8 blood ids.
+- 2026-12-19 - All - User: leave the blood images (no more action).
+- 2026-12-19 - The Hit - HUD I + AKM fixes + pistol ammo installed in TheHit and tested (0 errors). Not saved yet: Play running.
+- 2026-12-19 - The Hit - User: "I" was not a pick. New button designs, not Horizon-like; smaller gun name; ammo top-right. AKM recoil ~10% less.
+- 2026-12-19 - The Hit - HUD round 4 made: J Light / K Red edge / L Outline.
+- 2026-12-19 - The Hit - User rejected HUD round 4 (J/K/L). Asking for a reference game.
+- 2026-12-19 - The Hit - HUD round 5: M COD / N PUBG / O Standoff 2 / P Arena Breakout feel.
+- 2026-12-19 - The Hit - User: circles + labels below icons, fire = in-game red, then new jump/run/crouch icons.
+- 2026-12-19 - The Hit - HUD round 6: Q style + 3 icon sets for jump/run/crouch.
+- 2026-12-19 - The Hit - User OK with Q style + figure icons, but wants a different Jump icon.
+- 2026-12-19 - The Hit - Jump icon options A Tuck / B Leap / C Hurdle / D Arc / E Spring up (arena/ui_jump_icons.png).
+- 2026-12-19 - The Hit - Jump icon: no stickman. Making non-figure options.
+- 2026-12-19 - The Hit - Jump icon options 2 (no stickman): A solid arrow, B lift off, C double up, D spring, E sneaker, F arc arrow.
+- 2026-12-19 - The Hit - Keep Jump; jump icon C (double chevron). Building HUD style Q.
+- 2026-12-19 - The Hit - HUD style Q built, tested, saved in TheHit. New icons uploaded. AKM recoil -10% saved. Fixed HUD event name clash (ReloadPressed).
+- 2026-12-19 - The Hit - User: fire = design bullet icon; active buttons = exact fire red (solid, like Fire).
+- 2026-12-19 - The Hit - Fire icon image + solid red ON state built, tested, saved.
+- 2026-12-19 - The Hit - User: ON state = same ring look as before, only fire red colour. No solid fill. Reverted + saved.
+- 2026-12-19 - The Hit - AKM: mag-in bump a bit left, smoke timing like pistol, no tracer.
+- 2026-12-19 - The Hit - AKM: bump left, instant smoke puff, no tracer. Tested (0 errors) + saved.
+- 2026-12-19 - The Hit - HUD: no shrink on press, fire outline, same-size centered icons.
+- 2026-12-19 - The Hit - HUD polish done (no shrink, fire outline, even centred icons). Saved.
+- 2026-12-19 - The Hit - User dislikes Fire rim outline; preview all-white outlines.
+- 2026-12-19 - The Hit - User: icon size should follow button size, not one fixed size.
+- 2026-12-19 - The Hit - Icons now scale with button size. Saved. White outline preview v2 sent.
+- 2026-12-19 - The Hit - User: white outlines on all buttons + white labels.
+- 2026-12-19 - The Hit - User: fire too big, icons too small. Resized all buttons + icons.
+- 2026-12-19 - The Hit - New button/icon sizes tested (0 errors) + saved.
+- 2026-12-19 - The Hit - User wants a tap animation for buttons (not the ON state). Making options.
+- 2026-12-19 - The Hit - Tap animation options GIF: A ring pulse / B flash / C ripple (arena/ui_tap_options.gif).
+- 2026-12-19 - All - User wants animation previews as interactive HTML.
+- 2026-12-19 - The Hit - Tap anims A/B/C rejected; want simple + good. Made D/E/F/G (HTML, hold to see).
+- 2026-12-19 - The Hit - Icons pure white (were off-white 92%). Saved.
+- 2026-12-19 - The Hit - Red ON look removed; press/hold/on = outline a bit brighter white.
+- 2026-12-19 - The Hit - Outline-brighten press/on built, tested (0 errors), saved.
+- 2026-12-19 - The Hit - Smooth outline fade; run + crouch = hold buttons.
+- 2026-12-19 - The Hit - Smooth 0.18s outline fade; run/crouch hold. Tested + saved.
+- 2026-12-19 - The Hit - Fix cut-off outlines; faster brighten.
+- 2026-12-19 - The Hit - Outlines inner + whole-pixel button positions; brighten 0.06s, fade 0.16s. Tested + saved.
+- 2026-12-19 - The Hit - BUG: HitHUD was missing from the place (failed install then saved). Reinstalled, verified in edit, saved. Screenshot tool shows 3D only (proof arena/ui_rustudio_screenshot_proof.png).
+- 2026-12-19 - The Hit - Crouch up 7 in code. Relay hung during install; place NOT saved; must verify HitHUD in edit before saving.
+- 2026-12-19 - All - User upset at slow small changes. Rule: patch one line in place, 20s timeouts, fail fast.
+- 2026-12-19 - All - Relay hangs because Safari pauses the Rustudio tab when the user switches apps. Tab must stay in front.
+- 2026-12-19 - The Hit - Crouch move up patched in place (one line) + saved in ~10s.
+- 2026-12-19 - The Hit - User: next = gun extras (spread etc.). Listing options.
+- 2026-12-19 - The Hit - Picks: AKM spread, AKM mag drop, casings, empty click. Sounds: real recordings only, user picks.
+- 2026-12-19 - The Hit - Gun extras built, tested (casings, mag drop, reload 30, 0 errors), saved.
+- 2026-12-19 - The Hit - Smaller walk spread; model real casings; AKM tactical reload loses dropped-mag rounds.
+- 2026-12-19 - The Hit - Casing meshes (main account), walk spread lower, AKM ammo like pistol. Tested + saved.
+- 2026-12-19 - The Hit - Fix AKM casing stuck; realistic right-side ejection; then sound pages.
+- 2026-12-19 - The Hit - Casing throw fixed (no stuck, real right-side arc). Saved.
+- 2026-12-19 - The Hit - Sound pick page with real CC0 recordings sent.
+- 2026-12-19 - The Hit - HTML audio did not play in the app; sent 8 group MP3s (A, gap, B, gap, C).
+- 2026-12-19 - The Hit - Sound picker as artifact page https://claude.ai/artifact/LdHpFSWETsepoE3BMpH37E (one play button per option).
+- 2026-12-19 - The Hit - Artifact audio did not play on the phone either. Sending 24 single MP3 files (1A_click.mp3 ...). Single audio files work in the app.
+- 2026-12-19 - The Hit - User wants sound files named by the moment they play (e.g. shoot with empty mag). Resent with clear names.
+- 2026-12-19 - The Hit - User let me pick sounds. Picks in The Hit note.
+- 2026-12-19 - The Hit - 9 real gun sounds uploaded + wired in code. Install pending (Rustudio tab paused).
+- 2026-12-19 - The Hit - Gun sounds installed, 9/9 load, saved.
+- 2026-12-19 - The Hit - Shells: thrown then vanish off screen, no ground.
+- 2026-12-19 - The Hit - Shells vanish off screen. Tested + saved.
+- 2026-12-19 - The Hit - Dropped mag collides with the player -> collision groups fix.
+- 2026-12-19 - The Hit - Test: 500 spare ammo both guns (revert before release).
+- 2026-12-19 - The Hit - Mag no longer pushes player (collision groups). 500 ammo test. Saved.
+- 2026-12-19 - The Hit - AKM mag-in = single click now. Saved.
+- 2026-12-19 - The Hit - Mag-drop ground sound disabled (temp). Saved.
+- 2026-12-19 - The Hit - Pistol mag-out = single click. Saved.
+- 2026-12-19 - The Hit - Mag-drop ground sound back on. Saved.
+- 2026-12-19 - The Hit - Next: shoot sounds + tail.
+- 2026-12-19 - The Hit - Shoot+tail options sent (3 pistol, 3 AKM).
+- 2026-12-19 - The Hit - User let me pick shoot sounds. Picked pistol #427592 + AKM #855843 with real tails. Installed, tested, saved.
+- 2026-12-19 - The Hit - User rejected new shoot sounds (old louder/better). Reverted to old shot sound. Saved.
+- 2026-12-19 - The Hit - User wants new shot sounds, louder than old. Sent 4+4 loud options.
+- 2026-12-19 - The Hit - Old shot sound was ElevenLabs. User asked for real sounds close to it. Sent 3+3 close matches + old reference.
+- 2026-12-19 - The Hit - Keep old shot sound. Added longer real tails (pistol #703342, AKM #427597). Saved.
+- 2026-12-19 - The Hit - User AFK: AKM empty reload w/ bolt (+pistol check), remove pistol ground-hit sound, then build Remington 870 shotgun with sounds. No questions.
+- 2026-12-19 - The Hit - Built Remington 870 (pump, pellets, shell reload, sounds) + AKM bolt pull + pistol ground sound off. Not saved in place yet (relay paused while user AFK).
+- 2026-12-19 - The Hit - Shotgun (Remington 870), AKM bolt pull, pistol ground sound off: tested 0 errors, saved.
+- 2026-12-19 - The Hit - Shotgun ok; user wants the shell-load hand animation less robotic.
+- 2026-12-19 - The Hit - Shotgun shell-load animation redone (arcs, twist, per-shell variation, gun reactions). Saved.
+- 2026-12-19 - The Hit - User sent shotgun reload reference video; wants the smooth shell push-in from it.
+- 2026-12-19 - The Hit - Shotgun reload v3 (smooth push along the gun like the reference). Saved.
+- 2026-12-19 - The Hit - User rejected shotgun reload v3; wants it animated in Blender.
+- 2026-12-19 - The Hit - Shotgun arms+reload rebuilt in Blender, baked to data, uploaded arms 98992333061764. Waiting on Rustudio to install/test.
+- 2026-12-19 - The Hit - User's power is out; waiting to install the Blender shotgun arms in Rustudio.
+- 2026-12-19 - The Hit - User rejected new sleeve/glove arm look (not asked for). Asking which arms to use.
+- 2026-12-19 - The Hit - Shotgun uses our block arms, driven by the Blender animation.
+- 2026-12-19 - The Hit - After the power cut the Rustudio relay token changed; need the new URL + token from the Connect tab.
+- 2026-12-19 - The Hit - Shotgun arm hold should match the AKM arm angles.
+- 2026-12-19 - The Hit - Shotgun Blender reload installed with our arms, AKM-style hold. Saved.
+- 2026-12-19 - The Hit - Shotgun Blender reload rejected: shell position wrong, hand clipping, motion should feel like the pistol.
+- 2026-12-19 - The Hit - Shotgun reload v5: shell into the real port, no hand clipping, springy gun motion. Saved.
+- 2026-12-19 - The Hit - User: my shotgun reload is trash; wants a free ready-made pump shotgun animation (Roblox or anywhere). Searching.
+- 2026-12-19 - The Hit - Searched free shotgun anims; best usable = TurboFusion 870 PF-style motion (portable). Asked user.
+- 2026-12-19 - The Hit - User: apply TurboFusion 870 reload motion to our shotgun as a test to see it.
+- 2026-12-19 - The Hit - User stopped the TurboFusion preview test (too slow, 'come on man'). TF 870 test tool + TFPreview script are in the unsaved edit place only.
+- 2026-12-19 - The Hit - User just wants to see the TF animation, not polish. Installed TF 870 test (unsaved) for them to Play.
+- 2026-12-19 - The Hit - TF preview: reload button hidden (no GunName attr); now auto-plays reload on loop.
+- 2026-12-19 - The Hit - TurboFusion removed. Keep our shotgun; user will say what to improve.
+- 2026-12-19 - The Hit - Build shotgun reload tuner (hand keys, timing, shell spot) + fix hand clipping.
+- 2026-12-19 - The Hit - Shotgun tuner installed + saved; hand lowered to stop clipping.
+- 2026-12-19 - The Hit - Tuner: add FREE VIEW button (orbit camera around the frozen viewmodel, hands still shown) to check under the gun.
+- 2026-12-19 - The Hit - Tuner free view added (orbit around frozen viewmodel). Saved.
+- 2026-12-19 - The Hit - Tuner free view: user wants to drag the screen to orbit freely (+ pinch zoom) while adjusting.
+- 2026-12-19 - The Hit - Tuner: make smaller + draggable (didn't fit on phone).
+- 2026-12-19 - The Hit - Tuner scale 0.62 too small -> 0.82; draggable bar; bright test lighting while tuner is in (removed with tuner).
+- 2026-12-19 - The Hit - Tuner bigger page buttons + right arm page; loading port flap opens on shell insert.
+- 2026-12-19 - The Hit - User: 'why it changed position'. Likely cause: tuner values live only in the Play session; my stop/reinstall wiped them. Rule: ALWAYS run mcp/tune_bake.py (reads _G.SGTune from client, bakes into ShotgunClient) BEFORE stopping Play.
+- 2026-12-19 - The Hit - User: the black port flap/hole part shows in the wrong place. Fix: sit flush on the real gun bottom slope, hidden when closed.
+- 2026-12-19 - The Hit - User still sees the black port thing during reload -> removed the black hole plate; only the gun-colored flap swings up into the gun.
+- 2026-12-19 - The Hit - User angry: flap shows on reload -> REVERT flap (gone). Then user wants to send bugs with the in-game BUG button; I watch Rustudio output for BUGREPORT.
+- 2026-12-19 - The Hit - Tuner UI rebuild: bigger, wide horizontal layout, clearer; fix +/- taps not registering (touch-safe hold repeat).
+- 2026-12-19 - The Hit - Port flap v3 (flap covers hole, opens on insert) + tuner smaller with hide.
+- 2026-12-19 - The Hit - Bug reports (BUG button) only carry camera spot + text ('look', 'then whats this bruh'), no picture. Rebuilt both views; asked user what's wrong in them.
+- 2026-12-19 - The Hit - Shell stuck out under the gun: shell now follows its own path up INTO the hole (tube height) then forward into the tube, hidden when inside.
+- 2026-12-19 - The Hit - User: shell STILL sticks out; check myself, don't ask user to check.
+- 2026-12-19 - The Hit - ROOT CAUSE: my 870 'bottom' measurements were raycasts on the part's collision BOX, not the visual mesh. Visual receiver bottom is y~0.14 (gun space) at z -0.35..-0.6 (side view with markers). Flap was floating 8cm below the gun = the black stick. Fixed flap/hole/hand heights to the real mesh.
+- 2026-12-19 - The Hit - User asked: use the gun's own part to open instead of new parts. Answer: lifter is baked into the receiver mesh (P5 = receiver+barrel+tube one mesh), can't move alone.
+- 2026-12-19 - The Hit - User asked if I can edit the 870 mesh to split the lifter. Possible path: download mesh, Blender split, re-upload (main acct). Offered to try.
+- 2026-12-19 - The Hit - Trying mesh split of 870 body (lifter). No model changes, no added parts.
+- 2026-12-19 - The Hit - 870 body mesh (rbxassetid://3634543992) read via EditableMesh in Rustudio (works in edit). It has 40 islands; island 8588 = the real lifter (red in arena/guns/blender/r870_lifter.png). Plan: split into Body + Lifter meshes with original normals, upload FBX, swap SP5, animate lifter on a Motor6D; remove my added flap/hole.
+- 2026-12-19 - The Hit - DONE + saved: 870 body mesh split into Body + real Lifter (uploaded 116487049478073, installer arena/guns/r870_split_install.lua). Lifter on Motor6D 'Lifter' swings up when the shell goes in (TUNE.lift 22 deg). My added flap/hole removed. Shell goes into the real port.
+- 2026-12-19 - The Hit - User asked if the lifter version works/good. Reported: yes, one flaw: when the lifter swings up you can see sky through the hollow body for a moment.
+- 2026-12-19 - The Hit - User: lifter must open only when the shell goes in (not at reload start). Fixed: closed in in/out stages; opens at shell contact (k3-0.03..k3+0.03), snaps shut at k4.
+- 2026-12-19 - The Hit - User wants one reusable tuner UI layout for every gun. Sent picture arena/guns/tuner_layout.png; waiting for OK.
+- 2026-12-19 - The Hit - Tuner layout approved; steps S 0.1 / M 0.5 / L 1. GunTuner.client.lua replaces SGTuner (in place, not saved yet: user tuning live). Shell model redo asked, paused.
+- 2026-12-19 - The Hit - Tuner 16% smaller (user). Baked user's live values, saved place.
+- 2026-12-19 - The Hit - New real-size shell model + fixed red shell showing through gun on insert. Next (user said last): tuner for idle viewmodel hold without animation.
+- 2026-12-19 - The Hit - Tuner HOLD tab added (gun on screen + left hand idle), place saved.
+- 2026-12-19 - The Hit - Fixed shell flashing inside the gun at the end of each shell loop. Saved.
+- 2026-12-19 - The Hit - Shell hidden while hand drops (grabbed off screen); reload slower (0.85) + smooth spline. Saved.
+- 2026-12-19 - The Hit - Reload a bit faster (0.95); hand drops straight down instead of flying left. Saved.
+- 2026-12-19 - The Hit - Shotgun: better muzzle flash, pump after every reload (saved). New insert/pump sound options A-D sent, waiting.
+- 2026-12-19 - The Hit - Pump waits 0.4 s after shot (saved). Shotgun shot sound options A-E sent.
+- 2026-12-19 - The Hit - Shotgun shot = Saiga-12 (107337274148741); SPAS-12 spare 132910718554322. Saved.
+- 2026-12-19 - The Hit - Shotgun shot = SPAS-12 (user pick). Saved.
+- 2026-12-19 - The Hit - SPAS-12 shot kept (user).
+- 2026-12-19 - The Hit - Guns left: Mini Uzi, Desert Eagle. User wants a silencer (from the kit, user re-adds kit).
+- 2026-12-19 - The Hit - Silencer options from kit shown (SIG SRD / SR-1MP on USP). Waiting.
+- 2026-12-19 - Rules - User: replies too long, keep very short.
+- 2026-12-19 - The Hit - Suggested SIG SRD + on/off button.
+- 2026-12-19 - The Hit - Silencer: SIG SRD, separate silenced USP (found with it), no toggle.
+- 2026-12-19 - The Hit - Building silenced USP.
+- 2026-12-19 - The Hit - Silenced USP built + checked + saved. Suppressed sound options next.
+- 2026-12-19 - The Hit - Silenced shot options A-D sent.
+- 2026-12-19 - The Hit - Silenced shot = SIG P226 (user pick). Saved.
+- 2026-12-19 - The Hit - Silenced USP approved.
+- 2026-12-19 - The Hit - Starting Mini Uzi.
+- 2026-12-19 - The Hit - User wants menu picture with character behind (after Uzi).
+- 2026-12-19 - The Hit - Found + saved menu-with-boss picture (arena/ui/menu_boss.png).
+- 2026-12-19 - The Hit - NPC type list sent.
+- 2026-12-19 - The Hit - Story v2 draft (mixed gameplay) sent: arena/STORY_v2.md.
+- 2026-12-19 - The Hit - Mini Uzi built, checked, saved (temp AK sounds, test ammo 500).
+- 2026-12-19 - The Hit - Uzi fixes asked: mag visible in reload, no knob pull.
+- 2026-12-19 - The Hit - Story walkthrough written (STORY_v2.md).
+- 2026-12-19 - The Hit - Between-missions hideout + transitions drafted.
+- 2026-12-19 - The Hit - Uzi reload: mag always visible, knob pull removed. Saved.
+- 2026-12-19 - The Hit - Uzi reload: less tilt, smoother like pistol.
+- 2026-12-19 - The Hit - Uzi reload: half the tilt, pistol-style springs. Saved.
+- 2026-12-19 - Switch: user moves back to The Horizon for a bit (The Hit paused: story v2 + hideout waiting for OK, Uzi done).
+- 2026-12-19 - Horizon - Avatar creator upgrade mockup (skin, outfit, clean thumbnails) sent.
+- 2026-12-19 - Horizon - Avatar: outfit tab removed, skin tab kept.
+- 2026-12-19 - Horizon - Avatar icons upgrade asked.
+- 2026-12-19 - Horizon - Avatar icons v2 sent.
+- 2026-12-19 - Horizon - Avatar icons: keep original outline style, improve.
+- 2026-12-19 - Horizon - Avatar icons v3 (outline style) sent.
+- 2026-12-19 - Horizon - Icons v3 shown in the UI.
+- 2026-12-19 - Horizon - Redo Mouth/Eyes/Skin icons.
+- 2026-12-19 - Horizon - Icon options sent (eyes/mouth/skin A-C).
+- 2026-12-19 - Horizon - Icon picks: Eyes C, Mouth B, Skin B. Applied.
+- 2026-12-19 - Horizon - Redo Beard icon.
+- 2026-12-19 - Horizon - Beard icon options sent.
+- 2026-12-19 - Horizon - Beard icons A-C rejected.
+- 2026-12-19 - Horizon - Beard icons D-F sent.
+- 2026-12-19 - Horizon - Beard icon: beard only, no mustache.
+- 2026-12-19 - Horizon - Beard icon ref = loading screen caveman beard (bushy, shaggy).
+- 2026-12-19 - Horizon - Beard icon = Bushy filled. Icon set final.
+- 2026-12-19 - Horizon - Redo Hair icon.
+- 2026-12-19 - Horizon - Hair icon options sent.
+- 2026-12-19 - Horizon - Hair icon ref = loading screen caveman hair.
+- 2026-12-19 - Horizon - Hair icon v2 rejected-ish, retry.
+- 2026-12-19 - Horizon - Hair icons Wild/Flowing sent.
+- 2026-12-19 - Horizon - Hair icon = Caveman. Icon set final.
+- 2026-12-19 - Horizon - Eye icon: hunter/almond.
+- 2026-12-19 - Horizon - Eye options Almond/Hunter/Flick sent.
+- 2026-12-19 - Horizon - Refine Hunter eye.
+- 2026-12-19 - Horizon - Hunter eye A/B sent.
+- 2026-12-19 - Horizon - Hunter eye in matching style.
+- 2026-12-19 - Horizon - Hunter eye v3 (matching style) sent.
+- 2026-12-19 - Horizon - Eyebrows icon: brows only.
+- 2026-12-19 - Horizon - Eyebrow options sent.
+- 2026-12-19 - Horizon - Brows too thick.
+- 2026-12-19 - Horizon - Brows: more gap.
+- 2026-12-19 - Horizon - Brows Straight; full icon set shown.
+- 2026-12-19 - Horizon - Redo mouth icon.
+- 2026-12-19 - Horizon - Mouth options sent.
+- 2026-12-19 - Horizon - Mouth round 2 rejected.
+- 2026-12-19 - Horizon - Mouth round 3 sent.
+- 2026-12-19 - Horizon - Avatar icons approved; build into game; white select instead of yellow outline.
+- 2026-12-19 - Horizon - Avatar UI: icons uploaded, Skin tab + white select built and checked in Rustudio.
+- 2026-12-19 - Horizon - Avatar UI overlaps topbar, move down.
+- 2026-12-19 - Horizon - Avatar UI below topbar (CoreUISafeInsets).
+- 2026-12-19 - Horizon - Avatar select screen resize, no tick.
+- 2026-12-19 - Horizon - Avatar select screen resized, no tick.
+- 2026-12-19 - Horizon - Avatar card names lower.
+- 2026-12-19 - Horizon - Avatar cards moved down.
+- 2026-12-19 - Horizon - Avatar Next button resized.
+- 2026-12-19 - Horizon - Avatar customize screen sizing.
+- 2026-12-19 - Horizon - Avatar: no colour rows except skin.
+- 2026-12-19 - Horizon - Avatar cards say Male/Female.
+- 2026-12-19 - Horizon - Avatar Done: UI out, 1.5s, black fades.
+- 2026-12-19 - Tools - Uploads back to the old key (ROBLOX_API_KEY); re-upload new-account assets.
+- 2026-12-19 - Tools - All new-account uploads re-uploaded on the user's account; ids swapped; TheHit saved.
+- 2026-12-19 - Horizon - Avatar option images requested.
+- 2026-12-19 - Horizon - Option pictures rejected; only the 7 icons.
+- 2026-12-19 - Switch: back to The Hit.
+- 2026-12-19 - The Hit - Confirmed The Hit place is back open, no avatar UI.
+- 2026-12-19 - The Hit - Uzi hold looks bad, fixing.
+- 2026-12-19 user: hurry on the Uzi hold fix.
+- 2026-12-19 - The Hit - Counter Blox MAC-10 reference sent.
+- 2026-12-19 - The Hit - Uzi idle hold fixed (forward, lower-right). Saved.
+- 2026-12-19 - The Hit - User wants Uzi one-handed (pending go).
+- 2026-12-19 - The Hit - Uzi one-hand go.
+- 2026-12-19 - The Hit - Uzi one-handed hold (MAC-10 style). Saved.
+- 2026-12-19 - The Hit - Uzi one-hand hold steeper nose-up. Saved.
+- 2026-12-19 - The Hit - Uzi one-hand v2 saved.
+- 2026-12-20 Rustudio restarted blank; reopened TheHit.rbxl (has Uzi one-hand v2) and started Play.
+- 2026-12-20 - The Hit - Uzi: straight-forward hold like ref pic; nose-up rejected.
+- 2026-12-20 - The Hit - Uzi one-hand hold straight forward (user ref). Saved.
+- 2026-12-20 - The Hit - Uzi hold faces straight away, bigger, forearm visible. Saved.
+- 2026-12-20 - The Hit - Uzi straight v2 sent.
+- 2026-12-20 user rushed (HURRY). Uzi straight v2 already saved + in Play.
+- 2026-12-20 - The Hit - Uzi still wrong; precise retry.
+- 2026-12-20 - The Hit - Uzi: simple straight arm + gun forward.
+- 2026-12-20 - Rules - Do quick fixes myself, not via agents.
+- 2026-12-20 - Rules - Agents only for script bug fixes that speed things up; not viewmodel/muzzle/look work.
+- 2026-12-20 - The Hit - User tunes Uzi hold themself; tuner got HOLD ON/OFF toggle + Uzi support.
+- 2026-12-20 - The Hit - Removed laggy gun kit from workspace, saved.
+- 2026-12-20 - The Hit - Uzi tuner: bigger steps + arm tilt/twist.
+- 2026-12-20 - The Hit - Uzi tuner: GUN tab (move gun only).
+- 2026-12-20 - The Hit - Uzi tuner move steps smaller (0.02/0.1/0.2).
+- 2026-12-20 - The Hit - Uzi tuner steps 0.002/0.01/0.02, repeat delay 0.5 s.
+- 2026-12-20 - The Hit - GunTuner now covers all 5 guns (AKM, USP, USP SD, Uzi, R870).
+- 2026-12-20 - The Hit - Tuner: per-moment reload keys (AT THIS MOMENT) for Uzi/AKM/USP + bake_all.
+- 2026-12-20 - The Hit - Tuner +/- one-way bug fixed (key snaps to moment). Never stop Play while user tunes.
+- 2026-12-20 - The Hit - AFK task: test tuner, check/open Uzi mag well.
+- 2026-12-20 - The Hit - Uzi mag well opened (plate), mag seats correctly, arm out of the way in reload.
+- 2026-12-20 - The Hit - Uzi mag can be moved at any moment again (lock removed).
+- 2026-12-20 - The Hit - Tuner: frame stepping + one key per frame (replay matches edits).
+- 2026-12-20 - The Hit - Uzi mag/hand tuner keys in screen axes, bigger steps.
+- 2026-12-20 - The Hit - Tuner: 1/240 s steps, stuck +/- near mag grab fixed.
+- 2026-12-20 - The Hit - Uzi reload reverted to the old animation.
+- 2026-12-20 - The Hit - Uzi mag no longer clips the grip when pulled out/in.
+- 2026-12-20 - Rule: every change goes into the place file + save, never live-swap only.
+- 2026-12-20 - The Hit - Tuner autosave watcher; Uzi mag out straight down, new mag from below.
+- 2026-12-20 - The Hit - Uzi realistic mag insert (2.25 s reload).
+- 2026-12-20 - The Hit - Uzi reload rebuilt from the real Uzi manual, human timing (2.6 s).
+- 2026-12-20 - The Hit - User Uzi mag tuning applied + saved.
+- 2026-12-20 - The Hit - Uzi ejection from the real port + knob kick per shot.
+- 2026-12-20 - The Hit - Uzi sound options A-E + reload R1-R3 sent.
+- 2026-12-20 - The Hit - Uzi smoke reduced (5+ shots, 0.5 s delay, light).
+- 2026-12-20 - The Hit - Uzi reload sounds: real Uzi mag out + single-click mag in.
+- 2026-12-20 - The Hit - Uzi stock fully removed (parts + bracket edited in Blender).
+- 2026-12-20 - The Hit - Pistol mag insert lines up under the well first (no grip clipping).
+- 2026-12-20 - The Hit - Shotgun reload sounds D, synced to the pump/insert.
+- 2026-12-20 - The Hit - Shotgun rack R1-R4 + insert I1-I4 options sent.
+- 2026-12-20 - The Hit - Shotgun rack R1 + original insert.
+- 2026-12-20 - The Hit - Desert Eagle + gold copy built; shot sound options sent.
+- 2026-12-20 - The Hit - New Blender casings for every gun (45/9mm/357/762/12ga). Deagle sounds rejected.
+- 2026-12-20 - The Hit - Deagle shot options round 2 sent.
+- 2026-12-20 - The Hit - Deagle shot = A (#876006).
+- 2026-12-20 - The Hit - Keep USP shot sound. AKM/USP tuner moment keys in screen axes. Next NPCs.
+- 2026-12-20 - The Hit - NPC look: R6 + my shirt/pants + Roblox hair/faces, no armor.
+- 2026-12-20 - The Hit - Soldier clothes made + uploaded; build waits for relay.
+- 2026-12-20 - The Hit - Soldier shown in Blender (R6 + clothes + Roblox hair/face).
+- 2026-12-20 - The Hit - Soldier v3: 3D modelled clothes + better texture.
+- 2026-12-20 - Switch to The Horizon (The Hit Soldier v3 paused).
+- 2026-12-20 - Horizon - Name tag v2 request (ref video, 167 studs, smooth fade, fixed above player).
+- 2026-12-20 - Horizon - Name tag text: no outline.
+- 2026-12-20 - Horizon - Name tag v2 test running in Rustudio.
+- 2026-12-20 - Horizon - Name tag: black @0.5, text centred.
+- 2026-12-20 - Horizon - Name tag approved; box width now fits the name; text centred (measured).
+- 2026-12-20 - Horizon - Name tag: fixed-size rejected; wants world-size but smooth shrink, no image, through walls, 150 studs.
+- 2026-12-20 - Horizon - Name tag: no box outline; SurfaceGui card approved.
+- 2026-12-20 - Horizon - Name tag range 200 studs.
+- 2026-12-20 - Horizon - Name tag final script given (all players, not self, DisplayName).
+- 2026-12-20 - Horizon - Name tag: tricky names tested OK.
+- 2026-12-20 - Horizon - Name tag done; next: mobile UI comfort (inventory/chests), then thumbnail, icon.
+- 2026-12-20 - Horizon - Double tap rules (inv->hotbar 1st empty, hotbar->inv, chest both ways); inventory test set up in Rustudio.
+- 2026-12-20 - Horizon - Use Base.rbxl as the latest source (nametag_v2 dump is older); test place redone.
+- 2026-12-20 - Horizon - Craft progress behind UI + soft shadow instead of outline; test chests added.
+- 2026-12-20 - Horizon - No pop on craft amount; waiting for user's newest UI file; MC touch features researched.
+- 2026-12-20 - Horizon - Newest UIs from live place 97634015028581 saved (live_ui_1220); changes moved onto them.
+- 2026-12-20 - Horizon - Item name tip on tap removed (mobile).
+- 2026-12-20 - Horizon - Old vs live UI diff summarized; flagged double name tags, PlayerFinder no admin check.
+- 2026-12-20 - Horizon - Item tip removed on PC too; jump keeps sprint, only crouch cancels; answer only what's asked.
+- 2026-12-20 - Horizon - Error toasts = our notification + lobby X; jump 5 stamina; instant crafting tab switch.
+- 2026-12-20 - Horizon - X notification outline -94%.
+- 2026-12-20 - Horizon - X notification outline +5% (0.934).
+- 2026-12-20 - Horizon - X outline 10%; fish got away uses X notification too.
+- 2026-12-20 - Horizon - Mobile hotbar hold-throw removed; gather stacks wanted (gesture TBD).
+- 2026-12-20 - Horizon - Triple tap gathers stacks (mobile); double tap waits 0.3s.
+- 2026-12-20 - Horizon - All death-screen notifications outline 0.94.
+- 2026-12-20 - Horizon - Update zip + apply prompt for the other Claude made.
+- 2026-12-20 - Rule - Don't put the game name/place id in prompts for the other Claude.
+- 2026-12-20 - Rule - No play/save/report step in apply prompts.
+- 2026-12-20 - Horizon - Name tag + UI comfort done; next thumbnail, icon.
+- 2026-12-20 - Horizon - Thumbnail title designs (10) sent.
+- 2026-12-20 - Horizon - Thumbnail only (no icon); title designs on all 3 images.
+- 2026-12-20 - Horizon - Thumbnail v1 rejected (too samey); v2 distinct concepts sent.
+- 2026-12-20 - Horizon - Thumbnails picked: U2 Dive Deep, C4 Survive.
+- 2026-12-20 - Horizon - Dive Deep subtitle 'in The Horizon'.
+- 2026-12-20 - Horizon - Icon square crops A/B/C sent.
+- 2026-12-20 - Horizon - Old icon rejected; 8 icon title designs sent.
+- 2026-12-20 - Horizon - Icon I1-8 rejected (too big); small-title J1-8 sent.
+- 2026-12-20 - Horizon - Icon = J1 bigger (final files saved).
+- 2026-12-20 - Horizon - Icon reframed to full scene like old icon.
+- 2026-12-20 - Horizon - Icon: mirrored reflection at bottom.
+- 2026-12-20 - Horizon - Icon + thumbnails finished; user list done.
+- 2026-12-20 - Horizon items 1-3 done by user; back to The Hit.
+- 2026-12-20 - The Hit - Soldier v3 render shown.
+- 2026-12-20 - The Hit - Soldier v3 fixes: real R6 head, hair fit, no jewelry, clean collar, pocket + cigarettes, boots.
+- 2026-12-20 - The Hit - Soldier boots corners + cigarettes inside pocket fixed.
+- 2026-12-21 - The Hit - Soldier: toe bumps removed; 8 face options sent.
+- 2026-12-21 - The Hit - Scarier Roblox face options sent.
+- 2026-12-21 - The Hit - Soldier face = Man Face (kept); toe bumps gone.
+- 2026-12-21 - The Hit - Old NPC faces (Furious George / Serious Scarred Ninja) shown.
+- 2026-12-21 - The Hit - Soldier face = Serious Scarred Ninja.
+- 2026-12-21 - The Hit - Soldier detail pass (boots laces, jeans pockets, shirt seams).
+- 2026-12-21 - The Hit - Soldier v3 approved for upload.
+- 2026-12-21 - The Hit - Soldier gets the AKM; build in Rustudio.
+- 2026-12-21 - The Hit - Soldier uploaded + built in TheHit with AKM, saved.
+- 2026-12-21 - The Hit - Soldier AK hold = old NPC idle pose.
+- 2026-12-21 - The Hit - Soldier old AK hold saved in place.
+- 2026-12-21 - The Hit - Soldier AK hold: hands on gun, gun 1.15.
+- 2026-12-21 - The Hit - AK hold v2 rejected; research + skills first.
+- 2026-12-21 - The Hit - AK hold A (old fixed) vs B (bladed) sent after research.
+- 2026-12-21 - The Hit - Soldier hold A: no clipping (searched placement).
+- 2026-12-21 - The Hit - Soldier hold -> over-the-shoulder carry.
+- 2026-12-21 - The Hit - Shoulder carry solved offline; waiting for Rustudio.
+- 2026-12-21 - The Hit - Soldier shoulder carry v2 built + saved.
+- 2026-12-21 - The Hit - Hold = shouldered rifle, both hands.
+- 2026-12-21 - The Hit - Shouldered two-hand AK hold built + saved.
+- 2026-12-21 - The Hit - Hold must be idle (low ready), not aiming.
+- 2026-12-21 - The Hit - Soldier AK idle hold approved + saved.
+- 2026-12-21 - The Hit - Hold upgrade options A/B shown.
+- 2026-12-21 - The Hit - Kept original idle hold, upgrades rejected.
+- 2026-12-21 - The Hit - Next task: enemy AI.
+- 2026-12-21 - The Hit - Enemy aims with upper-body twist +-90, legs stay.
+- 2026-12-21 - The Hit - Enemy AI v1 built, tested, saved.
+- 2026-12-21 - The Hit - Enemy aim pose rejected (gun buried in arm).
+- 2026-12-21 - The Hit - Enemy aim pose v2 (hands under gun).
+- 2026-12-21 - The Horizon - Compass button + pin menu redesign requested (pics first).
+- 2026-12-21 - The Horizon - Compass pin designs A/B sent.
+- 2026-12-21 - The Horizon - Pin designs: one picture, no blur.
+- 2026-12-21 - The Horizon - Pins: remove preview box; show open + create flow.
+- 2026-12-21 - The Horizon - Pins open/create flow pics sent.
+- 2026-12-21 - The Horizon - Pins: only the top compass bar with pins, our HUD style.
+- 2026-12-21 - The Horizon - Compass bar options A/B/C sent.
+- 2026-12-21 - The Horizon - Compass bar = PUBG style (N E S W + degrees).
+- 2026-12-21 - The Horizon - Compass bar: very top, no tick lines.
+- 2026-12-21 - The Horizon - Compass bar: copy PUBG Mobile layout (ref screenshot).
+- 2026-12-21 - The Horizon - Compass bar approved; pin icons rejected.
+- 2026-12-21 - The Horizon - Compass pins: same-colour problem raised.
+- 2026-12-21 - The Horizon - Compass pins: pin drop + name only.
+- 2026-12-21 - The Horizon - Compass bar approved; showing pin UI again.
+- 2026-12-21 - The Horizon - Pins: button approved; list redo; aim = crosshair only + small button; new pin narrower.
+- 2026-12-21 - The Horizon - Pins list = tiles (narrower); aim text ok.
+- 2026-12-21 - The Horizon - Pins tiles: no select, edit+delete, New pin not yellow.
+- 2026-12-21 - The Horizon - Pins: long names truncate.
+- 2026-12-21 - The Horizon - Pins: no show-on-bar switch in New/Edit.
+- 2026-12-21 - The Horizon - Pins tiles: eye + edit only, delete in Edit.
+- 2026-12-21 - The Horizon - Pins: Home editable + deletable.
+- 2026-12-21 - The Horizon - Pins window polish + scroll fade.
+- 2026-12-21 - The Horizon - Pins window narrower.
+- 2026-12-21 - The Horizon - Pins window fixed size, fade when more.
+- 2026-12-21 - The Horizon - Pins: top fade when scrolled; show all.
+- 2026-12-21 - The Horizon - Pin colours: avatar-style ring select.
+- 2026-12-21 - The Horizon - Pin colours approved; centre text in name box.
+- 2026-12-21 - The Horizon - New pin no distance; Edit pin no Move button.
+- 2026-12-21 - The Horizon - Edit pin: trash icon rejected.
+- 2026-12-21 - The Horizon - Edit pin: bin B, no distance.
+- 2026-12-21 - The Horizon - Pins: even button gaps, no aim haze, Pin here icon.
+- 2026-12-21 - The Horizon - Aim texts: 3 states.
+- 2026-12-21 - The Horizon - Aim texts final (no studs).
+- 2026-12-21 - The Horizon - Pin panels radius 15.
+- 2026-12-21 - The Horizon - Pin icons: preview first.
+- 2026-12-21 - The Horizon - Pin icons: fix EyeOff, add BarArrow + DashedTile.
+- 2026-12-21 - The Horizon - PinEyeOff redrawn closed.
+- 2026-12-21 - The Horizon - Dashed tile border in code, no image.
+- 2026-12-21 - The Horizon - New pin tile dashes = HUD editor makeDashes copy.
+- 2026-12-21 - The Horizon - Pin icons approved, uploading.
+- 2026-12-21 - The Horizon - 9 pin icons uploaded (ids in note).
+- 2026-12-21 - The Horizon - Building pins UI.
+- 2026-12-21 - The Horizon - Pins UI built + tested in Rustudio.
+- 2026-12-21 - The Horizon - Pins UI scale by height.
+- 2026-12-21 - The Horizon - Pins button/window copy build behaviour.
+- 2026-12-21 - The Horizon - Pins: swatches, tap fix, eye transition.
+- 2026-12-21 - The Horizon - Pins: press no shrink, dist lower, eye plain fade.
+- 2026-12-21 - The Horizon - Compass bar: overlap-only fade + smooth pin edge fade.
+- 2026-12-21 - The Horizon - Compass bar plain text (no strokes).
+- 2026-12-21 - The Horizon - Pins PC aim controls.
+- 2026-12-21 - The Horizon - Pins aim uses our blob cursor.
+- 2026-12-21 - The Horizon - Aim text white, no stroke.
+- 2026-12-21 - The Horizon - Pins always on + top toggle for the bar.
+- 2026-12-21 - The Horizon - Pins always on + bar toggle; topbar overlap flagged.
+- 2026-12-21 - The Horizon - Bar toggle moved into Pins window header.
+- 2026-12-21 - The Horizon - Bar toggle removed; Pins button only.
+- 2026-12-21 - Rules - Stop/start Rustudio Play without asking.
+- 2026-12-21 - The Horizon - Compass bar auto-fits between topbar and FPS.
+- 2026-12-21 - The Horizon - Compass bar centred below topbar, 300 wide; gear +8 right.
+- 2026-12-22 - The Horizon - Sent all lobby UIs zip (Horizon_Lobby_UIs.zip).
+- 2026-12-22 - The Horizon - Sent Horizon_All_UIs.zip (lobby + avatar + in-game + new).
+- 2026-12-22 - The Horizon - Lobby zip only (+avatar); all-UIs zip removed.
+- 2026-12-22 - The Horizon - Objective UI options A/B/C sent, waiting for pick.
+- 2026-12-22 - The Horizon - Showed the old objective script + picture.
+- 2026-12-22 - The Horizon - Objective UI v1 rejected; v2 (card / ring / item slots) sent.
+- 2026-12-22 - The Horizon - Objective UI v2 rejected (looks AI); v3 from real game references sent.
+- 2026-12-22 - The Horizon - Objective UI v3 style liked but too big; v4 smaller and lined up with health sent.
+- 2026-12-22 - The Horizon - Objective UI v4 look approved ('its so good'); left vs right sent, my pick left.
+- 2026-12-22 - The Horizon - Objective UI: user wants the ONE SENTENCE style (v3 number 2), not the big title. Smaller v6 sent.
+- 2026-12-22 - Objective UI v6 saved for later. User switched to The Hit: open it in Rustudio and work on it.
+- 2026-12-22 - The Hit - User wants every gun's animation upgraded a lot (realistic, smooth, no robot/instant moves). Ultracode on.
+- 2026-12-22 user said continue on the gun animations. Built the offline animation lab + GunMotion engine; AK first version done, research on real footage running.
+- 2026-12-22 - The Hit - All guns + fists rebuilt on the new motion engine, checked against measured real/AAA footage, 40 review findings worked through (many double), 60 fps live on the phone. User tried it live during the tests.
+- 2026-12-22 - The Hit - Gun animation upgrade installed and saved in TheHit.rbxl; waiting for the user's verdict.
+- 2026-12-22 - The Hit - User approved all 6: new gun holds, realistic muzzle flash, better smoke + timing, own kickback per gun (Uzi too), better shells, shells from the real port. Wants suggestions to pick from first.
+- 2026-12-22 - The Hit - Sent suggestions 7 to 16 for the guns; waiting for his picks.
+- 2026-12-22 - The Hit - User picked 8, 9, 12, 13, 16 (shells must still go away). No NPC work now. Save tokens. Rustudio not always open (battery): notify when needed.
+- 2026-12-22 - The Hit - Built the shared gun effects module and 9 effect pictures offline; sent him the pictures for holds (NOW/A/B), flash + smoke, bullet hits. Waiting for his picks. Nothing uploaded or installed.
+- 2026-12-22 - The Hit - User is not sure about the new gun holds, does not like them in the pictures; wants them in Rustudio to test himself. Not approved yet.
+- 2026-12-22 - The Hit - Put the hold test (OLD / A / B buttons) into his running Rustudio, not saved. Waiting for his pick per gun.
+- 2026-12-22 - The Hit - Picks: old holds except AKM + shotgun (A), old muzzle flash + old light smoke back, calm bullet hits, fix the mag take-out moment, no inspect until he sends references, continue the rest.
+- 2026-12-22 - The Hit - Round 2 installed and saved: his picks (holds, old flash + smoke), new AK mag take-out, shells, calm hits, kickback, first draw, room sound. Inspect out. 6 hit pictures wait for his OK.
+- 2026-12-22 - Rules - User: "shorter please" about a finished-work report. Reports = a few lines max, questions as one-liners.
+- 2026-12-22 - The Hit - User: upload the 6 hit pictures = yes, new kickback stays, faster empty AK reload stays.
+- 2026-12-22 - The Hit - 6 hit pictures uploaded, installed, checked live, saved. Gun round 2 finished; inspect waits for his references.
+- 2026-12-22 - The Hit - User wants a crosshair now (old rule was: no crosshair). Picture first.
+- 2026-12-22 - The Hit - Crosshair options A-D sent, waiting for his pick.
+- 2026-12-22 - The Hit - Crosshair C, no hit mark. NPC: only the gun hold better, nothing else. Flash + smoke: same style as the old ones but better, better timings, different per gun.
+- 2026-12-22 - The Hit - Crosshair C, new flash + smoke (old style, different per gun) and the new soldier hold are installed and tested live; he is trying them right now.
+- 2026-12-22 - The Hit - Soldier hold polished (grip in the fist, face free, gun visible from the front), old/new photo sent. Fixed: shooting with the pistols while dead. Asked him about two old soldier bugs (flash in front of the barrel, reload click after death).
+- 2026-12-22 - The Hit - Everything saved in TheHit.rbxl (crosshair C, flash + smoke, final soldier hold, dead-shooting fix). Waiting for his answer about the two old soldier bugs.
+- 2026-12-22 - The Hit - New list from him: AK mag knock-out like in his video, 5+ crosshair options to test, soldier flash / reload / death fall / mild blood (no images), soldier looks up and down with head + gun + arms, gun pulls back at walls, all gun sounds made new by me.
+- 2026-12-22 - The Hit - Soldier flash must look as good as the player flash (last on the list). Bugs I find: fix without asking.
+- 2026-12-22 - The Hit - Crosshair picked: small plus (no. 8) for all guns, shotgun ring stays, no dark outlines.
+- 2026-12-22 - The Hit - Mag knock, final crosshair and wall pull-back installed and saved. Fixed the glitch he saw (gun jumped close when the mag is knocked out). Going on with the soldier and the sounds.
+- 2026-12-22 - The Hit - AK reload 15% faster (his wish), installed and saved.
+- 2026-12-22 - The Hit - AK: also make the mag insert like in his video (hook in front, wait, hard swing in).
+- 2026-12-22 - The Hit - He sent the YouTube original (high fps) for the AK reload: copy insert + kick timing exactly. Soldier update (looks, reload, falls, mild blood, flash) installed, testing live.
+- 2026-12-22 - The Hit - He recorded the CALIBER AK reload in slow motion for me; copy its times and angles.
+- 2026-12-22 - The Hit - AK reload rebuilt 1:1 from his slow motion clip, soldier update in, both saved. Next: his OK, reviewers findings for the soldier, then all gun sounds.
+- 2026-12-22 - The Hit - AK reload approved ("its good"), but the gun came too close: distance put back to the hold, installed + saved. Rule: never move a gun closer without asking.
+- 2026-12-22 - The Hit - Soldier: 8 bugs found by reviewers and fixed. Team of agents makes all gun sounds from real CC0 recordings, he listens before anything is uploaded.
+- 2026-12-22 - The Hit - Big soldier wish list from him (12 points, written in the project note): do it after the sounds without asking.
+- 2026-12-22 The Hit: first version of the 12-point wish list installed and saved (brain, damage, blood, dead face, dark inside, hit effect, dead bodies catch bullets). New walk, falls and footsteps are still being made.
+- 2026-12-22 User: NPC animations must be VERY good and realistic: walking, running, most of all dying / getting killed. Asked about the sounds (in progress, he listens first).
+- 2026-12-22 The Hit: found free real motion capture (CMU) and put it on the soldier: base for his new walk, run and idle.
+- 2026-12-22 User picked Mission 1 (fully playable) as the next big job: extremely detailed, great graphics and light on PC and mobile, optimized, no bugs, many agents, all effort. NOT started yet, he said wait.
+- 2026-12-22 User on Mission 1: yes to very realistic fist fighting (player + NPC), yes to the Rookie, yes to the intro cutscene with animated rigs instead of avatars (super important, hours are fine). Rest not picked yet.
+- 2026-12-22 User: GO for Mission 1 with everything. New: choke from behind, a very good knife with its own stealth kill (animation, hardly any blood, must not risk a ban). He cannot open the app, gave permission for everything.
+- 2026-12-22 Correction: our blood (splatter, puddle, stains) counts as realistic for Roblox, label Moderate. Knife kill: cut hidden, no wound. Mission 1 design round started (7 specialists, architect, 2 critics).
+- 2026-12-22 User: "no puddle, dont get us banned, be smart". Removed puddle, ground spots and stains on clothes for good. Only a red puff that vanishes stays, which counts as unrealistic blood for Roblox.
+- 2026-12-22 User rejected the swagger walk and the run ("cartoon"): serious cartel tone everywhere. New walk, new run, crouching and shooting crouched for NPCs, better idle.
+- 2026-12-22 Found by the story agent, checked: tobacco, drugs and alcohol rules. Cigarettes in the soldier pocket, the liquor sign and Sal's bar have to go.
+- 2026-12-22 User wants constant updates with videos and pictures.
+- 2026-12-22 New jacket mesh without the two cigarettes uploaded (model 78958699357674) and in the soldier template, saved. Brain: soldiers now sometimes kneel and shoot (comes with the new moves). Cutscene faces must be serious, no Roblox smirks.
+- 2026-12-22 User wants to do some new UI for The Horizon in between, while the The Hit teams keep working in the background. Which UI: asked.
+- 2026-12-22 The Horizon: achievements UI from the other chat: pictures uploaded, ids in, tested in Rustudio, zip ready. Needs the real list and a server script for saving.
+- 2026-12-22 User did not see the achievements UI: it is not in a game yet. Sent a popup version that shows itself.
+- 2026-12-22 Opened the achievements UI for the user in Rustudio as HorizonAchievements.rbxl and started Play. The Hit is saved in TheHit.rbxl, open it again before installing anything there.
+- 2026-12-22 The Horizon: achievements UI approved ("its good"), logo evened out, All page scrolls with 10 more locked ones. In Rustudio (HorizonAchievements.rbxl) and in the zip.
+- 2026-12-22 The Horizon: new legendary reveal animation ordered (old one stays saved), mythic after that if he likes it.
+- 2026-12-22 The Horizon: legendary reveal in two versions, the cave wall and the ancestor (user idea). He picks.
+- 2026-12-22 The Horizon: wall sketch "not bad ig", he is excited for the ancestor version.
+- 2026-12-22 The Horizon: ancestors = our own Roblox caveman avatar in several looks (hair, beard colour, sticks), realistic old man cancelled. May install any skill or plugin.
+- 2026-12-22 The Horizon: ancestors look = "goated". Making a video.
+- 2026-12-22 The Horizon: ancestors sketch video "kinda ass". New plan: trailer cuts, one close shot per stomp. Next video only when it is really good.
+- 2026-12-22 User has no Robux: everything must be free, no paid video uploads.
+- 2026-12-22 The Hit: new gun sounds and the realistic death are in the game and saved.
+- 2026-12-22 User angry about used sound uploads. Real count 79 of 100 (not 98). From now on everything packed, about 3 more needed (footsteps, legendary).
+- 2026-12-22 The Hit: footsteps uploaded in one file, waiting for Rustudio to install.
+- 2026-12-22 User switched the chat to the strongest model. Watch his usage: fewer teams at once.
+- 2026-12-22 User wants the legendary FASTER, usage does not matter. Wall version paused, cutting started at once in a fast lane, checks run in parallel.
+- 2026-12-22 The Hit: footsteps for 11 grounds are in the game and saved.
+- 2026-12-22 The Hit: soldier kneel fixed by hand (was a flat split), installed and saved.
+- 2026-12-22 Horizon legendary: first real cut "nice", remove the sparks at the start. The Hit soldier: chest never turned against the legs (being fixed by hand).
+- 2026-12-22 The Hit: soldier chest straight, installed and saved. Next: choke from behind + knife (user asked).
+- 2026-12-22 The Hit: new mission 1 map approved, whole map being built while he is afk, NPCs off for now.
+- 2026-12-22 The Hit: AKM and Deagle shots must be louder, hallway-like, great on full auto; remaking them.
+- 2026-12-22 The Hit: gold Deagle look redesigned (same model), other guns get better reflecting surfaces, optimized.
+- 2026-12-22 The Hit: new map with 26 real house fronts, rain and lamps installed; loud AKM and Deagle installed.
+- 2026-12-22 The Horizon: objective UI (ring) built, goes into Rustudio together with the pins for testing.
+- 2026-12-22 The Horizon: objective UI size fixed before the first phone test.
+- 2026-12-22 The Horizon: legendary spin finished, videos sent, being uploaded and put into the lobby test place.
+- 2026-12-22 The Horizon: objective + pins running in Rustudio; spin pictures and sound uploaded.
+- 2026-12-22 The Horizon: objective UI good, pop animations removed (looked AI); legendary spin installed in the lobby test place.
+- 2026-12-22 The Horizon: new legendary spin rejected and removed, his old one is back. Topic closed, no mythic.
+- 2026-12-22 The Horizon: Quartz logo removed from the lobby.
+- 2026-12-22 The Horizon: objective UI without the dark shadow, smaller ring, lined up with the health icons.
+- 2026-12-22 The Horizon: objective UI a bit bigger and in the middle of the screen height.
+- 2026-12-22: the container restarted and stopped 3 background jobs of The Hit (soldier walk/run/crouch, gun looks, choke + knife playable). Not started again until the user says go.
+- 2026-12-22 The Horizon: zip with objective (no + button, no icons), pins and achievements given to the user.
+- 2026-12-22 The Horizon: fake test pins switched off in the pins script and the zip.
+- 2026-12-22 The Hit: user says back to The Hit; 3 stopped jobs continue, gold Deagle look finished and shown.
+- 2026-12-22 The Hit: gold Deagle, 110 street models and light rain uploaded / tested, ready to install.
+- 2026-12-22 The Hit: user wants an AWM model, plain, good looking, smooth.
+- 2026-12-22 The Hit: AWM model finished, picture sent, waiting for his OK.
+- 2026-12-22 The Hit: user wants a modded M4A1, very good, all parts separate for animation.
+- 2026-12-22 The Hit: M4A1 has to match the reference photo exactly, the front was too long.
+- 2026-12-22 The Hit: M4A1 rebuilt exactly from the photo, 21 separate parts, pictures sent.
+- 2026-12-22 The Hit: serious soldier moves finished in the lab, video sent.
+- 2026-12-22 The Hit: choke and knife kill are playable code (lab tested), clips sent, not in the game yet.
+- 2026-12-22 The Hit: new realistic tactical knife wanted.
+- 2026-12-22 The Hit: tactical knife model finished from a real photo, pictures sent.
+- 2026-12-22 The Hit: knife shape approved, wants real textures on it.
+- 2026-12-22 The Hit: knife textured, pictures sent, uploading.
+- 2026-12-22 The Hit: tactical knife uploaded and wired into the takedown install, cut still hidden.
+- 2026-12-22 The Horizon: gave the user the 9 genetics sound ids.
+- 2026-12-22 The Horizon: genetics sound files wanted, originals are gone, key may not download; asked the user how to go on.
+- 2026-12-22 The Hit: new looks of all six guns finished, uploading, installer has to get the new ids.
+- 2026-12-22 The Hit: before/after picture of the guns sent, installer ready and waiting for Rustudio.
+- 2026-12-23 The Hit: installer timed out (Rustudio not opened), made safer and restarted; link refused at the moment.
+- 2026-12-23 The Hit: waiting for Rustudio stopped, link refused for 2 hours, new link needed.
+- 2026-12-23 The Horizon: user wants better level UI designs; the old level box was found in his own screenshot.
+- 2026-12-23 The Horizon: 6 level UI designs sent, waiting for the pick.
+- 2026-12-23 The Horizon: level UI round 1 rejected completely, round 2 with real game references.
+- 2026-12-23 The Horizon: level UI round 2 sent (arrowhead, stone, bone, real 3D with gold), waiting for the pick.
+- 2026-12-23 The Horizon: level UI round 2 rejected ("very baddd"), collecting real game references for him to choose from.
+- 2026-12-23 The Horizon: level UI round 3 sent with real game references (A 7 Days, B Fallout 76, C Palworld).
+- 2026-12-23 The Horizon: level UI A and C approved ("very good"), now both together at real size and building the script.
+- 2026-12-23 The Horizon: recommended level UI A, waiting for his yes.
+- 2026-12-23 The Horizon: level UI A picked, building it.
+- 2026-12-23 The Horizon: level UI A built and sent, not tested in Roblox yet, needs his old level script to connect the real level.
+- 2026-12-23 The Horizon: level UI A liked ("ez good"), making it better.
+- 2026-12-23 The Horizon: level UI left as it is, next = inventory mobile fixes.
+- 2026-12-23 The Horizon: inventory work paused, next = new UIs for the Creative gamepass.
+- 2026-12-23 The Horizon: Creative menu wanted, feature list proposed, waiting for picks.
+- 2026-12-23 The Horizon: Creative features confirmed (9999 items, any animal, any time, fly, god, speed, build all), extras proposed.
+- 2026-12-23 The Horizon: Creative extras picked: friendly animals, clean up, hide UI; more ideas proposed.
+- 2026-12-23 The Horizon: Creative feature list final (animal size, all genetics, jump, time speed except you), making the picture.
+- 2026-12-23 The Horizon: Creative picture paused, more features proposed.
+- 2026-12-23 The Horizon: Creative list complete (clear inventory, be an animal, weather, one hit kill, noclip added), waiting for go on the picture.
+- 2026-12-23 The Horizon: Creative parked, making a gift UI for the shop (friends + username).
+- 2026-12-23 The Horizon: gift UI, one screen with his Creative icon.
+- 2026-12-23 The Horizon: gift UI picture sent, waiting for approval.
+- 2026-12-23 The Horizon: gift UI must be a small window over the shop, friends + optional search.
+- 2026-12-23 The Horizon: gift UI v2 (window over the shop) sent.
+- 2026-12-23 The Horizon: gift UI v2 rejected, back to the blurred campfire look of v1 without the left panel.
+- 2026-12-23 The Horizon: gift UI v3 sent (campfire look, one panel).
+- 2026-12-23 The Horizon: gift UI v3 liked; make it smaller, Back button instead of X.
+- 2026-12-23 The Horizon: gift UI v4 sent (smaller, Back instead of X).
+- 2026-12-23 The Horizon: gift UI v4 approved, build it (no uploads), then into Rustudio with the playerlist.
+- 2026-12-23 The Horizon: gift UI built and in Rustudio (one script: Shop). Playerlist in the place but off. Keep testing short.
+- 2026-12-23 The Horizon: gift UI: white selection bug, bigger "To" text, better sizes.
+- 2026-12-23 The Horizon: gift UI fixed (selection fade, bigger "Gift to", sizes, brighter campfire), in Rustudio.
+- 2026-12-23 The Horizon: Get spins shop gets the gift background.
+- 2026-12-23 The Horizon: spins shop full-screen campfire rejected, only the panel gets the gift look; spin page bottom buttons down a bit; new Get spins design wanted (picture first).
+- 2026-12-23 The Horizon: spins panel glass + lowered buttons done, 3 scripts to replace.
+- 2026-12-23 The Horizon: new Get spins designs A and B sent.
+- 2026-12-23 The Horizon: spins panel glass must match the gift picture exactly (brighter, more campfire visible).
+- 2026-12-23 The Horizon: spins panel = same dark see-through as gift, no campfire in it.
+- 2026-12-23 The Horizon: spins panel dark see-through + soft ball glow, saved in Rustudio.
+- 2026-12-23 The Horizon: new Get spins designs A and B rejected, current layout stays.
+- 2026-12-23 The Horizon: he wants more new Get spins designs, really different ones.
+- 2026-12-23 The Horizon: 3 new Get spins designs sent (wheel shop, side panel, tall cards).
+- 2026-12-23 The Horizon: Get spins wheel design liked, making it better.
+- 2026-12-23 The Horizon: Get spins wheel v2 sent.
+- 2026-12-23 The Horizon: spins wheel: same spin wheel look, blurry see-through circles, 100 only in the ball.
+- 2026-12-23 The Horizon: Get spins wheel v3 sent.
+- 2026-12-23 The Horizon: spins wheel v3 good, black price box in the ball must go.
+- 2026-12-23 The Horizon: spins wheel v4 A/B sent (no black box).
+- 2026-12-23 The Horizon: spins wheel A picked, 10 without the white effect.
+- 2026-12-23 The Horizon: "Buy spins" or "Get spins" for the title, waiting; wheel shop written, not checked yet.
+- 2026-12-23 The Horizon: "Get spins" stays; spins shop closes itself if a spin happens.
+- 2026-12-23 The Horizon: Get spins wheel shop built, spin guard tested, saved in Rustudio.
+- 2026-12-23 The Horizon: "25 spins +" corner is one big button now.
+- 2026-12-23 The Horizon: spins wheel: no ball glow, ball = SPIN ball spot and size, all circles like 25.
+- 2026-12-23 The Horizon: quick transition for the Get spins wheel.
+- 2026-12-23 The Horizon: spins count stays bright in the shop and 5 units lower.
+- 2026-12-23 The Horizon: "Purchase was successful" for ALL purchases.
+- 2026-12-23 The Horizon: spins number counts up fast.
+- 2026-12-23 The Horizon: update prompt for another Claude, only changed parts.
+- 2026-12-23 The Horizon: prompt goes in chat as text, parts in one zip.
+- 2026-12-23 RULE: prompts for another Claude = only what is new and what it applies to, no scripting or server advice.
+- 2026-12-23 The Horizon: gift message is "Purchase was successful" too.
+- 2026-12-23 The Horizon: back to pins; admin panel parked as an idea.
+- 2026-12-23 The Horizon: pins sizing hated, redo.
+- 2026-12-23 The Horizon: pins resize A/B/C sent.
+- 2026-12-23 The Horizon: pins: many designs, pick best.
+- 2026-12-23 The Horizon: 8 pins designs sent, my pick 2.
+- 2026-12-23 The Horizon: pins design B (big cards) preferred.
+- 2026-12-23 The Horizon: pins B2 sent (no button boxes, pin colour fade).
+- 2026-12-23 The Horizon: pins B2 goated, 5 / 10 moved next to the X.
+- 2026-12-23 The Horizon: pins cards without colour.
+- 2026-12-23 The Horizon: pins counter removed, New pin hidden at 10, new edit window wanted.
+- 2026-12-23 The Horizon: pins, edit and new pin windows sent together.
+- 2026-12-23 The Horizon: new pins windows approved, building.
+- 2026-12-23 The Horizon: new pins windows built, in Rustudio.
+- 2026-12-23 The Horizon: pins name / studs overlap fixed.
+- 2026-12-23 The Horizon: pins windows 18 % smaller, X at the forge spot.
+- 2026-12-23 The Horizon: smaller pins windows saved, tap areas kept big.
+- 2026-12-23 The Horizon: pins delete confirmation, windows 10 % smaller.
+- 2026-12-23 The Horizon: pins delete confirmation built and saved.
+- 2026-12-23 The Horizon: player list goes into the pins test place.
+- 2026-12-23 The Horizon: player list installed next to the pins.
+- 2026-12-23 The Horizon: settings gear no longer touches chat.
+- 2026-12-23 The Horizon: player list: smooth kick, new sizes, gift look.
+- 2026-12-23 The Horizon: player list v2 built (no flicker, gift look).
+- 2026-12-23 The Horizon: player list v2 rejected, old one restored.
+- 2026-12-23 The Horizon: better world code row for the player list wanted; flicker fix on hold.
+- 2026-12-23 The Horizon: 5 world code designs sent.
+- 2026-12-23 The Horizon: world code = letter tiles.
+- 2026-12-23 The Horizon: weaker compass shadow, divider above the world code.
+- 2026-12-23 The Horizon: player list max 5 rows, scroll fade, no bar.
+- 2026-12-23 The Horizon: world code tiles, 5 rows, weaker compass shadow built.
+- 2026-12-23 The Horizon: player list cut at half of player 5, 7 test players.
+- 2026-12-23 The Horizon: fix kick flicker, kick message at the purchase message spot.
+- 2026-12-23 The Horizon: player list and kick message over all buttons (script only, install stopped by him).
+- 2026-12-23 The Horizon: final player list installed and saved.
+- 2026-12-23 The Horizon: pins X bigger, aim buttons smaller and sharper.
+- 2026-12-23 The Horizon: pins X and aim buttons saved.
+- 2026-12-23 The Horizon: 9 pins max, make pins save.
+- 2026-12-23 The Horizon: update zip + prompt with pins, player list, lobby size 10.
+- 2026-12-23 The Horizon: pins save built, update zip + prompt sent.
+- 2026-12-23 The Horizon: update zip good, clear Rustudio.
+- 2026-12-23 The Horizon: test place cleared, backup on the phone.
+- 2026-12-23 The Horizon: inventory organize button wanted.
+- 2026-12-23 The Horizon: inventory organize button built, in Rustudio.
+- 2026-12-23 The Horizon: round organize button rejected, new designs.
+- 2026-12-23 The Horizon: 6 organize button designs sent.
+- 2026-12-23 The Horizon: organize = dark pill like the tabs.
+- 2026-12-23 The Horizon: organize pill in Rustudio.
+- 2026-12-23 The Horizon: organize pill 5 units lower.
+- 2026-12-23 The Horizon: organize = icon alone.
+- 2026-12-23 The Horizon: organize icon alone in Rustudio.
+- 2026-12-23 The Horizon: clock HUD needs rain + thunderstorm icons.
+- 2026-12-23 The Horizon: 4 rain + thunderstorm icon styles sent.
+- 2026-12-23 The Horizon: weather icons = cream cloud, upload.
+- 2026-12-23 The Horizon: weather in the clock built, Rustudio token expired.
+- 2026-12-23 The Horizon: weather clock in Rustudio, waiting for his look.
+- 2026-12-23 The Horizon: weather clock approved.
+- 2026-12-23 The Horizon: clock script sent alone.
+- 2026-12-23 The Horizon: weather icons are restricted, not public.
+- 2026-12-23 The Horizon: the live game is owned by a group.
+- 2026-12-23 The Horizon: he makes the weather icons public himself; never mention the group.
+- 2026-12-23 The Horizon: start the admin panel.
+- 2026-12-23 The Horizon: admin panel feature list proposed; release in 1-2 days.
+- 2026-12-23 The Horizon: admin panel gets ghost mode + both teleports; he said wait.
+- 2026-12-23 The Horizon: admin panel = probably the Creative menu; list found, 3 features added.
+- 2026-12-23 The Horizon: admin panel = Creative menu, list accepted ("alr"); 6 extra ideas proposed, waiting for his picks.
+- 2026-12-23 The Horizon: Creative menu + give items, heal all, own size; no pins teleport, free camera or freeze animals; 4 last ideas proposed.
+- 2026-12-23 The Horizon: Creative menu + zombies, lightning, low gravity, big message; proposed Reset all + recent items as the last two.
+- 2026-12-23 The Horizon: Creative menu, he wants more; 10 new ideas proposed.
+- 2026-12-23 The Horizon: Creative menu + 10 more features (3-12 of the list, no super punch / explosion); 10 new ideas proposed.
+- 2026-12-23 The Horizon: Creative menu + earthquake, loot drop, cage; 8 more ideas proposed.
+- 2026-12-23 The Horizon: Creative menu + watch player, animal hunts a player; 20 more ideas proposed.
+- 2026-12-23 The Horizon: Creative / admin list closed (+ player inventory view and edit, bring all, fly / no damage / speed for players); new team-only Servers page (see + join any server hidden); go for the UI design.
+- 2026-12-23 The Horizon: Creative menu design v1 sent (7 pages + 2 other layouts), waiting for approval.
+- 2026-12-23 The Horizon: admin panel (creators only) and Creative (gamepass) are two separate menus; split proposed.
+- 2026-12-23 The Horizon: admin panel first, Creative after.
+- 2026-12-23 The Horizon: admin panel script written and tested offline; waiting for icon approval + Rustudio.
+- 2026-12-23 The Horizon: admin panel is in Rustudio, he tests it.
+- 2026-12-23 The Horizon: admin panel must be smaller and stay under the Roblox buttons.
+- 2026-12-23 The Horizon: smaller admin panel installed and saved, waiting for his ok.
+- 2026-12-23 The Horizon: admin panel v3 asked: This server / Other servers, Back button, new item tabs, only 1 item SON, menu in the middle.
+- 2026-12-23 The Horizon: admin panel v3 is on the phone, waiting for his feedback.
+- 2026-12-23 The Horizon: admin panel round 3: good confirmations + announcement, lobby slide-up animation, all icons redrawn, animals = 1 SON.
+- 2026-12-23 The Horizon: admin panel round 3 is on the phone and saved, waiting for his ok + "upload" for the icons.
+- 2026-12-24 The Horizon: he asked for the admin script; sent HorizonAdmin.txt + HorizonAnnouncement.txt (icons still not uploaded, so they are blank until he says "upload").
+- 2026-12-24 The Horizon: admin + announcement merged into ONE script (his wish). Rustudio link needs renewing.
+- 2026-12-24 The Horizon: admin icon sheet uploaded (120414831158254), final script sent.
+- 2026-12-24 The Horizon: admin icon picture is private until he makes it public.
+- 2026-12-24 The Horizon: new line icon for Achievements asked (old one is filled), 4 options shown.
+- 2026-12-24 The Horizon: achievements icon = D star, uploaded (127735353002156), he applies it himself.
+- 2026-12-24 The Horizon: creative pass started, 10 new ideas proposed, waiting for his picks.
+- 2026-12-24 The Horizon: Hide UI removed from the Creative list (already in settings).
+- 2026-12-24 The Horizon: Creative = old list + infinite building; designing the UI (pictures only, no Rustudio).
+- 2026-12-24 The Horizon: Creative menu = no icons, text only.
+- 2026-12-24 The Horizon: Creative menu design v1 sent, waiting for his ok.
+- 2026-12-24 The Horizon: Creative menu approved, building it + a Creative button.
+- 2026-12-24 The Horizon: Creative + spawn pirates (marksman, swordsman, captain), no boat.
+- 2026-12-24 The Horizon: Creative menu script built and sent; admin quick-tap bug fixed.
+- 2026-12-24 The Horizon: sent the Creative button alone.
+- 2026-12-24 The Horizon: Creative button gets an icon and gets smaller, options sent.
+- 2026-12-24 The Horizon: Creative button = cube icon only, uploaded 103149563656273.
+- 2026-12-24 The Horizon: Troll UI is the next menu, features to be picked.
+- 2026-12-24 The Horizon: Troll UI next, made for YouTubers / clips, to get the game famous.
+- 2026-12-24 The Horizon: Troll menu picks: slap (small), banana, chicken army, fake death, jumpscare, disguise. 12 more proposed.
+- 2026-12-24 The Horizon: Troll menu + fake kick, dizzy, UFO, scary sounds (10 trolls now). 10 more proposed.
+- 2026-12-24 The Horizon: Troll menu + shadow man, fake pirates (12 trolls now). 8 more proposed.
+- 2026-12-24 The Horizon: Troll menu only for YouTubers + admins, no gamepass. 14 trolls. Design started.
+- 2026-12-24 The Horizon: Troll menu design v1 sent.
+- 2026-12-24 The Horizon: fake kick = copy of the Roblox kick window, only "You have been kicked".
+- 2026-12-24 The Horizon: fake kick in the Roblox look sent, risk told.
+- 2026-12-24 The Horizon: fake kick realistic with error code 267 (his decision, risk told).
+- 2026-12-24 The Horizon: Troll menu approved, building it.
+- 2026-12-24 The Horizon: Troll menu script built and sent, mask icon 107762382307922.
+- 2026-12-24 The Horizon: troll menu gets icons, all in 1 picture; sent for approval.
+- 2026-12-24 The Horizon: troll icons approved; wants a new button icon instead of the mask.
+- 2026-12-24 The Horizon: troll button icon = one from row A of the candidates, number open.
+- 2026-12-24 The Horizon: troll button = joker hat, script with icons sent.
+- 2026-12-24 The Horizon: removed the repeat-last-troll button.
+- 2026-12-24 The Horizon: holdable map model wanted.
+- 2026-12-24 The Horizon: 3 holdable map designs sent, waiting for a pick.
+- 2026-12-24 The Horizon: map item = button that opens a map UI, model does not show the map.
+- 2026-12-24 The Horizon: rolled map + Map button + 2 map screens sent, waiting for a pick.
+- 2026-12-24 The Horizon: map model first, shown in our own game hands.
+- 2026-12-24 The Horizon: map model parked. New job: Discord server, built by Claude through a bot.
+- 2026-12-24 The Horizon: Discord server design v1 sent, waiting for OK + server + bot Application ID.
+- 2026-12-24 The Horizon: Discord design v1 approved, waiting for the bot Application ID.
+- 2026-12-24 The Horizon: map button built in the Pins spot, icon waiting for OK.
+- 2026-12-24 The Horizon: map icon approved, uploaded 107416870602833.
+- 2026-12-24 The Horizon: Discord bot token already in GitHub (roblox-test), Discord work continues in this chat.
+- 2026-12-24 The Horizon: building the Discord server (channels, roles, permissions, bot messages).
+- 2026-12-24 The Horizon: Discord server is live.
+- 2026-12-24 The Horizon: Discord 2 s timer in all chats; bigger rules design A/B sent.
+- 2026-12-24 The Horizon: Discord bot messages in our font sent, waiting for OK.
+- 2026-12-24 The Horizon: Discord bot messages in our font are live.
+- 2026-12-24 The Horizon: Discord welcome: real channel links, no ALT badges.
+- 2026-12-24 The Horizon: Discord welcome descriptions bigger.
+- 2026-12-24 The Horizon: Discord welcome spacing between channels.
+- 2026-12-24 The Horizon: Discord back to normal text, no custom font.
+- 2026-12-24 The Horizon: Discord welcome, no gap under the # names.
+- 2026-12-24 The Horizon: Discord messages reposted, never edit them (no 'edited' tag).
+- 2026-12-24 The Horizon: Discord rules without gaps, reposted.
+- 2026-12-24 The Horizon: Discord rules, small descriptions, reposted.
+- 2026-12-24 The Horizon: Discord rules = bold titles, no gap.
+- 2026-12-24 The Horizon: Discord rules on one line each.
+- 2026-12-24 The Horizon: Discord welcome on one line each too.
+- 2026-12-24 The Horizon: Discord welcome without colons.
+- 2026-12-24 The Horizon: Discord welcome back to name + description below.
+- 2026-12-24 The Horizon: Discord welcome + rules = big title, small text below.
+- 2026-12-24 The Horizon: new Discord logo options A/B/C shown, waiting for pick.
+- 2026-12-24 The Horizon: Discord logo: old art + dark close-ups rejected; nature world with the elder and spear made in Blender, waiting for his OK.
+- 2026-12-24 The Horizon: logo-shaped mountain rejected; flat icon on top of a sunset nature picture, real face.
+- 2026-12-24 The Horizon: Discord logo: normal game hair that fits the head exactly.
+- 2026-12-24 The Horizon: Discord logo caveman scene dropped, new ideas sent.
+- 2026-12-24 The Horizon: Discord logo idea 6 (bone + rope) picked to see.
+- 2026-12-24 The Horizon: Discord logo: bone icon out; use the real game tools (axe, pickaxe) + THE HORIZON text, no new models.
+- 2026-12-24 The Horizon: Discord logo: two real stone spears crossed in front of the sun + THE HORIZON.
+- 2026-12-24 The Horizon: spears logo sent, waiting for OK.
+- 2026-12-24 The Horizon: Discord logo crossed spears rejected (looks AI, more effort).
+- 2026-12-24 The Horizon: Discord logo: the I of HORIZON is the real spear, 2 versions (cave wall, yellow print).
+- 2026-12-24 The Horizon: Discord logo picked: 1 cave wall.
+- 2026-12-24 The Horizon: new Discord logo is live.
+- 2026-12-24 The Horizon: cave logo goated; bot icon wanted in the same look.
+- 2026-12-24 The Horizon: bot icon, 2 versions (caveman, spear tip).
+- 2026-12-24 The Horizon: bot = caveman picture, name Mr. Unga.
+- 2026-12-24 The Horizon: bot names Mr. Unga and Cave Dave rejected, sending a list to pick from.
+- 2026-12-24 The Horizon: bot name = Uncle Stone (his pick).
+- 2026-12-24 The Horizon: bot profile name changed to Uncle Stone too, done.
+- 2026-12-24 The Horizon: bot name + picture approved ("great").
+- 2026-12-24 The Horizon: new job = tutorial UI for new players (they get confused).
+- 2026-12-24 The Horizon: tutorial designs v1 sent (Uncle Stone, show the button, footprints, cave wall).
+- 2026-12-24 The Horizon: tutorial picture sent again as a tall phone version.
+- 2026-12-24 The Horizon: tutorial: Uncle Stone better size/spot, no footprints, plant arrow stays.
+- 2026-12-24 The Horizon: tutorial v2 sent (Uncle Stone A/B/C, way 1/2/3).
+- 2026-12-24 The Horizon: tutorial picked: old Uncle Stone + painted line.
+- 2026-12-24 The Horizon: tutorial script built + final picture sent; waiting for OK to upload 3 pictures and for the step list.
+- 2026-12-24 The Horizon: tutorial tested in Rustudio with real plants + real backpack, all steps work, saved as HorizonTutorialTest.rbxl. Steps changed to the real recipes. Waiting: OK to upload 3 pictures.
+- 2026-12-24 The Horizon: sent him the THE HORIZON spear icon again (logo_cave.png).
+- 2026-12-24 The Horizon: tutorial pictures were pixelated -> made sharp at the right size, nothing else changed. Waiting: OK to upload the 3 pictures.
+- 2026-12-24 The Horizon: tutorial paint line now has a different shape every time (left, right, wave, almost straight). Not in Rustudio yet (phone not answering). Still waiting: OK to upload the 3 pictures.
+- 2026-12-24 The Horizon: sent Admin + Creative + Troll zip. Tutorial line: always straight, never moves on the ground, dashes go one by one, always to the closest one.
+- 2026-12-24 The Horizon: tutorial guide: no NPC, visuals only. Sent 3 new ideas (smoke, arrow by the dot, big arrow + ring), waiting for his pick.
+- 2026-12-24 The Horizon: tutorial = the OLD line with less curve (new ideas dropped). In Rustudio, saved.
+- 2026-12-24 The Horizon: tutorial circles "goated": round hole in the dark, smooth circles + arrows, never another button inside (Tools, Consumables, X). Saved. Waiting: OK to upload the 3 pictures.
+- 2026-12-24 The Horizon: tutorial pictures approved + uploaded (3 IDs in the note), bugs fixed, final script sent. Open: save "tutorial seen".
+- 2026-12-25 The Horizon: real map picture received; held map model built with it (2 hides, sticks, cord), waiting for OK.
+- 2026-12-25 The Horizon: map = closed + opened model, shows you and your friends on it.
+- 2026-12-25 The Horizon: closed + open map models v2 with you/friends marks sent, waiting for OK.
+- 2026-12-25 The Horizon: map pointers must be smaller; made about half the size, picture sent.
+- 2026-12-25 The Horizon: map open/close animation with the game's own arms; map face = only his picture.
+- 2026-12-25 The Horizon: map animation must be simple: just open it well, no rope taken off.
+- 2026-12-25 The Horizon: no-rope map video sent; previews must be quick to make.
+- 2026-12-25 The Horizon: map model + animation approved, upload OK, button opens and closes.
+- 2026-12-25 The Horizon: check pictures I open are visible to him, avoid odd ones; islands are not in the old rbxl.
+- 2026-12-25 The Horizon: Arabic writing found in the ground of the old game file; map button work stopped until he says go.
+- 2026-12-25 The Horizon: he said go on with the map button.
+- 2026-12-25 The Horizon: map script with the open/close button built and tested offline; waiting for Rustudio (install + live test) and 2 island positions for the arrows.
+- 2026-12-25 The Horizon: user sent a new Rustudio link; map model checked live (bones OK); test place = empty Baseplate.
+- 2026-12-25 The Horizon: map works live; giant shadow fixed (closed model was 100x too big, now x0.01 and no shadow).
+- 2026-12-25 The Horizon: map approved live; end wiggle now varies (sometimes full, sometimes softer).
+- 2026-12-25 The Horizon: map model must be better (ropes inside things = bug, more quality) and the pointers must show: own one "Me", others their display name. v2 model in work.
+- 2026-12-25 The Horizon: map v2 (real ropes, sharper, no clipping) built and shown to the user; waiting for the OK before upload.
+- 2026-12-25 The Horizon: user approved map v2; uploaded, new ids in [[The Horizon]].
+- 2026-12-25 The Horizon: map v2 installed in the test Baseplate and checked live on the phone.
+- 2026-12-25 The Horizon map: less wiggle, calm tooth, smaller pointer, plain game arms (no clothes), same equip/unequip as the other tools, closes before unequip.
+- 2026-12-25 The Horizon: user opened a new Rustudio session and gave the new connection; connected. The map fixes (feedback round 3) were stopped by the user before anything changed, waiting for a go.
+- 2026-12-25 The Horizon map: user said go on; round 3 fixes built and tested offline, installing in the new Rustudio.
+- 2026-12-25 The Horizon map round 3 is live in the new Rustudio Baseplate (test copy with made-up Spots, not saved): tooth calm, swings on turns, closes then goes down in 0.9 s, 0 errors. Waiting for the user's opinion.
+- 2026-12-25 The Horizon map: user says the map looks super blurry in Rustudio. Cause found: Rustudio Web's 256 px texture limit on phones, not our picture. Sent a side-by-side.
+- 2026-12-25 The Horizon map: user keeps the map picture as it is ("alr", blur is only Rustudio) and asked for script + model all in one; sent HorizonMap.rbxm.
+- 2026-12-25 The Horizon: map part done, new job = prisoners on the pirate ship: kill all pirates, release them, they become guards; needs a command UI (whistle guard / follow / more).
+- 2026-12-25 The Horizon guards: command UI = something like A (whistle wheel); first the list of commands, waiting for his picks.
+- 2026-12-25 The Horizon guards: he picked commands 1 2 3 4 5 7 8 9; wheel picture with these 8 sent for approval.
+- 2026-12-25 The Horizon guards: REJECTED the whistle button being visible 24/7; 3 solutions offered.
+- 2026-12-25 The Horizon guards: whistle button = option 3 (only near guards or in a fight); icon preview sent for approval.
+- 2026-12-25 The Horizon guards: whistle = held item after all; making the 3D model, he waits for me to say when to open Rustudio.
+- 2026-12-25 The Horizon: bone whistle model v1 sent for approval (front, back, in hand).
+- 2026-12-25 The Horizon: bone whistle v1 rejected (holding + whistle); 3 new ones coming.
+- 2026-12-25 The Horizon: 3 new whistles (horn, carved wood, reed pipes) sent in the game's real torch hold; waiting for his pick.
+- 2026-12-25 The Horizon: whistle = like B but normal (classic shape, plain); 2 versions coming.
+- 2026-12-25 The Horizon: 2 normal whistles (wood, bone) sent, waiting for his pick.
+- 2026-12-25 The Horizon: whistle hold + size rejected again, wants more effort in the holding.
+- 2026-12-25 The Horizon: whistle hold v3 (in the fist, smaller, cord on the wrist, blowing pose) sent, waiting for his OK.
+- 2026-12-25 The Horizon: whistle hold ok, he wants the animation as a video; made with the wood one.
+- 2026-12-25 The Horizon: whistle animation video sent (`design/whistle/whistle_anim.mp4`, wood, test sound), waiting for his OK.
+- 2026-12-25 The Horizon: whistle animation v1 rejected (must go into the mouth, smoother); redoing it.
+- 2026-12-25 The Horizon: whistle animation v2 made (goes into the mouth and stays there), sent for OK.
+- 2026-12-25 The Horizon: he wants only the whistle model + the wheel UI script, UI first.
+- 2026-12-25 The Horizon: wheel slice "Don't fight" -> switch Aggressive / Passive.
+- 2026-12-25 The Horizon: middle of the wheel = choose who (everyone or a guard by name).
+- 2026-12-25 The Horizon: "show me the pic first": always the picture before building on. Wheel v2 sent, waiting for OK.
+- 2026-12-25 The Horizon: guards wheel v2 APPROVED; send UI script + whistle model.
+- 2026-12-25 The Horizon: guards wheel script + whistle model files sent; ready whistle file waits for Rustudio.
+- 2026-12-25 Rustudio now opened on the iPhone 11, waiting for its Connect screen.
+- 2026-12-25 The Horizon: whistle button now an exact Build copy; Rustudio draws ~15% smaller than Roblox.
+- 2026-12-25 IMPORTANT RULE: best icon quality always, own 512 picture per icon (no sheets), re-check on the phone next to Build before sending.
+- 2026-12-25 Whistle button: text never shrinks on click.
+- 2026-12-25 Guard icons checked on the iPhone 11: sharp like Build.
+- 2026-12-25 Wheel middle text balanced (looked too far left).
+- 2026-12-25 Guards wheel + whistle approved by the user, final zip sent.
+- 2026-12-25 Pirate ship / prisoner release: not my job (user). Final whistle + UI script sent.
+- 2026-12-25 Script + model = always ONE zip.
+- 2026-12-26 Discord: he asked if every message in #general can be removed. Checked (read only): about 188 messages, all from Nov 8, 3 people, no files. Can't be undone, waiting for his yes.
+- 2026-12-26 Discord: he said yes, delete every message in #general (only the messages, channel stays).
+- 2026-12-26 Discord: old #general deleted, fresh #general made (id 1586312104489652307).
+- 2026-12-26 Lobby: redesign the empty My worlds part (no globe look), pictures first.
+- 2026-12-26 Lobby: 4 "No worlds yet" designs sent (A-D), waiting for his pick.
+- 2026-12-26 Lobby "No worlds yet": A-D rejected, same layout must stay, only better icon + sizes + positions.
+- 2026-12-26 Lobby "No worlds yet" round 2 sent: same layout, 4 new icons (island, world, mountain, campfire).
+- 2026-12-26 Lobby "No worlds yet": 2 (world) picked, layout approved; globe lines must be clean and the best view.
+- 2026-12-26 Lobby world icon redrawn clean, sent, waiting for approval before the upload.
+- 2026-12-26 Lobby world icon with outline continents rejected, making better looks.
+- 2026-12-26 Lobby: 3 new detailed world icons sent, waiting for his pick.

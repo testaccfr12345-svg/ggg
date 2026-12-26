@@ -1,0 +1,32 @@
+# Tools
+
+## Rustudio (Roblox Studio on the user's iPhone)
+- MCP relay over HTTPS. URL + token come from the user's Rustudio Connect tab (don't save them here). Reconnect: POST initialize, keep the mcp-session-id header, send notifications/initialized.
+- Tools: open_place, save_place {file, copy:false}, run_luau {target: edit|client|server}, play, stop, screenshot. The screenshot tool's own description: "A PNG of the 3D view" - tested 2026-12-19 with HitHUD live: buttons NOT in the picture. User believes it shows the screen; for UI checks ask the user for a phone screenshot.
+- ROOT CAUSE of hangs (relay error 2026-12-19): "Rustudio Web tab disconnected mid-call (on iPhone Safari, switching apps pauses the tab)". The Rustudio Web tab must stay OPEN IN FRONT on the phone while I work; if the user switches to the Claude app, calls hang.
+- Reconnect: scratchpad mcp/reinit.sh (grep ^mcp-session-id: only; the old grep also caught the expose-headers line and broke the sid). After a Rustudio restart a blank place is open: open_place TheHit first.
+- SPEED (user 2026-12-19, "3+ mins for a crouch move"): small edits = patch the script Source in place with one short run_luau (string replace of the changed line), timeout 20s, fail fast and tell the user if the relay hangs. Never resend the whole script for a one-line change.
+- AFTER EVERY INSTALL: read back the script from the edit DataModel (exists + Source length) BEFORE save_place. 2026-12-19 an install half-failed (relay), HitHUD got deleted and the place was saved without it -> user saw no buttons.
+- run_luau target edit only works when Play is stopped. Relay drops often: ask the user to reopen the tab.
+- Frame captures: install a debug copy with a fake os.clock (`_G.FAKE_T`, set relative to the real clock), step it, screenshot. Reinstall the real scripts before save_place.
+
+## Asset upload
+- MODELS (FBX) must be owned by the Rustudio user (7192261501) or LoadAsset fails "not authorized": use roblox-test workflow upload-fbx-main.yml (ROBLOX_API_KEY = account 7192261501, unbanned) with files in assets/upload_main/. Images can stay on TEMP_KEY.
+- PNG / FBX into roblox-test `assets/upload`, push to main; the "Upload images" workflow uploads with secrets.TEMP_KEY. Read ids from the run log (UPLOADED lines), then delete the file.
+
+## Research
+- Agent Reach (reinstall each session: `pip install agent-reach && agent-reach setup --text`). Web, YouTube search, GitHub work; YouTube transcripts and Reddit are blocked from the cloud.
+- yt-dlp: `--extractor-args "youtube:player_client=web_embedded,mweb"` + deno, then ffmpeg frames.
+
+## Luau checks
+- luau-compile --null / luau-analyze (download the Luau release binaries into the scratchpad).
+
+## Blender
+- bpy in a venv; props in `maps/blender/props.py`; FBX -> upload as Model -> InsertService:LoadAsset + ScaleTo(0.01). Axis Blender (x,y,z) -> Roblox (-x, z, y).
+- 2026-12-19 user (angry): IGNORE the new account (TEMP_KEY). Upload EVERYTHING with the OLD key (GitHub secret ROBLOX_API_KEY = user's own account). Re-uploading the 7 avatar icons + all other assets that went to the new account since 2026-12-17 and swapping the ids.
+- 2026-12-19 upload-assets.yml uses secrets.ROBLOX_API_KEY again (user's own account 7192261501). TEMP_KEY / account 25192607 = DO NOT USE. Re-uploaded on the user's account and swapped in code: avatar icons Skin 85252329890215, Hair 79983276806369, Beard 122346128396963, Eyebrows 70517022505218, Eyes 114795420616798, Mouth 96958224435839, Dice 78232320864989; combat skull 114370920496144 + shadow 116952165827977; The Hit bullet hole 106772930517072, HUD Run 126835466659325, Crouch 134293526104722, Jump 136453091126775, Reload 78260709949321, Fire 87957337954711; casing models 131469062908861 / 120571664746926 (their meshes dedupe to the same mesh ids 92326245264509 / 101167654675594, so the place's casing MeshParts were left as they are). TheHit.rbxl saved with the new ids.
+- Rustudio is only open when the user opens it (battery). Ask once, by message or PushNotification, when everything is ready to install and test.
+- Free motion capture: CMU database as BVH, single files at raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/091/91_23.bvh, list of motions in cmu-mocap-index-text.txt there. Reader and R6 retarget: `arena/enemies/mocap/`.
+
+- SOUND UPLOAD LIMIT (official page create.roblox.com/docs/en-us/audio/assets, checked 2026-12-22): 100 free sounds per 30 days if the account is not ID verified, 2,000 if it is. Pictures and models do not count. Counted from the upload logs: 79 different sounds on the main account from 2026-12-12 to 12-22 (13+20+10+26+8+2), so 21 left if not verified (20 after HitSteps on 12-22); the first ones free up again on 2027-01-11. The user got angry when I said "98 used" (that number was wrong). RULE: pack many sounds into one file, keep count, tell him before using more than a few.
+- Rustudio Web on the phone shows every model texture at max 256 px (fixed in its code). Never judge texture sharpness there.

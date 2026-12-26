@@ -1,0 +1,17 @@
+<html><head><style>@font-face{font-family:PH;src:url(../PatrickHand-Regular.ttf)}
+body{margin:0;background:#101513;font-family:PH;color:#EDE8DC;width:1500px}
+.row{display:flex;align-items:center;gap:40px;padding:16px 30px}
+.lab{width:280px;font-size:40px}.lab small{display:block;font-size:24px;opacity:.6}
+.ctx{position:relative;width:640px;height:150px;border-radius:14px;background:url(../skull2/scene.png) -450px -230px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:48px;letter-spacing:5px;color:#E0574A}
+</style></head><body><div id="w"></div>
+<script>
+const head=`M12 2.2C6.7 2.2 3.4 5.8 3.4 10.1c0 2.7 1.2 4.7 3.1 6`;
+const eyes=`<circle cx="8.7" cy="10.9" r="2.05" fill="#000"/><circle cx="15.3" cy="10.9" r="2.05" fill="#000"/><path d="M12 13.6l1 1.9h-2z" fill="#000" stroke="#000" stroke-width=".6" stroke-linejoin="round"/>`;
+const S={
+'1':`<mask id="m1"><path fill="#fff" d="M12 2.2C6.7 2.2 3.4 5.8 3.4 10.1c0 2.7 1.2 4.6 3.1 5.9v3.2c0 1 .8 1.8 1.8 1.8h7.4c1 0 1.8-.8 1.8-1.8V16c1.9-1.3 3.1-3.2 3.1-5.9 0-4.3-3.3-7.9-8.6-7.9Z"/>${eyes}<rect x="9.45" y="17.6" width="1.1" height="5" rx=".55" fill="#000"/><rect x="13.45" y="17.6" width="1.1" height="5" rx=".55" fill="#000"/></mask><rect x="0" y="0" width="24" height="24" fill="FILLCOL" mask="url(#m1)"/>`,
+'2':`<mask id="m2"><path fill="#fff" d="M12 2.2C6.7 2.2 3.4 5.8 3.4 10.1c0 2.7 1.2 4.6 3.1 5.9v3.1a1.8 1.8 0 0 0 3.6 0 1.9 1.9 0 0 0 3.8 0 1.8 1.8 0 0 0 3.6 0V16c1.9-1.3 3.1-3.2 3.1-5.9 0-4.3-3.3-7.9-8.6-7.9Z"/>${eyes}</mask><rect x="0" y="0" width="24" height="24" fill="FILLCOL" mask="url(#m2)"/>`,
+'3':`<mask id="m3"><path fill="#fff" d="M12 2.2C6.7 2.2 3.4 5.8 3.4 10.1c0 2.7 1.2 4.6 3.1 5.9v3.1a1.8 1.8 0 0 0 3.6 0 1.9 1.9 0 0 0 3.8 0 1.8 1.8 0 0 0 3.6 0V16c1.9-1.3 3.1-3.2 3.1-5.9 0-4.3-3.3-7.9-8.6-7.9Z"/>${eyes}<rect x="9.62" y="17.7" width=".76" height="4" rx=".38" fill="#000"/><rect x="13.62" y="17.7" width=".76" height="4" rx=".38" fill="#000"/></mask><rect x="0" y="0" width="24" height="24" fill="FILLCOL" mask="url(#m3)"/>`};
+const N={'1':'Round jaw<small>rounded jaw corners, 2 thin round gaps between teeth</small>','2':'Bubbly teeth<small>3 round teeth bumps at the bottom, no gaps</small>','3':'Bubbly + gaps<small>3 round teeth with thin round gaps</small>'};
+const svg=(k,s,c)=>`<svg viewBox="2 1.4 20 20" width="${s}" height="${s}">${S[k].replace(/FILLCOL/g,c).replace(/id="m(\d)"/,'id="m$1_'+s+'"').replace(/url\(#m(\d)\)/,'url(#m$1_'+s+')')}</svg>`;
+document.getElementById('w').innerHTML=Object.keys(S).map(k=>`<div class="row"><div class="lab"><b style="color:#E9B949">${k}</b> ${N[k]}</div>${svg(k,200,'#E0574A')}${svg(k,32,'#E0574A')}<div class="ctx"><span>IN COMBAT</span>${svg(k,50,'#E0574A')}</div></div>`).join('');
+</script></body></html>

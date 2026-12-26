@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Osw;src:url(Oswald.ttf)}
+body{margin:0;background:#000}
+.f{width:1280px;height:720px;position:relative;overflow:hidden;font-family:Osw;color:#e9e6e1;background:#0d0d0e;margin-bottom:10px}
+.back{position:absolute;display:flex;align-items:center;gap:14px;height:64px;padding:0 26px 0 22px;font-size:30px;font-weight:600;letter-spacing:3px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:4px;box-sizing:border-box;transform-origin:0 0;transform:scale(1.15)}
+.card{position:absolute;border-radius:4px;overflow:hidden;background:#161617}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nm{position:absolute;left:28px;bottom:26px;font-weight:700;letter-spacing:3px;line-height:1.2}
+.g{position:absolute;inset:0}
+.n{position:absolute;right:16px;top:12px;font-size:28px;color:#5a5754;font-weight:700}
+</style></head><body>
+<script>
+const backSvg='<svg width="18" height="28" viewBox="0 0 18 28"><path d="M15 2 L3 14 L15 26" stroke="#e9e6e1" stroke-width="4" fill="none"/></svg>';
+const back='<div class="back" style="left:96px;top:96px">'+backSvg+'CHAPTERS</div>';
+function card(x,y,w,h,img,name,sel,fs){
+ const col=sel?'#d8452a':'#8f8a83';
+ return `<div class="card" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><img src="${img}" style="filter:brightness(${img=='chapter2.png'?1.4:1})"><div class="g" style="background:linear-gradient(0deg,#161617 18%,rgba(22,22,23,0) 70%)"></div>
+ <div class="nm" style="font-size:${fs}px">${name}</div>
+ ${sel?'<div class="g" style="border:3px solid #d8452a;border-radius:4px"></div>':''}<svg style="position:absolute;right:30px;bottom:${26+fs*0.2}px" width="26" height="32" viewBox="0 0 26 32"><path d="M3 2 L23 16 L3 30 Z" fill="${col}"/></svg></div>`}
+const BIG=[96,200,680,420,64], SM=[796,200,388,420,54];
+const c=(p,img,name,sel)=>card(p[0],p[1],p[2],p[3],img,name,sel,p[4]);
+const L=[
+ back+c(BIG,'chapter2.png','CHAPTER 2',1)+c(SM,'chapter1.png','PAYBACK',0),
+ back+c(BIG,'chapter1.png','PAYBACK',1)+c(SM,'chapter2.png','CHAPTER 2',0),
+ back+card(96,200,532,420,'chapter1.png','PAYBACK',0,58)+card(652,200,532,420,'chapter2.png','CHAPTER 2',0,58),
+];
+L.forEach((h,i)=>document.write(`<div class="f" id="l${i}">${h}<div class="n">${i+1}</div></div>`));
+</script></body></html>

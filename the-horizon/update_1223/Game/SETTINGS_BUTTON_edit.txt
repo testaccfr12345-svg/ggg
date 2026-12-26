@@ -1,0 +1,9 @@
+SETTINGS BUTTON
+A small gap between the settings button and the Chat button. Same line in the PC and the Mobile settings. Skip it if it is already there.
+
+<<FIND
+			x = math.floor(inset.Min.X - gearGui.AbsolutePosition.X + 0.5)
+FIND>>
+<<REPLACE
+			x = math.floor(inset.Min.X + 8 - gearGui.AbsolutePosition.X + 0.5)
+REPLACE>>

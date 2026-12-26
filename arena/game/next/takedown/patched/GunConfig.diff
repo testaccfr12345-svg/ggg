@@ -1,0 +1,13 @@
+--- a/arena/guns/GunConfig.lua
++++ b/arena/guns/GunConfig.lua
+@@ -205,6 +205,10 @@
+ 	FireGap = 0.45,
+ }
+ 
++-- Marco's knife. A slash and a stab. From behind the stab counts as head (KnifeClient)
++Guns.Knife = { Name = "Knife", Damage = { Head = 60, Torso = 34, Limb = 24 }, Fade = { 50, 60, 1 }, Push = 0.5, Range = 9, FireGap = 0.30, Blade = true }
++Guns.KnifeStab = { Name = "KnifeStab", Damage = { Head = 300, Torso = 80, Limb = 45 }, Fade = { 50, 60, 1 }, Push = 0.9, Range = 9, FireGap = 0.30, Blade = true }
++
+ -- What a bullet does to somebody with 100 health. One in the head kills with every gun (shotgun: three pellets).
+ -- AKM: 3 in the chest. USP: 3. Desert Eagle: 2. Uzi: 4. Shotgun: one shot from close up. Arms and legs take about a third less.
+ -- Fade = full until the first distance, then weaker down to the last number at the second distance

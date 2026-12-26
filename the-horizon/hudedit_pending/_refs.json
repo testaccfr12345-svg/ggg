@@ -1,0 +1,12 @@
+{
+ "MobileInGameSettings": 104195,
+ "HorizonMobileButtons": 104188,
+ "HorizonClockHUD": 104194,
+ "HorizonInventoryUI": 104183,
+ "HealthHUD": 104191,
+ "HorizonRaftUI": 104198,
+ "HorizonSettingsClient": 104197,
+ "HorizonSettings": 125399,
+ "SettingsServer": 125853,
+ "InventoryModule": 104184
+}

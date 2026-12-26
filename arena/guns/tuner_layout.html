@@ -1,0 +1,96 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Gotham","Montserrat",Arial,sans-serif}
+body{background:#111;color:#fff;width:1720px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.lbl{font-size:18px;font-weight:800;color:#ffd84a;letter-spacing:1px}
+.row{display:flex;gap:20px}
+.phone{position:relative;width:844px;height:390px;border-radius:28px;overflow:hidden;border:4px solid #333;
+ background:linear-gradient(180deg,#8fa6b8 0%,#b7c3cc 45%,#6d6a64 46%,#55524c 100%)}
+.gun{position:absolute;right:40px;bottom:-10px;width:420px;height:120px;transform:rotate(-8deg)}
+.gun .b{position:absolute;background:#2a2a2a;border-radius:6px}
+.arm{position:absolute;background:#d9a77c;border-radius:6px}
+.dock{position:absolute;left:12px;top:12px;bottom:12px;width:300px;background:rgba(18,20,26,.88);
+ border:2px solid #3a3f4c;border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
+.hd{height:32px;background:#c0392b;display:flex;align-items:center;padding:0 8px;gap:8px;font-weight:800;font-size:13px}
+.hd .grip{opacity:.8;font-size:16px}.hd .t{flex:1}
+.hd .x{background:#fff;color:#c0392b;border-radius:8px;padding:3px 10px;font-size:12px}
+.tabs{display:flex;gap:4px;padding:7px 8px 4px}
+.tab{flex:1;text-align:center;font-size:9.5px;font-weight:800;padding:7px 0;border-radius:8px;background:#2b303b;color:#aab}
+.tab.on{background:#ffd84a;color:#111}
+.step{display:flex;align-items:center;gap:6px;margin:3px 8px;background:#232733;border-radius:10px;padding:4px}
+.sq{width:34px;height:26px;border-radius:8px;background:#3a4150;display:flex;align-items:center;justify-content:center;font-weight:900}
+.step .m{flex:1;text-align:center;font-size:12px;font-weight:800}.step .m small{display:block;color:#8a93a6;font-size:10px}
+.seg{display:flex;margin:4px 8px;background:#232733;border-radius:10px;padding:3px;gap:3px}
+.seg div{flex:1;text-align:center;font-size:11px;font-weight:800;padding:5px 0;border-radius:7px;color:#8a93a6}
+.seg .on{background:#4a90e2;color:#fff}
+.ax{display:flex;align-items:center;gap:6px;margin:3px 8px}
+.ax .n{width:22px;height:34px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px}
+.btn{width:58px;height:34px;border-radius:9px;background:#3a4150;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900}
+.val{flex:1;height:34px;border-radius:9px;background:#0e1016;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.tr{margin-top:auto;border-top:2px solid #2b303b;padding:8px 8px 6px;display:flex;flex-direction:column;gap:6px}
+.bar{height:8px;border-radius:4px;background:#2b303b;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:41%;background:#ffd84a;border-radius:4px}
+.bar b{position:absolute;left:41%;top:-5px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#fff}
+.bar u{position:absolute;top:-3px;width:3px;height:14px;background:#4a90e2}
+.ctl{display:flex;gap:5px}
+.c{flex:1;height:30px;border-radius:8px;background:#3a4150;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+.c.g{background:#27ae60}.c.y{background:#ffd84a;color:#111}.c.b{background:#4a90e2}
+.pill{position:absolute;left:12px;top:12px;background:#c0392b;border-radius:20px;padding:9px 16px;font-weight:800;font-size:14px;border:2px solid #fff3}
+.look{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(18,20,26,.85);border-radius:20px;padding:8px 14px;font-size:12px;font-weight:700;display:flex;gap:10px;align-items:center}
+.look .c{flex:none;padding:0 12px;height:28px}
+.mini{position:absolute;left:12px;bottom:12px;display:flex;gap:6px}
+.mini .c{flex:none;width:52px;height:44px;font-size:13px;background:rgba(58,65,80,.9)}
+.notes{width:844px;font-size:15px;line-height:1.55;color:#ddd;background:#1b1e26;border-radius:16px;padding:16px 20px}
+.notes h3{color:#ffd84a;font-size:16px;margin-bottom:6px}
+.notes b{color:#fff}
+.k{display:inline-block;background:#ffd84a;color:#111;border-radius:50%;width:20px;height:20px;text-align:center;font-weight:900;font-size:13px;line-height:20px;margin-right:4px}
+.tag{position:absolute;background:#ffd84a;color:#111;border-radius:50%;width:22px;height:22px;text-align:center;font-weight:900;font-size:13px;line-height:22px;box-shadow:0 0 0 3px #111}
+</style></head><body>
+
+<div class="row"><div class="lbl" style="width:844px">1 · OPEN (tuning)</div><div class="lbl">2 · HIDDEN + LOOK (free view)</div></div>
+<div class="row">
+ <div class="phone">
+  <div class="gun"><div class="b" style="left:0;top:40px;width:420px;height:26px"></div><div class="b" style="left:200px;top:62px;width:110px;height:30px;background:#3b2a1d"></div><div class="b" style="left:330px;top:55px;width:80px;height:60px"></div>
+   <div class="arm" style="left:120px;top:70px;width:70px;height:120px;transform:rotate(20deg)"></div><div class="arm" style="left:340px;top:100px;width:70px;height:120px"></div></div>
+  <div class="dock">
+   <div class="hd"><span class="grip">⠿</span><span class="t">TUNE · R870 &nbsp;<span style="opacity:.7;font-weight:600">drag to move</span></span><span class="x">HIDE</span></div>
+   <div class="tabs"><div class="tab on">L HAND</div><div class="tab">R HAND</div><div class="tab">SHELL</div><div class="tab">GUN</div><div class="tab">LIFTER</div><div class="tab">TIMING</div></div>
+   <div class="step"><div class="sq">◀</div><div class="m">STEP 3 / 7<small>at 0.29 s</small></div><div class="sq">▶</div></div>
+   <div class="seg"><div class="on">MOVE</div><div>TURN</div><div>TIME</div></div>
+   <div class="ax"><div class="n" style="background:#c0392b">X</div><div class="btn">−</div><div class="val">0.000</div><div class="btn">+</div></div>
+   <div class="ax"><div class="n" style="background:#27ae60">Y</div><div class="btn">−</div><div class="val">0.060</div><div class="btn">+</div></div>
+   <div class="ax"><div class="n" style="background:#4a90e2">Z</div><div class="btn">−</div><div class="val">−0.400</div><div class="btn">+</div></div>
+   <div class="tr">
+    <div class="bar"><i></i><u style="left:0"></u><u style="left:29%"></u><u style="left:41%"></u><u style="left:59%"></u><u style="left:66%"></u><u style="left:83%"></u><u style="left:99%"></u><b></b></div>
+    <div class="ctl"><div class="c">◀◀</div><div class="c y">❚❚</div><div class="c">▶▶</div><div class="c">FINE</div><div class="c b">LOOK</div></div>
+    <div class="ctl"><div class="c g">▶ RELOAD</div><div class="c">UNDO</div><div class="c">RESET</div><div class="c g">SAVE</div></div>
+   </div>
+  </div>
+  <div class="tag" style="left:300px;top:18px">1</div><div class="tag" style="left:300px;top:50px">2</div><div class="tag" style="left:300px;top:84px">3</div><div class="tag" style="left:300px;top:118px">4</div><div class="tag" style="left:300px;top:190px">5</div><div class="tag" style="left:300px;top:262px">6</div><div class="tag" style="left:300px;top:318px">7</div>
+ </div>
+ <div class="phone">
+  <div class="gun" style="right:160px;bottom:60px;transform:rotate(-25deg) scale(1.15)"><div class="b" style="left:0;top:40px;width:420px;height:26px"></div><div class="b" style="left:200px;top:62px;width:110px;height:30px;background:#3b2a1d"></div><div class="b" style="left:330px;top:55px;width:80px;height:60px"></div>
+   <div class="arm" style="left:120px;top:70px;width:70px;height:120px;transform:rotate(20deg)"></div><div class="arm" style="left:340px;top:100px;width:70px;height:120px"></div></div>
+  <div class="pill">⚙ TUNE</div>
+  <div class="look">👁 FREE VIEW · drag = orbit · pinch = zoom <div class="c b">EXIT</div></div>
+  <div class="mini"><div class="c">◀◀</div><div class="c y">❚❚</div><div class="c">▶▶</div><div class="c g">▶</div></div>
+  <div class="tag" style="left:118px;top:14px">8</div><div class="tag" style="left:640px;top:14px">9</div><div class="tag" style="left:236px;top:352px">10</div>
+ </div>
+</div>
+
+<div class="row">
+<div class="notes"><h3>Panel (left side, gun stays visible on the right)</h3>
+<span class="k">1</span><b>Red bar</b> drag to move. HIDE folds it to a small pill.<br>
+<span class="k">2</span><b>Tabs</b> pick what you tune. Each gun fills in its own tabs.<br>
+<span class="k">3</span><b>Step</b> ◀ ▶ picks the key. Shows its time.<br>
+<span class="k">4</span><b>MOVE / TURN / TIME</b> switch what the 3 rows change.<br>
+<span class="k">5</span><b>X Y Z rows</b> big − / + (hold to repeat). Colors match the axes.<br>
+<span class="k">6</span><b>Timeline</b> drag the dot. Blue ticks = the steps.<br>
+<span class="k">7</span><b>Play controls</b> + RELOAD, UNDO, RESET, SAVE.</div>
+<div class="notes"><h3>Hidden / free view</h3>
+<span class="k">8</span><b>TUNE pill</b> tap to open the panel again.<br>
+<span class="k">9</span><b>Free view</b> drag to orbit, pinch to zoom. Hands still show.<br>
+<span class="k">10</span><b>Mini controls</b> scrub and play while the panel is hidden.<br><br>
+<h3>Same for every gun</h3>
+One tuner script. Each gun just gives a list of tabs and values. Panel and buttons never change.</div>
+</div>
+</body></html>

@@ -1,0 +1,284 @@
+{
+ "gun": "R870",
+ "models": [
+  "ReplicatedStorage.R870_Viewmodel"
+ ],
+ "fbx": "R870.fbx",
+ "fbx_axes": "Blender (x,y,z) -> Roblox (-x,z,y), LoadAsset + ScaleTo(0.01) like maps/blender/props.py; set Size from this file anyway",
+ "textures": {
+  "ColorMap": "R870_Color.png",
+  "NormalMap": "R870_Normal.png",
+  "RoughnessMap": "R870_Roughness.png",
+  "MetalnessMap": "R870_Metalness.png"
+ },
+ "texture_fallback": {
+  "TextureID": "R870_Color.png",
+  "note": "same colour map on MeshPart.TextureID, MeshPart.Color white"
+ },
+ "surface_appearance": {
+  "AlphaMode": "Opaque",
+  "Color": [
+   255,
+   255,
+   255
+  ]
+ },
+ "common": {
+  "ClassName": "MeshPart",
+  "Color": [
+   255,
+   255,
+   255
+  ],
+  "Material": "SmoothPlastic",
+  "Reflectance": 0,
+  "CanCollide": false,
+  "CanQuery": false,
+  "CanTouch": false,
+  "CastShadow": "as the old part",
+  "CollisionFidelity": "Box",
+  "RenderFidelity": "Precise",
+  "DoubleSided": false
+ },
+ "cframe_rule": "newPart.CFrame = oldPart.CFrame * CFrame.new(offset). Move the old welds / Motor6Ds over with C0 (or C1 when the part is Part1) * offset; the offset is under 0.002 stud everywhere so it may also be left out.",
+ "tris": {
+  "before": 22299,
+  "after": 16784,
+  "drawn_after": 16784
+ },
+ "notes": [
+  "Lifter and Pump keep their pivots (offset 0), so the Motor6Ds stay as they are.",
+  "No gun script uses the size of a shotgun part, only of the arms.",
+  "The cheeks of SP1 sit 0.002 stud deeper than before, so they no longer lie in the same plane as the receiver SP5 (flicker)."
+ ],
+ "parts": [
+  {
+   "part": "SP1",
+   "mesh": "SP1",
+   "same_mesh_as": null,
+   "size": [
+    0.13589,
+    0.24201,
+    0.73403
+   ],
+   "offset": [
+    0.0,
+    -0.0,
+    0.0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.13625,
+    0.218,
+    0.73575
+   ],
+   "old_mesh_size": [
+    0.13589,
+    0.24201,
+    0.73403
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "3634546575",
+   "tris_before": 3373,
+   "tris_after": 2879
+  },
+  {
+   "part": "SP2",
+   "mesh": "SP2",
+   "same_mesh_as": null,
+   "size": [
+    0.09621,
+    0.25499,
+    0.31726
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.109,
+    0.24525,
+    0.29975
+   ],
+   "old_mesh_size": [
+    0.09621,
+    0.25499,
+    0.31726
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "3271288457",
+   "tris_before": 474,
+   "tris_after": 436
+  },
+  {
+   "part": "SP3",
+   "mesh": "SP3",
+   "same_mesh_as": null,
+   "size": [
+    0.09297,
+    0.44965,
+    0.34056
+   ],
+   "offset": [
+    -0.0,
+    0.0,
+    2e-05,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.08175,
+    0.436,
+    0.327
+   ],
+   "old_mesh_size": [
+    0.09297,
+    0.44965,
+    0.34059
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "3262179732",
+   "tris_before": 2984,
+   "tris_after": 2296
+  },
+  {
+   "part": "Pump",
+   "mesh": "Pump",
+   "same_mesh_as": null,
+   "size": [
+    0.15584,
+    0.21844,
+    1.07167
+   ],
+   "offset": [
+    -0.0,
+    -0.0,
+    -0.0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.13625,
+    0.19075,
+    1.06275
+   ],
+   "old_mesh_size": [
+    0.15582,
+    0.21844,
+    1.07167
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "3634560345",
+   "tris_before": 5468,
+   "tris_after": 4137
+  },
+  {
+   "part": "SP5",
+   "mesh": "SP5",
+   "same_mesh_as": null,
+   "size": [
+    0.09636,
+    0.27607,
+    1.53659
+   ],
+   "offset": [
+    1e-05,
+    0.0,
+    -0.0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.096362,
+    0.276061,
+    1.536594
+   ],
+   "old_mesh_size": [
+    0.09634,
+    0.27608,
+    1.53659
+   ],
+   "old_class": "MeshPart",
+   "old_mesh_id": "133709975145305",
+   "tris_before": 9449,
+   "tris_after": 6527
+  },
+  {
+   "part": "Lifter",
+   "mesh": "Lifter",
+   "same_mesh_as": null,
+   "size": [
+    0.05473,
+    0.07361,
+    0.35925
+   ],
+   "offset": [
+    -0.0,
+    3e-05,
+    -0.0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.054729,
+    0.073557,
+    0.359254
+   ],
+   "old_mesh_size": [
+    0.05473,
+    0.07355,
+    0.35925
+   ],
+   "old_class": "MeshPart",
+   "old_mesh_id": "124972059733833",
+   "tris_before": 551,
+   "tris_after": 509
+  }
+ ]
+}

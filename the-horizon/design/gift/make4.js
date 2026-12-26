@@ -1,0 +1,32 @@
+const fs=require('fs'),{chromium}=require('playwright');const S='/tmp/claude-0/s/616169558719/scratchpad/gift/';const b=(f,m)=>`data:${m};base64,${fs.readFileSync(f).toString('base64')}`;
+const F=b('/home/user/ggg/the-horizon/design/objectives/PatrickHand-Regular.ttf','font/ttf'),BG=b('/tmp/claude-0/s/616169558719/scratchpad/gender/bg_photo.jpg','image/jpeg'),IC=b(S+'creative.png','image/png'),H=i=>b(S+'h/'+i+'.png','image/png');
+const Y='#E9B949',C='#EDE8DC',D='#1B1A14';
+const css=`@font-face{font-family:PH;src:url(${F})}*{box-sizing:border-box;margin:0;padding:0}body{background:#14161a;font-family:PH;color:${C};width:1040px;padding:20px}
+.cap{font-size:25px;line-height:30px;margin:0 0 8px 2px}.cap b{font-weight:400;color:${Y};margin-right:9px}
+.v{position:relative;width:1000px;height:562px;overflow:hidden;border-radius:12px;margin-bottom:22px}.s{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;transform:scale(.78125);background:#0b0d0c}
+.bg{position:absolute;inset:0;background:url(${BG}) center/cover}.sh{position:absolute;inset:0;background:rgba(6,9,8,.55)}
+.a{position:absolute}.p{position:absolute;background:rgba(16,21,19,.72);border-radius:18px}.t{position:absolute;white-space:nowrap}
+.row{position:absolute;background:rgba(255,255,255,.06);border-radius:12px;width:381px;height:76px;overflow:hidden}
+.row.on:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(237,232,220,.35),rgba(237,232,220,0) 75%)}
+.av{position:absolute;left:14px;top:12px;width:52px;height:52px;border-radius:26px;background:#3a433f center/cover;display:flex;align-items:center;justify-content:center;font-size:27px;color:${D}}
+.dot{position:absolute;left:50px;top:48px;width:20px;height:20px;border-radius:10px;background:${Y};border:3px solid #1a211f}
+.btn{position:absolute;border-radius:12px;display:flex;align-items:center;justify-content:center}`;
+const t=(x,y,s,str,o='')=>`<div class="t" style="left:${x}px;top:${y}px;font-size:${s}px;line-height:${s}px;${o}">${str}</div>`;
+const PEOPLE=[['builderman','builderman',156,1],['Shedletsky','Shedletsky',261,1],['Milo','milo_builds','#E9B949',1],['Nova','novaaa22','#8EC9EA',0],['Roblox','Roblox',1,0],['DragonSlayerXx','xX_DragonSlayer_Xx','#9CCB8E',0],['Jane Doe','Jane Doe',3,0],['Sam','sam_thebuilder','#E07A6E',0]];
+const row=(p,x,y,o={})=>`<div class="row ${o.on?'on':''}" style="left:${x}px;top:${y}px;${o.w?`width:${o.w}px;`:''}${o.dim?'opacity:.45;':''}"><div class="av" style="${typeof p[2]=='number'?`background-image:url(${H(p[2])})`:`background:${p[2]}`}">${typeof p[2]=='number'?'':p[0][0]}</div>${p[3]?'<div class="dot"></div>':''}${t(80,14,24,p[0])}${t(80,43,18,'@'+p[1],'opacity:.6')}${o.r?`<div class="t" style="right:18px;top:29px;font-size:18px;line-height:18px;opacity:.7">${o.r}</div>`:''}</div>`;
+const BK=b(S+'back.png','image/png');
+const PW=720,PH=524,PX=(1280-PW)/2,PT=(720-PH)/2,P=24,IW=PW-P*2,CW=(IW-10)/2;
+const rw=(p,x,y,o={})=>`<div class="row ${o.on?'on':''}" style="left:${x}px;top:${y}px;width:${o.w||CW}px;height:64px;border-radius:10px;${o.dim?'opacity:.42;':''}"><div class="av" style="left:12px;top:10px;width:44px;height:44px;font-size:23px;${typeof p[2]=='number'?`background-image:url(${H(p[2])})`:`background:${p[2]}`}">${typeof p[2]=='number'?'':p[0][0]}</div>${p[3]?'<div class="dot" style="left:42px;top:40px;width:17px;height:17px;border-width:3px"></div>':''}${t(68,11,22,p[0])}${t(68,36,17,'@'+p[1],'opacity:.58')}${o.r?`<div class="t" style="right:14px;top:24px;font-size:17px;line-height:17px;opacity:.75">${o.r}</div>`:''}</div>`;
+const shell=(inner,p,val)=>`<div class="v"><div class="s"><div class="bg"></div><div class="sh" style="background:rgba(6,9,8,.42)"></div>
+<div class="p" style="left:${PX}px;top:${PT}px;width:${PW}px;height:${PH}px;border-radius:16px;background:rgba(16,21,19,.66)">
+<img src="${IC}" class="a" style="left:${P}px;top:20px;width:54px;height:54px">${t(P+68,22,29,'Gift Creative World')}${t(P+68,54,18,'Pick who gets it','opacity:.6')}
+<div class="a" style="left:${P}px;top:90px;width:${IW}px;height:48px;border-radius:10px;background:rgba(0,0,0,.34);border:1px solid rgba(237,232,220,${val?.5:.16})"><svg class="a" style="left:14px;top:12px" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${C}" stroke-width="2.2" stroke-linecap="round" opacity=".7"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L20.500 20.500"/></svg>${t(46,12,22,val||'Search any username',val?'':'opacity:.45')}${val?`<div class="a" style="left:${48+val.length*9.4}px;top:11px;width:2px;height:24px;background:${Y}"></div>`:''}</div>
+${inner}<div class="a" style="left:${P}px;top:448px;width:${IW}px;height:1px;background:rgba(237,232,220,.12)"></div>
+<div class="btn" style="left:${P}px;top:461px;width:132px;height:50px;border-radius:10px;background:rgba(255,255,255,.08);justify-content:flex-start"><img src="${BK}" style="width:24px;height:24px;margin:0 9px 0 18px"><span style="font-size:23px">Back</span></div>
+<div class="btn" style="right:${P}px;top:461px;width:190px;height:50px;border-radius:10px;font-size:25px;background:${Y};color:${D}">Gift R$ 749</div>
+<div class="t" style="right:${P+190+16}px;top:474px;font-size:22px;line-height:24px"><span style="opacity:.55">To</span> ${p[0]}</div></div></div></div>`;
+let g='';PEOPLE.forEach((p,i)=>{g+=rw(p,(i%2)*(CW+10),Math.floor(i/2)*72,{on:i==1,dim:i==3,r:i==3?'Has it already':''})});
+const friends=`${t(P,152,18,'Your friends','opacity:.7')}<div class="t" style="right:${P}px;top:152px;font-size:18px;line-height:18px;opacity:.5">23</div><div class="a" style="left:${P}px;top:178px;width:${IW}px;height:270px;overflow:hidden;-webkit-mask:linear-gradient(0deg,transparent 0,#000 24%);mask:linear-gradient(0deg,transparent 0,#000 24%)">${g}</div>`;
+const typed=`${t(P,152,18,'Player found','opacity:.7')}<div class="a" style="left:${P}px;top:178px;width:${IW}px;height:80px">${rw(['Roblox','Roblox',1,0],0,0,{on:1,w:IW,r:'Not on your friends list'})}</div>`;
+const html=`<!doctype html><meta charset=utf-8><style>${css}</style><div class="cap"><b>1</b>Your friends</div>${shell(friends,PEOPLE[1],'')}<div class="cap"><b>2</b>Or search anyone</div>${shell(typed,['Roblox'],'Roblox')}`;
+(async()=>{const br=await chromium.launch(),p=await br.newPage({viewport:{width:1040,height:600},deviceScaleFactor:2});await p.setContent(html);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(400);await p.screenshot({path:S+'gift_d1.png',fullPage:true});await br.close()})();
