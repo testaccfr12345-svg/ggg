@@ -629,3 +629,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
   - Line world with better land sent (`no_worlds_final.jpg`, icon `WorldIcon.png` 512 white alpha only, made by `earth.js` + `final.js`: hand placed coast points, view -64,10,-6; North + South America, Africa's edge). NOT uploaded, waiting for his approval, then upload + lobby script edit.
   - FEEDBACK: "should be big and 3 lands" = icon bigger, 3 big simple lands on the globe (North America, South America, Africa).
   - Sent: `WorldIcon.png` new version (`earth.js`, view -48,5,-4): 3 big lands, icon box 224 px on his 2000 px screenshot (was 168) = about 141 lobby units, block top 398 px. NOT uploaded, waiting for approval.
+  - FEEDBACK: "do a normal looking earth shape" = the standard earth icon everyone knows, not my own hand drawn lands. Using free icon sets as the base.
