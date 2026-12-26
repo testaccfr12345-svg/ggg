@@ -849,3 +849,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-26 Discord: he asked if every message in #general can be removed. Checked (read only): about 188 messages, all from Nov 8, 3 people, no files. Can't be undone, waiting for his yes.
 - 2026-12-26 Discord: he said yes, delete every message in #general (only the messages, channel stays).
 - 2026-12-26 Discord: old #general deleted, fresh #general made (id 1586312104489652307).
+- 2026-12-26 Lobby: redesign the empty My worlds part (no globe look), pictures first.
+- 2026-12-26 Lobby: 4 "No worlds yet" designs sent (A-D), waiting for his pick.
