@@ -58,11 +58,13 @@ local ICONS = {
 	player = "rbxassetid://84450398134221",
 	robux = "rbxassetid://98526440420710",
 	trophy = "rbxassetid://87899217921444",
+	earth = "rbxassetid://78390904676008",
+	earthKey = "rbxassetid://76682409926393",
 	crown = "rbxassetid://120466349341485",
 	dna = "rbxassetid://133124219242510",
 	shop = "rbxassetid://81603692822674",
 	grid = "rbxassetid://80532138654924",
-	cup = "rbxassetid://88822470024355",
+	cup = "rbxassetid://127735353002156",
 }
 local ICON_FALLBACK = { chevron = ">", back = "<", plus = "+" }
 local Players = game:GetService("Players")
@@ -513,6 +515,13 @@ local function tabGroup(parentGroup, parentFrame, pos, size, name)
 	return g, g.root
 end
 local floatBox, primaryButton, paintPrimary, emptyState = K.floatBox, K.primaryButton, K.paintPrimary, K.emptyState
+function K.hero(parent, h, y, name, title, sub)
+	local f = frame(parent, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, y), Size = UDim2.fromOffset(480, h) })
+	icon(f, name, 143, C.text, { AnchorPoint = V2(0.5, 0), Position = UDim2.fromScale(0.5, 0) })
+	text(f, title, 54, { Position = UDim2.fromOffset(0, 152), Size = UDim2.new(1, 0, 0, 54), TextXAlignment = MID })
+	text(f, sub, 29, { Position = UDim2.fromOffset(-40, 206), Size = UDim2.new(1, 80, 0, 29), TextXAlignment = MID, TextTransparency = 0.28 })
+	return f
+end
 local Backend = K.Backend
 local function header(parent, title)
 	local t = letterSpace(text(parent, title, 41, { Size = UDim2.new(1, 0, 0, 40) }), 0)
@@ -579,9 +588,7 @@ do
 	ui.del, ui.delStroke = del, delStroke
 	K.setBuilding(gWorlds)
 	ui.noWorlds = frame(fWorlds, { Position = UDim2.fromOffset(0, 40), Size = UDim2.new(1, 0, 0, 492), Visible = false })
-	local es = emptyState(ui.noWorlds, "worlds", "No worlds yet", "Make your first survival world to start playing.")
-	frame(es, { Size = UDim2.fromOffset(1, 8), LayoutOrder = 5 })
-	ui.createFirst = primaryButton(es, { size = UDim2.fromOffset(224, 56), order = 6 }, "Create new world", 32)
+	ui.createFirst = primaryButton(K.hero(ui.noWorlds, 319, -4, "earth", "No worlds yet", "Make your first survival world to start playing."), { anchor = V2(0.5, 0), pos = UDim2.new(0.5, 0, 0, 258), size = UDim2.fromOffset(251, 61) }, "Create new world", 36)
 	letterSpace(ui.createFirst.label, 0)
 end
 local gNew, fNew = tabGroup(subLateG, content, nil, nil, "NewWorld")
@@ -657,15 +664,11 @@ do
 	frame(es, { Size = UDim2.fromOffset(1, 8), LayoutOrder = 5 })
 	ui.toCode = primaryButton(es, { size = UDim2.fromOffset(174, 52), order = 6 }, "Join with a code", 30)
 	gCode, ui.fCode = tabGroup(gFriends, fFriends, UDim2.fromOffset(0, 54), UDim2.new(1, 0, 0, 478), "JoinWithCode")
-	local col = frame(ui.fCode, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(480, 258) })
-	local c = circle(col, 72, C.white, 0.94, { Position = UDim2.fromOffset(204, 0) })
-	icon(c, "key", 35, C.accent, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
-	text(col, "Join a private world", 43, { Position = UDim2.fromOffset(0, 82), Size = UDim2.new(1, 0, 0, 43), TextXAlignment = MID })
-	text(col, "Type the world code a friend shared with you.", 24, { Position = UDim2.fromOffset(0, 127), Size = UDim2.new(1, 0, 0, 25), TextXAlignment = MID, TextTransparency = 0.3 })
-	text(col, "World code", 26, { Position = UDim2.fromOffset(0, 170), Size = UDim2.new(1, 0, 0, 26) })
-	local r = frame(col, { Position = UDim2.fromOffset(0, 202), Size = UDim2.new(1, 0, 0, 56) })
-	ui.codeBox = floatBox(input(r, { size = UDim2.new(1, -150, 1, 0), placeholder = "Enter world code", textSize = 32 }))
-	ui.codeJoin = primaryButton(r, { anchor = V2(1, 0), pos = UDim2.fromScale(1, 0), size = UDim2.fromOffset(140, 56) }, "Join", 32)
+	local col = K.hero(ui.fCode, 346, -7, "earthKey", "Join a private world", "Type the world code a friend shared with you.")
+	text(col, "World code", 29, { Position = UDim2.fromOffset(0, 250), Size = UDim2.new(1, 0, 0, 29) })
+	local r = frame(col, { Position = UDim2.fromOffset(0, 285), Size = UDim2.new(1, 0, 0, 61) })
+	ui.codeBox = floatBox(input(r, { size = UDim2.new(1, -160, 1, 0), placeholder = "Enter world code", textSize = 36 }))
+	ui.codeJoin = primaryButton(r, { anchor = V2(1, 0), pos = UDim2.fromScale(1, 0), size = UDim2.fromOffset(150, 61) }, "Join", 36)
 	ui.codeTint = frame(ui.codeBox.field, { Name = "Tint", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.danger })
 	round(ui.codeTint, 12)
 end
