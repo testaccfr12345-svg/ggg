@@ -859,3 +859,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-26 Lobby: 3 new detailed world icons sent, waiting for his pick.
 - 2026-12-26 Lobby world icon: line style stays, only the land shapes must be better.
 - 2026-12-26 Lobby: line world icon with better land shapes sent, waiting for approval.
+- 2026-12-26 Lobby world icon: must be big with 3 big lands.
