@@ -630,3 +630,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
   - FEEDBACK: "should be big and 3 lands" = icon bigger, 3 big simple lands on the globe (North America, South America, Africa).
   - Sent: `WorldIcon.png` new version (`earth.js`, view -48,5,-4): 3 big lands, icon box 224 px on his 2000 px screenshot (was 168) = about 141 lobby units, block top 398 px. NOT uploaded, waiting for approval.
   - FEEDBACK: "do a normal looking earth shape" = the standard earth icon everyone knows, not my own hand drawn lands. Using free icon sets as the base.
+  - 4 normal earth icons sent (`no_worlds_earths.jpg`, `Earth_1..4.png` 512 white alpha only, `earth.js` + `earth_icons.json`): 1 lucide earth (ISC, 3 lands, my pick), 2 phosphor west (MIT), 3 fluent earth (MIT), 4 mynaui earth (MIT). Icon box 224 px on his 2000 px screenshot. Not uploaded, waiting for his pick.
