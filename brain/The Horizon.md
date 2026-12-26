@@ -635,3 +635,6 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
   - 3 round earths sent (`no_worlds_earths.jpg`, `Earth_1..3.png` 512 white alpha only, made by `ball.py` + `w.py`, screen by `show.js`, view -43,9,6): 1 shaded ball without ring (my pick), 2 shaded ball with ring, 3 flat solid land with ring. Icon box 224 px on his 2000 px screenshot. Not uploaded, waiting for his pick.
   - APPROVED: 3 = flat solid land with ring (`Earth_3.png`), big icon size. Uploading.
   - NEW JOB: Join friends page, the "join with key" part, needs the same kind of new icon/look too (same layout, picture first).
+  - World icon UPLOADED: rbxassetid://78390904676008 (user must make it public; sharpness check in Rustudio still to do).
+  - Join with code: 3 key icons sent (`design/join_key/join_key.jpg`, `Key_1..3.png`, `key.js`): 1 key with the world as its head (my pick), 2 key in a ring, 3 big plain key. Same layout, no grey circle, cream, icon box 224 px, same text sizes as the No worlds page (title 62/66, line 33/40, label 34, row 750x96, Join 234, block top 382 px on his 2000 px screen; 1 lobby unit = 1.5625 px). Not uploaded, waiting for his pick.
+  - Same old grey circle also on Friends playing > "No friends playing" (emptyState "friends") and Supporters board (trophy): asked if he wants the friends one too.

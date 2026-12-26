@@ -866,3 +866,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-26 Lobby world icon: line earths rejected (look drawn inside the ball), making a round one with solid land.
 - 2026-12-26 Lobby: 3 round earths with solid land sent, waiting for his pick.
 - 2026-12-26 Lobby: world icon 3 (solid land + ring) approved. Next: same treatment for Join friends > join with key.
+- 2026-12-26 Lobby: world icon uploaded (78390904676008); 3 key icons for Join with code sent, waiting for his pick.
