@@ -626,3 +626,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
   - REJECTED: the outline-continents world icon ("thats ass dude make it better"; blobby outlines). Next: detailed solid / shaded worlds.
   - 3 new world icons sent (`no_worlds_worlds.jpg`; `World_1..3.png` 512 white alpha only, made by `world.py`): 1 shaded planet Africa/Europe side, 2 shaded planet America side, 3 solid continents + ring + thin grid lines. My pick: 1. Not uploaded, waiting for his pick.
   - DECISION: the LINE style world (ring + outlined land) is better than the solid/shaded planets; he only wants BETTER LAND SHAPES in it. Solid/shaded World_1..3 dropped.
+  - Line world with better land sent (`no_worlds_final.jpg`, icon `WorldIcon.png` 512 white alpha only, made by `earth.js` + `final.js`: hand placed coast points, view -64,10,-6; North + South America, Africa's edge). NOT uploaded, waiting for his approval, then upload + lobby script edit.
