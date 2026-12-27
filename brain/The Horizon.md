@@ -706,6 +706,8 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
   - All sound effects come from ElevenLabs and are checked with a sound recognition model, alone and again inside the mix. Bad takes are redone (first bear sounded like a cow).
   - Engine facts: our render must be forced to graphics level 21 (it had dropped to 1 by itself). One level-21 render uses ~6 GB: never two at once. 1080x1920 at 60 fps = about 1.5-2 s per frame. Slow motion = render real extra frames (180 per second), never blend frames (ghost edges).
   - Locked by the friend's account (403, stays that way): stone and iron HOUSE walls, SailRaft. The high stone fortress wall + gate, wood house, spikes, torches, chests work.
+  - Hut door scene: inside is too dark for a phone, so two real ground torches light it; the walk to the door is slowed to 4.2 studs/s. Ending preview (day 100, chicken, end card) sent 2026-12-27, no reaction yet.
+  - Sound mix lessons: layering two zombie takes sounded like a car; fast volume dips under the voice blur effects, use slow dips (0.25 s).
   - Left for the final: full quality render, "+1 Planks" text at the tree, more own sounds (bear, sail, gull), last checks. RULE: show progress videos early during long work.
   - TikTok text safe area (1080x1920, official in-feed template): x 120-960 for y 240-840, x 120-780 for y 840-1260. Nothing important above 240 or below 1260. Ads: 21-34 s, hook in 2-3 s, no jump scare in the first 6 s, target 18+, say and write a call to action, short caption.
   - The game has its own wake-up scene (SpawnScene, first person, 25 s): used as the real opening shot.

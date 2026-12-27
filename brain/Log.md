@@ -908,3 +908,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-27 Go for the Horizon video build (lion chase clip first). Chat is on Auto mode.
 - 2026-12-27 The Horizon video: no game HUD in the clips (last time the poisoned icon overlapped), only clean text.
 - 2026-12-27 The Horizon video: scenes, voice and ElevenLabs sounds ready, final 60 fps renders running, edit built (~21 s).
+- 2026-12-27 The Horizon video: ending preview sent; last four scenes rendering.
