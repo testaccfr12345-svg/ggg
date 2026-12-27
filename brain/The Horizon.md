@@ -708,6 +708,6 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
   - Locked by the friend's account (403, stays that way): stone and iron HOUSE walls, SailRaft. The high stone fortress wall + gate, wood house, spikes, torches, chests work.
   - Hut door scene: inside is too dark for a phone, so two real ground torches light it; the walk to the door is slowed to 4.2 studs/s. Ending preview (day 100, chicken, end card) sent 2026-12-27, no reaction yet.
   - Sound mix lessons: layering two zombie takes sounded like a car; fast volume dips under the voice blur effects, use slow dips (0.25 s).
-  - Left for the final: full quality render, "+1 Planks" text at the tree, more own sounds (bear, sail, gull), last checks. RULE: show progress videos early during long work.
+  - FULL VIDEO v1 SENT 2026-12-27 (20.75 s, 1080x1920, 60 fps, -14 LUFS, no HUD, no music). Order: lion hook, day 1 zombies, day 2 bear at the door, day 7 pirates, day 12 lion and friend, day 100 chicken, end card with the spear icon. Waiting for his reaction. Every spoken word was recognised in a check of the final mix.
   - TikTok text safe area (1080x1920, official in-feed template): x 120-960 for y 240-840, x 120-780 for y 840-1260. Nothing important above 240 or below 1260. Ads: 21-34 s, hook in 2-3 s, no jump scare in the first 6 s, target 18+, say and write a call to action, short caption.
   - The game has its own wake-up scene (SpawnScene, first person, 25 s): used as the real opening shot.
