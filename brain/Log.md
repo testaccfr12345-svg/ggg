@@ -926,3 +926,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-27 The Horizon video: first caveman idea rejected, new one with the friend sent.
 - 2026-12-27 The Horizon video: caveman part taken, day 100 ending stays, whole idea sent as text.
 - 2026-12-27 The Horizon video: longer is fine, structure = day 1, 5, 20, 40, 100.
+- 2026-12-27 The Horizon video: caveman roof idea rejected, caveman army idea sent.
