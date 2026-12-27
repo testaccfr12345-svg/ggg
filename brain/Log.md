@@ -879,3 +879,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-27 Video to post: reference TikTok measured, voice text + clip list sent, waiting for clips.
 - 2026-12-27 Video: AI voice yes, no haram music, famous free sound effects (not cut from the reference), small Rustudio scenes that he screen-records.
 - 2026-12-27 Video draft (voice, text, sounds) sent; next: tiny scenes in Rustudio, need his link.
+- 2026-12-27 Video: he wants it funnier + the exact emojis/title of the reference. v2 sent; clips = record in the real game, 12 short ones.
