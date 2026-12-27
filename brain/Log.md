@@ -886,3 +886,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-27 The Horizon video: he can't send the rbxl. Claude copies the look of the real island from his pictures.
 - 2026-12-27 The Horizon video: he got the rbxl file, so the real map is used after all.
 - 2026-12-27 The Horizon video: real game file is here (private repo). Claude makes the whole video itself with the exact game graphics and UIs, made for TikTok ads. New rule: study first, then build.
+- 2026-12-27 The Horizon video: user allowed ROBLOX_KEY_PLACE for downloading the video's models and pictures (download only, private repo).
