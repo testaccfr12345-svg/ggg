@@ -1,0 +1,11 @@
+_o = ellipse2d(0.05, 0.036, segs=12)
+handle = sweep(_o, bezier([(0.1,0,0),(-0.1,0,0.4),(0.06,0,0.9),(0,0,1.4)], 20)) | mat("wood", color=(0.36,0.2,0.1), roughness=0.8)
+grip = sweep(ellipse2d(0.06, 0.046, segs=12), bezier([(0.1,0,0),(0.04,0,0.12),(0.0124,0,0.249),(0.0015,0,0.3843)], 12)) | flat() | mat("leather", color=(0.13,0.08,0.06), roughness=0.95)
+pommel = sphere(0.075, segs=12, rings=8) | scale(1,0.8,0.7) | move(0.1,0,0) | mat("iron", color=(0.25,0.26,0.29), metallic=0.6, roughness=0.5)
+_p = [(-0.16,1.12),(-0.08,1.09),(0.12,1.09),(0.24,1.03),(0.33,0.9),(0.41,0.806),(0.51,0.913),(0.57,1.029),(0.596,1.139),(0.596,1.261),(0.57,1.371),(0.51,1.487),(0.42,1.58),(0.28,1.4),(0.12,1.31),(-0.08,1.31),(-0.16,1.28)]
+_h = extrude2d(_p, -0.09, 0.09, plane="xz") | cut(box(1.2,0.2,1.6) | rot(0,0,-9.4) | move(0.376,0.146,1.2)) | cut(box(1.2,0.2,1.6) | rot(0,0,9.4) | move(0.376,-0.146,1.2))
+_c = cyl(0.43, 1, segs=48) | rot(90,0,0) | move(0.1,0,1.2)
+head = _h | intersect(_c) | flat() | mat("iron", color=(0.25,0.26,0.29), metallic=0.6, roughness=0.5)
+edge = _h | cut(_c) | flat() | mat("steel", color=(0.8,0.83,0.87), metallic=0.8, roughness=0.2)
+collar = box(0.15,0.2,0.028) | bevel(vertical, 0.03) | move(0.005,0,1.08) | mat("brass", color=(0.78,0.56,0.22), metallic=0.8, roughness=0.3)
+collar2 = box(0.15,0.2,0.028) | bevel(vertical, 0.03) | move(0.0,0,1.32) | mat("brass", color=(0.78,0.56,0.22), metallic=0.8, roughness=0.3)
