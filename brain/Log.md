@@ -904,3 +904,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-27 The Horizon video: 26 s too long. Data: big Roblox TikToks have a median of 23 s, advice 19 s, and the Day 1 vs Day 100 opening is weak, new opening offered. Waiting for go.
 - 2026-12-27 The Horizon video: story changed to 'everything wants to kill you, friend dies to a chicken', must show the bear and the real lion run. Lion clip first.
 - 2026-12-27 The Horizon video: lion chases the friend, filmed from the side (the run looks cleanest that way).
+- 2026-12-27 User wants no more permission prompts: Auto mode in the box next to the text field. Then the video work starts, animation is the most important.
