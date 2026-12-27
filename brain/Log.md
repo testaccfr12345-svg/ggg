@@ -913,3 +913,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-27 The Horizon video: user rejects the beginning (until the pirates), wants new ideas; 8 sent, waiting for his pick.
 - 2026-12-27 The Horizon video: user wants a new opening line too ("games to play" style); 6 openers sent.
 - 2026-12-27 The Horizon video: openers not picked ("nah more idk"), 7 new formats sent.
+- 2026-12-27 The Horizon video: opener "Roblox games to play when you are bored" picked, 6 versions sent, waiting for a number.
