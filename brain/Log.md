@@ -898,3 +898,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-27 The Horizon video: version with Liam's voice sent.
 - 2026-12-27 The Horizon video: he wants a better story first (4 options sent), the real spear icon, all sound effects from ElevenLabs, best animation, must look like real recorded clips and not AI.
 - 2026-12-27 The Horizon video: story 4 (Day 1 vs Day 100) picked, build started.
+- 2026-12-27 The Horizon video: build stopped, he wants the Day 1 vs Day 100 plan explained first. Plan sent, waiting for go.
