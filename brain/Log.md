@@ -930,3 +930,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-27 The Horizon video: caveman army rejected, 3 new caveman ideas sent.
 - 2026-12-27 The Horizon video: day 20 locked = friend says hello to 4 cavemen + 1 cavewoman, gets slapped to the ground, old Roblox death sound.
 - 2026-12-27 The Horizon video: plan ok, similar oof ok, lion clip redo = female lion, full sprint, better distance.
+- 2026-12-27 The Horizon video: day 40 line was confusing, new one = "He tried to pet a lion."
