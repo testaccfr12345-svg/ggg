@@ -924,3 +924,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-27 The Horizon video: show ideas as text, ONE good one, before building anything.
 - 2026-12-27 The Horizon video: beginning approved as text, without "You make a friend". Cavemen must be in the video too.
 - 2026-12-27 The Horizon video: first caveman idea rejected, new one with the friend sent.
+- 2026-12-27 The Horizon video: caveman part taken, day 100 ending stays, whole idea sent as text.
