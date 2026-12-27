@@ -896,3 +896,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-27 The Horizon video: voices = only the names, he searches them on ElevenLabs himself (stopped my sample clip).
 - 2026-12-27 The Horizon video: voice = Liam (ElevenLabs), picked by him. Plan is Creator, ok for ads.
 - 2026-12-27 The Horizon video: version with Liam's voice sent.
+- 2026-12-27 The Horizon video: he wants a better story first (4 options sent), the real spear icon, all sound effects from ElevenLabs, best animation, must look like real recorded clips and not AI.
