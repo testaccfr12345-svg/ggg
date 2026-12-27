@@ -903,3 +903,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-27 The Horizon video: he was right, zombies come on night 1. Whole game read, facts saved in brain/The Horizon.md, new timeline sent, waiting for go.
 - 2026-12-27 The Horizon video: 26 s too long. Data: big Roblox TikToks have a median of 23 s, advice 19 s, and the Day 1 vs Day 100 opening is weak, new opening offered. Waiting for go.
 - 2026-12-27 The Horizon video: story changed to 'everything wants to kill you, friend dies to a chicken', must show the bear and the real lion run. Lion clip first.
+- 2026-12-27 The Horizon video: lion chases the friend, filmed from the side (the run looks cleanest that way).
