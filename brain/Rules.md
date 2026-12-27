@@ -43,3 +43,4 @@
 - Script + model together (2026-12-25): always send them in ONE zip, not as loose files.
 - 2026-12-26: "new design" for a UI part = KEEP THE SAME LAYOUT, only a better icon / sizes / positions. A new layout only when he asks for one.
 - Videos: NO haram music (no instruments). Only halal sound: voices, nature, sound effects. AI voice is OK for promo videos, never ElevenLabs. (2026-12-27)
+- 2026-12-27: STUDY FIRST, always ("studying always first, think before action"): research how the best ones do it before building anything.
