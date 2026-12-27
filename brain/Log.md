@@ -911,3 +911,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-27 The Horizon video: ending preview sent; last four scenes rendering.
 - 2026-12-27 The Horizon video: full version 1 sent (20.75 s), waiting for feedback.
 - 2026-12-27 The Horizon video: user rejects the beginning (until the pirates), wants new ideas; 8 sent, waiting for his pick.
+- 2026-12-27 The Horizon video: user wants a new opening line too ("games to play" style); 6 openers sent.
