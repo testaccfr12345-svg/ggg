@@ -877,3 +877,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-26 Map model alone (no script) sent.
 - 2026-12-27 He wants a video to post; waiting for his idea.
 - 2026-12-27 Video to post: reference TikTok measured, voice text + clip list sent, waiting for clips.
+- 2026-12-27 Video: AI voice yes, no haram music, famous free sound effects (not cut from the reference), small Rustudio scenes that he screen-records.
