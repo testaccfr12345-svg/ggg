@@ -907,3 +907,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-27 User wants no more permission prompts: Auto mode in the box next to the text field. Then the video work starts, animation is the most important.
 - 2026-12-27 Go for the Horizon video build (lion chase clip first). Chat is on Auto mode.
 - 2026-12-27 The Horizon video: no game HUD in the clips (last time the poisoned icon overlapped), only clean text.
+- 2026-12-27 The Horizon video: scenes, voice and ElevenLabs sounds ready, final 60 fps renders running, edit built (~21 s).
