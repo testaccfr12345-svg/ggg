@@ -890,3 +890,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-27 The Horizon video: the real game runs on Claude's machine now. Friend-owned files are locked (wood wall texture, bow): spear instead of bow, raft wood texture on walls.
 - 2026-12-27 The Horizon: he asked if Claude can update the game (only a question). Answer: yes, but never touch or publish the game without his clear go. Video work goes on.
 - 2026-12-27 The Horizon video: he wants to see progress early and fast. Progress video (24 s) sent, waiting for his OK before the final render.
+- 2026-12-27 The Horizon video: he asked for ElevenLabs sound/voice options for the promo video (so ElevenLabs is no longer a hard no for THIS voice; he listens and picks). Options sent, waiting for his pick. Nothing generated, no credits used.
