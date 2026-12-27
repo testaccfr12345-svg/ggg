@@ -934,3 +934,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-27 The Horizon video: scenes must be explained step by step; day 40 lion steps sent.
 - 2026-12-27 The Horizon video: day 40 locked (head start, she catches and hits him, ragdoll). Friend needs his own voice.
 - 2026-12-27 The Horizon video: friend voice = Little Dude II. Go given, Day 1 first.
+- 2026-12-27 The Horizon video: capybara must be bigger than in the first test.

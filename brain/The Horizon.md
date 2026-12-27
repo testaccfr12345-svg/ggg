@@ -734,6 +734,7 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
   - 2026-12-27 DAY 40 LOCKED (steps 1-6 as sent) with his change: the lioness is NOT right behind him at first; he gets away a little, then she goes full speed, catches him, hits him, he ragdolls a little away, then DAY 100. Whole story is now approved.
   - 2026-12-27 The FRIEND needs his own voice ("we need a sound for him now"; he says Hello, Uhh, Good kitty, Uh oh, scream). Build waits until the voice is picked; names of ElevenLabs voices sent.
   - 2026-12-27 FRIEND VOICE PICKED: ElevenLabs "Little Dude II - Cartoon Character" (fBD19tfE58bkETeiwUoC). Narrator stays Liam. User said go ("do good and hurry"): Day 1 is built first, he checks that clip before the rest.
+  - 2026-12-27 Day 1 test: the capybara must be BIGGER (user: "the player is bigger than the capybara"). Now about as big as the friend. Scene is on the beach (grass hid him).
   - Real things in the game file usable for scenes: shark, orca, crocodile, tiger, elephant, hippo, boar, buffalo, eagle, wolf, chimpanzee, bear trap, paddle raft, grapple crossbow, fishing, spikes.
   - TikTok text safe area (1080x1920, official in-feed template): x 120-960 for y 240-840, x 120-780 for y 840-1260. Nothing important above 240 or below 1260. Ads: 21-34 s, hook in 2-3 s, no jump scare in the first 6 s, target 18+, say and write a call to action, short caption.
   - The game has its own wake-up scene (SpawnScene, first person, 25 s): used as the real opening shot.
