@@ -893,3 +893,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-27 The Horizon video: he asked for ElevenLabs sound/voice options for the promo video (so ElevenLabs is no longer a hard no for THIS voice; he listens and picks). Options sent, waiting for his pick. Nothing generated, no credits used.
 - 2026-12-27 The Horizon video: first 5 ElevenLabs voices rejected, 7 different ones sent, waiting for his pick.
 - 2026-12-27 The Horizon video: he wants the most famous ElevenLabs voices. List of 6 sent (Adam first), waiting for his pick.
+- 2026-12-27 The Horizon video: voices = only the names, he searches them on ElevenLabs himself (stopped my sample clip).
