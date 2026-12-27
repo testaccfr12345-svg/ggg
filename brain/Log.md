@@ -883,3 +883,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-27 Clips: small Rustudio video place with NPC friends (whole rbxl crashes his phone). Place built, waiting for his Connect link.
 - 2026-12-27 The Horizon video: he wants everything real. All models are, the island is not (no file here has the real islands). Asked him for the newest game file.
 - 2026-12-27 The Horizon video: real map it is, he sends the newest game rbxl.
+- 2026-12-27 The Horizon video: he can't send the rbxl. Claude copies the look of the real island from his pictures.
