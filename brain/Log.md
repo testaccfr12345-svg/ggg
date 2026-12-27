@@ -937,3 +937,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-27 The Horizon video: capybara must be bigger than in the first test.
 - 2026-12-28 The Horizon video: scream = bird screaming meme, punch = classic punch sound effect (user picked).
 - 2026-12-28 The Horizon video Day 1: turn after 0.3 s, stare 0.6 s, black; bone crack meme sound; fix sunk capybara and leaning friend.
+- 2026-12-28 The Horizon video Day 1: punch, 1 s wait, crack + turn, 1 s, black; more space between them.
