@@ -895,3 +895,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-27 The Horizon video: he wants the most famous ElevenLabs voices. List of 6 sent (Adam first), waiting for his pick.
 - 2026-12-27 The Horizon video: voices = only the names, he searches them on ElevenLabs himself (stopped my sample clip).
 - 2026-12-27 The Horizon video: voice = Liam (ElevenLabs), picked by him. Plan is Creator, ok for ads.
+- 2026-12-27 The Horizon video: version with Liam's voice sent.
