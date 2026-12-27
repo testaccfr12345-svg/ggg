@@ -919,3 +919,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-27 The Horizon video: build stopped by the user, whole new plan sent, waiting for his yes.
 - 2026-12-27 The Horizon video: new beginning = friend punches a hippo (180 turn, crack, black, chase, scream). Only this scene for now.
 - 2026-12-27 The Horizon video: hippo dropped, animal choice open.
+- 2026-12-27 The Horizon video: beginning format = "in this Roblox game you do this and that", then the funny part. 4 openings sent.
