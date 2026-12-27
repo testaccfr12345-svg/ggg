@@ -875,3 +875,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-26 Friend gets only the parts for the new lobby pages, not the whole lobby script.
 - 2026-12-26 My worlds tab gets the new world icon too; picture with 2 versions sent.
 - 2026-12-26 Map model alone (no script) sent.
+- 2026-12-27 He wants a video to post; waiting for his idea.
