@@ -901,3 +901,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-27 The Horizon video: build stopped, he wants the Day 1 vs Day 100 plan explained first. Plan sent, waiting for go.
 - 2026-12-27 The Horizon video: he asked about the jump from day 1 to 100, new plan with days 1, 3, 10, 30, 60, 100 sent, waiting for go.
 - 2026-12-27 The Horizon video: he was right, zombies come on night 1. Whole game read, facts saved in brain/The Horizon.md, new timeline sent, waiting for go.
+- 2026-12-27 The Horizon video: 26 s too long. Data: big Roblox TikToks have a median of 23 s, advice 19 s, and the Day 1 vs Day 100 opening is weak, new opening offered. Waiting for go.
