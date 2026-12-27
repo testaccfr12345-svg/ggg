@@ -922,3 +922,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-27 The Horizon video: beginning format = "in this Roblox game you do this and that", then the funny part. 4 openings sent.
 - 2026-12-27 The Horizon video: beginning = you spawn, get an axe, then step after step (fast clips), then the funny part.
 - 2026-12-27 The Horizon video: show ideas as text, ONE good one, before building anything.
+- 2026-12-27 The Horizon video: beginning approved as text, without "You make a friend". Cavemen must be in the video too.
