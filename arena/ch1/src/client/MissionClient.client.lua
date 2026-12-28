@@ -30,7 +30,8 @@ local now = { phase = "menu", n = 0 }
 local burst = 0 -- the messages on his phone that are being told right now
 local shown -- the objective that is on
 local scenes = 0 -- a scene is running
-local seat, quiet, peace -- functions that end the ride, the peace · what the last word about the peace was
+local seat, quiet -- functions that end the ride, the peace
+local waking -- he still lies in the dark: words that need his body wait here until he has it back
 local threads, kept = {}, {} -- sender -> what he has written so far. kept: as it was at the checkpoint, nothing stands there twice after a fall
 local reading, paused = false, false -- a paper or phone is up, a menu lies over the game
 
@@ -257,7 +258,6 @@ function SHOW.ride(a, o)
 	end
 end
 function SHOW.peace(a, o) -- no gun, no fist, no running: among friends
-	peace = a[2] ~= "off" and a[2] ~= false and { a, o } or nil
 	if quiet then
 		quiet:free()
 		quiet = nil
@@ -369,8 +369,13 @@ end
 
 -- ===== somebody speaks =====
 local HEAR = {}
+local BODY = { ride = true, peace = true, scope = true, glass = true, place = true } -- the new start gives him his hands and eyes back: what was said before that would be thrown away
 HEAR["do"] = function(a, o)
 	local word = a[1]
+	if waking and BODY[word] then
+		table.insert(waking, { a, o })
+		return
+	end
 	local fn = SHOW[word]
 	local mine = session
 	if not fn then
@@ -436,7 +441,7 @@ local function clean() -- everything that belonged to the try before
 		seat()
 		seat = nil
 	end
-	quiet, peace, shock = nil, nil, 0
+	quiet, shock = nil, 0
 	Voice.stop()
 	call("Stage", "stop")
 	call("Film", "stop")
@@ -494,6 +499,7 @@ local function watch()
 end
 function PHASE.play(info)
 	local mine = session
+	waking = (down or info.again) and {} or nil
 	if info.again then -- after a fall, or from the save
 		safely("clean", clean)
 		threads = copied(kept)
@@ -521,8 +527,10 @@ function PHASE.play(info)
 		return
 	end
 	SHOW.place(nil, { look = info.look })
-	if peace then -- its word came while he still lay there, the new start has thrown it away
-		SHOW.peace(peace[1], peace[2])
+	local list = waking or {}
+	waking = nil
+	for _, e in ipairs(list) do
+		task.spawn(HEAR["do"], e[1], e[2])
 	end
 	if info.moved or info.again then
 		Loader.away()

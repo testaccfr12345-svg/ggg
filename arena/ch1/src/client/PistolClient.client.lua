@@ -222,6 +222,9 @@ local function dropMag(at, dir)
 end
 
 local function onEvent(name)
+	if not S.both and (name == "Regrip" or name == "usp_grip") then
+		return -- the left hand went back to its bag
+	end
 	if HEARD[name] then
 		Sounds.play(name, name == "usp_slide_back" and 0.56 or 1) -- softer than in the first draw
 		return
@@ -378,9 +381,12 @@ local function level() -- take the rest of the shake off the view, the aim stays
 end
 -- a pistol that was just picked up: the left hand takes the slide from above, pulls it back and lets it fly
 local SLIDE_AT, TRAVEL = V3(-0.20, 0.30, 0.29), V.SlideTravel * SC
+local function way(from) -- the left hand: from there to the slide and to the grip
+	return Motion.path({ from, { 0.20, SLIDE_AT + V3(-0.17, -0.10, 0.02) }, { 0.32, SLIDE_AT, "hit" }, { 0.40, SLIDE_AT + V3(0, -0.004, -0.004), "rest" }, { 0.49, SLIDE_AT + V3(0, 0.004, TRAVEL), "hit" }, { 0.54, SLIDE_AT + V3(-0.02, 0.02, TRAVEL + 0.05) }, { 0.70, SLIDE_AT + V3(-0.19, -0.17, 0.06) }, { 0.86, L_HAND, "hit" } })
+end
 local FIRST = {
 	to = 1.08,
-	hand = Motion.path({ { 0, L_HAND + V3(-0.10, -0.30, 0.10) }, { 0.20, SLIDE_AT + V3(-0.17, -0.10, 0.02) }, { 0.32, SLIDE_AT, "hit" }, { 0.40, SLIDE_AT + V3(0, -0.004, -0.004), "rest" }, { 0.49, SLIDE_AT + V3(0, 0.004, TRAVEL), "hit" }, { 0.54, SLIDE_AT + V3(-0.02, 0.02, TRAVEL + 0.05) }, { 0.70, SLIDE_AT + V3(-0.19, -0.17, 0.06) }, { 0.86, L_HAND, "hit" } }),
+	hand = way({ 0, L_HAND + V3(-0.10, -0.30, 0.10) }),
 	part = Motion.path({ { 0, 0 }, { 0.40, 0, "rest" }, { 0.49, 1, "hit" }, { 0.525, 1, "rest" }, { 0.565, 0, "hit" } }),
 	pos = Motion.path({ { 0, ZERO }, { 0.30, V3(-0.050, 0.030, 0.050) }, { 0.40, V3(-0.055, 0.035, 0.045) }, { 0.49, V3(-0.050, 0.022, 0.085) }, { 0.60, V3(-0.045, 0.030, 0) }, { 0.86, V3(-0.002, -0.010, 0.004) }, { 1.08, ZERO } }),
 	rot = Motion.path({ { 0, ZERO }, { 0.30, V3(7, 9, 24) }, { 0.40, V3(8, 10, 28) }, { 0.49, V3(4, 9, 31) }, { 0.60, V3(8, 8, 23) }, { 0.86, V3(-1.4, 0, -2.2) }, { 1.08, ZERO } }),
@@ -405,6 +411,8 @@ local FIRST = {
 	},
 }
 table.sort(FIRST.events, function(a, b) return a[1] < b[1] end)
+local GIVEN = table.clone(FIRST) -- the same, both hands are at the gun already
+GIVEN.hand = way({ 0, L_HAND, "rest" })
 local function restPose() -- everything back in place while nobody can see it
 	level()
 	clip:stop()
@@ -417,16 +425,28 @@ local function restPose() -- everything back in place while nobody can see it
 	draw:hide()
 	grip:set(0)
 end
-local function comeUp() -- from below, dressed as the tool that is held now
+local function reach() -- the left hand comes to the gun, unless it carries something
+	S.both = not Kit.oneHand()
+	if S.both then
+		grip:to(1, M.Join, M.JoinWait) -- counts from the moment the gun starts to rise
+	end
+end
+local function comeUp(given) -- from below, dressed as the tool that is held now. given = out of a struggle: it lies in both hands already
 	restPose()
-	S.gripped = false
+	S.gripped = given == true
 	dress()
-	draw:up(S.drawAt)
-	S.rising = true
-	grip:to(1, M.Join, M.JoinWait) -- counts from the moment the gun starts to rise
+	if given then
+		draw:there()
+		grip:set(1)
+		S.both, S.rising = true, false
+	else
+		draw:up(S.drawAt)
+		S.rising = true
+		reach()
+	end
 	local name = S.tool and S.tool.Name or ""
-	if not S.known[name] and S.ammo > 0 then
-		clip:play(FIRST, S.drawAt + 0.14)
+	if S.both and not S.known[name] and S.ammo > 0 then
+		clip:play(given and GIVEN or FIRST, given and clock() + 0.3 or S.drawAt + 0.14)
 		S.gripped = true -- the clip has its own touch
 	end
 	S.known[name] = true
@@ -444,6 +464,7 @@ local function equip(on, tool)
 	if on then
 		local lead = player:GetAttribute("Holding") and 0 or FIST_LEAD
 		player:SetAttribute("Holding", true)
+		local given = player:GetAttribute("Handover") == true
 		local down = S.holsterAt and now - S.holsterAt < HOLSTER_T
 		if down and tool == S.lastTool and not S.anim then
 			-- same gun again while it is still going down: turn around from here
@@ -451,12 +472,12 @@ local function equip(on, tool)
 			handover:cut()
 			draw:up(now)
 			S.rising = true
-			grip:to(1, M.Join, M.JoinWait)
+			reach()
 		elseif down then
 			S.drawAt, S.next = S.holsterAt + HOLSTER_T, true -- the other version of it, or a reload was cut: this one goes down first
 		else
-			S.drawAt, S.holsterAt = math.max(now + lead, player:GetAttribute("GunHolsterUntil") or 0), nil
-			comeUp()
+			S.drawAt, S.holsterAt = given and now - DRAW_T or math.max(now + lead, player:GetAttribute("GunHolsterUntil") or 0), nil
+			comeUp(given)
 		end
 		S.lastTool = tool
 		refreshAmmo()
@@ -594,6 +615,11 @@ Kit.step("PistolView", function(dt)
 	if c then
 		gp, gr, lean = c.pos:at(ct), c.rot:at(ct), c.head:at(ct)
 		slide = c.part and c.part:at(ct) or slide
+	end
+	local both = c ~= nil or a ~= nil and t < timeOf(a, "SlideHome") + 0.02 or not Kit.oneHand()
+	if both ~= S.both and not S.holsterAt then
+		S.both, S.gripped = both, a ~= nil
+		grip:to(both and 1 or 0, 0.3)
 	end
 	local rush = now < (S.rush or 0) and 1.8 or 1
 	Motion.spring(gunP, gp, M.GunHz * rush, 0.80, dt)

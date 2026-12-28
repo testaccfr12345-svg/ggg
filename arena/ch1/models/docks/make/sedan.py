@@ -26,7 +26,9 @@ def shape():
     with bpy.data.libraries.load(OLD) as (a, b): b.objects = [n for n in a.objects if n in GOAL]
     O = {o.name: o for o in b.objects}
     for n, o in O.items():
-        bpy.context.scene.collection.objects.link(o); names = [m.name.split('.')[0] if m else 'glass' for m in o.data.materials] or ['glass']; slim(o, GOAL[n]); me = o.data; k = np.empty(len(me.polygons), np.int32); me.polygons.foreach_get('material_index', k); me.attributes.new('surf', 'INT', 'FACE').data.foreach_set('value', np.array([matno(names[min(i, len(names) - 1)]) for i in k], np.int32)); me.attributes.new('chart', 'INT', 'FACE').data.foreach_set('value', np.ones(len(me.polygons), np.int32))
+        bpy.context.scene.collection.objects.link(o)
+        if n == 'WinQ': bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if abs(f.normal.x) < .55], context='FACES'); bm.to_mesh(o.data); bm.free()   # splinters of the back window
+        names = [m.name.split('.')[0] if m else 'glass' for m in o.data.materials] or ['glass']; slim(o, GOAL[n]); me = o.data; k = np.empty(len(me.polygons), np.int32); me.polygons.foreach_get('material_index', k); me.attributes.new('surf', 'INT', 'FACE').data.foreach_set('value', np.array([matno(names[min(i, len(names) - 1)]) for i in k], np.int32)); me.attributes.new('chart', 'INT', 'FACE').data.foreach_set('value', np.ones(len(me.polygons), np.int32))
         if not me.uv_layers: me.uv_layers.new(name='UVMap')
         u = np.empty(len(me.loops) * 2, np.float32); me.uv_layers[0].data.foreach_get('uv', u); me.uv_layers.new(name='L').data.foreach_set('uv', u); me.uv_layers.active_index = 0
     print({n: tris(o) for n, o in O.items()}, MATS); two = ('Body', 'Inside', 'WinQ', 'GlassF', 'GlassB'); print('whole car', sum(tris(o) * (4 if n == 'Wheel' else 2) for n, o in O.items()))

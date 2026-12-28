@@ -16,6 +16,7 @@ local LIST = { -- name, base material (steps, bullets and dust ask for it), stud
 	{ "BrickHollow", "Brick", 9 },
 	{ "YardDust", "Ground", 15 },
 	{ "Cotton", "Fabric", 5 },
+	{ "Wood", "Wood", 7 },
 }
 for _, d in LIST do
 	local n = "M3_" .. d[1]
@@ -71,7 +72,7 @@ function m3.sheet(name, at, parent, color)
 	p.DoubleSided = true
 	p.CFrame = at * CF(0, -p.Size.Y / 2, p.Size.Z / 2)
 	p.Name, p.CastShadow = "Sheet", true
-	p:SetAttribute("Wind", "sheet")
+	p:SetAttribute("Gust", "sheet")
 	p.Parent = parent
 	return p
 end

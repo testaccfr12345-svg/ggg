@@ -2,6 +2,7 @@
 -- You stand on LAUNDRY and look to -z over the square, the roofs run to +z, east = +x. The way over the roofs is marked by boards of worn wood (Lip), not by words.
 local V, CF = Vector3.new, CFrame.new
 local L = K.data("layout.json")
+local D = K.data("dress.json") -- the look: written by maps/Map_M3/make/dress.py out of layout.json. The merged meshes are M3_Dress.fbx
 local M = K.map("Map_M3")
 local F = M.F
 for _, n in { "Moving", "Marks", "Areas", "Uses" } do
@@ -19,26 +20,62 @@ local LOOK = {
 	Plastic = { "SmoothPlastic", "", { 92, 106, 116 } }, CaseDark = { "SmoothPlastic", "", { 44, 48, 50 } }, PaintGreen = { "SmoothPlastic", "", { 84, 120, 104 } }, Leaf = { "Grass", "", { 104, 128, 78 } },
 	Sheet = { "Fabric", "", { 244, 244, 240 } }, Cloth = { "Fabric", "", { 196, 186, 164 } }, ClothRed = { "Fabric", "", { 172, 62, 52 } }, CapRed = { "Fabric", "", { 186, 44, 38 } }, Yellow = { "Fabric", "", { 238, 192, 62 } }, Rope = { "Fabric", "", { 168, 148, 112 } },
 }
+for k, v in K.m3.LOOK do -- the day surfaces of step 52
+	LOOK[k] = v
+end
+LOOK.Wood, LOOK.Plank = { "Wood", "M3_Wood", { 255, 250, 240 } }, { "Wood", "M3_Wood", { 255, 255, 255 } }
+LOOK.PaintGreen, LOOK.Grate = { "Metal", "", { 96, 112, 110 } }, { "DiamondPlate", "", { 118, 122, 122 } }
+LOOK.Metal, LOOK.CaseDark = { "Metal", "", { 126, 134, 140 } }, { "SmoothPlastic", "", { 30, 32, 36 } }
+local HIDE, DROP = {}, {}
+for _, n in D.hide do
+	HIDE[n] = true
+end
+for _, n in D.drop do
+	DROP[n] = true
+end
 local function look(name)
 	return LOOK[name] or error("Map_M3: no look " .. tostring(name))
 end
 local OFF = { CanCollide = false, CanQuery = false }
 
 -- ===== boxes, bars, stairs, the slope of the tin roof
+local function ghost(p) -- its body stays, a finished model stands in its place
+	p.Transparency, p.CastShadow = 1, false
+	p:SetAttribute("Surface", true)
+end
 for _, b in L.blocks do
-	local p = M:box(b.x0, b.x1, b.y0, b.y1, b.z0, b.z1, look(b.look), b.folder, b.name, if b.solid == false then OFF else nil)
+	if DROP[b.name] or HIDE[b.name] and b.solid == false then
+		continue
+	end
+	local p = M:box(b.x0, b.x1, b.y0, b.y1, b.z0, b.z1, look(D.paint[b.name] or b.look), b.folder, b.name, if b.solid == false then OFF else nil)
 	p.CastShadow = p.Size.Magnitude > 3 and p.Name ~= "Street"
 	p:SetAttribute("Look", b.look)
+	if HIDE[b.name] then
+		ghost(p)
+	end
 	if b.cloth then
 		p:SetAttribute("Cloth", true) -- hangs on a line: the look moves it in the wind
 	elseif b.bell then
-		p:SetAttribute("Bell", true)
+		local bell = K.mesh("ChurchBell/Bell")
+		bell.Material, bell.Color = Enum.Material.Metal, Color3.fromRGB(150, 118, 70)
+		bell.Size, bell.CFrame, bell.Name = p.Size, p.CFrame, "Bell"
+		bell:SetAttribute("Bell", true)
+		bell.Parent = p.Parent
+		p:Destroy()
 	end
 end
 for _, b in L.bars do
+	local z = b[1][3]
+	local stays = b[4] == "Cable" or b[4] == "Rope" or z == 185.2 or z == 234.5 -- all others are thin models now, only their bodies stay
+	if not stays and not b[5] then
+		continue
+	end
 	local p = M:bar(V(table.unpack(b[1])), V(table.unpack(b[2])), b[3], look(b[4])[3], look(b[4])[1], "Props", { CanCollide = b[5], CanQuery = b[5] })
 	p.Name = if b[4] == "Cable" then "Cable" else "Bar"
 	p:SetAttribute("Look", b[4])
+	if not stays then
+		ghost(p)
+	end
 end
 for _, s in L.stairs do
 	M:stairs(s.x0, s.x1, s.zLow, s.zHigh, s.y0, s.y1, s.steps, LOOK.Concrete)
@@ -63,6 +100,7 @@ end
 for _, w in L.wedges do -- rises towards z1, with back = true towards z0
 	local d = look(w.look)
 	local p = K.new("WedgePart", nil, { Name = w.name, Anchored = true, CanTouch = false, CastShadow = true, Material = Enum.Material[d[1]], Color = Color3.fromRGB(table.unpack(d[3])) })
+	p.MaterialVariant = d[2]
 	p.Size, p.CFrame = V(w.x1 - w.x0, w.y1 - w.y0, w.z1 - w.z0), CF((w.x0 + w.x1) / 2, (w.y0 + w.y1) / 2, (w.z0 + w.z1) / 2) * CFrame.Angles(0, if w.back then math.pi else 0, 0)
 	p:SetAttribute("Look", w.look)
 	p.Parent = F.Ground
@@ -72,6 +110,29 @@ for _, w in L.walls do
 end
 
 -- ===== what moves with a flag (Props, Maps)
+local TURN = { S = 0, E = math.pi / 2, N = math.pi, W = -math.pi / 2 }
+local LEAF = {}
+for _, l in D.leaves do
+	LEAF[l.thing] = l
+end
+LEAF.AwningDoor = { name = "DoorWood", d = "S", w = 4, h = 7 }
+local function dressed(m, p) -- a finished door leaf (or the cap) instead of the plain one
+	local l = LEAF[m.Name]
+	local new
+	if l then
+		new = K.mesh(l.name .. "/Leaf")
+		K.skin(new, "Hs_Doors", if l.name == "DoorSteel" then { color = Color3.fromRGB(196, 206, 204) } else nil)
+		new.Size, new.CFrame = V(l.w, l.h, if l.name == "DoorSteel" then 0.4 else 0.2), CF(p.Position) * CFrame.Angles(0, TURN[l.d], 0)
+	elseif m.Name == "CapOnBags" then
+		new = K.mesh("FilmCap/Cap")
+		K.skin(new, "FilmBits")
+		new.CFrame = p.CFrame * CFrame.Angles(0.1, 0.8, 0)
+	else
+		return
+	end
+	new.Name, new.Parent = "Seen", m
+	ghost(p)
+end
 for _, t in L.things do
 	local m = K.new("Model", F.Moving, { Name = t.name })
 	m:SetAttribute("Kind", t.kind)
@@ -85,6 +146,7 @@ for _, t in L.things do
 	local p = M:box(t.b[1], t.b[2], t.b[3], t.b[4], t.b[5], t.b[6], look(t.look), m, "Leaf")
 	p:SetAttribute("Look", t.look)
 	m.WorldPivot = if t.pivot then CF(table.unpack(t.pivot)) else p.CFrame
+	dressed(m, p)
 	if t.ajar then -- stands open in the map, its flag shuts it
 		m:PivotTo(m.WorldPivot * CFrame.Angles(0, math.rad(t.ajar), 0))
 	end
@@ -118,11 +180,62 @@ end
 local s = L.start
 M:start(V(s.at[1], s.at[2] + 0.1, s.at[3]), V(s.look[1], s.at[2], s.look[2]))
 
--- ===== first simple daylight: high noon sun, blue shade, clean air after the rain
-local C = Color3.fromRGB
-M:look({
-	ClockTime = 11.75, Latitude = 28, Brightness = 2.6, Ambient = C(112, 110, 108), OutdoorAmbient = C(150, 148, 146), EnvDiffuse = 0.35, EnvSpecular = 0.6, Exposure = 0, ShiftTop = C(255, 240, 214),
-	AtmoDensity = 0.24, AtmoOffset = 0.1, AtmoHaze = 1.1, AtmoColor = C(212, 216, 220), AtmoDecay = C(150, 160, 172),
-	CCContrast = 0.04, CCSaturation = 0.04, CCBrightness = 0, CCTint = C(255, 252, 246), BloomIntensity = 0.2, BloomSize = 18, BloomThreshold = 1.5,
-})
+-- ===== the look: merged meshes (one part = one picture set of one quarter), washing, small things that move, bodies
+local far = K.new("Folder", M.map, { Name = "Dress" })
+local list = K.ids["M3_Dress"] and D.meshes or error("M3_Dress.fbx is not in the table (tools/assets.py add)")
+for _, d in list do
+	local name = "M3_Dress/" .. d.mesh
+	local e = K.ids[name] or error("dress.json and M3_Dress.fbx do not fit: " .. name)
+	local p = K.mesh(name, { Name = d.mesh }, "Precise")
+	p.CFrame = CF(e.at[1], e.at[2], e.at[3])
+	local set, c = string.match(d.set, "^([^#]+)#?(.*)$")
+	local r, g, b = string.match(c, "(%d+),(%d+),(%d+)")
+	if string.sub(set, 1, 1) == "!" then
+		local q = string.split(string.sub(set, 2), ",")
+		p.Color, p.Material, p.Transparency = Color3.fromRGB(tonumber(q[1]), tonumber(q[2]), tonumber(q[3])), Enum.Material[q[4]], tonumber(q[5] or 0)
+		p.CastShadow = q[4] ~= "Glass" and set ~= "!34,36,40,SmoothPlastic"
+	else
+		local pics = string.gsub(set, "@a$", "")
+		local alpha = pics ~= set
+		K.skin(p, pics, { alpha = alpha, color = if r then Color3.fromRGB(tonumber(r), tonumber(g), tonumber(b)) else nil })
+		p.CastShadow = pics ~= "M3_Grime"
+		p.DoubleSided = alpha and pics ~= "M3_Grime"
+		if alpha then
+			p.Transparency = 0.02
+		end
+	end
+	p.Parent = far
+end
+for _, s in D.sheets do
+	K.m3.sheet(s.kind, CF(V(table.unpack(s.at))) * CFrame.Angles(0, math.rad(s.yaw), 0), F.Moving, s.color)
+end
+for _, d in D.props do -- the heads of the wind vents: Props turns them (attribute Spin)
+	local m = K.prop(d.name, { solid = false, scale = d.scale })
+	m:PivotTo(CF(V(table.unpack(d.at))))
+	local h = m:FindFirstChild(d.only, true)
+	h.Parent = F.Moving
+	m:Destroy()
+end
+for _, d in D.swings do
+	local m = M:prop(d.name, CF(V(table.unpack(d.at))), { yaw = d.yaw, scale = d.scale, solid = false, folder = "Moving" })
+	m:SetAttribute("Gust", "swing")
+	m:SetAttribute("Sway", d.sway)
+end
+for _, b in D.solids do
+	local p = M:part(V(b[2] - b[1], b[4] - b[3], b[6] - b[5]), V((b[1] + b[2]) / 2, (b[3] + b[4]) / 2, (b[5] + b[6]) / 2), { 90, 92, 94 }, b[7], "Bounds", { Name = "Solid", Transparency = 1 })
+	p:SetAttribute("Surface", true)
+end
+for _, b in D.blows do
+	K.m3.blow(b[1], CF(b[2], b[3], b[4]), b[5], b[6], F.Fx)
+end
+for _, n in D.noises do
+	local p = M:part(V(0.4, 0.4, 0.4), V(n[2], n[3], n[4]), { 90, 92, 94 }, "SmoothPlastic", "Fx", { Name = "Noise", Transparency = 1, CanCollide = false, CanQuery = false })
+	p:SetAttribute("Noise", n[1])
+	p:SetAttribute("Loud", n[5])
+end
+local q = D.frame -- Marco's frame on the table of the stall: the two of them on a roof with a sign
+local photo = M:prop("It_Photo3", CF((q.x0 + q.x1) / 2, q.y0 - 0.1, q.z + 0.1), { solid = false, near = true, scale = 1 })
+photo.Name = "MarcoFrame"
+
+K.m3.light(M)
 M:done()

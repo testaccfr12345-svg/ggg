@@ -11,7 +11,7 @@ MONEY = os.environ.get("HIT_WORK_MONEY", "/tmp/claude-0/s/397983799441/scratchpa
 small = "small" in sys.argv
 want = [a for a in sys.argv[1:] if a != "small"]
 go = lambda n: not want or n in want
-SPP = 12 if small else 48
+SPP = 10 if small else 16
 K = 4 if small else 1
 TMP = OUT / "tmp"
 TMP.mkdir(exist_ok=True)

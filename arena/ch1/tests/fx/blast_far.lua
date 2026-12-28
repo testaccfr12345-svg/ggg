@@ -31,7 +31,7 @@ end)
 RunService:BindToRenderStep("TestShake", 3001, function()
 	local cam = workspace.CurrentCamera
 	local q = Blast.turn()
-	cam.CFrame = van:GetPivot() * CFrame.lookAt(Vector3.new(0.4, 4.0, 3.4), Vector3.new(-0.2, 3.7, -7)) * CFrame.Angles(math.rad(q.X), math.rad(q.Y), math.rad(q.Z))
+	cam.CFrame = van:GetPivot() * CFrame.lookAt(Vector3.new(0.5, 3.4, -3.6), Vector3.new(-0.1, 3.9, -12)) * CFrame.Angles(math.rad(q.X), math.rad(q.Y), math.rad(q.Z))
 	cam.Focus = cam.CFrame * CFrame.new(0, 0, -10)
 end)
 task.wait(2.5 - T.now())

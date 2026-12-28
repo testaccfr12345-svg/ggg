@@ -43,8 +43,8 @@ def start(world=.05):
     s.render.engine = "CYCLES"
     s.cycles.device = "CPU"
     s.render.threads_mode, s.render.threads = "FIXED", THREADS
-    s.cycles.use_denoising, s.cycles.max_bounces, s.cycles.use_adaptive_sampling = True, 6, True
-    s.cycles.adaptive_threshold = .03
+    s.cycles.use_denoising, s.cycles.max_bounces, s.cycles.use_adaptive_sampling = True, 4, True
+    s.cycles.adaptive_threshold = .05
     s.view_settings.view_transform, s.view_settings.look = "Standard", "None"
     w = bpy.data.worlds.new("w")
     s.world, w.use_nodes = w, True
@@ -172,14 +172,14 @@ def metal(name, col, rough=.32, wear=(.8, .8, .8), scratch=.5, grime=.6, dirt=(2
     drawn = ramp(tex.outputs["Color"], .42, 1.0) if paint else tex.outputs["Color"]  # paint only shows the deep ones, and only here and there
     lines = mul(mul(drawn, ramp(noise(1.3, 3, .5), .50 if paint else .36, .66 if paint else .62, .06 if paint else .25, 1)), scratch)
     # edges: where the soft normal differs from the real one
-    bev, geo = new("ShaderNodeBevel", samples=6), new("ShaderNodeNewGeometry")
+    bev, geo = new("ShaderNodeBevel", samples=2), new("ShaderNodeNewGeometry")
     bev.inputs["Radius"].default_value = edge
     dp = new("ShaderNodeVectorMath", operation="DOT_PRODUCT")
     l.new(bev.outputs[0], dp.inputs[0]); l.new(geo.outputs["Normal"], dp.inputs[1])
     edges = mul(mul(ramp(dp.outputs["Value"], .995, .90), ramp(noise(6, 5, .6), .36, .6)), worn)
     bare = mul(lines, edges, "ADD")
     color = mix(bare, color, C(*[v * 255 for v in wear]) if paint else tuple(min(1, v * 1.7 + .05) for v in base[:3]) + (1,))
-    ao = new("ShaderNodeAmbientOcclusion", samples=6)
+    ao = new("ShaderNodeAmbientOcclusion", samples=2)
     ao.inputs["Distance"].default_value = .28
     narrow = mul(mul(ramp(ao.outputs["AO"], .92, .35), ramp(noise(3.4, 6, .6), .25, .6)), grime)
     color = mix(narrow, color, C(*dirt))

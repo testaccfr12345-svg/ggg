@@ -1,9 +1,10 @@
 -- THE HIT: everything he can press (StarterPlayerScripts, version 2): the buttons on the glass, the keys and the pad of everything nobody else hears, and the rounds of the gun.
--- Others listen to the events in PlayerGui.HitHUD: FireDown FireUp (the red button) · SecondDown SecondUp (BLOCK) · ShovePressed · ReloadPressed · UsePressed UseReleased · SwapPressed · PausePressed
+-- Others listen to the events in PlayerGui.HitHUD: FireDown FireUp (the red button) · SecondDown SecondUp (BLOCK) · ShovePressed · ReloadPressed · UsePressed UseReleased · SwapPressed · PausePressed ·
+--   AimPressed (nothing = the other way round, false = he let go of a long press)
 -- WHO HEARS WHAT. A finger: only this script. Mouse buttons, R and F: guns, knife and fists themselves. Pad: the fists themselves, for a gun and the knife R2 and X come from here.
 --   E and X at a prompt, Q, wheel, 1 to 9 and Y for the weapon, P, Tab and Select for the pause: only here.
 -- WHAT IS THERE comes from player attributes: GunName Ammo AmmoReserve AmmoMax (guns) · MainWord (HIT and KNIFE have an icon, any other word stands alone) · FistFight (BLOCK and SHOVE do something) ·
---   BlockNow (a blow is on its way) · Crouch Sprint, and from Control: somebody has `hud` = all of it fades away, somebody has `act` = he lets go of everything that fights. A button that does nothing is not there.
+--   BlockNow (a blow is on its way) · Scope (this gun has one: AIM is there) · Aiming · Crouch Sprint, and from Control: somebody has `hud` = all of it fades away, somebody has `act` = he lets go of everything that fights. A button that does nothing is not there.
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
@@ -15,7 +16,7 @@ local player = Players.LocalPlayer
 local Ui = require(RS:WaitForChild("Ui"))
 local gui = Ui.gui("HitHUD", 5, "safe")
 local event = {}
-for _, name in { "FireDown", "FireUp", "SecondDown", "SecondUp", "ShovePressed", "ReloadPressed", "UsePressed", "UseReleased", "SwapPressed", "PausePressed" } do -- first of all: many wait for them
+for _, name in { "FireDown", "FireUp", "SecondDown", "SecondUp", "ShovePressed", "ReloadPressed", "UsePressed", "UseReleased", "SwapPressed", "PausePressed", "AimPressed" } do -- first of all: many wait for them
 	event[name] = Instance.new("BindableEvent")
 	event[name].Name, event[name].Parent = name, gui
 end
@@ -34,21 +35,24 @@ local LOOK = {
 	Fire = { right = 196, bottom = 112, size = 74, icon = "Fire", word = "FIRE", red = true },
 	Reload = { right = 67, bottom = 214, size = 52, icon = "Reload", word = "RELOAD" },
 	Block = { right = 280, bottom = 122, size = 58, icon = "Block", word = "BLOCK" },
+	Aim = { right = 280, bottom = 122, size = 58, word = "AIM" }, -- where BLOCK stands without a gun. The scope has its own buttons, all of this is away then
 	Swap = { right = 134, bottom = 182, size = 52 },
 	Use = { right = 236, bottom = 204, size = 68, icon = "Hand" },
 	Shove = { right = 236, bottom = 204, size = 58, icon = "Hand", word = "SHOVE" },
-	Pause = { left = 28, top = 29, size = 40 }, -- left = from the last button of Roblox's own bar, top = without a bar
+	Pause = { left = 28, top = 34, size = 40 }, -- left = from the last button of Roblox's own bar, top = the middle of Roblox's own round button
 	bars = { 4, 14, 4, 0.08 }, -- pause: two bars wide, high, apart; how clear its dark is
-	ammo = { right = 14, top = 18, name = 9, space = 2, mag = 27, rest = 11, gap = 5, line = { 110, 2 }, under = 2 }, -- css px
+	ammo = { right = 14, name = { 9, 2, 27 }, mag = { 27, 55 }, rest = 11, gap = 5, line = { 110, 2, 62 } }, -- css, (space,) foot of the letters from the top · line: wide, high, y
+	fill = { 2, 30, 0.02 }, -- a held USE: its outline fills from the thumb (30 degrees under the right) both ways round: thick, where from, soft
 	stay = { Run = 0.25, Jump = 0.25, Use = 0.06 }, -- a button that is gone for less than this does not blink
 	slip = 6, -- points a finger may move before it turns the view
+	long = 0.3, -- s: a finger that stays longer on AIM looks through the scope only as long as it lies there
 	quiet = { 8, 0.35 }, -- letting go of CROUCH so near (studs) to a man who knows nothing: he stands up so much later (s)
 }
 local BASE = 1.193 -- Oswald: from the top of a line to the foot of its letters, times css
 
 -- ============================================================ what the others say
 local has = {} -- the attributes, asked once and then only when they change
-for _, name in { "GunName", "Ammo", "AmmoReserve", "AmmoMax", "MainWord", "FistFight", "BlockNow", "Crouch", "Sprint" } do
+for _, name in { "GunName", "Ammo", "AmmoReserve", "AmmoMax", "MainWord", "FistFight", "BlockNow", "Scope", "Aiming", "Crouch", "Sprint" } do
 	has[name] = player:GetAttribute(name)
 	player:GetAttributeChangedSignal(name):Connect(function()
 		has[name] = player:GetAttribute(name)
@@ -79,7 +83,7 @@ do
 	local function place()
 		local size, at, edge = free.AbsoluteSize, free.AbsolutePosition, gui.AbsolutePosition
 		if size.X > 1 and size.Y > 1 then
-			b.o.left, b.o.top = at.X - edge.X + LOOK.Pause.left, at.Y - edge.Y + size.Y / 2
+			b.o.left, b.o.top = at.X - edge.X + LOOK.Pause.left, at.Y - edge.Y + math.min(LOOK.Pause.top, size.Y / 2 + 5)
 		else
 			b.o.left, b.o.top = 104 + LOOK.Pause.left, LOOK.Pause.top
 		end
@@ -105,17 +109,18 @@ do
 		if not line then
 			return
 		end
-		local k = Ui.k()
-		local y = title.height + Ui.px(l.under)
-		ammo.Position = UDim2.new(1, -Ui.px(l.right), 0, Ui.px(l.top))
-		ammo.Size = UDim2.fromOffset(Ui.px(l.line[1]), y + mag.height + Ui.px(l.under + l.line[2]))
-		title.gui.Position = UDim2.new(1, -title.width, 0, 0)
-		rest.gui.Position = UDim2.new(1, -rest.width, 0, y + math.floor(BASE * (l.mag - l.rest) * k + 0.5)) -- both stand on one line
-		mag.gui.Position = UDim2.new(1, -rest.width - Ui.px(l.gap) - mag.width, 0, y)
-		line.gui.Position = UDim2.new(1, -line.gui.Size.X.Offset, 0, y + mag.height + Ui.px(l.under))
+		local function foot(css, y) -- top of a line whose letters stand on y
+			return Ui.px(y - BASE * css)
+		end
+		ammo.Position = UDim2.new(1, -Ui.px(l.right), 0, 0)
+		ammo.Size = UDim2.fromOffset(Ui.px(l.line[1]), Ui.px(l.line[3] + l.line[2]))
+		title.gui.Position = UDim2.new(1, -title.width, 0, foot(l.name[1], l.name[3]))
+		rest.gui.Position = UDim2.new(1, -rest.width, 0, foot(l.rest, l.mag[2]))
+		mag.gui.Position = UDim2.new(1, -rest.width - Ui.px(l.gap) - mag.width, 0, foot(l.mag[1], l.mag[2]))
+		line.gui.Position = UDim2.new(1, -line.gui.Size.X.Offset, 0, Ui.px(l.line[3]))
 	end
-	title = Ui.text(ammo, { name = "Gun", text = " ", css = l.name, weight = "SemiBold", color = C.GREY, space = l.space, caps = true, sized = place })
-	mag = Ui.text(ammo, { name = "Mag", text = "0", css = l.mag, weight = "Bold", color = C.W, sized = place })
+	title = Ui.text(ammo, { name = "Gun", text = " ", css = l.name[1], weight = "SemiBold", color = C.GREY, space = l.name[2], caps = true, sized = place })
+	mag = Ui.text(ammo, { name = "Mag", text = "0", css = l.mag[1], weight = "Bold", color = C.W, sized = place })
 	rest = Ui.text(ammo, { name = "Reserve", text = "/ 0", css = l.rest, weight = "SemiBold", color = C.GREY, sized = place })
 	line = Ui.line(ammo, { w = l.line[1], h = l.line[2], tick = true })
 	Ui.changed:Connect(place)
@@ -134,16 +139,35 @@ do
 	show()
 end
 
+-- the outline of USE that fills while he holds it. A line that fills both ways round is a straight cut across the circle, so one gradient does it
+local fill = Instance.new("Frame")
+fill.Name, fill.BackgroundTransparency, fill.Size, fill.Visible = "Fill", 1, UDim2.fromScale(1, 1), false
+local cut = Instance.new("UIGradient")
+do
+	local c, s = Instance.new("UICorner"), Instance.new("UIStroke")
+	c.CornerRadius, c.Parent = UDim.new(0.5, 0), fill
+	s.Color, s.Thickness, s.ApplyStrokeMode, s.BorderStrokePosition = Ui.C.WHITE, LOOK.fill[1], Enum.ApplyStrokeMode.Border, Enum.BorderStrokePosition.Inner
+	s.Parent = fill
+	cut.Rotation, cut.Parent = 180 + LOOK.fill[2], s
+	fill.Parent = buttons.Use.gui
+end
+local filled = -1
+local function holding(part) -- 0 .. 1, or nil = he holds nothing
+	part = part and math.floor(part * 50 + 0.5) / 50 or 0
+	if part == filled then
+		return
+	end
+	filled = part
+	fill.Visible = part > 0
+	local a = math.rad(LOOK.fill[2])
+	local at = 0.5 - math.cos(math.pi * part) / 2 / (math.cos(a) + math.sin(a)) -- the gradient runs from corner to corner of the square around the circle
+	at = math.clamp(at, 0.01, 0.97)
+	cut.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(at, 0), NumberSequenceKeypoint.new(math.min(at + LOOK.fill[3], 0.99), 1), NumberSequenceKeypoint.new(1, 1) })
+end
+
 -- ============================================================ what they do
 local function act() -- may he fight, take, change right now
 	return Control.free("act")
-end
-local function reach() -- may he take, open, pull something: also in the peace among friends, where nobody fights
-	local fn = rawget(Control, "reach")
-	if fn then
-		return fn()
-	end
-	return act()
 end
 local MINE = { HIT = "Fist", KNIFE = "Knife" } -- words of the red button that belong to the normal game, and their icon
 local function red() -- does the red button do something
@@ -279,14 +303,30 @@ end)
 
 -- a finger that lies on one of these still turns the view, else nobody can look around a corner while he sneaks
 local fingers = {} -- [InputObject] = { x, y, turning }
+local function follow(input)
+	fingers[input] = { input.Position.X, input.Position.Y, false }
+end
 for _, name in { "Fire", "Block", "Run", "Crouch", "Jump", "Shove" } do
-	buttons[name].down:Connect(function(input)
-		fingers[input] = { input.Position.X, input.Position.Y, false }
-	end)
+	buttons[name].down:Connect(follow)
 	buttons[name].up:Connect(function(input)
 		fingers[input] = nil
 	end)
 end
+local aims = {} -- a finger on AIM and since when. The button goes away under it as soon as the scope is up, so it counts until it really leaves the glass
+buttons.Aim.down:Connect(function(input)
+	aims[input] = os.clock()
+	follow(input)
+	event.AimPressed:Fire()
+end)
+UIS.InputEnded:Connect(function(input)
+	local since = aims[input]
+	if since then
+		aims[input], fingers[input] = nil, nil
+		if has.Aiming and os.clock() - since > LOOK.long then
+			event.AimPressed:Fire(false)
+		end
+	end
+end)
 UIS.InputChanged:Connect(function(input)
 	local f = fingers[input]
 	if not f then
@@ -359,8 +399,11 @@ end)
 
 Control.onChange(function(thing, who)
 	if thing == "act" and who ~= "play" then -- a finger that still lies there when it is over counts no more. CROUCH stays: he may read a paper on his knees
-		for _, name in { "Fire", "Block", "Shove", "Reload", "Swap", "Run", "Jump" } do
+		for _, name in { "Fire", "Block", "Shove", "Reload", "Swap", "Jump", "Aim" } do
 			buttons[name]:release()
+		end
+		if not Control.mayRun() then -- he may run on while he picks something up
+			buttons.Run:release()
 		end
 		letGo()
 		useUp()
@@ -403,7 +446,7 @@ RunService.Heartbeat:Connect(function()
 	local ring = Wheel.open() -- he chooses a weapon: only the button under his finger stays
 	local open = glass and paper ~= "paper" and not ring -- with a paper before his eyes only AWAY is there
 	local id, verb = nil, nil
-	if reach() then
+	if Control.reach() then -- also in the peace among friends, where nobody fights
 		id, verb = Use.shown()
 	end
 	local word, gun = has.MainWord, has.GunName ~= nil
@@ -414,6 +457,7 @@ RunService.Heartbeat:Connect(function()
 	see("Fire", open and red())
 	see("Reload", open and fight and gun)
 	see("Block", open and fight and has.FistFight == true)
+	see("Aim", open and fight and gun and has.Scope == true)
 	see("Use", glass and not ring and (paper or id), not glass or ring)
 	see("Shove", open and fight and has.FistFight == true and not id)
 	see("Pause", open)
@@ -433,9 +477,11 @@ RunService.Heartbeat:Connect(function()
 		face("Use", LOOK.Use.icon, verb)
 	end
 
+	holding(Use.held())
 	buttons.Run:on(has.Sprint == true)
 	buttons.Crouch:on(has.Crouch == true)
 	buttons.Block:on(has.BlockNow == true)
+	buttons.Aim:on(has.Aiming == true)
 	if (hud and gun) ~= counting then
 		counting = hud and gun
 		if counting then
@@ -452,7 +498,7 @@ RunService.Heartbeat:Connect(function()
 	if down.Crouch and Control.free("move") then
 		crouch(true)
 	end
-	if down.Jump then
+	if down.Jump and Control.mayJump() then
 		local c = player.Character
 		local h = c and c:FindFirstChildOfClass("Humanoid")
 		if h then

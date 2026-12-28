@@ -12505,7 +12505,9 @@ false
 ],
 "attr":{
 "Wait":true,
-"Call":true
+"Call":true,
+"Stop":4,
+"Hold":"phone"
 }
 },
 {

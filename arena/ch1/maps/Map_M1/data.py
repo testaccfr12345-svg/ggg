@@ -34,7 +34,8 @@ STAIRS = [  # name, x0, x1, z low end, z high end, y0, y1, steps. The steps are 
 # ===================================================================== houses: invisible bodies (attribute Surface), the finished fronts stand on their faces
 HOUSES = [  # name, box, material of a bullet hole, slam = what a man can be pushed against
     ("R1", -57, -7, -1, 30, 0, 60, "Plaster"), ("R2", -77, -57, -1, 30, 0, 20, "BrickGrey"),
-    ("L1", 8, 57, -1, 40, 0, 40, "BrickSoot"), ("L1a", 7, 8, -1, 40, 0, 23.25, "BrickSoot"), ("L1b", 7, 8, -1, 40, 26.75, 40, "BrickSoot"), ("L1c", 7, 8, 7.33, 40, 23.25, 26.75, "BrickSoot"), ("L1d", 7, 8, -1, 0, 23.25, 26.75, "Concrete"),  # niche of the dog's door ("L2s", 57, 77, -1, 30, 0, 20, "BrickGrey"),
+    ("L1", 8, 57, -1, 40, 0, 40, "BrickSoot"), ("L1a", 7, 8, -1, 40, 0, 23.25, "BrickSoot"), ("L1b", 7, 8, -1, 40, 26.75, 40, "BrickSoot"), ("L1c", 7, 8, 7.33, 40, 23.25, 26.75, "BrickSoot"), ("L1d", 7, 8, -1, 0, 23.25, 26.75, "Concrete"),  # niche of the dog's door
+    ("L2s", 57, 77, -1, 30, 0, 20, "BrickGrey"),
     ("LockFrontR", -10, 5, -1, 30, 60, 61, "BrickGrey"), ("LockFrontL", 11, 13, -1, 30, 60, 61, "BrickGrey"), ("LockOver", 5, 11, 7.35, 30, 60, 61, "BrickGrey"),
     ("W", -10, 13, -1, 34, 78, 110, "BrickGrey"), ("M", 27, 47, -1, 34, 50, 110, "BrickSoot"), ("L2", 57, 77, -1, 20, 40, 110, "BrickGrey"),
     ("Bridge", 13, 27, 15, 36, 74, 94, "BrickSoot"),
@@ -57,7 +58,7 @@ SHOP = [  # Marco's shop: bodies of its walls, floor and ceiling. What one sees 
     ("ShopFrontR", 10, 11.5, 0, 10, -60.95, -60.6, "Plaster"), ("ShopFrontM", 24.6, 30, 0, 10, -60.95, -60.6, "Plaster"), ("ShopFrontOver", 11.5, 24.6, 8.6, 10, -60.95, -60.6, "Plaster"),
 ]
 FAR = [  # dark blocks far away, nobody gets there: middle, size
-    ((-117, 17, -30), (10, 34, 100)), ((117, 17, -30), (10, 34, 100)), ((124, 13, 135), (12, 26, 80)), ((91, 12, 34), (24, 24, 12)),
+    ((-117, 16, -30), (10, 36, 100)), ((117, 16, -30), (10, 36, 100)), ((124, 12, 135), (12, 28, 80)), ((91, 11, 34), (24, 26, 12)),  # 2 deep in the ground: no strip of sky under them
 ]
 
 # ===================================================================== the edge: only the player feels these (group PlayerWall). Bullets, eyes and men go through

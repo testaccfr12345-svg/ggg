@@ -2050,7 +2050,7 @@ function ORDERS.place(E, where, more) -- at once, nobody sees it
 	if cf then
 		clean(E)
 		settle(E)
-		E.hrp.CFrame = cf + V3(0, 3, 0)
+		E.hrp.CFrame = cf + V3(0, 3 * E.model:GetScale(), 0)
 		Senses.stop(E) -- (his legs forget where they were going, seen from here)
 		Senses.aim(E, E.hrp.Position + cf.LookVector * 20 + V3(0, 1.2, 0))
 		Senses.face(E, E.aimAt)
@@ -2193,7 +2193,18 @@ local function hands(m, name) -- the gun into his right hand: the light model fo
 		body.Name, body.Size, body.Transparency, body.CFrame, body.Parent = "Handle", V3(0.1, 0.1, 0.1), 1, g:GetPivot(), g
 		g.PrimaryPart = body
 	end
-	g:ScaleTo(G.scale * g:GetScale())
+	local big = m:GetScale() -- the big man is 1.12: so are his joints and his gun
+	local function scaled(cf)
+		return big == 1 and cf or CFrame.new(cf.Position * big) * cf.Rotation
+	end
+	g:ScaleTo(G.scale * big * g:GetScale())
+	local arm = m:FindFirstChild("Right Arm")
+	local J = Moves.pose({ aim = 0, twist = 0, pitch = 0, breath = 0 })
+	local grip = Instance.new("Motor6D")
+	grip.Name, grip.C0, grip.C1 = "Grip", scaled(J.gun), CFrame.new(light and Vector3.zero or G.at * G.scale * big)
+	g.Name = "Gun"
+	g:PivotTo(arm.CFrame * grip.C0 * grip.C1:Inverse() * body.CFrame:ToObjectSpace(g:GetPivot())) -- all of it into his hand, then the welds: they keep what they find
+	g.Parent = m
 	for _, p in ipairs(g:GetDescendants()) do
 		if p:IsA("BasePart") then
 			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Massless = false, false, false, false, true
@@ -2204,18 +2215,12 @@ local function hands(m, name) -- the gun into his right hand: the light model fo
 			end
 		end
 	end
-	local arm = m:FindFirstChild("Right Arm")
-	local J = Moves.pose({ aim = 0, twist = 0, pitch = 0, breath = 0 })
-	local grip = Instance.new("Motor6D")
-	grip.Name, grip.C0, grip.C1 = "Grip", J.gun, CFrame.new(light and Vector3.zero or G.at * G.scale)
-	g.Name = "Gun"
-	body.CFrame = arm.CFrame * grip.C0 * grip.C1:Inverse()
-	g.Parent, grip.Parent = m, body
+	grip.Parent = body
 	grip.Part0, grip.Part1 = arm, body
 	-- the server's own copy stands in the same straight pose the clients draw, else its old one shines through on the screen
 	local torso, root = m:FindFirstChild("Torso"), m:FindFirstChild("HumanoidRootPart")
 	for n, jt in pairs({ root = root:FindFirstChild("RootJoint"), neck = torso:FindFirstChild("Neck"), rs = torso:FindFirstChild("Right Shoulder"), ls = torso:FindFirstChild("Left Shoulder"), rh = torso:FindFirstChild("Right Hip"), lh = torso:FindFirstChild("Left Hip") }) do
-		jt.C0, jt.C1 = J[n], CFrame.identity
+		jt.C0, jt.C1 = scaled(J[n]), CFrame.identity
 	end
 end
 local function fallen(E) -- the server only turns him into a still thing that nothing bumps into. How he falls is shown by SoldierAnim (attribute Dead)
@@ -2234,6 +2239,25 @@ local function fallen(E) -- the server only turns him into a still thing that no
 	m:SetAttribute("Dead", true)
 	CollectionService:RemoveTag(m, "Watcher")
 end
+local turns, faces = {}, {} -- some models have three men (attribute Variants, names X, X_2, X_3): the next one every time, and after a fall everybody is the man he was
+local function brother(people, body, who)
+	local first = people and people:FindFirstChild(body)
+	local n = first and first:GetAttribute("Variants")
+	if type(n) ~= "number" or n < 2 then
+		return body
+	end
+	local key = who and body .. "/" .. who
+	local i = key and faces[key]
+	if not i then
+		i = (turns[body] or 0) % n + 1
+		turns[body] = i
+		if key then
+			faces[key] = i
+		end
+	end
+	local name = body .. "_" .. i
+	return i > 1 and people:FindFirstChild(name) and name or body
+end
 local function spawnAt(sp)
 	local kind = sp:GetAttribute("Enemy")
 	if not KIND[kind] then
@@ -2246,6 +2270,7 @@ local function spawnAt(sp)
 	if people and not people:FindFirstChild(body) and people:FindFirstChild("SOLDIER") then
 		body = "SOLDIER" -- his own model is not in the game yet
 	end
+	body = brother(people, body, who)
 	if not Moves.GUNS[C.gun] then
 		warn("SoldierAI: no gun " .. tostring(C.gun))
 		C.gun = "AKM"

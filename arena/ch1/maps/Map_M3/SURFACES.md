@@ -52,7 +52,7 @@ Measured in our engine: sheet in the sun 213 to 216, lime wall 194, stones 168. 
 ## 4. Wind
 It blows the way he runs (+z, a little +x). A gust is a wave: it travels over the roofs with 30 studs/s, one sheet after the other fills.
 - `K.m3.sheet("SheetA" | "SheetB" | "SheetWide" | "Towel" | "Case", at, parent, color)`: `at` = middle of the upper edge ON the line, x along the line. Widths 4.4 4 7.6 2.1 2.4. Lines along x catch the wind best. Belly up to 2 studs to +z: leave that free.
-- Anything else that hangs: attribute `Wind = "swing"`, pivot where it hangs, `Sway` = degrees (flags on strings 5, rope end 8, bulb 6).
+- Anything else that hangs: attribute `Gust = "swing"`, pivot where it hangs, `Sway` = degrees (flags on strings 5, rope end 8, bulb 6).
 - `K.m3.blow("dust" | "paper", CF, w, d, parent)` for a flat place. One of each per roof is enough.
 - Running is done by `Look.start(map)`, `Look.step(t, eye, level)`, `Look.stop()` in the look module. **Graphics has to call them (line in CHANGES.md); until then nothing moves.**
 Plain parts with the attribute `Cloth` (grey map) swing too, as boards: take the meshes.

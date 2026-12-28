@@ -17,7 +17,7 @@ import build, core, play
 from world import RUNS
 
 # what other jobs have not finished yet: said once, it does not count against the director
-LATER = [r"nobody is called \w+ in RS.People", r"\[Stage\] no mark", r"\[Stage\] not in the cast"]
+LATER = [r"Ui\.image: nobody has the picture", r"nobody is called \w+ in RS.People", r"\[Stage\] no mark", r"\[Stage\] not in the cast"]
 
 
 def map_of(part):

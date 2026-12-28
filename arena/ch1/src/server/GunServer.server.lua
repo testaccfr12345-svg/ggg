@@ -49,10 +49,8 @@ if not remote then
 	remote.Name = "GunRemote"
 	remote.Parent = ReplicatedStorage
 end
-local BY_TOOL = { ["USP Compact"] = "USP_Compact", ["USP Compact SD"] = "USP_Compact", AKM = "AKM", ["Mini Uzi"] = "MiniUzi", ["Remington 870"] = "R870", ["Desert Eagle"] = "DesertEagle",
-	["Gold Desert Eagle"] = "DesertEagle", Knife = "Knife", AWM = "AWM", M4A1 = "M4A1" }
 local function gun(tool)
-	return tool and Guns[BY_TOOL[tool.Name] or ""]
+	return tool and Guns.TOOLS[tool.Name]
 end
 -- a bullet is never thrown away because two messages arrive close together (the client has already shown him dead): only who shoots faster than his gun over a while is stopped
 local BURST = 6
@@ -96,8 +94,8 @@ remote.OnServerEvent:Connect(function(player, kind, model, zones, from, how)
 	if not hum or hum.Health <= 0 or model == char or model:GetAttribute("Spare") then -- Spare: normal people, people of the story
 		return
 	end
-	-- pellets of one shell and one slash can reach several men: each man counts for himself
-	if tooFast(player, (G.Pellets or G.Blade) and tool.Name .. model:GetFullName() or tool.Name, G.FireGap or 0.1) then
+	-- pellets of one shell, one slash, one bullet of the long rifle can reach several men: each man counts for himself
+	if tooFast(player, (G.Pellets or G.Blade or G.Pierce) and tool.Name .. model:GetFullName() or tool.Name, G.FireGap or 0.1) then
 		return
 	end
 	local reach = player:GetAttribute("Riding") and 60 or 8 -- in a car his body on the server is a moment behind

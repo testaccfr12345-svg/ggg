@@ -24,6 +24,15 @@ local function to(name, at)
 end
 local WAY = "SalDoorOut CounterYou SalUnder SalBlinds CurbYou LadderFoot SignYou VanDoor CART CartTop Hook GunWall WrenchWall ClockYou CotYou PhotoWall BackDoorYou LaneDoor LaneShoot BackDoorYou BenchYou PicturesYou ElenaLaptop ElenaBoard Calendar Slat EVENING SAY"
 for _, n in string.split(WAY, " ") do to(n, feet(n)) end
+-- the ladder by foot, without the path finder: straight up from its foot, down again
+to("LadderFoot", feet("LadderFoot"))
+T.go(feet("SignYou"), 6, 0.7)
+local up = T.root().Position.Y - 3
+T.wait(0.5)
+T.go(feet("LadderFoot"), 6, 0.7)
+local down = T.root().Position.Y - 3
+if math.abs(up - 3.9) > 0.4 or math.abs(down) > 0.4 then bad += 1 end
+print("BOT LADDER up at", string.format("%.1f", up), "(3.9), down at", string.format("%.1f", down), "(0)")
 print("BOT WALK", #string.split(WAY, " "), "marks in", math.floor(T.now() - t0), "s")
 
 -- every use: is there a place to stand from which the word comes? floor under him, room for his body, near enough, nothing in between

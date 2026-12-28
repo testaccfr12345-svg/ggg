@@ -60,10 +60,12 @@ function Y.layout(L, inside) -- a real map: its boxes, marks, areas, lamps (layo
 	end
 	for _, l in L.lamps do table.insert(Y.lamps, l) end
 end
+function Y.cam(eye, to, angle) workspace:SetAttribute("YardCam", string.format("%g,%g,%g:%g,%g,%g:%g", eye.X, eye.Y, eye.Z, to.X, to.Y, to.Z, angle or 50)) end -- where the film camera stands (run.py --watch without --cam)
 function Y.open(night) -- the map is ready: light list, data of a mission that nobody plays, then the world hears of it
 	local bp = workspace:FindFirstChild("EnemyTestYard") if bp then bp:Destroy() end
 	_G["YardLook" .. W.i] = { sky = { clock = night == false and 14 or 23 }, lamps = Y.lamps } -- run.py has made two modules that give these two away
 	_G["YardMission" .. W.i] = { id = "YARD" .. W.i, data = Y.data }
+	if night == false then map:SetAttribute("Brightness", 2.2) map:SetAttribute("ClockTime", 14) end -- Graphics makes a day of it: films want light
 	map.Parent = workspace
 	workspace:SetAttribute("MapReady", map.Name)
 	workspace:SetAttribute("Mission", "YARD" .. W.i)

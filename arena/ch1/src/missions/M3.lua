@@ -435,7 +435,7 @@ local hold = {
 			hub().order("SPY", "look", "you")
 			local _, root = man("SPY")
 			if root then
-				root.Anchored = true -- he hangs, there is nothing under his feet. The next order `place` lets him go
+				root.Anchored = true -- he hangs, there is nothing under his feet. PULL lets him go
 			end
 		end,
 	},
@@ -474,6 +474,10 @@ local hold = {
 				return
 			end
 			S.pulled = true
+			local _, root = man("SPY")
+			if root then
+				root.Anchored = false
+			end
 			G.play({ { "safe", "on" }, set("pulled"), { "blink", 0.4 }, { "place", "Pulled", cut = true }, { "order", "SPY", "place", "SpyUp" }, { "order", "SPY", "pose", "lie" }, set("bookLies"), { "wait", 0.8 }, { "peace", "on", pace = 9 } })
 			G.play(Scenes.list("redcap", { from = Scenes.at("redcap", "pull") + 1, to = GUN - 1, acts = after, done = false }))
 			G.play({ { "choice", "gun", wait = true } })
@@ -560,7 +564,7 @@ return {
 	id = "M3", version = 1, place = "CASE", start = "case", data = data, on = on,
 	people = { "M3_1", "M3_2", "M3_3", "M3_4", "M3_5", "UZI" }, papers = { "posts", "book" }, keep = { "bellMiss", "letGo" },
 	points = { -- workspace attribute Start = "M3:BELL": right there (tests)
-		BELL = { have = HAS, beat = "bell", flags = { case = true, glass = true, rifle = true }, alive = { "M3_1", "M3_2", "M3_3", "SQUARE", "SPY", "ELENA" } },
+		BELL = { have = { { "Knife", -1, -1 }, { "USP Compact", 12, 36 }, { "AWM", 5, 15 } }, beat = "bell", flags = { case = true, glass = true, rifle = true }, alive = { "M3_1", "M3_2", "M3_3", "SQUARE", "SPY", "ELENA" } },
 		RUN = { have = HAS, beat = "run", flags = { case = true, glass = true, rifle = true }, alive = { "SPY" } },
 		CABLE = { have = HAS, beat = "run", flags = { case = true, glass = true, rifle = true, half = true }, alive = { "SPY" } },
 		SHELL = { have = HAS, beat = "hold", flags = { case = true, glass = true, rifle = true, half = true }, alive = { "SPY" } },

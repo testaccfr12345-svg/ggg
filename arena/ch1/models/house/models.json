@@ -1774,12 +1774,11 @@
      "yaw": 0
     }
    ],
+   "kind": "plant",
    "tags": [
     "plant"
    ],
-   "attributes": {
-    "Kind": "Plant"
-   }
+   "attributes": {}
   },
   {
    "name": "AgaveSmall",
@@ -1837,12 +1836,11 @@
      "yaw": 0
     }
    ],
+   "kind": "plant",
    "tags": [
     "plant"
    ],
-   "attributes": {
-    "Kind": "Plant"
-   }
+   "attributes": {}
   },
   {
    "name": "BenchStone",
@@ -1949,11 +1947,11 @@
     "Hs_Plants"
    ],
    "colliders": [],
+   "kind": "plant",
    "tags": [
     "plant"
    ],
    "attributes": {
-    "Kind": "Plant",
     "NoCollide": true
    }
   },
@@ -2000,11 +1998,11 @@
     "Hs_Plants"
    ],
    "colliders": [],
+   "kind": "plant",
    "tags": [
     "plant"
    ],
    "attributes": {
-    "Kind": "Plant",
     "NoCollide": true
    }
   },
@@ -2258,12 +2256,11 @@
      "kind": "wind"
     }
    ],
+   "kind": "wood",
    "tags": [
     "plant"
    ],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "PalmYoung",
@@ -2356,12 +2353,11 @@
      "kind": "wind"
     }
    ],
+   "kind": "wood",
    "tags": [
     "plant"
    ],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "PlantAgave",
@@ -2405,12 +2401,11 @@
     "Hs_Plants"
    ],
    "colliders": [],
+   "kind": "plant",
    "tags": [
     "plant"
    ],
-   "attributes": {
-    "Kind": "Plant"
-   }
+   "attributes": {}
   },
   {
    "name": "PlantPalm",
@@ -2455,11 +2450,11 @@
     "Hs_Plants"
    ],
    "colliders": [],
+   "kind": "plant",
    "tags": [
     "plant"
    ],
    "attributes": {
-    "Kind": "Plant",
     "NoCollide": true
    }
   },
@@ -7540,11 +7535,9 @@
     "Hs_Windows"
    ],
    "colliders": [],
+   "kind": "plastic",
    "tags": [],
-   "attributes": {
-    "Kind": "Plastic",
-    "DoubleSided": true
-   }
+   "attributes": {}
   },
   {
    "name": "BlindShut",
@@ -7588,11 +7581,9 @@
     "Hs_Windows"
    ],
    "colliders": [],
+   "kind": "plastic",
    "tags": [],
-   "attributes": {
-    "Kind": "Plastic",
-    "DoubleSided": true
-   }
+   "attributes": {}
   },
   {
    "name": "WindowBars",
@@ -7615,11 +7606,11 @@
     5.2,
     0.03
    ],
-   "triangles": 548,
+   "triangles": 530,
    "meshes": {
     "Bars": {
      "set": "Hs_Windows",
-     "triangles": 548,
+     "triangles": 530,
      "size": [
       4.45,
       5.4136,
@@ -7651,10 +7642,9 @@
      "note": "bullets go through"
     }
    ],
+   "kind": "metal",
    "tags": [],
-   "attributes": {
-    "Kind": "Metal"
-   }
+   "attributes": {}
   },
   {
    "name": "WindowBarsWide",
@@ -7677,11 +7667,11 @@
     5.2,
     0.03
    ],
-   "triangles": 916,
+   "triangles": 1010,
    "meshes": {
     "Bars": {
      "set": "Hs_Windows",
-     "triangles": 916,
+     "triangles": 1010,
      "size": [
       8.45,
       5.4136,
@@ -7713,10 +7703,9 @@
      "note": "bullets go through"
     }
    ],
+   "kind": "metal",
    "tags": [],
-   "attributes": {
-    "Kind": "Metal"
-   }
+   "attributes": {}
   },
   {
    "name": "WindowHacienda",
@@ -7724,10 +7713,6 @@
    "group": "4 windows",
    "pivot": "lower edge of the hole, middle, room side of the wall",
    "note": "tall window of the mansion, hole 4 x 8, with inner shutters that bang in the storm. Shutters are built shut.",
-   "breaks": [
-    "GlassL",
-    "GlassR"
-   ],
    "hole": {
     "at": [
      0.0,
@@ -7967,11 +7952,14 @@
      "kind": "turn"
     }
    ],
+   "kind": "wood",
    "tags": [
     "window"
    ],
-   "attributes": {
-    "Kind": "Wood"
+   "attributes": {},
+   "breaks": {
+    "GlassL": "glass",
+    "GlassR": "glass"
    }
   },
   {
@@ -7980,11 +7968,6 @@
    "group": "4 windows",
    "pivot": "lower edge of the hole, middle, room side of the wall",
    "note": "wide steel window of the money house, hole 8 x 5, plaster reveal without casing.",
-   "breaks": [
-    "GlassA",
-    "GlassB",
-    "GlassC"
-   ],
    "hole": {
     "at": [
      0.0,
@@ -8150,11 +8133,15 @@
      "note": "closed window"
     }
    ],
+   "kind": "wood",
    "tags": [
     "window"
    ],
-   "attributes": {
-    "Kind": "Wood"
+   "attributes": {},
+   "breaks": {
+    "GlassA": "glass",
+    "GlassB": "glass",
+    "GlassC": "glass"
    }
   },
   {
@@ -8163,10 +8150,6 @@
    "group": "4 windows",
    "pivot": "lower edge of the hole, middle, room side of the wall",
    "note": "white wooden window of an ordinary house, hole 4 x 5, two wings.",
-   "breaks": [
-    "GlassL",
-    "GlassR"
-   ],
    "hole": {
     "at": [
      0.0,
@@ -8342,11 +8325,14 @@
      ]
     }
    ],
+   "kind": "wood",
    "tags": [
     "window"
    ],
-   "attributes": {
-    "Kind": "Wood"
+   "attributes": {},
+   "breaks": {
+    "GlassL": "glass",
+    "GlassR": "glass"
    }
   },
   {
@@ -9014,12 +9000,11 @@
      "kind": "turn"
     }
    ],
+   "kind": "plastic",
    "tags": [
     "use"
    ],
-   "attributes": {
-    "Kind": "Plastic"
-   }
+   "attributes": {}
   },
   {
    "name": "PostWood",
@@ -9102,11 +9087,11 @@
     2.4026,
     0.778
    ],
-   "triangles": 1412,
+   "triangles": 1422,
    "meshes": {
     "Body": {
      "set": "Hs_Windows",
-     "triangles": 1412,
+     "triangles": 1422,
      "size": [
       3.48,
       2.4026,
@@ -9137,10 +9122,9 @@
      "yaw": 0
     }
    ],
+   "kind": "metal",
    "tags": [],
-   "attributes": {
-    "Kind": "Metal"
-   }
+   "attributes": {}
   },
   {
    "name": "RailFlight",
@@ -9497,10 +9481,9 @@
     "Hs_Windows"
    ],
    "colliders": [],
+   "kind": "plastic",
    "tags": [],
-   "attributes": {
-    "Kind": "Plastic"
-   }
+   "attributes": {}
   },
   {
    "name": "StairLanding",
@@ -11295,11 +11278,11 @@
     3.4488,
     1.5461
    ],
-   "triangles": 1125,
+   "triangles": 1112,
    "meshes": {
     "Body": {
      "set": "Hs_Soft",
-     "triangles": 1125,
+     "triangles": 1112,
      "size": [
       4.3158,
       3.4488,
@@ -11369,10 +11352,9 @@
      "yaw": 0
     }
    ],
+   "kind": "cloth",
    "tags": [],
-   "attributes": {
-    "Kind": "Cloth"
-   }
+   "attributes": {}
   },
   {
    "name": "ArmchairWood",
@@ -11469,11 +11451,11 @@
     4.0,
     3.88
    ],
-   "triangles": 2042,
+   "triangles": 2018,
    "meshes": {
     "Body": {
      "set": "Hs_Soft",
-     "triangles": 1742,
+     "triangles": 1718,
      "size": [
       5.1,
       4.0,
@@ -11531,10 +11513,9 @@
      "yaw": 0
     }
    ],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "BookShelf",
@@ -11920,11 +11901,11 @@
     1.7897,
     3.45
    ],
-   "triangles": 1270,
+   "triangles": 1266,
    "meshes": {
     "Body": {
      "set": "Hs_Soft",
-     "triangles": 886,
+     "triangles": 882,
      "size": [
       3.27,
       1.7897,
@@ -11969,12 +11950,11 @@
      "yaw": 0
     }
    ],
+   "kind": "cloth",
    "tags": [
     "use"
    ],
-   "attributes": {
-    "Kind": "Cloth"
-   }
+   "attributes": {}
   },
   {
    "name": "Cupboard",
@@ -12697,11 +12677,11 @@
     3.4483,
     1.5563
    ],
-   "triangles": 1769,
+   "triangles": 1727,
    "meshes": {
     "Body": {
      "set": "Hs_Soft",
-     "triangles": 1769,
+     "triangles": 1727,
      "size": [
       8.9158,
       3.4483,
@@ -12771,12 +12751,11 @@
      "yaw": 0
     }
    ],
+   "kind": "cloth",
    "tags": [
     "cover"
    ],
-   "attributes": {
-    "Kind": "Cloth"
-   }
+   "attributes": {}
   },
   {
    "name": "TableKitchen",
@@ -14367,12 +14346,11 @@
      "note": "only with open door"
     }
    ],
+   "kind": "metal",
    "tags": [
     "cover"
    ],
-   "attributes": {
-    "Kind": "Metal"
-   }
+   "attributes": {}
   },
   {
    "name": "Kettle",
@@ -14543,12 +14521,11 @@
      "kind": "turn"
     }
    ],
+   "kind": "wood",
    "tags": [
     "cover"
    ],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "KitchenCorner",
@@ -14606,12 +14583,11 @@
      "yaw": 0
     }
    ],
+   "kind": "wood",
    "tags": [
     "cover"
    ],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "KitchenDrawers",
@@ -14767,12 +14743,11 @@
      "kind": "slide"
     }
    ],
+   "kind": "wood",
    "tags": [
     "cover"
    ],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "KitchenSink",
@@ -14896,12 +14871,11 @@
      "kind": "turn"
     }
    ],
+   "kind": "wood",
    "tags": [
     "cover"
    ],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "KitchenWall",
@@ -15025,10 +14999,9 @@
      "kind": "turn"
     }
    ],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "Microwave",

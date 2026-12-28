@@ -124,6 +124,34 @@ for _, f in L.fronts do
 		M:put(f.model, at, { folder = "Houses", name = f.name })
 	end
 end
+-- a finished front brings a dark body behind its windows: it must not stand in a room of ours. What is over, beside and behind the room stays
+for _, m in F.Houses:GetChildren() do
+	local d = m:FindFirstChild("Dark")
+	for _, r in d and d:IsA("BasePart") and L.rooms or {} do
+		local w, h = d.CFrame, d.Size / 2
+		local ext = V(math.abs(w.RightVector.X) * h.X + math.abs(w.LookVector.X) * h.Z, h.Y, math.abs(w.RightVector.Z) * h.X + math.abs(w.LookVector.Z) * h.Z)
+		local lo, hi, a, b = d.Position - ext, d.Position + ext, V(r[1], r[3], r[5]), V(r[2], r[4], r[6])
+		if math.min(hi.X - a.X, b.X - lo.X, hi.Y - a.Y, b.Y - lo.Y, hi.Z - a.Z, b.Z - lo.Z) < 0.05 then
+			continue
+		end
+		local function piece(p, q)
+			local c = d:Clone()
+			c.Size, c.CFrame, c.Parent = q - p, CF((p + q) / 2), m
+		end
+		if hi.Y > b.Y then
+			piece(V(lo.X, b.Y, lo.Z), hi)
+			hi = V(hi.X, b.Y, hi.Z)
+		end
+		if hi.Z > b.Z then
+			piece(V(lo.X, lo.Y, b.Z), hi)
+		end
+		if lo.Z < a.Z then
+			piece(lo, V(hi.X, hi.Y, a.Z))
+		end
+		d:Destroy()
+		break
+	end
+end
 for _, n in L.baked do
 	M:put(n, CF())
 end
