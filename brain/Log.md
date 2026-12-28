@@ -946,3 +946,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28: Night order: finish the whole Horizon video by tomorrow, check very well, no questions while he sleeps; wait for his answer to my questions before starting.
 - 2026-12-28: Video answers: days shown on screen (5/20/40/100), ~45 s ok, keep his sounds (one version), make the whole video overnight, nothing else touched or posted.
 - 2026-12-28 The Horizon: full promo video finished overnight and sent (47 s). Nothing posted, game not touched. Waiting for his verdict.
+- 2026-12-28 The Horizon video, Day 20 upgrades: better chest beating + deep scream, his slap sound, 1 s stare, instant ground without ragdoll, his old Roblox death sound.
