@@ -52,7 +52,7 @@ for n, a in dict(BoothFrontA=(-14, -12, 15, BT, B2, B2 + .5), BoothFrontSill=(-1
                  BoothFrontOver=(-5, 0, 22.5, BT, B2, B2 + .5),
                  BoothLaneA=(-14, -13.5, 15, BT, B2 + .5, -86), BoothLaneSill=(-14, -13.5, 15, 18.2, -86, -79), BoothLaneTop=(-14, -13.5, 23, BT, -86, -79), BoothLaneB=(-14, -13.5, 15, BT, -79, B3 - .5),
                  BoothBackA=(-14, -12, 15, BT, B3 - .5, B3), BoothBackSill=(-12, -6, 15, 18.2, B3 - .5, B3), BoothBackTop=(-12, -6, 23, BT, B3 - .5, B3), BoothBackB=(-6, 0, 15, BT, B3 - .5, B3)).items(): box(n, *a, 'booth')
-box('GatePost', -28, -27.6, 15, 21, -82.2, -81.8, 'steel', 'Props'); box('GatePost', -23.8, -23.4, 15, 21, -82.2, -81.8, 'steel', 'Props')
+box('GatePost', -28, -27.85, 15, 20.4, -82.2, -81.8, 'steel', 'Props')
 box('BoothRoof', B0, B1, BT, BT + .5, B2, B3, 'ceil')
 box('BoothDesk', -13.5, -11.2, 17.9, 18.2, -85.8, -80.4, 'steel', 'Props'); box('BoothDeskLeg', -13.5, -11.4, 15, 17.9, -85.6, -85.3, 'steel', 'Props'); box('BoothDeskLeg', -13.5, -11.4, 15, 17.9, -80.9, -80.6, 'steel', 'Props')
 box('Board', -13.35, -12.15, 18.6, 21, -76.66, -76.5, 'dark', 'Props', solid=False)
@@ -102,7 +102,7 @@ box('ShaftW', SX - 1, SX, CEIL, 26, 73, 111, 'wall'); box('ShaftE', 45, 46, CEIL
 box('StairDoorA', SX, 36.5, 15, 26, 84, 84.6, 'wall'); box('StairDoorB', 41.5, 45, 15, 26, 84, 84.6, 'wall'); box('StairDoorOver', 36.5, 41.5, 22.5, 26, 84, 84.6, 'wall'); box('ClosetN', SX, 45, 14, 26, 73, 74, 'dark')
 bars += [[33.7, 3.2, 90, 33.7, 10.7, 104], [33.7, 10.7, 104, 33.7, 10.7, 110], [33.7, 0, 90, 33.7, 3.2, 90], [33.7, 7.5, 104, 33.7, 10.7, 104], [33.7, 3.75, 97, 33.7, 6.95, 97],
          [33.3, 18.2, 90, 39.2, 18.2, 90], [33.3, 15, 90, 33.3, 18.2, 90], [39.2, 15, 90, 39.2, 18.2, 90]]
-walls += [[33.3, 33.6, 0, 26, 91.5, 110], [33, 39.2, 15, 26, 89.8, 90.1], [36.4, 41.6, 15, 26, 84, 84.6], [-23.6, -14, 15, 25, -82.3, -82], [48.4, 53.6, 0, CEIL, 18, 19],   # rail, top rail, stair door, service door: only men come through
+walls += [[33.3, 33.6, 0, 26, 91.5, 110], [33, 39.2, 15, 26, 89.8, 90.1], [36.4, 41.6, 15, 26, 84, 84.6], [-23.4, -14, 15, 25, -81.5, -81.2], [48.4, 53.6, 0, CEIL, 18, 19],   # rail, top rail, stair door, service door: only men come through
           [-46.3, -46, 14, 60, -112, -96], [30, 30.3, 14, 60, -112, -96], [-46, 30, 14, 60, -112.3, -112]]
 # ------------------------------------------------------------ 12 cars. yaw 0 = nose to -z, 90 = nose to -x, 180 = +z, -90 = +x. bay = number on the key and on the floor
 def car(id, model, x, z, yaw, **o): cars.append(dict(id=id, model=model, x=x, z=z, yaw=yaw, **o))
@@ -154,9 +154,9 @@ def mark(name, x, z, lx, lz, what, y=None, **a): marks[name] = dict(at=[x, groun
 
 
 mark('BOOTH', -7, -99, -6, -84, 'checkpoint: on the sidewalk, the dark booth in front'); mark('DropStart', -18.6, -104.4, -18.4, -110, 'scene drop: he stands at her side window'); mark('RampTop', -14, -110, -40, -110, 'Rosa: middle of her van while it waits (path van_stand)')
-mark('CAP', -13.2, 98.2, 10, 101, 'checkpoint: beside her open door, black car in view'); mark('HOLD', -14, 106.5, -10, 60, 'checkpoint: behind her car'); mark('ROWS', -4, 71, -18, 20, 'checkpoint: behind the low wall in the middle'); mark('VAN', -20.5, 47.5, -21, 0, 'checkpoint: behind the barrier, 35 studs of clear way to the van')
-mark('KeyBoard', -11.6, -78.4, -12.7, -76, 'he stands here at the key board, the window to the ramp is right beside it'); mark('BoothWindow', -9.4, -77.6, -18, 40, 'here he sees the light on the ramp when he presses'); mark('SmallGate', -25.6, -85, -25.6, -70, 'before the small gate beside the arm')
-mark('Corner6', -11.4, 43.2, 9, 60, 'dark corner at pillar 6: HOLD to WAIT'); mark('CapUse', -13.4, 96.2, -18, 97, 'he takes the cap here')
+mark('CAP', -13, 99.4, 10, 101, 'checkpoint: beside her open door, black car in view'); mark('HOLD', -14, 106.5, -10, 60, 'checkpoint: behind her car'); mark('ROWS', -4, 71, -18, 20, 'checkpoint: behind the low wall in the middle'); mark('VAN', -20.5, 47.5, -21, 0, 'checkpoint: behind the barrier, 35 studs of clear way to the van')
+mark('KeyBoard', -11.6, -78.4, -12.7, -76, 'he stands here at the key board, the window to the ramp is right beside it'); mark('BoothWindow', -9.4, -77.6, -18, 40, 'here he sees the light on the ramp when he presses'); mark('SmallGate', -26.1, -85, -26.1, -70, 'before the small gate beside the arm')
+mark('Corner6', -11.4, 43.2, 9, 60, 'dark corner at pillar 6: HOLD to WAIT'); mark('CapUse', -13.2, 98.6, -17, 96, 'he takes the cap here')
 mark('Pillar9', 12, 17, 14, 60, 'M4_1, his back to the ramp'); mark('Pillar12', 12.2, 91.5, 4, 110, 'M4_2, his back to the ramp'); mark('Pillar14', 24, 44, -14, 97, 'M4_5'); mark('Pillar15', 24, 71, -14, 97, 'M4_6'); mark('LaneLeft', -33, 60, -14, 97, 'M4_3'); mark('LaneRight', 18, 55, -14, 97, 'M4_4')
 mark('StairFoot', 31, 88, 29, 89, 'SPY, eyes on the floor'); mark('SpyOut', 36.3, 86.5, 36.3, 100, 'he is gone behind the first steps'); mark('EndWall1', 28, 103, 0, 99, 'M4_6 along the end wall'); mark('EndWall2', -4, 99.5, -14, 99, 'M4_6 comes from behind')
 for i, p in enumerate(((-24, 66), (-20, 52), (-16, 34)), 1): mark(f'Near{i}', *p, -14, 97, 'where the men in the middle stand in flash 2, 3, 4')
@@ -170,8 +170,8 @@ mark('BlackCarRear', 3.7, 104.8, -12, 104.8, 'VARGO sits here, back seat, behind
 for i, (x, z, y) in enumerate(((4.2, 101.2, 0), (14, 99.5, 0), (30, 91, 0), (36.3, 88.5, 0), (36.3, 104.8, 7.5), (42.4, 106.5, 7.5), (42.4, 89, 15), (39, 80, 15)), 1): n = [(14, 99.5), (30, 91), (36.3, 88.5), (36.3, 104), (42.4, 107), (42.4, 90), (39, 80), (39, 76)][i - 1]; mark(f'Hat{i}', x, z, *n, 'the hat walks: car, stair, door', y=y)
 mark('VanStop', -21, 3, -21, 60, 'middle of the standing van, Rosa is in it'); mark('VanJump', -20.6, 16.5, -21, 0, 'he kicks and jumps in here'); mark('VanRide', -21, 7, -21, 60, 'he stands in the van, looks back at the deck (floor of the van)', y=2.35); mark('Rosa', -19.4, -1.6, -19.4, -40, 'Rosa at the wheel while the van stands', y=3.1)
 CAMS = dict(CamStreet=((-6, 17.2, -104), (-14, 19, -84), 'the warm booth in the black front'), CamStreet2=((-8, 19.5, -99), (26, 20, -124), 'along the street'), CamBooth=((-3, 19.5, -86), (-10, 18.6, -70), 'key board and window'), CamRamp=((-11, 11.5, -40), (-18, 4, 60), 'down the ramp, the 2 at the end'),
-            CamDeck=((-18, 4.5, 4), (-10, 5, 97), 'first look into the deck'), CamCap=((-13, 4.5, 95.6), (-18, 2.2, 97), 'cap on the seat'), CamHat=((-12.6, 4.5, 98.5), (30, 5, 94), 'black car, stair, exit light'),
-            CamVan1=((-15.4, 16.2, -90), (-21, 18, -80), 'film van 1: outside at the booth, low'), CamVan2=((-26.8, 12, -34), (-20, 11, -52), 'film van 2: on the ramp from the wall'), CamVan3=((-15.5, 5.2, 30), (-21, 4, 0), 'film van 3: over his shoulder, grille and van'), CamVan4=((-19.5, 3.6, 20), (-21, 4.2, 10), 'film van 4: the back doors, close'), CamVan5=((-21, 7, 6), (-21, 4, 60), 'film van 5: inside, looking back (rides along: StandBack)'),
+            CamDeck=((-18, 4.5, 4), (-10, 5, 97), 'first look into the deck'), CamCap=((-13.2, 4.5, 98.8), (-17, 2, 96.4), 'cap on the seat'), CamHat=((-12.6, 4.5, 98.5), (30, 5, 94), 'black car, stair, exit light'),
+            CamVan1=((-26.4, 16.6, -92.5), (-20, 18, -80), 'film van 1: outside at the booth, low'), CamVan2=((-26.8, 12, -34), (-20, 11, -52), 'film van 2: on the ramp from the wall'), CamVan3=((-15.5, 5.2, 30), (-21, 4, 0), 'film van 3: over his shoulder, grille and van'), CamVan4=((-19.5, 3.6, 20), (-21, 4.2, 10), 'film van 4: the back doors, close'), CamVan5=((-21, 7, 6), (-21, 4, 60), 'film van 5: inside, looking back (rides along: StandBack)'),
             CamLaneA=((-33, 4.5, 94), (-33.4, 3, 12), 'left lane, light of car 8'), CamCross=((26, 4.5, 54), (-36, 4, 54), 'across the middle'), CamLaneD=((18, 4.5, 90), (18, 3, 12), 'lane D, light of car 5'), CamStair=((38, 11.9, 107), (10, 2, 60), 'from the landing over the deck'), CamService=((49, 4.5, 22), (49, 5, 70), 'service passage'))
 for n, (a, b, w) in CAMS.items(): marks[n] = dict(at=list(a), look=[b[0], b[2]], what='camera: ' + w, attr={'Camera': True, 'LookY': b[1], 'Far': round(math.hypot(b[0] - a[0], b[2] - a[2]), 1)})
 
@@ -195,16 +195,16 @@ def use(id, x, y, z, what, **a): uses.append(dict(id=id, at=[x, y, z], what=what
 
 HOOKS = {2: (-12.45, 20.3), 5: (-13.05, 20.3), 8: (-12.45, 19.4), 11: (-13.05, 19.4)}
 for n, (x, y) in HOOKS.items(): use(f'key{n}', x, y, -77, f'key with the tag {n}, car {KEYS[n][0]}', Verb='TAKE', Label='KEY %d' % n, Sound='keys', Reach=7, Flag=f'key{n}')
-use('gate', -25.6, 18, -82, 'the small gate beside the arm', Verb='OPEN', Reach=7, Need='key2', Flag='small_gate', Without='nokey')
+use('gate', -26.1, 18, -82, 'the small gate beside the arm', Verb='OPEN', Reach=7, Need='key2', Flag='small_gate', Without='nokey')
 use('wait', -10.6, 3, 42.6, 'dark corner at pillar 6', Verb='WAIT', Hold=1.2, Reach=6); use('cap', -16.4, 3, 96.6, "Marco's cap on the seat", Verb='TAKE', Label='THE CAP', Reach=6.5); use('ticket', -16.9, 3.4, 92.2, 'parking ticket under the wiper', Verb='READ', Label='THE TICKET', Reach=6, Always=True)
 use('van', -21, 3.4, 12.6, 'KICK the low corner of the doors, twice', Verb='KICK', Reach=8, Again=True)
 VAN_Z = 3.0                           # middle of the standing van, its open end at z 12.2
-paths['van_in'] = dict(attr=dict(Speed=30, Start=True, Stop=True, Gas=16, Brake=26), pts=[[-21, 14.4, -122], [-21, 14.5, -108], [-21, 15, -98], [-21, 15, -84], [-21, 15, -71], [-21, 10, -50], [-21, 4, -26], [-21, 0, -8], [-21, 0, VAN_Z]], what='RosaVan, backwards: street, barrier (point 4), ramp, stands')
+paths['van_in'] = dict(attr=dict(Speed=30, Start=True, Stop=True, Gas=16, Brake=26), pts=[[-18.7, 14.4, -122], [-18.7, 14.5, -108], [-18.7, 15, -98], [-18.7, 15, -84], [-18.7, 15, -71], [-20, 10, -50], [-21, 4, -26], [-21, 0, -8], [-21, 0, VAN_Z]], what='RosaVan, backwards: street, barrier (point 4), ramp, stands')
 paths['van_out'] = dict(attr=dict(Speed=30, Start=True, Stop=False, Gas=15), pts=[p for p in reversed(paths['van_in']['pts'])], what='RosaVanOut, forwards: up and away')
 paths['van_stand'] = dict(attr=dict(Speed=6, Stop=True), pts=[[-12, 14.4, -110], [-14, 14.4, -110]], what='RosaVanOut stands at the ramp top (put = true)')
 paths['van_away'] = dict(attr=dict(Speed=24, Start=True, Stop=False, Gas=9), pts=[[-14, 14.4, -110], [-32, 14.4, -111], [-45, 14.4, -118], [-52, 14.4, -134], [-52, 14.4, -160], [-52, 14.4, -205]], what='RosaVanOut drives round the corner')
 data = dict(dead=DEAD, numbers=dict(beam=BEAM, ceiling=CEIL, street=STREET, low=LOW, lampY=LAMP_Y), boxes=boxes, slopes=slopes, stairs=stairs, walls=walls, bars=bars, barriers=BARRIERS, cars=cars, lamps=lamps, marks=marks, areas=areas, beams=beams, rooms=rooms, noises=noises, uses=uses, paths=paths,
-            keys=[dict(n=n, car=c, lane=l, hook=HOOKS[n]) for n, (c, l) in KEYS.items()], start=dict(at=[-7, 15.1, -99], look=[-6, 0, -84]), barrier=dict(x=-14.75, z=-82))
+            keys=[dict(n=n, car=c, lane=l, hook=HOOKS[n]) for n, (c, l) in KEYS.items()], start=dict(at=[-7, 15.1, -99], look=[-6, 0, -84]), barrier=dict(x=-23.9, z=-82))
 json.dump(data, open(HERE / 'layout.json', 'w'), indent=0, separators=(',', ':'))
 
 # ------------------------------------------------------------ RS.Look.Map_M4, the form of AlleyData
@@ -277,7 +277,7 @@ for n, m in marks.items():
     if big or n.startswith(('Pillar', 'Lane', 'Stair', 'Corner', 'FuseB')) and not n[-1:] in '1234' or n.startswith('Pillar'): d.text((a[0] + 6, a[1] - 6), n, fill=c, font=F)
 for r, (x, zs) in ROWX.items(): a = P(x + 2.4, 1.4); d.text(a, f'row{r}', fill=(120, 240, 160), font=F)
 for t, x, z in (('STREET', 34, -103), ('BOOTH', -1, -87), ('RAMPDOWN', -8.5, -45), ('DECK', 26, 104), ('STAIR', 44, 101), ('SERVICE', 55.6, 40), ('barrier', -14, -90)): d.text(P(x, z), t, fill=(214, 214, 206), font=FB)
-rect(-26.4, -14.8, -82.3, -81.7, fill=(216, 69, 42)); rect(RX0, RX1, -.4, .2, fill=(216, 69, 42)); im.save(HERE / 'top.png', optimize=True)
+rect(-23.4, -14.2, -82.3, -81.7, fill=(216, 69, 42)); rect(RX0, RX1, -.4, .2, fill=(216, 69, 42)); im.save(HERE / 'top.png', optimize=True)
 
 # ------------------------------------------------------------ tables of the README
 f = HERE / 'README.md'; t = f.read_text() if f.exists() else '<!-- AUTO -->\n<!-- /AUTO -->\n'; n1 = lambda v: ' '.join(('%.1f' % x).rstrip('0').rstrip('.') for x in v)

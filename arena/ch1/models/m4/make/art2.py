@@ -52,10 +52,19 @@ def keys():
     im = new(400, 400); d = ImageDraw.Draw(im)     # a black thumb on the peak: oil of the workshop
     for r_, a0, a1 in [(r, r * 7 % 40 - 20, 330 + r * 11 % 40) for r in range(14, 176, 15)]: d.arc([200 - r_ * .74, 200 - r_, 200 + r_ * .74, 200 + r_], a0, a1, fill=(18, 16, 16, 235), width=9)
     save(eat(im.filter(ImageFilter.GaussianBlur(1.2)), 7, .18, 10, .25), 'thumb')
-    im = new(512, 512); d = ImageDraw.Draw(im); C = (226, 214, 190, 255); d.ellipse([20, 20, 492, 492], outline=C, width=18); text(d, (256, 170), "MARCO'S", font(BOLD, 104), C, 2); text(d, (256, 262), 'TIRES', font(BOLD, 100), C, 12); d.line([(130, 330), (380, 330)], fill=C, width=8); d.polygon([(150, 360), (196, 350), (214, 372), (330, 384), (346, 366), (384, 376), (366, 398), (384, 422), (340, 420), (326, 404), (210, 394), (188, 412)], fill=C); save(im, 'capbadge')
+    im = new(512, 512); d = ImageDraw.Draw(im); C = (226, 214, 190, 255); d.ellipse([20, 20, 492, 492], outline=C, width=18); text(d, (256, 170), "MARCO'S", font(BOLD, 104), C, 2); text(d, (256, 262), 'AUTO', font(BOLD, 112), C, 14); d.line([(130, 330), (380, 330)], fill=C, width=8); d.polygon([(150, 360), (196, 350), (214, 372), (330, 384), (346, 366), (384, 376), (366, 398), (384, 422), (340, 420), (326, 404), (210, 394), (188, 412)], fill=C); save(im, 'capbadge')
     im = new(256, 256); d = ImageDraw.Draw(im); C = (62, 44, 24, 255); text(d, (128, 122), '1', font(SERIF, 190), C); d.ellipse([12, 12, 244, 244], outline=C, width=6); [d.ellipse([128 + 106 * math.cos(a) - 4, 128 + 106 * math.sin(a) - 4, 128 + 106 * math.cos(a) + 4, 128 + 106 * math.sin(a) + 4], fill=C) for a in np.linspace(0, math.tau, 37)]; save(im, 'coin')
     im = new(1024, 128); d = ImageDraw.Draw(im); [d.polygon([(x, 0), (x + 64, 0), (x + 0, 128), (x - 64, 128)], fill=(28, 30, 32, 255)) for x in range(0, 1100, 128)]; save(im, 'hazb')
 
 
+@art
+def steel():
+    im, d = board(900, 404, (206, 202, 182), 10, (120, 34, 30), 14); text(d, (450, 130), 'LEAVE THE KEY.', font(BOLD, 128), (120, 34, 30, 255), 2); text(d, (450, 268), 'WE MOVE THE CARS.', font(BOLD, 104), INK, 1); save(im, 'leave')
+    im = new(1200, 120); d = ImageDraw.Draw(im); [text(d, (158 + i * 294, 60), f'ROW {i + 1}', font(BOLD, 92), INK, 2) for i in range(4)]; save(im, 'rows')
+    im, d = paper(1050, 180, 21, (222, 206, 142)); d.text((30, 14), 'Row 3 falls out when it rains.', font=hand(66), fill=(36, 48, 92, 255)); d.text((30, 92), 'Hit the lid. Ivo', font=hand(60), fill=(36, 48, 92, 255)); save(im, 'fuse')
+    im = new(450, 400); d = ImageDraw.Draw(im); d.polygon([(225, 14), (438, 386), (12, 386)], fill=(196, 160, 66, 255)); d.line([(225, 14), (438, 386), (12, 386), (225, 14)], fill=(30, 30, 30, 255), width=16, joint='curve'); d.polygon([(250, 110), (170, 262), (222, 262), (196, 356), (290, 218), (236, 218)], fill=(30, 30, 30, 255)); save(im, 'bolt')
+    im = new(1200, 900); d = ImageDraw.Draw(im); t = Image.new('RGBA', (1000, 300)); q = ImageDraw.Draw(t); q.text((20, 60), 'Friday the 23rd.', font=hand(128), fill=(38, 34, 78, 255)); t = t.rotate(4, expand=True); im.alpha_composite(t, (110, 260)); text(d, (600, 846), 'HOLLIS PHOTO  9 x 12', font('Carlito', 40), (150, 142, 124, 255), 6); save(im, 'friday')
+
+
 if __name__ == '__main__':
-    for n in sys.argv[1:] or ('signs', 'keys'): DO[n]()
+    for n in sys.argv[1:] or ('signs', 'keys', 'steel'): DO[n]()

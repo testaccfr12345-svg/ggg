@@ -387,7 +387,7 @@
 ["CamRow4To",4.8,4,-42.2,4.8,-47.2,{"Camera":true},"point CamRow4 looks at"],
 ["CamRow3",11.4,4.5,-41.3,4.8,-42.2,{"Camera":true},"shot 4: her face from the side"],
 ["CamRow3To",4.8,3.9,-42.2,4.8,-47.2,{"Camera":true},"point CamRow3 looks at"],
-["CamCoins",11.4,4.5,-41.3,7.2,-42.1,{"Camera":true},"shot 6: the coins on the seat"],
+["CamCoins",10.4,4.5,-43.2,7.2,-42.1,{"Camera":true},"shot 6: the coins on the seat"],
 ["CamCoinsTo",7.2,1.5,-42.1,7.2,-47.1,{"Camera":true},"point CamCoins looks at"],
 ["CamSlot",17.9,4.5,-38,18.1,-39.8,{"Camera":true},"shot 6: his hand at the slot"],
 ["CamSlotTo",18.1,3.8,-39.8,18.1,-44.8,{"Camera":true},"point CamSlot looks at"],

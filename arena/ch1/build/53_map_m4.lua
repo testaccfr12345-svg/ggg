@@ -84,15 +84,15 @@ for _, b in L.barriers do
 end
 
 -- ===== things that move: barrier, stair door, service door
-local b = L.barrier -- the arm goes to -x. Its long end falls when the van comes: flag barrier
+local b = L.barrier -- the arm goes to +x. Its long end falls when the van comes: flag barrier
 M:part(V(1.15, 3.5, 0.95), V(b.x, L.numbers.street + 1.75, b.z), { 150, 154, 146 }, "Metal", "Props", { Name = "BarrierPost" })
 local y = L.numbers.street + 2.95
-M:part(V(3, 0.36, 0.16), V(b.x - 1.7, y, b.z - 0.7), { 190, 190, 182 }, "Metal", "Moving", { Name = "ArmA" })
+M:part(V(3, 0.36, 0.16), V(b.x + 1.7, y, b.z + 0.7), { 190, 190, 182 }, "Metal", "Moving", { Name = "ArmA" })
 local arm = thing("ArmB", { Kind = "drop", Flag = "barrier", Fall = 2.8, Sound = "gate_creak" })
-for i = 0, 7 do
-	M:part(V(1, 0.36, 0.16), V(b.x - 3.7 - i, y, b.z - 0.7), if i % 2 == 0 then { 178, 44, 32 } else { 190, 190, 182 }, "Metal", arm, { Name = "Arm" })
+for i = 0, 5 do -- the finished arm is 2 studs too long for this lane: it gets scaled
+	M:part(V(1, 0.36, 0.16), V(b.x + 3.7 + i, y, b.z + 0.7), if i % 2 == 0 then { 178, 44, 32 } else { 190, 190, 182 }, "Metal", arm, { Name = "Arm" })
 end
-arm.WorldPivot = CF(b.x - 7.2, y, b.z - 0.7)
+arm.WorldPivot = CF(b.x + 6.2, y, b.z + 0.7)
 local d = thing("ExitDoor", { Kind = "door", Flag = "stair_door", Open = CFrame.Angles(0, math.rad(-104), 0), Seconds = 0.7, Sound = "door_open", SoundShut = "door_shut" })
 M:part(V(5, 7.5, 0.3), V(39, L.numbers.street + 3.75, 84.3), { 92, 108, 100 }, "Metal", d, { Name = "Leaf" })
 d.WorldPivot = CF(36.5, L.numbers.street, 84.3)
@@ -101,13 +101,13 @@ M:part(V(5, 7.6, 0.3), V(51, 3.8, 18.5), { 92, 108, 100 }, "Metal", d, { Name = 
 d.WorldPivot = CF(48.5, 0, 18.5)
 d = thing("SmallGate", { Kind = "door", Flag = "small_gate", Open = CFrame.Angles(0, math.rad(96), 0), Seconds = 0.9, Sound = "gate_creak" }) -- beside the arm, opens only with key 2
 for i = 0, 8 do
-	M:part(V(0.12, 5, 0.12), V(b.x - 9.25 - i * 0.42, L.numbers.street + 2.8, b.z), { 104, 112, 110 }, "Metal", d, { Name = "Rod", CanCollide = false })
+	M:part(V(0.12, 5, 0.12), V(b.x - 0.75 - i * 0.39, L.numbers.street + 2.8, b.z), { 104, 112, 110 }, "Metal", d, { Name = "Rod", CanCollide = false })
 end
 for _, h in { 0.4, 5.2 } do
-	M:part(V(3.7, 0.16, 0.16), V(b.x - 10.95, L.numbers.street + h, b.z), { 104, 112, 110 }, "Metal", d, { Name = "Frame", CanCollide = false })
+	M:part(V(3.25, 0.16, 0.16), V(b.x - 2.3, L.numbers.street + h, b.z), { 104, 112, 110 }, "Metal", d, { Name = "Frame", CanCollide = false })
 end
-M:part(V(3.7, 5.2, 0.2), V(b.x - 10.95, L.numbers.street + 2.8, b.z), { 104, 112, 110 }, "Metal", d, { Name = "Body", Transparency = 1, CanQuery = false })
-d.WorldPivot = CF(-23.8, L.numbers.street, b.z)
+M:part(V(3.25, 5.2, 0.2), V(b.x - 2.3, L.numbers.street + 2.8, b.z), { 104, 112, 110 }, "Metal", d, { Name = "Body", Transparency = 1, CanQuery = false })
+d.WorldPivot = CF(b.x - 0.6, L.numbers.street, b.z)
 -- roll grille at the foot of the ramp: up as long as the flag grille is not set. grille_torn = what the van leaves of it
 d = thing("Grille", { Kind = "shutter", Flag = "!grille", Open = L.numbers.beam + 1, Top = L.numbers.ceiling - 0.2, Seconds = 2.2, Sound = "shutter_up", SoundShut = "shutter_up" })
 for i = 0, 21 do
@@ -145,7 +145,7 @@ for _, p in her:GetChildren() do -- grey step: its own colour, its picture comes
 		p.TextureID, p.Material, p.Color = "", Enum.Material.Metal, Color3.fromRGB(104, 110, 112)
 	end
 end
-local herDoor = thing("HerDoor", { Kind = "door", Flag = "car_open", Open = CFrame.Angles(0, math.rad(62), 0), Seconds = 0.8, Sound = "car_doors" }) -- the door to the cap: shut until car_open
+local herDoor = thing("HerDoor", { Kind = "door", Flag = "car_open", Open = CFrame.Angles(0, math.rad(68), 0), Seconds = 0.8, Sound = "car_doors" }) -- the door to the cap: shut until car_open
 herDoor.WorldPivot = her:GetPivot() * CF(2.75, 0, -2.57)
 for _, n in { "DoorFR", "WinFR" } do
 	her[n].Parent = herDoor
