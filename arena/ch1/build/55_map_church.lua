@@ -16,8 +16,8 @@ local LOOK = {
 	Stone = { "Concrete", "Church_Stone", { 255, 255, 255 } }, Slabs = { "Slate", "Church_Floor", { 200, 196, 192 } }, StoneWet = { "Slate", "Church_Floor", { 176, 180, 186 } }, Cobble = { "Cobblestone", "Church_Cobble", { 255, 255, 255 } },
 	Fresh = { "Concrete", "", { 206, 203, 192 } },
 	Outside = { "Concrete", "Church_Outside", { 255, 255, 255 } }, OutFoot = { "Concrete", "Church_Outside", { 142, 122, 112 } }, SlabWet = { "Concrete", "M1_SlabWet" }, AsphaltWet = { "Asphalt", "M1_AsphaltWet" }, BrickGrey = { "Brick", "M1_BrickGrey" },
-	Boards = { "WoodPlanks", "Church_Boards", { 176, 176, 178 } }, Beam = { "Wood", "Church_Oak", { 176, 176, 178 } }, Oak = { "Wood", "Church_Oak", { 255, 255, 255 } }, OakDark = { "Wood", "Church_Oak", { 190, 180, 172 } }, Roof = { "Slate", "Church_Tiles", { 210, 206, 206 } },
-	Iron = { "Metal", "HitMetal", { 40, 41, 43 } }, Brass = { "Metal", "HitMetal", { 128, 104, 62 } }, Tin = { "Metal", "HitMetal", { 88, 91, 92 } }, Linen = { "Fabric", "HitFabric", { 172, 168, 157 } }, Red = { "Fabric", "HitFabric", { 82, 38, 36 } }, Card = { "Cardboard", "HitCardboard", { 164, 138, 106 } }, Bag = { "Fabric", "HitFabric", { 168, 146, 114 } },
+	Boards = { "WoodPlanks", "Church_Boards", { 176, 176, 178 } }, Beam = { "Wood", "Church_Oak", { 176, 176, 178 } }, Oak = { "Wood", "Church_Oak", { 255, 255, 255 } }, OakDark = { "Wood", "Church_Oak", { 214, 208, 202 } }, Roof = { "Slate", "Church_Tiles", { 210, 206, 206 } },
+	Iron = { "Metal", "HitMetal", { 40, 41, 43 } }, Brass = { "Metal", "HitMetal", { 128, 104, 62 } }, Tin = { "Metal", "HitMetal", { 88, 91, 92 } }, Linen = { "Fabric", "HitFabric", { 172, 168, 157 } }, Red = { "Fabric", "HitFabric", { 82, 47, 44 } }, Card = { "Cardboard", "HitCardboard", { 164, 138, 106 } }, Bag = { "Fabric", "HitFabric", { 168, 146, 114 } },
 	-- plain ones: too small for a picture
 	Sand = { "Sand", "", { 112, 102, 86 } }, Wax = { "SmoothPlastic", "", { 214, 202, 172 } }, Wick = { "SmoothPlastic", "", { 24, 20, 18 } }, Dark = { "SmoothPlastic", "", { 18, 18, 19 } }, Paper = { "SmoothPlastic", "", { 206, 202, 188 } }, Leaf = { "SmoothPlastic", "", { 70, 86, 62 } }, Ivory = { "SmoothPlastic", "", { 192, 184, 160 } },
 	PaperRed = { "SmoothPlastic", "", { 74, 36, 33 } }, PaperGreen = { "SmoothPlastic", "", { 62, 84, 66 } }, Honey = { "SmoothPlastic", "", { 140, 92, 36 } }, Bread = { "Sandstone", "", { 142, 100, 62 } }, Onion = { "SmoothPlastic", "", { 150, 104, 62 } }, Jar = { "Glass", "", { 190, 204, 200 } }, Water = { "SmoothPlastic", "", { 38, 44, 50 } }, StoneStep = { "Slate", "Church_Floor", { 205, 205, 205 } },
@@ -66,8 +66,9 @@ local function own(name, at, host, tint) -- one of the things only this church h
 	m.Name, m.Parent = name, host or F.Props
 	return m
 end
--- a model of a kit. While its pictures are not there yet the surfaces of this church lie on it
+-- a model of a kit. Stone, wood and doors wear the surfaces of this church (one lime, one dark oak everywhere); small things keep their own pictures when these are there
 local CLAD = { MN_ChurchWood = "Oak", MN_ChurchStone = "Lime", MN_ChurchDoor = "Oak", MN_ChurchSmall = "Brass" }
+local OURS = { MN_ChurchWood = true, MN_ChurchStone = true, MN_ChurchDoor = true }
 local CLADMESH = { Cloth = "Linen", CurtainL = "Red", CurtainR = "Red", Bell = "Brass", Clapper = "Iron", Yoke = "OakDark" }
 local function kit(name, at, o)
 	local m = M:prop(name, at, o)
@@ -78,7 +79,7 @@ local function kit(name, at, o)
 			continue
 		end
 		local e = p:IsA("MeshPart") and about[p.Name]
-		if e and e.set and not K.has(e.set .. "_C") and not (o and o.skin) and (CLADMESH[p.Name] or CLAD[e.set]) then
+		if e and e.set and (OURS[e.set] or not K.has(e.set .. "_C")) and not (o and o.skin) and (CLADMESH[p.Name] or CLAD[e.set]) then
 			p:ClearAllChildren()
 			p.TextureID = ""
 			finish(p, CLADMESH[p.Name] or CLAD[e.set])
@@ -153,10 +154,8 @@ end
 for _, c in L.columns do
 	local at = CF(c[1], c[2], c[3])
 	local m = kit("ChurchColumn", at, { folder = "Buildings" })
-	if not K.has("MN_ChurchStone_C") then
-		round(m, at, 2.115, 2.4, 0, 1.02, 0, "Dado")
-		round(m, at, 2.14, 0.1, 0, 3.4, 0, "DadoLine")
-	end
+	round(m, at, 2.115, 2.4, 0, 1.02, 0, "Dado")
+	round(m, at, 2.14, 0.1, 0, 3.4, 0, "DadoLine")
 	under(c[1], 0, c[3], 2.9, 2.9)
 end
 local R0, R1 = 4.05, 4.8
@@ -179,7 +178,7 @@ for _, w in L.windows do
 	local at = CF(w[1], w[2], w[3]) * A(0, rad(w[4]), 0)
 	local m = kit("ChurchWindow" .. w[5], at, { folder = "Buildings", skin = { MN_ChurchGlass = "Church_Glass" }, name = "Window" })
 	local frame, glass = m:FindFirstChild("Frame"), m:FindFirstChild("Glass")
-	if frame and not K.has("MN_ChurchStone_C") then
+	if frame then
 		frame:ClearAllChildren()
 		frame.TextureID = ""
 		finish(frame, "Stone")
@@ -261,6 +260,8 @@ function MAKE.GalleryDoor(m, at) -- to the gallery stairs, shut
 end
 function MAKE.FoodShelf(m, at) -- what people leave for people
 	own("FoodShelf", at, m)
+	round(m, CF(-18.9, 5.97, -13.9), 0.44, 0.62, 0, 0, 0, "Jar").Transparency = 0.7 -- a candle in a jam jar on top
+	round(m, CF(-18.9, 5.99, -13.9), 0.36, 0.4, 0, 0, 0, "Wax")
 	solid(m, at, V(1.8, 6.2, 6.2), V(0, 3.1, 0))
 	under(at.X, 0, at.Z, 2, 6.4)
 end

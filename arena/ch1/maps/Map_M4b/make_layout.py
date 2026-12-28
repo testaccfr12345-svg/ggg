@@ -88,7 +88,7 @@ D = dict(
         capfloor=dict(at=[1.3, 2.6, 2.0], Verb="PICK UP", Reach=8),
         window=dict(at=[0, 5.7, -2.1], Verb="KNOCK", Again=True, Reach=6)),
     paths=dict(LaneL=[[-6.5, 0, 87], [-6.5, 0, 62], [-6.5, 0, 35]], LaneR=[[6.5, 0, 87], [6.5, 0, 62], [6.5, 0, 35]], Ram=[[0, 0, 87], [0, 0, 47], [0, 0, 17.3]]),
-    look=dict(ClockTime=10, Latitude=75, Brightness=0.55, ShiftTop=[190, 206, 240], Ambient=[74, 84, 102], OutdoorAmbient=[88, 102, 126], EnvDiffuse=0.25, EnvSpecular=1, Exposure=0.45, AtmoDensity=0.3, AtmoOffset=0, AtmoHaze=1.5, AtmoColor=[62, 74, 94], AtmoDecay=[42, 52, 68],
+    look=dict(ClockTime=10, Latitude=75, Brightness=0.55, BrightnessLow=0.2, AmbientLow=[86, 98, 120], ShiftTop=[190, 206, 240], Ambient=[74, 84, 102], OutdoorAmbient=[88, 102, 126], EnvDiffuse=0.25, EnvSpecular=1, Exposure=0.45, AtmoDensity=0.3, AtmoOffset=0, AtmoHaze=1.5, AtmoColor=[62, 74, 94], AtmoDecay=[42, 52, 68],
               CCContrast=0.07, CCBrightness=0.015, CCSaturation=0.02, CCTint=[250, 252, 255], BloomIntensity=0.6, BloomSize=20, BloomThreshold=1.1),
 )
 (HERE / "layout.json").write_text(json.dumps(D, indent=1))

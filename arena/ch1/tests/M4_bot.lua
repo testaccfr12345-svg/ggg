@@ -4,7 +4,7 @@ local RS, RunService, Path = game:GetService("ReplicatedStorage"), game:GetServi
 local player = T.plr()
 local remote, ask = RS:WaitForChild("Mission"), RS:WaitForChild("M4Ask", 20)
 local KIND, START, SNAPS = workspace:GetAttribute("Run_") or "quiet", workspace:GetAttribute("Start_"), workspace:GetAttribute("Snaps")
-T.script([[ shared.Use = require(game.ReplicatedStorage.Use) shared.Hud = require(game.ReplicatedStorage.HudText) shared.Control = require(game.ReplicatedStorage.Control) shared.Loop = require(game.ReplicatedStorage.StreetLoop) shared.Places = require(game.ReplicatedStorage.Places) ]])
+T.script([[ shared.Use = require(game.ReplicatedStorage.Use) shared.Hud = require(game.ReplicatedStorage.HudText) shared.Control = require(game.ReplicatedStorage.Control) shared.Loop = require(game.ReplicatedStorage.StreetLoop) shared.Places = require(game.ReplicatedStorage.Places) shared.Loot = require(game.ReplicatedStorage.Loot) shared.Menus = require(game.ReplicatedStorage.Menus) ]])
 local function out(...) print(string.format("BOT %6.1f", T.now()), ...) end
 local function wrong(...) out("WRONG", ...) end
 local plan, mine, count, said, texts, caps = 0, {}, {}, {}, {}, {}
@@ -36,7 +36,7 @@ end
 local function go(p, near) -- a real way there
 	p = type(p) == "string" and mark(p) or p
 	for try = 1, 3 do
-		local way = Path:CreatePath({ AgentRadius = 1.6, AgentHeight = 5, AgentCanJump = false })
+		local way = Path:CreatePath({ AgentRadius = 1.2, AgentHeight = 5, AgentCanJump = false })
 		local ok = pcall(function() way:ComputeAsync(T.root().Position, p + Vector3.new(0, 1, 0)) end)
 		local list = ok and way:GetWaypoints() or {}
 		local good = #list > 0
@@ -47,7 +47,7 @@ local function go(p, near) -- a real way there
 end
 local function press(id, limit, quiet) -- looks at it, waits for its word, presses it, holds if it has to
 	local u = map().Uses:FindFirstChild(id)
-	local at = u and u.Position or id == "shotgun2" and Vector3.new(-18, 0.6, 40)
+	local at = u and u.Position or id == "shotgun2" and Vector3.new(-18, 0.6, 40) or id == "shotgun" and shared.Loot.spot(nil, "shotgun").Position
 	local e = os.clock() + (limit or 4)
 	repeat if at then aim(at, 0.1) end nap(0.05) until shared.Use.shown() == id or os.clock() > e
 	local now, word, _, hold = shared.Use.shown()
@@ -105,7 +105,7 @@ function P.rows(n)
 	snap("rows0") if (KIND == "falls" or KIND == "wrong") and n == 1 then nap(12) hurt() end
 	if KIND == "fight" then return P.shoot(100) end
 	hide("Hide2") nap(6) men() till(function() return flag("dark_row2") end, 30, "row 2") nap(1) snap("row2") till(function() return alive("M4_11") > 0 end, 20, "the big man") nap(5) men() snap("heavy") key(true) nap(0.6) snap("heavy_blind") nap(3)
-	if KIND ~= "wrong" then down("M4_11") nap(1.4) stand() local cf = shared.Places.man("M4_11") if cf then go(cf:GetPivot().Position, 3) end press("shotgun", 5) is("his shotgun", flag("shotgun"), true) hide("Hide2") end
+	if KIND ~= "wrong" then down("M4_11") nap(1.4) stand() nap(0.5) go(shared.Loot.spot(nil, "shotgun").Position, 2.5) press("shotgun", 5) is("his shotgun", flag("shotgun"), true) hide("Hide2") end
 	till(function() return flag("dark_row4") end, 60, "row 4") nap(1) snap("dark") key(true) nap(0.4) snap("dark_flash") nap(40) wrong("the van does not come") end
 function P.van(n)
 	nap(0.6) for i = 1, 5 do snap("van" .. i) nap(1) end till(function() return flag("kick") end, 14, "KICK") nap(0.3) snap("van_stands") if (KIND == "falls" or KIND == "wrong") and n == 1 then nap(1) hurt() end
@@ -129,7 +129,7 @@ function P.bridge(n)
 function P.signal(n)
 	nap(2.5) press("doors") nap(4.5) snap("capfloor") press("capfloor", 8) nap(4) snap("phone") nap(14) snap("van_talk") is("words", said[KIND == "loud" and "M4_ROSA_25" or flag("toldHer") and "M4_ROSA_26" or "M4_ROSA_24"], true) nap(30) wrong("the church did not begin") end
 function P.church(n)
-	nap(1) snap("church0") if (KIND == "falls") and n == 1 then hurt() end
+	nap(1) snap("church0")
 	go("YouPorch") nap(1) go("Enter") nap(0.5) snap("church1") go("Row6", 3)
 	till(function() return said.M4_ELENA_01 end, 50, "she speaks") snap("back") till(function() return said.M4_ELENA_02 end, 12, "Elena") nap(0.6) snap("elena") till(function() return said.M4_YOU_03 end, 14, "light again") snap("box") till(function() return said.M4_ELENA_08 end, 40, "envelopes") nap(2) snap("sits")
 	till(function() return said.M4_ELENA_16 end, 80, "dark") nap(1) snap("dark2") till(function() return caps.coin end, 60, "COIN") nap(1) till(function() return said.M4_ELENA_19 end, 20, "you came back") snap("coins") till(function() return said.M4_ROSA_05 end, 20, "Rosa") nap(0.8) snap("rosa") nap(3.4) snap("folder") till(function() return caps.folder end, 20, "TAKE") nap(20) wrong("the last picture did not begin") end
@@ -177,6 +177,6 @@ end
 remote.OnClientEvent:Connect(on)
 T.script([[ local V = require(game.ReplicatedStorage.Voice) local old = V.play V.play = function(id, ...) shared.voiced = shared.voiced or {} table.insert(shared.voiced, id) return old(id, ...) end ]])
 RunService.Heartbeat:Connect(function() local v = shared.voiced if v and #v > 0 then for _, id in v do if not said[id] then said[id] = true out("VOICE", id) end end table.clear(v) end end)
-T.untilTrue(function() return workspace:GetAttribute("Phase") end, 20, "the director") task.wait(0.5)
+T.untilTrue(function() return workspace:GetAttribute("Phase") end, 20, "the director") task.wait(0.5) shared.Menus.close()
 ask:InvokeServer("facts", (KIND == "quiet") and { early = true, toldHer = true, letGo = true } or KIND == "falls" and { early = true } or {})
 if not START then out("PLAY M4", KIND) remote:FireServer("play", "M4") end

@@ -94,7 +94,8 @@ local S = { s = 0, v = 0, a = 0, target = 0, stamp = 0, last = 0, now = 0, turn 
 	face = 0, swing = 0, swingV = 0, red = 0, roll = 0, rollV = 0, pitch = 0, pitchV = 0, shy = 0, shyV = 0, nextStreet = 1, nextSpan = 1, lap = 0, slammed = -1e3, dt = 0 }
 local W = CF() -- the whole world as the van sees it
 local van = { doors = {}, parts = {}, rel = {}, kind = {}, coats = {} }
-local far = {} -- the city round about, its lights on the water, the water
+local far = {} -- the city round about, the water
+local shine = {} -- the lights of the city, long and thin on the black water: only from the bridge
 local lamps, lampAt, lampOf = {}, 0, {} -- pool of lights · lamps given out so far · queue of lamps on the way
 local shooter, shootAt, burst = nil, 0, 0
 local remote, struck, Late, Clock, Graphics, Mix
@@ -559,6 +560,20 @@ local function streak(b, x, y, z, k) -- one flat band where the lamp's mirror pi
 		b.a1.CFrame = CFrame.fromMatrix(V3(eye.X + ux * e, 0.09, eye.Z + uz * e), d, side)
 	end
 end
+local function sea(show) -- the bridge is straight: they are laid once, when the first span stands behind the van
+	if S.sea == show then
+		return
+	end
+	S.sea = show
+	for _, b in ipairs(shine) do
+		b.beam.Enabled = show
+		if show then
+			local dir = b.dir
+			b.a0.CFrame = CFrame.fromMatrix(dir * b.near + V3(0, -14.7, 0), dir, dir:Cross(V3(0, 1, 0)))
+			b.a1.CFrame = CFrame.fromMatrix(dir * b.far + V3(0, -14.7, 0), dir, dir:Cross(V3(0, 1, 0)))
+		end
+	end
+end
 local function lights()
 	local many = LIGHTS[S.level]
 	while lampOf.head < lampOf.tail do
@@ -789,6 +804,7 @@ local function step()
 			event(soon.turn > 0 and "ride:left" or "ride:right")
 		end
 	end
+	sea(S.bridge and seg(0).piece.kind ~= "street")
 	-- the body of the van on its springs: he stands still, so the world leans
 	local k = bendAt(S.s)
 	S.turn = k
@@ -898,7 +914,7 @@ local function step()
 	if abs(open - van.wasOpen) > 0.02 or abs(S.red - van.wasRed) > 0.02 then
 		van.wasOpen, van.wasRed = open, S.red
 		van.spill.Brightness = 1.7 * open
-		van.brake.Brightness = 0.9 + 5 * S.red
+		van.brake.Brightness = 0.7 + 3.2 * S.red
 		for _, p in ipairs(van.tails) do
 			p.Color = TAIL:Lerp(STOP, S.red)
 		end
@@ -968,8 +984,8 @@ end
 local function band(color)
 	local a0, a1 = make("Attachment", folder.Anchor, { Name = "S0" }), make("Attachment", folder.Anchor, { Name = "S1" })
 	return { a0 = a0, a1 = a1, show = false, beam = make("Beam", folder.Anchor, {
-		Texture = picture("Glint"), TextureMode = Enum.TextureMode.Stretch, TextureLength = 1, TextureSpeed = 0, LightEmission = 1, LightInfluence = 0, Brightness = 1.4, Segments = 6, FaceCamera = false,
-		Width0 = 1.4, Width1 = 3.4, Color = ColorSequence.new(color), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.4, 0.5), NumberSequenceKeypoint.new(1, 1) }),
+		Texture = picture("Glint"), TextureMode = Enum.TextureMode.Stretch, TextureLength = 1, TextureSpeed = 0, LightEmission = 1, LightInfluence = 0, Brightness = 2, Segments = 6, FaceCamera = false,
+		Width0 = 2, Width1 = 6, Color = ColorSequence.new(color), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.4, 0.3), NumberSequenceKeypoint.new(1, 1) }),
 		Attachment0 = a0, Attachment1 = a1, Enabled = false }) }
 end
 local function seq(...)
@@ -1051,6 +1067,16 @@ local function readCars()
 	end
 end
 local function readFar()
+	for i = 1, 26 do
+		local a = i * 2 * math.pi / 26 + 0.09 * sin(i * 7.3)
+		local dir = V3(sin(a), 0, cos(a))
+		if abs(dir.X) > 0.16 then -- not under the bridge
+			local b = band(i % 4 == 0 and Color3.fromRGB(150, 176, 200) or i % 7 == 0 and Color3.fromRGB(214, 60, 44) or Color3.fromRGB(222, 164, 104))
+			b.dir, b.near, b.far = dir, 60 + 50 * abs(sin(i * 3.1)), 330 + 60 * sin(i * 1.7)
+			b.beam.Width0, b.beam.Width1, b.beam.Brightness, b.beam.Segments = 7, 13, 1.7, 8
+			table.insert(shine, b)
+		end
+	end
 	for _, p in ipairs(map.Moving.Far:GetChildren()) do
 		if p:IsA("BasePart") then
 			table.insert(far, { part = p, rel = p.CFrame, flows = p.Name == "Water" })
@@ -1114,6 +1140,7 @@ function StreetLoop.start(new)
 	S.streets, S.spans, S.head = words(map:GetAttribute("Streets")), words(map:GetAttribute("Bridge")), map:GetAttribute("Head")
 	S.startStreets, S.startBridge = words(map:GetAttribute("StartStreets")), words(map:GetAttribute("StartBridge"))
 	S.startAt, S.startBridgeAt = map:GetAttribute("StartAt"), map:GetAttribute("StartBridgeAt")
+	S.sea = nil
 	S.level, S.share, S.look, S.notch, S.last, S.now, S.settle, S.target = 3, 1, 0, -1, Clock.now(), Clock.now(), 0.15, 0
 	for i = 1, 80 do
 		lampOf[i] = { s = 0 }
@@ -1181,7 +1208,7 @@ function StreetLoop.stop()
 	for _, c in ipairs(links) do
 		c:Disconnect()
 	end
-	for _, t in ipairs({ pieces, cars, order, P, C, flags, lamps, lampOf, van.parts, van.rel, van.kind, van.doors, van.coats, far }) do
+	for _, t in ipairs({ pieces, cars, order, P, C, flags, lamps, lampOf, van.parts, van.rel, van.kind, van.doors, van.coats, far, shine }) do
 		table.clear(t)
 	end
 	first, count, dirty, shooter, map = 1, 0, true, nil, nil

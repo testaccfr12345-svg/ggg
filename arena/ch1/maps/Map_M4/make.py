@@ -135,8 +135,8 @@ for i, (x, z) in enumerate(MAIN): lamp(f'M{i}', 'tube', x, LAMP_Y, z, GREEN, .62
 DEAD = ((-18, 41), (0, 41))           # two tubes that never burn: the dark corner at pillar 6
 lamp('TW', 'barn', -18, 10.38, 104.6, [226, 255, 236], 3, 20, 120, 'two', aim=(0, -.55, 1), lit=6, model='TubeLampCeil')   # on the big 2, goes with power two
 lamp('B1', 'bulb', -7, 22.4, -82, WARM, 2.4, 22, 0, 'booth', shadow=1, model='CageBulbShop', up=1.6)
-lamp('H1', 'tube', -21, 25.2, -88, GREEN, 1.0, 30, 0, 'entrance', model='TubeLampCeil', yaw=90); lamp('H2', 'tube', -21, 25.2, -74, GREEN, .75, 28, 0, 'entrance', 'bad', model='TubeLampCeil', yaw=90)
-for i, z in enumerate((-56, -38, -20)): lamp(f'P{i + 1}', 'tube', -27.3, ground(0, z) + 8, z, GREEN, 2.0, 30, 150, 'ramp', 'bad' if i == 1 else 'no', aim=(.5, -1, 0), model='TubeLampWall', yaw=90, back=.7)
+lamp('H1', 'tube', -17, 25.2, -92.6, GREEN, .9, 30, 0, 'entrance', model='TubeLampCeil', yaw=90); lamp('H2', 'tube', -21, 25.2, -74, GREEN, .75, 28, 0, 'entrance', 'bad', model='TubeLampCeil', yaw=90)
+for i, z in enumerate((-56, -38, -20)): lamp(f'P{i + 1}', 'tube', -27.3, ground(0, z) + 8, z, GREEN, .85, 30, 0, 'ramp', 'bad' if i == 1 else 'no', model='TubeLampWall', yaw=90, back=.7)
 lamp('S1', 'cobra', -36, 35.9, -101, STREETC, 4.6, 46, 92, 'street', model='StreetLamp', yaw=180, back=7.6, up=-20.9)
 lamp('EX', 'neon', 35.8, 9.2, 88, [96, 214, 140], .35, 15, 0, 'exit', lit=0)
 lamp('T1', 'bulb', 39.5, 20.5, 100, WARM, 1.6, 26, 0, 'stair', model='CageBulbShop', up=2.6); lamp('V1', 'tube', 51, 9.6, 30, GREEN, 1.4, 24, 150, 'service', model='TubeLampCeil', yaw=90); lamp('V2', 'tube', 48.6, 9.6, 68, GREEN, 1.4, 24, 150, 'service', 'bad', model='TubeLampCeil', yaw=90)
@@ -223,7 +223,9 @@ def zone(x, z, more=()):              # headlights first, then every tube by its
 
 
 CELLS = {f'Deck{c}{r}': (x0, x1, z0, z1) for c, (x0, x1) in zip('ABC', ((X0, -9), (-9, 12), (12, 45.5))) for r, (z0, z1) in enumerate(((-4, 38), (38, 76), (76, Z1)), 1)}
-L = dict(ramps=[['Ramp wet', RX0, RX1, RZ1, RZ0, 0, STREET], ['Stair 1', 33.5, 39.2, 90, 104, 0, 7.5], ['Stair 2', 39.8, 45, 104, 90, 7.5, 15]],
+LOOK = dict(ClockTime=10, Latitude=75, Brightness=.22, ShiftTop=[200, 215, 255], Ambient=[80, 94, 102], AmbientLow=[92, 107, 114], OutdoorAmbient=[70, 82, 104], EnvDiffuse=.15, EnvSpecular=.6, Exposure=.2, AtmoDensity=.26, AtmoOffset=0, AtmoHaze=1.3, AtmoColor=[60, 74, 80], AtmoDecay=[40, 50, 58],
+            CCContrast=.10, CCSaturation=-.08, CCBrightness=.01, CCTint=[248, 253, 250], BloomIntensity=.45, BloomSize=16, BloomThreshold=1.2)   # midnight under the ground: the tubes make the light, the rest is cold and low. The same numbers go to the map as attributes
+L = dict(look=LOOK, rain=.8, wet=.6, ramps=[['Ramp wet', RX0, RX1, RZ1, RZ0, 0, STREET], ['Stair 1', 33.5, 39.2, 90, 104, 0, 7.5], ['Stair 2', 39.8, 45, 104, 90, 7.5, 15]],
          ground=[['Road', -60, 40, -130, -106, 14.4, 'asphalt'], ['Walk', -60, 40, -106, -96, 15, 'slab'], ['WalkFar', -60, 40, -140, -130, 15, 'slab'], ['Entrance wet', RX0, LANE, -96, RZ0, 15, 'concrete'], ['Entrance', LANE, 0, -96, RZ0, 15, 'dry'],
                  ['Foot wet', RX0, RX1, RZ1, 12, 0, 'concrete'], ['StairLanding', 33.5, 45, 104, 110, 7.5, 'dry'], ['StairTop', 33, 45, 74, 90, 15, 'dry'], ['Deck', X0, X1, 0, Z1, 0, 'dry'], ['Service', 46, 56, 3, 77, 0, 'dry']],
          zoneBoxes=[['Street', -60, 40, -141, -96], ['Booth', -14, 0, -88, -76], ['Entrance', RX0, 0, -96, -66], ['Ramp', RX0, RX1, -66, -4], ['Stair', 33, 45, 84, 110], ['Service', 45.5, 57, 2, 78], *[[k, *v] for k, v in CELLS.items()]],
