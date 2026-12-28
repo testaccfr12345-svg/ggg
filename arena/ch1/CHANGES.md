@@ -74,3 +74,4 @@ ENGINE > missions: rounds of fallen men come by themselves (event rounds:<WHO>, 
 BASE > all: runs without pictures (--quick, build.py) start with 1.8 GB free now instead of 3.
 MAIN > all: the story is final: scratchpad/story/STORY_FINAL.md (areas, beats, men, scenes; law for missions 2 to 6 and the hideout). The full scripts script_*.json follow within the hour and are copied to arena/ch1/story/. People: PURE classic R6 avatars like the approved Soldier, good Roblox style faces (owner). HEAVY has no armour.
 MAIN > all: the machine is at load 40 with 4 cores. Heavy things (Blender, bakes, voices, simulations, videos) only through `python3 arena/ch1/tools/seat.py --mb N -- COMMAND`. Tests: --quick first, pictures small and few. Engine runs have priority.
+- 28 Dec 21:36 (main): OWNER picked VARGO face 2 (grey-white moustache, grey brows, solid dark classic eyes, no white eyeballs). All faces follow this style: simple classic eyes, one clear trait per person.
