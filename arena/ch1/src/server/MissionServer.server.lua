@@ -1119,7 +1119,7 @@ function start(id, goOn, hand) -- hand = a checkpoint written by hand (tests)
 		end)
 	end
 	workspace:SetAttribute("Run", run)
-	load(point and point.map or M.map or part.map or "Map_" .. id, { id = id, title = part.title, line = part.line, kind = part.kind, n = part.n, goOn = point ~= nil }, function()
+	load(point and point.map or M.map or part.map or "Map_" .. id, { id = id, title = part.title, day = part.day, line = part.line, kind = part.kind, n = part.n, goOn = point ~= nil }, function()
 		begin(point)
 	end)
 end
@@ -1441,11 +1441,21 @@ function HEAR.here() -- twice a second while the app is in front, in the phases 
 		hold()
 	end
 end
+local asked = false
 function HEAR.play(id, on) -- a card of the mission page or CONTINUE (on = true: from the last checkpoint). No id = where the chapter stands
-	if workspace:GetAttribute("Phase") == "loading" then
+	if workspace:GetAttribute("Phase") == "loading" or asked then
 		return
 	end
+	asked = true
+	local limit = os.clock() + 12
+	while not Saves.ready(P) and os.clock() < limit do -- where he was stands in his book, it may still be on its way
+		task.wait(0.1)
+	end
+	asked = false
 	local book = Saves.data(P)
+	if not book then
+		return
+	end
 	id = type(id) == "string" and id or book.part or Chapter.order[1]
 	if not on then
 		id = Chapter.way(id, book.done)
@@ -1473,7 +1483,7 @@ save.Name, save.Parent = "Save", RS
 local function tell(player)
 	local d = Saves.data(player)
 	if d then
-		save:FireClient(player, "book", { settings = d.settings, seen = d.seen, best = d.best, secrets = d.secrets, photos = d.photos, done = d.done, guns = d.guns, facts = d.facts, part = d.part,
+		save:FireClient(player, "book", { ready = Saves.ready(player), settings = d.settings, seen = d.seen, best = d.best, secrets = d.secrets, photos = d.photos, done = d.done, guns = d.guns, facts = d.facts, part = d.part,
 			point = d.point and d.point.id == d.part and d.point.cp or nil })
 	end
 end

@@ -61,9 +61,15 @@ def walldoor(S):
     S.box((0, d, -.16), (b - a, .16, .52), 'frame', skip='xX', k=.9)
 
 
+def slab(S, x0, x1, y0, y1, z0, z1, mat, k=1., tag='slab'):
+    """door leaf: front and back use the same place of the picture"""
+    w, h = x1 - x0, y1 - y0; p = lambda z: [(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)]; S.sheet(p(z1), mat, [(0, 0), (w, 0), (w, h), (0, h)], k, tag, look=(0, 0, 1)); S.sheet(p(z0), mat, [(w, 0), (0, 0), (0, h), (w, h)], k, tag, look=(0, 0, -1))
+    if z1 - z0 > .02: S.rim([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], lambda a, b: (a, b, z0), lambda a, b: (a, b, z1), mat, look='out', k=k)
+
+
 def sidedoor(S):
     """steel door of the hole in SteelWallDoor: 4.5 x 7.55, hinge at x -2.27"""
-    S.box((0, 3.80, -.12), (4.46, 7.54, .16), 'doorp', skip='', k=1.0)
+    slab(S, -2.23, 2.23, .03, 7.57, -.20, -.04, 'doorp')
     for sg, z in ((1, -.03), (-1, -.21)): S.box((1.92, 3.55, z), (.22, .70, .04), 'handle', skip='z' if sg > 0 else 'Z', k=1.2, tag='pl'); S.tube([(1.92, 3.62, z), (1.92, 3.62, z + sg * .16), (1.45, 3.62, z + sg * .16)], .035, 'handle', 5, k=1.2, tag='hd')
     S.box((0, .42, -.032), (4.2, .80, .02), 'handle', skip='z', k=.8); [S.cyl((-2.26, y, -.02), .05, .36, 'handle', 'y', 6, k=.8, tag='hg') for y in (1.0, 3.8, 6.7)]
 
@@ -76,56 +82,64 @@ def bigdoor(S):
     S.tube([(-4.2, .4, .47), (4.2, 10.1, .47)], 0, 'frame', flat=(.30, .10), k=.7); S.tube([(4.05, 4.2, .46), (4.05, 4.2, .72), (4.05, 5.7, .72), (4.05, 5.7, .46)], .06, 'handle', 6); [S.box((x, 10.72, .28), (.5, .5, .10), 'handle', k=.8, tag='ro') for x in (-3.8, 3.8)]
 
 
-def rail(S): S.box((0, 11.0, .30), (20, .12, .62), 'frame', skip='', k=.6); S.box((0, 10.82, .58), (20, .36, .07), 'frame', k=.7); S.box((0, 10.80, .28), (19.6, .14, .12), 'handle', k=.6); [S.box((x, 11.0, .05), (.34, .8, .12), 'handle', skip='z', k=.7, tag='rb') for x in (-9.2, -4.6, 0, 4.6, 9.2)]
+def rail(S): S.box((0, 11.0, .30), (20, .12, .62), 'frame', skip='', k=.5); S.box((0, 10.82, .58), (20, .36, .07), 'frame', k=.5); S.box((0, 10.80, .28), (19.6, .14, .12), 'handle', k=.5); [S.box((x, 11.0, .05), (.34, .8, .12), 'handle', skip='z', k=.5, tag='rb') for x in (-9.2, -4.6, 0, 4.6, 9.2)]
 
 
 def gateframe(S):
     """roller gate, hole 12 x 10: guides and the box above, wall at z -.6"""
     for x in (-1, 1): S.box((x * 6.18, 5.0, -.12), (.42, 10.0, .16), 'frame', skip='yY', k=.8, tag='g1'); S.box((x * 6.36, 5.0, .06), (.08, 10.0, .40), 'frame', skip='yY', k=.8, tag='g2'); S.box((x * 6.18, 5.0, .22), (.42, 10.0, .08), 'frame', skip='yY', k=.8, tag='g3')
-    S.box((0, 10.75, .30), (13.0, 1.55, 1.7), 'gatebox', .05, k=.8); S.box((6.75, 10.75, .30), (.34, 1.2, 1.2), 'frame', k=.8); S.cyl((6.62, 10.5, 1.0), .26, .5, 'handle', 'x', 9, k=.8)
+    S.box((0, 10.75, .30), (13.0, 1.55, 1.7), 'gatebox', .05, k=.55); S.box((6.75, 10.75, .30), (.34, 1.2, 1.2), 'frame', k=.8); S.cyl((6.62, 10.5, 1.0), .26, .5, 'handle', 'x', 9, k=.8)
     S.box((6.95, 4.35, -.15), (.62, 1.0, .30), 'button', skip='z', k=1.6); [S.cyl((6.95, 4.35 + q, .03), .11, .10, 'btn' + str(i), 'z', 9, k=1.6) for i, q in enumerate((.26, 0, -.26))]; S.tube([(6.95, 4.85, -.15), (6.95, 10.2, -.15)], .05, 'handle', 5, caps=False, k=.6)
 
 
-def curtain(S): S.box((0, 5.02, .05), (12.2, 9.8, .06), 'slats', skip='xXYy', k=.72); S.box((0, .12, .05), (12.2, .24, .16), 'frame', skip='xX', k=.8); [S.box((x, .40, .14), (.5, .16, .10), 'handle', k=.8, tag='gr') for x in (-2.4, 2.4)]
+CU, CY, CH = 7, .14, 9.92 / 7   # the curtain is cut into 7 pieces that vanish one after the other inside of the box
+
+
+def curtain(i):
+    def f(S):
+        y0, y1 = CY + i * CH, CY + (i + 1) * CH; slab(S, -6.1, 6.1, y0, y1, .045, .055, 'slats', .80, 'cu')
+        if i == 0: S.box((0, .12, .05), (12.2, .24, .16), 'frame', skip='xX', k=.7); [S.box((x, .40, .14), (.5, .16, .10), 'handle', k=.8, tag='gr') for x in (-2.4, 2.4)]
+    return f
 
 
 def truss(S):
     """span 20, foot of the lower beam at y 0"""
-    for y, h in ((.14, .28), (3.2, .28)): [S.box((0, y, z), (20, h, .10), 'steel2', skip='xX', k=.55, tag=('ch', y, z)) for z in (-.12, .12)]
+    for y, h in ((.14, .28), (3.2, .28)): [S.box((0, y, z), (20, h, .10), 'steel2', skip='xX', k=.44, tag=('ch', y, z)) for z in (-.12, .12)]
     n = 8; w = 19.4 / n
-    for i in range(n + 1): S.box((-9.7 + i * w, 1.67, 0), (.16, 2.9, .13), 'steel2', skip='yY', k=.6, tag='st')
-    for i in range(n): a, b = (-9.7 + i * w, .2), (-9.7 + (i + 1) * w, 3.15); (a, b) = (a, b) if i < n / 2 else ((a[0], 3.15), (b[0], .2)); S.tube([(a[0], a[1], 0), (b[0], b[1], 0)], 0, 'steel2', flat=(.12, .16), caps=False, k=.6, tag='dg')
-    for i in range(n + 1): S.box((-9.7 + i * w, .22, 0), (.62, .56, .16), 'steel2', k=.6, tag='gu')
+    for i in range(n + 1): S.box((-9.7 + i * w, 1.67, 0), (.16, 2.9, .13), 'steel2', skip='yY', k=.46, tag='st')
+    for i in range(n): a, b = (-9.7 + i * w, .2), (-9.7 + (i + 1) * w, 3.15); (a, b) = (a, b) if i < n / 2 else ((a[0], 3.15), (b[0], .2)); S.tube([(a[0], a[1], 0), (b[0], b[1], 0)], 0, 'steel2', flat=(.12, .16), caps=False, k=.46, tag='dg')
+    for i in range(n + 1): S.box((-9.7 + i * w, .22, 0), (.62, .56, .16), 'steel2', k=.46, tag='gu')
 
 
-def column(S): S.box((0, 7, 0), (.14, 14, .92), 'steel2', skip='yYzZ', k=.7, tag='w'); [S.box((0, 7, z), (.95, 14, .12), 'steel2', skip='yY', k=.7, tag='f') for z in (-.44, .44)]; S.box((0, .07, 0), (1.7, .14, 1.7), 'steel2', skip='y', k=.7); [S.cyl((x, .20, z), .08, .14, 'handle', 'y', 6, k=.7, tag='bo') for x in (-.62, .62) for z in (-.62, .62)]; S.box((0, 1.6, .51), (.97, 2.6, .02), 'hazard', skip='zyY', k=.8, tag='hz'); S.box((0, 1.6, -.51), (.97, 2.6, .02), 'hazard', skip='ZyY', k=.8, tag='hz')
+def column(S): S.box((0, 7, 0), (.14, 14, .92), 'steel2', skip='yYzZ', k=.62, tag='w'); [S.box((0, 7, z), (.95, 14, .12), 'steel2', skip='yY', k=.62, tag='f') for z in (-.44, .44)]; S.box((0, .07, 0), (1.7, .14, 1.7), 'steel2', skip='y', k=.62); [S.cyl((x, .20, z), .08, .14, 'handle', 'y', 6, k=.62, tag='bo') for x in (-.62, .62) for z in (-.62, .62)]; S.box((0, 1.6, .51), (.97, 2.6, .02), 'hazard', skip='zyY', k=.8, tag='hz'); S.box((0, 1.6, -.51), (.97, 2.6, .02), 'hazard', skip='ZyY', k=.8, tag='hz')
 
 
 def skylight(S):
     """8 x 5, sits on the roof, slightly raised to one side. foot y 0"""
-    for x in (-4.0, 4.0): S.prism([(-2.5, 0), (2.5, 0), (2.5, .55), (-2.5, .95)], x - .07, x + .07, 'frame', plane='zy', k=.8)
-    S.box((0, .275, 2.5), (8, .55, .14), 'frame', skip='xX', k=.8); S.box((0, .475, -2.5), (8, .95, .14), 'frame', skip='xX', k=.8); a = math.degrees(math.atan2(.4, 5))
-    for i in range(1, 4): S.box((-4 + i * 2, .78, 0), (.10, .12, 5.0), 'frame', rot=RX(a), k=.8, tag='sb')
-    S.box((0, .78, 0), (8, .10, .10), 'frame', rot=RX(a), k=.8)
+    for x in (-4.0, 4.0): S.prism([(-2.5, 0), (2.5, 0), (2.5, .55), (-2.5, .95)], x - .07, x + .07, 'frame', plane='zy', k=.5)
+    S.box((0, .275, 2.5), (8, .55, .14), 'frame', skip='xX', k=.5); S.box((0, .475, -2.5), (8, .95, .14), 'frame', skip='xX', k=.5); a = math.degrees(math.atan2(.4, 5))
+    for i in range(1, 4): S.box((-4 + i * 2, .78, 0), (.10, .12, 5.0), 'frame', rot=RX(a), k=.5, tag='sb')
+    S.box((0, .78, 0), (8, .10, .10), 'frame', rot=RX(a), k=.5)
 
 
 def hut(S):
     """guard hut 6.4 x 5.6, 8.2 high, door hole at +x, windows on three sides, floor y .3. Front +z"""
-    w, d, y0, y1 = 3.2, 2.8, .30, 7.5; S.box((0, .15, 0), (6.5, .30, 5.7), 'steel2', skip='y', k=.6); S.box((0, 7.72, .15), (7.4, .34, 6.7), 'roofh', skip='', k=.6)
+    w, d, y0, y1 = 3.2, 2.8, .30, 7.5; S.box((0, .15, 0), (6.5, .30, 5.7), 'steel2', skip='y', k=.45); S.box((0, 7.72, .15), (7.4, .34, 6.7), 'roofh', skip='', k=.40)
     def side(p0, p1, holes): # wall from p0 to p1 (x, z) with holes [(a, b, y0, y1)] along it, both sides
-        A, B = Vector((p0[0], 0, p0[1])), Vector((p1[0], 0, p1[1])); L = (B - A).length; D = (B - A) / L; O = D.cross(Vector((0, 1, 0))); fn = lambda a, y: tuple(A + D * a + Vector((0, y, 0))); S.panel([(0, y0), (L, y0), (L, y1), (0, y1)], fn, 'panel', -O, [[(a, c), (b, c), (b, e), (a, e)] for a, b, c, e in holes], smooth=False, k=.85); S.panel([(0, y0), (L, y0), (L, y1), (0, y1)], fn, 'panelin', O, [[(a, c), (b, c), (b, e), (a, e)] for a, b, c, e in holes], inside=.16, smooth=False, k=.5)
-        for a, b, c, e in holes: S.rim([(a, c), (b, c), (b, e), (a, e)], lambda a, y: tuple(Vector(fn(a, y)) - O * .05), lambda a, y: tuple(Vector(fn(a, y)) + O * .20), 'frame', k=.7)
+        A, B = Vector((p0[0], 0, p0[1])), Vector((p1[0], 0, p1[1])); L = (B - A).length; D = (B - A) / L; O = D.cross(Vector((0, 1, 0))); fn = lambda a, y: tuple(A + D * a + Vector((0, y, 0))); S.panel([(0, y0), (L, y0), (L, y1), (0, y1)], fn, 'panel', -O, [[(a, c), (b, c), (b, e), (a, e)] for a, b, c, e in holes], smooth=False, k=.72); S.panel([(0, y0), (L, y0), (L, y1), (0, y1)], fn, 'panelin', O, [[(a, c), (b, c), (b, e), (a, e)] for a, b, c, e in holes], inside=.16, smooth=False, k=.40)
+        for a, b, c, e in holes: S.rim([(a, c), (b, c), (b, e), (a, e)], lambda a, y: tuple(Vector(fn(a, y)) - O * .05), lambda a, y: tuple(Vector(fn(a, y)) + O * .20), 'frame', k=.6)
     side((-w, d), (w, d), [(.5, 5.9, 3.55, 6.5)]); side((w, -d), (-w, -d), [(1.6, 4.8, 3.9, 6.3)]); side((-w, -d), (-w, d), [(.6, 5.0, 3.55, 6.5)]); side((w, d), (w, -d), [(.55, 5.05, .32, 7.2)])
-    S.sheet([(-3.1, .31, -2.7), (3.1, .31, -2.7), (3.1, .31, 2.7), (-3.1, .31, 2.7)], 'floorh', k=.5, look=(0, 1, 0)); S.sheet([(-3.1, 7.45, -2.7), (3.1, 7.45, -2.7), (3.1, 7.45, 2.7), (-3.1, 7.45, 2.7)], 'panelin', k=.4, look=(0, -1, 0)); S.box((-.1, 3.25, 2.0), (5.9, .12, 1.35), 'shelfh', k=.9); [S.box((x, 2.9, 2.2), (.08, .6, .9), 'steel2', k=.6, tag='kn') for x in (-2.4, 2.4)]
-    for x in (-w, w): [S.box((x, 3.9, z), (.20, 7.2, .20), 'frame', skip='yY', k=.7, tag='cor') for z in (-d, d)]
+    S.sheet([(-3.1, .31, -2.7), (3.1, .31, -2.7), (3.1, .31, 2.7), (-3.1, .31, 2.7)], 'floorh', k=.42, look=(0, 1, 0)); S.sheet([(-3.1, 7.45, -2.7), (3.1, 7.45, -2.7), (3.1, 7.45, 2.7), (-3.1, 7.45, 2.7)], 'panelin', k=.34, look=(0, -1, 0)); S.box((-.1, 3.25, 2.0), (5.9, .12, 1.35), 'shelfh', k=.75); [S.box((x, 2.9, 2.2), (.08, .6, .9), 'steel2', k=.6, tag='kn') for x in (-2.4, 2.4)]
+    for x in (-w, w): [S.box((x, 3.9, z), (.20, 7.2, .20), 'frame', skip='yY', k=.6, tag='cor') for z in (-d, d)]
 
 
 def hutdoor(S):
     """hinge at x 3.2, z -2.25, opens outwards"""
-    S.box((3.16, 3.74, 0), (.12, 6.8, 4.42), 'panel', k=.8, skip=''); S.box((3.23, 5.3, 0), (.03, 2.3, 2.7), 'glassh', skip='x', k=.6); S.box((3.09, 5.3, 0), (.03, 2.3, 2.7), 'glassh', skip='X', k=.6); [S.box((3.16 + s * .10, 3.6, 1.85), (.05, .16, .5), 'handle', k=1.2, tag='hh') for s in (1, -1)]
+    D = Shape(); slab(D, -2.21, 2.21, .34, 7.14, -.06, .06, 'panel', .72); slab(D, -1.35, 1.35, 4.15, 6.45, -.075, .075, 'glassh', .55, 'gl'); D.rim([(-1.35, 4.15), (1.35, 4.15), (1.35, 6.45), (-1.35, 6.45)], lambda a, b: (a, b, .06), lambda a, b: (a, b, .075), 'frame', look='out', k=.6) if 0 else None
+    [D.box((-1.85, 3.6, s * .10), (.5, .16, .05), 'handle', k=1.0, tag='hh') for s in (1, -1)]; S.join(D, (3.16, 0, 0), RY(90))
 
 
-UNITS = {'Wall': wall, 'WallWin': wallwin, 'WallDoor': walldoor, 'SideDoor': sidedoor, 'Leaf': bigdoor, 'Rail': rail, 'Gate': gateframe, 'Curtain': curtain, 'Truss': truss, 'Column': column, 'Sky': skylight, 'Hut': hut, 'HutDoor': hutdoor}
+UNITS = {'Wall': wall, 'WallWin': wallwin, 'WallDoor': walldoor, 'SideDoor': sidedoor, 'Leaf': bigdoor, 'Rail': rail, 'Gate': gateframe, **{f'Curtain{i + 1}': curtain(i) for i in range(CU)}, 'Truss': truss, 'Column': column, 'Sky': skylight, 'Hut': hut, 'HutDoor': hutdoor}
 
 
 def panes(S, x0, x1, y0, y1, nx, z, look=(1, -1), fn=None):
@@ -144,7 +158,7 @@ def shape():
     pack([O[n] for n in UNITS], 1024, 3, fit=fit); save('hall')
 
 
-def bake(): O = load('hall'); buffers('hall', [[O[n]] for n in ('Wall', 'WallWin', 'WallDoor', 'SideDoor', 'Leaf', 'Rail', 'Gate', 'Curtain', 'Truss', 'Column', 'Sky')] + [[O['Hut']], [O['HutDoor']]], wear=.09)
+def bake(): O = load('hall'); buffers('hall', [[O[n]] for n in ('Wall', 'WallWin', 'WallDoor', 'SideDoor', 'Leaf', 'Rail', 'Gate', 'Truss', 'Column', 'Sky')] + [[O[f'Curtain{i + 1}'] for i in range(CU)], [O['Hut']], [O['HutDoor']]], wear=.09)
 
 
 def paint():
@@ -158,11 +172,11 @@ def paint():
     for y in (4.98,): T.groove([(-5, y, 0), (5, y, 0)], .025, .015, .4, only='Wall')   # two sheets over each other
     for s, z in ((1, -.04), (-1, -.20)): [T.groove([(-1.7, a, z), (1.7, a, z), (1.7, b, z), (-1.7, b, z)], .05, .03, .35, True, 'SideDoor') for a, b in ((1.1, 3.4), (4.2, 7.1))]
     T.stamp(text(['NO ENTRY', 'STAFF ONLY'], 90, 'sans', align='mid'), (0, 5.7, -.04), (1, 0, 0), (0, 1, 0), 2.1, None, .06, (206, 200, 180), .85, .6, .001, 'SideDoor', .28, 3); T.stamp(text('2', 400, 'sans', stencil=True), (-2.6, 7.2, .42), (1, 0, 0), (0, 1, 0), 1.9, None, .3, (206, 204, 192), .85, .6, 0, 'Leaf', .30, 4) if 0 else None
-    T.stamp(text('KEEP CLEAR', 160, 'sans', track=10), (0, 6.6, .08), (1, 0, 0), (0, 1, 0), 6.2, None, .06, (166, 134, 52), .85, .6, 0, 'Curtain', .36, 6); T.save('DK_Hall')
+    T.stamp(text('KEEP CLEAR', 160, 'sans', track=10), (0, 6.6, .08), (1, 0, 0), (0, 1, 0), 6.2, None, .06, (166, 134, 52), .85, .6, 0, [f'Curtain{i + 1}' for i in range(CU)], .36, 6); T.save('DK_Hall')
 
 
 def slats(c):
-    s = Coat(c, (126, 130, 128), .46).clouds(.10, .5, 2); y = c.P[:, 1]; t = (y / .36) % 1; s.H += .07 * np.sin(np.pi * np.clip(t * 1.12, 0, 1)); s.mul((.55 + .45 * step(np.minimum(t, 1 - t), .02, .12))[:, None]); d = c.fbm((.45, .45, .45), 3, 7); s.H += .16 * (d - .5); s.scratch(.5, (160, 162, 160), 5, 3); s.chips(.32 + .25 * step(-y, -1.6, -.2), 3, 4.6, 0, 'rust', .7, runs=(.2, .5, .9, 1.4)); s.over(step(-np.abs(np.hypot(c.P[:, 0] - 3.6, y - 2.2)), -1.3, -.3) * .25, (60, 58, 54)); s.grime(.5, streak=.6).foot(1.2, .8); return s.shade(.5)
+    s = Coat(c, (126, 130, 128), .46).clouds(.10, .5, 2); y = c.P[:, 1]; t = ((y - CY) / (CH / 4)) % 1; s.H += .07 * np.sin(np.pi * np.clip(t * 1.12, 0, 1)); s.mul((.55 + .45 * step(np.minimum(t, 1 - t), .02, .12))[:, None]); d = c.fbm((.45, .45, .45), 3, 7); s.H += .16 * (d - .5); s.scratch(.5, (160, 162, 160), 5, 3); s.chips(.32 + .25 * step(-y, -1.6, -.2), 3, 4.6, 0, 'rust', .7, runs=(.2, .5, .9, 1.4)); s.over(step(-np.abs(np.hypot(c.P[:, 0] - 3.6, y - 2.2)), -1.3, -.3) * .25, (60, 58, 54)); s.grime(.5, streak=.6).foot(1.2, .8); return s.shade(.5)
 
 
 def hazard_(c): k = step(np.abs(((c.P[:, 1] + c.P[:, 0]) / .8) % 1 - .5), .24, .26)[:, None]; s = painted(c, (172, 138, 46), .5, .55, 3.6, 4, .5, dust=0, foot=1.4); s.C += (lin((36, 34, 32)) - s.C) * k * .9 * (1 - s.chip[:, None] if hasattr(s, 'chip') else 1); return s
@@ -174,7 +188,7 @@ def write_():
     w('SteelWallWin', {'Wall': (O['WallWin'], S), 'Glass': (O['WinGlass'], G)}, 'window x -3..3, y 5.2..8.4', [BOX(0, 2.6, -.22, 10, 5.2, .5), BOX(0, 9.2, -.22, 10, 1.6, .5), BOX(-4, 6.8, -.22, 2, 3.2, .5), BOX(4, 6.8, -.22, 2, 3.2, .5), BOX(0, 6.8, -.12, 6, 3.2, .1, part='Glass')], tags=['wall'], kind='metal', attrs={'Breakable': 'Glass'})
     w('SteelWallDoor', {'Wall': (O['WallDoor'], S), 'Door': (O['SideDoor'], S)}, 'door 4.5 x 7.55 in it. Hinge left, opens to the outside', [BOX(-3.7, 5, -.22, 2.6, 10, .5), BOX(3.7, 5, -.22, 2.6, 10, .5), BOX(0, 8.85, -.22, 4.8, 2.3, .5), BOX(0, 3.8, -.12, 4.5, 7.6, .2, part='Door')], [{'mesh': 'Door', 'at': [-2.26, 3.8, -.02], 'axis': [0, 1, 0], 'open': -100}], tags=['wall'], kind='metal', poses={'shut': {}, 'open': {'Door': 1}})
     w('SlideDoor', {'Rail': (O['Rail'], S), 'Leaf': (O['Leaf'], S)}, 'hangs outside in front of a hole up to 10 x 10.3. The leaf covers x -5.3..5.3 when shut, slides 9.6 to +x; put the model so that the rail (20 long, middle x 0) lies between', [BOX(0, 5.3, .28, 10.6, 10.6, .4, part='Leaf')], [{'mesh': 'Leaf', 'slide': True, 'axis': [1, 0, 0], 'open': 4.7, 'note': 'Leaf stands in the middle of the rail; -4.7 = shut at the left, +4.7 = open at the right'}], kind='metal', poses={'middle': {}, 'right': {'Leaf': 1}}, pivot='middle of the rail, floor, wall at z 0')
-    w('RollerGate', {'Frame': (O['Gate'], S), 'Curtain': (O['Curtain'], S)}, 'hole 12 x 10. Curtain goes up 9.6; make it invisible above y 10.3 or let it shrink. Push buttons at (6.95, 4.35, .05): green up, red stop, black down', [BOX(0, 5, .05, 12.4, 10, .2, part='Curtain'), BOX(0, 10.75, .3, 13, 1.55, 1.7), BOX(-6.2, 5, 0, .5, 10, .5), BOX(6.2, 5, 0, .5, 10, .5)], [{'mesh': 'Curtain', 'slide': True, 'axis': [0, 1, 0], 'open': 9.6}], kind='metal', pivot='middle of the foot, wall at z -.2', poses={'shut': {}, 'half': {'Curtain': .45}})
+    w('RollerGate', {'Frame': (O['Gate'], S), **{f'Curtain{i + 1}': (O[f'Curtain{i + 1}'], S) for i in range(CU)}}, 'hole 12 x 10. The curtain is 7 pieces (1 = lowest) that all go up together by 9.6. Hide a piece when its middle gets over y 10.8 (hinge.hide): then it is inside of the box. Push buttons at (6.95, 4.35, .05): green up, red stop, black down', [BOX(0, 5, .05, 12.4, 10, .2, part='Curtain'), BOX(0, 10.75, .3, 13, 1.55, 1.7), BOX(-6.2, 5, 0, .5, 10, .5), BOX(6.2, 5, 0, .5, 10, .5)], [{'mesh': f'Curtain{i + 1}', 'slide': True, 'axis': [0, 1, 0], 'open': 9.6, 'hide': 10.8} for i in range(CU)], kind='metal', pivot='middle of the foot, wall at z -.2', poses={'shut': {}, 'half': {f'Curtain{i + 1}': .45 for i in range(CU)}})
     write('RoofTruss', {'Truss': (O['Truss'], S)}, 'span 20, beams on both sides fit to the next one', [BOX(0, 1.7, 0, 20, 3.4, .4)], kind='metal', pivot='middle, lower edge'); write('SteelColumn', {'Column': (O['Column'], S)}, '14 high, hazard stripes up to y 2.9', [BOX(0, 7, 0, .96, 14, 1.0)], tags=['cover'], kind='metal')
     write('Skylight', {'Frame': (O['Sky'], S), 'Glass': (O['SkyGlass'], G)}, 'hole in the roof 7.8 x 4.8. Moonlight falls through', [BOX(0, .5, 0, 8.2, 1, 5.2)], kind='glass', tags=['breakable'], attrs={'Breakable': 'Glass'}, lights=[{'name': 'Moon', 'at': [0, .6, 0], 'dir': [0, -1, 0], 'kind': 'spot', 'angle': 50, 'range': 40, 'color': [170, 190, 230]}])
     C = [BOX(0, .15, 0, 6.5, .3, 5.7), BOX(0, 7.7, .15, 7.4, .4, 6.7), BOX(0, 1.95, 2.72, 6.4, 3.3, .2), BOX(0, 7, 2.72, 6.4, 1, .2), BOX(0, 5, 2.72, 5.4, 3, .1, part='Glass'), BOX(0, 2.1, -2.72, 6.4, 3.6, .2), BOX(0, 6.9, -2.72, 6.4, 1.2, .2), BOX(-3.12, 1.95, 0, .2, 3.3, 5.6), BOX(-3.12, 7, 0, .2, 1, 5.6), BOX(3.12, 3.8, 2.55, .2, 7, .5), BOX(3.12, 3.8, -2.55, .2, 7, .5), BOX(3.16, 3.74, 0, .15, 6.8, 4.4, part='Door'), BOX(-.1, 3.2, 2, 5.9, .2, 1.35)]

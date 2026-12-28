@@ -1,0 +1,325 @@
+"""Map_M3: every measure of the place. Writes layout.json (read by build/53_map_m3.lua), checks jumps and sight lines without the engine, draws topview.png.
+python3 layout.py. Studs, y up. LAUNDRY looks to -z over the square, the roofs run to +z, east = +x."""
+import json, math, os, random
+HERE = os.path.dirname(os.path.abspath(__file__))
+B, STAIRS, WEDGES, WALLS, BARS, MARKS, AREAS, USES, THINGS = [], [], [], [], [], [], [], [], []
+
+def box(name, x0, x1, y0, y1, z0, z1, look, folder="Buildings", **o):
+    B.append(dict(name=name, x0=x0, x1=x1, y0=y0, y1=y1, z0=z0, z1=z1, look=look, folder=folder, **o))
+def house(name, x0, x1, z0, z1, top, wall, roof="RoofTar", y0=0):
+    box(name, x0, x1, y0, top - .6, z0, z1, wall)
+    box(name + "Roof", x0, x1, top - .6, top, z0, z1, roof, "Ground")
+def rim(name, x0, x1, z0, z1, top, h=.7, t=.7, sides="NSEW", look="Trim"):  # N = -z, S = +z, W = -x, E = +x
+    if "N" in sides: box(name + "Rim", x0, x1, top, top + h, z0, z0 + t, look)
+    if "S" in sides: box(name + "Rim", x0, x1, top, top + h, z1 - t, z1, look)
+    if "W" in sides: box(name + "Rim", x0, x0 + t, top, top + h, z0 + t, z1 - t, look)
+    if "E" in sides: box(name + "Rim", x1 - t, x1, top, top + h, z0 + t, z1 - t, look)
+def gate_rim(name, x0, x1, z, top, a, b, h=.7, t=.7):  # an edge along x with an opening a..b
+    if a > x0: box(name + "Rim", x0, a, top, top + h, z, z + t, "Trim")
+    if b < x1: box(name + "Rim", b, x1, top, top + h, z, z + t, "Trim")
+def mark(name, x, y, z, lx=None, lz=None, **attr):
+    MARKS.append(dict(name=name, at=[x, y, z], look=[x if lx is None else lx, z - 5 if lz is None else lz], attr=attr))
+def cam(name, at, to, fov=70):
+    MARKS.append(dict(name=name, at=list(at), aim=list(to), attr=dict(Camera=True, Fov=fov)))
+def area(name, x0, x1, y0, y1, z0, z1): AREAS.append(dict(name=name, b=[x0, x1, y0, y1, z0, z1]))
+def use(name, x, y, z, **attr): USES.append(dict(name=name, at=[x, y, z], attr=attr))
+def wall(x0, x1, z0, z1, y0=26, y1=70): WALLS.append([x0, x1, y0, y1, z0, z1])
+
+# ===== ground
+box("Street", -260, 260, -2, -.4, -290, 420, "Street", "Ground")
+box("SquareFloor", -66, 54, -.4, 0, -120, -30, "Slab", "Ground")
+
+# ===== LAUNDRY 50 x 40 at 40
+L = 40
+house("Laundry", -25, 25, 0, 40, L, "LimeWhite")
+H = 3.2
+box("LowWall", -25, -10, L, L + H, 0, .8, "LimeWhite")
+box("NestSill", -10, 10, L, L + 1.5, 0, .8, "Trim")  # the place of the rifle: the wall is broken down to 1.5 here
+box("LowWall", 10, 25, L, L + H, 0, .8, "LimeWhite")
+box("LowWall", -25, -24.2, L, L + H, .8, 39.2, "LimeWhite")
+box("LowWall", -25, 25, L, L + H, 39.2, 40, "LimeWhite")
+box("LowWall", 24.2, 25, L, L + H, .8, 13, "LimeWhite")
+box("LowWall", 24.2, 25, L, L + H, 25, 39.2, "LimeWhite")
+box("StairHut", -24.2, -14, L, L + 8, 28, 39.2, "LimeBlue")
+box("StairHutDoor", -20.5, -16.5, L, L + 6.6, 27.8, 28.02, "PaintGreen", "Props")
+box("Tank", 15, 21, L + 1, L + 7, 30, 36, "Plastic")
+box("TankFoot", 15.4, 20.6, L, L + 1, 30.4, 35.6, "Concrete")
+box("WashTub", -23.6, -20, L, L + 3.2, 12, 20, "Concrete")
+box("CaseTable", -7, -3, L, L + 1.9, 3.4, 5.4, "Wood", "Props")
+box("RifleCase", -6.8, -3.2, L + 1.9, L + 2.4, 3.8, 5, "CaseDark", "Props")
+box("LineBasket", 9.6, 12, L, L + 1.4, 9, 10.6, "Cloth", "Props", solid=False)
+for i, (z, a, b) in enumerate([(12, -19, -3), (20, -18, 2), (28, -10, 13)]):
+    for x in (a, b): BARS.append([[x, L, z], [x, L + 7.4, z], .3, "Metal", True])
+    BARS.append([[a, L + 7.2, z], [b, L + 7.2, z], .08, "Metal", False])
+    n = int((b - a) // 4.6)
+    for k in range(n):
+        c = a + (b - a) * (k + .5) / n
+        box("Sheet", c - 1.95, c + 1.95, L + 1.6, L + 7.1, z - .04, z + .04, "Sheet", "Moving", cloth=True, solid=False)
+wall(-25.4, 25, -.3, .1, 40); wall(-25.4, -25, 0, 40, 40); wall(-25.4, 32.6, 40, 40.4, 30)
+wall(25, 70, 6, 6.4); wall(24.9, 25.2, 0, 12.8, 40)
+
+# ===== CORNER: the near roof at the edge of the square, he stands here
+house("Corner", 42, 66, -26, -2, 36, "LimePink")
+rim("Corner", 42, 66, -26, -2, 36, sides="NWE")
+for x in (42.6, 53.6):
+    for z in (-10.6, -2.6): BARS.append([[x, 36, z], [x, 43.6, z], .3, "Metal", True])
+box("AwningYellow", 42, 54.2, 43.6, 43.8, -11.2, -2, "Yellow", "Props", solid=False)
+box("CornerHut", 57, 65.3, 36, 44, -12, -2, "LimeWhite")
+box("CornerHutDoor", 56.9, 57.02, 36, 42.6, -9.5, -5.5, "PaintGreen", "Props")
+
+# ===== SQUARE 120 x 90
+box("StallTop", -36, -24, 7.4, 7.6, -76, -67, "ClothRed", "Props", solid=False)
+box("StallTable", -35, -25, 0, 3, -70, -67.5, "Wood", "Props")
+box("StallRack", -35, -25, 0, 6.4, -75.6, -75, "Wood", "Props")
+for x in (-35.8, -24.2):
+    for z in (-75.8, -67.2): BARS.append([[x, 0, z], [x, 7.5, z], .3, "Metal", True])
+for i, x in enumerate((-33, -31, -29, -27)): box("RedCap", x - .5, x + .5, 3, 3.5, -69.4, -68.4, "CapRed", "Props", solid=False)
+box("Fountain", -10, 2, 0, 1.6, -92, -80, "Concrete", "Props")
+box("FountainPost", -5, -3, 1.6, 6, -87, -85, "Concrete", "Props")
+for x0, z0 in ((12, -60), (-50, -100), (28, -96)):  # tables of the market, cloth roofs
+    box("MarketTable", x0, x0 + 8, 0, 3, z0, z0 + 3.4, "Wood", "Props")
+    box("MarketCloth", x0 - 1, x0 + 9, 7.2, 7.4, z0 - 2, z0 + 5, "Cloth", "Props", solid=False)
+    for x in (x0 - .8, x0 + 8.8):
+        for z in (z0 - 1.8, z0 + 4.8): BARS.append([[x, 0, z], [x, 7.3, z], .25, "Metal", True])
+for x, z in ((-20, -52), (4, -104)): box("Bench", x, x + 6, 0, 1.5, z, z + 1.8, "Wood", "Props")
+for x, z in ((-54, -56), (40, -72), (-22, -108)):
+    box("TreePot", x - 2.5, x + 2.5, 0, 1.6, z - 2.5, z + 2.5, "Concrete", "Props")
+    BARS.append([[x, 1.6, z], [x, 9, z], .9, "Wood", True])
+    box("TreeTop", x - 4, x + 4, 8, 14, z - 4, z + 4, "Leaf", "Props", solid=False)
+# houses around it, all under the lines to the three roofs
+for n, x0, x1, z0, z1, t, w, r in (
+    ("NorthA", -66, -40, -146, -122, 30, "LimeBlue", "RoofClay"), ("NorthB", -40, -14, -150, -122, 34, "LimeWhite", "RoofTar"), ("NorthC", -14, 10, -146, -122, 27, "LimePink", "RoofClay"),
+    ("WestA", -92, -70, -122, -94, 28, "LimePink", "RoofTar"), ("WestB", -90, -70, -90, -62, 33, "LimeWhite", "RoofClay"), ("WestC", -94, -70, -58, -32, 26, "Brick", "RoofTar"), ("WestD", -72, -34, -8, 34, 27, "LimeBlue", "RoofTar"),
+    ("EastA", 58, 82, -120, -92, 31, "LimeWhite", "RoofTar"), ("EastB", 58, 84, -88, -60, 27, "Brick", "RoofClay"), ("EastC", 60, 84, -56, -32, 24, "LimeBlue", "RoofTar"), ("EastD", 74, 100, -28, 4, 30, "LimeWhite", "RoofClay")):
+    house(n, x0, x1, z0, z1, t, w, r); rim(n, x0, x1, z0, z1, t)
+# church, tower in front with an open room for the bell
+house("Church", 28, 52, -166, -128, 32, "LimeWhite", "RoofClay")
+box("ChurchFront", 28, 52, 0, 38, -128, -126, "LimeWhite")
+box("ChurchDoor", 36, 44, 0, 11, -126, -125.8, "Wood", "Props")
+TX0, TX1, TZ0, TZ1 = 14, 28, -138, -124
+box("Tower", TX0, TX1, 0, 50, TZ0, TZ1, "LimeWhite")
+for x in (TX0, TX1 - 2.2):
+    for z in (TZ0, TZ1 - 2.2): box("TowerPost", x, x + 2.2, 50, 61, z, z + 2.2, "LimeWhite")
+box("TowerRoof", TX0 - .6, TX1 + .6, 61, 62.4, TZ0 - .6, TZ1 + .6, "Trim")
+box("TowerCap", TX0 + 3, TX1 - 3, 62.4, 68, TZ0 + 3, TZ1 - 3, "RoofClay")
+box("Bell", 19.2, 22.8, 56, 60, -132.8, -129.2, "Bell", "Moving", solid=False, bell=True)
+BARS.append([[21, 50, -127.6], [21, 58, -127.6], .22, "Rope", False])
+
+# ===== FAR 1 2 3, one man each, only sky behind them
+FAR = {"FAR1": (-124, -104, -118, -98, 50, "LimeBlue"), "FAR2": (-24, -4, -216, -196, 56, "LimePink"), "FAR3": (110, 130, -134, -114, 52, "LimeWhite")}
+for n, (x0, x1, z0, z1, t, w) in FAR.items():
+    house(n + "House", x0, x1, z0, z1, t, w)
+    area(n, x0, x1, t, t + 9, z0, z1)
+box("Far1Tank", -111, -105, 50, 56, -117, -111, "Plastic")
+box("Far2Hut", -22, -15, 56, 64, -214, -207, "LimeWhite")
+box("Far3Hut", 111, 117, 52, 59, -133, -127, "Brick")
+
+# ===== RUN. Each: name, x0 x1 z0 z1 top, wall. Openings of the rims = the way
+def roof(n, x0, x1, z0, z1, top, w, r, gin, gout, sides="WE"):
+    house(n, x0, x1, z0, z1, top, w, r); rim(n, x0, x1, z0, z1, top, sides=sides)
+    if gin: gate_rim(n, x0, x1, z0, top, *gin)
+    if gout: gate_rim(n, x0, x1, z1 - .7, top, *gout)
+R = {}
+roof("R1", 33, 65, 8, 44, 37, "Brick", "RoofTar", (47, 57), (50, 62), "E")
+box("R1Rim", 33, 33.7, 37, 37.7, 26, 44, "Trim"); box("R1Rim", 33, 33.7, 37, 37.7, 8, 12, "Trim")
+box("PigeonLoft", 35, 45, 37, 44, 29, 41, "Wood"); box("LoftNet", 45, 45.2, 38, 43.4, 30, 40, "Metal", "Props", solid=False)
+box("VaultWall", 48, 61, 37, 40.2, 31, 32, "Brick")
+roof("R2", 40, 68, 51, 73, 36, "LimeWhite", "RoofTar", (49, 61), (42, 53))
+box("TankA", 60.5, 66.5, 37, 43, 57, 63, "Plastic"); box("TankAFoot", 61, 66, 36, 37, 57.5, 62.5, "Concrete")
+box("PipeBox", 44, 52, 36, 39.2, 57, 58.4, "Concrete")
+house("R3", 32, 62, 82, 114, 31, "LimePink", "RoofTin")  # the tin roof rises from 31 to 39
+WEDGES.append(dict(name="TinRoof", x0=32, x1=62, y0=31, y1=39, z0=82, z1=114, look="RoofTin"))
+box("TinVent", 36, 41, 33, 42, 96, 101, "Metal")
+roof("R4", 36, 66, 124, 150, 33, "LimeBlue", "RoofTar", (48, 60), None, "E")
+box("R4Up", 36, 52, 33, 40, 144, 150, "Brick"); box("R4Rim", 36, 36.7, 33, 33.7, 124, 144, "Trim"); box("R4Rim", 52, 66, 33, 33.7, 149.3, 150, "Trim")
+STAIRS.append(dict(x0=40, x1=46, zLow=130, zHigh=144, y0=33, y1=40, steps=10))
+box("Cover4a", 52, 58, 33, 36.2, 134, 135, "Concrete"); box("Cover4b", 48.5, 51, 33, 39, 138, 142, "Metal")
+roof("R5", 30, 62, 158, 186, 38, "LimeWhite", "RoofTar", (37, 49), None, "W")
+box("R5Rim", 61.3, 62, 38, 38.7, 158.7, 178, "Trim"); box("R5Rim", 30, 49, 38, 38.7, 185.3, 186, "Trim")
+box("CableHut", 49, 62, 38, 46, 178, 186, "LimeBlue")
+STAIRS.append(dict(x0=52, x1=58, zLow=164, zHigh=178, y0=38, y1=46, steps=11))
+box("Cover5a", 39, 45, 38, 41.2, 171, 172, "Brick"); box("Cover5b", 33, 36, 38, 44, 170, 174, "Wood")
+roof("R6", 28, 58, 224, 240, 39, "Brick", "RoofTar", None, (37, 49)); box("R6Rim", 28, 36, 39, 39.7, 224, 224.7, "Trim"); box("R6Rim", 50, 58, 39, 39.7, 224, 224.7, "Trim")
+for x in (54, 56.6): BARS.append([[x, 46, 185.2], [x, 54, 185.2], .35, "Metal", True])
+BARS.append([[53.6, 53.4, 185.2], [57, 53.4, 185.2], .35, "Metal", False])
+for x in (41, 45): BARS.append([[x, 39, 234.5], [x, 47.2, 234.5], .35, "Metal", True])
+BARS.append([[40.6, 46.8, 234.5], [45.4, 46.8, 234.5], .35, "Metal", False])
+BARS.append([[55.3, 53.4, 185.2], [43, 46.8, 234.5], .14, "Cable", False])
+roof("R7", 30, 60, 247, 261, 38, "LimePink", "RoofTar", (37, 49), (32, 38.6))
+box("Cover7", 50, 56, 38, 41.2, 253, 254, "Concrete")
+box("Plank", 34, 36.4, 37.95, 38.2, 260.2, 273.8, "Plank", "Ground")
+roof("R8", 28, 62, 273, 289, 38, "LimeWhite", "RoofTar", (32, 38.6), (49, 61))
+box("Cover8", 42, 48, 38, 41.2, 281, 282, "Brick"); box("Dish", 29.5, 33, 38, 44, 283, 287, "Metal")
+roof("R9", 34, 64, 296, 311, 38, "LimeBlue", "RoofTar", (49, 61), (38, 60))
+box("Cover9", 41, 47, 38, 41.2, 302, 303, "Brick")
+# boards at every edge you jump from or land on: worn wood shows the way, no text
+for x0, x1, z0, z1, y in ((52, 58, 41.6, 44.5, 37), (52, 58, 50.5, 53, 36), (44, 50, 70.6, 73.5, 36), (51, 57, 123.5, 126, 33), (40, 46, 147.6, 150.5, 40), (40, 46, 157.5, 160, 38), (40, 46, 237.6, 240.5, 39), (40, 46, 246.5, 249, 38), (52, 58, 286.6, 289.5, 38), (52, 58, 295.5, 298, 38), (43, 49, 308.6, 311.5, 38), (43, 49, 320.5, 323, 30)):
+    box("Lip", x0, x1, y, y + .12, z0, z1, "Plank", "Ground")
+box("Lip", 22.4, 25.5, 40, 40.12, 16, 22, "Plank", "Ground"); box("Lip", 32.5, 35, 37, 37.12, 16, 22, "Plank", "Ground")
+
+# ===== SHELL 40 x 30, floor 30 = the fourth floor (10 each)
+SX0, SX1, SZ0, SZ1, S = 28, 68, 321, 351, 30
+for y in (10, 20): box("ShellSlab", SX0, SX1, y - 1, y, SZ0, SZ1, "ConcreteRaw", "Ground")
+box("ShellFloor", SX0, SX1, S - 1, S, SZ0, SZ1, "ConcreteRaw", "Ground")
+box("ShellTop", SX0, SX1, S + 10, S + 11, 334, SZ1, "ConcreteRaw", "Ground")
+for x in (SX0, 47.2, SX1 - 1.6):
+    for z in (SZ0 + .6, 334, SZ1 - 1.6):
+        box("ShellPost", x, x + 1.6, 0, S - 1, z, z + 1.6, "ConcreteRaw")
+        if not (x == 47.2 and z < 330): box("ShellPost", x, x + 1.6, S, S + 10, z, z + 1.6, "ConcreteRaw")
+box("ShellWallW", SX0, SX0 + .8, S, S + 10, SZ0 + 2.2, SZ1 - 1.6, "BlockRaw")
+box("ShellWallS", SX0 + 1.6, SX1 - 1.6, S, S + 10, SZ1 - .8, SZ1, "BlockRaw")
+box("ShellWallE", SX1 - .8, SX1, S, S + 10, 329, SZ1 - 1.6, "BlockRaw")
+box("ShellWallE", SX1 - .8, SX1, S + 7.4, S + 10, 323.8, 329, "BlockRaw")
+box("ShellWallE", SX1 - .8, SX1, S, S + 10, 323.2, 323.8, "BlockRaw")
+box("ShellBack", SX0, SX1, 0, S - 1, SZ1 - 1, SZ1, "BlockRaw")
+# stair house behind the door
+box("StairFloor", 68, 80, S - 1, S, 322, 336, "ConcreteRaw", "Ground"); box("StairBody", 68, 80, 0, S - 1, 322, 336, "BlockRaw")
+box("StairWall", 79.2, 80, S, S + 10, 322, 336, "BlockRaw"); box("StairWall", 68, 80, S, S + 10, 322, 322.8, "BlockRaw"); box("StairWall", 68, 80, S, S + 10, 335.2, 336, "BlockRaw"); box("StairTop", 68, 80, S + 10, S + 10.6, 322, 336, "ConcreteRaw", "Ground")
+box("BlockPile", 34, 40, S, S + 3.2, 330, 332, "BlockRaw"); box("BlockPile", 60, 63, S, S + 6, 338, 341, "BlockRaw"); box("BagPile", 50, 54, S, S + 3.2, 341, 343, "Cloth")
+box("Yard", 26, 82, -.4, 0, 311, 321, "Dirt", "Ground")
+for x0, x1, h, z0, z1 in ((51, 60, 2, 312.5, 318.5), (52.5, 58.5, 3.2, 313.5, 317.5)): box("Sandbags", x0, x1, 0, h, z0, z1, "Cloth")
+THINGS += [
+    dict(name="BrokenEdge", kind="drop", attr=dict(Flag="edge", Fall=29, Gone=True, Seconds=1.2), b=[52, 59, S - .9, S, 318, 321], look="ConcreteRaw"),
+    dict(name="StairDoor", kind="door", attr=dict(Flag="stairdoor", Angle=100, Seconds=.45, Sound="door_open"), b=[67.4, 67.7, S, S + 7.3, 323.9, 328.9], look="PaintGreen", pivot=[67.55, S, 323.9]),
+]
+# nobody leaves
+for z0, z1 in ((6, 321),):
+    wall(26.4, 26.8, 44, z1); wall(70, 70.4, z0, z1)
+wall(26, 33, 40, 40.4); wall(28, 34, 320.6, 321, 40, 60)
+wall(79, 79.3, 322, 336, 30)
+
+# ===== the city beside the roofs: lower than the way, some behind it higher
+rnd = random.Random(23)
+looks = ["LimeWhite", "LimeBlue", "LimePink", "Brick", "LimeWhite"]
+def row(tag, x, side, za, zb, lo, hi):
+    z, i = za, 0
+    while z < zb:
+        d, w, t = rnd.randint(22, 34), rnd.randint(24, 32), rnd.randint(lo, hi)
+        a, b = (x - w, x) if side < 0 else (x, x + w)
+        house(f"{tag}{i}", a, b, z, z + d, t, looks[(i * 2 + rnd.randint(0, 1)) % 5], ["RoofTar", "RoofClay", "RoofTin"][i % 3]); rim(f"{tag}{i}", a, b, z, z + d, t)
+        z += d + rnd.choice((0, 0, 5)); i += 1
+row("CityW", 14, -1, 56, 360, 22, 33); row("CityE", 84, 1, 12, 312, 22, 33); row("CityE2", 90, 1, 338, 380, 24, 40)
+row("CityWW", -28, -1, 50, 360, 34, 50); row("CityEE", 124, 1, 0, 360, 34, 50)
+row("CityFW", -134, -1, -230, 60, 24, 42); row("CityFE", 136, 1, -230, -10, 24, 42)
+for i, x in enumerate(range(-130, 130, 32)):
+    if x + 30 < -26 or x > -2:
+        h = rnd.randint(28, 40); house(f"CityN{i}", x, x + 30, -262, -236, h, looks[i % 5], "RoofClay"); rim(f"CityN{i}", x, x + 30, -262, -236, h)
+    h = rnd.randint(28, 44); house(f"CityS{i}", x, x + 30, 384, 410, h, looks[(i + 2) % 5])
+
+# ===== marks: the player
+START = [4, 40, 24]
+mark("CASE", *START, -5, 4); mark("Nest", 0, 40, 2.4, -14, -206); mark("BELL", 0, 40, 2.4, -14, -206); mark("RUN", 14, 40, 14, 25, 19)
+mark("HALF", 43, 38, 162, 43, 180); mark("SHELL", 46, 30, 325, 55.5, 321)
+G = [("R1", 36, 37, 19, 56, 28), ("R2", 55, 36, 55, 47, 72), ("R3", 47, 32, 86, 54, 112), ("R4", 54, 33, 127, 43, 130), ("R5", 43, 38, 161.5, 55, 164), ("R6", 43, 39, 228.5, 43, 240), ("R7", 43, 38, 250.5, 35, 260), ("R8", 35.2, 38, 276, 55, 288), ("R9", 55, 38, 299.5, 46, 311)]
+for i, (n, x, y, z, lx, lz) in enumerate(G, 1): mark(f"Back{i}", x, y, z, lx, lz, Roof=n)
+mark("CableTop", 55, 46, 182.6, 43, 228, To="CableEnd"); mark("CableEnd", 43, 39, 229, 43, 240)
+mark("Hold", 55.5, 30, 322.6, 55.5, 310); mark("Pulled", 55.5, 30, 327, 50, 333)
+# the men
+mark("M3_1", -110, 50, -99.6, 0, 2, Area="FAR1"); mark("M3_2", -13, 56, -197.6, 0, 2, Area="FAR2")
+mark("M3_3", 113, 52, -115.6, 0, 2, Area="FAR3"); mark("M3_3b", 126, 52, -115.6, 0, 2, Area="FAR3")
+mark("M3_4", 62, 33, 146, 54, 127); mark("M3_5", 38, 38, 181, 43, 160)
+mark("M3_6", 64.5, 36, 69.5, 56, 44, Flag="bellMiss"); mark("M3_7", 38, 38, 307, 55, 289, Flag="bellMiss")
+for n, pts in {"M3_4": [(55, 33, 137), (49.7, 33, 144.2)], "M3_5": [(42, 38, 173.8), (34.5, 38, 175.8)], "M3_6": [(63.5, 36, 65)], "M3_7": [(44, 38, 304.8)]}.items():
+    for i, p in enumerate(pts, 1): mark(f"{n}_Cover{i}", *p, G[3][1], p[2] - 10)
+# SPY
+SPY = (46.5, 36, -23.4)
+mark("SPY", *SPY, 0, -80, Cap="print"); mark("SpyTurns", *SPY, 0, 2)
+run = [(52, 36, -15, {}), (52, 36, -3.2, dict(By="jump")), (54, 37, 13, {}), (56, 37, 28, dict(By="vault", High=3.2)), (56, 37, 34, {}), (56, 37, 42.8, dict(By="jump")),
+       (55, 36, 54.6, dict(Stumble=True)), (47, 36, 62, {}), (47, 36, 71.8, dict(By="jump")), (47, 31.75, 85, {}), (54, 35.5, 100, dict(Wait=True)), (54, 38.7, 112.8, dict(By="jump")),
+       (54, 33, 127.6, {}), (43, 33, 128, {}), (43, 40, 148.8, dict(By="jump")), (43, 38, 161.6, {}), (55, 38, 161.8, {}), (55, 46, 183.4, dict(By="slide", Wait=True)),
+       (43, 39, 229, {}), (43, 39, 238.8, dict(By="jump")), (43, 38, 250.6, {}), (35.2, 38, 259, dict(By="balance")), (35.2, 38, 276, dict(Wait=True)), (55, 38, 278.6, {}), (55, 38, 287.8, dict(By="jump")),
+       (55, 38, 299.6, {}), (55.5, 38, 309.8, dict(By="jump")), (55.5, 30, 319.5, {})]
+for i, (x, y, z, a) in enumerate(run, 1):
+    n = run[i] if i < len(run) else (55.5, 30, 330)
+    mark(f"Run{i}", x, y, z, n[0], n[2], **a)
+mark("SpyHang", 55.5, 24.4, 320.2, 55.5, 330, Hand=30); mark("SpyUp", 55.5, 30, 324.4, 55.5, 330); mark("SpySit", 52, 30, 332.5, 55.5, 327); mark("SpyDoor", 64.5, 30, 326.4, 74, 326.4); mark("SpyGone", 76, 30, 332, 76, 340)
+mark("UZI", 75.5, 30, 326.4, 60, 326.4); mark("UziIn", 64.8, 30, 326.4, 55.5, 322.6); mark("CapFalls", 57, 3.4, 315.5, 57, 300)
+# the square: 14 people + ELENA
+mark("SqStand1", -30, 0, -64.6, -30, -70, Cap="red", Who="STALL"); mark("SqStand2", 16, 0, -54.6, 16, -60); mark("SqStand3", -4, 0, -76.6, -4, -86, Who="PIGEONS"); mark("SqStand4", -46, 0, -94.6, -46, -100, Cap="red")
+mark("SqPhone1", 36, 0, -88, 20, -80); mark("SqSit1", -17, 0, -51.1, -17, -40); mark("SqSit2", 7, 0, -103.1, 7, -90, Cap="red")
+mark("SqPairA1", -44, 0, -72, -41.2, -72); mark("SqPairA2", -41.2, 0, -72, -44, -72, Cap="red"); mark("SqPairB1", 22, 0, -78, 22, -80.8); mark("SqPairB2", 22, 0, -80.8, 22, -78)
+def walk(n, pts):
+    for i, (x, z) in enumerate(pts): q = pts[(i + 1) % len(pts)]; mark(f"SqWalk{n}{i + 1}", x, 0, z, q[0], q[1])
+walk("A", [(-50, -48), (-16, -58), (-14, -100), (-56, -112)]); walk("B", [(6, -44), (34, -52), (44, -100), (8, -112), (10, -76)]); walk("C", [(-38, -48), (-6, -66), (18, -98), (-30, -92)])
+for i, (x, z, lx, lz) in enumerate([(-68, -60, -80, -60), (-68, -120.6, -80, -120.6), (12, -121, 12, -140), (56, -90, 70, -90), (-30, -29, -30, -15)], 1): mark(f"SqExit{i}", x, 0, z, lx, lz)
+for i, (x, z) in enumerate([(-30, -77.4), (-4, -94), (32, -98.4)], 1): mark(f"SqHide{i}", x, 0, z, 0, -30)
+mark("ELENA", 8, 0, -86, -4, -80, Scarf="green"); mark("BellHands", 21, 50, -129.2, 21, -120, Rope=True)
+# cameras
+NEST = [0, 44.5, 2.4]
+cam("CamPhoto", [46.2, 40.6, -22.6], [2, 43, 2.4]); cam("CamBell", [0, 44.5, 2.4], [21, 54, -127.6], 8); cam("CamHold", [55.5, 32.2, 322.4], [55.5, 27, 319])
+cam("CamDoor", [55.5, 32.2, 322.4], [66, 33.5, 326.4]); cam("CamYard", [55.5, 31.6, 321.2], [56, 0, 315.5]); cam("CamStall", NEST, [-30, 3, -69], 16)
+# ===== areas
+area("LAUNDRY", -25, 25, 40, 50, 0, 40); area("SQUARE", -66, 54, 0, 12, -120, -30); area("CORNER", 42, 66, 36, 46, -26, -2)
+area("RUN", 26, 70, 26, 60, 8, 316); area("SHELL", 28, 68, 30, 40, 321, 351); area("YARD", 26, 82, 0, 9, 311, 321); area("DOOR", 60, 68, 30, 38, 322, 331)
+for n, x0, x1, y, z0, z1 in (("R1", 33, 65, 37, 8, 44), ("R2", 40, 68, 36, 51, 73), ("R3", 32, 62, 31, 82, 114), ("R4", 36, 66, 33, 124, 150), ("R5", 30, 62, 38, 158, 186), ("R6", 28, 58, 39, 224, 240), ("R7", 30, 60, 38, 247, 261), ("R8", 28, 62, 38, 273, 289), ("R9", 34, 64, 38, 296, 311)):
+    area(n, x0, x1, y, y + 16, z0, z1)
+area("FALL", 25, 82, 1, 23, 4, 321); area("FALL", -120, 25, 1, 23, 40, 60)
+# ===== uses
+use("case", -5, 42.6, 4.4, Verb="OPEN", Label="THE CASE", Hold=.8, Sound="case_open"); use("cable", 55, 50.6, 183.6, Verb="CLIP ON", Label="THE STRAP", Reach=7)
+use("grab", 55.5, 30.4, 321.6, Verb="GRAB", Reach=8); use("pull", 55.5, 30.8, 321.6, Verb="PULL", Hold=1.6, Reach=9)
+use("uzi", 63.5, 30.5, 326.8, Verb="TAKE", Label="UZI"); use("book", 52.8, 30.4, 331.4, Verb="READ", Label="HIS NOTEBOOK"); use("phone", 55.5, 32.6, 329, Verb="ANSWER", Reach=12)
+
+# ===================================================================== checks
+GRAV, VJ, RUNV = 196.2, math.sqrt(2 * 196.2 * 4.5), 20
+JUMPS = [("G1 LAUNDRY > R1", 8, 40, 37), ("G2 R1 > R2", 7, 37, 36), ("G3 R2 > R3 tin", 9, 36, 31), ("G4 R3 > R4", 10, 39, 33), ("G5 R4 > R5", 8, 40, 38), ("G6 R6 > R7", 7, 39, 38), ("G7 R8 > R9", 7, 38, 38), ("G8 R9 > SHELL", 10, 38, 30)]
+def ray(a, b, skip=()):
+    hits = []
+    for q in B:
+        if q["name"] in skip or q.get("solid") is False: continue
+        t0, t1 = 0, 1
+        for i, (l, h) in enumerate(((q["x0"], q["x1"]), (q["y0"], q["y1"]), (q["z0"], q["z1"]))):
+            d = b[i] - a[i]
+            if abs(d) < 1e-9:
+                if a[i] <= l or a[i] >= h: t0, t1 = 1, 0
+                continue
+            u, v = (l - a[i]) / d, (h - a[i]) / d
+            t0, t1 = max(t0, min(u, v)), min(t1, max(u, v))
+        if t0 < t1 - 1e-6 and t1 < .9999 or (t0 < t1 - 1e-6 and t0 < .995): hits.append((round(t0, 3), q["name"]))
+    return min(hits) if hits else None
+def main():
+    out = dict(blocks=B, stairs=STAIRS, wedges=WEDGES, bars=BARS, walls=WALLS, things=THINGS, marks=MARKS, areas=AREAS, uses=USES, start=dict(at=START, look=[-5, 4]), jumps=[dict(name=n, gap=g, y0=a, y1=b) for n, g, a, b in JUMPS])
+    json.dump(out, open(os.path.join(HERE, "layout.json"), "w"), indent=0, separators=(",", ":"))
+    print(len(B), "boxes", len(MARKS), "marks", len({a['name'] for a in AREAS}), "areas", len(USES), "uses")
+    for n, g, a, b in JUMPS:
+        t = (VJ + math.sqrt(VJ * VJ + 2 * GRAV * (a - b))) / GRAV
+        print(f"{n:18} gap {g:4} drop {a - b}  reach {RUNV * t:5.1f}  margin {RUNV * t - g:4.1f}")
+    bad = 0
+    for m in MARKS:
+        n = m["name"]
+        if n[:2] == "Sq" and not n.startswith(("SqExit", "SqHide")) or n in ("ELENA", "SPY", "BellHands", "M3_1", "M3_2", "M3_3", "M3_3b"):
+            x, y, z = m["at"]
+            for ex in (0, -6, 6):
+                for dy in (1.2 if y > 30 else 2.6, 4.5):
+                    h = ray([ex, 44.5, 2.4], [x, y + dy, z])
+                    if h: bad += 1; print("BLOCKED", n, "from x", ex, "at", dy, h)
+    n = seen = 0; hid = []
+    for x in range(-64, 54, 4):
+        for z in range(-118, -30, 4):
+            n += 1; h = ray([0, 44.5, 2.4], [x, .2, z]); seen += h is None
+            if h: hid.append((h[1], x, z))
+    print("square seen from the nest: %d of %d," % (seen, n), "hidden by", sorted({q[0] for q in hid}), "| blocked marks:", bad)
+    for n in ("M3_1", "M3_2", "M3_3", "M3_3b"):
+        p = next(m for m in MARKS if m["name"] == n)["at"]; c = [p[0], p[1] + 3, p[2]]; e = NEST
+        d = math.dist(c, e); far = [e[i] + (c[i] - e[i]) * 3 for i in range(3)]
+        print(n, "distance %.0f" % d, "angle up %.1f" % math.degrees(math.asin((c[1] - e[1]) / d)), "behind him:", ray([e[i] + (c[i] - e[i]) * 1.02 for i in range(3)], far) or "sky")
+    top()
+def top():
+    from PIL import Image, ImageDraw
+    k, ox, oz = 1.5, 145, 235; W, Hh = 710, 440  # picture: right = +z, up = +x
+    im = Image.new("RGB", (int(660 * k), int(290 * k)), (92, 94, 98)); d = ImageDraw.Draw(im)
+    P = lambda x, z: ((z + oz) * k, (145 - x) * k)
+    def r(x0, x1, z0, z1, **o): a, b = P(x1, z0), P(x0, z1); d.rectangle([a[0], a[1], b[0], b[1]], **o)
+    for q in sorted(B, key=lambda q: q["y1"]):
+        if q["name"] in ("Street",): continue
+        v = int(105 + min(q["y1"], 60) * 2.2); c = {"Yellow": (236, 196, 60), "ClothRed": (190, 60, 50), "CapRed": (190, 60, 50), "Plank": (150, 110, 70)}.get(q["look"], (v, v, v + 6 if v < 249 else 255))
+        r(q["x0"], q["x1"], q["z0"], q["z1"], fill=c)
+    for w in WEDGES: r(w["x0"], w["x1"], w["z0"], w["z1"], fill=(150, 170, 178))
+    for a in AREAS:
+        if a["name"] != "FALL": b = a["b"]; r(b[0], b[1], b[4], b[5], outline=(60, 120, 90)); d.text((P(b[1], b[4])[0] + 3, P(b[1], b[4])[1] + 1), a["name"], fill=(10, 60, 40))
+    pts = [P(m["at"][0], m["at"][2]) for m in MARKS if m["name"].startswith("Run")]; d.line(pts, fill=(210, 40, 40), width=2)
+    for m in MARKS:
+        if m["attr"].get("Camera"): continue
+        x, y = P(m["at"][0], m["at"][2]); n = m["name"]; c = (210, 40, 40) if n.startswith(("Run", "Spy", "SPY")) else (20, 60, 200) if n[0] in "SCNBHP" and not n.startswith("Sq") else (150, 30, 150)
+        d.ellipse([x - 2, y - 2, x + 2, y + 2], fill=c)
+    im.save(os.path.join(HERE, "topview.png"), optimize=True)
+main()

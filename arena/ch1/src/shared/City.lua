@@ -74,15 +74,16 @@ local MAP = {
 			{ "drip", 18, 0, -70, every = { 3, 8 }, inside = true }, { "drip", 24, 0, -78, every = { 4, 10 }, inside = true },
 		},
 	},
-	Map_Hideout = { out = "street", into = "shop", town = { bed_city = 0 }, low = "tone_mains", beat = "tone_train", far = ALLEY },
+	Map_Hideout = { out = "street", into = "shop", town = { bed_city = 0 }, low = "tone_mains", beat = "tone_train", -- your own street, with a church somewhere behind it
+		far = { { "far_car", 3, dir = V3(1, 0, -0.4) }, { "far_dog", 3, dir = V3(-0.5, 0.1, 1) }, { "far_bell", 2, dir = V3(0.3, 0.2, 1), most = 2 }, { "far_train", 1, dir = V3(-1, 0.1, 0), most = 1 }, { "far_gust", 2, dir = V3(0, 0.6, 1) } } },
 	Map_M2 = { out = "quay", into = "hall", town = { bed_harbour = 0, bed_city = -7 }, low = "tone_ship", beat = "tone_screw", -- a ship lies there with its engine on
 		far = { { "far_horn", 3, dir = V3(-0.6, 0, 1), most = 3 }, { "far_gust", 4, dir = V3(0, 0.6, 1) }, { "far_dog", 2, dir = V3(1, 0.1, -0.4) }, { "far_train", 1, dir = V3(1, 0, 0.3), most = 1 }, { "far_chain", 3, dir = V3(-1, 0.2, 0.2) } } },
-	Map_M3 = { out = "roof", into = "room", town = { bed_day = 0, bed_square = -5 }, low = "tone_cables", beat = "tone_pile", -- wind in the cables, somebody builds a house over there
-		far = { { "far_wings", 4, dir = V3(1, 0.3, 0.5) }, { "far_dog", 2, dir = V3(-1, -0.2, 0.7) }, { "far_bell", 2, dir = V3(0.2, 0.2, 1), most = 3 }, { "far_plane", 1, dir = V3(0, 1, 0.2), most = 1 }, { "far_gust", 3, dir = V3(0.5, 0.4, -1) } } },
-	Map_M4 = { out = "garage", town = { bed_city = 0 }, low = "tone_fan", beat = "tone_press", far = { { "far_siren", 1, dir = V3(1, 0, 0), most = 1, quiet = true }, { "far_drop", 4, dir = V3(-1, 0.5, 0.4) }, { "far_train", 1, dir = V3(0, 0, 1), most = 1 } } }, -- the fan of the garage
+	Map_M3 = { out = "roof", into = "room", town = { bed_day = 0, bed_square = -5 }, low = "tone_cables", beat = "tone_mast", -- wind in the cables, a rope beats on its mast. No far bell here: the bell is a part of the mission
+		far = { { "far_wings", 4, dir = V3(1, 0.3, 0.5) }, { "far_dog", 2, dir = V3(-1, -0.2, 0.7) }, { "far_plane", 1, dir = V3(0, 1, 0.2), most = 1 }, { "far_gust", 3, dir = V3(0.5, 0.4, -1) } } },
+	Map_M4 = { out = "garage", town = { bed_city = 0 }, low = "tone_fan", beat = "tone_blades", far = { { "far_siren", 1, dir = V3(1, 0, 0), most = 1, quiet = true }, { "far_drop", 4, dir = V3(-1, 0.5, 0.4) }, { "far_train", 1, dir = V3(0, 0, 1), most = 1 } } }, -- the big fan of the garage
 	Map_M4b = { out = "van", town = { bed_city = 0 } }, -- the engine of the van is loud enough
 	Map_Church = { out = "church", into = "church", town = { bed_city = 0 }, low = "tone_wind", far = { { "far_gust", 3, dir = V3(1, 0.6, 0) }, { "far_dog", 1, dir = V3(-1, 0, 1), most = 1 } } },
-	Map_M5 = { out = "street", into = "room", town = { bed_city = 0 }, low = "tone_hum", beat = "tone_dryer", -- machines that run all night with nothing in them
+	Map_M5 = { out = "street", into = "room", town = { bed_city = 0 }, low = "tone_hum", beat = "tone_press", -- the old printing press
 		far = { { "far_car", 3, dir = V3(1, 0, 0) }, { "far_dog", 3, dir = V3(-1, 0.1, 0.4) }, { "far_siren", 1, dir = V3(0, 0, -1), most = 1, quiet = true }, { "far_train", 1, dir = V3(-1, 0, -1), most = 1 } } },
 	Map_M6 = { out = "garden", into = "room", town = { bed_garden = 0 }, storm = true, low = "tone_wind", beat = "tone_shutter", -- a shutter of the house beats in the storm
 		far = { { "far_gust", 5, dir = V3(1, 0.6, 0.2) }, { "far_dog", 1, dir = V3(-1, 0, 0.6), most = 1 } } },
@@ -241,11 +242,10 @@ local function single() -- a player out of the file with the long sounds, only t
 end
 local function fire(e, name, n, to, loud)
 	local p = D.pack[name]
-	local id = p and D.id[p.file]
-	if not id or id == 0 or id == "" then
+	local id = p and Mix.url(p.file)
+	if not id then
 		return false
 	end
-	id = type(id) == "number" and "rbxassetid://" .. string.format("%d", id) or id
 	if e.s.SoundId ~= id then
 		e.s.SoundId = id
 	end
@@ -310,8 +310,7 @@ local SKY = { V3(0, 60, 0), V3(18, 50, 0), V3(-9, 50, 16), V3(-9, 50, -16) }
 local function overhead(ear, dt) -- without rooms in the map: is there a roof? One ray at a time
 	roofAt = roofAt % #SKY + 1
 	if roofAt == 1 then
-		local me = game:GetService("Players").LocalPlayer
-		look.FilterDescendantsInstances = { workspace.CurrentCamera, me and me.Character, workspace:FindFirstChild("Enemies"), workspace:FindFirstChild("Loose") }
+		look.FilterDescendantsInstances = Mix.soft()
 	end
 	local hit = workspace:Raycast(ear, SKY[roofAt], look)
 	local seen = hit ~= nil and hit.Instance.Transparency < 0.95

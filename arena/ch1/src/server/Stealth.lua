@@ -41,6 +41,7 @@ function Stealth.tell(word)
 end
 
 Stealth.dazzle = Senses.dazzle
+local burning, burningOf = {}, false -- which lamps burned when I looked last
 function Stealth.flag(name, on)
 	local map = Senses.map()
 	if map then
@@ -63,6 +64,7 @@ function Stealth.fix(l)
 			end
 		end
 	end
+	burning[l] = true -- goes it out again at once, somebody comes again
 	Stealth.tell("fixed:" .. l.id)
 	return true
 end
@@ -226,7 +228,6 @@ local function camera(c, t, dt)
 end
 
 -- ===== lamps that go out =====
-local burning, burningOf = {}, false
 local function watchLamps()
 	local lamps, map = Senses.lamps()
 	if map ~= burningOf then
@@ -255,7 +256,7 @@ end
 
 -- ===== the clock of all this =====
 local acc, slow = 0, 0
-RunService.Heartbeat:Connect(function(dt)
+RunService.Heartbeat:Connect(Senses.timed(function(dt)
 	if Hub.paused then
 		return
 	end
@@ -287,7 +288,7 @@ RunService.Heartbeat:Connect(function(dt)
 		end
 		slow = 0
 	end
-end)
+end))
 table.insert(Hub.clearing, function() -- a new try: nobody remembers an alarm
 	table.clear(groups)
 	for _, c in pairs(cams) do

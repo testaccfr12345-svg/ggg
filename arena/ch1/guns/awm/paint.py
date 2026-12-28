@@ -129,8 +129,8 @@ def awm_b():  # set B: barrel, receiver, screws, rubber, scope
     rad = np.hypot(s.x, s.z)
     barrel = (s.part == "Metal") & (s.mat == "Metal") & (s.y < -215.7) & (rad < 16)
     rest = (s.part == "Metal") & np.isin(s.mat, ["Metal"]) & ~barrel
-    metal(s, rest, BLACK, sheet, (s.y + 300, s.x + s.z + 90), 0.45, 0.43, 1.05, seed=1, worn=0.06 * (s.z > 15))
-    metal(s, barrel, BLACK, sheet, (s.y + 950, ang * 13 + 40), 0.45, 0.38, 0.75, seed=2, dust=0.25)
+    metal(s, rest, BLACK, sheet, (s.y + 300, s.x + s.z + 90), 0.45, 0.43, 0.82, seed=1, worn=0.03 * (s.z > 15))
+    metal(s, barrel, BLACK, sheet, (s.y + 950, ang * 13 + 40), 0.45, 0.38, 0.56, seed=2, dust=0.25)
     # soot: out of the ports of the brake, grey and dull, thins out along the barrel
     ports = np.min([np.hypot((s.y - Y(-1090 - i * 34)) * 0.75, s.z) for i in range(3)], 0)
     fin, mid = s.fbm(1.0, 201, 3), s.fbm(0.12, 203)
@@ -141,7 +141,7 @@ def awm_b():  # set B: barrel, receiver, screws, rubber, scope
     m = s.mat == "Hole"
     s.put(m, col(0.004, 0.004, 0.004), 0.9, 0, 0.0)
     m = (s.part == "Metal") & (s.mat == "Screw")
-    metal(s, m, (0.055, 0.055, 0.060), sheet, (s.y + 300, s.x + s.z + 90), 0.70, 0.38, 1.35, seed=3, dust=0.7, worn=0.10)
+    metal(s, m, (0.055, 0.055, 0.060), sheet, (s.y + 300, s.x + s.z + 90), 0.70, 0.38, 0.80, seed=3, dust=0.7, worn=0.02)
     m = (s.part == "Metal") & (s.mat == "Steel")
     metal(s, m, (0.200, 0.200, 0.210), sheet, (s.y + 300, s.x + s.z + 90), 0.95, 0.30, 1.0, seed=4, dust=0.5, worn=0.2)
     for name, base, g in (("Rubber", (0.0230, 0.0230, 0.0240), 0.10), ("Plastic", (0.0190, 0.0190, 0.0200), 0.05)):
@@ -162,7 +162,7 @@ def awm_b():  # set B: barrel, receiver, screws, rubber, scope
     m = (s.part == "Scope") & (s.mat == "ScopeBlack")
     sa = np.arctan2(s.z - zs, s.x)
     tube = np.hypot(s.x, s.z - zs)
-    bare = metal(s, m, (0.0285, 0.0288, 0.0310), sheet, (s.y + 420, sa * 20 + 60), 0.30, 0.50, 0.95, bright=col(0.42, 0.42, 0.43), seed=6, dust=0.35)
+    bare = metal(s, m, (0.0285, 0.0288, 0.0310), sheet, (s.y + 420, sa * 20 + 60), 0.30, 0.50, 0.56, bright=col(0.36, 0.36, 0.37), seed=6, dust=0.35)
     fin, mid = s.fbm(1.3, 231, 3), s.fbm(0.2, 233)
     old = sum(ss(0.8, 0.2, np.abs(s.y - y)) for y in (YD(1558) - 3.0, YD(1593) + 2.2, YD(1768) + 4.0)) * (np.abs(tube - 17.8) < 1.6) * ss(0.35, 0.65, mid) * m
     s.C[:] = mix(s.C, col(0.22, 0.22, 0.225), np.clip(old * 0.8, 0, 1))
@@ -186,7 +186,7 @@ def awm_b():  # set B: barrel, receiver, screws, rubber, scope
     s.H -= tick * 0.06
     # mount and rings
     m = (s.part == "Scope") & (s.mat != "ScopeBlack") & (s.mat != "Hole")
-    metal(s, m, BLACK, sheet, (s.y + 420, s.x + s.z + 40), 0.45, 0.42, 1.15, seed=7, dust=0.45, worn=0.04)
+    metal(s, m, BLACK, sheet, (s.y + 420, s.x + s.z + 40), 0.45, 0.42, 0.80, seed=7, dust=0.45, worn=0.02)
     # glass: coated, dark violet with a green edge, a little dust at the rim
     m = s.part == "Lens"
     rr = np.where(s.y < -200, tube / 26.7, tube / 18.1)

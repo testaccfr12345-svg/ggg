@@ -23,7 +23,7 @@ def _look(**k):
 
 
 LOOKS = {"fast": _look(quality="manual", detail="low", shadows="off", ssao="off", bloom="off", resolution="50"),  # buttons and words: no lamps, the world at half size
-         "light": _look(quality="manual", detail="medium", shadows="off", ssao="off"),  # tests: lamps and glow, no shadows
+         "light": _look(quality="manual", shadows="off", ssao="off"),  # tests: lamps without shadows, small textures
          "normal": _look(quality="manual", shadows="reduced", ssao="off"),  # near the real thing
          "best": _look(quality="manual")}
 QUICK = _look(quality="manual", detail="low", shadows="off", ssao="off", bloom="off", resolution="25")  # nothing is drawn: no light calculation either
@@ -189,7 +189,7 @@ def bot_file(code, folder, name, start):
 
 
 def run(place, secs=None, device="iphone_11", scale=0.5, size=None, shots=None, watch=0, make_video=False, quick=False, real=False, fps=30,
-        client=(), server=(), tap=(), hold=(), drag=(), key=(), typed=(), wheel=(), out=None, core_ui=False, online=False, limit=600, wait=1200, extra=(), lag=0, look="light"):
+        client=(), server=(), tap=(), hold=(), drag=(), key=(), typed=(), wheel=(), out=None, core_ui=False, online=False, limit=600, wait=1200, extra=(), lag=0, look="light", lead=0.5):
     """does one run, returns a dict: ok, errors, warnings, prints, missing, shots, folder, frames"""
     place = Path(place).resolve()
     if not place.exists():
@@ -219,6 +219,15 @@ def run(place, secs=None, device="iphone_11", scale=0.5, size=None, shots=None, 
     marks = [m for m in marks if m <= secs + 1e-6]
     if not marks:
         marks = [secs]
+    drawn = 0.0  # seconds of the game somebody looks at: only those are drawn (shutter.lua)
+    upto = 0.0
+    for m in marks:
+        drawn += max(0.0, min(secs, m + 0.12) - max(upto, m - (lead or 0)))
+        upto = m + 0.12
+    if lead is not None and not quick and not real and drawn < 0.75 * secs:
+        f = folder / "shutter.lua"
+        f.write_text(f"local SHOTS, LEAD, START = {{ {', '.join(f'{m:g}' for m in marks)} }}, {lead:g}, 0.03\n" + (Path(__file__).parent / "shutter.lua").read_text())
+        acts += ["--luau", "client", f"{f}@0.03"]
     if device and device != "none":
         if device not in DEVICES:
             raise Trouble(f"no device {device}. Some: iphone_11 iphone_14 iphone_7 iphone_16_pro_max samsung_galaxy_a06 ipad_10th_generation hd_720 hd_1080 average_windows")
@@ -348,6 +357,8 @@ def main():
     p.add_argument("--fast", dest="look", action="store_const", const="fast")
     p.add_argument("--normal", dest="look", action="store_const", const="normal")
     p.add_argument("--shots", type=times, help="1,2.5,4")
+    p.add_argument("--lead", type=float, default=0.5, help="the world is only drawn so many seconds before each picture (default 0.5, saves two thirds of the time). Smoke, steam or falling rain in the picture: 1.5")
+    p.add_argument("--every-frame", dest="lead", action="store_const", const=None, help="draw all frames")
     p.add_argument("--watch", type=float, default=0, help="so many pictures a second")
     p.add_argument("--video", action="store_true", help="also an mp4 (with --watch)")
     p.add_argument("--fps", type=int, default=30, help="frames of a game second (default 30)")
@@ -369,7 +380,7 @@ def main():
     p.add_argument("--all", action="store_true", help="print everything the scripts printed")
     p.add_argument("extra", nargs="*", help="after --: more flags for the engine")
     a = p.parse_args()
-    r = run(a.place, a.secs, a.device, a.scale, a.size, a.shots, a.watch, a.video, a.quick, a.real, a.fps, a.client, a.server, a.tap, a.hold, a.drag, a.key, a.type, a.wheel, a.out, a.core_ui, a.online, a.limit, a.wait, a.extra, a.lag, a.look)
+    r = run(a.place, a.secs, a.device, a.scale, a.size, a.shots, a.watch, a.video, a.quick, a.real, a.fps, a.client, a.server, a.tap, a.hold, a.drag, a.key, a.type, a.wheel, a.out, a.core_ui, a.online, a.limit, a.wait, a.extra, a.lag, a.look, a.lead)
     tell(r, 1000 if a.all else 12)
     return 0 if r["ok"] else 1
 

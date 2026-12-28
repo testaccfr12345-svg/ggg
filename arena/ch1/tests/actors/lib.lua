@@ -101,7 +101,7 @@ function A.track(m, name, seconds) -- writes where he is ten times a second and 
 			inn += 1
 			if inn == 6 then A.fail(name, "stands inside", workspace:GetPartBoundsInBox(root.CFrame, Vector3.new(1.4, 1.4, 0.7), inside)[1].Name, "at", at) end
 		else inn = 0 end
-		if (at - last).Magnitude / dt > (root.CollisionGroup == "Ghost" and 70 or 34) and not A.jumps then A.fail(name, string.format("jumped %.2f studs in one frame", (at - last).Magnitude), "at", at, "from", last) end
+		if (at - last).Magnitude / dt > (root.CollisionGroup == "Ghost" and 70 or 34) and not A.jumps and not m:GetAttribute("Duel") then -- in a fist fight the client moves him A.fail(name, string.format("jumped %.2f studs in one frame", (at - last).Magnitude), "at", at, "from", last) end
 		last = at
 		n += 1
 		if n % 3 == 0 then

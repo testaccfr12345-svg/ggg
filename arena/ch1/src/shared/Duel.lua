@@ -7,6 +7,7 @@
 --	Duel.busy() -> true				somebody fights me · Duel.target() -> F, gap		the man my next blow goes to (F.model, F.body)
 --	Duel.start(punch) -> slower		my fist flies off (costs breath, he decides about his guard) · Duel.land(punch, eye) -> "clean" | "guard" | "miss" | "wall", F, point		it arrives now
 --	Duel.spot(punch, eye) -> point, depth	where it will touch him in the world · Duel.guard(on) · Duel.slip(side) -> true · Duel.may(punch) · Duel.shift(way) moves me, never into a wall
+--	Duel.over(F, how) · Duel.shove(dir, way, F) · Duel.send(...) for Disarm · Duel.off(fn) · Duel.clear() a new start · Duel.men() · Duel.of(model) -> F
 --	Duel.me							stamina, guard, slipAt, hurt, rocked, gassed, counter (all on the clock Duel.now())
 --	Duel.strike(model, { damage, poise, take, dir, kind = "blade" }) -> "clean" | "guard" | "miss"		for the knife · Duel.leave(model) a takedown takes him: my hands off, now
 local RS = game:GetService("ReplicatedStorage")
@@ -54,7 +55,8 @@ local function send(...)
 		r:FireServer(...)
 	end
 end
-function Duel.on(fn)
+Duel.send = send
+function Duel.on(fn) -- fn hears everything that happens
 	table.insert(listeners, fn)
 end
 function Duel.off(fn)
@@ -337,7 +339,17 @@ local function stopBlow(F)
 	end
 	F.blow = nil
 end
+local struggles
+local function disarm() -- the man with the pistol: loaded when the first one comes
+	if struggles == nil then
+		struggles = RS:FindFirstChild("Disarm") and require(RS.Disarm) or false
+	end
+	return struggles
+end
 local function release(F, how) -- not mine any more
+	if F.quit then
+		F.quit()
+	end
 	local i = table.find(men, F)
 	if i then
 		table.remove(men, i)
@@ -363,11 +375,34 @@ function Duel.finish(F, how, part, point, dir, power, vel) -- the last one
 	F.gone = true
 	stopBlow(F)
 	look(F, "shut")
+	if F.R.how == "pistol" and not (how == "fists" and F.empty) then
+		local D = disarm()
+		if D then
+			D.fell(F, Duel)
+		end
+	end
 	F.body:fall(part, point, dir, power, vel)
 	local p = F.body.pos
+	lies(F) -- (first: the answer of the server finds him given back already)
 	send("over", F.model, how, CF(p.X, F.body.y + 3, p.Z) * CFrame.Angles(0, F.body.yaw, 0))
 	tell("over", F, how)
-	lies(F)
+end
+function Duel.over(F, how) -- it ended in another way than by my fists (Disarm): his body is as he lies or sits now
+	if F.gone then
+		return
+	end
+	F.gone = true
+	F.held = nil
+	if F.body.mode ~= "falls" and F.body.mode ~= "lies" then
+		F.body:rest()
+	end
+	local p = F.body.pos
+	lies(F) -- (first: the answer of the server finds him given back already)
+	send("over", F.model, how, CF(p.X, F.body.y + 3, p.Z) * CFrame.Angles(0, F.body.yaw, 0))
+	tell("over", F, how)
+end
+function Duel.shove(dir, way, F) -- somebody pushes me away
+	me.shoved = { dir = dir, way = way, t = 0, F = F }
 end
 local function stumble(F)
 	F.poise = F.R.poise
@@ -386,12 +421,13 @@ local function take(F, damage, poise) -- life and balance, and what follows from
 	F.poise -= poise
 	F.poiseAt = now
 	local floor = F.R.ends * F.R.life
-	if F.R.how == "pistol" and F.life <= floor and Rules.SWITCH.STRUGGLE and not F.reached then
-		F.life = floor
-		F.reach = true -- he breaks away and goes for it (think)
-		return false
-	elseif F.R.how == "pistol" and (F.reached or not Rules.SWITCH.STRUGGLE) then
-		floor = 0 -- the simple way: beaten with fists, the pistol falls beside him
+	if F.R.how == "pistol" then
+		if Rules.SWITCH.STRUGGLE and not F.reached and F.life <= floor then
+			F.life = floor
+			F.reach = true -- he breaks away and goes for it (think)
+			return false
+		end
+		floor = F.R.plain * F.R.life -- the simple way: he is beaten with the fists, the pistol falls beside him
 	end
 	mood(F, row(F))
 	if F.R.falls and Rules.SWITCH.KNOCKDOWN and not F.fell and F.life <= F.R.falls * F.R.life then
@@ -540,14 +576,14 @@ local function clean(F, name, P, dir, point, factor)
 	end
 	local strong = name == "heavy" or factor > 1.3
 	burst(point, name == "hookL" and dir + V3(-dir.Z, 0, dir.X) or name == "hookR" and dir - V3(-dir.Z, 0, dir.X) or dir, head and (strong and 22 or 13) or 6, head and 3 or 4)
-	-- hit in the first part of his wind-up: he loses it. A jab is not enough
+	-- hit in the first part of his wind-up: he loses it. A jab is not enough, and wild ones do not stop anybody
 	local blow, left = F.body:striking()
-	if blow and F.blow and not F.blow.landed and name ~= "jab" and left > F.blow.tell * 0.4 then
+	if blow and F.blow and not F.blow.landed and name ~= "jab" and not me.sloppy and left > F.blow.tell * 0.4 then
 		stopBlow(F)
 		F.nextAt = now + rnd(0.35, 0.8)
 	end
 	if not F.body:striking() then
-		F.stun = max(F.stun, now + P.stun)
+		F.stun = max(F.stun, now + P.stun * (me.sloppy and Rules.FACTOR.sloppyStun or 1))
 	end
 	if P.lowers then -- his arms come down to where it hurts: now his head is open
 		F.hands, F.handsAt = "low", now + P.lowers
@@ -573,6 +609,12 @@ local function clean(F, name, P, dir, point, factor)
 		tell("down", F)
 	elseif F.poise <= 0 then
 		stumble(F)
+	elseif me.sloppy and #n >= Rules.WILD.clean and F == token and not F.blow then -- somebody who only hammers: he covers up and pays it back, and wild blows do not stop him
+		table.clear(n)
+		F.hands, F.handsAt = "high", now + Rules.WILD.cover
+		F.body:hands("high")
+		F.stun, F.away = min(F.stun, now + 0.08), now
+		F.want, F.wantAt, F.quick, F.nextAt = Rules.WILD.answers[random(#Rules.WILD.answers)], now, true, now + 0.1
 	elseif #n >= (now < F.stun - 0.4 and Rules.BREAK.cleanStunned or Rules.BREAK.clean) and now > F.away then
 		F.stun = min(F.stun, now + 0.25)
 		breaks(F, Rules.BREAK.away[1], Rules.BREAK.away[2])
@@ -591,7 +633,7 @@ local function guarded(F, name, P, dir, point, factor)
 		Duel.finish(F, "fists", "torso", point, dir, 0.35)
 	elseif F.poise <= 0 then
 		stumble(F)
-	elseif not F.blow and random() < GUARD.answer and F == token then -- he answers at once: that is what hammering costs
+	elseif not F.blow and random() < (me.sloppy and GUARD.answerWild or GUARD.answer) and F == token then -- he answers at once: that is what hammering costs
 		F.want, F.quick, F.nextAt = ({ "jab", "one_two", "power", "body3" })[random(4)], true, now + 0.05
 	end
 end
@@ -949,7 +991,7 @@ local function think(F, eye)
 			if now >= F.upAt then
 				F.upAt = nil
 				sound("cloth_grab", B.w.torso.Position, 0.5)
-				B:rise()
+				B:rise(root.Position)
 			end
 		end
 		F.stun, F.rising = 0, true
@@ -1004,11 +1046,20 @@ local function think(F, eye)
 		end
 	end
 	local first = token == F
+	-- the one with the pistol goes for it: beaten far enough, it takes too long, I stay away, or I have a knife
+	if F.R.how == "pistol" and not F.reached and Rules.SWITCH.STRUGGLE then
+		F.farFor = gap > Rules.PISTOL.far and (F.farFor or 0) + F.dt or 0
+		if (F.reach or now - F.since > Rules.PISTOL.after or F.farFor > Rules.PISTOL.farFor or F.life / F.R.life <= Rules.PISTOL.knife and player:GetAttribute("Holding") == "Knife") and not F.blow and now >= F.stun and not quiet then
+			F.reached, F.reach, F.want = true, nil, nil
+			local D = disarm()
+			if D and D.begin(F, Duel) then
+				return
+			end
+		end
+	end
 	steer(F, first, eye)
 	if F.blow or now < F.stun or now < F.open or quiet then
 		return
-	elseif F.reach then
-		return -- (Disarm takes over)
 	elseif first and now >= F.nextAt and now >= F.away then
 		if not F.want then
 			F.want, F.wantAt = table.remove(F.first, 1) or choose(F), now
@@ -1203,7 +1254,12 @@ function Duel.step(dt, eye)
 					arrives(F, F.body.landed, eye)
 				end
 				-- no head comes closer to my eyes than this: he gives way, or I do when he has a wall behind him
-				if F.body.mode == "fight" then
+				if F.body.mode == "rises" then -- I step back while he gets up
+					local d = flat(root.Position - F.body.stands)
+					if d.Magnitude < 3.6 then
+						Duel.shift(unit(d, flat(root.Position - F.body.pos)) * min(3.6 - d.Magnitude, 5 * dt))
+					end
+				elseif F.body.mode == "fight" then
 					local d = flat(F.body.w.head.Position - eye.Position)
 					local near = Rules.NEAR - d.Magnitude
 					if near > 0 then

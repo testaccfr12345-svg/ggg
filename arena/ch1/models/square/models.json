@@ -73,6 +73,20 @@
    "px_per_stud": 1.0,
    "size": 1024,
    "alpha": true
+  },
+  "SQ_Market": {
+   "C": "tex/T_SQ_Market_C.png",
+   "N": "tex/T_SQ_Market_N.png",
+   "R": "tex/T_SQ_Market_R.png",
+   "px_per_stud": 46.4,
+   "size": 1024
+  },
+  "SQ_Street": {
+   "C": "tex/T_SQ_Street_C.png",
+   "N": "tex/T_SQ_Street_N.png",
+   "R": "tex/T_SQ_Street_R.png",
+   "px_per_stud": 43.3,
+   "size": 1024
   }
  },
  "models": [
@@ -4289,12 +4303,12 @@
    "family": "sq_plaza",
    "group": "plants",
    "size": [
-    8.8777,
-    12.1773,
-    9.7468
+    9.8449,
+    12.004,
+    9.1951
    ],
    "foot": 0.0,
-   "triangles": 800,
+   "triangles": 844,
    "pivot": "foot, middle",
    "meshes": {
     "Trunk": {
@@ -4326,16 +4340,16 @@
      "set": "SQ_Plaza"
     },
     "Leaves": {
-     "triangles": 280,
+     "triangles": 324,
      "size": [
-      8.8777,
-      8.3389,
-      9.7468
+      9.8449,
+      8.6382,
+      9.1951
      ],
      "offset": [
-      0.0922,
-      8.0078,
-      0.6018
+      0.1741,
+      7.6849,
+      0.1302
      ],
      "set": "SQ_Leaf",
      "alpha": true
@@ -4365,12 +4379,12 @@
    "family": "sq_plaza",
    "group": "plants",
    "size": [
-    15.7491,
-    18.0992,
-    14.1586
+    16.1816,
+    18.3333,
+    15.3077
    ],
    "foot": 0.0,
-   "triangles": 908,
+   "triangles": 1020,
    "pivot": "foot, middle",
    "meshes": {
     "Trunk": {
@@ -4402,16 +4416,16 @@
      "set": "SQ_Plaza"
     },
     "Leaves": {
-     "triangles": 324,
+     "triangles": 436,
      "size": [
-      15.7491,
-      12.1289,
-      14.1586
+      16.1816,
+      13.6351,
+      15.3077
      ],
      "offset": [
-      -0.3732,
-      12.0347,
-      -0.4372
+      0.1823,
+      11.5158,
+      -0.0029
      ],
      "set": "SQ_Leaf",
      "alpha": true
@@ -4823,6 +4837,1743 @@
    ],
    "kind": "stone",
    "note": "concrete post, yellow band"
+  },
+  {
+   "name": "Sq_CrateOranges",
+   "file": "Sq_CrateOranges.fbx",
+   "family": "sq_market",
+   "group": "market",
+   "size": [
+    1.679,
+    1.2033,
+    1.179
+   ],
+   "foot": 0.0,
+   "triangles": 336,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Crate": {
+     "triangles": 336,
+     "size": [
+      1.679,
+      1.2033,
+      1.179
+     ],
+     "offset": [
+      0.0,
+      0.6016,
+      0.0
+     ],
+     "set": "SQ_Market"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.45,
+      0.0
+     ],
+     "size": [
+      1.66,
+      0.9,
+      1.16
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "tags": [
+    "breakable"
+   ],
+   "kind": "wood",
+   "note": "fruit crate full of oranges"
+  },
+  {
+   "name": "Sq_CrateLimes",
+   "file": "Sq_CrateLimes.fbx",
+   "family": "sq_market",
+   "group": "market",
+   "size": [
+    1.679,
+    1.0621,
+    1.179
+   ],
+   "foot": 0.0,
+   "triangles": 336,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Crate": {
+     "triangles": 336,
+     "size": [
+      1.679,
+      1.0621,
+      1.179
+     ],
+     "offset": [
+      0.0,
+      0.531,
+      0.0
+     ],
+     "set": "SQ_Market"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.45,
+      0.0
+     ],
+     "size": [
+      1.66,
+      0.9,
+      1.16
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "tags": [
+    "breakable"
+   ],
+   "kind": "wood",
+   "note": "fruit crate full of limes"
+  },
+  {
+   "name": "Sq_CrateAvocados",
+   "file": "Sq_CrateAvocados.fbx",
+   "family": "sq_market",
+   "group": "market",
+   "size": [
+    1.679,
+    1.176,
+    1.179
+   ],
+   "foot": 0.0,
+   "triangles": 336,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Crate": {
+     "triangles": 336,
+     "size": [
+      1.679,
+      1.176,
+      1.179
+     ],
+     "offset": [
+      0.0,
+      0.588,
+      0.0
+     ],
+     "set": "SQ_Market"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.45,
+      0.0
+     ],
+     "size": [
+      1.66,
+      0.9,
+      1.16
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "tags": [
+    "breakable"
+   ],
+   "kind": "wood",
+   "note": "fruit crate full of avocados"
+  },
+  {
+   "name": "Sq_CrateTomatoes",
+   "file": "Sq_CrateTomatoes.fbx",
+   "family": "sq_market",
+   "group": "market",
+   "size": [
+    1.679,
+    1.1651,
+    1.179
+   ],
+   "foot": 0.0,
+   "triangles": 336,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Crate": {
+     "triangles": 336,
+     "size": [
+      1.679,
+      1.1651,
+      1.179
+     ],
+     "offset": [
+      0.0,
+      0.5825,
+      0.0
+     ],
+     "set": "SQ_Market"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.45,
+      0.0
+     ],
+     "size": [
+      1.66,
+      0.9,
+      1.16
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "tags": [
+    "breakable"
+   ],
+   "kind": "wood",
+   "note": "fruit crate full of tomatoes"
+  },
+  {
+   "name": "Sq_CratesEmpty",
+   "file": "Sq_CratesEmpty.fbx",
+   "family": "sq_market",
+   "group": "market",
+   "size": [
+    3.5395,
+    1.5,
+    1.5889
+   ],
+   "foot": 0.0,
+   "triangles": 588,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Crates": {
+     "triangles": 588,
+     "size": [
+      3.5395,
+      1.5,
+      1.5889
+     ],
+     "offset": [
+      0.9303,
+      0.75,
+      0.1735
+     ],
+     "set": "SQ_Market"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.75,
+      0.0
+     ],
+     "size": [
+      1.7,
+      1.5,
+      1.2
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      1.75,
+      0.37,
+      0.2
+     ],
+     "size": [
+      1.7,
+      0.74,
+      1.2
+     ],
+     "yaw": -14.0
+    }
+   ],
+   "tags": [
+    "breakable"
+   ],
+   "kind": "wood",
+   "note": "empty fruit crates"
+  },
+  {
+   "name": "Sq_StallFruit",
+   "file": "Sq_StallFruit.fbx",
+   "family": "sq_market",
+   "group": "market",
+   "size": [
+    9.1013,
+    8.7818,
+    6.2083
+   ],
+   "foot": -0.02,
+   "triangles": 2684,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Stall": {
+     "triangles": 2472,
+     "size": [
+      8.8,
+      8.7818,
+      6.0333
+     ],
+     "offset": [
+      0.0,
+      4.3709,
+      0.3416
+     ],
+     "set": "SQ_Market"
+    },
+    "Roof": {
+     "triangles": 212,
+     "size": [
+      9.1013,
+      1.1691,
+      6.2008
+     ],
+     "offset": [
+      0.0002,
+      8.092,
+      0.2504
+     ],
+     "set": "SQ_Market"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.35,
+      0.1
+     ],
+     "size": [
+      8.1,
+      2.7,
+      3.1
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      -4.3,
+      4.2,
+      -2.6
+     ],
+     "size": [
+      0.2,
+      8.4,
+      0.2
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      -4.3,
+      4.2,
+      2.6
+     ],
+     "size": [
+      0.2,
+      8.4,
+      0.2
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      4.3,
+      4.2,
+      -2.6
+     ],
+     "size": [
+      0.2,
+      8.4,
+      0.2
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      4.3,
+      4.2,
+      2.6
+     ],
+     "size": [
+      0.2,
+      8.4,
+      0.2
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "spots": {
+    "keeper": [
+     0.0,
+     0.0,
+     -2.0
+    ]
+   },
+   "tags": [
+    "cover"
+   ],
+   "kind": "wood",
+   "note": "fruit stall, front +z. The roof is a patched blue tarpaulin, tins full of stones hold the poles"
+  },
+  {
+   "name": "Sq_StallClothes",
+   "file": "Sq_StallClothes.fbx",
+   "family": "sq_market",
+   "group": "market",
+   "size": [
+    8.5017,
+    8.4618,
+    5.8139
+   ],
+   "foot": 0.0,
+   "triangles": 1682,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Stall": {
+     "triangles": 1470,
+     "size": [
+      8.2,
+      8.4618,
+      5.6702
+     ],
+     "offset": [
+      0.0,
+      4.2309,
+      0.3288
+     ],
+     "set": "SQ_Market"
+    },
+    "Roof": {
+     "triangles": 212,
+     "size": [
+      8.5017,
+      0.6745,
+      5.8
+     ],
+     "offset": [
+      0.0001,
+      8.0658,
+      0.25
+     ],
+     "set": "SQ_Market"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.4,
+      0.4
+     ],
+     "size": [
+      7.0,
+      2.8,
+      2.6
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      -4.0,
+      4.2,
+      -2.4
+     ],
+     "size": [
+      0.2,
+      8.4,
+      0.2
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      -4.0,
+      4.2,
+      2.4
+     ],
+     "size": [
+      0.2,
+      8.4,
+      0.2
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      4.0,
+      4.2,
+      -2.4
+     ],
+     "size": [
+      0.2,
+      8.4,
+      0.2
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      4.0,
+      4.2,
+      2.4
+     ],
+     "size": [
+      0.2,
+      8.4,
+      0.2
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "spots": {
+    "keeper": [
+     0.0,
+     0.0,
+     -1.8
+    ]
+   },
+   "tags": [
+    "cover"
+   ],
+   "kind": "cloth",
+   "note": "second hand clothes: a heap on the table, shirts on a pipe, blankets as back wall"
+  },
+  {
+   "name": "Sq_StallShut",
+   "file": "Sq_StallShut.fbx",
+   "family": "sq_market",
+   "group": "market",
+   "size": [
+    9.4994,
+    7.2571,
+    4.1176
+   ],
+   "foot": 0.0,
+   "triangles": 1004,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Stall": {
+     "triangles": 1004,
+     "size": [
+      9.4994,
+      7.2571,
+      4.1176
+     ],
+     "offset": [
+      0.7879,
+      3.6285,
+      -0.0062
+     ],
+     "set": "SQ_Market"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.9,
+      0.0
+     ],
+     "size": [
+      7.0,
+      3.8,
+      3.5
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      4.6,
+      0.75,
+      0.6
+     ],
+     "size": [
+      1.7,
+      1.5,
+      1.2
+     ],
+     "yaw": 12.0
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "kind": "cloth",
+   "note": "a stall that did not open today: goods under a tied tarpaulin, 3.9 high"
+  },
+  {
+   "name": "Sq_FoodCart",
+   "file": "Sq_FoodCart.fbx",
+   "family": "sq_market",
+   "group": "market",
+   "size": [
+    7.1007,
+    8.4626,
+    6.8
+   ],
+   "foot": 0.0,
+   "triangles": 3118,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Cart": {
+     "triangles": 1510,
+     "size": [
+      5.4007,
+      8.4626,
+      2.54
+     ],
+     "offset": [
+      -0.3503,
+      4.2313,
+      0.0
+     ],
+     "set": "SQ_Market"
+    },
+    "Wheels": {
+     "triangles": 1072,
+     "size": [
+      2.0789,
+      2.0789,
+      2.82
+     ],
+     "offset": [
+      -0.75,
+      1.04,
+      0.0
+     ],
+     "set": "SQ_Market"
+    },
+    "Glass": {
+     "triangles": 8,
+     "size": [
+      1.85,
+      1.06,
+      1.5
+     ],
+     "offset": [
+      0.825,
+      3.75,
+      -0.12
+     ],
+     "color": [
+      196,
+      210,
+      206
+     ],
+     "material": "Glass",
+     "transparency": 0.72,
+     "rough": 0.05
+    },
+    "Parasol": {
+     "triangles": 528,
+     "size": [
+      6.8,
+      1.6456,
+      6.8
+     ],
+     "offset": [
+      0.65,
+      7.6272,
+      0.0
+     ],
+     "set": "SQ_Market"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.9,
+      0.0
+     ],
+     "size": [
+      4.5,
+      3.8,
+      2.6
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      1.85,
+      5.5,
+      0.0
+     ],
+     "size": [
+      0.2,
+      5.0,
+      0.2
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "hinges": {
+    "Wheels": {
+     "at": [
+      -0.75,
+      1.04,
+      0
+     ],
+     "axis": "z",
+     "free": true
+    }
+   },
+   "spots": {
+    "steam": [
+     -1.15,
+     4.7,
+     -0.05
+    ],
+    "keeper": [
+     0.0,
+     0.0,
+     -2.2
+    ]
+   },
+   "tags": [
+    "cover"
+   ],
+   "kind": "metal",
+   "note": "corn cart with kettle, front +z"
+  },
+  {
+   "name": "Sq_CafeTable",
+   "file": "Sq_CafeTable.fbx",
+   "family": "sq_market",
+   "group": "cafe",
+   "size": [
+    2.3056,
+    2.4174,
+    2.3056
+   ],
+   "foot": 0.0,
+   "triangles": 759,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Table": {
+     "triangles": 759,
+     "size": [
+      2.3056,
+      2.4174,
+      2.3056
+     ],
+     "offset": [
+      0.0,
+      1.2087,
+      0.0
+     ],
+     "set": "SQ_Market"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.2087,
+      0.0
+     ],
+     "size": [
+      2.3056,
+      2.4174,
+      2.3056
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "spots": {
+    "top": [
+     0.0,
+     2.4174,
+     0.0
+    ]
+   },
+   "tags": [
+    "breakable"
+   ],
+   "kind": "wood",
+   "note": "folding table"
+  },
+  {
+   "name": "Sq_CafeChair",
+   "file": "Sq_CafeChair.fbx",
+   "family": "sq_market",
+   "group": "cafe",
+   "size": [
+    1.9101,
+    2.8619,
+    2.2025
+   ],
+   "foot": 0.0,
+   "triangles": 980,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Chair": {
+     "triangles": 980,
+     "size": [
+      1.9101,
+      2.8619,
+      2.2025
+     ],
+     "offset": [
+      0.0,
+      1.431,
+      0.0
+     ],
+     "set": "SQ_Market"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.8,
+      0.0
+     ],
+     "size": [
+      1.5,
+      1.6,
+      1.5
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "tags": [
+    "breakable"
+   ],
+   "kind": "wood",
+   "note": "folding chair"
+  },
+  {
+   "name": "Sq_Parasol",
+   "file": "Sq_Parasol.fbx",
+   "family": "sq_market",
+   "group": "cafe",
+   "size": [
+    7.2,
+    8.48,
+    7.2
+   ],
+   "foot": 0.0,
+   "triangles": 781,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Parasol": {
+     "triangles": 781,
+     "size": [
+      7.2,
+      8.48,
+      7.2
+     ],
+     "offset": [
+      0.0,
+      4.24,
+      0.0
+     ],
+     "set": "SQ_Market"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      4.0,
+      0.0
+     ],
+     "size": [
+      0.2,
+      8.0,
+      0.2
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      0.2,
+      0.0
+     ],
+     "size": [
+      1.5,
+      0.4,
+      1.5
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "cloth",
+   "note": "two colours, bleached by the sun"
+  },
+  {
+   "name": "Sq_Cups",
+   "file": "Sq_Cups.fbx",
+   "family": "sq_market",
+   "group": "cafe",
+   "size": [
+    1.2,
+    0.31,
+    0.8446
+   ],
+   "foot": 0.0,
+   "triangles": 682,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Cups": {
+     "triangles": 682,
+     "size": [
+      1.2,
+      0.31,
+      0.8446
+     ],
+     "offset": [
+      -0.01,
+      0.155,
+      0.0186
+     ],
+     "set": "SQ_Market"
+    }
+   },
+   "tags": [
+    "breakable"
+   ],
+   "kind": "glass",
+   "note": "two coffee cups, napkins, sugar"
+  },
+  {
+   "name": "Sq_WashLine12",
+   "file": "Sq_WashLine12.fbx",
+   "family": "sq_market",
+   "group": "market",
+   "size": [
+    12.004,
+    2.7497,
+    0.3618
+   ],
+   "foot": -2.7357,
+   "triangles": 572,
+   "pivot": "middle between both hooks",
+   "meshes": {
+    "Wash": {
+     "triangles": 572,
+     "size": [
+      12.004,
+      2.7497,
+      0.3618
+     ],
+     "offset": [
+      0.0,
+      -1.3609,
+      0.0774
+     ],
+     "set": "SQ_Market"
+    }
+   },
+   "kind": "cloth",
+   "note": "washing line across a lane, 12 long, hooks at x -6 and 6"
+  },
+  {
+   "name": "Sq_WashLineSheets",
+   "file": "Sq_WashLineSheets.fbx",
+   "family": "sq_market",
+   "group": "market",
+   "size": [
+    14.004,
+    3.987,
+    0.4809
+   ],
+   "foot": -3.973,
+   "triangles": 456,
+   "pivot": "middle between both hooks",
+   "meshes": {
+    "Wash": {
+     "triangles": 456,
+     "size": [
+      14.004,
+      3.987,
+      0.4809
+     ],
+     "offset": [
+      0.0,
+      -1.9795,
+      0.09
+     ],
+     "set": "SQ_Market"
+    }
+   },
+   "kind": "cloth",
+   "note": "bed sheets, 14 long: nobody sees through them"
+  },
+  {
+   "name": "Sq_Kiosk",
+   "file": "Sq_Kiosk.fbx",
+   "family": "sq_street",
+   "group": "street",
+   "size": [
+    7.1,
+    8.67,
+    7.1842
+   ],
+   "foot": 0.0,
+   "triangles": 998,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Kiosk": {
+     "triangles": 924,
+     "size": [
+      7.1,
+      8.67,
+      6.3398
+     ],
+     "offset": [
+      0.0,
+      4.335,
+      0.9199
+     ],
+     "set": "SQ_Street"
+    },
+    "Hatch": {
+     "triangles": 74,
+     "size": [
+      6.1,
+      0.841,
+      2.9691
+     ],
+     "offset": [
+      0.0,
+      6.7077,
+      3.4497
+     ],
+     "set": "SQ_Street"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.6,
+      0.0
+     ],
+     "size": [
+      6.4,
+      3.2,
+      4.6
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      5.7,
+      -1.8
+     ],
+     "size": [
+      6.4,
+      5.4,
+      0.3
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      -3.15,
+      5.7,
+      0.0
+     ],
+     "size": [
+      0.3,
+      5.4,
+      3.9
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      3.15,
+      5.7,
+      0.0
+     ],
+     "size": [
+      0.3,
+      5.4,
+      3.9
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      8.4,
+      0.15
+     ],
+     "size": [
+      7.1,
+      0.6,
+      4.8
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "hinges": {
+    "Hatch": {
+     "at": [
+      0,
+      6.36,
+      1.97
+     ],
+     "axis": "x",
+     "open": 0,
+     "closed": 104
+    }
+   },
+   "spots": {
+    "keeper": [
+     0.0,
+     0.2,
+     -0.4
+    ]
+   },
+   "tags": [
+    "cover"
+   ],
+   "kind": "metal",
+   "note": "paper stand, front +z, papers on both sides. The sign on top is not readable on purpose"
+  },
+  {
+   "name": "Sq_BusStop",
+   "file": "Sq_BusStop.fbx",
+   "family": "sq_street",
+   "group": "street",
+   "size": [
+    10.77,
+    8.62,
+    4.0325
+   ],
+   "foot": 0.0,
+   "triangles": 498,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Stop": {
+     "triangles": 498,
+     "size": [
+      10.77,
+      8.62,
+      4.0325
+     ],
+     "offset": [
+      -0.635,
+      4.31,
+      0.1176
+     ],
+     "set": "SQ_Street"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.8,
+      -0.6
+     ],
+     "size": [
+      7.8,
+      1.6,
+      0.9
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      4.34,
+      3.7,
+      0.15
+     ],
+     "size": [
+      0.14,
+      5.0,
+      2.3
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      7.9,
+      0.1
+     ],
+     "size": [
+      9.5,
+      0.3,
+      4.0
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      -5.4,
+      4.3,
+      1.75
+     ],
+     "size": [
+      0.2,
+      8.6,
+      0.2
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      -4.25,
+      4.0,
+      -1.4
+     ],
+     "size": [
+      0.26,
+      8.0,
+      0.26
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      4.0,
+      -1.4
+     ],
+     "size": [
+      0.26,
+      8.0,
+      0.26
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      4.25,
+      4.0,
+      -1.4
+     ],
+     "size": [
+      0.26,
+      8.0,
+      0.26
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "spots": {
+    "sit1": [
+     -2.4,
+     1.48,
+     -0.5
+    ],
+    "sit2": [
+     0.0,
+     1.48,
+     -0.5
+    ],
+    "sit3": [
+     2.4,
+     1.48,
+     -0.5
+    ]
+   },
+   "tags": [
+    "cover"
+   ],
+   "kind": "metal",
+   "note": "bus stop, front +z, torn poster on the side wall"
+  },
+  {
+   "name": "Sq_LampPost",
+   "file": "Sq_LampPost.fbx",
+   "family": "sq_street",
+   "group": "street",
+   "size": [
+    2.3461,
+    12.9021,
+    1.2843
+   ],
+   "foot": -0.0,
+   "triangles": 2700,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Lamp": {
+     "triangles": 2643,
+     "size": [
+      2.3461,
+      12.9021,
+      1.2843
+     ],
+     "offset": [
+      0.0012,
+      6.451,
+      0.0
+     ],
+     "set": "SQ_Street"
+    },
+    "Glass": {
+     "triangles": 20,
+     "size": [
+      1.1532,
+      1.2393,
+      1.1551
+     ],
+     "offset": [
+      -0.0004,
+      11.0785,
+      0.0003
+     ],
+     "color": [
+      206,
+      212,
+      204
+     ],
+     "material": "Glass",
+     "transparency": 0.6,
+     "rough": 0.1
+    },
+    "Bulb": {
+     "triangles": 37,
+     "size": [
+      0.2007,
+      0.2476,
+      0.1988
+     ],
+     "offset": [
+      0.0001,
+      10.8818,
+      0.0007
+     ],
+     "color": [
+      236,
+      226,
+      200
+     ],
+     "material": "SmoothPlastic",
+     "rough": 0.2
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      5.5,
+      0.0
+     ],
+     "size": [
+      0.6,
+      11.0,
+      0.6
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.0001,
+      10.8818,
+      0.0007
+     ],
+     "kind": "Point",
+     "color": [
+      255,
+      206,
+      146
+     ],
+     "range": 26,
+     "when": "night"
+    }
+   ],
+   "tags": [
+    "breakable"
+   ],
+   "kind": "metal",
+   "note": "old iron lamp of the square. Glass 0.6 clear, Bulb becomes Neon at night"
+  },
+  {
+   "name": "Sq_LampWall",
+   "file": "Sq_LampWall.fbx",
+   "family": "sq_street",
+   "group": "street",
+   "size": [
+    1.0017,
+    4.3511,
+    2.0961
+   ],
+   "foot": -1.0228,
+   "triangles": 2299,
+   "pivot": "wall, foot of the arm",
+   "meshes": {
+    "Lamp": {
+     "triangles": 2219,
+     "size": [
+      1.0017,
+      4.3511,
+      2.0961
+     ],
+     "offset": [
+      0.0,
+      1.1527,
+      1.048
+     ],
+     "set": "SQ_Street"
+    },
+    "Glass": {
+     "triangles": 24,
+     "size": [
+      0.9023,
+      0.9669,
+      0.8988
+     ],
+     "offset": [
+      0.0011,
+      1.9062,
+      1.5952
+     ],
+     "color": [
+      206,
+      212,
+      204
+     ],
+     "material": "Glass",
+     "transparency": 0.6,
+     "rough": 0.1
+    },
+    "Bulb": {
+     "triangles": 56,
+     "size": [
+      0.1588,
+      0.1934,
+      0.1567
+     ],
+     "offset": [
+      0.0011,
+      1.752,
+      1.5954
+     ],
+     "color": [
+      236,
+      226,
+      200
+     ],
+     "material": "SmoothPlastic",
+     "rough": 0.2
+    }
+   },
+   "lights": [
+    {
+     "at": [
+      0.0011,
+      1.752,
+      1.5954
+     ],
+     "kind": "Point",
+     "color": [
+      255,
+      206,
+      146
+     ],
+     "range": 26,
+     "when": "night"
+    }
+   ],
+   "tags": [
+    "breakable"
+   ],
+   "kind": "metal",
+   "note": "the same lamp on an arm for a house wall"
+  },
+  {
+   "name": "Sq_Scooter",
+   "file": "Sq_Scooter.fbx",
+   "family": "sq_street",
+   "group": "street",
+   "size": [
+    2.203,
+    4.1227,
+    6.0451
+   ],
+   "foot": 0.0,
+   "triangles": 3400,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Body": {
+     "triangles": 1400,
+     "size": [
+      1.4943,
+      3.0034,
+      4.559
+     ],
+     "offset": [
+      -0.0036,
+      1.5283,
+      0.7905
+     ],
+     "set": "SQ_Street"
+    },
+    "Steer": {
+     "triangles": 800,
+     "size": [
+      2.203,
+      3.7652,
+      1.9996
+     ],
+     "offset": [
+      0.0,
+      2.2401,
+      -1.9753
+     ],
+     "set": "SQ_Street"
+    },
+    "WheelF": {
+     "triangles": 600,
+     "size": [
+      0.37,
+      1.57,
+      1.57
+     ],
+     "offset": [
+      0.0,
+      0.785,
+      -2.08
+     ],
+     "set": "SQ_Street"
+    },
+    "WheelR": {
+     "triangles": 600,
+     "size": [
+      0.37,
+      1.57,
+      1.57
+     ],
+     "offset": [
+      0.0,
+      0.785,
+      1.98
+     ],
+     "set": "SQ_Street"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.4,
+      0.4
+     ],
+     "size": [
+      1.3,
+      2.6,
+      4.6
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "hinges": {
+    "Steer": {
+     "at": [
+      0.0,
+      2.1,
+      -1.52
+     ],
+     "axis": "y",
+     "min": -32,
+     "max": 32
+    },
+    "WheelF": {
+     "at": [
+      0,
+      0.785,
+      -2.08
+     ],
+     "axis": "x",
+     "free": true,
+     "with": "Steer"
+    },
+    "WheelR": {
+     "at": [
+      0,
+      0.785,
+      1.98
+     ],
+     "axis": "x",
+     "free": true
+    }
+   },
+   "tags": [
+    "Prop"
+   ],
+   "kind": "metal",
+   "note": "parked scooter, cream"
+  },
+  {
+   "name": "Sq_ScooterBox",
+   "file": "Sq_ScooterBox.fbx",
+   "family": "sq_street",
+   "group": "street",
+   "size": [
+    2.203,
+    4.1227,
+    6.2601
+   ],
+   "foot": 0.0,
+   "triangles": 3500,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Body": {
+     "triangles": 1400,
+     "size": [
+      1.4943,
+      3.0034,
+      4.559
+     ],
+     "offset": [
+      -0.0036,
+      1.5283,
+      0.7905
+     ],
+     "set": "SQ_Street",
+     "tint": [
+      150,
+      176,
+      196
+     ]
+    },
+    "Steer": {
+     "triangles": 800,
+     "size": [
+      2.203,
+      3.7652,
+      1.9996
+     ],
+     "offset": [
+      0.0,
+      2.2401,
+      -1.9753
+     ],
+     "set": "SQ_Street",
+     "tint": [
+      150,
+      176,
+      196
+     ]
+    },
+    "WheelF": {
+     "triangles": 600,
+     "size": [
+      0.37,
+      1.57,
+      1.57
+     ],
+     "offset": [
+      0.0,
+      0.785,
+      -2.08
+     ],
+     "set": "SQ_Street"
+    },
+    "WheelR": {
+     "triangles": 600,
+     "size": [
+      0.37,
+      1.57,
+      1.57
+     ],
+     "offset": [
+      0.0,
+      0.785,
+      1.98
+     ],
+     "set": "SQ_Street"
+    },
+    "Box": {
+     "triangles": 100,
+     "size": [
+      1.44,
+      1.26,
+      1.375
+     ],
+     "offset": [
+      0.0,
+      3.42,
+      2.5975
+     ],
+     "set": "SQ_Street"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.4,
+      0.4
+     ],
+     "size": [
+      1.3,
+      2.6,
+      4.6
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      3.4,
+      2.6
+     ],
+     "size": [
+      1.4,
+      1.3,
+      1.3
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "hinges": {
+    "Steer": {
+     "at": [
+      0.0,
+      2.1,
+      -1.52
+     ],
+     "axis": "y",
+     "min": -32,
+     "max": 32
+    },
+    "WheelF": {
+     "at": [
+      0,
+      0.785,
+      -2.08
+     ],
+     "axis": "x",
+     "free": true,
+     "with": "Steer"
+    },
+    "WheelR": {
+     "at": [
+      0,
+      0.785,
+      1.98
+     ],
+     "axis": "x",
+     "free": true
+    }
+   },
+   "tags": [
+    "Prop"
+   ],
+   "kind": "metal",
+   "note": "the same scooter tinted blue with a delivery box"
   }
  ]
 }

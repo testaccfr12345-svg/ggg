@@ -2,7 +2,7 @@
 -- One person = one mouth: a new line of the same person ends the old one, wherever he speaks from. Without a sound file everything runs the same way, with the words and the right times.
 --
 -- Voice.play(id, where, o) -> seconds the voice takes, seconds until the next line (one breath more)
---     id = a line (Lines.get), or plain words. where = model (from his head, 4 to 60 studs) | part | attachment | "radio" | "phone" | "head" = a thought or a memory. nil = what the line says (fx), else his model by name, else "head"
+--     id = a line (Lines.get), or plain words. where = model (from his head, 4 to 60 studs) | part | attachment | Vector3 | name of a mark or a man | "radio" | "phone" | "head" = a thought or a memory. nil = what the line says (fx), else his model by name, else "head"
 --     o = { alone = he mumbles, shout = heard far away, quiet, who, name = shown before the words, words, stay, silent = no words on the screen, loud = times }, everything in it goes on to HudText.say
 -- Voice.bark(model, group, name) -> seconds   one of his own shouts: the words of Barks or data.barks, in his voice (attribute Voice, else Who), never the same twice. name = who fell, for the words with {name}
 -- Voice.stop(who)                             model, name of a person, or nil = everybody. The words go too
@@ -30,18 +30,27 @@ local TABLE = 12 -- loudness values a second
 local SMALL = { radio = "Radio", phone = "Phone", head = "Head" } -- groups of Mix with a small loudspeaker in it
 local EARLY = 0.09 -- the click of the radio comes first
 
--- ===== players: some for every file, they are used again and again =====
-local FILES = Data.FILES or NONE
-local pool = {}
-local function url(file)
-	local id = file and FILES[file]
-	if not id or id == 0 or id == "" then
-		return nil
+-- ===== files: which one belongs to which part says its name (V_M2_1), the shouts V_BARK.. belong to every mission =====
+local url = Mix.url
+local function filesOf(part)
+	local own = type(Data.PARTS) == "table" and Data.PARTS[part]
+	if own then
+		return own
 	end
-	return type(id) == "number" and "rbxassetid://" .. string.format("%d", id) or id
+	local list = {}
+	for _, v in pairs(Data) do
+		local file = type(v) == "table" and v.file
+		if file and not table.find(list, file) and (string.sub(file, 1, #part + 3) == "V_" .. part .. "_" or string.match(file, "^V_BARK")) then
+			table.insert(list, file)
+		end
+	end
+	return list
 end
+
+-- ===== players: some for every file, they are used again and again =====
+local pool = {}
 local function player(file, flat)
-	local key = flat and file .. "2" or file
+	local key = flat and file .. " flat" or file
 	local p = pool[key]
 	if not p then
 		p = {}
@@ -71,7 +80,10 @@ local function player(file, flat)
 	return e
 end
 function V.warm(what)
-	local files = type(what) == "table" and what or (Data.PARTS or NONE)[what] or { what }
+	local files = type(what) == "table" and what or filesOf(what)
+	if #files == 0 then
+		files = { what }
+	end
 	local all = {}
 	for _, f in ipairs(files) do
 		if url(f) then
@@ -85,7 +97,7 @@ function V.warm(what)
 end
 function V.cool(files)
 	for _, f in ipairs(type(files) == "table" and files or { files }) do
-		for _, key in ipairs({ f, f .. "2" }) do
+		for _, key in ipairs({ f, f .. " flat" }) do
 			local left = {}
 			for _, e in ipairs(pool[key] or NONE) do
 				if e.busy then
@@ -111,7 +123,9 @@ local function hiss(on)
 	end
 end
 local function headOf(where)
-	if typeof(where) ~= "Instance" then
+	if typeof(where) == "Vector3" then
+		return where
+	elseif typeof(where) ~= "Instance" then
 		return nil
 	end
 	if where:IsA("Model") then
@@ -239,6 +253,9 @@ local function speak(id, l, where, o, story)
 	if where == nil then
 		where = l and l.fx or who and Places.man(who) or "head"
 	end
+	if type(where) == "string" and not SMALL[where] then
+		where = Mix.find(where) or "head"
+	end
 	local at = headOf(where)
 	local model = typeof(where) == "Instance" and where:IsA("Model") and where or nil
 	for i = #talks, 1, -1 do -- his old line ends
@@ -266,8 +283,10 @@ local function speak(id, l, where, o, story)
 		say.shout = o.shout or l and l.shout or nil
 		if t.where then
 			say[t.where == "head" and "ghost" or t.where] = true
+		elseif typeof(at) == "Vector3" then
+			say.side = say.side or at
 		end
-		local ok, err = pcall(HudText.say, model or at, t.name, text, stay + t.early, say)
+		local ok, err = pcall(HudText.say, model or typeof(at) == "Instance" and at or nil, t.name, text, stay + t.early, say)
 		if not ok then
 			warn("[Voice] HudText.say: " .. tostring(err))
 		end
@@ -408,9 +427,8 @@ RunService.Heartbeat:Connect(function(dt)
 		elseif t.model and (not t.model.Parent or t.model:GetAttribute("Dead")) then -- he falls: not one word more
 			close(t, true)
 		elseif t.e and t.e.a then
-			local p = Mix.spot(t.at)
-			if p and t.at.Parent then
-				t.e.a.WorldPosition = p
+			if typeof(t.at) == "Instance" and t.at.Parent then
+				t.e.a.WorldPosition = Mix.spot(t.at)
 			end
 			if check then
 				wall(t)
@@ -427,14 +445,14 @@ end)
 -- the voices of the part that runs
 local function part()
 	local id = workspace:GetAttribute("Mission")
-	local own = id and (Data.PARTS or NONE)[id]
-	if not own then
+	local own = id and filesOf(id) or NONE
+	if #own == 0 then
 		return
 	end
 	local old = {}
 	for key in pairs(pool) do
-		local f = string.gsub(key, "2$", "")
-		if FILES[f] and not table.find(own, f) and not table.find(old, f) then
+		local f = string.gsub(key, " flat$", "")
+		if not table.find(own, f) and not table.find(old, f) then
 			table.insert(old, f)
 		end
 	end

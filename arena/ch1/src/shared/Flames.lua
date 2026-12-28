@@ -952,7 +952,7 @@ function Flames.tyre(at, o)
 		Color = ColorSequence.new(o.color or t[3]), LightInfluence = 1, Transparency = seq(0, 0.9, 0.07, t[4], 0.45, t[4] + (1 - t[4]) * 0.45, 1, 1),
 	})
 	local grit = Fx.emitter(home, o.kind == "wet" and "FxDrops" or o.kind == "salt" and "FxSalt" or "ChipStone", { -- small stones, grains, drops
-		Size = spread(0.4, 0, o.kind == "salt" and 0.5 or 0.05, 1, o.kind == "salt" and 0.4 or 0.04), Lifetime = NumberRange.new(0.25, 0.55), SpreadAngle = Vector2.new(20, 20), Drag = 0.6, Acceleration = V3(0, -50, 0),
+		Size = spread(0.4, 0, o.kind == "salt" and 0.9 or 0.05, 1, o.kind == "salt" and 0.8 or 0.04), Lifetime = NumberRange.new(0.25, 0.55), SpreadAngle = Vector2.new(20, 20), Drag = 0.6, Acceleration = V3(0, -50, 0),
 		FlipbookLayout = Enum.ParticleFlipbookLayout.Grid2x2, FlipbookMode = Enum.ParticleFlipbookMode.Loop, FlipbookStartRandom = true, FlipbookFramerate = NumberRange.new(0), Rotation = TURN, RotSpeed = NumberRange.new(-400, 400),
 		Color = ColorSequence.new(o.kind == "wet" and rgb(200, 210, 225) or (o.color or t[3]):Lerp(rgb(110, 104, 98), 0.4)), LightInfluence = 1, Transparency = seq(0, 0.1, 0.8, 0.2, 1, 1),
 	})
@@ -1152,7 +1152,7 @@ function Flames.drops(glass, o)
 		local p = Fx.ghost("Drops", V3(wide / n, high, 0.02), cf * rel[i])
 		local size = o.size or 0.055
 		strips[i] = Fx.emitter(p, salt and "FxSalt" or "FxDrops", {
-			Size = salt and spread(0.4, 0, 0.16, 1, 0.16) or NumberSequence.new({ NumberSequenceKeypoint.new(0, size * 0.55, size * 0.3), NumberSequenceKeypoint.new(0.02, size, size * 0.6), NumberSequenceKeypoint.new(0.9, size, size * 0.6), NumberSequenceKeypoint.new(1, size * 0.7, 0) }),
+			Size = salt and spread(0.4, 0, 0.32, 1, 0.32) or NumberSequence.new({ NumberSequenceKeypoint.new(0, size * 0.55, size * 0.3), NumberSequenceKeypoint.new(0.02, size, size * 0.6), NumberSequenceKeypoint.new(0.9, size, size * 0.6), NumberSequenceKeypoint.new(1, size * 0.7, 0) }),
 			Lifetime = salt and NumberRange.new(2, 7) or NumberRange.new(2.5, 6.5), Speed = NumberRange.new(0.0005), LockedToPart = true, Orientation = Enum.ParticleOrientation.VelocityPerpendicular, EmissionDirection = Enum.NormalId.Front,
 			FlipbookLayout = Enum.ParticleFlipbookLayout.Grid2x2, FlipbookMode = Enum.ParticleFlipbookMode.Loop, FlipbookStartRandom = true, FlipbookFramerate = NumberRange.new(0),
 			Rotation = salt and TURN or NumberRange.new(-20, 20), LightInfluence = salt and 0.8 or 0.35, Transparency = seq(0, 0.35, 0.03, salt and 0.15 or 0.05, 0.85, 0.2, 1, 1),

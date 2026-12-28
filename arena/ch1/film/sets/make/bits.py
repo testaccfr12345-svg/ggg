@@ -88,6 +88,12 @@ def keys():
     s.lathe((.02, .015, -.30), [(0, .02), (.13, .02), (.14, .01), (.13, 0)], 'redtag', 14); return s
 
 
+def cap(): # his washed out red cap, lies on its edge, peak to -z. The spy will wear it later
+    s = Shape(); s.lathe((0, 0, 0), [(.64, 0), (.655, .10), (.63, .26), (.54, .42), (.38, .535), (.18, .59), (0, .605)], 'capred', 20); s.lathe((0, 0, 0), [(.62, .0), (.625, .10), (.60, .25), (.50, .40)], 'capdark', 20); s.lathe((0, .595, 0), [(.05, 0), (.045, .03), (0, .045)], 'capred', 8)
+    def f(u, v): a = (u - .5) * 2.05; r = .635 + v * .66 * (1 - .50 * abs(2 * u - 1) ** 2.4); return (math.sin(a) * r * (1 - .10 * v), .075 + .03 * v - .13 * (a / 1.02) ** 2 * v - .02 * v * v, -math.cos(a) * r)
+    s.grid(f, 9, 4, 'capred', back=True, k=1.6); return s
+
+
 def handnear(): # what we see of Vargo in the insert: slim like our own arms. +z runs up the arm
     s = Shape(); s.box((0, 0, .26), (.340, .352, .52), 'skin', .035, skip='Z', k=1.3); s.box((0, 0, 1.45), (.415, .425, 1.9), 'shirt', .03, skip='z'); s.box((0, 0, .60), (.440, .450, .22), 'shirt', .025); s.lathe((.222, .02, .60), [(0, .02), (.03, .015), (.034, 0)], 'pearl', 10, 'x')
     for i in range(22): a = TAU * i / 22; c = lambda v: math.copysign(min(1, abs(v) * 1.35), v); s.box((.186 * c(math.cos(a)), .192 * c(math.sin(a)), .44), (.040, .040, .036), 'gold', .01, tag='bead')
@@ -144,9 +150,9 @@ def wires(): # between two beams, z 0 .. 8.1, hang under the ceiling (y 0 = beam
     s.box((.2, .12, -.02), (.8, .55, .30), 'greybox', .03); s.box((.62, -.26, .12), (.76, .50, .03), 'greybox', .01, RX(38)); return s
 
 
-UNITS = {'Wrench': wrench, 'Nut': nut, 'Strand': strand, 'ChainLying': lying, 'Torch': torch, 'Bag': bag, 'Can': can, 'Rag': rag, 'Envelope': envelope, 'Sockets': sockets, 'Keys': keys, 'HandNear': handnear, 'Switch': switch, 'Calendar': lambda: sheet_(1.5, 2.2, 'cal'), 'CalendarRoom': lambda: sheet_(1.5, 2.2, 'calroom', .05), 'News': lambda: sheet_(2.3, 1.8, 'news', .02)}
+UNITS = {'Wrench': wrench, 'Nut': nut, 'Strand': strand, 'ChainLying': lying, 'Torch': torch, 'Bag': bag, 'Can': can, 'Rag': rag, 'Envelope': envelope, 'Sockets': sockets, 'Keys': keys, 'HandNear': handnear, 'Switch': switch, 'Cap': cap, 'Calendar': lambda: sheet_(1.5, 2.2, 'cal'), 'CalendarRoom': lambda: sheet_(1.5, 2.2, 'calroom', .05), 'News': lambda: sheet_(2.3, 1.8, 'news', .02)}
 WALL = {'Tyres': tyres, 'Cabinet': cabinet, 'ToolBoard': lambda: toolboard()[0], 'Wires': wires}
-W_ = {'Wrench': 1.5, 'Nut': 2.6, 'Strand': 2.2, 'ChainLying': 2.0, 'Torch': 2.4, 'Bag': .8, 'Can': 1.1, 'Rag': .9, 'Envelope': 1.7, 'Sockets': 1.2, 'Keys': 1.6, 'HandNear': 1.8, 'Switch': .55, 'Calendar': 1.5, 'CalendarRoom': 1.5, 'News': 1.7}
+W_ = {'Wrench': 1.5, 'Nut': 2.6, 'Strand': 2.2, 'ChainLying': 2.0, 'Torch': 2.4, 'Bag': .8, 'Can': 1.1, 'Rag': .9, 'Envelope': 1.7, 'Sockets': 1.2, 'Keys': 1.6, 'HandNear': 1.8, 'Switch': .55, 'Cap': 1.2, 'Calendar': 1.5, 'CalendarRoom': 1.5, 'News': 1.7}
 
 
 def shape():
@@ -166,10 +172,10 @@ def calendar(room=False): # eight weeks on one sheet, no month, no make. Fridays
     d.rectangle([24, 24, W - 24, 250], fill=(94, 124, 128)); d.polygon([(24, 190), (180, 120), (300, 176), (430, 98), (W - 24, 180), (W - 24, 250), (24, 250)], fill=(150, 108, 74)); d.polygon([(260, 250), (330, 150), (344, 150), (420, 250)], fill=(82, 78, 74)); d.ellipse([452, 50, 506, 104], fill=(232, 196, 120)); d.rectangle([24, 24, W - 24, 250], outline=(70, 66, 58), width=3)
     f = font('sans', 34); X = [70 + i * 77 for i in range(7)]
     for i, c in enumerate('MTWTFSS'): d.text((X[i] - f.getlength(c) / 2, 274), c, fill=(176, 52, 40) if i == 4 else (60, 58, 54), font=f)
-    d.line([(30, 320), (W - 30, 320)], fill=(120, 114, 100), width=2); f = font('reg', 31); n = 1
+    d.line([(30, 320), (W - 30, 320)], fill=(120, 114, 100), width=2); f = font('reg', 31); n = -2 # the first Friday is the 2nd, the month has 30 days: so the fire was on Friday the 30th
     for w in range(8):
         for i in range(7):
-            t = str((n - 1) % 30 + 1); d.text((X[i] - f.getlength(t) / 2, 336 + w * 64), t, fill=(150, 60, 48) if i == 4 else (84, 80, 74), font=f); n += 1
+            t = str((n - 1) % 30 + 1) if n > 0 else ''; d.text((X[i] - f.getlength(t) / 2, 336 + w * 64), t, fill=(150, 60, 48) if i == 4 else (84, 80, 74), font=f); n += 1
         if w < 4 or (room and w in (5, 6, 7)): cross(d, X[4], 353 + w * 64, 24, r)
     if room: # it hung in the fire: one corner is gone, the edge brown
         a = np.asarray(im, np.float32).copy(); y, x = np.mgrid[0:H, 0:W]; q = ((W - x) * .9 + (H - y) * .55) / 260 + .10 * np.sin(x * .07) * np.sin(y * .05) + .05 * np.sin(x * .19 + y * .13); k = np.clip((q - .62) / .5, 0, 1)[..., None]; a = a * (k * .75 + .25 * k) + np.array([64, 42, 26]) * (1 - k) * (q[..., None] > .62); a[q <= .62] = (18, 15, 13); im = Image.fromarray(a.astype(np.uint8))
@@ -179,6 +185,7 @@ def news():
     d.line([(30, 34), (W - 30, 34)], fill=ink, width=3); d.line([(30, 44), (W - 30, 44)], fill=ink, width=1)
     for i, t in enumerate(('GARAGE FIRE:', 'OLD WIRING TO BLAME')): f = font('serif', 96 if i == 0 else 78); d.text((36, 62 + i * 104), t, fill=ink, font=f)
     px = [430, 300, 884, 640]; d.rectangle(px, fill=(120, 116, 108)); d.polygon([(430, 300), (884, 300), (884, 392), (430, 356)], fill=(86, 82, 78)); d.rectangle([540, 420, 790, 640], fill=(26, 24, 24)); [d.line([(540, 430 + i * 17), (790, 432 + i * 17)], fill=(92, 88, 82), width=5) for i in range(6)]; d.polygon([(500, 640), (560, 380), (600, 300), (770, 300), (800, 380), (830, 640), (790, 640), (790, 420), (540, 420), (540, 640)], fill=(56, 53, 51)); d.rectangle([470, 330, 850, 372], fill=(70, 66, 62)); d.rectangle(px, outline=ink, width=2)
+    q = im.crop(px); e = ImageDraw.Draw(q); e.rectangle([396, 218, 460, 330], fill=(24, 23, 24)); e.ellipse([410, 196, 440, 232], fill=(22, 21, 22)); e.pieslice([352, 128, 500, 262], 180, 360, fill=(12, 12, 13)); [e.pieslice([352 + i * 37, 186, 389 + i * 37, 206], 180, 360, fill=(116, 112, 104)) for i in range(4)]; e.line([(425, 130), (425, 262)], fill=(12, 12, 13), width=4); im.paste(q, px[:2]) # somebody stands there under a black umbrella
     for c, (x0, x1, y0, y1) in enumerate(((36, 220, 300, 690), (232, 416, 300, 690), (430, 884, 658, 690))):
         y = y0
         while y < y1: w = (x1 - x0) * (1 if r.random() > .14 else r.uniform(.3, .8)); x = x0; 
@@ -197,10 +204,12 @@ def paint():
     T = Set('film_bits'); tool = lambda col=(132, 134, 134), rust=.25, seed=0: (lambda c: steel(c, col, .34, rust=rust, bare=.55, dust=.05, grime=.6, tile=1.1, scratch=.6, seed=seed)); paper = lambda col, g=.35: (lambda c: flat(c, col, .9, g, 0))
     T.paint({'tool': tool(), 'tooldark': tool((86, 87, 88), .3), 'brass': lambda c: steel(c, (196, 148, 66), .26, rust=0, bare=.75, dust=0, grime=.7, scratch=.8, tile=.7).over(step(c.fbm(6, 4, 3), .5, .8) * .35, (112, 78, 34)), 'steelchain': tool((158, 158, 154), .08, 3), 'torch': lambda c: plastic(c, (30, 31, 33), .42, scratch=.7, grime=.4, dust=.1), 'lens': lambda c: lens(c, (222, 218, 204), .1), 'rubber': lambda c: rubber(c, (70, 24, 20), .6, dust=.1),
              'kraft': lambda c: cloth(c, (166, 128, 86), None, 2.2, .35, .92, .25, .1, h=.004, fold=.05, stain=.25), 'kraftin': lambda c: flat(c, (104, 80, 56), .95), 'can': lambda c: painted(c, (172, 40, 32), .34, chips=.05, tile=1.5, dust=.1, grime=.2, scratch=.3, under=(150, 150, 148), run=0, fade=0), 'rag': lambda c: cloth(c, (120, 112, 100), None, .9, .7, .95, .7, 0, stain=1.0, fold=.03), 'envelope': paper((206, 188, 150)), 'envside': paper((176, 158, 124)),
-             'redtag': lambda c: plastic(c, (160, 40, 32), .5), 'skin': lambda c: (lambda s: (s.clouds(.10, 3.0, 2), s)[1])(flat(c, (150, 102, 72), .62, .12, 0, shade=.35)), 'shirt': lambda c: cloth(c, (230, 225, 212), None, .9, .55, .9, .12, 0, stain=.08, fold=.02, shade=.5), 'pearl': lambda c: lens(c, (238, 234, 224), .2), 'gold': lambda c: steel(c, (214, 166, 70), .22, rust=0, bare=.8, dust=0, grime=.6, scratch=.5, tile=.6), 'onyx': lambda c: lens(c, (16, 15, 17), .08),
+             'redtag': lambda c: plastic(c, (160, 40, 32), .5), 'capred': lambda c: cloth(c, (126, 42, 34), None, 1.6, .5, .95, .5, .1, stain=.5, fold=.02), 'capdark': lambda c: cloth(c, (46, 24, 22), None, 1.6, .5, .95, .3, .1), 'skin': lambda c: (lambda s: (s.clouds(.10, 3.0, 2), s)[1])(flat(c, (150, 102, 72), .62, .12, 0, shade=.35)), 'shirt': lambda c: cloth(c, (230, 225, 212), None, .9, .55, .9, .12, 0, stain=.08, fold=.02, shade=.5), 'pearl': lambda c: lens(c, (238, 234, 224), .2), 'gold': lambda c: steel(c, (214, 166, 70), .22, rust=0, bare=.8, dust=0, grime=.6, scratch=.5, tile=.6), 'onyx': lambda c: lens(c, (16, 15, 17), .08),
              'greybox': lambda c: painted(c, (104, 110, 108), .5, chips=.35, tile=2, grime=.7, dust=.3), 'redlever': lambda c: painted(c, (168, 38, 30), .45, chips=.3, tile=1.2, grime=.5), 'amber': lambda c: lens(c, (220, 140, 50), .2), 'pipe': lambda c: steel(c, (112, 112, 108), .5, rust=.4, tile=2), 'cal': paper((226, 218, 198), .1), 'calroom': paper((226, 218, 198), .1), 'news': paper((204, 198, 184), .1)})
     T.stamp(calendar(), (0, 0, .03), (1, 0, 0), (0, 1, 0), 1.5, 2.2, .3, only='Calendar', face=.1, alpha=.96); T.stamp(calendar(True), (0, 0, .03), (1, 0, 0), (0, 1, 0), 1.5, 2.2, .3, only='CalendarRoom', face=.1); T.stamp(news(), (0, 0, .03), (1, 0, 0), (0, 1, 0), 2.3, 1.8, .3, only='News', face=.1)
     im = Image.new('L', (520, 260)); d = ImageDraw.Draw(im); pen = lambda p: d.line(p, fill=255, width=26, joint='curve'); pen([(40, 226), (46, 40), (170, 30)]); pen([(44, 126), (140, 120)]); pen([(214, 228), (210, 44), (290, 40), (312, 84), (276, 124), (216, 130)]); pen([(256, 130), (326, 226)]); pen([(410, 36), (402, 224)]); T.stamp(im, (-.05, .06, .02), (1, 0, 0), (0, 0, -1), .62, .31, .1, (30, 28, 30), .94, .6, only='Envelope', worn=.12)
+    im = Image.new('L', (200, 260)); d = ImageDraw.Draw(im); d.ellipse([20, 20, 180, 240], fill=235); [d.arc([100 - 14 * i, 130 - 20 * i, 100 + 14 * i, 130 + 20 * i], 0, 360, fill=120, width=4) for i in range(1, 6)]; T.stamp(im, (.17, .10, -.98), (1, 0, .12), (-.12, 0, 1), .20, .27, .2, (17, 15, 15), .94, .5, only='Cap') # a black thumb, oil that never came out
+    [T.groove([(0, .605, 0)] + [(math.sin(a) * r, y, -math.cos(a) * r) for r, y in ((.18, .59), (.38, .535), (.54, .42), (.63, .26), (.655, .10), (.64, 0))], .012, .003, .30, only='Cap') for a in np.linspace(0, TAU, 7)[:-1]]
     T.groove([(-.5, .06, -.30), (0, .06, -.02), (.5, .06, -.30)], .012, .004, .22, only='Envelope'); i = np.nonzero(T._near('Can'))[0]; x = T.P[i][:, 0]; m = np.maximum(step(-np.abs(np.abs(x) - .335), -.03, -.015), 0); T.C[i] += (lin((168, 168, 164)) - T.C[i]) * m[:, None]; T.R[i] += (.3 - T.R[i]) * m; m = step(-np.abs(x - .02), -.10, -.092); T.C[i] += (lin((224, 214, 190)) - T.C[i]) * (m * .9)[:, None]
     T.bumps([(0, 0, z) for z in np.linspace(-.14, .18, 14)], .09, .0, 0, only='Torch') if 0 else None; T.height(lambda P, N: .004 * (np.sin(P[:, 2] * 210) > 0) * ((P[:, 2] > -.10) & (P[:, 2] < .19)), 'Torch'); T.save('FilmBits', rsize=512)
     T = Set('film_wall'); g = lambda col: (lambda c: plastic(c, col, .45, scratch=.6, grime=.6, dust=.15))

@@ -248,7 +248,6 @@ local function person(S, mark, i, how)
 end
 local function fill(S, most)
 	local P = S.prefix
-	local groups = {} -- in turn one of each kind, so that a small crowd is a mixed one, too
 	local pairs_, walks, sits, phones, stands = {}, {}, {}, {}, {}
 	for c = 65, 90 do
 		local two = Places.marks(P .. "Pair" .. string.char(c))
@@ -272,7 +271,7 @@ local function fill(S, most)
 	for _, n in Places.marks(P .. "Stand") do
 		table.insert(stands, n)
 	end
-	groups = { { pairs_, 2 }, { walks, 1 }, { sits, 1 }, { phones, 1 }, { stands, 1 } }
+	local groups = { { pairs_, 2 }, { walks, 1 }, { sits, 1 }, { phones, 1 }, { stands, 1 } } -- in turn one of each kind, so that a small crowd is a mixed one, too
 	local n, any = 0, true
 	while any and n < most do
 		any = false

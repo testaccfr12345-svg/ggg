@@ -26,6 +26,7 @@ Take.KINDS = {
 }
 
 local TAKE_OVER = 0.22 -- his living pose blends into the table in this time
+local KNEEL = { up = 0.35, down = 0.95, look = 9 } -- stairs: how much of the way to the height of my own step my eye really goes (all of it, and he would be out of the picture), and degrees it looks down more
 local STRAIN = { from = 0.62, last = 2.36, hand = 0.012, breath = 0.02 } -- nobody holds a man perfectly still: my hands shake, my eye breathes
 
 local MID, HOLD = 0.80, 1.25 -- the choke stands still from 0.80 to 2.05, only the surges move him: this part can be any length
@@ -108,6 +109,7 @@ end
 -- o: kind "choke" | "knife", style 2 full | 1 mild, side 1 | -1 (choke only), step = how much higher he stands, rush = seconds of the lunge, calm = 1 .. 0.4 less camera,
 -- idle = "fists" | "knife" | "down", or a table { R = { hand, back }, L = { hand, back } } that the client keeps up to date (eye space): then the arms leave and come back without a jump,
 -- pull = 0..1 room behind me, shift = where he is laid if there is no room beside him, room = { x0, x1, z0, z1 } walls around him, ground(x, z) = height,
+-- slope = how much the ground rises per stud (x, 0, z), nil = flat: on stairs he lies along the steps and my eye goes to where I kneel,
 -- from = { torso, head, ra, la, rl, ll } his blocks at the press, seed = any number (tremble), all in hold space. struggle = its length in seconds, plan = { { surge, start, amount, side } .. }
 function Take.new(o)
 	local kind = Take.KINDS[o.kind]
@@ -119,7 +121,7 @@ function Take.new(o)
 			t[n] = k
 		end
 	end
-	local self = setmetatable({ kind = o.kind, K = kind, p = paths(t, side), surge = {}, plan = o.plan or {}, idle = type(o.idle) == "table" and o.idle or IDLE[o.idle or "fists"], rush = o.rush or kind.rush, calm = o.calm or 1, step = o.step or 0, pull = o.pull or 1, shift = o.shift or ZERO, room = o.room, from = o.from, seed = o.seed or 7, struggle = o.kind == "choke" and (o.struggle or HOLD) or nil, ground = o.ground or function()
+	local self = setmetatable({ kind = o.kind, K = kind, p = paths(t, side), surge = {}, plan = o.plan or {}, idle = type(o.idle) == "table" and o.idle or IDLE[o.idle or "fists"], rush = o.rush or kind.rush, calm = o.calm or 1, step = o.step or 0, pull = o.pull or 1, shift = o.shift or ZERO, room = o.room, from = o.from, seed = o.seed or 7, struggle = o.kind == "choke" and (o.struggle or HOLD) or nil, slope = o.slope, ground = o.ground or function()
 		return 0
 	end }, Take)
 	for _, s in ipairs(self.plan) do
@@ -187,19 +189,31 @@ function Take:at(now, start)
 	self.now = real
 	local out = {}
 	local d = self.K.down
-	local aside = self.shift * smooth((t - d[1]) / (d[2] - d[1]))
+	local lies = smooth((t - d[1]) / (d[2] - d[1])) -- 0 he stands, 1 he lies there
+	local aside = self.shift * lies
 	-- him
 	local pos = self:get("chest", t)
 	local back = math.max(pos.Z, 0) * (1 - self.pull)
-	pos += V3(0, self.step * (1 - smooth((t - 0.30) / 0.32)) + self.ground(pos.X, pos.Z) * smooth((t - 0.30) / 0.32), -back) + aside
-	local C = CF(pos) * deg(self:get("chestR", t))
+	local high, fall = pos.Y, smooth((t - 0.30) / 0.32)
+	pos += aside - V3(0, 0, back)
+	local C = deg(self:get("chestR", t))
+	local down = 0 -- 0..1: he looks down the stairs
+	if self.slope then -- stairs: he stands on his step until I lay him down, then his back follows them and is never deeper in them than in a flat floor
+		local up = V3(-self.slope.X, 1, -self.slope.Z).Unit
+		C = CFrame.fromAxisAngle(Vector3.yAxis:Cross(up).Unit, math.acos(up.Y) * lies) * C
+		pos += V3(0, (self.ground(pos.X, pos.Z) + high * (1 / up.Y - 1)) * lies, 0)
+		down = math.clamp(self.slope.Z * 2, 0, 1) * (1 - lies)
+	else
+		pos += V3(0, self.step * (1 - fall) + self.ground(pos.X, pos.Z) * fall, 0)
+	end
+	C += pos
 	local X = C.RightVector
 	out.torso, out.head = C, C * CF(0, 1, 0) * deg(self:get("head", t)) * CF(0, 0.5, 0)
 	for _, n in ipairs({ "ra", "la" }) do
 		out[n] = self:limb(C * self:get("s_" .. n, t), C * self:get("h_" .. n, t), X)
 	end
 	for n, x in pairs({ rl = 0.5, ll = -0.5 }) do
-		local f = self:get("f_" .. n, t) + aside
+		local f = self:get("f_" .. n, t) * V3(1, 1, 1 - 0.55 * down) + aside -- steps in front of him go down: his feet stay near him, or the legs are too short
 		out[n] = self:limb(C * V3(x, -1, 0), f, X, f.Y)
 	end
 	if self.from and now < TAKE_OVER then
@@ -211,7 +225,9 @@ function Take:at(now, start)
 	-- me
 	local strain = self:strain(t)
 	local w = self:get("in", t)
-	local eye = CF(self:get("eye", t) - V3(0, 0, back) + aside * 0.6 + V3(0, STRAIN.breath * strain * math.sin(real * 2 * math.pi * 0.45), 0)) * deg(self:get("eyeR", t) * V3(1, 1, self.calm))
+	local see = self:get("eye", t) - V3(0, 0, back) + aside * 0.6
+	local knee = self.slope and lies > 0 and self.ground(see.X, see.Z) * lies or 0 -- on stairs I kneel higher or lower than he lies
+	local eye = CF(see + V3(0, (knee > 0 and KNEEL.down or KNEEL.up) * knee + STRAIN.breath * strain * math.sin(real * 2 * math.pi * 0.45), 0)) * deg(self:get("eyeR", t) * V3(1, 1, self.calm) - V3(math.max(knee, 0) * KNEEL.look, 0, 0))
 	eye = w < 1 and start:Lerp(eye, w) or eye
 	out.eye = eye
 	local S = 1 + (BIG - 1) * self:get("S", t)
