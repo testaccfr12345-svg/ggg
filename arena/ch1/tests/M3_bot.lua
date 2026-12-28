@@ -10,7 +10,6 @@ local function wrong(...) out("WRONG", ...) end
 local plan, mine, count, said, texts = 0, {}, {}, {}, {}
 local function check() if mine[coroutine.running()] ~= plan then coroutine.yield() end end
 local function nap(s) local e = os.clock() + (s or 0) repeat task.wait() check() until os.clock() >= e end
-local function probe(who) local at = head(who) if not at then return out("PROBE no", who) end local eye = workspace.CurrentCamera.CFrame.Position local rp = RaycastParams.new() rp.FilterType = Enum.RaycastFilterType.Exclude rp.FilterDescendantsInstances = { player.Character, workspace.CurrentCamera } local h = workspace:Raycast(eye, at - eye, rp) out("PROBE", who, "eye", tostring(eye), "at", tostring(at), "hit", h and h.Instance:GetFullName() or "-", h and tostring(h.Position) or "", "off", math.floor(math.deg(math.acos(math.clamp(workspace.CurrentCamera.CFrame.LookVector:Dot((at - eye).Unit), -1, 1))))) end
 local function hud0(name) player.PlayerGui.HitHUD[name]:Fire() end
 local function snap(name) if workspace:GetAttribute("Snaps") then T.snap(name) end end
 local function map() local n = workspace:GetAttribute("MapReady") return n and workspace:FindFirstChild(n) end
@@ -27,6 +26,7 @@ local function mark(name) local p = map().Marks:FindFirstChild(name) return p an
 local function hurt() out("I FALL in", workspace:GetAttribute("Beat")) ask:InvokeServer("hurt") nap(30) wrong("no new try came") end
 local function man(who) for _, f in { "Enemies", "Crowd" } do for _, m in workspace:FindFirstChild(f) and workspace[f]:GetChildren() or {} do if m:GetAttribute("Who") == who then return m end end end end
 local function head(who) local m = man(who) return m and m:FindFirstChild("Head") and m.Head.Position end
+local function probe(who) local at = head(who) if not at then return out("PROBE no", who) end local eye = workspace.CurrentCamera.CFrame.Position local rp = RaycastParams.new() rp.FilterType = Enum.RaycastFilterType.Exclude rp.FilterDescendantsInstances = { player.Character, workspace.CurrentCamera } local h = workspace:Raycast(eye, at - eye, rp) out("PROBE", who, "eye", tostring(eye), "at", tostring(at), "hit", h and h.Instance:GetFullName() or "-", h and tostring(h.Position) or "", "off", math.floor(math.deg(math.acos(math.clamp(workspace.CurrentCamera.CFrame.LookVector:Dot((at - eye).Unit), -1, 1))))) end
 local function gui() return player.PlayerGui:FindFirstChild("M3") end
 local function press(name) local e = gui() and gui():FindFirstChild(name) if e then e:Fire() else wrong("no button", name) end end
 local function aim(at, s) T.look(at, s or 0.3) end
@@ -100,7 +100,7 @@ function P.bell()
 function P.caps()
 	nap(1) if flag("bellMiss") then return end
 	aim(Vector3.new(0, 0, -80), 0.6) nap(1.5) snap("square")
-	for _, who in { "PIGEONS", "CAP_WAIT", "WALKER", "MarcoFrame" } do watch(who, 1.4) snap(who) end till(function() return man("ELENA") end, 20, "ELENA") nap(3) for _ = 1, 8 do if not texts.M3_U09 then out("ELENA at", tostring(head("ELENA")), workspace.Enemies.ELENA:GetAttribute("Who"), T.root().Position) watch("ELENA", 2.5) probe("ELENA") nap(0.3) end end snap("ELENA") watch("MarcoFrame", 2) nap(3) is("words of ELENA", texts.M3_U09, true) watch("SPY", 1.2) snap("SPY") nap(1.4) watch("SPY", 1) end
+	for _, who in { "PIGEONS", "CAP_WAIT", "WALKER", "MarcoFrame" } do watch(who, 1.4) snap(who) end till(function() return man("ELENA") end, 20, "ELENA") nap(3) for _ = 1, 8 do if not texts.M3_U09 then out("ELENA at", tostring(head("ELENA")), workspace.Enemies.ELENA:GetAttribute("Who"), T.root().Position) watch("ELENA", 2.5) probe("ELENA") do local C = require(RS.Control) out("SCOPE", tostring(require(RS.Scope).active()), "move", tostring(C.owner("move")), "act", tostring(C.owner("act")), "arms", tostring(C.owner("arms")), "hud", tostring(C.owner("hud")), "cam", tostring(C.owner("camera")), "gui", tostring(gui() ~= nil), workspace:GetAttribute("Beat")) end nap(0.3) end end snap("ELENA") watch("MarcoFrame", 2) nap(3) is("words of ELENA", texts.M3_U09, true) watch("SPY", 1.2) snap("SPY") nap(1.4) watch("SPY", 1) end
 function P.seen() nap(2.4) snap("photo") end
 local function hold(on) press(on and "M3HoldDown" or "M3HoldUp") end
 local function strap(letgo) rest()
@@ -132,7 +132,7 @@ function P.hold(n)
 	hold(true) nap(3) snap("hold") aim(mark("CapFalls"), 0.3) nap(0.4) snap("down") is("holds", gui():FindFirstChild("M3HoldDown") ~= nil, true)
 	till(function() return man("UZI") end, 25, "the man with the Uzi")
 	if KIND == "nothing" and n == 2 then nap(14) wrong("the Uzi man was at the edge and nothing happened") return end
-	nap(1.5) aim(head("UZI"), 0.6) snap("uzi") out("Uzi walks at", tostring(head("UZI"))) nap(1.5) for _ = 1, 6 do if ask:InvokeServer("alive", "UZI") == 0 or not head("UZI") then break end aim(head("UZI") - Vector3.new(0, 1.4, 0), 0.15) probe("UZI") out("ammo", tostring(T.char():FindFirstChildOfClass("Tool") and T.char():FindFirstChildOfClass("Tool"):GetAttribute("Left")), ask:InvokeServer("alive", "UZI")) T.fire(0.05) nap(0.35) end
+	nap(1.5) aim(head("UZI"), 0.6) snap("uzi") out("Uzi walks at", tostring(head("UZI"))) nap(1.5) for _ = 1, 6 do if ask:InvokeServer("alive", "UZI") == 0 or not head("UZI") then break end aim(head("UZI") - Vector3.new(0, 1.4, 0), 0.15) probe("UZI") do local c = workspace.CurrentCamera.CFrame local rp = RaycastParams.new() rp.FilterDescendantsInstances = { player.Character, workspace.CurrentCamera } local h = workspace:Raycast(c.Position, c.LookVector * 100, rp) local m = man("UZI") local hm = m and m:FindFirstChildOfClass("Humanoid") local a = "" for k, v in pairs(m and m:GetAttributes() or {}) do a ..= k .. "=" .. tostring(v) .. " " end out("LOOK hits", h and h.Instance:GetFullName() or "-", "health", hm and hm.Health, m and tostring(m:FindFirstChildOfClass("ForceField")), "peace", player:GetAttribute("Peace"), "safe", player:GetAttribute("Safe"), a) end out("ammo", tostring(T.char():FindFirstChildOfClass("Tool") and T.char():FindFirstChildOfClass("Tool"):GetAttribute("Left")), ask:InvokeServer("alive", "UZI")) T.fire(0.05) nap(0.35) end
 	if ask:InvokeServer("alive", "UZI") > 0 then wrong("the pistol did not bring him down, tool", tostring(T.char():FindFirstChildOfClass("Tool"))) ask:InvokeServer("fall", "UZI", "shot") end
 	till(function() return flag("canPull") end, 6, "PULL") use("pull", true) is("pulled", flag("pulled"), true) nap(1.2) is("HOLD is gone", gui():FindFirstChild("M3HoldDown"), nil) snap("floor") nap(12) snap("talk") if KIND == "quiet" then till(function() return player.PlayerGui:FindFirstChild("Answer2", true) end, 90, "the choice") snap("choice") nap(1) tell("chose:gun:2") end end
 function P.book(n)
@@ -142,6 +142,7 @@ function P.book(n)
 local again = { bell = true, run = true, hold = true } -- in the last beat nobody can hurt him
 local R = table.clone(P)
 if KIND == "falls" then for name in again do R[name] = function(n) if n == 1 then if name == "bell" then use("rifle") nap(3) elseif name == "run" then nap(6) else nap(1.5) end hurt() else P[name](n) end end end end
+require(RS.Scope).Spotted.Event:Connect(function(w) out("SPOTTED", w) end)
 local function on(what, a, b)
 	if what == "phase" then
 		out("PHASE", a, b and (b.id or b.cp) or "")

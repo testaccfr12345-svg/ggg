@@ -193,6 +193,11 @@ end
 function SHOW.fx(a) -- what burns, smokes, flies, falls: { "fx", "fuse", THING }, all its words stand at the top of Flames
 	call("Flames", "word", a)
 end
+function SHOW.pocket() -- men come: the phone he still reads goes away by itself
+	if Held.up() == "phone" then
+		Held.close()
+	end
+end
 function SHOW.warm(a) -- a scene that comes soon: its people and pictures are loaded before it begins
 	call("Stage", "warm", a[2])
 end

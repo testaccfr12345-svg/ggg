@@ -447,6 +447,14 @@ def boxes_of(x, y, z, *list_):
         put("CardboardBox", x + dx, y + dy, z + dz, yaw, s, solid=False)
 
 
+def thin():
+    """the budget of parts (2600): crumbs nobody sees go, and every second far light of his town"""
+    town = [b for b in BITS if b.get("q") == 2 and b["mat"] == "Neon"][::2]
+    BITS[:] = [b for b in BITS if b not in town and (b.get("solid") or b.get("tr") or max(b["size"]) >= .85)]
+    pines = [p for p in PUT if p.get("far") and "Pine" in p["m"]][::2]
+    PUT[:] = [p for p in PUT if p not in pines]
+
+
 def trims():
     """skirting, painted band, crown for the rooms he walks through"""
     def room(x0, x1, z0, z1, y, top, holes, band=None, skirt=.9, col=DARK, crowns=True):
@@ -775,8 +783,10 @@ def longroom():
     """what he took from shops that could not pay. Every piece has a paper with a name. He never knew what to do with it"""
     y = UP
     put("CabinetRich", -18.6, y, -43.3, 180)
-    put("WasherRow", -4, y, -63.4, 0)                    # LAUNDRY
-    put("DryerStack", 9.6, y, -62.8, 0)
+    put("ShopCounter", -4, y, -63.4, 0, (1.1, 1, 1.15))   # A CLOTH SHOP: its counter, its boxes, its linen dresser
+    for x, a in ((-6.6, 8), (-4.9, -5), (-1.6, 14)):
+        put("BoxShut", x, y + 3.2, -63.4, a, (1, .9, 1), solid=False)
+    put("Hutch", 9.6, y, -62.8, 0, (.96, .93, 1.45))
     put("TypeCabinet", -7, y, -42.4, 180)                 # PRINT SHOP
     put("PaperReams", -7.6, y + 4.34, -42.4, 175, solid=False)
     put("SofaOld", 9.8, y, -55.4, 0)
@@ -1100,6 +1110,7 @@ def run(plan):
     L["boxes"][:] = [b for b in L["boxes"] if not b.get("grey") and b["n"] != "SheepFence"] + [b for b in L["boxes"] if b["n"] == "SheepFence"]
     L["steps"][:] = [s for s in L["steps"] if s["n"] not in ("Marble", "Servants")]
     join()
+    thin()
     for name in [n for n in USED if n not in {p["m"] for p in PUT} | {m["fin"]["m"] for m in L["moving"] if m.get("fin")}]:
         del USED[name]
     for m in USED.values():

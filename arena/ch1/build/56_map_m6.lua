@@ -321,7 +321,7 @@ M:start(V(s[1], s[2], s[3]), V(s[4], s[5], s[6]))
 M:sky("M1_SkySide", "M1_SkyUp", "M1_SkyDown")
 local C = Color3.fromRGB
 M:look({ -- storm: cold and blue, but a phone must still show where the wall ends and the door begins
-	ClockTime = 10, Latitude = 75, Brightness = 0.9, Ambient = C(104, 116, 140), OutdoorAmbient = C(112, 126, 154), EnvDiffuse = 0.2, EnvSpecular = 1, Exposure = 0.25, ShiftTop = C(196, 212, 255),
+	ClockTime = 10, Latitude = 75, Brightness = 0.9, Ambient = C(74, 83, 108), OutdoorAmbient = C(112, 126, 154), EnvDiffuse = 0.2, EnvSpecular = 1, Exposure = 0.05, ShiftTop = C(196, 212, 255),
 	AtmoDensity = 0.27, AtmoOffset = 0, AtmoHaze = 1.5, AtmoColor = C(58, 70, 92), AtmoDecay = C(40, 48, 66),
 	CCContrast = 0.04, CCSaturation = -0.05, CCBrightness = 0.01, CCTint = C(248, 251, 255),
 	BloomIntensity = 0.5, BloomSize = 20, BloomThreshold = 1.1,
