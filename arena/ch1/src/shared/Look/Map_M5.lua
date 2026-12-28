@@ -32,11 +32,12 @@ return {
 		{ id = "M1", kind = "moon through the north light", pos = { 0, 25.8, -50.5 }, color = { 150, 176, 230 }, brightness = 1.2, range = 34, angle = 120, aim = { 0, -1, 0 }, zone = "moon", lit = 0, shadow = 0, flicker = "no" },
 		{ id = "M2", kind = "moon through the north light", pos = { 0, 25.8, -35.5 }, color = { 150, 176, 230 }, brightness = 1.2, range = 34, angle = 120, aim = { 0, -1, 0 }, zone = "moon", lit = 0, shadow = 0, flicker = "no" },
 		{ id = "M3", kind = "moon through the skylight", pos = { -8, 17.6, -12 }, color = { 150, 176, 230 }, brightness = 1, range = 18, angle = 80, aim = { 0, -1, 0 }, zone = "moon", lit = 0, shadow = 0, flicker = "no" },
+		{ id = "C4", kind = "desk lamp", pos = { 3.6, 10.4, -8.2 }, color = { 255, 196, 128 }, brightness = 2.4, range = 14, angle = 0, zone = "house", lit = 4, shadow = 0, flicker = "no" },
 	},
 	zones = {
 		Yard = { "A4", "Y1", "Y2", "Y3", "Y4", "S1", "P2" },
 		Roof = { "Y1", "Y2", "Y3", "C1", "C2", "P2", "M3" },
-		Counting = { "A1", "A3", "C1", "C2", "C3", "Y2", "M3", "K1", "Y1" },
+		Counting = { "A1", "A3", "C1", "C4", "C2", "C3", "Y2", "M3", "K1", "Y1" },
 		Corridor = { "A2", "A5", "K1", "K2", "K3", "C3", "H1", "P4", "P3" },
 		Press = { "A1", "A2", "PL", "P1", "P2", "P3", "P4", "M1", "M2", "T1", "S1", "N1" },
 		Store = { "T1", "P1", "PL", "M1", "P3" },

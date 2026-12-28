@@ -447,6 +447,14 @@ def boxes_of(x, y, z, *list_):
         put("CardboardBox", x + dx, y + dy, z + dz, yaw, s, solid=False)
 
 
+def thin():
+    """the budget of parts (2600): crumbs nobody sees go, and every second far light of his town"""
+    town = [b for b in BITS if b.get("q") == 2 and b["mat"] == "Neon"][::2]
+    BITS[:] = [b for b in BITS if b not in town and (b.get("solid") or b.get("tr") or max(b["size"]) >= .85)]
+    pines = [p for p in PUT if p.get("far") and "Pine" in p["m"]][::2]
+    PUT[:] = [p for p in PUT if p not in pines]
+
+
 def trims():
     """skirting, painted band, crown for the rooms he walks through"""
     def room(x0, x1, z0, z1, y, top, holes, band=None, skirt=.9, col=DARK, crowns=True):
@@ -1102,6 +1110,7 @@ def run(plan):
     L["boxes"][:] = [b for b in L["boxes"] if not b.get("grey") and b["n"] != "SheepFence"] + [b for b in L["boxes"] if b["n"] == "SheepFence"]
     L["steps"][:] = [s for s in L["steps"] if s["n"] not in ("Marble", "Servants")]
     join()
+    thin()
     for name in [n for n in USED if n not in {p["m"] for p in PUT} | {m["fin"]["m"] for m in L["moving"] if m.get("fin")}]:
         del USED[name]
     for m in USED.values():

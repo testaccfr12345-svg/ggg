@@ -3871,6 +3871,34 @@
    },
    "lamp": "PL",
    "model": "m5:LampPress"
+  },
+  {
+   "name": "PressGlow",
+   "pivot": [
+    -1.6,
+    10.2,
+    -43
+   ],
+   "parts": [
+    {
+     "name": "Glass",
+     "size": [
+      0.25,
+      0.25,
+      0.25
+     ],
+     "at": [
+      -1.6,
+      10.2,
+      -43
+     ],
+     "look": "Lit"
+    }
+   ],
+   "attr": {
+    "Kind": "show",
+    "Flag": "press"
+   }
   }
  ],
  "cameras": [
@@ -6745,6 +6773,29 @@
    ],
    "zone": "moon",
    "lit": 0,
+   "shadow": 0,
+   "flag": null,
+   "flicker": "no"
+  },
+  {
+   "id": "C4",
+   "kind": "desk lamp",
+   "pos": [
+    3.6,
+    10.4,
+    -8.2
+   ],
+   "color": [
+    255,
+    196,
+    128
+   ],
+   "brightness": 2.4,
+   "range": 14,
+   "angle": 0,
+   "aim": null,
+   "zone": "house",
+   "lit": 4,
    "shadow": 0,
    "flag": null,
    "flicker": "no"

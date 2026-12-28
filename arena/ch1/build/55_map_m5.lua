@@ -10,10 +10,10 @@ local F = M.F
 local NO = { CanCollide = false, CanQuery = false }
 
 local LOOK = { -- material, our picture for it, colour
-	Asphalt = { "Asphalt", "M1_AsphaltWet", { 210, 212, 216 } }, Slab = { "Concrete", "M1_SlabWet" }, Concrete = { "Concrete", "M1_ConcreteDry" }, Dark = { "Concrete", "M1_ConcreteDry", { 120, 124, 130 } },
-	White = { "Concrete", "M1_Plaster", { 255, 255, 255 } }, Plaster = { "Concrete", "M1_Plaster", { 214, 216, 214 } }, Brick = { "Brick", "M1_BrickGrey" }, Trim = { "Concrete", "M1_ConcreteDry", { 200, 202, 204 } },
-	Lino = { "Concrete", "HitConcrete", { 112, 122, 116 } }, Tile = { "Concrete", "M1_SlabWet", { 142, 146, 144 } }, Boards = { "Wood", "HitWood", { 104, 92, 80 } }, Roof = { "Concrete", "M1_ConcreteWet", { 74, 78, 84 } },
-	Wood = { "Wood", "HitWood", { 124, 106, 88 } }, Metal = { "Metal", "HitMetal", { 104, 112, 118 } }, Black = { "SmoothPlastic", "", { 38, 40, 44 } }, Paper = { "Cardboard", "HitCardboard", { 188, 186, 176 } }, Paint = { "SmoothPlastic", "", { 232, 234, 230 } },
+	Asphalt = { "Asphalt", "M1_AsphaltWet", { 210, 212, 216 } }, Slab = { "Concrete", "M1_SlabWet" }, Concrete = { "Concrete", "M4_Floor", { 225, 225, 222 } }, Dark = { "Concrete", "M1_ConcreteDry", { 120, 124, 130 } },
+	White = { "Concrete", "M3_PlasterLime", { 236, 236, 232 } }, Plaster = { "Concrete", "M3_PlasterBroken", { 232, 228, 214 } }, Brick = { "Brick", "M1_BrickGrey" }, Trim = { "Concrete", "M1_ConcreteDry", { 200, 202, 204 } },
+	Lino = { "Slate", "Church_Tiles", { 196, 196, 186 } }, Tile = { "Slate", "Church_Floor", { 186, 186, 180 } }, Boards = { "WoodPlanks", "Church_Boards", { 186, 176, 166 } }, Roof = { "Concrete", "M1_ConcreteWet", { 74, 78, 84 } },
+	Wood = { "Wood", "HitWood", { 124, 106, 88 } }, Metal = { "Metal", "HitMetal", { 104, 112, 118 } }, Black = { "SmoothPlastic", "", { 38, 40, 44 } }, Paper = { "Cardboard", "HitCardboard", { 188, 186, 176 } }, Paint = { "Concrete", "M3_PlasterLime", { 255, 255, 250 } },
 	Plastic = { "SmoothPlastic", "", { 206, 214, 218 } }, Glass = { "Glass", "", { 150, 170, 184 } }, Lit = { "Neon", "", { 128, 120, 98 } }, Lamp = { "Neon", "", { 255, 236, 196 } }, Alarm = { "Neon", "", { 255, 60, 44 } }, Red = { "SmoothPlastic", "", { 150, 40, 34 } },
 	Bag = { "Fabric", "HitFabric", { 70, 74, 62 } }, Sign = { "SmoothPlastic", "", { 196, 200, 190 } },
 }
@@ -258,6 +258,20 @@ for _, b in L.boxes do
 			M:part(V(n[2] - n[1], 0.18, 0.16), V((n[1] + n[2]) / 2, y, n[5] - 0.05), { 70, 76, 80 }, "Metal", "Props", { Name = "Slat", CanCollide = false, CanQuery = false, CastShadow = false, MaterialVariant = "HitMetal" })
 		end
 	end
+	local inner = b.look == "Plaster" or string.match(b.name, "^West") or string.match(b.name, "^CorridorS") or string.match(b.name, "^East[SN]")
+	if inner and b.folder == "Buildings" and not b.far and n[3] <= 6.1 and n[4] > 10 then -- the old painted dado on both faces of the inner walls
+		local x, z = n[2] - n[1], n[6] - n[5]
+		for _, k in { -1, 1 } do
+			local at = V((n[1] + n[2]) / 2 + (if x < z then k * (x / 2 + 0.03) else 0), 7.8, (n[5] + n[6]) / 2 + (if x < z then 0 else k * (z / 2 + 0.03)))
+			for _, q in { { 3.6, 0, "Church_Dado", { 128, 146, 134 } }, { 0.22, 1.85, "HitWood", { 92, 76, 62 } }, { 0.5, -1.55, "HitWood", { 74, 62, 52 } } } do
+				local out = if q[1] < 1 then 0.14 else 0.05
+				M:part(if x < z then V(out, q[1], z) else V(x, q[1], out), at + V(0, q[2], 0), q[4], if q[3] == "HitWood" then "Wood" else "Concrete", "Buildings", { Name = "Dado", CanCollide = false, CanQuery = false, CastShadow = false, MaterialVariant = q[3] })
+			end
+		end
+	end
+	if b.name == "FrontDoor" then
+		p.Transparency, p.CastShadow = 1, false
+	end
 	if b.folder == "Props" and not b.soft then
 		p:SetAttribute("Surface", true)
 	end
@@ -476,14 +490,27 @@ do
 		end
 	end
 	local BACK = { "Tn_BackWindow", "Tn_WindowUp", "Tn_BackWindow", "Tn_WallUp" }
-	front("z", 31.7, -31, 19, 2, 0, BACK)
-	front("x", -33.7, 0, 30, 2, -90, BACK)
-	front("x", 45.7, -20, 60, 2, 90, BACK)
-	front("z", -79.3, -104, -34, 2, 0, { "Tn_WindowUp", "Tn_WindowUpB", "Tn_WindowUp", "Tn_WallUpB" })
-	front("z", -111.7, -64, 16, 2, 180, { "Tn_WindowUpB", "Tn_WindowUp", "Tn_WallUp" })
+	front("z", 31.9, -31, 19, 2, 180, BACK)
+	front("x", -33.9, 0, 30, 2, 90, BACK)
+	front("x", 45.9, -20, 60, 2, -90, BACK)
+	front("z", -79.1, -104, -34, 2, 180, { "Tn_WindowUp", "Tn_WindowUpB", "Tn_WindowUp", "Tn_WallUpB" })
+	front("z", -111.9, -64, 16, 2, 0, { "Tn_WindowUpB", "Tn_WindowUp", "Tn_WallUp" })
+	put("NoticeBoard", -22.1, 9.4, -36, 90)
+	put("PictureHarbour", -29.9, 10.6, -52, -90)
+	put("Cartons", -28.6, 6, -20.6, 12, 0.6)
+	put("WallCandles", -29.8, 11, -28, -90)
+	put("ShopFrontWhite", -11, 6.35, -79.05, 180)
+	-- counting: the lamp of the woman at table B, boxes under the north wall
+	put("DeskLamp", 4.3, 8.45, -8.3, -120)
+	put("CashBundle", 0.2, 8.5, -7.6, 20)
+	put("LedgerFriday", -0.8, 8.5, -8.6, -15)
+	put("BoxStack", -18.6, 6, -1.4, 6, 0.8)
+	put("PictureHarbour", 8.93, 11, -8, 90)
+	put("NoticeBoard", -10, 9.4, -23.92, 180)
+	put("WallClock", 2, 13.4, -23.92, 180)
 	-- yard
 	put("Sq_WashLine12", -14, 13.5, 30.6, 0)
-	put("Sq_LampWall", -10, 7, 31.3, 0)
+	put("Sq_LampWall", -10, 7, 30.9, 180)
 	put("Sq_CratesEmpty", 5, 0, 29.6, 8)
 	put("Sq_PlantCans", -5.5, 6, 1.8, 0)
 	put("Sq_Litter", -6, 0.02, 20, 30)
@@ -513,7 +540,7 @@ M:start(vec(L.start.at), vec(L.start.look))
 M:sky("M1_SkySide", "M1_SkyUp", "M1_SkyDown")
 local C = Color3.fromRGB
 M:look({ -- a dry still night, clear air. ClockTime 10: the "sun" is the moon, a picture sky goes black at night hours
-	ClockTime = 10, Latitude = 75, Brightness = 0.45, Ambient = C(92, 98, 110), OutdoorAmbient = C(104, 114, 134), EnvDiffuse = 0.25, EnvSpecular = 0.7, Exposure = 0.25, ShiftTop = C(206, 218, 255),
+	ClockTime = 10, Latitude = 75, Brightness = 0.45, Ambient = C(84, 84, 92), OutdoorAmbient = C(104, 114, 134), EnvDiffuse = 0.25, EnvSpecular = 0.7, Exposure = 0.25, ShiftTop = C(206, 218, 255),
 	AtmoDensity = 0.2, AtmoOffset = 0, AtmoHaze = 0.8, AtmoColor = C(70, 80, 98), AtmoDecay = C(46, 52, 66),
 	CCContrast = 0.04, CCSaturation = -0.03, CCBrightness = 0.01, CCTint = C(252, 252, 255),
 	BloomIntensity = 0.45, BloomSize = 18, BloomThreshold = 1.15,

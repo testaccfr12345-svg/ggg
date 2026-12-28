@@ -222,6 +222,7 @@ for i, (x, y, z) in enumerate([(12, F + 9.6, -25.6), (-20.4 + .8, F + 9, -48), (
 HOOK = [8, 24.7, -43]
 MOVING.append(dict(name="PressLamp", pivot=HOOK, parts=[dict(name="Cord", size=[.12, 10.6, .12], at=[8, HOOK[1] - 5.3, -43], look="Black"), dict(name="Shade", size=[3.2, 1, 3.2], at=[8, HOOK[1] - 11.1, -43], look="Metal"), dict(name="Glass", size=[.8, .4, .8], at=[8, HOOK[1] - 11.8, -43], look="Lamp")], attr=dict(Swing=1.85, Thin=True), lamp="PL", model="m5:LampPress"))
 
+MOVING.append(dict(name="PressGlow", pivot=[-1.6, 10.2, -43], parts=[dict(name="Glass", size=[.25, .25, .25], at=[-1.6, 10.2, -43], look="Lit")], attr=dict(Kind="show", Flag="press")))   # the green-white eye of the running press
 # ===== guard cameras: Head turns, lens -Z =====
 CAMERAS += [dict(id="cam1", at=[-23.2, 15, -44], look=[-25, F + 2, -26], attr=dict(Sweep=26, Turn=13, Wait=1.6, Sees=30, Half=22, Group="house")),
             dict(id="cam2", at=[-26, 15, -68.5], look=[-26, F + 2, -48], attr=dict(Sweep=24, Turn=13, Wait=1.6, Start=.5, Sees=34, Half=22, Group="house"))]
@@ -365,7 +366,8 @@ lamp("F3", 30, 25, -89, WARM, 4, 46, 120, D, "street", "StreetLamp", 12)
 lamp("M1", 0, 25.8, -50.5, MOON, 1.2, 34, 120, D, "moon", "moon through the north light", 0)
 lamp("M2", 0, 25.8, -35.5, MOON, 1.2, 34, 120, D, "moon", "moon through the north light", 0)
 lamp("M3", -8, 17.6, -12, MOON, 1, 18, 80, D, "moon", "moon through the skylight", 0)
-ZONES = dict(Yard=["A4", "Y1", "Y2", "Y3", "Y4", "S1", "P2"], Roof=["Y1", "Y2", "Y3", "C1", "C2", "P2", "M3"], Counting=["A1", "A3", "C1", "C2", "C3", "Y2", "M3", "K1", "Y1"], Corridor=["A2", "A5", "K1", "K2", "K3", "C3", "H1", "P4", "P3"], Press=["A1", "A2", "PL", "P1", "P2", "P3", "P4", "M1", "M2", "T1", "S1", "N1"], Store=["T1", "P1", "PL", "M1", "P3"], Stairs=["A3", "S1", "P2", "PL", "Y1", "M2"], Street=["F1", "F2", "F3", "Y3", "Y1", "Y2"])
+lamp("C4", 3.6, 10.4, -8.2, [255, 196, 128], 2.4, 14, 0, None, "house", "desk lamp", lit=4)
+ZONES = dict(Yard=["A4", "Y1", "Y2", "Y3", "Y4", "S1", "P2"], Roof=["Y1", "Y2", "Y3", "C1", "C2", "P2", "M3"], Counting=["A1", "A3", "C1", "C4", "C2", "C3", "Y2", "M3", "K1", "Y1"], Corridor=["A2", "A5", "K1", "K2", "K3", "C3", "H1", "P4", "P3"], Press=["A1", "A2", "PL", "P1", "P2", "P3", "P4", "M1", "M2", "T1", "S1", "N1"], Store=["T1", "P1", "PL", "M1", "P3"], Stairs=["A3", "S1", "P2", "PL", "Y1", "M2"], Street=["F1", "F2", "F3", "Y3", "Y1", "Y2"])
 ZBOX = [("Counting", -21, 9, -24, 0), ("Stairs", 10, 20, -24, 0), ("Corridor", -30, -22, -69, -19), ("Corridor", -21, -13, -78, -62), ("Press", -22, 20, -61, -25), ("Store", -12, 4, -78, -62), ("Press", 5, 20, -78, -62), ("Yard", -34, 46, 1, 62), ("Street", -150, 70, -112, -79), ("Street", 21, 46, -79, 1), ("Roof", -22, 21, -24, 1, 17.5)]   # Roof lies over Counting and Stairs: only useful once the look asks for y
 
 # ===== ways of the van =====
