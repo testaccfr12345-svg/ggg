@@ -272,5 +272,9 @@ def make(name):
 if __name__ == '__main__':
     name = sys.argv.pop(1); import car_write
     if name == 'StationWagonB':     # the same car in petrol green: only the colour picture is new
-        LIB['maroon'].update(col=(40, 74, 76), bleach=((104, 132, 126), .8), wearcol=(112, 112, 104), scrcol=(112, 130, 126)); shutil.copyfile(f'{BL}/StationWagon.blend', f'{BL}/StationWagonB.blend')
+        LIB['maroon'].update(col=(40, 74, 76), bleach=((104, 132, 126), .8), wearcol=(112, 112, 104), scrcol=(112, 130, 126)); reset(); bpy.ops.wm.open_mainfile(filepath=f'{BL}/StationWagon.blend')
+        for o in bpy.data.objects:
+            for q in o.material_slots if o.type == 'MESH' else ():
+                if q.material and q.material.name.startswith('maroon'): q.material = MATS.get('new') or MATS.setdefault('new', MAT('maroon'))
+        bpy.ops.wm.save_as_mainfile(filepath=f'{BL}/StationWagonB.blend')
     steps(name, {}, {'Inside': .62 if name == 'HerCar' else .45, 'Wheel': 1.15, 'Head': 1.3, 'Tail': 1.2, 'Blink': 1.2, 'Steer': .8, 'Extra': .6, 'Bonnet': .95}, lambda o: car_write.go(name, o), made=lambda: make(name), mirror=('Body', 'Inside', 'Bonnet', 'Grille'), margin=.002)

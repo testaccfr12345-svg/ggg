@@ -1,5 +1,5 @@
 -- Map_M4: the parking garage of Mission 4. All numbers: maps/Map_M4/make.py -> maps/Map_M4/layout.json. Nothing is measured here.
--- Grey step: right measures, places, things that move. The van is boxes with the measures of the finished RosaVan (models/docks/models.json).
+-- Walls and floors are boxes with own concrete (52_map_m4_materials.lua), paint, dirt and ceiling are few big meshes (maps/Map_M4/make/meshes.py), things are finished models (K.prop, K.finished).
 local V, CF = Vector3.new, CFrame.new
 local L = K.data("layout.json")
 local M = K.map("Map_M4")
@@ -8,10 +8,11 @@ for _, n in { "Moving", "Marks", "Areas", "Uses", "Paths" } do
 	F[n] = K.new("Folder", M.map, { Name = n })
 end
 local LOOK = { -- material, picture, colour
-	floor = { "Concrete", "M1_ConcreteDry", { 176, 182, 180 } }, floorwet = { "Concrete", "M1_ConcreteWet", { 190, 196, 200 } }, slab = { "Concrete", "M1_SlabWet" }, asphalt = { "Asphalt", "M1_AsphaltWet" },
-	wall = { "Concrete", "M1_ConcreteDry", { 206, 210, 204 } }, ceil = { "Concrete", "M1_ConcreteDry", { 150, 156, 154 } }, pillar = { "Concrete", "M1_ConcreteDry", { 226, 228, 220 } }, booth = { "Concrete", "M1_Plaster", { 206, 200, 184 } },
-	plaster = { "Concrete", "M1_Plaster" }, brick = { "Brick", "M1_BrickGrey" }, dark = { "Concrete", "M1_ConcreteDry", { 70, 74, 78 } }, band = { "Concrete", "M1_ConcreteDry", { 112, 148, 130 } }, steel = { "Metal", "", { 86, 94, 94 } }, paint = { "Concrete", "", { 206, 210, 200 } },
+	floor = { "Concrete", "M4_Floor" }, floorwet = { "Concrete", "M4_Floor", { 176, 186, 194 } }, rampwet = { "Concrete", "M4_Ramp" }, slab = { "Concrete", "M1_SlabWet" }, asphalt = { "Asphalt", "M1_AsphaltWet" },
+	wall = { "Concrete", "M4_Wall" }, ceil = { "Concrete", "M4_Ceil" }, pillar = { "Concrete", "M4_Wall" }, booth = { "Concrete", "M1_Plaster", { 214, 212, 200 } }, lino = { "Concrete", "M4_Floor", { 196, 190, 172 } },
+	plaster = { "Concrete", "M1_Plaster" }, brick = { "Brick", "M1_BrickGrey" }, dark = { "Concrete", "M4_Wall", { 70, 74, 78 } }, band = { "Concrete", "M4_Band" }, steel = { "Metal", "HitMetal", { 104, 112, 112 } }, paint = { "Concrete", "", { 206, 210, 200 } },
 }
+local GREEN = { 58, 88, 80 } -- the old paint of the house on rails and doors
 local NO = { CanCollide = false, CanQuery = false }
 local function ghost(name, o) -- an invisible part that only says a place
 	o = o or {}
@@ -23,6 +24,28 @@ local function say(p, attr)
 		p:SetAttribute(k, v)
 	end
 	return p
+end
+local A, rad = CFrame.Angles, math.rad
+-- Models whose picture is not there yet keep a fitting plain surface: { material, picture, colour }. As soon as the picture is in the table, it wins
+local PLAIN = {
+	MN_Concrete = { "Concrete", "M4_Wall", { 236, 238, 234 } }, MN_Garage = { "Metal", "HitMetal", { 122, 128, 124 } }, T_Tech = { "Plastic", "HitPlastic", { 128, 126, 114 } }, T_Screens = { "SmoothPlastic", "", { 14, 18, 18 } },
+	ArmA = { "Metal", "", { 196, 194, 184 } }, ArmB = { "Metal", "", { 178, 44, 32 } }, Post = { "Metal", "HitMetal", { 176, 140, 52 } }, Pipe = { "Metal", "HitMetal", { 142, 42, 34 } },
+}
+local function plain(m, name)
+	for _, p in m:GetDescendants() do
+		local e = p:IsA("MeshPart") and K.about(name).meshes[p.Name]
+		if e and e.set and not K.has((string.gsub(e.set, "^T_", "T_")) .. "_C") then
+			local look = PLAIN[p.Name] or PLAIN[e.set]
+			if look then
+				p:ClearAllChildren()
+				p.TextureID, p.Material, p.MaterialVariant, p.Color = "", Enum.Material[look[1]], look[2], Color3.fromRGB(look[3][1], look[3][2], look[3][3])
+			end
+		end
+	end
+	return m
+end
+local function prop(name, cf, o) -- a finished model of any set
+	return plain(M:prop(name, cf, o), name)
 end
 local function thing(name, attr, folder)
 	return say(K.new("Model", F[folder or "Moving"], { Name = name }), attr)
@@ -39,14 +62,19 @@ for _, b in L.boxes do
 		local a = b.at
 		p = M:box(a[1], a[2], a[3], a[4], a[5], a[6], LOOK[b.look], b.folder, b.name, b.solid == false and NO or nil)
 	end
-	if b.kit then
-		p:SetAttribute("Kit", b.kit) -- the finished model that stands here later
-	end
-	if b.number then -- on the two faces one walks towards
-		for _, face in { "Front", "Back" } do
-			local g = K.new("SurfaceGui", p, { Name = "Number" .. face, Face = Enum.NormalId[face], CanvasSize = Vector2.new(110, 500), LightInfluence = 1 })
-			K.new("TextLabel", g, { Size = UDim2.fromScale(1, 0.24), Position = UDim2.fromScale(0, 0.33), BackgroundTransparency = 1, Text = tostring(b.number), TextScaled = true, Font = Enum.Font.Oswald, TextColor3 = Color3.fromRGB(70, 110, 92) })
+	if b.see then -- feet and bullets stop here, the finished model shows
+		p.Transparency = 1
+		local a = b.at
+		local mid = CF((a[1] + a[2]) / 2, 0, (a[5] + a[6]) / 2)
+		if b.kit == "GarageWall" then
+			prop("GarageWall", mid * CF(0, -0.4, 0), { yaw = if a[2] - a[1] < 2 then 90 else 0, solid = false })
+		else
+			error("no finished look for " .. b.name)
 		end
+	end
+	if b.number then -- its number stands on a field of green paint (paint: M4_Marks)
+		local at = p.Position
+		M:part(V(2.36, 2.4, 2.36), V(at.X, 6.35, at.Z), { 255, 255, 255 }, "Concrete", "Props", { Name = "Field", MaterialVariant = "M4_Band", CanCollide = false, CanQuery = false })
 	end
 	if b.folder == "Buildings" and p.CanCollide and p.Size.Magnitude > 9 then
 		p.CastShadow = true
@@ -73,89 +101,147 @@ for _, s in L.stairs do
 	end
 end
 for _, b in L.bars do
-	M:bar(V(b[1], b[2], b[3]), V(b[4], b[5], b[6]), 0.18, { 96, 104, 102 }, "Metal")
+	M:bar(V(b[1], b[2], b[3]), V(b[4], b[5], b[6]), 0.2, GREEN, "Metal")
 end
 for _, w in L.walls do -- only the player stops here: men come through, so their path finding must look through it
 	local p = M:wall(w[1], w[2], w[3], w[4], w[5], w[6])
 	K.new("PathfindingModifier", p, { PassThrough = true })
 end
-for _, b in L.barriers do
-	M:put("RoadBarrier", CF(b[1], 0, b[2]), { yaw = b[3], scale = 0.86, folder = "Props" })
+for _, c in L.covers do -- what stands on the deck to hide behind, each once
+	if c[1] == "RoadBarrier" then
+		M:put(c[1], CF(c[2], 0, c[3]), { yaw = c[4], scale = c[5], folder = "Props" })
+	else
+		prop(c[1], CF(c[2], 0, c[3]), { yaw = c[4], scale = c[5] })
+	end
+end
+prop("GarLift", CF(L.lift[1], 0, L.lift[2]))
+prop("GarLiftUnit", CF(L.lift[1] + 6.9, 0, L.lift[2] - 4.4), { yaw = -90 })
+for _, s in L.small do
+	local at = CF(s[2], s[3], s[4])
+	if s[1] == "Drum" or s[1] == "TrashBag" or s[1] == "TrashCan" then
+		M:put(s[1], at, { yaw = s[5], folder = "Props" })
+	else
+		prop(s[1], at, { yaw = s[5], scale = s[6] })
+	end
+end
+
+-- ===== paint, dirt, ceiling: few big meshes
+do
+	local marks = K.model("M4_Marks")
+	marks.Name = "Marks" -- (the folder of the places is another one)
+	for _, p in marks:GetChildren() do
+		K.off(p)
+		K.skin(p, if string.sub(p.Name, -1) == "P" then "M4_Paint" else "M4_Dirt", { alpha = true })
+		p.Material, p.Transparency = Enum.Material.Concrete, 0.02
+		p.RenderFidelity = Enum.RenderFidelity.Precise
+	end
+	marks.Name = "Paint"
+	marks.Parent = F.Ground
+	local STEEL = { Tray = { 128, 136, 136 }, TrayB = { 128, 136, 136 }, Red = { 132, 40, 32 }, RedB = { 132, 40, 32 }, Duct = { 142, 150, 150 }, Black = { 58, 62, 64 }, Wire = { 40, 42, 44 }, Guard = { 150, 122, 58 } }
+	local ceil = K.model("M4_Ceil")
+	for _, p in ceil:GetChildren() do
+		K.off(p)
+		p.Material = if p.Name == "Wire" then Enum.Material.Plastic else Enum.Material.Metal
+		p.MaterialVariant = if p.Name == "Wire" then "HitPlastic" else "HitMetal"
+		p.Color = Color3.fromRGB(table.unpack(STEEL[p.Name]))
+	end
+	ceil.Name = "Ceiling"
+	ceil.Parent = F.Props
 end
 
 -- ===== things that move: barrier, stair door, service door
 local b = L.barrier -- the arm goes to +x. Its long end falls when the van comes: flag barrier
-M:part(V(1.15, 3.5, 0.95), V(b.x, L.numbers.street + 1.75, b.z), { 150, 154, 146 }, "Metal", "Props", { Name = "BarrierPost" })
-local y = L.numbers.street + 2.95
-M:part(V(3, 0.36, 0.16), V(b.x + 1.7, y, b.z + 0.7), { 190, 190, 182 }, "Metal", "Moving", { Name = "ArmA" })
-local arm = thing("ArmB", { Kind = "drop", Flag = "barrier", Fall = 2.8, Sound = "gate_creak" })
-for i = 0, 5 do -- the finished arm is 2 studs too long for this lane: it gets scaled
-	M:part(V(1, 0.36, 0.16), V(b.x + 3.7 + i, y, b.z + 0.7), if i % 2 == 0 then { 178, 44, 32 } else { 190, 190, 182 }, "Metal", arm, { Name = "Arm" })
-end
-arm.WorldPivot = CF(b.x + 6.2, y, b.z + 0.7)
-local d = thing("ExitDoor", { Kind = "door", Flag = "stair_door", Open = CFrame.Angles(0, math.rad(-104), 0), Seconds = 0.7, Sound = "door_open", SoundShut = "door_shut" })
-M:part(V(5, 7.5, 0.3), V(39, L.numbers.street + 3.75, 84.3), { 92, 108, 100 }, "Metal", d, { Name = "Leaf" })
-d.WorldPivot = CF(36.5, L.numbers.street, 84.3)
-d = thing("ServiceDoor", { Kind = "door", Flag = "service_door", Open = CFrame.Angles(0, math.rad(-104), 0), Seconds = 0.6, Sound = "door_open", SoundShut = "door_shut" })
-M:part(V(5, 7.6, 0.3), V(51, 3.8, 18.5), { 92, 108, 100 }, "Metal", d, { Name = "Leaf" })
-d.WorldPivot = CF(48.5, 0, 18.5)
-d = thing("SmallGate", { Kind = "door", Flag = "small_gate", Open = CFrame.Angles(0, math.rad(96), 0), Seconds = 0.9, Sound = "gate_creak" }) -- beside the arm, opens only with key 2
-for i = 0, 8 do
-	M:part(V(0.12, 5, 0.12), V(b.x - 0.75 - i * 0.39, L.numbers.street + 2.8, b.z), { 104, 112, 110 }, "Metal", d, { Name = "Rod", CanCollide = false })
-end
-for _, h in { 0.4, 5.2 } do
-	M:part(V(3.25, 0.16, 0.16), V(b.x - 2.3, L.numbers.street + h, b.z), { 104, 112, 110 }, "Metal", d, { Name = "Frame", CanCollide = false })
-end
-M:part(V(3.25, 5.2, 0.2), V(b.x - 2.3, L.numbers.street + 2.8, b.z), { 104, 112, 110 }, "Metal", d, { Name = "Body", Transparency = 1, CanQuery = false })
-d.WorldPivot = CF(b.x - 0.6, L.numbers.street, b.z)
--- roll grille at the foot of the ramp: up as long as the flag grille is not set. grille_torn = what the van leaves of it
-d = thing("Grille", { Kind = "shutter", Flag = "!grille", Open = L.numbers.beam + 1, Top = L.numbers.ceiling - 0.2, Seconds = 2.2, Sound = "shutter_up", SoundShut = "shutter_up" })
-for i = 0, 21 do
-	M:part(V(20, if i == 0 then 0.36 else 0.14, 0.14), V(-18, 0.2 + i * 0.5, -0.6), { 92, 100, 98 }, "Metal", d, { Name = "Bar", CanCollide = false })
-end
-for i = 0, 10 do
-	M:part(V(0.1, L.numbers.ceiling - 0.4, 0.1), V(-27 + i * 1.8, L.numbers.ceiling / 2, -0.6), { 92, 100, 98 }, "Metal", d, { Name = "Rod", CanCollide = false })
-end
-d.WorldPivot = CF(-18, 0, -0.6)
-say(M:part(V(20, 11, 0.4), V(-18, 5.5, -0.6), { 92, 100, 98 }, "Metal", "Moving", { Name = "GrilleStop", Transparency = 1, CanQuery = false }), { Flag = "grille", On = "solid" }) -- bullets and eyes go through
-d = thing("GrilleTorn", { Kind = "show", Flag = "grille_torn" })
-for i, q in { { -26.6, 0.2, 3.2, 40, 5 }, { -9.4, 0.2, 2.6, -34, -7 }, { -25.8, 5.4, 0.6, 24, 62 }, { -10.2, 5.8, 0.4, -20, -58 }, { -26.3, 8.4, 0.2, 12, 74 }, { -9.6, 8.2, 0.3, -10, -72 } } do
-	for k = 0, 3 do
-		M:part(V(3.6 + k * 0.5, 0.14, 0.14), CF(q[1], q[2], q[3]) * CFrame.Angles(0, math.rad(q[4] + k * 6), math.rad(q[5])) * CF(0, k * 0.42, 0), { 92, 100, 98 }, "Metal", d, { Name = "Bent", CanCollide = false, CanQuery = false })
+local y = L.numbers.street
+do
+	local m = prop("BarrierArm", CF(b.x, y, b.z), { scale = 0.9, solid = false })
+	local arm = thing("ArmB", { Kind = "drop", Flag = "barrier", Fall = 2.5, Sound = "gate_creak" })
+	local long = m:FindFirstChild("ArmB", true)
+	arm.WorldPivot = CF(long.Position)
+	long.Parent = arm
+	for i = -3, 3 do -- red and white, painted by hand
+		M:part(V(0.62, 0.4, 0.22), V(long.Position.X + i * 1.1, long.Position.Y, long.Position.Z), { 196, 194, 184 }, "Metal", arm, { Name = "Arm", CanCollide = false })
 	end
+	M:part(V(1.2, 3.3, 1), V(b.x, y + 1.65, b.z), { 150, 154, 146 }, "Metal", "Props", { Name = "BarrierPost", Transparency = 1 }):SetAttribute("Surface", true)
 end
-local gate = M:part(V(5.7, 9.4, 0.3), V(36.35, 4.7, 89.7), { 104, 112, 110 }, "DiamondPlate", "Moving", { Name = "StairGate" }) -- shut behind the hat: nobody runs after him
-say(gate, { Kind = "show", Flag = "stair_gate" })
+local function door(name, model, cf, flag, seconds, sound, shut)
+	local m = prop(model, cf, { flag = flag, folder = "Moving", name = name })
+	for _, g in m:GetDescendants() do
+		if g:GetAttribute("Flag") == flag then
+			say(g, { Seconds = seconds, Sound = sound, SoundShut = shut })
+		end
+	end
+	return m
+end
+door("ExitDoor", "StairDoor", CF(36.75, y, 84.3) * A(0, 0, 0), "stair_door", 0.7, "door_open", "door_shut")
+door("ServiceDoor", "StairDoor", CF(48.75, 0, 18.5), "service_door", 0.6, "door_open", "door_shut")
+door("SmallGate", "SmallGate", CF(b.x - 0.55, y, b.z), "small_gate", 0.9, "gate_creak") -- beside the arm, opens only with key 2
+-- roll grille at the foot of the ramp: up as long as the flag grille is not set. grille_torn = what the van leaves of it
+do
+	local m = prop("RollGrille", CF(-18, 0, -0.6), { solid = false })
+	local d = thing("Grille", { Kind = "shutter", Flag = "!grille", Open = 10.3, Top = 99, Seconds = 2.2, Sound = "shutter_up", SoundShut = "shutter_up" })
+	d.WorldPivot = CF(-18, 0, -0.6)
+	m:FindFirstChild("Bars", true).Parent = d
+	for _, p in d:GetChildren() do
+		for k in p:GetAttributes() do
+			p:SetAttribute(k, nil)
+		end
+	end
+	say(M:part(V(20, 11, 0.4), V(-18, 5.5, -0.6), { 92, 100, 98 }, "Metal", "Moving", { Name = "GrilleStop", Transparency = 1, CanQuery = false }), { Flag = "grille", On = "solid" }) -- bullets and eyes go through
+	say(prop("GrilleTorn", CF(-18, 0, -0.6), { solid = false, folder = "Moving" }), { Kind = "show", Flag = "grille_torn" })
+	say(prop("StairGate", CF(36.35, 0, 89.7), { folder = "Moving" }), { Kind = "show", Flag = "stair_gate" }) -- shut behind the hat: nobody runs after him
+end
 
 -- ===== the cars
 local cars = {}
 for _, c in L.cars do
-	local m = M:put(c.model, CF(c.x, 0, c.z), { yaw = c.yaw, name = c.id, folder = "Props" })
+	local own = string.find(c.model, "^[HDS]e?[rlt][CiaV]") or c.model == "HerCar" or string.find(c.model, "Parked$")
+	local m = if own then prop(c.model, CF(c.x, 0, c.z), { yaw = c.yaw, name = c.id, flag = if c.her then { DoorFR = "car_open" } else nil }) else M:put(c.model, CF(c.x, 0, c.z), { yaw = c.yaw, name = c.id, folder = "Props" })
 	cars[c.id] = m
+	local kind = if own then nil else m:GetAttribute("Kind")
+	m:SetAttribute("Kind", kind)
 	if c.bay then
 		say(m, { Key = c.bay, Uses = 2, Wait = 12, Flash = "flash" .. c.bay })
+		local blink = m:FindFirstChild("Blink")
+		if blink then -- all four orange lamps, there while the lights flash
+			local on = blink:Clone()
+			on:ClearAllChildren()
+			on.Name, on.TextureID, on.Material, on.Color, on.Size = "BlinkOn", "", Enum.Material.Neon, Color3.fromRGB(255, 150, 44), blink.Size * 1.004
+			on.Parent = m
+			say(on, { Kind = "show", Flag = "flash" .. c.bay })
+		end
 	elseif c.id ~= "HatCar" then
 		say(m, { Kind = "alarm", Id = c.id }) -- a bullet wakes it
 	end
 end
-local her = cars.HerCar
-for _, p in her:GetChildren() do -- grey step: its own colour, its picture comes with the look
-	if p:IsA("MeshPart") and (p.Name == "Body" or string.find(p.Name, "^Door")) then
-		p:ClearAllChildren()
-		p.TextureID, p.Material, p.Color = "", Enum.Material.Metal, Color3.fromRGB(104, 110, 112)
+local PAINT = { CarW2 = { 150, 176, 160 }, CarE1 = { 214, 196, 150 }, CarW3 = { 132, 158, 190 }, Car8 = { 206, 210, 214 } } -- one paint each
+for id, c in PAINT do
+	for _, p in cars[id]:GetChildren() do
+		local a = p:IsA("MeshPart") and p.Name == "Body" and p:FindFirstChildOfClass("SurfaceAppearance")
+		if a then
+			a.Color = Color3.fromRGB(c[1], c[2], c[3])
+		end
 	end
 end
-local herDoor = thing("HerDoor", { Kind = "door", Flag = "car_open", Open = CFrame.Angles(0, math.rad(68), 0), Seconds = 0.8, Sound = "car_doors" }) -- the door to the cap: shut until car_open
-herDoor.WorldPivot = her:GetPivot() * CF(2.75, 0, -2.57)
-for _, n in { "DoorFR", "WinFR" } do
-	her[n].Parent = herDoor
+local her = cars.HerCar
+do -- the door to the cap: shut until car_open
+	local d = her:FindFirstChild("DoorFR")
+	d.Name = "HerDoor"
+	say(d, { Seconds = 0.8, Sound = "car_doors" })
+	d.Parent = F.Moving
 end
 cars.HatCar.WinRR.CFrame *= CF(0, -0.32, 0) -- open a finger
 local inside = her:GetPivot()
 local cap = thing("Cap", { Kind = "item", Id = "cap" }, "Props")
-M:part(V(0.95, 0.42, 0.95), inside * CF(1.15, 2.05, 0.1), { 158, 34, 30 }, "Fabric", cap, { Name = "Crown", CanCollide = false })
-M:part(V(0.85, 0.07, 0.6), inside * CF(1.15, 1.9, -0.6), { 140, 30, 28 }, "Fabric", cap, { Name = "Peak", CanCollide = false })
-M:part(V(0.7, 0.02, 1), inside * CF(0.9, 2.98, -3.1) * CFrame.Angles(math.rad(-20), 0, 0), { 222, 220, 206 }, "SmoothPlastic", "Props", { Name = "Ticket", CanCollide = false })
+do
+	local m = prop("MarcoCap", inside * CF(1.08, 2.02, 0.15) * A(0, rad(205), 0))
+	for _, p in m:GetDescendants() do
+		if p:IsA("BasePart") then
+			p.Parent = cap
+		end
+	end
+	m:Destroy()
+	prop("ParkingTicket", inside * CF(0.95, 2.9, -2.68) * A(rad(-35), rad(180), 0)).Name = "Ticket"
+end
 local seat = M:part(V(1, 0.2, 1), cars.HatCar:GetPivot() * CF(1.2, 1, 1.7), { 40, 40, 42 }, "Fabric", cars.HatCar, ghost("SeatRR"))
 seat = M:part(V(1, 0.2, 1), cars.HatCar:GetPivot() * CF(-1.2, 1, -0.7), { 40, 40, 42 }, "Fabric", cars.HatCar, ghost("SeatFL")) -- the bodyguard
 for _, w in L.beams do -- the light of the keys: ends of both lenses, and the box of floor it reaches
@@ -172,40 +258,122 @@ for _, w in L.beams do -- the light of the keys: ends of both lenses, and the bo
 end
 
 -- ===== the key board
+prop("KeyBoard12", CF(L.board[1], L.board[2], -76.5), { yaw = 180 })
 for _, k in L.keys do
-	local m = thing("Key" .. k.n, { Kind = "item", Id = "key" .. k.n }, "Props")
-	local x, h, z = k.hook[1], k.hook[2], -76.72
-	M:part(V(0.12, 0.42, 0.05), V(x, h - 0.2, z), { 176, 178, 172 }, "Metal", m, { Name = "Key", CanCollide = false })
-	local tag = M:part(V(0.4, 0.5, 0.04), V(x, h - 0.62, z), if k.n == 2 then { 176, 214, 190 } else { 214, 210, 196 }, "SmoothPlastic", m, { Name = "Tag", CanCollide = false })
-	local g = K.new("SurfaceGui", tag, { Face = Enum.NormalId.Front, CanvasSize = Vector2.new(80, 100), LightInfluence = 1 })
-	K.new("TextLabel", g, { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = tostring(k.n), TextScaled = true, Font = Enum.Font.Oswald, TextColor3 = Color3.fromRGB(26, 28, 28) })
-end
-for _, c in L.cars do -- the same number lies on the floor in front of the nose
-	if c.bay then
-		local p = M:part(V(2.4, 0.04, 2.8), CF(c.x, 0.02, c.z) * CFrame.Angles(0, math.rad(c.yaw), 0) * CF(0, 0, -9.8) * CFrame.Angles(0, math.pi, 0), { 176, 182, 180 }, "Concrete", "Props", { Name = "BayNumber", CanCollide = false, CanQuery = false, Transparency = 1 })
-		local g = K.new("SurfaceGui", p, { Face = Enum.NormalId.Top, CanvasSize = Vector2.new(120, 140), LightInfluence = 1 })
-		K.new("TextLabel", g, { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = tostring(c.bay), TextScaled = true, Font = Enum.Font.Oswald, TextColor3 = Color3.fromRGB(206, 210, 200) })
-	end
+	local m = prop("GarageKey" .. k.n, CF(k.hook[1], k.hook[2], -76.74), { yaw = 180, name = "Key" .. k.n, near = true })
+	say(m, { Kind = "item", Id = "key" .. k.n })
 end
 
 -- ===== the fan: the pulse of the place. fan_off stops it
-local fan = thing("Fan", { Spin = 300, Flag = "!fan_off" }) -- turns around z
-local hub = CF(-36, 7, 109.2)
-for i = 0, 2 do
-	M:part(V(6.2, 1.1, 0.12), hub * CFrame.Angles(0, 0, math.rad(60 * i)) * CFrame.Angles(math.rad(24), 0, 0), { 128, 136, 132 }, "Metal", fan, { Name = "Blade", CanCollide = false })
+do
+	local m = prop("GarageFan", CF(-36, 6.6, 110) * A(0, rad(180), 0), { scale = 1.15 })
+	local fan = thing("Fan", { Kind = "spin", Spin = 300, Flag = "!fan_off" }) -- Props turns around the x of the pivot
+	local blades = m:FindFirstChild("Blades", true)
+	fan.WorldPivot = CF(-36, 6.6, blades.Position.Z) * A(0, rad(90), 0)
+	for k in blades:GetAttributes() do
+		blades:SetAttribute(k, nil)
+	end
+	blades.Parent = fan
 end
-fan.WorldPivot = hub
-for i = -3, 3 do -- the cage in front of it
-	M:part(V(0.14, 6.8, 0.14), hub * CF(i, 0, -0.75), { 96, 104, 102 }, "Metal", "Props", { Name = "Cage", CanCollide = false })
-end
-local plate = M:part(V(2.1, 1.1, 0.06), V(-12.95, 21.9, -76.55), { 214, 210, 196 }, "SmoothPlastic", "Props", { Name = "BoardSign", CanCollide = false })
-K.new("TextLabel", K.new("SurfaceGui", plate, { Face = Enum.NormalId.Front, CanvasSize = Vector2.new(420, 220), LightInfluence = 1 }), { Size = UDim2.fromScale(0.92, 0.9), Position = UDim2.fromScale(0.04, 0.05), BackgroundTransparency = 1, Text = "LEAVE THE KEY.\nWE MOVE THE CARS.", TextScaled = true, Font = Enum.Font.Oswald, TextColor3 = Color3.fromRGB(26, 28, 28) })
 for _, q in L.dead do -- tubes that never burn
 	local t = M:put("TubeLampCeil", CF(q[1], L.numbers.lampY, q[2]), { folder = "Props" })
 	t:SetAttribute("Kind", nil)
 	t.Glass.Material, t.Glass.Color = Enum.Material.Glass, Color3.fromRGB(70, 78, 74)
 end
-M:box(44.4, 45, 18, 21, 75.6, 78.2, LOOK.steel, "Props", "FuseBox")
+prop("FuseCabinet", CF(45, 19.5, 77), { yaw = -90, name = "FuseBox", flag = { Row1 = "dark_row1", Row2 = "dark_row2", Row3 = "dark_row3", Row4 = "dark_row4" }, pose = { Door = 1 } })
+
+-- ===== the booth: somebody lives here half of his nights
+do
+	local y = L.numbers.street + 0.06
+	for _, w in { { "BoothWindow6", -9, 20.6, -87.75, 180 }, { "BoothWindow7", -13.75, 20.6, -82.5, -90 }, { "BoothWindow6", -7.3, 20.6, -76.25, 0 } } do
+		prop(w[1], CF(w[2], w[3], w[4]), { yaw = w[5] })
+	end
+	prop("BoothCounter", CF(-12.38, y, -83), { yaw = -90, solid = true })
+	prop("BoothStool", CF(-10.2, y, -83.4), { yaw = 70 })
+	prop("BoothHeater", CF(-7.4, y, -77.3), { yaw = 180 })
+	prop("BoothClock", CF(-3, 21.4, -76.5), { yaw = 180 })
+	prop("BoothNote", CF(-6.7, 20.9, -87.45), { yaw = 0 })
+	prop("BoothNote", CF(-13.46, 21.6, -79.6), { yaw = 90, scale = 1 })
+	prop("ArmchairOld", CF(-2.5, y, -78.9), { yaw = 205 }) -- the one with the hole, for the night
+	prop("Locker", CF(-0.95, y, -82.6), { yaw = -90, scale = 0.95 }).Name = "BoothCabinet"
+	prop("DoorMat", CF(-2.6, y, -84), { yaw = 90 })
+	M:put("RadioGrey", CF(-12.9, 18.27, -84.9), { yaw = 80, folder = "Props" })
+	local desk = y + 3.205
+	for _, s in { { "It_Mug", -11.9, -83.6, 30 }, { "It_Clipboard", -12.2, -82.2, 100 }, { "It_Torch", -12.9, -81.2, 200 }, { "It_Keys", -11.8, -84.7, 10 } } do
+		prop(s[1], CF(s[2], desk, s[3]), { yaw = s[4] })
+	end
+		prop("CartonB", CF(-5.2, y, -79.6), { yaw = 20 })
+	prop("It_Flask", CF(-5.5, y + 0.97, -79.6), {})
+	prop("It_Notebook", CF(-4.7, y + 0.97, -79.4), { yaw = 40 })
+	prop("LevelSign", CF(-2.6, 23.24, -88.02), { yaw = 180, scale = 0.95 })
+	prop("LevelSign", CF(-28, 21.4, -83.2), { yaw = 90 })
+end
+
+-- ===== entrance and ramp
+do
+	local y = L.numbers.street
+	prop("HeightBar", CF(-21.4, 23.2, -94.6), {})
+	M:bar(V(-26.2, 25.2, -94.6), V(-26.2, 26, -94.6), 0.08, { 90, 96, 96 }, "Metal")
+	M:bar(V(-16.6, 25.2, -94.6), V(-16.6, 26, -94.6), 0.08, { 90, 96, 96 }, "Metal")
+	prop("TicketMachine", CF(-15.2, y, -90.2), { yaw = -90 })
+	M:part(V(2.6, 0.3, 4.4), V(-15.2, y + 0.15, -90.6), { 255, 255, 255 }, "Concrete", "Ground", { MaterialVariant = "M4_Wall", Name = "Island" })
+	prop("RampMirror", CF(-28, 9.2, -6), { yaw = 90 })
+	prop("RampMirror", CF(-28, 23.4, -70.5), { yaw = 130 })
+	prop("PipeDrop", CF(-8.02, 0, -1.2), { yaw = -90 })
+	prop("PipeDrop", CF(-0.05, 15, -73), { yaw = -90 })
+	for _, z in { -68, -58, -48, -38, -28, -18 } do -- a hand rail for those who walk
+		local h = 15 * (-10 - z) / 60
+		M:bar(V(-8.35, h + 3.1, z), V(-8.35, h + 0.6, z + 10), 0.16, GREEN, "Metal")
+	end
+	-- sign over the way in. It hung here before the men came, one letter has died
+	local at = CF(-14, 28.6, -96.5)
+	M:part(V(19, 3.6, 0.6), at, { 36, 44, 44 }, "Metal", "Props", { Name = "SignBox" })
+	for _, q in { { 0, 1.72, 18.8, 0.1 }, { 0, -1.72, 18.8, 0.1 } } do
+		M:part(V(q[3], q[4], 0.7), at * CF(q[1], q[2], 0), { 116, 120, 112 }, "Metal", "Props", { Name = "SignEdge", CanCollide = false })
+	end
+	local word = "GARAGE"
+	for i = 1, #word do
+		local p = M:part(V(2.2, 2.7, 0.05), at * CF((3.5 - i) * -2.75 * -1, 0, -0.32), { 200, 214, 206 }, "SmoothPlastic", "Props", { Name = "Letter", CanCollide = false, CanQuery = false, Transparency = 1 })
+		local dead = i == 4
+		local g = K.new("SurfaceGui", p, { Face = Enum.NormalId.Front, CanvasSize = Vector2.new(220, 270), LightInfluence = if dead then 1 else 0, Brightness = if dead then 1 else 1.6 })
+		K.new("TextLabel", g, { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = string.sub(word, i, i), TextScaled = true, Font = Enum.Font.Oswald, TextColor3 = if dead then Color3.fromRGB(92, 98, 94) else Color3.fromRGB(206, 246, 224) })
+	end
+end
+
+-- ===== the street: finished house fronts
+do
+	local function front(name, x, z, dx, dz, dy)
+		local m = M:put(name, CF(), { folder = "Houses" })
+		m:PivotTo(CF(dx, dy or 15, dz))
+		return m
+	end
+	front("House_Far_a", 0, 0, 18, -80)
+	front("House_Far_b", 0, 0, 18, -80)
+	front("House_L2_street", 0, 0, -105.2, -96)
+	front("House_R2_street", 0, 0, 8.8, -96)
+	front("House_L1_street", 0, 0, -6.4, -96)
+	M:put("StreetLamp", CF(20, 14.4, -106.6), { yaw = 180, folder = "Props" })
+	prop("Sq_Bollard", CF(-29.4, 15, -97.4), {})
+	prop("Sq_Bollard", CF(-12.6, 15, -97.4), {})
+	M:put("TrashBag", CF(3.4, 15, -97.6), { yaw = 20, folder = "Props" })
+	M:put("TrashBag", CF(4.9, 15, -97.2), { yaw = 100, folder = "Props" })
+	M:put("Manhole", CF(-8, 14.4, -114), { folder = "Props" })
+end
+
+-- ===== the passage of the service people: the machine that feeds the fan, shelves
+do
+	M:put("Shelf", CF(55.1, 0, 28.5), { folder = "Props" })
+	prop("Cartons", CF(48.4, 0, 27.6), { yaw = 90 })
+	prop("NoticeBoard", CF(46, 5.2, 24), { yaw = 90 })
+	for i = 0, 6 do
+		M:part(V(0.12, 5.6, 1.2), V(51.14, 4, 49.2 + i * 1.9), if i % 3 == 2 then GREEN else { 70, 78, 78 }, "DiamondPlate", "Props", { Name = "Louvre", CanCollide = false, CanQuery = false })
+	end
+	M:bar(V(53.6, 8.4, 50), V(53.6, 11.2, 50), 1.6, { 128, 134, 134 }, "Metal")
+	M:bar(V(53.6, 8.4, 59), V(53.6, 11.2, 59), 1.6, { 128, 134, 134 }, "Metal")
+	for _, x in { 47, 47.6 } do
+		M:bar(V(x, 10.6, 3), V(x, 10.6, 77), 0.36, if x == 47 then { 132, 40, 32 } else { 90, 96, 98 }, "Metal")
+	end
+end
 for _, n in L.noises do
 	say(say(M:part(V(0.4, 0.4, 0.4), V(n[2], n[3], n[4]), { 0, 0, 0 }, "SmoothPlastic", "Fx", ghost("Sound")), n[5]), { Noise = n[1] })
 end
@@ -236,7 +404,8 @@ for _, l in L.lamps do
 		say(h, { Kind = "show", Flag = l.flag })
 		for _, n in if l.car then { "HeadL", "HeadR" } else {} do
 			local a = cars[l.car][n].Beam
-			M:part(V(1.3, 0.36, 0.06), a.WorldCFrame, { 244, 248, 255 }, "Neon", h, { Name = "Glass", CanCollide = false })
+			local lens = cars[l.car][n].Size
+			M:part(V(math.min(lens.X, lens.Z) < 0.4 and math.max(lens.X, lens.Z) * 0.92 or 1.3, math.min(lens.Y * 0.9, 0.6), 0.06), a.WorldCFrame, { 244, 248, 255 }, "Neon", h, { Name = "Glass", CanCollide = false })
 		end
 	elseif l.delay then -- a tube that can lose its net
 		say(h.Source, { Kind = "hide", Flag = "dark_" .. l.zone, Delay = l.delay })
@@ -248,39 +417,22 @@ for _, l in L.lamps do
 end
 
 -- ===== the van, twice: one drives backwards in (its pivot is turned round, Drive knows only forwards), the other one drives out
-local D
-for _, u in K.data("models.json").models do
-	if u.name == "RosaVan" then
-		D = u
-	end
-end
 local function van(name, at, back)
-	local m = thing(name, { Kind = "car" })
-	for _, c in D.colliders do
-		if not c.part or c.part == "SideDoor" then
-			M:part(V(c.size[1], c.size[2], c.size[3]), at * CF(c.at[1], c.at[2], c.at[3]), { 206, 208, 204 }, "Metal", m, { Name = "Body" })
-		end
+	local m = prop("RosaVan", at, { folder = "Moving", name = name })
+	for k in m:GetAttributes() do
+		m:SetAttribute(k, nil)
 	end
-	for n, e in D.meshes do
-		if string.find(n, "^Door") or string.find(n, "^Wheel") or string.find(n, "^Head") or string.find(n, "^Tail") or string.find(n, "^Glass[FR]") then
-			local p = M:part(V(e.size[1], e.size[2], e.size[3]), at * CF(e.offset[1], e.offset[2], e.offset[3]), if string.find(n, "^Door") then { 196, 198, 194 } elseif string.find(n, "^Tail") then { 120, 24, 20 } elseif string.find(n, "^Head") then { 236, 236, 224 } else { 26, 28, 30 },
-				if string.find(n, "^Glass") then "Glass" else "Metal", m, { Name = n, CanCollide = false })
-			if string.find(n, "^GlassR") then
-				p:SetAttribute("Door", "RL")
-			elseif string.find(n, "^GlassF[LR]") then
-				p:SetAttribute("Door", string.sub(n, 6, 7))
-			end
-		end
-	end
-	for _, h in D.hinges do
-		local p = not h.slide and not h.spin and string.find(h.mesh, "^Door") and m:FindFirstChild(h.mesh)
-		if p then
-			p.PivotOffset = p.CFrame:ToObjectSpace(at * CF(h.at[1], h.at[2], h.at[3]))
+	m:SetAttribute("Kind", "car")
+	local floor
+	for _, p in m:GetChildren() do
+		if p.Name == "Solid" then
+			p.Name = "Body"
+			floor = floor or p
 		end
 	end
 	M:part(V(1.4, 0.2, 1.4), at * CF(-1.6, 3.1, -4.6), { 40, 42, 44 }, "Fabric", m, ghost("SeatRosa"))
 	M:part(V(1, 0.1, 1), at * CF(0, 2.3, 5.4) * CFrame.Angles(0, math.pi, 0), { 40, 42, 44 }, "Fabric", m, ghost("StandBack")) -- looks out of the open end
-	local floor = m:FindFirstChild("Body") -- the pivot hangs on the floor of the van: Drive moves only the parts, and a seat is asked for from the pivot
+	-- the pivot hangs on one hard part of the van: Drive moves only the parts, and a seat is asked for from the pivot
 	floor.PivotOffset = floor.CFrame:ToObjectSpace(if back then at * CFrame.Angles(0, math.pi, 0) else at)
 	m.PrimaryPart = floor
 end

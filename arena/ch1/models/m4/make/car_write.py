@@ -35,7 +35,7 @@ def go(name, o):
     B = name == 'StationWagonB'; key = 'StationWagon' if B else name; C = car.CARS[key]; O = bpy.data.objects; S = {'set': name}; her = name == 'HerCar'; L2 = C['L'] / 2; W = C['W']; ax = C['ax']; d0, d1, d2 = C['doorz']; belt, ry = C['belt'], C['roofy']; ms = {}
     GL = {'color': [52, 64, 62], 'material': 'Glass', 'transparency': .68, 'roughness': .05} if her else {'color': [18, 23, 26], 'material': 'Glass', 'transparency': .42, 'roughness': .05}
     both_ = lambda q, n: join([q, mirrored(q)], n)
-    slim(O['Inside'], 480 if her else 330); slim(O['Wheel'], 500 if her else 410); slim(O['Extra'], 260); H = {}
+    slim(O['Inside'], 480 if her else 330); slim(O['Wheel'], 500 if her else 360); slim(O['Extra'], 190); H = {}
     for n in ('Body', 'Bonnet', 'Inside', 'Grille', 'Blink'): H[n] = both_(O[n], n)
     H['Body'] = join([H['Body'], O['Extra']], 'Body'); H['Inside'] = join([H['Inside'], O['Steer']], 'Inside')
     for n in ('DoorF', 'DoorR', 'Head', 'Tail', 'WinF', 'WinR'):
@@ -51,7 +51,7 @@ def go(name, o):
     if her: items += [('round', (-1.55, 3.0, -2.3), (.01, .01), '-z', 1, 1)][:0] + [('streakB', (2.6, 1.35, -5.0), (.5, .7), '+x', 2, 3), ('chips', (-1.2, 1.9, -5.9), (1.1, .8), '-z', 3, 2), ('rub', (2.6, 1.95, 4.9), (1.8, .8), '+x', 6, 4)]
     elif name == 'StationWagon': items += [('keyed', (-2.8, 2.12, 1.3), (7.0, .46), '-x', 14, 2, 1), ('rub', (2.8, 1.75, -6.2), (1.9, .9), '+x', 6, 4), ('moon', (.7, 2.6, -5.0), (3.2, 1.9), '+y', 6, 5, 8), ('leaf', (0, 2.8, -3.35), (3.4, .9), '+y', 6, 3, 180), ('permit', (-1.4, 2.6, -7.5), (.01, .01), '-z', 1, 1)][:4]
     elif B: items += [('leaf', (.9, 2.6, -4.6), (2.2, 1.6), '+y', 5, 4, 60), ('moon', (0, 4.5, 3.0), (3.8, 4.6), '+y', 5, 6, 90), ('chips', (1.0, 2.0, -7.6), (1.3, .7), '-z', 3, 2), ('streakA', (-2.8, 1.35, 6.0), (.5, .7), '-x', 2, 3)]
-    else: items += [('ice', (2.66, 4.42, 3.75), (3.6, 1.71), '+x', 5, 5), ('ice', (-2.66, 4.42, 3.75), (3.6, 1.71), '-x', 5, 5), ('streakA', (1.2, 1.65, 6.7), (1.0, .8), '+z', 3, 3), ('streakB', (-1.5, 1.65, 6.7), (1.2, .8), '+z', 3, 3), ('streakB', (2.66, 3.0, 5.9), (.8, .9), '+x', 2, 4), ('streakA', (-2.66, 5.05, 1.6), (.7, .8), '-x', 2, 4), ('streakA', (2.6, 5.05, 5.9), (.7, .8), '+x', 2, 4), ('rub', (-2.7, 3.3, 5.0), (2.4, .8), '-x', 5, 3), ('chips', (-1.3, 1.95, -6.5), (1.2, .7), '-z', 3, 2)]
+    else: items += [('ice', (2.66, 4.42, 3.75), (3.9, 1.84), '+x', 5, 5), ('ice', (-2.66, 4.42, 3.75), (3.9, 1.84), '-x', 5, 5), ('streakA', (1.2, 1.65, 6.7), (1.0, .8), '+z', 3, 3), ('streakB', (-1.5, 1.65, 6.7), (1.2, .8), '+z', 3, 3), ('streakB', (2.66, 3.0, 5.9), (.8, .9), '+x', 2, 4), ('streakA', (-2.66, 5.05, 1.6), (.7, .8), '-x', 2, 4), ('streakA', (2.6, 5.05, 5.9), (.7, .8), '+x', 2, 4), ('rub', (-2.7, 3.3, 5.0), (2.4, .8), '-x', 5, 3), ('chips', (-1.3, 1.95, -6.5), (1.2, .7), '-z', 3, 2)]
     H['Marks'] = glued('Marks', shell, items)
     if her: H['GhostL'] = glued('GhostL', shell, [('ghost', (-2.65, 2.10, -.72), (2.45, .80), '-x', 6, 4)]); H['GhostR'] = glued('GhostR', shell, [('ghost', (2.65, 2.10, -.72), (2.45, .80), '+x', 6, 4)])
     s = Shape(); LIB['_n'] = {}; ds = C['g']['zf'][1]; s.box((0, ry - .20, ds + 1.55), (.42, .07, .30), '_n', .02, skip='Y'); H['DomeLamp'] = simple(s, 'DomeLamp', False)

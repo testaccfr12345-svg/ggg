@@ -4,6 +4,7 @@ from mk import *
 from car_write import simple
 PG, CR = (40, 80, 78), (192, 186, 162)
 surf('green', col=PG, rough=.40, photo='green_metal_rust', pmix=.35, psat=0, tile=3.3, hd=.004, wear=.55, wearcol=(126, 122, 108), scr=.5, scrcol=(112, 128, 120), rust=.18, drip=.4, grime=.7, foot=.9, footcol=(60, 54, 46), dust=.4, round=.03)
+surf('greenw', 'green', foot=0, drip=.2, grime=.5)      # the same paint on things that hang on a wall
 surf('cream', col=CR, rough=.46, photo='green_metal_rust', pmix=.3, psat=0, tile=3.3, hd=.003, wear=.35, wearcol=(120, 112, 98), scr=.3, scrcol=(140, 132, 114), rust=.10, drip=.4, grime=.7, dust=.3, round=.025)
 surf('floorb', col=(74, 72, 66), rough=.7, photo='concrete_layers_02', pmix=.7, psat=.2, tile=4, grime=.8, drip=0, dust=.3, wear=.3)
 surf('ply', col=(140, 116, 84), rough=.55, photo='plywood', pmix=.9, psat=.5, tile=4, hd=.004, grime=.6, drip=.1, wear=.4, wearcol=(168, 146, 112))
@@ -106,7 +107,7 @@ def _(s): s.prism([(-.022, -.10), (.022, -.10), (.016, .48), (0, .51), (-.016, .
 
 @unit(RO, 'Board', cull=True, wall=True)
 def _(s):   # key board 3.0 x 2.2, twelve hooks, a small roof against dust
-    s.box((0, 0, .05), (3.0, 2.2, .10), 'green', .015); [s.box((x, 0, .11), (.12, 2.2, .14), 'ply', .015) for x in (-1.46, 1.46)]; [s.box((0, y, .11), (3.04, .12, .14), 'ply', .015) for y in (-1.06, 1.06)]
+    s.box((0, 0, .05), (3.0, 2.2, .10), 'greenw', .015); [s.box((x, 0, .11), (.12, 2.2, .14), 'ply', .015) for x in (-1.46, 1.46)]; [s.box((0, y, .11), (3.04, .12, .14), 'ply', .015) for y in (-1.06, 1.06)]
     for i in range(12): x, y = -1.13 + i % 6 * .452, .66 - i // 6 * 1.018; s.tube([(x, y, .10), (x, y, .20), (x, y - .05, .235), (x, y - .02, .275), (x, y + .03, .28)], .018, 'brass', 5)
     s.decal('hooks', (0, .0, .10), (3.0, 2.19), '+z', depth=.03, worn=.12); s.touch((-.68, .4, .1), .5, .5)
     s.box((0, 1.66, .04), (2.2, 1.0, .05), 'white', .012); s.decal('leave', (0, 1.66, .065), (2.16, .97), '+z', depth=.02, worn=.05); [s.cyl((x, y, .07), .035, .02, 'steel', 'z', 6, caps='top') for x in (-1.0, 1.0) for y in (1.25, 2.07)]
@@ -145,7 +146,7 @@ def _(s):   # hole in the wall 5 x 5, wall at z 0, looks to +z
     n = 28; s.ring(rectn(n, 5.4, 5.4) if n % 8 == 0 else on_rect(circle(3.4, n, a0=math.pi / 4), 5.4, 5.4), circle(2.32, n, a0=math.pi / 4), .55, 'fanb'); s.lathe((0, 0, 0), [(2.32, .55), (2.24, .40), (2.24, -.40)], 'fanb', n, axis='z', flip=False); s.box((0, 0, .27), (5.4, 5.4, .54), 'fanb', .03, skip='zZ'); s.lathe((0, 0, -.42), [(2.3, 0), (0, 0)], 'hole', n, axis='z')
     for r in (.75, 1.25, 1.75): s.tube([(r * math.cos(t), r * math.sin(t), .60) for t in np.linspace(0, tau, 23)[:-1]], .022, 'steel', 3, closed=True)
     for a in (45, 135, 225, 315): R = RZ(a); s.tube([R @ Vector((.0, 0, .63)), R @ Vector((2.5, 0, .60))], .035, 'steel', 4)
-    s.cyl((0, 0, .62), .26, .06, 'steel', 'z', 10); [s.cyl((x, y, .57), .07, .05, 'steel', 'z', 6, caps='top') for x in (-2.45, 2.45) for y in (-2.45, 2.45)]; s.box((2.1, -2.95, .2), (.8, .5, .36), 'green', .03); s.tube([(2.1, -2.7, .2), (2.1, -2.4, .3)], .06, 'dark', 5)
+    s.cyl((0, 0, .62), .26, .06, 'steel', 'z', 10); [s.cyl((x, y, .57), .07, .05, 'steel', 'z', 6, caps='top') for x in (-2.45, 2.45) for y in (-2.45, 2.45)]; s.box((2.1, -2.95, .2), (.8, .5, .36), 'greenw', .03); s.tube([(2.1, -2.7, .2), (2.1, -2.4, .3)], .06, 'dark', 5)
 
 
 @unit(DE, 'FanBlades', cull=False)
@@ -171,7 +172,7 @@ def _(s):
 
 
 @unit(DE, 'LevelPlate', cull=True, wall=True)
-def _(s): s.prism(rrect(4.0, 1.5, .12, 3), 0, .06, 'green', bev=.015); s.decal('level2', (0, 0, .06), (3.98, 1.48), '+z', depth=.03, worn=.07); [s.cyl((x, y, .07), .05, .03, 'steel', 'z', 6, caps='top') for x in (-1.88, 1.88) for y in (-.62, .62)]
+def _(s): s.prism(rrect(4.0, 1.5, .12, 3), 0, .06, 'greenw', bev=.015); s.decal('level2', (0, 0, .06), (3.98, 1.48), '+z', depth=.03, worn=.07); [s.cyl((x, y, .07), .05, .03, 'steel', 'z', 6, caps='top') for x in (-1.88, 1.88) for y in (-.62, .62)]
 
 
 # ------------------------------------------------------------------------------------------------ Small
@@ -228,7 +229,7 @@ def _(s): s.cyl((0, 0, .04), .09, .08, 'nickel', 'z', 10); s.tube([(0, 0, .07), 
 
 @unit(SM, 'Spot', cull=False)
 def _(s):   # small lamp on a bent arm over the altar. Wall at z 0, light at (0, 0, 1.5) looks down
-    s.lathe((0, -.4, 0), [(.26, 0), (.26, .05), (.18, .10)], 'iron', 12, axis='z'); s.tube([(0, -.4, .08), (0, -.1, .55), (0, .36, 1.0), (0, .46, 1.35), (0, .32, 1.5)], .045, 'brass', 6); s.lathe((0, -.12, 1.5), [(.42, 0), (.40, .10), (.22, .30), (.12, .40), (.10, .50), (0, .52)], 'green', 16); s.lathe((0, -.12, 1.5), [(.41, .002), (.39, .10), (.21, .29)], 'white', 16, flip=True)
+    s.lathe((0, -.4, 0), [(.26, 0), (.26, .05), (.18, .10)], 'iron', 12, axis='z'); s.tube([(0, -.4, .08), (0, -.1, .55), (0, .36, 1.0), (0, .46, 1.35), (0, .32, 1.5)], .045, 'brass', 6); s.lathe((0, -.12, 1.5), [(.42, 0), (.40, .10), (.22, .30), (.12, .40), (.10, .50), (0, .52)], 'greenw', 16); s.lathe((0, -.12, 1.5), [(.41, .002), (.39, .10), (.21, .29)], 'white', 16, flip=True)
 
 
 @unit(SM, 'Coin', cull=False)
@@ -236,8 +237,9 @@ def _(s):   # .34 across
     s.lathe((0, 0, 0), [(0, 0), (.15, 0), (.17, .006), (.17, .034), (.155, .040), (.145, .034), (0, .034)], 'brass', 20); s.decal('coin', (0, .034, 0), (.27, .27), '+y', depth=.02); s.decal('coin', (0, 0, 0), (.27, .27), '-y', depth=.01)
 
 
-def cap_point(a, t):    # crown: a = round, t = 0 rim .. 1 top. Front = +z, a little fallen in on top, a dent on one side
-    r = 1 - t ** 3.4; x, z = .66 * r * math.cos(a), (.72 + .02) * r * math.sin(a) - .05; y = .68 * (1 - (1 - t) ** 2.1); y += .05 * t * math.sin(a) - .07 * max(0, t - .6) * (1 + math.cos(a * 2 + .7)); d = math.exp(-((x - .42) ** 2 + (z - .30) ** 2) / .05) * t * .10; return (x - d, y - d, z - d * .6)
+def cap_point(a, t):    # crown: a = round, t = 0 rim .. 1 top. Front = +z: steeper there, a little fallen in on top, a dent on one side
+    p = t * math.pi / 2; r = math.cos(p) ** .62; f = max(0, math.sin(a)); x, z = .66 * r * math.cos(a), .74 * r * math.sin(a) - .05 + .05 * f * math.sin(p * 2) * .5; y = .74 * math.sin(p) ** .92 - .05 * max(0, t - .62) * (1 + math.cos(a * 2 + .7)) + .04 * f * math.sin(p)
+    d = math.exp(-((x - .42) ** 2 + (z - .30) ** 2) / .05) * t * .10; return (x - d, y - d, z - d * .6)
 
 
 @unit(SM, 'Cap', cull=False, angle=75, dens=lambda c, n: 1)
@@ -247,9 +249,9 @@ def _(s):
     def pk(u, v, d=0):
         a = math.radians(24 + 132 * u); r0 = Vector((.66 * math.cos(a), 0, .74 * math.sin(a) - .05)); L = .74 * math.sin(math.pi * (.10 + .80 * u)) ** .55; x = r0.x * (1 + .04 * v); z = r0.z + L * v; return (x, .02 + .045 * v - .30 * x * x * (.35 + .65 * v) - .05 * v * v - d, z)
     s.grid(lambda u, v: pk(1 - u, 1 - v), 14, 4, 'capr'); s.grid(lambda u, v: pk(u, 1 - v, .035), 14, 4, 'capr'); s.grid(lambda u, v: pk(1 - u, 1, v * .035), 14, 1, 'capr', flip=True)
-    s.lathe((0, .665, -.05), [(.045, 0), (.04, .025), (0, .035)], 'capr', 8); s.box((0, .10, -.80), (.36, .12, .02), 'capr', .005); s.box((.0, .15, -.785), (.42, .02, .03), 'capin')
+    s.lathe((0, .715, -.05), [(.045, 0), (.04, .025), (0, .035)], 'capr', 8); s.box((0, .10, -.80), (.36, .12, .02), 'capr', .005); s.box((.0, .15, -.785), (.42, .02, .03), 'capin')
     for k in range(6): a = math.pi / 6 + k * math.pi / 3; s.tube([Vector(cap_point(a, t)) * 1.004 for t in (.02, .3, .55, .75, .9, .985)], .008, 'capr', 3, caps=False)
-    s.decal('capbadge', (0, .30, .66), (.56, .56), normal=(0, .32, 1), depth=.35, only=['capr'], worn=.10); s.decal('thumb', (.25, .0, 1.02), (.21, .27), normal=(0, 1, .05), rot=-24, depth=.25, only=['capr']); s.touch((0, 0, 1.2), .5, .5, ['capr'])
+    s.decal('capbadge', (0, .33, .66), (.52, .52), normal=(0, .38, 1), depth=.35, only=['capr'], worn=.10); s.decal('thumb', (.24, .0, 1.02), (.27, .34), normal=(0, 1, .05), rot=-24, depth=.25, only=['capr']); s.touch((0, 0, 1.2), .5, .5, ['capr'])
 
 
 @unit(SM, 'Print', cull=False)
@@ -258,8 +260,8 @@ def _(s): s.decal('friday', (0, .0, 0), (1.2, .9), '-y', depth=.2); s.grid(lambd
 
 # ------------------------------------------------------------------------------------------------ Steel
 def window(s, w, h=4.8, tray=False):     # frame for a hole w x h in a wall .5 thick (z -.25 .. .25), middle of the hole at 0, outside = +z
-    for e in (-1, 1): s.box((e * (w / 2 - .11), 0, 0), (.22, h, .62), 'green', .03); s.box((0, e * (h / 2 - .11), 0), (w, .22, .62), 'green', .03)
-    s.box((0, 0, 0), (.16, h - .4, .30), 'green', .02, skip='yY'); s.box((0, -h / 2 - .02, .44), (w + .3, .10, .50), 'steel', .02, RX(6)); s.box((0, -h / 2 + .24, 0), (w - .4, .05, .16), 'dark'); s.box((0, h / 2 - .24, 0), (w - .4, .05, .16), 'dark')
+    for e in (-1, 1): s.box((e * (w / 2 - .11), 0, 0), (.22, h, .62), 'greenw', .03); s.box((0, e * (h / 2 - .11), 0), (w, .22, .62), 'greenw', .03)
+    s.box((0, 0, 0), (.16, h - .4, .30), 'greenw', .02, skip='yY'); s.box((0, -h / 2 - .02, .44), (w + .3, .10, .50), 'steel', .02, RX(6)); s.box((0, -h / 2 + .24, 0), (w - .4, .05, .16), 'dark'); s.box((0, h / 2 - .24, 0), (w - .4, .05, .16), 'dark')
     for e in (-1, 1): s.box((e * (w / 2 - .24), 0, 0), (.05, h - .5, .16), 'dark', 0, skip='yY')
     if tray: s.box((-w / 4, -h / 2 + .26, .15), (1.9, .07, 1.5), 'steel', .02); s.box((-w / 4, -h / 2 + .62, 0), (2.1, .62, .10), 'steel', .02); s.box((-w / 4, -h / 2 + .52, .0), (1.6, .32, .13), 'hole'); s.touch((-w / 4, -h / 2 + .3, .4), 1.1, .9, ['steel']); s.lathe((-w / 4, .1, .14), [(.34, 0), (.34, .05), (.27, .07), (.26, .02), (0, .02)], 'steel', 16, axis='z'); [s.box((-w / 4, .1 + y, .165), (.36 if abs(y) < .1 else .26, .035, .02), 'hole', skip='z') for y in (-.14, -.05, .05, .14)]
 unit(ST_, 'WinA', cull=True)(lambda s: window(s, 6.0))
@@ -282,19 +284,19 @@ def _(s): grille(s, 0, 9.8, 10.8, lambda x, y: (x, y, 0))
 @unit(ST_, 'GrilleRail', cull=False)
 def _(s): s.prism([(-.12, -.16), (.14, -.16), (.14, -.07), (-.02, -.07), (-.02, .07), (.14, .07), (.14, .16), (-.12, .16)], 0, 11, 'galv', plane='xz', caps='none')
 @unit(ST_, 'GrilleBox', cull=False)
-def _(s): s.box((0, .55, 0), (10.0, 1.1, 1.2), 'green', .06, skip='xX'); [s.box((x, .55, .61), (.10, 1.0, .03), 'green', 0, skip='z') for x in (-4, 0, 4)]
+def _(s): s.box((0, .55, 0), (10.0, 1.1, 1.2), 'greenw', .06, skip='xX'); [s.box((x, .55, .61), (.10, 1.0, .03), 'greenw', 0, skip='z') for x in (-4, 0, 4)]
 
 
 def torn(k):     # curls to +z, more at the foot
     def f(x, y):
         a = 0; X = Z = 0; h = 1.15 - .07 * y + .10 * math.sin(y * 1.9 + k); n = 6
-        for i in range(n): a += x / n * .42 * h; X += math.cos(a) * x / n; Z += math.sin(a) * x / n
+        for i in range(n): a += x / n * .21 * h; X += math.cos(a) * x / n; Z += math.sin(a) * x / n
         return (X, y - .035 * x * x * (1 if y > 3 else .2), Z)
     return f
 @unit(ST_, 'TornL', cull=False)
-def _(s): grille(s, .05, 4, 10.6, torn(0), lambda k, r: r.uniform(2.6, 5.4) * (1 - .03 * k), sd=5)
+def _(s): grille(s, .05, 4, 10.6, torn(0), lambda k, r: 4.9 + 1.0 * math.sin(k * .55) + r.uniform(-.55, .55) - .05 * k, sd=5)
 @unit(ST_, 'TornR', cull=False)
-def _(s): grille(s, .05, 4, 10.6, torn(2), lambda k, r: r.uniform(1.6, 4.6) * (1 - .02 * k), sd=9)
+def _(s): grille(s, .05, 4, 10.6, torn(2), lambda k, r: 3.6 + .9 * math.sin(k * .45 + 2) + r.uniform(-.5, .5) - .03 * k, sd=9)
 
 
 @unit(ST_, 'SmallGate', cull=False)
@@ -400,7 +402,7 @@ def writer(set_):
             write('BoothWindow6', {'Frame': (o['WinA'], S), 'Glass': (w1(6.0), {**GL, 'transparency': .74})}, pivot='middle of the hole, middle of the wall (.5 thick), outside = +z', attrs={'Kind': 'glass'}, tags=['breakable'], note='for a hole 6.0 x 4.8')
             write('BoothWindow7', {'Frame': (o['WinB'], S), 'Glass': (w1(7.0), {**GL, 'transparency': .74})}, pivot='middle of the hole, middle of the wall (.5 thick), outside = +z', attrs={'Kind': 'glass'}, tags=['breakable'], note='for a hole 7.0 x 4.8, with money tray and speaking hole')
         if want('RollGrille'):
-            write('RollGrille', {'Bars': (cp([('GrilleHalf', place()), (mirrored(o['GrilleHalf']), place())], 'rg'), S), 'Rails': (cp([('GrilleRail', place(-9.88)), ('GrilleRail', place(9.88, 0, 0, 180))], 'rr'), S), 'Box': (cp([('GrilleBox', place(-5, 9.9, -.75)), ('GrilleBox', place(5, 9.9, -.75))], 'rb'), S)}, colliders=[((0, 5.4, 0), (20, 10.8, .3))], hinges=[{'mesh': 'Bars', 'at': (0, 0, 0), 'slide': [0, 10.2, 0], 'note': 'rolls up: slide and hide what is over the box, or scale y'}], pivot='middle of the foot', attrs={'Kind': 'grille'}, note='20 wide, 10.8 high, foot of the ramp. Bullets and eyes go through')
+            write('RollGrille', {'Bars': (cp([('GrilleHalf', place()), (mirrored(o['GrilleHalf']), place())], 'rg'), S), 'Rails': (cp([('GrilleRail', place(-9.88)), ('GrilleRail', place(9.88, 0, 0, 180))], 'rr'), S), 'Box': (cp([('GrilleBox', place(-5, 10.0, -.38)), ('GrilleBox', place(5, 10.0, -.38))], 'rb'), S)}, colliders=[((0, 5.4, 0), (20, 10.8, .3))], hinges=[{'mesh': 'Bars', 'at': (0, 0, 0), 'slide': [0, 10.2, 0], 'note': 'rolls up: slide and hide what is over the box, or scale y'}], pivot='middle of the foot', attrs={'Kind': 'grille'}, note='20 wide, 10.8 high, foot of the ramp. Bullets and eyes go through')
             write('GrilleTorn', {'Left': (cp([('TornL', place(-9.8))], 'tl'), S), 'Right': (cp([(mirrored(o['TornR']), place(9.8))], 'tr'), S)}, colliders=[((-8.6, 5, .9), (2.6, 10, 2)), ((8.8, 5, .7), (2.2, 10, 1.8))], pivot='same place as RollGrille; torn towards +z', attrs={'Kind': 'grille'}, note='what the van leaves of it. Rails and box of RollGrille stay')
         if want('SmallGate'): write('SmallGate', {'Gate': (o['SmallGate'], S), 'Post': (o['GatePost'], S)}, hinges=[{'mesh': 'Gate', 'at': (0, 0, 0), 'axis': [0, 1, 0], 'open': 96, 'collider': ((-1.95, 2.8, 0), (3.9, 5.3, .25))}], colliders=[((.24, 2.85, 0), (.3, 5.7, .3))] if not o['GatePost'].data.transform(place(.28)) else [], pivot='hinge on the ground, gate goes to -x', attrs={'Kind': 'gate'}, note='3.9 wide, 5.4 high, lock for key 2')
         if want('StairGate'): write('StairGate', {'Gate': (o['StairGate'], S)}, colliders=[((0, 4.7, 0), (5.7, 9.4, .25))], attrs={'Kind': 'grille'}, note='5.7 x 9.4, one sees and shoots through')
@@ -417,4 +419,4 @@ if __name__ == '__main__':
     elif set_ == 'Steel': steps('Steel', ST_, {'WinA': 1.0, 'WinB': 1.0, 'GrilleHalf': .55, 'GrilleRail': .5, 'GrilleBox': .6, 'TornL': .5, 'TornR': .5, 'SmallGate': .8, 'GatePost': .9, 'StairGate': .6, 'FuseBody': 1.7, 'FuseDoor': 1.6, 'FuseLever': 1.8}, writer(set_), margin=.0015)
     elif set_ == 'Room': steps('Room', RO, {'Counter': 1.0, 'Stool': 1.7, 'Heater': 1.8, 'Clock': 2.6, 'HandH': 2.6, 'HandM': 2.6, 'Board': 2.4}, writer(set_), margin=.002)
     elif set_ == 'Deck': steps('Deck', DE, {'Flight': .85, 'Landing': .7, 'RailF': .8, 'RailL': .9, 'FanFrame': 1.2, 'FanBlades': 1.1, 'Mirror': 1.5, 'HeightBar': 1.3, 'BarChain': 1, 'LevelPlate': 1.8}, writer(set_), margin=.002)
-    else: steps('Small', SM, {'Key2': 2.2, 'Key5': 2.0, 'Key8': 2.0, 'Key11': 2.0, 'Fob': 3.0, 'FobBtn': 3.4, 'FobTag': 2.6, 'Ticket': 2.4, 'Note': 1.5, 'CoinBox': 1.1, 'BoxLever': 1.4, 'Spot': .9, 'Coin': 2.8, 'Cap': 1.5, 'Print': 1.6}, writer(set_), margin=.0025)
+    else: steps('Small', SM, {'Key2': 2.2, 'Key5': 2.0, 'Key8': 2.0, 'Key11': 2.0, 'Fob': 3.0, 'FobBtn': 3.4, 'FobTag': 2.6, 'Ticket': 2.4, 'Note': 1.5, 'CoinBox': 1.1, 'BoxLever': 1.4, 'Spot': .9, 'Coin': 2.8, 'Cap': 1.5, 'Print': 1.6}, writer(set_), margin=.0045)
