@@ -16,7 +16,7 @@ W.lines = {
 	["M2_GOYO_04"] = { who = "GOYO", text = "Memo says a lot.", mood = "friendly, calm, unimpressed", fx = "dry", gap = 0.5 },
 	["M2_G2_01"] = { who = "M2_2", text = "Stay on.", mood = "tired, gentle, to the lamp", fx = "dry", gap = 0.5 },
 	["M2_MARCO_01"] = { who = "MARCO", text = "Lights off, little brother.", mood = "soft, afraid, hides it, a memory", fx = "dry", gap = 0.6 },
-	["M2_G2_02"] = { who = "M2_2", text = "Damn fuse. Again.", mood = "tired, annoyed, to himself", fx = "dry", gap = 0.4 },
+	["M2_G2_02"] = { who = "M2_2", text = "Stupid fuse. Again.", mood = "tired, annoyed, to himself", fx = "dry", gap = 0.4 },
 	["M2_G3_01"] = { who = "M2_3", text = "Does yours stick, too?", mood = "low, uneasy, to his friend", fx = "dry", gap = 0.4 },
 	["M2_G5_01"] = { who = "M2_5", text = "They all stick.", mood = "flat, tired, does not look up", fx = "dry", gap = 0.6 },
 	["M2_G3_02"] = { who = "M2_3", text = "Somebody should tell Vargo.", mood = "low, careful, after a pause", fx = "dry", gap = 0.6 },

@@ -3,7 +3,7 @@
 -- It is a solo game: the fight runs here without any delay, the server only keeps the books (FistServer). A man fights as long as his attribute Duel is true. AKM_Fists shows my hands and calls this.
 --	Duel.step(dt, eye) -> dt		once a frame, before my hands are drawn. Gives back the time that passed for hands and bodies: a hard blow holds it for a moment
 --	Duel.on(fn)						fn(name, model, a, b): start · hit (punch, "clean" | "guard") · hard · hitYou (kind, "clean" | "guard" | "floor") · parry · slip · miss · slam (kind) · mood (name) · stagger · down · up · tell (his blow begins: name, seconds)
---									reach (he goes for his pistol) · grab pull bang given free (Disarm) · over ("fists" | "shot" | "beaten" | "lost")
+--									hint (word) · wall (he has something hard behind him) · reach (he goes for his pistol) · grab pull bang given free (Disarm) · over ("fists" | "shot" | "beaten" | "lost")
 --	Duel.busy() -> true				somebody fights me · Duel.target() -> F, gap		the man my next blow goes to (F.model, F.body)
 --	Duel.start(punch) -> slower		my fist flies off (costs breath, he decides about his guard) · Duel.land(punch, eye) -> "clean" | "guard" | "miss" | "wall", F, point		it arrives now
 --	Duel.spot(punch, eye) -> point, depth	where it will touch him in the world · Duel.guard(on) · Duel.slip(side) -> true · Duel.may(punch) · Duel.shift(way) moves me, never into a wall
@@ -35,7 +35,7 @@ local now = 0 -- the clock of the fight
 local hold -- a hard blow holds the time: { t, len }
 local token -- the one who may attack
 local char, root, hum
-local place = 0
+Duel.bigs = 0 -- so many big blows were announced to him (AKM_Fists sets it when he has learned it long ago)
 
 local me = { stamina = Rules.STAMINA.full, gassed = -9, guard = false, guardAt = -9, guardOff = -9, noParry = -9, parryOK = true, slipAt = -9, side = 0, slips = 0, hurt = -9, rocked = -9, counter = -9, last = -9, chain = 0, sloppy = false, wind = false, head = 0.5, stayed = 0, shoved = nil, floor = -9, bounced = -9 }
 Duel.me = me
@@ -896,8 +896,8 @@ local function begins(F) -- the blow starts
 	local name = F.want
 	local A = Rules.ATTACK[name]
 	local stretch = F.R.tell * (F.quick and GUARD.answerFast or 1) * (1 + Rules.YOU.help.tell * F.help)
-	if name == "haymaker" and me.slips == 0 and (Duel.bigs or 0) < Rules.FIRST.times then
-		Duel.bigs = (Duel.bigs or 0) + 1 -- the first ones of his life are announced longer
+	if F.slow then -- one of the first big ones of his life: announced longer
+		F.slow = nil
 		stretch *= Rules.FIRST.tell
 	end
 	local act = F.body:strike(name, stretch)
@@ -955,7 +955,7 @@ local function steer(F, first, eye)
 		B:go(root.Position + p * (ring + Rules.TWO.back + 0.8), turn ~= 0 and 5 or 2.2)
 		return
 	elseif now < F.away then
-		if gap < Rules.BREAK.gap then
+		if gap < Rules.BREAK.gap - (F.slow and 0.8 or 0) then
 			B:go(B.pos + d * 2 + V3(-d.Z, 0, d.X) * (F.side * 0.7), Rules.BREAK.speed)
 		else
 			B:go(nil)
@@ -964,6 +964,16 @@ local function steer(F, first, eye)
 	elseif F.want then
 		B:go(root.Position + d * max(3.4, Rules.ATTACK[F.want].from - 0.7), 7)
 		return
+	end
+	-- something hard close behind him: now a shove is worth it
+	F.wallT = (F.wallT or 0) - F.dt
+	if F.wallT <= 0 then
+		F.wallT = 0.25
+		local hit = Body.solid(B.pos + V3(0, B.y, 0), d * 3.4)
+		F.wall = gap < 5 and hit ~= nil and hit.Distance < 3
+		if F.wall then
+			tell("wall", F)
+		end
 	end
 	-- a few steps, then he stands and looks, then the next few
 	if now > F.walkAt then
@@ -1063,6 +1073,13 @@ local function think(F, eye)
 	elseif first and now >= F.nextAt and now >= F.away then
 		if not F.want then
 			F.want, F.wantAt = table.remove(F.first, 1) or choose(F), now
+			if F.want == "haymaker" and F.R.teaches and me.slips == 0 and Duel.bigs < Rules.FIRST.times then -- the player does not know it yet: he steps back first, meanwhile the words stand there
+				Duel.bigs += 1
+				F.slow = true
+				F.away, F.nextAt, F.wantAt = now + Rules.FIRST.away, now + Rules.FIRST.away, now + Rules.FIRST.away
+				tell("hint", F, "slip")
+				return
+			end
 		end
 		if gap <= Rules.ATTACK[F.want].from and sees(F) then
 			begins(F)
@@ -1138,6 +1155,9 @@ function Duel.leave(model)
 end
 function Duel.of(model)
 	return by[model]
+end
+function Duel.bodies() -- the ones who lie there and are still drawn here
+	return bodies
 end
 function Duel.clear() -- a new start of the mission: nobody lies here any more, nobody remembers
 	for i = #men, 1, -1 do

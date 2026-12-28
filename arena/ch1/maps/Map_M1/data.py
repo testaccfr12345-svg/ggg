@@ -142,7 +142,7 @@ THINGS = [
     ("BarnLamp", "B1", (35, 10.9, 111.8), 0, 1), ("BarnLamp", "E1", (8, 13.1, 111.8), 0, 1), ("BarnLamp", "Y1", (53, 11.9, 158.2), 180, 1), ("FireBarrel", "F1", (38, 0, 149), 0, 1), ("TinRoof", "", (38, 9.6, 152.6), 0, 1),
     ("PlasticChair", "", (33.4, 0, 150.4), 120, 1), ("PlasticChair", "", (42.6, 0, 151.4), -110, 1), ("FireEscape3", "", (43, 12.5, 157.7), 180, 1), ("Dumpster", "", (7, 0, 146), 90, 1),
     ("RoadBarrier", "", (27, 0, 133), 0, 1), ("RoadBarrier", "", (32.4, 0, 132.2), 0, 1), ("RoadBarrier", "", (44, 0, 138.6), 90, 1), ("RoadBarrier", "", (24, 0, 142), 90, 1),
-    ("CrateStack", "", (16.1, 0, 140.75), 0, 1), ("BrickPallet", "", (23, 0, 153.4), 0, 1), ("CableDrum", "", (49.4, 0, 151.4), 0, 1), ("Drum", "", (59.2, 0, 115), 0, 1), ("Drum", "", (60.9, 0, 117.3), 60, 1),
+    ("CrateStack", "", (16.1, 0, 140.75), 0, 1), ("BrickPallet", "", (23, 0, 153.4), 0, 1), ("CableDrum", "", (49.4, 0, 151.4), 0, 1), ("Drum", "", (59.2, 0, 115), 0, 1), ("Drum", "", (61.6, 0, 117.9), 60, 1),
     ("Truck", "", (47.3, 0, 121), 90, 1), ("CoveredCar", "CarYard", (52.8, 0, 129.4), 90, 1), ("YardFenceN", "", (63, 0, 0), 0, 1), ("YardFenceS", "", (63, 0, 0), 0, 1),
     ("CoveredCar", "CarLot", (74, 0, 118), 0, 1), ("Container", "", (104.5, 0, 135), 80, 1), ("FloodMast", "Y2", (88, 0, 152), -109.98, 1),
 ] + [("SodaBottle", "bottle%d" % i, p, yaw, 1) for i, (p, yaw) in enumerate([((14.75, 3.57, 140.8), 0), ((15.2, 3.57, 141.5), 50), ((15.65, 3.57, 140.96), 100), ((16.1, 3.57, 141.42), 150), ((16.55, 3.57, 140.88), -160), ((17, 3.57, 141.58), -110), ((17.45, 3.57, 140.8), -60)], 1)]
@@ -269,3 +269,25 @@ AIR = dict(ClockTime=10, Latitude=75, Brightness=0.3, Ambient=(66, 75, 93), Outd
 SHOPBODIES = [  # what one bumps into in the shop (the things of RS.Sets.ShopBurnt, moved to the map): box, material, slam
     ("BurntPickup", 17.75, 23.15, 0, 4.4, -82.2, -68.4, "CorrodedMetal", "metal"), ("Pillar", 25.65, 27.25, 0, 10, -66.7, -65.1, "Concrete", "wall"),
 ]
+
+# ===================================================================== for the look (RS.Look.Map_M1): ground that gets wet, roofs, which lamps burn where, shine on the ground, steam
+WET = [  # name, x0, x1, z0, z1, height, asphalt slab concrete dry
+    ("Road", -112, 112, -45, -15, -0.6, "asphalt"), ("WalkFar", -112, 112, -60, -45, 0, "slab"), ("WalkNear", -112, 112, -15, 0, 0, "slab"), ("Alley1", -7, 7, 0, 40, 0, "asphalt"), ("LockUp", -5, 12, 60, 78, 0, "dry"), ("Knuckle", -7, 27, 40, 62, 0, "asphalt"),
+    ("Gang1", 27, 57, 40, 50, 0, "concrete"), ("Gang2", 47, 57, 50, 110, 0, "concrete"), ("PlatformFoot", 13, 27, 70, 74, 4, "concrete"), ("PlatformBridge", 13, 27, 74, 94, 4, "dry"), ("PlatformN", 13, 27, 94, 110, 4, "concrete"), ("Balcony", 3, 27, 110, 116, 4, "concrete"),
+    ("Yard", 3, 63, 110, 160, 0, "asphalt"), ("Lot", 63, 130, 95, 175, 0, "asphalt"), ("LotGang", 82, 100, 40, 95, 0, "asphalt"), ("Shop", 10, 30, -86, -60, 0, "dry"),
+]
+ZONES = [  # name, x0, x1, z0, z1: the first one that fits
+    ("Shop", 10, 30, -86, -60.6), ("LockUp", -5, 12, 61, 78), ("Street", -140, 140, -60.6, 0), ("Alley1", -7, 8, 0, 39.6), ("Knuckle", -7, 27, 39.6, 66), ("Gangway", 27, 57, 40, 50), ("Gangway", 47, 57, 50, 110), ("Passage", 13, 27, 66, 110), ("Yard", -15, 130, 110, 175),
+]
+BURN = {  # lamps that burn while you are there, the most important first (6 on LOW, 9 on HIGH)
+    "Street": "N1 A1 S1 S2 W1 H1 C1 A2 S3", "Alley1": "A1 K1 N1 A2 L1 S1 K2 S2", "Knuckle": "K1 L1 K2 A2 P1 N1", "LockUp": "L1 K1 K2", "Passage": "P1 P2 F1 Y2 E1 B1 K1 K2", "Yard": "Y2 F1 B1 Y1 E1 P2", "Gangway": "G1 G2 Y2 K2 B1 F1", "Shop": "M1 S2 C1",
+}
+GLINTS = [("N1", 24.1, 10.4, 3, 2.5, 1, "GlintDiner"), ("S1", 21.4, 20.9, 1.8, 7, 1, "Glint"), ("S2", 21.4, 20.9, 1.8, 7, 1, "Glint"), ("S3", 21.4, 20.9, 1.8, 7, 1, "Glint"), ("A1", 9.4, 8.9, 0.9, 7, 1, "Glint"), ("A2", 9.6, 9.1, 0.9, 7, 0.8, "Glint"), ("K1", 10.4, 9.9, 0.9, 7, 1, "Glint"),
+          ("K2", 9, 8.8, 3.2, 7, 0.5, "Glint"), ("B1", 11.2, 10.7, 0.9, 7, 0.9, "Glint"), ("E1", 13.4, 12.9, 0.9, 7, 0.7, "Glint"), ("Y1", 12.2, 11.7, 0.9, 7, 0.9, "Glint"), ("Y2", 31.7, 30.3, 3.6, 7, 1, "Glint"), ("G1", 9.2, 8.7, 0.9, 7, 0.8, "Glint"), ("F1", 6, 2.6, 1.8, 8, 1, "Glint"),
+          ("L1", 7.3, 0.6, 6, 5, 0.45, "Glint"), ("W1", 10.8, 10.4, 3, 7, 0.6, "Glint"), ("HL", 2.2, 1.7, 1.2, 7, 1, "Glint"), ("HR", 2.2, 1.7, 1.2, 7, 1, "Glint")]
+COVERS = [("Awning", 9.5, 30.5, 0, 10.4, -60, -53), ("Shop", 10, 30, 0, 10, -86, -60), ("Passage", 13, 27, 4, 15, 74, 94), ("LockUp", -5, 12, 0, 10.8, 60.3, 78), ("TinRoof", 29.5, 46.5, 0, 9.6, 146, 159.2)]
+CURTAINS = [("Awning", 9.5, 30.5, 0, 10.2, -52.7, -52.7), ("Shop", 11.5, 24.6, 0, 8.6, -59.4, -59.4), ("Passage", 13, 27, 2, 15, 73.3, 73.3), ("Passage", 13, 27, 4, 15, 94.7, 94.7), ("LockUp", 5, 11, 0, 7.3, 59.5, 59.5), ("TinRoof", 29.5, 46.5, 0, 9.2, 145.5, 145.5), ("TinRoof", 47, 47, 0, 9.4, 146, 159), ("TinRoof", 29, 29, 0, 9.4, 146, 159)]
+STEAM = [("diner fan", -6.8, 6.5, 30, (1, 0.35, 0), 16, 1.2, 6.5, 2.6, (235, 224, 208), 0.34, True), ("dryer vent", 6.8, 3.2, 20.6, (-1, 0.5, 0), 7, 0.7, 3.2, 1.9, (226, 222, 214), 0.26, False), ("manhole", 2, -0.55, -28, (0, 1, 0), 7, 1.2, 6, 3, (232, 214, 190), 0.28, False),
+         ("steam stack", 65, 9.2, -38.5, (0, 1, 0), 14, 2.2, 13, 4.2, (236, 214, 186), 0.34, False), ("knuckle drain", 17, 0.05, 57.4, (0, 1, 0), 6, 0.8, 4, 2.6, (232, 220, 204), 0.24, False), ("pipe leak", 26.2, 12.6, 84, (-1, -0.6, 0), 9, 0.3, 1.8, 0.9, (224, 236, 232), 0.3, False),
+         ("yard drain", 20, 0.05, 148, (0, 1, 0), 5, 0.8, 4.2, 2.8, (214, 220, 232), 0.22, False), ("gangway vent", 47.3, 5, 101, (1, 0.4, 0), 6, 0.7, 3, 1.8, (216, 226, 220), 0.22, False)]
+TOUR = [("P01_start", True), ("P02_mouth", True), ("P04_knuckle", False), ("P06_passage", False), ("P09_yardback", True), ("P11_gate", True)]

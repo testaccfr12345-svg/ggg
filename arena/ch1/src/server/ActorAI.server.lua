@@ -436,7 +436,9 @@ end
 local function held(me, on) -- he can not be pushed by you while somebody else moves him
 	for _, n in { "Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg", "HumanoidRootPart" } do
 		local p = me.model:FindFirstChild(n)
-		if p then
+		if p and me.walk.was then -- he is in the air: it counts when he lands
+			me.walk.was[n] = on and "Held" or "Default"
+		elseif p then
 			p.CollisionGroup = on and "Held" or "Default"
 		end
 	end
@@ -596,6 +598,10 @@ end
 -- ===== orders
 local ORDER = {}
 local function base(me, what, fn, ...) -- this is his business from now on. While he hunts it has to wait
+	if me.free then -- he does not run over the roofs any more: you can not walk through him now
+		me.free = nil
+		held(me, false)
+	end
 	me.base = { what, fn, ... }
 	if me.state == "calm" or me.state == "phone" then
 		own(me)
@@ -924,6 +930,8 @@ function ORDER.escape(me, where, more)
 		rise(me, true)
 		look(me, false)
 		pose(me, "stand")
+		me.free = true
+		held(me, true) -- you can not push him off a roof
 		if flat(me.hrp.Position, list[1].at) > 1 then
 			step(me, list[1].at, { through = true, pace = pace, speed = top, shy = false })
 		end
@@ -960,7 +968,7 @@ function ORDER.escape(me, where, more)
 				local out = 24 * math.clamp(0.3 + 0.7 * turn, 0.3, 1)
 				local plank = a.by == "balance"
 				local low = math.min(a.at.Y, b.at.Y) - 4
-				local o2 = { path = plank and { me.hrp.Position - UP * 3, b.at } or legs[i] and table.clone(legs[i]), through = not halt, slack = halt and c and 0.35 or nil, tight = plank, speed = top, shy = false }
+				local o2 = { path = plank and { me.hrp.Position - UP * 3, b.at } or legs[i] and table.clone(legs[i]), through = not halt, slack = halt and c and 0.35 or nil, tight = plank, quick = true, speed = top, shy = false }
 				o2.pace = function(_, rest)
 					if me.hrp.Position.Y - 3 < low then -- he slipped off: the story goes on at the next mark
 						local done = o2.done
@@ -1000,6 +1008,8 @@ function ORDER.escape(me, where, more)
 		look(me, "you")
 		turnTo(me, list[#list].cf.Position + list[#list].cf.LookVector * 40, true)
 		look(me, nil)
+		me.free = nil
+		held(me, false)
 	end)
 end
 

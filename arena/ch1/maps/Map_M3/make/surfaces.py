@@ -1,4 +1,4 @@
-"""Day surfaces of Map_M3 (C N R, 1024, tiling). python surfaces.py SRC_FOLDER OUT_FOLDER [names]
+"""Day surfaces of Map_M3 (C and N 1024, R 512, tiling). python surfaces.py SRC_FOLDER OUT_FOLDER [names]
 SRC = 1K pictures of Poly Haven (CC0), <id>_C.jpg _N.jpg _R.jpg _H.jpg _A.jpg, list in CREDITS.md. The hollow brick and the cotton have no source, they are made here.
 Rule of the colours: light on them comes from the sun, so nothing is brighter than 214 and nothing is orange. Red, yellow and strong green belong to the story (cap, awning, scarf)."""
 import sys, zlib
@@ -63,8 +63,8 @@ def mix(a, b, m):
 
 
 def save(name, C, n, R):
-    c = srgb(C); c = np.clip(c, 22 / 255, 214 / 255); sv = lambda k, a: Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).save(f'{OUT}/M3_{name}_{k}.png', optimize=True)
-    sv('C', c); sv('N', n / 2 + .5); sv('R', np.repeat(np.clip(R, .05, 1)[..., None], 3, -1)[..., 0])
+    c = np.clip(srgb(C), 22 / 255, 214 / 255); pic = lambda a: Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8))
+    pic(c).save(f'{OUT}/M3_{name}_C.jpg', quality=92, subsampling=0); pic(n / 2 + .5).save(f'{OUT}/M3_{name}_N.jpg', quality=93, subsampling=0); pic(np.clip(R, .05, 1)).resize((512, 512), Image.BOX).save(f'{OUT}/M3_{name}_R.png', optimize=True)
     a = c.reshape(-1, 3); print(f'{name:14s} mean {(a.mean(0) * 255).round().astype(int)} 5..95 % {(np.percentile(a.mean(1), [5, 95]) * 255).round().astype(int)} rough {R.mean():.2f}')
 
 

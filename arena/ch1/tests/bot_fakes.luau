@@ -41,6 +41,7 @@ put("Use", { add = function(id, o) prompts[id] = o return { remove = function() 
 -- presses a prompt as he would: only when its word is on the screen
 _G.press = function(id) local o = prompts[id] if not o or o.test and not o.test() then return false, o and "not now" or "no such word" end
 	local at = o.at or o.part and o.part.Position local far = at and (at - player.Character.HumanoidRootPart.Position - v3(0, 1.5, 0)).Magnitude or 99 if far > (o.reach or 6) + 0.5 then return false, string.format("%.1f studs away", far) end if o.begin then o.begin() task.wait(o.hold or 0) end if o.press then o.press() end return true end
+_G.grip = function(id, seconds) local o = prompts[id] if not o or o.test and not o.test() then return false end o.begin() task.wait(seconds) o.cancel() return true end -- takes it and lets go
 _G.offered = function(id) local o = prompts[id] return o ~= nil and (not o.test or o.test()) end
 local Control = { pace = nil, shake = 1, slow = 1, lookSpeed = 1 } local tokens = {}
 function Control.take(who, things, o) local t = { who = who, alive = true, cam = o and o.cam } function t:free() t.alive = false tokens[t] = nil end function t:has() return t.alive end tokens[t] = true if t.cam then task.spawn(function() while t.alive do local _ = t.cam(1 / 30) task.wait(1 / 30) end end) end return t end

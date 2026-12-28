@@ -4,7 +4,7 @@
 -- THINGS   camera · look (turning the view) · move (walk, run, jump) · act (fire, reload, use, swap) · arms (what is seen of him, the tool in his hand) · hud
 -- TOKEN    t = Control.take(who, things, opts) -> token, or nil when somebody just as or more important has one of them: then do nothing at all
 --   who    ride 10, talk 15, pickup 20, read 30, puzzle 35, takedown 40, down 60, scene 70, menu 90 (the higher one wins, same rank: the one who has it keeps it)
---   opts   tag = what it is for ("choke", "intro", "phone"), for the trace and the warning
+--   opts   tag = what it is for ("choke", "intro", "phone"), for the warning
 --          cam = function(dt) -> CFrame, field of view (asked every frame while the camera is yours)
 --          lost = function() (somebody more important took over, or it took too long: stop now) · keep = true leaves the tool in the hand · noStick = true hides the thumbstick
 --          longest = seconds that were really drawn, then it is taken away (pickup 6, read 120, puzzle 180, takedown 9, scene 240) · pace = he walks at most so fast while it lives, no running
@@ -50,11 +50,6 @@ local turnYaw, turnPitch = 0, 0 -- asked for since the last frame
 local leans, leant = {}, nil
 local lens = nil -- { from, to, t, T }
 local narrow = 1 -- how much slower the look is through the lens
-local function trace(...) -- one line per change of an owner, only in tests
-	if workspace:GetAttribute("Trace") then
-		print("CONTROL", string.format("%.2f", workspace:GetServerTimeNow() % 10000), ...)
-	end
-end
 local function body()
 	local c = player.Character
 	return c and c:FindFirstChild("HumanoidRootPart"), c and c:FindFirstChildOfClass("Humanoid"), c
@@ -231,7 +226,6 @@ local function settle()
 			if (a and a.who) ~= (b and b.who) then
 				table.insert(changed, thing)
 			end
-			trace(thing, "->", b and b.name or "play")
 		end
 	end
 	pcall(function()

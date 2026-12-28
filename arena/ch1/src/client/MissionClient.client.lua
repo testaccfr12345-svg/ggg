@@ -220,6 +220,12 @@ function SHOW.vehicle(a, o)
 		Drive.go(car, path, o)
 	end
 end
+function SHOW.door(a) -- { "door", "Van", "RL", 95, 0.5 }: degrees, a sliding door 0 to 1
+	Drive.door(a[2], a[3], a[4] or 0, a[5])
+end
+function SHOW.lamps(a)
+	Drive.lamps(Places.thing(a[2]), a[3] ~= "off" and a[3] ~= false)
+end
 function SHOW.ride(a, o)
 	if seat then
 		seat()
@@ -268,14 +274,14 @@ function SHOW.fade(a)
 	HudText.fade((a[2] == "out" or a[2] == 1) and 1 or 0, s)
 	nap(s)
 end
-function SHOW.choice(a, o)
+function SHOW.choice(a, o) -- none = seconds: he may also say nothing, then n = 0
 	local id = a[2]
 	local list = type(a[3]) == "table" and a[3] or o.list or Lines.word("choices", id)
 	if not list then
 		warn("MissionClient: no choice " .. tostring(id))
 		list = { "..." }
 	end
-	event("chose:" .. id .. ":" .. (HudText.choice(list) or 1))
+	event("chose:" .. id .. ":" .. (HudText.choice(list, o) or 1))
 end
 function SHOW.timer(a)
 	HudText.timer(a[2] or false, a[3])
@@ -513,6 +519,9 @@ function PHASE.down(info)
 	local t = 0
 	down = { at = os.clock() }
 	down.token = Control.take("down", ALL, { tag = "fall", noStick = true, longest = 60, cam = function(dt)
+		if info.kind == "lost" then -- nothing hit him: the picture only stops
+			return from, 70
+		end
 		t += dt
 		local u = math.min(1, t / 0.7)
 		local k = u * u * (1.55 - 0.55 * u) -- knees first, then all of it
@@ -523,7 +532,7 @@ function PHASE.down(info)
 	call("Aware", "enable", false)
 	call("Mix", "state", "down")
 	Voice.stop()
-	task.wait(0.55)
+	task.wait(info.kind == "lost" and 0.05 or 0.55)
 	if session ~= mine then
 		return
 	end
@@ -605,15 +614,13 @@ bell(Held.Away, function(id)
 	event("away:" .. tostring(id))
 	if id == lately then -- a paper of this part: how many he has now
 		lately = nil
-		local map, n, of = Places.map(), 0, 0
-		for paper in pairs(Lines.all("papers")) do
-			if string.match(paper, "^S%d+$") then
-				of += 1
-				n += map and map:GetAttribute("T_" .. paper) and 1 or 0
-			end
+		local map, M, n = Places.map(), Places.mission(), 0
+		local list = M and M.papers or Lines.papers()
+		for _, paper in ipairs(list) do
+			n += map and map:GetAttribute("T_" .. paper) and 1 or 0
 		end
-		if of > 0 then
-			HudText.toast(n .. " / " .. of)
+		if table.find(list, id) then
+			HudText.toast(n .. " / " .. #list)
 		end
 	end
 end)

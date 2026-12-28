@@ -6,6 +6,7 @@ local told = {} -- once per try from the start: what he has heard does not come 
 return {
 	id = "LAB", version = 1, map = "Map_Lab", place = "Start", start = "yard", data = data, after = "LAB2",
 	people = { "GUARD", "WATCH", "W1", "W2" }, -- who counts on the end screen
+	keep = { "solved" }, -- a flag that is remembered in later parts (G.facts.solved)
 	points = { -- workspace attribute Start = "LAB:Room": right there, with what he would have by then (tests)
 		Room = { beat = "room", flags = { door1 = true } },
 		Back = { beat = "back", have = { { "Knife", -1, -1 }, { "USP Compact", 12, 24 } }, flags = { door1 = true, key = true, shutter1 = true }, alive = { "GUARD" } },
@@ -15,6 +16,7 @@ return {
 		["shot"] = { once = true, { "flag", "loud" } },
 		["event:broke:lamp1"] = { once = true, { "toast", "DARK" } },
 		["leave:SIDE"] = { once = true, { "fact", "sawSide" } }, -- remembered in all later parts
+		["clock"] = { { "fail", "Room" } }, -- too late: black, and back to an earlier checkpoint. Without a name: the last one
 	},
 	tick = function(G) -- ten times a second in every beat
 		G.my.ticks = (G.my.ticks or 0) + 1
@@ -37,8 +39,10 @@ return {
 			},
 		},
 		room = { -- things he uses, puzzles, the place itself
-			enter = { { "checkpoint", "Room" }, { "peace", "off" }, { "objective", 2 }, { "music", "QUIET" }, { "spawn", "WATCH" }, { "text", "T3" } },
+			enter = { { "checkpoint", "Room" }, { "peace", "off" }, { "objective", 2 }, { "music", "QUIET" }, { "spawn", "WATCH" }, { "text", "T3" }, { "timer", 90, "ROOM" } },
 			on = {
+				["use:lever"] = { { "cover", 1 }, { "dazzle", "Watch", 20, 24, 1 }, function(G) G.noise(10) end }, -- so loud that nobody hears a step or a shot, so bright that nobody sees
+				["hold:valve"] = { again = true, { "flag", "valve1" } }, ["free:valve"] = { again = true, { "flag", "valve1", false }, { "count", "slips", "+1" } }, ["use:valve"] = { { "flag", "valve2" } }, -- a use with Keep: his hand decides
 				["use:key"] = { { "flag", "key" }, { "give", "Knife" }, { "caption", "key" }, { "give", "USP Compact", mag = 6, reserve = 12 }, { "ammo", "USP Compact", 24 }, { "toast", "+24" } },
 				["use:cut"] = { { "flag", "cut" } },
 				["event:noblade"] = { { "toast", "NO BLADE" } },
@@ -53,12 +57,12 @@ return {
 		back = { -- a fight
 			enter = {
 				{ "checkpoint", "Back", least = { ["USP Compact"] = { 12, 24 } } }, { "objective", 3 }, { "music", "GUNS" }, { "clear", "room" }, { "spawn", "GUARD" }, { "order", "GUARD", "loop" }, { "boss", "GUARD", "GUARD" },
-				{ "timer", 60, "TIME" }, { "talk", "GUARD", { "G1" }, state = "calm" }, { "wave", 1, 2 },
+				{ "timer", false }, { "clock", 25, "TIME" }, { "talk", "GUARD", { "G1" }, state = "calm" }, { "wave", 1, 2 }, -- the clock runs on through all beats, a timer is only a number on the screen
 			},
 			on = {
 				["after:3"] = { { "flag", "late" } },
-				["down:GUARD"] = { { "boss", "GUARD", false }, { "alarm", "on" }, { "wave", 2, 2 }, { "reinforce", "wave", { "Wave1", "Wave2" } }, { "reinforce", "late", { "Wave1" }, kind = "Gunman", n = 1 } },
-				["dead:wave"] = { { "alarm", "off" }, { "timer", false }, { "flag", "wave" } },
+				["down:GUARD"] = { { "clock", 20 }, { "boss", "GUARD", false }, { "alarm", "on" }, { "wave", 2, 2 }, { "reinforce", "wave", { "Wave1", "Wave2" } }, { "reinforce", "late", { "Wave1" }, kind = "Gunman", n = 1 } },
+				["dead:wave"] = { { "alarm", "off" }, { "clock", false }, { "flag", "wave" } },
 				["use:bag1"] = { { "count", "bags", 1, 3, "BAGS" } }, ["use:bag2"] = { { "count", "bags", "+1", 3, "BAGS" } }, ["use:bag3"] = { { "count", "bags", "+1", 3, "BAGS" } },
 				["count:bags:3"] = { { "clear" }, { "go", "ride" } },
 			},
@@ -66,8 +70,8 @@ return {
 		ride = { -- cars
 			enter = {
 				{ "checkpoint", "End", now = true }, { "objective", false }, { "music", "DOOR" }, { "safe", "on" }, { "drive", "PassingCar", "pass" }, { "flag", "carHere" }, { "blink", 0.5 },
-				{ "place", "Van" }, { "ride", "on", car = "Van", seat = "SeatP", limit = 110 }, { "talk", "YOU", { "Y2" } },
-				{ "vehicle", "Van", "lane", wait = true }, { "ride", "off", at = "VanDoor" }, { "safe", "off" }, { "flag", "arrived" }, { "wait", 0.5 }, { "go", "church" },
+				{ "place", "Van" }, { "ride", "on", car = "Van", seat = "SeatP", limit = 110 }, { "lamps", "Van", "on" }, { "talk", "YOU", { "Y2" } },
+				{ "vehicle", "Van", "lane", wait = true }, { "door", "Van", "FR", 70, 0.4 }, { "wait", 0.5 }, { "ride", "off", at = "VanDoor" }, { "door", "Van", "FR", 0, 0.4 }, { "lamps", "Van", "off" }, { "safe", "off" }, { "flag", "arrived" }, { "wait", 0.5 }, { "go", "church" },
 			},
 			on = { ["car:Van:3"] = { { "flag", "half" } } }, -- the third point of its way
 		},

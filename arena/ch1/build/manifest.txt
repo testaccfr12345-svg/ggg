@@ -7,20 +7,24 @@
 
 00_settings.lua     -
 10_materials.lua    -
+11_film_materials.lua -
 20_guns.lua         -                    arena/guns/sim/rigs/rigs.json
 21_gunlooks.lua     -                    arena/guns/blender/looks/*/install.json
 22_tools.lua        -
 25_ui.lua           -
 26_fx.lua           -
 30_soldier.lua      makes=ServerStorage.Enemies.Soldier after=21_gunlooks.lua    arena/ch1/src/shared/SoldierMoves.lua
-40_film_sets.lua    makes=ReplicatedStorage.Sets after=10_materials.lua    arena/ch1/build/data/catalog.json
+40_film_sets.lua    makes=ReplicatedStorage.Sets after=10_materials.lua    arena/ch1/build/data/catalog.json arena/ch1/film/sets/looks.json
 45_menu.lua         menu
 50_map_m1.lua       map=Map_M1 makes=ServerStorage.Maps.Map_M1    arena/ch1/build/data/catalog.json arena/ch1/build/data/m1_layout.json arena/ch1/build/data/m1_places.json
 53_map_m4.lua       map=Map_M4 makes=ServerStorage.Maps.Map_M4    arena/ch1/build/data/catalog.json arena/ch1/maps/Map_M4/layout.json arena/ch1/models/docks/models.json
 55_map_church.lua   map=Map_Church makes=ServerStorage.Maps.Map_Church after=10_materials.lua    arena/ch1/build/data/catalog.json arena/ch1/maps/Map_Church/layout.json
 54_map_m4b.lua      map=Map_M4b makes=ServerStorage.Maps.Map_M4b    arena/ch1/build/data/catalog.json arena/ch1/maps/Map_M4b/layout.json arena/ch1/models/docks/models.json arena/ch1/src/shared/StreetLoop.lua
+55_map_m5.lua       map=Map_M5 makes=ServerStorage.Maps.Map_M5    arena/ch1/maps/Map_M5/layout.json
+56_map_m6.lua       map=Map_M6 makes=ServerStorage.Maps.Map_M6    arena/ch1/build/data/catalog.json arena/ch1/build/data/m6_layout.json
 53_map_m3.lua       map=Map_M3 makes=ServerStorage.Maps.Map_M3    arena/ch1/maps/Map_M3/layout.json
 50_map_m1.lua       map=Map_M1 makes=ServerStorage.Maps.Map_M1 after=40_film_sets.lua    arena/ch1/build/data/catalog.json arena/ch1/maps/Map_M1/layout.json
+52_map_m2.lua       map=Map_M2 makes=ServerStorage.Maps.Map_M2    arena/ch1/maps/Map_M2/layout.json
 59_map_lab.lua      dev map=Map_Lab makes=ServerStorage.Maps.Map_Lab,ServerStorage.Maps.Map_LabB
 80_dev_gui.lua      dev
 81_dev_yard.lua     dev

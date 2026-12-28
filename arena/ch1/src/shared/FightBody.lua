@@ -123,7 +123,7 @@ function Body.new(model)
 		n = table.create(WIDE, 0), a = table.create(WIDE, 0), out = {}, w = {}, c1 = {},
 		guardT = math.random() * 3, pace = 1, stance = 1, sway = math.random() * 9,
 		st = table.clone(Keys.STYLE.cold), goalStyle = Keys.STYLE.cold, handY = 0, handGoal = 0, coverK = 0,
-		hits = {}, pushes = {}, foot = {}, dip = 0, sink = 0, breath = 0, tired = 0, running = 0, stride = 0, lookK = 1, lookYaw = 0, lookPitch = 0,
+		hits = {}, pushes = {}, foot = {}, dip = 0, sink = 0, room = ZERO, breath = 0, tired = 0, running = 0, stride = 0, lookK = 1, lookYaw = 0, lookPitch = 0,
 	}, Body)
 	local hit = ground(p.X, self.y, p.Z, 3)
 	self.y = hit and hit.Position.Y or self.y
@@ -778,6 +778,29 @@ function Body:step(dt, eye)
 			self.arm = nil
 		end
 	end
+	-- his head and his chest stay out of the wall: he leans away from it
+	local hip = V3(self.pos.X, self.y + 2.6, self.pos.Z)
+	local top = self.w.head.Position
+	local out = V3(top.X, hip.Y, top.Z) - hip
+	local far = out.Magnitude
+	local want = ZERO
+	if far > 0.12 then
+		local side = out / far
+		local hit = workspace:Raycast(hip, side * (far + 0.62), rays)
+		if hit then
+			want = self.room - side * (far + 0.62 - hit.Distance)
+			want = want.Magnitude > 0.9 and want.Unit * 0.9 or want
+		else
+			want = self.room * 0.94
+		end
+	end
+	self.room = self.room:Lerp(want, 1 - exp(-28 * dt))
+	if self.room.Magnitude > 0.01 then
+		local go = base:VectorToObjectSpace(self.room)
+		n[1] += go.X
+		n[3] += go.Z
+	end
+
 	-- 7 boots
 	local v = (self.pos - was) / max(dt, 1e-3)
 	local fast = v.Magnitude

@@ -79,7 +79,7 @@ def cell(x, z):
     return int((x - X0) / S), int((z - Z0) / S)
 
 
-def flood(fl, start, jump=False, cells=None):
+def flood(fl, start, jump=False, cells=None, edges=None):
     c = cell(start[0], start[2])
     y = min(fl.get(c, []), key=lambda t: abs(t - start[1]), default=None)
     if y is None:
@@ -93,6 +93,8 @@ def flood(fl, start, jump=False, cells=None):
             n = c[0] + d[0], c[1] + d[1]
             best = [t for t in fl.get(n, []) if t <= y + up]
             for t in ([max(best)] if best and not jump else best):
+                if edges is not None and (t >= y - 0.7 or t == max(best)):
+                    edges.setdefault((n, t), []).append((c, y))
                 if (n, t) not in seen and (t >= y - 0.7 or t == max(best)):
                     seen[(n, t)] = (c, y)
                     todo.append((n, t))
@@ -103,6 +105,8 @@ def flood(fl, start, jump=False, cells=None):
                         break
                     far = [t for t in fl.get(m, []) if t <= y + JUMP * 0.6]
                     if far:
+                        if edges is not None:
+                            edges.setdefault((m, max(far)), []).append((c, y))
                         if (m, max(far)) not in seen:
                             seen[(m, max(far))] = (c, y)
                             todo.append((m, max(far)))
@@ -124,12 +128,20 @@ def main():
     states = [("gate shut", set(), 0), ("gate open", {"rope", "car"}, 1), ("shop open", {"rope", "shutter"}, 2)]
     late = {"ShopLamp": 2, "ShopPaper": 2, "ShopStreet": 2}
     early = {n for n, m in D.MARKS.items() if m[2] < 39}
-    notyou = {"Pass1", "Pass2", "Far1", "Far2", "Lot1", "Lot2", "Lot3", "CarStop", "TITO", "FLACO", "RAFA", "NuevoOut", "Target4"}
+    notyou = {"YardPost4", "Pass1", "Pass2", "Far1", "Far2", "Lot1", "Lot2", "Lot3", "CarStop", "TITO", "FLACO", "RAFA", "NuevoOut", "Target4"}
     for title, flags, n in states:
         cells = spans(solid(P, flags))
         fl = floors(cells)
         walk = flood(fl, D.MARKS["START"][:3])
-        leap = flood(fl, D.MARKS["START"][:3], True, cells)
+        edges = {}
+        leap = flood(fl, D.MARKS["START"][:3], True, cells, edges)
+        back, todo = set(), [next(iter(leap))]  # from where can he get back to the start
+        while todo:
+            k = todo.pop()
+            if k not in back:
+                back.add(k)
+                todo += edges.get(k, [])
+        stuck = [k for k in leap if k not in back]
         at = {}
         for c, y in walk:
             at.setdefault(c, []).append(y)
@@ -150,7 +162,9 @@ def main():
             print("   WRONG over the shut gate to", beyond[:5])
         if out:
             print(f"   WRONG out of the map at {len(out)} places, first (x, y, z):", [tuple(float(v) for v in o) for o in out[:: max(1, len(out) // 14)]])
-        bad += len(lost) + len(out) + len(beyond)
+        if stuck:
+            print(f"   WRONG he can not get out again at {len(stuck)} places:", sorted({(round(X0 + c[0] * S), round(float(y), 1), round(Z0 + c[1] * S)) for c, y in stuck})[:12])
+        bad += len(lost) + len(out) + len(beyond) + len(stuck)
     # men: the same with their own size, from Tito's car to the yard and Memo's round
     fl = floors(spans(solid(P, {"rope", "car"}, "man")))
     for a, b in [("TITO", "CrewFire"), ("FLACO", "CrewFire"), ("RAFA", "YardPost1"), ("MEMO", "Memo10"), ("BETO", "YardDoor"), ("LOADER", "YardDoor"), ("NUEVO", "NuevoOut"), ("Memo10", "MemoOut")]:

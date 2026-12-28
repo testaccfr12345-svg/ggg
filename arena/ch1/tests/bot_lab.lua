@@ -1,4 +1,4 @@
--- plays the part LAB (client). workspace attribute Run_ = "walk" (start to the menu after LAB2) | "falls" (a fall at every checkpoint) | "pause" | "quit" (quit and CONTINUE at every checkpoint)
+-- plays the part LAB (client). workspace attribute Run_ = "walk" (start to the menu after LAB2) | "falls" (a fall at every checkpoint) | "pause" | "quit" (quit and CONTINUE at every checkpoint) | "lost" (the clock runs out: back to an earlier checkpoint)
 -- MissionClient does the talking with the director, the bot walks, uses and looks. "WRONG ..." = something is not as it has to be: tests/run.py counts them
 local RS = game:GetService("ReplicatedStorage")
 local player = T.plr()
@@ -48,7 +48,9 @@ function P.room()
 	walk({ 0, 14 }, { 6, 12 }) use("shutter1", true) -- the key is missing: no word
 	use("key") wait4(function() return player.Backpack:FindFirstChild("Knife") end, 3, "the knife") nap(0.3) is("the key is gone", map().Props.Key.LocalTransparencyModifier, 1)
 	use("box") nap(0.5) use("box") wait4(function() return told["count:boxes:2"] end, 3, "a box twice")
-	use("S1") walk({ -8, 17 }) ; use("lever") use("cut") nap(1) is("rope fell", map().Moving.Rope.Position.Y < 2, true)
+	if _G.grip then step("valve", walk) _G.grip("valve", 0.4) nap(0.3) is("let go", flag("valve1"), nil) use("valve") is("held on", flag("valve1"), true) is("held to the end", flag("valve2"), true) end
+	if not map():GetAttribute("T_S1") then use("S1") end walk({ -8, 17 }) ; -- found is found, also after a new try
+	 use("lever") use("cut") nap(1) is("rope fell", map().Moving.Rope.Position.Y < 2, true)
 	RS.Struck:Fire(map().Lights.Lamp.Glass, "bullet", Vector3.new(-10, 9, 5), Vector3.xAxis) wait4(function() return flag("broke_lamp1") end, 3, "the broken lamp")
 	RS.Struck:Fire(map().Props.Bottle, "bullet", Vector3.new(7, 3, 8.6), Vector3.xAxis) RS.Struck:Fire(map().Props.Glass, "bullet", Vector3.new(-30, 6, 21), Vector3.zAxis)
 	RS.Struck:Fire(map().Props.Bin.Can, "slam", Vector3.new(-14, 2, 26), Vector3.xAxis) RS.Struck:Fire(map().Props.Camera.Head, "bullet", Vector3.new(24, 8, -9), Vector3.zAxis)
@@ -72,6 +74,9 @@ if KIND == "falls" then
 	R.room = function(n) if n == 1 then nap(3) hurt() elseif n == 2 then walk({ 0, 24 }) use("door1") nap(1) walk({ 0, 14 }, { 6, 12 }) use("key") nap(1) RS.Struck:Fire(map().Lights.Lamp.Glass, "bullet", Vector3.new(-10, 9, 5), Vector3.xAxis) nap(1) hurt()
 		else is("the lamp burns again", flag("broke_lamp1"), nil) is("the key lies there again", map().Props.Key.LocalTransparencyModifier, 0) is("the door is shut again", map().Moving.Door.Leaf.CanCollide, true) is("no knife", player.Backpack:FindFirstChild("Knife"), nil) P.room() end end
 	R.ride = function(n) if n == 1 then nap(1) out("I DIE past Vitals") ask:InvokeServer("kill") nap(1) ask:InvokeServer("hurt") P.ride() else P.ride() end end
+elseif KIND == "lost" then
+	R.back = function(n) if n == 1 then nap(50) wrong("the clock did not run out") else P.back() end end
+	R.room = function(n) if n == 2 then is("too late: the door is shut again", flag("door1"), nil) is("no clock at the old checkpoint", flag("late"), nil) end P.room() end
 elseif KIND == "pause" then
 	R.back = function() local t = workspace:GetServerTimeNow() nap(1) remote:FireServer("pause", true) nap(6) is("nothing happens in the pause", flag("late"), nil) remote:FireServer("pause", false) P.back() end
 end
@@ -87,7 +92,7 @@ local function on(what, a, b)
 			local s = {} for _, p in b.people do table.insert(s, p.who .. (p.seen and " saw" or "") .. (p.alive and " lives" or " down")) end
 			out(string.format("END %s %.0f s, falls %d, seen %d, papers %d of %d, after %s |", b.title, b.time, b.falls, b.seen, b.papers[1], b.papers[2], b.after and b.after.id or "-"), table.concat(s, ", "))
 			is("papers", b.papers[1], 1)
-			local book = ask:InvokeServer("book") is("done", book.done.LAB, true) is("fact", book.facts.paid, true) is("side seen", book.facts.sawSide, true) is("secret with its part", book.secrets["LAB:S1"], true) is("photo with its part", book.photos["LAB:P1"], true)
+			local book = ask:InvokeServer("book") is("done", book.done.LAB, true) is("fact", book.facts.paid, true) is("kept flag", book.facts.solved, true) is("side seen", book.facts.sawSide, true) is("secret with its part", book.secrets["LAB:S1"], true) is("photo with its part", book.photos["LAB:P1"], true)
 			task.delay(1, function() out("NEXT") remote:FireServer("next") end)
 		elseif a == "menu" and ends > 0 then _G.DONE = true out("DONE") end
 	elseif what == "beat" then

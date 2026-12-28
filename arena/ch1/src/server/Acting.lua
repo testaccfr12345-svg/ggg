@@ -23,7 +23,8 @@ end
 -- ===== places
 local function place(where: any) -- where somebody's feet stand there, turned to where one looks
 	if typeof(where) == "Instance" then
-		local low = where.CFrame * CFrame.new(0, -where.Size.Y / 2, 0)
+		local part = where :: BasePart
+		local low = part.CFrame * CFrame.new(0, -part.Size.Y / 2, 0)
 		local look = low.LookVector * FLAT
 		return look.Magnitude > 0.05 and CFrame.lookAt(low.Position, low.Position + look) or CFrame.new(low.Position)
 	elseif typeof(where) == "CFrame" then

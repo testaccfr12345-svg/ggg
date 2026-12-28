@@ -60,7 +60,7 @@ def wedge(n, x0, x1, y0, y1, z0, z1, up, look=None, to="Ground", **o):
 
 
 def steps(n, x0, x1, y0, y1, z0, z1, up, count, look, to="Ground"):
-    wedge(n + "Ramp", x0, x1, y0, y1, z0, z1, up)
+    wedge(n + "Ramp", x0, x1, y0, y1, z0, z1, up, **({} if look == "grate" else {"a": {"Surface": True}}))      # steel steps are open: eyes and bullets go through
     for i in range(count):
         h0, h1 = y0 + (y1 - y0) * i / count, y0 + (y1 - y0) * (i + 1) / count
         if up in "+x-x":
@@ -126,7 +126,7 @@ def thing(n, kind=None, pivot=None, to="Moving", parts=(), **a):
 
 # ===== things that stand about: boxes one bumps into (x, y, z of the middle, w, h, d), material. The finished model (same name) is laid over them as soon as it is there
 STAND = {
-    "SaltPallet": ("sack", [(0, 1.6, 0, 4.1, 3.2, 3.45)]), "PalletStack": ("wood", [(0, 1.6, 0, 4.05, 3.2, 3.4)]), "GunStack": ("wood", [(0, 1.62, 0, 5.1, 3.24, 3.9)]), "Cartons": ("goods", [(-1, 1.45, 0, 1.7, 2.9, 1.3), (1.05, 1.1, -.1, 2.3, 2.2, 1.5)]),
+    "SaltPallet": ("sack", [(0, 1.6, 0, 4.1, 3.2, 3.45)]), "SaltTower": ("sack", [(0, 3.2, 0, 4.1, 6.4, 3.45)]), "PalletStack": ("wood", [(0, 1.6, 0, 4.05, 3.2, 3.4)]), "GunStack": ("wood", [(0, 1.62, 0, 5.1, 3.24, 3.9)]), "Cartons": ("goods", [(-1, 1.45, 0, 1.7, 2.9, 1.3), (1.05, 1.1, -.1, 2.3, 2.2, 1.5)]),
     "CartonWall": ("goods", [(0, 1.6, 0, 4.4, 3.2, 2.2)]), "NailCrate": ("wood", [(0, .24, 0, 4, .48, 3.34), (0, 1.17, 0, 4.7, 1.38, 1.85)]), "RackSacks": ("rack", [(0, 7.8, 0, 10.2, 8.4, 3.6), (2.6, 1.8, 0, 4.6, 3.6, 3.5)]),
     "RackBoxes": ("rack", [(0, 7.8, 0, 10.2, 8.4, 3.6), (-2.6, 1.8, 0, 4.6, 3.6, 3.5)]), "RackFull": ("rack", [(0, 6, 0, 10.2, 12, 3.6)]), "Forklift": ("green", [(0, 2.0, 1.4, 3.6, 3.4, 5.6), (0, 5.2, .5, 3.1, 3.7, 3.9), (0, 3.6, -3.0, 2.0, 7, .7)]),
     "Loader": ("green", [(0, 3.2, 3.2, 6.6, 6.4, 9.0), (0, 7.8, 1.6, 5.0, 3.6, 4.8), (0, 2.6, -4.2, 5.4, 3.4, 6.0), (0, 1.9, -9.0, 7.8, 3.6, 3.6)]), "Truck": ("petrol", [(0, 5.9, 2.9, 8.6, 10.4, 15.6), (0, 4.4, -7.9, 8.0, 8.0, 5.6)]),
@@ -241,7 +241,7 @@ prop("Bench", 28.6, F, -40.5, 0)
 prop("GunStack", 17.2, G, 5.2, 0, n="GunStack1"); prop("GunStack", 28.4, G, 7.4, 90, n="GunStack2"); prop("GunStack", 24.6, G, 16.4, 0, n="GunStack3"); prop("GunRack", 34.4, G, 9.5, -90); prop("WorkBench", 33.4, G, 17.2, -90, s=.8)
 # OFFICE. He sits with his back to the door and looks out over the yard: his is the lit window. The desk stands free, one can walk around it
 prop("SteelDesk", 25.4, G, 40.4, 180); prop("OfficeChair", 25.4, G, 37.6, 0); prop("FilingCabinet", 34, G, 42.8, -90); prop("FilingCabinet", 34, G, 41.1, -90, n="FilingCabinet2"); prop("FilingCabinet", 34, G, 39.4, -90, n="FilingCabinet3")
-prop("Cot", 9, G, 41, 0); prop("OfficeChair", 14.6, G, 43, 200, n="NephewChair")
+prop("Cot", 9, G, 41, 0); prop("OfficeChair", 13.6, G, 42.6, 175, n="NephewChair")
 prop("Bench", 13.6, G, 29.6, 90, n="LandingBench")
 
 # ===== RAMP: the dock before the only door, steel ramp for the loader, steps down to the switch
@@ -265,7 +265,7 @@ wedge("BeltFoot", -32.5, -25.5, 0, .9, 84, 87.5, "-z", "saltheap", a={"Noise": 1
 # ===== SALTYARD: six heaps, the loader, boards. The boards are quiet, the salt is not
 HEAPS = [("Heap1", -14, 96.5, 8.6, 6.6), ("Heap2", 11.5, 98, 8.2, 6.4), ("Heap3", 31, 95.5, 8.4, 6.6), ("Heap4", -31, 97.5, 7.2, 6.2), ("Heap5", 11, 74, 9.2, 7.0), ("Heap6", 29.5, 57.5, 8.4, 6.6)]
 L["heaps"] = [{"n": n, "at": [x, 0, z], "r": r, "h": h} for n, x, z, r, h in HEAPS]
-prop("Loader", 31, 0, 77, 8); prop("SaltPallet", -10.2, 0, 81.5, 12); prop("PalletStack", -19.5, 0, 68.5, 5); prop("SaltPallet", -21.6, 0, 56.4, 4); prop("SaltPallet", 1.2, 0, 60.5, 88); prop("RoadBarrier", 14, 0, 58.5, 12); prop("SackHeap", 21.8, 0, 81.2, 30); prop("Drum", 36.8, 0, 66, 0); prop("Drum", 38, 0, 67.8, 0, n="Drum2"); prop("Skip", 12, 0, 50.6, 90)
+prop("Loader", 31, 0, 77, 8); prop("SaltPallet", -10.2, 0, 81.5, 12); prop("PalletStack", -19.5, 0, 68.5, 5); prop("SaltTower", -20.6, 0, 57.2, 4); prop("SaltPallet", 1.2, 0, 60.5, 88); prop("RoadBarrier", 14, 0, 58.5, 12); prop("SackHeap", 21.8, 0, 81.2, 30); prop("Drum", 36.8, 0, 66, 0); prop("Drum", 38, 0, 67.8, 0, n="Drum2"); prop("Skip", 12, 0, 50.6, 90)
 BOARDS = [(-1.6, 107.5), (-1.2, 88.5), (-5.0, 80.5), (-5.2, 67.0)]
 for (x0, z0), (x1, z1) in zip(BOARDS, BOARDS[1:]):
     n = max(1, round(math.hypot(x1 - x0, z1 - z0) / 6.2)); yaw = math.degrees(math.atan2(x1 - x0, z1 - z0))
@@ -314,7 +314,8 @@ leaf("CageDoorW", "cage", (11.48, G, CAGE_W[0]), 11.4, 11.56, G, 25.1, *CAGE_W, 
 leaf("SideDoor", "sidedoor", (N_SIDE[1], F, -45.5), N_SIDE[0], N_SIDE[1], F, N_SIDE[3], -45.65, -45.35, 96)
 thing("QuayGate", "shutter", [-25, F, -45.5], parts=[("Slat", (N_GATE[0], N_GATE[1], F + i * .5, F + i * .5 + .48, -45.6, -45.4), "steel") for i in range(20)], Flag="gate", Open=9.4, Top=14.2, Grip=.1, Seconds=2.6, Sound="shutter_up")
 thing("NailLid", "door", [13.6, F + 1.87, -24.52], parts=[("Lid", (11.23, 15.97, F + 1.72, F + 2.0, -24.55, -22.65), "wood", {"solid": False})], Flag="newnails", Open=[-104, 0, 0], Seconds=.7, Sound="crate_open")
-thing("StairLampGlass", "lamp", [1.2, 21.6, -42.2], to="Props", parts=[("Glass", (.8, 1.6, 21.4, 21.8, -42.6, -41.8), "glow", {"solid": False})], Id="LS")
+LS = (-4.5, 16.4, -37.4)
+thing("LampLS", "lamp", [*LS], to="Props", parts=[("Shade", (LS[0] - 1.1, LS[0] + 1.1, LS[1] + .1, LS[1] + .8, LS[2] - 1.1, LS[2] + 1.1), "steel", {"solid": False}), ("Glass", (LS[0] - .4, LS[0] + .4, LS[1] - .25, LS[1] + .15, LS[2] - .4, LS[2] + .4), "glow", {"solid": False}), ("Wire", (LS[0] - .05, LS[0] + .05, LS[1] + .8, 28, LS[2] - .05, LS[2] + .05), "dark", {"solid": False})], Id="LS")
 thing("TitoPhone", "show", [22.9, G + 2.95, 41], parts=[("Phone", (22.7, 23.1, G + 2.92, G + 2.98, 40.6, 41.35), "dark", {"solid": False})], Flag="putphone")
 thing("DeskPhone", None, [27.6, G + 2.9, 40.2], to="Props", parts=[("Phone", (27.1, 28.1, G + 2.92, G + 3.3, 39.8, 40.7), "dark", {"solid": False})])
 thing("GreyCase", None, [33.6, G + .5, 34], to="Props", parts=[("Case", (32.8, 34.4, G, G + 1.1, 32.9, 35.1), "steel", {"solid": True})]); thing("Envelope", "item", [24.6, G + 2.95, 40.9], to="Props", parts=[("Paper", (24.1, 25.1, G + 2.92, G + 2.99, 40.6, 41.3), "paper", {"solid": False})], Id="brother")
@@ -340,7 +341,7 @@ WARM, TUBE, COLD, MOON, BULB = [255, 214, 168], [222, 255, 232], [208, 224, 255]
 D = (0, -1, 0)
 lamp("R1", "barn", -10, 13.2, 48.6, WARM, 5, 30, 118, (0, -.94, .34), "Ramp", 11, shadow=1, body="BarnLamp")
 lamp("L1", "bulb", *[LANES[0][k] for k in (2, 3, 4)], BULB, 4.2, 34, 118, D, "Lane1", 10.5, shadow=1); lamp("L2", "bulb", *[LANES[1][k] for k in (2, 3, 4)], BULB, 4.2, 34, 118, D, "Lane2", 10.5, shadow=1); lamp("L3", "bulb", *[LANES[2][k] for k in (2, 3, 4)], BULB, 4.2, 32, 122, D, "Lane3", 10.5, shadow=1)
-lamp("LS", "bulb", 1.2, 21.4, -42.2, BULB, 4, 34, 130, D, "Stairs", 12, shadow=1)
+lamp("LS", "bulb", *LS, BULB, 4.4, 34, 124, D, "Stairs", 11.5, shadow=1)
 lamp("LK", "tube", 28, 12.6, -37, TUBE, 2.4, 22, 150, D, "Locker", 9)
 lamp("O1", "desk", 23.4, 22.2, 40.2, BULB, 3.4, 18, 120, (.35, -.9, 0), "Office", 7, shadow=1); lamp("O2", "bulb", 25.4, 26.4, 38, BULB, 1.6, 26, 0, None, "Office", 10); lamp("O3", "bulb", 11, 26, 38, BULB, 1.6, 20, 0, None, "Nephew", 8)
 lamp("LD", "bulb", 20, 26.2, 26, BULB, 2.2, 26, 130, D, "Deck", 9); lamp("CG", "tube", 23, 26.4, 11, TUBE, 2.6, 28, 150, D, "Cage", 11)
@@ -360,7 +361,7 @@ mark("PlayerStart", 1.5, 0, 113.6, 3, 60); mark("FENCE", 1.5, 0, 113.6, 3, 60); 
 # people of the road and the yard
 mark("RosaStart", -5.9, 0, 118.9, 2, 112); mark("GOYO", 20.6, 0, 86, 16, 80); mark("GOYO_1", 20.6, 0, 86, 16, 80); mark("GOYO_2", 25.5, 0, 84.6, 31, 84); mark("GOYO_3", 20.5, 0, 68.5, 12, 74)
 mark("M2_1", 16.8, 0, 87.2, 20.6, 86); mark("M2_1_1", 4.0, 0, 86.6, -6, 84); mark("M2_1_2", -14.5, 0, 84, -29, 88); mark("M2_1_3", -21.8, 0, 76, -20, 50); mark("M2_1_4", -13, 0, 70, 2, 66); mark("M2_1_5", 18.5, 0, 64.5, 30, 78)
-mark("M2_2", -12.4, F, 48.8, -9, 70); mark("M2_2_1", -6.2, F, 48.8, 4, 70); mark("RampSwitch", -24.5, 0, 48.6, -24.5, 40); mark("RampWait", -23.6, 0, 59.4, -24.5, 48)
+mark("M2_2", -12.4, F, 48.8, -9, 70); mark("M2_2_1", -6.2, F, 48.8, 4, 70); mark("RampSwitch", -24.5, 0, 48.6, -24.5, 40); mark("RampWait", -24.6, 0, 60.4, -24.5, 48)
 # the hall. Three men with flashlights, one in every lane; LampWork = where he stands under the lamp (4 s, his back to the way you come)
 mark("M2_3", -23.8, F, 17, -23.8, -20); mark("M2_3_1", -23.8, F, 25, -23.8, 40); mark("M2_3_2", -22.2, F, 8, -23.8, -20); mark("M2_3_3", -24.8, F, -9, -24, -30); mark("M2_3_4", -22, F, -22.5, -24, -45); mark("M2_3_5", -11.7, F, 6.3, 0, 6.3)
 mark("M2_4", .2, F, -12, 0, 30); mark("M2_4_1", -.5, F, 9.5, 0, 40); mark("M2_4_2", .4, F, 30, 0, 45); mark("M2_4_3", 11.6, F, 16.5, 24, 16.5); mark("M2_4_4", .6, F, -23.6, 8, -40)
@@ -369,7 +370,7 @@ for i, (id, zone, x, y, z) in enumerate(LANES): mark("LampWork" + str(i + 1), x 
 mark("M2_6", -6.9, 8, -42.2, -8, -20); mark("M2_6_1", -6.9, 8, -42.2, 10, -30); mark("LampWorkStairs", 8.6, G, -42.2, 14, -42.2)
 mark("RampLook", -10, F, 41.2, -10, 10); mark("BeltTop", -29, 11.2, 42.8, -26, 0)
 # the office: he sits, back to the door. Where they go afterwards
-mark("CONTA", 25.4, G, 37.6, 25.4, 45); mark("ContaTurn", 27.6, G, 36.2, 30.5, 33); mark("ContaCase", 31.4, G, 35.6, 33.6, 34); mark("ContaKnock", 18.3, G, 40.9, 16, 40.9); mark("NEPHEW", 14.6, G, 43, 9, 38); mark("NephewFeet", 15.4, G, 37.5, 17, 37.5); mark("NephewDoorIn", 18.6, G, 37.5, 25, 38)
+mark("CONTA", 25.4, G, 37.6, 25.4, 45, Seat=True); mark("ContaTurn", 27.6, G, 36.2, 30.5, 33); mark("ContaCase", 31.4, G, 35.6, 33.6, 34); mark("ContaKnock", 18.3, G, 40.9, 16, 40.9); mark("NEPHEW", 13.6, G, 42.6, 13, 36, Seat=True); mark("NephewFeet", 15.4, G, 37.5, 17, 37.5); mark("NephewDoorIn", 18.6, G, 37.5, 25, 38)
 mark("ScenePlayer", 29.6, G, 41.2, 25.4, 38.4); mark("Leave1", 30.7, G, 28.6, 20, 26); mark("Leave2", 9, G, 24, 9, 0); mark("Leave3", 9, G, -36, 9, -42); mark("Leave4", -16.8, F, -42.2, -25, -44); mark("Leave5", -25, F, -40.5, -25, -50)
 # seen from the window of the gallery: Conta and the nephew pass the two men at the truck and go into the fog
 mark("Lookout", 10, G, -43.4, 4, -60); mark("Pass1", -25, F, -48.5, -10, -57); mark("Pass2", -11.6, F, -57.2, 4, -57.2); mark("Pass3", 1.6, F, -57.2, 20, -56); mark("Pass4", 26, F, -55.5, 60, -55.5); mark("Pass5", 74, F, -60, 90, -60)
