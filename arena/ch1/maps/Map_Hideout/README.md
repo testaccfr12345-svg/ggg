@@ -16,6 +16,8 @@ Everything stands in `data.py`. After a change: `python3 make.py` (layout.json, 
 - **Lane:** he stands on the chalk line (mark `LaneShoot`), 24 studs to the plank with the five cans, sacks behind it.
 - **The ladder** (flag `ladder`, from Tuesday of H4 on): he walks up from the west side to the platform (mark `SignYou`, 3.9 high), rails keep him on it. The bare bolt is the left end of the sign.
 
+- **Light:** the sun stands over the street (Latitude 60), so by day the front is lit and the sun comes through the open roll door to the wreck. All times: `TIMES` in make.py.
+
 ## The visits
 At the start of a visit set its flags: `for _, f in require(RS.Look.Map_Hideout).visits.H4 do` ... `{ "flag", f }`. Everything that is only there in some visits hangs on them. All other flags are set by the beats.
 <!-- visits -->
@@ -358,7 +360,7 @@ Folder `Cams`: a part each, its CFrame is the camera.
 ## Tests
 - `python3 make.py walk uses` (20 s, no engine): a body of 2 x 5 from the first place to every mark in four visits; every use in the beat it is for: near enough to his eyes and nothing in between, by the rules of `Use.lua` (list `WHEN` in plan.py).
 - `python3 tests/world.py maps Map_Hideout` (1 s, no engine): what Props, Maps and Places would stumble over. That "nothing follows" the flags `backdoor` and `salDoor` is no mistake: the hinges come out of the door models.
-- `tools/play.py PLACE --quick --secs 230 --server maps/Map_Hideout/walk_server.lua@1 --client maps/Map_Hideout/walk_client.lua@1`: the path finder of the engine to every mark, then the real body walks through shop, lane, street, Sal and up the ladder, looks at every use, runs and jumps against the borders.
+- `tools/play.py PLACE --quick --secs 112 --server maps/Map_Hideout/walk_server.lua@1 --client maps/Map_Hideout/walk_client.lua@1`: the path finder of the engine to every mark, then the real body walks through shop, lane, street, Sal and up the ladder and down, looks at every use (`--secs 170`: then he also runs and jumps against the borders).
 - `python3 see.py x --count` (40 s, no engine): triangles in 16 views, things behind walls counted too. Now 25 to 133 k, only out of Sal's window to the open shop 174 k (`salout`): the look must not add there, `House_Far_a` 12 k and the sedan 11 k are the first to make lighter.
 - In H1 to H4 the marks behind the curb and at Sal's cannot be reached: that is the edge he does not cross before the flag `cross`.
 

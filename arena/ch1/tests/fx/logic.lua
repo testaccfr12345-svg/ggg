@@ -1,4 +1,4 @@
--- everything once, without pictures: no error, limits kept, nothing stays behind. Prints OK or what is wrong
+-- everything once, without pictures: no error, limits kept, nothing stays behind. Prints OK or what is wrong.  run.py logic --quick --secs 65
 local RS, RunService = game:GetService("RunService") and game:GetService("ReplicatedStorage"), game:GetService("RunService")
 local Graphics = require(RS.Graphics)
 Stage.hall(false)
@@ -92,6 +92,8 @@ check(Debris.count() == 0, "no piece left", Debris.count())
 check(most <= 40, "never more than 40 pieces", most)
 -- the blast, and a fall in the middle of it
 local cf = CFrame.lookAlong(Vector3.new(0, 0, -110), Vector3.zAxis)
+local slab, leaf = Stage.map.RoofSlab, Stage.map.RollDoor
+local lay = slab.CFrame
 local b = Blast.near(cf, 1)
 check(b.arrives > 0.05 and b.arrives < 0.6, "the wave arrives after", b.arrives)
 local tmax = Vector3.zero
@@ -100,17 +102,20 @@ for _ = 1, 40 do
 	tmax = tmax:Max(Blast.turn():Abs())
 end
 check(tmax.Magnitude > 0.5 and tmax.Magnitude < 6, "the head", tmax)
+check(slab.Position.Y - lay.Y > 2 and leaf.LocalTransparencyModifier == 1, "the roof is in the air, the door leaf flies", slab.Position.Y - lay.Y)
 task.wait(1)
 workspace:SetAttribute("Run", 7)
 task.wait(0.2)
 check(Fx.count() == 0 and kids() == 0 and Debris.count() == 0, "a new try clears everything", Fx.count(), kids(), Debris.count())
 check(Blast.turn() == Vector3.zero, "the head is still")
+check((slab.Position - lay.Position).Magnitude < 1e-3 and leaf.LocalTransparencyModifier == 0, "roof and door are whole again")
 local hang = Stage.map.HangLamp
 check((hang.Cord.Position - Vector3.new(16.4, 9.5, 30.6)).Magnitude < 1e-3, "the lamp hangs as before")
 -- far, to its very end
 b = Blast.far(cf, Vector3.new(120, 26, 90), { seconds = 6 })
 task.wait(6 + 13.5)
 check(b.dead and Fx.count() <= 1, "the far one is over, only its sheets still lie there", Fx.count())
+check(slab.Position.Y - lay.Y < 1 and (slab.CFrame.RightVector - lay.RightVector).Magnitude > 0.02, "the roof lies there, crooked", slab.Position.Y - lay.Y)
 Stage.map:Destroy()
 task.wait(0.2)
 check(kids() == 0, "map gone, everything gone", kids())

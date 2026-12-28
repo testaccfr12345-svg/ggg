@@ -496,11 +496,14 @@ function Draw:down(at, T, deep)
 	self.off, self.T, self.from, self.deep = at, math.max(0.08, T - 0.03), {}, deep or 1 -- out of the picture two frames before it is hidden
 end
 -- fully out again (character reset)
-function Draw:hide()
+function Draw:hide(p)
 	self.at, self.off, self.from = nil, nil, nil
 	for _, n in ipairs(AXES) do
-		self.a[n].p, self.a[n].v = 1, 0
+		self.a[n].p, self.a[n].v = p or 1, 0
 	end
+end
+function Draw:there() -- at the hold already, nothing to draw
+	self:hide(0)
 end
 function Draw:step(now, dt)
 	local a, c = self.a, self.c

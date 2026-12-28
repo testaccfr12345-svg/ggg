@@ -1,5 +1,5 @@
 -- THE HIT: who is about to notice him (ReplicatedStorage.Aware, only on the client). Every man and every guard camera (CollectionService tag `Watcher`) carries the attribute
--- Aware 0..1, written by the server. Under a small value there is nothing on the screen. Then a line of light, as under a door that opens: it lies on a circle around the middle,
+-- Aware 0..1, written by the server. Under a small value there is nothing on the screen. Then a short stroke of light on the dark glass of all our words: it lies on a circle around the middle,
 -- always on the side of the one who looks, and grows as he gets surer. Full = he knows: it turns red for a moment and is gone, from then on his shout and his gun speak.
 -- It waits a moment before it shrinks, so it does not flicker at the edge of his view. Never more than three.
 -- Aware.enable(on)      off = everything gone at once, also what is remembered of men who know him already
@@ -15,10 +15,13 @@ local Ui = require(RS:WaitForChild("Ui"))
 -- ============================================================ THE LOOK: all numbers, only here (points on an iPhone 11, seconds)
 local LOOK = {
 	order = 6, -- over the buttons: on small phones they come close
-	round = 0.17, -- radius of the circle, part of the height of the screen
-	from = 0.15, -- nothing under this
-	short = 16, long = 64, thick = 3, -- the line at `from` and at 1
-	rim = 1, dark = 0.45, -- a dark edge around it, else it is lost on bright ground. dark = how clear that is
+	-- UI_SPEC (NIGHT GLASS), notice(): the numbers of its picture
+	round = 70 / 414, -- radius of the circle, part of the height of the screen
+	from = 0.05, -- nothing under this
+	short = 16, long = 64, thick = 2, -- the stroke at 0 and at 1
+	color = Color3.fromRGB(255, 252, 246), light = { 0.55, 1 }, -- how bright at 0 and at 1
+	glass = { high = 9, tail = 26, over = 2, dark = 0.74, picture = 104 }, -- the dark behind it: its soft ends, how far the full dark goes over the stroke, how solid, one end in the picture (4 px a point)
+	weak = { 0.06, 0.5, 0.2 }, -- he only had a feeling: at 0.06 half as strong, from 0.2 on all of it
 	most = 3, beside = 14, -- so many at once, two within so many degrees are one
 	rise = 14, wait = 1.0, fall = 0.5, -- how fast it follows (1/s), how long it waits, how much of 1 it loses in a second
 	red = 0.5, go = 0.18, -- how long it is red when it is full, fade
@@ -35,8 +38,9 @@ gui.Enabled = false
 local function lineOf(i)
 	local l = lines[i]
 	if not l then
-		local rim = Instance.new("Frame")
-		rim.Name, rim.BorderSizePixel, rim.BackgroundColor3, rim.AnchorPoint, rim.Visible = "Line" .. i, 0, Ui.C.BG, Vector2.new(0.5, 0.5), false
+		local rim = Instance.new("ImageLabel")
+		rim.Name, rim.BackgroundTransparency, rim.Image, rim.ImageColor3, rim.AnchorPoint, rim.Visible = "Line" .. i, 1, Ui.image("AwareGlass"), Ui.C.BLACK, Vector2.new(0.5, 0.5), false
+		rim.ScaleType, rim.SliceCenter = Enum.ScaleType.Slice, Rect.new(LOOK.glass.picture, 0, LOOK.glass.picture + 16, 36)
 		local light = Instance.new("Frame")
 		light.Name, light.BorderSizePixel, light.AnchorPoint, light.Position, light.Parent = "Light", 0, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), rim
 		rim.Parent = gui
@@ -54,15 +58,17 @@ local function draw(l, angle, level, seen, red) -- angle in degrees, 0 = ahead, 
 	local k = Ui.k()
 	local _, h = Ui.screen()
 	local r, a = h * LOOK.round, math.rad(angle)
-	local u = math.clamp((level - LOOK.from) / (1 - LOOK.from), 0, 1)
-	local long, thick, rim = (LOOK.short + (LOOK.long - LOOK.short) * u) * k, LOOK.thick * k, LOOK.rim * k
-	l.rim.Size = UDim2.fromOffset(long + 2 * rim, thick + 2 * rim)
-	l.light.Size = UDim2.fromOffset(long, thick)
+	local u, G, W = math.clamp(level, 0, 1), LOOK.glass, LOOK.weak
+	local long = (LOOK.short + (LOOK.long - LOOK.short) * u) * k
+	seen *= math.clamp(W[2] + (1 - W[2]) * (level - W[1]) / (W[3] - W[1]), W[2], 1)
+	l.rim.SliceScale = G.tail * k / G.picture
+	l.rim.Size = UDim2.fromOffset(long + 2 * (G.over + G.tail) * k, G.high * k)
+	l.light.Size = UDim2.fromOffset(long, LOOK.thick * k)
 	l.rim.Position = UDim2.new(0.5, math.sin(a) * r, 0.5, -math.cos(a) * r)
 	l.rim.Rotation = angle
-	l.rim.BackgroundTransparency = 1 - (1 - LOOK.dark) * seen
-	l.light.BackgroundTransparency = 1 - seen
-	l.light.BackgroundColor3 = red and Ui.C.RED or Ui.C.W
+	l.rim.ImageTransparency = 1 - G.dark * seen
+	l.light.BackgroundTransparency = 1 - (red and 1 or LOOK.light[1] + (LOOK.light[2] - LOOK.light[1]) * u) * seen
+	l.light.BackgroundColor3 = red and Ui.C.RED or LOOK.color
 	l.rim.Visible = true
 end
 

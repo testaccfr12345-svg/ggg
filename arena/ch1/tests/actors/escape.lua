@@ -57,7 +57,7 @@ task.wait(2.2)
 local at = r.Position
 A.check(m:GetAttribute("LookAt") == "you" and r.AssemblyLinearVelocity.Magnitude < 0.5, "he waits at mark 7 and looks back", at, m:GetAttribute("Gap"))
 A.reached("CAP", "Run10", 14)
-halt = A.now() + 2.5 -- the plank costs you time: he has a moment to phone
+halt = A.now() + 3.4 -- the plank costs you time: he has a moment to phone
 A.reached("CAP", "Run14", 30)
 far:Disconnect() run:Disconnect()
 local names = {}

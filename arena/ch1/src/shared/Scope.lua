@@ -26,6 +26,7 @@ local UIS = game:GetService("UserInputService")
 
 local Control = require(RS:WaitForChild("Control"))
 local Ui = require(RS:WaitForChild("Ui"))
+local KeyRow = require(RS:WaitForChild("KeyRow"))
 local Late = require(RS:WaitForChild("Late"))
 local Mix, Places = Late.get("Mix"), Late.get("Places")
 local player = Players.LocalPlayer
@@ -41,7 +42,7 @@ local LOOK = {
 		breath = { hold = 3.5, back = 3.0, gasp = 1.6 }, -- seconds
 	},
 	glass = {
-		high = 0.94, apart = 0, come = 0.18, go = 0.16, lens = 0.22,
+		high = 0.94, come = 0.18, go = 0.16, lens = 0.22, -- high = diameter of each of the two circles
 		zoom = { 4 },
 		sway = { rest = 5, held = 1, after = 7, low = 0.7 },
 		breath = { hold = 3.5, back = 3.0, gasp = 1.6 },
@@ -59,7 +60,9 @@ local LOOK = {
 	},
 	order = { glass = 2, buttons = 5 },
 }
-local PIC = { size = 1024, hole = 0.45 } -- Ui_ScopeTube: black with a round hole, radius of the hole = 0.45 of its width
+-- the pictures: black with one round hole, or with two that lie over each other. wide = width by height, hole = radius of a hole, apart = its middle beside the middle, both as parts of the height
+local PIC = { awm = { image = "ScopeTube", wide = 1, hole = 0.45, apart = 0 }, glass = { image = "GlassTwo", wide = 1.6, hole = 0.45, apart = 0.216 } }
+local SLIP = 8 -- so far a finger on FIRE has to go before it turns the view, points
 
 S.Spotted, S.Away = Instance.new("BindableEvent"), Instance.new("BindableEvent")
 
@@ -123,7 +126,7 @@ Instance.new("UICorner", bell).CornerRadius = UDim.new(0.5, 0)
 local bellLine = Instance.new("UIStroke")
 bellLine.Color, bellLine.Parent = Ui.C.W, bell
 
-local radius = 178 -- of the glass, points
+local radius, apart = 178, 0 -- of the glass, and how far the middles of the two stand beside the middle: points
 local function even(n)
 	return max(2, math.floor(n / 2 + 0.5) * 2)
 end
@@ -131,9 +134,12 @@ local function layout()
 	local look = now and now.look or LOOK.awm
 	local w, h = Ui.screen()
 	radius = math.floor(h * look.high / 2 + 0.5)
-	local side = even(radius / PIC.hole)
-	tube.Size, veil.Size = UDim2.fromOffset(side, side), UDim2.fromOffset(side, side)
-	local x, y = math.ceil((w - side) / 2) + 2, math.ceil((h - side) / 2) + 2 -- two points under the picture: no gap
+	local pic = PIC[now and now.kind or "awm"]
+	local side = even(radius / pic.hole)
+	local wide = even(side * pic.wide)
+	apart = side * pic.apart
+	tube.Image, tube.Size, veil.Size = Ui.image(pic.image), UDim2.fromOffset(wide, side), UDim2.fromOffset(side, side)
+	local x, y = math.ceil((w - wide) / 2) + 2, math.ceil((h - side) / 2) + 2 -- two points under the picture: no gap
 	sides[1].Size, sides[1].Position = UDim2.new(0, max(0, x), 1, 0), UDim2.fromOffset(0, 0)
 	sides[2].Size, sides[2].Position = UDim2.new(0, max(0, x), 1, 0), UDim2.new(1, -max(0, x), 0, 0)
 	sides[3].Size, sides[3].Position = UDim2.new(1, 0, 0, max(0, y)), UDim2.fromOffset(0, 0)
@@ -354,7 +360,8 @@ local function place(p, wide, color) -- the line under him, hidden when he is ou
 	local v, on = camera:WorldToViewportPoint(foot)
 	local c = camera.ViewportSize / 2
 	local dx, dy = v.X - c.X, v.Y - c.Y
-	local seen = on and wide > 0.5 and dx * dx + dy * dy < (radius - 6) * (radius - 6)
+	local side = max(0, abs(dx) - apart)
+	local seen = on and wide > 0.5 and side * side + dy * dy < (radius - 6) * (radius - 6)
 	l.Visible = seen
 	if seen then
 		local k = Ui.k()
@@ -446,6 +453,7 @@ end
 
 -- ============================================================ hands: buttons, keys, pad
 local hands = Ui.gui("ScopeHud", LOOK.order.buttons, "safe")
+local fingers = {} -- [InputObject] = { x, y, turning }: a finger on FIRE still turns the view
 local function tell(event) -- the gun listens to the events of the HUD, wherever the button stands
 	local hud = pg:FindFirstChild("HitHUD")
 	local e = hud and hud:FindFirstChild(event)
@@ -464,6 +472,19 @@ local function lower()
 end
 local function buttons(n)
 	if not Ui.touch() then
+		local list = {}
+		if n.kind == "awm" then
+			table.insert(list, { "Shift", LOOK.buttons.Breath.word, pad = "ButtonL3" })
+		end
+		if #n.steps > 1 then
+			table.insert(list, { "Z", LOOK.buttons.Zoom.word, pad = "ButtonY" })
+		end
+		if n.o.away then
+			table.insert(list, { "E", LOOK.buttons.Aim.word, pad = "ButtonB" })
+		end
+		if #list > 0 then
+			n.keys = KeyRow.new(hands, list)
+		end
 		return
 	end
 	local B = LOOK.buttons
@@ -479,9 +500,11 @@ local function buttons(n)
 		return b
 	end
 	if n.kind == "awm" then
-		add("Fire", function()
+		add("Fire", function(input)
+			fingers[input] = { input.Position.X, input.Position.Y, false }
 			tell("FireDown")
-		end, function()
+		end, function(input)
+			fingers[input or 0] = nil
 			tell("FireUp")
 		end)
 		add("Aim", lower):on(true)
@@ -520,8 +543,21 @@ UIS.InputEnded:Connect(function(input)
 	end
 end)
 UIS.InputChanged:Connect(function(input)
-	if now and input.UserInputType == Enum.UserInputType.MouseWheel and not Control.still() then
+	if not now or Control.still() then
+		return
+	end
+	local f = fingers[input]
+	if input.UserInputType == Enum.UserInputType.MouseWheel then
 		S.next(input.Position.Z > 0 and 1 or -1)
+	elseif f then
+		local x, y = input.Position.X, input.Position.Y
+		local dx, dy = x - f[1], y - f[2]
+		if f[3] then
+			Control.drag(dx, dy)
+		elseif dx * dx + dy * dy < SLIP * SLIP then
+			return
+		end
+		f[1], f[2], f[3] = x, y, true
 	end
 end)
 
@@ -557,6 +593,7 @@ function S.off()
 		return
 	end
 	now = nil
+	table.clear(fingers)
 	RunService:UnbindFromRenderStep("ScopeView")
 	Control.lean("scope", nil)
 	Control.lens(nil, n.look.go)
@@ -566,6 +603,9 @@ function S.off()
 		Ui.hide(b.gui, n.look.go, function()
 			b.gui:Destroy()
 		end)
+	end
+	if n.keys then
+		n.keys:Destroy()
 	end
 	if say and say.till then
 		say.till = nil

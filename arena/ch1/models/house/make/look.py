@@ -86,7 +86,7 @@ def font(s):
     try: return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', s)
     except OSError: return ImageFont.load_default()
 def tile(e, sets, W, H, yaw=28, pitch=14, with_man=True, open_=0, label=True, **k):
-    ps = model(e, sets, open_); pts = np.concatenate([p.reshape(-1, 3) for p, *_ in ps]); low = float(pts[:, 1].min()); gr = low if low < -.02 else 0.0
+    ps = model(e, sets, open_); pts = np.concatenate([p.reshape(-1, 3) for p, *_ in ps]); low = float(pts[:, 1].min()); gr = low - (3 if pts[:, 1].max() < .3 and low < -.3 else 0) if low < -.02 else 0.0      # hanging things: the floor lies lower, so that one sees them from below
     if with_man: side = 1 if math.sin(math.radians(yaw)) >= 0 else 1; x = pts[:, 0].min() - 2.7; z = pts[:, 2].max() - .5 if e['size'][2] < 8 else 0; mn = [(p + np.array([0, gr, 0]), n, u, h) for p, n, u, h in man(x, z)]; ps = ps + mn; pts = np.concatenate([pts, [[x - 2, gr, z], [x - 2, gr + 5.05, z]]])
     im = draw(ps, sets, W, H, yaw, pitch, ground=gr - .004, frame=pts, **k)
     if label: D = ImageDraw.Draw(im); D.text((5, 3), e['name'], fill=(255, 255, 255), font=font(12), stroke_width=2, stroke_fill=(0, 0, 0)); D.text((5, H - 16), '%s   %d tris' % (' x '.join('%.1f' % v for v in e['size']), e['triangles']), fill=(255, 236, 150), font=font(10), stroke_width=2, stroke_fill=(0, 0, 0))

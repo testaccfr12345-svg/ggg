@@ -792,12 +792,17 @@ function Senses.go(me, goal, speed, onDone, exact, tries) -- (tries: only for st
 	end
 	me.way = nil
 	task.spawn(function()
-		local path = me.path
-		local ok = pcall(function()
-			path:ComputeAsync(me.hrp.Position, goal)
-		end)
-		if me.moveToken ~= token or not me.alive then
-			return
+		local path, ok
+		for _, p in ipairs(me.paths) do -- first with elbow room, then through narrow doors and over catwalks
+			path = p
+			ok = pcall(function()
+				path:ComputeAsync(me.hrp.Position, goal)
+			end)
+			if me.moveToken ~= token or not me.alive then
+				return
+			elseif ok and path.Status == Enum.PathStatus.Success then
+				break
+			end
 		end
 		local points = {}
 		if ok and path.Status == Enum.PathStatus.Success then
@@ -929,8 +934,11 @@ function Senses.new(model, part, C)
 		moveToken = 0, moving = false, running = false, crouch = false, up = false, blade = 0, turnRate = 7,
 		home = hrp.Position, homeLook = CFrame.lookAt(hrp.Position, hrp.Position + look),
 		cosCalm = cos(rad(C.fov or 62)), cosWide = cos(rad(C.fovWide or 100)), cosLook = cos(rad(min((C.fov or 62) + 16, C.fovWide or 100))),
-		path = PathfindingService:CreatePath({ AgentRadius = 1.6, AgentHeight = 5, AgentCanJump = false, WaypointSpacing = 4 }),
+		paths = {},
 	}
+	for i, r in ipairs({ 1.6, 1.0 }) do
+		me.paths[i] = PathfindingService:CreatePath({ AgentRadius = r, AgentHeight = 5, AgentCanJump = false, WaypointSpacing = 4 })
+	end
 	men[model] = me
 	return me
 end

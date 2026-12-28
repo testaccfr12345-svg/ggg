@@ -12,7 +12,7 @@ BORE = R + .035
 small = "small" in sys.argv
 want = [a for a in sys.argv[1:] if a != "small"]
 go = lambda n: not want or n in want
-SPP = 12 if small else 40
+SPP = 10 if small else 16
 SIZE = (512, 256) if small else (2048, 1024)
 
 

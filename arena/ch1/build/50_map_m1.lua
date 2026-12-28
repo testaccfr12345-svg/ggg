@@ -123,10 +123,16 @@ end
 for _, r in L.rails do -- iron rail on the steps
 	M:bar(v3(r[1]), v3(r[2]), 0.2, { 34, 36, 38 }, "Metal")
 end
-for _, l in L.laundry do -- cloth on the lines of the gangway
+for _, l in L.laundry do -- cloth on the lines of the gangway: the line sags, every piece hangs on it
 	local a, b = v3(l[1]), v3(l[2])
+	local function on(t)
+		return a:Lerp(b, t) - V(0, 2.4 * t * (1 - t), 0)
+	end
+	for i = 1, 4 do
+		M:bar(on((i - 1) / 4), on(i / 4), 0.07, { 30, 30, 32 }, "Fabric")
+	end
 	for i = 1, 3 do
-		local q = a:Lerp(b, i / 4) - V(0, 2.1, 0)
+		local q = on(i / 4) - V(0, 1.31, 0)
 		M:part(V(2, 2.6, 0.06), CFrame.lookAt(q, q + (b - a):Cross(Vector3.yAxis)), { 96 - i * 12, 98 - i * 10, 104 - i * 8 }, "Fabric", "Props", NO)
 	end
 end

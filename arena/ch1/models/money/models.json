@@ -29,7 +29,11 @@
    "N": "tex/MN_ChurchGlass_N.png",
    "R": "tex/MN_ChurchGlass_R.png"
   },
-  "MN_ChurchSmall": {},
+  "MN_ChurchSmall": {
+   "C": "tex/MN_ChurchSmall_C.png",
+   "N": "tex/MN_ChurchSmall_N.png",
+   "R": "tex/MN_ChurchSmall_R.png"
+  },
   "MN_ChurchStone": {
    "C": "tex/MN_ChurchStone_C.png",
    "N": "tex/MN_ChurchStone_N.png",
@@ -91,6 +95,11 @@
    "C": "tex/MN_Goods_C.png",
    "N": "tex/MN_Goods_N.png",
    "R": "tex/MN_Goods_R.png"
+  },
+  "MN_Lock": {
+   "C": "tex/MN_Lock_C.png",
+   "N": "tex/MN_Lock_N.png",
+   "R": "tex/MN_Lock_R.png"
   }
  },
  "models": [
@@ -4719,6 +4728,56 @@
    "castShadow": true
   },
   {
+   "name": "DoorKey",
+   "file": "DoorKey.fbx",
+   "group": "money",
+   "size": [
+    3.81,
+    1.2274,
+    0.11
+   ],
+   "low": [
+    -2.73,
+    -0.9337,
+    -0.055
+   ],
+   "high": [
+    1.08,
+    0.2937,
+    0.055
+   ],
+   "foot": -0.9337,
+   "triangles": 408,
+   "pivot": "same as LockCut: put it at the same place and it sits under the pins",
+   "meshes": {
+    "Key": {
+     "set": "MN_Lock",
+     "triangles": 408,
+     "size": [
+      3.81,
+      1.2274,
+      0.11
+     ],
+     "offset": [
+      -0.825,
+      -0.32,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "MN_Lock"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "kind": "",
+   "attributes": {},
+   "castShadow": false,
+   "note": "brass key with the right cuts"
+  },
+  {
    "name": "FoldingTable",
    "file": "FoldingTable.fbx",
    "group": "money",
@@ -4945,6 +5004,613 @@
    "note": "shop side = +z with the card NO CHANGE; shelves behind (y 0.35, 1.39, 2.42)"
   },
   {
+   "name": "LockCut",
+   "file": "LockCut.fbx",
+   "group": "money",
+   "size": [
+    2.5,
+    2.22,
+    0.8997
+   ],
+   "low": [
+    -1.2,
+    -1.03,
+    -0.81
+   ],
+   "high": [
+    1.3,
+    1.19,
+    0.0897
+   ],
+   "foot": -1.03,
+   "triangles": 4345,
+   "pivot": "middle of the lock, sawn face at z 0, looks to +z",
+   "meshes": {
+    "Body": {
+     "set": "MN_Lock",
+     "triangles": 445,
+     "size": [
+      2.5,
+      2.22,
+      0.81
+     ],
+     "offset": [
+      0.05,
+      0.08,
+      -0.405
+     ]
+    },
+    "Plug": {
+     "set": "MN_Lock",
+     "triangles": 156,
+     "size": [
+      2.28,
+      0.908,
+      0.454
+     ],
+     "offset": [
+      0.02,
+      -0.22,
+      -0.227
+     ]
+    },
+    "KeyPin1": {
+     "set": "MN_Lock",
+     "triangles": 140,
+     "size": [
+      0.184,
+      0.34,
+      0.1794
+     ],
+     "offset": [
+      -0.62,
+      -0.21,
+      0.0
+     ]
+    },
+    "DriverPin1": {
+     "set": "MN_Lock",
+     "triangles": 112,
+     "size": [
+      0.184,
+      0.4,
+      0.1794
+     ],
+     "offset": [
+      -0.62,
+      0.164,
+      0.0
+     ]
+    },
+    "Spring1": {
+     "set": "MN_Lock",
+     "triangles": 452,
+     "size": [
+      0.1789,
+      0.6471,
+      0.1789
+     ],
+     "offset": [
+      -0.62,
+      0.6965,
+      0.0
+     ]
+    },
+    "KeyPin2": {
+     "set": "MN_Lock",
+     "triangles": 140,
+     "size": [
+      0.184,
+      0.44,
+      0.1794
+     ],
+     "offset": [
+      -0.26,
+      -0.16,
+      0.0
+     ]
+    },
+    "DriverPin2": {
+     "set": "MN_Lock",
+     "triangles": 224,
+     "size": [
+      0.184,
+      0.34,
+      0.1794
+     ],
+     "offset": [
+      -0.26,
+      0.234,
+      0.0
+     ]
+    },
+    "Spring2": {
+     "set": "MN_Lock",
+     "triangles": 452,
+     "size": [
+      0.1789,
+      0.6073,
+      0.1789
+     ],
+     "offset": [
+      -0.26,
+      0.7164,
+      0.0
+     ]
+    },
+    "KeyPin3": {
+     "set": "MN_Lock",
+     "triangles": 140,
+     "size": [
+      0.184,
+      0.26,
+      0.1794
+     ],
+     "offset": [
+      0.1,
+      -0.25,
+      0.0
+     ]
+    },
+    "DriverPin3": {
+     "set": "MN_Lock",
+     "triangles": 112,
+     "size": [
+      0.184,
+      0.46,
+      0.1794
+     ],
+     "offset": [
+      0.1,
+      0.114,
+      0.0
+     ]
+    },
+    "Spring3": {
+     "set": "MN_Lock",
+     "triangles": 452,
+     "size": [
+      0.1789,
+      0.667,
+      0.1789
+     ],
+     "offset": [
+      0.1,
+      0.6865,
+      0.0
+     ]
+    },
+    "KeyPin4": {
+     "set": "MN_Lock",
+     "triangles": 140,
+     "size": [
+      0.184,
+      0.4,
+      0.1794
+     ],
+     "offset": [
+      0.46,
+      -0.18,
+      0.0
+     ]
+    },
+    "DriverPin4": {
+     "set": "MN_Lock",
+     "triangles": 224,
+     "size": [
+      0.184,
+      0.36,
+      0.1794
+     ],
+     "offset": [
+      0.46,
+      0.204,
+      0.0
+     ]
+    },
+    "Spring4": {
+     "set": "MN_Lock",
+     "triangles": 452,
+     "size": [
+      0.1789,
+      0.6272,
+      0.1789
+     ],
+     "offset": [
+      0.46,
+      0.7064,
+      0.0
+     ]
+    },
+    "KeyPin5": {
+     "set": "MN_Lock",
+     "triangles": 140,
+     "size": [
+      0.184,
+      0.3,
+      0.1794
+     ],
+     "offset": [
+      0.82,
+      -0.23,
+      0.0
+     ]
+    },
+    "DriverPin5": {
+     "set": "MN_Lock",
+     "triangles": 112,
+     "size": [
+      0.184,
+      0.42,
+      0.1794
+     ],
+     "offset": [
+      0.82,
+      0.134,
+      0.0
+     ]
+    },
+    "Spring5": {
+     "set": "MN_Lock",
+     "triangles": 452,
+     "size": [
+      0.1789,
+      0.667,
+      0.1789
+     ],
+     "offset": [
+      0.82,
+      0.6865,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "MN_Lock"
+   ],
+   "colliders": [],
+   "hinges": [
+    {
+     "mesh": "Plug",
+     "at": [
+      0.0,
+      -0.22,
+      0.0
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      12
+     ],
+     "note": "a small turn when all pins stand right; then show LockFace turning"
+    }
+   ],
+   "lights": [],
+   "tags": [],
+   "kind": "lockgame",
+   "attributes": {
+    "Kind": "lockgame",
+    "Shear": 0.24
+   },
+   "castShadow": false,
+   "note": "lock cut in half for the lock game. Key comes from the left. Lift KeyPin n and DriverPin n together by \"lift\": then the gap between them stands on the line where the lock opens (y 0.24). \"most\" = as far as it goes. The spring over it gets shorter: size y = spring - lifted, its top stays at y 1.02. All feet rest at y -0.38, each upper pin crosses the line then: that is what blocks the lock",
+   "pins": [
+    {
+     "pin": 1,
+     "x": -0.62,
+     "lift": 0.28,
+     "most": 0.54,
+     "spring": 0.65
+    },
+    {
+     "pin": 2,
+     "x": -0.26,
+     "lift": 0.18,
+     "most": 0.5,
+     "spring": 0.61
+    },
+    {
+     "pin": 3,
+     "x": 0.1,
+     "lift": 0.36,
+     "most": 0.56,
+     "spring": 0.67
+    },
+    {
+     "pin": 4,
+     "x": 0.46,
+     "lift": 0.22,
+     "most": 0.52,
+     "spring": 0.63
+    },
+    {
+     "pin": 5,
+     "x": 0.82,
+     "lift": 0.32,
+     "most": 0.56,
+     "spring": 0.67
+    }
+   ]
+  },
+  {
+   "name": "LockFace",
+   "file": "LockFace.fbx",
+   "group": "money",
+   "size": [
+    1.35,
+    3.3,
+    0.885
+   ],
+   "low": [
+    -0.675,
+    -1.65,
+    0.0
+   ],
+   "high": [
+    0.675,
+    1.65,
+    0.885
+   ],
+   "foot": -1.65,
+   "triangles": 1132,
+   "pivot": "middle, back on the door (z 0)",
+   "meshes": {
+    "Plate": {
+     "set": "MN_Lock",
+     "triangles": 918,
+     "size": [
+      1.35,
+      3.3,
+      0.885
+     ],
+     "offset": [
+      0.0,
+      0.0,
+      0.4425
+     ]
+    },
+    "Plug": {
+     "set": "MN_Lock",
+     "triangles": 214,
+     "size": [
+      0.76,
+      0.76,
+      0.115
+     ],
+     "offset": [
+      0.0,
+      0.55,
+      0.1775
+     ]
+    }
+   },
+   "textures": [
+    "MN_Lock"
+   ],
+   "colliders": [],
+   "hinges": [
+    {
+     "mesh": "Plug",
+     "at": [
+      0.0,
+      0.55,
+      0.235
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      -90
+     ],
+     "note": "turns with the clock"
+    }
+   ],
+   "lights": [],
+   "tags": [],
+   "kind": "lock",
+   "attributes": {
+    "Kind": "lock"
+   },
+   "castShadow": false,
+   "note": "front of a door lock, 1.35 x 3.3 (scale 0.3 for a real door)"
+  },
+  {
+   "name": "LockPick",
+   "file": "LockPick.fbx",
+   "group": "money",
+   "size": [
+    3.11,
+    0.2,
+    0.09
+   ],
+   "low": [
+    -3.09,
+    -0.085,
+    -0.045
+   ],
+   "high": [
+    0.02,
+    0.115,
+    0.045
+   ],
+   "foot": -0.085,
+   "triangles": 204,
+   "pivot": "tip of the pick (it lifts at y 0.10)",
+   "meshes": {
+    "Pick": {
+     "set": "MN_Lock",
+     "triangles": 204,
+     "size": [
+      3.11,
+      0.2,
+      0.09
+     ],
+     "offset": [
+      -1.535,
+      0.015,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "MN_Lock"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "kind": "",
+   "attributes": {},
+   "castShadow": false,
+   "note": "comes from the left: steel and handle along -x, 3.1 long"
+  },
+  {
+   "name": "PadlockBig",
+   "file": "PadlockBig.fbx",
+   "group": "money",
+   "size": [
+    1.75,
+    2.67,
+    0.8
+   ],
+   "low": [
+    -0.875,
+    -0.035,
+    -0.4
+   ],
+   "high": [
+    0.875,
+    2.635,
+    0.4
+   ],
+   "foot": -0.035,
+   "triangles": 1422,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Body": {
+     "set": "MN_Lock",
+     "triangles": 958,
+     "size": [
+      1.75,
+      1.445,
+      0.8
+     ],
+     "offset": [
+      0.0,
+      0.6875,
+      0.0
+     ]
+    },
+    "Shackle": {
+     "set": "MN_Lock",
+     "triangles": 366,
+     "size": [
+      1.2266,
+      1.715,
+      0.2666
+     ],
+     "offset": [
+      0.0,
+      1.7775,
+      0.0
+     ]
+    },
+    "Plug": {
+     "set": "MN_Lock",
+     "triangles": 98,
+     "size": [
+      0.496,
+      0.112,
+      0.496
+     ],
+     "offset": [
+      0.0,
+      0.034,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "MN_Lock"
+   ],
+   "colliders": [],
+   "hinges": [
+    {
+     "mesh": "Shackle",
+     "at": [
+      0.48,
+      0.0,
+      0.0
+     ],
+     "kind": "slide",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "open": [
+      0,
+      0.34
+     ],
+     "note": "first up by 0.34"
+    },
+    {
+     "mesh": "Shackle",
+     "at": [
+      0.48,
+      0.0,
+      0.0
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      160
+     ],
+     "note": "then round this leg"
+    },
+    {
+     "mesh": "Plug",
+     "at": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      90
+     ]
+    }
+   ],
+   "lights": [],
+   "tags": [],
+   "kind": "padlock",
+   "attributes": {
+    "Kind": "padlock"
+   },
+   "castShadow": false,
+   "note": "1.75 x 2.6 x 0.8 for the close up; on a gate scale 0.28. The key hole looks down"
+  },
+  {
    "name": "ShopTrolley",
    "file": "ShopTrolley.fbx",
    "group": "money",
@@ -5011,6 +5677,56 @@
    },
    "castShadow": true,
    "note": "along z, the one who pushes stands at the end with the red bar"
+  },
+  {
+   "name": "TensionTool",
+   "file": "TensionTool.fbx",
+   "group": "money",
+   "size": [
+    0.53,
+    1.9526,
+    0.07
+   ],
+   "low": [
+    -0.19,
+    -1.93,
+    -0.035
+   ],
+   "high": [
+    0.34,
+    0.0226,
+    0.035
+   ],
+   "foot": -1.93,
+   "triangles": 80,
+   "pivot": "bend, short end along +x",
+   "meshes": {
+    "Tool": {
+     "set": "MN_Lock",
+     "triangles": 80,
+     "size": [
+      0.53,
+      1.9526,
+      0.07
+     ],
+     "offset": [
+      0.075,
+      -0.9537,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "MN_Lock"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "kind": "",
+   "attributes": {},
+   "castShadow": false,
+   "note": "in the lock: at (-1.12, -0.52, 0.04)"
   },
   {
    "name": "CashBlock",

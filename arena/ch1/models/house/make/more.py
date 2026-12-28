@@ -3,8 +3,8 @@ that could not pay: counter, empty gun rack, barber chair, rolled rugs. Sizes ar
 from kit import *; from parts import *; import surfs, painter
 surf('islandpaint', like='greenpaint', col=(74, 92, 84), foot=.6); surf('block', like='oak', col=(150, 112, 72), wear=.7, wearcol=(184, 152, 110), big=.2, grime=.9); surf('pine', like='oak', col=(148, 112, 72), wear=.5, gain=.7)
 surf('oilskin', col=(52, 56, 46), rough=.50, bump=.25, grime=.8, big=.22, bigs=1.2, wear=.35, wearcol=(92, 92, 76), weard=0, chips=0, ao=.65); surf('duster', like='saddle', col=(104, 72, 46), rough=.62, gain=.6); surf('wool', like='blanket', col=(66, 58, 52)); surf('boot', like='saddle', col=(60, 38, 25), foot=.35, footcol=(120, 104, 80), rough=.4); surf('bootb', like='boot', col=(34, 30, 28)); surf('sole', col=(26, 23, 21), rough=.85, dust=.3)
-surf('sheet', like='linen', col=(206, 202, 188), stripe=((190, 185, 170), .05, 1), grime=.5, ao=.7, aod=.35); surf('towel', like='linen', col=(116, 134, 138), stripe=((104, 121, 126), .05, 1), grime=.5, ao=.7, aod=.35); surf('basket', like='canvas', col=(150, 116, 74), gain=1.6, tile=.7); surf('rope', col=(150, 128, 92), rough=.95, stripe=((104, 84, 58), .03), grime=.5); surf('black', col=(18, 18, 19), rough=.7)
-surf('rugred', col=(120, 46, 36), photo='floral_jacquard', tile=2.6, gain=.8, chroma=.2, rough=.95, bump=.4, grime=.5, big=.12); surf('rugblue', like='rugred', col=(52, 66, 86)); surf('rugsand', like='rugred', col=(126, 100, 68)); surf('rugback', col=(120, 102, 78), photo='hessian_230', tile=.9, gain=1.0, chroma=0, rough=.95, stripe=((70, 56, 40), .07, 1), grime=.5)
+surf('sheet', like='linen', col=(206, 202, 188), stripe=((194, 189, 174), .05, 1), grime=.12, ao=.5, aod=.35); surf('towel', like='linen', col=(116, 134, 138), stripe=((106, 123, 128), .05, 1), grime=.12, ao=.5, aod=.35); surf('basket', like='canvas', col=(150, 116, 74), gain=1.6, tile=.7); surf('rope', col=(150, 128, 92), rough=.95, stripe=((104, 84, 58), .03), grime=.5); surf('black', col=(18, 18, 19), rough=.7)
+surf('rugred', col=(122, 48, 38), photo='hessian_230', tile=1.1, gain=1.1, chroma=0, rgain=0, rough=.95, bump=.4, grime=.4, big=.14, stripe=((146, 116, 80), .42)); surf('rugblue', like='rugred', col=(50, 64, 84), stripe=((136, 128, 108), .27)); surf('rugsand', like='rugred', col=(134, 108, 76), stripe=((92, 56, 42), .55)); surf('rugback', col=(120, 102, 78), photo='hessian_230', tile=.9, gain=1.0, chroma=0, rough=.95, stripe=((70, 56, 40), .07, 1), grime=.5)
 reset(); A = Atlas('Hs_More', 1024)
 def ring3(s, x, y, z, out): s.box((x, y + .05, z), (.34, .12, .03), 'iron', .012, skip='Z' if out < 0 else 'z', share='plate3', twin='z'); s.tube([(x + .14 * math.cos(a), y + .03 + .15 * math.sin(a), z + .04 * out) for a in [math.pi + math.pi * i / 4 for i in range(5)]], .022, 'iron', 4, share='ring3', caps=False)
 # ---- kitchen island 7 x 3.2 x 3: painted body like the kitchen row, thick block on top, both long sides closed (cover)
@@ -24,14 +24,14 @@ s.grid(lambda u, v: (3.40 + .05 * math.cos(math.pi * v) + (.02 * math.sin(u * 11
 # ---- linen shelf 8 x 7 x 2: folded sheets, towels, a basket, boxes
 s = Shape(); W, H, D = 8.0, 7.0, 1.9
 for i, x in enumerate((-W / 2 + .08, 0, W / 2 - .08)): s.box((x, H / 2 - .05, 0), (.16, H - .1, D), 'pine', .015, skip='yY', grain='y', twin='x', share='lup')
-s.box((0, H - .06, 0), (W, .12, D + .1), 'pine', .02, skip='', dim='yY'); s.box((0, 3.6, -D / 2 + .02), (W - .3, 6.7, .04), 'pine', skip='xXyY', grain='y', px=.55, tint=(.72, .70, .68), dim='z'); ys = [.36, 2.0, 3.62, 5.26]
+s.box((0, H - .06, 0), (W, .12, D + .1), 'pine', .02, skip='', dim='yY'); s.box((0, 3.6, -D / 2 + .02), (W - .3, 6.7, .04), 'pine', skip='xXyY', grain='y', px=.4, tint=(.72, .70, .68), dim='z'); ys = [.36, 2.0, 3.62, 5.26]
 for y in ys:
     for x in (-1.98, 1.98): s.box((x, y - .06, .02), (W / 2 - .24, .12, D - .10), 'pine', .012, skip='xXz', dim='y', share='lboard')
 def stack(s, x, y, n, w, mat, k, d=1.35):
     """folded cloth: round folds at the front, one layer = .2"""
     h = .20; o = []; r = [(rand(i, k) - .5) * .10 for i in range(n)]
-    for i in range(n): o += [(d / 2 + r[i] - .05, y + i * h + .02), (d / 2 + r[i], y + (i + .5) * h), (d / 2 + r[i] - .05, y + (i + 1) * h - .02)]
-    o += [(-d / 2, y + n * h - .02), (-d / 2, y)]; s.prism(o, x - w / 2, x + w / 2, mat, plane='zy', skip='yz', grain='x', share='st%s%d%d' % (mat, n, k % 2), twin='x', dim='x')
+    for i in range(n): o += [(d / 2 + r[i] - .035, y + i * h + .012), (d / 2 + r[i], y + (i + .5) * h), (d / 2 + r[i] - .035, y + (i + 1) * h - .012)]
+    o += [(-d / 2, y + n * h - .02), (-d / 2, y)]; s.prism(o, x - w / 2, x + w / 2, mat, plane='zy', skip='yz', grain='x', share='st%s%d%d' % (mat, n, k % 2), twin='x', dim='x', px=1.4)
 for x, y, n, w, m, k in ((-3.15, 0, 6, 1.3, 'sheet', 1), (-1.7, 0, 5, 1.3, 'sheet', 2), (.75, 0, 3, 1.2, 'towel', 3), (-3.1, 1, 5, 1.3, 'towel', 4), (-1.6, 1, 6, 1.35, 'sheet', 1), (2.95, 1, 5, 1.3, 'sheet', 2), (-2.95, 2, 6, 1.3, 'sheet', 1), (.85, 2, 5, 1.3, 'towel', 4), (2.4, 2, 3, 1.25, 'towel', 3), (-1.35, 3, 4, 1.3, 'sheet', 2), (3.05, 3, 6, 1.3, 'sheet', 1)): stack(s, x, ys[y], n, w, m, k)
 s.lathe((2.65, ys[0], .05), [(0, 0), (.62, 0), (.74, .95), (.80, 1.0), (.74, 1.02), (.66, .92), (0, .88)], 'basket', 12, sz=.95); s.box((1.0, ys[1] + .42, .05), (1.5, .84, 1.4), 'kraft', .02, rot=RY(5), skip='y'); s.box((-2.85, ys[3] + .36, .05), (1.4, .72, 1.4), 'kraft', .02, rot=RY(-4), skip='y'); s.box((1.0, ys[3] + .30, .05), (1.7, .60, 1.4), 'kraft', .02, rot=RY(3), skip='y'); A.add('linen', s)
 # ---- coats of the men: panelled wall, shelf, forged hooks, three long coats, one hook stays empty

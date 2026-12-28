@@ -22,8 +22,9 @@
 --
 -- THINGS
 -- Ui.icon(parent, name, px, color) -> ImageLabel. Ui.image(name, quiet) -> "rbxassetid://.." ("Run" = the asset Icon_Run or Ui_Run), "" if nobody has it (and a warning, unless quiet)
--- Ui.strip(parent, kind) -> { gui, :fit(width, height), :fade(on, seconds), :side("left" | "right" | nil) }: the backing of words at the bottom
---    ("say" | "goal" | "note"). side = red end of the strip: on this side of you somebody speaks.
+-- Ui.strip(parent, kind) -> { gui, :fit(width, height), :fade(on, seconds), :side("left" | "right" | nil, hot), :light(part, seconds) }: the dark glass behind words (NIGHT GLASS):
+--    its two ends fade out softly, one light hairline. "say" (line above) | "text" (above and below) | "goal" "answer" (below) | "note" (small, below: a word at a thing).
+--    side = he stands there and you do not see him: the hairline shines on that side, hot = red (a shout). light = how bright the hairline is, 1 = as normal, up to 3 (chosen).
 --    gui = the place of the words (width x height points), the dark runs out of it on all sides. Put the words INTO gui, then they fade together
 -- Ui.line(parent, { w, h, color, back, tick }) -> { gui, :to(part 0..1, seconds) }: thin line that fills (loading, holding a key, ammo, life of a boss)
 -- Ui.round(parent, { right, bottom, size, icon, word, red, name }) -> button of the HUD: .gui, .down, .up (signals), :show(on), :on(boolean) (outline stays bright),
@@ -38,6 +39,7 @@ local Ui = {}
 
 local ContentProvider = game:GetService("ContentProvider")
 local GuiService = game:GetService("GuiService")
+local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
@@ -75,12 +77,15 @@ local LOOK = {
 	shadow = { blur = 3, down = 1, clear = 0.45 },
 	show = { 0.20, Enum.EasingStyle.Sine, Enum.EasingDirection.Out },
 	hide = { 0.15, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut },
+	glass = { night = 0.68, day = 0.80, bright = 1.5, scale = 4, light = 0.30, most = 3, past = 0.92 }, -- how much light it takes away (bright = from this Lighting.Brightness on it is day), pixels of the pictures per point, the hairline and how far it reaches into the soft ends
+	glint = { long = 118, hot = 2, soft = 0.55 }, -- light on the hairline: somebody speaks there
 	strip = {
-		-- out = how far the dark runs over the lines of the words {left, top, right, bottom}, dark = how solid, soft = part of the width where it fades {left, right},
-		-- top = how solid the white hairline on the upper edge is, bar = red line at the left (px wide), picture = { name, end } a painted one, its ends are not stretched
-		say = { out = { 12, 2, 12, 4 }, dark = 0.85, corner = 4, top = 0.12 },
-		goal = { out = { 15, 2, 12, 4 }, dark = 0.85, corner = 4, top = 0.12, bar = 3 },
-		note = { out = { 12, 2, 12, 4 }, dark = 0.7, corner = 4, top = 0.12 },
+		-- pictures = { up to this height of the glass, name, height of the picture }, tail = long soft ends, out = how far the flat part goes over the lines of the words {left, top, right, bottom}
+		say = { pictures = { { 45, "Glass1", 132 }, { math.huge, "Glass2", 232 } }, tail = 52, out = { 12, 3, 12, 5 }, top = true },
+		text = { pictures = { { 45, "Glass1", 132 }, { math.huge, "Glass2", 232 } }, tail = 52, out = { 12, 3, 12, 5 }, top = true, low = true },
+		goal = { pictures = { { 45, "GlassO", 112 }, { math.huge, "Glass2", 232 } }, tail = 52, out = { 12, 2, 12, 4 }, low = true },
+		answer = { pictures = { { 45, "Glass1", 132 }, { math.huge, "Glass2", 232 } }, tail = 52, out = { 12, 3, 12, 5 }, low = true },
+		note = { pictures = { { 45, "GlassS", 104 }, { math.huge, "GlassS", 104 } }, tail = 30, out = { 9, 0, 9, 3 }, low = true },
 	},
 	round = {
 		clear = 0.5, edge = 0.4, redEdge = 0.25, line = 1, gap = 3, icon = 0.42, space = 1,
@@ -468,11 +473,11 @@ end
 local function settle(o, value, how) -- a new look of a line around something, right also while the whole thing is faded
 	o:SetAttribute("Look", value)
 	o:SetAttribute(REST[1], value)
-	local goal = 1 - (1 - value) * above(o)
+	local goal, name = 1 - (1 - value) * above(o), FADES[o.ClassName][1]
 	if how then
-		TweenService:Create(o, how, { Transparency = goal }):Play()
+		TweenService:Create(o, how, { [name] = goal }):Play()
 	else
-		o.Transparency = goal
+		o[name] = goal
 	end
 end
 
@@ -568,6 +573,20 @@ local function fold(list, at, size, limit) -- lines { first, last } no wider tha
 	return rows, widest
 end
 local BREATH = { [","] = true, ["."] = true, [";"] = true, [":"] = true, ["?"] = true, ["!"] = true, ["…"] = true, ["–"] = true, ["—"] = true }
+local HANG = {} -- small words that belong to what follows: no line ends with one
+for w in string.gmatch("a an the he she it i we they you and or but of to in on at for with from by as his her my your our their its is was are if so no not that who when where", "%a+") do
+	HANG[w] = true
+end
+local function hangs(list, i) -- the word that ends just before i
+	local w = {}
+	for n = i - 1, math.max(1, i - 6), -1 do
+		if list[n] == " " then
+			break
+		end
+		table.insert(w, 1, list[n])
+	end
+	return HANG[string.lower(table.concat(w))] == true
+end
 local function balance(list, at, size, limit) -- as few lines as possible, broken where one breathes, all about as long, no single word alone in the last one
 	local rows, widest = fold(list, at, size, limit)
 	if #rows == 2 and not table.find(list, "\n") then
@@ -576,7 +595,7 @@ local function balance(list, at, size, limit) -- as few lines as possible, broke
 			if list[i] == " " then
 				local one, two = at[i - 1] + size[i - 1], at[n] + size[n] - at[i + 1]
 				if one <= limit and two <= limit then
-					local cost = math.abs(one - two) + (one > two and limit * 0.04 or 0) - (BREATH[list[i - 1]] and limit * 0.3 or 0)
+					local cost = math.abs(one - two) + (one > two and limit * 0.04 or 0) - (BREATH[list[i - 1]] and limit * 0.3 or 0) + (hangs(list, i) and limit * 0.25 or 0)
 					if not best or cost < best then
 						best, rows, widest = cost, { { 1, i - 1 }, { i + 1, n } }, math.max(one, two)
 					end
@@ -857,21 +876,69 @@ function Ui.icon(parent, name, px, color)
 	return o
 end
 
--- ============================================================ the dark behind words
+-- ============================================================ the dark behind words: NIGHT GLASS (pictures Ui_Glass*: white, only their strength counts)
+local BLACK = Color3.new(0, 0, 0)
+local function dark() -- on a bright place the glass takes more light away
+	return Lighting.Brightness >= LOOK.glass.bright and LOOK.glass.day or LOOK.glass.night
+end
+local function rise(list) -- { place 0..1, strength } from left to right -> how clear a line is there
+	local points = {}
+	for i, p in list do
+		points[i] = NumberSequenceKeypoint.new(i == 1 and 0 or i == #list and 1 or math.clamp(p[1], 0.001 * i, 1 - 0.001 * (#list - i)), 1 - p[2])
+	end
+	return NumberSequence.new(points)
+end
 local Strip = {}
 Strip.__index = Strip
+local function glassLine(self, name)
+	local f = make("Frame", self.gui, { Name = name, BackgroundColor3 = C.W, BackgroundTransparency = 1 - LOOK.glass.light, BorderSizePixel = 0, Size = UDim2.fromOffset(0, 1) })
+	make("UIGradient", f, { Name = "Ends" })
+	return f
+end
 function Strip:layout()
 	local look, by = self.look, self.hud and k or 1
 	local out = look.out
 	local l, t, r, b = round(out[1] * by), round(out[2] * by), round(out[3] * by), round(out[4] * by)
+	local tail = round(look.tail * by)
+	local wide, high = self.w + l + r + 2 * tail, self.h + t + b
 	self.gui.Size = UDim2.fromOffset(self.w, self.h)
-	self.back.Position = UDim2.fromOffset(-l, -t)
-	self.back.Size = UDim2.fromOffset(self.w + l + r, self.h + t + b)
-	if self.edge then
-		self.edge.Size = UDim2.new(0, math.max(2, round(3 * by)), 1, -2 * (look.corner or 0))
+	self.back.Position = UDim2.fromOffset(-l - tail, -t)
+	self.back.Size = UDim2.fromOffset(wide, high)
+	self.back.SliceScale = by / LOOK.glass.scale
+	for _, p in look.pictures do -- each was sprayed for its height
+		if high <= p[1] * by then
+			if p[2] ~= self.drawn then
+				self.drawn = p[2]
+				local ends = look.tail * LOOK.glass.scale
+				self.back.Image, self.back.SliceCenter = Ui.image(p[2]), Rect.new(ends, 0, ends + 4 * LOOK.glass.scale, p[3])
+			end
+			break
+		end
 	end
-	if look.picture then
-		self.back.SliceScale = (self.h + t + b) / self.back.ImageRectSize.Y
+	if wide ~= self.wide then
+		self.wide = wide
+		local from, full = (tail - tail * LOOK.glass.past) / wide, (tail + 4 * by) / wide
+		local ends = rise({ { 0, 0 }, { from, 0 }, { full, 1 }, { 1 - full, 1 }, { 1 - from, 0 }, { 1, 0 } })
+		for _, f in self.lines do
+			f.Ends.Transparency = ends
+			f.Size = UDim2.fromOffset(wide, 1)
+		end
+	end
+	if self.top then
+		self.top.Position = UDim2.fromOffset(-l - tail, -t)
+	end
+	if self.low then
+		self.low.Position = UDim2.fromOffset(-l - tail, self.h + b - 1)
+	end
+	if self.glint then
+		local g = LOOK.glint
+		local s = tail * g.soft -- from the soft end inwards
+		local long = math.floor(math.min(g.long * by, wide / 2))
+		local right = self.at == "right"
+		self.glint.Size = UDim2.fromOffset(long, self.hot and g.hot or 1)
+		self.glint.Position = UDim2.fromOffset(round(right and self.w + r + s - long or -l - s), -t)
+		local a, z = s * 0.8 / long, (s + 8 * by) / long
+		self.glint.Ends.Transparency = rise(right and { { 0, 0 }, { 1 - z, 0.8 }, { 1 - a, 1 }, { 1, 0 } } or { { 0, 0 }, { a, 1 }, { z, 0.8 }, { 1, 0 } })
 	end
 end
 function Strip:fit(w, h)
@@ -881,15 +948,27 @@ function Strip:fit(w, h)
 	end
 	return self
 end
-function Strip:side(where) -- red end: "left" | "right" = on this side of you he stands, nil = none
-	if where and not self.edge then
-		self.edge = make("Frame", self.back, { Name = "Edge", BackgroundColor3 = C.RED, BorderSizePixel = 0, ZIndex = 2 })
-		self:layout()
+function Strip:side(where, hot) -- "left" | "right" = on this side of you he stands and you do not see him, nil = none. hot = he shouts
+	hot = hot == true
+	if where and not self.glint then
+		self.glint = make("Frame", self.gui, { Name = "Glint", BorderSizePixel = 0, ZIndex = 2, Visible = false })
+		make("UIGradient", self.glint, { Name = "Ends" })
 	end
-	if self.edge then
-		self.edge.Visible = where ~= nil
-		local x = where == "right" and 1 or 0
-		self.edge.AnchorPoint, self.edge.Position = Vector2.new(x, 0.5), UDim2.fromScale(x, 0.5)
+	if self.glint and (where ~= self.at or hot ~= self.hot) then
+		self.at, self.hot = where, hot
+		if where then
+			self.glint.BackgroundColor3 = hot and C.RED or C.WHITE
+			self:layout()
+			settle(self.glint, 0)
+		end
+		self.glint.Visible = where ~= nil
+	end
+	return self
+end
+function Strip:light(part, seconds) -- how bright the hairline is, 1 = as normal
+	local clear = 1 - math.clamp(LOOK.glass.light * part, 0, 1)
+	for _, f in self.lines do
+		settle(f, clear, seconds and seconds > 0 and info(LOOK.show, seconds) or nil)
 	end
 	return self
 end
@@ -902,45 +981,31 @@ function Strip:fade(on, seconds)
 end
 function Ui.strip(parent, kind)
 	local look = LOOK.strip[kind] or error("Ui.strip: no kind " .. tostring(kind), 2)
-	local self = setmetatable({ look = look, w = 0, h = 0, hud = scaleOf(parent) }, Strip)
+	local self = setmetatable({ look = look, w = 0, h = 0, hud = scaleOf(parent), lines = {} }, Strip)
 	self.gui = make("Frame", nil, { Name = "Strip_" .. kind, BackgroundTransparency = 1 })
-	if look.picture then
-		local name, last = look.picture[1], look.picture[2]
-		local wide, high = look.picture[3], look.picture[4]
-		self.back = make("ImageLabel", self.gui, {
-			Name = "Back", BackgroundTransparency = 1, ImageColor3 = C.WHITE, ImageTransparency = 1 - look.dark, ZIndex = 0,
-			Image = Ui.image(name), ImageRectSize = Vector2.new(wide, high), ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(last, 0, wide - last, high),
-		})
-		warm(self.back)
-	else
-		self.back = make("Frame", self.gui, { Name = "Back", BackgroundColor3 = C.BG, BackgroundTransparency = 1 - look.dark, BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 0 })
-		if look.corner then
-			make("UICorner", self.back, { CornerRadius = UDim.new(0, look.corner) })
-		end
-		if look.soft then
-			local a, b = look.soft[1], look.soft[2]
-			local points = {}
-			if a > 0 then
-				table.insert(points, NumberSequenceKeypoint.new(0, 1))
-			end
-			table.insert(points, NumberSequenceKeypoint.new(a, 0))
-			table.insert(points, NumberSequenceKeypoint.new(1 - b, 0))
-			if b > 0 then
-				table.insert(points, NumberSequenceKeypoint.new(1, 1))
-			end
-			make("UIGradient", self.back, { Transparency = NumberSequence.new(points) })
-		end
-		if look.top then
-			make("Frame", self.back, { Name = "Top", BackgroundColor3 = C.WHITE, BackgroundTransparency = 1 - look.top, BorderSizePixel = 0, Position = UDim2.fromOffset(look.corner or 0, 0), Size = UDim2.new(1, -2 * (look.corner or 0), 0, 1) })
+	self.back = make("ImageLabel", self.gui, {
+		Name = "Back", BackgroundTransparency = 1, ImageColor3 = BLACK, ImageTransparency = 1 - dark(), ZIndex = 0, ScaleType = Enum.ScaleType.Slice,
+	})
+	for _, name in { "top", "low" } do
+		if look[name] then
+			self[name] = glassLine(self, name == "top" and "Top" or "Low")
+			table.insert(self.lines, self[name])
 		end
 	end
-	if look.bar then
-		self:side("left")
-	else
-		self:layout()
-	end
+	self:layout()
+	warm(self.back)
 	self.gui.Parent = parent
+	local shade = Lighting:GetPropertyChangedSignal("Brightness"):Connect(function()
+		local clear = 1 - dark()
+		if self.back:GetAttribute("Look") ~= clear then
+			settle(self.back, clear)
+		end
+	end)
+	self.gui.Destroying:Once(function()
+		shade:Disconnect()
+	end)
 	keep(self.gui, function()
+		self.wide = nil
 		self:layout()
 	end)
 	return self

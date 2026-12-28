@@ -27,7 +27,7 @@ def main():
     p.add_argument("--look", default="light")
     p.add_argument("--size")
     p.add_argument("--out")
-    p.add_argument("--cam", help="with --watch: a free camera x,y,z:x,y,z:fov (from, to, angle). Several with @second, separated by spaces")
+    p.add_argument("--cam", help="with --watch: a free camera x,y,z:x,y,z:fov (from, to, angle). Several with @second, separated by spaces. Without it the test says it itself: Y.cam()")
     p.add_argument("--limit", type=int, default=600)
     p.add_argument("--all", action="store_true", help="also the lines TRK")
     a = p.parse_args()
@@ -77,6 +77,20 @@ def main():
             code_ += f"T.untilTrue(function() return T.now() >= {at or 0} end, 999) T.cam(Vector3.new({eye}), Vector3.new({to}), {angle})\n"
         (box / "cam.lua").write_text(code_)
         more["client"] = [f"{box / 'cam.lua'}@0.4"]
+    elif a.watch:  # the test says itself where the camera stands: Y.cam(from, to, angle)
+        (box / "cam.lua").write_text("""T.clean(true)
+local last
+while true do
+	local c = workspace:GetAttribute("YardCam")
+	if c and c ~= last then
+		last = c
+		local n = {} for x in c:gmatch("[^,:]+") do table.insert(n, tonumber(x)) end
+		T.cam(Vector3.new(n[1], n[2], n[3]), Vector3.new(n[4], n[5], n[6]), n[7])
+	end
+	task.wait()
+end
+""")
+        more["client"] = [f"{box / 'cam.lua'}@0.1"]
     if a.out:
         more["out"] = a.out
     if "cost" in a.test:  # what SoldierAnim takes of a picture (BindToRenderStep 198)

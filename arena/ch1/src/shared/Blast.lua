@@ -567,9 +567,9 @@ local function hall(pos, size, o, far)
 	if o.window then
 		local n = o.window.CFrame:VectorToObjectSpace((o.window.Position - middle).Unit)
 		local a = keep(Instance.new("Attachment"))
-		a.CFrame = CFrame.lookAlong(-n * 3 + V3(0, 0.6, 0), n)
+		a.CFrame = CFrame.lookAlong(-n * 15 + V3(0, 1.4, 0), n - V3(0, 0.05, 0)) -- far outside: its light comes in nearly level, as from the hall, and burns no spots into the walls next to the doors
 		a.Parent = o.window
-		rowsOf[3] = { kind = "SpotLight", at = a, color = COLD, range = 24, angle = 74 }
+		rowsOf[3] = { kind = "SpotLight", at = a, color = COLD, range = 46, angle = 38 }
 	else
 		rowsOf[3] = { at = #lid > 0 and cf * V3(0, H - 3 * k, 0) or roof + UP * 10 * k, color = COLD, range = 120 }
 	end
@@ -861,8 +861,8 @@ local function hall(pos, size, o, far)
 		lamps:set(1, max(hotA, fl), hotA > fl and COLD or WARM)
 		lamps:set(2, max(hotB, fl * 0.8), hotB > fl * 0.8 and COLD or WARM)
 		if o.window then
-			local h = max(a, b, wall * 0.8) * 6 + max(pa, pb) * 0.4
-			lamps:set(3, max(h, fire * 0.55), h > fire * 0.55 and COLD or WARM)
+			local h = max(a, b, wall * 0.8) * 9 + max(pa, pb) * 0.4
+			lamps:set(3, max(h, fire * 0.8), h > fire * 0.8 and COLD or WARM)
 		else
 			local h = max(a * 0.45, b, wall) * 9
 			lamps:set(3, max(h, fire * 0.7 * glow), h > fire * 0.7 and COLD or WARM)

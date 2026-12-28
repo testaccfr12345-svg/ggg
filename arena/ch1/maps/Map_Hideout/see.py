@@ -219,11 +219,9 @@ def draw(eye, look, visit="H1", flags=(), time="h1_morning", fov=70, size=(672, 
     lib.draw(len(A), fp(np.ascontiguousarray(A)), fp(np.ascontiguousarray(I)), n, tw.ctypes.data_as(ctypes.POINTER(ctypes.c_int)), th.ctypes.data_as(ctypes.POINTER(ctypes.c_int)), ptr, fp(cam), W, H, fp(gb))
     T = make.TIMES[time]
     night = T["Sky"] == "night"
-    h = (T["ClockTime"] - 6) / 12 * math.pi
-    la = math.radians(T["Latitude"])
-    sun = np.array([-math.cos(h), max(0.05, math.sin(h) * math.cos(la)), -math.sin(h) * math.sin(la)])
-    if night:
-        sun = np.array([0.33, 0.8, 0.5])
+    h = (T["ClockTime"] - 6) / 12 * math.pi  # as Graphics.sun says: east x+, noon up, the earth leans 23.5
+    la = math.radians(T["Latitude"] - 23.5)
+    sun = np.array([math.cos(h) * math.cos(la), max(0.02, math.sin(h) * math.cos(la)), math.sin(la)])
     sun /= np.linalg.norm(sun)
     lin = lambda c: (np.array(c, float) / 255) ** 2.2
     s = np.array([*sun, *(lin(T["ShiftTop"]) * T["Brightness"] * 1.5)], np.float32)

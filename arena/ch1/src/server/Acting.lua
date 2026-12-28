@@ -249,9 +249,10 @@ function Acting.travel(me, where, o) -- he always gets there: a story can not wa
 		for _ = 1, 3 do
 			ok = Acting.step(me, cf.Position, table.clone(o))
 			local left = cf.Position - me.hrp.Position + UP * 3
-			if not ok and (left * FLAT).Magnitude < 2.5 and math.abs(left.Y) < 1.5 and Senses.clear(me.hrp.Position, cf.Position + UP * 3) then -- the mark is close to a wall: the last step goes sideways
+			local gap = (left * FLAT).Magnitude
+			if not ok and math.abs(left.Y) < 1.5 and (gap < 1.6 or gap < 2.5 and Senses.clear(me.hrp.Position, cf.Position + UP * 3)) then -- the mark is close to a wall: the last step goes sideways
 				await(me, function(done)
-					me.walk:glide(cf, 0.3 + (left * FLAT).Magnitude * 0.25, done)
+					me.walk:glide(cf, 0.3 + gap * 0.25, done)
 				end)
 				ok = true
 			end
