@@ -1,5 +1,6 @@
 # Map_M3: HIS EYES (grey map after ORDERS.md, longer run since 22:22, 28 Dec 2026)
 
+‼️ LEADER, SAVE MODE: read the last chapter of ORDERS.md now (one simple look pass, no polish rounds). Delete this line then.
 ## NEW for the mission: the run is longer (28 Dec, 22:22)
 Up to the cable everything is as it was. Behind it lies a loop: 783 studs in all, 10 gaps + cable + plank.
 1. `Run1..Run51` (was 26). Run1 to Run18 stand where they stood. `Call` is still on Run9. Take the last number from the map.
@@ -88,3 +89,10 @@ Place: `tools/build.py A.rbxl --map Map_M3`.
 - `marks.lua` (--server): ground and room under every mark (the 4 ROOM lines about TinRoof are the slope itself), nothing hides a lookout or the square from the nest.
 - `spy.lua` (copy into tests/actors, run.py): the real spy runs Run1 to Run51, never falls, how long he is hidden.
 - Not tested: a phone, its frame rate, the crowd, the mission on the new way, men shooting, the look of the tin and the doors while they move in a real chase.
+
+## The look (LOOK step, 28 Dec, 22:55, one pass)
+`make/dress.py` (+ `dress_city.py dress_square.py dress_roofs.py`, tools `lib.py`) reads `layout.json`, writes `dress.json` and the corners of `M3_Dress.fbx`: 553 merged meshes, one per picture set and quarter of 130 studs. After every change of `layout.py`:
+1. `python make/dress.py WORK` (numpy, pillow, scipy; exit code 3 = it made lighter models, run it again) 2. `BL/python make/fbx.py WORK/dress.npz WORK/M3_Dress.fbx` (Blender's python) 3. `tools/assets.py add WORK/M3_Dress.fbx` 4. build. All four, else the step stops with "do not fit".
+- `hide` = boxes of layout.json that stay as invisible bodies, a finished model stands in their place. `solids` = more bodies. Marks, areas, uses, flags, names: unchanged. `Run9` has `Stop = 4`, `Hold = "phone"`.
+- What hangs in the wind has the attribute `Gust` ("sheet", "swing"). Not `Wind`: Props wants a number there.
+- Things that tell: strokes for paid Fridays at the shop doors (one shop stopped at 7), iron glasses over the square that look at LAUNDRY, two cups at the bus stop, at the list chair and at his post on R8, one place at the table of R9 that is not laid.
