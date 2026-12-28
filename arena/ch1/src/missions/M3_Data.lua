@@ -2,7 +2,7 @@
 local W = require(script.Parent.M3_Words)
 
 -- what stands before the words of a man. MAN until somebody says his name on the radio, then that name: it depends on the line, so it is written on the line
-local NAME = { M3_1 = "BANK", M3_2 = "HOTEL", M3_3 = "THEATER", SPY = "RED CAP", M3_4 = "MAN", M3_5 = "MAN" }
+local NAME = { M3_1 = "BANK", M3_2 = "STORE", M3_3 = "DEPOT", SPY = "RED CAP", M3_4 = "MAN", M3_5 = "MAN" }
 for id, l in pairs(W.lines) do
 	l.name = NAME[l.who]
 end
@@ -75,7 +75,7 @@ return {
 		creak = 0.8, window = 0.35, last = 3.6, -- last = the thirteenth after the twelfth, and every one after it
 	},
 	find = { three = 1.5, caps = 1 }, -- seconds a man has to stay in the middle of the glass
-	lost = { far = 70, seconds = 6 },
+	lost = { far = 90, seconds = 6 },
 	grip = { slips = 3, wait = 2.6, again = 1.1, pull = 6 }, -- HOLD: seconds until he has to have his thumb on it, between two slips, and to pull him up
 	edge = 8, -- seconds the man with the Uzi needs to the edge
 }
