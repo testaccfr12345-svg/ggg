@@ -1,5 +1,5 @@
 -- secs 150
--- W.who = Vargo | Bodyguard. The bot has a rifle that never misses what it can see (dmg every 0.45 s) and lights lamps
+-- W.who = Vargo | Bodyguard. The bot has a rifle that never misses what it can see (dmg every 0.45 s). With the bodyguard it stands in the dark for 30 s and only shoots at every third glow of his watch, then it lights a lamp every six seconds
 W.who = W.who or "Vargo"
 Y.box("WallN", -26, 26, -31, -30, 0, 12) Y.box("WallS", -26, 26, 20, 21, 0, 12) Y.box("WallW", -27, -26, -31, 21, 0, 12) Y.box("WallE", 26, 27, -31, 21, 0, 12)
 Y.box("Desk", -5, 5, -21, -18.6, 0, 3.2) Y.box("Shelf", -20, -14, -12, -10.6, 0, 8) Y.box("Sofa", 12, 19, -10, -7.6, 0, 3.2) Y.box("Pillar", -2, 0, 2, 4, 0, 9)
@@ -27,7 +27,8 @@ Y.Hub.order("V", "attack")
 task.wait(1)
 Y.check(Y.st(m) == "combat" or Y.st(m) == "alert", "he fights", Y.st(m))
 local dmg = W.dmg or 26
-local lit, litAt = 0, 0
+local litAt, glow, told = 30, 0, false
+m:GetAttributeChangedSignal("Tell"):Connect(function() if m:GetAttribute("Tell") then glow += 1 told = glow % 3 == 0 end end)
 local root = m.HumanoidRootPart
 local spot = { { -8, 14 }, { 10, 12 }, { -12, 2 }, { 12, 0 } }
 local si, moveAt = 1, 0
@@ -35,7 +36,7 @@ local worstLit = 0
 while Y.now() < 140 and Y.st(m) ~= "beaten" and hum.Health > 0 and not m:GetAttribute("Dead") do
 	local me = Y.char().HumanoidRootPart
 	local sees = S.clear(me.Position + V(0, 1.4, 0), root.Position + V(0, m:GetAttribute("Crouch") and -0.6 or 1, 0))
-	local visible = sees and (boss or m:GetAttribute("Tell") or S.lit(root.Position) > 0.5 or C.shots + C.pins ~= n0)
+	local visible = sees and (boss or m:GetAttribute("Tell") and told or S.lit(root.Position) > 0.5)
 	if visible and Y.now() > 3 then
 		m:SetAttribute("HitFrom", me.Position)
 		hum:TakeDamage(dmg)
@@ -44,7 +45,7 @@ while Y.now() < 140 and Y.st(m) ~= "beaten" and hum.Health > 0 and not m:GetAttr
 	if not boss then
 		local s = S.lit(root.Position)
 		if s > 0.5 and flag then worstLit += 1 end
-		if Y.now() - litAt > 4 then -- the bot lights a lamp every four seconds
+		if Y.now() - litAt > 6 then
 			litAt = Y.now()
 			for i = 1, 4 do if not map:GetAttribute("F_lamp" .. i) then flag("lamp" .. i, true) Y.say("lamp", i, "on") break end end
 		end
@@ -61,6 +62,9 @@ if boss then
 	hum:TakeDamage(1000) task.wait(0.2)
 	Y.check(hum.Health > 0, "nobody shoots him any more", hum.Health)
 else
+	Y.check(glow >= 5, "he comes again and again", glow)
+	Y.check(Y.hits >= 2, "and hits who does not look", Y.hits)
+	Y.check(Y.news["boss:BODYGUARD:light"], "all lamps burn: no dark left")
 	Y.check(hum.Health <= 0, "he falls")
 end
 Y.over()

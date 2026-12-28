@@ -1,3 +1,4 @@
+-- runs: quiet loud rush wrong falls papers late bottles patient nopistol
 -- plays Mission 1 (client), the plans of the old lab bot (know/mission1.md 1). workspace attribute Run_ = quiet loud rush wrong falls papers late bottles patient nopistol
 -- MissionClient talks with the director; the bot walks, uses, looks, and says who wins (BotAsk of bot_men.lua). "WRONG ..." = something is not as it has to be
 local RS = game:GetService("ReplicatedStorage")
@@ -35,18 +36,10 @@ local function walk(speed, ...)
 	end
 	player:Move(Vector3.zero)
 end
-local Places, Loot = require(RS:WaitForChild("Places")), require(RS:WaitForChild("Loot"))
-local function step(id, go) -- a few steps nearer, as he would
-	local u = Places.uses()[id]
-	local lies = not (u and u.at) and Loot.spot(nil, id)
-	local at = u and u.at or lies and lies.Position
-	local d = at and (at - T.root().Position) * Vector3.new(1, 0, 1)
-	if d and d.Magnitude > 3.6 then local p = at - d.Unit * 2.6 go({ p.X, p.Z }) end
-end
-local function use(id) -- in the simulated world through the prompt that he would see, in the engine straight to the director
-	step(id, function(p) walk(12, p) end)
-	if _G.press then local ok, why = _G.press(id) if ok then out("PRESS", id) return end out("WRONG no word on the screen for", id, why) end
-	out("USE", id) remote:FireServer("use", id) end
+local function use(id)
+	local ok, why = U.use(id, function(x, z) walk(12, { x, z }) end)
+	check()
+	out("USE", id) if not ok then out("WRONG no word on the screen for", id, why) remote:FireServer("use", id) end end
 local function tell(id) out("TELL", id) remote:FireServer("event", id) end
 local function state(n, s) out(n, "is", s) ask:InvokeServer("state", n, s) end
 local function lives(n) return ask:InvokeServer("alive", n) > 0 end
@@ -57,7 +50,7 @@ local function born(n) while not lives(n) do nap(0.2) end end
 local function struggle() -- fists 11.3: shot at 2.0, he is down at 3.1, the pistol is in the hand at 3.8 (one run without ShotAt: the mission has to notice the gun)
 	out("STRUGGLE") nap(2) if KIND ~= "late" then ask:InvokeServer("shot") end out("the shot in the struggle") nap(1.1) fall("NUEVO", "shot") nap(0.7) ask:InvokeServer("gun", 11)
 end
-local function hurt() out("I FALL") ask:InvokeServer("hurt") end
+local function hurt() ask:InvokeServer("safe", false) out("I FALL") ask:InvokeServer("hurt") end
 
 -- ===== pieces =====
 local W, R_ = 12, 20
@@ -127,12 +120,14 @@ local R, count = RUNS[KIND], {}
 local function on(what, a, b)
 	if what == "phase" then
 		out("PHASE", a, b and (b.id or b.cp) or "")
+		if a == "play" and workspace:GetAttribute("Bot") == "real" then task.spawn(function() ask:InvokeServer("safe", true) end) end
 		if a == "down" or a == "loading" or a == "menu" then plan += 1 player:Move(Vector3.zero) end
 		if a == "end" then
 			plan += 1
 			local s = {} for _, p in b.people do table.insert(s, p.who .. (p.seen and " saw" or " never") .. (p.alive and " alive" or "")) end
 			out(string.format("END time %d:%02d falls %d seen %d papers %d of %d next %s |", b.time // 60, b.time % 60, b.falls, b.seen, b.papers[1], b.papers[2], b.after and b.after.id or "-"), table.concat(s, ", "))
-			_G.DONE = true out("DONE")
+			local book = ask:InvokeServer("book") out("BOOK done", tostring(book.done.M1), "part", tostring(book.part), "point", tostring(book.id), "memoRan", tostring(book.facts.memoRan), "best", tostring(book.best.M1 and book.best.M1.time < 9999))
+			_G.DONE = true out("DONE") ask:InvokeServer("done")
 		end
 	elseif what == "beat" then
 		out("BEAT", a, b and "again" or "") plan += 1 count[a] = (count[a] or 0) + 1

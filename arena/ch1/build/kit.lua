@@ -282,9 +282,11 @@ function K.require(file) -- a module of src/ that needs nothing else (its file s
 	return require(s)
 end
 
-local mapkit = script:FindFirstChild("MapKit") -- K.map, K.finished
-if mapkit then
-	require(mapkit)(K)
+for _, n in { "MapKit", "PropKit" } do -- K.map, K.finished · K.prop, K.about
+	local more = script:FindFirstChild(n)
+	if more then
+		require(more)(K)
+	end
 end
 
 return K

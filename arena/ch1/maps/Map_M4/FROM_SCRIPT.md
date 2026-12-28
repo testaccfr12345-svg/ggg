@@ -1,0 +1,11 @@
+# What story/script_m4.json needs from Map_M4 (its names are law)
+- Marks: RampTop, Pillar9, Pillar12, Pillar14, Pillar15, LaneLeft, LaneRight, StairFoot, StairDoor, FuseBox, BlackCarRear, BlackCarFront, VanStop. Own extra marks may stay.
+- Sign on the key board: LEAVE THE KEY. WE MOVE THE CARS. Four keys.
+- Small gate beside the striped arm, opens only with key2.
+- Roll grille at the foot of the ramp: up at first, down from beat `hold`, torn out by the van.
+- Numbered pillars, a dark corner at pillar 6 with a HOLD use WAIT.
+- Big fan in the end wall that can stop. Stair door without a handle.
+- Her car dark or with inside light by flag; ticket under the wiper (READ).
+- Fuse box behind the stair wall, M4_7 cannot be hit there. Four tube rows go out from the stair toward the player.
+- Her car lights the middle lane, the three other keys the left lane, the right lane, the stair.
+- 30 studs of clear way from cover to the back doors of the van. The five camera places of scene `van`.

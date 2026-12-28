@@ -46,7 +46,7 @@ for n_, c_ in (('wirered', (134, 40, 32)), ('wireblack', (30, 30, 32)), ('wireye
 add('copper', col=(176, 104, 64), rough=.35, grime=.3, drip=0, dust=0)
 add('print', col=(212, 206, 190), rough=.45, grime=.3, drip=0, dust=0, big=.08, fine=.0004, wear=.3, wearcol=(180, 168, 144), weard=.02)
 add('slip', col=(206, 184, 104), rough=.85, grime=.3, drip=0, dust=0, big=.1, fine=.0005)
-FS = '/usr/share/fonts/truetype/freefont/FreeSerifBold.ttf'
+FS = '/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf'   # SIL Open Font License
 
 
 def notes():
@@ -140,7 +140,7 @@ def toolwall(b):
     for sg in (-1, 1): s.box((0, sg * (WH / 2 - .08), d / 2), (WW, .16, d), 'pegframe', bev=.014, skip='z', dens=.8, share='fr1'); s.box((sg * (WW / 2 - .08), 0, d / 2), (.16, WH - .32, d), 'pegframe', bev=.014, skip='zyY', dens=.8, share='fr2')
     s.box((0, 0, .075), (.07, WH - .32, .05), 'pegframe', bev=.01, skip='zyY', dens=.6)
     t = Shape(TA, 'tools'); hk = Shape(TA, 'hooks'); TA.units['tools'] = t; TA.units['hooks'] = hk; t.reach = hk.reach = .4
-    def peg(x, y, L=.16, up=.05): hk.tube([(x, y, .05), (x, y, .05 + L), (x, y + up, .05 + L + .012)], .014, 'hook', n=5, sw=True)
+    def peg(x, y, L=.16, up=.05): hk.tube([(x, y, .05), (x, y, .05 + L), (x, y + up, .05 + L + .012)], .015, 'hook', n=3, sw=True)
     def hang(name, x, y, a=0, scale=1.0, face=None, paint=True, only_line=False, z=.10):
         """tool with its middle at x, y, turned by a; its painted outline stays on the board"""
         q = ph.raw(name); R = rz(a) @ (I3 if face is None else face); v = (q['v'] - (q['v'].min(0) + q['v'].max(0)) / 2) @ R.T * scale; lo = v[:, 2].min()
@@ -159,7 +159,7 @@ def toolwall(b):
         spots['gun_' + n] = (x, y, .32); [peg(x + p, y + dy - .02, .34, .09) for p in pg]
     TA.pack().survey(rays=32).paint(T).save(); st = 'SQ_Tools'
     b.model('Hd_ToolWall', {'Wall': Part(s, st), 'Tools': Part(t, st), 'Hooks': Part(hk, st)}, 'hideout', 'pegboard with painted outlines of the tools; guns hang where tools are missing. spots.gun_* = middle of the gun (box middle), barrel to -x, up +y', pivot='wall, middle', collide=[((0, 0, .06), (WW, WH, .12), 0)], spots=spots, kind='wood', tags=['use'], attrs={'gunLength': {n: v[2] for n, v in guns.items()}})
-    v = ph.shape(TA, 'vice', f['vice'], 1.0, zero='foot'); v.reach = 1; b.model('Hd_Vice', {'Vice': Part(v, st)}, 'hideout', 'for the edge of a bench, jaws to +z', kind='metal'); tb = ph.shape(TA, 'toolbox', f['toolbox'], 1.25, zero='foot'); b.model('Hd_ToolBox', {'Box': Part(tb, st)}, 'hideout', 'stands open', collide=[((0, .5, 0), (1.66, 1.0, 1.1), 0)], kind='metal'); return [TA]
+    v = TA.units['vice'] = ph.shape(TA, 'vice', f['vice'], 1.0, zero='foot'); v.reach = 1; b.model('Hd_Vice', {'Vice': Part(v, st)}, 'hideout', 'for the edge of a bench, jaws to +z', kind='metal'); tb = TA.units['toolbox'] = ph.shape(TA, 'toolbox', f['toolbox'], 1.25, zero='foot'); tb.reach = 1; b.model('Hd_ToolBox', {'Box': Part(tb, st)}, 'hideout', 'stands open', collide=[((0, .5, 0), (1.66, 1.0, 1.1), 0)], kind='metal'); return [TA]
 
 
 # ================================================================ things to live with
@@ -269,7 +269,7 @@ def stand_lamp():
     for x in (-1, 1): s.tube([(x * W / 2, r, D / 2), (x * W / 2, r, -D / 2), (x * W / 2 * .92, .9, -D / 2 + .18), (x * W / 2 * .92, 1.02, -D / 2 + .30), (x * W / 2 * .92, .96, .0), (x * W / 2, .05, D / 2 - .06)], r, 'standyellow', n=7, share='st1')
     for z, y in ((-D / 2, r), (D / 2, r), (-D / 2 + .30, 1.02)): s.tube([(-W / 2 * (.92 if y > .5 else 1), y, z), (W / 2 * (.92 if y > .5 else 1), y, z)], r, 'standyellow', n=7, share='st2')
     s.tube([(-.36, 1.02, -D / 2 + .30), (-.36, 1.36, -.12), (.36, 1.36, -.12), (.36, 1.02, -D / 2 + .30)], .030, 'standyellow', n=6); s.tube(bez([(.1, 1.2, -.3), (.2, .5, -.55), (.5, .06, -.75), (1.0, .03, -.5), (1.35, .03, -.75)], 4), .024, 'cord', n=5, sw=True)
-    h = H_.unit('halo', w=1.2, sc=.6); h.loft([ring(round_poly([(-a, -c), (a, -c), (a, c), (-a, c)], .03, 1), (0, 0, z)) for a, c, z in ((.27, .17, -.17), (.33, .22, -.10), (.36, .26, .06), (.40, .30, .08), (.40, .30, .13))], 'halo', caps='a'); h.loft([ring(round_poly([(-a, -c), (a, -c), (a, c), (-a, c)], .02, 1)[::-1], (0, 0, z)) for a, c, z in ((.36, .26, .13), (.30, .20, .02))], 'lampwhite', caps='', sw=True); h.loft([ring(round_poly([(-a, -c), (a, -c), (a, c), (-a, c)], .02, 1), (0, 0, .13)) for a, c in ((.40, .30), (.36, .26))], 'halo', caps='', sw=True)
+    h = H_.unit('halo', w=1.2, sc=.6); h.loft([ring(round_poly([(-a, -c), (a, -c), (a, c), (-a, c)], .03, 1), (0, 0, z)) for a, c, z in ((.27, .17, -.17), (.33, .22, -.10), (.36, .26, .06), (.40, .30, .08), (.40, .30, .13))], 'halo', caps='a'); h.loft([ring(round_poly([(-a, -c), (a, -c), (a, c), (-a, c)], .02, 1), (0, 0, z)) for a, c, z in ((.36, .26, .13), (.30, .20, .02))], 'lampwhite', caps='', sw=True); h.loft([ring(round_poly([(-a, -c), (a, -c), (a, c), (-a, c)], .02, 1), (0, 0, .13)) for a, c in ((.40, .30), (.36, .26))], 'halo', caps='', sw=True)
     g = Shape(H_); g.poly([(-.31, -.21, .05), (.31, -.21, .05), (.31, .21, .05), (-.31, .21, .05)], 'lampwhite', sw=True); g.box((0, 0, .056), (.46, .05, .02), 'lampwhite', skip='z', sw=True); P = (0, 1.40, -.06); a, c = Shape(H_), Shape(H_); a.join(h, P, rx(-12)); c.join(g, P, rx(-12)); return s, a, c, P
 
 

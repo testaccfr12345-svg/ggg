@@ -38,8 +38,8 @@ def field(name, dz, dy, n):
     s = Shape()
     for i in range(n):
         t = (i + .5) / n; x = 0; y = dy * t; z = -dz * t; s.tube([(0, y - .02, z), (0, y + 3.15, z)], .045, 'iron', 4, caps=False, turn=0, share='rbar')
-        if i % 2 == 1: s.lathe((0, y + 1.6, z), [(.045, -.20), (.11, -.10), (.13, 0), (.11, .10), (.045, .20)], 'iron', 6, share='rknot')
-    s.tube([(0, .42, 0), (0, dy + .42, -dz)], .04, 'iron', 4, caps=False, turn=.5); s.tube([(0, 3.15, 0), (0, dy + 3.15, -dz)], .05, 'iron', 4, caps=False, turn=.5); s.sweep([(0, 3.18, 0), (0, dy + 3.18, -dz)], [(-.15, 0), (-.18, .07), (-.12, .17), (.12, .17), (.18, .07), (.15, 0), (-.15, 0)][::-1], 'mesquite_top', up=(0, 1, 0), soft=True, caps=True); B.add(name, s, floating=True, cull=False)
+        if i % 2 == 1: s.lathe((0, y + 1.6, z), [(.045, -.20), (.135, 0), (.045, .20)], 'iron', 6, share='rknot')
+    s.tube([(0, .42, 0), (0, dy + .42, -dz)], .04, 'iron', 4, caps=False, turn=.5); s.tube([(0, 3.15, 0), (0, dy + 3.15, -dz)], .05, 'iron', 4, caps=False, turn=.5); s.sweep([(0, 3.18, 0), (0, dy + 3.18, -dz)], [(-.15, 0), (-.18, .07), (-.12, .17), (.12, .17), (.18, .07), (.15, 0), (-.15, 0)], 'mesquite_top', up=(0, 1, 0), soft=True, caps=True); B.add(name, s, floating=True, cull=False)
 field('railslope', 11 * T, 7, 21); field('rail7', 6.7, 0, 13); s = Shape(); s.box((0, 1.75, 0), (.24, 3.5, .24), 'iron', .03, skip='y', grain='y'); s.lathe((0, 3.5, 0), [(.12, 0), (.10, .08), (.24, .26), (.26, .38), (.16, .56), (0, .62)], 'brass', 10); B.add('railpost', s)
 # ---- balustrade 10 long, 3.4 high
 s = Shape(); s.box((0, .20, 0), (10, .40, 1.05), 'cantera', .05, skip='yxX', edges='x', twin='z'); s.box((0, 3.18, 0), (10, .44, 1.15), 'cantera', .07, seg=2, skip='xX', edges='x', twin='z', dim='y'); B.add('blong', s)

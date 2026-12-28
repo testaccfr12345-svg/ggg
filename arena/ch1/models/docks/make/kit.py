@@ -101,8 +101,9 @@ class Shape:
         for i in range(N):
             a = p[i - 1] if (i or closed) else p[i]; b = p[(i + 1) % N] if (i < N - 1 or closed) else p[i]
             d1 = p[i] - a; d2 = b - p[i]; d1 = d1.normalized() if d1.length > 1e-6 else d2.normalized(); d2 = d2.normalized() if d2.length > 1e-6 else d1; t = (d1 + d2).normalized()
-            if up is None: up = Vector((0, 1, 0)) if abs(t.y) < .9 else Vector((0, 0, 1))
-            x = t.cross(up).normalized(); up = x.cross(t).normalized(); k_ = 1 / max(.45, math.sqrt(max(0, 1 + d1.dot(d2)) / 2)); bend = d2 - d1; bend = bend.normalized() if bend.length > 1e-5 else Vector()
+            if up is None: up = Vector((0, 1, 0)) if abs(t.y) < .9 else Vector((0, 0, 1)); x = t.cross(up)
+            else: x = x - t * x.dot(t); x = x if x.length > .3 else t.cross(up)   # the frame is carried along, also around corners of 90 degrees
+            x = x.normalized(); up = x.cross(t).normalized(); k_ = 1 / max(.45, math.sqrt(max(0, 1 + d1.dot(d2)) / 2)); bend = d2 - d1; bend = bend.normalized() if bend.length > 1e-5 else Vector()
             rr = r[i] if isinstance(r, (list, tuple)) else r
             for j in range(n):
                 o = (x * flat[0] / 2 * (1 if j in (0, 3) else -1) + up * flat[1] / 2 * (1 if j < 2 else -1)) if flat else (x * math.cos(ring[j]) + up * math.sin(ring[j])) * rr
@@ -476,7 +477,7 @@ def load(name): reset(); bpy.ops.wm.open_mainfile(filepath=f'{WORK}/{name}.blend
 
 
 # ---------------------------------------------------------------- files
-def write(name, meshes, note='', collide=(), hinges=(), lights=(), tags=(), kind=None, pivot='middle of the foot', attrs=None, skins=None, poses=None, family='docks'):
+def write(name, meshes, note='', collide=(), hinges=(), lights=(), tags=(), kind=None, pivot='middle of the foot', attrs=None, skins=None, poses=None, spots=None, family='docks'):
     """meshes = {part: (object, how)}, how = {'set': 'DK_Van'} or {'color': [r,g,b], 'material': 'Neon' | 'Glass', 'transparency': t}. One FBX and one entry in models.json"""
     hinges = [dict(h) for h in hinges]
     obs = []; info = {}; tot = 0; allv = []
@@ -514,6 +515,7 @@ def write(name, meshes, note='', collide=(), hinges=(), lights=(), tags=(), kind
     if attrs: e['attributes'] = attrs
     if skins: e['skins'] = skins
     if poses: e['poses'] = poses
+    if spots: e['spots'] = spots
     if note: e['note'] = note
     base.put_model(e); print('wrote', name, tot, 'triangles', e['size'], {k: v['triangles'] for k, v in info.items()}, flush=True); return e
 

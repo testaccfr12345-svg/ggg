@@ -8,6 +8,7 @@ Samples are float64 at 48 kHz, 1.0 = full scale; mono = (n,), stereo = (n, 2). S
     L(id, a, b, hit, fx, semi=0, g=0, ms=0, fo=.08, fi=.002)     one layer: seconds a to b of a recording, hit = second in the recording when things touch
     shot(name, file, what, takes, contact=, want=, near=, far= ...)      a short sound with several takes
     loop(name, file, what, id, start, seconds, ...)                      a seamless loop, stereo when start is a pair
+    pattern(name, file, what, seconds, hits, also=)                      a loop put together out of single hits
     long(name, file, what, takes, ...)                                   long single sounds (cars, thunder)
     same(name, of, what, want, near, far)                                a second name for the same piece
 """
@@ -314,16 +315,23 @@ def loop(name, file, what, i, start, seconds, cross=2.0, fx=None, want=-32, near
     THINGS[name] = dict(kind="loop", name=name, file=file, what=what, i=str(i), start=start, seconds=seconds, cross=cross, fx=fx, want=want, near=near, far=far, semi=semi, ch=ch, even=even, also=also)
 
 
+def pattern(name, file, what, seconds, hits, also=(), want=-28, near=None, far=None):
+    """a loop put together out of single real hits: hits = [(second in the loop, layer L)], what rings over the end goes on at the beginning. also = beds under it, as in loop(), dB against the hits"""
+    assert name not in THINGS, name
+    THINGS[name] = dict(kind="loop", name=name, file=file, what=what, seconds=seconds, cross=1.5, hits=hits, want=want, near=near, far=far, also=also)
+
+
 def long(name, file, what, takes, want=-25, near=None, far=None, contact=0.0, wobble=0.0):
     """long single sounds. takes = functions that give samples, or lists of layers"""
     assert name not in THINGS, name
     THINGS[name] = dict(kind="long", name=name, file=file, what=what, takes=takes, want=want, near=near, far=far, contact=contact, wobble=wobble)
 
 
-def same(name, of, what, want, near=None, far=None):
-    """a second name for a sound that is in a file already: other loudness, other reach, no extra seconds"""
+def same(name, of, what, want=None, near=None, far=None, takes=None):
+    """a second name for a sound that is in a file already: other loudness, other reach, only some of its takes (1, 3). No extra seconds"""
     assert name not in THINGS and of in THINGS, (name, of)
-    THINGS[name] = {**THINGS[of], "kind": "same", "name": name, "of": of, "what": what, "want": want, "near": near, "far": far}
+    t = THINGS[of]
+    THINGS[name] = {**t, "kind": "same", "name": name, "of": of, "what": what, "want": t["want"] if want is None else want, "near": t["near"] if near is None else near, "far": t["far"] if far is None else far, "only": takes}
 
 
 def cut(i, a, b, fx=None, fi=0.05, fo=0.3, semi=0, ch=None):
@@ -399,7 +407,16 @@ def make(name):
                 o.append(x * lin(-lufsi(x) - 20))
                 used[0].append((str(i), round(a * r, 1), round((a + t["seconds"] + t["cross"]) * r, 1)))
             return o
-        main = sides(t["i"], t["start"], t["fx"], t["semi"], t["even"], t["ch"])
+        if "hits" in t:
+            y = np.zeros(n)
+            for at, l in t["hits"]:
+                x, q = _layer(l)
+                p = (int(round((at - q) * SR)) + np.arange(len(x))) % n
+                np.add.at(y, p, x * lin(l["g"]))
+                used[0].append((l["i"], round(l["a"], 2), round(l["b"], 2)))
+            main = [y * lin(-lufsi(y) - 20)]
+        else:
+            main = sides(t["i"], t["start"], t["fx"], t["semi"], t["even"], t["ch"])
         for i, start, g, fx, *even in t["also"]:
             more = sides(i, start, fx, 0, even[0] if even else 0, None)
             for q in range(len(main)):

@@ -120,6 +120,32 @@ local LIST = {
 		check(r.how == "skip", "two keys skip it: " .. tostring(r.how))
 		settled("skip", before)
 	end,
+	function() -- the intro film: a piece to its end, thrown away in the fire, in the room and in picture 5, and the last seconds into the game
+		Stage.warm("intro")
+		task.wait(0.5)
+		local before
+		for _, c in { { "intro", 0, 3.2, nil, "end" }, { "intro", 74, nil, 2.4, "stop" }, { "intro", 107, nil, 1.6, "stop" }, { "home", nil, nil, 2, "stop" }, { "intro", 118, nil, nil, "end" } } do
+			local id, from, to, after, want = c[1], c[2], c[3], c[4], c[5]
+			local r = play(id, { from = from, to = to })
+			task.wait(after or 0.1)
+			local n = 0
+			for _, name in { "FilmMen", "FilmStage" } do
+				n += workspace:FindFirstChild(name) and #workspace[name]:GetDescendants() or 0
+			end
+			if after then
+				Stage.stop()
+			end
+			till(r, 20)
+			check(r.how == want, string.format("%s from %s: %s, %d things of its own", id, tostring(from), tostring(r.how), n))
+			if want == "end" and from == 118 then
+				local cf = workspace.CurrentCamera.CFrame
+				check(true, "the first look of the game: " .. tostring(cf.Position) .. " looks " .. tostring(cf.LookVector))
+			end
+			task.wait(1)
+			before = before or count()
+			settled(id .. " " .. tostring(from), before)
+		end
+	end,
 }
 for i, f in LIST do
 	if WHICH == 0 or WHICH == i then

@@ -201,7 +201,7 @@ local function paper(id)
 end
 
 return {
-	id = "M1", version = 2, map = "Map_M1", start = "door", data = data, tick = weather,
+	id = "M1", version = 2, map = "Map_M1", start = "door", data = data, tick = weather, keep = { "memoRan", "nuevoDead" }, -- keep: M2 and H1 ask for it
 	people = { "BETO", "LOADER", "NUEVO", "TITO", "FLACO", "RAFA", "MEMO" },
 	points = { -- for tests: start right here (systems spec 14)
 		START = { beat = "door" },

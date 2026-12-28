@@ -3,7 +3,7 @@
 Same axes as Roblox's own importer: the file is turned 180 degrees about Y, 1 stud = 100 cm x UnitScaleFactor (our FBX files are made in studs).
 Every mesh is moved so that the middle of its box is 0, the old middle is kept as `at` (place inside the model).
 """
-import struct, zlib
+import os, struct, zlib
 import numpy as np
 
 
@@ -286,8 +286,10 @@ def write_mesh(path, pos, nrm, uv, centre=True, scale=1.0):
     rec = np.zeros(n, dtype=[("f", "<f4", 8), ("t", "u1", 4), ("c", "u1", 4)])
     rec["f"], rec["t"], rec["c"] = rows, (127, 127, 127, 255), 255
     face = index.reshape(-1, 3).astype("<u4")
-    with open(path, "wb") as f:
+    tmp = os.path.join(os.path.dirname(str(path)) or ".", f".{os.path.basename(str(path))}.{os.getpid()}")  # nobody may read half a file
+    with open(tmp, "wb") as f:
         f.write(b"version 2.00\n" + struct.pack("<HBBII", 12, 40, 12, n, len(face)) + rec.tobytes() + face.tobytes())
+    os.replace(tmp, path)
     return hi - lo, at
 
 

@@ -14,7 +14,7 @@
 --
 -- WORDS
 -- Ui.text(parent, { text, css = px, weight = "Bold" | "SemiBold" | "Medium" | "Regular", color, caps, space = px between letters, line = px from line to line,
---    wrap = px at most wide, lines = at most so many (then it gets smaller), fit = px one line may be wide (then it gets smaller), align = "left" | "center" | "right",
+--    wrap = px at most wide, even = true: all lines about as long, no word alone in the last one (centred words always do that), lines = at most so many (then it gets smaller), fit = px one line may be wide (then it gets smaller), align = "left" | "center" | "right",
 --    shadow = true, rich = true (*words* between stars are red), sized = function(text): width or height are new (other words, other screen, letters loaded), name })
 --    -> text: .gui (Frame, put AnchorPoint and Position on it), .width, .height (points), :set(text), :color(c), :size(css), :wrap(px), .rows
 -- Ui.width(text, css, weight, space) -> px, known at once, also before the font is loaded. Ui.upper(text): capitals, also of á é ñ
@@ -30,7 +30,8 @@
 --    :word(text), :icon(name), :release() (lets go of the finger), .held (InputObject of the finger or nil). right, bottom = to the MIDDLE of the button, left / top work too
 -- Ui.flat(parent, { x, y, w, h, word, red, css, center, arrow, back }) -> button of a menu: .gui, .tapped (signal), :word(text), :enable(on), :press(), :look(on) (chosen by pad or keys)
 -- Ui.focus({ button, button .. , back = function }) = order for pad and keys, from top to bottom, false = off. A row that is no button: { gui, press, look, side = function(self, -1 | 1) }
--- Ui.show(object, seconds, strength), Ui.hide(object, seconds, after): soft fade of a whole tree, nothing slides, nothing pops. strength 0..1 = how much of it (1).
+-- Ui.choose(entry): the ring of the running list goes to this one (cards that stand side by side)
+-- Ui.show(object, seconds, strength), Ui.hide(object, seconds, after): soft fade of a whole tree, nothing slides, nothing pops. strength 0..1 = how much of it (1). seconds may be a TweenInfo.
 --    after() is called when it is gone, not if somebody showed it again meanwhile. A faded thing inside of a faded thing is right
 -- Ui.tick(): the click of the menu
 local Ui = {}
@@ -114,6 +115,7 @@ local ICONS = {
 	Hand = { { 94, 69, 301, 391 }, 0.46 },
 	Pistol = { { 60, 144, 394, 284 }, 0.46 },
 	Arrow = { { 102, 36, 308, 440 }, 0.4 },
+	Mark = { { 22, 61, 468, 380 }, 0.4 },
 }
 
 -- ============================================================ small helpers
@@ -405,7 +407,13 @@ local function fade(object, strength, t, seconds, after)
 	elseif r.strength == strength and not after then
 		return -- it is so already, or on its way
 	end
-	seconds = seconds or t[1]
+	local how
+	if typeof(seconds) == "TweenInfo" then
+		how, seconds = seconds, seconds.DelayTime + seconds.Time
+	else
+		seconds = seconds or t[1]
+		how = if seconds > 0 then info(t, seconds) else nil
+	end
 	local s, calm = above(root)
 	each(root, 1, calm and (r.fresh or r.strength == 1) and not r.run, remember, root)
 	if strength > 0 and r.strength == 0 and not r.run then
@@ -416,7 +424,6 @@ local function fade(object, strength, t, seconds, after)
 	if strength > 0 then
 		root.Visible = true
 	end
-	local how = if seconds > 0 then info(t, seconds) else nil
 	each(root, s * strength, false, function(o, now)
 		local goal
 		for i, p in FADES[o.ClassName] do
@@ -639,7 +646,7 @@ function Text:layout()
 	for _ = 1, 10 do
 		at, size = places(list, css, o.weight, space)
 		if o.wrap then
-			rows, widest = (o.align == "center" and balance or fold)(list, at, size, o.wrap * by)
+			rows, widest = ((o.align == "center" or o.even) and balance or fold)(list, at, size, o.wrap * by)
 			if #rows <= (o.lines or 99) and widest <= o.wrap * by + 0.5 then
 				break
 			end
@@ -1271,6 +1278,12 @@ local function key(code)
 		e:press()
 	elseif BACK[code] and list.back then
 		list.back()
+	end
+end
+function Ui.choose(entry)
+	local i = focus.list and table.find(focus.list, entry)
+	if i and usable(entry) then
+		choose(i)
 	end
 end
 function Ui.focus(list)

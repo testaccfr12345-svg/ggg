@@ -7,7 +7,8 @@
 --   Drive.go(car, path, o) -> stop(), seconds     o = { at = start on the clock, done = fn, point = fn(n) at every point of the way, lamps = true, sound = false, from = studs, behind = { car = name, gap = studs } }
 --   Drive.put(car, path, o)      stands at the end of its way at once (after a fall, CONTINUE)      Drive.hide(car)   out of the world
 --   Drive.door(car, "FL", degrees, seconds)       + = opens to the outside. A sliding door: 0 shut .. 1 open
---   Drive.ride(car, seat, o) -> stop()            the player's eye rides along. seat = name of a part of the car or of a mark. o = { stand = true, limit = degrees he may look away from the front }
+--   Drive.ride(car, seat, o) -> stop()            the player's eye rides along and begins with a look along the seat. seat = name of a part of the car or of a mark
+--                                                 o = { stand = true, limit = degrees he may look away from the front, free = true: he keeps the view he has }
 --   Drive.driving(car) -> boolean · Drive.lamps(car, on)
 --   Drive.home(car) = where the map had put it · Drive.reset() = all of them (a new try)
 -- Both sides: Drive.time(path, o) -> seconds of the whole way · Drive.where(path, t, o) -> CFrame, speed (o.axles = Drive.axles(model)) · Drive.seat(model, name) -> CFrame inside of the car
@@ -228,7 +229,7 @@ local function know(car)
 	if c then
 		return c
 	end
-	local home = m:GetPivot()
+	local home = (m :: Model):GetPivot()
 	c = { model = m, home = home, cf = home, parts = {}, cfs = {}, rel = {}, wheels = {}, doors = {}, part = {}, spin = 0, steer = 0, nose = 0, noseV = 0, lean = 0, leanV = 0 }
 	for _, p in ipairs(m:GetDescendants()) do
 		if p:IsA("BasePart") then
@@ -345,8 +346,9 @@ function Drive.lamps(car, on)
 		lampsOf[c.model] = list
 	end
 	for _, l in ipairs(list or {}) do
-		l.Enabled = on == true
-		l.Brightness = on and l:GetAttribute("B0") or 0
+		local whole = not l.Parent.Parent:GetAttribute("Out") -- its glass is shot
+		l.Enabled = on == true and whole
+		l.Brightness = on and whole and l:GetAttribute("B0") or 0
 	end
 	if Late.has("Graphics", "guest") then -- the light budget counts them
 		pcall(Late.get("Graphics").guest, "car " .. c.model.Name, on and list or nil, { shadow = true })
@@ -576,6 +578,9 @@ function Drive.ride(car, seat, o)
 			if yaw ~= 0 then
 				Control.turn(yaw, 0)
 			end
+		elseif not o.free then -- he has just sat down: his eyes go to where the seat looks
+			Control.face(front, 0)
+			look = front
 		end
 		before = front
 		local flat = look * Vector3.new(1, 0, 1)

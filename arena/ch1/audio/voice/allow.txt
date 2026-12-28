@@ -1,0 +1,4 @@
+# Lines that may be uploaded although a word in them stands on the list of vs/danger.py. One id per line, the reason behind it.
+M6_ELENA_03  "...when my husband died": a sad line, nothing violent (main, 28 December)
+M2_YOU_09  "To burn it.": he means the guns (main, 28 December)
+M1_NUEVO_C2k  "That's Beto's knife.": (main, 28 December)

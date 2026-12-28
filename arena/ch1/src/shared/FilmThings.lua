@@ -8,9 +8,11 @@
 --   t.hood                     true: the hood of YOU is up
 --   t:close()                  everything as it was
 local RS = game:GetService("ReplicatedStorage")
+local Lighting = game:GetService("Lighting")
 local Look = require(script.Parent:WaitForChild("FilmLook"))
 local Arms = require(script.Parent:WaitForChild("Arms"))
 local FilmFx = require(script.Parent:WaitForChild("FilmFx"))
+local Lines = require(script.Parent:WaitForChild("Lines"))
 
 local V, CF, A = Vector3.new, CFrame.new, CFrame.Angles
 local sin, cos, rad, TAU = math.sin, math.cos, math.rad, 2 * math.pi
@@ -132,12 +134,13 @@ function Things.new(map)
 		for i = 1, 20 do
 			local s = slats and slats:FindFirstChild("Slat" .. i)
 			if s then
-				self.things[tag .. "Slat" .. i] = { parts = { s }, offs = { CF() }, on = false }
+				self.things[tag .. "Slat" .. i] = { parts = { s }, offs = { CF() }, on = true } -- it stands there already: who does not ask for it sees it go
 			end
 		end
 		local lamp = shop:FindFirstChild("Lamp")
 		if lamp then
 			self.things[tag .. "Lamp"] = thing(lamp, CF(Things.SHOP * HOOK), true)
+			self.things[tag .. "Lamp"].on = true
 			self.glass = self.glass or {}
 			table.insert(self.glass, lamp:FindFirstChild("Glass"))
 		end
@@ -220,7 +223,7 @@ function Things.new(map)
 	local gui = near and near:FindFirstChild("Gui", true)
 	if gui then
 		local d = require(RS:WaitForChild("Missions"):WaitForChild("LIGHT_Data")).phone
-		gui.Who.Text, gui.Clock.Text, gui.One.Text.Text, gui.Two.Text.Text = d.who, d.clock, d.one, d.two
+		gui.Who.Text, gui.Clock.Text, gui.One.Text.Text, gui.Two.Text.Text = d.who, d.clock, Lines.phone(d.one).text, Lines.phone(d.two).text
 		self.gui, self.words = gui, d
 	end
 	-- what of the map stands where the film builds its own shop, and the houses that would keep the low sun away
@@ -230,10 +233,10 @@ function Things.new(map)
 		if whole then
 			table.insert(self.shop, whole)
 		else
-			for _, folder in { "Houses", "Things", "Buildings", "Props", "Ground" } do
+			for _, folder in { "Houses", "Things", "Buildings", "Props", "Ground", "Moving" } do
 				for _, inst in map:FindFirstChild(folder) and map[folder]:GetChildren() or {} do
 					local c, size = around(inst)
-					if c and size < 24 and c.X > -9 and c.X < 13 and c.Z > -28 and c.Z < 8.4 and (c.Y > 0.05 or c.Z < -1) then
+					if c and size < 30 and c.X > -9 and c.X < 13 and c.Z > -28 and c.Z < 8.4 and (c.Y > 0.05 or c.Z < -1) then
 						table.insert(self.shop, inst)
 					end
 				end
@@ -252,8 +255,75 @@ function Things.new(map)
 				table.insert(self.far, p)
 			end
 		end
+		self.nightly = {} -- candles and the lamp of tonight, on the spot of our shop: only out of sight, the look of the map goes on counting them
+		local lights = map:FindFirstChild("Lights")
+		for _, inst in lights and lights:GetChildren() or {} do
+			local c = around(inst)
+			if c and c.X > -9 and c.X < 13 and c.Z > -28 and c.Z < 6 then
+				for _, x in inst:GetDescendants() do
+					if x:IsA("BasePart") or x:IsA("ParticleEmitter") or x:IsA("Beam") then
+						table.insert(self.nightly, x)
+					end
+				end
+			end
+		end
+		self.panes = {} -- windows and signs that shine by themselves. By day nobody has the light on
+		for _, p in map:GetDescendants() do
+			if p:IsA("BasePart") and p.Material == Enum.Material.Neon and p.Transparency < 1 and not (lights and p:IsDescendantOf(lights)) then
+				table.insert(self.panes, { p, p.Color })
+			end
+		end
 	end
 	return self
+end
+
+-- ===== day and night: the map is a night map. By day the sky of the engine, no lamp of the street burns, no window
+local SKY = { "SkyboxBk", "SkyboxDn", "SkyboxFt", "SkyboxLf", "SkyboxRt", "SkyboxUp" }
+local PANE = Color3.fromRGB(34, 40, 46)
+local function daylight(self, on)
+	if self.bright == on or not self.map then
+		return
+	end
+	self.bright = on
+	if on then
+		self.power = { self.map:GetAttribute("F_dark_all") } -- only on this client
+		self.map:SetAttribute("F_dark_all", true)
+	else
+		self.map:SetAttribute("F_dark_all", self.power[1])
+	end
+	for _, w in self.panes do
+		w[1].Material = on and Enum.Material.Glass or Enum.Material.Neon
+		w[1].Color = on and PANE or w[2]
+	end
+	local sky = on and Lighting:FindFirstChildOfClass("Sky") or self.sky and self.sky.of
+	if sky and on then
+		local plain = Instance.new("Sky")
+		self.sky = { of = sky, body = sky.CelestialBodiesShown }
+		for _, k in SKY do
+			self.sky[k] = sky[k]
+			sky[k] = plain[k]
+		end
+		sky.CelestialBodiesShown = true
+	elseif sky then
+		for _, k in SKY do
+			sky[k] = self.sky[k]
+		end
+		sky.CelestialBodiesShown = self.sky.body
+		self.sky = nil
+	end
+end
+local function nightly(self, seen)
+	for _, x in self.nightly or {} do
+		if x:IsA("BasePart") then
+			x.LocalTransparencyModifier = seen and 0 or 1
+		elseif not seen and x.Enabled then
+			x.Enabled = false
+			x:SetAttribute("FilmOff", true)
+		elseif seen and x:GetAttribute("FilmOff") then
+			x.Enabled = true
+			x:SetAttribute("FilmOff", nil)
+		end
+	end
 end
 
 -- ===== the shop changes: all in one picture
@@ -286,6 +356,8 @@ function Things:place(name)
 		m.Parent = k == want and self.folder or self.store
 	end
 	hide(self, want == "clean" or want == "burnt")
+	daylight(self, name == "day" or name == "morning" or name == "ashes")
+	nightly(self, want == nil or name == "home")
 	self.fx:place(name, self.sets[want])
 	for _, child in self.gone or {} do
 		child[1].Parent = child[2]
@@ -450,12 +522,11 @@ local function flat(self, name, at, yaw) -- lies on something
 end
 local CART = 3.07 -- top of the red cart
 local function onCart(self, env, away) -- what lies on the cart: his knife, the keys, the envelope
-	self:put(not away and "Knife" or "none", CF(-2.62, CART + 0.05, -4.62) * A(0, rad(-65), 0) * A(0, 0, rad(-90)) * A(rad(0), rad(90), 0))
+	self:put(not away and "Knife" or "none", CF(-3.1, CART + 0.05, -5.12) * A(0, rad(8), 0) * A(0, 0, rad(-90)) * A(rad(0), rad(90), 0))
 	flat(self, "Keys", V(-3.35, CART, -3.72), 70)
-	flat(self, "Cap", V(-2.3, CART, -3.95), -28) -- his red cap with the black thumb on the peak. The spy will wear it
-	flat(self, "Sockets", V(-4.2, CART, -3.72), 0)
+	flat(self, "Cap", V(-2.45, CART + 0.06, -4.1), -14) -- his red cap with the black thumb on the peak. The spy will wear it
 	if env then
-		flat(self, "Envelope", V(env, CART, -4.5), 6)
+		flat(self, "Envelope", V(env, CART, -4.5), 186) -- FRI can be read from where we look
 	end
 end
 
@@ -533,7 +604,7 @@ function SHOT.S08(self, t, T, men)
 	talk(self, T, men)
 	local v = men.vargo
 	local x = v and t < 0.75 and hand(v, "l").X + 0.5 or -4
-	flat(self, "Envelope", V(x, CART + (t < 0.75 and v and math.max(0, hand(v, "l").Y - 3.35) or 0), -4.5), 6)
+	flat(self, "Envelope", V(x, CART + (t < 0.75 and v and math.max(0, hand(v, "l").Y - 3.35) or 0), -4.5), 186)
 end
 function SHOT.S09(self, _, T, men)
 	talk(self, T, men, -4)

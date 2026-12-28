@@ -17,6 +17,7 @@
 --   CAMERA { "shot", from, to, lens = 40, hand = .15, move = { from, to, lens = 34, secs = 3, ease = "soft" } }   a cut. It stays until the next shot or move: so it is as long as the words in it
 --          { "shot", close = "ELENA" } · half = "ELENA" (head to belt) · over = { "YOU", "ELENA" } (over his shoulder) · two = { "YOU", "ELENA" }   ready pictures that keep the block arms out of the frame. push = .12: slowly nearer
 --          { "move", from, to, lens =, secs =, ease = }   goes on from where the camera is. No secs = until the next shot or move
+--          { "step", "Mark", 1.5 }   only "eyes" with a stand: he walks there in so many seconds, his look stays his own
 --          { "lead", place, secs = .8, hold = 1 }   only "eyes" and "free": his look is led there, softly, and is his own again
 --   WORDS  { "line", id, over = .3, wait = false, radio = true }   the list goes on when it is said. over = the next word comes so much earlier
 --   PEOPLE { "act", WHO, name, secs, look = place, hold = thing } · { "pose", WHO, name, seat = "Mark" } · { "look", WHO, place or false } · { "turn", WHO, place } · { "walk", WHO, "Mark" or { marks }, gait or speed }
@@ -631,6 +632,9 @@ end
 function DO.lead(run, w, e)
 	run.leads = { to = w[2], at = e.at, secs = w.secs or 0.8, till = e.at + e.secs }
 end
+function DO.step(run, w, e) -- only "eyes": he goes there while he looks and listens
+	run.goes = { to = run:mark(w[2]).Position, at = e.at, secs = w[3] or 1.5 }
+end
 function DO.run(run, w)
 	w[2](run)
 end
@@ -815,6 +819,12 @@ local function eyes(run) -- his own eyes: a place, a direction he is led to, and
 				return run.last, 70
 			end
 			local l = run.leads
+			local g = run.goes
+			if stand and g then -- some steps: soft at both ends, the head goes a little down with each of them
+				g.from = g.from or stand.Position
+				local u = math.clamp((run.T - g.at) / g.secs, 0, 1)
+				stand = CFrame.new(g.from:Lerp(g.to, ease("soft", u)) - V(0, u < 1 and 0.07 * math.abs(math.sin((run.T - g.at) * 6)) * math.sin(math.pi * u) or 0, 0))
+			end
 			local eye = stand and stand.Position + V(0, 4.5, 0) or Control.eye(look).Position
 			if l and run.T <= l.till then
 				local way = (run:point(l.to) - eye).Unit
@@ -920,7 +930,7 @@ function Stage.play(id, o)
 		if mixer ~= false then
 			pcall(function()
 				local M = require(here:FindFirstChild("Mix"))
-				M.state("scene")
+				M.state("stage")
 				shell:own(function()
 					M.state("play")
 				end)

@@ -15,12 +15,12 @@ STEP_VOLUME = dict(concrete=.50, tile=.42, wood=.45, metal=.42, gravel=.40, wate
 # ---- the intro film: name of a line in Cues.lua > what is played: (sound, takes, speed). Volume there = loud of the line x k
 FILM = {
     "ratchet": ("film_ratchet", (1, 2, 3)), "wrench_slip": ("film_metal", (1,)), "torch_click": ("torch", (1, 2)), "nut_creak": ("film_creak", (2, 4, 3), 1.3), "zip_cut": ("film_click", (1,)), "knife_fold": ("knife_grip", (1,)),
-    "metal_down": ("film_metal", (2,)), "car_arrive": ("car_stops", (1,)), "car_ticks": ("car_ticks", (1,)), "car_door_open": ("car_doors", (1, 2)), "car_door_shut": ("car_doors", (3, 4)), "boot_heavy": ("step_concrete", range(1, 9), .92),
+    "metal_down": ("film_metal", (2,)), "car_arrive": ("car_stops", (1,)), "car_ticks": None, "car_door_open": ("car_doors", (1, 2)), "car_door_shut": ("car_doors", (3, 4)), "boot_heavy": ("step_concrete", range(1, 9), .92),
     "boot_heel": ("step_concrete", range(1, 9), .97), "boot_giant": ("step_concrete", range(1, 9), .82), "rolldoor_up": None, "rolldoor_bang": ("film_door", (1,)), "rolldoor_down": ("film_door", (2,)), "envelope_down": ("film_small", (1,)),
     "ring_tap": ("film_metal", (3, 4, 5)), "ring_touch": ("film_metal", (6,)), "rag": ("film_small", (2,)), "steel_slide": ("film_metal", (7, 8)), "cord_creak": ("film_creak", (1, 3, 2, 4)), "chain_thin": ("chain", (1, 3)), "tink": ("chain", (2,)),
-    "breath_out": ("breath", (2,)), "main_switch": ("switch_main", (1, 2)), "car_start": ("car_leave", (1,)), "car_leave": None, "wrench_rattle": ("film_metal", (9,)), "steps_wet": ("step_water", range(1, 9)), "bag_drop": ("film_small", (5,)),
+    "breath_out": ("breath", (2,)), "main_switch": ("switch_main", (1, 2)), "car_start": ("car_start", (1,)), "car_leave": None, "wrench_rattle": ("film_metal", (9,)), "steps_wet": ("step_water", range(1, 9)), "bag_drop": ("film_small", (5,)),
     "can_roll": ("film_cans", (1, 2)), "car_pass_wet": ("far_car", (2,)), "window_motor": ("film_small", (6,)), "heat_gust": ("film_gust", (1,)), "letter_dies": ("film_letter", range(1, 10)), "steps_ash": ("film_ash", (1, 2, 3)), "chain_ash": ("film_ash", (4,)),
-    "phone_on_wood": ("phone_buzz", (1,)), "buzz_hand": ("phone_buzz", (2,)), "cup_rattle": ("film_small", (3,)), "hood": ("film_small", (4,)), "clasp": ("film_click", (2,)),
+    "phone_on_wood": ("phone_buzz_wood", (1,)), "buzz_hand": ("phone_buzz", (1,)), "cup_rattle": ("film_small", (3,)), "hood": ("film_small", (4,)), "clasp": ("film_click", (2,)),
 }
 FILM_LONG = {"garage": "film_garage", "breath": "film_breath", "evening": "film_evening", "rain": "bed_rain_street", "fire": "film_fire", "morning": "film_morning", "room": "film_room", "far_engine": "car_idle"}
 
@@ -38,7 +38,7 @@ def ids():
 
 def lua(book):
     I = ids()
-    o = ["-- THE HIT: every sound as numbers (ReplicatedStorage.SoundData). Made by audio/tools/build.py, do not type in here. What the names are: audio/SOUNDS.md", "local D = {}", "", "D.id = { -- asset number of every file, 0 = not there: silent. After an upload: tools/assets.py, then build.py --tables"]
+    o = ["-- THE HIT: every sound as numbers (ReplicatedStorage.SoundData). Made by audio/tools/build.py, do not type in here. What the names are: audio/SOUNDS.md", "local D = {}", "", "D.id = { -- asset number of every file, 0 = not there: silent. SoundIds (made by the build out of assets/ids.json) wins"]
     for f, b in book.items():
         o.append(f"\t{f} = {I.get(f, 0)}, -- {num(b['secs'], 1)} s, {'mono' if b['channels'] == 1 else 'stereo'}: {b['what']}")
     o += [f"\tHitSteps = {STEPS['id']}, -- 76.8 s, mono: footsteps", "}", "", "-- short and single sounds: at = where every take begins in its file, long = how long it is, contact = second in it when things touch, wobble = how much the speed may differ. near, far in studs, 0 = made for your own hands", "D.pack = {"]
@@ -80,7 +80,9 @@ def table(book):
     """for people who look for a sound"""
     o = ["# All sounds of THE HIT, Chapter 1", "",
          "Made by `audio/tools/build.py`, do not type in here. Play one: `Mix.at(where, \"name\", { take = 1 })`, one that keeps sounding: `Mix.loop(where, \"name\")`, in a map: attribute `Noise = \"name\"`.",
-         "Start and length in seconds inside the file. Loud = measured in the finished file: short ones the loudest tenth of a second, long ones LUFS. Peak = true peak in dB, nothing over 0. At the ear = how loud it is when you stand beside it (that is where `volume` comes from). Near / far in studs, empty = in your own hands or in your head.", "",
+         "Start and length in seconds inside the file. Loud = measured in the finished file: short ones the loudest tenth of a second, long ones LUFS. Peak = true peak in dB, nothing over 0. At the ear = how loud it is when you stand beside it (that is where `volume` comes from). Near / far in studs, empty = in your own hands or in your head.",
+         "A new sound: `audio/tools/fetch.py search \"two words\"` (only CC0 is shown), `fetch.py get ID=AUTHOR`, `look.py ID` (what lies where in it), one line in `audio/recipes/*.py`, `build.py NAME`, then `build.py --add FILE` and `prove.py FILE`. Needs python with numpy, scipy, pillow (and sherpa-onnx for the listening model), ffmpeg.",
+         "Numbers of the files: `assets/ids.json`, the build puts them into `ReplicatedStorage.SoundIds`. After an upload nothing else has to be done.", "",
          "| file | seconds | kB | sound names | what |", "|---|---|---|---|---|"]
     for f, b in book.items():
         o.append(f"| `{f}` | {b['secs']} | {round(b['bytes'] / 1000)} | {len(b['sounds'])} | {b['what']}, {'stays in the memory' if b['short'] else 'read from the disk while it plays'}, {'mono' if b['channels'] == 1 else 'stereo'} |")

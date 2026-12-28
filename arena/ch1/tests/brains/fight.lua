@@ -17,16 +17,16 @@ end
 local born, seen, first = Y.now(), nil, nil
 local C = Y.Senses.count
 task.spawn(function()
-	while true do
+	while not Y.dead do
 		for _, m in list do if not seen and (Y.st(m) == "alert" or Y.st(m) == "combat") then seen = Y.now() - born end end
 		if not first and C.shots > 0 then first = Y.now() - born Y.lifeAt = Y.now() Y.life = 100 table.clear(Y.falls) end
 		task.wait()
 	end
 end)
 if W.move == "side" then
-	task.spawn(function() while true do Y.walk({ { 11, 2 }, { -11, 2 } }, W.speed or 12) end end)
+	task.spawn(function() while not Y.dead do Y.walk({ { 11, 2 }, { -11, 2 } }, W.speed or 12) end end)
 elseif W.move == "cover" then -- as people play: some seconds behind the low wall, then up for a shot
-	task.spawn(function() while true do Y.crouch(true) task.wait(1.8) Y.crouch(false) task.wait(1.4) end end)
+	task.spawn(function() while not Y.dead do Y.crouch(true) task.wait(1.8) Y.crouch(false) task.wait(1.4) end end)
 end
 local s0, h0, p0, t0 = 0, 0, 0, 0
 while Y.now() < (W.secs or 70) do

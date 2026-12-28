@@ -1,6 +1,7 @@
 -- THE HIT: the gun store in the salt warehouse goes up (ReplicatedStorage.Blast, client only).
 -- No ball of fire: the hall is full of salt, and that is what comes out. Two charges, one behind each door: white light draws every crack of the building, then the pressure:
 -- the ground turns white in rows that run toward you, doors and roof sheets fly, salt dust shoots out. When it reaches you, lamps swing, windows rattle, your head goes back.
+-- The tin roof lifts in one piece, a wall of light stands under it, and it falls back crooked.
 -- Then it gets dark. After a second the light comes back, low and red, from inside only: heavy smoke, lit from below. Rounds go off in the crates. At the end it snows salt.
 --
 -- Blast.near(pos, size, o) -> handle      seen from the quay
@@ -9,20 +10,23 @@
 --   size = Vector3: width, height, depth of the hall, or a number: 1 = the salt hall, 120 x 26 x 90. nil = the size of the box, else 1
 --   o.gaps    = openings: list of parts (front = out) or { cf, width, height }. Not given: parts with the tag BlastGap in the map, else two doors in the front wall. Roof = { x, z } where the roof tears open
 --   o.map     = where to look for the tags (default: the Map_... in workspace)     o.window = part, the back window of the van: flash and fire light up the inside through it
+--   o.late = seconds until sound and wave reach the eye (a film is cut to it: 0.8), nil = the real distance
 --   o.seconds = 40: after so long it dies away by itself · o.snow = false · o.shake = 1 · o.quiet = true: no sound · o.wind = Vector3 (3, 0, 1)
 --   handle.arrives = seconds until the wave reaches the eye · handle.power = how bright it is right now (0..1) · handle:stop() dies away · handle:kill()
 -- Blast.wave(pos, strength 0..1, o)       only the pressure: what the map has tagged, dust from the ground, the head
 -- Blast.turn() -> Vector3                 the shake of this moment in degrees (pitch, yaw, roll). Control.lean gets it by itself; a film or a ride that owns the camera has to put it on
 -- Blast.WAVE = studs a second the pressure runs
 --
--- Tags a map can give (CollectionService): BlastGap (invisible part in a door, window, crack: light, dust and fire come out of its front; attribute Crack = true: only light)
---   BlastSheet (part that flies off: door, roof sheet, board) · BlastHide (gone from then on) · BlastShow (only there from then on)
+-- What it changes in the map is put back with a new try (workspace.Run). Tags a map can give (CollectionService): BlastGap (invisible part in a door, window, crack: light, dust and fire come out of its front; attribute Crack = true: only light)
+--   BlastRoof (the whole roof: part, model or all its sheets and skylights. Without the tag: parts with the attribute RoofPiece or the name Skylight in the folder Buildings) · BlastSheet (part that flies off: door, roof sheet, board) · BlastHide (gone from then on) · BlastShow (only there from then on)
 --   Wave (hangs or stands loose) with the attribute Wave = "hang" (turns around its upper end) "car" (rocks on its springs, parts named Wheel stand) "pane" (rattles; breaks when it is near and has Breaks = "glass")
 local RS = game:GetService("ReplicatedStorage")
 local Lighting = game:GetService("Lighting")
 local Tags = game:GetService("CollectionService")
 local Flames = require(RS:WaitForChild("Flames"))
 local Debris = require(RS:WaitForChild("Debris"))
+local Late = require(RS:WaitForChild("Late"))
+local Control, Mix = Late.get("Control"), Late.get("Mix")
 local Fx = Flames.fx
 
 local V3, ZERO, UP = Vector3.new, Vector3.zero, Vector3.yAxis
@@ -66,13 +70,31 @@ local function tagged(tag, map)
 	end
 	return list
 end
+local broken = {} -- what a blast has changed in the map: part -> how it was. A new try puts it back
+local function touch(p)
+	if not broken[p] then
+		broken[p] = { p.CFrame, p.LocalTransparencyModifier }
+	end
+end
+local function see(p, v)
+	touch(p)
+	p.LocalTransparencyModifier = v and 0 or 1
+end
+Fx.onReset(function()
+	for p, was in broken do
+		if p.Parent then
+			p.CFrame, p.LocalTransparencyModifier = was[1], was[2]
+		end
+	end
+	table.clear(broken)
+end)
 local function day() -- 0 = our night (a weak high sun is the moon), 1 = a sunny noon
 	return clamp((Lighting.Brightness - 0.6) / 1.9, 0, 1)
 end
 
 -- ===== the head =====
 local shakes = {}
-local turn, control = ZERO, nil
+local turn = ZERO
 local function shakeStep(_, _, now)
 	local sum = ZERO
 	for i = #shakes, 1, -1 do
@@ -93,8 +115,7 @@ local function shakeStep(_, _, now)
 		end
 	end
 	turn = sum
-	control = control or require(RS:WaitForChild("Control"))
-	control.lean("Blast", #shakes > 0 and sum or nil)
+	Control.lean("Blast", #shakes > 0 and sum or nil)
 end
 local head
 local function shake(k, wait)
@@ -110,15 +131,13 @@ local function shake(k, wait)
 			gone = function()
 				table.clear(shakes)
 				turn = ZERO
-				if control then
-					control.lean("Blast", nil)
-				end
+				Control.lean("Blast", nil)
 			end,
 		})
 	end
 end
 function Blast.turn()
-	return turn * (control and control.shake or 1)
+	return turn * (Late.has("Control", "lean") and Control.shake or 1)
 end
 
 -- ===== what the pressure does to things of the map =====
@@ -195,7 +214,7 @@ local function sway(x, kind, dir, k, wait)
 		end,
 	})
 end
-local function pressure(from, k, map, o) -- everything the map has tagged feels it when the wave is there
+local function pressure(from, k, map, o, speed) -- everything the map has tagged feels it when the wave is there
 	local most = Fx.level() >= 3 and 16 or Fx.level() == 2 and 10 or 5
 	local list = tagged("Wave", map)
 	local eye = workspace.CurrentCamera.CFrame.Position
@@ -211,7 +230,7 @@ local function pressure(from, k, map, o) -- everything the map has tagged feels 
 		local way = at[x] - from
 		local d = way.Magnitude
 		local s = k * clamp(1.25 - d / 420, 0.12, 1)
-		local wait = d / Blast.WAVE
+		local wait = d / (speed or Blast.WAVE)
 		local kind = x:GetAttribute("Wave") or "hang"
 		if kind == "pane" and x:IsA("BasePart") and s > 0.72 and x:GetAttribute("Breaks") == "glass" and x.LocalTransparencyModifier < 1 then
 			Fx.later(wait, function()
@@ -230,7 +249,7 @@ end
 
 -- ===== salt that jumps off the ground, row by row, from the wall toward you =====
 local ROWS = { 5, 15, 27, 41, 57, 75, 95, 118 }
-local function rows(front, wide, o, k)
+local function rows(front, wide, o, k, speed)
 	local n = Fx.level() >= 3 and 8 or Fx.level() == 2 and 6 or 4
 	for i = 1, n do
 		local d = ROWS[i] * (o.reach or 1)
@@ -250,7 +269,7 @@ local function rows(front, wide, o, k)
 		local grit = Fx.emitter(pad, "FxSalt", with(SMALL, {
 			Size = spread(0.3, 0, 1.8, 1, 1.6), Lifetime = NumberRange.new(0.35, 0.75), Speed = NumberRange.new(7, 17), SpreadAngle = Vector2.new(30, 30), Acceleration = V3(0, -46, 0), Rotation = Fx.TURN, Color = ColorSequence.new(rgb(240, 244, 250)), LightInfluence = 0.75, Transparency = seq(0, 0.1, 0.8, 0.2, 1, 1),
 		}))
-		Fx.live({ things = { e, grit, pad }, till = Fx.now + d / Blast.WAVE, last = 3, off = function()
+		Fx.live({ things = { e, grit, pad }, till = Fx.now + d / speed, last = 3, off = function()
 			e:Emit(max(3, floor(Fx.many(w / 6) * k)))
 			if i <= 6 then
 				grit:Emit(Fx.many(w / 7))
@@ -259,7 +278,7 @@ local function rows(front, wide, o, k)
 	end
 end
 -- and off whatever stands around: some rays from the eye find walls, posts, roofs, and dust jumps off there when the wave passes
-local function shed(from, k, o)
+local function shed(from, k, o, speed)
 	local n = Fx.level() >= 3 and 16 or Fx.level() == 2 and 9 or 5
 	local cam = workspace.CurrentCamera.CFrame
 	local pool, turn_ = {}, 0
@@ -270,7 +289,7 @@ local function shed(from, k, o)
 		local hit = Fx.ray(cam.Position, (cam * CFrame.Angles(0, math.rad(-yaw), 0) * CFrame.Angles(math.rad(between(-7, 13)), 0, 0)).LookVector * 130)
 		if hit and hit.Distance > 9 then
 			local d = (hit.Position - from).Magnitude
-			Fx.later(d / Blast.WAVE, function()
+			Fx.later(d / (speed or Blast.WAVE), function()
 				if home.dead then
 					return
 				end
@@ -314,14 +333,45 @@ local function peak(t, soft) -- the same two beats as Graphics.flash, so sky and
 end
 
 local SKYLIGHT = { rgb(52, 58, 72), rgb(176, 180, 186) } -- what the smoke gets from above, night and day
+local SALT = { rgb(118, 126, 146), rgb(216, 218, 220) } -- and the salt: it is white, it takes all the light there is
 local function smokeColors(sky) -- nine looks of the smoke: from no fire under it to all of it. Red in the picture is the light from below, blue the light from above
 	local list = {}
 	for i = 0, 8 do
 		local f = i / 8
-		local low = rgb(18, 17, 18):Lerp(rgb(226, 118, 58), f)
-		list[i] = tint(0, low:Lerp(sky, 0.12), 0.10, low:Lerp(sky, 0.30), 0.30, low:Lerp(sky, 0.80 - 0.18 * f):Lerp(rgb(30, 26, 26), 0.25), 0.60, sky:Lerp(rgb(34, 32, 34), 0.30), 1, sky)
+		local low = rgb(18, 17, 18):Lerp(rgb(214, 104, 52), f)
+		list[i] = tint(0, low:Lerp(sky, 0.12), 0.08, low:Lerp(sky, 0.34), 0.22, low:Lerp(sky, 0.80 - 0.12 * f):Lerp(rgb(30, 26, 26), 0.25), 0.50, sky:Lerp(rgb(34, 32, 34), 0.30), 1, sky)
 	end
 	return list
+end
+
+-- the tin roof in one piece: tag BlastRoof on it (part, model or every sheet), or sheets with the attribute RoofPiece
+local function lidOf(map)
+	local list = {}
+	for _, x in tagged("BlastRoof", map) do
+		for _, p in partsOf(x) do
+			table.insert(list, p)
+		end
+	end
+	if #list == 0 and map then
+		for _, p in (map:FindFirstChild("Buildings") or map):GetChildren() do
+			if p:IsA("BasePart") and (p:GetAttribute("RoofPiece") or p.Name == "Skylight") then
+				table.insert(list, p)
+			end
+		end
+	end
+	return #list <= 260 and list or {}
+end
+local DOWN = 1.54 -- seconds until it is down again
+local function lidWay(t) -- height, lean to the side, lean to the front (degrees), shift. Studs for the salt hall
+	if t <= 0 then
+		return 0, 0, 0, 0
+	elseif t < DOWN then
+		local up, down = smooth(0, 0.8, t), smooth(0.9, DOWN, t)
+		return 24 * t - 16 * t * t, 5.5 * up - 3.1 * down, 1.6 * down - 3.4 * up, 1.8 * smooth(0, DOWN, t)
+	end
+	local q = t - DOWN
+	local w = exp(-q * 6) * math.sin(q * 27)
+	return -0.99 + 0.45 * w, 2.4 + 0.5 * w, -1.8, 1.8
 end
 
 -- one hall. far = seen from a distance
@@ -352,8 +402,9 @@ local function hall(pos, size, o, far)
 	local share = Fx.share()
 	local light = day()
 	local soft = Fx.graphics().softFlash
-	local speed = Blast.WAVE
-	local arrives = max(0, (eye - middle).Magnitude - D * 0.3) / speed
+	local way = max(1, (eye - middle).Magnitude - D * 0.3)
+	local arrives = o.late or way / Blast.WAVE
+	local speed = way / max(0.02, arrives)
 	local self = { things = {}, arrives = arrives, power = 0, till = Fx.now + (o.seconds or 40), last = 13, fire = 0 }
 	local function keep(x)
 		table.insert(self.things, x)
@@ -363,6 +414,11 @@ local function hall(pos, size, o, far)
 		if not o.quiet then
 			Fx.sound(where, name, more)
 		end
+	end
+
+	local plan = {} -- what happens when. What is needed later is made later: nothing piles up in the picture of the flash
+	local function when(t, fn)
+		table.insert(plan, { t, fn })
 	end
 
 	-- the openings
@@ -436,11 +492,77 @@ local function hall(pos, size, o, far)
 		haze[i] = { beam = keep(Fx.beam("Glow", { Attachment0 = a, Attachment1 = b, Width0 = wide, Width1 = wide, Enabled = false, Brightness = 1 })), now = -1, warm = nil }
 	end
 
+	-- the tin roof lifts in one piece and a wall of light stands under it. Then it comes down again, crooked, and what burns glows through the gap
+	local lid, lidWas, lidTo, walls, eaves = lidOf(map), {}, {}, {}, {}
+	if #lid > 0 then
+		for i, p in lid do
+			touch(p)
+			lidWas[i] = broken[p][1]
+		end
+		local over = RaycastParams.new()
+		over.FilterType, over.FilterDescendantsInstances = Enum.RaycastFilterType.Include, lid
+		local c = { cf * V3(-W / 2, H, -D / 2), cf * V3(W / 2, H, -D / 2), cf * V3(W / 2, H, D / 2), cf * V3(-W / 2, H, D / 2) }
+		for i, q in c do
+			local r = c[i % 4 + 1]
+			local mid = (q + r) / 2
+			local out = (mid - cf * V3(0, H, 0)).Unit
+			if out:Dot(eye - mid) > 0 then -- only the sides one can see
+				local hit = workspace:Raycast(mid - out * 1.5 + UP * (60 * k), UP * (-80 * k), over)
+				local top = hit and mid + UP * (hit.Position.Y - mid.Y) or mid
+				local along = (r - q).Unit
+				for _, w in top.Y - mid.Y > 1.5 * k and { { q, top }, { top, r } } or { { q, r } } do -- under a gable the light stands on the two slopes
+					local way_ = (w[2] - w[1]).Unit
+					local turn_ = CFrame.fromMatrix(ZERO, way_, way_:Cross(UP):Cross(way_).Unit)
+					local a, b = keep(Fx.at(turn_ + w[1])), keep(Fx.at(turn_ + w[2]))
+					local x = keep(Fx.beam("Glow", { Attachment0 = a, Attachment1 = b, Width0 = 0, Width1 = 0, FaceCamera = false, Color = ColorSequence.new(COLD), Brightness = 7, Enabled = false }))
+					x.Texture = ""
+					x.Parent = Fx.host()
+					table.insert(walls, { beam = x, a = a, b = b, q = w[1] - way_ * 0.4, r = w[2] + way_ * 0.4, now = -1 })
+				end
+				table.insert(eaves, { (r - q).Magnitude, Fx.aim(mid + out, out + UP * 0.12), along })
+			end
+		end
+	end
+	local lidStill = false
+	local function lidStep(t, light_)
+		if not lidStill then
+			local y, roll, pitch, side = lidWay(t)
+			local P = cf * V3(0, H, 0)
+			local move = CFrame.new(P + UP * (y * k) + cf.RightVector * (side * k)) * CFrame.fromAxisAngle(cf.LookVector, math.rad(roll)) * CFrame.fromAxisAngle(cf.RightVector, math.rad(pitch)) * CFrame.new(-P)
+			for i, h in lidWas do
+				lidTo[i] = move * h
+			end
+			workspace:BulkMoveTo(lid, lidTo, Enum.BulkMoveMode.FireCFrameChanged)
+			for _, w in walls do
+				local g0, g1 = max(0, (move * w.q).Y - w.q.Y), max(0, (move * w.r).Y - w.r.Y)
+				w.a.Position, w.b.Position = w.q + UP * (g0 / 2), w.r + UP * (g1 / 2)
+				w.beam.Width0, w.beam.Width1 = g0, g1
+			end
+			lidStill = t > DOWN + 1
+		end
+		local hot = t < 0.04 and 0 or t < 0.46 and 1 or exp(-(t - 0.46) * 3.4)
+		local red = light_ * 0.6
+		for _, w in walls do
+			local cold = hot >= red
+			if cold ~= w.cold then
+				w.cold = cold
+				w.beam.Color = ColorSequence.new(cold and COLD or rgb(255, 96, 30))
+				w.beam.Brightness = cold and 7 or 1.6
+			end
+			local v = floor(clamp(max(hot, red), 0, 1) * 30 + 0.5)
+			if v ~= w.now then
+				w.now = v
+				w.beam.Enabled, w.beam.Transparency = v > 0, NumberSequence.new(1 - v / 30)
+			end
+		end
+		return hot
+	end
+
 	-- lamps. In a van the third one shines in through the window
 	local rowsOf = {}
 	for i = 1, 2 do
 		local g = doors[i] or doors[1]
-		rowsOf[i] = { kind = "SpotLight", at = g.cf * CFrame.new(0, g.h * 0.1, 2.5), color = COLD, range = 120, angle = 118 }
+		rowsOf[i] = { kind = "SpotLight", at = g.cf * CFrame.new(0, g.h * 0.30, g.w * 1.1) * CFrame.Angles(-0.10, 0, 0), color = COLD, range = 120, angle = 78 } -- deep inside: a wedge as wide as the door falls out over the ground, no hot spot in front of it
 	end
 	if o.window then
 		local n = o.window.CFrame:VectorToObjectSpace((o.window.Position - middle).Unit)
@@ -449,18 +571,26 @@ local function hall(pos, size, o, far)
 		a.Parent = o.window
 		rowsOf[3] = { kind = "SpotLight", at = a, color = COLD, range = 24, angle = 74 }
 	else
-		rowsOf[3] = { at = roof + UP * 10 * k, color = COLD, range = 120 }
+		rowsOf[3] = { at = #lid > 0 and cf * V3(0, H - 3 * k, 0) or roof + UP * 10 * k, color = COLD, range = 120 }
 	end
 	local lamps = Fx.lamps("blast", rowsOf, true)
 
 	-- salt out of the doors: a hard push, then what still hangs in the air. Heavy smoke later, first through the doors, then through the roof
+	-- (a lamp that reaches 120 studs lights particles fully even when it is weak: so what salt and smoke look like is told here, not asked from the engine)
 	local sky = SKYLIGHT[1]:Lerp(SKYLIGHT[2], light)
+	local white0, salts = SALT[1]:Lerp(SALT[2], light), {}
+	local function salt(host_, set)
+		set.LightInfluence, set.Color = 0, ColorSequence.new(white0)
+		local e = keep(Fx.emitter(host_, "FxDust", with(FLIP, set)))
+		table.insert(salts, e)
+		return e
+	end
 	local looks = smokeColors(sky)
 	local smokes = {}
 	local function smokeFrom(host_, s0, s1, life, v, rise, rate, first)
 		local e = keep(Fx.emitter(host_, "FxSmoke", with(FLIP, {
 			Size = spread(0.22, 0, s0, 0.25, s0 + (s1 - s0) * 0.42, 1, s1), Lifetime = NumberRange.new(life * 0.82, life * 1.1), Speed = NumberRange.new(v * 0.75, v * 1.2), SpreadAngle = Vector2.new(13, 13), Drag = 0.16,
-			Acceleration = wind * 0.42 + UP * rise, Rotation = NumberRange.new(-24, 24), RotSpeed = NumberRange.new(-5, 5), LightInfluence = 0, Color = looks[0],
+			Acceleration = wind * 0.62 + UP * rise, Rotation = NumberRange.new(-24, 24), RotSpeed = NumberRange.new(-5, 5), LightInfluence = 0, Color = looks[0],
 			Transparency = seq(0, 1, 0.07, 0.10, 0.45, 0.24, 0.78, 0.62, 1, 1),
 		})))
 		table.insert(smokes, { e = e, rate = rate, first = first })
@@ -472,40 +602,54 @@ local function hall(pos, size, o, far)
 			break
 		end
 		local mouth = keep(Fx.at(Fx.aim(g.cf * V3(0, -g.h * 0.08, -0.5), g.cf.LookVector + UP * 0.05)))
-		local push = keep(Fx.emitter(mouth, "FxDust", with(FLIP, {
+		local push = salt(mouth, {
 			Size = spread(0.3, 0, g.h * 0.22, 0.12, g.h * 0.55, 1, g.h * 1.25), Lifetime = NumberRange.new(1.5, 3.4), Speed = NumberRange.new(24 * k, 122 * k), SpreadAngle = Vector2.new(17, 11), Drag = 2.7, Acceleration = V3(0, 1.2, 0) + wind * 0.3,
-			Rotation = Fx.TURN, RotSpeed = NumberRange.new(-30, 30), LightInfluence = 0.85, Color = ColorSequence.new(rgb(232, 236, 242)), Transparency = seq(0, 0.4, 0.04, 0.08, 0.35, 0.36, 1, 1),
-		})))
+			Rotation = Fx.TURN, RotSpeed = NumberRange.new(-30, 30), Transparency = seq(0, 0.4, 0.04, 0.08, 0.35, 0.36, 1, 1),
+		})
 		local hot = keep(Fx.emitter(mouth, "FxDust", with(FLIP, { -- the same salt while the light still stands behind it
 			Size = seq(0, g.h * 0.25, 1, g.h * 0.75), Lifetime = NumberRange.new(0.16, 0.30), Speed = NumberRange.new(40 * k, 130 * k), SpreadAngle = Vector2.new(20, 12), Drag = 3, Rotation = Fx.TURN,
 			LightInfluence = 0, LightEmission = 0.75, Brightness = 2.2, Color = tint(0, COLD, 0.5, rgb(170, 180, 205), 1, rgb(90, 84, 90)), Transparency = seq(0, 0.25, 1, 1),
 		})))
 		jets[i] = { push = push, hot = hot, at = i % 2 == 1 and 0.02 or 0.14 }
 		if not far or i == 1 then
-			local top = keep(Fx.at(Fx.aim(g.cf * V3(0, g.h * 0.34, 0.4), g.cf.LookVector * 0.8 + UP * 0.6)))
-			smokeFrom(top, g.h * 0.24, g.h * 0.92, 6.4, 5 * k, 2.6, 2.6, 0.7 + 0.35 * i)
+			when(0.6 + 0.2 * i, function()
+				local top = keep(Fx.at(Fx.aim(g.cf * V3(0, g.h * 0.34, 0.4), g.cf.LookVector * 0.8 + UP * 0.6)))
+				smokeFrom(top, g.h * 0.24, g.h * 0.92, 6.4, 5 * k, 2.6, 2.6, 0.7 + 0.35 * i)
+			end)
 		end
 	end
-	local hole = keep(Fx.ghost("Roof", V3(24 * k, 1, 20 * k), CFrame.new(roof)))
-	local puffUp = keep(Fx.emitter(hole, "FxDust", with(FLIP, {
+	local hole = keep(Fx.ghost("Roof", V3(46 * k, 1, 9 * k), CFrame.new(roof) * front.Rotation)) -- it tears open along the ridge: a long low bank of smoke, never one round cloud
+	local puffUp = salt(hole, {
 		Size = spread(0.3, 0, 3 * k, 0.2, 8 * k, 1, 17 * k), Lifetime = NumberRange.new(2.4, 4.6), Speed = NumberRange.new(18 * k, 74 * k), SpreadAngle = Vector2.new(20, 20), Drag = 1.9, Acceleration = V3(0, -2, 0) + wind,
-		Rotation = Fx.TURN, RotSpeed = NumberRange.new(-18, 18), LightInfluence = 0.8, Color = ColorSequence.new(rgb(206, 210, 218)), Transparency = seq(0, 0.5, 0.05, 0.16, 0.4, 0.46, 1, 1),
-	})))
-	smokeFrom(hole, 8 * k, 27 * k, far and 12 or 14, 9.5 * k, 0.45, far and 2.2 or 3.0, 0.35)
+		Rotation = Fx.TURN, RotSpeed = NumberRange.new(-18, 18), Transparency = seq(0, 0.5, 0.05, 0.16, 0.4, 0.46, 1, 1),
+	})
+	local breath = {} -- salt that is pressed out under the lifted roof, and again when it comes down
+	for i, e in eaves do
+		local g = keep(Fx.ghost("Eave", V3(e[1] * 0.96, 1, 1), CFrame.fromMatrix(e[2].Position, e[3], e[2].UpVector)))
+		breath[i] = salt(g, {
+			Size = spread(0.3, 0, 2.2 * k, 0.2, 6 * k, 1, 12 * k), Lifetime = NumberRange.new(1.6, 3.4), Speed = NumberRange.new(12 * k, 52 * k), SpreadAngle = Vector2.new(16, 16), Drag = 2.2, Acceleration = V3(0, -3.5, 0) + wind * 0.6,
+			Rotation = Fx.TURN, RotSpeed = NumberRange.new(-20, 20), Transparency = seq(0, 0.6, 0.06, 0.22, 0.4, 0.5, 1, 1),
+		})
+	end
+	when(0.36, function()
+		smokeFrom(hole, 6.5 * k, 25 * k, far and 12 or 14, 7.5 * k, 0.40, far and 2.4 or 3.3, 0.36)
+	end)
 
 	-- fire: only inside, on the floor behind the doors
 	local fires = {}
 	for i, g in doors do
 		if i <= (level >= 2 and 3 or 2) then
-			for j = 1, (far or level < 2) and 1 or 2 do
-				local x = (j == 1 and -0.12 or 0.30) * g.w
-				local f = Flames.fire(g.cf * CFrame.new(x, -g.h / 2, 7 * k + 6 * k * j), g.w * (j == 1 and 0.85 or 0.62), g.h * (j == 1 and 0.62 or 0.46))
-				f:dim(0)
-				table.insert(fires, f)
-			end
-			local a, b = keep(Fx.at(g.cf * CFrame.new(-g.w * 0.75, -g.h * 0.08, 22 * k))), keep(Fx.at(g.cf * CFrame.new(g.w * 0.75, -g.h * 0.08, 22 * k)))
-			local x = keep(Fx.beam("Glow", { Attachment0 = a, Attachment1 = b, Width0 = g.h * 1.7, Width1 = g.h * 1.7, FaceCamera = false, Color = ColorSequence.new(rgb(255, 92, 26)), Enabled = false, Brightness = 1.5 }))
-			table.insert(planes, { beam = x, side = 3, now = -1 })
+			when(0.9 + 0.12 * i, function()
+				for j = 1, (far or level < 2) and 1 or 2 do
+					local x = (j == 1 and -0.12 or 0.30) * g.w
+					local f = Flames.fire(g.cf * CFrame.new(x, -g.h / 2, 7 * k + 6 * k * j), g.w * (j == 1 and 0.85 or 0.62), g.h * (j == 1 and 0.62 or 0.46))
+					f:dim(0)
+					table.insert(fires, f)
+				end
+				local a, b = keep(Fx.at(g.cf * CFrame.new(-g.w * 0.75, -g.h * 0.08, 22 * k))), keep(Fx.at(g.cf * CFrame.new(g.w * 0.75, -g.h * 0.08, 22 * k)))
+				local x = keep(Fx.beam("Glow", { Attachment0 = a, Attachment1 = b, Width0 = g.h * 1.7, Width1 = g.h * 1.7, FaceCamera = false, Color = ColorSequence.new(rgb(255, 92, 26)), Enabled = false, Brightness = 1.5 }))
+				table.insert(planes, { beam = x, side = 3, now = -1 })
+			end)
 		end
 	end
 	local spit = keep(Fx.at(Fx.aim(doors[1].cf * V3(0, -1, 1), doors[1].cf.LookVector + UP * 0.35)))
@@ -541,6 +685,9 @@ local function hall(pos, size, o, far)
 		if far then
 			many = floor(many / 2)
 		end
+		if #lid > 0 then
+			many = max(#own, floor(many * 0.6)) -- the roof itself flies
+		end
 		for i = 1, many do
 			local x = own[i]
 			local s = x and x.Size or V3(between(5, 8.5), 0.10, between(2.6, 3.8)) * k
@@ -548,7 +695,7 @@ local function hall(pos, size, o, far)
 			local up = at.Position.Y > cf.Y + H * 0.6
 			local v = up and V3(0, between(26, 58) * k, 0) + front.LookVector * between(-4, 19) * k + front.RightVector * between(-15, 15) * k or front.LookVector * between(26, 60) * k + UP * between(6, 17) * k + front.RightVector * between(-9, 9) * k
 			if x then
-				x.LocalTransparencyModifier = 1
+				see(x, false)
 				-- the thin way of a sheet is Y in Debris
 				if s.Z < s.Y and s.Z < s.X then
 					at, s = at * CFrame.Angles(math.pi / 2, 0, 0), V3(s.X, s.Z, s.Y)
@@ -575,23 +722,25 @@ local function hall(pos, size, o, far)
 	-- salt and ash that come down around you. A ring: nothing falls right in front of the eye, nothing inside the van
 	local snow, ash, lies, sheet
 	if o.snow ~= false then
-		local r = far and 34 or 27
-		sheet = keep(Fx.ghost("Snow", V3(r * 2, 0.2, r * 2), CFrame.new(eye + UP * 15)))
-		local ring = { Shape = Enum.ParticleEmitterShape.Disc, ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface, ShapePartial = far and 0.74 or 0.90, EmissionDirection = Enum.NormalId.Bottom }
-		snow = keep(Fx.emitter(sheet, "FxSalt", with(with(SMALL, ring), {
-			Size = spread(0.25, 0, 3, 1, 3), Lifetime = NumberRange.new(2.1, 2.7), Speed = NumberRange.new(7.5, 11), SpreadAngle = Vector2.new(5, 5), Acceleration = wind * 0.25, Rotation = Fx.TURN, RotSpeed = NumberRange.new(-24, 24),
-			Color = ColorSequence.new(rgb(236, 240, 248)), LightInfluence = 0.62, LightEmission = 0.12, Transparency = seq(0, 1, 0.12, 0.12, 0.85, 0.25, 1, 1),
-		})))
-		ash = keep(Fx.emitter(sheet, "FxAsh", with(with(SMALL, ring), {
-			Size = spread(0.3, 0, 0.8, 1, 0.8), Lifetime = NumberRange.new(5, 7), Speed = NumberRange.new(2.2, 3.6), SpreadAngle = Vector2.new(20, 20), Acceleration = wind * 0.22, Rotation = Fx.TURN, RotSpeed = NumberRange.new(-70, 70),
-			Color = ColorSequence.new(rgb(120, 118, 120)), LightInfluence = 0.9, Transparency = seq(0, 1, 0.1, 0.15, 0.85, 0.3, 1, 1),
-		})))
-		if not far and level >= 3 then
-			lies = keep(Fx.emitter(keep(Fx.ghost("Lies", V3(34, 0.05, 34), CFrame.new(eye))), "FxSalt", with(SMALL, {
-				Size = spread(0.2, 0, 1.6, 1, 1.6), Lifetime = NumberRange.new(11, 17), Speed = NumberRange.new(0.002), Orientation = Enum.ParticleOrientation.VelocityPerpendicular, EmissionDirection = Enum.NormalId.Top, Rotation = Fx.TURN,
-				Color = ColorSequence.new(rgb(228, 232, 240)), LightInfluence = 1, Transparency = seq(0, 1, 0.03, 0.2, 0.85, 0.3, 1, 1),
+		when(1.4, function()
+			local r = far and 34 or 27
+			sheet = keep(Fx.ghost("Snow", V3(r * 2, 0.2, r * 2), CFrame.new(eye + UP * 15)))
+			local ring = { Shape = Enum.ParticleEmitterShape.Disc, ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface, ShapePartial = far and 0.74 or 0.90, EmissionDirection = Enum.NormalId.Bottom }
+			snow = keep(Fx.emitter(sheet, "FxSalt", with(with(SMALL, ring), {
+				Size = spread(0.25, 0, 3, 1, 3), Lifetime = NumberRange.new(2.1, 2.7), Speed = NumberRange.new(7.5, 11), SpreadAngle = Vector2.new(5, 5), Acceleration = wind * 0.25, Rotation = Fx.TURN, RotSpeed = NumberRange.new(-24, 24),
+				Color = ColorSequence.new(rgb(236, 240, 248)), LightInfluence = 0.62, LightEmission = 0.12, Transparency = seq(0, 1, 0.12, 0.12, 0.85, 0.25, 1, 1),
 			})))
-		end
+			ash = keep(Fx.emitter(sheet, "FxAsh", with(with(SMALL, ring), {
+				Size = spread(0.3, 0, 0.8, 1, 0.8), Lifetime = NumberRange.new(5, 7), Speed = NumberRange.new(2.2, 3.6), SpreadAngle = Vector2.new(20, 20), Acceleration = wind * 0.22, Rotation = Fx.TURN, RotSpeed = NumberRange.new(-70, 70),
+				Color = ColorSequence.new(rgb(120, 118, 120)), LightInfluence = 0.9, Transparency = seq(0, 1, 0.1, 0.15, 0.85, 0.3, 1, 1),
+			})))
+			if not far and level >= 3 then
+				lies = keep(Fx.emitter(keep(Fx.ghost("Lies", V3(34, 0.05, 34), CFrame.new(eye))), "FxSalt", with(SMALL, {
+					Size = spread(0.2, 0, 1.6, 1, 1.6), Lifetime = NumberRange.new(11, 17), Speed = NumberRange.new(0.002), Orientation = Enum.ParticleOrientation.VelocityPerpendicular, EmissionDirection = Enum.NormalId.Top, Rotation = Fx.TURN,
+					Color = ColorSequence.new(rgb(228, 232, 240)), LightInfluence = 1, Transparency = seq(0, 1, 0.03, 0.2, 0.85, 0.3, 1, 1),
+				})))
+			end
+		end)
 	end
 
 	-- the rounds in the crates: small cold flickers behind the smoke, never more than two in a second
@@ -602,65 +751,69 @@ local function hall(pos, size, o, far)
 	end
 	local pop, popAt, popK, popSide = 1, -9, 0, 1
 
-	-- what happens when, in order
-	local now0 = Fx.now
-	local plan = {
-		{ 0, function()
-			Fx.graphics().flash(far and 0.55 or 1)
-			for _, x in tagged("BlastHide", map) do
+	-- what happens when
+	local now0, hum = Fx.now, nil
+	when(0, function()
+		Fx.graphics().flash(far and 0.55 or 1)
+		for tag, v in { BlastHide = false, BlastShow = true } do
+			for _, x in tagged(tag, map) do
 				for _, p in partsOf(x) do
-					p.LocalTransparencyModifier = 1
+					see(p, v)
 				end
 			end
-			for _, x in tagged("BlastShow", map) do
-				for _, p in partsOf(x) do
-					p.LocalTransparencyModifier = 0
-				end
-			end
-			pressure(middle, far and 0.6 or 1, map, o)
-			if not far then
-				rows(CFrame.lookAlong(front.Position, front.LookVector), W, o, 1)
-				shed(middle, 1, o)
-			end
-			shake(0.07, 0.02) -- the ground is faster than the air
-			shake((far and 0.55 or 1) * (o.shake or 1), arrives)
-		end },
-		{ 0.05, pieces },
-		{ 0.12, function()
-			puffUp:Emit(Fx.many(far and 7 or 13))
-		end },
-	}
+		end
+		pressure(middle, far and 0.6 or 1, map, o, speed)
+		if not far then
+			rows(CFrame.lookAlong(front.Position, front.LookVector), W, o, 1, speed)
+			shed(middle, 1, o, speed)
+		end
+		shake(0.07, 0.02) -- the ground is faster than the air
+		shake((far and 0.55 or 1) * (o.shake or 1), arrives)
+	end)
+	when(0.05, pieces)
+	when(0.12, function()
+		puffUp:Emit(Fx.many(far and 7 or 13))
+	end)
 	for _, j in jets do
-		table.insert(plan, { j.at, function()
+		when(j.at, function()
 			j.hot:Emit(Fx.many(far and 3 or 6))
 			j.push:Emit(Fx.many(far and 6 or 15))
 			j.push.Rate, j.push.Enabled = 30 * share * (far and 0.4 or 1), true
-		end })
-		table.insert(plan, { j.at + 0.55, function() -- the push is over, slower salt follows
-			j.push.Speed, j.push.Rate = NumberRange.new(5 * k, 22 * k), 6 * share
-		end })
-		table.insert(plan, { j.at + 2.4, function()
-			j.push.Enabled = false
-		end })
-	end
-	table.insert(plan, { arrives, function()
-		loud(middle, far and "blast_far" or "blast_near", {})
-		local ok, m = pcall(function()
-			return RS:FindFirstChild("Mix") and require(RS.Mix)
 		end)
-		if ok and m and not o.quiet and not far and m.deaf then
-			pcall(m.deaf, 2.4, 13)
+		when(j.at + 0.55, function() -- the push is over, slower salt follows
+			j.push.Speed, j.push.Rate = NumberRange.new(5 * k, 22 * k), 6 * share
+		end)
+		when(j.at + 2.4, function()
+			j.push.Enabled = false
+		end)
+	end
+	when(arrives, function()
+		loud(middle, far and "blast_far" or "blast_near", {})
+		if not o.quiet and not far then
+			pcall(Mix.deaf, 2.4, 13)
 		end
-	end })
-	table.sort(plan, function(a, b)
-		return a[1] < b[1]
 	end)
-	local hum
-	table.insert(plan, { max(2.2, arrives + 0.1), function()
+	if #lid > 0 then
+		for _, q in { { 0.10, far and 8 or 13 }, { 0.32, 6 }, { DOWN + 0.04, 9 } } do
+			when(q[1], function()
+				for _, e in breath do
+					e:Emit(Fx.many(q[2]))
+				end
+			end)
+		end
+		when(DOWN + 0.04 + arrives, function()
+			loud(roof, "sheet_fall", { loud = far and 0.7 or 1.3 })
+			shake(far and 0.05 or 0.14)
+		end)
+	end
+	when(max(2.2, arrives + 0.1), function()
 		if not o.quiet then
 			hum = Fx.loop(doors[1].cf.Position, "fire_big", { fade = 2.5, loud = far and 0.5 or 1 })
 		end
-	end })
+	end)
+	table.sort(plan, function(a, b)
+		return a[1] < b[1]
+	end)
 
 	local step = 1
 	local function show(p, v, base) -- strength 0..1 of a sheet of light. Written only when the eye could see it
@@ -697,30 +850,31 @@ local function hall(pos, size, o, far)
 		local small = t - popAt
 		small = popK * (small < 0.05 and 1 or exp(-(small - 0.05) * 22))
 		local pa, pb = popSide == 1 and small or 0, popSide == 2 and small or 0
-		self.power, self.fire = max(a, b, fire * 0.35), fire
+		local wall = #lid > 0 and lidStep(t - 0.05, fire) or 0
+		self.power, self.fire = max(a, b, wall, fire * 0.35), fire
 
 		-- lamps
 		local glow = 1 - 0.55 * light -- by day the sun is stronger
-		local fa, fb = max(a, pa * 0.28), max(b, pb * 0.28)
-		local hotA, hotB = fa * 24, fb * 24
-		local fl = fire * 4.2 * glow
+		local fa, fb = max(a, pa * 0.09), max(b, pb * 0.09)
+		local hotA, hotB = fa * 26, fb * 26
+		local fl = fire * 2.6 * glow
 		lamps:set(1, max(hotA, fl), hotA > fl and COLD or WARM)
 		lamps:set(2, max(hotB, fl * 0.8), hotB > fl * 0.8 and COLD or WARM)
 		if o.window then
-			local h = max(a, b) * 6 + max(pa, pb) * 0.7
+			local h = max(a, b, wall * 0.8) * 6 + max(pa, pb) * 0.4
 			lamps:set(3, max(h, fire * 0.55), h > fire * 0.55 and COLD or WARM)
 		else
-			local h = max(a * 0.45, b) * 9
+			local h = max(a * 0.45, b, wall) * 9
 			lamps:set(3, max(h, fire * 0.7 * glow), h > fire * 0.7 and COLD or WARM)
 		end
 		for _, p in planes do
-			show(p, p.side == 1 and max(a, pa * 0.55) or p.side == 2 and max(b, pb * 0.55) or fire * 0.85, 0)
+			show(p, p.side == 1 and max(a, pa * 0.2) or p.side == 2 and max(b, pb * 0.2) or fire * 0.85, 0)
 		end
 		for _, p in shafts do
 			show(p, (p.side == 1 and a or b) * (1 - 0.5 * light), 0.30)
 		end
 		for i, q in haze do
-			local h = max(a * 0.55, b) + small * 0.14
+			local h = max(a * 0.55, b, wall * 0.8) + small * 0.14
 			local v = max(h, fire * (i == 1 and 0.34 or 0.17) * glow)
 			local warm = h < fire * 0.3
 			if warm ~= q.warm then
@@ -738,6 +892,17 @@ local function hall(pos, size, o, far)
 			self.lit = lit
 			for _, s in smokes do
 				s.e.Color = looks[lit]
+			end
+		end
+		if t < 9 then
+			local h = floor(clamp(max(a, b, wall * 0.9), 0, 1) ^ 0.45 * 12 + 0.5) * 20 + floor(fire * 12 + 0.5)
+			if h ~= self.saltLit then -- the flash stands in it, then only the sky, then the fire touches it from inside
+				self.saltLit = h
+				local white, red = floor(h / 20) / 12, h % 20 / 12
+				local c = ColorSequence.new(white0:Lerp(rgb(208, 142, 104), red * 0.45 * (1 - 0.7 * light)):Lerp(rgb(240, 244, 253), white))
+				for _, e in salts do
+					e.Color = c
+				end
 			end
 		end
 		for _, s in smokes do
@@ -787,6 +952,9 @@ local function hall(pos, size, o, far)
 		end
 	end
 	function self.gone(self)
+		if #lid > 0 and not lidStill then -- it must not hang in the air
+			lidStep(DOWN + 2, 0)
+		end
 		lamps:gone()
 		for _, f in fires do
 			f:kill()

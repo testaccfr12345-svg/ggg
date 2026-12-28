@@ -14,9 +14,9 @@ local Clock, Places, Lines, Drive = require(RS:WaitForChild("Clock")), require(R
 local Control = require(RS:WaitForChild("Control"))
 -- a module that is missing, slow or broken costs what it shows, not the mission
 local Late = require(RS:WaitForChild("Late"))
-Late.wait({ "HudText", "Held", "Menus", "Loader", "Voice", "Stage", "Film", "Puzzle", "Scope", "Aware", "Wheel" }, 10)
+Late.wait({ "HudText", "Held", "Menus", "Loader", "Voice", "Stage", "Film", "Puzzle", "Scope", "Aware", "Wheel", "Settings" }, 10)
 local HudText, Held, Menus, Loader, Voice = Late.get("HudText"), Late.get("Held"), Late.get("Menus"), Late.get("Loader"), Late.get("Voice")
-local Stage, Film, Puzzle, Scope = Late.get("Stage"), Late.get("Film"), Late.get("Puzzle"), Late.get("Scope")
+local Stage, Puzzle, Scope = Late.get("Stage"), Late.get("Puzzle"), Late.get("Scope")
 local function call(name, fn, ...) -- a function that the module may not have
 	if Late.has(name, fn) then
 		return Late.get(name)[fn](...)
@@ -139,6 +139,26 @@ end
 function SHOW.hint(a)
 	HudText.hint(a[2] or workspace:GetAttribute("Beat"))
 end
+-- one line of help about his own hands, once in his life: { "teach", "crouch" }. Key, word, pad (a finger sees only the word). The fists teach theirs by themselves
+local TEACH = {
+	look = { { "MOUSE", "LOOK", pad = "Thumbstick2" } },
+	walk = { { "W A S D", "WALK", pad = "Thumbstick1" }, { "LeftShift", "RUN", pad = "ButtonL3" } },
+	crouch = { { "C", "CROUCH", pad = "ButtonB" } },
+	gun = { { "LeftMouse", "FIRE", pad = "ButtonR2" }, { "RightMouse", "AIM", pad = "ButtonL2" }, { "R", "RELOAD", pad = "ButtonX" } },
+	swap = { { "Q", "HOLD FOR ALL WEAPONS", pad = "ButtonY" } },
+}
+local taught, knows = -9, {}
+function SHOW.teach(a)
+	local id = a[2]
+	local list = TEACH[id]
+	if not list then
+		warn("MissionClient: nothing to teach about " .. tostring(id))
+	elseif not knows[id] and not call("Settings", "seen", "teach_" .. id) and os.clock() - taught > 6 then -- never two within 6 s
+		knows[id], taught = true, os.clock()
+		call("Settings", "see", "teach_" .. id)
+		HudText.keys(list, 5)
+	end
+end
 function SHOW.line(a, o) -- a voice from a place, the radio, the phone
 	local where = a[3]
 	if where and where ~= "radio" and where ~= "phone" and where ~= "head" then
@@ -153,6 +173,7 @@ function SHOW.music(a)
 	call("Mix", "music", a[2] or "none")
 end
 function SHOW.rain(a, o)
+	workspace:SetAttribute("Rain", a[2]) -- the wind goes with it (Props)
 	call("Graphics", "rain", a[2], o.seconds or 4)
 	call("City", "rainTo", a[2], o.seconds or 4)
 end
@@ -175,15 +196,7 @@ function SHOW.scene(a, o)
 	local mine = session
 	HudText.fade(0, 0) -- the scene begins with its own black
 	Loader.away()
-	local list = RS.Missions:FindFirstChild(tostring(workspace:GetAttribute("Mission")) .. "_Scenes")
-	list = list and require(list)
-	local ok = safely("scene " .. tostring(id), function()
-		if list and (list[id] or list.scenes and list.scenes[id]) then
-			Stage.play(id, o)
-		else
-			Film.play(id, o)
-		end
-	end)
+	local ok = safely("scene " .. tostring(id), Stage.play, id, o) -- the film LIGHT too: "intro", "home"
 	scenes -= 1
 	if not ok and session == mine then
 		HudText.fade(0, 0.2)
@@ -219,6 +232,12 @@ function SHOW.vehicle(a, o)
 		end
 		Drive.go(car, path, o)
 	end
+end
+function SHOW.door(a) -- { "door", "Van", "RL", 95, 0.5 }: degrees, a sliding door 0 to 1
+	Drive.door(a[2], a[3], a[4] or 0, a[5])
+end
+function SHOW.lamps(a)
+	Drive.lamps(Places.thing(a[2]), a[3] ~= "off" and a[3] ~= false)
 end
 function SHOW.ride(a, o)
 	if seat then
@@ -268,20 +287,20 @@ function SHOW.fade(a)
 	HudText.fade((a[2] == "out" or a[2] == 1) and 1 or 0, s)
 	nap(s)
 end
-function SHOW.choice(a, o)
+function SHOW.choice(a, o) -- none = seconds: he may also say nothing, then n = 0
 	local id = a[2]
 	local list = type(a[3]) == "table" and a[3] or o.list or Lines.word("choices", id)
 	if not list then
 		warn("MissionClient: no choice " .. tostring(id))
 		list = { "..." }
 	end
-	event("chose:" .. id .. ":" .. (HudText.choice(list) or 1))
+	event("chose:" .. id .. ":" .. (HudText.choice(list, o) or 1))
 end
 function SHOW.timer(a)
 	HudText.timer(a[2] or false, a[3])
 end
 function SHOW.count(a)
-	HudText.count(a[2], a[3], a[4], a[5])
+	HudText.count(a[2], a[3], a[4], a[5]) -- key, how many, of how many, what
 end
 function SHOW.boss(a)
 	if a[3] then
@@ -292,6 +311,12 @@ function SHOW.boss(a)
 end
 function SHOW.wave(a)
 	HudText.wave(a[2], a[3])
+end
+function SHOW.ring(a) -- a thin ring closes around the cross: { "ring", seconds, how long it stays shut }
+	call("Scope", "ring", a[2] or 1, a[3])
+end
+function SHOW.sign(a) -- he has been seen through the glass: { "sign", WHO, "on" | "off" }, { "sign" } = nobody has one
+	call("Scope", "mark", a[2], a[3] ~= "off" and a[3] ~= false)
 end
 for _, name in ipairs({ "hack", "pick", "dial" }) do
 	SHOW[name] = function(a, o)
@@ -359,16 +384,15 @@ end
 function HEAR.say(m, id, how, where)
 	local l = Lines.get(id)
 	if l then
-		local o = { alone = how == "alone", shout = l.shout }
+		local o = { alone = how == "alone", shout = l.shout, quiet = l.quiet }
 		m = m or not where and l.who and Places.man(l.who) or nil -- his body was not here yet when the message came
 		Voice.play(id, where or m or "radio", o)
 	elseif m then -- words without a voice: a shout of his brain
-		HudText.say(m, nil, tostring(id), math.max(1.2, 0.6 + #tostring(id) / 14), { shout = true })
+		HudText.say(m, nil, tostring(id), math.max(1.2, 0.6 + #tostring(id) / 14), { bark = true })
 	end
 end
 function HEAR.hush(who) -- the talk was cut off
-	Voice.stop(Places.man(who) or who)
-	HudText.quiet(who)
+	Voice.stop(Places.man(who) or who) -- the words go with the voice
 end
 local function ammo() -- how much is left in every gun, the guns count it
 	local t = {}
@@ -421,26 +445,29 @@ local PHASE = {}
 function PHASE.loading(info)
 	local mine = session
 	ammo()
-	HudText.fade(1, 0.3)
-	task.wait(0.32)
+	-- a new place in the middle of a part has no title: only black
+	local o = { title = info.title or " ", day = info.day, line = info.line, short = info.short or info.goOn, kind = info.kind, n = info.n, map = info.map }
+	if Late.has("Loader", "begin") then
+		safely("Loader", Loader.begin, o)
+	else
+		HudText.fade(1, 0.3)
+	end
+	task.wait(0.36)
 	safely("clean", clean)
 	Control.reset()
 	remote:FireServer("dark")
-	local limit = os.clock() + 40
-	local map
-	repeat -- until all of the map has come over
-		task.wait()
-		map = Places.map()
-	until map and map.Name == info.map and #map:GetDescendants() >= (map:GetAttribute("Count") or 0) or os.clock() > limit or session ~= mine
+	Places.whole(info.map, 40, function()
+		return session ~= mine
+	end)
 	if session ~= mine then
 		return
 	end
 	local through = false
 	task.spawn(function()
-		safely("Loader", Loader.run, { title = info.title, day = info.day, line = info.line, short = info.short or info.goOn, kind = info.kind, n = info.n, map = info.map })
+		safely("Loader", Loader.run, o)
 		through = true
 	end)
-	limit = os.clock() + 40 -- its own limit is 20 s
+	local limit = os.clock() + 40 -- its own limit is 20 s
 	while not through and session == mine and os.clock() < limit do
 		task.wait()
 	end
@@ -497,6 +524,7 @@ end
 function PHASE.down(info)
 	local mine = session
 	burst += 1
+	HudText.clear()
 	local cam = workspace.CurrentCamera
 	local from = cam.CFrame
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
@@ -513,6 +541,9 @@ function PHASE.down(info)
 	local t = 0
 	down = { at = os.clock() }
 	down.token = Control.take("down", ALL, { tag = "fall", noStick = true, longest = 60, cam = function(dt)
+		if info.kind == "lost" then -- nothing hit him: the picture only stops
+			return from, 70
+		end
 		t += dt
 		local u = math.min(1, t / 0.7)
 		local k = u * u * (1.55 - 0.55 * u) -- knees first, then all of it
@@ -523,7 +554,7 @@ function PHASE.down(info)
 	call("Aware", "enable", false)
 	call("Mix", "state", "down")
 	Voice.stop()
-	task.wait(0.55)
+	task.wait(info.kind == "lost" and 0.05 or 0.55)
 	if session ~= mine then
 		return
 	end
@@ -596,32 +627,37 @@ end)
 remote:FireServer("hello")
 
 -- ===== what he does without a word =====
-local function bell(e, fn) -- a BindableEvent of a module
-	if typeof(e) == "Instance" and e:IsA("BindableEvent") then
-		e.Event:Connect(fn)
-	end
+local function bell(name, key, fn) -- a BindableEvent of a module, also when the module comes late (a slow phone)
+	task.spawn(function()
+		Late.wait({ name }, 120)
+		local e = Late.get(name)[key]
+		if typeof(e) == "Instance" and e:IsA("BindableEvent") then
+			e.Event:Connect(fn)
+		end
+	end)
 end
-bell(Held.Away, function(id)
+bell("Held", "Away", function(id)
 	event("away:" .. tostring(id))
 	if id == lately then -- a paper of this part: how many he has now
 		lately = nil
-		local map, n, of = Places.map(), 0, 0
-		for paper in pairs(Lines.all("papers")) do
-			if string.match(paper, "^S%d+$") then
-				of += 1
-				n += map and map:GetAttribute("T_" .. paper) and 1 or 0
-			end
+		local map, M, n = Places.map(), Places.mission(), 0
+		local list = M and M.papers or Lines.papers()
+		for _, paper in ipairs(list) do
+			n += map and map:GetAttribute("T_" .. paper) and 1 or 0
 		end
-		if of > 0 then
-			HudText.toast(n .. " / " .. of)
+		if table.find(list, id) then
+			HudText.toast(n .. " / " .. #list)
 		end
 	end
 end)
-bell(Held.Answer, function(n)
+bell("Held", "Answer", function(n)
 	event("answer:" .. tostring(n))
 end)
-bell(Scope.Spotted, function(who)
+bell("Scope", "Spotted", function(who)
 	event("glass:" .. tostring(who))
+end)
+bell("Scope", "Away", function(kind) -- he has put the binoculars down himself
+	event("away:" .. tostring(kind))
 end)
 
 local ray = RaycastParams.new()
@@ -685,6 +721,25 @@ RunService.Heartbeat:Connect(function()
 		end
 	end
 end)
+-- in a mission Roblox never kills him. His body belongs to this side, so it is said here too (Vitals says it on the server)
+local function tough(c)
+	local hum = c:WaitForChild("Humanoid", 20)
+	if not hum then
+		return
+	end
+	local function mode()
+		hum:SetStateEnabled(Enum.HumanoidStateType.Dead, workspace:GetAttribute("Mission") == nil)
+	end
+	mode()
+	local watch = workspace:GetAttributeChangedSignal("Mission"):Connect(mode)
+	c.Destroying:Once(function()
+		watch:Disconnect()
+	end)
+end
+player.CharacterAdded:Connect(tough)
+if player.Character then
+	task.spawn(tough, player.Character)
+end
 player:GetAttributeChangedSignal("Down"):Connect(function() -- phase down comes a moment later, his eyes may already fall
 	if player:GetAttribute("Down") and Held.up() then
 		Held.close(true)

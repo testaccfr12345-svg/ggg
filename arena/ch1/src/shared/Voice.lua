@@ -8,6 +8,7 @@
 -- Voice.stop(who)                             model, name of a person, or nil = everybody. The words go too
 -- Voice.speaking(who) -> id, seconds since the start, seconds in all | nil      model or name of a person. For mouth and hands
 -- Voice.loud(who) -> 0..1                     how wide the mouth is right now: loudness table of the line, 12 values a second. Without a voice made out of the letters
+-- A man with the attribute Hum = true hums at his work (head, 3D); he breaks off when he speaks, is grabbed or falls
 -- Voice.time(id) -> the same two numbers as play, without a word said
 -- Voice.warm(part or files) Voice.cool(files) loads and forgets. The files of the part that runs (workspace.Mission) come by themselves
 local ContentProvider = game:GetService("ContentProvider")
@@ -113,6 +114,7 @@ end
 
 -- ===== who speaks right now =====
 local talks = {} -- all that are open
+local humming -- a man who hums stops for his own words
 local noise -- the hiss of the radio, one for all
 local function hiss(on)
 	if on and not noise then
@@ -139,6 +141,9 @@ local function close(t, cut)
 		return
 	end
 	table.remove(talks, i)
+	if t.model and humming then
+		task.defer(humming, t.model)
+	end
 	if t.e then
 		t.e.s:Stop()
 		t.e.busy = false
@@ -272,6 +277,9 @@ local function speak(id, l, where, o, story)
 	end
 	t.len += t.early
 	table.insert(talks, t)
+	if model and humming then
+		humming(model)
+	end
 	if story then
 		Mix.talk(true)
 	end
@@ -280,7 +288,7 @@ local function speak(id, l, where, o, story)
 	end
 	if not o.silent then
 		local say = table.clone(o)
-		say.shout = o.shout or l and l.shout or nil
+		say.who, say.shout = who, o.shout or l and l.shout or nil
 		if t.where then
 			say[t.where == "head" and "ghost" or t.where] = true
 		elseif typeof(at) == "Vector3" then
@@ -296,9 +304,9 @@ end
 function V.play(id, where, o)
 	o = o or NONE
 	local l = line(id, o)
-	if l and l.shout and o.shout == nil then
+	if l and (l.shout and o.shout == nil or l.quiet and o.quiet == nil) then -- the writer said how
 		o = table.clone(o)
-		o.shout = true
+		o.shout, o.quiet = o.shout or l.shout or nil, o.quiet or l.quiet or nil
 	end
 	return speak(id, l, where, o, true)
 end
@@ -439,6 +447,45 @@ end)
 Grabbed.changed:Connect(function(model, who) -- a hand over his mouth, or he falls. In a fist fight he may talk
 	if who ~= nil and who ~= "duel" then
 		V.stop(model)
+	end
+end)
+
+-- ===== a man who hums at his work: attribute Hum. The song breaks off when he speaks, falls or listens =====
+local hums = setmetatable({}, { __mode = "k" })
+local function hum(m)
+	local on = m:GetAttribute("Hum") == true and not m:GetAttribute("Dead") and Grabbed.who(m) == nil and of(m) == nil
+	local h = hums[m]
+	if on and not h then
+		hums[m] = Mix.loop(m:FindFirstChild("Head") or m, "hum", { group = Mix.G.Voice, fade = 0.5 })
+	elseif not on and h then
+		h:stop(0.12)
+		hums[m] = nil
+	end
+end
+humming = hum
+local function watch(folder)
+	local function man(m)
+		if m:IsA("Model") then
+			m:GetAttributeChangedSignal("Hum"):Connect(function()
+				hum(m)
+			end)
+			hum(m)
+		end
+	end
+	folder.ChildAdded:Connect(man)
+	for _, m in ipairs(folder:GetChildren()) do
+		man(m)
+	end
+end
+for _, name in ipairs({ "Enemies", "Crowd", "StageCast" }) do
+	local f = workspace:FindFirstChild(name)
+	if f then
+		watch(f)
+	end
+end
+workspace.ChildAdded:Connect(function(f)
+	if f.Name == "Enemies" or f.Name == "Crowd" or f.Name == "StageCast" then
+		watch(f)
 	end
 end)
 

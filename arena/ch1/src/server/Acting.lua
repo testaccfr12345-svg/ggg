@@ -15,15 +15,17 @@ local Places = require(RS:WaitForChild("Places"))
 local now = Hub.now
 local FLAT, UP = Vector3.new(1, 0, 1), Vector3.yAxis
 local Acting = {}
-Acting.BASE = {} -- poses that go on; everything else is an act on top of one
-for _, n in { "stand", "stand_wide", "lean_wall", "lean_rail", "sit_chair", "sit_stool", "sit_car", "drive", "kneel", "crouch", "lie", "work_bench", "type", "hands_table", "arms_crossed", "on_phone", "read_phone", "guard", "carry_box", "carry_bag", "hands_up", "hold_wall", "warm", "atback", "feed", "balance", "pistol_low", "pistol_aim", "rifle_low", "rifle_aim", "shotgun_low", "shotgun_aim" } do
+Acting.BASE = {} -- poses that go on (PeopleLife Life.POSES); everything else is an act on top of one
+for _, n in { "stand", "stand_wide", "lean_wall", "lean_rail", "sit_chair", "sit_stool", "sit_car", "drive", "kneel", "crouch", "lie", "work_bench", "type", "hands_table", "arms_crossed", "on_phone", "read_phone", "guard", "carry_box", "carry_bag", "hands_up", "hold_wall", "warm", "atback", "feed", "balance", "pistol_low", "pistol_aim", "rifle_low", "rifle_aim", "shotgun_low", "shotgun_aim", "uzi_low", "uzi_aim",
+	"carry_things", "count", "fix", "hand_up", "hands_back", "hands_belt", "hands_front", "hands_head", "hands_pocket", "hang", "hold_arm", "kneel_both", "light_low", "light_up", "rope", "sit_back", "sit_floor", "sit_lean", "sit_table", "sweep", "umbrella", "write" } do
 	Acting.BASE[n] = true
 end
 
 -- ===== places
 local function place(where: any) -- where somebody's feet stand there, turned to where one looks
 	if typeof(where) == "Instance" then
-		local low = where.CFrame * CFrame.new(0, -where.Size.Y / 2, 0)
+		local part = where :: BasePart
+		local low = part.CFrame * CFrame.new(0, -part.Size.Y / 2, 0)
 		local look = low.LookVector * FLAT
 		return look.Magnitude > 0.05 and CFrame.lookAt(low.Position, low.Position + look) or CFrame.new(low.Position)
 	elseif typeof(where) == "CFrame" then

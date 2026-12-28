@@ -1,5 +1,6 @@
 --!strict
 -- how strong a lamp is at time t (seconds). 1 = as in the table. Same t = same value, so light, glass, glow and shine stay together.
+-- Names: neon bad slow fire candle tv, anything else ("no", "swing") = steady
 local Flicker = {}
 type Step = { number } -- { from this second, factor }
 
@@ -46,6 +47,14 @@ function Flicker.at(name: string, t: number): number
 		return 0.85 + 0.35 * noise(i * 1.93, 5)
 	end
 	return 1
+end
+
+-- the first second after the power came back, 0 to 1. A tube blinks before it stands, everything else just gets warm
+function Flicker.strike(kind: string, u: number): number
+	if kind == "tube" then
+		return if u < 0.07 then 0 elseif u < 0.13 then 0.7 elseif u < 0.42 then 0.03 elseif u < 0.48 then 0.8 elseif u < 0.6 then 0.1 else math.min(1, 0.75 + (u - 0.6) * 0.5)
+	end
+	return math.min(1, u / 0.12)
 end
 
 return Flicker

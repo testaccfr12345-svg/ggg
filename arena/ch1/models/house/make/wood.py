@@ -17,7 +17,7 @@ def row(s, x0, x1, y, z, seed):
         book(s, i, (x + t / 2, y, z + (rand(seed, k + 20) - .7) * .10)); x += t + .012
 s = Shape(); W, H, D = 4.4, 7.7, 1.25
 for sx in (-1, 1): s.box((sx * (W / 2 - .07), H / 2, 0), (.14, H, D), 'shelfwood', .02, skip='y', grain='y', twin='x', share='side')
-s.box((0, H - .05, 0), (W + .10, .14, D + .08), 'shelfwood', .03, dim='y'); s.box((0, H / 2, -D / 2 + .03), (W - .2, H - .2, .04), 'shelfwood', skip='xXyYz', grain='y', px=.6, tint=(.6, .6, .6)); s.box((0, .16, D / 2 - .08), (W - .28, .32, .08), 'shelfwood', .01, skip='xXyz')
+s.box((0, H - .05, 0), (W + .10, .14, D + .08), 'shelfwood', .03, dim='y'); s.box((0, H / 2, -D / 2 + .03), (W - .2, H - .2, .04), 'shelfwood', skip='xXyY', grain='y', px=.6, dim='z', tint=(.6, .6, .6)); s.box((0, .16, D / 2 - .08), (W - .28, .32, .08), 'shelfwood', .01, skip='xXyz')
 ys = [.36, 2.16, 3.96, 5.70]
 for y in ys: s.box((0, y - .05, 0), (W - .28, .11, D - .06), 'shelfwood', .012, skip='xXz', dim='y')
 row(s, -2.0, 1.95, ys[0], .02, 3); row(s, -2.0, .9, ys[1], .02, 11); row(s, -2.0, 1.6, ys[2], .02, 7); row(s, -1.2, 2.0, ys[3], .02, 23)
@@ -29,7 +29,7 @@ A.add('stack', s)
 # ---- wardrobe: two doors with an old mirror stripe, drawer below
 s = Shape(); W, H, D = 5.0, 7.8, 2.1
 for sx in (-1, 1): s.box((sx * (W / 2 - .08), H / 2, 0), (.16, H - .2, D), 'wardrobe', .02, skip='y', grain='y', twin='x', share='wside')
-s.box((0, H - .10, .03), (W + .30, .20, D + .22), 'wardrobe', .06, dim='y'); s.box((0, H - .28, .0), (W + .10, .16, D + .10), 'wardrobe', .03, skip='Y'); s.box((0, .20, 0), (W + .12, .40, D + .10), 'wardrobe', .04, skip='y'); s.box((0, H / 2, -D / 2 + .05), (W - .3, H - .6, .05), 'wardrobe', skip='xXyYz', px=.5, tint=(.5, .5, .5)); s.box((0, 1.62, 0), (W - .3, .12, D - .1), 'wardrobe', skip='xXz', dim='y'); s.tube([(-W / 2 + .15, 6.6, 0), (W / 2 - .15, 6.6, 0)], .06, 'steel', 6, caps=False, px=.6); A.add('ward', s, cull=False)
+s.box((0, H - .10, .03), (W + .30, .20, D + .22), 'wardrobe', .06, dim='y'); s.box((0, H - .28, .0), (W + .10, .16, D + .10), 'wardrobe', .03, skip='Y'); s.box((0, .20, 0), (W + .12, .40, D + .10), 'wardrobe', .04, skip='y'); s.box((0, H / 2, -D / 2 + .05), (W - .3, H - .6, .05), 'wardrobe', skip='xXyY', px=.5, dim='z', tint=(.5, .5, .5)); s.box((0, 1.62, 0), (W - .3, .12, D - .1), 'wardrobe', skip='xXz', dim='y'); s.tube([(-W / 2 + .15, 6.6, 0), (W / 2 - .15, 6.6, 0)], .06, 'steel', 6, caps=False, px=.6); A.add('ward', s, cull=False)
 s = Shape(); w, h = 2.32, 5.68; framed(s, w, h, .16, 'wardrobe', (1,), (1, 1.7), stile=.34, top=.34, foot=.36, mid=.3, y0=0); knob(s, (w - .17, 2.7, .08), .07, .14, 'brass'); A.add('wdoor', s, floating=True, moving=True)
 s = Shape(); s.box((0, .56, 0), (W - .36, 1.10, .16), 'wardrobe', .025); s.box((0, .56, .08), (W - 1.0, .62, .05), 'wardrobe', .03, skip='z'); [ring(s, (x, .58, .12), out=1, mat='brass') for x in (-1.3, 1.3)]; s.box((0, .5, -.95), (W - .5, .9, 1.7), 'wardrobe', skip='ZY', px=.4); A.add('wdrawer', s, floating=True, moving=True)
 # ---- lamps. Shade is an own mesh (it glows when the lamp is on), Bulb = Neon
@@ -52,7 +52,6 @@ def lamp(name, pivot, note, body, sh, b, light, solid=None, group='8 lamps', kin
     if sh: M.part('Shade', put(A[sh]))
     M.part('Bulb', b, **GLOW); M.light(*light); solid and M.solid(*solid); M.write()
 lamp('TableLamp', 'middle of the foot', 'glazed foot, linen shade', 'tl', 'tls', bulb((0, 1.95, 0)), ((0, 1.95, 0), 'bulb', (255, 206, 146), 16, 1.2)); lamp('FloorLamp', 'middle of the foot', 'brass, linen shade', 'fl', 'fls', bulb((0, 5.0, 0)), ((0, 5.0, 0), 'bulb', (255, 206, 146), 22, 1.4), ((0, 2.4, 0), (.5, 4.8, .5)))
-lamp('CeilingLamp', 'at the ceiling, middle', 'opal glass bowl', 'cl', None, dict(A['cls']), ((0, -.7, 0), 'bulb', (255, 216, 168), 26, 1.5)) if False else None
 M = Model('CeilingLamp', 'at the ceiling, middle', 'opal glass bowl of ordinary rooms. Bowl: Neon when it is on', kind='Glass', tags=['breakable'], group='8 lamps'); M.part('Ring', put(A['cl'])); M.part('Bowl', put(A['cls'])); M.light((0, -.75, 0), 'bulb', (255, 216, 168), 26, 1.5); M.write()
 lamp('WallLampHome', 'at the wall (+z = room)', 'brass arm, small shade. Hang it 5.4 high', 'wl', 'wls', bulb((0, .40, .44), .08), ((0, .40, .44), 'bulb', (255, 206, 146), 14, 1.0))
 fl = Shape(); [fl.lathe((sx * .56, .47, .48), [(0, 0), (.055, .06), (.045, .14), (0, .26)], 'black', 6) for sx in (-1, 1)]; lamp('WallCandles', 'at the wall (+z = room)', 'forged bracket with two electric candles for the mansion. Hang it 6 high', 'sconce', None, plain(fl), ((0, .56, .5), 'candle', (255, 186, 112), 18, 1.2))

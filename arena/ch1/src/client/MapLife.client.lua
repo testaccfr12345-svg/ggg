@@ -1,14 +1,11 @@
--- starts the look of the new map (light, rain, shine, steam) as soon as it stands in the world, and ends it when it goes
+-- starts the look of the map (light, rain, shine, steam) and its small lives (flames, dust, papers) as soon as it stands in the world, and changes over when another one comes.
+-- The map = workspace[workspace.MapReady]; its light list = ReplicatedStorage.Look.<name> (form: LookKit)
 local RS = game:GetService("ReplicatedStorage")
 local Graphics = require(RS:WaitForChild("Graphics"))
 local Ids = require(RS:WaitForChild("Ids"))
+local Late = require(RS:WaitForChild("Late"))
 
 local now = nil
-
--- Map_M1 while building. In the finished game it is called Map_Alley like the old one, which has no lamps of this kind
-local function isOurs(i)
-	return i.Name == "Map_M1" or i.Name == "Map_Alley" and i:FindFirstChild("Lamp_S1", true) ~= nil or i.Name == "Map_Alley" and i:FindFirstChild("Lamps") ~= nil and i:FindFirstChild("Puddles") ~= nil
-end
 
 local function look(map)
 	local ok, err = pcall(Graphics.look, map)
@@ -18,17 +15,21 @@ local function look(map)
 	end
 end
 
--- the map comes from the server piece by piece. When more came after the start, begin once more with all of it
+-- the map comes from the server piece by piece, its attribute Count says how many things it has. The light is there from the first picture; when more came after that, begin once more with all of it
 local function settle(map)
 	local first = #map:GetDescendants()
-	local count = first
-	for _ = 1, 20 do
-		task.wait(0.5)
+	local all = map:GetAttribute("Count")
+	local count, limit = first, os.clock() + 30
+	while os.clock() < limit do
+		if all and count >= all then
+			break
+		end
+		task.wait(all and 0.1 or 0.5)
 		if now ~= map then
 			return
 		end
 		local n = #map:GetDescendants()
-		if n == count then
+		if not all and n == count then
 			break
 		end
 		count = n
@@ -36,36 +37,28 @@ local function settle(map)
 	if count > first then
 		look(map)
 	end
+	Late.wait({ "Flames" }, 10)
+	if now == map then
+		pcall(Late.get("Flames").map, map)
+	end
 end
 
 local function check()
-	local best = nil
-	for _, i in workspace:GetChildren() do
-		if isOurs(i) then
-			best = i
-			break
-		end
-	end
-	if best ~= now then
-		now = best
-		look(best)
-		if best then
-			task.spawn(settle, best)
+	local name = workspace:GetAttribute("MapReady")
+	local map = name and workspace:FindFirstChild(name) or nil
+	if map ~= now then
+		now = map
+		look(map)
+		if map then
+			task.spawn(settle, map)
 		end
 	end
 end
 
-workspace.ChildAdded:Connect(function(i)
-	if i.Name == "Map_M1" then
+workspace:GetAttributeChangedSignal("MapReady"):Connect(check)
+workspace.ChildAdded:Connect(function(i) -- the name may arrive before the map
+	if i.Name == workspace:GetAttribute("MapReady") then
 		check()
-	elseif i.Name == "Map_Alley" then
-		for _ = 1, 40 do -- its parts may come after it
-			if i.Parent ~= workspace or now == i then
-				return
-			end
-			check()
-			task.wait(0.5)
-		end
 	end
 end)
 workspace.ChildRemoved:Connect(function(i)
@@ -78,7 +71,7 @@ check()
 -- the pictures of rain and light first, so nothing pops in
 task.spawn(function()
 	local list = {}
-	for _, name in { "RainSheet", "Drop", "Splash", "Glint", "GlintDiner", "Glow", "Cone", "RainLit", "Ring", "Drip", "Stream", "Flow", "Flame", "Smoke", "SkySide", "SkyUp", "SkyDown" } do
+	for _, name in { "RainSheet", "Drop", "Glint", "GlintDiner", "Glow", "Cone", "RainLit", "Stream", "Flame", "Smoke", "SkySide", "SkyUp", "SkyDown" } do
 		local id = tostring(Ids[name] or "")
 		if string.find(id, "%d") then
 			local d = Instance.new("Decal")

@@ -12,13 +12,13 @@ lin = lambda a: np.where(a <= .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4)
 srgb = lambda a: np.where(a <= .0031308, a * 12.92, 1.055 * np.clip(a, 1e-9, None) ** (1 / 2.4) - .055)
 _t, _g = {}, {}
 OLD = os.environ.get('OLD_PICTURES', '/tmp/claude-0/s/397983799441/scratchpad/maps_tools/up/assets/upload')   # where M1T_*.png lie
-REG = {'M1T_Wire': {'C': 'old:M1T2_Wire_C.png', 'N': 'old:M1T2_Wire_N.png', 'R': 'old:M1T_Wire_R.png'}}
+REG = {'M1T_Wire': {'C': 'asset:M1T2_Wire_C', 'N': 'asset:M1T2_Wire_N', 'R': 'asset:M1T_Wire_R'}}
 
 
 def tex(f, colour):
     k = f
     if k not in _t:
-        if f.startswith('old:'): f = f'{OLD}/{f[4:]}'   # one of our pictures that was uploaded long ago
+        if f.startswith('asset:'): f = f'{OLD}/{f[6:]}.png'   # one of our pictures that was uploaded long ago
         a = np.asarray(Image.open(f if f[0] == '/' else f'{OUT}/{f}')); a = a[..., None] if a.ndim == 2 else a; a = a.astype(np.float32) / 255
         if colour: a = np.concatenate([lin(a[..., :3]), a[..., 3:]], -1).astype(np.float32)
         _t[k] = [a]

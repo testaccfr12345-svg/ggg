@@ -3,7 +3,7 @@
 -- It is a solo game: the fight runs here without any delay, the server only keeps the books (FistServer). A man fights as long as his attribute Duel is true. AKM_Fists shows my hands and calls this.
 --	Duel.step(dt, eye) -> dt		once a frame, before my hands are drawn. Gives back the time that passed for hands and bodies: a hard blow holds it for a moment
 --	Duel.on(fn)						fn(name, model, a, b): start · hit (punch, "clean" | "guard") · hard · hitYou (kind, "clean" | "guard" | "floor") · parry · slip · miss · slam (kind) · mood (name) · stagger · down · up · tell (his blow begins: name, seconds)
---									reach (he goes for his pistol) · grab pull bang given free (Disarm) · over ("fists" | "shot" | "beaten" | "lost")
+--									hint (word) · wall (he has something hard behind him) · reach (he goes for his pistol) · grab pull bang given free (Disarm) · over ("fists" | "shot" | "beaten" | "lost")
 --	Duel.busy() -> true				somebody fights me · Duel.target() -> F, gap		the man my next blow goes to (F.model, F.body)
 --	Duel.start(punch) -> slower		my fist flies off (costs breath, he decides about his guard) · Duel.land(punch, eye) -> "clean" | "guard" | "miss" | "wall", F, point		it arrives now
 --	Duel.spot(punch, eye) -> point, depth	where it will touch him in the world · Duel.guard(on) · Duel.slip(side) -> true · Duel.may(punch) · Duel.shift(way) moves me, never into a wall
@@ -21,7 +21,7 @@ local Control = require(RS:WaitForChild("Control"))
 local GunHit = require(RS:WaitForChild("GunHit"))
 local MoveSounds = require(RS:WaitForChild("MoveSounds"))
 
-local V3, CF, ZERO, FLAT, UP = Vector3.new, CFrame.new, Vector3.zero, Vector3.new(1, 0, 1), Vector3.yAxis
+local V3, CF, FLAT, UP = Vector3.new, CFrame.new, Vector3.new(1, 0, 1), Vector3.yAxis
 local min, max, abs, exp, rad, cos, sin, clamp, random = math.min, math.max, math.abs, math.exp, math.rad, math.cos, math.sin, math.clamp, math.random
 local player = Players.LocalPlayer
 local Duel = {}
@@ -35,7 +35,7 @@ local now = 0 -- the clock of the fight
 local hold -- a hard blow holds the time: { t, len }
 local token -- the one who may attack
 local char, root, hum
-local place = 0
+Duel.bigs = 0 -- so many big blows were announced to him (AKM_Fists sets it when he has learned it long ago)
 
 local me = { stamina = Rules.STAMINA.full, gassed = -9, guard = false, guardAt = -9, guardOff = -9, noParry = -9, parryOK = true, slipAt = -9, side = 0, slips = 0, hurt = -9, rocked = -9, counter = -9, last = -9, chain = 0, sloppy = false, wind = false, head = 0.5, stayed = 0, shoved = nil, floor = -9, bounced = -9 }
 Duel.me = me
@@ -287,7 +287,7 @@ function Duel.target() -- the nearest one in front of me who still stands
 		if F.body.mode == "fight" and not F.gone then
 			local d = gapTo(F)
 			local score = d + angle(eye.LookVector, F.body.pos - root.Position) * 0.08
-			if not best or score < best then
+			if not best or score < far then
 				best, far = F, score
 			end
 		end
@@ -457,7 +457,7 @@ local function slamKind(part) -- attribute Slam on the thing or on its model, el
 	local m = part.Material
 	return (m == Enum.Material.Metal or m == Enum.Material.CorrodedMetal or m == Enum.Material.DiamondPlate) and "metal" or "wall"
 end
-local SLAMS = { wall = { "slam_wall", 1 }, metal = { "slam_boom", 1 }, shelf = { "prop_wood", 1 }, fence = { "fight_fence", 1 }, trip = { "prop_can_fall", 1 } }
+local SLAMS = { wall = { "slam_wall", 1 }, metal = { "slam_boom", 1 }, shelf = { "prop_wood", 1 }, fence = { "fight_fence", 1 }, trip = { "prop_can", 1 } }
 local function slams(F)
 	local s = F.slam
 	F.slam, F.slamAt = nil, nil
@@ -555,10 +555,10 @@ function Duel.spot(name, eye, F)
 		return p + to * 0.5, F
 	elseif head then
 		local d = unit(V3(right.X * t.X + to.X * t.Z, t.Y, right.Z * t.X + to.Z * t.Z))
-		return part.Position + d * HEAD, F
+		return part.Position + d * (HEAD * F.body.size), F
 	end
 	local out = part:VectorToObjectSpace(to)
-	return part.Position + right * t.X + UP * t.Y + to * (abs(out.Z) > 0.5 and BELLY or 1.02), F
+	return part.Position + right * t.X + UP * t.Y + to * ((abs(out.Z) > 0.5 and BELLY or 1.02) * F.body.size), F
 end
 local TAKES = { bodyL = "body", bodyR = "body" }
 local function clean(F, name, P, dir, point, factor)
@@ -753,7 +753,7 @@ local function hurts(F, amount, kind)
 	if amount <= 0 then
 		return
 	end
-	amount *= F.R.hard * F.M.damage * (1 - Rules.YOU.help.damage * F.help)
+	amount *= F.R.hard * F.M.damage * (1 - Rules.YOU.help.damage * F.help) * (#men > 1 and Rules.TWO.damage or 1)
 	if health() - amount < 1 and not me.wind and Rules.SWITCH.SECOND then -- down, but not out. Once in a fight
 		me.wind = true
 		me.floor, me.stamina, me.gassed = now, Rules.YOU.windStamina, -9
@@ -896,8 +896,8 @@ local function begins(F) -- the blow starts
 	local name = F.want
 	local A = Rules.ATTACK[name]
 	local stretch = F.R.tell * (F.quick and GUARD.answerFast or 1) * (1 + Rules.YOU.help.tell * F.help)
-	if name == "haymaker" and me.slips == 0 and (Duel.bigs or 0) < Rules.FIRST.times then
-		Duel.bigs = (Duel.bigs or 0) + 1 -- the first ones of his life are announced longer
+	if F.slow then -- one of the first big ones of his life: announced longer
+		F.slow = nil
 		stretch *= Rules.FIRST.tell
 	end
 	local act = F.body:strike(name, stretch)
@@ -944,7 +944,7 @@ local function steer(F, first, eye)
 		local a = men[1] == F and men[2] or men[1]
 		local other = unit(flat(a.body.pos - root.Position))
 		local side = other.X * d.Z - other.Z * d.X > 0 and 1 or -1
-		local want = rad(Rules.TWO.apart + 18) * side
+		local want = rad(Rules.TWO.apart + 5) * side
 		local now_ = math.atan2(other.X * d.Z - other.Z * d.X, other:Dot(d))
 		local turn = clamp(want - now_, -0.5, 0.5)
 		if abs(now_) > rad(Rules.TWO.apart) and gap > ring and gap < ring + 3 then
@@ -955,7 +955,7 @@ local function steer(F, first, eye)
 		B:go(root.Position + p * (ring + Rules.TWO.back + 0.8), turn ~= 0 and 5 or 2.2)
 		return
 	elseif now < F.away then
-		if gap < Rules.BREAK.gap then
+		if gap < Rules.BREAK.gap - (F.slow and 0.8 or 0) then
 			B:go(B.pos + d * 2 + V3(-d.Z, 0, d.X) * (F.side * 0.7), Rules.BREAK.speed)
 		else
 			B:go(nil)
@@ -964,6 +964,16 @@ local function steer(F, first, eye)
 	elseif F.want then
 		B:go(root.Position + d * max(3.4, Rules.ATTACK[F.want].from - 0.7), 7)
 		return
+	end
+	-- something hard close behind him: now a shove is worth it
+	F.wallT = (F.wallT or 0) - F.dt
+	if F.wallT <= 0 then
+		F.wallT = 0.25
+		local hit = Body.solid(B.pos + V3(0, B.y, 0), d * 3.4)
+		F.wall = gap < 5 and hit ~= nil and hit.Distance < 3
+		if F.wall then
+			tell("wall", F)
+		end
 	end
 	-- a few steps, then he stands and looks, then the next few
 	if now > F.walkAt then
@@ -1063,7 +1073,26 @@ local function think(F, eye)
 	elseif first and now >= F.nextAt and now >= F.away then
 		if not F.want then
 			F.want, F.wantAt = table.remove(F.first, 1) or choose(F), now
+			if F.want == "haymaker" and F.R.teaches and me.slips == 0 and Duel.bigs < Rules.FIRST.times then -- the player does not know it yet: he steps back first, meanwhile the words stand there
+				Duel.bigs += 1
+				F.slow = true
+				F.away, F.nextAt, F.wantAt = now + Rules.FIRST.away, now + Rules.FIRST.away, now + Rules.FIRST.away
+				tell("hint", F, "slip")
+				return
+			end
 		end
+		-- nobody hits me out of nowhere: he comes into my picture first, or the other one has his turn
+		if angle(eye.LookVector, B.pos - root.Position) > Rules.TWO.seen then
+			F.unseen = (F.unseen or 0) + F.dt
+			if #men > 1 and F.unseen > 0.4 then
+				token, F.want, F.unseen = nil, nil, 0
+				F.nextAt = now + 0.6
+				return
+			elseif F.unseen < Rules.TWO.behind then
+				return
+			end
+		end
+		F.unseen = 0
 		if gap <= Rules.ATTACK[F.want].from and sees(F) then
 			begins(F)
 		elseif now - (F.wantAt or now) > 1.6 then -- he can not get there: something else
@@ -1138,6 +1167,9 @@ function Duel.leave(model)
 end
 function Duel.of(model)
 	return by[model]
+end
+function Duel.bodies() -- the ones who lie there and are still drawn here
+	return bodies
 end
 function Duel.clear() -- a new start of the mission: nobody lies here any more, nobody remembers
 	for i = #men, 1, -1 do
@@ -1222,8 +1254,12 @@ function Duel.step(dt, eye)
 	end
 	if not token then
 		for _, F in ipairs(men) do
-			if F.body.mode == "fight" and now >= F.stun and not F.gone and (not token or gapTo(F) < gapTo(token)) then
-				token = F
+			if F.body.mode == "fight" and now >= F.stun and not F.gone then
+				local look = angle(eye.LookVector, F.body.pos - root.Position)
+				F.turnOf = gapTo(F) + (look > Rules.TWO.seen and 12 or 0) -- the nearest one in my picture
+				if not token or F.turnOf < token.turnOf then
+					token = F
+				end
 			end
 		end
 		if token then

@@ -7,7 +7,7 @@ DU = (158, 140, 112)   # dust of the street
 MUD = (96, 80, 60)
 
 
-def surf(g, col=(120, 120, 120), rough=.55, photo=None, tile=4, pmix=.7, pcol=0, by='q', turn=False, st=(1, 1), bump=.012, big=.14, bigf=.5, speck=.05, fine=.0015, rust=0, rustcol=(.78, .62, .52), wear=0, wearcol=(118, 120, 122), weard=.045,
+def surf(g, col=(120, 120, 120), rough=.55, photo=None, tile=4, pmix=.7, pcol=0, by='q', turn=False, st=(1, 1), bump=.012, big=.14, bigf=.5, speck=.05, fine=.0015, rust=0, rustcol=(1, 1, 1), wear=0, wearcol=(118, 120, 122), weard=.045,
          grime=.5, grimecol=GR, drip=.25, foot=0, footcol=MUD, dust=.2, dustcol=DU, ao=.5, sun=0, metal=0, wearmetal=None, layers=(), seed=0):
     n = g.size; y = g.p[:, 1]; up = g.n[:, 1]; B = np.repeat(L3(col)[None], n, 0); H = np.zeros(n, F); R = np.full(n, rough, F); M = np.full(n, metal, F)
     if photo:
@@ -20,10 +20,10 @@ def surf(g, col=(120, 120, 120), rough=.55, photo=None, tile=4, pmix=.7, pcol=0,
     if wear:
         t = e + (g.noise(5, 5, 3 + seed) - .5) * 2.2; th = 1.15 - wear * .6; w = step(t, th - .07, th + .07); w = np.maximum(w, step(g.noise(9, 6, 8 + seed, (1, .35, 1)), .70, .74) * wear * .5)
         B = mix(B, L3(wearcol) * (1 + (g.noise(30, 2, 21) - .5) * .5)[:, None], w); R = R - .08 * w; H -= w * .003; M = np.maximum(M, w * (metal if wearmetal is None else wearmetal))
-    if rust:
-        rn = g.noise(1.3, 7, 4 + seed); t = rn + e * .16; r = step(t, .74 - .30 * rust, .80 - .28 * rust); c, h, _, _ = g.photo('acg:Rust006', 2.6, 'p')
-        q = step(g.noise(3.2, 3, 6 + seed, (1, .1, 1)), .60, .74) * rust * .5 * (1 - np.abs(up)); B = mix(B, L3((112, 66, 42)), q)
-        B = mix(B, c * np.array(rustcol, F), r * .93); R = R + .28 * r; H += r * (.002 + .008 * (h - .4)); M = M * (1 - r)
+    if rust:   # it starts at edges, seams and low ends, eats into the plate in some regions only, stains the paint around it and runs down
+        zone = g.noise(.42, 3, 14 + seed); low = 1 - step(g.ao, .35, .85); t = g.noise(2.6, 8, 4 + seed) * .62 + zone * .55 + e * .20 + low * .16; th = 1.02 - .52 * rust ** .8; r = step(t, th - .012, th + .03); halo = step(t, th - .13, th + .02)
+        c, h, _, mc = g.photo('acg:Rust006', 2.6, 'p'); c = mix(c * 1.3, L3((140, 92, 60)) * np.clip(lum(c) / lum(mc), .35, 2.0)[:, None], .55); q = step(g.noise(3.6, 4, 6 + seed, (1, .07, 1)), .52, .80) * step(zone, .42, .75) * rust * .75 * (1 - np.abs(up)); st_ = L3((126, 74, 44)); B = mix(B, B * .45 + st_ * .55, np.maximum(q, halo * .55))
+        B = mix(B, c * np.array(rustcol, F) * (.80 + .45 * g.noise(6, 4, 15 + seed))[:, None], r * .95); R = R + .28 * r + .10 * halo * (1 - r); H += r * (.001 + .009 * (h - .45)); M = M * (1 - np.maximum(r, halo * .5))
     if drip: q = step(g.noise(4.5, 4, 5 + seed, (1, .07, 1)), .50, .76) * drip * (1 - np.abs(up)); B = mix(B, B * .35 + L3(grimecol) * .3, q); R = R + .1 * q
     if grime:
         q = step(1 - g.ao, .10, .70) * (.35 + .65 * step(g.noise(3, 5, 7 + seed), .25, .7)) * grime + np.exp(-g.cv / (.05 * g.sc)) * .45 * grime * step(g.noise(6, 4, 17), .2, .6); q = np.clip(q, 0, .92)
@@ -73,7 +73,8 @@ def folds(f=1.2, depth=.03, st=(1, 1, 1), seed=40):
 def worn(col, k=.5, f=1.6, seed=50, h=-.004, lo=.52, rough=None):
     """places where the top coat is gone and another colour looks through"""
     def fn(g, B, R, H, M):
-        t = g.noise(f, 6, seed); q = step(t, lo + .18 * (1 - k), lo + .18 * (1 - k) + .05); return mix(B, L3(col) * (.8 + .4 * g.noise(12, 3, seed + 1))[:, None], q), R if rough is None else R * (1 - q) + rough * q, H + q * h, M
+        e = np.exp(-(g.ex / .06) ** 1.5); t = g.noise(f * 1.5, 8, seed) * .58 + g.noise(f * .30, 3, seed + 7) * .50 + e * .14; th = lo + .18 * (1 - k); q = step(t, th, th + .022); rim = step(t, th - .06, th) * (1 - q)   # clusters, not dots
+        B = B * (1 - .10 * rim)[:, None]; return mix(B, L3(col) * (.75 + .5 * g.noise(9, 4, seed + 1))[:, None], q * .94), R if rough is None else R * (1 - q) + rough * q, H + q * h, M
     return fn
 
 

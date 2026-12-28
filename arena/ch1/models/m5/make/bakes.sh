@@ -1,0 +1,3 @@
+#!/bin/bash
+# bakes one after the other: ./bakes.sh "press.py CNR frame" "metal.py CNR" ...
+cd "$(dirname "$0")"; for a in "$@"; do echo "== $a $(date +%T)"; python3 ../../../tools/seat.py --mb 1500 -- ./run.sh $a; done; echo "done $(date +%T)"

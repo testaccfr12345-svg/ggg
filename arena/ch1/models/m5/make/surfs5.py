@@ -1,0 +1,21 @@
+# all surfaces of the set. Colours are sRGB 0..255, photos are Poly Haven (CC0).
+# The blue is the blue of Daniel's tin: press, wall name, drying rack are painted out of the same one.
+from kit import *
+BLUE = (67, 87, 108)
+surf('pblue', col=BLUE, rough=.40, photo='green_metal_rust', pmix=.72, psat=.10, tile=3.4, hd=.006, big=.13, wear=.95, wearcol=(98, 94, 86), scr=.65, scrcol=(134, 138, 136), rust=.22, drip=.5, grime=1.0, grimecol=(26, 22, 17), dust=.35, foot=.45, footcol=(44, 38, 30), round=.03)
+surf('pcast', col=(58, 60, 61), rough=.52, photo='rusty_metal_04', pmix=.28, psat=0, tile=3, hd=.008, wear=.7, wearcol=(112, 110, 104), rust=.12, grime=.8, grimecol=(20, 17, 13), drip=.25, foot=.3)
+surf('steel5', col=(136, 138, 136), rough=.28, photo='blue_metal_plate', pmix=.35, psat=0, tile=2.4, hd=.002, chrome=.32, scr=.6, scrcol=(182, 182, 178), grime=.85, grimecol=(34, 27, 18), drip=0, rust=.10)
+surf('bright', col=(178, 176, 168), rough=.20, chrome=.45, scr=.5, scrcol=(214, 212, 204), grime=.5, grimecol=(60, 48, 32), drip=0, big=.05)
+surf('brass5', col=(150, 116, 58), rough=.30, chrome=.42, grime=.85, grimecol=(38, 30, 16), drip=0, wear=.5, wearcol=(196, 162, 92), scr=.35, scrcol=(196, 164, 100), fine=.0008)
+surf('black5', col=(30, 30, 32), rough=.45, grime=.5, drip=.05, wear=.4, wearcol=(92, 90, 86), dust=.3, big=.12, scr=.2)
+surf('hole5', col=(10, 10, 11), rough=.9, grime=0, drip=0, ao=0, round=0, tone=0)
+surf('wood5', col=(114, 90, 66), rough=.55, photo='wood_table_worn', pmix=.9, psat=.22, tile=3.2, hd=.01, wear=.5, wearcol=(160, 126, 88), grime=.8, drip=.08, scr=.25, scrcol=(168, 134, 96), foot=.12)
+surf('woodd5', 'wood5', col=(80, 56, 38), photo='wood_cabinet_worn_long', gdir='v', psat=.3)
+surf('belt5', col=(92, 66, 44), rough=.62, photo='brown_leather', pmix=.6, psat=.2, tile=1.6, hd=.004, wear=.5, wearcol=(140, 112, 80), grime=.6, drip=0, round=.01)
+surf('rubber5', col=(40, 43, 50), rough=.42, grime=.4, drip=0, dust=.1, big=.12)
+surf('inkblue', col=(30, 52, 92), rough=.14, grime=.3, drip=0, big=.2, fine=.004, round=0)
+surf('paper5', col=(222, 216, 200), rough=.82, photo='rough_linen', pmix=.12, psat=0, tile=1.2, hd=.0006, prough=0, grime=.35, grimecol=(120, 104, 80), drip=.03, big=.05, round=0, ao=.55)
+surf('paperside', 'paper5', layer=(9, .15), rough=.88, grime=.10, ao=.35)
+surf('tympan', col=(196, 184, 156), rough=.7, photo='rough_linen', pmix=.2, psat=0, tile=1.1, hd=.0008, prough=0, grime=.5, grimecol=(60, 58, 66), drip=.15, big=.12, round=0)
+surf('oiltray', col=(36, 34, 32), rough=.12, photo='rusty_metal_04', pmix=.3, psat=0, tile=3, rust=.2, grime=.6, big=.3, drip=0, round=0)
+surf('rag5', col=(150, 138, 120), rough=.9, photo='rough_linen', pmix=.5, psat=0, tile=.7, hd=.002, prough=0, wrinkle=.02, wrs=3, grime=.8, grimecol=(30, 36, 52), big=.3, round=0)

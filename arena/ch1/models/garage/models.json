@@ -1,0 +1,1048 @@
+{
+ "about": {},
+ "sets": {
+  "Gar_Cover": {
+   "C": "tex/Gar_Cover_C.png",
+   "N": "tex/Gar_Cover_N.png",
+   "R": "tex/Gar_Cover_R.png"
+  },
+  "Gar_Cover2": {
+   "C": "tex/Gar_Cover2_C.png",
+   "N": "tex/Gar_Cover2_N.png",
+   "R": "tex/Gar_Cover2_R.png"
+  },
+  "Gar_Small": {
+   "C": "tex/Gar_Small_C.png",
+   "N": "tex/Gar_Small_N.png",
+   "R": "tex/Gar_Small_R.png"
+  }
+ },
+ "models": [
+  {
+   "name": "GarBucket",
+   "file": "GarBucket.fbx",
+   "group": "garage",
+   "size": [
+    1.16,
+    1.6419,
+    1.16
+   ],
+   "low": [
+    -0.58,
+    0.0,
+    -0.58
+   ],
+   "high": [
+    0.58,
+    1.6419,
+    0.58
+   ],
+   "foot": 0.0,
+   "triangles": 244,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Bucket": {
+     "set": "Gar_Small",
+     "triangles": 244,
+     "size": [
+      1.16,
+      1.6419,
+      1.16
+     ],
+     "offset": [
+      0.0,
+      0.821,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Gar_Small"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "kind": "plastic",
+   "attributes": {
+    "Kind": "plastic"
+   },
+   "castShadow": false
+  },
+  {
+   "name": "GarCage",
+   "file": "GarCage.fbx",
+   "group": "garage",
+   "size": [
+    5.04,
+    3.8952,
+    2.64
+   ],
+   "low": [
+    -2.52,
+    0.0,
+    -1.32
+   ],
+   "high": [
+    2.52,
+    3.8952,
+    1.32
+   ],
+   "foot": 0.0,
+   "triangles": 1858,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Cage": {
+     "set": "Gar_Cover",
+     "triangles": 1858,
+     "size": [
+      5.04,
+      3.8952,
+      2.64
+     ],
+     "offset": [
+      0.0,
+      1.9476,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Gar_Cover"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.6,
+      0.0
+     ],
+     "size": [
+      4.9,
+      3.2,
+      2.5
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal",
+    "Slam": "wall"
+   },
+   "castShadow": true,
+   "note": "mesh box LEFT IN CARS"
+  },
+  {
+   "name": "GarCart",
+   "file": "GarCart.fbx",
+   "group": "garage",
+   "size": [
+    5.335,
+    3.3133,
+    1.8189
+   ],
+   "low": [
+    -2.5,
+    0.0,
+    -0.85
+   ],
+   "high": [
+    2.835,
+    3.3133,
+    0.9689
+   ],
+   "foot": 0.0,
+   "triangles": 1954,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Cart": {
+     "set": "Gar_Cover2",
+     "triangles": 1954,
+     "size": [
+      5.335,
+      3.3133,
+      1.8189
+     ],
+     "offset": [
+      0.1675,
+      1.6566,
+      0.0595
+     ]
+    }
+   },
+   "textures": [
+    "Gar_Cover2"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.6,
+      0.0
+     ],
+     "size": [
+      5.1,
+      3.2,
+      1.7
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal",
+    "Slam": "wall"
+   },
+   "castShadow": true,
+   "note": "wagon of the men who move the cars"
+  },
+  {
+   "name": "GarChair",
+   "file": "GarChair.fbx",
+   "group": "garage",
+   "size": [
+    1.5953,
+    3.3092,
+    1.7871
+   ],
+   "low": [
+    -0.7976,
+    0.0045,
+    -0.892
+   ],
+   "high": [
+    0.7976,
+    3.3137,
+    0.895
+   ],
+   "foot": 0.0045,
+   "triangles": 216,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Chair": {
+     "set": "Gar_Small",
+     "triangles": 216,
+     "size": [
+      1.5953,
+      3.3092,
+      1.7871
+     ],
+     "offset": [
+      0.0,
+      1.6591,
+      0.0015
+     ]
+    }
+   },
+   "textures": [
+    "Gar_Small"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal"
+   },
+   "castShadow": false
+  },
+  {
+   "name": "GarCompressor",
+   "file": "GarCompressor.fbx",
+   "group": "garage",
+   "size": [
+    5.1521,
+    3.42,
+    2.7224
+   ],
+   "low": [
+    -2.35,
+    0.0,
+    -0.976
+   ],
+   "high": [
+    2.8021,
+    3.42,
+    1.7464
+   ],
+   "foot": 0.0,
+   "triangles": 2144,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Compressor": {
+     "set": "Gar_Cover2",
+     "triangles": 2144,
+     "size": [
+      5.1521,
+      3.42,
+      2.7224
+     ],
+     "offset": [
+      0.226,
+      1.71,
+      0.3852
+     ]
+    }
+   },
+   "textures": [
+    "Gar_Cover2"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.6,
+      0.0
+     ],
+     "size": [
+      4.9,
+      3.2,
+      1.8
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal",
+    "Slam": "wall"
+   },
+   "castShadow": true,
+   "note": "air for tyres"
+  },
+  {
+   "name": "GarCone",
+   "file": "GarCone.fbx",
+   "group": "garage",
+   "size": [
+    1.05,
+    1.9,
+    1.05
+   ],
+   "low": [
+    -0.525,
+    0.0,
+    -0.525
+   ],
+   "high": [
+    0.525,
+    1.9,
+    0.525
+   ],
+   "foot": 0.0,
+   "triangles": 142,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Cone": {
+     "set": "Gar_Small",
+     "triangles": 142,
+     "size": [
+      1.05,
+      1.9,
+      1.05
+     ],
+     "offset": [
+      0.0,
+      0.95,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Gar_Small"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "kind": "plastic",
+   "attributes": {
+    "Kind": "plastic"
+   },
+   "castShadow": false
+  },
+  {
+   "name": "GarDolly",
+   "file": "GarDolly.fbx",
+   "group": "garage",
+   "size": [
+    2.12,
+    0.4003,
+    1.8043
+   ],
+   "low": [
+    -1.06,
+    0.0,
+    -0.9022
+   ],
+   "high": [
+    1.06,
+    0.4003,
+    0.9022
+   ],
+   "foot": 0.0,
+   "triangles": 436,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Dolly": {
+     "set": "Gar_Small",
+     "triangles": 436,
+     "size": [
+      2.12,
+      0.4003,
+      1.8043
+     ],
+     "offset": [
+      0.0,
+      0.2002,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Gar_Small"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal"
+   },
+   "castShadow": false
+  },
+  {
+   "name": "GarExt",
+   "file": "GarExt.fbx",
+   "group": "garage",
+   "size": [
+    0.7245,
+    2.03,
+    0.75
+   ],
+   "low": [
+    -0.32,
+    0.0,
+    0.0
+   ],
+   "high": [
+    0.4045,
+    2.03,
+    0.75
+   ],
+   "foot": 0.0,
+   "triangles": 284,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Ext": {
+     "set": "Gar_Small",
+     "triangles": 284,
+     "size": [
+      0.7245,
+      2.03,
+      0.75
+     ],
+     "offset": [
+      0.0423,
+      1.015,
+      0.375
+     ]
+    }
+   },
+   "textures": [
+    "Gar_Small"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal"
+   },
+   "castShadow": false
+  },
+  {
+   "name": "GarGloves",
+   "file": "GarGloves.fbx",
+   "group": "garage",
+   "size": [
+    1.2851,
+    0.12,
+    0.9771
+   ],
+   "low": [
+    -0.6301,
+    0.0,
+    -0.3303
+   ],
+   "high": [
+    0.655,
+    0.12,
+    0.6468
+   ],
+   "foot": 0.0,
+   "triangles": 498,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Hoodie": {
+     "set": "Gar_Small",
+     "triangles": 498,
+     "size": [
+      1.2851,
+      0.12,
+      0.9771
+     ],
+     "offset": [
+      0.0124,
+      0.06,
+      0.1583
+     ]
+    }
+   },
+   "textures": [
+    "Gar_Small"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "kind": "cloth",
+   "attributes": {
+    "Kind": "cloth"
+   },
+   "castShadow": false
+  },
+  {
+   "name": "GarHose",
+   "file": "GarHose.fbx",
+   "group": "garage",
+   "size": [
+    2.1262,
+    3.366,
+    0.95
+   ],
+   "low": [
+    -1.0631,
+    -3.016,
+    0.0
+   ],
+   "high": [
+    1.0631,
+    0.35,
+    0.95
+   ],
+   "foot": -3.016,
+   "triangles": 1180,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Horn": {
+     "set": "Gar_Small",
+     "triangles": 1180,
+     "size": [
+      2.1262,
+      3.366,
+      0.95
+     ],
+     "offset": [
+      0.0,
+      -1.333,
+      0.475
+     ]
+    }
+   },
+   "textures": [
+    "Gar_Small"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "kind": "rubber",
+   "attributes": {
+    "Kind": "rubber"
+   },
+   "castShadow": false
+  },
+  {
+   "name": "GarLift",
+   "file": "GarLift.fbx",
+   "group": "garage",
+   "size": [
+    12.9266,
+    3.5288,
+    6.305
+   ],
+   "low": [
+    -6.8231,
+    -0.1368,
+    -3.1525
+   ],
+   "high": [
+    6.1035,
+    3.392,
+    3.1525
+   ],
+   "foot": -0.1368,
+   "triangles": 1403,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Bed": {
+     "set": "Gar_Cover",
+     "triangles": 1403,
+     "size": [
+      12.9266,
+      3.5288,
+      6.305
+     ],
+     "offset": [
+      -0.3598,
+      1.6276,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Gar_Cover"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.55,
+      0.0
+     ],
+     "size": [
+      13.0,
+      3.1,
+      6.3
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal",
+    "Slam": "wall"
+   },
+   "castShadow": true,
+   "note": "broken lift, long along x"
+  },
+  {
+   "name": "GarLiftUnit",
+   "file": "GarLiftUnit.fbx",
+   "group": "garage",
+   "size": [
+    1.994,
+    4.4059,
+    3.2858
+   ],
+   "low": [
+    -0.7,
+    -0.0059,
+    -0.65
+   ],
+   "high": [
+    1.294,
+    4.4,
+    2.6358
+   ],
+   "foot": -0.0059,
+   "triangles": 309,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Unit": {
+     "set": "Gar_Cover",
+     "triangles": 309,
+     "size": [
+      1.994,
+      4.4059,
+      3.2858
+     ],
+     "offset": [
+      0.297,
+      2.197,
+      0.9929
+     ]
+    }
+   },
+   "textures": [
+    "Gar_Cover"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      2.2,
+      0.0
+     ],
+     "size": [
+      1.4,
+      4.4,
+      1.3
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal"
+   },
+   "castShadow": true,
+   "note": "its pump"
+  },
+  {
+   "name": "GarPay",
+   "file": "GarPay.fbx",
+   "group": "garage",
+   "size": [
+    5.435,
+    3.347,
+    2.1387
+   ],
+   "low": [
+    -2.3,
+    -0.007,
+    -1.0587
+   ],
+   "high": [
+    3.135,
+    3.34,
+    1.08
+   ],
+   "foot": -0.007,
+   "triangles": 546,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Pay": {
+     "set": "Gar_Cover2",
+     "triangles": 546,
+     "size": [
+      5.435,
+      3.347,
+      2.1387
+     ],
+     "offset": [
+      0.4175,
+      1.6665,
+      0.0107
+     ]
+    }
+   },
+   "textures": [
+    "Gar_Cover2"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.65,
+      0.0
+     ],
+     "size": [
+      4.5,
+      3.3,
+      1.9
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal",
+    "Slam": "wall"
+   },
+   "castShadow": true,
+   "note": "old pay machine"
+  },
+  {
+   "name": "GarSand",
+   "file": "GarSand.fbx",
+   "group": "garage",
+   "size": [
+    5.2565,
+    3.6743,
+    2.6304
+   ],
+   "low": [
+    -2.6235,
+    -0.0043,
+    -1.15
+   ],
+   "high": [
+    2.633,
+    3.67,
+    1.4804
+   ],
+   "foot": -0.0043,
+   "triangles": 394,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Sand": {
+     "set": "Gar_Cover2",
+     "triangles": 394,
+     "size": [
+      5.2565,
+      3.6743,
+      2.6304
+     ],
+     "offset": [
+      0.0048,
+      1.8329,
+      0.1652
+     ]
+    }
+   },
+   "textures": [
+    "Gar_Cover2"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.45,
+      0.0
+     ],
+     "size": [
+      5.0,
+      2.9,
+      2.2
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal",
+    "Slam": "wall"
+   },
+   "castShadow": true,
+   "note": "fire sand"
+  },
+  {
+   "name": "GarStops",
+   "file": "GarStops.fbx",
+   "group": "garage",
+   "size": [
+    5.1978,
+    3.43,
+    2.4635
+   ],
+   "low": [
+    -2.6172,
+    0.0,
+    -1.2379
+   ],
+   "high": [
+    2.5806,
+    3.43,
+    1.2256
+   ],
+   "foot": 0.0,
+   "triangles": 1140,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Stops": {
+     "set": "Gar_Cover",
+     "triangles": 1140,
+     "size": [
+      5.1978,
+      3.43,
+      2.4635
+     ],
+     "offset": [
+      -0.0183,
+      1.715,
+      -0.0062
+     ]
+    }
+   },
+   "textures": [
+    "Gar_Cover"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.6,
+      0.0
+     ],
+     "size": [
+      5.0,
+      3.2,
+      2.3
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "kind": "concrete",
+   "attributes": {
+    "Kind": "concrete",
+    "Slam": "wall"
+   },
+   "castShadow": true,
+   "note": "stack of wheel stops, 3.2 high"
+  },
+  {
+   "name": "GarTubes",
+   "file": "GarTubes.fbx",
+   "group": "garage",
+   "size": [
+    5.9548,
+    0.9856,
+    1.0043
+   ],
+   "low": [
+    -3.1348,
+    0.02,
+    -0.45
+   ],
+   "high": [
+    2.82,
+    1.0056,
+    0.5543
+   ],
+   "foot": 0.02,
+   "triangles": 269,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Tubes": {
+     "set": "Gar_Small",
+     "triangles": 269,
+     "size": [
+      5.9548,
+      0.9856,
+      1.0043
+     ],
+     "offset": [
+      -0.1574,
+      0.5128,
+      0.0521
+     ]
+    }
+   },
+   "textures": [
+    "Gar_Small"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "kind": "cardboard",
+   "attributes": {
+    "Kind": "cardboard"
+   },
+   "castShadow": false
+  },
+  {
+   "name": "GarTyres",
+   "file": "GarTyres.fbx",
+   "group": "garage",
+   "size": [
+    5.2019,
+    3.1552,
+    2.9245
+   ],
+   "low": [
+    -2.6693,
+    -0.0052,
+    -1.327
+   ],
+   "high": [
+    2.5325,
+    3.15,
+    1.5975
+   ],
+   "foot": -0.0052,
+   "triangles": 3187,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Tyres": {
+     "set": "Gar_Cover",
+     "triangles": 3187,
+     "size": [
+      5.2019,
+      3.1552,
+      2.9245
+     ],
+     "offset": [
+      -0.0684,
+      1.5724,
+      0.1353
+     ]
+    }
+   },
+   "textures": [
+    "Gar_Cover"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.6,
+      0.0
+     ],
+     "size": [
+      4.9,
+      3.2,
+      2.4
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "kind": "rubber",
+   "attributes": {
+    "Kind": "rubber",
+    "Slam": "wall"
+   },
+   "castShadow": true,
+   "note": "two stacks of tyres"
+  }
+ ]
+}

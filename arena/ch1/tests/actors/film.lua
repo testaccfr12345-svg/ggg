@@ -1,0 +1,21 @@
+-- secs 40
+-- use m1arena
+-- only for pictures (run.py film --shots ..): Beto sits, his phone rings, he goes and talks, then Nuevo tells his story and draws, then he warns you
+A.player(Vector3.new(13.5, 0, -52), Vector3.new(0, 0, 0))
+local light = Instance.new("PointLight")
+local b = M.spawn("BETO")
+A.cam(Vector3.new(3.4, 4.6, 7.4), Vector3.new(-3.4, 2.6, 17.6), 50)
+task.wait(2)
+A.order("BETO", "phone", "BetoPhone")
+task.wait(5.4)
+A.cam(Vector3.new(5.5, 4.8, 15.5), Vector3.new(-0.6, 3, 21.8), 45)
+task.wait(1.5)
+task.spawn(function() M.talk(b, { "K1", 0.8, "K2" }) end)
+task.wait(6)
+local n = M.spawn("NUEVO")
+A.cam(Vector3.new(14.5, 4.4, 138.5), Vector3.new(20.4, 3, 133), 48)
+A.order("NUEVO", "place", "NuevoStory")
+task.wait(0.6)
+task.spawn(function() M.talk(n, { "R1", 0.6, "R2", 4, "R3" }) end)
+task.wait(9.5)
+A.over()

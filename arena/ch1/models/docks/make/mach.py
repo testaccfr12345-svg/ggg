@@ -106,8 +106,8 @@ def paint():
     T.save('DK_Machine')
 
 
-def checker(c): from_ = pic(ACG('DiamondPlate008C', 'Displacement'), True); s = steel(c, (92, 94, 94), .45, .5, .3, .6, .5, foot=0); h = c.tri(from_, 1.5); s.H += .028 * h; s.mul(.8 + .4 * h); return s
-def deckplate(c): s = checker(c); w = step(-np.abs(np.abs(c.P[:, 0]) - 1.35), -.75, -.2) * (.4 + .7 * c.fbm(1.2, 4, 5)); s.over(np.clip(w, 0, 1) * .45, (150, 150, 146), .32); return s
+def checker(c, dust=.26): from_ = pic(ACG('DiamondPlate008C', 'Displacement'), True); s = steel(c, (92, 94, 94), .45, .5, .3, .6, dust, foot=0); h = c.tri(from_, 1.5); s.H += .028 * h; s.mul(.8 + .4 * h); return s
+def deckplate(c): s = checker(c, .12); w = step(-np.abs(np.abs(c.P[:, 0]) - 1.35), -.75, -.2) * (.4 + .7 * c.fbm(1.2, 4, 5)); s.over(np.clip(w, 0, 1) * .45, (150, 150, 146), .32); return s
 def grease(c): s = steel(c, (74, 76, 76), .3, .25, .3, .4, 0); s.over(step(c.fbm((3, .6, 3), 4, 4), .4, .65) * .7, (26, 23, 19), .28); return s
 def chainlinks(c): s = steel(c, (70, 70, 68), .35, .4, .3, .6, .1); y = c.P[:, 1]; s.mul(.55 + .45 * step(np.abs(np.sin(y * 24)), .2, .5)); s.H += .02 * np.abs(np.sin(y * 24)); return s
 
@@ -117,10 +117,20 @@ def fork(c): # bare and bright underneath and at the tip, paint only at the top
 
 
 def solid_tyre(c):
-    P = c.P; r = np.hypot(P[:, 1], P[:, 2]); a = np.arctan2(P[:, 2], P[:, 1]); s = rubber(c, (44, 43, 41), .85, 0, .2); R = r.max(); tr = step(r, R * .96, R * .99); m = step(np.abs(np.sin(a * 11 + np.sign(P[:, 0]) * .8)), .80, .93) * step(np.abs(P[:, 0]), .05, .10) * tr; s.H -= .05 * m; s.mul(1 - .5 * m); s.over(np.clip(c.fbm(1.8, 5, 6, .6) * 1.5 - .45, 0, 1) * .7, SALT, .94); return s
+    P = c.P; r = np.hypot(P[:, 1], P[:, 2]); a = np.arctan2(P[:, 2], P[:, 1]); s = rubber(c, (44, 43, 41), .85, 0, .2); R = r.max(); tr = step(r, R * .96, R * .99); m = step(np.abs(np.sin(a * 11 + np.sign(P[:, 0]) * .8)), .80, .93) * step(np.abs(P[:, 0]), .05, .10) * tr; s.H -= .05 * m; s.mul(1 - .5 * m); s.over(np.clip(c.fbm(1.8, 5, 6, .6) * 1.5 - .45, 0, 1) * .45, SALT, .94); return s
 
 
 def seat(c): s = plastic(c, (40, 38, 36), .5, .4, .5, .3); s.photo(pic(PH('brown_leather')), 1.4, .4); s.over(step(c.fbm(1.5, 5, 9, .62) + .1 * c.edge, .70, .72), (156, 138, 100), .9, -.012); t = step(-np.abs(c.P[:, 0] + .25 + .12 * c.P[:, 2]), -.13, -.115) * step(c.N[:, 1], .5, .8); s.over(t, (120, 122, 120), .5, .006); return s
+
+
+def lowrack(o):
+    """the rack without its upper shelf: uprights pushed down to 8.3"""
+    q = dup(o, 'RackL'); bm = bmesh.new(); bm.from_mesh(q.data)
+    for v in bm.verts:
+        if v.co.z > 11.9: v.co.z -= 3.7
+        elif 11.5 < v.co.z < 11.7: v.co.z -= 3.6
+    bad = [f for f in bm.faces if min(v.co.z for v in f.verts) > 6.5 and not all(8.25 < v.co.z < 8.35 for v in f.verts) and not all(7.88 < v.co.z < 8.12 for v in f.verts)]; bmesh.ops.delete(bm, geom=bad, context='FACES'); bm.to_mesh(q.data); bm.free()
+    activate(q); bpy.ops.mesh.customdata_custom_splitnormals_clear(); q.data.set_sharp_from_angle(angle=math.radians(38)); q.modifiers.new('wn', 'WEIGHTED_NORMAL').keep_sharp = True; apply(q); return q
 
 
 def write_():
@@ -141,15 +151,19 @@ def write_():
             yy += h
         return o
     P1 = pile(.55, -2.6, 2, [(A, 1.35, 0)] * 4, [(-.95, -.75), (.95, -.75), (-.95, .75), (.95, .75)]); P2 = pile(4.1, 2.6, 2, [(B_, .95, 0)] * 2 + [(C_, 1.6, 0)], [(-.75, -.8), (-.75, .8), (1.2, .2)]); P3 = pile(4.1, -2.5, 1, [(C_, 1.6, 0)] * 3 + [(A, 1.35, 0)], [(-1.2, .5), (.1, -.7), (1.2, .7), (.0, .72)]); P4 = pile(7.8, .2, 1, [(A, 1.35, 0), (B_, .95, 0), (C_, 1.6, 0)], [(-.9, 0), (1.0, .7), (1.1, -.8)])
-    b = together(None, P1 + P2 + P3 + P4, 'bx'); cull(b, [O['Rack']], n=200, res=1100); write('RackBoxes', {'Rack': (dup(O['Rack'], 'r1'), S), 'Goods': (b, G)}, 'the right place below is empty: one can look through', rc + [BOX(0, y - .2, 0, 10, .5, 3.6) for y in (.55, 4.1, 7.8)] + [BOX(-2.6, 2.4, 0, 4, 3.7, 3.4), BOX(0, 5.9, 0, 9.4, 3.6, 3.4), BOX(.2, 9.2, 0, 4, 2.6, 3.4)], tags=['cover'], kind='metal')
+    P3 = pile(4.1, -2.5, 2, [(A, 1.35, 0)] * 3 + [(B_, .95, 0)], [(-.95, -.75), (.95, -.70), (-.95, .75), (1.0, .8)]); P4 = pile(7.8, -2.55, 2, [(B_, .95, 0)] * 2 + [(A, 1.35, 0)], [(-.75, -.8), (-.75, .8), (1.2, .2)]) + pile(7.8, 2.5, 2, [(C_, 1.6, 0)] * 3 + [(A, 1.35, 0)], [(-1.2, .5), (.1, -.7), (1.2, .7), (.0, .72)])
+    b = together(None, P1 + P2 + P3 + P4, 'bx'); cull(b, [O['Rack']], n=100, res=800); write('RackBoxes', {'Rack': (dup(O['Rack'], 'r1'), S), 'Goods': (b, G)}, 'the right place below is empty: one can look through', rc + [BOX(0, y - .2, 0, 10, .5, 3.6) for y in (.55, 4.1, 7.8)] + [BOX(-2.6, 2.2, 0, 4.2, 3.3, 3.4), BOX(0, 5.8, 0, 9.4, 3.6, 3.4), BOX(0, 9.6, 0, 9.4, 3.6, 3.4)], tags=['cover'], kind='metal')
+    Q1 = pile(.55, 2.55, 2, [(A, 1.35, 0)] * 4, [(-.95, -.75), (.95, -.75), (-.95, .75), (.95, .75)])
+    b = together(None, P1 + Q1 + P2 + P3 + P4, 'bf'); cull(b, [O['Rack']], n=100, res=800); write('RackFull', {'Rack': (dup(O['Rack'], 'r3'), S), 'Goods': (b, G)}, 'every place is full: tall cover', [BOX(0, 6, 0, 10.2, 12, 3.6)], tags=['cover'], kind='metal')
+    b = together(None, Q1 + P2 + P3, 'bl'); lw = lowrack(O['Rack']); cull(b, [lw], n=100, res=800); write('RackLow', {'Rack': (lw, S), 'Goods': (b, G)}, 'only two shelves, 8.3 high. The left place below is empty: one can look through', [BOX(x, 4.15, 0, .4, 8.3, 3.7) for x in (-5, 5)] + [BOX(0, .4, 0, 10, .5, 3.6), BOX(2.6, 2.2, 0, 4.1, 3.3, 3.4), BOX(0, 5.6, 0, 9.6, 4.1, 3.5)], tags=['cover'], kind='metal')
     def sacks(y, x, n): # layers of five, like on the big pallet
         o = [(g['Pallet'], x, y, 0, 0)]
         for l in range(n):
             f = 1 if l % 2 else -1
             for a, z, t in ((-1.01, 1.0 * f, 0), (1.01, 1.0 * f, 0), (-1.34, -.67 * f, 90), (0, -.67 * f, 90), (1.34, -.67 * f, 90)): o.append((g['Sack' + 'ABC'[r.randrange(3)]], x + a + r.uniform(-.04, .04), y + .475 + l * .462, z + r.uniform(-.04, .04), t + (180 if r.random() > .5 else 0) + r.uniform(-3, 3)))
         return o
-    a = together(None, sacks(.55, 2.6, 4) + sacks(4.1, -2.5, 3) + sacks(7.8, 2.4, 3), 'sk'); d = a.modifiers.new('d', 'DECIMATE'); d.ratio = .42; d.use_collapse_triangulate = True; apply(a); cull(a, [O['Rack']], n=200, res=1100)
-    write('RackSacks', {'Rack': (dup(O['Rack'], 'r2'), S), 'Goods': (a, G)}, 'three pallets with salt sacks', rc + [BOX(0, y - .2, 0, 10, .5, 3.6) for y in (.55, 4.1, 7.8)] + [BOX(2.6, 2.2, 0, 4.1, 2.6, 3.4), BOX(-2.5, 5.5, 0, 4.1, 2.2, 3.4), BOX(2.4, 9.2, 0, 4.1, 2.2, 3.4)], tags=['cover'], kind='metal')
+    a = together(None, sacks(.55, 2.6, 5) + sacks(4.1, -2.5, 5) + sacks(4.1, 2.5, 4) + sacks(7.8, 2.4, 4) + sacks(7.8, -2.6, 3), 'sk'); d = a.modifiers.new('d', 'DECIMATE'); d.ratio = .19; d.use_collapse_triangulate = True; apply(a); cull(a, [O['Rack']], n=100, res=800)
+    write('RackSacks', {'Rack': (dup(O['Rack'], 'r2'), S), 'Goods': (a, G)}, 'five pallets with salt sacks. The left place below is empty: one can look through', rc + [BOX(0, y - .2, 0, 10, .5, 3.6) for y in (.55, 4.1, 7.8)] + [BOX(2.6, 1.95, 0, 4.1, 2.8, 3.4), BOX(0, 5.5, 0, 9.4, 2.8, 3.4), BOX(0, 9.0, 0, 9.4, 2.4, 3.4)], tags=['cover'], kind='metal')
 
 
 if __name__ == '__main__': fam.run(shape if BL else None, bake if BL else None, paint, write_ if BL else None)

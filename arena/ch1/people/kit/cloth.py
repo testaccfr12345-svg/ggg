@@ -106,7 +106,7 @@ def denim(x, c, rough=0.88, fade=0.5):
     t = q - np.floor(q)
     tw = np.clip(1 - np.abs(t - 0.5) * 2.6, 0, 1)  # the diagonal thread
     slub = x.grain(1, 40, 1) * 0.6 + x.grain(1, 12, 2) * 0.5
-    x.mul(0.90 + 0.17 * tw + 0.055 * slub)
+    x.mul(0.93 + 0.12 * tw + 0.022 * slub)
     white = np.clip((x.grain(1, 3, 4) - 1.1) * 0.8, 0, 1) * (1 - tw)
     x.tint(white, c * 0.4 + col((190, 198, 212)) * 0.6, 0.16)
     x.z += tw * 0.0020 + slub * 0.0006
@@ -154,7 +154,8 @@ def nylon(x, c, rough=0.46):
 def leather(x, c, rough=0.46, crease=1.0, worn=0.5):
     c = col(c)
     x.c[...] = c
-    n = 0.6 * x.noise(30, 3) + 0.4 * x.noise(52, 8)  # small pebbles
+    k = max(1, int(round(x.px / 96)))
+    n = 0.5 + 0.13 * x.grain(k, k, 3) + 0.06 * x.grain(max(1, k // 2), max(1, k // 2), 8)  # small pebbles
     pores = smooth(n, 0.30, 0.62)
     fine = x.grain(2, 2, 4)
     x.z += pores * 0.0024 + fine * 0.0002
@@ -228,26 +229,30 @@ def crumple(x, amp, freq, seed=0):
 
 
 def seam(x, pts, depth=0.010, w=0.012, dark=0.38, reach=0.10):
-    """two pieces of cloth sewn together: a groove, and puckered cloth beside it"""
-    d, s, side = x.path(pts, reach)
+    """two pieces of cloth sewn together: a groove, and a little light beside it"""
+    q = x.near(pts, reach)
+    if q is None:
+        return
+    W, d, s, side = q
     g = np.exp(-((d / w) ** 2))
-    x.z -= g * depth
-    pk = np.exp(-((d - 0.035) / 0.03) ** 2) * np.sin(s * 62 + 3 * x.noise(4, 3))
-    x.z += pk * depth * 0.20
-    x.mul(1 - dark * g)
-    x.mul(1 + 0.07 * np.exp(-(((d - 0.022) / 0.016) ** 2)))
-    return d, s, side
+    x.z[W] -= g * depth
+    pk = np.exp(-((d - 0.035) / 0.03) ** 2) * np.sin(s * 62 + 6 * np.sin(s * 9.3 + 2))
+    x.z[W] += pk * depth * 0.20
+    x.c[W] *= ((1 - dark * g) * (1 + 0.07 * np.exp(-(((d - 0.022) / 0.016) ** 2))))[..., None]
 
 
 def stitch(x, pts, c, w=0.0085, step=0.046, k=0.85, reach=0.05):
     """a row of single stitches"""
-    d, s, _ = x.path(pts, reach)
+    q = x.near(pts, reach)
+    if q is None:
+        return
+    W, d, s, _ = q
     t = s / step
     t = np.abs(t - np.floor(t) - 0.5)
     m = np.clip((w - d) / (1.2 / x.px) + 0.5, 0, 1) * np.clip((0.33 - t) * step / (1.2 / x.px) + 0.5, 0, 1)
-    x.z += m * 0.005 - np.exp(-((d / (w * 2)) ** 2)) * 0.003
-    x.mul(1 - 0.10 * np.exp(-((d / (w * 2.2)) ** 2)))
-    x.tint(m, col(c), k)
+    x.z[W] += m * 0.005 - np.exp(-((d / (w * 2)) ** 2)) * 0.003
+    x.c[W] *= (1 - 0.10 * np.exp(-((d / (w * 2.2)) ** 2)))[..., None]
+    x.tint_in(W, m, col(c), k)
 
 
 def rect(a0, b0, a1, b1):
@@ -276,10 +281,12 @@ def patch(x, pts, h=0.014, thread=None, dark=0.30, tone=1.0, soft=0.007):
     """a sewn-on piece (pocket, elbow patch): higher than the ground, dark line round it, stitches inside"""
     m = x.inside(pts, soft)
     x.z += m * h
-    d, s, side = x.path(pts, 0.09)
-    x.mul(1 - dark * np.exp(-((d / 0.012) ** 2)) * (1 - 0.35 * m))
-    if tone != 1:
-        x.mul(1 + (tone - 1) * m)
+    q = x.near(pts, 0.09)
+    if q:
+        W, d = q[:2]
+        x.c[W] *= (1 - dark * np.exp(-((d / 0.012) ** 2)) * (1 - 0.35 * m[W]))[..., None]
+        if tone != 1:
+            x.c[W] *= (1 + (tone - 1) * m[W])[..., None]
     if thread is not None:
         stitch(x, inset(pts, 0.030), thread)
     return m
@@ -298,7 +305,7 @@ def hem(x, b, thread=None, h=0.012, up=0.09, side=1):
 
 def edge_wear(x, m, c=None, k=0.4, seed=0):
     """rubbed-off colour where mask m is"""
-    n = x.noise(9, 60 + seed, 3)
+    n = x.noise(9, 60 + seed, 2)
     w = np.clip(m * 1.5 + (n - 0.75) * 1.4, 0, 1) * np.clip(m * 3, 0, 1)
     base = x.c * 0.5 + (0.62 if c is None else col(c)) * 0.5
     a = (w * k)[..., None]
@@ -313,8 +320,8 @@ def crest_wear(x, k=0.25):
 
 def dirt(x, m, c=(74, 60, 44), k=0.5, seed=0):
     """dust and dirt where mask m is: spots, not an even veil"""
-    n = x.noise(3.2, 70 + seed, 4)
-    f = x.noise(14, 80 + seed, 2)
+    n = x.noise(3.2, 70 + seed, 3)
+    f = x.noise(14, 80 + seed)
     q = np.clip((n - 0.62 + 0.42 * m) * 2.6, 0, 1) * (0.55 + 0.7 * f) * np.clip(m * 2, 0, 1)
     low = np.clip(0.5 - (x.z - x.bl(x.z, 0.03)) / 0.01, 0, 1)
     q = q * (0.65 + 0.6 * low)
@@ -323,8 +330,62 @@ def dirt(x, m, c=(74, 60, 44), k=0.5, seed=0):
     x.r += 0.12 * a[..., 0]
 
 
+_DROPS = {}
+
+
+def drops(size=768):
+    """one tile of paisley drops: how much of the drop, its outline, its small dots. 5 x 5 drops, every second row moved by half"""
+    if "t" in _DROPS:
+        return _DROPS["t"]
+    from PIL import Image, ImageDraw
+    r = np.random.default_rng(3)
+    S = size * 2
+    ims = [Image.new("L", (S, S)) for _ in range(3)]
+    D = [ImageDraw.Draw(i) for i in ims]
+    a = np.radians(np.arange(20, -201, -8))
+    bez = lambda p, q, s: [((1 - t) ** 2 * p[0] + 2 * (1 - t) * t * q[0] + t * t * s[0], (1 - t) ** 2 * p[1] + 2 * (1 - t) * t * q[1] + t * t * s[1]) for t in np.linspace(0, 1, 16)]
+    arc_ = list(zip(np.cos(a), np.sin(a)))
+    T = (0.85, 2.3)
+    tear = np.array(arc_ + bez(arc_[-1], (-1.0, 1.7), T)[1:] + bez(T, (1.35, 1.15), arc_[0])[1:-1])
+    n = 5
+    for gy in range(n):
+        for gx in range(n):
+            cx, cy = (gx + 0.5 + (0.5 if gy % 2 else 0)) * S / n + r.uniform(-20, 20), (gy + 0.5) * S / n + r.uniform(-20, 20)
+            rot, sc = r.uniform(0, 2 * np.pi), 0.051 * S * r.uniform(0.85, 1.1)
+            M = np.array([[np.cos(rot), -np.sin(rot)], [np.sin(rot), np.cos(rot)]])
+            put = lambda P: (np.asarray(P) * sc) @ M.T + [cx, cy]
+            for ox in (-S, 0, S):
+                for oy in (-S, 0, S):
+                    if not (-0.2 * S < cx + ox < 1.2 * S and -0.2 * S < cy + oy < 1.2 * S):
+                        continue
+                    f = lambda P: [(float(u) + ox, float(v) + oy) for u, v in put(P)]
+                    D[0].polygon(f(tear), fill=255)
+                    o = f(tear)
+                    D[1].line(o + [o[0]], fill=255, width=max(2, S // 330))
+                    i_ = f(tear * 0.62 - [0.05, 0.12])
+                    D[1].line(i_ + [i_[0]], fill=255, width=max(2, S // 420))
+                    for k in range(0, len(tear), 3):
+                        u, v = f([tear[k] * 0.82])[0]
+                        q = S / 620
+                        D[2].ellipse((u - q, v - q, u + q, v + q), fill=255)
+                    u, v = f([(-0.05, -0.15)])[0]
+                    q = S / 260
+                    D[2].ellipse((u - q, v - q, u + q, v + q), fill=255)
+    _DROPS["t"] = [np.asarray(i.resize((size, size), Image.LANCZOS), F) / 255 for i in ims]
+    return _DROPS["t"]
+
+
 def pattern(x, kind, c, size=0.2, k=0.5):
-    """check, stripe, pin (thin stripe), dots"""
+    """check, stripe, pin (thin stripe), dots, paisley (size = one tile of 25 drops)"""
+    if kind == "paisley":  # quiet drops, a little lighter than the cloth, thin warm outline, dots in colour c
+        base = x.c.copy()
+        n = drops()[0].shape[0]
+        u, v = ((x.A / size) % 1 * n).astype(np.int32) % n, ((-x.B / size) % 1 * n).astype(np.int32) % n
+        a, b, d = (q[v, u] for q in drops())
+        x.c = base * (1 + 0.55 * a[..., None] * k) + 0.03 * a[..., None] * k
+        x.tint(b, col((78, 72, 68)), 0.80 * k)
+        x.tint(d, col(c), 0.75 * k)
+        return
     c = col(c)
     if kind == "check":
         s = lambda q, w: smooth(np.abs(((q / size) % 1) - 0.5), 0.5 - w - 0.02, 0.5 - w + 0.02)

@@ -5,6 +5,7 @@
 -- Film.stop()          ends the running film now, everything is cleaned up
 -- Stage.play("intro") does the same: whoever wants a scene only needs Stage
 local RS = game:GetService("ReplicatedStorage")
+local ContentProvider = game:GetService("ContentProvider")
 local Encoding = game:GetService("EncodingService")
 local here = script.Parent
 local Core = require(here:WaitForChild("CutCore"))
@@ -27,6 +28,7 @@ local Film = {}
 local AWAY = CFrame.new(0, -800, 0)
 local MEN = { marco = "MARCO", vargo = "VARGO", heavy = "BIGMAN", driver = "BODYGUARD", you = "YOU" }
 local BIG = { heavy = 1.12 } -- the acting is made for a man of this size
+local OFF = { marco = { "Hat", "Extra_Chain" }, you = { "Extra_Chain" } } -- his cap lies on the cart, the chain with the nut is moved by the film. You get it only in the ashes
 local BLOCKS = { "Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg" }
 
 -- ===== the acting, unpacked once
@@ -56,13 +58,19 @@ local function unpack()
 end
 
 -- ===== a man of the film: a copy without joints, the film puts every block where it belongs
-local function man(who)
+local function man(who, film)
 	local source = RS:FindFirstChild("People") and RS.People:FindFirstChild(MEN[who])
 	if not source then
 		return nil
 	end
 	local m = source:Clone()
 	m.Name = "Film_" .. who
+	for _, name in film == "intro" and OFF[who] or {} do
+		local p = m:FindFirstChild(name)
+		if p then
+			p:Destroy()
+		end
+	end
 	local size = m.Torso.Size.Y / 2
 	if BIG[who] and size < BIG[who] - 0.02 then
 		m:ScaleTo(BIG[who] / size)
@@ -124,17 +132,17 @@ function sound.hit(name, loud, at)
 	pcall(M.at, at, d.pack, { take = d.take[turnOf[name]], speed = d.speed, volume = loud * d.k, group = M.G and M.G.Scene, near = at and 14 or nil, far = at and 160 or nil })
 end
 function sound.long(row, T)
-	local M, D = sound.M, sound.D
-	local d = D and D.filmLong and D.filmLong[row.name]
-	local id = d and D.id and D.id[d[1]]
-	if not (M and id) or id == 0 or id == "" then
+	local M, d = sound.M, sound.D and sound.D.filmLong and sound.D.filmLong[row.name]
+	local ok, s, loop = pcall(function()
+		if M and d then
+			return M.make(d[1], nil, M.G.Scene)
+		end
+		return nil
+	end)
+	if not (ok and s) then
 		return nil
 	end
-	local s = Instance.new("Sound")
-	s.Name, s.SoundId, s.Looped, s.Volume = "Film_" .. row.name, type(id) == "number" and "rbxassetid://" .. string.format("%d", id) or id, true, 0
-	s.SoundGroup = M.G and M.G.Scene
-	s.Parent = game:GetService("SoundService")
-	s.TimePosition = T - row.from
+	s.TimePosition = loop.from + (T - row.from) % (loop.to - loop.from)
 	s:Play()
 	return { s = s, row = row, k = d[2] }
 end
@@ -167,7 +175,7 @@ local function begin(name)
 	self.folder = Instance.new("Folder")
 	self.folder.Name = "FilmMen"
 	for who in name == "home" and { you = 1 } or MEN do
-		local m = man(who)
+		local m = man(who, name)
 		if m then
 			self.men[who] = m
 			m.model.Parent = self.folder
@@ -177,6 +185,10 @@ local function begin(name)
 	self.folder.Parent = workspace
 	self.things = Things.new(map)
 	self.lamps = Lamps.new()
+	task.spawn(function() -- pictures and meshes of everything, also of what comes later
+		pcall(ContentProvider.PreloadAsync, ContentProvider, { self.folder, self.things.folder, self.things.store })
+		self.loaded = true
+	end)
 	return self
 end
 function Run:clean()
@@ -197,10 +209,11 @@ end
 
 -- a cut: other place, other light, other lamps, all in this one picture
 function Run:cut(shot)
-	self.now = shot
+	self.now, self.late = shot, Look.late[shot.id]
 	self.things:place(shot.place)
-	local air = Look.air[shot.place]
+	local air = Look.of(shot)
 	local lights = self.lamps:cut(Look.lamps[shot.id] or {})
+	self.lights = lights
 	Graphics.guest("filmLamp", nil)
 	if air then
 		Graphics.scene(air, lights)
@@ -211,6 +224,9 @@ function Run:cut(shot)
 		end
 	end
 	self.look = Vector2.zero
+	if shot.id == "S30" and self.heard and sound.M then -- the sounds of the mission come in under the last picture
+		pcall(sound.M.state, "out")
+	end
 end
 function Run:words(T)
 	while true do
@@ -306,6 +322,10 @@ function Run:frame(T, dt, still)
 		cf *= CFrame.Angles(math.rad(self.look.Y * free[3]), math.rad(self.look.X * free[3]), 0)
 	else
 		self.things.lookTurn = nil
+	end
+	if self.late and t >= self.late[1] then -- the light of the place changes in the middle of a picture: the main switch
+		self.late = nil
+		Graphics.scene(Look.of(shot, true), self.lights)
 	end
 	-- people
 	local men, tracks = self.poses, self.acting[shot.id] or {}
@@ -414,12 +434,16 @@ function Film.play(name, o)
 	if name == "intro" then -- the first part begins with empty hands
 		tool = false
 	end
-	local first = true
+	local first, patience = true, os.clock() + (name == "intro" and 5 or 0)
 	shell = Shell.open({
 		tag = name,
 		longest = 200,
 		skip = name ~= "home",
 		cam = function(dt)
+			if first and not run.loaded and not o.from and os.clock() < patience then -- the film begins black: a slow phone loads its pictures there
+				shell:frame(0, 1, 0)
+				return workspace.CurrentCamera.CFrame, 70
+			end
 			if not first then
 				T += dt
 			end
@@ -455,6 +479,7 @@ function Film.play(name, o)
 		shell:own(c)
 	end
 	if sound.M and sound.M.state and name ~= "home" then
+		run.heard = true
 		pcall(sound.M.state, "scene")
 		shell:own(function()
 			pcall(sound.M.state, "play")

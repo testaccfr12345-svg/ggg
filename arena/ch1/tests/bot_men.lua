@@ -95,10 +95,17 @@ function DO.state(_, who, x) if men[who] then men[who].state(x) end end
 function DO.flee(_, who) if men[who] then men[who].flee() end end
 function DO.alive(_, who) return Hub.alive(who) end
 function DO.hurt(plr, n) return Vitals.hurt(plr, n or 500, nil, "bullet") end
+function DO.safe(plr, on) Vitals.safe(plr, "bot", on) end -- with real men (--real) the bot would lie on the ground all the time: only his plan may let him fall
 function DO.kill(plr) plr.Character.Humanoid.Health = 0 end -- past Vitals, as an old script would
 function DO.health(plr) return plr.Character.Humanoid.Health end
 function DO.shot(plr) plr:SetAttribute("ShotAt", Hub.now()) end
 function DO.gun(plr, rounds) plr.Character.Humanoid:EquipTool(Loadout.give(plr, "USP Compact", rounds, 24)) end
+function DO.flag(_, name, on) require(SSS.Maps).flag(require(SSS.Maps).now(), name, on) end -- only the map shows it, the mission does not know
+function DO.point(plr, id, beat, cp, flags, have) -- a checkpoint written by hand: then ("play", id, true) starts right there
+	local m = require(RS.Missions[id])
+	Saves.data(plr).point = { id = id, v = m.version or 1, at = os.time(), beat = beat, cp = cp, flags = flags, have = have }
+end
+function DO.done() workspace:SetAttribute("BotDone", true) end -- the run may end now
 function DO.have(plr) return Loadout.have(plr) end
 function DO.orders() local o = orders orders = {} return o end
 function DO.crouch(plr, on) plr.Character:SetAttribute("Crouching", on) end

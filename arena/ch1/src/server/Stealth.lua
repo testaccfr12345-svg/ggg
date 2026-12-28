@@ -57,6 +57,9 @@ function Stealth.fix(l)
 	if l.flag and not map:GetAttribute("F_" .. l.flag) then
 		Stealth.flag(l.flag, true)
 	end
+	if l.unless and map:GetAttribute("F_" .. l.unless) then
+		Stealth.flag(l.unless, false)
+	end
 	if l.zone then
 		for _, z in ipairs({ l.zone, l.small }) do
 			if map:GetAttribute("F_dark_" .. z) then

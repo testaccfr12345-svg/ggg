@@ -2,14 +2,15 @@
 -- All names, takes and what they are: audio/SOUNDS.md. Numbers: SoundData (made by audio/tools/build.py). A name or a file that is not there stays silent, it is never an error.
 --
 -- Mix.at(where, name, o) -> Sound, take       one short sound. where = part, attachment or model (it follows), Vector3, name of a mark, or nil = at your own hands
---     o = { take, loud (times the usual), volume (exact), speed, near, far, group, now = true: starts at the contact, for a hit that is on the screen already }
+--     o = { take, loud (times the usual), volume (exact), speed, near, far, group, now = true: starts at the contact, for a hit that is on the screen already,
+--           hits = seconds until the contact shall come: a long sound (car_arrive: it stands, car_pass: it is nearest) starts so far inside that it fits }
 -- Mix.lead(name) -> seconds from the start of a sound to the moment things touch. Start so much earlier and it lands on the frame. 0 for a name nobody knows
 -- Mix.loop(where, name, o) -> handle          what keeps on sounding (engine, generator, alarm): handle:volume(times, seconds) :speed(x, seconds) :stop(seconds) .sound. o = { loud, speed, fade, near, far, group, keep }
 -- Mix.hush()                                  ends every short sound and every loop without o.keep (after a fall, new part)
 -- Mix.state(name)                             what you are doing: play read puzzle takedown down pause talk stage scene out menu end. scene = the intro film (only the group Scene sounds), stage = a scene in the running map
 -- Mix.music(words)                            how tense it is. No instruments in this game: the place itself gets louder: a low bed and a pulse, both real machines or wind of that map
 --     PLACE QUIET PULSE "PULSE fast" SILENCE (the story), with another machine: "PULSE tone_clock", "PULSE fast tone_press": it stays until another one is named or a new map starts
---     tone_ mains train ship screw cables mast fan blades pump hum press counter wind shutter clock. Finer steps: none place uneasy watched hunted fight boss coming silence talk after
+--     tone_ mains train ship screw cables mast fan blades pump hum press counter wind shutter clock. Finer steps: none place uneasy watched hunted fight boss coming silence still talk after
 --     Mission 1 has its own: WAKE STREET CALL HUNTED QUIET WORKSHOP BALCONY FACE FISTS SILENCE COMING GUNS CHIME LIGHT HOME DOOR
 -- Mix.duck(dB) your own shot 6, somebody else's near you 3 · Mix.deaf(seconds, dB) dull ears that come back · Mix.talk(on) somebody speaks, the rest steps back (Voice does it)
 -- Mix.warm(files) Mix.cool(files)             gets files ready, throws them out of the memory again. Mix.list() -> Sounds for ContentProvider:PreloadAsync (Loader)
@@ -132,6 +133,7 @@ function Mix.duck(db) -- half of it is over after 0.21 s
 	duck = math.max(duck, db or 6)
 end
 function Mix.deaf(seconds, db)
+	db = math.abs(db or 20)
 	if db > deaf then
 		deaf, deafFall = db, db / math.max(seconds, 0.05)
 	end
@@ -203,7 +205,7 @@ end
 function Mix.list()
 	local all = {}
 	for file in pairs(D.id) do
-		if url(file) then
+		if url(file) and file ~= "HitFar" then -- the far things come by themselves, nobody has to wait for them
 			local s = Instance.new("Sound")
 			s.SoundId = url(file)
 			table.insert(all, s)
@@ -326,7 +328,7 @@ function Mix.at(where, name, o)
 	end
 	s.Volume = volume
 	e.follow = typeof(where) == "Instance" and where or nil
-	local skip = o.now and math.max(0, p.contact - 0.01) or 0
+	local skip = o.now and math.max(0, p.contact - 0.01) or o.hits and math.max(0, p.contact - o.hits) or 0
 	s.TimePosition = p.at[n] + skip
 	s:Play()
 	e.stop = os.clock() + (p.long[n] - skip) / speed + 0.05
@@ -436,7 +438,8 @@ local TENSION = {
 	boss = { low = -2, beat = 0, air = -2, far = false, up = 1, down = 4 },
 	coming = { low = -9, beat = -3, air = -1, far = false, up = 24, down = 4 }, -- something comes nearer: 24 s
 	talk = { low = -13, air = -2, far = false, up = 1.5, down = 1.5 },
-	silence = { air = -16, far = false, up = 0.2, down = 0.25, back = 1.6 }, -- everything is gone, after 1.6 s the rain comes back
+	silence = { air = -16, far = false, up = 0.2, down = 0.25, back = 1.6 }, -- everything is gone, after 1.6 s the rain comes back (Mission 1)
+	still = { air = -12, far = false, up = 0.25, down = 0.3 }, -- the place holds its breath until the next word (SILENCE of all other missions)
 	after = { air = 0, far = true, up = 4, down = 4 },
 }
 local WORDS = {
@@ -478,6 +481,9 @@ function Mix.music(words)
 		end
 	end
 	name = table.concat(name, " ")
+	if name == "SILENCE" and workspace:GetAttribute("Mission") ~= "M1" then
+		name = "still"
+	end
 	name = WORDS[name] or TENSION[name] and name or "none"
 	if name == tensionName then
 		return

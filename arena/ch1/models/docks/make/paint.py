@@ -162,10 +162,10 @@ class Set:
         if left: print('NOT PAINTED', s.name, left)
     def _near(s, only):
         return np.ones(len(s.P), bool) if only is None else np.isin(s.obj, [i for i, n in enumerate(s.objs) if n in ([only] if isinstance(only, str) else only)])
-    def stamp(s, img, at, right, up, w, h=None, depth=.3, col=None, alpha=1., rough=None, dh=0, only=None, worn=0, seed=0, face=.35):
+    def stamp(s, img, at, right, up, w, h=None, depth=.3, col=None, alpha=1., rough=None, dh=0, only=None, worn=0, seed=0, face=.35, surf=None):
         """a picture (RGBA) or a mask (L) + colour, laid on the surface at `at`. right, up = its directions. worn = how much of it is gone"""
         a = np.asarray(img, np.float32) / 255; h = h or w * a.shape[0] / a.shape[1]; r, u = np.float32(right) / np.linalg.norm(right), np.float32(up) / np.linalg.norm(up); n = np.cross(r, u); d = s.P - np.float32(at); x, y = d @ r / w + .5, d @ u / h + .5
-        i = np.nonzero((x > 0) & (x < 1) & (y > 0) & (y < 1) & (np.abs(d @ n) < depth) & (s.N @ n > face) & s._near(only))[0]
+        i = np.nonzero((x > 0) & (x < 1) & (y > 0) & (y < 1) & (np.abs(d @ n) < depth) & (s.N @ n > face) & s._near(only) & (True if surf is None else s.surf == s.names.index(surf)))[0]
         if not len(i): print('stamp hits nothing', at); return s
         c = Ctx(s, i); p = Pic(a); q = fl.sample(p.level(max(0, int(round(np.log2(max(1, a.shape[1] / w / c.px) + 1e-6) - .2)))), x[i], y[i]); m = q if q.ndim == 1 else (q[:, 3] if q.shape[1] == 4 else np.ones(len(i), np.float32))
         if worn: m = m * step(c.fbm(2.6, 5, seed + 91, .62) * .55 + .45 * (1 - c.tri(CHIP2(), 3.3, seed)), worn - .10, worn + .12)
