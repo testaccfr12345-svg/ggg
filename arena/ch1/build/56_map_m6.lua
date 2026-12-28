@@ -13,7 +13,7 @@ local LOOK = { -- { material, variant, colour }
 	rock = { "Rock", "", { 86, 88, 90 } }, stone = { "Limestone", "", { 138, 136, 130 } }, ditch = { "Concrete", "M1_ConcreteWet", { 190, 194, 198 } }, road = { "Asphalt", "M1_AsphaltWet", { 255, 255, 255 } }, log = { "Wood", "", { 92, 74, 58 } },
 	hedge = { "LeafyGrass", "", { 92, 120, 88 } }, lime = { "Plaster", "", { 176, 172, 160 } }, peeled = { "Plaster", "", { 138, 138, 130 } }, wallpaper = { "Plaster", "", { 126, 138, 132 } }, tilewall = { "Plaster", "", { 168, 176, 172 } },
 	stonefloor = { "Slate", "", { 110, 110, 108 } }, claytile = { "Slate", "", { 132, 110, 98 } }, check = { "Marble", "", { 176, 176, 172 } }, marble = { "Marble", "", { 206, 204, 198 } }, boards = { "WoodPlanks", "", { 104, 82, 66 } },
-	carpet = { "Fabric", "", { 92, 46, 50 } }, concrete = { "Concrete", "M1_ConcreteDry", { 255, 255, 255 } }, roof = { "Slate", "", { 84, 86, 90 } }, tiles = { "Slate", "", { 120, 92, 82 } }, iron = { "Metal", "", { 50, 53, 57 } }, glass = { "Glass", "", { 150, 176, 196 } },
+	carpet = { "Fabric", "", { 92, 46, 50 } }, concrete = { "Concrete", "M1_ConcreteDry", { 255, 255, 255 } }, roof = { "Slate", "", { 84, 86, 90 } }, tiles = { "Slate", "", { 120, 92, 82 } }, iron = { "Metal", "", { 50, 53, 57 } }, glass = { "Glass", "", { 150, 176, 196 } }, bar = { "Wood", "", { 96, 88, 78 } },
 }
 local BODY = { -- colours of the plain bodies that keep the place of a finished model
 	wood = { "Wood", 140, 116, 94 }, bark = { "Wood", 74, 62, 54 }, van = { "Metal", 176, 178, 178 }, case = { "Plastic", 52, 56, 54 }, iron = { "Metal", 104, 108, 112 }, stone = { "Limestone", 150, 148, 142 }, hedge = { "LeafyGrass", 58, 78, 56 },
@@ -37,7 +37,7 @@ for _, b in L.boxes do
 	end
 	if b.look == "glass" then -- a closed window: feet and shoulders stop, light goes through
 		p.Transparency, p.CanCollide, p.CanQuery = 0.7, true, false
-	elseif b.f == "Buildings" or p.Size.Magnitude > 20 then
+	elseif b.shadow or b.f == "Buildings" or p.Size.Magnitude > 20 then
 		p.CastShadow = true
 	end
 end

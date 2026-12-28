@@ -162,6 +162,16 @@ box("GroundE", 29, 73, -10, 0, 1, 62, "grass")
 box("GroundNE", 36, 73, -10, 0, -71, -66, "grass")
 box("GroundNM", -25, 36, -10, 0, -71, -66, "grass")
 
+# the land behind: ridges against the sky, nobody ever stands there
+slope("FarN", -260, 260, 0, 62, -260, -100, "-z", "grass")
+slope("FarW", -300, -110, 0, 54, -100, 108, "-x", "grass")
+slope("FarE", 110, 300, 0, 44, -100, 108, "+x", "grass")
+slope("FarSW", -300, -110, HILL, 70, 108, 215, "-x", "grass")
+slope("FarSE", 110, 300, HILL, 60, 108, 215, "+x", "grass")
+box("FarSWBed", -300, -110, 0, HILL, 158, 215, "grass")
+box("FarSEBed", 110, 300, 0, HILL, 150, 215, "grass")
+slope("FarS", -300, 300, HILL, 72, 215, 330, "+z", "grass")
+
 # ===== 3. THE GARDEN (90 x 60): somebody was paid until the middle of a hedge. West and north it is clipped (3.2, low cover), from the ladder on it grows wild (7, tall cover)
 box("Garden", -61, 29, -1, 0, 1, 63, "lawn")
 for x0, x1, z0, z1 in ((-3, 11, 1, 61), (-55, 11, 3, 9), (-60, -55, 3, 60), (-55, 11, 51, 56), (-5, 27, 39, 45), (-50, -3, 27, 33)):
@@ -364,7 +374,7 @@ prop("BookShelf", -59.3, -36, 90, 4.5, 7.7, 1.3, y=UP, col="wood")
 prop("SafeBig", -42, -37.9, 0, 3.8, 5, 3.8, y=UP, col="iron")
 prop("Commode", -42.6, -21.2, 180, 4, 4, 1.9, y=UP, col="wood")
 # room 3: linen, the servants' stairs come up here
-prop("LinenShelf", -44, -56.9, 180, 8, 7, 2, y=UP, col="wood")
+prop("LinenShelf", -43.2, -56.9, 180, 8, 7, 2, y=UP, col="wood")
 prop("TableKitchen", -53.5, -53, 0, 5.2, 2.9, 3.1, y=UP, col="wood")
 prop("IroningPress", -41.4, -49, -90, 4.1, 4.9, 2.7, y=UP, col="iron")
 # room 4: his own. One side of the bed is used
@@ -466,6 +476,16 @@ panes += [("z", -60.55, c, UP + 5.5, 4, 8) for c in (-10, -30, -52.5, -64.5)] + 
 for face, at, c, y, w, h in panes:
     b = (c - w / 2, c + w / 2, y - h / 2, y + h / 2, at - .06, at + .06) if face == "x" else (at - .06, at + .06, y - h / 2, y + h / 2, c - w / 2, c + w / 2)
     box("WindowGlass", *b, "glass", f="Props")
+    # bars: with the moon and the lightning outside they draw the window long over the floor. Go away when the finished window stands there (grey = True)
+    n, m = (2, 3) if w == 4 else (4, 3)
+    for i in range(1, n):
+        q = c - w / 2 + w * i / n
+        o = (q - .12, q + .12, y - h / 2, y + h / 2)
+        box("WindowBar", *(o + (at - .15, at + .15) if face == "x" else (at - .15, at + .15) + o[2:] + o[:2]), "bar", f="Props", solid=False, grey=True, shadow=True)
+    for i in range(1, m):
+        q = y - h / 2 + h * i / m
+        o = (q - .1, q + .1)
+        box("WindowBar", *((c - w / 2, c + w / 2) + o + (at - .15, at + .15) if face == "x" else (at - .15, at + .15) + o + (c - w / 2, c + w / 2)), "bar", f="Props", solid=False, grey=True, shadow=True)
 
 # ===== 6. WHERE THE PLAYER ENDS
 keep(25, 25.5, HILL, HILL + 30, 150, 190)
@@ -569,7 +589,7 @@ for n, pts in (("HallA", ((21.5, -34), (21.5, -10), (20, -2.8), (3, -2.6), (2.4,
         mark(f"{n}{i}", x, 0, z, nx, nz)
 for i, (x, z, lx, lz) in enumerate(((-32, -31, -32, -10), (-46, -26, -52, -31), (-32, -61, -32, -40)), 11):
     mark(f"M6_{i}", x, UP, z, lx, lz)
-for n, pts in (("FloorA", ((-32, -31), (-32, -6), (-32, -40))), ("FloorB", ((-46, -26), (-47.6, -17), (-41.4, -9.6), (-33, -10), (-33, -29), (-41.4, -29.6))), ("FloorC", ((-32, -61), (-41.6, -64.6), (-47.6, -56.4), (-41.6, -52.6), (-32, -52)))):
+for n, pts in (("FloorA", ((-32, -31), (-32, -6), (-32, -40))), ("FloorB", ((-46, -26), (-47.6, -17), (-41.4, -9.6), (-33, -10), (-33, -29), (-41.4, -29.6))), ("FloorC", ((-32, -61), (-41.6, -64.6), (-48.6, -54.8), (-41.6, -52.6), (-32, -52)))):
     for i, (x, z) in enumerate(pts, 1):
         nx, nz = pts[i % len(pts)]
         mark(f"{n}{i}", x, UP, z, nx, nz)

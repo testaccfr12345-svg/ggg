@@ -10,7 +10,11 @@
    "N": "tex/P5_Press_N.png",
    "R": "tex/P5_Press_R.png"
   },
-  "P5_PressMove": {},
+  "P5_PressMove": {
+   "C": "tex/P5_PressMove_C.png",
+   "N": "tex/P5_PressMove_N.png",
+   "R": "tex/P5_PressMove_R.png"
+  },
   "P5_PressTable": {
    "C": "tex/P5_PressTable_C.png",
    "N": "tex/P5_PressTable_N.png",

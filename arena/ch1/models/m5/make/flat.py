@@ -7,7 +7,12 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 SET = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); TEX = SET + '/tex/'; SRC = kit_paths.WORK + '/src/'; F5 = kit_paths.WORK + '/fonts/'
 os.makedirs(TEX, exist_ok=True); step, fr = A.step, A.fractal
 BLUE = np.array((58, 82, 114.)); CREAM = np.array((198, 186, 158.)); LIME = np.array((208, 207, 199.))
-g2 = lambda a, r: np.asarray(Image.fromarray(np.clip(a, 0, 1).astype('float32'), 'F').filter(ImageFilter.GaussianBlur(r))) if r else a
+def g2(a, r):
+    """soft: gaussian of r pixels"""
+    if not r: return a
+    p = int(r * 3) + 1; b = np.pad(a, p, mode='edge'); f = np.fft.rfft2(b); y = np.fft.fftfreq(b.shape[0])[:, None]; x = np.fft.rfftfreq(b.shape[1])[None]; return np.fft.irfft2(f * np.exp(-2 * (math.pi * r) ** 2 * (x * x + y * y)), b.shape)[p:-p, p:-p].astype('float32')
+
+
 save = lambda a, n: Image.fromarray(np.clip(a + .5, 0, 255).astype('uint8')).save(TEX + n + '.png', optimize=True)
 
 
