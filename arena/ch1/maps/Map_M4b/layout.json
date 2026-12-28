@@ -2107,7 +2107,7 @@
    "length": 168,
    "turn": -62,
    "kind": "street",
-   "mesh": "M4b_Bend",
+   "mesh": "M4b_BendR",
    "boxes": [
     [
      "House",

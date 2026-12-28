@@ -23,12 +23,12 @@
    "group": "m4",
    "size": [
     6.2914,
-    4.9036,
+    4.8954,
     12.644
    ],
    "low": [
     -3.1457,
-    0.0,
+    0.0082,
     -6.324
    ],
    "high": [
@@ -36,13 +36,13 @@
     4.9036,
     6.32
    ],
-   "foot": 0.0,
-   "triangles": 9800,
+   "foot": 0.0082,
+   "triangles": 8998,
    "pivot": "middle on the ground, front = -z",
    "meshes": {
     "Body": {
      "set": "M4_HerCar",
-     "triangles": 3262,
+     "triangles": 3238,
      "size": [
       5.5701,
       4.4211,
@@ -84,7 +84,7 @@
     },
     "Grille": {
      "set": "M4_HerCar",
-     "triangles": 130,
+     "triangles": 136,
      "size": [
       2.0,
       0.56,
@@ -287,72 +287,72 @@
     },
     "WheelFR": {
      "set": "M4_HerCar",
-     "triangles": 686,
+     "triangles": 500,
      "size": [
       0.7,
-      1.88,
-      1.8514
+      1.8636,
+      1.8368
      ],
      "offset": [
       2.23,
       0.94,
-      -3.75
+      -3.7499
      ]
     },
     "WheelFL": {
      "set": "M4_HerCar",
-     "triangles": 686,
+     "triangles": 500,
      "size": [
       0.7,
-      1.88,
-      1.8514
+      1.8636,
+      1.8368
      ],
      "offset": [
       -2.23,
       0.94,
-      -3.75
+      -3.7501
      ]
     },
     "WheelRR": {
      "set": "M4_HerCar",
-     "triangles": 686,
+     "triangles": 500,
      "size": [
       0.7,
-      1.88,
-      1.8514
+      1.8636,
+      1.8368
      ],
      "offset": [
       2.23,
       0.94,
-      3.95
+      3.9501
      ]
     },
     "WheelRL": {
      "set": "M4_HerCar",
-     "triangles": 686,
+     "triangles": 500,
      "size": [
       0.7,
-      1.88,
-      1.8514
+      1.8636,
+      1.8368
      ],
      "offset": [
       -2.23,
       0.94,
-      3.95
+      3.9499
      ]
     },
     "Marks": {
      "set": "M4_CarMarks",
      "alpha": true,
-     "triangles": 98,
+     "triangles": 58,
      "size": [
       4.5189,
-      3.6262,
+      1.3571,
       12.473
      ],
      "offset": [
       0.5048,
-      2.8079,
+      1.6734,
       -0.0875
      ]
     },

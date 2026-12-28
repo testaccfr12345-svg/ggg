@@ -16,7 +16,7 @@ local LOOK = { -- material, picture, colour
 	Tin = { "CorrodedMetal", "HitRust", { 128, 136, 142 } }, Rust = { "CorrodedMetal", "HitRust", { 142, 104, 88 } }, Steel = { "Metal", "HitMetal", { 74, 88, 92 } }, Dark = { "Metal", "HitMetal", { 34, 37, 40 } }, Wire = { "SmoothPlastic", "", { 22, 24, 27 } },
 	TarpA = { "Fabric", "HitFabric", { 74, 98, 112 } }, TarpB = { "Fabric", "HitFabric", { 128, 74, 62 } }, Mesh = { "Metal", "HitMetal", { 108, 116, 120 }, 0.62 },
 	Yellow = { "Fabric", "HitFabric", { 206, 164, 62 } }, Asphalt = { "Asphalt", "M1_AsphaltWet" },
-	WarmWindow = { "Neon", "", { 214, 164, 104 } }, ColdWindow = { "Neon", "", { 126, 154, 168 } }, Bulb = { "Neon", "", { 255, 214, 150 } }, TubeLight = { "Neon", "", { 204, 255, 226 } }, ColdLamp = { "Neon", "", { 214, 228, 255 } }, RedNeon = { "Neon", "", { 232, 66, 52 } },
+	WarmWindow = { "Neon", "", { 158, 124, 92 } }, ColdWindow = { "Neon", "", { 98, 120, 132 } }, Bulb = { "Neon", "", { 255, 214, 150 } }, TubeLight = { "Neon", "", { 204, 255, 226 } }, ColdLamp = { "Neon", "", { 214, 228, 255 } }, RedNeon = { "Neon", "", { 232, 66, 52 } },
 }
 local SKIN = { Road = "M1_AsphaltWet", Deck = "M1_AsphaltWet", Walk = "M1_SlabWet", Land = { "Concrete", { 74, 76, 78 } }, Paint = { "SmoothPlastic", { 150, 150, 142 } }, Steel = { "Metal", { 70, 88, 90 } }, Rail = { "Metal", { 96, 110, 112 } }, HeapA = { "Salt", { 196, 200, 204 } }, HeapB = { "Salt", { 186, 191, 196 } } }
 local function dress(p)

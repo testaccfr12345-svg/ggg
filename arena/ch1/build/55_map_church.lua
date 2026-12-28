@@ -204,7 +204,7 @@ function MAKE.SideAltar(m, at) -- a table against the wall, a jug with white pap
 	piece(m, at, V(0.12, 5.6, 4.4), V(1.45, 6.6, 0), "Blue", NO)
 	for i = 0, 8 do
 		local t = math.pi * (i + 0.5) / 9
-		piece(m, at, V(0.4, 0.5, 0.9), CF(1.35, 9.4 + math.sin(t) * 2.4, math.cos(t) * 2.4) * A(-t, 0, 0), "Stone", NO)
+		piece(m, at, V(0.4, 0.94, 0.5), CF(1.35, 9.4 + math.sin(t) * 2.4, math.cos(t) * 2.4) * A(-t, 0, 0), "Stone", NO)
 	end
 	round(m, at, 4.4, 0.12, 0, 0, 0, "Blue", NO).CFrame = at * CF(1.45, 9.4, 0)
 	for _, z in { -2.4, 2.4 } do

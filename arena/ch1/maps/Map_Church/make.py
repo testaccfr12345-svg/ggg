@@ -286,25 +286,25 @@ L["rooms"] = [["church", -20, 20, 0, 26, -84, 0], ["awning", P0, P1, PORCH, 10, 
 L["noises"] = [["drip", 13.6, .9, -14.6, dict(Every=4.5, In=True)], ["spot_mains", 17.4, 10, BZ + 3.6, dict(Lamp="K1", In=True, Loud=.5)], ["spot_gutter", P0 - .9, YARD + .4, 8, dict(Rain=True)]]
 
 # ===== lamps =====
-WARM, COIN, WAX, MOON = [255, 214, 170], [255, 226, 186], [255, 172, 96], [150, 180, 232]
+WARM, COIN, WAX, MOON = [255, 214, 170], [255, 226, 186], [255, 190, 128], [150, 180, 232]
 def lamp(id, kind, pos, color, bright, rng, angle, zone, flicker="no", aim=None, shadow=0, lit=0):
     L["lamps"].append(dict(id=id, kind=kind, pos=pos, color=color, brightness=bright, range=rng, angle=angle, zone=zone, flicker=flicker, aim=aim or False, shadow=shadow, lit=lit))
 lamp("K1", "barn", [17.4, 9.7, BZ + 3.6], COIN, 9, 32, 128, "coin", aim=[-.28, -1, -.3], shadow=1)
 lamp("K2", "bulb", [14.4, 6.6, -35.6], COIN, 1.7, 18, 0, "coin")  # what wall and floor throw back: her face at the box and on the bench
-lamp("C1", "candle", [13.4, 4.9, -75.6], WAX, 1.5, 20, 0, "candles", "candle")
-lamp("C2", "candle", [15.8, 5.2, -75.2], WAX, 1.8, 24, 0, "candles", "candle", shadow=2)
-lamp("C3", "candle", [18.2, 4.9, -75.6], WAX, 1.5, 20, 0, "candles", "candle")
+lamp("C1", "candle", [13.4, 4.9, -75.6], WAX, 1.0, 20, 0, "candles", "candle")
+lamp("C2", "candle", [15.8, 5.2, -75.2], WAX, 1.3, 24, 0, "candles", "candle", shadow=2)
+lamp("C3", "candle", [18.2, 4.9, -75.6], WAX, 1.0, 20, 0, "candles", "candle")
 lamp("A1", "candle", [AX, 6.8, -69.2], WAX, 1.8, 22, 0, "altar", "candle")
 for i, k in ((1, "W1"), (3, "W2"), (5, "W3")):
     b = [q for q in L["beams"] if q["kind"] == "shaft"][i - 1]
     lamp(k, "moon", [-18.8, b["a"][1] + 3, b["a"][2]], MOON, 6, 44, 78, "moon", aim=[round(-SUN[0], 3), -SUN[1], -SUN[2]])
-lamp("D1", "bulb", [SX, 7.9, 4.6], WARM, 2.6, 24, 0, "porch", shadow=2)
-lamp("S1", "cobra", [20.5, YARD + 20.9, 49.8], [255, 212, 164], 7, 46, 100, "street", aim=[0, -1, -.25])
+lamp("D1", "bulb", [SX, 7.9, 4.6], WARM, 4, 26, 0, "porch", shadow=2)
+lamp("S1", "cobra", [20.5, YARD + 20.9, 49.8], [255, 212, 164], 12, 50, 100, "street", aim=[0, -1, -.25])
 L["zones"] = {"Street": ["S1", "D1", "K1"], "Porch": ["D1", "S1", "C2", "K1", "A1"], "Entry": ["K1", "C2", "W1", "W2", "D1", "A1", "K2", "W3", "C1"], "Nave": ["K1", "K2", "C2", "C1", "C3", "A1", "W2", "W3", "W1"]}
 L["zoneBoxes"] = [["Entry", -20, 20, -24, 1.2], ["Nave", -20, 20, -84, -24], ["Porch", P0, P1, 1.2, 8.2], ["Street", -60, 60, 1.2, 64]]
 L["start"] = [15.5, YARD + .1, 28, SX, 2]
 C = lambda *c: {"rgb": c}
-L["look"] = dict(ClockTime=14.1, Latitude=0, Brightness=1.1, BrightnessLow=.1, ShiftTop=C(176, 200, 255), Ambient=C(80, 92, 118), AmbientLow=C(88, 100, 126), OutdoorAmbient=C(76, 88, 112), EnvDiffuse=.2, EnvSpecular=.6, Exposure=.25,
+L["look"] = dict(ClockTime=14.1, Latitude=0, Brightness=1.1, BrightnessLow=.1, ShiftTop=C(176, 200, 255), Ambient=C(96, 102, 116), AmbientLow=C(88, 100, 126), OutdoorAmbient=C(76, 88, 112), EnvDiffuse=.2, EnvSpecular=.6, Exposure=.25,
                  AtmoDensity=.24, AtmoOffset=0, AtmoHaze=1.1, AtmoColor=C(62, 72, 90), AtmoDecay=C(44, 50, 64), CCContrast=.04, CCSaturation=-.02, CCBrightness=.01, CCTint=C(252, 252, 255), BloomIntensity=.5, BloomSize=20, BloomThreshold=1.1)
 L["sun"] = SUN
 sunfile = HERE / "sun.json"  # measured in the engine by tests: ClockTime and Latitude at which the light comes from SUN

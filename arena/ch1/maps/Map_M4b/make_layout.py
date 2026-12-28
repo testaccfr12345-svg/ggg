@@ -125,7 +125,7 @@ lamps(p, 18, 44)
 wires(p, [60, 130])
 
 # ---- BEND B (right): houses climb a hill on the outside, three terraces one above the other with lit windows
-p = piece("BendB", 168, -62, mesh="M4b_Bend")
+p = piece("BendB", 168, -62, mesh="M4b_BendR")
 houses(p, 1, 0, 168, B, tall=(16, 24), wide=(18, 26), gap=0); houses(p, -1, 0, 42, A, gap=0); houses(p, -1, 128, 168, B, gap=0)
 for i, (x, h, w) in enumerate([(-34, 13, 92), (-48, 25, 104), (-64, 38, 112)]):
     p["boxes"].append(["Terrace", 85, x, 0, 18, h, w, ["Concrete", "Plaster", "BrickGrey"][i], 0])

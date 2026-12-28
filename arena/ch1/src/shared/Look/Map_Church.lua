@@ -6,7 +6,7 @@ return {
 		Brightness = 1.1,
 		BrightnessLow = 0.1,
 		ShiftTop = Color3.fromRGB(176, 200, 255),
-		Ambient = Color3.fromRGB(80, 92, 118),
+		Ambient = Color3.fromRGB(96, 102, 116),
 		AmbientLow = Color3.fromRGB(88, 100, 126),
 		OutdoorAmbient = Color3.fromRGB(76, 88, 112),
 		EnvDiffuse = 0.2,

@@ -103,14 +103,14 @@ def street(length, turn):
             walk.ribbon(line, *((a, b) if side > 0 else (b, a)), 6)
         a, b = (side * (w - 0.5), -0.3), (side * far, -0.3)
         land.ribbon(line, *((a, b) if side > 0 else (b, a)), 14)
-        paint.ribbon(line, *(((side * (r - 1.6), -0.08), (side * (r - 1.2), -0.08)) if side > 0 else ((side * (r - 1.2), -0.08), (side * (r - 1.6), -0.08))), 6)
+        paint.ribbon(line, *(((side * (r - 1.6), -0.065), (side * (r - 1.2), -0.065)) if side > 0 else ((side * (r - 1.2), -0.065), (side * (r - 1.6), -0.065))), 6)
     # worn dashes in the middle: 6 long, 6 free. In a bend they follow the line
     fine = curve(length, turn, 1.5)
     if not turn:
         n = round(length / 1.5)
         fine = [(0, -i * 1.5, 0, i * 1.5) for i in range(n + 1)]
     for i in range(0, len(fine) - 4, 8):
-        paint.ribbon(fine[i + 2:i + 7], (-0.22, 0.025), (0.22, 0.025), 6)
+        paint.ribbon(fine[i + 2:i + 7], (-0.22, 0.04), (0.22, 0.04), 6)
     return {"Road": road, "Walk": walk, "Land": land, "Paint": paint}
 
 
@@ -124,7 +124,7 @@ def bridge(length):
     paint = Mesh()
     fine = [(0, -i * 1.5, 0, i * 1.5) for i in range(round(length / 1.5) + 1)]
     for i in range(0, len(fine) - 4, 8):
-        paint.ribbon(fine[i + 2:i + 7], (-0.22, 0.025), (0.22, 0.025), 6)
+        paint.ribbon(fine[i + 2:i + 7], (-0.22, 0.04), (0.22, 0.04), 6)
     side_x, top = 18.5, 21.0
     n = round(length / 18)
     for s in (-1, 1):
@@ -185,5 +185,6 @@ if __name__ == "__main__":
     write("M4b_Straight", street(P["Market"]["length"], 0))
     write("M4b_Head", street(P["Head"]["length"], 0))
     write("M4b_Bend", street(P["BendA"]["length"], P["BendA"]["turn"]))
+    write("M4b_BendR", street(P["BendB"]["length"], P["BendB"]["turn"]))
     write("M4b_Span", bridge(P["Span1"]["length"]))
     write("M4b_Heaps", {"HeapA": heap(46, 40, 17, 1), "HeapB": heap(34, 30, 12, 5)})
