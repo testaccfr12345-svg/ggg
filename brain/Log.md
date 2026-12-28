@@ -1041,3 +1041,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28: The Hit, before sleep: talking text approved ("goated"), never stacked lines; finish the chapter but stay inside his usage (19% left); download key allowed for our models; first test = only a file for Rustudio.
 - 2026-12-28: Horizon: 4 fixes built and tested, waiting for his go to publish.
 - 2026-12-28: Horizon: he approved publishing the 4 fixes + faster, secure world joining; Uncle Stone only once for new players.
+- 2026-12-28: Horizon PUBLISHED: lobby 134, map 221 (4 fixes, faster + safer joining). Leave it now.
