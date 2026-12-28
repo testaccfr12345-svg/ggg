@@ -17,10 +17,16 @@ sys.path.insert(0, str(Path(__file__).parent))
 import core
 from core import CH1, RUNS, Trouble
 
-# how much is drawn: fast = no shadows, no lamps, no glow · normal = like the real thing, small shadows · best = everything
-LOOKS = {"fast": {"RUSTUDIO_PERF_QUALITY": "automatic", "RUSTUDIO_LOWEND": "1"},
-         "normal": {"RUSTUDIO_PERF_QUALITY": "manual", "RUSTUDIO_PERF_SHADOWS": "reduced", "RUSTUDIO_PERF_SSAO": "off"},
-         "best": {"RUSTUDIO_PERF_QUALITY": "manual"}}
+# how much is drawn. Everything but normal and best takes the small textures (assets.py small())
+def _look(**k):
+    return {"RUSTUDIO_PERF_" + a.upper(): v for a, v in k.items()}
+
+
+LOOKS = {"fast": _look(quality="manual", detail="low", shadows="off", ssao="off", bloom="off", resolution="50"),  # buttons and words: no lamps, the world at half size
+         "light": _look(quality="manual", detail="medium", shadows="off", ssao="off"),  # tests: lamps and glow, no shadows
+         "normal": _look(quality="manual", shadows="reduced", ssao="off"),  # near the real thing
+         "best": _look(quality="manual")}
+QUICK = _look(quality="manual", detail="low", shadows="off", ssao="off", bloom="off", resolution="25")  # nothing is drawn: no light calculation either
 DEVICES = json.loads((Path(__file__).parent / "devices.json").read_text())
 ROUND = lambda v: math.floor(v + 0.5)
 
@@ -183,7 +189,7 @@ def bot_file(code, folder, name, start):
 
 
 def run(place, secs=None, device="iphone_11", scale=0.5, size=None, shots=None, watch=0, make_video=False, quick=False, real=False, fps=30,
-        client=(), server=(), tap=(), hold=(), drag=(), key=(), typed=(), wheel=(), out=None, core_ui=False, online=False, limit=600, wait=1200, extra=(), lag=0, look="normal"):
+        client=(), server=(), tap=(), hold=(), drag=(), key=(), typed=(), wheel=(), out=None, core_ui=False, online=False, limit=600, wait=1200, extra=(), lag=0, look="light"):
     """does one run, returns a dict: ok, errors, warnings, prints, missing, shots, folder, frames"""
     place = Path(place).resolve()
     if not place.exists():
@@ -232,7 +238,10 @@ def run(place, secs=None, device="iphone_11", scale=0.5, size=None, shots=None, 
     if secs > 0.6:
         cmd += ["--luau", "client", f"{doctor}@{secs - 0.1:g}"]
     cmd += ["--seconds", f"{secs + 1:g}" if not quick else f"{secs:g}", "--log", str(folder / "log.txt"), "--result", str(folder / "result.json")]
-    e = core.env(online, {"RUSTUDIO_ASSET_REPORT": str(folder / "assets.json"), "RUSTUDIO_CORE_SCRIPTS": "1" if core_ui else "0", **LOOKS[look]})
+    e = core.env(online, {"RUSTUDIO_ASSET_REPORT": str(folder / "assets.json"), "RUSTUDIO_CORE_SCRIPTS": "1" if core_ui else "0", **(QUICK if quick else LOOKS[look])})
+    if quick or look in ("fast", "light"):
+        import assets
+        e["RUSTUDIO_LOCAL_ASSETS"] = str(assets.small())
     habit = f"{place.stem} {'quick' if quick else look}"  # how much memory this place took the last time
     slot = core.Slot("cheap" if quick else "render", f"play {place.name}", wait, core.peak(habit))
     t0 = time.time()
@@ -334,9 +343,10 @@ def main():
     p.add_argument("--device", default="iphone_11", help="iphone_11 (default), iphone_14, iphone_7, samsung_galaxy_a06, ipad_10th_generation, hd_720, hd_1080 ... or none")
     p.add_argument("--scale", type=float, default=0.5, help="size of the pictures: 0.5 = 448x207 on an iPhone 11 (default), 1 = 896x414, 2 = its real pixels")
     p.add_argument("--size", help="with --device none: WxH of the window")
-    p.add_argument("--look", choices=LOOKS, default="normal", help="fast = no shadows, no lamps (buttons, words); normal; best = everything, slow, for pictures people look at")
+    p.add_argument("--look", choices=LOOKS, default="light", help="fast = no lamps, half size world (buttons, words); light (default) = lamps, no shadows, small textures; normal = near the real thing; best = everything, slow, for pictures people look at")
     p.add_argument("--best", dest="look", action="store_const", const="best")
     p.add_argument("--fast", dest="look", action="store_const", const="fast")
+    p.add_argument("--normal", dest="look", action="store_const", const="normal")
     p.add_argument("--shots", type=times, help="1,2.5,4")
     p.add_argument("--watch", type=float, default=0, help="so many pictures a second")
     p.add_argument("--video", action="store_true", help="also an mp4 (with --watch)")

@@ -490,7 +490,7 @@ def MAT(full, own='', shape=None, direct=False):
         q = M('ABSOLUTE', plus(n1.outputs[0], -.5)); q = rng(q, 0, .16, 0, 1, True); H = plus(H, mul(q, c['wrinkle'])); base = k.vm('SCALE', base, scale=rng(q, 0, 1, .80, 1.05))
     pr = nd('BsdfPrincipled'); pr.name = 'PR'; k.L(base, pr.inputs['Base Color']); k.put(pr.inputs['Roughness'], R)
     bp = nd('Bump'); bp.inputs['Strength'].default_value = 1; bp.inputs['Distance'].default_value = 1; k.L(H, bp.inputs['Height'])
-    if c['round']: rv = nd('Bevel'); rv.samples = 9; rv.inputs[0].default_value = c['round']; k.L(rv.outputs[0], bp.inputs['Normal'])
+    if c['round']: rv = nd('Bevel'); rv.name = 'ROUND'; rv.samples = 9; rv.inputs[0].default_value = c['round']; k.L(rv.outputs[0], bp.inputs['Normal'])
     k.L(bp.outputs[0], pr.inputs['Normal'])
     e = nd('Emission'); e.name = 'E'; o = nd('OutputMaterial'); o.name = 'O'; cc = nd('Mix', data_type='RGBA'); cc.name = 'CC'; cc.inputs[0].default_value = 0; k.L(base, cc.inputs[6]); rr = nd('CombineColor'); rr.name = 'RR'
     for i in range(3): k.put(rr.inputs[i], R)
@@ -582,11 +582,16 @@ def bake(set_, obs, size=1024, nsize=1024, rsize=512, spp=6, ground=True, only='
         if mode in 'AB':
             for m in mats:
                 q = m.node_tree.nodes.get({'A': 'AOX', 'B': 'Bevel'}[mode])
-                if mode == 'A' and q: q.samples = 24
+                if mode == 'A' and q: q.samples = 22
+                if mode == 'B' and q: q.samples = 5
+        if mode == 'N' and quick and not highs:      # one look per point, so the round edges need more rays
+            for m in mats:
+                q = m.node_tree.nodes.get('ROUND')
+                if q: q.samples = 15
         im = bpy.data.images.new(f'{set_}_{mode}', sz, sz, alpha=False); im.colorspace_settings.name = 'sRGB' if mode == 'C' else 'Non-Color'
         for m in mats:
             n = m.node_tree.nodes; t = n.get('BAKE') or n.new('ShaderNodeTexImage'); t.name = 'BAKE'; t.image = im; n.active = t; t.select = True; _mode(m, mode)
-        S.cycles.samples = {'C': 2 if quick and not highs else spp, 'R': 1, 'N': 2, 'M': 1, 'A': 1, 'B': 1}[mode]; kind = 'NORMAL' if mode == 'N' else 'EMIT'
+        S.cycles.samples = {'C': (2 if any('|' in m.name for m in mats) else 1) if quick and not highs else spp, 'R': 1, 'N': 1 if quick and not highs else 2, 'M': 1, 'A': 1, 'B': 1}[mode]; kind = 'NORMAL' if mode == 'N' else 'EMIT'
         for h in highs.values(): h.hide_render = True
         if mode in 'AB' and not plain: continue
         if plain: activate(*plain); bpy.ops.object.bake(type=kind, margin=max(4, sz // 128), use_clear=True)

@@ -846,6 +846,7 @@ function ORDER.beside(me, whom, more) -- two people walk and talk
 	end)
 end
 
+local WAITS = 45 -- studs: farther behind you may not be, or he waits at the next mark where he can
 function ORDER.escape(me, where, more)
 	local o = type(more) == "table" and more or { speed = tonumber(more) }
 	local prefix, n = string.match(name(where) or "", "^(.-)(%d+)$")
@@ -918,13 +919,13 @@ function ORDER.escape(me, where, more)
 			if not b then
 				break
 			end
-			if a.wait and gap() > 60 then -- you are far behind: he looks back and gets his breath
+			if a.wait and gap() > WAITS then -- you are far behind: he looks back and gets his breath
 				step(me, a.at, { speed = 5, shy = false })
 				look(me, "you")
 				local y = Senses.you()
 				turnTo(me, y and y.at or list[math.max(1, i - 1)].at, true)
 				act(me, "look_back", 2)
-				while gap() > 38 do
+				while gap() > WAITS * 0.65 do
 					pause(me, 0.2)
 				end
 				look(me, false)
@@ -936,14 +937,33 @@ function ORDER.escape(me, where, more)
 			end
 			gait(me, top)
 			if a.by == "run" or a.by == "balance" then
-				local last = not list[i + 2]
-				if a.by == "balance" then
+				-- how he comes to the next mark: straight on he runs through it, before a plank he stops, round a corner he is slower. A roof has an edge
+				local c = list[i + 2]
+				local turn = c and ((b.at - a.at) * FLAT).Unit:Dot(((c.at - b.at) * FLAT).Unit) or 1
+				local halt = not c or b.by == "balance" or b.by ~= "run" and turn < 0.7 or b.wait and gap() > WAITS
+				local out = 24 * math.clamp(0.3 + 0.7 * turn, 0.3, 1)
+				local plank = a.by == "balance"
+				local low = math.min(a.at.Y, b.at.Y) - 4
+				local o2 = { path = plank and { me.hrp.Position - UP * 3, b.at } or legs[i] and table.clone(legs[i]), through = not halt, slack = halt and c and 0.35 or nil, tight = plank, speed = top, shy = false }
+				o2.pace = function(_, rest)
+					if me.hrp.Position.Y - 3 < low then -- he slipped off: the story goes on at the next mark
+						local done = o2.done
+						later(me, 0, function()
+							me.walk:put(CFrame.lookAt(b.at, b.at + ((b.at - a.at) * FLAT).Unit))
+							done(true)
+						end)
+						low = -1e9
+					end
+					return math.min(plank and 8 or 1e3, pace(), halt and 1e3 or math.sqrt(out * out + 52 * rest))
+				end
+				if plank then
 					pose(me, "balance")
 				end
-				step(me, b.at, { path = legs[i] and table.clone(legs[i]), through = not last and not (b.wait and gap() > 60), speed = top, pace = a.by == "balance" and function()
-					return math.min(8, pace())
-				end or pace, shy = false })
+				step(me, b.at, o2)
 				pose(me, "stand")
+				if halt and c then
+					turnTo(me, c.at, true)
+				end
 			else
 				local down = a.at.Y - b.at.Y
 				if a.by == "slide" then

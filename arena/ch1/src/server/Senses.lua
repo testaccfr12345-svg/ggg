@@ -22,6 +22,7 @@
 --	Senses.mark(name) -> CFrame | nil			feet of somebody who stands on that mark (RS.Places). Also takes a part, a CFrame or a Vector3
 --	Senses.loop(who) -> list | nil				data.loops[who] of the mission that runs. Senses.data() = all of it
 --	Senses.ground(pos, near) -> Vector3 | nil	middle of a man (3 over the floor) who stands there, not more than `near` (5) higher or lower
+--	Senses.under(pos) -> Vector3 | nil			middle of a man who stands under this lamp
 --	Senses.room(pos) -> boolean					a man fits there
 --	Senses.light(me, on)						his flashlight. The cone is Senses.beam(me) -> from, direction, how far
 --	Senses.dazzle(pos, look, reach, half, seconds) -> list of men		a strong light goes on there (headlights): whoever stands in the cone and looks at it sees nothing for so long (attribute Dazzled = until when)
@@ -160,6 +161,10 @@ function Senses.ground(p, near)
 		end
 	end
 	return s
+end
+function Senses.under(p) -- a man on the floor under a thing that hangs up there
+	local r = workspace:Raycast(p - V3(0, 0.4, 0), V3(0, -60, 0), floor)
+	return r and r.Position + V3(0, 3, 0)
 end
 local BOX = V3(2.2, 4.0, 2.2)
 function Senses.room(pos)
@@ -342,7 +347,7 @@ function Senses.lamps() -- { { id, at, zone, on } }: Stealth watches them
 	return lamps, map
 end
 local lights = {} -- men with a flashlight that is on
-Senses.LIGHT = { far = 45, half = 20 } -- the cone of a flashlight: studs, degrees to each side
+Senses.LIGHT = { far = 45, half = 23 } -- the cone of a flashlight: studs, degrees to each side
 local INBEAM = cos(rad(Senses.LIGHT.half))
 function Senses.lit(pos)
 	local map = Senses.map()

@@ -39,7 +39,7 @@ def bundle(part, run, lag, extra, secs, start):
 function K.folder(p, n, c) return p:FindFirstChild(n) or K.new(c or "Folder", p, { Name = n }) end function K.say() end function K.url() return "" end function K.off(p) return p end
 K.folder(SS, "Maps") """
     out.append("do " + kit + "local mk = (function() " + (HERE.parent / "build/mapkit.lua").read_text() + "\nend)() mk(K)\n" + (HERE.parent / "build/59_map_lab.lua").read_text() + "\nend")
-    out.append('do local m = make("Model", "Map_M1") m.Parent = SS.Maps local p = Instance.new("Part") p.Name = "PlayerStart" p.CFrame = CFrame.new(13.5, 0.1, -52) p.Parent = m end')
+    out.append('do local m = make("Model", "Map_M1") m.Parent = SS.Maps local p = Instance.new("Part") p.Name = "PlayerStart" p.CFrame = CFrame.new(13.5, 0.1, -52) p.Parent = m for _, n in { "TitosCar", "PassingCar" } do local c = make("Model", n) c:SetAttribute("Kind", "car") local b = Instance.new("Part") b.Name = "Body" b.Size = Vector3.new(6, 4, 15) b.CFrame = CFrame.new(69, 2, 140) b.Parent = c c.Parent = m end end')
     out.append(f'workspace:SetAttribute("Bot", "puppets") workspace:SetAttribute("Run_", {run!r}) {extra}')
     if start:
         out.append(f'workspace:SetAttribute("Start", {start!r})')

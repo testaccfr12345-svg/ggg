@@ -113,6 +113,7 @@ local ICONS = {
 	Block = { { 78, 42, 356, 436 }, 0.46 },
 	Hand = { { 94, 69, 301, 391 }, 0.46 },
 	Pistol = { { 60, 144, 394, 284 }, 0.46 },
+	Arrow = { { 102, 36, 308, 440 }, 0.4 },
 }
 
 -- ============================================================ small helpers
@@ -1188,19 +1189,12 @@ function Ui.flat(parent, o)
 	})
 	self.label.gui.AnchorPoint = Vector2.new(o.center and 0.5 or 0, 0.5)
 	self.label.gui.Position = UDim2.new(o.center and 0.5 or 0, o.center and 0 or round(from), 0.5, -round(css * LOOK.caps))
-	if o.arrow then -- a full triangle: a box, two turned boxes in the colour of the button cut it
+	if o.arrow then
 		local w, h, side = look.arrow[1], look.arrow[2], look.arrow[3]
-		local turn = math.atan2(h / 2, w)
-		local box = make("Frame", self.inside, {
-			Name = "Arrow", BackgroundColor3 = C.WHITE, BorderSizePixel = 0, ClipsDescendants = true, AnchorPoint = Vector2.new(1, 0.5),
+		picture(make("ImageLabel", self.inside, {
+			Name = "Arrow", BackgroundTransparency = 1, ImageColor3 = C.WHITE, ScaleType = Enum.ScaleType.Stretch, AnchorPoint = Vector2.new(1, 0.5),
 			Position = UDim2.new(1, -side, 0.5, 0), Size = UDim2.fromOffset(w, h),
-		})
-		for _, s in { 1, -1 } do
-			make("Frame", box, {
-				BackgroundColor3 = C.RED, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(80, 60), Rotation = s * math.deg(turn),
-				Position = UDim2.fromOffset(w / 2 + 30 * math.sin(turn), h / 2 - s * (h / 4 + 30 * math.cos(turn))),
-			})
-		end
+		}), "Arrow")
 	end
 	if o.back then -- the small angle to the left
 		local box = make("Frame", self.inside, { Name = "Chevron", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, round(22 * grow), 0.5, 0), Size = UDim2.fromOffset(18, 28) })
@@ -1211,6 +1205,7 @@ function Ui.flat(parent, o)
 	end
 	self.flash = make("Frame", g, { Name = "Flash", BackgroundColor3 = C.WHITE, BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 3 })
 	make("UICorner", self.flash, { CornerRadius = UDim.new(0, look.corner) })
+	self.flash:SetAttribute("Look", 1) -- a page that goes in the middle of the flash must not take it for the look of the button
 	local frame = make("Frame", g, { Name = "Ring", BackgroundTransparency = 1, Size = UDim2.new(1, 12, 1, 12), Position = UDim2.fromOffset(-6, -6), ZIndex = 4 })
 	make("UICorner", frame, { CornerRadius = UDim.new(0, look.corner + 3) })
 	self.ring = make("UIStroke", frame, { Name = "Focus", Color = C.RED, Enabled = false, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })

@@ -182,14 +182,15 @@ local function kindNow(c)
 	return Rules.Choke ~= "off" and "choke" or nil, tool
 end
 local function near(m, now, c, root, hum) -- everything but the room. Returns how far he is
-	local his, h, torso = m:FindFirstChild("HumanoidRootPart"), m:FindFirstChildOfClass("Humanoid"), m:FindFirstChild("Torso")
-	if not (his and h and torso) or h.Health <= 0 or m:GetAttribute("Dead") or m:GetAttribute("Crouch") or m:GetAttribute("NoGrab") or m:GetAttribute("Spare") or Grabbed.who(m) then
-		return nil
-	end
-	local d = his.Position - root.Position
+	local his = m:FindFirstChild("HumanoidRootPart")
+	local d = his and his.Position - root.Position or ZERO
 	local flat = d * FLAT
 	local far = flat.Magnitude
 	if far > REACH or far < 0.1 or math.abs(d.Y) > 1 then
+		return nil
+	end
+	local h = m:FindFirstChildOfClass("Humanoid")
+	if not h or h.Health <= 0 or not m:FindFirstChild("Torso") or m:GetAttribute("Dead") or m:GetAttribute("Crouch") or m:GetAttribute("NoGrab") or m:GetAttribute("Spare") or Grabbed.who(m) then
 		return nil
 	end
 	local s = since[m]

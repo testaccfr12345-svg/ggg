@@ -24,12 +24,10 @@ FILES = {  # file: (what it is, short = kept in memory, quality of the ogg at mo
     "HitMoves": dict(short=True, what="foley of a gym bag, coats, shoes, a blade on wood and metal"),
     "HitThings": dict(short=True, what="doors, glass, metal, wood, boxes, bottles"),
     "HitHands": dict(short=True, what="phone, paper, keys, locks, switches, beeps of real devices, coins, bags"),
-    "HitGuns2": dict(short=True, what="bolt action rifle and carbine, handling and shots"),
-    "HitRain": dict(short=False, what="rain and storm, stereo"),
-    "HitCity": dict(short=False, what="town, harbour, square, rooms, stereo"),
-    "HitPlaces": dict(short=False, what="small machines and water at their places"),
-    "HitFar": dict(short=False, what="thunder, dogs, trains, bells, cars, a van, alarms"),
-    "HitDeep": dict(short=False, what="low beds of machines and wind, and the sounds of the intro film"),
+    "HitWork": dict(short=True, what="doors, drawers, gates, chains, things that break and fall, a switch box"),
+    "HitAir": dict(short=False, what="rain, storm, town, harbour, square and rooms"),
+    "HitPlaces": dict(short=False, what="small machines and water at their places, low beds of machines and wind"),
+    "HitFar": dict(short=False, what="thunder, dogs, trains, bells, cars, a van, alarms, the intro film"),
 }
 SMALL = 380_000  # bytes, a little under the line
 LONGEST = 415.0  # seconds, Roblox takes 420
@@ -37,7 +35,7 @@ EDGE, GAP, GAP_LONG = 0.25, 0.15, 0.30  # loop: so much of itself in front and b
 PEAK = -3.0
 CACHE = kit.WORK / "pieces"
 PACKS = kit.AUDIO / "packs"
-RECIPES = ["moves", "things", "hands", "guns2", "rain", "city", "places", "far", "deep"]
+RECIPES = ["moves", "things", "hands", "work", "air", "places", "deep", "far", "film"]
 
 
 def load():

@@ -1,4 +1,4 @@
--- secs 75
+-- secs 95
 -- story people: two walk side by side and talk, through a narrow door one behind the other; one sits down at a table; one leads the player and waits for him; one follows; one goes away
 A.box("floor", -60, 60, -60, 60, -2, 0)
 A.box("houseW", -12, -4, 0, 1, 0, 12) A.box("houseE", 1, 14, 0, 1, 0, 12) -- a door 5 wide

@@ -3,7 +3,7 @@
 -- All times are sums of dt: nobody steps him while the world stands still (pause, takedown), afterwards he goes on where he was.
 --   Walker.body(name, cframe, parent, health) -> model      a copy of RS.People.<name>, feet on cframe
 --   Walker.new(model) -> w      w.root w.hum w.yaw w.speed w.mode (nil "go" "turn" "glide" "leap" "line")
---   w:go(goal, o)               o = { speed, pace = fn(w) -> speed, path = points, through = true (passes the goal at full speed), slack, side = studs to the right of his way, shy = false (does not step aside for others), most = no way longer than this, done = fn(ok) }
+--   w:go(goal, o)               o = { speed, pace = fn(w) -> speed, path = points, through = true (passes the goal at full speed), slack, side = studs to the right of his way, shy = false (does not step aside for others), most = no way longer than this, tight = true (a plank: exactly on the line), done = fn(ok) }
 --   w:turn(point or yaw, done, quick)      w:stop()      w:put(cframe)
 --   w:glide(cframe, seconds, done, stay)   through chairs and tables, stay = he is fixed there (sits)
 --   w:leap(to, { speed, rise }, done) -> seconds of the flight      w:line(to, speed, done)   along a rope, a plank, a ladder
@@ -189,6 +189,22 @@ local function ask(a, b, r)
 	end
 	return pts
 end
+local function beside(p, to) -- a free place next to somebody who stands in a corner or between chair and table
+	local best, d
+	near.FilterDescendantsInstances = world().FilterDescendantsInstances
+	for i = 0, 7 do
+		local v = Vector3.new(math.cos(i * math.pi / 4), 0, math.sin(i * math.pi / 4))
+		local q = p + v * 2.4
+		local y = Walker.floor(q)
+		if y and math.abs(y - p.Y) < 0.8 and #workspace:GetPartBoundsInBox(CFrame.new(q + Vector3.new(0, 2.6, 0)), Vector3.new(2, 3.6, 2), near) == 0 and not workspace:Raycast(p + Vector3.new(0, 2.6, 0), v * 2.4, solid) then
+			local n = (q - to).Magnitude
+			if not d or n < d then
+				best, d = Vector3.new(q.X, y, q.Z), n
+			end
+		end
+	end
+	return best
+end
 function Walker.path(a, b)
 	if straight(a, b) then
 		return { a, b }
@@ -203,6 +219,20 @@ function Walker.path(a, b)
 			end
 			if long < ((b - a) * FLAT).Magnitude * 1.6 + 6 then
 				break
+			end
+		end
+	end
+	if not best then
+		local a2, b2 = beside(a, b), beside(b, a)
+		if a2 or b2 then
+			best = ask(a2 or a, b2 or b, 1.4) or ask(a2 or a, b2 or b, 0.9)
+			if best then
+				if a2 then
+					table.insert(best, 1, a)
+				end
+				if b2 then
+					table.insert(best, b)
+				end
 			end
 		end
 	end
@@ -374,7 +404,12 @@ function Walker:leap(to, o, done)
 	local dy = to.Y - a.Y
 	local top = math.max(dy, 0) + (o.rise or 0.9)
 	local s = math.sqrt(2 * top) + math.sqrt(2 * (top - dy))
-	local T = math.clamp(((to - a) * FLAT).Magnitude / (o.speed or 18), s / math.sqrt(110), s / math.sqrt(45))
+	local T = math.max(((to - a) * FLAT).Magnitude / (o.speed or 18), s / math.sqrt(110), 0.25)
+	if T > s / math.sqrt(45) then -- a wide gap: he has to go up higher to stay in the air so long
+		local x = T * math.sqrt(45)
+		top = ((x * x + 2 * dy) / (2 * x)) ^ 2 / 2
+		s = x
+	end
 	begin(self, "leap", to, T, done)
 	self.pull = (s / T) ^ 2
 	self.up = math.sqrt(2 * self.pull * top)
@@ -482,7 +517,7 @@ local function walk(w, dt)
 	end
 	local miss = ((pts[#pts] - here) * FLAT).Magnitude
 	-- a point a little ahead of him: so he rounds the corners
-	local far = math.clamp(0.6 + w.speed * 0.28, 0.9, 3.6)
+	local far = o.tight and 0.9 or math.clamp(0.6 + w.speed * 0.28, 0.9, 3.6)
 	local goal, left = pts[#pts], far + u * len
 	for i = w.at, #pts - 1 do
 		local d = (pts[i + 1] - pts[i]) * FLAT
@@ -521,7 +556,7 @@ local function walk(w, dt)
 	local up, down = pace > 8 and 24 or 5, pace > 8 and 30 or 5.5
 	local want = pace * slow * math.clamp(1.35 - off / 0.95, 0, 1) -- far off his way he turns first, then he goes
 	if not o.through then
-		want = math.min(want, math.sqrt(2 * down * math.max(0, math.min(rest, miss + 0.2) - (o.slack or 0.05))))
+		want = math.min(want, math.sqrt(2 * down * math.max(0, (rest > 2 and rest or math.min(rest, miss + 0.2)) - (o.slack or 0.05)))) -- on stairs the goal may lie right over his head
 	end
 	w.speed += math.clamp(want - w.speed, -down * 1.6 * dt, up * dt)
 	w.speed = math.max(w.speed, 0)
@@ -532,7 +567,7 @@ local function walk(w, dt)
 	end
 	w.hum.WalkSpeed = w.speed
 	w.hum:Move(w.speed > 0.02 and go or Vector3.zero)
-	if o.through and rest < math.max(0.4, w.speed * dt) or not o.through and (miss < (o.slack or 0.05) + 0.06 or rest < 0.4 and w.speed < 0.25 and want < 0.3) then
+	if o.through and rest < math.max(0.4, w.speed * dt) or not o.through and rest < 1.5 + (o.slack or 0) and (miss < (o.slack or 0.05) + 0.06 or rest < 0.4 and w.speed < 0.25 and want < 0.3) then
 		if not o.through then
 			w.speed = 0
 			w.hum:Move(Vector3.zero)

@@ -12,7 +12,7 @@
 
 Names: a picture or sound "Rain", a model "BlackCar", a mesh inside of it "BlackCar/Body". Code asks for names, never for numbers.
 """
-import argparse, hashlib, json, os, shutil, subprocess, sys, tarfile
+import argparse, hashlib, json, os, re, shutil, subprocess, sys, tarfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -261,6 +261,38 @@ def fill(force=False):
             new += 1
     made_file.write_text(json.dumps(made))
     return new, bad
+
+
+def small():
+    """a second store for tests: the pictures of materials (_C _N _R _M _E) 256 wide, everything else the same files. Gives its folder"""
+    to = STORE.with_name(STORE.name + "_small")
+    if not any(STORE.iterdir()):
+        return STORE
+    to.mkdir(exist_ok=True)
+    mats = {str(e["id"]) for n, e in core.Table().d.items() if e["kind"] == "image" and re.search(r"_[CNRME]$", n)}
+    have, want = {f.name for f in to.iterdir() if not f.name.startswith(".")}, set()
+    for f in STORE.iterdir():
+        want.add(f.name)
+        g, st = to / f.name, f.stat()
+        if f.name in have and g.stat().st_mtime >= st.st_mtime:
+            continue
+        tmp = to / f".{f.name}.{os.getpid()}"
+        if f.suffix == ".png" and f.stem in mats:
+            from PIL import Image
+            im = Image.open(f)
+            if max(im.size) > 256:
+                k = 256 / max(im.size)
+                im = im.convert("RGBA" if "A" in im.getbands() or "transparency" in im.info else "RGB")
+                im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.BOX).save(tmp, "PNG", compress_level=1)
+        if not tmp.exists():
+            try:
+                os.link(f, tmp)
+            except OSError:
+                shutil.copy2(f, tmp)
+        os.replace(tmp, g)
+    for n in have - want:
+        (to / n).unlink(missing_ok=True)
+    return to
 
 
 def missing(names=None):

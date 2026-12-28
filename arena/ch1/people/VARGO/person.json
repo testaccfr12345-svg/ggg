@@ -2,12 +2,7 @@
  "who": "VARGO",
  "about": "about 55, very calm, collects on Fridays",
  "skin": [150, 102, 72],
- "face": {"seed": 5, "eye": "slit", "tilt": 0.12, "lid": 0.028, "eh": 0.076, "ex": 0.122, "brow": 0.054, "bcol": [24, 20, 19], "bin": 0.02, "bmid": 0.062, "bout": 0.068, "bx0": 0.024, "bx1": 0.244, "frown": 2, "bag": 1, "stache": "horseshoe", "scol": [44, 40, 38], "cheek": 1.2, "mouth": 0.285, "mt": 0.026, "bend": 0.034, "iris": [104, 92, 72], "drop": -0.03},
- "faces": {
-  "1": {"seed": 5, "tilt": 0.05, "eh": 0.1, "cheek": 0.9, "mouth": 0.29, "bend": 0.04, "mt": 0.024, "drop": -0.03},
-  "2": {"seed": 5, "tilt": 0.06, "lid": 0.026, "eh": 0.082, "bag": 1, "crow": 2, "brow": 0.036, "bcol": [186, 180, 170], "bin": 0.046, "bmid": 0.076, "bout": 0.054, "stache": "chevron", "scol": [190, 184, 174], "cheek": 1.0, "mouth": 0.27, "drop": -0.03},
-  "3": {"seed": 5, "eye": "slit", "tilt": 0.12, "lid": 0.028, "eh": 0.076, "ex": 0.122, "brow": 0.054, "bcol": [24, 20, 19], "bin": 0.02, "bmid": 0.062, "bout": 0.068, "bx0": 0.024, "bx1": 0.244, "frown": 2, "bag": 1, "stache": "horseshoe", "scol": [44, 40, 38], "cheek": 1.2, "mouth": 0.285, "mt": 0.026, "bend": 0.034, "iris": [104, 92, 72], "drop": -0.03}
- },
+ "face": {"seed": 5, "tilt": 0.06, "lid": 0.026, "eh": 0.082, "bag": 1, "crow": 2, "brow": 0.036, "bcol": [186, 180, 170], "bin": 0.046, "bmid": 0.076, "bout": 0.054, "stache": "chevron", "scol": [190, 184, 174], "cheek": 1.0, "mouth": 0.27, "drop": -0.03},
  "hair": {"style": "short", "color": [86, 82, 78], "grey": 0.5},
  "hat": {"type": "cowboy", "color": [222, 204, 164], "band": [78, 54, 38]},
  "wear": [
@@ -19,6 +14,7 @@
  "shoes": {"type": "chelsea", "color": [42, 37, 35], "sole": [22, 20, 19], "worn": 0.3, "dirt": 0.3},
  "extras": [
   {"type": "chain", "metal": "gold", "on": "outer", "low": 0.36, "wide": 0.34, "hangs": "medal"},
-  {"type": "bracelet", "side": "left", "metal": "gold"}
+  {"type": "bracelet", "side": "left", "metal": "gold"},
+  {"type": "ring", "square": true, "side": "left", "x": -0.2}
  ]
 }

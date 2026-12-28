@@ -159,7 +159,7 @@ function Fx.ray(from, way) -- what stands in the way in the world: no people, no
 	rays.FilterDescendantsInstances = list
 	for _ = 1, 3 do
 		local hit = workspace:Raycast(from, way, rays)
-		if not hit or hit.Instance.Transparency < 0.95 or hit.Instance:IsA("Terrain") then
+		if not hit or hit.Instance.Transparency < 0.95 or hit.Instance:IsA("Terrain") or hit.Instance:GetAttribute("Surface") then -- Surface = the invisible wall behind a house front
 			return hit
 		end
 		table.insert(list, hit.Instance)

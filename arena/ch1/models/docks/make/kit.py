@@ -493,13 +493,15 @@ def write(name, meshes, note='', collide=(), hinges=(), lights=(), tags=(), kind
             if k in q.data.attributes: q.data.attributes.remove(q.data.attributes[k])
         q.data.materials.clear(); keep.append((o, pn, q))
     for o, n, q in keep: o.name = '_' + o.name
+    aside = []
     for o, n, q in keep:
         t = bpy.data.objects.get(n)
-        if t and t is not q: t.name = n + '_other'
+        if t and t is not q: t.name = n + '_other'; aside.append((t, n))
         q.name = n; q.data.name = n; assert q.name == n, (name, n, q.name)
     activate(*[q for *_, q in keep]); bpy.ops.object.origin_set(type='ORIGIN_GEOMETRY', center='BOUNDS'); os.makedirs(OUT, exist_ok=True)
     bpy.ops.export_scene.fbx(filepath=f'{OUT}/{name}.fbx', use_selection=True, apply_unit_scale=True, global_scale=1.0, object_types={'MESH'}, mesh_smooth_type='FACE', use_tspace=False, add_leaf_bones=False, bake_anim=False, path_mode='STRIP')
     for o, n, q in keep: bpy.data.objects.remove(q); o.name = o.name[1:]
+    for t, n in aside: t.name = n
     for h in hinges: # ready CFrame of the open part (position, 9 numbers of the rotation), relative to the model like offset
         if h.get('spin') or h['mesh'] not in info: continue
         o_ = Vector(info[h['mesh']]['offset']); ax = Vector(h['axis'])
@@ -507,7 +509,8 @@ def write(name, meshes, note='', collide=(), hinges=(), lights=(), tags=(), kind
         else: R = Matrix.Rotation(math.radians(h['open']), 3, ax); a_ = Vector(h['at']); c = a_ + R @ (o_ - a_)
         h['openCFrame'] = [round(float(v), 4) for v in (*c, *R[0], *R[1], *R[2])]
     e = {'name': name, 'file': name + '.fbx', 'family': family, 'size': [round(float(q), 3) for q in hi - lo], 'foot': round(float(lo[1]), 3), 'triangles': tot, 'pivot': pivot, 'meshes': info, 'colliders': list(collide), 'hinges': [dict(h) for h in hinges], 'lights': list(lights), 'tags': list(tags)}
-    if kind: e['kind'] = kind
+    e['textures'] = sorted({m_['set'] for m_ in info.values() if m_.get('set')})
+    if kind: e['kind'] = kind; attrs = {'Kind': kind, **(attrs or {})}
     if attrs: e['attributes'] = attrs
     if skins: e['skins'] = skins
     if poses: e['poses'] = poses

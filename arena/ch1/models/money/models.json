@@ -42,6 +42,11 @@
    "C": "tex/MN_Cash_C.png",
    "N": "tex/MN_Cash_N.png",
    "R": "tex/MN_Cash_R.png"
+  },
+  "MN_Doors": {
+   "C": "tex/MN_Doors_C.png",
+   "N": "tex/MN_Doors_N.png",
+   "R": "tex/MN_Doors_R.png"
   }
  },
  "models": [
@@ -1343,6 +1348,182 @@
    "note": "number on the display is made of small glowing strokes"
   },
   {
+   "name": "MoneyDoor",
+   "file": "MoneyDoor.fbx",
+   "group": "money",
+   "size": [
+    5.26,
+    8.0,
+    0.9536
+   ],
+   "low": [
+    -0.38,
+    -0.12,
+    -0.46
+   ],
+   "high": [
+    4.88,
+    7.88,
+    0.4936
+   ],
+   "foot": -0.12,
+   "triangles": 1757,
+   "pivot": "hinge, on the floor; opening x 0 to 4.5, y 0 to 7.5, middle of the wall at z 0",
+   "meshes": {
+    "Frame": {
+     "set": "MN_Doors",
+     "triangles": 398,
+     "size": [
+      5.26,
+      8.0,
+      0.92
+     ],
+     "offset": [
+      2.25,
+      3.88,
+      0.0
+     ]
+    },
+    "Door": {
+     "set": "MN_Doors",
+     "triangles": 1227,
+     "size": [
+      4.6,
+      7.44,
+      0.8436
+     ],
+     "offset": [
+      2.2,
+      3.77,
+      0.0718
+     ]
+    },
+    "Lever": {
+     "set": "MN_Doors",
+     "triangles": 132,
+     "size": [
+      0.8109,
+      0.24,
+      0.2013
+     ],
+     "offset": [
+      3.8345,
+      3.3,
+      0.2456
+     ]
+    }
+   },
+   "textures": [
+    "MN_Doors"
+   ],
+   "colliders": [
+    {
+     "at": [
+      -0.12,
+      3.9,
+      0.0
+     ],
+     "size": [
+      0.3,
+      7.8,
+      0.9
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      4.62,
+      3.9,
+      0.0
+     ],
+     "size": [
+      0.3,
+      7.8,
+      0.9
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      2.25,
+      7.7,
+      0.0
+     ],
+     "size": [
+      5.1,
+      0.45,
+      0.9
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Door",
+     "at": [
+      0.0,
+      0.0,
+      0.16
+     ],
+     "with": [
+      "Lever"
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      -105
+     ],
+     "collider": {
+      "at": [
+       2.25,
+       3.75,
+       0.02
+      ],
+      "size": [
+       4.46,
+       7.44,
+       0.3
+      ]
+     },
+     "note": "opens to the front (+z)"
+    },
+    {
+     "mesh": "Lever",
+     "at": [
+      4.12,
+      3.3,
+      0.2
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      32
+     ],
+     "note": "pressed down"
+    }
+   ],
+   "lights": [],
+   "tags": [
+    "Prop"
+   ],
+   "kind": "door",
+   "attributes": {
+    "Kind": "door"
+   },
+   "castShadow": true,
+   "note": "wall 0.8 thick. Keypad: on the wall at x 5.35, y 3.7, front +z"
+  },
+  {
    "name": "MonitorWall",
    "file": "MonitorWall.fbx",
    "group": "money",
@@ -2463,6 +2644,236 @@
    "attributes": {},
    "castShadow": false,
    "note": "tyre marks along z"
+  },
+  {
+   "name": "StairDoor",
+   "file": "StairDoor.fbx",
+   "group": "money",
+   "size": [
+    5.26,
+    8.0,
+    1.1178
+   ],
+   "low": [
+    -0.38,
+    -0.12,
+    -0.6578
+   ],
+   "high": [
+    4.88,
+    7.88,
+    0.46
+   ],
+   "foot": -0.12,
+   "triangles": 1218,
+   "pivot": "hinge, on the floor; opening x 0 to 4.5, y 0 to 7.5, middle of the wall at z 0",
+   "meshes": {
+    "Frame": {
+     "set": "MN_Doors",
+     "triangles": 398,
+     "size": [
+      5.26,
+      8.0,
+      0.92
+     ],
+     "offset": [
+      2.25,
+      3.88,
+      0.0
+     ]
+    },
+    "Door": {
+     "set": "MN_Doors",
+     "triangles": 544,
+     "size": [
+      4.5505,
+      7.6016,
+      0.8517
+     ],
+     "offset": [
+      2.2048,
+      3.8508,
+      -0.232
+     ]
+    },
+    "Lever": {
+     "set": "MN_Doors",
+     "triangles": 132,
+     "size": [
+      0.7304,
+      0.2,
+      0.1647
+     ],
+     "offset": [
+      3.8548,
+      3.3,
+      0.2124
+     ]
+    },
+    "PushBar": {
+     "set": "MN_Doors",
+     "triangles": 132,
+     "size": [
+      3.46,
+      0.34,
+      0.27
+     ],
+     "offset": [
+      2.35,
+      3.35,
+      -0.225
+     ]
+    },
+    "Glass": {
+     "color": [
+      168,
+      190,
+      180
+     ],
+     "transparency": 0.6,
+     "material": "Glass",
+     "triangles": 12,
+     "size": [
+      0.7,
+      2.48,
+      0.04
+     ],
+     "offset": [
+      3.35,
+      5.05,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "MN_Doors"
+   ],
+   "colliders": [
+    {
+     "at": [
+      -0.12,
+      3.9,
+      0.0
+     ],
+     "size": [
+      0.3,
+      7.8,
+      0.9
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      4.62,
+      3.9,
+      0.0
+     ],
+     "size": [
+      0.3,
+      7.8,
+      0.9
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      2.25,
+      7.7,
+      0.0
+     ],
+     "size": [
+      5.1,
+      0.45,
+      0.9
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Door",
+     "at": [
+      0.0,
+      0.0,
+      0.12
+     ],
+     "with": [
+      "Lever",
+      "PushBar",
+      "Glass"
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      -100
+     ],
+     "collider": {
+      "at": [
+       2.25,
+       3.75,
+       0
+      ],
+      "size": [
+       4.46,
+       7.44,
+       0.25
+      ]
+     },
+     "note": "opens to the front (+z)"
+    },
+    {
+     "mesh": "Lever",
+     "at": [
+      4.12,
+      3.3,
+      0.18
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      35
+     ]
+    },
+    {
+     "mesh": "PushBar",
+     "at": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "kind": "slide",
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "open": [
+      0,
+      0.07
+     ],
+     "note": "pushed in from the inner side"
+    }
+   ],
+   "lights": [],
+   "tags": [
+    "Prop"
+   ],
+   "kind": "door",
+   "attributes": {
+    "Kind": "door"
+   },
+   "castShadow": true,
+   "note": "garage side = +z (STAIRS, B2), red push bar and closer on the inner side. Wire glass: light falls through"
   },
   {
    "name": "Washer",

@@ -1,16 +1,19 @@
 -- THE HIT: the brain of every man with a gun (ServerScriptService.SoldierAI). Solo game: one player per server.
 -- It only decides. How he moves, shoots, falls is drawn by SoldierAnim out of the attributes written here. Eyes, ears, light and legs = Senses, alarm and cameras = Stealth, the director talks to him through EnemyHub.
 --
--- KINDS (data.men[WHO].kind, or attribute Enemy of a part on a test ground): Soldier (AK) · Gunman (pistol) · Uzi · Heavy (shotgun, comes to you) · Bodyguard (never twice from the same place, two phases) · Boss (Vargo: phases, talks between his shots, gives up at the end).
+-- KINDS (data.men[WHO].kind, or attribute Enemy of a part on a test ground): Soldier (AK) · Gunman (pistol) · Uzi · Heavy (shotgun, comes to you) · Bodyguard (never twice from the same place, lives in the dark) · Boss (Vargo: taps three times, shoots at where you were, three phases, gives up at the end).
 -- NUMBERS of one man, all optional, fields of data.men[WHO]: gun (AKM USP UZI R870 DEAGLE DEAGLE_GOLD), model (name in RS.People), health, sees, k (how fast he notices, 1 = soldier), hearWalk, hearRun,
 --	light = true (flashlight on) or "dark" (only where it is dark), belt = true (calm he has the gun in his belt, PeopleAnim draws him), area = "BOX" (he never leaves this area), post = studs (stays so near to his mark),
---	call = seconds until he has told the others, scared = true + exit = "Mark" (backs off, throws two wild shots, runs away), says = { spot = "M6", ... } (a line of the mission instead of the shout, once), places = { marks } (Boss, Bodyguard)
+--	call = seconds until he has told the others, scared = true + exit = "Mark" (backs off, throws two wild shots, runs away), says = { spot = "M6", ... } (a line of the mission instead of the shout, once), fix = false (never goes to a lamp that went out)
+--	Boss, Bodyguard: places = { marks } (where he can stand), dark = "ZONE" (he puts the lights of it out when it begins). Bodyguard: lamps = { ids of RS.Look } (he stays out of their light and puts them out, 3 s each; when all of them burn he has nowhere to stand).
+--	Boss: last = "Mark" (there his last phase begins: he walks at you in the open). Attributes for the picture: Life 0..1, Phase, Tap 1 2 3 + TapAt (his ring on wood), Tell (0.8 s before the Bodyguard strikes: his watch glows)
 --	data.kinds[kind] = other numbers for all men of a kind in this mission.
 -- LOOPS: data.loops[WHO] = { { mark = "A1", from = 2, to = 5, ["do"] = "look" | "search" | "stand", line = "id", act = "name", speed = 3 }, ... }. Without a loop he stands guard where he was born. On a test ground: attribute Patrol = name of a folder with parts 1, 2, 3 or "MarkA MarkB".
--- STATES (attribute State): calm · suspicious (stops, looks) · curious (goes and looks) · alert (he knows, the gun comes up) · combat · search · flee · beaten
+-- STATES (attribute State): calm · suspicious (stops, looks) · curious (goes and looks) · alert (he knows, the gun comes up) · combat · search · flee · beaten (gave up: PeopleAnim draws him, he still walks and sits when he is told)
 -- ORDERS (Hub.order(WHO or group, what, where, more), director: { "order", WHO, what, where, more }):
 --	loop · guard mark · walk mark speed · run mark · search mark · attack [mark] (he knows where you are) · hold mark radius (fights from there) · area BOX | false · light on|off|"dark" · calm · stop
---	look "you"|mark|WHO|false · aim "you"|mark|false (without a shot) · fire on|off · flee mark · leave mark (walks there and is gone) · phase n · places { marks } · draw on|off · arriveLoud mark · arriveQuiet mark
+--	look "you"|mark|WHO|false · aim "you"|mark|false (without a shot) · shoot mark n · fire on|off · flee mark · leave mark (walks there and is gone) · phase n · places { marks } · draw on|off · arriveLoud mark · arriveQuiet mark
+--	as in ActorAI: act name { len, hold, look, mood } · pose name · mood name · sit mark · stand
 --	Arrived: Hub.reached(model, mark).
 -- FAIR: at most 2 shoot at the same time (3 when five or more fight), the first two bullets of every man go past you, every fall at the same checkpoint makes them a little worse (never told), nobody shoots while somebody has him in his arms.
 local RS = game:GetService("ReplicatedStorage")
@@ -57,11 +60,11 @@ local KIND = {
 		pellets = 8, dmg = 5, limb = 4, head = 7, mag = 6, reload = 0.62, like = 12, keep = 7, miss = 1, call = 1.2, tough = 75, flinch = 0.25, forget = 10, blade = 20,
 	},
 	Bodyguard = {
-		gun = "UZI", body = "BODYGUARD", style = "runner", health = 280, phases = { 0.5 }, react = { 0.22, 0.36 }, burst = { 5, 9 }, gap = 0.075, pause = { 0.45, 0.8 }, hit = { 0.55, 0.30 }, reach = { 12, 60 },
+		gun = "UZI", body = "BODYGUARD", style = "runner", health = 220, phases = { 0.5 }, react = { 0.22, 0.36 }, burst = { 5, 9 }, gap = 0.075, pause = { 0.45, 0.8 }, hit = { 0.55, 0.30 }, reach = { 12, 60 },
 		mag = 32, reload = 1.7, dmg = 5, limb = 3.5, head = 10, like = 20, run = 14, call = 0.6, blade = 10, tough = 45, forget = 14,
 	},
 	Boss = {
-		gun = "DEAGLE_GOLD", body = "VARGO", style = "boss", health = 900, phases = { 0.66, 0.33 }, beaten = true, react = { 0.5, 0.7 }, burst = { 1, 3 }, gap = 0.45, pause = { 1.0, 1.6 }, hit = { 0.62, 0.45 },
+		gun = "DEAGLE_GOLD", body = "VARGO", style = "boss", health = 450, phases = { 2 / 3, 1 / 3 }, beaten = true, react = { 0.5, 0.7 }, burst = { 1, 1 }, gap = 0.45, pause = { 0.8, 1.2 }, hit = { 0.70, 0.45 },
 		mag = 7, reload = 2.5, dmg = 24, limb = 16, head = 34, miss = 1, like = 20, run = 9, stroll = 2.6, blade = 6, tough = 90, forget = 1e6, call = 1e6,
 	},
 }
@@ -90,7 +93,7 @@ local function numbers(kind, sp)
 		C.hit, C.reach = { s.hit_near or C.hit[1], s.hit_far or C.hit[2] }, { s.near or 15, s.far or 75 }
 	end
 	put(D.kinds and D.kinds[kind])
-	for _, n in ipairs({ "gun", "health", "k", "hearWalk", "hearRun", "call", "ear", "model", "area", "post", "exit", "like", "reload", "dmg", "stroll" }) do
+	for _, n in ipairs({ "gun", "health", "k", "hearWalk", "hearRun", "call", "ear", "model", "area", "post", "exit", "like", "reload", "dmg", "stroll", "last", "dark", "fix" }) do
 		local v = sp:GetAttribute(n)
 		if v ~= nil then
 			C[n] = v
@@ -393,7 +396,7 @@ local function fire(E, t, pin) -- pin: he does not see you but knows the corner,
 		local k = math.clamp((dist - C.reach[1]) / (C.reach[2] - C.reach[1]), 0, 1)
 		local p = C.hit[1] + (C.hit[2] - C.hit[1]) * k - MERCY.hit * falls()
 		p *= 1 - 0.42 * math.clamp(math.abs(y.vel:Dot(right)) / 18, 0, 1) -- who runs across is hard to hit
-		p *= y.takes and 0.5 or 1 -- he has a friend of theirs in his arms
+		p *= (y.takes and 0.5 or 1) * (E.sure or 1) -- he has a friend of theirs in his arms
 		if E.shots <= C.miss or E.wild then
 			p = 0
 		end
@@ -467,7 +470,7 @@ local function shoot(E, t) -- every frame for everybody who fights
 		stepReload(E, t)
 		return
 	end
-	local free = not E.running and not E.hiding and E.up and not E.quiet and t >= E.fireAfter and facing(E)
+	local free = not E.running and not E.hiding and E.up and not E.quiet and t >= E.fireAfter and t > (E.dazzled or 0) and facing(E)
 	if E.burst > 0 then
 		if not free or E.ammo <= 0 or E.pin and E.visible or not E.pin and not E.visible and t - E.lastSeen > 0.25 then
 			endBurst(E, t)
@@ -629,22 +632,22 @@ function setState(E, s)
 		end
 	end
 end
-local function ghost(E, pos, why) -- a noise, a lamp, a shape: one of them goes and looks, the others only turn their heads
+local function ghost(E, pos, why, lamp) -- a noise, a lamp, a shape: one of them goes and looks, the others only turn their heads
 	if E.busy then
 		return
 	end
 	setState(E, "curious")
 	Senses.stop(E)
-	E.check = { at = pos, goAt = now() + rnd(0.9, 1.5), why = why }
+	E.check = { at = pos, goAt = now() + rnd(0.9, 1.5), why = why, lamp = lamp }
 	Senses.aim(E, pos + V3(0, 1, 0))
 	if why ~= "steps" then
 		bark(E, why == "light" and "light" or "noise")
 	end
 end
-local function lure(pos, reach, why)
+local function lure(pos, reach, why, lamp)
 	local best, bestD
 	for _, E in pairs(men) do
-		if E.alive and not E.held and not HUNTS[E.state] and E.state ~= "flee" and E.state ~= "beaten" then
+		if E.alive and not E.held and not HUNTS[E.state] and E.state ~= "flee" and E.state ~= "beaten" and not (E.check and E.check.lamp) and not (lamp and E.C.fix == false) then
 			local d = (pos - E.hrp.Position).Magnitude
 			local hears = why == "light" and d < reach and (d < 16 or Senses.clear(Senses.eye(E), pos)) or why ~= "light" and Senses.hears(E, pos, reach)
 			if hears then
@@ -657,7 +660,7 @@ local function lure(pos, reach, why)
 						E.aware = math.max(E.aware, 0.35)
 						setState(E, "suspicious")
 					end
-					if allowed(E, pos) and not E.busy and not E.post and (not best or d < bestD) then
+					if (lamp or allowed(E, pos)) and not E.busy and not E.post and (not best or d < bestD) then
 						best, bestD = E, d
 					end
 				end
@@ -665,13 +668,13 @@ local function lure(pos, reach, why)
 		end
 	end
 	if best then
-		ghost(best, pos, why)
+		ghost(best, pos, why, lamp)
 	end
 end
 Hub.Noise:Connect(function(pos, reach)
 	lure(pos, reach, "noise")
 end)
-Stealth.Lure:Connect(function(pos, reach, why)
+Stealth.Lure:Connect(function(pos, reach, why, lamp)
 	if why == "power" then -- everything went dark at once
 		local said = false
 		for _, E in pairs(men) do
@@ -685,7 +688,7 @@ Stealth.Lure:Connect(function(pos, reach, why)
 		end
 		return
 	end
-	lure(pos, reach, why)
+	lure(pos, reach, why, lamp)
 end)
 Stealth.Call:Connect(function(group, pos)
 	for _, E in pairs(men) do
@@ -802,7 +805,7 @@ local function curious(E, t)
 		Senses.free(E)
 		return
 	end
-	if E.aimAt then
+	if E.aimAt and not c.fixing then
 		Senses.follow(E, E.aimAt, math.rad(40))
 	end
 	if t < c.goAt then
@@ -810,6 +813,22 @@ local function curious(E, t)
 	elseif not c.went then
 		c.went = true
 		local here = E.hrp.Position
+		if c.lamp then -- he knows where the switch is
+			local l = c.lamp
+			local cf = Senses.mark("Fix_" .. l.id) or l.zone and Senses.mark("Fix_" .. l.zone)
+			local under = cf or Senses.under(l.at) or c.at
+			Senses.go(E, under, E.C.walk, function()
+				if E.check ~= c then
+					return
+				end
+				local look = cf and cf.LookVector or flat(E.hrp.Position - here)
+				look = look.Magnitude > 0.1 and look.Unit or E.hrp.CFrame.LookVector
+				c.until_, c.fixing = now() + 4, true -- his back to the room, his eyes on the lamp
+				Senses.aim(E, cf and E.hrp.Position + look * 2 + V3(0, 1.6, 0) or l.at + look * 3)
+				Senses.face(E, E.hrp.Position + look * 10)
+			end, cf ~= nil)
+			return
+		end
 		local d = flat(c.at - here)
 		if d.Magnitude > 7 then
 			local goal = Senses.ground(c.at - d.Unit * 4.5, 8) or c.at -- a few steps before it he stops
@@ -826,7 +845,15 @@ local function curious(E, t)
 		return
 	end
 	c.until_ = c.until_ or t + 3
-	if t > c.until_ then
+	if c.fixing then
+		if t < c.until_ then
+			return
+		elseif not Stealth.fix(c.lamp) then
+			E.eager = math.min(E.eager * 1.12, 1.5) -- somebody broke it
+		end
+		setState(E, "calm")
+		return
+	elseif t > c.until_ then
 		E.eager = math.min(E.eager * 1.12, 1.5)
 		bark(E, "calm", true)
 		setState(E, "calm")
@@ -1166,9 +1193,157 @@ local function place(E, threat, hidden)
 	end
 	return findCover(E, threat, true, 1)
 end
+-- The bodyguard in a room with lamps (data.men[WHO].lamps): he never stands in their light. He waits, his watch glows for 0.8 s, one burst, and he is somewhere else. A lamp that burns he puts out: 3 s at the edge of its light.
+-- When all of them burn there is no dark left, then he has to fight like everybody
+local function lampsOf(E)
+	if E.lampList == nil and E.lampIds then
+		E.lampList = {}
+		for _, l in ipairs(Senses.lamps()) do
+			if table.find(E.lampIds, l.id) then
+				table.insert(E.lampList, l)
+			end
+		end
+	end
+	return E.lampList
+end
+local function darkWay(E, s) -- the straight way there does not go through a light
+	local here = E.hrp.Position
+	for i = 1, 3 do
+		if Senses.lit(here:Lerp(s, i / 4)) > 0.4 then
+			return false
+		end
+	end
+	return true
+end
+local function darkPlace(E, you, look, near_, far, open) -- open: he can shoot at you from there, else you do not see him
+	local here = E.hrp.Position
+	local best, bestScore
+	for i = 1, 16 do
+		local a = i * math.pi / 8 + rnd(-0.2, 0.2)
+		local d = V3(math.cos(a), 0, math.sin(a))
+		local s = Senses.ground(you + d * rnd(near_, far), 4)
+		if s and allowed(E, s) and Senses.lit(s) < 0.3 and Senses.room(s) then
+			local sees = Senses.clear(s + V3(0, 1.4, 0), you)
+			local score = (s - here).Magnitude * 0.15 + 5 * math.max(0, d:Dot(look)) + rnd(0, 5) + (sees == open and 0 or 9) + (darkWay(E, s) and 0 or 5) + ((s - here).Magnitude < 6 and 6 or 0)
+			if not bestScore or score < bestScore then
+				best, bestScore = s, score
+			end
+		end
+	end
+	return best
+end
+local function inDark(E, threat, t) -- true = he lives in the dark now, this is all he does
+	local lamps = lampsOf(E)
+	if not lamps or #lamps == 0 then
+		return false
+	end
+	local map, on, good = Senses.map(), {}, 0
+	for _, l in ipairs(lamps) do
+		if Senses.burns(l, map) then
+			table.insert(on, l)
+		end
+		good += map:GetAttribute("F_broke_" .. l.id) and 0 or 1
+	end
+	if #on > 0 and #on >= good then
+		if not E.bare then
+			E.bare, E.dusk, E.quiet = true, nil, nil
+			set(E, "Tell", nil)
+			hide(E, false)
+			crouch(E, false)
+			Stealth.tell("boss:" .. (E.who or E.kind) .. ":light")
+		end
+		return false
+	end
+	E.bare = nil
+	local y, here, run = Senses.you(), E.hrp.Position, E.C.run
+	local you = y and y.at or threat
+	local look = y and flat(y.root.CFrame.LookVector) or V3(0, 0, -1)
+	local dist = (you - here).Magnitude
+	local d = E.dusk
+	if not d then
+		d = { step = "wait", at = t + rnd(1.2, 2.4) * (E.phase and E.phase > 1 and 0.6 or 1) }
+		E.dusk, E.quiet = d, true
+		hide(E, true)
+	end
+	if d.step == "lamp" then
+		if not Senses.burns(d.lamp, map) or E.visible and dist < 8 or t - E.hurtAt < 0.3 then
+			E.dusk = nil
+			crouch(E, false)
+			Senses.stop(E)
+		elseif not E.moving then
+			if not d.till then
+				d.till = t + 3
+				Senses.aim(E, d.lamp.at)
+				Senses.face(E, d.lamp.at)
+				crouch(E, true)
+			elseif t > d.till then
+				if d.lamp.flag then
+					Stealth.flag(d.lamp.flag, false)
+				elseif d.lamp.zone then
+					Stealth.flag("dark_" .. d.lamp.zone, true)
+				end
+				E.dusk = nil
+				crouch(E, false)
+			end
+		end
+	elseif E.moving then
+		return true
+	elseif d.step == "wait" then
+		local caught = Senses.lit(here) > 0.45 or E.visible and dist < 9 or t - E.hurtAt < 0.4
+		if not d.placed or caught and t > (E.lookAgain or 0) then -- a light falls on him, or you are too close
+			E.lookAgain, d.placed = t + 0.5, true
+			local s = darkPlace(E, you, look, 13, 26, false)
+			if s then
+				Senses.go(E, s, run)
+			end
+		elseif t > d.at then
+			local best, far
+			if (E.lampAt or 0) < t then
+				for _, l in ipairs(on) do
+					local n = flat(l.at - you).Magnitude
+					if n > 12 and (not far or n > far) then
+						best, far = l, n
+					end
+				end
+			end
+			if best then -- on the side of the lamp that is away from you, just outside of its light
+				local s = Senses.ground(V3(best.at.X, here.Y, best.at.Z) + flat(best.at - you).Unit * ((best.lit or 8) + 1.2), 5)
+				E.lampAt = t + 7
+				if s and Senses.room(s) then
+					d.step, d.lamp = "lamp", best
+					Senses.go(E, inside(E, s), run)
+					return true
+				end
+			end
+			local s = darkPlace(E, you, look, 11, 22, true)
+			d.step, d.at = "strike", nil
+			if s then
+				Senses.go(E, s, run)
+			end
+		end
+	elseif not d.at then -- strike
+		d.at = t + 0.8
+		set(E, "Tell", true) -- whoever watches for it knows now
+		E.shots = E.C.miss
+		hide(E, false)
+		E.fireAfter = math.max(E.fireAfter, t + 0.8)
+	elseif t > d.at then
+		set(E, "Tell", nil)
+		E.quiet = nil
+		if not d.till then
+			d.till, d.had, E.nextBurst = t + 1.5, E.ammo, t
+		elseif E.ammo < d.had and E.burst == 0 or t > d.till then
+			E.dusk = nil -- somewhere else
+		end
+	end
+	return true
+end
 -- the bodyguard: one short burst from here, the next one from somewhere else. Wounded he is gone for a while, and comes from close by
 function STYLE.runner(E, threat, tHead, t)
 	local C, here = E.C, E.hrp.Position
+	if inDark(E, threat, t) then
+		return
+	end
 	if E.gone then -- second half: he waits where you do not see him, then he comes
 		if E.moving then
 			if E.visible and not E.running and (threat - here).Magnitude < 9 then
@@ -1228,10 +1403,71 @@ function STYLE.runner(E, threat, tHead, t)
 		crouch(E, false)
 	end
 end
--- the boss: an old man in his own room. He does not run after you. He taps three times with his ring, then he shoots at the place where you were at the third tap. After his seventh shot he loads, slowly: that is your time
+-- The boss: an old man in his own room. He does not run after you. Hidden in the dark he taps three times with his ring: that is where he sits. 2.5 s after the third tap he stands up and shoots twice at the place where you were then.
+-- After his seventh bullet he loads, slowly: that is your time. The second third of him goes faster. For the last one he comes out to `last` and walks at you until he has nothing left
+local function atPlace(E, t, at) -- a bullet to where you were. It only finds you if you are still there
+	local y = Senses.you()
+	Senses.aim(E, at + V3(0, 0.4, 0))
+	E.lastKnown = at
+	local there = y and flat(y.at - at).Magnitude < 2.8 and Senses.clear(Senses.eye(E), y.chest)
+	E.sure = 1.35
+	fire(E, t, not there)
+	E.sure = nil
+end
 function STYLE.boss(E, threat, tHead, t)
 	local C, here = E.C, E.hrp.Position
+	local y = Senses.you()
+	if not E.began then
+		E.began = true
+		if C.dark then
+			Stealth.flag("dark_" .. C.dark, true)
+		end
+	end
+	if E.phase >= 3 then -- in the open: he walks at you, one bullet after the other
+		if not E.out then
+			E.beat, E.out, E.quiet = nil, {}, nil
+			crouch(E, false)
+			hide(E, false)
+			local cf = C.last and Senses.mark(C.last)
+			if cf and flat(cf.Position - here).Magnitude > 6 then
+				Senses.go(E, cf, C.run, function()
+					E.out.there = true
+				end)
+				return
+			end
+			E.out.there = true
+		end
+		if not E.out.there then
+			return
+		elseif E.moving then
+			if E.reloading or y and (y.at - here).Magnitude < 9 then
+				Senses.stop(E)
+			end
+		elseif not E.reloading and t > E.nextMove and (threat - here).Magnitude > 11 then
+			local s = Senses.ground(here + flat(threat - here).Unit * rnd(3, 5), 4)
+			E.nextMove = t + rnd(0.5, 1.0)
+			if s and allowed(E, s) then
+				Senses.go(E, s, C.stroll)
+			end
+		end
+		return
+	end
+	E.quiet = true -- he does not shoot like the others
 	if E.moving then
+		return
+	end
+	local fast = E.phase > 1
+	if y and E.visible and (y.at - here).Magnitude < 9 and not E.reloading and t > (E.closeAt or 0) then -- you stand in front of him: no more games
+		E.closeAt = t + 1.1
+		crouch(E, false)
+		if E.hiding then
+			hide(E, false)
+			E.closeAt = t + 0.5
+		elseif E.ammo > 0 then
+			atPlace(E, t, y.at)
+		else
+			reload(E, t)
+		end
 		return
 	end
 	if E.reloading then
@@ -1242,40 +1478,46 @@ function STYLE.boss(E, threat, tHead, t)
 		return
 	end
 	local b = E.beat
-	if not b then
-		b = { step = 0, at = t + rnd(0.6, 1.4) }
+	if not b then -- he has just sat down here
+		b = { step = 0, at = t + (fast and rnd(0.7, 1.3) or rnd(1.2, 2.2)) }
 		E.beat = b
 		hide(E, true)
-		crouch(E, E.phase < 3)
+		crouch(E, true)
+		if E.ammo < 2 then
+			reload(E, t)
+		end
 	end
 	if t < b.at then
 		return
 	end
 	if b.step < 3 then -- tap, tap, tap
 		b.step += 1
-		b.at = t + (E.phase >= 3 and 0.42 or 0.62)
+		b.at = t + 0.62
 		E.model:SetAttribute("Tap", b.step)
 		E.model:SetAttribute("TapAt", t)
 		if b.step == 3 then
-			local y = Senses.you()
-			if y then
-				E.lastKnown = y.at
-			end
-			b.at = t + 0.35
-			crouch(E, false)
-			hide(E, false)
+			b.where = y and y.at or E.lastKnown or threat
+			b.at = t + (fast and 1.6 or 2.15)
 		end
-	elseif b.step == 3 then
-		b.step, b.at = 4, t + 1.5 + (E.phase >= 3 and 0.6 or 0)
+	elseif b.step == 3 then -- up
+		b.step, b.at = 4, t + 0.35
+		crouch(E, false)
+		hide(E, false)
+		Senses.aim(E, b.where)
+		Senses.face(E, b.where)
+	elseif b.step < 6 then
+		b.step += 1
+		b.at = t + (b.step == 6 and 0.55 or 0.45)
+		if E.ammo > 0 then
+			atPlace(E, t, b.where)
+		end
 	else -- somewhere else
 		E.beat = nil
 		hide(E, true)
-		if E.places and #E.places > 1 or E.phase > 1 then
-			local c = place(E, tHead, false)
-			if c then
-				E.cover = c
-				Senses.go(E, c.at, E.phase >= 3 and C.run or C.walk)
-			end
+		local c = place(E, tHead, not fast)
+		if c then
+			E.cover = c
+			Senses.go(E, c.at, fast and C.run or C.walk)
 		end
 	end
 end
@@ -1286,7 +1528,11 @@ local function combat(E, t)
 	local threat = E.lastKnown or E.hrp.Position
 	local y = E.visible and Senses.you()
 	local tHead = y and y.chest + V3(0, 0.6, 0) or threat + V3(0, 1.2, 0)
-	Senses.aim(E, tHead)
+	if E.beat and E.beat.where then -- the boss shoots at where you were
+		threat = E.beat.where
+	elseif not (E.dusk and E.dusk.till and E.dusk.lamp) then
+		Senses.aim(E, tHead)
+	end
 	-- running, or walking to where he lost you: he looks where he goes. Else he faces you
 	if E.moving and (E.running or E.hunting and not E.visible) then
 		Senses.free(E)
@@ -1820,7 +2066,7 @@ local function spawnAt(sp)
 	end
 	local D = Senses.data()
 	local man = who and D.men and D.men[who]
-	E.places = man and man.places
+	E.places, E.lampIds = man and man.places, man and man.lamps
 	E.belt = sp:GetAttribute("belt") == true
 	if E.belt then
 		E.drawn = false

@@ -80,7 +80,7 @@ CODE = {'Rust': ('KXNU 481207 6', '22G1'), 'Petrol': ('KXNU 350914 2', '22G1'), 
 def paint():
     for i, (n, (col, ink)) in enumerate(PAINTS.items()):
         T = Set('cont'); dark = tuple(int(q * .82) for q in col)
-        def skin(c, k=.30, dust=.45, foot=1.5):
+        def skin(c, k=.30, dust=.45, foot=1.1):
             P = c.P; h = step(P[:, 1], 7.0, 8.4) * .22 + step(-P[:, 1], -1.8, -.4) * .30; s = Coat(c, col, .44).clouds(.10, .4, 1).clouds(.05, 3, 2); s.over(step(c.fbm((.5, .16, .5), 4, 3), .52, .78) * .30, np.clip(np.asarray(col) * .72 + 60, 0, 255), .6)
             r = step(P[:, 0], -1.2, -1.1) * step(-P[:, 0], -6.6, -6.5) * step(P[:, 1], 3.0, 3.06) * step(-P[:, 1], -6.5, -6.44) * (np.abs(c.N[:, 2]) > .3); s.over(r * .8, dark, .34); s.H += .004 * r * (c.fbm((3, 22, 3), 2, 8) - .3)   # old mark, rolled over
             s.H += .10 * (c.fbm((.35, .5, .35), 2, 5) - .5); s.scratch(.5, tuple(int(q * .5 + 90) for q in col), 5.5, 3); s.chips(k + h, 2, 5.0, .85, 'rust', .85, .55, patch=1.6, runs=(.15, .35, .7, 1.2, 1.9)); s.grime(.55, (40, 34, 28), 3, .55); s.foot(foot, .75, SALT, 4); return s.dust(dust, seed=5).shade(.6)
@@ -106,7 +106,7 @@ def ribbed(s): x = s.c.P[:, 0]; w = np.abs((x / .86) % 1 - .5) * 2; h = step(w, 
 
 
 def ply_floor(c):
-    s = Coat(c, (92, 72, 54), .62).photo(pic(PH('plywood')), 4, .8); x, z = c.P[:, 0], c.P[:, 2]; s.over(step(fl.fbm(np.stack([x * .5, z * 18, x * 0], 1), 1, 3, .5, 3), .60, .70) * .55, (140, 120, 94), .7); s.scratch(.6, (150, 130, 104), 5, 3, .7, .8); g = np.minimum(np.abs((x + 9.7) % 3.9 - 1.95), 9); s.over(step(-np.abs(g - 1.95), -.05, -.02), (22, 18, 16), .9, -.02); s.over(step(-np.abs(np.abs(z) - 1.32), -.03, -.01), (22, 18, 16), .9, -.02); s.over(step(c.fbm(.7, 5, 6, .6), .52, .74) * .7, SALT, .93); return s.grime(.6).shade(.6)
+    s = Coat(c, (92, 72, 54), .62).photo(pic(PH('plywood')), 4, .8); x, z = c.P[:, 0], c.P[:, 2]; s.over(step(fl.fbm(np.stack([x * .5, z * 18, x * 0], 1), 1, 3, .5, 3), .60, .70) * .55, (140, 120, 94), .7); s.scratch(.6, (150, 130, 104), 5, 3, .7, .8); g = np.minimum(np.abs((x + 9.7) % 3.9 - 1.95), 9); s.over(step(-np.abs(g - 1.95), -.05, -.02), (22, 18, 16), .9, -.02); s.over(step(-np.abs(np.abs(z) - 1.32), -.03, -.01), (22, 18, 16), .9, -.02); s.over(step(c.fbm(.7, 5, 6, .6), .58, .80) * .45, SALT, .93); return s.grime(.6).shade(.6)
 
 
 def hazard():

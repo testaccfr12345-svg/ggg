@@ -7,7 +7,9 @@ function A.now() return os.clock() - A.t0 end
 function A.say(...) print("T  ", string.format("%.2f", A.now()), ...) end
 function A.fail(...) A.bad += 1 print("BAD", string.format("%.2f", A.now()), ...) end
 function A.check(ok, ...) if ok then print("OK ", string.format("%.2f", A.now()), ...) else A.fail(...) end return ok end
-local top = Instance.new("Folder") top.Name = "Arena" top.Parent = workspace
+local top = Instance.new("Model") top.Name = "Arena" top.Parent = workspace -- it is the map of this test
+local inMap = Instance.new("Folder") inMap.Name = "Marks" inMap.Parent = top
+workspace:SetAttribute("MapReady", "Arena")
 A.top = top
 function A.box(name, x0, x1, z0, z1, y0, y1, color) -- a solid box, run.py draws it
 	local p = Instance.new("Part")
@@ -29,6 +31,7 @@ function A.mark(name, x, y, z, lx, lz, more) -- like the director makes them
 	local at = Vector3.new(x, y + 0.5, z)
 	p.CFrame = lx and CFrame.lookAt(at, Vector3.new(lx, at.Y, lz)) or CFrame.new(at)
 	for k, v in more or {} do p:SetAttribute(k, v) end
+	p:Clone().Parent = inMap
 	p.Parent = places
 	print(string.format("MARK %s|%g|%g|%g", name, x, y, z))
 	return p
@@ -37,6 +40,7 @@ function A.spot(name) return places:FindFirstChild(name) end
 A.Hub = require(SSS:WaitForChild("EnemyHub"))
 function A.man(who, kind, x, y, z, lx, lz, more) -- a man of the mission is born, his way is written down
 	local p = A.mark(who, x, y, z, lx, lz, more)
+	inMap[who]:Destroy()
 	p.Parent = men
 	p:SetAttribute("Enemy", kind) p:SetAttribute("Who", who)
 	if p:GetAttribute("Group") == nil then p:SetAttribute("Group", who) end
@@ -97,7 +101,7 @@ function A.track(m, name, seconds) -- writes where he is ten times a second and 
 			inn += 1
 			if inn == 6 then A.fail(name, "stands inside", workspace:GetPartBoundsInBox(root.CFrame, Vector3.new(1.4, 1.4, 0.7), inside)[1].Name, "at", at) end
 		else inn = 0 end
-		if (at - last).Magnitude / dt > 34 and not A.jumps then A.fail(name, string.format("jumped %.2f studs in one frame", (at - last).Magnitude), "at", at, "from", last) end
+		if (at - last).Magnitude / dt > (root.CollisionGroup == "Ghost" and 70 or 34) and not A.jumps then A.fail(name, string.format("jumped %.2f studs in one frame", (at - last).Magnitude), "at", at, "from", last) end
 		last = at
 		n += 1
 		if n % 3 == 0 then

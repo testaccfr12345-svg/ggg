@@ -30,7 +30,7 @@ def _draw(B, NR, UV, TG, TS, COL, DEN, D, OFF, SZ, LEV, eye, ax, ay, az, W, H, s
                 dx = az[0] + ax[0] * px + ay[0] * py; dy = az[1] + ax[1] * px + ay[1] * py; dz = az[2] + ax[2] * px + ay[2] * py; l = 1 / math.sqrt(dx * dx + dy * dy + dz * dz); dx *= l; dy *= l; dz *= l
                 ox, oy, oz = eye[0], eye[1], eye[2]; go = 0.; thr = 1.; r_ = 0.; g_ = 0.; b_ = 0.
                 for step_ in range(24):
-                    j, t, u, v = hit(B, ox, oy, oz, dx, dy, dz, 1e4, False)
+                    j, t, u, v = hit(B, ox, oy, oz, dx, dy, dz, 1e4, False, False)
                     if j < 0:
                         if bg[3] > .5: r_ += thr * bg[0]; g_ += thr * bg[1]; b_ += thr * bg[2]
                         else: k = min(1., max(0., dy * 1.6 + .1)); r_ += thr * (hor[0] * (1 - k) + top[0] * k); g_ += thr * (hor[1] * (1 - k) + top[1] * k); b_ += thr * (hor[2] * (1 - k) + top[2] * k)
@@ -43,7 +43,7 @@ def _draw(B, NR, UV, TG, TS, COL, DEN, D, OFF, SZ, LEV, eye, ax, ay, az, W, H, s
                     if ts >= 0:
                         U = UV[i, 0, 0] * w + UV[i, 1, 0] * u + UV[i, 2, 0] * v; V = UV[i, 0, 1] * w + UV[i, 1, 1] * u + UV[i, 2, 1] * v; foot = go * l_px(H, ay) * DEN[i] / ss / max(.25, abs(nx * dx + ny * dy + nz * dz)) ** .5
                         k = 0
-                        while foot > 1.4 and k < LEV[ts] - 1: foot *= .5; k += 1
+                        while foot > 1.4 and k < abs(LEV[ts]) - 1: foot *= .5; k += 1
                         q = _tex(D, OFF[ts], SZ[ts, 0], SZ[ts, 1], U, V, k); al = q[3]
                         if al < .5: continue
                         al = 1.; ar *= q[0]; ag *= q[1]; ab *= q[2]; ro = q[7]; me = q[8]
@@ -67,7 +67,7 @@ def _draw(B, NR, UV, TG, TS, COL, DEN, D, OFF, SZ, LEV, eye, ax, ay, az, W, H, s
                     s2 = 1. if nz >= 0 else -1.; a_ = -1 / (s2 + nz); b__ = nx * ny * a_; t1x, t1y, t1z = 1 + s2 * nx * nx * a_, s2 * b__, -s2 * nx; t2x, t2y, t2z = b__, s2 + ny * ny * a_, -ny; er = 0.; eg = 0.; eb = 0.; rn = ((x * 73 + y * 179 + s * 37) % 101) / 101.; rm = ((x * 31 + y * 57 + s * 11) % 89) / 89.
                     for k in range(rays):
                         e = (k + rn) / rays; w_ = 2 * math.pi * ((k * .618034 + rm) % 1.); r = math.sqrt(e); a, b, c = r * math.cos(w_), r * math.sin(w_), math.sqrt(max(0., 1 - e)); qx, qy, qz = t1x * a + t2x * b + nx * c, t1y * a + t2y * b + ny * c, t1z * a + t2z * b + nz * c
-                        jj, tt, _, _ = hit(B, ox + nx * 4e-3, oy + ny * 4e-3, oz + nz * 4e-3, qx, qy, qz, dist, False); vis = 1. if jj < 0 else .22 * tt / dist
+                        jj, tt, _, _ = hit(B, ox + nx * 4e-3, oy + ny * 4e-3, oz + nz * 4e-3, qx, qy, qz, dist, False); vis = 1. if jj < 0 else (.62 if TS[idx[jj]] >= 0 and LEV[TS[idx[jj]]] < 0 else .22 * tt / dist)
                         kk = min(1., max(0., qy * 1.2 + .25)); er += vis * (gro[0] * (1 - kk) + (hor[0] * .4 + top[0] * .6) * kk); eg += vis * (gro[1] * (1 - kk) + (hor[1] * .4 + top[1] * .6) * kk); eb += vis * (gro[2] * (1 - kk) + (hor[2] * .4 + top[2] * .6) * kk)
                     er /= rays; eg /= rays; eb /= rays
                     ry_ = 2 * (nx * vx + ny * vy + nz * vz) * ny - vy; kk = min(1., max(0., ry_ * 1.5 + .3)); fr = (1 - nv) ** 5; g2 = (1 - ro) ** 1.5; m_ = (er + eg + eb) / max(1e-4, (top[0] + top[1] + top[2]) * .8)
@@ -115,7 +115,7 @@ def load(name, folder=None):
             im = Image.open(f).convert(m); im = im.resize((w, h), Image.BICUBIC) if im.size != (w, h) else im; x = np.asarray(im, F) / 255; return x if x.ndim == 3 else x[..., None]
         x = np.concatenate([lin(a[..., :3]), a[..., 3:4], g('N', 'RGB', (.5, .5, 1.)), g('R', 'L', (.6,)), g('M', 'L', (0.,))], 2).astype(F); L = [x]
         while min(L[-1].shape[:2]) > 4: q = L[-1]; q = q[:q.shape[0] // 2 * 2, :q.shape[1] // 2 * 2]; L.append((q[::2, ::2] + q[1::2, ::2] + q[::2, 1::2] + q[1::2, 1::2]) / 4)
-        _sets[k] = (np.concatenate([q.reshape(-1, 9) for q in L]), w, h, len(L))
+        _sets[k] = (np.concatenate([q.reshape(-1, 9) for q in L]), w, h, len(L) * (-1 if a[..., 3].min() < .5 else 1))
     return _sets[k]
 
 

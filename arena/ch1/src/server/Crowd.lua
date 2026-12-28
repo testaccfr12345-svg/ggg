@@ -112,18 +112,21 @@ end
 
 -- ===== it gets loud
 local function exit(S, me, from)
-	local best, score
+	local best, score, door
 	local here = me.hrp.Position
 	for _, n in S.exits do
 		local at = Acting.place(n).Position
 		local d = ((at - here) * FLAT).Magnitude
-		local s = d - ((at - from) * FLAT).Magnitude * 0.7 + rnd(0, 8)
+		local s = d - ((at - from) * FLAT).Magnitude * 0.7 + rnd(0, 8) + (S.load[n] or 0) * 5 -- not everybody through the same door
 		if ((at - here) * FLAT).Unit:Dot(((from - here) * FLAT + Vector3.new(0.01, 0, 0)).Unit) > 0.6 then
 			s += 45 -- nobody runs to where it comes from
 		end
 		if not score or s < score then
-			best, score = at, s
+			best, score, door = at, s, n
 		end
+	end
+	if door then
+		S.load[door] = (S.load[door] or 0) + 1
 	end
 	return best
 end
@@ -342,7 +345,7 @@ function Crowd.make(part)
 	top.Name = who
 	top:SetAttribute("State", "calm")
 	local prefix = man.marks or part:GetAttribute("marks") or who
-	local S = { top = top, who = who, prefix = prefix, people = {}, data = (data.crowd or {})[who] or {}, exits = {}, taken = {}, seed = math.random(0, 7), hears = man.hears or part:GetAttribute("hears") or 70, thinkIn = 0 }
+	local S = { top = top, who = who, prefix = prefix, people = {}, data = (data.crowd or {})[who] or {}, exits = {}, load = {}, taken = {}, seed = math.random(0, 7), hears = man.hears or part:GetAttribute("hears") or 70, thinkIn = 0 }
 	top.Parent = folder()
 	for _, n in Places.marks(prefix .. "Exit") do
 		table.insert(S.exits, n)

@@ -122,11 +122,11 @@ def bench(b):
 
 
 def trees(b):
-    f = LEAF['f']; fill = {'cit': A.pic('fillc', 224, *leaffill('LeafSet022', 5, (.50, .56, .42))), 'jac': A.pic('fillj', 200, *leaffill('jac', 6, (.62, .72, .46)))}; st = 'SQ_Plaza'
+    f = LEAF['f']; fill = {'cit': A.pic('fillc', 224, *leaffill('LeafSet022', 5, (.60, .66, .50))), 'jac': A.pic('fillj', 200, *leaffill('jac', 6, (.80, .92, .60)))}; st = 'SQ_Plaza'
     def tree(name, seed, H, trunk, limbs, balls, cardn, size, fields, fc, note, col):
         t = A.unit(name + '_trunk', ground=0, w=.62, reach=2); r = random.Random(seed); rings = []
         for x, y, z, w in trunk: rings.append(np.array([(x + w * cos(-a) * (1 + .13 * sin(3 * a + y)), y, z + w * sin(-a) * (1 + .12 * cos(2 * a + y * .7))) for a in [2 * pi * i / 9 for i in range(9)]]))
-        t.loft([q[::-1] for q in rings], 'bark', caps='')
+        t.loft(rings, 'bark', caps='')
         for p, r0 in limbs: p = bez(p, 2); t.tube(p, [r0 * (1 - .62 * i / (len(p) - 1)) for i in range(len(p))], 'bark', n=6, caps=False, dens=.7, share='limb')
         inner = Shape(A); lv = Shape(LEAF['a']); c0 = np.mean([q[0] for q in balls], 0)
         for i, (c, rad) in enumerate(balls): blob(inner, c, rad * .74, fill[fc], seed + i, 8, 5)
@@ -139,15 +139,15 @@ def trees(b):
                 P.append((q, r.choice(fields)))
         cards(lv, f, P, size, seed, center=c0 - np.array([0, 1.2, 0])); LEAF['a'].units[name] = lv; b.model('Sq_' + name, {'Trunk': Part(t, st), 'Inner': Part(inner, st), 'Leaves': Part(lv, 'SQ_Leaf', alpha=True)}, 'plants', note, collide=col, kind='wood')
         return lv
-    tree('TreeOrange', 4, 11, [(0, 0, 0, .78), (.04, .35, 0, .58), (.10, 1.6, .04, .46), (.05, 3.0, -.05, .42), (0, 4.3, 0, .44)], [([(0, 4.1, 0), (-1.0, 5.6, .4), (-2.2, 7.0, .6)], .26), ([(0, 4.1, 0), (1.0, 5.8, .3), (2.0, 7.4, -.2)], .26), ([(0, 4.1, 0), (.1, 5.9, -1.0), (-.2, 7.4, -2.0)], .24), ([(0, 4.0, 0), (.3, 6.0, 1.0), (.8, 7.2, 1.9)], .24)], [((-1.5, 7.3, .5), 2.4), ((1.6, 7.6, -.2), 2.5), ((-.1, 8.7, -1.3), 2.5), ((.4, 7.4, 1.6), 2.2)], 3.1, 2.9, ['citrusA', 'citrusB', 'citrusB'], 'cit', 'orange tree, trunk painted with lime. Crown 4.2 to 11.4, shade about 8 wide', [((0, 2.2, 0), (1.0, 4.4, 1.0), 0)])
-    tree('TreeJacaranda', 9, 17, [(0, 0, 0, 1.0), (.05, .4, .05, .72), (.25, 2.2, .1, .56), (.15, 4.2, -.1, .52), (0, 6.0, 0, .56)], [([(0, 5.7, 0), (-1.8, 8.4, .5), (-3.6, 11.2, 1.0)], .36), ([(0, 5.7, 0), (1.7, 8.6, .6), (3.6, 11.4, .4)], .36), ([(0, 5.7, 0), (.2, 8.8, -1.8), (.2, 12.2, -3.2)], .34), ([(0, 5.8, 0), (.5, 9.0, 1.4), (.8, 12.6, 3.0)], .32)], [((-3.4, 11.4, .9), 3.2), ((3.4, 11.6, .4), 3.3), ((.1, 12.6, -2.9), 3.1), ((.6, 12.8, 2.7), 3.0), ((0, 14.4, 0), 2.9)], 1.75, 4.3, ['jacB', 'jacB', 'jacB', 'jacA'], 'jac', 'jacaranda in blossom. Crown 7.5 to 17.5, about 14 wide; blossom on the ground: Sq_Litter', [((0, 3, 0), (1.2, 6, 1.2), 0)])
+    tree('TreeOrange', 4, 11, [(0, 0, 0, .78), (.04, .35, 0, .58), (.10, 1.6, .04, .46), (.05, 3.0, -.05, .42), (0, 4.3, 0, .44)], [([(0, 4.1, 0), (-1.0, 5.6, .4), (-2.2, 7.0, .6)], .26), ([(0, 4.1, 0), (1.0, 5.8, .3), (2.0, 7.4, -.2)], .26), ([(0, 4.1, 0), (.1, 5.9, -1.0), (-.2, 7.4, -2.0)], .24), ([(0, 4.0, 0), (.3, 6.0, 1.0), (.8, 7.2, 1.9)], .24)], [((-1.5, 7.3, .5), 2.4), ((1.6, 7.6, -.2), 2.5), ((-.1, 8.7, -1.3), 2.5), ((.4, 7.4, 1.6), 2.2)], 3.6, 3.3, ['citrusA', 'citrusB', 'citrusB'], 'cit', 'orange tree, trunk painted with lime. Crown 4.2 to 11.4, shade about 8 wide', [((0, 2.2, 0), (1.0, 4.4, 1.0), 0)])
+    tree('TreeJacaranda', 9, 17, [(0, 0, 0, 1.0), (.05, .4, .05, .72), (.25, 2.2, .1, .56), (.15, 4.2, -.1, .52), (0, 6.0, 0, .56)], [([(0, 5.7, 0), (-1.8, 8.4, .5), (-3.6, 11.2, 1.0)], .36), ([(0, 5.7, 0), (1.7, 8.6, .6), (3.6, 11.4, .4)], .36), ([(0, 5.7, 0), (.2, 8.8, -1.8), (.2, 12.2, -3.2)], .34), ([(0, 5.8, 0), (.5, 9.0, 1.4), (.8, 12.6, 3.0)], .32)], [((-3.4, 11.4, .9), 3.2), ((3.4, 11.6, .4), 3.3), ((.1, 12.6, -2.9), 3.1), ((.6, 12.8, 2.7), 3.0), ((0, 14.4, 0), 2.9)], 2.3, 4.9, ['jacB', 'jacB', 'jacB', 'jacB', 'jacA'], 'jac', 'jacaranda in blossom. Crown 7.5 to 17.5, about 14 wide; blossom on the ground: Sq_Litter', [((0, 3, 0), (1.2, 6, 1.2), 0)])
 
 
 def leaffill(name, seed, tone):
     """thick wall of leaves without gaps"""
     q = leaves.cuts(name); c = leaves.Card(256, 256, seed); n = 260 if name != 'jac' else 60
-    for i in range(n): x, y = c.r.uniform(-10, 266), c.r.uniform(-10, 266); c.leaf(c.r.choice(q[1:] if name != 'jac' else [q[0], q[-1]]), x, y, c.r.uniform(44, 62) if name != 'jac' else c.r.uniform(130, 190), c.r.uniform(0, 360), .22 + .62 * i / n, tone, foot=False)
-    a = np.asarray(c.im, F) / 255; a = (a[..., :3] * a[..., 3:4] + np.array([.05, .07, .03], F) * (1 - a[..., 3:4])).reshape(256, 2, 256, 2, 3).mean((1, 3)); return lin(a), None, np.full((256, 256), .7, F)
+    for i in range(n): x, y = c.r.uniform(-10, 266), c.r.uniform(-10, 266); c.leaf(c.r.choice(q[1:] if name != 'jac' else [q[0], q[-1]]), x, y, c.r.uniform(44, 62) if name != 'jac' else c.r.uniform(130, 190), c.r.uniform(0, 360), .34 + .66 * i / n, tone, foot=False)
+    a = np.asarray(c.im, F) / 255; a = (a[..., :3] * a[..., 3:4] + np.array([.10, .13, .06], F) * (1 - a[..., 3:4])).reshape(256, 2, 256, 2, 3).mean((1, 3)); return lin(a), None, np.full((256, 256), .7, F)
 
 
 def plants(b):
@@ -183,6 +183,224 @@ def plaza(b):
     LEAF['a'], LEAF['f'] = leaves.sheet(); fountain(b); bench(b); trees(b); plants(b); flags(b); s = A.unit('bollard', ground=0, w=1.1, reach=1); s.lathe((0, 0, 0), [(.52, 0), (.52, .16), (.42, .24), (.40, 2.42), (.48, 2.52), (.48, 2.62), (.30, 2.70)], 'concpost', n=16, sym=2); s.ball((0, 3.02, 0), .42, 'concpost', n=14, m=8, sym=2); b.model('Sq_Bollard', {'Post': Part(s, 'SQ_Plaza')}, 'plaza', 'concrete post, yellow band', collide=[((0, 1.7, 0), (.84, 3.4, .84), 0)], kind='stone'); A.pack().survey(rays=32).paint(T).save(); a = LEAF['a']; a.pack().survey(rays=1).paint(T).save(); return [A, a]
 
 
+# ================================================================ market
+M_ = Atlas('SQ_Market', 1024, seed=101, rsize=512)
+
+
+class Pile:
+    """fruit in a crate: real balls, so every one is round in the picture"""
+    def __init__(s, w, d, r_, cols, seed, long=1.0, mound=.22, name=''):
+        r = np.random.RandomState(seed); s.r, s.cols, s.long, C = r_, np.array([lin(np.array(c, F) / 255) for c in cols]), long, []
+        for lay in range(3):
+            k = 1 - .30 * lay
+            for z in np.arange(-d / 2 * k + r_, d / 2 * k, r_ * 1.72):
+                for i, x in enumerate(np.arange(-w / 2 * k + r_ * long, w / 2 * k, r_ * 1.95 * long)): C.append((x + r.uniform(-.22, .22) * r_ + (r_ * .9 if int(round(z / r_ / 1.72)) % 2 else 0), mound * (1 - (2 * x / w) ** 2) * (1 - (2 * z / d) ** 2) + r_ * (1.18 * lay - .2) + r.uniform(-.14, .14) * r_, z + r.uniform(-.2, .2) * r_, r.uniform(0, pi), r.randint(len(cols)), r.uniform(.78, 1.12)))
+        s.c = np.array([c for c in C if abs(c[0]) < w / 2 - r_ * .55 and abs(c[2]) < d / 2 - r_ * .5])
+    def at(s, x, z):
+        """height, number of the ball"""
+        x, z = np.asarray(x, float), np.asarray(z, float); best = np.full(x.shape, -9.); num = np.zeros(x.shape, int)
+        for i, (cx, cy, cz, a, *_) in enumerate(s.c): dx, dz = x - cx, z - cz; u, v = (dx * cos(a) + dz * sin(a)) / s.long, -dx * sin(a) + dz * cos(a); q = s.r ** 2 - u * u - v * v; h = np.where(q > 0, cy + np.sqrt(np.maximum(q, 0)), -9); m = h > best; best = np.where(m, h, best); num = np.where(m, i, num)
+        return best, num
+
+
+PILES = {'orange': Pile(1.46, .96, .165, [(222, 122, 26), (214, 108, 20), (228, 140, 40)], 1), 'lime': Pile(1.46, .96, .115, [(98, 140, 44), (82, 124, 38), (132, 158, 60)], 2, 1.15), 'avocado': Pile(1.46, .96, .150, [(46, 52, 34), (56, 64, 38), (38, 38, 30)], 3, 1.38), 'tomato': Pile(1.46, .96, .150, [(196, 44, 28), (208, 62, 34), (188, 76, 38)], 4, 1.05), 'potato': Pile(1.46, .96, .150, [(166, 130, 84), (150, 116, 74), (178, 144, 98)], 5, 1.35), 'onion': Pile(1.46, .96, .145, [(210, 196, 172), (150, 70, 92), (216, 204, 186)], 6)}
+
+
+def m_pile(p, gloss):
+    def fn(g):
+        x, z = g.p[:, 0], g.p[:, 2]; h, n = p.at(x, z); C = p.c[n]; B = p.cols[C[:, 4].astype(int)] * C[:, 5:6].astype(F); e = h - (C[:, 1]); k = np.clip(e / p.r, 0, 1); pore = g.noise(60, 2, 3); sp = step(g.noise(7, 4, 5), .60, .72); B = B * (.90 + .2 * pore)[:, None]; B = mix(B, B * .45 + L3((70, 54, 30)) * .25, sp * .55); st_ = np.hypot(x - C[:, 0] - .3 * p.r, z - C[:, 2]) < p.r * .13; B[st_] = L3((92, 96, 52)); dark = np.clip(.16 + 1.0 * k, 0, 1) ** 1.2; low = h < -5; B = B * dark[:, None]; B[low] = L3((22, 18, 13)); d = step(g.noise(1.6, 4, 9), .5, .8) * .16; return mix(B, L3((158, 140, 112)), d * k), np.clip(gloss + .25 * (1 - k) + .15 * sp, 0, 1), np.where(low, -.10, h - g.p[:, 1]).astype(F), None
+    return fn
+
+
+for n_, p_ in PILES.items(): T['pile_' + n_] = m_pile(p_, {'orange': .42, 'lime': .30, 'avocado': .55, 'tomato': .18, 'potato': .85, 'onion': .5}[n_])
+
+
+def m_melon(g):
+    a = np.arctan2(g.n[:, 2], g.n[:, 0]); w = a * 11 / (2 * pi) + (g.noise(3.0, 4, 3) - .5) * 1.5; s_ = np.abs((w % 1) - .5) * 2; k = step(s_ + (g.noise(9, 3, 4) - .5) * .5, .42, .62); B = mix(np.repeat(L3((120, 150, 74))[None], g.size, 0), L3((36, 62, 34)), k); y = step(-g.n[:, 1], .55, .85); B = mix(B, L3((196, 180, 104)), y * .7); return B * (.5 + .5 * g.ao)[:, None] * (.85 + .3 * g.noise(2, 3, 6))[:, None], np.full(g.size, .28, F), np.zeros(g.size, F), None
+
+
+T['melon'] = m_melon
+add('slat', col=(182, 148, 104), rough=.8, photo='rough_wood', tile=1.6, pmix=.8, bump=.010, grime=.45, drip=.1, dust=.12, wear=.2, wearcol=(206, 178, 138), weard=.02, big=.2)
+like('slatbox', 'slat', layers=(lambda g, B, R, H, M: (lambda k: (B * (1 - .86 * k)[:, None], R, H - .05 * k, M))(step(np.abs(((g.p[:, 1] - .03) / .225 + .5) % 1 - .5) * .225, .018, .010) * (g.p[:, 1] > .06)),))
+add('tubeblue', col=(58, 88, 112), rough=.45, rust=.34, wear=.4, wearcol=(110, 98, 84), weard=.03, grime=.45, drip=.3, dust=.2)
+add('trestle', col=(130, 104, 74), rough=.8, photo='rough_wood', tile=2.0, pmix=.95, bump=.012, grime=.55, drip=.2, dust=.15, foot=.4)
+
+
+def m_tarp(col, seed, patch, stripe=None):
+    """plastic tarpaulin: woven, folded for years, patched with a piece of another one"""
+    def fn(g):
+        x, z = g.q[:, 0], g.q[:, 1]; base = L3(col); B = np.repeat(base[None], g.size, 0)
+        if stripe: B = mix(B, L3(stripe), ((x / 1.15) % 1 > .5) * 1.0)
+        gx, gz = np.abs((x / 1.5 + .5) % 1 - .5) * 1.5, np.abs((z / 1.7 + .5) % 1 - .5) * 1.7; cr = np.exp(-(np.minimum(gx, gz) / .035) ** 2); n = g.noise(.7, 5, seed); B = B * (.80 + .42 * n)[:, None]; B = mix(B, lum(B)[:, None] * 1.5 + .06, cr * .32 + step(n, .55, .85) * .30); H = (g.noise(1.4, 4, seed + 1) - .5) * .06 - cr * .012; t = np.minimum(g.w - x, x) < .09; t |= np.minimum(g.h - z, z) < .09; B[t] *= .82; H[t] += .012; hole = (np.abs((x / .9) % 1 - .5) * .9 < .035) & (np.minimum(g.h - z, z) < .075) & (np.minimum(g.h - z, z) > .02); B[hole] = L3((150, 146, 132))
+        for px, pz, w, h, c in patch:
+            m = (np.abs(x - px) < w / 2) & (np.abs(z - pz) < h / 2); e = m & ((np.abs(np.abs(x - px) - w / 2) < .05) | (np.abs(np.abs(z - pz) - h / 2) < .05)); B[m] = L3(c) * (.8 + .4 * n[m])[:, None]; H[m] += .014; st_ = e & (((x + z) * 12) % 1 < .5); B[st_] = L3((40, 38, 36))
+        w = step(g.noise(.9, 5, seed + 5), .56, .72); B = mix(B, L3((112, 98, 74)), w * .45); a = g.q[:, 0] * 22, g.q[:, 1] * 22; H += .0012 * (np.sin(a[0] * pi) * np.sin(a[1] * pi)); return B * (.55 + .45 * g.ao)[:, None], np.clip(.42 + .3 * w, 0, 1), H, None
+    return fn
+
+
+T['tarpblue'] = m_tarp((52, 96, 142), 3, [(2.2, 1.6, 1.1, .8, (150, 134, 92)), (6.3, 4.1, .7, 1.3, (96, 120, 92)), (7.6, 1.2, .8, .6, (52, 60, 66))]); T['tarpgreen'] = m_tarp((92, 122, 98), 7, [(5.0, 3.6, 1.3, .9, (52, 96, 142)), (1.4, 4.4, .6, .8, (188, 180, 160))], (186, 182, 164)); T['skirt'] = m_tarp((150, 64, 48), 9, [(3.0, .8, .7, .6, (120, 116, 96))])
+FAB = {'white': (204, 202, 192), 'grey': (116, 118, 118), 'blue': (62, 84, 118), 'red': (140, 48, 42), 'mustard': (176, 134, 62), 'green': (74, 96, 72), 'denim': (62, 78, 102), 'pink': (186, 128, 124), 'black': (42, 42, 46)}
+for n_, c_ in FAB.items(): add('fab_' + n_, col=c_, rough=.93, photo='denim_fabric' if n_ == 'denim' else 'cotton_jersey', pmix=.5 if n_ == 'denim' else .3, tile=1.1, bump=.005, grime=.3, drip=0, dust=0, big=.12, wear=.25 if n_ in ('denim', 'black', 'blue') else 0, wearcol=tuple(min(255, int(q * 1.35)) for q in c_), weard=.03, layers=(folds(1.6, .07, (1, .45, 1)),), ao=.45)
+like('fab_check', 'fab_white', layers=(lambda g, B, R, H, M: (lambda a, b: (mix(mix(B, L3((150, 54, 46)), a * .75), L3((52, 56, 74)), b * .75), R, H, M))(((g.q[:, 0] / .22) % 1 < .42) * 1., ((g.q[:, 1] / .22) % 1 < .42) * 1.), folds(1.6, .07, (1, .45, 1)))); like('fab_stripe', 'fab_white', layers=(lambda g, B, R, H, M: (mix(B, L3((74, 100, 126)), ((g.q[:, 1] / .34) % 1 < .5) * .85), R, H, M), folds(1.6, .07, (1, .45, 1))))
+
+
+def garment(a, kind, mat, seed=1, back=True):
+    """hangs from y 0 down, front +z; soft folds, seen from both sides"""
+    s = Shape(a, 'g', 1.0); r = random.Random(seed); ph1, ph2 = r.uniform(0, 6), r.uniform(0, 6); wv = lambda x, y, k=1: k * (.07 * sin(x * 4.2 + ph1) * min(1, -y * 1.2) + .05 * sin(x * 7 + y * 2 + ph2) * min(1, -y)); key = lambda n: '%s_%s_%s' % (kind, mat, n)
+    if kind in ('shirt', 'tee'):
+        W, L = 1.42, 1.86 if kind == 'shirt' else 1.66
+        def bd(u, v): x = (u - .5) * W * (1 - .05 * sin(v * pi)); y = -(1 - v) * L - (.16 * abs(u - .5) * 2 if v > .98 else 0) - .10 * max(0, v - .85) / .15 * max(0, .22 - abs(u - .5)) / .22; return (x, y, wv(x, y))
+        s.grid(bd, 4, 4, mat, two=True, share=key('b')); sl = 1.35 if kind == 'shirt' else .62
+        for sg in (-1, 1):
+            def sv(u, v, sg=sg): t = u; w0 = .56 - .16 * t; x = sg * (W / 2 - .06 + .26 * t); y = -.17 - t * sl * .92 - (1 - v) * w0 * (.95 - .45 * t); return (x + sg * (v - .5) * w0 * .75 * t, y, wv(x, y, .8))
+            s.grid(sv if sg > 0 else (lambda u, v: sv(1 - u, v, -1)), 3, 1, mat, two=True, share=key('s'))
+    elif kind == 'pants':
+        def hip(u, v): x = (u - .5) * 1.16; y = -(1 - v) * .74; return (x, y, wv(x, y, .6))
+        s.grid(hip, 3, 1, mat, two=True, share=key('h'))
+        for sg in (-1, 1):
+            def lg(u, v): x = sg * .30 + (u - .5) * (.58 - .16 * (1 - v)); y = -.74 - (1 - v) * 1.55; return (x + sg * .04 * (1 - v), y, wv(x, y, .9))
+            s.grid(lg, 2, 3, mat, two=True, share=key('l'))
+    else: # sheet, towel, blanket: (width, length)
+        W, L = {'sheet': (4.4, 3.4), 'towel': (1.5, 2.2), 'blanket': (3.0, 3.0)}[kind]; nu = {'sheet': 8, 'towel': 3, 'blanket': 6}[kind]
+        def sh(u, v): x = (u - .5) * W; y = -(1 - v) * L - .05 * sin(u * 9 + ph1) * (1 - v); return (x, y, (.16 * sin(x * 2.4 + ph1) + .08 * sin(x * 5.3 + ph2)) * min(1, (1 - v) * 1.4) + .10 * (1 - v))
+        s.grid(sh, nu, 4, mat, two=True, share=key('q'))
+    return s
+
+
+def canopy(s, at, R_, y0, y1, mats_, n=8, sag=.10, val=.34):
+    """parasol: n cloth pieces between ribs, seen from above and below"""
+    for i in range(n):
+        a0, a1 = 2 * pi * i / n, 2 * pi * (i + 1) / n
+        def f(u, v):
+            if v < .12: k, y = 1.0, y0 - val * (1 - v / .12)
+            else: t = (v - .12) / .88; k = 1 - t; y = y0 + (y1 - y0) * (t ** .82) - sag * sin(pi * u) * sin(pi * min(1, t * 1.15)) * 1.5
+            a = a0 + (a1 - a0) * u; c = cos((a1 - a0) / 2) / cos(a - (a0 + a1) / 2) if v >= .12 else cos((a1 - a0) / 2) / cos(a - (a0 + a1) / 2); r_ = R_ * k * c * (1 - .03 * sin(pi * u) * (v < .2)); return np.array(at) + np.array([r_ * cos(a), y, -r_ * sin(a)])
+        s.grid(f, 2, 5, mats_[i % len(mats_)], two=True, thick=.012, share='can%d' % (i % len(mats_)), dens=.62)
+        s.tube([np.array(at) + np.array([.05 * cos(a0), y1 - .10, -.05 * sin(a0)]), np.array(at) + np.array([R_ * .97 * cos(a0), y0 - .03, -R_ * .97 * sin(a0)])], .022, 'galv', n=4, sw=True, caps=False)
+    return s
+
+
+like('canvas1', 'fab_white', col=(206, 194, 164), grime=.5, dust=.35, layers=(folds(1.0, .04),), sun=.3); like('canvas2', 'fab_white', col=(82, 112, 128), grime=.5, dust=.35, layers=(folds(1.0, .04),), sun=.35); like('canvas3', 'fab_white', col=(150, 78, 60), grime=.5, dust=.35, layers=(folds(1.0, .04),), sun=.35)
+
+
+def frame_(s, W, D, H1, H2, mat='tubeblue'):
+    """market frame out of steel pipe; tins with stones hold it down"""
+    for x in (-W / 2, W / 2):
+        s.cyl((x, 0, D / 2), (x, H1, D / 2), .075, mat, n=6, share='pole', caps=''); s.cyl((x, 0, -D / 2), (x, H2, -D / 2), .075, mat, n=6, share='pole2', caps=''); s.tube([(x, H1, D / 2), (x, H2, -D / 2)], .065, mat, n=5, share='pr', caps=False); s.lathe((x + (.16 if x < 0 else -.16), 0, D / 2 + .1), [(.24, 0), (.25, .5), (.23, .5), (.22, .42), (0, .44)], 'tinraw', n=8, share='tin')
+    for y, z in ((H1, D / 2), (H2, -D / 2), ((H1 + H2) / 2, 0)): s.tube([(-W / 2 - .1, y, z), (W / 2 + .1, y, z)], .065, mat, n=5, share='pb', caps=False)
+
+
+def roof_(s, W, D, H1, H2, mat, over=.75, nu=8, nv=5, seed=1):
+    def f(u, v): t = v; z = D / 2 + over - t * (D + over + .25); y = H1 + .08 + (H2 - H1) * (D / 2 - z) / D - (.16 * sin(pi * min(1, max(0, (D / 2 - z) / D * 1.0))) * (1 + .6 * sin(u * 7 + seed)) if z < D / 2 else (z - D / 2) * .42 + .04 * sin(u * 17)); return ((u - .5) * (W + .5), y, z)
+    s.grid(f, nu, nv, mat, two=True, thick=.015, dens=.80)
+
+
+def market(b):
+    st = 'SQ_Market'; crate = Shape(M_, 'crate', 1.15); W, H, D = 1.62, .74, 1.12
+    for x in (-1, 1):
+        for z in (-1, 1): crate.box((x * (W / 2 - .06), H / 2, z * (D / 2 - .06)), (.11, H, .11), 'slat', skip='y', share='cp', dens=.8)
+    for i, y in enumerate((.12, .36, .60)):
+        for z in (-1, 1): crate.box((0, y, z * (D / 2 + .012)), (W, .17, .035), 'slat', share='cl%d' % (i % 2))
+        for x in (-1, 1): crate.box((x * (W / 2 + .012), y, 0), (.035, .17, D), 'slat', share='cs%d' % (i % 2))
+    crate.box((0, .05, 0), (W - .06, .04, D - .06), 'slat', share='cb', dens=.6); piles = {}
+    for n in PILES:
+        p = PILES[n]; q = M_.unit('pile_' + n, w=1.35, reach=.5)
+        def f(u, v, p=p): x, z = (u - .5) * 1.44, (.5 - v) * .94; hs = [float(p.at(np.array([x + a]), np.array([z + c]))[0][0]) for a in (-.05, 0, .05) for c in (-.05, 0, .05)]; e = min(u, 1 - u, v, 1 - v); return (x, max(-.02, np.mean([max(h, -.02) for h in hs])) * min(1, .4 + e * 5), z)
+        q.grid(f, 10, 7, 'pile_' + n); piles[n] = q
+    c0 = M_.unit('crate', ground=0, reach=1); c0.join(crate)
+    for i, (n, t) in enumerate((('orange', 'oranges'), ('lime', 'limes'), ('avocado', 'avocados'), ('tomato', 'tomatoes'))): q = Shape(M_); q.join(c0); q.join(piles[n], (0, .50, 0)); b.model('Sq_Crate' + t.capitalize(), {'Crate': Part(q, st)}, 'market', 'fruit crate full of ' + t, collide=[((0, .45, 0), (1.66, .9, 1.16), 0)], kind='wood', tags=['breakable'])
+    q = Shape(M_); q.join(c0); q.join(c0, (.1, .76, .05), ry(6)); q.join(c0, (1.75, 0, .2), ry(-14)); q.join(c0, (.62, 1.55, .0), rz(180) @ ry(20)) if False else None; b.model('Sq_CratesEmpty', {'Crates': Part(q, st)}, 'market', 'empty fruit crates', collide=[((0, .75, 0), (1.7, 1.5, 1.2), 0), ((1.75, .37, .2), (1.7, .74, 1.2), -14)], kind='wood', tags=['breakable'])
+    low = M_.unit('lowcrate', w=1.1, reach=.6); low.box((0, H / 2, 0), (W, H, D), 'slatbox', skip='Yy', dens=1); lo = low
+    ml = M_.unit('melon', ground=-.36, w=1.2, reach=.8); ml.ball((0, 0, 0), (.42, .38, .42), 'melon', n=12, m=7)
+    # stall with fruit
+    s = M_.unit('stall1', ground=0, w=.9, reach=3); W, D, H1, H2 = 8.6, 5.2, 8.7, 7.5; frame_(s, W, D, H1, H2); s.box((0, 1.98, .85), (8.0, .10, 1.5), 'trestle', rot=rx(14), skip='', dens=.7); s.box((0, 2.72, -.72), (8.0, .10, 1.4), 'trestle', rot=rx(10), dens=.7)
+    for x in (-3.6, 0, 3.6): s.box((x, .92, 1.35), (.14, 1.85, .14), 'trestle', skip='Yy', share='tl'); s.box((x, 1.28, -1.2), (.14, 2.6, .14), 'trestle', skip='Yy', share='tl2')
+    s.grid(lambda u, v: ((u - .5) * 8.05, .10 + v * 1.62, 1.62 + .05 * sin(u * 23) * (1 - v)), 8, 1, 'skirt', two=True, dens=.7)
+    front = ['orange', 'lime', 'tomato', 'avocado', 'orange']; bk = ['potato', 'onion', 'tomato', 'lime']
+    for i, n in enumerate(front): T_ = rx(14); p = np.array([-3.2 + 1.6 * i, 2.06, .85]); s.join(lo, tuple(p), T_, (.94, .8, 1)); s.join(piles[n], tuple(p + T_ @ np.array([0, .40, 0])), T_, (.96, 1, 1.02))
+    for i, n in enumerate(bk): T_ = rx(10); p = np.array([-2.75 + 1.8 * i, 2.80, -.72]); s.join(lo, tuple(p), T_, (1, .8, 1)); s.join(piles[n], tuple(p + T_ @ np.array([0, .40, 0])), T_, (1.02, 1, 1.02))
+    for x, z, a in ((-3.2, 2.35, 0), (-2.35, 2.55, 40), (-2.8, 2.95, 80), (2.9, 2.5, 120)): s.join(ml, (x, .37, z), ry(a) @ rx(20))
+    s.tube([(2.6, H1 - .25, D / 2), (2.6, 6.3, D / 2)], .015, 'galv', n=4, sw=True); s.lathe((2.6, 6.0, D / 2 + .06), [(0, -.10), (.30, -.10), (.32, -.06), (.32, .04), (.28, .07), (0, .07)], 'white', n=14, axis='z', dens=1.2); s.tube([(2.6, 5.68, D / 2), (2.6, 5.3, D / 2)], .012, 'galv', n=4, sw=True); s.lathe((2.6, 5.0, D / 2), [(0, 0), (.35, .02), (.50, .14), (.48, .14), (.34, .05), (0, .03)], 'steelnew', n=12); [s.tube([(2.6, 5.3, D / 2), (2.6 + .49 * cos(a), 5.13, D / 2 + .49 * sin(a))], .008, 'galv', n=3, sw=True, caps=False) for a in (.5, 2.6, 4.7)]
+    sc = Can(200, 200); sc.oval(100, 100, 92, 92, (216, 212, 198, 255)); [sc.line([(100 + 76 * cos(a), 100 + 76 * sin(a)), (100 + 88 * cos(a), 100 + 88 * sin(a))], 3 if i % 5 else 6, (30, 30, 30, 255)) for i, a in enumerate(np.linspace(-pi * 1.25, pi * .25, 26))]; sc.line([(100, 112), (70, 40)], 5, (160, 36, 28, 255)); sc.oval(100, 100, 8, 8, (30, 30, 30, 255)); M_.decal(s, sc.out(), (2.6, 6.0, D / 2 + .13), (1, 0, 0), (0, 1, 0), (.58, .58), depth=.05)
+    rf = M_.unit('roof1', reach=1.5); roof_(rf, W, D, H1, H2, 'tarpblue', seed=2); col = [((0, 1.35, .1), (8.1, 2.7, 3.1), 0)] + [((x, 4.2, z), (.2, 8.4, .2), 0) for x in (-4.3, 4.3) for z in (-2.6, 2.6)]
+    b.model('Sq_StallFruit', {'Stall': Part(s, st), 'Roof': Part(rf, st)}, 'market', 'fruit stall, front +z. The roof is a patched blue tarpaulin, tins full of stones hold the poles', collide=col, spots={'keeper': (0, 0, -2.0)}, kind='wood', cover=True)
+    # second hand clothes
+    s = M_.unit('stall2', ground=0, w=.9, reach=3); W, D, H1, H2 = 8.0, 4.8, 8.4, 7.7; frame_(s, W, D, H1, H2, 'galv'); s.box((0, 2.12, .4), (7.0, .12, 2.6), 'trestle', dens=.6); [s.box((x, 1.05, z), (.14, 2.1, .14), 'trestle', skip='Yy', share='tl3') for x in (-3.2, 3.2) for z in (-.7, 1.5)]; s.grid(lambda u, v: ((u - .5) * 7.05, .12 + v * 1.98, 1.74 + .06 * sin(u * 19) * (1 - v)), 8, 1, 'fab_stripe', two=True, dens=.6)
+    def heap(u, v): x, z = (u - .5) * 6.6, (.5 - v) * 2.4; e = min(u, 1 - u, v, 1 - v) * 4; return (x, 2.18 + min(1, e) ** .6 * (.50 + .22 * sin(x * 1.7 + 1) + .16 * sin(x * 3.1 - z * 2) + .10 * sin(z * 5 + x)), .4 + z)
+    s.grid(heap, 14, 6, 'clothheap'); s.tube([(-W / 2, 6.9, D / 2 - .3), (W / 2, 6.9, D / 2 - .3)], .05, 'galv', n=5, sw=True); gs = [('shirt', 'fab_check'), ('tee', 'fab_mustard'), ('shirt', 'fab_denim'), ('tee', 'fab_red'), ('pants', 'fab_denim'), ('shirt', 'fab_white'), ('tee', 'fab_grey'), ('pants', 'fab_black'), ('shirt', 'fab_green')]
+    for i, (k, m) in enumerate(gs): x = -3.4 + i * .85; g = garment(M_, k, m, i); s.join(g, (x, 6.78, D / 2 - .3), ry((-1) ** i * 24 + 62)); s.tube([(x, 7.02, D / 2 - .3), (x, 6.86, D / 2 - .3)], .012, 'galv', n=3, sw=True)
+    for i, (k, m) in enumerate((('blanket', 'fab_stripe'), ('blanket', 'fab_red'))): s.join(garment(M_, k, m, 20 + i), (-2.0 + 4.0 * i, 7.5, -D / 2 + .05))
+    rf = M_.unit('roof2', reach=1.5); roof_(rf, W, D, H1, H2, 'tarpgreen', seed=5); b.model('Sq_StallClothes', {'Stall': Part(s, st), 'Roof': Part(rf, st)}, 'market', 'second hand clothes: a heap on the table, shirts on a pipe, blankets as back wall', collide=[((0, 1.4, .4), (7.0, 2.8, 2.6), 0)] + [((x, 4.2, z), (.2, 8.4, .2), 0) for x in (-4, 4) for z in (-2.4, 2.4)], spots={'keeper': (0, 0, -1.8)}, kind='cloth', cover=True)
+    # shut stall: everything under one tarp, tied down
+    s = M_.unit('stall3', ground=0, w=.85, reach=2)
+    def lump(u, v):
+        a = -pi + 2 * pi * u; hx, hz = 3.5, 1.75; k = 1 / max(abs(cos(a)) ** 6 + abs(sin(a)) ** 6, 1e-9) ** (1 / 6); X, Z = hx * k * cos(a), -hz * k * sin(a)
+        if v < .62: t = v / .62; y = 3.35 * t; o = 1 + .05 * (1 - t) + .025 * sin(a * 9 + 3 * t) * (1 - t) - .05 * exp_(-((t - .38) / .05) ** 2); return (X * o, y, Z * o)
+        t = (v - .62) / .38; return (X * (1 - t), 3.35 + .55 * sin(t * pi / 2) + .16 * sin(X * 1.3) * (1 - t) * t * 3, Z * (1 - t))
+    s.grid(lump, 24, 7, 'tarpgreen', dens=.62); s.tube([tuple(np.array(lump(i / 24, .236)) * np.array([1.012, 1, 1.02])) for i in range(24)], .045, 'ropegrey2', n=5, closed=True, sw=True); [s.tube([(x, 7.2, z), (x, 0, z)], .065, 'galv', n=5, share='pp', caps=False) for x in (-3.9, 3.9) for z in (-2.0, 2.0)]; [s.tube([(-3.9, 7.2, z), (3.9, 7.2, z)], .06, 'galv', n=5, share='pq', caps=False) for z in (-2.0, 2.0)]; s.join(c0, (4.6, 0, .6), ry(12)); s.join(c0, (4.65, .76, .55), ry(3))
+    b.model('Sq_StallShut', {'Stall': Part(s, st)}, 'market', 'a stall that did not open today: goods under a tied tarpaulin, 3.9 high', collide=[((0, 1.9, 0), (7.0, 3.8, 3.5), 0), ((4.6, .75, .6), (1.7, 1.5, 1.2), 12)], kind='cloth', cover=True)
+    cart(b, st); cafe(b, st); washing(b, st)
+    return [M_]
+
+
+def exp_(x): return math.exp(max(-60, x))
+
+
+add('ropegrey2', col=(134, 124, 100), rough=.9, grime=.3, drip=0, dust=0)
+
+
+def m_heap(g):
+    """second hand clothes thrown on each other"""
+    p = g.p.copy(); w = np.stack([g.noise(1.4, 3, 3) - .5, np.zeros(g.size, F), g.noise(1.4, 3, 4) - .5], 1) * 1.1; g2 = g.p; g.p = (g2 * np.array([1, .3, 1.5], F) + w).astype(F); d, c = g.cells(1.05, 5); e = g.seams(1.05, 5); g.p = g2; pal = np.array([lin(np.array(q, F) / 255) for q in list(FAB.values())[:8] + [(150, 140, 120), (96, 70, 60)]]); B = pal[(c * 997).astype(int) % len(pal)].copy(); f = g.noise(2.6, 4, 7, (1, .5, 1)); st_ = ((c * 31) % 1 > .72) & (((g.p[:, 0] + g.p[:, 2] * .4) * 5) % 1 < .5); B[st_] *= .55; B = B * (.62 + .76 * f)[:, None] * (.42 + .58 * step(e, .0, .22))[:, None]; h, _, _, _ = g.photo('cotton_jersey', 1.0, 'p'); return B * (.5 + .5 * g.ao)[:, None], np.full(g.size, .94, F), (f - .5) * .09 + .05 * step(e, 0, .25), None
+
+
+T['clothheap'] = m_heap
+
+
+def cart(b, st):
+    """corn cart: white paint, two bicycle wheels, kettle, gas bottle, parasol"""
+    s = M_.unit('cart', ground=0, w=1.0, reach=2); W, D = 4.4, 2.3
+    s.box((0, 2.25, 0), (W, 1.75, D), 'cartwhite', bev=.05, skip='Y'); s.box((0, 3.15, 0), (W + .3, .10, D + .24), 'steelnew', bev=.02); s.box((0, 1.02, 0), (W - .2, .08, D - .2), 'cartwhite', skip=''); [s.cyl((x, .16, z), (x, 1.0, z), .05, 'galv', n=6, sw=True) for x in (1.95,) for z in (-.9, .9)]; [s.lathe((1.95, .17, z), [(0, -.05), (.17, -.05), (.17, .05), (0, .05)], 'rubber', n=12, axis='x', sw=True) for z in (-.9, .9)]
+    s.tube([(-W / 2, 2.9, -.9), (-W / 2 - .8, 3.0, -.9), (-W / 2 - .8, 3.0, .9), (-W / 2, 2.9, .9)], .055, 'galv', n=6, sw=True); s.lathe((-1.15, 3.2, -.05), [(.66, 0), (.70, .04), (.70, 1.05), (.74, 1.08), (.74, 1.14), (.70, 1.16)], 'kettle', n=18); s.lathe((-1.15, 4.36, -.05), [(.72, 0), (.70, .05), (.20, .16), (.06, .17), (.06, .26), (0, .27)], 'kettle', n=18)
+    for x, m, h in ((.15, 'jar1', .46), (.45, 'jar2', .46), (.15, 'jar3', .38)): s.lathe((x, 3.2, .75 if h > .4 else .35), [(.12, 0), (.13, .03), (.13, h - .10), (.09, h - .04), (.09, h), (0, h)], m, n=10, sw=True)
+    s.lathe((-1.1, 1.06, .1), [(.36, 0), (.40, .06), (.40, 1.0), (.30, 1.20), (.14, 1.26), (.14, 1.40), (0, 1.40)], 'gasgrey', n=14) if False else None; s.tube([(1.85, 3.2, 0), (1.85, 8.3, 0)], .055, 'galv', n=6, share='par', caps=False)
+    c = Can(560, 220, seed=4); 
+    for x0, a in ((150, -.32), (330, .22)):
+        R_ = lambda u, v: (x0 + u * cos(a) - v * sin(a), 112 + u * sin(a) + v * cos(a)); c.poly([R_(110 * cos(t), 30 * sin(t) * (1 - .25 * cos(t))) for t in np.linspace(0, 2 * pi, 40)], (214, 170, 62, 255)); [c.oval(*R_(-96 + 14.5 * i, -21 + 10.5 * j), 5.4, 4.4, (232, 196, 92, 255)) for i in range(14) for j in range(5)]; c.poly([R_(-60, 8), R_(-130, 44), R_(-20, 40), R_(70, 26)], (92, 124, 58, 255)); c.poly([R_(-66, -8), R_(-128, -40), R_(-10, -38), R_(60, -26)], (108, 142, 66, 255))
+    c.rough(.30, .03); M_.decal(s, c.out(), (0, 2.28, D / 2), (1, 0, 0), (0, 1, 0), (3.5, 1.38), depth=.03, rough=.6); M_.decal(s, c.out(), (0, 2.28, -D / 2), (-1, 0, 0), (0, 1, 0), (3.5, 1.38), depth=.03, rough=.6)
+    w = M_.unit('cwheel', w=1.0, reach=.5); w.tube([(.98 * cos(a), .98 * sin(a), 0) for a in [2 * pi * i / 24 for i in range(24)]], .062, 'rubber', n=5, closed=True, sw=True); w.tube([(.90 * cos(a), .90 * sin(a), 0) for a in [2 * pi * i / 24 for i in range(24)]], .03, 'galv', n=4, closed=True, sw=True); w.cyl((0, 0, -.12), (0, 0, .12), .07, 'galv', n=8, sw=True); [w.tube([(.06 * cos(a), .06 * sin(a), 0), (.90 * cos(a), .90 * sin(a), 0)], .011, 'galv', n=3, sw=True, caps=False) for a in [2 * pi * i / 12 for i in range(12)]]
+    wh = Shape(M_); [wh.join(w, (-.75, 1.04, z)) for z in (-D / 2 - .14, D / 2 + .14)]; g = Shape(M_); X0, X1 = -.2, 1.65; g.box(((X0 + X1) / 2 + .1, 3.75, -.12), (X1 - X0, 1.06, 1.5), 'white', skip='yY', sw=True); fr = Shape(M_); [s.box((x, 3.75, z), (.05, 1.06, .05), 'steelnew', sw=True) for x in (X0 + .1, X1 + .1) for z in (-.87, .63)]; s.box(((X0 + X1) / 2 + .1, 4.30, -.12), (X1 - X0 + .1, .05, 1.6), 'steelnew', bev=.01)
+    cob = Shape(M_, 'cob'); cob.lathe((0, 0, 0), [(.03, -.36), (.12, -.30), (.125, .10), (.07, .32), (0, .36)], 'cob', n=8, axis='x', share='cob')
+    for i in range(9): s.join(cob, (.35 + (i % 5) * .30 - (.15 if i > 4 else 0), 3.32 + .20 * (i > 4), -.15 + .1 * (i % 2)), ry(84 + (i * 7) % 13))
+    u = M_.unit('parasol1', reach=1.5); canopy(u, (1.85 - 1.2, 0, 0), 3.4, 7.15, 8.45, ['canvas1', 'canvas2']); s.tube([(1.85, 8.3, 0), (.65, 8.42, 0)], .045, 'galv', n=5, sw=True)
+    b.model('Sq_FoodCart', {'Cart': Part(s, st), 'Wheels': Part(wh, st), 'Glass': Part(g, None, color=(196, 210, 206), clear=.72, material='Glass', rough=.05), 'Parasol': Part(u, st)}, 'market', 'corn cart with kettle, front +z', collide=[((0, 1.9, 0), (4.5, 3.8, 2.6), 0), ((1.85, 5.5, 0), (.2, 5, .2), 0)], spots={'steam': (-1.15, 4.7, -.05), 'keeper': (0, 0, -2.2)}, hinges={'Wheels': {'at': [-.75, 1.04, 0], 'axis': 'z', 'free': True}}, kind='metal', cover=True)
+
+
+like('cartwhite', 'white', col=(204, 200, 188), rust=.20, foot=0, drip=.4); add('kettle', col=(150, 150, 146), rough=.30, rust=.05, grime=.7, drip=.5, dust=.1, layers=(scuffs(.7, (190, 190, 186)),)); add('jar1', col=(176, 60, 34), rough=.25, grime=.2, drip=0, dust=0); add('jar2', col=(206, 176, 88), rough=.25, grime=.2, drip=0, dust=0); add('jar3', col=(196, 190, 176), rough=.3, grime=.2, drip=0, dust=0); add('gasgrey', col=(120, 128, 126), rough=.5, rust=.4, wear=.4, grime=.5, drip=.3, dust=.2)
+add('cob', col=(214, 176, 72), rough=.5, grime=.3, drip=0, dust=0, layers=(lambda g, B, R, H, M: (lambda d: (B * (.6 + .5 * d)[:, None], R, H + .02 * d, M))(np.abs(np.sin(g.q[:, 0] * pi / .055) * np.sin(g.q[:, 1] * pi / .055)) ** .5),))
+
+
+def cafe(b, st):
+    ft, fc = ph.field(M_, 'ctable', 200, 'outdoor_table_chair_set_01', 'outdoor_table_chair_set_01_table'), ph.field(M_, 'cchair', 200, 'outdoor_table_chair_set_01', 'outdoor_table_chair_set_01_chair'); t = ph.shape(M_, 'cafe_table', ft, 1.0, zero='foot'); c = ph.shape(M_, 'cafe_chair', fc, 1.0, zero='foot'); lo, hi = t.bounds()
+    b.model('Sq_CafeTable', {'Table': Part(t, st)}, 'cafe', 'folding table', collide=[((0, hi[1] / 2, 0), (hi[0] - lo[0], hi[1], hi[2] - lo[2]), 0)], spots={'top': (0, float(hi[1]), 0)}, kind='wood', tags=['breakable']); b.model('Sq_CafeChair', {'Chair': Part(c, st)}, 'cafe', 'folding chair', collide=[((0, .8, 0), (1.5, 1.6, 1.5), 0)], kind='wood', tags=['breakable'])
+    s = M_.unit('parasol2', ground=0, reach=2); s.lathe((0, 0, 0), [(.80, 0), (.82, .06), (.80, .26), (.72, .32), (.14, .36), (.12, .70), (0, .70)], 'concrete', n=16, sym=2); s.cyl((0, .3, 0), (0, 8.35, 0), .065, 'woodgrey', n=7, caps='b', share='pp2'); canopy(s, (0, 0, 0), 3.6, 6.9, 8.2, ['canvas1', 'canvas3']); s.ball((0, 8.38, 0), .10, 'wood', n=7, m=5, sw=True); b.model('Sq_Parasol', {'Parasol': Part(s, st)}, 'cafe', 'two colours, bleached by the sun', collide=[((0, 4, 0), (.2, 8, .2), 0), ((0, .2, 0), (1.5, .4, 1.5), 0)], kind='cloth')
+    s = M_.unit('cups', ground=0, w=1.8, reach=.5, sc=.4)
+    for x, z, a in ((-.36, .12, 20), (.34, -.16, 200)): s.lathe((x, 0, z), [(.12, .0), (.24, .03), (.25, .045), (.12, .03), (0, .03)], 'china', n=14, share='sau'); s.lathe((x, .035, z), [(.075, 0), (.085, .01), (.13, .15), (.135, .17), (.12, .17), (.115, .14), (0, .135)], 'china', n=12, share='cup'); s.lathe((x, .035, z), [(.115, .142), (0, .143)], 'coffee2', n=12, sw=True); d = ry(a) @ np.array([.13, 0, 0]); s.tube([(x + d[0], .16, z + d[2]), (x + d[0] * 1.62, .15, z + d[2] * 1.62), (x + d[0] * 1.5, .07, z + d[2] * 1.5), (x + d[0] * .92, .075, z + d[2] * .92)], .014, 'china', n=5, sw=True)
+    s.box((.02, .13, .36), (.22, .26, .12), 'steelnew', bev=.02, sw=True); s.box((.02, .27, .36), (.18, .08, .05), 'china', sw=True); s.lathe((.30, 0, .36), [(.08, 0), (.085, .16), (.05, .20), (.03, .26), (0, .26)], 'china', n=10, sw=True); b.model('Sq_Cups', {'Cups': Part(s, st)}, 'cafe', 'two coffee cups, napkins, sugar', kind='glass', tags=['breakable'])
+
+
+add('china', col=(212, 206, 192), rough=.22, grime=.35, drip=0, dust=0, big=.05, fine=.0003, layers=(bands(1, .188, .012, (52, 76, 108), .002),)); add('coffee2', col=(40, 24, 14), rough=.1, grime=0, drip=0, dust=0)
+
+
+def washing(b, st):
+    def line(name, L, items, note, posts=False):
+        s = Shape(M_); y = lambda x: -.55 * (1 - (2 * x / L) ** 2) * L / 14; s.tube([(x, y(x), 0) for x in np.linspace(-L / 2, L / 2, 11)], .02, 'ropegrey2', n=4, sw=True, caps=False); x = -L / 2 + .9
+        for i, (k, m, w) in enumerate(items): x += w / 2; g = garment(M_, k, m, i * 3 + len(name)); s.join(g, (x, y(x) + .02, 0)); [s.box((x + sg * min(.45, w * .3), y(x + sg * min(.45, w * .3)) + .04, 0), (.05, .16, .07), 'slat', sw=True) for sg in (-1, 1)]; x += w / 2 + .22
+        M_.units[name] = s; b.model('Sq_' + name, {'Wash': Part(s, st)}, 'market', note, pivot='middle between both hooks', kind='cloth')
+    line('WashLine12', 12, [('shirt', 'fab_white', 1.9), ('towel', 'fab_stripe', 1.5), ('pants', 'fab_denim', 1.2), ('tee', 'fab_red', 1.7), ('shirt', 'fab_check', 1.9)], 'washing line across a lane, 12 long, hooks at x -6 and 6'); line('WashLineSheets', 14, [('sheet', 'fab_white', 4.4), ('sheet', 'fab_stripe', 4.4), ('towel', 'fab_mustard', 1.5)], 'bed sheets, 14 long: nobody sees through them')
+
+
 if __name__ == '__main__':
     w = sys.argv[1:] or ['plaza', 'market', 'street']
     if 'plaza' in w: b = Book('sq_plaza'); r = plaza(b); b.write(r)
+    if 'market' in w: b = Book('sq_market'); r = market(b); M_.pack().survey(rays=32).paint(T).save(); b.write(r)

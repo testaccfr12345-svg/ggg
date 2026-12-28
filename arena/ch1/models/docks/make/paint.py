@@ -129,10 +129,10 @@ class Coat:
         return s
     def dust(s, a=.5, col=SALT, seed=0, lo=.35, corners=.4):
         """lies on what looks up, thicker in corners. In this warehouse it is salt"""
-        c = s.c; u = step(c.N[:, 1], lo, .95); f = c.fbm(1.3, 5, seed + 61, .6); g = c.fbm(17, 2, seed + 62); q = u * step(f + .12 * g + corners * (1 - c.ao), .60 - .42 * a, .95 - .30 * a) * min(1, .35 + a); s.over(np.clip(q * (.62 + .5 * g), 0, .95), col, .93); s.H += q * .010 * g; return s
+        c = s.c; u = step(c.N[:, 1], lo, .95); f = c.fbm(1.3, 5, seed + 61, .6); g = c.fbm(17, 2, seed + 62); q = u * step(f + .12 * g + corners * (1 - c.ao), .60 - .42 * a, .95 - .30 * a) * min(1, .35 + a) * (.60 if tuple(col) == SALT else 1); s.over(np.clip(q * (.62 + .5 * g), 0, .95), col, .93); s.H += q * .010 * g; return s
     def foot(s, h=.8, a=.7, col=SALT, seed=0, crust=True, y0=0.):
         """crust that climbs up from the ground"""
-        c = s.c; t = (c.P[:, 1] - y0) / h + 1.5 * (c.fbm((1.6, .9, 1.6), 5, seed + 71, .6) - .5); q = step(1 - t, .05, .75); f = c.fbm(11, 3, seed + 72); m = np.clip(q * a * (.35 + 1.1 * f), 0, .95); s.over(m, col, .92)
+        c = s.c; t = (c.P[:, 1] - y0) / h + 1.5 * (c.fbm((1.6, .9, 1.6), 5, seed + 71, .6) - .5); q = step(1 - t, .05, .75); f = c.fbm(11, 3, seed + 72); q *= .62 * step(c.fbm((.55, .9, .55), 3, seed + 73) + .35 * step(-t, -.35, 0), .40, .70) if tuple(col) == SALT else 1; m = np.clip(q * a * (.35 + 1.1 * f), 0, .95)   # salt: thin and broken; s.over(m, col, .92)
         if crust: s.H += m * .014 * f
         return s
     def shade(s, a=.55): s.C *= (1 - a * (1 - s.c.ao) - a * .35 * (1 - s.c.cav))[:, None]; return s

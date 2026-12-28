@@ -227,6 +227,14 @@ function SHOW.ride(a, o)
 	end
 	if a[2] ~= "off" and a[2] ~= false then
 		seat = Drive.ride(o.car, o.seat, o)
+		return
+	end
+	local cf, c = o.at and Places.mark(o.at), player.Character
+	local root = cf and c and c:FindFirstChild("HumanoidRootPart")
+	if root then -- beside the car
+		c:PivotTo((cf + Vector3.new(0, 3, 0)) * root.CFrame:ToObjectSpace(c:GetPivot()))
+		root.AssemblyLinearVelocity = Vector3.zero
+		SHOW.place(nil, { look = cf.LookVector })
 	end
 end
 function SHOW.peace(a, o) -- no gun, no fist, no running: among friends

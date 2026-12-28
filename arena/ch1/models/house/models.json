@@ -96,6 +96,16 @@
    "C": "tex/Hs_T_Lime_C.jpg",
    "N": "tex/Hs_T_Lime_N.jpg",
    "R": "tex/Hs_T_Lime_R.png"
+  },
+  "Hs_StoneB": {
+   "C": "tex/Hs_StoneB_C.jpg",
+   "N": "tex/Hs_StoneB_N.jpg",
+   "R": "tex/Hs_StoneB_R.png"
+  },
+  "Hs_Power": {
+   "C": "tex/Hs_Power_C.jpg",
+   "N": "tex/Hs_Power_N.jpg",
+   "R": "tex/Hs_Power_R.png"
   }
  },
  "models": [
@@ -120,10 +130,10 @@
     3.4,
     0.575
    ],
-   "triangles": 2414,
+   "triangles": 1226,
    "meshes": {
     "Rail": {
-     "set": "Hs_Stone",
+     "set": "Hs_StoneB",
      "triangles": 38,
      "size": [
       10.0,
@@ -137,22 +147,22 @@
      ]
     },
     "Balusters": {
-     "set": "Hs_Stone",
-     "triangles": 2376,
+     "set": "Hs_StoneB",
+     "triangles": 1188,
      "size": [
-      9.6514,
+      9.6545,
       2.57,
-      0.8355
+      0.8756
      ],
      "offset": [
-      0.0257,
+      0.0373,
       1.685,
       0.0
      ]
     }
    },
    "textures": [
-    "Hs_Stone"
+    "Hs_StoneB"
    ],
    "colliders": [
     {
@@ -200,7 +210,7 @@
    "triangles": 280,
    "meshes": {
     "Body": {
-     "set": "Hs_Stone",
+     "set": "Hs_StoneB",
      "triangles": 280,
      "size": [
       1.75,
@@ -215,7 +225,7 @@
     }
    },
    "textures": [
-    "Hs_Stone"
+    "Hs_StoneB"
    ],
    "colliders": [
     {
@@ -260,11 +270,11 @@
     13.0,
     4.0
    ],
-   "triangles": 1204,
+   "triangles": 1201,
    "meshes": {
     "Body": {
      "set": "Hs_Stone",
-     "triangles": 728,
+     "triangles": 724,
      "size": [
       10.8,
       13.0,
@@ -278,7 +288,7 @@
     },
     "Logs": {
      "set": "Hs_Stone",
-     "triangles": 356,
+     "triangles": 357,
      "size": [
       3.8232,
       1.2424,
@@ -417,6 +427,349 @@
    ],
    "attributes": {
     "Kind": "Stone"
+   }
+  },
+  {
+   "name": "FuseBox",
+   "file": "FuseBox.fbx",
+   "group": "1 hero",
+   "pivot": "middle of the box, at the wall (+z = room)",
+   "note": "old fuse box, hang the middle 4.6 high. Door opens, Lever = main switch (up = on), pipes run up to 8 high",
+   "size": [
+    2.3,
+    6.0,
+    0.73
+   ],
+   "low": [
+    -1.15,
+    -2.6,
+    0.0
+   ],
+   "high": [
+    1.15,
+    3.4,
+    0.73
+   ],
+   "triangles": 1421,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Power",
+     "triangles": 1118,
+     "size": [
+      2.3,
+      6.0,
+      0.6
+     ],
+     "offset": [
+      0.0,
+      0.4,
+      0.3
+     ]
+    },
+    "Door": {
+     "set": "Hs_Power",
+     "triangles": 151,
+     "size": [
+      2.3,
+      3.2,
+      0.13
+     ],
+     "offset": [
+      0.0,
+      0.0,
+      0.665
+     ]
+    },
+    "Lever": {
+     "set": "Hs_Power",
+     "triangles": 152,
+     "size": [
+      0.66,
+      0.47,
+      0.16
+     ],
+     "offset": [
+      0.0,
+      -0.585,
+      0.39
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Power"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.0,
+      0.33
+     ],
+     "size": [
+      2.3,
+      3.2,
+      0.66
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Door",
+     "at": [
+      -1.15,
+      0.0,
+      0.6
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "open": [
+      0,
+      -118
+     ],
+     "kind": "turn"
+    },
+    {
+     "mesh": "Lever",
+     "at": [
+      0.0,
+      -0.78,
+      0.24
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "open": [
+      0,
+      150
+     ],
+     "kind": "turn"
+    }
+   ],
+   "tags": [
+    "use"
+   ],
+   "attributes": {
+    "Kind": "Metal"
+   }
+  },
+  {
+   "name": "Generator",
+   "file": "Generator.fbx",
+   "group": "1 hero",
+   "pivot": "middle of the foot; control panel looks to +z at its right end",
+   "note": "the generator behind the house. PanelDoor opens, Lever = main switch (up = on), LampRun green, LampStop red. Shakes a little while it runs, smoke at the pipe (.3, 5.1, .05)",
+   "size": [
+    9.8259,
+    5.0984,
+    3.7656
+   ],
+   "low": [
+    -4.5,
+    -0.0431,
+    -1.85
+   ],
+   "high": [
+    5.3259,
+    5.0553,
+    1.9156
+   ],
+   "triangles": 2822,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Power",
+     "triangles": 2577,
+     "size": [
+      9.8259,
+      5.0984,
+      3.7
+     ],
+     "offset": [
+      0.413,
+      2.5061,
+      0.0
+     ]
+    },
+    "PanelDoor": {
+     "set": "Hs_Power",
+     "triangles": 109,
+     "size": [
+      2.02,
+      2.42,
+      0.16
+     ],
+     "offset": [
+      2.95,
+      2.25,
+      1.83
+     ]
+    },
+    "Lever": {
+     "set": "Hs_Power",
+     "triangles": 88,
+     "size": [
+      0.17,
+      0.5897,
+      0.419
+     ],
+     "offset": [
+      3.45,
+      2.2076,
+      1.7061
+     ]
+    },
+    "LampRun": {
+     "color": [
+      90,
+      230,
+      120
+     ],
+     "material": "Neon",
+     "triangles": 24,
+     "size": [
+      0.18,
+      0.18,
+      0.1
+     ],
+     "offset": [
+      2.75,
+      1.6,
+      1.51
+     ]
+    },
+    "LampStop": {
+     "color": [
+      240,
+      60,
+      44
+     ],
+     "material": "Neon",
+     "triangles": 24,
+     "size": [
+      0.18,
+      0.18,
+      0.1
+     ],
+     "offset": [
+      3.08,
+      1.6,
+      1.51
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Power"
+   ],
+   "colliders": [
+    {
+     "at": [
+      -0.05,
+      1.95,
+      0.0
+     ],
+     "size": [
+      8.6,
+      3.9,
+      3.7
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      -1.4,
+      4.4,
+      0.05
+     ],
+     "size": [
+      3.6,
+      0.8,
+      0.8
+     ],
+     "yaw": 0
+    },
+    {
+     "mesh": "PanelDoor",
+     "at": [
+      2.95,
+      2.25,
+      1.79
+     ],
+     "size": [
+      2.0,
+      2.4,
+      0.1
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "PanelDoor",
+     "at": [
+      1.95,
+      0.0,
+      1.79
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "open": [
+      0,
+      -125
+     ],
+     "kind": "turn"
+    },
+    {
+     "mesh": "Lever",
+     "at": [
+      3.45,
+      1.95,
+      1.53
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "open": [
+      0,
+      82
+     ],
+     "kind": "turn"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      2.95,
+      2.5,
+      2.05
+     ],
+     "kind": "bulb",
+     "color": [
+      120,
+      240,
+      150
+     ],
+     "range": 7,
+     "bright": 0.5,
+     "angle": 0,
+     "note": "glow of the panel"
+    }
+   ],
+   "tags": [
+    "cover",
+    "use"
+   ],
+   "attributes": {
+    "Kind": "Metal"
    }
   },
   {
@@ -665,6 +1018,166 @@
    }
   },
   {
+   "name": "GateIron",
+   "file": "GateIron.fbx",
+   "group": "10 garden",
+   "pivot": "middle between the pillars, foot",
+   "note": "gate of the drive for 13.6 between the pillars (GardenPillar at x +-8). Two wings, both turn inwards (+z)",
+   "size": [
+    13.64,
+    10.6845,
+    0.34
+   ],
+   "low": [
+    -6.82,
+    0.22,
+    -0.17
+   ],
+   "high": [
+    6.82,
+    10.9045,
+    0.17
+   ],
+   "triangles": 3064,
+   "meshes": {
+    "WingL": {
+     "set": "Hs_Power",
+     "triangles": 1532,
+     "size": [
+      6.72,
+      10.6845,
+      0.34
+     ],
+     "offset": [
+      -3.46,
+      5.5623,
+      0.0
+     ]
+    },
+    "WingR": {
+     "set": "Hs_Power",
+     "triangles": 1532,
+     "size": [
+      6.72,
+      10.6845,
+      0.34
+     ],
+     "offset": [
+      3.46,
+      5.5623,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Power"
+   ],
+   "colliders": [
+    {
+     "mesh": "WingL",
+     "at": [
+      -3.35,
+      1.6,
+      0.0
+     ],
+     "size": [
+      6.6,
+      3.0,
+      0.3
+     ],
+     "yaw": 0
+    },
+    {
+     "mesh": "WingL",
+     "at": [
+      -3.35,
+      6.3,
+      0.0
+     ],
+     "size": [
+      6.6,
+      6.4,
+      0.3
+     ],
+     "yaw": 0,
+     "note": "bars: bullets may go through"
+    },
+    {
+     "mesh": "WingR",
+     "at": [
+      3.35,
+      1.6,
+      0.0
+     ],
+     "size": [
+      6.6,
+      3.0,
+      0.3
+     ],
+     "yaw": 0
+    },
+    {
+     "mesh": "WingR",
+     "at": [
+      3.35,
+      6.3,
+      0.0
+     ],
+     "size": [
+      6.6,
+      6.4,
+      0.3
+     ],
+     "yaw": 0,
+     "note": "bars: bullets may go through"
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "WingL",
+     "at": [
+      -6.7,
+      0.0,
+      0.0
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "open": [
+      0,
+      -100
+     ],
+     "kind": "turn"
+    },
+    {
+     "mesh": "WingR",
+     "at": [
+      6.7,
+      0.0,
+      0.0
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "open": [
+      0,
+      100
+     ],
+     "kind": "turn"
+    }
+   ],
+   "tags": [
+    "door"
+   ],
+   "attributes": {
+    "Kind": "Metal"
+   }
+  },
+  {
    "name": "PlantSmall",
    "file": "PlantSmall.fbx",
    "group": "10 garden",
@@ -709,6 +1222,53 @@
    "tags": [],
    "attributes": {
     "Kind": "Plant"
+   }
+  },
+  {
+   "name": "PoolLadder",
+   "file": "PoolLadder.fbx",
+   "group": "10 garden",
+   "pivot": "edge of the pool, on the ground, water at +z",
+   "note": "steel ladder",
+   "size": [
+    1.8571,
+    6.4292,
+    1.9885
+   ],
+   "low": [
+    -0.9285,
+    -3.6005,
+    -1.4785
+   ],
+   "high": [
+    0.9285,
+    2.8287,
+    0.51
+   ],
+   "triangles": 680,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Power",
+     "triangles": 680,
+     "size": [
+      1.8571,
+      6.4292,
+      1.9885
+     ],
+     "offset": [
+      0.0,
+      -0.3859,
+      -0.4842
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Power"
+   ],
+   "colliders": [],
+   "tags": [],
+   "attributes": {
+    "Kind": "Metal"
    }
   },
   {
@@ -4080,11 +4640,11 @@
     1.87,
     1.15
    ],
-   "triangles": 114,
+   "triangles": 112,
    "meshes": {
     "Body": {
      "set": "Hs_Stone",
-     "triangles": 114,
+     "triangles": 112,
      "size": [
       2.3,
       1.87,
@@ -6060,7 +6620,7 @@
    "triangles": 944,
    "meshes": {
     "Rail": {
-     "set": "Hs_Stone",
+     "set": "Hs_StoneB",
      "triangles": 944,
      "size": [
       0.52,
@@ -6075,7 +6635,7 @@
     }
    },
    "textures": [
-    "Hs_Stone"
+    "Hs_StoneB"
    ],
    "colliders": [
     {
@@ -6122,7 +6682,7 @@
    "triangles": 688,
    "meshes": {
     "Rail": {
-     "set": "Hs_Stone",
+     "set": "Hs_StoneB",
      "triangles": 688,
      "size": [
       0.52,
@@ -6137,7 +6697,7 @@
     }
    },
    "textures": [
-    "Hs_Stone"
+    "Hs_StoneB"
    ],
    "colliders": [
     {
@@ -6422,7 +6982,7 @@
    "triangles": 85,
    "meshes": {
     "Body": {
-     "set": "Hs_Stone",
+     "set": "Hs_StoneB",
      "triangles": 85,
      "size": [
       7.1,
@@ -6437,7 +6997,7 @@
     }
    },
    "textures": [
-    "Hs_Stone"
+    "Hs_StoneB"
    ],
    "colliders": [
     {
@@ -6483,7 +7043,7 @@
    "triangles": 530,
    "meshes": {
     "Steps": {
-     "set": "Hs_Stone",
+     "set": "Hs_StoneB",
      "triangles": 484,
      "size": [
       7.06,
@@ -6512,7 +7072,7 @@
     }
    },
    "textures": [
-    "Hs_Stone",
+    "Hs_StoneB",
     "Hs_T_Lime"
    ],
    "colliders": [
@@ -6561,10 +7121,10 @@
     18.12,
     0.3673
    ],
-   "triangles": 2903,
+   "triangles": 2907,
    "meshes": {
     "Steps": {
-     "set": "Hs_Stone",
+     "set": "Hs_StoneB",
      "triangles": 484,
      "size": [
       7.06,
@@ -6578,7 +7138,7 @@
      ]
     },
     "Steps2": {
-     "set": "Hs_Stone",
+     "set": "Hs_StoneB",
      "triangles": 484,
      "size": [
       10.59,
@@ -6610,17 +7170,17 @@
      "triangles": 46,
      "size": [
       10.45,
-      6.9,
+      13.9,
       7.0
      ],
      "offset": [
       -8.725,
-      10.45,
+      6.95,
       -13.95
      ]
     },
     "Landing": {
-     "set": "Hs_Stone",
+     "set": "Hs_StoneB",
      "triangles": 85,
      "size": [
       7.1,
@@ -6633,8 +7193,22 @@
       -13.95
      ]
     },
+    "Block": {
+     "set": "Hs_T_Lime",
+     "triangles": 4,
+     "size": [
+      7.0,
+      6.4,
+      7.0
+     ],
+     "offset": [
+      0.0,
+      3.2,
+      -13.95
+     ]
+    },
     "Rail": {
-     "set": "Hs_Stone",
+     "set": "Hs_StoneB",
      "triangles": 944,
      "size": [
       0.52,
@@ -6648,7 +7222,7 @@
      ]
     },
     "Rail2": {
-     "set": "Hs_Stone",
+     "set": "Hs_StoneB",
      "triangles": 814,
      "size": [
       10.767,
@@ -6663,10 +7237,24 @@
     }
    },
    "textures": [
-    "Hs_Stone",
+    "Hs_StoneB",
     "Hs_T_Lime"
    ],
    "colliders": [
+    {
+     "at": [
+      -8.725,
+      3.5,
+      -13.95
+     ],
+     "size": [
+      10.45,
+      7.0,
+      7.0
+     ],
+     "yaw": 0,
+     "note": "closed block under the second flight"
+    },
     {
      "ramp": {
       "low": [
@@ -6723,8 +7311,7 @@
       6.35,
       7.0
      ],
-     "yaw": 0,
-     "note": "only when the room under the landing is closed"
+     "yaw": 0
     }
    ],
    "tags": [

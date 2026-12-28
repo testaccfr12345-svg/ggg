@@ -7,17 +7,21 @@
 --	Stealth.camera(id, on, seconds)	a guard camera off or on again (off for so many seconds)
 --	Stealth.noise(pos, reach)		a thing makes a noise there: whoever hears it goes and looks
 --	Stealth.Call				signal for the brains: group or nil, pos		(alarm)
---	Stealth.Lure				signal for the brains: pos, reach, "light"	(a lamp went out there)
+--	Stealth.dazzle(pos, look, reach, half, seconds)		headlights go on there: men who look into them see nothing for 3 s and do not shoot
+--	Stealth.flag(name, on)			the brains change the world too: the map shows it at once, the director hears "flag:<name>:on|off" and remembers it
+--	Stealth.fix(lamp) -> boolean	somebody has found the switch: this lamp of Senses.lamps() burns again (fixed:<lamp id>), unless its glass is broken
+--	Stealth.Lure				signal for the brains: pos, reach, "light", lamp	(a lamp went out there: the nearest one goes and turns it on again, 4 s with his back to the room. Mark Fix_<lamp id> or Fix_<zone> = where its switch is, else he stands under it)
 --	Stealth.dress(model, aware)		attribute Aware 0..1 in steps of 0.05 (nil = nothing) on a man or a camera
 --
 -- A guard camera = Model in the map with the attribute GuardCamera = "<id>" and a child Head (part or model) that turns around its pivot, lens along -Z. Numbers: Sweep Turn Wait Start (RS.Sweep), Sees 55, Half 24 (half its view, degrees), K 0.9 (how fast it notices), Group.
--- It is off while the map has the flag broke_<id> (shot) or hack_<id> (its picture stands still). It writes on its Model: Aware, Off, Yaw (it follows somebody; nil = it swings to and fro), so the client draws the same.
+-- It sees nothing where it is dark. It is off while the map has the flag broke_<id> (shot) or hack_<id> (its picture stands still). It writes on its Model: Aware, Off, Yaw (it follows somebody; nil = it swings to and fro), so the client draws the same.
 local CollectionService = game:GetService("CollectionService")
 local RunService = game:GetService("RunService")
 local RS = game:GetService("ReplicatedStorage")
 local SSS = game:GetService("ServerScriptService")
 local Hub = require(SSS:WaitForChild("EnemyHub"))
 local Senses = require(SSS:WaitForChild("Senses"))
+local Maps = require(SSS:WaitForChild("Maps"))
 local Sweep = require(RS:WaitForChild("Sweep"))
 
 local V3 = Vector3.new
@@ -34,6 +38,33 @@ lure, Stealth.Lure = signal()
 function Stealth.tell(word)
 	Hub.tell(word) -- the director hears it as an event of this name
 	event:Fire(word)
+end
+
+Stealth.dazzle = Senses.dazzle
+function Stealth.flag(name, on)
+	local map = Senses.map()
+	if map then
+		Maps.flag(map, name, on and true or nil)
+		Stealth.tell("flag:" .. name .. ":" .. (on and "on" or "off"))
+	end
+end
+function Stealth.fix(l)
+	local map = Senses.map()
+	if not map or l.light or map:GetAttribute("F_broke_" .. l.id) then
+		return false
+	end
+	if l.flag and not map:GetAttribute("F_" .. l.flag) then
+		Stealth.flag(l.flag, true)
+	end
+	if l.zone then
+		for _, z in ipairs({ l.zone, l.small }) do
+			if map:GetAttribute("F_dark_" .. z) then
+				Stealth.flag("dark_" .. z, false)
+			end
+		end
+	end
+	Stealth.tell("fixed:" .. l.id)
+	return true
 end
 
 function Stealth.dress(model, aware)
@@ -116,7 +147,7 @@ local function readCams(map)
 			local half = d:GetAttribute("Half") or 24
 			cams[tostring(id)] = {
 				id = tostring(id), model = d, rest = rest, n = Sweep.numbers(d), aware = 0, group = d:GetAttribute("Group"),
-				C = { sight = d:GetAttribute("Sees") or 55, k = d:GetAttribute("K") or 0.9, near = 0 },
+				C = { sight = d:GetAttribute("Sees") or 55, k = d:GetAttribute("K") or 0.9, near = 0, needs = 0.3 },
 				o = { cos = math.cos(math.rad(half)), tall = math.tan(math.rad(math.min(half + 22, 60))) }, seenAt = -99, yaw = 0,
 			}
 			CollectionService:AddTag(d, "Watcher")
@@ -215,7 +246,7 @@ local function watchLamps()
 	end
 	if #out > 0 and #out < 3 then -- one lamp: somebody goes and looks. Three at once: the power is gone, and that is no place to look at
 		for _, l in ipairs(out) do
-			lure:Fire(l.at, 45, "light")
+			lure:Fire(l.at, 45, "light", l)
 		end
 	elseif #out >= 3 then
 		lure:Fire(nil, 0, "power")

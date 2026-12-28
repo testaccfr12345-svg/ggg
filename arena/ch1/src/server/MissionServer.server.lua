@@ -412,7 +412,7 @@ function ACT.count(a)
 	local key, n = a[2], a[3]
 	local step = type(n) == "string" and tonumber(n)
 	counts[key] = step and (counts[key] or 0) + step or tonumber(n) or 0
-	show["count:" .. key] = { { "count", key, counts[key], a[4], a[5] }, {} }
+	show["count:" .. key] = (not a[4] or counts[key] < a[4]) and { { "count", key, counts[key], a[4], a[5] }, {} } or nil -- all of them: nothing to show again after a fall
 	tellShow({ "count", key, counts[key], a[4], a[5] })
 	event("count:" .. key .. ":" .. counts[key])
 end
@@ -698,12 +698,24 @@ function ACT.ride(a) -- he sits in a car (or stands in it). Here his body goes a
 	local on = onoff(a[2])
 	ride = on and { car = a.car, seat = a.seat, stand = a.stand, limit = a.limit } or nil
 	show.ride = on and { split(a) } or nil
-	anchor(on)
 	P:SetAttribute("Riding", on or nil)
-	if not on and a.at and Hub.mark(a.at) then
-		put(Hub.mark(a.at).CFrame)
+	if on then
+		anchor(true)
+		tellShow(a)
+		return
 	end
-	tellShow(a)
+	tellShow(a) -- first his client lets go of the seat and puts himself beside the car, else it would pull him back into it
+	anchor(false)
+	local p, mine = a.at and Hub.mark(a.at), run
+	if p then
+		put(p.CFrame)
+		task.delay(0.6, function()
+			local root = P.Character and P.Character:FindFirstChild("HumanoidRootPart")
+			if run == mine and not ride and root and (root.Position - p.Position).Magnitude > 9 then
+				put(p.CFrame)
+			end
+		end)
+	end
 end
 
 -- everything else is shown by the client. wait = true: go on when he says it is over
@@ -760,7 +772,7 @@ local function perform(list, whole, again, mine, my) -- whole = goes on when the
 				guard("line " .. i .. " " .. tostring(a[1]), ACT[a[1]], a, over)
 			end
 		end
-		if not whole and list == M.beats[beat].enter and not over() then
+		if not whole and not over() and list == M.beats[beat].enter then
 			did = math.max(did, i)
 		end
 	end
@@ -1069,9 +1081,17 @@ function start(id, goOn, hand) -- hand = a checkpoint written by hand (tests)
 		end
 		return
 	end
+	local ok, made = pcall(require, box)
+	if not ok or type(made) ~= "table" or not made.beats then
+		warn("MISSION: the part " .. id .. " does not start: " .. tostring(made))
+		if workspace:GetAttribute("Phase") ~= "menu" then
+			quit()
+		end
+		return
+	end
 	run += 1
 	turn += 1
-	M, part = require(box), Chapter.get(id)
+	M, part = made, Chapter.get(id)
 	D = M.data or {}
 	M.data = D
 	workspace:SetAttribute("Mission", id)

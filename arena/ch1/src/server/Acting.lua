@@ -231,7 +231,8 @@ function Acting.travel(me, where, o) -- he always gets there: a story can not wa
 		return false
 	end
 	Acting.rise(me)
-	if ((cf.Position - me.hrp.Position) * FLAT).Magnitude > 0.25 then
+	local d = cf.Position - me.hrp.Position + UP * 3
+	if (d * FLAT).Magnitude > 0.25 or math.abs(d.Y) > 2.5 then
 		local ok
 		for _ = 1, 3 do
 			ok = Acting.step(me, cf.Position, table.clone(o))

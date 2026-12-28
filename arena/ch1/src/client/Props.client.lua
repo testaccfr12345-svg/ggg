@@ -26,6 +26,7 @@ local player = Players.LocalPlayer
 local remote = RS:WaitForChild("Mission")
 local Clock, Places, Lines, Loot, Drive = require(RS:WaitForChild("Clock")), require(RS:WaitForChild("Places")), require(RS:WaitForChild("Lines")), require(RS:WaitForChild("Loot")), require(RS:WaitForChild("Drive"))
 local Use, Held = require(RS:WaitForChild("Use")), require(RS:WaitForChild("Held"))
+local Chapter = require(RS:WaitForChild("Missions"):WaitForChild("Chapter"))
 
 local function bindable(name) -- one of the client's own bells: whoever comes first makes it
 	local e = RS:FindFirstChild(name)
@@ -735,6 +736,10 @@ end
 
 -- ===== a map comes, a new try begins =====
 local links = {}
+local function home() -- the map a part begins on
+	local M = Places.mission()
+	return M and (M.map or Chapter.get(M.id).map)
+end
 local function prompts()
 	for id, h in pairs(handles) do
 		h:remove()
@@ -743,7 +748,7 @@ local function prompts()
 	for id, u in pairs(Places.uses()) do
 		if u.at then
 			handles[id] = prompt(id, u)
-		else
+		elseif (u.map or home()) == map.Name then -- map = it belongs to another map of this part
 			warn("Props: the use " .. id .. " has no place")
 		end
 	end

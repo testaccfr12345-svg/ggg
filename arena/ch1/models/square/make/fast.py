@@ -126,7 +126,7 @@ def hit(B, ox, oy, oz, dx, dy, dz, tmax, any_, two=True):
         if C[n] == 0: st[sp] = L[n]; st[sp + 1] = L[n] + 1; sp += 2; continue
         for i in range(L[n], L[n] + C[n]):
             px = dy * E2[i, 2] - dz * E2[i, 1]; py = dz * E2[i, 0] - dx * E2[i, 2]; pz = dx * E2[i, 1] - dy * E2[i, 0]; det = E1[i, 0] * px + E1[i, 1] * py + E1[i, 2] * pz
-            if abs(det) < 1e-12: continue
+            if abs(det) < 1e-12 or (not two and det < 0): continue
             q = 1 / det; tx = ox - A[i, 0]; ty = oy - A[i, 1]; tz = oz - A[i, 2]; u = (tx * px + ty * py + tz * pz) * q
             if u < 0 or u > 1: continue
             qx = ty * E1[i, 2] - tz * E1[i, 1]; qy = tz * E1[i, 0] - tx * E1[i, 2]; qz = tx * E1[i, 1] - ty * E1[i, 0]; v = (dx * qx + dy * qy + dz * qz) * q

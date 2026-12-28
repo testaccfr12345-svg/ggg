@@ -38,7 +38,8 @@ def border(P, g, first, seg):
 
 def pack(pieces, S=1024, margin=3, start=None, show=True):
     """pieces = [triangles (n,3,2) in studs]. Returns (scale, [(quarter turns, x, y)]): pixel = turned(p) * scale + (x, y). Big pieces first, small ones fall into the gaps"""
-    lib.place_piece.restype = I; W = (S + 63) // 64; area = [np.abs((t[:, 1, 0] - t[:, 0, 0]) * (t[:, 2, 1] - t[:, 0, 1]) - (t[:, 1, 1] - t[:, 0, 1]) * (t[:, 2, 0] - t[:, 0, 0])).sum() / 2 for t in pieces]
+    lib.place_piece.restype = I; W = (S + 63) // 64; full = lambda t: float((raster(*(np.ceil(np.ptp(t.reshape(-1, 2), axis=0) * 24).astype(int) + 2).tolist(), (t - t.reshape(-1, 2).min(0)) * 24 + 1, None)['id'] >= 0).sum()) / 576   # pieces that lie on each other count once
+    area = [full(t) for t in pieces]
     turned = lambda t, q: t if q == 0 else np.stack([-t[..., 1], t[..., 0]], -1) if q == 1 else -t if q == 2 else np.stack([t[..., 1], -t[..., 0]], -1)
     ext = [np.ptp(t.reshape(-1, 2), axis=0) for t in pieces]; order = sorted(range(len(pieces)), key=lambda i: -(max(ext[i]) * 1.0 + min(ext[i]) * 2.0)); pad = margin / 2
 
@@ -61,9 +62,9 @@ def pack(pieces, S=1024, margin=3, start=None, show=True):
             _, q, m = best; lib.place_piece(I(S), V(occ), I(m[1]), I(m[2]), V(m[0]), ctypes.byref(x), ctypes.byref(y), I(1)); out[i] = (q, x.value - m[3][0], y.value - m[3][1])
         return out
     k = start or (S * S * .80 / max(sum(area), 1e-9)) ** .5; good = None; lo, hi = 0, None
-    for _ in range(12):
+    for _ in range(14):
         o = attempt(k)
-        if o: good = (k, o); lo = k; k = k * 1.05 if hi is None else (lo + hi) / 2
+        if o: good = (k, o); lo = k; k = k * 1.07 if hi is None else (lo + hi) / 2
         else: hi = k; k = k * .95 if not lo else (lo + hi) / 2
         if lo and hi and hi / lo < 1.012: break
     if show: print('packed', len(pieces), 'pieces, filled', round(sum(area) * good[0] ** 2 / S / S, 3), 'scale', round(good[0], 1), flush=True)
