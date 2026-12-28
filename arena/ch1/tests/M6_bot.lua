@@ -6,6 +6,7 @@ local remote, ask, more = RS:WaitForChild("Mission"), RS:WaitForChild("BotAsk", 
 local Places, Loot = require(RS:WaitForChild("Places")), require(RS:WaitForChild("Loot"))
 local KIND, REAL = workspace:GetAttribute("Run_") or "quiet", workspace:GetAttribute("Bot") == "real"
 local FACTS = { bags0 = { bags = 0 }, bags2 = { bags = 2 }, bags3 = { bags = 3 }, nodoor = { nuevoDead = true }, loud = { bags = 1 } }
+T.script([[ shared.Use, shared.Held, shared.Hud = require(game.ReplicatedStorage.Use), require(game.ReplicatedStorage.Held), require(game.ReplicatedStorage.HudText) ]])
 local function out(...) print(string.format("BOT %6.1f", T.now()), ...) end
 local function wrong(...) out("WRONG", ...) end
 local plan, mine = 0, {}
@@ -81,8 +82,15 @@ local function use(id, no)
 	player:Move(Vector3.zero)
 	local far = (at - T.root().Position).Magnitude
 	if far > (type(u) == "table" and u.reach or 7) + 2.5 then wrong("too far for", id, string.format("%.1f", far)) end
-	if type(u) == "table" and u.hold then nap(u.hold) end
-	out("USE", id) remote:FireServer("use", id) nap(0.3)
+	local hud = player.PlayerGui:FindFirstChild("HitHUD")
+	T.look(at) local e = os.clock() + 2.5 -- the real word has to stand on the screen, the real button is pressed
+	while shared.Use.shown() ~= id and os.clock() < e do T.look(at) task.wait() check() end
+	if shared.Use.shown() ~= id then wrong("no word on the screen for", id, "there is", tostring(shared.Use.shown()), "at", string.format("%.1f", far)) remote:FireServer("use", id) nap(0.4) return end
+	out("PRESS", id, tostring(select(2, shared.Use.shown())))
+	hud.UsePressed:Fire() nap((type(u) == "table" and u.hold or 0) + 0.15) hud.UseReleased:Fire() nap(0.6)
+	e = os.clock() + 8
+	while shared.Held.up() and os.clock() < e do nap(1.2) hud.UsePressed:Fire() nap(0.1) hud.UseReleased:Fire() end -- reads, turns the page, puts it away
+	if shared.Held.up() then wrong("does not go out of his hand:", id) shared.Held.close(true) end
 end
 local function tell(id) remote:FireServer("event", id) nap(0.1) end
 local function fall(n, how) if lives(n) then out(n, "falls") ask:InvokeServer("fall", n, how or "choke") nap(0.2) end end
@@ -115,7 +123,7 @@ function P.hill()
 	if KIND == "wrong" then use("rifle", true) use("van", true) end
 	if FACTS[KIND] and FACTS[KIND].bags == 0 then nap(3) if lives("M6_6") then wrong("somebody goes home without a bag") end else heard("M6_6_01", 40) heard("M6_6_02", 20) end
 	heard("M6_ROSA_03", 30)
-	if KIND ~= "wrong" then wait4(function() return usable("van") end, 10, "the photo") use("van") nap(2) tell("away:photo5") end -- wrong: he does not take it, she gives it to him
+	if KIND ~= "wrong" then wait4(function() return usable("van") end, 10, "the photo") use("van") end -- wrong: he does not take it, she gives it to him
 	heard("M6_ROSA_01", 40) heard("M6_ELENA_01", 20)
 	wait4(function() return flag("briefed") end, 20, "briefed")
 	if not map():GetAttribute("T_photo5") then wrong("no photo 5") end
@@ -144,17 +152,16 @@ end
 function P.locked()
 	go("GardenHide2") heard("M6_16_02", 60) use("kitchen", true) fall("M6_5") fall("M6_16") nap(1) use("key") nap(0.5) go("NUEVO") use("kitchen") nap(1) go("KITCHEN")
 end
-function P.switch() if KIND ~= "loud" then use("S1") tell("away:sheet") end use("cellar") nap(1) go("SWITCH") use("switch") nap(20) wrong("still in the cellar") end
+function P.switch() if KIND ~= "loud" then use("S1") end use("cellar") nap(1) go("SWITCH") use("switch") nap(20) wrong("still in the cellar") end
 function P.marble() go("HALLM") crouch(true) heard("M6_10_03", 45) wait4(function() return flag("heavyGone") end, 8, "the big man leaves") nap(4) go("CARDS") end
 function P.marble_loud() go("HALLM") nap(1) if not REAL then set("M6_7", "combat") nap(8) end
 	if REAL then more:InvokeServer("shot") fight({ "M6_7", "M6_8", "M6_9S", "M6_10", "M6_11", "M6_12", "M6_13" }) else for _, n in { "M6_7", "M6_8", "M6_9S", "M6_10", "M6_11", "M6_12", "M6_13" } do fall(n, "shot") end end
 	if not flag("loudHouse") then wrong("nobody came down") end go("CARDS") end
 function P.cards()
-	crouch(true) go("ROOM1" and "M6_11") if not flag("loudHouse") then heard(FACTS[KIND] and (FACTS[KIND].bags or 1) >= 2 and "GONE_M6_11_02" or "GONE_M6_12_01", 15) end
-	use("longdoor", true)
+	crouch(true) go("M6_12") if not flag("loudHouse") then heard(FACTS[KIND] and (FACTS[KIND].bags or 1) >= 2 and "M6_11_03" or "M6_12_02", 20) end
 	for _, n in { "M6_13", "M6_12", "M6_11" } do fall(n) end crouch(false)
-	go("M6_12") use("cards") nap(1) tell("away:cards") nap(0.4)
-	if (usable("photo6")) then use("photo6") end wait4(function() return map():GetAttribute("T_photo6") end, 3, "photo 6") nap(0.5)
+	use("cards") heard("M6_ELENA_08", 6)
+	use("photo6") wait4(function() return map():GetAttribute("T_photo6") end, 3, "photo 6") nap(0.5)
 	go("FloorC5") use("longdoor") nap(1.2) if not flag("buzzed") then wrong("no message at the third door") end go("LAMPS") nap(10) wrong("still at the door") end
 function P.lamps()
 	go("LAMPS") nap(4) if not lives("BODYGUARD") then wrong("nobody waits in the dark") end use("studydoor", true)
@@ -214,12 +221,12 @@ local RUNS = {
 		door = function() go("CutTop", "CutLow", "Ditch", "UnderRoad", "GARDEN") nap(1) use("chain") go("NUEVO") heard("M6_YOU_01", 30) go("KITCHEN") end, -- walks through the call and past everybody
 		switch = function() go("KITCHEN") use("S1") use("cellar") nap(1) go("SWITCH") go("KITCHEN") go("SWITCH") use("switch") nap(25) wrong("still in the cellar") end,
 		marble = function() go("HALLM") nap(1) use("table") use("service") nap(1) go("DownServants") go("CARDS") nap(3) wrong("not upstairs") end, -- the back stairs at once
-		cards = function() tell("nocard") use("longdoor", true) go("FloorC4") go("RoomFar" and "FloorC2") use("S2") go("M6_13") go("M6_12") use("cards") tell("away:cards") nap(0.4) if (usable("photo6")) then use("photo6") end nap(0.5) go("FloorC5") use("longdoor") nap(1) go("LAMPS") nap(10) wrong("still at the door") end,
+		cards = function() go("FloorC4") go("RoomFar" and "FloorC2") use("S2") go("M6_13") go("M6_12") use("cards") nap(0.4) use("photo6") nap(0.5) go("FloorC5") use("longdoor") nap(1) go("LAMPS") nap(10) wrong("still at the door") end,
 		lamps = function() go("LAMPS") nap(4) use("studydoor", true) fall("BODYGUARD", "shot") nap(0.5) use("studydoor", true) for _, i in { 4, 2, 3, 1 } do go("Lamp" .. i) use("lamp" .. i) end go("Lamp4") use("studydoor") nap(1) go("STUDY") nap(10) wrong("still in the long room") end,
 	}),
 }
-if KIND == "silent" then -- he does not tap: the word on the screen stays unanswered
-	T.script([[ local H = require(game.ReplicatedStorage.HudText) H.choice = function(l) task.wait(l[1] == "TAP TAP" and 12 or 0) return 1 end ]])
+if KIND ~= "silent" then -- he taps. silent: the word on the screen runs out
+	T.script([[ local H = require(game.ReplicatedStorage.HudText) H.choice = function() task.wait(0.6) return 1 end ]])
 end
 
 local R, count = RUNS[KIND], {}

@@ -536,7 +536,14 @@
     "Kind": "metal"
    },
    "castShadow": true,
-   "note": "hang the middle 4.2 high. LedBad shows only after a mistake"
+   "note": "hang the middle 4.2 high. LedBad shows only after a mistake",
+   "spots": {
+    "use": [
+     0,
+     0,
+     0.9
+    ]
+   }
   },
   {
    "name": "DrainFoot",
@@ -668,7 +675,29 @@
     "Kind": "metal"
    },
    "castShadow": true,
-   "note": "one length = 10, put them on top of each other without a gap. Holds at 1.0 3.2 6.0 8.4: hands and feet of the climber"
+   "note": "one length = 10, put them on top of each other without a gap. Holds at 1.0 3.2 6.0 8.4: hands and feet of the climber",
+   "spots": {
+    "hold1": [
+     0,
+     1,
+     0.85
+    ],
+    "hold2": [
+     0,
+     3.2,
+     0.85
+    ],
+    "hold3": [
+     0,
+     6,
+     0.85
+    ],
+    "hold4": [
+     0,
+     8.4,
+     0.85
+    ]
+   }
   },
   {
    "name": "DrainTop",
@@ -926,7 +955,19 @@
     "Kind": "wood"
    },
    "castShadow": true,
-   "note": "7 x 5 fields with name cards. PrintShop = eight envelopes in the field PRINT SHOP (3rd row, middle, x 0, y 3.0). The field GARAGE is empty, its card is struck out"
+   "note": "7 x 5 fields with name cards. PrintShop = eight envelopes in the field PRINT SHOP (3rd row, middle, x 0, y 3.0). The field GARAGE is empty, its card is struck out",
+   "spots": {
+    "printShop": [
+     0,
+     3.1,
+     1.4
+    ],
+    "garage": [
+     2.32,
+     3.1,
+     1.4
+    ]
+   }
   },
   {
    "name": "ImposingTable",
@@ -1209,6 +1250,7 @@
       0.0
      ],
      "kind": "spot",
+     "mesh": "Bulb",
      "dir": [
       0,
       -1,
@@ -1229,7 +1271,14 @@
     "Kind": "lamp"
    },
    "castShadow": true,
-   "note": "rim 12.6 under the hook: 7.4 high in a room of 20. The big hand reaches it. For a lower or higher ceiling scale the y of the whole model"
+   "note": "rim 12.6 under the hook: 7.4 high in a room of 20. The big hand reaches it. For a lower or higher ceiling scale the y of the whole model",
+   "spots": {
+    "push": [
+     0,
+     -11.6,
+     1.5
+    ]
+   }
   },
   {
    "name": "MainSwitch",
@@ -1349,7 +1398,14 @@
     "Kind": "metal"
    },
    "castShadow": true,
-   "note": "hang the middle 4.3 high. Lamp: Neon while the power is on, dark glass when off. Pipes go 1.2 up and .8 down from the box"
+   "note": "hang the middle 4.3 high. Lamp: Neon while the power is on, dark glass when off. Pipes go 1.2 up and .8 down from the box",
+   "spots": {
+    "hand": [
+     0,
+     1.0,
+     1.19
+    ]
+   }
   },
   {
    "name": "NameWall",
@@ -1465,7 +1521,14 @@
     "Painted",
     "Half",
     "Readable"
-   ]
+   ],
+   "spots": {
+    "wipe": [
+     0,
+     2.6,
+     0.4
+    ]
+   }
   },
   {
    "name": "PaperPallet",
@@ -1473,7 +1536,7 @@
    "group": "print shop",
    "size": [
     4.2066,
-    3.66,
+    3.18,
     3.3
    ],
    "low": [
@@ -1483,7 +1546,7 @@
    ],
    "high": [
     2.1566,
-    3.66,
+    3.18,
     1.65
    ],
    "foot": 0.0,
@@ -1495,12 +1558,12 @@
      "triangles": 94,
      "size": [
       4.0416,
-      3.23,
+      2.75,
       3.0376
      ],
      "offset": [
       0.1359,
-      2.045,
+      1.805,
       -0.0288
      ]
     },
@@ -1926,7 +1989,19 @@
     "Kind": "wood"
    },
    "castShadow": true,
-   "note": "two places for pistols lying on their side, muzzle to the left (-x), sights to the back: middle (0.0, .20, 0.46) = front, (0.0, .20, -0.38) = back. The black one lies in the back one, the front one is empty, the card lies in it"
+   "note": "two places for pistols lying on their side, muzzle to the left (-x), sights to the back: middle (0.0, .20, 0.46) = front, (0.0, .20, -0.38) = back. The black one lies in the back one, the front one is empty, the card lies in it",
+   "spots": {
+    "gun": [
+     0,
+     0.2,
+     -0.38
+    ],
+    "gunEmpty": [
+     0,
+     0.2,
+     0.46
+    ]
+   }
   },
   {
    "name": "PlasticCover",
@@ -1948,13 +2023,13 @@
     2.9324
    ],
    "foot": 0.0399,
-   "triangles": 2200,
+   "triangles": 1100,
    "pivot": "middle of the foot",
    "meshes": {
     "Sheet": {
      "set": "P5_Plastic",
      "alpha": true,
-     "triangles": 2200,
+     "triangles": 1100,
      "size": [
       6.4879,
       3.6184,
@@ -1992,7 +2067,8 @@
    ],
    "kind": "cloth",
    "attributes": {
-    "Kind": "cloth"
+    "Kind": "cloth",
+    "DoubleSided": true
    },
    "castShadow": false,
    "note": "painters' plastic over something 3.7 x 3.2 x 2.8 (PaperPallet stands under it, put it there: you see it through). Low cover"
@@ -2017,13 +2093,13 @@
     0.3731
    ],
    "foot": -12.13,
-   "triangles": 1300,
+   "triangles": 676,
    "pivot": "middle of the wooden bar, upper edge of the plastic",
    "meshes": {
     "Sheet": {
      "set": "P5_Plastic",
      "alpha": true,
-     "triangles": 1248,
+     "triangles": 624,
      "size": [
       7.9932,
       12.1,
@@ -2083,7 +2159,8 @@
    "tags": [],
    "kind": "cloth",
    "attributes": {
-    "Kind": "cloth"
+    "Kind": "cloth",
+    "DoubleSided": true
    },
    "castShadow": false,
    "note": "12 long: hang the bar 12.3 above the floor; Cords go 6.6 up to a beam (leave them away under a low ceiling). You see men behind it as shadows. No collider: give it one that bullets go through if he shall not walk through"
@@ -2108,13 +2185,13 @@
     0.3715
    ],
    "foot": -12.1296,
-   "triangles": 1252,
+   "triangles": 652,
    "pivot": "middle of the wooden bar, upper edge of the plastic",
    "meshes": {
     "Left": {
      "set": "P5_Plastic",
      "alpha": true,
-     "triangles": 624,
+     "triangles": 312,
      "size": [
       4.078,
       12.0996,
@@ -2129,7 +2206,7 @@
     "Right": {
      "set": "P5_Plastic",
      "alpha": true,
-     "triangles": 576,
+     "triangles": 288,
      "size": [
       3.6655,
       12.0995,
@@ -2227,7 +2304,8 @@
    "tags": [],
    "kind": "cloth",
    "attributes": {
-    "Kind": "cloth"
+    "Kind": "cloth",
+    "DoubleSided": true
    },
    "castShadow": false,
    "note": "with a slit in the middle to walk through"
@@ -2853,7 +2931,29 @@
     "Cycle": 2.4
    },
    "castShadow": true,
-   "note": "The old press. Front (+z) = flywheel, gears, lever, step. Sheets go in on the right, over the drum, out on the left. cycle attribute = seconds for one sheet. Belt has no movement of its own: let it shiver .01. Use point for START: (-1.35, 4.2, 2.3). Hidden thing: D + E scratched beside the lever. Sound place (0, 3, 0)"
+   "note": "The old press. Front (+z) = flywheel, gears, lever, step. Sheets go in on the right, over the drum, out on the left. cycle attribute = seconds for one sheet. Belt has no movement of its own: let it shiver .01. Use point for START: (-1.35, 4.2, 2.3). Hidden thing: D + E scratched beside the lever. Sound place (0, 3, 0)",
+   "spots": {
+    "use": [
+     -1.35,
+     4.2,
+     2.6
+    ],
+    "sound": [
+     0,
+     3,
+     0
+    ],
+    "man": [
+     -0.9,
+     0.7,
+     2.9
+    ],
+    "sheet": [
+     -5.6,
+     3.9,
+     0
+    ]
+   }
   },
   {
    "name": "PrintSheet",
@@ -3057,7 +3157,14 @@
     "Kind": "wood"
    },
    "castShadow": true,
-   "note": "the closed print shop: windows rubbed white from the inside, the blue name comes through the white of the board. Way in 4.2 x 8.1. Behind the glass nothing is seen: no room needed"
+   "note": "the closed print shop: windows rubbed white from the inside, the blue name comes through the white of the board. Way in 4.2 x 8.1. Behind the glass nothing is seen: no room needed",
+   "spots": {
+    "door": [
+     6.25,
+     3.6,
+     1.2
+    ]
+   }
   },
   {
    "name": "Skylight",
@@ -3265,7 +3372,14 @@
     "Kind": "glass"
    },
    "castShadow": true,
-   "note": "hole in the roof 5.2 x 7.4; the frame goes 1.2 down into it (thickness of the roof). The wing at -z stays shut: give it a box ((0, 1.55, -1.9), (5.2, .3, 3.9))"
+   "note": "hole in the roof 5.2 x 7.4; the frame goes 1.2 down into it (thickness of the roof). The wing at -z stays shut: give it a box ((0, 1.55, -1.9), (5.2, .3, 3.9))",
+   "spots": {
+    "jump": [
+     0,
+     1.2,
+     2.0
+    ]
+   }
   },
   {
    "name": "TypeCabinet",
@@ -3582,7 +3696,14 @@
     "Kind": "plastic"
    },
    "castShadow": true,
-   "note": "hang the middle 4.4 high; cable goes 2.2 down. On the dial somebody wrote: don't pick up"
+   "note": "hang the middle 4.4 high; cable goes 2.2 down. On the dial somebody wrote: don't pick up",
+   "spots": {
+    "hand": [
+     0,
+     0.62,
+     0.7
+    ]
+   }
   }
  ],
  "groups": {

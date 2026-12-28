@@ -25,7 +25,7 @@
 55_map_church.lua   map=Map_Church makes=ServerStorage.Maps.Map_Church after=54_map_church_materials.lua    arena/ch1/build/data/catalog.json arena/ch1/maps/Map_Church/layout.json
 54_map_m4b.lua      map=Map_M4b makes=ServerStorage.Maps.Map_M4b    arena/ch1/build/data/catalog.json arena/ch1/maps/Map_M4b/layout.json arena/ch1/models/docks/models.json arena/ch1/src/shared/StreetLoop.lua
 55_map_m5.lua       map=Map_M5 makes=ServerStorage.Maps.Map_M5    arena/ch1/maps/Map_M5/layout.json
-56_map_m6.lua       map=Map_M6 makes=ServerStorage.Maps.Map_M6,MaterialService.Hs_T_Lime,MaterialService.Hs_T_Room,MaterialService.Hs_T_Peeled,MaterialService.Hs_T_FloorWood,MaterialService.Hs_T_FloorClay,MaterialService.Hs_T_FloorCheck,MaterialService.Hs_T_Ceiling,MaterialService.Hs_T_Talavera,MaterialService.Hs_T_TileWhite,MaterialService.Hs_T_Wallpaper    arena/ch1/build/data/m6_layout.json
+56_map_m6.lua       map=Map_M6 makes=ServerStorage.Maps.Map_M6,MaterialService.Hs_T_Lime,MaterialService.Hs_T_Room,MaterialService.Hs_T_Peeled,MaterialService.Hs_T_FloorWood,MaterialService.Hs_T_FloorClay,MaterialService.Hs_T_FloorCheck,MaterialService.Hs_T_Ceiling,MaterialService.Hs_T_Talavera,MaterialService.Hs_T_TileWhite,MaterialService.Hs_T_Wallpaper,MaterialService.M6G_Grass,MaterialService.M6G_Forest,MaterialService.M6G_Gravel,MaterialService.M6G_Mud,MaterialService.M6G_Rock    arena/ch1/build/data/m6_layout.json
 53_map_m3.lua       map=Map_M3 makes=ServerStorage.Maps.Map_M3    arena/ch1/maps/Map_M3/layout.json
 50_map_m1.lua       map=Map_M1 makes=ServerStorage.Maps.Map_M1 after=40_film_sets.lua    arena/ch1/build/data/catalog.json arena/ch1/maps/Map_M1/layout.json
 52_map_m2.lua       map=Map_M2 makes=ServerStorage.Maps.Map_M2    arena/ch1/maps/Map_M2/layout.json

@@ -63,16 +63,17 @@ D.cues = {
 	M5_COUNTER_F_03 = { look = "you" },
 	M5_ROSA_02 = { act = "point", len = 1.2 },
 }
-D.fists = { -- his way to fight, as a line of FightRules.MAN and one of FightRules.MOOD: slow, every blow told long before, two of them and you lie
-	man = { big = { life = 170, hard = 4.4, sloppy = 0.5, tell = 1.35, poise = 220, moods = { { 1, "big" } }, ends = 0, how = "beaten", circle = 1.4, stance = 1.25, first = { "power" } } },
-	mood = { big = { style = "cold", pace = 0.75, gap = { 1.1, 2 }, ring = 4.8, guard = { 0.6, 0.3, 0.1 }, damage = 1, likes = { power = 4, haymaker = 3, uppercut = 2, shove = 2 } } },
+D.fists = { -- his way to fight, as a line of FightRules.MAN and one of FightRules.MOOD: slow, every blow told long before, three of them and you lie
+	man = { big = { life = 170, hard = 3.2, sloppy = 0.5, tell = 1.35, poise = 220, moods = { { 1, "big" } }, ends = 0, how = "beaten", circle = 1.4, stance = 1.25, first = { "power" } } },
+	mood = { big = { style = "cold", pace = 0.75, gap = { 1.1, 2 }, ring = 4.8, guard = { 0.6, 0.3, 0.1 }, damage = 1, likes = { power = 5, uppercut = 3, shove = 2 } } },
 }
 D.big = { life = 300, lit = 45, dark = 20, stun = 1.5, light = 0.4, step = 7, ear = 18, grab = 6.6, lose = 9, catch = 1.5, throw = 22 } -- lit, dark = the most one bullet takes in the light and out of it: one shoots at what one sees. stun = times, while he holds the bag
 
 -- ===== things he uses. What the map does not say itself =====
 D.uses = {
-	pipe = { need = "roof", again = true },
-	lock = { need = "!backdoor,!roof,!picked" },
+	pipe = { need = "roof,wiped", again = true },
+	lock = { need = "!backdoor,!roof,!picked,wiped", again = true },
+	dial = { again = true }, box = { need = "!hacked", again = true },
 	storedoor = { beats = {} }, -- one switch for the press and the iron door: it runs open with the press
 	friday = { paper = "shelf" },
 	safenote = { paper = "note" },
@@ -90,7 +91,7 @@ D.looks = {
 	press = { mark = "Press", reach = 26, cone = 14, hold = 0.6 },
 }
 D.loot = { m4 = { who = "M5_9", thing = "M4A1", verb = "TAKE", label = "M4A1", side = "right", away = 1.8, always = true } }
-D.dials = { nine = { to = 9 }, seventeen = { to = 17, ear = true }, thirty = { to = 30 } } -- Puzzle.dial(id): the number of this turn. ear = by the stethoscope only
+D.puzzles = { lock = { level = 1 }, box = { level = 1 }, nine = { level = 1, numbers = { 9 } }, seventeen = { level = 1, numbers = { 17 } }, thirty = { level = 1, numbers = { 30 } } } -- the safe in three turns: people talk in between
 D.drives = { vanOut = { speed = 11, stop = true } } -- slow, lights off: it lasts as long as the talk in the van
 D.pace = 9 -- with a bag nobody runs
 D.targets = { "Gate", "EYES", "SafeKneel", "Load" }

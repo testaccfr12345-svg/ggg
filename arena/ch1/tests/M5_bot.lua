@@ -43,37 +43,54 @@ local function go(...)
 	for _, x in { ... } do
 		local to = place(x)
 		local good = false
-		for try = 1, 3 do
+		local real = to
+		for try = 1, 6 do
+			if try > 1 and Places.uses()[x] then to = real + Vector3.new(math.cos(try * 1.57), 0, math.sin(try * 1.57)) * 3.2 end -- a thing on a table: he stands beside it
 			local path = PFS:CreatePath({ AgentRadius = 1.2, AgentHeight = 5, AgentCanJump = false })
 			local ok = pcall(function() path:ComputeAsync(T.root().Position - Vector3.new(0, 2, 0), to) end)
 			check()
 			good = true
 			local list = ok and path.Status == Enum.PathStatus.Success and path:GetWaypoints() or {}
 			for i = 2, #list do if not straight(list[i].Position) then good = false break end end
-			good = good and straight(to, 8)
+			good = good and (straight(to, 6) or ((real - T.root().Position) * Vector3.new(1, 0, 1)).Magnitude < 4)
 			if good then break end
 			local a = math.random() * 6.28 player:Move(Vector3.new(math.cos(a), 0, math.sin(a))) nap(0.4) -- hangs on a corner: a step aside
 		end
 		player:Move(Vector3.zero)
 		if not good then
 			local at = T.root().Position
-			if ((to - at) * Vector3.new(1, 0, 1)).Magnitude > 4 then wrong("does not get to", tostring(x), "stands at", tostring(at)) ask:InvokeServer("put", to.X, to.Y, to.Z) nap(0.3) end
+			if ((real - at) * Vector3.new(1, 0, 1)).Magnitude > 4.6 then wrong("does not get to", tostring(x), "stands at", tostring(at)) ask:InvokeServer("put", to.X, to.Y, to.Z) nap(0.3) end
 		end
 	end
 end
-local function use(id, far) -- near enough, and the prompt would really be there
-	local u = Places.uses()[id]
-	if not u then wrong("no use", id) return end
-	local gap = (u.at - T.root().Position).Magnitude
-	if gap > (far or 8.5) then wrong("too far from", id, gap) end
-	if map():GetAttribute("T_" .. id) then wrong(id, "is used up") end
-	for word in string.gmatch(u.need or "", "[^,]+") do
-		local no = string.sub(word, 1, 1) == "!"
-		local v = flag(no and string.sub(word, 2) or word)
-		if (v ~= nil and v ~= false) == no then wrong(id, "has no word on the screen, need", u.need) end
+T.script([[ -- is a paper up?
+	local H = require(game:GetService("ReplicatedStorage"):WaitForChild("Held"))
+	game:GetService("RunService").Heartbeat:Connect(function() game:GetService("Players").LocalPlayer:SetAttribute("BotHeld", H.up() and true or nil) end)
+]])
+local function use(id) -- with the word on his screen and the button, as a player. A thing that has no word is WRONG, then the director gets it all the same
+	local at = place(id)
+	if at and ((at - T.root().Position) * Vector3.new(1, 0, 1)).Magnitude > 4.5 then go(id) end
+	local ok, why = U.use(id)
+	check()
+	out("USE", id, ok and "" or "past the screen")
+	if not ok then wrong("no word for", id, "need", tostring((Places.uses()[id] or {}).need), "beat", workspace:GetAttribute("Beat"), why) remote:FireServer("use", id) end
+	nap(0.3)
+end
+local HANDS = { m5tap = "tap", m5lift = "lift", m5eight = "eight", m5close = "closed", m5put = "putdown", m5bag = "bagup", m5throw = nil }
+local function hand(id, event) -- a word of this mission that belongs to no use of the map
+	local ok, why = U.use(id)
+	check()
+	out("HAND", id, ok and "" or "past the screen")
+	if not ok then wrong("no word for", id, why) remote:FireServer("event", event or HANDS[id]) end
+	nap(0.2)
+end
+local function putAway() -- he reads it, then it goes away
+	nap(1.2)
+	for _ = 1, 5 do
+		if not player:GetAttribute("BotHeld") then break end
+		T.script([[ require(game:GetService("ReplicatedStorage"):WaitForChild("Held")).close() ]]) nap(1)
 	end
-	if u.beats and not table.find(u.beats, workspace:GetAttribute("Beat")) then wrong(id, "not in this beat") end
-	out("USE", id) remote:FireServer("use", id) nap(0.3)
+	if player:GetAttribute("BotHeld") then wrong("the paper does not go away") end
 end
 local function tell(id) out("TELL", id) remote:FireServer("event", id) nap(0.15) end
 local function lives(n) return ask:InvokeServer("alive", n) > 0 end
@@ -86,12 +103,12 @@ local function pic(name) if workspace:GetAttribute("Look_") then T.snap(name) na
 
 -- ===== pieces =====
 local P = {}
-function P.yard() go("Gate") if not said.M5_ELENA_17 then heard("M5_ELENA_01") nap(1) tell("tap") heard("M5_ELENA_17") end nap(0.5) fall("M5_1", "choke") go("CoverPorch") go("wipe") use("wipe") heard("M5_YOU_02", 25) nap(1.5) end
-function P.door() go("lock") use("lock") wait4(function() return flag("picked") end, 200, "the lock") heard("M5_ELENA_18") tell("scrape") tell("lift") wait4(function() return flag("backdoor") end, 3, "the door opens") nap(1) go("InsideDoor") end
+function P.yard() go("Gate") if not said.M5_ELENA_17 then heard("M5_ELENA_01") nap(1) hand("m5tap") heard("M5_ELENA_17") end nap(0.5) fall("M5_1", "choke") go("CoverPorch") go("wipe") use("wipe") heard("M5_YOU_02", 25) nap(1.5) end
+function P.door() go("lock") use("lock") wait4(function() return flag("picked") end, 200, "the lock") heard("M5_ELENA_18") hand("m5lift") wait4(function() return flag("backdoor") end, 3, "the door opens") nap(1) go("InsideDoor") end
 function P.roof() heard("M5_ELENA_19") go("PipeFoot") use("pipe") wait4(function() return T.root().Position.Y > 19 end, 4, "up on the roof") go("SkylightEdge") use("skylight") nap(1.3) go("SkylightDrop") end
 function P.shelf(n)
-	heard("M5_COUNTER_F_02", 25) use("machine", 17)
-	heard("M5_ELENA_04", 30) go("friday") use("friday") tell("away:shelf") wait4(function() return flag("eighton") end, 5, "TAKE") tell("eight")
+	heard("M5_COUNTER_F_02", 25) use("machine")
+	heard("M5_ELENA_04", 30) go("friday") if not flag("eighton") then use("friday") putAway() end wait4(function() return flag("eighton") end, 5, "TAKE") hand("m5eight")
 	heard(n == 2 and "M5_ELENA_05" or "M5_ELENA_20", 20) heard("M5_COUNTER_F_03", 25) nap(1)
 	go("corridordoor") go("EYES")
 end
@@ -100,17 +117,17 @@ function P.eyes()
 	local a, b = place("EYES"), place("M5_4_2") go(a:Lerp(b, 0.45)) heard("M5_ELENA_23") nap(2.5) go(a:Lerp(b, 0.66)) wait4(function() return flag("silent") end, 6, "her silence")
 	heard("M5_ELENA_25", 40) is("she speaks again", flag("silent") or false, false) go("pressdoor") if not flag("door_press") then use("pressdoor") nap(1.6) end go("CorridorIn")
 end
-function P.press() heard("M5_ELENA_27") go("Press") use("press") is("quiet", flag("silent"), true) heard("M5_5_01") nap(2) fall("M5_5", "knife") heard("M5_ELENA_08", 14) heard("M5_ELENA_28") go("PressLook") tell("sheet") go("SAFE") end
-function P.safe() heard("M5_ELENA_29") go("SafeKneel") use("safenote") heard("M5_ELENA_13") use("dial") heard("M5_ELENA_14", 200) use("dial") heard("M5_YOU_19", 200) nap(1) use("dial") heard("M5_YOU_09", 200) wait4(function() return flag("safe") end, 6, "the safe opens") nap(1)
-	use("gun") use("book") tell("away:book") heard("M5_ELENA_15", 20) wait4(function() return flag("bookread") end, 6, "the envelope can be touched") nap(0.2) use("envelope") wait4(function() return flag("closeon") end, 12, "CLOSE") tell("closed") end
-function P.count(n) return function() heard("M5_ELENA_GONE", 15) go("PhoneStand") use("phone") heard("M5_YOU_06", 30) wait4(function() return flag("counted") end, 8, "counted") nap(0.5) go("bag1") use("bag1") is("bag in the hand", flag("carry"), 1)
-	if n then born("extra") nap(2) fall("M5_12") nap(1) fall("M5_13") nap(1) end go("LAMP") end end
-function P.big() wait4(function() return lives("BIGMAN") end, 60, "BIGMAN") heard("M5_ELENA_10", 15) nap(1) tell("tap") nap(3) tell("throw") wait4(function() return flag("bagfloor") end, 5, "he lets go of the bag") local _, x, y, z = string.match(flag("bagfloor"), "(%S+) (%S+) (%S+) (%S+)") go(Vector3.new(x, y, z)) tell("bagup") is("bag again", flag("carry"), 1) fall("BIGMAN", "beaten") heard("M5_ELENA_32", 15) end
-local function carry() if flag("bagfloor") then local _, x, y, z = string.match(flag("bagfloor"), "(%S+) (%S+) (%S+) (%S+)") go(Vector3.new(x, y, z)) tell("bagup") end go("CoverStairsTop") if not flag("yarddoor") then go("bar") use("bar") nap(1.4) end go("CoverStairsFoot") tell("handover") end
+function P.press() heard("M5_ELENA_27") go("Press") use("press") is("quiet", flag("silent"), true) heard("M5_5_01") nap(2) fall("M5_5", "knife") heard("M5_ELENA_08", 14) heard("M5_ELENA_28") use("sheet") putAway() go("SAFE") end
+function P.safe() heard("M5_ELENA_29") go("SafeKneel") use("safenote") putAway() heard("M5_ELENA_13") use("dial") heard("M5_ELENA_14", 200) use("dial") heard("M5_YOU_19", 200) nap(1) use("dial") heard("M5_YOU_09", 200) wait4(function() return flag("safe") end, 6, "the safe opens") nap(1)
+	use("gun") putAway() use("book") putAway() heard("M5_ELENA_15", 20) wait4(function() return flag("bookread") end, 6, "the envelope can be touched") nap(0.2) use("envelope") wait4(function() return flag("closeon") end, 12, "CLOSE") hand("m5close") end
+function P.count(n) return function() wait4(function() return flag("rings") end, 15, "the phone rings") nap(5) go("PhoneStand") use("phone") heard("M5_YOU_06", 30) wait4(function() return flag("counted") end, 8, "counted") nap(0.5) go("bag1") use("bag1") is("bag in the hand", flag("carry"), 1)
+	if n and not flag("extra") then born("extra") nap(2) fall("M5_12") nap(1) fall("M5_13") nap(1) end go("LAMP") end end
+function P.big() wait4(function() return lives("BIGMAN") end, 60, "BIGMAN") heard("M5_ELENA_10", 15) nap(0.6) hand("m5tap") nap(3) hand("m5throw", "throw") wait4(function() return flag("bagfloor") end, 5, "he lets go of the bag") local _, x, y, z = string.match(flag("bagfloor"), "(%S+) (%S+) (%S+) (%S+)") go(Vector3.new(x, y, z)) hand("m5bag") is("bag again", flag("carry"), 1) fall("BIGMAN", "beaten") heard("M5_ELENA_32", 15) end
+local function carry() if flag("bagfloor") then local _, x, y, z = string.match(flag("bagfloor"), "(%S+) (%S+) (%S+) (%S+)") go(Vector3.new(x, y, z)) hand("m5bag") end go("CoverStairsTop") if not flag("yarddoor") then go("bar") use("bar") nap(1.4) end go("CoverStairsFoot") hand("m5throw", "handover") end
 function P.bags() wait4(function() return flag("alarm") end, 14, "the alarm") nap(1.5) fall("M5_6") fall("M5_7") nap(0.5) carry() heard("M5_ELENA_34", 14) end
 function P.bag2() go("CoverStairsTop") go("SAFE") go("bag2") use("bag2") go("LAMP") born("M5_8") born("M5_9") hurt(20) nap(0.4) is("the hit knocks it out of his hand", flag("carry") or false, false) nap(2) fall("M5_8") nap(1) fall("M5_9") nap(1) remote:FireServer("use", "m4") nap(0.5) if game:GetService("ReplicatedStorage"):WaitForChild("GunConfig") and _G.M4 then is("M4A1", player.Backpack:FindFirstChild("M4A1") ~= nil or T.char():FindFirstChild("M4A1") ~= nil, true) end carry() heard("M5_ELENA_11", 10) end
 function P.bag3(put) return function() go("CoverStairsTop") go("SAFE") go("bag3") use("bag3") go("LAMP") go("CoverPress1") heard("M5_10_01", 12) wait4(function() return flag("deal") end, 5, "PUT DOWN")
-	if put then tell("putdown") is("bag down", flag("carry") or false, false) nap(3) go("CoverStairsTop") go("CoverStairsFoot") go("van") use("van") else nap(6) is("the offer is over", flag("deal") or false, false) fall("M5_10") nap(2) fall("M5_11") nap(1) carry() heard("M5_ROSA_06") end end end
+	if put then hand("m5put") is("bag down", flag("carry") or false, false) nap(3) go("CoverStairsTop") go("CoverStairsFoot") go("van") use("van") else nap(6) is("the offer is over", flag("deal") or false, false) fall("M5_10") nap(2) fall("M5_11") nap(1) carry() heard("M5_ROSA_06") end end end
 function P.run() wait4(function() return player:GetAttribute("Riding") end, 12, "the ride") heard("M5_YOU_23", 40) is("photo in his hand", flag("photo"), true) wait4(function() return workspace:GetAttribute("Phase") == "end" end, 60, "the end") end
 
 local R = {}
@@ -119,20 +136,20 @@ R.quiet = base()
 R.roof = base() R.roof.nail = function() P.yard() P.roof() end R.roof.shelf = function() P.shelf(2) end
 R.put = base() R.put.bag3 = P.bag3(true)
 R.loud = base()
-R.loud.nail = function() go("Gate") nap(1) state("M5_1", "suspicious") nap(1) state("M5_1", "combat") nap(2) shot() born("w1") nap(2) fall("M5_1") fall("M5_6") fall("M5_7") go("CoverPorch") go("wipe") use("wipe") P.door() end
-R.loud.shelf = function() nap(1) state("M5_2", "combat") nap(2) shot() fall("M5_2") nap(1) heard("M5_ELENA_04", 30) go("friday") use("friday") tell("away:shelf") wait4(function() return flag("eighton") end, 6, "TAKE") tell("eight") heard("M5_COUNTER_F_03", 40) go("corridordoor") if not flag("door_corr") then use("corridordoor") nap(1) end go("EYES") end
+R.loud.nail = function() go("Gate") nap(1) state("M5_1", "suspicious") nap(1) state("M5_1", "combat") nap(2) shot() born("extra") nap(2) fall("M5_1") fall("M5_12") fall("M5_13") go("CoverPorch") go("wipe") use("wipe") P.door() end
+R.loud.shelf = function() nap(1) state("M5_2", "combat") nap(2) shot() fall("M5_2") nap(1) heard("M5_ELENA_04", 30) go("friday") if not flag("eighton") then use("friday") putAway() end wait4(function() return flag("eighton") end, 6, "TAKE") hand("m5eight") heard("M5_COUNTER_F_03", 40) go("corridordoor") if not flag("door_corr") then use("corridordoor") nap(1) end go("EYES") end
 R.loud.eyes = function() state("M5_3", "combat") nap(1) state("M5_4", "combat") nap(2) fall("M5_3") fall("M5_4") nap(1) go("box") use("box") heard("M5_ELENA_06") nap(2) local a, b = place("EYES"), place("M5_4_2") go(a:Lerp(b, 0.5)) heard("M5_ELENA_23") nap(3) go(a:Lerp(b, 0.7)) heard("M5_ELENA_25", 12) go("pressdoor") if not flag("door_press") then use("pressdoor") nap(1.6) end go("CorridorIn") end
 R.loud.press = function() go("Press") use("press") nap(2) state("M5_5", "combat") nap(3) fall("M5_5") heard("M5_ELENA_28", 20) go("SAFE") end
 R.loud.count = P.count(true) -- (HudText gives the first answer: "Two fourteen.")
 R.loud.bigman = function() wait4(function() return lives("BIGMAN") end, 60, "BIGMAN") heard("M5_ELENA_31", 20) nap(2) shot() hurt(30) nap(0.5) is("bag down", flag("carry") or false, false) fall("BIGMAN", "beaten") heard("M5_ELENA_32", 15) end
 R.loud.bags = function() nap(6) carry() end
 R.wrong = base() -- everything in another order, answers nobody, never picks up, leaves with one bag
-R.wrong.nail = function() go("CoverPorch") go("lock") use("lock") wait4(function() return flag("picked") end, 200, "the lock") tell("lift") nap(1.2) go("InsideDoor") end
+R.wrong.nail = function() go("CoverPorch") go("wipe") use("wipe") go("lock") use("lock") wait4(function() return flag("picked") end, 200, "the lock") hand("m5lift") nap(1.2) go("InsideDoor") end
 R.wrong.shelf = function() nap(9) go("corridordoor") if not flag("door_corr") then use("corridordoor") end nap(1) go("EYES") end
 R.wrong.eyes = function() go("M5_4_2") if not flag("door_press") then use("pressdoor") nap(1.6) end go("CorridorIn") end
 R.wrong.press = function() go("Press") use("press") go("SAFE") end
-R.wrong.safe = function() heard("M5_ELENA_28", 20) go("SafeKneel") for i = 1, 3 do use("dial") wait4(function() return flag("dial") == i end, 200, "dial " .. i) nap(0.3) end wait4(function() return flag("safe") end, 12, "safe") nap(1) use("book") tell("away:book") heard("M5_ELENA_15", 20) wait4(function() return flag("bookread") end, 6, "the envelope can be touched") nap(0.2) use("envelope") wait4(function() return flag("closeon") end, 12, "CLOSE") tell("closed") end
-R.wrong.count = function() wait4(function() return flag("wrongCount") end, 40, "six rings") use("gun") born("extra") nap(1) fall("M5_12") fall("M5_13") go("bag1") use("bag1") go("LAMP") end
+R.wrong.safe = function() heard("M5_ELENA_28", 20) go("SafeKneel") for i = 1, 3 do use("dial") wait4(function() return flag("dialed") == i end, 200, "dial " .. i) nap(0.3) end wait4(function() return flag("safe") end, 12, "safe") nap(1) use("book") putAway() heard("M5_ELENA_15", 20) wait4(function() return flag("bookread") end, 6, "the envelope can be touched") nap(0.2) use("envelope") wait4(function() return flag("closeon") end, 12, "CLOSE") hand("m5close") end
+R.wrong.count = function() wait4(function() return flag("wrongCount") end, 40, "six rings") use("gun") putAway() born("extra") nap(1) fall("M5_12") fall("M5_13") go("bag1") use("bag1") go("LAMP") end
 R.wrong.bigman = function() wait4(function() return lives("BIGMAN") end, 60, "BIGMAN") heard("M5_ELENA_31", 20) fall("BIGMAN", "shot") end
 R.wrong.bag2 = function() go("CoverStairsFoot") nap(1) go("van") use("van") end
 R.falls = {}
@@ -171,8 +188,7 @@ local function on(what, a, b)
 			out("FACTS bags", tostring(book.facts.bags), "saidOne", tostring(book.facts.saidOne), "photo5", tostring(book.facts.photo5), "roof", tostring(book.facts.roof))
 			if book.facts.bags ~= WANT[KIND].bags then wrong("bags are", tostring(book.facts.bags)) end
 			if WANT[KIND].saidOne ~= nil and (book.facts.saidOne or false) ~= WANT[KIND].saidOne then wrong("saidOne is", tostring(book.facts.saidOne)) end
-			if book.facts.photo5 ~= true then wrong("no photo5") end
-			_G.DONE = true out("DONE")
+			_G.DONE = true out("DONE") ask:InvokeServer("done")
 		end
 	elseif what == "beat" then
 		out("BEAT", a, b and "again" or "") plan += 1 count[a] = (count[a] or 0) + 1

@@ -13,8 +13,12 @@ d = {'set': 'm5', 'about': {
     'climb to a roof 20 high': [['DrainFoot', 0, 0, 0, 0], ['DrainPipe', 0, 1.6, 0, 0], ['DrainPipe', 0, 11.6, 0, 0, 'cut or sink the last one'], ['DrainTop', 0, 18.2, 0, 0]],
     'beam frame of the press room': [['BeamBlackPost', -9.4, 0, 0, 0], ['BeamBlackPost', 9.4, 0, 0, 0], ['BeamBlack20', 0, 20, 0, 0], ['BeamBlackBrace', -8.85, 18.75, 0, 0], ['BeamBlackBrace', 8.85, 18.75, 0, 180]],
     'letters': [['TypeCabinet', 0, 0, 0, 0], ['ImposingTable', 7.5, 0, 0, 0], ['TypeCase', 8.7, 3.0, 0, 8]]}}
+SPOTS = {'PressOld': {'use': [-1.35, 4.2, 2.6], 'sound': [0, 3, 0], 'man': [-.9, .7, 2.9], 'sheet': [-5.6, 3.9, 0]}, 'MainSwitch': {'hand': [0, 1.0, 1.19]}, 'PistolCase': {'gun': [0, .2, -.38], 'gunEmpty': [0, .2, .46]}, 'LampPress': {'push': [0, -11.6, 1.5]},
+         'EnvelopeShelf': {'printShop': [0, 3.1, 1.4], 'garage': [2.32, 3.1, 1.4]}, 'WallPhone': {'hand': [0, .62, .7]}, 'CameraBox': {'use': [0, 0, .9]}, 'NameWall': {'wipe': [0, 2.6, .4]}, 'DrainPipe': {'hold1': [0, 1, .85], 'hold2': [0, 3.2, .85], 'hold3': [0, 6, .85], 'hold4': [0, 8.4, .85]},
+         'Skylight': {'jump': [0, 1.2, 2.0]}, 'ShopFrontWhite': {'door': [6.25, 3.6, 1.2]}}
 for m in d['models']:
     if m['name'] == 'NameWall': m['either'] = ['Painted', 'Half', 'Readable']
+    m.update({k: {'spots': v} for k, v in SPOTS.items()}.get(m['name'], {}))
     d['groups'].setdefault(m.get('group', 'print shop'), []).append(m['name'])
 save_manifest(d); cat = {}
 for m in d['models']:
@@ -31,5 +35,6 @@ for m in d['models']:
     if m['colliders']: e['solid'] = [{k: v for k, v in c.items() if k != 'yaw' or v} for c in m['colliders']]; e['solidMat'] = SOLID.get(m['kind'], 'Metal')
     if m['attributes']: e['attr'] = {k: v for k, v in m['attributes'].items() if not isinstance(v, list)}
     if m['castShadow']: e['shadow'] = True
+    if m['attributes'].get('DoubleSided'): e['double'] = True
     cat[m['name']] = e
 json.dump(cat, open(OUT + '/catalog.json', 'w'), indent=1); print('models', len(d['models']), 'triangles', sum(m.get('triangles', 0) for m in d['models']), 'sets', len(d['sets']))
