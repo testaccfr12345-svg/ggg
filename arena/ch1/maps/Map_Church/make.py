@@ -191,7 +191,7 @@ L["things"] += [
     dict(kind="Organ", name="Harmonium", at=[5.6, 0, -2.6], yaw=180),
     dict(kind="GalleryDoor", name="GalleryDoor", at=[-20, 0, -7.2]),
     dict(kind="FoodShelf", name="FoodShelf", at=[-19, 0, -16]),
-    dict(kind="Bucket", name="Bucket", at=[13.6, 0, -14.6]),
+    dict(kind="Bucket", name="Bucket", at=[18.8, 0, -13]),
     dict(kind="FloorCandle", name="FloorCandleL", model="FloorCandle", at=[AX - 5.4, 1, -69]),
     dict(kind="FloorCandle", name="FloorCandleR", model="FloorCandle", at=[AX + 5.4, 1, -69]),
     dict(kind="Bench", name="YardBench", model="Sq_Bench", at=[-9, YARD, 31.4], yaw=180),
@@ -279,11 +279,11 @@ for n, x, y, z, a, b, c, note in CAM:
 L["areas"] = [["FORECOURT", X0, X1, 11.2, Z1, YARD, 9], ["PORCH", P0, P1, 1.4, 11, YARD, 9], ["CHURCH", -20, 20, -80, 0, 0, 12], ["DOOR", SX - 3, SX + 3, -6, 1.2, 0, 9], ["AISLE", 12.4, 20, -30.5, -6, 0, 9], ["ROW3", 1, 13, -45.8, -38.6, 0, 9], ["SIDEALTAR", 13, 20, -50, -37.5, 0, 9]]
 L["uses"] = [
     ["coin", [18.1, 3.8, BZ + 1.1], dict(Verb="COIN", Again=True, Reach=6.5), "only if COIN is a button of the place and not a choice of the scene"],
-    ["folder", [2.6, SEAT + .1, E - .15], dict(Verb="TAKE", Label="FOLDER", Reach=14), "the same; the folder on the bench is gone afterwards by itself"],
+    ["folder", [2.6, SEAT + .1, E - .15], dict(Verb="TAKE", Label="FOLDER", Reach=14), "the same, with flag folderTaken"],
 ]
 L["paths"] = [["vanArrive", dict(Speed=20, Stop=True), [[52, ROAD, 43], [40, ROAD, 43], [28, ROAD, 44], [15.5, ROAD, 44.4]]], ["vanLeave", dict(Speed=22, Start=True), [[15.5, ROAD, 44.4], [-8, ROAD, 43], [-34, ROAD, 43], [-52, ROAD, 43]]]]
 L["rooms"] = [["church", -20, 20, 0, 26, -84, 0], ["awning", P0, P1, PORCH, 10, 1.3, 7.8]]
-L["noises"] = [["drip", 13.6, .9, -14.6, dict(Every=4.5, In=True)], ["spot_mains", 17.4, 10, BZ + 3.6, dict(Lamp="K1", In=True, Loud=.5)], ["spot_gutter", P0 - .9, YARD + .4, 8, dict(Rain=True)]]
+L["noises"] = [["drip", 18.8, .9, -13, dict(Every=4.5, In=True)], ["spot_mains", 17.4, 10, BZ + 3.6, dict(Lamp="K1", In=True, Loud=.5)], ["spot_gutter", P0 - .9, YARD + .4, 8, dict(Rain=True)]]
 
 # ===== lamps =====
 WARM, COIN, WAX, MOON = [255, 214, 170], [255, 226, 186], [255, 190, 128], [150, 180, 232]

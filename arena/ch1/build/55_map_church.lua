@@ -112,7 +112,7 @@ for _, a in L.arches do
 	local cuts = { 5.5, 4.05, 3.8, 3.3, 2.7, 2.0, 1.1, 0 }
 	for i = 1, a[5] and #cuts - 1 or 0 do -- the wall over the round opening, in slices behind the ring
 		local out, into = cuts[i], cuts[i + 1]
-		local foot = i == 1 and 0 or math.sqrt(math.max(0, R0 ^ 2 - out ^ 2)) + 0.3
+		local foot = i == 1 and 0 or math.sqrt(math.max(0, R0 ^ 2 - into ^ 2)) + 0.08
 		for _, s in { -1, 1 } do
 			local p = piece(m, at, V(out - into, 5.6 - foot, 1.9), V(s * (out + into) / 2, foot + (5.6 - foot) / 2, 0), "Lime", { CastShadow = true })
 			p:SetAttribute("Surface", true)
@@ -417,9 +417,9 @@ for _, t in L.things do
 		MAKE[t.kind](m, at)
 		m.WorldPivot = at
 	end
-	if t.kind == "Folder" then
-		m:SetAttribute("Kind", "item")
-		m:SetAttribute("Id", "folder")
+	if t.kind == "Folder" or t.kind == "Phone" then -- flags folderTaken, phoneTaken: she picks it up
+		m:SetAttribute("Kind", "hide")
+		m:SetAttribute("Flag", string.lower(t.kind) .. "Taken")
 	elseif t.name == "Coin1" or t.name == "Coin3" then -- she takes them one after the other: flags coin1, coin3
 		m:SetAttribute("Kind", "hide")
 		m:SetAttribute("Flag", string.lower(t.name))

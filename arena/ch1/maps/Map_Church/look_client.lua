@@ -47,7 +47,7 @@ for _, n in string.split(CAMS, ";") do
 	else
 		from, to = map.Marks[name].Position - Vector3.new(0, 0.2, 0), map.Marks[name .. "To"].Position - Vector3.new(0, 0.2, 0)
 	end
-	T.cam(from, to, FOV)
+	T.cam(from, to)
 	light()
 	task.wait(1)
 	print("CAM", n, T.now())

@@ -697,34 +697,34 @@
    "group": "m4",
    "size": [
     6.6666,
-    4.9445,
+    4.919,
     15.9007
    ],
    "low": [
     -3.3333,
-    0.0087,
+    0.0,
     -7.9503
    ],
    "high": [
     3.3333,
-    4.9533,
+    4.919,
     7.9503
    ],
-   "foot": 0.0087,
-   "triangles": 11219,
+   "foot": 0.0,
+   "triangles": 11253,
    "pivot": "middle on the ground, front = -z",
    "meshes": {
     "Body": {
      "set": "M4_StationWagon",
-     "triangles": 7961,
+     "triangles": 7983,
      "size": [
       6.6666,
-      4.4606,
+      4.4365,
       15.9007
      ],
      "offset": [
       0.0,
-      2.723,
+      2.7007,
       0.0
      ]
     },
@@ -765,7 +765,7 @@
     },
     "Grille": {
      "set": "M4_StationWagon",
-     "triangles": 166,
+     "triangles": 168,
      "size": [
       2.6,
       0.56,
@@ -837,13 +837,13 @@
      "set": "M4_StationWagon",
      "triangles": 498,
      "size": [
-      0.7586,
-      2.0224,
+      0.76,
+      2.0311,
       1.9932
      ],
      "offset": [
-      2.4593,
-      1.0199,
+      2.46,
+      1.0156,
       -4.7499
      ]
     },
@@ -851,13 +851,13 @@
      "set": "M4_StationWagon",
      "triangles": 498,
      "size": [
-      0.7586,
-      2.0224,
+      0.76,
+      2.0311,
       1.9932
      ],
      "offset": [
-      -2.4593,
-      1.0199,
+      -2.46,
+      1.0156,
       -4.7501
      ]
     },
@@ -865,13 +865,13 @@
      "set": "M4_StationWagon",
      "triangles": 498,
      "size": [
-      0.7586,
-      2.0224,
+      0.76,
+      2.0311,
       1.9932
      ],
      "offset": [
-      2.4593,
-      1.0199,
+      2.46,
+      1.0156,
       4.3501
      ]
     },
@@ -879,20 +879,20 @@
      "set": "M4_StationWagon",
      "triangles": 498,
      "size": [
-      0.7586,
-      2.0224,
+      0.76,
+      2.0311,
       1.9932
      ],
      "offset": [
-      -2.4593,
-      1.0199,
+      -2.46,
+      1.0156,
       4.3499
      ]
     },
     "Marks": {
      "set": "M4_CarMarks",
      "alpha": true,
-     "triangles": 174,
+     "triangles": 184,
      "size": [
       5.7975,
       1.719,
@@ -1131,34 +1131,34 @@
    "group": "m4",
    "size": [
     6.6666,
-    4.9445,
+    4.919,
     15.9007
    ],
    "low": [
     -3.3333,
-    0.0087,
+    0.0,
     -7.9503
    ],
    "high": [
     3.3333,
-    4.9533,
+    4.919,
     7.9503
    ],
-   "foot": 0.0087,
-   "triangles": 11219,
+   "foot": 0.0,
+   "triangles": 11253,
    "pivot": "middle on the ground, front = -z",
    "meshes": {
     "Body": {
      "set": "M4_StationWagon",
-     "triangles": 10195,
+     "triangles": 10219,
      "size": [
       6.6666,
-      4.9445,
+      4.919,
       15.9007
      ],
      "offset": [
       0.0,
-      2.481,
+      2.4595,
       0.0
      ]
     },
@@ -1228,7 +1228,7 @@
     "Marks": {
      "set": "M4_CarMarks",
      "alpha": true,
-     "triangles": 174,
+     "triangles": 184,
      "size": [
       5.7975,
       1.719,

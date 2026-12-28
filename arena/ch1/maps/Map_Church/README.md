@@ -5,24 +5,26 @@ Made by `python3 maps/Map_Church/make.py` (writes layout.json, src/shared/Look/M
 
 -z = altar, +x = right hand of the player who comes in. Floor of the church y 0, raised part y 1, porch -0.6, forecourt -2.4, road -3. Inside 40 wide, 80 long, 41 high under the ridge.
 
-**The place.** A parish with one aisle: money was there for the arches on the right only, on the left flat pillars answer them. Everything here costs a coin or was brought by somebody: the lamp on a coin box, the shelf with food people leave for people, the bucket under the leak. No figures, no crosses.
-**The way.** Forecourt (gate behind him, van in front of it) > stairs > porch > door > low and dark under the gallery (11 high) > the high nave. From `You1` he sees the one warm lamp through the arches and her back before it; from there the centre aisle goes over patches of moonlight.
-**Why she sits there.** Row 3, outer end: the coin box stands beside the end of her pew, she reaches it without getting up, three coins lie ready. Behind her (seen from `YouTalk`) the candles stand left of her head and the lamp right of it. When the lamp goes out the candles are what is left.
+Names out of story/script_m4.json: `CHURCH`, `Row3`, `SideDoor`.
+**The place.** A parish with one aisle: there was money for the arches on the right only, on the left flat pillars answer them. The big door has been shut for years, people use the small one at the side. Everything here costs a coin or was brought by somebody: the lamp on a coin box, the shelf with food people leave for people, the bucket under the leak. No figures, no crosses.
+**The way.** Gate, small lit door and side aisle lie in one line: he sees the porch lamp from the first second. Inside the aisle leads to the coin lamp half way on the right and to the three rows of candles at its end, the moonlit nave stands behind the arches on his left.
+**The scene.** Row6, Row4, Row3End have a free line to her face: no column, no bench. From Row6 he sees her back, the pillar with the box and the lamp in one picture. The candles are 36 studs away from her: when the lamp goes out the room stays readable, her face does not.
 
 ## How the mission drives it
 | what | how |
 |---|---|
-| start | `map Map_Church, CHURCH` (he stands at the gate in the rain, van behind him) |
-| door | use `door` sets the flag `churchDoor` by itself, both leaves swing in and stay open (Rosa needs them open). Shut again: `flag churchDoor, false` |
-| clack, dark | `power coin, off` (flag `dark_coin`), `power coin, on` = light. Works today: both lamps K1 K2 and the glowing glass go out, a dark bulb stays |
-| coins | flag `coin1` = the first is gone, `coin3` = the third is gone, `coinStraight` = she pushes the middle one into the line (0.5 s) |
-| COIN of the player | use `coin` at the box (from `YouCoin`), or a choice in the scene |
-| folder | use `folder`: it is gone afterwards by itself |
-| Elena | `sit` on mark `Elena` (pose sit_chair) · turned: same seat, mark `ElenaTurn` (45 degrees left, her head does the other 70: chest and legs stay together) · stands: `ElenaStand` · leaves: `ElenaAisle` or through the row to `ElenaOut`, `ElenaPorch` |
-| Rosa | mark `Rosa`: on the porch, close to the step stone. One foot goes on it (top y 0, z 1.3 to 2.7), she is not lower than y -0.6. From `YouTalk` and `YouOut` she stands in the open door |
-| van | model `Van` in Moving stands at the gate from the start. Drive.go("Van", "vanArrive") or "vanLeave". Closed: nobody climbs in here. The next part starts under black |
-| cameras | mark `CamX` = the eye (its lower side), mark `CamXTo` = what it looks at: `{ "shot", "CamBack", "CamBackTo" }` |
-| rain | Graphics.rain as everywhere, inside only the drops on the glass and their shadows on the floor (beams of the map, they move by themselves) |
+| start | `map Map_Church, CHURCH` (he stands in the forecourt in the rain, the van behind him in the gate) |
+| side door | flag `sideDoor`: open at `enter:PORCH`, shut again at `enter:AISLE` (it swings in to the wall and is solid while shut), open for Rosa at the end. Sounds door_open, door_shut |
+| clack, dark | `power coin, off` (flag `dark_coin`), `power coin, on` = light. Lamps K1, K2 and the glowing glass go, a dark bulb stays |
+| coins | flags `coin1`, `coin3` = this one is gone · `coinStraight` = the middle one is pushed into the line (0.5 s) |
+| SEND COIN TAKE | choices of the scene. The uses `coin` and `folder` are there too if you want them as buttons of the place |
+| folder, her phone | flags `folderTaken`, `phoneTaken`: not on the bench any more (she has it in her hands) |
+| Elena | seat `Row3` (her back to him) · `Row3Side` = the same seat sideways, face to the lamp · to the box: `ElenaStep` > `ElenaAtBox`, about four steps · at the end `ElenaStand`, out by `ElenaOut` |
+| you | `Enter` > `Row6` > `Row4` > `Row3End` > `CoinBox` > `Folder` |
+| Rosa | `SideDoor`: she stands on the porch (y -0.6), one foot goes on the step stone (top y 0, z 1.3 to 2.7) |
+| van | model `Van` in Moving stands behind the gate from the start. Path vanArrive, vanLeave. Closed: nobody climbs in here |
+| look led | marks `CamXTo` are the points of the 7 camera notes: CamRow6To (her back), CamBoxTo, CamWindowTo (tall window, for both dark parts), CamRow3To (her face), CamCoinsTo, CamSlotTo, CamDoorTo (Rosa) |
+| rain | outside Graphics.rain; inside only the water on the panes and its shadows on the floor (beams of the map, they move by themselves) |
 
 ## Areas
 |name|x|z|y|
@@ -74,7 +76,7 @@ Made by `python3 maps/Map_Church/make.py` (writes layout.json, src/shared/Look/M
 |id|x, y, z|words|note|
 |---|---|---|---|
 |coin|18.1, 3.8, -39.8|Verb COIN, Again True, Reach 6.5|only if COIN is a button of the place and not a choice of the scene|
-|folder|2.6, 1.62, -42.25|Verb TAKE, Label FOLDER, Reach 14|the same; the folder on the bench is gone afterwards by itself|
+|folder|2.6, 1.62, -42.25|Verb TAKE, Label FOLDER, Reach 14|the same, with flag folderTaken|
 
 ## Paths
 |name|points|
@@ -94,9 +96,15 @@ Made by `python3 maps/Map_Church/make.py` (writes layout.json, src/shared/Look/M
 |W1|-18.8, 18.7, -18|moon|moon|44|no|
 |W2|-18.8, 18.7, -40|moon|moon|44|no|
 |W3|-18.8, 18.7, -62|moon|moon|44|no|
-|D1|16, 7.9, 4.6|bulb|porch|24|no|
-|S1|20.5, 18.5, 49.8|cobra|street|46|no|
+|D1|16, 7.9, 4.6|bulb|porch|26|no|
+|S1|20.5, 18.5, 49.8|cobra|street|50|no|
 
 W1 to W3 are the moon in the windows, never switch them. 30 candles burn: places in Look.candles, for `Flames.candles`; until then small glowing flames of the map.
 
-Moving things: DoorL DoorR (churchDoor), Coin1 Coin2 Coin3, Folder, Van. Rooms for the sound: church, awning (porch). Noise: drip in the bucket, spot_mains at K1, spot_gutter at the porch.
+Moving things: SideDoor (sideDoor), Coin1 Coin2 Coin3, Folder, ElenaPhone, Van. Rooms for the sound: church, awning (porch). Noise: drip in the bucket, spot_mains at K1, spot_gutter at the porch.
+
+## Test
+Tested in Rustudio (28 Dec): path finding with a body 2 x 5 from the start to all 19 standing marks and the front of both seats, room and floor at each; side door shut = nobody gets in; the real body walked 27 goals (marks and corners) and ran and jumped 3 times against the borders, never stuck, never out; no hole in floor or roof. The flags dark_coin and sideDoor work through Props. Pictures from all scene places.
+Not tested: the scene itself with real people, the van on its path, the sounds, Graphics with Look/Map_Church (Graphics reads only Map_M1 today, pictures were made with the lamps of the map all on), a phone.
+How: `python3 tools/play.py PLACE --quick --secs 95 --server maps/Map_Church/walk_server.lua@2 --client maps/Map_Church/walk_client.lua@2`. Pictures: look_client.lua (write `local CAMS, MEN = "CamRow6;CamRow6+dark_coin", "Row3"` in front of it).
+Known: pews, columns, arches, windows, altar, confession box, van, folder are simple shapes now. The finished models take their places by themselves when build/data/catalog.json and the asset table know them (names: ChurchPew ChurchColumn ChurchArch ChurchWindowA-C ChurchDoor ChurchAltar ConfessionBox FloorCandle RosaVan It_Folder It_Phone Sq_Bench Sq_TreeOrange). The moon comes from ClockTime 14.9, Latitude 40 (sun.json): do not change them, the light patches on the floor belong to it.
