@@ -1,0 +1,1441 @@
+{
+ "AltarSpot": {
+  "meshes": {
+   "Lamp": {
+    "set": "M4_Small",
+    "mat": "Metal"
+   },
+   "Bulb": {
+    "mat": "Neon",
+    "col": [
+     255,
+     222,
+     164
+    ]
+   }
+  }
+ },
+ "BoothClock": {
+  "meshes": {
+   "Clock": {
+    "set": "M4_Room",
+    "mat": "Metal"
+   },
+   "HandH": {
+    "set": "M4_Room",
+    "mat": "Metal"
+   },
+   "HandM": {
+    "set": "M4_Room",
+    "mat": "Metal"
+   }
+  }
+ },
+ "BoothCounter": {
+  "meshes": {
+   "Counter": {
+    "set": "M4_Room",
+    "mat": "Wood"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     1.6,
+     0.0
+    ],
+    "size": [
+     5.4,
+     3.2,
+     2.2
+    ]
+   }
+  ],
+  "solidMat": "Wood",
+  "shadow": true
+ },
+ "BoothHeater": {
+  "meshes": {
+   "Heater": {
+    "set": "M4_Room",
+    "mat": "Metal"
+   },
+   "Bars": {
+    "mat": "Neon",
+    "col": [
+     255,
+     92,
+     48
+    ]
+   }
+  }
+ },
+ "BoothNote": {
+  "meshes": {
+   "Note": {
+    "set": "M4_Small",
+    "mat": "Cardboard"
+   }
+  }
+ },
+ "BoothStool": {
+  "meshes": {
+   "Stool": {
+    "set": "M4_Room",
+    "mat": "Fabric"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     1.2,
+     0.0
+    ],
+    "size": [
+     1.5,
+     2.4,
+     1.5
+    ]
+   }
+  ],
+  "solidMat": "Fabric",
+  "shadow": true
+ },
+ "BoothWindow6": {
+  "meshes": {
+   "Frame": {
+    "set": "M4_Steel",
+    "mat": "Glass"
+   },
+   "Glass": {
+    "mat": "Glass",
+    "col": [
+     30,
+     40,
+     40
+    ],
+    "tr": 0.74
+   }
+  },
+  "shadow": true
+ },
+ "BoothWindow7": {
+  "meshes": {
+   "Frame": {
+    "set": "M4_Steel",
+    "mat": "Glass"
+   },
+   "Glass": {
+    "mat": "Glass",
+    "col": [
+     30,
+     40,
+     40
+    ],
+    "tr": 0.74
+   }
+  },
+  "shadow": true
+ },
+ "CarFob": {
+  "meshes": {
+   "Fob": {
+    "set": "M4_Small",
+    "mat": "Metal"
+   },
+   "Button": {
+    "set": "M4_Small",
+    "mat": "Metal"
+   },
+   "Tag": {
+    "set": "M4_Small",
+    "mat": "Metal"
+   },
+   "Led": {
+    "mat": "Neon",
+    "col": [
+     255,
+     70,
+     50
+    ]
+   }
+  }
+ },
+ "CoinBox": {
+  "meshes": {
+   "Box": {
+    "set": "M4_Small",
+    "mat": "Metal"
+   },
+   "Lever": {
+    "set": "M4_Small",
+    "mat": "Metal"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     0.1,
+     0.36
+    ],
+    "size": [
+     1.3,
+     2.2,
+     0.75
+    ]
+   }
+  ],
+  "solidMat": "Metal"
+ },
+ "DeliveryCar": {
+  "meshes": {
+   "Body": {
+    "set": "M4_DeliveryCar",
+    "mat": "Metal"
+   },
+   "Glass": {
+    "mat": "Glass",
+    "col": [
+     18,
+     23,
+     26
+    ],
+    "tr": 0.42
+   },
+   "Bonnet": {
+    "set": "M4_DeliveryCar",
+    "mat": "Metal"
+   },
+   "Grille": {
+    "set": "M4_DeliveryCar",
+    "mat": "Metal"
+   },
+   "HeadL": {
+    "set": "M4_DeliveryCar",
+    "mat": "Metal"
+   },
+   "HeadR": {
+    "set": "M4_DeliveryCar",
+    "mat": "Metal"
+   },
+   "TailL": {
+    "set": "M4_DeliveryCar",
+    "mat": "Metal"
+   },
+   "TailR": {
+    "set": "M4_DeliveryCar",
+    "mat": "Metal"
+   },
+   "Blink": {
+    "set": "M4_DeliveryCar",
+    "mat": "Metal"
+   },
+   "WheelFR": {
+    "set": "M4_DeliveryCar",
+    "mat": "Metal"
+   },
+   "WheelFL": {
+    "set": "M4_DeliveryCar",
+    "mat": "Metal"
+   },
+   "WheelRR": {
+    "set": "M4_DeliveryCar",
+    "mat": "Metal"
+   },
+   "WheelRL": {
+    "set": "M4_DeliveryCar",
+    "mat": "Metal"
+   },
+   "Marks": {
+    "set": "M4_CarMarks",
+    "mat": "SmoothPlastic",
+    "alpha": true,
+    "tr": 0.02
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     1.62,
+     0.0
+    ],
+    "size": [
+     5.4,
+     2.2,
+     13.4
+    ]
+   },
+   {
+    "at": [
+     0.0,
+     3.7,
+     -0.615
+    ],
+    "size": [
+     4.6,
+     2.2,
+     3.0
+    ]
+   },
+   {
+    "at": [
+     0.0,
+     4.45,
+     3.65
+    ],
+    "size": [
+     5.3,
+     3.5,
+     6.0
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Slam": "wall"
+  },
+  "shadow": true
+ },
+ "DeliveryCarParked": {
+  "meshes": {
+   "Body": {
+    "set": "M4_DeliveryCar",
+    "mat": "Metal"
+   },
+   "Glass": {
+    "mat": "Glass",
+    "col": [
+     18,
+     23,
+     26
+    ],
+    "tr": 0.42
+   },
+   "HeadL": {
+    "set": "M4_DeliveryCar",
+    "mat": "Metal"
+   },
+   "HeadR": {
+    "set": "M4_DeliveryCar",
+    "mat": "Metal"
+   },
+   "Tails": {
+    "set": "M4_DeliveryCar",
+    "mat": "Metal"
+   },
+   "Blink": {
+    "set": "M4_DeliveryCar",
+    "mat": "Metal"
+   },
+   "Marks": {
+    "set": "M4_CarMarks",
+    "mat": "SmoothPlastic",
+    "alpha": true,
+    "tr": 0.02
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     1.62,
+     0.0
+    ],
+    "size": [
+     5.4,
+     2.2,
+     13.4
+    ]
+   },
+   {
+    "at": [
+     0.0,
+     3.7,
+     -0.615
+    ],
+    "size": [
+     4.6,
+     2.2,
+     3.0
+    ]
+   },
+   {
+    "at": [
+     0.0,
+     4.45,
+     3.65
+    ],
+    "size": [
+     5.3,
+     3.5,
+     6.0
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Slam": "wall"
+  },
+  "shadow": true
+ },
+ "FuseCabinet": {
+  "meshes": {
+   "Box": {
+    "set": "M4_Steel",
+    "mat": "Metal"
+   },
+   "Door": {
+    "set": "M4_Steel",
+    "mat": "Metal"
+   },
+   "Row1": {
+    "set": "M4_Steel",
+    "mat": "Metal"
+   },
+   "Row2": {
+    "set": "M4_Steel",
+    "mat": "Metal"
+   },
+   "Row3": {
+    "set": "M4_Steel",
+    "mat": "Metal"
+   },
+   "Row4": {
+    "set": "M4_Steel",
+    "mat": "Metal"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     0.0,
+     0.3
+    ],
+    "size": [
+     2.6,
+     3.0,
+     0.6
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "shadow": true
+ },
+ "GarageBooth": {
+  "meshes": {
+   "Shell": {
+    "set": "M4_Booth",
+    "mat": "Metal"
+   },
+   "Glass": {
+    "mat": "Glass",
+    "col": [
+     30,
+     40,
+     40
+    ],
+    "tr": 0.7
+   },
+   "Door": {
+    "set": "M4_Booth",
+    "mat": "Metal"
+   },
+   "DoorGlass": {
+    "mat": "Glass",
+    "col": [
+     30,
+     40,
+     40
+    ],
+    "tr": 0.7
+   },
+   "Tube": {
+    "mat": "Neon",
+    "col": [
+     226,
+     255,
+     238
+    ]
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     0.1,
+     0.0
+    ],
+    "size": [
+     9.4,
+     0.2,
+     8.4
+    ]
+   },
+   {
+    "at": [
+     0.0,
+     1.72,
+     3.88
+    ],
+    "size": [
+     9.0,
+     3.25,
+     0.34
+    ]
+   },
+   {
+    "at": [
+     -4.38,
+     1.72,
+     0.0
+    ],
+    "size": [
+     0.34,
+     3.25,
+     8.0
+    ]
+   },
+   {
+    "at": [
+     4.38,
+     1.72,
+     2.0
+    ],
+    "size": [
+     0.34,
+     3.25,
+     3.8
+    ]
+   },
+   {
+    "at": [
+     0.0,
+     4.3,
+     -3.88
+    ],
+    "size": [
+     9.0,
+     8.2,
+     0.34
+    ]
+   },
+   {
+    "at": [
+     0.0,
+     8.0,
+     3.88
+    ],
+    "size": [
+     9.0,
+     1.0,
+     0.34
+    ]
+   },
+   {
+    "at": [
+     -4.38,
+     8.0,
+     0.0
+    ],
+    "size": [
+     0.34,
+     1.0,
+     8.0
+    ]
+   },
+   {
+    "at": [
+     4.38,
+     8.0,
+     0.0
+    ],
+    "size": [
+     0.34,
+     0.9,
+     8.0
+    ]
+   },
+   {
+    "at": [
+     0.0,
+     8.55,
+     0.0
+    ],
+    "size": [
+     10.2,
+     0.4,
+     9.2
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "shadow": true
+ },
+ "GarageFan": {
+  "meshes": {
+   "Frame": {
+    "set": "M4_Deck",
+    "mat": "Metal"
+   },
+   "Blades": {
+    "set": "M4_Deck",
+    "mat": "Metal"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     0.0,
+     0.3
+    ],
+    "size": [
+     5.4,
+     5.4,
+     0.7
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "shadow": true
+ },
+ "GarageKey11": {
+  "meshes": {
+   "Key": {
+    "set": "M4_Small",
+    "mat": "Metal"
+   }
+  },
+  "attr": {
+   "Bay": 11
+  }
+ },
+ "GarageKey2": {
+  "meshes": {
+   "Key": {
+    "set": "M4_Small",
+    "mat": "Metal"
+   }
+  },
+  "attr": {
+   "Bay": 2
+  }
+ },
+ "GarageKey5": {
+  "meshes": {
+   "Key": {
+    "set": "M4_Small",
+    "mat": "Metal"
+   }
+  },
+  "attr": {
+   "Bay": 5
+  }
+ },
+ "GarageKey8": {
+  "meshes": {
+   "Key": {
+    "set": "M4_Small",
+    "mat": "Metal"
+   }
+  },
+  "attr": {
+   "Bay": 8
+  }
+ },
+ "GarageLanding": {
+  "meshes": {
+   "Slab": {
+    "set": "M4_Deck",
+    "mat": "Concrete"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     -0.55,
+     0.0
+    ],
+    "size": [
+     6.0,
+     1.1,
+     6.0
+    ]
+   }
+  ],
+  "solidMat": "Concrete",
+  "shadow": true
+ },
+ "GarageRail": {
+  "meshes": {
+   "Rail": {
+    "set": "M4_Deck",
+    "mat": "Metal"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     1.65,
+     0.0
+    ],
+    "size": [
+     6.0,
+     3.3,
+     0.25
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "shadow": true
+ },
+ "GarageStair": {
+  "meshes": {
+   "Stair": {
+    "set": "M4_Deck",
+    "mat": "Concrete"
+   },
+   "RailL": {
+    "set": "M4_Deck",
+    "mat": "Concrete"
+   },
+   "RailR": {
+    "set": "M4_Deck",
+    "mat": "Concrete"
+   }
+  },
+  "shadow": true
+ },
+ "GrilleTorn": {
+  "meshes": {
+   "Left": {
+    "set": "M4_Steel",
+    "mat": "Metal"
+   },
+   "Right": {
+    "set": "M4_Steel",
+    "mat": "Metal"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     -8.6,
+     5.0,
+     0.9
+    ],
+    "size": [
+     2.6,
+     10.0,
+     2.0
+    ]
+   },
+   {
+    "at": [
+     8.8,
+     5.0,
+     0.7
+    ],
+    "size": [
+     2.2,
+     10.0,
+     1.8
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "shadow": true
+ },
+ "HeightBar": {
+  "meshes": {
+   "Bar": {
+    "set": "M4_Deck",
+    "mat": "Metal"
+   },
+   "Chains": {
+    "set": "M4_Deck",
+    "mat": "Metal"
+   }
+  },
+  "shadow": true
+ },
+ "HerCar": {
+  "meshes": {
+   "Body": {
+    "set": "M4_HerCar",
+    "mat": "Metal"
+   },
+   "Bonnet": {
+    "set": "M4_HerCar",
+    "mat": "Metal"
+   },
+   "Inside": {
+    "set": "M4_HerCar",
+    "mat": "Metal"
+   },
+   "Grille": {
+    "set": "M4_HerCar",
+    "mat": "Metal"
+   },
+   "Blink": {
+    "set": "M4_HerCar",
+    "mat": "Metal"
+   },
+   "DoorFR": {
+    "set": "M4_HerCar",
+    "mat": "Metal"
+   },
+   "DoorFL": {
+    "set": "M4_HerCar",
+    "mat": "Metal"
+   },
+   "HeadR": {
+    "set": "M4_HerCar",
+    "mat": "Metal"
+   },
+   "HeadL": {
+    "set": "M4_HerCar",
+    "mat": "Metal"
+   },
+   "TailR": {
+    "set": "M4_HerCar",
+    "mat": "Metal"
+   },
+   "TailL": {
+    "set": "M4_HerCar",
+    "mat": "Metal"
+   },
+   "WinFR": {
+    "mat": "Glass",
+    "col": [
+     52,
+     64,
+     62
+    ],
+    "tr": 0.68
+   },
+   "WinFL": {
+    "mat": "Glass",
+    "col": [
+     52,
+     64,
+     62
+    ],
+    "tr": 0.68
+   },
+   "WinQ": {
+    "mat": "Glass",
+    "col": [
+     52,
+     64,
+     62
+    ],
+    "tr": 0.68
+   },
+   "GlassF": {
+    "mat": "Glass",
+    "col": [
+     52,
+     64,
+     62
+    ],
+    "tr": 0.68
+   },
+   "GlassB": {
+    "mat": "Glass",
+    "col": [
+     52,
+     64,
+     62
+    ],
+    "tr": 0.68
+   },
+   "WheelFR": {
+    "set": "M4_HerCar",
+    "mat": "Metal"
+   },
+   "WheelFL": {
+    "set": "M4_HerCar",
+    "mat": "Metal"
+   },
+   "WheelRR": {
+    "set": "M4_HerCar",
+    "mat": "Metal"
+   },
+   "WheelRL": {
+    "set": "M4_HerCar",
+    "mat": "Metal"
+   },
+   "Marks": {
+    "set": "M4_CarMarks",
+    "mat": "SmoothPlastic",
+    "alpha": true,
+    "tr": 0.02
+   },
+   "GhostL": {
+    "set": "M4_CarMarks",
+    "mat": "SmoothPlastic",
+    "alpha": true,
+    "tr": 0.02
+   },
+   "GhostR": {
+    "set": "M4_CarMarks",
+    "mat": "SmoothPlastic",
+    "alpha": true,
+    "tr": 0.02
+   },
+   "DomeLamp": {
+    "mat": "Neon",
+    "col": [
+     255,
+     226,
+     170
+    ]
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     1.62,
+     0.0
+    ],
+    "size": [
+     5.3,
+     2.2,
+     12.2
+    ]
+   },
+   {
+    "at": [
+     0.0,
+     3.67,
+     1.7475
+    ],
+    "size": [
+     4.7,
+     1.9,
+     6.845
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Slam": "wall"
+  },
+  "shadow": true
+ },
+ "KeyBoard12": {
+  "meshes": {
+   "Board": {
+    "set": "M4_Room",
+    "mat": "Wood"
+   }
+  }
+ },
+ "LevelSign": {
+  "meshes": {
+   "Sign": {
+    "set": "M4_Deck",
+    "mat": "Metal"
+   }
+  },
+  "tag": "Q2"
+ },
+ "MarcoCap": {
+  "meshes": {
+   "Cap": {
+    "set": "M4_Small",
+    "mat": "Fabric"
+   }
+  }
+ },
+ "OldCoin": {
+  "meshes": {
+   "Coin": {
+    "set": "M4_Small",
+    "mat": "Metal"
+   }
+  }
+ },
+ "ParkingTicket": {
+  "meshes": {
+   "Ticket": {
+    "set": "M4_Small",
+    "mat": "Cardboard"
+   }
+  }
+ },
+ "PhotoPrint4": {
+  "meshes": {
+   "Paper": {
+    "set": "M4_Small",
+    "mat": "Cardboard"
+   },
+   "Picture": {
+    "set": "M4_Photo4",
+    "mat": "Cardboard"
+   }
+  }
+ },
+ "PhotoPrintB": {
+  "meshes": {
+   "Paper": {
+    "set": "M4_Small",
+    "mat": "Cardboard"
+   },
+   "Picture": {
+    "set": "M4_PhotoB",
+    "mat": "Cardboard"
+   }
+  }
+ },
+ "PhotoPrintC": {
+  "meshes": {
+   "Paper": {
+    "set": "M4_Small",
+    "mat": "Cardboard"
+   },
+   "Picture": {
+    "set": "M4_PhotoC",
+    "mat": "Cardboard"
+   }
+  }
+ },
+ "RampMirror": {
+  "meshes": {
+   "Mirror": {
+    "set": "M4_Deck",
+    "mat": "Glass"
+   }
+  },
+  "shadow": true
+ },
+ "RollGrille": {
+  "meshes": {
+   "Bars": {
+    "set": "M4_Steel",
+    "mat": "Metal"
+   },
+   "Rails": {
+    "set": "M4_Steel",
+    "mat": "Metal"
+   },
+   "Box": {
+    "set": "M4_Steel",
+    "mat": "Metal"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     5.4,
+     0.0
+    ],
+    "size": [
+     20.0,
+     10.8,
+     0.3
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "shadow": true
+ },
+ "SmallGate": {
+  "meshes": {
+   "Gate": {
+    "set": "M4_Steel",
+    "mat": "Metal"
+   },
+   "Post": {
+    "set": "M4_Steel",
+    "mat": "Metal"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.24,
+     2.85,
+     0.0
+    ],
+    "size": [
+     0.3,
+     5.7,
+     0.3
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "shadow": true
+ },
+ "StairGate": {
+  "meshes": {
+   "Gate": {
+    "set": "M4_Steel",
+    "mat": "Metal"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     4.7,
+     0.0
+    ],
+    "size": [
+     5.7,
+     9.4,
+     0.25
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "shadow": true
+ },
+ "StationWagon": {
+  "meshes": {
+   "Body": {
+    "set": "M4_StationWagon",
+    "mat": "Metal"
+   },
+   "Glass": {
+    "mat": "Glass",
+    "col": [
+     18,
+     23,
+     26
+    ],
+    "tr": 0.42
+   },
+   "Bonnet": {
+    "set": "M4_StationWagon",
+    "mat": "Metal"
+   },
+   "Grille": {
+    "set": "M4_StationWagon",
+    "mat": "Metal"
+   },
+   "HeadL": {
+    "set": "M4_StationWagon",
+    "mat": "Metal"
+   },
+   "HeadR": {
+    "set": "M4_StationWagon",
+    "mat": "Metal"
+   },
+   "TailL": {
+    "set": "M4_StationWagon",
+    "mat": "Metal"
+   },
+   "TailR": {
+    "set": "M4_StationWagon",
+    "mat": "Metal"
+   },
+   "Blink": {
+    "set": "M4_StationWagon",
+    "mat": "Metal"
+   },
+   "WheelFR": {
+    "set": "M4_StationWagon",
+    "mat": "Metal"
+   },
+   "WheelFL": {
+    "set": "M4_StationWagon",
+    "mat": "Metal"
+   },
+   "WheelRR": {
+    "set": "M4_StationWagon",
+    "mat": "Metal"
+   },
+   "WheelRL": {
+    "set": "M4_StationWagon",
+    "mat": "Metal"
+   },
+   "Marks": {
+    "set": "M4_CarMarks",
+    "mat": "SmoothPlastic",
+    "alpha": true,
+    "tr": 0.02
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     1.62,
+     0.0
+    ],
+    "size": [
+     5.7,
+     2.2,
+     15.4
+    ]
+   },
+   {
+    "at": [
+     0.0,
+     3.6,
+     2.4625
+    ],
+    "size": [
+     4.7,
+     1.84,
+     8.925
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Slam": "wall"
+  },
+  "shadow": true
+ },
+ "StationWagonB": {
+  "meshes": {
+   "Body": {
+    "set": "M4_StationWagonB",
+    "mat": "Metal"
+   },
+   "Glass": {
+    "mat": "Glass",
+    "col": [
+     18,
+     23,
+     26
+    ],
+    "tr": 0.42
+   },
+   "Bonnet": {
+    "set": "M4_StationWagonB",
+    "mat": "Metal"
+   },
+   "Grille": {
+    "set": "M4_StationWagonB",
+    "mat": "Metal"
+   },
+   "HeadL": {
+    "set": "M4_StationWagonB",
+    "mat": "Metal"
+   },
+   "HeadR": {
+    "set": "M4_StationWagonB",
+    "mat": "Metal"
+   },
+   "TailL": {
+    "set": "M4_StationWagonB",
+    "mat": "Metal"
+   },
+   "TailR": {
+    "set": "M4_StationWagonB",
+    "mat": "Metal"
+   },
+   "Blink": {
+    "set": "M4_StationWagonB",
+    "mat": "Metal"
+   },
+   "WheelFR": {
+    "set": "M4_StationWagonB",
+    "mat": "Metal"
+   },
+   "WheelFL": {
+    "set": "M4_StationWagonB",
+    "mat": "Metal"
+   },
+   "WheelRR": {
+    "set": "M4_StationWagonB",
+    "mat": "Metal"
+   },
+   "WheelRL": {
+    "set": "M4_StationWagonB",
+    "mat": "Metal"
+   },
+   "Marks": {
+    "set": "M4_CarMarks",
+    "mat": "SmoothPlastic",
+    "alpha": true,
+    "tr": 0.02
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     1.62,
+     0.0
+    ],
+    "size": [
+     5.7,
+     2.2,
+     15.4
+    ]
+   },
+   {
+    "at": [
+     0.0,
+     3.6,
+     2.4625
+    ],
+    "size": [
+     4.7,
+     1.84,
+     8.925
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Slam": "wall"
+  },
+  "shadow": true
+ },
+ "StationWagonBParked": {
+  "meshes": {
+   "Body": {
+    "set": "M4_StationWagonB",
+    "mat": "Metal"
+   },
+   "Glass": {
+    "mat": "Glass",
+    "col": [
+     18,
+     23,
+     26
+    ],
+    "tr": 0.42
+   },
+   "HeadL": {
+    "set": "M4_StationWagonB",
+    "mat": "Metal"
+   },
+   "HeadR": {
+    "set": "M4_StationWagonB",
+    "mat": "Metal"
+   },
+   "Tails": {
+    "set": "M4_StationWagonB",
+    "mat": "Metal"
+   },
+   "Blink": {
+    "set": "M4_StationWagonB",
+    "mat": "Metal"
+   },
+   "Marks": {
+    "set": "M4_CarMarks",
+    "mat": "SmoothPlastic",
+    "alpha": true,
+    "tr": 0.02
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     1.62,
+     0.0
+    ],
+    "size": [
+     5.7,
+     2.2,
+     15.4
+    ]
+   },
+   {
+    "at": [
+     0.0,
+     3.6,
+     2.4625
+    ],
+    "size": [
+     4.7,
+     1.84,
+     8.925
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Slam": "wall"
+  },
+  "shadow": true
+ },
+ "StationWagonParked": {
+  "meshes": {
+   "Body": {
+    "set": "M4_StationWagon",
+    "mat": "Metal"
+   },
+   "Glass": {
+    "mat": "Glass",
+    "col": [
+     18,
+     23,
+     26
+    ],
+    "tr": 0.42
+   },
+   "HeadL": {
+    "set": "M4_StationWagon",
+    "mat": "Metal"
+   },
+   "HeadR": {
+    "set": "M4_StationWagon",
+    "mat": "Metal"
+   },
+   "Tails": {
+    "set": "M4_StationWagon",
+    "mat": "Metal"
+   },
+   "Blink": {
+    "set": "M4_StationWagon",
+    "mat": "Metal"
+   },
+   "Marks": {
+    "set": "M4_CarMarks",
+    "mat": "SmoothPlastic",
+    "alpha": true,
+    "tr": 0.02
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     1.62,
+     0.0
+    ],
+    "size": [
+     5.7,
+     2.2,
+     15.4
+    ]
+   },
+   {
+    "at": [
+     0.0,
+     3.6,
+     2.4625
+    ],
+    "size": [
+     4.7,
+     1.84,
+     8.925
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Slam": "wall"
+  },
+  "shadow": true
+ }
+}

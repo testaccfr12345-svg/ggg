@@ -11,22 +11,50 @@ local NO = { CanCollide = false, CanQuery = false }
 local function rgb(c)
 	return Color3.fromRGB(c[1], c[2], c[3])
 end
-local LOOK = { -- material, picture, colour
-	BrickSoot = { "Brick", "M1_BrickSoot" }, BrickGrey = { "Brick", "M1_BrickGrey" }, Plaster = { "Concrete", "M1_Plaster" }, Concrete = { "Concrete", "M1_ConcreteWet" }, Dirt = { "Concrete", "M1_ConcreteWet", { 116, 112, 106 } },
-	Tin = { "CorrodedMetal", "HitRust", { 128, 136, 142 } }, Rust = { "CorrodedMetal", "HitRust", { 142, 104, 88 } }, Steel = { "Metal", "HitMetal", { 74, 88, 92 } }, Dark = { "Metal", "HitMetal", { 34, 37, 40 } }, Wire = { "SmoothPlastic", "", { 22, 24, 27 } },
-	TarpA = { "Fabric", "HitFabric", { 74, 98, 112 } }, TarpB = { "Fabric", "HitFabric", { 128, 74, 62 } }, Mesh = { "Metal", "HitMetal", { 108, 116, 120 }, 0.62 },
-	Yellow = { "Fabric", "HitFabric", { 206, 164, 62 } }, Asphalt = { "Asphalt", "M1_AsphaltWet" },
-	WarmWindow = { "Neon", "", { 158, 124, 92 } }, ColdWindow = { "Neon", "", { 98, 120, 132 } }, Bulb = { "Neon", "", { 255, 214, 150 } }, TubeLight = { "Neon", "", { 204, 255, 226 } }, ColdLamp = { "Neon", "", { 214, 228, 255 } }, RedNeon = { "Neon", "", { 232, 66, 52 } },
+-- what a mesh carries: its name (without the number at the end) is its group, see maps/Map_M4b/shapes.py. { picture set, colour, alpha } or { material, colour, see-through }
+local WET = { 150, 156, 164 }
+local SKIN = {
+	Road = { "M1_AsphaltWet" }, Walk = { "M1_SlabWet" }, Conc = { "M1_ConcreteWet", { 214, 212, 206 } }, Stone = { "SQ_BackWall", { 150, 150, 146 } }, Back = { "SQ_BackWall", { 190, 186, 180 } }, Land = { "M1_ConcreteWet", { 120, 118, 112 } }, Lime = { "SQ_Plaster", { 226, 222, 210 } },
+	WallA = { "SQ_Plaster", { 226, 220, 204 } }, WallB = { "SQ_Plaster", { 132, 164, 178 } }, WallC = { "SQ_Plaster", { 204, 150, 118 } }, Trim = { "SQ_TownTrim" }, Tile = { "M3_RoofTile", { 190, 190, 190 } },
+	Market = { "SQ_Market" }, Street = { "SQ_Street" }, Plaza = { "SQ_Plaza" }, RoofA = { "SQ_RoofA" }, RoofB = { "SQ_RoofB" }, Leaf = { "SQ_Leaf", nil, true },
+	Posts = { "M1T_Posts" }, Cover = { "M1T_CarCover" }, Bins = { "M1T_Bins" }, PropsA = { "M1T_PropsA" }, PropsB = { "M1T_PropsB" }, PropsC = { "M1T_PropsC" }, Boards = { "M1T_Boards" }, Paper = { "M1T_Paper", nil, true }, Dirt = { "M1T_Dirt", nil, true },
+	Steel = { "HitMetal", { 84, 104, 104 } }, Rust = { "HitRust", { 176, 160, 150 } }, Tin = { "M3_Tin", { 176, 184, 186 } }, Yellow = { "M3_Cotton", { 214, 164, 44 } }, Cream = { "M3_Cotton", { 196, 188, 168 } }, Coat = { "M3_Cotton", { 206, 208, 204 } }, Old = { "DK_VanIn" },
+	Skin = { "HitMetal", { 188, 184, 164 } }, Rib = { "HitMetal", { 160, 158, 142 } }, Ply = { "HitWood", { 158, 122, 82 } }, Floor = { "HitCrate", { 112, 92, 72 } }, Bench = { "HitWood", { 150, 132, 108 } }, Metal = { "HitMetal", { 112, 116, 118 } }, Cloth = { "HitFabric", { 82, 92, 104 } }, Strap = { "HitFabric", { 142, 112, 48 } }, Box = { "HitMetal", { 136, 44, 36 } },
+	Water = { "M4b_Water" }, Fence = { "M4b_Fence", nil, true }, Dust = { "M3_Dust", nil, true },
+	Salt = { "Salt", { 206, 210, 212 } }, Paint = { "SmoothPlastic", { 156, 156, 148 } }, Dark = { "SmoothPlastic", { 24, 26, 29 } }, Black = { "SmoothPlastic", { 16, 17, 19 } }, Wire = { "SmoothPlastic", { 14, 15, 18 } },
+	City = { "SmoothPlastic", { 14, 18, 25 } }, CityWarm = { "Neon", { 150, 112, 70 } }, CityCool = { "Neon", { 92, 112, 128 } }, CityRed = { "Neon", { 214, 40, 32 } }, ShineWarm = { "Neon", { 132, 96, 58 }, 0.72 }, ShineCool = { "Neon", { 84, 104, 122 }, 0.72 },
+	Glow = { "Neon", { 255, 220, 178 } }, Bulb = { "Neon", { 255, 206, 138 } }, Neon = { "Neon", { 226, 58, 44 } }, Tube = { "Neon", { 200, 255, 222 } }, ColdLamp = { "Neon", { 214, 228, 255 } }, RedLamp = { "Neon", { 255, 44, 34 } }, HLit = { "Neon", { 168, 132, 92 } }, Lit = { "Neon", { 236, 226, 214 } }, Cabin = { "Neon", { 122, 98, 62 }, 0.35 },
 }
-local SKIN = { Road = "M1_AsphaltWet", Deck = "M1_AsphaltWet", Walk = "M1_SlabWet", Land = { "Concrete", { 74, 76, 78 } }, Paint = { "SmoothPlastic", { 150, 150, 142 } }, Steel = { "Metal", { 70, 88, 90 } }, Rail = { "Metal", { 96, 110, 112 } }, HeapA = { "Salt", { 196, 200, 204 } }, HeapB = { "Salt", { 186, 191, 196 } } }
 local function dress(p)
-	local s = SKIN[p.Name]
-	if type(s) == "string" then
-		p.Material = Enum.Material[if s == "M1_SlabWet" then "Concrete" else "Asphalt"]
-		K.skin(p, s)
-	else
-		p.Material, p.Color = Enum.Material[s[1]], rgb(s[2])
+	local name = string.gsub(string.gsub(p.Name, "R[LR]$", ""), "%d+$", "")
+	local s = SKIN[name]
+	if not s then
+		s = { if string.sub(name, 1, 1) == "H" then "M1H_" .. string.sub(name, 2) else name }
 	end
+	if K.has(s[1] .. "_C") or K.has(s[1]) then
+		p.Material = Enum.Material[if name == "Road" then "Asphalt" elseif name == "Coat" or name == "Cloth" then "Fabric" else "Concrete"]
+		if K.has(s[1] .. "_C") then
+			K.skin(p, s[1], { alpha = s[3], color = s[2] and rgb(s[2]) })
+		else -- one picture with holes
+			p.TextureID = K.url(s[1])
+			K.new("SurfaceAppearance", p, { ColorMap = K.url(s[1]), AlphaMode = Enum.AlphaMode.Transparency })
+		end
+		if s[2] then
+			p.Color = rgb(s[2])
+		end
+		if s[3] then
+			p.Transparency = 0.02
+		end
+	elseif not SKIN[name] then
+		K.say("!! Map_M4b: no picture for " .. name)
+		p.Material, p.Color = Enum.Material.Concrete, rgb(WET)
+	else
+		p.Material, p.Color, p.Transparency = Enum.Material[s[1]], rgb(s[2] or WET), s[3] or 0
+	end
+	if name == "Lit" then
+		p.TextureID = K.url("M4b_Lit")
+	end
+	p.CastShadow = false
 	return p
 end
 -- a box only for bullets: 0.9 see-through = sparks and dust, but no hole that would hang in the air while the thing drives on. StreetLoop does not draw it at all
@@ -47,39 +75,18 @@ local function piece(name, d)
 		m:SetAttribute(k, v)
 	end
 	m.WorldPivot = CF()
-	local shape = K.model(d.mesh)
+	local shape = K.model("M4b_" .. name)
 	for _, p in shape:GetChildren() do
 		dress(p).Parent = m
 	end
-	local function at(u, x, y, yaw)
-		return Loop.pose(d.length, d.turn, u) * CF(x, y, 0) * CFrame.Angles(0, math.rad(yaw or 0), 0)
-	end
-	for _, b in d.boxes do
-		local kind, u, x, y, w, h, l, look, yaw = table.unpack(b)
-		local s = LOOK[look]
-		local p = M:part(V(w, h, l), at(u, x, y + h / 2, yaw), s[3] or { 255, 255, 255 }, s[1], m, { Name = kind, MaterialVariant = s[2], Transparency = s[4] or 0, CanCollide = false, CanQuery = false })
-		p.CastShadow = false
-	end
-	for _, t in d.models do
-		local cf = at(t.u, t.x, t.y, t.yaw)
-		if t.model == "StreetLamp" then
-			for _, p in K.finished("StreetLamp"):GetChildren() do
-				if p:IsA("MeshPart") then
-					p.CFrame, p.CastShadow = cf * p.CFrame, false
-					K.off(p).Parent = m
-				end
-			end
-		else
-			local p = dress(K.mesh(t.model))
-			p.CFrame = cf * CF(0, p.Size.Y / 2 - 0.6, 0)
-			p.Parent = m
-		end
+	local function at(u, x, y)
+		return Loop.pose(d.length, d.turn, u) * CF(x, y, 0)
 	end
 	for _, l in d.lamps do -- StreetLoop has five real lights and hands them from lamp to lamp
 		local cf = at(l.u, l.x, l.y)
 		local aim = l.aim and cf:VectorToWorldSpace(V(table.unpack(l.aim))) or -Vector3.yAxis
 		local p = M:part(V(0.2, 0.2, 0.2), CFrame.lookAt(cf.Position, cf.Position + aim, if math.abs(aim.Unit.Y) > 0.99 then Vector3.zAxis else Vector3.yAxis), l.color, "SmoothPlastic", m, { Name = "Light", Transparency = 1, CanCollide = false, CanQuery = false })
-		for k, v in { U = l.u, Color = rgb(l.color), Bright = l.bright, Range = l.range, Angle = l.angle } do
+		for k, v in { U = l.u, Color = rgb(l.color), Bright = l.bright, Range = l.range, Angle = l.angle, Dead = l.dead } do
 			p:SetAttribute(k, v)
 		end
 	end
@@ -124,14 +131,25 @@ local vanModel = K.new("Model", M.F.Moving, { Name = "Van" })
 local shell = K.model("RosaVan", "Precise")
 for _, p in shell:GetChildren() do
 	local h = info.meshes[p.Name]
-	if h.set then
+	if p.Name == "Cargo" then -- its pictures are soft right before the eye: M4b_VanIn has the same shape with new ones
+		p:Destroy()
+		continue
+	elseif h.set then
 		p.Material = Enum.Material.Metal
 		K.skin(p, h.set)
 	else
 		p.Material, p.Color, p.Transparency = Enum.Material.Glass, rgb(h.color), h.transparency
 	end
-	p.CastShadow = p.Name == "Body" or p.Name == "Cargo"
+	p.CastShadow = p.Name == "Body"
 	p.Parent = vanModel
+end
+for _, name in { "M4b_VanIn", "M4b_DoorRL", "M4b_DoorRR", "M4b_Coats" } do -- doors and coats are moved by StreetLoop: names on ..RL ..RR and Coat1 to 4
+	for _, p in K.model(name, "Precise"):GetChildren() do
+		dress(p).Parent = vanModel
+		if p.Name == "Skin" then
+			p.CastShadow = true
+		end
+	end
 end
 for _, c in info.colliders do -- floor, walls, benches: they carry and stop the player. The doors only stop bullets, StreetLoop turns them
 	local size, cf = V(table.unpack(c.size)), CF(table.unpack(c.at)) * CFrame.Angles(0, math.rad(c.yaw or 0), 0)
@@ -151,16 +169,20 @@ M:bar(V(2.5, 6.5, 5.5), V(2.5, 6.5, 6.1), 0.17, { 40, 42, 44 }, "Metal", strap)
 local cap = K.new("Model", M.F.Moving, { Name = "CapFloor" }) -- Marco's cap in the salt: there once the flag capfloor is set, until he picks it up
 cap:SetAttribute("Kind", "show")
 cap:SetAttribute("Flag", "capfloor")
-M:part(V(0.95, 0.5, 0.95), V(1.3, 2.62, 2.0), { 142, 38, 34 }, "Fabric", cap, { Name = "Crown", CanCollide = false, CanQuery = false })
-M:part(V(0.8, 0.08, 0.6), V(1.3, 2.42, 1.35), { 118, 32, 30 }, "Fabric", cap, { Name = "Peak", CanCollide = false, CanQuery = false })
+local worn = K.prop("MarcoCap", { solid = false, near = true })
+worn:PivotTo(CF(1.3, 2.46, 2.0) * CFrame.Angles(math.rad(4), math.rad(152), math.rad(-7)))
+for _, p in worn:GetChildren() do
+	p.Parent = cap
+end
+worn:Destroy()
 local tower = K.new("Model", M.F.Moving, { Name = "ChurchTower" }) -- arrival: through the wet windshield stands the tower with the bell. Set `tower` when the van is slow
 tower:SetAttribute("Kind", "show")
 tower:SetAttribute("Flag", "tower")
-M:part(V(13, 44, 13), V(9, 22, -128), { 104, 104, 100 }, "Concrete", tower, { Name = "Shaft", CanCollide = false, CanQuery = false })
-M:part(V(5, 8, 13.4), V(9, 34, -128), { 214, 164, 104 }, "Neon", tower, { Name = "BellWindow", CanCollide = false, CanQuery = false })
-M:part(V(34, 20, 30), V(-14, 10, -140), { 96, 96, 94 }, "Concrete", tower, { Name = "Nave", CanCollide = false, CanQuery = false })
+for _, p in K.model("M4b_Tower"):GetChildren() do
+	dress(p).Parent = tower
+end
 pin(vanModel, CF())
-M:lamp("V1", V(0, 7.9, 1.75), { 255, 218, 164 }, 0.9, 15, 0, nil, "VAN", "no", 0)
+M:lamp("V1", V(0, 7.7, 2.6), { 255, 224, 184 }, 1.6, 17, 0, nil, "VAN", "no", 0)
 for _, w in { { -3, 3, 2, 8.4, 8.7, 9 } } do -- nobody falls out of the back
 	M:wall(table.unpack(w))
 end
@@ -207,7 +229,15 @@ end
 -- ===== under and around =====
 local ground = M:part(V(150, 1, 330), V(0, -0.6, 175), { 60, 62, 66 }, "Asphalt", "Ground", { Name = "Under", Transparency = 0.9 }) -- stands still under the road: dust of bullets
 ground:SetAttribute("Hit", true)
-M:part(V(1600, 1, 1600), V(0, -15, 0), { 18, 26, 32 }, "SmoothPlastic", "Ground", { Name = "Water", CanCollide = false, CanQuery = false })
+local far = K.new("Model", M.F.Moving, { Name = "Far" }) -- the city round about, its lights on the water, the water: StreetLoop turns them with the street
+for name, y in { M4b_Ring = 0, M4b_Shine = -14.9, M4b_Water = -15 } do
+	for _, p in K.model(name, "Precise"):GetChildren() do
+		dress(p)
+		p.CFrame += V(0, y, 0)
+		p.Parent = far
+	end
+end
+far.WorldPivot = CF()
 
 -- ===== places =====
 for n, m in D.marks do

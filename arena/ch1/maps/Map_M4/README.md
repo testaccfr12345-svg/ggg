@@ -138,10 +138,10 @@ Tests: `walk_server.lua` + `walk_client.lua` (ways), `look_client.lua` (pictures
 ## Uses
 |id|x y z|word|what|
 |---|---|---|---|
-|key2|-12.4 20.3 -77|TAKE KEY 2|key with the tag 2, car HerCar|
-|key5|-13.1 20.3 -77|TAKE KEY 5|key with the tag 5, car Car5|
-|key8|-12.4 19.4 -77|TAKE KEY 8|key with the tag 8, car Car8|
-|key11|-13.1 19.4 -77|TAKE KEY 11|key with the tag 11, car Car11|
+|key2|-11.4 20.4 -77|TAKE KEY 2|key with the tag 2, car HerCar|
+|key5|-12.7 20.4 -77|TAKE KEY 5|key with the tag 5, car Car5|
+|key8|-11.4 19.3 -77|TAKE KEY 8|key with the tag 8, car Car8|
+|key11|-12.7 19.3 -77|TAKE KEY 11|key with the tag 11, car Car11|
 |gate|-26.1 18 -82|OPEN |the small gate beside the arm|
 |wait|-10.6 3 42.6|WAIT |dark corner at pillar 6|
 |cap|-16.4 3 96.6|TAKE THE CAP|Marco's cap on the seat|

@@ -19,6 +19,9 @@ end
 light()
 print("BOT sun", tostring(L:GetSunDirection()))
 T.clean()
+pcall(function() -- the living flames (in the game MapLife does this once it takes this map)
+	require(game.ReplicatedStorage.Flames).map(map)
+end)
 local function man(name, sits, coat, hair) -- blocks for the scale: 5 high, seat 1.5
 	local m = map.Marks[name]
 	local at = m.CFrame * CFrame.new(0, (sits and -0.5 or 0) - 0.2, 0)

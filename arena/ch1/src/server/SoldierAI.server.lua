@@ -1735,6 +1735,10 @@ local function think(E, dt)
 		thing(E, t)
 		return
 	end
+	if E.state == "combat" and (E.dazzled and t < E.dazzled or E.busy and E.lowTill and t < E.lowTill) then -- blind, or told to keep his head down: he stays where he is, also the big man
+		Senses.stop(E)
+		return
+	end
 	if E.lightMode == "dark" and t > (E.lightAt or 0) then -- he switches it on where it is dark
 		E.lightAt = t + 0.8
 		local lit = Senses.lit(E.hrp.Position + V3(0, 1, 0))

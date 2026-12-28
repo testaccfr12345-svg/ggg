@@ -18,8 +18,10 @@
 40_film_sets.lua    makes=ReplicatedStorage.Sets after=10_materials.lua    arena/ch1/build/data/catalog.json arena/ch1/film/sets/looks.json
 45_menu.lua         menu
 52_map_m3_materials.lua -               arena/ch1/src/shared/Look/Map_M3.lua
-53_map_m4.lua       map=Map_M4 makes=ServerStorage.Maps.Map_M4    arena/ch1/build/data/catalog.json arena/ch1/maps/Map_M4/layout.json arena/ch1/models/docks/models.json
-55_map_church.lua   map=Map_Church makes=ServerStorage.Maps.Map_Church after=10_materials.lua    arena/ch1/build/data/catalog.json arena/ch1/maps/Map_Church/layout.json
+52_map_m4_materials.lua -
+53_map_m4.lua       map=Map_M4 makes=ServerStorage.Maps.Map_M4 after=52_map_m4_materials.lua    arena/ch1/build/data/catalog.json arena/ch1/maps/Map_M4/layout.json arena/ch1/models/docks/models.json
+54_map_church_materials.lua -
+55_map_church.lua   map=Map_Church makes=ServerStorage.Maps.Map_Church after=54_map_church_materials.lua    arena/ch1/build/data/catalog.json arena/ch1/maps/Map_Church/layout.json
 54_map_m4b.lua      map=Map_M4b makes=ServerStorage.Maps.Map_M4b    arena/ch1/build/data/catalog.json arena/ch1/maps/Map_M4b/layout.json arena/ch1/models/docks/models.json arena/ch1/src/shared/StreetLoop.lua
 55_map_m5.lua       map=Map_M5 makes=ServerStorage.Maps.Map_M5    arena/ch1/maps/Map_M5/layout.json
 56_map_m6.lua       map=Map_M6 makes=ServerStorage.Maps.Map_M6,MaterialService.Hs_T_Lime,MaterialService.Hs_T_Room,MaterialService.Hs_T_Peeled,MaterialService.Hs_T_FloorWood,MaterialService.Hs_T_FloorClay,MaterialService.Hs_T_FloorCheck,MaterialService.Hs_T_Ceiling,MaterialService.Hs_T_Talavera,MaterialService.Hs_T_TileWhite,MaterialService.Hs_T_Wallpaper    arena/ch1/build/data/m6_layout.json
@@ -28,6 +30,7 @@
 52_map_m2.lua       map=Map_M2 makes=ServerStorage.Maps.Map_M2    arena/ch1/maps/Map_M2/layout.json
 51_map_hideout.lua  map=Map_Hideout makes=ServerStorage.Maps.Map_Hideout after=40_film_sets.lua    arena/ch1/build/data/catalog.json arena/ch1/maps/Map_Hideout/layout.json arena/ch1/src/shared/Look/Map_Hideout.lua
 59_map_lab.lua      dev map=Map_Lab makes=ServerStorage.Maps.Map_Lab,ServerStorage.Maps.Map_LabB
+61_m4_things.lua    -
 80_dev_gui.lua      dev
 81_dev_yard.lua     dev
 90_scripts.lua      -

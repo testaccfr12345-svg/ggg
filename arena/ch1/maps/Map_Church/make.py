@@ -14,7 +14,7 @@ BAYS = [-7 - 11 * i for i in range(7)]  # middle of every bay: windows stand her
 ROW = lambda n: -51.5 + (n - 1) * 4.7  # z of pew row n, 1 = the first in front of the altar
 YARD, ROAD, PORCH = -2.4, -3.0, -0.6
 SUN = (-0.66, 0.70, 0.27)  # to the moon: behind his left shoulder when he looks to the altar
-L = {k: [] for k in ("blocks", "wedges", "stairs", "columns", "arches", "windows", "pews", "things", "flames", "wax", "bars", "beams", "walls", "marks", "areas", "uses", "paths", "lamps", "noises", "rooms")}
+L = {k: [] for k in ("blocks", "wedges", "stairs", "columns", "arches", "windows", "pews", "things", "flames", "wax", "bars", "beams", "walls", "marks", "areas", "uses", "paths", "lamps", "noises", "rooms", "dirt", "papers", "bits", "books", "cables")}
 
 
 def box(name, x0, x1, y0, y1, z0, z1, look, where="Buildings", **o):
@@ -49,7 +49,9 @@ def wall_z(name, x0, x1, top, holes, band_side):
                     h = math.sqrt(max(0, 1.75 ** 2 - ((a + b) / 2) ** 2))
                     box(name, x0, x1, sill + 9.28 + h, sill + 11.05, m + s * a, m + s * b, "Lime")
             z = m - 1.75
-    box(name + "Foot", x0, x1, 0, 3.4, 1.3, -80, "Ox")
+    box(name + "Foot", x0, x1, 0, 3.4, 1.3, -80, "Dado")
+    f = x1 if x0 < 0 else x0
+    box("DadoLine", f - .04, f + .04, 3.36, 3.5, 0, -80, "DadoLine", CanCollide=False)
 
 
 LEFT = [(z, 8.2) for z in BAYS[1:]]
@@ -61,30 +63,29 @@ for z, s in LEFT:
 for z, s in RIGHT:
     L["windows"].append([20.65, s, z, -90, "ABC"[int(-z / 11 + 1) % 3], False])
 D0, D1 = AX - 3.75, AX + 3.75
-box("Floor", -21.3, 21.3, -3.4, 0, -84.5, 1.3, "Tile", "Ground")
+box("Floor", -21.3, 21.3, -3.4, 0, -84.5, 1.3, "Slabs", "Ground")
 # front wall: the big door and the side door, its gable is seen from the street
 SD0, SD1, SDH = SX - 2.5, SX + 2.5, 8.2
-for a, b in ((-21.3, D0 - .5), (D1 + .5, SD0 - .4), (SD1 + .4, 21.3)):
-    box("WallFrontFoot", a, b, -3.4, 3.4, 0, 1.3, "Ox")
-    box("WallFront", a, b, 3.4, 18, 0, 1.3, "Lime")
-box("WallFront", D0 - .5, D1 + .5, 10.86, 18, 0, 1.3, "Lime")
-box("WallFront", SD0 - .4, SD1 + .4, SDH + .4, 18, 0, 1.3, "Lime")
-box("WallFront", -21.3, 11.95, 18, 26, 0, 1.3, "Lime")
-tri("GableA", 21.3, 11.95, 18, 22, 0, 1.3, "Lime")
-tri("GableL", -21.3, AX, 26, 41, 0, 1.3, "Lime")
-tri("GableR", 11.95, AX, 26, 41, 0, 1.3, "Lime")
+for z0, z1, foot, up in ((0, .8, "Dado", "Lime"), (.8, 1.3, "OutFoot", "Outside")):
+    for a, b in ((-21.3, D0 - .5), (D1 + .5, SD0 - .4), (SD1 + .4, 21.3)):
+        box("WallFrontFoot", a, b, -3.4, 3.4 if z0 == 0 else 1.2, z0, z1, foot)
+        box("WallFront", a, b, 3.4 if z0 == 0 else 1.2, 18, z0, z1, up)
+        if z0 == 0:
+            box("DadoLine", a, b, 3.36, 3.5, -.04, .04, "DadoLine", CanCollide=False)
+    box("WallFront", D0 - .5, D1 + .5, 10.86, 18, z0, z1, up)
+    box("WallFront", SD0 - .4, SD1 + .4, SDH + .4, 18, z0, z1, up)
+    box("WallFront", -21.3, 11.95, 18, 26, z0, z1, up)
+    tri("GableA", 21.3, 11.95, 18, 22, z0, z1, up)
+    tri("GableL", -21.3, AX, 26, 41, z0, z1, up)
+    tri("GableR", 11.95, AX, 26, 41, z0, z1, up)
 for x in (-21.3, 11.0):  # flat pillars and a ledge give the front its shadow
-    box("FrontPillar", x, x + 1.6, YARD, 26, 1.3, 1.9, "Lime", CanCollide=False)
+    box("FrontPillar", x, x + 1.6, YARD, 26, 1.3, 1.9, "Outside", CanCollide=False)
 box("FrontLedge", -21.3, 12.6, 17.6, 18.3, 1.3, 2.1, "Stone", CanCollide=False)
 L["arches"].append([AX, 10.9, .9, 0, False])
-box("BellGable", AX - 3.8, AX + 3.8, 39, 41, -.2, 1.5, "Lime")
-for a, b in ((-3.8, -1.85), (1.85, 3.8)):
-    box("BellGable", AX + a, AX + b, 41, 46.5, -.2, 1.5, "Lime")
-box("BellGable", AX - 3.4, AX + 3.4, 46.5, 48.6, -.2, 1.5, "Lime")
 # end wall with a round niche behind the altar
 N0, N1 = AX - 4.05, AX + 4.05
 for a, b in ((-21.3, N0), (N1, 21.3)):
-    box("WallEndFoot", a, b, 0, 3.4, -80, -81.3, "Ox")
+    box("WallEndFoot", a, b, 0, 3.4, -80, -81.3, "Dado")
     box("WallEnd", a, b, 3.4, 18, -80, -81.3, "Lime")
 box("WallEnd", N0, N1, 17.05, 18, -80, -81.3, "Lime")
 box("WallEnd", -21.3, 11.95, 18, 26, -80, -81.3, "Lime")
@@ -150,28 +151,29 @@ box("BigStep", AX - 6, AX + 6, -3.4, YARD + .8, 1.3, 5.6, "StoneWet", "Ground")
 box("BigStep", AX - 5.2, AX + 5.2, -3.4, YARD + 1.6, 1.3, 4.3, "StoneWet", "Ground")
 box("BigStep", AX - 4.4, AX + 4.4, -3.4, 0, 1.3, 3.0, "StoneWet", "Ground")
 X0, X1, Z1, G0, G1 = -26, 21.3, 34, 11.2, 19.8  # forecourt, gate in one line with the side door
-box("Yard", X0 - 1.2, X1 + 8, -4, YARD, 1.3, Z1 + 1.2, "SlabWet", "Ground")
-box("YardWallL", X0 - 1.2, X0, YARD, 4.8, 1.3, Z1 + 1.2, "Lime")
-box("YardWallL2", X0 - 1.2, -21.3, YARD, 4.8, 0, 1.3, "Lime")
-box("YardWallR", X1, X1 + 1.2, YARD, 4.8, 1.3, Z1 + 1.2, "Lime")
-box("YardWallF", X0, G0, YARD, 4.8, Z1, Z1 + 1.2, "Lime")
-box("YardWallF", G1, X1, YARD, 4.8, Z1, Z1 + 1.2, "Lime")
+box("Yard", X0 - 1.2, X1 + 8, -4, YARD, 1.3, Z1 + 1.2, "Cobble", "Ground")
+box("YardWallL", X0 - 1.2, X0, YARD, 4.8, 1.3, Z1 + 1.2, "Outside")
+box("YardWallL2", X0 - 1.2, -21.3, YARD, 4.8, 0, 1.3, "Outside")
+box("YardWallR", X1, X1 + 1.2, YARD, 4.8, 1.3, Z1 + 1.2, "Outside")
+box("YardWallF", X0, G0, YARD, 4.8, Z1, Z1 + 1.2, "Outside")
+box("YardWallF", G1, X1, YARD, 4.8, Z1, Z1 + 1.2, "Outside")
 box("WallCap", X0, G0 - 1.6, 4.8, 5.1, Z1 - .2, Z1 + 1.4, "StoneWet")
 for x in (X0 - .6, X1 + .6):
     box("WallCap", x - .8, x + .8, 4.8, 5.1, 1.3, Z1 + 1.4, "StoneWet")
 for x in (G0 - .6, G1 + .6):
-    box("GatePost", x - .9, x + .9, YARD, 7.4, Z1 - .4, Z1 + 1.6, "Lime")
+    box("GatePost", x - .9, x + .9, YARD, 7.4, Z1 - .4, Z1 + 1.6, "Outside")
     box("GateCap", x - 1.15, x + 1.15, 7.4, 7.9, Z1 - .65, Z1 + 1.85, "StoneWet")
 box("WalkNear", -58, 58, -4, YARD, Z1 + 1.2, 38, "SlabWet", "Ground")
 box("Road", -58, 58, -4, ROAD, 38, 56, "AsphaltWet", "Ground")
 box("WalkFar", -58, 58, -4, YARD, 56, 62.5, "SlabWet", "Ground")
-for n, x0, x1, h, z0, z1 in (("NextR", 23, 58, 27, -40, 36), ("NextL", -60, -40, 22, -60, 36), ("EndR", 58, 60, 24, 34, 64), ("EndL", -60, -58, 26, 34, 64)):
+for n, x0, x1, h, z0, z1 in (("NextR", 23.1, 58, 27.5, -40, 36), ("NextL", -60, -40.1, 27.5, -60, 36), ("EndR", 58, 60, 24, 34, 64), ("EndL", -60, -58, 26, 34, 64)):
     box(n, x0, x1, -4, h, z0, z1, "BrickGrey")
 L["things"] += [
     dict(model="House_L1_street", name="FrontL", at=[-62, YARD, 62.4], where="Houses"),
     dict(model="House_R1_street", name="FrontR", at=[51.5, YARD, 62.4], where="Houses"),
     dict(model="StreetLamp", id="S1", at=[20.5, YARD, 57.4], yaw=180),
     dict(model="CageBulb", id="D1", at=[SX, 9.6, 4.6], scale=.7),
+    dict(model="CageBulb", id="G1", at=[11.2, 7.4, 32.6], scale=.55),
 ]
 
 # ===== inside: pews, altar, side altar, candles =====
@@ -183,40 +185,151 @@ HX = 4.8  # where she sits. Between her and the end of the pew lie the coins: he
 SEAT = 1.52  # upper side of a pew's seat
 BZ = -40.9  # the pillar with coin box and lamp
 L["things"] += [
-    dict(kind="Altar", name="Altar", model="ChurchAltar", at=[AX, 1, -71]),
+    dict(kind="Altar", name="Altar", at=[AX, 1, -71]),
     dict(kind="SideAltar", name="SideAltar", at=[18.6, 0, -44.6]),
-    dict(kind="CandleStand", name="CandleStand", at=[15.8, 0, -77.9], yaw=90),
+    dict(kind="CandleStand", name="CandleStand", at=[15.8, 0, -77.7]),
     dict(kind="CoinBox", name="CoinBox", at=[18.1, 0, BZ]),
-    dict(kind="CoinLamp", name="CoinLamp", at=[17.4, 10.2, BZ + 3.6]),
-    dict(kind="Confession", name="Confession", model="ConfessionBox", at=[-14.2, 0, -2.1], yaw=180),
+    dict(kind="CoinLamp", name="CoinLamp", at=[17.6, 9.9, BZ + .76]),
+    dict(kind="Confession", name="Confession", at=[-14.2, 0, -2.1], yaw=180),
     dict(kind="Organ", name="Harmonium", at=[5.6, 0, -2.6], yaw=180),
     dict(kind="GalleryDoor", name="GalleryDoor", at=[-20, 0, -7.2]),
     dict(kind="FoodShelf", name="FoodShelf", at=[-19, 0, -16]),
     dict(kind="Bucket", name="Bucket", at=[18.8, 0, -13]),
-    dict(kind="FloorCandle", name="FloorCandleL", model="FloorCandle", at=[AX - 5.4, 1, -69]),
-    dict(kind="FloorCandle", name="FloorCandleR", model="FloorCandle", at=[AX + 5.4, 1, -69]),
-    dict(kind="Bench", name="YardBench", model="Sq_Bench", at=[-9, YARD, 31.4], yaw=180),
-    dict(kind="Tree", name="YardTree", model="Sq_TreeOrange", at=[-17, YARD, 19]),
+    dict(kit="FloorCandle", name="FloorCandleL", at=[AX - 5.4, 1, -69]),
+    dict(kit="FloorCandle", name="FloorCandleR", at=[AX + 5.4, 1, -69]),
+    dict(kind="Bench", name="YardBench", at=[-9, YARD, 31.4], yaw=180),
+    dict(kind="Tree", name="YardTree", at=[-17, YARD, 19]),
     dict(kind="Board", name="NoticeBoard", at=[6.4, YARD, 1.6]),
-    dict(kind="Van", name="Van", model="RosaVan", at=[15.5, ROAD, 44.4], yaw=90, where="Moving"),
-    dict(kind="Folder", name="Folder", model="It_Folder", at=[1.5, SEAT, E - .15], yaw=12, where="Moving"),
-    dict(kind="Phone", name="ElenaPhone", model="It_Phone", at=[2.4, SEAT, E - .1], yaw=8, where="Moving"),
+    dict(kind="Van", name="Van", at=[15.5, ROAD, 44.4], yaw=90, where="Moving"),
+    dict(kind="Folder", name="Folder", at=[1.5, SEAT, E - .15], yaw=12, where="Moving"),
+    dict(kind="Phone", name="ElenaPhone", at=[2.4, SEAT, E - .1], yaw=8, where="Moving"),
 ]
 for i, x in enumerate((7.64, 7.32, 7.0)):
     L["things"].append(dict(kind="Coin", name=f"Coin{i + 1}", at=[x, SEAT, E - .1 + (.16 if i == 1 else 0)], where="Moving"))
-# three rows of candles: every tier 7.2 long and half a stud higher than the one before it. h = height of the wax, 0 = burnt down
+L["things"] += [
+    dict(kind="Ladder", name="LimeLadder", at=[-17.4, 0, -23.4], yaw=90),
+    dict(kind="Umbrella", name="FoundUmbrella", at=[-17.75, .05, -12.5], yaw=0),
+    dict(kind="Rope", name="BellRope", at=[2.6, 0, -1.5]),
+    dict(kit="DoorMat", name="DoorMat", at=[SX, 0, -6.1]),
+    dict(kit="ChairWood", name="ChairA", at=[-3.4, 0, -9.4], yaw=150),
+    dict(kit="ChairWood", name="ChairB", at=[-7.6, 0, -8.6], yaw=172),
+    dict(kit="BooksStack", name="SongBooks", at=[-3.4, 2.1, -9.35], yaw=30, solid=False, scale=.8),
+    dict(kit="Sq_PlantCans", name="PlantCans", at=[10.0, YARD, 3.0]),
+    dict(kit="Sq_PlanterTyre", name="PlanterTyre", at=[-12.6, YARD, 3.2]),
+    dict(kit="AgaveSmall", name="Agave", at=[-22.6, YARD, 5.2]),
+    dict(kit="PotBig", name="Pot", at=[-22.8, YARD, 8.8]),
+    dict(kit="Sq_Litter", name="LitterA", at=[-4, YARD + .02, 7.4], yaw=8),
+    dict(kit="Sq_Litter", name="LitterB", at=[18.2, YARD + .02, 31.6], yaw=94),
+    dict(kit="SmallGate", name="GateR", at=[19.6, YARD, 34], yaw=-97),
+    dict(kit="SmallGate", name="GateL", at=[11.4, YARD, 34], yaw=-80),
+]
+for i, z in enumerate((31, 21, 11, 1, -9)):  # the house next door shows its raw back, one flat still has its washing pipes
+    for j, n in enumerate((("Tn_Back", "Tn_Back", "Tn_Back", "Tn_Back", "Tn_Back"), ("Tn_BackPipes", "Tn_BackWindow", "Tn_Back", "Tn_BackWindow", "Tn_Back"), ("Tn_Back", "Tn_BackWindow", "Tn_BackWindow", "Tn_BackPipes", "Tn_Back"))):
+        L["things"].append(dict(kit=n[i], name="Next", at=[23, YARD + 10 * j, z], yaw=-90, where="Houses", solid=False, tint=[104, 108, 116]))
+for i, z in enumerate((31, 21, 11, 1, -9, -19)):
+    for j in (1, 2):
+        L["things"].append(dict(kit=("Tn_Back", "Tn_BackWindow", "Tn_BackPipes", "Tn_BackWindow")[(i + j * 2) % 4], name="Next", at=[-40, YARD + 10 * j, z], yaw=90, where="Houses", solid=False, tint=[128, 132, 140]))
+L["books"] = [[-9.4, 1.53, ROW(4) + .05, 14], [2.4, 1.53, ROW(5) - .02, -20], [6.6, 1.53, ROW(6) + .1, 80], [-15.2, 1.53, ROW(2), 5], [-6.2, 1.53, ROW(7) + .08, 170], [1.6, 1.53, ROW(1), 33], [-12.9, 1.53, ROW(6), -8]]
+L["glass"] = dict(moon=.5, dark=.12)
+
+# three rows of candles: every row stands a whole stud higher than the one before it, so that three lines of small lights can be read from the door on. h = height of the wax
 import random
 r = random.Random(23)
-TIER = [(-77.9 + 1.1, 2.75), (-77.9 + .15, 3.3), (-77.9 - .8, 3.85)]
+STAND = [15.8, -77.7]
+TIER = [(STAND[1] + .95, 2.35), (STAND[1], 3.35), (STAND[1] - .95, 4.35)]
+L["stand"] = dict(at=STAND, tiers=TIER)
 for t, (z, y) in enumerate(TIER):
-    for i in range(12):
-        x = 15.8 - 3.3 + i * .6 + r.uniform(-.09, .09)
-        h = r.choice((.3, .45, .6, .8, 1.0))
-        on = r.random() < (.62, .74, .84)[t]
-        L["wax"].append([round(x, 2), y, round(z + r.uniform(-.07, .07), 2), h, on])
-for x, y, z, h in ((AX - 2.6, 4.42, -71, 1.5), (AX + 2.6, 4.42, -71, 1.5), (AX - 5.4, 5.3, -69, .9), (AX + 5.4, 5.3, -69, .9)):
-    L["wax"].append([x, y, z, h, True])
-L["flames"] = [[x, round(y + h + .06, 2), z] for x, y, z, h, on in L["wax"] if on]
+    for i in range(11):
+        if (t, i) in ((0, 7), (1, 2)):
+            continue  # a gap
+        x = STAND[0] - 3.3 + i * .66 + r.uniform(-.1, .1)
+        h = r.choice((.28, .36, .45, .55, .68))
+        on = r.random() < .80
+        if (t, i) == (0, 5):
+            h, on = .98, True  # one new, tall candle in the middle of the first row: she lit it tonight
+        L["wax"].append([round(x, 2), y, round(z + r.uniform(-.12, .12), 2), h, on, "stand"])
+for x, y, z in ((AX - 2.6, 4.38, -71), (AX + 2.6, 4.38, -71)):
+    L["wax"].append([x, y, z, 2.25, True, "AltarCandle"])
+for x, y, z in ((AX - 5.4, 1, -69), (AX + 5.4, 1, -69)):
+    L["wax"].append([x, y, z, 5.19, True, "FloorCandle"])
+L["flames"] = [[x, round(y + h + .05, 2), z, .6 if w == "stand" else .62] for x, y, z, h, on, w in L["wax"] if on]
+
+# ===== wear and dirt: pic = Church_<pic>, tile = one picture so many studs wide =====
+def wall(pic, x, y, z, w, h, face, **o):
+    L["dirt"].append(dict(pic=pic, at=[x, y, z], w=w, h=h, face=face, **o))
+
+
+def lie(pic, x, z, w, h, y=0, **o):
+    L["dirt"].append(dict(pic=pic, at=[x, y, z], w=w, h=h, lie=True, **o))
+
+
+LFT, RGT, FRO, END = [1, 0, 0], [-1, 0, 0], [0, 0, -1], [0, 0, 1]  # which way a wall looks
+wall("Damp", -19.94, 3.1, -40, 80, 6.2, LFT, tile=17)
+wall("Damp", 19.94, 3.1, -40, 80, 6.2, RGT, tile=17, shift=6)
+wall("Damp", -14.4, 2.9, -.06, 11, 5.8, FRO, tile=17)
+wall("Damp", 6.5, 2.7, -.06, 13, 5.4, FRO, tile=17, shift=9)
+wall("Damp", -14.9, 2.9, -79.94, 12.8, 5.8, END, tile=17, shift=3)
+wall("Damp", 10.8, 2.6, -79.94, 22, 5.2, END, tile=17)
+wall("Leak", 19.93, 11.4, -13, 5, 12, RGT)  # over the bucket
+wall("Leak", 19.93, 13.2, -47, 4, 8, RGT, clear=.2)
+wall("Leak", -19.93, 20, -35, 5, 12, LFT, clear=.1)
+wall("Leak", 10.02, 14.5, -57, 4, 9, RGT, clear=.25)
+wall("Leak", -14.5, 20, -79.93, 6, 12, END)
+wall("Soot", 15.8, 10.4, -79.93, 9.6, 10.5, END)
+wall("Soot", 15.8, 8.2, -79.92, 6, 6, END, clear=.3)
+wall("Soot", AX, 8.6, -83.9, 6.5, 7, END, clear=.35)
+for x, y, z, w, h, f in ((19.95, 8.8, -52.4, 4.6, 5.6, RGT), (19.95, 8.2, -7.2, 3.4, 4.2, RGT), (-15.2, 9.6, -79.95, 5.2, 6.6, END), (6.2, 9.2, -79.95, 4, 5, END)):
+    wall("Ghost", x, y, z, w, h, f)  # the pictures were sold for the roof
+lie("Worn", SX, -40, 5.4, 78, tile=5.4, high=9)
+lie("Worn", AX, -30, 4.6, 56, tile=4.6, high=8)
+lie("Worn", 13.2, -43, 3.6, 7, yaw=90)
+lie("Worn", 15.8, -74, 7, 5)
+lie("Worn", AX, -66.4, 9, 5, y=1)
+lie("Pool", SX - .2, -2.6, 5.6, 5.2, clear=.1)
+for i in range(5):  # wet shoes: in at the door, up the side aisle, into the third row
+    lie("Steps", 15.6 - i * .25, -5.2 - i * 7.2, 2, 8 if i < 4 else 6, tile=2, high=4, yaw=182, clear=round(.05 + i * .13, 2))
+lie("Steps", 11.2, -41.0, 2, 4, yaw=-90 + 18, clear=.6)
+for x, z, w, d in ((SX + 1.4, 3.4, 5, 4), (4, 14, 11, 8), (-14, 27, 9, 7), (14, 24, 8, 10)):
+    lie("Pool", x, z, w, d, y=PORCH if z < 7 else YARD, clear=.35)
+wall("Damp", -15.5, YARD + 2.6, 1.34, 11, 5.2, END, tile=15)
+wall("Damp", 5.8, YARD + 2.6, 1.34, 10.6, 5.2, END, tile=15, shift=5)
+wall("Leak", 15.9, 14.4, 1.35, 6, 7, END)
+wall("Leak", -13, 13, 1.35, 7, 9, END)
+wall("Leak", 6.5, 13.4, 1.35, 5, 8, END, clear=.2)
+wall("Leak", AX + 5.2, 21, 1.35, 5, 9, END, clear=.1)
+wall("Damp", X0 + .03, YARD + 2.2, 17.8, 32, 4.4, LFT, tile=15)
+wall("Damp", X1 - .03, YARD + 2.2, 17.8, 32, 4.4, RGT, tile=15, shift=4)
+wall("Damp", -8, YARD + 2.2, Z1 - .03, 36, 4.4, FRO, tile=15)
+L["bits"] = [[-19.9, 0, -33, 0], [-19.9, 0, -50, 0], [19.9, 0, -20, 180], [19.9, 0, -57, 180], [19.9, 0, -31, 180], [-14, 0, -79.9, -90], [-19.4, 0, -24, 0]]
+for i, (h, w) in enumerate(((5.4, .9), (6.3, .8), (6.0, .95), (6.6, .85), (5.7, .9), (4.4, .7))):  # new lime over old, brush by brush, not yet at the end
+    z = -25.9 + i * .82
+    box("NewLime", -20, -19.965 + (i % 2) * .008, 3.55 + (i * 37 % 7) * .09, 3.55 + h, z - w / 2, z + w / 2, "Fresh", CanCollide=False)
+Q = lambda n, x, y, z, w, face, tilt=0: L["papers"].append(dict(n=n, at=[x, y, z], w=w, face=face, tilt=tilt))
+Q(3, 17.66, 5.5, BZ + .775, .8, END, 1.5)
+Q(9, 17.33, 4.7, BZ + .1, 1.25, RGT, -2)
+Q(5, -19.93, 7.1, -16, 1.7, LFT, 1)
+Q(4, 19.92, 5.3, -13.1, 1.5, RGT, -3)
+Q(7, AX + 1.9, 5.7, .2, 1.4, FRO, 2)
+Q(7, AX + 1.95, 5.2, 1.14, 1.3, END, -2)
+Q(10, 6.2, 7.2, -.07, 1.3, FRO, -2)
+Q(6, -19.93, 6.0, -11.9, 1.3, LFT, 3)
+Q(8, 3.0, 9.4, -79.78, 2.6, END)
+box("SongBoard", 1.75, 4.25, 8.0, 10.8, -80, -79.8, "OakDark", CanCollide=False)
+for n, x, y, w, t in ((0, 4.95, 3.55, 1.5, -2), (1, 6.45, 3.45, 1.55, 1), (2, 7.95, 3.6, 1.4, 3), (6, 5.0, 2.05, 1.3, 2), (11, 7.7, 2.0, 1.35, -3), (10, 6.4, 1.85, 1.25, -1)):
+    Q(n, x, y, 1.835, w, END, t)
+DARKW = [26, 25, 24]
+wire = lambda *p, thick=.09, color=DARKW: L["cables"].append(dict(at=[list(q) for q in p], thick=thick, color=color))
+WL = [150, 143, 128]  # painted over with the wall
+wire((17.6, 7.2, BZ + .84), (17.6, 9.6, BZ + .84), thick=.1)
+wire((18.7, 3.4, BZ + .8), (18.9, 3.62, BZ), (19.93, 3.62, BZ), (19.93, 3.62, -.1), thick=.09, color=WL)
+wire((SX, 9.8, 4.6), (SX, 10.4, 1.4), (12.4, 10.4, 1.38), (12.4, 16.5, 1.4))
+hang = lambda a, b, sag, n=9: [[round(a[k] + (b[k] - a[k]) * i / n - (sag * 4 * (i / n) * (1 - i / n) if k == 1 else 0), 2) for k in range(3)] for i in range(n + 1)]
+wire(*hang((12.4, 16.5, 1.5), (20.5, 17.6, 57), 3.4))
+wire(*hang((-20.6, 19, 1.5), (-34, 20, 57), 3))
+wire(*hang((-40, 16, 22), (23, 21, 26), 3.2, 12), thick=.07)
+wire(*hang((-40, 16.4, 22.6), (23, 21.6, 26.4), 3.6, 12), thick=.07)
+
+L["bars"].append(["GateArm", [11.2, 7.42, 33.7], [11.2, 7.42, 32.4], .16, "Beam"])
 
 # ===== doors =====
 L["doors"] = [dict(name="SideDoor", hinge=[SD1, 0, .3], wide=5, high=SDH, open=-97)]
@@ -287,25 +400,26 @@ L["rooms"] = [["church", -20, 20, 0, 26, -84, 0], ["awning", P0, P1, PORCH, 10, 
 L["noises"] = [["drip", 18.8, .9, -13, dict(Every=4.5, In=True)], ["spot_mains", 17.4, 10, BZ + 3.6, dict(Lamp="K1", In=True, Loud=.5)], ["spot_gutter", P0 - .9, YARD + .4, 8, dict(Rain=True)]]
 
 # ===== lamps =====
-WARM, COIN, WAX, MOON = [255, 214, 170], [255, 226, 186], [255, 190, 128], [150, 180, 232]
+WARM, COIN, WAX, MOON = [255, 224, 188], [255, 224, 186], [255, 200, 144], [172, 186, 212]
 def lamp(id, kind, pos, color, bright, rng, angle, zone, flicker="no", aim=None, shadow=0, lit=0):
     L["lamps"].append(dict(id=id, kind=kind, pos=pos, color=color, brightness=bright, range=rng, angle=angle, zone=zone, flicker=flicker, aim=aim or False, shadow=shadow, lit=lit))
-lamp("K1", "barn", [17.4, 9.7, BZ + 3.6], COIN, 9, 32, 128, "coin", aim=[-.28, -1, -.3], shadow=1)
-lamp("K2", "bulb", [14.4, 6.6, -35.6], COIN, 1.7, 18, 0, "coin")  # what wall and floor throw back: her face at the box and on the bench
-lamp("C1", "candle", [13.4, 4.9, -75.6], WAX, 1.0, 20, 0, "candles", "candle")
-lamp("C2", "candle", [15.8, 5.2, -75.2], WAX, 1.3, 24, 0, "candles", "candle", shadow=2)
-lamp("C3", "candle", [18.2, 4.9, -75.6], WAX, 1.0, 20, 0, "candles", "candle")
-lamp("A1", "candle", [AX, 6.8, -69.2], WAX, 1.8, 22, 0, "altar", "candle")
+lamp("K1", "barn", [17.6, 9.45, BZ + 4.36], COIN, 4.2, 36, 124, "coin", aim=[-.62, -1, -.36], shadow=1)
+lamp("K2", "bulb", [14.4, 6.6, -35.6], COIN, .9, 18, 0, "coin")  # what wall and floor throw back: her face at the box and on the bench
+lamp("C1", "candle", [13.4, 5.6, -75.9], WAX, .34, 18, 0, "candles", "candle")
+lamp("C2", "candle", [15.8, 5.9, -75.4], WAX, .55, 26, 0, "candles", "candle", shadow=2)
+lamp("C3", "candle", [18.2, 5.6, -75.9], WAX, .34, 18, 0, "candles", "candle")
+lamp("A1", "candle", [AX, 6.8, -69.2], WAX, .6, 24, 0, "altar", "candle")
 for i, k in ((1, "W1"), (3, "W2"), (5, "W3")):
     b = [q for q in L["beams"] if q["kind"] == "shaft"][i - 1]
-    lamp(k, "moon", [-18.8, b["a"][1] + 3, b["a"][2]], MOON, 6, 44, 78, "moon", aim=[round(-SUN[0], 3), -SUN[1], -SUN[2]])
-lamp("D1", "bulb", [SX, 7.9, 4.6], WARM, 4, 26, 0, "porch", shadow=2)
+    lamp(k, "moon", [-18.8, b["a"][1] + 3, b["a"][2]], MOON, 1.6, 44, 78, "moon", aim=[round(-SUN[0], 3), -SUN[1], -SUN[2]])
+lamp("D1", "bulb", [SX, 7.9, 4.6], WARM, 3.4, 28, 0, "porch", shadow=2)
+lamp("G1", "bulb", [11.2, 6.2, 32.6], [214, 224, 232], 2.4, 30, 0, "porch")  # at the gate: the yard and the side of the van are seen, also through the open door behind Rosa
 lamp("S1", "cobra", [20.5, YARD + 20.9, 49.8], [255, 212, 164], 12, 50, 100, "street", aim=[0, -1, -.25])
-L["zones"] = {"Street": ["S1", "D1", "K1"], "Porch": ["D1", "S1", "C2", "K1", "A1"], "Entry": ["K1", "C2", "W1", "W2", "D1", "A1", "K2", "W3", "C1"], "Nave": ["K1", "K2", "C2", "C1", "C3", "A1", "W2", "W3", "W1"]}
+L["zones"] = {"Street": ["S1", "D1", "G1", "K1"], "Porch": ["D1", "G1", "S1", "C2", "K1", "A1"], "Entry": ["K1", "C2", "W1", "W2", "D1", "A1", "K2", "W3", "C1"], "Nave": ["K1", "K2", "C2", "C1", "C3", "A1", "W2", "W3", "W1"]}
 L["zoneBoxes"] = [["Entry", -20, 20, -24, 1.2], ["Nave", -20, 20, -84, -24], ["Porch", P0, P1, 1.2, 8.2], ["Street", -60, 60, 1.2, 64]]
 L["start"] = [15.5, YARD + .1, 28, SX, 2]
 C = lambda *c: {"rgb": c}
-L["look"] = dict(ClockTime=14.1, Latitude=0, Brightness=1.1, BrightnessLow=.1, ShiftTop=C(176, 200, 255), Ambient=C(96, 102, 116), AmbientLow=C(88, 100, 126), OutdoorAmbient=C(76, 88, 112), EnvDiffuse=.2, EnvSpecular=.6, Exposure=.25,
+L["look"] = dict(ClockTime=14.1, Latitude=0, Brightness=.75, BrightnessLow=.1, ShiftTop=C(176, 200, 255), Ambient=C(110, 115, 125), AmbientLow=C(88, 100, 126), OutdoorAmbient=C(76, 88, 112), EnvDiffuse=.2, EnvSpecular=.6, Exposure=.12,
                  AtmoDensity=.24, AtmoOffset=0, AtmoHaze=1.1, AtmoColor=C(62, 72, 90), AtmoDecay=C(44, 50, 64), CCContrast=.04, CCSaturation=-.02, CCBrightness=.01, CCTint=C(252, 252, 255), BloomIntensity=.5, BloomSize=20, BloomThreshold=1.1)
 L["sun"] = SUN
 sunfile = HERE / "sun.json"  # measured in the engine by tests: ClockTime and Latitude at which the light comes from SUN
@@ -344,7 +458,7 @@ def look_file():
     for k in ("glints", "streams", "steam", "puddles", "runoff", "windowsLit"):
         t.append(f"\t{k} = {{}},")
     t.append("\tlamps = " + rows(L["lamps"]) + ",")
-    t.append("\tcandles = " + rows(L["flames"]) + ",")
+    t.append("\tcandles = " + rows([f[:3] for f in L["flames"]]) + ",")
     t.append("\tcams = {\n" + "".join(f"\t\t{k} = {lua(v)},\n" for k, v in cams.items()) + "\t},")
     return "\n".join(t + ["}", ""])
 
