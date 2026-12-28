@@ -164,7 +164,10 @@ local function things(map)
 				add(o, o.MeshId)
 				add(o, o.TextureID)
 			elseif o:IsA("SurfaceAppearance") then
-				add(o, o.ColorMap)
+				local ok, id = pcall(function() -- not every engine lets a script read it
+					return o.ColorMap
+				end)
+				add(o, ok and id)
 			elseif o:IsA("Decal") then -- also Texture
 				add(o, o.Texture)
 			elseif o:IsA("Sound") then

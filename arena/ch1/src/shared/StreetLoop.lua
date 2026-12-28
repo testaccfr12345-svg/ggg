@@ -38,6 +38,12 @@ local AIM, PAUSE = 1.3, 3.4 -- seconds: he aims so long, so long nobody does
 local SLAM = 30 -- seconds between two bends that slam the doors
 local LIGHTS = { [0] = 2, 3, 4, 5 } -- street lamps that really shine, by level
 local APART = 45 -- studs from lamp to lamp
+local M1_AIR = { ["diner fan"] = true, ["dryer vent"] = true, ["manhole"] = true, ["steam stack"] = true, ["knuckle drain"] = true, ["pipe leak"] = true, ["yard drain"] = true, ["gangway vent"] = true, flames = true, sparks = true, smoke = true }
+local TAIL, STOP = Color3.fromRGB(120, 14, 10), Color3.fromRGB(255, 52, 36) -- rear lamps of the van
+local CONE = {} -- the rain in the light under a lamp, 0 to 8: how clear
+for i = 0, 8 do
+	CONE[i] = NumberSequence.new(1 - 0.085 * i / 8)
+end
 
 -- ===== the middle line of a piece: heading = turn * (3t^2 - 2t^3), so the wheel is never torn round =====
 local lines = {}
@@ -85,9 +91,10 @@ local flags = {}
 local P, C, fixed = {}, {}, 0 -- parts and their places for BulkMoveTo. The first ones belong to van and cars
 local dirty = true
 local S = { s = 0, v = 0, a = 0, target = 0, stamp = 0, last = 0, now = 0, turn = 0, g = 0, settle = 0, hits = 0, bridge = false, x = 0, yaw = 0, spin = 0, headed = false,
-	roll = 0, rollV = 0, pitch = 0, pitchV = 0, shy = 0, shyV = 0, nextStreet = 1, nextSpan = 1, lap = 0, slammed = -1e3, dt = 0 }
+	face = 0, swing = 0, swingV = 0, red = 0, roll = 0, rollV = 0, pitch = 0, pitchV = 0, shy = 0, shyV = 0, nextStreet = 1, nextSpan = 1, lap = 0, slammed = -1e3, dt = 0 }
 local W = CF() -- the whole world as the van sees it
-local van = { doors = {}, parts = {}, rel = {}, kind = {} }
+local van = { doors = {}, parts = {}, rel = {}, kind = {}, coats = {} }
+local far = {} -- the city round about, its lights on the water, the water
 local lamps, lampAt, lampOf = {}, 0, {} -- pool of lights · lamps given out so far · queue of lamps on the way
 local shooter, shootAt, burst = nil, 0, 0
 local remote, struck, Late, Clock, Graphics, Mix
@@ -218,7 +225,7 @@ local function lay(bridge) -- a new way: some of it already behind the van
 	first, S.nextStreet, S.nextSpan, S.lap, lampOf.head, lampOf.tail, lampAt = 1, 1, 1, 0, 0, 0, 0
 	for _, l in ipairs(lamps) do
 		l.of = nil
-		l.light.Enabled = false
+		l.light.Enabled, l.board.Enabled, l.cone.Enabled = false, false, false
 	end
 	local list = bridge and S.startBridge or S.startStreets
 	for _, name in ipairs(list) do
@@ -566,6 +573,10 @@ local function lights()
 			local d = e.lamp
 			l.of, l.s, l.seg, l.rel, l.b = d, e.s, e.seg, d.rel, d.bright
 			l.light.Color, l.light.Range, l.light.Angle = d.color, d.range, d.angle
+			l.glow.ImageColor3 = d.color
+			l.cone.Color = d.tint
+			l.cone.Attachment1.Position = V3(0, 0, -min(d.high, d.range))
+			l.board.Enabled, l.cone.Enabled = true, S.level >= 1
 			l.streak.beam.Color = d.tint
 		end
 	end
@@ -576,13 +587,23 @@ local function lights()
 			if k <= 0 and d > 0 or l.seg.piece == nil then
 				l.of = nil
 				l.light.Enabled = false
+				l.board.Enabled, l.cone.Enabled = false, false
 				l.streak.beam.Enabled, l.streak.show = false, false
 			else
 				local cf = W * l.seg.base * l.rel
 				l.part.CFrame = cf
 				l.light.Enabled = k > 0.02
+				if l.of.dead then -- it wants to, it can not
+					k *= noise(S.now * 9, 4.5) > 0.22 and 1 or 0.04
+				end
 				l.light.Brightness = l.b * k
 				streak(l.streak, cf.X, cf.Y, cf.Z, k)
+				local step = floor(k * 8 + 0.5)
+				if step ~= l.step then
+					l.step = step
+					l.glow.ImageTransparency = 1 - 0.62 * step / 8
+					l.cone.Transparency = CONE[step]
+				end
 			end
 		end
 	end
@@ -607,6 +628,11 @@ local function gather() -- who moves from now on
 		P[i] = p
 	end
 	local n = #van.parts
+	van.n = n
+	for i, f in ipairs(far) do
+		P[n + i] = f.part
+	end
+	n += #far
 	for _, name in ipairs(order) do
 		local c = cars[name]
 		c.shown = c.state ~= "away" and c.state ~= "wait"
@@ -766,6 +792,7 @@ local function step()
 	-- the body of the van on its springs: he stands still, so the world leans
 	local k = bendAt(S.s)
 	S.turn = k
+	S.face += k * S.v * dt
 	S.g = S.v * S.v * k
 	local n = max(1, math.ceil(dt / 0.02))
 	local h = dt / n
@@ -777,6 +804,8 @@ local function step()
 		S.shyV += (-S.shy * 60 - S.shyV * 8) * h
 		S.shy += S.shyV * h
 	end
+	S.swingV += (-S.g * 0.055 - S.swing * 9 - S.swingV * 1.1) * dt -- the clothes on the rail want to go on straight
+	S.swing = clamp(S.swing + S.swingV * dt, -1.1, 1.1)
 	local rough = min(1, S.v / 40)
 	local x = 1.1 * sin(S.s / 97) + 0.5 * sin(S.s / 41 + 1) - clamp(k * 260, -2.4, 2.4) -- he cuts the bends
 	local yaw = S.v > 1 and -(x - S.x) / max(0.01, S.v * dt) or 0
@@ -791,14 +820,17 @@ local function step()
 	doors(dt)
 	local wheel = ANG(-(S.spin / 1.15) % (2 * math.pi), 0, 0)
 	for i, kind in ipairs(van.kind) do
-		if kind == 0 then
+		if kind < 0 then -- a coat on the rail: every one a little later than the one before
+			local h = van.coats[-kind]
+			C[i] = van.home * h.at * ANG(S.pitch * 3, 0, S.swing * h.k + 0.03 * noise(now * 0.9, kind)) * h.at:Inverse() * van.rel[i]
+		elseif kind == 0 then
 			C[i] = van.home * CF(van.rel[i].Position) * wheel * van.rel[i].Rotation
 		else
 			C[i] = van.home * van.doors[kind].cf * van.rel[i]
 		end
 	end
 	-- cars
-	local at = #van.parts
+	local at = #van.parts + #far
 	for _, name in ipairs(order) do
 		local c = cars[name]
 		if c.state == "wait" then
@@ -843,6 +875,11 @@ local function step()
 		end
 		at += #q.piece.rel
 	end
+	local lean = ANG(S.pitch, S.shy, S.roll) -- the city stands where it stands: when the van turns it goes round
+	local round = lean * ANG(0, -S.face, 0)
+	for i, f in ipairs(far) do
+		C[van.n + i] = f.flows and lean * CF(0, 0, S.s % 50) * f.rel or round * f.rel
+	end
 	workspace:BulkMoveTo(P, C, Enum.BulkMoveMode.FireCFrameChanged)
 	for _, name in ipairs(order) do -- who is out of sight goes now, when nobody counts places any more
 		local c = cars[name]
@@ -854,6 +891,18 @@ local function step()
 		end
 	end
 	lights()
+	-- what the van throws behind itself: its room lamp through the open doors, and red when Rosa stands on the brake
+	local red = (S.a < -4 or S.stamp > now) and 1 or 0
+	S.red += (red - S.red) * min(1, dt * (red > S.red and 26 or 9))
+	local open = 1 - max(0, van.shut)
+	if abs(open - van.wasOpen) > 0.02 or abs(S.red - van.wasRed) > 0.02 then
+		van.wasOpen, van.wasRed = open, S.red
+		van.spill.Brightness = 1.7 * open
+		van.brake.Brightness = 0.9 + 5 * S.red
+		for _, p in ipairs(van.tails) do
+			p.Color = TAIL:Lerp(STOP, S.red)
+		end
+	end
 	-- rain and spray go with the speed, in steps
 	local notch = floor(S.v / 8 + 0.5)
 	if notch ~= S.notch then
@@ -871,6 +920,12 @@ local function step()
 			pcall(van.hum.speed, van.hum, 0.8 + 0.3 * min(1.2, S.v / 62), 0.8)
 		end
 		S.look = now + 1
+		local other = workspace:FindFirstChild("LookFx") -- the look modules still bring the steam and the fire of Mission 1 to every map: a pale blob over the road
+		for _, e in ipairs(other and other:GetDescendants() or {}) do
+			if e:IsA("ParticleEmitter") and M1_AIR[e.Parent.Name] then
+				e:Destroy()
+			end
+		end
 		S.level = Late.has("Graphics", "level") and Graphics.level() or 3
 		S.share = ({ [0] = 0.3, 0.45, 0.75, 1 })[S.level]
 	end
@@ -938,7 +993,7 @@ local function readPieces()
 				local rel = home:ToObjectSpace(x.CFrame)
 				if x.Name == "Light" then
 					local col = x:GetAttribute("Color")
-					table.insert(p.lamps, { u = x:GetAttribute("U"), rel = rel, color = col, tint = ColorSequence.new(col), bright = x:GetAttribute("Bright"), range = x:GetAttribute("Range"), angle = x:GetAttribute("Angle") })
+					table.insert(p.lamps, { u = x:GetAttribute("U"), rel = rel, color = col, tint = ColorSequence.new(col), dead = x:GetAttribute("Dead"), high = rel.Y, bright = x:GetAttribute("Bright"), range = x:GetAttribute("Range"), angle = x:GetAttribute("Angle") })
 				else
 					table.insert(p.parts, x)
 					table.insert(p.rel, rel)
@@ -995,6 +1050,13 @@ local function readCars()
 		hide(cars[name])
 	end
 end
+local function readFar()
+	for _, p in ipairs(map.Moving.Far:GetChildren()) do
+		if p:IsA("BasePart") then
+			table.insert(far, { part = p, rel = p.CFrame, flows = p.Name == "Water" })
+		end
+	end
+end
 local function readVan()
 	local m = map.Moving.Van
 	van.model, van.home, van.shut = m.PrimaryPart, m:GetPivot(), 0
@@ -1004,6 +1066,11 @@ local function readVan()
 	for _, p in ipairs(m:GetDescendants()) do
 		if p:IsA("BasePart") then
 			local kind = string.sub(p.Name, 1, 5) == "Wheel" and 0 or nil
+			local coat = tonumber(string.match(p.Name, "^Coat(%d)"))
+			if coat then
+				kind = -coat
+				van.coats[coat] = { at = CF(p.Position.X, 7.7, p.Position.Z), k = 1.12 - 0.14 * coat }
+			end
 			for i, d in ipairs(van.doors) do
 				if string.match(p.Name, "%u%u$") == d.name and kind == nil then
 					kind = i
@@ -1015,6 +1082,12 @@ local function readVan()
 				table.insert(van.kind, kind)
 			end
 		end
+	end
+	van.spill = make("SpotLight", make("Attachment", folder.Anchor, { Name = "Spill", CFrame = CFrame.lookAt(V3(0, 7.5, 7.2), V3(0, 1.5, 30)) }), { Range = 42, Angle = 92, Color = Color3.fromRGB(255, 226, 188), Brightness = 1.7, Shadows = false })
+	van.brake = make("SpotLight", make("Attachment", folder.Anchor, { Name = "Brake", CFrame = CFrame.lookAt(V3(0, 3.4, 9.2), V3(0, 0, 20)) }), { Range = 30, Angle = 150, Color = Color3.fromRGB(255, 46, 30), Brightness = 0.9, Shadows = false })
+	van.wasOpen, van.wasRed, van.tails = -1, -1, {}
+	for _, x in ipairs({ -2.96, 2.96 }) do
+		table.insert(van.tails, make("Part", folder, { Name = "Tail", Size = V3(0.34, 0.62, 0.05), CFrame = CF(x, 3.72, 8.88), Material = Enum.Material.Neon, Color = TAIL, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false }))
 	end
 	local function under(x)
 		return make("Attachment", folder.Anchor, { Name = "Spray", CFrame = CF(x, 0.5, 6.6) * ANG(math.rad(64), 0, 0) })
@@ -1048,10 +1121,15 @@ function StreetLoop.start(new)
 	lampOf.head, lampOf.tail = 0, 0
 	for i = 1, LIGHTS[3] do
 		local p = make("Part", folder, { Name = "Lamp" .. i, Size = V3(0.2, 0.2, 0.2), Transparency = 1, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false })
-		lamps[i] = { part = p, light = make("SpotLight", p, { Face = Enum.NormalId.Front, Enabled = false, Shadows = false }), streak = band(Color3.new(1, 1, 1)) }
+		local board = make("BillboardGui", p, { Name = "Halo", Size = UDim2.fromScale(9, 9), LightInfluence = 0, Brightness = 1.3, MaxDistance = 400, Enabled = false })
+		local halo = make("ImageLabel", board, { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Image = picture("Glow"), ImageTransparency = 1 })
+		local cone = make("Beam", p, { Texture = picture("Cone"), TextureMode = Enum.TextureMode.Stretch, TextureLength = 1, TextureSpeed = 0, FaceCamera = true, LightEmission = 1, LightInfluence = 0, Width0 = 1.4, Width1 = 21, Segments = 8, Transparency = CONE[0], Enabled = false,
+			Attachment0 = make("Attachment", p, { Name = "Top" }), Attachment1 = make("Attachment", p, { Name = "Foot", Position = V3(0, 0, -21) }) })
+		lamps[i] = { board = board, glow = halo, cone = cone, step = 0, part = p, light = make("SpotLight", p, { Face = Enum.NormalId.Front, Enabled = false, Shadows = false }), streak = band(Color3.new(1, 1, 1)) }
 	end
 	readPieces()
 	readVan()
+	readFar()
 	readCars()
 	unseen(map)
 	for key, value in pairs(map:GetAttributes()) do
@@ -1103,7 +1181,7 @@ function StreetLoop.stop()
 	for _, c in ipairs(links) do
 		c:Disconnect()
 	end
-	for _, t in ipairs({ pieces, cars, order, P, C, flags, lamps, lampOf, van.parts, van.rel, van.kind, van.doors }) do
+	for _, t in ipairs({ pieces, cars, order, P, C, flags, lamps, lampOf, van.parts, van.rel, van.kind, van.doors, van.coats, far }) do
 		table.clear(t)
 	end
 	first, count, dirty, shooter, map = 1, 0, true, nil, nil
