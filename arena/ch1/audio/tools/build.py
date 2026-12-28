@@ -2,7 +2,7 @@
 """build.py: makes the sound files of the game out of the recipes (audio/recipes/*.py) and the recordings (fetch.py).
 
   build.py                 everything that changed: pieces > files > tables
-  build.py NAME ..         only these sounds, says how loud and how long they are, draws a picture (work_sound/look.png)
+  build.py NAME ..         only these sounds, says how loud and how long they are, draws a small picture of them (work_sound/look.png, green = the contact)
   build.py --files         packs the files again (audio/packs/*.ogg), writes pieces.json, SOUNDS.md, CREDITS.md and src/shared/SoundData.lua
   build.py --add           gives the files to tools/assets.py (their number in the store), then SoundData.lua again
 
@@ -87,7 +87,7 @@ def piece(name):
         g = min(PEAK - max(float(db(np.abs(x).max())) for x in takes), 6.0)
         takes = [x * lin(g) for x in takes]
     else:
-        g = PEAK - max(float(db(np.abs(x).max())) for x in takes)
+        g = PEAK - max(kit.peak(x) for x in takes)
         takes = [x * lin(g) for x in takes]
     loud = [measure(x) for x in takes]
     d = dict(mark=mark, name=name, takes=[dict(long=round(len(x) / SR, 3), loud=l, peak=kit.peak(x), used=u, top=round(int(np.argmax(np.abs(x if x.ndim == 1 else x.max(1)))) / SR, 3)) for x, l, u in zip(takes, loud, used)],
@@ -209,9 +209,9 @@ def main():
         t0 = time.time()
         takes, d = piece(n)
         print(tell(n, d), f"{time.time() - t0:.1f} s", flush=True)
-        show += [(f"{n} {i + 1}", x) for i, x in enumerate(takes)]
-    if len(names) <= 14:
-        print(kit.picture(show[:14], kit.WORK / "look.png"))
+        show += [(f"{n} {i + 1}", x, THINGS[n].get("contact") or None) for i, x in enumerate(takes)]
+    if len(names) <= 60:
+        print(kit.sheet(show[:90], kit.WORK / "look.png"))
 
 
 if __name__ == "__main__":

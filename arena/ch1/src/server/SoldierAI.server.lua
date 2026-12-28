@@ -419,10 +419,12 @@ local function fire(E, t, pin) -- pin: he does not see you but knows the corner,
 		damage *= (1 - MERCY.damage * falls())
 		if damage > 0 then
 			Vitals.hurt(y.plr, damage, origin, "bullet") -- counts by itself that he holds somebody
-			E.hits = (E.hits or 0) + 1
 		end
 	end
 	remote:FireAllClients("shot", E.model, origin, to, r and r.Normal, r and r.Instance, more)
+	local n = Senses.count -- for the balance (tests/brains)
+	n[pin and "pins" or "shots"] += 1
+	n.hits += damage and damage > 0 and 1 or 0
 	E.ammo -= 1
 	E.firedAt = t
 	return true
@@ -470,7 +472,7 @@ local function shoot(E, t) -- every frame for everybody who fights
 		stepReload(E, t)
 		return
 	end
-	local free = not E.running and not E.hiding and E.up and not E.quiet and t >= E.fireAfter and t > (E.dazzled or 0) and facing(E)
+	local free = not E.running and not E.hiding and E.up and not E.quiet and not E.hush and t >= E.fireAfter and t > (E.dazzled or 0) and facing(E)
 	if E.burst > 0 then
 		if not free or E.ammo <= 0 or E.pin and E.visible or not E.pin and not E.visible and t - E.lastSeen > 0.25 then
 			endBurst(E, t)
@@ -573,6 +575,7 @@ function setState(E, s)
 	Hub.state(E.model, s)
 	crouch(E, false)
 	E.hiding, E.hunting, E.arrives, E.check, E.cover = false, false, false, nil, nil
+	E.hush, E.beat, E.dusk, E.shootAt = nil, nil, nil, nil
 	E.burst = E.burst > 0 and 0 or E.burst
 	if shooting[E] then
 		endBurst(E, t)
@@ -1246,7 +1249,7 @@ local function inDark(E, threat, t) -- true = he lives in the dark now, this is 
 	end
 	if #on > 0 and #on >= good then
 		if not E.bare then
-			E.bare, E.dusk, E.quiet = true, nil, nil
+			E.bare, E.dusk, E.hush = true, nil, nil
 			set(E, "Tell", nil)
 			hide(E, false)
 			crouch(E, false)
@@ -1262,7 +1265,7 @@ local function inDark(E, threat, t) -- true = he lives in the dark now, this is 
 	local d = E.dusk
 	if not d then
 		d = { step = "wait", at = t + rnd(1.2, 2.4) * (E.phase and E.phase > 1 and 0.6 or 1) }
-		E.dusk, E.quiet = d, true
+		E.dusk, E.hush = d, true
 		hide(E, true)
 	end
 	if d.step == "lamp" then
@@ -1329,7 +1332,7 @@ local function inDark(E, threat, t) -- true = he lives in the dark now, this is 
 		E.fireAfter = math.max(E.fireAfter, t + 0.8)
 	elseif t > d.at then
 		set(E, "Tell", nil)
-		E.quiet = nil
+		E.hush = nil
 		if not d.till then
 			d.till, d.had, E.nextBurst = t + 1.5, E.ammo, t
 		elseif E.ammo < d.had and E.burst == 0 or t > d.till then
@@ -1425,7 +1428,7 @@ function STYLE.boss(E, threat, tHead, t)
 	end
 	if E.phase >= 3 then -- in the open: he walks at you, one bullet after the other
 		if not E.out then
-			E.beat, E.out, E.quiet = nil, {}, nil
+			E.beat, E.out, E.hush = nil, {}, nil
 			crouch(E, false)
 			hide(E, false)
 			local cf = C.last and Senses.mark(C.last)
@@ -1452,7 +1455,7 @@ function STYLE.boss(E, threat, tHead, t)
 		end
 		return
 	end
-	E.quiet = true -- he does not shoot like the others
+	E.hush = true -- he does not shoot like the others
 	if E.moving then
 		return
 	end
@@ -1605,12 +1608,43 @@ local function flee(E, t)
 end
 
 -- ===== one thought, ten times a second =====
+local function thing(E, t) -- the director wants a hole in something: a lamp, a lock, a window
+	local w = E.shootAt
+	Senses.aim(E, w.pos)
+	Senses.follow(E, w.pos, math.rad(26))
+	if t < w.at or not facing(E) then
+		return
+	end
+	w.at, w.n = t + math.max(E.C.gap, 0.12), w.n - 1
+	local origin = Senses.eye(E) + V3(0, -0.2, 0)
+	local dir = (w.pos + V3(rnd(-0.3, 0.3), rnd(-0.3, 0.3), rnd(-0.3, 0.3)) - origin).Unit * 450
+	local r = Senses.ray(origin, dir)
+	remote:FireAllClients("shot", E.model, origin, r and r.Position or origin + dir, r and r.Normal, r and r.Instance)
+	if w.n <= 0 then
+		E.shootAt = nil
+		gun(E, HUNTS[E.state] == true)
+	end
+end
 local function think(E, dt)
 	local t = now()
+	if E.actEnd and t > E.actEnd then -- done with it: SoldierAnim has him again
+		E.actEnd = nil
+		E.model:SetAttribute("Act", nil)
+	end
 	if E.state == "beaten" then
 		return
 	end
 	Senses.perceive(E, dt)
+	if E.dazzled and t < E.dazzled then -- headlights in his face
+		E.fireAfter = math.max(E.fireAfter, E.dazzled + 0.25)
+		if E.burst > 0 then
+			endBurst(E, t)
+		end
+	end
+	if E.shootAt then
+		thing(E, t)
+		return
+	end
 	if E.lightMode == "dark" and t > (E.lightAt or 0) then -- he switches it on where it is dark
 		E.lightAt = t + 0.8
 		local lit = Senses.lit(E.hrp.Position + V3(0, 1, 0))
@@ -1709,7 +1743,15 @@ end
 -- ===== orders of the director =====
 local ORDERS = {}
 local function clean(E) -- a new order ends the old one
-	E.busy, E.still, E.quiet, E.lookAt = nil, nil, nil, nil
+	E.busy, E.still, E.quiet, E.lookAt, E.shootAt = nil, nil, nil, nil, nil
+	if E.model:GetAttribute("Seat") then
+		E.model:SetAttribute("Seat", nil)
+	end
+end
+local function settle(E) -- calm, whatever he was doing. One who gave up stays like that
+	if E.state ~= "beaten" then
+		setState(E, "calm")
+	end
 end
 local function walkTo(E, where, speed, after)
 	local cf = Senses.mark(where)
@@ -1741,16 +1783,24 @@ end
 function ORDERS.guard(E, where)
 	clean(E)
 	E.loop = nil
-	setState(E, "calm")
+	settle(E)
 	E.waitUntil = now() + 1e6
 	walkTo(E, where, E.C.stroll, function()
 		E.waitUntil, E.still = 0, true
 	end)
 end
-ORDERS.stand = ORDERS.guard
+function ORDERS.stand(E, where) -- gets up. With a mark he goes there and stays
+	if where then
+		ORDERS.guard(E, where)
+	else
+		clean(E)
+		E.model:SetAttribute("Pose", nil)
+		E.still = true
+	end
+end
 function ORDERS.walk(E, where, more)
 	clean(E)
-	setState(E, "calm")
+	settle(E)
 	E.waitUntil, E.still = now() + 1e6, true
 	E.aimAt = nil
 	walkTo(E, where, type(more) == "table" and more.speed or tonumber(more) or E.C.stroll, function()
@@ -1790,7 +1840,12 @@ end
 function ORDERS.arriveQuiet(E, where)
 	ORDERS.walk(E, where, 4.5)
 end
-function ORDERS.hold(E, where, more)
+local THINGS = { none = true, knife = true, phone = true, box = true, pistol = true, rifle = true, shotgun = true, light = true, lightpistol = true, bag = true, laptop = true, book = true, key = true }
+function ORDERS.hold(E, where, more) -- a place to fight from, or (as ActorAI) what he has in his hand
+	if THINGS[where] then
+		E.model:SetAttribute("Hold", where ~= "none" and where or nil)
+		return
+	end
 	local cf = Senses.mark(where)
 	local r = type(more) == "table" and more.radius or tonumber(more) or 5
 	if cf then
@@ -1848,6 +1903,51 @@ function ORDERS.aim(E, where) -- the gun on somebody, nobody shoots (a talk that
 	draw(E, true)
 	gun(E, where and true or false)
 end
+function ORDERS.shoot(E, where, more) -- some bullets into a thing: a lamp, a door
+	local cf = Senses.mark(where)
+	if cf then
+		draw(E, true)
+		gun(E, true)
+		E.shootAt = { pos = cf.Position, n = math.min(tonumber(more) or 3, E.C.mag), at = now() + 0.45 }
+	end
+end
+function ORDERS.sit(E, where, more)
+	clean(E)
+	settle(E)
+	E.waitUntil, E.still = now() + 1e6, true
+	local name = typeof(where) == "Instance" and where.Name or where
+	walkTo(E, where, type(more) == "table" and more.speed or E.C.stroll, function()
+		if type(name) == "string" then
+			E.model:SetAttribute("Seat", name)
+		end
+	end)
+end
+function ORDERS.place(E, where, more) -- at once, nobody sees it
+	local cf = Senses.mark(where)
+	if cf then
+		clean(E)
+		settle(E)
+		Senses.stop(E)
+		E.hrp.CFrame = cf + V3(0, 3, 0)
+		E.home, E.homeLook, E.still = E.hrp.Position, E.hrp.CFrame, true
+		if type(more) == "string" then
+			E.model:SetAttribute("Pose", more)
+		end
+	end
+end
+function ORDERS.act(E, what, more) -- PeopleAnim plays it, then he is a man with a gun again
+	local len = type(more) == "table" and more.len or tonumber(more)
+	E.actEnd = what and now() + (len or 2) or nil
+	E.model:SetAttribute("ActLen", len)
+	E.model:SetAttribute("ActAt", now())
+	E.model:SetAttribute("Act", what or nil)
+end
+function ORDERS.pose(E, what)
+	E.model:SetAttribute("Pose", what or nil)
+end
+function ORDERS.mood(E, what)
+	E.model:SetAttribute("Mood", what or nil)
+end
 function ORDERS.fire(E, where, more)
 	local v = where == nil and more or where
 	E.quiet = (v == false or v == "off") or nil
@@ -1889,11 +1989,12 @@ function ORDERS.draw(E, where, more)
 	draw(E, not (v == false or v == "off"))
 	E.beltAt = now() + 1e6
 end
+local AFTER = { walk = true, run = true, sit = true, stand = true, guard = true, look = true, turn = true, act = true, pose = true, hold = true, mood = true, place = true, leave = true, stop = true, light = true }
 function order(E, what, where, more)
 	local f = ORDERS[what]
 	if not f then
 		warn("SoldierAI: no order " .. tostring(what))
-	elseif E.alive and E.state ~= "beaten" and (E.state ~= "flee" or what == "stop") then
+	elseif E.alive and (E.state ~= "beaten" or AFTER[what]) and (E.state ~= "flee" or what == "stop") then
 		f(E, where, more)
 	end
 end
@@ -1927,7 +2028,9 @@ local function nextPhase(E)
 	E.phase += 1
 	E.floor = E.C.phases[E.phase] and E.C.phases[E.phase] * E.C.health or 0
 	E.model:SetAttribute("Phase", E.phase)
-	E.fireAfter, E.nextMove, E.beat, E.gone = t + 1.4, t, nil, nil
+	E.fireAfter, E.nextMove, E.gone, E.dusk = t + 1.4, t, nil, nil
+	E.beat = E.kind == "Boss" and { step = 9, at = t + 0.25 } or nil -- not from here any more
+	set(E, "Tell", nil)
 	E.safeUntil = t + 0.9 -- the bullet that ended the last phase ends nothing more
 	Stealth.tell("boss:" .. (E.who or E.kind) .. ":" .. E.phase)
 	if E.kind == "Bodyguard" then

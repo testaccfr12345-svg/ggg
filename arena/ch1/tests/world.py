@@ -11,11 +11,35 @@ SRC = HERE.parent / "src"
 RUNS = {"lab": ("bot_lab.lua", ["walk", "falls", "pause", "quit"]), "m1": ("bot_m1.lua", ["quiet", "loud", "rush", "wrong", "falls", "papers", "late", "bottles", "patient", "nopistol"])}
 
 
-def quote(t):
-    n = 0
-    while "]" + "=" * n + "]" in t or t.endswith("]" + "=" * n):
-        n += 1
-    return f"[{'=' * n}[\n{t}]{'=' * n}]"
+# what a player does to a game that nobody planned: at random moments, seeded, so a bad run can be played again
+CHAOS = """
+if not _G.CHAOS then return end
+local seed = _G.CHAOS * 7919 + 13
+local function rnd() seed = (seed * 1103515245 + 12345) % 2147483648 return seed / 2147483648 end
+local remote, ask = RSs:WaitForChild("Mission"), RSs:WaitForChild("BotAsk")
+local first = nil
+local function say(what) log("print", "BOT", "CHAOS " .. what .. " in " .. tostring(workspace:GetAttribute("Phase")) .. " " .. tostring(workspace:GetAttribute("Beat"))) end
+local function away(s) say("app away") _G.AWAY = true task.wait(s) _G.AWAY = false _G.back() end
+local function quit() say("quit") _G.menu(false) remote:FireServer("quit") task.wait(rnd() * 1.5) if rnd() < 0.2 then remote:FireServer("quit") end
+	while workspace:GetAttribute("Phase") ~= "menu" do task.wait(0.1) end task.wait(rnd() * 2) remote:FireServer("play", first, true) if rnd() < 0.3 then remote:FireServer("play", first, true) end end
+while true do
+	task.wait(rnd() < 0.2 and rnd() * 1.5 or 3 + rnd() * 16 * _G.CALM)
+	if _G.DONE then return end
+	local phase, k = workspace:GetAttribute("Phase"), rnd()
+	first = first or workspace:GetAttribute("Mission")
+	if phase == "play" then
+		if k < 0.25 then say("pause") _G.menu(true) task.wait(rnd() * 6) if rnd() < 0.25 then say("last checkpoint") remote:FireServer("retry", workspace:GetAttribute("Run")) task.wait(0.1) end _G.menu(false)
+		elseif k < 0.5 then say("fall") ask:InvokeServer("hurt")
+		elseif k < 0.6 then say("dies past Vitals") ask:InvokeServer("kill")
+		elseif k < 0.75 then away(rnd() * 8)
+		elseif k < 0.9 then quit()
+		else say("out of the world") player.Character:PivotTo(CFrame.new(400, -90, 400)) end
+	elseif phase == "down" and k < 0.3 then quit()
+	elseif phase == "down" and k < 0.6 then away(rnd() * 8)
+	elseif phase == "loading" and k < 0.3 then away(rnd() * 5)
+	elseif phase == "loading" and k < 0.5 then quit() end
+end
+"""
 
 
 def bundle(part, run, lag, extra, secs, start):
@@ -54,6 +78,7 @@ function T.untilTrue(fn, s, what) local e = NOW + (s or 10) while not fn() do if
 function T.look(at) camera._p.props.CFrame = CFrame.lookAt(camera.CFrame.Position, at) end function T.crouch() end function T.wait(s) return task.wait(s) end
 """
     script("bot", T + (HERE / RUNS[part][0]).read_text())
+    script("chaos", CHAOS)
     out.append(f"""
 local dt, max = 1 / 30, {secs}
 while NOW - T0 < max do advance(dt) if _G.DONE then break end end
@@ -72,9 +97,10 @@ def play(part, run, lag=0.05, extra="", secs=900, start=None, keep=None):
     head, tail = text.rsplit("@@ ", 1)
     ok, t = tail.split()
     lines = head.splitlines()
+    wild = "_G.CHAOS" in extra # then the bot's own plan is torn: only errors, warnings and the end count
     bad, take = [], False
     for l in lines:
-        if re.match(r"\s*[\d.]+ (ERROR|WARN|WRONG)", l) or " WRONG " in l:
+        if re.match(r"\s*[\d.]+ (ERROR|WARN|WRONG)", l) or " WRONG " in l and not wild:
             bad.append(l)
             take = True
         elif re.match(r"\s*[\d.]+ ", l):
@@ -96,7 +122,7 @@ def main():
     p.add_argument("--chaos", type=int, default=0, help="so many runs with random pauses, falls, quits")
     a = p.parse_args()
     lost = 0
-    jobs = [(r, a.set, 0) for r in a.runs or RUNS[a.part][1]] if not a.chaos else [(r, f"{a.set} _G.CHAOS = {s}", s) for s in range(1, a.chaos + 1) for r in a.runs or RUNS[a.part][1][:1]]
+    jobs = [(r, a.set, 0) for r in a.runs or RUNS[a.part][1]] if not a.chaos else [(r, f"{a.set} _G.CHAOS = {s} _G.CALM = {7 if a.part == 'm1' else 1}", s) for s in range(1, a.chaos + 1) for r in a.runs or RUNS[a.part][1][:1]]
     for r, extra, s in jobs:
         t = time.time()
         ok, secs, bad, text = play(a.part, r, a.lag, extra, a.secs, a.start, s)

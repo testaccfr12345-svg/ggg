@@ -111,22 +111,22 @@ Moves.LEFT, Moves.RIGHT = LEFT, RIGHT
 Moves.GUN_SCALE = 0.902
 
 -- ===== the guns of men (attribute Gun) =====
--- kit = how he holds it (SoldierLife), scale = size in his hands, fx = name in GunFx.GUNS, shot = sound, near far = how far it is heard, tail = echo that rolls after it (or nil)
+-- kit = how he holds it (SoldierLife), scale = size in his hands, kick = how hard it jumps (1 = like the AK), fx = name in GunFx.GUNS, shot = sound, near far = how far it is heard, tail = echo that rolls after it (or nil)
 -- tip = end of the barrel, port = where the shell comes out, mag = middle of the magazine: gun space at its size in his hands. old = model in RS.Guns that stands in as long as there is no light one in RS.MenGuns, at = its grip there
 Moves.GUNS = {
 	AKM = { kit = "rifle", scale = 0.902, fx = "AKM", shot = "ak_far", near = 8, far = 450, tip = V3(-0.021, 0.232, -2.845), port = CF(0.07, 0.40, -0.76), mag = V3(-0.011, -0.141, -0.782), old = "AKM", at = V3(0, 0, 0) },
 	R870 = { kit = "shotgun", scale = 0.902, fx = "R870", shot = "sg_shot", tail = "tail_shotgun", near = 10, far = 420, tip = V3(0.018, 0.388, -2.637), port = CF(0.094, 0.43, -0.862), pump = V3(0.019, 0.279, -1.547), old = "Remington870", at = V3(0, 0, 0) },
 	UZI = { kit = "uzi", scale = 0.95, fx = "UZI", shot = "uzi_shot", near = 7, far = 330, tip = V3(-0.008, 0.414, -1.035), port = CF(0.07, 0.58, -0.20), mag = V3(0.025, -0.10, -0.04), old = "MiniUzi", at = V3(0, 0, 0) },
-	USP = { kit = "pistol", scale = 1, fx = "USP", shot = "usp_shot", tail = "tail_pistol", near = 8, far = 350, tip = V3(0, 0.425, -0.816), port = CF(0.062, 0.409, -0.32), mag = V3(0, 0.05, -0.012), old = "USP_Compact", at = V3(0, -0.10, 0.29) },
-	DEAGLE = { kit = "pistol", scale = 1.12, fx = "DEAGLE", shot = "de_out_1", near = 12, far = 520, tip = V3(0, 0.339, -1.02), port = CF(0.06, 0.351, -0.274), mag = V3(0, 0.045, -0.036), old = "DesertEagle357", at = V3(-0.0075, -0.0775, 0.345) },
-	DEAGLE_GOLD = { kit = "pistol", scale = 1.12, fx = "DEAGLE", shot = "de_out_1", near = 12, far = 520, tip = V3(0, 0.339, -1.02), port = CF(0.06, 0.351, -0.274), mag = V3(0, 0.045, -0.036), old = "DesertEagle357_Gold", at = V3(-0.0075, -0.0775, 0.345) },
+	USP = { kit = "pistol", scale = 1, kick = 0.6, fx = "USP", shot = "usp_shot", tail = "tail_pistol", near = 8, far = 350, tip = V3(0, 0.425, -0.816), port = CF(0.062, 0.409, -0.32), mag = V3(0, 0.05, -0.012), old = "USP_Compact", at = V3(0, -0.10, 0.29) },
+	DEAGLE = { kit = "pistol", scale = 1.12, kick = 0.95, fx = "DEAGLE", shot = "de_out_1", near = 12, far = 520, tip = V3(0, 0.339, -1.02), port = CF(0.06, 0.351, -0.274), mag = V3(0, 0.045, -0.036), old = "DesertEagle357", at = V3(-0.0075, -0.0775, 0.345) },
+	DEAGLE_GOLD = { kit = "pistol", scale = 1.12, kick = 0.95, fx = "DEAGLE", shot = "de_out_1", near = 12, far = 520, tip = V3(0, 0.339, -1.02), port = CF(0.06, 0.351, -0.274), mag = V3(0, 0.045, -0.036), old = "DesertEagle357_Gold", at = V3(-0.0075, -0.0775, 0.345) },
 }
 function Moves.gunOf(model)
 	local gun = model:FindFirstChild("Gun")
 	return gun and gun:IsA("Model") and gun or nil
 end
-function Moves.mine(model) -- Drawn = false: his pistol is in the belt, he walks like everybody else
-	return model:GetAttribute("Gun") ~= nil and model:GetAttribute("Act") == nil and model:GetAttribute("Seat") == nil and model:GetAttribute("Drawn") ~= false
+function Moves.mine(model) -- Drawn = false: his pistol is in the belt, he walks like everybody else. beaten: he gave up, his hands are empty
+	return model:GetAttribute("Gun") ~= nil and model:GetAttribute("Act") == nil and model:GetAttribute("Seat") == nil and model:GetAttribute("Drawn") ~= false and model:GetAttribute("State") ~= "beaten"
 end
 -- Jacket and legs are equally thick blocks, so a leg that goes up into him came out at his belly and his back. SoldierAnim makes the Torso part once this much bigger than it is (Torso.Size *= Moves.JACKET); the joints stay where they are.
 -- A constant look, no movement: set it before the first frame, never twice

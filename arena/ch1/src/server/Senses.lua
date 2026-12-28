@@ -44,7 +44,7 @@ local V3, ZERO = Vector3.new, Vector3.zero
 local clamp, min, max, abs, cos, rad = math.clamp, math.min, math.max, math.abs, math.cos, math.rad
 local now = Hub.now
 
-local Senses = { men = {}, now = now }
+local Senses = { men = {}, now = now, count = { shots = 0, pins = 0, hits = 0 } } -- count: bullets of all men at him, into his cover, and those that hit
 local men = Senses.men
 
 local folder = workspace:FindFirstChild("Enemies") or Instance.new("Folder")

@@ -10,6 +10,7 @@
 local RS = game:GetService("ReplicatedStorage")
 local Look = require(script.Parent:WaitForChild("FilmLook"))
 local Arms = require(script.Parent:WaitForChild("Arms"))
+local FilmFx = require(script.Parent:WaitForChild("FilmFx"))
 
 local V, CF, A = Vector3.new, CFrame.new, CFrame.Angles
 local sin, cos, rad, TAU = math.sin, math.cos, math.rad, 2 * math.pi
@@ -102,6 +103,7 @@ end
 function Things.new(map)
 	local self = setmetatable({ parts = {}, cfs = {}, n = 0, count = 0, things = {}, seen = {}, hidden = {}, state = nil, space = Things.SHOP }, Things)
 	self.map = map
+	self.fx = FilmFx.new(Things.SHOP, Things.ROOM)
 	local sets = RS:FindFirstChild("Sets")
 	self.folder = Instance.new("Folder")
 	self.folder.Name = "FilmStage"
@@ -136,7 +138,8 @@ function Things.new(map)
 		local lamp = shop:FindFirstChild("Lamp")
 		if lamp then
 			self.things[tag .. "Lamp"] = thing(lamp, CF(Things.SHOP * HOOK), true)
-			self.glass = tag == "clean" and lamp:FindFirstChild("Glass") or self.glass
+			self.glass = self.glass or {}
+			table.insert(self.glass, lamp:FindFirstChild("Glass"))
 		end
 	end
 	split(self.sets.clean, "clean")
@@ -213,6 +216,13 @@ function Things.new(map)
 		c.Parent = self.folder
 		self.things.Can2 = thing(c)
 	end
+	local near = self.folder:FindFirstChild("PhoneNear") -- the words on his phone stand in LIGHT_Data like all others
+	local gui = near and near:FindFirstChild("Gui", true)
+	if gui then
+		local d = require(RS:WaitForChild("Missions"):WaitForChild("LIGHT_Data")).phone
+		gui.Who.Text, gui.Clock.Text, gui.One.Text.Text, gui.Two.Text.Text = d.who, d.clock, d.one, d.two
+		self.gui, self.words = gui, d
+	end
 	-- what of the map stands where the film builds its own shop, and the houses that would keep the low sun away
 	self.shop, self.far = {}, {}
 	if map then
@@ -247,8 +257,8 @@ function Things.new(map)
 end
 
 -- ===== the shop changes: all in one picture
-local PLACES = { day = "clean", dusk = "clean", fire = "clean", morning = "burnt", ashes = "burnt", room = "room" }
-local GONE = { fire = { "Cart", "Lamp", "Radio" }, morning = { "Boards", "Candles", "Lock" }, ashes = { "Boards", "Candles", "Lock" } }
+local PLACES = { day = "clean", dusk = "clean", fire = "clean", morning = "burnt", ashes = "burnt", room = "room", home = "burnt" }
+local GONE = { fire = { "Cart", "Lamp", "Radio" }, morning = { "Boards", "Candles", "Lock", "Lamp" }, ashes = { "Boards", "Candles", "Lock", "Lamp" }, home = { "Lock" } }
 local function hide(self, on)
 	if on and not self.taken then
 		self.taken = {}
@@ -276,6 +286,7 @@ function Things:place(name)
 		m.Parent = k == want and self.folder or self.store
 	end
 	hide(self, want == "clean" or want == "burnt")
+	self.fx:place(name, self.sets[want])
 	for _, child in self.gone or {} do
 		child[1].Parent = child[2]
 	end
@@ -350,9 +361,9 @@ local function door(self, edge, bent) -- the roll door: edge = its lower end
 		end
 	end
 end
-local function lamp(self, T)
+local function lamp(self, T, burnt)
 	local cf = CF(HOOK) * A(0, 0, rad(Look.swing(T)))
-	self:put("cleanLamp", cf)
+	self:put(burnt and "burntLamp" or "cleanLamp", cf)
 	self.seen.bulb = cf * V(0, -HUNG, 0)
 end
 local function car(self, cf, turn, doorAngle, windowDown, lit) -- turn = how far the wheels have turned (radians)
@@ -440,7 +451,8 @@ end
 local CART = 3.07 -- top of the red cart
 local function onCart(self, env, away) -- what lies on the cart: his knife, the keys, the envelope
 	self:put(not away and "Knife" or "none", CF(-2.62, CART + 0.05, -4.62) * A(0, rad(-65), 0) * A(0, 0, rad(-90)) * A(rad(0), rad(90), 0))
-	flat(self, "Keys", V(-2.55, CART, -3.85), 20)
+	flat(self, "Keys", V(-3.35, CART, -3.72), 70)
+	flat(self, "Cap", V(-2.3, CART, -3.95), -28) -- his red cap with the black thumb on the peak. The spy will wear it
 	flat(self, "Sockets", V(-4.2, CART, -3.72), 0)
 	if env then
 		flat(self, "Envelope", V(env, CART, -4.5), 6)
@@ -636,10 +648,28 @@ function SHOT.S25(self, t)
 	nut(self, n - V(0, 0.12, 0), A(0, rad(40) * sin(t * 2), 0))
 	self.seen.torch = t < 3.45 and { at = V(-1.9, 3.2, -3.2), to = n } or nil
 end
+local TABLE = V(2.2, 2.06, -2.6) -- top of the small table beside the bed
 local function bedside(self, phoneOn)
-	flat(self, "Cup", V(0.65, 1.9, -3.05) + (phoneOn and V(sin(phoneOn * 190) * 0.006, 0, 0) or Vector3.zero), 30)
-	self:put("Phone", CF(1.2, 1.93, -2.35) * A(0, phoneOn and sin(phoneOn * 190) * 0.004 or 0, 0))
-	self.seen.phone = V(1.2, 2.35, -2.35)
+	flat(self, "Cup", TABLE + V(-0.42, 0, -0.42) + (phoneOn and V(sin(phoneOn * 190) * 0.006, 0, 0) or Vector3.zero), 30)
+	self:put("Phone", CF(TABLE + V(0.1, 0, 0.25)) * A(0, rad(14) + (phoneOn and sin(phoneOn * 190) * 0.004 or 0), 0))
+	self.seen.phone = TABLE + V(0.1, 0.42, 0.25)
+end
+local function message(self, t, clock) -- what stands on the glass at second t of the talk
+	local gui = self.gui
+	if not gui then
+		return
+	end
+	local two, dots = t >= 3.9, t >= 2.5 and t < 3.9
+	if self.said ~= (two and 3 or dots and 2 or t >= 0.5 and 1 or 0) then
+		self.said = two and 3 or dots and 2 or t >= 0.5 and 1 or 0
+		gui.One.Visible, gui.Two.Visible, gui.Dots.Visible = self.said >= 1, two, dots
+		gui.Clock.Text = clock or self.words.clock
+	end
+	if dots then
+		for i = 1, 3 do
+			gui.Dots["Dot" .. i].BackgroundTransparency = 0.15 + 0.6 * (0.5 - 0.5 * sin(t * 7 - i * 0.9))
+		end
+	end
 end
 function SHOT.S26(self, t, _, men)
 	bedside(self, t > 3.9 and t or nil)
@@ -659,6 +689,7 @@ function SHOT.S28(self, t, _, _, cam)
 	local grip = 0.02 * (E(t, 5.6, 5.75) - 0.6 * E(t, 5.75, 5.9))
 	local P = cam * CF(HP + V(0, breath, grip)) * A(rad(-6), 0, 0)
 	self:put("PhoneNear", P)
+	message(self, t)
 	local E0 = P * V(-0.42 + grip * 0.4, 0.08, -0.22)
 	self.arms = { left = self.space * Arms.block(E0, E0 + cam:VectorToWorldSpace(V(-0.55, -1, 0.75)), 1, 18) }
 	self.seen.phone = cam * V(0, 0.1, -0.9)
@@ -689,13 +720,16 @@ function SHOT.S30(self, _, _, men, cam)
 	else -- his own eyes now: arm and phone where the game goes on with them
 		local P = cam * CF(-0.42, -0.10, -1.55) * A(rad(-6), rad(4), 0)
 		self:put("PhoneNear", P)
+		message(self, 9, self.words and self.words.later)
 		local E0 = P * V(-0.42, -0.45, -0.22)
 		self.arms = { left = self.space * Arms.block(E0, E0 + cam:VectorToWorldSpace(V(-0.55, -1, 0.75)), 1, 18) }
 		self.seen.phone = cam * V(-0.42, 0, -1.05)
 	end
 end
-function SHOT.HOME(self)
+function SHOT.HOME(self, t) -- picture 5: his door is open again, the lamp swings, somebody stands in the light. The same place, another brother
 	self.hood = true
+	door(self, 7)
+	lamp(self, Look.swingFrom + 4 + t, true)
 end
 
 function Things:frame(shot, t, T, men, cam)
@@ -711,12 +745,15 @@ function Things:frame(shot, t, T, men, cam)
 		f(self, t, T, men, cam)
 	end
 	letters(self, shot.id, t, T)
+	self.fx:frame(T, self.seen)
 	if self.glass then
-		local burning = (self.state == "day" and not (shot.id == "S15" and t >= 0.45)) or self.state == "dusk"
+		local burning = (self.state == "day" and not (shot.id == "S15" and t >= 0.45)) or self.state == "dusk" or self.state == "home"
 		if self.burning ~= burning then
 			self.burning = burning
-			self.glass.Material = burning and Enum.Material.Neon or Enum.Material.Glass
-			self.glass.Color = burning and Color3.fromRGB(255, 214, 160) or Color3.fromRGB(60, 58, 54)
+			for _, g in self.glass do
+				g.Material = burning and Enum.Material.Neon or Enum.Material.Glass
+				g.Color = burning and Color3.fromRGB(255, 214, 160) or Color3.fromRGB(60, 58, 54)
+			end
 		end
 	end
 	sweep(self)
@@ -727,6 +764,7 @@ end
 
 function Things:close()
 	self:place("tonight")
+	self.fx:close()
 	self.folder:Destroy()
 	self.store:Destroy()
 	for _, m in self.sets do

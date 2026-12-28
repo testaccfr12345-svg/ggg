@@ -432,3 +432,30 @@ def picture(items, out, marks=None, width=1000):
             d.text((X_ + 2, y0 + 18), tx, fill=(90, 255, 120))
     im.save(out)
     return im.size
+
+
+def sheet(items, out, cols=6, w=250, h1=26, h2=54):
+    """many sounds on one small picture: (name, samples, second of the contact or None)"""
+    from PIL import Image, ImageDraw
+    ch = h1 + h2 + 16
+    im = Image.new("RGB", (cols * (w + 6), ch * (-(-len(items) // cols))), (18, 18, 22))
+    d = ImageDraw.Draw(im)
+    for k, (n, x, c) in enumerate(items):
+        x = x if x.ndim == 1 else x.mean(1)
+        X0, Y0, secs = k % cols * (w + 6), k // cols * ch, len(x) / SR
+        d.text((X0 + 2, Y0 + 1), f"{n} {secs:.2f}s {float(db(np.abs(x).max(initial=0))):.0f}/{lufs(x) if secs < 3 else lufsi(x):.0f}", fill=(255, 220, 90))
+        for q, s in enumerate(np.array_split(x / max(np.abs(x).max(initial=0), 1e-9), w)):
+            if len(s):
+                d.line((X0 + q, Y0 + 13 + h1 / 2 - s.max() * h1 / 2, X0 + q, Y0 + 13 + h1 / 2 - s.min() * h1 / 2), fill=(120, 190, 255))
+        ns = min(512 if secs < 1.5 else 2048, len(x))
+        f, _, P = S.spectrogram(x, SR, nperseg=ns, noverlap=max(0, ns - max(1, len(x) // w)) if len(x) // w < ns else 0)
+        P = 10 * np.log10(P + 1e-12)
+        P -= P.max()
+        fy = np.geomspace(60, 16000, h2)[::-1]
+        v = np.clip((P[np.searchsorted(f, fy).clip(0, len(f) - 1)][:, np.linspace(0, P.shape[1] - 1, w).astype(int)] + 75) / 75, 0, 1)
+        rgb = np.stack([np.clip(v * 2.2 - .6, 0, 1), np.clip(v * 1.8 - .75, 0, 1), np.clip(.25 + v * .9 - 1.2 * np.clip(v - .6, 0, 1), 0, 1) * (v > .02)], 2)
+        im.paste(Image.fromarray((rgb * 255).astype(np.uint8)), (X0, Y0 + 13 + h1))
+        if c is not None:
+            d.line((X0 + c / secs * w, Y0 + 12, X0 + c / secs * w, Y0 + 13 + h1 + h2), fill=(90, 255, 120))
+    im.save(out)
+    return im.size

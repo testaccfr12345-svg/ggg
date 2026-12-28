@@ -1,4 +1,5 @@
 #!/bin/bash
+echo 0 > /proc/sys/kernel/sched_autogroup_enabled 2>/dev/null || true   # without this "nice" does nothing between our jobs
 # setup_machine.sh b|c|d [step]: makes another computer ready to build, play and photograph the game (about 15 minutes, most of it the engine).
 # Needs: this repo at /home/user/ggg, read access to the private repo testaccfr12345-svg/roblox-test (add_repo), cargo, python3.13, ffmpeg.
 # Every step can be run again. Without a step: all of them, the engine build goes on in the background (log: $Z/setup_engine.log).

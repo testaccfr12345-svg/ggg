@@ -13,6 +13,7 @@ return {
 		L_10 = { who = "MARCO", text = "Take your time.", mood = "sad", longest = 1.4, how = "soft. He says goodbye and only he knows it" },
 		L_11 = { who = "MARCO", text = "Hold it still.", mood = "calm", ghost = true, same = "L_02", longest = 1.6, how = "the same take as L_02, far away and dull: a memory" },
 	},
+	phone = { who = "UNKNOWN", clock = "22:41", later = "22:46", one = "I know who killed Marco.", two = "I can help you get him." }, -- the first two messages. The first part begins with the same two
 	captions = {
 		L_C1 = "THREE FRIDAYS LATER",
 	},

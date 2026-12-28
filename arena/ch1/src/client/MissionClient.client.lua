@@ -144,9 +144,9 @@ function SHOW.line(a, o) -- a voice from a place, the radio, the phone
 	if where and where ~= "radio" and where ~= "phone" and where ~= "head" then
 		where = place(where)
 	end
-	local len = Voice.play(a[2], where or "radio", o)
+	local len, stay = Voice.play(a[2], where or "radio", o)
 	if o.wait then
-		nap(len or (Lines.get(a[2]) or { stay = 1 }).stay)
+		nap(stay or len or (Lines.get(a[2]) or { stay = 1 }).stay)
 	end
 end
 function SHOW.music(a)

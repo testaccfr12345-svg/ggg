@@ -181,7 +181,11 @@ function Acting.turnTo(me, to, quick)
 	end)
 end
 function Acting.step(me, goal, o) -- the bare walk
-	Acting.gait(me, o.speed or 3)
+	if o.gait then
+		set(me, "Gait", o.gait)
+	else
+		Acting.gait(me, o.speed or 3)
+	end
 	me.moving, me.moveGoal = true, goal + UP * 3
 	local ok = await(me, function(done)
 		o.done = done
@@ -236,6 +240,13 @@ function Acting.travel(me, where, o) -- he always gets there: a story can not wa
 		local ok
 		for _ = 1, 3 do
 			ok = Acting.step(me, cf.Position, table.clone(o))
+			local left = cf.Position - me.hrp.Position + UP * 3
+			if not ok and (left * FLAT).Magnitude < 2.5 and math.abs(left.Y) < 1.5 and Senses.clear(me.hrp.Position, cf.Position + UP * 3) then -- the mark is close to a wall: the last step goes sideways
+				await(me, function(done)
+					me.walk:glide(cf, 0.3 + (left * FLAT).Magnitude * 0.25, done)
+				end)
+				ok = true
+			end
 			if ok then
 				break
 			end

@@ -284,7 +284,7 @@ local function own(me) -- back to what he did before somebody disturbed him
 	end
 end
 local function calm(me)
-	me.aware, me.heardAt, me.chasing = 0, -100, false
+	me.aware, me.heardAt = 0, -100
 	set(me, "Aim", nil)
 	look(me, nil)
 	set(me, "Mood", me.mood)
@@ -373,8 +373,9 @@ function curious(me, at, why) -- why = "half" (steps, something moved there), "n
 		if keep and type(keep[1]) == "number" then
 			goal = Vector3.new(math.clamp(goal.X, keep[1] + 2, keep[2] - 2), goal.Y, math.clamp(goal.Z, keep[3], keep[4]))
 		end
-		if way.Magnitude > 7 and Walker.floor(goal) then
-			step(me, Vector3.new(goal.X, Walker.floor(goal), goal.Z), { speed = me.C.walk })
+		goal = way.Magnitude > 7 and Walker.free(goal, me.hrp.Position)
+		if goal then
+			step(me, goal, { speed = me.C.walk, most = 90 })
 		end
 		for i = 1, 3 do
 			look(me, (CFrame.new(me.hrp.Position, Vector3.new(at.X, me.hrp.Position.Y, at.Z)) * CFrame.Angles(0, math.rad(({ -45, 40, 0 })[i]), 0) * CFrame.new(0, 1, -16)).Position)
@@ -774,9 +775,9 @@ function ORDER.follow(me, whom, more)
 					if o.side and fast > 1 then
 						to += Vector3.new(-v.Z, 0, v.X).Unit * o.side
 					end
-					if not goal or (to - goal).Magnitude > 2 and now() - sent > 0.3 or not me.walk.mode then
+					if not goal or (to - goal).Magnitude > 2 and now() - sent > 0.3 or not me.walk.mode and now() - sent > 0.5 then
 						goal, sent = to, now()
-						me.walk:go(to, { slack = 0.4, pace = function()
+						me.walk:go(Walker.free(to, me.hrp.Position) or to, { slack = 0.4, pace = function()
 							local y2 = whom == "you" and Senses.you()
 							local far = flat(y2 and y2.at or at, me.hrp.Position) - near
 							return math.clamp((y2 and y2.speed or fast) * 0.9 + far * 0.6, 2.4, o.speed or me.C.run)

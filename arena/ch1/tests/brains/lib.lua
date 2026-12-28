@@ -1,0 +1,141 @@
+-- helpers of the tests for armed men (run by tests/brains/run.py, server side). Y = the yard, everything it prints is read by run.py
+local Players, RS, RunService = game:GetService("Players"), game:GetService("ReplicatedStorage"), game:GetService("RunService")
+local SSS, SS = game:GetService("ServerScriptService"), game:GetService("ServerStorage")
+local V, CF = Vector3.new, CFrame.new
+local Y = { t0 = os.clock(), bad = 0, lamps = {}, data = { men = {}, loops = {}, marks = {} } }
+function Y.now() return os.clock() - Y.t0 end
+function Y.say(...) print(string.format("%6.2f", Y.now()), ...) end
+function Y.fail(...) Y.bad += 1 print("BAD", string.format("%.2f", Y.now()), ...) end
+function Y.check(ok, ...) if ok then print("OK ", string.format("%.2f", Y.now()), ...) else Y.fail(...) end return ok end
+local map = Instance.new("Model") map.Name = "Yard"
+local F = {}
+for _, n in { "Marks", "Areas", "Uses" } do F[n] = Instance.new("Folder") F[n].Name = n F[n].Parent = map end
+Y.map, Y.F = map, F
+function Y.box(name, x0, x1, z0, z1, y0, y1, more)
+	local p = Instance.new("Part")
+	p.Name, p.Anchored, p.Size, p.Position = name, true, V(x1 - x0, y1 - y0, z1 - z0), V((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)
+	p.Color, p.Material, p.TopSurface, p.BottomSurface = Color3.fromRGB(116, 112, 104), Enum.Material.Concrete, Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+	p.Parent = more and more.into and F[more.into] or map
+	for k, v in more and more.attr or {} do p:SetAttribute(k, v) end
+	return p
+end
+function Y.area(name, x0, x1, z0, z1, attr)
+	local p = Y.box(name, x0, x1, z0, z1, 0, 10, { into = "Areas", attr = attr })
+	p.Transparency, p.CanCollide, p.CanQuery, p.CanTouch = 1, false, false, false
+	return p
+end
+function Y.mark(name, x, z, lx, lz) -- like the maps make them: the lower side is the ground
+	local p = Instance.new("Part")
+	p.Name, p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Transparency, p.Size = name, true, false, false, false, 1, V(1, 0.4, 1)
+	p.CFrame = CFrame.lookAt(V(x, 0.2, z), V(lx or x, 0.2, lz or z - 5))
+	p.Parent = F.Marks
+	return p
+end
+function Y.lamp(id, x, z, lit, o) -- hangs 12 high, lights a round piece of floor
+	o = o or {}
+	table.insert(Y.lamps, string.format("{ id = %q, pos = { %g, %g, %g }, range = %g, lit = %g, angle = 120, zone = %s, flag = %s }", id, x, o.y or 12, z, lit * 2.2, lit, o.zone and string.format("%q", o.zone) or "nil", o.flag and string.format("%q", o.flag) or "nil"))
+	local p = Y.box("Lamp_" .. id, x - 0.4, x + 0.4, z - 0.4, z + 0.4, (o.y or 12) + 0.3, (o.y or 12) + 0.8)
+	p.CanCollide, p.CanQuery = false, false
+	if W.watch then local s = Instance.new("SpotLight") s.Face, s.Angle, s.Range, s.Brightness, s.Parent = Enum.NormalId.Bottom, 110, lit * 2.2, 3, p end
+end
+function Y.camera(id, x, y, z, lx, lz, attr)
+	local m = Instance.new("Model") m.Name = "Cam_" .. id
+	local h = Instance.new("Part") h.Name, h.Anchored, h.CanCollide, h.CanQuery, h.Size, h.CFrame, h.Parent = "Head", true, false, false, V(0.7, 0.7, 1.4), CFrame.lookAt(V(x, y, z), V(lx, 0, lz)), m
+	m:SetAttribute("GuardCamera", id)
+	for k, v in attr or {} do m:SetAttribute(k, v) end
+	m.Parent = map
+	return m
+end
+function Y.open(night) -- the map is ready: light list, data of a mission that nobody plays, then the world hears of it
+	local bp = workspace:FindFirstChild("EnemyTestYard") if bp then bp:Destroy() end
+	local look = RS:FindFirstChild("Look") or Instance.new("Folder") look.Name, look.Parent = "Look", RS
+	local l = Instance.new("ModuleScript") l.Name, l.Source, l.Parent = "Yard", "return { sky = { clock = " .. (night == false and 14 or 23) .. " }, lamps = { " .. table.concat(Y.lamps, ", ") .. " } }", look
+	local missions = RS:FindFirstChild("Missions") or Instance.new("Folder") missions.Name, missions.Parent = "Missions", RS
+	_G.YardData = Y.data
+	local d = Instance.new("ModuleScript") d.Name, d.Source, d.Parent = "YARD", "return { id = 'YARD', data = _G.YardData or { men = {} } }", missions
+	map.Parent = workspace
+	workspace:SetAttribute("MapReady", "Yard")
+	workspace:SetAttribute("Mission", "YARD")
+	workspace:SetAttribute("Phase", "play")
+	Y.Hub, Y.Senses, Y.Stealth, Y.Vitals = require(SSS:WaitForChild("EnemyHub")), require(SSS:WaitForChild("Senses")), require(SSS:WaitForChild("Stealth")), require(SSS:WaitForChild("Vitals"))
+	while not Y.Hub.known("Boss") do task.wait() end
+	if not W.mute then
+		Y.Hub.Alarm:Connect(function(m, s) Y.say("STATE", m:GetAttribute("Who") or m.Name, s) end)
+		Y.Hub.Reached:Connect(function(m, mark) Y.say("REACHED", m:GetAttribute("Who") or m.Name, mark) end)
+		Y.Hub.News:Connect(function(w) Y.say("NEWS", w) end)
+	end
+	Y.Hub.Died:Connect(function(m, how) Y.say("DOWN", m:GetAttribute("Who") or m.Name, how) end)
+	Y.Hub.News:Connect(function(w) Y.news[w] = (Y.news[w] or 0) + 1 end)
+	-- hits are counted. god: nothing happens to him, each time he would have fallen is a sample
+	local V_, old = Y.Vitals, Y.Vitals.hurt
+	V_.hurt = function(plr, dmg, from, kind)
+		Y.hits += 1 Y.damage += dmg
+		if Y.god then
+			Y.life = (Y.life or 100) - dmg
+			if Y.life <= 0 then table.insert(Y.falls, Y.now() - Y.lifeAt) Y.life, Y.lifeAt = 100, Y.now() end
+			return
+		end
+		return old(plr, dmg, from, kind)
+	end
+end
+Y.news, Y.hits, Y.damage, Y.falls, Y.lifeAt = {}, 0, 0, {}, 0
+function Y.man(who, kind, x, z, lx, lz, more) -- born as the director does it
+	local p = Instance.new("Part")
+	p.Name, p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Transparency, p.Size = who, true, false, false, false, 1, V(2, 1, 2)
+	p.CFrame = CFrame.lookAt(V(x, 0.5, z), V(lx, 0.5, lz))
+	for k, v in more or {} do if type(v) ~= "table" then p:SetAttribute(k, v) end end
+	p:SetAttribute("Enemy", kind) p:SetAttribute("Who", who) p:SetAttribute("Group", more and more.group or "G")
+	p.Parent = SS
+	Y.data.men[who] = more or {}
+	local m = Y.Hub.spawn(p)
+	if not m then Y.fail("nobody was born:", who, kind) end
+	return m
+end
+function Y.char() local plr = Players:GetPlayers()[1] or Players.PlayerAdded:Wait() local c = plr.Character or plr.CharacterAdded:Wait() c:WaitForChild("HumanoidRootPart") return c, plr end
+function Y.player(x, z, lx, lz)
+	local c = Y.char()
+	c.HumanoidRootPart.Anchored = false
+	c:PivotTo(CFrame.lookAt(V(x, 3, z), V(lx or x, 3, lz or z - 5)))
+	c.HumanoidRootPart.AssemblyLinearVelocity = Vector3.zero
+	return c
+end
+function Y.crouch(on) Y.char():SetAttribute("Crouching", on) end
+function Y.walk(points, speed, stop) -- along these points { {x, z}, ... }; stop() = true ends it
+	local c = Y.char()
+	local root = c.HumanoidRootPart
+	for _, q in points do
+		local p = V(q[1], 3, q[2])
+		local till = Y.now() + (root.Position - p).Magnitude / speed + 2
+		while Y.now() < till do
+			local d = (p - root.Position) * V(1, 0, 1)
+			if d.Magnitude < 0.6 then break end
+			if stop and stop() then root.AssemblyLinearVelocity = Vector3.zero return false end
+			local dt = RunService.Heartbeat:Wait()
+			c:PivotTo(CFrame.lookAt(root.Position + d.Unit * math.min(speed * dt, d.Magnitude), root.Position + d.Unit * 30))
+			root.AssemblyLinearVelocity = d.Unit * speed
+		end
+	end
+	root.AssemblyLinearVelocity = Vector3.zero
+	return true
+end
+function Y.wait(fn, seconds, what)
+	local stop = Y.now() + seconds
+	while not fn() do
+		if Y.now() > stop then if what then Y.fail("waited", seconds, "s in vain for", what) end return false end
+		task.wait()
+	end
+	return true
+end
+function Y.st(m) return m and m:GetAttribute("State") end
+function Y.track(m, every) -- where he is, for reading
+	task.spawn(function()
+		local r, last = m:FindFirstChild("HumanoidRootPart"), ""
+		while m.Parent and r and r.Parent do
+			local s = string.format("%s %s aware %s%s%s at %.0f %.0f v %.1f", m:GetAttribute("Who") or m.Name, tostring(Y.st(m)), tostring(m:GetAttribute("Aware") or 0), m:GetAttribute("Aim") and " AIM" or "", m:GetAttribute("Crouch") and " LOW" or "", r.Position.X, r.Position.Z, (r.AssemblyLinearVelocity * V(1, 0, 1)).Magnitude)
+			if s ~= last then print("TRK", string.format("%.2f", Y.now()), s) last = s end
+			task.wait(every or 0.5)
+		end
+	end)
+end
+function Y.over() print("OVER", Y.bad, "bad") workspace:SetAttribute("TestOver", Y.bad == 0 and "ok" or "bad") end
+Y.char()

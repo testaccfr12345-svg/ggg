@@ -344,10 +344,18 @@ function Body:approach(dt)
 	local a = fill(act, now, self.a)
 	local eye = act.eye or self.pos + self:ahead() * 4
 	local c, T = act.c[i], act.T[i]
-	local d = (eye - act.start) * FLAT
-	d = d.Magnitude > 0.2 and d.Unit or self:ahead()
+	-- the line he comes along turns with me, but never faster than a man can turn, also when I run right past him
+	local d = act.dir
+	local see = (eye - self.pos) * FLAT
+	if not d then
+		d = see.Magnitude > 0.2 and see.Unit or self:ahead()
+	elseif see.Magnitude > 1.2 then
+		local off = (math.atan2(-see.X, -see.Z) - math.atan2(-d.X, -d.Z) + pi) % (2 * pi) - pi
+		d = CFrame.Angles(0, clamp(off, -3.2 * dt, 3.2 * dt), 0) * d
+	end
+	act.dir = d
 	local turn = (math.atan2(-d.X, -d.Z) - self.yaw + pi) % (2 * pi) - pi
-	self.yaw += clamp(turn, -2.8 * dt, 2.8 * dt)
+	self.yaw += clamp(turn, -4 * dt, 4 * dt)
 	local right = V3(-d.Z, 0, d.X)
 	local function way(x, z) -- of his hips in the record, from the contact on
 		return right * (x - c.x) - d * (z - c.z)
@@ -375,7 +383,8 @@ function Body:approach(dt)
 	local k = smooth((now - act.from) / span)
 	local place = H + way(a[1], a[3]) - (H + first - act.start) * (1 - k)
 	self.vel = ZERO
-	self:move(place - self.pos)
+	local step = place - self.pos
+	self:move(step.Magnitude > 20 * dt and step.Unit * (20 * dt) or step)
 	if self.landed == i then
 		act.hitAt = now
 	end

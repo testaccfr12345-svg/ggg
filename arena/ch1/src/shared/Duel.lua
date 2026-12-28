@@ -540,14 +540,14 @@ local function clean(F, name, P, dir, point, factor)
 	end
 	local strong = name == "heavy" or factor > 1.3
 	burst(point, name == "hookL" and dir + V3(-dir.Z, 0, dir.X) or name == "hookR" and dir - V3(-dir.Z, 0, dir.X) or dir, head and (strong and 22 or 13) or 6, head and 3 or 4)
-	-- hit in the first part of his wind-up: he loses it. A jab is not enough
+	-- hit in the first part of his wind-up: he loses it. A jab is not enough, and wild ones do not stop anybody
 	local blow, left = F.body:striking()
-	if blow and F.blow and not F.blow.landed and name ~= "jab" and left > F.blow.tell * 0.4 then
+	if blow and F.blow and not F.blow.landed and name ~= "jab" and not me.sloppy and left > F.blow.tell * 0.4 then
 		stopBlow(F)
 		F.nextAt = now + rnd(0.35, 0.8)
 	end
 	if not F.body:striking() then
-		F.stun = max(F.stun, now + P.stun)
+		F.stun = max(F.stun, now + P.stun * (me.sloppy and Rules.FACTOR.sloppyStun or 1))
 	end
 	if P.lowers then -- his arms come down to where it hurts: now his head is open
 		F.hands, F.handsAt = "low", now + P.lowers
@@ -573,6 +573,12 @@ local function clean(F, name, P, dir, point, factor)
 		tell("down", F)
 	elseif F.poise <= 0 then
 		stumble(F)
+	elseif me.sloppy and #n >= Rules.WILD.clean and F == token and not F.blow then -- somebody who only hammers: he covers up and pays it back, and wild blows do not stop him
+		table.clear(n)
+		F.hands, F.handsAt = "high", now + Rules.WILD.cover
+		F.body:hands("high")
+		F.stun, F.away = min(F.stun, now + 0.08), now
+		F.want, F.wantAt, F.quick, F.nextAt = Rules.WILD.answers[random(#Rules.WILD.answers)], now, true, now + 0.1
 	elseif #n >= (now < F.stun - 0.4 and Rules.BREAK.cleanStunned or Rules.BREAK.clean) and now > F.away then
 		F.stun = min(F.stun, now + 0.25)
 		breaks(F, Rules.BREAK.away[1], Rules.BREAK.away[2])
@@ -591,7 +597,7 @@ local function guarded(F, name, P, dir, point, factor)
 		Duel.finish(F, "fists", "torso", point, dir, 0.35)
 	elseif F.poise <= 0 then
 		stumble(F)
-	elseif not F.blow and random() < GUARD.answer and F == token then -- he answers at once: that is what hammering costs
+	elseif not F.blow and random() < (me.sloppy and GUARD.answerWild or GUARD.answer) and F == token then -- he answers at once: that is what hammering costs
 		F.want, F.quick, F.nextAt = ({ "jab", "one_two", "power", "body3" })[random(4)], true, now + 0.05
 	end
 end

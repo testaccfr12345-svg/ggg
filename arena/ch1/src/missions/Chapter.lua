@@ -12,11 +12,11 @@ Chapter.order = { "M1", "H1", "M2", "H2", "M3", "H3", "M4", "H4", "M5", "H5", "M
 -- line = one sentence on the card and under the title while it loads: something that is really there, never what will happen
 local PARTS = {
 	M1 = { title = "FIRST STEP", map = "Map_M1", line = "They hung a new lock on Marco's door.", guns = { "Knife", "USP Compact" } },
-	M2 = { title = "HIS GUNS", map = "Map_M2", line = "Twenty-two miles to the sea, every Friday.", guns = { "USP Compact SD", "AKM" } },
-	M3 = { title = "HIS EYES", map = "Map_M3", line = "Somebody writes down when your light goes out.", guns = { "AWM", "Mini Uzi" } },
-	M4 = { title = "THE TRAP?", map = "Map_M4", line = "A parking garage at midnight. The booth is empty.", guns = { "Remington 870" } },
-	M5 = { title = "HIS MONEY", map = "Map_M5", line = "Every Friday of this street ends up in one house.", guns = { "Desert Eagle" } },
-	M6 = { title = "VARGO", map = "Map_M6", line = "The house on the hill runs on its own generator.", guns = { "M4A1", "Gold Desert Eagle" } },
+	M2 = { title = "HIS GUNS", map = "Map_M2", line = "Twelve crates. One man counts them.", guns = { "USP Compact SD", "AKM" } },
+	M3 = { title = "HIS EYES", map = "Map_M3", line = "Five red caps. One of them was Marco's.", guns = { "AWM", "Mini Uzi" } },
+	M4 = { title = "THE TRAP?", map = "Map_M4", line = "Level two. No signal below the ramp.", guns = { "Remington 870" } },
+	M5 = { title = "HIS MONEY", map = "Map_M5", line = "A white front. The name is still under the paint.", guns = { "Desert Eagle" } },
+	M6 = { title = "VARGO", map = "Map_M6", line = "One switch in the cellar. Four lamps upstairs.", guns = { "M4A1", "Gold Desert Eagle" } },
 }
 for i = 1, 6 do -- the visits to the shop, one map for all of them
 	PARTS["H" .. i] = { title = "MARCO'S SHOP", map = "Map_Hideout", kind = "visit", n = i, guns = {} }

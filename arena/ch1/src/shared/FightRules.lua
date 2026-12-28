@@ -28,9 +28,9 @@ Rules.PUNCH = {
 	shove = { damage = 2, poise = 25, cost = 12, best = 3.05, step = 1.2, reach = 3.9, stun = 0.50, zone = "Torso" },
 }
 Rules.STOP = { jab = 0.018, cross = 0.036, hookL = 0.055, hookR = 0.055, bodyL = 0.045, bodyR = 0.045, heavy = 0.095, shove = 0.045 } -- so much time a clean one costs both of you: it breaks off and runs on again softly
-Rules.FACTOR = { talk = 1.5, behind = 2, counter = 1.4, sloppy = 0.7, gassed = 0.6, guard = 0.12, guardHeavy = 0.5, guardPoise = 0.35, armed = 2 } -- armed = your fists on a man with a gun (SoldierAI): five or six clean ones and he is out
+Rules.FACTOR = { talk = 1.5, behind = 2, counter = 1.4, sloppy = 0.55, sloppyStun = 0.4, gassed = 0.6, guard = 0.12, guardHeavy = 0.5, guardPoise = 0.35, armed = 2 } -- armed = your fists on a man with a gun (SoldierAI): five or six clean ones and he is out
 -- the finger goes down: the fist draws back (first 0.055 to 0.08 s of the keys). It lets go before `hold`: the punch flies. Still down at `load`: the right hand loads up, from `hold` on it is a heavy one
-Rules.CHAIN = { bounce = 0.18, buffer = 0.30, reset = 0.75, breath = 0.38, load = 0.12, hold = 0.20, loadMax = 0.80, mashTime = 0.60, mash = 5, sloppyCost = 1.3 }
+Rules.CHAIN = { bounce = 0.18, buffer = 0.30, reset = 0.75, breath = 0.38, load = 0.12, hold = 0.20, loadMax = 0.80, mashTime = 0.90, mash = 4, sloppyCost = 1.3 }
 Rules.AIM = { angle = 28, hookAngle = 35, x = 0.35, down = 0.45, up = 0.25, side = 0.60, back = 0.50 } -- side / back = how far the stick has to lean for a hook / a jab in retreat
 Rules.STAMINA = { full = 100, back = 22, wait = 0.55, guard = 5, gassed = 1.7, gassedSlow = 1.35, slip = 9, parry = -10, blocked = 1.1 } -- blocked = per point of damage he would have done
 
@@ -87,7 +87,7 @@ Rules.CONTACT = { side = 0.55, home = 2.2, homeFor = 0.09, face = 2.20, guard = 
 -- the attribute Man of the model says which line. life = what your fists take off him (his Humanoid keeps its own 100 for bullets and blades). hard = damage, tell = length of his tells, poise = balance, circle = studs per second to the side.
 -- sloppy = what wild hammering is worth against him (else FACTOR.sloppy). moods = { from this share of life down, mood }. falls = he goes down once at this share. ends = share at which the fists are over: how = "out" (he is out) or "pistol". first = what he starts with, 1.2 s after the fight began
 Rules.MAN = {
-	brawler = { life = 205, hard = 1, tell = 1, poise = 100, moods = { { 1, "cold" }, { 0.62, "angry" }, { 0.38, "scared" } }, falls = 0.62, ends = 0.22, how = "out", circle = 2.4, first = { "jab", "haymaker" } }, -- Beto
+	brawler = { life = 172, hard = 0.9, tell = 1, poise = 100, moods = { { 1, "cold" }, { 0.62, "angry" }, { 0.38, "scared" } }, falls = 0.62, ends = 0.22, how = "out", circle = 2.4, first = { "jab", "haymaker" } }, -- Beto
 	bull = { life = 85, hard = 1.5, sloppy = 0.5, tell = 1.15, poise = 135, moods = { { 1, "cold" }, { 0.55, "angry" } }, ends = 0, how = "out", circle = 1.7, stance = 1.2, first = { "power" } }, -- the loader
 	helper = { life = 120, hard = 0.9, tell = 1.05, poise = 85, moods = { { 1, "nervous" }, { 0.6, "angry" } }, ends = 0.1, how = "out", circle = 2.6, first = { "one_two" } }, -- anybody: half a minute at most
 	guard = { life = 190, hard = 1.25, tell = 0.95, poise = 120, moods = { { 1, "cold" }, { 0.5, "angry" } }, falls = 0.5, ends = 0.1, how = "out", circle = 2.2, stance = 1.1, first = { "one_two", "power" } }, -- a bodyguard: calm, quick, heavy
@@ -110,8 +110,9 @@ Rules.TURTLE = { after = 0.9, likes = { shove = 6, body3 = 4, haymaker = 2, jab 
 Rules.LOW = { after = 1.0, likes = { shove = 5, body3 = 4, uppercut = 3 } } -- you stay crouched
 -- does his guard catch it? [his hands] = { head, body }
 -- decide = he makes up his mind so long after your punch has started, hands = how much higher or lower his hands are (studs)
-Rules.GUARD = { decide = 0.06, hands = { open = 0, high = 0.35, low = -0.45 }, open = { 0.35, 0.25 }, high = { 0.90, 0.10 }, low = { 0.20, 0.85 }, winding = 0.15, lastOfChain = 0.75, away = 0.88, change = { 0.5, 1.1 }, answer = 0.70, answerFast = 0.85, heavySeen = 0.55 }
-Rules.BREAK = { clean = 3, cleanStunned = 4, within = 2.2, away = { 1.8, 3.2 }, afterOwn = 0.45, afterOwnAway = { 0.9, 1.9 }, gap = 6.8, speed = 5 }
+Rules.GUARD = { decide = 0.06, hands = { open = 0, high = 0.35, low = -0.45 }, open = { 0.35, 0.25 }, high = { 0.90, 0.10 }, low = { 0.20, 0.85 }, winding = 0.15, lastOfChain = 0.75, away = 0.88, change = { 0.5, 1.1 }, answer = 0.70, answerWild = 0.95, answerFast = 0.85, heavySeen = 0.55 }
+Rules.WILD = { clean = 2, cover = 1.2, answers = { "power", "uppercut", "one_two", "swing3" } } -- wild hammering (CHAIN.mash): after so many clean ones he covers his head and answers at once
+Rules.BREAK = { clean = 3, cleanStunned = 4, within = 2.2, away = { 1.1, 2.1 }, afterOwn = 0.40, afterOwnAway = { 0.6, 1.3 }, gap = 6.8, speed = 5 }
 Rules.BALANCE = { back = 16, wait = 1.0, stagger = 1.15, parried = 35 } -- poise per second, how long he stumbles at 0
 Rules.DOWN = { rest = { 0.5, 0.9 }, upSpeed = 1.55, blend = 0.35 }
 
