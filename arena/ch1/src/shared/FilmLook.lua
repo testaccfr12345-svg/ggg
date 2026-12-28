@@ -24,8 +24,8 @@ end
 local DAY = {
 	ClockTime = 9.4, GeographicLatitude = 86, -- this puts the sun low in front of the big door, direction (.29, .36, .89)
 	Brightness = 3, ColorShift_Top = rgb(255, 236, 206), Ambient = rgb(64, 63, 66), OutdoorAmbient = rgb(190, 178, 160), EnvDiffuse = 0.35, EnvSpecular = 0.6, Exposure = 0.05,
-	AtmoDensity = 0.30, AtmoOffset = 0, AtmoHaze = 1.6, AtmoGlare = 0.2, AtmoColor = rgb(255, 222, 178), AtmoDecay = rgb(212, 178, 140), AtmoStart = 0,
-	CCContrast = 0.05, CCBrightness = 0, CCSaturation = 0.02, CCTint = rgb(255, 244, 228), BloomIntensity = 0.5, BloomSize = 24, BloomThreshold = 1.1,
+	AtmoDensity = 0.40, AtmoOffset = 0.25, AtmoHaze = 3, AtmoGlare = 0.3, AtmoColor = rgb(214, 190, 160), AtmoDecay = rgb(150, 122, 98), AtmoStart = 0,
+	CCContrast = 0.05, CCBrightness = 0, CCSaturation = -0.12, CCTint = rgb(255, 244, 228), BloomIntensity = 0.5, BloomSize = 24, BloomThreshold = 1.1,
 }
 local DUSK = {
 	ClockTime = 10, GeographicLatitude = 75, Brightness = 0.6, ColorShift_Top = rgb(196, 210, 255), Ambient = rgb(72, 85, 111), OutdoorAmbient = rgb(84, 98, 128), EnvDiffuse = 0.2, EnvSpecular = 1, Exposure = 0.2,
@@ -38,12 +38,12 @@ local FIRE = {
 	CCContrast = 0.04, CCBrightness = 0, CCSaturation = 0.06, CCTint = rgb(255, 246, 238), BloomIntensity = 0.7, BloomSize = 30, BloomThreshold = 0.95,
 }
 local MORNING = {
-	ClockTime = 12, GeographicLatitude = 40, Brightness = 1, ColorShift_Top = rgb(226, 234, 244), Ambient = rgb(106, 114, 125), OutdoorAmbient = rgb(128, 134, 146), EnvDiffuse = 0.4, EnvSpecular = 0.6, Exposure = 0,
-	AtmoDensity = 0.46, AtmoOffset = 0, AtmoHaze = 2.4, AtmoGlare = 0, AtmoColor = rgb(170, 178, 188), AtmoDecay = rgb(140, 148, 160), AtmoStart = 10,
-	CCContrast = 0, CCBrightness = 0, CCSaturation = -0.35, CCTint = rgb(240, 246, 255), BloomIntensity = 0.2, BloomSize = 20, BloomThreshold = 1.2,
+	ClockTime = 12, GeographicLatitude = 40, Brightness = 1.5, ColorShift_Top = rgb(232, 234, 238), Ambient = rgb(112, 114, 118), OutdoorAmbient = rgb(150, 152, 156), EnvDiffuse = 0.4, EnvSpecular = 0.6, Exposure = 0.25,
+	AtmoDensity = 0.46, AtmoOffset = 0, AtmoHaze = 2.4, AtmoGlare = 0, AtmoColor = rgb(186, 187, 190), AtmoDecay = rgb(152, 153, 158), AtmoStart = 10,
+	CCContrast = 0.02, CCBrightness = 0, CCSaturation = -0.4, CCTint = rgb(250, 250, 255), BloomIntensity = 0.2, BloomSize = 20, BloomThreshold = 1.2,
 }
 local ASHES = table.clone(MORNING) -- the same morning, seen from the middle of the black shop
-ASHES.Ambient, ASHES.OutdoorAmbient, ASHES.Brightness = rgb(30, 34, 41), rgb(60, 66, 76), 0.4
+ASHES.Ambient, ASHES.OutdoorAmbient, ASHES.Brightness = rgb(58, 61, 68), rgb(92, 97, 106), 0.6
 ASHES.CCSaturation, ASHES.AtmoDensity = -0.2, 0.2
 local ROOM = {
 	ClockTime = 10, GeographicLatitude = 75, Brightness = 0.2, ColorShift_Top = rgb(200, 214, 255), Ambient = rgb(50, 55, 70), OutdoorAmbient = rgb(50, 55, 70), EnvDiffuse = 0.1, EnvSpecular = 0.4, Exposure = 0.2,
@@ -115,7 +115,7 @@ local function carLamps(b)
 	return lamp({ name = "head", kind = "spot", color = WHITE, bright = b or 9, range = 45, angle = 50, now = function(l, _, _, seen)
 		l.b = seen.carLit and l.bright or 0
 		l.at, l.to = seen.car * V(0, 2, -8), seen.car * V(0, 0.2, -30)
-	end }), lamp({ name = "tail", kind = "point", color = rgb(255, 30, 20), bright = 4, range = 18, now = function(l, _, _, seen)
+	end }), lamp({ name = "tail", kind = "point", color = rgb(255, 30, 20), bright = 1.6, range = 16, now = function(l, _, _, seen)
 		l.b = seen.carLit and l.bright or 0
 		l.at = seen.car * V(0, 2.2, 8.6)
 	end })
@@ -128,7 +128,7 @@ local cartBounce = lamp({ name = "cartBounce", kind = "point", at = V(-4.75, 3.3
 	l.b = (0.3 + l.bright * math.max(0, -Look.swing(T) / 15)) * E(t, 1.9, 2.6)
 end })
 local window = lamp({ name = "window", kind = "spot", at = V(3.2, 9.5, -16), to = V(-0.5, 1, 1), color = rgb(150, 175, 235), bright = 5, range = 46, angle = 60, shadow = true })
-local neon = lamp({ name = "neon", kind = "point", at = V(6, 6, -14), color = rgb(255, 58, 44), bright = 4, range = 20 })
+local neon = lamp({ name = "neon", kind = "point", at = V(6, 6, -14), color = rgb(255, 58, 44), bright = 1.6, range = 20 })
 local function phone(b, range, from, to)
 	return lamp({ name = "phone", kind = "point", color = rgb(170, 200, 255), bright = b, range = range, now = function(l, t, _, seen)
 		l.at = seen.phone or l.at
@@ -144,17 +144,17 @@ local h, r = carLamps()
 Look.lamps = {
 	S01 = {},
 	S02 = { torch(), bulb(2), bounce, fill() },
-	S03 = { torch(4, 26, 30), bulb(2), fill() },
+	S03 = { torch(2, 26, 36), bulb(1.6), fill() },
 	S04 = { bulb(2) },
-	S05 = { torch(4.5, 26, 26), bulb(2), fill() },
-	S06 = { bulb(), fill() },
+	S05 = { torch(2, 26, 34), bulb(1.6), fill() },
+	S06 = { bulb(0.8), fill(0.3) },
 	S07 = { bulb(), fill() },
 	S08 = { bulb() },
-	S09 = { bulb(), fill() },
+	S09 = { bulb(1.6), fill() },
 	S10 = { bulb() },
 	S11 = { bulb(), fill() },
 	S12 = { bulb(), fill() },
-	S13 = { bulb(), fill() },
+	S13 = { bulb(1.6), fill() },
 	S14 = { bulb(), cartBounce, fill() },
 	S15 = { bulb(3, 17, 57.9), r },
 	S16 = { torch(), bulb(2), late, fill() },
@@ -168,11 +168,11 @@ Look.lamps = {
 	S21 = { f1, f2, r, street("street1", -20, 21), street("street2", 50, 21) },
 	S22 = { f1, f2 },
 	S23 = {},
-	S24 = { torch(9, 24, 22) },
-	S25 = { torch(9, 24, 26) },
-	S26 = { window, neon, lamp({ name = "paper", kind = "point", at = V(-4.6, 7.2, 1.4), color = rgb(255, 190, 120), bright = 3, range = 9 }), phone(5, 7, 3.9) },
-	S28 = { phone(3, 7), neon },
-	S29 = { window, neon, phone(3, 7, nil, 2.4) },
+	S24 = { torch(6, 26, 40), fill(0.7, 14) },
+	S25 = { torch(4, 24, 40), fill(0.5) },
+	S26 = { window, neon, lamp({ name = "paper", kind = "point", at = V(-4.6, 7.2, 1.4), color = rgb(255, 206, 156), bright = 1.1, range = 9 }), phone(2.2, 7, 3.9), fill(0.4) },
+	S28 = { phone(1, 7), neon, fill(0.4) },
+	S29 = { window, neon, phone(1.6, 7, nil, 2.4), fill(0.5) },
 	S30 = { phone(2.5, 6) }, -- on top of the lamps of the street
 	HOME = { bulb(6, 24) },
 }

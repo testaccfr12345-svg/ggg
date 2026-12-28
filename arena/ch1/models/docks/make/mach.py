@@ -22,7 +22,7 @@ def truck(B):
     g, d = 'green', 'dark'
     B.box((0, 1.28, .1), (2.7, .72, 3.6), d, k=.6); B.loft([rr(1.72, 1.95, 4.10, .55, .72), rr(1.80, 1.95, 4.22, .60, 1.1), rr(1.80, 1.95, 4.22, .60, 2.75), rr(1.62, 2.02, 4.02, .60, 3.12)], 'weight')   # counterweight
     B.prism([(-1.75, 1.62), (.35, 1.62), (.35, 1.50), (-1.75, 1.50)], -1.70, 1.70, 'plate', plane='zy', k=.9); B.box((0, 2.25, 1.28), (2.55, 1.45, 1.95), g, .10, skip='y'); B.box((0, 3.02, 1.22), (2.2, .10, 1.9), g, k=.8)   # floor, engine cover
-    for x in (-1, 1): B.prism([(-1.75, .95), (2.0, .95), (2.0, 2.1), (.45, 2.1), (.25, 1.62), (-1.2, 1.62), (-1.75, 1.62)], x * 1.42, x * 1.74, g, plane='zy', k=.9); B.box((x * 1.60, 1.12, -.6), (.42, .08, 1.0), 'plate', k=.8)
+    for x in (-1, 1): B.prism([(-1.75, .95), (2.0, .95), (2.0, 2.1), (.45, 2.1), (.25, 1.62), (-1.2, 1.62), (-1.75, 1.62)], x * 1.42, x * 1.74, g, plane='zy', k=.95, tag='fr'); B.box((x * 1.60, 1.12, -.6), (.42, .08, 1.0), 'plate', k=.8)
     B.prism([(-1.80, 1.55), (-1.36, 1.55), (-1.30, 3.30), (-1.52, 3.62), (-1.80, 3.62)], -1.45, 1.45, g, plane='zy'); B.box((0, 3.50, -1.42), (1.7, .26, .10), d, rot=RX(-30), k=1.0); B.sheet([(-.75, 3.40, -1.33), (.75, 3.40, -1.33), (.75, 3.60, -1.45), (-.75, 3.60, -1.45)], 'dials', k=1.5, look=(0, .5, 1))
     c = Vector((0, 3.98, -.92)); Q = RX(-28); q = lambda x, y, z: tuple(c + Q @ Vector((x, y, z))); B.tube([q(.52 * math.cos(6.2832 * i / 12), 0, .52 * math.sin(6.2832 * i / 12)) for i in range(12)], .042, 'black', 4, closed=True); B.tube([q(0, -.02, 0), q(0, -.95, 0)], .06, 'black', 5, k=.7); B.box(q(0, 0, 0), (.95, .035, .08), 'black', rot=Q, k=.7); B.box(q(0, 0, .22), (.08, .035, .45), 'black', rot=Q, k=.7); B.lathe(q(-.36, .02, .30), [(.03, 0), (.055, .10), (0, .16)], 'black', 5, k=.7)
     for i in range(3): B.tube([(.95 + i * .16, 3.35, -1.40), (.97 + i * .16, 3.95, -1.18)], .022, 'steel', 4, k=.7); B.lathe((.97 + i * .16, 3.95, -1.18), [(.03, -.02), (.055, .04), (0, .11)], 'red' if i == 0 else 'black', 5, k=.7)
@@ -38,7 +38,7 @@ def truck(B):
 
 
 def mast(M):
-    for x in (-1, 1): M.box((x * .78, 3.72, -3.02), (.20, 6.75, .46), 'dark', skip='y'); M.box((x * .56, 3.72, -3.02), (.14, 6.75, .30), 'rail', skip='y', k=.8); M.tube([(x * .30, .9, -2.86), (x * .30, 6.6, -2.86)], .085, 'chrome', 6, k=.8); M.tube([(x * .30, .7, -2.86), (x * .30, 4.0, -2.86)], .14, 'dark', 6, k=.8); M.box((x * .16, 5.2, -3.10), (.09, 3.0, .05), 'chain', k=.9, tag='chain'); M.tube([(x * 1.0, 1.75, -1.85), (x * .95, 2.55, -2.82)], .10, 'chrome', 5, k=.7)
+    for x in (-1, 1): M.box((x * .78, 3.72, -3.02), (.20, 6.75, .46), 'dark', skip='y', tag='mo'); M.box((x * .56, 3.72, -3.02), (.14, 6.75, .30), 'rail', skip='y', k=.8, tag='mi'); M.tube([(x * .30, .9, -2.86), (x * .30, 6.6, -2.86)], .085, 'chrome', 6, k=.8); M.tube([(x * .30, .7, -2.86), (x * .30, 4.0, -2.86)], .14, 'dark', 6, k=.8); M.box((x * .16, 5.2, -3.10), (.09, 3.0, .05), 'chain', k=.9, tag='chain'); M.tube([(x * 1.0, 1.75, -1.85), (x * .95, 2.55, -2.82)], .10, 'chrome', 5, k=.7)
     for y in (.62, 6.98, 3.6): M.box((0, y, -2.94), (1.75, .30, .26), 'dark', k=.8)
     M.box((0, 1.0, -2.55), (1.9, .5, .5), 'dark', k=.6)
 
@@ -63,14 +63,14 @@ def rack(R):
         for y in (.75, 11.6): R.box((x, y, 0), (.10, .14, 3.1), 'upright', skip='zZ', k=.7, tag='tie')
     for y in (4.1, 7.8, .55):
         for z in (-1.68, 1.68): R.box((0, y - .22, z), (9.7, .44, .22), 'beam', skip='xX', tag='beam'); [R.box((x * 4.86, y - .22, z), (.08, .72, .34), 'beam', k=.8, tag='hook') for x in (-1, 1)]
-        for i in range(3): R.box((-3.2 + i * 3.2, y - .05, 0), (3.1, .10, 3.2), 'deck', k=.75, tag='deck')
+        for i in range(3): R.box((-3.2 + i * 3.2, y - .05, 0), (3.1, .10, 3.2), 'deck', k=.9, tag='deck')
 
 
 def ramp(R):
     """rolls against a truck: foot at z 7.4, top y 3.9 at z -7.0, 5.8 wide"""
     a = math.degrees(math.atan2(3.86, 14.2)); Q = RX(a); L = math.hypot(3.86, 14.2); c = (0, 1.96, .28)
-    R.box((0, 1.93, .30), (5.5, .14, L), 'deck', rot=Q, k=.8, skip='xX')
-    for x in (-1, 1): R.prism([(7.5, .02), (-6.85, 3.92), (-6.85, 4.22), (-6.6, 4.32), (7.2, .60), (7.5, .30)], x * 2.75, x * 2.93, 'yellow', plane='zy'); R.prism([(5.0, .30), (-6.8, 3.55), (-6.8, 2.95), (3.0, .30)], x * 2.45, x * 2.62, 'dark2', plane='zy', k=.8)
+    q = lambda x, y, z: tuple(Vector((0, 1.93, .30)) + Q @ Vector((x, y, z))); [R.sheet([q(-2.75, sg * .07, -L / 2), q(2.75, sg * .07, -L / 2), q(2.75, sg * .07, L / 2), q(-2.75, sg * .07, L / 2)], 'deck' if sg > 0 else 'dark2', k=1.0 if sg > 0 else .28, look=(0, sg, 0)) for sg in (1, -1)]
+    for x in (-1, 1): R.prism([(7.5, .02), (-6.85, 3.92), (-6.85, 4.22), (-6.6, 4.32), (7.2, .60), (7.5, .30)], x * 2.75, x * 2.93, 'yellow', plane='zy', k=.95, tag='yr'); R.prism([(5.0, .30), (-6.8, 3.55), (-6.8, 2.95), (3.0, .30)], x * 2.45, x * 2.62, 'dark2', plane='zy', k=.6, tag='sb')
     for z, y in ((4.5, .75), (1.8, 1.4), (-1.0, 2.1), (-3.8, 2.85), (-6.5, 3.55)): R.box((0, y - .20, z), (4.9, .26, .20), 'dark2', skip='xX', k=.6, tag='cross')
     R.box((0, 3.90, -7.35), (5.0, .09, 1.1), 'deck', rot=RX(-6), k=.8); R.box((0, .06, 7.65), (5.5, .06, .7), 'deck', rot=RX(5), k=.8)
     for x in (-1, 1): R.box((x * 2.2, 1.45, -6.2), (.30, 2.9, .30), 'dark2', skip='Y', k=.8); R.box((x * 2.2, .06, -6.2), (.8, .12, .8), 'dark2', skip='y', k=.7); R.lathe((x * 2.05, .62, -1.2), [(.18, -.19), (.55, -.19), (.62, -.10), (.62, .10), (.55, .19), (.18, .19), (0, .16)], 'tyre2', 12, 'x', k=.9, tag='rw'); R.box((x * 1.75, 1.1, -1.2), (.12, 1.2, .3), 'dark2', k=.6)
@@ -142,6 +142,8 @@ def write_():
           ['vehicle', 'cover'], 'metal', 'middle on the ground', {'Seats': {'Driver': [0, 3.5, 1.1]}}, poses={'down': {}, 'lifted': {'Forks': 1}})
     write('LoadRamp', {'Ramp': (O['Ramp'], S)}, 'foot at z 7.9, lip at y 3.9, z -7.9. Two walkable slopes: use the pitch of the collider or a wedge', [BOX(0, 1.86, .3, 5.9, .3, 14.7, 0, pitch=15.2), BOX(0, 1.6, -6.2, 5, 3.2, .8)], tags=['cover'], kind='metal')
     g = borrow('goods', ['Pallet', 'SackA', 'SackB', 'SackC', 'CartonA', 'CartonB', 'CartonC', 'CrateBox', 'CrateLid']); G = {'set': 'DK_Goods'}; r = random.Random(7); rc = [BOX(x, 6, 0, .4, 12, 3.7) for x in (-5, 5)]; A, B_, C_ = g['CartonA'], g['CartonB'], g['CartonC']
+    def fewer(o, ratio, n): q = dup(o, n); d = q.modifiers.new('d', 'DECIMATE'); d.ratio = ratio; d.use_collapse_triangulate = True; apply(q); return q
+    lite = dup(g['Pallet'], 'lite'); drop(lite, np.array([p.normal.z < -.5 or (p.normal.z > .5 and p.center.z < .3) for p in lite.data.polygons])); g['Pallet'] = lite   # stands on a steel shelf: nobody sees it from below
     write('RackEmpty', {'Rack': (dup(O['Rack'], 'r0'), S)}, 'pallet rack 10.2 wide, 12 high. Shelves (upper side) y .55, 4.1, 7.8', rc + [BOX(0, y - .2, 0, 10, .5, 3.6) for y in (.55, 4.1, 7.8)], kind='metal')
     def pile(y, x, rows, items, sp): # boxes in rows on a pallet
         o = [(g['Pallet'], x, y, 0, 0)]; yy = y + .48
@@ -156,13 +158,14 @@ def write_():
     Q1 = pile(.55, 2.55, 2, [(A, 1.35, 0)] * 4, [(-.95, -.75), (.95, -.75), (-.95, .75), (.95, .75)])
     b = together(None, P1 + Q1 + P2 + P3 + P4, 'bf'); cull(b, [O['Rack']], n=100, res=800); write('RackFull', {'Rack': (dup(O['Rack'], 'r3'), S), 'Goods': (b, G)}, 'every place is full: tall cover', [BOX(0, 6, 0, 10.2, 12, 3.6)], tags=['cover'], kind='metal')
     b = together(None, Q1 + P2 + P3, 'bl'); lw = lowrack(O['Rack']); cull(b, [lw], n=100, res=800); write('RackLow', {'Rack': (lw, S), 'Goods': (b, G)}, 'only two shelves, 8.3 high. The left place below is empty: one can look through', [BOX(x, 4.15, 0, .4, 8.3, 3.7) for x in (-5, 5)] + [BOX(0, .4, 0, 10, .5, 3.6), BOX(2.6, 2.2, 0, 4.1, 3.3, 3.4), BOX(0, 5.6, 0, 9.6, 4.1, 3.5)], tags=['cover'], kind='metal')
-    def sacks(y, x, n): # layers of five, like on the big pallet
+    low, top = [fewer(g['Sack' + c], .08, 'lo' + c) for c in 'ABC'], [fewer(g['Sack' + c], .16, 'to' + c) for c in 'ABC']
+    def sacks(y, x, n): # layers of five, like on the big pallet. The upper layer is finer
         o = [(g['Pallet'], x, y, 0, 0)]
         for l in range(n):
             f = 1 if l % 2 else -1
-            for a, z, t in ((-1.01, 1.0 * f, 0), (1.01, 1.0 * f, 0), (-1.34, -.67 * f, 90), (0, -.67 * f, 90), (1.34, -.67 * f, 90)): o.append((g['Sack' + 'ABC'[r.randrange(3)]], x + a + r.uniform(-.04, .04), y + .475 + l * .462, z + r.uniform(-.04, .04), t + (180 if r.random() > .5 else 0) + r.uniform(-3, 3)))
+            for a, z, t in ((-1.01, 1.0 * f, 0), (1.01, 1.0 * f, 0), (-1.34, -.67 * f, 90), (0, -.67 * f, 90), (1.34, -.67 * f, 90)): o.append(((top if l == n - 1 else low)[r.randrange(3)], x + a + r.uniform(-.04, .04), y + .475 + l * .462, z + r.uniform(-.04, .04), t + (180 if r.random() > .5 else 0) + r.uniform(-3, 3)))
         return o
-    a = together(None, sacks(.55, 2.6, 5) + sacks(4.1, -2.5, 5) + sacks(4.1, 2.5, 4) + sacks(7.8, 2.4, 4) + sacks(7.8, -2.6, 3), 'sk'); d = a.modifiers.new('d', 'DECIMATE'); d.ratio = .19; d.use_collapse_triangulate = True; apply(a); cull(a, [O['Rack']], n=100, res=800)
+    a = together(None, sacks(.55, 2.6, 5) + sacks(4.1, -2.5, 5) + sacks(4.1, 2.5, 4) + sacks(7.8, 2.4, 3) + sacks(7.8, -2.6, 2), 'sk'); cull(a, [O['Rack']], n=100, res=800)
     write('RackSacks', {'Rack': (dup(O['Rack'], 'r2'), S), 'Goods': (a, G)}, 'five pallets with salt sacks. The left place below is empty: one can look through', rc + [BOX(0, y - .2, 0, 10, .5, 3.6) for y in (.55, 4.1, 7.8)] + [BOX(2.6, 1.95, 0, 4.1, 2.8, 3.4), BOX(0, 5.5, 0, 9.4, 2.8, 3.4), BOX(0, 9.0, 0, 9.4, 2.4, 3.4)], tags=['cover'], kind='metal')
 
 

@@ -18,6 +18,14 @@ do local L = service("Lighting") for k, v in { ClockTime = 14, GeographicLatitud
 do local old = Instance.new Instance = { new = function(c, parent) local i = old(c, parent) if c == "PointLight" or c == "SpotLight" then for k, v in { Range = 8, Color = Color3.new(1, 1, 1), Shadows = false, Angle = 90 } do i._p.props[k] = v end elseif c == "Part" and not i._p.props.Orientation then i._p.props.Orientation = v3(0, 0, 0) end return i end } end
 workspace._p.props.GlobalWind = v3(0, 0, 0)
 do local was = MT.__index MT.__index = function(self, k) local p = rawget(self, "_p") if p.class == "Attachment" and (k == "Position" or k == "WorldPosition") then return k == "Position" and (p.props.CFrame or CFrame.new()).Position or self.WorldCFrame.Position end return was(self, k) end end
+function Inst:JSONDecode(s) local i = 1 local function at() i = string.find(s, "%S", i) or #s + 1 return string.sub(s, i, i) end
+	local function val() local c = at()
+		if c == "{" then i += 1 local o = {} if at() == "}" then i += 1 return o end while true do at() local k = val() at() i += 1 o[k] = val() local d = at() i += 1 if d == "}" then return o end end
+		elseif c == "[" then i += 1 local o, n = {}, 0 if at() == "]" then i += 1 return o end while true do n += 1 o[n] = val() local d = at() i += 1 if d == "]" then return o end end
+		elseif c == '"' then local j = i + 1 while true do local q = string.find(s, '["\\]', j) if string.sub(s, q, q) == '"' then local t = string.sub(s, i + 1, q - 1) i = q + 1 return (string.gsub(t, "\\(.)", "%1")) end j = q + 2 end
+		else local _, e, w = string.find(s, "^([%w%.%+%-]+)", i) i = e + 1 if w == "true" then return true elseif w == "false" then return false elseif w == "null" then return nil end return tonumber(w) end end
+	return val() end
+VM.Abs = function(a) return v3(math.abs(a.X), math.abs(a.Y), math.abs(a.Z)) end VM.Max = function(a, b) return v3(math.max(a.X, b.X), math.max(a.Y, b.Y), math.max(a.Z, b.Z)) end VM.Min = function(a, b) return v3(math.min(a.X, b.X), math.min(a.Y, b.Y), math.min(a.Z, b.Z)) end
 local function deep(v) if realtype(v) ~= "table" or getmetatable(v) then return v end local o = {} for k, x in v do o[k] = deep(x) end return o end
 """
 
@@ -32,6 +40,8 @@ def play(n, test):
         mod(m, "RSs", SHARED / f"{m}.lua")
     out.append('module("Flames", RSs, function() return { map = function() end, candles = function() return {} end } end)')
     out.extend(world.maps("", {n}) if n != "Map_Nobody" else ["local IDS = {} local f = Instance.new('Folder') f.Name = 'Maps' f.Parent = SS local l = Instance.new('Folder') l.Name = 'Look' l.Parent = RSs"])
+    kit = "local pk = (function() " + (CH1 / "build/propkit.lua").read_text() + "\nend)() pk(K)\ndo local was = K.prop K.prop = function(...) local ok, m = pcall(was, ...) return ok and m or Instance.new('Model') end end\n"  # a prop whose picture list is not here is an empty box: we only look at lamps
+    out = [x.replace("end)() mk(K)\n", "end)() mk(K)\n" + kit) for x in out]
     lst = SHARED / "Look" / f"{n}.lua"
     if lst.exists():
         mod(n, "RSs.Look", lst)

@@ -307,6 +307,10 @@ local function tell(on) -- for the button AIM: it is lit as long as he wants to 
 	end
 end
 local function look(now, dt, may)
+	if asked and not scoped() then -- a scene or a fall took the picture away from him: he has it in both hands again
+		asked, S.aim = false, false
+		up.p, up.v = 1, 0
+	end
 	local waits = R.act == nil or R.act.free or (R.act == BOLT or R.act == OPENING) and R.t < GO - 0.04 -- he sees where it went before he takes the eye off
 	local want = S.aim and may and waits and S.near < 0.35
 	tell(S.aim == true)

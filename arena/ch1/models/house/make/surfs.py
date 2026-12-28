@@ -17,7 +17,7 @@ surf('brownpaint', like='whitepaint', col=(98, 66, 46), wearcol=(150, 118, 84), 
 surf('iron', col=(40, 39, 38), photo='rusty_metal_04', tile=5, gain=.25, chroma=.25, rough=.52, rgain=.3, bump=.3, wear=.55, wearcol=(116, 108, 100), wearr=-.12, rust=.18, drip=.2, grime=.5, big=.15, speck=.08, chips=.2)
 surf('brass', mirror=.45, col=(140, 110, 64), rough=.30, wear=.5, wearcol=(186, 158, 104), wearr=-.1, grime=.95, grimecol=(44, 32, 18), big=.18, speck=.05, bump=.12)
 surf('steel', mirror=.5, col=(164, 166, 166), rough=.30, wear=.25, wearcol=(190, 192, 190), grime=.8, big=.08, bump=.10)
-surf('chrome', mirror=.75, col=(198, 202, 204), rough=.16, grime=.7, big=.06, bump=.05, rust=.05)
+surf('chrome', mirror=.75, col=(174, 178, 180), rough=.16, grime=.7, big=.06, bump=.05, rust=.05)
 # --- cloth, leather, paper
 surf('saddle', col=(138, 86, 46), photo='fabric_leather_02', tile=1.5, gain=.9, chroma=.5, rough=.44, rgain=.5, bump=.3, wear=.42, wearcol=(176, 124, 78), wearr=.05, grime=.9, grimecol=(38, 24, 14), big=.22, bigs=.9, speck=.05, ao=.6, chips=0)
 surf('saddledark', like='saddle', col=(74, 44, 27), wearcol=(140, 94, 60))

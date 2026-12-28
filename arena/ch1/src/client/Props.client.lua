@@ -1007,6 +1007,7 @@ end
 
 -- ===== a map comes, a new try begins =====
 local links = {}
+local ready -- the part and map the prompts belong to
 local function home() -- the map a part begins on
 	local M = Places.mission()
 	return M and (M.map or Chapter.get(M.id).map)
@@ -1079,6 +1080,13 @@ local function nest() -- a thing that moves inside of a thing that moves (a hand
 	end
 end
 local function air(x)
+	local up = x
+	while up and up ~= map do -- the wheels of a car belong to Drive
+		if up:GetAttribute("Kind") == "car" or up:HasTag("vehicle") or string.sub(up.Name, 1, 5) == "Wheel" then
+			return
+		end
+		up = up.Parent
+	end
 	local e = { x = x, parts = partsOf(x), rel = {}, pivot = x:GetPivot() }
 	for i, p in ipairs(e.parts) do
 		e.rel[i] = e.pivot:ToObjectSpace(p.CFrame)
@@ -1166,7 +1174,7 @@ local function newMap()
 		end
 	end
 	if found ~= map then
-		map = found
+		map, ready = found, nil -- also the same map again is a new one: the words hang on its parts
 		look()
 	end
 end
@@ -1176,7 +1184,6 @@ workspace:GetAttributeChangedSignal("Run"):Connect(function()
 		all()
 	end
 end)
-local ready -- the part and map the prompts belong to
 local slow = 0
 RunService.Heartbeat:Connect(function(dt)
 	slow += dt

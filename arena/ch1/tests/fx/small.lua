@@ -10,6 +10,9 @@
 --@part breath 4.5 : 0.4 0.8 1.2 1.8 2.6 3.4 4.2
 --@part drops 5.0 : 0.6 1.6 2.4 2.6 2.8 3.0 3.6 4.6
 --@part salt 5.4 : 0.6 1.3 2.2 3.2 3.5 3.7 3.9 4.2 5.2
+--@part tap 2.0 : 0.02 0.06 0.1 0.16 0.25 0.45 0.9
+--@part scrape 1.8 : 0.1 0.25 0.5 0.8 1.2
+--@part spill 3.0 : 0.15 0.35 0.6 1.0 1.6 2.4
 --@part steam 2.0 : 0.3 0.8 1.6
 --@part fire 2.0 : 0.6 0.9 1.6
 local RS = game:GetService("ReplicatedStorage")
@@ -152,6 +155,30 @@ function DO.salt() -- one grain on the windscreen, then thousands
 		h:rain(0.05)
 		task.delay(1.0, h.rain, h, 1.4)
 	end)
+end
+function DO.tap() -- a heavy ring on a dark door that lies there as a table
+	P("Desk", V(5, 0.3, 3), V(40, 23, 99), C(34, 28, 24), M.Wood)
+	T.cam(V(38.6, 24.7, 101.6), V(40.1, 23.1, 99.2), 44)
+	for i = 0, 2 do
+		task.delay(i * 0.6, Flames.tap, V(40.2, 23.15, 99.2))
+	end
+end
+function DO.scrape() -- the side of a car along the wall, it drives to the right
+	local x = 46
+	local side = P("Side", V(9, 2.4, 0.4), V(x, 22, 96.2), C(150, 152, 150), M.SmoothPlastic)
+	T.cam(V(x + 2, 24.6, 106), V(x + 6, 22, 96), 62)
+	local h = Flames.scrape(side, { flow = V(9, 0, 0) })
+	local t0 = T.now()
+	while T.now() - t0 < 1.5 do
+		side.CFrame = CFrame.new(x + (T.now() - t0) * 9, 22, 96.2)
+		task.wait()
+	end
+	h:stop()
+end
+function DO.spill() -- salt slides off the roof of a van
+	P("Van", V(10, 6, 4), V(86, 23.5, 99), C(196, 198, 196), M.SmoothPlastic)
+	T.cam(V(81, 24.6, 109), V(86, 24, 100), 60)
+	Flames.spill(CFrame.new(86, 26.5, 101.1), { width = 9, seconds = 1.6 })
 end
 function DO.steam()
 	P("Grill", V(5, 1.6, 0.4), V(30, 22.4, 97.5), C(30, 32, 36), M.Metal)

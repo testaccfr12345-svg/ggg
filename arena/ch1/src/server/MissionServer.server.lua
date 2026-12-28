@@ -60,7 +60,7 @@ local clock -- { ends, label }: a clock of the part, it does not care about beat
 local snaps, back = {}, nil -- every checkpoint of this part by its name, back = the one he has to go back to
 local replay = false -- he plays a part again that lies behind him: the story stands where it stood, only results and finds count
 local hunting = {} -- groups that look for him
-local event, enterBeat, quit
+local event, enterBeat, quit, keepStats
 
 local serial, told = 0, nil -- the last phase, in case the client was not there yet when it came
 local function phase(p, info)
@@ -1158,7 +1158,15 @@ function start(id, goOn, hand) -- hand = a checkpoint written by hand (tests)
 		begin(point)
 	end)
 end
+function keepStats() -- his time and his falls go on where they were, also when he quits and continues
+	local point = Saves.data(P) and Saves.data(P).point
+	if M and point and point.id == M.id and not replay then
+		point.stats = copy(stats)
+		Saves.changed(P, "point")
+	end
+end
 function quit() -- back to the menu. The last checkpoint stays in his book
+	keepStats()
 	turn += 1
 	run += 1
 	loading = nil
@@ -1238,6 +1246,7 @@ local function lost(kind, name) -- he lies on the ground, or it went wrong: blac
 		turn += 1
 		lying = 0
 		back = snaps[name or ""]
+		keepStats()
 		phase("down", { kind = kind, falls = falls, beat = beat })
 	end
 end

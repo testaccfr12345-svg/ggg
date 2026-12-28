@@ -36,23 +36,42 @@ end
 local function ahead(x, y, z)
 	return (workspace.CurrentCamera.CFrame * CFrame.new(x, y, z)).Position
 end
+local function finger(down) -- as if the button USE was held
+	local hud = player.PlayerGui:FindFirstChild("HitHUD")
+	local bell = hud and hud:FindFirstChild(down and "UsePressed" or "UseReleased")
+	if bell then
+		bell:Fire()
+	end
+end
 local handles = {}
 local function use(id, o)
 	table.insert(handles, Use.add(id, o))
 end
 local PAPER = { S1 = { title = "THE CARD", kind = "note", font = "IndieFlower", lines = { "Marco,", "in March you fixed my brakes", "and said pay me when you can.", "I can now.", "I came on Tuesday and there was no shop.", "So I leave it here.", "Mrs. Reyes, No. 14" } } }
+local phone = Lines.phone
+Lines.phone = function(id) -- a message that no mission has
+	return id == "page" and { id = id, who = "UNKNOWN", text = "He turned his back. Go.", stay = LONG, gap = 2 } or phone(id)
+end
 local STATE = {
-	{ "say", function() T.say(man("BETO", 2, -12), "MAN", "It's not even my street.", LONG, {}) end },
+	-- the pictures of ui/final/img, the same words
+	{ "say_one", function() T.say(man("BETO", 0, -12), "MAN", "Go back to your side of the street.", LONG, {}) end },
+	{ "say_two", function() T.say(man("SAL", 0, -9), "MAN", "Red cap. Sundays at noon he gets his money. The square.", LONG, {}) end },
+	{ "say_bright", function() T.say(man("SPY", 0, -9), "RED CAP", "It was with the tools. Nobody wanted it.", LONG, {}) end },
+	{ "order_new", function() T.objective("FIND THE *KEY*") end },
+	{ "order_done", function() T.objective("FIND THE *KEY*") task.wait(0.6) T.objective("TAKE HIS *GUN*", true) end },
+	{ "both", function() T.objective("FIND THE *MAN* WHO COUNTS") T.say(man("BETO", 0, -12), "MAN", "Half of them are rust.", LONG, {}) end },
+	{ "message", function() T.tell("He turned his back. Go.", "UNKNOWN", LONG) end },
+	{ "message_dots", function() task.wait(0.78) T.text("page") end },
+	{ "take", function() use("a", { at = ahead(-0.42, 0.02, -3), verb = "TAKE" }) end },
+	{ "hold", function() use("a", { at = ahead(0, 0, -3), verb = "LIFT", hold = 3 }) task.wait(0.6) finger(true) end },
+	{ "answers", function() T.say(nil, "ELENA", "Eleven. That's him.", LONG, { radio = true }) task.spawn(T.choice, { "Two fourteen.", "Two fourteen three.", "Two forty-one three." }) end },
+	{ "hud_all", function() T.objective("GET THE *KEY* FROM TITO") T.say(man("FLACO", 9, 6), "FLACO", "It's the brother!", LONG, { shout = true }) end },
+	-- everything else
 	{ "say_long", function() T.say(man("SAL", 2, -9), "SAL", "The first morning he had it on. I served him coffee, and he paid, and he said nothing.", LONG, {}) end },
-	{ "say_two", function() T.say(man("BETO", 2, -12), "BETO", "Tito? You're late.", LONG, {}) T.say(man("TITO", -3, -10), "TITO", "He told me to wait at the fire.", LONG, {}) end },
-	{ "say_side", function() T.say(man("FLACO", 9, 6), "FLACO", "It's the brother!", LONG, { shout = true }) end },
+	{ "talk", function() T.say(man("BETO", 2, -12), "BETO", "Tito? You're late.", LONG, {}) T.say(man("TITO", -3, -10), "TITO", "He told me to wait at the fire.", LONG, {}) end },
+	{ "say_side", function() T.say(man("RAFA", -9, 6), "RAFA", "Over there.", LONG, {}) end },
 	{ "say_you", function() T.say(nil, "YOU", "They know the van.", LONG, { ghost = true }) end },
-	{ "say_radio", function() T.say(nil, "ELENA", "When I stop talking, somebody's close.", LONG, { radio = true }) end },
-	{ "say_phone", function() T.say(nil, "FRIDAY", "Is it done, Vargo?", LONG, { phone = true }) end },
 	{ "say_ghost", function() T.say(nil, "MARCO", "Lights off, little brother.", LONG, { ghost = true }) end },
-	{ "goal", function() T.objective(4) end },
-	{ "goal_done", function() T.objective(1) task.wait(1.2) T.objective(2, true) end },
-	{ "text", function() T.tell("The key is in the booth.", "UNKNOWN", LONG) end },
 	{ "caption", function() T.caption("knife") end },
 	{ "film", function() T.caption("late") end },
 	{ "hint", function() T.hint("yard") end },
@@ -67,7 +86,7 @@ local STATE = {
 	{ "use", function() use("a", { at = ahead(0.4, -0.3, -3), verb = "TAKE", label = "THE CLEAN ONE" }) end },
 	{ "use_hold", function() use("a", { at = ahead(0.4, -0.3, -3), verb = "LIFT", hold = 100000 }) end },
 	{ "choice", function() task.spawn(T.choice, { "he read your message", "who are you" }) end },
-	{ "choice_three", function() task.spawn(T.choice, { "Two fourteen three.", "Two hundred.", "..." }) end },
+	{ "choice_quiet", function() task.spawn(T.choice, { "Two hundred.", "..." }) end },
 	{ "skip", function() T.bars(true) T.skip(true) T.say(nil, "ROSA", "Hold on.", LONG, {}) end },
 	{ "down", function() T.fade(1, 0) T.down("Stay low behind something.") end },
 	{ "phone", function() Held.phone({ { "UNKNOWN", "I know who killed Marco.", "22:41" }, { "UNKNOWN", "I can help you get him.", "22:41" }, { "YOU", "why are you helping me", "22:46" } }, { who = "UNKNOWN", stay = true, now = "22:46" }) end },
@@ -85,6 +104,7 @@ local function clear()
 	T.fade(0, 0)
 	T.bars(false, 0)
 	Held.close(true)
+	finger(false)
 end
 local wall
 local function show(name)

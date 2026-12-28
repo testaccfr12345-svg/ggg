@@ -16,6 +16,9 @@
 -- Flames.metal(hit, dir, { car = velocity })                        a bullet on the sheet metal of a car, on top of GunFx.hit: sparks in long bows. hit = RaycastResult or { Position, Normal }
 -- Flames.steam(at, { dir, strength = 1 }) -> handle                 a radiator that was shot
 -- Flames.tyre(at, { kind = "smoke" | "dust" | "salt" | "wet", flow = Vector3 }) -> handle   handle:slip(0..1, flow or nil) as often as you like. at = where the tyre touches the road, flow = how the road runs under it
+-- Flames.scrape(at, { flow = Vector3 }) -> handle                   a car slides along a wall: handle:press(0..1, flow or nil). flow = how fast the car goes, the sparks trail behind it
+-- Flames.tap(at, { normal, k = 1 })                                 a heavy ring taps on wood: the dust around it jumps once
+-- Flames.spill(at, { width = 4, seconds = 1.5, kind = "salt" | "dust" }) -> handle      falls off an edge like a curtain (roof of a van, shelf, crate). at = middle of the edge, its RightVector runs along it
 -- Flames.motes(at, { dir, long, r0, r1 } or { box = Vector3 }) -> handle                  dust in the cone of a lamp (at = the lamp), or in a box
 -- Flames.papers(at, { kind = "paper" | "money", count = 30, seconds = nil, box = Vector3, wind = Vector3, floor = y }) -> handle      seconds = nil: all at once
 -- Flames.breath(at or nil, { wind = Vector3 }) -> handle            nil = my own. handle.pace = 1 calm .. 2 after running, handle:say() a word goes out into the cold
@@ -25,7 +28,7 @@
 --     Candle (part: flame on its upper side, or attachment; attribute Size), or the list `candles` in RS.Look.<map> = feet of the flames · Motes (attachment or part with Long, R0, R1: cone along its front; without Long the part is the box) · Steam (blows along its front, Strength)
 --     Fire (part: width and height of the flames) · Papers (Kind paper or money, Every = seconds, Wind = Vector3: a few now and then)     attribute Lamp = id: goes out with that lamp of Graphics
 -- Flames.draft(dir, strength, seconds)                              the gust for all candles there are
--- Flames.word({ "fx", name, place, more .. })                       the director's word fx: fuse THING · dying THING · papers MARK money 40 · steam THING 1 · metal THING · draft MARK 0.8 · candles out | light · breath on | off | WHO
+-- Flames.word({ "fx", name, place, more .. })                       the director's word fx: fuse THING · dying THING · papers MARK money 40 · steam THING 1 · metal THING · tap THING · scrape THING 1.3 · spill MARK salt 2 · draft MARK 0.8 · candles out | light · breath on | off | WHO
 --                                                                   blast MARK 1 · blastfar MARK 1 · wave MARK 0.5 · off (all but what belongs to the place)
 -- Flames.clear()                                                    everything of Flames, Debris and Blast. Flames.clear(true): what Flames.map has put up stays
 -- Flames.fx                                                         tools for Debris and Blast, see below
@@ -814,7 +817,7 @@ function Flames.fuse(at, o)
 	local k, long = o.strength or 1, o.seconds or 0.45
 	local p = cf.Position + dir * 0.12
 	local a = Fx.at(Fx.aim(p, (dir + UP * 0.25).Unit))
-	local spit = sparks(a, { Size = spread(0.45, 0, 0.17, 1, 0.04), Squash = NumberSequence.new(-2.2), Speed = NumberRange.new(9, 30 * k ^ 0.5), SpreadAngle = Vector2.new(48, 48), Lifetime = NumberRange.new(0.3, 0.8), Drag = 1.1, Acceleration = V3(0, -60, 0) })
+	local spit = sparks(a, { Size = spread(0.45, 0, 0.17, 1, 0.04), Squash = NumberSequence.new(-2.2), Speed = NumberRange.new(9, max(12, 30 * k ^ 0.5)), SpreadAngle = Vector2.new(48, 48), Lifetime = NumberRange.new(0.3, 0.8), Drag = 1.1, Acceleration = V3(0, -60, 0) })
 	local flash = glint(a, 1.5 * k)
 	local side = dir:Cross(UP).Magnitude > 0.1 and dir:Cross(UP).Unit or Vector3.xAxis
 	local arc = Flames.arc(p - side * 0.28 * k - UP * 0.10, p + side * 0.24 * k + UP * 0.12, { width = 0.42 * k, light = o.light, bright = 5 * k, range = 24 })
@@ -1029,6 +1032,126 @@ function Flames.tyre(at, o)
 		end,
 	}
 	return Fx.live(self)
+end
+
+function Flames.scrape(at, o)
+	o = o or {}
+	local a, own = Fx.at(at)
+	local home = Fx.at(a.WorldPosition)
+	local fly = sparks(home, { Size = spread(0.45, 0, 0.14, 1, 0.03), Squash = NumberSequence.new(-2.6), Speed = NumberRange.new(4, 20), SpreadAngle = Vector2.new(16, 24), Lifetime = NumberRange.new(0.22, 0.6), Drag = 0.8 })
+	local grit = Fx.emitter(home, "FxDust", { -- what is ground off the wall
+		Size = spread(0.25, 0, 0.2, 0.2, 0.7, 1, 1.7), Lifetime = NumberRange.new(0.5, 1.0), Speed = NumberRange.new(2, 7), SpreadAngle = Vector2.new(22, 22), Drag = 2, FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4, FlipbookMode = Enum.ParticleFlipbookMode.OneShot,
+		FlipbookBlendFrames = true, Rotation = TURN, Color = ColorSequence.new(o.color or rgb(168, 164, 156)), LightInfluence = 1, Transparency = seq(0, 0.7, 0.3, 0.72, 1, 1),
+	})
+	local self = {
+		things = { fly, grit, home, own and a or nil }, last = 1, anchor = a, flow = o.flow or V3(0, 0, 30), want = 1, now = -1, down = 0,
+		press = function(self, v, flow)
+			self.want, self.flow = clamp(v, 0, 1), flow or self.flow
+		end,
+		step = function(self, _, now)
+			local back = self.flow.Magnitude > 0.1 and -self.flow.Unit or UP
+			home.CFrame = Fx.aim(a.WorldPosition, back + UP * 0.35)
+			local v = self.ends and 0 or self.want * (0.7 + 0.6 * noise(now * 9, self.born)) -- metal on stone: it catches and lets go
+			if math.abs(v - self.now) > 0.06 or v == 0 and self.now ~= 0 then
+				self.now = v
+				fly.Rate, fly.Enabled = 95 * Fx.share() * v, v > 0.03
+				grit.Rate, grit.Enabled = 12 * Fx.share() * v, v > 0.1
+				fly.Acceleration = V3(0, -60, 0) + self.flow * 0.5 -- they still have part of the speed of the car
+			end
+			if v > 0.3 and now > self.down then
+				self.down = now + 0.16
+				hop(a.WorldPosition + back * 1.5, 4)
+			end
+		end,
+		off = function()
+			fly.Enabled, grit.Enabled = false, false
+		end,
+	}
+	return Fx.live(self)
+end
+
+function Flames.tap(at, o)
+	o = o or {}
+	local cf = spot(at)
+	local n, k = o.normal or UP, o.k or 1
+	local pad = Fx.ghost("Tap", V3(1.1 * k, 0.02, 1.1 * k), Fx.aim(cf.Position + n * 0.03, n))
+	local light = Fx.lit(cf.Position + n * 0.6, rgb(206, 196, 178))
+	local grains = Fx.emitter(pad, "FxMotes", { -- hop as high as a finger is wide and lie down again
+		Size = spread(0.3, 0, 0.26, 1, 0.24), Lifetime = NumberRange.new(0.16, 0.30), Speed = NumberRange.new(1.2 * k, 2.6 * k), SpreadAngle = Vector2.new(24, 24), Acceleration = n * -17,
+		FlipbookLayout = Enum.ParticleFlipbookLayout.Grid2x2, FlipbookMode = Enum.ParticleFlipbookMode.Loop, FlipbookStartRandom = true, FlipbookFramerate = NumberRange.new(0), Rotation = TURN,
+		Color = ColorSequence.new(light), LightInfluence = 0, Transparency = seq(0, 0.25, 0.8, 0.35, 1, 1),
+	})
+	local haze = Fx.emitter(pad, "FxDust", {
+		Size = spread(0.25, 0, 0.10 * k, 1, 0.42 * k), Lifetime = NumberRange.new(0.5, 0.9), Speed = NumberRange.new(0.25, 0.7), SpreadAngle = Vector2.new(50, 50), Drag = 2, FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4, FlipbookMode = Enum.ParticleFlipbookMode.OneShot,
+		FlipbookBlendFrames = true, Rotation = TURN, Color = ColorSequence.new(light), LightInfluence = 0, Transparency = seq(0, 0.8, 0.3, 0.84, 1, 1),
+	})
+	grains:Emit(Fx.many(9 * k))
+	haze:Emit(Fx.many(4 * k))
+	return Fx.live({ things = { grains, haze, pad }, till = Fx.now + 1 })
+end
+
+function Flames.spill(at, o)
+	o = o or {}
+	local cf = spot(at)
+	local moves = typeof(at) == "Instance"
+	local wide, dust = o.width or 4, o.kind == "dust"
+	local hit = Fx.ray(cf.Position - UP * 0.1, V3(0, -40, 0))
+	local high = o.high or hit and cf.Y - hit.Position.Y or 8
+	local fall = math.sqrt(2 * max(0.5, high) / 44)
+	local edge = Fx.ghost("Spill", V3(wide, 0.1, 0.25), cf)
+	local color = o.color or dust and rgb(170, 160, 146) or rgb(236, 239, 244)
+	local grains = Fx.emitter(edge, "FxSalt", {
+		Size = spread(0.35, 0, 1.0, 1, 1.2), Lifetime = NumberRange.new(fall * 0.92, fall * 1.02), Speed = NumberRange.new(0, 0.8), EmissionDirection = Enum.NormalId.Bottom, SpreadAngle = Vector2.new(12, 12), Acceleration = V3(0, -44, 0), Squash = seq(0, 0, 1, 1.1),
+		FlipbookLayout = Enum.ParticleFlipbookLayout.Grid2x2, FlipbookMode = Enum.ParticleFlipbookMode.Loop, FlipbookStartRandom = true, FlipbookFramerate = NumberRange.new(0), Color = ColorSequence.new(color), LightInfluence = 0.9, Transparency = seq(0, 0.2, 0.9, 0.3, 1, 1),
+	})
+	local veil = Fx.emitter(edge, "FxDust", {
+		Size = spread(0.25, 0, 0.4, 0.4, 1.0, 1, 1.9), Lifetime = NumberRange.new(fall * 1.2, fall * 2), Speed = NumberRange.new(1, 3), EmissionDirection = Enum.NormalId.Bottom, SpreadAngle = Vector2.new(10, 10), Acceleration = V3(0, -17, 0) + (o.wind or ZERO), Drag = 0.6,
+		FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4, FlipbookMode = Enum.ParticleFlipbookMode.OneShot, FlipbookBlendFrames = true, Rotation = TURN, Color = ColorSequence.new(color), LightInfluence = 0.95, Transparency = seq(0, 0.75, 0.3, 0.74, 1, 1),
+	})
+	local long, wake = o.seconds or 1.5, 0
+	return Fx.live({
+		things = { grains, veil, edge }, till = Fx.now + long, last = fall * 2, anchor = moves and at or nil,
+		step = function(self, _, now)
+			if moves then
+				edge.CFrame = spot(at)
+			end
+			if self.ends then
+				return
+			end
+			local v = clamp((self.till - now) / long * 1.5, 0, 1) * (0.75 + 0.5 * noise(now * 4, self.born)) -- much at first, then it trickles
+			grains.Rate, veil.Rate = 9 * wide * v * Fx.share(), 3.2 * wide * v * Fx.share()
+			grains.Enabled, veil.Enabled = true, true
+			if hit and now > wake and now > self.born + fall then -- where it lands it steams up
+				wake = now + 0.13
+				local p = edge.Position
+				Fx.puff(V3(p.X, hit.Position.Y + 0.2, p.Z) + edge.CFrame.RightVector * (wide * between(-0.45, 0.45)), UP, color)
+			end
+		end,
+		off = function()
+			grains.Enabled, veil.Enabled = false, false
+		end,
+	})
+end
+local heaps, heapAt = {}, 0
+Fx.onReset(function()
+	heaps = {}
+end)
+function Fx.puff(p, dir, color, big) -- one small cloud of dust, four emitters take turns
+	heapAt = heapAt % 4 + 1
+	local h = heaps[heapAt]
+	if not h or not h.at:IsDescendantOf(workspace) then
+		h = { at = Fx.at(p) }
+		h.e = Fx.emitter(h.at, "FxDust", {
+			Lifetime = NumberRange.new(0.5, 1.0), Speed = NumberRange.new(0.6, 2.2), SpreadAngle = Vector2.new(75, 75), Drag = 3, FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4, FlipbookMode = Enum.ParticleFlipbookMode.OneShot, FlipbookBlendFrames = true,
+			Rotation = TURN, LightInfluence = 0.95, Transparency = seq(0, 0.7, 0.3, 0.78, 1, 1),
+		})
+		heaps[heapAt] = h
+	end
+	big = big or 1
+	h.at.CFrame = Fx.aim(p, dir)
+	h.e.Size = spread(0.25, 0, 0.3 * big, 1, 1.2 * big)
+	h.e.Color = ColorSequence.new(color)
+	h.e:Emit(2)
 end
 
 -- ===== in the air =====
@@ -1412,6 +1535,13 @@ function Flames.word(a)
 	elseif name == "metal" then
 		local cf = spot(thing())
 		Flames.metal({ Position = cf.Position, Normal = cf.LookVector }, -cf.LookVector)
+	elseif name == "tap" then
+		Flames.tap(thing(), { k = tonumber(more) })
+	elseif name == "scrape" then
+		local h = Flames.scrape(thing(), {})
+		h.till = Fx.now + (tonumber(more) or 1.3)
+	elseif name == "spill" then
+		Flames.spill(thing(), { kind = more, seconds = tonumber(a[5]) })
 	elseif name == "draft" then
 		local cf = Places.mark(where)
 		Flames.draft(cf and cf.LookVector or Vector3.zAxis, tonumber(more) or 0.8, tonumber(a[5]))

@@ -2,6 +2,7 @@
 -- PistolClient, DeagleClient, AWMClient, M4Client. The knife uses the trigger part.
 -- TRIGGER  Kit.may() -> may he shoot and reload now: nobody has "act" in Control, no pause, the gun does not point at somebody with the attribute Spare
 --          Kit.spare(reach) -> true while the gun points at a person who is not to be shot (civilians, story people). reach = studs, 30 when not given. Kit.onLock(fn): somebody took the trigger, let go of it
+--          Kit.oneHand() -> true while the left hand carries a bag (flag carry of the map): the pistols are held with one hand, the left one only comes for the magazine
 -- CLOCK    Kit.now() = os.clock() without the time in which the pause lay over the game, so a reload goes on where it stood
 -- ROUNDS   Kit.carry(S, o): hooks all tools with a name in o.names, in the bag and in the hand, now and in every new life. Every single Tool has its own rounds.
 --          The server says where to start (Tool attribute Load = Vector3(magazine, with him, new number), -1 = the gun's own) and adds found ones (More = Vector2(rounds, new number)),
@@ -175,6 +176,11 @@ function Kit.spare(reach)
 		m = m:FindFirstAncestorOfClass("Model")
 	end
 	return spareNow
+end
+function Kit.oneHand() -- his left hand carries something: the flag carry of the map (the bags of mission 5)
+	local name = workspace:GetAttribute("MapReady")
+	local map = name and workspace:FindFirstChild(name)
+	return map ~= nil and (map:GetAttribute("F_carry") or false) ~= false
 end
 function Kit.may()
 	return Control.free("act") and not still() and not (spareNow and os.clock() - spareAt < 0.3)

@@ -1432,7 +1432,7 @@
    "C": "tex/SQ_Street_C.png",
    "N": "tex/SQ_Street_N.png",
    "R": "tex/SQ_Street_R.png",
-   "px_per_stud": 43.3,
+   "px_per_stud": 39.0,
    "size": 1024
   },
   "SQ_Plaster": {
@@ -3790,476 +3790,6 @@
    "note": "stands open"
   },
   {
-   "name": "Hd_Cot",
-   "file": "Hd_Cot.fbx",
-   "family": "hide_room",
-   "group": "hideout",
-   "size": [
-    3.2424,
-    1.9833,
-    6.4019
-   ],
-   "foot": -0.021,
-   "triangles": 1996,
-   "pivot": "foot, middle",
-   "meshes": {
-    "Frame": {
-     "triangles": 924,
-     "size": [
-      3.03,
-      1.456,
-      6.4019
-     ],
-     "offset": [
-      0.0,
-      0.707,
-      0.0
-     ],
-     "set": "SQ_Room"
-    },
-    "Blanket": {
-     "triangles": 776,
-     "size": [
-      3.2424,
-      0.8173,
-      4.2618
-     ],
-     "offset": [
-      0.0558,
-      1.2371,
-      0.8292
-     ],
-     "set": "SQ_Room"
-    },
-    "Pillow": {
-     "triangles": 296,
-     "size": [
-      2.2982,
-      0.7847,
-      0.9175
-     ],
-     "offset": [
-      0.0006,
-      1.57,
-      -2.6199
-     ],
-     "set": "SQ_Room"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      0.75,
-      0.0
-     ],
-     "size": [
-      3.0,
-      1.5,
-      6.4
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "spots": {
-    "sit": [
-     1.5,
-     1.45,
-     0.6
-    ],
-    "lie": [
-     0.0,
-     1.55,
-     0.0
-    ],
-    "head": [
-     0.0,
-     1.85,
-     -2.6
-    ]
-   },
-   "tags": [
-    "use"
-   ],
-   "kind": "cloth",
-   "note": "camp bed; blanket = moving blanket of the shop, pillow = his brother's rolled up overall. Head at -z"
-  },
-  {
-   "name": "Hd_Stove",
-   "file": "Hd_Stove.fbx",
-   "family": "hide_room",
-   "group": "hideout",
-   "size": [
-    2.2115,
-    1.3615,
-    1.5324
-   ],
-   "foot": 0.0135,
-   "triangles": 1338,
-   "pivot": "foot, middle",
-   "meshes": {
-    "Stove": {
-     "triangles": 700,
-     "size": [
-      2.187,
-      0.5137,
-      1.4555
-     ],
-     "offset": [
-      0.1635,
-      0.2703,
-      0.2177
-     ],
-     "set": "SQ_Room"
-    },
-    "Lid": {
-     "triangles": 132,
-     "size": [
-      1.86,
-      0.7977,
-      0.2851
-     ],
-     "offset": [
-      0.0,
-      0.7878,
-      -0.4444
-     ],
-     "set": "SQ_Room"
-    },
-    "Pot": {
-     "triangles": 506,
-     "size": [
-      1.0146,
-      0.855,
-      0.6968
-     ],
-     "offset": [
-      -0.4472,
-      0.9475,
-      -0.05
-     ],
-     "set": "SQ_Room"
-    }
-   },
-   "hinges": {
-    "Lid": {
-     "at": [
-      0,
-      0.39,
-      -0.48
-     ],
-     "axis": "x",
-     "open": 0,
-     "closed": 95
-    }
-   },
-   "spots": {
-    "steam": [
-     -0.1,
-     1.25,
-     0.2
-    ]
-   },
-   "tags": [
-    "use"
-   ],
-   "kind": "metal",
-   "note": "two burner camp stove without a flame. Pot can be hidden"
-  },
-  {
-   "name": "Hd_Table",
-   "file": "Hd_Table.fbx",
-   "family": "hide_room",
-   "group": "hideout",
-   "size": [
-    4.9,
-    2.175,
-    3.3
-   ],
-   "foot": 0.0,
-   "triangles": 2454,
-   "pivot": "foot, middle",
-   "meshes": {
-    "Crates": {
-     "triangles": 1856,
-     "size": [
-      4.2493,
-      1.98,
-      1.7556
-     ],
-     "offset": [
-      0.0452,
-      0.99,
-      -0.0353
-     ],
-     "set": "SQ_Room"
-    },
-    "Bonnet": {
-     "triangles": 598,
-     "size": [
-      4.9,
-      0.155,
-      3.3
-     ],
-     "offset": [
-      0.0,
-      2.0975,
-      0.0
-     ],
-     "set": "SQ_Room"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      1.07,
-      0.0
-     ],
-     "size": [
-      4.7,
-      2.14,
-      3.1
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "spots": {
-    "top": [
-     0.0,
-     2.15,
-     0.0
-    ]
-   },
-   "kind": "metal",
-   "note": "the burnt bonnet of the pickup on two fruit crates. Top at y 2.14, flat in the middle 3.6 x 2.4"
-  },
-  {
-   "name": "Hd_TroubleLight",
-   "file": "Hd_TroubleLight.fbx",
-   "family": "hide_room",
-   "group": "hideout",
-   "size": [
-    1.3591,
-    2.3294,
-    0.4534
-   ],
-   "foot": -2.2541,
-   "triangles": 1322,
-   "pivot": "hang point",
-   "meshes": {
-    "Lamp": {
-     "triangles": 1232,
-     "size": [
-      1.3591,
-      2.3294,
-      0.4534
-     ],
-     "offset": [
-      0.4433,
-      -1.0894,
-      -0.0096
-     ],
-     "set": "SQ_Room"
-    },
-    "Bulb": {
-     "triangles": 90,
-     "size": [
-      0.23,
-      0.44,
-      0.2187
-     ],
-     "offset": [
-      0.0,
-      -0.74,
-      0.0
-     ],
-     "color": [
-      255,
-      214,
-      160
-     ],
-     "material": "Neon",
-     "neon": true
-    }
-   },
-   "hinges": {
-    "Lamp": {
-     "at": [
-      0,
-      0,
-      0
-     ],
-     "axis": "z",
-     "swing": 5
-    },
-    "Bulb": {
-     "at": [
-      0,
-      0,
-      0
-     ],
-     "axis": "z",
-     "swing": 5
-    }
-   },
-   "lights": [
-    {
-     "at": [
-      0,
-      -0.72,
-      0.12
-     ],
-     "kind": "Spot",
-     "dir": [
-      0,
-      -0.35,
-      0.94
-     ],
-     "color": [
-      255,
-      206,
-      146
-     ],
-     "angle": 150,
-     "range": 20
-    }
-   ],
-   "tags": [
-    "breakable"
-   ],
-   "kind": "metal",
-   "note": "the hand lamp of a mechanic, hangs from its hook; the shade is at the back (-z), light falls to +z. Cord ends at x 1.1"
-  },
-  {
-   "name": "Hd_StandLamp",
-   "file": "Hd_StandLamp.fbx",
-   "family": "hide_room",
-   "group": "hideout",
-   "size": [
-    2.026,
-    1.7258,
-    1.283
-   ],
-   "foot": -0.0053,
-   "triangles": 534,
-   "pivot": "foot, middle",
-   "meshes": {
-    "Stand": {
-     "triangles": 420,
-     "size": [
-      2.026,
-      1.3949,
-      1.283
-     ],
-     "offset": [
-      0.35,
-      0.6922,
-      -0.1322
-     ],
-     "set": "SQ_Room"
-    },
-    "Head": {
-     "triangles": 102,
-     "size": [
-      0.8,
-      0.5973,
-      0.3912
-     ],
-     "offset": [
-      0.0,
-      1.4218,
-      -0.066
-     ],
-     "set": "SQ_Room"
-    },
-    "Glass": {
-     "triangles": 12,
-     "size": [
-      0.62,
-      0.4108,
-      0.0873
-     ],
-     "offset": [
-      0.0,
-      1.4104,
-      -0.0111
-     ],
-     "color": [
-      255,
-      236,
-      206
-     ],
-     "material": "Neon",
-     "neon": true
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      0.7,
-      0.0
-     ],
-     "size": [
-      1.3,
-      1.4,
-      1.0
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "hinges": {
-    "Head": {
-     "at": [
-      0,
-      1.4,
-      -0.06
-     ],
-     "axis": "x",
-     "min": -40,
-     "max": 40
-    },
-    "Glass": {
-     "at": [
-      0,
-      1.4,
-      -0.06
-     ],
-     "axis": "x",
-     "min": -40,
-     "max": 40
-    }
-   },
-   "lights": [
-    {
-     "at": [
-      0,
-      1.42,
-      0.16
-     ],
-     "kind": "Spot",
-     "dir": [
-      0,
-      0.21,
-      0.98
-     ],
-     "color": [
-      255,
-      232,
-      200
-     ],
-     "angle": 110,
-     "range": 40
-    }
-   ],
-   "tags": [
-    "breakable"
-   ],
-   "kind": "metal",
-   "note": "low work lamp, shines to +z, a little up"
-  },
-  {
    "name": "Hd_BeamLong",
    "file": "Hd_BeamLong.fbx",
    "family": "hide_burnt",
@@ -6253,770 +5783,6 @@
    ],
    "kind": "stone",
    "note": "concrete post, yellow band"
-  },
-  {
-   "name": "Sq_Kiosk",
-   "file": "Sq_Kiosk.fbx",
-   "family": "sq_street",
-   "group": "street",
-   "size": [
-    7.1,
-    8.67,
-    7.1842
-   ],
-   "foot": 0.0,
-   "triangles": 998,
-   "pivot": "foot, middle",
-   "meshes": {
-    "Kiosk": {
-     "triangles": 924,
-     "size": [
-      7.1,
-      8.67,
-      6.3398
-     ],
-     "offset": [
-      0.0,
-      4.335,
-      0.9199
-     ],
-     "set": "SQ_Street"
-    },
-    "Hatch": {
-     "triangles": 74,
-     "size": [
-      6.1,
-      0.841,
-      2.9691
-     ],
-     "offset": [
-      0.0,
-      6.7077,
-      3.4497
-     ],
-     "set": "SQ_Street"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      1.6,
-      0.0
-     ],
-     "size": [
-      6.4,
-      3.2,
-      4.6
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      0.0,
-      5.7,
-      -1.8
-     ],
-     "size": [
-      6.4,
-      5.4,
-      0.3
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      -3.15,
-      5.7,
-      0.0
-     ],
-     "size": [
-      0.3,
-      5.4,
-      3.9
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      3.15,
-      5.7,
-      0.0
-     ],
-     "size": [
-      0.3,
-      5.4,
-      3.9
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      0.0,
-      8.4,
-      0.15
-     ],
-     "size": [
-      7.1,
-      0.6,
-      4.8
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "hinges": {
-    "Hatch": {
-     "at": [
-      0,
-      6.36,
-      1.97
-     ],
-     "axis": "x",
-     "open": 0,
-     "closed": 104
-    }
-   },
-   "spots": {
-    "keeper": [
-     0.0,
-     0.2,
-     -0.4
-    ]
-   },
-   "tags": [
-    "cover"
-   ],
-   "kind": "metal",
-   "note": "paper stand, front +z, papers on both sides. The sign on top is not readable on purpose"
-  },
-  {
-   "name": "Sq_BusStop",
-   "file": "Sq_BusStop.fbx",
-   "family": "sq_street",
-   "group": "street",
-   "size": [
-    10.77,
-    8.62,
-    4.0325
-   ],
-   "foot": 0.0,
-   "triangles": 498,
-   "pivot": "foot, middle",
-   "meshes": {
-    "Stop": {
-     "triangles": 498,
-     "size": [
-      10.77,
-      8.62,
-      4.0325
-     ],
-     "offset": [
-      -0.635,
-      4.31,
-      0.1176
-     ],
-     "set": "SQ_Street"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      0.8,
-      -0.6
-     ],
-     "size": [
-      7.8,
-      1.6,
-      0.9
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      4.34,
-      3.7,
-      0.15
-     ],
-     "size": [
-      0.14,
-      5.0,
-      2.3
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      0.0,
-      7.9,
-      0.1
-     ],
-     "size": [
-      9.5,
-      0.3,
-      4.0
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      -5.4,
-      4.3,
-      1.75
-     ],
-     "size": [
-      0.2,
-      8.6,
-      0.2
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      -4.25,
-      4.0,
-      -1.4
-     ],
-     "size": [
-      0.26,
-      8.0,
-      0.26
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      0.0,
-      4.0,
-      -1.4
-     ],
-     "size": [
-      0.26,
-      8.0,
-      0.26
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      4.25,
-      4.0,
-      -1.4
-     ],
-     "size": [
-      0.26,
-      8.0,
-      0.26
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "spots": {
-    "sit1": [
-     -2.4,
-     1.48,
-     -0.5
-    ],
-    "sit2": [
-     0.0,
-     1.48,
-     -0.5
-    ],
-    "sit3": [
-     2.4,
-     1.48,
-     -0.5
-    ]
-   },
-   "tags": [
-    "cover"
-   ],
-   "kind": "metal",
-   "note": "bus stop, front +z, torn poster on the side wall"
-  },
-  {
-   "name": "Sq_LampPost",
-   "file": "Sq_LampPost.fbx",
-   "family": "sq_street",
-   "group": "street",
-   "size": [
-    2.3461,
-    12.9021,
-    1.2843
-   ],
-   "foot": -0.0,
-   "triangles": 2700,
-   "pivot": "foot, middle",
-   "meshes": {
-    "Lamp": {
-     "triangles": 2643,
-     "size": [
-      2.3461,
-      12.9021,
-      1.2843
-     ],
-     "offset": [
-      0.0012,
-      6.451,
-      0.0
-     ],
-     "set": "SQ_Street"
-    },
-    "Glass": {
-     "triangles": 20,
-     "size": [
-      1.1532,
-      1.2393,
-      1.1551
-     ],
-     "offset": [
-      -0.0004,
-      11.0785,
-      0.0003
-     ],
-     "color": [
-      206,
-      212,
-      204
-     ],
-     "material": "Glass",
-     "transparency": 0.6,
-     "rough": 0.1
-    },
-    "Bulb": {
-     "triangles": 37,
-     "size": [
-      0.2007,
-      0.2476,
-      0.1988
-     ],
-     "offset": [
-      0.0001,
-      10.8818,
-      0.0007
-     ],
-     "color": [
-      236,
-      226,
-      200
-     ],
-     "material": "SmoothPlastic",
-     "rough": 0.2
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      5.5,
-      0.0
-     ],
-     "size": [
-      0.6,
-      11.0,
-      0.6
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "lights": [
-    {
-     "at": [
-      0.0001,
-      10.8818,
-      0.0007
-     ],
-     "kind": "Point",
-     "color": [
-      255,
-      206,
-      146
-     ],
-     "range": 26,
-     "when": "night"
-    }
-   ],
-   "tags": [
-    "breakable"
-   ],
-   "kind": "metal",
-   "note": "old iron lamp of the square. Glass 0.6 clear, Bulb becomes Neon at night"
-  },
-  {
-   "name": "Sq_LampWall",
-   "file": "Sq_LampWall.fbx",
-   "family": "sq_street",
-   "group": "street",
-   "size": [
-    1.0017,
-    4.3511,
-    2.0961
-   ],
-   "foot": -1.0228,
-   "triangles": 2299,
-   "pivot": "wall, foot of the arm",
-   "meshes": {
-    "Lamp": {
-     "triangles": 2219,
-     "size": [
-      1.0017,
-      4.3511,
-      2.0961
-     ],
-     "offset": [
-      0.0,
-      1.1527,
-      1.048
-     ],
-     "set": "SQ_Street"
-    },
-    "Glass": {
-     "triangles": 24,
-     "size": [
-      0.9023,
-      0.9669,
-      0.8988
-     ],
-     "offset": [
-      0.0011,
-      1.9062,
-      1.5952
-     ],
-     "color": [
-      206,
-      212,
-      204
-     ],
-     "material": "Glass",
-     "transparency": 0.6,
-     "rough": 0.1
-    },
-    "Bulb": {
-     "triangles": 56,
-     "size": [
-      0.1588,
-      0.1934,
-      0.1567
-     ],
-     "offset": [
-      0.0011,
-      1.752,
-      1.5954
-     ],
-     "color": [
-      236,
-      226,
-      200
-     ],
-     "material": "SmoothPlastic",
-     "rough": 0.2
-    }
-   },
-   "lights": [
-    {
-     "at": [
-      0.0011,
-      1.752,
-      1.5954
-     ],
-     "kind": "Point",
-     "color": [
-      255,
-      206,
-      146
-     ],
-     "range": 26,
-     "when": "night"
-    }
-   ],
-   "tags": [
-    "breakable"
-   ],
-   "kind": "metal",
-   "note": "the same lamp on an arm for a house wall"
-  },
-  {
-   "name": "Sq_Scooter",
-   "file": "Sq_Scooter.fbx",
-   "family": "sq_street",
-   "group": "street",
-   "size": [
-    2.203,
-    4.1227,
-    6.0451
-   ],
-   "foot": 0.0,
-   "triangles": 3400,
-   "pivot": "foot, middle",
-   "meshes": {
-    "Body": {
-     "triangles": 1400,
-     "size": [
-      1.4943,
-      3.0034,
-      4.559
-     ],
-     "offset": [
-      -0.0036,
-      1.5283,
-      0.7905
-     ],
-     "set": "SQ_Street"
-    },
-    "Steer": {
-     "triangles": 800,
-     "size": [
-      2.203,
-      3.7652,
-      1.9996
-     ],
-     "offset": [
-      0.0,
-      2.2401,
-      -1.9753
-     ],
-     "set": "SQ_Street"
-    },
-    "WheelF": {
-     "triangles": 600,
-     "size": [
-      0.37,
-      1.57,
-      1.57
-     ],
-     "offset": [
-      0.0,
-      0.785,
-      -2.08
-     ],
-     "set": "SQ_Street"
-    },
-    "WheelR": {
-     "triangles": 600,
-     "size": [
-      0.37,
-      1.57,
-      1.57
-     ],
-     "offset": [
-      0.0,
-      0.785,
-      1.98
-     ],
-     "set": "SQ_Street"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      1.4,
-      0.4
-     ],
-     "size": [
-      1.3,
-      2.6,
-      4.6
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "hinges": {
-    "Steer": {
-     "at": [
-      0.0,
-      2.1,
-      -1.52
-     ],
-     "axis": "y",
-     "min": -32,
-     "max": 32
-    },
-    "WheelF": {
-     "at": [
-      0,
-      0.785,
-      -2.08
-     ],
-     "axis": "x",
-     "free": true,
-     "with": "Steer"
-    },
-    "WheelR": {
-     "at": [
-      0,
-      0.785,
-      1.98
-     ],
-     "axis": "x",
-     "free": true
-    }
-   },
-   "tags": [
-    "Prop"
-   ],
-   "kind": "metal",
-   "note": "parked scooter, cream"
-  },
-  {
-   "name": "Sq_ScooterBox",
-   "file": "Sq_ScooterBox.fbx",
-   "family": "sq_street",
-   "group": "street",
-   "size": [
-    2.203,
-    4.1227,
-    6.2601
-   ],
-   "foot": 0.0,
-   "triangles": 3500,
-   "pivot": "foot, middle",
-   "meshes": {
-    "Body": {
-     "triangles": 1400,
-     "size": [
-      1.4943,
-      3.0034,
-      4.559
-     ],
-     "offset": [
-      -0.0036,
-      1.5283,
-      0.7905
-     ],
-     "set": "SQ_Street",
-     "tint": [
-      150,
-      176,
-      196
-     ]
-    },
-    "Steer": {
-     "triangles": 800,
-     "size": [
-      2.203,
-      3.7652,
-      1.9996
-     ],
-     "offset": [
-      0.0,
-      2.2401,
-      -1.9753
-     ],
-     "set": "SQ_Street",
-     "tint": [
-      150,
-      176,
-      196
-     ]
-    },
-    "WheelF": {
-     "triangles": 600,
-     "size": [
-      0.37,
-      1.57,
-      1.57
-     ],
-     "offset": [
-      0.0,
-      0.785,
-      -2.08
-     ],
-     "set": "SQ_Street"
-    },
-    "WheelR": {
-     "triangles": 600,
-     "size": [
-      0.37,
-      1.57,
-      1.57
-     ],
-     "offset": [
-      0.0,
-      0.785,
-      1.98
-     ],
-     "set": "SQ_Street"
-    },
-    "Box": {
-     "triangles": 100,
-     "size": [
-      1.44,
-      1.26,
-      1.375
-     ],
-     "offset": [
-      0.0,
-      3.42,
-      2.5975
-     ],
-     "set": "SQ_Street"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      1.4,
-      0.4
-     ],
-     "size": [
-      1.3,
-      2.6,
-      4.6
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      0.0,
-      3.4,
-      2.6
-     ],
-     "size": [
-      1.4,
-      1.3,
-      1.3
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "hinges": {
-    "Steer": {
-     "at": [
-      0.0,
-      2.1,
-      -1.52
-     ],
-     "axis": "y",
-     "min": -32,
-     "max": 32
-    },
-    "WheelF": {
-     "at": [
-      0,
-      0.785,
-      -2.08
-     ],
-     "axis": "x",
-     "free": true,
-     "with": "Steer"
-    },
-    "WheelR": {
-     "at": [
-      0,
-      0.785,
-      1.98
-     ],
-     "axis": "x",
-     "free": true
-    }
-   },
-   "tags": [
-    "Prop"
-   ],
-   "kind": "metal",
-   "note": "the same scooter tinted blue with a delivery box"
   },
   {
    "name": "Tn_Wall",
@@ -11872,6 +10638,1240 @@
    },
    "kind": "cloth",
    "note": "bed sheets, 14 long: nobody sees through them"
+  },
+  {
+   "name": "Sq_Kiosk",
+   "file": "Sq_Kiosk.fbx",
+   "family": "sq_street",
+   "group": "street",
+   "size": [
+    7.1,
+    8.67,
+    7.1842
+   ],
+   "foot": 0.0,
+   "triangles": 998,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Kiosk": {
+     "triangles": 924,
+     "size": [
+      7.1,
+      8.67,
+      6.3398
+     ],
+     "offset": [
+      0.0,
+      4.335,
+      0.9199
+     ],
+     "set": "SQ_Street"
+    },
+    "Hatch": {
+     "triangles": 74,
+     "size": [
+      6.1,
+      0.841,
+      2.9691
+     ],
+     "offset": [
+      0.0,
+      6.7077,
+      3.4497
+     ],
+     "set": "SQ_Street"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.6,
+      0.0
+     ],
+     "size": [
+      6.4,
+      3.2,
+      4.6
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      5.7,
+      -1.8
+     ],
+     "size": [
+      6.4,
+      5.4,
+      0.3
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      -3.15,
+      5.7,
+      0.0
+     ],
+     "size": [
+      0.3,
+      5.4,
+      3.9
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      3.15,
+      5.7,
+      0.0
+     ],
+     "size": [
+      0.3,
+      5.4,
+      3.9
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      8.4,
+      0.15
+     ],
+     "size": [
+      7.1,
+      0.6,
+      4.8
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "hinges": {
+    "Hatch": {
+     "at": [
+      0,
+      6.36,
+      1.97
+     ],
+     "axis": "x",
+     "open": 0,
+     "closed": 104
+    }
+   },
+   "spots": {
+    "keeper": [
+     0.0,
+     0.2,
+     -0.4
+    ]
+   },
+   "tags": [
+    "cover"
+   ],
+   "kind": "metal",
+   "note": "paper stand, front +z, papers on both sides. The sign on top is half gone"
+  },
+  {
+   "name": "Sq_BusStop",
+   "file": "Sq_BusStop.fbx",
+   "family": "sq_street",
+   "group": "street",
+   "size": [
+    10.77,
+    8.62,
+    4.0325
+   ],
+   "foot": 0.0,
+   "triangles": 498,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Stop": {
+     "triangles": 498,
+     "size": [
+      10.77,
+      8.62,
+      4.0325
+     ],
+     "offset": [
+      -0.635,
+      4.31,
+      0.1176
+     ],
+     "set": "SQ_Street"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.8,
+      -0.6
+     ],
+     "size": [
+      7.8,
+      1.6,
+      0.9
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      4.34,
+      3.7,
+      0.15
+     ],
+     "size": [
+      0.14,
+      5.0,
+      2.3
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      7.9,
+      0.1
+     ],
+     "size": [
+      9.5,
+      0.3,
+      4.0
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      -5.4,
+      4.3,
+      1.75
+     ],
+     "size": [
+      0.2,
+      8.6,
+      0.2
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      -4.25,
+      4.0,
+      -1.4
+     ],
+     "size": [
+      0.26,
+      8.0,
+      0.26
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      4.0,
+      -1.4
+     ],
+     "size": [
+      0.26,
+      8.0,
+      0.26
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      4.25,
+      4.0,
+      -1.4
+     ],
+     "size": [
+      0.26,
+      8.0,
+      0.26
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "spots": {
+    "sit1": [
+     -2.4,
+     1.48,
+     -0.5
+    ],
+    "sit2": [
+     0.0,
+     1.48,
+     -0.5
+    ],
+    "sit3": [
+     2.4,
+     1.48,
+     -0.5
+    ]
+   },
+   "tags": [
+    "cover"
+   ],
+   "kind": "metal",
+   "note": "bus stop, front +z, torn poster on the side wall"
+  },
+  {
+   "name": "Sq_LampPost",
+   "file": "Sq_LampPost.fbx",
+   "family": "sq_street",
+   "group": "street",
+   "size": [
+    2.3461,
+    12.9021,
+    1.2843
+   ],
+   "foot": -0.0,
+   "triangles": 2700,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Lamp": {
+     "triangles": 2643,
+     "size": [
+      2.3461,
+      12.9021,
+      1.2843
+     ],
+     "offset": [
+      0.0012,
+      6.451,
+      0.0
+     ],
+     "set": "SQ_Street"
+    },
+    "Glass": {
+     "triangles": 20,
+     "size": [
+      1.1532,
+      1.2393,
+      1.1551
+     ],
+     "offset": [
+      -0.0004,
+      11.0785,
+      0.0003
+     ],
+     "color": [
+      206,
+      212,
+      204
+     ],
+     "material": "Glass",
+     "transparency": 0.6,
+     "rough": 0.1
+    },
+    "Bulb": {
+     "triangles": 37,
+     "size": [
+      0.2007,
+      0.2476,
+      0.1988
+     ],
+     "offset": [
+      0.0001,
+      10.8818,
+      0.0007
+     ],
+     "color": [
+      236,
+      226,
+      200
+     ],
+     "material": "SmoothPlastic",
+     "rough": 0.2
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      5.5,
+      0.0
+     ],
+     "size": [
+      0.6,
+      11.0,
+      0.6
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.0001,
+      10.8818,
+      0.0007
+     ],
+     "kind": "Point",
+     "color": [
+      255,
+      206,
+      146
+     ],
+     "range": 26,
+     "when": "night"
+    }
+   ],
+   "tags": [
+    "breakable"
+   ],
+   "kind": "metal",
+   "note": "old iron lamp of the square. Glass 0.6 clear, Bulb becomes Neon at night"
+  },
+  {
+   "name": "Sq_LampWall",
+   "file": "Sq_LampWall.fbx",
+   "family": "sq_street",
+   "group": "street",
+   "size": [
+    1.0017,
+    4.3511,
+    2.0961
+   ],
+   "foot": -1.0228,
+   "triangles": 2299,
+   "pivot": "wall, foot of the arm",
+   "meshes": {
+    "Lamp": {
+     "triangles": 2219,
+     "size": [
+      1.0017,
+      4.3511,
+      2.0961
+     ],
+     "offset": [
+      0.0,
+      1.1527,
+      1.048
+     ],
+     "set": "SQ_Street"
+    },
+    "Glass": {
+     "triangles": 24,
+     "size": [
+      0.9023,
+      0.9669,
+      0.8988
+     ],
+     "offset": [
+      0.0011,
+      1.9062,
+      1.5952
+     ],
+     "color": [
+      206,
+      212,
+      204
+     ],
+     "material": "Glass",
+     "transparency": 0.6,
+     "rough": 0.1
+    },
+    "Bulb": {
+     "triangles": 56,
+     "size": [
+      0.1588,
+      0.1934,
+      0.1567
+     ],
+     "offset": [
+      0.0011,
+      1.752,
+      1.5954
+     ],
+     "color": [
+      236,
+      226,
+      200
+     ],
+     "material": "SmoothPlastic",
+     "rough": 0.2
+    }
+   },
+   "lights": [
+    {
+     "at": [
+      0.0011,
+      1.752,
+      1.5954
+     ],
+     "kind": "Point",
+     "color": [
+      255,
+      206,
+      146
+     ],
+     "range": 26,
+     "when": "night"
+    }
+   ],
+   "tags": [
+    "breakable"
+   ],
+   "kind": "metal",
+   "note": "the same lamp on an arm for a house wall"
+  },
+  {
+   "name": "Sq_Scooter",
+   "file": "Sq_Scooter.fbx",
+   "family": "sq_street",
+   "group": "street",
+   "size": [
+    2.203,
+    4.1227,
+    6.0451
+   ],
+   "foot": 0.0,
+   "triangles": 3400,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Body": {
+     "triangles": 1400,
+     "size": [
+      1.4608,
+      3.0134,
+      4.51
+     ],
+     "offset": [
+      -0.0204,
+      1.5333,
+      0.815
+     ],
+     "set": "SQ_Street"
+    },
+    "Steer": {
+     "triangles": 800,
+     "size": [
+      2.203,
+      3.7652,
+      1.9996
+     ],
+     "offset": [
+      0.0,
+      2.2401,
+      -1.9753
+     ],
+     "set": "SQ_Street"
+    },
+    "WheelF": {
+     "triangles": 600,
+     "size": [
+      0.37,
+      1.57,
+      1.57
+     ],
+     "offset": [
+      0.0,
+      0.785,
+      -2.08
+     ],
+     "set": "SQ_Street"
+    },
+    "WheelR": {
+     "triangles": 600,
+     "size": [
+      0.37,
+      1.57,
+      1.57
+     ],
+     "offset": [
+      0.0,
+      0.785,
+      1.98
+     ],
+     "set": "SQ_Street"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.4,
+      0.4
+     ],
+     "size": [
+      1.3,
+      2.6,
+      4.6
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "hinges": {
+    "Steer": {
+     "at": [
+      0.0,
+      2.1,
+      -1.52
+     ],
+     "axis": "y",
+     "min": -32,
+     "max": 32
+    },
+    "WheelF": {
+     "at": [
+      0,
+      0.785,
+      -2.08
+     ],
+     "axis": "x",
+     "free": true,
+     "with": "Steer"
+    },
+    "WheelR": {
+     "at": [
+      0,
+      0.785,
+      1.98
+     ],
+     "axis": "x",
+     "free": true
+    }
+   },
+   "tags": [
+    "Prop"
+   ],
+   "kind": "metal",
+   "note": "parked scooter, cream"
+  },
+  {
+   "name": "Sq_ScooterBox",
+   "file": "Sq_ScooterBox.fbx",
+   "family": "sq_street",
+   "group": "street",
+   "size": [
+    2.203,
+    4.1227,
+    6.2601
+   ],
+   "foot": 0.0,
+   "triangles": 3500,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Body": {
+     "triangles": 1400,
+     "size": [
+      1.4608,
+      3.0134,
+      4.51
+     ],
+     "offset": [
+      -0.0204,
+      1.5333,
+      0.815
+     ],
+     "set": "SQ_Street",
+     "tint": [
+      150,
+      176,
+      196
+     ]
+    },
+    "Steer": {
+     "triangles": 800,
+     "size": [
+      2.203,
+      3.7652,
+      1.9996
+     ],
+     "offset": [
+      0.0,
+      2.2401,
+      -1.9753
+     ],
+     "set": "SQ_Street",
+     "tint": [
+      150,
+      176,
+      196
+     ]
+    },
+    "WheelF": {
+     "triangles": 600,
+     "size": [
+      0.37,
+      1.57,
+      1.57
+     ],
+     "offset": [
+      0.0,
+      0.785,
+      -2.08
+     ],
+     "set": "SQ_Street"
+    },
+    "WheelR": {
+     "triangles": 600,
+     "size": [
+      0.37,
+      1.57,
+      1.57
+     ],
+     "offset": [
+      0.0,
+      0.785,
+      1.98
+     ],
+     "set": "SQ_Street"
+    },
+    "Box": {
+     "triangles": 100,
+     "size": [
+      1.44,
+      1.26,
+      1.375
+     ],
+     "offset": [
+      0.0,
+      3.42,
+      2.5975
+     ],
+     "set": "SQ_Street"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.4,
+      0.4
+     ],
+     "size": [
+      1.3,
+      2.6,
+      4.6
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      3.4,
+      2.6
+     ],
+     "size": [
+      1.4,
+      1.3,
+      1.3
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "hinges": {
+    "Steer": {
+     "at": [
+      0.0,
+      2.1,
+      -1.52
+     ],
+     "axis": "y",
+     "min": -32,
+     "max": 32
+    },
+    "WheelF": {
+     "at": [
+      0,
+      0.785,
+      -2.08
+     ],
+     "axis": "x",
+     "free": true,
+     "with": "Steer"
+    },
+    "WheelR": {
+     "at": [
+      0,
+      0.785,
+      1.98
+     ],
+     "axis": "x",
+     "free": true
+    }
+   },
+   "tags": [
+    "Prop"
+   ],
+   "kind": "metal",
+   "note": "the same scooter tinted blue with a delivery box"
+  },
+  {
+   "name": "Hd_Cot",
+   "file": "Hd_Cot.fbx",
+   "family": "hide_room",
+   "group": "hideout",
+   "size": [
+    3.2424,
+    1.9833,
+    6.4019
+   ],
+   "foot": -0.021,
+   "triangles": 1996,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Frame": {
+     "triangles": 924,
+     "size": [
+      3.03,
+      1.456,
+      6.4019
+     ],
+     "offset": [
+      0.0,
+      0.707,
+      0.0
+     ],
+     "set": "SQ_Room"
+    },
+    "Blanket": {
+     "triangles": 776,
+     "size": [
+      3.2424,
+      0.8173,
+      4.2618
+     ],
+     "offset": [
+      0.0558,
+      1.2371,
+      0.8292
+     ],
+     "set": "SQ_Room"
+    },
+    "Pillow": {
+     "triangles": 296,
+     "size": [
+      2.2982,
+      0.7847,
+      0.9175
+     ],
+     "offset": [
+      0.0006,
+      1.57,
+      -2.6199
+     ],
+     "set": "SQ_Room"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.75,
+      0.0
+     ],
+     "size": [
+      3.0,
+      1.5,
+      6.4
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "spots": {
+    "sit": [
+     1.5,
+     1.45,
+     0.6
+    ],
+    "lie": [
+     0.0,
+     1.55,
+     0.0
+    ],
+    "head": [
+     0.0,
+     1.85,
+     -2.6
+    ]
+   },
+   "tags": [
+    "use"
+   ],
+   "kind": "cloth",
+   "note": "camp bed; blanket = moving blanket of the shop, pillow = his brother's rolled up overall. Head at -z"
+  },
+  {
+   "name": "Hd_Stove",
+   "file": "Hd_Stove.fbx",
+   "family": "hide_room",
+   "group": "hideout",
+   "size": [
+    2.2115,
+    1.3615,
+    1.5324
+   ],
+   "foot": 0.0135,
+   "triangles": 1338,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Stove": {
+     "triangles": 700,
+     "size": [
+      2.187,
+      0.5137,
+      1.4555
+     ],
+     "offset": [
+      0.1635,
+      0.2703,
+      0.2177
+     ],
+     "set": "SQ_Room"
+    },
+    "Lid": {
+     "triangles": 132,
+     "size": [
+      1.86,
+      0.7977,
+      0.2851
+     ],
+     "offset": [
+      0.0,
+      0.7878,
+      -0.4444
+     ],
+     "set": "SQ_Room"
+    },
+    "Pot": {
+     "triangles": 506,
+     "size": [
+      1.0146,
+      0.855,
+      0.6968
+     ],
+     "offset": [
+      -0.4472,
+      0.9475,
+      -0.05
+     ],
+     "set": "SQ_Room"
+    }
+   },
+   "hinges": {
+    "Lid": {
+     "at": [
+      0,
+      0.39,
+      -0.48
+     ],
+     "axis": "x",
+     "open": 0,
+     "closed": 95
+    }
+   },
+   "spots": {
+    "steam": [
+     -0.1,
+     1.25,
+     0.2
+    ]
+   },
+   "tags": [
+    "use"
+   ],
+   "kind": "metal",
+   "note": "two burner camp stove without a flame. Pot can be hidden"
+  },
+  {
+   "name": "Hd_Table",
+   "file": "Hd_Table.fbx",
+   "family": "hide_room",
+   "group": "hideout",
+   "size": [
+    4.9,
+    2.175,
+    3.3
+   ],
+   "foot": 0.0,
+   "triangles": 2454,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Crates": {
+     "triangles": 1856,
+     "size": [
+      4.2493,
+      1.98,
+      1.7556
+     ],
+     "offset": [
+      0.0452,
+      0.99,
+      -0.0353
+     ],
+     "set": "SQ_Room"
+    },
+    "Bonnet": {
+     "triangles": 598,
+     "size": [
+      4.9,
+      0.155,
+      3.3
+     ],
+     "offset": [
+      0.0,
+      2.0975,
+      0.0
+     ],
+     "set": "SQ_Room"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.07,
+      0.0
+     ],
+     "size": [
+      4.7,
+      2.14,
+      3.1
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "spots": {
+    "top": [
+     0.0,
+     2.15,
+     0.0
+    ]
+   },
+   "kind": "metal",
+   "note": "the burnt bonnet of the pickup on two fruit crates. Top at y 2.14, flat in the middle 3.6 x 2.4"
+  },
+  {
+   "name": "Hd_TroubleLight",
+   "file": "Hd_TroubleLight.fbx",
+   "family": "hide_room",
+   "group": "hideout",
+   "size": [
+    1.3591,
+    2.3294,
+    0.4534
+   ],
+   "foot": -2.2541,
+   "triangles": 1322,
+   "pivot": "hang point",
+   "meshes": {
+    "Lamp": {
+     "triangles": 1232,
+     "size": [
+      1.3591,
+      2.3294,
+      0.4534
+     ],
+     "offset": [
+      0.4433,
+      -1.0894,
+      -0.0096
+     ],
+     "set": "SQ_Room"
+    },
+    "Bulb": {
+     "triangles": 90,
+     "size": [
+      0.23,
+      0.44,
+      0.2187
+     ],
+     "offset": [
+      0.0,
+      -0.74,
+      0.0
+     ],
+     "color": [
+      255,
+      214,
+      160
+     ],
+     "material": "Neon",
+     "neon": true
+    }
+   },
+   "hinges": {
+    "Lamp": {
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "axis": "z",
+     "swing": 5
+    },
+    "Bulb": {
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "axis": "z",
+     "swing": 5
+    }
+   },
+   "lights": [
+    {
+     "at": [
+      0,
+      -0.72,
+      0.12
+     ],
+     "kind": "Spot",
+     "dir": [
+      0,
+      -0.35,
+      0.94
+     ],
+     "color": [
+      255,
+      206,
+      146
+     ],
+     "angle": 150,
+     "range": 20
+    }
+   ],
+   "tags": [
+    "breakable"
+   ],
+   "kind": "metal",
+   "note": "the hand lamp of a mechanic, hangs from its hook; the shade is at the back (-z), light falls to +z. Cord ends at x 1.1"
+  },
+  {
+   "name": "Hd_StandLamp",
+   "file": "Hd_StandLamp.fbx",
+   "family": "hide_room",
+   "group": "hideout",
+   "size": [
+    2.026,
+    1.7258,
+    1.283
+   ],
+   "foot": -0.0053,
+   "triangles": 534,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Stand": {
+     "triangles": 420,
+     "size": [
+      2.026,
+      1.3949,
+      1.283
+     ],
+     "offset": [
+      0.35,
+      0.6922,
+      -0.1322
+     ],
+     "set": "SQ_Room"
+    },
+    "Head": {
+     "triangles": 102,
+     "size": [
+      0.8,
+      0.5973,
+      0.3912
+     ],
+     "offset": [
+      0.0,
+      1.4218,
+      -0.066
+     ],
+     "set": "SQ_Room"
+    },
+    "Glass": {
+     "triangles": 12,
+     "size": [
+      0.62,
+      0.4108,
+      0.0873
+     ],
+     "offset": [
+      0.0,
+      1.4104,
+      -0.0111
+     ],
+     "color": [
+      255,
+      236,
+      206
+     ],
+     "material": "Neon",
+     "neon": true
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.7,
+      0.0
+     ],
+     "size": [
+      1.3,
+      1.4,
+      1.0
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "hinges": {
+    "Head": {
+     "at": [
+      0,
+      1.4,
+      -0.06
+     ],
+     "axis": "x",
+     "min": -40,
+     "max": 40
+    },
+    "Glass": {
+     "at": [
+      0,
+      1.4,
+      -0.06
+     ],
+     "axis": "x",
+     "min": -40,
+     "max": 40
+    }
+   },
+   "lights": [
+    {
+     "at": [
+      0,
+      1.42,
+      0.16
+     ],
+     "kind": "Spot",
+     "dir": [
+      0,
+      0.21,
+      0.98
+     ],
+     "color": [
+      255,
+      232,
+      200
+     ],
+     "angle": 110,
+     "range": 40
+    }
+   ],
+   "tags": [
+    "breakable"
+   ],
+   "kind": "metal",
+   "note": "low work lamp, shines to +z, a little up"
   }
  ]
 }

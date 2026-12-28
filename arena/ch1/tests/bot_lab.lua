@@ -1,6 +1,6 @@
--- runs: walk falls pause quit lost again
+-- runs: walk falls pause quit lost again hard
 -- pieces: :back Back:ride End:
--- plays the part LAB (client). workspace attribute Run_ = "walk" (start to the menu after LAB2) | "falls" (a fall at every checkpoint) | "pause" | "quit" (quit and CONTINUE at every checkpoint) | "lost" (the clock runs out: back to an earlier checkpoint) | "again" (AGAIN on the end screen)
+-- plays the part LAB (client). workspace attribute Run_ = "walk" (start to the menu after LAB2) | "falls" (a fall at every checkpoint) | "pause" | "quit" (quit and CONTINUE at every checkpoint) | "lost" (the clock runs out: back to an earlier checkpoint) | "again" (AGAIN on the end screen) | "hard" (at every checkpoint a fall, then quit and CONTINUE, then on; a pause in the fight)
 -- MissionClient does the talking with the director, the bot walks, uses and looks. "WRONG ..." = something is not as it has to be: tests/run.py counts them
 local RS = game:GetService("ReplicatedStorage")
 local player = T.plr()
@@ -38,9 +38,9 @@ function P.yard()
 	RS.Struck:Fire(map().Props.ParkedCar.Body, "bullet", Vector3.new(-26, 2, 43), -Vector3.zAxis) -- its alarm wakes the dog too
 	repeat task.wait() check() moved = math.max(moved, (dog.CFrame.LookVector - shut.LookVector).Magnitude) until os.clock() > e is("the dog shakes its door", moved > 0.003, true)
 	local fan, cam, can = map().Moving.Fan:FindFirstChild("Blade"), map().Props.Camera.Head, map().Props.Can
-	local was, saw = fan.CFrame, cam.CFrame T.look(Vector3.new(-30, 6, 30), 0.2) nap(0.3) local chain, sign = map().Props.Chain, map().Props.LooseSign local c0, tilt, e0 = chain.CFrame, 0, os.clock() + 5.5
+	local was = fan.CFrame T.look(Vector3.new(-30, 6, 30), 0.2) nap(0.3) local chain, sign = map().Props.Chain, map().Props.LooseSign local c0, tilt, e0 = chain.CFrame, 0, os.clock() + 5.5
 	repeat task.wait() check() tilt = math.max(tilt, math.abs(sign.CFrame.RightVector.Y)) until os.clock() > e0 is("the chain swings", (chain.CFrame.UpVector - c0.UpVector).Magnitude > 0.001, true) is("the sign knocks", tilt > 0.01, true)
-	walk({ -8, 34 }) is("the fan turns", (fan.CFrame.UpVector - was.UpVector).Magnitude > 0.01, true) is("the camera looks after him", (cam.CFrame.LookVector - saw.LookVector).Magnitude > 0.05, true)
+	walk({ -8, 34 }) is("the fan turns", (fan.CFrame.UpVector - was.UpVector).Magnitude > 0.01, true) nap(0.6) is("the camera looks at him", (workspace.CurrentCamera.CFrame.Position - cam.CFrame.Position).Unit:Dot(cam.CFrame.LookVector) > 0.985, true)
 	RS.Struck:Fire(can, "bullet", can.Position, -Vector3.xAxis) nap(2.5) is("the can lies on the ground", can.Position.Y < 0.6, true)
 	walk({ 0, 25 }) end
 function P.room()
@@ -72,7 +72,7 @@ function P.one() is("what he decided", flag("paid"), true) is("the pistol came a
 local function again(fn) return function(n) if n == 1 then nap(2.5) hurt() else fn() end end end
 local R = table.clone(P)
 if KIND == "falls" then
-	R.yard, R.back = again(P.yard), again(P.back)
+	R.yard, R.back = again(function() if _G.token and not flag("told") then nap(3) is("the peace is there again after the fall", _G.token("talk"), true) end P.yard() end), again(P.back)
 	R.room = function(n) if n == 1 then nap(3) hurt() elseif n == 2 then walk({ 0, 24 }) use("door1") nap(1) walk({ 0, 14 }, { 6, 12 }) use("key") nap(1) RS.Struck:Fire(map().Lights.Lamp.Glass, "bullet", Vector3.new(-10, 9, 5), Vector3.xAxis) nap(1) hurt()
 		else is("the lamp burns again", flag("broke_lamp1"), nil) is("the key lies there again", map().Props.Key.LocalTransparencyModifier, 0) is("the door is shut again", map().Moving.Door.Leaf.CanCollide, true) is("no knife", player.Backpack:FindFirstChild("Knife"), nil) P.room() end end
 	R.ride = function(n) if n == 1 then nap(1) out("I DIE past Vitals") ask:InvokeServer("kill") nap(1) ask:InvokeServer("hurt") P.ride() else P.ride() end end
@@ -84,6 +84,15 @@ elseif KIND == "pause" then
 end
 local quits = {}
 local function quit(at) quits[at] = true out("QUIT at", at) remote:FireServer("quit") task.wait(1.5) is("menu", workspace:GetAttribute("Phase"), "menu") is("no map", workspace:GetAttribute("MapReady"), nil) out("CONTINUE") remote:FireServer("play", "LAB", true) end
+if KIND == "hard" then
+	local function thrice(name, first) local fn = P[name] return function(n) if n == 1 then nap(2.5) local go = first or hurt go() elseif n == 2 then nap(2.2) plan += 1 task.defer(quit, name) else fn(n) end end end
+	for _, name in { "yard", "room", "back", "church" } do R[name] = thrice(name) end
+	R.ride = thrice("ride", function() out("I DIE past Vitals") ask:InvokeServer("kill") nap(1) hurt() end)
+	P.back = function() nap(1) remote:FireServer("pause", true) nap(5) is("nothing happens in the pause", flag("late"), nil) remote:FireServer("pause", false) nap(3.4) is("after:3", flag("late"), true)
+		fall("GUARD", "shot") wait4(function() return ask:InvokeServer("alive", "wave") == 2 end, 5, "the reinforcement") nap(0.6) fall("W1", "shot") fall("W2", "shot") wait4(function() return flag("wave") end, 4, "dead:wave")
+		walk({ 0, -20 }, { -8, -40 }, { -8, -50 }, { 0, -50 }) use("bag1") use("bag2") use("bag3") nap(3) end
+	R.back = thrice("back")
+end
 
 local function on(what, a, b)
 	if what == "phase" then

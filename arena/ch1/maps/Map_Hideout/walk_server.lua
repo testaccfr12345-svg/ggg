@@ -27,7 +27,7 @@ local function ways(visit, from, more, never)
 		local p = PFS:CreatePath({ AgentRadius = 1, AgentHeight = 5, AgentCanJump = false, AgentCanClimb = false })
 		p:ComputeAsync(feet(map.Marks[from]) + Vector3.new(0, 0.5, 0), feet(m) + Vector3.new(0, 0.5, 0))
 		local w = p:GetWaypoints()
-		local ok = p.Status == Enum.PathStatus.Success and ((w[#w].Position - feet(m)) * Vector3.new(1, 0, 1)).Magnitude < 2.6
+		local ok = p.Status == Enum.PathStatus.Success and ((w[#w].Position - feet(m)) * Vector3.new(1, 0, 1)).Magnitude < 2.6 and math.abs(w[#w].Position.Y - feet(m).Y) < 1.6
 		if ok == (no[m.Name] ~= nil) then table.insert(wrong, (ok and "way to " or "no way to ") .. m.Name) end
 		if ok then good += 1 end
 	end

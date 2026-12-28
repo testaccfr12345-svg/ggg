@@ -18,9 +18,10 @@ local UIS = game:GetService("UserInputService")
 local Control = require(RS:WaitForChild("Control"))
 local Rules = require(RS:WaitForChild("PuzzleRules"))
 local Ui = require(RS:WaitForChild("Ui"))
+local KeyRow = require(RS:WaitForChild("KeyRow"))
 local Late = require(RS:WaitForChild("Late"))
 local Motion = require(RS:WaitForChild("GunMotion"))
-local Mix, HudText, Places, Arms = Late.get("Mix"), Late.get("HudText"), Late.get("Places"), Late.get("Arms")
+local Mix, Places, Arms = Late.get("Mix"), Late.get("Places"), Late.get("Arms")
 local player = Players.LocalPlayer
 local C = Ui.C
 local V2, V3 = Vector2.new, Vector3.new
@@ -31,7 +32,7 @@ local LOOK = {
 	order = 5, base = 414,
 	come = 0.18, go = 0.16, over = 0.9, -- fade in, fade out, how long he looks at what he has done
 	leave = { left = 62, bottom = 62, size = 56, word = "LEAVE" },
-	help = { css = 16, weight = "Medium", color = C.HELP, top = 26, stay = 6 },
+	help = { css = 16, weight = "Medium", color = C.HELP, top = 24, stay = 6 }, -- on the dark glass of all words, above the game: the lower middle stays free for voices
 	hack = { -- his own phone on its side, both hands on it. Studs from the eye (x right, y up, -z ahead), then all of it `near` times as big and as far away: the same picture, but never inside a wall
 		near = 0.7, at = V3(0, 0.07, -0.96), nod = -5, lens = 62,
 		glass = V3(1.39, 0.71, 0.01), front = 0.068, hand = V3(0.80, -0.27, -0.21), arm = V3(0.6, -1, 0.8), roll = 18,
@@ -130,7 +131,7 @@ local GAME = {} -- kind -> { new(r) -> rules, build(r), layout(r, w, h, u), step
 -- Everything stands on the glass of the real thing in his hands, so it moves with it. A finger on the screen is followed through to the glass
 local hack = { real = true } -- real = no picture over the world: he sees what goes on around him
 GAME.hack = hack
-hack.help = { touch = "ONE LINE TO THE OTHER SIDE. NOT OVER THE DARK.", keys = "ONE LINE TO THE OTHER SIDE. NOT OVER THE DARK." }
+hack.help = { touch = "One line to the other side. Not over the dark.", keys = "One line to the other side. Not over the dark." }
 local phone -- { parts = { { part, place } }, glass, gui }: made once
 local function phoneOf()
 	if phone then
@@ -382,7 +383,7 @@ end
 -- ============================================================ PICK
 local pick = {}
 GAME.pick = pick
-pick.help = { touch = "PUSH THE PIN UP. STOP ON THE CLICK.", keys = "HOLD W. LET GO ON THE CLICK." }
+pick.help = { touch = "Push the pin up. Stop on the click.", keys = "Hold W. Let go on the click." }
 function pick.new(r)
 	return Rules.pick(r.level)
 end
@@ -511,7 +512,7 @@ end
 -- ============================================================ DIAL
 local dial = {}
 GAME.dial = dial
-dial.help = { touch = "TURN SLOWLY. STOP WHERE THE NEEDLE TREMBLES.", keys = "A AND D TURN. STOP WHERE THE NEEDLE TREMBLES." }
+dial.help = { touch = "Turn slowly. Stop where the needle trembles.", keys = "A and D turn. Stop where the needle trembles." }
 function dial.new(r)
 	local o = r.o
 	local s = not o.again and saved[r.id] or nil
@@ -745,8 +746,8 @@ local function layout(r)
 	if r.G.layout then
 		r.G.layout(r, w, h, h / LOOK.base)
 	end
-	if r.words1 then
-		r.words1.gui.Position = UDim2.new(0.5, 0, 0, LOOK.help.top)
+	if r.help then
+		r.help.gui.Position = UDim2.new(0.5, 0, 0, round(LOOK.help.top * h / LOOK.base))
 	end
 end
 local function finish(r) -- everything of it goes, whatever happened
@@ -761,9 +762,6 @@ local function finish(r) -- everything of it goes, whatever happened
 	end
 	if r.button then
 		r.button:release()
-	end
-	if r.keys then
-		HudText.keys(false)
 	end
 	r.token:free({ look = r.look, blend = 0.12 })
 	Mix.state("play")
@@ -846,13 +844,15 @@ local function play(kind, id, level, o)
 			leave("left")
 		end)
 	else
-		r.keys = true
-		HudText.keys({ { Ui.device() == "pad" and "B" or "E", "LEAVE" } })
+		KeyRow.new(r.shade, { { "E", LOOK.leave.word, pad = "ButtonB" } }).ZIndex = 9
 	end
 	if not knows[kind] then
-		r.help = Ui.text(r.shade, { text = r.G.help[Ui.touch() and "touch" or "keys"], css = LOOK.help.css, weight = LOOK.help.weight, color = LOOK.help.color, align = "center", space = 1, shadow = true })
-		r.help.gui.AnchorPoint, r.help.gui.ZIndex = V2(0.5, 0), 9
-		r.words1 = r.help
+		local strip = Ui.strip(r.shade, "say")
+		strip.gui.AnchorPoint, strip.gui.ZIndex = V2(0.5, 0), 9
+		Ui.text(strip.gui, { text = r.G.help[Ui.touch() and "touch" or "keys"], css = LOOK.help.css, weight = LOOK.help.weight, color = LOOK.help.color, sized = function(self)
+			strip:fit(self.width, self.height)
+		end })
+		r.help = strip
 	end
 	layout(r)
 	r.G.step(r, 0)

@@ -29,7 +29,7 @@ local held, stop = {}, Y.now() + (W.secs or 300)
 local walks = false
 task.spawn(function()
 	while not Y.dead do
-		if R() < 0.3 then task.wait(R() * 3) else Y.crouch(R() < 0.5) Y.walk({ { R(-30, 30), R(-30, 40) } }, ({ 6, 12, 20 })[R(3)], function() return R() < 0.004 end) end
+		if R() < 0.3 then task.wait(R() * 3) else Y.crouch(R() < 0.5) Y.walk({ { R(-30, 30), R(-30, 40) } }, ({ 6, 12, 20 })[R(3)], function() return Y.dead or R() < 0.004 end) end
 		task.wait()
 	end
 end)
