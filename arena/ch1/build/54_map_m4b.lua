@@ -15,6 +15,7 @@ local LOOK = { -- material, picture, colour
 	BrickSoot = { "Brick", "M1_BrickSoot" }, BrickGrey = { "Brick", "M1_BrickGrey" }, Plaster = { "Concrete", "M1_Plaster" }, Concrete = { "Concrete", "M1_ConcreteWet" }, Dirt = { "Concrete", "M1_ConcreteWet", { 116, 112, 106 } },
 	Tin = { "CorrodedMetal", "HitRust", { 128, 136, 142 } }, Rust = { "CorrodedMetal", "HitRust", { 142, 104, 88 } }, Steel = { "Metal", "HitMetal", { 74, 88, 92 } }, Dark = { "Metal", "HitMetal", { 34, 37, 40 } }, Wire = { "SmoothPlastic", "", { 22, 24, 27 } },
 	TarpA = { "Fabric", "HitFabric", { 74, 98, 112 } }, TarpB = { "Fabric", "HitFabric", { 128, 74, 62 } }, Mesh = { "Metal", "HitMetal", { 108, 116, 120 }, 0.62 },
+	Yellow = { "Fabric", "HitFabric", { 206, 164, 62 } }, Asphalt = { "Asphalt", "M1_AsphaltWet" },
 	WarmWindow = { "Neon", "", { 214, 164, 104 } }, ColdWindow = { "Neon", "", { 126, 154, 168 } }, Bulb = { "Neon", "", { 255, 214, 150 } }, TubeLight = { "Neon", "", { 204, 255, 226 } }, ColdLamp = { "Neon", "", { 214, 228, 255 } }, RedNeon = { "Neon", "", { 232, 66, 52 } },
 }
 local SKIN = { Road = "M1_AsphaltWet", Deck = "M1_AsphaltWet", Walk = "M1_SlabWet", Land = { "Concrete", { 74, 76, 78 } }, Paint = { "SmoothPlastic", { 150, 150, 142 } }, Steel = { "Metal", { 70, 88, 90 } }, Rail = { "Metal", { 96, 110, 112 } }, HeapA = { "Salt", { 196, 200, 204 } }, HeapB = { "Salt", { 186, 191, 196 } } }
@@ -42,7 +43,7 @@ end
 -- ===== the street: every piece is a Model, its pivot is where it begins, it runs along -z =====
 local function piece(name, d)
 	local m = K.new("Model", M.F.Loop, { Name = name })
-	for k, v in { Length = d.length, Turn = d.turn, Kind = d.kind } do
+	for k, v in { Length = d.length, Turn = d.turn, Kind = d.kind, SideU = d.side and d.side[1], SideX = d.side and d.side[2] } do
 		m:SetAttribute(k, v)
 	end
 	m.WorldPivot = CF()
@@ -145,9 +146,19 @@ for name, at in { SeatD = info.attributes.Seats.Driver, SeatP = info.attributes.
 	M:part(V(1.6, 0.2, 1.6), CF(at[1], at[2] - 0.1, at[3]), { 40, 42, 46 }, "Fabric", vanModel, { Name = name, Transparency = 1, CanCollide = false, CanQuery = false })
 end
 local strap = K.new("Model", M.F.Moving, { Name = "Strap" }) -- the loop you hang on when he rams
-M:part(V(0.26, 1.3, 0.07), V(1.7, 7.55, 5.8), { 96, 84, 58 }, "Fabric", strap, { Name = "Band", CanCollide = false, CanQuery = false })
-M:bar(V(1.4, 6.9, 5.8), V(2.0, 6.9, 5.8), 0.16, { 40, 42, 44 }, "Metal", strap)
-M:bar(V(-2.6, 8.05, 5.8), V(2.6, 8.05, 5.8), 0.12, { 92, 98, 100 }, "Metal", strap)
+M:part(V(0.08, 1.5, 0.3), V(2.62, 7.25, 5.8), { 96, 84, 58 }, "Fabric", strap, { Name = "Band", CanCollide = false, CanQuery = false })
+M:bar(V(2.5, 6.5, 5.5), V(2.5, 6.5, 6.1), 0.17, { 40, 42, 44 }, "Metal", strap)
+local cap = K.new("Model", M.F.Moving, { Name = "CapFloor" }) -- Marco's cap in the salt: there once the flag capfloor is set, until he picks it up
+cap:SetAttribute("Kind", "show")
+cap:SetAttribute("Flag", "capfloor")
+M:part(V(0.95, 0.5, 0.95), V(1.3, 2.62, 2.0), { 142, 38, 34 }, "Fabric", cap, { Name = "Crown", CanCollide = false, CanQuery = false })
+M:part(V(0.8, 0.08, 0.6), V(1.3, 2.42, 1.35), { 118, 32, 30 }, "Fabric", cap, { Name = "Peak", CanCollide = false, CanQuery = false })
+local tower = K.new("Model", M.F.Moving, { Name = "ChurchTower" }) -- arrival: through the wet windshield stands the tower with the bell. Set `tower` when the van is slow
+tower:SetAttribute("Kind", "show")
+tower:SetAttribute("Flag", "tower")
+M:part(V(13, 44, 13), V(9, 22, -128), { 104, 104, 100 }, "Concrete", tower, { Name = "Shaft", CanCollide = false, CanQuery = false })
+M:part(V(5, 8, 13.4), V(9, 34, -128), { 214, 164, 104 }, "Neon", tower, { Name = "BellWindow", CanCollide = false, CanQuery = false })
+M:part(V(34, 20, 30), V(-14, 10, -140), { 96, 96, 94 }, "Concrete", tower, { Name = "Nave", CanCollide = false, CanQuery = false })
 pin(vanModel, CF())
 M:lamp("V1", V(0, 7.9, 1.75), { 255, 218, 164 }, 0.9, 15, 0, nil, "VAN", "no", 0)
 for _, w in { { -3, 3, 2, 8.4, 8.7, 9 } } do -- nobody falls out of the back
@@ -175,7 +186,10 @@ for name, c in D.cars do
 	local n = c.nose
 	hit(V(6.2, 1.9, 2 * n - 1.4), V(0, 1.75, 0.2), "Metal", m, "Shell") -- sparks, no harm
 	hit(V(5, 1.5, 7), V(0, 3.45, 1.2), "Glass", m, "Cabin") -- before the men: nobody in there is ever hit
-	hit(V(5.4, 2.1, 2.6), V(0, 1.95, -n + 1.0), "Metal", m, "Radiator")
+	hit(V(3.9, 2.1, 2.6), V(0, 1.95, -n + 1.0), "Metal", m, "Radiator")
+	hit(V(1.4, 1.9, 1.6), V(-2.75, 0.98, -n + 0.6), "Plastic", m, "TireL") -- as he sits in it. From the front one sees little of them, so the box stands before the wheel
+	hit(V(1.4, 1.9, 1.6), V(2.75, 0.98, -n + 0.6), "Plastic", m, "TireR")
+	M:part(V(1, 0.2, 1), V(-5.4, 1.4, -1.2), { 0, 0, 0 }, "SmoothPlastic", m, { Name = "Stand", Transparency = 1, CanCollide = false, CanQuery = false }) -- he got out and stands beside his door
 	for _, x in { -1.7, 1.7 } do
 		M:part(V(1.1, 0.34, 0.12), V(x, 1.9, -n - 0.02), { 236, 222, 190 }, "Neon", m, { Name = "Eye", CanCollide = false, CanQuery = false })
 	end
@@ -183,7 +197,7 @@ for name, c in D.cars do
 		M:part(V(1.4, 0.2, 1.4), V(x, 1.5, 0), { 30, 30, 32 }, "Fabric", m, { Name = seat, Transparency = 1, CanCollide = false, CanQuery = false })
 	end
 	pin(m, CF())
-	for k, v in { Chase = true, Nose = n, Lane = c.lane, Near = c.near, Far = c.far } do
+	for k, v in { Chase = true, Nose = n, Lane = c.lane, Near = c.near, Far = c.far, Dark = c.dark == true } do
 		m:SetAttribute(k, v)
 	end
 	m.Parent = M.F.Moving

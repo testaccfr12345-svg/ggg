@@ -1,10 +1,11 @@
 # The three parked cars of the garage. No make. Front = -z, middle on the ground = 0. Built as the right half (x > 0), mirrored at the end.
 # HerCar: small two-door hatchback, doors open, seats and wheel to be seen. StationWagon: long, for the row. DeliveryCar: the ice man's box car.
 # python car.py HerCar|StationWagon|DeliveryCar  uv | C | N | R | write
+import shutil
 from mk import *
-surf('butter', col=(196, 170, 104), rough=.30, bleach=((214, 200, 158), .75), dust=.10, dustcol=(150, 142, 124), grime=.75, drip=.22, foot=1.5, footcol=(92, 82, 66), wear=.34, wearcol=(112, 98, 84), rust=.10, ao=.5, big=.05, speck=.015, scr=.10, scrcol=(176, 160, 124), fine=.0003, round=.03, tone=0)
-surf('maroon', col=(96, 40, 44), rough=.28, bleach=((142, 98, 92), .80), dust=.34, dustcol=(150, 140, 122), grime=.7, drip=.25, foot=1.5, footcol=(88, 78, 66), wear=.34, wearcol=(130, 112, 100), rust=.08, ao=.5, big=.06, speck=.015, scr=.16, scrcol=(150, 112, 106), fine=.0003, round=.03, tone=0)
-surf('icewhite', col=(174, 190, 188), rough=.36, bleach=((196, 200, 190), .5), dust=.22, dustcol=(142, 134, 116), grime=.8, drip=.42, foot=1.7, footcol=(88, 80, 68), wear=.45, wearcol=(110, 92, 78), rust=.26, ao=.5, big=.06, speck=.02, scr=.22, scrcol=(116, 112, 104), fine=.0004, round=.03, tone=0)
+surf('butter', col=(196, 170, 104), rough=.30, bleach=((214, 200, 158), .75), dust=.10, dustcol=(150, 142, 124), grime=.6, drip=.20, foot=1.4, footcol=(92, 82, 66), wear=.20, wearcol=(128, 112, 88), rust=.06, ao=.5, big=.05, speck=.015, scr=.10, scrcol=(176, 160, 124), fine=.0003, round=.03, tone=0)
+surf('maroon', col=(96, 40, 44), rough=.28, bleach=((142, 98, 92), .80), dust=.34, dustcol=(150, 140, 122), grime=.7, drip=.25, foot=1.5, footcol=(88, 78, 66), wear=.24, wearcol=(130, 112, 100), rust=.08, ao=.5, big=.06, speck=.015, scr=.16, scrcol=(150, 112, 106), fine=.0003, round=.03, tone=0)
+surf('icewhite', col=(174, 190, 188), rough=.36, bleach=((196, 200, 190), .5), dust=.22, dustcol=(142, 134, 116), grime=.8, drip=.42, foot=1.7, footcol=(88, 80, 68), wear=.34, wearcol=(122, 106, 90), rust=.20, ao=.5, big=.06, speck=.02, scr=.22, scrcol=(116, 112, 104), fine=.0004, round=.03, tone=0)
 surf('plast', col=(34, 35, 37), rough=.58, grime=.4, drip=.12, foot=1.2, footcol=(84, 76, 64), dust=.4, scr=.3, scrcol=(78, 76, 72), wear=.3, wearcol=(74, 72, 68), ao=.5, round=.02)
 surf('rubb', col=(17, 17, 18), rough=.62, grime=.3, drip=0, dust=.2, ao=.4, round=.015)
 surf('well', col=(13, 13, 14), rough=.85, grime=.5, drip=0, foot=1.0, footcol=(52, 46, 38), round=0)
@@ -77,7 +78,7 @@ def tree(o): return BVHTree.FromPolygons([v.co[:] for v in o.data.vertices], [p.
 
 def make(name):
     """gives {part: object}, right half"""
-    C = CARS[name]; LIB[C['paint']]['spray'] = [C['ax'][0] + 1.5, C['ax'][1] + 1.5]; W = C['W']; g = C['g']; ST = cat(C['st'], 22); pm = C['paint']; L2 = C['L'] / 2; belt, ry = C['belt'], C['roofy']; ax = C['ax']; d0, d1, d2 = C['doorz']; box = C.get('box'); her = name == 'HerCar'; wag = name == 'StationWagon'; four = d2 is not None
+    C = CARS[name]; LIB[C['paint']]['spray'] = [C['ax'][0] + 1.5, C['ax'][1] + 1.5]; W = C['W']; g = C['g']; ST = cat(C['st'], 14); pm = C['paint']; L2 = C['L'] / 2; belt, ry = C['belt'], C['roofy']; ax = C['ax']; d0, d1, d2 = C['doorz']; box = C.get('box'); her = name == 'HerCar'; wag = name == 'StationWagon'; four = d2 is not None
     low = mat(solid([[(x, y, s[0]) for x, y in section(W, s)] for s in ST], 'low'), pm)
     Y = lambda z, i: float(np.interp(z, ST[:, 0], ST[:, i]))        # 3 = shoulder, 4 = middle of the top
 
@@ -124,7 +125,7 @@ def make(name):
         boo(body, cutter(poly, 1.5, 3.6)); boo(cab, cutter(poly, 1.0, 3.6))
     # bonnet: a shell of its own over a dark engine room
     bw = lambda z: W / 2 * Y(z, 1) * .845; bz = [-L2 + .34, -L2 + .8, ax[0], zf0 - .30]; bp = [(-.2, bz[0])] + [(bw(z), z) for z in (bz[0] + .03, bz[1], bz[2], bz[3])] + [(bw(bz[3]) * .5, zf0 - .47), (-.2, zf0 - .50)]
-    bon = dup(hol, 'Bonnet'); boo(bon, cutter(grow(bp, -.022), 1.85, 4, plane='xz'), 'INTERSECT'); lower = dup(hol, 'lw'); lower.location.z -= .10; activate(lower); bpy.ops.object.transform_apply(location=True); boo(bon, mat(lower, 'well')); boo(body, cutter(bp, 1.55, 4, 'well', 'xz'))
+    bon = dup(hol, 'Bonnet'); boo(bon, cutter(grow(bp, -.022), 1.85, 4, plane='xz'), 'INTERSECT'); lower = dup(hol, 'lw'); lower.location.z -= .10; activate(lower); bpy.ops.object.transform_apply(location=True); boo(bon, mat(lower, 'well')); boo(body, cutter(bp, 2.12 if not box else 2.2, 4, 'well', 'xz'))
     for o in (hol, full_cab): bpy.data.objects.remove(o)
     # soft light of the paint comes from the uncut shapes
     refs = []
@@ -134,7 +135,7 @@ def make(name):
         vn = [(Vector((0, v.normal.y, v.normal.z)).normalized() if abs(v.co.x) < .004 else v.normal.copy()) for v in r.data.vertices]; refs.append((tree(r), vn, [p.vertices[:] for p in r.data.polygons], [v.co.copy() for v in r.data.vertices]))
 
     def clean_soft(o):
-        bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(abs(v.co.x) < .004 for v in f.verts)], context='FACES'); bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=.002); bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4]); bm.to_mesh(o.data); bm.free()
+        bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(abs(v.co.x) < .004 for v in f.verts)], context='FACES'); bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=.002); bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(2.2), verts=bm.verts, edges=bm.edges, delimit={'MATERIAL'}); bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4]); bm.to_mesh(o.data); bm.free()
         me = o.data; pid = {i for i, m in enumerate(me.materials) if m and m.name.startswith(pm)}; out = [None] * len(me.loops)
         for p in me.polygons:
             for li in p.loop_indices:
@@ -170,7 +171,7 @@ def make(name):
         pts = [(W / 2 * Y(z + (Rw + .03) * math.cos(a), 1) * .99 - .02, C['wr'] + (Rw + .03) * math.sin(a), z + (Rw + .03) * math.cos(a)) for a in np.linspace(math.radians(-12), math.radians(192), 13)]; pts = [(side(p[2], max(p[1], .8)) + .005, p[1], p[2]) for p in pts]; B.tube(pts, .040, 'plast' if box else pm, 4, caps=False)
     # mirror, gutter, sill
     zm = d0 + .62; DF.box((side(zm, belt - .1) + .10, belt + .10, zm), (.34, .09, .13), 'plast', .02); DF.box((side(zm, belt - .1) + .40, belt + .22, zm), (.52, .34, .20), 'plast', .06); DF.box((side(zm, belt - .1) + .40, belt + .22, zm + .105), (.44, .26, .02), 'lens', skip='z')
-    rq = ry - .175; gz0 = zf1 + .32; gz1 = (zr1 - .30) if not box else .60; B.tube([(wv(rq, 1) + .02, rq - .30, gz0 - .42), (wv(rq, 1) + .02, rq, gz0), (wv(rq, 1) + .035, rq + .01, (gz0 + gz1) / 2), (wv(rq, 1) + .02, rq, gz1)], .030, 'rubb' if not C['chrome'] else 'chrom', 4)
+    rq = ry - .175; gz0 = zf1 + .32; gz1 = (zr1 - .30) if not box else .60; B.tube([(wv(rq, 1) + .02, rq, gz0), (wv(rq, 1) + .035, rq + .01, (gz0 + gz1) / 2), (wv(rq, 1) + .02, rq, gz1)], .030, 'rubb' if not C['chrome'] else 'chrom', 4)
     # doors from the inside
     st = C['seat']; ix = (W - 2.52) / 2 + 1.0
     for S, a, b in ((DF, d0 + .25, d1 - .2), *([(DR, d1 + .2, d2 - .45)] if four else [])):
@@ -208,12 +209,11 @@ def make(name):
     ln = lambda pts, S=B: S.tube(pts, .017, 'well', 3, caps=False)
     if not box:     # line of the tailgate, its handle, wiper
         zz = [(1.0, yb - .10), (2.25 if wag else 2.24, belt - .06)]; ye = C['st'][-1][3]; zt = lambda y: float(np.interp(y, (ye, belt), (zb, zr0 + .02))); xw = W / 2 * .80 if wag else 2.30
-        ln([(0, 1.62, zb + .012), (1.40, 1.62, zb + .008), (1.42, 2.40, zb + .006), (1.46, ye - .02, zb + .004)]) if her else ln([(0, 1.50, zb + .012), (1.94, 1.50, zb - .0), (1.95, ye, zb - .01)])
-        B.box((0, 2.28 if her else 2.30, zb + .05), (.44, .12, .08), ch, .02); a = Vector((.1, yb + .16, zra(yb) + .13)); b = Vector((1.05, yt - .55, zra(yt - .55) + .17)); B.tube([a, b], .022, 'rubb', 3); B.cyl(a, .07, .10, 'rubb', 'z', 7)
+        ln([(0, 1.62, zb + .012), (1.40, 1.62, zb + .008), (1.42, 2.34, zb + .008)]) if her else ln([(0, 1.50, zb + .012), (1.94, 1.50, zb - .0), (1.95, ye - .42, zb - .0)])
+        B.box((0, 2.28 if her else 2.30, zb + .05), (.44, .12, .08), ch, .02); pass
         if wag:     # roof rack with an old rope somebody left on it
             for z in (-.2, 2.0, 4.2, 6.0): B.box((0, ry + .20, z), (3.6, .06, .13), 'steelg', .015); B.box((1.72, ry + .05, z), (.10, .30, .16), 'steelg', .02)
-            B.tube([(1.80, ry + .24, -.9), (1.80, ry + .24, 6.4)], .045, 'steelg', 5); r_ = random.Random(3)
-            for k in range(3): B.tube([(.95 + (.46 + .05 * k) * math.cos(t), ry + .26 + .05 * k, 2.6 + (.62 + .04 * k) * math.sin(t) + .1 * r_.random()) for t in np.linspace(.3 * k, .3 * k + 5.6, 11)], .036, 'ropeold', 4, closed=True)
+            B.tube([(1.80, ry + .24, -.9), (1.80, ry + .24, 6.4)], .045, 'steelg', 5)
     else:       # box: rear doors with bars, small dark window, roof lamp, sliding side rail, drip hose, cold unit over the cab
         for y in (2.98, 5.85): B.box((1.22, y, 6.655), (2.36, .06, .05), pm, .012, skip='z')
         ln([(.0, 5.72, 6.665), (2.42, 5.72, 6.66), (2.42, 1.50, 6.715), (0, 1.50, 6.72)]); ln([(0.012, 5.72, 6.67), (.012, 1.50, 6.72)]); B.box((1.22, 4.75, 6.655), (1.30, .80, .05), 'rubb', .03, skip='z'); B.box((1.22, 4.75, 6.68), (1.14, .64, .03), 'glassdk', .02, skip='z')
@@ -224,7 +224,7 @@ def make(name):
         B.tube([(1.35, 1.1, 6.2), (1.35, .8, 6.55), (1.35, .55, 6.62)], .05, 'rubb', 5); B.box((0, .98, 6.75), (3.4, .10, .55), 'steelg', .02); [B.box((x, 1.00, 6.80), (.04, .06, .5), 'steelg') for x in (.5, 1.1)]
         for z in (2.2, 5.6): B.tube([(2.40, 6.10, z), (2.40, 6.30, z), (1.2, 6.36, z), (0, 6.36, z)], .045, 'steelg', 5, caps=False)
     # below, exhaust, wipers, aerial
-    B.tube([(.95, .60, L2 - 1.6), (.95, .58, L2 + .04)], .09, 'steelg', 7); B.box((0, .66, 0), (W * .74, .26, C['L'] * .86), 'well', .05, skip='Y')
+    B.box((0, .66, 0), (W * .74, .26, C['L'] * .86), 'well', skip='yY')
     for x0_, x1_ in ((.30, 1.75),): a, b = Vector((x0_, belt + .02, zf0 - .30)), Vector((x1_, belt + .22, zf0 + .02)); B.tube([a, b], .022, 'rubb', 3); B.cyl(a, .06, .10, 'rubb', 'y', 7)
     # seats, dashboard, floor
     ds = zf0 + .70; sc = d1 - 1.05 if not four else d1 - .75
@@ -232,20 +232,32 @@ def make(name):
     I.box((0, 1.34, (ds + sc) / 2 + .35), (.52, .36, 2.1), 'dash', .05); I.tube([(0, 1.5, ds + 1.0), (0, 1.98, ds + 1.06)], .03, 'rubb', 5); I.lathe((0, 1.95, ds + 1.06), [(0, 0), (.07, .02), (.09, .09), (.06, .16), (0, .18)], 'rubb', 8); I.tube([(.0, 1.55, sc + .35), (0, 1.72, sc - .28)], .045, 'rubb', 5)
     sx = 1.14 if W > 5.5 else 1.08; sw = 1.62 if W > 5.5 else 1.50
     I.box((sx, 1.62, sc), (sw, .34, 1.66), st, .12); I.box((sx, 1.42, sc), (sw * .8, .3, 1.4), 'dash', skip='Y'); [I.box((sx + e * (sw / 2 - .13), 1.74, sc + .05), (.26, .30, 1.5), st, .10) for e in (-1, 1)]; back = lambda y, z, zz: I.box((sx, y, z), zz, st, .12, RX(-15)); I.box((sx, 2.55, sc + .98), (sw, 1.72, .36), st, .13, RX(-13)); [I.box((sx + e * (sw / 2 - .14), 2.50, sc + .90), (.24, 1.4, .34), st, .10, RX(-13)) for e in (-1, 1)]; I.box((sx, 3.66, sc + 1.26), (.78, .42, .24), st, .09, RX(-13)); [I.cyl((sx + e * .2, 3.42, sc + 1.20), .025, .3, 'chrom', 'y', 5, caps='none', rot=RX(-13)) for e in (-1, 1)]
-    if not box: I.box((ix / 2, 1.56, bk - (1.9 if her else 3.4)), (ix, .5, 1.5), st, .12, skip='x'); I.box((ix / 2, 2.36, bk - (1.0 if her else 2.5)), (ix, 1.5, .34), st, .12, RX(-14), skip='x'); I.box((ix / 2, 2.62 if her else 1.55, bk - (.35 if her else 1.1)), (ix, .06, 1.1 if her else 2.2), 'mat', skip='xX')
+    if not box: ib = ix - .16; I.box((ib / 2, 1.56, bk - (1.9 if her else 3.4)), (ib, .5, 1.5), st, .12, skip='x'); I.box((ib / 2, 2.36, bk - (1.0 if her else 2.5)), (ib, 1.5, .34), st, .12, RX(-14), skip='x'); I.box((ix / 2, 2.62 if her else 1.55, bk - (.35 if her else 1.1)), (ix, .06, 1.1 if her else 2.2), 'mat', skip='xX')
     I.box((.0, belt + 1.06, zfa(yt) + .52), (.62, .20, .06), 'rubb', .03, RX(12)); I.box((sx, ry - .36, zfa(yt) + .78), (1.05, .05, .44), 'dash', .02, RX(10))      # inside mirror, sun visor
-    wh = Shape(); R = C['wr']; wh.lathe((0, 0, 0), [(R * .60, -.34), (R * .90, -.34), (R * .985, -.25), (R, -.14), (R, .14), (R * .985, .25), (R * .90, .34), (R * .66, .34), (R * .62, .28)], 'tyr', 22, axis='x')
-    if her: wh.lathe((0, 0, 0), [(R * .66, .30), (R * .62, .345), (R * .58, .25), (R * .50, .20), (R * .30, .24), (R * .24, .30), (R * .20, .345), (0, .36)], 'hub', 22, axis='x'); [wh.box(RX(k * 36) @ Vector((.235, R * .44, 0)), (.03, .10, .13), 'well', 0, RX(k * 36), skip='x') for k in range(10)]; [wh.cyl(RX(k * 90 + 20) @ Vector((.29, R * .27, 0)), .035, .05, 'steelg', 'x', 6, caps='top') for k in range(4)]
-    elif wag: wh.lathe((0, 0, 0), [(R * .66, .30), (R * .62, .35), (R * .57, .29), (R * .50, .27), (R * .26, .37), (R * .22, .41), (0, .42)], 'hub', 22, axis='x'); [wh.box(RX(k * 30) @ Vector((.325, R * .38, 0)), (.05, R * .20, .05), 'hub', .015, RX(k * 30) @ RZ(18), skip='x') for k in range(12)]
-    else: wh.lathe((0, 0, 0), [(R * .66, .30), (R * .62, .345), (R * .56, .16), (R * .42, .10), (R * .30, .14), (R * .24, .24), (0, .25)], pm, 20, axis='x'); [wh.cyl(RX(k * 72) @ Vector((.15, R * .36, 0)), .045, .08, 'steelg', 'x', 6, caps='top') for k in range(5)]
-    out = {'Body': [body, cab, fixn(B.obj('bx', 40, cull=False))], 'Bonnet': [bon], 'DoorF': [*doors['DoorF'], fixn(DF.obj('dfx', cull=False))], 'Grille': [fixn(GR.obj('gx', cull=False))], 'Inside': [fixn(I.obj('ix', cull=False))], 'Head': [fixn(HL.obj('hx', cull=False))], 'Tail': [fixn(TL.obj('tx', cull=False))], 'Wheel': [fixn(wh.obj('wx', cull=False))]}
-    if four: out['DoorR'] = [*doors['DoorR'], fixn(DR.obj('drx', cull=False))]
+    wh = Shape(); R = C['wr']; wh.lathe((0, 0, 0), [(R * .74, -.34), (R * .90, -.34), (R * .985, -.25), (R, -.14), (R, .14), (R * .985, .25), (R * .90, .34), (R * .66, .34), (R * .62, .28)], 'tyr', 18, axis='x')
+    if her: wh.lathe((0, 0, 0), [(R * .66, .30), (R * .62, .345), (R * .58, .25), (R * .50, .20), (R * .30, .24), (R * .24, .30), (R * .20, .345), (0, .36)], 'hub', 18, axis='x'); [wh.box(RX(k * 36) @ Vector((.235, R * .44, 0)), (.03, .10, .13), 'well', 0, RX(k * 36), skip='x') for k in range(10)]; [wh.cyl(RX(k * 90 + 20) @ Vector((.29, R * .27, 0)), .035, .05, 'steelg', 'x', 6, caps='top') for k in range(4)]
+    elif wag: wh.lathe((0, 0, 0), [(R * .66, .30), (R * .62, .35), (R * .57, .29), (R * .50, .27), (R * .26, .37), (R * .22, .41), (0, .42)], 'hub', 18, axis='x'); [wh.box(RX(k * 30) @ Vector((.325, R * .38, 0)), (.05, R * .20, .05), 'hub', 0, RX(k * 30) @ RZ(18), skip='x') for k in range(12)]
+    else: wh.lathe((0, 0, 0), [(R * .66, .30), (R * .62, .345), (R * .56, .16), (R * .42, .10), (R * .30, .14), (R * .24, .24), (0, .25)], pm, 18, axis='x'); [wh.cyl(RX(k * 72) @ Vector((.15, R * .36, 0)), .045, .08, 'steelg', 'x', 6, caps='top') for k in range(5)]
+    bx, dfx, drx, gx, ix_, hx, tx = [fixn(s.obj(n, 40, cull=False)) if s.v else None for s, n in ((B, 'bx'), (DF, 'dfx'), (DR, 'drx'), (GR, 'gx'), (I, 'ix'), (HL, 'hx'), (TL, 'tx'))]
+    ground = [q for q in (hx, tx, gx) if q]; [hide_cull(q, also=[body, cab, bon, *([ix_] if q is bx else []), *[t for t in ground if t is not q], *([bx] if q is not bx else [])]) for q in (bx, gx, hx, tx)]; hide_cull(dfx, also=doors['DoorF']); hide_cull(ix_, also=[body]); [hide_cull(drx, also=doors['DoorR'])] if drx else 0
+    for q in (body, bx):     # nobody looks from below
+        bm = bmesh.new(); bm.from_mesh(q.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.z < -.93 and f.calc_center_median().z < .85], context='FACES'); bm.to_mesh(q.data); bm.free()
+    out = {'Body': [body, cab, bx], 'Bonnet': [bon], 'DoorF': [*doors['DoorF'], dfx], 'Grille': [gx], 'Inside': [ix_], 'Head': [hx], 'Tail': [tx], 'Wheel': [fixn(wh.obj('wx', cull=False))]}
+    if four: out['DoorR'] = [*doors['DoorR'], drx]
     ob = {n: join(l, n) for n, l in out.items()}
     for n, o in ob.items():
         if n == 'Wheel': continue
         bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 0), plane_no=(-1, 0, 0), clear_outer=True); bm.to_mesh(o.data); bm.free()
     # steering wheel only on the left: own piece, baked where it stands
-    sw_ = Shape(); Q = RX(28); c0 = Vector((-sx, 2.42, ds + .62)); sw_.tube([c0 + Q @ Vector((.60 * math.cos(t), .60 * math.sin(t), 0)) for t in np.linspace(0, tau, 19)[:-1]], .042, 'rubb', 5, closed=True); sw_.cyl(c0, .17, .10, 'dash', 'z', 10, bev=.02, rot=Q); [sw_.box(c0 + Q @ RZ(a) @ Vector((.36, 0, -.01)), (.46, .10, .035), 'dash', .012, Q @ RZ(a)) for a in (4, 176, 270)]; sw_.tube([c0, c0 + Q @ Vector((0, 0, -.75))], .09, 'dash', 6); sw_.box(c0 + Vector((0, .02, -.52)), (.82, .32, .36), 'dash', .06); sw_.box(c0 + Vector((0, .10, -.335)), (.66, .16, .02), 'lens', skip='z'); ob['Steer'] = fixn(sw_.obj('Steer', cull=False)); ob['Steer'].name = 'Steer'
+    sw_ = Shape(); Q = RX(28); c0 = Vector((-sx, 2.42, ds + .62)); sw_.tube([c0 + Q @ Vector((.60 * math.cos(t), .60 * math.sin(t), 0)) for t in np.linspace(0, tau, 17)[:-1]], .045, 'rubb', 4, closed=True); sw_.cyl(c0, .17, .10, 'dash', 'z', 9, rot=Q); [sw_.box(c0 + Q @ RZ(a) @ Vector((.36, 0, -.01)), (.46, .10, .035), 'dash', 0, Q @ RZ(a), skip='x') for a in (4, 176, 270)]; sw_.tube([c0, c0 + Q @ Vector((0, 0, -.75))], .09, 'dash', 6); sw_.box(c0 + Vector((0, .02, -.52)), (.82, .32, .36), 'dash', .04, skip='z'); sw_.box(c0 + Vector((0, .10, -.335)), (.66, .16, .02), 'lens', skip='z'); ob['Steer'] = fixn(sw_.obj('Steer', cull=False)); ob['Steer'].name = 'Steer'
+    ex = Shape(); ex.tube([(-.95, .60, L2 - 1.6), (-.95, .58, L2 + .06)], .10, 'steelg', 7, caps=False); ex.cyl((-.95, .58, L2 + .03), .085, .02, 'well', 'z', 7, caps='top')
+    if not box: a = Vector((.0, yb + .15, zra(yb) + .20)); b = Vector((-1.05, yt - .75, zra(yt - .75) + .20)); ex.tube([a, b], .025, 'rubb', 3); ex.tube([a.lerp(b, .35) + Vector((.0, -.14, .02)), b + Vector((-.35, -.02, .01))], .020, 'rubb', 3); ex.cyl(a, .075, .12, 'rubb', 'z', 7, caps='top')
+    if wag:
+        r_ = random.Random(3)
+        for k in range(3): ex.tube([(-.75 + (.62 + .05 * k + .06 * r_.random()) * math.cos(t), ry + .27 + .045 * k, 2.9 + (.86 + .04 * k) * math.sin(t) + .10 * r_.random()) for t in np.linspace(.3 * k, .3 * k + 5.7, 11)], .045, 'ropeold', 3, closed=True)
+        ex.tube([(-.2, ry + .28, 2.2), (.3, ry + .25, 1.9), (.7, ry + .27, 2.05), (1.0, ry + .2, 2.4)], .040, 'ropeold', 4)
+    if her: ex.tube([(1.55, 2.66, -2.75), (1.58, 3.2, -2.55), (1.66, 4.9, -1.85)], .016, 'steelg', 3)      # aerial
+    ob['Extra'] = fixn(ex.obj('Extra', cull=False)); ob['Extra'].name = 'Extra'
     for n, o in glass.items():
         bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(abs(v.co.x) < .004 for v in f.verts)], context='FACES'); bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 0), plane_no=(-1, 0, 0), clear_outer=True); bmesh.ops.dissolve_limit(bm, angle_limit=.01, verts=bm.verts, edges=bm.edges); bm.to_mesh(o.data); bm.free(); o.name = n; o.data.name = n
         for p in o.data.polygons: p.use_smooth = True
@@ -255,4 +267,6 @@ def make(name):
 
 if __name__ == '__main__':
     name = sys.argv.pop(1); import car_write
-    steps(name, {}, {'Inside': .62 if name == 'HerCar' else .45, 'Wheel': 1.15, 'Head': 1.3, 'Tail': 1.2, 'Steer': .8, 'Bonnet': .95}, lambda o: car_write.go(name, o), made=lambda: make(name), mirror=('Body', 'Inside', 'Bonnet', 'Grille'), margin=.002)
+    if name == 'StationWagonB':     # the same car in petrol green: only the colour picture is new
+        LIB['maroon'].update(col=(40, 74, 76), bleach=((104, 132, 126), .8), wearcol=(112, 112, 104), scrcol=(112, 130, 126)); shutil.copyfile(f'{BL}/StationWagon.blend', f'{BL}/StationWagonB.blend')
+    steps(name, {}, {'Inside': .62 if name == 'HerCar' else .45, 'Wheel': 1.15, 'Head': 1.3, 'Tail': 1.2, 'Steer': .8, 'Extra': .6, 'Bonnet': .95}, lambda o: car_write.go(name, o), made=lambda: make(name), mirror=('Body', 'Inside', 'Bonnet', 'Grille'), margin=.002)

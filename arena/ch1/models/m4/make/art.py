@@ -57,15 +57,15 @@ def scratch():
 
 
 # one sheet for everything glued on the three cars. cell = (x, y, w, h) in 1024 (from the top)
-CELLS = {'plateH': (8, 8, 328, 88), 'plateW': (344, 8, 328, 88), 'plateD': (680, 8, 328, 88), 'ice': (8, 104, 632, 300), 'ghost': (8, 412, 632, 210), 'keyed': (8, 632, 1008, 90), 'streakA': (652, 104, 116, 300), 'streakB': (780, 104, 116, 300), 'round': (908, 104, 108, 108), 'permit': (908, 220, 108, 140), 'rub': (652, 412, 364, 210), 'moon': (8, 730, 500, 286), 'leaf': (520, 730, 240, 286), 'chips': (770, 730, 246, 286)}
+CELLS = {'plateH': (8, 8, 328, 88), 'plateW': (344, 8, 328, 88), 'plateD': (680, 8, 328, 88), 'ice': (8, 104, 632, 300), 'ghost': (8, 412, 632, 210), 'keyed': (8, 632, 1008, 90), 'plateW2': (8, 936, 250, 67), 'plateD2': (264, 936, 250, 67), 'streakA': (652, 104, 116, 300), 'streakB': (780, 104, 116, 300), 'round': (908, 104, 108, 108), 'permit': (908, 220, 108, 140), 'rub': (652, 412, 364, 210), 'moon': (8, 730, 500, 200), 'leaf': (520, 730, 240, 286), 'chips': (770, 730, 246, 286)}
 
 
 @art
 def carmarks():
     S = new(1024, 1024); r = random.Random(4)
     def put(n, im): x, y, w, h = CELLS[n]; S.paste(im.resize((w, h), Image.LANCZOS), (x, y))
-    for n, t, ground, ink, low in (('plateH', 'KLD 417', (226, 224, 206), (28, 58, 44), 'COAST STATE'), ('plateW', '60 BFR 2', (222, 224, 222), (34, 38, 66), 'COAST STATE'), ('plateD', 'TR 88 146', (206, 184, 92), (30, 30, 30), 'COMMERCIAL')):
-        im = new(1312, 352); d = ImageDraw.Draw(im); d.rounded_rectangle([6, 6, 1306, 346], 40, fill=(*ground, 255), outline=(*ink, 255), width=12); text(d, (656, 170), t, font(BOLD, 285 if len(t) < 9 else 245), (*ink, 255), 16); text(d, (656, 308), low, font(BOLD, 52), (*ink, 255), 14); text(d, (656, 40), 'HOLLIS HARBOUR' if n != 'plateD' else 'GOODS', font(BOLD, 38), (*ink, 255), 12)
+    for n, t, ground, ink, low in (('plateH', 'KLD 417', (226, 224, 206), (28, 58, 44), 'COAST STATE'), ('plateW', '60 BFR 2', (222, 224, 222), (34, 38, 66), 'COAST STATE'), ('plateD', 'TR 88 146', (206, 184, 92), (30, 30, 30), 'COMMERCIAL'), ('plateW2', '41 HMN 7', (222, 224, 222), (34, 38, 66), 'COAST STATE'), ('plateD2', 'TR 51 903', (206, 184, 92), (30, 30, 30), 'COMMERCIAL')):
+        im = new(1312, 352); d = ImageDraw.Draw(im); d.rounded_rectangle([6, 6, 1306, 346], 40, fill=(*ground, 255), outline=(*ink, 255), width=12); text(d, (656, 170), t, font(BOLD, 285 if len(t) < 9 else 245), (*ink, 255), 16); text(d, (656, 308), low, font(BOLD, 52), (*ink, 255), 14); text(d, (656, 40), 'HOLLIS HARBOUR' if not n.startswith('plateD') else 'GOODS', font(BOLD, 38), (*ink, 255), 12)
         [d.ellipse([x - 16, 32, x + 16, 64], fill=(70, 66, 60, 255)) for x in (230, 1082)]; g = fractal(1312, 352, 5 + len(t), 5); a = np.asarray(im).astype(np.float32).copy(); yy = np.linspace(0, 1, 352)[:, None]; k = np.clip(1 - .55 * np.clip(g - .42, 0, 1) - .25 * yy * g, 0, 1); a[..., :3] *= k[..., None]; put(n, Image.fromarray(a.astype(np.uint8), 'RGBA'))
     # ice man: blue on pale paint, a block of ice with a hook, letters painted by hand with a shade
     im = new(1896, 900); d = ImageDraw.Draw(im); B, L = (32, 74, 104, 255), (138, 172, 184, 255)

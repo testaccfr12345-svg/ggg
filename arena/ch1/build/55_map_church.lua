@@ -1,5 +1,5 @@
 -- Map_Church: the small church at the end of Mission 4. All numbers come from maps/Map_Church/layout.json (written by make.py there), this file only knows what a thing looks like.
--- You arrive in the forecourt (z 30, y -2.4), porch y -0.6, church floor y 0. -z = altar, +x = the side aisle with the lamp that wants a coin.
+-- You arrive in the forecourt (z 28, y -2.4), porch y -0.6, church floor y 0. The way in is the small side door (x 16): it leads into the side aisle with the lamp that wants a coin. -z = altar.
 -- A finished model of the kit (ChurchPew, ChurchColumn, ChurchArch, ChurchWindowA..C, ChurchDoor ..) takes the place of the simple one as soon as catalog.json and the asset table know it.
 local V, CF, A = Vector3.new, CFrame.new, CFrame.Angles
 local rad = math.rad
@@ -104,13 +104,13 @@ end
 local R0, R1 = 4.05, 4.8 -- opening and outer edge of the ring, wall over it 5.6 high
 for _, a in L.arches do
 	local at = CF(a[1], a[2], a[3]) * A(0, rad(a[4]), 0)
-	if kit("ChurchArch") then
+	if a[5] and kit("ChurchArch") then
 		M:put("ChurchArch", at, { folder = "Buildings" })
 		continue
 	end
 	local m = thing("Arch", nil, "Buildings")
 	local cuts = { 5.5, 4.05, 3.8, 3.3, 2.7, 2.0, 1.1, 0 }
-	for i = 1, #cuts - 1 do -- the wall over the round opening, in slices behind the ring
+	for i = 1, a[5] and #cuts - 1 or 0 do -- the wall over the round opening, in slices behind the ring
 		local out, into = cuts[i], cuts[i + 1]
 		local foot = i == 1 and 0 or math.sqrt(math.max(0, R0 ^ 2 - out ^ 2)) + 0.3
 		for _, s in { -1, 1 } do
@@ -238,28 +238,26 @@ function MAKE.CandleStand(m, at) -- three rows, each one step higher
 	piece(m, at, V(0.6, 0.8, 0.9), V(-1.2, 1.9, 2.6), "Iron", NO)
 	solid(m, at, V(2.9, 3.8, 7.5), V(-0.1, 1.9, 0), "Metal")
 end
-function MAKE.CoinBox(m, at) -- an iron post at the end of her row, the cable goes over the floor to the lamp
-	piece(m, at, V(0.9, 0.1, 0.9), V(0, 0.05, 0), "Iron", NO)
-	round(m, at, 0.24, 3, 0, 0.1, 0, "Iron")
-	piece(m, at, V(0.62, 1.05, 0.8), V(0, 3.55, 0), "Green", NO).Material = Enum.Material.Metal
-	piece(m, at, V(0.66, 0.1, 0.84), V(0, 4.1, 0), "Iron", NO)
-	piece(m, at, V(0.04, 0.5, 0.34), V(0.33, 3.72, 0), "Brass", NO)
-	piece(m, at, V(0.03, 0.26, 0.05), V(0.36, 3.75, 0), "Iron", NO).Color = Color3.new(0.03, 0.03, 0.03)
-	piece(m, at, V(0.12, 0.3, 0.42), V(0.34, 3.2, 0), "Iron", NO)
-	solid(m, at, V(0.7, 4.1, 0.8), V(0, 2.05, 0), "Metal")
-	piece(m, at, V(8.2, 0.07, 0.34), V(4.2, 0.035, 0), "Iron", NO) -- strip over the cable
-	piece(m, at, V(0.12, 0.12, 2.6), V(8.35, 0.06, 1.2), "Iron", NO)
-	piece(m, at, V(0.14, 11.2, 0.14), V(10.75, 5.6, 2.2), "Iron", NO)
-	piece(m, at, V(2.5, 0.12, 0.12), V(9.55, 0.06, 2.4), "Iron", NO)
+function MAKE.CoinBox(m, at) -- a stone pillar of its own, the box on its front, the lamp hangs before it on an arm
+	piece(m, at, V(2.1, 0.9, 2.1), V(0, 0.45, 0), "Stone")
+	piece(m, at, V(1.5, 11.4, 1.5), V(0, 6.6, 0), "Stone")
+	piece(m, at, V(2, 0.5, 2), V(0, 12.5, 0), "Stone", NO)
+	piece(m, at, V(1, 1.3, 0.55), V(0, 3.75, 0.95), "Green", NO).Material = Enum.Material.Metal
+	piece(m, at, V(1.1, 0.1, 0.62), V(0, 4.45, 0.95), "Iron", NO)
+	piece(m, at, V(0.4, 0.5, 0.04), V(0, 3.95, 1.24), "Brass", NO)
+	piece(m, at, V(0.05, 0.28, 0.03), V(0, 3.98, 1.27), "Iron", NO).Color = Color3.fromRGB(8, 8, 8) -- the slot
+	piece(m, at, V(0.5, 0.3, 0.12), V(0, 3.3, 1.25), "Iron", NO)
+	piece(m, at, V(0.12, 6.7, 0.12), V(0.2, 7.8, 0.8), "Iron", NO) -- cable to the lamp
 end
-function MAKE.CoinLamp(m, at) -- shade on an arm from the wall. What glows hangs in Lights.Lamp_K1
-	piece(m, at, V(3.1, 0.14, 0.14), V(1.5, 1, 0), "Iron", NO)
-	piece(m, at, V(0.1, 0.1, 3.6), V(2.9, 1, -1.6), "Iron", NO)
-	piece(m, at, V(0.12, 0.7, 0.12), V(0, 0.75, 0), "Iron", NO)
-	round(m, at, 0.8, 0.35, 0, 0.35, 0, "Green")
-	round(m, at, 1.5, 0.22, 0, 0.15, 0, "Green")
-	round(m, at, 2, 0.2, 0, -0.05, 0, "Green")
-	round(m, at, 0.5, 0.3, 0, -0.32, 0, "Linen").Color = Color3.fromRGB(70, 68, 62) -- the dark bulb
+function MAKE.CoinLamp(m, at) -- shade on an arm from the pillar. What glows hangs in Lights.Lamp_K1
+	piece(m, at, V(0.16, 0.16, 3), V(0.7, 1, -1.4), "Iron", NO)
+	piece(m, at, V(0.12, 0.12, 2.2), CF(0.7, 0.2, -2.1) * A(rad(45), 0, 0), "Iron", NO)
+	piece(m, at, V(0.8, 0.14, 0.14), V(0.35, 1, 0), "Iron", NO)
+	piece(m, at, V(0.1, 0.8, 0.1), V(0, 0.7, 0), "Iron", NO)
+	round(m, at, 0.7, 0.35, 0, 0.32, 0, "Green")
+	round(m, at, 1.3, 0.22, 0, 0.12, 0, "Green")
+	round(m, at, 1.8, 0.18, 0, -0.06, 0, "Green")
+	round(m, at, 0.5, 0.3, 0, -0.34, 0, "Linen").Color = Color3.fromRGB(70, 68, 62) -- the dark bulb
 end
 function MAKE.Confession(m, at) -- three parts, the middle with a door, curtains at the sides
 	piece(m, at, V(10.8, 8.2, 0.2), V(0, 4.1, -1.65), "OakDark")
@@ -294,7 +292,7 @@ function MAKE.Organ(m, at) -- small harmonium, looks to the side
 	end
 	solid(m, at, V(2.8, 1.7, 1.1), V(0, 0.85, 1.4))
 end
-function MAKE.SideDoor(m, at) -- to the gallery stairs, shut
+function MAKE.GalleryDoor(m, at) -- to the gallery stairs, shut
 	piece(m, at, V(0.35, 7.6, 4.4), V(0.1, 3.8, 0), "OakDark", NO)
 	for i = -2, 2 do
 		piece(m, at, V(0.12, 7, 0.68), V(0.34, 3.5, i * 0.72), "Oak", NO)
@@ -364,6 +362,9 @@ end
 function MAKE.Folder(m, at)
 	piece(m, at, V(1.2, 0.05, 1.5), V(0, 0.03, 0), "Oak", NO).Color = Color3.fromRGB(150, 128, 92)
 	piece(m, at, V(1.1, 0.02, 1.4), CF(0.06, 0.06, 0.03) * A(0, 0.03, 0), "Linen", NO)
+end
+function MAKE.Phone(m, at) -- hers, face down
+	piece(m, at, V(0.37, 0.06, 0.75), V(0, 0.03, 0), "Iron", NO).Color = Color3.fromRGB(22, 23, 26)
 end
 function MAKE.Coin(m, at)
 	round(m, at, 0.27, 0.045, 0, 0, 0, "Brass").Color = Color3.fromRGB(196, 178, 132)
@@ -442,30 +443,50 @@ for i, w in L.wax do
 	end
 end
 
--- ===== the two leaves of the door, hinge = pivot. Flag churchDoor opens both
-for _, d in L.doors do
-	local m = thing(d.name, { Kind = "door", Flag = d.flag, Open = A(0, rad(d.open), 0), Seconds = 1.5, Sound = "door_open", SoundShut = "door_shut" }, "Moving")
-	local at = CF(table.unpack(d.hinge))
-	local s = d.side
-	piece(m, at, V(3.72, 10.2, 0.22), V(s * 1.87, 5.12, 0), "Oak")
-	for _, x in { 0.24, 1.87, 3.48 } do
-		piece(m, at, V(0.38, 10.1, 0.1), V(s * x, 5.12, 0.15), "OakDark", NO)
-		piece(m, at, V(0.38, 10.1, 0.1), V(s * x, 5.12, -0.15), "OakDark", NO)
+-- ===== doors. hinge = pivot. Flag sideDoor opens the small one, the big one is shut for years
+local function leaf(m, at, s, w, h) -- s = to which side of the hinge it goes
+	piece(m, at, V(w - 0.03, h, 0.22), V(s * w / 2, h / 2 + 0.03, 0), "Oak").Name = "Leaf"
+	for _, k in { 0.055, 0.5, 0.945 } do
+		for _, z in { 0.15, -0.15 } do
+			piece(m, at, V(0.36, h - 0.08, 0.1), V(s * w * k, h / 2 + 0.03, z), "OakDark", NO)
+		end
 	end
-	for _, y in { 0.36, 2.4, 4.3, 6.3, 8.1, 9.95 } do
-		piece(m, at, V(3.6, 0.36, 0.09), V(s * 1.87, y, 0.15), "OakDark", NO)
-		piece(m, at, V(3.6, 0.36, 0.09), V(s * 1.87, y, -0.15), "OakDark", NO)
+	local n = math.floor(h / 2 + 0.5)
+	for i = 0, n do
+		for _, z in { 0.15, -0.15 } do
+			piece(m, at, V(w - 0.12, 0.36, 0.09), V(s * w / 2, 0.24 + (h - 0.45) * i / n, z), "OakDark", NO)
+		end
 	end
-	round(m, at, 0.36, 0.1, s * 3.4, 4.6, 0.26, "Iron")
-	m.WorldPivot = at
+	for _, z in { 0.27, -0.27 } do
+		round(m, at, 0.3, 0.3, s * (w - 0.4), h * 0.44, z, "Brass")
+	end
 end
-do -- its frame
-	local m = thing("DoorFrame", nil, "Buildings")
-	local at = CF(L.start[4], 0, 0.65)
-	for _, x in { -4, 4 } do
-		piece(m, at, V(0.5, 10.3, 1.4), V(x, 5.15, 0), "OakDark")
+for _, d in L.doors do
+	local m = thing(d.name, { Kind = "door", Flag = "sideDoor", Open = A(0, rad(d.open), 0), Seconds = 1.3, Sound = "door_open", SoundShut = "door_shut" }, "Moving")
+	local at = CF(table.unpack(d.hinge))
+	leaf(m, at, -1, d.wide, d.high)
+	m.WorldPivot = at
+	local f = thing("SideDoorFrame", nil, "Buildings")
+	local mid = at * CF(-d.wide / 2, 0, 0.35)
+	for _, s in { -1, 1 } do
+		piece(f, mid, V(0.4, d.high + 0.4, 1.4), V(s * (d.wide / 2 + 0.2), d.high / 2 + 0.2, 0), "OakDark")
+		piece(f, mid, V(0.7, d.high + 0.6, 0.3), V(s * (d.wide / 2 + 0.55), d.high / 2 + 0.3, 0.75), "Stone", NO)
 	end
-	piece(m, at, V(8.5, 0.6, 1.4), V(0, 10.56, 0), "OakDark")
+	piece(f, mid, V(d.wide + 0.8, 0.4, 1.4), V(0, d.high + 0.2, 0), "OakDark")
+	piece(f, mid, V(d.wide + 2.2, 0.7, 0.4), V(0, d.high + 0.75, 0.8), "Stone", NO)
+end
+do
+	local at = CF(-4.4, 0, 0.65)
+	local m = kit("ChurchDoor") and M:put("ChurchDoor", at, { name = "BigDoor", folder = "Buildings" }) or thing("BigDoor", nil, "Buildings")
+	if not kit("ChurchDoor") then
+		leaf(m, at * CF(-3.75, 0, 0), 1, 3.74, 10.2)
+		leaf(m, at * CF(3.75, 0, 0), -1, 3.74, 10.2)
+		for _, x in { -4, 4 } do
+			piece(m, at, V(0.5, 10.3, 1.3), V(x, 5.15, 0), "OakDark")
+		end
+		piece(m, at, V(8.5, 0.6, 1.3), V(0, 10.56, 0), "OakDark")
+	end
+	piece(m, at, V(7.8, 0.42, 0.24), V(0, 4.2, -0.5), "Beam", NO) -- the bar across it, inside
 end
 
 -- ===== lamps
@@ -479,14 +500,15 @@ for _, id in { "K1", "K2" } do -- the lamp that wants a coin: `power coin, off` 
 	h:SetAttribute("Sound", "prop_lamp")
 	h:SetAttribute("Thin", true)
 end
-round(F.Lights.Lamp_K1, CF(17, 10.4, -51), 0.56, 0.36, 0, -0.36, 0, "Linen").Name = "Glass"
-do
-	local g = F.Lights.Lamp_K1.Glass
-	g.Material, g.MaterialVariant, g.Color = Enum.Material.Neon, "", Color3.fromRGB(255, 232, 196)
+for _, t in L.things do
+	if t.kind == "CoinLamp" then
+		local g = round(F.Lights.Lamp_K1, CF(table.unpack(t.at)), 0.56, 0.36, 0, -0.38, 0, "Linen")
+		g.Name, g.Material, g.MaterialVariant, g.Color = "Glass", Enum.Material.Neon, "", Color3.fromRGB(255, 232, 196)
+	end
 end
 for _, t in L.things do
 	if t.id then
-		M:put(t.model, CF(table.unpack(t.at)) * A(0, rad(t.yaw or 0), 0), { id = t.id })
+		M:put(t.model, CF(table.unpack(t.at)) * A(0, rad(t.yaw or 0), 0), { id = t.id, scale = t.scale })
 	end
 end
 for _, t in L.things do

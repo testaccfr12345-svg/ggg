@@ -54,7 +54,7 @@ for n, a in dict(BoothFrontA=(-14, -12, 15, BT, B2, B2 + .5), BoothFrontSill=(-1
                  BoothBackA=(-14, -12, 15, BT, B3 - .5, B3), BoothBackSill=(-12, -6, 15, 18.2, B3 - .5, B3), BoothBackTop=(-12, -6, 23, BT, B3 - .5, B3), BoothBackB=(-6, -5, 15, BT, B3 - .5, B3),
                  BoothBackOver=(-5, 0, 22.5, BT, B3 - .5, B3)).items(): box(n, *a, 'booth')
 box('BoothRoof', B0, B1, BT, BT + .5, B2, B3, 'ceil')
-box('BoothDesk', -13.5, -11.2, 17.9, 18.2, -85.8, -79.4, 'steel', 'Props'); box('BoothDeskLeg', -13.5, -11.4, 15, 17.9, -85.6, -85.3, 'steel', 'Props'); box('BoothDeskLeg', -13.5, -11.4, 15, 17.9, -79.9, -79.6, 'steel', 'Props')
+box('BoothDesk', -13.5, -11.2, 17.9, 18.2, -85.8, -80.4, 'steel', 'Props'); box('BoothDeskLeg', -13.5, -11.4, 15, 17.9, -85.6, -85.3, 'steel', 'Props'); box('BoothDeskLeg', -13.5, -11.4, 15, 17.9, -80.9, -80.6, 'steel', 'Props')
 box('Board', -13.35, -12.15, 18.6, 21, -76.66, -76.5, 'dark', 'Props', solid=False)
 box('BoothCabinet', -2.4, -.2, 15, 20.5, -83.6, -80.8, 'steel', 'Props')
 # ------------------------------------------------------------ the ramp (20 x 70): cars left, people behind the low wall
@@ -83,10 +83,10 @@ for x in PX:
 for n, a in dict(N1=(X0, RX0, 0, .06), N2=(RX1, X1, 0, .06), S1=(X0, SX, Z1 - .06, Z1), W1=(X0, X0 + .06, 0, Z1)).items(): box('Band' + n, a[0], a[1], 0, 3.4, a[2], a[3], 'band', 'Props', solid=False)
 for a, b in ((0, 36), (41, 69), (74, SZ)): box('BandE', X1 - .06, X1, 0, 3.4, a, b, 'band', 'Props', solid=False)
 # the big 2 behind her car: first thing one sees from the ramp, the same 2 hangs on the key
-for a in ((-21, -15, 8.4, 9.5), (-21, -15, 5.3, 6.4), (-21, -15, 2.2, 3.3), (-21, -19.7, 5.3, 9.5), (-16.3, -15, 2.2, 6.4)):   # x grows to the left of the reader
+for a in ((-20.4, -15.6, 9.6, 10.6), (-20.4, -15.6, 7.1, 8.1), (-20.4, -15.6, 4.6, 5.6), (-20.4, -19.2, 7.1, 10.6), (-16.8, -15.6, 4.6, 8.1)):   # x grows to the left of the reader
     box('Two', a[0], a[1], a[2], a[3], Z1 - .12, Z1 - .06, 'paint', 'Props', solid=False)
 # low walls (GarageWall 10 long; the kit is 3.6 high: sink it by 0.4)
-for i, (x0, x1, z0, z1, kit) in enumerate(((-7.9, 2.1, 40.65, 41.35, 'GarageWall'), (-2.1, 7.9, 67.65, 68.35, 'GarageWall'), (26.65, 27.35, 45, 55, 'GarageWall'), (-27.35, -26.65, 21, 31, 'GarageWall'), (-27.35, -26.65, 76, 86, 'GarageWall'))):
+for i, (x0, x1, z0, z1, kit) in enumerate(((-7.9, 2.1, 40.65, 41.35, 'GarageWall'), (-2.1, 7.9, 67.65, 68.35, 'GarageWall'), (26.65, 27.35, 45, 55, 'GarageWall'), (-27.35, -26.65, 21, 31, 'GarageWall'), (-27.35, -26.65, 76, 86, 'GarageWall'), (-5, 5, 87.15, 87.85, 'GarageWall'))):
     box('LowWall', x0, x1, 0, LOW, z0, z1, 'wall', 'Props', kit=kit)
 BARRIERS = ((-21.5, 34, 12), (-13, 61, -8), (21, 40, 6), (14, 60, -14), (19, 78, 90), (29, 84, 20), (-2, 7, 90))   # RoadBarrier 5.2 long, scale .86 = 3.2 high
 # ------------------------------------------------------------ service passage behind the long wall: the second way round
@@ -109,7 +109,7 @@ def car(id, model, x, z, yaw, **o): cars.append(dict(id=id, model=model, x=x, z=
 
 
 car('HerCar', 'BlackCar', -18, 97, 0, bay=2, her=True); car('Car5', 'Sedan', 18, 12, 180, bay=5); car('Car8', 'Sedan', -36.4, 54.5, -90, bay=8); car('Car11', 'Sedan', 36.4, 27.5, 90, bay=11)
-car('HatCar', 'BlackCar', 4, 88, 90); car('CarW1', 'CoveredCar', -36.6, 19, 90); car('CarW2', 'Sedan', -36.4, 36, 90); car('CarW3', 'Sedan', -36.4, 78, -90)
+car('HatCar', 'BlackCar', 2, 106, 90); car('CarW1', 'CoveredCar', -36.6, 19, 90); car('CarW2', 'Sedan', -36.4, 36, 90); car('CarW3', 'Sedan', -36.4, 78, -90)
 car('CarE1', 'CoveredCar', 36.6, 50, -90); car('CarE2', 'Sedan', 36.4, 62, 90); car('CarC1', 'CoveredCar', 0, 19, 90); car('CarC2', 'Sedan', 0, 75, -90)
 for x, zs in ((-36.5, (14.5, 23.5, 31.5, 40.5, 50, 59, 73.5, 82.5)), (36.5, (14, 23, 32, 45.5, 54.5, 57.5, 66.5))):
     for z in zs: box('Line', x - 7.5, x + 7.5, .0, .03, z - .15, z + .15, 'paint', 'Props', solid=False)
@@ -134,6 +134,7 @@ for r, z in enumerate(PZ, 1):         # 4 rows: 2 emergency tubes each (zone row
     for i, x in enumerate((-36, 0, 36)):
         if x == 36 and z > SZ: x = 30.4
         lamp(f'M{r}{"ABC"[i]}', 'tube', x, LAMP_Y, z, GREEN, 1.7, 30, 150, 'main', 'bad' if (r, i) in ((2, 0), (3, 2)) else 'no', model='TubeLampCeil', lit=11, delay=r * .16 + i * .05)
+lamp('TW', 'barn', -18, 10.5, 104.5, [226, 255, 236], 3, 18, 100, 'row4', aim=(0, -.35, 1), lit=6)   # on the big 2, dies with its row
 lamp('B1', 'bulb', -7, 22.4, -82, WARM, 2.4, 22, 0, 'booth', shadow=1, model='CageBulbShop', up=1.6)
 lamp('H1', 'tube', -21, 25.2, -88, GREEN, 2.2, 34, 150, 'entrance', model='TubeLampCeil', yaw=90); lamp('H2', 'tube', -21, 25.2, -74, GREEN, 1.6, 34, 150, 'entrance', 'bad', model='TubeLampCeil', yaw=90)
 for i, z in enumerate((-56, -38, -20)): lamp(f'P{i + 1}', 'tube', -27.3, ground(0, z) + 8, z, GREEN, 2.0, 30, 150, 'ramp', 'bad' if i == 1 else 'no', aim=(.5, -1, 0), model='TubeLampWall', yaw=90, back=.7)
@@ -149,22 +150,22 @@ for n, (c, lane) in KEYS.items():     # one light between both lenses. Burns onl
 def mark(name, x, z, lx, lz, what, y=None, **a): marks[name] = dict(at=[x, ground(x, z) if y is None else y, z], look=[lx, lz], what=what, attr=a)
 
 
-mark('BOOTH', -3, -100, -9, -84, 'checkpoint: on the sidewalk, the warm window in front'); mark('CAP', -12.8, 94, 10, 90, 'checkpoint: beside her open window'); mark('HOLD', -12.8, 100, -10, 60, 'checkpoint: behind her car')
+mark('BOOTH', -3, -100, -9, -84, 'checkpoint: on the sidewalk, the warm window in front'); mark('CAP', -12.8, 98.5, 10, 98, 'checkpoint: beside her open window'); mark('HOLD', -14, 106.5, -10, 60, 'checkpoint: behind her car')
 mark('ROWS', -4, 63, -18, 20, 'checkpoint: behind the low wall in the middle'); mark('VAN', -18, 24, -21, 0, 'checkpoint: in sight of the ramp')
-mark('KeyBoard', -11.6, -78.4, -12.7, -76, 'he stands here at the key board, the window to the ramp is right beside it'); mark('BoothWindow', -9.4, -77.6, -18, 40, 'here he sees the light on the ramp when he presses'); mark('CapUse', -13, 96, -18, 97, 'he takes the cap here')
-mark('M4_1', -20, 66, -14, 97, 'beat 4.3: in lane B'); mark('M4_2', -13, 50, -14, 97, 'beat 4.3: in lane B'); mark('M4_3', -31, 86.5, -14, 97, 'beat 4.3: between the low wall and the cars'); mark('M4_4', 0, 81, -13, 97, 'beat 4.3: behind the black car')
-mark('M4_5', 14, 86, -13, 97, 'beat 4.3: in lane D'); mark('M4_6', 20, 70, -13, 97, 'beat 4.3: in lane D'); mark('SPY', 30, 90.5, 28, 91.5, 'by the stair, eyes on the floor'); mark('SpyOut', 24, 104, 29, 110, 'he backs into the corner when it starts')
+mark('KeyBoard', -11.6, -78.4, -12.7, -76, 'he stands here at the key board, the window to the ramp is right beside it'); mark('BoothWindow', -9.4, -77.6, -18, 40, 'here he sees the light on the ramp when he presses'); mark('CapUse', -13, 97.4, -18, 97, 'he takes the cap here')
+mark('M4_1', -20, 66, -14, 97, 'beat 4.3: in lane B'); mark('M4_2', -13, 50, -14, 97, 'beat 4.3: in lane B'); mark('M4_3', -31, 86.5, -14, 97, 'beat 4.3: between the low wall and the cars'); mark('M4_4', 1, 84, -13, 97, 'beat 4.3: in the middle, behind the low wall')
+mark('M4_5', 13, 88, -13, 97, 'beat 4.3: in lane D'); mark('M4_6', 20, 70, -13, 97, 'beat 4.3: in lane D'); mark('SPY', 30, 90.5, 28, 91.5, 'by the stair, eyes on the floor'); mark('SpyOut', 24, 104, 29, 110, 'he backs into the corner when it starts')
 for i, p in enumerate(((-36, 28), (-24, 45), (-30, 67), (-20, 66)), 1): mark(f'M4_1W{i}', *p, -14, 97, 'flag early: M4_1 walks to his place')
 for i, p in enumerate(((51, 72), (48.4, 45), (48.4, 38.5), (32, 38.5), (15, 47), (-13, 50)), 1): mark(f'M4_2W{i}', *p, -14, 97, 'flag early: M4_2 comes through the service passage')
 mark('M4_7', 37, 79, 39, 90, 'second wave, behind the stair door', y=15); mark('M4_8', 42, 79, 39, 90, 'second wave, behind the stair door', y=15); mark('M4_9', 49, 9, 51, 24, 'second wave, behind the service door'); mark('M4_10', 53, 9, 51, 24, 'second wave, behind the service door')
 mark('M4_11', -21, -80, -21, 0, 'HEAVY: comes down the ramp, slowly'); mark('HeavyIn', -20, -6, -18, 60, 'he is seen here first, dark in front of the ramp'); mark('HeavyMid', -18, 25, -16, 97, 'he says his line here')
 for i, (x, z) in enumerate(((36.2, 87), (28, 78), (30, 58), (30, 36), (18, 28), (-18, 6), (-18, 30), (2, 30)), 1): mark(f'Push{i}', x, z, -8, 80, 'where the second wave goes first')
-for i, (x, z) in enumerate(((-20, 88), (-10, 71), (4, 65), (4, 44), (-24, 28), (25, 52), (30, 90), (-24.6, 82)), 1): mark(f"Hide{i}", x, z, 0, 55, 'good cover of the player, for bots and film')
-mark('HatSeat', 5.7, 86.8, -12, 86.8, 'VARGO sits here, back seat on her side', y=.9)
-for i, (x, z, y) in enumerate(((5.2, 92.6, 0), (5.2, 98.8, 0), (15, 99.5, 0), (30, 91, 0), (36.3, 88.5, 0), (36.3, 104.8, 7.5), (42.4, 106.5, 7.5), (42.4, 89, 15), (39, 80, 15)), 1): n = [(5.2, 98), (15, 99.5), (30, 91), (36.3, 88.5), (36.3, 104), (42.4, 107), (42.4, 90), (39, 80), (39, 76)][i - 1]; mark(f'Hat{i}', x, z, *n, 'the hat walks: car, stair, door', y=y)
+for i, (x, z) in enumerate(((-20, 88), (-10, 71), (4, 90), (4, 44), (-24, 28), (25, 52), (30, 90), (-24.6, 82)), 1): mark(f"Hide{i}", x, z, 0, 55, 'good cover of the player, for bots and film')
+mark('HatSeat', 3.7, 104.8, -12, 104.8, 'VARGO sits here, back seat, behind the window that is open a finger', y=.9)
+for i, (x, z, y) in enumerate(((4.2, 101.2, 0), (14, 99.5, 0), (30, 91, 0), (36.3, 88.5, 0), (36.3, 104.8, 7.5), (42.4, 106.5, 7.5), (42.4, 89, 15), (39, 80, 15)), 1): n = [(14, 99.5), (30, 91), (36.3, 88.5), (36.3, 104), (42.4, 107), (42.4, 90), (39, 80), (39, 76)][i - 1]; mark(f'Hat{i}', x, z, *n, 'the hat walks: car, stair, door', y=y)
 mark('VanJump', -20.6, 16.5, -21, 0, 'he runs here and jumps in'); mark('VanRide', -21, 7, -21, 60, 'he stands in the van, looks back at the deck (floor of the van)', y=2.35); mark('Rosa', -23, -7, -21, -40, 'Rosa at the wheel while the van stands', y=2.6)
-CAMS = dict(CamStreet=((-6, 17.2, -104), (-14, 19, -84), 'the warm booth in the black front'), CamBooth=((-3, 19.5, -86), (-10, 18.6, -70), 'key board and window'), CamRamp=((-11, 11.5, -40), (-18, 4, 60), 'down the ramp, the 2 at the end'),
-            CamDeck=((-18, 4.5, 4), (-10, 5, 97), 'first look into the deck'), CamCap=((-12.6, 4.5, 95.5), (-18, 2.2, 97), 'cap on the seat'), CamHat=((-12.6, 4.5, 99), (30, 5, 92), 'black car, stair, exit light'),
+CAMS = dict(CamStreet=((-6, 17.2, -104), (-14, 19, -84), 'the warm booth in the black front'), CamStreet2=((-8, 19.5, -99), (26, 20, -124), 'along the street'), CamBooth=((-3, 19.5, -86), (-10, 18.6, -70), 'key board and window'), CamRamp=((-11, 11.5, -40), (-18, 4, 60), 'down the ramp, the 2 at the end'),
+            CamDeck=((-18, 4.5, 4), (-10, 5, 97), 'first look into the deck'), CamCap=((-12.6, 4.5, 96.5), (-18, 2.2, 97), 'cap on the seat'), CamHat=((-12.6, 4.5, 98.5), (30, 5, 94), 'black car, stair, exit light'),
             CamVan1=((-9.4, 19.2, -92), (-22, 17.6, -80), 'film: barrier breaks'), CamVan2=((-12, 3, 20), (-21, 5, -20), 'film: the van comes down backwards'), CamVan3=((-26, 8.8, 24), (-21, 3, 6), 'film: doors open, stop'),
             CamCross=((26, 4.5, 57), (-36, 3, 53), 'cross lane 8'), CamLaneD=((18, 4.5, 90), (18, 3, 12), 'lane D, light of car 5'), CamStair=((38, 11.9, 107), (10, 2, 60), 'from the landing over the deck'), CamService=((49, 4.5, 22), (49, 5, 70), 'service passage'))
 for n, (a, b, w) in CAMS.items(): marks[n] = dict(at=list(a), look=[b[0], b[2]], what='camera: ' + w, attr={'Camera': True, 'LookY': b[1], 'Far': round(math.hypot(b[0] - a[0], b[2] - a[2]), 1)})
@@ -174,7 +175,7 @@ def area(name, x0, x1, z0, z1, y0=0, y1=11, what='', **a): areas.append(dict(nam
 
 
 area('STREET', -46, 30, -112, -96, 14, 24, 'sidewalk'); area('BOOTH', -14, 0, -88, -76, 15, 24, 'the booth'); area('RAMPDOWN', RX0, RX1, RZ0, 0, -1, 24, 'ramp: the phone has no bars from here'); area('DECK', X0, X1, 0, Z1, -1, 11, 'the whole deck')
-area('CAR', -24, -10, 88, 106, 0, 9, 'around her car'); area('HATCAR', -6, 14, 82, 94, 0, 9, 'around the black car'); area('STAIR', 33, 45, 84, 110, 0, 16, 'exit stair'); area('SERVICE', 46, 56, 19, 77, 0, 10, 'passage behind the wall', Quiet=.5)
+area('CAR', -24, -10, 88, 106, 0, 9, 'around her car'); area('HATCAR', -8, 14, 97, 110, 0, 9, 'around the black car'); area('STAIR', 33, 45, 84, 110, 0, 16, 'exit stair'); area('SERVICE', 46, 56, 19, 77, 0, 10, 'passage behind the wall', Quiet=.5)
 area('VANSTOP', -27, -14, -8, 20, 0, 9, 'where the van stands: he must be out of here when it comes'); area('MIDDLE', -9, 9, 24, 66, 0, 9, 'the middle of the deck')
 area('LANE_B', -27, -9, 0, 89, 0, 9, 'lane of key 2'); area('LANE_D', 9, 27, 20, 97, 0, 9, 'lane of key 5'); area('LANE_X3', -28, 45, 47, 62, 0, 9, 'cross lane of key 8'); area('LANE_X2', -28, 28, 24, 32, 0, 9, 'cross lane of key 11')
 beams = []
@@ -220,8 +221,8 @@ L = dict(ramps=[['Ramp wet', RX0, RX1, RZ1, RZ0, 0, STREET], ['Stair 1', 33.5, 3
          ground=[['Road', -60, 40, -130, -106, 14.4, 'asphalt'], ['Walk', -60, 40, -106, -96, 15, 'slab'], ['WalkFar', -60, 40, -140, -130, 15, 'slab'], ['Entrance wet', RX0, LANE, -96, RZ0, 15, 'concrete'], ['Entrance', LANE, 0, -96, RZ0, 15, 'dry'],
                  ['Foot wet', RX0, RX1, RZ1, 12, 0, 'concrete'], ['StairLanding', 33.5, 45, 104, 110, 7.5, 'dry'], ['StairTop', 33, 45, 74, 90, 15, 'dry'], ['Deck', X0, X1, 0, Z1, 0, 'dry'], ['Service', 46, 56, 3, 77, 0, 'dry']],
          zoneBoxes=[['Street', -60, 40, -141, -96], ['Booth', -14, 0, -88, -76], ['Entrance', RX0, 0, -96, -66], ['Ramp', RX0, RX1, -66, -4], ['Stair', 33, 45, 84, 110], ['Service', 45.5, 57, 2, 78], ['Row1', X0, 45.5, -4, 27.5], ['Row2', X0, 45.5, 27.5, 54.5], ['Row3', X0, 45.5, 54.5, 81.5], ['Row4', X0, 45.5, 81.5, Z1]],
-         zones=dict(Street=['S1', 'B1', 'H1', 'H2', 'P1'], Booth=['B1', 'H1', 'H2', 'P1', 'P2', 'HL2', 'S1'], Entrance=['H1', 'H2', 'B1', 'P1', 'HL2', 'P2', 'P3', 'S1'], Ramp=['HL2', 'P1', 'P2', 'P3', 'R1A', 'M1B', 'R1B', 'M1A', 'H2'],
-                    Stair=['T1', 'EX'] + heads + ['R4B', 'M4C', 'R4A', 'R3B', 'R3A'], Service=['V1', 'V2'] + heads + ['R2B', 'R3B', 'M2C', 'M3C'], Row1=zone(1, ['P3']), Row2=zone(2), Row3=zone(3), Row4=zone(4, ['C2', 'EX'])),
+         zones=dict(Street=['S1', 'B1', 'H1', 'H2', 'P1'], Booth=['B1', 'H1', 'H2', 'P1', 'P2', 'HL2', 'S1'], Entrance=['H1', 'H2', 'B1', 'P1', 'HL2', 'P2', 'P3', 'S1'], Ramp=['HL2', 'P1', 'P2', 'P3', 'TW', 'R1A', 'M1B', 'R1B', 'M1A', 'H2'],
+                    Stair=['T1', 'EX'] + heads + ['R4B', 'M4C', 'R4A', 'R3B', 'R3A'], Service=['V1', 'V2'] + heads + ['R2B', 'R3B', 'M2C', 'M3C'], Row1=zone(1, ['P3']), Row2=zone(2), Row3=zone(3, ['TW']), Row4=zone(4, ['C2', 'EX', 'TW'])),
          runoff=[['ramp gutter', -27.4, -27.4, .03, RZ1, 0, 1.4]], glints=[['S1', 21, 20.5, 1.8, 7, 1, 'Glint'], ['H1', 10.4, 10, .9, 7, .8, 'Glint'], ['H2', 10.4, 10, .9, 7, .7, 'Glint'], ['P3', 8.2, 7.8, .9, 7, .7, 'Glint'], ['HL2', 2.2, 1.7, 1.2, 7, 1, 'Glint']],
          covers=[['Entrance', -29, 1, 14, 27, -96, RZ0], ['Ramp', RX0 - 1, RX1 + 1, -1, 27, RZ0, 0], ['Deck', X0 - 1, 57, -1, 27, -1, Z1 + 1]], curtains=[['Entrance', RX0, 0, 15, 25, -96.4, -96.4]],
          drips=[['entrance edge', RX0, 0, 25, 15, -96.7, -96.7]], streams=[['ramp gutter', -27.4, 20, 15, -70.5, .7]], steam=[['fan', 44.6, 6.6, 55, [-1, .1, 0], 6, 1.2, 5, 2.4, [214, 226, 218], .16, False]], puddles=[], windowsLit=[],

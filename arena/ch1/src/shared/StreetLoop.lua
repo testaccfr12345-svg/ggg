@@ -4,17 +4,18 @@
 -- FLAGS, server word { "flag", name, value }
 --   loop          "go" 62 studs/s · "cruise" 46 · "slow" 30 · "brake" "brake2" .. Rosa stands on it (14 for 2.4 s, then cruise; a new word every time, else nothing changes) · "stop" · or a number. The first one after a start or a fall counts at once, without speeding up
 --   loop_road     "streets" (as from the beginning) · "bridge" (the next free piece is its head, then it goes on as long as you want)
---   loop_shut     true: both back doors are pulled shut (the use `doors` sets it) · nil: they swing, in bends they slam and hide the road for about two seconds: time to reload
+--   loop_shut     true: both back doors are pulled shut (the use `doors` sets it) · nil: they swing. The first bend, and then the next one after 30 s, slams both shut for about 3 s: time to reload. In the others one wing only swings
 --   loop_fire     false: nobody shoots at the van
---   loop_Car1 loop_Car2 loop_Black     "come" (out of the dark, then he hangs on, 18 to 70 studs behind) · "ram" "ram2" "ram3" (a run-up of 1.4 s, a blow, he drops back and hunts on) · "leave"
+--   loop_Car1 loop_Car2 loop_Black     "come" (out of the dark, then he hangs on, 18 to 70 studs behind) · "near" (he is there, 30 studs behind: while the doors are shut) · "side" (shoots out of the next side street, at most 6 s later) · "ram" "ram2" .. (a run-up of 1.4 s, a blow, he drops back and hunts on. Before his first blow the black one can not be stopped) · "leave"
 --   broke_Car1 ..  set by the director when a radiator is done: that car does not come back
 -- EVENTS of a beat (on = { ["ride:left"] = { again = true, ... } })
---   ride:left ride:right      1.3 s before a bend · ride:bridge ride:land       the back wheels are on the bridge, on land again · ride:stopped
---   shotAt:Car1               a bullet in his radiator · broke:Car1   it was the last one: steam, dark, he rolls out · ride:out:Car1   he is out of sight or stands still
+--   ride:left ride:right      1.3 s before a bend · ride:slam   it is one of those that slam the doors · ride:open   they fall open again · ride:bridge ride:land       the back wheels are on the bridge, on land again · ride:stopped
+--   shotAt:Car1               a bullet in his radiator or a front tire · broke:Car1   it was the eighth, or the second tire is flat: steam, dark, he rolls out · ride:out:Car1   he is out of sight or stands still
 --   ride:aim:Car1             his window comes down and his lamps glare: 1.3 s. Any bullet that hits the car now spoils it · ride:hit:1 :2 :3   it was not spoiled: a burst in the van (3 = back to the checkpoint)
 --   ride:ram:Black            1.4 s before the blow · ride:rammed:Black
+-- The driver of the black car: { "order", "BODYGUARD", "ride", "Black", { seat = "SeatD" } }, when it stands { seat = "Stand", pose = "stand" }: beside his door, the road carries him away with the car
 -- FUNCTIONS (only for scenes and tests)
---   StreetLoop.start(map) .stop() .set(name, value) = a flag only on this screen · StreetLoop.state() -> { v, turn, gforce, bridge, way, doors = 0..1, hits, gap = { Car1 = studs }, left = { Car1 = bullets } }   the same table every time
+--   StreetLoop.start(map) .stop() .set(name, value) = a flag only on this screen · StreetLoop.state() -> { v, turn, gforce, bridge, way (studs), piece, doors = 0..1, hits, gap = { Car1 = studs }, left = { Car1 = bullets } }   the same table every time
 --   StreetLoop.bullet(part, point)   what a gun hit. Guns need not know: RS.Struck "bullet" and GunFx.hit both end here, one bullet counts once
 --   StreetLoop.pose(length, turn, u) -> CFrame   the middle line of a piece (build step and mesh maker use the same curve)
 -- The clock is Clock.now: in a pause everything stands. A frame makes no tables. Numbers of the pieces and cars: maps/Map_M4b/layout.json
@@ -34,6 +35,7 @@ local REAR = 9.2 -- the rear bumper
 local LEAN, DIP = 0.0024, 0.0013 -- radians for a stud/s2: the body on its springs
 local NEED = 8 -- bullets for a radiator
 local AIM, PAUSE = 1.3, 3.4 -- seconds: he aims so long, so long nobody does
+local SLAM = 30 -- seconds between two bends that slam the doors
 local LIGHTS = { [0] = 2, 3, 4, 5 } -- street lamps that really shine, by level
 local APART = 45 -- studs from lamp to lamp
 
@@ -83,7 +85,7 @@ local flags = {}
 local P, C, fixed = {}, {}, 0 -- parts and their places for BulkMoveTo. The first ones belong to van and cars
 local dirty = true
 local S = { s = 0, v = 0, a = 0, target = 0, stamp = 0, last = 0, now = 0, turn = 0, g = 0, settle = 0, hits = 0, bridge = false, x = 0, yaw = 0, spin = 0, headed = false,
-	roll = 0, rollV = 0, pitch = 0, pitchV = 0, shy = 0, shyV = 0, nextStreet = 1, nextSpan = 1, lap = 0 }
+	roll = 0, rollV = 0, pitch = 0, pitchV = 0, shy = 0, shyV = 0, nextStreet = 1, nextSpan = 1, lap = 0, slammed = -1e3, dt = 0 }
 local W = CF() -- the whole world as the van sees it
 local van = { doors = {}, parts = {}, rel = {}, kind = {} }
 local lamps, lampAt, lampOf = {}, 0, {} -- pool of lights · lamps given out so far · queue of lamps on the way
@@ -121,7 +123,7 @@ local function put(name, flip)
 	end
 	q.piece, q.flip, q.len, q.turn = p, flip, p.len, flip and -p.turn or p.turn
 	q.base = flip and q.frame * HALF * pose(p.len, p.turn, p.len):Inverse() or q.frame
-	q.told, q.entered = false, false
+	q.told, q.entered, q.hard = false, false, false
 	p.busy = true
 	count += 1
 	dirty = true
@@ -242,6 +244,7 @@ local function steam(c)
 	c.steam.Enabled = c.hits > 0
 end
 local function glow(c, k) -- 0 dark, 1 on, 2 glaring
+	k = c.dark and 0 or k -- the black one drives without lamps
 	if c.lit ~= k then
 		c.lit = k
 		c.light.Enabled = k > 0
@@ -269,13 +272,44 @@ local function hide(c)
 	end
 end
 local function come(c, gap)
-	c.state, c.hits, c.gap, c.rate, c.v, c.x, c.xv, c.yaw, c.since, c.ram = "hunt", 0, gap, 10, S.v, c.lane, 0, 0, S.now, 0
+	c.state, c.hits, c.gap, c.rate, c.v, c.x, c.xv, c.yaw, c.since, c.ram = "hunt", 0, gap, gap > 60 and -26 or 0, S.v, c.lane, 0, 0, S.now, 0
+	c.flat, c.flatL, c.flatR, c.sink, c.gone, c.rammed = 0, false, false, 0, false, false
 	c.s = S.s - REAR - c.nose - gap
 	glow(c, 1)
 	steam(c)
 	c.steam:Clear()
 	dirty = true
 	sound(c.root, "car_chase", { lead = true })
+end
+local function sideStreet(c) -- waits until an open side street has just gone past the van. nil = not yet
+	for i = 0, count - 1 do
+		local q = seg(i)
+		local u, side = q.piece.sideU, q.piece.sideX
+		if u then
+			local at = q.s + (q.flip and q.len - u or u)
+			if S.s - at > 26 and S.s - at < 60 then
+				come(c, S.s - at - REAR - c.nose)
+				c.state, c.turnS, c.from = "side", at, q.flip and -side or side
+				c.x = c.from * 70
+				return
+			end
+		end
+	end
+end
+local function side(c) -- out of the houses, over the kerb, the tail swings round
+	local t = S.now - c.since
+	local a, b = clamp(t / 1.15, 0, 1), clamp((t - 0.7) / 0.75, 0, 1)
+	local before, was = c.s, c.x
+	c.x = c.from * 70 + (c.lane - c.from * 70) * (a * (1.6 - 0.6 * a))
+	b = b * b * (3 - 2 * b)
+	c.yaw = c.from * 1.5 * (1 - b)
+	c.v = (S.v + 14) * b
+	c.s += c.v * S.dt
+	c.spin += abs(c.x - was)
+	c.gap = S.s - REAR - c.nose - c.s
+	if t > 1.5 then
+		c.state, c.xv, c.rate, c.since = "hunt", 0, S.v - c.v, S.now
+	end
 end
 local function die(c)
 	c.state, c.since = "dead", S.now
@@ -291,7 +325,7 @@ end
 local LAST = { at = 0, n = 0, point = V3(0, 1e5, 0) } -- the last shot: a shell of buckshot counts twice at most
 function StreetLoop.bullet(part, point)
 	local c = on and cars[part]
-	if not c or c.state ~= "hunt" and c.state ~= "ram" then
+	if not c or c.state ~= "hunt" and c.state ~= "ram" and c.state ~= "side" then
 		return
 	end
 	local now = os.clock()
@@ -308,9 +342,21 @@ function StreetLoop.bullet(part, point)
 	end
 	if part.Name == "Radiator" then
 		c.hits += (S.stamp > S.now and c.gap < 24) and 2 or 1 -- Rosa brakes: his nose is right in front of you
+		if c.dark and not c.rammed then -- the black one is Rosa's: three bullets stay over until he has rammed and she brakes
+			c.hits = min(c.hits, NEED - 3)
+		end
 		steam(c)
 		event("shotAt:" .. c.name)
 		if c.hits >= NEED then
+			die(c)
+		end
+	elseif (c.rammed or not c.dark) and (part.Name == "TireL" and not c.flatL or part.Name == "TireR" and not c.flatR) then
+		c[part.Name == "TireL" and "flatL" or "flatR"] = true
+		c.flat += 1
+		c.xv += part.Name == "TireL" and -7 or 7 -- it drags him to that side
+		sound(c.root, "tyre_burst")
+		event("shotAt:" .. c.name)
+		if c.flat == 2 then
 			die(c)
 		end
 	end
@@ -333,7 +379,7 @@ local function hunt(c, dt)
 				c.rate = -max(0, c.gap) / max(left, dt) * (0.55 + 0.9 * (1 - left))
 			end
 		elseif c.ram < 9 then
-			c.ram, c.gap, c.rate = 10, 0, 17
+			c.ram, c.gap, c.rate, c.rammed = 10, 0, 17, true
 			jolt(-0.55, c.x * 0.02 + 0.18, 0.2)
 			for _, d in ipairs(van.doors) do
 				d.w += d == van.doors[1] and -260 or -190
@@ -354,7 +400,7 @@ local function hunt(c, dt)
 			goal = 9
 		end
 	end
-	if c.name == "Black" and c.state == "hunt" and shooter ~= c and S.stamp <= S.now then -- he will not hold still for you, only when Rosa brakes
+	if c.name == "Black" and c.state == "hunt" and S.stamp <= S.now then -- he will not hold still for you, only when Rosa brakes
 		lane = 7.5 * sin(t * 0.9) + 2 * sin(t * 2.3)
 	end
 	if c.state ~= "ram" or c.ram > 9 then
@@ -396,7 +442,7 @@ local function roll(c, dt) -- without water: he coasts to the kerb. The black on
 	c.off = c.gap > BEHIND - 30 or age > 30
 end
 local function shots(dt) -- one at a time leans out. First his lamps glare, then he shoots
-	if flags.loop_fire == false or van.shut > 0.6 and burst == 0 then
+	if flags.loop_fire == false or van.shut > 0.6 and (not shooter or burst == 0) then
 		if shooter then
 			glow(shooter, 1)
 			shooter = nil
@@ -409,7 +455,7 @@ local function shots(dt) -- one at a time leans out. First his lamps glare, then
 			local best
 			for _, name in ipairs(order) do
 				local c = cars[name]
-				if c.state == "hunt" and S.now - c.since > 5 and c.gap < 74 and (not best or c.lastShot < best.lastShot) then
+				if c.state == "hunt" and not c.dark and S.now - c.since > 5 and c.gap < 74 and (not best or c.lastShot < best.lastShot) then
 					best = c
 				end
 			end
@@ -457,18 +503,20 @@ end
 local function doors(dt)
 	local q = find(S.s)
 	local t = q.turn ~= 0 and (S.s - q.s) / q.len or 0
-	local strong = abs(S.g) > 5
+	local slam = q.hard and t > 0.1 and t < 0.86
+	if van.slam ~= slam then
+		if van.slam and not slam and on then
+			event("ride:open")
+		end
+		van.slam = slam
+	end
 	van.shut = 1
 	for i, d in ipairs(van.doors) do
 		local goal = 103 + 3 * noise(S.now * 3, i * 9) * min(1, S.v / 30)
-		if flags.loop_shut then
+		if flags.loop_shut or slam and (t > 0.16 or (q.turn > 0) == (i == 1)) then -- the wing on the outside first, then the other
 			goal = 0
-		elseif strong then -- the bend throws one of them shut, when the van swings back the other one follows
-			if (q.turn > 0) == (i == 1) then
-				goal = t > 0.18 and t < 0.74 and 0 or goal
-			else
-				goal = t > 0.42 and t < 0.9 and 0 or goal
-			end
+		elseif abs(S.g) > 6 and (q.turn > 0) == (i == 1) then -- a softer bend: one wing swings half shut
+			goal = 58
 		end
 		d.w += ((goal - d.a) * (goal == 0 and 34 or 20) - d.w * 5) * dt
 		d.a += d.w * dt
@@ -540,7 +588,7 @@ local function lights()
 	end
 	for _, name in ipairs(order) do
 		local c = cars[name]
-		if c.state ~= "away" and c.lit > 0 then
+		if c.shown and c.lit > 0 then
 			local p = c.cf * CF(0, 1.9, -c.nose)
 			streak(c.streak, p.X, p.Y, p.Z, 1)
 		elseif c.streak.show then
@@ -561,7 +609,8 @@ local function gather() -- who moves from now on
 	local n = #van.parts
 	for _, name in ipairs(order) do
 		local c = cars[name]
-		if c.state ~= "away" then
+		c.shown = c.state ~= "away" and c.state ~= "wait"
+		if c.shown then
 			for _, p in ipairs(c.parts) do
 				n += 1
 				P[n] = p
@@ -580,7 +629,7 @@ local function fresh() -- a start, or a new try after a fall
 	S.settle = -1
 	S.v, S.a, S.stamp = 0, 0, 0
 	S.roll, S.rollV, S.pitch, S.pitchV, S.shy, S.shyV = 0, 0, 0, 0, 0, 0
-	S.hits, shooter, shootAt, burst = 0, nil, S.now + 6, 0
+	S.hits, shooter, shootAt, burst, S.slammed = 0, nil, S.now + 6, 0, -1e3
 	for _, name in ipairs(order) do
 		cars[name].hits = 0
 		hide(cars[name])
@@ -614,9 +663,18 @@ local function apply(name, value) -- a flag has changed
 	end
 	local c = cars[string.match(name, "^loop_(%w+)$") or ""]
 	if c then
-		if value == "come" and c.state == "away" and not flags["broke_" .. c.name] then
-			c.gone = false
-			come(c, 215)
+		if (value == "come" or value == "near") and c.state == "away" and not flags["broke_" .. c.name] then
+			come(c, value == "near" and 30 or 215)
+			if c.dark then -- the road belongs to him: the others give way
+				for _, other in ipairs(order) do
+					if cars[other].state == "hunt" then
+						cars[other].state = "leave"
+						glow(cars[other], 1)
+					end
+				end
+			end
+		elseif value == "side" and c.state == "away" and not flags["broke_" .. c.name] then
+			c.state = "wait"
 		elseif value == "leave" and c.state == "hunt" then
 			c.state = "leave"
 		elseif type(value) == "string" and string.sub(value, 1, 3) == "ram" and c.state == "hunt" then
@@ -642,7 +700,7 @@ local function step()
 	if dt <= 0 then
 		return -- pause
 	end
-	S.now = now
+	S.now, S.dt = now, dt
 	if S.settle > 0 then
 		S.settle -= dt
 		if S.settle > 0 then
@@ -697,6 +755,11 @@ local function step()
 	if not soon.told then
 		soon.told = true
 		if soon.turn ~= 0 then
+			soon.hard = S.now - S.slammed > SLAM and not S.bridge and not flags.loop_shut
+			if soon.hard then
+				S.slammed = S.now
+				event("ride:slam")
+			end
 			event(soon.turn > 0 and "ride:left" or "ride:right")
 		end
 	end
@@ -738,7 +801,11 @@ local function step()
 	local at = #van.parts
 	for _, name in ipairs(order) do
 		local c = cars[name]
-		if c.state == "dead" then
+		if c.state == "wait" then
+			sideStreet(c)
+		elseif c.state == "side" then
+			side(c)
+		elseif c.state == "dead" then
 			roll(c, dt)
 		elseif c.state == "leave" then
 			c.rate += (30 - c.rate) * min(1, dt)
@@ -751,9 +818,10 @@ local function step()
 				glow(c, 1)
 			end
 		end
-		if c.state ~= "away" then
+		if c.shown then
 			c.spin += c.v * dt
-			c.cf = W * place(c.s) * CF(c.x, 0.02 * noise(c.s / 5, c.lane), 0) * ANG(0, c.yaw, 0)
+			c.sink += (min(1, c.flat) - c.sink) * min(1, dt * 6)
+			c.cf = W * place(c.s) * CF(c.x, 0.02 * noise(c.s / 5, c.lane), 0) * ANG(-0.03 * c.sink, c.yaw, c.flatL ~= c.flatR and (c.flatL and 0.035 or -0.035) * c.sink or 0)
 			local turn = ANG(-(c.spin / 1.07) % (2 * math.pi), 0, 0)
 			for i, rel in ipairs(c.rel) do
 				C[at + i] = c.wheel[i] and c.cf * CF(rel.Position) * turn * rel.Rotation or c.cf * rel
@@ -810,9 +878,10 @@ end
 
 function StreetLoop.state()
 	out.v, out.turn, out.gforce, out.bridge, out.way, out.doors, out.hits = S.v, S.turn, S.g, S.bridge, S.s, 1 - (van.shut or 0), S.hits
+	out.piece = count > 0 and find(S.s).piece.name or nil
 	for _, name in ipairs(order) do
 		local c = cars[name]
-		out.gap[name] = c.state ~= "away" and c.gap or nil
+		out.gap[name] = c.shown and c.gap or nil
 		out.left[name] = max(0, NEED - c.hits)
 	end
 	return out
@@ -863,7 +932,7 @@ end
 local function readPieces()
 	for _, m in ipairs(map.Loop:GetChildren()) do
 		local home = m:GetPivot()
-		local p = { name = m.Name, len = m:GetAttribute("Length"), turn = m:GetAttribute("Turn") or 0, kind = m:GetAttribute("Kind"), parts = {}, rel = {}, lamps = {}, busy = false }
+		local p = { name = m.Name, len = m:GetAttribute("Length"), turn = m:GetAttribute("Turn") or 0, kind = m:GetAttribute("Kind"), sideU = m:GetAttribute("SideU"), sideX = m:GetAttribute("SideX"), parts = {}, rel = {}, lamps = {}, busy = false }
 		for _, x in ipairs(m:GetDescendants()) do
 			if x:IsA("BasePart") then
 				local rel = home:ToObjectSpace(x.CFrame)
@@ -889,7 +958,7 @@ local function readCars()
 	for _, m in ipairs(map.Moving:GetChildren()) do
 		if m:GetAttribute("Chase") then
 			local home = m:GetPivot()
-			local c = { name = m.Name, model = m, root = m.PrimaryPart, nose = m:GetAttribute("Nose"), lane = m:GetAttribute("Lane"), near = m:GetAttribute("Near"), far = m:GetAttribute("Far"), parts = {}, rel = {}, wheel = {}, eyes = {}, flare = {}, state = "away", hits = 0, gap = 0, rate = 0, s = 0, v = 0,
+			local c = { name = m.Name, model = m, root = m.PrimaryPart, dark = m:GetAttribute("Dark") == true, shown = false, flat = 0, sink = 0, nose = m:GetAttribute("Nose"), lane = m:GetAttribute("Lane"), near = m:GetAttribute("Near"), far = m:GetAttribute("Far"), parts = {}, rel = {}, wheel = {}, eyes = {}, flare = {}, state = "away", hits = 0, gap = 0, rate = 0, s = 0, v = 0,
 				x = 0, xv = 0, yaw = 0, spin = 0, lit = -1, lastShot = 0, since = 0, ram = 0, cf = home }
 			for _, p in ipairs(m:GetDescendants()) do
 				if p:IsA("BasePart") then

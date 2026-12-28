@@ -32,7 +32,7 @@ Tests: `walk_server.lua`, `walk_client.lua` (ways), `look_client.lua` (pictures)
 |RAMPDOWN|-28 -8|-70 0|-1 24|ramp: the phone has no bars from here|
 |DECK|-45 45|0 110|-1 11|the whole deck|
 |CAR|-24 -10|88 106|0 9|around her car|
-|HATCAR|-6 14|82 94|0 9|around the black car|
+|HATCAR|-8 14|97 110|0 9|around the black car|
 |STAIR|33 45|84 110|0 16|exit stair|
 |SERVICE|46 56|19 77|0 10|passage behind the wall|
 |VANSTOP|-27 -14|-8 20|0 9|where the van stands: he must be out of here when it comes|
@@ -46,18 +46,18 @@ Tests: `walk_server.lua`, `walk_client.lua` (ways), `look_client.lua` (pictures)
 |name|x y z|what|
 |---|---|---|
 |BOOTH|-3 15 -100|checkpoint: on the sidewalk, the warm window in front|
-|CAP|-12.8 0 94|checkpoint: beside her open window|
-|HOLD|-12.8 0 100|checkpoint: behind her car|
+|CAP|-12.8 0 98.5|checkpoint: beside her open window|
+|HOLD|-14 0 106.5|checkpoint: behind her car|
 |ROWS|-4 0 63|checkpoint: behind the low wall in the middle|
 |VAN|-18 0 24|checkpoint: in sight of the ramp|
 |KeyBoard|-11.6 15 -78.4|he stands here at the key board, the window to the ramp is right beside it|
 |BoothWindow|-9.4 15 -77.6|here he sees the light on the ramp when he presses|
-|CapUse|-13 0 96|he takes the cap here|
+|CapUse|-13 0 97.4|he takes the cap here|
 |M4_1|-20 0 66|beat 4.3: in lane B|
 |M4_2|-13 0 50|beat 4.3: in lane B|
 |M4_3|-31 0 86.5|beat 4.3: between the low wall and the cars|
-|M4_4|0 0 81|beat 4.3: behind the black car|
-|M4_5|14 0 86|beat 4.3: in lane D|
+|M4_4|1 0 84|beat 4.3: in the middle, behind the low wall|
+|M4_5|13 0 88|beat 4.3: in lane D|
 |M4_6|20 0 70|beat 4.3: in lane D|
 |SPY|30 0 90.5|by the stair, eyes on the floor|
 |SpyOut|24 0 104|he backs into the corner when it starts|
@@ -88,31 +88,31 @@ Tests: `walk_server.lua`, `walk_client.lua` (ways), `look_client.lua` (pictures)
 |Push8|2 0 30|where the second wave goes first|
 |Hide1|-20 0 88|good cover of the player, for bots and film|
 |Hide2|-10 0 71|good cover of the player, for bots and film|
-|Hide3|4 0 65|good cover of the player, for bots and film|
+|Hide3|4 0 90|good cover of the player, for bots and film|
 |Hide4|4 0 44|good cover of the player, for bots and film|
 |Hide5|-24 0 28|good cover of the player, for bots and film|
 |Hide6|25 0 52|good cover of the player, for bots and film|
 |Hide7|30 0 90|good cover of the player, for bots and film|
 |Hide8|-24.6 0 82|good cover of the player, for bots and film|
-|HatSeat|5.7 0.9 86.8|VARGO sits here, back seat on her side|
-|Hat1|5.2 0 92.6|the hat walks: car, stair, door|
-|Hat2|5.2 0 98.8|the hat walks: car, stair, door|
-|Hat3|15 0 99.5|the hat walks: car, stair, door|
-|Hat4|30 0 91|the hat walks: car, stair, door|
-|Hat5|36.3 0 88.5|the hat walks: car, stair, door|
-|Hat6|36.3 7.5 104.8|the hat walks: car, stair, door|
-|Hat7|42.4 7.5 106.5|the hat walks: car, stair, door|
-|Hat8|42.4 15 89|the hat walks: car, stair, door|
-|Hat9|39 15 80|the hat walks: car, stair, door|
+|HatSeat|3.7 0.9 104.8|VARGO sits here, back seat, behind the window that is open a finger|
+|Hat1|4.2 0 101.2|the hat walks: car, stair, door|
+|Hat2|14 0 99.5|the hat walks: car, stair, door|
+|Hat3|30 0 91|the hat walks: car, stair, door|
+|Hat4|36.3 0 88.5|the hat walks: car, stair, door|
+|Hat5|36.3 7.5 104.8|the hat walks: car, stair, door|
+|Hat6|42.4 7.5 106.5|the hat walks: car, stair, door|
+|Hat7|42.4 15 89|the hat walks: car, stair, door|
+|Hat8|39 15 80|the hat walks: car, stair, door|
 |VanJump|-20.6 0 16.5|he runs here and jumps in|
 |VanRide|-21 2.4 7|he stands in the van, looks back at the deck (floor of the van)|
 |Rosa|-23 2.6 -7|Rosa at the wheel while the van stands|
 |CamStreet|-6 17.2 -104|camera: the warm booth in the black front|
+|CamStreet2|-8 19.5 -99|camera: along the street|
 |CamBooth|-3 19.5 -86|camera: key board and window|
 |CamRamp|-11 11.5 -40|camera: down the ramp, the 2 at the end|
 |CamDeck|-18 4.5 4|camera: first look into the deck|
-|CamCap|-12.6 4.5 95.5|camera: cap on the seat|
-|CamHat|-12.6 4.5 99|camera: black car, stair, exit light|
+|CamCap|-12.6 4.5 96.5|camera: cap on the seat|
+|CamHat|-12.6 4.5 98.5|camera: black car, stair, exit light|
 |CamVan1|-9.4 19.2 -92|camera: film: barrier breaks|
 |CamVan2|-12 3 20|camera: film: the van comes down backwards|
 |CamVan3|-26 8.8 24|camera: film: doors open, stop|
@@ -145,7 +145,7 @@ Tests: `walk_server.lua`, `walk_client.lua` (ways), `look_client.lua` (pictures)
 |main|M1A M1B M1C M2A M2B M2C M3A M3B M3C M4A M4B M4C|
 |row2|R2A R2B|
 |row3|R3A R3B|
-|row4|R4A R4B|
+|row4|R4A R4B TW|
 |booth|B1|
 |entrance|H1 H2|
 |ramp|P1 P2 P3|

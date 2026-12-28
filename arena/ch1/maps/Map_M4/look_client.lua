@@ -9,10 +9,12 @@ end
 light()
 local s = map:FindFirstChildOfClass("Sky") if s then s:Clone().Parent = L end
 T.clean()
+for _, p in T.char():GetDescendants() do if p:IsA('BasePart') or p:IsA('Decal') then p.LocalTransparencyModifier = 1 if p:IsA('BasePart') then p.Transparency = 1 end end end
 local t0, i = T.now(), 0
 for _, n in string.split(workspace:GetAttribute("Cams") or "CamStreet,CamBooth,CamRamp,CamDeck,CamCap,CamHat,CamLaneD,CamStair,CamCross,CamService", ",") do
 	local flash = string.match(n, "%+(.+)$")
 	n = string.gsub(n, "%+.*$", "")
+	if n == "free" then T.cam() break end -- the player's own eye again
 	local m = map.Marks[n]
 	if flash then for _, f in string.split(flash, "/") do map:SetAttribute("F_" .. f, true) end end
 	local at = m.Position - Vector3.new(0, 0.2, 0)

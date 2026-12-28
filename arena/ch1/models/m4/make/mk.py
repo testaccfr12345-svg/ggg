@@ -249,9 +249,14 @@ def inset(poly, d):
     return out
 
 
-def hide_cull(o, floor=False, wall=False, rays=40, reach=60, front=False):
+def hide_cull(o, floor=False, wall=False, rays=40, reach=60, front=False, also=()):
     """takes away faces nobody can see: buried in other parts, on the floor (y = 0), on the wall (z = 0). front: seen only from +z (things in a cupboard)"""
-    bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table(); tree = BVHTree.FromBMesh(bm); rnd = random.Random(1); dead = []
+    bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table(); tree = BVHTree.FromBMesh(bm)
+    if also:    # other things that cover it
+        V, F_ = [], []
+        for q in (o, *also): n0 = len(V); V += [v.co.copy() for v in q.data.vertices]; F_ += [[n0 + i for i in p.vertices] for p in q.data.polygons]
+        tree = BVHTree.FromPolygons(V, F_)
+    rnd = random.Random(1); dead = []
     dirs = []
     while len(dirs) < rays:
         d = Vector((rnd.gauss(0, 1), rnd.gauss(0, 1), rnd.gauss(0, 1)))
@@ -765,7 +770,7 @@ def hinge(h, r3):
     return o
 
 
-def write(name, meshes, colliders=(), hinges=(), lights=(), tags=(), attrs=None, pivot='middle of the foot', note='', group='m4', shadow=True):
+def write(name, meshes, colliders=(), hinges=(), lights=(), tags=(), attrs=None, pivot='middle of the foot', note='', group='m4', shadow=True, points=None):
     """meshes = {name: (object, how)}; how = {'set': 'Safe'} or {'color': [r, g, b], 'material': 'Neon', 'transparency': t}, more keys go into the file as they are.
     colliders = [(at, size[, yaw])], hinges = see hinge(), lights = [{at, kind, color, ...}]"""
     r3 = lambda v: [round(float(q), 4) + 0.0 for q in v]; info = {}; tot = 0; los = []; his = []; obs = []
@@ -795,6 +800,7 @@ def write(name, meshes, colliders=(), hinges=(), lights=(), tags=(), attrs=None,
          'colliders': [{'at': r3(c[0]), 'size': r3(c[1]), 'yaw': c[2] if len(c) > 2 else 0} for c in colliders], 'hinges': [hinge(h, r3) for h in hinges],
          'lights': [{**l, 'at': r3(l['at'])} for l in lights], 'tags': list(tags), 'kind': (attrs or {}).get('Kind', ''), 'attributes': attrs or {}, 'castShadow': shadow}
     if note: e['note'] = note
+    if points: e['points'] = {k: r3(v) for k, v in points.items()}
     d['models'] = [m for m in d['models'] if m['name'] != name] + [e]; d['models'].sort(key=lambda m: (m['group'], m['name'])); save_manifest(d)
     print('wrote', name, tot, 'tris', e['size'], {k: v['triangles'] for k, v in info.items()}, flush=True); return e
 

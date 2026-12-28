@@ -115,13 +115,13 @@ for _, p in her:GetChildren() do -- grey step: its own colour, its picture comes
 	end
 end
 her.WinFR:Destroy() -- rolled down: the way to the cap
-cars.HatCar.WinRL.CFrame *= CF(0, -0.32, 0) -- open a finger
+cars.HatCar.WinRR.CFrame *= CF(0, -0.32, 0) -- open a finger
 local inside = her:GetPivot()
 local cap = thing("Cap", { Kind = "item", Id = "cap" }, "Props")
 M:part(V(0.95, 0.42, 0.95), inside * CF(1.15, 2.05, 0.1), { 158, 34, 30 }, "Fabric", cap, { Name = "Crown", CanCollide = false })
 M:part(V(0.85, 0.07, 0.6), inside * CF(1.15, 1.9, -0.6), { 140, 30, 28 }, "Fabric", cap, { Name = "Peak", CanCollide = false })
 M:part(V(0.7, 0.02, 1), inside * CF(0.9, 2.98, -3.1) * CFrame.Angles(math.rad(-20), 0, 0), { 222, 220, 206 }, "SmoothPlastic", "Props", { Name = "Ticket", CanCollide = false })
-local seat = M:part(V(1, 0.2, 1), cars.HatCar:GetPivot() * CF(-1.2, 1, 1.7), { 40, 40, 42 }, "Fabric", cars.HatCar, ghost("SeatRL"))
+local seat = M:part(V(1, 0.2, 1), cars.HatCar:GetPivot() * CF(1.2, 1, 1.7), { 40, 40, 42 }, "Fabric", cars.HatCar, ghost("SeatRR"))
 seat = M:part(V(1, 0.2, 1), cars.HatCar:GetPivot() * CF(-1.2, 1, -0.7), { 40, 40, 42 }, "Fabric", cars.HatCar, ghost("SeatFL"))
 for _, w in L.beams do -- the light of the keys: ends of both lenses, and the box of floor it reaches
 	local m = cars[w.car]
@@ -210,7 +210,7 @@ end
 local function van(name, at, back)
 	local m = thing(name, { Kind = "car" })
 	for _, c in D.colliders do
-		if not c.part then
+		if not c.part or c.part == "SideDoor" then
 			M:part(V(c.size[1], c.size[2], c.size[3]), at * CF(c.at[1], c.at[2], c.at[3]), { 206, 208, 204 }, "Metal", m, { Name = "Body" })
 		end
 	end
@@ -233,7 +233,9 @@ local function van(name, at, back)
 	end
 	M:part(V(1.4, 0.2, 1.4), at * CF(-1.6, 3.1, -4.6), { 40, 42, 44 }, "Fabric", m, ghost("SeatRosa"))
 	M:part(V(1, 0.1, 1), at * CF(0, 2.3, 5.4) * CFrame.Angles(0, math.pi, 0), { 40, 42, 44 }, "Fabric", m, ghost("StandBack")) -- looks out of the open end
-	m.WorldPivot = if back then at * CFrame.Angles(0, math.pi, 0) else at
+	local floor = m:FindFirstChild("Body") -- the pivot hangs on the floor of the van: Drive moves only the parts, and a seat is asked for from the pivot
+	floor.PivotOffset = floor.CFrame:ToObjectSpace(if back then at * CFrame.Angles(0, math.pi, 0) else at)
+	m.PrimaryPart = floor
 end
 van("RosaVan", CF(-21, 14.4, -175), true)
 van("RosaVanOut", CF(-5, 14.4, -175), false)
@@ -263,7 +265,7 @@ M:start(V(table.unpack(L.start.at)), V(table.unpack(L.start.look)))
 M:sky("M1_SkySide", "M1_SkyUp", "M1_SkyDown")
 local C = Color3.fromRGB
 M:look({ -- midnight under the ground: the tubes make the light, the rest is cold and low. ClockTime 10: the "sun" is the moon
-	ClockTime = 10, Latitude = 75, Brightness = 0.25, Ambient = C(58, 68, 68), OutdoorAmbient = C(70, 82, 104), EnvDiffuse = 0.15, EnvSpecular = 0.6, Exposure = 0.2, ShiftTop = C(200, 215, 255),
+	ClockTime = 10, Latitude = 75, Brightness = 0.25, Ambient = C(88, 101, 98), OutdoorAmbient = C(70, 82, 104), EnvDiffuse = 0.15, EnvSpecular = 0.6, Exposure = 0.2, ShiftTop = C(200, 215, 255),
 	AtmoDensity = 0.26, AtmoOffset = 0, AtmoHaze = 1.4, AtmoColor = C(60, 72, 78), AtmoDecay = C(42, 50, 56),
 	CCContrast = 0.04, CCSaturation = -0.05, CCBrightness = 0.01, CCTint = C(248, 253, 250),
 	BloomIntensity = 0.5, BloomSize = 18, BloomThreshold = 1.15,
