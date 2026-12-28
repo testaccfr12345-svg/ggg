@@ -7,7 +7,7 @@ PY=${HIT_BPY:-/tmp/claude-0/s/397983799441/scratchpad/bl/venv/bin/python}
 SETS=("cash.py" "tech.py" "laundry.py" "goods.py" "doors.py" "locks.py" "bag.py" "cover.py" "garage.py Concrete" "garage.py Garage" "church.py Stone" "church.py Small" "church.py Wood" "church.py Door")
 if [ "$1" != write ]; then
   python3 sources.py; $PY art.py; ./run.sh safe.py dial
-  for s in "safe.py" "${SETS[@]}"; do for k in uv C N R; do ./run.sh $s $k; done; done
+  for s in "safe.py" "${SETS[@]}"; do for k in uv CNR; do ./run.sh $s $k; done; done
   ./run.sh ph.py pic
 fi
 ./run.sh safe.py write

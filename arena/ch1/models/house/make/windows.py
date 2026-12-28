@@ -1,9 +1,9 @@
 """Hs_Windows: windows for walls 1 thick, bars in front of them, blinds, radiator, switches, sockets.
 0,0,0 of a window = lower edge of the hole, middle, on the room side of the wall (+z = room). 'hole' in models.json = the hole in the wall."""
 from kit import *; from parts import *; import surfs
-surf('wwhite', like='whitepaint', col=(194, 190, 177), wear=.6, drip=.35, grime=.8); surf('wsteel', col=(96, 104, 104), rough=.42, rust=.34, wear=.45, wearcol=(140, 138, 130), drip=.4, grime=.7, bump=.2); surf('wood_h', like='mesquite', col=(78, 49, 32), wear=.5); surf('shut', like='greenpaint', col=(70, 92, 84), wear=.65, drip=.3)
+surf('wwhite', like='whitepaint', col=(194, 190, 177), wear=.6, drip=.35, grime=.8); surf('wsteel', col=(96, 104, 104), rough=.42, rust=.34, wear=.45, wearcol=(140, 138, 130), drip=.4, grime=.7, bump=.2, chips=.45); surf('wood_h', like='mesquite', col=(78, 49, 32), wear=.5); surf('shut', like='greenpaint', col=(70, 92, 84), wear=.65, drip=.3)
 surf('sillstone', col=(150, 142, 128), photo='granular_concrete', tile=5, gain=.8, chroma=.3, rough=.62, wear=.3, wearcol=(176, 168, 152), grime=.7, drip=.3); surf('bars', like='iron', rust=.38, drip=.4); surf('black', col=(16, 16, 17), rough=.6)
-surf('radiator', col=(178, 172, 156), rough=.40, rust=.30, wear=.5, wearcol=(92, 74, 58), grime=.9, grimecol=(48, 40, 32), foot=.4, drip=.2, bump=.15); surf('bakelite', col=(190, 180, 154), rough=.34, grime=.9, grimecol=(60, 48, 34), wear=.2, wearcol=(206, 200, 182), big=.05, bump=.06, spots=[(0, 0, .1, .34, (150, 128, 100), .5, .05)]); surf('blind', col=(176, 168, 146), rough=.46, grime=.7, dust=.5, vary=.05, big=.08, bump=.08)
+surf('radiator', col=(178, 172, 156), rough=.40, rust=.30, wear=.5, wearcol=(92, 74, 58), grime=.9, grimecol=(48, 40, 32), foot=.4, drip=.2, bump=.15, chips=.45); surf('bakelite', col=(190, 180, 154), rough=.34, grime=.9, grimecol=(60, 48, 34), wear=.2, wearcol=(206, 200, 182), big=.05, bump=.06, spots=[(0, 0, .1, .34, (150, 128, 100), .5, .05)]); surf('blind', col=(176, 168, 146), rough=.46, grime=.7, dust=.5, vary=.05, big=.08, bump=.08)
 reset(); A = Atlas('Hs_Windows', 1024); D = 1.0
 def sash(name, mat, w, h, cols, rows, t=.16, st=.24, bar=.07):
     s = Shape(); a, b, c, d = framed(s, w, h, t, mat, (1,), (1,), stile=st, top=st, foot=st + .05, y0=0, panels=False)[0]

@@ -31,7 +31,7 @@ return {
 				{ "peace", "off" }, { "flag", "told" },
 			},
 			on = {
-				["enter:SIDE"] = { { "count", "sides", "+1", 2, "SIDES" } },
+				["enter:SIDE"] = { again = true, { "count", "sides", "+1", 2, "SIDES" } }, -- in a beat an event counts once, again = every time
 				["look:sign"] = { { "flag", "sawSign" } },
 				["enter:DOOR"] = { { "go", "room" } },
 			},

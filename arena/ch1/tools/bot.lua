@@ -112,4 +112,13 @@ function T.soldier(at, look, extra) -- a soldier at a place (server), returns th
 	p.Parent = workspace
 	return p
 end
+-- both sides
+function T.script(source) -- runs Luau as a real script of the game. Only there require() gives the SAME modules the game uses (a require in a bot gives a second copy with its own values). Give answers back with shared.x = ...
+	local client = RunService:IsClient()
+	local s = Instance.new(if client then "LocalScript" else "Script")
+	s.Name, s.Source = "BotScript", source
+	s.Parent = if client then T.plr():WaitForChild("PlayerScripts") else game:GetService("ServerScriptService")
+	return s
+end
+-- server only
 function T.stop(value) game:GetService("StudioTestService"):EndTest(value or "done") end -- server: ends the whole run now

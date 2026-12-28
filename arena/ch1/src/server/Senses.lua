@@ -9,7 +9,7 @@
 --	Senses.notice(from, look, C, o) -> rate, distance | nil		can somebody at `from` who looks along `look` see him, and how fast does he notice him (1 a second). o = { cos = half view, look2 = second look, eager, k, hunts }
 --	Senses.clear(from, to) -> boolean			nothing in the way for eyes and bullets. Men, the player, glass and invisible walls do not count
 --	Senses.ray(from, dir) -> RaycastResult | nil	the first thing that stops an eye or a bullet
---	Senses.lit(pos) -> 0..1						how much light falls there: lamps of the map (RS.Look.<Map>.lamps, flags broke_ dark_), flashlights of men, daylight
+--	Senses.lit(pos) -> 0..1, beam				how much light falls there: lamps of the map (RS.Look.<Map>.lamps, flags broke_ dark_), flashlights of men, daylight. beam = true: only a flashlight lights it
 --	Senses.hears(me, pos, reach) -> boolean		a noise at pos that carries so far: a wall in between swallows half of it
 --	Senses.body(me) -> model, place | nil		somebody lies there and he sees him for the first time
 --	Senses.go(me, goal, speed, onDone, exact)	walks there by himself (path finding). onDone(true) = he is there. exact = he ends within 0.15 studs of it. goal = Vector3 or CFrame (then he also turns like it)
@@ -23,11 +23,12 @@
 --	Senses.loop(who) -> list | nil				data.loops[who] of the mission that runs. Senses.data() = all of it
 --	Senses.ground(pos, near) -> Vector3 | nil	middle of a man (3 over the floor) who stands there, not more than `near` (5) higher or lower
 --	Senses.room(pos) -> boolean					a man fits there
---	Senses.light(me, on)						his flashlight. The cone is Senses.beam(me) -> from, direction
+--	Senses.light(me, on)						his flashlight. The cone is Senses.beam(me) -> from, direction, how far
+--	Senses.dazzle(pos, look, reach, half, seconds) -> list of men		a strong light goes on there (headlights): whoever stands in the cone and looks at it sees nothing for so long (attribute Dazzled = until when)
 --	Senses.map() -> the map in the world | nil,	Senses.flag(name) -> value of F_<name>
 --	Senses.men = { [model] = me }				everybody who has senses
 --
--- C: sight (studs), fov fovWide (half view in degrees, calm and in a fight), near (this close he feels you), k (how fast he notices, 1 = soldier), hearWalk hearRun hearQuiet hearLoud (studs), ear (1)
+-- C: sight (studs), fov fovWide (half view in degrees, calm and in a fight), near (this close he feels you), k (how fast he notices, 1 = soldier), hearWalk hearRun hearQuiet hearLoud (studs), ear (1), needs (a camera: so much light must be on you)
 -- What a map can say: a floor part with attribute Noise = how loud steps are on it (1 = normal, wood on salt 0.6). A part in Areas with attribute Quiet = 0.4: a machine runs there, so much is left of a step
 -- (attribute Flag: only while this flag is set). A part in Areas with attribute Blind = 8: steam, nobody sees farther than 8 studs through it.
 local Players = game:GetService("Players")
@@ -181,7 +182,7 @@ local slowAt = -9
 local function around(y) -- what changes slowly: ten times a second is too often for the ground under him and the light on him
 	local t = os.clock()
 	if t - slowAt < 0.15 and last.char == y.char then
-		y.noise, y.lit, y.dark = last.noise, last.lit, last.dark
+		y.noise, y.lit, y.dark, y.beam = last.noise, last.lit, last.dark, last.beam
 		return
 	end
 	slowAt = t
@@ -195,7 +196,7 @@ local function around(y) -- what changes slowly: ten times a second is too often
 		end
 	end
 	y.noise = k
-	y.lit = Senses.lit(y.chest)
+	y.lit, y.beam = Senses.lit(y.chest)
 	y.dark = y.lit < 0.35
 	if y.plr:GetAttribute("Dark") ~= (y.dark or nil) then
 		y.plr:SetAttribute("Dark", y.dark or nil) -- for his screen
@@ -233,7 +234,7 @@ function Senses.you()
 	end
 	y.flash = now() - (last.flashAt or -9) < 0.5 and not plr:GetAttribute("ShotQuiet")
 	around(y)
-	last.char, last.shotAt, last.noise, last.lit, last.dark = c, y.shotAt, y.noise, y.lit, y.dark
+	last.char, last.shotAt, last.noise, last.lit, last.dark, last.beam = c, y.shotAt, y.noise, y.lit, y.dark, y.beam
 	you = y
 	return y
 end
@@ -341,6 +342,8 @@ function Senses.lamps() -- { { id, at, zone, on } }: Stealth watches them
 	return lamps, map
 end
 local lights = {} -- men with a flashlight that is on
+Senses.LIGHT = { far = 45, half = 20 } -- the cone of a flashlight: studs, degrees to each side
+local INBEAM = cos(rad(Senses.LIGHT.half))
 function Senses.lit(pos)
 	local map = Senses.map()
 	if map ~= lampsOf then
@@ -369,14 +372,13 @@ function Senses.lit(pos)
 			local from, dir, far = Senses.beam(me)
 			local d = pos - from
 			local n = d.Magnitude
-			if n < far and n > 0.5 and d:Dot(dir) / n > 0.94 and Senses.clear(from, pos) then
-				return 1
+			if n < far and n > 0.5 and d:Dot(dir) / n > INBEAM and Senses.clear(from, pos) then
+				return 1, best < 0.35
 			end
 		end
 	end
 	return best
 end
-Senses.LIGHT = { far = 45, half = 20 } -- the cone of a flashlight: studs, degrees to each side
 function Senses.light(me, on)
 	on = on == true
 	if (lights[me] == true) ~= on then
@@ -384,25 +386,38 @@ function Senses.light(me, on)
 		me.model:SetAttribute("Light", on or nil)
 	end
 end
-function Senses.beam(me) -- where his flashlight shines: with the gun up at the target, else on the ground some steps ahead of him, looking around with his head
+local DOWN = rad(-21) -- gun half up, muzzle at the ground some steps ahead of him (SoldierLife, hold HALF)
+function Senses.beam(me) -- his lamp sits on the gun, so it shines where SoldierLife holds the gun: up at the target, else half down. Standing he takes it with his eyes, on a calm walk only a little
 	local root = me.hrp.CFrame
-	local from = root.Position + root.LookVector * 1.4 + V3(0, 0.5, 0)
-	local dir
-	if me.aimAt and (me.model:GetAttribute("Aim") or not me.moving) then
-		local d = me.aimAt - from
-		dir = d.Magnitude > 1 and d.Unit or root.LookVector
-		-- he can only take it so far to the side, then his feet have to follow
-		local side = flat(dir)
-		if side.Magnitude > 0.05 and side.Unit:Dot(root.LookVector) < 0.3 then
-			dir = root.LookVector
+	local look = root.LookVector
+	local from = root.Position + look * 1.4 + V3(0, 0.6, 0)
+	local d = me.aimAt and me.aimAt - from
+	if d and me.model:GetAttribute("Aim") and d.Magnitude > 1 then
+		local side = flat(d)
+		if side.Magnitude > 0.05 and side.Unit:Dot(look) > 0 then
+			return from, d.Unit, Senses.LIGHT.far
 		end
-		if not me.model:GetAttribute("Aim") then
-			dir = (dir + V3(0, -0.10, 0)).Unit
-		end
-	else
-		dir = (root.LookVector + V3(0, -0.22, 0)).Unit
 	end
-	return from, dir, Senses.LIGHT.far
+	local yaw, pitch = 0, DOWN
+	if d and flat(d).Magnitude > 0.5 then
+		yaw = clamp(Senses.yawTo(me, me.aimAt), -1.57, 1.57) * (me.moving and me.state == "calm" and 0.2 or 1)
+		pitch += 0.4 * clamp(math.atan2(d.Y, flat(d).Magnitude), -0.7, 0.7)
+	end
+	return from, (CFrame.lookAt(ZERO, look) * CFrame.fromOrientation(pitch, yaw, 0)).LookVector, Senses.LIGHT.far
+end
+function Senses.dazzle(pos, look, reach, half, seconds)
+	local edge, t, list = cos(rad(half or 28)), now(), {}
+	look = flat(look).Unit
+	for _, me in pairs(men) do
+		local d = me.hrp.Position - pos
+		local n = flat(d).Magnitude
+		if me.alive and n < (reach or 70) and n > 0.5 and flat(d).Unit:Dot(look) > edge and me.hrp.CFrame.LookVector:Dot(-d.Unit) > -0.2 and Senses.clear(Senses.eye(me), pos) then
+			me.dazzled = t + (seconds or 3)
+			me.model:SetAttribute("Dazzled", me.dazzled)
+			table.insert(list, me)
+		end
+	end
+	return list
 end
 
 -- ===== seeing =====
@@ -416,6 +431,9 @@ function Senses.notice(from, look, C, o)
 	local dist = d.Magnitude
 	local sight = C.sight
 	local lit = y.flash and 1 or y.lit
+	if C.needs and lit < C.needs then -- a camera shows nothing but black there
+		return nil
+	end
 	if lit < 1 then -- the dark hides him: from farther away nobody makes him out at all
 		local dark = o.hunts and 0.72 or y.crouch and (y.speed < 1 and 0.22 or 0.36) or 0.6
 		sight *= dark + (1 - dark) * lit
@@ -445,6 +463,9 @@ function Senses.notice(from, look, C, o)
 	if y.takes then
 		rate = lit > 0.4 and 12 or max(rate * 2, 1.5) -- he sees how a friend is grabbed: no doubt any more. In the dark it is only something that moves
 	end
+	if y.beam and not o.hunts and not y.flash and not y.takes and dist > 7 then
+		rate = min(rate, 0.62) -- a lamp slides over you: he has to look twice. That is your second and a half
+	end
 	return close and max(rate, 8) or rate, dist
 end
 function Senses.eye(me)
@@ -468,7 +489,7 @@ function Senses.perceive(me, dt)
 		o.cos = hunts and me.cosWide or search and me.cosLook or me.cosCalm
 		o.look2 = ad and ad.Magnitude > 0.5 and ad.Unit or nil
 		o.hunts, o.eager = hunts, me.eager * (search and 2 or me.state == "curious" and 1.3 or 1)
-		if not (me.phone and me.phone > t) then -- he looks at his phone
+		if not (me.phone and me.phone > t or me.dazzled and me.dazzled > t) then -- he looks at his phone, or into headlights
 			rate = Senses.notice(eye, look, C, o)
 		end
 		if not rate then

@@ -1,7 +1,7 @@
 -- secs 150
 -- use m1arena
 -- Mission 1: the loader puts prices on Marco's tools, carries a box beside the door, looks out, goes back. Then you make a noise, then he sees you, then it is too much for him
-A.player(Vector3.new(-3, 0, 45), Vector3.new(0, 0, 0))
+A.player(Vector3.new(13.5, 0, -52), Vector3.new(0, 0, 0)) -- far away, nobody sees you there
 local m = M.spawn("LOADER")
 local r = m.HumanoidRootPart
 local seen, order = {}, {}

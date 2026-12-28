@@ -33,7 +33,7 @@ local THINGS = { "camera", "look", "move", "act", "arms", "hud" }
 local LIMBS = { torso = "Torso", head = "Head", ra = "Right Arm", la = "Left Arm", rl = "Right Leg", ll = "Left Leg" }
 local JOINTS = { head = "Neck", ra = "Right Shoulder", la = "Left Shoulder", rl = "Right Hip", ll = "Left Hip" }
 local STAND = { torso = CFrame.identity, head = CF(0, 1.5, 0), ra = CF(1.5, 0, 0), la = CF(-1.5, 0, 0), rl = CF(0.5, -2, 0), ll = CF(-0.5, -2, 0) }
-local SLING = CF(-0.15, -0.25, -0.72) * CFrame.fromOrientation(math.rad(-60), math.rad(10), math.rad(90)) -- his rifle hangs in front of him when his hand opens
+local SLING = CF(0.50, -0.38, -0.80, 0.1104, -0.4182, 0.9016, 0, 0.9072, 0.4208, -0.9939, -0.0465, 0.1002) -- his rifle hangs across his belly when his hand opens, muzzle down to his left: from behind one does not see it
 
 local job -- the takedown that runs
 local count = 0 -- how many so far in this game

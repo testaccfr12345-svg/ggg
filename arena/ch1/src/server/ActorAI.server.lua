@@ -237,7 +237,7 @@ end
 local function any(me, e, seconds) -- every base pose or act by its name
 	travel(me, e.mark, { speed = e.speed or me.stroll })
 	local what = e["do"]
-	if BASE[what] then
+	if BASE[what] or not e.len and seconds > 4 then
 		pose(me, what)
 		if e.hold then
 			set(me, "Hold", e.hold)
@@ -338,8 +338,10 @@ function curious(me, at, why) -- why = "half" (steps, something moved there), "n
 		local late = me.sheet.late
 		if late then -- he thinks it is somebody else and does not turn yet
 			look(me, nil)
-			shout(me, "half")
-			pause(me, late)
+			if not me.visible then
+				shout(me, "half")
+				pause(me, late)
+			end
 			look(me, me.lastKnown or at)
 		end
 		rise(me)
@@ -409,7 +411,8 @@ function warned(me)
 			if W.bye then
 				say(me, W.bye, true)
 			end
-			if W.after then -- he looks after you
+			if W.after then -- he looks after you. The talk is over: whoever waits for the state warn stops here
+				state(me, "curious")
 				look(me, me.lastKnown)
 				pause(me, W.after)
 			end
@@ -1113,7 +1116,9 @@ local function nerves(me, dt) -- a man of the street
 	Stealth.dress(me.model, (s == "calm" or s == "phone" or s == "curious") and me.aware or 0)
 	if s == "calm" or s == "phone" or s == "curious" or s == "search" then
 		if me.visible and (me.aware >= 1 or s == "search" and me.aware > 0.3) then
-			sees(me)
+			if s ~= "curious" or t >= me.speaks or flat(y.at, me.hrp.Position) < 9 then -- he finishes his sentence first
+				sees(me)
+			end
 		elseif s ~= "search" and me.heardKind == "shot" and t - me.heardAt < 0.25 then
 			if me.sheet.fight == false then
 				begin(me, "flee", flee)

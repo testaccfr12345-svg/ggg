@@ -114,9 +114,10 @@ def hazard():
 
 
 def write_():
-    O = load('cont'); S = {'set': 'DK_ContRust'}; SK = {n: {'DK_ContRust': 'DK_Cont' + n} for n in PAINTS}; box = [BOX(0, 4.3, 0, 19.9, 8.6, 8.1)]
+    O = load('cont'); [O[n].data.transform(Matrix.Scale(.992, 4, (1, 0, 0))) for n in ('Shell', 'DoorA', 'DoorB', 'Inner')]   # no part may be longer than 20
+    S = {'set': 'DK_ContRust'}; SK = {n: {'DK_ContRust': 'DK_Cont' + n} for n in PAINTS}; box = [BOX(0, 4.3, 0, 19.9, 8.6, 8.1)]
     c = join([dup(O['Shell'], 's'), dup(O['DoorA'], 'a'), dup(O['DoorB'], 'b')], 'All'); cull(c, down=False, n=130, res=1000); write('ContClosed', {'Body': (c, S)}, 'shut. Long side along x, doors at -x. Three paints: skins Rust, Petrol, Pale', box, tags=['cover'], kind='metal', skins=SK)
-    b = join([dup(O['Shell'], 's'), dup(O['Inner'], 'i')], 'Bo'); H = [{'mesh': 'DoorA', 'at': [-9.88, 4.3, 3.66], 'axis': [0, 1, 0], 'open': 118, 'max': 265}, {'mesh': 'DoorB', 'at': [-9.88, 4.3, -3.66], 'axis': [0, 1, 0], 'open': -236, 'max': -265}]
+    b = join([dup(O['Shell'], 's'), dup(O['Inner'], 'i')], 'Bo'); H = [{'mesh': 'DoorA', 'at': [-9.80, 4.3, 3.66], 'axis': [0, 1, 0], 'open': 118, 'max': 265}, {'mesh': 'DoorB', 'at': [-9.80, 4.3, -3.66], 'axis': [0, 1, 0], 'open': -236, 'max': -265}]
     write('ContOpen', {'Body': (b, S), 'DoorA': (O['DoorA'], S), 'DoorB': (O['DoorB'], S)}, 'can be entered: floor y .5, 7.7 high, 7.7 wide. Base pose shut, both doors turn', [BOX(0, .25, 0, 19.9, .5, 8.1), BOX(0, 4.4, 3.95, 19.9, 7.9, .25), BOX(0, 4.4, -3.95, 19.9, 7.9, .25), BOX(9.8, 4.4, 0, .3, 7.9, 8.1), BOX(0, 8.42, 0, 19.9, .3, 8.1), BOX(-9.81, 4.3, 1.81, .16, 7.7, 3.6, part='DoorA'), BOX(-9.81, 4.3, -1.81, .16, 7.7, 3.6, part='DoorB')], H, tags=['cover'], kind='metal', skins=SK, poses={'shut': {}, 'open': {'DoorA': 1, 'DoorB': 1}, 'ajar': {'DoorA': .32}})
 
 

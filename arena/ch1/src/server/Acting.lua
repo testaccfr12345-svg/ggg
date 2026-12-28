@@ -21,7 +21,7 @@ for _, n in { "stand", "stand_wide", "lean_wall", "lean_rail", "sit_chair", "sit
 end
 
 -- ===== places
-local function place(where) -- where somebody's feet stand there, turned to where one looks
+local function place(where: any) -- where somebody's feet stand there, turned to where one looks
 	if typeof(where) == "Instance" then
 		local low = where.CFrame * CFrame.new(0, -where.Size.Y / 2, 0)
 		local look = low.LookVector * FLAT

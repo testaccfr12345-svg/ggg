@@ -36,7 +36,7 @@ local token -- the one who may attack
 local char, root, hum
 local place = 0
 
-local me = { stamina = Rules.STAMINA.full, gassed = -9, guard = false, guardAt = -9, guardOff = -9, noParry = -9, parryOK = true, slipAt = -9, side = 0, slips = 0, hurt = -9, rocked = -9, counter = -9, last = -9, chain = 0, sloppy = false, wind = false, head = 0.5, stayed = 0, shoved = nil, floor = -9 }
+local me = { stamina = Rules.STAMINA.full, gassed = -9, guard = false, guardAt = -9, guardOff = -9, noParry = -9, parryOK = true, slipAt = -9, side = 0, slips = 0, hurt = -9, rocked = -9, counter = -9, last = -9, chain = 0, sloppy = false, wind = false, head = 0.5, stayed = 0, shoved = nil, floor = -9, bounced = -9 }
 Duel.me = me
 
 local function rnd(a, b)
@@ -260,7 +260,7 @@ local function winded() -- out of breath
 	end
 end
 function Duel.may() -- can I throw one right now?
-	return now >= me.hurt and now - me.floor > 3.4
+	return now >= me.hurt and now >= me.bounced and now - me.floor > 3.4
 end
 
 -- ===== who stands where =====
@@ -548,7 +548,6 @@ local function clean(F, name, P, dir, point, factor)
 	end
 	if not F.body:striking() then
 		F.stun = max(F.stun, now + P.stun)
-		F.nextAt = max(F.nextAt, F.stun + 0.15)
 	end
 	if P.lowers then -- his arms come down to where it hurts: now his head is open
 		F.hands, F.handsAt = "low", now + P.lowers
@@ -585,7 +584,7 @@ local function guarded(F, name, P, dir, point, factor)
 	F.body:push(dir, Keys.TAKE[TAKES[name] or name].way * 0.4, 0.13)
 	F.body:blocked(name == "cross" or name == "hookR" or name == "bodyR")
 	burst(point, dir, 5, 1)
-	F.nextAt = max(F.nextAt, now + 0.12)
+	me.bounced = now + Rules.CHAIN.bounce
 	tell("hit", F, name, "guard")
 	local last = take(F, P.damage * factor * (heavy and Rules.FACTOR.guardHeavy or Rules.FACTOR.guard), P.poise * (heavy and 1 or Rules.FACTOR.guardPoise))
 	if last then
@@ -782,8 +781,8 @@ local function arrives(F, i, eye)
 		end
 		sound("fight_block", nil, kind == "big" and 1.3 or 1)
 		Duel.hold(kind == "big" and 0.05 or kind == "wide" and 0.03 or 0.015)
-		tell("hitYou", F, kind, "guard", left)
 		me.left = left
+		tell("hitYou", F, kind, "guard")
 		hurts(F, amount * K.through, kind)
 		winded()
 		return
@@ -1209,7 +1208,7 @@ function Duel.step(dt, eye)
 					local near = Rules.NEAR - d.Magnitude
 					if near > 0 then
 						local way = unit(d, F.body:ahead() * -1)
-						local step = min(near, 7 * dt)
+						local step = min(near, 11 * dt)
 						if F.body:move(way * step) and not me.shoved then
 							Duel.shift(way * -step)
 						end

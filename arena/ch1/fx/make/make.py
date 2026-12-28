@@ -6,7 +6,7 @@
   FxSpark FxArc FxShaft    a flying spark, four burning arcs one behind the other, light through a crack
   FxSalt FxAsh FxMotes     2 x 2: grains of salt, flakes of ash, dust in a beam of light
   FxDrops                  2 x 2: drops on a pane
-  FxPaper FxNote           4 x 4: a sheet and a bank note of the game that turn over once
+  FxPaper FxNote           4 x 4: a sheet and a bank note of the game that turn over once. FxPaperDown FxNoteDown, 2 x 2: how they lie on the floor
   FxPlaster                a place where the plaster came off
 """
 import importlib.util
@@ -353,6 +353,35 @@ def turning(front, back, aspect, curl, name, cell, thick=0.0):
     save(s, name)
 
 
+def lying(sides, aspect, name, cell=128, k=2):
+    """2 x 2: the same things flat on the floor from above, bent a little, each with its own soft shadow"""
+    n = cell * k
+    out = np.zeros((n * 2, n * 2, 4), np.float32)
+    lx = 0.80 / max(1, aspect)
+    for i in range(4):
+        g = np.random.default_rng(300 + i)
+        t = np.asarray(sides[i % 2].convert("RGB"), np.float32) / 255
+        yy, xx = (np.mgrid[0:n, 0:n].astype(np.float32) + 0.5) / n * 2 - 1
+        a = g.uniform(-0.2, 0.2)
+        x, y = xx * math.cos(a) + yy * math.sin(a), -xx * math.sin(a) + yy * math.cos(a)
+        x = x + 0.035 * np.sin(y * 3 + i)  # not a perfect card
+        y = y + 0.030 * np.sin(x * 4 + i * 2)
+        U, V_ = x / lx * 0.5 + 0.5, y / (lx * aspect) * 0.5 + 0.5
+        px = 1.5 / n
+        inside = smooth(-px, px, U) * smooth(-px, px, 1 - U) * smooth(-px, px, V_) * smooth(-px, px, 1 - V_)
+        col = t[(V_.clip(0, 0.999) * t.shape[0]).astype(int), (U.clip(0, 0.999) * t.shape[1]).astype(int)]
+        shade = 0.93 + 0.13 * np.sin(U * math.pi * (1.3 + 0.5 * i) + i * 1.9) - 0.05 * np.cos(V_ * 5 + i)
+        col = np.clip(col * shade[..., None], 0, 1)
+        lift = 0.022 + 0.018 * np.sin(U * math.pi * (1.3 + 0.5 * i) + i * 1.9)  # where it bends up the shadow is wider
+        im = Image.fromarray((inside * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(n * 0.018))
+        sh = np.roll(np.asarray(im, np.float32) / 255, (int(n * 0.012), int(n * 0.012)), (0, 1)) * np.clip(0.42 - 4 * (lift - 0.022), 0.2, 0.6)
+        al = inside + sh * (1 - inside)
+        out[i // 2 * n:(i // 2 + 1) * n, i % 2 * n:(i % 2 + 1) * n] = np.concatenate([col * inside[..., None] / np.maximum(al, 1e-4)[..., None], al[..., None]], -1)
+    # the colour of the shadow is black: no bleeding here
+    raw.save(small(out, k), OUT / f"{name}.png")
+    print(name, cell * 2)
+
+
 @pic
 def FxPaper():
     g = np.random.default_rng(7)
@@ -378,6 +407,7 @@ def FxPaper():
     front = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8))
     back = Image.fromarray(np.clip(np.array([214, 211, 200]) * (1 - 0.10 * np.clip(cloud(560, 760, 9, 4, 6, 0.6), -0.2, 1))[..., None], 0, 255).astype(np.uint8))
     turning(front, back, 760 / 560, 0.30, "FxPaper", 128)
+    lying((front, back), 760 / 560, "FxPaperDown")
 
 
 @pic
@@ -388,6 +418,7 @@ def FxNote():
     a = art.one_note("100", (58, 74, 98), (122, 92, 62), (194, 188, 170), 9).convert("RGB").resize((840, 360), Image.LANCZOS)
     b = art.one_note("100", (66, 94, 74), (126, 104, 60), (192, 184, 156), 7).convert("RGB").resize((840, 360), Image.LANCZOS)
     turning(a, b, 360 / 840, 0.42, "FxNote", 128)
+    lying((a, b), 360 / 840, "FxNoteDown")
 
 
 @pic

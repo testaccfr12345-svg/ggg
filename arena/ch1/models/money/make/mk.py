@@ -460,7 +460,6 @@ def MAT(full, own='', shape=None, direct=False):
     if c['wear']:
         w = mul(edge, rng(noise(5, 5, 3), .62 - c['wear'] * .45, .70 - c['wear'] * .35)); w = M('MAXIMUM', w, mul(rng(noise(9, 6, 8, (1, 1, .35)), .70, .74), c['wear'] * .4), clamp=True)
         base = mix(w, base, lin(c['wearcol'])); R = plus(R, mul(w, -.08)); H = plus(H, mul(w, -.004)) if H is not None else mul(w, -.004)
-        if c['metal']: pass
     if c['blister']:    # ((x, y, z), radius, strength): burnt paint: bubbles, bare brown steel, soot around it
         (bx, by, bz), br, bk = c['blister']; q = rng(k.vm('DISTANCE', tc, tuple(P(bx, by, bz))), br, br * .25, 0, 1, True); q = mul(plus(q, mul(plus(noise(1.4, 5, 71), -.5), .9)), bk)
         soot = rng(q, .06, .60); bare = rng(plus(q, mul(plus(noise(4, 7, 72, rough=.72), -.5), 1.1)), .56, .62); f = f'{SRC}/rusty_metal_04/'; pc = photo(f + 'Diffuse.jpg', False, 3.4); mc = mean(f + 'Diffuse.jpg'); pc = k.vm('MULTIPLY', pc, tuple(1 / max(1e-4, v) for v in mc))
@@ -638,8 +637,6 @@ def copies(items, name):
 
 def join(obs, name):
     activate(*obs); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-    for o in obs:       # a mirrored copy is inside out
-        if o.get('mirrored'): pass
     if len(obs) > 1: bpy.ops.object.join()
     o = bpy.context.view_layer.objects.active; o.name = name; o.data.name = name; return o
 

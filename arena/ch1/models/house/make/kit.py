@@ -8,7 +8,7 @@ from mathutils import Vector, Matrix
 from paths import OUT, TEX, SRC, WORK
 logging.disable(logging.CRITICAL)
 G = 10 / 3                                  # studs in one metre
-KITV = 10                                    # new number = all pictures are baked again
+KITV = 11                                    # new number = all pictures are baked again
 P = lambda x, y, z: Vector((x, -z, y))
 lin1 = lambda v: (v / 255) / 12.92 if v / 255 <= .04045 else ((v / 255 + .055) / 1.055) ** 2.4
 lin = lambda c: tuple(lin1(v) for v in c)
@@ -237,7 +237,7 @@ def mean(p, data=False):
         MEAN[p, data] = a.reshape(-1, 3).mean(0)
     return MEAN[p, data]
 def surf(name, like=None, **k): LIB[name] = {**(LIB[like] if like else {}), **k}; return name
-BASE = dict(col=(120, 120, 120), photo=None, tile=5.0, turn=False, gain=1.0, chroma=.7, rough=.5, rgain=.6, bump=.35, depth=.03, big=.12, bigs=.45, speck=.03, vary=.0, wear=0, wearcol=(150, 140, 124), wearw=.05, rust=0, grime=.5, grimecol=(26, 22, 18), drip=0, foot=0, footcol=(52, 46, 40), dust=0, dustcol=(150, 142, 128), ao=.55, aod=1.4, photo2=None, seed=0, spots=(), stripe=None, fine=.15)
+BASE = dict(col=(120, 120, 120), photo=None, tile=5.0, turn=False, gain=1.0, chroma=.7, rough=.5, rgain=.6, bump=.35, depth=.03, big=.12, bigs=.45, speck=.03, vary=.0, wear=0, wearcol=(150, 140, 124), wearw=.05, rust=0, grime=.5, grimecol=(26, 22, 18), drip=0, foot=0, footcol=(52, 46, 40), dust=0, dustcol=(150, 142, 128), ao=.55, aod=1.4, photo2=None, seed=0, spots=(), stripe=None, fine=.15, chips=None)      # chips = flakes in the middle of a side (paint, enamel); edges wear by `wear`
 def MAT(name):
     if name in MATS:
         try: MATS[name].name; return MATS[name]
@@ -287,7 +287,7 @@ def MAT(name):
     k = mt('MULTIPLY', rng(noise(c['bigs'], 4, 1), .3, .7, 1 - c['big'], 1 + c['big']), rng(noise(26, 2, 2), .3, .7, 1 - c['speck'], 1 + c['speck'])); base = mix(1, base, grey(k), 'MULTIPLY'); edge = None
     if c['wear'] or c['rust']: bv = nd('Bevel'); bv.samples = 8; bv.inputs[0].default_value = c['wearw']; ge = nd('NewGeometry'); edge = mt('MULTIPLY', rng(vm('DOT_PRODUCT', bv.outputs[0], ge.outputs['Normal']), .985, .86), rng(AO, .40, .70))
     if c['wear']:
-        w = mt('MULTIPLY', edge, rng(noise(4.5, 5, 3), .64 - c['wear'] * .45, .72 - c['wear'] * .35)); w = mt('MAXIMUM', w, mt('MULTIPLY', rng(noise(2.6, 7, 8, (.45, 1, 1), True), .69 - c['wear'] * .05, .72 - c['wear'] * .04), min(1, c['wear'] * .9)), True); wc = lin(c['wearcol'])
+        w = mt('MULTIPLY', edge, rng(noise(4.5, 5, 3), .64 - c['wear'] * .45, .72 - c['wear'] * .35)); cp = c['wear'] * .22 if c['chips'] is None else c['chips']; w = mt('MAXIMUM', w, mt('MULTIPLY', rng(noise(2.6, 7, 8, (.45, 1, 1), True), .70 - cp * .06, .73 - cp * .05), min(1, cp * 1.6)), True) if cp else w; wc = lin(c['wearcol'])
         if c['photo2']: p = src(c['photo2'][0]); wc = mix(1, wc, vm('DIVIDE', photo(p, c['photo2'][1]), tuple(float(x) for x in mean(p))), 'MULTIPLY')
         base = mix(w, base, wc); R = mt('ADD', R, mt('MULTIPLY', w, c.get('wearr', .1))); H = mt('SUBTRACT', H if H is not None else 0.0, mt('MULTIPLY', w, c.get('weard', .25)))
     if c['rust']:
@@ -312,7 +312,7 @@ def _mode(m, mode):
 class Atlas:
     """A = Atlas('Hs_Doors'); A.add('leaf', shape); A.bake(); then Model parts take A['leaf']
     Things of one `group` stand together as they were built: they shade each other, and faces nobody can see are taken out."""
-    def __init__(s, name, size=1024, rsize=512, spp=3, margin=3, ground=True, quick=False, png=False): s.name = name; s.size = size; s.rsize = rsize; s.spp = spp; s.margin = margin; s.ground = ground; s.obs = {}; s.unit = {}; s.mirror = set(); s.sig = []; s.float = set(); s.moving = set(); s.grp = {}; s.open = set(); s.pic = {}; s.quick = quick or 'quick' in sys.argv; s.ext = 'png' if png else 'jpg'
+    def __init__(s, name, size=1024, rsize=512, spp=2, margin=3, ground=True, quick=False, png=False): s.name = name; s.size = size; s.rsize = rsize; s.spp = spp; s.margin = margin; s.ground = ground; s.obs = {}; s.unit = {}; s.mirror = set(); s.sig = []; s.float = set(); s.moving = set(); s.grp = {}; s.open = set(); s.pic = {}; s.quick = quick or 'quick' in sys.argv; s.ext = 'png' if png else 'jpg'
     def add(s, name, shape, mirror=False, floating=False, angle=36, group=None, moving=False, cull=True):
         """mirror: this is the half with x > 0, its other half only gives shadow. floating: hangs on a wall or ceiling, no ground under it. moving: own part that opens (hides nothing)"""
         s.obs[name] = shape.obj(name, angle); s.grp[name] = group or name
@@ -430,7 +430,7 @@ class Atlas:
             im = bpy.data.images.new(f'{s.name}_{mode}', sz, sz, alpha=True, float_buffer=False); im.colorspace_settings.name = 'sRGB' if mode == 'C' else 'Non-Color'; im.generated_color = (0, 0, 0, 0)
             for m in mats:
                 n = m.node_tree.nodes; t = n.get('BAKE') or n.new('ShaderNodeTexImage'); t.name = 'BAKE'; t.image = im; n.active = t; t.select = True; _mode(m, mode)
-            S.cycles.samples = 1 if s.quick else {'C': s.spp, 'R': 1, 'N': 2}[mode]; activate(*obs); bpy.ops.object.bake(type='NORMAL' if mode == 'N' else 'EMIT', margin=0, use_clear=True)
+            S.cycles.samples = 1 if s.quick else {'C': s.spp, 'R': 1, 'N': 1}[mode]; activate(*obs); bpy.ops.object.bake(type='NORMAL' if mode == 'N' else 'EMIT', margin=0, use_clear=True)
             a = np.empty(sz * sz * 4, np.float32); im.pixels.foreach_get(a); a = a.reshape(sz, sz, 4)[::-1].copy(); a = bleed(s._paint(a, mode)); a = np.clip(a[..., :3], 0, 1) * 255 + .5; pic = Image.fromarray(a.astype(np.uint8)); pic = pic.convert('L') if mode == 'R' else pic
             if f.endswith('.jpg'): pic.save(f, quality=93, subsampling=0)
             else: pic.save(f, optimize=True)

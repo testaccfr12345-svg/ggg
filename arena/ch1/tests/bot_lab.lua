@@ -49,8 +49,8 @@ function P.back()
 	nap(0.6) fall("W1", "shot") fall("W2", "shot") wait4(function() return flag("wave") end, 4, "dead:wave") is("the alarm is off", flag("alarm") or false, false)
 	walk({ 0, -20 }, { -8, -40 }, { -8, -50 }, { 0, -50 }) use("bag1") use("bag2") use("bag3") nap(3) end
 function P.ride()
-	wait4(function() return player:GetAttribute("Riding") end, 12, "the ride") local from = T.root().Position nap(2.5) is("the van drives with me", (T.root().Position - from).Magnitude > 8, true)
-	wait4(function() return flag("arrived") end, 25, "the end of the way") is("third point", flag("half"), true) nap(0.4) is("stands beside the van", (T.root().Position - Vector3.new(24, 3, -44)).Magnitude < 4, true) end
+	wait4(function() return player:GetAttribute("Riding") end, 12, "the ride") local from = T.root().Position wait4(function() return flag("half") end, 12, "the third point") is("the van drives with me", (T.root().Position - from).Magnitude > 25, true)
+	wait4(function() return flag("arrived") end, 25, "the end of the way") nap(0.3) local at = T.root().Position is("stands beside the van, " .. tostring(at), (at - Vector3.new(24, 3, -44)).Magnitude < 4, true) end
 function P.church() wait4(function() return workspace:GetAttribute("Phase") == "end" end, 90, "the end screen") end
 function P.one() is("what he decided", flag("paid"), true) is("the pistol came along", player.Backpack:FindFirstChild("USP Compact") ~= nil or T.char():FindFirstChild("USP Compact") ~= nil, true) is("the knife did not", player.Backpack:FindFirstChild("Knife") == nil, true) walk({ 0, 4 }, { 0, -12 }) end
 
@@ -70,7 +70,7 @@ local function quit(at) quits[at] = true out("QUIT at", at) remote:FireServer("q
 local function on(what, a, b)
 	if what == "phase" then
 		out("PHASE", a, b and (b.id or b.cp) or "")
-		if a == "down" or a == "loading" then plan += 1 end
+		if a == "down" or a == "loading" or a == "menu" then plan += 1 player:Move(Vector3.zero) end
 		if a == "end" then
 			ends += 1 plan += 1
 			local s = {} for _, p in b.people do table.insert(s, p.who .. (p.seen and " saw" or "") .. (p.alive and " lives" or " down")) end
@@ -78,7 +78,7 @@ local function on(what, a, b)
 			is("papers", b.papers[1], 1)
 			local book = ask:InvokeServer("book") is("done", book.done.LAB, true) is("fact", book.facts.paid, true) is("side seen", book.facts.sawSide, true) is("secret with its part", book.secrets["LAB:S1"], true) is("photo with its part", book.photos["LAB:P1"], true)
 			task.delay(1, function() out("NEXT") remote:FireServer("next") end)
-		elseif a == "menu" and ends > 0 then out("DONE") end
+		elseif a == "menu" and ends > 0 then _G.DONE = true out("DONE") end
 	elseif what == "beat" then
 		out("BEAT", a, b and "again" or "") plan += 1 count[a] = (count[a] or 0) + 1
 		if KIND == "quit" and not quits[a] and a ~= "one" then plan += 1 local my = plan task.delay(2.2, function() if plan == my then quit(a) end end) return end

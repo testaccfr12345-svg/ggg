@@ -32,6 +32,16 @@
   "Marks": {
    "C": "tex/T_Marks_C.png",
    "R": "tex/T_Marks_R.png"
+  },
+  "MN_Bag": {
+   "C": "tex/MN_Bag_C.png",
+   "N": "tex/MN_Bag_N.png",
+   "R": "tex/MN_Bag_R.png"
+  },
+  "MN_Cash": {
+   "C": "tex/MN_Cash_C.png",
+   "N": "tex/MN_Cash_N.png",
+   "R": "tex/MN_Cash_R.png"
   }
  },
  "models": [
@@ -1026,6 +1036,190 @@
    },
    "castShadow": true,
    "note": "the open book of the Fridays: Fri 7 with one line crossed out (Marco's), Fri 14 without it. A thing to look at (secret)"
+  },
+  {
+   "name": "MoneyBag",
+   "file": "MoneyBag.fbx",
+   "group": "money",
+   "size": [
+    2.8501,
+    1.6785,
+    1.7568
+   ],
+   "low": [
+    -1.4294,
+    -0.0635,
+    -0.7024
+   ],
+   "high": [
+    1.4207,
+    1.615,
+    1.0544
+   ],
+   "foot": -0.0635,
+   "triangles": 1580,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Bag": {
+     "set": "MN_Bag",
+     "triangles": 744,
+     "size": [
+      2.8501,
+      0.9016,
+      1.3888
+     ],
+     "offset": [
+      -0.0044,
+      0.3873,
+      -0.008
+     ]
+    },
+    "Straps": {
+     "set": "MN_Bag",
+     "triangles": 836,
+     "size": [
+      2.5719,
+      1.6135,
+      1.6797
+     ],
+     "offset": [
+      -0.0567,
+      0.8082,
+      0.2146
+     ]
+    }
+   },
+   "textures": [
+    "MN_Bag"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.55,
+      0.0
+     ],
+     "size": [
+      2.5,
+      1.1,
+      1.2
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "Prop"
+   ],
+   "kind": "bag",
+   "attributes": {
+    "Kind": "bag",
+    "Grip": [
+     0,
+     1.52,
+     0
+    ]
+   },
+   "castShadow": true,
+   "note": "shut and full, 2.5 long. The hand holds it at (0, 1.52, 0), handles along x"
+  },
+  {
+   "name": "MoneyBagOpen",
+   "file": "MoneyBagOpen.fbx",
+   "group": "money",
+   "size": [
+    2.6033,
+    1.5492,
+    1.822
+   ],
+   "low": [
+    -1.3139,
+    -0.0645,
+    -0.911
+   ],
+   "high": [
+    1.2893,
+    1.4847,
+    0.911
+   ],
+   "foot": -0.0645,
+   "triangles": 3554,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Bag": {
+     "set": "MN_Bag",
+     "triangles": 2100,
+     "size": [
+      2.6033,
+      0.1979,
+      1.5593
+     ],
+     "offset": [
+      -0.0123,
+      0.0345,
+      0.0009
+     ]
+    },
+    "Straps": {
+     "set": "MN_Bag",
+     "triangles": 380,
+     "size": [
+      2.1594,
+      0.5443,
+      1.822
+     ],
+     "offset": [
+      0.0203,
+      0.2617,
+      0.0
+     ]
+    },
+    "Cash": {
+     "set": "MN_Cash",
+     "triangles": 1074,
+     "size": [
+      2.0952,
+      1.3859,
+      1.0027
+     ],
+     "offset": [
+      -0.0645,
+      0.7918,
+      0.0293
+     ]
+    }
+   },
+   "textures": [
+    "MN_Bag",
+    "MN_Cash"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.45,
+      0.0
+     ],
+     "size": [
+      2.5,
+      0.9,
+      1.4
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "Prop"
+   ],
+   "kind": "bag",
+   "attributes": {
+    "Kind": "bag"
+   },
+   "castShadow": true,
+   "note": "open. Cash is an own mesh: take it away for the empty bag, or lift it from y -0.4 up while it is filled"
   },
   {
    "name": "MoneyCounter",

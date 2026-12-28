@@ -29,13 +29,13 @@ function Clip.add(data)
 	end
 end
 local function load() -- our own pieces, the first time somebody asks
-	own = true
 	for _, n in { "FightData1", "FightData2" } do
 		local m = script and script.Parent:FindFirstChild(n)
 		if m then
 			Clip.add(require(m))
 		end
 	end
+	own = true
 end
 function Clip.has(name)
 	if not own then
@@ -54,7 +54,11 @@ function Clip.warm()
 	if not own then
 		load()
 	end
+	local names = {} -- (somebody may add more while we wait)
 	for name in pairs(pieces) do
+		table.insert(names, name)
+	end
+	for _, name in ipairs(names) do
 		if not pieces[name].v then
 			Clip.get(name)
 			task.wait()

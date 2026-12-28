@@ -622,15 +622,17 @@ end
 function Text:shadow(l, big) -- the shadow has the same softness on every size of letters
 	local s = l:FindFirstChildOfClass("UIShadow")
 	if s then
-		local n = (self.hud and k or 1) / big
+		local n = (self.grows and k or 1) / big
 		s.BlurRadius, s.Offset = UDim.new(0, round(LOOK.shadow.blur * n)), UDim2.fromOffset(0, round(LOOK.shadow.down * n))
 	end
 end
 function Text:layout()
 	local o = self.o
-	local by = if self.hud then k else 1
+	local by = if self.grows then k else 1
 	local list, hot = self.list, self.hot
 	local css, space = o.css * by, (o.space or 0) * by
+	-- Roblox makes the letters one pixel of the screen higher than TextSize says: 3 % on small words. In the menus its rounding down of the scale eats that up
+	local dot = if self.hud then (phone() and 0.5 or 1) else 0
 	-- how it breaks, smaller if it must
 	local at, size, rows, widest
 	for _ = 1, 10 do
@@ -650,7 +652,7 @@ function Text:layout()
 	end
 	-- Roblox: TextSize is a whole number up to 100. Bigger words get a scale. Single letters always sit in a big box that is scaled down: so they can stand
 	-- between two points, else the gaps are uneven ("TI TO")
-	local ts = math.max(1, round(css * LOOK.line))
+	local ts = math.max(1, round(css * LOOK.line - dot))
 	local inner = self.apart and 100 or math.min(ts, 100)
 	local big = ts / inner
 	if big ~= 1 and not self.big then
@@ -777,7 +779,8 @@ function Ui.text(parent, o)
 	o.weight = o.weight or "Bold"
 	o.css = o.css or 17
 	local self = setmetatable({ o = o, box = {}, dark = {}, tint = o.color or C.W, width = 0, height = 0, rows = 0 }, Text)
-	self.hud = if o.k ~= nil then o.k else scaleOf(parent) -- true = grows with the screen
+	self.hud = scaleOf(parent) -- true = points of the screen, false = pixels of a canvas
+	self.grows = self.hud and o.k ~= false -- k = false: the same size on every screen (words on round buttons)
 	self.apart = (o.space or 0) >= 0.5 -- Roblox has no space between letters: every letter is its own label
 	self.shade = o.shadow and hasShadow or false
 	self.gui = make("Frame", parent, { Name = o.name or "Text", BackgroundTransparency = 1, Size = UDim2.fromOffset(0, 0) }) -- first in its place: only there the engine measures
@@ -1335,13 +1338,23 @@ task.spawn(function()
 	local list = {}
 	for _, weight in { "Bold", "SemiBold", "Medium", "Regular" } do
 		table.insert(list, make("TextLabel", whole, {
-			Name = "Load" .. weight, Text = "THE HIT the hit 0123", FontFace = Ui.font(weight), TextSize = 25, BackgroundTransparency = 1, TextTransparency = 0.99,
-			Position = UDim2.fromOffset(-900, -900), Size = UDim2.fromOffset(200, 40),
+			Name = "Load" .. weight, Text = "THE HIT the hit 0123", FontFace = Ui.font(weight), TextSize = 100, BackgroundTransparency = 1, TextTransparency = 0.99,
+			Position = UDim2.fromOffset(-3000, -3000), Size = UDim2.fromOffset(900, 100),
 		}))
 	end
 	pcall(ContentProvider.PreloadAsync, ContentProvider, list)
-	later() -- what was written with a stand-in letter gets its right width now
-	task.wait(1)
+	local was = 0
+	for _ = 1, 40 do -- 10 seconds: until then letters of a stand-in font may be on the screen. Every time their width changes everything fits itself again
+		local sum = 0
+		for _, l in list do
+			sum += l.TextBounds.X
+		end
+		if sum ~= was then
+			was = sum
+			later()
+		end
+		task.wait(0.25)
+	end
 	for _, l in list do
 		l:Destroy()
 	end

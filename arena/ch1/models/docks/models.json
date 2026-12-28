@@ -1,7 +1,7 @@
 {
  "set": "docks",
  "units": "Roblox studs, y up. Vehicles look along -z. Wall things: wall at -z, front to +z. All places are relative to the pivot (0,0,0)",
- "how": "part.CFrame = model.CFrame * CFrame.new(offset). colliders: {at, size, yaw, pitch?} boxes (yaw about y, then pitch about x, degrees). hinges: turn the mesh about axis at the point `at`, `open` = degrees or, with slide = true, studs. Registered with arena/ch1/tools/assets.py as <name> and <name>/<mesh>, pictures by their file name",
+ "how": "part.CFrame = model.CFrame * CFrame.new(offset). colliders: {at, size, yaw, pitch?} boxes (yaw about y, then pitch about x, degrees). hinges: turn the mesh about axis at the point `at`, `open` = degrees or, with slide = true, studs; openCFrame = the finished CFrame of the opened part (12 numbers, relative to the model); spin = wheel or fan. skins: {name: {picture set in the list: picture set to use}}. poses: how far (0..1) every hinge is open. Registered with arena/ch1/tools/assets.py as <name> and <name>/<mesh>, pictures by their file name",
  "textures": {
   "DK_Goods": {
    "C": "tex/DK_Goods_C.png",
@@ -17,6 +17,21 @@
    "C": "tex/DK_VanIn_C.png",
    "N": "tex/DK_VanIn_N.png",
    "R": "tex/DK_VanIn_R.png"
+  },
+  "DK_ContRust": {
+   "C": "tex/DK_ContRust_C.png",
+   "N": "tex/DK_ContRust_N.png",
+   "R": "tex/DK_ContRust_R.png"
+  },
+  "DK_ContPetrol": {
+   "C": "tex/DK_ContPetrol_C.png",
+   "N": "tex/DK_ContRust_N.png",
+   "R": "tex/DK_ContRust_R.png"
+  },
+  "DK_ContPale": {
+   "C": "tex/DK_ContPale_C.png",
+   "N": "tex/DK_ContRust_N.png",
+   "R": "tex/DK_ContRust_R.png"
   }
  },
  "models": [

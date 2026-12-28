@@ -24,6 +24,10 @@ LUAU = Path(os.environ.get("HIT_LUAU", SCRATCH / "luau"))
 RUNS = Path(os.environ.get("HIT_RUNS", SCRATCH / "runs"))  # logs, pictures
 SLOTS = Path(os.environ.get("HIT_SLOTS", SCRATCH / "slots"))
 IDS = CH1 / "assets/ids.json"
+# Several computers work on this tree. Each one writes only its own table (assets/ids_b.json ...) and has its own numbers, all read all of them
+MACHINE = os.environ.get("HIT_MACHINE") or ((SCRATCH / "machine.txt").read_text().strip() if (SCRATCH / "machine.txt").exists() else "")  # "" = the first computer, "b" "c" "d" = the others
+IDS_MINE = CH1 / ("assets/ids_%s.json" % MACHINE if MACHINE else "assets/ids.json")
+ID_BASE = 990000000000 + {"": 0, "b": 10**9, "c": 2 * 10**9, "d": 3 * 10**9}[MACHINE]
 
 # how many engines may live at the same time, and how much free memory (MB) a new one wants
 LIMIT = {"render": int(os.environ.get("HIT_RENDER", 3)), "cheap": int(os.environ.get("HIT_CHEAP", 3)), "heavy": int(os.environ.get("HIT_HEAVY", 4))}  # heavy = Blender, voice models ... (tools/seat.py)
@@ -322,7 +326,12 @@ class Table:
         s.load()
 
     def load(s):
-        s.d = json.loads(IDS.read_text()) if IDS.exists() else {}
+        s.other = {}
+        for f in sorted(IDS.parent.glob("ids*.json")):
+            if f != IDS_MINE:
+                s.other.update(json.loads(f.read_text()))
+        s.d = dict(s.other)
+        s.d.update(json.loads(IDS_MINE.read_text()) if IDS_MINE.exists() else {})
 
     def __enter__(s):
         SLOTS.mkdir(parents=True, exist_ok=True)
@@ -337,12 +346,13 @@ class Table:
         s.lock.close()
 
     def save(s):
-        IDS.parent.mkdir(parents=True, exist_ok=True)
-        text = "{\n" + ",\n".join(json.dumps(k) + ": " + json.dumps(s.d[k], ensure_ascii=False) for k in sorted(s.d)) + "\n}\n"
-        tmp = IDS.with_suffix(".tmp")
+        IDS_MINE.parent.mkdir(parents=True, exist_ok=True)
+        mine = {k: v for k, v in s.d.items() if s.other.get(k) != v}  # what another computer has made stays in its table
+        text = "{\n" + ",\n".join(json.dumps(k) + ": " + json.dumps(mine[k], ensure_ascii=False) for k in sorted(mine)) + "\n}\n"
+        tmp = IDS_MINE.with_suffix(".tmp")
         tmp.write_text(text)
-        tmp.replace(IDS)
+        tmp.replace(IDS_MINE)
 
     def new_id(s):
-        top = max([v["id"] for v in s.d.values() if v.get("fake")] + [990000000000])
+        top = max([v["id"] for v in s.d.values() if v.get("fake") and ID_BASE <= v["id"] < ID_BASE + 10**9] + [ID_BASE])
         return top + 1

@@ -283,13 +283,21 @@ function Body:move(d) -- as far as the world lets him go
 	local here = CF(self.pos.X, self.y + 2.6, self.pos.Z)
 	local dir = d / far
 	local hit = workspace:Blockcast(here, BOX, dir * (far + 0.06), rays)
+	local room = hit and hit.Distance - 0.06
+	if not hit then -- (a cast does not see what he touches already: his middle never comes nearer to a wall than this)
+		hit = workspace:Raycast(here.Position, dir * (far + 0.8), rays)
+		room = hit and hit.Distance - 0.8
+	end
 	if hit then
-		d = dir * max(0, hit.Distance - 0.06)
+		d = dir * max(0, room)
 		local n = hit.Normal * FLAT
 		local rest = dir * far - d
 		rest -= n * min(0, rest:Dot(n))
-		if rest.Magnitude > 1e-3 and not workspace:Blockcast(here + d, BOX, rest + rest.Unit * 0.06, rays) then
+		if rest.Magnitude > 1e-3 and not workspace:Blockcast(here + d, BOX, rest + rest.Unit * 0.06, rays) and not workspace:Raycast(here.Position + d, rest + rest.Unit * 0.8, rays) then
 			d += rest -- along the wall
+		end
+		if room < -0.02 then -- too near: out of it, softly
+			d += n * min(-room, 0.04)
 		end
 	end
 	local to = self.pos + d
@@ -863,6 +871,22 @@ function Body:rise() -- from how he lies back on his feet
 	local floor = ground(t.Position.X, t.Position.Y - 0.5, t.Position.Z, 3)
 	self.y = floor and floor.Position.Y or self.y
 	self.floor = self.y
+	-- where he will stand at the end: is there room? If not, everything moves over while he gets up
+	Clip.sample(p, u[3], self.n)
+	local stand = self:base() * V3(self.n[1], 0, self.n[3])
+	local lies = t.Position * FLAT
+	local shift = ZERO
+	local way = (stand - lies) * FLAT
+	local line = way.Magnitude > 0.05 and way.Unit or V3(0, 0, 1)
+	for _, side in ipairs({ line, V3(-line.Z, 0, line.X), V3(line.Z, 0, -line.X), -line }) do
+		local from = V3(lies.X, self.y + 2.6, lies.Z) + shift
+		local want = max(0, way:Dot(side)) + 1.1
+		local hit = workspace:Raycast(from, side * want, rays)
+		if hit then
+			shift += side * (hit.Distance - want)
+		end
+	end
+	self.pos += shift
 	self:blend(0.35, true)
 	self.mode, self.up, self.since = "rises", { p = p, t = u[2], to = u[3] }, 0
 end

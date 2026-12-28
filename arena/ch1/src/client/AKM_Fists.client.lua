@@ -277,7 +277,7 @@ local function deaf(seconds)
 	end
 end
 local STRONG = { straight = 0.35, wide = 0.6, big = 1, body = 0.45, shove = 0.3, wall = 0.6 }
-Duel.on(function(name, model, a, b, left)
+Duel.on(function(name, model, a, b)
 	local F = model and Duel.of(model)
 	if name == "hit" and b == "clean" or name == "slam" then
 		local k = Rules.KNOCK[name == "slam" and "slam" or a]

@@ -157,7 +157,7 @@ local function places()
 				end
 			end
 			men[name] = p
-		elseif man.map == nil or man.map == map.Name then -- map = he belongs to another map of this part
+		elseif (man.map or M.map or part.map) == map.Name then -- map = he belongs to another map of this part
 			warn("MISSION: no place for " .. name .. " (mark " .. tostring(man.mark or name) .. ")")
 		end
 	end

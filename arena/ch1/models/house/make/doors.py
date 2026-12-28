@@ -5,7 +5,7 @@ HAND = (3.55, 3.45, .1, 1.1, (120, 104, 84), .55, -.06)                       # 
 KICK = (2.1, .2, .1, 1.7, (96, 84, 70), .6, .1)
 surf('dwood', like='walnut', col=(104, 68, 42), foot=.7, spots=[HAND, KICK], wear=.42, drip=.12); surf('dwhite', like='whitepaint', col=(192, 187, 173), foot=.9, spots=[HAND, KICK], wear=.62, drip=.25)
 surf('dgreen', like='greenpaint', col=(74, 98, 86), foot=.8, spots=[HAND, KICK], wear=.6, drip=.2)
-surf('dsteel', col=(82, 90, 92), photo='green_metal_rust', tile=7, gain=.6, chroma=.1, rough=.44, bump=.22, rust=.30, wear=.5, wearcol=(138, 134, 126), foot=1.0, drip=.35, grime=.7, spots=[HAND, KICK], ao=.5)
+surf('dsteel', col=(82, 90, 92), photo='green_metal_rust', tile=7, gain=.6, chroma=.1, rough=.44, bump=.22, rust=.30, wear=.5, wearcol=(138, 134, 126), foot=1.0, drip=.35, grime=.7, spots=[HAND, KICK], ao=.5, chips=.45)
 surf('jambwood', like='dwood', foot=.5, spots=()); surf('jambwhite', like='dwhite', foot=.5, spots=()); surf('jambgreen', like='dgreen', foot=.5, spots=()); surf('jambsteel', like='dsteel', foot=.7, spots=()); surf('black', col=(16, 16, 17), rough=.6, grime=.2)
 reset(); A = Atlas('Hs_Doors', 1024)
 W, H, D = 4.5, 7.5, 1.0; J = .17; lw, lh, lt = W - 2 * J - .03, H - J - .03, .17; HX, ZF = W / 2 - J, D / 2 - .03   # hinge line: left edge of the leaf, its front face

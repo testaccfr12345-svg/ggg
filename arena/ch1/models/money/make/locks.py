@@ -67,6 +67,17 @@ SPL = .66
 def _(s): t = 7; k = 56; s.tube([(PR * .82 * math.cos(tau * t * i / k), .012 + (SPL - .024) * i / k, PR * .82 * math.sin(tau * t * i / k)) for i in range(k + 1)], .013, 'lspring', 4)
 
 
+def raypoly(p, a):
+    """point where a ray from 0 meets the outline"""
+    d = (math.cos(a), math.sin(a)); best = None
+    for i in range(len(p)):
+        (x1, y1), (x2, y2) = p[i], p[(i + 1) % len(p)]; ex, ey = x2 - x1, y2 - y1; q = d[0] * ey - d[1] * ex
+        if abs(q) < 1e-9: continue
+        t = (x1 * ey - y1 * ex) / q; u = (x1 * d[1] - y1 * d[0]) / q
+        if t > 1e-6 and -1e-6 <= u <= 1 + 1e-6 and (best is None or t > best): best = t
+    return (d[0] * best, d[1] * best)
+
+
 @unit(U, 'Face', cull=False)
 def _(s):   # front of a door lock: long plate, ring; the plug is an own part. Back at z 0
     s.prism(rrect(1.35, 3.3, .14, 3), 0, .10, 'lsatin', caps='top', bev=.03); s.lathe((0, .55, .10), [(.60, 0), (.60, .05), (.55, .12), (.42, .14), (.385, .12), (.385, .06)], 'lsatin', 30, axis='z')
@@ -82,17 +93,6 @@ def _(s):   # the part that turns, axis z through (0, .55)
     for i in range(n):   # nearest way: the key way seen from the middle
         a = tau * i / n; hole.append(raypoly([(x, y) for x, y in w], a))
     hole = [(x, y + .55) for x, y in hole]; s.ring(circle(.36, n, 0, .55), hole, .235, 'lbrass'); s.loft([(hole, .235), (hole, .12)], 'ldark'); s.add([(x, y, .12) for x, y in hole], [tuple(range(n))], 'ldark')
-
-
-def raypoly(p, a):
-    """point where a ray from 0 meets the outline"""
-    d = (math.cos(a), math.sin(a)); best = None
-    for i in range(len(p)):
-        (x1, y1), (x2, y2) = p[i], p[(i + 1) % len(p)]; ex, ey = x2 - x1, y2 - y1; q = d[0] * ey - d[1] * ex
-        if abs(q) < 1e-9: continue
-        t = (x1 * ey - y1 * ex) / q; u = (x1 * d[1] - y1 * d[0]) / q
-        if t > 1e-6 and -1e-6 <= u <= 1 + 1e-6 and (best is None or t > best): best = t
-    return (d[0] * best, d[1] * best)
 
 
 @unit(U, 'PadBody', cull=False)

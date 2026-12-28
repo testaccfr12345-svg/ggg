@@ -48,10 +48,10 @@ group("Out", G.Air, true) -- rain, town, thunder: gets dull when you stand insid
 group("In", G.Air) -- what sounds in the room you are in
 group("Voice", SoundService, true)
 -- a small loudspeaker: nothing low, nothing high, a little broken. A phone is cleaner than a radio, a thought is close and soft
-local function speaker(name, low, mid, high, from, to, level, squeeze)
+local function speaker(name, low, mid, high, level, squeeze) -- low = under 400 Hz, high = over 4000 Hz
 	local g = group(name, G.Voice)
 	local e = Instance.new("EqualizerSoundEffect")
-	e.LowGain, e.MidGain, e.HighGain, e.MidRange, e.Priority, e.Parent = low, mid, high, NumberRange.new(from, to), 1, g
+	e.LowGain, e.MidGain, e.HighGain, e.Priority, e.Parent = low, mid, high, 1, g
 	if level > 0 then
 		local d = Instance.new("DistortionSoundEffect")
 		d.Level, d.Priority, d.Parent = level, 3, g
@@ -62,9 +62,9 @@ local function speaker(name, low, mid, high, from, to, level, squeeze)
 	end
 	return g
 end
-speaker("Radio", -40, 3, -38, 480, 2700, 0.35, true)
-speaker("Phone", -34, 2, -26, 360, 3300, 0.12, true)
-local head = speaker("Head", -3, 0, -7, 300, 3600, 0, false)
+speaker("Radio", -40, 3, -38, 0.35, true)
+speaker("Phone", -26, 2, -24, 0.12, true)
+local head = speaker("Head", -3, 0, -7, 0, false)
 do
 	local r = Instance.new("ReverbSoundEffect")
 	r.DryLevel, r.WetLevel, r.DecayTime, r.Density, r.Diffusion, r.Priority, r.Parent = -1, -17, 1.1, 1, 1, 0, head
@@ -353,7 +353,6 @@ function Loop:stop(seconds)
 	self.dying = true
 	self:volume(0, seconds or 0.3)
 end
-local SILENT = setmetatable({ base = 0, v = 0, p = 1, want = 0, pitch = 1, rate = 1, turn = 1 }, Loop) -- the file is not there: everything works, nothing sounds
 function Mix.loop(where, name, o)
 	o = o or NONE
 	local parent, own = SoundService, nil
@@ -379,7 +378,7 @@ function Mix.loop(where, name, o)
 		if own then
 			own:Destroy()
 		end
-		return setmetatable({ base = 0, v = 0, p = 1, want = 0, pitch = 1, rate = 1, turn = 1, dead = true }, Loop)
+		return setmetatable({ base = 0, v = 0, p = 1, want = 0, pitch = 1, rate = 1, turn = 1, dead = true }, Loop) -- the file is not there: everything works, nothing sounds
 	end
 	if where ~= nil and (o.near or o.far or not d.near) then
 		s.RollOffMode, s.RollOffMinDistance, s.RollOffMaxDistance = Enum.RollOffMode.InverseTapered, o.near or d.near or 8, o.far or d.far or 60

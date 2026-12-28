@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""world.py lab|m1 [RUN ...] [--lag S] [--log] [--secs N] [--start M1:PISTOL] [--away N] [--quit SEED]: the bots of run.py in a simulated world, no engine: a whole part in a few seconds.
+For every change of the director, MissionClient, Props or a mission file. The truth is still tests/run.py. --chaos SEED: pause, app away, quit + CONTINUE, falls at random moments: it has to get to the end all the same."""
+import argparse, re, subprocess, sys, time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "tools"))
+import core
+SRC = HERE.parent / "src"
+RUNS = {"lab": ("bot_lab.lua", ["walk", "falls", "pause", "quit"]), "m1": ("bot_m1.lua", ["quiet", "loud", "rush", "wrong", "falls", "papers", "late", "bottles", "patient", "nopistol"])}
+
+
+def quote(t):
+    n = 0
+    while "]" + "=" * n + "]" in t or t.endswith("]" + "=" * n):
+        n += 1
+    return f"[{'=' * n}[\n{t}]{'=' * n}]"
+
+
+def bundle(part, run, lag, extra, secs, start):
+    out = [(HERE / "bot_world.luau").read_text().replace("LAG_VALUE", str(lag))]
+    def mod(name, parent, path):
+        out.append(f"module({name!r}, {parent}, function(script)\n{path.read_text()}\nend)")
+    def script(name, text):
+        out.append(f"run({name!r}, function(script)\n{text}\nend)")
+    for n in ("Clock", "Places", "Lines", "Loot", "Late", "Drive", "GameRules"):
+        mod(n, "RSs", SRC / "shared" / f"{n}.lua")
+    out.append('module("VoiceData", RSs, function() return {} end)')
+    for f in sorted((SRC / "missions").glob("*.lua")):
+        mod(f.stem, "Missions", f)
+    for n in ("EnemyHub", "Vitals", "Loadout", "Saves", "Maps"):
+        mod(n, "SSS", SRC / "server" / f"{n}.lua")
+    out.append((HERE / "bot_fakes.luau").read_text())
+    out.append('do local b = Instance.new("Folder") b.Name = "Tools" b.Parent = SS for _, n in { "Knife", "USP Compact", "USP Compact SD", "AKM" } do local t = Instance.new("Tool") t.Name = n t.Parent = b end end '
+               'do local b = Instance.new("Folder") b.Name = "Things" b.Parent = RSs local k = Instance.new("Part") k.Name = "Knife" k.Parent = b end')
+    # the lab map comes out of the real build step, Mission 1 needs only its data
+    kit = """local K = {} function K.new(c, parent, props) local o = Instance.new(c) for k, v in props or {} do o[k] = v end o.Parent = parent return o end
+function K.folder(p, n, c) return p:FindFirstChild(n) or K.new(c or "Folder", p, { Name = n }) end function K.say() end function K.url() return "" end function K.off(p) return p end
+K.folder(SS, "Maps") """
+    out.append("do " + kit + "local mk = (function() " + (HERE.parent / "build/mapkit.lua").read_text() + "\nend)() mk(K)\n" + (HERE.parent / "build/59_map_lab.lua").read_text() + "\nend")
+    out.append('do local m = make("Model", "Map_M1") m.Parent = SS.Maps local p = Instance.new("Part") p.Name = "PlayerStart" p.CFrame = CFrame.new(13.5, 0.1, -52) p.Parent = m end')
+    out.append(f'workspace:SetAttribute("Bot", "puppets") workspace:SetAttribute("Run_", {run!r}) {extra}')
+    if start:
+        out.append(f'workspace:SetAttribute("Start", {start!r})')
+    for n in ("MissionServer", "PlayerServer"):
+        script(n, (SRC / "server" / f"{n}.server.lua").read_text())
+    men = re.search(r"s\.Source = \[==\[\n(.*?)\n\]==\]", (HERE / "bot_men.lua").read_text(), re.S)[1]
+    script("BotMen", men)
+    for n in ("MissionClient", "Props"):
+        script(n, (SRC / "client" / f"{n}.client.lua").read_text())
+    T = """local T = {} function T.now() return NOW - T0 end function T.plr() return player end function T.root() return player.Character.HumanoidRootPart end function T.char() return player.Character end
+function T.untilTrue(fn, s, what) local e = NOW + (s or 10) while not fn() do if NOW > e then error("waited in vain for " .. tostring(what)) end task.wait() end end
+function T.look(at) camera._p.props.CFrame = CFrame.lookAt(camera.CFrame.Position, at) end function T.crouch() end function T.wait(s) return task.wait(s) end
+"""
+    script("bot", T + (HERE / RUNS[part][0]).read_text())
+    out.append(f"""
+local dt, max = 1 / 30, {secs}
+while NOW - T0 < max do advance(dt) if _G.DONE then break end end
+rawprint(table.concat(LOG, "\\n")) rawprint(string.format("@@ %s %.0f", tostring(_G.DONE == true), NOW - T0))""")
+    return "local rawprint = print\n" + "\n".join(out)
+
+
+def play(part, run, lag=0.05, extra="", secs=900, start=None, keep=None):
+    f = core.SCRATCH / f"runs/bots/world_{part}_{run}_{keep or 0}.luau"
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(bundle(part, run, lag, extra, secs, start))
+    r = subprocess.run([str(core.LUAU / "luau"), "-O1", str(f)], capture_output=True, text=True, timeout=600)
+    text = r.stdout
+    if r.returncode or "@@ " not in text:
+        return False, 0, [r.stderr[-1500:] + text[-1500:]], text
+    head, tail = text.rsplit("@@ ", 1)
+    ok, t = tail.split()
+    lines = head.splitlines()
+    bad, take = [], False
+    for l in lines:
+        if re.match(r"\s*[\d.]+ (ERROR|WARN|WRONG)", l) or " WRONG " in l:
+            bad.append(l)
+            take = True
+        elif re.match(r"\s*[\d.]+ ", l):
+            take = False
+        elif take and l.strip():
+            bad[-1] += "\n        " + l
+    return ok == "true", float(t), bad, head
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("part", choices=RUNS)
+    p.add_argument("runs", nargs="*")
+    p.add_argument("--lag", type=float, default=0.05)
+    p.add_argument("--secs", type=float, default=1500)
+    p.add_argument("--log", action="store_true")
+    p.add_argument("--start")
+    p.add_argument("--set", default="", help="Luau that runs before everything")
+    p.add_argument("--chaos", type=int, default=0, help="so many runs with random pauses, falls, quits")
+    a = p.parse_args()
+    lost = 0
+    jobs = [(r, a.set, 0) for r in a.runs or RUNS[a.part][1]] if not a.chaos else [(r, f"{a.set} _G.CHAOS = {s}", s) for s in range(1, a.chaos + 1) for r in a.runs or RUNS[a.part][1][:1]]
+    for r, extra, s in jobs:
+        t = time.time()
+        ok, secs, bad, text = play(a.part, r, a.lag, extra, a.secs, a.start, s)
+        lost += not ok or bool(bad)
+        print(f"{'OK ' if ok and not bad else 'BAD'} {a.part} {r:9}{f' chaos {s}' if s else ''} {'to the end' if ok else 'NOT TO THE END'}, {secs:.0f} s of play, {len(bad)} mistakes, {time.time() - t:.1f} s")
+        if a.log:
+            print(text)
+        else:
+            for b in bad[:8]:
+                print("   ", b[:900])
+            if not ok:
+                print("\n".join("    . " + l for l in text.splitlines()[-14:]))
+            for l in text.splitlines():
+                if " END " in l:
+                    print("   ", l[:240])
+    return 1 if lost else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
