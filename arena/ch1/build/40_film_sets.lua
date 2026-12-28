@@ -54,8 +54,12 @@ local function put(parent, model, cf, name) -- a finished model of the catalog a
 	m.Parent = parent
 	return m
 end
-local LOOKS = K.data("arena/ch1/film/sets/looks.json") -- made by film/sets/make/register.py: what every mesh wears
+local LOOKS = K.data("looks.json") -- made by film/sets/make/register.py: what every mesh wears
 local function kit(name, near) -- a model of film/sets, models/house, models/square, models/money with its pictures. near = it comes right in front of the eye
+	if not LOOKS[name] then
+		K.say("careful: " .. name .. " is missing, its place stays empty (film/sets/make/register.py)")
+		return K.new("Model", nil, { Name = name })
+	end
 	local m = K.model(name, near and "Precise" or nil)
 	for _, p in m:GetChildren() do
 		local s = LOOKS[name][p.Name]

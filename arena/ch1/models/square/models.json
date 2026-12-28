@@ -87,6 +87,54 @@
    "R": "tex/T_SQ_Street_R.png",
    "px_per_stud": 43.3,
    "size": 1024
+  },
+  "SQ_Plaster": {
+   "C": "tex/T_SQ_Plaster_C.png",
+   "N": "tex/T_SQ_Plaster_N.png",
+   "R": "tex/T_SQ_Plaster_R.png",
+   "size": 1024,
+   "px_per_stud": 102.4,
+   "repeats": true
+  },
+  "SQ_BackWall": {
+   "C": "tex/T_SQ_BackWall_C.png",
+   "N": "tex/T_SQ_BackWall_N.png",
+   "R": "tex/T_SQ_BackWall_R.png",
+   "size": 1024,
+   "px_per_stud": 102.4,
+   "repeats": true
+  },
+  "SQ_RoofTar": {
+   "C": "tex/T_SQ_RoofTar_C.png",
+   "N": "tex/T_SQ_RoofTar_N.png",
+   "R": "tex/T_SQ_RoofTar_R.png",
+   "size": 1024,
+   "px_per_stud": 102.4,
+   "repeats": true
+  },
+  "SQ_RoofRed": {
+   "C": "tex/T_SQ_RoofRed_C.png",
+   "N": "tex/T_SQ_RoofRed_N.png",
+   "R": "tex/T_SQ_RoofRed_R.png",
+   "size": 1024,
+   "px_per_stud": 102.4,
+   "repeats": true
+  },
+  "SQ_RoofSlab": {
+   "C": "tex/T_SQ_RoofSlab_C.png",
+   "N": "tex/T_SQ_RoofSlab_N.png",
+   "R": "tex/T_SQ_RoofSlab_R.png",
+   "size": 1024,
+   "px_per_stud": 102.4,
+   "repeats": true
+  },
+  "SQ_Paving": {
+   "C": "tex/T_SQ_Paving_C.png",
+   "N": "tex/T_SQ_Paving_N.png",
+   "R": "tex/T_SQ_Paving_R.png",
+   "size": 1024,
+   "px_per_stud": 102.4,
+   "repeats": true
   }
  },
  "models": [

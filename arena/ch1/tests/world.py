@@ -8,7 +8,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "tools"))
 import core
 SRC = HERE.parent / "src"
-RUNS = {"lab": ("bot_lab.lua", ["walk", "falls", "pause", "quit"]), "m1": ("bot_m1.lua", ["quiet", "loud", "rush", "wrong", "falls", "papers", "late", "bottles", "patient", "nopistol"])}
+RUNS = {"lab": ("bot_lab.lua", ["walk", "falls", "pause", "quit", "lost"]), "m1": ("bot_m1.lua", ["quiet", "loud", "rush", "wrong", "falls", "papers", "late", "bottles", "patient", "nopistol"])}
 
 
 # what a player does to a game that nobody planned: at random moments, seeded, so a bad run can be played again

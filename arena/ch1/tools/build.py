@@ -143,9 +143,25 @@ def build(out, dev=False, only=None, fresh=False, quiet=False, wait=1200, phone=
         w.lua("local m = Instance.new('ModuleScript') m.Name = 'BuildKit' m.Source = " + quote(kit) + " local x = Instance.new('ModuleScript') x.Name = 'MapKit' x.Source = " + quote(mapkit) + " x.Parent = m m.Parent = game:GetService('ServerStorage')\n"
               "require(m).start(game:GetService('HttpService'):JSONDecode(" + quote(json.dumps(table)) + "))\n"
               f"_G.BUILD_FLAGS = {{ dev = {str(dev).lower()}, map = {quote(only) if only else 'nil'} }}")
+        more = []
         for s in steps:
             t = time.time()
-            code, data = s.file.read_text(), s.files()
+
+            def failed(why):
+                """one broken step must not stop everybody: say so, take the last good one, go on"""
+                last = CACHE / f"last_{s.name}.b64"
+                if s.makes and last.exists():
+                    w.lua("_G.BUILD_MODEL = " + quote(last.read_text()))
+                    w.lua(HEAD + PUT)
+                    why += "\n          (the last good " + ", ".join(s.makes) + " is in the place instead)"
+                more.append(f"step {s.name} stopped: {why}")
+                keys[s.name] = "failed"
+                times.append(f"{s.name.split('.')[0]} FAILED")
+            try:
+                code, data = s.file.read_text(), s.files()
+            except Trouble as e:
+                failed(str(e))
+                continue
             if s.name.startswith("90_scripts"):
                 data["scripts"] = json.dumps(scripts(dev, not only))
             mark = sha(kit, mapkit if s.data and any("catalog.json" in d for d in s.data) or "map" in s.flags else "", code, *[k + v for k, v in sorted(data.items())], *[keys.get(a, "") for a in str(s.flags.get("after", "")).split(",")])
@@ -165,7 +181,8 @@ def build(out, dev=False, only=None, fresh=False, quiet=False, wait=1200, phone=
                 try:
                     printed, _ = w.lua(HEAD + code)
                 except LuaError as e:
-                    raise Trouble(f"step {s.name} stopped: " + friendly(str(e), "build/" + s.name))
+                    failed(friendly(str(e), "build/" + s.name))
+                    continue
                 _, back = w.lua(HEAD + "local u = {} for n in K.used do table.insert(u, n) end return game:GetService('HttpService'):JSONEncode({ lines = K.lines(), used = u })")
                 m = json.loads(back[0])
                 m["used"] = m["used"] or []
@@ -175,9 +192,11 @@ def build(out, dev=False, only=None, fresh=False, quiet=False, wait=1200, phone=
                     try:
                         _, back = w.lua(TAKE % json.dumps(s.makes))
                     except LuaError as e:
-                        raise Trouble(f"step {s.name}: " + str(e))
+                        failed(str(e))
+                        continue
                     f = CACHE / f"{mark}_{used_hash(m['used'])}.b64"
                     f.write_text(back[0])
+                    (CACHE / f"last_{s.name}.b64").write_text(back[0])
                     meta.write_text(json.dumps(m))
                     keys[s.name] = f.stem
             times.append(f"{s.name.split('.')[0]} {time.time() - t:.1f}{'' if how == 'built' else ' (kept)'}")
@@ -187,11 +206,11 @@ def build(out, dev=False, only=None, fresh=False, quiet=False, wait=1200, phone=
         _, back = w.lua(HEAD + (BUILD / "check.lua").read_text())
         report = json.loads(back[0])
         w.lua("game:GetService('ServerStorage').BuildKit:Destroy() _G.BUILD_DATA = nil")
-        more = []
         if phone:
             import phone as box
-            told, more = box.embed(w, table)
+            told, bad = box.embed(w, table)
             lines += told
+            more += bad
         out = Path(out).resolve()
         out.parent.mkdir(parents=True, exist_ok=True)
         tmp = out.with_name(out.stem + ".building.rbxl")

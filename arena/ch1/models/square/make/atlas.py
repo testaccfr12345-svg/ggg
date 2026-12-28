@@ -2,6 +2,7 @@
 import hashlib, json, math, os, sys, time
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
+DRY = bool(os.environ.get('SQ_DRY'))   # only shapes and packing, to find mistakes quickly
 WORK = os.environ.get('SQ_WORK', '/tmp/claude-0/s/397983799441/scratchpad/work_models/square')
 sys.path.append(WORK + '/lib')
 sys.dont_write_bytecode = True
@@ -153,6 +154,9 @@ class Atlas:
 
     # ---- place, direction, edges, light of every pixel
     def survey(s, rays=40, verbose=True):
+        if DRY:
+            big = sorted([(c['w'] * c['h'] * c['d'] ** 2, i) for i, c in enumerate(s.c) if s.used[i] and c['kind'] == 'c'], reverse=True); tot = sum(a for a, _ in big); print('   most room: ' + ', '.join(f"{s.c[i]['mat']} {s.c[i]['w']:.1f}x{s.c[i]['h']:.1f} {a / tot * 100:.0f}%" for a, i in big[:16]))
+        if DRY: print(f'{s.name}: {len(s.units)} units, {int(s.used.sum())} charts, {s.dens:.0f} px per stud, {s.fill * 100:.0f} % full', flush=True); return s
         t0 = time.time(); S = s.size; s.P = np.zeros((S, S, 3), F); s.N = np.zeros((S, S, 3), F); s.N[..., 1] = 1; s.Q = np.zeros((S, S, 2), F); s.CH = np.full((S, S), -1, np.int32); s.MT = np.full((S, S), -1, np.int16); s.UN = np.full((S, S), -1, np.int16); s.EX = np.full((S, S), 9, F); s.CV = np.full((S, S), 9, F); s.AO = np.ones((S, S), F)
         s.usc = np.array([getattr(u, 'sc', 1.0) for u in s.units.values()] + [1.0], F); s.mats = sorted({c['mat'] for c in s.c}); mi = {m: i for i, m in enumerate(s.mats)}; s.tri = {}
         for k, (nm, u) in enumerate(s.units.items()):
@@ -186,6 +190,9 @@ class Atlas:
 
     # ---- colour
     def paint(s, table):
+        miss = [m for m in s.__dict__.get('mats', sorted({c['mat'] for c in s.c})) if not m.startswith('pic:') and m not in table]
+        if miss: raise KeyError(f'{s.name}: no surface called {miss}')
+        if DRY: return s
         t0 = time.time(); S = s.size; s.C = np.full((S, S, 3), .2, F); s.R = np.full((S, S), .6, F); s.H = np.zeros((S, S), F); s.M = np.zeros((S, S), F); s.A = np.zeros((S, S), F) if s.alpha else None; NP = {}
         for i, m in enumerate(s.mats):
             k = (s.MT == i) & (s.CH >= 0)
@@ -225,6 +232,7 @@ class Atlas:
 
     # ---- files
     def save(s, folder=None):
+        if DRY: return s
         folder = folder or OUT + '/tex'; os.makedirs(folder, exist_ok=True); bad = s.CH < 0; ij = ndi.distance_transform_edt(bad, return_distances=False, return_indices=True); f = lambda a: a[ij[0], ij[1]]
         C = np.clip(srgb(f(s.C)), 0, 1); rnd = np.random.RandomState(3).rand(*C.shape[:2], 1) - .5; C8 = np.clip(C * 255 + .5 + rnd * .6, 0, 255).astype(np.uint8)
         if s.alpha: C8 = np.dstack([C8, (np.clip(np.where(bad, 0, s.A), 0, 1) * 255 + .5).astype(np.uint8)])

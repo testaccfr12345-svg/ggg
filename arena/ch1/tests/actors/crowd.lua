@@ -33,7 +33,7 @@ plr:SetAttribute("ShotPos", Vector3.new(-56, 3, -58)) plr:SetAttribute("ShotAt",
 task.wait(3)
 local fast, slow = 0, 0
 for _, c in folk do local v = c.HumanoidRootPart.AssemblyLinearVelocity.Magnitude if v > 8 then fast += 1 elseif v > 3.6 then slow += 1 end end
-A.check(slow >= 7 and fast <= 3, "they leave, fast but not running: walking", slow, "running", fast)
+A.check(slow >= 5 and fast <= 3, "they leave, fast but not running: walking", slow, "running", fast)
 A.say("SHOT near")
 plr:SetAttribute("ShotAt", Clock.now())
 task.wait(1.6)

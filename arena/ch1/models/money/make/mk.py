@@ -1,7 +1,7 @@
 # mk.py: the tools of the set "money" (money house, garage, church).
 # Shapes are written in studs (x right, y up, front = +z), 0 = pivot. In Blender a point is (x, -z, y).
 # Way: Shape -> object -> unwrap -> bake (colour, normal, roughness of many things into one picture) -> FBX + entry in models.json
-import bpy, bmesh, math, os, sys, json, random, logging, time
+import bpy, bmesh, math, os, sys, json, random, logging, time, fcntl, contextlib
 import numpy as np
 from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
@@ -617,6 +617,7 @@ def bake(set_, obs, size=1024, nsize=1024, rsize=512, spp=6, ground=True, only='
 def save_pic(set_, mode, a):
     from PIL import Image
     a = np.clip(a, 0, 1) * 255 + .5; pic = Image.fromarray(a.astype(np.uint8)); pic = pic.convert('L') if mode in 'RM' else pic; pic.save(f'{TEX}/{sname(set_)}_{mode}.png', optimize=True)
+    with locked(): d = manifest(); d['sets'][sname(set_)] = pics(sname(set_)); save_manifest(d)
 
 
 def final(set_): n = 'T_' + set_; return bpy.data.materials.get(n) or bpy.data.materials.new(n)
@@ -744,7 +745,16 @@ def manifest():
     return {'about': {}, 'sets': {}, 'models': []}
 
 
-def save_manifest(d): t = MF + '.tmp'; json.dump(d, open(t, 'w'), indent=1); os.replace(t, MF)
+def save_manifest(d): t = MF + f'.{os.getpid()}.tmp'; json.dump(d, open(t, 'w'), indent=1); os.replace(t, MF)
+
+
+@contextlib.contextmanager
+def locked():
+    """two of my programs may write models.json at the same time: read, change and save inside of this"""
+    with open(WORK + '/models.lock', 'w') as f: fcntl.flock(f, fcntl.LOCK_EX); yield
+
+
+def pics(s): return {k: f'tex/{s}_{k}.png' for k in 'CNRM' if os.path.exists(f'{TEX}/{s}_{k}.png')}
 
 
 def bounds(o):
@@ -792,14 +802,13 @@ def write(name, meshes, colliders=(), hinges=(), lights=(), tags=(), attrs=None,
     bpy.ops.export_scene.fbx(filepath=f'{OUT}/{name}.fbx', use_selection=True, apply_unit_scale=True, global_scale=1.0, object_types={'MESH'}, mesh_smooth_type='FACE', use_tspace=False, add_leaf_bones=False, bake_anim=False, path_mode='STRIP')
     for pn, o, q in qs: bpy.data.objects.remove(q)
     for pn, o, q in qs: o.name = pn
-    d = manifest(); sets = {h['set'] for h in info.values() if h.get('set')}
-    for s in sets:
-        if s.startswith('MN_'): d['sets'][s] = {k: f'tex/{s}_{k}.png' for k in 'CNRM' if os.path.exists(f'{TEX}/{s}_{k}.png')}
+    sets = {h['set'] for h in info.values() if h.get('set')}
     e = {'name': name, 'file': name + '.fbx', 'group': group, 'size': r3(hi - lo), 'low': r3(lo), 'high': r3(hi), 'foot': r3(lo)[1], 'triangles': tot, 'pivot': pivot, 'meshes': info, 'textures': sorted(sets),
          'colliders': [{'at': r3(c[0]), 'size': r3(c[1]), 'yaw': c[2] if len(c) > 2 else 0} for c in colliders], 'hinges': [hinge(h, r3) for h in hinges],
          'lights': [{**l, 'at': r3(l['at'])} for l in lights], 'tags': list(tags), 'kind': (attrs or {}).get('Kind', ''), 'attributes': attrs or {}, 'castShadow': shadow}
     if note: e['note'] = note
-    d['models'] = [m for m in d['models'] if m['name'] != name] + [e]; d['models'].sort(key=lambda m: (m['group'], m['name'])); save_manifest(d)
+    with locked():
+        d = manifest(); d['sets'].update({s: pics(s) for s in sets if s.startswith('MN_')}); d['models'] = [m for m in d['models'] if m['name'] != name] + [e]; d['models'].sort(key=lambda m: (m['group'], m['name'])); save_manifest(d)
     print('wrote', name, tot, 'tris', e['size'], {k: v['triangles'] for k, v in info.items()}, flush=True); return e
 
 
@@ -819,9 +828,9 @@ def front(a=1.5, side=.8, back=.35, top=.7, inside=None):
 
 
 def steps(set_, U, weights, writer, size=1024, nsize=1024, rsize=512, spp=4, margin=.003, mirror=(), angle=60, made=None, reach=(.05, .14)):
-    """the same way for all files: uv = make the shapes and pack them, C N R M = bake one picture, write = FBX files. made() gives more objects: {name: (light object, fine object or None)}"""
+    """the same way for all files: uv = make the shapes and pack them, C N R M = bake pictures (CNR = all in one go), write = FBX files, shape = uv + write, all = everything. made() gives more objects: {name: (light object, fine object or None)}"""
     f = f'{BL}/{set_}.blend'; m = sys.argv[1] if len(sys.argv) > 1 else 'all'
-    if m in ('uv', 'all'):
+    if m in ('uv', 'shape', 'all'):
         reset(); obs = [s.obj(n, **k) for n, (s, k) in U.items()]
         if made:
             for n, (lo, hi) in made().items():
@@ -833,8 +842,8 @@ def steps(set_, U, weights, writer, size=1024, nsize=1024, rsize=512, spp=4, mar
         s = bpy.context.scene; s.render.threads_mode = 'FIXED'; s.render.threads = THREADS
         names = (s.get('names') or ','.join(U)).split(','); fine = {bpy.data.objects[n]: bpy.data.objects[n + '_fine'] for n in names if n + '_fine' in bpy.data.objects}
         bake(set_, [bpy.data.objects[n] for n in names], size, nsize, rsize, spp, only='CNR' if m == 'all' else m, mirror=mirror, highs=fine, reach=reach)
-    if m in ('write', 'all'):
-        if m != 'all': reset(); bpy.ops.wm.open_mainfile(filepath=f)
+    if m in ('write', 'shape', 'all'):
+        if m == 'write': reset(); bpy.ops.wm.open_mainfile(filepath=f)
         sys.argv = sys.argv[:1] + ['write'] + sys.argv[2:]
         names = (bpy.context.scene.get('names') or ','.join(U)).split(','); [finish(bpy.data.objects[n], set_) for n in names]
         writer({n: bpy.data.objects[n] for n in names})

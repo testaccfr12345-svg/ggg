@@ -27,9 +27,15 @@ def block(name, table):
     return s + '}\n'
 def main():
     want = set(sys.argv[1:])
+    fx = C / 'story' / 'fixes.json'  # { line id: { text, say, mood } }: small changes of main (voices that get uploaded stay clean), they beat the script
+    fixes = json.load(open(fx)) if fx.exists() else {}
     for f in sorted((C / 'story').glob('script_*.json')):
         d = json.load(open(f)); m = d.get('mission', f.stem[7:].upper())
         if want and m not in want: continue
+        for i, c in fixes.items():
+            if i in d.get('lines', {}):
+                if 'text' in c and 'say' not in c: d['lines'][i].pop('say', None)
+                d['lines'][i].update(c)
         lines = {i: {'who': l['who'], 'text': l['text'], 'say': l.get('say'), 'mood': l.get('mood'), 'fx': l.get('fx', 'dry'), 'gap': l.get('gap', 0.4), 'old': l.get('old')} for i, l in d.get('lines', {}).items()}
         phone = {}
         for i, t in d.get('texts', {}).items():

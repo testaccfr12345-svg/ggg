@@ -1,6 +1,9 @@
 # head of models.json: how to read it, and ready arrangements (which model stands where). python about.py
-from mk import *
-d = manifest()
+# (needs no Blender, takes no time)
+import fcntl, json, os
+OUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); MF = OUT + '/models.json'; WORK = os.environ.get('HIT_WORK_MONEY', '/tmp/claude-0/s/397983799441/scratchpad/work_models/money')
+lock = open(WORK + '/models.lock', 'w'); fcntl.flock(lock, fcntl.LOCK_EX)      # until this program ends
+d = json.load(open(MF))
 d = {'set': 'money', 'about': {
     'units': 'studs, y up, front of furniture and machines = +z. A man is 5 high. All numbers belong to the pivot (0, 0, 0) of the model',
     'meshes': 'part.CFrame = model.CFrame * CFrame.new(offset). set = pictures MN_<set>_C, _N, _R in the table of assets. color / material / transparency = part without a picture. glow = screens, glass: SmoothPlastic with the picture, bright (or a SurfaceGui with LightInfluence 0)',
@@ -19,7 +22,7 @@ d = {'set': 'money', 'about': {
     'altar': [['ChurchAltar', 0, 0, 0, 0], ['AltarCandle', -2.6, 3.38, 0, 0], ['AltarCandle', 2.6, 3.38, 0, 0], ['AltarCross', 0, 3.38, -.6, 0]],
     'lock game': [['LockCut', 0, 0, 0, 0], ['TensionTool', -1.12, -.52, .04, 0], ['LockPick', -.62, -.5, .03, 0]]}}
 for m in d['models']: d['groups'].setdefault(m['group'], []).append(m['name'])
-save_manifest(d)
+json.dump(d, open(MF + '.about', 'w'), indent=1); os.replace(MF + '.about', MF)
 # the same models in the form of build/data/catalog.json, so that K.finished() and Map:put() of a map step can use them at once
 SOLID = {'concrete': 'Concrete', 'stone': 'Slate', 'wood': 'Wood', 'cloth': 'Fabric', 'cardboard': 'Cardboard', 'plastic': 'Plastic', 'bag': 'Fabric', 'cash': 'Fabric', 'candle': 'Metal', 'glass': 'Glass'}; MAT = {'MN_Cash': 'Fabric', 'MN_Goods': 'Wood', 'MN_ChurchWood': 'Wood', 'MN_ChurchDoor': 'Wood', 'MN_ChurchStone': 'Slate', 'MN_Concrete': 'Concrete', 'MN_Marks': 'Concrete', 'MN_Bag': 'Fabric', 'MN_Tarp': 'Fabric', 'MN_ChurchGlass': 'Glass', 'MN_Screens': 'Glass'}; cat = {}
 for m in d['models']:

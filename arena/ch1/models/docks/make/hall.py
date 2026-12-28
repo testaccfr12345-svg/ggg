@@ -105,10 +105,10 @@ def curtain(i):
 def truss(S):
     """span 20, foot of the lower beam at y 0"""
     for y, h in ((.14, .28), (3.2, .28)): [S.box((0, y, z), (20, h, .10), 'steel2', skip='xX', k=.44, tag=('ch', y, z)) for z in (-.12, .12)]
-    n = 8; w = 19.4 / n
-    for i in range(n + 1): S.box((-9.7 + i * w, 1.67, 0), (.16, 2.9, .13), 'steel2', skip='yY', k=.46, tag='st')
-    for i in range(n): a, b = (-9.7 + i * w, .2), (-9.7 + (i + 1) * w, 3.15); (a, b) = (a, b) if i < n / 2 else ((a[0], 3.15), (b[0], .2)); S.tube([(a[0], a[1], 0), (b[0], b[1], 0)], 0, 'steel2', flat=(.12, .16), caps=False, k=.46, tag='dg')
-    for i in range(n + 1): S.box((-9.7 + i * w, .22, 0), (.62, .56, .16), 'steel2', k=.46, tag='gu')
+    n = 8; w = 19.34 / n
+    for i in range(n + 1): S.box((-9.67 + i * w, 1.67, 0), (.16, 2.9, .13), 'steel2', skip='yY', k=.46, tag='st')
+    for i in range(n): a, b = (-9.67 + i * w, .2), (-9.67 + (i + 1) * w, 3.15); (a, b) = (a, b) if i < n / 2 else ((a[0], 3.15), (b[0], .2)); S.tube([(a[0], a[1], 0), (b[0], b[1], 0)], 0, 'steel2', flat=(.12, .16), caps=False, k=.46, tag='dg')
+    for i in range(n + 1): S.box((-9.67 + i * w, .22, 0), (.62, .56, .16), 'steel2', k=.46, tag='gu')
 
 
 def column(S): S.box((0, 7, 0), (.14, 14, .92), 'steel2', skip='yYzZ', k=.62, tag='w'); [S.box((0, 7, z), (.95, 14, .12), 'steel2', skip='yY', k=.62, tag='f') for z in (-.44, .44)]; S.box((0, .07, 0), (1.7, .14, 1.7), 'steel2', skip='y', k=.62); [S.cyl((x, .20, z), .08, .14, 'handle', 'y', 6, k=.62, tag='bo') for x in (-.62, .62) for z in (-.62, .62)]; S.box((0, 1.6, .51), (.97, 2.6, .02), 'hazard', skip='zyY', k=.8, tag='hz'); S.box((0, 1.6, -.51), (.97, 2.6, .02), 'hazard', skip='ZyY', k=.8, tag='hz')
