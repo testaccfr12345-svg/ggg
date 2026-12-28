@@ -17,15 +17,15 @@ L = {"name": "Map_M2", "blocks": [], "wedges": [], "parts": [], "props": [], "th
 
 # ===== how things look while the map is grey (material, variant, colour). The finished look only changes this table
 LOOKS = {
-    "asphalt": ["Asphalt", "M1_AsphaltWet", [150, 154, 160]], "salt": ["Salt", "", [196, 200, 204]], "saltheap": ["Salt", "", [206, 209, 212]], "board": ["WoodPlanks", "HitCrate", [140, 122, 100]],
-    "floor": ["Concrete", "M1_ConcreteDry", [172, 176, 178]], "quay": ["Concrete", "M1_ConcreteWet", [176, 182, 188]], "plinth": ["Concrete", "M1_ConcreteDry", [140, 146, 150]],
-    "tin": ["Metal", "HitMetal", [124, 136, 142]], "tinin": ["Metal", "HitMetal", [104, 112, 116]], "roof": ["Metal", "HitMetal", [84, 92, 98]], "steel": ["Metal", "HitMetal", [92, 98, 102]],
-    "grate": ["DiamondPlate", "", [96, 102, 106]], "rail": ["Metal", "HitMetal", [150, 140, 96]], "brick": ["Brick", "M1_BrickGrey", [150, 154, 158]], "plaster": ["Concrete", "M1_Plaster", [168, 164, 150]],
-    "wood": ["WoodPlanks", "HitCrate", [150, 132, 108]], "sack": ["Fabric", "HitFabric", [188, 190, 186]], "rack": ["Metal", "HitMetal", [70, 88, 112]], "goods": ["Cardboard", "HitCardboard", [138, 120, 98]],
-    "cover": ["Concrete", "HitConcrete", [120, 128, 134]], "door": ["Metal", "HitMetal", [92, 116, 112]], "dark": ["SmoothPlastic", "", [34, 38, 42]], "green": ["Metal", "HitMetal", [66, 96, 78]],
-    "white": ["Metal", "HitMetal", [196, 200, 202]], "rust": ["CorrodedMetal", "HitRust", [140, 104, 88]], "petrol": ["Metal", "HitMetal", [54, 88, 96]], "pale": ["Metal", "HitMetal", [168, 172, 166]],
-    "water": ["Glass", "", [10, 16, 22]], "rubber": ["Rubber", "", [40, 42, 44]], "wire": ["DiamondPlate", "", [120, 126, 128]], "glow": ["Neon", "", [255, 214, 150]], "glowcold": ["Neon", "", [214, 230, 255]],
-    "glass": ["Glass", "", [120, 136, 138]], "red": ["Neon", "", [216, 60, 40]], "paper": ["SmoothPlastic", "", [214, 208, 190]], "far": ["Concrete", "", [44, 50, 58]],
+    "asphalt": ["Asphalt", "M1_AsphaltWet", [132, 134, 138]], "salt": ["Salt", "", [214, 212, 206]], "saltheap": ["Salt", "", [232, 232, 228]], "board": ["WoodPlanks", "HitCrate", [132, 108, 82]],
+    "floor": ["Concrete", "M1_ConcreteDry", [158, 154, 146]], "quay": ["Concrete", "M1_ConcreteWet", [150, 154, 156]], "plinth": ["Concrete", "M1_ConcreteDry", [128, 126, 118]],
+    "tin": ["CorrodedMetal", "HitRust", [138, 142, 134]], "tinin": ["Metal", "HitMetal", [104, 112, 108]], "roof": ["CorrodedMetal", "HitRust", [92, 90, 86]], "steel": ["CorrodedMetal", "HitRust", [112, 108, 100]],
+    "grate": ["DiamondPlate", "", [108, 104, 94]], "rail": ["Metal", "HitMetal", [176, 146, 56]], "brick": ["Brick", "M1_BrickGrey", [150, 122, 108]], "plaster": ["Concrete", "M1_Plaster", [182, 170, 142]],
+    "wood": ["WoodPlanks", "HitCrate", [150, 124, 92]], "sack": ["Fabric", "HitFabric", [196, 188, 170]], "rack": ["Metal", "HitMetal", [70, 88, 112]], "goods": ["Cardboard", "HitCardboard", [150, 122, 88]],
+    "cover": ["Concrete", "HitConcrete", [132, 130, 124]], "door": ["Metal", "HitMetal", [88, 118, 108]], "dark": ["SmoothPlastic", "", [34, 38, 42]], "green": ["Metal", "HitMetal", [66, 96, 78]],
+    "white": ["Metal", "HitMetal", [196, 200, 202]], "rust": ["CorrodedMetal", "HitRust", [140, 98, 76]], "petrol": ["Metal", "HitMetal", [54, 88, 96]], "pale": ["Metal", "HitMetal", [168, 172, 166]],
+    "water": ["Glass", "", [6, 12, 18]], "rubber": ["Rubber", "", [34, 34, 36]], "wire": ["DiamondPlate", "", [128, 130, 126]], "glow": ["Neon", "", [255, 214, 150]], "glowcold": ["Neon", "", [214, 230, 255]],
+    "glass": ["Glass", "", [120, 136, 138]], "red": ["Neon", "", [216, 60, 40]], "paper": ["SmoothPlastic", "", [214, 208, 190]], "far": ["CorrodedMetal", "HitRust", [70, 76, 84]],
 }
 
 
@@ -466,7 +466,7 @@ return {{
 
 
 L["looks"], L["stand"] = LOOKS, {k: {"look": v[0], "col": [r3(c) for c in v[1]]} for k, v in STAND.items()}
-SKYLOOK = dict(ClockTime=10, Latitude=75, Brightness=.45, Ambient=[72, 82, 100], OutdoorAmbient=[92, 106, 130], EnvDiffuse=.3, EnvSpecular=.6, Exposure=.3, ShiftTop=[200, 215, 255], AtmoDensity=.48, AtmoOffset=0, AtmoHaze=0, AtmoColor=[184, 198, 222], AtmoDecay=[110, 122, 142], CCContrast=.03, CCSaturation=-.06, CCBrightness=.01, CCTint=[250, 252, 255], BloomIntensity=.5, BloomSize=20, BloomThreshold=1.1)      # fog: 0.48 = about 40 % at 100 studs (maps/LOOK_GUIDE.md)
+SKYLOOK = dict(ClockTime=10, Latitude=75, Brightness=.45, Ambient=[72, 82, 100], OutdoorAmbient=[92, 106, 130], EnvDiffuse=.3, EnvSpecular=.6, Exposure=.3, ShiftTop=[200, 215, 255], AtmoDensity=.52, AtmoOffset=0, AtmoHaze=0, AtmoColor=[190, 205, 225], AtmoDecay=[110, 122, 142], CCContrast=.08, CCSaturation=.02, CCBrightness=.01, CCTint=[250, 252, 255], BloomIntensity=.5, BloomSize=20, BloomThreshold=1.1)      # fog: 0.48 = about 40 % at 100 studs (maps/LOOK_GUIDE.md)
 L["light"] = SKYLOOK
 
 if __name__ == "__main__":

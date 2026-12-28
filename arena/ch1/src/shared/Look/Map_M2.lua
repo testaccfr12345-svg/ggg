@@ -1,7 +1,7 @@
 -- made by maps/Map_M2/layout.py, do not edit by hand. Light and air of the docks (night, fog, no rain), the form of AlleyData. zoneBoxes: name, x0, x1, z0, z1, y0, y1. lamps: flag = burns only while F_<flag> is set, lit = radius on the floor in which one is seen
 return {
 	day = false, rain = 0, wet = 0.4,
-	look = { ClockTime = 10, Latitude = 75, Brightness = 0.45, Ambient = { 72, 82, 100 }, OutdoorAmbient = { 92, 106, 130 }, EnvDiffuse = 0.3, EnvSpecular = 0.6, Exposure = 0.3, ShiftTop = { 200, 215, 255 }, AtmoDensity = 0.48, AtmoOffset = 0, AtmoHaze = 0, AtmoColor = { 184, 198, 222 }, AtmoDecay = { 110, 122, 142 }, CCContrast = 0.03, CCSaturation = -0.06, CCBrightness = 0.01, CCTint = { 250, 252, 255 }, BloomIntensity = 0.5, BloomSize = 20, BloomThreshold = 1.1 },
+	look = { ClockTime = 10, Latitude = 75, Brightness = 0.45, Ambient = { 72, 82, 100 }, OutdoorAmbient = { 92, 106, 130 }, EnvDiffuse = 0.3, EnvSpecular = 0.6, Exposure = 0.3, ShiftTop = { 200, 215, 255 }, AtmoDensity = 0.52, AtmoOffset = 0, AtmoHaze = 0, AtmoColor = { 190, 205, 225 }, AtmoDecay = { 110, 122, 142 }, CCContrast = 0.08, CCSaturation = 0.02, CCBrightness = 0.01, CCTint = { 250, 252, 255 }, BloomIntensity = 0.5, BloomSize = 20, BloomThreshold = 1.1 },
 	ground = {
 		{ "Road", -140, 140, 107, 143, 0, "asphalt" },
 		{ "Yard", -41, 41, 46, 107, 0, "dry" },

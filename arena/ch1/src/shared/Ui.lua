@@ -1367,7 +1367,9 @@ local function key(code)
 		walk(MOVE[code])
 	elseif SIDEWAYS[code] and e and e.side then
 		e:side(SIDEWAYS[code])
-	elseif PRESS[code] and focus.seen and e and e.press then
+	elseif PRESS[code] and not focus.seen then -- as with the arrows: the first key only shows where you are
+		choose(focus.at)
+	elseif PRESS[code] and e and e.press then
 		e:press()
 	elseif BACK[code] and list.back then
 		list.back()

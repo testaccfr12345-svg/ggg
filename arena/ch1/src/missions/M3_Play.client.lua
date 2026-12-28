@@ -13,11 +13,11 @@ local function part(name)
 	return require(Missions:WaitForChild(name))
 end
 
-local function chase() -- more than 70 studs behind him for 6 s: he is gone
+local function chase() -- further behind him than data.lost.far for 6 s: he is gone (not counted while he hangs on the strap)
 	local play = Kit.new()
 	local far, left = data.lost.far, data.lost.seconds
 	play:on(RunService.Heartbeat, function(dt)
-		if Control.still() then
+		if Control.still() or Kit.flag("strap") then
 			return
 		end
 		local man, root = Places.man("SPY"), Kit.root()

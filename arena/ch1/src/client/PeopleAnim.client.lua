@@ -210,7 +210,7 @@ local function visible(r, on)
 			end
 		end
 		if r.ownHat then
-			r.ownHat.LocalTransparencyModifier = on and 1 or 0
+			r.ownHat.LocalTransparencyModifier = (on or r.bare) and 1 or 0
 		end
 		if r.torch and not (Graphics and Graphics.guest) then
 			r.torch.Enabled = on
@@ -227,8 +227,8 @@ local function drop(r) -- his hands are empty again
 	if r.newMag then
 		r.newMag:Destroy()
 	end
-	if r.ownHat then -- on his head again
-		r.ownHat.LocalTransparencyModifier = 0
+	if r.ownHat then -- on his head again, or it lies somewhere (Hold = "none" after hat_off)
+		r.ownHat.LocalTransparencyModifier = r.bare and 1 or 0
 	end
 	r.held, r.grip, r.heldName, r.torch, r.seen, r.newMag, r.ownHat = nil, nil, nil, nil, nil, nil, nil
 end
@@ -777,7 +777,7 @@ local function step(r, dt, now)
 	end
 	q.pose, q.act, q.actLen, q.gait, q.mood = pose, a.Act, a.ActLen, a.Gait, a.Mood
 	q.actT, q.newer = a.Act and math.max(0, now - (a.ActAt or now)) or nil, r.newer
-	q.hold = a.Hold
+	q.hold = a.Hold or r.bare and "hat" or nil
 	if a.Gun and (q.hold == nil or q.hold == "none") and a.Drawn ~= false and not a.Disarmed then
 		q.hold = KIND[a.Gun]
 	end
@@ -907,6 +907,11 @@ local function step(r, dt, now)
 		if list and list[J.contact] then
 			Mix.at(r.m["Right Arm"], list[J.contact])
 		end
+	end
+	if J.contact and a.Act == "hat_off" then
+		r.bare = true
+	elseif J.contact and a.Act == "hat_on" then
+		r.bare = nil
 	end
 	if J.blink then
 		Face.blink(r.m)

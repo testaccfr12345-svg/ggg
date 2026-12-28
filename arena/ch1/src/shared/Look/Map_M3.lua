@@ -3,6 +3,8 @@
 -- The wind blows the way the spy runs (+z): sheets, dust and paper all point the way to go.
 local rgb = Color3.fromRGB
 local Look = {}
+Look.day = true -- bright noon: the brains see everywhere, no place counts as dark
+Look.rain = 0
 
 Look.look = {
 	ClockTime = 9.95, -- not the hour of the story: these two numbers put the sun at 50 degrees, south by east, where make/sky.py painted it

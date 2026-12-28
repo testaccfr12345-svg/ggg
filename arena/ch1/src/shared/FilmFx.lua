@@ -33,7 +33,7 @@ end
 
 local BEGIN = {}
 function BEGIN.day(self) -- dust in the light of the big door
-	keep(self, Flames.motes(self.shop * CF(-0.5, 4, -4.6), { box = V(12, 7, 7), color = rgb(255, 232, 196) }))
+	keep(self, Flames.motes(self.shop * CF(-0.5, 4, -4.6), { box = V(12, 7, 7), color = rgb(255, 232, 196), much = 0.45 })):dim(0.45)
 end
 function BEGIN.fire(self)
 	local function at(x, y, z)
@@ -58,7 +58,7 @@ function BEGIN.fire(self)
 		self.slits[i + 1] = p
 	end
 	keep(self, X.live({ things = table.clone(self.slits), last = 0 }))
-	band(self, "filmDoor", { pos = at(0, 2.3, 0.3), top = 4.5, low = 0.2, width = 13.1, strength = 1, colour = rgb(255, 122, 44) })
+	band(self, "filmDoor", { pos = at(0, 2.3, 0.3), top = 4.5, low = 0.2, width = 13.1, strength = 0.55, colour = rgb(255, 122, 44) })
 end
 function BEGIN.ashes(self) -- what his steps stir up
 	keep(self, Flames.motes(self.shop * CF(-1, 2.2, -6.6), { box = V(6, 4, 6), color = rgb(206, 212, 224), much = 1.4 }))

@@ -112,9 +112,14 @@ local case = {
 	on = {
 		["use:case"] = { set("case") },
 		["use:glass"] = { set("glass"), { "caption", "glass" }, { "text", "M3_U03" }, { "go", "three" } },
+		["after:15"] = { function(G)
+			if not G.flags.case then
+				G.run({ { "hint" } })
+			end
+		end },
 		["after:25"] = { function(G)
 			if not G.flags.case then
-				G.run({ { "text", "M3_U02" }, { "hint" } })
+				G.run({ { "text", "M3_U02" } })
 			end
 		end },
 		["after:55"] = { { "hint" }, { "mark", "CASE", 8 } },
@@ -157,6 +162,16 @@ local three = {
 		end
 	end,
 	on = {
+		["after:8"] = { function(G)
+			if not next(S.found) then
+				G.run({ { "hint" } })
+			end
+		end },
+		["after:30"] = { function(G)
+			if missing() then
+				G.run({ { "hint" } })
+			end
+		end },
 		["glass:M3_1"] = found("M3_1"), ["glass:M3_2"] = found("M3_2"), ["glass:M3_3"] = found("M3_3"),
 		["done:wave"] = { set("lead", false), { "choice", "wave", wait = true } },
 		["chose:wave:1"] = Scenes.answer("wave", 1, { acts = { [4] = { { "look", "M3_2", false } } }, done = "waved" }),
@@ -183,7 +198,7 @@ local bell = {
 		function()
 			S.leaves, S.heard = nil, nil
 		end,
-		{ "checkpoint", "BELL", now = true }, set("lead", false), { "objective", 2 }, { "music", "SILENCE" },
+		{ "checkpoint", "BELL", now = true }, set("lead", false), { "objective", 5 }, { "music", "SILENCE" },
 	},
 	tick = function(G)
 		if G.flags.rifle and standing(G) == 0 then
@@ -207,7 +222,7 @@ local bell = {
 		["breath"] = { tell("still") },
 		["bell:heard"] = { function(G)
 			S.heard = true
-			G.run({ set("bellMiss"), set("heard") })
+			G.run({ set("bellMiss"), set("heard"), { "hint" } })
 			for _, who in ipairs({ "M3_2", "M3_1", "M3_3" }) do -- one line in all: the first who still stands
 				if G.alive(who) > 0 then
 					G.event("heard:" .. who)
@@ -378,7 +393,7 @@ run = {
 		end
 	end,
 	on = {
-		["use:cable"] = { again = true, set("strap"), { "caption", "strap" } },
+		["use:cable"] = { again = true, set("strap"), { "caption", "strap" }, { "hint" } },
 		["strap:done"] = { again = true, set("strap", false), set("half"), { "checkpoint", "CABLE", now = true, least = { ["USP Compact"] = { 12, 12 } } } },
 		["enter:FALL"] = { again = true, function(G)
 			if S.falls then
@@ -496,7 +511,7 @@ local function asks(G) -- her first question. Once, when he has read it or did n
 end
 local book = {
 	enter = {
-		{ "safe", "on" }, clear("SPY", "UZI"), { "peace", "off" }, { "objective", false }, { "music", "PLACE" }, set("canPull", false), set("bookLies"),
+		{ "safe", "on" }, clear("SPY", "UZI"), { "peace", "off" }, { "objective", 6 }, { "music", "PLACE" }, set("canPull", false), set("bookLies"),
 		function()
 			S.asked, S.sent, S.reads = nil, nil, nil
 		end,
@@ -511,7 +526,12 @@ local book = {
 	end,
 	on = {
 		["use:uzi"] = { { "give", "Mini Uzi" }, { "caption", "uzi" }, set("uzi") },
-		["use:book"] = { { "secret", "book" }, function()
+		["after:15"] = { function(G) -- hint times of READ_THROUGH: when a hint shows by itself the first time
+			if not S.reads then
+				G.run({ { "hint" } })
+			end
+		end },
+		["use:book"] = { { "objective", false }, { "secret", "book" }, function()
 			S.reads = true
 		end },
 		["away:book"] = { { "wait", 2.4 }, asks },
@@ -541,6 +561,7 @@ local on = { -- in every beat: what somebody says goes on while the next beat be
 	["noon"] = Scenes.list("noon", { acts = { ["M3_1_05"] = { { "act", "M3_1", "look_watch", 1.6 } }, ["M3_2_12"] = { { "look", "M3_2", "you" } } } }),
 	["still"] = Scenes.list("still", { from = "M3_MARCO_01" }),
 	["five"] = Scenes.list("five"),
+	["done:five"] = { { "hint" } },
 	["frame"] = Scenes.list("frame", { acts = { [2] = { set("near", "MarcoFrame") }} }),
 	["lost"] = { { "fail" } }, -- too far behind him, or he let go: black, and once more from the checkpoint
 	["done:frame"] = { set("near", false) },
