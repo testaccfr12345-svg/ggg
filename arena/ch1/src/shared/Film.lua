@@ -1,6 +1,6 @@
 -- THE HIT: plays the intro film LIGHT (125 s) and picture 5 "home" (ReplicatedStorage.Film, client). Camera: Shots, acting: CutData, words and faces: Subs, sounds: Cues, light: FilmLook, things: FilmThings.
 -- Film.play(name, o) -> "end" | "skip" | "stop" | "error"   yields. name = "intro" | "home". o = { from = film second, to = film second } only for the preview tool
--- Film.at(T, name)     stands still at a film second (preview, light work). Film.at(nil) = over
+-- Film.at(T, name)     stands still at a film second (preview, light work). Film.at(nil) = over. The same again = the lamps are read again
 -- Film.warm()          unpacks the acting and makes the men and the sets, call it behind the loading picture. Yields a moment, can be called again
 -- Film.stop()          ends the running film now, everything is cleaned up
 -- Stage.play("intro") does the same: whoever wants a scene only needs Stage
@@ -21,10 +21,11 @@ local GameRules = require(here:WaitForChild("GameRules"))
 local HudText = require(here:WaitForChild("HudText"))
 local Voice = require(here:WaitForChild("Voice"))
 local Face = require(here:WaitForChild("Face"))
+local Places = require(here:WaitForChild("Places"))
 
 local Film = {}
 local AWAY = CFrame.new(0, -800, 0)
-local MEN = { marco = "MARCO", vargo = "VARGO", heavy = "HEAVY", driver = "BODYGUARD", you = "YOU" }
+local MEN = { marco = "MARCO", vargo = "VARGO", heavy = "BIGMAN", driver = "BODYGUARD", you = "YOU" }
 local BIG = { heavy = 1.12 } -- the acting is made for a man of this size
 local BLOCKS = { "Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg" }
 
@@ -162,7 +163,7 @@ local function begin(name)
 	local self = setmetatable({ name = name, T = 0, men = {}, now = nil, longs = {}, voiceAt = 1, faceAt = 1, hitAt = 1, look = Vector2.zero, moves = {}, cfs = {}, poses = {} }, Run)
 	self.shots = name == "home" and Shots.home or Shots
 	self.acting = unpack()
-	local map = workspace:FindFirstChild("Map_M1")
+	local map = Places.map()
 	self.folder = Instance.new("Folder")
 	self.folder.Name = "FilmMen"
 	for who in name == "home" and { you = 1 } or MEN do
@@ -185,6 +186,7 @@ function Run:clean()
 		end
 	end
 	pcall(Graphics.scene, nil)
+	pcall(Graphics.guest, "filmLamp", nil)
 	pcall(Graphics.rain, self.rainBefore or workspace:GetAttribute("Rain") or 0, 0)
 	self.things:close()
 	self.lamps:close()
@@ -199,10 +201,14 @@ function Run:cut(shot)
 	self.things:place(shot.place)
 	local air = Look.air[shot.place]
 	local lights = self.lamps:cut(Look.lamps[shot.id] or {})
-	if air or #lights > 0 then
-		Graphics.scene(air or {}, lights)
-	else
+	Graphics.guest("filmLamp", nil)
+	if air then
+		Graphics.scene(air, lights)
+	else -- the street as the mission lights it, plus what we bring along
 		Graphics.scene(nil)
+		if #lights > 0 then
+			Graphics.guest("filmLamp", lights, { shadow = true })
+		end
 	end
 	self.look = Vector2.zero
 end
@@ -404,6 +410,10 @@ function Film.play(name, o)
 		run.voiceAt, run.faceAt, run.hitAt = 1e6, 1e6, 1e6
 	end
 	local shell
+	local tool = nil
+	if name == "intro" then -- the first part begins with empty hands
+		tool = false
+	end
 	local first = true
 	shell = Shell.open({
 		tag = name,
@@ -419,7 +429,7 @@ function Film.play(name, o)
 				cf, fov, bar = run:frame(T, dt)
 			end
 			if not cf then
-				shell:close("end", { look = run.lastLook, blend = 0, tool = name == "intro" and false or nil })
+				shell:close("end", { look = run.lastLook, blend = 0, tool = tool })
 				return run.lastCf, run.lastFov
 			end
 			run.lastCf, run.lastFov, run.lastLook = cf, fov, cf.LookVector
@@ -466,7 +476,7 @@ local held -- the picture that stands still
 function Film.at(T, name)
 	if held then
 		if T then
-			held.T = T
+			held.T, held.run.now = T, nil
 			return
 		end
 		held.shell:close("end")
@@ -476,7 +486,7 @@ function Film.at(T, name)
 		return
 	end
 	local run = prepare(name or "intro")
-	local h = { T = T }
+	local h = { T = T, run = run }
 	held = h
 	h.shell = Shell.open({
 		tag = "still",

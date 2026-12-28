@@ -33,6 +33,12 @@ local function lamp(id, at, look, color, bright, range, angle)
 	return l
 end
 function Stage.look(day)
+	local D = require(game:GetService("ReplicatedStorage").LookKit).Data -- the look of the alley of Mission 1 is only borrowed: no rain, no steam, no roofs of it here
+	for _, k in { "steam", "glints", "covers", "curtains", "drips", "streams", "puddles", "runoff" } do
+		if D and type(D[k]) == "table" then
+			table.clear(D[k])
+		end
+	end
 	local L = {}
 	if day then
 		L = { ClockTime = 15.2, Latitude = 36, Brightness = 2.6, Ambient = C(112, 118, 128), OutdoorAmbient = C(140, 148, 160), Exposure = 0, ShiftTop = C(255, 238, 214), AtmoDensity = 0.28, AtmoHaze = 1.2, AtmoColor = C(186, 198, 212), AtmoDecay = C(140, 128, 112), CCTint = C(255, 252, 246), CCSaturation = 0, EnvDiffuse = 1, EnvSpecular = 1 }

@@ -158,5 +158,7 @@ Look.lamps = {
 	S26 = { window, neon, lamp({ name = "paper", kind = "point", at = V(-4.6, 7.2, 1.4), color = rgb(255, 190, 120), bright = 12, range = 9 }), phone(18, 7, 3.9) },
 	S28 = { phone(11, 7), neon },
 	S29 = { window, neon, phone(11, 7, nil, 2.4) },
+	S30 = { phone(7, 6) }, -- on top of the lamps of the street
+	HOME = { bulb(15, 24) },
 }
 return Look

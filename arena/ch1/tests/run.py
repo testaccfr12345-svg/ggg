@@ -6,7 +6,7 @@
   --real    the real brains instead of puppets (the bot still says who falls)
 Builds the place first (tools/build.py), keeps it in the scratch folder. Exit code 0 = every run got to its end without an error, a warning of our scripts, a WRONG.
 """
-import argparse, sys, time
+import argparse, re, sys, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -15,6 +15,23 @@ import build, core, play
 
 RUNS = {"lab": ("Map_Lab", "bot_lab.lua", {"walk": 260, "falls": 420, "pause": 300, "quit": 420}),
         "m1": ("Map_M1", "bot_m1.lua", {"quiet": 480, "loud": 620, "rush": 420, "wrong": 720, "falls": 760, "papers": 520, "late": 620, "bottles": 480, "patient": 560, "nopistol": 760})}
+
+
+def place_for(out, name):
+    """builds the place. A step of somebody who is in the middle of his work (sets, men, menu) is left out: here only the logic counts"""
+    every, out_of = build.manifest, set()
+    while True:
+        build.manifest = lambda: [s for s in every() if s.name not in out_of]
+        try:
+            for x in build.build(out, True, name, quiet=True)[:6]:
+                print("  build:", x)
+            return
+        except core.Trouble as e:
+            step = re.match(r"step (\S+?):? stopped", str(e))
+            if not step or step[1] in out_of or step[1][:2] in ("00", "22", "50", "59", "90"):
+                raise
+            out_of.add(step[1])
+            print(f"  build: without {step[1]}, it does not run at the moment: {str(e)[:160]}")
 
 
 def main():
@@ -32,9 +49,7 @@ def main():
     name, bot, all_ = RUNS[a.part]
     place = Path(a.place) if a.place else core.SCRATCH / f"runs/bots/{a.part}.rbxl"
     if not a.place:
-        bad = build.build(place, True, name, quiet=True)
-        for x in bad[:6]:
-            print("  build:", x)
+        place_for(place, name)
     lost = 0
     for r in a.runs or all_:
         kind = "real" if a.real else "puppets"

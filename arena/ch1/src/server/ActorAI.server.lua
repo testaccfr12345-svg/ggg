@@ -284,7 +284,7 @@ local function own(me) -- back to what he did before somebody disturbed him
 	end
 end
 local function calm(me)
-	me.aware, me.heardAt, me.chasing = 0, -100, false
+	me.aware, me.heardAt = 0, -100
 	set(me, "Aim", nil)
 	look(me, nil)
 	set(me, "Mood", me.mood)
@@ -373,8 +373,9 @@ function curious(me, at, why) -- why = "half" (steps, something moved there), "n
 		if keep and type(keep[1]) == "number" then
 			goal = Vector3.new(math.clamp(goal.X, keep[1] + 2, keep[2] - 2), goal.Y, math.clamp(goal.Z, keep[3], keep[4]))
 		end
-		if way.Magnitude > 7 and Walker.floor(goal) then
-			step(me, Vector3.new(goal.X, Walker.floor(goal), goal.Z), { speed = me.C.walk })
+		goal = way.Magnitude > 7 and Walker.free(goal, me.hrp.Position)
+		if goal then
+			step(me, goal, { speed = me.C.walk, most = 90 })
 		end
 		for i = 1, 3 do
 			look(me, (CFrame.new(me.hrp.Position, Vector3.new(at.X, me.hrp.Position.Y, at.Z)) * CFrame.Angles(0, math.rad(({ -45, 40, 0 })[i]), 0) * CFrame.new(0, 1, -16)).Position)
@@ -440,17 +441,32 @@ local function held(me, on) -- he can not be pushed by you while somebody else m
 		end
 	end
 end
-local function duel(me) -- fists: from here on FistServer and the client have him
-	me.duel = true
-	me.walk:stop()
-	me.walk.speed = 0
+local function duel(me, began) -- fists: from here on FistServer and the client have him. began = your fist met him before he came to you, they have him already
+	local w = me.walk
+	local at = me.seat and me.seat.front or (w.mode == "glide" or w.mode == "leap" or w.mode == "line") and CFrame.new(w.to - UP * 3) * CFrame.Angles(0, w.yaw, 0)
+	me.duel, me.job, me.doing = true, nil, nil
+	table.clear(me.soon)
+	if at then -- he sat there or was just getting up: he stands in front of it now
+		w:put(at)
+		me.seat = nil
+		set(me, "Seat", nil)
+	end
+	w:stop()
+	w.speed = 0
 	me.hum:Move(Vector3.zero)
 	me.hrp.Anchored = true
 	held(me, true)
-	set(me, "Man", me.sheet.fight)
 	set(me, "NoGrab", true)
-	me.model:SetAttribute("Duel", true)
-	me.job = nil
+	if began then
+		empty(me, true)
+		look(me, "you")
+		pose(me, "stand")
+		set(me, "Mood", "angry")
+		me.state, me.stateAt, me.angry = "combat", now(), true
+		friends(me, me.hrp.Position)
+	else
+		me.model:SetAttribute("Duel", true)
+	end
 end
 function fight(me)
 	state(me, "combat")
@@ -774,9 +790,9 @@ function ORDER.follow(me, whom, more)
 					if o.side and fast > 1 then
 						to += Vector3.new(-v.Z, 0, v.X).Unit * o.side
 					end
-					if not goal or (to - goal).Magnitude > 2 and now() - sent > 0.3 or not me.walk.mode then
+					if not goal or (to - goal).Magnitude > 2 and now() - sent > 0.3 or not me.walk.mode and now() - sent > 0.5 then
 						goal, sent = to, now()
-						me.walk:go(to, { slack = 0.4, pace = function()
+						me.walk:go(Walker.free(to, me.hrp.Position) or to, { slack = 0.4, pace = function()
 							local y2 = whom == "you" and Senses.you()
 							local far = flat(y2 and y2.at or at, me.hrp.Position) - near
 							return math.clamp((y2 and y2.speed or fast) * 0.9 + far * 0.6, 2.4, o.speed or me.C.run)
@@ -1062,6 +1078,10 @@ local STREET = { phone = true, story = true, attack = true, run = true, flee = t
 
 -- ===== his body goes with his words
 local function cue(me, id)
+	if me.cued == id and now() - me.saidAt < 0.4 then -- the director writes it down once more when I said it myself
+		return
+	end
+	me.cued = id
 	local data = Senses.data()
 	local c = data and data.cues and data.cues[id] or me.sheet.cues and me.sheet.cues[id]
 	local l = Lines.get(id)
@@ -1208,13 +1228,19 @@ local function fallen(me, how)
 	Stealth.dress(me.model, 0)
 	me.walk:gone()
 	row(me.model, nil)
+	local m = me.model
+	if m:GetAttribute("Duel") then -- a bullet in the middle of the fight: FistServer closes its book and leaves him lying
+		if m:GetAttribute("Killed") == nil then
+			m:SetAttribute("Killed", how or "shot")
+		end
+		m:SetAttribute("Duel", nil)
+	end
 	if how == "beaten" then -- he gave up and lives: he sits there, FightBody has him
 		return
 	end
 	if me.box then
 		empty(me, true)
 	end
-	local m = me.model
 	me.hum.PlatformStand = true
 	me.hrp.Anchored = true
 	for _, p in m:GetDescendants() do
@@ -1275,6 +1301,9 @@ local function born(kind, part)
 	row(m, me)
 	if street then
 		CollectionService:AddTag(m, "Watcher")
+		if sheet.fight then
+			m:SetAttribute("Man", sheet.fight) -- so the first fist that meets him begins the fight
+		end
 	else
 		m:SetAttribute("Spare", true)
 		m:SetAttribute("NoGrab", true)
@@ -1315,7 +1344,11 @@ local function born(kind, part)
 		end
 	end)
 	m:GetAttributeChangedSignal("Duel"):Connect(function()
-		if me.duel and not m:GetAttribute("Duel") and not me.over then -- the fists let him go
+		if me.over or not street then
+			return
+		elseif m:GetAttribute("Duel") and not me.duel then
+			duel(me, true)
+		elseif me.duel and not m:GetAttribute("Duel") then -- the fists let him go
 			me.duel = false
 			if m:GetAttribute("State") == "beaten" then
 				return

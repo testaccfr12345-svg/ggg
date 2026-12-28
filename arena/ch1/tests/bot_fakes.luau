@@ -1,3 +1,13 @@
+-- a store that is slow, sometimes down, and as strict as the real one
+local function deep(v) if realtype(v) ~= "table" or getmetatable(v) then return v end local o = {} for k, x in v do o[k] = deep(x) end return o end
+local function strict(v, path) local t = realtype(v) if t == "table" and not getmetatable(v) then local num, word = false, false for k, x in v do if realtype(k) == "number" then num = true else word = true end strict(x, path .. "." .. tostring(k)) end if num and word then error("104: Cannot store a mixed table in DataStore, " .. path) end elseif t ~= "string" and t ~= "number" and t ~= "boolean" or v ~= v then error("104: Cannot store " .. typeof(v) .. " in DataStore, " .. path) end end
+local function literal(v) if realtype(v) ~= "table" then return realtype(v) == "string" and string.format("%q", v) or tostring(v) end local o = {} for k, x in v do table.insert(o, "[" .. literal(k) .. "]=" .. literal(x)) end return "{" .. table.concat(o, ",") .. "}" end
+local store = { slow = 0.2, down = 0, data = {}, writes = 0, reads = 0 } _G.store = store
+_G.storeText = function() return literal(store.data) end
+local function call() task.wait(store.slow) if store.down > 0 then store.down -= 1 error("502: API Services rejected request") end end
+function Inst:GetDataStore() return { GetAsync = function(_, key) call() store.reads += 1 return deep(store.data[key]) end,
+	UpdateAsync = function(_, key, fn) call() local new = fn(deep(store.data[key])) strict(new, "book") store.data[key] = deep(new) store.writes += 1 return new end } end
+
 -- the screens of the other jobs, as far as MissionClient and Props call them: they take the time they would take and say what they were told (tests/world.py)
 local function put(name, m) module(name, RSs, function() return m end) end
 local function bell() return Instance.new("BindableEvent") end
@@ -11,7 +21,7 @@ function hud.choice(list) note("choice", #list) task.wait(1.5) return _G.CHOICE 
 put("HudText", hud) _G.hud = shown
 local up = false
 local held = { Away = bell(), Answer = bell() }
-function held.phone(list) up = "phone" note("phone up", #list) end function held.add(who, words) note("phone", who, words) task.delay(3, function() if up == "phone" then up = false held.Away:Fire("phone") end end) end
+function held.phone(list, o) up = "phone" note("phone up", #list, o and o.id or "") if o and o.id then task.delay(_G.READ or 4, function() if up == "phone" then up = false held.Away:Fire(o.id) end end) end end function held.add(who, words) note("phone", who, words) task.delay(3, function() if up == "phone" then up = false held.Away:Fire("phone") end end) end
 function held.paper(id) up = "paper" note("paper", id) task.delay(_G.READ or 2, function() if up == "paper" then up = false held.Away:Fire(id) end end) end function held.photo(id) held.paper(id) end
 function held.close() if up then up = false held.Away:Fire("closed") end end function held.up() return up end
 put("Held", held)
@@ -29,7 +39,8 @@ put("Aware", { enable = function() end }) put("Wheel", { enable = function() end
 local prompts = {} _G.prompts = prompts
 put("Use", { add = function(id, o) prompts[id] = o return { remove = function() if prompts[id] == o then prompts[id] = nil end end } end, hook = function() end, shown = function() end, reset = function() end })
 -- presses a prompt as he would: only when its word is on the screen
-_G.press = function(id) local o = prompts[id] if not o or o.test and not o.test() then return false end if o.begin then o.begin() task.wait(o.hold or 0) end if o.press then o.press() end return true end
+_G.press = function(id) local o = prompts[id] if not o or o.test and not o.test() then return false, o and "not now" or "no such word" end
+	local at = o.at or o.part and o.part.Position local far = at and (at - player.Character.HumanoidRootPart.Position - v3(0, 1.5, 0)).Magnitude or 99 if far > (o.reach or 6) + 0.5 then return false, string.format("%.1f studs away", far) end if o.begin then o.begin() task.wait(o.hold or 0) end if o.press then o.press() end return true end
 _G.offered = function(id) local o = prompts[id] return o ~= nil and (not o.test or o.test()) end
 local Control = { pace = nil, shake = 1, slow = 1, lookSpeed = 1 } local tokens = {}
 function Control.take(who, things, o) local t = { who = who, alive = true, cam = o and o.cam } function t:free() t.alive = false tokens[t] = nil end function t:has() return t.alive end tokens[t] = true if t.cam then task.spawn(function() while t.alive do local _ = t.cam(1 / 30) task.wait(1 / 30) end end) end return t end

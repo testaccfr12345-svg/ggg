@@ -8,7 +8,7 @@
 --   w:glide(cframe, seconds, done, stay)   through chairs and tables, stay = he is fixed there (sits)
 --   w:leap(to, { speed, rise }, done) -> seconds of the flight      w:line(to, speed, done)   along a rope, a plank, a ladder
 --   w:hold(on)  w:step(dt)  w:gone()  w:with(other walker)
---   Walker.path(from, to) -> points or nil (yields)      Walker.length(points)      Walker.floor(place) -> y or nil
+--   Walker.path(from, to) -> points or nil (yields)      Walker.length(points)      Walker.floor(place) -> y or nil      Walker.free(place, from) -> this place, or a free one beside it, or nil
 local PathfindingService = game:GetService("PathfindingService")
 local PhysicsService = game:GetService("PhysicsService")
 local CollectionService = game:GetService("CollectionService")
@@ -103,7 +103,7 @@ function Walker.new(m)
 	align.MaxTorque, align.Responsiveness = 1e6, 60
 	local w = setmetatable({
 		model = m, root = root, hum = m:FindFirstChildOfClass("Humanoid"), align = align,
-		yaw = yawOf(root.CFrame.LookVector), spin = 0, speed = 0, still = 0, dodge = 0, wait = 0, thin = 0, near = 0,
+		yaw = yawOf(root.CFrame.LookVector), spin = 0, speed = 0, still = 0, dodge = 0, wait = 0, thin = 0, near = 0, best = math.huge, stuck = 0, tries = 0,
 		mode = nil, fixed = false, held = false, -- fixed: he sits, held: somebody else has him
 	}, Walker)
 	align.CFrame = CFrame.Angles(0, w.yaw, 0)
@@ -189,14 +189,17 @@ local function ask(a, b, r)
 	end
 	return pts
 end
-local function beside(p, to) -- a free place next to somebody who stands in a corner or between chair and table
-	local best, d
+local function fits(at) -- he can stand and turn there
 	near.FilterDescendantsInstances = world().FilterDescendantsInstances
+	return #workspace:GetPartBoundsInBox(CFrame.new(at + Vector3.new(0, 2.6, 0)), Vector3.new(2, 3.6, 2), near) == 0
+end
+local function beside(p, to, far) -- a free place next to somebody who stands in a corner or between chair and table
+	local best, d
 	for i = 0, 7 do
-		local v = Vector3.new(math.cos(i * math.pi / 4), 0, math.sin(i * math.pi / 4))
-		local q = p + v * 2.4
+		local v = Vector3.new(math.cos(i * math.pi / 4), 0, math.sin(i * math.pi / 4)) * (far or 2.4)
+		local q = p + v
 		local y = Walker.floor(q)
-		if y and math.abs(y - p.Y) < 0.8 and #workspace:GetPartBoundsInBox(CFrame.new(q + Vector3.new(0, 2.6, 0)), Vector3.new(2, 3.6, 2), near) == 0 and not workspace:Raycast(p + Vector3.new(0, 2.6, 0), v * 2.4, solid) then
+		if y and math.abs(y - p.Y) < 0.8 and fits(Vector3.new(q.X, y, q.Z)) and not workspace:Raycast(p + Vector3.new(0, 2.6, 0), v, solid) then
 			local n = (q - to).Magnitude
 			if not d or n < d then
 				best, d = Vector3.new(q.X, y, q.Z), n
@@ -204,6 +207,11 @@ local function beside(p, to) -- a free place next to somebody who stands in a co
 		end
 	end
 	return best
+end
+function Walker.free(p, from)
+	local y = Walker.floor(p)
+	local at = Vector3.new(p.X, y or p.Y, p.Z)
+	return y and fits(at) and at or beside(at, from or at, 1.3) or beside(at, from or at)
 end
 function Walker.path(a, b)
 	if straight(a, b) then
@@ -337,7 +345,7 @@ function Walker:go(goal, o)
 		self.pts, self.at = nil, 1
 	end
 	self.mode, self.goal, self.o, self.done = "go", goal, o, o.done
-	self.stuck, self.tries, self.seen, self.seenAt = 0, 0, self.root.Position, 0
+	self.stuck, self.tries, self.best = 0, 0, math.huge
 	local token = {}
 	self.token = token
 	if o.path then
@@ -347,7 +355,7 @@ function Walker:go(goal, o)
 			local pts = Walker.path(self.root.Position - FEET, goal)
 			if self.token == token and self.mode == "go" then
 				if pts and (not o.most or Walker.length(pts) < o.most) then
-					self.pts, self.at = pts, 1
+					self.pts, self.at, self.best = pts, 1, math.huge
 				else
 					self.speed = 0
 					self.hum:Move(Vector3.zero)
@@ -575,30 +583,29 @@ local function walk(w, dt)
 		finish(w, true)
 		return
 	end
-	-- does he get on?
-	w.seenAt += dt
-	if w.seenAt >= 0.5 then
-		local moved = ((here - w.seen) * FLAT).Magnitude
-		w.stuck = (pace * slow > 0.6 and moved < 0.12 + 0.12 * w.speed and off < 0.6) and w.stuck + w.seenAt or math.max(0, w.stuck - w.seenAt)
-		w.seen, w.seenAt = here, 0
-		if w.stuck >= 1.5 then
-			w.stuck = 0
-			w.tries += 1
-			if w.tries > 3 then
-				w.speed = 0
-				w.hum:Move(Vector3.zero)
-				finish(w, false)
-				return
-			end
-			local token = {}
-			w.token = token
-			task.spawn(function() -- another way from where he stands now
-				local new = Walker.path(w.root.Position - FEET, w.goal)
-				if new and w.token == token and w.mode == "go" then
-					w.pts, w.at = new, 1
-				end
-			end)
+	-- does he get on? What counts is what is left of his way, not that he moves
+	if rest < w.best - 0.1 then
+		w.best, w.stuck = rest, 0
+	elseif pace * slow > 0.6 then
+		w.stuck += dt
+	end
+	if w.stuck > (miss < 1.6 and 1.8 or 2.4) then
+		w.stuck, w.best = 0, math.huge
+		w.tries += 1
+		if w.tries > 3 or miss < 1.6 and rest < 3 then -- another way would end at the same corner
+			w.speed = 0
+			w.hum:Move(Vector3.zero)
+			finish(w, false)
+			return
 		end
+		local token = {}
+		w.token = token
+		task.spawn(function() -- another way from where he stands now
+			local new = Walker.path(w.root.Position - FEET, w.goal)
+			if new and w.token == token and w.mode == "go" then
+				w.pts, w.at, w.best = new, 1, math.huge
+			end
+		end)
 	end
 end
 local function lead(w, at, v, dt) -- keeps him on a line through the air, exactly

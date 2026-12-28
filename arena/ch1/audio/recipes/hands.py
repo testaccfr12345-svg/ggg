@@ -8,11 +8,11 @@ lock, fine = E(("hp", 300), ("high", 10000, -3)), E(("hp", 700), ("high", 10000,
 paper = E(("hp", 200), ("high", 9000, -3))
 
 # ---- phone
-shot("phone_buzz", F, "a phone buzzes: 1 on wood, 2 in the hand", [[L(369839, .0, 1.6, .8, E(("hp", 120)), ms=800, fo=.05, fi=.01)], [L(515295, .0, 1.1, .5, E(("hp", 120)), ms=500, fo=.05, fi=.01)]], contact=0, want=-25, near=7, far=45, longest=1.65, crest=17, wobble=0)
+shot("phone_buzz", F, "a phone buzzes: 1 on wood, 2 in the hand", [[L(369839, .36, 1.6, .8, E(("hp", 120)), ms=440, fo=.05, fi=.01)], [L(515295, .0, 1.1, .5, E(("hp", 120)), ms=500, fo=.05, fi=.01)]], contact=0, want=-25, near=7, far=45, longest=1.65, crest=17, wobble=0)
 shot("phone_ring", F, "a mobile phone rings once, 1.1 s", [[L(620991, .04, 1.35, .339, E(("hp", 300)), ms=300, fo=.1, fi=.005)]], contact=0, want=-23, near=9, far=80, longest=1.4, crest=16, wobble=0)
 shot("phone_pick", F, "the receiver of a desk phone is lifted", [[L(559475, .10, .5, .137, small)], [L(559475, 2.09, 2.6, 2.123, small)]], want=-23, near=6, far=35, longest=.4, crest=17)
 shot("phone_hang", F, "the receiver is put down", [[L(559475, 4.50, 5.0, 4.540, small)], [L(559475, 6.27, 6.8, 6.312, small)]], want=-22, near=6, far=40, longest=.4, crest=17)
-shot("phone_dead", F, "the line is dead: the tone out of the receiver", [[L(610144, .46, 1.12, .60, E(("hp", 250), ("lp", 3400)), fo=.02, fi=.01)]], contact=0, want=-32, near=4, far=16, longest=.7, crest=12, wobble=0)
+shot("phone_dead", F, "the line is dead: the tone out of the receiver", [[L(610144, .862, 1.50, .89, E(("hp", 250), ("lp", 3400)), fo=.02, fi=.01)]], contact=0, want=-32, near=4, far=16, longest=.7, crest=12, wobble=0)
 
 # ---- beeps of real devices
 shot("beep_key", F, "a number pad: one key", [[L(668982, .84, 1.12, .874, E(("hp", 700)), fo=.03)], [L(668982, 3.04, 3.32, 3.066, E(("hp", 700)), fo=.03)], [L(668982, 9.63, 9.90, 9.674, E(("hp", 700)), fo=.03)]], contact=.01, want=-29, near=6, far=35, longest=.28, crest=12, wobble=0)
@@ -24,8 +24,31 @@ shot("cam_lens", F, "the lens of a camera turns", [[L(154795, .08, 1.08, .463, E
 # ---- locks
 PIN = [8.883, 11.238, 19.478, 21.614, 23.739, 35.613]
 shot("pick_pin", F, "a pin of a lock jumps up: one small click", [[L(595660, h - .012, h + .09, h, lock, fo=.04)] for h in PIN], contact=.01, want=-24, near=5, far=25, longest=.12, crest=19)
-shot("pick_scrape", F, "a pick feels along the pins", [[L(595660, a, b, (a + b) / 2, E(("hp", 1200), ("high", 10000, -4)), ms=500 * (b - a), fo=.08, fi=.02)] for a, b in ((19.66, 20.66), (21.8, 22.74), (23.96, 25.0), (37.9, 39.0))], contact=0, want=-33, near=4, far=16, longest=1.1, crest=20)
+shot("pick_scrape", F, "a pick feels along the pins", [[L(115528, a, b, (a + b) / 2, E(("hp", 900), ("high", 9000, -4)), ms=500 * (b - a), fo=.08, fi=.02)] for a, b in ((2.95, 3.9), (9.3, 10.4), (11.62, 12.6), (19.5, 20.6))], contact=0, want=-32, near=4, far=16, longest=1.1, crest=20)
 shot("pick_slip", F, "the pick slips off, the pins fall back", [[L(595660, 23.28, 23.69, 23.4, lock, ms=120)], [L(595660, 26.42, 26.74, 26.5, lock, ms=80)]], contact=0, want=-25, near=5, far=25, longest=.42, crest=19)
 shot("key_turn", F, "a key turns in a lock", [[L(574204, 10.88, 11.5, 11.1, lock, ms=220)], [L(574204, 29.2, 29.45, 29.3, lock, ms=100)], [L(574204, 31.0, 31.7, 31.3, lock, ms=300)]], contact=0, want=-23, near=6, far=35, longest=.7, crest=18)
 shot("lock_open", F, "1 a key opens a padlock, 2 the padlock lands on stone", [[L(445779, 6.70, 8.2, 6.790, E(("hp", 200), ("high", 10000, -3)))], [L(265014, 16.29, 17.05, 16.328, E(("hp", 150), ("high", 8000, -4)), fo=.3)]], contact=.10, want=-20, near=7, far=60, longest=1.55, crest=17)
 shot("keys", F, "a bunch of keys: 1 2 3 in the hand, 4 falls", [[L(552161, 1.1, 2.1, 1.5, small, ms=400, fo=.2)], [L(552161, 4.4, 5.3, 4.9, small, ms=500, fo=.2)], [L(552161, 6.4, 7.0, 6.6, small, ms=200, fo=.2)], [L(552161, 10.3, 11.2, 10.5, small, ms=100, fo=.2)]], contact=0, want=-26, near=6, far=35, longest=1.0, crest=19)
+
+DIAL = [1.853, 4.470, 8.090, 10.989, 14.985, 16.028, 21.976]
+dial, behind = E(("hp", 500), ("high", 9000, -4)), E(("hp", 90), ("low", 600, 7), ("high", 4000, -6))
+shot("dial_tick", F, "the dial of a safe goes one mark further", [[L(115528, h - .012, h + .075, h, dial, fo=.04)] for h in DIAL], contact=.01, want=-31, near=4, far=16, longest=.1, crest=20)
+shot("dial_deep", F, "the right number: the same mark, deeper, something heavy moves behind it", [[L(115528, h - .012, h + .09, h, behind, semi=-6, fo=.06), L(574204, 10.89, 11.0, 10.912, E(("hp", 60), ("lp", 1100)), semi=-3, g=2, fo=.06)] for h in (4.470, 14.985, 21.976)], contact=.02, want=-24, near=5, far=20, longest=.18, crest=18)
+shot("safe_open", F, "the handle goes round, the bolts come out of the wall of the safe", [[L(184843, .55, 2.2, 1.517, E(("hp", 50), ("high", 8000, -3)), ms=950, fo=.15)]], contact=0, want=-19, near=7, far=70, longest=1.65, crest=15)
+shot("safe_door", F, "a heavy steel door: 1 swings open, 2 falls shut", [[L(445099, 1.05, 2.6, 1.669, E(("hp", 45), ("high", 6000, -4)), ms=580, fo=.3)], [L(445099, .19, 1.05, .371, E(("hp", 45), ("high", 7000, -3)), ms=130, fo=.25)]], contact=.05, want=-17, near=8, far=90, longest=1.6, crest=14)
+
+# ---- paper, coins, a bag
+shot("paper", F, "1 a sheet is unfolded, 2 folded again, 3 something is taken out of an envelope", [[L(344369, 9.75, 11.6, 10.8, paper, ms=1000, fo=.3, fi=.02)], [L(344369, 12.2, 13.7, 12.733, paper, ms=560, fo=.3, fi=.02)], [L(341805, .6, 2.4, 1.8, paper, ms=1200, fo=.3, fi=.02)]], contact=0, want=-27, near=5, far=22, longest=1.85, crest=20)
+shot("coin_box", F, "a coin goes into a box: slot, fall, still", [[L(637369, .03, 1.85, .045, E(("hp", 250), ("high", 9000, -3)), fo=.3)]], contact=.02, want=-23, near=6, far=45, longest=1.85, crest=18, wobble=.02)
+shot("coin_down", F, "a coin on a table: 1 falls, 2 is put down", [[L(510735, .54, 1.4, .564, E(("hp", 200), ("high", 9000, -3)), fo=.25)], [L(510735, .54, .72, .564, E(("hp", 200), ("high", 8000, -4)), fo=.06)]], contact=.02, want=-26, near=5, far=30, longest=.85, crest=19)
+shot("coins", F, "change falls into a tray", [[L(384700, .19, 1.68, .224, E(("hp", 200), ("high", 8000, -4)), fo=.2)]], contact=.02, want=-22, near=6, far=45, longest=1.5, crest=17)
+shot("bag_down", F, "a full bag is put down: 1 thrown, 2 let down", [[L(438988, 1.05, 1.6, 1.109, E(("hp", 50), ("high", 7000, -3)))], [L(272495, 2.6, 3.55, 2.669, clean(3.98, 4.12, 272495), fo=.2)]], contact=.05, want=-20, near=7, far=50, longest=.95, crest=17)
+shot("bag_zip", F, "a zipper", [[L(212180, 1.64, 2.47, 2.019, E(("hp", 150), ("high", 9000, -3)), ms=370)]], contact=0, want=-25, near=5, far=30, longest=.85, crest=18)
+
+# ---- switches, a torch, a radio
+shot("switch_lamp", F, "a light switch", [[L(183994, 1.42, 1.52, 1.440, click, fo=.04)], [L(183994, 3.87, 3.98, 3.892, click, fo=.04)], [L(634106, 1.47, 1.64, 1.493, click, fo=.06)], [L(634106, 7.74, 7.92, 7.759, click, fo=.06)]], contact=.015, want=-25, near=6, far=35, longest=.18, crest=20)
+shot("lamp_cord", F, "the cord of a lamp is pulled: click", [[L(238787, .24, .9, .332, E(("hp", 120), ("high", 8000, -3)))]], contact=.05, want=-23, near=6, far=40, longest=.7, crest=18)
+shot("switch_main", F, "a big switch: 1 thrown, 2 softer", [[L(131599, .12, .69, .350, E(("hp", 60))), L(583863, 1.55, 2.1, 1.744, E(("hp", 40), ("lp", 900)), g=-5)], [L(188194, 5.50, 5.95, 5.603, E(("hp", 80)))]], contact=.10, want=-17, near=10, far=110, longest=.6, crest=15)
+shot("relay", F, "clack: a relay lets go, the light is gone", [[L(524908, 1.0, 1.34, 1.061, E(("hp", 60), ("high", 7000, -3)))], [L(384701, .03, .5, .058, E(("hp", 60), ("high", 8000, -3)))], [L(130152, .07, .28, .10, E(("hp", 60), ("high", 7000, -3)))]], contact=.03, want=-19, near=8, far=80, longest=.45, crest=17)
+shot("torch", F, "a torch: 1 on, 2 off", [[L(410359, .0, .2, .034, small, fo=.05)], [L(363087, .86, 1.1, .908, small, fo=.06)]], contact=.02, want=-27, near=5, far=25, longest=.24, crest=20)
+shot("radio_click", F, "a hand radio: 1 somebody presses, 2 lets go", [[L(154654, 2.10, 2.34, 2.122, E(("hp", 350), ("lp", 5000)), fo=.05)], [L(154654, 8.85, 9.2, 8.869, E(("hp", 350), ("lp", 5000)), fo=.08)]], contact=.01, want=-28, near=5, far=25, longest=.35, crest=19, wobble=0)

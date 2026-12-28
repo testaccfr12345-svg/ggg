@@ -54,14 +54,34 @@ local function put(parent, model, cf, name) -- a finished model of the catalog a
 	m.Parent = parent
 	return m
 end
-local function made(name) -- one of our own models of film/sets: K.model + its pictures
-	local m = K.model(name, "Precise")
+local LOOKS = K.data("arena/ch1/film/sets/looks.json") -- made by film/sets/make/register.py: what every mesh wears
+local function kit(name, near) -- a model of film/sets, models/house, models/square, models/money with its pictures. near = it comes right in front of the eye
+	local m = K.model(name, near and "Precise" or nil)
 	for _, p in m:GetChildren() do
-		local set = K.has(name .. "_C") and name
-		if set then
-			K.skin(p, set)
+		local s = LOOKS[name][p.Name]
+		if not s then
+			K.say("careful: " .. name .. "/" .. p.Name .. " is not in looks.json")
+		elseif s.set then
+			K.skin(p, s.set, { alpha = s.alpha })
+			p.CastShadow = not s.alpha
+			if s.alpha then
+				p.Transparency = 0.02
+			end
+		else
+			p.Material, p.Color, p.Transparency = Enum.Material[s.mat], Color3.fromRGB(s.col[1], s.col[2], s.col[3]), s.tr
+			p.CastShadow = s.tr < 0.1 and s.mat ~= "Neon"
 		end
 	end
+	return m
+end
+local function add(parent, name, cf, as, scale)
+	local m = kit(name)
+	if scale then
+		m:ScaleTo(scale)
+	end
+	m:PivotTo(cf)
+	m.Name = as or name
+	m.Parent = parent
 	return m
 end
 
@@ -132,21 +152,44 @@ local function shop(clean)
 
 	-- things
 	put(m, "CageBulbShop", CF(-3.4, 9.6, -5.2), "Lamp")
+	add(m, clean and "Pickup" or "PickupBurnt", CF(2.4, 0, -15.3) * A(0, rad(180), 0), "Truck")
+	local TOLEFT, TORIGHT = A(0, rad(90), 0), A(0, rad(-90), 0) -- hangs on the left wall, on the right wall
+	local rest = group(m, "Rest")
 	if clean then
 		local cart = group(m, "Cart")
 		put(cart, "RedCart", CF(-3.4, 0, -4.4), "Body")
-		put(m, "WorkBench", CF(10.6, 0, -13.5) * A(0, rad(-90), 0), "Bench")
-		put(m, "Shelf", CF(0.15, 0, -25.1) * A(0, rad(90), 0), "Shelf")
+		put(m, "WorkBench", CF(10.6, 0, -13.5) * TORIGHT, "Bench")
+		put(m, "Shelf", CF(0.15, 0, -25.1) * TOLEFT, "Shelf")
 		put(m, "RadioRed", CF(10.9, 5.1, -11), "Radio")
+		add(rest, "FilmToolBoard", CF(-8.04, 5.6, -7.5) * TOLEFT)
+		add(rest, "FilmSwitch", CF(-8.04, 4.4, -1.6) * TOLEFT)
+		add(rest, "Calendar", CF(7.585, 5.2, -5.9) * TORIGHT)
+		add(rest, "FilmTyres", CF(-8.05, 0, -22.7))
+		add(rest, "FilmCabinet", CF(-4.05, 0, -22.7))
+		add(rest, "FilmWires", CF(-2.75, 9.35, -14))
+		add(rest, "Hd_ToolBox", CF(5.9, 0, -8.9) * A(0, rad(70), 0))
+		add(rest, "OilStain", CF(2.6, 0.012, -11.4))
+		add(rest, "OilDrops", CF(-0.6, 0.012, -8.2) * A(0, rad(40), 0))
 	else
 		put(m, "MarcoBoards", OUT * CF(26.65, 0.05, -59.95), "Boards")
 		put(m, "MarcoCandles", OUT * CF(26.7, 0, -58.4), "Candles")
-	end
-	if K.has(clean and "Pickup" or "PickupBurnt") then
-		local t = made(clean and "Pickup" or "PickupBurnt")
-		t.Name = "Truck"
-		t:PivotTo(CF(2.4, 0, -15.3) * A(0, rad(180), 0))
-		t.Parent = m
+		add(rest, "Hd_BeamPile", CF(-4.4, 0, -15) * A(0, rad(74), 0))
+		add(rest, "Hd_BeamLong", CF(0.4, 2.55, -14.6) * A(0, rad(24), 0) * A(0, 0, rad(-27)))
+		add(rest, "Hd_BeamBroken", CF(5.6, 0, -4.4) * A(0, rad(-38), 0))
+		add(rest, "Hd_AshHeap", CF(-5.4, 0, -9.4) * A(0, rad(30), 0))
+		add(rest, "Hd_AshHeap", CF(4.6, -0.12, -6.2) * A(0, rad(200), 0))
+		add(rest, "Hd_BurntCabinet", CF(-4.6, 0, -23.6))
+		add(rest, "Hd_BurntShelf", CF(1.6, 0, -25))
+		add(rest, "Hd_MeltedChair", CF(5.9, 0, -8.6) * A(0, rad(-130), 0))
+		add(rest, "Hd_SootWall", CF(-8.03, 0, -9) * TOLEFT)
+		add(rest, "Hd_SootWall", CF(-8.03, 0, -18.5) * TOLEFT)
+		add(rest, "Hd_SootWall", CF(11.93, 0, -12) * TORIGHT)
+		add(rest, "Hd_SootWall", CF(0, 0, -25.98), nil, 1.05)
+		add(rest, "Hd_SootBand", CF(0, 9.98, -0.97) * A(0, rad(180), 0))
+		add(rest, "Hd_SootCeil", CF(2, 9.98, -13.4))
+		add(rest, "Hd_SootFloor", CF(1.8, 0.02, -10.2))
+		add(rest, "Hd_SootFloor", CF(-4.6, 0.024, -8.2) * A(0, rad(90), 0))
+		box(rest, "Clean", -4.95, -1.85, 0, 0.014, -5.35, -3.45, { 158, 152, 143 }, "Concrete", "M1_ConcreteDry") -- here stood the red cart
 	end
 	m.WorldPivot = CF()
 	m.Parent = sets
@@ -168,22 +211,101 @@ car.Parent = sets
 -- ===== the room: 0 = middle of the floor, window at -z
 local room = Instance.new("Model")
 room.Name = "FilmRoom"
-local WALL = { 124, 112, 100 }
-box(room, "Floor", -7, 7, -0.5, 0, -6, 6.4, { 120, 98, 78 }, "Wood", "HitWood")
-box(room, "Ceiling", -7.5, 7.5, 9, 9.5, -6.5, 6.5, { 92, 86, 80 }, "Concrete", "M1_Plaster")
-box(room, "WallL", -7.5, -7, 0, 9, -6.5, 6.5, WALL, "Concrete", "M1_Plaster")
-box(room, "WallR", 7, 7.5, 0, 9, -6.5, 6.5, WALL, "Concrete", "M1_Plaster")
-box(room, "WallB", -7.5, 7.5, 0, 9, 6.4, 6.9, WALL, "Concrete", "M1_Plaster")
-box(room, "WindowL", -7, -2.2, 0, 9, -6.5, -6, WALL, "Concrete", "M1_Plaster")
-box(room, "WindowR", 3, 7, 0, 9, -6.5, -6, WALL, "Concrete", "M1_Plaster")
-box(room, "WindowLow", -2.2, 3, 0, 2.8, -6.5, -6, WALL, "Concrete", "M1_Plaster")
-box(room, "WindowOver", -2.2, 3, 7, 9, -6.5, -6, WALL, "Concrete", "M1_Plaster")
-for _, x in { -2.1, 0.4, 2.9 } do
-	box(room, "Frame", x - 0.09, x + 0.09, 2.8, 7, -6.35, -6.12, { 62, 56, 50 }, "Wood", "HitWood")
+local WALL, OLD = { 132, 128, 122 }, { "Concrete", "Film_Peeled" }
+box(room, "Floor", -7, 7, -0.5, 0, -6, 6.4, { 150, 138, 126 }, "WoodPlanks", "Film_Boards")
+box(room, "Ceiling", -7.5, 7.5, 9, 9.5, -7, 6.9, { 92, 88, 84 }, "Concrete", "M1_Plaster")
+box(room, "WallL", -7.5, -7, 0, 9, -7, 6.9, { 150, 142, 132 }, OLD[1], OLD[2])
+box(room, "WallR", 7, 7.5, 0, 9, -7, 6.9, WALL, OLD[1], OLD[2])
+box(room, "WallB", -7, 7, 0, 9, 6.4, 6.9, WALL, OLD[1], OLD[2])
+box(room, "WindowL", -7, -4.4, 0, 9, -7, -6, WALL, OLD[1], OLD[2]) -- the hole: 8 x 5, its middle at x -0.4
+box(room, "WindowR", 3.6, 7, 0, 9, -7, -6, WALL, OLD[1], OLD[2])
+box(room, "WindowLow", -4.4, 3.6, 0, 2.5, -7, -6, WALL, OLD[1], OLD[2])
+box(room, "WindowOver", -4.4, 3.6, 7.5, 9, -7, -6, WALL, OLD[1], OLD[2])
+for _, z in { -1.6, 3 } do -- beams of the floor above
+	box(room, "Beam", -7, 7, 8.35, 9, z - 0.3, z + 0.3, { 84, 74, 64 }, "Wood", "HitWood")
 end
-for _, y in { 2.88, 4.9, 6.92 } do
-	box(room, "Frame", -2.2, 3, y - 0.09, y + 0.09, -6.35, -6.12, { 62, 56, 50 }, "Wood", "HitWood")
+add(room, "WindowSteel", CF(-0.4, 2.5, -6), "Window")
+add(room, "Cot", CF(-3.35, -0.22, -0.45) * A(0, rad(-90), 0)) -- its long side to the window, the pillow left
+add(room, "Nightstand", CF(2.2, 0, -2.6) * A(0, rad(180), 0))
+add(room, "ChairWood", CF(5.3, 0, -3.6) * A(0, rad(-62), 0))
+add(room, "It_Backpack", CF(5.25, 1.78, -3.55) * A(0, rad(-70), 0))
+add(room, "News", CF(-6.985, 5.5, -0.6) * A(0, rad(90), 0))
+add(room, "CalendarRoom", CF(-6.985, 5.6, 1.8) * A(0, rad(90), 0))
+-- what one sees through the window: the house across the yard, two windows with somebody still awake, a red sign
+local view = group(room, "View")
+box(view, "House", -26, 26, -14, 17, -31, -30, { 40, 42, 48 }, "Brick", "M1_BrickSoot", { CastShadow = false })
+for i, x in { -15, -9.5, -4, 1.5, 7, 12.5 } do
+	for j, y in { -2.6, 4.2, 11 } do
+		local lit = (i == 2 and j == 2) or (i == 5 and j == 3)
+		box(view, "Pane", x, x + 2.3, y, y + 3.4, -29.98, -29.9, lit and { 214, 150, 78 } or { 16, 18, 24 }, lit and "Neon" or "Glass", nil, { CastShadow = false })
+		if lit then -- a cross in the window
+			box(view, "Bar", x + 1.05, x + 1.25, y, y + 3.4, -29.9, -29.8, { 24, 22, 22 })
+			box(view, "Bar", x, x + 2.3, y + 1.9, y + 2.1, -29.9, -29.8, { 24, 22, 22 })
+		end
+	end
 end
+box(view, "Neon", 5.2, 5.42, 1.5, 8.2, -21, -20.8, { 255, 52, 38 }, "Neon", nil, { CastShadow = false })
+box(view, "NeonArm", 5.2, 5.42, 7.4, 7.6, -30, -21, { 20, 20, 22 }, "Metal", "HitMetal", { CastShadow = false })
 room.WorldPivot = CF()
 room.Parent = sets
-K.say("Sets: " .. #sets:GetChildren())
+
+-- ===== small things. Every model stands with its 0 where the film takes hold of it
+local bits = group(sets, "Bits")
+local function bit(as, name, near)
+	local m = quiet(kit(name, near))
+	m.Name, m.WorldPivot = as, CF()
+	m.Parent = bits
+	return m
+end
+for as, name in { Torch = "FilmTorch", Wrench = "FilmWrench", Nut = "FilmNut", Strand = "FilmStrand", ChainLying = "FilmChainLying", Envelope = "FilmEnvelope", Sockets = "FilmSockets", Keys = "FilmKeys", Rag = "FilmRag", HandNear = "FilmHandNear" } do
+	bit(as, name, true)
+end
+bit("Bag", "FilmBag")
+bit("Can", "FilmCan")
+bit("Cup", "It_Mug")
+bit("Phone", "It_Phone")
+local knife = quiet(K.model("Knife", "Precise")) -- the knife of the game: tip +Y, edge -Z
+knife:ScaleTo(1.35)
+knife.Name = "Knife"
+knife.Parent = bits
+
+-- his phone from near: the same phone 2.18 times as big, upright, glass to +z, and what stands on it
+local near = Instance.new("Model")
+near.Name = "PhoneNear"
+local body = quiet(kit("It_Phone", true))
+body:ScaleTo(2.18)
+for _, p in body:GetChildren() do
+	p.CFrame = A(rad(90), 0, 0) * CF(0, -0.06, 0) * p.CFrame
+	p.Parent = near
+end
+local glass = part(near, "Display", V(0.71, 1.39, 0.01), CF(0, 0, 0.068), { 8, 9, 12 }, "SmoothPlastic", nil, { CastShadow = false })
+local gui = K.new("SurfaceGui", nil, { Name = "Gui", Face = Enum.NormalId.Back, SizingMode = Enum.SurfaceGuiSizingMode.FixedSize, CanvasSize = Vector2.new(360, 705), LightInfluence = 0, Brightness = 1.15, ClipsDescendants = true, ResetOnSpawn = false })
+local function word(name, text, font, size, x, y, w, h, color, align)
+	return K.new("TextLabel", gui, { Name = name, Text = text, FontFace = font, TextSize = size, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), TextColor3 = Color3.fromRGB(color[1], color[2], color[3]), BackgroundTransparency = 1, TextXAlignment = Enum.TextXAlignment[align or "Center"], TextYAlignment = Enum.TextYAlignment.Center, TextWrapped = true })
+end
+local SANS = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Medium)
+local BOLD = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Bold)
+K.new("Frame", gui, { Name = "Back", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(14, 15, 19), BorderSizePixel = 0, ZIndex = 0 })
+word("Clock", "22:41", BOLD, 30, 24, 16, 120, 36, { 230, 232, 238 }, "Left")
+word("Bars", "4G", SANS, 24, 236, 16, 100, 36, { 150, 154, 164 }, "Right")
+word("Who", "UNKNOWN", BOLD, 34, 20, 78, 320, 44, { 236, 236, 240 })
+K.new("Frame", gui, { Name = "Line", Position = UDim2.fromOffset(0, 140), Size = UDim2.new(1, 0, 0, 2), BackgroundColor3 = Color3.fromRGB(46, 48, 56), BorderSizePixel = 0 })
+local function bubble(name, text, y, h)
+	local f = K.new("Frame", gui, { Name = name, Position = UDim2.fromOffset(18, y), Size = UDim2.fromOffset(300, h), BackgroundColor3 = Color3.fromRGB(52, 55, 64), BorderSizePixel = 0, Visible = false })
+	K.new("UICorner", f, { CornerRadius = UDim.new(0, 24) })
+	K.new("TextLabel", f, { Name = "Text", Text = text, FontFace = SANS, TextSize = 36, Position = UDim2.fromOffset(20, 8), Size = UDim2.new(1, -36, 1, -16), TextColor3 = Color3.fromRGB(240, 240, 243), BackgroundTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Center, TextWrapped = true })
+	return f
+end
+bubble("One", "I know who killed Marco.", 172, 104)
+bubble("Two", "I can help you get him.", 292, 104)
+local dots = bubble("Dots", "", 292, 56)
+dots.Size = UDim2.fromOffset(110, 56)
+dots.Text:Destroy()
+for i = 1, 3 do
+	local d = K.new("Frame", dots, { Name = "Dot" .. i, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(30 + (i - 1) * 25, 28), Size = UDim2.fromOffset(13, 13), BackgroundColor3 = Color3.fromRGB(190, 194, 204), BorderSizePixel = 0 })
+	K.new("UICorner", d, { CornerRadius = UDim.new(1, 0) })
+end
+gui.Parent = glass
+near.WorldPivot = CF()
+near.Parent = bits
+K.say("Sets: " .. #sets:GetChildren() .. ", small things: " .. #bits:GetChildren())

@@ -1,7 +1,7 @@
 # pictures to check the work. python look.py OUT.png NAME[,NAME..] [yaw=25] [pitch=12] [w=900] [h=0] [spp=14] [man] [open] [zoom=1] [at=x,y,z] [night] [raw=Set [clay]] [open [t=0..1]] [row]
 #   NAME = finished models (models.json, FBX and pictures, the way the game reads them); raw=Set: the objects of blend/<Set>.blend with their surfaces before baking
 from mk import *
-A = dict(a.split('=') for a in sys.argv[3:] if '=' in a); FL = {a for a in sys.argv[3:] if '=' not in a}; num = lambda k, d: float(A.get(k, d))
+A = {}; FL = set(); num = lambda k, d: float(A.get(k, d))
 
 
 def old(n): return os.environ.get('HIT_OLD_PICS', '/tmp/claude-0/s/397983799441/scratchpad/maps_tools/up/assets/upload') + '/' + n[6:] + '.png'      # pictures of the first map
@@ -80,8 +80,9 @@ def shoot(out, obs, yaw, pitch, W, H, spp, zoom=1, at=None, night=False, lens=60
     S.render.image_settings.file_format = 'JPEG' if out.endswith('jpg') else 'PNG'; S.cycles.max_bounces = 4; bpy.ops.render.render(write_still=True)
 
 
-if __name__ == '__main__':
-    reset(); obs = []; x = 0; names = sys.argv[2].split(',')
+def view(args):
+    """one picture, args = the words of the command line"""
+    A.clear(); A.update(a.split('=') for a in args[2:] if '=' in a); FL.clear(); FL.update(a for a in args[2:] if '=' not in a); reset(); obs = []; x = 0; names = args[1].split(',')
     if 'raw' in A:
         for s in A['raw'].split(','):
             with bpy.data.libraries.load(f'{BL}/{s}.blend') as (a, b): b.objects = [n for n in a.objects if n in names or names == ['*']]
@@ -105,4 +106,7 @@ if __name__ == '__main__':
     if foot < -.01:
         for o in obs: o.location.z -= foot
     if 'man' in FL: obs.append(man((lo - 2.6, 0, 0)))
-    bpy.context.view_layer.update(); W = int(num('w', 900)); shoot(sys.argv[1], obs, num('yaw', 25), num('pitch', 12), W, int(num('h', W * .75)), int(num('spp', 14)), num('zoom', 1), [float(q) for q in A['at'].split(',')] if 'at' in A else None, 'night' in FL)
+    bpy.context.view_layer.update(); W = int(num('w', 900)); shoot(args[0], obs, num('yaw', 25), num('pitch', 12), W, int(num('h', W * .75)), int(num('spp', 14)), num('zoom', 1), [float(q) for q in A['at'].split(',')] if 'at' in A else None, 'night' in FL)
+
+
+if __name__ == '__main__': view(sys.argv[1:])

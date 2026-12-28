@@ -1,7 +1,7 @@
 -- THE HIT: everything you see and hear of a man with a gun (StarterPlayerScripts). How he moves is worked out in SoldierLife, how he falls in SoldierFall, his fire is the player's own (GunFx).
--- The server only says (attributes): Gun, State, Aim, AimAt, Crouch, ReloadAt, ReloadLen, Light, Drawn, Dead, Disarmed, BarkGroup, BarkAt. What the player's bullets do to him comes from GunHit in the same frame, the server confirms it later.
+-- The server only says (attributes): Gun, State, Aim, AimAt, Crouch, ReloadAt, ReloadLen, Light, Drawn, Dead, Disarmed, BarkGroup, BarkAt, Dazzled (until when headlights blind him), Tell (his watch glows), Tap + TapAt (his ring on wood). What the player's bullets do to him comes from GunHit in the same frame, the server confirms it later.
 -- Who draws him: a man is mine as long as Moves.mine(model) says so and nobody has him in Grabbed. While he acts (Act), sits (Seat) or has the gun in his belt PeopleAnim draws him; taking him over I blend from where his blocks are.
--- Far away or behind you he is worked out less often, never less than ten times a second (his steps must be heard).
+-- The three nearest are worked out in every picture. The others in every second one, the picture between is the middle of two (so they run as smooth), behind you in every fourth: his steps must be heard.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local RS = game:GetService("ReplicatedStorage")
@@ -16,6 +16,7 @@ local Steps = require(RS:WaitForChild("Steps"))
 local Grabbed = require(RS:WaitForChild("Grabbed")) -- who draws a man right now: a takedown, a duel, or this script
 local Clock = require(RS:WaitForChild("Clock"))
 local Voice = require(RS:WaitForChild("Voice"))
+local Mix = require(RS:WaitForChild("Mix"))
 local Ids = require(RS:WaitForChild("Ids"))
 
 local CF, V3, ZERO = CFrame.new, Vector3.new, Vector3.zero
@@ -292,11 +293,63 @@ function Lamp:gone()
 		x:Destroy()
 	end
 end
-local function lamps(eye) -- twice a second: whose lamps burn for real
+-- the watch of the bodyguard: it glows green for the 0.8 s before he strikes. A part called Dial in his model, else a small one at his left wrist
+local GREEN = Color3.fromRGB(96, 255, 140)
+local function watch(r, on)
+	local w = r.watch
+	if on and not w then
+		local dial = r.m:FindFirstChild("Dial", true)
+		if not (dial and dial:IsA("BasePart")) then
+			dial = plain({ Name = "Dial", Size = V3(0.05, 0.24, 0.24), Color = GREEN, Material = Enum.Material.Neon, Transparency = 1 })
+			local weld = Instance.new("Weld")
+			weld.Part0, weld.Part1, weld.C0, weld.Parent = r.m["Left Arm"], dial, CF(-0.54, -0.62, 0), dial
+			dial.Parent = r.m
+		end
+		local board = Instance.new("BillboardGui")
+		board.Size, board.LightInfluence, board.Adornee, board.MaxDistance, board.Enabled = UDim2.fromScale(1.5, 1.5), 0, dial, 160, false
+		local glow = Instance.new("ImageLabel")
+		glow.Size, glow.BackgroundTransparency, glow.Image, glow.ImageColor3, glow.Parent = UDim2.fromScale(1, 1), 1, Ids.Glow or "", GREEN, board
+		local light = Instance.new("PointLight")
+		light.Range, light.Brightness, light.Color, light.Shadows, light.Enabled, light.Parent = 7, 1.6, GREEN, false, false, dial
+		board.Parent = dial
+		w = { dial = dial, board = board, light = light, mat = dial.Material, color = dial.Color, clear = dial.Transparency }
+		r.watch = w
+	end
+	if w then
+		w.board.Enabled, w.light.Enabled = on, on
+		w.dial.Material, w.dial.Color, w.dial.Transparency = on and Enum.Material.Neon or w.mat, on and GREEN or w.color, on and 0 or w.clear
+	end
+end
+local function tap(r) -- the ring on wood, and the dust that jumps: whoever plays without sound sees it
+	local d = r.dust
+	if not d then
+		d = Instance.new("Attachment")
+		d.Name, d.Position, d.Parent = "TapAt", V3(0.9, -0.4, -1.3), r.hrp
+		local e = Instance.new("ParticleEmitter")
+		e.Enabled, e.Texture, e.Rate, e.Lifetime, e.Speed, e.SpreadAngle = false, "rbxasset://textures/particles/smoke_main.dds", 0, NumberRange.new(0.35, 0.6), NumberRange.new(1.6, 3), Vector2.new(50, 50)
+		e.Size, e.Transparency = NumberSequence.new(0.12, 0.5), NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 1) })
+		e.Color, e.Acceleration, e.Drag, e.LightInfluence, e.EmissionDirection, e.Parent = ColorSequence.new(Color3.fromRGB(196, 184, 160)), V3(0, -5, 0), 2, 0.5, Enum.NormalId.Top, d
+		r.dust, d = e, e
+	end
+	d:Emit(r.a.Tap == 3 and 12 or 7)
+	Mix.at(r.hrp, "ring_tap", { near = 14, far = 140 })
+end
+local function lamps(eye) -- twice a second: who is near, and whose lamps burn for real
 	local list = {}
 	for _, r in pairs(rigs) do
+		r.far = (r.hrp.Position - eye).Magnitude
+		table.insert(list, r)
+	end
+	table.sort(list, function(a, b)
+		return a.far < b.far
+	end)
+	for i, r in ipairs(list) do
+		r.rank = i
+	end
+	list = {}
+	for _, r in pairs(rigs) do
 		if r.lamp then
-			table.insert(list, { r.lamp, (r.hrp.Position - eye).Magnitude })
+			table.insert(list, { r.lamp, r.far })
 		end
 	end
 	table.sort(list, function(a, b)
@@ -414,6 +467,9 @@ local function die(r, hit)
 	end
 	endReload(r)
 	noLamp(r)
+	if r.watch then
+		watch(r, false)
+	end
 	r.fx:gone()
 	solid()
 	if not hit then -- not a bullet of the player: he goes down away from whoever did it
@@ -522,6 +578,10 @@ function onAttribute(r, name)
 		end
 	elseif name == "Disarmed" and r.a.Disarmed and not r.fall then
 		dropGun(r, r.hrp.CFrame.LookVector)
+	elseif name == "Tell" and not r.fall then
+		watch(r, r.a.Tell == true)
+	elseif name == "TapAt" and r.a.TapAt and not r.fall then
+		tap(r)
 	end
 end
 for _, m in ipairs(folder:GetChildren()) do
@@ -588,7 +648,15 @@ local function stepReload(r) -- the clock of the server, stretched to its length
 	end
 	return t
 end
-local function stepAlive(r, dt)
+local JOINTS = { "root", "neck", "rs", "ls", "rh", "lh", "gun" }
+local function between(r) -- the second of the two pictures of one step
+	local j, l = r.j, r.last
+	r.half = nil
+	for _, n in ipairs(JOINTS) do
+		j[n].C0 = l[n]
+	end
+end
+local function stepAlive(r, dt, two)
 	local a = r.a
 	if r.away then -- he got loose, or he has stopped acting: from where the blocks are now back into his own life
 		r.away, r.back, r.yaw = nil, { t = 0 }, nil
@@ -599,7 +667,8 @@ local function stepAlive(r, dt)
 		r.life:arrive()
 		showGun(r, not a.Disarmed)
 	end
-	local aiming = a.Aim == true
+	local blind = a.Dazzled ~= nil and Clock.now() < a.Dazzled -- headlights: the gun sinks, he looks away
+	local aiming = a.Aim == true and not blind
 	r.aimK += ((aiming and 1 or 0) - r.aimK) * (1 - math.exp(-9 * dt))
 	r.crouchK += ((a.Crouch == true and 1 or 0) - r.crouchK) * (1 - math.exp(-8 * dt))
 
@@ -620,6 +689,9 @@ local function stepAlive(r, dt)
 			pt = math.clamp(math.atan2(d.Y, flat.Magnitude), -MAX_PITCH, MAX_PITCH)
 		end
 	end
+	if blind then
+		tw, pt = math.clamp(tw + 0.65, -MAX_TWIST, MAX_TWIST), -0.45
+	end
 	local ease = 1 - math.exp(-(aiming and 11 or 5) * dt)
 	r.twist += (tw - r.twist) * ease
 	r.pitch += (pt - r.pitch) * ease
@@ -636,7 +708,7 @@ local function stepAlive(r, dt)
 		state = state == "flee" and "combat" or state
 	end
 	q.vel, q.turn, q.state, q.aim, q.twist, q.pitch, q.crouch, q.reload, q.kick = here:VectorToObjectSpace(r.vel), r.turn, state, r.aimK, r.twist, r.pitch, r.crouchK, t, r.kick
-	q.long, q.at, q.mark, q.ready, q.pump = a.ReloadLen, here, aiming and at and here:PointToObjectSpace(at) or nil, a.Light == true or a.Wary == true, os.clock() - r.shotAt
+	q.long, q.at, q.mark, q.ready, q.pump = a.ReloadLen, here, aiming and at and here:PointToObjectSpace(at) or nil, a.Light == true or a.Wary == true or blind, os.clock() - r.shotAt
 	local J = r.life:step(dt, q)
 	if J.foot then
 		Steps.npc(r.hrp, r.vel.Magnitude)
@@ -654,8 +726,16 @@ local function stepAlive(r, dt)
 			jt.C0 = b[n]:Lerp(J[n], k)
 		end
 		j.gun.C0 = j.rs.C0:Inverse() * b.held:Lerp(J.rs * J.gun, k)
+	elseif two and r.last then
+		local l = r.last
+		for _, n in ipairs(JOINTS) do
+			j[n].C0 = l[n]:Lerp(J[n], 0.5)
+			l[n] = J[n]
+		end
+		r.half = true
 	else
 		j.root.C0, j.neck.C0, j.rs.C0, j.ls.C0, j.rh.C0, j.lh.C0, j.gun.C0 = J.root, J.neck, J.rs, J.ls, J.rh, J.lh, J.gun
+		r.last = two and { root = J.root, neck = J.neck, rs = J.rs, ls = J.ls, rh = J.rh, lh = J.lh, gun = J.gun } or nil
 	end
 	if r.mag then
 		if J.newMag then
@@ -745,7 +825,7 @@ end
 
 local frame, slow = 0, 0
 local TAN35 = math.tan(math.rad(35))
-local EVERY = { 1, 2, 4 } -- near, far, out of the picture: worked out in every 1st, 2nd, 4th picture
+local EVERY = { 1, 2, 4 } -- the nearest, the others, out of the picture: worked out in every 1st, 2nd, 4th picture
 local due = { {}, {}, {} }
 RunService:BindToRenderStep("ArmedMen", 198, function(dt)
 	local cam = workspace.CurrentCamera
@@ -779,9 +859,11 @@ RunService:BindToRenderStep("ArmedMen", 198, function(dt)
 			local far = dist * zoom
 			if far < 380 then
 				local seen = dist < 9 or d:Dot(look) > edge * dist
-				local n = not seen and 3 or far > 48 and 2 or 1
+				local n = not seen and 3 or (far > 60 or (r.rank or 1) > 3 and far > 12) and 2 or 1
 				if (frame + r.slot) % EVERY[n] == 0 or r.acc > 0.12 then
 					table.insert(due[n], r)
+				elseif r.half then
+					between(r)
 				end
 			end
 		end
@@ -794,7 +876,7 @@ RunService:BindToRenderStep("ArmedMen", 198, function(dt)
 				step = step or r.acc
 				local mine = math.abs(r.acc - step) < 0.004 and step or r.acc
 				r.acc = 0
-				stepAlive(r, math.min(mine, 0.2))
+				stepAlive(r, math.min(mine, 0.2), n == 2)
 				if r.pump then
 					pumping(r)
 				end
@@ -828,9 +910,13 @@ end)
 
 -- ===== shots =====
 local spots, spotAt = {}, 0 -- places where shots sound
-local function mark(to, normal, inst)
+local function mark(to, normal, inst, from)
 	if typeof(normal) == "Vector3" and inst and inst:IsA("BasePart") and not inst:IsDescendantOf(folder) and not Players:GetPlayerFromCharacter(inst:FindFirstAncestorOfClass("Model")) then
 		Fx.hit({ Instance = inst, Normal = normal, Position = to, Material = inst.Material })
+		local struck = RS:FindFirstChild("Struck") -- bottles, lamps, sheets of steel answer to his bullets like to yours (Props)
+		if struck then
+			struck:Fire(inst, "bullet", to, (to - from).Unit)
+		end
 	end
 end
 enemyRemote.OnClientEvent:Connect(function(kind, m, a, to, normal, inst, more)
@@ -841,7 +927,7 @@ enemyRemote.OnClientEvent:Connect(function(kind, m, a, to, normal, inst, more)
 	local G = r and r.G or Moves.GUNS[m:GetAttribute("Gun")] or Moves.GUNS.AKM
 	local from = r and r.tip.WorldPosition or a
 	if r then
-		r.kick = math.min(1.4, r.kick + 1)
+		r.kick = math.min(1.4, r.kick + (G.kick or 1))
 		r.shotAt = os.clock()
 		r.fx:shot()
 	end
@@ -867,8 +953,8 @@ enemyRemote.OnClientEvent:Connect(function(kind, m, a, to, normal, inst, more)
 		end
 	end
 	tracer(from, to)
-	mark(to, normal, inst)
+	mark(to, normal, inst, from)
 	for _, h in ipairs(more or {}) do
-		mark(h[1], h[2], h[3])
+		mark(h[1], h[2], h[3], from)
 	end
 end)

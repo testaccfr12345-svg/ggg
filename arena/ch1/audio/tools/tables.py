@@ -90,7 +90,7 @@ def table(book):
         for n, s in b["sounds"].items():
             takes = " · ".join(f"{num(a, 2)} / {num(l, 2)}" for a, l in zip(s["at"], s["long"]))
             r = lambda v: f"{min(v):g}" if max(v) - min(v) < .6 else f"{min(v):g} to {max(v):g}"
-            o.append(f"| `{n}` | {'loop: ' if s['kind'] == 'loop' else ''}{s['what']} | {takes} | {r(s['loud'])} | {max(s['peak']):g} | {s['want']} | {str(num(s['near'], 0)) + ' / ' + str(num(s['far'], 0)) if s['near'] else ''} |")
+            o.append(f"| `{n}` | {'loop: ' if s['kind'] == 'loop' else ''}{s['what']}{f" (the same piece as `{s['same']}`)" if 'same' in s else ''} | {takes} | {r(s['loud'])} | {max(s['peak']):g} | {s['want']} | {str(num(s['near'], 0)) + ' / ' + str(num(s['far'], 0)) if s['near'] else ''} |")
     return "\n".join(o) + "\n"
 
 
@@ -128,7 +128,7 @@ def write():
     (AUDIO / "SOUNDS.md").write_text(table(book))
     (AUDIO / "CREDITS.md").write_text(credits(book))
     n = sum(len(b["sounds"]) for b in book.values())
-    print(f"{n} names, {sum(len(s['at']) for b in book.values() for s in b['sounds'].values())} pieces in {len(book)} files, {sum(b['bytes'] for b in book.values()) / 1e6:.1f} MB, {sum(b['secs'] for b in book.values()):.0f} s")
+    print(f"{n} names, {sum(len(s['at']) for b in book.values() for s in b['sounds'].values() if 'same' not in s)} pieces in {len(book)} files, {sum(b['bytes'] for b in book.values()) / 1e6:.1f} MB, {sum(b['secs'] for b in book.values()):.0f} s")
 
 
 if __name__ == "__main__":

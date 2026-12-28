@@ -33,7 +33,7 @@ local SMALL = { FlipbookLayout = Enum.ParticleFlipbookLayout.Grid2x2, FlipbookMo
 
 local Blast = { WAVE = 520 }
 local HALL = V3(120, 26, 90)
-local COLD, WARM = rgb(224, 234, 255), rgb(255, 118, 44)
+local COLD, WARM = rgb(224, 234, 255), rgb(255, 160, 88)
 
 local function with(base, more)
 	local t = table.clone(base)
@@ -242,20 +242,51 @@ local function rows(front, wide, o, k)
 		end
 		local pad = Fx.ghost("Row", V3(w, 0.4, 7), CFrame.new(p.X, hit.Position.Y + 0.5, p.Z) * front.Rotation)
 		local fades = 1 - 0.075 * i
-		local e = Fx.emitter(pad, "FxDust", with(FLIP, {
-			Size = spread(0.35, 0, 1.2, 0.2, 3.4 * fades + 0.8, 1, 6.4 * fades + 1.4), Lifetime = NumberRange.new(1.3, 2.7), Speed = NumberRange.new(5 * fades, 13 * fades), SpreadAngle = Vector2.new(24, 24), Drag = 2.6,
-			Acceleration = V3(0, -3.2, 0) + front.LookVector * 7, Rotation = Fx.TURN, RotSpeed = NumberRange.new(-24, 24), Color = ColorSequence.new(rgb(236, 240, 246)), LightInfluence = 0.9,
-			Transparency = seq(0, 1, 0.05, 0.48 + 0.03 * i, 0.4, 0.70 + 0.02 * i, 1, 1),
+		local e = Fx.emitter(pad, "FxDust", with(FLIP, { -- wide and flat: a sheet that lifts off, no balls
+			Size = spread(0.3, 0, 2.6, 0.2, 5.2 * fades + 1, 1, 8.6 * fades + 1.6), Squash = NumberSequence.new({ NumberSequenceKeypoint.new(0, -1.5), NumberSequenceKeypoint.new(1, -0.55) }), Lifetime = NumberRange.new(1.5, 3.2), Speed = NumberRange.new(2.5 * fades, 8 * fades),
+			SpreadAngle = Vector2.new(24, 24), Drag = 2.6, Acceleration = V3(0, -1.6, 0) + front.LookVector * 8, Rotation = NumberRange.new(-9, 9), RotSpeed = NumberRange.new(-6, 6), Color = ColorSequence.new(rgb(236, 240, 246)), LightInfluence = 0.9,
+			Transparency = seq(0, 1, 0.05, 0.62 + 0.02 * i, 0.4, 0.78 + 0.015 * i, 1, 1),
 		}))
 		local grit = Fx.emitter(pad, "FxSalt", with(SMALL, {
-			Size = spread(0.3, 0, 0.9, 1, 0.8), Lifetime = NumberRange.new(0.35, 0.75), Speed = NumberRange.new(7, 17), SpreadAngle = Vector2.new(30, 30), Acceleration = V3(0, -46, 0), Rotation = Fx.TURN, Color = ColorSequence.new(rgb(240, 244, 250)), LightInfluence = 0.75, Transparency = seq(0, 0.1, 0.8, 0.2, 1, 1),
+			Size = spread(0.3, 0, 1.8, 1, 1.6), Lifetime = NumberRange.new(0.35, 0.75), Speed = NumberRange.new(7, 17), SpreadAngle = Vector2.new(30, 30), Acceleration = V3(0, -46, 0), Rotation = Fx.TURN, Color = ColorSequence.new(rgb(240, 244, 250)), LightInfluence = 0.75, Transparency = seq(0, 0.1, 0.8, 0.2, 1, 1),
 		}))
 		Fx.live({ things = { e, grit, pad }, till = Fx.now + d / Blast.WAVE, last = 3, off = function()
-			e:Emit(max(2, floor(Fx.many(w / 9) * k)))
+			e:Emit(max(3, floor(Fx.many(w / 6) * k)))
 			if i <= 6 then
 				grit:Emit(Fx.many(w / 7))
 			end
 		end })
+	end
+end
+-- and off whatever stands around: some rays from the eye find walls, posts, roofs, and dust jumps off there when the wave passes
+local function shed(from, k, o)
+	local n = Fx.level() >= 3 and 16 or Fx.level() == 2 and 9 or 5
+	local cam = workspace.CurrentCamera.CFrame
+	local pool, turn_ = {}, 0
+	local home = { things = {}, till = Fx.now + 2.5, last = 2.5 }
+	Fx.live(home)
+	for i = 1, n do
+		local yaw = ((i - 0.5) / n * 2 - 1) * 46 + between(-4, 4)
+		local hit = Fx.ray(cam.Position, (cam * CFrame.Angles(0, math.rad(-yaw), 0) * CFrame.Angles(math.rad(between(-7, 13)), 0, 0)).LookVector * 130)
+		if hit and hit.Distance > 9 then
+			local d = (hit.Position - from).Magnitude
+			Fx.later(d / Blast.WAVE, function()
+				if home.dead then
+					return
+				end
+				turn_ = turn_ % 5 + 1
+				local e = pool[turn_]
+				if not e then
+					local at = Fx.at(hit.Position)
+					e = { at = at, dust = Fx.emitter(at, "FxDust", with(FLIP, { Size = spread(0.3, 0, 0.5, 0.25, 1.5, 1, 3.0), Lifetime = NumberRange.new(1.0, 2.1), Speed = NumberRange.new(2, 8), SpreadAngle = Vector2.new(40, 40), Drag = 2.4, Acceleration = V3(0, -4.5, 0), Rotation = Fx.TURN,
+						RotSpeed = NumberRange.new(-40, 40), Color = ColorSequence.new(rgb(226, 230, 236)), LightInfluence = 0.95, Transparency = seq(0, 0.75, 0.1, 0.50, 0.5, 0.74, 1, 1) })) }
+					pool[turn_] = e
+					table.insert(home.things, at)
+				end
+				e.at.CFrame = Fx.aim(hit.Position + hit.Normal * 0.4, hit.Normal + (hit.Position - from).Unit * 0.7)
+				e.dust:Emit(Fx.many(3))
+			end)
+		end
 	end
 end
 function Blast.wave(pos, strength, o)
@@ -264,6 +295,7 @@ function Blast.wave(pos, strength, o)
 	local from = Fx.spot(pos).Position
 	local eye = workspace.CurrentCamera.CFrame.Position
 	pressure(from, k, mapOf(o), o)
+	shed(from, k, o)
 	shake(k * (o.shake or 1), (eye - from).Magnitude / Blast.WAVE)
 end
 
@@ -286,7 +318,7 @@ local function smokeColors(sky) -- nine looks of the smoke: from no fire under i
 	local list = {}
 	for i = 0, 8 do
 		local f = i / 8
-		local low = rgb(18, 17, 18):Lerp(rgb(255, 122, 48), f)
+		local low = rgb(18, 17, 18):Lerp(rgb(226, 118, 58), f)
 		list[i] = tint(0, low:Lerp(sky, 0.12), 0.10, low:Lerp(sky, 0.30), 0.30, low:Lerp(sky, 0.80 - 0.18 * f):Lerp(rgb(30, 26, 26), 0.25), 0.60, sky:Lerp(rgb(34, 32, 34), 0.30), 1, sky)
 	end
 	return list
@@ -390,9 +422,9 @@ local function hall(pos, size, o, far)
 	end
 	-- the haze behind the hall lights up: for a moment the roof is a black line
 	local away = V3(middle.X - eye.X, 0, middle.Z - eye.Z).Unit
-	local behind = middle + away * (D * 0.55 + 4) + UP * H * 0.25
+	local behind = middle + away * (D * 0.55 + 4) + UP * H * 0.35
 	local haze = {}
-	for i, q in { { 1.05, 1.7 }, { 2.6, 3.6 } } do
+	for i, q in { { 1.5, 4.2 }, { 3.6, 7.5 } } do
 		local tall, wide = H * q[2], W * q[1]
 		local a, b = keep(Fx.at(behind - UP * tall / 2)), keep(Fx.at(behind + UP * tall / 2))
 		haze[i] = { beam = keep(Fx.beam("Glow", { Attachment0 = a, Attachment1 = b, Width0 = wide, Width1 = wide, Enabled = false, Brightness = 1 })), now = -1, warm = nil }
@@ -453,7 +485,7 @@ local function hall(pos, size, o, far)
 		Size = spread(0.3, 0, 3 * k, 0.2, 8 * k, 1, 17 * k), Lifetime = NumberRange.new(2.4, 4.6), Speed = NumberRange.new(18 * k, 74 * k), SpreadAngle = Vector2.new(20, 20), Drag = 1.9, Acceleration = V3(0, -2, 0) + wind,
 		Rotation = Fx.TURN, RotSpeed = NumberRange.new(-18, 18), LightInfluence = 0.8, Color = ColorSequence.new(rgb(206, 210, 218)), Transparency = seq(0, 0.5, 0.05, 0.16, 0.4, 0.46, 1, 1),
 	})))
-	smokeFrom(hole, 6.5 * k, 21 * k, far and 11 or 12.5, 10.5 * k, 0.5, far and 2.3 or 3.1, 0.35)
+	smokeFrom(hole, 8 * k, 27 * k, far and 12 or 14, 9.5 * k, 0.45, far and 2.2 or 3.0, 0.35)
 
 	-- fire: only inside, on the floor behind the doors
 	local fires = {}
@@ -541,7 +573,7 @@ local function hall(pos, size, o, far)
 		sheet = keep(Fx.ghost("Snow", V3(r * 2, 0.2, r * 2), CFrame.new(eye + UP * 15)))
 		local ring = { Shape = Enum.ParticleEmitterShape.Disc, ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface, ShapePartial = far and 0.74 or 0.90, EmissionDirection = Enum.NormalId.Bottom }
 		snow = keep(Fx.emitter(sheet, "FxSalt", with(with(SMALL, ring), {
-			Size = spread(0.25, 0, 1.5, 1, 1.5), Lifetime = NumberRange.new(2.1, 2.7), Speed = NumberRange.new(7.5, 11), SpreadAngle = Vector2.new(5, 5), Acceleration = wind * 0.25, Rotation = Fx.TURN, RotSpeed = NumberRange.new(-24, 24),
+			Size = spread(0.25, 0, 3, 1, 3), Lifetime = NumberRange.new(2.1, 2.7), Speed = NumberRange.new(7.5, 11), SpreadAngle = Vector2.new(5, 5), Acceleration = wind * 0.25, Rotation = Fx.TURN, RotSpeed = NumberRange.new(-24, 24),
 			Color = ColorSequence.new(rgb(236, 240, 248)), LightInfluence = 0.62, LightEmission = 0.12, Transparency = seq(0, 1, 0.12, 0.12, 0.85, 0.25, 1, 1),
 		})))
 		ash = keep(Fx.emitter(sheet, "FxAsh", with(with(SMALL, ring), {
@@ -550,7 +582,7 @@ local function hall(pos, size, o, far)
 		})))
 		if not far and level >= 3 then
 			lies = keep(Fx.emitter(keep(Fx.ghost("Lies", V3(34, 0.05, 34), CFrame.new(eye))), "FxSalt", with(SMALL, {
-				Size = spread(0.2, 0, 0.8, 1, 0.8), Lifetime = NumberRange.new(11, 17), Speed = NumberRange.new(0.002), Orientation = Enum.ParticleOrientation.VelocityPerpendicular, EmissionDirection = Enum.NormalId.Top, Rotation = Fx.TURN,
+				Size = spread(0.2, 0, 1.6, 1, 1.6), Lifetime = NumberRange.new(11, 17), Speed = NumberRange.new(0.002), Orientation = Enum.ParticleOrientation.VelocityPerpendicular, EmissionDirection = Enum.NormalId.Top, Rotation = Fx.TURN,
 				Color = ColorSequence.new(rgb(228, 232, 240)), LightInfluence = 1, Transparency = seq(0, 1, 0.03, 0.2, 0.85, 0.3, 1, 1),
 			})))
 		end
@@ -582,6 +614,7 @@ local function hall(pos, size, o, far)
 			pressure(middle, far and 0.6 or 1, map, o)
 			if not far then
 				rows(CFrame.lookAlong(front.Position, front.LookVector), W, o, 1)
+				shed(middle, 1, o)
 			end
 			shake(0.07, 0.02) -- the ground is faster than the air
 			shake((far and 0.55 or 1) * (o.shake or 1), arrives)
@@ -663,8 +696,8 @@ local function hall(pos, size, o, far)
 		-- lamps
 		local glow = 1 - 0.55 * light -- by day the sun is stronger
 		local fa, fb = max(a, pa * 0.28), max(b, pb * 0.28)
-		local hotA, hotB = fa * 15, fb * 15
-		local fl = fire * 2.1 * glow
+		local hotA, hotB = fa * 24, fb * 24
+		local fl = fire * 4.2 * glow
 		lamps:set(1, max(hotA, fl), hotA > fl and COLD or WARM)
 		lamps:set(2, max(hotB, fl * 0.8), hotB > fl * 0.8 and COLD or WARM)
 		if o.window then
@@ -688,7 +721,7 @@ local function hall(pos, size, o, far)
 				q.warm = warm
 				q.beam.Color = ColorSequence.new(warm and rgb(255, 104, 38) or i == 1 and COLD or rgb(176, 186, 214))
 			end
-			show(q, v, i == 1 and 0.12 or 0.45)
+			show(q, v, i == 1 and 0.05 or 0.35)
 		end
 		for _, f in fires do
 			f:dim(fire)

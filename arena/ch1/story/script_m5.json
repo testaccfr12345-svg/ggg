@@ -1,0 +1,2093 @@
+{
+ "mission": "M5",
+ "title": "HIS MONEY",
+ "lines": {
+  "M5_ROSA_01": {
+   "who": "ROSA",
+   "text": "The bags always come out on the left.",
+   "mood": "dry, quick, as if it were nothing",
+   "fx": "dry",
+   "gap": 0.5
+  },
+  "M5_YOU_01": {
+   "who": "YOU",
+   "text": "You know this yard.",
+   "mood": "quiet, suspicious, not a question",
+   "fx": "dry",
+   "gap": 0.4
+  },
+  "M5_ROSA_02": {
+   "who": "ROSA",
+   "text": "I know every yard.",
+   "mood": "dry, flat, closes the subject",
+   "fx": "dry",
+   "gap": 0.6
+  },
+  "M5_1_01": {
+   "who": "M5_1",
+   "text": "Tomorrow. He pays tomorrow.",
+   "mood": "tired, low, into a phone",
+   "fx": "dry",
+   "gap": 0.5
+  },
+  "M5_1_02": {
+   "who": "M5_1",
+   "text": "It's right behind me. A whole house full.",
+   "mood": "bitter, quiet, hand around the phone",
+   "fx": "dry",
+   "gap": 0.5
+  },
+  "M5_1_03": {
+   "who": "M5_1",
+   "text": "No. Nobody takes any.",
+   "mood": "scared, quick, very low",
+   "fx": "dry",
+   "gap": 0.5
+  },
+  "M5_ELENA_01": {
+   "who": "ELENA",
+   "text": "If you can't talk, tap twice.",
+   "mood": "calm, quiet, careful",
+   "fx": "radio",
+   "gap": 0.5
+  },
+  "M5_ELENA_02": {
+   "who": "ELENA",
+   "text": "Then I'll wait.",
+   "mood": "quiet, gentle, close to the microphone",
+   "fx": "radio",
+   "gap": 0.6
+  },
+  "M5_YOU_02": {
+   "who": "YOU",
+   "text": "This was yours.",
+   "mood": "quiet, slow, understands it now",
+   "fx": "whisper",
+   "gap": 0.5
+  },
+  "M5_ELENA_03": {
+   "who": "ELENA",
+   "text": "It still is.",
+   "mood": "quiet, held back, steady",
+   "fx": "radio",
+   "gap": 0.5
+  },
+  "M5_ELENA_04": {
+   "who": "ELENA",
+   "text": "The key hung on a nail.",
+   "mood": "quiet, warm, far away",
+   "fx": "radio",
+   "gap": 0.5
+  },
+  "M5_YOU_03": {
+   "who": "YOU",
+   "text": "The nail's still here.",
+   "mood": "quiet, gentle, close",
+   "fx": "whisper",
+   "gap": 0.6
+  },
+  "M5_ELENA_05": {
+   "who": "ELENA",
+   "text": "It drags. Lift it a little.",
+   "mood": "quiet, precise, she knows that door",
+   "fx": "radio",
+   "gap": 0.5
+  },
+  "M5_ELENA_06": {
+   "who": "ELENA",
+   "text": "The skylight never closed. We kept a bucket under it.",
+   "mood": "dry, warm, nearly a smile",
+   "fx": "radio",
+   "gap": 0.5
+  },
+  "M5_2_01": {
+   "who": "M5_2",
+   "text": "He rings at eleven. What's the number?",
+   "mood": "impatient, uneasy, over their shoulders",
+   "fx": "room",
+   "gap": 0.5
+  },
+  "M5_COUNTER_M_01": {
+   "who": "COUNTER_M",
+   "text": "Two fourteen three.",
+   "mood": "tired, flat, precise",
+   "fx": "room",
+   "gap": 0.5
+  },
+  "M5_2_02": {
+   "who": "M5_2",
+   "text": "Is that right?",
+   "mood": "nervous, low, wants a yes",
+   "fx": "room",
+   "gap": 0.6
+  },
+  "M5_COUNTER_F_01": {
+   "who": "COUNTER_F",
+   "text": "The ones before us were forty short.",
+   "mood": "tired, cold, to the money",
+   "fx": "room",
+   "gap": 0.6
+  },
+  "M5_YOU_04": {
+   "who": "YOU",
+   "text": "Marco's is empty.",
+   "mood": "quiet, flat, held back",
+   "fx": "dry",
+   "gap": 0.5
+  },
+  "M5_ELENA_07": {
+   "who": "ELENA",
+   "text": "Is there one that says print shop?",
+   "mood": "careful, quiet, afraid of the answer",
+   "fx": "radio",
+   "gap": 0.5
+  },
+  "M5_YOU_05": {
+   "who": "YOU",
+   "text": "Eight.",
+   "mood": "quiet, slow, sorry for it",
+   "fx": "dry",
+   "gap": 0.6
+  },
+  "M5_ELENA_08": {
+   "who": "ELENA",
+   "text": "He said he never let them in.",
+   "mood": "sad, quiet, to herself",
+   "fx": "radio",
+   "gap": 0.6
+  },
+  "M5_YOU_06": {
+   "who": "YOU",
+   "text": "One.",
+   "mood": "quiet, gentle, a kind lie",
+   "fx": "dry",
+   "gap": 0.6
+  },
+  "M5_ELENA_09": {
+   "who": "ELENA",
+   "text": "He was stubborn.",
+   "mood": "warm, sad, almost a smile",
+   "fx": "radio",
+   "gap": 0.6
+  },
+  "M5_COUNTER_F_02": {
+   "who": "COUNTER_F",
+   "text": "We didn't see you.",
+   "mood": "tired, low, without turning round",
+   "fx": "room",
+   "gap": 0.5
+  },
+  "M5_YOU_07": {
+   "who": "YOU",
+   "text": "Go home.",
+   "mood": "calm, low, not an order",
+   "fx": "dry",
+   "gap": 0.5
+  },
+  "M5_COUNTER_M_02": {
+   "who": "COUNTER_M",
+   "text": "At eleven somebody has to pick up.",
+   "mood": "scared, quiet, very tired",
+   "fx": "room",
+   "gap": 0.5
+  },
+  "M5_YOU_08": {
+   "who": "YOU",
+   "text": "I'll pick up.",
+   "mood": "calm, low, decided",
+   "fx": "dry",
+   "gap": 0.6
+  },
+  "M5_COUNTER_F_03": {
+   "who": "COUNTER_F",
+   "text": "Two fourteen three. Don't forget the three.",
+   "mood": "precise, quiet, now she looks at him",
+   "fx": "room",
+   "gap": 0.6
+  },
+  "M5_3_01": {
+   "who": "M5_3",
+   "text": "Since the docks the big one gets the bags himself.",
+   "mood": "low, uneasy, talk at work",
+   "fx": "room",
+   "gap": 0.4
+  },
+  "M5_4_01": {
+   "who": "M5_4",
+   "text": "What does he say?",
+   "mood": "nervous, low, curious",
+   "fx": "room",
+   "gap": 0.4
+  },
+  "M5_3_02": {
+   "who": "M5_3",
+   "text": "He doesn't.",
+   "mood": "dry, flat, low",
+   "fx": "room",
+   "gap": 0.6
+  },
+  "M5_ELENA_10": {
+   "who": "ELENA",
+   "text": "Put the phone on the grey box. Then I can see you.",
+   "mood": "calm, precise, a little impatient",
+   "fx": "radio",
+   "gap": 0.5
+  },
+  "M5_ELENA_11": {
+   "who": "ELENA",
+   "text": "There you are.",
+   "mood": "warm, quiet, relief under it",
+   "fx": "radio",
+   "gap": 0.6
+  },
+  "M5_ELENA_12": {
+   "who": "ELENA",
+   "text": "Wait. Wait. ...Now.",
+   "say": "Wait. Wait... Now.",
+   "mood": "tense, quiet, the last word sharp",
+   "fx": "radio",
+   "gap": 0.4
+  },
+  "M5_ELENA_13": {
+   "who": "ELENA",
+   "text": "They left the blue wall. Daniel painted that.",
+   "mood": "warm, quiet, talks so that he walks",
+   "fx": "radio",
+   "gap": 0.4
+  },
+  "M5_ELENA_14": {
+   "who": "ELENA",
+   "text": "You can see where he...",
+   "say": "You can see where he,",
+   "mood": "warm, quiet, breaks off",
+   "fx": "radio",
+   "gap": 0
+  },
+  "M5_4_02": {
+   "who": "M5_4",
+   "text": "He's never late.",
+   "mood": "nervous, muttering, to his watch",
+   "fx": "room",
+   "gap": 0.5
+  },
+  "M5_ELENA_15": {
+   "who": "ELENA",
+   "text": "...ran out of blue.",
+   "say": "Ran out of blue.",
+   "mood": "quiet, warm, as if nothing had happened",
+   "fx": "radio",
+   "gap": 0.6
+  },
+  "M5_ELENA_16": {
+   "who": "ELENA",
+   "text": "One man. Under the lamp.",
+   "mood": "tense, low, precise",
+   "fx": "radio",
+   "gap": 0.5
+  },
+  "M5_ELENA_17": {
+   "who": "ELENA",
+   "text": "One switch for the press and the iron door. Daniel's idea.",
+   "mood": "quiet, careful, she does not want it",
+   "fx": "radio",
+   "gap": 0.4
+  },
+  "M5_5_01": {
+   "who": "M5_5",
+   "text": "Who turned that on?",
+   "mood": "suspicious, loud over a machine",
+   "fx": "room",
+   "gap": 0.5
+  },
+  "M5_5_02": {
+   "who": "M5_5",
+   "text": "Nobody turns that on.",
+   "mood": "nervous, low, to himself",
+   "fx": "room",
+   "gap": 0.6
+  },
+  "M5_ELENA_18": {
+   "who": "ELENA",
+   "text": "That's the last I heard of him.",
+   "mood": "sad, very quiet, steady",
+   "fx": "radio",
+   "gap": 0.6
+  },
+  "M5_YOU_09": {
+   "who": "YOU",
+   "text": "I can turn it off.",
+   "mood": "gentle, quiet, offers it",
+   "fx": "dry",
+   "gap": 0.5
+  },
+  "M5_ELENA_19": {
+   "who": "ELENA",
+   "text": "You need the door.",
+   "mood": "held back, plain, too quick",
+   "fx": "radio",
+   "gap": 0.6
+  },
+  "M5_ELENA_20": {
+   "who": "ELENA",
+   "text": "No camera in there. Talk to me.",
+   "mood": "quiet, gentle, asks for it",
+   "fx": "radio",
+   "gap": 0.6
+  },
+  "M5_YOU_10": {
+   "who": "YOU",
+   "text": "New number after every closing.",
+   "mood": "flat, slow, reads it out",
+   "fx": "dry",
+   "gap": 0.5
+  },
+  "M5_ELENA_21": {
+   "who": "ELENA",
+   "text": "Nine. It was the ninth.",
+   "mood": "cold, quiet, sure at once",
+   "fx": "radio",
+   "gap": 0.5
+  },
+  "M5_YOU_11": {
+   "who": "YOU",
+   "text": "There's one in the middle.",
+   "mood": "quiet, plain, looks closer",
+   "fx": "dry",
+   "gap": 0.4
+  },
+  "M5_ELENA_22": {
+   "who": "ELENA",
+   "text": "I don't know that one.",
+   "mood": "slow, quiet, uneasy",
+   "fx": "radio",
+   "gap": 0.5
+  },
+  "M5_YOU_12": {
+   "who": "YOU",
+   "text": "Seventeen.",
+   "mood": "quiet, slow, still listening",
+   "fx": "dry",
+   "gap": 0.5
+  },
+  "M5_ELENA_23": {
+   "who": "ELENA",
+   "text": "Somebody else's Friday.",
+   "mood": "sad, quiet, for a stranger",
+   "fx": "radio",
+   "gap": 0.6
+  },
+  "M5_YOU_13": {
+   "who": "YOU",
+   "text": "And the last one?",
+   "mood": "quiet, plain, waits",
+   "fx": "dry",
+   "gap": 0.5
+  },
+  "M5_YOU_14": {
+   "who": "YOU",
+   "text": "Thirty.",
+   "mood": "very quiet, slow, hurt",
+   "fx": "dry",
+   "gap": 0.6
+  },
+  "M5_YOU_15": {
+   "who": "YOU",
+   "text": "Friday the 23rd. That's a week before.",
+   "say": "Friday the twenty-third. That's a week before.",
+   "mood": "slow, quiet, works it out",
+   "fx": "dry",
+   "gap": 0.6
+  },
+  "M5_YOU_16": {
+   "who": "YOU",
+   "text": "Elena.",
+   "mood": "quiet, held back, nearly a question",
+   "fx": "dry",
+   "gap": 0.5
+  },
+  "M5_ELENA_24": {
+   "who": "ELENA",
+   "text": "Take the bags.",
+   "mood": "flat, cold, a little too fast",
+   "fx": "radio",
+   "gap": 0.6
+  },
+  "M5_ELENA_25": {
+   "who": "ELENA",
+   "text": "What is it?",
+   "mood": "careful, worried, low",
+   "fx": "radio",
+   "gap": 0.5
+  },
+  "M5_YOU_17": {
+   "who": "YOU",
+   "text": "Nothing.",
+   "mood": "flat, quiet, closed",
+   "fx": "dry",
+   "gap": 0.6
+  },
+  "M5_ELENA_26": {
+   "who": "ELENA",
+   "text": "Eleven. That's him.",
+   "mood": "tense, low, short",
+   "fx": "radio",
+   "gap": 0.4
+  },
+  "M5_YOU_18": {
+   "who": "YOU",
+   "text": "Two fourteen.",
+   "mood": "tired, flat, like the old man",
+   "fx": "dry",
+   "gap": 0.6
+  },
+  "M5_YOU_19": {
+   "who": "YOU",
+   "text": "Two fourteen three.",
+   "mood": "tired, flat, like the old man",
+   "fx": "dry",
+   "gap": 0.6
+  },
+  "M5_YOU_20": {
+   "who": "YOU",
+   "text": "Two forty-one three.",
+   "mood": "tired, flat, like the old man",
+   "fx": "dry",
+   "gap": 0.6
+  },
+  "M5_VARGO_01": {
+   "who": "VARGO",
+   "text": "...Good. Sleep. Tomorrow's Friday.",
+   "say": "Good. Sleep. Tomorrow's Friday.",
+   "mood": "tired, polite, kind, slow",
+   "fx": "phone",
+   "gap": 0.6
+  },
+  "M5_VARGO_02": {
+   "who": "VARGO",
+   "text": "Stay where you are.",
+   "mood": "calm, polite, cold under it",
+   "fx": "phone",
+   "gap": 0.6
+  },
+  "M5_ELENA_27": {
+   "who": "ELENA",
+   "text": "That was Vargo?",
+   "say": "*That* was Vargo?",
+   "mood": "surprised, quiet, to herself",
+   "fx": "radio",
+   "gap": 0.5
+  },
+  "M5_YOU_21": {
+   "who": "YOU",
+   "text": "Yeah.",
+   "mood": "quiet, short, tired",
+   "fx": "dry",
+   "gap": 0.6
+  },
+  "M5_BIGMAN_01": {
+   "who": "BIGMAN",
+   "text": "Stay out.",
+   "mood": "calm, slow, an order without volume",
+   "fx": "room",
+   "gap": 0.4
+  },
+  "M5_ELENA_28": {
+   "who": "ELENA",
+   "text": "I can't see you. Are you there?",
+   "mood": "scared, low, tries to be calm",
+   "fx": "radio",
+   "gap": 0.5
+  },
+  "M5_ELENA_29": {
+   "who": "ELENA",
+   "text": "You left it on. Please.",
+   "mood": "scared, very quiet, breathless",
+   "fx": "radio",
+   "gap": 0.6
+  },
+  "M5_BIGMAN_02": {
+   "who": "BIGMAN",
+   "text": "Bag. Down.",
+   "mood": "slow, calm, heavy",
+   "fx": "room",
+   "gap": 0.5
+  },
+  "M5_YOU_22": {
+   "who": "YOU",
+   "text": "I'm here.",
+   "mood": "out of breath, quiet, close",
+   "fx": "dry",
+   "gap": 0.6
+  },
+  "M5_ELENA_30": {
+   "who": "ELENA",
+   "text": "...Good.",
+   "say": "Good.",
+   "mood": "quiet, shaky, lets her breath go",
+   "fx": "radio",
+   "gap": 0.6
+  },
+  "M5_6_01": {
+   "who": "M5_6",
+   "text": "It's quiet in there.",
+   "mood": "nervous, whispering, behind plastic",
+   "fx": "whisper",
+   "gap": 0.5
+  },
+  "M5_7_01": {
+   "who": "M5_7",
+   "text": "He said stay out.",
+   "mood": "scared, quick, whispering",
+   "fx": "whisper",
+   "gap": 0.6
+  },
+  "M5_6_02": {
+   "who": "M5_6",
+   "text": "You go look.",
+   "mood": "nervous, impatient, whispering",
+   "fx": "whisper",
+   "gap": 0.6
+  },
+  "M5_ROSA_03": {
+   "who": "ROSA",
+   "text": "Throw it.",
+   "mood": "quick, sharp, low",
+   "fx": "dry",
+   "gap": 0.4
+  },
+  "M5_ELENA_31": {
+   "who": "ELENA",
+   "text": "They're sending everybody to the print shop.",
+   "mood": "tense, precise, reads it off a screen",
+   "fx": "radio",
+   "gap": 0.6
+  },
+  "M5_ELENA_32": {
+   "who": "ELENA",
+   "text": "They still call it that.",
+   "mood": "surprised, warm, quiet",
+   "fx": "radio",
+   "gap": 0.6
+  },
+  "M5_ROSA_04": {
+   "who": "ROSA",
+   "text": "Two. In or out?",
+   "mood": "quick, dry, urgent",
+   "fx": "dry",
+   "gap": 0.3
+  },
+  "M5_ELENA_33": {
+   "who": "ELENA",
+   "text": "Leave the third.",
+   "mood": "urgent, worried, low",
+   "fx": "radio",
+   "gap": 0.5
+  },
+  "M5_10_01": {
+   "who": "M5_10",
+   "text": "Leave it here. I'll say you ran.",
+   "mood": "tired, low, almost friendly",
+   "fx": "room",
+   "gap": 0.6
+  },
+  "M5_ROSA_05": {
+   "who": "ROSA",
+   "text": "Three. Sit down.",
+   "mood": "dry, quick, nearly a smile",
+   "fx": "dry",
+   "gap": 0.6
+  },
+  "M5_ELENA_34": {
+   "who": "ELENA",
+   "text": "It's still on.",
+   "mood": "surprised, very quiet, holds her breath",
+   "fx": "radio",
+   "gap": 0.5
+  },
+  "M5_ROSA_06": {
+   "who": "ROSA",
+   "text": "Let it run.",
+   "mood": "quiet, warm, for once without hurry",
+   "fx": "dry",
+   "gap": 0.6
+  },
+  "M5_YOU_23": {
+   "who": "YOU",
+   "text": "Marco.",
+   "mood": "quiet, surprised, gentle",
+   "fx": "dry",
+   "gap": 0.6
+  },
+  "M5_1_04": {
+   "who": "M5_1",
+   "text": "You're not on till twelve.",
+   "mood": "tired, annoyed, takes him for a colleague",
+   "fx": "dry",
+   "gap": 0.3
+  },
+  "M5_12_01": {
+   "who": "M5_12",
+   "text": "Who said the number?",
+   "mood": "shouting, tense, scared of the answer",
+   "fx": "shout",
+   "gap": 0.3
+  },
+  "M5_6_03": {
+   "who": "M5_6",
+   "text": "He's got a bag!",
+   "mood": "shouting, alarmed, to the others",
+   "fx": "shout",
+   "gap": 0.3
+  },
+  "M5_7_02": {
+   "who": "M5_7",
+   "text": "Not the bag! Don't hit the bag!",
+   "mood": "shouting, scared, at his own man",
+   "fx": "shout",
+   "gap": 0.3
+  },
+  "M5_8_01": {
+   "who": "M5_8",
+   "text": "How many are left?",
+   "mood": "shouting, urgent, he has to report it",
+   "fx": "shout",
+   "gap": 0.3
+  },
+  "M5_9_01": {
+   "who": "M5_9",
+   "text": "One! One's left!",
+   "mood": "shouting, scared, from the safe",
+   "fx": "shout",
+   "gap": 0.3
+  }
+ },
+ "scenes": [
+  {
+   "id": "m5_van",
+   "kind": "talk",
+   "area": "BACKYARD",
+   "cast": [
+    "ROSA",
+    "YOU"
+   ],
+   "purpose": "Rosa knows this yard too well, and nobody asks her why.",
+   "order": [
+    {
+     "wait": 1.5,
+     "act": "The van stands in the lane with its lights off and its engine on, her window is down, he stands beside it."
+    },
+    {
+     "line": "M5_ROSA_01",
+     "act": "She points with her chin at a narrow iron door beside the bins, it has no handle."
+    },
+    {
+     "line": "M5_YOU_01",
+     "act": "He looks at the door, then at her."
+    },
+    {
+     "line": "M5_ROSA_02",
+     "act": "She looks straight ahead and pulls her left glove tight."
+    },
+    {
+     "wait": 1.2,
+     "act": "Her window goes up."
+    }
+   ],
+   "camera": ""
+  },
+  {
+   "id": "m5_pay",
+   "kind": "ambient",
+   "area": "BACKYARD",
+   "cast": [
+    "M5_1"
+   ],
+   "purpose": "A man guards a house full of money and can not pay somebody at home.",
+   "order": [
+    {
+     "line": "M5_1_01",
+     "act": "He walks from the lamp to the bins, the phone at his ear, one hand on the back of his neck."
+    },
+    {
+     "wait": 2.2,
+     "act": "He listens and stops walking."
+    },
+    {
+     "line": "M5_1_02",
+     "act": "He turns and looks at the white wall as if he could see through it."
+    },
+    {
+     "wait": 1.8,
+     "act": "He shakes his head before he answers."
+    },
+    {
+     "line": "M5_1_03",
+     "act": "He looks round to see if somebody heard him and puts the phone away."
+    }
+   ],
+   "camera": ""
+  },
+  {
+   "id": "m5_taps",
+   "kind": "radio",
+   "area": "BACKYARD",
+   "cast": [
+    "ELENA",
+    "YOU"
+   ],
+   "purpose": "The rule of the mission: two taps make her silent.",
+   "order": [
+    {
+     "wait": 0.8,
+     "act": "The radio on his jacket clicks, the man with the phone is twenty steps away."
+    },
+    {
+     "line": "M5_ELENA_01",
+     "act": "He puts his hand over the radio, so that it is not so loud."
+    },
+    {
+     "wait": 0,
+     "act": "HAND TAP TAP: his hand knocks twice on the radio."
+    },
+    {
+     "line": "M5_ELENA_02",
+     "act": "The hiss goes out, she really waits until he speaks."
+    }
+   ],
+   "camera": ""
+  },
+  {
+   "id": "m5_wall",
+   "kind": "radio",
+   "area": "BACKYARD",
+   "cast": [
+    "YOU",
+    "ELENA"
+   ],
+   "purpose": "He finds out whose house this is, and she lets him.",
+   "order": [
+    {
+     "wait": 0,
+     "act": "HAND WIPE: hold 1.2 s, his palm goes over the wall beside the back door, white comes off, letters stand under it (caption white)."
+    },
+    {
+     "line": "M5_YOU_02",
+     "act": "He takes his hand away and looks at the white on it."
+    },
+    {
+     "wait": 1.6,
+     "act": "Hiss."
+    },
+    {
+     "line": "M5_ELENA_03",
+     "act": "He does not move."
+    },
+    {
+     "wait": 1.4,
+     "act": "Hiss."
+    },
+    {
+     "line": "M5_ELENA_04",
+     "act": "His eyes go to the frame of the door."
+    },
+    {
+     "line": "M5_YOU_03",
+     "act": "His hand finds a rusty nail beside the frame."
+    },
+    {
+     "wait": 1.2,
+     "act": "He gets to work."
+    },
+    {
+     "line": "M5_ELENA_05",
+     "act": "Only without flag roof, when the last pin has clicked: HAND LIFT, hold 0.8 s."
+    },
+    {
+     "line": "M5_ELENA_06",
+     "act": "Only with flag roof, at the foot of the pipe: HAND CLIMB, hold 2 s."
+    }
+   ],
+   "camera": ""
+  },
+  {
+   "id": "m5_eleven",
+   "kind": "ambient",
+   "area": "COUNTING",
+   "cast": [
+    "M5_2",
+    "COUNTER_M",
+    "COUNTER_F"
+   ],
+   "purpose": "At eleven Vargo wants a number, and everybody in this room is afraid of it.",
+   "order": [
+    {
+     "wait": 0.8,
+     "act": "Two old people in grey smocks feed the machine, a man with a rifle bends over the table."
+    },
+    {
+     "line": "M5_2_01",
+     "act": "He lays his hand flat on the notes, so that they have to stop."
+    },
+    {
+     "line": "M5_COUNTER_M_01",
+     "act": "The old man looks at the machine, not at him."
+    },
+    {
+     "line": "M5_2_02",
+     "act": "He looks from one to the other."
+    },
+    {
+     "wait": 1.2,
+     "act": "Nobody looks up."
+    },
+    {
+     "line": "M5_COUNTER_F_01",
+     "act": "She pulls the next bundle over and puts a band round it."
+    },
+    {
+     "wait": 1.8,
+     "act": "He looks at the two chairs, takes his hand away and goes to see if the front door is shut."
+    }
+   ],
+   "camera": ""
+  },
+  {
+   "id": "m5_shelf",
+   "kind": "talk",
+   "area": "COUNTING",
+   "cast": [
+    "YOU",
+    "ELENA",
+    "COUNTER_F",
+    "COUNTER_M"
+   ],
+   "purpose": "He can tell her the truth about her husband or be kind, and somebody hears it.",
+   "order": [
+    {
+     "wait": 1.0,
+     "act": "The shelf goes up to the ceiling, every place has a name, his eyes stop at GARAGE."
+    },
+    {
+     "line": "M5_YOU_04",
+     "act": "His hand goes into the empty place and comes out again."
+    },
+    {
+     "wait": 1.6,
+     "act": "Hiss."
+    },
+    {
+     "line": "M5_ELENA_07",
+     "act": "He looks further down the shelf."
+    },
+    {
+     "wait": 0,
+     "act": "HAND TAKE: eight thin envelopes in a rubber band, FRI on every one (caption print)."
+    },
+    {
+     "choice": "print",
+     "options": [
+      {
+       "text": "Eight.",
+       "goto": [
+        "M5_YOU_05",
+        "M5_ELENA_08"
+       ]
+      },
+      {
+       "text": "One.",
+       "goto": [
+        "M5_YOU_06",
+        "M5_ELENA_09"
+       ]
+      }
+     ]
+    },
+    {
+     "wait": 1.8,
+     "act": "He puts the envelopes into his jacket, and behind him the machine stops."
+    },
+    {
+     "line": "M5_COUNTER_F_02",
+     "act": "She sits with her back to him and says it to the money."
+    },
+    {
+     "line": "M5_YOU_07",
+     "act": "He steps into their light with the gun down."
+    },
+    {
+     "line": "M5_COUNTER_M_02",
+     "act": "The old man looks at the clock over the door."
+    },
+    {
+     "line": "M5_YOU_08",
+     "act": "He nods at the door to the yard."
+    },
+    {
+     "wait": 1.8,
+     "act": "The two look at each other, she strips the rubber caps off her hand and lays them on the money."
+    },
+    {
+     "line": "M5_COUNTER_F_03",
+     "act": "She stands with her coat over her arm and looks at him for the first time."
+    },
+    {
+     "wait": 1.2,
+     "act": "They go out through the back door, he holds it for her."
+    }
+   ],
+   "camera": ""
+  },
+  {
+   "id": "m5_bigone",
+   "kind": "ambient",
+   "area": "CORRIDOR",
+   "cast": [
+    "M5_3",
+    "M5_4"
+   ],
+   "purpose": "Somebody is on his way, and his own men do not like to be near him.",
+   "order": [
+    {
+     "line": "M5_3_01",
+     "act": "Two men at the far end, one leans on the wall, one looks at his watch."
+    },
+    {
+     "line": "M5_4_01",
+     "act": "He says it lower, as if somebody could stand behind the door."
+    },
+    {
+     "line": "M5_3_02",
+     "act": "He pushes himself off the wall and begins his round."
+    }
+   ],
+   "camera": ""
+  },
+  {
+   "id": "m5_eyes",
+   "kind": "radio",
+   "area": "CORRIDOR",
+   "cast": [
+    "ELENA",
+    "YOU",
+    "M5_4"
+   ],
+   "purpose": "Her voice means go, her silence means stand still.",
+   "order": [
+    {
+     "line": "M5_ELENA_10",
+     "act": "The grey box hangs just inside the door, its lid stands open a little."
+    },
+    {
+     "wait": 0,
+     "act": "HAND HOLD: the phone goes flat on the box, small game HACK."
+    },
+    {
+     "wait": 1.2,
+     "act": "Over the door the camera turns round and stops at his face."
+    },
+    {
+     "line": "M5_ELENA_11",
+     "act": "He looks up into the lens and lifts one hand a little, as Marco did on photo 2."
+    },
+    {
+     "wait": 1.0,
+     "act": "Steps come nearer, he goes back into the door niche."
+    },
+    {
+     "line": "M5_ELENA_12",
+     "act": "On the last word M5_3 turns his back, and he goes."
+    },
+    {
+     "wait": 1.0,
+     "act": "He walks, second niche on the right."
+    },
+    {
+     "line": "M5_ELENA_13",
+     "act": "The wall on his left is blue, old paint, one can see the brush."
+    },
+    {
+     "line": "M5_ELENA_14",
+     "act": "The blue ends two arm lengths before the corner, and there her voice ends too."
+    },
+    {
+     "wait": 3.0,
+     "act": "She STOPS (caption silence): M5_4 comes round that corner, whoever stands still in the niche is not seen."
+    },
+    {
+     "line": "M5_4_02",
+     "act": "He goes past the niche with his eyes on his watch."
+    },
+    {
+     "wait": 2.4,
+     "act": "His steps go away."
+    },
+    {
+     "line": "M5_ELENA_15",
+     "act": "The three dots are gone, he can walk again."
+    }
+   ],
+   "camera": ""
+  },
+  {
+   "id": "m5_press",
+   "kind": "radio",
+   "area": "PRESSROOM",
+   "cast": [
+    "ELENA",
+    "YOU",
+    "M5_5"
+   ],
+   "purpose": "The same silence, and this time nobody comes: it is grief.",
+   "order": [
+    {
+     "line": "M5_ELENA_16",
+     "act": "Painters' plastic hangs from black beams to the floor, behind it one lamp and a man."
+    },
+    {
+     "wait": 0.8,
+     "act": "The plastic breathes in the draught."
+    },
+    {
+     "line": "M5_ELENA_17",
+     "act": "In the middle stands the press, as big as the van."
+    },
+    {
+     "wait": 0,
+     "act": "HAND START: hold 1 s, the lever goes down, the press turns over once, twice, and runs; she STOPS (caption silence)."
+    },
+    {
+     "line": "M5_5_01",
+     "act": "He calls it to somebody he takes for a friend and comes round the press."
+    },
+    {
+     "line": "M5_5_02",
+     "act": "He stands before the lever with his back to you and does not touch it."
+    },
+    {
+     "wait": 4.0,
+     "act": "He is down or you are past him, and the three dots stay: you turn with the gun up, nobody is there."
+    },
+    {
+     "line": "M5_ELENA_18",
+     "act": "The gun goes down."
+    },
+    {
+     "line": "M5_YOU_09",
+     "act": "His hand goes back to the lever."
+    },
+    {
+     "line": "M5_ELENA_19",
+     "act": "He takes his hand away, the iron door has run open."
+    }
+   ],
+   "camera": ""
+  },
+  {
+   "id": "m5_safe",
+   "kind": "radio",
+   "area": "STORE",
+   "cast": [
+    "ELENA",
+    "YOU"
+   ],
+   "purpose": "The numbers of the safe are days, and the last one is his.",
+   "order": [
+    {
+     "line": "M5_ELENA_20",
+     "act": "A low room, a green safe, a grey phone on the wall."
+    },
+    {
+     "wait": 1.4,
+     "act": "Over the dial sticks a strip of tape with writing (paper note)."
+    },
+    {
+     "line": "M5_YOU_10",
+     "act": "He bends down to it and reads it out."
+    },
+    {
+     "wait": 2.0,
+     "act": "Hiss."
+    },
+    {
+     "line": "M5_ELENA_21",
+     "act": "He looks at the tape once more, now he understands it."
+    },
+    {
+     "wait": 0,
+     "act": "HAND TURN: the dial goes to 9, the first bolt falls."
+    },
+    {
+     "line": "M5_YOU_11",
+     "act": "There are three marks over the dial, only the first has dropped."
+    },
+    {
+     "line": "M5_ELENA_22",
+     "act": "He takes Marco's stethoscope out of his jacket (caption steth)."
+    },
+    {
+     "wait": 0,
+     "act": "HAND TURN: by ear, at 17 the click is deeper and the needle trembles, the second bolt falls."
+    },
+    {
+     "line": "M5_YOU_12",
+     "act": "He takes one side off his ear."
+    },
+    {
+     "line": "M5_ELENA_23",
+     "act": "He wipes his hand on his trousers."
+    },
+    {
+     "wait": 1.2,
+     "act": "Behind the wall the press."
+    },
+    {
+     "line": "M5_YOU_13",
+     "act": "His hand lies on the dial and waits."
+    },
+    {
+     "wait": 8.0,
+     "act": "She STOPS (caption silence): he turns with the gun up, the iron door, the press, nobody; HAND TURN is on, who sets 30 by himself ends the wait."
+    },
+    {
+     "line": "M5_YOU_14",
+     "act": "He says it to the dial."
+    },
+    {
+     "wait": 1.6,
+     "act": "The third bolt falls, the handle goes down, the heavy door comes toward him."
+    }
+   ],
+   "camera": ""
+  },
+  {
+   "id": "m5_book",
+   "kind": "radio",
+   "area": "STORE",
+   "cast": [
+    "YOU",
+    "ELENA"
+   ],
+   "purpose": "He finds the day, asks her with one word, and each of them hides something.",
+   "order": [
+    {
+     "wait": 0,
+     "act": "HAND TAKE: a case with places for two pistols, one is empty, a black Desert Eagle lies in the other (caption eagle, paper card)."
+    },
+    {
+     "wait": 0,
+     "act": "HAND OPEN: Vargo's book, an envelope sticks in it to mark the page (paper book)."
+    },
+    {
+     "line": "M5_YOU_15",
+     "act": "He has read the three lines twice before he speaks."
+    },
+    {
+     "wait": 2.4,
+     "act": "Hiss."
+    },
+    {
+     "line": "M5_YOU_16",
+     "act": "He has stopped moving."
+    },
+    {
+     "wait": 1.8,
+     "act": "On her side paper is pushed straight on wood."
+    },
+    {
+     "line": "M5_ELENA_24",
+     "act": "He does not take the bags."
+    },
+    {
+     "wait": 0,
+     "act": "HAND (no word on the screen): the envelope GARAGE lies in his hand, in its corner a thumbprint in engine oil, as big as a real thumb: lay yours on it for 1.2 s (caption thumb)."
+    },
+    {
+     "line": "M5_ELENA_25",
+     "act": "She has heard that nothing moves."
+    },
+    {
+     "line": "M5_YOU_17",
+     "act": "He puts the envelope into his jacket."
+    },
+    {
+     "wait": 1.0,
+     "act": "HAND CLOSE: he closes the book."
+    }
+   ],
+   "camera": ""
+  },
+  {
+   "id": "m5_count",
+   "kind": "talk",
+   "area": "STORE",
+   "cast": [
+    "ELENA",
+    "YOU",
+    "VARGO"
+   ],
+   "purpose": "He says the number for two people who went home, and Elena hears a voice she did not expect.",
+   "order": [
+    {
+     "wait": 3.0,
+     "act": "The grey phone on the wall rings, its small lamp blinks with every ring."
+    },
+    {
+     "line": "M5_ELENA_26",
+     "act": "The second ring."
+    },
+    {
+     "wait": 0,
+     "act": "HAND PICK UP: before the sixth ring, he holds the phone near the radio on his jacket."
+    },
+    {
+     "wait": 3.0,
+     "act": "Nobody says hello: Tik. Tik. Tik. (caption tik, three times), dust jumps on the phone."
+    },
+    {
+     "choice": "count",
+     "options": [
+      {
+       "text": "Two fourteen.",
+       "goto": [
+        "M5_YOU_18",
+        "M5_VARGO_02"
+       ]
+      },
+      {
+       "text": "Two fourteen three.",
+       "goto": [
+        "M5_YOU_19",
+        "M5_VARGO_01"
+       ]
+      },
+      {
+       "text": "Two forty-one three.",
+       "goto": [
+        "M5_YOU_20",
+        "M5_VARGO_02"
+       ]
+      }
+     ]
+    },
+    {
+     "wait": 1.4,
+     "act": "Click, the line is dead."
+    },
+    {
+     "line": "M5_ELENA_27",
+     "act": "He still has the phone in his hand."
+    },
+    {
+     "line": "M5_YOU_21",
+     "act": "He hangs up."
+    },
+    {
+     "wait": 2.0,
+     "act": "Hiss."
+    }
+   ],
+   "camera": ""
+  },
+  {
+   "id": "m5_switch",
+   "kind": "cutscene",
+   "area": "PRESSROOM",
+   "cast": [
+    "BIGMAN",
+    "M5_6",
+    "M5_7",
+    "YOU"
+   ],
+   "purpose": "The hand that switched off Marco's lamp is here.",
+   "order": [
+    {
+     "wait": 1.8,
+     "act": "A hand as wide as the grey box pulls the main switch down, the press runs out in three slow beats."
+    },
+    {
+     "wait": 2.2,
+     "act": "Only the painters' lamp still burns, it has its own battery: a very big man steps beside it and pushes it."
+    },
+    {
+     "line": "M5_BIGMAN_01",
+     "act": "He says it over his shoulder to two men behind the plastic and keeps looking at you."
+    }
+   ],
+   "camera": "1. 1.8 s, close and low: the main switch, a grey box with one handle, a very big hand comes in from the right and pulls it down.\n2. 2.2 s, wide, from behind the press: dark, the painters' lamp by the iron door, a big man steps beside it and pushes it with his flat hand.\n3. 2.0 s, over his shoulder: the light goes across you and the bag, leaves you and comes back, two men with rifles stand behind the plastic in the corridor door."
+  },
+  {
+   "id": "m5_dark",
+   "kind": "radio",
+   "area": "PRESSROOM",
+   "cast": [
+    "ELENA",
+    "BIGMAN",
+    "YOU"
+   ],
+   "purpose": "Now her voice is the danger, and only he can make it stop.",
+   "order": [
+    {
+     "line": "M5_ELENA_28",
+     "act": "Her voice comes out of his jacket, the big man stands four studs away and turns his head to it."
+    },
+    {
+     "choice": "tap",
+     "options": [
+      {
+       "text": "TAP TAP",
+       "goto": []
+      },
+      {
+       "text": "(3 s nothing)",
+       "goto": [
+        "M5_ELENA_29"
+       ]
+      }
+     ]
+    },
+    {
+     "wait": 1.8,
+     "act": "After TAP TAP she is silent at once and he has lost you; without it he comes to the voice."
+    },
+    {
+     "line": "M5_BIGMAN_02",
+     "act": "The light goes over him, he has seen the bag."
+    },
+    {
+     "wait": 0,
+     "act": "The fight, nobody speaks."
+    },
+    {
+     "wait": 3.6,
+     "act": "He sits down against the press and stays there, the light goes over him and away, twice."
+    },
+    {
+     "line": "M5_YOU_22",
+     "act": "He presses the button of the radio."
+    },
+    {
+     "line": "M5_ELENA_30",
+     "act": "He picks up the bag."
+    }
+   ],
+   "camera": ""
+  },
+  {
+   "id": "m5_stayout",
+   "kind": "ambient",
+   "area": "PRESSROOM",
+   "cast": [
+    "M5_6",
+    "M5_7"
+   ],
+   "purpose": "His men are more afraid of him than of the silence.",
+   "order": [
+    {
+     "line": "M5_6_01",
+     "act": "Two shadows on the plastic in the corridor door."
+    },
+    {
+     "line": "M5_7_01",
+     "act": "One shadow takes a step back."
+    },
+    {
+     "line": "M5_6_02",
+     "act": "The other gives him a push."
+    }
+   ],
+   "camera": ""
+  },
+  {
+   "id": "m5_throw",
+   "kind": "talk",
+   "area": "BACKYARD",
+   "cast": [
+    "ROSA",
+    "YOU",
+    "ELENA"
+   ],
+   "purpose": "Rosa has got out of the van, one step further than ever, and Elena hears the name of her shop.",
+   "order": [
+    {
+     "line": "M5_ROSA_03",
+     "act": "She stands at the iron door, both arms out, her shoes at the doorstep and not a bit further."
+    },
+    {
+     "wait": 0,
+     "act": "HAND THROW: the bag flies, she catches it against her chest and turns with it to the van."
+    },
+    {
+     "wait": 1.4,
+     "act": "He is on the stairs again."
+    },
+    {
+     "line": "M5_ELENA_31",
+     "act": "Up in the house the alarm rings."
+    },
+    {
+     "wait": 1.0,
+     "act": "Hiss."
+    },
+    {
+     "line": "M5_ELENA_32",
+     "act": "He takes the next steps two at a time."
+    }
+   ],
+   "camera": ""
+  },
+  {
+   "id": "m5_third",
+   "kind": "talk",
+   "area": "BACKYARD",
+   "cast": [
+    "ROSA",
+    "ELENA",
+    "YOU"
+   ],
+   "purpose": "Two women tell him what to do, his feet decide.",
+   "order": [
+    {
+     "line": "M5_ROSA_04",
+     "act": "The second bag is in, her hand lies on the door of the van."
+    },
+    {
+     "line": "M5_ELENA_33",
+     "act": "He looks up the stairs."
+    },
+    {
+     "choice": "third",
+     "options": [
+      {
+       "text": "GET IN",
+       "goto": []
+      },
+      {
+       "text": "BACK UP",
+       "goto": []
+      }
+     ]
+    }
+   ],
+   "camera": ""
+  },
+  {
+   "id": "m5_deal",
+   "kind": "talk",
+   "area": "PRESSROOM",
+   "cast": [
+    "M5_10",
+    "M5_11",
+    "YOU",
+    "ROSA"
+   ],
+   "purpose": "A man who is afraid of Vargo offers him a lie.",
+   "order": [
+    {
+     "wait": 1.4,
+     "act": "Two very big men stand between him and the stairs, shotguns low, he has the third bag in his hand."
+    },
+    {
+     "line": "M5_10_01",
+     "act": "He nods at the bag, not at him."
+    },
+    {
+     "choice": "deal",
+     "options": [
+      {
+       "text": "PUT DOWN",
+       "goto": []
+      },
+      {
+       "text": "KEEP IT",
+       "goto": [
+        "M5_ROSA_05"
+       ]
+      }
+     ]
+    },
+    {
+     "wait": 0,
+     "act": "PUT DOWN: they step aside and he walks out with two bags. KEEP IT, a shot, or 5 s: they fight, and Rosa's words come when the third bag flies."
+    }
+   ],
+   "camera": ""
+  },
+  {
+   "id": "m5_run",
+   "kind": "cutscene",
+   "area": "BACKYARD",
+   "cast": [
+    "ELENA",
+    "ROSA",
+    "YOU"
+   ],
+   "purpose": "Daniel's press runs again, and Marco has been in this van before.",
+   "order": [
+    {
+     "wait": 2.0,
+     "act": "The van rolls out of the yard with its lights off."
+    },
+    {
+     "wait": 2.4,
+     "act": "In the side mirror the windows of the white house light up one after the other, and the press starts again."
+    },
+    {
+     "line": "M5_ELENA_34",
+     "act": "He looks into the mirror."
+    },
+    {
+     "wait": 1.8,
+     "act": "Hiss, and under it the press."
+    },
+    {
+     "line": "M5_ROSA_06",
+     "act": "Her hands lie still on the wheel."
+    },
+    {
+     "wait": 1.6,
+     "act": "The van goes over the kerb, the sun visor drops, a photo falls on the bag on his knees."
+    },
+    {
+     "wait": 0,
+     "act": "HAND TURN: front: a white van at Marco's door, a woman's elbow in the window, he holds up a cup to her; back: his writing (paper photo5)."
+    },
+    {
+     "line": "M5_YOU_23",
+     "act": "He holds it into the light of the street lamps."
+    },
+    {
+     "wait": 2.2,
+     "act": "Her glove takes it out of his hand, the visor goes up, she has not looked at it once."
+    },
+    {
+     "wait": 4.0,
+     "act": "Street lamps, her eyes on the road, the press further and further away, black."
+    }
+   ],
+   "camera": "Your own eyes from the seat beside Rosa, no cut, 24 s.\n1. 9 s, the side mirror: the white house, its windows, one after the other.\n2. 7 s, down: the bag on your knees, the photo, front and back.\n3. 4 s, left: Rosa's glove, her face from the side.\n4. 4 s, ahead: the road, black, the press goes on for 3 s over the black."
+  },
+  {
+   "id": "m5_shouts",
+   "kind": "ambient",
+   "area": "PRESSROOM",
+   "cast": [
+    "M5_1",
+    "M5_12",
+    "M5_6",
+    "M5_7",
+    "M5_8",
+    "M5_9"
+   ],
+   "purpose": "Shouts of this house: they fear for the money more than for themselves. Everything else comes from Barks.",
+   "order": [
+    {
+     "line": "M5_1_04",
+     "act": "Only in BACKYARD, when he sees you: he takes you for the next shift."
+    },
+    {
+     "line": "M5_12_01",
+     "act": "Only after a wrong number, when he comes into PRESSROOM."
+    },
+    {
+     "line": "M5_6_03",
+     "act": "When he sees you with a bag."
+    },
+    {
+     "line": "M5_7_02",
+     "act": "When somebody shoots at a man with a bag."
+    },
+    {
+     "line": "M5_8_01",
+     "act": "When the second bag is gone."
+    },
+    {
+     "line": "M5_9_01",
+     "act": "He answers from the door of the safe."
+    }
+   ],
+   "camera": ""
+  }
+ ],
+ "texts": {},
+ "objectives": {
+  "1": "GET IN",
+  "2": "GIVE HER EYES",
+  "3": "OPEN THE SAFE",
+  "4": "CARRY THREE BAGS"
+ },
+ "captions": {
+  "card": {
+   "title": "HIS MONEY",
+   "line": "A white front. The name is still under the paint."
+  },
+  "nohandle": {
+   "title": "NO HANDLE",
+   "line": "This one only opens from inside."
+  },
+  "white": {
+   "title": "DANIEL & ELENA",
+   "line": "One coat of white. Somebody was in a hurry."
+  },
+  "count": {
+   "title": "214,300",
+   "line": "He wants to hear it at eleven."
+  },
+  "print": {
+   "title": "PRINT SHOP",
+   "line": "Eight envelopes. Eight Fridays, paid."
+  },
+  "envelopes": {
+   "title": "500 ENVELOPES",
+   "line": "Daniel's. Vargo never had to buy one."
+  },
+  "press": {
+   "title": "THE PRESS",
+   "line": "Too heavy to carry out. They painted around it."
+  },
+  "sheet": {
+   "title": "THE LAST SHEET",
+   "line": "No ink left. The letters are only pressed in."
+  },
+  "steth": {
+   "title": "MARCO'S STETHOSCOPE",
+   "line": "He listened to an engine before he touched it."
+  },
+  "eagle": {
+   "title": "DESERT EAGLE",
+   "line": "A case for two. The other place is empty."
+  },
+  "thumb": {
+   "title": "GARAGE",
+   "line": "500. His thumb is on it, in engine oil."
+  },
+  "bag": {
+   "title": "THREE BAGS",
+   "line": "One hand for the bag, one for the gun."
+  },
+  "m4": {
+   "title": "M4A1",
+   "line": "The last man on the stairs had it."
+  },
+  "silence": {
+   "title": "ELENA",
+   "line": "..."
+  },
+  "tik": {
+   "title": "",
+   "line": "Tik."
+  }
+ },
+ "hints": {
+  "nail": [
+   "He turns around at the bins.",
+   "Stop when the pin clicks."
+  ],
+  "shelf": [
+   "The machine covers your steps, as long as you walk."
+  ],
+  "eyes": [
+   "One line from left to right, around the dark fields.",
+   "When she stops talking, stand still."
+  ],
+  "press": [
+   "The lever is on the side of the press.",
+   "The plastic hides you. It stops nothing."
+  ],
+  "safe": [
+   "Turn slowly. The right number sounds deeper.",
+   "The last number is the empty Friday on your calendar."
+  ],
+  "count": [
+   "The number stood on the counting machine."
+  ],
+  "bigman": [
+   "Tap twice. Her voice shows him where you are.",
+   "Throw the bag. He will catch it."
+  ],
+  "bags": [
+   "Put the bag down when you need both hands.",
+   "Every bag is two of his men less."
+  ]
+ },
+ "papers": {
+  "shelf": {
+   "title": "THE SHELF",
+   "kind": "list",
+   "lines": [
+    "LAUNDRY",
+    "SHOE MAN",
+    "SAL",
+    "PHONE SHOP",
+    "GARAGE   closed",
+    "PRINT SHOP   closed",
+    "(the name is torn off)   closed"
+   ]
+  },
+  "sheet": {
+   "title": "THE LAST SHEET",
+   "kind": "note",
+   "lines": [
+    "DANIEL & ELENA",
+    "PRINTING",
+    "Say it. We print it."
+   ]
+  },
+  "note": {
+   "title": "ON THE SAFE",
+   "kind": "note",
+   "lines": [
+    "NEW NUMBER AFTER EVERY CLOSING"
+   ]
+  },
+  "card": {
+   "title": "IN THE CASE",
+   "kind": "note",
+   "lines": [
+    "20 years. Thank you."
+   ]
+  },
+  "book": {
+   "title": "HIS BOOK",
+   "kind": "book",
+   "lines": [
+    "Fri 23. Garage 500. saw the salt",
+    "asked friday. he says no",
+    "close on the 30th"
+   ]
+  },
+  "photo5": {
+   "title": "COFFEE",
+   "kind": "photo",
+   "lines": [
+    "Coffee for the driver.",
+    "She won't come in.",
+    "M."
+   ]
+  }
+ },
+ "beats": [
+  {
+   "id": "nail",
+   "area": "BACKYARD",
+   "start": "Mission start, 22:40: card, then he stands beside the van in the lane behind the house and can walk at once.",
+   "play": "HAND in a scene is a prompt, the scene waits for it. Rosa speaks through her window. M5_1 walks his round with the phone. At the yard gate the radio clicks: the first TAP TAP makes Elena silent until he speaks himself. Take M5_1 when he turns at the bins, or pass him along the dark wall. Beside the back door WIPE: the name, their first talk. Without flag roof: PICK, small game LOCK, three pins, stop on the click, then LIFT opens the door without a sound (a plain push scrapes, noise 24). With flag roof: CLIMB the pipe, cross the flat roof, OPEN the skylight, let yourself down behind the shelf. Who looks at the iron door on the left gets caption nohandle.",
+   "men": [
+    {
+     "who": "ROSA",
+     "kind": "Actor",
+     "at": "van in the lane, at the wheel",
+     "does": "engine on, lights off, looks straight ahead"
+    },
+    {
+     "who": "M5_1",
+     "kind": "Gunman",
+     "at": "BACKYARD, round: lamp over the back door, bins, yard gate",
+     "does": "phones, hears half as much while he talks, afterwards stands under the lamp; voice V5"
+    }
+   ],
+   "scenes": [
+    "m5_van",
+    "m5_pay",
+    "m5_taps",
+    "m5_wall"
+   ],
+   "texts": [],
+   "objective": "1",
+   "checkpoint": "NAIL",
+   "music": "PLACE",
+   "ends": "enter COUNTING",
+   "flags": [
+    "roof"
+   ],
+   "fail": "He sees you: he takes you for the next shift (M5_1_04), 2 s later he knows. A loud shot brings M5_6 and M5_7 out now, they are missing later. You fall: back to NAIL."
+  },
+  {
+   "id": "shelf",
+   "area": "COUNTING",
+   "start": "enter COUNTING through the back door, or from the skylight: then white dust falls on the money, the old man blows it off and goes on counting.",
+   "play": "The counting machine never stops and covers his steps as long as he walks. The number is said out loud once. Then M5_2 goes to look at the front door for 45 s: take him in the doorway or use the time. READ the machine: 214,300 (caption count). READ the shelf (paper shelf, caption envelopes for the boxes under it): three places are stamped closed, GARAGE is empty, PRINT SHOP is not. At the shelf the scene starts when M5_2 is down or out of the room. Answer Eight. or One. The two old people know all the time that you are there and call nobody. Afterwards they take their coats and are gone.",
+   "men": [
+    {
+     "who": "M5_2",
+     "kind": "Soldier",
+     "at": "COUNTING, between the tables and the corridor door",
+     "does": "bends over the table, goes to the front door for 45 s, comes back; voice V1"
+    },
+    {
+     "who": "COUNTER_M",
+     "kind": "Actor",
+     "at": "first table, at the machine",
+     "does": "counts, looks down, leaves by the back door"
+    },
+    {
+     "who": "COUNTER_F",
+     "kind": "Actor",
+     "at": "second table, back to the shelf",
+     "does": "puts bands round the money, leaves by the back door"
+    }
+   ],
+   "scenes": [
+    "m5_eleven",
+    "m5_shelf"
+   ],
+   "texts": [],
+   "objective": "2",
+   "checkpoint": null,
+   "music": "PULSE",
+   "ends": "enter CORRIDOR",
+   "flags": [
+    "roof",
+    "saidOne"
+   ],
+   "fail": "M5_2 sees you: he calls M5_3 and M5_4, the old people go under the table, and when it is quiet again the shelf scene still comes, said from under the table. Comes he back and the chairs are empty, he searches for 20 s. A gun that points at the two sinks by itself. You fall: back to NAIL."
+  },
+  {
+   "id": "eyes",
+   "area": "CORRIDOR",
+   "start": "enter CORRIDOR.",
+   "play": "Two guards talk at the far end. The grey box hangs just inside the door: small game HACK, one line across the phone round the dark fields, 12 s, a mistake locks it for 5 s and turns the near camera to you. Solved: both cameras are hers. First half: go on her word Now (start the line 2 s before M5_3 turns, so that the last word falls on his back). Second half: walk while she talks about the blue wall. Where the blue ends she breaks off in the middle of a sentence, the subtitle shows ELENA and three dots, and M5_4 comes round exactly this corner: stand still in the niche. When he is gone she ends her sentence. From now on her voice means go and her silence means stand.",
+   "men": [
+    {
+     "who": "M5_3",
+     "kind": "Gunman",
+     "at": "CORRIDOR, near half",
+     "does": "round of 14 s, always the same; voice V6"
+    },
+    {
+     "who": "M5_4",
+     "kind": "Gunman",
+     "at": "CORRIDOR, behind the corner where the blue ends",
+     "does": "comes round it once, when she stops, goes to the front door and stays there; voice V7"
+    }
+   ],
+   "scenes": [
+    "m5_bigone",
+    "m5_eyes"
+   ],
+   "texts": [],
+   "objective": "2",
+   "checkpoint": "EYES",
+   "music": "QUIET",
+   "ends": "enter PRESSROOM",
+   "flags": [
+    "eyes"
+   ],
+   "fail": "He moves while she is silent: M5_4 sees him and calls M5_3. Both down before: she talks on, the silence is left out. You fall: back to EYES, the box stays solved."
+  },
+  {
+   "id": "press",
+   "area": "PRESSROOM",
+   "start": "enter PRESSROOM.",
+   "play": "A burnt hall under painters' plastic: it hides you and stops no bullet. She names the man and the switch. START (flag press): the iron door of STORE runs open, and the press is so loud that nobody hears you and you hear nobody. M5_5 comes to look, stands before the lever with his back to you and does not dare to touch it: take him, or go round behind the plastic. She has been silent since START, the three dots stand there as long as he is near. When he is down or 20 studs behind you they still stand there: 4 s, he turns, nobody. Then her line. The press pushes sheets without ink onto the floor: READ one if you like (paper sheet, caption sheet). Looking at the press: caption press.",
+   "men": [
+    {
+     "who": "M5_5",
+     "kind": "Soldier",
+     "at": "PRESSROOM, on a paint bucket under the hanging lamp by the iron door",
+     "does": "gets up when the press starts, goes to the lever, stands there 8 s, goes back; voice V2"
+    }
+   ],
+   "scenes": [
+    "m5_press"
+   ],
+   "texts": [],
+   "objective": "3",
+   "checkpoint": null,
+   "music": "PULSE",
+   "ends": "enter STORE",
+   "flags": [
+    "press"
+   ],
+   "fail": "He sees you: he is alone, the press covers every shot, nobody else comes. You fall: back to EYES."
+  },
+  {
+   "id": "safe",
+   "area": "STORE",
+   "start": "enter STORE, the iron door stays open behind him.",
+   "play": "Nobody comes in here, no camera looks in here: she needs his voice. Small game DIAL, three numbers. 9: she knows it. 17: by ear with Marco's stethoscope, the right number sounds deeper and the needle trembles. 30: she stops, there is no man near, and she can not even see him here. Set it by yourself or wait 8 s. A wrong stop costs this one number, never all three. In the safe: TAKE the Desert Eagle (27 rounds), card, book, thumbprint, CLOSE the book. On top of the first bag lies a box of Daniel's new envelopes (H5).",
+   "men": [],
+   "scenes": [
+    "m5_safe",
+    "m5_book"
+   ],
+   "texts": [],
+   "objective": "3",
+   "checkpoint": "SAFE",
+   "music": "PULSE",
+   "ends": "he closes the book",
+   "flags": [
+    "press"
+   ],
+   "fail": "Nothing can fail here, a small game never ends the mission."
+  },
+  {
+   "id": "count",
+   "area": "STORE",
+   "start": "1.5 s after the book is closed the wall phone rings, 23:00.",
+   "play": "Six rings, 4 s apart (M2: he lets it ring six times, then he sends somebody). PICK UP. Three taps, then he has to say the number, three answers, 12 s without an answer is a wrong one. Right: the house sleeps on. Wrong, or six rings: flag wrongCount. Then TAKE the first bag (caption bag): left hand bag, right hand gun, no running.",
+   "men": [
+    {
+     "who": "VARGO",
+     "kind": "voice",
+     "at": "the wall phone",
+     "does": "taps three times with his ring, listens, hangs up"
+    },
+    {
+     "who": "M5_12",
+     "kind": "Soldier",
+     "at": "from the front door through CORRIDOR",
+     "does": "only with wrongCount: comes 5 s after the click with M5_13; voice V5"
+    },
+    {
+     "who": "M5_13",
+     "kind": "Soldier",
+     "at": "behind M5_12",
+     "does": "only with wrongCount; voice V6"
+    }
+   ],
+   "scenes": [
+    "m5_count"
+   ],
+   "texts": [],
+   "objective": "4",
+   "checkpoint": null,
+   "music": "SILENCE",
+   "ends": "he hangs up and has the first bag in his hand",
+   "flags": [
+    "wrongCount"
+   ],
+   "fail": "Wrong number: the alarm rings as soon as the line is dead, M5_12 and M5_13 come into PRESSROOM, the press still runs and one can not hear them come. You fall: back to SAFE, the book stays read."
+  },
+  {
+   "id": "bigman",
+   "area": "PRESSROOM",
+   "start": "enter PRESSROOM with the first bag (after a wrong number: when M5_12 and M5_13 are down).",
+   "play": "Film of 6 s, then the dark. The painters' lamp swings, there and back in 1.85 s: who is in the light is seen, he and you. In the dark he walks, slowly, to where he last heard something. Her cameras are dead, so she does not know that she must be silent: her voice shows him where you are. TAP TAP stands on the screen as long as she speaks; then she is silent, he stops and listens past you, and the first hit is yours. THROW the bag: he catches it with both arms and stands there for 1.5 s. Health 300, two of his blows and you lie. His men stay outside, he told them to.",
+   "men": [
+    {
+     "who": "BIGMAN",
+     "kind": "Street",
+     "at": "beside the lamp by the iron door",
+     "does": "slow, fists, hits hard, never runs, never speaks more than two words"
+    },
+    {
+     "who": "M5_6",
+     "kind": "Soldier",
+     "at": "behind the plastic in the corridor door",
+     "does": "waits, does nothing; voice V3"
+    },
+    {
+     "who": "M5_7",
+     "kind": "Soldier",
+     "at": "behind the plastic in the corridor door",
+     "does": "waits, does nothing; voice V4"
+    }
+   ],
+   "scenes": [
+    "m5_switch",
+    "m5_dark"
+   ],
+   "texts": [],
+   "objective": "4",
+   "checkpoint": "LAMP",
+   "music": "SILENCE",
+   "ends": "he sits against the press and stays there",
+   "flags": [
+    "power"
+   ],
+   "fail": "You fall: back to LAMP, without the film."
+  },
+  {
+   "id": "bags",
+   "area": "PRESSROOM to BACKYARD",
+   "start": "he is down. M5_6 and M5_7 whisper for 8 s before they dare to come in.",
+   "play": "Three bags, one by one: STORE, PRESSROOM, STAIRS, the iron door opens from inside (PUSH). Rosa has backed the van up to it. THROW the bag to her: count BAGS, saved each time. The house is dark, their flashlights show where they are, the alarm rings on a battery. One wave for each bag. A hit makes him drop the bag, and they shoot worse at a man who carries one (x 0.6): nobody wants to explain a hole in it. After the second bag he can get in or go back. With the third M5_10 and M5_11 stand before the stairs with low guns for 5 s: PUT DOWN and they let him walk. Beside M5_9 lies the M4A1 (caption m4).",
+   "men": [
+    {
+     "who": "M5_6",
+     "kind": "Soldier",
+     "at": "corridor door",
+     "does": "first wave; voice V3"
+    },
+    {
+     "who": "M5_7",
+     "kind": "Soldier",
+     "at": "corridor door",
+     "does": "first wave, calls out not to hit the bag; voice V4"
+    },
+    {
+     "who": "M5_8",
+     "kind": "Soldier",
+     "at": "corridor door, when he lifts the second bag",
+     "does": "second wave; voice V8"
+    },
+    {
+     "who": "M5_9",
+     "kind": "Soldier",
+     "at": "goes to STORE first to count the bags",
+     "does": "second wave, carries the M4A1; voice V1"
+    },
+    {
+     "who": "M5_10",
+     "kind": "Heavy",
+     "at": "between STORE and STAIRS, when he lifts the third bag",
+     "does": "offers a lie, waits 5 s, then fights; voice V2"
+    },
+    {
+     "who": "M5_11",
+     "kind": "Heavy",
+     "at": "beside M5_10",
+     "does": "looks at M5_10 and does what he does; silent"
+    },
+    {
+     "who": "ROSA",
+     "kind": "Actor",
+     "at": "iron door of STAIRS, outside",
+     "does": "catches the bags, never steps over the doorstep"
+    }
+   ],
+   "scenes": [
+    "m5_stayout",
+    "m5_throw",
+    "m5_third",
+    "m5_deal",
+    "m5_shouts"
+   ],
+   "texts": [],
+   "objective": "4",
+   "checkpoint": "BAGS",
+   "music": "PULSE fast",
+   "ends": "three bags in the van, or GET IN after the second",
+   "flags": [
+    "bags"
+   ],
+   "fail": "You fall: back to the last bag that lies in the van. GET IN works from the second bag on (flag bags 1 is only possible by leaving after the first with the van door)."
+  },
+  {
+   "id": "run",
+   "area": "BACKYARD",
+   "start": "he sits in the van.",
+   "play": "Played with his own eyes, only the head can turn. One of the men has found the main switch: windows, press, her cameras, everything is back, and the press prints on. The photo can be turned as long as he holds it. Rosa keeps it, he gets it in 6.1 (flag photo5 comes there).",
+   "men": [
+    {
+     "who": "ROSA",
+     "kind": "Actor",
+     "at": "at the wheel",
+     "does": "drives, takes the photo without looking at it"
+    }
+   ],
+   "scenes": [
+    "m5_run"
+   ],
+   "texts": [],
+   "objective": null,
+   "checkpoint": "END",
+   "music": "PLACE",
+   "ends": "black, mission end",
+   "flags": [
+    "bags"
+   ],
+   "fail": "None."
+  }
+ ]
+}

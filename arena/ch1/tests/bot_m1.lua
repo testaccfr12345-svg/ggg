@@ -35,7 +35,18 @@ local function walk(speed, ...)
 	end
 	player:Move(Vector3.zero)
 end
-local function use(id) out("USE", id) remote:FireServer("use", id) end
+local Places, Loot = require(RS:WaitForChild("Places")), require(RS:WaitForChild("Loot"))
+local function step(id, go) -- a few steps nearer, as he would
+	local u = Places.uses()[id]
+	local lies = not (u and u.at) and Loot.spot(nil, id)
+	local at = u and u.at or lies and lies.Position
+	local d = at and (at - T.root().Position) * Vector3.new(1, 0, 1)
+	if d and d.Magnitude > 3.6 then local p = at - d.Unit * 2.6 go({ p.X, p.Z }) end
+end
+local function use(id) -- in the simulated world through the prompt that he would see, in the engine straight to the director
+	step(id, function(p) walk(12, p) end)
+	if _G.press then local ok, why = _G.press(id) if ok then out("PRESS", id) return end out("WRONG no word on the screen for", id, why) end
+	out("USE", id) remote:FireServer("use", id) end
 local function tell(id) out("TELL", id) remote:FireServer("event", id) end
 local function state(n, s) out(n, "is", s) ask:InvokeServer("state", n, s) end
 local function lives(n) return ask:InvokeServer("alive", n) > 0 end
@@ -144,6 +155,7 @@ remote.OnClientEvent:Connect(on)
 T.untilTrue(function() return workspace:GetAttribute("Phase") end, 20, "the director")
 if not workspace:GetAttribute("Start") then
 	task.wait(0.5)
-	out("PLAY M1", KIND)
-	remote:FireServer("play", "M1")
+	local go = workspace:GetAttribute("Continue") -- he comes back: CONTINUE in the menu, no name of a part
+	out(go and "CONTINUE" or "PLAY M1", KIND)
+	remote:FireServer("play", if go then nil else "M1", go)
 end

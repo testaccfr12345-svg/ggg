@@ -36,7 +36,9 @@ Build into your own scratch folder, never into this one. Two people never share 
 --quick                      nothing is drawn. Everything that is not a question of looks
 --shots 2,4                  pictures at second 2 and 4 (448x207, iPhone 11). --scale 1 or 2 = bigger, --size 640x360 --device none = PC without a phone
 --watch 8 --video            8 pictures a second, contact sheet + mp4
---look fast|normal|best      fast = no shadows and lamps (buttons, words) · normal · best = pictures for the owner
+--fast --normal --best       how much is drawn. Without: lamps, no shadows, material pictures 256 wide = enough for tests
+                             --fast = buttons and words, the world only roughly · --normal = near the real thing (judge light and surfaces here) · --best = pictures for the owner
+--lead 1.5                   the world is only drawn in the last 0.5 s before each picture (saves two thirds). Smoke, steam, falling rain need longer: --lead 1.5
 --tap 164,198@2              a finger at second 2, in points of the whole phone screen: AbsolutePosition + half size + (47,58) on an iPhone 11
 --hold --drag --key --type   more hands. --lag 120 = slow network. --help shows the rest
 ```
@@ -69,6 +71,7 @@ Between two commands it is frozen. Stop it when you are done. Nobody used it for
 At most 3 engines draw, 3 more do not. A new one waits in line until the memory it took the last time is free. An empty place takes 1.0 GB, Map_M1 much more (`slots/peak.json` in the scratch folder), `--quick` 0.3 to 0.9.
 Anything else that is big or long (Blender, bakes, voice models): `python3 tools/seat.py --mb 2500 -- COMMAND ...`.
 "the machine ran out of memory and killed the run" = just start it again, the pictures it had are kept.
+What costs time: every drawn frame of Map_M1 0.4 s of a processor (hidden frames 0.05), the start of a run with pictures 10 s, `--quick` 4 s in all for 5 s of game. So: few pictures, one run with 6 pictures instead of 6 runs, `--quick` for everything else.
 
 ## What this engine (Rustudio 0.11.4) can not do
 - One finger only. Walking and firing at once: hold one with `--hold`, do the other in a bot.
