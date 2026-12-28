@@ -1042,3 +1042,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28: Horizon: 4 fixes built and tested, waiting for his go to publish.
 - 2026-12-28 23:08: The Hit: he sleeps, no questions tonight, finish it well.
 - 2026-12-28: Horizon: he approved publishing the 4 fixes + faster, secure world joining; Uncle Stone only once for new players.
+- 2026-12-28: Horizon PUBLISHED: lobby 134, map 221 (4 fixes, faster + safer joining). Leave it now.
