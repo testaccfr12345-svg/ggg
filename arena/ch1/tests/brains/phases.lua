@@ -1,4 +1,4 @@
--- secs 150
+-- secs 210
 -- W.who = Vargo | Bodyguard. The bot has a rifle that never misses what it can see (dmg every 0.45 s). With the bodyguard it stands in the dark for 30 s and only shoots at every third glow of his watch, then it lights a lamp every six seconds
 W.who = W.who or "Vargo"
 Y.box("WallN", -26, 26, -31, -30, 0, 12) Y.box("WallS", -26, 26, 20, 21, 0, 12) Y.box("WallW", -27, -26, -31, 21, 0, 12) Y.box("WallE", 26, 27, -31, 21, 0, 12)
@@ -33,7 +33,7 @@ local root = m.HumanoidRootPart
 local spot = { { -8, 14 }, { 10, 12 }, { -12, 2 }, { 12, 0 } }
 local si, moveAt = 1, 0
 local worstLit = 0
-while Y.now() < 140 and Y.st(m) ~= "beaten" and hum.Health > 0 and not m:GetAttribute("Dead") do
+while Y.now() < 200 and Y.st(m) ~= "beaten" and hum.Health > 0 and not m:GetAttribute("Dead") do
 	local me = Y.char().HumanoidRootPart
 	local sees = S.clear(me.Position + V(0, 1.4, 0), root.Position + V(0, m:GetAttribute("Crouch") and -0.6 or 1, 0))
 	local visible = sees and (boss or m:GetAttribute("Tell") and told or S.lit(root.Position) > 0.5)

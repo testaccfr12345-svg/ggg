@@ -177,7 +177,7 @@ def maps(part, only=None):
         if len(w) > 1 and want & set(re.findall(r"Map_\w+", " ".join(x for x in w if x.startswith("makes=")))):
             data = {Path(x).name: json.loads((HERE.parents[2] / x).read_text()) for x in w[1:] if x.endswith(".json") and (HERE.parents[2] / x).exists()}
             code = {Path(x).name: (HERE.parents[2] / x).read_text() for x in w[1:] if x.endswith(".lua") and "/" in x and (HERE.parents[2] / x).exists()}
-            out.append("do local DATA = " + literal(data) + " local LUA = {} " + "".join(f"LUA[{json.dumps(k)}] = function()\n{v}\nend\n" for k, v in code.items()) + KIT % (BUILD / "kit.lua").read_text() + "local mk = (function() " + (BUILD / "mapkit.lua").read_text() + "\nend)() mk(K) local pk = (function() " + (BUILD / "propkit.lua").read_text() + "\nend)() pk(K)\n" + "".join(f"do\n{(BUILD / m).read_text()}\nend\n" for m in re.findall(r"\b\w+_materials\.lua", " ".join(x for x in w if x.startswith("after=")))) + (BUILD / w[0]).read_text() + "\nend")
+            out.append("do local DATA = " + literal(data) + " local LUA = {} " + "".join(f"LUA[{json.dumps(k)}] = function()\n{v}\nend\n" for k, v in code.items()) + KIT % (BUILD / "kit.lua").read_text() + "local mk = (function() " + (BUILD / "mapkit.lua").read_text() + "\nend)() mk(K)\nif not K.prop then local pk = (function() " + (BUILD / "propkit.lua").read_text() + "\nend)() pk(K) end\n" + "".join(f"do\n{(BUILD / m).read_text()}\nend\n" for m in re.findall(r"\b\w+_materials\.lua", " ".join(x for x in w if x.startswith("after=")))) + (BUILD / w[0]).read_text() + "\nend")
     return out
 
 

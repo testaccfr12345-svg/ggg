@@ -260,6 +260,11 @@ function Things.new(map)
 		for _, inst in lights and lights:GetChildren() or {} do
 			local c = around(inst)
 			if c and c.X > -9 and c.X < 13 and c.Z > -28 and c.Z < 6 then
+				local id = inst:GetAttribute("Id")
+				if type(id) == "string" then
+					local flag = "F_broke_" .. id
+					table.insert(self.nightly, { flag, c.Z < -1, { map:GetAttribute(flag) } })
+				end
 				for _, x in inst:GetDescendants() do
 					if x:IsA("BasePart") or x:IsA("ParticleEmitter") or x:IsA("Beam") then
 						table.insert(self.nightly, { x, c.Z < -1 })
@@ -315,7 +320,9 @@ end
 local function nightly(self, front, inside) -- seen in front of the door, seen in the shop
 	for _, r in self.nightly or {} do
 		local x, seen = r[1], if r[2] then inside else front
-		if x:IsA("BasePart") then
+		if type(x) == "string" then -- the lamp itself: broken for as long as the film stands there, only on this client
+			self.map:SetAttribute(x, if seen then r[3][1] else true)
+		elseif x:IsA("BasePart") then
 			x.LocalTransparencyModifier = seen and 0 or 1
 		elseif not seen and x.Enabled then
 			x.Enabled = false

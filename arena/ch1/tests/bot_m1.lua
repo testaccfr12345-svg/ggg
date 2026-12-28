@@ -22,16 +22,20 @@ local function walk(speed, ...)
 	if (speed <= 6) ~= (player:GetAttribute("Crouch") == true) then T.crouch(speed <= 6) ask:InvokeServer("crouch", speed <= 6) end
 	_G.speed = speed
 	for _, p in { ... } do
-		local e, stuck, last = os.clock() + 40, 0, T.root().Position
+		local e, stuck, last, tries, side, till = os.clock() + 40, 0, T.root().Position, 0, nil, 0
 		while true do
 			check()
 			local at = T.root().Position
 			local d = (Vector3.new(p[1], 0, p[2]) - at) * Vector3.new(1, 0, 1)
 			if d.Magnitude < 1.2 then break end
-			player:Move(d.Unit)
+			player:Move(os.clock() < till and side or d.Unit)
 			local dt = game:GetService("RunService").RenderStepped:Wait()
-			stuck = (T.root().Position - last).Magnitude < 0.02 and stuck + dt or 0
+			stuck = (T.root().Position - last).Magnitude < 0.05 and stuck + dt or 0
 			last = T.root().Position
+			if stuck > 0.4 and tries < 8 then -- a crate, a table, a man in his way: some steps to the side, right and left by turns, every time further
+				tries, stuck = tries + 1, 0
+				side, till = (Vector3.new(-d.Z, 0, d.X).Unit * (tries % 2 == 1 and 1 or -1) - d.Unit * 0.35).Unit, os.clock() + 0.3 + 0.22 * tries
+			end
 			if stuck > 4 or os.clock() > e then out("WRONG stuck at", tostring(at), "on the way to", p[1], p[2]) ask:InvokeServer("put", p[1], _G.ground(p[1], p[2]), p[2]) nap(0.3) break end
 		end
 	end

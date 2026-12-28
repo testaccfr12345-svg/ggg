@@ -1,7 +1,7 @@
 -- THE HIT: everything you see and hear of a man with a gun (StarterPlayerScripts). How he moves is worked out in SoldierLife, how he falls in SoldierFall, his fire is the player's own (GunFx).
 -- The server only says (attributes): Gun, State, Aim, AimAt, Crouch, ReloadAt, ReloadLen, Light, Drawn, Dead, Disarmed, BarkGroup, BarkAt, Dazzled (until when headlights blind him), Tell (his watch glows), StrikeAt (a blow, Moves.STRIKE), Silent (no steps), Tap + TapAt (his ring on wood). What the player's bullets do to him comes from GunHit in the same frame, the server confirms it later.
 -- Who draws him: a man is mine as long as Moves.mine(model) says so and nobody has him in Grabbed. While he acts (Act), sits (Seat) or has the gun in his belt PeopleAnim draws him; taking him over I blend from where his blocks are.
--- Men closer than 12 studs and the two nearest up to 20 are worked out in every picture, up to 40 in every second one, farther away in every fourth; the pictures between are blended, so they run as smooth. Behind you in every fourth: his steps must be heard.
+-- Men closer than 12 studs and the two nearest up to 18 are worked out in every picture, then in every second one, from 26 studs in every third, from 40 in every fourth; the pictures between are blended, so they run as smooth. Behind you in every fourth: his steps must be heard.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local RS = game:GetService("ReplicatedStorage")
@@ -597,7 +597,9 @@ end)
 
 function onAttribute(r, name)
 	if name == "BarkAt" then
-		if r.a.BarkGroup and not r.fall then
+		if r.a.BarkGroup == "hush" then -- he breaks off
+			Voice.stop(r.m)
+		elseif r.a.BarkGroup and not r.fall then
 			Voice.bark(r.m, r.a.BarkGroup, r.a.BarkGroup == "down" and r.a.BarkName or nil)
 		end
 	elseif name == "Light" then
@@ -895,9 +897,9 @@ end
 
 local frame, slow = 0, 0
 local TAN35 = math.tan(math.rad(35))
-local FULL, SLOW = { 1, 2, 4, 4 }, { 1, 1, 2, 3 } -- near, middle, far, out of the picture: worked out in every so many pictures (SLOW: a phone that makes only 30 a second)
+local FULL, SLOW = { 1, 2, 3, 4, 4 }, { 1, 1, 2, 2, 3 } -- near, up to 26 studs, up to 40, far, out of the picture: worked out in every so many pictures (SLOW: a phone that makes only 30 a second)
 local pace = 1 / 60
-local due = { {}, {}, {}, {} }
+local due = { {}, {}, {}, {}, {} }
 RunService:BindToRenderStep("ArmedMen", 198, function(dt)
 	debug.profilebegin("Men draw") -- (MicroProfiler, tests/brains/run.py cost)
 	local cam = workspace.CurrentCamera
@@ -933,7 +935,7 @@ RunService:BindToRenderStep("ArmedMen", 198, function(dt)
 			local far = dist * zoom
 			if far < 380 then
 				local seen = dist < 9 or d:Dot(look) > edge * dist
-				local n = not seen and 4 or far > 40 and 3 or (far > 20 or (r.rank or 1) > 2 and far > 12) and 2 or 1
+				local n = not seen and 5 or far > 40 and 4 or far > 26 and 3 or (far > 18 or (r.rank or 1) > 2 and far > 12) and 2 or 1
 				if (frame + r.slot) % every[n] == 0 or r.acc > 0.12 then
 					table.insert(due[n], r)
 				elseif seen then
@@ -942,7 +944,7 @@ RunService:BindToRenderStep("ArmedMen", 198, function(dt)
 			end
 		end
 	end
-	for n = 1, 4 do -- those of one kind share their dt, SoldierLife works its springs out once for it
+	for n = 1, 5 do -- those of one kind share their dt, SoldierLife works its springs out once for it
 		local list = due[n]
 		if #list > 0 then
 			local step = n == 1 and dt or nil
@@ -950,7 +952,7 @@ RunService:BindToRenderStep("ArmedMen", 198, function(dt)
 				step = step or r.acc
 				local mine = math.abs(r.acc - step) < 0.004 and step or r.acc
 				r.acc = 0
-				stepAlive(r, math.min(mine, 0.2), n < 4 and every[n] or 1)
+				stepAlive(r, math.min(mine, 0.2), n < 5 and every[n] or 1)
 				if r.pump then
 					pumping(r)
 				end

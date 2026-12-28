@@ -153,4 +153,10 @@ for _, g in { "pistol", "rifle", "shotgun", "uzi" } do
 		q.look = q.aimAt
 	end }
 end
+S.talkphone = { secs = 8, who = { name = "MARCO", seed = 3 }, step = function(t, q, st) -- he talks into his phone: that hand stays at his ear
+	q.at, q.mood = CF(0, 3, 0), "calm"
+	if t > 0.5 then
+		q.pose, q.hold, q.act, q.actT, q.actLen = "on_phone", "phone", "talk", t - 0.5, 6.5
+	end
+end }
 return S

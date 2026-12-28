@@ -135,6 +135,10 @@ function Inst:InvokeServer(...) local a = pack(self, ...) task.wait(LAG) local b
 local PARTPROPS = { Transparency = 0, LocalTransparencyModifier = 0, CanCollide = true, CanQuery = true, CanTouch = true, Anchored = false, CastShadow = true, MaterialVariant = "", CollisionGroup = "Default" }
 local Instance = { new = function(c, parent) local i = make(c) local p = i._p.props if PARTS[c] then for k, v in PARTPROPS do p[k] = v end p.CFrame, p.Size, p.AssemblyLinearVelocity, p.Color, p.Material, p.PivotOffset = CFrame.new(0, 0, 0), v3(4, 1.2, 2), v3(0, 0, 0), Color3.new(0.6, 0.6, 0.6), Enum.Material.Plastic, CFrame.new() elseif LIGHTS[c] then p.Enabled, p.Brightness = true, 1 elseif c == "Decal" then p.Transparency = 0 end if parent then i.Parent = parent end return i end }
 local RaycastParams, OverlapParams = { new = function() return {} end }, { new = function() return {} end }
+local Random = { new = function(seed) -- the same row for the same seed, as in the engine
+	local x = (seed or 1) * 48271 % 2147483647 + 11 local R = {} function R:NextNumber(a, b) x = x * 48271 % 2147483647 local u = x / 2147483647 return a and a + (b - a) * u or u end
+	function R:NextInteger(a, b) return a + math.floor(R:NextNumber() * (b - a + 1)) end function R:NextUnitVector() return v3(R:NextNumber(-1, 1), R:NextNumber(-1, 1), R:NextNumber(-1, 1)).Unit end
+	function R:Shuffle(t) for i = #t, 2, -1 do local j = R:NextInteger(1, i) t[i], t[j] = t[j], t[i] end end function R:Clone() return R end return R end }
 local NumberRange, TweenInfo, Font = { new = function() return {} end }, { new = function() return {} end }, { new = function() return {} end }
 local ColorSequence, NumberSequence, ColorSequenceKeypoint, NumberSequenceKeypoint, PhysicalProperties, Rect = NumberRange, NumberRange, NumberRange, NumberRange, NumberRange, NumberRange
 -- ===== the place
