@@ -977,3 +977,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28 Faster night (5:15) approved.
 - 2026-12-28 Tutorial: no more circle on the X, it waits until the bag is closed (pending).
 - 2026-12-28 Quartz logo up; new 'No friends playing' look in the globe+key style, picture first.
+- 2026-12-28 Friends page 1, tab icon 2, My worlds tab = new earth.
