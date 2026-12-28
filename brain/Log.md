@@ -980,3 +980,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28 Friends page 1, tab icon 2, My worlds tab = new earth.
 - 2026-12-28 All 6 waiting updates shown in one picture, not published.
 - 2026-12-28 Bug: Customize character turning laggy on mobile, make it smooth.
+- 2026-12-28 Customize turning fixed, saved as pending 7, not published.
