@@ -2,8 +2,8 @@
 """M3_run.py [RUN ...] [options of run.py]: Mission 3 from the laundry to the end screen, nothing is drawn. Same as tests/run.py, bot = M3_bot.lua.
   quiet    everybody on the bell, he puts the gun away · loud  a shot beside the bell, all men fight, he keeps the gun
   falls    falls once after every checkpoint, lets go of the strap and of the red cap · nothing  wrong order, no shot, no answer: help and the thirteenth stroke have to bring him through
---start=BELL RUN CABLE SHELL END begins there. Real brains by default, --puppets for men of straw."""
-import sys
+--start=BELL RUN CABLE SHELL END begins there. --pictures = look at it. Real brains by default, --puppets for men of straw."""
+import re, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -26,12 +26,24 @@ where = "--where" in a  # says every second where he and the spy are
 a = [x for x in a if x != "--where"]
 
 
+pics = "--pictures" in a  # a quick run first, it says when something worth seeing happens (T.snap in the bot); then the same run with a picture of each of these moments
+a = [x for x in a if x != "--pictures"]
+
+
 def played(place, **o):
     if where:
         o["server"] = ['workspace:SetAttribute("Where", true)\n' + o["server"][0]] + o["server"][1:]
     if start:
         o["server"] = [f'workspace:SetAttribute("Start", "M3:{start}")\n' + o["server"][0]] + o["server"][1:]
-    return real_run(place, **o)
+    if not pics:
+        return real_run(place, **o)
+    o["server"] = ['workspace:SetAttribute("Snaps", true)\n' + o["server"][0]] + o["server"][1:]
+    first = real_run(place, **o)
+    times = [float(t) for l in first["prints"] for t in re.findall(r"SNAP \w+ ([\d.]+)", l)]
+    print("  moments:", " ".join(f"{t:.1f}" for t in times))
+    if not times:
+        return first
+    return real_run(place, **dict(o, quick=False, shots=times, secs=max(times) + 0.5, lead=0.4))
 
 
 run.play.run = played
