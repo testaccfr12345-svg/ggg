@@ -89,7 +89,7 @@ local function strap(letgo)
 	if letgo then nap(1.4) hold(false) till(function() return not flag("strap") end, 6, "he fell off the strap") nap(1.5) out("climbed up at", tostring(T.root().Position)) return false end
 	nap(1.2) snap("strap") till(function() return flag("half") end, 8, "the other side") nap(0.2) return true end
 function P.run(n)
-	T.sprint(true)
+	T.sprint(true) out("I stand at", tostring(T.root().Position))
 	local from = 1
 	if flag("half") then for i = 1, 40 do local p = map().Marks:FindFirstChild("Run" .. i) if p and p:GetAttribute("By") == "slide" then from = i + 1 end end
 	else snap("roofs") go(Vector3.new(23.6, 40, 17), 1.5) T.sprint(true) leap(Vector3.new(36, 37, 17)) end
