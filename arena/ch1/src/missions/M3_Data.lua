@@ -58,11 +58,12 @@ return {
 		cable = { again = true, need = "!strap" }, -- he may slip off and take it again
 		grab = { need = "edge" }, pull = { need = "canPull" }, book = { need = "bookLies", paper = "book" },
 	},
-	glass = { MarcoFrame = { thing = "MarcoFrame", size = 1.6 } }, -- a thing one can stay on with the glass (Scope)
+	glass = { MarcoFrame = { mark = "Frame", size = 1.6 } }, -- a thing one can stay on with the glass (Scope)
 	marks = {
 		UziEdge = { 61, 30, 322.8, 61, 310 }, -- where he stands and looks down: beside the broken piece, not on you
 		Hold = { 55.5, 30, 322.05, 55.5, 310 }, SpyHang = { 55.5, 24.4, 319.7, 55.5, 330 }, -- so near to the edge that you see his face under it
 		Pulled = { 57, 30, 328.6, 55.5, 324.4 }, -- you sit there and look at him, he lies before the edge
+		Frame = { -33.3, 3.6, -68.1 }, -- the picture of the two brothers on the tool stall
 		ElenaOut = { 38, 0.8, -123.4, 20, -100 }, -- out of the church door
 	},
 	targets = { "CASE", "M3_2", "SPY", nil },

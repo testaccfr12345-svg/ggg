@@ -564,7 +564,7 @@ return {
 	id = "M3", version = 1, place = "CASE", start = "case", data = data, on = on,
 	people = { "M3_1", "M3_2", "M3_3", "M3_4", "M3_5", "UZI" }, papers = { "posts", "book" }, keep = { "bellMiss", "letGo" },
 	points = { -- workspace attribute Start = "M3:BELL": right there (tests)
-		BELL = { have = HAS, beat = "bell", flags = { case = true, glass = true, rifle = true }, alive = { "M3_1", "M3_2", "M3_3", "SQUARE", "SPY", "ELENA" } },
+		BELL = { have = { { "Knife", -1, -1 }, { "USP Compact", 12, 36 }, { "AWM", 5, 15 } }, beat = "bell", flags = { case = true, glass = true, rifle = true }, alive = { "M3_1", "M3_2", "M3_3", "SQUARE", "SPY", "ELENA" } },
 		RUN = { have = HAS, beat = "run", flags = { case = true, glass = true, rifle = true }, alive = { "SPY" } },
 		CABLE = { have = HAS, beat = "run", flags = { case = true, glass = true, rifle = true, half = true }, alive = { "SPY" } },
 		SHELL = { have = HAS, beat = "hold", flags = { case = true, glass = true, rifle = true, half = true }, alive = { "SPY" } },
