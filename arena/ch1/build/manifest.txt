@@ -16,6 +16,9 @@
 30_soldier.lua      makes=ServerStorage.Enemies.Soldier after=21_gunlooks.lua    arena/ch1/src/shared/SoldierMoves.lua
 40_film_sets.lua    makes=ReplicatedStorage.Sets after=10_materials.lua    arena/ch1/build/data/catalog.json arena/ch1/film/sets/looks.json
 45_menu.lua         menu
+53_map_m4.lua       map=Map_M4 makes=ServerStorage.Maps.Map_M4    arena/ch1/build/data/catalog.json arena/ch1/maps/Map_M4/layout.json arena/ch1/models/docks/models.json
+55_map_church.lua   map=Map_Church makes=ServerStorage.Maps.Map_Church after=10_materials.lua    arena/ch1/build/data/catalog.json arena/ch1/maps/Map_Church/layout.json
+54_map_m4b.lua      map=Map_M4b makes=ServerStorage.Maps.Map_M4b    arena/ch1/build/data/catalog.json arena/ch1/maps/Map_M4b/layout.json arena/ch1/models/docks/models.json arena/ch1/src/shared/StreetLoop.lua
 55_map_m5.lua       map=Map_M5 makes=ServerStorage.Maps.Map_M5    arena/ch1/maps/Map_M5/layout.json
 56_map_m6.lua       map=Map_M6 makes=ServerStorage.Maps.Map_M6    arena/ch1/build/data/catalog.json arena/ch1/build/data/m6_layout.json
 53_map_m3.lua       map=Map_M3 makes=ServerStorage.Maps.Map_M3    arena/ch1/maps/Map_M3/layout.json

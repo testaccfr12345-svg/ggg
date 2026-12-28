@@ -14,7 +14,7 @@ local LOOK = { -- material, our picture for it, colour
 	White = { "Concrete", "M1_Plaster", { 255, 255, 255 } }, Plaster = { "Concrete", "M1_Plaster", { 214, 216, 214 } }, Brick = { "Brick", "M1_BrickGrey" }, Trim = { "Concrete", "M1_ConcreteDry", { 200, 202, 204 } },
 	Lino = { "SmoothPlastic", "", { 112, 122, 116 } }, Tile = { "SmoothPlastic", "", { 142, 146, 144 } }, Boards = { "SmoothPlastic", "", { 104, 92, 80 } }, Roof = { "SmoothPlastic", "", { 74, 78, 84 } },
 	Wood = { "SmoothPlastic", "", { 124, 106, 88 } }, Metal = { "SmoothPlastic", "", { 104, 112, 118 } }, Black = { "SmoothPlastic", "", { 38, 40, 44 } }, Paper = { "SmoothPlastic", "", { 188, 186, 176 } }, Paint = { "SmoothPlastic", "", { 232, 234, 230 } },
-	Plastic = { "SmoothPlastic", "", { 206, 214, 218 } }, Glass = { "Glass", "", { 150, 170, 184 } }, Lit = { "Neon", "", { 214, 206, 176 } }, Lamp = { "Neon", "", { 255, 236, 196 } }, Alarm = { "Neon", "", { 255, 60, 44 } }, Red = { "SmoothPlastic", "", { 150, 40, 34 } },
+	Plastic = { "SmoothPlastic", "", { 206, 214, 218 } }, Glass = { "Glass", "", { 150, 170, 184 } }, Lit = { "Neon", "", { 128, 120, 98 } }, Lamp = { "Neon", "", { 255, 236, 196 } }, Alarm = { "Neon", "", { 255, 60, 44 } }, Red = { "SmoothPlastic", "", { 150, 40, 34 } },
 	Bag = { "Fabric", "", { 70, 74, 62 } }, Sign = { "SmoothPlastic", "", { 196, 200, 190 } },
 }
 local function vec(t)
@@ -221,7 +221,7 @@ M:start(vec(L.start.at), vec(L.start.look))
 M:sky("M1_SkySide", "M1_SkyUp", "M1_SkyDown")
 local C = Color3.fromRGB
 M:look({ -- a dry still night, clear air. ClockTime 10: the "sun" is the moon, a picture sky goes black at night hours
-	ClockTime = 10, Latitude = 75, Brightness = 0.45, Ambient = C(74, 80, 94), OutdoorAmbient = C(88, 98, 118), EnvDiffuse = 0.25, EnvSpecular = 0.7, Exposure = 0.25, ShiftTop = C(206, 218, 255),
+	ClockTime = 10, Latitude = 75, Brightness = 0.45, Ambient = C(92, 98, 110), OutdoorAmbient = C(104, 114, 134), EnvDiffuse = 0.25, EnvSpecular = 0.7, Exposure = 0.25, ShiftTop = C(206, 218, 255),
 	AtmoDensity = 0.2, AtmoOffset = 0, AtmoHaze = 0.8, AtmoColor = C(70, 80, 98), AtmoDecay = C(46, 52, 66),
 	CCContrast = 0.04, CCSaturation = -0.03, CCBrightness = 0.01, CCTint = C(252, 252, 255),
 	BloomIntensity = 0.45, BloomSize = 18, BloomThreshold = 1.15,

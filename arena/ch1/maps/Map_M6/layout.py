@@ -162,6 +162,16 @@ box("GroundE", 29, 73, -10, 0, 1, 62, "grass")
 box("GroundNE", 36, 73, -10, 0, -71, -66, "grass")
 box("GroundNM", -25, 36, -10, 0, -71, -66, "grass")
 
+# the land behind: ridges against the sky, nobody ever stands there
+slope("FarN", -260, 260, 0, 62, -260, -100, "-z", "grass")
+slope("FarW", -300, -110, 0, 54, -100, 108, "-x", "grass")
+slope("FarE", 110, 300, 0, 44, -100, 108, "+x", "grass")
+slope("FarSW", -300, -110, HILL, 70, 108, 215, "-x", "grass")
+slope("FarSE", 110, 300, HILL, 60, 108, 215, "+x", "grass")
+box("FarSWBed", -300, -110, 0, HILL, 158, 215, "grass")
+box("FarSEBed", 110, 300, 0, HILL, 150, 215, "grass")
+slope("FarS", -300, 300, HILL, 72, 215, 330, "+z", "grass")
+
 # ===== 3. THE GARDEN (90 x 60): somebody was paid until the middle of a hedge. West and north it is clipped (3.2, low cover), from the ladder on it grows wild (7, tall cover)
 box("Garden", -61, 29, -1, 0, 1, 63, "lawn")
 for x0, x1, z0, z1 in ((-3, 11, 1, 61), (-55, 11, 3, 9), (-60, -55, 3, 60), (-55, 11, 51, 56), (-5, 27, 39, 45), (-50, -3, 27, 33)):
@@ -217,13 +227,13 @@ box("KitchenFloor", -60, -26, -1, 0, -24, 0, "claytile")
 slab("HallFloor", -25, 25, -40, 0, -1, 0, "check", [(-12, 6, -40, -34)])
 box("BootFloor", -37, -26, -1, 0, -46, -25, "claytile")
 SERVICE = (-55, -38, -46, -41)
-slab("FloorUp", -61, -25, -71, 1, UP - 1, UP, "boards", [SERVICE])
-box("FloorUp", -25, 36, UP - 1, UP, -66, -41, "boards")
-box("FloorUp", 36, 73, UP - 1, UP, -66, -34, "boards")
-slab("RoofSlab", -61, -26, -71, 1, TOP, ROOF, "roof")
-box("RoofHall", -26, 26, TOP, ROOF, -41, 1, "roof")
-box("RoofNorth", -26, 36, TOP, ROOF, -66, -41, "roof")
-box("RoofEast", 36, 73, TOP, ROOF, -66, -34, "roof")
+slab("FloorUp", -60.5, -25, -70.5, .5, UP - 1, UP, "boards", [SERVICE])
+box("FloorUp", -25, 36, UP - 1, UP, -65.5, -41, "boards")
+box("FloorUp", 36, 72.5, UP - 1, UP, -65.5, -34.5, "boards")
+slab("RoofSlab", -60.5, -26, -70.5, .5, TOP, ROOF, "roof")
+box("RoofHall", -26, 25.5, TOP, ROOF, -41, .5, "roof")
+box("RoofNorth", -26, 36, TOP, ROOF, -65.5, -41, "roof")
+box("RoofEast", 36, 72.5, TOP, ROOF, -65.5, -34.5, "roof")
 for n, x0, x1, z0, z1 in (("S", -61, 26, -.2, 1), ("W", -61, -59.8, -71, 0), ("N", -60, -25, -71, -69.8), ("N2", -25, 73, -66, -64.8), ("E", 71.8, 73, -65, -34), ("S2", 26, 73, -35.2, -34), ("E2", 24.8, 26, -34, 0)):
     box("Parapet" + n, x0, x1, ROOF, ROOF + 3.2, z0, z1, E, f="Buildings")
 # outer walls
@@ -364,7 +374,7 @@ prop("BookShelf", -59.3, -36, 90, 4.5, 7.7, 1.3, y=UP, col="wood")
 prop("SafeBig", -42, -37.9, 0, 3.8, 5, 3.8, y=UP, col="iron")
 prop("Commode", -42.6, -21.2, 180, 4, 4, 1.9, y=UP, col="wood")
 # room 3: linen, the servants' stairs come up here
-prop("LinenShelf", -44, -56.9, 180, 8, 7, 2, y=UP, col="wood")
+prop("LinenShelf", -43.2, -56.9, 180, 8, 7, 2, y=UP, col="wood")
 prop("TableKitchen", -53.5, -53, 0, 5.2, 2.9, 3.1, y=UP, col="wood")
 prop("IroningPress", -41.4, -49, -90, 4.1, 4.9, 2.7, y=UP, col="iron")
 # room 4: his own. One side of the bed is used
@@ -466,6 +476,16 @@ panes += [("z", -60.55, c, UP + 5.5, 4, 8) for c in (-10, -30, -52.5, -64.5)] + 
 for face, at, c, y, w, h in panes:
     b = (c - w / 2, c + w / 2, y - h / 2, y + h / 2, at - .06, at + .06) if face == "x" else (at - .06, at + .06, y - h / 2, y + h / 2, c - w / 2, c + w / 2)
     box("WindowGlass", *b, "glass", f="Props")
+    # bars: with the moon and the lightning outside they draw the window long over the floor. Go away when the finished window stands there (grey = True)
+    n, m = (2, 3) if w == 4 else (4, 3)
+    for i in range(1, n):
+        q = c - w / 2 + w * i / n
+        o = (q - .12, q + .12, y - h / 2, y + h / 2)
+        box("WindowBar", *(o + (at - .15, at + .15) if face == "x" else (at - .15, at + .15) + o[2:] + o[:2]), "bar", f="Props", solid=False, grey=True, shadow=True)
+    for i in range(1, m):
+        q = y - h / 2 + h * i / m
+        o = (q - .1, q + .1)
+        box("WindowBar", *((c - w / 2, c + w / 2) + o + (at - .15, at + .15) if face == "x" else (at - .15, at + .15) + o + (c - w / 2, c + w / 2)), "bar", f="Props", solid=False, grey=True, shadow=True)
 
 # ===== 6. WHERE THE PLAYER ENDS
 keep(25, 25.5, HILL, HILL + 30, 150, 190)
@@ -516,14 +536,14 @@ lamp("Room4", -51, 21.8, -64, IVORY, 1.6, 22, 0)
 lamp("Card1", -51.6, UP + 5.2, -29, PALE, 1.2, 13, 0, zone="battery")  # a small battery lamp on the desk with the cards: it burns on in the dark and shows where to go
 lamp("Study1", 54, 22, -50, IVORY, 2.2, 32, 0)
 # the sky through the windows, always there, very soft: long pale shapes on the floor
-lamp("SkyHall", 44, 21, -12, MOON, 1.7, 58, 62, [-1, -.62, -.12], zone="sky", kind="moon", shadow=1, lit=0)
-lamp("SkyLongA", -12, 32, -86, MOON, 1.8, 50, 70, [.1, -.62, 1], zone="sky", kind="moon", shadow=1, lit=0)
-lamp("SkyLongB", 20, 32, -86, MOON, 1.8, 50, 70, [-.1, -.62, 1], zone="sky", kind="moon", shadow=2, lit=0)
-lamp("SkyStudy", 54, 33, -12, MOON, 1.8, 54, 72, [0, -.62, -1], zone="sky", kind="moon", shadow=1, lit=0)
-lamp("SkyFloor", -50, 30, 22, MOON, 1.4, 52, 60, [0, -.55, -1], zone="sky", kind="moon", shadow=2, lit=0)
-lamp("SkyWest", -80, 32, -30, MOON, 1.4, 52, 80, [1, -.55, 0], zone="sky", kind="moon", shadow=2, lit=0)
+lamp("SkyHall", 44, 21, -12, MOON, 4, 58, 62, [-1, -.62, -.12], zone="sky", kind="moon", shadow=1, lit=0)
+lamp("SkyLongA", -12, 32, -86, MOON, 4, 50, 70, [.1, -.62, 1], zone="sky", kind="moon", shadow=1, lit=0)
+lamp("SkyLongB", 20, 32, -86, MOON, 4, 50, 70, [-.1, -.62, 1], zone="sky", kind="moon", shadow=2, lit=0)
+lamp("SkyStudy", 54, 33, -12, MOON, 2.6, 54, 72, [0, -.62, -1], zone="sky", kind="moon", shadow=1, lit=0)
+lamp("SkyFloor", -50, 30, 22, MOON, 3, 52, 60, [0, -.55, -1], zone="sky", kind="moon", shadow=2, lit=0)
+lamp("SkyWest", -80, 32, -30, MOON, 3, 52, 80, [1, -.55, 0], zone="sky", kind="moon", shadow=2, lit=0)
 # the exit of the cellar shows itself after the switch: a small green lamp on its own battery
-lamp("ExitLamp", -14, DEEP + 8.4, -37, [120, 226, 150], .9, 11, 0, zone="battery", flag="dark_house")
+lamp("ExitLamp", -14, DEEP + 8.4, -37, [150, 226, 176], .5, 9, 0, zone="battery", flag="dark_house")
 
 # ===== 8. MARKS: his feet, looking to (lx, lz)
 mark("HILL", 6.5, HILL, 172, 0, 100)
@@ -569,7 +589,7 @@ for n, pts in (("HallA", ((21.5, -34), (21.5, -10), (20, -2.8), (3, -2.6), (2.4,
         mark(f"{n}{i}", x, 0, z, nx, nz)
 for i, (x, z, lx, lz) in enumerate(((-32, -31, -32, -10), (-46, -26, -52, -31), (-32, -61, -32, -40)), 11):
     mark(f"M6_{i}", x, UP, z, lx, lz)
-for n, pts in (("FloorA", ((-32, -31), (-32, -6), (-32, -40))), ("FloorB", ((-46, -26), (-47.6, -17), (-41.4, -9.6), (-33, -10), (-33, -29), (-41.4, -29.6))), ("FloorC", ((-32, -61), (-41.6, -64.6), (-47.6, -56.4), (-41.6, -52.6), (-32, -52)))):
+for n, pts in (("FloorA", ((-32, -31), (-32, -6), (-32, -40))), ("FloorB", ((-46, -26), (-47.6, -17), (-41.4, -9.6), (-33, -10), (-33, -29), (-41.4, -29.6))), ("FloorC", ((-32, -61), (-41.6, -64.6), (-48.6, -54.8), (-41.6, -52.6), (-32, -52)))):
     for i, (x, z) in enumerate(pts, 1):
         nx, nz = pts[i % len(pts)]
         mark(f"{n}{i}", x, UP, z, nx, nz)

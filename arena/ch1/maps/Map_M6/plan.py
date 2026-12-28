@@ -8,7 +8,7 @@ HERE = Path(__file__).parent
 L = json.loads((HERE.parents[1] / "build/data/m6_layout.json").read_text())
 COL = dict(earth=(120, 112, 98), mud=(150, 132, 108), grass=(168, 184, 160), lawn=(186, 202, 172), gravel=(222, 216, 202), rock=(150, 152, 154), stone=(120, 118, 112), ditch=(170, 190, 204), road=(140, 144, 150), log=(110, 84, 60), hedge=(84, 124, 80),
            lime=(70, 66, 62), peeled=(70, 66, 62), wallpaper=(70, 66, 62), tilewall=(70, 66, 62), stonefloor=(214, 212, 206), claytile=(226, 206, 192), check=(232, 232, 228), marble=(200, 204, 214), boards=(222, 200, 176), carpet=(190, 110, 112),
-           concrete=(210, 212, 212), roof=(190, 192, 196), tiles=(200, 170, 156), iron=(60, 64, 70), glass=(110, 180, 220))
+           concrete=(210, 212, 212), roof=(190, 192, 196), tiles=(200, 170, 156), iron=(60, 64, 70), glass=(110, 180, 220), bar=(110, 180, 220))
 def font(s):
     for f in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"):
         if Path(f).exists():

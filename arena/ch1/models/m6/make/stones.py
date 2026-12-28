@@ -7,7 +7,7 @@ def shield(s, x, y, z, k=1.0):
     """coat of arms, field left empty: he bought the house and never had it carved"""
     o = [(-1.0, 1.25), (-.55, 1.12), (0, 1.32), (.55, 1.12), (1.0, 1.25), (1.06, .2), (.86, -.65), (.42, -1.22), (0, -1.5), (-.42, -1.22), (-.86, -.65), (-1.06, .2)][::-1]; q = [(a * k, b * k) for a, b in o]; N = len(q)
     s.prism([(a * 1.22, b * 1.18) for a, b in q], 0, .16 * k, 'basaltdark', .03, at=(x, y, z), skip='z'); s.sweep([(x + a, y + b, z + .16 * k) for a, b in q], [(.10 * k, -.02), (.10 * k, .16 * k), (0, .22 * k), (-.10 * k, .16 * k), (-.12 * k, .04)], 'basalt', closed=True, soft=True); s.add([(x + a * .95, y + b * .95, z + .20 * k) for a, b in q], [tuple(range(N))], [[(a, b) for a, b in q]], 'basalt')
-    for sx in (-1, 1): s.tube([(x + sx * k * (1.28 + .32 * math.cos(t)), y + k * (.9 + .32 * math.sin(t)), z + .12 * k) for t in [math.pi * i / 3 for i in range(6)]], [.16 * k, .15 * k, .14 * k, .12 * k, .10 * k, .07 * k], 'basalt', 5, share='roll')
+    for sx in (-1, 1): s.cyl((x + sx * 1.16 * k, y + 1.18 * k, z + .20 * k), .34 * k, .40 * k, 'basalt', 'z', 10, bev=.05, share='roll'); s.cyl((x + sx * 1.16 * k, y + 1.18 * k, z + .42 * k), .14 * k, .10 * k, 'basaltdark', 'z', 8, share='rolle')
 reset(); A = Atlas('M6_Stone', 1024)
 s = Shape()
 for i in range(8): a, b = (2.0, 1.25) if i % 2 == 0 else (1.25, 2.0); s.box((-a / 2 + .15, .75 + 1.5 * i, -b / 2 + .15), (a, 1.44, b), 'basalt', .06, skip='xz', share='q%d' % i if i < 5 else 'q%d' % (i - 4))
@@ -36,7 +36,7 @@ B = Atlas('M6_Stone2', 1024)
 s = Shape()
 for sx in (-1, 1):
     x = sx * 5.45; s.box((x, .75, .36), (1.9, 1.5, .84), 'basalt', .06, skip='yz', share='pa'); s.box((x, 1.62, .32), (1.7, .26, .72), 'basalt', .08, skip='z', share='pb'); s.box((x, 5.9, .25), (1.3, 8.4, .5), 'basalt', .06, skip='yYz', grain='y', share='pc'); s.box((x, 5.9, .51), (.72, 7.2, .06), 'basaltdark', .03, skip='z', grain='y', share='pd'); s.box((x, 10.25, .30), (1.55, .32, .62), 'basalt', .08, skip='z', share='pe'); s.box((x, 10.62, .36), (1.85, .46, .76), 'basalt', .06, skip='z', share='pf')
-    s.sweep([(sx * 5.9, 12.3, .3), (sx * 5.6, 12.95, .3), (sx * 4.6, 13.65, .3), (sx * 3.3, 14.05, .3), (sx * 2.2, 14.0, .3)][::-sx], [(-.42, -.3), (-.42, .32), (-.2, .44), (0, .46), (.10, .36), (.10, -.3)], 'basalt', up=(0, 0, 1), soft=True, caps=True)
+    s.sweep([(sx * 5.9, 12.3, .3), (sx * 5.6, 12.95, .3), (sx * 4.6, 13.65, .3), (sx * 3.3, 14.05, .3), (sx * 2.2, 14.0, .3)][::-sx], [(-.42, -.3), (-.42, .32), (-.2, .44), (0, .46), (.10, .36), (.10, -.3)], 'basalt', up=(0, 0, 1), soft=True, caps=True); s.cyl((sx * 2.15, 13.78, .22), .42, .62, 'basalt', 'z', 10, bev=.05, share='volute'); s.cyl((sx * 2.15, 13.78, .55), .18, .10, 'basaltdark', 'z', 8, share='volute2')
 s.box((0, 11.35, .28), (12.4, 1.0, .56), 'basalt', .05, skip='z'); s.prism([(0, -.2), (.60, -.2), (.80, .06), (.92, .12), (.92, .34), (0, .34)], -6.6, 6.6, 'basalt', plane='zy', at=(0, 12.0, 0), skip='z', grain='x')
 for i in range(9): s.box((-5.2 + 1.3 * i, 11.35, .6), (.5, .66, .10), 'basaltdark', .03, skip='z', share='tri%d' % (i % 2))
 s.sweep([(-4.62, 0, 0), (-4.62, 10.62, 0), (4.62, 10.62, 0), (4.62, 0, 0)], [(-.10, 0), (-.10, .30), (.0, .36), (.30, .36), (.30, 0)], 'basalt', up=(0, 0, 1)); shield(s, 0, 13.6, .10, 1.25); s.box((0, 12.9, .1), (3.4, 1.3, .2), 'basalt', .04, skip='z'); B.add('portal', s, floating=True)

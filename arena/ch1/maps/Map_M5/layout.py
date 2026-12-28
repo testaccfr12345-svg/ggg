@@ -124,7 +124,7 @@ for n, x0, x1, y1, z0, z1, look in [("NeighbourS", -34, 21, 24, 32, 62, "Brick")
     box(n, x0, x1, 0, y1, z0, z1, look, far=True)
 
 # ===== where nobody goes =====
-PWALLS += [["RoofEdgeS", -22, 21, 18, 34, .4, .8], ["RoofEdgeW", -22, -21.6, 18, 34, -24, 1], ["RoofEdgeE", 20.6, 21, 18, 34, -24, 1], ["HillStop", 21, 46, 0, 20, -5, -4.6], ["StreetEnd", 21, 46, 0, 20, 58, 58.4], ["BackPorchEnd", 9.3, 9.6, F, 16, 1, 6.5]]
+PWALLS += [["PorchRail", -4.4, 3.4, F, F + 9, 6.3, 6.5], ["RoofEdgeS", -22, 21, 18, 34, .4, .8], ["RoofEdgeW", -22, -21.6, 18, 34, -24, 1], ["RoofEdgeE", 20.6, 21, 18, 34, -24, 1], ["HillStop", 21, 46, 0, 20, -5, -4.6], ["StreetEnd", 21, 46, 0, 20, 58, 58.4], ["BackPorchEnd", 9.3, 9.6, F, 16, 1, 6.5]]
 # ===== things (grey). Heights: low cover 3.2, tall over 5.5 =====
 # yard
 prop("BinA", 16.1, 19.9, 0, 4.1, 7, 13.8, "Metal", "Dumpster", yaw=-90)
@@ -132,7 +132,9 @@ prop("BinB", -19.8, -16, 0, 4.1, 10, 16.8, "Metal", "Dumpster", yaw=90)
 prop("PaperBalesYard", 0, 6, 0, 3.2, 13, 16, "Paper", "m5:WasteBales")
 prop("Skip", -13, -5, 0, 3.2, 24, 28.4, "Metal", "Skip")
 prop("PalletsYard", -13, -9.5, 0, 3.2, 15.5, 19, "Wood", "PalletStack")
-prop("PorchRail", -4.5, 9.5, F, 3.2, 6.25, 6.5, "Metal", "m5:PorchRail")
+prop("PorchBoards", 3.4, 9.5, F, 3.2, 6.2, 6.5, "Wood", "boards nailed to the rail: cover in front of the back door")
+for i in range(9): prop(f"RailPost{i+1}", -4.4 + i * .95, -4.3 + i * .95, F, 3.2, 6.35, 6.45, "Black", "iron rail", soft=True)   # open bars: the name behind them is seen from the gate
+prop("RailTop", -4.4, 3.4, F + 3.1, .12, 6.34, 6.46, "Black", soft=True)
 prop("Pipe", 18.8, 19.3, 0, 18.4, 1.05, 1.5, "Metal", "m5:RoofPipe", soft=True)
 prop("GateN", 21.2, 21.5, 0, 9, 11, 17, "Metal", "m5:YardGate wing N, open")
 prop("GateS", 21.2, 21.5, 0, 9, 29, 35, "Metal", "m5:YardGate wing S, open")
@@ -140,7 +142,7 @@ prop("ParkedCar1", 41.3, 45.7, .35, 4.2, 30, 44, "Metal", "CoveredCar")
 # roof
 prop("RoofVent", -19, -15, 18, 3.2, -8, -4, "Metal", "Vent")
 prop("RoofAirCon", 3, 7, 18, 3.2, -21, -18, "Metal", "AirCon")
-prop("Chimney", 6.5, 9.5, 18, 6, -8, -5, "Brick", "Chimney")
+prop("Chimney", 12, 15, 18, 6, -22, -19, "Brick", "Chimney")
 prop("SkyKerbN", -11.1, -4.9, 18, .7, -16.2, -15.7, "Metal", "m5:Skylight, pivot -8 18 -12"); prop("SkyKerbS", -11.1, -4.9, 18, .7, -8.3, -7.8, "Metal"); prop("SkyKerbW", -11.1, -10.6, 18, .7, -15.7, -8.3, "Metal"); prop("SkyKerbE", -5.4, -4.9, 18, .7, -15.7, -8.3, "Metal")
 # COUNTING: two tables, the rack hides the way to the corridor
 prop("TableA", -2, 5, F, 2.45, -18.6, -15.9, "Wood", "FoldingTable + CashTable + MoneyCounter")
@@ -161,15 +163,15 @@ prop("Trolley", -30, -27.6, F, 3.2, -58.5, -54, "Metal", "m5:PaperTrolley")
 prop("HackBox", -22.7, -22, F + 3.1, 2.2, -26.6, -25, "Metal", "m5:CameraBox", soft=True, yaw=-90)
 # PRESSROOM: press in the middle west, 17 x 17 free under the lamp
 prop("PressBody", -8.2, -1.8, F, 7.2, -50.3, -37.7, "Black", "m5:PressOld, pivot -5 6 -44", yaw=90)   # its front, where the man works, looks at the lamp
-for i, (x, z) in enumerate([(-14, -34), (-14, -52), (17.5, -34), (17.5, -52)]):
+for i, (x, z) in enumerate([(-18.9, -43), (-11.2, -52), (17.5, -34), (17.5, -52)]):
     prop(f"Column{i+1}", x - .8, x + .8, F, 18.7, z - .8, z + .8, "Black", "m5:BeamBlackPost")
 for i, z in enumerate((-34, -43, -52)):
     prop(f"Beam{i+1}", -20, 20, 24.7, 1.3, z - .55, z + .55, "Black", "m5:BeamBlack20 x2", soft=True)
 prop("PalletNE", 5, 9.2, F, 3.2, -58.4, -55, "Paper", "m5:PaperPallet")
 prop("PalletE", 16.2, 19.6, F, 3.2, -46, -41.8, "Paper", "m5:PaperPallet", yaw=90)
 prop("Stone", 1.4, 7.4, F, 2.9, -32.4, -29, "Metal", "m5:ImposingTable")
-prop("Rack", -17.6, -14, F, 5.6, -48.4, -45.6, "Metal", "m5:DryingRack")
-prop("RollsW", -19.8, -16.2, F, 3.9, -44.4, -39.8, "Paper", "m5:PaperRolls")
+prop("Rack", -13.6, -10, F, 5.6, -33.2, -30.4, "Metal", "m5:DryingRack")
+prop("RollsW", -19.8, -16.2, F, 3.9, -41.8, -37.2, "Paper", "m5:PaperRolls")
 prop("TypeCabinets", -19.9, -17.5, F, 4.4, -36.4, -27.2, "Wood", "m5:TypeCabinet x2", yaw=90)
 prop("PlasticS", -13, -2.5, F, 10, -28.2, -28.1, "Plastic", "m5:PlasticSheet", soft=True, tr=.45)
 prop("PlasticN", -16, -9, F, 10, -57.1, -57, "Plastic", "m5:PlasticSheet", soft=True, tr=.45)
@@ -193,18 +195,18 @@ prop("LandingStack", 17.9, 19.9, F, 3.2, -23.4, -20, "Paper", "m5:PaperTrolley")
 # ===== things that move =====
 def door(name, flag, hinge, size, at, open, look="Metal", kind="door", **attr):
     MOVING.append(dict(name=name, pivot=hinge, parts=[dict(name="Leaf", size=size, at=at, look=look)], attr=dict(Kind=kind, Flag=flag, **attr), open=open))
-door("BackDoor", "backdoor", [3, F, .5], [4.5, 7.5, .3], [5.25, F + 3.75, .5], 100, "White", Seconds=1.0, Sound="door_open", SoundShut="door_shut")   # opens inward (-z)
+door("BackDoor", "backdoor", [7.5, F, .5], [4.5, 7.5, .3], [5.25, F + 3.75, .5], -100, "White", Seconds=1.0, Sound="door_open", SoundShut="door_shut")   # opens inward (-z)
 door("YardDoor", "yarddoor", [17.4, 0, .5], [4.8, 7.6, .3], [15, 3.8, .5], 110, "Metal", Seconds=1.3, Sound="door_steel")                               # opens out into the yard
-door("CorridorDoor", "door_corr", [-21.5, F, -23.9], [.3, 7.5, 4.5], [-21.5, F + 3.75, -21.65], 95, "White", Sound="door_open", SoundShut="door_shut") # into the corridor
+door("CorridorDoor", "door_corr", [-21.5, F, -23.9], [.3, 7.5, 4.5], [-21.5, F + 3.75, -21.65], 95, "White", Sound="door_open", SoundShut="door_shut") # into COUNTING, so the view down the corridor stays free
 door("StoreDoor", "door_store", [-6.25, F, -61.5], [4.5, 7.5, .3], [-4, F + 3.75, -61.5], 100, "Wood", Sound="door_open")
 door("ShortDoor", "short", [-1.5, F, -24.5], [4.5, 7.5, .3], [.75, F + 3.75, -24.5], -100, "Metal", Sound="door_steel")
 door("PaperDoor", "door_paper", [10, F, -61.5], [5, 8, .3], [12.5, F + 4, -61.5], 100, "Metal", Sound="door_steel")
 door("WestDoor", "door_west", [-20.5, 0, 24], [.3, 7.5, 4.5], [-20.5, 3.75, 26.25], 100, "Metal", Sound="door_steel")
-MOVING.append(dict(name="PressDoor", pivot=[-21, F, -53.75], parts=[dict(name="Leaf", size=[.4, 8, 5.9], at=[-22.2, F + 4, -53.75], look="Metal")], attr=dict(Kind="slide", Flag="door_press", Seconds=1.4, Sound="door_slide"), move=[0, 0, 5.8]))
+MOVING.append(dict(name="PressDoor", pivot=[-21, F, -53.75], parts=[dict(name="Leaf", size=[.4, 8, 5.9], at=[-22.2, F + 4, -53.75], look="Metal")], attr=dict(Kind="slide", Flag="door_press", Seconds=1.4, Sound="door_slide"), move=[0, 0, -5.8]))
 MOVING.append(dict(name="Skylight", pivot=[-10.6, 18.7, -12], parts=[dict(name="Frame", size=[5.2, .2, 7.4], at=[-8, 18.8, -12], look="Glass", tr=.5)], attr=dict(Kind="door", Flag="skylight", Seconds=1.2, Sound="window_open"), roll=75))
 MOVING.append(dict(name="SafeDoor", pivot=[-2.28, F, -74.5], parts=[dict(name="Door", size=[3.4, 3.8, .5], at=[-3.8, F + 2.67, -74.4], look="Metal")], attr=dict(Kind="door", Flag="safe", Seconds=1.6, Sound="safe_open"), open=112))
 MOVING.append(dict(name="MainSwitch", pivot=[7, F + 4, -25.7], parts=[dict(name="Arm", size=[.24, 1.5, .24], at=[7, F + 4.75, -25.7], look="Red")], attr=dict(Kind="lever", Flag="dark_house", Seconds=.3, Sound="switch_main", Thin=True), pitch=-125))
-NAME = (-3.6, F + 1.2)                                   # the big painted name, 12.4 x 5, over steps and porch: seen from the gate. Foot of m5:NameWall
+NAME = (-3.6, F + 2)                                     # the big painted name, 12.4 x 5, over steps and porch: seen from the gate. Foot of m5:NameWall
 MOVING.append(dict(name="PaintOver", pivot=[NAME[0], NAME[1], 1], parts=[dict(name="Paint", size=[12.4, 5, .06], at=[NAME[0], NAME[1] + 2.5, 1.09], look="Paint")], attr=dict(Kind="hide", Flag="wiped", Thin=True)))
 MOVING.append(dict(name="NameWall", pivot=[NAME[0], NAME[1], 1], parts=[dict(name="Name", size=[12.4, 5, .04], at=[NAME[0], NAME[1] + 2.5, 1.02], look="Sign", text="DANIEL & ELENA")], attr=dict(), model="m5:NameWall"))
 MOVING.append(dict(name="Bar", pivot=[15, 3.4, -.3], parts=[dict(name="Bar", size=[5.6, .4, .3], at=[15, 3.4, -.3], look="Wood")], attr=dict(Kind="drop", Flag="yarddoor", Fall=3.2, Thin=True, Sound="wood_drop")))
@@ -280,7 +282,7 @@ mark("BIGMAN", 7, F, -27.4, 7, -25, "at the main switch, back to you")
 mark("BigLamp", 9.6, F, -40.6, -2, -54, "he pushes the lamp here")
 mark("Big4", 4.6, F, -46, -3, -58, "four studs from BigYou after the TAP TAP")
 mark("BigYou", 1.8, F, -49, 8, -43, "where you stand when the lamp swings")
-for i, (x, z) in enumerate([(3, -36), (13, -37), (14, -48.5), (1.5, -52), (-13, -56), (-13, -31)]):
+for i, (x, z) in enumerate([(3, -36), (13, -37), (14, -48.5), (1.5, -52), (-14, -56), (-11.8, -35)]):
     mark(f"BigWalk{i+1}", x, F, z, 8, -43, "round the lamp and the press, places he fights from")
 for w, n, x, y, z, lx, lz, t in [("M5_6", "PaperR1", 12.5, F, -66, 12.5, -60, "S, first bag, out of PAPER (door_paper)"), ("M5_7", "WestR1", -28, 0, 26.2, -20, 26.2, "S, first bag, yard west door (door_west)"),
         ("M5_8", "FrontR1", -17, F, -67, -22, -66, "S, second bag, round the corner of the corridor"), ("M5_9", "CountR1", 5, F, -11.4, 0, -24, "S, second bag, through COUNTING (short)"),
@@ -292,7 +294,7 @@ mark("ShortIn", .8, F, -27, 0, -40, "reinforcement: first place out of COUNTING"
 mark("CorridorIn", -18.4, F, -53.8, -4, -58, "reinforcement: first place out of the corridor")
 mark("Extra1", -17, F, -75.4, -17, -62, "S, if you say the wrong number (1 of 2)")
 mark("Extra2", 17, F, -66, 12.5, -60, "S, wrong number (2 of 2)")
-for n, x, y, z, lx, lz, t in [("CoverYard1", 3, 0, 18, 3, 0, "behind the bales"), ("CoverYard2", -11.3, 0, 21, 0, 8, "behind the pallets"), ("CoverPorch", -2, F, 4.6, 5, 23, "over the rail"), ("CoverPress1", 7.2, F, -59.9 + .2, 8, -40, "behind pallet NE"), ("CoverPress2", 4.4, F, -27.2, 4, -44, "behind the stone table"), ("CoverPress3", 17.6, F, -39.6, 8, -52, "behind pallet E"), ("CoverStairsTop", 16.4, F, -22, 15, -5, "head of the stairs"), ("CoverStairsFoot", 13.8, 0, -2.5, 15, -20, "foot of the stairs")]:
+for n, x, y, z, lx, lz, t in [("CoverYard1", 3, 0, 18, 3, 0, "behind the bales"), ("CoverYard2", -11.3, 0, 21, 0, 8, "behind the pallets"), ("CoverPorch", 6, F, 4.6, 8, 23, "over the boards of the rail"), ("CoverPress1", 7.2, F, -59.9 + .2, 8, -40, "behind pallet NE"), ("CoverPress2", 4.4, F, -27.2, 4, -44, "behind the stone table"), ("CoverPress3", 17.6, F, -39.6, 8, -52, "behind pallet E"), ("CoverStairsTop", 16.4, F, -22, 15, -5, "head of the stairs"), ("CoverStairsFoot", 13.8, 0, -2.5, 15, -20, "foot of the stairs")]:
     mark(n, x, y, z, lx, lz, "cover: " + t)
 mark("ROSA", 22.6, 0, 33.2, 21, 23, "Rosa beside her van at the start, if she gets out")
 # camera places: At, LookAt and Fov are attributes (feet and flat look like every mark)
@@ -305,7 +307,7 @@ for n, a, l, fov, t in CAMS:
 # ===== uses =====
 use("wipe", -1.6, F + 3.4, 1.3, [-1.6, F, 3.6], "wipes the paint away, DANIEL & ELENA", Verb="WIPE", Hold=2.5, Flag="wiped", Reach=6)
 use("nail", 2.45, F + 4.2, 1.2, [2.2, F, 3.6], "the nail where the key hung", Verb="TOUCH", Label="THE NAIL")
-use("lock", 7, F + 3.3, 1, [5.6, F, 3.4], "back door, three pins (DOOR way). Then: flag backdoor", Verb="PICK", Label="THE LOCK", Need="!backdoor")
+use("lock", 3.5, F + 3.3, 1, [4.4, F, 3.4], "back door, three pins (DOOR way). Then: flag backdoor", Verb="PICK", Label="THE LOCK", Need="!backdoor")
 use("pipe", 19, 3.6, 1.8, [18.6, 0, 4], "ROOF way: then place PipeTop", Verb="CLIMB", Hold=.8, Reach=6)
 use("pipedown", 18.8, 19.6, -.6, [17.4, 18, -3], "back down: then place PipeFoot", Verb="CLIMB DOWN", Hold=.8, Again=True)
 use("skylight", -5.4, 19, -12, [-3.2, 18, -12], "opens it, the paper bale lies 9 studs under it", Verb="OPEN", Label="SKYLIGHT", Hold=.8, Flag="skylight")
@@ -331,7 +333,7 @@ use("load", 15.2, 3.4, 23, [12.4, 0, 23], "bag into the van (it stands in the ga
 use("van", 14.8, 4.4, 24.6, [12.4, 0, 24], "get in, drive", Verb="GET IN")
 
 # ===== lamps. zone: what `power <zone> off` puts out (flag dark_house). The hanging lamp and the street have their own =====
-COOL, WARM, GREEN, MOON = [214, 228, 255], [255, 214, 160], [214, 240, 214], [150, 176, 230]
+COOL, WARM, GREEN, MOON = [214, 228, 255], [255, 230, 196], [222, 240, 224], [150, 176, 230]
 D = [0, -1, 0]
 lamp("Y1", 15, 9.4, 2.6, COOL, 3.2, 26, 120, [0, -1, .35], "yard", "BarnLampTube", 8, 1)
 lamp("Y2", 5.2, 15.4, 2.6, WARM, 3, 26, 120, [0, -1, .3], "yard", "BarnLamp", 8, 1)

@@ -123,15 +123,15 @@ The van stands in the gate then and closes it: nobody comes in from the street, 
 |BigWalk2|13 6 -37|8 -43|round the lamp and the press, places he fights from|
 |BigWalk3|14 6 -48.5|8 -43|round the lamp and the press, places he fights from|
 |BigWalk4|1.5 6 -52|8 -43|round the lamp and the press, places he fights from|
-|BigWalk5|-13 6 -56|8 -43|round the lamp and the press, places he fights from|
-|BigWalk6|-13 6 -31|8 -43|round the lamp and the press, places he fights from|
+|BigWalk5|-14 6 -56|8 -43|round the lamp and the press, places he fights from|
+|BigWalk6|-11.8 6 -35|8 -43|round the lamp and the press, places he fights from|
 |WestIn|-17.4 0 26.2|10 20|reinforcement: first place in the yard|
 |PaperIn|12.5 6 -58|6 -44|reinforcement: first place in PRESSROOM|
 |ShortIn|0.8 6 -27|0 -40|reinforcement: first place out of COUNTING|
 |CorridorIn|-18.4 6 -53.8|-4 -58|reinforcement: first place out of the corridor|
 |CoverYard1|3 0 18|3 0|cover: behind the bales|
 |CoverYard2|-11.3 0 21|0 8|cover: behind the pallets|
-|CoverPorch|-2 6 4.6|5 23|cover: over the rail|
+|CoverPorch|6 6 4.6|8 23|cover: over the boards of the rail|
 |CoverPress1|7.2 6 -59.7|8 -40|cover: behind pallet NE|
 |CoverPress2|4.4 6 -27.2|4 -44|cover: behind the stone table|
 |CoverPress3|17.6 6 -39.6|8 -52|cover: behind pallet E|
@@ -161,7 +161,7 @@ The van stands in the gate then and closes it: nobody comes in from the street, 
 |---|---|---|---|
 |wipe|-1.6 9.4 1.3|Verb=WIPE Hold=2.5 Flag=wiped Reach=6|wipes the paint away, DANIEL & ELENA|
 |nail|2.5 10.2 1.2|Verb=TOUCH Label=THE NAIL|the nail where the key hung|
-|lock|7 9.3 1|Verb=PICK Label=THE LOCK Need=!backdoor|back door, three pins (DOOR way). Then: flag backdoor|
+|lock|3.5 9.3 1|Verb=PICK Label=THE LOCK Need=!backdoor|back door, three pins (DOOR way). Then: flag backdoor|
 |pipe|19 3.6 1.8|Verb=CLIMB Hold=0.8 Reach=6|ROOF way: then place PipeTop|
 |pipedown|18.8 19.6 -0.6|Verb=CLIMB DOWN Hold=0.8 Again=yes|back down: then place PipeFoot|
 |skylight|-5.4 19 -12|Verb=OPEN Label=SKYLIGHT Hold=0.8 Flag=skylight|opens it, the paper bale lies 9 studs under it|
@@ -196,7 +196,7 @@ The van stands in the gate then and closes it: nobody comes in from the street, 
 ## Moving things
 |Name|Pivot|Attributes|
 |---|---|---|
-|BackDoor|3 6 0.5|Kind=door Flag=backdoor Seconds=1.0 Sound=door_open SoundShut=door_shut|
+|BackDoor|7.5 6 0.5|Kind=door Flag=backdoor Seconds=1.0 Sound=door_open SoundShut=door_shut|
 |YardDoor|17.4 0 0.5|Kind=door Flag=yarddoor Seconds=1.3 Sound=door_steel|
 |CorridorDoor|-21.5 6 -23.9|Kind=door Flag=door_corr Sound=door_open SoundShut=door_shut|
 |StoreDoor|-6.2 6 -61.5|Kind=door Flag=door_store Sound=door_open|
@@ -207,7 +207,7 @@ The van stands in the gate then and closes it: nobody comes in from the street, 
 |Skylight|-10.6 18.7 -12|Kind=door Flag=skylight Seconds=1.2 Sound=window_open|
 |SafeDoor|-2.3 6 -74.5|Kind=door Flag=safe Seconds=1.6 Sound=safe_open|
 |MainSwitch|7 10 -25.7|Kind=lever Flag=dark_house Seconds=0.3 Sound=switch_main Thin=yes|
-|PaintOver|-3.6 7.2 1|Kind=hide Flag=wiped Thin=yes|
+|PaintOver|-3.6 8 1|Kind=hide Flag=wiped Thin=yes|
 |Bar|15 3.4 -0.3|Kind=drop Flag=yarddoor Fall=3.2 Thin=yes Sound=wood_drop|
 |ShortBar|0.8 9.4 -25.3|Kind=drop Flag=short Fall=3.2 Thin=yes Sound=wood_drop|
 |Bag1|-10.5 8.4 -71.8|Kind=item Id=bag1 Thin=yes|

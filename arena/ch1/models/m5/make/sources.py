@@ -4,7 +4,7 @@ import json, os, sys, urllib.request
 import kit_paths
 sys.path.insert(0, kit_paths.MONEY); os.environ['HIT_WORK_MONEY'] = kit_paths.WORK
 import sources as S
-TEX = 'wood_table_worn wood_cabinet_worn_long brown_planks_05 rough_linen green_metal_rust blue_metal_plate rusty_metal_04 worn_plaster_wall rough_plaster_broken brick_wall_001 brown_leather'.split()
+TEX = 'concrete_wall_006 wood_table_worn wood_cabinet_worn_long brown_planks_05 rough_linen green_metal_rust blue_metal_plate rusty_metal_04 worn_plaster_wall rough_plaster_broken brick_wall_001 brown_leather'.split()
 FONTS = {'AbrilFatface': 'abrilfatface/AbrilFatface-Regular.ttf', 'Kalam': 'kalam/Kalam-Regular.ttf', 'KalamB': 'kalam/Kalam-Bold.ttf', 'PermanentMarker': 'permanentmarker/PermanentMarker-Regular.ttf', 'Reenie': 'reeniebeanie/ReenieBeanie.ttf', 'Oldstandard': 'oldstandardtt/OldStandardTT-Bold.ttf', 'Oswald': 'oswald/Oswald%5Bwght%5D.ttf'}
 if __name__ == '__main__':
     for n in TEX:

@@ -9,14 +9,14 @@ for _, n in { "Moving", "Marks", "Areas", "Uses", "Paths" } do
 end
 
 local LOOK = { -- { material, variant, colour }
-	earth = { "Ground", "", { 74, 72, 66 } }, mud = { "Mud", "", { 82, 76, 68 } }, grass = { "Grass", "", { 66, 78, 66 } }, lawn = { "Grass", "", { 74, 88, 72 } }, gravel = { "Pebble", "", { 128, 126, 120 } },
+	earth = { "Ground", "", { 110, 106, 96 } }, mud = { "Mud", "", { 122, 114, 102 } }, grass = { "Grass", "", { 104, 122, 104 } }, lawn = { "Grass", "", { 112, 134, 108 } }, gravel = { "Pebble", "", { 128, 126, 120 } },
 	rock = { "Rock", "", { 86, 88, 90 } }, stone = { "Limestone", "", { 138, 136, 130 } }, ditch = { "Concrete", "M1_ConcreteWet", { 190, 194, 198 } }, road = { "Asphalt", "M1_AsphaltWet", { 255, 255, 255 } }, log = { "Wood", "", { 92, 74, 58 } },
-	hedge = { "LeafyGrass", "", { 58, 78, 56 } }, lime = { "Plaster", "", { 176, 172, 160 } }, peeled = { "Plaster", "", { 138, 138, 130 } }, wallpaper = { "Plaster", "", { 126, 138, 132 } }, tilewall = { "Plaster", "", { 168, 176, 172 } },
+	hedge = { "LeafyGrass", "", { 92, 120, 88 } }, lime = { "Plaster", "", { 176, 172, 160 } }, peeled = { "Plaster", "", { 138, 138, 130 } }, wallpaper = { "Plaster", "", { 126, 138, 132 } }, tilewall = { "Plaster", "", { 168, 176, 172 } },
 	stonefloor = { "Slate", "", { 110, 110, 108 } }, claytile = { "Slate", "", { 132, 110, 98 } }, check = { "Marble", "", { 176, 176, 172 } }, marble = { "Marble", "", { 206, 204, 198 } }, boards = { "WoodPlanks", "", { 104, 82, 66 } },
-	carpet = { "Fabric", "", { 92, 46, 50 } }, concrete = { "Concrete", "M1_ConcreteDry", { 255, 255, 255 } }, roof = { "Slate", "", { 84, 86, 90 } }, tiles = { "Slate", "", { 120, 92, 82 } }, iron = { "Metal", "", { 50, 53, 57 } }, glass = { "Glass", "", { 150, 176, 196 } },
+	carpet = { "Fabric", "", { 92, 46, 50 } }, concrete = { "Concrete", "M1_ConcreteDry", { 255, 255, 255 } }, roof = { "Slate", "", { 84, 86, 90 } }, tiles = { "Slate", "", { 120, 92, 82 } }, iron = { "Metal", "", { 50, 53, 57 } }, glass = { "Glass", "", { 150, 176, 196 } }, bar = { "Wood", "", { 96, 88, 78 } },
 }
 local BODY = { -- colours of the plain bodies that keep the place of a finished model
-	wood = { "Wood", 104, 78, 56 }, bark = { "Wood", 74, 62, 54 }, van = { "Metal", 176, 178, 178 }, case = { "Plastic", 52, 56, 54 }, iron = { "Metal", 66, 70, 74 }, stone = { "Limestone", 150, 148, 142 }, hedge = { "LeafyGrass", 58, 78, 56 },
+	wood = { "Wood", 140, 116, 94 }, bark = { "Wood", 74, 62, 54 }, van = { "Metal", 176, 178, 178 }, case = { "Plastic", 52, 56, 54 }, iron = { "Metal", 104, 108, 112 }, stone = { "Limestone", 150, 148, 142 }, hedge = { "LeafyGrass", 58, 78, 56 },
 	cloth = { "Fabric", 118, 122, 116 }, white = { "SmoothPlastic", 188, 188, 180 }, leather = { "Leather", 82, 56, 46 }, hat = { "Fabric", 214, 204, 180 }, curtain = { "Fabric", 70, 84, 82 },
 }
 local OFF = { CanCollide = false, CanQuery = false }
@@ -37,7 +37,7 @@ for _, b in L.boxes do
 	end
 	if b.look == "glass" then -- a closed window: feet and shoulders stop, light goes through
 		p.Transparency, p.CanCollide, p.CanQuery = 0.7, true, false
-	elseif b.f == "Buildings" or p.Size.Magnitude > 20 then
+	elseif b.shadow or b.f == "Buildings" or p.Size.Magnitude > 20 then
 		p.CastShadow = true
 	end
 end
@@ -165,7 +165,7 @@ M:start(V(s[1], s[2], s[3]), V(s[4], s[5], s[6]))
 M:sky("M1_SkySide", "M1_SkyUp", "M1_SkyDown")
 local C = Color3.fromRGB
 M:look({ -- storm: cold and blue, but a phone must still show where the wall ends and the door begins
-	ClockTime = 10, Latitude = 75, Brightness = 0.35, Ambient = C(70, 80, 100), OutdoorAmbient = C(78, 90, 114), EnvDiffuse = 0.2, EnvSpecular = 1, Exposure = 0.25, ShiftTop = C(196, 212, 255),
+	ClockTime = 10, Latitude = 75, Brightness = 0.9, Ambient = C(104, 116, 140), OutdoorAmbient = C(112, 126, 154), EnvDiffuse = 0.2, EnvSpecular = 1, Exposure = 0.25, ShiftTop = C(196, 212, 255),
 	AtmoDensity = 0.27, AtmoOffset = 0, AtmoHaze = 1.5, AtmoColor = C(58, 70, 92), AtmoDecay = C(40, 48, 66),
 	CCContrast = 0.04, CCSaturation = -0.05, CCBrightness = 0.01, CCTint = C(248, 251, 255),
 	BloomIntensity = 0.5, BloomSize = 20, BloomThreshold = 1.1,
