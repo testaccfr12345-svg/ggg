@@ -801,3 +801,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-28 Sent him one picture with all 6 waiting updates (Uncle Stone, quest pop-ups, faster night, no circle on X, Quartz logo, friends page + tab icons). Nothing published; waiting for his go. Tapping through the lobby tabs was not tested (character screen blocks the test copy).
 - 2026-12-28 BUG from him: lobby Customize, turning the character is a little laggy on MOBILE only; must turn smoothly. (pending number 7)
 - 2026-12-28 DONE pending 7: Customize turning on touch. Cause: camera jumped to every raw finger update (9 deg jumps, then still frames) + item models loading at the same time. Now eased every frame, short glide after release, loading pauses while turning. PC unchanged. Engine test old vs new ok; real phone not tested.
+- 2026-12-28 Lobby main menu: Genetics icon = REDO with a new design; Customize icon = keep the design, make it sharp (his looks blurry).
