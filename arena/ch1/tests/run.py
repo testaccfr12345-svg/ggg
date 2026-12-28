@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """run.py lab|m1 [RUN ...] [--real] [--place FILE] [--secs N] [--lag MS] [--log]: bots play whole parts in the engine, nothing is drawn.
 
-  run.py lab                     all runs of the test part: walk falls pause quit
+  run.py lab                     all runs of the test part: walk falls pause quit lost
   run.py m1 quiet loud           runs of Mission 1 (quiet loud rush wrong falls papers late bottles patient nopistol)
   --real    the real brains instead of puppets (the bot still says who falls)
 Builds the place first (tools/build.py), keeps it in the scratch folder. Exit code 0 = every run got to its end without an error, a warning of our scripts, a WRONG.
@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "tools"))
 import build, core, play
 
-RUNS = {"lab": ("Map_Lab", "bot_lab.lua", {"walk": 260, "falls": 420, "pause": 300, "quit": 420}),
+RUNS = {"lab": ("Map_Lab", "bot_lab.lua", {"walk": 260, "falls": 420, "pause": 300, "quit": 420, "lost": 420}),
         "m1": ("Map_M1", "bot_m1.lua", {"quiet": 480, "loud": 620, "rush": 420, "wrong": 720, "falls": 760, "papers": 520, "late": 620, "bottles": 480, "patient": 560, "nopistol": 760})}
 
 

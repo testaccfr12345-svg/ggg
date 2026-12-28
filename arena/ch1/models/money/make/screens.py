@@ -93,7 +93,9 @@ def sheet():
     for i, k in enumerate((0, 2, 4, 5)): O2 = pics[k].resize((106, 80), Image.LANCZOS); p.paste(O2, (14 + i % 2 * 110, 42 + i // 2 * 88))
     for i in range(3): d.line([(14, 224 + i * 6), (14 + r.randint(60, 200), 224 + i * 6)], fill=(92, 98, 96))
     d.rectangle([240, 20, 333, 242], fill=(16, 18, 18), outline=(70, 72, 76)); [d.line([(247, 34 + i * 9), (247 + r.randint(14, 76), 34 + i * 9)], fill=(108, 150, 116) if i % 5 else (190, 170, 96), width=2) for i in range(22)]; O.paste(p, (W, 3 * H))
-    p = Image.new('RGB', (W, H), (10, 11, 11)); O.paste(p, (2 * W, 3 * H)); O.save(f'{TEX}/MN_Screens_C.png', optimize=True); d = manifest(); d['sets']['MN_Screens'] = {'C': 'tex/MN_Screens_C.png'}; save_manifest(d); print('sheet Screens')
+    p = Image.new('RGB', (W, H), (10, 11, 11)); O.paste(p, (2 * W, 3 * H)); O.save(f'{TEX}/MN_Screens_C.png', optimize=True)
+    with locked(): d = manifest(); d['sets']['MN_Screens'] = {'C': 'tex/MN_Screens_C.png'}; save_manifest(d)
+    print('sheet Screens')
 
 
 if __name__ == '__main__':

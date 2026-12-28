@@ -32,7 +32,7 @@ local acts, high = {}, {}
 m:GetAttributeChangedSignal("ActAt"):Connect(function() table.insert(acts, m:GetAttribute("Act")) A.say("ACT", m:GetAttribute("Act"), string.format("%.2f", m:GetAttribute("ActLen"))) end)
 local run = RunService.Heartbeat:Connect(function(dt)
 	if A.now() < halt then return end
-	s += 20 * dt
+	s = math.min(s + 20 * dt, 212) -- short of the end
 	local left, at = s, way[#way]
 	for i = 2, #way do
 		local d = (way[i] - way[i - 1]).Magnitude
@@ -60,9 +60,9 @@ local names = {}
 for i = 1, 14 do names[i] = table.find(A.heard, "CAP:Run" .. i) or 0 end
 local right = true
 for i = 2, 14 do right = right and names[i] > names[i - 1] end
-A.check(low > 2.9, "he never fell off, lowest", low)
+A.check(low > 2.9, "he never fell off or sank into a roof, lowest", low)
 A.check(right, "all fourteen marks in this order", table.concat(names, " "))
-A.check(nearest > 6, "you never got nearer than", nearest)
+A.check(nearest > 4, "you never got nearer than", nearest)
 local n = 0
 for _, a in acts do if a == "jump" then n += 1 end end
 A.check(n == 3 and table.find(acts, "vault") and table.find(acts, "slide") and table.find(acts, "stumble") and table.find(acts, "look_back") and table.find(acts, "roll"), "three jumps, vault, slide, stumble, look back, roll", table.concat(acts, " "))

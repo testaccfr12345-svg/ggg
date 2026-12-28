@@ -1,5 +1,5 @@
 -- THE HIT: everything you see and hear of a man with a gun (StarterPlayerScripts). How he moves is worked out in SoldierLife, how he falls in SoldierFall, his fire is the player's own (GunFx).
--- The server only says (attributes): Gun, State, Aim, AimAt, Crouch, ReloadAt, ReloadLen, Light, Drawn, Dead, Disarmed, BarkGroup, BarkAt, Dazzled (until when headlights blind him), Tell (his watch glows), Tap + TapAt (his ring on wood). What the player's bullets do to him comes from GunHit in the same frame, the server confirms it later.
+-- The server only says (attributes): Gun, State, Aim, AimAt, Crouch, ReloadAt, ReloadLen, Light, Drawn, Dead, Disarmed, BarkGroup, BarkAt, Dazzled (until when headlights blind him), Tell (his watch glows), StrikeAt (a blow, Moves.STRIKE), Silent (no steps), Tap + TapAt (his ring on wood). What the player's bullets do to him comes from GunHit in the same frame, the server confirms it later.
 -- Who draws him: a man is mine as long as Moves.mine(model) says so and nobody has him in Grabbed. While he acts (Act), sits (Seat) or has the gun in his belt PeopleAnim draws him; taking him over I blend from where his blocks are.
 -- The three nearest are worked out in every picture. The others in every second one, the picture between is the middle of two (so they run as smooth), behind you in every fourth: his steps must be heard.
 local Players = game:GetService("Players")
@@ -580,6 +580,14 @@ function onAttribute(r, name)
 		dropGun(r, r.hrp.CFrame.LookVector)
 	elseif name == "Tell" and not r.fall then
 		watch(r, r.a.Tell == true)
+	elseif name == "StrikeAt" and r.a.StrikeAt and not r.fall then
+		local at = r.a.StrikeAt
+		Mix.at(r.hrp, "cloth_grab", { loud = 0.8 })
+		task.delay(Moves.STRIKE.contact - 0.08, function()
+			if r.a.StrikeAt == at and not r.fall then
+				Mix.at(r.hrp, "fight_swing")
+			end
+		end)
 	elseif name == "TapAt" and r.a.TapAt and not r.fall then
 		tap(r)
 	end
@@ -692,6 +700,10 @@ local function stepAlive(r, dt, two)
 	if blind then
 		tw, pt = math.clamp(tw + 0.65, -MAX_TWIST, MAX_TWIST), -0.45
 	end
+	local blow = a.StrikeAt and Clock.now() - a.StrikeAt -- the gun goes up beside his ear and comes down on you
+	if blow and (blow < 0 or blow > Moves.STRIKE.length + 0.1) then
+		blow = nil
+	end
 	local ease = 1 - math.exp(-(aiming and 11 or 5) * dt)
 	r.twist += (tw - r.twist) * ease
 	r.pitch += (pt - r.pitch) * ease
@@ -708,9 +720,10 @@ local function stepAlive(r, dt, two)
 		state = state == "flee" and "combat" or state
 	end
 	q.vel, q.turn, q.state, q.aim, q.twist, q.pitch, q.crouch, q.reload, q.kick = here:VectorToObjectSpace(r.vel), r.turn, state, r.aimK, r.twist, r.pitch, r.crouchK, t, r.kick
+	q.strike = blow
 	q.long, q.at, q.mark, q.ready, q.pump = a.ReloadLen, here, aiming and at and here:PointToObjectSpace(at) or nil, a.Light == true or a.Wary == true or blind, os.clock() - r.shotAt
 	local J = r.life:step(dt, q)
-	if J.foot then
+	if J.foot and not a.Silent then
 		Steps.npc(r.hrp, r.vel.Magnitude)
 	end
 	local b, k = r.back, 1

@@ -1,10 +1,11 @@
 -- THE HIT: every word of the chapter in one place (ReplicatedStorage.Lines), both sides. The words stand in Missions.<ID>_Words (made out of the script) or in the field `lines` of <ID>_Data.
---   Lines.get(id) -> { id, who, text, stay, mood, fx, shout, name } | nil     a spoken line. The part that runs is asked first, "M2:C4" asks for that one
---       who = who says it (WHO, "YOU"), name = what stands before the words (data.names = { BETO = "MAN" } as long as nobody has said his name), fx = "radio" | "phone" | "head" | nil
+--   Lines.get(id) -> { id, who, text, stay, mood, fx, shout, quiet, name } | nil     a spoken line. The part that runs is asked first, "M2:C4" asks for that one
+--       who = who says it (WHO, "YOU"), name = what stands before the words (data.names = { BETO = "MAN" } as long as nobody has said his name), fx = "radio" | "phone" | "head" | nil. The writer's fx shout and whisper become shout = true and quiet = true
 --       stay = seconds until the next one: length of the voice + GAP. No voice yet: what the writer gave, else 0.6 + letters / 14
 --   Lines.phone(id) -> { id, who, text, stay, gap } | nil      a message on his phone. gap = seconds until the next one of the same burst
 --   Lines.word(kind, id) -> anything | nil     captions, hints, papers, choices, objectives ... of the part that runs
 --   Lines.all(kind) -> table               all of them, never nil
+--   Lines.papers() -> { ids }              what he can find and read in the part that runs
 --   Lines.voice(id) -> entry of VoiceData | nil
 local RS = game:GetService("ReplicatedStorage")
 local Missions = RS:WaitForChild("Missions")
@@ -92,8 +93,8 @@ function Lines.get(id)
 	if not made[l] then
 		id = string.match(tostring(id), "([^:]+)$")
 		local v, text = Lines.voice(id, part), l.text or l.words or l[2] or ""
-		local who, fx = l.who or l[1], l.fx ~= "dry" and l.fx or nil
-		made[l] = { id = id, part = part, who = who, text = text, mood = l.mood, fx = fx, shout = l.shout or l.mood == "shout" or nil, name = l.name or part and called(part, who) or who,
+		local who, fx = l.who or l[1], (l.fx == "radio" or l.fx == "phone" or l.fx == "head") and l.fx or nil -- room, shout, whisper, dry: he stands here, the voice comes from him
+		made[l] = { id = id, part = part, who = who, text = text, mood = l.mood, fx = fx, shout = l.shout or l.mood == "shout" or l.fx == "shout" or nil, quiet = l.quiet or l.fx == "whisper" or nil, name = l.name or part and called(part, who) or who,
 			stay = v and v.len + (l.gap or GAP) or l.stay or math.max(1.2, 0.6 + letters(text) / 14) }
 	end
 	return made[l]

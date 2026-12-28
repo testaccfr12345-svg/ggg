@@ -7,13 +7,14 @@
 
 00_settings.lua     -
 10_materials.lua    -
+11_film_materials.lua -
 20_guns.lua         -                    arena/guns/sim/rigs/rigs.json
 21_gunlooks.lua     -                    arena/guns/blender/looks/*/install.json
 22_tools.lua        -
 25_ui.lua           -
 26_fx.lua           -
 30_soldier.lua      makes=ServerStorage.Enemies.Soldier after=21_gunlooks.lua    arena/ch1/src/shared/SoldierMoves.lua
-40_film_sets.lua    makes=ReplicatedStorage.Sets after=10_materials.lua    arena/ch1/build/data/catalog.json
+40_film_sets.lua    makes=ReplicatedStorage.Sets after=10_materials.lua    arena/ch1/build/data/catalog.json arena/ch1/film/sets/looks.json
 45_menu.lua         menu
 55_map_m5.lua       map=Map_M5 makes=ServerStorage.Maps.Map_M5    arena/ch1/maps/Map_M5/layout.json
 56_map_m6.lua       map=Map_M6 makes=ServerStorage.Maps.Map_M6    arena/ch1/build/data/catalog.json arena/ch1/build/data/m6_layout.json

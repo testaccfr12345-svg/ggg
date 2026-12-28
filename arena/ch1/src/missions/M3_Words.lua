@@ -25,7 +25,7 @@ W.lines = {
 	["M3_M3_1_06"] = { who = "M3_1", text = "Bell's coming. You won't hear a thing.", mood = "calm, tired, matter-of-fact", fx = "radio", gap = 0.3 },
 	["M3_M3_2_13"] = { who = "M3_2", text = "That's not Rulo. That's not him!", say = "That's not Roolo. That's *not* him!", mood = "shocked, shouting, afraid", fx = "radio", gap = 0.3 },
 	["M3_M3_1_07"] = { who = "M3_1", text = "That was Laundry!", mood = "alarmed, shouting, hoarse", fx = "radio", gap = 0.3 },
-	["M3_M3_3_04"] = { who = "M3_3", text = "Laundry! Shoot at Laundry!", mood = "shouting, panicked, sharp", fx = "radio", gap = 0.3 },
+	["M3_M3_3_04"] = { who = "M3_3", text = "Laundry! He's at Laundry!", mood = "shouting, panicked, sharp", fx = "radio", gap = 0.3 },
 	["M3_MARCO_01"] = { who = "MARCO", text = "Hold it still.", mood = "calm, warm, very close", fx = "room", gap = 0.6 },
 	["M3_YOU_01"] = { who = "YOU", text = "There's five of them.", mood = "quiet, dry, to himself", fx = "dry", gap = 0.6 },
 	["M3_YOU_02"] = { who = "YOU", text = "That's us.", mood = "quiet, surprised, almost no voice", fx = "dry", gap = 0.4 },

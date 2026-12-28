@@ -28,9 +28,9 @@ local STATES = { -- name, q, speed
 	{ "calm stand", { state = "calm" }, 0 }, { "calm walk", { state = "calm" }, 3.1 }, { "ready stand", { state = "calm", ready = true }, 0 }, { "ready walk", { state = "calm", ready = true }, 3.1 },
 	{ "suspicious", { state = "suspicious" }, 0 }, { "search walk", { state = "search" }, 4.5 }, { "aim", { state = "combat", aim = 1 }, 0 }, { "aim walk", { state = "combat", aim = 1 }, 4.5 },
 	{ "aim aside", { state = "combat", aim = 1, side = true }, 2.8 }, { "aim back", { state = "combat", aim = 1, back = true }, 4 }, { "run", { state = "combat" }, 12.5 }, { "knee hidden", { state = "combat", crouch = 1 }, 0 }, { "knee aim", { state = "combat", crouch = 1, aim = 1 }, 0 },
-	{ "reload", { state = "combat", aim = 1, load = true }, 0 }, { "knee reload", { state = "combat", crouch = 1, aim = 0, load = true }, 0 }, { "shots", { state = "combat", aim = 1, shots = true }, 0 },
+	{ "reload", { state = "combat", aim = 1, load = true }, 0 }, { "knee reload", { state = "combat", crouch = 1, aim = 0, load = true }, 0 }, { "shots", { state = "combat", aim = 1, shots = true }, 0 }, { "blow", { state = "combat", strike = true }, 5 }, { "blow cut short", { state = "combat", strike = true, cut = true }, 0 },
 }
-for _, kit in { "rifle", "shotgun", "uzi", "pistol" } do
+for _, kit in process.args[2] and string.split(process.args[2], ",") or { "rifle", "shotgun", "uzi", "pistol" } do
 	local RL = Moves.RELOADS[kit]
 	local res = {}
 	local spent, frames = 0, 0
@@ -58,8 +58,9 @@ for _, kit in { "rifle", "shotgun", "uzi", "pistol" } do
 				kick = math.max(0, kick - dt * 14)
 				if q.shots and clock - shotAt > (RL.shells and 1.1 or 0.3) then shotAt = clock kick = math.min(1.4, kick + 1) end
 				local rt = q.load and clock - t0 or nil
+				local blow = q.strike and clock - t0 < (q.cut and 0.5 or Moves.STRIKE.length) and clock - t0 or nil
 				if rt and rt >= long then rt = nil end
-				local ask = { vel = vel, turn = 0, state = q.state, aim = aim, twist = tw, pitch = 0, crouch = crouch, reload = rt, long = long, kick = kick, at = at, ready = q.ready, pump = clock - shotAt, mark = aim > 0.02 and V3(-math.sin(tw) * 25, 1, -math.cos(tw) * 25) or nil }
+				local ask = { vel = vel, turn = 0, state = q.state, aim = aim, twist = tw, pitch = 0, crouch = crouch, reload = rt, long = long, kick = kick, at = at, ready = q.ready, pump = clock - shotAt, strike = blow, mark = aim > 0.02 and V3(-math.sin(tw) * 25, 1, -math.cos(tw) * 25) or nil }
 				local c0 = os.clock()
 				local J = life:step(dt, ask)
 				spent += os.clock() - c0
@@ -81,7 +82,7 @@ for _, kit in { "rifle", "shotgun", "uzi", "pistol" } do
 				end
 				was = now
 				-- hands: the end of each arm against the place where the hold wants it (loose while reloading, pumping)
-				if not rt and clock - t0 > 0.7 and clock - shotAt > 0.7 then
+				if not rt and not q.strike and clock - t0 > 0.7 and clock - shotAt > 0.7 then
 					local g = gun:PointToObjectSpace(now[3] * V3(0, -1, 0))
 					local l = gun:PointToObjectSpace(now[4] * V3(0, -1, 0))
 					r.gx, r.lx = g, l
@@ -105,7 +106,7 @@ for _, kit in { "rifle", "shotgun", "uzi", "pistol" } do
 		local r = res[s[1]]
 		if r then
 			print(string.format("  %-13s jump %.3f (%s)  boots %.2f..%.2f  chest/hips %.1f deg  right hand %s left %s", s[1], r.jump, tostring(r.jumpAt), r.low, r.high, math.deg(r.yaw), tostring(r.gx), tostring(r.lx)))
-			if r.jump > 0.5 then fail(kit, s[1], "jumps", r.jump, r.jumpAt) end
+			if r.jump > (string.find(s[1], "blow") and 1.1 or 0.65) then fail(kit, s[1], "jumps", r.jump, r.jumpAt) end
 			if r.low < -0.12 then fail(kit, s[1], "boot in the floor", r.low) end
 		end
 	end

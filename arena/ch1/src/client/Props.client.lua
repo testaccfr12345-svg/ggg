@@ -17,6 +17,7 @@
 -- 3. CAN BE USED. A part in the folder Uses, its name = the id, the event is use:<id>. Attributes (or the same words with small letters in data.uses, the data wins):
 --      Verb "OPEN" · Label · Hold (s) · Reach (6) · Need = flag or tool he must have, several with a comma, "!x" = must not have · Without = event when he tries it and lacks it (else there is no word at all)
 --      Flag = sets this flag by itself, a door needs no line in a mission · Toggle = true: open and shut again, VerbOn = word while it is open · Again = true: can be used many times · Always = true: also in a beat that does not wait for it
+--      Keep = true: his hand decides (HOLD, LET GO): hold:<id> when he takes it, free:<id> when he lets go too early, use:<id> when he held on for all of Hold
 --      Paper, Photo = id of what he reads (or an entry of the same id in papers), Thread = key in data.threads (a phone). The word shows only while the beat that runs (or the part) waits for use:<id> or away:<id>
 -- 4. LIES BESIDE A FALLEN MAN: data.loot (form: Loot). 5. A fallen man's gun: he walks over it, event rounds:<WHO>, once
 local Players = game:GetService("Players")
@@ -634,9 +635,15 @@ local function prompt(id, u)
 		end,
 		begin = hold and function()
 			grip(true, hold)
+			if u.keep then
+				event("hold:" .. id)
+			end
 		end or nil,
 		cancel = hold and function()
 			grip(false, 0.4)
+			if u.keep then
+				event("free:" .. id)
+			end
 		end or nil,
 		press = function()
 			if not fits(u.need) then

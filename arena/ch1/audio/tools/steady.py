@@ -64,6 +64,9 @@ def main():
     for a in sys.argv[1:]:
         a, _, secs = a.partition(":")
         i, _, r = a.partition("@")
+        if not (kit.fetch.RAW / f"{i}.mp3").exists():
+            print(f"== {i} is not loaded")
+            continue
         x = kit.rec(i)
         f, t = map(float, r.split("-")) if r else (0, len(x) / SR)
         x = x[int(f * SR):int(t * SR)]

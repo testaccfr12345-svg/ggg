@@ -3,7 +3,7 @@
 -- All times are sums of dt: nobody steps him while the world stands still (pause, takedown), afterwards he goes on where he was.
 --   Walker.body(name, cframe, parent, health) -> model      a copy of RS.People.<name>, feet on cframe
 --   Walker.new(model) -> w      w.root w.hum w.yaw w.speed w.mode (nil "go" "turn" "glide" "leap" "line")
---   w:go(goal, o)               o = { speed, pace = fn(w) -> speed, path = points, through = true (passes the goal at full speed), slack, side = studs to the right of his way, shy = false (does not step aside for others), most = no way longer than this, tight = true (a plank: exactly on the line), done = fn(ok) }
+--   w:go(goal, o)               o = { speed, pace = fn(w) -> speed, path = points, through = true (passes the goal at full speed), slack, side = studs to the right of his way, shy = false (does not step aside for others), most = no way longer than this, tight = true (a plank: exactly on the line), quick = true (starts and stops like a man who runs, also when he walks), done = fn(ok) }
 --   w:turn(point or yaw, done, quick)      w:stop()      w:put(cframe)
 --   w:glide(cframe, seconds, done, stay)   through chairs and tables, stay = he is fixed there (sits)
 --   w:leap(to, { speed, rise }, done) -> seconds of the flight      w:line(to, speed, done)   along a rope, a plank, a ladder
@@ -405,16 +405,16 @@ function Walker:line(to, speed, done)
 	local f = (to - self.root.Position) * FLAT
 	self.face, self.stay = f.Magnitude > 0.5 and yawOf(f) or self.yaw, false
 end
--- An arc that ends exactly there. rise = how high over the higher end. Gravity is his own, between 45 and 110: a man of 5 studs who
--- jumps with the gravity of Roblox goes up like a ball
+-- An arc that ends exactly there. rise = how high over the higher end. Gravity is his own, between 34 and 110: for a man of 5 studs the real one
+-- is about 28, with the 196 of Roblox he would go up like a ball
 function Walker:leap(to, o, done)
 	local a = self.root.Position - FEET
 	local dy = to.Y - a.Y
 	local top = math.max(dy, 0) + (o.rise or 0.9)
 	local s = math.sqrt(2 * top) + math.sqrt(2 * (top - dy))
 	local T = math.max(((to - a) * FLAT).Magnitude / (o.speed or 18), s / math.sqrt(110), 0.25)
-	if T > s / math.sqrt(45) then -- a wide gap: he has to go up higher to stay in the air so long
-		local x = T * math.sqrt(45)
+	if T > s / math.sqrt(34) then -- a wide gap: he has to go up higher to stay in the air so long
+		local x = T * math.sqrt(34)
 		top = ((x * x + 2 * dy) / (2 * x)) ^ 2 / 2
 		s = x
 	end
@@ -561,7 +561,8 @@ local function walk(w, dt)
 			end
 		end
 	end
-	local up, down = pace > 8 and 24 or 5, pace > 8 and 30 or 5.5
+	local quick = pace > 8 or o.quick
+	local up, down = quick and 24 or 5, quick and 30 or 5.5
 	local want = pace * slow * math.clamp(1.35 - off / 0.95, 0, 1) -- far off his way he turns first, then he goes
 	if not o.through then
 		want = math.min(want, math.sqrt(2 * down * math.max(0, (rest > 2 and rest or math.min(rest, miss + 0.2)) - (o.slack or 0.05)))) -- on stairs the goal may lie right over his head
@@ -608,8 +609,9 @@ local function walk(w, dt)
 		end)
 	end
 end
-local function lead(w, at, v, dt) -- keeps him on a line through the air, exactly
-	w.root.AssemblyLinearVelocity = v + (at - w.root.Position) * 14 + Vector3.new(0, workspace.Gravity * dt / 2, 0)
+local function lead(w, at, v, dt) -- keeps him on a line through the air, exactly. In the last frame he does not fly past the end of it
+	local left = w.len - w.t
+	w.root.AssemblyLinearVelocity = (left < dt and (w.to - w.root.Position) / dt or v + (at - w.root.Position) * 14) + Vector3.new(0, workspace.Gravity * dt / 2, 0)
 	w.root.AssemblyAngularVelocity = Vector3.zero
 end
 function Walker:with(o) -- for the next moment they walk together: nobody steps aside for the other one
