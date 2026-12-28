@@ -80,10 +80,10 @@ def sheet(title, x0, x1, z0, z1, y0, y1, k, floor, wild=lambda n: True):
     return im
 
 
-a = sheet("Map_M6: whole ground (north up)", -112, 112, -100, 215, -14, 60, 3.4, 26, lambda n: n in ("HILL", "GARDEN", "DITCH", "Sniper", "CUT") or n.startswith("Home") or n in ("M6_1", "M6_2", "M6_3", "M6_4"))
+a = sheet("Map_M6: whole ground (north up)", -112, 112, -100, 215, -14, 60, 3.4, 23, lambda n: n in ("HILL", "GARDEN", "DITCH", "Sniper", "CUT") or n.startswith("Home") or n in ("M6_1", "M6_2", "M6_3", "M6_4"))
 h = (-64, 74, -75, 3)
-g = sheet("ground floor + cellar stairs, y 0", *h, -1, 12, 7.5, 0)
-u = sheet("upper floor, y 14", *h, 13.4, 26, 7.5, 14)
+g = sheet("ground floor + cellar stairs, y 0", *h, -1, 11, 7.5, 0)
+u = sheet("upper floor, y 12", *h, 11.4, 23.9, 7.5, 12)
 c = sheet("cellar, y -12", -64, 10, -48, -20, -12.6, -2, 7.5, -12)
 r = sheet("garden", -64, 30, 0, 63, -.6, 9, 7.5, 0)
 W = a.width + g.width + 20
@@ -94,3 +94,12 @@ y = max(a.height, g.height + u.height + 20) + 20
 im.paste(r, (0, y)); im.paste(c, (r.width + 20, y))
 im.save(HERE / "plan.png", optimize=True)
 print(im.size)
+
+# ----- the tables of the README
+R = HERE / "README.md"
+t = R.read_text().split("## All areas")[0]
+f = lambda v: f"{v:g}"
+t += "## All areas\n|Area|x|z|y|\n|---|---|---|---|\n" + "".join(f"|{a['n']}|{f(a['b'][0])} .. {f(a['b'][1])}|{f(a['b'][4])} .. {f(a['b'][5])}|{f(a['b'][2])} .. {f(a['b'][3])}|\n" for a in L["areas"])
+t += "\n## All uses\n|Use|Place|Attributes|\n|---|---|---|\n" + "".join(f"|{u['n']}|{', '.join(map(f, u['at']))}|{', '.join(f'{k} {v}' for k, v in u['attr'].items())}|\n" for u in L["uses"])
+t += "\n## All marks (place, looks to x z)\n" + " · ".join(f"`{m['n']}` {', '.join(map(f, m['at']))} > {', '.join(map(f, m['look']))}" for m in L["marks"]) + "\n"
+R.write_text(t)

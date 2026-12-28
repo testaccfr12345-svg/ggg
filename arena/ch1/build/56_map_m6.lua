@@ -1,5 +1,5 @@
 -- Map_M6: Vargo's mansion on the hill, night, storm (Mission 6). All numbers: data/m6_layout.json, made by maps/Map_M6/layout.py (names, ways, marks: maps/Map_M6/README.md)
--- The player goes from the hill (z +) to the house (z -). West = x -. Garden and hall y 0, upper floor 14, cellar -12, roof 28, hill 30.
+-- The player goes from the hill (z +) to the house (z -). West = x -. Garden and hall y 0, upper floor 12, cellar -12, roof 25, hill 30.
 local V, CF = Vector3.new, CFrame.new
 local L = K.data("m6_layout.json")
 local M = K.map("Map_M6")

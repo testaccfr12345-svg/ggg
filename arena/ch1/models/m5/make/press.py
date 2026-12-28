@@ -12,7 +12,7 @@ FP = (-3.55, 3.86)                      # flyer
 FA = (2.35, 6.62)                       # feed arm
 LV = (-1.35, 1.75)                      # lever
 MX, MY = 5.75, .86                      # motor
-F = {}; M = {}
+F = {}; F2 = {}; M = {}
 fd = lambda c, n: (1.25 if n[2] > .6 else .30 if n[2] < -.6 else .7 if n[1] > .6 else .25 if n[1] < -.6 else .6) * (.55 if c[2] < -1.2 else 1)
 
 
@@ -65,7 +65,7 @@ def _(s):
         for x, y, r in ((1.98, 3.40, .15), (2.68, 3.40, .15), (2.33, 3.96, .19), (2.94, 4.42, .15), (3.46, 4.63, .17)):
             s.lathe((x, y, z + sz * .10), [(r, 0), (r, .05), (r * .55, .08), (r * .5, .15), (0, .15)], 'steel5', 10, rot=RX(90 * sz))
         # feet of the feeding board
-        s.prism([(4.18, 3.03), (4.62, 3.03), (4.62, 4.4), (4.90, 6.02), (4.60, 6.10), (4.22, 4.4)], z - .08, z + .08, 'pblue', bev=.025)
+        s.prism([(4.18, 3.03), (4.62, 3.03), (4.62, 4.4), (4.92, 6.26), (4.62, 6.24), (4.22, 4.4)], z - .08, z + .08, 'pblue', bev=.025)
         s.prism([(.90, 5.10), (1.10, 5.05), (1.62, 5.46), (1.42, 5.58)], z - .07, z + .07, 'pblue', bev=.02)
     # cross bars, rails of the bed, shaft
     for x in (-4.6, -1.75, 1.45, 4.3): s.box((x, 1.75, 0), (.34, .5, 2 * FZ - FT + .02), 'pblue', .04, skip='zZ')
@@ -74,11 +74,25 @@ def _(s):
     s.cyl((SX, SY, .60), .15, 5.35, 'steel5', 'z', 12)       # shaft of the wheel, through both frames
     for sz in (1, -1): s.lathe((SX, SY, sz * (FZ + FT / 2 - .01)), [(.42, 0), (.42, .06), (.30, .12), (0, .12)], 'pcast', 14, rot=RX(90 * sz))
     s.prism(gear(.42, 14, .10, SX, SY), -.22, .22, 'pcast'); s.cyl((IX, IY, FZ + .22), .12, .66, 'steel5', 'z', 10)
+    f = FZ + FT / 2
+    s.box((-.55, 2.72, f + .085), (1.5, .30, .02), 'brass5', .006, skip='z')
+    s.lathe((LV[0], LV[1], f - .02), [(.34, 0), (.34, .06), (.20, .12), (.12, .12), (.12, .30), (0, .30)], 'pcast', 14, axis='z')
+    s.lathe((LV[0], LV[1] + 1.02, f + .07), [(.0, 0), (.06, .0)], 'hole5', 8, axis='z')
+    for x, y in ((-4.45, 2.92), (-2.4, 2.92), (1.6, 2.92), (4.2, 2.92), (CX - .55, 5.28), (3.0, 5.05)):
+        for sz in (1, -1): s.lathe((x, y + (.13 if y < 5 else .0), sz * FZ), [(.05, 0), (.05, .06), (.10, .08), (.10, .20), (.07, .24), (0, .25)], 'brass5', 8)
+    for x in xs:
+        for y in (.75, 2.35): s.cyl((x, y, f + .10), .075, .07, 'steel5', 'z', 6, caps='top')
+    for x in (-4.2, -2.5, -1.0, .7, 2.2, 3.9): s.cyl((x, .33, f + .11), .07, .07, 'steel5', 'z', 6, caps='top')
+    s.decal('pressplate', (-.55, 2.72, f + .095), (.62, .29), only=['brass5'], depth=.03); s.decal('dplus', (-2.05, 2.90, f), (.52, .30), only=['pblue'], depth=.06, k=.95); s.touch((-1.3, 3.3, f), .9, .6, ['pblue']); s.touch((-.2, 5.0, f), .7, .35, ['pblue'])
+
+
+@unit(F2, 'Tables', floor=True, dens=fd)
+def _(s):
     # tie rods over the drum, tapes
     for x, y in ((-.35, 5.10), (.78, 5.10)): s.cyl((x, y, 0), .07, 2 * FZ - FT + .02, 'steel5', 'z', 8, caps='none')
     # delivery: rollers, tapes, table with the pile of finished sheets
     for x, y in ((-1.16, 4.72), (-3.18, 4.02)): s.cyl((x, y, 0), .11, 2 * FZ - FT + .02, 'steel5', 'z', 10, caps='none')
-    for z in (-1.2, -.6, 0, .6, 1.2): s.prism([(-1.16, 4.83), (-3.18, 4.13), (-3.18, 4.11), (-1.16, 4.81)], z - .05, z + .05, 'tape5'); s.prism([(-1.16, 4.62), (-3.18, 3.92), (-3.18, 3.90), (-1.16, 4.60)], z - .05, z + .05, 'tape5')
+    for z in (-1.2, -.4, .4, 1.2): s.prism([(-1.16, 4.83), (-3.18, 4.13), (-3.18, 4.11), (-1.16, 4.81)], z - .05, z + .05, 'tape5'); s.prism([(-1.16, 4.62), (-3.18, 3.92), (-3.18, 3.90), (-1.16, 4.60)], z - .05, z + .05, 'tape5')
     for sz in (1, -1):
         z = sz * FZ; s.prism([(-1.40, 3.03), (-.95, 3.55), (-.98, 4.82), (-1.26, 4.86), (-1.36, 4.55), (-1.40, 3.6)], z - .07, z + .07, 'pblue', bev=.02)
         s.prism([(-3.95, 3.03), (-2.95, 3.03), (-3.02, 4.12), (-3.32, 4.16), (-3.75, 4.02)], z - .07, z + .07, 'pblue', bev=.02)
@@ -105,15 +119,6 @@ def _(s):
     # step for the man, plate, oil cups, bolts
     for i in range(3): s.box((-.55, .60, 2.32 + i * .43), (3.5, .12, .41), 'wood5', .015)
     for x in (-2.1, 1.0): s.box((x, .32, 2.62), (.10, .46, 1.25), 'pcast', .02, skip='y')
-    f = FZ + FT / 2
-    s.box((-.55, 2.72, f + .085), (1.5, .30, .02), 'brass5', .006, skip='z')
-    s.lathe((LV[0], LV[1], f - .02), [(.34, 0), (.34, .06), (.20, .12), (.12, .12), (.12, .30), (0, .30)], 'pcast', 14, axis='z')
-    s.lathe((LV[0], LV[1] + 1.02, f + .07), [(.0, 0), (.06, .0)], 'hole5', 8, axis='z')
-    for x, y in ((-4.45, 2.92), (-2.4, 2.92), (1.6, 2.92), (4.2, 2.92), (CX - .55, 5.28), (3.0, 5.05)):
-        for sz in (1, -1): s.lathe((x, y + (.13 if y < 5 else .0), sz * FZ), [(.05, 0), (.05, .06), (.10, .08), (.10, .20), (.07, .24), (0, .25)], 'brass5', 8)
-    for x in xs:
-        for y in (.75, 2.35): s.cyl((x, y, f + .10), .075, .07, 'steel5', 'z', 6, caps='top')
-    for x in (-4.2, -2.5, -1.0, .7, 2.2, 3.9): s.cyl((x, .33, f + .11), .07, .07, 'steel5', 'z', 6, caps='top')
     # oil pipe, rag over the frame
     s.tube([(-4.3, 3.02, 1.95), (-4.3, 2.55, 2.10), (-4.0, 2.42, 2.12), (-2.2, 2.42, 2.12), (-1.95, 2.55, 2.10)], .035, 'brass5', 6)
     s.grid(lambda u, v: (-3.6 + (u - .5) * .9 + .05 * math.sin(v * 9), 3.075 - max(0, abs(v - .42) - .16) * 1.5 + .012, 1.86 + max(-.20, min(.20, (v - .42) * 1.2)) + .02 * math.sin(u * 14) * (abs(v - .42) > .16)), 8, 8, 'rag5', back=True)
@@ -121,8 +126,7 @@ def _(s):
     mz = 2.95; s.box((MX, .10, mz - .35), (1.3, .20, 1.3), 'pcast', .03, skip='y'); s.lathe((MX, MY, mz - .95), [(0, 0), (.30, 0), (.48, .08), (.52, .16), (.52, .86), (.46, .96), (.16, .98), (.12, 1.0), (.12, 1.04)], 'pblue', 18, axis='z')
     for k in range(9): a = tau * k / 9; s.box((MX + .53 * math.cos(a), MY + .53 * math.sin(a), mz - .44), (.05, .035, .62), 'pblue', rot=RZ(math.degrees(a)))
     s.box((MX, .30, mz - .43), (.7, .3, .6), 'pcast', .03); s.box((MX + .25, MY + .58, mz - .45), (.36, .26, .42), 'black5', .03); s.tube([(MX + .42, MY + .58, mz - .45), (MX + .72, MY + .40, mz - .45), (MX + .75, .3, mz - .5), (MX + .70, .05, mz - .8), (MX + .2, .05, mz - 1.8)], .05, 'black5', 6)
-    # decals
-    s.decal('pressplate', (-.55, 2.72, f + .095), (.62, .29), only=['brass5'], depth=.03); s.decal('dplus', (-2.05, 2.90, f), (.52, .30), only=['pblue'], depth=.06, k=.95); s.touch((-1.3, 3.3, f), .9, .6, ['pblue']); s.touch((-.2, 5.0, f), .7, .35, ['pblue']); s.touch((3.0, 6.0, 1.8), 1.2, .4, ['wood5'])
+    s.touch((3.0, 6.0, 1.8), 1.2, .4, ['wood5'])
 
 
 surf('formes', col=(96, 96, 98), rough=.4, grime=.4, drip=0, round=.01)
@@ -146,7 +150,7 @@ def wheel(s, cx, cy, r, n, z0, z1, a0, mat, web):
     g = gear(r, n, .11, cx, cy, a0); I = [(cx + (r - .22) * math.cos(a0 + tau * (i - .8) / len(g)), cy + (r - .22) * math.sin(a0 + tau * (i - .8) / len(g))) for i in range(len(g))]
     s.loft([(g, z0), (g, z1)], mat); s.ring(g, I, z1, mat); s.ring(g, I, z0, mat, back=True); m = 24
     s.lathe((cx, cy, 0), [(r - .20, z1), (r - .23, z1 - .06), (.34, z1 - .06), (.30, z1 + .05), (0, z1 + .05)], web, m, axis='z'); s.lathe((cx, cy, 0), [(0, z0 + .06), (r - .20, z0 + .06), (r - .20, z0)], web, m, axis='z')
-    for k in range(5): a = a0 + tau * k / 5; s.lathe((cx + (r * .5 + .06) * math.cos(a), cy + (r * .5 + .06) * math.sin(a), z1 - .06), [(.20 * r, .035), (.185 * r, .035), (.17 * r, .004), (0, .004)], web, 10, axis='z') ; s.lathe((cx + (r * .5 + .06) * math.cos(a), cy + (r * .5 + .06) * math.sin(a), z1 - .054), [(.165 * r, 0), (0, 0)][::1], 'hole5', 10, axis='z')
+    for k in range(5): a = a0 + tau * k / 5; s.lathe((cx + (r * .5 + .06) * math.cos(a), cy + (r * .5 + .06) * math.sin(a), z1 - .06), [(.20 * r, .035), (.185 * r, .035), (.175 * r, .004)], web, 9, axis='z'); s.prism([(cx + (r * .5 + .06) * math.cos(a) + .18 * r * math.cos(tau * i / 9), cy + (r * .5 + .06) * math.sin(a) + .18 * r * math.sin(tau * i / 9)) for i in range(9)], z1 - .06, z1 - .052, 'hole5', caps='top')
 
 
 @unit(M, 'Cylinder', dens=lambda c, n: 1.0 if c[2] < 1.9 else 1.1)
@@ -233,7 +237,7 @@ def _(s):
 
 
 def writer(o):
-    for s, dd in (('Press', F), ('PressMove', M)):
+    for s, dd in (('Press', F), ('PressTable', F2), ('PressMove', M)):
         if o and list(dd)[0] in o: continue
         with bpy.data.libraries.load(f'{BL}/{s}.blend') as (a, b): b.objects = [n for n in dd]
         for q in b.objects: bpy.context.scene.collection.objects.link(q); o[q.name] = finish(q, s)
@@ -243,16 +247,17 @@ def writer(o):
          {'mesh': 'Pulley', 'at': (MX, MY, 0), 'axis': ax, 'spin': round(-360 / cyc * 3 * .825 / .305, 2)}]
     for nm, x, y, r, d in (('RollA', 1.98, 3.40, .27, 1), ('RollB', 2.68, 3.40, .27, 1), ('RollC', 2.33, 3.96, .36, -1), ('RollD', 2.94, 4.42, .24, 1), ('RollE', 3.46, 4.63, .27, -1)): H.append({'mesh': nm, 'at': (x, y, 0), 'axis': ax, 'spin': round(d * 360 / cyc * .5 / r, 2)})
     H += [{'mesh': 'Bed', 'at': (0, 0, 0), 'slide': [2.2, 0, 0], 'note': f'runs to and fro: x = -.2 + 2.2 * cos(turn), one way and back in {cyc} s; -2.4 to +2.0 is the whole way'},
-          {'mesh': 'Flyer', 'at': (*FP, 0), 'axis': ax, 'open': 106, 'note': 'lays the sheet on the pile: quick (.25 s) at the end of every turn, slow back (.6 s)'},
+          {'mesh': 'Flyer', 'at': (*FP, 0), 'axis': ax, 'open': 101, 'note': 'lays the sheet on the pile: quick (.25 s) at the end of every turn, slow back (.6 s)'},
           {'mesh': 'FeedArm', 'at': (*FA, 0), 'axis': ax, 'open': -24, 'note': 'dips once in every turn'}, {'mesh': 'Lever', 'at': (*LV, 0), 'axis': ax, 'open': -26, 'note': 'START: pull it over to the right'}]
-    U5 = {n: (o[n], A) for n in F}; U5.update({n: (o[n], B) for n in M})
+    U5 = {n: (o[n], A) for n in F}; U5.update({n: (o[n], {'set': 'PressTable'}) for n in F2}); U5.update({n: (o[n], B) for n in M})
     write('PressOld', U5, colliders=[((-.15, 1.55, 0), (10, 3.1, 4.1)), ((.2, 4.2, 0), (3.4, 2.4, 4.2)), ((3.4, 5.0, 0), (4.4, 3.4, 4.0)), ((-5.85, 1.95, 0), (2.4, 3.9, 4.0)), ((3.45, 2.0, 2.95), (3.6, 3.7, 1.0)), ((5.8, .75, 2.65), (1.4, 1.5, 1.6)), ((-.55, .33, 2.75), (3.5, .66, 1.3))], hinges=H, tags=['cover'], attrs={'Kind': 'metal', 'Cycle': cyc},
           note='The old press. Front (+z) = flywheel, gears, lever, step. Sheets go in on the right, over the drum, out on the left. cycle attribute = seconds for one sheet. Belt has no movement of its own: let it shiver .01. Use point for START: (-1.35, 4.2, 2.3). Hidden thing: D + E scratched beside the lever. Sound place (0, 3, 0)')
 
 
 if __name__ == '__main__':
-    w = [a for a in sys.argv[1:] if a in ('frame', 'move')]; sys.argv = [a for a in sys.argv if a not in w]
+    w = [a for a in sys.argv[1:] if a in ('frame', 'move', 'table')]; sys.argv = [a for a in sys.argv if a not in w]
     if 'write' in sys.argv: reset(); writer({})
     else:
-        if w != ['move']: steps('Press', F, {}, None)
-        if w != ['frame']: steps('PressMove', M, {'Lever': 1.3, 'Belt': .8}, None)
+        if not w or 'frame' in w: steps('Press', F, {}, None, margin=.0018)
+        if not w or 'table' in w: steps('PressTable', F2, {}, None, margin=.0018)
+        if not w or 'move' in w: steps('PressMove', M, {'Lever': 1.3, 'Belt': .8}, None, margin=.0018)

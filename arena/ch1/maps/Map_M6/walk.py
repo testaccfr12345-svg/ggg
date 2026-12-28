@@ -25,7 +25,11 @@ def world(player=True, props=True):
     g = np.zeros(N, bool)
     for b in L["boxes"]:
         if b.get("solid", True):
-            fill(g, b["b"])
+            q = list(b["b"])
+            for i in (0, 4) if b["look"] == "glass" else ():  # a pane is thinner than a cell
+                if q[i + 1] - q[i] < 1:
+                    q[i], q[i + 1] = q[i] - .5, q[i + 1] + .5
+            fill(g, q)
     for w in L["wedges"]:
         x0, x1, y0, y1, z0, z1 = w["b"]
         lo, hi = (x0, x1) if w["up"][1] == "x" else (z0, z1)
@@ -108,7 +112,7 @@ def main():
     st = standing(world())
     a = near(st, L["start"][:3])
     dist = flood(st, a)
-    roof = lambda m: m["at"][1] == 28
+    roof = lambda m: m["at"][1] == 25
     outside = lambda n: n.startswith("Home") or n in ("CamRoad",)
     sits = lambda m: m["attr"].get("Pose", "").startswith("sit")
     for n, m in marks.items():
@@ -135,7 +139,7 @@ def main():
             for r in (1.5, 2.5, 3.5, 4.5, 5.5):
                 if r < reach:
                     p = [u["at"][0] + r * math.cos(i * math.pi / 12), 0, u["at"][2] + r * math.sin(i * math.pi / 12)]
-                    for y in (30, 14, 0, -12):
+                    for y in (30, 12, 0, -12):
                         if 0 < u["at"][1] - y < 7:
                             c = near(st, [p[0], y, p[2]], .6)
                             ok |= bool(c and dist[c] >= 0)
@@ -167,7 +171,7 @@ def main():
                 print("ORDER", f, "set:", n, "can" if want is False else "can not", "be reached")
     print("doors in their order tested:", ", ".join(c[0] for c in chain[1:]))
     # two ways up: each stair alone must be enough
-    for shut, b in (("marble stairs", [-25, -7, 0, 20, -24, -6]), ("servants' stairs", [-56, -38, 0, 20, -46, -41])):
+    for shut, b in (("marble stairs", [-25, -10, 0, 20, -22, -7]), ("servants' stairs", [-55, -38, 0, 20, -46, -41])):
         g = world()
         fill(g, b)
         s3 = standing(g)
@@ -175,13 +179,13 @@ def main():
         ok = c and flood(s3, near(s3, marks["HALLM"]["at"]))[c] >= 0
         print("without the", shut, "he still gets up:", bool(ok))
         bad += not ok
-    # the rifle: from the hill every man on the roof is seen from the knee up, wherever he walks, and the men on the road too
+    # the rifle: from the hill every man on the roof is seen from the chest up, wherever he walks, and the men on the road too
     g = world(False)
     eye = np.array([marks["Sniper"]["at"][0], marks["Sniper"]["at"][1] + 4.5, marks["Sniper"]["at"][2]])
     far = []
     for n, m in marks.items():
         if roof(m) or n.startswith("Home") and n[4:].isdigit() and int(n[4:]) in (4, 5, 6):
-            for up in (1.6, 4.4):
+            for up in (3.2, 4.4):
                 to = np.array(m["at"]) + [0, up, 0]
                 d = np.linalg.norm(to - eye)
                 for t in np.arange(6, d - .8, .25):
