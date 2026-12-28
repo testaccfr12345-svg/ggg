@@ -812,3 +812,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-28 Handoff prompts: he wants ONE text box with all fixes in it, not one box per fix.
 - 2026-12-28 Wants the lobby 'Latest update' card (bottom left) upgraded. Picture first.
 - 2026-12-28 Update card: sent 3 looks (design/update_card/show.js): 1 same card with icons, 2 big pirate ship picture on top (my pick), 3 small with picture left. Ship picture = own engine shot, kept in the private repo (pending/update_card_ship.png). Texts, date and version 0.1.4 are my examples. His live card has no report button any more (my lobby copy still has it): take the NEWEST lobby before building.
+- 2026-12-28 Update card upgrade: he said nvm. DROPPED, the card stays as it is; don't bring it up again unless he asks.

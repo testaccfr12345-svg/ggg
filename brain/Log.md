@@ -990,3 +990,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28 Handoff prompt = 1 text for everything.
 - 2026-12-28 Upgrade the lobby Latest update card.
 - 2026-12-28 Sent 3 update card designs, waiting for his pick.
+- 2026-12-28 Update card: nvm, dropped.
