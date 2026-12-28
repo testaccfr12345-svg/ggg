@@ -101,11 +101,13 @@ def slots(o):
 def writer(o):
     S = {'set': 'Paper'}; I = Matrix.Identity(4); one = lambda n: copies([(o[n], I)], n + '_1'); P5 = {'attrs': {'Kind': 'cardboard'}}
     if os.path.exists(f'{BL}/Wood.blend'):
-        with bpy.data.libraries.load(f'{BL}/Wood.blend') as (a, b): b.objects = [n for n in ('Pigeon', 'Skid') if n in a.objects]
-        w = {q.name: q for q in b.objects}; [bpy.context.scene.collection.objects.link(q) for q in b.objects]; [finish(q, 'Wood') for q in b.objects]; W = {'set': 'Wood'}
+        w = {}; W = {'set': 'Wood'}
+        for n, k in (('Pigeon', 'Wood'), ('Skid', 'Beam')):
+            with bpy.data.libraries.load(f'{BL}/{k}.blend') as (a, b): b.objects = [n]
+            q = b.objects[0]; bpy.context.scene.collection.objects.link(q); w[n] = finish(q, k)
         e, p = slots(o); E = copies(e, 'Env'); Q = copies(p, 'Eight'); c = o['Cards']; c.data.transform(Matrix.Translation(P(0, 0, 1.335)))
         write('EnvelopeShelf', {'Shelf': (w['Pigeon'], W), 'Envelopes': (E, S), 'PrintShop': (Q, S), 'Cards': (c, S)}, colliders=[((0, 3.3, .68), (8.6, 6.6, 1.36))], tags=['cover'], attrs={'Kind': 'wood'}, pivot='middle of the foot, back at the wall (+z = room)', note='7 x 5 fields with name cards. PrintShop = eight envelopes in the field PRINT SHOP (3rd row, middle, x 0, y 3.0). The field GARAGE is empty, its card is struck out')
-        write('PaperPallet', {'Stack': (o['Stack'], S), 'Skid': (w['Skid'], W)}, colliders=[((0, 1.6, 0), (4.0, 3.2, 3.2))], tags=['cover', 'cardboard'], attrs={'Kind': 'cardboard'}, note='low cover, 3.2 high')
+        write('PaperPallet', {'Stack': (o['Stack'], S), 'Skid': (w['Skid'], {'set': 'Beam'})}, colliders=[((0, 1.6, 0), (4.0, 3.2, 3.2))], tags=['cover', 'cardboard'], attrs={'Kind': 'cardboard'}, note='low cover, 3.2 high')
     write('PaperReam', {'Ream': (one('Ream'), S)}, **P5)
     r = random.Random(3); q = [(o['Ream'], place(-.62 + r.uniform(-.03, .03), i * .325, r.uniform(-.04, .04), r.uniform(-4, 4))) for i in range(4)] + [(o['Ream'], place(.62 + r.uniform(-.03, .03), i * .325, r.uniform(-.04, .04), r.uniform(-4, 4))) for i in range(2)] + [(o['ReamOpen'], place(.62, .65, 0, 6))]
     write('PaperReams', {'Reams': (copies(q, 'Reams'), S)}, colliders=[((0, .6, 0), (2.4, 1.2, 1.6))], **P5)
