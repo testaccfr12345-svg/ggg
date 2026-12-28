@@ -218,8 +218,13 @@ function Run:mark(name) -- where somebody stands: feet and direction
 	if typeof(name) == "CFrame" then
 		return name
 	elseif type(name) == "table" then
-		local at = self:point(name)
-		return CFrame.new(at) * (self.frame.Rotation)
+		local who = type(name[1]) == "string" and (self.stands and self.stands[name[1]] or self.cast[name[1]] and self.cast[name[1]].feet)
+		if who then -- a place beside a person: he stands there and looks at that person
+			local at = who * V(name[2] or 0, name[3] or 0, name[4] or 0)
+			local to = V(who.X, at.Y, who.Z)
+			return (to - at).Magnitude > 0.1 and CFrame.lookAt(at, to) or who.Rotation + at
+		end
+		return CFrame.new(self:point(name)) * self.frame.Rotation
 	end
 	local cf = Places.mark(name)
 	if not cf then
@@ -405,7 +410,9 @@ local function long(run, w) -- seconds one word takes, feet = where people stand
 		return (w.secs or 0.8) + (w.hold or 0.8)
 	elseif kind == "walk" then
 		local who, marks, how = w[2], w[3], w[4]
-		marks = type(marks) == "table" and marks or { marks }
+		if type(marks) ~= "table" or type(marks[2]) == "number" then -- one place, not a list of places
+			marks = { marks }
+		end
 		w.points = {}
 		for i, m in marks do
 			w.points[i] = run:mark(m)
@@ -471,10 +478,7 @@ function DO.line(run, w, e)
 	local a = who and run.cast[who]
 	local where = w.radio and "radio" or w.phone and "phone" or a and a.model
 	if not where and l then
-		where = who == "YOU" and "head" or l.fx or w.at and part(w.at) or Places.man(who) or "head"
-		if who == "YOU" and run.scene.mode ~= "film" then
-			where = "you"
-		end
+		where = w.at and part(w.at) or l.fx or who ~= "YOU" and Places.man(who) or "head" -- his own voice has no place, you hear it in your head
 	end
 	if a then
 		a.model:SetAttribute("Talk", w[2])
@@ -863,6 +867,9 @@ function Stage.play(id, o)
 		run:light()
 		run.sleeper = coroutine.running()
 		run.link = RunService.PreRender:Connect(function(dt)
+			if Control.still() then -- the pause lies over everything
+				return
+			end
 			local fine, more = pcall(run.step, run, math.min(dt, 0.1))
 			local l = run.leads
 			if fine and more and l and run.T <= l.till and Control.free("look") then

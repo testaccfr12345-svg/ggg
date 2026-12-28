@@ -437,7 +437,7 @@ function PHASE.loading(info)
 	end
 	local through = false
 	task.spawn(function()
-		safely("Loader", Loader.run, { title = info.title, line = info.line, short = info.short or info.goOn, kind = info.kind, n = info.n, map = info.map })
+		safely("Loader", Loader.run, { title = info.title, day = info.day, line = info.line, short = info.short or info.goOn, kind = info.kind, n = info.n, map = info.map })
 		through = true
 	end)
 	limit = os.clock() + 40 -- its own limit is 20 s

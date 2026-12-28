@@ -87,11 +87,11 @@ Rules.CONTACT = { side = 0.55, home = 2.2, homeFor = 0.09, face = 2.20, guard = 
 -- the attribute Man of the model says which line. life = what your fists take off him (his Humanoid keeps its own 100 for bullets and blades). hard = damage, tell = length of his tells, poise = balance, circle = studs per second to the side.
 -- sloppy = what wild hammering is worth against him (else FACTOR.sloppy). moods = { from this share of life down, mood }. falls = he goes down once at this share. ends = share at which the fists are over: how = "out" (he is out) or "pistol". first = what he starts with, 1.2 s after the fight began
 Rules.MAN = {
-	brawler = { life = 172, hard = 0.9, tell = 1, poise = 100, moods = { { 1, "cold" }, { 0.62, "angry" }, { 0.38, "scared" } }, falls = 0.62, ends = 0.22, how = "out", circle = 2.4, first = { "jab", "haymaker" } }, -- Beto
+	brawler = { life = 165, hard = 0.85, tell = 1, poise = 100, moods = { { 1, "cold" }, { 0.62, "angry" }, { 0.38, "scared" } }, falls = 0.62, ends = 0.22, how = "out", circle = 2.4, first = { "jab", "haymaker" } }, -- Beto
 	bull = { life = 85, hard = 1.5, sloppy = 0.5, tell = 1.15, poise = 135, moods = { { 1, "cold" }, { 0.55, "angry" } }, ends = 0, how = "out", circle = 1.7, stance = 1.2, first = { "power" } }, -- the loader
 	helper = { life = 120, hard = 0.9, tell = 1.05, poise = 85, moods = { { 1, "nervous" }, { 0.6, "angry" } }, ends = 0.1, how = "out", circle = 2.6, first = { "one_two" } }, -- anybody: half a minute at most
-	guard = { life = 190, hard = 1.25, tell = 0.95, poise = 120, moods = { { 1, "cold" }, { 0.5, "angry" } }, falls = 0.5, ends = 0.1, how = "out", circle = 2.2, stance = 1.1, first = { "one_two", "power" } }, -- a bodyguard: calm, quick, heavy
-	rookie = { life = 290, hard = 1.15, tell = 1, poise = 100, moods = { { 1, "nervous" }, { 0.88, "angry" } }, ends = 0.66, how = "pistol", circle = 2.8, first = { "haymaker" } }, -- Nuevo
+	guard = { life = 160, hard = 1.1, tell = 0.95, poise = 120, moods = { { 1, "cold" }, { 0.5, "angry" } }, falls = 0.5, ends = 0.1, how = "out", circle = 2.2, stance = 1.1, first = { "one_two", "power" } }, -- a bodyguard: calm, quick, heavy
+	rookie = { life = 290, hard = 1, tell = 1, poise = 100, moods = { { 1, "nervous" }, { 0.88, "angry" } }, ends = 0.66, plain = 0.48, how = "pistol", circle = 2.8, first = { "haymaker" } }, -- Nuevo
 }
 -- he does not dance: he takes a few steps (go), stands and looks at you (stand), then the next few, sometimes the other way round (turnBack). lost = seconds without seeing you
 Rules.WALK = { start = 1.2, go = { 0.45, 1.0 }, stand = { 0.35, 0.9 }, turnBack = 0.35, chase = 12.5, chaseFrom = 10, lost = 6 }
@@ -110,7 +110,7 @@ Rules.TURTLE = { after = 0.9, likes = { shove = 6, body3 = 4, haymaker = 2, jab 
 Rules.LOW = { after = 1.0, likes = { shove = 5, body3 = 4, uppercut = 3 } } -- you stay crouched
 -- does his guard catch it? [his hands] = { head, body }
 -- decide = he makes up his mind so long after your punch has started, hands = how much higher or lower his hands are (studs)
-Rules.GUARD = { decide = 0.06, hands = { open = 0, high = 0.35, low = -0.45 }, open = { 0.35, 0.25 }, high = { 0.90, 0.10 }, low = { 0.20, 0.85 }, winding = 0.15, lastOfChain = 0.75, away = 0.88, change = { 0.5, 1.1 }, answer = 0.70, answerWild = 0.95, answerFast = 0.85, heavySeen = 0.55 }
+Rules.GUARD = { decide = 0.06, hands = { open = 0, high = 0.35, low = -0.45 }, open = { 0.35, 0.25 }, high = { 0.90, 0.10 }, low = { 0.20, 0.85 }, winding = 0.15, lastOfChain = 0.75, away = 0.88, change = { 0.5, 1.1 }, answer = 0.55, answerWild = 0.95, answerFast = 0.85, heavySeen = 0.55 }
 Rules.WILD = { clean = 2, cover = 1.2, answers = { "power", "uppercut", "one_two", "swing3" } } -- wild hammering (CHAIN.mash): after so many clean ones he covers his head and answers at once
 Rules.BREAK = { clean = 3, cleanStunned = 4, within = 2.2, away = { 1.1, 2.1 }, afterOwn = 0.40, afterOwnAway = { 0.6, 1.3 }, gap = 6.8, speed = 5 }
 Rules.BALANCE = { back = 16, wait = 1.0, stagger = 1.15, parried = 35 } -- poise per second, how long he stumbles at 0

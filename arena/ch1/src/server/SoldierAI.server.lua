@@ -41,7 +41,7 @@ local BASE = {
 	stroll = 3.1, walk = 4.5, slant = 3.6, side = 2.8, back = 4.0, run = 12.5, -- what the legs of SoldierLife can do without skating
 	sight = 120, fov = 62, fovWide = 100, near = 3, k = 1, hearLoud = 160, hearQuiet = 16, hearRun = 38, hearWalk = 18, ear = 1,
 	react = { 0.28, 0.48 }, call = 1.6, -- until he acts, until he has told the others
-	burst = { 6, 14 }, gap = 0.1, pause = { 0.35, 0.9 }, hit = { 0.65, 0.50 }, reach = { 15, 75 }, miss = 2, -- he keeps shooting; of 100 bullets 50 to 65 hit (the owner)
+	burst = { 8, 16 }, gap = 0.1, pause = { 0.25, 0.65 }, hit = { 0.65, 0.50 }, reach = { 15, 75 }, miss = 2, -- he keeps shooting; of 100 bullets 50 to 65 hit (the owner)
 	mag = 30, reload = 2.6, dmg = 5, limb = 3.5, head = 10,
 	like = 28, keep = 11, knee = { 0.28, 0.40 }, forget = 7, search = 16, patience = { 2, 4.5 }, flinch = 0.35, blade = 14,
 }
@@ -2397,7 +2397,7 @@ end
 workspace.DescendantAdded:Connect(consider)
 
 -- ===== the clock: thoughts one after the other, shots every frame =====
-RunService.Heartbeat:Connect(function()
+RunService.Heartbeat:Connect(Senses.timed(function()
 	if Hub.paused then
 		return
 	end
@@ -2423,7 +2423,7 @@ RunService.Heartbeat:Connect(function()
 		end
 	end
 	deal(t)
-end)
+end))
 
 -- you are down: they stop, look, and one says it
 local function won(plr)

@@ -6,6 +6,7 @@ local function c(r, g, b) return Color3.fromRGB(r, g, b) end
 local LOOK = { -- skin, top, legs, boots, sleeve length
 	MARCO = { c(210, 158, 122), c(58, 78, 102), c(58, 78, 102), c(64, 46, 34), 0.95 }, VARGO = { c(150, 102, 72), c(34, 32, 34), c(98, 98, 104), c(30, 26, 26), 1.62, c(238, 234, 224) },
 	BIGMAN = { c(168, 118, 88), c(30, 29, 31), c(48, 48, 50), c(26, 24, 24), 1.7 }, BODYGUARD = { c(176, 124, 90), c(30, 30, 34), c(44, 44, 50), c(74, 46, 30), 1.05 }, YOU = { c(234, 184, 146), c(44, 46, 52), c(52, 66, 104), c(40, 34, 32), 0.95 },
+	ELENA = { c(196, 148, 118), c(66, 66, 72), c(40, 40, 46), c(32, 28, 28), 1.7 },
 }
 for who, l in LOOK do
 	if not people:FindFirstChild(who) then

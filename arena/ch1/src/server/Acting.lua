@@ -16,7 +16,7 @@ local now = Hub.now
 local FLAT, UP = Vector3.new(1, 0, 1), Vector3.yAxis
 local Acting = {}
 Acting.BASE = {} -- poses that go on; everything else is an act on top of one
-for _, n in { "stand", "stand_wide", "lean_wall", "lean_rail", "sit_chair", "sit_stool", "sit_car", "drive", "kneel", "crouch", "lie", "work_bench", "type", "hands_table", "arms_crossed", "on_phone", "read_phone", "guard", "carry_box", "carry_bag", "hands_up", "hold_wall", "warm", "atback", "feed", "balance" } do
+for _, n in { "stand", "stand_wide", "lean_wall", "lean_rail", "sit_chair", "sit_stool", "sit_car", "drive", "kneel", "crouch", "lie", "work_bench", "type", "hands_table", "arms_crossed", "on_phone", "read_phone", "guard", "carry_box", "carry_bag", "hands_up", "hold_wall", "warm", "atback", "feed", "balance", "pistol_low", "pistol_aim", "rifle_low", "rifle_aim", "shotgun_low", "shotgun_aim" } do
 	Acting.BASE[n] = true
 end
 

@@ -7,14 +7,18 @@
 -- Mix.loop(where, name, o) -> handle          what keeps on sounding (engine, generator, alarm): handle:volume(times, seconds) :speed(x, seconds) :stop(seconds) .sound. o = { loud, speed, fade, near, far, group, keep }
 -- Mix.hush()                                  ends every short sound and every loop without o.keep (after a fall, new part)
 -- Mix.state(name)                             what you are doing: play read puzzle takedown down pause talk stage scene out menu end. scene = the intro film (only the group Scene sounds), stage = a scene in the running map
--- Mix.music(name)                             how tense it is. No instruments in this game: the place itself gets louder (Mix.tones: a low bed and one with a beat, both real machines or wind of that map)
---     none place uneasy watched hunted fight coming silence talk after boss    and the words of Mission 1: WAKE STREET CALL HUNTED QUIET WORKSHOP BALCONY FACE FISTS SILENCE COMING GUNS CHIME LIGHT HOME DOOR
+-- Mix.music(words)                            how tense it is. No instruments in this game: the place itself gets louder: a low bed and a pulse, both real machines or wind of that map
+--     PLACE QUIET PULSE "PULSE fast" SILENCE (the story), with another machine: "PULSE tone_clock", "PULSE fast tone_press": it stays until another one is named or a new map starts
+--     tone_ mains train ship screw cables mast fan blades pump hum press counter wind shutter clock. Finer steps: none place uneasy watched hunted fight boss coming silence talk after
+--     Mission 1 has its own: WAKE STREET CALL HUNTED QUIET WORKSHOP BALCONY FACE FISTS SILENCE COMING GUNS CHIME LIGHT HOME DOOR
 -- Mix.duck(dB) your own shot 6, somebody else's near you 3 · Mix.deaf(seconds, dB) dull ears that come back · Mix.talk(on) somebody speaks, the rest steps back (Voice does it)
 -- Mix.warm(files) Mix.cool(files)             gets files ready, throws them out of the memory again. Mix.list() -> Sounds for ContentProvider:PreloadAsync (Loader)
 -- Mix.slider("Sound" | "Voices", 0..10)       comes from Settings by itself
 -- Mix.G                                       groups: Guns World Air (Out In) Tone Scene Ui · Voice (Radio Phone Head). Whoever makes a Sound of his own puts it into one of them
+-- Mix.find(where) name of a mark, thing or man -> the place or the thing · Mix.spot(where) -> Vector3 · Mix.behind(position) -> a wall in between? · Mix.soft() -> list of all that is no wall for a ray
 local ContentProvider = game:GetService("ContentProvider")
 local PhysicsService = game:GetService("PhysicsService")
+local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
@@ -137,17 +141,20 @@ function Mix.talk(on)
 end
 
 -- ===== short sounds =====
-local function url(file)
-	local id = D.id[file]
+local Ids = RS:FindFirstChild("SoundIds") -- numbers of the files, made by the build out of assets/ids.json
+Ids = Ids and require(Ids) or {}
+local function url(file) -- address of a file, nil = not there: silent
+	local id = Ids[file] or D.id[file]
 	if not id or id == 0 or id == "" then
 		return nil
 	end
 	return type(id) == "number" and "rbxassetid://" .. string.format("%d", id) or id
 end
+Mix.url = url
 local NONE = {}
 local pool, live, last = {}, {}, {}
 local function players(file, flat) -- every file has its own players from the start, so nothing is loaded in the moment it is needed
-	local key = flat and file .. "2" or file
+	local key = flat and file .. " flat" or file
 	local p = pool[key]
 	if not p then
 		p = { at = 0 }
@@ -168,7 +175,7 @@ local function players(file, flat) -- every file has its own players from the st
 	end
 	return p
 end
-local KITS = { "HitMoves", "HitThings", "HitHands", "HitFar" }
+local KITS = { "HitMoves", "HitThings", "HitHands", "HitWork", "HitFar" }
 function Mix.warm(files)
 	local all = {}
 	for _, f in ipairs(files or KITS) do
@@ -184,7 +191,7 @@ function Mix.warm(files)
 end
 function Mix.cool(files)
 	for _, f in ipairs(type(files) == "table" and files or { files }) do
-		for _, key in ipairs({ f, f .. "2" }) do
+		for _, key in ipairs({ f, f .. " flat" }) do
 			for _, e in ipairs(pool[key] or NONE) do
 				e.stop = -1 -- the step takes it out of its list
 				(e.a or e.s):Destroy()
@@ -211,9 +218,9 @@ local function find(where) -- name of a mark -> a place in the world
 	end
 	Places = Places or require(RS:WaitForChild("Places"))
 	local cf = Places.mark(where)
-	local thing = not cf and Places.thing(where)
-	return cf and cf.Position + Vector3.new(0, 3, 0) or thing or nil
+	return cf and cf.Position + Vector3.new(0, 3, 0) or Places.thing(where) or Places.man(where) or nil
 end
+Mix.find = find
 local function spot(where)
 	if typeof(where) == "Vector3" then
 		return where
@@ -231,6 +238,20 @@ look.FilterType, look.IgnoreWater = Enum.RaycastFilterType.Exclude, true
 if PhysicsService:IsCollisionGroupRegistered("Sight") then
 	look.CollisionGroup = "Sight"
 end
+function Mix.soft() -- men, my own body and loose things are no walls and no floor
+	local me = Players.LocalPlayer
+	local list = { workspace.CurrentCamera }
+	if me and me.Character then
+		table.insert(list, me.Character)
+	end
+	for _, name in ipairs({ "Enemies", "Loose", "Crowd", "StageCast" }) do
+		local f = workspace:FindFirstChild(name)
+		if f then
+			table.insert(list, f)
+		end
+	end
+	return list
+end
 local lookAt = -9
 function Mix.behind(to) -- a wall between that place and your ear?
 	local camera = workspace.CurrentCamera
@@ -240,10 +261,9 @@ function Mix.behind(to) -- a wall between that place and your ear?
 		return false
 	end
 	local t = os.clock()
-	if t - lookAt > 2 then -- men, my own body and loose things are no walls
+	if t - lookAt > 2 then
 		lookAt = t
-		local me = game:GetService("Players").LocalPlayer
-		look.FilterDescendantsInstances = { camera, me and me.Character, workspace:FindFirstChild("Enemies"), workspace:FindFirstChild("Loose"), workspace:FindFirstChild("Crowd") }
+		look.FilterDescendantsInstances = Mix.soft()
 	end
 	return workspace:Raycast(ear, way * 0.95, look) ~= nil
 end
@@ -403,14 +423,16 @@ function Mix.hush()
 end
 
 -- ===== how tense it is =====
--- low, beat = dB of the two beds of this map (nil = off), air = dB by which rain and town step back, far = dogs, trains, sirens may be heard, up / down = seconds
+-- low, beat = dB of the two beds of this map (nil = off), speed = how fast the machine runs, air = dB by which rain and town step back, far = dogs, trains, sirens may be heard, up / down = seconds
 local TENSION = {
 	none = { air = 0, far = false, up = 1.5, down = 3 },
 	place = { air = 0, far = true, up = 4, down = 5 },
+	quiet = { low = -11, air = 0, far = true, up = 4, down = 4 },
 	uneasy = { low = -7, air = 0, far = true, up = 5, down = 4 },
 	watched = { low = -2, beat = -15, air = -1, far = false, up = 2, down = 4 },
+	pulse = { low = -8, beat = -5, air = -1, far = false, up = 2, down = 2.5 },
 	hunted = { low = -4, beat = -5, air = -2, far = false, up = 0.6, down = 5 },
-	fight = { low = -8, beat = 0, air = -3, far = false, up = 0.5, down = 6 },
+	fight = { low = -8, beat = 0, air = -3, far = false, up = 0.5, down = 6, speed = 1.12 },
 	boss = { low = -2, beat = 0, air = -2, far = false, up = 1, down = 4 },
 	coming = { low = -9, beat = -3, air = -1, far = false, up = 24, down = 4 }, -- something comes nearer: 24 s
 	talk = { low = -13, air = -2, far = false, up = 1.5, down = 1.5 },
@@ -418,12 +440,44 @@ local TENSION = {
 	after = { air = 0, far = true, up = 4, down = 4 },
 }
 local WORDS = {
-	WAKE = "uneasy", STREET = "place", CALL = "uneasy", HUNTED = "hunted", QUIET = "place", WORKSHOP = "none", BALCONY = "uneasy", FACE = "talk", FISTS = "hunted",
-	SILENCE = "silence", COMING = "coming", GUNS = "fight", CHIME = "after", LIGHT = "uneasy", HOME = "place", DOOR = "none",
+	PLACE = "place", QUIET = "quiet", PULSE = "pulse", ["PULSE fast"] = "fight", SILENCE = "silence",
+	WAKE = "uneasy", STREET = "place", CALL = "uneasy", HUNTED = "hunted", WORKSHOP = "none", BALCONY = "uneasy", FACE = "talk", FISTS = "hunted",
+	COMING = "coming", GUNS = "fight", CHIME = "after", LIGHT = "uneasy", HOME = "place", DOOR = "none",
 }
 local tension, tensionName, tensionAt = TENSION.none, "none", 0
-local tone, airNow = { low = { v = 0 }, beat = { v = 0 } }, 0
-function Mix.music(name)
+local tone, gone, airNow = { low = { v = 0 }, beat = { v = 0 } }, {}, 0
+local function machine(part, name) -- another one takes over, the old one fades
+	local t = tone[part]
+	if t.name == (name or nil) then
+		return
+	end
+	if t.s then
+		if t.v > 0 then
+			table.insert(gone, t)
+		else
+			t.s:Destroy()
+		end
+	end
+	local s, d
+	if name then
+		s, d = Mix.make(name, SoundService, G.Tone)
+	end
+	tone[part] = { name = name or nil, s = s, d = d, v = 0, p = 1 }
+end
+function Mix.tones(low, beat) -- names of loops, or nil. City calls it for every map
+	machine("low", low)
+	machine("beat", beat)
+end
+function Mix.music(words)
+	local name = {}
+	for word in string.gmatch(tostring(words or "none"), "%S+") do
+		if D.loop[word] then
+			machine("beat", word)
+		else
+			table.insert(name, word)
+		end
+	end
+	name = table.concat(name, " ")
 	name = WORDS[name] or TENSION[name] and name or "none"
 	if name == tensionName then
 		return
@@ -436,31 +490,15 @@ end
 function Mix.far() -- may the town make a noise now?
 	return tension.far and talkNow < 0.1
 end
-function Mix.tones(low, beat) -- names of loops, or nil. City calls it for every map
-	for part, name in pairs({ low = low or false, beat = beat or false }) do
-		local t = tone[part]
-		if t.name ~= name then
-			if t.s then
-				t.s:Destroy()
-			end
-			local s, d
-			if name then
-				s, d = Mix.make(name, SoundService, G.Tone)
-			end
-			tone[part] = { name = name, s = s, d = d, v = 0 }
-		end
-	end
-end
 local function tones(dt)
 	for part, t in pairs(tone) do
 		if t.s then
 			local db = tension[part]
 			local want = db and lin(db) or 0
-			local step = dt / (want > t.v and tension.up or tension.down)
 			if want > t.v then
-				t.v = math.min(want, t.v + step * (tensionName == "coming" and math.max(want, 0.05) or 1))
+				t.v = math.min(want, t.v + dt / tension.up * (tensionName == "coming" and math.max(want, 0.05) or 1))
 			else
-				t.v = math.max(want, t.v - step)
+				t.v = math.max(want, t.v - dt / tension.down)
 			end
 			local volume = t.d.volume * t.v
 			if volume ~= t.is then
@@ -472,6 +510,21 @@ local function tones(dt)
 			elseif t.v <= 0 and t.s.IsPlaying then
 				t.s:Stop()
 			end
+			local speed = part == "beat" and tension.speed or 1
+			if t.p ~= speed then -- a machine needs a second to run faster
+				t.p += math.clamp(speed - t.p, -0.1 * dt, 0.1 * dt)
+				t.s.PlaybackSpeed = t.p
+			end
+		end
+	end
+	for i = #gone, 1, -1 do
+		local t = gone[i]
+		t.v -= dt / 1.5
+		if t.v <= 0 then
+			t.s:Destroy()
+			table.remove(gone, i)
+		else
+			t.s.Volume = t.d.volume * t.v
 		end
 	end
 	local air = tension.air

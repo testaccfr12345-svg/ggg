@@ -12,6 +12,7 @@ for i = 0, 40 do
 end
 Graphics.look(Stage.map)
 Graphics.set(LEVEL)
+Graphics.rain(0, 0)
 local Blast = require(RS.Blast)
 T.clean()
 local z0 = tonumber(OPT.FROM or "120")
@@ -36,4 +37,4 @@ end)
 task.wait(2.5 - T.now())
 start = T.now()
 local h = Blast.far(CFrame.lookAlong(Vector3.new(0, 0, -110), Vector3.zAxis), 1, { window = window })
-print("wave arrives after", h.arrives)
+print(string.format("starts at %.3f, the wave arrives after %.3f", T.now(), h.arrives))

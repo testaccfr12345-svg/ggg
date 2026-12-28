@@ -15,7 +15,18 @@ local function flag(name) local m = map() return m and m:GetAttribute("F_" .. na
 local function wait4(fn, seconds, what) local e = os.clock() + (seconds or 10) while not fn() do task.wait() check() if os.clock() > e then wrong("never came:", what) return false end end return true end
 local function is(what, a, b) if a ~= b then wrong(what, "is", tostring(a), "must be", tostring(b)) end end
 local function walk(...) for _, p in { ... } do local e = os.clock() + 25 while true do check() local d = (Vector3.new(p[1], 0, p[2]) - T.root().Position) * Vector3.new(1, 0, 1) if d.Magnitude < 1.3 then break end player:Move(d.Unit) game:GetService("RunService").RenderStepped:Wait() if os.clock() > e then wrong("does not get to", p[1], p[2], "stands at", tostring(T.root().Position)) break end end end player:Move(Vector3.zero) end
-local function use(id) out("USE", id) remote:FireServer("use", id) nap(0.3) end
+local Places, Loot = require(RS:WaitForChild("Places")), require(RS:WaitForChild("Loot"))
+local function step(id, go) -- a few steps nearer, as he would
+	local u = Places.uses()[id]
+	local lies = not (u and u.at) and Loot.spot(nil, id)
+	local at = u and u.at or lies and lies.Position
+	local d = at and (at - T.root().Position) * Vector3.new(1, 0, 1)
+	if d and d.Magnitude > 3.6 then local p = at - d.Unit * 2.6 go({ p.X, p.Z }) end
+end
+local function use(id, no) -- in the simulated world through the prompt that he would see (no = there must be none), in the engine straight to the director
+	if not no then step(id, walk) end
+	if _G.press then local ok, why = _G.press(id) if ok == (no == true) then wrong(no and "a word that should not be there:" or "no word on the screen for", id, why or "") end if ok or no then out("PRESS", id, tostring(ok)) nap(0.3) return end end
+	out("USE", id) if not no then remote:FireServer("use", id) end nap(0.3) end
 local function tell(id) remote:FireServer("event", id) nap(0.15) end
 local function fall(who, how) out(who, "falls") ask:InvokeServer("fall", who, how) nap(0.2) end
 local function hurt() out("I FALL at", workspace:GetAttribute("Beat")) ask:InvokeServer("hurt") nap(30) wrong("no new try came") end
@@ -34,7 +45,7 @@ function P.room()
 	is("door shut", map().Moving.Door.Leaf.CanCollide, true)
 	walk({ 0, 24 }) use("door1") nap(1.2) is("door open", map().Moving.Door.Leaf.CanCollide, false)
 	is("door turned", math.abs(map().Moving.Door.Leaf.Position.X) > 1.5, true)
-	walk({ 0, 14 }, { 6, 12 }) use("shutter1") -- the key is missing: Props would not show it, the director takes it all the same
+	walk({ 0, 14 }, { 6, 12 }) use("shutter1", true) -- the key is missing: no word
 	use("key") wait4(function() return player.Backpack:FindFirstChild("Knife") end, 3, "the knife") nap(0.3) is("the key is gone", map().Props.Key.LocalTransparencyModifier, 1)
 	use("box") nap(0.5) use("box") wait4(function() return told["count:boxes:2"] end, 3, "a box twice")
 	use("S1") walk({ -8, 17 }) ; use("lever") use("cut") nap(1) is("rope fell", map().Moving.Rope.Position.Y < 2, true)
@@ -42,7 +53,7 @@ function P.room()
 	RS.Struck:Fire(map().Props.Bottle, "bullet", Vector3.new(7, 3, 8.6), Vector3.xAxis) RS.Struck:Fire(map().Props.Glass, "bullet", Vector3.new(-30, 6, 21), Vector3.zAxis)
 	RS.Struck:Fire(map().Props.Bin.Can, "slam", Vector3.new(-14, 2, 26), Vector3.xAxis) RS.Struck:Fire(map().Props.Camera.Head, "bullet", Vector3.new(24, 8, -9), Vector3.zAxis)
 	use("terminal") wait4(function() return flag("solved") end, 200, "hack, pick and dial")
-	walk({ 15, -4 }) if not flag("shutter1") then wrong("the shutter") end nap(1.5) walk({ 15, -16 }) end
+	walk({ 15, -4 }) use("shutter1") wait4(function() return flag("shutter1") end, 3, "the shutter") nap(1.5) walk({ 15, -16 }) end
 function P.back()
 	nap(3.4) is("after:3", flag("late"), true)
 	fall("GUARD", "shot") wait4(function() return ask:InvokeServer("alive", "wave") == 2 end, 5, "the reinforcement")

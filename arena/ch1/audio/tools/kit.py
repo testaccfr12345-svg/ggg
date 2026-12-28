@@ -9,10 +9,13 @@ Samples are float64 at 48 kHz, 1.0 = full scale; mono = (n,), stereo = (n, 2). S
     shot(name, file, what, takes, contact=, want=, near=, far= ...)      a short sound with several takes
     loop(name, file, what, id, start, seconds, ...)                      a seamless loop, stereo when start is a pair
     long(name, file, what, takes, ...)                                   long single sounds (cars, thunder)
+    same(name, of, what, want, near, far)                                a second name for the same piece
 """
 import functools, json, os, subprocess, sys
 from pathlib import Path
 
+for k in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS"):  # more threads only wait for each other here
+    os.environ.setdefault(k, "1")
 import numpy as np
 from scipy import signal as S
 
@@ -304,17 +307,23 @@ def shot(name, file, what, takes, contact=0.03, want=-20, near=8, far=60, longes
     THINGS[name] = dict(kind="shot", name=name, file=file, what=what, takes=takes, contact=contact, want=want, near=near, far=far, longest=longest, crest=crest, wobble=wobble)
 
 
-def loop(name, file, what, i, start, seconds, cross=2.0, fx=None, want=-32, near=None, far=None, semi=0, ch=None, even=0):
+def loop(name, file, what, i, start, seconds, cross=2.0, fx=None, want=-32, near=None, far=None, semi=0, ch=None, even=0, also=()):
     """seamless loop. start = one second, or (left, right): two different places of one recording = wide, and never thin on a phone that adds both sides.
-    even = 1: the slow ups and downs of the recording are evened out"""
+    even = 1: the slow ups and downs of the recording are evened out. also = more recordings under it: (recording, start, dB, filters[, even])"""
     assert name not in THINGS, name
-    THINGS[name] = dict(kind="loop", name=name, file=file, what=what, i=str(i), start=start, seconds=seconds, cross=cross, fx=fx, want=want, near=near, far=far, semi=semi, ch=ch, even=even)
+    THINGS[name] = dict(kind="loop", name=name, file=file, what=what, i=str(i), start=start, seconds=seconds, cross=cross, fx=fx, want=want, near=near, far=far, semi=semi, ch=ch, even=even, also=also)
 
 
 def long(name, file, what, takes, want=-25, near=None, far=None, contact=0.0, wobble=0.0):
     """long single sounds. takes = functions that give samples, or lists of layers"""
     assert name not in THINGS, name
     THINGS[name] = dict(kind="long", name=name, file=file, what=what, takes=takes, want=want, near=near, far=far, contact=contact, wobble=wobble)
+
+
+def same(name, of, what, want, near=None, far=None):
+    """a second name for a sound that is in a file already: other loudness, other reach, no extra seconds"""
+    assert name not in THINGS and of in THINGS, (name, of)
+    THINGS[name] = {**THINGS[of], "kind": "same", "name": name, "of": of, "what": what, "want": want, "near": near, "far": far}
 
 
 def cut(i, a, b, fx=None, fi=0.05, fo=0.3, semi=0, ch=None):
@@ -375,17 +384,27 @@ def make(name):
         out = [_take(layers, t["contact"], t["longest"], t["crest"]) for layers in t["takes"]]
         used = [[(l["i"], round(l["a"], 2), round(l["b"], 2)) for l in layers] for layers in t["takes"]]
     elif t["kind"] == "loop":
-        x = rec(t["i"], t["ch"])
-        x = t["fx"](x) if t["fx"] else x
-        x = pitch(x, t["semi"]) if t["semi"] else x
         n, k = int(round(t["seconds"] * SR)), int(t["cross"] * SR)
-        starts = t["start"] if isinstance(t["start"], tuple) else (t["start"],)
-        sides = [_seam(_even(x, t["even"]) if t["even"] else x, a, n, k) for a in starts]
-        r = 2 ** (t["semi"] / 12)
-        used = [[(t["i"], round(a * r, 1), round((a + t["seconds"] + t["cross"]) * r, 1)) for a in starts]]
-        if len(sides) == 2:
-            sides = [s * lin(-lufsi(s) - 20) for s in sides]
-        out = [np.stack(sides, 1) if len(sides) == 2 else sides[0]]
+        used, out = [[]], []
+
+        def sides(i, start, fx, semi, even, ch):
+            r = 2 ** (semi / 12)
+            o = []
+            for a in start if isinstance(start, tuple) else (start,):
+                pre = min(0.3, a)  # the filters need a moment to swing in
+                x = rec(i, ch)[int((a - pre) * r * SR):int((a + t["seconds"] + t["cross"]) * r * SR) + 64]
+                x = fx(x) if fx else x
+                x = pitch(x, semi) if semi else x
+                x = _seam(_even(x, even) if even else x, pre, n, k)
+                o.append(x * lin(-lufsi(x) - 20))
+                used[0].append((str(i), round(a * r, 1), round((a + t["seconds"] + t["cross"]) * r, 1)))
+            return o
+        main = sides(t["i"], t["start"], t["fx"], t["semi"], t["even"], t["ch"])
+        for i, start, g, fx, *even in t["also"]:
+            more = sides(i, start, fx, 0, even[0] if even else 0, None)
+            for q in range(len(main)):
+                main[q] = main[q] + more[q % len(more)] * lin(g)
+        out = [np.stack(main, 1) if len(main) == 2 else main[0]]
     else:
         out, used = [], []
         for f in t["takes"]:

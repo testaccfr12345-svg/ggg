@@ -118,7 +118,7 @@ def lay(f):
         return k / SR
 
     for n, q in THINGS.items():
-        if q["file"] != f:
+        if q["file"] != f or q["kind"] == "same":
             continue
         takes, d = piece(n)
         if stereo is None:
@@ -181,8 +181,12 @@ def pack(only=None):
             loud = float(np.median([q2["loud"] for q2 in m]))
             sounds[n] = dict(kind=t["kind"], what=t["what"], at=r["at"], long=r["long"], loud=[q2["loud"] for q2 in m], peak=[q2["peak"] for q2 in m], volume=round(float(lin(t["want"] - loud)), 3), want=t["want"], near=t["near"], far=t["far"],
                              contact=t.get("contact", 0), wobble=t.get("wobble", 0), used=[q2["used"] for q2 in r["d"]["takes"]], stereo=r["d"]["stereo"])
+        for n, t in THINGS.items():
+            if t["kind"] == "same" and t["file"] == f:
+                o = sounds[t["of"]]
+                sounds[n] = {**o, "what": t["what"], "want": t["want"], "near": t["near"], "far": t["far"], "volume": round(float(o["volume"] * lin(t["want"] - o["want"])), 3), "same": t["of"]}
         book[f] = dict(what=about["what"], short=about["short"], secs=round(secs, 2), bytes=size, quality=q, rate=sr, channels=2 if y.ndim == 2 else 1, peak=round(top, 1), sounds=sounds)
-        print(f"{f:10} {secs:6.1f} s  {size / 1000:7.0f} kB  q {q} {sr // 1000} kHz  {len(sounds):3} names {sum(len(v['at']) for v in sounds.values()):4} pieces  peak {top:.1f} dB" + ("" if about["short"] is False or size <= SMALL else "  TOO BIG"))
+        print(f"{f:10} {secs:6.1f} s  {size / 1000:7.0f} kB  q {q} {sr // 1000} kHz  {len(sounds):3} names {sum(len(v['at']) for v in sounds.values() if "same" not in v):4} pieces  peak {top:.1f} dB" + ("" if about["short"] is False or size <= SMALL else "  TOO BIG"))
     J.write_text(json.dumps(book, indent=0) + "\n")
     return book
 
@@ -204,6 +208,7 @@ def main():
         return
     if not names:
         names = list(THINGS)
+    names = [n for n in names if THINGS[n]["kind"] != "same"]
     show = []
     for n in names:
         t0 = time.time()

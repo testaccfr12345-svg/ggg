@@ -1,6 +1,6 @@
 -- THE HIT: Chapter 1 as one list (ReplicatedStorage.Missions.Chapter): what comes after what, how it is called, on which map, which guns he takes there.
 -- The director, the loading picture, the page with the six missions and CONTINUE read it, nobody types a title twice.
---   Chapter.order · Chapter.get(id) -> { id, kind = "mission" | "visit" | "test", n, title, line, map, guns }
+--   Chapter.order · Chapter.get(id) -> { id, kind = "mission" | "visit" | "test", n, title, day, line, map, guns }
 --   Chapter.after(id) -> id | nil          what comes next
 --   Chapter.missions() -> the six missions in order
 --   Chapter.state(id, done) -> "done" | "next" | "locked"       done = book.done: { M1 = true, H1 = true ... }
@@ -9,17 +9,17 @@
 local Chapter = { title = "PAYBACK", number = 1 }
 Chapter.order = { "M1", "H1", "M2", "H2", "M3", "H3", "M4", "H4", "M5", "H5", "M6", "H6" }
 
--- line = one sentence on the card and under the title while it loads: something that is really there, never what will happen
+-- line = one sentence on the card and under the title while it loads: something that is really there, never what will happen (law: STORY_FINAL). day = when it is, for whoever shows it
 local PARTS = {
-	M1 = { title = "FIRST STEP", map = "Map_M1", line = "They hung a new lock on Marco's door.", guns = { "Knife", "USP Compact" } },
-	M2 = { title = "HIS GUNS", map = "Map_M2", line = "Twelve crates. One man counts them.", guns = { "USP Compact SD", "AKM" } },
-	M3 = { title = "HIS EYES", map = "Map_M3", line = "Five red caps. One of them was Marco's.", guns = { "AWM", "Mini Uzi" } },
-	M4 = { title = "THE TRAP?", map = "Map_M4", line = "Level two. No signal below the ramp.", guns = { "Remington 870" } },
-	M5 = { title = "HIS MONEY", map = "Map_M5", line = "A white front. The name is still under the paint.", guns = { "Desert Eagle" } },
-	M6 = { title = "VARGO", map = "Map_M6", line = "One switch in the cellar. Four lamps upstairs.", guns = { "M4A1", "Gold Desert Eagle" } },
+	M1 = { title = "FIRST STEP", map = "Map_M1", day = "Friday the 21st", line = "They hung a new lock on Marco's door.", guns = { "Knife", "USP Compact" } },
+	M2 = { title = "HIS GUNS", map = "Map_M2", day = "Saturday night", line = "Twelve crates. One man counts them.", guns = { "USP Compact SD", "AKM" } },
+	M3 = { title = "HIS EYES", map = "Map_M3", day = "Sunday", line = "Five red caps. One of them was Marco's.", guns = { "AWM", "Mini Uzi" } },
+	M4 = { title = "THE TRAP?", map = "Map_M4", day = "Sunday night", line = "Level two. No signal below the ramp.", guns = { "Remington 870" } },
+	M5 = { title = "HIS MONEY", map = "Map_M5", day = "Thursday the 27th", line = "A white front. The name is still under the paint.", guns = { "Desert Eagle", "M4A1" } },
+	M6 = { title = "VARGO", map = "Map_M6", day = "Friday the 28th", line = "One switch in the cellar. Four lamps upstairs.", guns = { "Gold Desert Eagle" } },
 }
-for i = 1, 6 do -- the visits to the shop, one map for all of them
-	PARTS["H" .. i] = { title = "MARCO'S SHOP", map = "Map_Hideout", kind = "visit", n = i, guns = {} }
+for i, day in ipairs({ "Saturday morning", "Sunday, 04:00", "Sunday evening", "Monday", "Friday the 28th", "Saturday the 29th" }) do -- the visits to the shop, one map for all of them. The title is its sign
+	PARTS["H" .. i] = { title = "MARCO'S AUTO", map = "Map_Hideout", kind = "visit", n = i, day = day, line = day, guns = {} }
 	PARTS["M" .. i].kind, PARTS["M" .. i].n = "mission", i
 end
 for id, p in pairs(PARTS) do

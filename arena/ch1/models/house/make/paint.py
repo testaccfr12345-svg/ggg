@@ -33,9 +33,22 @@ def bake(A, kit, files):
     P = mixv(p).astype(np.float32); N = mixv(nr); fn = np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]); ar = np.linalg.norm(fn, axis=1); fn /= np.maximum(ar[:, None], 1e-12); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-6); N = N.astype(np.float32); Ng = fn[t].astype(np.float32); G = mixv(gg); G3 = np.concatenate([G, np.zeros((len(G), 1))], 1).astype(np.float32); e1, e2 = u[:, 1] - u[:, 0], u[:, 2] - u[:, 0]; dens = np.sqrt(np.abs(e1[:, 0] * e2[:, 1] - e2[:, 0] * e1[:, 1]) / np.maximum(ar, 1e-9)) * S; dpx = dens[t]; med = float(np.median(dpx)); tint = ti[t]; M = mi[t]; cfg = []
     for nme in mats: c = dict(kit.BASE); c.update(kit.LIB[nme]); cfg.append(c)
     get = lambda k: np.array([c[k] for c in cfg], np.float32)[M]; AO = np.ones(len(P), np.float32); ED = np.zeros(len(P), np.float32); aod, ww = get('aod'), get('wearw'); need = np.array([bool(c['wear'] or c['rust']) for c in cfg])[M]
+    yy, xx = np.nonzero(K); sub = (xx % 2 == 0) & (yy % 2 == 0); chk = (xx + yy) % 2 == 0; which = tr[t]; Nm = Ng * .5 + N * .5      # rays cost most: only every fourth / second pixel sends some, the others ask their neighbours
+    def spread(v, sel, r): # mean of the pixels round it that know
+        im = np.zeros((S, S), np.float32); w = np.zeros((S, S), np.float32); im[yy[sel], xx[sel]] = v[sel]; w[yy[sel], xx[sel]] = 1
+        for ax in (0, 1):
+            a_, b_ = im.copy(), w.copy()
+            for k in range(1, r + 1): a_[tuple(slice(k, None) if q == ax else slice(None) for q in (0, 1))] += im[tuple(slice(None, -k) if q == ax else slice(None) for q in (0, 1))]; a_[tuple(slice(None, -k) if q == ax else slice(None) for q in (0, 1))] += im[tuple(slice(k, None) if q == ax else slice(None) for q in (0, 1))]; b_[tuple(slice(k, None) if q == ax else slice(None) for q in (0, 1))] += w[tuple(slice(None, -k) if q == ax else slice(None) for q in (0, 1))]; b_[tuple(slice(None, -k) if q == ax else slice(None) for q in (0, 1))] += w[tuple(slice(k, None) if q == ax else slice(None) for q in (0, 1))]
+            im, w = a_, b_
+        return im[yy, xx] / np.maximum(w[yy, xx], 1), w[yy, xx] > 0
+    rays, steps = (10, 7) if A.quick else (18, 9)
     for i, (T, low) in enumerate(dens_all):
-        s = np.nonzero(tr[t] == i)[0]
-        if len(s): AO[s] = T.corner(P[s], Ng[s] * .5 + N[s] * .5, aod[s], 10 if A.quick else 22, low); s = s[need[s]]; ED[s] = T.rim(P[s], Ng[s], ww[s], 7 if A.quick else 12)
+        s = np.nonzero((which == i) & sub)[0]; AO[s] = T.corner(P[s], Nm[s], aod[s], rays, low); s = np.nonzero((which == i) & chk & need)[0]; ED[s] = T.rim(P[s], Ng[s], ww[s], steps)
+    v, ok = spread(AO, sub, 2)
+    for i, (T, low) in enumerate(dens_all):
+        s = np.nonzero((which == i) & ~ok)[0]
+        if len(s): v[s] = T.corner(P[s], Nm[s], aod[s], rays, low)
+    AO = v; v, ok = spread(ED, chk, 1); ED = np.where(chk, ED, np.where(ok, v, 0))
     C = np.zeros((len(P), 3), np.float32); R = np.zeros(len(P), np.float32); H = np.zeros(len(P), np.float32); lum = np.array([.2126, .7152, .0722], np.float32); pics = {}
     def photo(name, uv, tile, data=False):
         k = (name, data)

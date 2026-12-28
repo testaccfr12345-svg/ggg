@@ -1,6 +1,6 @@
 -- THE HIT: plays the intro film LIGHT (125 s) and picture 5 "home" (ReplicatedStorage.Film, client). Camera: Shots, acting: CutData, words and faces: Subs, sounds: Cues, light: FilmLook, things: FilmThings.
 -- Film.play(name, o) -> "end" | "skip" | "stop" | "error"   yields. name = "intro" | "home". o = { from = film second, to = film second } only for the preview tool
--- Film.at(T, name)     stands still at a film second (preview, light work). Film.at(nil) = over
+-- Film.at(T, name)     stands still at a film second (preview, light work). Film.at(nil) = over. The same again = the lamps are read again
 -- Film.warm()          unpacks the acting and makes the men and the sets, call it behind the loading picture. Yields a moment, can be called again
 -- Film.stop()          ends the running film now, everything is cleaned up
 -- Stage.play("intro") does the same: whoever wants a scene only needs Stage
@@ -476,7 +476,7 @@ local held -- the picture that stands still
 function Film.at(T, name)
 	if held then
 		if T then
-			held.T = T
+			held.T, held.run.now = T, nil
 			return
 		end
 		held.shell:close("end")
@@ -486,7 +486,7 @@ function Film.at(T, name)
 		return
 	end
 	local run = prepare(name or "intro")
-	local h = { T = T }
+	local h = { T = T, run = run }
 	held = h
 	h.shell = Shell.open({
 		tag = "still",

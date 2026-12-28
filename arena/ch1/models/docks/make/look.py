@@ -41,10 +41,11 @@ def model(name, open_=0., skin=None, pose=None):
     for p in _g[f]:
         how = dict(e['meshes'][p['name']]); pos, nrm = p['pos'].copy(), p['nrm'].copy(); o = (pos.reshape(-1, 3).min(0) + pos.reshape(-1, 3).max(0)) / 2; err = np.abs(o - how['offset']).max(); assert err < .01, (name, p['name'], 'place in file and list differ', o, how['offset'])
         if how.get('set') in sk: how['set'] = sk[how['set']]
-        h = H.get(p['name']); k = (pose or {}).get(p['name'], 0.) if pose else open_
+        gone = False; h = H.get(p['name']); k = (pose or {}).get(p['name'], 0.) if pose else open_
         if h and k and not h.get('spin'):
-            if h.get('slide'): pos += np.array(h['axis'], float) * h['open'] * k
+            if h.get('slide'): pos += np.array(h['axis'], float) * h['open'] * k; gone = 'hide' in h and pos[..., 1].reshape(-1).min() + pos[..., 1].reshape(-1).max() > 2 * h['hide']
             else: R = turn(h['axis'], h['open'] * k); a = np.array(h['at'], float); pos = (pos - a) @ R.T + a; nrm = nrm @ R.T
+        if gone: continue
         how['tex'] = REG.get(how.get('set')) or d['textures'].get(how.get('set'), {}); how['mesh'] = p['name']; out.append((pos, nrm, p['uv'] * [1, -1] + [0, 1], how))   # v up
     return out, e
 

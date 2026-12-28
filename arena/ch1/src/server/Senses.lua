@@ -44,8 +44,19 @@ local V3, ZERO = Vector3.new, Vector3.zero
 local clamp, min, max, abs, cos, rad = math.clamp, math.min, math.max, math.abs, math.cos, math.rad
 local now = Hub.now
 
-local Senses = { men = {}, now = now, count = { shots = 0, pins = 0, hits = 0 } } -- count: bullets of all men at him, into his cover, and those that hit
+local Senses = { men = {}, now = now, count = { shots = 0, pins = 0, hits = 0, ms = 0 } } -- count: bullets of all men at him, into his cover, and those that hit. list = {}: the milliseconds of the brains in every frame (tests/brains/cost)
 local men = Senses.men
+
+function Senses.timed(fn) -- around what runs in every frame
+	return function(dt)
+		if not Senses.count.list then
+			return fn(dt)
+		end
+		local c = os.clock()
+		fn(dt)
+		Senses.count.ms += (os.clock() - c) * 1000
+	end
+end
 
 local folder = workspace:FindFirstChild("Enemies") or Instance.new("Folder")
 folder.Name = "Enemies"
@@ -177,6 +188,11 @@ local Y = {} -- one table, filled anew once a frame when somebody asks
 local frame = 0
 RunService.Heartbeat:Connect(function()
 	frame += 1
+	local c = Senses.count
+	if c.list then
+		table.insert(c.list, c.ms)
+		c.ms = 0
+	end
 end)
 local LOUD = { -- steps on this ground. A map part with the attribute Noise knows better
 	[Enum.Material.Salt] = 1.7, [Enum.Material.Pebble] = 1.6, [Enum.Material.Snow] = 1.3, [Enum.Material.Metal] = 1.3, [Enum.Material.DiamondPlate] = 1.35, [Enum.Material.CorrodedMetal] = 1.35,
@@ -822,7 +838,7 @@ local function step(me, t, dt) -- one walking man, every frame
 		me.hum:MoveTo(V3(to.X, p.Y, to.Z))
 	end
 end
-RunService.Heartbeat:Connect(function(dt)
+RunService.Heartbeat:Connect(Senses.timed(function(dt)
 	if Hub.paused then
 		return
 	end
@@ -832,7 +848,7 @@ RunService.Heartbeat:Connect(function(dt)
 			step(me, t, dt)
 		end
 	end
-end)
+end))
 
 -- ===== marks =====
 function Senses.mark(name)

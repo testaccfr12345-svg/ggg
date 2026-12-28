@@ -229,8 +229,8 @@ def FxSalt():
         im = Image.new("RGBA", (n, n), (255, 255, 255, 0))
         d = ImageDraw.Draw(im)
         for _ in range(9 + i * 2):  # little broken cubes: a light, a middle and a dark face
-            r = n * g.choice([0.010, 0.014, 0.019, 0.027], p=[0.35, 0.35, 0.2, 0.1])
-            x, y = g.uniform(0.12, 0.88, 2) * n
+            r = n * g.choice([0.0055, 0.0075, 0.010, 0.014], p=[0.35, 0.35, 0.2, 0.1])
+            x, y = g.uniform(0.05, 0.95, 2) * n
             a = g.uniform(0, math.pi)
             p = [(x + r * g.uniform(0.75, 1.15) * math.cos(a + j * math.pi / 3), y + r * g.uniform(0.75, 1.15) * math.sin(a + j * math.pi / 3)) for j in range(6)]
             al = int(g.uniform(190, 255))
@@ -238,7 +238,7 @@ def FxSalt():
                 d.polygon([(x, y), p[j * 2], p[(j * 2 + 1) % 6], p[(j * 2 + 2) % 6]], fill=(v, v, v, al))
         return np.asarray(im.filter(ImageFilter.GaussianBlur(n / 400)), np.float32) / 255
 
-    four(draw, 128, "FxSalt")
+    four(draw, 256, "FxSalt")
 
 
 @pic

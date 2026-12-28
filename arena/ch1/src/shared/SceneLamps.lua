@@ -20,17 +20,18 @@ function Lamps:cut(rows) -- the first ones with shadow get the shadows (LOW none
 			local at = Instance.new("Attachment")
 			at.Name = row.name or "Lamp"
 			at.Parent = self.host
-			l = { at = at, state = table.clone(row) }
-			l.light = Instance.new(row.kind == "spot" and "SpotLight" or "PointLight")
-			l.light.Color, l.light.Range, l.light.Enabled, l.light.Shadows = row.color or Color3.new(1, 1, 1), row.range or 16, false, false
-			if row.kind == "spot" then
-				l.light.Angle, l.light.Face = row.angle or 60, Enum.NormalId.Front
-			end
+			l = { at = at, light = Instance.new(row.kind == "spot" and "SpotLight" or "PointLight") }
+			l.light.Enabled, l.light.Shadows = false, false
 			l.light:SetAttribute("B0", 0)
-			l.light:SetAttribute("Shadow", row.shadow and 1 or 0)
 			l.light.Parent = at
 			self.made[row] = l
 		end
+		l.state, l.b = table.clone(row), nil -- every cut begins with the numbers of the row
+		l.light.Color, l.light.Range = row.color or Color3.new(1, 1, 1), row.range or 16
+		if row.kind == "spot" then
+			l.light.Angle, l.light.Face = row.angle or 60, Enum.NormalId.Front
+		end
+		l.light:SetAttribute("Shadow", row.shadow and 1 or 0)
 		list[i], lights[i] = l, l.light
 	end
 	self.burning = list

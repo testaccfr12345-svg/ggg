@@ -403,6 +403,9 @@ class Model:
         a = np.array(al); lo, hi = a.min(0), a.max(0); d = book(); e = {**s.e, 'size': r4(hi - lo), 'low': r4(lo), 'high': r4(hi), 'triangles': tot, 'meshes': info, 'textures': sorted({h['set'] for h in info.values() if h.get('set')}), 'colliders': s.sol}
         if s.hin: e['hinges'] = s.hin
         if s.li: e['lights'] = s.li
-        e['tags'] = s.tags; e['attributes'] = {**({'Kind': s.kind} if s.kind else {}), **s.attrs}
+        e['kind'] = (s.kind or 'wood').lower(); e['tags'] = s.tags; e['attributes'] = s.attrs; b = s.e.get('breaks') or []; b = dict.fromkeys(b, 'glass') if isinstance(b, list) else dict(b)      # how Debris.smash breaks a part
+        if 'breakable' in s.tags: b.update({n: 'lamp' for n in info if n in ('Bulb', 'Glow', 'Bowl', 'Flames')}); b.update({n: 'bottle' for n in info if s.kind == 'Ceramic'})
+        e.pop('breaks', None)
+        if b: e['breaks'] = b
         for q in e['textures']: d['sets'][q] = {k: 'tex/' + f for k in 'CNRM' for f in (f'{q}_{k}.jpg', f'{q}_{k}.png') if os.path.exists(f'{TEX}/{f}')}
         d['models'] = [m for m in d['models'] if m['name'] != s.name] + [e]; d['models'].sort(key=lambda m: (m['group'], m['name'])); save_book(d); print('wrote %-22s %5d tris  %s  %s' % (s.name, tot, 'x'.join('%.2f' % x for x in hi - lo), {k: v['triangles'] for k, v in info.items()}), flush=True); return e

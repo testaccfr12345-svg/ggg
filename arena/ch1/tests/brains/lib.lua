@@ -33,7 +33,7 @@ function Y.mark(name, x, z, lx, lz) -- like the maps make them: the lower side i
 end
 function Y.lamp(id, x, z, lit, o) -- hangs 12 high, lights a round piece of floor
 	o = o or {}
-	table.insert(Y.lamps, string.format("{ id = %q, pos = { %g, %g, %g }, range = %g, lit = %g, angle = 120, zone = %s, flag = %s }", id, x, o.y or 12, z, lit * 2.2, lit, o.zone and string.format("%q", o.zone) or "nil", o.flag and string.format("%q", o.flag) or "nil"))
+	table.insert(Y.lamps, { id = id, pos = { x, o.y or 12, z }, range = lit * 2.2, lit = lit, angle = 120, zone = o.zone, flag = o.flag })
 	local p = Y.box("Lamp_" .. id, x - 0.4, x + 0.4, z - 0.4, z + 0.4, (o.y or 12) + 0.3, (o.y or 12) + 0.8)
 	p.CanCollide, p.CanQuery = false, false
 	if W.watch then local s = Instance.new("SpotLight") s.Face, s.Angle, s.Range, s.Brightness, s.Parent = Enum.NormalId.Bottom, 110, lit * 2.2, 3, p end
@@ -48,15 +48,11 @@ function Y.camera(id, x, y, z, lx, lz, attr)
 end
 function Y.open(night) -- the map is ready: light list, data of a mission that nobody plays, then the world hears of it
 	local bp = workspace:FindFirstChild("EnemyTestYard") if bp then bp:Destroy() end
-	local look = RS:FindFirstChild("Look") or Instance.new("Folder") look.Name, look.Parent = "Look", RS
-	local l = Instance.new("ModuleScript") l.Name, l.Source, l.Parent = "Yard", "return { sky = { clock = " .. (night == false and 14 or 23) .. " }, lamps = { " .. table.concat(Y.lamps, ", ") .. " } }", look
-	local missions = RS:FindFirstChild("Missions") or Instance.new("Folder") missions.Name, missions.Parent = "Missions", RS
-	_G.YardData = Y.data
-	local d = Instance.new("ModuleScript") d.Name, d.Source, d.Parent = "YARD", "return { id = 'YARD', data = _G.YardData or { men = {} } }", missions
+	_G.YardLook = { sky = { clock = night == false and 14 or 23 }, lamps = Y.lamps } -- run.py has made two modules that give these two away
+	_G.YardMission = { id = "YARD", data = Y.data }
 	map.Parent = workspace
 	workspace:SetAttribute("MapReady", "Yard")
 	workspace:SetAttribute("Mission", "YARD")
-	workspace:SetAttribute("Phase", "play")
 	Y.Hub, Y.Senses, Y.Stealth, Y.Vitals = require(SSS:WaitForChild("EnemyHub")), require(SSS:WaitForChild("Senses")), require(SSS:WaitForChild("Stealth")), require(SSS:WaitForChild("Vitals"))
 	while not Y.Hub.known("Boss") do task.wait() end
 	if not W.mute then
@@ -116,6 +112,35 @@ function Y.walk(points, speed, stop) -- along these points { {x, z}, ... }; stop
 		end
 	end
 	root.AssemblyLinearVelocity = Vector3.zero
+	return true
+end
+function Y.exposed(p) -- would one of them see somebody there now?
+	for _, m in Y.Hub.men() do
+		local r = m.HumanoidRootPart
+		local d = (p - r.Position) * V(1, 0, 1)
+		if d.Magnitude < 4 or d.Magnitude < 48 and d.Unit:Dot(r.CFrame.LookVector) > (m:GetAttribute("Light") and 0.72 or 0.35) and (d.Magnitude < 22 or Y.Senses.lit(p) > 0.3 or m:GetAttribute("Light")) and Y.Senses.clear(r.Position + V(0, 1.4, 0), p + V(0, -0.6, 0)) then return m end
+	end
+	return nil
+end
+function Y.sneak(points, longest) -- a careful player: crouched, in small steps, only when nobody would see him there. false = he waited too long
+	local c = Y.char()
+	local root = c.HumanoidRootPart
+	Y.crouch(true)
+	for _, q in points do
+		local goal = V(q[1], 3, q[2])
+		local stop = Y.now() + (longest or 45)
+		while true do
+			local d = (goal - root.Position) * V(1, 0, 1)
+			if d.Magnitude < 0.7 then break end
+			if Y.now() > stop then return false end
+			local a, b = root.Position + d.Unit * math.min(2, d.Magnitude), root.Position + d.Unit * math.min(7, d.Magnitude)
+			if not Y.exposed(a) and not Y.exposed(b) or Y.exposed(root.Position) then
+				Y.walk({ { a.X, a.Z } }, 6)
+			else
+				task.wait()
+			end
+		end
+	end
 	return true
 end
 function Y.wait(fn, seconds, what)

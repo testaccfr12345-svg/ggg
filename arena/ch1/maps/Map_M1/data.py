@@ -34,7 +34,7 @@ STAIRS = [  # name, x0, x1, z low end, z high end, y0, y1, steps. The steps are 
 # ===================================================================== houses: invisible bodies (attribute Surface), the finished fronts stand on their faces
 HOUSES = [  # name, box, material of a bullet hole, slam = what a man can be pushed against
     ("R1", -57, -7, -1, 30, 0, 60, "Plaster"), ("R2", -77, -57, -1, 30, 0, 20, "BrickGrey"),
-    ("L1", 7, 57, -1, 40, 0, 40, "BrickSoot"), ("L2s", 57, 77, -1, 30, 0, 20, "BrickGrey"),
+    ("L1", 8, 57, -1, 40, 0, 40, "BrickSoot"), ("L1a", 7, 8, -1, 40, 0, 23.25, "BrickSoot"), ("L1b", 7, 8, -1, 40, 26.75, 40, "BrickSoot"), ("L1c", 7, 8, 7.33, 40, 23.25, 26.75, "BrickSoot"), ("L1d", 7, 8, -1, 0, 23.25, 26.75, "Concrete"),  # niche of the dog's door ("L2s", 57, 77, -1, 30, 0, 20, "BrickGrey"),
     ("LockFrontR", -10, 5, -1, 30, 60, 61, "BrickGrey"), ("LockFrontL", 11, 13, -1, 30, 60, 61, "BrickGrey"), ("LockOver", 5, 11, 7.35, 30, 60, 61, "BrickGrey"),
     ("W", -10, 13, -1, 34, 78, 110, "BrickGrey"), ("M", 27, 47, -1, 34, 50, 110, "BrickSoot"), ("L2", 57, 77, -1, 20, 40, 110, "BrickGrey"),
     ("Bridge", 13, 27, 15, 36, 74, 94, "BrickSoot"),
@@ -148,3 +148,124 @@ THINGS = [
 ] + [("SodaBottle", "bottle%d" % i, p, yaw, 1) for i, (p, yaw) in enumerate([((14.75, 3.57, 140.8), 0), ((15.2, 3.57, 141.5), 50), ((15.65, 3.57, 140.96), 100), ((16.1, 3.57, 141.42), 150), ((16.55, 3.57, 140.88), -160), ((17, 3.57, 141.58), -110), ((17.45, 3.57, 140.8), -60)], 1)]
 LAUNDRY = [((47, 17, 68), (57, 16, 69)), ((47, 16, 98), (57, 17.5, 99))]
 RAILS = [((x, 3.2, 62), (x, 7.2, 70)) for x in (13.5, 26.5)] + [((x, 0, 62.2), (x, 3.2, 62.2)) for x in (13.5, 26.5)] + [((x, 4, 69.8), (x, 7.2, 69.8)) for x in (13.5, 26.5)]
+
+# ===================================================================== what moves, breaks, is taken or is lit by the story (folder Moving). Attributes: head of src/client/Props.client.lua
+# model = a finished model · front, mesh = a mesh taken out of a house front · made = built in the step (see there) · at, yaw = its place = the point it turns around · solid = group of its body (False: none, a body of its own stands in GATES)
+MOVING = [
+    dict(name="WingL", model="RopeGateWingL", at=(3.5, 0, 39.6), solid="SeeThrough", attr=dict(Kind="swing", Flag="rope", Angle=100, Fade=2.4, Wave=3.1, Sound="gate_creak", Slam="fence")),
+    dict(name="WingR", model="RopeGateWingR", at=(-3.5, 0, 39.6), solid="SeeThrough", attr=dict(Kind="swing", Flag="rope", Angle=-80, Fade=1.9, Wave=2.6, Delay=0.25, Slam="fence")),
+    dict(name="RopeA", model="GateRope", mesh=["RopeA"], at=(0, 4.2, 39.6), solid=False, attr=dict(Kind="drop", Flag="rope", Fall=3.9, Thin=True)),
+    dict(name="RopeB", model="GateRope", mesh=["RopeB"], at=(0, 4.2, 39.6), solid=False, attr=dict(Kind="drop", Flag="rope", Fall=3.9, Delay=0.06, Thin=True)),
+    dict(name="LockDoorL", front="K_end", mesh=["LockDoor_L"], at=(10.81, 0, 60.27), turn=-110),  # the double door of the lock-up stands open
+    dict(name="LockDoorR", front="K_end", mesh=["LockDoor_R"], at=(5.19, 0, 60.27), turn=110),
+    dict(name="DogDoor", front="L1_alley", mesh=["DogDoor"], at=(8.05, 0, 23.45), attr=dict(Kind="dog", Id="dog", Noise=45, Shake=1.2, Reach=9)),  # never opens. It growls, barks and shakes the door
+    dict(name="StreetCamera", model="StreetCamera", at=(9.5, 13, -0.02), yaw=180, attr=dict(Kind="camera", Id="camera", Follow=True)),
+    dict(name="TrashCan", model="TrashCan", at=(-5.2, 0, 24.1), yaw=20, attr=dict(Kind="bin", Id="bin", Slam="trip")),
+    dict(name="Shutter", made="shutter", at=(18.05, 0, -60.75), attr=dict(Kind="shutter", Flag="shutter", Open=7, Top=8.6, Grip=0.47, Seconds=1.7, Sound="shutter_up")),
+    dict(name="Lock", made="lock", at=(18.05, 1.22, -60.52), attr=dict(Kind="drop", Flag="lock", Fall=1.05, Delay=0.35, Thin=True, Sound="lock_open")),
+    dict(name="Knife", made="knife", at=(-1.9, 2.5, 16.1), attr=dict(Kind="item", Id="knife")),  # Marco's knife, stuck in the lid
+    dict(name="Ammo", made="ammo", at=(17.35, 3.57, 141.75), yaw=-14, attr=dict(Kind="item", Id="ammo")),
+    dict(name="Radio1", model="RadioRed", mesh=["Radio"], at=(11, 4.02, 70), yaw=-90, solid=False, attr=dict(Kind="radio", Id="radio1")),  # Marco's own, dull red: also in the film
+    dict(name="Radio2", model="RadioGrey", at=(35, 1.72, 154), yaw=180, solid=False, attr=dict(Kind="radio", Id="radio2")),
+    dict(name="TitosCar", model="BlackCar", at=(69.05, 0, 140), yaw=90, solid=False, attr=dict(Kind="car", Flag="car", Path="tito")),  # out of the world until it drives in
+    dict(name="PassingCar", model="Sedan", at=(100, -0.6, -27), yaw=90, solid=False, attr=dict(Kind="car", Path="pass")),
+]
+GATES = [  # invisible bodies that come and go with a flag. On = solid: collides while the flag is set, open: until it is set
+    dict(name="Kerb", box=(-90, 90, -1, 12, -45.2, -44.8), attr=dict(Flag="kerb", On="solid"), group="PlayerWall"),  # nobody walks in front of the passing car
+    dict(name="CarBody", box=(61.4, 76.7, 0, 4.4, 137.05, 142.95), attr=dict(Flag="car", On="solid", Surface=True, Slam="wall"), material="Metal"),
+    dict(name="ShutterBody", box=(11.5, 24.6, 0, 8.6, -60.95, -60.6), attr=dict(Flag="shutter", On="open", Surface=True, Slam="metal"), material="Metal"),
+    dict(name="WingLOpen", box=(2.22, 5.32, 0.3, 8.1, 40.98, 41.28), yaw=-80, attr=dict(Flag="rope", On="solid", Slam="fence"), group="SeeThrough"),
+    dict(name="WingROpen", box=(-4.78, -1.68, 0.3, 8.1, 40.98, 41.28), yaw=-80, attr=dict(Flag="rope", On="solid", Slam="fence"), group="SeeThrough"),
+]
+PAPERS = [  # what he can read: id of the use, how it is made (see the step), place, yaw, tilt
+    ("S1", "card", (26.4, 0.42, -58.4), 12), ("S3", "book", (-3.45, 3.09, 70.95), 98), ("S4", "clipwall", (38.4, 4.6, 110.12), 0), ("S5", "photo", (-3.2, 4.36, 57.6), 24), ("WO", "clip", (17, 3.42, -72), 78),
+]
+
+# ===================================================================== places of the men and of the story. name: x, y, z of the feet, looks at x, z, who and what for
+MARKS = {
+    # checkpoints
+    "START": (13.5, 0, -52, 15, -60, "you, the first picture: the lock is on your right, the alley behind you"),
+    "CORNER": (10.5, 0, -4, 2, 12, "you, beside the mouth of the alley, he can not see you there"),
+    "KNIFE": (0.8, 0, 12, -1, 30, "you, after Beto"),
+    "ROPE": (0.5, 0, 42.5, 8, 60, "you, behind the gate"),
+    "ABOVE": (20, 4, 73, 20, 110, "you, top of the steps"),
+    "GANGWAY": (51, 0, 58, 52, 110, "you, dark way"),
+    "PISTOL": (21.8, 0, 142, 63, 140, "you, behind the first cover of the yard"),
+    "KEYS": (27.5, 0, 137, 6.5, 124, "you, on the way back"),
+    # where the men stand when they come into the world
+    "BETO": (-4.8, 0, 16.2, 6, -52, "sits on his chair, looks at Marco's door"),
+    "LOADER": (3.5, 0, 74, 3.5, 78, "at the bench, his back to the door"),
+    "NUEVO": (34, 0, 144.5, 16, 141, "at the fire"),
+    "TITO": (66, 0, 134.4, 34, 142, "gets out on the driver's side"),
+    "FLACO": (66, 0, 145.6, 34, 142, "gets out on the other side"),
+    "RAFA": (69, 0, 145.6, 34, 142, "comes later, from the back seat"),
+    "MEMO": (14, 0, -8, 0, 6, "dropped in front of the alley, flashlight"),
+    # Beto
+    "BetoSeat": (-4.8, 0, 16.2, 6, -52, "BETO sits 16 to 22 s, stabs the lid"),
+    "BetoPhone": (-0.6, 0, 21.8, -0.6, 34, "BETO on the phone, his back to the street"),
+    "DogDoor": (4.4, 0, 24.8, 7, 25, "BETO bangs at the door"),
+    "BetoStreet": (-1, 0, 2, -14, -19, "BETO looks after a car alarm"),
+    # loader
+    "LoaderBench": (3.5, 0, 74, 3.5, 78, "LOADER puts prices on tools, 9 s"),
+    "LoaderPile": (6, 0, 64.6, 8, 58, "LOADER looks out, 1.5 s"),
+    "LoaderBoxes": (8.1, 0, 67.2, 9.4, 67.2, "LOADER puts a box down"),
+    # Nuevo
+    "NuevoPost": (34, 0, 144.5, 16, 141, "NUEVO practises with his gun"),
+    "NuevoStory": (20, 0, 133, 16, 141, "NUEVO tells his story, right under the balcony"),
+    "NuevoFire": (35.8, 0, 146.6, 38, 149, "NUEVO warms his hands"),
+    "NuevoOut": (91, 0, 62, 91, 40, "NUEVO goes home: out of the car gate, down the dark lane"),
+    # Memo comes the way you came
+    "Memo1": (2, 0, -3, 0, 8, "MEMO, round"), "Memo2": (-1, 0, 9, -4, 17, "MEMO, Beto's chair"), "Memo3": (0.5, 0, 30, 0, 40, "MEMO"), "Memo4": (3, 0, 46, 8, 58, "MEMO"), "Memo5": (8, 0, 57, 4, 72, "MEMO looks into the lock-up"),
+    "Memo6": (19, 0, 59, 20, 70, "MEMO"), "Memo7": (24, 0, 45.5, 40, 45, "MEMO looks into the dark arch"), "Memo8": (9, 0, 50, 19, 62, "MEMO waits 16 to 20 s"), "Memo9": (20, 4, 108, 34, 146, "MEMO on the balcony"), "Memo10": (22, 0, 137, 40, 146, "MEMO in the yard, 20 s"),
+    "MemoOut": (42, 0, -9, 60, -9, "MEMO is gone when he gets here"),
+    # Tito and the others
+    "CrewFire": (40, 0, 143, 34, 144, "TITO, FLACO in the quiet version"), "YardDoor": (6.5, 0, 126, 34, 144, "BETO, LOADER come here at the first shot"),
+    "YardPost1": (56, 0, 147, 30, 142, "for more men: right of the gate"), "YardPost2": (47.5, 0, 136.5, 26, 140, "for more men: behind the middle barrier"), "YardPost3": (52, 0, 114, 30, 118, "for more men: they come through the gangway"), "YardPost4": (59, 0, 120, 40, 132, "for more men: between truck and fence"),
+    # you, in the shop
+    "ShopDoor": (18.05, 0, -57.4, 18.05, -61, "you, in front of the lock: UNLOCK, LIFT"), "ShopLamp": (15.6, 0, -63.6, 14.65, -65.2, "you, at the lamp: LIGHT"), "ShopPaper": (15.2, 0, -71.4, 17, -72, "you, at the drawer: READ"), "ShopStreet": (17, 0, -62.6, 18, -40, "you, in his door, the last picture"),
+    # vehicles
+    "Pass1": (95, -0.6, -27, -95, -27, "passing car, start"), "Pass2": (-95, -0.6, -27, -120, -27, "passing car, end"),
+    "Far1": (118, 0, 100, 118, 172, "headlights far away"), "Far2": (118, 0, 172, 118, 200, "headlights far away, end"),
+    "Lot1": (91, 0, 70, 90, 122, "Tito's car comes out of the lane"), "Lot2": (90, 0, 122, 76, 140, "Tito's car"), "Lot3": (76, 0, 140, 60, 140, "Tito's car"), "CarStop": (69.05, 0, 140, 30, 140, "Tito's car stands, nose at x 61.4"),
+    # what the red mark points at after 90 s (Target1 to 5, middle of the thing)
+    "Target1": (0, 4, 2, 0, 20, "the alley"), "Target2": (0, 4, 39.5, 0, 60, "the rope"), "Target3": (35, 3, 146, 35, 160, "Nuevo's fire"), "Target4": (61, 3, 134.4, 70, 134.4, "Tito"), "Target5": (18.05, 1.2, -60.4, 18.05, -70, "the lock"),
+}
+AREAS = {  # x0, x1, z0, z1, y0, y1, what happens when you come in
+    "ROAD": (-90, 90, -45, -15, -3, 14, "beat call"), "MOUTH": (-7, 7, -1, 3, -2, 14, "objective FIND THE KEY"), "BETO": (-7, 7, 0, 39, -2, 14, "his ground: here his patience runs out"), "ROPE": (-3.5, 3.5, 36.5, 39.4, -2, 14, ""),
+    "KNUCKLE": (-7, 27, 40, 62, -2, 14, "beat lockup"), "LOCKUP": (-5, 12, 60.5, 78, -2, 10, "Marco's tools"), "ABOVE": (13, 27, 70, 80, 2, 14, "beat above"), "GANGWAY": (47, 57, 54, 64, -2, 14, "beat gangway"), "SHEET": (50.5, 56.5, 92, 95, -2, 14, "loose steel, loud"),
+    "LISTEN": (3, 27, 92, 116, 2, 14, "Nuevo's story"), "YARD": (3, 60.8, 110.2, 160, -2, 3, "the talk with Nuevo"), "HOME": (-60, 62, -60, -1, -3, 14, "beat home, with the keys"), "SHOP": (10.2, 29.8, -86, -61, -2, 9, ""),
+    "END_W": (-90, -52, -60, 0, -3, 14, "wrong way"), "END_E": (62, 90, -60, 0, -3, 14, "wrong way"),
+}
+USES = {  # place, words (attributes: head of Props.client.lua), what one sees there
+    "S1": ((26.4, 0.4, -58.4), dict(Verb="READ", Label="A CARD"), "card in a plastic sleeve between the candles"),
+    "S2": ((-6.8, 4.2, 20.6), dict(Verb="READ", Label="CARDBOARD"), "Beto's tally on the wall"),
+    "S3": ((-3.4, 3.2, 71), dict(Verb="READ", Label="A BOOK"), "Marco's book on the red cart"),
+    "S4": ((38.4, 4.6, 110.5), dict(Verb="READ", Label="A LIST"), "clipboard on the wall behind the truck"),
+    "S5": ((-3.2, 4.4, 57.6), dict(Verb="READ", Label="A PHOTO"), "on the burnt shelves in the skip: jump up"),
+    "knife": ((-1.9, 2.4, 16.1), dict(Verb="TAKE"), "stuck in the lid of Beto's crate"),
+    "rope": ((0.4, 4, 39.5), dict(Verb="CUT", Hold=0.9, Need="Knife", Without="noblade"), "knot of the gate"),
+    "radio1": ((11, 4.4, 70), dict(Verb="STOP", Label="RADIO"), "Marco's red radio on the shelf"),
+    "radio2": ((35, 1.7, 154), dict(Verb="STOP", Label="RADIO"), "grey radio on two crates under the tin roof"),
+    "ammo": ((17.4, 3.6, 141.8), dict(Verb="TAKE", Label="24 ROUNDS", Need="USP Compact"), "open box beside the bottles"),
+    "lock": ((18.05, 1, -60.4), dict(Verb="UNLOCK", Hold=0.8, Need="keys"), "new padlock"),
+    "shutter": ((18.05, 1.2, -60.5), dict(Verb="LIFT", Hold=1.2, Need="lock"), "roll door"),
+    "light": ((14.65, 5.9, -65.2), dict(Verb="LIGHT", Need="shutter"), "cord of the lamp"),
+    "WO": ((17, 3.6, -72), dict(Verb="READ", Label="WORK ORDER", Need="light"), "clipboard in the open steel drawer"),
+}
+PATHS = {  # vehicles: way, attributes
+    "pass": (["Pass1", "Pass2"], dict(Speed=46)),
+    "far": (["Far1", "Far2"], dict(Speed=26)),
+    "tito": (["Lot1", "Lot2", "Lot3", "CarStop"], dict(Speed=24, Stop=True)),
+}
+LOOKS = {"alley": ((0, 6, 4), "95 studs, 30 degrees, 0.3 s"), "camera": ((9.5, 13, -0.8), "30, 8, 2.5"), "lock": ((18.05, 1, -60.4), "9, 14, 0.6"), "chest": ((-3.6, 3, 71), "6, 14, 0.6")}
+CAMS = {  # eyes of the art job: where, looks at
+    "P01_start": ((13.5, 4.6, -52), (-3.5, 7.6, 8)), "P02_mouth": ((2, 4.5, -10), (-0.5, 6.6, 60)), "P03_neon": ((3.4, 4.5, -1), (-5.2, 5, 24)), "P04_knuckle": ((1.2, 4.5, 33.5), (8.6, 5.2, 62)), "P05_stairs": ((19, 4.5, 52), (20, 9.4, 100)),
+    "P06_passage": ((22, 8.5, 75.5), (18.6, 7.2, 118)), "P07_gangway": ((52, 4.5, 53), (51.4, 5.6, 112)), "P08_balcony": ((20, 8.5, 114.3), (38, 2.2, 144)), "P09_yardback": ((57, 4.5, 154), (14, 6, 113)), "P10_fire": ((25, 4.5, 137), (42, 4.8, 157)),
+    "P11_gate": ((37, 4.5, 133), (76, 9, 146)), "P12_street": ((-46, 4.5, -9), (50, 7, -34)), "P13_lockup": ((8.2, 4.5, 56), (3.2, 4.2, 76)), "P14_marco": ((14, 4.6, -43), (20, 5.4, -61)),
+}
+# the air of the map, read by the look (attributes). A night with light rain. ClockTime 10: the "sun" is the moon, a picture sky goes black at night hours
+AIR = dict(ClockTime=10, Latitude=75, Brightness=0.3, Ambient=(66, 75, 93), OutdoorAmbient=(80, 92, 114), EnvDiffuse=0.2, EnvSpecular=1, Exposure=0.2, ShiftTop=(200, 215, 255), AtmoDensity=0.3, AtmoOffset=0, AtmoHaze=1.4,
+           AtmoColor=(62, 72, 90), AtmoDecay=(44, 50, 64), CCContrast=0.03, CCSaturation=-0.06, CCBrightness=0.01, CCTint=(250, 252, 255), BloomIntensity=0.55, BloomSize=20, BloomThreshold=1.1)
+SHOPBODIES = [  # what one bumps into in the shop (the things of RS.Sets.ShopBurnt, moved to the map): box, material, slam
+    ("BurntPickup", 17.75, 23.15, 0, 4.4, -82.2, -68.4, "CorrodedMetal", "metal"), ("Pillar", 25.65, 27.25, 0, 10, -66.7, -65.1, "Concrete", "wall"),
+]

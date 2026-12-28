@@ -7,6 +7,6 @@
  "joints": ["Magazine", "BoltCarrier", "ChargingHandle", "DustCover", "Trigger", "Selector", "BoltCatch", "MagButton"],
  "on": {"Rounds": "Magazine"},
  "skins": {"Handguard": "M4_B", "Barrel": "M4_B", "Muzzle": "M4_B", "Foregrip": "M4_B", "Magazine": "M4_B", "Rounds": "M4_B", "Stock": "M4_B", "*": "M4_A"},
- "glass": ["Glass"], "dot": "Dot",
+ "glass": ["Glass"], "dot": "Dot", "dotAt": [0, 0.19229, 0.292],
  "case": {"name": "Casing556", "model": "Case556"}
 }

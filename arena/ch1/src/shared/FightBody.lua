@@ -7,7 +7,7 @@
 --	b:go(point | nil, speed)  b:face(point)  b:style(name)  b:hands("open" | "high" | "low")
 --	b:strike(name, stretch)				one of Rules.ATTACK, wind-up stretched. b:aim(eye, belly, gap, miss) every frame while it runs. b.landed = number of the blow that lands in this frame, else nil
 --	b:cancel()  b:take(kind, dir, scale)  b:push(dir, way, tau)  b:blocked(left)  b:thrown(left)  b:stagger(seconds)  b:slam()  b:shut(seconds) (eyes)
---	b:fall(part, point, dir, power, vel)  b:rise()  b.mode = "fight" | "falls" | "lies" | "rises" | "held" (somebody gives the numbers himself: b:put(base, nums))
+--	b:fall(part, point, dir, power, vel)  b:rise()  b:rest() (he stays as he is now: sits against a wall)  b.mode = "fight" | "falls" | "lies" | "rises" | "held" (somebody gives the numbers himself: b:put(base, nums))
 --	Body.rays = what stops him (Duel fills the list), Body.solid(from, way) -> hit
 local RS = game:GetService("ReplicatedStorage")
 local Clip = require(RS:WaitForChild("FightClip"))
@@ -245,7 +245,10 @@ function Body:strike(name, stretch)
 	act.over = A.length and A.length + act.extra or A.map[#A.map][1] + act.extra
 	fill(act, 0, tmp)
 	act.x0, act.z0 = tmp[1], tmp[3]
-	self.act, self.lean = act, nil
+	if self.act then -- the last one is not over yet: from there
+		self:blend(0.14)
+	end
+	self.act = act
 	return act
 end
 -- where the blow goes. point = my eye, belly = it goes there, gap = how far in front of the eye his fist stops, commit = seconds before the contact from which on he can not change it any more
@@ -793,10 +796,11 @@ function Body:step(dt, eye)
 		Steps.npc(self.hrp, max(3, self.lead.Magnitude))
 	end
 	-- 8 his fist lands where it was meant to: only the last bit of the way, only the hand that hits
-	if act and not act.off then
+	if act then
+		local fade = act.off and 1 - smooth((act.gone or 0) / 0.13) or 1
 		for i, point in pairs(act.points) do
 			local q = act.t - act.T[i]
-			local on = q < 0 and smooth((q + 0.14) / 0.14) or 1 - smooth(q / 0.18)
+			local on = (q < 0 and smooth((q + 0.14) / 0.14) or 1 - smooth(q / 0.18)) * fade
 			if on > 0 then
 				local left = act.A.hits[i][4] == "l"
 				local h, x = left and FL or FR, left and -1 or 1
@@ -859,14 +863,26 @@ function Body:down(dt)
 	self:write()
 	return f
 end
+function Body:rest() -- he sits or lies there now, just as he is
+	local parts = {}
+	for k in pairs(BLOCKS) do
+		parts[k] = self.w[k]
+	end
+	self.falling, self.mode, self.since, self.chest, self.back = { parts = parts, still = true }, "lies", 0, parts.torso, nil
+end
 function Body:shot(part, point, dir, power) -- a bullet or a push into the falling or lying man
-	if self.falling then
-		self.falling:hit(part, point, dir, power)
+	local f = self.falling
+	if f then
+		if f.still then
+			self.falling = Fall.new(f.parts, ZERO, { part = part, point = point, dir = dir, power = power }, wall, math.random(1, 1e6))
+		else
+			f:hit(part, point, dir, power)
+		end
 		self.mode, self.since = "falls", 0
 	end
 end
 local UP = { back = { "up_back", 0.35, 4.05 }, face = { "up_face", 0.25, 3.95 } }
-function Body:rise() -- from how he lies back on his feet
+function Body:rise(from) -- from how he lies back on his feet. from = where I stand: he does not get up inside of me
 	local t = self.w.torso
 	local face = t.LookVector.Y < 0 -- his front is down
 	local u = UP[face and "face" or "back"]
@@ -895,7 +911,17 @@ function Body:rise() -- from how he lies back on his feet
 			shift += side * (hit.Distance - want)
 		end
 	end
+	if from then
+		local off = (stand + shift - from) * FLAT
+		if off.Magnitude < 3.4 then
+			off = off.Magnitude > 0.1 and off.Unit * (3.4 - off.Magnitude) or line * 3.4
+			if not Body.solid(lies + shift + V3(0, self.y, 0), off) then
+				shift += off
+			end
+		end
+	end
 	self.pos += shift
+	self.stands = (stand + shift) * FLAT -- there (Duel keeps me away from it)
 	self:blend(0.35, true)
 	self.mode, self.up, self.since = "rises", { p = p, t = u[2], to = u[3] }, 0
 end

@@ -7,6 +7,30 @@ import numpy as np
 import draw
 
 
+THINGS = "none phone light pistol rifle shotgun uzi box bag knife book cup laptop handset broom umbrella key paper lightpistol".split()
+D, M, W = (36, 37, 42), (92, 66, 44), (190, 196, 204)
+BOXES = {
+    "phone": [((0.367, 0.05, 0.75), (0, 0, 0), D), ((0.32, 0.02, 0.62), (0, 0.03, 0), (120, 170, 220))],
+    "handset": [((0.2, 0.2, 0.85), (0, 0, 0), D)],
+    "light": [((0.2, 0.2, 0.6), (0, 0, 0), D), ((0.22, 0.22, 0.05), (0, 0, 0.32), (250, 240, 180))],
+    "pistol": [((0.13, 0.17, 0.85), (0, 0.36, -0.38), D), ((0.13, 0.45, 0.22), (0, 0.05, 0.02), D)],
+    "rifle": [((0.13, 0.24, 1.3), (0, 0.18, -0.55), D), ((0.08, 0.08, 1.9), (0, 0.23, -1.9), D), ((0.14, 0.24, 0.9), (0, 0.05, 0.75), M), ((0.16, 0.18, 0.7), (0, 0.18, -1.5), M), ((0.1, 0.6, 0.25), (0, -0.2, -0.8), D)],
+    "shotgun": [((0.13, 0.2, 2.6), (0, 0.36, -1.35), D), ((0.17, 0.2, 0.8), (0, 0.26, -1.5), M), ((0.14, 0.26, 1.0), (0, 0.05, 0.75), M)],
+    "uzi": [((0.18, 0.3, 1.1), (0, 0.42, -0.35), D), ((0.14, 0.7, 0.24), (0, -0.05, 0), D)],
+    "box": [((1.5, 0.9, 1.0), (0, 0, 0), (176, 132, 84))],
+    "bag": [((0.5, 0.95, 1.5), (0, -0.85, 0), (52, 60, 48))],
+    "knife": [((0.05, 0.75, 0.14), (0, 0.55, 0), W), ((0.08, 0.4, 0.18), (0, 0, 0), D)],
+    "book": [((0.8, 0.1, 1.0), (0, 0, 0), M)],
+    "paper": [((0.7, 0.02, 0.95), (0, 0, 0), W)],
+    "cup": [((0.28, 0.32, 0.28), (0, 0, 0), W)],
+    "key": [((0.1, 0.05, 0.3), (0, 0, 0), W)],
+    "laptop": [((1.25, 0.07, 0.9), (0, 0, 0), D)],
+    "broom": [((0.09, 4.4, 0.09), (0, -0.6, 0), M), ((1.2, 0.35, 0.25), (0, -2.9, 0), D)],
+    "umbrella": [((0.07, 3.4, 0.07), (0, 1.2, 0), D), ((3.2, 0.12, 3.2), (0, 2.9, 0), D)],
+}
+BOXES["lightpistol"] = BOXES["pistol"]
+
+
 class Take:
     def __init__(s, d, name):
         a = np.fromfile(f"{d}/{name}.bin", np.float32)
@@ -21,11 +45,19 @@ class Take:
             M[:, :3, :3] = q[:, 3:].reshape(-1, 3, 3)
             s.B[k] = M
         f = a[:, 72:]
+        s.thing, s.held = np.zeros(s.n, int), np.tile(np.eye(4), (s.n, 1, 1))
+        if w > 86:
+            s.thing = a[:, 86].astype(int)
+            s.held[:, :3, 3], s.held[:, :3, :3] = a[:, 87:90], a[:, 90:99].reshape(-1, 3, 3)
         s.feet = {"r": f[:, 0:6], "l": f[:, 6:12]}
         s.walks, s.foot = f[:, 12], f[:, 13]
 
     def at(s, i):
         return {k: v[i] for k, v in s.B.items()}
+
+    def things(s, i):  # simple boxes for what he holds
+        n = THINGS[s.thing[i]]
+        return [draw.box(s.held[i], size, c, at) for size, at, c in BOXES.get(n, ())]
 
 
 def strip(t, t0, t1, n, az, W=108, H=140, follow=True, props=None, look=None, dist=11.5, el=8, y=2.6):
@@ -34,7 +66,7 @@ def strip(t, t0, t1, n, az, W=108, H=140, follow=True, props=None, look=None, di
         i = min(max(i, 0), t.n - 1)
         b = t.at(i)
         c = look or (b["torso"][0, 3], y, b["torso"][2, 3])
-        im = draw.picture([draw.person(b, look_of.get(t.name))] + (props or []), az=az, el=el, W=W, H=H, look=c, dist=dist)
+        im = draw.picture([draw.person(b, look_of.get(t.name))] + t.things(i) + (props or []), az=az, el=el, W=W, H=H, look=c, dist=dist)
         draw.label(im, f"{t.name + ' ' if not r else ''}{i / t.fps:.2f}")
         r.append(im)
     return r
@@ -123,7 +155,7 @@ if __name__ == "__main__":
         pics = []
         for k in range(0, t.n, max(1, int(t.fps / 30))):
             b = t.at(k)
-            pics.append(draw.picture([draw.person(b)], az=az, el=8, W=360, H=300, look=(b["torso"][0, 3], 2.6, b["torso"][2, 3]), dist=12))
+            pics.append(draw.picture([draw.person(b)] + t.things(k), az=az, el=8, W=360, H=300, look=(b["torso"][0, 3], 2.6, b["torso"][2, 3]), dist=12))
         draw.film(pics, a[i + 1])
     else:
         o = a.index("-o")

@@ -13,6 +13,11 @@ RUNS = {"lab": ("bot_lab.lua", ["walk", "falls", "pause", "quit"]), "m1": ("bot_
 
 # what a player does to a game that nobody planned: at random moments, seeded, so a bad run can be played again
 CHAOS = """
+if _G.LEAVE then -- he closes the app a moment after this checkpoint
+	while workspace:GetAttribute("Checkpoint") ~= _G.LEAVE do task.wait(0.1) end
+	task.wait(3) local from, w = NOW, _G.store.writes player._p.sig.x = nil service("Players").PlayerRemoving:Fire(player) task.wait(_G.store.slow * 2 + 1)
+	log("print", "BOT", "LEFT, writes", w, _G.store.writes) rawprint("@@STORE " .. _G.storeText()) _G.DONE = true
+end
 if not _G.CHAOS then return end
 local seed = _G.CHAOS * 7919 + 13
 local function rnd() seed = (seed * 1103515245 + 12345) % 2147483648 return seed / 2147483648 end
@@ -110,9 +115,26 @@ def play(part, run, lag=0.05, extra="", secs=900, start=None, keep=None):
     return ok == "true", float(t), bad, head
 
 
+def saves(lag):
+    """he closes the app in the middle and comes back with CONTINUE. The store answers at once, slowly, or not at all at first"""
+    lost = 0
+    for name, cp, a, b in (("quick store", "PISTOL", "", ""), ("slow store", "ABOVE", "_G.store.slow = 5", "_G.store.slow = 5"), ("store down", "KNIFE", "_G.store.down = 7", "_G.store.down = 6")):
+        test = 'workspace:SetAttribute("SaveTest", true) '
+        ok, t, bad, text = play("m1", "quiet", lag, test + f'_G.LEAVE = "{cp}" {a}', 900, None, "leave")
+        kept = re.search(r"^@@STORE (.*)$", text, re.M)
+        ok2, t2, bad2, text2 = play("m1", "quiet", lag, test + f'workspace:SetAttribute("Continue", true) _G.store.data = {kept[1] if kept else "{}"} {b}', 1200, None, "back")
+        first = re.search(r"BOT +[\d.]+ PHASE play (\S*)", text2)
+        good = ok and ok2 and not [x for x in bad + bad2 if "Saves: could not" not in x] and first and first[1] == cp and "papers 2 of 5" in text2
+        lost += not good
+        print(f"{'OK ' if good else 'BAD'} saves, {name}: left after {cp}, came back at {first and first[1]}, {'to the end' if ok2 else 'NOT TO THE END'}")
+        for l in (bad + bad2)[:6] + [l for l in (text + text2).splitlines() if " END " in l or " LEFT" in l]:
+            print("   ", l[:400])
+    return 1 if lost else 0
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("part", choices=RUNS)
+    p.add_argument("part", choices=[*RUNS, "saves"])
     p.add_argument("runs", nargs="*")
     p.add_argument("--lag", type=float, default=0.05)
     p.add_argument("--secs", type=float, default=1500)
@@ -121,6 +143,8 @@ def main():
     p.add_argument("--set", default="", help="Luau that runs before everything")
     p.add_argument("--chaos", type=int, default=0, help="so many runs with random pauses, falls, quits")
     a = p.parse_args()
+    if a.part == "saves":
+        return saves(a.lag)
     lost = 0
     jobs = [(r, a.set, 0) for r in a.runs or RUNS[a.part][1]] if not a.chaos else [(r, f"{a.set} _G.CHAOS = {s} _G.CALM = {7 if a.part == 'm1' else 1}", s) for s in range(1, a.chaos + 1) for r in a.runs or RUNS[a.part][1][:1]]
     for r, extra, s in jobs:

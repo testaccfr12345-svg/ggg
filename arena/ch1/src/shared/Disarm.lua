@@ -195,7 +195,6 @@ function Disarm.fell(F, Duel)
 end
 
 -- ===== he shoots =====
-local kicks = Motion.num and Motion.num() or nil
 local function fire()
 	local F, Duel = S.F, S.Duel
 	S.shots += 1
@@ -302,8 +301,6 @@ local function once(name, t, fn) -- something that happens at this moment of the
 		fn()
 	end
 end
-local HOLD_END = { "tail" }
-
 local function struggle(dt)
 	local F, Duel, K = S.F, S.Duel, S.K
 	local B = F.body
@@ -596,12 +593,12 @@ local function draws(dt, eye)
 		if S.empty > 1 then
 			local gun, cf = S.gun, S.gun.cf
 			stop(true)
+			F.empty = true
 			down(gun, cf, F, Duel)
 			B.mode = "fight"
 			B:blend(0.25)
 			F.nextAt = Duel.now() + 0.8
 		end
-		S = S
 		return
 	elseif not S.low then
 		S.next -= dt

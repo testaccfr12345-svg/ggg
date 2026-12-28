@@ -37,7 +37,9 @@ def main():
     code, n = head + lib + test, (head + lib).count("\n")
     secs = a.secs or float((re.search(r"^-- secs (\d+)", test, re.M) or [0, 60])[1])
     # as a script of the game, not of the harness: only so it has the same modules in its hands
-    code = 'local s = Instance.new("Script") s.Name = "BrainTest" s.Source = ' + quote(code) + ' s.Parent = game:GetService("ServerScriptService")\n' \
+    code = 'local RS = game:GetService("ReplicatedStorage") for _, x in { { "Look", "Yard", "return _G.YardLook" }, { "Missions", "YARD", "return _G.YardMission" } } do ' \
+        'local f = RS:FindFirstChild(x[1]) or Instance.new("Folder") f.Name, f.Parent = x[1], RS local m = Instance.new("ModuleScript") m.Name, m.Source, m.Parent = x[2], x[3], f end\n' \
+        'local s = Instance.new("Script") s.Name = "BrainTest" s.Source = ' + quote(code) + ' s.Parent = game:GetService("ServerScriptService")\n' \
         'T.untilTrue(function() return workspace:GetAttribute("TestOver") ~= nil end, 1e9) task.wait(0.1) T.stop(workspace:GetAttribute("TestOver"))\n'
     box = core.RUNS / "brains"
     box.mkdir(parents=True, exist_ok=True)
@@ -52,8 +54,19 @@ def main():
         more = dict(quick=True)
     if a.out:
         more["out"] = a.out
+    if a.test == "cost":  # what SoldierAnim takes of a picture (BindToRenderStep 198)
+        probe = box / "probe.lua"
+        probe.write_text("""local RunService = game:GetService("RunService")
+local list, c = {}, 0
+RunService:BindToRenderStep("ProbeA", 197, function() c = os.clock() end)
+RunService:BindToRenderStep("ProbeB", 199, function() table.insert(list, (os.clock() - c) * 1000) end)
+task.wait(6) table.clear(list) task.wait(20) table.sort(list)
+local sum = 0 for _, x in list do sum += x end
+print(string.format("RESULT client: middle %.2f ms a picture, half of them under %.2f, 9 of 10 under %.2f, worst %.2f (%d pictures)", sum / #list, list[#list // 2], list[math.floor(#list * 0.9)], list[#list], #list))
+""")
+        more["client"] = [f"{probe}@1"]
     r = play.run(a.place, secs=secs, fps=a.fps, server=[f"{f}@0.3"], limit=a.limit, lag=a.lag, **more)
-    said = [re.sub(r"^\[Server\] |  —  .*$", "", l) for l in r["prints"]]
+    said = [re.sub(r"^\[(Server|Client)\] |  —  .*$", "", l) for l in r["prints"]]
     for l in said:
         if a.all or not l.startswith("TRK"):
             print("  ", l[:400])
