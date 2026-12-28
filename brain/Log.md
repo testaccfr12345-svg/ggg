@@ -954,3 +954,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28 The Horizon: user says we have access to the whole game; key checked, it can only download. Needs universe-places Write.
 - 2026-12-28 The Horizon: prompt given for his other Claude (it has his account open) to add publish permission to the key.
 - 2026-12-28 The Horizon: key can publish now (he added it). File with the two admins is ready, waiting for his yes.
+- 2026-12-28 The Horizon: he ordered to publish the file with the two admins, nothing else changed.
