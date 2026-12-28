@@ -144,7 +144,7 @@ THINGS = [
     ("PlasticChair", "", (33.4, 0, 150.4), 120, 1), ("PlasticChair", "", (42.6, 0, 151.4), -110, 1), ("FireEscape3", "", (43, 12.5, 157.7), 180, 1), ("Dumpster", "", (7, 0, 146), 90, 1),
     ("RoadBarrier", "", (27, 0, 133), 0, 1), ("RoadBarrier", "", (32.4, 0, 132.2), 0, 1), ("RoadBarrier", "", (44, 0, 138.6), 90, 1), ("RoadBarrier", "", (24, 0, 142), 90, 1),
     ("CrateStack", "", (16.1, 0, 140.75), 0, 1), ("BrickPallet", "", (23, 0, 153.4), 0, 1), ("CableDrum", "", (49.4, 0, 151.4), 0, 1), ("Drum", "", (59.2, 0, 115), 0, 1), ("Drum", "", (61.6, 0, 117.9), 60, 1),
-    ("Truck", "", (47.3, 0, 121), 90, 1), ("CoveredCar", "CarYard", (52.8, 0, 129.4), 90, 1), ("YardFenceN", "", (63, 0, 0), 0, 1), ("YardFenceS", "", (63, 0, 0), 0, 1),
+    ("Truck", "", (47.3, 0, 121), 90, 1), ("CoveredCar", "CarYard", (52.2, 0, 129.4), 90, 1), ("YardFenceN", "", (63, 0, 0), 0, 1), ("YardFenceS", "", (63, 0, 0), 0, 1),
     ("CoveredCar", "CarLot", (74, 0, 118), 0, 1), ("Container", "", (104.5, 0, 135), 80, 1), ("FloodMast", "Y2", (88, 0, 152), -109.98, 1),
 ] + [("SodaBottle", "bottle%d" % i, p, yaw, 1) for i, (p, yaw) in enumerate([((14.75, 3.57, 140.8), 0), ((15.2, 3.57, 141.5), 50), ((15.65, 3.57, 140.96), 100), ((16.1, 3.57, 141.42), 150), ((16.55, 3.57, 140.88), -160), ((17, 3.57, 141.58), -110), ((17.45, 3.57, 140.8), -60)], 1)]
 LAUNDRY = [((47, 17, 68), (57, 16, 69)), ((47, 16, 98), (57, 17.5, 99))]
@@ -222,7 +222,7 @@ MARKS = {
     "MemoOut": (42, 0, -9, 60, -9, "MEMO is gone when he gets here"),
     # Tito and the others
     "CrewFire": (40, 0, 143, 34, 144, "TITO, FLACO in the quiet version"), "YardDoor": (6.5, 0, 126, 34, 144, "BETO, LOADER come here at the first shot"),
-    "TitoCover": (52.6, 0, 151.8, 22, 142, "TITO behind the cable drum"), "FlacoCover": (61.2, 0, 130.6, 22, 142, "FLACO behind the covered car"),
+    "TitoCover": (52.6, 0, 151.8, 22, 142, "TITO behind the cable drum"), "FlacoCover": (61.1, 0, 130.6, 22, 142, "FLACO behind the covered car"),
     "YardPost1": (56, 0, 147, 30, 142, "for more men: right of the gate"), "YardPost2": (47.5, 0, 136.5, 26, 140, "for more men: behind the middle barrier"), "YardPost3": (52, 0, 114, 30, 118, "for more men: they come through the gangway"), "YardPost4": (59, 0, 120, 40, 132, "for more men: between truck and fence"),
     # you, in the shop
     "ShopTouch": (15, 0, -57.4, 15, -61, "you, hand on the shutter: TOUCH"), "ShopDoor": (18.05, 0, -57.4, 18.05, -61, "you, in front of the lock: UNLOCK, LIFT"), "ShopLamp": (15.6, 0, -63.6, 14.65, -65.2, "you, at the lamp: LIGHT"), "ShopPaper": (15.2, 0, -71.4, 17, -72, "you, at the cabinet: READ"), "ShopStreet": (17, 0, -62.6, 18, -40, "you, in his door, the last picture"),

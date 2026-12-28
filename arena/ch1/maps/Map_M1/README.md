@@ -80,7 +80,7 @@ x+ is on your **left** when you walk into the alley (+z). Road -0.6, sidewalk, a
 |CrewFire|40, 0, 143|34, 144|TITO, FLACO in the quiet version|
 |YardDoor|6.5, 0, 126|34, 144|BETO, LOADER come here at the first shot|
 |TitoCover|52.6, 0, 151.8|22, 142|TITO behind the cable drum|
-|FlacoCover|61.2, 0, 130.6|22, 142|FLACO behind the covered car|
+|FlacoCover|61.1, 0, 130.6|22, 142|FLACO behind the covered car|
 |YardPost1|56, 0, 147|30, 142|for more men: right of the gate|
 |YardPost2|47.5, 0, 136.5|26, 140|for more men: behind the middle barrier|
 |YardPost3|52, 0, 114|30, 118|for more men: they come through the gangway|

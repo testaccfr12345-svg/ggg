@@ -47,10 +47,10 @@ Writing and brand marks on the finished models were painted out. No text can be 
 | decrepit_wallpaper | surface | https://polyhaven.com/a/decrepit_wallpaper | CC0 1.0 | tiles.py |
 | fabric_leather_02 | surface | https://polyhaven.com/a/fabric_leather_02 | CC0 1.0 | surfs.py |
 | floor_tiles_06 | surface | https://polyhaven.com/a/floor_tiles_06 | CC0 1.0 | tiles.py |
-| floral_jacquard | surface | https://polyhaven.com/a/floral_jacquard | CC0 1.0 | surfs.py |
-| granular_concrete | surface | https://polyhaven.com/a/granular_concrete | CC0 1.0 | surfs.py, windows.py |
+| floral_jacquard | surface | https://polyhaven.com/a/floral_jacquard | CC0 1.0 | more.py, surfs.py |
+| granular_concrete | surface | https://polyhaven.com/a/granular_concrete | CC0 1.0 | surfs.py, windows.py, yard.py |
 | green_metal_rust | surface | https://polyhaven.com/a/green_metal_rust | CC0 1.0 | doors.py, power.py |
-| hessian_230 | surface | https://polyhaven.com/a/hessian_230 | CC0 1.0 | surfs.py |
+| hessian_230 | surface | https://polyhaven.com/a/hessian_230 | CC0 1.0 | more.py, surfs.py |
 | Marble016 | surface | https://ambientcg.com/view?id=Marble016 | CC0 1.0 | deco.py, table.py |
 | oak_veneer_01 | surface | https://polyhaven.com/a/oak_veneer_01 | CC0 1.0 | surfs.py |
 | old_wooden_floor_02 | surface | https://polyhaven.com/a/old_wooden_floor_02 | CC0 1.0 | tiles.py |
@@ -62,11 +62,10 @@ Writing and brand marks on the finished models were painted out. No text can be 
 | raw_plank_wall | surface | https://polyhaven.com/a/raw_plank_wall | CC0 1.0 | tiles.py |
 | rough_linen | surface | https://polyhaven.com/a/rough_linen | CC0 1.0 | curtains.py, surfs.py |
 | rough_wood | surface | https://polyhaven.com/a/rough_wood | CC0 1.0 | surfs.py |
-| Rust006 | surface | https://ambientcg.com/view?id=Rust006 | CC0 1.0 | kit.py |
+| Rust006 | surface | https://ambientcg.com/view?id=Rust006 | CC0 1.0 | paint.py |
 | rusty_metal_04 | surface | https://polyhaven.com/a/rusty_metal_04 | CC0 1.0 | surfs.py |
 | scuffed_cement | surface | https://polyhaven.com/a/scuffed_cement | CC0 1.0 | surfs.py |
 | terrazzo_tiles | surface | https://polyhaven.com/a/terrazzo_tiles | CC0 1.0 | surfs.py |
 | tiled_floor_001 | surface | https://polyhaven.com/a/tiled_floor_001 | CC0 1.0 | tiles.py |
 | Travertine009 | surface | https://ambientcg.com/view?id=Travertine009 | CC0 1.0 | table.py |
-| velour_velvet | surface | https://polyhaven.com/a/velour_velvet | CC0 1.0 | deco.py |
 | walnut_veneer | surface | https://polyhaven.com/a/walnut_veneer | CC0 1.0 | surfs.py |

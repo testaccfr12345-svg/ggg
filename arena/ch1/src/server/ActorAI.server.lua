@@ -993,7 +993,7 @@ function ORDER.escape(me, where, more)
 				local y = Senses.you()
 				turnTo(me, y and y.at or list[math.max(1, i - 1)].at, true)
 				act(me, "look_back", 2)
-				while gap() > WAITS * 0.65 do
+				while gap() > WAITS * 0.8 do -- he needs a head start
 					pause(me, 0.2)
 				end
 				look(me, false)
@@ -1022,11 +1022,12 @@ function ORDER.escape(me, where, more)
 			end
 			gait(me, top)
 			if a.by == "run" or a.by == "balance" then
-				-- how he comes to the next mark: straight on he runs through it, before a plank he stops, round a corner he is slower. A roof has an edge
+				-- how he comes to the next mark: straight on he runs through it, before a plank he stops (with you close behind him he only slows down), round a corner he is slower. A roof has an edge
 				local c = list[i + 2]
 				local turn = c and ((b.at - a.at) * FLAT).Unit:Dot(((c.at - b.at) * FLAT).Unit) or 1
-				local halt = not c or b.by == "balance" or b.by ~= "run" and turn < 0.7 or b.wait and gap() > WAITS or b.stop and gap() > SAFE
-				local out = 24 * math.clamp(0.3 + 0.7 * turn, 0.3, 1)
+				local rope = b.by == "balance"
+				local halt = not c or rope and gap() > keep or not rope and b.by ~= "run" and turn < 0.7 or b.wait and gap() > WAITS or b.stop and gap() > SAFE
+				local out = rope and 8 or 24 * math.clamp(0.3 + 0.7 * turn, 0.3, 1)
 				local plank = a.by == "balance"
 				local low = math.min(a.at.Y, b.at.Y) - 4
 				local o2 = { path = plank and { me.hrp.Position - UP * 3, b.at } or legs[i] and table.clone(legs[i]), through = not halt, slack = halt and c and 0.35 or nil, tight = plank, quick = true, speed = top, shy = false }

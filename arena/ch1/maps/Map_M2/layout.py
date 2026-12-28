@@ -443,7 +443,7 @@ def lookfile():
     assert all(i in known for v in BURN.values() for i in v.split())
     return f"""-- made by maps/Map_M2/layout.py, do not edit by hand. Light and air of the docks (night, fog, no rain), the form of AlleyData. zoneBoxes: name, x0, x1, z0, z1, y0, y1. lamps: flag = burns only while F_<flag> is set, lit = radius on the floor in which one is seen
 return {{
-	rain = 0,
+	day = false, rain = 0, wet = 0.4,
 	look = {lua({k: v for k, v in SKYLOOK.items()})},
 	ground = {{
 {row(GROUND)}
@@ -466,7 +466,7 @@ return {{
 
 
 L["looks"], L["stand"] = LOOKS, {k: {"look": v[0], "col": [r3(c) for c in v[1]]} for k, v in STAND.items()}
-SKYLOOK = dict(ClockTime=10, Latitude=75, Brightness=.5, Ambient=[74, 84, 102], OutdoorAmbient=[92, 106, 130], EnvDiffuse=.3, EnvSpecular=.6, Exposure=.35, ShiftTop=[200, 215, 255], AtmoDensity=.36, AtmoOffset=0, AtmoHaze=1.8, AtmoColor=[70, 82, 102], AtmoDecay=[46, 54, 70], CCContrast=.03, CCSaturation=-.06, CCBrightness=.01, CCTint=[250, 252, 255], BloomIntensity=.5, BloomSize=20, BloomThreshold=1.1)
+SKYLOOK = dict(ClockTime=10, Latitude=75, Brightness=.45, Ambient=[72, 82, 100], OutdoorAmbient=[92, 106, 130], EnvDiffuse=.3, EnvSpecular=.6, Exposure=.3, ShiftTop=[200, 215, 255], AtmoDensity=.48, AtmoOffset=0, AtmoHaze=0, AtmoColor=[184, 198, 222], AtmoDecay=[110, 122, 142], CCContrast=.03, CCSaturation=-.06, CCBrightness=.01, CCTint=[250, 252, 255], BloomIntensity=.5, BloomSize=20, BloomThreshold=1.1)      # fog: 0.48 = about 40 % at 100 studs (maps/LOOK_GUIDE.md)
 L["light"] = SKYLOOK
 
 if __name__ == "__main__":

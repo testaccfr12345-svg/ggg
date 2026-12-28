@@ -1425,7 +1425,7 @@
    "C": "tex/SQ_Market_C.png",
    "N": "tex/SQ_Market_N.png",
    "R": "tex/SQ_Market_R.png",
-   "px_per_stud": 46.4,
+   "px_per_stud": 44.1,
    "size": 1024
   },
   "SQ_Street": {
@@ -6255,979 +6255,6 @@
    "note": "concrete post, yellow band"
   },
   {
-   "name": "Sq_CrateOranges",
-   "file": "Sq_CrateOranges.fbx",
-   "family": "sq_market",
-   "group": "market",
-   "size": [
-    1.679,
-    1.2033,
-    1.179
-   ],
-   "foot": 0.0,
-   "triangles": 336,
-   "pivot": "foot, middle",
-   "meshes": {
-    "Crate": {
-     "triangles": 336,
-     "size": [
-      1.679,
-      1.2033,
-      1.179
-     ],
-     "offset": [
-      0.0,
-      0.6016,
-      0.0
-     ],
-     "set": "SQ_Market"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      0.45,
-      0.0
-     ],
-     "size": [
-      1.66,
-      0.9,
-      1.16
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "tags": [
-    "breakable"
-   ],
-   "kind": "wood",
-   "note": "fruit crate full of oranges"
-  },
-  {
-   "name": "Sq_CrateLimes",
-   "file": "Sq_CrateLimes.fbx",
-   "family": "sq_market",
-   "group": "market",
-   "size": [
-    1.679,
-    1.0621,
-    1.179
-   ],
-   "foot": 0.0,
-   "triangles": 336,
-   "pivot": "foot, middle",
-   "meshes": {
-    "Crate": {
-     "triangles": 336,
-     "size": [
-      1.679,
-      1.0621,
-      1.179
-     ],
-     "offset": [
-      0.0,
-      0.531,
-      0.0
-     ],
-     "set": "SQ_Market"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      0.45,
-      0.0
-     ],
-     "size": [
-      1.66,
-      0.9,
-      1.16
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "tags": [
-    "breakable"
-   ],
-   "kind": "wood",
-   "note": "fruit crate full of limes"
-  },
-  {
-   "name": "Sq_CrateAvocados",
-   "file": "Sq_CrateAvocados.fbx",
-   "family": "sq_market",
-   "group": "market",
-   "size": [
-    1.679,
-    1.176,
-    1.179
-   ],
-   "foot": 0.0,
-   "triangles": 336,
-   "pivot": "foot, middle",
-   "meshes": {
-    "Crate": {
-     "triangles": 336,
-     "size": [
-      1.679,
-      1.176,
-      1.179
-     ],
-     "offset": [
-      0.0,
-      0.588,
-      0.0
-     ],
-     "set": "SQ_Market"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      0.45,
-      0.0
-     ],
-     "size": [
-      1.66,
-      0.9,
-      1.16
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "tags": [
-    "breakable"
-   ],
-   "kind": "wood",
-   "note": "fruit crate full of avocados"
-  },
-  {
-   "name": "Sq_CrateTomatoes",
-   "file": "Sq_CrateTomatoes.fbx",
-   "family": "sq_market",
-   "group": "market",
-   "size": [
-    1.679,
-    1.1651,
-    1.179
-   ],
-   "foot": 0.0,
-   "triangles": 336,
-   "pivot": "foot, middle",
-   "meshes": {
-    "Crate": {
-     "triangles": 336,
-     "size": [
-      1.679,
-      1.1651,
-      1.179
-     ],
-     "offset": [
-      0.0,
-      0.5825,
-      0.0
-     ],
-     "set": "SQ_Market"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      0.45,
-      0.0
-     ],
-     "size": [
-      1.66,
-      0.9,
-      1.16
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "tags": [
-    "breakable"
-   ],
-   "kind": "wood",
-   "note": "fruit crate full of tomatoes"
-  },
-  {
-   "name": "Sq_CratesEmpty",
-   "file": "Sq_CratesEmpty.fbx",
-   "family": "sq_market",
-   "group": "market",
-   "size": [
-    3.5395,
-    1.5,
-    1.5889
-   ],
-   "foot": 0.0,
-   "triangles": 588,
-   "pivot": "foot, middle",
-   "meshes": {
-    "Crates": {
-     "triangles": 588,
-     "size": [
-      3.5395,
-      1.5,
-      1.5889
-     ],
-     "offset": [
-      0.9303,
-      0.75,
-      0.1735
-     ],
-     "set": "SQ_Market"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      0.75,
-      0.0
-     ],
-     "size": [
-      1.7,
-      1.5,
-      1.2
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      1.75,
-      0.37,
-      0.2
-     ],
-     "size": [
-      1.7,
-      0.74,
-      1.2
-     ],
-     "yaw": -14.0
-    }
-   ],
-   "tags": [
-    "breakable"
-   ],
-   "kind": "wood",
-   "note": "empty fruit crates"
-  },
-  {
-   "name": "Sq_StallFruit",
-   "file": "Sq_StallFruit.fbx",
-   "family": "sq_market",
-   "group": "market",
-   "size": [
-    9.1013,
-    8.7818,
-    6.2083
-   ],
-   "foot": -0.02,
-   "triangles": 2684,
-   "pivot": "foot, middle",
-   "meshes": {
-    "Stall": {
-     "triangles": 2472,
-     "size": [
-      8.8,
-      8.7818,
-      6.0333
-     ],
-     "offset": [
-      0.0,
-      4.3709,
-      0.3416
-     ],
-     "set": "SQ_Market"
-    },
-    "Roof": {
-     "triangles": 212,
-     "size": [
-      9.1013,
-      1.1691,
-      6.2008
-     ],
-     "offset": [
-      0.0002,
-      8.092,
-      0.2504
-     ],
-     "set": "SQ_Market"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      1.35,
-      0.1
-     ],
-     "size": [
-      8.1,
-      2.7,
-      3.1
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      -4.3,
-      4.2,
-      -2.6
-     ],
-     "size": [
-      0.2,
-      8.4,
-      0.2
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      -4.3,
-      4.2,
-      2.6
-     ],
-     "size": [
-      0.2,
-      8.4,
-      0.2
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      4.3,
-      4.2,
-      -2.6
-     ],
-     "size": [
-      0.2,
-      8.4,
-      0.2
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      4.3,
-      4.2,
-      2.6
-     ],
-     "size": [
-      0.2,
-      8.4,
-      0.2
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "spots": {
-    "keeper": [
-     0.0,
-     0.0,
-     -2.0
-    ]
-   },
-   "tags": [
-    "cover"
-   ],
-   "kind": "wood",
-   "note": "fruit stall, front +z. The roof is a patched blue tarpaulin, tins full of stones hold the poles"
-  },
-  {
-   "name": "Sq_StallClothes",
-   "file": "Sq_StallClothes.fbx",
-   "family": "sq_market",
-   "group": "market",
-   "size": [
-    8.5017,
-    8.4618,
-    5.8139
-   ],
-   "foot": 0.0,
-   "triangles": 1682,
-   "pivot": "foot, middle",
-   "meshes": {
-    "Stall": {
-     "triangles": 1470,
-     "size": [
-      8.2,
-      8.4618,
-      5.6702
-     ],
-     "offset": [
-      0.0,
-      4.2309,
-      0.3288
-     ],
-     "set": "SQ_Market"
-    },
-    "Roof": {
-     "triangles": 212,
-     "size": [
-      8.5017,
-      0.6745,
-      5.8
-     ],
-     "offset": [
-      0.0001,
-      8.0658,
-      0.25
-     ],
-     "set": "SQ_Market"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      1.4,
-      0.4
-     ],
-     "size": [
-      7.0,
-      2.8,
-      2.6
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      -4.0,
-      4.2,
-      -2.4
-     ],
-     "size": [
-      0.2,
-      8.4,
-      0.2
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      -4.0,
-      4.2,
-      2.4
-     ],
-     "size": [
-      0.2,
-      8.4,
-      0.2
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      4.0,
-      4.2,
-      -2.4
-     ],
-     "size": [
-      0.2,
-      8.4,
-      0.2
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      4.0,
-      4.2,
-      2.4
-     ],
-     "size": [
-      0.2,
-      8.4,
-      0.2
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "spots": {
-    "keeper": [
-     0.0,
-     0.0,
-     -1.8
-    ]
-   },
-   "tags": [
-    "cover"
-   ],
-   "kind": "cloth",
-   "note": "second hand clothes: a heap on the table, shirts on a pipe, blankets as back wall"
-  },
-  {
-   "name": "Sq_StallShut",
-   "file": "Sq_StallShut.fbx",
-   "family": "sq_market",
-   "group": "market",
-   "size": [
-    9.4994,
-    7.2571,
-    4.1176
-   ],
-   "foot": 0.0,
-   "triangles": 1004,
-   "pivot": "foot, middle",
-   "meshes": {
-    "Stall": {
-     "triangles": 1004,
-     "size": [
-      9.4994,
-      7.2571,
-      4.1176
-     ],
-     "offset": [
-      0.7879,
-      3.6285,
-      -0.0062
-     ],
-     "set": "SQ_Market"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      1.9,
-      0.0
-     ],
-     "size": [
-      7.0,
-      3.8,
-      3.5
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      4.6,
-      0.75,
-      0.6
-     ],
-     "size": [
-      1.7,
-      1.5,
-      1.2
-     ],
-     "yaw": 12.0
-    }
-   ],
-   "tags": [
-    "cover"
-   ],
-   "kind": "cloth",
-   "note": "a stall that did not open today: goods under a tied tarpaulin, 3.9 high"
-  },
-  {
-   "name": "Sq_FoodCart",
-   "file": "Sq_FoodCart.fbx",
-   "family": "sq_market",
-   "group": "market",
-   "size": [
-    7.1007,
-    8.4626,
-    6.8
-   ],
-   "foot": 0.0,
-   "triangles": 3118,
-   "pivot": "foot, middle",
-   "meshes": {
-    "Cart": {
-     "triangles": 1510,
-     "size": [
-      5.4007,
-      8.4626,
-      2.54
-     ],
-     "offset": [
-      -0.3503,
-      4.2313,
-      0.0
-     ],
-     "set": "SQ_Market"
-    },
-    "Wheels": {
-     "triangles": 1072,
-     "size": [
-      2.0789,
-      2.0789,
-      2.82
-     ],
-     "offset": [
-      -0.75,
-      1.04,
-      0.0
-     ],
-     "set": "SQ_Market"
-    },
-    "Glass": {
-     "triangles": 8,
-     "size": [
-      1.85,
-      1.06,
-      1.5
-     ],
-     "offset": [
-      0.825,
-      3.75,
-      -0.12
-     ],
-     "color": [
-      196,
-      210,
-      206
-     ],
-     "material": "Glass",
-     "transparency": 0.72,
-     "rough": 0.05
-    },
-    "Parasol": {
-     "triangles": 528,
-     "size": [
-      6.8,
-      1.6456,
-      6.8
-     ],
-     "offset": [
-      0.65,
-      7.6272,
-      0.0
-     ],
-     "set": "SQ_Market"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      1.9,
-      0.0
-     ],
-     "size": [
-      4.5,
-      3.8,
-      2.6
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      1.85,
-      5.5,
-      0.0
-     ],
-     "size": [
-      0.2,
-      5.0,
-      0.2
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "hinges": {
-    "Wheels": {
-     "at": [
-      -0.75,
-      1.04,
-      0
-     ],
-     "axis": "z",
-     "free": true
-    }
-   },
-   "spots": {
-    "steam": [
-     -1.15,
-     4.7,
-     -0.05
-    ],
-    "keeper": [
-     0.0,
-     0.0,
-     -2.2
-    ]
-   },
-   "tags": [
-    "cover"
-   ],
-   "kind": "metal",
-   "note": "corn cart with kettle, front +z"
-  },
-  {
-   "name": "Sq_CafeTable",
-   "file": "Sq_CafeTable.fbx",
-   "family": "sq_market",
-   "group": "cafe",
-   "size": [
-    2.3056,
-    2.4174,
-    2.3056
-   ],
-   "foot": 0.0,
-   "triangles": 759,
-   "pivot": "foot, middle",
-   "meshes": {
-    "Table": {
-     "triangles": 759,
-     "size": [
-      2.3056,
-      2.4174,
-      2.3056
-     ],
-     "offset": [
-      0.0,
-      1.2087,
-      0.0
-     ],
-     "set": "SQ_Market"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      1.2087,
-      0.0
-     ],
-     "size": [
-      2.3056,
-      2.4174,
-      2.3056
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "spots": {
-    "top": [
-     0.0,
-     2.4174,
-     0.0
-    ]
-   },
-   "tags": [
-    "breakable"
-   ],
-   "kind": "wood",
-   "note": "folding table"
-  },
-  {
-   "name": "Sq_CafeChair",
-   "file": "Sq_CafeChair.fbx",
-   "family": "sq_market",
-   "group": "cafe",
-   "size": [
-    1.9101,
-    2.8619,
-    2.2025
-   ],
-   "foot": 0.0,
-   "triangles": 980,
-   "pivot": "foot, middle",
-   "meshes": {
-    "Chair": {
-     "triangles": 980,
-     "size": [
-      1.9101,
-      2.8619,
-      2.2025
-     ],
-     "offset": [
-      0.0,
-      1.431,
-      0.0
-     ],
-     "set": "SQ_Market"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      0.8,
-      0.0
-     ],
-     "size": [
-      1.5,
-      1.6,
-      1.5
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "tags": [
-    "breakable"
-   ],
-   "kind": "wood",
-   "note": "folding chair"
-  },
-  {
-   "name": "Sq_Parasol",
-   "file": "Sq_Parasol.fbx",
-   "family": "sq_market",
-   "group": "cafe",
-   "size": [
-    7.2,
-    8.48,
-    7.2
-   ],
-   "foot": 0.0,
-   "triangles": 781,
-   "pivot": "foot, middle",
-   "meshes": {
-    "Parasol": {
-     "triangles": 781,
-     "size": [
-      7.2,
-      8.48,
-      7.2
-     ],
-     "offset": [
-      0.0,
-      4.24,
-      0.0
-     ],
-     "set": "SQ_Market"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      4.0,
-      0.0
-     ],
-     "size": [
-      0.2,
-      8.0,
-      0.2
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      0.0,
-      0.2,
-      0.0
-     ],
-     "size": [
-      1.5,
-      0.4,
-      1.5
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "kind": "cloth",
-   "note": "two colours, bleached by the sun"
-  },
-  {
-   "name": "Sq_Cups",
-   "file": "Sq_Cups.fbx",
-   "family": "sq_market",
-   "group": "cafe",
-   "size": [
-    1.2,
-    0.31,
-    0.8446
-   ],
-   "foot": 0.0,
-   "triangles": 682,
-   "pivot": "foot, middle",
-   "meshes": {
-    "Cups": {
-     "triangles": 682,
-     "size": [
-      1.2,
-      0.31,
-      0.8446
-     ],
-     "offset": [
-      -0.01,
-      0.155,
-      0.0186
-     ],
-     "set": "SQ_Market"
-    }
-   },
-   "tags": [
-    "breakable"
-   ],
-   "kind": "glass",
-   "note": "two coffee cups, napkins, sugar"
-  },
-  {
-   "name": "Sq_WashLine12",
-   "file": "Sq_WashLine12.fbx",
-   "family": "sq_market",
-   "group": "market",
-   "size": [
-    12.004,
-    2.7497,
-    0.3618
-   ],
-   "foot": -2.7357,
-   "triangles": 572,
-   "pivot": "middle between both hooks",
-   "meshes": {
-    "Wash": {
-     "triangles": 572,
-     "size": [
-      12.004,
-      2.7497,
-      0.3618
-     ],
-     "offset": [
-      0.0,
-      -1.3609,
-      0.0774
-     ],
-     "set": "SQ_Market"
-    }
-   },
-   "kind": "cloth",
-   "note": "washing line across a lane, 12 long, hooks at x -6 and 6"
-  },
-  {
-   "name": "Sq_WashLineSheets",
-   "file": "Sq_WashLineSheets.fbx",
-   "family": "sq_market",
-   "group": "market",
-   "size": [
-    14.004,
-    3.987,
-    0.4809
-   ],
-   "foot": -3.973,
-   "triangles": 456,
-   "pivot": "middle between both hooks",
-   "meshes": {
-    "Wash": {
-     "triangles": 456,
-     "size": [
-      14.004,
-      3.987,
-      0.4809
-     ],
-     "offset": [
-      0.0,
-      -1.9795,
-      0.09
-     ],
-     "set": "SQ_Market"
-    }
-   },
-   "kind": "cloth",
-   "note": "bed sheets, 14 long: nobody sees through them"
-  },
-  {
    "name": "Sq_Kiosk",
    "file": "Sq_Kiosk.fbx",
    "family": "sq_street",
@@ -11872,6 +10899,979 @@
    ],
    "kind": "metal",
    "note": "big board, one stands behind it (-z): walkway at y 4, struts, the picture on the front is bleached and has no words"
+  },
+  {
+   "name": "Sq_CrateOranges",
+   "file": "Sq_CrateOranges.fbx",
+   "family": "sq_market",
+   "group": "market",
+   "size": [
+    1.679,
+    1.2033,
+    1.179
+   ],
+   "foot": 0.0,
+   "triangles": 336,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Crate": {
+     "triangles": 336,
+     "size": [
+      1.679,
+      1.2033,
+      1.179
+     ],
+     "offset": [
+      0.0,
+      0.6016,
+      0.0
+     ],
+     "set": "SQ_Market"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.45,
+      0.0
+     ],
+     "size": [
+      1.66,
+      0.9,
+      1.16
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "tags": [
+    "breakable"
+   ],
+   "kind": "wood",
+   "note": "fruit crate full of oranges"
+  },
+  {
+   "name": "Sq_CrateLimes",
+   "file": "Sq_CrateLimes.fbx",
+   "family": "sq_market",
+   "group": "market",
+   "size": [
+    1.679,
+    1.0621,
+    1.179
+   ],
+   "foot": 0.0,
+   "triangles": 336,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Crate": {
+     "triangles": 336,
+     "size": [
+      1.679,
+      1.0621,
+      1.179
+     ],
+     "offset": [
+      0.0,
+      0.531,
+      0.0
+     ],
+     "set": "SQ_Market"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.45,
+      0.0
+     ],
+     "size": [
+      1.66,
+      0.9,
+      1.16
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "tags": [
+    "breakable"
+   ],
+   "kind": "wood",
+   "note": "fruit crate full of limes"
+  },
+  {
+   "name": "Sq_CrateAvocados",
+   "file": "Sq_CrateAvocados.fbx",
+   "family": "sq_market",
+   "group": "market",
+   "size": [
+    1.679,
+    1.176,
+    1.179
+   ],
+   "foot": 0.0,
+   "triangles": 336,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Crate": {
+     "triangles": 336,
+     "size": [
+      1.679,
+      1.176,
+      1.179
+     ],
+     "offset": [
+      0.0,
+      0.588,
+      0.0
+     ],
+     "set": "SQ_Market"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.45,
+      0.0
+     ],
+     "size": [
+      1.66,
+      0.9,
+      1.16
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "tags": [
+    "breakable"
+   ],
+   "kind": "wood",
+   "note": "fruit crate full of avocados"
+  },
+  {
+   "name": "Sq_CrateTomatoes",
+   "file": "Sq_CrateTomatoes.fbx",
+   "family": "sq_market",
+   "group": "market",
+   "size": [
+    1.679,
+    1.1651,
+    1.179
+   ],
+   "foot": 0.0,
+   "triangles": 336,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Crate": {
+     "triangles": 336,
+     "size": [
+      1.679,
+      1.1651,
+      1.179
+     ],
+     "offset": [
+      0.0,
+      0.5825,
+      0.0
+     ],
+     "set": "SQ_Market"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.45,
+      0.0
+     ],
+     "size": [
+      1.66,
+      0.9,
+      1.16
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "tags": [
+    "breakable"
+   ],
+   "kind": "wood",
+   "note": "fruit crate full of tomatoes"
+  },
+  {
+   "name": "Sq_CratesEmpty",
+   "file": "Sq_CratesEmpty.fbx",
+   "family": "sq_market",
+   "group": "market",
+   "size": [
+    3.5395,
+    1.5,
+    1.5889
+   ],
+   "foot": 0.0,
+   "triangles": 588,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Crates": {
+     "triangles": 588,
+     "size": [
+      3.5395,
+      1.5,
+      1.5889
+     ],
+     "offset": [
+      0.9303,
+      0.75,
+      0.1735
+     ],
+     "set": "SQ_Market"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.75,
+      0.0
+     ],
+     "size": [
+      1.7,
+      1.5,
+      1.2
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      1.75,
+      0.37,
+      0.2
+     ],
+     "size": [
+      1.7,
+      0.74,
+      1.2
+     ],
+     "yaw": -14.0
+    }
+   ],
+   "tags": [
+    "breakable"
+   ],
+   "kind": "wood",
+   "note": "empty fruit crates"
+  },
+  {
+   "name": "Sq_StallFruit",
+   "file": "Sq_StallFruit.fbx",
+   "family": "sq_market",
+   "group": "market",
+   "size": [
+    9.1013,
+    8.7818,
+    6.2083
+   ],
+   "foot": -0.02,
+   "triangles": 2684,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Stall": {
+     "triangles": 2472,
+     "size": [
+      8.8,
+      8.7818,
+      6.0333
+     ],
+     "offset": [
+      0.0,
+      4.3709,
+      0.3416
+     ],
+     "set": "SQ_Market"
+    },
+    "Roof": {
+     "triangles": 212,
+     "size": [
+      9.1013,
+      1.1691,
+      6.2008
+     ],
+     "offset": [
+      0.0002,
+      8.092,
+      0.2504
+     ],
+     "set": "SQ_Market"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.35,
+      0.1
+     ],
+     "size": [
+      8.1,
+      2.7,
+      3.1
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      -4.3,
+      4.2,
+      -2.6
+     ],
+     "size": [
+      0.2,
+      8.4,
+      0.2
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      -4.3,
+      4.2,
+      2.6
+     ],
+     "size": [
+      0.2,
+      8.4,
+      0.2
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      4.3,
+      4.2,
+      -2.6
+     ],
+     "size": [
+      0.2,
+      8.4,
+      0.2
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      4.3,
+      4.2,
+      2.6
+     ],
+     "size": [
+      0.2,
+      8.4,
+      0.2
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "spots": {
+    "keeper": [
+     0.0,
+     0.0,
+     -2.0
+    ]
+   },
+   "tags": [
+    "cover"
+   ],
+   "kind": "wood",
+   "note": "fruit stall, front +z. The roof is a patched blue tarpaulin, tins full of stones hold the poles"
+  },
+  {
+   "name": "Sq_StallClothes",
+   "file": "Sq_StallClothes.fbx",
+   "family": "sq_market",
+   "group": "market",
+   "size": [
+    8.5017,
+    8.4618,
+    5.8139
+   ],
+   "foot": 0.0,
+   "triangles": 1682,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Stall": {
+     "triangles": 1470,
+     "size": [
+      8.2,
+      8.4618,
+      5.6702
+     ],
+     "offset": [
+      0.0,
+      4.2309,
+      0.3288
+     ],
+     "set": "SQ_Market"
+    },
+    "Roof": {
+     "triangles": 212,
+     "size": [
+      8.5017,
+      0.6745,
+      5.8
+     ],
+     "offset": [
+      0.0001,
+      8.0658,
+      0.25
+     ],
+     "set": "SQ_Market"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.4,
+      0.4
+     ],
+     "size": [
+      7.0,
+      2.8,
+      2.6
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      -4.0,
+      4.2,
+      -2.4
+     ],
+     "size": [
+      0.2,
+      8.4,
+      0.2
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      -4.0,
+      4.2,
+      2.4
+     ],
+     "size": [
+      0.2,
+      8.4,
+      0.2
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      4.0,
+      4.2,
+      -2.4
+     ],
+     "size": [
+      0.2,
+      8.4,
+      0.2
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      4.0,
+      4.2,
+      2.4
+     ],
+     "size": [
+      0.2,
+      8.4,
+      0.2
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "spots": {
+    "keeper": [
+     0.0,
+     0.0,
+     -1.8
+    ]
+   },
+   "tags": [
+    "cover"
+   ],
+   "kind": "cloth",
+   "note": "second hand clothes: a heap on the table, shirts on a pipe, blankets as back wall"
+  },
+  {
+   "name": "Sq_StallShut",
+   "file": "Sq_StallShut.fbx",
+   "family": "sq_market",
+   "group": "market",
+   "size": [
+    9.4994,
+    7.2571,
+    4.1176
+   ],
+   "foot": 0.0,
+   "triangles": 1004,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Stall": {
+     "triangles": 1004,
+     "size": [
+      9.4994,
+      7.2571,
+      4.1176
+     ],
+     "offset": [
+      0.7879,
+      3.6285,
+      -0.0062
+     ],
+     "set": "SQ_Market"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.9,
+      0.0
+     ],
+     "size": [
+      7.0,
+      3.8,
+      3.5
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      4.6,
+      0.75,
+      0.6
+     ],
+     "size": [
+      1.7,
+      1.5,
+      1.2
+     ],
+     "yaw": 12.0
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "kind": "cloth",
+   "note": "a stall that did not open today: goods under a tied tarpaulin, 3.9 high"
+  },
+  {
+   "name": "Sq_FoodCart",
+   "file": "Sq_FoodCart.fbx",
+   "family": "sq_market",
+   "group": "market",
+   "size": [
+    7.1007,
+    8.4626,
+    6.8
+   ],
+   "foot": 0.0,
+   "triangles": 3118,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Cart": {
+     "triangles": 1510,
+     "size": [
+      5.4007,
+      8.4626,
+      2.54
+     ],
+     "offset": [
+      -0.3503,
+      4.2313,
+      0.0
+     ],
+     "set": "SQ_Market"
+    },
+    "Wheels": {
+     "triangles": 1072,
+     "size": [
+      2.0789,
+      2.0789,
+      2.82
+     ],
+     "offset": [
+      -0.75,
+      1.04,
+      0.0
+     ],
+     "set": "SQ_Market"
+    },
+    "Glass": {
+     "triangles": 8,
+     "size": [
+      1.85,
+      1.06,
+      1.5
+     ],
+     "offset": [
+      0.825,
+      3.75,
+      -0.12
+     ],
+     "color": [
+      196,
+      210,
+      206
+     ],
+     "material": "Glass",
+     "transparency": 0.72,
+     "rough": 0.05
+    },
+    "Parasol": {
+     "triangles": 528,
+     "size": [
+      6.8,
+      1.6456,
+      6.8
+     ],
+     "offset": [
+      0.65,
+      7.6272,
+      0.0
+     ],
+     "set": "SQ_Market"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.9,
+      0.0
+     ],
+     "size": [
+      4.5,
+      3.8,
+      2.6
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      1.85,
+      5.5,
+      0.0
+     ],
+     "size": [
+      0.2,
+      5.0,
+      0.2
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "hinges": {
+    "Wheels": {
+     "at": [
+      -0.75,
+      1.04,
+      0
+     ],
+     "axis": "z",
+     "free": true
+    }
+   },
+   "spots": {
+    "steam": [
+     -1.15,
+     4.7,
+     -0.05
+    ],
+    "keeper": [
+     0.0,
+     0.0,
+     -2.2
+    ]
+   },
+   "tags": [
+    "cover"
+   ],
+   "kind": "metal",
+   "note": "corn cart with kettle, front +z"
+  },
+  {
+   "name": "Sq_CafeTable",
+   "file": "Sq_CafeTable.fbx",
+   "family": "sq_market",
+   "group": "cafe",
+   "size": [
+    2.3056,
+    2.4174,
+    2.3056
+   ],
+   "foot": 0.0,
+   "triangles": 759,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Table": {
+     "triangles": 759,
+     "size": [
+      2.3056,
+      2.4174,
+      2.3056
+     ],
+     "offset": [
+      0.0,
+      1.2087,
+      0.0
+     ],
+     "set": "SQ_Market"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.2087,
+      0.0
+     ],
+     "size": [
+      2.3056,
+      2.4174,
+      2.3056
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "spots": {
+    "top": [
+     0.0,
+     2.4174,
+     0.0
+    ]
+   },
+   "tags": [
+    "breakable"
+   ],
+   "kind": "wood",
+   "note": "folding table"
+  },
+  {
+   "name": "Sq_CafeChair",
+   "file": "Sq_CafeChair.fbx",
+   "family": "sq_market",
+   "group": "cafe",
+   "size": [
+    1.9101,
+    2.8619,
+    2.2025
+   ],
+   "foot": 0.0,
+   "triangles": 980,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Chair": {
+     "triangles": 980,
+     "size": [
+      1.9101,
+      2.8619,
+      2.2025
+     ],
+     "offset": [
+      0.0,
+      1.431,
+      0.0
+     ],
+     "set": "SQ_Market"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.8,
+      0.0
+     ],
+     "size": [
+      1.5,
+      1.6,
+      1.5
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "tags": [
+    "breakable"
+   ],
+   "kind": "wood",
+   "note": "folding chair"
+  },
+  {
+   "name": "Sq_Parasol",
+   "file": "Sq_Parasol.fbx",
+   "family": "sq_market",
+   "group": "cafe",
+   "size": [
+    7.2,
+    8.48,
+    7.2
+   ],
+   "foot": 0.0,
+   "triangles": 781,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Parasol": {
+     "triangles": 781,
+     "size": [
+      7.2,
+      8.48,
+      7.2
+     ],
+     "offset": [
+      0.0,
+      4.24,
+      0.0
+     ],
+     "set": "SQ_Market"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      4.0,
+      0.0
+     ],
+     "size": [
+      0.2,
+      8.0,
+      0.2
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      0.2,
+      0.0
+     ],
+     "size": [
+      1.5,
+      0.4,
+      1.5
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "cloth",
+   "note": "two colours, bleached by the sun"
+  },
+  {
+   "name": "Sq_Cups",
+   "file": "Sq_Cups.fbx",
+   "family": "sq_market",
+   "group": "cafe",
+   "size": [
+    1.2,
+    0.31,
+    0.8446
+   ],
+   "foot": 0.0,
+   "triangles": 682,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Cups": {
+     "triangles": 682,
+     "size": [
+      1.2,
+      0.31,
+      0.8446
+     ],
+     "offset": [
+      -0.01,
+      0.155,
+      0.0186
+     ],
+     "set": "SQ_Market"
+    }
+   },
+   "tags": [
+    "breakable"
+   ],
+   "kind": "glass",
+   "note": "two coffee cups, napkins, sugar"
+  },
+  {
+   "name": "Sq_WashLine12",
+   "file": "Sq_WashLine12.fbx",
+   "family": "sq_market",
+   "group": "market",
+   "size": [
+    12.004,
+    2.7497,
+    0.3618
+   ],
+   "foot": -2.7357,
+   "triangles": 572,
+   "pivot": "middle between both hooks",
+   "meshes": {
+    "Wash": {
+     "triangles": 572,
+     "size": [
+      12.004,
+      2.7497,
+      0.3618
+     ],
+     "offset": [
+      0.0,
+      -1.3609,
+      0.0774
+     ],
+     "set": "SQ_Market"
+    }
+   },
+   "kind": "cloth",
+   "note": "washing line across a lane, 12 long, hooks at x -6 and 6"
+  },
+  {
+   "name": "Sq_WashLineSheets",
+   "file": "Sq_WashLineSheets.fbx",
+   "family": "sq_market",
+   "group": "market",
+   "size": [
+    14.004,
+    3.987,
+    0.4809
+   ],
+   "foot": -3.973,
+   "triangles": 456,
+   "pivot": "middle between both hooks",
+   "meshes": {
+    "Wash": {
+     "triangles": 456,
+     "size": [
+      14.004,
+      3.987,
+      0.4809
+     ],
+     "offset": [
+      0.0,
+      -1.9795,
+      0.09
+     ],
+     "set": "SQ_Market"
+    }
+   },
+   "kind": "cloth",
+   "note": "bed sheets, 14 long: nobody sees through them"
   }
  ]
 }
