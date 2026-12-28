@@ -823,3 +823,9 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-28 THUMBNAIL STUDY: looked at the thumbnails of the 44 biggest survival-type games on Roblox. Winners = ONE huge threat (big open mouth, eyes) + ONE tiny scared player, strong light against dark, almost no text. Ours = man sitting at a fire, brown, no danger. New concepts in work (Blender, real game models): A tiny raft from above with a giant sea animal under it, B bear rearing up behind a scared caveman at the campfire, C first person, lion jumping at you. ‼️ the picture must show things that really happen in the game.
 - 2026-12-28 THUMBNAIL RULES from him: study a lot first, use illusions / what makes people click, TEST it with a simulation (agents who scroll through other Roblox games and choose click or not: agents are ALLOWED for this job), ONE rule: "no sloppy ai looking thumbnail, something super premium and good". Show him progress every few minutes.
 - 2026-12-28 THUMBNAIL: study games with good CTR, not just big CCU (CTR is not public: use young games that grew fast as the sign). NO CLICKBAIT: only show things that really happen in the game, real animals / items / sizes.
+
+### Thumbnail blind click test, round 1 (2026-12-28)
+- 8 agents as fake players, 4 pages each, 12 thumbnails a page, our game under neutral names. Small test, a hint and not real CTR.
+- First taps for ours: 0 of 32. Shark under raft: 2 third picks, never called cheap (best). Bear behind the man at the fire: 2 third picks. Old live thumbnail: 1 third pick. Whale from above: 0 picks, 4 of 8 said cheap: dropped.
+- What won: danger happening NOW (giant thing chasing, monster jumping at you while you hold a weapon). Calm scenes lose.
+- Next: first person spear + tiger leaping, shark right behind a swimmer, animal chasing the player. Only real attacks from the game (no clickbait).

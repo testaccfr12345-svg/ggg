@@ -997,3 +997,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28 Horizon: wants a much better game thumbnail (CTR only 3 %).
 - 2026-12-28 Horizon thumbnail: study + click simulation with agents allowed, must look super premium, never AI; progress updates every few minutes.
 - 2026-12-28 Horizon thumbnail: learn from good-CTR games (not only big ones), no clickbait.
+- 2026-12-28: Thumbnail click test round 1: none of ours won a page, shark best, whale dropped. New direction: danger happening now (chase / jump at you), real game attacks only.
