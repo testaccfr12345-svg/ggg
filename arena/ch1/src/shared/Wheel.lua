@@ -33,7 +33,7 @@ local STICK = 0.5
 
 -- the places, 1 = top, clockwise. Name of the tool, icon and word of the button, name and picture on the ring
 local PLACES = {
-	{ { "", "Fist", "FISTS", "FISTS", "Fist" }, { "Knife", "Knife", "KNIFE", "KNIFE", "Knife" } },
+	{ { "", "Fist", "FISTS", "FISTS", "Fist", { 86, 106, 340, 332 } }, { "Knife", "Knife", "KNIFE", "KNIFE", "Row_Knife" } }, -- the fist is a picture of a button: only its drawn part
 	{ { "USP Compact", "Gun_USP", "USP", "USP COMPACT", "Row_USP" } },
 	{ { "USP Compact SD", "Gun_USPSD", "USP SD", "USP COMPACT SD", "Row_USPSD" } },
 	{ { "Mini Uzi", "Gun_Uzi", "UZI", "MINI UZI", "Row_Uzi" } },
@@ -220,6 +220,11 @@ local function place()
 	end
 	title.gui.Position, rounds.gui.Position = UDim2.fromOffset(0, Ui.px(LOOK.gap)), UDim2.fromOffset(0, Ui.px(LOOK.gap))
 end
+local function draw(p, name)
+	local r = info[name][6]
+	p.Image = Ui.image(info[name][5])
+	p.ImageRectOffset, p.ImageRectSize = r and Vector2.new(r[1], r[2]) or Vector2.zero, r and Vector2.new(r[3], r[4]) or Vector2.zero
+end
 local function show(name) -- the words in the middle: what he points at, else what he holds
 	title:set(info[name][4])
 	local left
@@ -244,7 +249,7 @@ local function choose(i) -- a place, or nil = back in the middle
 		p.ImageTransparency = n == at and 0 or p:GetAttribute("Clear") or LOOK.clear
 	end
 	if name then
-		pictures[i].Image = Ui.image(info[name][5])
+		draw(pictures[i], name)
 	end
 	mark.Visible = at ~= nil
 	show(at and chosen or now)
@@ -282,7 +287,7 @@ local function open()
 		name = order[now] // 10 == i and now or name
 		p.Visible = name ~= nil
 		if name then
-			p.Image = Ui.image(info[name][5])
+			draw(p, name)
 		end
 		p.ImageTransparency = LOOK.clear
 	end

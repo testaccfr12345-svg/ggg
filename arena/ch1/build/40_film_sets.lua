@@ -170,7 +170,7 @@ local function shop(clean)
 		add(rest, "Calendar", CF(7.585, 5.2, -5.9) * TORIGHT)
 		add(rest, "FilmTyres", CF(-8.05, 0, -22.7))
 		add(rest, "FilmCabinet", CF(-4.05, 0, -22.7))
-		add(rest, "FilmWires", CF(-2.75, 9.35, -14))
+		add(rest, "FilmWires", CF(0.6, 9.35, -14)) -- where Vargo looks when he says it
 		add(rest, "Hd_ToolBox", CF(5.9, 0, -8.9) * A(0, rad(70), 0))
 		add(rest, "OilStain", CF(2.6, 0.012, -11.4))
 		add(rest, "OilDrops", CF(-0.6, 0.012, -8.2) * A(0, rad(40), 0))
@@ -262,13 +262,16 @@ local function bit(as, name, near)
 	m.Parent = bits
 	return m
 end
-for as, name in { Torch = "FilmTorch", Wrench = "FilmWrench", Nut = "FilmNut", Strand = "FilmStrand", ChainLying = "FilmChainLying", Envelope = "FilmEnvelope", Sockets = "FilmSockets", Keys = "FilmKeys", Rag = "FilmRag", HandNear = "FilmHandNear" } do
+for as, name in { Torch = "FilmTorch", Wrench = "FilmWrench", Nut = "FilmNut", Strand = "FilmStrand", ChainLying = "FilmChainLying", Envelope = "FilmEnvelope", Sockets = "FilmSockets", Keys = "FilmKeys", Rag = "FilmRag", HandNear = "FilmHandNear", Cap = "FilmCap" } do
 	bit(as, name, true)
 end
 bit("Bag", "FilmBag")
 bit("Can", "FilmCan")
 bit("Cup", "It_Mug")
-bit("Phone", "It_Phone")
+local phone = bit("Phone", "It_Phone")
+if phone:FindFirstChild("Cracks") then -- that crack belongs to Tito
+	phone.Cracks:Destroy()
+end
 local knife = quiet(K.model("Knife", "Precise")) -- the knife of the game: tip +Y, edge -Z
 knife:ScaleTo(1.35)
 knife.Name = "Knife"
@@ -280,6 +283,10 @@ near.Name = "PhoneNear"
 local body = quiet(kit("It_Phone", true))
 body:ScaleTo(2.18)
 for _, p in body:GetChildren() do
+	if p.Name == "Cracks" then
+		p:Destroy()
+		continue
+	end
 	p.CFrame = A(rad(90), 0, 0) * CF(0, -0.06, 0) * p.CFrame
 	p.Parent = near
 end

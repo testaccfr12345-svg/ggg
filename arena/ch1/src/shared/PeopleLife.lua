@@ -517,7 +517,7 @@ function Life:choose(dt, q, b)
 	if act ~= self.act or act and t < (self.actT or 0) - 0.05 then
 		self.act, self.actId, self.stepsDone, self.struck = act, (self.actId or 0) + 1, 0, 0
 		self.actSide, self.actOther = self:dice(0, 1) < 0.5 and -1 or 1, false
-		if act and (act.swap or act.r and not act.l and hold and not act.thing and not act.shows and not act.hides) then -- the hand that is free
+		if act and not act.gives and (act.swap or act.r and not act.l and hold and not act.thing and not act.shows and not act.hides) then -- the hand that is free
 			local T = THING[hold]
 			b.busyR = T ~= nil and T.arm == "r"
 			self.actSide = (b.busyR and not act.aimed) and -1 or 1
@@ -526,6 +526,8 @@ function Life:choose(dt, q, b)
 				self.actSide = d.X > 0.35 * abs(d.Z) and 1 or d.X < -0.25 * abs(d.Z) and -1 or b.busyR and -1 or 1
 			end
 			self.actOther = self.actSide < 0
+		elseif act and act.gives and hold and THING[hold] then -- the hand that has it
+			self.actOther = THING[hold].arm == "l"
 		end
 	end
 	self.actT, b.act, b.at = act and t or nil, act, t
@@ -1262,6 +1264,7 @@ function Life:speak(dt, q, b)
 end
 
 -- ----- where he looks -----
+local ASLANT = { rifle = 0.36, shotgun = 0.36, uzi = 0.30, pistol = 0.10, lightpistol = 0.10 }
 local TURN = { 0, 0.02, 0.08, 0.20, 0.38, 0.57, 0.73, 0.845, 0.915, 0.96, 0.985, 0.997, 1 } -- a real head: quick at first, then it creeps the last bit
 function Life:turnHead(y, p, hurry)
 	local e = self.eye
@@ -1299,9 +1302,10 @@ function Life:gaze(dt, q, b)
 			-- too far for a neck: the whole man steps around, that far that he looks a little over his shoulder
 			local free = not b.walks and not b.fixed and pose.turns ~= false and not (act and act.stays)
 			local aims = pose.gun == "aim" or (q.aim or 0) > 0.5
-			self.farT = free and abs(y) > (aims and 0.40 or 0.86) and (self.farT or 0) + dt or 0
-			if self.farT > (aims and 0.12 or 0.30) then
-				self.off, self.offRoot, self.farT = wrap(face + y - self.side * (aims and 0.05 or 0.22)), 0, 0
+			local beside = aims and ASLANT[b.thing] or 0 -- aiming he stands a little sideways to it, so his left arm reaches the gun
+			self.farT = free and abs(y - beside) > (aims and 0.16 or 0.86) and (self.farT or 0) + dt or 0
+			if self.farT > (aims and 0.10 or 0.30) then
+				self.off, self.offRoot, self.farT = wrap(face + y - (aims and beside or self.side * 0.22)), 0, 0
 			end
 		end
 	end
@@ -1573,8 +1577,8 @@ end
 
 -- ----- arms: from the shoulder to where the hand belongs -----
 -- a place for a hand: space, x y z (end of the hand), x y z (way to the elbow, chest). Spaces: c = chest, h = head, s = the seat, b = the ground he stands on, w = the steering wheel,
--- t = like b, but on a thing in front of him that is TABLE high (or what q.table says), d = like b, on a wall or door that is DOOR in front of him (or what q.door says)
-local TABLE, DOOR = 2.85, 1.92
+-- t = like b, but on a thing in front of him that is TABLE high (or what q.table says): at y = LIES the hand lies on it. d = like b, on a wall or door that is DOOR in front of him (or what q.door says): at z = -DOOR it touches it
+local TABLE, DOOR, LIES = 2.85, 1.92, 3.20
 local function at(space, x, y, z, ex, ey, ez)
 	return { sp = space, p = V3(x, y, z), e = V3(ex, ey, ez) }
 end
@@ -1608,6 +1612,17 @@ function Life:where(h, b, side) -- stage place and elbow of such a spot
 	end
 	return V3(b.placeX + x * c + z * s, y, b.placeZ + z * c - x * s), e
 end
+function Life:touches(h, b, hand, elbow, sh) -- the block of an arm lies on its lowest corner, and knocks with its foremost one
+	local a = lay(hand, armDir(hand, sh, elbow), b.R.RightVector)
+	local x, z = a.RightVector, a.LookVector
+	if h.sp == "t" then
+		return hand + V3(0, 0.5 * (abs(x.Y) + abs(z.Y)) - (LIES - TABLE) - 0.03, 0)
+	end
+	local fx, fz = -sin(b.placeYaw), -cos(b.placeYaw)
+	local far = 0.5 * (abs(x.X * fx + x.Z * fz) + abs(z.X * fx + z.Z * fz)) - 0.03
+	return hand - V3(fx * far, 0, fz * far)
+end
+
 -- ----- what he holds -----
 local function frame(p, up, look) -- looks along `look`, its top along `up`
 	look = look.Unit
@@ -1683,6 +1698,7 @@ local PLACE = { -- where it is (chest space). arm = the block, h = end of the ha
 		return CF(h + V3(0, 0.1, -0.1)) * b.R:Inverse() * CFrame.Angles(rad(-4), b.face, 0)
 	end,
 }
+local NEARER = { pistol = V3(-0.24, 0, 0.08), uzi = V3(-0.46, 0.03, 0.10), rifle = V3(-0.18, 0, 0.04), shotgun = V3(-0.18, 0, 0.04) }
 local Guns -- the holds of the men with guns, loaded with the first gun somebody holds
 local function guns()
 	if not Guns then
@@ -1723,6 +1739,7 @@ function Life:gun(dt, q, b, T)
 		work = smooth(b.at / 0.42) * smooth(over / 0.45)
 	end
 	local gun, hr, hl, er, el = hold2(kit.LOW, kit.AIM, clamp(up, 0, 1))
+	gun += NEARER[T.gun] * (1 - clamp(up, 0, 1)) -- both hands have to reach it with a straight chest
 	if work > 0 then
 		local g2, r2, l2, er2, el2 = hold2(kit.WORK, kit.WORK, 0)
 		gun, hr, hl, er, el = gun:Lerp(g2, work), hr:Lerp(r2, work), hl:Lerp(l2, work), er:Lerp(er2, work), el:Lerp(el2, work)
@@ -1839,6 +1856,9 @@ function Life:hands(dt, q, b)
 						spot = Life.flip(spot)
 					end
 					hand, elbow = self:where(spot, b, side)
+					if (spot.sp == "t" or spot.sp == "d") and not q.touch then
+						hand = self:touches(spot, b, hand, elbow, sh)
+					end
 				end
 				if act.rub then -- one hand rubs
 					hand += flat * V3(0.05 * sin(self.t * 5.2), 0.02 * sin(self.t * 5.2 + 1), 0.07 * sin(self.t * 5.2 + 0.5)) * (side > 0 and 1 or -0.35) * smooth((b.at - 0.4) * 3)
@@ -1868,6 +1888,9 @@ function Life:hands(dt, q, b)
 					hand, elbow = spot(self, b, side)
 				else
 					hand, elbow = self:where(spot, b, side)
+					if (spot.sp == "t" or spot.sp == "d") and not q.touch then
+						hand = self:touches(spot, b, hand, elbow, sh)
+					end
 				end
 				local work = pose.works and Life.WORKS[pose.works]
 				if work then
@@ -2134,10 +2157,10 @@ pose("hands_front", "stand", { upper = true, r = ARMS.front.r, l = ARMS.front.l 
 pose("hands_pocket", "stand", { upper = true, r = ARMS.pocket.r, l = ARMS.pocket.l, carries = true })
 pose("hands_belt", "stand", { upper = true, r = ARMS.belt.r, l = ARMS.belt.l })
 pose("lean_wall", "stand", { wall = true, turns = false, exact = true, hip = { 0.05, 1.87, 0.10 }, tor = { 9, 0, -2 }, head = { -5, 0, 0 }, feet = { r = { 0.44, -0.62, -0.10 }, l = { -0.50, -0.30, 0.12 } }, load = -0.8, r = ARMS.cross.r, l = ARMS.cross.l })
-pose("hold_wall", "stand", { turns = false, exact = true, hip = { 0.06, 1.88, -0.02 }, tor = { -11, 0, -3 }, head = { -12, 0, 0 }, feet = { r = { 0.50, 0.30, -0.10 }, l = { -0.52, -0.42, 0.10 } }, load = -0.6, r = at("d", 0.92, 3.95, -1.80, 0.35, -0.45, 0.8) })
-pose("lean_rail", "stand", { turns = false, exact = true, hip = { 0, 1.86, 0.16 }, tor = { -17, 0, 1 }, head = { 4, 0, 0 }, feet = { r = { 0.54, 0.34, -0.12 }, l = { -0.52, 0.02, 0.10 } }, load = 0.6, r = at("t", 0.66, 3.06, -1.62, 0.55, 0.30, 0.9), l = at("t", -0.60, 3.06, -1.66, -0.55, 0.30, 0.9) })
-pose("work_bench", "stand", { turns = false, exact = true, eyes = "work", eyesP = -0.48, hip = { 0, 1.90, 0.02 }, tor = { -13, 0, 0 }, feet = { r = { 0.55, 0.12, -0.14 }, l = { -0.52, -0.22, 0.08 } }, r = at("t", 0.60, 3.20, -1.70, 0.45, 0.55, 0.8), l = at("t", -0.72, 3.18, -1.62, -0.45, 0.55, 0.8) })
-pose("hands_table", "stand", { upper = true, turns = false, exact = true, hip = { 0, 1.89, 0.10 }, tor = { -20, 0, 0 }, head = { 7, 0, 0 }, feet = { r = { 0.56, 0.26, -0.12 }, l = { -0.54, 0.06, 0.10 } }, r = at("t", 0.98, 3.04, -1.58, 0.28, 0.85, 0.45), l = at("t", -0.98, 3.04, -1.58, -0.28, 0.85, 0.45), sit = { tor = { -9, 0, 0 }, r = at("t", 0.72, 3.20, -1.28, 0.6, 0.02, 0.9), l = at("t", -0.72, 3.20, -1.34, -0.6, 0.02, 0.9) } })
+pose("hold_wall", "stand", { turns = false, exact = true, hip = { 0.06, 1.88, -0.02 }, tor = { -11, 0, -3 }, head = { -12, 0, 0 }, feet = { r = { 0.50, 0.30, -0.10 }, l = { -0.52, -0.42, 0.10 } }, load = -0.6, r = at("d", 0.92, 3.95, -1.92, 0.35, -0.45, 0.8) })
+pose("lean_rail", "stand", { turns = false, exact = true, hip = { 0, 1.86, 0.16 }, tor = { -17, 0, 1 }, head = { 4, 0, 0 }, feet = { r = { 0.54, 0.34, -0.12 }, l = { -0.52, 0.02, 0.10 } }, load = 0.6, r = at("t", 0.66, 3.20, -1.62, 0.55, 0.30, 0.9), l = at("t", -0.60, 3.20, -1.66, -0.55, 0.30, 0.9) })
+pose("work_bench", "stand", { turns = false, exact = true, eyes = "work", eyesP = -0.48, hip = { 0, 1.90, 0.02 }, tor = { -13, 0, 0 }, feet = { r = { 0.55, 0.12, -0.14 }, l = { -0.52, -0.22, 0.08 } }, r = at("t", 0.60, 3.20, -1.70, 0.45, 0.55, 0.8), l = at("t", -0.72, 3.20, -1.62, -0.45, 0.55, 0.8) })
+pose("hands_table", "stand", { upper = true, turns = false, exact = true, hip = { 0, 1.89, 0.10 }, tor = { -20, 0, 0 }, head = { 7, 0, 0 }, feet = { r = { 0.56, 0.26, -0.12 }, l = { -0.54, 0.06, 0.10 } }, r = at("t", 0.98, 3.20, -1.58, 0.28, 0.85, 0.45), l = at("t", -0.98, 3.20, -1.58, -0.28, 0.85, 0.45), sit = { tor = { -9, 0, 0 }, r = at("t", 0.72, 3.20, -1.28, 0.6, 0.02, 0.9), l = at("t", -0.72, 3.20, -1.34, -0.6, 0.02, 0.9) } })
 pose("type", "stand", { upper = true, turns = false, exact = true, eyes = "work", eyesP = -0.34, hip = { 0, 1.92, 0.02 }, tor = { -8, 0, 0 }, feet = { r = { 0.54, 0.10, -0.12 }, l = { -0.52, -0.10, 0.10 } }, r = at("t", 0.52, 3.27, -1.62, 0.55, 0.20, 0.9), l = at("t", -0.52, 3.27, -1.62, -0.55, 0.20, 0.9), sit = { tor = { -6, 0, 0 } }, works = "type" })
 pose("warm", "stand", { upper = true, exact = true, eyes = "work", eyesP = -0.35, hip = { 0, 1.91, 0.03 }, tor = { -9, 0, 0 }, r = at("c", 0.54, 0.10, -1.55, 0.45, -0.35, 0.9), l = at("c", -0.52, 0.12, -1.50, -0.45, -0.35, 0.9), T = 0.8 })
 pose("atback", "stand", { upper = true, tor = { -1, 0, -1.5 }, r = at("c", 1.10, -0.92, 0.66, 0.55, 0.95, -0.15), l = at("c", -1.56, -0.98, -0.28, -0.05, 1, 0.25), T = 0.45 })
@@ -2185,7 +2208,7 @@ end
 
 -- ----- more things people of this story do. moves = { hand, x y z how far, beats a second, start }: the hands go on working (function `works`)
 pose("write", "stand", { upper = true, turns = false, exact = true, eyes = "work", eyesP = -0.52, hip = { 0, 1.90, 0.04 }, tor = { -14, 0, 0 }, head = { 2, 0, 3 }, r = at("t", 0.50, 3.20, -1.52, 0.70, 0.10, 0.8), l = at("t", -0.62, 3.20, -1.34, -0.75, 0.02, 0.8), sit = { tor = { -15, 0, 0 } }, works = "write" })
-pose("count", "stand", { upper = true, turns = false, exact = true, eyes = "work", eyesP = -0.50, hip = { 0, 1.90, 0.04 }, tor = { -11, 0, 0 }, head = { 1, 0, 0 }, r = at("t", 0.40, 3.26, -1.50, 0.70, 0.15, 0.8), l = at("t", -0.40, 3.24, -1.46, -0.72, 0.10, 0.8), sit = { tor = { -12, 0, 0 } }, works = "count" })
+pose("count", "stand", { upper = true, turns = false, exact = true, eyes = "work", eyesP = -0.50, hip = { 0, 1.90, 0.04 }, tor = { -11, 0, 0 }, head = { 1, 0, 0 }, r = at("t", 0.40, 3.24, -1.50, 0.70, 0.15, 0.8), l = at("t", -0.40, 3.24, -1.46, -0.72, 0.10, 0.8), sit = { tor = { -12, 0, 0 } }, works = "count" })
 pose("sweep", "stand", { upper = true, eyes = "work", eyesP = -0.55, hip = { 0, 1.90, 0.02 }, tor = { -10, 0, 0 }, feet = { r = { 0.58, 0.18, -0.16 }, l = { -0.52, -0.18, 0.08 } }, r = at("c", 0.62, -0.62, -1.02, 0.55, 0.65, 0.7), l = at("c", -0.30, 0.10, -1.12, -0.85, 0.05, 0.65), thing = "broom", works = "sweep" })
 pose("umbrella", "stand", { upper = true, carries = true, r = at("c", 0.92, -0.10, -0.98, 0.42, 0.35, 0.85), thing = "umbrella" })
 pose("fix", "stand", { turns = false, exact = true, eyes = "work", eyesP = 0.32, hip = { 0, 1.93, 0.0 }, tor = { 3, 0, 0 }, feet = { r = { 0.54, 0.05, -0.12 }, l = { -0.52, -0.12, 0.08 } }, r = at("c", 0.44, 1.42, -1.22, 0.50, -0.70, 0.60), l = at("c", -0.42, 1.30, -1.28, -0.50, -0.70, 0.60), works = "fix" }) -- a lamp or a fuse box
@@ -2312,12 +2335,12 @@ act("duck", 0.9, { quick = true, look = false, lasts = true, shrug = { { 0, 0 },
 act("take", 0.8, { prop = { { 0, "table" }, { 0.42, "box" } }, reach = { 0.35, 0.62 }, both = "box", r = { { 0, at("t", 0.72, 3.20, -1.66, 0.40, 0.55, 0.8), 0.35 }, { 0.40, nil, 0.42 } }, l = { { 0, at("t", -0.80, 3.20, -1.66, -0.40, 0.55, 0.8), 0.35 }, { 0.40, nil, 0.42 } }, shows = 0.36, contact = { 0.35 } })
 act("put", 0.8, { prop = { { 0.08, "table" } }, reach = { 0.35, 0.60 }, both = "box", r = { { 0, at("t", 0.72, 3.20, -1.66, 0.40, 0.55, 0.8), 0.35 }, { 0.42, nil, 0.42 } }, l = { { 0, at("t", -0.80, 3.20, -1.66, -0.40, 0.55, 0.8), 0.35 }, { 0.42, nil, 0.42 } }, hides = 0.38, contact = { 0.35 } })
 act("pick_up", 1.5, { floor = true, reach = { 0.62, 0.95 }, r = { { 0, at("b", 0.75, 0.42, -0.95, 0.30, 0.95, 0.25), 0.62 }, { 0.72, nil, 0.6 } }, shows = 0.64, contact = { 0.62 }, look = false, head = { { 0 }, { 0.5, -30 }, { 0.8, -28 }, { 1.4, 0, 0, 0, "rest" } } })
-act("hand_over", 1.8, { hold = { 0.75, 1.2 }, reach = { 0.45, 1.25 }, r = { { 0, at("b", 0.78, 3.05, -1.95, 0.25, 0.10, 1), 0.45 }, { 1.25, nil, 0.5 } }, chest = { { 0 }, { 0.45, -4 }, { 1.2, -4 }, { 1.7, 0, 0, 0, "rest" } }, contact = { 0.9 } })
+act("hand_over", 1.8, { gives = true, hold = { 0.75, 1.2 }, reach = { 0.45, 1.25 }, r = { { 0, at("b", 0.78, 3.05, -1.95, 0.25, 0.10, 1), 0.45 }, { 1.25, nil, 0.5 } }, chest = { { 0 }, { 0.45, -4 }, { 1.2, -4 }, { 1.7, 0, 0, 0, "rest" } }, contact = { 0.9 } })
 act("open_door", 1.5, { reach = { 0.36, 1.0 }, r = { { 0, at("d", 0.92, 2.92, -1.72, 0.30, 0.40, 0.9), 0.36 }, { 0.42, at("d", 0.92, 2.80, -1.74, 0.30, 0.45, 0.9), 0.14 }, { 0.58, at("d", 0.70, 2.86, -2.02, 0.35, 0.40, 0.9), 0.40 }, { 1.0, nil, 0.45 } }, chest = { { 0 }, { 0.5, -3 }, { 0.8, -8 }, { 1.4, 0, 0, 0, "rest" } }, hip = { { 0 }, { 0.5 }, { 0.85, 0, -0.03, -0.14 }, { 1.4, 0, 0, 0, "rest" } }, contact = { 0.36, 0.56 } })
 act("bang", 1.2, { quick = true, reach = { 0.35, 0.9 }, r = { { 0, at("d", 0.95, 4.10, -1.42, 0.35, -0.75, 0.55), 0.24 }, { 0.24, at("d", 0.95, 4.02, -1.92, 0.35, -0.65, 0.7), 0.10 }, { 0.38, at("d", 0.95, 4.12, -1.50, 0.35, -0.75, 0.55), 0.18 }, { 0.57, at("d", 0.95, 4.02, -1.92, 0.35, -0.65, 0.7), 0.10 } }, chest = { { 0 }, { 0.22, 3 }, { 0.36, -5 }, { 0.52, 1 }, { 0.68, -6, 0, 0, "rest" }, { 1.2, -6, 0, 0, "rest" } }, contact = { 0.35, 0.68 }, lasts = true }) -- fist on a door, the hand stays there
-act("knock", 1.3, { r = { { 0, at("d", 0.92, 3.88, -1.66, 0.35, -0.65, 0.7), 0.30 }, { 0.32, at("d", 0.92, 3.86, -1.84, 0.35, -0.65, 0.7), 0.07 }, { 0.42, at("d", 0.92, 3.88, -1.68, 0.35, -0.65, 0.7), 0.11 }, { 0.54, at("d", 0.92, 3.86, -1.84, 0.35, -0.65, 0.7), 0.07 }, { 0.66, nil, 0.5 } }, contact = { 0.39, 0.61 } })
-act("push_table", 1.3, { r = { { 0, at("t", 0.86, 3.18, -1.52, 0.30, 0.55, 0.75), 0.22 }, { 0.30, at("t", 0.86, 3.18, -2.10, 0.20, 0.35, 0.95), 0.26 }, { 0.72, nil, 0.5 } }, l = { { 0.02, at("t", -0.86, 3.18, -1.52, -0.30, 0.55, 0.75), 0.21 }, { 0.30, at("t", -0.86, 3.18, -2.10, -0.20, 0.35, 0.95), 0.27 }, { 0.70, nil, 0.5 } }, chest = { { 0 }, { 0.24, -7 }, { 0.52, -19 }, { 0.8, -10 }, { 1.25, 0, 0, 0, "rest" } }, hip = { { 0 }, { 0.26, 0, -0.06, 0.05 }, { 0.54, 0, -0.08, -0.22 }, { 1.25, 0, 0, 0, "rest" } }, contact = { 0.22, 0.32 } })
-act("prices", 2.6, { look = false, r = { { 0, at("t", 1.05, 3.22, -1.62, 0.25, 0.45, 0.85), 0.38 }, { 0.45, at("c", 0.50, 0.12, -1.30, 0.55, 0.05, 0.9), 0.45 }, { 1.05, at("c", 0.46, 0.18, -1.26, 0.70, -0.15, 0.8), 0.40 }, { 1.75, at("t", 0.72, 3.22, -1.72, 0.40, 0.45, 0.85), 0.42 }, { 2.25, nil, 0.45 } }, l = { { 0.55, at("c", -0.42, 0.06, -1.34, -0.55, 0.05, 0.9), 0.45 }, { 1.70, at("t", -0.70, 3.22, -1.62, -0.45, 0.45, 0.85), 0.40 } }, head = { { 0 }, { 0.35, -20, -14 }, { 0.8, -24, -3 }, { 1.6, -25, -2, 3 }, { 2.0, -22, -8 }, { 2.6, -20 } }, contact = { 0.38, 2.17 }, eyes = "work" })
+act("knock", 1.3, { r = { { 0, at("d", 0.92, 3.88, -1.76, 0.35, -0.65, 0.7), 0.30 }, { 0.32, at("d", 0.92, 3.86, -1.92, 0.35, -0.65, 0.7), 0.07 }, { 0.42, at("d", 0.92, 3.88, -1.76, 0.35, -0.65, 0.7), 0.11 }, { 0.54, at("d", 0.92, 3.86, -1.92, 0.35, -0.65, 0.7), 0.07 }, { 0.66, nil, 0.5 } }, contact = { 0.39, 0.61 } })
+act("push_table", 1.3, { r = { { 0, at("t", 0.86, 3.20, -1.52, 0.30, 0.55, 0.75), 0.22 }, { 0.30, at("t", 0.86, 3.20, -2.10, 0.20, 0.35, 0.95), 0.26 }, { 0.72, nil, 0.5 } }, l = { { 0.02, at("t", -0.86, 3.20, -1.52, -0.30, 0.55, 0.75), 0.21 }, { 0.30, at("t", -0.86, 3.20, -2.10, -0.20, 0.35, 0.95), 0.27 }, { 0.70, nil, 0.5 } }, chest = { { 0 }, { 0.24, -7 }, { 0.52, -19 }, { 0.8, -10 }, { 1.25, 0, 0, 0, "rest" } }, hip = { { 0 }, { 0.26, 0, -0.06, 0.05 }, { 0.54, 0, -0.08, -0.22 }, { 1.25, 0, 0, 0, "rest" } }, contact = { 0.22, 0.32 } })
+act("prices", 2.6, { look = false, r = { { 0, at("t", 1.05, 3.20, -1.62, 0.25, 0.45, 0.85), 0.38 }, { 0.45, at("c", 0.50, 0.12, -1.30, 0.55, 0.05, 0.9), 0.45 }, { 1.05, at("c", 0.46, 0.18, -1.26, 0.70, -0.15, 0.8), 0.40 }, { 1.75, at("t", 0.72, 3.20, -1.72, 0.40, 0.45, 0.85), 0.42 }, { 2.25, nil, 0.45 } }, l = { { 0.55, at("c", -0.42, 0.06, -1.34, -0.55, 0.05, 0.9), 0.45 }, { 1.70, at("t", -0.70, 3.20, -1.62, -0.45, 0.45, 0.85), 0.40 } }, head = { { 0 }, { 0.35, -20, -14 }, { 0.8, -24, -3 }, { 1.6, -25, -2, 3 }, { 2.0, -22, -8 }, { 2.6, -20 } }, contact = { 0.38, 2.17 }, eyes = "work" })
 act("stab", 0.65, { quick = true, r = { { 0, at("s", 1.42, 2.05, -0.35, 0.10, 0.65, 0.75), 0.30 }, { 0.40, at("s", 1.42, 1.62, -0.42, 0.10, 0.85, 0.55), 0.10 } }, contact = { 0.5 }, lasts = true }) -- the knife into the lid beside him
 act("ring", 1.7, { r = { { 0, at("c", 0.72, 0.02, -0.72, 0.95, 0.25, 0.35), 0.35 }, { 0.40, at("c", 0.60, -0.06, -1.18, 0.55, -0.25, 0.9), 0.30 }, { 1.22, at("h", 0.86, -0.16, -0.16, 0.50, -0.92, -0.42), 0.48 } }, head = { { 0 }, { 0.35, -12, -4 }, { 0.75, -26, -5, 0, "rest" }, { 1.20, -25, -5, 0, "rest" }, { 1.7, -3, 3, -5, "rest" } }, shows = 0.36, look = false, prop = { { 0, "read" }, { 1.35, "ear" } } })
 act("hang_up", 0.6, { r = { { 0, at("c", 0.60, -0.06, -1.18, 0.55, -0.25, 0.9), 0.26 }, { 0.30, at("c", 1.12, -0.78, -0.42, 0.45, 0.85, 0.30), 0.30 } }, head = { { 0 }, { 0.25, -22, -5 }, { 0.6, -4 } }, hides = 0.52, prop = { { 0, "read" } }, look = false })
@@ -2375,7 +2398,7 @@ act("grab_wrist", 1.2, { r = { { 0, at("b", 0.60, 3.20, -1.90, 0.40, 0.25, 0.9),
 act("cover", 1.6, { reach = { 0.6, 1.0 }, hides = 0.72, r = { { 0, at("b", 0.52, 1.10, -1.42, 0.35, 0.80, 0.5), 0.60 }, { 0.80, nil, 0.6 } }, look = false, head = { { 0 }, { 0.5, -26 }, { 1.0, -26 }, { 1.6, 0, 0, 0, "rest" } } }) -- lays something over somebody
 act("turn_thing", 1.2, { look = false, r = { { 0, at("t", 0.55, 3.20, -1.60, 0.55, 0.10, 0.85), 0.36 }, { 0.42, at("t", 0.36, 3.20, -1.66, 0.65, 0.10, 0.8), 0.36 }, { 0.82, nil, 0.45 } }, head = { { 0 }, { 0.35, -20 }, { 0.8, -20 }, { 1.2, 0, 0, 0, "rest" } } }) -- turns a paper round for somebody
 act("pull_cord", 1.1, { r = { { 0, at("c", 0.62, 1.72, -0.86, 0.30, -0.90, 0.30), 0.36 }, { 0.44, at("c", 0.62, 1.38, -0.92, 0.32, -0.85, 0.35), 0.10 }, { 0.62, nil, 0.45 } }, head = { { 0 }, { 0.32, 20 }, { 0.6, 16 }, { 1.1, 0, 0, 0, "rest" } }, look = false, contact = { 0.52 } })
-act("press", 1.0, { r = { { 0, at("d", 0.86, 3.30, -1.62, 0.35, 0.15, 0.9), 0.30 }, { 0.32, at("d", 0.86, 3.30, -1.80, 0.35, 0.15, 0.9), 0.10 }, { 0.50, nil, 0.45 } }, contact = { 0.42 } }) -- a switch on a wall
+act("press", 1.0, { r = { { 0, at("d", 0.86, 3.30, -1.74, 0.35, 0.15, 0.9), 0.30 }, { 0.32, at("d", 0.86, 3.30, -1.92, 0.35, 0.15, 0.9), 0.10 }, { 0.50, nil, 0.45 } }, contact = { 0.42 } }) -- a switch on a wall
 
 -- ----- what the scripts of this chapter ask for. `hold`: the middle stays as long as ActLen says
 local function held(name, len, a, b, t)
@@ -2412,7 +2435,7 @@ held("pull_vest", 1.8, 0.6, 1.2, { shrug = { { 0, 0 }, { 0.5, 0.06 }, { 1.2, 0.0
 act("weigh", 2.4, { look = false, r = { { 0, at("c", 0.62, -0.62, -1.16, 0.50, 0.60, 0.75), 0.42 }, { 0.55, at("c", 0.62, -0.38, -1.20, 0.50, 0.45, 0.8), 0.32 }, { 0.95, at("c", 0.62, -0.62, -1.16, 0.50, 0.60, 0.75), 0.32 }, { 1.30, at("c", 0.62, -0.40, -1.20, 0.50, 0.45, 0.8), 0.32 }, { 1.75, nil, 0.55 } }, l = { { 0.04, at("c", -0.60, -0.64, -1.16, -0.50, 0.60, 0.75), 0.42 }, { 0.57, at("c", -0.60, -0.40, -1.20, -0.50, 0.45, 0.8), 0.32 }, { 0.97, at("c", -0.60, -0.64, -1.16, -0.50, 0.60, 0.75), 0.32 }, { 1.32, at("c", -0.60, -0.42, -1.20, -0.50, 0.45, 0.8), 0.32 }, { 1.72, nil, 0.55 } }, head = { { 0 }, { 0.4, -24 }, { 1.7, -22 }, { 2.4, 0, 0, 0, "rest" } } })
 held("hold_up", 1.8, 0.6, 1.2, { look = false, r = { { 0, at("c", 0.56, 1.16, -1.22, 0.45, -0.80, 0.45), 0.52 }, { 1.2, nil, 0.55 } }, head = { { 0 }, { 0.5, 14, -6, 0, "rest" }, { 1.2, 14, -6, 0, "rest" }, { 1.8, 0, 0, 0, "rest" } } }) -- up to the light
 act("sweep_table", 1.6, { look = false, r = { { 0, at("t", 1.22, 3.20, -1.42, 0.20, 0.10, 0.95), 0.40 }, { 0.46, at("t", 0.22, 3.20, -1.60, 0.62, 0.05, 0.8), 0.50 }, { 1.06, nil, 0.5 } }, head = { { 0 }, { 0.4, -20, -14 }, { 0.95, -22, 0 }, { 1.6, 0, 0, 0, "rest" } }, chest = { { 0 }, { 0.5, -6 }, { 1.0, -6 }, { 1.6, 0 } }, contact = { 0.44 } }) -- pushes it all together
-held("hand_table", 1.6, 0.5, 1.0, { r = { { 0, at("t", 0.62, 3.18, -1.72, 0.40, 0.35, 0.85), 0.40 }, { 1.0, nil, 0.5 } }, contact = { 0.40 } }) -- lays his hand on it
+held("hand_table", 1.6, 0.5, 1.0, { r = { { 0, at("t", 0.62, 3.20, -1.72, 0.40, 0.35, 0.85), 0.40 }, { 1.0, nil, 0.5 } }, contact = { 0.40 } }) -- lays his hand on it
 act("finger_down", 2.4, { look = false, r = { { 0, at("t", 0.40, 3.20, -1.92, 0.55, 0.25, 0.8), 0.42 }, { 0.55, at("t", 0.40, 3.20, -1.72, 0.55, 0.25, 0.8), 0.24 }, { 1.00, at("t", 0.40, 3.20, -1.52, 0.55, 0.25, 0.8), 0.24 }, { 1.42, at("t", 0.40, 3.20, -1.34, 0.55, 0.20, 0.8), 0.24 }, { 1.9, nil, 0.45 } }, head = { { 0 }, { 0.4, -22, -2 }, { 1.8, -27, -2 }, { 2.4, 0, 0, 0, "rest" } } }) -- line by line
 act("push_over", 1.3, { r = { { 0, at("t", 0.56, 3.20, -1.36, 0.55, 0.15, 0.85), 0.34 }, { 0.40, at("t", 0.52, 3.20, -2.02, 0.35, 0.15, 0.95), 0.36 }, { 0.82, nil, 0.45 } }, chest = { { 0 }, { 0.35, -4 }, { 0.75, -9 }, { 1.3, 0, 0, 0, "rest" } }, contact = { 0.34 } }) -- slides it to you
 act("throw_switch", 1.4, { r = { { 0, at("d", 0.80, 4.52, -1.70, 0.28, -0.88, 0.45), 0.40 }, { 0.50, at("d", 0.80, 3.02, -1.66, 0.35, 0.45, 0.85), 0.20 }, { 0.86, nil, 0.45 } }, chest = { { 0 }, { 0.45, 3 }, { 0.70, -7 }, { 1.3, 0, 0, 0, "rest" } }, look = false, head = { { 0 }, { 0.35, 12 }, { 0.7, -6 }, { 1.3, 0, 0, 0, "rest" } }, contact = { 0.66 } }) -- the big one, down

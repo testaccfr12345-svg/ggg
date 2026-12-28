@@ -85,7 +85,7 @@ def main():
     see = dict(shots=shots, device="none", size="480x270", client=[CAMERA + "@0.4"]) if shots else dict(quick=True)
     r = play.run(a.place, secs=secs if not shots else max(shots) + 0.3, fps=a.fps, server=[str(write(a.test, code)) + "@0.3"], limit=700, lag=a.lag, **see)
     if shots:
-        play.sheet(r["shots"], core.SCRATCH / "show/actors" / f"{a.test}_shots.png", 1920)
+        play.sheet([x[1] if isinstance(x, tuple) else x for x in r["shots"]], core.SCRATCH / "show/actors" / f"{a.test}_shots.png", 1920)
     said = [re.sub(r"^\[Server\] |  —  .*$", "", l) for l in r["prints"]]
     for l in said:
         if a.all or not l.startswith(("TRK", "BOX", "MARK")):

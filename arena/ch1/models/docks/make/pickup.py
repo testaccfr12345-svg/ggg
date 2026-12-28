@@ -48,18 +48,18 @@ DR = [(-.43, 1.64), (-.43, 5.58), (-.35, 5.66), (1.86, 5.66), (1.98, 5.52), (2.0
 WINF = [(-.72, 4.14), (-.72, 5.46)] + [(pil(y) + d, y) for y, d in ((5.46, .60), (4.9, .56), (4.30, .60))] + [(-2.98, 4.14)]
 WINR = [(-.22, 4.14), (-.22, 5.46), (1.70, 5.46), (1.86, 4.14)]
 SCREEN = [(s * (px(y) - d), y) for s, l in ((1, ((4.40, .25), (5.0, .25), (5.62, .27))), (-1, ((5.62, .27), (5.0, .25), (4.40, .25)))) for y, d in l]
-XS = (-1.75, -.9, 0, .9, 1.75); GAP = .03
+XS = (-1.75, -.9, 0, .9, 1.75); GAP = .03; NZ = (.22, .62)   # NZ: bends behind the corner of the nose, side and bonnet share these points
 YN = (2.2, 2.8, 3.45, 3.72, 3.90); HB = (2.4, 3.0, 3.72, 3.92, 4.8)   # heights where nose and side bend
 CH = {}
 
 
 def side_outline():
-    return [(zb(2.2), 2.2)] + arch(AX[0], y1=2.2) + arch(AX[1]) + [(ZR, 1.95), (ZR, 2.9), (ZR, YB), (5, YB), (ZC + .03, YB)] + [(ZC, y) for y in (4.1, 4.8, 5.5, YR)] + [(1., YR), (-1., YR)] + [(pil(y), y) for y in (YR, 5.5, 4.8, 4.1, 3.90)] + [(z, 3.90) for z in (-4.6, -5.6, -7.0)] + [(zb(y), y) for y in YN[:0:-1]]
+    return [(zb(2.2), 2.2)] + arch(AX[0], y1=2.2) + arch(AX[1]) + [(ZR, 1.95), (ZR, 2.9), (ZR, YB), (5, YB), (ZC + .03, YB)] + [(ZC, y) for y in (4.1, 4.8, 5.5, YR)] + [(1., YR), (-1., YR)] + [(pil(y), y) for y in (YR, 5.5, 4.8, 4.1, 3.90)] + [(z, 3.90) for z in (-4.6, -5.6, zb(3.90) + NZ[1], zb(3.90) + NZ[0])] + [(zb(y), y) for y in YN[:0:-1]]
 
 
 def right(S):
     """right side of the body (the left one is its mirror image)"""
-    out = (1, 0, 0); p = 'paint'; L = S.panel(side_outline(), SF, p, out, [DF, DR], [[(-9, y), (9, y)] for y in HB] + [[(zb(y) + d, y) for y in (2.0, 2.8, 3.45, 3.92)] for d in (.22, .62)] + [[(ZR - .16, 1.8), (ZR - .16, 4)]]); CH['side'] = S.n; In = offset(SF, out, .15)
+    out = (1, 0, 0); p = 'paint'; L = S.panel(side_outline(), SF, p, out, [DF, DR], [[(-9, y), (9, y)] for y in HB] + [[(zb(2.0) + d, 2.0), (zb(2.8) + d, 2.8), (zb(3.45) + d, 3.45), (zb(3.90) + d, 3.90), (zb(3.90) + d, 3.95)] for d in NZ] + [[(ZR - .16, 1.8), (ZR - .16, 4)]]); CH['side'] = S.n; In = offset(SF, out, .15)
     for h in (DF, DR): S.panel(shrink(h, -.05), SF, '_hole', out, chart=CH['side'])
     for h in (DF, DR): S.rim(h, SF, In, p, k=.6); S.panel(h, SF, 'rubber', out, [shrink(h, .10)], inside=.152, k=.4, smooth=False)
     S.panel([(-3.55, 1.72), (2.30, 1.72), (2.30, 5.76), (pil(5.76) + .1, 5.76), (pil(4.9) + .1, 4.9), (pil(4.0) + .1, 4.0)], SF, 'lining', (-1, 0, 0), [shrink(DF, .10), shrink(DR, .10)], inside=-.16, k=.5, smooth=False)
@@ -80,8 +80,8 @@ def middle(B):
     lamp = [LAMP, [(-x, y) for x, y in LAMP][::-1], GRILL]; no = [(-xb(2.2), 2.2), (-1.2, 2.2), (0, 2.2), (1.2, 2.2)] + [(xb(y), y) for y in YN] + top[::-1] + [(-xb(y), y) for y in YN[:0:-1]]
     L = B.panel(no, FF, p, fo, lamp, [[(-4, y), (4, y)] for y in (3.55, 3.72)] + [[(s * 1.52, 2), (s * 1.52, 3.95)] for s in (1, -1)]); [B.rim(h, FF, (lambda d: lambda x, y: (x, y, front(x, y) + d))(d), 'blackp', k=.6) for h, d in zip(L[1:], (.14, .14, .24))]
     B.sheet([(-1.5, 2.5, -8.20), (1.5, 2.5, -8.20), (1.5, 3.5, -8.20), (-1.5, 3.5, -8.20)], 'well', k=.35, look=(0, 0, -1)); [B.box((0, 2.72 + i * .20, -8.33), (2.90, .10, .12), 'blackp', skip='ZxX', k=.7, tag='bar') for i in range(4)]; B.box((0, 3.02, -8.36), (.12, .86, .10), 'blackp', skip='ZyY', k=.6)
-    bz = (-7.0, -5.6, -4.6); bo = [(-xb(3.90), zb(3.90))] + [(x, front(x, 3.90)) for x in XS] + [(xb(3.90), zb(3.90))] + [(side(z, 3.90), z) for z in bz] + [(px(3.90), pil(3.90))] + [(x, cowl(x)) for x in XS[::-1]] + [(-px(3.90), pil(3.90))] + [(-side(z, 3.90), z) for z in bz[::-1]]
-    B.panel(bo, BF, p, (0, 1, 0), [], [[(s * f * side(z, 3.9), z) for z in (-7.75, -7.0, -5.6, -4.4, -3.95)] for s in (1, -1) for f in (.92, .74)] + [[(x, front(x, 3.9) + .5) for x in (-2.4, -1.75, -.9, 0, .9, 1.75, 2.4)]] + [[(-3, -5.6), (3, -5.6)]])
+    bz = (zb(3.90) + NZ[0], zb(3.90) + NZ[1], -5.6, -4.6); bo = [(-xb(3.90), zb(3.90))] + [(x, front(x, 3.90)) for x in XS] + [(xb(3.90), zb(3.90))] + [(side(z, 3.90), z) for z in bz] + [(px(3.90), pil(3.90))] + [(x, cowl(x)) for x in XS[::-1]] + [(-px(3.90), pil(3.90))] + [(-side(z, 3.90), z) for z in bz[::-1]]
+    B.panel(bo, BF, p, (0, 1, 0), [], [[(s * f * side(z, 3.9), z) for z in (-7.4, -7.0, -5.6, -4.4, -3.95)] for s in (1, -1) for f in (.92, .74)] + [[(x, front(x, 3.9) + .5) for x in (-2.4, -1.75, -.9, 0, .9, 1.75, 2.4)]] + [[(-3, -5.6), (3, -5.6)]])
     ys = (4.1, 4.8, 5.5, YR); wo = [(-px(3.90), 3.90)] + [(x, bon(x, cowl(x))) for x in XS] + [(px(3.90), 3.90)] + [(px(y), y) for y in ys] + [(x, YR) for x in XS[::-1]] + [(-px(y), y) for y in ys[::-1]]
     L = B.panel(wo, WF_, p, lambda q: (0, .5, -1), [SCREEN], [[(-2.2, 5.0), (2.2, 5.0)]]); B.rim(L[1], WF_, lambda x, y: (x, y - .02, screen(x, y) + .14), 'rubber', k=.6)
     rz = (-1., 1.); ro = [(-px(YR), pil(YR))] + [(x, screen(x, YR)) for x in XS] + [(px(YR), pil(YR))] + [(side(z, YR), z) for z in rz] + [(side(ZC, YR), ZC)] + [(x, ZC) for x in XS[::-1]] + [(-side(ZC, YR), ZC)] + [(-side(z, YR), z) for z in rz[::-1]]

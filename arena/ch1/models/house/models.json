@@ -1,6 +1,102 @@
 {
  "set": "house",
- "about": {},
+ "about": {
+  "units": "studs, y up, +z = front (towards the room, towards the one who looks). A man is 5 high. 10 studs = 3 m",
+  "place": "K.model(name) puts every mesh where it belongs; 0,0,0 of the file is the pivot, see \"pivot\" of each model. K.skin(part, meshes[x].set) gives it the pictures _C _N _R. \"offset\" and \"size\" of a mesh are its middle and its box",
+  "sets": "pictures of a set. Hs_T_... repeat: walls, floors, ceilings (MaterialVariant with StudsPerTile = studs, or meshes that wear them already)",
+  "color": "mesh without set = plain colour, Material and Transparency as given. Neon meshes (Bulb, Glow, Flames, Embers) go dark with the lamp. With set AND color: Part.Color tints the picture",
+  "alpha": "pictures with holes: SurfaceAppearance.AlphaMode = Transparency",
+  "colliders": "simple invisible boxes for walking and bullets, the meshes themselves do not collide. at = middle, size, yaw (degrees round y), pitch (degrees, rises towards -z). mesh = the box moves with this mesh. ramp = one tilted box from low to high, width wide, instead of single steps",
+  "hinges": "turn: turn the mesh (and \"with\") round \"axis\" through \"at\" by open[0]..open[1] degrees. slide: move it along axis by open studs. spin: turns all the time. swing, wind: small movement there and back",
+  "hole": "doors and windows: the hole the wall needs, at = its middle. Walls are 1 thick (ArchDoor 1.5)",
+  "lights": "at = place of the lamp, kind, color, range and bright as start values (bright is relative: 1 = small lamp), angle 0 = PointLight, else SpotLight that looks along aim",
+  "breaks": "what Debris.smash makes of a mesh: glass, lamp, bottle (ceramics)",
+  "kind": "for steps, bullet marks and Material: wood metal stone glass cloth ceramic plastic paper plant",
+  "rooms": "ordinary rooms are 10 high. Doors 4.5 x 7.5 and 8 x 10, windows 4 x 5, 8 x 5, 4 x 8. Stairs: StairWood and StairWoodTurn climb 10, StairStoneFlight 7, StairStoneTurn 14. Map_M6 has floors of 12: StairStoneTurn at scale 6/7, Fireplace at .92",
+  "again": "make/make_all.sh builds everything again: free sources (fetch.py), pictures (paint.py, tiles.py, painter.py), models, contact sheet (look.py), credits"
+ },
+ "surfaces": {
+  "Hs_T_Lime": {
+   "C": "tex/Hs_T_Lime_C.jpg",
+   "N": "tex/Hs_T_Lime_N.jpg",
+   "R": "tex/Hs_T_Lime_R.png",
+   "studs": 13,
+   "base": "Plaster",
+   "use": "walls of the mansion and garden walls: lime wash on thick walls. Can be tinted"
+  },
+  "Hs_T_Room": {
+   "C": "tex/Hs_T_Room_C.jpg",
+   "N": "tex/Hs_T_Room_N.jpg",
+   "R": "tex/Hs_T_Room_R.png",
+   "studs": 8,
+   "base": "Plaster",
+   "use": "painted plaster of ordinary rooms. Tint it: sea green, ochre, dirty pink"
+  },
+  "Hs_T_Peeled": {
+   "C": "tex/Hs_T_Peeled_C.jpg",
+   "N": "tex/Hs_T_Peeled_N.jpg",
+   "R": "tex/Hs_T_Peeled_R.png",
+   "studs": 9,
+   "base": "Plaster",
+   "use": "plaster that falls off the brick: cellar, burnt shop, back yard"
+  },
+  "Hs_T_FloorWood": {
+   "C": "tex/Hs_T_FloorWood_C.jpg",
+   "N": "tex/Hs_T_FloorWood_N.jpg",
+   "R": "tex/Hs_T_FloorWood_R.png",
+   "studs": 7,
+   "base": "WoodPlanks",
+   "use": "worn boards for ordinary rooms and upper floors"
+  },
+  "Hs_T_FloorClay": {
+   "C": "tex/Hs_T_FloorClay_C.jpg",
+   "N": "tex/Hs_T_FloorClay_N.jpg",
+   "R": "tex/Hs_T_FloorClay_R.png",
+   "studs": 6,
+   "base": "Slate",
+   "use": "clay tiles: mansion, patio, balcony"
+  },
+  "Hs_T_FloorCheck": {
+   "C": "tex/Hs_T_FloorCheck_C.jpg",
+   "N": "tex/Hs_T_FloorCheck_N.jpg",
+   "R": "tex/Hs_T_FloorCheck_R.png",
+   "studs": 10,
+   "base": "Marble",
+   "use": "checkered marble for the hall of the mansion"
+  },
+  "Hs_T_Ceiling": {
+   "C": "tex/Hs_T_Ceiling_C.jpg",
+   "N": "tex/Hs_T_Ceiling_N.jpg",
+   "R": "tex/Hs_T_Ceiling_R.png",
+   "studs": 6.4,
+   "base": "WoodPlanks",
+   "use": "boards between ceiling beams"
+  },
+  "Hs_T_Talavera": {
+   "C": "tex/Hs_T_Talavera_C.jpg",
+   "N": "tex/Hs_T_Talavera_N.jpg",
+   "R": "tex/Hs_T_Talavera_R.png",
+   "studs": 4.4,
+   "base": "Marble",
+   "use": "painted tiles: kitchen band, bath, fountain, stair risers"
+  },
+  "Hs_T_TileWhite": {
+   "C": "tex/Hs_T_TileWhite_C.jpg",
+   "N": "tex/Hs_T_TileWhite_N.jpg",
+   "R": "tex/Hs_T_TileWhite_R.png",
+   "studs": 4,
+   "base": "Marble",
+   "use": "old white tiles: kitchen and bath of ordinary houses"
+  },
+  "Hs_T_Wallpaper": {
+   "C": "tex/Hs_T_Wallpaper_C.jpg",
+   "N": "tex/Hs_T_Wallpaper_N.jpg",
+   "R": "tex/Hs_T_Wallpaper_R.png",
+   "studs": 8,
+   "base": "Plaster",
+   "use": "faded wallpaper of old flats and the money house"
+  }
+ },
  "sets": {
   "Hs_Desk": {
    "C": "tex/Hs_Desk_C.jpg",
@@ -92,11 +188,6 @@
    "N": "tex/Hs_Stone_N.jpg",
    "R": "tex/Hs_Stone_R.png"
   },
-  "Hs_T_Lime": {
-   "C": "tex/Hs_T_Lime_C.jpg",
-   "N": "tex/Hs_T_Lime_N.jpg",
-   "R": "tex/Hs_T_Lime_R.png"
-  },
   "Hs_StoneB": {
    "C": "tex/Hs_StoneB_C.jpg",
    "N": "tex/Hs_StoneB_N.jpg",
@@ -121,16 +212,6 @@
    "C": "tex/Hs_Yard_C.jpg",
    "N": "tex/Hs_Yard_N.jpg",
    "R": "tex/Hs_Yard_R.png"
-  },
-  "Hs_T_TileWhite": {
-   "C": "tex/Hs_T_TileWhite_C.jpg",
-   "N": "tex/Hs_T_TileWhite_N.jpg",
-   "R": "tex/Hs_T_TileWhite_R.png"
-  },
-  "Hs_T_Talavera": {
-   "C": "tex/Hs_T_Talavera_C.jpg",
-   "N": "tex/Hs_T_Talavera_N.jpg",
-   "R": "tex/Hs_T_Talavera_R.png"
   },
   "Hs_More": {
    "C": "tex/Hs_More_C.jpg",
@@ -1367,11 +1448,11 @@
     2.4424,
     0.9746
    ],
-   "triangles": 3589,
+   "triangles": 3584,
    "meshes": {
     "Body": {
      "set": "Hs_PhRich",
-     "triangles": 3589,
+     "triangles": 3584,
      "size": [
       1.249,
       2.4424,
@@ -1402,10 +1483,9 @@
      "yaw": 0
     }
    ],
+   "kind": "metal",
    "tags": [],
-   "attributes": {
-    "Kind": "Metal"
-   }
+   "attributes": {}
   },
   {
    "name": "LedgerFriday",
@@ -1693,12 +1773,11 @@
      "yaw": 0
     }
    ],
+   "kind": "plant",
    "tags": [
     "plant"
    ],
-   "attributes": {
-    "Kind": "Plant"
-   }
+   "attributes": {}
   },
   {
    "name": "AgaveSmall",
@@ -1756,12 +1835,11 @@
      "yaw": 0
     }
    ],
+   "kind": "plant",
    "tags": [
     "plant"
    ],
-   "attributes": {
-    "Kind": "Plant"
-   }
+   "attributes": {}
   },
   {
    "name": "BenchStone",
@@ -1868,11 +1946,11 @@
     "Hs_Plants"
    ],
    "colliders": [],
+   "kind": "plant",
    "tags": [
     "plant"
    ],
    "attributes": {
-    "Kind": "Plant",
     "NoCollide": true
    }
   },
@@ -1919,181 +1997,13 @@
     "Hs_Plants"
    ],
    "colliders": [],
+   "kind": "plant",
    "tags": [
     "plant"
    ],
    "attributes": {
-    "Kind": "Plant",
     "NoCollide": true
    }
-  },
-  {
-   "name": "GardenPillar",
-   "file": "GardenPillar.fbx",
-   "group": "10 garden",
-   "pivot": "middle of the foot",
-   "note": "pillar at the gate, 12.5 high, stone ball. WallLantern fits on it at 7 high",
-   "size": [
-    2.85,
-    12.54,
-    2.85
-   ],
-   "low": [
-    -1.425,
-    0.0,
-    -1.425
-   ],
-   "high": [
-    1.425,
-    12.54,
-    1.425
-   ],
-   "triangles": 290,
-   "meshes": {
-    "Wall": {
-     "set": "Hs_T_Lime",
-     "triangles": 8,
-     "size": [
-      2.4,
-      9.0,
-      2.4
-     ],
-     "offset": [
-      0.0,
-      5.7,
-      0.0
-     ]
-    },
-    "Stone": {
-     "set": "Hs_Yard",
-     "triangles": 282,
-     "size": [
-      2.85,
-      12.54,
-      2.85
-     ],
-     "offset": [
-      0.0,
-      6.27,
-      0.0
-     ]
-    }
-   },
-   "textures": [
-    "Hs_T_Lime",
-    "Hs_Yard"
-   ],
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      5.45,
-      0.0
-     ],
-     "size": [
-      2.5,
-      10.9,
-      2.5
-     ],
-     "yaw": 0
-    }
-   ],
-   "kind": "stone",
-   "tags": [
-    "cover"
-   ],
-   "attributes": {}
-  },
-  {
-   "name": "GardenWall",
-   "file": "GardenWall.fbx",
-   "group": "10 garden",
-   "pivot": "middle of the foot, long side along x",
-   "note": "wall round the garden, 10 long, 10.2 high, 1.3 thick, clay tiles on top",
-   "size": [
-    10.0802,
-    10.22,
-    2.8311
-   ],
-   "low": [
-    -5.0468,
-    0.0,
-    -1.4156
-   ],
-   "high": [
-    5.0333,
-    10.22,
-    1.4155
-   ],
-   "triangles": 898,
-   "meshes": {
-    "Wall": {
-     "set": "Hs_T_Lime",
-     "triangles": 20,
-     "size": [
-      10.0,
-      8.86,
-      2.1
-     ],
-     "offset": [
-      0.0,
-      5.43,
-      0.0
-     ]
-    },
-    "Plinth": {
-     "set": "Hs_Yard",
-     "triangles": 26,
-     "size": [
-      10.0,
-      1.1,
-      1.62
-     ],
-     "offset": [
-      0.0,
-      0.55,
-      0.0
-     ]
-    },
-    "Tiles": {
-     "set": "Hs_Yard",
-     "triangles": 852,
-     "size": [
-      10.0802,
-      0.9771,
-      2.8311
-     ],
-     "offset": [
-      -0.0068,
-      9.7314,
-      0.0
-     ]
-    }
-   },
-   "textures": [
-    "Hs_T_Lime",
-    "Hs_Yard"
-   ],
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      4.8,
-      0.0
-     ],
-     "size": [
-      10.0,
-      9.6,
-      1.4
-     ],
-     "yaw": 0
-    }
-   ],
-   "kind": "stone",
-   "tags": [
-    "cover"
-   ],
-   "attributes": {}
   },
   {
    "name": "GateIron",
@@ -2345,12 +2255,11 @@
      "kind": "wind"
     }
    ],
+   "kind": "wood",
    "tags": [
     "plant"
    ],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "PalmYoung",
@@ -2443,12 +2352,11 @@
      "kind": "wind"
     }
    ],
+   "kind": "wood",
    "tags": [
     "plant"
    ],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "PlantAgave",
@@ -2492,12 +2400,11 @@
     "Hs_Plants"
    ],
    "colliders": [],
+   "kind": "plant",
    "tags": [
     "plant"
    ],
-   "attributes": {
-    "Kind": "Plant"
-   }
+   "attributes": {}
   },
   {
    "name": "PlantPalm",
@@ -2542,11 +2449,11 @@
     "Hs_Plants"
    ],
    "colliders": [],
+   "kind": "plant",
    "tags": [
     "plant"
    ],
    "attributes": {
-    "Kind": "Plant",
     "NoCollide": true
    }
   },
@@ -3251,11 +3158,11 @@
     7.06,
     0.96
    ],
-   "triangles": 1233,
+   "triangles": 1573,
    "meshes": {
     "Body": {
      "set": "Hs_More",
-     "triangles": 1233,
+     "triangles": 1573,
      "size": [
       6.3362,
       7.06,
@@ -3569,33 +3476,33 @@
    "pivot": "middle of the foot, 6 long along z",
    "note": "three rugs, rolled and tied: taken from a shop",
    "size": [
-    2.11,
-    1.7747,
+    2.47,
+    2.1677,
     6.02
    ],
    "low": [
-    -1.065,
-    -0.007,
+    -1.245,
+    -0.0289,
     -3.01
    ],
    "high": [
-    1.045,
-    1.7677,
+    1.225,
+    2.1389,
     3.01
    ],
-   "triangles": 1636,
+   "triangles": 1614,
    "meshes": {
     "Body": {
      "set": "Hs_More",
-     "triangles": 1636,
+     "triangles": 1614,
      "size": [
-      2.11,
-      1.7747,
+      2.47,
+      2.1677,
       6.02
      ],
      "offset": [
       -0.01,
-      0.8804,
+      1.055,
       0.0
      ]
     }
@@ -3607,26 +3514,26 @@
     {
      "at": [
       0.0,
-      0.5,
+      0.57,
       0.0
      ],
      "size": [
-      2.0,
-      1.0,
-      5.9
+      2.36,
+      1.14,
+      5.8
      ],
      "yaw": 0
     },
     {
      "at": [
       0.0,
-      1.3,
+      1.56,
       0.0
      ],
      "size": [
-      0.9,
-      0.9,
-      5.9
+      1.1,
+      1.1,
+      5.8
      ],
      "yaw": 0
     }
@@ -6114,11 +6021,11 @@
     4.1889,
     1.5086
    ],
-   "triangles": 2390,
+   "triangles": 2393,
    "meshes": {
     "Body": {
      "set": "Hs_PhRich",
-     "triangles": 2390,
+     "triangles": 2393,
      "size": [
       3.3425,
       4.1889,
@@ -6162,10 +6069,9 @@
      "yaw": 0
     }
    ],
+   "kind": "cloth",
    "tags": [],
-   "attributes": {
-    "Kind": "Cloth"
-   }
+   "attributes": {}
   },
   {
    "name": "CabinetRich",
@@ -6381,11 +6287,11 @@
     4.0401,
     0.969
    ],
-   "triangles": 2383,
+   "triangles": 2384,
    "meshes": {
     "Body": {
      "set": "Hs_PhRich",
-     "triangles": 889,
+     "triangles": 892,
      "size": [
       4.0106,
       4.0401,
@@ -6399,7 +6305,7 @@
     },
     "Drawer1": {
      "set": "Hs_PhRich",
-     "triangles": 706,
+     "triangles": 704,
      "size": [
       3.3369,
       0.8548,
@@ -6514,10 +6420,9 @@
      "kind": "slide"
     }
    ],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "DiningChair",
@@ -6599,33 +6504,33 @@
    "pivot": "middle of the foot, looks to +z",
    "note": "the hands turn about the middle of the dial. 7.6 high",
    "size": [
-    2.1897,
-    7.6676,
+    2.1872,
+    7.6737,
     1.4937
    ],
    "low": [
-    -1.0948,
+    -1.0936,
     0.0,
     -0.7469
    ],
    "high": [
-    1.0948,
-    7.6676,
+    1.0936,
+    7.6737,
     0.7469
    ],
-   "triangles": 3381,
+   "triangles": 2356,
    "meshes": {
     "Body": {
      "set": "Hs_PhHall",
-     "triangles": 3162,
+     "triangles": 2137,
      "size": [
-      2.1897,
-      7.6676,
+      2.1872,
+      7.6737,
       1.4937
      ],
      "offset": [
       0.0,
-      3.8338,
+      3.8369,
       0.0
      ]
     },
@@ -6638,7 +6543,7 @@
       0.0021
      ],
      "offset": [
-      -0.1129,
+      -0.113,
       6.1672,
       0.3287
      ]
@@ -6652,7 +6557,7 @@
       0.0
      ],
      "offset": [
-      -0.1765,
+      -0.1766,
       5.8724,
       0.3256
      ]
@@ -6672,7 +6577,7 @@
       0.0
      ],
      "offset": [
-      0.0,
+      -0.0001,
       6.3099,
       0.4193
      ]
@@ -6700,7 +6605,7 @@
     {
      "mesh": "HourHand",
      "at": [
-      0.0136,
+      0.0135,
       6.073,
       0.3256
      ],
@@ -6718,7 +6623,7 @@
     {
      "mesh": "MinuteHand",
      "at": [
-      0.0136,
+      0.0135,
       6.073,
       0.3256
      ],
@@ -6734,10 +6639,9 @@
      "kind": "turn"
     }
    ],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "HallChair",
@@ -6760,11 +6664,11 @@
     4.0668,
     1.1865
    ],
-   "triangles": 2278,
+   "triangles": 2268,
    "meshes": {
     "Body": {
      "set": "Hs_PhHall",
-     "triangles": 2278,
+     "triangles": 2268,
      "size": [
       2.2787,
       4.0668,
@@ -6808,10 +6712,9 @@
      "yaw": 0
     }
    ],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "HorseFigure",
@@ -7076,27 +6979,27 @@
    "pivot": "middle, at the wall (+z = room)",
    "note": "tall mirror, blind with age. Hang the middle 5.5 high",
    "size": [
-    3.5625,
+    3.5628,
     5.4521,
     0.1303
    ],
    "low": [
-    -1.7812,
+    -1.7814,
     -2.726,
     0.0
    ],
    "high": [
-    1.7812,
+    1.7814,
     2.726,
     0.1303
    ],
-   "triangles": 1448,
+   "triangles": 1447,
    "meshes": {
     "Body": {
      "set": "Hs_PhHall",
-     "triangles": 1448,
+     "triangles": 1447,
      "size": [
-      3.5625,
+      3.5628,
       5.4521,
       0.1303
      ],
@@ -7111,10 +7014,9 @@
     "Hs_PhHall"
    ],
    "colliders": [],
+   "kind": "glass",
    "tags": [],
-   "attributes": {
-    "Kind": "Glass"
-   }
+   "attributes": {}
   },
   {
    "name": "Pedestal",
@@ -7260,11 +7162,11 @@
     2.7907,
     1.6355
    ],
-   "triangles": 2298,
+   "triangles": 2296,
    "meshes": {
     "Body": {
      "set": "Hs_PhRich",
-     "triangles": 2298,
+     "triangles": 2296,
      "size": [
       7.5299,
       2.7907,
@@ -7308,12 +7210,11 @@
      "yaw": 0
     }
    ],
+   "kind": "cloth",
    "tags": [
     "cover"
    ],
-   "attributes": {
-    "Kind": "Cloth"
-   }
+   "attributes": {}
   },
   {
    "name": "TrophyBig",
@@ -7627,11 +7528,9 @@
     "Hs_Windows"
    ],
    "colliders": [],
+   "kind": "plastic",
    "tags": [],
-   "attributes": {
-    "Kind": "Plastic",
-    "DoubleSided": true
-   }
+   "attributes": {}
   },
   {
    "name": "BlindShut",
@@ -7675,11 +7574,9 @@
     "Hs_Windows"
    ],
    "colliders": [],
+   "kind": "plastic",
    "tags": [],
-   "attributes": {
-    "Kind": "Plastic",
-    "DoubleSided": true
-   }
+   "attributes": {}
   },
   {
    "name": "WindowBars",
@@ -7702,11 +7599,11 @@
     5.2,
     0.03
    ],
-   "triangles": 548,
+   "triangles": 530,
    "meshes": {
     "Bars": {
      "set": "Hs_Windows",
-     "triangles": 548,
+     "triangles": 530,
      "size": [
       4.45,
       5.4136,
@@ -7738,10 +7635,9 @@
      "note": "bullets go through"
     }
    ],
+   "kind": "metal",
    "tags": [],
-   "attributes": {
-    "Kind": "Metal"
-   }
+   "attributes": {}
   },
   {
    "name": "WindowBarsWide",
@@ -7764,11 +7660,11 @@
     5.2,
     0.03
    ],
-   "triangles": 916,
+   "triangles": 1010,
    "meshes": {
     "Bars": {
      "set": "Hs_Windows",
-     "triangles": 916,
+     "triangles": 1010,
      "size": [
       8.45,
       5.4136,
@@ -7800,10 +7696,9 @@
      "note": "bullets go through"
     }
    ],
+   "kind": "metal",
    "tags": [],
-   "attributes": {
-    "Kind": "Metal"
-   }
+   "attributes": {}
   },
   {
    "name": "WindowHacienda",
@@ -7811,10 +7706,6 @@
    "group": "4 windows",
    "pivot": "lower edge of the hole, middle, room side of the wall",
    "note": "tall window of the mansion, hole 4 x 8, with inner shutters that bang in the storm. Shutters are built shut.",
-   "breaks": [
-    "GlassL",
-    "GlassR"
-   ],
    "hole": {
     "at": [
      0.0,
@@ -8054,11 +7945,14 @@
      "kind": "turn"
     }
    ],
+   "kind": "wood",
    "tags": [
     "window"
    ],
-   "attributes": {
-    "Kind": "Wood"
+   "attributes": {},
+   "breaks": {
+    "GlassL": "glass",
+    "GlassR": "glass"
    }
   },
   {
@@ -8067,11 +7961,6 @@
    "group": "4 windows",
    "pivot": "lower edge of the hole, middle, room side of the wall",
    "note": "wide steel window of the money house, hole 8 x 5, plaster reveal without casing.",
-   "breaks": [
-    "GlassA",
-    "GlassB",
-    "GlassC"
-   ],
    "hole": {
     "at": [
      0.0,
@@ -8237,11 +8126,15 @@
      "note": "closed window"
     }
    ],
+   "kind": "wood",
    "tags": [
     "window"
    ],
-   "attributes": {
-    "Kind": "Wood"
+   "attributes": {},
+   "breaks": {
+    "GlassA": "glass",
+    "GlassB": "glass",
+    "GlassC": "glass"
    }
   },
   {
@@ -8250,10 +8143,6 @@
    "group": "4 windows",
    "pivot": "lower edge of the hole, middle, room side of the wall",
    "note": "white wooden window of an ordinary house, hole 4 x 5, two wings.",
-   "breaks": [
-    "GlassL",
-    "GlassR"
-   ],
    "hole": {
     "at": [
      0.0,
@@ -8429,11 +8318,14 @@
      ]
     }
    ],
+   "kind": "wood",
    "tags": [
     "window"
    ],
-   "attributes": {
-    "Kind": "Wood"
+   "attributes": {},
+   "breaks": {
+    "GlassL": "glass",
+    "GlassR": "glass"
    }
   },
   {
@@ -9101,12 +8993,11 @@
      "kind": "turn"
     }
    ],
+   "kind": "plastic",
    "tags": [
     "use"
    ],
-   "attributes": {
-    "Kind": "Plastic"
-   }
+   "attributes": {}
   },
   {
    "name": "PostWood",
@@ -9189,11 +9080,11 @@
     2.4026,
     0.778
    ],
-   "triangles": 1412,
+   "triangles": 1422,
    "meshes": {
     "Body": {
      "set": "Hs_Windows",
-     "triangles": 1412,
+     "triangles": 1422,
      "size": [
       3.48,
       2.4026,
@@ -9224,10 +9115,9 @@
      "yaw": 0
     }
    ],
+   "kind": "metal",
    "tags": [],
-   "attributes": {
-    "Kind": "Metal"
-   }
+   "attributes": {}
   },
   {
    "name": "RailFlight",
@@ -9584,10 +9474,9 @@
     "Hs_Windows"
    ],
    "colliders": [],
+   "kind": "plastic",
    "tags": [],
-   "attributes": {
-    "Kind": "Plastic"
-   }
+   "attributes": {}
   },
   {
    "name": "StairLanding",
@@ -10295,9 +10184,9 @@
     "Hs_Rugs"
    ],
    "colliders": [],
+   "kind": "cloth",
    "tags": [],
    "attributes": {
-    "Kind": "Cloth",
     "NoCollide": true
    }
   },
@@ -10411,9 +10300,9 @@
      "kind": "wind"
     }
    ],
+   "kind": "cloth",
    "tags": [],
    "attributes": {
-    "Kind": "Cloth",
     "NoCollide": true
    }
   },
@@ -10525,9 +10414,9 @@
      "kind": "wind"
     }
    ],
+   "kind": "cloth",
    "tags": [],
    "attributes": {
-    "Kind": "Cloth",
     "NoCollide": true
    }
   },
@@ -10639,9 +10528,9 @@
      "kind": "wind"
     }
    ],
+   "kind": "cloth",
    "tags": [],
    "attributes": {
-    "Kind": "Cloth",
     "NoCollide": true
    }
   },
@@ -10753,9 +10642,9 @@
      "kind": "wind"
     }
    ],
+   "kind": "cloth",
    "tags": [],
    "attributes": {
-    "Kind": "Cloth",
     "NoCollide": true
    }
   },
@@ -10881,9 +10770,9 @@
      "kind": "wind"
     }
    ],
+   "kind": "cloth",
    "tags": [],
    "attributes": {
-    "Kind": "Cloth",
     "NoCollide": true
    }
   },
@@ -10929,9 +10818,9 @@
     "Hs_Rugs"
    ],
    "colliders": [],
+   "kind": "cloth",
    "tags": [],
    "attributes": {
-    "Kind": "Cloth",
     "NoCollide": true
    }
   },
@@ -10977,10 +10866,9 @@
     "Hs_Pictures"
    ],
    "colliders": [],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "PictureHarbour",
@@ -11024,10 +10912,9 @@
     "Hs_Pictures"
    ],
    "colliders": [],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "PictureHorse",
@@ -11071,10 +10958,9 @@
     "Hs_Pictures"
    ],
    "colliders": [],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "PictureRanch",
@@ -11118,10 +11004,9 @@
     "Hs_Pictures"
    ],
    "colliders": [],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "PictureSalt",
@@ -11165,10 +11050,9 @@
     "Hs_Pictures"
    ],
    "colliders": [],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "PictureStorm",
@@ -11212,10 +11096,9 @@
     "Hs_Pictures"
    ],
    "colliders": [],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "RugHousehold",
@@ -11259,9 +11142,9 @@
     "Hs_Rugs"
    ],
    "colliders": [],
+   "kind": "cloth",
    "tags": [],
    "attributes": {
-    "Kind": "Cloth",
     "NoCollide": true
    }
   },
@@ -11307,9 +11190,9 @@
     "Hs_Rugs"
    ],
    "colliders": [],
+   "kind": "cloth",
    "tags": [],
    "attributes": {
-    "Kind": "Cloth",
     "NoCollide": true
    }
   },
@@ -11355,9 +11238,9 @@
     "Hs_Rugs"
    ],
    "colliders": [],
+   "kind": "cloth",
    "tags": [],
    "attributes": {
-    "Kind": "Cloth",
     "NoCollide": true
    }
   },
@@ -11382,11 +11265,11 @@
     3.4488,
     1.5461
    ],
-   "triangles": 1125,
+   "triangles": 1112,
    "meshes": {
     "Body": {
      "set": "Hs_Soft",
-     "triangles": 1125,
+     "triangles": 1112,
      "size": [
       4.3158,
       3.4488,
@@ -11456,10 +11339,9 @@
      "yaw": 0
     }
    ],
+   "kind": "cloth",
    "tags": [],
-   "attributes": {
-    "Kind": "Cloth"
-   }
+   "attributes": {}
   },
   {
    "name": "ArmchairWood",
@@ -11556,11 +11438,11 @@
     4.0,
     3.88
    ],
-   "triangles": 2042,
+   "triangles": 2018,
    "meshes": {
     "Body": {
      "set": "Hs_Soft",
-     "triangles": 1742,
+     "triangles": 1718,
      "size": [
       5.1,
       4.0,
@@ -11618,10 +11500,9 @@
      "yaw": 0
     }
    ],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "BookShelf",
@@ -11644,11 +11525,11 @@
     7.72,
     0.665
    ],
-   "triangles": 1389,
+   "triangles": 1417,
    "meshes": {
     "Body": {
      "set": "Hs_Wood",
-     "triangles": 1389,
+     "triangles": 1417,
      "size": [
       4.5,
       7.72,
@@ -11679,12 +11560,11 @@
      "yaw": 0
     }
    ],
+   "kind": "wood",
    "tags": [
     "cover"
    ],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "BooksRow",
@@ -11707,11 +11587,11 @@
     1.527,
     0.4908
    ],
-   "triangles": 331,
+   "triangles": 347,
    "meshes": {
     "Body": {
      "set": "Hs_Wood",
-     "triangles": 331,
+     "triangles": 347,
      "size": [
       2.872,
       1.527,
@@ -11728,10 +11608,9 @@
     "Hs_Wood"
    ],
    "colliders": [],
+   "kind": "paper",
    "tags": [],
-   "attributes": {
-    "Kind": "Paper"
-   }
+   "attributes": {}
   },
   {
    "name": "BooksStack",
@@ -11754,11 +11633,11 @@
     1.041,
     0.656
    ],
-   "triangles": 175,
+   "triangles": 176,
    "meshes": {
     "Body": {
      "set": "Hs_Wood",
-     "triangles": 175,
+     "triangles": 176,
      "size": [
       1.4984,
       1.036,
@@ -11775,10 +11654,9 @@
     "Hs_Wood"
    ],
    "colliders": [],
+   "kind": "paper",
    "tags": [],
-   "attributes": {
-    "Kind": "Paper"
-   }
+   "attributes": {}
   },
   {
    "name": "ChairKitchen",
@@ -12010,11 +11888,11 @@
     1.7897,
     3.45
    ],
-   "triangles": 1270,
+   "triangles": 1266,
    "meshes": {
     "Body": {
      "set": "Hs_Soft",
-     "triangles": 886,
+     "triangles": 882,
      "size": [
       3.27,
       1.7897,
@@ -12059,12 +11937,11 @@
      "yaw": 0
     }
    ],
+   "kind": "cloth",
    "tags": [
     "use"
    ],
-   "attributes": {
-    "Kind": "Cloth"
-   }
+   "attributes": {}
   },
   {
    "name": "Cupboard",
@@ -12787,11 +12664,11 @@
     3.4483,
     1.5563
    ],
-   "triangles": 1769,
+   "triangles": 1727,
    "meshes": {
     "Body": {
      "set": "Hs_Soft",
-     "triangles": 1769,
+     "triangles": 1727,
      "size": [
       8.9158,
       3.4483,
@@ -12861,12 +12738,11 @@
      "yaw": 0
     }
    ],
+   "kind": "cloth",
    "tags": [
     "cover"
    ],
-   "attributes": {
-    "Kind": "Cloth"
-   }
+   "attributes": {}
   },
   {
    "name": "TableKitchen",
@@ -13078,11 +12954,11 @@
     7.8,
     1.21
    ],
-   "triangles": 926,
+   "triangles": 928,
    "meshes": {
     "Body": {
      "set": "Hs_Wood",
-     "triangles": 232,
+     "triangles": 234,
      "size": [
       5.3,
       7.8,
@@ -13211,12 +13087,11 @@
      "kind": "slide"
     }
    ],
+   "kind": "wood",
    "tags": [
     "cover"
    ],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "CeilingFan",
@@ -13391,11 +13266,13 @@
      "angle": 0
     }
    ],
+   "kind": "glass",
    "tags": [
     "breakable"
    ],
-   "attributes": {
-    "Kind": "Glass"
+   "attributes": {},
+   "breaks": {
+    "Bowl": "lamp"
    }
   },
   {
@@ -13594,11 +13471,13 @@
      "angle": 0
     }
    ],
+   "kind": "metal",
    "tags": [
     "breakable"
    ],
-   "attributes": {
-    "Kind": "Metal"
+   "attributes": {},
+   "breaks": {
+    "Bulb": "lamp"
    }
   },
   {
@@ -13920,11 +13799,13 @@
      "angle": 0
     }
    ],
+   "kind": "metal",
    "tags": [
     "breakable"
    ],
-   "attributes": {
-    "Kind": "Metal"
+   "attributes": {},
+   "breaks": {
+    "Bulb": "lamp"
    }
   },
   {
@@ -14006,11 +13887,13 @@
      "angle": 0
     }
    ],
+   "kind": "metal",
    "tags": [
     "breakable"
    ],
-   "attributes": {
-    "Kind": "Metal"
+   "attributes": {},
+   "breaks": {
+    "Bulb": "lamp"
    }
   },
   {
@@ -14106,11 +13989,13 @@
      "angle": 0
     }
    ],
+   "kind": "metal",
    "tags": [
     "breakable"
    ],
-   "attributes": {
-    "Kind": "Metal"
+   "attributes": {},
+   "breaks": {
+    "Bulb": "lamp"
    }
   },
   {
@@ -14448,12 +14333,11 @@
      "note": "only with open door"
     }
    ],
+   "kind": "metal",
    "tags": [
     "cover"
    ],
-   "attributes": {
-    "Kind": "Metal"
-   }
+   "attributes": {}
   },
   {
    "name": "Kettle",
@@ -14624,12 +14508,11 @@
      "kind": "turn"
     }
    ],
+   "kind": "wood",
    "tags": [
     "cover"
    ],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "KitchenCorner",
@@ -14687,12 +14570,11 @@
      "yaw": 0
     }
    ],
+   "kind": "wood",
    "tags": [
     "cover"
    ],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "KitchenDrawers",
@@ -14848,12 +14730,11 @@
      "kind": "slide"
     }
    ],
+   "kind": "wood",
    "tags": [
     "cover"
    ],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "KitchenSink",
@@ -14977,12 +14858,11 @@
      "kind": "turn"
     }
    ],
+   "kind": "wood",
    "tags": [
     "cover"
    ],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "KitchenWall",
@@ -15106,10 +14986,9 @@
      "kind": "turn"
     }
    ],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "Microwave",
@@ -15301,87 +15180,5 @@
     "Kind": "Metal"
    }
   }
- ],
- "surfaces": {
-  "Hs_T_Lime": {
-   "C": "tex/Hs_T_Lime_C.jpg",
-   "N": "tex/Hs_T_Lime_N.jpg",
-   "R": "tex/Hs_T_Lime_R.png",
-   "studs": 13,
-   "base": "Plaster",
-   "use": "walls of the mansion and garden walls: lime wash on thick walls. Can be tinted"
-  },
-  "Hs_T_Room": {
-   "C": "tex/Hs_T_Room_C.jpg",
-   "N": "tex/Hs_T_Room_N.jpg",
-   "R": "tex/Hs_T_Room_R.png",
-   "studs": 8,
-   "base": "Plaster",
-   "use": "painted plaster of ordinary rooms. Tint it: sea green, ochre, dirty pink"
-  },
-  "Hs_T_Peeled": {
-   "C": "tex/Hs_T_Peeled_C.jpg",
-   "N": "tex/Hs_T_Peeled_N.jpg",
-   "R": "tex/Hs_T_Peeled_R.png",
-   "studs": 9,
-   "base": "Plaster",
-   "use": "plaster that falls off the brick: cellar, burnt shop, back yard"
-  },
-  "Hs_T_FloorWood": {
-   "C": "tex/Hs_T_FloorWood_C.jpg",
-   "N": "tex/Hs_T_FloorWood_N.jpg",
-   "R": "tex/Hs_T_FloorWood_R.png",
-   "studs": 7,
-   "base": "WoodPlanks",
-   "use": "worn boards for ordinary rooms and upper floors"
-  },
-  "Hs_T_FloorClay": {
-   "C": "tex/Hs_T_FloorClay_C.jpg",
-   "N": "tex/Hs_T_FloorClay_N.jpg",
-   "R": "tex/Hs_T_FloorClay_R.png",
-   "studs": 6,
-   "base": "Slate",
-   "use": "clay tiles: mansion, patio, balcony"
-  },
-  "Hs_T_FloorCheck": {
-   "C": "tex/Hs_T_FloorCheck_C.jpg",
-   "N": "tex/Hs_T_FloorCheck_N.jpg",
-   "R": "tex/Hs_T_FloorCheck_R.png",
-   "studs": 10,
-   "base": "Marble",
-   "use": "checkered marble for the hall of the mansion"
-  },
-  "Hs_T_Ceiling": {
-   "C": "tex/Hs_T_Ceiling_C.jpg",
-   "N": "tex/Hs_T_Ceiling_N.jpg",
-   "R": "tex/Hs_T_Ceiling_R.png",
-   "studs": 6.4,
-   "base": "WoodPlanks",
-   "use": "boards between ceiling beams"
-  },
-  "Hs_T_Talavera": {
-   "C": "tex/Hs_T_Talavera_C.jpg",
-   "N": "tex/Hs_T_Talavera_N.jpg",
-   "R": "tex/Hs_T_Talavera_R.png",
-   "studs": 4.4,
-   "base": "Marble",
-   "use": "painted tiles: kitchen band, bath, fountain, stair risers"
-  },
-  "Hs_T_TileWhite": {
-   "C": "tex/Hs_T_TileWhite_C.jpg",
-   "N": "tex/Hs_T_TileWhite_N.jpg",
-   "R": "tex/Hs_T_TileWhite_R.png",
-   "studs": 4,
-   "base": "Marble",
-   "use": "old white tiles: kitchen and bath of ordinary houses"
-  },
-  "Hs_T_Wallpaper": {
-   "C": "tex/Hs_T_Wallpaper_C.jpg",
-   "N": "tex/Hs_T_Wallpaper_N.jpg",
-   "R": "tex/Hs_T_Wallpaper_R.png",
-   "studs": 8,
-   "base": "Plaster",
-   "use": "faded wallpaper of old flats and the money house"
-  }
- }
+ ]
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""run.py NAME [play.py options] : one test of the light (tests/look/NAME.lua) in the real engine, with the newest text of the look modules (no new build needed).
+"""run.py NAME [play.py options] : one test of the light (tests/look/NAME.lua) in the real engine, on the empty ground (--build = with the newest scripts). NEW=1 puts the newest look modules into an old place instead.
   run.py lists --quick --secs 60      every light list of RS.Look: read, lamps, flags, hours, cost per level
   run.py rooms --shots ...            the light sets in their test rooms, see rooms.lua
 PLACE=file.rbxl in the environment = another place (default: the empty ground, built once into the scratch folder; --build builds it again)"""
@@ -12,7 +12,7 @@ sys.path.insert(0, str(CH1 / "tools"))
 import core  # noqa: E402
 
 WORK = core.SCRATCH / "look"
-MODULES = ["Ids", "LookSets", "LookKit", "Flicker", "Judge", "Shine", "Rain", "Air", "Graphics", "AlleyData"]
+MODULES = ["Ids", "LookKit", "Flicker", "Judge", "Shine", "Rain", "Air", "Graphics", "AlleyData"]
 
 
 def quote(text):
@@ -36,7 +36,7 @@ def main():
             return 2
     opt = {k[4:]: v for k, v in os.environ.items() if k.startswith("OPT_")}
     bot = "local OPT = {" + ", ".join(f"{k} = {quote(v)}" for k, v in opt.items()) + "}\n" + "shared.T = T\n"
-    if os.environ.get("NEW", "1") == "1":  # the living scripts of the place are taken out before they start, ours come in
+    if os.environ.get("NEW") == "1":  # the living scripts of the place are taken out before they start, ours come in
         bot += "local RS = game:GetService('ReplicatedStorage')\nlocal function new(name, source, home) local box = home or RS local m = box:FindFirstChild(name) if m then m:Destroy() end m = Instance.new('ModuleScript') m.Name, m.Source = name, source m.Parent = box end\n"
         for m in MODULES:
             bot += f"new('{m}', {quote((CH1 / f'src/shared/{m}.lua').read_text())})\n"
@@ -44,11 +44,11 @@ def main():
             bot += f"new('{f.stem}', {quote(f.read_text())}, RS.Look)\n"
         bot += "local old = T.plr():WaitForChild('PlayerScripts'):FindFirstChild('MapLife') if old then old:Destroy() end\n"
         bot += "T.script(" + quote((CH1 / "src/client/MapLife.client.lua").read_text()) + ").Name = 'MapLife'\n"
-    bot += "T.char()\nT.script(" + quote("local T = shared.T\nlocal OPT = {" + ", ".join(f"{k} = {quote(v)}" for k, v in opt.items()) + "}\n" + (HERE / f"{name}.lua").read_text()) + ")\n"
+    bot += "T.char()\nT.script(" + quote("local T = shared.T\nlocal OPT = {" + ", ".join(f"{k} = {quote(v)}" for k, v in opt.items()) + "}\nlocal good, why = xpcall(function()\n" + (HERE / f"{name}.lua").read_text() + "\nend, debug.traceback)\nif not good then print('TEST ERROR', why) end\n") + ")\n"
     f = WORK / f"bot_{name}_{os.getpid()}.lua"
     f.write_text(bot)
     try:
-        return subprocess.run([sys.executable, str(CH1 / "tools/play.py"), str(place), "--client", f"{f}@0.1", *rest]).returncode
+        return subprocess.run([sys.executable, str(CH1 / "tools/play.py"), str(place), "--client", f"{f}@0.3", *rest]).returncode
     finally:
         if not os.environ.get("KEEP"):
             f.unlink(missing_ok=True)

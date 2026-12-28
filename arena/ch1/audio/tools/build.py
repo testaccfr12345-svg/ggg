@@ -22,12 +22,12 @@ from kit import SR, THINGS, db, lin
 
 FILES = {  # file: (what it is, short = kept in memory, quality of the ogg at most, kind of seconds between two pieces)
     "HitMoves": dict(short=True, what="foley of a gym bag, coats, shoes, a blade on wood and metal"),
-    "HitThings": dict(short=True, what="doors, glass, metal, wood, boxes, bottles"),
-    "HitHands": dict(short=True, what="phone, paper, keys, locks, switches, beeps of real devices, coins, bags"),
-    "HitWork": dict(short=True, what="drawers, gates, chains, things that break and fall, a switch box, a rifle"),
+    "HitThings": dict(short=True, what="glass, metal, wood, boxes, bottles, steel doors, guns that fall"),
+    "HitClicks": dict(short=True, what="switches, locks, beeps of real devices, coins, radio, what bursts, a rifle"),
+    "HitHands": dict(short=False, what="phone, paper, keys, wooden doors, drawers, a safe, gates, chains, the intro film: what may come a few hundredths late"),
     "HitAir": dict(short=False, what="rain, storm, town, harbour, square and rooms"),
     "HitPlaces": dict(short=False, what="small machines and water at their places, low beds of machines and wind"),
-    "HitFar": dict(short=False, what="thunder, dogs, trains, bells, cars, a van, alarms, the intro film"),
+    "HitFar": dict(short=False, what="thunder, dogs, trains, bells, cars, a van, alarms"),
 }
 SMALL = 380_000  # bytes, a little under the line
 LONGEST = 415.0  # seconds, Roblox takes 420

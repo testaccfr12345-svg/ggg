@@ -34,6 +34,7 @@ local LOOK = {
 	short = { close = { 0.2, S.Quint, D.In }, pause = 0, title_out = { 0.4, S.Sine, D.InOut }, rest = 0 },
 }
 local LIMIT = 20 -- s, then he plays with what is there
+local FILM, FILM_LIMIT = { M1 = "intro" }, 6 -- a part that begins with a film: its men and sets are made behind this picture
 local PACK, PACK_LIMIT = 12, 12 -- things in one call, s for all of them
 local ALL = { "camera", "look", "move", "act", "arms", "hud" }
 local REST = { "look", "move", "act", "arms", "hud" }
@@ -178,6 +179,12 @@ local function things(map)
 	if map then
 		scan(map)
 	end
+	for _, m in RS:GetChildren() do -- smoke, sparks, flames: else the first of them is empty. The list is made by build/26_fx.lua
+		for _, id in m.Name == "FxIds" and require(m) or {} do
+			id = "rbxassetid://" .. id
+			add(make("Decal", nil, { Texture = id }), id)
+		end
+	end
 	local people = RS:FindFirstChild("People")
 	for who, man in people and Places.data().men or {} do
 		local model = type(man) == "table" and people:FindFirstChild(tostring(man.body or who)) or people:FindFirstChild(tostring(who))
@@ -219,18 +226,37 @@ local function load(o, mine, tell) -- tell(0..1)
 	local function over()
 		return number ~= mine or os.clock() > stop
 	end
-	local map
-	repeat -- until the whole map has come over
-		map = Places.map()
-		local count, has = map and map:GetAttribute("Count") or 0, map and #map:GetDescendants() or 0
-		local there = map and (not o.map or map.Name == o.map) and has >= count
-		tell(there and 0.35 or 0.35 * math.min(0.9, count > 0 and has / count or 0))
-		if not there then
-			task.wait(0.1)
-		end
-	until there or over()
+	local map = Places.whole(o.map, LIMIT, function() -- it asks every frame
+		local m = Places.map()
+		tell(m and 0.35 * math.min(0.9, #m:GetDescendants() / math.max(1, m:GetAttribute("Count") or 1)) or 0)
+		return over()
+	end)
+	tell(0.35)
 	if not game:IsLoaded() then
 		game.Loaded:Wait()
+	end
+	local function behind(fn, limit) -- something that must not hold everything up when it hangs
+		local through = false
+		task.spawn(function()
+			local ok, err = pcall(fn)
+			if not ok then
+				warn("Loader: " .. tostring(err))
+			end
+			through = true
+		end)
+		limit += os.clock()
+		while not through and os.clock() < limit and not over() do
+			task.wait()
+		end
+	end
+	if Late.has("Debris", "warm") then -- the pieces of glass, wood and stone are made now, none in a fight
+		behind(Late.get("Debris").warm, 2)
+	end
+	local film = not o.short and FILM[workspace:GetAttribute("Mission")]
+	if film and Late.has("Stage", "warm") then
+		behind(function()
+			Late.get("Stage").warm(film)
+		end, FILM_LIMIT)
 	end
 	local list = things(map)
 	local packs, done = math.max(1, math.ceil(#list / PACK)), 0
@@ -270,17 +296,7 @@ local function load(o, mine, tell) -- tell(0..1)
 			token.cam = function() -- Graphics moves the camera itself
 				return workspace.CurrentCamera.CFrame, 70
 			end
-			local through = false
-			local limit = os.clock() + 5
-			task.spawn(function()
-				pcall(Late.get("Graphics").pick, function()
-					return over() or os.clock() >= limit
-				end)
-				through = true
-			end)
-			while not through and os.clock() < limit and not over() do
-				task.wait()
-			end
+			behind(Late.get("Graphics").pick, 5)
 		end
 	end
 	if token and token.alive then -- from here on the camera is his own again: the director says where he looks first, before the black goes
@@ -324,7 +340,7 @@ function Loader.run(o)
 	barFade(0, 1, LOOK.bar_in)
 	local limit = os.clock() + LIMIT + 6
 	while number == mine and not (through and shown >= 1) and os.clock() < limit do
-		local dt = RunService.RenderStepped:Wait()
+		local dt = math.min(RunService.RenderStepped:Wait(), 1 / 20) -- after a long frame it goes on, it does not jump
 		shown = math.min(target, shown + dt / (o.short and LOOK.quick or LOOK.least))
 		fill.Size = UDim2.fromScale(shown, 1)
 	end

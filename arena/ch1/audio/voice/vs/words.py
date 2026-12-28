@@ -86,7 +86,7 @@ def read(paths, men=None):
     def add(d, part, src):
         d = {k: d.get(k) for k in ("id", "who", "text", "say", "mood", "fx")}
         d["id"], d["src"] = str(d["id"]).replace(":", "_"), os.path.basename(src)
-        if part and not d["id"].upper().startswith(part.upper() + "_") and not re.match(r"(?i)[MH]\d+_", d["id"]):
+        if part and not d["id"].upper().startswith(part.upper() + "_") and not re.match(r"(?i)([MH]\d+|B)_", d["id"]):
             d["id"] = part + "_" + d["id"]
         if d["id"] in seen:
             raise SystemExit(f"two lines have the id {d['id']} ({src})")

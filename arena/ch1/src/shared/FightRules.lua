@@ -30,7 +30,7 @@ Rules.STOP = { jab = 0.018, cross = 0.036, hookL = 0.055, hookR = 0.055, bodyL =
 Rules.FACTOR = { talk = 1.5, behind = 2, counter = 1.4, sloppy = 0.55, sloppyStun = 0.4, gassed = 0.6, guard = 0.12, guardHeavy = 0.5, guardPoise = 0.35, armed = 2 } -- armed = your fists on a man with a gun (SoldierAI): five or six clean ones and he is out
 -- the finger goes down: the fist draws back (first 0.055 to 0.08 s of the keys). It lets go before `hold`: the punch flies. Still down at `load`: the right hand loads up, from `hold` on it is a heavy one
 Rules.CHAIN = { bounce = 0.18, buffer = 0.30, reset = 0.75, breath = 0.38, load = 0.12, hold = 0.20, loadMax = 0.80, mashTime = 0.90, mash = 4, sloppyCost = 1.3 }
-Rules.AIM = { angle = 28, hookAngle = 35, x = 0.35, down = 0.45, up = 0.25, side = 0.60, back = 0.50 } -- side / back = how far the stick has to lean for a hook / a jab in retreat
+Rules.AIM = { angle = 28, hookAngle = 35, x = 1.0, down = 0.9, up = 1.1, side = 0.60, back = 0.50 } -- side / back = how far the stick has to lean for a hook / a jab in retreat
 Rules.STAMINA = { full = 100, back = 22, wait = 0.55, guard = 5, gassed = 1.7, gassedSlow = 1.35, slip = 9, parry = -10, blocked = 1.1 } -- blocked = per point of damage he would have done
 
 -- ===== what the head and the hands do =====
@@ -88,7 +88,7 @@ Rules.CONTACT = { side = 0.55, home = 2.2, homeFor = 0.09, face = 2.20, guard = 
 Rules.MAN = {
 	brawler = { life = 155, hard = 0.76, tell = 1, poise = 100, moods = { { 1, "cold" }, { 0.62, "angry" }, { 0.38, "scared" } }, falls = 0.62, ends = 0.22, how = "out", circle = 2.4, teaches = true, first = { "jab", "haymaker" } }, -- Beto. teaches = the first big blows of the player's life come with a warning (FIRST)
 	bull = { life = 85, hard = 1.5, sloppy = 0.5, tell = 1.15, poise = 135, moods = { { 1, "cold" }, { 0.55, "angry" } }, ends = 0, how = "out", circle = 1.7, stance = 1.2, first = { "power" } }, -- the loader
-	giant = { life = 190, hard = 1.35, tell = 1.2, poise = 190, moods = { { 1, "cold" }, { 0.5, "angry" } }, falls = 0.45, ends = 0, how = "out", circle = 1.5, stance = 1.15, first = { "power", "haymaker" } }, -- BIGMAN: slow, one sees everything coming, and it hurts
+	giant = { life = 160, hard = 1, tell = 1.25, poise = 180, moods = { { 1, "cold" }, { 0.5, "angry" } }, falls = 0.45, ends = 0, how = "out", circle = 1.5, stance = 1.15, first = { "power", "haymaker" } }, -- BIGMAN: slow, one sees everything coming, and it hurts
 	helper = { life = 120, hard = 0.9, tell = 1.05, poise = 85, moods = { { 1, "nervous" }, { 0.6, "angry" } }, ends = 0.1, how = "out", circle = 2.6, first = { "one_two" } }, -- anybody: half a minute at most
 	guard = { life = 148, hard = 1, tell = 0.95, poise = 120, moods = { { 1, "cold" }, { 0.5, "angry" } }, falls = 0.5, ends = 0.1, how = "out", circle = 2.2, stance = 1.1, first = { "one_two", "power" } }, -- a bodyguard: calm, quick, heavy
 	rookie = { life = 290, hard = 1, tell = 1, poise = 100, moods = { { 1, "nervous" }, { 0.88, "angry" } }, ends = 0.66, plain = 0.48, how = "pistol", circle = 2.8, first = { "haymaker" } }, -- Nuevo

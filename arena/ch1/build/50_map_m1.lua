@@ -91,6 +91,15 @@ for _, n in L.baked do
 		end
 	end
 end
+for n, o in L.own do -- sheets and painted letters made for the fronts of today
+	local m = K.model(o.model)
+	for _, p in m:GetChildren() do
+		K.off(p)
+		p.CastShadow, p.Material = false, Enum.Material.Concrete
+		K.skin(p, o.set, { alpha = true })
+	end
+	m.Name, m.WorldPivot, m.Parent = n, CF(), F.Things
+end
 local WIRE = { RopeGate = true, YardFenceN = true, YardFenceS = true } -- their bodies stand in the list of fences
 local function id(m, name) -- its name in the events shotAt:, broke:
 	if m:GetAttribute("Kind") and name ~= "" then
@@ -114,10 +123,16 @@ end
 for _, r in L.rails do -- iron rail on the steps
 	M:bar(v3(r[1]), v3(r[2]), 0.2, { 34, 36, 38 }, "Metal")
 end
-for _, l in L.laundry do -- cloth on the lines of the gangway
+for _, l in L.laundry do -- cloth on the lines of the gangway: the line sags, every piece hangs on it
 	local a, b = v3(l[1]), v3(l[2])
+	local function on(t)
+		return a:Lerp(b, t) - V(0, 2.4 * t * (1 - t), 0)
+	end
+	for i = 1, 4 do
+		M:bar(on((i - 1) / 4), on(i / 4), 0.07, { 30, 30, 32 }, "Fabric")
+	end
 	for i = 1, 3 do
-		local q = a:Lerp(b, i / 4) - V(0, 2.1, 0)
+		local q = on(i / 4) - V(0, 1.31, 0)
 		M:part(V(2, 2.6, 0.06), CFrame.lookAt(q, q + (b - a):Cross(Vector3.yAxis)), { 96 - i * 12, 98 - i * 10, 104 - i * 8 }, "Fabric", "Props", NO)
 	end
 end

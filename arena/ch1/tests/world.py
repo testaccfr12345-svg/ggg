@@ -16,12 +16,13 @@ BUILD = HERE.parent / "build"
 
 
 def bots():
-    """part -> (file, runs)"""
+    """part -> (file, runs, pieces): `-- pieces: :back Back:` = a run in two short ones, from a checkpoint until a beat (they come first in the line of the engines)"""
     out = {}
     for f in sorted(HERE.glob("bot_*.lua")):
         runs = re.match(r"-- runs: (.+)", f.read_text())
         if runs:
-            out[f.stem[4:]] = (f.name, runs[1].split())
+            pieces = re.search(r"^-- pieces: (.+)", f.read_text(), re.M)
+            out[f.stem[4:]] = (f.name, runs[1].split(), [x.split(":") for x in pieces[1].split()] if pieces else [["", ""]])
     return out
 
 
@@ -81,7 +82,7 @@ end)() K.start(IDS) K.data = function(f) return deep(DATA[string.match(f, "[^/]+
 
 # what Props, Maps, Places and Drive would stumble over in a map
 LINT = """
-local KIND = {} for w in string.gmatch("door slide lever shutter swing gate drop spin show hide item dark car lamp neon bottle glass radio camera bin can barrel alarm sheet dog", "%S+") do KIND[w] = true end
+local KIND = {} for w in string.gmatch("door slide lever shutter swing gate drop spin show hide item dark car lamp neon bottle glass radio camera bin can barrel alarm sheet dog crate plaster carglass", "%S+") do KIND[w] = true end
 local MOVER = {} for w in string.gmatch("door slide lever shutter swing gate drop spin show hide dark", "%S+") do MOVER[w] = true end
 for _, map in SS.Maps:GetChildren() do
 	local n, flags, ids = 0, {}, {}

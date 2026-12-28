@@ -1,4 +1,5 @@
 -- runs: quiet loud rush wrong falls papers late bottles patient nopistol
+-- pieces: :lockup ROPE:quiet PISTOL:keys KEYS:
 -- plays Mission 1 (client), the plans of the old lab bot (know/mission1.md 1). workspace attribute Run_ = quiet loud rush wrong falls papers late bottles patient nopistol
 -- MissionClient talks with the director; the bot walks, uses, looks, and says who wins (BotAsk of bot_men.lua). "WRONG ..." = something is not as it has to be
 local RS = game:GetService("ReplicatedStorage")
@@ -131,6 +132,7 @@ local function on(what, a, b)
 		end
 	elseif what == "beat" then
 		out("BEAT", a, b and "again" or "") plan += 1 count[a] = (count[a] or 0) + 1
+		if U.enough(a) then return end
 		local my, f = plan, R[a]
 		if not f then out("WRONG no plan for beat", a) return end
 		task.spawn(function() mine[coroutine.running()] = my nap(0.1) f(count[a]) end)
@@ -152,5 +154,5 @@ if not workspace:GetAttribute("Start") then
 	task.wait(0.5)
 	local go = workspace:GetAttribute("Continue") -- he comes back: CONTINUE in the menu, no name of a part
 	out(go and "CONTINUE" or "PLAY M1", KIND)
-	remote:FireServer("play", if go then nil else "M1", go)
+	if go then remote:FireServer("play", nil, true) else U.play("M1") end
 end

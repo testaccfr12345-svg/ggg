@@ -259,7 +259,7 @@ end
 
 -- ===== the clock of all this =====
 local acc, slow = 0, 0
-RunService.Heartbeat:Connect(Senses.timed(function(dt)
+RunService.Heartbeat:Connect(function(dt)
 	if Hub.paused then
 		return
 	end
@@ -291,7 +291,7 @@ RunService.Heartbeat:Connect(Senses.timed(function(dt)
 		end
 		slow = 0
 	end
-end))
+end)
 table.insert(Hub.clearing, function() -- a new try: nobody remembers an alarm
 	table.clear(groups)
 	for _, c in pairs(cams) do

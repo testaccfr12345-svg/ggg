@@ -323,6 +323,15 @@ end
 function Run:first(a, b) -- the line between two people always runs the same way
 	return (self.order[a] or 99) < (self.order[b] or 99)
 end
+function Run:blast() -- the shake of an explosion that a word { "run", .. } has set off: whoever has the camera puts it on
+	if not self.ran then
+		return CFrame.identity
+	end
+	local ok, q = pcall(function()
+		return require(here:FindFirstChild("Blast")).turn()
+	end)
+	return ok and typeof(q) == "Vector3" and CFrame.Angles(math.rad(q.X), math.rad(q.Y), math.rad(q.Z)) or CFrame.identity
+end
 local function aimed(self, w) -- the picture of one word: camera, looks at, lens
 	for name, fn in PICTURE do
 		local who = w[name]
@@ -386,7 +395,7 @@ function Run:camera(T, dt)
 		local v = s.much * (s.till - T) / s.secs
 		cf *= CFrame.Angles(math.rad(v * math.noise(T * 21, 1.3) * 2), math.rad(v * math.noise(T * 19, 7.7) * 2), 0)
 	end
-	return cf, lens
+	return cf * self:blast(), lens
 end
 
 -- ===== the timetable: which word starts when, how long it takes
@@ -636,6 +645,7 @@ function DO.step(run, w, e) -- only "eyes": he goes there while he looks and lis
 	run.goes = { to = run:mark(w[2]).Position, at = e.at, secs = w[3] or 1.5 }
 end
 function DO.run(run, w)
+	run.ran = true
 	w[2](run)
 end
 DO.wait = function() end
@@ -842,7 +852,7 @@ local function eyes(run) -- his own eyes: a place, a direction he is led to, and
 			end
 			shell:frame(0, run.black, 0)
 			run.last = cf
-			return cf, 70
+			return cf * run:blast(), 70
 		end,
 	})
 	if shell then
@@ -915,7 +925,12 @@ function Stage.play(id, o)
 		end
 		how = run.how
 	else
-		local shell = (scene.mode == "eyes" and eyes or film)(run, o)
+		local shell
+		if scene.mode == "eyes" then
+			shell = eyes(run)
+		else
+			shell = film(run, o)
+		end
 		if not shell then
 			run:clean()
 			current = nil

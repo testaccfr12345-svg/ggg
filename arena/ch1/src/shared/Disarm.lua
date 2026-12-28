@@ -239,7 +239,7 @@ local function grab()
 	if not token then
 		return false
 	end
-	S.token, S.dir, S.phase, S.t, S.wait, S.twist, S.pressed, S.shown = token, d, "grab", 0, 0, false, false, false
+	S.token, S.dir, S.phase, S.t, S.wait, S.twist, S.pressed = token, d, "grab", 0, 0, false, false
 	S.K = Rules.SWITCH.GUN_KILLS and Keys.DISARM or Keys.DISARM_LIFE
 	S.heard = {}
 	S.view = workspace.CurrentCamera.CFrame
@@ -537,7 +537,6 @@ local function draws(dt, eye)
 		B:step(dt, eye)
 		if gap >= P.room[1] and t > 0.35 or t > 1.5 or B.mode ~= "fight" then
 			S.phase, S.t = "draw", 0
-			S.feet = nil
 			B:go(nil)
 			B:blend(0.2)
 			B.mode = "held"

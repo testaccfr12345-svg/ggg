@@ -56,8 +56,8 @@ def sets():
     return ""
 
 
-def parts(map_name="Map_M1", part="m1"):
-    out = [(CH1 / "tests/bot_world.luau").read_text().replace("LAG_VALUE", "0"), dump.MORE.replace('do local s, m = Instance', '--').replace("\nend\ndo local", "\nend\n--do local"), LUA] + [x.replace("function Inst:CreateMeshPartAsync() return Instance.new('MeshPart') end", "") for x in world.maps(part)] + [OUT % map_name]
+def parts(map_name="Map_M1", part="m1", steps=None):
+    out = [(CH1 / "tests/bot_world.luau").read_text().replace("LAG_VALUE", "0"), dump.MORE.replace('do local s, m = Instance', '--').replace("\nend\ndo local", "\nend\n--do local"), LUA] + [x.replace("function Inst:CreateMeshPartAsync() return Instance.new('MeshPart') end", "") for x in (steps or dump.steps(part))] + [OUT % map_name]
     out.insert(4, sets())
     CACHE.mkdir(parents=True, exist_ok=True)
     text = "local rawprint = print\n" + "\n".join(out)
@@ -137,7 +137,7 @@ pics, plist, seen = {}, [], {}  # pictures and meshes stay for the next picture
 
 
 def picture(eye, look, W=896, H=414, night=True, state=(), rows=None, near=130):
-    ids = json.loads((CH1 / "assets/ids.json").read_text())
+    ids = core.Table().d
     names = {str(int(v["id"])): k for k, v in ids.items()}
     rows = rows or parts()
     eye, look = np.array(eye, float), np.array(look, float)

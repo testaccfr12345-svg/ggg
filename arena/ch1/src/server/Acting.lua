@@ -161,6 +161,11 @@ Acting.act = act
 local function pose(me, what)
 	set(me, "Pose", what)
 end
+local function finished(me, what) -- sit_down and stand_up leave him in a pose of their own: that ends here, from now on Pose says it
+	if me.model:GetAttribute("Act") == what then
+		me.model:SetAttribute("Act", nil)
+	end
+end
 Acting.pose = pose
 function Acting.look(me, at) -- where eyes and head go: "you", WHO, a mark, a point, another person (table). nil = as he likes, false = straight ahead
 	if typeof(at) == "Instance" then
@@ -208,6 +213,7 @@ function Acting.rise(me, quick)
 		pose(me, "stand")
 		me.walk:glide(s.front, len, done)
 	end)
+	finished(me, "stand_up")
 	set(me, "Seat", nil)
 end
 local around = OverlapParams.new()
@@ -243,9 +249,10 @@ function Acting.travel(me, where, o) -- he always gets there: a story can not wa
 		for _ = 1, 3 do
 			ok = Acting.step(me, cf.Position, table.clone(o))
 			local left = cf.Position - me.hrp.Position + UP * 3
-			if not ok and (left * FLAT).Magnitude < 2.5 and math.abs(left.Y) < 1.5 and Senses.clear(me.hrp.Position, cf.Position + UP * 3) then -- the mark is close to a wall: the last step goes sideways
+			local gap = (left * FLAT).Magnitude
+			if not ok and math.abs(left.Y) < 1.5 and (gap < 1.6 or gap < 2.5 and Senses.clear(me.hrp.Position, cf.Position + UP * 3)) then -- the mark is close to a wall: the last step goes sideways
 				await(me, function(done)
-					me.walk:glide(cf, 0.3 + (left * FLAT).Magnitude * 0.25, done)
+					me.walk:glide(cf, 0.3 + gap * 0.25, done)
 				end)
 				ok = true
 			end
@@ -295,6 +302,7 @@ function Acting.seat(me, where, how, atOnce) -- the mark is the middle of the se
 	end
 	set(me, "Seat", name(where))
 	pose(me, how)
+	finished(me, "sit_down")
 end
 
 return Acting

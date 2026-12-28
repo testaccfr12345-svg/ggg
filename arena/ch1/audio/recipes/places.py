@@ -46,3 +46,5 @@ loop("spot_alarm", F, "an old alarm bell rings on and on", 575236, .7, 2, cross=
 loop("spot_clock_tall", F, "a tall clock in a hall, slow", 125968, 1.0, 5.9, cross=.25, fx=E(("hp", 70), ("high", 6000, -4)), want=-32, near=8, far=70)
 same("spot_laptop", "spot_fan", "the fan of a laptop, near", want=-45, near=4, far=18)
 pattern("hum", F, "a man hums four notes at his work, then he is quiet for a while, again and again", 7.5, [(.1, L(368817, .10, 3.36, .15, E(("hp", 90), ("high", 5000, -5)), fo=.3, fi=.04))], want=-28, near=7, far=55)
+LINKS = E(("hp", 90), ("high", 7000, -4))
+pattern("spot_chain", F, "a chain on a gate or a quay moves in the wind", 7.0, [(t, L(452577, a, a + d, a + .1, LINKS, g=g, fo=.2)) for t, a, d, g in ((.3, 1.8, .5, -4), (1.5, .55, .5, -7), (3.4, 6.5, .6, -3), (4.3, 1.8, .5, -9), (5.7, 11.4, .8, -6))], want=-33, near=7, far=50)

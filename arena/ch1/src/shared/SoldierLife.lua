@@ -829,8 +829,8 @@ function Life:walk(dt, b)
 	end
 	if walks ~= self.go then
 		local from = walks and speed or sqrt(self.wx * self.wx + self.wz * self.wz) + 0.01
-		local halts = self.leap and not self.leap.go and self.leap.run > 0.3 and self.leap
-		self.leap = halts and not walks and halts or { t = 0, go = walks, run = walks and 0 or smooth((from - 6) / 7), much = walks and 1 or clamp(from / 4, 0.4, 1) }
+		local halts = not walks and self.leap and not self.leap.go and self.leap.run > 0.3 and self.leap
+		self.leap = halts or { t = 0, go = walks, run = walks and 0 or smooth((from - 6) / 7), much = walks and 1 or clamp(from / 4, 0.4, 1) }
 		self.shX, self.shZ = (walks and ux or self.wx) / from, (walks and uz or self.wz) / from -- along his way
 		self.stay = 0
 		stop = not walks

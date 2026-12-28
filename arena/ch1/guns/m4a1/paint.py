@@ -139,7 +139,7 @@ def m4_b():  # set B: fore-end, barrel, fore-grip, stock, magazine
     m = np.isin(s.mat, ["Poly", "Grip"])
     fore = (s.part == "Foregrip") & (s.z < -45)
     hand = np.where(fore, ss(0.1, 0.55, s.e2 + 0.15) * ss(0.35, 0.6, s.fbm(0.06, 341) + 0.10), 0) + (s.part == "Stock") * ss(0.4, 0.9, s.nz) * ss(0.35, 0.65, s.fbm(0.04, 343) + 0.1) * 0.8
-    plastic(s, m, (0.0265, 0.0265, 0.0270), 0.68, 6, 0.05, np.clip(hand, 0, 1), 0.9)
+    plastic(s, m, (0.0265, 0.0265, 0.0270), 0.68, 6, 0.05, np.clip(hand, 0, 1), 0.9, np.where(fore, 0.22, 0.55))  # its ribs are thin: only a little paler
     m = s.mat == "Rubber"
     plastic(s, m, (0.0200, 0.0200, 0.0205), 0.84, 7, 0.07, 0.0, 1.0, 0.3)
     # magazine: grey sheet metal, drawn up and down by the well, corners bare

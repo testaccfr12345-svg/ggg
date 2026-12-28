@@ -34,7 +34,7 @@ local LOOK = {
 	red = { w = 380, h = 92, y = 298 },
 	row = { h = 64, gap = 12 },
 	glow = { 8, 1.25, 0.985 }, -- frames, each so much bigger, how clear
-	boss = { x = 0.714, below = 140, high = 820, wide = 492 }, -- middle of him: part of the screen's width; so far under its lower edge
+	boss = { x = 0.714, high = 720, wide = 560 }, -- middle of him: part of the screen's width. The picture (ui/boss.py) stands on the lower edge
 	-- chapters
 	back = { h = 74, top = 48, bar = 8, chapters = 268, credits = 236, page = 250 },
 	cards = { y = 190, under = 124, h = 420, big = { 96, 680, 0.7 }, small = { 796, 388, 0.6 }, name = { 64, 1.9, 29, 309 }, dark = { 54, 2.2, 29, 321 }, arrow = { 25, 36, 625, 351.5 }, lock = { 330.5, 348.5 } },
@@ -43,18 +43,20 @@ local LOOK = {
 	-- pause, settings, end
 	pause = { title = { 64, 2, 88 }, goal = { 25, 172 }, y = 236, red = 84, row = 84, gap = 10, log = { 690, 246, 18, 24, 44, 116 } },
 	set = { y = 128, h = 84, gap = 8, w = 1088, name = { 28, 2, 26 }, value = { 28, 2 }, box = 454, arrow = { 14, 24, 34 }, steps = { 290, 18, 6, 0.14 }, tab = { 26, 3, 40 } },
-	finish = { n = { 24, 6, 66 }, title = { 92, 2, 92 }, facts = 224, step = 58, fact = { 28, 3 }, tally = { 4, 58, 14, 22, 292 }, seen = { 38, 2 }, y = 500, red = 84, row = 72, gap = 12 },
+	-- css, space, y · line: wide, y · tally: one stroke wide, high, gap, more after five, y
+	finish = { n = { 24.3, 5.2, 103 }, title = { 92, 1.7, 118 }, line = { 456, 254 }, tally = { 5.2, 59, 10.4, 15.6, 285 }, seen = { 38.3, 1.4, 358 }, fact = { 22.6, 2.6, 0.9, 418, 14, 38 }, y = 490, red = 84, row = 64, gap = 14,
+		dark = 0.62, side = { 0.368, 0.279, 360 } }, -- the glass over the picture · its left half once more: solid so far, soft end so wide (parts of the screen), one tile high
 	card = { css = 96, space = 1.3, y = 350.5, line = 413, soon = { 26, 6, 452 }, dark = 1.5, fade = 1.4, stay = 5, tap = 3 },
 	grounds = { -- how solid the dark is from left to right
 		pause = { { 0, 0.94 }, { 0.38, 0.86 }, { 1, 0.35 } },
 		set = { { 0, 0.93 }, { 1, 0.93 } },
-		finish = { { 0, 0.94 }, { 0.45, 0.80 }, { 1, 0.30 } },
 	},
 	-- motion of the approved menu
 	out = 0.15, into = 0.25, pop = { 0.96, 0.3, S.Quint, D.Out }, after = 0.12, flash = { 0.65, 0.4, S.Quad, D.Out },
 	quick = 0.12, sure = 2.5,
 	book = 3, -- s the first page waits at most for what he has done so far
 }
+local OUT, INTO = TweenInfo.new(LOOK.out, S.Linear), TweenInfo.new(LOOK.into, S.Quint, D.Out)
 local ALL = { "camera", "look", "move", "act", "arms", "hud" }
 local SEEN = { "look", "move", "act", "hud" } -- the pause: his hands and the picture stay
 
@@ -195,7 +197,7 @@ local function go(name, ...) -- the old page goes, the new one comes. name = nil
 			old.leave()
 		end
 		Ui.focus(false)
-		Ui.hide(old.frame, LOOK.out)
+		Ui.hide(old.frame, OUT)
 		task.wait(LOOK.out)
 	end
 	if turn ~= mine then
@@ -208,7 +210,7 @@ local function go(name, ...) -- the old page goes, the new one comes. name = nil
 		if current.come then
 			current.come(...)
 		end
-		Ui.show(current.frame, LOOK.into)
+		Ui.show(current.frame, INTO)
 		if current.pops then
 			pop(current.pops())
 		end
@@ -297,7 +299,7 @@ function build.Main(p)
 			local w, h = Ui.screen()
 			local s = math.min(w / 1280, h / 720)
 			him.Size = UDim2.fromOffset(l.wide * s, l.high * s)
-			him.Position = UDim2.new(l.x, 0, 1, l.below * s)
+			him.Position = UDim2.fromScale(l.x, 1)
 		end
 		Ui.changed:Connect(fit)
 		fit()
@@ -543,7 +545,7 @@ function build.Missions(p)
 		c.side = function(self, by)
 			local i = table.find(p.list, self)
 			local to = i and p.list[i + by]
-			if to and rawget(Ui, "choose") then
+			if to and to.part then -- left and right stay in the week, up and down also reach the buttons over it
 				Ui.choose(to)
 			end
 		end
@@ -893,9 +895,9 @@ function build.Pause(p)
 	p.come = function()
 		calm1()
 		calm2()
-		local now = Late.has("HudText", "goal") and HudText.goal() or nil
+		local now = HudText.goal()
 		goal:set(now and now ~= "" and now or " ")
-		local said = Late.has("HudText", "log") and HudText.log() or {}
+		local said = HudText.log() or {}
 		head.gui.Visible = #said > 0
 		for i, e in log do
 			local m = said[#said - math.min(#said, 5) + i]
@@ -908,17 +910,24 @@ end
 
 -- ============================================================ the end of a mission
 function build.Finish(p)
-	ground(p.frame, LOOK.grounds.finish)
+	local l = LOOK.finish
+	make("Frame", p.frame, { Name = "Dark", BackgroundColor3 = C.BLACK, BackgroundTransparency = 1 - l.dark, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 0 })
+	make("Frame", p.frame, { Name = "Side", BackgroundColor3 = C.BLACK, BackgroundTransparency = 1 - l.dark, BorderSizePixel = 0, Size = UDim2.fromScale(l.side[1], 1), ZIndex = 1 })
+	make("ImageLabel", p.frame, { Name = "SoftEnd", BackgroundTransparency = 1, Image = picture("GlassSide") or "", ImageColor3 = C.BLACK, ImageTransparency = 1 - l.dark, Position = UDim2.fromScale(l.side[1], 0), Size = UDim2.fromScale(l.side[2], 1), ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromScale(1, 0.5), ZIndex = 1 })
 	local canvas = Ui.canvas(p.frame, "left")
 	canvas.ZIndex = 2
-	local l = LOOK.finish
 	local x = LOOK.left
-	local number = text(canvas, "Number", x + 2, l.n[3], { text = " ", css = l.n[1], space = l.n[2], weight = "Medium", color = C.RED, caps = true })
+	local number = text(canvas, "Number", x + 2, l.n[3], { text = " ", css = l.n[1], space = l.n[2], weight = "SemiBold", color = C.RED, caps = true })
 	local name = text(canvas, "Title", x, l.title[3], { text = " ", css = l.title[1], space = l.title[2], caps = true, fit = 1080 })
-	local seen = text(canvas, "Seen", x, l.facts, { text = " ", css = l.seen[1], space = l.seen[2], caps = true })
+	local line = box(canvas, "Line", x, l.line[2], l.line[1], 1.5, { BackgroundColor3 = C.WHITE, BackgroundTransparency = 0.7 })
 	local tally = box(canvas, "Tally", x, l.tally[5], 1000, l.tally[2])
-	local facts = text(canvas, "Facts", x, l.tally[5] + l.tally[2] + 26, { text = " ", css = l.fact[1], space = l.fact[2], weight = "Medium", color = C.LABEL, caps = true, rich = true })
-	local nextOne = button(canvas, { name = "Next", x = x, y = l.y, w = 380, h = l.red, word = "NEXT", red = true, arrow = true, css = 38 })
+	local seen = text(canvas, "Seen", x, l.seen[3], { text = " ", css = l.seen[1], space = l.seen[2], caps = true })
+	local facts = box(canvas, "Facts", x, l.fact[4], 900, 34)
+	local cells = {}
+	for i = 1, 3 do -- word grey, number bright
+		cells[i] = { text(facts, "Word" .. i, 0, 0, { text = " ", css = l.fact[1], space = l.fact[2], weight = "SemiBold", color = C.GREY, caps = true }), text(facts, "Number" .. i, 0, 0, { text = " ", css = l.fact[1], space = l.fact[3], weight = "SemiBold", color = C.W, caps = true }) }
+	end
+	local nextOne = button(canvas, { name = "Next", x = x, y = l.y, w = 380, h = l.red, word = "NEXT", red = true, arrow = true, css = 44 })
 	local again = button(canvas, { name = "Again", x = x, y = l.y + l.red + l.gap, w = 380, h = l.row, word = "AGAIN", css = 30 })
 	local after = text(canvas, "After", x + 404, l.y + 28, { text = " ", css = 22, weight = "Medium", space = 2, color = C.GREY, caps = true })
 	p.list = { nextOne, again }
@@ -961,18 +970,27 @@ function build.Finish(p)
 			at += t[1] + t[3] + (i % 5 == 0 and t[4] or 0)
 		end
 		local before = o.before or {}
-		local list = {}
-		table.insert(list, "TIME " .. (before.time and o.time < before.time and "*" .. clock(o.time) .. "*" or clock(o.time or 0)))
+		local list = { { "TIME", clock(o.time or 0), before.time ~= nil and (o.time or 0) < before.time } } -- red = better than ever before
 		if o.papers and o.papers[2] and o.papers[2] > 0 then
-			table.insert(list, string.format("FOUND %d OF %d", o.papers[1], o.papers[2]))
+			table.insert(list, { "FOUND", string.format("%d OF %d", o.papers[1], o.papers[2]) })
 		end
 		if (o.falls or 0) > 0 then
-			table.insert(list, "FALLS " .. o.falls)
+			table.insert(list, { "FALLS", tostring(o.falls) })
 		end
-		facts:set(table.concat(list, "      "))
+		local right = 0
+		for i, e in cells do
+			local f = list[i]
+			e[1].gui.Visible, e[2].gui.Visible = f ~= nil, f ~= nil
+			if f then
+				e[1]:set(f[1])
+				e[2]:set(f[2]):color(f[3] and C.RED or C.W)
+				e[1].gui.Position, e[2].gui.Position = UDim2.fromOffset(right, 0), UDim2.fromOffset(right + e[1].width + l.fact[5], 0)
+				right += e[1].width + l.fact[5] + e[2].width + l.fact[6]
+			end
+		end
 		nextOne:word(o.after and "NEXT" or "MENU")
 		after:set(o.after and o.after.title or " ")
-		local parts = { number.gui, name.gui, seen.gui, tally, facts.gui, nextOne.gui, again.gui, after.gui }
+		local parts = { number.gui, name.gui, line, tally, seen.gui, facts, nextOne.gui, again.gui, after.gui }
 		for i, g in parts do -- one after the other, nothing counts up
 			Ui.hide(g, 0)
 			task.delay(0.1 + i * LOOK.after, function()

@@ -23,15 +23,16 @@ local function call(name, fn, ...) -- a function that the module may not have
 	end
 	return nil
 end
-Late.wait({ "Mix", "City", "Graphics", "GunFx" }, 0) -- sound and light come when they are ready
+Late.wait({ "Mix", "City", "Graphics", "GunFx", "Flames" }, 0) -- sound, light and smoke come when they are ready
 
 local session = 0 -- new with every start, fall and end: what belongs to an older one stops
 local now = { phase = "menu", n = 0 }
 local burst = 0 -- the messages on his phone that are being told right now
 local shown -- the objective that is on
 local scenes = 0 -- a scene is running
-local seat, quiet, peace -- functions that end the ride, the peace · what the last word about the peace was
-local threads = {} -- sender -> what he has written so far
+local seat, quiet -- functions that end the ride, the peace
+local waking -- he still lies in the dark: words that need his body wait here until he has it back
+local threads, kept = {}, {} -- sender -> what he has written so far. kept: as it was at the checkpoint, nothing stands there twice after a fall
 local reading, paused = false, false -- a paper or phone is up, a menu lies over the game
 
 local function event(name)
@@ -189,6 +190,12 @@ function SHOW.sound(a, o)
 	local where = a[3] and place(a[3]) or nil
 	call("Mix", "at", typeof(where) == "Instance" and where:IsA("Model") and (where.PrimaryPart or where:FindFirstChildWhichIsA("BasePart")) or where, a[2], next(o) and o or nil)
 end
+function SHOW.fx(a) -- what burns, smokes, flies, falls: { "fx", "fuse", THING }, all its words stand at the top of Flames
+	call("Flames", "word", a)
+end
+function SHOW.warm(a) -- a scene that comes soon: its people and pictures are loaded before it begins
+	call("Stage", "warm", a[2])
+end
 function SHOW.scene(a, o)
 	local id = a[2]
 	scenes += 1
@@ -257,7 +264,6 @@ function SHOW.ride(a, o)
 	end
 end
 function SHOW.peace(a, o) -- no gun, no fist, no running: among friends
-	peace = a[2] ~= "off" and a[2] ~= false and { a, o } or nil
 	if quiet then
 		quiet:free()
 		quiet = nil
@@ -322,7 +328,7 @@ end
 for _, name in ipairs({ "hack", "pick", "dial" }) do
 	SHOW[name] = function(a, o)
 		local mine = session
-		local good = Puzzle[name](a[2], o.level or a[3] or 1)
+		local good = Puzzle[name](a[2], o.level or a[3], o)
 		if session == mine then
 			event((good and name or "left") .. ":" .. a[2])
 		end
@@ -369,8 +375,13 @@ end
 
 -- ===== somebody speaks =====
 local HEAR = {}
+local BODY = { ride = true, peace = true, scope = true, glass = true, place = true } -- the new start gives him his hands and eyes back: what was said before that would be thrown away
 HEAR["do"] = function(a, o)
 	local word = a[1]
+	if waking and BODY[word] then
+		table.insert(waking, { a, o })
+		return
+	end
 	local fn = SHOW[word]
 	local mine = session
 	if not fn then
@@ -407,7 +418,15 @@ local function ammo() -- how much is left in every gun, the guns count it
 	end
 	remote:FireServer("ammo", t)
 end
+local function copied(from)
+	local out = {}
+	for who, list in pairs(from) do
+		out[who] = table.clone(list)
+	end
+	return out
+end
 function HEAR.cp()
+	kept = copied(threads)
 	ammo()
 end
 local lately -- the paper he has just found
@@ -428,7 +447,7 @@ local function clean() -- everything that belonged to the try before
 		seat()
 		seat = nil
 	end
-	quiet, peace, shock = nil, nil, 0
+	quiet, shock = nil, 0
 	Voice.stop()
 	call("Stage", "stop")
 	call("Film", "stop")
@@ -454,6 +473,7 @@ function PHASE.loading(info)
 		HudText.fade(1, 0.3)
 	end
 	task.wait(0.36)
+	call("Menus", "close") -- the page he came from: an open menu would be a pause
 	safely("clean", clean)
 	if Menus.open() == true then -- he began by himself (a test, CONTINUE): a menu that stays open is a pause for ever
 		call("Menus", "close")
@@ -466,13 +486,21 @@ function PHASE.loading(info)
 	if session ~= mine then
 		return
 	end
-	local through = false
+	local through, warm = false, info.warm == nil
 	task.spawn(function()
 		safely("Loader", Loader.run, o)
 		through = true
 	end)
-	local limit = os.clock() + 40 -- its own limit is 20 s
-	while not through and session == mine and os.clock() < limit do
+	if info.warm then -- the scene this part begins with, behind the same picture
+		task.spawn(function()
+			for _, id in ipairs(info.warm) do
+				safely("warm " .. tostring(id), Stage.warm, id)
+			end
+			warm = true
+		end)
+	end
+	local begun = os.clock()
+	while session == mine and (not through and os.clock() - begun < 40 or not warm and os.clock() - begun < 12) do -- the limit of the Loader itself is 20 s
 		task.wait()
 	end
 	if session == mine then
@@ -488,8 +516,10 @@ local function watch()
 end
 function PHASE.play(info)
 	local mine = session
+	waking = (down or info.again) and {} or nil
 	if info.again then -- after a fall, or from the save
 		safely("clean", clean)
+		threads = copied(kept)
 	end
 	safely("HudText.use", HudText.use, Places.data())
 	watch()
@@ -514,8 +544,10 @@ function PHASE.play(info)
 		return
 	end
 	SHOW.place(nil, { look = info.look })
-	if peace then -- its word came while he still lay there, the new start has thrown it away
-		SHOW.peace(peace[1], peace[2])
+	local list = waking or {}
+	waking = nil
+	for _, e in ipairs(list) do
+		task.spawn(HEAR["do"], e[1], e[2])
 	end
 	if info.moved or info.again then
 		Loader.away()
@@ -594,7 +626,7 @@ end
 function PHASE.menu()
 	safely("clean", clean)
 	Control.reset()
-	table.clear(threads)
+	threads, kept = {}, {}
 	call("Aware", "enable", false)
 	call("Wheel", "enable", false)
 	call("Mix", "state", "menu")
@@ -659,6 +691,12 @@ bell("Held", "Away", function(id)
 end)
 bell("Held", "Answer", function(n)
 	event("answer:" .. tostring(n))
+end)
+bell("Puzzle", "Step", function(_, id, n) -- a number of the safe has fallen, a pin stands
+	event("step:" .. tostring(id) .. ":" .. tostring(n))
+end)
+bell("Puzzle", "Slip", function(_, id, n) -- a mistake one could hear
+	event("slip:" .. tostring(id) .. ":" .. tostring(n))
 end)
 bell("Scope", "Spotted", function(who)
 	event("glass:" .. tostring(who))

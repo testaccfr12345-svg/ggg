@@ -50,8 +50,8 @@ def main():
             bpy.data.objects.remove(o)
     bg = next(n for n in sc.world.node_tree.nodes if n.type == "BACKGROUND")
     bg.inputs[0].default_value, bg.inputs[1].default_value = (0.10, 0.12, 0.17, 1), 0.10  # night
-    lamp("AREA", (6.0, -7.0, 7.5), (0.2, 0, 1.0), 1150, 1.6, (1.0, 0.72, 0.45))  # the lamp over the door
-    lamp("AREA", (-7.5, -5.0, 1.0), (0, 0, 0.8), 70, 5.0, (0.62, 0.75, 1.0))  # what the street gives back
+    lamp("AREA", (6.2, -8.4, 4.9), (0.2, 0, 1.0), 1900, 1.8, (1.0, 0.68, 0.38))  # the lamp over the door, so low that the brim shades only his forehead
+    lamp("AREA", (-7.5, -6.5, 1.2), (0, 0, 1.0), 150, 5.0, (0.70, 0.78, 1.0))  # what the street gives back
     lamp("AREA", (-4.5, 6.5, 5.5), (0, 0, 1.2), 520, 1.2, (1.0, 0.80, 0.58))  # an edge of light, so hat and shoulder come off the dark
     cam = bpy.data.objects["Cam"]
     dist = 15.0

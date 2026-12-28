@@ -3,6 +3,9 @@
 -- The gun scripts only say where the port is (place), that a shot was fired (shot) and what it hit (GunFx.hit).
 -- Flash and smoke: the user wants the look of the first version (small golden star, soft glow, very little smoke), every gun its own (2026-12-22).
 -- Big realistic fireballs and thick smoke were rejected. Do not make them bigger.
+-- new(name, muzzle, big) -> gun :place(port, velocity) :shot() :eject() · other(name, muzzle) = the same for a man (name also DEAGLE_GOLD) · hit(ray result, small, direction) · blood · nick
+-- limit(shells, holes, clouds) for weak phones · clear() = a new start, nothing of the last fight lies there any more
+-- Every hit that is no man also fires ReplicatedStorage.Struck(instance, "bullet", point, direction): lamps, glass and doors listen there
 local GunFx = {}
 
 local RunService = game:GetService("RunService")
@@ -16,6 +19,7 @@ local camera = workspace.CurrentCamera
 local V3, ZERO, UP = Vector3.new, Vector3.zero, Vector3.yAxis
 local random, clamp, min = math.random, math.clamp, math.min
 local NONE = "rbxassetid://0" -- a picture that is not uploaded yet: its part of the effect stays off
+local LIMIT = { shells = 14, holes = 40, clouds = 56 } -- how many exist at once
 
 GunFx.TEX = {
 	Flash = { "rbxassetid://129601674159879", "rbxassetid://100601335369827", "rbxassetid://78303964923788", "rbxassetid://106897958959119", "rbxassetid://121086473214481" },
@@ -76,7 +80,20 @@ GunFx.GUNS = {
 		smoke = { { 0.030, V3(0, 0.50, -0.85), 1.8, 2, 0.20, 0.42, 0.08, 3 } },
 		barrel = { 6, 0.45, 0.35, 0.02, 0.13, 0.13 },
 		shell = { "Casing9mm", 0.016, { 4.4, 6.0 }, { 4.6, 6.2 }, { -0.8, 0.6 }, 34, 0.66 } },
+	M4A1 = { -- the cage in front lets the fire out through its slots: a short narrow star, two thin tongues up and to the sides, hardly anything ahead
+		star = { { 2, 4 }, { 0.36, 0.14 } }, hot = 1.20, glow = { 0.54, 0.18 }, life = 0.038, light = { 11, { 2.0, 1.0 } }, beat = { 1, 0.70, 0.88, 0.62, 0.80 }, sparks = { 0, 3 },
+		flames = { { V3(0.75, 0.50, -0.55), { 0.07, 0.04 }, { 0.20, 0.12 }, 0.55 }, { V3(-0.60, 0.72, -0.50), { 0.07, 0.04 }, { 0.18, 0.12 }, 0.45 } },
+		smoke = { { 0.032, V3(0.05, 0.40, -0.85), 2.4, 2, 0.28, 0.50, 0.10, 2 } },
+		barrel = { 3, 0.26, 0.45, 0.045, 0.19, 0.16 },
+		shell = { "Casing556", 0.020, { 4.4, 6.0 }, { 3.8, 5.2 }, { -0.6, 1.0 }, 30, 1.0 } },
+	AWM = { -- the brake throws it out to both sides and a little back, ahead there is only a short tongue. The shell comes out by hand (eject)
+		star = { { 1, 5 }, { 0.50, 0.14 } }, hot = 1.35, glow = { 1.05, 0.25 }, life = 0.060, light = { 17, { 3.8, 0.8 } }, beat = { 1 }, sparks = { 2, 5 },
+		flames = { { V3(1, 0.12, 0.30), { 0.16, 0.05 }, { 0.42, 0.18 }, 1 }, { V3(-1, 0.12, 0.30), { 0.16, 0.05 }, { 0.42, 0.18 }, 1 }, { V3(0, 0.04, -1), { 0.13, 0.05 }, { 0.34, 0.16 }, 0.8 } },
+		smoke = { { 0.050, V3(1, 0.20, 0.15), 3.2, 3, 0.46, 0.75, 0.12, 1 }, { 0.050, V3(-1, 0.20, 0.15), 3.2, 3, 0.46, 0.75, 0.12, 1 }, { 0.058, V3(0, 0.10, -1), 4.0, 3, 0.44, 0.80, 0.10, 1 } },
+		barrel = { 1, 0.40, 0.80, 0.10, 0.22, 0.20 },
+		shell = { "Casing338", nil, { 3.6, 4.6 }, { 3.4, 4.4 }, { -1.8, -0.8 }, 13, 1.0 } },
 }
+GunFx.GUNS.DEAGLE_GOLD = GunFx.GUNS.DEAGLE
 
 local function between(r)
 	return r[1] + (r[2] - r[1]) * random()
@@ -125,7 +142,7 @@ local TURN = NumberRange.new(0, 360)
 local BRAKE, RISE = 5.0, 0.55
 local clouds, cloudAt = {}, 0
 local function cloud(pos, vel, from, to, life, strength, own)
-	cloudAt = cloudAt % 56 + 1
+	cloudAt = cloudAt % LIMIT.clouds + 1
 	local c = clouds[cloudAt]
 	if not c then
 		c = { at = Instance.new("Attachment") }
@@ -321,7 +338,7 @@ local function stepGun(g)
 end
 
 -- ===== shells: thrown out of the port, bounce twice, lie on the floor for a few seconds, then make room =====
-local SHELL_MAX, SHELL_STAY, SHELL_PULL = 14, 6, 80 -- how many exist, seconds on the floor, gravity (slower than Roblox: they fly right in front of the eye)
+local SHELL_STAY, SHELL_PULL = 6, 80 -- seconds on the floor, gravity (slower than Roblox: they fly right in front of the eye)
 local shells, pool = {}, {}
 local rays = RaycastParams.new()
 rays.FilterType = Enum.RaycastFilterType.Exclude
@@ -374,7 +391,7 @@ function Gun:eject()
 			n, first = n + 1, first or i
 		end
 	end
-	if n >= (self.own and SHELL_MAX or 6) then
+	if n >= (self.own and LIMIT.shells or 6) then
 		drop(table.remove(shells, first))
 	end
 	local kind = self.own and c[1] or c[1] .. "Far"
@@ -486,7 +503,7 @@ local function part(b, name) -- one emitter of a burst
 	return b[name]
 end
 
-local HOLES, holes, holeAt = 40, {}, 0
+local holes, holeAt = {}, 0
 local holeFolder
 local function wallColour(hit)
 	local i = hit.Instance
@@ -498,13 +515,18 @@ local function wallColour(hit)
 	end
 	return i.Color
 end
--- hit = RaycastResult, small = one of many pellets (the mark and a little dust)
-function GunFx.hit(hit, small)
+-- hit = RaycastResult, small = one of many pellets (the mark and a little dust), dir = where the bullet flew
+local struck
+function GunFx.hit(hit, small, dir)
 	local inst, n, pos = hit.Instance, hit.Normal, hit.Position
 	local ground = inst:IsA("Terrain")
-	local wall = not ground and inst:GetAttribute("Surface") -- the invisible body of a house or thing, its look stands right in front of it
+	local wall = not ground and inst:GetAttribute("Surface") -- the invisible box of a house wall: its Material and Color are what one sees there. "flat" = dust, but no hole
 	if not ground and inst.Transparency > 0.95 and not wall then
 		return -- an invisible border
+	end
+	struck = struck or ReplicatedStorage:FindFirstChild("Struck")
+	if struck then
+		struck:Fire(inst, "bullet", pos, dir or -n)
 	end
 	local kind = KIND[hit.Material.Name] or "soft" -- plastic, cloth, carpet, rubber
 	local h, tint = HIT[kind], wallColour(hit)
@@ -534,10 +556,10 @@ function GunFx.hit(hit, small)
 	e.Color = ColorSequence.new(tint:Lerp(d[4], d[5]))
 	e:Emit(small and 1 or d[1])
 	local q = h.hole
-	if not q or not ground and (inst.Size.Magnitude < 0.6 or inst.Transparency > 0.6 and kind ~= "glass" and not wall) then
+	if not q or wall == "flat" or not ground and (inst.Size.Magnitude < 0.6 or inst.Transparency > 0.6 and kind ~= "glass" and not wall) then
 		return
 	end
-	holeAt = holeAt % HOLES + 1
+	holeAt = holeAt % LIMIT.holes + 1
 	local o = holes[holeAt]
 	if o and not pcall(function()
 		o.part.Parent = nil
@@ -608,7 +630,7 @@ local function lookAround()
 	Room.at = Room.at % #Room.look + 1
 	rays.FilterDescendantsInstances = { camera, player.Character }
 	local hit = workspace:Raycast(camera.CFrame.Position, Room.look[Room.at] * 70, rays)
-	Room.seen[Room.at] = hit and (hit.Instance.Transparency < 0.9 or hit.Instance:GetAttribute("Surface")) and hit.Distance or nil -- invisible borders of the map do not echo
+	Room.seen[Room.at] = hit and (hit.Instance.Transparency < 0.9 or hit.Instance:GetAttribute("Surface")) and hit.Distance or nil -- invisible borders of the map do not echo, house walls do
 	local walls, far = 0, 0
 	for i = 2, #Room.look do
 		if Room.seen[i] then
@@ -687,6 +709,15 @@ end
 -- Only a red puff and a few drops that are gone again at once. NOTHING STAYS: no puddle, no spots, no stains on clothes (user, 2026-12-22).
 -- Roblox calls blood that pools, splatters or stains "realistic", red particles are "unrealistic": this keeps the rating low. BLOOD = false turns all of it off.
 GunFx.BLOOD = true
+do
+	local rules = ReplicatedStorage:FindFirstChild("GameRules")
+	local ok, r = pcall(function()
+		return rules and require(rules)
+	end)
+	if ok and r and r.Blood == false then
+		GunFx.BLOOD = false
+	end
+end
 local MIST, FRESH = Color3.fromRGB(88, 8, 8), Color3.fromRGB(74, 5, 6)
 local DROPS = 32 -- how many exist at once
 local drops, dropAt, puffs, puffAt = {}, 0, {}, 0
@@ -803,6 +834,28 @@ local function stepBlood(dt)
 	end
 end
 
+function GunFx.limit(shellMax, holeMax, cloudMax)
+	LIMIT.shells, LIMIT.holes, LIMIT.clouds = shellMax or LIMIT.shells, holeMax or LIMIT.holes, cloudMax or LIMIT.clouds
+end
+function GunFx.clear()
+	for i = #shells, 1, -1 do
+		drop(table.remove(shells, i))
+	end
+	for _, o in ipairs(holes) do
+		o.gone = nil
+		pcall(function()
+			o.part.Parent = nil
+		end)
+	end
+	for _, c in ipairs(clouds) do
+		c.off = nil
+		c.e:Clear()
+	end
+	for _, d in ipairs(drops) do
+		d.live, d.part.Parent = false, nil
+	end
+end
+
 -- ===== every frame, after the guns were moved =====
 local function step(dt)
 	now = os.clock()
@@ -853,7 +906,7 @@ local function step(dt)
 		end
 	end
 end
-RunService:BindToRenderStep("GunFx", Enum.RenderPriority.Camera.Value + 3, step)
+RunService:BindToRenderStep("GunFx", Enum.RenderPriority.Camera.Value + 5, step)
 
 task.spawn(function() -- load the pictures before the first shot
 	local list = {}

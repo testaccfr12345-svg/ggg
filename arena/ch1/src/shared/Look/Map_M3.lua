@@ -48,7 +48,7 @@ Look.tour = { { "NEST", true }, { "SHEETS", true }, { "RUN", true }, { "SHELL", 
 
 ----------------------------------------------------------------- wind
 -- A gust is a wave that travels over the roofs: first the sheet behind you fills, then the next one. No two things move at the same moment.
--- What moves carries the attribute Wind:
+-- What moves carries the attribute Gust (Wind belongs to Props: a number there):
 --   "sheet"  a cloth of M3_Cloth (belly = its depth). Hangs on the upper edge
 --   "swing"  a part or Model that swings around its pivot (put it where it hangs): flags on a string, a rope end, a bulb. Attribute Sway = degrees (6)
 -- Plain parts with the attribute Cloth (grey map) swing like a board.
@@ -67,7 +67,7 @@ local count, before = 0, nil
 
 local function hang(p) -- upper edge, turned so that the belly goes with the wind
 	local size = p.Size
-	local flat = not p:GetAttribute("Wind")
+	local flat = not p:GetAttribute("Gust")
 	local edge = p.CFrame * CFrame.new(0, size.Y / 2, if flat then 0 else -size.Z / 2)
 	if (edge.ZVector:Dot(DIR)) < 0 then
 		edge *= CFrame.Angles(0, math.pi, 0)
@@ -78,7 +78,7 @@ end
 function Look.start(map)
 	Look.stop()
 	for _, i in map:GetDescendants() do
-		local kind = i:GetAttribute("Wind")
+		local kind = i:GetAttribute("Gust")
 		if i:IsA("BasePart") and (kind == "sheet" or kind == nil and i:GetAttribute("Cloth")) then
 			table.insert(things, hang(i))
 		elseif kind == "swing" and i:IsA("PVInstance") then

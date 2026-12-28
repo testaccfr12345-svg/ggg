@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""see.py OUT.jpg [NAME ..] [--size 672x310] [--at x,y,z --look x,y,z] [--visit H4 --flags a,b --time h4_monday]: draws the map without the engine and without waiting for a seat: finished models with their pictures,
+"""see.py OUT.jpg [NAME ..] [--size 672x310] [--at x,y,z --look x,y,z] [--visit H4 --flags a,b --time h4_monday] [--count: only the triangles in every view]: draws the map without the engine and without waiting for a seat: finished models with their pictures,
 sun and lamps with shadows. Not Roblox's light: for places, sizes, what stands in the way, what one sees from where. NAMES of VIEWS below, none = all of them on one sheet."""
 import ctypes, json, math, re, subprocess, sys
 from pathlib import Path
@@ -57,10 +57,11 @@ class CF:
         return CF(-s.r.T @ s.p, s.r.T)
 
 
-tris, infos = [], []
+tris, infos, whose = [], [], []
 
 
-def put(pos, uv, cf, t, col, alpha=1.0, flags=0):
+def put(pos, uv, cf, t, col, alpha=1.0, flags=0, who="box"):
+    whose.append(who)
     p = pos.reshape(-1, 3) @ cf.r.T + cf.p
     a = np.zeros((len(pos), 3, 5), np.float32)
     a[:, :, :3] = p.reshape(-1, 3, 3)
@@ -121,7 +122,24 @@ def model(name, cf, looks, scale=1.0, only=None, tint=None, move=None):
         c = cf * move[mesh] if move and mesh in move else cf
         t = tex(s["set"] + "_C") if s.get("set") else -1
         col = tint or s.get("neon") or s.get("col") or ((186, 196, 206) if "Brick" in mesh else (255, 255, 255))
-        put(pos * scale, uv, c, t, col, 1 - (s.get("tr") or 0), (1 if s.get("neon") or s.get("mat") == "Neon" else 0) | (2 if s.get("alpha") or min(IDS.get(name + "/" + mesh, {}).get("size", [1])) < 0.03 else 0) | (4 if s.get("alpha") else 0))
+        put(pos * scale, uv, c, t, col, 1 - (s.get("tr") or 0), (1 if s.get("neon") or s.get("mat") == "Neon" else 0) | (2 if s.get("alpha") or min(IDS.get(name + "/" + mesh, {}).get("size", [1])) < 0.03 else 0) | (4 if s.get("alpha") else 0), name)
+
+
+MEN = json.loads((CH1 / "guns/world/men.json").read_text())
+
+
+def gun(name, k, mz, my, at):  # a gun of RS.GunShow on the wall, as the build step hangs it
+    if name == "Knife":
+        return [put(pos * k, uv, at * CF(r=np.array([[0, -1, 0], [0, 0, 1], [-1, 0, 0]], float)), tex("Knife_C"), (255, 255, 255), who="Knife") for pos, uv in geo("Knife").values()]
+    cf = at * CF((-mz * k, -my * k, 0), rot(0, 90, 0))
+    if name in ("AWM", "M4A1"):
+        rows = [("GunShow", x, x, 1) for x in {"AWM": ("AWM_A", "AWM_B"), "M4A1": ("M4_A", "M4_B")}[name]]
+    else:
+        real, d = {"UZI": 0.655, "AKM": 0.55, "R870": 0.55}.get(name, 0.52), MEN[name]
+        rows = [("MenGuns", name + "_" + x, d["look"], real) for x in ("Body", d["extra"])]
+    for m, mesh, skin, real in rows:
+        pos, uv = geo(m)[mesh]
+        put(pos * real * k, uv, cf, tex(skin + "_C"), (255, 255, 255), who=name)
 
 
 def front(t):
@@ -132,7 +150,7 @@ def front(t):
 
 
 def world(visit, flags):
-    tris.clear(), infos.clear()
+    tris.clear(), infos.clear(), whose.clear()
     on = set(make.visits()[visit]) | set(flags)
     B = lambda b, look, col=None: box((b[1] - b[0], b[3] - b[2], b[5] - b[4]), CF(((b[0] + b[1]) / 2, (b[2] + b[3]) / 2, (b[4] + b[5]) / 2)), col or ((200, 204, 208) if look == "Trim" else None), LOOK[look])
     for g in D.GROUND:
@@ -187,7 +205,9 @@ def world(visit, flags):
         elif n:
             s = e["stand"] if isinstance(e.get("stand"), tuple) else (1, 1, 1)
             box(s, cf * CF((0, s[1] / 2 if s[2] > 1 else 0, 0)), (128, 130, 132))
-        for q in e.get("parts", []):
+        if e.get("show"):
+            gun(*e["show"], cf)
+        for q in e.get("more", []) if e.get("show") else e.get("parts", []):
             if len(q) > 13 and q[13] >= 1:
                 continue
             c = cf * CF(q[4:7], rot(*q[7:10]))
@@ -218,11 +238,9 @@ def draw(eye, look, visit="H1", flags=(), time="h1_morning", fov=70, size=(672, 
     lib.draw(len(A), fp(np.ascontiguousarray(A)), fp(np.ascontiguousarray(I)), n, tw.ctypes.data_as(ctypes.POINTER(ctypes.c_int)), th.ctypes.data_as(ctypes.POINTER(ctypes.c_int)), ptr, fp(cam), W, H, fp(gb))
     T = make.TIMES[time]
     night = T["Sky"] == "night"
-    h = (T["ClockTime"] - 6) / 12 * math.pi
-    la = math.radians(T["Latitude"])
-    sun = np.array([-math.cos(h), max(0.05, math.sin(h) * math.cos(la)), -math.sin(h) * math.sin(la)])
-    if night:
-        sun = np.array([0.33, 0.8, 0.5])
+    h = (T["ClockTime"] - 6) / 12 * math.pi  # as Graphics.sun says: east x+, noon up, the earth leans 23.5
+    la = math.radians(T["Latitude"] - 23.5)
+    sun = np.array([math.cos(h) * math.cos(la), max(0.02, math.sin(h) * math.cos(la)), math.sin(la)])
     sun /= np.linalg.norm(sun)
     lin = lambda c: (np.array(c, float) / 255) ** 2.2
     s = np.array([*sun, *(lin(T["ShiftTop"]) * T["Brightness"] * 1.5)], np.float32)
@@ -248,6 +266,28 @@ def draw(eye, look, visit="H1", flags=(), time="h1_morning", fov=70, size=(672, 
     return Image.fromarray(out), len(A)
 
 
+def count(eye, look, visit, flags, fov=70, size=(672, 310)):
+    """triangles of all parts whose box stands in the picture, as the engine throws parts out (what stands behind a wall counts too) -> number, parts, [(triangles, model)]"""
+    world(visit, flags)
+    f = np.array(look, float) - np.array(eye, float)
+    f /= np.linalg.norm(f)
+    r = np.cross(f, [0, 1, 0])
+    r /= np.linalg.norm(r)
+    u = np.cross(r, f)
+    ty = math.tan(math.radians(fov / 2))
+    tx = ty * size[0] / size[1]
+    sides = np.array([f, f * tx + r, f * tx - r, f * ty + u, f * ty - u])
+    n, k, by = 0, 0, {}
+    for t, w in zip(tris, whose):
+        p = t.reshape(-1, 5)[:, :3]
+        lo, hi = p.min(0) - eye, p.max(0) - eye
+        c = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
+        if ((c @ sides.T).max(0) > 0).all():
+            n, k = n + len(t), k + 1
+            by[w] = by.get(w, 0) + len(t)
+    return n, k, sorted(((v, w) for w, v in by.items()), reverse=True)
+
+
 base = ["tool1", "shutter", "cartIn", "orderHung", "newsHung", "calendarHung", "gun_USP", "gun_KNIFE", "photo1", "lamp"]
 late = [*base, "gun_AKM", "gun_AWM", "gun_USPSD", "gun_UZI", "gun_R870", "photo2", "photo3", "listHung", "frontHung", "newsElena", "pictures1", "pictures2", "pictures3", "pictures4", "notebookPinned", "capOnHook", "herThings", "lampHers", "tape1", "tape2", "tape3", "tape4", "tool4", "ladder"]
 S = D.S
@@ -268,6 +308,12 @@ if __name__ == "__main__":
     size = tuple(int(v) for v in opt.get("size", "672x310").split("x"))
     names = [n for n in a[1:] if n in VIEWS] or (list(VIEWS) if "at" not in opt else [])
     pics = []
+    if "--count" in a:
+        for n in names:
+            v, fl, t, e, l = VIEWS[n]
+            c, k, by = count(e, l, v, fl)
+            print("%-8s %4d k triangles in %4d parts: %s" % (n, c // 1000, k, ", ".join("%s %.1f" % (w, x / 1000) for x, w in by[:7])))
+        sys.exit()
     if "at" in opt:
         p = lambda t: tuple(float(v) for v in t.split(","))
         im, n = draw(p(opt["at"]), p(opt["look"]), opt.get("visit", "H1"), opt.get("flags", "").split(",") if opt.get("flags") else base, opt.get("time", "h1_morning"), float(opt.get("fov", 70)), size)

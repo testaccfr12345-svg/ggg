@@ -27,7 +27,7 @@ function held.close() if up then up = false held.Away:Fire("closed") end end fun
 put("Held", held)
 local open = false
 _G.menu = function(on) open = on end
-put("Menus", { open = function() return open end, pause = function(on) open = on end, main = function() note("main menu") end, finish = function(info) note("finish", info.title) end, card = function(id) note("card", id) task.wait(1) end, select = function() end })
+put("Menus", { open = function() return open end, close = function() open = false end, pause = function(on) open = on end, main = function() note("main menu") end, finish = function(info) note("finish", info.title) end, card = function(id) note("card", id) task.wait(1) end, select = function() end })
 local seen = {} put("Settings", { get = function() end, seen = function(id) return seen[id] == true end, see = function(id) seen[id] = true end, changed = function() end, booked = function() end })
 put("Loader", { begin = function(o) note("black", o.title) end, up = function() return false end, run = function(o) note("loading", o.title, o.line) task.wait(o.short and 0.4 or 1.5) end, away = function() end })
 put("Voice", { play = function(id, where) local l = require(RSs.Lines).get(id) note("voice", id, typeof(where) == "Instance" and where.Name or where, l and l.name or "-", l and l.text or "?") return l and l.stay or 1 end, stop = function() end, bark = function() end, speaking = function() end, loud = function() return 0 end })
@@ -41,11 +41,13 @@ local prompts = {} _G.prompts = prompts
 put("Use", { add = function(id, o) prompts[id] = o return { remove = function() if prompts[id] == o then prompts[id] = nil end end } end, hook = function() end, shown = function() end, reset = function() end })
 -- presses a prompt as he would: only when its word is on the screen
 _G.press = function(id) local o = prompts[id] if not o or o.test and not o.test() then return false, o and "not now" or "no such word" end
+	if o.part and not o.part:IsDescendantOf(workspace) then return false, "its part is not in the world any more" end
 	local at = o.at or o.part and o.part.Position local far = at and (at - player.Character.HumanoidRootPart.Position - v3(0, 1.5, 0)).Magnitude or 99 if far > (o.reach or 6) + 0.5 then return false, string.format("%.1f studs away", far) end if o.begin then o.begin() task.wait(o.hold or 0) end if o.press then o.press() end return true end
 _G.grip = function(id, seconds) local o = prompts[id] if not o or o.test and not o.test() then return false end o.begin() task.wait(seconds) o.cancel() return true end -- takes it and lets go
 _G.offered = function(id) local o = prompts[id] return o ~= nil and (not o.test or o.test()) end
 local Control = { pace = nil, shake = 1, slow = 1, lookSpeed = 1 } local tokens = {}
 function Control.take(who, things, o) local t = { who = who, alive = true, cam = o and o.cam } function t:free() t.alive = false tokens[t] = nil end function t:has() return t.alive end tokens[t] = true if t.cam then task.spawn(function() while t.alive do local _ = t.cam(1 / 30) task.wait(1 / 30) end end) end return t end
 function Control.free(thing) for t in tokens do if thing == "camera" and t.cam then return false end end return true end function Control.owner() return "play" end function Control.reset() table.clear(tokens) end function Control.lean() end function Control.turn() end function Control.face(d) camera._p.props.CFrame = CFrame.lookAt(camera.CFrame.Position, camera.CFrame.Position + d) end function Control.still() return false end function Control.eye(l) return CFrame.lookAt(v3(0, 4.5, 0), v3(0, 4.5, 0) + l) end
+_G.token = function(who) for t in tokens do if t.who == who then return true end end return false end -- does anybody hold something for this reason
 put("Control", Control)
 put("GunFx", { clear = function() end }) put("Mix", { at = function() end, music = function(n) shown.music = n end, state = function() end }) put("City", { rainTo = function() end, thunder = function() end }) put("Graphics", { rain = function() end, flash = function() end, guest = function() end, broke = function() end })

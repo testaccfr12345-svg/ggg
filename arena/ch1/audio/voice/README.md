@@ -36,9 +36,9 @@ python3 listen.py          # hears every line again out of the packed files, nam
 | MARCO | the older brother, 34 | medium low, slow, soft, warm, a trace of Spanish | MARCO_0_4 |
 | VARGO | the boss, 55 | deep, very slow, quiet, light Spanish accent, tired, polite | VARGO_0_2 |
 | ELENA | UNKNOWN, 38 | low female, slow, a thin edge, slight Spanish accent | ELENA_0_3 |
-| ROSA | the driver, 45 | female alto, fast, flat, rough | Ximena |
+| ROSA | the driver, 45 | female alto, fast, flat, rough | Ximena + Savannah |
 | SAL | owner of the diner, 64 | old, a little high, rough, slow, American city | Wyatt |
-| CONTA | keeps the books of the guns, 60 | thin tenor, dry throat, Spanish accent | Rodrigo |
+| CONTA | keeps the books of the guns, 60 | thin tenor, dry throat, Spanish accent | Rodrigo + Cillian |
 | NEPHEW | the guard with one earphone, 22 | young, light, bored, Spanish accent | Jett |
 | GOYO | night worker at the docks, 50 | deep, soft hum, friendly | Gaspard |
 | SPY | the red cap, 40 | medium, soft, exact, out of breath, neutral | Cillian |
@@ -53,7 +53,7 @@ python3 listen.py          # hears every line again out of the packed files, nam
 | FLACO | the thin one | thin, high, quick | HERO_0_1 |
 | RAFA | the third man in the yard | hoarse, flat | VARGO_0_4 |
 | MEMO | waits in front | deep, slow, worried | Wyatt + Lorenzo |
-| V1 | guard, pistol (V1) | plain, a little nasal | Minjun |
+| V1 | guard, pistol (V1) | plain, a little nasal | Minjun + Cillian |
 | V2 | guard, pistol (V2) | light, clipped | Arjun |
 | V3 | guard, pistol (V3) | dark, flat, slow to react | Gaspard + Thiago |
 | V4 | guard, rifle (V4) | hard, clear, foreign | Wolfgang |
@@ -63,7 +63,8 @@ python3 listen.py          # hears every line again out of the packed files, nam
 | V8 | Vargo's bodyguard (V8) | cold, exact, British: the hired outsider | Rupert |
 | DEALER | sells the guns | high for a man, greasy, talks too much | Lorenzo + Jett |
 | CIVILIAN_M | man on the square | ordinary, light | Haoran |
-| CIVILIAN_F | woman on the square | ordinary, bright, American | Savannah |
+| CIVILIAN_F | woman on the square | ordinary, bright | Leonor |
+| RADIO | reads the news on Rosa's radio | neutral, clear, American, a morning voice | Savannah |
 
 Other names that work: HERO BROTHER = YOU, UNKNOWN = ELENA, KINGPIN VOICE = FRIDAY, RED_CAP = SPY, MAN = BETO, PHONE = MEMO, ROOKIE = NUEVO, GUN_DEALER = DEALER, CIVILIAN = CIVILIAN_M, GUARD = NEPHEW, GUNMAN_A GUARD_A = V1, GUNMAN_B GUARD_B = V2, GUNMAN_C GUARD_C = V3, SOLDIER_A = V4, SOLDIER_B = V5, SOLDIER_C = V6, HEAVY = V7, BODYGUARD = V8.
 
@@ -98,7 +99,7 @@ All of them allow a game that earns money. Nobody asks for a line of credit in t
 
 ## Speed
 
-@@SPEED@@
+About 1 CPU second per second of speech and take: speaking 0.6, making the sound 0.1, listening 0.35 (measured on a busy computer with 4 cores). All 807 lines are about 21 minutes of speech (estimate). `runs.json` in the folder of the lines says how long every run really took.
 
 ## What is weak
 

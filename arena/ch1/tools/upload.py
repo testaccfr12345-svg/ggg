@@ -443,6 +443,9 @@ def take(files, repo):
                 open_ += x["names"]
     gone, ours, count, back, changed = {x.get("id") for x in known.refused.values()} - {None}, known.ours(), defaultdict(int), [], []
     went_up = {n for x in known.done.values() for n in x["names"]}
+    for e in Table().d.values():  # reads the files now: nobody else can write into the tables as long as they are open below
+        if e["kind"] in KINDS and (e["fake"] or e["id"] in ours):
+            content(e)
     with Tables() as t:
         for d, n, e in t.all():
             if e["kind"] not in KINDS:
@@ -462,9 +465,12 @@ def take(files, repo):
             if e["fake"] or e["id"] != x["id"]:
                 number(e, x["id"], known)
                 count[e["kind"]] += 1
-                for m in e.get("meshes", []):  # they belong to the new model now: their old numbers show the old shape
+                have = known.meshes.get(str(x["id"]), {})  # the same model under a second name: its meshes are known
+                for m in e.get("meshes", []):
                     if (me := d.get(f"{n}/{m}")) is not None:
-                        me["model"], me["fake"] = x["id"], True
+                        me["model"], me["fake"] = x["id"], True  # its old number, if it had one, shows the old shape
+                        if m in have:
+                            number(me, have[m], known)
     known.save()
     wait = waiting(Table().d)
     write(Path(repo) / FOLDER / "models.json", rows(wait) + "\n")

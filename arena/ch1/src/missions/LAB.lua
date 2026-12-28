@@ -7,9 +7,11 @@ return {
 	id = "LAB", version = 1, map = "Map_Lab", place = "Start", start = "yard", data = data, after = "LAB2",
 	people = { "GUARD", "WATCH", "W1", "W2" }, -- who counts on the end screen
 	keep = { "solved" }, -- a flag that is remembered in later parts (G.facts.solved)
+	warm = { "labscene" }, -- loaded behind the title. Later in the part: the word warm, some seconds before the scene
 	points = { -- workspace attribute Start = "LAB:Room": right there, with what he would have by then (tests)
 		Room = { beat = "room", flags = { door1 = true } },
 		Back = { beat = "back", have = { { "Knife", -1, -1 }, { "USP Compact", 12, 24 } }, flags = { door1 = true, key = true, shutter1 = true }, alive = { "GUARD" } },
+		End = { beat = "ride", have = { { "Knife", -1, -1 }, { "USP Compact", 12, 24 } }, flags = { door1 = true, key = true, shutter1 = true, solved = true } },
 	},
 	on = { -- in every beat
 		["use:S1"] = { { "secret", "S1" } }, -- Props opens the paper, the director remembers it
@@ -29,7 +31,7 @@ return {
 				{ "look", "TOM", "you" }, { "talk", "TOM", { "A1", 0.4, "Y1", 0.3, "A2" } }, -- three people in one talk: the line knows who says it
 				{ "act", "TOM", "point", 1.2, { look = "ANA" } }, { "walk", "TOM", "TomWalk", 4, wait = true },
 				{ "chatter", "ANA", { "B2", "B3" }, every = { 2, 4 } }, { "talk", "radio", { "E1" } }, { "line", "E2", "Phone", wait = true },
-				{ "sound", "phone_ring", "Phone" }, { "mark", "ANA", 3 }, { "caption", "key" }, { "toast", "+1" }, { "hint" }, { "teach", "walk" }, { "thunder", 1 }, { "shake", 0.4 },
+				{ "sound", "phone_ring", "Phone" }, { "mark", "ANA", 3 }, { "caption", "key" }, { "toast", "+1" }, { "hint" }, { "teach", "walk" }, { "thunder", 1 }, { "shake", 0.4 }, { "fx", "papers", "Phone", "paper", 12 },
 				{ "peace", "off" }, { "flag", "told" },
 			},
 			on = {
@@ -77,7 +79,7 @@ return {
 		},
 		church = { -- another map, a scene, the end
 			enter = {
-				{ "map", "Map_LabB", "Church" }, { "checkpoint", "Church", now = true }, { "spawn", "PRIEST" }, { "talk", "PRIEST", { "P1" } },
+				{ "map", "Map_LabB", "Church" }, { "checkpoint", "Church", now = true }, { "warm", "labscene" }, { "spawn", "PRIEST" }, { "talk", "PRIEST", { "P1" } },
 				{ "choice", "tap", none = 2, wait = true }, { "choice", "price", wait = true }, function(G) -- none = he may say nothing: chose:tap:0
 					if G.chose.price == 1 then -- one after the other: G.play waits, G.run does not
 						G.play({ { "fact", "paid", true }, { "toast", "PAID" } })

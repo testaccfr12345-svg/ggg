@@ -1,6 +1,7 @@
--- THE HIT: every word on the screen while he plays (ReplicatedStorage.HudText, client). Everything to read stands at one place, bottom middle, one thing at a time:
--- somebody speaks > a message on his phone > what a thing is (caption) > what he has to do > help > somebody mumbles to himself. A lower one waits until the higher one is through.
--- Speech comes at once, two people at most, the older line goes up. Messages and what he has to do are never lost: cut off too early they come again.
+-- THE HIT: every word on the screen while he plays (ReplicatedStorage.HudText, client). Look: NIGHT GLASS (ui/final/UI_SPEC.md). Everything to read stands at one place, bottom middle, one thing at a time:
+-- somebody speaks > a message on his phone > what a thing is (caption) > help > somebody mumbles to himself. A lower one waits until the higher one is through.
+-- Speech comes at once, two people at most, the older line goes up. Messages are never lost: cut off too early they come again.
+-- What he has to do has its own line right under that. While somebody talks it steps back, and its time runs slower.
 --
 -- WORDS
 -- T.use(data)                       the words of the part that runs: objectives, phone, captions, hints, names (what is missing: Lines.word)
@@ -9,7 +10,7 @@
 --     who = "YOU" is himself: no name stands before it. A name with a number or a line in it (M2_4) is nobody's name: not shown
 -- T.quiet(who)                      his line was cut off, the words go too. who = the name, the model or the WHO
 -- T.line(id, mark)                  a voice from a place, not from a man (goes through Voice)
--- T.objective(n, done)              number in data.objectives (or the words themselves), false = away. done = true: the old one is ticked off first
+-- T.objective(n, done)              number in data.objectives (or the words themselves), false = away. done = true: a line goes through the old one first. The one key word is red: "FIND THE *KEY*"
 -- T.recall()                        the running one once more · T.goal() -> its words or nil
 -- T.text(id)                        message on his phone (data.phone[id]). One buzz for a burst
 -- T.tell(words, who, stay)          the same for words that stand nowhere in the data (who = nil: a line without a sender, like the small one under a caption)
@@ -47,34 +48,35 @@ local player = Players.LocalPlayer
 
 -- ============================================================ THE LOOK: all numbers, only here (px of the design = points on an iPhone 11, colours in Ui.C)
 local LOOK = {
-	-- the reading place: low = from the edge of the free area to the words, air = between two strips, side = free of his thumbs
-	low = { touch = 8, keys = 40, air = 2, side = 8, edge = 40 },
-	stick = 160, -- so far from the left edge his left thumb moves
+	-- the reading place: from the lower edge of the free area (home line) to the lower edge of the words. keys = more on a computer, least = free area ends at least so far from the glass, air = between two people, side = free of his thumbs
+	low = { say = 34, goal = 3, keys = 26, least = 14, air = 3, side = 4, edge = 40 },
+	stick = 152, -- so far from the left edge his left thumb moves
 	thumbs = { { 124, 35, 56 }, { 196, 112, 74 }, { 280, 122, 58 } }, -- CROUCH, FIRE, BLOCK of HitHUD: right, bottom (their middle), size
 	short = 355, -- lower areas make the round buttons smaller
 	card = {
-		-- strip = kind of Ui.strip, wide = the longest line, name = before the words, out = shorter than Ui says
-		say = { strip = "say", css = 18, weight = "Medium", color = C.SAY, wide = 400, name = { color = C.GREY, weight = "Medium", gap = 10 } },
-		text = { strip = "say", css = 18, weight = "Medium", color = C.SAY, wide = 400, name = { color = C.GREY, weight = "Medium", gap = 10 } },
-		goal = { strip = "goal", css = 18, weight = "SemiBold", color = C.W, wide = 400, caps = true, space = 1 },
-		hint = { strip = "note", css = 16, weight = "Medium", color = C.HELP, wide = 400 },
-		caption = { css = 18, weight = "SemiBold", color = C.W, wide = 400, caps = true, space = 1, shadow = true, under = { css = 16, weight = "Medium", color = C.FROM, gap = 0 } },
+		-- strip = kind of Ui.strip, step = from line to line, wide = the longest line (with the name), name = before the words
+		say = { strip = "say", css = 18, step = 25, weight = "Medium", color = C.SAY, wide = 372, name = { css = 13, weight = "SemiBold", color = C.HELP, space = 1.5, gap = 11 } },
+		text = { strip = "text", css = 18, step = 25, weight = "Medium", color = C.SAY, wide = 372, name = { css = 13, weight = "SemiBold", color = C.HELP, space = 1.5, gap = 11 } },
+		goal = { strip = "goal", css = 15, weight = "SemiBold", color = C.W, wide = 372, caps = true, space = 1.2 },
+		hint = { strip = "say", css = 16, step = 23, weight = "Medium", color = C.HELP, wide = 372 },
+		caption = { strip = "say", css = 15, weight = "SemiBold", color = C.W, wide = 372, caps = true, space = 1.2, under = { css = 16, weight = "Medium", color = C.FROM, gap = 1 } },
 		film = { css = 27, weight = "SemiBold", color = C.W, wide = 700, caps = true, space = 6, shadow = true },
-		ghost = { css = 18, weight = "Medium", color = Color3.fromRGB(150, 146, 140), wide = 400, shadow = true },
+		ghost = { strip = "say", css = 18, step = 25, weight = "Medium", color = C.HELP, wide = 372, line = 0 }, -- a voice only he hears: the glass has no light on its edge
 	},
-	radio = { w = 1, h = 14, clear = 0.55, gap = 8 }, -- upright hairline between name and words: he is not in this room
+	dots = { css = 18, space = 0.5, words = ". . .", first = 0.7, next = 0.35, out = 0.1 }, -- UNKNOWN writes: seconds before the first message and before the next one
+	back = { words = 0.42, line = 0.4, seconds = 0.2 }, -- what he has to do while somebody talks
 	size = { small = 0.85, normal = 1, large = 1.3 }, -- setting SUBTITLES
 	-- in, out = seconds of the fade
-	fade = { say = { 0.06, 0.1 }, text = { 0.15, 0.2 }, goal = { 0.24, 0.5 }, hint = { 0.2, 0.2 }, caption = { 0.2, 0.25 }, film = { 0.8, 0.8 }, cut = 0.06, hud = 0.15 },
-	tick = { h = 2, draw = 0.35, hold = 0.35, off = 0.2 }, -- line through what is done
+	fade = { say = { 0.06, 0.1 }, text = { 0.15, 0.2 }, goal = { 0.24, 0.4 }, hint = { 0.2, 0.2 }, caption = { 0.2, 0.25 }, film = { 0.8, 0.8 }, cut = 0.06, hud = 0.15 },
+	tick = { h = 2, over = 5, clear = 0.05, words = 0.5, draw = 0.35, hold = 0.35, off = 0.25 }, -- line through what is done: over = longer than the words on both sides
 	toast = { right = 14, top = 92, css = 15, weight = "SemiBold", space = 1, stay = 1.6, least = 0.7 },
 	count = { right = 14, top = 92, css = 13, weight = "SemiBold", space = 1, stroke = { 22, 2.5 }, gap = 4, line = 4, clear = 0.7, most = 6, stay = 3 },
 	mark = { w = 10, h = 8, css = 12, weight = "SemiBold", up = 1.2, edge = 64, right = { 70, 140 }, metre = 0.3, near = 6, show = 0.2, hide = 0.3 }, -- up = studs over a head, metre = metres in a stud, near = metres
 	timer = { top = 12, css = 30, weight = "Bold", cell = 17, colon = 9, line = 1, clear = 0.65, gap = 1, red = 30, run = 0.9, label = { css = 12, weight = "SemiBold", space = 2 } },
 	boss = { top = 14, css = 17, weight = "SemiBold", space = 4, w = 300, h = 2.5, under = 4, gap = 12, loss = 0.5, below = 66, parts = { VARGO = 3 } },
 	wave = { css = 17, weight = "SemiBold", space = 3, stay = 2.6 },
-	keys = { css = 15, weight = "SemiBold", space = 1, box = 20, letter = 13, gap = 8, apart = 18, stay = 6 },
-	choice = { css = 18, weight = "Medium", left = 0.52, high = 44, step = 46, middle = 0.587, clear = 0.25, least = 200, key = 20, go = 0.16, hold = 0.3, wait = 12, quiet = 8, line = { 2, 8 } },
+	keys = { css = 15, weight = "SemiBold", space = 1, right = 48, box = 20, letter = 13, gap = 8, apart = 18, stay = 6 },
+	choice = { css = 18, step = 25, weight = "Medium", left = 0.52, high = 44, down = 7, middle = 0.5894, clear = 0.2, lit = 3, finger = 40, least = 200, key = 20, go = 0.16, hold = 0.3, wait = 12, quiet = 8, line = { 2, 9, 220 } }, -- down = from the top of a row to its words, line = high, under the last row, wide
 	skip = { css = 16, weight = "SemiBold", space = 2, right = 14, top = 14, w = 96, h = 44 },
 	down = { css = 64, line = { css = 18, weight = "Regular", gap = 14, wide = 520 } },
 	bars = 2.2, -- wide : high of the film
@@ -85,10 +87,10 @@ local KIND = { -- rank, least = seconds it stays before something of a higher ra
 	text = { rank = 5, least = 1.2, wait = 6, keep = true },
 	caption = { rank = 4, least = 1.8, wait = 4, scene = true },
 	film = { rank = 4, least = 2, wait = 4, scene = true },
-	goal = { rank = 3, least = 1.5, wait = 12, keep = true },
 	hint = { rank = 2, least = 1.2, wait = 6 },
 }
 local AIR = { say = 0.5, other = 0.15 } -- seconds of nothing after speech before something else comes, and between two other things
+local SLOW = 0.4 -- so fast runs the time of what he has to do while somebody talks
 local STAY = { goal = 6, recall = 4, caption = 3.5, film = 3.2, hint = 4.5 }
 local LETTERS = 17 -- nobody reads faster than so many letters a second
 local FAR = { calm = 48, shout = 120 } -- studs: from there on his words are not shown
@@ -143,17 +145,18 @@ end)
 local function round(n)
 	return math.floor(n + 0.5)
 end
-local function room(top) -- half of the width that is free around the middle, for something that reaches so many points up from the lower edge of the free area
+local function room(top) -- half of the width that is free around the middle, for letters that reach so many points up from the lower edge of the free area
 	local W, H = Ui.screen()
 	local L, _, R, B = Ui.safe()
-	if not Ui.touch() then
+	if not Ui.touch() or top <= 0 then
 		return W / 2 - Ui.px(LOOK.low.edge)
 	end
 	local low = math.min(1, (H - B) / LOOK.short)
 	local half = W / 2 - L - LOOK.stick * low
-	for _, b in LOOK.thumbs do
-		if top > (b[2] - b[3] / 2) * low - 4 then
-			half = math.min(half, W / 2 - R - (b[1] + b[3] / 2) * low)
+	for _, b in LOOK.thumbs do -- round buttons: only what the circle takes away at this height
+		local r, up = b[3] / 2 * low, b[2] * low - top
+		if up < r then
+			half = math.min(half, W / 2 - R - b[1] * low - math.sqrt(r * r - math.max(up, 0) ^ 2))
 		end
 	end
 	return half - LOOK.low.side
@@ -163,10 +166,13 @@ local function filmBar() -- the lower bar of a film: the words stand above it
 	local low = frame and frame.Enabled and frame:FindFirstChild("Low")
 	return low and low.Visible and low.AbsoluteSize.Y or 0
 end
-local function base() -- points from the lower edge of the screen to the lowest line of words
+local function base(what) -- points from the lower edge of the screen to the lowest line of words: "say" or "goal"
 	local _, _, _, B = Ui.safe()
-	local low = Ui.px(Ui.touch() and LOOK.low.touch or LOOK.low.keys)
-	return math.max(B + low, filmBar() + Ui.px(8))
+	local low = LOOK.low
+	return math.max(math.max(B, Ui.px(low.least)) + Ui.px(low[what] + (Ui.touch() and 0 or low.keys)), filmBar() + Ui.px(low.least))
+end
+local function onLine(css, line, scale) -- from the top of a line of words down to where its letters stand
+	return ((line or css * 1.482) / 2 + css * 0.452) * scale
 end
 
 -- ============================================================ a card: one thing to read. A strip (or only the words), a name before it, a second line under it
@@ -186,16 +192,15 @@ function Card:fit() -- the parts beside each other, the strip around them
 	local w, h = self.words.width, self.words.height
 	if self.name then
 		local x = 0
-		if self.name.words ~= "" then
-			x = self.name.width + Ui.px(look.name.gap)
-			if self.air.Visible then
-				local a = LOOK.radio
-				self.air.Position = UDim2.fromOffset(self.name.width + Ui.px(a.gap), round((self.name.height - Ui.px(a.h)) / 2))
-				self.air.Size = UDim2.fromOffset(math.max(1, round(a.w)), Ui.px(a.h))
-				x = self.name.width + Ui.px(a.gap) * 2 + 1
-			end
+		if self.name.words ~= "" then -- it stands on the same line as the words
+			local scale = Ui.k() * (self.scale or 1)
+			x = round((Ui.width(self.name.words, look.name.css, look.name.weight, look.name.space) + look.name.gap) * scale)
+			self.name.gui.Position = UDim2.fromOffset(0, round(onLine(look.css, look.step, scale) - onLine(look.name.css, nil, scale) - 0.7)) -- Roblox puts single letters a hair lower
 		end
 		self.words.gui.Position = UDim2.fromOffset(x, 0)
+		if self.dots then
+			self.dots.gui.Position = UDim2.fromOffset(x, round(onLine(look.css, look.step, Ui.k() * (self.scale or 1)) - onLine(LOOK.dots.css, nil, Ui.k() * (self.scale or 1))))
+		end
 		w += x
 	elseif self.under then
 		local title, on = self.words.words ~= "", self.under.words ~= ""
@@ -220,8 +225,8 @@ function Card:fit() -- the parts beside each other, the strip around them
 	end
 	if self.stroke then
 		local a = LOOK.tick
-		self.stroke.Position = UDim2.fromOffset(0, round(self.words.height * 0.55))
-		self.stroke.Size = UDim2.fromOffset(self.stroke.Size.X.Offset > 0 and w or 0, Ui.px(a.h))
+		self.stroke.Position = UDim2.fromOffset(-Ui.px(a.over), round(onLine(look.css, look.step, Ui.k()) - look.css * 0.405 * Ui.k()))
+		self.stroke.Size = UDim2.fromOffset(self.stroke.Size.X.Offset > 0 and w + 2 * Ui.px(a.over) or 0, Ui.px(a.h))
 	end
 	if self.moved then
 		self.moved()
@@ -229,17 +234,21 @@ function Card:fit() -- the parts beside each other, the strip around them
 end
 function Card:wrap() -- how long a line may be here
 	local look = self.look
-	local k = Ui.k()
-	local css = look.css * (self.scale or 1)
-	local free = room(self.kind == "film" and 0 or Ui.px(LOOK.low.touch + css * 1.5 * 2 + 4)) * 2 - Ui.px(24)
-	local px = math.min(look.wide * math.max(1, self.scale or 1), free / k)
-	if self.name and self.name.words ~= "" then
-		px -= self.name.width / k + look.name.gap
+	local k, scale = Ui.k(), self.scale or 1
+	local function limit(lines) -- the higher the words reach, the nearer are the buttons
+		local top = self.kind == "film" and 0 or Ui.px(LOOK.low.say + (look.css * 1.06 + (lines - 1) * (look.step or look.css * 1.482)) * scale)
+		local px = math.min(look.wide * math.max(1, scale), room(top) * 2 / k)
+		if self.name and self.name.words ~= "" then
+			px -= self.name.width / k + look.name.gap * scale
+		end
+		return math.max(80, math.floor(px))
 	end
-	px = math.max(80, math.floor(px))
-	self.words:wrap(px)
+	self.words:wrap(limit(1))
+	if self.words.rows > 1 then
+		self.words:wrap(limit(2))
+	end
 	if self.under then
-		self.under:wrap(px)
+		self.under:wrap(limit(2))
 	end
 end
 function Card:set(words, name, o)
@@ -250,14 +259,17 @@ function Card:set(words, name, o)
 	if scale ~= self.scale then
 		self.scale = scale
 		self.words:size(look.css * scale)
+		self.words.o.line = look.step and look.step * scale
 		if self.name then
-			self.name:size(look.css * scale)
+			self.name:size(look.name.css * scale)
+		end
+		if self.dots then
+			self.dots:size(LOOK.dots.css * scale)
 		end
 	end
 	if self.name then
 		self.name:set(name or "")
 		self.name.gui.Visible = (name or "") ~= ""
-		self.air.Visible = o.air == true and (name or "") ~= ""
 	end
 	if self.under then
 		self.under:set(o.under or "")
@@ -279,27 +291,33 @@ local function card(kind)
 	else
 		self.root = frame(talk, "Words_" .. kind)
 	end
+	self.root.Name = "Card_" .. kind
 	self.root.AnchorPoint = Vector2.new(0.5, 1)
 	self.root.Visible = false
 	local function sized()
 		self:fit()
 	end
 	if look.name then
-		self.name = Ui.text(self.root, { text = "", css = look.css, weight = look.name.weight, color = look.name.color, sized = sized, name = "Who" })
-		self.air = frame(self.root, "Air")
-		self.air.BackgroundColor3, self.air.BackgroundTransparency, self.air.Visible = C.W, LOOK.radio.clear, false
+		self.name = Ui.text(self.root, { text = "", css = look.name.css, weight = look.name.weight, color = look.name.color, space = look.name.space, caps = true, sized = sized, name = "Who" })
 	end
 	self.words = Ui.text(self.root, {
-		text = "", css = look.css, weight = look.weight, color = look.color, caps = look.caps, space = look.space, wrap = look.wide, lines = 2, even = true, rich = true, shadow = look.shadow,
-		align = (look.name or look.strip == "goal") and "left" or "center", sized = sized, name = "Words",
+		text = "", css = look.css, line = look.step, weight = look.weight, color = look.color, caps = look.caps, space = look.space, wrap = look.wide, lines = 2, even = true, rich = true, shadow = look.shadow,
+		align = look.name and "left" or "center", sized = sized, name = "Words",
 	})
+	if kind == "text" then
+		self.dots = Ui.text(self.root, { text = LOOK.dots.words, css = LOOK.dots.css, weight = look.weight, color = look.color, space = LOOK.dots.space, name = "Dots" })
+		self.dots.gui.Visible = false
+	end
+	if look.line then
+		self.strip:light(look.line)
+	end
 	if look.under then
 		local u = look.under
 		self.under = Ui.text(self.root, { text = "", css = u.css, weight = u.weight, color = u.color, wrap = look.wide, lines = 2, shadow = look.shadow, align = "center", sized = sized, name = "Under" })
 	end
 	if kind == "goal" then
 		self.stroke = frame(self.root, "Done")
-		self.stroke.BackgroundColor3, self.stroke.BackgroundTransparency, self.stroke.ZIndex = C.RED, 0, 5
+		self.stroke.BackgroundColor3, self.stroke.BackgroundTransparency, self.stroke.ZIndex = C.W, LOOK.tick.clear, 5
 	end
 	self.ready = true
 	return self
@@ -329,11 +347,12 @@ local rows = {} -- people who speak right now, the newest first (lowest)
 local now = nil -- what else stands there: { kind, card, from, till, item }
 local queue = {} -- what waits
 local restAt = -9 -- until then nothing new
+local top, topMoved = 0, nil -- points from the lower edge of the screen to the upper edge of all that; the help line for fingers stands above it
 local function stack() -- from the bottom up. What is there already moves only when somebody new needs the place under it
-	local y = base()
+	local y = base("say")
 	local air = Ui.px(LOOK.low.air)
 	local function put(c)
-		local out = c.strip and c.strip.look.out or NONE
+		local out = c.strip and c.strip.look.out or NONE -- glass to glass
 		if c.y ~= y then
 			c.y = y
 			c.root.Position = UDim2.new(0.5, 0, 1, -y)
@@ -349,6 +368,12 @@ local function stack() -- from the bottom up. What is there already moves only w
 			now.up = y
 		end
 		put(now.card)
+	end
+	if y ~= top then
+		top = y
+		if topMoved then
+			topMoved()
+		end
 	end
 end
 local function restack()
@@ -377,6 +402,7 @@ end)
 
 -- ===== speech
 local spoke = -9 -- when the last word of a story line was over
+local buzzed = -99 -- when the last message came
 local function position(from) -- where a voice comes from right now
 	if typeof(from) == "Vector3" then
 		return from
@@ -424,7 +450,7 @@ local function hear(r) -- near enough, and on which side
 	end
 	if side ~= r.edge and r.card.strip then
 		r.edge = side
-		r.card.strip:side(side)
+		r.card.strip:side(side, r.shout)
 	end
 	if shown ~= r.shown then
 		r.shown = shown
@@ -474,10 +500,10 @@ function T.say(model, who, words, stay, o)
 	end
 	local c = free(ghost and "ghost" or "say")
 	local t = Clock.now()
-	c:set(words, not ghost and not own and called(who) or nil, { scale = big(), air = o.radio or o.phone or false })
+	c:set(words, not ghost and not own and called(who) or nil, { scale = big() })
 	local r = {
 		key = key, who = who, id = o.who, model = model, card = c, quiet = quiet, alone = o.alone, from = not ghost and not o.radio and not o.phone and not own and (o.side or model) or nil, side = o.side,
-		far = o.shout and FAR.shout or FAR.calm, till = t + math.max(stay or 0, 0.4 + letters(words) / LETTERS), shown = nil, next = 0,
+		shout = o.shout, far = o.shout and FAR.shout or FAR.calm, till = t + math.max(stay or 0, 0.4 + letters(words) / LETTERS), shown = nil, next = 0,
 	}
 	c.moved = nil
 	table.insert(rows, 1, r)
@@ -559,7 +585,6 @@ function cut() -- somebody more important wants the place: what he could not rea
 	restAt = t + 0.08
 	if KIND[n.kind].keep and n.item.words and seen < whole * 0.6 and not n.item.again then -- (a goal that only goes away has no new words)
 		n.item.again, n.item.asked = true, t
-		n.item.tick = nil
 		table.insert(queue, 1, n.item)
 	end
 end
@@ -568,13 +593,19 @@ local function show(item, over) -- over = above the people who speak
 	local t = Clock.now()
 	local c = free(kind)
 	now = { kind = kind, card = c, from = t, item = item, over = over }
-	if item.tick then -- first the old one with a line through it
-		c:set(item.tick)
-		now.till = t + LOOK.fade.goal[1] + LOOK.tick.draw + LOOK.tick.hold
-		now.step = t + LOOK.fade.goal[1]
-	else
-		c:set(item.words, item.name and called(item.name) or item.name, { under = item.under, scale = (kind == "text" or kind == "goal") and math.max(1, big()) or 1 })
-		now.till = t + math.max(item.stay, 0.8 + letters(item.words) / LETTERS)
+	c:set(item.words, item.name and called(item.name) or item.name, { under = item.under, scale = kind == "text" and math.max(1, big()) or 1 })
+	now.till = t + math.max(item.stay, 0.8 + letters(item.words) / LETTERS)
+	if c.dots then
+		local wait = item.dots and not item.again and (t - buzzed > BURST and LOOK.dots.first or LOOK.dots.next) or 0
+		c.dots.gui.Visible = wait > 0
+		if wait > 0 then -- somebody writes: the glass is there, then his words
+			Ui.show(c.dots, 0)
+			Ui.hide(c.words, 0)
+			now.writes = t + wait
+			now.till += wait
+		else
+			Ui.show(c.words, 0)
+		end
 	end
 	c.moved = nil
 	c.y = nil
@@ -596,19 +627,13 @@ local function pick(t) -- the next one: the highest rank, among equals who came 
 end
 local function read(t)
 	if now then
-		if now.step and t >= now.step then -- the line runs through the old one
-			now.step = nil
-			local s = now.card.stroke
-			TweenService:Create(s, TweenInfo.new(LOOK.tick.draw, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), { Size = UDim2.fromOffset(now.card.w, Ui.px(LOOK.tick.h)) }):Play()
+		if now.writes and t >= now.writes then
+			now.writes = nil
+			Ui.hide(now.card.dots, LOOK.dots.out)
+			Ui.show(now.card.words, LOOK.fade.text[1])
 		end
 		if t >= now.till then
-			local n = finish(now.item.tick and LOOK.tick.off or nil)
-			if n and n.item.tick then
-				n.item.tick, n.item.asked = nil, t
-				if n.item.words then
-					table.insert(queue, 1, n.item)
-				end
-			end
+			finish()
 		elseif not allowed(now.kind) then
 			cut()
 		end
@@ -628,9 +653,7 @@ local function read(t)
 	end
 	if now then -- only something higher takes the place of what is there, or the next message of the same burst
 		local mine, his = KIND[now.kind], KIND[item.kind]
-		if his.rank < mine.rank or his.rank == mine.rank and item.kind ~= "text" and item.kind ~= "goal" or t - now.from < mine.least and not now.item.tick then
-			return
-		elseif now.item.tick then
+		if his.rank < mine.rank or his.rank == mine.rank and item.kind ~= "text" or t - now.from < mine.least + (now.writes and now.writes - now.from or 0) then
 			return
 		end
 		if his.rank == mine.rank then
@@ -657,13 +680,80 @@ local function read(t)
 	show(item, over)
 end
 
--- ===== what he has to do
+-- ===== what he has to do: a line of its own, under the people who speak
 local goal -- the words of the running one
+local duty -- what stands there: { card, words, left = seconds, from, old = true (a line goes through it), step, back }
+local due -- what comes next: { words, left }
+local dutyAt = -9 -- until then nothing new
 local function objective(n)
 	if n == nil or n == false then
 		return nil
 	end
 	return type(n) == "string" and n or word("objectives", n) or word("objectives", tostring(n)) or nil
+end
+local function placeDuty()
+	if duty then
+		duty.card.root.Position = UDim2.new(0.5, 0, 1, -base("goal"))
+	end
+end
+each(placeDuty)
+local function dutyBack(on, seconds) -- somebody talks: it steps back
+	local d = duty
+	d.back = on
+	local a = LOOK.back
+	Ui.show(d.card.words, seconds or a.seconds, (on and a.words or 1) * (d.old and LOOK.tick.words or 1))
+	d.card.strip:light(on and a.line or 1, seconds or a.seconds)
+end
+local function dutyOff(seconds)
+	local d = duty
+	if d then
+		duty = nil
+		away(d.card, seconds)
+		dutyAt = Clock.now() + seconds + 0.05
+	end
+end
+local function dutyOn(words, left, busy)
+	local c = free("goal")
+	c:set(words)
+	c.moved = nil
+	duty = { card = c, words = words, left = left, from = Clock.now() }
+	placeDuty()
+	dutyBack(busy, 0)
+	Ui.show(c.root, LOOK.fade.goal[1])
+end
+local function strike(d) -- it is done
+	d.old, d.step, d.left = true, d.from + LOOK.fade.goal[1], math.huge
+end
+local function dutyStep(t, dt)
+	local may = Control.free("hud") and not (Late.has("Held", "up") and Late.get("Held").up())
+	local busy = now ~= nil and now.kind ~= "film"
+	for _, r in rows do
+		busy = busy or r.shown == true
+	end
+	local d = duty
+	if d and not may then -- a film, a paper before his eyes: it comes back for a moment afterwards
+		if not d.old and not due and d.words == goal then
+			due = { words = d.words, left = math.max(d.left, STAY.recall / 2) }
+		end
+		dutyOff(LOOK.fade.hud)
+	elseif d then
+		if busy ~= d.back then
+			dutyBack(busy)
+		end
+		if d.step and t >= d.step then
+			d.step, d.left = nil, LOOK.tick.draw + LOOK.tick.hold
+			TweenService:Create(d.card.stroke, TweenInfo.new(LOOK.tick.draw, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), { Size = UDim2.fromOffset(d.card.w + 2 * Ui.px(LOOK.tick.over), Ui.px(LOOK.tick.h)) }):Play()
+			dutyBack(busy, LOOK.tick.draw)
+		end
+		d.left -= busy and not d.old and dt * SLOW or dt
+		if d.left <= 0 then
+			dutyOff(d.old and LOOK.tick.off or LOOK.fade.goal[2])
+		end
+	elseif due and may and t >= dutyAt then
+		local x = due
+		due = nil
+		dutyOn(x.words, x.left, busy)
+	end
 end
 function T.objective(n, done)
 	local new = objective(n)
@@ -672,37 +762,42 @@ function T.objective(n, done)
 	end
 	local old = goal
 	goal = new
-	for i = #queue, 1, -1 do
-		if queue[i].kind == "goal" then
-			table.remove(queue, i)
-		end
-	end
+	due = new and { words = new, left = STAY.goal } or nil
+	local d = duty
 	if done and old and old ~= new then
-		if now and now.kind == "goal" then -- it stands there: the line goes through it right here
-			finish(0)
-			restAt = -9
+		if not d or d.words ~= old then -- it comes once more to be struck out
+			if d then
+				away(d.card, LOOK.fade.cut)
+				duty = nil
+			end
+			if Control.free("hud") then
+				dutyOn(old, STAY.goal, false)
+			end
 		end
-		insert({ kind = "goal", words = new, stay = STAY.goal, tick = old, only = true })
-	elseif new then
-		if now and now.kind == "goal" and now.item.words ~= new then
-			finish(LOOK.fade.cut)
+		if duty and not duty.old then
+			strike(duty)
 		end
-		insert({ kind = "goal", words = new, stay = STAY.goal, only = true })
-	elseif now and now.kind == "goal" then
-		finish()
+	elseif d and d.words == new and not d.old then -- the same: it only stays longer
+		d.left, due = STAY.goal, nil
+	elseif d and not d.old then
+		dutyOff(new and LOOK.fade.cut or LOOK.fade.goal[2])
 	end
 end
 function T.goal()
 	return goal and (string.gsub(goal, "%*", "")) or nil
 end
 function T.recall()
-	if goal and not (now and now.kind == "goal") then
-		insert({ kind = "goal", words = goal, stay = STAY.recall, only = true })
+	if goal and not due then
+		if duty and duty.words == goal and not duty.old then
+			duty.left = math.max(duty.left, STAY.recall)
+		else
+			due = { words = goal, left = STAY.recall }
+		end
 	end
 end
 
 -- ===== his phone in the pocket
-local log, buzzed = {}, -99
+local log = {}
 function T.text(id)
 	local m = Lines.phone(id)
 	if not m then
@@ -713,7 +808,7 @@ function T.text(id)
 	if #log > KEEP then
 		table.remove(log, 1)
 	end
-	insert({ kind = "text", id = id, name = m.who, words = m.text, stay = m.stay, shown = function()
+	insert({ kind = "text", id = id, name = m.who, words = m.text, stay = m.stay, dots = m.who ~= "YOU", shown = function()
 		local t = Clock.now()
 		if m.who ~= "YOU" then
 			if t - buzzed > BURST then
@@ -774,7 +869,7 @@ function T.reading()
 			return "say"
 		end
 	end
-	return now and now.kind or nil
+	return now and now.kind or duty and "goal" or nil
 end
 
 -- ============================================================ small things at the edges of the picture
@@ -800,6 +895,7 @@ end
 
 -- ===== +24
 local toasts = {}
+local placeCounts -- further down: BAGS stands above it
 local toast = hold(function()
 	local look = LOOK.toast
 	local x = { till = 0, from = 0 }
@@ -820,13 +916,16 @@ function T.toast(words)
 		if #toasts > 4 then
 			table.remove(toasts, 1)
 		end
-		toast()
+		if not toast(true) then
+			toast()
+			placeCounts()
+		end
 	end
 end
 
 -- ===== BAGS and three strokes
 local counts, order = {}, {}
-local function placeCounts()
+function placeCounts()
 	local look = LOOK.count
 	local _, _, R = Ui.safe()
 	local y = look.top
@@ -1267,12 +1366,17 @@ local keys = hold(function()
 		local W, H = Ui.screen()
 		local _, _, R, B = Ui.safe()
 		if Ui.touch() then -- in the middle, over what is read
-			x.root.AnchorPoint, x.root.Position = Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -(base() + Ui.px(80)))
+			x.root.AnchorPoint, x.root.Position = Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -math.max(base("say") + Ui.px(80), top + Ui.px(8)))
 		else
-			x.root.AnchorPoint, x.root.Position = Vector2.new(1, 1), UDim2.new(1, -(R + Ui.px(28)), 1, -(B + Ui.px(LOOK.low.keys)))
+			x.root.AnchorPoint, x.root.Position = Vector2.new(1, 1), UDim2.new(1, -(R + Ui.px(look.right)), 1, -(B + Ui.px(LOOK.low.keys + LOOK.low.goal)))
 		end
 	end
 	each(x.put)
+	topMoved = function()
+		if x.on and Ui.touch() then
+			x.put()
+		end
+	end
 	return x
 end)
 function T.keys(list, seconds)
@@ -1361,13 +1465,15 @@ function T.choice(list, o)
 		r.root = Instance.new("TextButton")
 		r.root.Name, r.root.Text, r.root.BackgroundTransparency, r.root.AutoButtonColor, r.root.Selectable = "Answer" .. i, "", 1, false, false
 		r.root.Parent = a.root
-		r.strip = Ui.strip(r.root, "say")
-		r.words = Ui.text(r.strip.gui, { text = words, css = look.css, weight = look.weight, color = C.SAY, name = "Words" })
+		r.strip = Ui.strip(r.root, "answer")
+		r.words = Ui.text(r.strip.gui, { text = words, css = look.css, line = look.step, weight = look.weight, color = C.W, name = "Words" })
 		r.key = keycap(r.strip.gui, look)
 		r.lit = function(yes)
 			if r.on ~= yes then
 				r.on = yes
+				r.words:color(yes and C.WHITE or C.W)
 				Ui.show(r.words, yes and 0.06 or 0.16, yes and 1 or 1 - look.clear)
+				r.strip:light(yes and look.lit or 1, yes and 0.06 or 0.16)
 			end
 		end
 		r.root.InputBegan:Connect(function(input)
@@ -1383,13 +1489,15 @@ function T.choice(list, o)
 		end)
 		a.rows[i] = r
 	end
-	a.line = Ui.line(a.root, { w = 100, h = look.line[1], color = C.WHITE })
-	a.line.gui.Visible = none ~= nil or silent
+	a.line = Ui.line(a.root, { w = look.line[3], h = look.line[1], color = C.W, back = C.W })
 	function a.put()
 		local W, H = Ui.screen()
 		local x = round(W * look.left)
-		local step, high = Ui.px(look.step), Ui.px(look.high)
-		local y = round(H * look.middle - (step * (#a.rows - 1) + high) / 2)
+		local high = Ui.px(look.high)
+		if Ui.touch() then -- a finger needs the same room on every phone
+			high = math.max(high, look.high)
+		end
+		local y = round(H * look.middle - high * #a.rows / 2)
 		local wide = Ui.px(look.least)
 		for _, r in a.rows do
 			local w, h = 0, r.words.height
@@ -1402,14 +1510,14 @@ function T.choice(list, o)
 			end
 			r.words.gui.Position = UDim2.fromOffset(w, 0)
 			r.strip:fit(w + r.words.width, h)
-			wide = math.max(wide, w + r.words.width + Ui.px(24))
+			wide = math.max(wide, w + r.words.width)
 		end
+		local before = Ui.px(look.finger) -- the finger may also hit the dark beside the words
 		for i, r in a.rows do
-			r.root.Position, r.root.Size = UDim2.fromOffset(x, y + (i - 1) * step), UDim2.fromOffset(wide, high)
-			r.strip.gui.Position = UDim2.fromOffset(Ui.px(12), round((high - r.words.height) / 2))
+			r.root.Position, r.root.Size = UDim2.fromOffset(x - before, y + (i - 1) * high), UDim2.fromOffset(before + wide + before, high)
+			r.strip.gui.Position = UDim2.fromOffset(before, Ui.px(look.down) + round((high - Ui.px(look.high)) / 2))
 		end
-		a.line.gui.Position = UDim2.fromOffset(x, y + #a.rows * step + Ui.px(look.line[2]) - (step - high))
-		a.line.gui.Size = UDim2.fromOffset(wide, Ui.px(look.line[1]))
+		a.line.gui.Position = UDim2.fromOffset(x, y + #a.rows * high + Ui.px(look.line[2]))
 	end
 	answer = a
 	for _, r in a.rows do
@@ -1679,6 +1787,9 @@ RunService:BindToRenderStep("HudText", Enum.RenderPriority.Camera.Value + 6, fun
 	if now or #queue > 0 then
 		read(t)
 	end
+	if duty or due then
+		dutyStep(t, dt)
+	end
 	lookAt -= dt
 	if lookAt <= 0 then -- ten times a second is enough for these
 		lookAt = 0.1
@@ -1785,7 +1896,8 @@ function T.clear()
 	table.clear(queue)
 	finish(LOOK.fade.cut)
 	restAt, spoke, buzzed = -9, -9, -99
-	goal = nil
+	goal, due = nil, nil
+	dutyOff(LOOK.fade.cut)
 	table.clear(toasts)
 	closeChoice()
 	for _, x in { toast(true) or false, wave(true) or false, keys(true) or false } do

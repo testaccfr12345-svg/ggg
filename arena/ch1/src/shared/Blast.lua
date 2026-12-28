@@ -361,17 +361,17 @@ local function lidOf(map)
 	end
 	return #list <= 260 and list or {}
 end
-local DOWN = 1.54 -- seconds until it is down again
+local DOWN = 1.552 -- seconds until it is down again
 local function lidWay(t) -- height, lean to the side, lean to the front (degrees), shift. Studs for the salt hall
 	if t <= 0 then
 		return 0, 0, 0, 0
 	elseif t < DOWN then
 		local up, down = smooth(0, 0.8, t), smooth(0.9, DOWN, t)
-		return 24 * t - 16 * t * t, 5.5 * up - 3.1 * down, 1.6 * down - 3.4 * up, 1.8 * smooth(0, DOWN, t)
+		return 24 * t - 16 * t * t, 5.5 * up - 1.8 * down, 1.6 * down - 3.4 * up, 1.8 * smooth(0, DOWN, t)
 	end
 	local q = t - DOWN
 	local w = exp(-q * 6) * math.sin(q * 27)
-	return -0.99 + 0.45 * w, 2.4 + 0.5 * w, -1.8, 1.8
+	return -1.3 + 0.45 * w, 3.7 + 0.5 * w, -1.8, 1.8
 end
 
 -- one hall. far = seen from a distance
@@ -489,7 +489,7 @@ local function hall(pos, size, o, far)
 	for i, q in { { 1.5, 4.2 }, { 3.6, 7.5 } } do
 		local tall, wide = H * q[2], W * q[1]
 		local a, b = keep(Fx.at(behind - UP * tall / 2)), keep(Fx.at(behind + UP * tall / 2))
-		haze[i] = { beam = keep(Fx.beam("Glow", { Attachment0 = a, Attachment1 = b, Width0 = wide, Width1 = wide, Enabled = false, Brightness = 1 })), now = -1, warm = nil }
+		haze[i] = { beam = keep(Fx.beam("Glow", { Attachment0 = a, Attachment1 = b, Width0 = wide, Width1 = wide, Enabled = false, Brightness = i == 1 and 1.9 or 1.4 })), now = -1, warm = nil }
 	end
 
 	-- the tin roof lifts in one piece and a wall of light stands under it. Then it comes down again, crooked, and what burns glows through the gap
@@ -567,9 +567,9 @@ local function hall(pos, size, o, far)
 	if o.window then
 		local n = o.window.CFrame:VectorToObjectSpace((o.window.Position - middle).Unit)
 		local a = keep(Instance.new("Attachment"))
-		a.CFrame = CFrame.lookAlong(-n * 3 + V3(0, 0.6, 0), n)
+		a.CFrame = CFrame.lookAlong(-n * 15 + V3(0, 1.4, 0), n - V3(0, 0.05, 0)) -- far outside: its light comes in nearly level, as from the hall, and burns no spots into the walls next to the doors
 		a.Parent = o.window
-		rowsOf[3] = { kind = "SpotLight", at = a, color = COLD, range = 24, angle = 74 }
+		rowsOf[3] = { kind = "SpotLight", at = a, color = COLD, range = 46, angle = 38 }
 	else
 		rowsOf[3] = { at = #lid > 0 and cf * V3(0, H - 3 * k, 0) or roof + UP * 10 * k, color = COLD, range = 120 }
 	end
@@ -620,15 +620,15 @@ local function hall(pos, size, o, far)
 	end
 	local hole = keep(Fx.ghost("Roof", V3(46 * k, 1, 9 * k), CFrame.new(roof) * front.Rotation)) -- it tears open along the ridge: a long low bank of smoke, never one round cloud
 	local puffUp = salt(hole, {
-		Size = spread(0.3, 0, 3 * k, 0.2, 8 * k, 1, 17 * k), Lifetime = NumberRange.new(2.4, 4.6), Speed = NumberRange.new(18 * k, 74 * k), SpreadAngle = Vector2.new(20, 20), Drag = 1.9, Acceleration = V3(0, -2, 0) + wind,
+		Size = spread(0.3, 0, 3 * k, 0.2, 8 * k, 1, 17 * k), Lifetime = NumberRange.new(2.4, 4.6), Speed = NumberRange.new((#lid > 0 and 8 or 18) * k, (#lid > 0 and 34 or 74) * k), SpreadAngle = Vector2.new(20, 20), Drag = 1.9, Acceleration = V3(0, -2, 0) + wind,
 		Rotation = Fx.TURN, RotSpeed = NumberRange.new(-18, 18), Transparency = seq(0, 0.5, 0.05, 0.16, 0.4, 0.46, 1, 1),
 	})
-	local breath = {} -- salt that is pressed out under the lifted roof, and again when it comes down
+	local breath = {} -- salt that is pressed out under the lifted roof, and again when it comes down: it falls along the wall like a curtain
 	for i, e in eaves do
 		local g = keep(Fx.ghost("Eave", V3(e[1] * 0.96, 1, 1), CFrame.fromMatrix(e[2].Position, e[3], e[2].UpVector)))
 		breath[i] = salt(g, {
-			Size = spread(0.3, 0, 2.2 * k, 0.2, 6 * k, 1, 12 * k), Lifetime = NumberRange.new(1.6, 3.4), Speed = NumberRange.new(12 * k, 52 * k), SpreadAngle = Vector2.new(16, 16), Drag = 2.2, Acceleration = V3(0, -3.5, 0) + wind * 0.6,
-			Rotation = Fx.TURN, RotSpeed = NumberRange.new(-20, 20), Transparency = seq(0, 0.6, 0.06, 0.22, 0.4, 0.5, 1, 1),
+			Size = spread(0.3, 0, 3.4 * k, 0.2, 7 * k, 1, 12.5 * k), Squash = seq(0, -0.7, 1, -0.25), Lifetime = NumberRange.new(1.3, 2.7), Speed = NumberRange.new(7 * k, 27 * k), SpreadAngle = Vector2.new(20, 12), Drag = 1.7, Acceleration = V3(0, -15 * k, 0) + wind * 0.6,
+			Rotation = NumberRange.new(-14, 14), RotSpeed = NumberRange.new(-10, 10), Transparency = seq(0, 0.85, 0.12, 0.45, 0.45, 0.62, 1, 1),
 		})
 	end
 	when(0.36, function()
@@ -861,8 +861,8 @@ local function hall(pos, size, o, far)
 		lamps:set(1, max(hotA, fl), hotA > fl and COLD or WARM)
 		lamps:set(2, max(hotB, fl * 0.8), hotB > fl * 0.8 and COLD or WARM)
 		if o.window then
-			local h = max(a, b, wall * 0.8) * 6 + max(pa, pb) * 0.4
-			lamps:set(3, max(h, fire * 0.55), h > fire * 0.55 and COLD or WARM)
+			local h = max(a, b, wall * 0.8) * 9 + max(pa, pb) * 0.4
+			lamps:set(3, max(h, fire * 0.8), h > fire * 0.8 and COLD or WARM)
 		else
 			local h = max(a * 0.45, b, wall) * 9
 			lamps:set(3, max(h, fire * 0.7 * glow), h > fire * 0.7 and COLD or WARM)
@@ -911,7 +911,7 @@ local function hall(pos, size, o, far)
 				s.on = on
 				s.e.Enabled, s.e.Rate = on, s.rate * share
 				if on then
-					s.e:Emit(2)
+					s.e:Emit(s.first < 0.5 and Fx.many(5) or 2)
 				end
 			elseif on and t > 9 and not s.thin then
 				s.thin = true
