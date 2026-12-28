@@ -397,3 +397,10 @@ For ALL guns in The Hit:
 - 2026-12-28: CURRENT project again (he asked to go back to The Hit).
 - 2026-12-28: He CANNOT open Rustudio right now, but work should go on without it ("i cant open rustudio u can still work"). Build and test on this side, install later.
 - 2026-12-28: He wants to continue The Hit in ANOTHER CHAT ("i wanna continue the hit in other chat, is there any way i can dupe this chat"). This chat stays for The Horizon.
+
+## CHAPTER 1 COMPLETE = GO (user, 2026-12-28)
+- "i want you to completely finish the whole chapter 1, the models the gameplay the ui", review it as often as needed, he does not care if it takes 5 hours. He goes AFK and will not answer: everything has to be asked BEFORE.
+- **UI and animations are the MOST important part.**
+- **Every person gets their own voice.** This ends my old default "no voices, subtitles only". Never ElevenLabs stays.
+- **Text at the bottom (subtitles) like RDR2**, but not the exact same background: similar, in our own style (Oswald, off white, our red).
+- Still no Rustudio: everything is built and tested on this side, installed later in one go.
