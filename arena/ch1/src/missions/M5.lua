@@ -78,6 +78,13 @@ local function nearUse(G, id, reach) -- a thing one uses, by its place in the ma
 	local p = map and map:FindFirstChild("Uses") and map.Uses:FindFirstChild(id)
 	return p ~= nil and ((p.Position - G.pos) * FLAT).Magnitude < reach and math.abs(p.Position.Y - G.pos.Y) < 6
 end
+local function hint(id) -- at its moment, once
+	return function(G)
+		if first("hint_" .. id) then
+			G.run({ { "hint", id } })
+		end
+	end
+end
 local HUNTS = { alert = true, warn = true, combat = true, search = true }
 local function hunted(G, ...)
 	for _, who in ipairs({ ... }) do
@@ -206,6 +213,7 @@ local function bigDown(G, m)
 	m:SetAttribute("Killed", "beaten")
 	m:SetAttribute("State", "beaten")
 	m:SetAttribute("Pose", "sit_floor")
+	m:SetAttribute("Spare", true) -- nothing can hurt him any more, the gun sinks
 	m:SetAttribute("Lies", m:GetPivot().Position - UP * 3)
 	local r = m:FindFirstChild("HumanoidRootPart")
 	if r then
@@ -224,6 +232,9 @@ local function bigThink(G)
 	local S = Senses
 	local y = S and S.you()
 	local t = Hub.now()
+	if G.time > 24 then
+		hint("bigman2")(G)
+	end
 	if not y or Hub.held(m) then
 		return
 	end
@@ -388,7 +399,7 @@ return {
 		["use:sheet"] = { once = true, { "secret", "sheet" }, { "caption", "sheet" } },
 		["use:calendar"] = { again = true, { "hint", "safe" } },
 		["noeagle"] = { { "mark", "SafeKneel", 4 } },
-		["use:m4"] = { once = true, { "give", "M4A1", mag = 30, reserve = 60 }, { "caption", "m4" } },
+		["use:m4"] = { once = true, { "give", "M4A1", mag = 30, reserve = 60 }, { "fact", "m4a1" }, { "caption", "m4" } },
 		["use:pipedown"] = { { "place", "PipeFoot" } },
 		["look:press"] = { once = true, { "caption", "press" } },
 	},
@@ -407,7 +418,7 @@ return {
 				end
 			end, goal(1), { "music", "PLACE" }, { "spawn", "ROSA", "M5_1", "COUNTER_M", "COUNTER_F", "M5_2" }, { "order", "ROSA", "ride", "Van", "SeatD" }, { "order", "COUNTER_M", "sit", "COUNTER_M", "sit_chair" }, { "order", "COUNTER_F", "sit", "COUNTER_F", "sit_chair" },
 				{ "act", "COUNTER_M", "type", 1 }, function(G)
-					G.run({ { "order", "M5_2", "guard", "M5_2_1" }, { "wait", 1.5 }, heard("rosa", { { "look", "ROSA", "you" }, { "talk", "ROSA", { "M5_ROSA_02", "M5_YOU_13", "M5_ROSA_03" } } }), function()
+					G.run({ { "order", "M5_2", "guard", "M5_2" }, { "wait", 1.5 }, heard("rosa", { { "look", "ROSA", "you" }, { "talk", "ROSA", { "M5_ROSA_02", "M5_YOU_13", "M5_ROSA_03" } } }), function()
 						G.my.free = true
 					end, { "wait", 0.8 }, { "look", "ROSA", false } })
 				end },
@@ -448,7 +459,7 @@ return {
 						G.run({ { "talk", "radio", { "M5_ELENA_19" } } })
 					end
 				end },
-				["use:lock"] = { again = true, { "pick", "lock", 1, wait = true } }, -- he may leave it and come back
+				["use:lock"] = { again = true, hint("nail3"), { "pick", "lock", 1, wait = true } }, -- he may leave it and come back
 				["pick:lock"] = { { "flag", "picked" }, function(G)
 					while G.my.wall and not G.my.walled and G.wait(0.1) do -- first they finish talking about the key
 					end
@@ -463,7 +474,11 @@ return {
 				["use:skylight"] = { { "sound", "dust_fall", "SkylightDrop" } },
 				["enter:COUNTING"] = { { "go", "shelf" } },
 			},
-			tick = function(G)
+			tick = function(G, dt)
+				G.my.porch = (G.my.porch or 0) + (G.inside.PORCH and not G.flags.wiped and dt or 0)
+				if G.my.porch > 12 then
+					hint("nail1")(G)
+				end
 				if G.time > 22 and not G.inside.BACKYARD and not G.my.shown then
 					G.my.shown = true
 					G.run({ { "mark", "Gate", 5 } })
@@ -489,13 +504,16 @@ return {
 			},
 			tick = function(G)
 				local my = G.my
+				if G.time > 6 and my.went then
+					hint("shelf1")(G)
+				end
 				-- eleven o'clock is near: he goes and looks if the front door is shut. 45 s
 				if my.said and not my.went and G.state("M5_2") == "calm" and G.time > 3 then
 					my.went = G.time
 					G.run({ { "flag", "door_corr" }, { "order", "M5_2", "walk", "Extra1", 4.5 } })
 				elseif my.went and not my.back and (G.time - my.went > 45 or my.quiet and G.time - my.quiet > 20) and G.state("M5_2") == "calm" then
 					my.back = true
-					G.run({ G.alive("COUNTER_M") > 0 and { "order", "M5_2", "walk", "M5_2_1", 4.5 } or { "order", "M5_2", "search", "COUNTER_M" } })
+					G.run({ G.alive("COUNTER_M") > 0 and { "order", "M5_2", "walk", "M5_2", 4.5 } or { "order", "M5_2", "search", "COUNTER_M" } })
 				end
 				-- the shelf: when he is out of the room or down, and nobody hunts
 				local gap = far(G, "M5_2")
@@ -525,7 +543,7 @@ return {
 				end
 			end },
 			on = {
-				["use:box"] = { again = true, { "hack", "box", 1, wait = true } },
+				["use:box"] = { again = true, hint("eyes1"), { "hack", "box", 1, wait = true } },
 				["left:box"] = { again = true, { "mark", "CamCorridor", 2 } },
 				["hack:box"] = { { "flag", "hacked" }, { "flag", "hack_cam1" }, { "flag", "hack_cam2" }, { "camera", "cam1", "off" }, { "camera", "cam2", "off" }, { "checkpoint", "EYES" }, { "wait", 1.2 }, { "talk", "radio", { "M5_ELENA_06" } }, { "wait", 1 }, function(G)
 					G.my.eyes = true
@@ -554,7 +572,7 @@ return {
 					if r and ((r.Position - turn) * FLAT).Magnitude < 1.6 or G.time - my.since > 17 then -- his round takes 14 s: he does not walk it any more, then without him
 						my.now = G.time
 						G.run({ { "talk", "radio", { "M5_ELENA_07" } } })
-						G.run({ { "wait", 1.9 }, { "order", "M5_3", "walk", "M5_4", 4.5 } }) -- round the corner. Another one will come out
+						G.run({ { "wait", 1.9 }, { "order", "M5_3", "walk", "M5_4", 4.5 }, { "wait", 0.6 }, { "talk", "radio", { "M5_ELENA_35" } }, hint("eyes2") }) -- round the corner. Another one will come out
 					end
 				end
 				my.now = my.now or not G.state("M5_3") and G.time or nil
@@ -616,6 +634,9 @@ return {
 			},
 			tick = function(G)
 				local my = G.my
+				if not my.on and G.time > 10 then
+					hint("press1")(G)
+				end
 				if not my.on or my.said then
 					return
 				end
@@ -649,7 +670,7 @@ return {
 				["use:safenote"] = { function(G)
 					G.my.note = true
 				end, { "wait", 0.6 }, { "talk", "radio", { "M5_YOU_07", 2, "M5_ELENA_13" } } },
-				["use:dial"] = { again = true, function(G)
+				["use:dial"] = { again = true, hint("safe1"), function(G)
 					local n = (G.flags.dialed or 0) + 1
 					if n == 1 and not G.my.note then -- the strip of tape sticks right over it: he reads it first
 						G.my.note = true
@@ -658,7 +679,11 @@ return {
 					G.run({ { "dial", ({ "nine", "seventeen", "thirty" })[n], 1, wait = true } })
 				end },
 				["dial:nine"] = { { "flag", "dialed", 1 }, { "sound", "safe_bolt", "SafeKneel" }, { "talk", "radio", { "M5_YOU_08", "M5_ELENA_14" } }, { "caption", "steth" } },
-				["dial:seventeen"] = { { "flag", "dialed", 2 }, { "sound", "safe_bolt", "SafeKneel" }, { "talk", "radio", { "M5_YOU_18", "M5_ELENA_30", 1.2, "M5_YOU_19" } }, { "flag", "silent" }, { "wait", 8 }, function(G)
+				["dial:seventeen"] = { { "flag", "dialed", 2 }, { "sound", "safe_bolt", "SafeKneel" }, { "talk", "radio", { "M5_YOU_18", "M5_ELENA_30", 1.2, "M5_YOU_19" } }, { "flag", "silent" }, { "wait", 6 }, function(G)
+					if not G.my.thirty then
+						hint("safe2")(G)
+					end
+				end, { "wait", 2 }, function(G)
 					if not G.my.thirty then
 						G.my.thirty = true
 						G.run({ { "talk", "YOU", { "M5_YOU_09" } } })
@@ -749,7 +774,7 @@ return {
 				end
 				local my = G.my
 				my.listen = Hub and Hub.now() + 30
-				G.play({ { "place", "BigYou", cut = true }, { "wait", 0.6 }, { "look", "BIGMAN", "you" }, { "flag", "tapon" } })
+				G.play({ { "place", "BigYou", cut = true }, { "wait", 0.6 }, { "look", "BIGMAN", "you" }, { "flag", "tapon" }, hint("bigman1") })
 				G.run({ { "talk", "radio", { "M5_ELENA_10" } }, { "wait", 3 }, function()
 					if not my.tapped then -- she goes on, and he comes to the voice
 						my.listen, my.voice = nil, true
@@ -779,7 +804,7 @@ return {
 		},
 		-- 5.8 -----------------------------------------------------------------------------------
 		bags = bagBeat(1, {
-			enter = { { "checkpoint", "BAG1", now = true, least = EAGLE }, goal(4), { "count", "bags", 0, 3, "BAGS" }, { "flag", "door_press" }, { "spawn", "ROSA" }, { "order", "ROSA", "place", "PipeFoot", "stand" }, { "reinforce", "w1", { "M5_4_2", "M5_4_1" }, order = "stop" }, { "order", "w1", "area", "CORRIDOR" }, function(G)
+			enter = { { "checkpoint", "BAG1", now = true, least = EAGLE }, goal(4), { "count", "bags", 0, 3, "BAGS" }, hint("bags1"), { "flag", "door_press" }, { "spawn", "ROSA" }, { "order", "ROSA", "place", "PipeFoot", "stand" }, { "reinforce", "w1", { "M5_4_2", "M5_4_1" }, order = "stop" }, { "order", "w1", "area", "CORRIDOR" }, function(G)
 				if G.alive("w1") > 0 and not G.again then
 					G.run({ { "talk", "M5_6", { "M5_6_01", "M5_7_01" } } })
 					G.wait(8)
