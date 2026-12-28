@@ -12,7 +12,7 @@ sys.path.insert(0, str(CH1 / "tools"))
 import core  # noqa: E402
 
 WORK = core.SCRATCH / "look"
-MODULES = ["Ids", "LookKit", "Flicker", "Judge", "Shine", "Rain", "Air", "Graphics", "AlleyData"]
+MODULES = ["Ids", "LookSets", "LookKit", "Flicker", "Judge", "Shine", "Rain", "Air", "Graphics", "AlleyData"]
 
 
 def quote(text):

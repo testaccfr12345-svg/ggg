@@ -6,6 +6,7 @@ echo 0 > /proc/sys/kernel/sched_autogroup_enabled 2>/dev/null || true   # withou
 M=$1; STEP=$2
 Z=/tmp/claude-0/s/397983799441/scratchpad   # the same folder as on the first computer, so that every path in the notes is right
 C=/home/user/ggg/arena/ch1
+[ -s /swap1 ] || (fallocate -l 6G /swap1 && chmod 600 /swap1 && mkswap /swap1 && swapon /swap1) >/dev/null 2>&1 || true   # no more jobs killed for memory
 mkdir -p $Z/rig/home $Z/store $Z/runs $Z/slots $Z/show; echo -n "$M" > $Z/machine.txt
 do_work() { # work files of the older sessions + state of today
   P=/home/user/roblox-test

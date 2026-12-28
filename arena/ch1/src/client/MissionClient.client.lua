@@ -717,6 +717,25 @@ RunService.Heartbeat:Connect(function()
 		end
 	end
 end)
+-- in a mission Roblox never kills him. His body belongs to this side, so it is said here too (Vitals says it on the server)
+local function tough(c)
+	local hum = c:WaitForChild("Humanoid", 20)
+	if not hum then
+		return
+	end
+	local function mode()
+		hum:SetStateEnabled(Enum.HumanoidStateType.Dead, workspace:GetAttribute("Mission") == nil)
+	end
+	mode()
+	local watch = workspace:GetAttributeChangedSignal("Mission"):Connect(mode)
+	c.Destroying:Once(function()
+		watch:Disconnect()
+	end)
+end
+player.CharacterAdded:Connect(tough)
+if player.Character then
+	task.spawn(tough, player.Character)
+end
 player:GetAttributeChangedSignal("Down"):Connect(function() -- phase down comes a moment later, his eyes may already fall
 	if player:GetAttribute("Down") and Held.up() then
 		Held.close(true)

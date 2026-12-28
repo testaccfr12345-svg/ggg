@@ -370,7 +370,7 @@ local function write(t, side, data, from, to) -- lines from .. to of the paper o
 	local ink = INK[data.ink or LOOK.inks[font] or look.ink]
 	local rows, many = {}, 0
 	for i = from, to do
-		local r = { cells = cells(data.lines[i] or ""), n = i, other = data.other_hand and table.find(data.other_hand, i) ~= nil, labels = {}, by = {} }
+		local r = { cells = cells(data.lines[i] or ""), n = i, other = data.other_hand and table.find(data.other_hand, i) ~= nil, labels = {}, by = {}, rows = {} }
 		many = math.max(many, #r.cells)
 		table.insert(rows, r)
 	end
@@ -415,13 +415,15 @@ local function write(t, side, data, from, to) -- lines from .. to of the paper o
 		local fits = x < wide * 0.72 or many == 1
 		for _, r in rows do
 			local lines = 1
+			table.clear(r.rows)
 			for c, l in r.labels do
 				local s = math.floor(size * r.by[c])
 				local left = #r.cells == 1 and 0 or col[c]
 				local w = c == #r.cells and wide - left or (col[c + 1] or wide) - left
 				l.TextSize, l.Size = s, UDim2.fromOffset(w, 900)
 				local b = l.TextBounds
-				lines = math.max(lines, math.floor(b.Y / (s * LOOK.pitch) * math.max(1, r.by[c]) + 0.6))
+				r.rows[c] = math.max(1, math.floor(b.Y / (s * LOOK.pitch) * math.max(1, r.by[c]) + 0.6))
+				lines = math.max(lines, r.rows[c])
 				if b.X > w + 1 then
 					fits = false
 				end
@@ -441,7 +443,7 @@ local function write(t, side, data, from, to) -- lines from .. to of the paper o
 			local left = #r.cells == 1 and 0 or col[c]
 			local still = l:GetAttribute("Still")
 			local dx, dy = still and 0 or rough(r.n * 7 + c) * size * 0.16, still and 0 or rough(r.n * 3 + c) * size * 0.08
-			l.Size = UDim2.fromOffset(l.Size.X.Offset, math.ceil(r.lines * pitch))
+			l.Size = UDim2.fromOffset(l.Size.X.Offset, math.ceil((#r.cells == 1 and r.lines or r.rows[c]) * pitch)) -- a short word stands beside the first line of a long one
 			l.Position = UDim2.fromOffset(math.floor(room[1] + left + dx), math.floor(room[2] + down + r.y + dy))
 			if not still then
 				l.Rotation = rough(r.n * 5 + c) * (LOOK.inks[font] == "print" and 0.1 or 0.9)

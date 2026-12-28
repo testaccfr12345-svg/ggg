@@ -769,7 +769,7 @@ local function finish(me, w, reached)
 		task.spawn(w.onDone, reached)
 	end
 end
-function Senses.go(me, goal, speed, onDone, exact)
+function Senses.go(me, goal, speed, onDone, exact, tries) -- (tries: only for step)
 	local look
 	if typeof(goal) == "CFrame" then
 		look = flat(goal.LookVector)
@@ -784,7 +784,7 @@ function Senses.go(me, goal, speed, onDone, exact)
 	me.moving, me.running, me.moveGoal = true, speed > 9, goal
 	me.hum.WalkSpeed = speed
 	local here = me.hrp.Position
-	local w = { onDone = onDone, exact = exact, look = look, i = 1, tries = 0, best = 1e9, bestAt = now(), sent = -9 }
+	local w = { onDone = onDone, exact = exact, look = look, i = 1, tries = tries or 0, best = 1e9, bestAt = now(), sent = -9 }
 	if straight(here, goal) then
 		w.points = { goal }
 		me.way = w
@@ -850,13 +850,9 @@ local function step(me, t, dt) -- one walking man, every frame
 			return
 		end
 		w.best, w.bestAt = 1e9, t
-		local onDone, exact, goal, speed, tries = w.onDone, w.exact, w.look and CFrame.lookAt(me.moveGoal - V3(0, 3, 0), me.moveGoal - V3(0, 3, 0) + w.look) or me.moveGoal, me.hum.WalkSpeed, w.tries
-		local aside = me.hrp.CFrame.RightVector * (math.random() < 0.5 and 2 or -2)
-		me.hrp.AssemblyLinearVelocity += aside
-		Senses.go(me, goal, speed, onDone, exact)
-		if me.way then
-			me.way.tries = tries
-		end
+		local goal = w.look and CFrame.lookAt(me.moveGoal - V3(0, 3, 0), me.moveGoal - V3(0, 3, 0) + w.look) or me.moveGoal
+		me.hrp.AssemblyLinearVelocity += me.hrp.CFrame.RightVector * (math.random() < 0.5 and 2 or -2)
+		Senses.go(me, goal, me.hum.WalkSpeed, w.onDone, w.exact, w.tries)
 		return
 	end
 	if t - w.sent > 0.2 or w.sentI ~= i then -- MoveTo forgets its goal after 8 seconds
