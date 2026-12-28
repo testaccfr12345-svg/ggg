@@ -1,0 +1,45 @@
+-- the empty ground, the player, the light before a map comes. What scripts can not write (SignalBehavior, ExtendLightRangeTo120, R6) stands in base.rbxlx
+local L, SP, SSS, RS, SS = game:GetService("Lighting"), game:GetService("StarterPlayer"), game:GetService("ServerScriptService"), game:GetService("ReplicatedStorage"), game:GetService("ServerStorage")
+
+K.fresh(workspace, "Part", "Baseplate", {
+	Size = Vector3.new(512, 4, 512), Position = Vector3.new(0, -2, 0), Anchored = true,
+	Material = Enum.Material.Concrete, Color = Color3.fromRGB(99, 95, 98),
+	TopSurface = Enum.SurfaceType.Smooth, BottomSurface = Enum.SurfaceType.Smooth,
+})
+K.fresh(workspace, "SpawnLocation", "SpawnLocation", {
+	Size = Vector3.new(12, 1, 12), Position = Vector3.new(0, 0.5, 0), Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, Duration = 0,
+	TopSurface = Enum.SurfaceType.Smooth, BottomSurface = Enum.SurfaceType.Smooth,
+})
+
+SP.CameraMode = Enum.CameraMode.LockFirstPerson
+SP.CameraMaxZoomDistance = 0.5
+SP.CharacterWalkSpeed = 16
+SP.CharacterUseJumpPower = false
+SP.CharacterJumpHeight = 4.5
+SP.EnableMouseLockOption = false
+SP.AutoJumpEnabled = false
+K.fresh(SP.StarterCharacterScripts, "Script", "Health", { Disabled = true }) -- an empty one: Roblox's own healing is off
+game:GetService("StarterGui").ScreenOrientation = Enum.ScreenOrientation.LandscapeSensor
+
+for _, c in L:GetChildren() do
+	c:Destroy()
+end
+L.LightingStyle = Enum.LightingStyle.Realistic
+L.PrioritizeLightingQuality = true
+L.GlobalShadows = true
+L.ClockTime, L.Brightness, L.ExposureCompensation = 14, 2, 0
+L.Ambient, L.OutdoorAmbient = Color3.fromRGB(70, 70, 70), Color3.fromRGB(128, 128, 128)
+L.EnvironmentDiffuseScale, L.EnvironmentSpecularScale, L.FogEnd = 1, 1, 100000
+
+for _, n in { "GunRemote", "StartChapter" } do -- the scripts wait for these two, nobody else makes StartChapter
+	K.fresh(RS, "RemoteEvent", n)
+end
+K.folder(SS, "Maps")
+K.folder(SS, "Enemies")
+K.folder(RS, "Things")
+K.folder(RS, "Missions")
+
+local P = game:GetService("PhysicsService")
+for _, g in { "Players", "GunDebris", "Held" } do
+	pcall(function() P:RegisterCollisionGroup(g) end)
+end

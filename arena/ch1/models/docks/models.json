@@ -1,0 +1,462 @@
+{
+ "set": "docks",
+ "units": "Roblox studs, y up. Vehicles look along -z. Wall things: wall at -z, front to +z. All places are relative to the pivot (0,0,0)",
+ "how": "part.CFrame = model.CFrame * CFrame.new(offset). colliders: {at, size, yaw, pitch?} boxes (yaw about y, then pitch about x, degrees). hinges: turn the mesh about axis at the point `at`, `open` = degrees or, with slide = true, studs. Registered with arena/ch1/tools/assets.py as <name> and <name>/<mesh>, pictures by their file name",
+ "textures": {
+  "DK_Goods": {
+   "C": "tex/DK_Goods_C.png",
+   "N": "tex/DK_Goods_N.png",
+   "R": "tex/DK_Goods_R.png"
+  }
+ },
+ "models": [
+  {
+   "name": "CartonA",
+   "file": "CartonA.fbx",
+   "family": "docks",
+   "size": [1.7, 1.362, 1.25],
+   "foot": 0.0,
+   "triangles": 16,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Carton": {
+     "set": "DK_Goods",
+     "triangles": 16,
+     "size": [1.7, 1.362, 1.25],
+     "offset": [0.0, 0.681, 0.0]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 0.675, 0],
+     "size": [1.7, 1.35, 1.25],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "cardboard",
+    "breakable"
+   ],
+   "kind": "cardboard"
+  },
+  {
+   "name": "CartonB",
+   "file": "CartonB.fbx",
+   "family": "docks",
+   "size": [2.3, 0.962, 1.5],
+   "foot": 0.0,
+   "triangles": 16,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Carton": {
+     "set": "DK_Goods",
+     "triangles": 16,
+     "size": [2.3, 0.962, 1.5],
+     "offset": [0.0, 0.481, 0.0]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 0.475, 0],
+     "size": [2.3, 0.95, 1.5],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "cardboard",
+    "breakable"
+   ],
+   "kind": "cardboard"
+  },
+  {
+   "name": "CartonC",
+   "file": "CartonC.fbx",
+   "family": "docks",
+   "size": [1.15, 1.612, 1.15],
+   "foot": 0.0,
+   "triangles": 16,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Carton": {
+     "set": "DK_Goods",
+     "triangles": 16,
+     "size": [1.15, 1.612, 1.15],
+     "offset": [0.0, 0.806, 0.0]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 0.8, 0],
+     "size": [1.15, 1.6, 1.15],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "cardboard",
+    "breakable"
+   ],
+   "kind": "cardboard"
+  },
+  {
+   "name": "Cartons",
+   "file": "Cartons.fbx",
+   "family": "docks",
+   "size": [4.174, 2.962, 1.769],
+   "foot": 0.0,
+   "triangles": 64,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Cartons": {
+     "set": "DK_Goods",
+     "triangles": 64,
+     "size": [4.1744, 2.962, 1.7691],
+     "offset": [0.1957, 1.481, -0.1]
+    }
+   },
+   "colliders": [
+    {
+     "at": [-1, 1.45, 0],
+     "size": [1.7, 2.9, 1.3],
+     "yaw": 0
+    },
+    {
+     "at": [1.05, 1.1, -0.1],
+     "size": [2.3, 2.2, 1.5],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "cardboard"
+   ],
+   "kind": "cardboard"
+  },
+  {
+   "name": "GunCrate",
+   "file": "GunCrate.fbx",
+   "family": "docks",
+   "size": [5.11, 1.38, 1.93],
+   "foot": 0.0,
+   "triangles": 1562,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Box": {
+     "set": "DK_Goods",
+     "triangles": 456,
+     "size": [5.1099, 1.21, 1.93],
+     "offset": [0.0, 0.605, 0.0]
+    },
+    "Lid": {
+     "set": "DK_Goods",
+     "triangles": 144,
+     "size": [4.74, 0.3, 1.835],
+     "offset": [0.0, 1.23, 0.0075]
+    },
+    "Guns": {
+     "set": "DK_Goods",
+     "triangles": 962,
+     "size": [4.51, 0.46, 1.56],
+     "offset": [0.0, 0.82, 0.0]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 0.69, 0],
+     "size": [4.7, 1.38, 1.85],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Lid",
+     "at": [0, 1.22, -0.89],
+     "axis": [1, 0, 0],
+     "open": -104
+    }
+   ],
+   "lights": [],
+   "tags": [
+    "wood"
+   ],
+   "kind": "wood",
+   "poses": {
+    "closed": {
+     "Lid": 0
+    },
+    "open": {
+     "Lid": 1
+    }
+   },
+   "note": "closed as it stands. Open: turn Lid at its hinge. Guns = straw and three long things in cloth, leave it away (or transparent) while the lid is shut. Opens to +z"
+  },
+  {
+   "name": "NoticeBoard",
+   "file": "NoticeBoard.fbx",
+   "family": "docks",
+   "size": [4.42, 3.035, 0.276],
+   "foot": -1.525,
+   "triangles": 168,
+   "pivot": "middle of the back, wall at z 0",
+   "meshes": {
+    "Board": {
+     "set": "DK_Goods",
+     "triangles": 168,
+     "size": [4.42, 3.0347, 0.276],
+     "offset": [0.0, -0.0074, 0.138]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 0, 0.1],
+     "size": [4.4, 3, 0.2],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "kind": "wood",
+   "note": "month with all Fridays crossed out in red, tide table, night shift, plan of the quay, keys on hooks"
+  },
+  {
+   "name": "Pallet",
+   "file": "Pallet.fbx",
+   "family": "docks",
+   "size": [4.03, 0.48, 3.357],
+   "foot": 0.0,
+   "triangles": 240,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Pallet": {
+     "set": "DK_Goods",
+     "triangles": 240,
+     "size": [4.0299, 0.48, 3.357],
+     "offset": [-0.0019, 0.24, -0.0007]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 0.24, 0],
+     "size": [4, 0.48, 3.34],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "wood"
+   ],
+   "kind": "wood",
+   "note": "boards run along x"
+  },
+  {
+   "name": "PalletStack",
+   "file": "PalletStack.fbx",
+   "family": "docks",
+   "size": [4.204, 3.84, 3.581],
+   "foot": 0.0,
+   "triangles": 1920,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Pallets": {
+     "set": "DK_Goods",
+     "triangles": 1920,
+     "size": [4.204, 3.84, 3.5807],
+     "offset": [0.0158, 1.92, 0.0078]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 1.92, 0],
+     "size": [4.05, 3.84, 3.4],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "cover",
+    "wood"
+   ],
+   "kind": "wood",
+   "note": "cover for a crouching man"
+  },
+  {
+   "name": "SaltPallet",
+   "file": "SaltPallet.fbx",
+   "family": "docks",
+   "size": [4.195, 3.731, 3.545],
+   "foot": 0.0,
+   "triangles": 2641,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Sacks": {
+     "set": "DK_Goods",
+     "triangles": 2401,
+     "size": [4.1951, 3.2677, 3.5453],
+     "offset": [0.0163, 2.0975, -0.0007]
+    },
+    "Pallet": {
+     "set": "DK_Goods",
+     "triangles": 240,
+     "size": [4.0299, 0.48, 3.357],
+     "offset": [-0.0019, 0.24, -0.0007]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 1.95, 0],
+     "size": [4.1, 3.55, 3.45],
+     "yaw": 0
+    },
+    {
+     "at": [0, 0.24, 0],
+     "size": [4, 0.48, 3.34],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "kind": "salt",
+   "note": "pallet with 33 sacks, cover for a crouching man"
+  },
+  {
+   "name": "SaltSackA",
+   "file": "SaltSackA.fbx",
+   "family": "docks",
+   "size": [2.064, 0.506, 1.405],
+   "foot": -0.008,
+   "triangles": 224,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Sack": {
+     "set": "DK_Goods",
+     "triangles": 224,
+     "size": [2.0645, 0.5061, 1.4052],
+     "offset": [0.0, 0.2452, 0.0193]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 0.23, 0],
+     "size": [1.95, 0.44, 1.3],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "breakable"
+   ],
+   "kind": "salt",
+   "note": "lies flat, 25 kg. A, B, C = three different ones, put them down at random turns"
+  },
+  {
+   "name": "SaltSackB",
+   "file": "SaltSackB.fbx",
+   "family": "docks",
+   "size": [2.064, 0.5, 1.396],
+   "foot": -0.02,
+   "triangles": 224,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Sack": {
+     "set": "DK_Goods",
+     "triangles": 224,
+     "size": [2.0645, 0.5004, 1.3957],
+     "offset": [0.0, 0.2303, 0.003]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 0.23, 0],
+     "size": [1.95, 0.44, 1.3],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "breakable"
+   ],
+   "kind": "salt",
+   "note": "lies flat, 25 kg. A, B, C = three different ones, put them down at random turns"
+  },
+  {
+   "name": "SaltSackC",
+   "file": "SaltSackC.fbx",
+   "family": "docks",
+   "size": [2.064, 0.536, 1.399],
+   "foot": -0.052,
+   "triangles": 224,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Sack": {
+     "set": "DK_Goods",
+     "triangles": 224,
+     "size": [2.0645, 0.5356, 1.3989],
+     "offset": [0.0, 0.2158, 0.0136]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 0.23, 0],
+     "size": [1.95, 0.44, 1.3],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "breakable"
+   ],
+   "kind": "salt",
+   "note": "lies flat, 25 kg. A, B, C = three different ones, put them down at random turns"
+  },
+  {
+   "name": "SaltSpill",
+   "file": "SaltSpill.fbx",
+   "family": "docks",
+   "size": [3.233, 0.622, 2.133],
+   "foot": -0.124,
+   "triangles": 336,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Salt": {
+     "set": "DK_Goods",
+     "triangles": 112,
+     "size": [2.6917, 0.3516, 1.997],
+     "offset": [0.1355, 0.1758, 0.0]
+    },
+    "Sack": {
+     "set": "DK_Goods",
+     "triangles": 224,
+     "size": [2.4095, 0.6221, 2.0938],
+     "offset": [-0.5464, 0.1872, -0.0877]
+    }
+   },
+   "colliders": [
+    {
+     "at": [-0.55, 0.22, -0.1],
+     "size": [1.9, 0.42, 1.3],
+     "yaw": 24
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "kind": "salt",
+   "note": "torn sack with the salt that ran out"
+  }
+ ]
+}

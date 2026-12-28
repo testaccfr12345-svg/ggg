@@ -1,0 +1,417 @@
+{
+ "about": {},
+ "sets": {
+  "Cash": {
+   "C": "tex/T_Cash_C.png",
+   "N": "tex/T_Cash_N.png",
+   "R": "tex/T_Cash_R.png"
+  }
+ },
+ "models": [
+  {
+   "name": "CashBlock",
+   "file": "CashBlock.fbx",
+   "group": "money",
+   "size": [
+    3.4565,
+    0.5901,
+    1.1758
+   ],
+   "foot": -0.001,
+   "triangles": 1396,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Cash": {
+     "set": "Cash",
+     "triangles": 1396,
+     "size": [
+      3.4565,
+      0.5901,
+      1.1758
+     ],
+     "offset": [
+      0.0019,
+      0.294,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Cash"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "attributes": {
+    "Kind": "cash"
+   },
+   "castShadow": true,
+   "note": "60 bundles, for shelves and tables"
+  },
+  {
+   "name": "CashBundle",
+   "file": "CashBundle.fbx",
+   "group": "money",
+   "size": [
+    0.84,
+    0.1258,
+    0.3762
+   ],
+   "foot": -0.001,
+   "triangles": 44,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Bundle": {
+     "set": "Cash",
+     "triangles": 44,
+     "size": [
+      0.84,
+      0.1258,
+      0.3762
+     ],
+     "offset": [
+      0.0,
+      0.0619,
+      -0.0001
+     ]
+    }
+   },
+   "textures": [
+    "Cash"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "attributes": {},
+   "castShadow": true,
+   "note": "one bundle, 0.84 x 0.12 x 0.36. The band says ALDER 2000"
+  },
+  {
+   "name": "CashHeap",
+   "file": "CashHeap.fbx",
+   "group": "money",
+   "size": [
+    2.3171,
+    1.4745,
+    1.4815
+   ],
+   "foot": -0.0082,
+   "triangles": 1722,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Cash": {
+     "set": "Cash",
+     "triangles": 1722,
+     "size": [
+      2.3171,
+      1.4745,
+      1.4815
+     ],
+     "offset": [
+      0.0076,
+      0.7291,
+      0.0029
+     ]
+    }
+   },
+   "textures": [
+    "Cash"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "attributes": {
+    "Kind": "cash"
+   },
+   "castShadow": true,
+   "note": "bundles as they fall: floor, tote, back of the van"
+  },
+  {
+   "name": "CashLoose",
+   "file": "CashLoose.fbx",
+   "group": "money",
+   "size": [
+    4.0883,
+    0.1523,
+    3.7881
+   ],
+   "foot": 0.0069,
+   "triangles": 300,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Notes": {
+     "set": "Cash",
+     "triangles": 300,
+     "size": [
+      4.0883,
+      0.1523,
+      3.7881
+     ],
+     "offset": [
+      -0.0492,
+      0.0831,
+      -0.1046
+     ]
+    }
+   },
+   "textures": [
+    "Cash"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "attributes": {},
+   "castShadow": true,
+   "note": "15 loose notes on the floor, both sides visible"
+  },
+  {
+   "name": "CashSafe",
+   "file": "CashSafe.fbx",
+   "group": "money",
+   "size": [
+    2.6067,
+    3.0034,
+    1.5481
+   ],
+   "foot": 0.979,
+   "triangles": 4146,
+   "pivot": "same as SafeBig: foot of the safe, middle",
+   "meshes": {
+    "Shelf1": {
+     "set": "Cash",
+     "triangles": 1482,
+     "size": [
+      2.6007,
+      0.7946,
+      1.5363
+     ],
+     "offset": [
+      0.0033,
+      1.3763,
+      -0.1991
+     ]
+    },
+    "Shelf2": {
+     "set": "Cash",
+     "triangles": 1842,
+     "size": [
+      2.6032,
+      0.8219,
+      1.5481
+     ],
+     "offset": [
+      -0.0015,
+      2.3949,
+      -0.2015
+     ]
+    },
+    "Shelf3": {
+     "set": "Cash",
+     "triangles": 822,
+     "size": [
+      0.879,
+      0.9284,
+      1.5237
+     ],
+     "offset": [
+      0.7192,
+      3.5182,
+      -0.1996
+     ]
+    }
+   },
+   "textures": [
+    "Cash"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "attributes": {
+    "Kind": "cash"
+   },
+   "castShadow": false,
+   "note": "three meshes: take them away one by one while the bags are filled"
+  },
+  {
+   "name": "CashStack",
+   "file": "CashStack.fbx",
+   "group": "money",
+   "size": [
+    0.8795,
+    0.8341,
+    0.9137
+   ],
+   "foot": -0.001,
+   "triangles": 402,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Cash": {
+     "set": "Cash",
+     "triangles": 402,
+     "size": [
+      0.8795,
+      0.8341,
+      0.9137
+     ],
+     "offset": [
+      -0.004,
+      0.416,
+      0.0179
+     ]
+    }
+   },
+   "textures": [
+    "Cash"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "attributes": {},
+   "castShadow": true,
+   "note": "11 to 13 bundles"
+  },
+  {
+   "name": "CashTable",
+   "file": "CashTable.fbx",
+   "group": "money",
+   "size": [
+    5.7212,
+    0.6019,
+    2.1751
+   ],
+   "foot": -0.009,
+   "triangles": 2265,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Cash": {
+     "set": "Cash",
+     "triangles": 2265,
+     "size": [
+      5.7212,
+      0.6019,
+      2.1751
+     ],
+     "offset": [
+      -0.0545,
+      0.2919,
+      0.0559
+     ]
+    }
+   },
+   "textures": [
+    "Cash"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "attributes": {
+    "Kind": "cash"
+   },
+   "castShadow": true,
+   "note": "lies on a table top of 6 x 2.5 (FoldingTable, top y 2.45). Free place for the MoneyCounter at x 0.35, z -0.55"
+  },
+  {
+   "name": "FridayEnvelope",
+   "file": "FridayEnvelope.fbx",
+   "group": "money",
+   "size": [
+    0.98,
+    0.08,
+    0.64
+   ],
+   "foot": 0.0,
+   "triangles": 58,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Envelope": {
+     "set": "Cash",
+     "triangles": 58,
+     "size": [
+      0.98,
+      0.08,
+      0.64
+     ],
+     "offset": [
+      0.0,
+      0.04,
+      -0.1
+     ]
+    }
+   },
+   "textures": [
+    "Cash"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "attributes": {},
+   "castShadow": true,
+   "note": "the brown envelope a shop pays with, open, notes look out"
+  },
+  {
+   "name": "Ledger",
+   "file": "Ledger.fbx",
+   "group": "money",
+   "size": [
+    1.0916,
+    0.12,
+    0.73
+   ],
+   "foot": 0.0,
+   "triangles": 188,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Book": {
+     "set": "Cash",
+     "triangles": 128,
+     "size": [
+      1.05,
+      0.0736,
+      0.73
+     ],
+     "offset": [
+      0.0,
+      0.0368,
+      0.0
+     ]
+    },
+    "Pen": {
+     "set": "Cash",
+     "triangles": 60,
+     "size": [
+      0.4038,
+      0.049,
+      0.2838
+     ],
+     "offset": [
+      0.3647,
+      0.0955,
+      0.0869
+     ]
+    }
+   },
+   "textures": [
+    "Cash"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "Prop"
+   ],
+   "attributes": {
+    "Kind": "paper"
+   },
+   "castShadow": true,
+   "note": "the open book of the Fridays: Fri 7 with one line crossed out (Marco's), Fri 14 without it. A thing to look at (secret)"
+  }
+ ]
+}

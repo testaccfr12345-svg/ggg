@@ -1,0 +1,10 @@
+# One line per step, they run from top to bottom.
+#   file            flags                data files (from the repo root) the step reads with K.data("name")
+# flags: - nothing | dev = only with --dev | map=NAME = builds the map NAME (--map picks one) | menu = left out when the game starts right in a map
+# A new map, man or gun: add your file NN_name.lua and one line here. Every step can be run again and again (it takes its old things away first).
+
+00_settings.lua     -
+20_guns.lua         -                    arena/guns/sim/rigs/rigs.json
+21_gunlooks.lua     -                    arena/guns/blender/looks/*/install.json
+22_tools.lua        -
+90_scripts.lua      -

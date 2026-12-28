@@ -1,0 +1,343 @@
+#!/usr/bin/env python3
+"""Pictures drawn by us (signs, dials, notes, keys): they are baked into the big pictures as decals. python3 art.py [name ..]
+Only free fonts of the system (OFL): Carlito, Inter, JetBrains Mono, DejaVu."""
+import math, os, random, sys
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
+WORK = os.environ.get('HIT_WORK_MONEY', '/tmp/claude-0/s/397983799441/scratchpad/work_models/money')
+ART = WORK + '/art'
+os.makedirs(ART, exist_ok=True)
+import subprocess
+_F = {}
+
+
+def font(name, size):
+    if name not in _F:
+        _F[name] = subprocess.run(['fc-match', '-f', '%{file}', name], capture_output=True, text=True).stdout
+    return ImageFont.truetype(_F[name], int(size))
+
+
+CARLITO, INTER, BLACK, MONO = 'Carlito:bold', 'Inter:bold', 'Inter:weight=210', 'JetBrains Mono:bold'
+DO = {}
+
+
+def art(f): DO[f.__name__] = f; return f
+def new(w, h, col=(0, 0, 0, 0)): return Image.new('RGBA', (w, h), col)
+def save(im, n): im.save(f'{ART}/{n}.png'); print(n, im.size)
+
+
+def text(d, xy, s, f, fill, anchor='mm', rot=0, im=None, gap=0):
+    """one word, turned or with wider gaps"""
+    if gap:
+        w = sum(d.textlength(c, f) + gap for c in s) - gap; x = xy[0] - w / 2
+        for c in s: d.text((x, xy[1]), c, font=f, fill=fill, anchor='lm'); x += d.textlength(c, f) + gap
+        return
+    if not rot: d.text(xy, s, font=f, fill=fill, anchor=anchor); return
+    n = int(max(d.textlength(s, f), f.size) * 1.6); t = Image.new('L', (n, n)); ImageDraw.Draw(t).text((n / 2, n / 2), s, font=f, fill=255, anchor='mm')
+    t = t.rotate(rot, resample=Image.BICUBIC); im.paste(Image.new('RGBA', (n, n), fill), (int(xy[0] - n / 2), int(xy[1] - n / 2)), t)
+
+
+# ------------------------------------------------------------------ safe
+@art
+def scratch():
+    """scratches for all metal and paint, the picture repeats"""
+    n = 1024; k = 2; im = Image.new('L', (n * k, n * k)); d = ImageDraw.Draw(im); r = random.Random(8); N = n * k
+    def line(x, y, a, l, w, c):
+        p = []; b = r.uniform(-.25, .25)
+        for i in range(9): q = i / 8; p.append((x + l * q * math.cos(a + b * q), y + l * q * math.sin(a + b * q)))
+        for ox in (-N, 0, N):
+            for oy in (-N, 0, N):
+                if any(-9 < px + ox < N + 9 and -9 < py + oy < N + 9 for px, py in p): d.line([(px + ox, py + oy) for px, py in p], fill=c, width=w)
+    for i in range(420): line(r.random() * N, r.random() * N, r.uniform(0, math.tau), 20 + 500 * r.random() ** 4, r.choice((1, 2, 2, 3)), r.randint(50, 180))
+    for i in range(16):   # things that scraped along: some lines side by side
+        x, y, a, l = r.random() * N, r.random() * N, r.uniform(0, math.tau), r.uniform(120, 620)
+        for j in range(r.randint(3, 8)): line(x + r.uniform(-26, 26), y + r.uniform(-26, 26), a + r.uniform(-.05, .05), l * r.uniform(.5, 1), r.choice((1, 2, 3, 4)), r.randint(90, 255))
+    for i in range(500): x, y = r.random() * N, r.random() * N; m = r.choice((1, 1, 2, 2, 3, 5)); d.ellipse([x - m, y - m * r.uniform(.5, 1), x + m, y + m], fill=r.randint(80, 255))
+    im = im.resize((n, n), Image.LANCZOS); im.convert('RGB').save(f'{ART}/scratch.png'); print('scratch', im.size)
+
+
+@art
+def dial():
+    """100 strokes, a number every 10, 0 at the top, numbers run with the clock"""
+    n = 1024; im = new(n, n); d = ImageDraw.Draw(im); c = n / 2; W = (226, 222, 210, 255); f = font(CARLITO, 92)
+    for i in range(100):
+        a = math.radians(i * 3.6 - 90); r1 = 500; r0 = 424 if i % 10 == 0 else 446 if i % 5 == 0 else 464; w = 9 if i % 10 == 0 else 6 if i % 5 == 0 else 4
+        d.line([(c + r0 * math.cos(a), c + r0 * math.sin(a)), (c + r1 * math.cos(a), c + r1 * math.sin(a))], fill=W, width=w)
+        if i % 10 == 0: text(d, (c + 366 * math.cos(a), c + 366 * math.sin(a)), str(i), f, W, rot=-(i * 3.6), im=im)
+    save(im, 'dial')
+
+
+@art
+def pinstripe():
+    """old gold line round the door: thick and thin, corners cut in"""
+    w, h = 1000, 1266; im = new(w, h); d = ImageDraw.Draw(im); g = (172, 136, 68, 255)
+    def frame(m, k, t):
+        p = [(m + k, m), (w - m - k, m), (w - m - k, m + k), (w - m, m + k), (w - m, h - m - k), (w - m - k, h - m - k), (w - m - k, h - m), (m + k, h - m), (m + k, h - m - k), (m, h - m - k), (m, m + k), (m + k, m + k), (m + k, m)]
+        d.line(p, fill=g, width=t, joint='curve')
+    frame(20, 74, 9); frame(40, 74, 4)
+    for x, y in ((20, 20), (w - 20, 20), (20, h - 20), (w - 20, h - 20)):
+        sx, sy = (1 if x < w / 2 else -1), (1 if y < h / 2 else -1); cx, cy = x + sx * 34, y + sy * 34
+        d.ellipse([cx - 17, cy - 17, cx + 17, cy + 17], outline=g, width=5); d.ellipse([cx - 5, cy - 5, cx + 5, cy + 5], fill=g)
+    save(im, 'pinstripe')
+
+
+@art
+def plate():
+    """a maker's plate somebody has scratched empty"""
+    w, h = 512, 200; im = new(w, h); d = ImageDraw.Draw(im); r = random.Random(4)
+    d.rounded_rectangle([14, 14, w - 14, h - 14], 60, outline=(70, 52, 26, 255), width=7)
+    for k in (60, 100, 140): d.rectangle([90 + r.randint(0, 50), k - 9, w - 90 - r.randint(0, 60), k + 9], fill=(84, 64, 34, 150))
+    for i in range(120): x, y = r.randint(60, w - 120), r.randint(34, h - 34); a = r.uniform(-.4, .3); l = r.randint(40, 150); d.line([(x, y), (x + l * math.cos(a), y + l * math.sin(a))], fill=(206, 176, 112, 235), width=r.choice((2, 3, 5)))
+    save(im, 'plate')
+
+# ------------------------------------------------------------------ money: notes of no country. No face, no words, only patterns and a number
+def rosette(im, cx, cy, rx, ry, k, col, w=2, turns=1, r0=.35):
+    """turned engine pattern: many thin waves laid over each other"""
+    d = ImageDraw.Draw(im)
+    for j in range(k):
+        p = []
+        for i in range(0, 721):
+            a = math.radians(i / 2 * turns); q = r0 + (1 - r0) * (.5 + .5 * math.sin(a * 12 + j * math.tau / k)) * (.86 + .14 * math.sin(a * 5 - j * math.tau / k)); p.append((cx + rx * q * math.cos(a), cy + ry * q * math.sin(a)))
+        d.line(p, fill=col, width=w)
+
+
+def waves(im, box, n, amp, lam, col, w=2, ph=0):
+    d = ImageDraw.Draw(im); x0, y0, x1, y1 = box
+    for j in range(n):
+        y = y0 + (y1 - y0) * (j + .5) / n; d.line([(x, y + amp * math.sin(x / lam + ph + j * .55) * (1 + .4 * math.sin(x / lam / 3.3 + j))) for x in range(int(x0), int(x1), 6)], fill=col, width=w)
+
+
+def one_note(num, ink, ink2, paper, seed):
+    """1680 x 720"""
+    w, h = 1680, 720; im = new(w, h, (*paper, 255)); r = random.Random(seed); d = ImageDraw.Draw(im); A = lambda c, a: (*c, a)
+    waves(im, (70, 70, w - 70, h - 70), 58, 9, 60, A(ink, 90), 3, seed); waves(im, (70, 70, w - 70, h - 70), 40, 13, 95, A(ink2, 60), 3, seed + 2)
+    d.rectangle([52, 52, w - 52, h - 52], outline=A(ink, 255), width=16); d.rectangle([80, 80, w - 80, h - 80], outline=A(ink, 200), width=5)
+    for x in range(100, w - 100, 34): d.line([(x, 56), (x + 17, 78)], fill=A(ink, 190), width=5); d.line([(x + 17, h - 78), (x, h - 56)], fill=A(ink, 190), width=5)
+    cx, cy = w * .50, h / 2; d.ellipse([cx - 330, cy - 262, cx + 330, cy + 262], fill=(*paper, 235)); rosette(im, cx, cy, 322, 254, 11, A(ink, 235), 4); rosette(im, cx, cy, 190, 150, 7, A(ink2, 235), 4, r0=.1)
+    d.ellipse([cx - 330, cy - 262, cx + 330, cy + 262], outline=A(ink, 255), width=9)
+    cx = w * .845; d.ellipse([cx - 118, cy - 118, cx + 118, cy + 118], fill=A(ink2, 150)); rosette(im, cx, cy, 128, 128, 6, A(ink2, 255), 4, r0=.5)
+    f = font(CARLITO, 210 if len(num) < 3 else 158); g = font(CARLITO, 330 if len(num) < 3 else 250)
+    for x, y in ((210, 190), (w - 210, h - 180)): d.rounded_rectangle([x - 128, y - 98, x + 128, y + 98], 22, fill=(*paper, 255), outline=A(ink, 255), width=8); text(d, (x, y + 6), num, f, A(ink, 255))
+    text(d, (w * .185, h * .66), num, g, A(ink, 120))
+    # used: middle fold, soft corners, dirt
+    s = Image.new('L', (w, h)); q = ImageDraw.Draw(s)
+    for x in (w * r.uniform(.47, .53), w * r.uniform(.22, .3), w * r.uniform(.70, .78)): q.line([(x + r.randint(-9, 9), 0), (x, h * .5), (x + r.randint(-9, 9), h)], fill=r.randint(90, 170), width=7)
+    for i in range(16): x, y = r.randint(0, w), r.randint(0, h); a = r.uniform(0, 6.3); l = r.randint(60, 300); q.line([(x, y), (x + l * math.cos(a), y + l * math.sin(a))], fill=r.randint(40, 100), width=5)
+    for i in range(14): x, y = r.randint(0, w), r.randint(0, h); m = r.randint(40, 190); q.ellipse([x - m, y - m, x + m, y + m], fill=r.randint(14, 44))
+    s = s.filter(ImageFilter.GaussianBlur(5)); im = Image.composite(new(w, h, (92, 80, 58, 255)), im, s.point(lambda v: int(v * .62))); return im
+
+
+NOTES = {'n20': ('20', (62, 92, 78), (120, 104, 62), (205, 200, 178), 1), 'n50': ('50', (120, 66, 44), (74, 88, 92), (212, 198, 170), 2), 'n100': ('100', (54, 72, 100), (128, 92, 58), (204, 200, 184), 3),
+         'm20': ('20', (66, 94, 74), (126, 104, 60), (192, 184, 156), 7), 'm50': ('50', (128, 74, 48), (78, 88, 88), (198, 182, 152), 8), 'm100': ('100', (58, 74, 98), (122, 92, 62), (194, 188, 170), 9)}
+
+
+@art
+def notes():
+    for n, (num, a, b, c, s) in NOTES.items():
+        im = one_note(num, a, b, c, s); save(im.resize((840, 360), Image.LANCZOS), n)
+
+
+HAND = '/tmp/claude-0/s/397983799441/scratchpad/rig/home/.local/share/rustudio/studio/content/fonts/'
+
+
+def pen(size, name='Kalam-Regular.ttf'):
+    """hand writing: Kalam and Indie Flower, both OFL"""
+    p = os.environ.get('HIT_PEN', HAND) + '/' + name
+    return ImageFont.truetype(p, int(size)) if os.path.exists(p) else font('Carlito:italic', size)
+
+
+@art
+def bands():
+    """paper bands: what street, how much, in pen. One picture per band, 160 x 360 (it lies across the bundle)"""
+    r = random.Random(12)
+    for i, (a, b, col) in enumerate((('ALDER', '2000', (150, 66, 52)), ('HOLLIS', '1000', (66, 84, 110)), ('FRI', '2000', (150, 66, 52)), ('RAMOS', '500', (84, 108, 70)), ('5TH ST', '1000', (66, 84, 110)), ('FRI', '500', (84, 108, 70)))):
+        im = new(160, 360, (204, 194, 168, 255)); d = ImageDraw.Draw(im); d.rectangle([5, 0, 12, 360], fill=(*col, 255)); d.rectangle([148, 0, 155, 360], fill=(*col, 255)); ink = r.choice(((28, 34, 64, 235), (30, 28, 30, 235)))
+        text(d, (62, 178 + r.randint(-14, 14)), a, pen(62 if len(a) < 6 else 54), ink, rot=90 + r.uniform(-5, 5), im=im); text(d, (114, 182 + r.randint(-14, 14)), b, pen(46), ink, rot=90 + r.uniform(-4, 4), im=im); save(im, f'band{i}')
+
+
+@art
+def envelopes():
+    """brown pay envelopes, one per shop and week"""
+    r = random.Random(5)
+    for i, (a, b) in enumerate((('FRI', 'ALDER 9'), ('FRI', 'HOLLIS 22'), ('FRI', 'late'), ('FRI', 'RAMOS'))):
+        im = new(720, 320); d = ImageDraw.Draw(im); ink = (26, 28, 48, 240) if i % 2 else (34, 28, 26, 240); text(d, (170 + r.randint(-20, 30), 110), a, pen(118), ink, rot=r.uniform(-4, 6), im=im); text(d, (380 + r.randint(-20, 40), 218), b, pen(92), ink, rot=r.uniform(-3, 5), im=im)
+        if b == 'late': d.line([(250, 262), (520, 254)], fill=ink, width=7); d.line([(262, 276), (500, 270)], fill=ink, width=6)
+        save(im, f'env{i}')
+
+
+@art
+def ledger():
+    """the open book of the Fridays: streets, shops, sums. One line is crossed out"""
+    w, h = 1400, 960; im = new(w, h, (212, 204, 180, 255)); d = ImageDraw.Draw(im); blue = (120, 146, 164, 255); red = (184, 108, 96, 255); r = random.Random(3); p = [(27, 32, 62, 255), (32, 30, 34, 255)]
+    for y in range(130, h - 30, 58): d.line([(20, y), (w - 20, y)], fill=blue, width=3)
+    for x in (96, 430, 560, w // 2 + 96, w // 2 + 430, w // 2 + 560): d.line([(x, 20), (x, h - 20)], fill=red, width=3)
+    L = [('Alder 4', '800', 1), ('Alder 9', '450', 1), ('Hollis 12', '650', 1), ('Hollis 22', '650', 1), ('Shoe shop', '300', 1), ('Diner', '600', 1), ("Marco's", '900', 2), ('Ramos', '500', 1), ('Phones', '400', 1), ('5th St 3', '250', 0), ('Laundry', '-', 1), ('Hollis 31', '700', 0)]
+    R = [('Alder 4', '800', 1), ('Alder 9', '450', 1), ('Hollis 12', '700', 1), ('Hollis 22', '700', 1), ('Shoe shop', '300', 1), ('Diner', '600', 1), ('Ramos', '500', 0), ('Phones', '400', 1), ('5th St 3', '250', 0), ('Hollis 31', '700', 1)]
+    for x0, rows, head in ((0, L, 'Fri 7'), (w // 2, R, 'Fri 14')):
+        text(d, (x0 + 230, 66), head, pen(74), p[0], rot=r.uniform(-1, 2), im=im)
+        for i, (a, b, ok) in enumerate(rows):
+            y = 156 + i * 58; ink = p[i % 3 == 0]; d.text((x0 + 112 + r.randint(-4, 8), y - 4 + r.randint(-4, 4)), a, font=pen(52), fill=ink, anchor='lm'); d.text((x0 + 548 + r.randint(-6, 4), y - 4), b, font=pen(52), fill=ink, anchor='rm')
+            if ok == 1: d.line([(x0 + 588, y - 4), (x0 + 602, y + 14), (x0 + 640 + r.randint(-6, 8), y - 30)], fill=ink, width=6, joint='curve')
+            if ok == 2:
+                for k in range(3): d.line([(x0 + 100, y - 8 + k * 9 + r.randint(-3, 3)), (x0 + 560, y - 14 + k * 9 + r.randint(-5, 5))], fill=(26, 24, 28, 255), width=8)
+    im = Image.composite(new(w, h, (120, 104, 78, 255)), im, _smudge(w, h, 6)); d = ImageDraw.Draw(im); save(im, 'ledger')
+
+
+def _smudge(w, h, seed, k=44, n=26):
+    r = random.Random(seed); s = Image.new('L', (w, h)); q = ImageDraw.Draw(s)
+    for i in range(n): x, y = r.randint(0, w), r.randint(0, h); m = r.randint(20, w // 6); q.ellipse([x - m, y - m * .7, x + m, y + m * .7], fill=r.randint(10, k))
+    return s.filter(ImageFilter.GaussianBlur(w / 60))
+
+# ------------------------------------------------------------------ machines
+def keycap(d, x0, y0, x1, y1, col, s='', f=None, ink=(40, 40, 42, 255), im=None):
+    c = lambda k: tuple(max(0, min(255, int(v * k))) for v in col[:3]) + (255,)
+    d.rounded_rectangle([x0, y0, x1, y1], 7, fill=c(.62)); d.rounded_rectangle([x0 + 5, y0 + 3, x1 - 5, y1 - 10], 6, fill=c(1)); d.line([(x0 + 9, y0 + 5), (x1 - 9, y0 + 5)], fill=c(1.14), width=3)
+    if s: d.text((x0 + 13, y0 + 9), s, font=f, fill=ink)
+
+
+def board(w, h, col, ink, back, rows, num=True, seed=1):
+    """keys of a keyboard: rows = list of (letters, wide keys left, wide keys right)"""
+    im = new(w, h, back); d = ImageDraw.Draw(im); f = font(CARLITO, h / 5 * .36); r = random.Random(seed); u = (w * (.80 if num else 1)) / 15; v = h / 5
+    for j, (let, a, b) in enumerate(rows):
+        x = 0
+        keys = [('', a)] + [(c, 1) for c in let] + [('', b)]
+        for c, k in keys:
+            if k <= 0: continue
+            t = 1 - .16 * (r.random() < .25) + r.uniform(-.03, .03); keycap(d, x + 2, j * v + 2, x + k * u - 2, (j + 1) * v - 2, tuple(q * t for q in col), c, f, ink); x += k * u
+    if num:
+        for j in range(5):
+            for i in range(3): x = w * .825 + i * u; keycap(d, x + 2, j * v + 2, x + u - 2, (j + 1) * v - 2, col, ('/*-', '789', '456', '123', '0.+')[j][i], f, ink)
+    return im
+
+
+ROWS = [('1234567890-=', 1, 2), ('QWERTYUIOP[]', 1.5, 1.5), ("ASDFGHJKL;'", 1.8, 2.2), ('ZXCVBNM,./', 2.3, 2.7), ('', 1.3, 0)]
+
+
+@art
+def keyboard():
+    im = board(1360, 420, (168, 160, 138), (44, 42, 40, 255), (78, 72, 60, 255), ROWS); d = ImageDraw.Draw(im); u = 1360 * .8 / 15; x = 0
+    for k, l in ((1.4, ''), (1.2, ''), (1.4, ''), (6, ''), (1.4, ''), (1.2, ''), (2.4, '')): keycap(d, x + 2, 338, x + k * u - 2, 418, (160, 152, 130) if k < 5 else (172, 164, 142)); x += k * u
+    save(im, 'keyboard')
+
+
+@art
+def lapkeys():
+    im = board(1200, 430, (40, 41, 44), (150, 150, 148, 255), (12, 12, 13, 255), ROWS, False, 3); d = ImageDraw.Draw(im); u = 1200 / 15; x = 0
+    for k in (1.2, 1.2, 1.2, 6, 1.2, 1.2, 3): keycap(d, x + 2, 346, x + k * u - 2, 428, (40, 41, 44) if k < 5 else (52, 53, 55)); x += k * u
+    save(im, 'lapkeys')
+
+
+@art
+def padkeys():
+    """12 keys of the door: four of them are rubbed bare (1 4 7 0)"""
+    w, h = 480, 640; im = new(w, h); d = ImageDraw.Draw(im); f = font(CARLITO, 104)
+    for i, c in enumerate('123456789*0#'):
+        x, y = 80 + (i % 3) * 160, 80 + (i // 3) * 160; worn = c in '1470'; text(d, (x, y + 4), c, f, (150, 146, 134, 90) if worn else (226, 224, 214, 255))
+        if worn:
+            r = random.Random(i)
+            for k in range(9): m = r.randint(22, 46); ox, oy = r.randint(-14, 14), r.randint(-14, 14); d.ellipse([x + ox - m, y + oy - m, x + ox + m, y + oy + m], fill=(164, 160, 148, 46))
+    save(im, 'padkeys')
+
+
+@art
+def counterpanel():
+    """front of the counting machine: window of the display, keys with signs, an empty label"""
+    w, h = 1000, 380; im = new(w, h, (44, 46, 50, 255)); d = ImageDraw.Draw(im); d.rounded_rectangle([34, 40, 560, 230], 14, fill=(9, 11, 11, 255), outline=(84, 86, 88, 255), width=5); f = font(CARLITO, 40)
+    for i, c in enumerate(('START', 'CLEAR', 'ADD', 'BATCH')): x = 40 + i * 132; d.rounded_rectangle([x, 270, x + 116, 342], 12, fill=((112, 40, 34, 255) if i == 1 else (52, 92, 66, 255) if i == 0 else (150, 148, 138, 255))); text(d, (x + 58, 307), c, font(CARLITO, 30), (232, 230, 220, 255) if i < 2 else (34, 34, 36, 255))
+    for i in range(12): x, y = 640 + i % 3 * 112, 44 + i // 3 * 78; d.rounded_rectangle([x, y, x + 96, y + 62], 10, fill=(158, 154, 142, 255)); text(d, (x + 48, y + 32), '123456789C0='[i], f, (30, 30, 32, 255))
+    save(im, 'counterpanel')
+
+
+def srv(w, h, col):
+    im = new(w, h, (*col, 255)); return im, ImageDraw.Draw(im)
+
+
+def holes(d, x0, y0, x1, y1, s=11, r=4, c=(6, 6, 7, 255)):
+    for j, y in enumerate(range(int(y0), int(y1), int(s * .87))):
+        for x in range(int(x0 + (j % 2) * s / 2), int(x1), s): d.ellipse([x - r, y - r, x + r, y + r], fill=c)
+
+
+@art
+def servers():
+    """faces of the machines in the rack, 1720 wide. srv0: 12 drives, srv1: vents and two drives, srv2: switch, srv3: power, srv4: blank"""
+    im, d = srv(1720, 320, (30, 31, 33))
+    for i in range(12):
+        x, y = 60 + (i % 4) * 400, 18 + (i // 4) * 96; d.rounded_rectangle([x, y, x + 386, y + 86], 6, fill=(46, 47, 50, 255), outline=(12, 12, 13, 255), width=4); holes(d, x + 110, y + 18, x + 350, y + 74); d.rounded_rectangle([x + 16, y + 14, x + 84, y + 72], 6, fill=(70, 72, 75, 255)); d.rectangle([x + 26, y + 58, x + 74, y + 64], fill=(14, 14, 15, 255))
+    save(im, 'srv0')
+    im, d = srv(1720, 160, (40, 41, 43)); holes(d, 420, 20, 1300, 145, 13, 5)
+    for i in range(2): x = 60 + i * 170; d.rounded_rectangle([x, 22, x + 156, 138], 6, fill=(60, 61, 64, 255), outline=(12, 12, 13, 255), width=4); d.rectangle([x + 20, 104, x + 130, 112], fill=(16, 16, 17, 255))
+    d.rounded_rectangle([1360, 30, 1650, 130], 8, fill=(18, 18, 19, 255)); d.rectangle([1384, 58, 1470, 74], fill=(150, 150, 140, 255)); d.rectangle([1384, 88, 1440, 98], fill=(110, 110, 104, 255)); save(im, 'srv1')
+    im, d = srv(1720, 160, (52, 56, 60)); d.rounded_rectangle([50, 16, 1480, 144], 6, fill=(20, 21, 22, 255))
+    for i in range(24): x = 64 + i * 59; d.rectangle([x, 30, x + 48, 76], fill=(6, 6, 7, 255), outline=(110, 108, 96, 255), width=3); d.rectangle([x, 86, x + 48, 130], fill=(6, 6, 7, 255), outline=(110, 108, 96, 255), width=3)
+    save(im, 'srv2')
+    im, d = srv(1720, 320, (24, 25, 26)); holes(d, 60, 30, 620, 300, 16, 6); d.rounded_rectangle([700, 60, 1040, 200], 10, fill=(44, 60, 52, 255), outline=(90, 92, 92, 255), width=6); d.ellipse([1130, 80, 1230, 180], fill=(60, 62, 64, 255), outline=(12, 12, 12, 255), width=6); holes(d, 1300, 30, 1680, 300, 16, 6)
+    for i in range(4): d.ellipse([720 + i * 80, 236, 746 + i * 80, 262], fill=(12, 13, 13, 255))
+    save(im, 'srv3')
+    im, d = srv(1720, 160, (34, 35, 37)); [d.ellipse([x - 10, y - 10, x + 10, y + 10], fill=(96, 96, 94, 255)) for x in (30, 1690) for y in (36, 124)]; save(im, 'srv4')
+
+
+@art
+def vents():
+    """slots of a plastic case"""
+    im = new(600, 300); d = ImageDraw.Draw(im)
+    for i in range(11): d.rounded_rectangle([20, 14 + i * 26, 580, 26 + i * 26], 6, fill=(14, 13, 12, 245))
+    save(im, 'vents')
+
+
+@art
+def cctvpanel():
+    """right side of a camera monitor: knobs' marks and a paper strip with the number"""
+    im = new(260, 760); d = ImageDraw.Draw(im); f = font(CARLITO, 34); W = (196, 196, 188, 255)
+    for i, s in enumerate(('BRIGHT', 'CONT', 'V-HOLD')):
+        y = 320 + i * 152; text(d, (130, y + 74), s, f, W)
+        for k in range(9): a = math.radians(150 + k * 30); d.line([(130 + 48 * math.cos(a), y + 48 * math.sin(a)), (130 + 58 * math.cos(a), y + 58 * math.sin(a))], fill=W, width=4)
+    holes(d, 40, 40, 230, 250, 24, 8, (8, 8, 8, 255)); save(im, 'cctvpanel')
+
+
+@art
+def camlabels():
+    """strips of tape with pen: what the camera sees"""
+    r = random.Random(2)
+    for i, s in enumerate(('FRONT', 'MACHINES', 'BACK DOOR', 'STAIRS', 'COUNT', 'SAFE', 'LANE', 'ROOF', 'HALL')):
+        im = new(420, 84, (196, 188, 160, 245)); d = ImageDraw.Draw(im); text(d, (210 + r.randint(-20, 20), 42), s, pen(66), (28, 28, 34, 255), rot=r.uniform(-2, 2), im=im); save(im, f'cam{i}')
+
+# ------------------------------------------------------------------ laundry
+@art
+def washpanel():
+    w, h = 1100, 260; im = new(w, h, (150, 152, 150, 255)); d = ImageDraw.Draw(im); f = font(CARLITO, 34); K = (36, 38, 40, 255)
+    d.rounded_rectangle([20, 18, 400, 242], 16, fill=(40, 58, 62, 255))
+    for i, s in enumerate(('HOT', 'WARM', 'COLD')): d.ellipse([52, 48 + i * 64, 84, 80 + i * 64], fill=((150, 52, 40, 255), (176, 130, 60, 255), (62, 98, 132, 255))[i], outline=(200, 200, 194, 255), width=4); d.text((104, 64 + i * 64), s, font=f, fill=(220, 220, 212, 255), anchor='lm')
+    for i in range(3): d.line([(250, 64 + i * 64), (370, 64 + i * 64)], fill=(96, 112, 114, 255), width=8)
+    for k in range(12): a = math.radians(k * 30 - 90); d.line([(560 + 78 * math.cos(a), 130 + 78 * math.sin(a)), (560 + 96 * math.cos(a), 130 + 96 * math.sin(a))], fill=K, width=6)
+    d.rounded_rectangle([720, 40, 850, 220], 10, fill=(52, 54, 56, 255)); d.rounded_rectangle([774, 66, 796, 150], 8, fill=(6, 6, 7, 255)); text(d, (785, 190), 'COINS', font(CARLITO, 32), (214, 212, 204, 255)); d.rounded_rectangle([890, 40, 1080, 220], 10, outline=K, width=5); text(d, (985, 92), 'START', f, K); save(im, 'washpanel')
+
+
+@art
+def drypanel():
+    w, h = 1100, 160; im = new(w, h, (46, 60, 62, 255)); d = ImageDraw.Draw(im); f = font(CARLITO, 40); W = (214, 212, 202, 255)
+    for i, s in enumerate(('LOW', 'MED', 'HIGH')): x = 90 + i * 150; d.ellipse([x - 26, 30, x + 26, 82], fill=(140, 138, 128, 255), outline=(20, 22, 22, 255), width=5); text(d, (x, 116), s, f, W)
+    d.rounded_rectangle([560, 34, 700, 126], 8, fill=(8, 10, 10, 255), outline=(120, 122, 120, 255), width=5); d.rounded_rectangle([800, 24, 960, 136], 10, fill=(150, 150, 146, 255)); d.rounded_rectangle([872, 40, 888, 100], 6, fill=(6, 6, 7, 255)); save(im, 'drypanel')
+
+
+@art
+def cards():
+    """hand written cards in the laundry"""
+    for n, s, sz in (('nochange', ('NO', 'CHANGE'), 150), ('broken', ('OUT OF', 'ORDER'), 140), ('back', ('BACK', 'AT 6'), 150)):
+        w, h = 640, 440; im = new(w, h); d = ImageDraw.Draw(im); d.polygon([(22, 26), (w - 26, 18), (w - 18, h - 24), (28, h - 20)], fill=(206, 200, 180, 255)); r = random.Random(n)
+        for i, q in enumerate(s): text(d, (w / 2 + r.randint(-14, 14), 150 + i * 150), q, pen(sz), (24, 26, 40, 255) if n != 'broken' else (128, 34, 28, 255), rot=r.uniform(-3, 3), im=im); text(d, (w / 2 + r.randint(-10, 14) + 3, 151 + i * 150), q, pen(sz), (24, 26, 40, 160) if n != 'broken' else (128, 34, 28, 150), rot=r.uniform(-3, 3), im=im)
+        for x, y, a in ((60, 24, -38), (w - 60, 24, 40)): t = new(170, 64, (188, 170, 116, 175)).rotate(a, expand=True, resample=Image.BICUBIC); im.alpha_composite(t, (max(0, int(x - t.width / 2)), max(0, int(y - t.height / 2))))
+        save(im, 'card_' + n)
+
+
+@art
+def boxmarks():
+    """pen and print on cardboard boxes"""
+    ink = (36, 30, 26, 235)
+    for n, s in (('hangers', 'HANGERS'), ('sheets', 'SHEETS 12'), ('towels', 'TOWELS'), ('fri', 'FRI  2/3')):
+        im = new(640, 200); d = ImageDraw.Draw(im); text(d, (320, 100), s, pen(140), ink, rot=random.Random(n).uniform(-4, 4), im=im); save(im, 'mark_' + n)
+    im = new(420, 200); d = ImageDraw.Draw(im)
+    for k in (0, 1): x = 90 + k * 110; d.polygon([(x, 20), (x + 44, 70), (x + 20, 70), (x + 20, 150), (x - 20, 150), (x - 20, 70), (x - 44, 70)], fill=ink)
+    d.rectangle([30, 164, 370, 176], fill=ink); save(im, 'mark_up')
+
+
+if __name__ == '__main__':
+    for n in sys.argv[1:] or list(DO): DO[n]()

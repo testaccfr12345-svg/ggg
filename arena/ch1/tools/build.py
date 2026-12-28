@@ -1,0 +1,246 @@
+#!/usr/bin/env python3
+"""build.py OUT.rbxl [--dev] [--map NAME] [--fresh] : the whole game place out of the sources, by one command.
+
+  --dev        test tools go in too (dev/: GunTuner, BugReport, Fly, soldiers on the test ground)
+  --map NAME   only this map, and the game starts right in it, without the menu (NAME as in build/manifest.txt, "none" = the empty ground)
+  --fresh      forget the cache, run every step
+Runs the steps of build/manifest.txt in an edit window without a screen. What a step with makes=... built is kept: next time it is only
+put in again, unless the step, its data or an asset it uses has changed. Comes out the same every time.
+"""
+import argparse, base64, glob, hashlib, json, os, re, sys, time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import core, assets
+from core import CH1, REPO, SCRATCH, Table, Trouble, LuaError
+
+BUILD, CACHE = CH1 / "build", SCRATCH / "cache/build"
+PLACES = {"shared": (["ReplicatedStorage"], "ModuleScript"), "client": (["StarterPlayer", "StarterPlayerScripts"], "LocalScript"),
+          "server": (["ServerScriptService"], "Script"), "missions": (["ReplicatedStorage", "Missions"], "ModuleScript"),
+          "gui": (["StarterGui", "MainMenu"], "LocalScript")}
+
+
+def scripts(dev=False, menu=True):
+    """[{file, parent, class, name, source, off}] of src/ (and dev/). Name.lua = ModuleScript, Name.client.lua, Name.server.lua. First line `--@off why` = built in, but switched off"""
+    out = []
+    folders = [(CH1 / "src" / k, k) for k in PLACES] + ([(CH1 / "dev", "dev")] if dev else [])
+    for top, kind in folders:
+        for f in sorted(top.rglob("*.lua")):
+            if kind == "gui" and not menu:
+                continue
+            m = re.match(r"(.+?)(\.client|\.server)?\.lua$", f.name)
+            cls = {".client": "LocalScript", ".server": "Script"}.get(m[2], "ModuleScript")
+            if kind == "dev":
+                if f.parent != top:
+                    continue
+                parent = PLACES["client"][0] if m[2] == ".client" else PLACES["server"][0] if m[2] == ".server" else None
+                if parent is None:
+                    continue
+            else:
+                parent = PLACES[kind][0] + list(f.parent.relative_to(top).parts)
+            src = f.read_text()
+            off = re.match(r"--@off ?(.*)", src)
+            out.append({"file": str(f.relative_to(CH1)), "parent": parent, "class": cls, "name": m[1], "source": src, "off": (off[1].strip() or "no reason given") if off else None})
+    seen = {}
+    for s in out:
+        k = ("/".join(s["parent"]), s["name"])
+        if k in seen:
+            raise Trouble(f"two scripts with the same place and name: {seen[k]} and {s['file']}")
+        seen[k] = s["file"]
+    return out
+
+
+class Step:
+    def __init__(s, line):
+        w = line.split()
+        s.file, s.name = BUILD / w[0], w[0]
+        s.flags, s.data = {}, []
+        for x in w[1:]:
+            if "/" in x and "=" not in x:
+                s.data.append(x)
+            elif x != "-":
+                k, _, v = x.partition("=")
+                s.flags[k] = v or True
+        if not s.file.exists():
+            raise Trouble(f"build/manifest.txt names {s.name}, the file is not there")
+        s.makes = str(s.flags["makes"]).split(",") if "makes" in s.flags else []
+
+    def files(s):
+        """{name for K.data: text}"""
+        out = {}
+        for d in s.data:
+            fixed = d.split("*")[0].rsplit("/", 1)[0]
+            found = sorted(glob.glob(str(REPO / d)))
+            if not found:
+                raise Trouble(f"{s.name}: no data file {d}")
+            for f in found:
+                key = str(Path(f).relative_to(REPO / fixed)) if "*" in d else Path(f).name
+                out[key] = Path(f).read_text()
+        return out
+
+
+def manifest():
+    return [Step(l) for l in (BUILD / "manifest.txt").read_text().splitlines() if l.strip() and not l.startswith("#")]
+
+
+def sha(*x):
+    h = hashlib.sha1()
+    for t in x:
+        h.update(t if isinstance(t, bytes) else str(t).encode())
+        h.update(b"\0")
+    return h.hexdigest()[:20]
+
+
+def friendly(text, name):
+    return text.replace("mcp:", name + ":")
+
+
+HEAD = 'local K = require(game:GetService("ServerStorage").BuildKit) '
+TAKE = """local out = Instance.new("Folder")
+for i, path in game:GetService("HttpService"):JSONDecode([==[%s]==]) do
+	local o = game
+	for w in string.gmatch(path, "[^%%.]+") do o = if o == game then game:GetService(w) else o:FindFirstChild(w) if not o then error(path .. " was not made") end end
+	local c = o:Clone() c:SetAttribute("BuildPath", path) c.Parent = out
+end
+local b = game:GetService("SerializationService"):SerializeInstancesAsync({ out })
+return buffer.tostring(game:GetService("EncodingService"):Base64Encode(b))"""
+PUT = """local b = game:GetService("EncodingService"):Base64Decode(buffer.fromstring(_G.BUILD_MODEL)) _G.BUILD_MODEL = nil
+local top = game:GetService("SerializationService"):DeserializeInstancesAsync(b)[1]
+for _, o in top:GetChildren() do
+	local path = o:GetAttribute("BuildPath") o:SetAttribute("BuildPath", nil)
+	local p = game
+	local words = string.split(path, ".")
+	for i = 1, #words - 1 do p = if p == game then game:GetService(words[i]) else p:FindFirstChild(words[i]) or K.folder(p, words[i]) end
+	local old = p:FindFirstChild(words[#words]) if old then old:Destroy() end
+	o.Parent = p
+end"""
+
+
+def build(out, dev=False, only=None, fresh=False, quiet=False, wait=1200):
+    t0 = time.time()
+    table = Table().d
+    lost = assets.missing()
+    if lost:
+        core.say(f"{len(lost)} assets are not in the store, filling it (tools/assets.py fill)")
+        _, bad = assets.fill()
+        if bad:
+            core.say("still missing: " + "; ".join(bad[:5]))
+    steps = manifest()
+    maps = [s.flags["map"] for s in steps if "map" in s.flags]
+    if only and only != "none" and only not in maps:
+        raise Trouble(f"--map {only}: the manifest knows {', '.join(maps) or 'no map'} (and none)")
+    steps = [s for s in steps if (dev or "dev" not in s.flags) and ("map" not in s.flags or not only or s.flags["map"] == only) and not (only and "menu" in s.flags)]
+    kit, base = (BUILD / "kit.lua").read_text(), BUILD / "base.rbxlx"
+    CACHE.mkdir(parents=True, exist_ok=True)
+    used_hash = lambda names: sha(*[n + json.dumps(table.get(n)) for n in sorted(names)])
+    keys, lines, times = {}, [], []
+    with core.Window(base, who="build " + Path(out).name, wait=wait) as w:
+        t1 = time.time()
+        w.lua("local m = Instance.new('ModuleScript') m.Name = 'BuildKit' m.Source = " + quote(kit) + " m.Parent = game:GetService('ServerStorage')\n"
+              "require(m).start(game:GetService('HttpService'):JSONDecode(" + quote(json.dumps(table)) + "))\n"
+              f"_G.BUILD_FLAGS = {{ dev = {str(dev).lower()}, map = {quote(only) if only else 'nil'} }}")
+        for s in steps:
+            t = time.time()
+            code, data = s.file.read_text(), s.files()
+            if s.name.startswith("90_scripts"):
+                data["scripts"] = json.dumps(scripts(dev, not only))
+            mark = sha(kit, code, *[k + v for k, v in sorted(data.items())], *[keys.get(a, "") for a in str(s.flags.get("after", "")).split(",")])
+            keys[s.name] = mark
+            meta, how = CACHE / f"{mark}.json", "built"
+            if s.makes and not fresh and meta.exists():
+                m = json.loads(meta.read_text())
+                f = CACHE / f"{mark}_{used_hash(m['used'])}.b64"
+                keys[s.name] = f.stem
+                if f.exists():
+                    w.lua("_G.BUILD_MODEL = " + quote(f.read_text()))
+                    w.lua(HEAD + PUT)
+                    lines += [f"{s.name}: {x}" for x in m["lines"]]
+                    how = "kept"
+            if how == "built":
+                w.lua("_G.BUILD_DATA = {}\n" + "\n".join(f"_G.BUILD_DATA[ {quote(k)} ] = {quote(v)}" for k, v in data.items()) + "\n" + HEAD + "K.used = {}")
+                try:
+                    printed, _ = w.lua(HEAD + code)
+                except LuaError as e:
+                    raise Trouble(f"step {s.name} stopped: " + friendly(str(e), "build/" + s.name))
+                _, back = w.lua(HEAD + "local u = {} for n in K.used do table.insert(u, n) end return game:GetService('HttpService'):JSONEncode({ lines = K.lines(), used = u })")
+                m = json.loads(back[0])
+                m["used"] = m["used"] or []
+                m["lines"] = [friendly(x, s.name) for x in printed] + (m["lines"] or [])
+                lines += [f"{s.name}: {x}" for x in m["lines"]]
+                if s.makes:
+                    try:
+                        _, back = w.lua(TAKE % json.dumps(s.makes))
+                    except LuaError as e:
+                        raise Trouble(f"step {s.name}: " + str(e))
+                    f = CACHE / f"{mark}_{used_hash(m['used'])}.b64"
+                    f.write_text(back[0])
+                    meta.write_text(json.dumps(m))
+                    keys[s.name] = f.stem
+            times.append(f"{s.name.split('.')[0]} {time.time() - t:.1f}{'' if how == 'built' else ' (kept)'}")
+        if only:
+            w.lua(f"workspace:SetAttribute('StartMap', {quote(only)})")
+        t2 = time.time()
+        _, back = w.lua(HEAD + (BUILD / "check.lua").read_text())
+        report = json.loads(back[0])
+        w.lua("game:GetService('ServerStorage').BuildKit:Destroy() _G.BUILD_DATA = nil")
+        out = Path(out).resolve()
+        out.parent.mkdir(parents=True, exist_ok=True)
+        tmp = out.with_name(out.stem + ".building.rbxl")
+        w.call("save_place", {"file": str(tmp)})
+        t3 = time.time()
+    problems = list(report["problems"] or [])
+    ids = {}
+    for n, e in table.items():
+        ids[str(e["id"])] = n
+    for i, where in (report["ids"] or {}).items():
+        if i not in ids:
+            problems.append(f"asset {i} is not in assets/ids.json, used by {where}")
+        elif not list(core.STORE.glob(i + ".*")):
+            problems.append(f"asset {ids[i]} ({i}) is not in the store, used by {where}")
+    for s in scripts(dev, not only):  # numbers typed into scripts
+        for i in sorted(set(re.findall(r"rbxassetid://(\d{5,16})\b|\b(\d{12,16})\b", s["source"]))):
+            i = i[0] or i[1]
+            if i not in ids:
+                problems.append(f"{s['file']}: asset {i} is not in assets/ids.json")
+    os.replace(tmp, out)
+    if not quiet:
+        for l in lines:
+            print(" ", l)
+        print(f"{out}  {out.stat().st_size / 1e6:.1f} MB  fingerprint {report['print']}")
+        print(f"  {report['text']}")
+        print(f"  {time.time() - t0:.1f} s: start {t1 - t0:.1f}, " + ", ".join(times) + f", check {t3 - t2:.1f}")
+        for p in problems[:40]:
+            print("  PROBLEM", p)
+        if len(problems) > 40:
+            print(f"  ... and {len(problems) - 40} more")
+    return problems
+
+
+def quote(text):
+    """a Luau long string that can hold anything"""
+    n = 0
+    while "]" + "=" * n + "]" in text or text.endswith("]" + "=" * n):
+        n += 1
+    e = "=" * n
+    return f"[{e}[\n{text}]{e}]"
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("out")
+    p.add_argument("--dev", action="store_true")
+    p.add_argument("--map")
+    p.add_argument("--fresh", action="store_true")
+    p.add_argument("--wait", type=int, default=1200, help="seconds to wait for a free engine")
+    a = p.parse_args()
+    if not a.out.endswith((".rbxl", ".rbxlx")):
+        raise Trouble("OUT has to end with .rbxl")
+    return 1 if build(a.out, a.dev, a.map, a.fresh, wait=a.wait) else 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except Trouble as e:
+        print("ERROR", e)
+        sys.exit(2)

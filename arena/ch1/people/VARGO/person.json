@@ -1,0 +1,20 @@
+{
+ "who": "VARGO",
+ "about": "about 55, very calm, collects on Fridays",
+ "skin": [150, 102, 72],
+ "face": {"seed": 5, "ex": 0.160, "ey": 0.108, "ew": 0.136, "h": 0.031, "brow": [0.172, 0.212, 0.196], "bt": 0.040, "bcol": [62, 55, 50], "bags": 0.55, "lines": 0.62, "frown": 0.50, "stub": 0.5, "scol": [96, 90, 84], "mouth": 0.215, "mdrop": 0.010, "age": 1.0, "shadow": 0.58, "iris": [40, 28, 20], "spark": 0.1},
+ "hair": {"style": "short", "color": [86, 82, 78], "grey": 0.5},
+ "hat": {"type": "cowboy", "color": [222, 204, 164], "band": [78, 54, 38]},
+ "wear": [
+  {"type": "shirt", "color": [226, 221, 208], "collar": "closed", "cuff": 0.15, "buttons": [236, 230, 216], "dirt": 0.25},
+  {"type": "waistcoat", "color": [38, 36, 38], "dirt": 0.2}
+ ],
+ "bottom": {"type": "trousers", "cloth": "wool", "color": [94, 94, 100], "dirt": 0.3},
+ "belt": {"color": [38, 28, 22], "buckle": "gold", "size": [0.34, 0.23]},
+ "shoes": {"type": "chelsea", "color": [30, 27, 26], "worn": 0.3, "dirt": 0.35},
+ "extras": [
+  {"type": "chain", "metal": "gold", "on": "outer", "low": 0.36, "wide": 0.34, "hangs": "medal"},
+  {"type": "ring", "side": "left", "metal": "gold"},
+  {"type": "bracelet", "side": "left", "metal": "gold"}
+ ]
+}
