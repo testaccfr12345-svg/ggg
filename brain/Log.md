@@ -1011,3 +1011,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28: Night horde failed the kid test (1 of 8, no danger, he looks bored). Next thumbnail: giant bear attacking him at his hut.
 - 2026-12-28: Bear attack thumbnail 3 of 8 in the kid test (live one 1 of 8). Fixing: brighter, blue, bear face closer, no grass.
 - 2026-12-28: Bear thumbnail 5 of 8 in the kid test, live one 0 of 8. Turning the bear face to the front next.
+- 2026-12-28: Sent 2 bear thumbnails to pick from (A 5 of 8, B 4 of 8 in the kid test). Asked if the bear may get scarier than in the game. Nothing uploaded.
