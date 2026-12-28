@@ -1102,7 +1102,10 @@ function ORDER.run(me, where) -- something happened there: he drops everything a
 		set(me, "Mood", "angry")
 		rise(me, true)
 		pose(me, "stand")
-		step(me, place(where).Position, { speed = me.C.run, slack = 1 })
+		local cf = place(where)
+		if cf then
+			step(me, cf.Position, { speed = me.C.run, slack = 1 })
+		end
 		local y = Senses.you()
 		if y then
 			me.lastKnown = y.at -- they heard where it was

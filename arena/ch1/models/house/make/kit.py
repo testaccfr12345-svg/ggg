@@ -124,9 +124,9 @@ class Shape:
             cc = [(math.cos(2 * math.pi * j / n) * rr0, math.sin(2 * math.pi * j / n) * rr0 - rr0 * 4) for j in range(n)]
             f.append(tuple(range(n))); g.append(cc); f.append(tuple((N - 1) * n + j for j in range(n))[::-1]); g.append([(x + rr0 * 4, y) for x, y in cc][::-1])
         return s.add(v, f, g, mat, True, share, px, tint)
-    def sweep(s, path, prof, mat, up=(0, 0, 1), closed=False, soft=False, share=None, px=1, tint=None, each=False, caps=False):
+    def sweep(s, path, prof, mat, up=(0, 0, 1), closed=False, soft=False, share=None, px=1, tint=None, each=False, caps=False, inner=0):
         """a moulding: prof = [(a, b)] with a = to the left of the way (seen from `up`), b = along `up`. Corners are cut on the mitre.
-        order of prof: up at the inner side, across, down at the outer side. soft = bent wood (one long strip), else one board per leg"""
+        order of prof: up at the inner side, across, down at the outer side. soft = bent wood (one long strip), else one board per leg. inner = so many legs at both ends only show the way for the mitre"""
         p = [Vector(q) for q in path]; N = len(p); up = Vector(up).normalized(); M = N if closed else N - 1; d = [(p[(i + 1) % N] - p[i]).normalized() for i in range(M)]; S = [up.cross(q).normalized() for q in d]; v = []
         for i in range(N):
             a = S[i - 1] if (i or closed) else S[0]; b = S[i % M] if (i < M or closed) else S[M - 1]; m = (a + b) / max(.2, 1 + a.dot(b)); v += [p[i] + m * x + up * y for x, y in prof]
@@ -135,7 +135,7 @@ class Shape:
         L = [0]
         for i in range(M): L.append(L[-1] + (p[(i + 1) % N] - p[i]).length)
         F = [[] for _ in range(M)]; Q = [[] for _ in range(M)]
-        for i in range(M):
+        for i in range(inner, M - inner):
             for j in range(n - 1):
                 q = (i * n + j, ((i + 1) % N) * n + j, ((i + 1) % N) * n + j + 1, i * n + j + 1); F[i].append(q)
                 if soft: Q[i].append([(L[i], c[j]), (L[i + 1], c[j]), (L[i + 1], c[j + 1]), (L[i], c[j + 1])])

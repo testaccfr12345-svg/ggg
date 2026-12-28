@@ -99,6 +99,7 @@ function DO.kill(plr) plr.Character.Humanoid.Health = 0 end -- past Vitals, as a
 function DO.health(plr) return plr.Character.Humanoid.Health end
 function DO.shot(plr) plr:SetAttribute("ShotAt", Hub.now()) end
 function DO.gun(plr, rounds) plr.Character.Humanoid:EquipTool(Loadout.give(plr, "USP Compact", rounds, 24)) end
+function DO.flag(_, name, on) require(SSS.Maps).flag(require(SSS.Maps).now(), name, on) end -- only the map shows it, the mission does not know
 function DO.done() workspace:SetAttribute("BotDone", true) end -- the run may end now
 function DO.have(plr) return Loadout.have(plr) end
 function DO.orders() local o = orders orders = {} return o end
