@@ -9,7 +9,7 @@ for _, n in { "Moving", "Marks", "Areas", "Uses", "Paths" } do
 end
 local LOOK = { -- material, picture, colour
 	floor = { "Concrete", "M4_Floor" }, floorwet = { "Concrete", "M4_Floor", { 176, 186, 194 } }, rampwet = { "Concrete", "M4_Ramp" }, slab = { "Concrete", "M1_SlabWet" }, asphalt = { "Asphalt", "M1_AsphaltWet" },
-	wall = { "Concrete", "M4_Wall" }, ceil = { "Concrete", "M4_Ceil" }, pillar = { "Concrete", "M4_Wall" }, booth = { "Concrete", "M1_Plaster", { 214, 212, 200 } }, lino = { "Concrete", "M4_Floor", { 196, 190, 172 } },
+	wall = { "Concrete", "M4_Wall" }, ceil = { "Concrete", "M4_Ceil" }, pillar = { "Concrete", "M4_Wall" }, booth = { "Concrete", "M1_Plaster", { 214, 212, 200 } }, path = { "Concrete", "M4_Floor", { 206, 208, 200 } }, stair = { "Concrete", "M4_Floor", { 232, 232, 224 } }, lino = { "Concrete", "M4_Floor", { 196, 190, 172 } },
 	plaster = { "Concrete", "M1_Plaster" }, brick = { "Brick", "M1_BrickGrey" }, dark = { "Concrete", "M4_Wall", { 70, 74, 78 } }, band = { "Concrete", "M4_Band" }, steel = { "Metal", "HitMetal", { 104, 112, 112 } }, paint = { "Concrete", "", { 206, 210, 200 } },
 }
 local GREEN = { 58, 88, 80 } -- the old paint of the house on rails and doors
@@ -91,7 +91,7 @@ for _, s in L.stairs do
 	local d, h = (s.zHigh - s.zLow) / s.steps, (s.y1 - s.y0) / s.steps
 	for i = 0, s.steps - 1 do -- each step goes down to the floor: nobody looks under the stairs
 		local a = s.zLow + d * i
-		M:box(s.x0, s.x1, s.base, s.y0 + h * (i + 1), math.min(a, a + d), math.max(a, a + d), LOOK.slab, "Ground", "Step", { CanCollide = false })
+		M:box(s.x0, s.x1, s.base, s.y0 + h * (i + 1), math.min(a, a + d), math.max(a, a + d), LOOK.stair, "Ground", "Step", { CanCollide = false })
 	end
 	local w = K.new("WedgePart", F.Ground, { Name = "Ramp", Anchored = true, Transparency = 1, Material = Enum.Material.Concrete, CanTouch = false, CastShadow = false })
 	w.Size = V(s.x1 - s.x0, s.y1 - s.y0, math.abs(s.zHigh - s.zLow))
@@ -229,6 +229,9 @@ do -- the door to the cap: shut until car_open
 	say(d, { Seconds = 0.8, Sound = "car_doors" })
 	d.Parent = F.Moving
 end
+for _, n in { "HeadL", "HeadR" } do
+	cars.HatCar[n].Color = Color3.fromRGB(70, 76, 80)
+end
 cars.HatCar.WinRR.CFrame *= CF(0, -0.32, 0) -- open a finger
 local inside = her:GetPivot()
 local cap = thing("Cap", { Kind = "item", Id = "cap" }, "Props")
@@ -294,7 +297,12 @@ do
 	prop("BoothClock", CF(-3, 21.4, -76.5), { yaw = 180 })
 	prop("BoothNote", CF(-6.7, 20.9, -87.45), { yaw = 0 })
 	prop("BoothNote", CF(-13.46, 21.6, -79.6), { yaw = 90, scale = 1 })
-	prop("ArmchairOld", CF(-2.5, y, -78.9), { yaw = 205 }) -- the one with the hole, for the night
+	local chair = prop("ArmchairOld", CF(-2.5, y, -78.9), { yaw = 205 }) -- for the night
+	for _, p in chair:GetDescendants() do
+		if p:IsA("SurfaceAppearance") then
+			p.Color = Color3.fromRGB(112, 128, 138)
+		end
+	end
 	prop("Locker", CF(-0.95, y, -82.6), { yaw = -90, scale = 0.95 }).Name = "BoothCabinet"
 	prop("DoorMat", CF(-2.6, y, -84), { yaw = 90 })
 	M:put("RadioGrey", CF(-12.9, 18.27, -84.9), { yaw = 80, folder = "Props" })
@@ -306,6 +314,9 @@ do
 	prop("It_Flask", CF(-5.5, y + 0.97, -79.6), {})
 	prop("It_Notebook", CF(-4.7, y + 0.97, -79.4), { yaw = 40 })
 	prop("LevelSign", CF(-2.6, 23.24, -88.02), { yaw = 180, scale = 0.95 })
+	for _, w in { { -14, -12, 15, 18.2, -88.05, -88 }, { -12, -6, 15, 18.0, -88.05, -88 }, { -6, -5, 15, 18.2, -88.05, -88 }, { -14.05, -14, 15, 18.0, -88, -76 }, { -14, 0, 15, 18.0, -76, -75.95 }, { -14, 0, 23.98, 24.55, -88.12, -88 }, { -14.12, -14, 23.98, 24.55, -88, -76 } } do -- green paint outside, like the whole house
+		M:box(w[1], w[2], w[3], w[4], w[5], w[6], LOOK.band, "Props", "BoothPaint", NO)
+	end
 	prop("LevelSign", CF(-28, 21.4, -83.2), { yaw = 90 })
 end
 
@@ -379,6 +390,17 @@ for _, n in L.noises do
 end
 for _, r in L.rooms do
 	say(M:part(V(r[3] - r[2], r[7] - r[6], r[5] - r[4]), V((r[2] + r[3]) / 2, (r[6] + r[7]) / 2, (r[4] + r[5]) / 2), { 0, 0, 0 }, "SmoothPlastic", "Fx", ghost("Room_" .. r[1])), { Room = r[1] })
+end
+
+do -- the running man over the first steps
+	local m = prop("ExitSign", CF(35.8, 9.2, 88), {})
+	for _, n in { "FaceA", "FaceB" } do
+		local p = m:FindFirstChild(n, true)
+		if not p:FindFirstChildOfClass("SurfaceAppearance") or not K.has("MN_Garage_C") then
+			p:ClearAllChildren()
+			p.TextureID, p.Material, p.Color = "", Enum.Material.Neon, Color3.fromRGB(52, 150, 92)
+		end
+	end
 end
 
 -- ===== lamps. Zone row1 .. row4 and main go dark with the flag dark_<zone> (word power), headlights burn with their flag flash<n>
@@ -464,9 +486,9 @@ M:start(V(table.unpack(L.start.at)), V(table.unpack(L.start.look)))
 M:sky("M1_SkySide", "M1_SkyUp", "M1_SkyDown")
 local C = Color3.fromRGB
 M:look({ -- midnight under the ground: the tubes make the light, the rest is cold and low. ClockTime 10: the "sun" is the moon
-	ClockTime = 10, Latitude = 75, Brightness = 0.25, Ambient = C(88, 101, 98), OutdoorAmbient = C(70, 82, 104), EnvDiffuse = 0.15, EnvSpecular = 0.6, Exposure = 0.2, ShiftTop = C(200, 215, 255),
+	ClockTime = 10, Latitude = 75, Brightness = 0.25, Ambient = C(68, 80, 84), OutdoorAmbient = C(70, 82, 104), EnvDiffuse = 0.15, EnvSpecular = 0.6, Exposure = 0.2, ShiftTop = C(200, 215, 255),
 	AtmoDensity = 0.26, AtmoOffset = 0, AtmoHaze = 1.4, AtmoColor = C(60, 72, 78), AtmoDecay = C(42, 50, 56),
-	CCContrast = 0.04, CCSaturation = -0.05, CCBrightness = 0.01, CCTint = C(248, 253, 250),
+	CCContrast = 0.1, CCSaturation = -0.08, CCBrightness = 0.01, CCTint = C(248, 253, 250),
 	BloomIntensity = 0.5, BloomSize = 18, BloomThreshold = 1.15,
 })
 M:done()

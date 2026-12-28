@@ -54,7 +54,7 @@ for n, a in dict(BoothFrontA=(-14, -12, 15, BT, B2, B2 + .5), BoothFrontSill=(-1
                  BoothBackA=(-14, -10.3, 15, BT, B3 - .5, B3), BoothBackSill=(-10.3, -4.3, 15, 18.2, B3 - .5, B3), BoothBackTop=(-10.3, -4.3, 23, BT, B3 - .5, B3), BoothBackB=(-4.3, 0, 15, BT, B3 - .5, B3)).items(): box(n, *a, 'booth')
 box('BoothRoof', B0, B1, BT, BT + .5, B2, B3, 'ceil')
 # ------------------------------------------------------------ the ramp (20 x 70): cars left, people behind the low wall
-slopes += [dict(name='RampLane', x0=RX0, x1=LANE, z0=RZ0, z1=RZ1, y0=0, y1=STREET, look='rampwet'), dict(name='RampPath', x0=LANE, x1=RX1, z0=RZ0, z1=RZ1, y0=0, y1=STREET, look='slab')]
+slopes += [dict(name='RampLane', x0=RX0, x1=LANE, z0=RZ0, z1=RZ1, y0=0, y1=STREET, look='rampwet'), dict(name='RampPath', x0=LANE, x1=RX1, z0=RZ0, z1=RZ1, y0=0, y1=STREET, look='path')]
 box('RampBed', RX0, RX1, -1, 0, RZ0, RZ1, 'wall', 'Ground'); box('RampFoot', RX0, RX1, -1, 0, RZ1, 0, 'rampwet', 'Ground')
 box('RampWallR', RX0 - 1, RX0, -1, 27, RZ0, 0, 'wall'); box('RampWallL', RX1, RX1 + 1, -1, 27, RZ0, 0, 'wall')
 SL = math.atan2(STREET, RZ1 - RZ0)
@@ -96,8 +96,8 @@ box('FanHouse', 51.2, 56, 0, 8.4, 48, 62, 'steel', 'Props');
 # the big fan in the end wall: model GarageFan, build step
 # ------------------------------------------------------------ exit stair: up along the wall, landing, back up to a door at street level
 stairs = [dict(x0=33.5, x1=39.2, zLow=90, zHigh=104, y0=0, y1=7.5, base=0, steps=11), dict(x0=39.8, x1=45, zLow=104, zHigh=90, y0=7.5, y1=15, base=0, steps=11)]
-box('StairLanding', 33.5, 45, 0, 7.5, 104, 110, 'slab', 'Ground'); box('StairMid', 39.2, 39.8, 0, 15, 90, 104, 'wall')
-box('StairTop', SX, 45, 14, 15, 74, 90, 'slab', 'Ground')
+box('StairLanding', 33.5, 45, 0, 7.5, 104, 110, 'stair', 'Ground'); box('StairMid', 39.2, 39.8, 0, 15, 90, 104, 'wall')
+box('StairTop', SX, 45, 14, 15, 74, 90, 'stair', 'Ground')
 box('ShaftW', SX - 1, SX, CEIL, 26, 73, 111, 'wall'); box('ShaftE', 45, 46, CEIL, 26, 73, 111, 'wall'); box('ShaftS', SX - 1, 46, CEIL + 1, 26, 110, 111, 'wall'); box('ShaftRoof', SX - 1, 46, 26, 27, 73, 111, 'ceil')
 box('StairDoorA', SX, 36.5, 15, 26, 84, 84.6, 'wall'); box('StairDoorB', 41.5, 45, 15, 26, 84, 84.6, 'wall'); box('StairDoorOver', 36.5, 41.5, 22.5, 26, 84, 84.6, 'wall'); box('ClosetN', SX, 45, 14, 26, 73, 74, 'dark')
 bars += [[33.7, 3.2, 90, 33.7, 10.7, 104], [33.7, 10.7, 104, 33.7, 10.7, 110], [33.7, 0, 90, 33.7, 3.2, 90], [33.7, 7.5, 104, 33.7, 10.7, 104], [33.7, 3.75, 97, 33.7, 6.95, 97],
@@ -135,10 +135,10 @@ for i, (x, z) in enumerate(MAIN): lamp(f'M{i}', 'tube', x, LAMP_Y, z, GREEN, .62
 DEAD = ((-18, 41), (0, 41))           # two tubes that never burn: the dark corner at pillar 6
 lamp('TW', 'barn', -18, 10.38, 104.6, [226, 255, 236], 3, 20, 120, 'two', aim=(0, -.55, 1), lit=6, model='TubeLampCeil')   # on the big 2, goes with power two
 lamp('B1', 'bulb', -7, 22.4, -82, WARM, 2.4, 22, 0, 'booth', shadow=1, model='CageBulbShop', up=1.6)
-lamp('H1', 'tube', -21, 25.2, -88, GREEN, 2.2, 34, 150, 'entrance', model='TubeLampCeil', yaw=90); lamp('H2', 'tube', -21, 25.2, -74, GREEN, 1.6, 34, 150, 'entrance', 'bad', model='TubeLampCeil', yaw=90)
+lamp('H1', 'tube', -21, 25.2, -88, GREEN, 1.0, 30, 0, 'entrance', model='TubeLampCeil', yaw=90); lamp('H2', 'tube', -21, 25.2, -74, GREEN, .75, 28, 0, 'entrance', 'bad', model='TubeLampCeil', yaw=90)
 for i, z in enumerate((-56, -38, -20)): lamp(f'P{i + 1}', 'tube', -27.3, ground(0, z) + 8, z, GREEN, 2.0, 30, 150, 'ramp', 'bad' if i == 1 else 'no', aim=(.5, -1, 0), model='TubeLampWall', yaw=90, back=.7)
 lamp('S1', 'cobra', -36, 35.9, -101, STREETC, 4.6, 46, 92, 'street', model='StreetLamp', yaw=180, back=7.6, up=-20.9)
-lamp('EX', 'neon', 35.8, 9.4, 88, [70, 230, 140], .9, 22, 0, 'exit', box=[3.3, 1.1, .34], lit=0)
+lamp('EX', 'neon', 35.8, 9.2, 88, [96, 214, 140], .35, 15, 0, 'exit', lit=0)
 lamp('T1', 'bulb', 39.5, 20.5, 100, WARM, 1.6, 26, 0, 'stair', model='CageBulbShop', up=2.6); lamp('V1', 'tube', 51, 9.6, 30, GREEN, 1.4, 24, 150, 'service', model='TubeLampCeil', yaw=90); lamp('V2', 'tube', 48.6, 9.6, 68, GREEN, 1.4, 24, 150, 'service', 'bad', model='TubeLampCeil', yaw=90)
 lamp('C2', 'bulb', -18, 3.7, 97, [255, 226, 186], 1.3, 9, 0, 'car', shadow=0, box=[.5, .08, .3], lit=6, flag='car_light')
 for n, (c, lane) in KEYS.items():     # one light between both lenses. Burns only while the flag flash<n> is set
