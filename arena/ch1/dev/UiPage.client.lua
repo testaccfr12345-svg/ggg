@@ -26,7 +26,12 @@ local function man(name, x, z) -- somebody to speak: only a head and a root, see
 		end
 		m.PrimaryPart = m.HumanoidRootPart
 		m:SetAttribute("Who", name)
-		m.Parent = workspace
+		local crowd = workspace:FindFirstChild("Crowd") -- marks look for a man in here
+		if not crowd then
+			crowd = Instance.new("Folder")
+			crowd.Name, crowd.Parent = "Crowd", workspace
+		end
+		m.Parent = crowd
 		men[name] = m
 	end
 	m.Head.CFrame = cam.CFrame * CFrame.new(x, 0, z)

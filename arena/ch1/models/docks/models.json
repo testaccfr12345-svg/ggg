@@ -62,6 +62,11 @@
    "C": "tex/DK_Salt_C.png",
    "N": "tex/DK_Salt_N.png",
    "R": "tex/DK_Salt_R.png"
+  },
+  "DK_Pickup": {
+   "C": "tex/DK_Pickup_C.png",
+   "N": "tex/DK_Pickup_N.png",
+   "R": "tex/DK_Pickup_R.png"
   }
  },
  "models": [
@@ -553,6 +558,389 @@
    "note": "lies flat or sticks to a wall (turn by 90 about x). Screen is a small plain field: put a SurfaceGui with the seconds on it"
   },
   {
+   "name": "ChasePickup",
+   "file": "ChasePickup.fbx",
+   "family": "docks",
+   "size": [7.24, 6.934, 18.325],
+   "foot": 0.0,
+   "triangles": 5021,
+   "pivot": "middle on the ground, front = -z",
+   "meshes": {
+    "Body": {
+     "set": "DK_Pickup",
+     "triangles": 2963,
+     "size": [6.3599, 6.1838, 18.3247],
+     "offset": [0.0, 3.8419, 0.0476]
+    },
+    "DoorFR": {
+     "set": "DK_Pickup",
+     "triangles": 204,
+     "size": [1.2928, 3.96, 2.8002],
+     "offset": [2.9736, 3.65, -1.9299]
+    },
+    "DoorFL": {
+     "set": "DK_Pickup",
+     "triangles": 204,
+     "size": [1.2928, 3.96, 2.8002],
+     "offset": [-2.9736, 3.65, -1.9299]
+    },
+    "DoorRR": {
+     "set": "DK_Pickup",
+     "triangles": 130,
+     "size": [0.7456, 3.96, 2.45],
+     "offset": [2.7041, 3.65, 0.825]
+    },
+    "DoorRL": {
+     "set": "DK_Pickup",
+     "triangles": 130,
+     "size": [0.7456, 3.96, 2.45],
+     "offset": [-2.7041, 3.65, 0.825]
+    },
+    "HeadR": {
+     "set": "DK_Pickup",
+     "triangles": 6,
+     "size": [0.74, 0.72, 0.1976],
+     "offset": [1.97, 3.04, -8.2678]
+    },
+    "HeadL": {
+     "set": "DK_Pickup",
+     "triangles": 6,
+     "size": [0.74, 0.72, 0.1976],
+     "offset": [-1.97, 3.04, -8.2678]
+    },
+    "TailR": {
+     "set": "DK_Pickup",
+     "triangles": 22,
+     "size": [0.17, 1.18, 0.065],
+     "offset": [2.725, 3.21, 8.5225]
+    },
+    "TailL": {
+     "set": "DK_Pickup",
+     "triangles": 22,
+     "size": [0.17, 1.18, 0.065],
+     "offset": [-2.725, 3.21, 8.5225]
+    },
+    "Tailgate": {
+     "set": "DK_Pickup",
+     "triangles": 62,
+     "size": [5.2, 1.62, 0.24],
+     "offset": [0.0, 3.19, 8.465]
+    },
+    "WheelFR": {
+     "set": "DK_Pickup",
+     "triangles": 288,
+     "size": [0.81, 2.6, 2.6],
+     "offset": [2.605, 1.3, -5.55]
+    },
+    "WheelFL": {
+     "set": "DK_Pickup",
+     "triangles": 288,
+     "size": [0.81, 2.6, 2.6],
+     "offset": [-2.605, 1.3, -5.55]
+    },
+    "WheelRR": {
+     "set": "DK_Pickup",
+     "triangles": 288,
+     "size": [0.81, 2.6, 2.6],
+     "offset": [2.605, 1.3, 4.95]
+    },
+    "WheelRL": {
+     "set": "DK_Pickup",
+     "triangles": 288,
+     "size": [0.81, 2.6, 2.6],
+     "offset": [-2.605, 1.3, 4.95]
+    },
+    "BarLamps": {
+     "color": [255, 236, 200],
+     "material": "Neon",
+     "glow": 3,
+     "triangles": 40,
+     "size": [4.08, 0.5516, 0.0],
+     "offset": [0.0, 6.62, 2.79]
+    },
+    "GlassFR": {
+     "color": [14, 17, 20],
+     "material": "Glass",
+     "transparency": 0.45,
+     "rough": 0.06,
+     "triangles": 12,
+     "size": [0.3324, 1.3529, 2.3053],
+     "offset": [2.6013, 4.7837, -1.8576]
+    },
+    "GlassFL": {
+     "color": [14, 17, 20],
+     "material": "Glass",
+     "transparency": 0.45,
+     "rough": 0.06,
+     "triangles": 12,
+     "size": [0.3324, 1.3529, 2.3053],
+     "offset": [-2.6013, 4.7837, -1.8576]
+    },
+    "GlassRR": {
+     "color": [14, 17, 20],
+     "material": "Glass",
+     "transparency": 0.45,
+     "rough": 0.06,
+     "triangles": 8,
+     "size": [0.329, 1.3529, 2.1119],
+     "offset": [2.6036, 4.7837, 0.821]
+    },
+    "GlassRL": {
+     "color": [14, 17, 20],
+     "material": "Glass",
+     "transparency": 0.45,
+     "rough": 0.06,
+     "triangles": 8,
+     "size": [0.329, 1.3529, 2.1119],
+     "offset": [-2.6036, 4.7837, 0.821]
+    },
+    "GlassF": {
+     "color": [14, 17, 20],
+     "material": "Glass",
+     "transparency": 0.45,
+     "rough": 0.06,
+     "triangles": 20,
+     "size": [5.0124, 1.2544, 1.2531],
+     "offset": [0.0, 4.9668, -3.0303]
+    },
+    "GlassB": {
+     "color": [14, 17, 20],
+     "material": "Glass",
+     "transparency": 0.45,
+     "rough": 0.06,
+     "triangles": 20,
+     "size": [3.524, 1.124, 0.01],
+     "offset": [0.0, 4.91, 2.325]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 2.75, -6.2],
+     "size": [5.9, 2.5, 4.8],
+     "yaw": 0
+    },
+    {
+     "at": [0, 2.7, -0.6],
+     "size": [5.9, 2.4, 6.0],
+     "yaw": 0
+    },
+    {
+     "at": [0, 5.88, -0.1],
+     "size": [4.8, 0.25, 4.7],
+     "yaw": 0
+    },
+    {
+     "at": [-2.84, 2.95, 5.45],
+     "size": [0.36, 2.1, 6.1],
+     "yaw": 0
+    },
+    {
+     "at": [2.84, 2.95, 5.45],
+     "size": [0.36, 2.1, 6.1],
+     "yaw": 0
+    },
+    {
+     "at": [0, 2.2, 5.4],
+     "size": [5.4, 0.3, 6.1],
+     "yaw": 0
+    },
+    {
+     "at": [0, 3.15, 8.44],
+     "size": [5.2, 1.6, 0.2],
+     "yaw": 0,
+     "part": "Tailgate"
+    },
+    {
+     "at": [0, 4.0, 2.35],
+     "size": [5.4, 0.9, 0.2],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "DoorFR",
+     "at": [2.93, 3, -3.34],
+     "axis": [0, 1, 0],
+     "open": 64,
+     "with": [
+      "GlassFR"
+     ],
+     "openCFrame": [4.2165, 3.65, -2.761, 0.4384, 0.0, 0.8988, 0.0, 1.0, 0.0, -0.8988, 0.0, 0.4384]
+    },
+    {
+     "mesh": "GlassFR",
+     "at": [2.93, 3, -3.34],
+     "axis": [0, 1, 0],
+     "open": 64,
+     "openCFrame": [4.1183, 4.7837, -2.3947, 0.4384, 0.0, 0.8988, 0.0, 1.0, 0.0, -0.8988, 0.0, 0.4384]
+    },
+    {
+     "mesh": "DoorFL",
+     "at": [-2.93, 3, -3.34],
+     "axis": [0, 1, 0],
+     "open": -64,
+     "with": [
+      "GlassFL"
+     ],
+     "openCFrame": [-4.2165, 3.65, -2.761, 0.4384, 0.0, -0.8988, 0.0, 1.0, 0.0, 0.8988, 0.0, 0.4384]
+    },
+    {
+     "mesh": "GlassFL",
+     "at": [-2.93, 3, -3.34],
+     "axis": [0, 1, 0],
+     "open": -64,
+     "openCFrame": [-4.1183, 4.7837, -2.3947, 0.4384, 0.0, -0.8988, 0.0, 1.0, 0.0, 0.8988, 0.0, 0.4384]
+    },
+    {
+     "mesh": "DoorRR",
+     "at": [2.93, 3, -0.42],
+     "axis": [0, 1, 0],
+     "open": 64,
+     "with": [
+      "GlassRR"
+     ],
+     "openCFrame": [3.95, 3.65, 0.3288, 0.4384, 0.0, 0.8988, 0.0, 1.0, 0.0, -0.8988, 0.0, 0.4384]
+    },
+    {
+     "mesh": "GlassRR",
+     "at": [2.93, 3, -0.42],
+     "axis": [0, 1, 0],
+     "open": 64,
+     "openCFrame": [3.9023, 4.7837, 0.4174, 0.4384, 0.0, 0.8988, 0.0, 1.0, 0.0, -0.8988, 0.0, 0.4384]
+    },
+    {
+     "mesh": "DoorRL",
+     "at": [-2.93, 3, -0.42],
+     "axis": [0, 1, 0],
+     "open": -64,
+     "with": [
+      "GlassRL"
+     ],
+     "openCFrame": [-3.95, 3.65, 0.3288, 0.4384, 0.0, -0.8988, 0.0, 1.0, 0.0, 0.8988, 0.0, 0.4384]
+    },
+    {
+     "mesh": "GlassRL",
+     "at": [-2.93, 3, -0.42],
+     "axis": [0, 1, 0],
+     "open": -64,
+     "openCFrame": [-3.9023, 4.7837, 0.4174, 0.4384, 0.0, -0.8988, 0.0, 1.0, 0.0, 0.8988, 0.0, 0.4384]
+    },
+    {
+     "mesh": "Tailgate",
+     "at": [0, 2.36, 8.48],
+     "axis": [1, 0, 0],
+     "open": 90,
+     "openCFrame": [0.0, 2.375, 9.31, 1.0, 0.0, 0.0, 0.0, 0.0, -1.0, 0.0, 1.0, 0.0]
+    },
+    {
+     "mesh": "WheelFR",
+     "at": [2.6, 1.3, -5.55],
+     "axis": [1, 0, 0],
+     "spin": true
+    },
+    {
+     "mesh": "WheelFL",
+     "at": [-2.6, 1.3, -5.55],
+     "axis": [1, 0, 0],
+     "spin": true
+    },
+    {
+     "mesh": "WheelRR",
+     "at": [2.6, 1.3, 4.95],
+     "axis": [1, 0, 0],
+     "spin": true
+    },
+    {
+     "mesh": "WheelRL",
+     "at": [-2.6, 1.3, 4.95],
+     "axis": [1, 0, 0],
+     "spin": true
+    }
+   ],
+   "lights": [
+    {
+     "name": "HeadL",
+     "at": [-1.97, 3.04, -8.6],
+     "dir": [0, -0.07, -1],
+     "kind": "spot",
+     "angle": 70,
+     "range": 60,
+     "color": [255, 232, 190],
+     "mesh": "HeadL"
+    },
+    {
+     "name": "HeadR",
+     "at": [1.97, 3.04, -8.6],
+     "dir": [0, -0.07, -1],
+     "kind": "spot",
+     "angle": 70,
+     "range": 60,
+     "color": [255, 232, 190],
+     "mesh": "HeadR"
+    },
+    {
+     "name": "TailL",
+     "at": [-2.72, 3.2, 8.7],
+     "dir": [0, 0, 1],
+     "kind": "point",
+     "range": 9,
+     "color": [255, 40, 26],
+     "mesh": "TailL"
+    },
+    {
+     "name": "TailR",
+     "at": [2.72, 3.2, 8.7],
+     "dir": [0, 0, 1],
+     "kind": "point",
+     "range": 9,
+     "color": [255, 40, 26],
+     "mesh": "TailR"
+    },
+    {
+     "name": "Bar",
+     "at": [0, 6.62, 2.7],
+     "dir": [0, -0.1, -1],
+     "kind": "spot",
+     "angle": 90,
+     "range": 60,
+     "color": [255, 238, 206],
+     "mesh": "BarLamps"
+    }
+   ],
+   "tags": [
+    "vehicle"
+   ],
+   "textures": [
+    "DK_Pickup"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal",
+    "WheelRadius": 1.3,
+    "Seats": {
+     "Driver": [-1.35, 2.6, -1.6],
+     "Passenger": [1.35, 2.6, -1.6],
+     "BackL": [-1.4, 2.56, 1.0],
+     "BackR": [1.4, 2.56, 1.0],
+     "BedL": [-1.2, 2.35, 3.7],
+     "BedR": [1.2, 2.35, 3.7]
+    }
+   },
+   "poses": {
+    "shut": {},
+    "doors open": {
+     "DoorFL": 1,
+     "GlassFL": 1,
+     "DoorRR": 1,
+     "GlassRR": 1
+    },
+    "tailgate down": {
+     "Tailgate": 1
+    }
+   },
+   "note": "pickup of the chase: double cab with four doors, bed with tailgate, roll bar with four lamps. Base pose = everything shut. Doors and glass with the same letters move together. The windows between men and player are own meshes"
+  },
+  {
    "name": "ContClosed",
    "file": "ContClosed.fbx",
    "family": "docks",
@@ -851,7 +1239,7 @@
    "name": "DockGate",
    "file": "DockGate.fbx",
    "family": "docks",
-   "size": [12.32, 7.8, 0.273],
+   "size": [12.32, 7.885, 0.273],
    "foot": 0.2,
    "triangles": 232,
    "pivot": "middle of the foot",
@@ -859,8 +1247,8 @@
     "LeafL": {
      "set": "DK_Quay",
      "triangles": 92,
-     "size": [6.0854, 7.785, 0.22],
-     "offset": [-3.1173, 4.1075, 0.0]
+     "size": [6.145, 7.87, 0.22],
+     "offset": [-3.0875, 4.15, 0.0]
     },
     "WireL": {
      "set": "M1T_Wire",
@@ -872,8 +1260,8 @@
     "LeafR": {
      "set": "DK_Quay",
      "triangles": 132,
-     "size": [6.0854, 7.8, 0.2728],
-     "offset": [3.1173, 4.1, 0.0264]
+     "size": [6.145, 7.885, 0.2728],
+     "offset": [3.0875, 4.1425, 0.0264]
     },
     "WireR": {
      "set": "M1T_Wire",
@@ -903,7 +1291,7 @@
      "at": [-5.95, 4, 0],
      "axis": [0, 1, 0],
      "open": -95,
-     "openCFrame": [-6.1969, 4.1075, 2.8219, -0.0872, 0.0, -0.9962, 0.0, 1.0, 0.0, 0.9962, 0.0, -0.0872]
+     "openCFrame": [-6.1995, 4.15, 2.8516, -0.0872, 0.0, -0.9962, 0.0, 1.0, 0.0, 0.9962, 0.0, -0.0872]
     },
     {
      "mesh": "WireL",
@@ -917,7 +1305,7 @@
      "at": [5.95, 4, 0],
      "axis": [0, 1, 0],
      "open": 95,
-     "openCFrame": [6.2232, 4.1, 2.8196, -0.0872, 0.0, 0.9962, 0.0, 1.0, 0.0, -0.9962, 0.0, -0.0872]
+     "openCFrame": [6.2258, 4.1425, 2.8493, -0.0872, 0.0, 0.9962, 0.0, 1.0, 0.0, -0.9962, 0.0, -0.0872]
     },
     {
      "mesh": "WireR",
@@ -1909,7 +2297,7 @@
    "name": "MooringChain",
    "file": "MooringChain.fbx",
    "family": "docks",
-   "size": [0.664, 7.236, 0.464],
+   "size": [0.664, 7.236, 0.444],
    "foot": -7.036,
    "triangles": 944,
    "pivot": "upper end",
@@ -1917,8 +2305,8 @@
     "Chain": {
      "set": "DK_Quay",
      "triangles": 944,
-     "size": [0.664, 7.2356, 0.4644],
-     "offset": [0.01, -3.4178, -0.0017]
+     "size": [0.664, 7.2356, 0.4438],
+     "offset": [0.01, -3.4178, -0.0007]
     }
    },
    "colliders": [],
@@ -1938,7 +2326,7 @@
    "name": "MooringRope",
    "file": "MooringRope.fbx",
    "family": "docks",
-   "size": [2.232, 3.938, 5.123],
+   "size": [2.237, 3.933, 5.124],
    "foot": -3.009,
    "triangles": 672,
    "pivot": "middle of the bollard",
@@ -1946,8 +2334,8 @@
     "Rope": {
      "set": "DK_Quay",
      "triangles": 672,
-     "size": [2.2324, 3.938, 5.1232],
-     "offset": [0.4333, -1.0399, 1.4217]
+     "size": [2.2373, 3.9329, 5.1238],
+     "offset": [0.4322, -1.0425, 1.4222]
     }
    },
    "colliders": [],
@@ -2254,12 +2642,12 @@
    "family": "docks",
    "size": [10.341, 9.757, 10.0],
    "foot": -9.0,
-   "triangles": 684,
+   "triangles": 638,
    "pivot": "middle of the deck, upper side",
    "meshes": {
     "Pier": {
      "set": "DK_Quay",
-     "triangles": 684,
+     "triangles": 638,
      "size": [10.3412, 9.7571, 10.0],
      "offset": [0.0147, -4.1215, 0.0]
     }
