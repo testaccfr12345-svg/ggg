@@ -941,3 +941,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28 The Horizon video: Day 1 approved; heavy yellow/white caps text rejected (looks ai), 6 new text styles shown.
 - 2026-12-28 The Horizon video: text = our game font (decided); 12 simple layouts sent, waiting for a number.
 - 2026-12-28 The Horizon video: no "Day 1" on screen or in the voice; it starts straight with Liam's words, text = his words in our font.
+- 2026-12-28 The Horizon video: Day 1 with the new text approved, started Day 5 (pirates).
