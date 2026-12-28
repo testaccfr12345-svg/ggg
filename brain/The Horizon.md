@@ -793,3 +793,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-28 He said NO to all 5 ideas (Quick Play, shorter tutorial, easier first night, daily reward, quit tracking). Don't bring them up again unless he asks. He also asked for SHORT replies again.
 - 2026-12-28 First night after 5:15 = he said 'nice' (approved, still waiting in the pending update).
 - 2026-12-28 TUTORIAL: he wants NO circle/arrow on the X (close button). While the bag is open for that, show nothing and wait; when it is closed the tutorial goes on. Built (all 5 spots), tested in the engine, in the pending update as number 4.
+- 2026-12-28 LOADING SCREEN: he wants the QUARTZ INTERACTIVE logo (top right) a bit higher, lined up properly. LOBBY 'No friends playing' page looks 'horrid' to him; the globe+key page and the no-worlds page look good -> make the friends one in the SAME style (big cream picture), show first.
