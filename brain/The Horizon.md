@@ -805,3 +805,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-28 Sent menu icon picks on the real tabs (design/lobby_menu_icons): Genetics A tilted / B one twist / C two twists (my pick C), Customize same person with a gap under the head and thinner lines. Sizes in the menu: DNA 32 (B 30; was 28), person 27 (was 32, new picture is filled more). Waiting for his pick, not uploaded.
 - 2026-12-28 Genetics icon: he said shuffle A or C, the draw gave A. Customize = new sharp person. Uploading both, pending number 8.
 - 2026-12-28 DONE pending 8: Genetics icon A = 73076808998680 (also shows on the shop's Genetics tab, same id key), Customize = 107848595278026. Built and checked in the engine with my own files; Roblox still showed a placeholder for both right after upload (review).
+- 2026-12-28 All 8 updates stay saved; HE says when to publish. Now back to in-game: he asked for the current objectives and all their lines.
