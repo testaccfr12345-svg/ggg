@@ -652,6 +652,9 @@ local JOINTS = { "root", "neck", "rs", "ls", "rh", "lh", "gun" }
 local function between(r) -- the second of the two pictures of one step
 	local j, l = r.j, r.last
 	r.half = nil
+	if not l then -- he was just handed over (an act has ended): no picture before this one
+		return
+	end
 	for _, n in ipairs(JOINTS) do
 		j[n].C0 = l[n]
 	end
