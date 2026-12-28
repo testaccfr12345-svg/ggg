@@ -842,3 +842,8 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - He wants much more effort and a real premium look, never AI looking.
 - Thumbnail redo (2026-12-28): use exact game animals; scene ideas = door + bear, pirate raid, savanna lion; only pirates raid houses, so never show an animal breaking a house. Waiting for the pick.
 - Thumbnail goal (2026-12-28): 6-8 %+ CTR; door bear / pirate / lion versions were not enough for him.
+
+### Thumbnail blind click test, round 5 (2026-12-28)
+- 6 fake players, one page each per picture (tiny test, a hint, not real CTR). Door + bear: 1 first, 1 second, 1 third tap, 1 "never". Whale mouth: 1 first, 1 third, 1 "never". Lion: 3 third taps, 1 "never", 1 "cheap". Old live one: 1 third, 2 "never". No clear winner; door slightly ahead.
+- WHALE MOUTH PICTURE DROPPED = clickbait: testers read it as "about to eat him", but in the game whales keep away from people and only slap with the tail when attacked (WhaleServer: slap 50, nothing else). Never show a whale eating a player.
+- Orca is only a bit bigger than a player up close, so it does not look giant without cheating. Next: the same underwater shot with the shark, if it really bites players.
