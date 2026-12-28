@@ -395,3 +395,5 @@ For ALL guns in The Hit:
 - 2026-12-23: The installer waited 2 hours, Rustudio never opened, NOTHING of the new gun looks / map models / rain is in the place yet. Installer made safer: it never presses Stop while somebody plays and touches nothing if another place (Horizon) is open. Rustudio answers "wrong token" at the moment: if it still does that while the app is open, the user has to send a new link.
 - 2026-12-23: Rustudio refused the link ("wrong token") for the whole 2 hour wait, so the old link is most likely dead. Waiting stopped. NEXT: user sends a new link (never write it into brain/), then run `hitauto.py` (copy in arena/guns/blender/looks/). Still nothing new in the place.
 - 2026-12-28: CURRENT project again (he asked to go back to The Hit).
+- 2026-12-28: He CANNOT open Rustudio right now, but work should go on without it ("i cant open rustudio u can still work"). Build and test on this side, install later.
+- 2026-12-28: He wants to continue The Hit in ANOTHER CHAT ("i wanna continue the hit in other chat, is there any way i can dupe this chat"). This chat stays for The Horizon.

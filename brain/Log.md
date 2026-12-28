@@ -1018,3 +1018,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28: Kid test of the side-on raised paw: only 1 of 8. Next: over-the-shoulder shot, bear coming at the viewer, brighter.
 - 2026-12-28: Bear attack thumbnails rejected ("horrible"). Rule: many ideas in text first, he picks, then build. 12 ideas written down, not shown yet.
 - 2026-12-28: "can we get back to the hit now?" → The Hit is the current project again, The Horizon thumbnail parked.
+- 2026-12-28 The Hit: he can not open Rustudio right now, work goes on without it. He wants The Hit in its own new chat (asked if this chat can be duplicated: "other chat, is there any way i can dupe this chat").
