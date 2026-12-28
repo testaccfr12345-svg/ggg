@@ -956,3 +956,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28 The Horizon: key can publish now (he added it). File with the two admins is ready, waiting for his yes.
 - 2026-12-28 The Horizon: he ordered to publish the file with the two admins, nothing else changed.
 - 2026-12-28 The Horizon: version 364 published, grovelgraves + crowcrumb have admin, troll and creative.
+- 2026-12-28 The Horizon: hoe on mobile must place at the crosshair, not where you tap. Nothing else changed.
