@@ -999,3 +999,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28 Horizon thumbnail: learn from good-CTR games (not only big ones), no clickbait.
 - 2026-12-28: Thumbnail click test round 1: none of ours won a page, shark best, whale dropped. New direction: danger happening now (chase / jump at you), real game attacks only.
 - 2026-12-28: Thumbnail rounds 2 and 3: dark action versions failed, bright shark splash with a scared face is the best of ours (eye went there first on 3 of 4 pages). Waiting for his pick, nothing uploaded.
+- 2026-12-28: He rejected all 3 thumbnail finals ("so ass", animals not the same as in the video, no ai slop, more effort). Rule: animals must look exactly like in the video / game.

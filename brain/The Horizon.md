@@ -835,3 +835,8 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - Fix that helped: scared face (wide eyes), bright sea and sky, splash, fur on the bear.
 - Round 3, 4 players: shark bursting out of the sea behind the scared caveman: seen first on 3 of 4 pages (best of all ours), 2 second taps, never called cheap. Old thumbnail also got 2 second taps. Still no first tap for any of ours.
 - Nothing uploaded. He picks first.
+
+### Thumbnail: his answer to the 3 finals (2026-12-28)
+- REJECTED all 3 (shark splash, bear chase, shark under the raft): "i dont think this is getting anywhere near 0.1 ctr and the animals arent even same as in vid. its so ass dude make it better. i said no ai slop, put some fucking effort into it."
+- RULE: animals in any picture must look EXACTLY like in the promo video / the game (same shape, texture, colours). No smoothing, no added fur, no changed faces on animals.
+- He wants much more effort and a real premium look, never AI looking.
