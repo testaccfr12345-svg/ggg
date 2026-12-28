@@ -840,3 +840,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - REJECTED all 3 (shark splash, bear chase, shark under the raft): "i dont think this is getting anywhere near 0.1 ctr and the animals arent even same as in vid. its so ass dude make it better. i said no ai slop, put some fucking effort into it."
 - RULE: animals in any picture must look EXACTLY like in the promo video / the game (same shape, texture, colours). No smoothing, no added fur, no changed faces on animals.
 - He wants much more effort and a real premium look, never AI looking.
+- Thumbnail redo (2026-12-28): use exact game animals; scene ideas = door + bear, pirate raid, savanna lion; only pirates raid houses, so never show an animal breaking a house. Waiting for the pick.

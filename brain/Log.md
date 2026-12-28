@@ -1000,3 +1000,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28: Thumbnail click test round 1: none of ours won a page, shark best, whale dropped. New direction: danger happening now (chase / jump at you), real game attacks only.
 - 2026-12-28: Thumbnail rounds 2 and 3: dark action versions failed, bright shark splash with a scared face is the best of ours (eye went there first on 3 of 4 pages). Waiting for his pick, nothing uploaded.
 - 2026-12-28: He rejected all 3 thumbnail finals ("so ass", animals not the same as in the video, no ai slop, more effort). Rule: animals must look exactly like in the video / game.
+- 2026-12-28: Thumbnail redo: animals now 100% the game's own (no smoothing, no fur, original normals + textures), scenes from real map parts, ground textures and house pieces. Three new scenes: friend at your door with the bear behind him, pirate captain found him behind the chest, lion behind him in the savanna. Not picked yet, nothing uploaded.
+- 2026-12-28: Fact for honest thumbnails: in the game only PIRATES break into houses, animals do not attack buildings. Lions spawn as a pride (1 male + females).
