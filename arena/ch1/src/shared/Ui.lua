@@ -1,0 +1,1358 @@
+-- THE HIT: every text, icon, strip, line and button of the game is made here (client). Nobody else types a font, a size or a colour.
+-- px = pixels of the design: points on an iPhone 11 in the HUD (other screens: x Ui.k()), pixels of the 1280 x 720 canvas in the menus. Ui knows by the parent
+-- which of the two it is, so the parent has to hang in its gui already. Everything made here finds its size again by itself; what YOU place: again on Ui.changed.
+--
+-- SCREEN
+-- Ui.k() -> number: size of the HUD on this screen, 1 on an iPhone 11. Ui.px(n) -> whole points for n px
+-- Ui.changed:Connect(fn): screen or input device is another one now
+-- Ui.screen() -> width, height of the whole screen in points
+-- Ui.safe() -> left, top, right, bottom: points that are taken at the edges of the whole screen (notch, Roblox bar, home line)
+-- Ui.device() -> "touch" | "keys" | "pad" (last input wins). Ui.touch() -> boolean
+-- Ui.gui(name, order, insets) -> ScreenGui, made once, stays over respawns. insets = "safe" (without the notch) | "full" (whole screen) | "top" (free part of Roblox's bar)
+--    orders: crosshair 1, film bars 2, HurtFlash 3, Use 4, buttons 5, words 6, SKIP 7, black 8, main menu 10, menus 12
+-- Ui.canvas(gui, side) -> Frame 1280 x 720 with the scale "Fit". side = "left" (default) | "middle" | "right"
+--
+-- WORDS
+-- Ui.text(parent, { text, css = px, weight = "Bold" | "SemiBold" | "Medium" | "Regular", color, caps, space = px between letters, line = px from line to line,
+--    wrap = px at most wide, lines = at most so many (then it gets smaller), fit = px one line may be wide (then it gets smaller), align = "left" | "center" | "right",
+--    shadow = true, rich = true (*words* between stars are red), sized = function(text): width or height are new (other words, other screen, letters loaded), name })
+--    -> text: .gui (Frame, put AnchorPoint and Position on it), .width, .height (points), :set(text), :color(c), :size(css), :wrap(px), .rows
+-- Ui.width(text, css, weight, space) -> px, known at once, also before the font is loaded. Ui.upper(text): capitals, also of á é ñ
+-- Ui.font(weight) -> Font
+--
+-- THINGS
+-- Ui.icon(parent, name, px, color) -> ImageLabel. Ui.image(name) -> "rbxassetid://.." ("Run" = the asset Icon_Run or Ui_Run), "" if nobody has it
+-- Ui.strip(parent, kind) -> { gui, :fit(width, height), :fade(on, seconds), :side("left" | "right" | nil) }: the backing of words at the bottom
+--    ("say" | "goal" | "note"). side = red end of the strip: on this side of you somebody speaks.
+--    gui = the place of the words (width x height points), the dark runs out of it on all sides. Put the words INTO gui, then they fade together
+-- Ui.line(parent, { w, h, color, back, tick }) -> { gui, :to(part 0..1, seconds) }: thin line that fills (loading, holding a key, ammo, life of a boss)
+-- Ui.round(parent, { right, bottom, size, icon, word, red, name }) -> button of the HUD: .gui, .down, .up (signals), :show(on), :on(boolean) (outline stays bright),
+--    :word(text), :icon(name), :release() (lets go of the finger), .held (InputObject of the finger or nil). right, bottom = to the MIDDLE of the button, left / top work too
+-- Ui.flat(parent, { x, y, w, h, word, red, css, center, arrow, back }) -> button of a menu: .gui, .tapped (signal), :word(text), :enable(on), :press(), :look(on) (chosen by pad or keys)
+-- Ui.focus({ button, button .. , back = function }) = order for pad and keys, from top to bottom, false = off. A row that is no button: { gui, press, look, side = function(self, -1 | 1) }
+-- Ui.show(object, seconds, strength), Ui.hide(object, seconds, after): soft fade of a whole tree, nothing slides, nothing pops. strength 0..1 = how much of it (1).
+--    after() is called when it is gone, not if somebody showed it again meanwhile. A faded thing inside of a faded thing is right
+-- Ui.tick(): the click of the menu
+local Ui = {}
+
+local ContentProvider = game:GetService("ContentProvider")
+local GuiService = game:GetService("GuiService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SoundService = game:GetService("SoundService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local UiFont = require(script.Parent:WaitForChild("UiFont"))
+local rgb = Color3.fromRGB
+
+-- ============================================================ THE LOOK: all numbers of the design, only here
+Ui.C = {
+	W = rgb(233, 230, 225), -- titles, words on dark
+	RED = rgb(216, 69, 42), -- the only colour
+	WHITE = Color3.new(1, 1, 1), -- on red, icons, outlines
+	GREY = rgb(143, 138, 131), -- small and quiet things
+	BG = rgb(14, 14, 15), -- ground of the menus
+	SAY = rgb(243, 241, 237), -- sentences
+	WHO = rgb(217, 138, 111), -- who speaks
+	FROM = rgb(201, 196, 188), -- who writes
+	LABEL = rgb(207, 202, 194), -- second line of a prompt
+	HELP = rgb(169, 164, 156), -- help lines
+	LOCK = rgb(74, 72, 70), -- not open yet
+	PANEL = rgb(22, 22, 23), -- cards
+	FILL = rgb(28, 32, 28), -- round buttons
+	BLACK = Color3.new(0, 0, 0),
+}
+local C = Ui.C
+local LOOK = {
+	scale = { base = 414, power = 0.7, least = 0.9, phone = 1.35, big = 2.4 }, -- k = (height / base) ^ power
+	home = 21, -- the line at the lower edge of phones without a button
+	bar = 58, -- Roblox's bar if it does not say how high it is
+	low = 355, -- lower areas make the round buttons smaller
+	line = 1.482, -- TextSize of Roblox = height of the line, CSS = size of the letters
+	caps = 0.047, -- capitals stand so much (of css) under the middle of their line: buttons lift them
+	shadow = { blur = 3, down = 1, clear = 0.45 },
+	show = { 0.20, Enum.EasingStyle.Sine, Enum.EasingDirection.Out },
+	hide = { 0.15, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut },
+	strip = {
+		-- out = how far the dark runs over the lines of the words {left, top, right, bottom}, dark = how solid, soft = part of the width where it fades {left, right},
+		-- top = how solid the white hairline on the upper edge is, bar = red line at the left (px wide), picture = { name, end } a painted one, its ends are not stretched
+		say = { out = { 12, 2, 12, 4 }, dark = 0.85, corner = 4, top = 0.12 },
+		goal = { out = { 15, 2, 12, 4 }, dark = 0.85, corner = 4, top = 0.12, bar = 3 },
+		note = { out = { 12, 2, 12, 4 }, dark = 0.7, corner = 4, top = 0.12 },
+	},
+	round = {
+		clear = 0.5, edge = 0.4, redEdge = 0.25, line = 1, gap = 3, icon = 0.42, space = 1,
+		word = { { 74, 10 }, { 64, 9 }, { 0, 8 } }, -- from this size on: css
+		alone = 0.2, -- word without an icon, part of the button
+		on = { 0.06, Enum.EasingStyle.Sine, Enum.EasingDirection.Out },
+		off = { 0.16, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut },
+		show = 0.12,
+	},
+	flat = {
+		corner = 4, clear = 0.95, edge = 0.88, left = 26, backLeft = 54, space = 4, backSpace = 3,
+		word = { { 92, 44 }, { 80, 38 }, { 0, 30 } }, -- from this height on: css
+		flash = 0.65, flashTime = { 0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out },
+		wait = 0.15, -- from the tap to what it does
+		off = 0.35, -- strength of a button that can not be used
+		hover = 0.55, focus = 2,
+		arrow = { 21, 30, 30 }, -- wide, high, from the right edge
+	},
+	thin = { back = 0.88, tick = { 5, 6 } },
+	tick = { "rbxassetid://75625082576648", 0.13 },
+}
+-- icons: the drawn part of the 512 px picture {x, y, wide, high} and its size on a round button
+local ICONS = {
+	Run = { { 75, 38, 369, 442 }, 0.42 },
+	Crouch = { { 132, 49, 252, 422 }, 0.42 },
+	Jump = { { 81, 92, 350, 350 }, 0.36 },
+	Reload = { { 40, 40, 432, 432 }, 0.38 },
+	Fire = { { 173, 32, 166, 444 }, 0.42 },
+	Fist = { { 86, 106, 340, 332 }, 0.46 },
+	Knife = { { 65, 56, 372, 429 }, 0.46 },
+	Block = { { 78, 42, 356, 436 }, 0.46 },
+	Hand = { { 94, 69, 301, 391 }, 0.46 },
+	Pistol = { { 60, 144, 394, 284 }, 0.46 },
+	Arrow = { { 102, 36, 308, 440 }, 0.4 },
+}
+
+-- ============================================================ small helpers
+local function round(n)
+	return math.floor(n + 0.5)
+end
+local function make(class, parent, props)
+	local o = Instance.new(class)
+	for k, v in props do
+		o[k] = v
+	end
+	o.Parent = parent
+	return o
+end
+local function signal() -- something to fire, something to connect
+	local b = Instance.new("BindableEvent")
+	return b, b.Event
+end
+local function info(t, seconds)
+	return TweenInfo.new(seconds or t[1], t[2], t[3])
+end
+local function step(list, size) -- { { from, value }, .. } biggest first
+	for _, e in list do
+		if size >= e[1] then
+			return e[2]
+		end
+	end
+	return list[#list][2]
+end
+
+-- ============================================================ the screen
+local player = Players.LocalPlayer
+local pg = player:WaitForChild("PlayerGui")
+local INSETS = { safe = Enum.ScreenInsets.DeviceSafeInsets, full = Enum.ScreenInsets.None, top = Enum.ScreenInsets.TopbarSafeInsets }
+
+local guis = {}
+function Ui.gui(name, order, insets)
+	local g = guis[name]
+	if g and g.Parent then
+		return g
+	end
+	g = Instance.new("ScreenGui")
+	g.Name = name
+	g.DisplayOrder = order or 0
+	g.ResetOnSpawn = false
+	g.AutoLocalize = false
+	g.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	g.ScreenInsets = INSETS[insets or "safe"] or error("Ui.gui: insets " .. tostring(insets), 2)
+	g.ClipToDeviceSafeArea = false -- the dark behind words may run on under the notch
+	g.Parent = pg
+	guis[name] = g
+	return g
+end
+local whole, clear = Ui.gui("UiWhole", -20, "full"), Ui.gui("UiSafe", -20, "safe") -- two empty ones, they know how big the screen is
+
+local width, height, k = 896, 414, 1
+local left, top, right, bottom = 0, LOOK.bar, 0, 0
+local function phone()
+	return UserInputService.TouchEnabled and not UserInputService.MouseEnabled
+end
+local function measure()
+	local size, at = whole.AbsoluteSize, whole.AbsolutePosition
+	local s, p = clear.AbsoluteSize, clear.AbsolutePosition
+	if size.X < 1 or size.Y < 1 or s.X < 1 then -- the window is closed right now
+		return
+	end
+	width, height = size.X, size.Y
+	left, right = math.max(0, p.X - at.X), math.max(0, at.X + size.X - p.X - s.X)
+	bottom = math.max(0, at.Y + size.Y - p.Y - s.Y)
+	if phone() and bottom < LOOK.home and math.max(left, right) >= 20 then
+		bottom = LOOK.home -- a phone with a notch has the line too, but not every system tells
+	end
+	local bar = GuiService.TopbarInset
+	top = bar.Height > 0 and bar.Max.Y or LOOK.bar
+	local n = LOOK.scale
+	k = math.clamp(round((height / n.base) ^ n.power * 100) / 100, n.least, phone() and n.phone or n.big)
+end
+measure()
+
+function Ui.k()
+	return k
+end
+function Ui.px(n)
+	return round(n * k)
+end
+function Ui.screen()
+	return width, height
+end
+function Ui.safe()
+	return left, top, right, bottom
+end
+
+local T = Enum.UserInputType
+local DEVICE = { [T.Touch] = "touch", [T.Keyboard] = "keys", [T.MouseMovement] = "keys", [T.MouseWheel] = "keys", [T.MouseButton1] = "keys", [T.MouseButton2] = "keys", [T.MouseButton3] = "keys" }
+for i = 1, 8 do
+	DEVICE[T["Gamepad" .. i]] = "pad"
+end
+local function deviceOf(input)
+	local d = DEVICE[input]
+	return if d == "keys" and phone() and not UserInputService.KeyboardEnabled then nil else d -- some phones report a mouse with every finger
+end
+local device = deviceOf(UserInputService:GetLastInputType())
+	or (UserInputService.TouchEnabled and not UserInputService.MouseEnabled and "touch")
+	or (UserInputService.GamepadEnabled and not UserInputService.KeyboardEnabled and "pad")
+	or "keys"
+function Ui.device()
+	return device
+end
+function Ui.touch()
+	return device == "touch"
+end
+
+local changed
+changed, Ui.changed = signal()
+local live = {} -- [gui] = function that fits it to the screen again
+local function keep(gui, fit)
+	live[gui] = fit
+	gui.Destroying:Once(function()
+		live[gui] = nil
+	end)
+end
+local waiting, refit = false, false
+local function later(onlyDevice) -- many news in one frame are one change
+	refit = refit or onlyDevice ~= true
+	if waiting then
+		return
+	end
+	waiting = true
+	task.defer(function()
+		waiting = false
+		if refit then
+			refit = false
+			measure()
+			for _, fit in live do
+				fit()
+			end
+		end
+		changed:Fire()
+	end)
+end
+for _, g in { whole, clear } do
+	g:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		later()
+	end)
+	g:GetPropertyChangedSignal("AbsolutePosition"):Connect(function()
+		later()
+	end)
+end
+GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(function()
+	later()
+end)
+UserInputService.LastInputTypeChanged:Connect(function(input)
+	local d = deviceOf(input)
+	if d and d ~= device then
+		device = d
+		later(true)
+	end
+end)
+
+local function scaleOf(parent) -- how big one px of the design is in here
+	local o = parent
+	while o do
+		if o:GetAttribute("Canvas") or o:IsA("SurfaceGui") then
+			return false -- own pixels
+		end
+		if o:IsA("LayerCollector") then
+			return true
+		end
+		o = o.Parent
+	end
+	return true
+end
+
+local SIDE = { left = 0, middle = 0.5, right = 1 }
+function Ui.canvas(gui, side)
+	local x = SIDE[side or "left"]
+	local f = make("Frame", nil, {
+		Name = "Canvas", BackgroundTransparency = 1, AnchorPoint = Vector2.new(x, 0.5), Position = UDim2.fromScale(x, 0.5), Size = UDim2.fromOffset(1280, 720),
+	})
+	f:SetAttribute("Canvas", true)
+	local scale = make("UIScale", f, { Name = "Fit" })
+	f.Parent = gui
+	local function fit()
+		local size = gui.AbsoluteSize
+		if size.X > 0 and size.Y > 0 then
+			scale.Scale = math.min(size.X / 1280, size.Y / 720)
+		end
+	end
+	fit()
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() -- not only the screen: a gui that was switched off has no size until now
+		fit()
+		later()
+	end)
+	keep(f, fit)
+	return f
+end
+local function fitOf(o) -- scale of the canvas something hangs in
+	while o do
+		if o:GetAttribute("Canvas") then
+			return o.Fit.Scale
+		end
+		o = o.Parent
+	end
+	return 1
+end
+local function hairline(stroke, points) -- stays so many points thick, how small the canvas may be
+	local function fit()
+		stroke.Thickness = points / math.max(fitOf(stroke.Parent), 0.01)
+	end
+	fit()
+	keep(stroke, fit)
+end
+
+-- ============================================================ soft fades
+local FADES = {
+	TextLabel = { "TextTransparency", "BackgroundTransparency" },
+	TextButton = { "TextTransparency", "BackgroundTransparency" },
+	TextBox = { "TextTransparency", "BackgroundTransparency" },
+	ImageLabel = { "ImageTransparency", "BackgroundTransparency" },
+	ImageButton = { "ImageTransparency", "BackgroundTransparency" },
+	ViewportFrame = { "ImageTransparency", "BackgroundTransparency" },
+	Frame = { "BackgroundTransparency" },
+	ScrollingFrame = { "BackgroundTransparency", "ScrollBarImageTransparency" },
+	CanvasGroup = { "GroupTransparency" },
+	UIStroke = { "Transparency" },
+	UIShadow = { "Transparency" },
+}
+-- How clear a part is when it is fully there stands on the part itself (attributes Rest1, Rest2; Look = said by a button), not in a table: a table that only
+-- borrows its instances forgets them in Roblox. What is seen = that x the strength of every faded thing it hangs in
+local roots = {} -- [thing that was faded] = { strength, run = number of the fade that is on its way or nil }
+local function each(o, s, calm, fn, top) -- all parts below top. s = how strong they should be, calm = right now they look as they should
+	local r = o ~= top and roots[o]
+	if r then
+		if r.strength == 0 and not r.run then
+			return -- gone for itself: it stays gone
+		end
+		s *= r.strength
+		calm = calm and r.strength == 1 and not r.run
+	end
+	if FADES[o.ClassName] then
+		fn(o, s, calm)
+	end
+	if o.ClassName ~= "CanvasGroup" then
+		for _, c in o:GetChildren() do
+			each(c, s, calm, fn, top)
+		end
+	end
+end
+local function above(o) -- strength of everything it hangs in, and whether nothing of it moves
+	local s, calm = 1, true
+	o = o.Parent
+	while o do
+		local r = roots[o]
+		if r then
+			s *= r.strength
+			calm = calm and r.strength == 1 and not r.run
+		end
+		o = o.Parent
+	end
+	return s, calm
+end
+local REST = { "Rest1", "Rest2" }
+local function remember(o, _, calm)
+	for i, p in FADES[o.ClassName] do
+		if calm or o:GetAttribute(REST[i]) == nil then
+			local v = i == 1 and o:GetAttribute("Look") or o[p]
+			if o:GetAttribute(REST[i]) ~= v then
+				o:SetAttribute(REST[i], v)
+			end
+		end
+	end
+end
+local function clean(o) -- fully clear at once, before it comes
+	for i, p in FADES[o.ClassName] do
+		if o:GetAttribute(REST[i]) < 1 then
+			o[p] = 1
+		end
+	end
+end
+local function fade(object, strength, t, seconds, after)
+	local root = if typeof(object) == "Instance" then object else object.gui
+	local r = roots[root]
+	if not r then
+		r = { strength = root.Visible and 1 or 0, count = 0, fresh = true }
+		roots[root] = r
+		root.Destroying:Once(function()
+			roots[root] = nil
+		end)
+	elseif r.strength == strength and not after then
+		return -- it is so already, or on its way
+	end
+	seconds = seconds or t[1]
+	local s, calm = above(root)
+	each(root, 1, calm and (r.fresh or r.strength == 1) and not r.run, remember, root)
+	if strength > 0 and r.strength == 0 and not r.run then
+		each(root, 1, false, clean, root)
+	end
+	r.fresh, r.strength, r.count = nil, strength, r.count + 1
+	r.run = r.count
+	if strength > 0 then
+		root.Visible = true
+	end
+	local how = if seconds > 0 then info(t, seconds) else nil
+	each(root, s * strength, false, function(o, now)
+		local goal
+		for i, p in FADES[o.ClassName] do
+			local full = o:GetAttribute(REST[i])
+			if full < 1 then
+				if how then
+					goal = goal or {}
+					goal[p] = 1 - (1 - full) * now
+				else
+					o[p] = 1 - (1 - full) * now
+				end
+			end
+		end
+		if goal then
+			TweenService:Create(o, how, goal):Play()
+		end
+	end, root)
+	local n = r.count
+	local function done()
+		if r.run == n then
+			r.run = nil
+			if strength == 0 then
+				root.Visible = false
+			end
+			if after then
+				after()
+			end
+		end
+	end
+	if how then
+		task.delay(seconds, done)
+	else
+		done()
+	end
+end
+function Ui.show(object, seconds, strength)
+	fade(object, strength or 1, LOOK.show, seconds)
+end
+function Ui.hide(object, seconds, after)
+	fade(object, 0, LOOK.hide, seconds, after)
+end
+local function settle(o, value, how) -- a new look of a line around something, right also while the whole thing is faded
+	o:SetAttribute("Look", value)
+	o:SetAttribute(REST[1], value)
+	local goal = 1 - (1 - value) * above(o)
+	if how then
+		TweenService:Create(o, how, { Transparency = goal }):Play()
+	else
+		o.Transparency = goal
+	end
+end
+
+-- ============================================================ words
+local FAMILY = "rbxasset://fonts/families/Oswald.json"
+local fonts, wide, close = {}, {}, {}
+function Ui.font(weight)
+	weight = weight or "Bold"
+	if not fonts[weight] then
+		fonts[weight] = Font.new(FAMILY, Enum.FontWeight[weight])
+	end
+	return fonts[weight]
+end
+local function tables(weight)
+	if not wide[weight] then
+		local raw = UiFont[weight] or error("Ui: Oswald has no weight " .. tostring(weight), 3)
+		local w, c, i, numbers = {}, {}, 0, string.split(raw.wide, ",")
+		for a, b in utf8.graphemes(UiFont.CHARS) do
+			i += 1
+			w[string.sub(UiFont.CHARS, a, b)] = tonumber(numbers[i]) / 1000
+		end
+		for pair in string.gmatch(raw.close, "%S+") do
+			c[string.sub(pair, 1, 2)] = tonumber(string.sub(pair, 3)) / 1000
+		end
+		wide[weight], close[weight] = w, c
+	end
+	return wide[weight], close[weight]
+end
+
+local UPPER = { ["á"] = "Á", ["é"] = "É", ["í"] = "Í", ["ó"] = "Ó", ["ú"] = "Ú", ["ü"] = "Ü", ["ñ"] = "Ñ" }
+function Ui.upper(words)
+	return (string.gsub(string.upper(words), "[\195][\128-\191]", UPPER))
+end
+local function letters(words, stars) -- list of letters, list of who is red
+	local list, hot, red = {}, {}, false
+	for a, b in utf8.graphemes(words) do
+		local ch = string.sub(words, a, b)
+		if stars and ch == "*" then
+			red = not red
+		else
+			table.insert(list, ch)
+			table.insert(hot, red)
+		end
+	end
+	return list, hot
+end
+local function places(list, em, weight, space) -- where every letter begins and how wide it is, all in one line
+	local w, c = tables(weight)
+	local at, size, x = {}, {}, 0
+	for i, ch in list do
+		at[i], size[i] = x, (w[ch] or 0.46) * em
+		x += size[i] + space
+		local nextOne = list[i + 1]
+		if nextOne then
+			x += (c[ch .. nextOne] or 0) * em
+		end
+	end
+	return at, size
+end
+function Ui.width(words, css, weight, space)
+	local list = letters(words)
+	local n = #list
+	if n == 0 then
+		return 0
+	end
+	local at, size = places(list, css, weight or "Bold", space or 0)
+	return at[n] + size[n]
+end
+
+local function fold(list, at, size, limit) -- lines { first, last } no wider than limit, and the widest of them
+	local rows, widest, from, cut, n = {}, 0, 1, nil, #list
+	local function row(to)
+		table.insert(rows, { from, to })
+		if to >= from then
+			widest = math.max(widest, at[to] + size[to] - at[from])
+		end
+	end
+	for i = 1, n + 1 do
+		local ch = list[i]
+		if ch == nil or ch == " " or ch == "\n" then
+			if cut and i - 1 >= from and at[i - 1] + size[i - 1] - at[from] > limit then
+				row(cut - 1)
+				from = cut + 1
+			end
+			if ch == " " then
+				cut = i
+			else
+				row(i - 1)
+				from, cut = i + 1, nil
+			end
+		end
+	end
+	return rows, widest
+end
+local BREATH = { [","] = true, ["."] = true, [";"] = true, [":"] = true, ["?"] = true, ["!"] = true, ["…"] = true, ["–"] = true, ["—"] = true }
+local function balance(list, at, size, limit) -- as few lines as possible, broken where one breathes, all about as long, no single word alone in the last one
+	local rows, widest = fold(list, at, size, limit)
+	if #rows == 2 and not table.find(list, "\n") then
+		local n, best = #list, nil
+		for i = 2, n - 1 do
+			if list[i] == " " then
+				local one, two = at[i - 1] + size[i - 1], at[n] + size[n] - at[i + 1]
+				if one <= limit and two <= limit then
+					local cost = math.abs(one - two) + (one > two and limit * 0.04 or 0) - (BREATH[list[i - 1]] and limit * 0.3 or 0)
+					if not best or cost < best then
+						best, rows, widest = cost, { { 1, i - 1 }, { i + 1, n } }, math.max(one, two)
+					end
+				end
+			end
+		end
+	elseif #rows > 2 then
+		local lo, hi = 0, widest
+		for _ = 1, 8 do
+			local try = (lo + hi) / 2
+			local r, w = fold(list, at, size, try)
+			if #r == #rows and w <= try then
+				rows, widest, hi = r, w, w
+			else
+				lo = try
+			end
+		end
+	end
+	return rows, widest
+end
+
+local ESCAPE = { ["&"] = "&amp;", ["<"] = "&lt;", [">"] = "&gt;", ['"'] = "&quot;", ["'"] = "&apos;" }
+local XALIGN = { left = Enum.TextXAlignment.Left, center = Enum.TextXAlignment.Center, right = Enum.TextXAlignment.Right }
+local hasShadow = pcall(Instance.new, "UIShadow") -- old apps do not know it: then without
+
+local Text = {}
+Text.__index = Text
+
+function Text:label(i, under) -- number i out of the box of labels, a new one if there are not enough
+	local box = under and self.dark or self.box
+	local l = box[i]
+	if not l then
+		l = Instance.new("TextLabel")
+		l.Name = "L" .. i
+		l.BackgroundTransparency = 1
+		l.TextWrapped = false
+		l.TextYAlignment = Enum.TextYAlignment.Center
+		l.FontFace = Ui.font(self.o.weight)
+		l.ZIndex = under and 1 or 2
+		if self.shade and (under or not self.apart) then
+			local s = Instance.new("UIShadow")
+			s.Color, s.Transparency, s.Mode = C.BLACK, LOOK.shadow.clear, Enum.ApplyShadowMode.Text
+			s.Parent = l
+		end
+		l.Parent = self.gui
+		box[i] = l
+	end
+	l.Visible = true
+	return l
+end
+function Text:shadow(l, big) -- the shadow has the same softness on every size of letters
+	local s = l:FindFirstChildOfClass("UIShadow")
+	if s then
+		local n = (self.grows and k or 1) / big
+		s.BlurRadius, s.Offset = UDim.new(0, round(LOOK.shadow.blur * n)), UDim2.fromOffset(0, round(LOOK.shadow.down * n))
+	end
+end
+function Text:layout()
+	local o = self.o
+	local by = if self.grows then k else 1
+	local list, hot = self.list, self.hot
+	local css, space = o.css * by, (o.space or 0) * by
+	-- Roblox makes the letters one pixel of the screen higher than TextSize says: 3 % on small words. In the menus its rounding down of the scale eats that up
+	local dot = if self.hud then (phone() and 0.5 or 1) else 0
+	-- how it breaks, smaller if it must
+	local at, size, rows, widest
+	for _ = 1, 10 do
+		at, size = places(list, css, o.weight, space)
+		if o.wrap then
+			rows, widest = (o.align == "center" and balance or fold)(list, at, size, o.wrap * by)
+			if #rows <= (o.lines or 99) and widest <= o.wrap * by + 0.5 then
+				break
+			end
+		else
+			rows, widest = fold(list, at, size, math.huge)
+			if not o.fit or widest <= o.fit * by then
+				break
+			end
+		end
+		css, space = css * 0.96, space * 0.96
+	end
+	-- Roblox: TextSize is a whole number up to 100. Bigger words get a scale. Single letters always sit in a big box that is scaled down: so they can stand
+	-- between two points, else the gaps are uneven ("TI TO")
+	local ts = math.max(1, round(css * LOOK.line - dot))
+	local inner = self.apart and 100 or math.min(ts, 100)
+	local big = ts / inner
+	if big ~= 1 and not self.big then
+		self.big = make("UIScale", self.gui, { Name = "Big" })
+	end
+	if self.big then
+		self.big.Scale = big + 0.0002 -- the engine rounds TextSize x scale down: never a hair under the whole number
+	end
+	local n = 0
+	if not self.apart then -- the engine knows best how wide a line is
+		local real = 0
+		for r, row in rows do
+			local words, red, any = {}, false, false
+			for i = row[1], row[2] do
+				if hot[i] ~= red then
+					red, any = hot[i], true
+					table.insert(words, red and '<font color="#' .. C.RED:ToHex() .. '">' or "</font>")
+				end
+				table.insert(words, o.rich and ESCAPE[list[i]] or list[i])
+			end
+			if red then
+				table.insert(words, "</font>")
+			end
+			local l = self:label(r)
+			l.RichText, l.Text, l.TextSize, l.TextColor3 = o.rich or any, table.concat(words), inner, self.tint
+			real = math.max(real, l.TextBounds.X * big)
+			n = r
+		end
+		widest = real > 0 and real or widest
+	end
+	local pitch = o.line and o.line * css / o.css or css * LOOK.line
+	local w = math.ceil(widest / 2) * 2 -- even: its middle is a whole point too
+	local h = math.max(1, round(#rows * pitch))
+	for r, row in rows do
+		local y = round(((r - 1) * pitch + (pitch - ts) / 2) / big)
+		if not self.apart then
+			local l = self.box[r]
+			l.TextXAlignment = XALIGN[o.align or "left"]
+			l.Position, l.Size = UDim2.fromOffset(0, y), UDim2.fromOffset(round(w / big), inner)
+			self:shadow(l, big)
+		elseif row[2] >= row[1] then
+			local from = at[row[1]]
+			local long = at[row[2]] + size[row[2]] - from
+			local x = if o.align == "center" then (w - long) / 2 elseif o.align == "right" then w - long else 0
+			for i = row[1], row[2] do
+				if list[i] ~= " " and list[i] ~= "\u{00A0}" then
+					n += 1
+					for pass = 1, self.shade and 2 or 1 do -- letters throw their shadow from a layer of their own, else it falls on the letter beside them
+						local l = self:label(n, pass == 2)
+						l.Text, l.TextSize = list[i], inner
+						l.TextXAlignment = Enum.TextXAlignment.Left
+						l.TextColor3 = if pass == 2 then C.BLACK elseif hot[i] then C.RED else self.tint
+						l.Position, l.Size = UDim2.fromOffset(round((x + at[i] - from) / big), y), UDim2.fromOffset(math.ceil(size[i] / big) + 4, inner)
+						self:shadow(l, big)
+					end
+				end
+			end
+		end
+	end
+	for _, box in { self.box, self.dark } do
+		for i = n + 1, #box do
+			box[i].Visible = false
+		end
+	end
+	self.rows = #rows
+	if w ~= self.width or h ~= self.height then
+		self.gui.Size = UDim2.fromOffset(round(w / big), round(h / big))
+		self.width, self.height = w, h
+		if o.sized then
+			o.sized(self)
+		end
+	end
+end
+function Text:read(words)
+	self.words = words
+	self.list, self.hot = letters(if self.o.caps then Ui.upper(words) else words, self.o.rich)
+end
+function Text:set(words)
+	words = tostring(words)
+	if words ~= self.words then
+		self:read(words)
+		self:layout()
+	end
+	return self
+end
+function Text:color(c)
+	if c ~= self.tint then
+		self.tint = c
+		if self.apart then
+			local i = 0
+			for n, ch in self.list do
+				if ch ~= " " and ch ~= "\n" and ch ~= "\u{00A0}" then
+					i += 1
+					if self.box[i] and not self.hot[n] then
+						self.box[i].TextColor3 = c
+					end
+				end
+			end
+		else
+			for _, l in self.box do
+				l.TextColor3 = c
+			end
+		end
+	end
+	return self
+end
+function Text:size(css)
+	if css ~= self.o.css then
+		self.o.css = css
+		self:layout()
+	end
+	return self
+end
+function Text:wrap(px)
+	if px ~= self.o.wrap then
+		self.o.wrap = px
+		self:layout()
+	end
+	return self
+end
+
+function Ui.text(parent, o)
+	o = table.clone(o)
+	o.weight = o.weight or "Bold"
+	o.css = o.css or 17
+	local self = setmetatable({ o = o, box = {}, dark = {}, tint = o.color or C.W, width = 0, height = 0, rows = 0 }, Text)
+	self.hud = scaleOf(parent) -- true = points of the screen, false = pixels of a canvas
+	self.grows = self.hud and o.k ~= false -- k = false: the same size on every screen (words on round buttons)
+	self.apart = (o.space or 0) >= 0.5 -- Roblox has no space between letters: every letter is its own label
+	self.shade = o.shadow and hasShadow or false
+	self.gui = make("Frame", parent, { Name = o.name or "Text", BackgroundTransparency = 1, Size = UDim2.fromOffset(0, 0) }) -- first in its place: only there the engine measures
+	self:read(tostring(o.text or ""))
+	self:layout()
+	keep(self.gui, function()
+		self:layout()
+	end)
+	return self
+end
+
+-- ============================================================ pictures
+local ids
+local lost = {}
+function Ui.image(name)
+	if not ids then
+		ids = {}
+		for _, m in { "Ids", "UiIds" } do -- UiIds = made by the build out of assets/ids.json
+			local module = ReplicatedStorage:FindFirstChild(m)
+			for key, id in module and require(module) or {} do
+				ids[key] = if type(id) == "number" then string.format("rbxassetid://%d", id) else id
+			end
+		end
+	end
+	local id = ids["Icon_" .. name] or ids["Ui_" .. name] or ids[name]
+	if not id and not lost[name] then
+		lost[name] = true
+		warn("Ui.image: nobody has the picture " .. tostring(name))
+	end
+	return id or ""
+end
+local toLoad, loading = {}, false
+local function warm(o) -- loads a picture before anybody sees it, also when it is still hidden
+	table.insert(toLoad, o)
+	if not loading then
+		loading = true
+		task.defer(function()
+			while #toLoad > 0 do
+				local list = toLoad
+				toLoad = {}
+				pcall(ContentProvider.PreloadAsync, ContentProvider, list)
+			end
+			loading = false
+		end)
+	end
+end
+local function picture(o, name)
+	local e = ICONS[name]
+	o.Image = Ui.image(name)
+	local r = e and e[1]
+	o.ImageRectOffset = r and Vector2.new(r[1], r[2]) or Vector2.zero
+	o.ImageRectSize = r and Vector2.new(r[3], r[4]) or Vector2.zero
+	warm(o)
+end
+function Ui.icon(parent, name, px, color)
+	local o = make("ImageLabel", nil, { Name = name, BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, ImageColor3 = color or C.WHITE })
+	picture(o, name)
+	local hud = scaleOf(parent)
+	local function fit()
+		local n = round(px * (hud and k or 1))
+		o.Size = UDim2.fromOffset(n, n)
+	end
+	fit()
+	o.Parent = parent
+	keep(o, fit)
+	return o
+end
+
+-- ============================================================ the dark behind words
+local Strip = {}
+Strip.__index = Strip
+function Strip:layout()
+	local look, by = self.look, self.hud and k or 1
+	local out = look.out
+	local l, t, r, b = round(out[1] * by), round(out[2] * by), round(out[3] * by), round(out[4] * by)
+	self.gui.Size = UDim2.fromOffset(self.w, self.h)
+	self.back.Position = UDim2.fromOffset(-l, -t)
+	self.back.Size = UDim2.fromOffset(self.w + l + r, self.h + t + b)
+	if self.edge then
+		self.edge.Size = UDim2.new(0, math.max(2, round(3 * by)), 1, -2 * (look.corner or 0))
+	end
+	if look.picture then
+		self.back.SliceScale = (self.h + t + b) / self.back.ImageRectSize.Y
+	end
+end
+function Strip:fit(w, h)
+	if w ~= self.w or h ~= self.h then
+		self.w, self.h = w, h
+		self:layout()
+	end
+	return self
+end
+function Strip:side(where) -- red end: "left" | "right" = on this side of you he stands, nil = none
+	if where and not self.edge then
+		self.edge = make("Frame", self.back, { Name = "Edge", BackgroundColor3 = C.RED, BorderSizePixel = 0, ZIndex = 2 })
+		self:layout()
+	end
+	if self.edge then
+		self.edge.Visible = where ~= nil
+		local x = where == "right" and 1 or 0
+		self.edge.AnchorPoint, self.edge.Position = Vector2.new(x, 0.5), UDim2.fromScale(x, 0.5)
+	end
+	return self
+end
+function Strip:fade(on, seconds)
+	if on then
+		Ui.show(self, seconds)
+	else
+		Ui.hide(self, seconds)
+	end
+end
+function Ui.strip(parent, kind)
+	local look = LOOK.strip[kind] or error("Ui.strip: no kind " .. tostring(kind), 2)
+	local self = setmetatable({ look = look, w = 0, h = 0, hud = scaleOf(parent) }, Strip)
+	self.gui = make("Frame", nil, { Name = "Strip_" .. kind, BackgroundTransparency = 1 })
+	if look.picture then
+		local name, last = look.picture[1], look.picture[2]
+		local wide, high = look.picture[3], look.picture[4]
+		self.back = make("ImageLabel", self.gui, {
+			Name = "Back", BackgroundTransparency = 1, ImageColor3 = C.WHITE, ImageTransparency = 1 - look.dark, ZIndex = 0,
+			Image = Ui.image(name), ImageRectSize = Vector2.new(wide, high), ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(last, 0, wide - last, high),
+		})
+		warm(self.back)
+	else
+		self.back = make("Frame", self.gui, { Name = "Back", BackgroundColor3 = C.BG, BackgroundTransparency = 1 - look.dark, BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 0 })
+		if look.corner then
+			make("UICorner", self.back, { CornerRadius = UDim.new(0, look.corner) })
+		end
+		if look.soft then
+			local a, b = look.soft[1], look.soft[2]
+			local points = {}
+			if a > 0 then
+				table.insert(points, NumberSequenceKeypoint.new(0, 1))
+			end
+			table.insert(points, NumberSequenceKeypoint.new(a, 0))
+			table.insert(points, NumberSequenceKeypoint.new(1 - b, 0))
+			if b > 0 then
+				table.insert(points, NumberSequenceKeypoint.new(1, 1))
+			end
+			make("UIGradient", self.back, { Transparency = NumberSequence.new(points) })
+		end
+		if look.top then
+			make("Frame", self.back, { Name = "Top", BackgroundColor3 = C.WHITE, BackgroundTransparency = 1 - look.top, BorderSizePixel = 0, Position = UDim2.fromOffset(look.corner or 0, 0), Size = UDim2.new(1, -2 * (look.corner or 0), 0, 1) })
+		end
+	end
+	if look.bar then
+		self:side("left")
+	else
+		self:layout()
+	end
+	self.gui.Parent = parent
+	keep(self.gui, function()
+		self:layout()
+	end)
+	return self
+end
+
+-- ============================================================ thin line that fills
+local Line = {}
+Line.__index = Line
+function Line:to(part, seconds)
+	part = math.clamp(part, 0, 1)
+	if part == self.part and not self.tween then
+		return
+	end
+	self.part = part
+	if self.tween then
+		self.tween:Cancel()
+		self.tween = nil
+	end
+	if seconds and seconds > 0 then
+		self.tween = TweenService:Create(self.fill, TweenInfo.new(seconds, Enum.EasingStyle.Linear), { Size = UDim2.fromScale(part, 1) })
+		self.tween:Play()
+	else
+		self.fill.Size = UDim2.fromScale(part, 1)
+	end
+	if self.tick then
+		self.tick.Visible = part > 0
+	end
+end
+function Ui.line(parent, o)
+	local self = setmetatable({ part = 1 }, Line)
+	local hud = scaleOf(parent)
+	self.gui = make("Frame", nil, { Name = o.name or "Line", BackgroundColor3 = o.back or C.WHITE, BackgroundTransparency = LOOK.thin.back, BorderSizePixel = 0 })
+	self.fill = make("Frame", self.gui, { Name = "Fill", BackgroundColor3 = o.color or C.RED, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1) })
+	if o.tick then
+		self.tick = make("Frame", self.fill, {
+			Name = "Tick", BackgroundColor3 = o.color or C.RED, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(1, 0.5),
+		})
+		make("UICorner", self.tick, { CornerRadius = UDim.new(0, 1) })
+	end
+	local function fit()
+		local by = hud and k or 1
+		self.gui.Size = UDim2.fromOffset(round(o.w * by), math.max(1, round((o.h or 2) * by)))
+		if self.tick then
+			self.tick.Size = UDim2.fromOffset(round(LOOK.thin.tick[1] * by), round(LOOK.thin.tick[2] * by))
+		end
+	end
+	fit()
+	self.gui.Parent = parent
+	keep(self.gui, fit)
+	return self
+end
+
+-- ============================================================ round buttons of the HUD
+local Round = {}
+Round.__index = Round
+local fingers = {} -- [InputObject] = the button it holds
+local function letGo(input)
+	local b = fingers[input]
+	if b then
+		b:release()
+	end
+end
+UserInputService.InputEnded:Connect(letGo)
+UserInputService.WindowFocusReleased:Connect(function() -- a call comes in: no finger is on the glass any more
+	for input in table.clone(fingers) do
+		letGo(input)
+	end
+end)
+
+function Round:edge()
+	local bright = self.held ~= nil or self.lit
+	local look = LOOK.round
+	settle(self.stroke, bright and 0 or (self.red and look.redEdge or look.edge), info(bright and look.on or look.off))
+end
+function Round:release()
+	local input = self.held
+	if input then
+		self.held = nil
+		fingers[input] = nil
+		self:edge()
+		self.ups:Fire(input)
+	end
+end
+function Round:on(lit)
+	lit = lit == true
+	if lit ~= self.lit then
+		self.lit = lit
+		self:edge()
+	end
+end
+function Round:show(on, seconds)
+	on = on ~= false
+	if on ~= self.shown then
+		self.shown = on
+		self.gui.Interactable = on
+		if on then
+			Ui.show(self.gui, seconds or LOOK.round.show)
+		else
+			self:release()
+			Ui.hide(self.gui, seconds or LOOK.round.show)
+		end
+	end
+end
+function Round:layout()
+	local o, look = self.o, LOOK.round
+	local size = self.gui.Parent and self.gui.Parent.AbsoluteSize
+	if not size or size.X < 1 or size.Y < 1 then
+		return
+	end
+	local low = math.min(1, size.Y / LOOK.low)
+	local d = round(o.size * low)
+	local x = if o.left then o.left * low else size.X - o.right * low
+	local y = if o.top then o.top * low else size.Y - o.bottom * low
+	self.gui.Size = UDim2.fromOffset(d, d)
+	self.gui.Position = UDim2.fromOffset(round(x - d / 2), round(y - d / 2))
+	-- icon and word stand in the middle as one block
+	local picked = self.picked
+	local css = (picked and step(look.word, o.size) or o.size * look.alone) * low
+	self.label:size(css)
+	local n = picked and round(o.size * (ICONS[picked] and ICONS[picked][2] or look.icon) * low) or 0
+	local words = self.label.words ~= ""
+	local gap = picked and words and look.gap or 0
+	local high = n + gap + (words and self.label.height or 0)
+	local from = round((d - high) / 2)
+	self.image.Visible = picked ~= nil
+	self.image.Size, self.image.Position = UDim2.fromOffset(n, n), UDim2.fromOffset(round((d - n) / 2), from)
+	self.label.gui.Position = UDim2.fromOffset(round((d - self.label.width) / 2), from + n + gap)
+end
+function Round:word(words)
+	if words ~= self.label.words then
+		self.label:set(words or "")
+		self:layout()
+	end
+end
+function Round:icon(name)
+	if name ~= self.picked then
+		self.picked = name
+		if name then
+			picture(self.image, name)
+		end
+		self:layout()
+	end
+end
+function Ui.round(parent, o)
+	local look, red = LOOK.round, o.red == true
+	local self = setmetatable({ o = o, red = red, lit = false, shown = true, picked = o.icon }, Round)
+	self.downs, self.down = signal()
+	self.ups, self.up = signal()
+	local g = make("TextButton", nil, {
+		Name = o.name or o.icon or o.word, Text = "", AutoButtonColor = false, Active = true, Selectable = false, BorderSizePixel = 0,
+		BackgroundColor3 = red and C.RED or C.FILL, BackgroundTransparency = red and 0 or look.clear,
+	})
+	self.gui = g
+	make("UICorner", g, { CornerRadius = UDim.new(0.5, 0) })
+	self.stroke = make("UIStroke", g, {
+		Color = C.WHITE, Transparency = red and look.redEdge or look.edge, Thickness = look.line, ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		BorderStrokePosition = Enum.BorderStrokePosition.Inner,
+	})
+	self.image = make("ImageLabel", g, { Name = "Icon", BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, ImageColor3 = C.WHITE })
+	if o.icon then
+		picture(self.image, o.icon)
+	end
+	self.label = Ui.text(g, { text = o.word or "", css = step(look.word, o.size), weight = "SemiBold", color = C.WHITE, caps = true, space = look.space, k = false, name = "Word" })
+	g.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch and not self.held and self.shown then
+			self.held = input
+			fingers[input] = self
+			self:edge()
+			self.downs:Fire(input)
+		end
+	end)
+	g.Parent = parent
+	self:layout()
+	local sized = parent:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		self:layout()
+	end)
+	keep(g, function()
+		self:layout()
+	end)
+	g.Destroying:Once(function()
+		sized:Disconnect()
+		self:release()
+	end)
+	return self
+end
+
+-- ============================================================ buttons of the menus
+local click = Instance.new("Sound")
+click.Name, click.SoundId, click.Volume = "Tick", LOOK.tick[1], LOOK.tick[2]
+click.Parent = SoundService
+function Ui.tick()
+	local group = SoundService:FindFirstChild("Ui", true)
+	click.SoundGroup = group and group:IsA("SoundGroup") and group or nil
+	SoundService:PlayLocalSound(click)
+end
+
+local Flat = {}
+Flat.__index = Flat
+local closed = 0 -- one tap at a time in the whole menu
+function Flat:press()
+	local look = LOOK.flat
+	local now = os.clock()
+	if not self.enabled or not self.gui.Visible or now < closed then
+		return
+	end
+	closed = now + look.wait
+	Ui.tick()
+	self.flash.BackgroundTransparency = look.flash
+	TweenService:Create(self.flash, info(look.flashTime), { BackgroundTransparency = 1 }):Play()
+	task.delay(look.wait, function()
+		self.taps:Fire()
+	end)
+end
+function Flat:word(words)
+	self.label:set(words)
+	return self
+end
+function Flat:enable(on)
+	on = on ~= false
+	if on ~= self.enabled then
+		self.enabled = on
+		self.gui.Interactable = on
+		Ui.show(self.inside, 0.12, on and 1 or LOOK.flat.off)
+	end
+	return self
+end
+function Flat:look(on) -- chosen by pad or keys
+	self.ring.Enabled = on == true
+end
+function Ui.flat(parent, o)
+	local look, red = LOOK.flat, o.red == true
+	local self = setmetatable({ o = o, enabled = true }, Flat)
+	self.taps, self.tapped = signal()
+	local g = make("TextButton", nil, {
+		Name = o.name or o.word, Text = "", AutoButtonColor = false, Selectable = false, BorderSizePixel = 0,
+		BackgroundColor3 = red and C.RED or C.WHITE, BackgroundTransparency = red and 0 or look.clear,
+		Position = UDim2.fromOffset(o.x or 0, o.y or 0), Size = UDim2.fromOffset(o.w, o.h),
+	})
+	self.gui = g
+	make("UICorner", g, { CornerRadius = UDim.new(0, look.corner) })
+	g.Parent = parent
+	if not red then
+		self.stroke = make("UIStroke", g, { Color = C.WHITE, Transparency = look.edge, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+		hairline(self.stroke, 1)
+	end
+	self.inside = make("Frame", g, { Name = "Inside", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) })
+	local grow = o.back and o.h / 64 or 1 -- the back button is one drawing in all sizes
+	local from = o.back and look.backLeft * grow or look.left
+	local css = o.css or (o.back and 30 * grow or step(look.word, o.h))
+	self.label = Ui.text(self.inside, {
+		text = o.word, css = css, weight = red and "Bold" or "SemiBold", color = red and C.WHITE or C.W, caps = true, space = o.back and look.backSpace or look.space,
+		fit = o.w - (o.center and 24 or from + look.left), name = "Label",
+	})
+	self.label.gui.AnchorPoint = Vector2.new(o.center and 0.5 or 0, 0.5)
+	self.label.gui.Position = UDim2.new(o.center and 0.5 or 0, o.center and 0 or round(from), 0.5, -round(css * LOOK.caps))
+	if o.arrow then
+		local w, h, side = look.arrow[1], look.arrow[2], look.arrow[3]
+		picture(make("ImageLabel", self.inside, {
+			Name = "Arrow", BackgroundTransparency = 1, ImageColor3 = C.WHITE, ScaleType = Enum.ScaleType.Stretch, AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.new(1, -side, 0.5, 0), Size = UDim2.fromOffset(w, h),
+		}), "Arrow")
+	end
+	if o.back then -- the small angle to the left
+		local box = make("Frame", self.inside, { Name = "Chevron", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, round(22 * grow), 0.5, 0), Size = UDim2.fromOffset(18, 28) })
+		make("UIScale", box, { Scale = grow })
+		for _, s in { 1, -1 } do
+			make("Frame", box, { BackgroundColor3 = C.W, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(9, 14 - s * 5.6), Size = UDim2.fromOffset(18, 4), Rotation = -s * 45 })
+		end
+	end
+	self.flash = make("Frame", g, { Name = "Flash", BackgroundColor3 = C.WHITE, BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 3 })
+	make("UICorner", self.flash, { CornerRadius = UDim.new(0, look.corner) })
+	self.flash:SetAttribute("Look", 1) -- a page that goes in the middle of the flash must not take it for the look of the button
+	local frame = make("Frame", g, { Name = "Ring", BackgroundTransparency = 1, Size = UDim2.new(1, 12, 1, 12), Position = UDim2.fromOffset(-6, -6), ZIndex = 4 })
+	make("UICorner", frame, { CornerRadius = UDim.new(0, look.corner + 3) })
+	self.ring = make("UIStroke", frame, { Name = "Focus", Color = C.RED, Enabled = false, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+	hairline(self.ring, look.focus)
+	g.Activated:Connect(function()
+		self:press()
+	end)
+	if self.stroke then -- the mouse is over it
+		g.MouseEnter:Connect(function()
+			if device == "keys" and self.enabled then
+				settle(self.stroke, look.hover, info(LOOK.show, 0.1))
+			end
+		end)
+		g.MouseLeave:Connect(function()
+			settle(self.stroke, look.edge, info(LOOK.hide, 0.16))
+		end)
+	end
+	return self
+end
+
+-- ============================================================ pad and keys in a menu
+local K = Enum.KeyCode
+local MOVE = { [K.Up] = -1, [K.W] = -1, [K.DPadUp] = -1, [K.Down] = 1, [K.S] = 1, [K.DPadDown] = 1 }
+local SIDEWAYS = { [K.Left] = -1, [K.A] = -1, [K.DPadLeft] = -1, [K.Right] = 1, [K.D] = 1, [K.DPadRight] = 1 }
+local PRESS = { [K.Return] = true, [K.KeypadEnter] = true, [K.Space] = true, [K.E] = true, [K.ButtonA] = true }
+local BACK = { [K.Backspace] = true, [K.ButtonB] = true }
+local focus = { at = 0, seen = false, links = {} }
+local function look(i, on)
+	local e = focus.list and focus.list[i]
+	if e and e.look then
+		e:look(on)
+	end
+end
+local function choose(i)
+	look(focus.at, false)
+	focus.at, focus.seen = i, true
+	look(i, true)
+end
+local function usable(e)
+	return e.enabled ~= false and e.gui.Visible
+end
+local function walk(by)
+	local list = focus.list
+	if not focus.seen then -- the first key only shows where you are
+		return choose(focus.at)
+	end
+	local i = focus.at
+	for _ = 1, #list do
+		i = (i - 1 + by) % #list + 1
+		if usable(list[i]) then
+			return choose(i)
+		end
+	end
+end
+local function key(code)
+	local list = focus.list
+	local e = list[focus.at]
+	if MOVE[code] then
+		walk(MOVE[code])
+	elseif SIDEWAYS[code] and e and e.side then
+		e:side(SIDEWAYS[code])
+	elseif PRESS[code] and focus.seen and e and e.press then
+		e:press()
+	elseif BACK[code] and list.back then
+		list.back()
+	end
+end
+function Ui.focus(list)
+	look(focus.at, false)
+	for _, c in focus.links do
+		c:Disconnect()
+	end
+	table.clear(focus.links)
+	focus.list, focus.at, focus.seen = list or nil, 1, false
+	if not list or #list == 0 then
+		focus.list = nil
+		return
+	end
+	for i, e in list do -- it begins on the red one
+		if type(e) == "table" and e.o and e.o.red and usable(e) then
+			focus.at = i
+			break
+		end
+	end
+	if device == "pad" then
+		choose(focus.at)
+	end
+	local stick, again = 0, 0
+	table.insert(focus.links, UserInputService.InputBegan:Connect(function(input)
+		if focus.list == list then
+			key(input.KeyCode)
+		end
+	end))
+	table.insert(focus.links, UserInputService.InputChanged:Connect(function(input)
+		if focus.list ~= list then
+			return
+		end
+		if input.KeyCode == K.Thumbstick1 then -- one step for one push, a held stick goes on
+			local y, now = input.Position.Y, os.clock()
+			local way = if y > 0.6 then -1 elseif y < -0.6 then 1 else 0
+			if way ~= 0 and (way ~= stick or now > again) then
+				again = now + (way ~= stick and 0.4 or 0.16)
+				walk(way)
+			end
+			stick = way
+		elseif input.UserInputType == Enum.UserInputType.MouseMovement and focus.seen and device == "keys" and input.Delta.Magnitude > 2 then
+			look(focus.at, false) -- the mouse took over
+			focus.seen = false
+		end
+	end))
+	table.insert(focus.links, Ui.changed:Connect(function()
+		if focus.list == list then
+			if device == "pad" and not focus.seen then
+				choose(focus.at)
+			elseif device == "touch" and focus.seen then
+				look(focus.at, false)
+				focus.seen = false
+			end
+		end
+	end))
+end
+
+-- ============================================================ the letters are loaded before the first word is said
+task.spawn(function()
+	local list = {}
+	for _, weight in { "Bold", "SemiBold", "Medium", "Regular" } do
+		table.insert(list, make("TextLabel", whole, {
+			Name = "Load" .. weight, Text = "THE HIT the hit 0123", FontFace = Ui.font(weight), TextSize = 100, BackgroundTransparency = 1, TextTransparency = 0.99,
+			Position = UDim2.fromOffset(-3000, -3000), Size = UDim2.fromOffset(900, 100),
+		}))
+	end
+	pcall(ContentProvider.PreloadAsync, ContentProvider, list)
+	local was = 0
+	for _ = 1, 40 do -- 10 seconds: until then letters of a stand-in font may be on the screen. Every time their width changes everything fits itself again
+		local sum = 0
+		for _, l in list do
+			sum += l.TextBounds.X
+		end
+		if sum ~= was then
+			was = sum
+			later()
+		end
+		task.wait(0.25)
+	end
+	for _, l in list do
+		l:Destroy()
+	end
+end)
+
+return Ui

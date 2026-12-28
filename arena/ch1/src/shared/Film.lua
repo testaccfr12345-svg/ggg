@@ -1,0 +1,508 @@
+-- THE HIT: plays the intro film LIGHT (125 s) and picture 5 "home" (ReplicatedStorage.Film, client). Camera: Shots, acting: CutData, words and faces: Subs, sounds: Cues, light: FilmLook, things: FilmThings.
+-- Film.play(name, o) -> "end" | "skip" | "stop" | "error"   yields. name = "intro" | "home". o = { from = film second, to = film second } only for the preview tool
+-- Film.at(T, name)     stands still at a film second (preview, light work). Film.at(nil) = over. The same again = the lamps are read again
+-- Film.warm()          unpacks the acting and makes the men and the sets, call it behind the loading picture. Yields a moment, can be called again
+-- Film.stop()          ends the running film now, everything is cleaned up
+-- Stage.play("intro") does the same: whoever wants a scene only needs Stage
+local RS = game:GetService("ReplicatedStorage")
+local Encoding = game:GetService("EncodingService")
+local here = script.Parent
+local Core = require(here:WaitForChild("CutCore"))
+local Shell = require(here:WaitForChild("SceneShell"))
+local Things = require(here:WaitForChild("FilmThings"))
+local Look = require(here:WaitForChild("FilmLook"))
+local Lamps = require(here:WaitForChild("SceneLamps"))
+local Shots = require(here:WaitForChild("Shots"))
+local Subs = require(here:WaitForChild("Subs"))
+local Cues = require(here:WaitForChild("Cues"))
+local Arms = require(here:WaitForChild("Arms"))
+local Graphics = require(here:WaitForChild("Graphics"))
+local GameRules = require(here:WaitForChild("GameRules"))
+local HudText = require(here:WaitForChild("HudText"))
+local Voice = require(here:WaitForChild("Voice"))
+local Face = require(here:WaitForChild("Face"))
+local Places = require(here:WaitForChild("Places"))
+
+local Film = {}
+local AWAY = CFrame.new(0, -800, 0)
+local MEN = { marco = "MARCO", vargo = "VARGO", heavy = "BIGMAN", driver = "BODYGUARD", you = "YOU" }
+local BIG = { heavy = 1.12 } -- the acting is made for a man of this size
+local BLOCKS = { "Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg" }
+
+-- ===== the acting, unpacked once
+local acting, unpacking
+local function unpack()
+	if acting then
+		return acting
+	end
+	if unpacking then
+		repeat
+			task.wait()
+		until not unpacking
+		return acting
+	end
+	unpacking = true
+	local ok, err = pcall(function()
+		local D = require(here:WaitForChild("CutData"))
+		local bytes = Encoding:DecompressBuffer(Encoding:Base64Decode(buffer.fromstring(D.data)), Enum.CompressionAlgorithm.Zstd)
+		assert(buffer.len(bytes) == D.size, "the acting has the wrong length")
+		acting = Core.actors(D.tracks, bytes)
+	end)
+	unpacking = false
+	if not ok then
+		error(err, 0)
+	end
+	return acting
+end
+
+-- ===== a man of the film: a copy without joints, the film puts every block where it belongs
+local function man(who)
+	local source = RS:FindFirstChild("People") and RS.People:FindFirstChild(MEN[who])
+	if not source then
+		return nil
+	end
+	local m = source:Clone()
+	m.Name = "Film_" .. who
+	local size = m.Torso.Size.Y / 2
+	if BIG[who] and size < BIG[who] - 0.02 then
+		m:ScaleTo(BIG[who] / size)
+	end
+	local index, offs, parts, blocks = {}, {}, {}, {}
+	for i, name in BLOCKS do
+		index[m[name]] = i
+	end
+	for _, w in m:GetDescendants() do -- what is welded to a block goes with it
+		if (w:IsA("Weld") or w:IsA("WeldConstraint")) and index[w.Part0] and not index[w.Part1] then
+			table.insert(parts, w.Part1)
+			table.insert(blocks, index[w.Part0])
+			table.insert(offs, w.Part0.CFrame:ToObjectSpace(w.Part1.CFrame))
+		end
+	end
+	for part, i in index do
+		table.insert(parts, part)
+		table.insert(blocks, i)
+		table.insert(offs, CFrame.identity)
+	end
+	for _, x in m:GetDescendants() do
+		if x:IsA("JointInstance") or x:IsA("WeldConstraint") or x:IsA("Humanoid") or x:IsA("BaseScript") or x.Name == "HumanoidRootPart" then
+			x:Destroy()
+		elseif x:IsA("BasePart") then
+			x.Anchored, x.CanCollide, x.CanTouch, x.CanQuery = true, false, false, false
+			x.CFrame = AWAY
+		end
+	end
+	local hoods = {}
+	for _, p in parts do
+		if string.find(p.Name, "Hood") then
+			table.insert(hoods, p)
+		end
+	end
+	m:SetAttribute("Film", true)
+	return { model = m, parts = parts, blocks = blocks, offs = offs, pose = table.create(6, AWAY), on = false, hoods = hoods }
+end
+
+-- ===== sounds: names of Cues through SoundData.film, played by Mix. Without the modules or the files the film is silent
+local sound = {}
+do
+	local mix, data = here:FindFirstChild("Mix"), here:FindFirstChild("SoundData")
+	if mix and data then
+		local ok, M, D = pcall(function()
+			return require(mix), require(data)
+		end)
+		if ok then
+			sound.M, sound.D = M, D
+		end
+	end
+end
+local turnOf = {}
+function sound.hit(name, loud, at)
+	local M, d = sound.M, sound.D and sound.D.film and sound.D.film[name]
+	if not (M and d and d.pack) then
+		return
+	end
+	turnOf[name] = (turnOf[name] or 0) % #d.take + 1 -- one take after the other, never by chance: the film is always the same
+	pcall(M.at, at, d.pack, { take = d.take[turnOf[name]], speed = d.speed, volume = loud * d.k, group = M.G and M.G.Scene, near = at and 14 or nil, far = at and 160 or nil })
+end
+function sound.long(row, T)
+	local M, D = sound.M, sound.D
+	local d = D and D.filmLong and D.filmLong[row.name]
+	local id = d and D.id and D.id[d[1]]
+	if not (M and id) or id == 0 or id == "" then
+		return nil
+	end
+	local s = Instance.new("Sound")
+	s.Name, s.SoundId, s.Looped, s.Volume = "Film_" .. row.name, type(id) == "number" and "rbxassetid://" .. string.format("%d", id) or id, true, 0
+	s.SoundGroup = M.G and M.G.Scene
+	s.Parent = game:GetService("SoundService")
+	s.TimePosition = T - row.from
+	s:Play()
+	return { s = s, row = row, k = d[2] }
+end
+local function loudness(row, T) -- comes in, goes out, steps back, 0 to 1
+	local v = row.loud
+	if row.fadeIn > 0 then
+		v *= math.clamp((T - row.from) / row.fadeIn, 0, 1)
+	end
+	if row.fadeOut > 0 then
+		v *= math.clamp((row.to - T) / row.fadeOut, 0, 1)
+	end
+	if row.duck and T >= row.duck[1] and T < row.duck[2] then
+		v *= row.duck[3]
+	end
+	if row.grow then -- something comes nearer
+		v *= row.grow + (1 - row.grow) * ((T - row.from) / (row.to - row.from)) ^ 2
+	end
+	return v
+end
+
+-- ===== one showing
+local Run = {}
+Run.__index = Run
+local FREE = { S02 = { 9, 5, 0.4 }, S16 = { 9, 5, 0.4 }, S24 = { 9, 5, 0.4 }, S07 = { 1.5, 1.5, 1 }, S14 = { 1.5, 1.5, 1 }, S28 = { 1.5, 1.5, 1 } } -- where the player may look around: degrees to the side, up, share of the camera
+local function begin(name)
+	local self = setmetatable({ name = name, T = 0, men = {}, now = nil, longs = {}, voiceAt = 1, faceAt = 1, hitAt = 1, look = Vector2.zero, moves = {}, cfs = {}, poses = {} }, Run)
+	self.shots = name == "home" and Shots.home or Shots
+	self.acting = unpack()
+	local map = Places.map()
+	self.folder = Instance.new("Folder")
+	self.folder.Name = "FilmMen"
+	for who in name == "home" and { you = 1 } or MEN do
+		local m = man(who)
+		if m then
+			self.men[who] = m
+			m.model.Parent = self.folder
+			pcall(Face.auto, m.model, false)
+		end
+	end
+	self.folder.Parent = workspace
+	self.things = Things.new(map)
+	self.lamps = Lamps.new()
+	return self
+end
+function Run:clean()
+	for _, l in self.longs do
+		if not l.row.keep then
+			l.s:Destroy()
+		end
+	end
+	pcall(Graphics.scene, nil)
+	pcall(Graphics.guest, "filmLamp", nil)
+	pcall(Graphics.rain, self.rainBefore or workspace:GetAttribute("Rain") or 0, 0)
+	self.things:close()
+	self.lamps:close()
+	self.folder:Destroy()
+	Voice.stop("MARCO")
+	Voice.stop("VARGO")
+end
+
+-- a cut: other place, other light, other lamps, all in this one picture
+function Run:cut(shot)
+	self.now = shot
+	self.things:place(shot.place)
+	local air = Look.air[shot.place]
+	local lights = self.lamps:cut(Look.lamps[shot.id] or {})
+	Graphics.guest("filmLamp", nil)
+	if air then
+		Graphics.scene(air, lights)
+	else -- the street as the mission lights it, plus what we bring along
+		Graphics.scene(nil)
+		if #lights > 0 then
+			Graphics.guest("filmLamp", lights, { shadow = true })
+		end
+	end
+	self.look = Vector2.zero
+end
+function Run:words(T)
+	while true do
+		local w = Subs.words[self.voiceAt]
+		if not w or w[1] > T then
+			return
+		end
+		self.voiceAt += 1
+		if T - w[1] < 0.3 then
+			if w[5] == "caption" then
+				HudText.caption(w[3])
+			else
+				local m = w[4] and self.men[w[4]]
+				Voice.play(w[3], w[5] == "head" and "head" or m and m.model or "head", { ghost = w[5] == "head", film = true })
+				self.speaks = m and w[5] ~= "head" and { m = m, till = w[2] } or nil
+			end
+		end
+	end
+end
+function Run:faces(T)
+	while true do
+		local f = Subs.faces[self.faceAt]
+		if not f or f[1] > T then
+			break
+		end
+		self.faceAt += 1
+		local m = self.men[f[2]]
+		if m then
+			m.eyes, m.mouth = f[3], f[4]
+			pcall(Face.set, m.model, f[3], f[4])
+		end
+	end
+	local s = self.speaks
+	if s then -- the mouth follows the voice
+		local loud = Voice.loud(s.m.model)
+		local mouth = T >= s.till and s.m.mouth or loud > 0.62 and "a" or loud > 0.34 and "e" or loud > 0.12 and "o" or s.m.mouth
+		if s.last ~= mouth then
+			s.last = mouth
+			pcall(Face.set, s.m.model, s.m.eyes or "open", mouth or "rest")
+		end
+		if T >= s.till then
+			self.speaks = nil
+		end
+	end
+end
+function Run:sounds(T)
+	while true do
+		local h = Cues.hits[self.hitAt]
+		if not h or h[1] > T then
+			break
+		end
+		self.hitAt += 1
+		if T - h[1] < 0.3 then
+			sound.hit(h[2], h[3], h[4] and self.things.space * h[4])
+		end
+	end
+	for i, row in Cues.long do
+		local l = self.longs[i]
+		if not l and T >= row.from and T < row.to then
+			l = sound.long(row, T) or { row = row, none = true }
+			self.longs[i] = l
+		end
+		if l and l.s then
+			if T >= row.to and not row.keep then
+				l.s:Destroy()
+				l.s, l.none = nil, true
+			else
+				l.s.Volume = loudness(row, math.min(T, row.to)) * l.k
+			end
+		end
+	end
+end
+
+-- the picture of film second T: gives camera and field of view, nil after the end
+function Run:frame(T, dt, still)
+	local shot, index, t = Core.shotAt(self.shots, T)
+	if not shot then
+		return nil
+	end
+	if self.name == "home" and not still then
+		t = T
+	end
+	if shot ~= self.now then
+		self:cut(shot)
+	end
+	local cf, lens = Core.camera(shot, index, t)
+	local free = FREE[shot.id]
+	if free and GameRules.FilmLook ~= false then -- his thumb moves the light or the look a little, it comes back by itself
+		self.look = self.look:Lerp(Vector2.zero, 1 - math.exp(-dt * 0.9))
+		self.look = Vector2.new(math.clamp(self.look.X, -free[1], free[1]), math.clamp(self.look.Y, -free[2], free[2]))
+		local turn = CFrame.Angles(math.rad(self.look.Y), math.rad(self.look.X), 0)
+		self.things.lookTurn = turn
+		cf *= CFrame.Angles(math.rad(self.look.Y * free[3]), math.rad(self.look.X * free[3]), 0)
+	else
+		self.things.lookTurn = nil
+	end
+	-- people
+	local men, tracks = self.poses, self.acting[shot.id] or {}
+	table.clear(men)
+	for who, m in self.men do
+		local track = tracks[who]
+		if track and Core.pose(track, t, m.pose) then
+			men[who] = m.pose
+		end
+	end
+	if shot.id == "S30" and (cf.Position - Vector3.new(-4.55, 4.5, 8)).Magnitude < 2.6 then -- the lids are shut: from now on these are his own eyes
+		men.you = nil
+	end
+	self.things:frame(shot, t, T, men, cf)
+	-- everything that moves, in one go
+	local parts, cfs, n = self.moves, self.cfs, 0
+	for i = 1, self.things.n do
+		parts[i], cfs[i] = self.things.parts[i], self.things.cfs[i]
+	end
+	n = self.things.n
+	local space = self.things.space
+	for who, m in self.men do
+		local seen = men[who] ~= nil
+		if seen or m.on then
+			m.on = seen
+			for i, p in m.parts do
+				n += 1
+				parts[n], cfs[n] = p, seen and space * m.pose[m.blocks[i]] * m.offs[i] or AWAY
+			end
+		end
+	end
+	for i = #parts, n + 1, -1 do
+		parts[i], cfs[i] = nil, nil
+	end
+	workspace:BulkMoveTo(parts, cfs, Enum.BulkMoveMode.FireCFrameChanged)
+	local y = self.men.you
+	if y and y.hood ~= self.things.hood then
+		y.hood = self.things.hood
+		for _, p in y.hoods do
+			local up = string.find(p.Name, "Up") ~= nil
+			p.Transparency = up == y.hood and 0 or 1
+		end
+	end
+	local a = self.things.arms
+	if a then
+		Arms.pose("scene", a.right, a.left, a)
+	end
+	self.lamps:step(space, nil, t, T, self.things.seen)
+	local rain = self.name == "home" and nil or Look.rain(T)
+	if rain and rain ~= self.rain then
+		self.rain = rain
+		Graphics.rain(rain, 0)
+	elseif rain == nil and self.rain then
+		self.rain = nil
+		Graphics.rain(self.rainBefore or workspace:GetAttribute("Rain") or 0, 0)
+	end
+	local view = workspace.CurrentCamera.ViewportSize
+	local fov, bar = Core.screen(lens, view.X, view.Y)
+	if shot.id == "S30" then -- the bars slide away: from here on it is the game
+		bar *= 1 - Core.E(t, 3.9, 4.8)
+		fov += (lens - fov) * Core.E(t, 3.9, 4.8)
+	end
+	return space * cf, fov, bar
+end
+
+local ready -- a showing that waits behind the loading picture
+local function prepare(name)
+	if ready and ready.name == name then
+		local r = ready
+		ready = nil
+		return r
+	end
+	if ready then
+		ready:clean()
+		ready = nil
+	end
+	return begin(name)
+end
+function Film.warm(name)
+	if not (ready or Shell.now()) then
+		ready = begin(name or "intro")
+	end
+end
+
+function Film.play(name, o)
+	name, o = name or "intro", o or {}
+	local ok, run = pcall(prepare, name)
+	if not ok then
+		warn("[Film] " .. tostring(run))
+		return "error"
+	end
+	local T = o.from or 0
+	local last = run.shots[#run.shots]
+	local over = math.min(o.to or math.huge, last.at + last.len)
+	run.rainBefore = workspace:GetAttribute("Rain")
+	for list, field in { [Subs.words] = "voiceAt", [Subs.faces] = "faceAt", [Cues.hits] = "hitAt" } do -- a start in the middle: what is long over is not played
+		while field ~= "faceAt" and list[run[field]] and list[run[field]][1] < T - 0.05 do
+			run[field] += 1
+		end
+	end
+	if name == "home" then
+		run.voiceAt, run.faceAt, run.hitAt = 1e6, 1e6, 1e6
+	end
+	local shell
+	local tool = nil
+	if name == "intro" then -- the first part begins with empty hands
+		tool = false
+	end
+	local first = true
+	shell = Shell.open({
+		tag = name,
+		longest = 200,
+		skip = name ~= "home",
+		cam = function(dt)
+			if not first then
+				T += dt
+			end
+			first = false
+			local cf, fov, bar = nil, nil, 0
+			if T < over then
+				cf, fov, bar = run:frame(T, dt)
+			end
+			if not cf then
+				shell:close("end", { look = run.lastLook, blend = 0, tool = tool })
+				return run.lastCf, run.lastFov
+			end
+			run.lastCf, run.lastFov, run.lastLook = cf, fov, cf.LookVector
+			if name ~= "home" then
+				run:words(T)
+				run:faces(T)
+				run:sounds(T)
+			end
+			shell:frame(bar, name == "home" and 0 or Core.black(T, Shots.black), name == "home" and 0 or Core.lids(T, Shots.lids))
+			return cf, fov
+		end,
+	})
+	if not shell then
+		run:clean()
+		return "error"
+	end
+	shell:own(function()
+		run:clean()
+	end)
+	for _, c in Shell.thumb(function(d)
+		run.look += d
+	end) do
+		shell:own(c)
+	end
+	if sound.M and sound.M.state and name ~= "home" then
+		pcall(sound.M.state, "scene")
+		shell:own(function()
+			pcall(sound.M.state, "play")
+			pcall(sound.M.cool, "kit_film")
+		end)
+	end
+	return shell:wait()
+end
+
+function Film.stop()
+	Shell.stop()
+	if ready then
+		ready:clean()
+		ready = nil
+	end
+end
+
+local held -- the picture that stands still
+function Film.at(T, name)
+	if held then
+		if T then
+			held.T, held.run.now = T, nil
+			return
+		end
+		held.shell:close("end")
+		held = nil
+		return
+	elseif not T then
+		return
+	end
+	local run = prepare(name or "intro")
+	local h = { T = T, run = run }
+	held = h
+	h.shell = Shell.open({
+		tag = "still",
+		longest = 1e6,
+		skip = false,
+		cam = function(dt)
+			local cf, fov, bar = run:frame(h.T, dt, true)
+			run.faceAt = 1
+			run:faces(h.T)
+			h.shell:frame(bar, Core.black(h.T, Shots.black), 0)
+			return cf, fov
+		end,
+	})
+	h.shell:own(function()
+		run:clean()
+	end)
+end
+
+return Film

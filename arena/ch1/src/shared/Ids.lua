@@ -1,0 +1,30 @@
+-- one place for every picture of the map look. Key = file name in art/fxtex without .png, value = "rbxassetid://..." or the plain number.
+-- "" = not uploaded yet: that part of the look stays off, nothing breaks
+return {
+	Blob = "",
+	Cone = "rbxassetid://84213491911903",
+	Drip = "rbxassetid://79349437287199",
+	Drop = "rbxassetid://80441292729669",
+	Flame = "rbxassetid://125975068941508",
+	Flow = "rbxassetid://78920380310543",
+	Glint = "rbxassetid://111792161115649",
+	GlintDiner = "rbxassetid://138544568996124",
+	Glow = "rbxassetid://72925924971348",
+	Grad = "",
+	Leak1 = "",
+	Leak2 = "",
+	Leak3 = "",
+	Leak4 = "",
+	Papers = "",
+	RainLit = "rbxassetid://106374118348966",
+	RainSheet = "rbxassetid://132634278262567",
+	Ring = "rbxassetid://122563986969901",
+	SkyDown = "rbxassetid://84771229545578",
+	SkySide = "rbxassetid://87844830661115",
+	SkyUp = "rbxassetid://118216733869091",
+	Splash = "rbxassetid://139342869362639",
+	Spray = "",
+	Stream = "rbxassetid://99828435333728",
+	-- already online: the smoke of the guns
+	Smoke = "rbxassetid://115713613702198",
+}

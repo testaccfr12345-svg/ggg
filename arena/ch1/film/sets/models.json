@@ -1,0 +1,100 @@
+{
+ "set": "film",
+ "units": "Roblox studs, y up. Vehicles look along -z. Wall things: wall at -z, front to +z. All places are relative to the pivot (0,0,0)",
+ "how": "part.CFrame = model.CFrame * CFrame.new(offset). Pictures by their file name",
+ "textures": {
+  "Pickup": {
+   "C": "tex/Pickup_C.png",
+   "N": "tex/Pickup_N.png",
+   "R": "tex/Pickup_R.png"
+  },
+  "PickupEngine": {
+   "C": "tex/PickupEngine_C.png",
+   "N": "tex/PickupEngine_N.png",
+   "R": "tex/PickupEngine_R.png"
+  },
+  "PickupBurnt": {
+   "C": "tex/PickupBurnt_C.png",
+   "N": "tex/PickupBurnt_N.png",
+   "R": "tex/PickupBurnt_R.png"
+  }
+ },
+ "models": [
+  {
+   "name": "Pickup",
+   "file": "Pickup.fbx",
+   "family": "film",
+   "size": [6.253, 5.18, 13.98],
+   "foot": 0.0,
+   "triangles": 10706,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Body": {
+     "set": "Pickup",
+     "triangles": 3136,
+     "size": [6.2529, 4.28, 13.98],
+     "offset": [0.0, 3.04, 0.03]
+    },
+    "Wheels": {
+     "set": "Pickup",
+     "triangles": 2712,
+     "size": [4.92, 1.9999, 10.5949],
+     "offset": [-0.0, 1.0, -0.1524]
+    },
+    "Engine": {
+     "set": "PickupEngine",
+     "triangles": 4840,
+     "size": [3.7, 2.59, 4.1412],
+     "offset": [0.0, 2.095, -4.1206]
+    },
+    "Glass": {
+     "color": [18, 24, 26],
+     "material": "Glass",
+     "transparency": 0.4,
+     "triangles": 18,
+     "size": [4.7323, 1.38, 3.434],
+     "offset": [0.0, 4.17, -0.217]
+    }
+   },
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "note": "old pickup without its bonnet, engine to look at"
+  },
+  {
+   "name": "PickupBurnt",
+   "file": "PickupBurnt.fbx",
+   "family": "film",
+   "size": [5.26, 5.14, 13.98],
+   "foot": 0.04,
+   "triangles": 7368,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Body": {
+     "set": "PickupBurnt",
+     "triangles": 2324,
+     "size": [5.26, 4.28, 13.98],
+     "offset": [0.0, 3.04, 0.03]
+    },
+    "Wheels": {
+     "set": "PickupBurnt",
+     "triangles": 1480,
+     "size": [4.9, 1.2398, 9.8397],
+     "offset": [-0.0, 0.66, -0.15]
+    },
+    "Engine": {
+     "set": "PickupBurnt",
+     "triangles": 3564,
+     "size": [3.7, 2.59, 4.1412],
+     "offset": [0.0, 2.095, -4.1206]
+    }
+   },
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "note": "the same truck after the fire"
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+# One line per step, they run from top to bottom.
+#   file            flags                data files (from the repo root) the step reads with K.data("name")
+# flags: - nothing | dev = only with --dev | map=NAME = builds the map NAME (--map picks one) | menu = left out when the game starts right in a map
+#        makes=PATH,PATH = what the step makes, for example ServerStorage.Maps.Map_M2: it is kept and only built again when the step, its data or an asset it uses changed
+#        after=STEP.lua,STEP.lua = steps it takes things from (it is built again when they change)
+# A new map, man or gun: add your file NN_name.lua and one line here. Every step can be run again and again (it takes its old things away first).
+
+00_settings.lua     -
+10_materials.lua    -
+20_guns.lua         -                    arena/guns/sim/rigs/rigs.json
+21_gunlooks.lua     -                    arena/guns/blender/looks/*/install.json
+22_tools.lua        -
+25_ui.lua           -
+26_fx.lua           -
+30_soldier.lua      makes=ServerStorage.Enemies.Soldier after=21_gunlooks.lua    arena/ch1/src/shared/SoldierMoves.lua
+40_film_sets.lua    makes=ReplicatedStorage.Sets after=10_materials.lua    arena/ch1/build/data/catalog.json
+45_menu.lua         menu
+50_map_m1.lua       map=Map_M1 makes=ServerStorage.Maps.Map_M1    arena/ch1/build/data/catalog.json arena/ch1/build/data/m1_layout.json arena/ch1/build/data/m1_places.json
+53_map_m3.lua       map=Map_M3 makes=ServerStorage.Maps.Map_M3    arena/ch1/maps/Map_M3/layout.json
+50_map_m1.lua       map=Map_M1 makes=ServerStorage.Maps.Map_M1 after=40_film_sets.lua    arena/ch1/build/data/catalog.json arena/ch1/maps/Map_M1/layout.json
+52_map_m2.lua       map=Map_M2 makes=ServerStorage.Maps.Map_M2    arena/ch1/maps/Map_M2/layout.json
+59_map_lab.lua      dev map=Map_Lab makes=ServerStorage.Maps.Map_Lab,ServerStorage.Maps.Map_LabB
+80_dev_gui.lua      dev
+81_dev_yard.lua     dev
+90_scripts.lua      -

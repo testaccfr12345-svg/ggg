@@ -1,0 +1,36 @@
+<roblox version="4">
+	<Item class="Workspace" referent="W">
+		<Properties>
+			<string name="Name">Workspace</string>
+			<bool name="StreamingEnabled">false</bool>
+			<token name="SignalBehavior">1</token>
+			<token name="AvatarUnificationMode">1</token>
+			<token name="MeshPartHeadsAndAccessories">0</token>
+			<float name="FallenPartsDestroyHeight">-500</float>
+		</Properties>
+	</Item>
+	<Item class="Lighting" referent="L">
+		<Properties>
+			<string name="Name">Lighting</string>
+			<token name="LightingStyle">0</token>
+			<token name="Technology">4</token>
+			<bool name="PrioritizeLightingQuality">true</bool>
+			<token name="ExtendLightRangeTo120">2</token>
+			<bool name="GlobalShadows">true</bool>
+		</Properties>
+	</Item>
+	<Item class="Players" referent="P">
+		<Properties>
+			<string name="Name">Players</string>
+			<int name="MaxPlayersInternal">1</int>
+			<int name="PreferredPlayersInternal">1</int>
+			<bool name="CharacterAutoLoads">true</bool>
+		</Properties>
+	</Item>
+	<Item class="StarterPlayer" referent="S">
+		<Properties>
+			<string name="Name">StarterPlayer</string>
+			<token name="GameSettingsAvatar">0</token>
+		</Properties>
+	</Item>
+</roblox>

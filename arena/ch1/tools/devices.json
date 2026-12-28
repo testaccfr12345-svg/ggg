@@ -1,0 +1,840 @@
+{
+"xbox": {
+"name": "Xbox One",
+"form": "Console",
+"size": [
+1920,
+1080
+],
+"scale": 1.0,
+"safe": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"frame": null
+},
+"ps4": {
+"name": "PS4",
+"form": "Console",
+"size": [
+1920,
+1080
+],
+"scale": 1.0,
+"safe": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"frame": null
+},
+"ps5": {
+"name": "PS5",
+"form": "Console",
+"size": [
+1920,
+1080
+],
+"scale": 1.0,
+"safe": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"frame": null
+},
+"android_tv_1080": {
+"name": "Android TV 1080p",
+"form": "Tablet",
+"size": [
+1920,
+1080
+],
+"scale": 1.0,
+"safe": [
+54.0,
+54.0,
+96.0,
+96.0
+],
+"frame": null
+},
+"average_windows": {
+"name": "Average Windows",
+"form": "Desktop",
+"size": [
+1366,
+768
+],
+"scale": 1.0,
+"safe": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"frame": null
+},
+"average_macbook": {
+"name": "Average MacBook",
+"form": "Desktop",
+"size": [
+1440,
+900
+],
+"scale": 1.0,
+"safe": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"frame": null
+},
+"hd_720": {
+"name": "HD 720",
+"form": "Desktop",
+"size": [
+1280,
+720
+],
+"scale": 1.0,
+"safe": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"frame": null
+},
+"hd_1080": {
+"name": "HD 1080",
+"form": "Desktop",
+"size": [
+1920,
+1080
+],
+"scale": 1.0,
+"safe": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"frame": null
+},
+"vga": {
+"name": "VGA",
+"form": "Desktop",
+"size": [
+640,
+480
+],
+"scale": 1.0,
+"safe": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"frame": null
+},
+"meta_quest_2": {
+"name": "Meta Quest 2",
+"form": "Headset",
+"size": [
+611,
+640
+],
+"scale": 3.0,
+"safe": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"frame": null
+},
+"meta_quest_3": {
+"name": "Meta Quest 3",
+"form": "Headset",
+"size": [
+688,
+736
+],
+"scale": 3.0,
+"safe": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"frame": null
+},
+"generic_handheld_720": {
+"name": "Generic Handheld HD 720",
+"form": "Console",
+"size": [
+1280,
+720
+],
+"scale": 1.5,
+"safe": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"frame": null
+},
+"generic_handheld_1080": {
+"name": "Generic Handheld HD 1080",
+"form": "Console",
+"size": [
+1920,
+1080
+],
+"scale": 1.5,
+"safe": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"frame": null
+},
+"iphone_6_Plus": {
+"name": "iPhone 6 Plus",
+"form": "Phone",
+"size": [
+736,
+414
+],
+"scale": 3.0,
+"safe": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"frame": [
+126.5,
+31.0,
+127.5,
+38.5
+]
+},
+"iphone_7": {
+"name": "iPhone 7",
+"form": "Phone",
+"size": [
+667,
+375
+],
+"scale": 2.0,
+"safe": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"frame": [
+114.5,
+28.0,
+106.0,
+28.0
+]
+},
+"iphone_XR": {
+"name": "iPhone XR",
+"form": "Phone",
+"size": [
+896,
+414
+],
+"scale": 2.0,
+"safe": [
+0.0,
+21.0,
+47.0,
+47.0
+],
+"frame": [
+43.5,
+43.5,
+43.5,
+43.5
+]
+},
+"iphone_11": {
+"name": "iPhone 11",
+"form": "Phone",
+"size": [
+896,
+414
+],
+"scale": 2.0,
+"safe": [
+0.0,
+21.0,
+47.0,
+47.0
+],
+"frame": [
+43.5,
+43.5,
+43.5,
+43.5
+]
+},
+"samsung_galaxy_a06": {
+"name": "Samsung Galaxy A06",
+"form": "Phone",
+"size": [
+800,
+360
+],
+"scale": 2.0,
+"safe": [
+0.0,
+21.0,
+47.0,
+47.0
+],
+"frame": [
+17.5,
+25.0,
+37.5,
+18.0
+]
+},
+"iphone_13": {
+"name": "iPhone 13",
+"form": "Phone",
+"size": [
+844,
+390
+],
+"scale": 3.0,
+"safe": [
+0.0,
+21.0,
+47.0,
+47.0
+],
+"frame": [
+21.0,
+28.5,
+21.0,
+29.0
+]
+},
+"iphone_13_pro": {
+"name": "iPhone 13 Pro",
+"form": "Phone",
+"size": [
+844,
+390
+],
+"scale": 3.0,
+"safe": [
+0.0,
+21.0,
+47.0,
+47.0
+],
+"frame": [
+21.0,
+28.5,
+21.0,
+29.0
+]
+},
+"iphone_13_pro_max": {
+"name": "iPhone 13 Pro Max",
+"form": "Phone",
+"size": [
+926,
+428
+],
+"scale": 3.0,
+"safe": [
+0.0,
+21.0,
+47.0,
+47.0
+],
+"frame": [
+28.5,
+28.5,
+28.5,
+28.5
+]
+},
+"iphone_14": {
+"name": "iPhone 14",
+"form": "Phone",
+"size": [
+844,
+390
+],
+"scale": 3.0,
+"safe": [
+0.0,
+21.0,
+47.0,
+47.0
+],
+"frame": [
+21.0,
+28.5,
+21.0,
+29.0
+]
+},
+"samsung_galaxy_a16": {
+"name": "Samsung Galaxy A16",
+"form": "Phone",
+"size": [
+780,
+360
+],
+"scale": 3.0,
+"safe": [
+0.0,
+21.0,
+47.0,
+47.0
+],
+"frame": [
+25.0,
+24.0,
+44.5,
+24.0
+]
+},
+"iphone_16": {
+"name": "iPhone 16",
+"form": "Phone",
+"size": [
+852,
+393
+],
+"scale": 3.0,
+"safe": [
+0.0,
+21.0,
+59.0,
+59.0
+],
+"frame": [
+26.5,
+27.5,
+26.5,
+27.5
+]
+},
+"iphone_16_pro": {
+"name": "iPhone 16 Pro",
+"form": "Phone",
+"size": [
+874,
+402
+],
+"scale": 3.0,
+"safe": [
+0.0,
+21.0,
+62.0,
+62.0
+],
+"frame": [
+14.5,
+23.0,
+14.5,
+22.0
+]
+},
+"iphone_16_pro_max": {
+"name": "iPhone 16 Pro Max",
+"form": "Phone",
+"size": [
+956,
+440
+],
+"scale": 3.0,
+"safe": [
+0.0,
+21.0,
+62.0,
+62.0
+],
+"frame": [
+14.5,
+22.5,
+14.5,
+22.0
+]
+},
+"iphone_17_pro": {
+"name": "iPhone 17 Pro",
+"form": "Phone",
+"size": [
+874,
+402
+],
+"scale": 3.0,
+"safe": [
+20.0,
+20.0,
+62.0,
+62.0
+],
+"frame": [
+14.0,
+23.0,
+14.0,
+23.0
+]
+},
+"samsung_galaxy_s22_ultra": {
+"name": "Samsung Galaxy S22 Ultra",
+"form": "Phone",
+"size": [
+772,
+360
+],
+"scale": 4.0,
+"safe": [
+0.0,
+21.0,
+47.0,
+47.0
+],
+"frame": [
+18.0,
+16.0,
+18.0,
+16.0
+]
+},
+"samsung_galaxy_s25_ultra": {
+"name": "Samsung Galaxy S25 Ultra",
+"form": "Phone",
+"size": [
+780,
+360
+],
+"scale": 4.0,
+"safe": [
+0.0,
+21.0,
+47.0,
+47.0
+],
+"frame": [
+14.5,
+16.0,
+14.5,
+16.0
+]
+},
+"ipad_6th_generation": {
+"name": "iPad 6th Generation",
+"form": "Tablet",
+"size": [
+1024,
+768
+],
+"scale": 2.0,
+"safe": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"frame": [
+135.5,
+55.0,
+117.5,
+61.5
+]
+},
+"ipad_8th_generation": {
+"name": "iPad 8th Generation",
+"form": "Tablet",
+"size": [
+1080,
+810
+],
+"scale": 2.0,
+"safe": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"frame": [
+119.5,
+55.5,
+119.5,
+55.5
+]
+},
+"ipad_9th_generation": {
+"name": "iPad 9th Generation",
+"form": "Tablet",
+"size": [
+1080,
+810
+],
+"scale": 2.0,
+"safe": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"frame": [
+119.5,
+55.5,
+119.5,
+55.5
+]
+},
+"xiaomi_redmi_pad_se": {
+"name": "Xiaomi Redmi Pad SE",
+"form": "Tablet",
+"size": [
+960,
+600
+],
+"scale": 2.0,
+"safe": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"frame": [
+41.0,
+44.0,
+41.0,
+42.0
+]
+},
+"amazon_fire_hd10_2023": {
+"name": "Amazon Fire HD 10 (2023)",
+"form": "Tablet",
+"size": [
+960,
+600
+],
+"scale": 2.0,
+"safe": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"frame": [
+67.5,
+67.0,
+62.0,
+67.0
+]
+},
+"ipad_10th_generation": {
+"name": "iPad 10th Generation",
+"form": "Tablet",
+"size": [
+1180,
+820
+],
+"scale": 2.0,
+"safe": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"frame": [
+59.0,
+58.0,
+59.0,
+58.0
+]
+},
+"ipad_a16": {
+"name": "iPad A16",
+"form": "Tablet",
+"size": [
+1180,
+820
+],
+"scale": 2.0,
+"safe": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"frame": [
+59.0,
+58.0,
+59.0,
+58.0
+]
+},
+"samsung_galaxy_tab_a8": {
+"name": "Samsung Galaxy Tab A8",
+"form": "Tablet",
+"size": [
+960,
+600
+],
+"scale": 2.0,
+"safe": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"frame": [
+41.5,
+47.5,
+41.5,
+42.0
+]
+},
+"samsung_galaxy_tab_a9": {
+"name": "Samsung Galaxy Tab A9",
+"form": "Tablet",
+"size": [
+1340,
+800
+],
+"scale": 1.0,
+"safe": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"frame": [
+77.0,
+51.0,
+77.0,
+41.5
+]
+},
+"ipad_air_5th_generation": {
+"name": "iPad Air 5th Generation",
+"form": "Tablet",
+"size": [
+1180,
+820
+],
+"scale": 2.0,
+"safe": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"frame": [
+59.0,
+59.0,
+59.0,
+59.0
+]
+},
+"ipad_pro_M4_11in": {
+"name": "iPad Pro M4 (11in)",
+"form": "Tablet",
+"size": [
+1210,
+834
+],
+"scale": 2.0,
+"safe": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"frame": [
+52.5,
+52.0,
+52.5,
+52.0
+]
+},
+"ipad_pro_M5_13in": {
+"name": "iPad Pro M5 (13in)",
+"form": "Tablet",
+"size": [
+1376,
+1032
+],
+"scale": 2.0,
+"safe": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"frame": [
+46.0,
+46.0,
+44.5,
+51.0
+]
+},
+"samsung_galaxy_tab_a9+": {
+"name": "Samsung Galaxy Tab A9+",
+"form": "Tablet",
+"size": [
+960,
+600
+],
+"scale": 2.0,
+"safe": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"frame": [
+48.0,
+48.0,
+48.0,
+48.0
+]
+},
+"samsung_galaxy_tab_S11": {
+"name": "Samsung Galaxy Tab S11",
+"form": "Tablet",
+"size": [
+1280,
+800
+],
+"scale": 2.0,
+"safe": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"frame": [
+56.5,
+55.5,
+56.5,
+55.5
+]
+}
+}

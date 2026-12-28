@@ -1,0 +1,4 @@
+CHANGES.md merge=union
+build/manifest.txt merge=union
+assets/CREDITS.md merge=union
+models/CREDITS_*.md merge=union
