@@ -146,6 +146,16 @@ Low cover is 3.2 high, tall over 5.5. The edges of the map are walls you see or 
 |`CamBlast`|150, 4.7, -60|20, -30|film: 150 studs away, hall in the picture|
 |`CamRed`|219, 4.9, -60|240, -60.5|film: before the red light at the empty crossing|
 
+## Rounds (length on the ground, seconds at 3 studs/s without stops)
+|Man|marks|studs|s|what|
+|---|---|---|---|---|
+|M2_1|M2_1_1 > M2_1_2 > M2_1_3 > M2_1_4 > M2_1_5 > M2_1_6 > M2_1_1|84|28|round heap 5; before it 14 s at the loader|
+|M2_3|M2_3_1 > M2_3_2 > M2_3_3 > M2_3_4 > M2_3_1|64|21|lane 1 there and back|
+|M2_5|M2_5_2 > M2_5_3 > M2_5_4 > M2_5_5 > M2_5_2|92|31|lane 2; stands at M2_5_3 or M2_5_5, back to lane 1|
+|M2_4|M2_4_1 > M2_4_2 > M2_4_3 > M2_4_2 > M2_4_1|60|20|lane 3; stands under his lamp at M2_4_2|
+|M2_6|M2_6_1 > M2_6_2 > M2_6_1|20|7|landing, foot, landing|
+|Conta, nephew|Leave1 > Leave2 > Leave3 > Leave4 > Leave5 > Leave6 > Pass1 > Pass2 > Pass3 > Pass4 > Pass5|141|47|from the thin door into the fog|
+
 ## Uses (verbs are a first try, data of the mission wins)
 |Use|x, y, z|attributes|
 |---|---|---|

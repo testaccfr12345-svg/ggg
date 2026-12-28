@@ -8,6 +8,7 @@
 --	Boss, Bodyguard: places = { marks } (where he can stand), dark = "ZONE" (he puts the lights of it out when it begins). Bodyguard: lamps = { ids of RS.Look } (he stays out of their light and puts them out, 3 s each; when all of them burn he has nowhere to stand).
 --	Boss: last = "Mark" (there his last phase begins: he walks at you in the open). Attributes for the picture: Life 0..1, Phase, Tap 1 2 3 + TapAt (his ring on wood), Tell (0.8 s before the Bodyguard strikes: his watch glows)
 --	data.kinds[kind] = other numbers for all men of a kind in this mission.
+--	data.fix = { [lamp id or zone] = "Mark" }: where one stands to turn a lamp on again (else the mark Fix_<id>, Fix_<zone>, else under the lamp). 4 s, looking where the mark looks: his back is free
 -- LOOPS: data.loops[WHO] = { { mark = "A1", from = 2, to = 5, ["do"] = "look" | "search" | "stand", line = "id", act = "name", speed = 3 }, ... }. Without a loop he stands guard where he was born. On a test ground: attribute Patrol = name of a folder with parts 1, 2, 3 or "MarkA MarkB".
 -- STATES (attribute State): calm · suspicious (stops, looks) · curious (goes and looks) · alert (he knows, the gun comes up) · combat · search · flee · beaten (gave up: PeopleAnim draws him, he still walks and sits when he is told)
 -- ORDERS (Hub.order(WHO or group, what, where, more), director: { "order", WHO, what, where, more }):
@@ -757,6 +758,17 @@ local function calm(E, t)
 	end
 	if E.moving then
 		Senses.free(E)
+		if t > (E.glanceAt or 0) then -- on his way he looks to the side now and then, with a lamp more often. Then ahead again
+			local lamp = E.model:GetAttribute("Light")
+			if E.aimAt or not lamp and math.random() < 0.55 then
+				Senses.ahead(E)
+				E.glanceAt = t + (lamp and rnd(0.7, 1.5) or rnd(1.5, 3))
+			else
+				local a = rnd(0.45, 1.05) * (math.random() < 0.5 and -1 or 1)
+				Senses.aim(E, E.hrp.Position + (E.hrp.CFrame.Rotation * CFrame.Angles(0, a, 0)).LookVector * 40 + V3(0, 1, 0))
+				E.glanceAt = t + rnd(0.9, 1.7)
+			end
+		end
 		return
 	elseif E.aimAt then
 		Senses.follow(E, E.aimAt, math.rad(75)) -- the head looks around, he only steps around when it is behind him
@@ -810,14 +822,17 @@ local function calm(E, t)
 		return
 	end
 	E.atMark = nil
-	E.aimAt = nil
+	Senses.ahead(E)
+	E.glanceAt = t + rnd(1, 2)
 	local D = Senses.data()
 	local m = D.marks and D.marks[line.mark]
 	local stops = (line.to or line.from or 8) > 0.05 -- from = 0, to = 0: a corner he only walks round
 	local turned = stops and not (m and m[4] == nil) -- a mark without a look: he stands there as he came
 	Senses.go(E, turned and line.cf or line.cf.Position + V3(0, 3, 0), line.speed or E.C.stroll, function(ok)
 		if E.alive and E.state == "calm" then
-			point(E, line, now())
+			if stops then
+				point(E, line, now())
+			end
 			if line.reach then
 				Hub.reached(E.model, tostring(line.mark))
 			end
@@ -846,7 +861,9 @@ local function curious(E, t)
 		local here = E.hrp.Position
 		if c.lamp then -- he knows where the switch is
 			local l = c.lamp
-			local cf = Senses.mark("Fix_" .. l.id) or l.zone and Senses.mark("Fix_" .. l.zone)
+			local named = Senses.data().fix or {}
+			local mark = named[l.id] or named[l.zone or ""] or l.fix
+			local cf = mark and Senses.mark(mark) or Senses.mark("Fix_" .. l.id) or l.zone and Senses.mark("Fix_" .. l.zone)
 			local under = cf or Senses.under(l.at) or c.at
 			Senses.go(E, under, E.C.walk, function()
 				if E.check ~= c then
@@ -1877,7 +1894,7 @@ function ORDERS.walk(E, where, more)
 	clean(E)
 	settle(E)
 	E.waitUntil, E.still = now() + 1e6, true
-	E.aimAt = nil
+	Senses.ahead(E)
 	walkTo(E, where, type(more) == "table" and more.speed or tonumber(more) or E.C.stroll, function()
 		E.waitUntil = 0
 	end)
@@ -2345,8 +2362,13 @@ local function spawnAt(sp)
 		elseif phases then
 			m:SetAttribute("Life", math.max(0, hp / C.health))
 		end
-		if hp <= 0 then -- this blow ends him: he learns nothing any more, a man who never saw you has not seen you
-			return
+		if hp <= 0 then
+			task.delay(0.15, function() -- the engine forgets to say Died now and then (anchored, just born)
+				if E.alive and hum.Health <= 0 then
+					E.finish()
+				end
+			end)
+			return -- this blow ends him: he learns nothing any more, a man who never saw you has not seen you
 		end
 		E.hurtAt = t
 		local from = m:GetAttribute("HitFrom")

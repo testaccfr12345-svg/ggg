@@ -52,7 +52,7 @@ def lying(): # the chain in the ashes: an open loop, the nut in front, the clasp
 
 
 def torch(): # held in the fist at 0, shines to -z
-    s = Shape(); s.lathe((0, 0, 0), [(0, -.355), (.066, -.355), (.080, -.362), (.082, -.34), (.082, -.25), (.060, -.19), (.050, -.17), (.050, .20), (.056, .215), (.056, .285), (.044, .30), (0, .30)], 'torch', 18, 'z', k=1.3); s.lathe((0, 0, 0), [(.064, -.352), (.040, -.345), (0, -.34)], 'lens', 14, 'z'); s.box((0, .052, -.10), (.030, .018, .075), 'rubber', .006); return s
+    s = Shape(); s.lathe((0, 0, 0), [(.064, -.334), (.066, -.355), (.080, -.362), (.082, -.34), (.082, -.25), (.060, -.19), (.050, -.17), (.050, .20), (.056, .215), (.056, .285), (.044, .30), (0, .30)], 'torch', 18, 'z', k=1.3); s.lathe((0, 0, 0), [(0, -.336), (.064, -.340)], 'lens', 18, 'z'); s.box((0, .052, -.10), (.030, .018, .075), 'rubber', .006); return s
 
 
 def bag(): # kraft paper bag with a rolled edge, middle at 0
@@ -74,20 +74,20 @@ def rag(): # a dirty cloth, hanging over the hands
 
 
 def envelope(): # soft, used, FRI written on it. Lies flat, writing up, upper edge to -z
-    s = Shape(); f = lambda u, v: (1.05 * (u - .5), .045 + .012 * math.sin(math.pi * u) * math.sin(math.pi * v) + .006 * math.sin(9 * u + 4 * v), .62 * (v - .5)); s.grid(f, 6, 4, 'envelope', k=1.5)
+    s = Shape(); f = lambda u, v: (1.05 * (u - .5), .045 + .012 * math.sin(math.pi * u) * math.sin(math.pi * v) + .006 * math.sin(9 * u + 4 * v), .62 * (.5 - v)); s.grid(f, 6, 4, 'envelope', k=1.5)
     s.box((0, .022, 0), (1.05, .044, .62), 'envside', skip='yY', k=.6); return s
 
 
 def sockets(): # five sockets and the ratchet, as he always lays them down
     s = Shape()
     for i, r in enumerate((.075, .085, .098, .11, .125)): s.lathe((-.62 + i * .29, 0, 0), [(r, 0), (r, .20), (r * .8, .22), (r * .62, .22), (r * .62, .10), (0, .10)], 'tool', 12, 'y', tag='so%d' % i)
-    s.tube([(.86, .06, -.10), (1.0, .06, -.62)], .05, 'tool', 8); s.lathe((.84, .02, -.02), [(0, .13), (.10, .13), (.12, .10), (.12, .02), (0, 0)], 'tool', 12); return s
+    s.tube([(.86, .06, -.10), (1.0, .06, -.62)], .05, 'tool', 8); s.lathe((.84, .02, -.02), [(.12, 0), (.12, .10), (.10, .13), (0, .13)], 'tool', 12); return s
 
 
 def keys():
     s = Shape(); s.tube([(.13 * math.cos(a), .03, .13 * math.sin(a)) for a in np.linspace(0, TAU, 13)[:-1]], .012, 'tool', 5, closed=True)
     for a, l in ((-20, .42), (18, .36)): k = Shape(); k.prism([(-.02, .1), (-.09, .14), (-.10, .22), (-.03, .27), (-.03, l + .22), (.02, l + .24), (.04, l + .10), (.02, l + .04), (.04, l - .02), (.03, .27), (.10, .22), (.09, .14), (.02, .1)], 0, .02, 'brass', plane='xz', smooth=False); s.join(k, (0, .02 + (.02 if a > 0 else 0), 0), RY(a))
-    s.lathe((.02, .015, -.30), [(0, .02), (.13, .02), (.14, .01), (.13, 0)], 'redtag', 14); return s
+    s.lathe((.02, .015, -.30), [(.13, 0), (.14, .01), (.13, .02), (0, .02)], 'redtag', 14); return s
 
 
 def cap(): # his washed out red cap, lies on its edge, peak to -z. The spy will wear it later
@@ -97,13 +97,13 @@ def cap(): # his washed out red cap, lies on its edge, peak to -z. The spy will 
 
 
 def handnear(): # what we see of Vargo in the insert: slim like our own arms. +z runs up the arm
-    s = Shape(); s.box((0, 0, .26), (.340, .352, .52), 'skin', .035, skip='Z', k=1.3); s.box((0, 0, 1.45), (.415, .425, 1.9), 'shirt', .03, skip='z'); s.box((0, 0, .60), (.440, .450, .22), 'shirt', .025); s.lathe((.222, .02, .60), [(0, .02), (.03, .015), (.034, 0)], 'pearl', 10, 'x')
+    s = Shape(); s.box((0, 0, .26), (.340, .352, .52), 'skin', .035, skip='Z', k=1.3); s.box((0, 0, 1.45), (.415, .425, 1.9), 'shirt', .03, skip='z'); s.box((0, 0, .60), (.440, .450, .22), 'shirt', .025); s.lathe((.222, .02, .60), [(.034, 0), (.03, .015), (0, .02)], 'pearl', 10, 'x')
     for i in range(22): a = TAU * i / 22; c = lambda v: math.copysign(min(1, abs(v) * 1.35), v); s.box((.186 * c(math.cos(a)), .192 * c(math.sin(a)), .44), (.040, .040, .036), 'gold', .01, tag='bead')
     s.box((0, 0, .085), (.362, .374, .055), 'gold', .012); s.box((0, .205, .085), (.13, .05, .11), 'gold', .015); s.box((0, .235, .085), (.09, .02, .075), 'onyx', .006); return s
 
 
 def switch(): # main switch on the wall: steel box, red lever that is on
-    s = Shape(); s.box((0, 0, .13), (.62, .92, .26), 'greybox', .03); s.box((0, .02, .27), (.44, .62, .03), 'greybox', .01); s.box((.27, .16, .30), (.07, .40, .07), 'redlever', .02, RX(-14)); s.lathe((.27, .36, .345), [(0, .05), (.045, .04), (.055, 0), (.045, -.04), (0, -.05)], 'redlever', 10); s.lathe((-.02, .30, .285), [(0, .03), (.04, .028), (.05, .0)], 'amber', 10, 'z')
+    s = Shape(); s.box((0, 0, .13), (.62, .92, .26), 'greybox', .03); s.box((0, .02, .27), (.44, .62, .03), 'greybox', .01); s.box((.27, .16, .30), (.07, .40, .07), 'redlever', .02, RX(-14)); s.lathe((.27, .36, .345), [(0, -.05), (.045, -.04), (.055, 0), (.045, .04), (0, .05)], 'redlever', 10); s.lathe((-.02, .30, .285), [(0, .03), (.04, .028), (.05, .0)], 'amber', 10, 'z')
     for x in (-.12, .12): s.tube([(x, .46, .12), (x, 1.2, .12), (x, 5.2, .12)], .055, 'pipe', 6, k=.4)
     return s
 
@@ -114,7 +114,7 @@ def sheet_(w, h, mat, curl=.03): s = Shape(); return s.grid(lambda u, v: ((u - .
 def tyre_(s, at, rot, tag='tyre', r=1.0, w=.33): s.join(_tyre(r, w), at, rot, share=True); return s
 _T = {}
 def _tyre(r, w):
-    if (r, w) not in _T: s = Shape(); _T[(r, w)] = s.lathe((0, 0, 0), [(.56 * r, w * .8), (.88 * r, w), (.97 * r, w * .8), (r, w * .45), (r, -w * .45), (.97 * r, -w * .8), (.88 * r, -w), (.56 * r, -w * .8), (.60 * r, 0), (.56 * r, w * .8)], 'tyre', 20)
+    if (r, w) not in _T: s = Shape(); _T[(r, w)] = s.lathe((0, 0, 0), [(.56 * r, w * .8), (.60 * r, 0), (.56 * r, -w * .8), (.88 * r, -w), (.97 * r, -w * .8), (r, -w * .45), (r, w * .45), (.97 * r, w * .8), (.88 * r, w), (.56 * r, w * .8)], 'tyre', 20)
     return _T[(r, w)]
 def tyres(): # a stack on the floor, two more on a hook over it. wall at x 0
     s = Shape(); r = random.Random(4)
@@ -212,13 +212,13 @@ def news():
 
 def paint():
     T = Set('film_bits'); tool = lambda col=(132, 134, 134), rust=.25, seed=0: (lambda c: steel(c, col, .34, rust=rust, bare=.55, dust=.05, grime=.6, tile=1.1, scratch=.6, seed=seed)); paper = lambda col, g=.35: (lambda c: flat(c, col, .9, g, 0))
-    T.paint({'tool': tool(), 'tooldark': tool((86, 87, 88), .3), 'brass': lambda c: steel(c, (196, 148, 66), .26, rust=0, bare=.75, dust=0, grime=.7, scratch=.8, tile=.7).over(step(c.fbm(6, 4, 3), .5, .8) * .35, (112, 78, 34)), 'steelchain': tool((158, 158, 154), .08, 3), 'torch': lambda c: plastic(c, (30, 31, 33), .42, scratch=.7, grime=.4, dust=.1), 'lens': lambda c: lens(c, (222, 218, 204), .1), 'rubber': lambda c: rubber(c, (70, 24, 20), .6, dust=.1),
+    T.paint({'tool': tool(), 'tooldark': tool((86, 87, 88), .3), 'brass': lambda c: steel(c, (190, 142, 62), .26, rust=0, bare=0, dust=0, grime=.7, scratch=.3, tile=.7).bare(.75, (232, 194, 108), rough=.22).over(step(c.fbm(6, 4, 3), .5, .8) * .35, (112, 78, 34)), 'steelchain': tool((158, 158, 154), .08, 3), 'torch': lambda c: plastic(c, (30, 31, 33), .42, scratch=.7, grime=.4, dust=.1), 'lens': lambda c: lens(c, (222, 218, 204), .1), 'rubber': lambda c: rubber(c, (70, 24, 20), .6, dust=.1),
              'kraft': lambda c: cloth(c, (166, 128, 86), None, 2.2, .35, .92, .25, .1, h=.004, fold=.05, stain=.25), 'kraftin': lambda c: flat(c, (104, 80, 56), .95), 'can': lambda c: painted(c, (172, 40, 32), .34, chips=.05, tile=1.5, dust=.1, grime=.2, scratch=.3, under=(150, 150, 148), run=0, fade=0), 'rag': lambda c: cloth(c, (120, 112, 100), None, .9, .7, .95, .7, 0, stain=1.0, fold=.03), 'envelope': paper((206, 188, 150)), 'envside': paper((176, 158, 124)),
-             'redtag': lambda c: plastic(c, (160, 40, 32), .5), 'capred': lambda c: cloth(c, (126, 42, 34), None, 1.6, .5, .95, .5, .1, stain=.5, fold=.02), 'capdark': lambda c: cloth(c, (46, 24, 22), None, 1.6, .5, .95, .3, .1), 'skin': lambda c: (lambda s: (s.clouds(.10, 3.0, 2), s)[1])(flat(c, (150, 102, 72), .62, .12, 0, shade=.35)), 'shirt': lambda c: cloth(c, (230, 225, 212), None, .9, .55, .9, .12, 0, stain=.08, fold=.02, shade=.5), 'pearl': lambda c: lens(c, (238, 234, 224), .2), 'gold': lambda c: steel(c, (214, 166, 70), .22, rust=0, bare=.8, dust=0, grime=.6, scratch=.5, tile=.6), 'onyx': lambda c: lens(c, (16, 15, 17), .08),
+             'redtag': lambda c: plastic(c, (160, 40, 32), .5), 'capred': lambda c: cloth(c, (126, 42, 34), None, 1.6, .5, .95, .5, .1, stain=.5, fold=.02), 'capdark': lambda c: cloth(c, (46, 24, 22), None, 1.6, .5, .95, .3, .1), 'skin': lambda c: (lambda s: (s.clouds(.10, 3.0, 2), s)[1])(flat(c, (150, 102, 72), .62, .12, 0, shade=.35)), 'shirt': lambda c: cloth(c, (230, 225, 212), None, .45, .3, .9, .12, 0, stain=.08, fold=.02, shade=.5), 'pearl': lambda c: lens(c, (238, 234, 224), .2), 'gold': lambda c: steel(c, (208, 158, 64), .22, rust=0, bare=0, dust=0, grime=.6, scratch=.2, tile=.6).bare(.8, (244, 208, 124), rough=.18), 'onyx': lambda c: lens(c, (16, 15, 17), .08),
              'greybox': lambda c: painted(c, (104, 110, 108), .5, chips=.35, tile=2, grime=.7, dust=.3), 'redlever': lambda c: painted(c, (168, 38, 30), .45, chips=.3, tile=1.2, grime=.5), 'amber': lambda c: lens(c, (220, 140, 50), .2), 'pipe': lambda c: steel(c, (112, 112, 108), .5, rust=.4, tile=2), 'cal': paper((226, 218, 198), .1), 'calroom': paper((226, 218, 198), .1), 'news': paper((204, 198, 184), .1)})
     T.stamp(calendar(), (0, 0, .03), (1, 0, 0), (0, 1, 0), 1.5, 2.2, .3, only='Calendar', face=.1, alpha=.96); T.stamp(calendar(True), (0, 0, .03), (1, 0, 0), (0, 1, 0), 1.5, 2.2, .3, only='CalendarRoom', face=.1); T.stamp(news(), (0, 0, .03), (1, 0, 0), (0, 1, 0), 2.3, 1.8, .3, only='News', face=.1)
     im = Image.new('L', (520, 260)); d = ImageDraw.Draw(im); pen = lambda p: d.line(p, fill=255, width=26, joint='curve'); pen([(40, 226), (46, 40), (170, 30)]); pen([(44, 126), (140, 120)]); pen([(214, 228), (210, 44), (290, 40), (312, 84), (276, 124), (216, 130)]); pen([(256, 130), (326, 226)]); pen([(410, 36), (402, 224)]); T.stamp(im, (-.05, .06, .02), (1, 0, 0), (0, 0, -1), .62, .31, .1, (30, 28, 30), .94, .6, only='Envelope', worn=.12)
-    im = Image.new('L', (200, 260)); d = ImageDraw.Draw(im); d.ellipse([20, 20, 180, 240], fill=235); [d.arc([100 - 14 * i, 130 - 20 * i, 100 + 14 * i, 130 + 20 * i], 0, 360, fill=120, width=4) for i in range(1, 6)]; T.stamp(im, (.17, .10, -.98), (1, 0, .12), (-.12, 0, 1), .20, .27, .2, (17, 15, 15), .94, .5, only='Cap') # a black thumb, oil that never came out
+    im = Image.new('L', (200, 260)); d = ImageDraw.Draw(im); d.ellipse([20, 20, 180, 240], fill=235); [d.arc([100 - 14 * i, 130 - 20 * i, 100 + 14 * i, 130 + 20 * i], 0, 360, fill=120, width=4) for i in range(1, 6)]; T.stamp(im, (.20, .10, -1.0), (1, 0, .12), (.12, 0, -1), .25, .33, .2, (17, 15, 15), .94, .5, only='Cap') # a black thumb, oil that never came out
     [T.groove([(0, .605, 0)] + [(math.sin(a) * r, y, -math.cos(a) * r) for r, y in ((.18, .59), (.38, .535), (.54, .42), (.63, .26), (.655, .10), (.64, 0))], .012, .003, .30, only='Cap') for a in np.linspace(0, TAU, 7)[:-1]]
     T.groove([(-.5, .06, -.30), (0, .06, -.02), (.5, .06, -.30)], .012, .004, .22, only='Envelope'); i = np.nonzero(T._near('Can'))[0]; x = T.P[i][:, 0]; m = np.maximum(step(-np.abs(np.abs(x) - .335), -.03, -.015), 0); T.C[i] += (lin((168, 168, 164)) - T.C[i]) * m[:, None]; T.R[i] += (.3 - T.R[i]) * m; m = step(-np.abs(x - .02), -.10, -.092); T.C[i] += (lin((224, 214, 190)) - T.C[i]) * (m * .9)[:, None]
     T.bumps([(0, 0, z) for z in np.linspace(-.14, .18, 14)], .09, .0, 0, only='Torch') if 0 else None; T.height(lambda P, N: .004 * (np.sin(P[:, 2] * 210) > 0) * ((P[:, 2] > -.10) & (P[:, 2] < .19)), 'Torch'); T.save('FilmBits', rsize=512)

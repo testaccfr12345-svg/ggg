@@ -4,7 +4,7 @@
   preview.py stills OUT.jpg S02@3.4 S14@2.7 61.0 ...          single pictures of the film (shot@second in it, or film second)
                             S02@3.4+torch.bright=8+air.Exposure=.2+bulb.color=255,206,150   the same picture with other numbers of FilmLook: light is found by looking
   preview.py film OUT.mp4 0 125.35 [--fps 15]                 the film as mp4 + contact sheet beside it
-  preview.py whole OUT.mp4 [--fps 12]                         the whole film in six runs, put together: OUT.mp4, OUT.jpg (one picture of every shot) and OUT_1.mp4 .. OUT_6.mp4. What is there already is not drawn again
+  preview.py whole OUT.mp4 [--fps 15]                         the whole film in six runs, put together: OUT.mp4, OUT.jpg (one picture of every shot) and OUT_1.mp4 .. OUT_6.mp4. What is there already is not drawn again
   preview.py scene ID OUT.mp4 [SECONDS] [--map Map_M4]        a scene of src/missions/*_Scenes.lua as mp4 + contact sheet, from its first to its last picture. ID home = picture 5 of the film
   --size 660x300 (default 440x200)   --look fast|light|normal|best (fast = no lamps, light = lamps without shadows, best = everything, slow)   --place FILE = this place instead of a new one   --keep = the pictures stay
 """
@@ -111,11 +111,11 @@ def main():
     a = p.parse_args()
     if a.what == 'whole': whole(a)
     elif a.what == 'stills':
-        out, T = a.rest[0], [seconds(x) for x in a.rest[1:]]; t0 = 5.0; S = sorted((at, where) for at, where in table().values() if where != 'home'); ends = []; t = 0; old = None
+        out, T = a.rest[0], [seconds(x) for x in a.rest[1:]]; t0 = 3.0; S = sorted((at, where) for at, where in table().values() if where != 'home'); ends = []; t = 0; old = None
         for x in T: # a new place needs a moment: smoke, fire and drops have to be there
             where = [w for at, w in S if at <= x + 1e-6][-1]; t += (1.6 if where in ('fire', 'room') else .6) if where != old else .3; ends.append(round(t, 3)); old = where
         code = PROBE % dict(t0=t0, code=STILLS % dict(list=', '.join('%.4f' % t for t in T), ends=', '.join(map(str, ends)), change=', '.join(map(tries, a.rest[1:]))))
-        r = run(a, code, t0 + ends[-1] + .2, [round(t0 + e - .02, 3) for e in ends], 10)
+        r = run(a, code, t0 + ends[-1] + .2, [round(t0 + e - .02, 3) for e in ends], 15) # under 15 frames a second the clock of the engine goes slower than ours
         play.sheet([f for _, f in r['shots']], out, width=(a.cols or min(3, len(T))) * int(a.size.split('x')[0]) + 40, labels=a.rest[1:]); print(out)
         if a.keep:
             d = Path(out).with_suffix(''); d.mkdir(exist_ok=True)
@@ -126,8 +126,8 @@ def main():
         elif a.rest[0] == 'home': id_, out = a.rest[:2]; a.what = 'film'; mod, opt, secs = 'Film', 'nil', float(a.rest[2]) if len(a.rest) > 2 else 8; T0 = 0
         else: id_, out = a.rest[:2]; mod, opt, secs = 'Stage', 'nil', float(a.rest[2]) if len(a.rest) > 2 else length(a, id_)
         t0 = 1.6; code = PROBE % dict(t0=t0, code='require(RS:WaitForChild("%s")).warm("%s")\nwhile time() < t0 do game:GetService("RunService").Heartbeat:Wait() end\nprint("PREVIEW starts", time())\n' % (mod, id_) + PLAY % dict(mod=mod, id=id_, opt=opt))
-        shots = [round(t0 + (i + 1.5) / a.fps, 3) for i in range(int(round(secs * a.fps)))] # every frame of the engine is a picture
-        r = run(a, code, t0 + secs + .1, shots, a.fps, sets=a.what == 'film')
+        shots = [round(t0 + (i + 1.5) / a.fps, 3) for i in range(int(round(secs * a.fps)))]
+        r = run(a, code, t0 + secs + .1, shots, a.fps if a.fps >= 15 else a.fps * 2, sets=a.what == 'film')
         if a.quick: return
         F = [f for _, f in r['shots']]; play.video(F, out, a.fps)
         n = min(60, len(F)); play.sheet([F[int(i * len(F) / n)] for i in range(n)], str(Path(out).with_suffix('.jpg')), labels=['%.1f' % ((int(i * len(F) / n)) / a.fps + (T0 if a.what == 'film' else 0)) for i in range(n)]); print(out, Path(out).with_suffix('.jpg'))

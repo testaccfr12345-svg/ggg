@@ -19,7 +19,7 @@ LK = json.loads((HERE / "layout.json").read_text())["looks"]
 TILE = {}
 for m in re.finditer(r'\{ "(\w+)", "(\w+)", (\d+), "(\w+)"', (CH1 / "build/10_materials.lua").read_text()):
     TILE[m[1]] = (float(m[3]), m[4])
-LOOK = {"AsphaltWet": "M1_AsphaltWet", "SlabWet": "M1_SlabWet", "ConcreteWet": "M1_ConcreteWet", "ConcreteDry": "M1_ConcreteDry", "Trim": "M1_ConcreteWet", "BrickSoot": "M1_BrickSoot", "BrickGrey": "M1_BrickGrey", "Plaster": "M1_Plaster", "Plain": "M1_Plaster", "Tiles": "", "Steel": "HitMetal", "Wood": "HitWood"}
+LOOK = {"AsphaltWet": "M1_AsphaltWet", "SlabWet": "M1_SlabWet", "ConcreteWet": "M1_ConcreteWet", "ConcreteDry": "M1_ConcreteDry", "Trim": "M1_ConcreteWet", "BrickSoot": "M1_BrickSoot", "BrickGrey": "M1_BrickGrey", "Plaster": "M1_Plaster", "Plain": "", "Tiles": "", "Steel": "HitMetal", "Wood": "HitWood"}
 TEX, TEXI = [], {}
 
 
@@ -248,17 +248,17 @@ def draw(eye, look, visit="H1", flags=(), time="h1_morning", fov=70, size=(672, 
     return Image.fromarray(out), len(A)
 
 
-base = ["shutter", "cartIn", "orderHung", "newsHung", "calendarHung", "gun_USP", "gun_KNIFE", "photo1", "lamp"]
-late = [*base, "gun_AKM", "gun_AWM", "gun_USPSD", "gun_UZI", "gun_R870", "photo2", "photo3", "listHung", "frontHung", "newsElena", "pictures1", "pictures2", "pictures3", "pictures4", "notebookPinned", "capOnHook", "herThings", "lampHers", "tape1", "tape2", "tape3", "tape4", "ladder"]
+base = ["tool1", "shutter", "cartIn", "orderHung", "newsHung", "calendarHung", "gun_USP", "gun_KNIFE", "photo1", "lamp"]
+late = [*base, "gun_AKM", "gun_AWM", "gun_USPSD", "gun_UZI", "gun_R870", "photo2", "photo3", "listHung", "frontHung", "newsElena", "pictures1", "pictures2", "pictures3", "pictures4", "notebookPinned", "capOnHook", "herThings", "lampHers", "tape1", "tape2", "tape3", "tape4", "tool4", "ladder"]
 S = D.S
 VIEWS = {  # name: visit, flags, time, eye, look
     "start": ("H1", ["shutter", "photo1"], "h1_morning", S(1.6, 4.5, 7.6), S(-0.8, 3.6, -8)), "door": ("H1", base, "h1_morning", S(0.6, 4.5, -1.6), S(1.6, 3.6, -16)),
     "guns": ("H4", late, "h4_monday", S(-0.8, 4.5, -6.4), S(-8, 4.6, -9.4)), "bench": ("H4", late, "h4_monday", S(3.2, 4.5, -7.2), S(10.4, 3.4, -14.6)),
-    "board": ("H4", late, "h4_monday", S(9.0, 4.7, -8.6), S(11.9, 5.0, -15.4)), "cot": ("H2", [*base, "pictures1"], "h2_night", S(-1.6, 4.5, -10.4), S(-6.4, 1.6, -22.6)),
+    "board": ("H4", late, "h4_monday", S(9.0, 4.7, -8.6), S(11.9, 5.0, -15.4)), "cot": ("H2", [*base, "pictures1", "case"], "h2_night", S(-1.6, 4.5, -10.4), S(-6.4, 1.6, -22.6)),
     "back": ("H4", [*late, "backdoor"], "h4_monday", S(-3.0, 4.5, -21.4), S(8, 3.8, -26)), "street": ("H1", [*base, "van", "salLight", "salBlinds", "salCup"], "h1_evening", (20.4, 4.5, -55.0), (-14, 5.5, -4)),
     "sal": ("H5", [*base, "salLight", "salBlinds", "salDoor", "cross", "envelopeDown", "cansOut", "bagPacked"], "h5_dusk", (-21.5, 4.5, 1.6), (-17.5, 3.4, 12)), "salout": ("H5", [*base, "salLight", "salBlinds", "cross"], "h5_dusk", (-20, 4.5, 8.2), (6, 3.6, -40)),
     "lane": ("H1", [*base, "backdoor"], "h1_morning", (27.2, 4.5, -91.4), (-6, 3.2, -94)), "ladder": ("H6", [*late, "wrenchThere", "salLight", "salBlinds"], "h6_dawn", (6.4, 4.5, -45.6), (14.4, 6.6, -53)),
-    "say": ("H6", [*late, "photo4OnBench", "stoolGiven"], "h6_dawn", S(5.0, 3.7, -15.5), S(10.4, 3.9, -14.9)), "slat": ("H2", ["salBlinds", "spyPhone"], "h2_night", S(-2.9, 4.52, -1.5), (-14.5, 13.0, 0)),
+    "say": ("H6", [*[f for f in late if f not in ("newsHung", "newsElena")], "photo4OnBench", "stoolGiven"], "h6_dawn", S(5.0, 3.65, -15.0), S(10.3, 4.1, -15.9)), "slat": ("H2", ["salBlinds", "spyPhone"], "h2_night", S(-2.9, 4.52, -1.5), (-14.5, 13.0, 0)),
     "vanback": ("H4", [*late, "vanBack", "wrenchThere"], "h4_tuesday", S(0.4, 4.5, -4.4), S(0.4, 4.2, 12)), "north": ("H1", [*base, "van"], "h1_morning", (-22, 6.5, -3), (18, 6, -60)),
 }
 

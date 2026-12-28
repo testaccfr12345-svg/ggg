@@ -15,7 +15,7 @@ G = 'green'
 def body(B):
     # back: frame, engine hood, weight, fenders
     ring = lambda z, w, y0, y1, c: [(-w, y0, z), (w, y0, z), (w, y1 - c, z), (w - c, y1, z), (-w + c, y1, z), (-w, y1 - c, z)]
-    B.box((0, 2.25, 3.0), (2.5, 1.3, 7.2), 'dark', skip='', k=.5); B.loft([ring(2.0, 2.0, 3.0, 6.30, .35), ring(6.4, 2.0, 3.0, 6.0, .35), ring(7.1, 1.92, 3.05, 5.72, .35), ring(7.45, 1.74, 3.2, 5.4, .30)], G, caps=(False, True)); B.box((0, 2.45, 6.95), (5.4, 1.65, 1.45), 'weight', .16, k=.9); B.box((0, 4.35, 7.46), (2.7, 1.5, .06), 'grille', skip='z', k=.9)
+    B.box((0, 2.25, 3.0), (2.5, 1.3, 7.2), 'dark', skip='', k=.5); B.loft([ring(2.0, 2.0, 3.0, 6.30, .35), ring(6.4, 2.0, 3.0, 6.0, .35), ring(7.1, 1.92, 3.05, 5.72, .35), ring(7.45, 1.74, 3.2, 5.4, .30)], G, caps=(True, True)); B.box((0, 2.45, 6.95), (5.4, 1.65, 1.45), 'weight', .16, k=.9); B.box((0, 4.35, 7.46), (2.7, 1.5, .06), 'grille', skip='z', k=.9)
     for s in (-1, 1):
         for zc, a0, a1, w in ((AX[1], 12, 162, 1.55), (AX[0], 40, 150, 1.45)): B.tube([(s * WX, R_ + (R_ + .30) * math.sin(math.radians(a)), zc + (R_ + .30) * math.cos(math.radians(a))) for a in np.linspace(a0, a1, 6)], 0, G, flat=(w, .10), k=.8)
         B.box((s * 2.15, 3.05, 1.25), (1.05, 1.5, 1.5), G, .06, k=.9); B.box((s * 2.35, 1.45, .85), (1.0, .10, .9), 'plate', k=.8, tag='st'); B.box((s * 2.35, 1.95, 1.25), (.9, .9, .08), 'dark', k=.6, tag='st2'); B.box((s * 1.0, 6.98, 5.0) if s > 0 else (-1.0, 6.5, 4.6), (.02, .02, .02), 'dark', k=.2) if 0 else None

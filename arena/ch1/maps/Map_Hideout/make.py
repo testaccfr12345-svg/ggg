@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""make.py [layout] [look] [plan] [readme] [walk] : no word = all of these. Reads data.py and writes
+"""make.py [layout] [look] [plan] [readme] [walk] [uses] : no word = all of these. Reads data.py and writes
   layout.json                             the input of build/51_map_hideout.lua
   ../../src/shared/Look/Map_Hideout.lua   light, times of day, flags of every visit (RS.Look.Map_Hideout)
   plan.png                                the map from above
   README.md                               its tables between the lines <!-- name --> and <!-- end -->
-and walks: a body of 2 x 5 studs from the first place to every mark.
+and walks: a body of 2 x 5 studs from the first place to every mark, and asks at every use whether he gets near enough and sees it.
   make.py assets                          puts the models used here into the asset table (only those nobody has put there yet)
   make.py front                           cuts Sal's ground floor out of the finished front House_R1_street (needs Blender: seat.py --mb 900 -- <venv>/bin/python make.py front)"""
 import json, math, re, sys
@@ -109,10 +109,13 @@ def front():
 def visits():
     """the flags with the numbers of the visits: {H1: [v1, v123, ...]}"""
     names = sorted({t["v"] for t in D.THING if t.get("v")} | {k[1:] for t in D.THING for k in t.get("split", {}) if re.fullmatch(r"v\d+", k)} | set("123456"))
-    return {"H%d" % i: ["v" + n for n in names if str(i) in n] for i in range(1, 7)}
+    return {"H%d" % i: ["H%d" % i] + ["v" + n for n in names if str(i) in n] for i in range(1, 7)}
 
 
 def layout():
+    for t in D.THING:  # both write how much one sees of the same parts: nobody knows who is last
+        if t.get("v") and t.get("attr", {}).get("Kind") in ("show", "hide", "item", "drop"):
+            sys.exit("%s: v and Kind %s do not go together, give it a flag of its own" % (t["name"], t["attr"]["Kind"]))
     lk, solid, _ = looks()
     L = {
         "ground": [[g[0], g[1], *g[2], list(g[3]) if len(g) > 3 else None] for g in D.GROUND],
@@ -203,7 +206,7 @@ def look():
 
 
 if __name__ == "__main__":
-    words = [w for w in sys.argv[1:] if w in ("layout", "look", "plan", "readme", "walk", "assets", "front")] or ["layout", "look", "plan", "readme", "walk"]
+    words = [w for w in sys.argv[1:] if w in ("layout", "look", "plan", "readme", "walk", "uses", "assets", "front")] or ["layout", "look", "plan", "readme", "walk", "uses"]
     if "front" in words:
         front()
     if "assets" in words:
@@ -212,11 +215,11 @@ if __name__ == "__main__":
         layout()
     if "look" in words:
         look()
-    if {"plan", "readme", "walk"} & set(words):
+    if {"plan", "readme", "walk", "uses"} & set(words):
         try:
             import plan
         except ImportError:
             plan = None
-        for w in ("plan", "readme", "walk"):
+        for w in ("plan", "readme", "walk", "uses"):
             if w in words and plan:
                 getattr(plan, w)()

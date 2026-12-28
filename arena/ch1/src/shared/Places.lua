@@ -1,5 +1,6 @@
 -- THE HIT: where everything is (ReplicatedStorage.Places). The same answer on server and client, so nobody types a place twice.
 -- A place comes from the map that stands in the world (folders Marks, Areas, Uses, Paths: invisible parts, the name counts) or from the data of the part that runs. The data wins.
+--   Places.whole(name, seconds, over) -> Model | nil      client: yields until all of the map has come over (name = nil: the one that stands now). over() = true: give up
 --   Places.map() -> Model | nil         the map · Places.mission() -> table of the part that runs · Places.data() -> its data, never nil
 --   Places.mark(name) -> CFrame | nil   where the feet stand there, turned to where one looks. Part: its LOWER side is the ground, it looks along -Z. Data: { x, y, z, look x, look z }
 --                                       also the name of a checkpoint, "Target3" (data.targets[3]) and "PlayerStart"
@@ -15,6 +16,23 @@ local Places = {}
 function Places.map()
 	local name = workspace:GetAttribute("MapReady")
 	return name and workspace:FindFirstChild(name) or nil
+end
+function Places.whole(name, seconds, over)
+	local limit, most, since = os.clock() + (seconds or 40), 0, os.clock()
+	repeat
+		local map = Places.map()
+		if map and (name == nil or map.Name == name) then
+			local n, all = #map:GetDescendants(), map:GetAttribute("Count") or 0
+			if n > most then
+				most, since = n, os.clock()
+			end
+			if n >= all or most > all * 0.9 and os.clock() - since > 2 then -- a script may have taken something out of it already: then the number is never reached
+				return map
+			end
+		end
+		task.wait()
+	until os.clock() > limit or over and over()
+	return Places.map()
 end
 function Places.mission()
 	local id = workspace:GetAttribute("Mission")

@@ -17,9 +17,460 @@
    "C": "tex/PickupBurnt_C.png",
    "N": "tex/PickupBurnt_N.png",
    "R": "tex/PickupBurnt_R.png"
+  },
+  "FilmBits": {
+   "C": "tex/FilmBits_C.png",
+   "N": "tex/FilmBits_N.png",
+   "R": "tex/FilmBits_R.png"
+  },
+  "FilmWall": {
+   "C": "tex/FilmWall_C.png",
+   "N": "tex/FilmWall_N.png",
+   "R": "tex/FilmWall_R.png"
   }
  },
  "models": [
+  {
+   "name": "Calendar",
+   "file": "Calendar.fbx",
+   "family": "film",
+   "size": [1.5, 2.2, 0.035],
+   "foot": -1.1,
+   "triangles": 96,
+   "pivot": "see bits.py",
+   "meshes": {
+    "Calendar": {
+     "set": "FilmBits",
+     "triangles": 96,
+     "size": [1.5001, 2.2, 0.0354],
+     "offset": [-0.0, 0.0, 0.0377]
+    }
+   },
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": []
+  },
+  {
+   "name": "CalendarRoom",
+   "file": "CalendarRoom.fbx",
+   "family": "film",
+   "size": [1.5, 2.2, 0.055],
+   "foot": -1.1,
+   "triangles": 96,
+   "pivot": "see bits.py",
+   "meshes": {
+    "CalendarRoom": {
+     "set": "FilmBits",
+     "triangles": 96,
+     "size": [1.5002, 2.2, 0.055],
+     "offset": [-0.0001, 0.0, 0.0475]
+    }
+   },
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": []
+  },
+  {
+   "name": "FilmBag",
+   "file": "FilmBag.fbx",
+   "family": "film",
+   "size": [1.108, 1.24, 0.871],
+   "foot": -0.61,
+   "triangles": 252,
+   "pivot": "see bits.py",
+   "meshes": {
+    "Bag": {
+     "set": "FilmBits",
+     "triangles": 252,
+     "size": [1.108, 1.2398, 0.8714],
+     "offset": [-0.0023, 0.0099, 0.0003]
+    }
+   },
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": []
+  },
+  {
+   "name": "FilmCabinet",
+   "file": "FilmCabinet.fbx",
+   "family": "film",
+   "size": [2.3, 6.73, 1.585],
+   "foot": 0.1,
+   "triangles": 308,
+   "pivot": "see bits.py",
+   "meshes": {
+    "Cabinet": {
+     "set": "FilmWall",
+     "triangles": 308,
+     "size": [2.3, 6.73, 1.585],
+     "offset": [0.0, 3.465, 0.0425]
+    }
+   },
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": []
+  },
+  {
+   "name": "FilmCan",
+   "file": "FilmCan.fbx",
+   "family": "film",
+   "size": [0.7, 0.48, 0.473],
+   "foot": -0.24,
+   "triangles": 288,
+   "pivot": "see bits.py",
+   "meshes": {
+    "Can": {
+     "set": "FilmBits",
+     "triangles": 288,
+     "size": [0.7, 0.48, 0.4727],
+     "offset": [0.0, 0.0, 0.0]
+    }
+   },
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": []
+  },
+  {
+   "name": "FilmCap",
+   "file": "FilmCap.fbx",
+   "family": "film",
+   "size": [1.485, 0.692, 1.94],
+   "foot": -0.052,
+   "triangles": 508,
+   "pivot": "see bits.py",
+   "meshes": {
+    "Cap": {
+     "set": "FilmBits",
+     "triangles": 508,
+     "size": [1.4846, 0.6917, 1.9399],
+     "offset": [0.0, 0.2942, -0.315]
+    }
+   },
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": []
+  },
+  {
+   "name": "FilmChainLying",
+   "file": "FilmChainLying.fbx",
+   "family": "film",
+   "size": [1.353, 0.143, 0.985],
+   "foot": -0.016,
+   "triangles": 5448,
+   "pivot": "see bits.py",
+   "meshes": {
+    "ChainLying": {
+     "set": "FilmBits",
+     "triangles": 5448,
+     "size": [1.3532, 0.1427, 0.9853],
+     "offset": [0.2649, 0.055, -0.0492]
+    }
+   },
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": []
+  },
+  {
+   "name": "FilmEnvelope",
+   "file": "FilmEnvelope.fbx",
+   "family": "film",
+   "size": [1.05, 0.061, 0.62],
+   "foot": 0.0,
+   "triangles": 56,
+   "pivot": "see bits.py",
+   "meshes": {
+    "Envelope": {
+     "set": "FilmBits",
+     "triangles": 56,
+     "size": [1.05, 0.0613, 0.62],
+     "offset": [0.0, 0.0307, 0.0]
+    }
+   },
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": []
+  },
+  {
+   "name": "FilmHandNear",
+   "file": "FilmHandNear.fbx",
+   "family": "film",
+   "size": [0.462, 0.47, 2.4],
+   "foot": -0.225,
+   "triangles": 1258,
+   "pivot": "see bits.py",
+   "meshes": {
+    "HandNear": {
+     "set": "FilmBits",
+     "triangles": 1258,
+     "size": [0.462, 0.47, 2.4],
+     "offset": [0.011, 0.01, 1.2]
+    }
+   },
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": []
+  },
+  {
+   "name": "FilmKeys",
+   "file": "FilmKeys.fbx",
+   "family": "film",
+   "size": [0.452, 0.045, 1.064],
+   "foot": 0.015,
+   "triangles": 286,
+   "pivot": "see bits.py",
+   "meshes": {
+    "Keys": {
+     "set": "FilmBits",
+     "triangles": 286,
+     "size": [0.4515, 0.045, 1.0635],
+     "offset": [-0.0213, 0.0375, 0.0953]
+    }
+   },
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": []
+  },
+  {
+   "name": "FilmNut",
+   "file": "FilmNut.fbx",
+   "family": "film",
+   "size": [0.3, 0.26, 0.104],
+   "foot": -0.13,
+   "triangles": 48,
+   "pivot": "see bits.py",
+   "meshes": {
+    "Nut": {
+     "set": "FilmBits",
+     "triangles": 48,
+     "size": [0.3, 0.2598, 0.104],
+     "offset": [0.0, 0.0, 0.0]
+    }
+   },
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": []
+  },
+  {
+   "name": "FilmRag",
+   "file": "FilmRag.fbx",
+   "family": "film",
+   "size": [0.621, 0.408, 0.717],
+   "foot": -0.31,
+   "triangles": 196,
+   "pivot": "see bits.py",
+   "meshes": {
+    "Rag": {
+     "set": "FilmBits",
+     "triangles": 196,
+     "size": [0.6209, 0.4082, 0.7172],
+     "offset": [0.0028, -0.1057, -0.0019]
+    }
+   },
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": []
+  },
+  {
+   "name": "FilmSockets",
+   "file": "FilmSockets.fbx",
+   "family": "film",
+   "size": [1.74, 0.22, 0.757],
+   "foot": 0.0,
+   "triangles": 640,
+   "pivot": "see bits.py",
+   "meshes": {
+    "Sockets": {
+     "set": "FilmBits",
+     "triangles": 640,
+     "size": [1.7396, 0.22, 0.757],
+     "offset": [0.1748, 0.11, -0.2535]
+    }
+   },
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": []
+  },
+  {
+   "name": "FilmStrand",
+   "file": "FilmStrand.fbx",
+   "family": "film",
+   "size": [0.042, 1.413, 0.042],
+   "foot": -0.005,
+   "triangles": 2640,
+   "pivot": "see bits.py",
+   "meshes": {
+    "Strand": {
+     "set": "FilmBits",
+     "triangles": 2640,
+     "size": [0.0415, 1.4125, 0.0415],
+     "offset": [0.0, 0.7017, 0.0]
+    }
+   },
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": []
+  },
+  {
+   "name": "FilmSwitch",
+   "file": "FilmSwitch.fbx",
+   "family": "film",
+   "size": [0.635, 5.66, 0.397],
+   "foot": -0.46,
+   "triangles": 286,
+   "pivot": "see bits.py",
+   "meshes": {
+    "Switch": {
+     "set": "FilmBits",
+     "triangles": 286,
+     "size": [0.635, 5.66, 0.3973],
+     "offset": [0.0075, 2.37, 0.1987]
+    }
+   },
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": []
+  },
+  {
+   "name": "FilmToolBoard",
+   "file": "FilmToolBoard.fbx",
+   "family": "film",
+   "size": [8.0, 3.7, 0.53],
+   "foot": -1.85,
+   "triangles": 1750,
+   "pivot": "see bits.py",
+   "meshes": {
+    "ToolBoard": {
+     "set": "FilmWall",
+     "triangles": 1750,
+     "size": [8.0, 3.7, 0.53],
+     "offset": [0.0, 0.0, 0.265]
+    }
+   },
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": []
+  },
+  {
+   "name": "FilmTorch",
+   "file": "FilmTorch.fbx",
+   "family": "film",
+   "size": [0.164, 0.162, 0.662],
+   "foot": -0.081,
+   "triangles": 446,
+   "pivot": "see bits.py",
+   "meshes": {
+    "Torch": {
+     "set": "FilmBits",
+     "triangles": 446,
+     "size": [0.164, 0.1615, 0.662],
+     "offset": [0.0, -0.0, -0.031]
+    }
+   },
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": []
+  },
+  {
+   "name": "FilmTyres",
+   "file": "FilmTyres.fbx",
+   "family": "film",
+   "size": [2.194, 5.55, 2.152],
+   "foot": 0.0,
+   "triangles": 2204,
+   "pivot": "see bits.py",
+   "meshes": {
+    "Tyres": {
+     "set": "FilmWall",
+     "triangles": 2204,
+     "size": [2.1937, 5.55, 2.152],
+     "offset": [1.0718, 2.775, 0.024]
+    }
+   },
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": []
+  },
+  {
+   "name": "FilmWires",
+   "file": "FilmWires.fbx",
+   "family": "film",
+   "size": [1.2, 1.24, 8.279],
+   "foot": -0.845,
+   "triangles": 608,
+   "pivot": "see bits.py",
+   "meshes": {
+    "Wires": {
+     "set": "FilmWall",
+     "triangles": 608,
+     "size": [1.2, 1.2398, 8.279],
+     "offset": [0.4, -0.2249, 3.9695]
+    }
+   },
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": []
+  },
+  {
+   "name": "FilmWrench",
+   "file": "FilmWrench.fbx",
+   "family": "film",
+   "size": [0.33, 0.09, 1.865],
+   "foot": -0.045,
+   "triangles": 180,
+   "pivot": "see bits.py",
+   "meshes": {
+    "Wrench": {
+     "set": "FilmBits",
+     "triangles": 180,
+     "size": [0.33, 0.09, 1.865],
+     "offset": [0.0, 0.0, 0.7625]
+    }
+   },
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": []
+  },
+  {
+   "name": "News",
+   "file": "News.fbx",
+   "family": "film",
+   "size": [2.3, 1.8, 0.026],
+   "foot": -0.9,
+   "triangles": 96,
+   "pivot": "see bits.py",
+   "meshes": {
+    "News": {
+     "set": "FilmBits",
+     "triangles": 96,
+     "size": [2.3001, 1.8, 0.0256],
+     "offset": [-0.0, 0.0, 0.0328]
+    }
+   },
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": []
+  },
   {
    "name": "Pickup",
    "file": "Pickup.fbx",

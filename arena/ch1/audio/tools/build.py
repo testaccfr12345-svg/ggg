@@ -24,7 +24,7 @@ FILES = {  # file: (what it is, short = kept in memory, quality of the ogg at mo
     "HitMoves": dict(short=True, what="foley of a gym bag, coats, shoes, a blade on wood and metal"),
     "HitThings": dict(short=True, what="doors, glass, metal, wood, boxes, bottles"),
     "HitHands": dict(short=True, what="phone, paper, keys, locks, switches, beeps of real devices, coins, bags"),
-    "HitWork": dict(short=True, what="doors, drawers, gates, chains, things that break and fall, a switch box"),
+    "HitWork": dict(short=True, what="drawers, gates, chains, things that break and fall, a switch box, a rifle"),
     "HitAir": dict(short=False, what="rain, storm, town, harbour, square and rooms"),
     "HitPlaces": dict(short=False, what="small machines and water at their places, low beds of machines and wind"),
     "HitFar": dict(short=False, what="thunder, dogs, trains, bells, cars, a van, alarms, the intro film"),

@@ -1,5 +1,5 @@
 """What only the intro film has (names of the lines: Cues.lua), in HitFar. Workshop, street, fire, the ruin in the morning. No voice, no instrument."""
-from kit import E, L, loop, shot
+from kit import E, L, cut, long, loop, shot
 
 F = "HitFar"
 sm, coat, me = E(("hp", 150), ("high", 8000, -3)), E(("hp", 200), ("high", 7000, -3)), E(("hp", 90), ("high", 8000, -3))
@@ -22,9 +22,10 @@ shot("film_ash", F, "1 2 3 steps on rubble and ash, 4 a chain comes out of the a
 LETTER = ((.55, .72, .58), (.80, 1.03, .86), (2.17, 2.35, 2.20), (2.62, 2.72, 2.66), (4.18, 4.40, 4.21), (5.35, 5.5, 5.40), (6.44, 6.8, 6.5), (7.27, 7.6, 7.32), (2.17, 2.46, 2.20))
 shot("film_letter", F, "one letter of a neon sign dies", [[L(572431, a, b, h, E(("hp", 900), ("high", 10000, -4)))] for a, b, h in LETTER], contact=.02, want=-26, near=8, far=60, longest=.38, crest=19)
 # ---- what lies under it
-loop("film_garage", F, "a quiet workshop, birds outside", 520467, 22.0, 14, fx=E(("hp", 50), ("high", 9000, -4)), want=-40)
+loop("film_garage", F, "a quiet workshop, birds outside", 520467, 22.0, 9, fx=E(("hp", 50), ("high", 9000, -4)), want=-40)
 loop("film_breath", F, "a man breathes through the nose", 336531, .5, 8, cross=1, fx=E(("hp", 250), ("high", 6000, -4)), want=-38)
 loop("film_evening", F, "a warm evening street, crickets", 135444, 26.0, 8, fx=E(("hp", 70), ("high", 5000, -4)), want=-36)
-loop("film_fire", F, "a big fire, only its roar", 483313, 3.0, 10, fx=E(("hp", 40), ("lp", 900), ("low", 90, 3)), want=-22)
-loop("film_morning", F, "the ruin in the morning: drops, soft wind", 451158, 14.5, 10, fx=E(("hp", 300), ("high", 8000, -3)), want=-38, also=[(138158, 57.0, -4, E(("hp", 60), ("lp", 900)))])
-loop("film_room", F, "rain on a window, a fridge", 583939, 8.0, 10, fx=E(("hp", 80), ("lp", 5500)), want=-36, also=[(209148, 24.0, -7, E(("hp", 60), ("lp", 900)))])
+loop("film_fire", F, "a big fire, only its roar", 483313, 3.0, 8, fx=E(("hp", 40), ("lp", 900), ("low", 90, 3)), want=-22)
+loop("film_morning", F, "the ruin in the morning: drops, soft wind", 451158, 14.5, 8, fx=E(("hp", 300), ("high", 8000, -3)), want=-38, also=[(138158, 57.0, -4, E(("hp", 60), ("lp", 900)))])
+loop("film_room", F, "rain on a window, a fridge", 583939, 8.0, 8, fx=E(("hp", 80), ("lp", 5500)), want=-36, also=[(209148, 24.0, -7, E(("hp", 60), ("lp", 900)))])
+long("film_gust", F, "heat pushes out of a door", [lambda: cut(244926, .1, 3.3, E(("hp", 35), ("high", 5000, -6)), .05, 1.2)], want=-18, near=20, far=160)

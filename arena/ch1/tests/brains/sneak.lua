@@ -15,7 +15,7 @@ local b = Y.man("TWO", "Soldier", 21, 20, 21, 10, { group = "Y", light = true, k
 Y.track(a, 1) Y.track(b, 1)
 local worst, loud = { 0, 0, 0 }, false
 task.spawn(function()
-	while true do
+	while not Y.dead do
 		for i, m in { a, b, map:FindFirstChild("Cam_cam1") } do worst[i] = math.max(worst[i], m:GetAttribute("Aware") or 0) if Y.st(m) == "alert" or Y.st(m) == "combat" then loud = true end end
 		task.wait()
 	end

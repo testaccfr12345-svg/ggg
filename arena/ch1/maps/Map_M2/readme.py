@@ -51,6 +51,11 @@ Low cover is 3.2 high, tall over 5.5. The edges of the map are walls you see or 
 for a in L["areas"]: b = a["b"]; out += f"|`{a['n']}`|{n(b[0])} .. {n(b[1])}|{n(b[4])} .. {n(b[5])}|{n(b[2])} .. {n(b[3])}|{AREAS.get(a['n'], '')}|\n"
 out += "\n## Marks (the feet stand there, `look` = the point he looks at)\n|Mark|x, y, z|look x, z|what|\n|---|---|---|---|\n"
 for m in L["marks"]: out += f"|`{m['n']}`|{', '.join(map(n, m['at']))}|{', '.join(map(n, m['look']))}|{MARKS.get(m['n'], '')}|\n"
+ROUNDS = [("M2_1", "M2_1_1 M2_1_2 M2_1_3 M2_1_4 M2_1_5 M2_1_6 M2_1_1", "round heap 5; before it 14 s at the loader"), ("M2_3", "M2_3_1 M2_3_2 M2_3_3 M2_3_4 M2_3_1", "lane 1 there and back"), ("M2_5", "M2_5_2 M2_5_3 M2_5_4 M2_5_5 M2_5_2", "lane 2; stands at M2_5_3 or M2_5_5, back to lane 1"), ("M2_4", "M2_4_1 M2_4_2 M2_4_3 M2_4_2 M2_4_1", "lane 3; stands under his lamp at M2_4_2"),
+          ("M2_6", "M2_6_1 M2_6_2 M2_6_1", "landing, foot, landing"), ("Conta, nephew", "Leave1 Leave2 Leave3 Leave4 Leave5 Leave6 Pass1 Pass2 Pass3 Pass4 Pass5", "from the thin door into the fog")]
+where = {m["n"]: m["at"] for m in L["marks"]}
+out += "\n## Rounds (length on the ground, seconds at 3 studs/s without stops)\n|Man|marks|studs|s|what|\n|---|---|---|---|---|\n"
+for who, way, what in ROUNDS: w = way.split(); d = sum(sum((p - q) ** 2 for p, q in zip(where[a], where[b])) ** .5 for a, b in zip(w, w[1:])); out += f"|{who}|{' > '.join(w)}|{d:.0f}|{d / 3:.0f}|{what}|\n"
 out += "\n## Uses (verbs are a first try, data of the mission wins)\n|Use|x, y, z|attributes|\n|---|---|---|\n"
 for u in L["uses"]: out += f"|`{u['n']}`|{', '.join(map(n, u['at']))}|{' · '.join(f'{k} {v}' for k, v in u['a'].items())}|\n"
 out += "\n## Flags the map answers to\n|Flag|what happens|\n|---|---|\n" + "".join(f"|{' '.join('`' + f + '`' for f in k.split())}|{v}|\n" for k, v in FLAGS)

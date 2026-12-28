@@ -64,13 +64,17 @@ local function chat(a, b) -- two people without a voice of their own: one talks,
 		end
 	end)
 end
-local SMALL = { stand = { "look_around", "read_phone_short", "shift" }, sit_chair = { "look_around", "nod", "read_phone_short" }, on_phone = { "talk", "listen", "nod" }, read_phone = { "scroll", "look_around" }, feed = { "throw_crumbs", "throw_crumbs", "look_around" } }
+local SMALL = { stand = { "look_around", "read_phone", "check_watch", "rub_neck", "sigh", "look_around" }, sit_chair = { "look_around", "nod_slow", "rub_face", "look_around" }, on_phone = { "talk", "listen", "nod" }, read_phone = { "look_around", "nod_slow" }, feed = { "look_around" }, sweep = { "wipe_face", "look_around" } }
+local WAYS = { -- not everybody stands or walks there like the next one
+	stand = { "stand", "hands_pocket", "arms_crossed", "stand", "hands_back", "hold_arm", "hands_belt" },
+	walk = { "stand", "hands_pocket", "stand", "stand", "hands_back" },
+}
 local function alone(me, what)
 	local small = SMALL[what] or SMALL.stand
 	while true do
 		pause(me, rnd(3, 9))
 		local a = small[math.random(#small)]
-		act(me, a, (a == "talk" or a == "listen") and rnd(2, 6) or a == "read_phone_short" and rnd(3, 5) or 1.6)
+		act(me, a, (a == "talk" or a == "listen") and rnd(2, 6) or a == "read_phone" and rnd(3, 5) or 1.6)
 	end
 end
 local function round(me) -- walks his way again and again, not in step: he stops where he wants
@@ -89,7 +93,7 @@ local function round(me) -- walks his way again and again, not in step: he stops
 			if cf and math.random() < 0.7 then
 				Acting.turnTo(me, cf.Position + cf.LookVector * 30)
 			end
-			act(me, math.random() < 0.5 and "look_around" or "read_phone_short", rnd(1.6, 3))
+			act(me, math.random() < 0.5 and "look_around" or "read_phone", rnd(1.6, 3))
 			pause(me, rnd(1.6, 5))
 		elseif not cf then
 			pause(me, 1)
@@ -233,7 +237,7 @@ local function person(S, mark, i, how)
 	m:SetAttribute("Spare", true)
 	m:SetAttribute("NoGrab", true)
 	m:SetAttribute("Who", say("Who"))
-	m:SetAttribute("Pose", say("Pose") or say("Act") or how)
+	m:SetAttribute("Pose", say("Pose") or say("Act") or WAYS[how] and WAYS[how][(i * 3 + S.seed) % #WAYS[how] + 1] or how)
 	m:SetAttribute("Hold", say("Hold") or (how == "on_phone" or how == "read_phone") and "phone" or "none")
 	m:SetAttribute("Mood", say("Mood") or "calm")
 	local me = { model = m, hrp = m:FindFirstChild("HumanoidRootPart"), hum = m:FindFirstChildOfClass("Humanoid"), walk = Walker.new(m), who = say("Who") or body, mark = mark,
@@ -285,7 +289,7 @@ local function fill(S, most)
 		if n < most then
 			n += 1
 			local x = S.data[mark]
-			local me = person(S, mark, n, x.sits and "sit_chair" or "stand")
+			local me = person(S, mark, n, x.sits and "sit_chair" or x.way and "walk" or "stand")
 			by[mark] = me
 			if x.sits then
 				Acting.seat(me, mark, me.model:GetAttribute("Pose"), true)
@@ -311,7 +315,7 @@ local function fill(S, most)
 					local a, b = person(S, one[1], n, "stand"), person(S, one[2], n + 4, "stand")
 					a.with, b.with, a.leads = b, a, true
 				elseif g == 2 then
-					local me = person(S, one.way[one.at], n, "stand")
+					local me = person(S, one.way[one.at], n, "walk")
 					me.way, me.at = one.way, one.at
 				elseif g == 3 then
 					local me = person(S, one, n, "sit_chair")

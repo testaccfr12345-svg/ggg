@@ -1498,29 +1498,35 @@
    "tags": [
     "wood"
    ],
+   "textures": [
+    "DK_Goods"
+   ],
    "kind": "wood",
+   "attributes": {
+    "Kind": "wood"
+   },
    "note": "boards run along x"
   },
   {
    "name": "PalletStack",
    "file": "PalletStack.fbx",
    "family": "docks",
-   "size": [4.204, 3.84, 3.581],
+   "size": [4.204, 3.201, 3.581],
    "foot": 0.0,
-   "triangles": 1920,
+   "triangles": 1680,
    "pivot": "middle of the foot",
    "meshes": {
     "Pallets": {
      "set": "DK_Goods",
-     "triangles": 1920,
-     "size": [4.204, 3.84, 3.5807],
-     "offset": [0.0158, 1.92, 0.0078]
+     "triangles": 1680,
+     "size": [4.204, 3.201, 3.5807],
+     "offset": [0.0158, 1.6005, 0.0078]
     }
    },
    "colliders": [
     {
-     "at": [0, 1.92, 0],
-     "size": [4.05, 3.84, 3.4],
+     "at": [0, 1.6, 0],
+     "size": [4.05, 3.2, 3.4],
      "yaw": 0
     }
    ],
@@ -1530,8 +1536,14 @@
     "cover",
     "wood"
    ],
+   "textures": [
+    "DK_Goods"
+   ],
    "kind": "wood",
-   "note": "cover for a crouching man"
+   "attributes": {
+    "Kind": "wood"
+   },
+   "note": "seven pallets, 3.2 high: cover for a crouching man"
   },
   {
    "name": "PierLadder",
@@ -2290,16 +2302,16 @@
    "name": "SaltPallet",
    "file": "SaltPallet.fbx",
    "family": "docks",
-   "size": [4.195, 3.731, 3.545],
+   "size": [4.222, 3.204, 3.528],
    "foot": 0.0,
-   "triangles": 2641,
+   "triangles": 2284,
    "pivot": "middle of the foot",
    "meshes": {
     "Sacks": {
      "set": "DK_Goods",
-     "triangles": 2401,
-     "size": [4.1951, 3.2677, 3.5453],
-     "offset": [0.0163, 2.0975, -0.0007]
+     "triangles": 2044,
+     "size": [4.2223, 2.7407, 3.5275],
+     "offset": [0.0263, 1.834, -0.0036]
     },
     "Pallet": {
      "set": "DK_Goods",
@@ -2310,8 +2322,8 @@
    },
    "colliders": [
     {
-     "at": [0, 1.95, 0],
-     "size": [4.1, 3.55, 3.45],
+     "at": [0, 1.72, 0],
+     "size": [4.1, 2.96, 3.45],
      "yaw": 0
     },
     {
@@ -2325,8 +2337,14 @@
    "tags": [
     "cover"
    ],
+   "textures": [
+    "DK_Goods"
+   ],
    "kind": "salt",
-   "note": "pallet with 33 sacks, cover for a crouching man"
+   "attributes": {
+    "Kind": "salt"
+   },
+   "note": "pallet with 30 sacks, 3.2 high: cover for a crouching man"
   },
   {
    "name": "SaltSackA",
@@ -2356,7 +2374,13 @@
    "tags": [
     "breakable"
    ],
+   "textures": [
+    "DK_Goods"
+   ],
    "kind": "salt",
+   "attributes": {
+    "Kind": "salt"
+   },
    "note": "lies flat, 25 kg. A, B, C = three different ones, put them down at random turns"
   },
   {
@@ -2387,7 +2411,13 @@
    "tags": [
     "breakable"
    ],
+   "textures": [
+    "DK_Goods"
+   ],
    "kind": "salt",
+   "attributes": {
+    "Kind": "salt"
+   },
    "note": "lies flat, 25 kg. A, B, C = three different ones, put them down at random turns"
   },
   {
@@ -2418,7 +2448,13 @@
    "tags": [
     "breakable"
    ],
+   "textures": [
+    "DK_Goods"
+   ],
    "kind": "salt",
+   "attributes": {
+    "Kind": "salt"
+   },
    "note": "lies flat, 25 kg. A, B, C = three different ones, put them down at random turns"
   },
   {

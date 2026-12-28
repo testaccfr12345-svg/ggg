@@ -1,5 +1,5 @@
 -- THE HIT: the look of the map (ReplicatedStorage.Graphics, client): sky, haze, colours, which lamps burn, levels LOW MEDIUM HIGH. The only script that writes Lighting and lamps
--- What a map looks like stands in RS.Look.<map> (form: head of LookKit, how to: maps/LOOK_GUIDE.md) and in the attributes of the map, they win. A map without a list gets sane numbers for a day or a night, and its lamps burn by distance.
+-- What a map looks like stands in RS.Look.<map> (form: head of LookKit, how to: maps/LOOK_GUIDE.md). What the list does not say is taken from its set (LookSets), then from the attributes of the map. A map without a list gets sane numbers for a day or a night, and its lamps burn by distance.
 --   Graphics.look(map | nil)                 from now on this map (MapLife does it with workspace.MapReady). The same map again: begin once more, guests and film stay
 --   Graphics.level() -> 0..3 · mode() -> "auto" | 0..3 · set("auto" | 0..3) · changed(fn) -> stop · pick()     how much is drawn. pick measures behind the loading screen, about 2 s
 --   Graphics.rain(0..1, seconds) · flash(0..1)     weather. flash = lightning, two peaks
@@ -104,41 +104,52 @@ local broken = {}
 local checkAt, fights, earlyTill = 0, 0, 0
 
 ----------------------------------------------------------------- Lighting
+-- who says it first: the film, the hour (flag `time`), the list of the map, its set, the attributes of the map (start values of the grey map), the night or day above. Gives back the value and which of them it was
 local function field(name)
 	local v = film and film.look and film.look[name]
-	if v == nil and hour then
-		v = hour[name]
+	if v ~= nil then
+		return v, 1
 	end
-	if v == nil and map then
+	v = hour and hour[name]
+	if v ~= nil then
+		return v, 2
+	end
+	v = Data.look[name]
+	if v ~= nil then
+		return v, 3
+	end
+	v = Data.set[name]
+	if v ~= nil then
+		return v, 4
+	end
+	if map then
 		v = map:GetAttribute(name)
 		if v == nil and ALIAS[name] then
 			v = map:GetAttribute(ALIAS[name])
 		end
+		if v ~= nil then
+			return v, 5
+		end
 	end
-	if v == nil then
-		v = Data.look[name]
-	end
-	if v == nil then
-		v = look[name]
-	end
-	return v
+	return look[name], 6
 end
 
--- LOW has no moon shadows and then only Ambient counts: it gets its own numbers. A film that brings no own ones keeps what it asked for
+-- LOW has no shadows of sun and moon and then only Ambient counts: less sun, more sky. Own numbers for LOW count when they come from the same place as the number itself, a film keeps what it asked for
 local LOWS = { Brightness = "BrightnessLow", Ambient = "AmbientLow", OutdoorAmbient = "AmbientLow" }
 local function dimmed(name)
-	local low = LOWS[name]
+	local v, from = field(name)
 	if shadows then
-		return field(name)
+		return v
 	end
-	local f = film and film.look
-	if f and f[name] ~= nil and f[low] == nil then
-		return f[name]
-	elseif hour and hour[name] ~= nil and hour[low] == nil or Data.look[name] ~= nil and Data.look[low] == nil and map and map:GetAttribute(low) == nil then -- it tells us its light, but nothing for LOW: the same, a little brighter
-		local v = field(name)
-		return low == "AmbientLow" and typeof(v) == "Color3" and Color3.new(math.min(1, v.R * 1.15), math.min(1, v.G * 1.15), math.min(1, v.B * 1.15)) or name == "Brightness" and v * 0.5 or v
+	local low, lowFrom = field(LOWS[name])
+	if lowFrom <= from then
+		return low
+	elseif from == 1 then
+		return v
+	elseif name == "Brightness" then
+		return v * (look == DAY and 0.5 or 0.35)
 	end
-	return field(low)
+	return Color3.new(math.min(1, v.R * 1.15), math.min(1, v.G * 1.15), math.min(1, v.B * 1.15))
 end
 
 local function put(i, name, value)
@@ -151,29 +162,21 @@ end
 local sunAt = nil
 local function sun()
 	sunAt = nil
-	if not Data.sun or map:GetAttribute("ClockTime") or Data.look.ClockTime then
+	local goal = Data.sun
+	if not goal or Data.look.ClockTime then
 		return
 	end
-	local goal, best, got = Data.sun, -2, { look.ClockTime, look.GeographicLatitude }
-	pcall(function()
-		local function try(clock, lat)
-			Lighting.ClockTime = clock
-			Lighting.GeographicLatitude = lat
-			local d = Lighting:GetSunDirection():Dot(goal)
-			if d > best + 1e-4 then
-				best = d
-				got[1], got[2] = clock, lat
-			end
-		end
-		for clock = 7, 17, 0.5 do
-			for lat = -80, 80, 10 do
-				try(clock, lat)
-			end
-		end
-		local clock, lat = got[1], got[2]
-		for c = -0.4, 0.4, 0.1 do
-			for l = -8, 8, 2 do
-				try(clock + c, lat + l)
+	local best, clock, lat = -2, math.deg(math.atan2(goal.Y, goal.X)) / 15 + 6, math.deg(math.asin(math.clamp(goal.Z, -1, 1))) + 23.5 -- how the engine turns its sky: east x+, noon up, the earth leans 23.5
+	local got = { clock, lat }
+	pcall(function() -- and a look around, should it not be quite so
+		for c = -0.6, 0.6, 0.2 do
+			for l = -9, 9, 3 do
+				Lighting.ClockTime, Lighting.GeographicLatitude = clock + c, lat + l
+				local d = Lighting:GetSunDirection():Dot(goal)
+				if d > best + 1e-4 then
+					best = d
+					got[1], got[2] = clock + c, lat + l
+				end
 			end
 		end
 	end)
@@ -298,9 +301,10 @@ local function flag(name)
 end
 
 -- does it have power and a reason to burn. Asked when a flag of the map changes, not in every frame
+local FREE = { moon = true, candle = true, fire = true, head = true } -- dark_all is a power cut: these burn without a wire
 local function check(lamp, t)
 	local on = not lamp.broken and lamp.light.Parent ~= nil
-	if on and lamp.zoneA and (flag(lamp.zoneA) or flag(lamp.zoneB)) or flag("F_dark_all") then
+	if on and (lamp.zoneA and (flag(lamp.zoneA) or flag(lamp.zoneB)) or not FREE[lamp.kind] and flag("F_dark_all")) then
 		on = false
 	end
 	if on and lamp.flag then
@@ -499,13 +503,11 @@ local function glass(lamp)
 	end
 	lamp.glassAt = v
 	for _, w in lamp.letters do -- only the N goes out, a broken sign is dark
-		w.label.TextColor3 = (lamp.broken or w.n and v < 0.95) and DARK or w.color
+		w.label.TextColor3 = (v <= 0 or w.n and v < 0.95) and DARK or w.color
 	end
 	for _, g in lamp.glass do
-		if lamp.kind == "neon" and not lamp.broken then -- the sign: only its letter N goes out
-			if g.letter == "N" then
-				g.part.Color = v < 0.95 and GLASS or g.color
-			end
+		if lamp.kind == "neon" and v > 0 then -- the sign: only its letter N goes out
+			g.part.Color = g.letter == "N" and v < 0.95 and GLASS or g.color
 		else
 			g.part.Color = GLASS:Lerp(g.color, v)
 			if lamp.broken then
@@ -726,9 +728,18 @@ function Graphics.pick()
 	local kind, place = camera.CameraType, camera.CFrame
 	local spots = {}
 	for _, s in Data.tour do
-		local c = s[2] and Data.cams[s[1]]
-		if c then
-			table.insert(spots, CFrame.lookAt(Vector3.new(table.unpack(c.pos)), Vector3.new(table.unpack(c.look))))
+		if s[2] and Data.cams[s[1]] then
+			table.insert(spots, Data.cams[s[1]])
+		end
+	end
+	if #spots == 0 then -- no tour in the list: three of its cameras, else where he stands
+		for _, cf in Data.cams do
+			if #spots < 3 then
+				table.insert(spots, cf)
+			end
+		end
+		if #spots == 0 then
+			table.insert(spots, place)
 		end
 	end
 	camera.CameraType = Enum.CameraType.Scriptable
@@ -796,6 +807,11 @@ function Graphics.guest(id, list, o)
 		Graphics.guest(guests[1].id, nil)
 	end
 	local g = { id = id, rows = rowsOf(list), shadow = o.shadow, shine = o.shine, casts = false }
+	if not map then -- the empty ground: nobody steps the lamps there
+		for _, r in g.rows do
+			r.light.Brightness, r.light.Enabled = r.b0, true
+		end
+	end
 	table.insert(guests, g)
 	if o.shine then
 		local f = type(o.shine) == "table" and table.clone(o.shine) or {}
@@ -813,15 +829,18 @@ end
 
 -- no lamp makes you visible here
 function Graphics.dark(p)
+	if look == DAY then
+		return false
+	end
 	for _, lamp in Kit.lamps do
-		if alive(lamp) then
-			local dx, dz = p.X - lamp.x, p.Z - lamp.z
-			local d = math.sqrt(dx * dx + dz * dz)
-			if lamp.kind == "head" then
-				if dx < 0 and d < 60 and -dx / math.max(d, 0.01) > math.cos(math.rad(25)) then
+		if lamp.live and lamp.far > 0 then
+			local dx, dy, dz = p.X - lamp.x, p.Y - lamp.y, p.Z - lamp.z
+			if lamp.beam then
+				local d = math.sqrt(dx * dx + dy * dy + dz * dz)
+				if d < lamp.far and (dx * lamp.dir.X + dy * lamp.dir.Y + dz * lamp.dir.Z) / math.max(d, 0.01) > lamp.beam then
 					return false
 				end
-			elseif d < (SEEN[lamp.id] or lamp.light.Range * 0.45) then
+			elseif dy < 2 and dy > -lamp.light.Range and dx * dx + dz * dz < lamp.far * lamp.far then -- not on the roof over it
 				return false
 			end
 		end
@@ -836,6 +855,7 @@ function Graphics.broke(id)
 	if lamp then
 		lamp.broken = true
 		lamp.glassAt = 2
+		check(lamp, Kit.t)
 		dirty = true
 	end
 end
@@ -875,13 +895,13 @@ local function guard()
 	if fights > 8 or flash then
 		return
 	end
-	local want = field("ClockTime") or sunAt[1]
+	local want = sunAt and not hour and not (film and film.look and film.look.ClockTime) and sunAt[1] or field("ClockTime")
 	local ambient = dimmed("Ambient")
 	local now = Lighting.Ambient
 	if math.abs(Lighting.ClockTime - want) > 0.02 or math.abs(now.R - ambient.R) + math.abs(now.B - ambient.B) > 0.02 then
 		fights += 1
 		if fights > 8 then
-			warn("[Look] another script keeps writing Lighting (GunTuner?), the map look gives up")
+			warn("[Look] another script keeps writing Lighting, the map look gives up")
 			return
 		end
 		park()
@@ -889,11 +909,15 @@ local function guard()
 	end
 end
 
+local nearAt = 0 -- lamps by distance: asked twice a second
 local function lampsAndSky(dt)
 	local at = Kit.eye
-	local z = zoneAt(at.X, at.Z)
+	local z = Kit.zone(at.X, at.Y, at.Z)
 	if z and z ~= zone then
 		zone, dirty = z, true
+	end
+	if not Data.boxed and Kit.t >= nearAt then
+		nearAt, dirty = Kit.t + 0.5, true
 	end
 	if dirty then
 		choose()
@@ -909,6 +933,10 @@ local function lampsAndSky(dt)
 		checkAt = Kit.t + 1
 		guard()
 	end
+end
+
+local function stepOwn()
+	own.step(Kit.t, Kit.eye, level)
 end
 
 local function step(dt)
@@ -931,6 +959,9 @@ local function step(dt)
 	run("Shine", Shine.step, dt)
 	run("Rain", Rain.step, dt)
 	run("Air", Air.step, dt)
+	if own and own.step then
+		run("Map", stepOwn)
+	end
 	if judge and not film then
 		local phase = workspace:GetAttribute("Phase")
 		if phase == nil or phase == "play" then
@@ -945,6 +976,10 @@ end
 ----------------------------------------------------------------- map comes, map goes
 local function stop()
 	RunService:UnbindFromRenderStep(STEP)
+	if own and own.stop then
+		pcall(own.stop)
+	end
+	own = nil
 	for _, c in links do
 		c:Disconnect()
 	end
@@ -1001,20 +1036,39 @@ local function stop()
 	end
 	table.clear(parked)
 	table.clear(parts)
-	map, zone, Kit.map = nil, nil, nil
+	map, zone, hour, sunAt, Kit.map = nil, nil, nil, nil, nil
+end
+
+-- day or night, when nobody says it: the strength of the sun tells it
+local function isDay()
+	if Data.day ~= nil then
+		return Data.day
+	end
+	local b = Data.look.Brightness or map:GetAttribute("Brightness")
+	if b then
+		return b >= 1.5
+	end
+	local c = Data.look.ClockTime or map:GetAttribute("ClockTime")
+	return c ~= nil and c ~= 10 and c > 6.5 and c < 17.5
 end
 
 -- the look of this map from now on, nil = as it was before
 function Graphics.look(new)
+	local same = new ~= nil and new == map
+	local filmNow, guestsNow, flashNow = film, table.clone(guests), flash -- the map came in pieces and we begin once more: what others brought along stays
 	if map then
 		stop()
 	end
+	if not same then
+		Rain.forget()
+	end
+	Data = Kit.load(new)
 	if not new then
 		return
 	end
 	map, Kit.map = new, new
-	look = table.clone(LOOK)
-	look.ClockTime, look.GeographicLatitude = nil, nil
+	look = isDay() and DAY or NIGHT
+	hour = Data.times[new:GetAttribute("F_time") or ""]
 	saved = {}
 	for _, k in WRITES do
 		pcall(function()
@@ -1022,21 +1076,28 @@ function Graphics.look(new)
 		end)
 	end
 	park()
-	if field("ClockTime") == nil or field("GeographicLatitude") == nil then
-		sun()
-	else
-		sunAt = sunAt or { LOOK.ClockTime, LOOK.GeographicLatitude }
-	end
+	sun()
 	Kit.open() -- before the sky is made: it also clears what is left of last time
 	makeEffects()
 	shadows = level >= 2
 	Kit.level, Kit.share = level, SHARE[level]
+	if same then
+		film, flash = filmNow, flashNow
+		for _, r in film and film.lamps or {} do
+			r.wrote, r.shadowOn = -1, nil
+		end
+	end
 	applyLook()
 	for _, i in effects do
 		i.Parent = Lighting
 	end
 	Kit.t = os.clock()
-	fights, checkAt, earlyTill = 0, Kit.t + 0.5, Kit.t + 15
+	fights, checkAt, earlyTill, nearAt = 0, Kit.t + 0.5, Kit.t + 15, 0
+	local camera = workspace.CurrentCamera
+	if camera then
+		Kit.eye = camera.CFrame.Position
+	end
+	Rain.base(hour and hour.rain or Data.rain)
 	run("Shine", Shine.start)
 	run("Rain", Rain.start)
 	run("Air", Air.start)
@@ -1045,13 +1106,31 @@ function Graphics.look(new)
 			addLamp(i)
 		end
 	end
+	if same then
+		for _, g in guestsNow do
+			table.insert(guests, g)
+			for _, r in g.rows do
+				r.wrote, r.shadowOn = -1, nil
+			end
+			if g.shine and g.rows[1] then
+				local f = type(g.shine) == "table" and table.clone(g.shine) or {}
+				f.light = f.light or g.rows[1].light
+				Shine.add("guest" .. g.id, f)
+			end
+		end
+	end
 	table.insert(links, map.DescendantAdded:Connect(function(i) -- the map may still be arriving
 		if i:IsA("Light") then
 			task.defer(addLamp, i)
 		end
 	end))
 	table.insert(links, map.AttributeChanged:Connect(function(name)
-		if string.sub(name, 1, 8) == "F_broke_" then
+		if string.sub(name, 1, 2) ~= "F_" then
+			return
+		elseif name == "F_time" then
+			clock()
+			return
+		elseif string.sub(name, 1, 8) == "F_broke_" then
 			local lamp = Kit.lamp[string.sub(name, 9)]
 			if lamp then
 				lamp.broken = map:GetAttribute(name) and true or false
@@ -1064,10 +1143,16 @@ function Graphics.look(new)
 				end
 			end
 		end
-		dirty = true
+		for _, lamp in Kit.lamps do
+			check(lamp, Kit.t)
+		end
 	end))
 	emitters()
 	small(true)
+	own = type(Data.raw.start) == "function" and Data.raw or nil
+	if own then
+		run("Map", own.start, map)
+	end
 	if mode == "auto" and not judge then
 		judge = Judge.new(level, false)
 	end

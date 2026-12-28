@@ -16,8 +16,8 @@ def main():
     for i, (a, yaw, pitch) in enumerate(T):
         q, _, skin = a.partition('@'); q, _, po = q.partition('~'); op = q.endswith('+'); q = q.rstrip('+'); e = L[q]; T_, _ = look.model(q, 1. if op else 0., skin or None, e['poses'][po] if po else None); lo, hi = look.box_of(T_)
         if lo[1] < -.01 or lo[1] > .3: T_ = [(p - [0, lo[1], 0], n, u, h) for p, n, u, h in T_]; hi = hi - [0, lo[1], 0]; lo = lo - [0, lo[1], 0]
-        s = 1 if abs(yaw) < 120 else -1; big = max(hi - lo) > 9; T2 = T_ + look.man(*((hi[0] + 1.9, 0, lo[2] + 1.2) if yaw < 120 and big else (lo[0] - 1.9, 0, hi[2] - 1.0) if big else (hi[0] + 1.8, 0, (lo[2] + hi[2]) / 2)))
-        eye, c = look.orbit(T2, W, H, yaw, pitch, 1., 28); im = look.render(T2, W, H, eye, c, 28, 1.4, back=(222, 225, 229), ground_col=(196, 197, 197), amb=1.25, shadow=1000); x, y = i % COLS * W, HEAD + i // COLS * H; S.paste(im, (x, y)); d.rectangle([x, y, x + W - 1, y + H - 1], outline=(255, 255, 255)); d.text((x + 7, y + 5), q + (' ' + (po or skin or '')).rstrip(), (28, 32, 36), font=F(13)); d.text((x + 7, y + H - 18), f"{' x '.join('%.1f' % v for v in e['size'])}   {e['triangles']} tri", (70, 74, 78), font=F(11)); print(a, flush=True)
+        y_ = np.radians(yaw); right = np.array([-np.cos(y_), 0, -np.sin(y_)]); q_ = np.concatenate([t[0].reshape(-1, 3) for t in T_]); mid = (lo + hi) / 2; ext = ((q_ - mid) @ right).max(); at = mid + right * (ext + 1.7); T2 = T_ + look.man(at[0], 0, at[2])   # beside it as the camera sees it
+        eye, c = look.orbit(T2, W, H, yaw, pitch, 1., 28); im = look.render(T2, W, H, eye, c, 28, 1.4, back=(222, 225, 229), ground_col=(150, 151, 151), amb=1.15, expo=.92, shadow=1000); x, y = i % COLS * W, HEAD + i // COLS * H; S.paste(im, (x, y)); d.rectangle([x, y, x + W - 1, y + H - 1], outline=(255, 255, 255)); d.text((x + 7, y + 5), q + (' ' + (po or skin or '')).rstrip(), (28, 32, 36), font=F(13)); d.text((x + 7, y + 22), f"{' x '.join('%.1f' % v for v in e['size'])}   {e['triangles']} tri", (70, 74, 78), font=F(11)); print(a, flush=True)
     S.save(sys.argv[1], optimize=True); print(sys.argv[1], S.size)
 
 

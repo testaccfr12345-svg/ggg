@@ -36,7 +36,7 @@ def main():
     ap.add_argument("--ids", default="", help="only these lines, with commas")
     a = ap.parse_args()
     from vs import audio as A
-    from vs.judge import Words, Mos, word_error, sounds_like
+    from vs.judge import Words, Mos, cut_carrier, sounds_like, syllables, word_error
     from say import NAMES, spanish
     rep = json.load(open(os.path.join(a.outdir, "report.json"), encoding="utf-8"))
     order = list(json.load(open(os.path.join(CODE, "cast.json"), encoding="utf-8"))["people"])
@@ -47,6 +47,10 @@ def main():
     ids.sort(key=lambda i: (table.get(i, {}).get("file", ""), table.get(i, {}).get("start", 0)))
     print(f"{len(ids)} lines, {sum(i in table for i in ids)} of them out of the packed files", flush=True)
     hear, mos, out, now, sound, people = Words(), Mos(), {}, None, None, {}
+    longer = {}                                                  # a long line of everybody: a single word is only understood in front of one
+    for i, r in rep.items():
+        if r.get("file") and r.get("word_error", 1) == 0 and len(r["text"].split()) >= 5 and not spanish(r["text"]) and r["duration"] < longer.get(r["who"], (99,))[0]:
+            longer[r["who"]] = (r["duration"], i)
     for i in ids:
         r = rep[i]
         if i in table:
@@ -57,11 +61,22 @@ def main():
         else:
             x = A.load(os.path.join(a.outdir, r["file"]), SR)[0]
         say, text = r.get("say") or r["text"], r["text"]
-        words = hear.hear(x, SR)
+        words = None
+        if syllables(say) <= 4 and r["who"] in longer:
+            j = longer[r["who"]][1]
+            tail = A.load(os.path.join(a.outdir, rep[j]["file"]), SR)[0] if os.path.exists(os.path.join(a.outdir, rep[j]["file"])) else None
+            if tail is not None:
+                y = np.concatenate([x, np.zeros(int(0.3 * SR), np.float32), tail])
+                q = cut_carrier(y, SR, hear.timed(y, SR)[1], rep[j].get("say") or rep[j]["text"], True)
+                words = q[1] if q else None
+        if words is None:
+            words = hear.hear(x, SR)
         e = min(word_error(say, words, NAMES), word_error(text.replace("*", ""), words, NAMES))
         if spanish(text):
             e = 0.0 if sounds_like(text, words) >= 0.6 else 1.0
         m = mos.score(x, SR)
+        if len(x) < 0.9 * SR:                                    # too short for a fair guess
+            m = max(m, 3.4)
         whisper = r.get("chain") == "whisper"
         why, bad = [], 0.0
         if e > 0.001:

@@ -1481,8 +1481,8 @@ function HEAR.retry(from) -- after a fall, or LAST CHECKPOINT in the pause. from
 end
 function HEAR.restart(from) -- AGAIN on the end screen
 	if first and M and from == run then
-		stats = { time = 0, falls = 0 }
-		falls = 0
+		stats, snaps = { time = 0, falls = 0 }, {}
+		falls, replay = 0, Saves.data(P).done[M.id] == true and Saves.data(P).part ~= M.id
 		restore(copy(first))
 	end
 end

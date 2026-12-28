@@ -173,6 +173,7 @@ function SHOW.music(a)
 	call("Mix", "music", a[2] or "none")
 end
 function SHOW.rain(a, o)
+	workspace:SetAttribute("Rain", a[2]) -- the wind goes with it (Props)
 	call("Graphics", "rain", a[2], o.seconds or 4)
 	call("City", "rainTo", a[2], o.seconds or 4)
 end
@@ -455,12 +456,9 @@ function PHASE.loading(info)
 	safely("clean", clean)
 	Control.reset()
 	remote:FireServer("dark")
-	local limit = os.clock() + 40
-	local map
-	repeat -- until all of the map has come over
-		task.wait()
-		map = Places.map()
-	until map and map.Name == info.map and #map:GetDescendants() >= (map:GetAttribute("Count") or 0) or os.clock() > limit or session ~= mine
+	Places.whole(info.map, 40, function()
+		return session ~= mine
+	end)
 	if session ~= mine then
 		return
 	end
@@ -469,7 +467,7 @@ function PHASE.loading(info)
 		safely("Loader", Loader.run, o)
 		through = true
 	end)
-	limit = os.clock() + 40 -- its own limit is 20 s
+	local limit = os.clock() + 40 -- its own limit is 20 s
 	while not through and session == mine and os.clock() < limit do
 		task.wait()
 	end
@@ -526,6 +524,7 @@ end
 function PHASE.down(info)
 	local mine = session
 	burst += 1
+	HudText.clear()
 	local cam = workspace.CurrentCamera
 	local from = cam.CFrame
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")

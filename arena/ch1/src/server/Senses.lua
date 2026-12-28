@@ -18,7 +18,7 @@
 --	Senses.face(me, point)		turns the whole man (feet too), the chest never turns against the legs
 --	Senses.follow(me, point, slack)				the same, but he lets the point go `slack` radians to the side before he steps around
 --	Senses.free(me)				he looks where he walks
---	Senses.aim(me, point)		attribute AimAt: where head and gun point
+--	Senses.aim(me, point)		attribute AimAt: where head and gun point. Senses.ahead(me) = nowhere, straight ahead
 --	Senses.eye(me) -> Vector3
 --	Senses.mark(name) -> CFrame | nil			feet of somebody who stands on that mark (RS.Places). Also takes a part, a CFrame or a Vector3
 --	Senses.loop(who) -> list | nil				data.loops[who] of the mission that runs. Senses.data() = all of it
@@ -316,7 +316,7 @@ local function readLamps(map)
 				if flag and string.sub(flag, 1, 1) == "!" then
 					flag, unless = nil, string.sub(flag, 2)
 				end
-				local lamp = { id = l.id or "", at = at, range = range, zone = l.zone, small = l.zone and string.lower(l.zone), flag = flag, unless = unless }
+				local lamp = { id = l.id or "", fix = l.fix, at = at, range = range, zone = l.zone, small = l.zone and string.lower(l.zone), flag = flag, unless = unless }
 				local dir = aim and aim.Magnitude > 0.01 and aim.Unit
 				if dir and abs(dir.Y) < 0.45 then -- a headlight, a floodlight on a wall: a beam
 					lamp.dir, lamp.cos, lamp.far = dir, cos(min(wide or 0.44, 0.6)), l.lit or (alley and M1[l.id]) or range * 0.66
@@ -692,6 +692,12 @@ function Senses.follow(me, point, slack)
 	end
 	if me.turning then
 		Senses.face(me, point)
+	end
+end
+function Senses.ahead(me) -- his eyes go where he goes
+	if me.aimAt or me.aimSent then
+		me.aimAt, me.aimSent = nil, nil
+		me.model:SetAttribute("AimAt", nil)
 	end
 end
 function Senses.aim(me, point)

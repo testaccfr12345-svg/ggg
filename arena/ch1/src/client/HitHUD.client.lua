@@ -375,6 +375,7 @@ local function see(name, on, hard)
 	end
 	b:show(on and true or false)
 end
+local counting = false -- the rounds are on the screen
 local FACE = {} -- what stands on a button now
 local function face(name, icon, word)
 	local f = FACE[name]
@@ -420,7 +421,7 @@ RunService.Heartbeat:Connect(function()
 		face("Fire", LOOK.Fire.icon, LOOK.Fire.word)
 	end
 	if paper then
-		face("Use", LOOK.Use.icon, "AWAY")
+		face("Use", LOOK.Use.icon, Held.word() or "AWAY") -- the next page, the other side, away
 	elseif verb then
 		face("Use", LOOK.Use.icon, verb)
 	end
@@ -428,9 +429,9 @@ RunService.Heartbeat:Connect(function()
 	buttons.Run:on(has.Sprint == true)
 	buttons.Crouch:on(has.Crouch == true)
 	buttons.Block:on(has.BlockNow == true)
-	if (hud and gun) ~= (ammo:GetAttribute("On") == true) then
-		ammo:SetAttribute("On", hud and gun)
-		if hud and gun then
+	if (hud and gun) ~= counting then
+		counting = hud and gun
+		if counting then
 			Ui.show(ammo)
 		else
 			Ui.hide(ammo)

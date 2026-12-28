@@ -17,7 +17,7 @@ d = {'set': 'money', 'about': {
     'hinges': 'kind turn: degrees about axis at the point at; slide: studs along axis; open = [shut, open], 0 = the way it was built; `with` = meshes that go along; swing, spin (speed = degrees a second), dial (step = degrees per number), scale',
     'colliders': 'boxes {at, size, yaw}. A door leaf has its own box in hinges[].collider',
     'catalog': 'catalog.json beside this file = the same models in the form of arena/ch1/build/data/catalog.json (K.finished, Map:put)',
-    'names': 'registered with tools/assets.py as <name>, <name>/<mesh>, pictures MN_*'},
+    'names': 'in the table of assets as <name>, <name>/<mesh>, pictures MN_*. After a change: python3 arena/ch1/tools/models.py register money. In a map: K.prop(name) or M:prop(name, place)'},
     'sets': d['sets'], 'models': d['models'], 'groups': {}, 'arrangements': {
     'counting room': [['FoldingTable', 0, 0, 0, 0], ['CashTable', 0, 2.45, 0, 0], ['MoneyCounter', .35, 2.45, -.55, 0], ['FoldingTable', -6.6, 0, -.6, 90], ['CashBlock', -6.6, 2.45, -1.6, 90], ['CashStack', -6.5, 2.45, 1.1, 20], ['CashTote', 5.0, 0, -1.4, -24], ['CashTote', 5.4, 0, 2.2, 75], ['MoneyBagOpen', 2.4, 0, 3.4, 24]],
     'safe': [['SafeBig', 0, 0, 0, 0], ['CashSafe', 0, 0, 0, 0]],

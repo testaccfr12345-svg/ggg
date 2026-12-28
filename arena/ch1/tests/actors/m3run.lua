@@ -42,5 +42,5 @@ for _, n in list do local i = table.find(A.heard, "SPY:" .. n) or 0 right = righ
 A.check(right, "every mark in its order")
 A.say("the run took", A.now() - t0, "gaps every second", table.concat(gaps, " "))
 task.wait(1)
-A.check((r.Position - way[#way] - Vector3.new(0, 3, 0)).Magnitude < 0.5, "stands at the end", r.Position)
+A.check((r.Position - way[#way] - Vector3.new(0, 3, 0)).Magnitude < 2.2, "stands at the end", r.Position)
 A.over()

@@ -10,12 +10,14 @@
 --      drop    falls down (rope, padlock): Fall = studs, Gone = true: lies out of sight then
 --      show    is only there once the flag is set      hide = until it is set      item = the same as hide, and also gone when the use with its Id was used
 --      dark    lit window or lamp glass that goes out: Order = 1, 2, 3 .. one after the other
---      spin    turns around the x of its pivot as long as the flag is set: Spin = degrees a second (a fan, a press). It comes to rest slowly
+--      spin    turns around its pivot as long as the flag is set: Spin = degrees a second (a fan, a press), SpinAxis = Vector3 (1, 0, 0). It comes to rest slowly
 --      Grip = 0..1: it already moves so far while the button of the use with the name of its flag is held (LIFT)
 --      car     a vehicle on rails: Flag set = it stands at the end of Path. Without Flag it is out of the world until the director drives it
 -- 2. BREAKS OR SOUNDS WHEN IT IS HIT. Kind, Id = its name in the events shotAt:Id and broke:Id (flag broke_<Id>, so it stays broken), Noise = studs it is heard
 --      lamp neon (its glass: parts named Glass, Tube, Red ..) · bottle glass (falls to pieces) · radio · camera (Follow = true: its Head turns after him until it is broken) · bin (falls over, also when he runs into it)
 --      can (jumps away, again and again) · barrel · alarm (a car: lights and noise for 8 s) · sheet (loose steel on the floor) · dog (a door with a dog behind it: barks when he walks past upright within Reach, or when it bangs near by. Shake = degrees)
+--    ALWAYS MOVES A LITTLE, no Kind and no flag: Spin, SpinAxis (turns for ever) · Swing = degrees to each side, SwingAxis (chain, hanging lamp) · Wind (the same, stronger with the storm: curtain, awning)
+--      Knock = true: a loose sign, every 3 to 5 s the wind lifts it and it falls back with a knock, until the flag KnockUntil is set. All of them around their pivot
 -- 3. CAN BE USED. A part in the folder Uses, its name = the id, the event is use:<id>. Attributes (or the same words with small letters in data.uses, the data wins):
 --      Verb "OPEN" · Label · Hold (s) · Reach (6) · Need = flag or tool he must have, several with a comma, "!x" = must not have · Without = event when he tries it and lacks it (else there is no word at all)
 --      Flag = sets this flag by itself, a door needs no line in a mission · Toggle = true: open and shut again, VerbOn = word while it is open · Again = true: can be used many times · Always = true: also in a beat that does not wait for it
@@ -60,6 +62,7 @@ local pressed = {} -- id -> when he used it: the word waits for the answer of th
 local lying = {} -- loot id -> { model, handle }
 local taken = {} -- men whose rounds he has
 local eyes, dogs = {}, {} -- cameras whose head turns after him, dogs behind doors
+local airs = {} -- what always moves a little
 local follow
 
 -- ===== 1. things that move with a flag =====
@@ -111,20 +114,29 @@ local function seen(e, on) -- there or not, with everything that hangs on it
 	end
 end
 local cfs = {}
+local function base(e) -- where its pivot is as long as it is shut: a handle goes along with its door
+	return e.up and e.up.cf and e.up.cf * e.off or e.pivot
+end
 local function write(e, cf) -- the whole thing by its pivot
+	e.cf, e.own = cf, base(e):ToObjectSpace(cf)
 	if #e.parts == 1 then
 		e.parts[1].CFrame = cf * e.rel[1]
-		return
+	elseif #e.parts > 1 then
+		table.clear(cfs)
+		for i, rel in ipairs(e.rel) do
+			cfs[i] = cf * rel
+		end
+		workspace:BulkMoveTo(e.parts, cfs, Enum.BulkMoveMode.FireCFrameChanged)
 	end
-	table.clear(cfs)
-	for i, rel in ipairs(e.rel) do
-		cfs[i] = cf * rel
+	if e.kids then
+		for _, kid in ipairs(e.kids) do
+			write(kid, base(kid) * (kid.own or CFrame.identity))
+		end
 	end
-	workspace:BulkMoveTo(e.parts, cfs, Enum.BulkMoveMode.FireCFrameChanged)
 end
 local MOVE = {}
 function MOVE.door(e, k)
-	write(e, e.pivot * CFrame.identity:Lerp(e.open, k))
+	write(e, base(e) * CFrame.identity:Lerp(e.open, k))
 end
 MOVE.slide, MOVE.lever = MOVE.door, MOVE.door
 function MOVE.shutter(e, k)
@@ -138,13 +150,13 @@ function MOVE.shutter(e, k)
 end
 function MOVE.swing(e, _, t) -- its own weight: it overshoots and comes to rest
 	local a = e.goal == 1 and e.angle * (t == math.huge and 1 or 1 - math.exp(-e.fade * t) * math.cos(e.wave * t)) or 0
-	write(e, e.pivot * CFrame.Angles(0, math.rad(a), 0))
+	write(e, base(e) * CFrame.Angles(0, math.rad(a), 0))
 	return t < 4
 end
 function MOVE.drop(e, _, t)
 	local fall = e.goal == 1 and (t == math.huge and e.fall or math.min(e.fall, 60 * t * t)) or 0
 	local k = e.fall > 0 and fall / e.fall or 1
-	write(e, CFrame.new(0, -fall, 0) * e.pivot * CFrame.Angles(k * 1.35, k * 0.6, 0))
+	write(e, CFrame.new(0, -fall, 0) * base(e) * CFrame.Angles(k * 1.35, k * 0.6, 0))
 	if fall >= e.fall and e.goal == 1 then
 		if e.gone then
 			seen(e, false)
@@ -166,9 +178,50 @@ function MOVE.spin(e, _, t) -- a fan has weight: it takes a while to run and to 
 	end
 	e.turn = (e.turn + e.speed * dt) % 360
 	if (e.pivot.Position - workspace.CurrentCamera.CFrame.Position).Magnitude < 140 then
-		write(e, e.pivot * CFrame.Angles(math.rad(e.turn), 0, 0))
+		write(e, base(e) * CFrame.fromAxisAngle(e.axis, math.rad(e.turn)))
 	end
 	return true
+end
+local function knock(a, now) -- degrees. The wind lifts it slowly, it falls back, hits, jumps once
+	if now >= a.next then
+		a.from, a.next = now, now + 3 + math.random() * 2
+		a.hit = false
+	end
+	local t = now - (a.from or -9)
+	if t < 0.55 then
+		return 1.4 * math.sin(math.pi / 2 * t / 0.55) ^ 2
+	elseif t < 0.72 then
+		return 1.4 * (1 - ((t - 0.55) / 0.17) ^ 2)
+	elseif not a.hit then
+		a.hit = true
+		sound(a.e.pivot.Position, "sign_knock", { now = true })
+	end
+	return t < 0.9 and 0.25 * math.sin(math.pi * (t - 0.72) / 0.18) or 0
+end
+local function breeze(dt, now) -- only what he sees
+	local eye = workspace.CurrentCamera.CFrame
+	local storm = 0.6 + 0.9 * (workspace:GetAttribute("Rain") or 0.3)
+	for _, a in ipairs(airs) do
+		local d = a.e.pivot.Position - eye.Position
+		local far = d.Magnitude
+		if far < 110 and (far < 16 or d:Dot(eye.LookVector) > 0) then
+			local angle
+			if a.spin then
+				a.turn = (a.turn + a.spin * dt) % 360
+				angle = a.turn
+			elseif a.knock then
+				angle = map and map:GetAttribute("F_" .. a.untilFlag) and 0 or knock(a, now)
+			elseif a.wind then
+				angle = a.wind * storm * (0.45 + 0.4 * math.sin(now * 1.35 * a.pace + a.phase) + 0.5 * math.noise(now * 0.35, a.phase))
+			else
+				angle = a.swing * math.sin(now * 1.9 * a.pace + a.phase)
+			end
+			if angle ~= a.last then
+				a.last = angle
+				write(a.e, a.e.pivot * CFrame.fromAxisAngle(a.axis, math.rad(angle)))
+			end
+		end
+	end
 end
 function MOVE.show(e, k)
 	seen(e, k > 0.5)
@@ -184,6 +237,7 @@ function MOVE.dark(e, k)
 	end
 end
 local OWN = { swing = true, drop = true, spin = true } -- they know their own time
+local OPENS = { door = true, slide = true, lever = true, swing = true, drop = true, spin = true } -- they move as one piece around a pivot
 local AT_ONCE = { show = true, hide = true, item = true, dark = true }
 
 local function settle(e, on) -- as if it had always been so
@@ -232,8 +286,13 @@ local function flag(name, animate)
 end
 local function step(dt) -- men and cars stand before the camera looks, doors too
 	local now = Clock.now()
-	if #eyes > 0 and not workspace:GetAttribute("PausedAt") then
-		follow(dt)
+	if not workspace:GetAttribute("PausedAt") then
+		if #eyes > 0 then
+			follow(dt)
+		end
+		if #airs > 0 then
+			breeze(dt, now)
+		end
 	end
 	for e in pairs(moving) do
 		local t = now - e.t0
@@ -275,7 +334,7 @@ local function mover(x, kind, name)
 	elseif kind == "drop" then
 		e.fall, e.gone = x:GetAttribute("Fall") or 3, x:GetAttribute("Gone") == true
 	elseif kind == "spin" then
-		e.spin, e.speed, e.turn = x:GetAttribute("Spin") or 200, 0, 0
+		e.spin, e.speed, e.turn, e.axis = x:GetAttribute("Spin") or 200, 0, 0, x:GetAttribute("SpinAxis") or Vector3.xAxis
 	elseif kind == "dark" then
 		e.colors = {}
 		for i, p in ipairs(e.parts) do
@@ -691,7 +750,12 @@ local function whole(t) -- as it was built, or broken without any show
 		end
 	elseif t.kind == "bin" or t.kind == "can" or t.kind == "dog" then
 		t.busy, t.quiet, t.lies, t.flight = false, nil, nil, (t.flight or 0) + 1
-		write(t.mover, t.mover.pivot)
+		if t.kind == "can" and broken then -- it has been shot down before: it lies somewhere below
+			local at = t.mover.pivot.Position + Vector3.new(math.random() - 0.5, 0, math.random() - 0.5).Unit * 2.4
+			local hit = workspace:Raycast(at, Vector3.new(0, -12, 0))
+			t.lies = hit and CFrame.new(hit.Position + Vector3.new(0, 0.22, 0)) * CFrame.Angles(0, math.random() * 6, math.pi / 2)
+		end
+		write(t.mover, t.lies or t.mover.pivot)
 	else
 		dead(t, broken)
 		if t.head and not broken then
@@ -747,23 +811,30 @@ local function has(name) -- a flag of the map, or a thing he carries
 	local pack, c = player:FindFirstChild("Backpack"), player.Character
 	return pack and pack:FindFirstChild(name) ~= nil or c and c:FindFirstChild(name) ~= nil
 end
-local function fits(need)
+local function split(need) -- "key,!door1" -> what he must have, what may not be. Read once, asked every frame
+	local list = {}
 	for word in string.gmatch(need or "", "[^,]+") do
 		word = string.match(word, "^%s*(.-)%s*$")
 		local no = string.sub(word, 1, 1) == "!"
-		if has(no and string.sub(word, 2) or word) == no then
+		table.insert(list, { no and string.sub(word, 2) or word, no })
+	end
+	return list
+end
+local function fits(u)
+	for _, w in ipairs(u.wants) do
+		if has(w[1]) == w[2] then
 			return false
 		end
 	end
 	return true
 end
-local function waits(id, u) -- does anybody want to hear it now?
+local function waits(u) -- does anybody want to hear it now?
 	if u.flag and u.flag ~= "" or u.always then
 		return true
 	end
 	local M = Places.mission()
 	local B = M and M.beats and M.beats[workspace:GetAttribute("Beat") or ""]
-	for _, name in ipairs({ "use:" .. id, "away:" .. id, "event:away:" .. id }) do
+	for _, name in ipairs(u.heard) do
 		if B and B.on and B.on[name] or M and M.on and M.on[name] then
 			return true
 		end
@@ -792,14 +863,15 @@ local function usable(id, u)
 		return false
 	elseif map:GetAttribute("T_" .. id) or not u.again and not u.toggle and (flagged(u.gone or id) or u.flag and u.flag ~= "" and flagged(u.flag)) then
 		return false
-	elseif u.beats and not table.find(u.beats, workspace:GetAttribute("Beat")) or not waits(id, u) then
+	elseif u.beats and not table.find(u.beats, workspace:GetAttribute("Beat")) or not waits(u) then
 		return false
 	elseif reads(id, u) and (Held.up() or not calm()) then
 		return false
 	end
-	return u.without ~= nil or fits(u.need)
+	return u.without ~= nil or fits(u)
 end
 local function prompt(id, u)
+	u.wants, u.heard = split(u.need), { "use:" .. id, "event:use:" .. id, "away:" .. id, "event:away:" .. id }
 	local hold = u.hold and u.hold > 0 and u.hold or nil
 	local function grip(on, seconds) -- the shutter follows his hands
 		for _, e in ipairs(movers[u.flag and u.flag ~= "" and u.flag or id] or {}) do
@@ -829,7 +901,7 @@ local function prompt(id, u)
 			end
 		end or nil,
 		press = function()
-			if not fits(u.need) then
+			if not fits(u) then
 				event(u.without)
 				return
 			end
@@ -978,6 +1050,45 @@ local function all() -- everything as the flags say, without a show
 	end
 	clearLoot()
 end
+local function nest() -- a thing that moves inside of a thing that moves (a handle in a door, a door in a lift): the outer one takes the inner one along
+	local of = {}
+	for _, list in pairs(movers) do
+		for _, e in ipairs(list) do
+			of[e.x] = e
+		end
+	end
+	for x, e in pairs(of) do
+		local up = x.Parent
+		while up and up ~= map do
+			local o = of[up]
+			if o and OPENS[o.kind] and OPENS[e.kind] then
+				if not e.up then
+					e.up, e.off = o, o.pivot:ToObjectSpace(e.pivot)
+					o.kids = o.kids or {}
+					table.insert(o.kids, e)
+				end
+				for i = #o.parts, 1, -1 do -- each part has one mover
+					if o.parts[i] == x or o.parts[i]:IsDescendantOf(x) then
+						table.remove(o.parts, i)
+						table.remove(o.rel, i)
+					end
+				end
+			end
+			up = up.Parent
+		end
+	end
+end
+local function air(x)
+	local e = { x = x, parts = partsOf(x), rel = {}, pivot = x:GetPivot() }
+	for i, p in ipairs(e.parts) do
+		e.rel[i] = e.pivot:ToObjectSpace(p.CFrame)
+	end
+	if #e.parts > 0 then
+		local axis = x:GetAttribute("SpinAxis") or x:GetAttribute("SwingAxis") or x:GetAttribute("Knock") and Vector3.zAxis or Vector3.xAxis
+		table.insert(airs, { e = e, axis = axis.Unit, spin = x:GetAttribute("Spin"), swing = x:GetAttribute("Swing"), wind = x:GetAttribute("Wind"), knock = x:GetAttribute("Knock"), untilFlag = x:GetAttribute("KnockUntil") or "",
+			turn = 0, next = 0, phase = math.random() * 6, pace = 0.85 + math.random() * 0.3 })
+	end
+end
 local function look() -- read the whole map once
 	for _, c in ipairs(links) do
 		c:Disconnect()
@@ -991,6 +1102,7 @@ local function look() -- read the whole map once
 	table.clear(owner)
 	table.clear(eyes)
 	table.clear(dogs)
+	table.clear(airs)
 	cars = {}
 	if not map then
 		return
@@ -1005,6 +1117,8 @@ local function look() -- read the whole map once
 				kind = "swing"
 			elseif not kind and x:GetAttribute("Spin") and name then
 				kind = "spin"
+			elseif not name and (x:GetAttribute("Spin") or x:GetAttribute("Swing") or x:GetAttribute("Wind") or x:GetAttribute("Knock")) then
+				air(x)
 			end
 			if kind == "car" then
 				table.insert(cars, { x = x, flag = name, path = x:GetAttribute("Path") })
@@ -1022,13 +1136,14 @@ local function look() -- read the whole map once
 			end
 		end
 	end
+	nest()
 	table.insert(links, map.AttributeChanged:Connect(function(key)
 		local name = string.match(key, "^F_(.+)$")
 		if name then
 			flag(name, true)
 			local lamp = string.match(name, "^broke_(.+)$")
 			for _, t in pairs(lamp and things or {}) do
-				if t.id == lamp and not t.broken and flagged(name) then -- broken by the story
+				if t.id == lamp and (t.broken or false) ~= flagged(name) then -- broken by the story, or set up again
 					whole(t)
 				end
 			end
@@ -1043,10 +1158,9 @@ end
 local function newMap()
 	local found = Places.map()
 	if found then -- all of it has to be here first
-		local limit = os.clock() + 30
-		while found == Places.map() and #found:GetDescendants() < (found:GetAttribute("Count") or 0) and os.clock() < limit do
-			task.wait(0.1)
-		end
+		Places.whole(nil, 30, function()
+			return found ~= Places.map()
+		end)
 		if found ~= Places.map() then
 			return
 		end

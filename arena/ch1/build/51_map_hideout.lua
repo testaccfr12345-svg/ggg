@@ -13,7 +13,7 @@ end
 
 local LOOK = {
 	AsphaltWet = { "Asphalt", "M1_AsphaltWet" }, SlabWet = { "Concrete", "M1_SlabWet" }, ConcreteWet = { "Concrete", "M1_ConcreteWet" }, ConcreteDry = { "Concrete", "M1_ConcreteDry" }, Trim = { "Concrete", "M1_ConcreteWet", { 200, 204, 208 } },
-	BrickSoot = { "Brick", "M1_BrickSoot" }, BrickGrey = { "Brick", "M1_BrickGrey" }, Plaster = { "Concrete", "M1_Plaster" }, Plain = { "Concrete", "M1_Plaster" }, Tiles = { "CeramicTiles", "" }, Steel = { "Metal", "HitMetal" }, Wood = { "Wood", "HitWood" },
+	BrickSoot = { "Brick", "M1_BrickSoot" }, BrickGrey = { "Brick", "M1_BrickGrey" }, Plaster = { "Concrete", "M1_Plaster" }, Plain = { "Plaster", "" }, Tiles = { "CeramicTiles", "" }, Steel = { "Metal", "HitMetal" }, Wood = { "Wood", "HitWood" },
 }
 local HIDDEN = { CanCollide = false, CanQuery = false, Transparency = 1 }
 local GREY = { 128, 130, 132 }

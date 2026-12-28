@@ -172,8 +172,8 @@ function ON.over(_, m, how, cf)
 	end
 	m:SetAttribute("Killed", how)
 	m:SetAttribute("State", how == "shot" and "gone" or "beaten")
+	Hub.gone(m, how) -- first: his brain is over and does not begin to look for me
 	m:SetAttribute("Duel", nil)
-	Hub.gone(m, how)
 	Hub.noise(m:GetAttribute("Lies") or m:GetPivot().Position, 10)
 end
 function ON.lost(_, m, cf) -- the player ran away: his brain looks for him

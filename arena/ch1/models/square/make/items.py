@@ -334,7 +334,7 @@ def backpack():
     for sg in (-1, 1):
         p = bez([(sg * .20, 1.62, -.36), (sg * .30, 1.36, -.58), (sg * .40, .85, -.64), (sg * .46, .42, -.52), (sg * .52, .22, -.38)], 4); n = len(p)
         def strap(u, v, p=p): t = u * (len(p) - 1); i = min(len(p) - 2, int(t)); q = p[i] * (1 - t + i) + p[i + 1] * (t - i); w = .20 if u < .62 else .20 - (u - .62) / .38 * .12; return (q[0] + (v - .5) * w, q[1], q[2])
-        s.grid(strap, 10, 1, 'webbing', two=True, thick=-.035 if True else 0)
+        s.grid(strap, 10, 1, 'webbing', two=True, thick=.035)
     return s
 
 

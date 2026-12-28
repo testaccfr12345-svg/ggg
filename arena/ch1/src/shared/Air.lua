@@ -1,6 +1,5 @@
--- the air around things: light cones and glow of the lamps, steam, fire. Reads how strong a lamp is now, so flicker and breaking work by themselves
+-- the air around things: light cones and glow of the lamps, steam, fire. Reads how strong a lamp is now, so flicker, power cuts and breaking work by themselves
 local Kit = require(script.Parent:WaitForChild("LookKit"))
-local Data = Kit.Data
 local Air = {}
 
 -- cone: width at the lamp, at the foot, length (nil = to the floor), see-through. glow: width, height, see-through
@@ -13,13 +12,12 @@ local KINDS = {
 	fire = { glow = { 10, 10, 0.55 } },
 	head = { cone = { 1.2, 16, 34, 0.88 }, glow = { 8, 8, 0.20 } },
 	bulb = { glow = { 4, 4, 0.40 } },
+	hang = { cone = { 0.8, 10, nil, 0.88 }, glow = { 5, 5, 0.34 } },
 	candle = { glow = { 1.6, 1.6, 0.55 } },
 }
-local SIGN = Vector3.new(-5, 17.2, 2.2) -- middle of the neon letters, the light itself hangs lower
 local NEAR0, NEAR1 = 6, 9 -- closer to its middle line than this a cone is off
 local STEAM_FAR = 120
 local FAR0, FAR1 = 125, 150 -- lamps farther than this lose cone and glow: the haze has them
-local FIRE = Vector3.new(38, 3.4, 149) -- just over the embers of the barrel
 
 local cones, glows, puffs = {}, {}, {}
 local level, slowAt = nil, 0
@@ -53,17 +51,21 @@ function Air.lamp(lamp)
 		if lamp.kind == "flood" or lamp.kind == "head" then
 			dir = lamp.dir
 		end
-		local long = c[3] or lamp.y - (Kit.ground(lamp.x, lamp.z) or 0)
+		local long = c[3] or math.max(2, lamp.y - Kit.floor(lamp.x, lamp.y, lamp.z))
+		if c[3] and dir.Y < -0.9 then
+			long = math.min(long, math.max(2, lamp.y - Kit.floor(lamp.x, lamp.y, lamp.z)))
+		end
 		local b = beam("Cone", c[4], lamp.color, c[1], c[2], 0, 10)
 		Kit.ends(b, at, at + dir * long)
 		b.lamp, b.at, b.dir, b.long = lamp, at, dir, long
+		b.moves = lamp.flicker == "swing" or lamp.kind == "hang"
 		table.insert(cones, b)
 	end
 	local g = kind.glow
 	local b = beam("Glow", g[3], lamp.color, g[1], g[1], 1, 1)
-	b.lamp, b.half, b.at, b.up = lamp, g[2] / 2, lamp.kind == "neon" and SIGN or at, nil
+	b.lamp, b.half, b.at, b.up = lamp, g[2] / 2, lamp.glow or at, nil
 	b.round = g[1] == g[2]
-	b.moves = lamp.flicker == "swing" or lamp.kind == "head"
+	b.moves = lamp.flicker == "swing" or lamp.kind == "head" or lamp.kind == "hang"
 	table.insert(glows, b)
 end
 
@@ -104,7 +106,7 @@ local function steam(s)
 	})
 end
 
-local function fire()
+local function fire(id, FIRE) -- FIRE = just over the embers
 	local up = Vector3.yAxis
 	local flame = puff("flames", FIRE, up, "Flame", 14, {
 		Size = NumberSequence.new(1.5, 0.2),
@@ -158,15 +160,22 @@ local function fire()
 		LightEmission = 0,
 		LightInfluence = 0.6,
 	})
-	flame.id, sparks.id, smoke.id = "F1", "F1", "F1"
+	flame.id, sparks.id, smoke.id = id, id, id
 end
 
 function Air.start()
 	level, slowAt = nil, 0
-	for _, s in Data.steam do
+	for _, s in Kit.Data.steam do
 		steam(s)
 	end
-	local barrel = Kit.map and Kit.map:FindFirstChild("FireBarrel", true)
+	local burns = false
+	for _, l in Kit.Data.lamps do -- every lamp of the kind fire is a barrel that burns, its light hangs 1 over the embers
+		if l.kind == "fire" and l.pos then
+			burns = true
+			fire(l.id, l.pos - Vector3.yAxis)
+		end
+	end
+	local barrel = burns and Kit.map and Kit.map:FindFirstChild("FireBarrel", true)
 	if barrel then
 		for _, i in barrel:GetDescendants() do
 			if i:IsA("ParticleEmitter") and i.Enabled and Kit.picture("Flame") then
@@ -175,7 +184,6 @@ function Air.start()
 			end
 		end
 	end
-	fire()
 end
 
 ----------------------------------------------------------------- the frame
@@ -183,7 +191,7 @@ local function amounts() -- far steam is off, the rest by the level
 	local eye = Kit.eye
 	for _, p in puffs do
 		local lamp = p.id and Kit.lamp[p.id]
-		local on = (p.at - eye).Magnitude < STEAM_FAR and (not lamp or not lamp.broken)
+		local on = (p.at - eye).Magnitude < STEAM_FAR and (not p.id or lamp ~= nil and lamp.live == true)
 		local r = math.floor(p.base * Kit.share * 2 + 0.5) / 2
 		if r ~= p.rate then
 			p.rate = r
@@ -204,6 +212,13 @@ function Air.step(dt)
 	local eye, up = Kit.eye, Kit.up
 	for _, b in cones do
 		local a = b.lamp.power
+		if a > 0 and b.moves and b.lamp.light.Parent then -- a lamp that swings takes its cone along
+			local cf = b.lamp.at.WorldCFrame
+			if (cf.Position - b.at).Magnitude > 0.02 then
+				b.at, b.dir = cf.Position, b.lamp.light:IsA("SpotLight") and cf.LookVector or -cf.UpVector
+				Kit.ends(b, b.at, b.at + b.dir * b.long)
+			end
+		end
 		if a > 0 then
 			local rel = eye - b.at -- distance to the middle line of the cone
 			local s = math.clamp(rel:Dot(b.dir), 0, b.long)

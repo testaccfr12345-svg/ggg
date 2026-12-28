@@ -13,15 +13,14 @@ local m = A.man("GOYO", "Street", -7.6, 0, 18, -5.4, 7, { Group = "yard", flee =
 local r = m.HumanoidRootPart
 local other = A.man("PAL", "Street", 20, 0, -30, 40, -30, { Group = "yard", temper = "guard" })
 local acts, boards, breaks, at0 = {}, {}, {}, nil
-m:GetAttributeChangedSignal("ActAt"):Connect(function() local a = m:GetAttribute("Act") acts[a] = (acts[a] or 0) + 1 end)
 m:GetAttributeChangedSignal("Hum"):Connect(function()
-	if m:GetAttribute("Hum") then if at0 then table.insert(breaks, A.now() - at0) end at0 = nil elseif m:GetAttribute("State") == "calm" then at0 = A.now() end
+	if m:GetAttribute("Hum") then if at0 then table.insert(breaks, A.now() - at0) end at0 = nil elseif m:GetAttribute("State") == "calm" then at0 = A.now() acts.hark = (acts.hark or 0) + 1 end
 end)
 local c = RunService.Heartbeat:Connect(function() for i = 1, 4 do if (r.Position - A.spot("GOYO" .. i).Position - Vector3.new(0, 2.5, 0)).Magnitude < 0.3 then boards[i] = true end end end)
 task.wait(1.5)
-A.check(m:GetAttribute("Hum") == true and m:GetAttribute("Pose") == "shovel" and m:GetAttribute("Man") == nil, "he shovels and hums, and he is nobody to fight with")
+A.check(m:GetAttribute("Hum") == true and m:GetAttribute("Pose") == "sweep" and m:GetAttribute("Hold") == "shovel" and m:GetAttribute("Man") == nil, "he shovels and hums, and he is nobody to fight with")
 A.wait(function() return acts.hark end, 34, "the hum breaks off")
-A.check(m:GetAttribute("Hum") == nil, "quiet")
+A.check(m:GetAttribute("Hum") == nil and m:GetAttribute("Pose") == "stand", "quiet, and he stands still")
 A.wait(function() return #breaks >= 1 end, 5, "it comes back by itself")
 A.check(math.abs((breaks[1] or 0) - 3) < 0.25, "after 3 seconds", breaks[1])
 A.wait(function() return boards[1] and boards[2] and boards[3] end, 30, "from board to board")

@@ -26,3 +26,4 @@ same("rope_creak", "film_creak", "a rope takes a weight", want=-25, near=20, far
 # ---- fire and fall (Blast)
 same("blast_near", "blast", "an explosion, near")
 same("fire_big", "film_fire", "a big fire", want=-20, near=20, far=220)
+same("clip_click", "film_click", "a clip snaps on a jacket", takes=(2,))

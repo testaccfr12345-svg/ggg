@@ -1,7 +1,7 @@
 """Hs_Deco: things that say who lives here: the cream hat and its stand (hooks are horse shoes), the chandelier made of the wheel of a salt cart,
 riding cups, the book of the Fridays with its envelopes"""
 from kit import *; from parts import *; import surfs
-surf('felt', col=(206, 192, 160), photo='velour_velvet', tile=1.2, gain=.35, chroma=0, rough=.93, bump=.25, fine=.5, grime=.55, grimecol=(110, 88, 60), big=.06, wear=.25, wearcol=(178, 160, 126), weard=0, dust=.0, ao=.5, aod=.6, chips=0); surf('band', like='saddledark', col=(62, 40, 28)); surf('silver', col=(150, 148, 140), rough=.24, wear=.4, wearcol=(200, 198, 190), grime=1.0, grimecol=(36, 32, 28), big=.2, speck=.05, bump=.1, chips=0); surf('blackstone', col=(38, 38, 41), photo='acg_Marble016', tile=2.5, gain=1.0, chroma=.1, rough=.2, wear=.2); surf('candle', col=(210, 198, 170), rough=.6, grime=.45, drip=.2); surf('paperold', col=(198, 184, 152), rough=.9, grime=.5, big=.1)
+surf('felt', col=(208, 194, 162), rough=.93, bump=.22, fine=.8, grime=.55, grimecol=(110, 88, 60), big=.06, wear=.25, wearcol=(178, 160, 126), weard=0, dust=.0, ao=.5, aod=.6, chips=0); surf('band', like='saddledark', col=(62, 40, 28)); surf('silver', mirror=.85, col=(176, 173, 164), rough=.24, wear=.4, wearcol=(200, 198, 190), grime=1.0, grimecol=(36, 32, 28), big=.2, speck=.05, bump=.1, chips=0); surf('blackstone', col=(38, 38, 41), photo='acg_Marble016', tile=2.5, gain=1.0, chroma=.1, rough=.2, wear=.2); surf('candle', col=(210, 198, 170), rough=.6, grime=.45, drip=.2); surf('paperold', col=(198, 184, 152), rough=.9, grime=.5, big=.1)
 reset(); A = Atlas('Hs_Deco', 1024)
 # ---- hat: 2.5 wide, 3.1 long, fits a head of 1.2. front = +z
 N = 28; s = Shape(); ax, az = .60, .69

@@ -59,7 +59,7 @@ def side_outline():
 
 def right(S):
     """right side of the body (the left one is its mirror image)"""
-    out = (1, 0, 0); p = 'paint'; L = S.panel(side_outline(), SF, p, out, [DF, DR], [[(-9, y), (9, y)] for y in HB] + [[(zb(y) + d, y) for y in (2.0, 2.8, 3.45, 3.92)] for d in (.22, .62)]); CH['side'] = S.n; In = offset(SF, out, .15)
+    out = (1, 0, 0); p = 'paint'; L = S.panel(side_outline(), SF, p, out, [DF, DR], [[(-9, y), (9, y)] for y in HB] + [[(zb(y) + d, y) for y in (2.0, 2.8, 3.45, 3.92)] for d in (.22, .62)] + [[(ZR - .16, 1.8), (ZR - .16, 4)]]); CH['side'] = S.n; In = offset(SF, out, .15)
     for h in (DF, DR): S.panel(shrink(h, -.05), SF, '_hole', out, chart=CH['side'])
     for h in (DF, DR): S.rim(h, SF, In, p, k=.6); S.panel(h, SF, 'rubber', out, [shrink(h, .10)], inside=.152, k=.4, smooth=False)
     S.panel([(-3.55, 1.72), (2.30, 1.72), (2.30, 5.76), (pil(5.76) + .1, 5.76), (pil(4.9) + .1, 4.9), (pil(4.0) + .1, 4.0)], SF, 'lining', (-1, 0, 0), [shrink(DF, .10), shrink(DR, .10)], inside=-.16, k=.5, smooth=False)
@@ -69,9 +69,9 @@ def right(S):
         S.rim(lp, at(r0, .12), at(r1, .10), 'blackp', (1, 0, 0), k=.8, closed=False, smooth=True, tag='fl1'); S.rim(lp, at(r1, .10), at(r2, -.01), 'blackp', (1, 0, 0), k=.8, closed=False, smooth=True, tag='fl2')
         a = arch(zc, (1.59, 1.54), YS, n, y1); S.rim(lp, at(r0, .12), lambda a_, b_: (1.86, a[int(a_)][1], a[int(a_)][0]), 'well', closed=False, k=.35, tag='well'); q = [(1.86, y, z) for z, y in a]; S.sheet(q, 'well', k=.3, tag='well2', look=(1, 0, 0))
     # bed: inner wall, wheel box, cap of the rail, rear post
-    S.sheet([(XI, 2.35, ZC), (XI, 2.35, 8.38), (XI, YB, 8.38), (XI, YB, ZC)], 'bedin', k=.8, look=(-1, 0, 0)); S.box((2.30, 2.76, AX[1]), (.72, .82, 3.2), 'bedin', skip='yX', k=.75); S.box((2.83, 3.98, (ZC + ZR) / 2), (.44, .07, ZR - ZC + .02), 'blackp', skip='z', k=.8)
+    S.sheet([(XI, 2.35, ZC), (XI, 2.35, 8.38), (XI, YB, 8.38), (XI, YB, ZC)], 'bedin', k=.8, look=(-1, 0, 0)); S.box((2.22, 2.76, AX[1]), (.88, .82, 3.24), 'bedin', skip='yX', k=.75); S.box((2.83, 3.98, (ZC + ZR) / 2), (.44, .07, ZR - ZC + .02), 'blackp', skip='z', k=.8)
     S.panel([(2.62, 1.95), (side(ZR, 1.95), 1.95), (side(ZR, 2.9), 2.9), (side(ZR, YB), YB), (2.62, YB)], lambda x, y: (x, y, ZR), p, (0, 0, 1), smooth=False); S.sheet([(2.62, 2.3, 8.34), (2.62, 2.3, ZR), (2.62, YB, ZR), (2.62, YB, 8.34)], p, k=.7, look=(-1, 0, 0)); S.sheet([(2.62, 2.3, 8.34), (XI + .01, 2.3, 8.34), (XI + .01, YB, 8.34), (2.62, YB, 8.34)], p, k=.7, look=(0, 0, -1)) if 0 else None
-    S.tube([(2.90, 1.62, -3.70), (3.06, 1.36, -3.45), (3.06, 1.36, 2.75), (2.90, 1.62, 3.0)], .10, 'bar', 6, k=.7); S.box((2.80, 1.56, -.35), (.36, .10, 6.6), 'under', skip='X', k=.3)
+    S.tube([(2.90, 1.62, -3.70), (3.06, 1.36, -3.45), (3.06, 1.36, 2.75), (2.90, 1.62, 3.0)], .10, 'bar', 6, k=.7); S.box((2.80, 1.56, -.35), (.36, .10, 6.6), 'under', skip='x', k=.3)
     S.box((2.86, 2.10, 7.05), (.10, 1.0, .05), 'rubber', k=.4) if 0 else S.box((2.55, 1.18, 6.72), (.80, .86, .04), 'rubber', k=.5); S.box((2.55, 1.20, -3.78), (.80, .70, .04), 'rubber', k=.5)
 
 
@@ -98,7 +98,7 @@ def middle(B):
     B.tube([(-1.62, 1.42, -8.72), (-1.62, 1.75, -9.02), (-1.62, 3.20, -9.02), (-1.30, 3.60, -8.98), (1.30, 3.60, -8.98), (1.62, 3.20, -9.02), (1.62, 1.75, -9.02), (1.62, 1.42, -8.72)], .095, 'bar', 7, k=.8); B.tube([(-1.62, 2.58, -9.02), (1.62, 2.58, -9.02)], .075, 'bar', 6, caps=False, k=.8); B.box((0, 1.86, -8.93), (1.70, .38, .03), 'plate', skip='ZxXyY', k=1.1)
     B.box((0, 1.86, 8.80), (5.5, .44, .34), 'bumperb', .05, k=.7); [B.box((s * 1.6, 1.86, 8.55), (.26, .22, .4), 'under', skip='zZ', k=.4) for s in (1, -1)]; B.box((0, 1.88, 8.985), (1.70, .36, .03), 'plate', skip='zxXyY', k=1.1); B.box((0, 1.52, 8.75), (.32, .24, .5), 'bar', k=.6); B.lathe((0, 1.64, 9.08), [(.06, 0), (.06, .12), (.13, .18), (.13, .28), (0, .34)], 'bar', 8, k=.7)
     hz = 2.98; B.tube([(-2.80, YB, hz + .5), (-2.66, 5.70, hz + .04), (-2.36, 6.22, hz), (2.36, 6.22, hz), (2.66, 5.70, hz + .04), (2.80, YB, hz + .5)], .11, 'bar', 7, k=.8); [B.tube([(s * 2.62, 5.78, hz + .06), (s * 2.80, YB, 6.3)], .085, 'bar', 6, k=.7) for s in (1, -1)]
-    for x in (-1.75, -.6, .6, 1.75): B.lathe((x, 6.62, hz - .06), [(.0, .24), (.20, .20), (.31, .02), (.33, -.16), (.29, -.17)], 'blackp', 10, 'z', k=.9, tag='spot'); B.box((x, 6.30, hz), (.12, .14, .12), 'bar', skip='yY', k=.6, tag='spb')
+    for x in (-1.75, -.6, .6, 1.75): B.lathe((x, 6.62, hz - .06), [(.29, -.17), (.33, -.16), (.31, .02), (.20, .20), (.0, .24)], 'blackp', 10, 'z', k=.9, tag='spot'); B.box((x, 6.30, hz), (.12, .14, .12), 'bar', skip='yY', k=.6, tag='spb')
     # below
     B.box((0, 1.52, -.6), (5.4, .08, 6.2), 'under', skip='YxXzZ', k=.18); B.box((0, 2.18, 7.4), (5.2, .06, 1.9), 'under', skip='YxXzZ', k=.18); [B.box((s * 1.35, 1.35, .2), (.28, .36, 16.2), 'under', skip='Y', k=.16, tag='beam') for s in (1, -1)]
     [B.lathe((0, 1.22, z), [(.0, -2.3), (.15, -2.25), (.15, -.5), (.40, -.28), (.40, .28), (.15, .5), (.15, 2.25), (0, 2.3)], 'under', 7, 'x', k=.3, tag='axle') for z in AX]; B.tube([(1.0, 1.15, 2.5), (1.15, 1.10, 6.4), (1.7, 1.15, 7.6), (2.2, 1.18, 8.7)], .10, 'bar', 6, k=.6)
@@ -111,7 +111,7 @@ def middle(B):
     for x in (-1.35, 1.35): B.box((x, 2.32, -1.55), (1.62, .56, 1.66), 'seatc', .10, k=.8, tag='sa'); B.box((x, 3.42, -.72), (1.55, 1.95, .36), 'seatc', .10, rot=RX(10), k=.8, tag='sb'); B.box((x, 4.62, -.50), (.84, .44, .24), 'seatc', .05, rot=RX(10), k=.8, tag='sc')
     B.box((0, 2.30, 1.12), (5.0, .52, 1.4), 'seatc', .08, skip='y', k=.7); B.box((0, 3.36, 1.98), (5.0, 1.75, .34), 'seatc', .08, rot=RX(8), skip='z' if 0 else 'Z', k=.7); [B.box((x, 4.42, 2.10), (.84, .38, .2), 'seatc', k=.7, tag='sd') for x in (-1.5, 1.5)]
     B.sheet([(-px(5.8) + .1, 5.70, pil(5.8) + .1), (px(5.8) - .1, 5.70, pil(5.8) + .1), (2.3, 5.70, 2.28), (-2.3, 5.70, 2.28)], 'lining', k=.4, look=(0, -1, 0)); B.panel([(-2.6, 3.0), (2.6, 3.0), (2.36, 5.72), (-2.36, 5.72)], lambda x, y: (x, y, ZC - .121), 'lining', (0, 0, -1), [REARW], smooth=False, k=.4)
-    B.panel([(-px(4.2) + .06, 4.2), (px(4.2) - .06, 4.2), (px(5.7) - .06, 5.7), (-px(5.7) + .06, 5.7)], WF_, 'lining', (0, -.3, 1), [SCREEN], inside=-.142, k=.4)
+    B.panel([(-px(4.2) + .06, 4.2), (px(4.2) - .06, 4.2), (px(5.7) - .06, 5.7), (-px(5.7) + .06, 5.7)], lambda x, y: (x, y - .02, screen(x, y) + .141), 'lining', (0, -.3, 1), [SCREEN], k=.4)
 
 
 LAMP = rounded(1.58, 2.66, 2.36, 3.42, .06, 1) if BL else None; GRILL = rounded(-1.46, 2.56, 1.46, 3.48, .05, 1) if BL else None; REARW = rounded(-1.75, 4.36, 1.75, 5.46, .10, 2) if BL else None
@@ -137,8 +137,8 @@ def wheel(W):
 
 
 def lamps(O):
-    H = Shape(); H.panel(shrink(LAMP, .02), lambda x, y: (x, y, front(x, y) + .035), 'headglass', (0, 0, -1), k=1.3); O['HeadR'] = H; T = Shape(); r = rounded(2.68, 2.62, 2.93, 3.80, .04, 1); f1, f0 = (lambda x, y: (x, y, ZR + .055)), (lambda x, y: (x, y, ZR - .01)); T.panel(r, f1, 'tailglass', (0, 0, 1), smooth=False, k=1.4); T.rim(r, f1, f0, 'tailglass', 'out', k=.7); O['TailR'] = T
-    B = Shape(); [B.lathe((x, 6.62, 2.92 - .13), [(0, 0), (.29, 0)][::-1], 'lampw', 10, 'z') for x in (-1.75, -.6, .6, 1.75)]; O['BarLamps'] = B
+    H = Shape(); H.panel(shrink(LAMP, .02), lambda x, y: (x, y, front(x, y) + .035), 'headglass', (0, 0, -1), k=1.3); O['HeadR'] = H; T = Shape(); r = rounded(2.64, 2.62, 2.81, 3.80, .03, 1); f1, f0 = (lambda x, y: (x, y, ZR + .055)), (lambda x, y: (x, y, ZR - .01)); T.panel(r, f1, 'tailglass', (0, 0, 1), smooth=False, k=1.4); T.rim(r, f1, f0, 'tailglass', 'out', k=.7); O['TailR'] = T
+    B = Shape(); [B.lathe((x, 6.62, 2.92 - .13), [(0, 0), (.29, 0)], 'lampw', 10, 'z') for x in (-1.75, -.6, .6, 1.75)]; O['BarLamps'] = B
 
 
 def glass(O):
@@ -210,7 +210,7 @@ def write_():
     for n in ('GlassF', 'GlassB'): m[n] = (O[n], G)
     H = [{'mesh': f'{k}{r}{q}', 'at': [s * 2.93, 3, z], 'axis': [0, 1, 0], 'open': 64 * s, **({'with': [f'Glass{r}{q}']} if k == 'Door' else {})} for r, z in (('F', -3.34), ('R', -.42)) for s, q in ((1, 'R'), (-1, 'L')) for k in ('Door', 'Glass')] + [{'mesh': 'Tailgate', 'at': [0, 2.36, 8.48], 'axis': [1, 0, 0], 'open': 90}] + [{'mesh': f"Wheel{'FR'[i]}{q}", 'at': [s * WX, WR, z], 'axis': [1, 0, 0], 'spin': True} for i, z in enumerate(AX) for s, q in ((1, 'R'), (-1, 'L'))]
     C = [BOX(0, 2.75, -6.2, 5.9, 2.5, 4.8), BOX(0, 2.7, -.6, 5.9, 2.4, 6.0), BOX(0, 5.88, -.1, 4.8, .25, 4.7), BOX(-2.84, 2.95, 5.45, .36, 2.1, 6.1), BOX(2.84, 2.95, 5.45, .36, 2.1, 6.1), BOX(0, 2.2, 5.4, 5.4, .3, 6.1), BOX(0, 3.15, 8.44, 5.2, 1.6, .2, part='Tailgate'), BOX(0, 4.0, 2.35, 5.4, .9, .2)]
-    L = [{'name': n, 'at': [s * 1.97, 3.04, -8.6], 'dir': [0, -.07, -1], 'kind': 'spot', 'angle': 70, 'range': 60, 'color': [255, 232, 190], 'mesh': n} for n, s in (('HeadL', -1), ('HeadR', 1))] + [{'name': n, 'at': [s * 2.8, 3.2, 8.7], 'dir': [0, 0, 1], 'kind': 'point', 'range': 9, 'color': [255, 40, 26], 'mesh': n} for n, s in (('TailL', -1), ('TailR', 1))] + [{'name': 'Bar', 'at': [0, 6.62, 2.7], 'dir': [0, -.10, -1], 'kind': 'spot', 'angle': 90, 'range': 60, 'color': [255, 238, 206], 'mesh': 'BarLamps'}]
+    L = [{'name': n, 'at': [s * 1.97, 3.04, -8.6], 'dir': [0, -.07, -1], 'kind': 'spot', 'angle': 70, 'range': 60, 'color': [255, 232, 190], 'mesh': n} for n, s in (('HeadL', -1), ('HeadR', 1))] + [{'name': n, 'at': [s * 2.72, 3.2, 8.7], 'dir': [0, 0, 1], 'kind': 'point', 'range': 9, 'color': [255, 40, 26], 'mesh': n} for n, s in (('TailL', -1), ('TailR', 1))] + [{'name': 'Bar', 'at': [0, 6.62, 2.7], 'dir': [0, -.10, -1], 'kind': 'spot', 'angle': 90, 'range': 60, 'color': [255, 238, 206], 'mesh': 'BarLamps'}]
     write('ChasePickup', m, 'pickup of the chase: double cab with four doors, bed with tailgate, roll bar with four lamps. Base pose = everything shut. Doors and glass with the same letters move together. The windows between men and player are own meshes', C, H, L, tags=['vehicle'], kind='metal', pivot='middle on the ground, front = -z',
           attrs={'WheelRadius': WR, 'Seats': {'Driver': [-1.35, 2.6, -1.6], 'Passenger': [1.35, 2.6, -1.6], 'BackL': [-1.4, 2.56, 1.0], 'BackR': [1.4, 2.56, 1.0], 'BedL': [-1.2, 2.35, 3.7], 'BedR': [1.2, 2.35, 3.7]}}, poses={'shut': {}, 'doors open': {k: 1 for k in ('DoorFL', 'GlassFL', 'DoorRR', 'GlassRR')}, 'tailgate down': {'Tailgate': 1}})
 
