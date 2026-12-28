@@ -92,12 +92,22 @@ local function flat(a, b)
 end
 local function through(G, door, seconds) -- waits until he has really gone through this door: nobody shuts it into his back. false = the beat is over
 	local limit, at = G.time + seconds, places().uses()[door].at
-	while G.time < limit and flat(G.pos, at) < 3.6 do
+	while G.time < limit and flat(G.pos, at) < 3.2 do
 		if not G.wait(0.1) then
 			return false
 		end
 	end
 	return true
+end
+local function shut(G, box, door, name) -- it falls shut once he stands in this room and well away from it, never while he looks in from outside
+	local ok, at = live(G), places().uses()[door].at
+	while ok() do
+		if G.inside[box] and flat(G.pos, at) > 3.2 then
+			G.play({ { "flag", name, false } })
+			return
+		end
+		G.wait(0.1)
+	end
 end
 local function hunted()
 	return not srv("EnemyHub").calm()
@@ -207,7 +217,7 @@ local function pay(G) -- m6_pay: the men he can not pay go home
 		G.wait(0.1)
 	end
 	seq(G, "m6_pay", { from = "start:3", to = "M6_6_02", with = {
-		["start:3"] = { { "look", "M6_6", "ROSA" }, { "act", "M6_6", "knock", 0.8 }, { "look", "ROSA", "M6_6" } },
+		["start:3"] = { { "scene", "glance_window" }, { "look", "M6_6", "ROSA" }, { "act", "M6_6", "knock", 0.8 }, { "look", "ROSA", "M6_6" } },
 		M6_ROSA_02 = { { "look", "ROSA", false } }, ["after:M6_ROSA_02"] = { { "look", "M6_6", "you" } }, M6_6_02 = { { "act", "M6_6", "wave_off", 1 } },
 	} })
 	G.play({ { "look", "M6_6", false }, { "order", "M6_9", "leave", gone, 4 } })
@@ -234,7 +244,7 @@ local function hill(G)
 		return
 	end
 	-- m6_six_years. The photo waits for his hand, after 20 s she lays it on his knee
-	seq(G, "m6_six_years", { to = "after:M6_ROSA_03", with = { start = { { "act", "ROSA", "engine_off", 1.2 }, { "music", "SILENCE" } }, M6_ROSA_03 = { { "act", "ROSA", "point", 1.4 } }, ["after:M6_ROSA_03"] = { { "act", "ROSA", "hand_over", 1.6, hold = "photo" } } } })
+	seq(G, "m6_six_years", { to = "after:M6_ROSA_03", with = { start = { { "act", "ROSA", "turn_thing", 1.2 }, { "music", "SILENCE" } }, M6_ROSA_03 = { { "act", "ROSA", "point", 1.4 } }, ["after:M6_ROSA_03"] = { { "scene", "glance_rosa" }, { "act", "ROSA", "hand_over", 1.6, hold = "photo" } } } })
 	if not ok() then
 		return
 	end
@@ -312,7 +322,7 @@ local function rollCall(G)
 		G.play({ { "look", "M6_5", "GARDEN" }, { "talk", "M6_5", { "M6_5_04" }, state = "calm" }, { "wait", 3 }, { "order", "M6_5", "loop" } })
 	elseif G.alive("M6_5") > 0 and not G.flags.hillHeard and not G.flags.called then
 		G.play({ { "flag", "called" } })
-		seq(G, "m6_roll_call", { radio = "M6_5", who = "M6_5", calm = true, with = { M6_5_02 = { { "act", "M6_5", "radio", 1.4 } }, ["after:M6_10_06"] = { { "look", "M6_5", "M6_2" } }, M6_5_01 = { { "look", "M6_5", "GARDEN" }, { "act", "M6_5", "radio", 1.4 } }, ["after:M6_10_07"] = { { "look", "M6_5", false } } } })
+		seq(G, "m6_roll_call", { radio = "M6_5", who = "M6_5", calm = true, with = { M6_5_02 = { { "act", "M6_5", "press_radio", 1.4 } }, ["after:M6_10_06"] = { { "look", "M6_5", "M6_2" } }, M6_5_01 = { { "look", "M6_5", "GARDEN" }, { "act", "M6_5", "press_radio", 1.4 } }, ["after:M6_10_07"] = { { "look", "M6_5", false } } } })
 	end
 	if ok() and dead(G) and G.alive("M6_16") > 0 then
 		seq(G, "m6_kitchen_call", { radio = "M6_16", who = "M6_16", calm = true })
@@ -325,8 +335,8 @@ local function goHome(G) -- two men for every bag walk over the bridge while he 
 	end
 end
 local function nuevo(G)
-	G.play({ { "spawn", "NUEVO" }, { "wait", 0.4 }, { "flag", "kitchenOpen" }, { "peace", "on", pace = 6 }, { "walk", "NUEVO", "NuevoHold", 3.4, wait = true, limit = 4 }, { "look", "NUEVO", "you" } })
-	seq(G, "m6_kitchen_door", { from = "start:2", with = { M6_NUEVO_01 = { { "order", "NUEVO", "mood", "sad" } }, M6_NUEVO_02 = { { "act", "NUEVO", "look_back", 1 } }, ["after:M6_YOU_01"] = { { "act", "NUEVO", "hold_wall", 2 } } } })
+	G.play({ { "spawn", "NUEVO" }, { "wait", 0.4 }, { "flag", "kitchenOpen" }, { "peace", "on", pace = 6 }, { "scene", "glance_nuevo" }, { "walk", "NUEVO", "NuevoHold", 3.4, wait = true, limit = 4 }, { "look", "NUEVO", "you" } })
+	seq(G, "m6_kitchen_door", { from = "start:2", with = { M6_NUEVO_01 = { { "order", "NUEVO", "mood", "sad" } }, M6_NUEVO_02 = { { "act", "NUEVO", "look_back", 1 } }, ["after:M6_YOU_01"] = { { "order", "NUEVO", "pose", "hold_wall" } } } })
 	G.my.let = true
 	G.run({ { "peace", "off" } })
 end
@@ -344,7 +354,7 @@ local function marble(G)
 	if not calm() or G.alive("M6_10") == 0 then
 		return
 	end
-	if not seq(G, "m6_marble", { from = "after:M6_7_02", who = "M6_10", calm = true, with = { M6_10_01 = { { "act", "M6_10", "radio", 1.5 } }, M6_10_02 = { { "act", "M6_10", "radio", 1.5 } } } }) or not calm() then
+	if not seq(G, "m6_marble", { from = "after:M6_7_02", who = "M6_10", calm = true, with = { M6_10_01 = { { "act", "M6_10", "press_radio", 1.5 } }, M6_10_02 = { { "act", "M6_10", "press_radio", 1.5 } } } }) or not calm() then
 		return
 	end
 	G.play({ { "flag", "heavyGone" }, { "flag", "boltOpen" }, { "order", "M6_10", "walk", "KITCHEN", 3.6 }, { "wait", 20 } })
@@ -484,7 +494,7 @@ local function second(G) -- he puts the hat on and calls for light
 		return
 	end
 	G.play({ { "spawn", "M6_14", "M6_15" }, { "order", "lights", "fire", "off" }, { "flag", "closetOpen" }, { "wait", 0.7 }, { "order", "M6_14", "walk", "LightIn1", 7 }, { "wait", 0.5 }, { "order", "M6_15", "walk", "LightIn2", 7 }, { "wait", 0.8 } })
-	seq(G, "m6_bring_a_light", { from = "M6_14_01", with = { M6_VARGO_17 = { { "look", "lights", "VARGO" }, { "act", "VARGO", "hand_light", 1.4 } } } })
+	seq(G, "m6_bring_a_light", { from = "M6_14_01", with = { M6_VARGO_17 = { { "look", "lights", "VARGO" }, { "act", "VARGO", "shield_eyes", 1.4 } } } })
 	if ok() then
 		G.play({ { "order", "lights", "fire", "on" }, { "order", "lights", "attack" } })
 	end
@@ -497,6 +507,9 @@ local function third(G)
 end
 local function study(G)
 	local ok = live(G)
+	G.run({ function()
+		shut(G, "STUDY", "studydoor", "studyOpen")
+	end })
 	G.play({ { "spawn", "VARGO" }, { "wait", 0.3 } })
 	if G.flags.vargo2 then
 		G.play({ { "order", "VARGO", "attack" }, { "boss", "VARGO", W.title } })
@@ -513,7 +526,7 @@ local function study(G)
 	if not ok() then
 		return
 	end
-	G.play({ { "wait", 1.2 }, { "flag", "studyOpen", false }, { "wait", 1.3 }, { "order", "VARGO", "attack" }, { "boss", "VARGO", W.title } }) -- the three taps are his own
+	G.play({ { "wait", 2.5 }, { "order", "VARGO", "attack" }, { "boss", "VARGO", W.title } }) -- the three taps are his own
 end
 
 -- ===== 6.9 the chair =====
@@ -712,7 +725,10 @@ return {
 				if not through(G, "longdoor", 8) then
 					return
 				end
-				G.play({ { "flag", "longOpen", false }, { "clear", "floor" }, { "clear", "floor2" }, { "clear", "hall" }, { "clear", "pair" }, { "spawn", "BODYGUARD" }, { "wait", G.again and 0.6 or 1.6 }, { "order", "BODYGUARD", "attack" } })
+				G.run({ function()
+					shut(G, "LONGROOM", "longdoor", "longOpen")
+				end })
+				G.play({ { "clear", "floor" }, { "clear", "floor2" }, { "clear", "hall" }, { "clear", "pair" }, { "spawn", "BODYGUARD" }, { "wait", G.again and 0.6 or 1.6 }, { "order", "BODYGUARD", "attack" } })
 			end },
 			on = {
 				["use:lamp1"] = lamp("lamp1"), ["use:lamp2"] = lamp("lamp2"), ["use:lamp3"] = lamp("lamp3"), ["use:lamp4"] = lamp("lamp4"),

@@ -98,7 +98,7 @@ function P.bell()
 function P.caps()
 	nap(1) if flag("bellMiss") then return end
 	aim(Vector3.new(0, 0, -80), 0.6) nap(1.5) snap("square")
-	for _, who in { "PIGEONS", "CAP_WAIT", "WALKER", "MarcoFrame" } do watch(who, 1.4) snap(who) end till(function() return man("ELENA") end, 20, "ELENA") nap(3) watch("ELENA", 1.4) snap("ELENA") watch("MarcoFrame", 2) nap(3) is("words of ELENA", texts.M3_U09, true) watch("SPY", 1.2) snap("SPY") nap(1.4) watch("SPY", 1) end
+	for _, who in { "PIGEONS", "CAP_WAIT", "WALKER", "MarcoFrame" } do watch(who, 1.4) snap(who) end till(function() return man("ELENA") end, 20, "ELENA") nap(3) for _ = 1, 8 do if not texts.M3_U09 then watch("ELENA", 2.5) nap(0.3) end end snap("ELENA") watch("MarcoFrame", 2) nap(3) is("words of ELENA", texts.M3_U09, true) watch("SPY", 1.2) snap("SPY") nap(1.4) watch("SPY", 1) end
 function P.seen() nap(2.4) snap("photo") end
 local function hold(on) press(on and "M3HoldDown" or "M3HoldUp") end
 local function strap(letgo) rest()
