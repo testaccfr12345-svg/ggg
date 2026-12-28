@@ -1037,3 +1037,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28: Horizon: order for craft refund, Uncle Stone check, Quartz logo, X circle, quest pop-ups better, Customize smoother; newest file, nothing else changed.
 - 2026-12-28: Horizon PUBLISHED: craft refund on leave, smaller quest pop-ups, smoother Customize turning. Uncle Stone works, once per account.
 - 2026-12-28: The Hit: subtitles like RDR2: serif, grey name + white words, black strip with rough ends.
+- 2026-12-28: Horizon: remove idle skip of the tutorial, fix text appearing bug, delete world picture, skip button edge on notch phones.

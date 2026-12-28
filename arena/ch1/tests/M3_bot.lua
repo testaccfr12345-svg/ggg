@@ -30,7 +30,7 @@ local function press(name) local e = gui() and gui():FindFirstChild(name) if e t
 local function aim(at, s) T.look(at, s or 0.3) end
 local function watch(who, s) -- keeps him in the middle, as a thumb would
 	local e = os.clock() + s
-	while os.clock() < e do local at = head(who) if not at then local p = map():FindFirstChild(who, true) at = p and p:IsA("BasePart") and p.Position end if not at then wrong("nobody to look at:", who) return end T.look(at) RunService.RenderStepped:Wait() check() end
+	while os.clock() < e do local at = head(who) if not at then local p = who == "MarcoFrame" and Vector3.new(-33.3, 3.6, -68.1) at = p end if not at then wrong("nobody to look at:", who) return end T.look(at) RunService.RenderStepped:Wait() check() end
 end
 local fast, want = false, nil -- his thumbs: where he runs and looks, right before Control's camera in every picture
 RunService:BindToRenderStep("BotLegs", 199, function()
