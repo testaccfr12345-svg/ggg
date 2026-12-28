@@ -1,0 +1,1 @@
+def go(*a): pass
