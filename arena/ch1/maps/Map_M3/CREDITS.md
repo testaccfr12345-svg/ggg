@@ -9,3 +9,5 @@ Day surfaces. From Poly Haven (polyhaven.com), licence CC0, changed by us (`make
 - clouds: kloofendal_48d_partly_cloudy_puresky
 
 Made by ourselves: hollow brick, cotton (`make/surfaces.py`), windows, doors, shutters, trims (`make/front.py`), sheets (`make/cloth.py`), paper and dust (`make/scrap.py`), hills and city on the horizon (`make/sky.py`).
+
+Look step: weathered_planks (Poly Haven, CC0) for `M3_Wood`. Dirt (`make/grime.py`), pigeons, church, letters, tank, balconies, wires, bath tubs: made by ourselves (`make/dress*.py`). `M3_Dress.fbx` also holds merged copies of our finished models (sets square, house, docks, money, film, mission 1).

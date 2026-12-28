@@ -1,5 +1,5 @@
 -- plays Mission 3 (client): tests/M3_run.py. workspace attribute Run_ = quiet | loud | falls | nothing
--- It does what a player does: looks through the glass, shoots when the ring is closed, runs and jumps by itself, holds with the button HOLD. Only words it can not press (the prompts are not there yet) go straight to the director.
+-- It does what a player does: presses the words at the things (U of bot_kit.luau), looks through the glass, shoots when the ring is closed, runs and jumps by itself, holds with the button HOLD.
 -- workspace attribute Snaps = true: pictures (T.snap) at the moments worth looking at
 local RS, RunService = game:GetService("ReplicatedStorage"), game:GetService("RunService")
 local player = T.plr()
@@ -15,7 +15,11 @@ local function map() local n = workspace:GetAttribute("MapReady") return n and w
 local function flag(name) local m = map() return m and m:GetAttribute("F_" .. name) or false end
 local function is(what, a, b) if a ~= b then wrong(what, "is", tostring(a), "must be", tostring(b)) end end
 local function till(fn, seconds, what) local e = os.clock() + (seconds or 10) while not fn() do task.wait() check() if os.clock() > e then if what then wrong("never came:", what) end return false end end return true end
-local function use(id) out("USE", id) remote:FireServer("use", id) nap(0.3) end
+local function push(id) out("USE", id) remote:FireServer("use", id) nap(0.3) end -- past the word on his screen: for what may not work now
+local walkTo -- below
+local function use(id, near) -- as a player: the word stands there, he presses or holds
+	local ok, why = U.use(id, function(x, z) walkTo(Vector3.new(x, 0, z), 1.2) end, near and { near = false } or nil) check()
+	out("USE", id, ok and "" or "no word: " .. tostring(why)) if not ok then wrong("no word for", id, why) remote:FireServer("use", id) end nap(0.3) end
 local function tell(id) remote:FireServer("event", id) end
 local function mark(name) local p = map().Marks:FindFirstChild(name) return p and p.Position end
 local function hurt() out("I FALL in", workspace:GetAttribute("Beat")) ask:InvokeServer("hurt") nap(30) wrong("no new try came") end
@@ -51,6 +55,7 @@ local function go(p, near, limit) -- runs there, eyes ahead
 		if stuck > 3 or os.clock() > e then wrong("stuck at", tostring(T.root().Position), "on the way to", tostring(p)) rest() return false end
 	end
 end
+walkTo = function(p, near) go(p, near) rest() end
 local function leap(to) -- from the edge, at full speed
 	local e, up = os.clock() + 3, false
 	while os.clock() < e do
@@ -65,7 +70,7 @@ end
 
 local P = {}
 function P.case()
-	if KIND == "nothing" then for _, id in { "rifle", "cable", "grab", "pull", "book", "uzi" } do use(id) end is("nothing happens", workspace:GetAttribute("Beat"), "case") till(function() return texts.M3_U02 end, 40, "help with the case") else nap(3) end
+	if KIND == "nothing" then for _, id in { "rifle", "cable", "grab", "pull", "book", "uzi" } do push(id) end is("nothing happens", workspace:GetAttribute("Beat"), "case") till(function() return texts.M3_U02 end, 40, "help with the case") else nap(3) end
 	go(Vector3.new(-13, 40, 6)) rest() aim(Vector3.new(-12.5, 43.5, 1)) snap("case") use("posts") use("case") is("open", flag("case"), true) nap(0.5) use("glass") end
 function P.three()
 	local g = player.PlayerGui.ScopeGlass.Glass till(function() return g.Visible end, 5, "the glass") nap(0.5)
@@ -74,16 +79,17 @@ function P.three()
 local shots = { quiet = true }
 local function hud(name) player.PlayerGui.HitHUD[name]:Fire() end
 local function ring() local r = player.PlayerGui.ScopeGlass.Glass.Bell return r.Visible and r.AbsoluteSize.X or 999 end
+local function scoped() return player.PlayerGui.ScopeGlass.Glass.Visible end
 local function shot(who, on) -- on = waits for the ring
 	if not head(who) then return end
-	aim(head(who), 0.5)
+	till(scoped, 5, "the eye at the glass") aim(head(who), 0.5)
 	if on then till(function() if head(who) then T.look(head(who)) end return ring() > 80 and ring() < 500 end, 9, "a ring") till(function() if head(who) then T.look(head(who)) end return ring() < 60 end, 3, "the ring closes") end
 	if head(who) then T.look(head(who)) end
 	snap("shot_" .. who) hud("FireDown") out("SHOT at", who) nap(0.08) hud("FireUp") nap(1.4)
 	is(who .. " is down", ask:InvokeServer("alive", who), 0) end
 function P.bell()
 	if not flag("rifle") then nap(1) use("rifle") end
-	till(function() return gui() and gui():FindFirstChild("M3AimDown") end, 5, "the rifle") nap(1.2) snap("tower")
+	till(scoped, 8, "the rifle at his eye") nap(1.2) snap("tower")
 	if KIND == "loud" then nap(4.2) shot("M3_2") nap(1) is("heard", flag("bellMiss"), true) snap("fight") nap(3) out("health in the open", ask:InvokeServer("health")) hud("AimPressed") T.crouch(true) nap(3) out("health behind the wall", ask:InvokeServer("health")) nap(30) return end
 	if KIND == "nothing" then till(function() return flag("bellMiss") end, 80, "the thirteenth stroke") is("help", texts.M3_U06, true) nap(4) end
 	till(function() return ring() < 300 end, 8, "the first ring") nap(0.95) snap("ring") tell("breath")
@@ -96,7 +102,7 @@ function P.caps()
 function P.seen() nap(2.4) snap("photo") end
 local function hold(on) press(on and "M3HoldDown" or "M3HoldUp") end
 local function strap(letgo) rest()
-	use("cable") till(function() return gui() and gui():FindFirstChild("M3HoldDown") end, 4, "HOLD at the strap") hold(true)
+	use("cable", true) till(function() return gui() and gui():FindFirstChild("M3HoldDown") end, 4, "HOLD at the strap") hold(true)
 	if letgo then nap(1.4) hold(false) till(function() return not flag("strap") end, 6, "he fell off the strap") nap(1.5) out("climbed up at", tostring(T.root().Position)) return false end
 	nap(1.2) snap("strap") till(function() return flag("half") end, 8, "the other side") nap(0.2) if KIND == "falls" and not count.cable then count.cable = 1 nap(1) hurt() end return true end
 function P.run(n)
@@ -119,7 +125,7 @@ function P.run(n)
 	end
 	nap(5) wrong("the shell did not begin") end
 function P.hold(n)
-	fast = false rest() nap(1) snap("hangs") use("grab") till(function() return gui() and gui():FindFirstChild("M3HoldDown") end, 4, "HOLD")
+	fast = false rest() nap(1) snap("hangs") use("grab", true) till(function() return gui() and gui():FindFirstChild("M3HoldDown") end, 4, "HOLD")
 	if KIND == "falls" and n == 2 or KIND == "nothing" and n == 1 then local r = workspace:GetAttribute("Run") nap(9) wrong("he never lost him") return end
 	hold(true) nap(3) snap("hold") aim(mark("CapFalls"), 0.3) nap(0.4) snap("down") is("holds", gui():FindFirstChild("M3HoldDown") ~= nil, true)
 	till(function() return man("UZI") end, 25, "the man with the Uzi")
@@ -127,7 +133,7 @@ function P.hold(n)
 	nap(1.5) aim(head("UZI"), 0.6) snap("uzi") out("Uzi walks at", tostring(head("UZI"))) nap(1.5) aim(head("UZI"), 0.2) T.fire(0.05) nap(0.35)
 	if head("UZI") and ask:InvokeServer("alive", "UZI") > 0 then aim(head("UZI")) T.fire(0.05) nap(0.4) end
 	if ask:InvokeServer("alive", "UZI") > 0 then out("the pistol did not bring him down, tool", tostring(T.char():FindFirstChildOfClass("Tool"))) ask:InvokeServer("fall", "UZI", "shot") end
-	till(function() return flag("canPull") end, 6, "PULL") use("pull") is("pulled", flag("pulled"), true) nap(1.2) is("HOLD is gone", gui():FindFirstChild("M3HoldDown"), nil) snap("floor") nap(12) snap("talk") if KIND == "quiet" then till(function() return player.PlayerGui:FindFirstChild("Answer2", true) end, 90, "the choice") snap("choice") nap(1) tell("chose:gun:2") end end
+	till(function() return flag("canPull") end, 6, "PULL") use("pull", true) is("pulled", flag("pulled"), true) nap(1.2) is("HOLD is gone", gui():FindFirstChild("M3HoldDown"), nil) snap("floor") nap(12) snap("talk") if KIND == "quiet" then till(function() return player.PlayerGui:FindFirstChild("Answer2", true) end, 90, "the choice") snap("choice") nap(1) tell("chose:gun:2") end end
 function P.book(n)
 	if KIND == "nothing" then return end
 	nap(1) use("uzi") use("book") nap(2) snap("book") till(function() return flag("sent") end, 90, "the answer") aim(mark("CapFalls"), 0.4) end

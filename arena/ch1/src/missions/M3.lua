@@ -435,7 +435,7 @@ local hold = {
 			hub().order("SPY", "look", "you")
 			local _, root = man("SPY")
 			if root then
-				root.Anchored = true -- he hangs, there is nothing under his feet. The next order `place` lets him go
+				root.Anchored = true -- he hangs, there is nothing under his feet. PULL lets him go
 			end
 		end,
 	},
@@ -474,6 +474,10 @@ local hold = {
 				return
 			end
 			S.pulled = true
+			local _, root = man("SPY")
+			if root then
+				root.Anchored = false
+			end
 			G.play({ { "safe", "on" }, set("pulled"), { "blink", 0.4 }, { "place", "Pulled", cut = true }, { "order", "SPY", "place", "SpyUp" }, { "order", "SPY", "pose", "lie" }, set("bookLies"), { "wait", 0.8 }, { "peace", "on", pace = 9 } })
 			G.play(Scenes.list("redcap", { from = Scenes.at("redcap", "pull") + 1, to = GUN - 1, acts = after, done = false }))
 			G.play({ { "choice", "gun", wait = true } })
