@@ -17,12 +17,12 @@ python3 listen.py          # hears every line again out of the packed files, nam
 - **Words changed?** Run `tools/script2words.py`, then the same four commands. Only lines whose words, mood or voice changed are spoken again, only files that changed get the word `NEW: upload it`.
 - The single lines lie in `~/voice_studio/lines` (about 200 MB, never into the repo). `say.py` can be stopped at any time and goes on where it was.
 - One line again: `python3 say.py --ids M2_CONTA_01 --redo` (new takes with other seeds; `--takes 6` gives more to choose from, another `mood` or `say` in the script changes the acting). One person again: `--who CONTA --redo`.
-- When others work on the same computer: `--threads 2` and `python3 ../../tools/seat.py --mb 2500 -- python3 say.py`.
+- When others work on the same computer: `--threads 2` and `python3 ../../tools/seat.py --mb 2800 -- python3 say.py`.
 - For human ears: `python3 listen.py --mp3 ~/voice_studio/mp3` makes one mp3 per person.
 
 ## What the tools do
 
-- **say.py** 2 takes of every line. A listener checks the words, the end, holes, clipping, speed, the voice and its pitch; a bad line gets new takes with a softer mood, up to 4 rounds. Result: 44.1 kHz mono, -18 LUFS, true peak under -1.5 dBTP, 30 ms of quiet at both ends, and `report.json` (duration, heard words, word error, seed, pitch, mouth with 12 digits a second). Moods are free words (`vs/moods.py` knows about 170: calm, threat, tired, warm, held back, scared, out of breath, shout, order, whisper, cold ...). In `say`: `*word*` leans on it, `[pause]` `[short pause]` `[long pause]`.
+- **say.py** 2 takes of every line. A listener checks the words, the end, holes, clipping, speed, the voice and its pitch, and keeps the take that sounds most like a living person; a bad line gets new takes with a softer mood, up to 4 rounds. For the final version: `--takes 4 --best 6`: also the good lines get four more takes, and the best one stays. Result: 44.1 kHz mono, -18 LUFS, true peak under -1.5 dBTP, 30 ms of quiet at both ends, and `report.json` (duration, heard words, word error, seed, pitch, mouth with 12 digits a second). Moods are free words (`vs/moods.py` knows about 170: calm, threat, tired, warm, held back, scared, out of breath, shout, order, whisper, cold ...). In `say`: `*word*` leans on it, `[pause]` `[short pause]` `[long pause]`.
 - **Phone, radio, thoughts and rooms are not in the files**: `Mix.lua` does that in the game. `say.py --chain` puts them in (for a film outside the game).
 - **shouts.py** picks the shouts: two words for the groups one hears often, one for the rest, every guard begins at another word.
 - **pack.py** one person = one file, 5 files. Too long: the smallest person moves to the file with the most room, then second shouts are left out. It refuses words that must not be uploaded (swearing, killing, shooting, blood, pain, drugs; `vs/danger.py`) until the id stands in `allow.txt`.

@@ -416,13 +416,13 @@ local function struggle(dt)
 	local chest = CFrame.fromOrientation(n[4], n[5], n[6]) * CF(0, 1, 0)
 	local hips = V3(n[1], n[2], n[3])
 	local function where(point, k, free) -- in his space, from his hips
-		return at(free, t):Lerp(base:PointToObjectSpace(gun * point) - hips, k)
+		return at(free, t):Lerp(base:PointToObjectSpace(gun * point) / B.size - hips, k)
 	end
 	local gripOn, otherOn = at(K.hisGripOn, t), at(K.hisOtherOn, t)
 	for _ = 1, 2 do
 		local need = max(gripOn > 0.5 and (where(K.hisGripPoint, 1, K.hisGripFree) - chest * V3(1.5, 0.52, 0)).Magnitude - 2 or 0, otherOn > 0.5 and (where(K.hisOtherPoint, 1, K.hisOtherFree) - chest * V3(-1.5, 0.52, 0)).Magnitude - 2 or 0)
 		if need > 0 then
-			base += S.dir * -min(need, 0.9)
+			base += S.dir * -min(need * B.size, 0.9)
 		end
 	end
 	S.nearer = S.nearer and S.nearer + ((B:base().Position - base.Position).Magnitude - S.nearer) * (1 - exp(-20 * dt)) or 0
@@ -581,7 +581,7 @@ local function draws(dt, eye)
 	B:step(dt, eye)
 	B:put(B:base(), n)
 	local out = S.phase ~= "draw" or t >= D.out
-	place(S.gun, B.w.ra * IN_HAND, out)
+	place(S.gun, B.w.ra * CF(0, -(B.size - 1), 0) * IN_HAND, out)
 	if S.phase == "draw" then
 		if t >= 0.3 and not S.cloth then
 			S.cloth = true

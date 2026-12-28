@@ -20,7 +20,7 @@ FILM = {
     "ring_tap": ("film_metal", (3, 4, 5)), "ring_touch": ("film_metal", (6,)), "rag": ("film_small", (2,)), "steel_slide": ("film_metal", (7, 8)), "cord_creak": ("film_creak", (1, 3, 2, 4)), "chain_thin": ("chain", (1, 3)), "tink": ("chain", (2,)),
     "breath_out": ("breath", (2,)), "main_switch": ("switch_main", (1, 2)), "car_start": ("car_start", (1,)), "car_leave": None, "wrench_rattle": ("film_metal", (9,)), "steps_wet": ("step_water", range(1, 9)), "bag_drop": ("film_small", (5,)),
     "can_roll": ("film_cans", (1, 2)), "car_pass_wet": ("far_car", (2,)), "window_motor": ("film_small", (6,)), "heat_gust": ("film_gust", (1,)), "letter_dies": ("film_letter", range(1, 10)), "steps_ash": ("film_ash", (1, 2, 3)), "chain_ash": ("film_ash", (4,)),
-    "phone_on_wood": ("phone_buzz", (1,)), "buzz_hand": ("phone_buzz", (2,)), "cup_rattle": ("film_small", (3,)), "hood": ("film_small", (4,)), "clasp": ("film_click", (2,)),
+    "phone_on_wood": ("phone_buzz_wood", (1,)), "buzz_hand": ("phone_buzz", (1,)), "cup_rattle": ("film_small", (3,)), "hood": ("film_small", (4,)), "clasp": ("film_click", (2,)),
 }
 FILM_LONG = {"garage": "film_garage", "breath": "film_breath", "evening": "film_evening", "rain": "bed_rain_street", "fire": "film_fire", "morning": "film_morning", "room": "film_room", "far_engine": "car_idle"}
 

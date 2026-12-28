@@ -321,7 +321,7 @@ class Shape:
                 q = [j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i]; uv = [(i / nu * a, j / nv * b), ((i + 1) / nu * a, j / nv * b), ((i + 1) / nu * a, (j + 1) / nv * b), (i / nu * a, (j + 1) / nv * b)]
                 nr = None if N is None else [N[j][i], N[j][i + 1], N[j + 1][i + 1], N[j + 1][i]]
                 s.face([n0 + k for k in q], uv, ch, mat, nr=nr)
-                if two or back: s.face([n1 + k for k in q][::-1], uv[::-1], c2, m2, nr=None if nr is None else [tuple(-np.asarray(k)) for k in nr][::-1])
+                if two or back: o = (0, 3, 2, 1); s.face([n1 + q[k] for k in o], [uv[k] for k in o], c2, m2, nr=None if nr is None else [tuple(-np.asarray(nr[k])) for k in o])   # cut along the same diagonal as the front
         if thick:
             rim = [(j0 * w + i0) for j0, i0 in [(0, i) for i in range(nu)] + [(j, nu) for j in range(nv)] + [(nv, i) for i in range(nu, 0, -1)] + [(j, 0) for j in range(nv, 0, -1)]]
             c3 = s._swatch(mat)

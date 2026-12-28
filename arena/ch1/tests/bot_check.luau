@@ -38,7 +38,8 @@ local scenes = Missions:FindFirstChild(ID .. "_Scenes") and require(Missions[ID 
 scenes = scenes.scenes or scenes
 local W = {}
 function W.spawn(at, a) for i = 2, #a do if not men[a[i]] then bad(at, "data.men has no", a[i]) end end end
-function W.order(at, a) who(at, a[2]) mark(at, a[4]) end W.clear = function(at, a) who(at, a[2]) end W.act = W.clear
+local GOES = { walk = 1, turn = 1, sit = 1, leave = 1, place = 1, escape = 1, run = 1, story = 1, phone = 1, arriveLoud = 1, arriveQuiet = 1 } -- orders whose third word is a mark
+function W.order(at, a) who(at, a[2]) if GOES[a[3]] then mark(at, a[4]) end end W.clear = function(at, a) who(at, a[2]) end W.act = W.clear
 function W.walk(at, a) who(at, a[2]) mark(at, a[3]) end
 function W.look(at, a) who(at, a[2]) if type(a[3]) == "string" and a[3] ~= "you" then mark(at, a[3]) end end
 function W.talk(at, a) who(at, a[2]) for _, id in a[3] or {} do line(at, id) end end W.chatter = W.talk

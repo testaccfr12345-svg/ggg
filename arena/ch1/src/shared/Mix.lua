@@ -205,7 +205,7 @@ end
 function Mix.list()
 	local all = {}
 	for file in pairs(D.id) do
-		if url(file) then
+		if url(file) and file ~= "HitFar" then -- the far things come by themselves, nobody has to wait for them
 			local s = Instance.new("Sound")
 			s.SoundId = url(file)
 			table.insert(all, s)

@@ -13,6 +13,7 @@
 22_tools.lua        -
 25_ui.lua           -
 26_fx.lua           -
+28_held.lua         -                    arena/ch1/film/sets/looks.json
 30_soldier.lua      makes=ServerStorage.Enemies.Soldier after=21_gunlooks.lua    arena/ch1/src/shared/SoldierMoves.lua
 35_people.lua       makes=ReplicatedStorage.People    arena/ch1/people/*/person.json arena/ch1/people/FacePlates.json
 40_film_sets.lua    makes=ReplicatedStorage.Sets after=10_materials.lua    arena/ch1/build/data/catalog.json arena/ch1/film/sets/looks.json

@@ -3,8 +3,8 @@
 --
 -- HACK  one line from the left side to the right side, round the dark fields. The clock runs. Touching a dark field or no time left = a mistake: locked for some seconds, somebody may hear it.
 --   local h = Rules.hack(level, random)   h.w h.h (fields) · h.from h.to (first and last field) · h.dark[field] · h.line = { fields } · h.left = seconds · h.locked = seconds or nil
---   h:at(col, row) -> field number · h:where(field) -> col, row · h:down(x, y) finger touches (in fields, 0..w, 0..h) · h:move(x, y) · h:up() the line is gone · h:key(dx, dy) one field further
---   h:step(dt) -> event · all of them give "step" "back" "dark" "late" "open" (the lock is over) "done" or nil
+--   h:at(col, row) -> field number · h:where(field) -> col, row · h:down(x, y) finger touches (in fields, 0..w, 0..h) · h:move(x, y) · h:key(dx, dy) one field further
+--   h:up() the line waits a second for the finger to come back to its end, then it is gone · h:step(dt) -> event · all of them give "step" "back" "dark" "late" "open" (the lock is over) "done" or nil
 -- PICK  pins that have to be lifted to the right height, one after the other: stop on the click, wait a moment, it stays. Too high = it slips and falls.
 --   local p = Rules.pick(level, random)   p.pins = { { at = height, set, lift } } · p.now = number of the pin under the pick · p.busy = seconds the pick is off · p.turned 0..1 how far the lock gives
 --   p:want(0..1) where the thumb wants it · p:step(dt) -> event: "click" "soft" (a false one, level 3) "set" "slip" "fell" (one that was set) "done"
@@ -27,6 +27,7 @@ Rules.HACK = {
 	{ w = 7, h = 4, dark = 10, least = 11, time = 12, lock = 5, seen = 0 },
 }
 local TOUCH, DARK = 0.46, 0.36 -- a field counts so far from its middle, a dark one only when the finger is really on it
+local WAITS = 1.0 -- seconds a line stays without a finger
 local Hack = {}
 Hack.__index = Hack
 
@@ -99,7 +100,7 @@ end
 local function wrong(self, what)
 	self.slips += 1
 	self.locked = self.level.lock
-	self.touched, self.last = false, nil
+	self.touched, self.last, self.waits = false, nil, nil
 	table.clear(self.line)
 	return what
 end
@@ -151,9 +152,18 @@ function Hack:down(x, y)
 	if self.locked or self.done then
 		return nil
 	end
-	local c, r = self:where(self.from)
 	self.touched, self.last = true, nil
+	local n = #self.line
+	if n > 0 and self.waits then -- back to the end of his line: he goes on
+		local c, r = self:where(self.line[n])
+		if max(abs(x - c + 0.5), abs(y - r + 0.5)) < 0.9 then
+			self.waits, self.last = nil, { c - 0.5, r - 0.5 }
+			return self:move(x, y)
+		end
+	end
+	self.waits = nil
 	table.clear(self.line)
+	local c, r = self:where(self.from)
 	if abs(y - r + 0.5) < 0.75 and x < c + 0.25 then -- on the first field or on the edge beside it
 		self.line[1] = self.from
 		self.last = { x, y }
@@ -200,17 +210,14 @@ function Hack:up()
 		return nil
 	end
 	self.touched, self.last = false, nil
-	if #self.line > 0 then
-		table.clear(self.line)
-		return "back"
-	end
+	self.waits = #self.line > 0 and WAITS or nil
 	return nil
 end
 function Hack:key(dx, dy) -- one field with a key. He begins on the first field
 	if self.locked or self.done then
 		return nil
 	end
-	self.touched = true
+	self.touched, self.waits = true, nil
 	if #self.line == 0 then
 		self.line[1] = self.from
 		if dx <= 0 and dy == 0 then
@@ -249,6 +256,14 @@ function Hack:step(dt)
 	if self.left <= 0 then
 		self.fresh = true
 		return wrong(self, "late")
+	end
+	if self.waits then
+		self.waits -= dt
+		if self.waits <= 0 then
+			self.waits = nil
+			table.clear(self.line)
+			return "back"
+		end
 	end
 	return nil
 end
