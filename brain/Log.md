@@ -983,3 +983,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28 Customize turning fixed, saved as pending 7, not published.
 - 2026-12-28 Wants a new Genetics icon and a sharp Customize icon.
 - 2026-12-28 Sent Genetics icon A/B/C + sharper Customize on the tabs, waiting for his pick.
+- 2026-12-28 Genetics icon A (random between A and C, his wish).
