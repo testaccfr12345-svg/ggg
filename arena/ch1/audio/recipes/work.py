@@ -51,3 +51,5 @@ shot("case_open", F, "a case: two locks, the lid goes up", [[L(59814, 2.09, 2.8,
 shot("crate_open", F, "an iron bar lifts the lid of a crate: it bites, the nails give", [[L(452588, 3.42, 4.05, 3.49, iron, g=-4, fo=.1), L(667652, .33, 1.1, .345, wood, ms=520, fo=.2), L(506665, .05, .5, .1, wood, g=-5, ms=360, fo=.15)]], want=-18, near=9, far=80, longest=1.3, crest=15)
 shot("table_push", F, "something heavy of wood is pushed over a wooden floor", [[L(481861, 2.05, 3.2, 2.158, wood, fo=.25)], [L(481861, 4.3, 5.4, 4.378, wood, fo=.25)]], contact=.08, want=-21, near=8, far=60, longest=1.15, crest=16)
 shot("car_chime", F, "the warning tone of an open car door, one beep. A script repeats it every 1.1 s", [[L(628547, .685, .955, .72, E(("hp", 900), ("lp", 7000)), ms=20, fo=.02, fi=.004)]], contact=.01, want=-30, near=8, far=60, longest=.32, crest=16, wobble=0)
+RIFLE = E(("hp", 90), ("high", 8000, -3))
+shot("awm_bolt", F, "the bolt of a big rifle: up, back, forward, down", [[L(675628, .20, 1.0, .239, RIFLE, fo=.1), L(675628, 2.43, 3.5, 2.457, RIFLE, ms=640, fo=.15)]], want=-22, near=7, far=60, longest=1.75, crest=16, wobble=.02)

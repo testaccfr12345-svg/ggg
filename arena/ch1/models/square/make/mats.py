@@ -7,7 +7,7 @@ DU = (158, 140, 112)   # dust of the street
 MUD = (96, 80, 60)
 
 
-def surf(g, col=(120, 120, 120), rough=.55, photo=None, tile=4, pmix=.7, pcol=0, by='q', turn=False, st=(1, 1), bump=.012, big=.14, bigf=.5, speck=.05, fine=.0015, rust=0, rustcol=(.78, .62, .52), wear=0, wearcol=(118, 120, 122), weard=.045,
+def surf(g, col=(120, 120, 120), rough=.55, photo=None, tile=4, pmix=.7, pcol=0, by='q', turn=False, st=(1, 1), bump=.012, big=.14, bigf=.5, speck=.05, fine=.0015, rust=0, rustcol=(.70, .64, .58), wear=0, wearcol=(118, 120, 122), weard=.045,
          grime=.5, grimecol=GR, drip=.25, foot=0, footcol=MUD, dust=.2, dustcol=DU, ao=.5, sun=0, metal=0, wearmetal=None, layers=(), seed=0):
     n = g.size; y = g.p[:, 1]; up = g.n[:, 1]; B = np.repeat(L3(col)[None], n, 0); H = np.zeros(n, F); R = np.full(n, rough, F); M = np.full(n, metal, F)
     if photo:
@@ -73,7 +73,8 @@ def folds(f=1.2, depth=.03, st=(1, 1, 1), seed=40):
 def worn(col, k=.5, f=1.6, seed=50, h=-.004, lo=.52, rough=None):
     """places where the top coat is gone and another colour looks through"""
     def fn(g, B, R, H, M):
-        t = g.noise(f, 6, seed); q = step(t, lo + .18 * (1 - k), lo + .18 * (1 - k) + .05); return mix(B, L3(col) * (.8 + .4 * g.noise(12, 3, seed + 1))[:, None], q), R if rough is None else R * (1 - q) + rough * q, H + q * h, M
+        e = np.exp(-(g.ex / .06) ** 1.5); t = g.noise(f * 1.5, 8, seed) * .58 + g.noise(f * .30, 3, seed + 7) * .50 + e * .14; th = lo + .18 * (1 - k); q = step(t, th, th + .022); rim = step(t, th - .06, th) * (1 - q)   # clusters, not dots
+        B = B * (1 - .10 * rim)[:, None]; return mix(B, L3(col) * (.75 + .5 * g.noise(9, 4, seed + 1))[:, None], q * .94), R if rough is None else R * (1 - q) + rough * q, H + q * h, M
     return fn
 
 
