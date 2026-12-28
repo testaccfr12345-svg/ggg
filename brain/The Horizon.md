@@ -856,3 +856,9 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 ### Thumbnail: shark rejected (2026-12-28)
 - He called the full-quality shark thumbnail "slop". Do not send it again. My guess why (he did not say): empty background, plastic Blender look, stiff floating man. The AI click test liked it, so that test does NOT predict his taste.
 - Next try: shoot it in the real game engine with the real map, like the promo video he liked.
+
+### Thumbnail: night horde, made in the real engine (2026-12-28)
+- Sent `final3_1.png` (scratchpad `thumb/`), WAITING FOR HIS OPINION, nothing uploaded. Caveman holds the game's torch, zombie horde behind him, tall grass in front, mountain behind.
+- Real game map, characters, zombies, torch. Mine: hand-placed poses and number of zombies, extra lights, bigger torch flame, light colour grading. Not blind tested yet.
+- Zombies with open brains only far in the back (safer for Roblox moderation).
+- How: `promo/sc/live/run/thA.sh <frame> "960x540 3" <out>` with `n_thA.s.luau`, `n_thA.c.luau`, settings in `thv.*.luau`, then `thumb/grade2.py`. About 50 s per picture. Other scenes can be made the same way.
