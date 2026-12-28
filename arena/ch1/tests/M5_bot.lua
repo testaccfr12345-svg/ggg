@@ -82,7 +82,7 @@ local function hand(id, event) -- a word of this mission that belongs to no use 
 	check()
 	out("HAND", id, ok and "" or "past the screen")
 	if not ok then wrong("no word for", id, why) remote:FireServer("event", event or HANDS[id]) end
-	nap(0.2)
+	nap(0.6) -- his hand needs a moment
 end
 local function putAway() -- he reads it, then it goes away
 	nap(1.2)
@@ -100,6 +100,16 @@ local function shot() out("SHOT") ask:InvokeServer("shot") nap(0.1) end
 local function hurt(n) out(n and "HIT" or "I FALL", workspace:GetAttribute("Beat")) ask:InvokeServer("hurt", n) end
 local function born(n) wait4(function() return lives(n) end, 15, n .. " comes") end
 local function pic(name) if workspace:GetAttribute("Look_") then T.snap(name) nap(0.2) end end
+
+local function pick() -- the bag on the floor: he goes there and looks at it
+	local _, x, y, z = string.match(flag("bagfloor"), "(%S+) (%S+) (%S+) (%S+)")
+	local at = Vector3.new(x, y, z)
+	go(at)
+	local d = (T.root().Position - at) * Vector3.new(1, 0, 1)
+	if d.Magnitude < 1.5 then straight(at + (d.Magnitude > 0.1 and d.Unit or Vector3.zAxis) * 3, 2) player:Move(Vector3.zero) end
+	T.look(at + Vector3.new(0, 0.8, 0)) nap(0.2) T.look(at + Vector3.new(0, 0.8, 0))
+	hand("m5bag")
+end
 
 -- ===== pieces =====
 local P = {}
@@ -122,8 +132,8 @@ function P.safe() heard("M5_ELENA_29") go("SafeKneel") use("safenote") putAway()
 	use("gun") putAway() use("book") putAway() heard("M5_ELENA_15", 20) wait4(function() return flag("bookread") end, 6, "the envelope can be touched") nap(0.2) use("envelope") wait4(function() return flag("closeon") end, 12, "CLOSE") hand("m5close") end
 function P.count(n) return function() wait4(function() return flag("rings") end, 15, "the phone rings") nap(5) go("PhoneStand") use("phone") heard("M5_YOU_06", 30) wait4(function() return flag("counted") end, 8, "counted") nap(0.5) go("bag1") use("bag1") is("bag in the hand", flag("carry"), 1)
 	if n and not flag("extra") then born("extra") nap(2) fall("M5_12") nap(1) fall("M5_13") nap(1) end go("LAMP") end end
-function P.big() wait4(function() return lives("BIGMAN") end, 60, "BIGMAN") heard("M5_ELENA_10", 15) nap(0.6) hand("m5tap") nap(3) hand("m5throw", "throw") wait4(function() return flag("bagfloor") end, 5, "he lets go of the bag") local _, x, y, z = string.match(flag("bagfloor"), "(%S+) (%S+) (%S+) (%S+)") go(Vector3.new(x, y, z)) hand("m5bag") is("bag again", flag("carry"), 1) fall("BIGMAN", "beaten") heard("M5_ELENA_32", 15) end
-local function carry() if flag("bagfloor") then local _, x, y, z = string.match(flag("bagfloor"), "(%S+) (%S+) (%S+) (%S+)") go(Vector3.new(x, y, z)) hand("m5bag") end go("CoverStairsTop") if not flag("yarddoor") then go("bar") use("bar") nap(1.4) end go("CoverStairsFoot") hand("m5throw", "handover") end
+function P.big() wait4(function() return lives("BIGMAN") end, 60, "BIGMAN") heard("M5_ELENA_10", 15) nap(0.6) hand("m5tap") nap(3) hand("m5throw", "throw") wait4(function() return flag("bagfloor") end, 5, "he lets go of the bag") pick() is("bag again", flag("carry"), 1) fall("BIGMAN", "beaten") heard("M5_ELENA_32", 15) end
+local function carry() if flag("bagfloor") then pick() end go("CoverStairsTop") if not flag("yarddoor") then go("bar") use("bar") nap(1.4) end go("CoverStairsFoot") hand("m5throw", "handover") end
 function P.bags() wait4(function() return flag("alarm") end, 14, "the alarm") nap(1.5) fall("M5_6") fall("M5_7") nap(0.5) carry() heard("M5_ELENA_34", 14) end
 function P.bag2() go("CoverStairsTop") go("SAFE") go("bag2") use("bag2") go("LAMP") born("M5_8") born("M5_9") hurt(20) nap(0.4) is("the hit knocks it out of his hand", flag("carry") or false, false) nap(2) fall("M5_8") nap(1) fall("M5_9") nap(1) remote:FireServer("use", "m4") nap(0.5) if game:GetService("ReplicatedStorage"):WaitForChild("GunConfig") and _G.M4 then is("M4A1", player.Backpack:FindFirstChild("M4A1") ~= nil or T.char():FindFirstChild("M4A1") ~= nil, true) end carry() heard("M5_ELENA_11", 10) end
 function P.bag3(put) return function() go("CoverStairsTop") go("SAFE") go("bag3") use("bag3") go("LAMP") go("CoverPress1") heard("M5_10_01", 12) wait4(function() return flag("deal") end, 5, "PUT DOWN")
@@ -158,7 +168,8 @@ for name, fn in base() do -- once down in every beat, then as always
 end
 R.falls.shelf = function(n) if n == 1 then nap(3) hurt() nap(30) else said.M5_ELENA_04, said.M5_COUNTER_F_03 = nil, nil P.shelf(1) end end
 R.falls.nail = function(n) if n == 1 then nap(2) hurt() nap(30) end said.M5_ELENA_18 = nil P.yard() P.door() end
-R.falls.eyes = function(n) if n == 1 then nap(3) hurt() nap(30) else if n == 2 then for _, id in { "M5_ELENA_22", "M5_ELENA_07", "M5_ELENA_23", "M5_ELENA_25" } do said[id] = nil end end P.eyes() end end
+R.falls.eyes = function(n) if n == 1 then nap(3) hurt() nap(30) elseif n == 2 then for _, id in { "M5_ELENA_22", "M5_ELENA_07", "M5_ELENA_23", "M5_ELENA_25" } do said[id] = nil end P.eyes() -- the third time the box is solved and she has told it all: he goes
+	else is("the box stays solved", flag("hacked"), true) go("M5_4_2") if not flag("door_press") then use("pressdoor") nap(1.6) end go("CorridorIn") end end
 R.falls.press = function(n) if n == 1 then nap(2) hurt() nap(30) else P.press() end end
 R.falls.bigman = function(n) if n == 1 then nap(16) hurt() nap(30) else is("the bag is back", flag("carry"), 1) nap(3) if n == 2 then hurt() nap(30) end fall("BIGMAN", "beaten") heard("M5_ELENA_32", 15) end end
 R.falls.bags = function(n) if n == 1 then nap(10) hurt() nap(30) else said.M5_ELENA_34 = said.M5_ELENA_34 P.bags() end end

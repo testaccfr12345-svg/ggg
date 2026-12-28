@@ -93,7 +93,7 @@ function PLAYS.key(play)
 		end
 	end
 	if touch then
-		button = Ui.round(gui, { name = "Press", icon = "Hand", word = "PRESS", size = 58, right = 146 + right / Ui.k(), bottom = 262 })
+		button = Ui.round(gui, { name = "Press", icon = "CarKey", word = "PRESS", size = 58, right = 146 + right / Ui.k(), bottom = 262 })
 		play:keep(button.gui)
 		local last
 		play:on(button.down, function(i)
@@ -176,7 +176,7 @@ local function honk(car, long)
 				local a = part(V(0.2, 0.2, 0.2), ORANGE, nil, box)
 				a.Transparency = 1
 				a.CFrame = cf * CF(0, 1.6, z * (size.Z / 2 + 1.4))
-				table.insert(eyes, light("PointLight", a, { Color = ORANGE, Range = 46, Brightness = long and 5 or 3.4, Shadows = false }))
+				table.insert(eyes, light("PointLight", a, { Color = ORANGE, Range = long and 60 or 40, Brightness = long and 1.7 or 1.3, Shadows = false }))
 			end
 		end
 	end
@@ -184,7 +184,7 @@ local function honk(car, long)
 		for _, at in ipairs({ V(-16, 5, -12), V(-20, 9, -34) }) do
 			local a = part(V(0.2, 0.2, 0.2), ORANGE, nil, box)
 			a.Transparency, a.Position = 1, at
-			table.insert(eyes, light("PointLight", a, { Color = ORANGE, Range = 34, Brightness = 3, Shadows = false }))
+			table.insert(eyes, light("PointLight", a, { Color = ORANGE, Range = 34, Brightness = 2, Shadows = false }))
 		end
 	end
 	local b = data.blink
@@ -299,7 +299,7 @@ function PLAYS.held(play)
 		local l = V(-0.5, -0.66 - 1.1 * (1 - up), -1.72) + sway
 		local r = V(0.56, -0.68 - 1.2 * (1 - up) + 0.05 * squeeze, -1.62 - 0.08 * squeeze) - sway
 		Arms.pose("talk", cam * Arms.block(r, r + V(0.42, -0.95, 1.15), 1, -18), cam * Arms.block(l, l + V(-0.45, -0.95, 1.1), 1, 18))
-		cap:PivotTo(cam * CF(l + V(0.14, 0.12, -0.16)) * ANG(math.rad(34), math.rad(168) + turn, math.rad(-8)))
+		cap:PivotTo(cam * CF(l + V(0.14, 0.12, -0.16)) * ANG(math.rad(52), 0, 0) * ANG(0, math.rad(14) + turn, 0))
 		key:PivotTo(cam * CF(r + V(-0.06, 0.16, -0.1)) * ANG(math.rad(-50), math.rad(8), math.rad(10)))
 	end)
 end
@@ -344,7 +344,7 @@ function PLAYS.cap(play) -- he sits in the salt and has it again: he brushes the
 	play:step(function(dt)
 		t += dt
 		local up = 1 - math.exp(-t * 4)
-		cap:PivotTo(Kit.eye() * CF(-0.62, -0.86 - (1 - up) * 0.8 + math.sin(t * 1.1) * 0.012, -1.7) * ANG(math.rad(40), math.rad(160) + 0.12 * math.sin(math.min(t, 2) * 5), 0))
+		cap:PivotTo(Kit.eye() * CF(-0.62, -0.86 - (1 - up) * 0.8 + math.sin(t * 1.1) * 0.012, -1.7) * ANG(math.rad(56), 0, 0) * ANG(0, math.rad(12) + 0.14 * math.sin(math.min(t, 2) * 5), 0))
 	end)
 end
 local STAGE = { -- where his look is led in the last picture

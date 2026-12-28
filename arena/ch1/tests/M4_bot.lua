@@ -95,7 +95,7 @@ function P.taps(n)
 	key(true) for i = 1, 4 do nap(i == 1 and 0.02 or 0.4) snap("flash" .. i) nap(0.1) end nap(3) wrong("the fight did not begin") end
 local HIDE = { "Hide1", "Hide8" }
 function P.hold(n)
-	nap(0.8) is("free again", shared.Control.speed(12) > 0.1, true) snap("hold0") men() if (KIND == "falls" or KIND == "wrong") and n == 1 then nap(5) hurt() end
+	nap(1.6) is("free again", shared.Control.speed(12) > 0.1, true) snap("hold0") men() if (KIND == "falls" or KIND == "wrong") and n == 1 then nap(5) hurt() end
 	if KIND == "fight" then return P.shoot(90) end
 	hide("Hide1", mark("Near2") + Vector3.new(0, 3, 0)) nap(2) key() nap(0.6) snap("blind") is("headlamps", flag("flash2") or flag("flash5") or flag("flash8") or flag("flash11"), true) nap(3.2) snap("fight") key(true) nap(9)
 	is("again after 12 s", key(true), true) nap(4) men()
@@ -165,7 +165,7 @@ local function on(what, a, b)
 		out("BEAT", a, b and "again" or "") plan += 1 count[a] = (count[a] or 0) + 1
 		local my, f = plan, P[a]
 		player:Move(Vector3.zero) said, caps = {}, {}
-		task.spawn(function() mine[coroutine.running()] = my nap(0.2) if f then f(count[a]) end end)
+		task.spawn(function() mine[coroutine.running()] = my nap(0.2) if a == "ride" or a == "church" or a == "three" then local want = a == "church" and "Map_Church" or "Map_M4b" till(function() return workspace:GetAttribute("MapReady") == want and workspace:GetAttribute("Phase") == "play" and (a ~= "ride" or player:GetAttribute("Riding")) end, 30, "the map " .. want) nap(0.3) end if f then f(count[a]) end end)
 	elseif what == "cp" then out("SAVED", a) elseif what == "secret" then out("FOUND", a, b)
 	elseif what == "say" then said[b] = true out("SAYS", typeof(a) == "Instance" and (a:GetAttribute("Who") or a.Name) or "-", b)
 	elseif what == "do" then
@@ -177,6 +177,5 @@ end
 remote.OnClientEvent:Connect(on)
 T.script([[ local V = require(game.ReplicatedStorage.Voice) local old = V.play V.play = function(id, ...) shared.voiced = shared.voiced or {} table.insert(shared.voiced, id) return old(id, ...) end ]])
 RunService.Heartbeat:Connect(function() local v = shared.voiced if v and #v > 0 then for _, id in v do if not said[id] then said[id] = true out("VOICE", id) end end table.clear(v) end end)
-T.untilTrue(function() return workspace:GetAttribute("Phase") end, 20, "the director") task.wait(0.5) shared.Menus.close()
-ask:InvokeServer("facts", (KIND == "quiet") and { early = true, toldHer = true, letGo = true } or KIND == "falls" and { early = true } or {})
-if not START then out("PLAY M4", KIND) remote:FireServer("play", "M4") end
+T.untilTrue(function() return workspace:GetAttribute("Phase") end, 20, "the director")
+out("PLAY M4", KIND, START or "")

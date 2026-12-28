@@ -98,7 +98,7 @@ local function darkHouse()
 		{ "flag", "dark_house", true, late = 1 },
 		{ "wait", 2.5 },
 		close,
-		{ "act", "ROSA", "key_touch", 1.2 },
+		{ "act", "ROSA", "turn_thing", 1.2 },
 		{ "wait", 1.5 },
 		{ "shot", { "LAMPS", 0, 5, -1 }, { "Lamp4", 0, 4, 0 }, lens = 52, hand = 0.1, push = 0.06 },
 		{ "flag", "lamp1", false, late = 1 }, { "flag", "lamp2", false, late = 1.9 }, { "flag", "lamp3", false, late = 2.8 }, { "flag", "lamp4", false, late = 3.8 },
@@ -110,11 +110,11 @@ end
 local MAKE = {
 	dark_house = darkHouse,
 	friday1 = function() return scene(eyes(), script_("m6_friday", nil, "hold_out", {
-		start = { lead(FACE, 1.2, 1.2), look(false) },
+		start = { act("hat_off", 1.8), lead(FACE, 1.2, 1.2), look(false) },
 		M6_VARGO_03 = { look("you"), lead(FACE) },
 	})) end,
 	friday2 = function() return scene(eyes(), script_("m6_friday", "hold_out", "answer", {
-		M6_VARGO_04 = { act("point", 1.4), { "sound", "ring_touch", "VARGO", 0.5 }, look({ "SceneYou", 0, 3.6, -1.5 }), lead({ "VargoChair", 0, 3.4, -3 }, 0.8, 1) },
+		M6_VARGO_04 = { act("lift_nut", 1.8), { "sound", "ring_touch", "VARGO", 0.5 }, look({ "SceneYou", 0, 3.6, -1.5 }), lead({ "VargoChair", 0, 3.4, -3 }, 0.8, 1) },
 		M6_VARGO_06 = { act("wipe_face", 1.6), lead(FACE) },
 		M6_VARGO_07 = { look({ "VargoChair", 0.6, 2.4, -1.6 }) },
 		["after:M6_YOU_07"] = { look({ "SceneYou", 0, 0.2, 0 }) },
@@ -122,17 +122,17 @@ local MAKE = {
 		M6_VARGO_10 = { look("you"), lead(FACE) },
 		M6_VARGO_11 = { look(WINDOW) },
 		["after:M6_YOU_09"] = { look(HAT) },
-		M6_VARGO_12 = { act("lower_shoulders", 1.4), lead(FACE, 0.8, 1.2) },
+		M6_VARGO_12 = { act("sigh", 1.4), lead(FACE, 0.8, 1.2) },
 		M6_VARGO_13 = { look({ "VargoChair", 0, 2.6, -3 }) },
 		["after:M6_VARGO_13"] = { { "sound", "clock_strike", "HALLM", 0.6 }, { "sound", "phone_buzz", "VargoPhone", 0.7, late = 1.2 }, { "sound", "phone_buzz", "VargoPhone", 0.7, late = 2.8 }, screen(true), { "lead", "VargoPhone", secs = 0.9, hold = 2, late = 1.2 } },
 		M6_VARGO_14 = { look(WINDOW), { "mood", "VARGO", "afraid" }, lead(FACE) },
-		["after:M6_VARGO_14"] = { act("top_button", 1.5) },
+		["after:M6_VARGO_14"] = { act("button", 1.5) },
 		M6_VARGO_15 = { look("you"), lead(FACE) },
 		["after:M6_VARGO_15"] = { { "sound", "ring_tap", "VARGO", 0.7 }, { "caption", "tik" }, { "lead", { "VargoChair", 0.8, 2, -1.4 }, secs = 0.8, hold = 1.6 } },
 		["after:M6_VARGO_15:2"] = { { "sound", "ring_tap", "VARGO", 0.7 }, { "caption", "tik" } },
-		["after:M6_VARGO_15:3"] = { { "slide", "VargoHat", { "VargoChair", 1.8, 0.5, -1.6 }, 0.7, late = 0.9 }, { "pose", "VARGO", "sit_still" }, look(false) },
+		["after:M6_VARGO_15:3"] = { { "slide", "VargoHat", { "VargoChair", 1.8, 0.5, -1.6 }, 0.7, late = 0.9 }, { "pose", "VARGO", "sit_back" }, look(false) },
 	})) end,
-	friday3 = function() return scene(eyes({ VARGO = { at = "VargoChair", pose = "sit_still" }, ROSA = { at = "RosaIn", pose = "stand", mood = "sad" } }), script_("m6_friday", "answer", nil, {
+	friday3 = function() return scene(eyes({ VARGO = { at = "VargoChair", pose = "sit_back" }, ROSA = { at = "RosaIn", pose = "stand", mood = "sad" } }), script_("m6_friday", "answer", nil, {
 		M6_FRIDAY_01 = { { "slide", "VargoHat", { "VargoChair", 1.8, 0.5, -1.6 }, 0 }, lead(FACE, 1, 1) },
 		["after:M6_YOU_11"] = { { "thunder", 3 }, { "sound", "thunder_near", nil, 0.9, late = 0.6 }, { "sound", "thunder", nil, 0.35, late = 1.6 } },
 		M6_FRIDAY_02 = { lead(WINDOW, 1.1, 1.8) },
@@ -142,6 +142,12 @@ local MAKE = {
 		["after:M6_ELENA_04"] = { { "lead", { "RosaChair", 0, 4.4, 0 }, secs = 0.8, hold = 2.4 }, { "act", "ROSA", "take", 1 }, { "slide", "VargoHat", { "VargoChair", 0, 4.4, -0.75 }, 1.6, late = 1.1 }, { "black", 1, 1.6, wait = false, late = 3.4 } },
 	})) end,
 }
+local function glance(who, hold) -- nothing is taken from him, only his eyes are led there once
+	return function()
+		return { mode = "free", cast = {}, { "lead", who, secs = 0.9, hold = hold or 1, wait = true } }
+	end
+end
+MAKE.glance_window, MAKE.glance_rosa, MAKE.glance_nuevo = glance("M6_6", 1.4), glance("ROSA", 1.2), glance("NUEVO", 1)
 local scenes = {}
 for id, make in pairs(MAKE) do
 	scenes[id] = make()

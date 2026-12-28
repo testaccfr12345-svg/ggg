@@ -471,6 +471,9 @@ function PHASE.loading(info)
 	task.wait(0.36)
 	call("Menus", "close") -- the page he came from: an open menu would be a pause
 	safely("clean", clean)
+	if Menus.open() == true then -- he began by himself (a test, CONTINUE): a menu that stays open is a pause for ever
+		call("Menus", "close")
+	end
 	Control.reset()
 	remote:FireServer("dark")
 	Places.whole(info.map, 40, function()
