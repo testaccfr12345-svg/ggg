@@ -2,6 +2,11 @@
 -- a dry still night: no rain, no puddles, no steam
 return {
 	lamps = {
+		{ id = "A1", kind = "alarm lamp, battery", pos = { 12, 15.2, -25.6 }, color = { 255, 74, 58 }, brightness = 1.6, range = 22, angle = 0, zone = "alarm", lit = 4, shadow = 0, flag = "alarm", flicker = "no" },
+		{ id = "A2", kind = "alarm lamp, battery", pos = { -19.6, 14.6, -48 }, color = { 255, 74, 58 }, brightness = 1.6, range = 22, angle = 0, zone = "alarm", lit = 4, shadow = 0, flag = "alarm", flicker = "no" },
+		{ id = "A3", kind = "alarm lamp, battery", pos = { 15, 14, -19.5 }, color = { 255, 74, 58 }, brightness = 1.6, range = 22, angle = 0, zone = "alarm", lit = 4, shadow = 0, flag = "alarm", flicker = "no" },
+		{ id = "A4", kind = "alarm lamp, battery", pos = { 1, 9.6, 1.4 }, color = { 255, 74, 58 }, brightness = 1.6, range = 22, angle = 0, zone = "alarm", lit = 4, shadow = 0, flag = "alarm", flicker = "no" },
+		{ id = "A5", kind = "alarm lamp, battery", pos = { -26, 15.2, -34 }, color = { 255, 74, 58 }, brightness = 1.6, range = 22, angle = 0, zone = "alarm", lit = 4, shadow = 0, flag = "alarm", flicker = "no" },
 		{ id = "Y1", kind = "BarnLampTube", pos = { 15, 9.4, 2.6 }, color = { 214, 228, 255 }, brightness = 3.2, range = 26, angle = 120, aim = { 0, -1, 0.35 }, zone = "yard", lit = 8, shadow = 1, flicker = "no" },
 		{ id = "Y2", kind = "BarnLamp", pos = { 5.2, 15.4, 2.6 }, color = { 255, 230, 196 }, brightness = 3, range = 26, angle = 120, aim = { 0, -1, 0.3 }, zone = "yard", lit = 8, shadow = 1, flicker = "no" },
 		{ id = "Y3", kind = "StreetLamp", pos = { 24, 19, 38 }, color = { 255, 230, 196 }, brightness = 3.6, range = 44, angle = 120, aim = { 0, -1, 0 }, zone = "street", lit = 11, shadow = 0, flicker = "no" },
@@ -27,15 +32,16 @@ return {
 		{ id = "M1", kind = "moon through the north light", pos = { 0, 25.8, -50.5 }, color = { 150, 176, 230 }, brightness = 1.2, range = 34, angle = 120, aim = { 0, -1, 0 }, zone = "moon", lit = 0, shadow = 0, flicker = "no" },
 		{ id = "M2", kind = "moon through the north light", pos = { 0, 25.8, -35.5 }, color = { 150, 176, 230 }, brightness = 1.2, range = 34, angle = 120, aim = { 0, -1, 0 }, zone = "moon", lit = 0, shadow = 0, flicker = "no" },
 		{ id = "M3", kind = "moon through the skylight", pos = { -8, 17.6, -12 }, color = { 150, 176, 230 }, brightness = 1, range = 18, angle = 80, aim = { 0, -1, 0 }, zone = "moon", lit = 0, shadow = 0, flicker = "no" },
+		{ id = "C4", kind = "desk lamp", pos = { 3.6, 10.4, -8.2 }, color = { 255, 196, 128 }, brightness = 2.4, range = 14, angle = 0, zone = "house", lit = 4, shadow = 0, flicker = "no" },
 	},
 	zones = {
-		Yard = { "Y1", "Y2", "Y3", "Y4", "S1", "P2" },
+		Yard = { "A4", "Y1", "Y2", "Y3", "Y4", "S1", "P2" },
 		Roof = { "Y1", "Y2", "Y3", "C1", "C2", "P2", "M3" },
-		Counting = { "C1", "C2", "C3", "Y2", "M3", "K1", "Y1" },
-		Corridor = { "K1", "K2", "K3", "C3", "H1", "P4", "P3" },
-		Press = { "PL", "P1", "P2", "P3", "P4", "M1", "M2", "T1", "S1", "N1" },
+		Counting = { "A1", "A3", "C1", "C4", "C2", "C3", "Y2", "M3", "K1", "Y1" },
+		Corridor = { "A2", "A5", "K1", "K2", "K3", "C3", "H1", "P4", "P3" },
+		Press = { "A1", "A2", "PL", "P1", "P2", "P3", "P4", "M1", "M2", "T1", "S1", "N1" },
 		Store = { "T1", "P1", "PL", "M1", "P3" },
-		Stairs = { "S1", "P2", "PL", "Y1", "M2" },
+		Stairs = { "A3", "S1", "P2", "PL", "Y1", "M2" },
 		Street = { "F1", "F2", "F3", "Y3", "Y1", "Y2" },
 	},
 	zoneBoxes = {

@@ -441,7 +441,11 @@ for _, h in D.heaps do
 			hide(o)
 		end
 	end
-	put("SaltHeapYard", at(h.at[1], 0, h.at[3], rng:NextInteger(0, 359)), { scale = h.r * 2 / 16.4 }, F.Ground)
+	for _, q in put("SaltHeapYard", at(h.at[1], 0, h.at[3], rng:NextInteger(0, 359)), { scale = h.r * 2 / 16.4 }, F.Ground):GetDescendants() do
+		if q:IsA("SurfaceAppearance") then
+			q.Color = Color3.fromRGB(216, 204, 184) -- dirty road salt, not snow
+		end
+	end
 end
 
 -- ----- what moves: the lamps, small things on the desk, doors with frames
@@ -581,6 +585,12 @@ end
 for i = 1, 46 do -- rust running down the tin, wet at the foot
 	local side, u = rng:NextInteger(1, 2) * 2 - 3, rng:NextNumber(-42, 42)
 	bx(side * 34.46 - 0.02, side * 34.46 + 0.02, 4, 4 + rng:NextNumber(0.6, 4), u, u + rng:NextNumber(0.5, 3), RUST, "CorrodedMetal", { Transparency = 0.45 })
+end
+
+-- the office: its own plaster over the steel of the shed, a wooden foot and a few pictures of the trade
+for _, q in { { 18, 27.5, { 176, 164, 136 }, "Concrete" }, { 18, 21.2, { 108, 86, 62 }, "WoodPlanks" } } do
+	bx(34.3, 34.45 - (if q[2] < 25 then 0.2 else 0), q[1], q[2], -45, -31.3, q[3], q[4])
+	bx(18.5, 34.3, q[1], q[2], -44.5 - (if q[2] < 25 then 0 else 0.08), -44.35 - (if q[2] < 25 then 0 else 0.08), q[3], q[4])
 end
 
 -- ----- stairs, decks: stringers and edges

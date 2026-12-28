@@ -3696,15 +3696,6 @@
     "Kind": "show",
     "Flag": "alarm",
     "Thin": true
-   },
-   "light": {
-    "color": [
-     255,
-     74,
-     58
-    ],
-    "brightness": 1.6,
-    "range": 22
    }
   },
   {
@@ -3734,15 +3725,6 @@
     "Kind": "show",
     "Flag": "alarm",
     "Thin": true
-   },
-   "light": {
-    "color": [
-     255,
-     74,
-     58
-    ],
-    "brightness": 1.6,
-    "range": 22
    }
   },
   {
@@ -3772,15 +3754,6 @@
     "Kind": "show",
     "Flag": "alarm",
     "Thin": true
-   },
-   "light": {
-    "color": [
-     255,
-     74,
-     58
-    ],
-    "brightness": 1.6,
-    "range": 22
    }
   },
   {
@@ -3810,15 +3783,6 @@
     "Kind": "show",
     "Flag": "alarm",
     "Thin": true
-   },
-   "light": {
-    "color": [
-     255,
-     74,
-     58
-    ],
-    "brightness": 1.6,
-    "range": 22
    }
   },
   {
@@ -3848,15 +3812,6 @@
     "Kind": "show",
     "Flag": "alarm",
     "Thin": true
-   },
-   "light": {
-    "color": [
-     255,
-     74,
-     58
-    ],
-    "brightness": 1.6,
-    "range": 22
    }
   },
   {
@@ -3916,6 +3871,34 @@
    },
    "lamp": "PL",
    "model": "m5:LampPress"
+  },
+  {
+   "name": "PressGlow",
+   "pivot": [
+    -1.6,
+    10.2,
+    -43
+   ],
+   "parts": [
+    {
+     "name": "Glass",
+     "size": [
+      0.25,
+      0.25,
+      0.25
+     ],
+     "at": [
+      -1.6,
+      10.2,
+      -43
+     ],
+     "look": "Lit"
+    }
+   ],
+   "attr": {
+    "Kind": "show",
+    "Flag": "press"
+   }
   }
  ],
  "cameras": [
@@ -6005,6 +5988,121 @@
  ],
  "lamps": [
   {
+   "id": "A1",
+   "kind": "alarm lamp, battery",
+   "pos": [
+    12,
+    15.2,
+    -25.6
+   ],
+   "color": [
+    255,
+    74,
+    58
+   ],
+   "brightness": 1.6,
+   "range": 22,
+   "angle": 0,
+   "aim": null,
+   "zone": "alarm",
+   "lit": 4,
+   "shadow": 0,
+   "flag": "alarm",
+   "flicker": "no"
+  },
+  {
+   "id": "A2",
+   "kind": "alarm lamp, battery",
+   "pos": [
+    -19.599999999999998,
+    14.6,
+    -48
+   ],
+   "color": [
+    255,
+    74,
+    58
+   ],
+   "brightness": 1.6,
+   "range": 22,
+   "angle": 0,
+   "aim": null,
+   "zone": "alarm",
+   "lit": 4,
+   "shadow": 0,
+   "flag": "alarm",
+   "flicker": "no"
+  },
+  {
+   "id": "A3",
+   "kind": "alarm lamp, battery",
+   "pos": [
+    15,
+    14.0,
+    -19.5
+   ],
+   "color": [
+    255,
+    74,
+    58
+   ],
+   "brightness": 1.6,
+   "range": 22,
+   "angle": 0,
+   "aim": null,
+   "zone": "alarm",
+   "lit": 4,
+   "shadow": 0,
+   "flag": "alarm",
+   "flicker": "no"
+  },
+  {
+   "id": "A4",
+   "kind": "alarm lamp, battery",
+   "pos": [
+    1,
+    9.6,
+    1.4
+   ],
+   "color": [
+    255,
+    74,
+    58
+   ],
+   "brightness": 1.6,
+   "range": 22,
+   "angle": 0,
+   "aim": null,
+   "zone": "alarm",
+   "lit": 4,
+   "shadow": 0,
+   "flag": "alarm",
+   "flicker": "no"
+  },
+  {
+   "id": "A5",
+   "kind": "alarm lamp, battery",
+   "pos": [
+    -26,
+    15.2,
+    -34
+   ],
+   "color": [
+    255,
+    74,
+    58
+   ],
+   "brightness": 1.6,
+   "range": 22,
+   "angle": 0,
+   "aim": null,
+   "zone": "alarm",
+   "lit": 4,
+   "shadow": 0,
+   "flag": "alarm",
+   "flicker": "no"
+  },
+  {
    "id": "Y1",
    "kind": "BarnLampTube",
    "pos": [
@@ -6678,6 +6776,29 @@
    "shadow": 0,
    "flag": null,
    "flicker": "no"
+  },
+  {
+   "id": "C4",
+   "kind": "desk lamp",
+   "pos": [
+    3.6,
+    10.4,
+    -8.2
+   ],
+   "color": [
+    255,
+    196,
+    128
+   ],
+   "brightness": 2.4,
+   "range": 14,
+   "angle": 0,
+   "aim": null,
+   "zone": "house",
+   "lit": 4,
+   "shadow": 0,
+   "flag": null,
+   "flicker": "no"
   }
  ],
  "paths": {
@@ -6806,7 +6927,7 @@
     },
     "Cargo": {
      "set": "DK_VanIn",
-     "triangles": 1137,
+     "triangles": 1149,
      "size": [
       6.5651,
       6.5,
@@ -6820,7 +6941,7 @@
     },
     "Cab": {
      "set": "DK_VanIn",
-     "triangles": 1180,
+     "triangles": 1182,
      "size": [
       6.3604,
       6.5,
@@ -7352,6 +7473,20 @@
      "open": 62,
      "with": [
       "GlassFR"
+     ],
+     "openCFrame": [
+      4.7993,
+      4.5,
+      -5.0434,
+      0.4695,
+      0.0,
+      0.8829,
+      0.0,
+      1.0,
+      0.0,
+      -0.8829,
+      0.0,
+      0.4695
      ]
     },
     {
@@ -7369,6 +7504,20 @@
      "open": -62,
      "with": [
       "GlassFL"
+     ],
+     "openCFrame": [
+      -4.7993,
+      4.5,
+      -5.0434,
+      0.4695,
+      0.0,
+      -0.8829,
+      0.0,
+      1.0,
+      0.0,
+      0.8829,
+      0.0,
+      0.4695
      ]
     },
     {
@@ -7383,7 +7532,21 @@
       1,
       0
      ],
-     "open": 62
+     "open": 62,
+     "openCFrame": [
+      4.7735,
+      5.9827,
+      -4.9903,
+      0.4695,
+      0.0,
+      0.8829,
+      0.0,
+      1.0,
+      0.0,
+      -0.8829,
+      0.0,
+      0.4695
+     ]
     },
     {
      "mesh": "GlassFL",
@@ -7397,7 +7560,21 @@
       1,
       0
      ],
-     "open": -62
+     "open": -62,
+     "openCFrame": [
+      -4.7735,
+      5.9827,
+      -4.9903,
+      0.4695,
+      0.0,
+      -0.8829,
+      0.0,
+      1.0,
+      0.0,
+      0.8829,
+      0.0,
+      0.4695
+     ]
     },
     {
      "mesh": "DoorRR",
@@ -7412,7 +7589,21 @@
       0
      ],
      "open": 108,
-     "max": 250
+     "max": 250,
+     "openCFrame": [
+      3.0065,
+      4.85,
+      10.2515,
+      -0.309,
+      0.0,
+      0.9511,
+      0.0,
+      1.0,
+      0.0,
+      -0.9511,
+      0.0,
+      -0.309
+     ]
     },
     {
      "mesh": "DoorRL",
@@ -7430,6 +7621,20 @@
      "max": -250,
      "with": [
       "GlassRL"
+     ],
+     "openCFrame": [
+      -3.0136,
+      4.85,
+      10.2045,
+      -0.309,
+      0.0,
+      -0.9511,
+      0.0,
+      1.0,
+      0.0,
+      0.9511,
+      0.0,
+      -0.309
      ]
     },
     {
@@ -7444,7 +7649,21 @@
       1,
       0
      ],
-     "open": -108
+     "open": -108,
+     "openCFrame": [
+      -3.069,
+      5.9,
+      10.2417,
+      -0.309,
+      0.0,
+      -0.9511,
+      0.0,
+      1.0,
+      0.0,
+      0.9511,
+      0.0,
+      -0.309
+     ]
     },
     {
      "mesh": "SideDoor",
@@ -7455,7 +7674,21 @@
       1
      ],
      "open": 4.35,
-     "note": "first .36 out (+x), then back (+z)"
+     "note": "first .36 out (+x), then back (+z)",
+     "openCFrame": [
+      3.5199,
+      4.46,
+      4.67,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
     },
     {
      "mesh": "WheelFR",

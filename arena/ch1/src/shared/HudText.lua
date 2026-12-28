@@ -1,7 +1,7 @@
 -- THE HIT: every word on the screen while he plays (ReplicatedStorage.HudText, client). Look (ui/final/UI_SPEC.md): what people say and write = black torn strip and Merriweather, everything else NIGHT GLASS and Oswald. Everything to read stands at one place, bottom middle, one thing at a time:
 -- somebody speaks > a message on his phone > what a thing is (caption) > help > somebody mumbles to himself. A lower one waits until the higher one is through.
 -- Speech comes at once, two people at most, the older line goes up. Messages are never lost: cut off too early they come again.
--- What he has to do has its own line right under that. While somebody talks it steps back, and its time runs slower.
+-- What he has to do has its own line right under that. While somebody talks it is gone (never two strips under each other) and its time stands still.
 --
 -- WORDS
 -- T.use(data)                       the words of the part that runs: objectives, phone, captions, hints, names (what is missing: Lines.word)
@@ -90,7 +90,7 @@ local KIND = { -- rank, least = seconds it stays before something of a higher ra
 	hint = { rank = 2, least = 1.2, wait = 6 },
 }
 local AIR = { say = 0.5, other = 0.15 } -- seconds of nothing after speech before something else comes, and between two other things
-local SLOW = 0.4 -- so fast runs the time of what he has to do while somebody talks
+local SLOW = 0 -- so fast runs the time of what he has to do while somebody talks
 local STAY = { goal = 6, recall = 4, caption = 3.5, film = 3.2, hint = 4.5 }
 local LETTERS = 17 -- nobody reads faster than so many letters a second
 local FAR = { calm = 48, shout = 120 } -- studs: from there on his words are not shown
@@ -714,6 +714,7 @@ local function dutyBack(on, seconds) -- somebody talks: it steps back
 	local a = LOOK.back
 	Ui.show(d.card.words, seconds or a.seconds, (on and a.words or 1) * (d.old and LOOK.tick.words or 1))
 	d.card.strip:light(on and a.line or 1, seconds or a.seconds)
+	Ui.show(d.card.root, seconds or a.seconds, on and 0 or 1) -- the owner: never two strips under each other. It is gone while somebody talks and comes back
 end
 local function dutyOff(seconds)
 	local d = duty
@@ -730,7 +731,9 @@ local function dutyOn(words, left, busy)
 	duty = { card = c, words = words, left = left, from = Clock.now() }
 	placeDuty()
 	dutyBack(busy, 0)
-	Ui.show(c.root, LOOK.fade.goal[1])
+	if not busy then
+		Ui.show(c.root, LOOK.fade.goal[1])
+	end
 end
 local function strike(d) -- it is done
 	d.old, d.step, d.left = true, d.from + LOOK.fade.goal[1], math.huge

@@ -329,7 +329,7 @@
   {"model": "PictureHarbour", "at": [-32.4, 6.2, 6.0], "yaw": 90, "folder": "Things", "solid": [], "name": "SalPicA"},
   {"model": "PictureFields", "at": [-32.4, 6.0, 13.0], "yaw": 90, "folder": "Things", "solid": [], "name": "SalPicB"},
   {"model": "PictureRanch", "at": [-8.6, 6.2, 9.0], "yaw": -90, "folder": "Things", "solid": [], "name": "SalPicC"},
-  {"model": "CeilingFan", "at": [-20.5, 7.3, 6.0], "yaw": 0, "folder": "Things", "solid": [], "name": "SalFan"},
+  {"model": "CeilingFan", "at": [-20.5, 8.5, 6.0], "yaw": 0, "folder": "Things", "solid": [], "name": "SalFan"},
   {"model": "MantelClock", "at": [-24.6, 3.4, 18.0], "yaw": 180, "folder": "Things", "solid": [], "name": "SalClock"},
   {"at": [-29.0, 0, 7.4], "folder": "Things", "solid": [[0, 1.2, 0, 1.0, 2.4, 1.0]], "parts": [["c", 0.24, 1.35, 1.35, 0, 2.3, 0, 0, 0, 90, [138, 40, 32], "SmoothPlastic", ""], ["c", 2.2, 0.26, 0.26, 0, 1.1, 0, 0, 0, 90, [92, 94, 96], "Metal", ""], ["c", 0.1, 1.2, 1.2, 0, 0.05, 0, 0, 0, 90, [92, 94, 96], "Metal", ""]], "name": "SalStool1"},
   {"at": [-26.6, 0, 7.4], "folder": "Things", "solid": [[0, 1.2, 0, 1.0, 2.4, 1.0]], "parts": [["c", 0.24, 1.35, 1.35, 0, 2.3, 0, 0, 0, 90, [138, 40, 32], "SmoothPlastic", ""], ["c", 2.2, 0.26, 0.26, 0, 1.1, 0, 0, 0, 90, [92, 94, 96], "Metal", ""], ["c", 0.1, 1.2, 1.2, 0, 0.05, 0, 0, 0, 90, [92, 94, 96], "Metal", ""]], "name": "SalStool2"},
