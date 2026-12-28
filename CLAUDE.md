@@ -15,6 +15,9 @@
 - Never write tokens, keys, relay URLs or the user's email into `brain/`.
 
 ## ALWAYS USE SKILLS (user, 2026-12-18, "important")
+- **ANTIALGORITHM, EVERY TIME (user, 2026-12-28, "use it for EVERY SHIF NEEEDED, new rule")**: load the `antialgorithm` skill before anything creative: ideas, thumbnails, icons, logos, UI, names, texts, slogans, videos, maps, models, game features. Name the obvious pick first, then do not use it. For visuals read its `visuals.md` too.
+  - Run its scripts with `ANTIALGORITHM_HISTORY=brain/antialgorithm.jsonl`, so every chat sees which ideas were used already.
+  - The user's own rules always win over it (real game models only, simple UI, no clickbait). Not for bug fixes or things the user already decided.
 - Every script, animation, VFX, model or game-feel task: first load the matching skills/plugins (project skills in `.claude/skills/`, plugin skills, catalog skills) with the Skill tool and follow them. Every time, no skipping.
 - Animation: roblox-animation-craft + roblox-animation + roblox-animations + scenario-roblox-animation + animation-systems + game-feel; viewmodel/camera: roblox-camera.
 - Blender: blender-core + blender-animation / blender-character-rigging / blender-hardsurface-modeling / blender-game-optimization / blender-export-pipelines (+ scenario-blender-animation, rigging-animation, 3d-modeling).
