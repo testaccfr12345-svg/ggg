@@ -54,8 +54,12 @@ local function put(parent, model, cf, name) -- a finished model of the catalog a
 	m.Parent = parent
 	return m
 end
-local LOOKS = K.data("arena/ch1/film/sets/looks.json") -- made by film/sets/make/register.py: what every mesh wears
+local LOOKS = K.data("looks.json") -- made by film/sets/make/register.py: what every mesh wears
 local function kit(name, near) -- a model of film/sets, models/house, models/square, models/money with its pictures. near = it comes right in front of the eye
+	if not LOOKS[name] then
+		K.say("careful: " .. name .. " is missing, its place stays empty (film/sets/make/register.py)")
+		return K.new("Model", nil, { Name = name })
+	end
 	local m = K.model(name, near and "Precise" or nil)
 	for _, p in m:GetChildren() do
 		local s = LOOKS[name][p.Name]
@@ -173,8 +177,9 @@ local function shop(clean)
 	else
 		put(m, "MarcoBoards", OUT * CF(26.65, 0.05, -59.95), "Boards")
 		put(m, "MarcoCandles", OUT * CF(26.7, 0, -58.4), "Candles")
-		add(rest, "Hd_BeamPile", CF(-4.4, 0, -15) * A(0, rad(74), 0))
-		add(rest, "Hd_BeamLong", CF(0.4, 2.55, -14.6) * A(0, rad(24), 0) * A(0, 0, rad(-27)))
+		-- Map_M1 stands a burnt steel cabinet at x -2.3 to -0.2, z -14.2 to -11.2: that place and the way to it stay free
+		add(rest, "Hd_BeamPile", CF(-5.3, 0, -16.2) * A(0, rad(90), 0))
+		add(rest, "Hd_BeamLong", CFrame.fromMatrix(V(0.45, 2.45, -17.6), V(6.1, 4.8, 6).Unit, V(-0.37, 0.87, -0.32).Unit)) -- fell from the ceiling onto the cab of the truck
 		add(rest, "Hd_BeamBroken", CF(5.6, 0, -4.4) * A(0, rad(-38), 0))
 		add(rest, "Hd_AshHeap", CF(-5.4, 0, -9.4) * A(0, rad(30), 0))
 		add(rest, "Hd_AshHeap", CF(4.6, -0.12, -6.2) * A(0, rad(200), 0))

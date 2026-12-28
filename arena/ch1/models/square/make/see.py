@@ -108,9 +108,9 @@ def load(name, folder=None):
     """picture set as light values with small copies"""
     k = (name, folder)
     if k not in _sets:
-        d = folder or OUT + '/tex'; C = Image.open(f'{d}/T_{name}_C.png'); w, h = C.size; a = np.asarray(C.convert('RGBA'), F) / 255
+        d = folder or OUT + '/tex'; C = Image.open(f'{d}/{name}_C.png'); w, h = C.size; a = np.asarray(C.convert('RGBA'), F) / 255
         def g(q, m, dflt):
-            f = f'{d}/T_{name}_{q}.png'
+            f = f'{d}/{name}_{q}.png'
             if not os.path.exists(f): return np.broadcast_to(np.array(dflt, F), (h, w, len(dflt)))
             im = Image.open(f).convert(m); im = im.resize((w, h), Image.BICUBIC) if im.size != (w, h) else im; x = np.asarray(im, F) / 255; return x if x.ndim == 3 else x[..., None]
         x = np.concatenate([lin(a[..., :3]), a[..., 3:4], g('N', 'RGB', (.5, .5, 1.)), g('R', 'L', (.6,)), g('M', 'L', (0.,))], 2).astype(F); L = [x]

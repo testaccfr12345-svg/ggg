@@ -1,4 +1,5 @@
 # Small things of the film: wrench, brass nut, chain, torch, paper bag, can, rag, envelope, sockets, keys, the hand with the ring, main switch, calendar, newspaper, tyres, steel cabinet, tool board, the old wires.
+# bits.py shape bake paint write [small]: small = only the set FilmBits, tool board and tyres stay as they are
 # Picture sets FilmBits (small things and papers, 1024) and FilmWall (tool board, cabinet, tyres, wires, 1024)
 import os, sys, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -6,6 +7,7 @@ import base
 from base import np
 from surf import *
 import fam
+SMALL = 'small' in sys.argv; sys.argv = [a for a in sys.argv if a != 'small']
 BL = [m for m in sys.argv[1:] if m != 'paint'] or len(sys.argv) < 2
 if BL: from kit import *
 import math
@@ -157,19 +159,30 @@ W_ = {'Wrench': 1.5, 'Nut': 2.6, 'Strand': 2.2, 'ChainLying': 2.0, 'Torch': 2.4,
 
 def shape():
     reset(); o = {n: f().obj(n, 35) for n, f in UNITS.items()}; print({n: tris(q) for n, q in o.items()}); pack(list(o.values()), 1024, 3, weights=W_); save('bits')
+    if SMALL: return
     reset(); o = {n: f().obj(n, 38) for n, f in WALL.items()}; print({n: tris(q) for n, q in o.items()}); pack(list(o.values()), 1024, 3, weights={'ToolBoard': 1.35, 'Wires': .8, 'Tyres': .8, 'Cabinet': .8}); save('wallbits')
 def bake():
-    O = load('bits'); buffers('film_bits', [[O[n]] for n in UNITS], ground=False, wear=.03, round_=.018, ao=.5, cav=.08, rays=18); O = load('wallbits'); buffers('film_wall', [[O[n]] for n in WALL], ground=False, wear=.05, round_=.03, ao=.8, rays=18)
+    O = load('bits'); buffers('film_bits', [[O[n]] for n in UNITS], ground=False, wear=.03, round_=.018, ao=.5, cav=.08, rays=18)
+    if SMALL: return
+    O = load('wallbits'); buffers('film_wall', [[O[n]] for n in WALL], ground=False, wear=.05, round_=.03, ao=.8, rays=18)
 
 
-FT = '/usr/share/fonts/truetype/'
+FT = '/usr/share/fonts/truetype/'; HERE_ = os.path.dirname(os.path.abspath(__file__))
 def font(n, size): return ImageFont.truetype({'sans': FT + 'liberation/LiberationSans-Bold.ttf', 'reg': FT + 'liberation/LiberationSans-Regular.ttf', 'narrow': FT + 'liberation/LiberationSansNarrow-Bold.ttf', 'serif': FT + 'liberation/LiberationSerif-Bold.ttf', 'serifreg': FT + 'liberation/LiberationSerif-Regular.ttf'}[n], size)
 def cross(d, x, y, s, r, col=(196, 44, 34)): # drawn by hand with a thick marker
     for sg in (1, -1):
         a = [(x - s + r.uniform(-3, 3), y - sg * s + r.uniform(-4, 4)), (x + r.uniform(-3, 3), y + r.uniform(-3, 3)), (x + s + r.uniform(-3, 3), y + sg * s + r.uniform(-4, 4))]; d.line(a, fill=col, width=9, joint='curve'); [d.ellipse([p[0] - 4, p[1] - 4, p[0] + 4, p[1] + 4], fill=col) for p in a]
+def desert(W, H, seed=4): # the picture of a cheap calendar: a road into dry hills, printed long ago, the colours have gone soft
+    y, x = np.mgrid[0:H, 0:W].astype(np.float32); u = x / W; g = np.random.default_rng(seed); k = (y / H)[..., None]
+    im = np.array([92, 128, 138], np.float32) * (1 - k * 1.5).clip(0, 1) + np.array([226, 190, 142], np.float32) * (k * 1.5).clip(0, 1); s = np.exp(-(((x - .74 * W) ** 2 + (y - .40 * H) ** 2) / (2 * 26 ** 2)))[..., None]; im = im + (np.array([255, 236, 190]) - im) * s * .9
+    line = lambda base, amp, f: base * H - amp * H * sum(np.sin(u[0] * TAU * f * 1.9 ** o + g.uniform(0, 6.3)) / 1.7 ** o for o in range(6)) / 2.2
+    for base, amp, f, c in ((.60, .10, 1.1, (150, 136, 128)), (.68, .09, 1.7, (150, 112, 86)), (.79, .035, 1.2, (138, 98, 62))):
+        h = line(base, amp, f); m = np.clip(y - h[None], 0, 1)[..., None]; shade = 1 + .22 * np.sin(x * .11 + 5 * np.sin(x * .023) + (y - h[None]) * .30)[..., None] * np.exp(-(y - h[None]).clip(0) / 22)[..., None]; im = im * (1 - m) + np.array(c, np.float32) * shade * m
+    v = ((y / H - .775) / .225).clip(0, 1); mid = (.46 + .05 * np.sin(v * 2.4)) * W; road = (np.abs(x - mid) < 3 + 74 * v ** 1.4) & (v > 0); im[road] = np.array([86, 82, 78]); im[road & (np.abs(x - mid) < .6 + 2.4 * v) & (np.sin(18 / (v + .12)) > .1)] = (206, 184, 120)
+    q = im.mean(2, keepdims=True); im = q + (im - q) * .72; im = im * .88 + 26 + g.normal(0, 5, im.shape); return Image.fromarray(im.clip(0, 255).astype(np.uint8))
 def calendar(room=False): # eight weeks on one sheet, no month, no make. Fridays crossed. today (row 5) is not. In the room three more crosses came after it
     W, H = 600, 880; im = Image.new('RGB', (W, H), (226, 218, 198)); d = ImageDraw.Draw(im); r = random.Random(11)
-    d.rectangle([24, 24, W - 24, 250], fill=(94, 124, 128)); d.polygon([(24, 190), (180, 120), (300, 176), (430, 98), (W - 24, 180), (W - 24, 250), (24, 250)], fill=(150, 108, 74)); d.polygon([(260, 250), (330, 150), (344, 150), (420, 250)], fill=(82, 78, 74)); d.ellipse([452, 50, 506, 104], fill=(232, 196, 120)); d.rectangle([24, 24, W - 24, 250], outline=(70, 66, 58), width=3)
+    im.paste(desert(W - 48, 226), (24, 24)); d.rectangle([24, 24, W - 24, 250], outline=(84, 80, 68), width=2)
     f = font('sans', 34); X = [70 + i * 77 for i in range(7)]
     for i, c in enumerate('MTWTFSS'): d.text((X[i] - f.getlength(c) / 2, 274), c, fill=(176, 52, 40) if i == 4 else (60, 58, 54), font=f)
     d.line([(30, 320), (W - 30, 320)], fill=(120, 114, 100), width=2); f = font('reg', 31); n = -2 # the first Friday is the 2nd, the month has 30 days: so the fire was on Friday the 30th
@@ -183,20 +196,17 @@ def calendar(room=False): # eight weeks on one sheet, no month, no make. Fridays
 def news():
     W, H = 920, 720; im = Image.new('RGB', (W, H), (204, 198, 184)); d = ImageDraw.Draw(im); r = random.Random(5); ink = (44, 42, 40)
     d.line([(30, 34), (W - 30, 34)], fill=ink, width=3); d.line([(30, 44), (W - 30, 44)], fill=ink, width=1)
-    for i, t in enumerate(('GARAGE FIRE:', 'OLD WIRING TO BLAME')): f = font('serif', 96 if i == 0 else 78); d.text((36, 62 + i * 104), t, fill=ink, font=f)
-    px = [430, 300, 884, 640]; d.rectangle(px, fill=(120, 116, 108)); d.polygon([(430, 300), (884, 300), (884, 392), (430, 356)], fill=(86, 82, 78)); d.rectangle([540, 420, 790, 640], fill=(26, 24, 24)); [d.line([(540, 430 + i * 17), (790, 432 + i * 17)], fill=(92, 88, 82), width=5) for i in range(6)]; d.polygon([(500, 640), (560, 380), (600, 300), (770, 300), (800, 380), (830, 640), (790, 640), (790, 420), (540, 420), (540, 640)], fill=(56, 53, 51)); d.rectangle([470, 330, 850, 372], fill=(70, 66, 62)); d.rectangle(px, outline=ink, width=2)
-    q = im.crop(px); e = ImageDraw.Draw(q); e.rectangle([396, 218, 460, 330], fill=(24, 23, 24)); e.ellipse([410, 196, 440, 232], fill=(22, 21, 22)); e.pieslice([352, 128, 500, 262], 180, 360, fill=(12, 12, 13)); [e.pieslice([352 + i * 37, 186, 389 + i * 37, 206], 180, 360, fill=(116, 112, 104)) for i in range(4)]; e.line([(425, 130), (425, 262)], fill=(12, 12, 13), width=4); im.paste(q, px[:2]) # somebody stands there under a black umbrella
-    for c, (x0, x1, y0, y1) in enumerate(((36, 220, 300, 690), (232, 416, 300, 690), (430, 884, 658, 690))):
-        y = y0
-        while y < y1: w = (x1 - x0) * (1 if r.random() > .14 else r.uniform(.3, .8)); x = x0; 
-        # every line is made of words, too small to read
-        while y < y1:
-            break
-        y = y0
-        while y < y1:
+    for i, t in enumerate(('GARAGE FIRE:', 'OLD WIRING TO BLAME')): f = font('serif', next(s for s in range(118, 20, -1) if font('serif', s).getlength(t) < W - 72)); d.text((34, 52 + i * 124), t, fill=ink, font=f)
+    px = [430, 300, 884, 640]; shot = HERE_ + '/firephoto.png' # the photo: our own picture 2 out of the engine (film/tools/preview.py stills S18@2.2), printed with dots
+    if os.path.exists(shot):
+        a = np.asarray(Image.open(shot).convert('L').resize((px[2] - px[0], px[3] - px[1])), np.float32) / 255; a = ((a - a.min()) / (np.percentile(a, 99.5) - a.min())).clip(0, 1) ** .62; y, x = np.mgrid[0:a.shape[0], 0:a.shape[1]]; dots = .5 + .25 * (np.cos((x + y) * 1.05) + np.cos((x - y) * 1.05)); a = np.clip((a - dots) * 2.4 + .5, 0, 1) * .55 + a * .45
+        im.paste(Image.fromarray((np.array([38, 36, 35]) + a[..., None] * np.array([166, 160, 146])).astype(np.uint8)), px[:2])
+    else: d.rectangle(px, fill=(70, 68, 64))
+    q = im.crop(px); e = ImageDraw.Draw(q); e.rectangle([-30, 214, 26, 330], fill=(24, 23, 24)); e.ellipse([-4, 192, 26, 228], fill=(22, 21, 22)); e.pieslice([-74, 122, 78, 262], 180, 360, fill=(11, 11, 12)); [e.pieslice([-74 + i * 38, 182, -36 + i * 38, 203], 180, 360, fill=(116, 112, 104)) for i in range(4)]; e.line([(12, 124), (12, 262)], fill=(11, 11, 12), width=4); im.paste(q, px[:2]) # at the left edge, cut off by the frame, somebody stands under a black umbrella. Nobody mentions it
+    for x0, x1, y0, y1 in ((36, 220, 300, 690), (232, 416, 300, 690), (430, 884, 658, 690)): # the columns: lines made of words, too small to read
+        for y in range(y0, y1, 14):
             x = x0; end = x0 + (x1 - x0) * (1 if r.random() > .14 else r.uniform(.3, .8))
             while x < end - 8: l = r.uniform(12, 46); d.line([(x, y), (min(x + l, end), y)], fill=(96, 92, 86), width=5); x += l + 8
-            y += 14
     return im
 
 
@@ -212,6 +222,7 @@ def paint():
     [T.groove([(0, .605, 0)] + [(math.sin(a) * r, y, -math.cos(a) * r) for r, y in ((.18, .59), (.38, .535), (.54, .42), (.63, .26), (.655, .10), (.64, 0))], .012, .003, .30, only='Cap') for a in np.linspace(0, TAU, 7)[:-1]]
     T.groove([(-.5, .06, -.30), (0, .06, -.02), (.5, .06, -.30)], .012, .004, .22, only='Envelope'); i = np.nonzero(T._near('Can'))[0]; x = T.P[i][:, 0]; m = np.maximum(step(-np.abs(np.abs(x) - .335), -.03, -.015), 0); T.C[i] += (lin((168, 168, 164)) - T.C[i]) * m[:, None]; T.R[i] += (.3 - T.R[i]) * m; m = step(-np.abs(x - .02), -.10, -.092); T.C[i] += (lin((224, 214, 190)) - T.C[i]) * (m * .9)[:, None]
     T.bumps([(0, 0, z) for z in np.linspace(-.14, .18, 14)], .09, .0, 0, only='Torch') if 0 else None; T.height(lambda P, N: .004 * (np.sin(P[:, 2] * 210) > 0) * ((P[:, 2] > -.10) & (P[:, 2] < .19)), 'Torch'); T.save('FilmBits', rsize=512)
+    if SMALL: return
     T = Set('film_wall'); g = lambda col: (lambda c: plastic(c, col, .45, scratch=.6, grime=.6, dust=.15))
     T.paint({'ply': lambda c: painted(wood_(c), (0, 0, 0)) if 0 else wood(c, 'wood_planks', (108, 112, 92), sat=.4, keep=.8, vary=.05, wear=.5, grime=.8, salt=0, split=0), 'tool': tool(), 'iron': tool((74, 76, 78), .4), 'wood': lambda c: wood(c, 'raw_plank_wall', (150, 116, 76), sat=.6, keep=.9, wear=.5, grime=.6, salt=0), 'redgrip': g((172, 36, 28)), 'yellowgrip': g((190, 140, 40)), 'blackgrip': g((32, 32, 34)), 'redbox': lambda c: painted(c, (150, 36, 28), .45, chips=.35, tile=1.6, grime=.6, dust=.3), 'tyre': lambda c: rubber(c, (32, 32, 33), dust=.6), 'pipe': lambda c: steel(c, (96, 96, 94), .5, rust=.5),
              'greycab': lambda c: painted(c, (88, 98, 96), .5, chips=.34, tile=3.5, grime=.6, dust=.4, foot=.5, footc=(80, 72, 62), scratch=.5), 'kraftbox': lambda c: flat(c, (150, 116, 78), .9, .5, .3), 'wire': lambda c: cloth(c, (34, 31, 29), None, .5, .6), 'wirered': lambda c: cloth(c, (96, 36, 28), None, .5, .6), 'tape': lambda c: plastic(c, (24, 24, 26), .4), 'brass': tool((190, 120, 60), 0), 'greybox': lambda c: painted(c, (104, 110, 108), .5, chips=.35, tile=2, grime=.8, dust=.4)})
@@ -226,6 +237,7 @@ def paint():
 def write_():
     O = load('bits'); S = {'set': 'FilmBits'}
     for n in UNITS: write(n if n.startswith('Calendar') or n == 'News' else 'Film' + n, {n: (O[n], S)}, family='film', pivot='see bits.py')
+    if SMALL: return
     O = load('wallbits'); S = {'set': 'FilmWall'}
     for n in WALL: write('Film' + n, {n: (O[n], S)}, family='film', pivot='see bits.py')
 

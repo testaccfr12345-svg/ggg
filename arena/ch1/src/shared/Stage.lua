@@ -920,7 +920,7 @@ function Stage.play(id, o)
 		if mixer ~= false then
 			pcall(function()
 				local M = require(here:FindFirstChild("Mix"))
-				M.state("scene")
+				M.state("stage")
 				shell:own(function()
 					M.state("play")
 				end)

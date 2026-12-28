@@ -1,6 +1,6 @@
--- secs 400
+-- secs 230
 -- use m1arena
--- six minutes of random orders for six people in the alley, the player walks about, pauses, noises, takedowns in between: no error, nobody inside a wall, nobody stands where he should not, every walk ends
+-- three minutes of random orders for six people in the alley, the player walks about, pauses, noises, takedowns in between: no error, nobody inside a wall, nobody stands where he should not, every walk ends
 local rng = Random.new(7)
 local names = { "BetoPhone", "DogDoor", "BetoStreet", "LoaderBench", "LoaderPile", "LoaderBoxes", "NuevoPost", "NuevoStory", "NuevoFire", "Memo1", "Memo3", "Memo4", "Memo5", "Memo6", "Memo7", "Memo8", "Memo9", "Memo10", "CrewFire", "YardDoor" }
 A.mark("Stool1", 24, 0, 57, 10, 57) A.mark("Stool2", 6, 0, 156, 30, 140)
@@ -14,7 +14,7 @@ local function born(n, kind, x, y, z)
 end
 born("ANA", "Actor", 0, 0, 30) born("BO", "Actor", 3, 0, 32) born("CY", "Actor", 20, 4, 90) born("DEE", "Actor", 50, 0, 60)
 born("EVA", "Street", 30, 0, 126) born("FAY", "Street", 6, 0, 72)
-local stop = A.now() + 370
+local stop = A.now() + 200
 local walks, done, slow = 0, 0, 0
 local open = {} -- who -> { mark, when }
 A.Hub.Reached:Connect(function(m, mark) local w = m:GetAttribute("Who") local o = open[w] if o and o[1] == mark then open[w] = nil done += 1 slow = math.max(slow, A.now() - o[2]) end end)

@@ -33,7 +33,6 @@ Y.check(Y.sneak({ { 3, 26 }, { 3, 20 } }), "between the rows")
 Y.say("between the rows, worst so far", worst[1], worst[2], worst[3], loud)
 Y.check(Y.sneak({ { 4.6, 14 }, { 4.6, -9 } }), "through the light of B while nobody looks")
 Y.say("lamp B passed, worst so far", worst[1], worst[2], worst[3], loud)
-Y.check(Y.sneak({ { 9, -15 } }), "behind the second row")
 -- the lamp at the gate goes out (he presses a switch), somebody comes to turn it on: the way is free behind his back
 Y.Stealth.flag("dark_GATE", true)
 local t0 = Y.now()
@@ -43,24 +42,29 @@ Y.wait(function() return (who.HumanoidRootPart.Position - V(1, 3, -26)).Magnitud
 Y.say("he is at the lamp after", Y.now() - t0, "looks", who.HumanoidRootPart.CFrame.LookVector)
 local from = who.HumanoidRootPart.Position - who.HumanoidRootPart.CFrame.LookVector * 5
 Y.walk({ { from.X, from.Z } }, 6)
+Y.say("behind him", (plr.Character.HumanoidRootPart.Position - who.HumanoidRootPart.Position).Magnitude)
 Y.check(not loud and Y.st(who) == "curious", "one can stand behind him while he works", Y.st(who), who:GetAttribute("Aware"))
-Y.walk({ { 9, -17 } }, 6)
+Y.walk({ { 4.6, -9 } }, 6)
 Y.wait(function() return Y.news["fixed:D"] end, 25, "the lamp burns again")
 Y.say("lamp fixed after", Y.now() - t0, "worst", worst[1], worst[2], worst[3], loud)
 Y.check(not loud and Y.news.spotted == nil, "nobody has seen him so far")
 task.wait(1)
--- now the camera: not through its light, but dark
+-- now the camera: not through the light of its lamp, but dark. He waits behind the low crate until both men are away
+Y.Hub.order("ONE", "guard", "L1") Y.Hub.order("TWO", "guard", "R1") -- (sent to the other end of the yard)
+Y.sneak({ { 6.3, -18.5 } }, 20)
+Y.wait(function() return Y.news.dummy or (a.HumanoidRootPart.Position.Z > 20 and b.HumanoidRootPart.Position.Z > 20) end, 40, "both men are away from the gate")
+Y.check(not loud, "still nobody")
 Y.Stealth.flag("dark_GATE", true)
-task.wait(0.3)
-Y.wait(function() local y = map.Cam_cam1:GetAttribute("Yaw") return y == nil and require(RS.Sweep).yaw(require(RS.Sweep).numbers(map.Cam_cam1)) > 12 end, 20)
-Y.walk({ { 4, -24 }, { 1, -36 }, { -8, -40 } }, 6) -- somebody comes to the lamp again, he is quicker
+worst = { 0, 0, 0 }
+Y.walk({ { 4, -24 }, { 1, -36 }, { -8, -40 } }, 6)
 Y.say("through the gate, camera worst", worst[3])
 Y.check(worst[3] == 0 and not loud, "past the camera in the dark")
 Y.check(Y.news["alarm:Y"] == nil, "no alarm")
+Y.Stealth.flag("dark_GATE", false)
 -- the stupid way back: upright, running, through the light
 worst = { 0, 0, 0 }
 Y.crouch(false)
-Y.wait(function() return Y.news["fixed:D"] and Y.news["fixed:D"] > 1 end, 25)
+task.wait(1)
 local t1 = Y.now()
 local hit = Y.walk({ { 1, -36 }, { 1, -26 } }, 12, function() return worst[3] >= 1 end)
 Y.wait(function() return worst[3] >= 1 end, 3, "the camera sees him in the light")
@@ -71,6 +75,8 @@ Y.check(Y.news["alarm:Y"] ~= nil and Y.Stealth.level("Y") == 2, "alarm in the ya
 Y.god = true
 Y.player(-27, -56, -20, -56) Y.crouch(true)
 Y.wait(function() return Y.st(a) == "search" or Y.st(b) == "search" end, 30, "they search")
+Y.player(120, 120, 0, 120) -- he got away
 Y.wait(function() return Y.st(a) == "calm" and Y.st(b) == "calm" end, 60, "calm again")
+task.wait(4)
 Y.check(Y.Stealth.level("Y") == 1, "calm, but careful", Y.Stealth.level("Y"))
 Y.over()

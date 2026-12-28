@@ -39,6 +39,19 @@ def pallet():
     return s
 
 
+GUN = [(-1.72, -.24, .05, .05), (-1.66, -.31, .10, .11), (-1.12, -.20, .11, .12), (-.74, -.15, .13, .13), (-.66, -.44, .13, .12), (-.46, -.47, .14, .12), (-.36, -.17, .15, .14), (-.20, -.18, .15, .14), (-.12, -.62, .15, .12), (.12, -.70, .15, .11), (.22, -.17, .15, .13), (.92, -.12, .12, .11), (1.02, -.07, .06, .07), (1.62, -.06, .05, .05), (1.68, -.03, .02, .02)]   # x, both sides, height: stock, grip, magazine, barrel
+
+
+def wrapped(f, Q, o, k):
+    """a long gun in oiled cloth that lies on its side in the straw: only what looks out. k = -1: the other way round"""
+    def ring(x, a, b, h): w = b - a; e = min(.08, w * .3); return [(k * x, y, k * z) for z, y in ((a - .02, -.05), (a + e * .3, h * .72), (a + e * 1.3, h), (b - e * 1.3, h), (b - e * .3, h * .72), (b + .02, -.05))]
+    R_ = [ring(*g) for g in GUN]; v = [tuple(o + Q @ Vector(p)) for r in R_ for p in r]; n = 6; F, U = [], []
+    for i in range(len(R_) - 1):
+        for j in range(n - 1): F.append((i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j)); U.append([(R_[q][m][0] * k, -R_[q][m][2] * k - (.04 if m == n - 1 else -.04 if m == 0 else 0)) for q, m in ((i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j))])
+    f.add(v, F, 'wrap', True, U)
+    for x, a, b, h in ((-1.42, -.27, .11, .125), (-.88, -.17, .125, .135), (.36, -.165, .148, .135), (1.22, -.07, .06, .07)): f.tube([o + Q @ Vector(p) for p in ring(x, a, b, h)], .020, 'cord', 4, caps=False, k=.8)
+
+
 def crate():
     """transport crate 4.7 x 1.35 x 1.75, opens to +z, hinge at the back (z -.88)"""
     b, l, f = Shape(), Shape(), Shape(); L, W, t = 4.7, 1.75, .09
@@ -57,11 +70,7 @@ def crate():
     for x in (-1.6, 1.6): l.box((x, 1.345, 0), (.24, .07, W - .06), 'crate', skip='y'); l.box((x * .62, 1.19, 0), (.22, .06, W - .34), 'crate', skip='Y')
     for x in (-1.15, 1.15): l.box((x, 1.205, W / 2 + .035), (.16, .22, .03), 'band'); l.box((x, 1.318, -W / 2 + .30), (.16, .022, .62), 'band', skip='y'); l.box((x, 1.20, -W / 2 - .02), (.16, .24, .03), 'band')
     r = R(3); bump = [[r.uniform(-.07, .07) for _ in range(8)] for _ in range(16)]; f.grid(lambda u, v: ((u - .5) * (L - .19), .66 + bump[int(u * 14)][int(v * 6)] + (.13 if v in (0, 1) or u in (0, 1) else 0), (.5 - v) * (W - .19)), 14, 6, 'straw')
-    prof = [(-2.02, .05, .05), (-1.95, .10, .15), (-1.35, .10, .17), (-1.05, .09, .10), (-.62, .12, .13), (-.40, .13, .21), (-.15, .13, .14), (.55, .11, .11), (.95, .08, .09), (1.70, .06, .06), (1.80, .03, .04)]   # long things in cloth: thick end, thin end, one bulge
-    for i, (z, a, k) in enumerate(((-.50, 2.5, 1), (.02, -2.0, -1), (.52, 1.5, 1))):
-        Q = RY(a); n = 8; ring = [[Q @ Vector((k * x, .80 + .02 * i + h * math.sin(2 * math.pi * j / n) * 1.0, w * math.cos(2 * math.pi * j / n) * 1.25)) + Vector((.05 * i, 0, z)) for j in range(n)] for x, w, h in prof]; per = [.12 * j for j in range(n + 1)]
-        f.add([p for q in ring for p in q], [(q * n + j, q * n + (j + 1) % n, (q + 1) * n + (j + 1) % n, (q + 1) * n + j)[::-k] for q in range(len(prof) - 1) for j in range(n)], 'wrap', True, [[(prof[q][0], per[j]), (prof[q][0], per[j + 1]), (prof[q + 1][0], per[j + 1]), (prof[q + 1][0], per[j])][::-k] for q in range(len(prof) - 1) for j in range(n)])
-        for x, rr in ((-1.62, .165), (-.80, .125), (.28, .125), (1.30, .085)): c = Q @ Vector((k * x, 0, 0)); f.lathe((c.x + .05 * i, .80 + .02 * i, c.z + z), [(rr, -.03), (rr + .02, 0), (rr, .03)], 'cord', 7, 'x', Q, k=.8)
+    for i, (z, a, k) in enumerate(((-.44, 2.0, 1), (.12, -1.6, -1), (.60, 1.2, 1))): wrapped(f, RY(a), Vector((.10 * k, .745 + .012 * i, z)), k)
     return b, l, f
 
 
@@ -123,7 +132,7 @@ def paint():
         tape(T, n, x, y, z)
         for sg in (1, -1): T.stamp(white([(big, 1.), (small, .55)], 110, 'sans'), (0, y * .56, sg * z / 2), (sg, 0, 0), (0, 1, 0), x * .52, None, .1, (52, 40, 32), .85, .85, only=n, worn=.36, seed=sg + 2)
     for i, (x, y, w, h, a, l) in enumerate(PAPER):
-        q = np.radians(a); T.stamp(sheets()[i], (x, y, .09), (np.cos(q), np.sin(q), 0), (-np.sin(q), np.cos(q), 0), w, h, .2, None, 1, .82, only='Notice', face=.2)
+        q = np.radians(a); T.stamp(sheets()[i], (x, y, .09), (np.cos(q), np.sin(q), 0), (-np.sin(q), np.cos(q), 0), w, h, .2, None, 1, .82, only='Notice', face=.2, surf=f'paper{i}')
     T.bumps([(x + dx, y + h / 2 - .06, .08) for (x, y, w, h, a, l) in PAPER for dx in (0,)], .032, .03, .5, (150, 40, 30), 'Notice', .35)
     T.save('DK_Goods', rsize=512)
 
@@ -194,27 +203,31 @@ def sheets():
 def write_():
     O = load('goods'); S = {'set': 'DK_Goods'}; W = lambda n, *a, **k: write(n, *a, **k); r = R(2)
     W('Pallet', {'Pallet': (O['Pallet'], S)}, 'boards run along x', [BOX(0, .24, 0, 4, .48, 3.34)], tags=['wood'], kind='wood')
-    p = together(None, [(O['Pallet'], r.uniform(-.06, .06), i * .48, r.uniform(-.05, .05), (180 if i % 2 else 0) + r.uniform(-2.5, 2.5)) for i in range(8)], 'PS'); cull(p, n=160, res=900); W('PalletStack', {'Pallets': (p, S)}, 'cover for a crouching man', [BOX(0, 1.92, 0, 4.05, 3.84, 3.4)], tags=['cover', 'wood'], kind='wood')
+    stack = lambda y=0: [(O['Pallet'], r.uniform(-.06, .06), y + i * .4535, r.uniform(-.05, .05), (180 if i % 2 else 0) + r.uniform(-2.5, 2.5)) for i in range(7)]; p = together(None, stack(), 'PS'); cull(p, n=160, res=900); W('PalletStack', {'Pallets': (p, S)}, 'seven pallets, 3.2 high: cover for a crouching man', [BOX(0, 1.6, 0, 4.05, 3.2, 3.4)], tags=['cover', 'wood'], kind='wood')
     for n in 'ABC': W('SaltSack' + n, {'Sack': (O['Sack' + n], S)}, 'lies flat, 25 kg. A, B, C = three different ones, put them down at random turns', [BOX(0, .23, 0, 1.95, .44, 1.3)], tags=['breakable'], kind='salt')
-    low = []
-    for i, n in enumerate(('SackA', 'SackB', 'SackC')): q = sack(seed=i + 3, h=(.47, .45, .49)[i], sag=0, n=14, st=9).obj(n + 'l', 60); adopt(q, O[n]); low.append(slimsack(q))
-    pl = [(O['Pallet'], 0, 0, 0, 0)]; sk = []
-    for l in range(7):
-        y = .475 + l * .462; f = 1 if l % 2 else -1
-        for x, z, a in ((-1.01, 1.0 * f, 0), (1.01, 1.0 * f, 0), (-1.34, -.67 * f, 90), (0, -.67 * f, 90), (1.34, -.67 * f, 90)):
-            if l == 6 and (x, a) in ((1.01, 0), (1.34, 90)): continue
-            sk.append((low[r.randrange(3)], x + r.uniform(-.05, .05), y, z + r.uniform(-.05, .05), a + (180 if r.random() > .5 else 0) + r.uniform(-3, 3)))
-    a = together(None, pl, 'PA'); b = together(None, sk, 'SK'); cull(b, [a], n=220, res=1000); cull(a, [b], n=160, res=900); W('SaltPallet', {'Sacks': (b, S), 'Pallet': (a, S)}, 'pallet with 33 sacks, cover for a crouching man', [BOX(0, 1.95, 0, 4.1, 3.55, 3.45), BOX(0, .24, 0, 4, .48, 3.34)], tags=['cover'], kind='salt')
+    def slims(ratio): # the same sacks with fewer triangles, for the big stacks
+        o = []
+        for i, n in enumerate(('SackA', 'SackB', 'SackC')): q = sack(seed=i + 3, h=(.47, .45, .49)[i], sag=0, n=14, st=9).obj(n + 'l', 60); adopt(q, O[n]); d = q.modifiers.new('d', 'DECIMATE'); d.ratio = ratio; d.use_collapse_triangulate = True; apply(q); o.append(q)
+        return o
+    def sacks(low, y, layers): # five in a layer, turned round in every second one
+        o = []
+        for l in range(layers):
+            f = 1 if l % 2 else -1
+            for x, z, a in ((-1.01, 1.0 * f, 0), (1.01, 1.0 * f, 0), (-1.34, -.67 * f, 90), (0, -.67 * f, 90), (1.34, -.67 * f, 90)): o.append((low[r.randrange(3)], x + r.uniform(-.05, .05), y + .475 + l * .449, z + r.uniform(-.05, .05), a + (180 if r.random() > .5 else 0) + r.uniform(-3, 3)))
+        return o
+    low, tiny = slims(.32), slims(.17); a = together(None, [(O['Pallet'], 0, 0, 0, 0)], 'PA'); b = together(None, sacks(low, 0, 6), 'SK'); cull(b, [a], n=220, res=1000); cull(a, [b], n=160, res=900); W('SaltPallet', {'Sacks': (b, S), 'Pallet': (a, S)}, 'pallet with 30 sacks, 3.2 high: cover for a crouching man', [BOX(0, 1.72, 0, 4.1, 2.96, 3.45), BOX(0, .24, 0, 4, .48, 3.34)], tags=['cover'], kind='salt')
+    a = together(None, [(O['Pallet'], 0, 0, 0, 0), (O['Pallet'], .06, 3.19, -.04, 181.5)], 'PA2'); b = together(None, sacks(tiny, 0, 6) + sacks(tiny, 3.19, 6), 'SK2'); cull(b, [a], n=240, res=1200); cull(a, [b], n=160, res=900); W('SaltTower', {'Sacks': (b, S), 'Pallets': (a, S)}, 'two loaded pallets on each other, 6.4 high', [BOX(0, 3.2, 0, 4.1, 6.4, 3.45)], tags=['cover'], kind='salt')
+    fall = [(low[i % 3], x, y, z, RY(a) @ RZ(t) @ RX(u)) for i, (x, y, z, a, t, u) in enumerate(((-.62, 0, .52, 8, 0, 0), (.80, 0, .42, -14, 0, 0), (-.70, 0, -.55, 174, 0, 0), (.62, 0, -.62, 24, 0, 0), (-.20, .43, .30, 78, 2, 3), (.55, .42, -.25, -8, -3, 2), (-.55, .44, -.50, 40, 3, -3), (.10, .84, .05, 12, 4, 3), (-.12, 1.24, -.05, 66, -4, 2), (.02, 1.62, .05, -20, 3, 4), (1.18, .20, .85, 62, -24, 10)))]; b = together(None, fall, 'SH'); cull(b, n=200, res=900); W('SackHeap', {'Sacks': (b, S)}, 'eleven sacks thrown on a heap', [BOX(0, .65, 0, 3.2, 1.3, 2.3), BOX(0, 1.65, 0, 1.9, .8, 1.5)], tags=['cover'], kind='salt')
     W('SaltSpill', {'Salt': (O['Spill'], S), 'Sack': (moved(O['SackC'], 'sp', -.55, .0, -.1, RY(24) @ RZ(-4)), S)}, 'torn sack with the salt that ran out', [BOX(-.55, .22, -.1, 1.9, .42, 1.3, 24)], kind='salt')
     H = [{'mesh': 'Lid', 'at': [0, 1.22, -.89], 'axis': [1, 0, 0], 'open': -104}]; C = [BOX(0, .69, 0, 4.7, 1.38, 1.85)]
     W('GunCrate', {'Box': (O['CrateBox'], S), 'Lid': (O['CrateLid'], S), 'Guns': (O['CrateFill'], S)}, 'closed as it stands. Open: turn Lid at its hinge. Guns = straw and three long things in cloth, leave it away (or transparent) while the lid is shut. Opens to +z', C, H, tags=['wood'], kind='wood', poses={'closed': {'Lid': 0}, 'open': {'Lid': 1}})
+    shut = lambda x, y, z, a: [(O['CrateBox'], x, y, z, a), (O['CrateLid'], x, y, z, a)]; b = together(None, [(O['Pallet'], 0, 0, 0, 0)] + shut(0, .48, 0, 1.5), 'NC'); cull(b, n=120); W('NailCrate', {'Crate': (b, S)}, 'closed gun crate on a pallet', [BOX(0, .24, 0, 4, .48, 3.34), BOX(0, 1.17, 0, 4.7, 1.38, 1.85)], tags=['cover', 'wood'], kind='wood')
+    b = together(None, [(O['Pallet'], 0, 0, 0, 0)] + [q for x, y, z, a in ((.02, .48, -.96, 0), (-.03, .48, .96, 180.6), (-.02, 1.86, -.94, 179.2), (.05, 1.86, .97, .8)) for q in shut(x, y, z, a)], 'GS'); cull(b, n=200, res=1100); W('GunStack', {'Crates': (b, S)}, 'four closed gun crates on a pallet, 3.24 high', [BOX(0, 1.62, 0, 5.1, 3.24, 3.9)], tags=['cover', 'wood'], kind='wood')
+    cs = [O['CartonA'], O['CartonB'], O['CartonC']]; q = together(None, [(cs[1], x, 0, z, 90 + a) for x, z, a in ((-1.45, .02, 2), (.02, -.05, -3), (1.47, .03, 1))] + [(cs[0], x, .955, z, 90 + a) for x, z, a in ((-1.42, .14, -4), (-.02, -.12, 3), (1.40, .08, -2))] + [(cs[1], x, 2.31, z, 90 + a) for x, z, a in ((-1.44, -.04, 182), (.05, .05, 4), (1.43, -.02, -3))], 'CW'); cull(q, n=100); W('CartonWall', {'Cartons': (q, S)}, 'nine cartons, 3.26 high', [BOX(0, 1.6, 0, 4.4, 3.2, 2.2)], tags=['cardboard', 'cover'], kind='cardboard')
+    b = together(None, stack() + [(O['Pallet'], 0, 3.18, 0, 1)] + [(cs[i], x, y, z, a) for i, x, y, z, a in ((0, -1.0, 3.66, .85, 3), (0, .95, 3.66, .9, -4), (1, -.75, 3.66, -.82, 178), (2, 1.05, 3.66, -.75, 9), (1, -.8, 5.01, .75, -5), (2, 1.2, 5.01, .8, 12) if 0 else (0, -.9, 4.61, -.8, 5), (0, 1.0, 5.01, .85, 2))], 'HS'); cull(b, n=200, res=1100); W('HoistStack', {'Stack': (b, S)}, 'seven pallets, on top of them one with cartons, 6 high', [BOX(0, 1.6, 0, 4.1, 3.2, 3.5), BOX(0, 4.6, 0, 3.9, 2.8, 3.5)], tags=['cover', 'wood'], kind='wood')
     cs = [O['CartonA'], O['CartonB'], O['CartonC']]; q = together(None, [(cs[0], -1.0, 0, .1, 4), (cs[1], 1.05, 0, -.1, -7), (cs[2], -1.05, 1.35, .05, 12), (cs[0], .95, .95, -.05, 3)], 'Ca'); cull(q, n=80); W('Cartons', {'Cartons': (q, S)}, '', [BOX(-1, 1.45, 0, 1.7, 2.9, 1.3), BOX(1.05, 1.1, -.1, 2.3, 2.2, 1.5)], tags=['cardboard'], kind='cardboard')
     for n in 'ABC': W('Carton' + n, {'Carton': (O['Carton' + n], S)}, '', [BOX(0, {'A': .675, 'B': .475, 'C': .8}[n], 0, *{'A': (1.7, 1.35, 1.25), 'B': (2.3, .95, 1.5), 'C': (1.15, 1.6, 1.15)}[n])], tags=['cardboard', 'breakable'], kind='cardboard')
     W('NoticeBoard', {'Board': (O['Notice'], S)}, 'month with all Fridays crossed out in red, tide table, night shift, plan of the quay, keys on hooks', [BOX(0, 0, .1, 4.4, 3, .2)], pivot='middle of the back, wall at z 0', kind='wood')
-
-
-def slimsack(q):
-    d = q.modifiers.new('d', 'DECIMATE'); d.ratio = .34; d.use_collapse_triangulate = True; apply(q); return q
 
 
 if __name__ == '__main__': fam.run(shape if BL else None, bake if BL else None, paint, write_ if BL else None)

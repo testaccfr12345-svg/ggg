@@ -41,7 +41,7 @@ for _, e in ipairs({ { 1, 0.28, 0, 0, 90 }, { 1, 0.28, 0, 0.72, -90 }, { 0.2, 1,
 	f.Parent = gui
 	edges[#edges + 1] = f
 end
--- an arc is the upper end of a circle line: a gradient hides the rest and turns to the shooter
+-- an arc is the upper end of a circle line, a gradient hides the rest. The whole circle turns to the shooter (a turned gradient would be cut off at its corners: no arc for slanting shots)
 local arcs, arcAt = {}, 0
 local function arc()
 	local f = Instance.new("Frame")
@@ -54,10 +54,10 @@ local function arc()
 	s.Color, s.Thickness = Color3.fromRGB(190, 26, 22), 7
 	s.Parent = f
 	local g = Instance.new("UIGradient")
-	g.Transparency = seq(0, 0, 0.03, 0.2, 0.09, 1, 1, 1)
+	g.Rotation, g.Transparency = 90, seq(0, 0, 0.03, 0.2, 0.09, 1, 1, 1)
 	g.Parent = s
 	f.Parent = gui
-	return { frame = f, stroke = s, turn = g, born = -10, much = 1 }
+	return { frame = f, stroke = s, born = -10, much = 1 }
 end
 for i = 1, 4 do
 	arcs[i] = arc()
@@ -145,7 +145,7 @@ RunService:BindToRenderStep("HurtFlash", Enum.RenderPriority.Camera.Value + 3, f
 		if see then
 			local d = a.from - camera.CFrame.Position
 			local look, right = camera.CFrame.LookVector * Vector3.new(1, 0, 1), camera.CFrame.RightVector
-			a.turn.Rotation = 90 + math.deg(math.atan2(d:Dot(right), d:Dot(look.Magnitude > 0.01 and look.Unit or look)))
+			a.frame.Rotation = math.deg(math.atan2(d:Dot(right), d:Dot(look.Magnitude > 0.01 and look.Unit or look)))
 			local fade = age < 0.08 and 0.15 or 0.15 + 0.85 * ((age - 0.08) / (ARC_TIME - 0.08)) ^ 1.5
 			a.stroke.Transparency = 1 - (1 - fade) * a.much
 			a.stroke.Thickness = math.max(4, camera.ViewportSize.Y * 0.015)

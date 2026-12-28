@@ -82,7 +82,7 @@ remote.OnServerEvent:Connect(function(player, kind, model, zones, from, how)
 			player:SetAttribute("ShotDir", model.Unit)
 		end
 		player:SetAttribute("ShotPos", root.Position)
-		player:SetAttribute("ShotQuiet", tool.Name:find(" SD") ~= nil)
+		player:SetAttribute("ShotQuiet", tool.Name:find(" SD") ~= nil or Hub.covered())
 		player:SetAttribute("ShotAt", Hub.now()) -- the clock of the brains, and the last of the three: who hears it reads the others
 		return
 	end

@@ -130,7 +130,7 @@ def inside():
     T.save('DK_VanIn')
 
 
-def quilt(c, col, seed): s = cloth(c, col, PH('denim_fabric') if 0 else ACG('Fabric030'), 1.4, .5, seed=seed, fold=.02, grime=.5); u, v = c.L[:, 0], c.L[:, 1]; z = np.minimum(np.abs(np.sin((u + v) * 7)), np.abs(np.sin((u - v) * 7))); s.H += .04 * step(z, 0, .45); s.mul(.72 + .3 * step(z, 0, .3)); return s
+def quilt(c, col, seed): s = cloth(c, col, ACG('Fabric030'), 1.4, .5, seed=seed, fold=.02, grime=.5); u, v = c.L[:, 0], c.L[:, 1]; z = np.minimum(np.abs(np.sin((u + v) * 7)), np.abs(np.sin((u - v) * 7))); s.H += .04 * step(z, 0, .45); s.mul(.72 + .3 * step(z, 0, .3)); return s
 def webbing(c, col): s = cloth(c, col, ACG('Fabric030'), .8, .5, fold=0, grime=.6); s.over(step(-np.abs(np.abs(c.L[:, 1] - np.median(c.L[:, 1])) - .05), -.012, -.004) * .5, (150, 150, 140)); return s
 def mat(c): s = rubber(c, (32, 31, 30), .85, .3, .5); u = np.where(np.abs(c.N[:, 1]) > .5, c.P[:, 0], c.P[:, 1]); s.H += .02 * step(np.abs(np.sin(u * 22)), .3, .8); s.mul(.85 + .25 * step(np.abs(np.sin(u * 22)), .3, .8)); s.over(step(c.fbm(1.1, 5, 5, .6), .5, .8) * .6 * step(c.N[:, 1], .3, .9), (104, 94, 78), .95); return s
 

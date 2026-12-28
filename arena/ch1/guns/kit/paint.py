@@ -58,7 +58,9 @@ class Sheet:
 class Surface:
     def __init__(s, gun, name):
         s.gun, s.name = gun, name
-        f = lambda k: np.load(os.path.join(WORK, gun, "%s_%s.npy" % (name, k)))
+        raw = lambda k: np.load(os.path.join(WORK, gun, "%s_%s.npy" % (name, k)))
+        full = raw("ID").shape[0]
+        f = lambda k: (lambda a: a if a.shape[0] == full else cv2.resize(a, (full, full), interpolation=cv2.INTER_LINEAR))(raw(k))  # shadows and edges may be measured at half the size
         ids = json.load(open(os.path.join(WORK, gun, name + "_ids.json")))
         I = np.rint(f("ID")).astype(int)
         s.M = I >= 100

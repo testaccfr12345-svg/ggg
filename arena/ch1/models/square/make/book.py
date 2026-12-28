@@ -1,7 +1,7 @@
 """book.py: collects finished models, writes models.json and hands the meshes to Blender for the FBX files."""
 import json, os, pickle, subprocess, sys
 import numpy as np
-from atlas import OUT, WORK
+from atlas import DRY, OUT, WORK
 from geo import Shape
 
 MF = OUT + '/models.json'
@@ -53,8 +53,9 @@ class Book:
     def write(s, sets=(), about=None):
         """FBX files with Blender, then the book. Only the models of this family are changed"""
         for n, p, g, t, k in s.todo: s._build(n, p, g, t, **k)
+        if DRY: print('dry run:', len(s.m), 'models', sum(e['triangles'] for e, _ in s.m), 'triangles'); return s
         d = load(); names = {e['name'] for e, _ in s.m}; d['models'] = [m for m in d['models'] if m['family'] != s.family and m['name'] not in names] + [e for e, _ in s.m]
-        for a in sets: d['textures'][a.name] = {**{k: f'tex/T_{a.name}_{k}.png' for k in 'CNRM' if os.path.exists(f'{OUT}/tex/T_{a.name}_{k}.png')}, 'px_per_stud': round(float(a.dens), 1), 'size': a.size, **({'alpha': True} if a.alpha else {})}
+        for a in sets: d['textures'][a.name] = {**{k: f'tex/{a.name}_{k}.png' for k in 'CNRM' if os.path.exists(f'{OUT}/tex/{a.name}_{k}.png')}, 'px_per_stud': round(float(a.dens), 1), 'size': a.size, **({'alpha': True} if a.alpha else {})}
         if about: d['about'].update(about)
         os.makedirs(WORK + '/fbx', exist_ok=True); f = f'{WORK}/fbx/{s.family}.pkl'; pickle.dump([(e['name'], m) for e, m in s.m], open(f, 'wb')); json.dump(d, open(MF + '.tmp', 'w'), indent=1); os.replace(MF + '.tmp', MF)
         py = os.environ.get('SQ_BPY', '/tmp/claude-0/s/397983799441/scratchpad/bl/venv/bin/python'); r = subprocess.run(['nice', '-n', '15', py, '-W', 'ignore', os.path.dirname(os.path.abspath(__file__)) + '/fbx_out.py', f, OUT], capture_output=True, text=True)

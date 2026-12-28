@@ -14,6 +14,11 @@ Stage.look(DAY)
 local P = Stage.part
 P("RoomFloor", V(120, 1, 40), V(60, 20, 110), C(78, 76, 74), M.Concrete)
 P("RoomWall", V(120, 16, 1), V(60, 28, 95), C(148, 140, 126), M.Plaster)
+if not DAY then -- a room lamp over every place, a real lamp of the map
+	for i, at in { V(4, 28.5, 104), V(16, 28.5, 104), V(28, 28.5, 104), V(42, 28.5, 103), V(53, 28.5, 103), V(62, 28.5, 103), V(76, 28.5, 103) } do
+		Stage.lamp("R" .. i, at, V(0, -1, 0), C(255, 222, 180), 3, 26)
+	end
+end
 Graphics.look(Stage.map)
 Graphics.set(LEVEL)
 Graphics.rain(0, 0)
@@ -22,19 +27,6 @@ local Fx = require(RS.Flames).fx
 Debris.warm()
 T.clean()
 local DO = {}
-local function light(at) -- a room lamp over the place
-	if DAY then
-		return
-	end
-	local a = Instance.new("Attachment")
-	a.Position = at
-	a.Parent = workspace.Terrain
-	local l = Instance.new("PointLight")
-	l.Range, l.Color = 26, C(255, 222, 180)
-	l:SetAttribute("B0", 3)
-	l.Parent = a
-	Graphics.guest("room", { l }, { shadow = true })
-end
 local function window(x)
 	for _, q in { { V(0.3, 5.4, 0.5), V(-2.65, 0, 0) }, { V(0.3, 5.4, 0.5), V(2.65, 0, 0) }, { V(5.6, 0.3, 0.5), V(0, 2.65, 0) }, { V(5.6, 0.3, 0.7), V(0, -2.65, 0) } } do
 		P("Frame", q[1], V(x, 24.6, 100) + q[2], C(66, 58, 50), M.Wood)
@@ -44,33 +36,28 @@ local function window(x)
 end
 local w1 = window(6)
 function DO.pane()
-	light(V(4, 27.5, 104))
 	T.cam(V(2.6, 24.6, 107), V(6.2, 23.4, 100), 60)
 	Debris.glass(w1, V(6.9, 25.3, 100), V(0.25, -0.05, -1), { hide = true })
 end
 function DO.pane2()
 	T.cam(V(10, 24.6, 93.5) * V(1, 1, 1) + V(0, 0, 14), V(18, 23.4, 100), 60)
-	light(V(16, 27.5, 104))
 	local w2 = window(18)
 	task.wait()
 	Debris.glass(w2, V(16.4, 23.2, 100), V(0.6, -0.1, -0.8), { hide = true })
 end
 function DO.crate()
-	light(V(28, 27.5, 104))
 	local c = P("Crate", V(3.4, 3, 3), CFrame.new(30, 22, 100) * CFrame.Angles(0, 0.4, 0), C(150, 118, 80), M.WoodPlanks)
 	T.cam(V(26, 24.4, 106.5), V(30, 21.8, 100), 60)
 	task.wait()
 	Debris.crate(c, c.Position + V(0.3, 0.3, 1.5), V(0.4, 0, -0.9), { hide = true, inside = OPT.INSIDE })
 end
 function DO.plaster()
-	light(V(42, 27.5, 102))
 	T.cam(V(39, 25.4, 102.5), V(42, 24.6, 95.6), 60)
 	for i, q in { V(42, 25.4, 95.5), V(43.8, 24.2, 95.5), V(40.6, 24.0, 95.5) } do
 		task.delay((i - 1) * 0.5, Debris.plaster, { Position = q, Normal = V(0, 0, 1), Instance = Stage.map.RoomWall }, V(0, 0, -1))
 	end
 end
 function DO.bottle()
-	light(V(52, 27.5, 102))
 	P("Table", V(4, 0.3, 2.4), V(54, 23.2, 99), C(96, 72, 50), M.Wood)
 	local list = {}
 	for i = 0, 2 do
@@ -81,7 +68,6 @@ function DO.bottle()
 	Debris.bottle(list[1], list[1].Position, V(0.35, 0, -0.93), { hide = true })
 end
 function DO.lamp()
-	light(V(62, 27.5, 102))
 	local m = Instance.new("Model")
 	P("Cord", V(0.06, 3, 0.06), V(66, 29.2, 99), C(30, 30, 32), M.Metal).Parent = m
 	P("Shade", V(1.6, 0.5, 1.6), V(66, 27.6, 99), C(50, 62, 56), M.Metal).Parent = m
@@ -92,7 +78,6 @@ function DO.lamp()
 	Debris.lamp(m, V(66, 27.2, 99), V(0.3, 0.2, -0.9), { hide = true })
 end
 function DO.car()
-	light(V(76, 27.5, 102))
 	P("Door", V(5, 2, 0.3), V(80, 21.6, 99), C(90, 30, 28), M.SmoothPlastic)
 	local g = P("Glass", V(4.4, 1.7, 0.08), V(80, 23.4, 99), C(60, 74, 78), M.Glass, { Transparency = 0.4 })
 	T.cam(V(76.6, 24.2, 104.6), V(80, 22.6, 99), 56)

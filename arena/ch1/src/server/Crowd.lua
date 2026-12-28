@@ -3,6 +3,7 @@
 -- { "spawn", "SQUARE" } fills it, { "clear", "SQUARE" } empties it, after a fall it comes back by itself. Orders: scare [mark] (they run), leave (they go home), uneasy [mark].
 -- Where they stand: marks of the map or of the data with this prefix: SqStand1.. SqPhone1.. SqSit1.. SqPairA1 SqPairA2 SqWalkA1.. (a round) SqExit1.. SqHide1..
 -- Who stands there: attributes of the mark, or data.crowd.SQUARE[mark] = { body = "CIV_F2", who = "PIGEONS", pose = "feed", act, hold, mood }
+-- That table may also name marks without the prefix (CAP_WAIT, SWEEPER ..): somebody stands there too. More fields for them: sits = true, way = { marks of his round }, with = the mark of the one he talks to
 -- Answer: Hub.reached(square, "empty") when everybody has gone.
 -- These people live with Vargo for years. Nobody screams, nobody asks. The first shot far away: all talking stops at once, eyes go down, they take their way home, fast, not running.
 -- The second one, or one close by: they run. Who sees somebody run runs too, so it goes through the square like a wave. Nobody can hurt them (Spare).
@@ -273,6 +274,31 @@ local function fill(S, most)
 	end
 	local groups = { { pairs_, 2 }, { walks, 1 }, { sits, 1 }, { phones, 1 }, { stands, 1 } } -- in turn one of each kind, so that a small crowd is a mixed one, too
 	local n, any = 0, true
+	local own, by = {}, {} -- first the ones who have a mark with a name
+	for mark in S.data do
+		if string.sub(mark, 1, #P) ~= P and Acting.place(mark) then
+			table.insert(own, mark)
+		end
+	end
+	table.sort(own)
+	for _, mark in own do
+		if n < most then
+			n += 1
+			local x = S.data[mark]
+			local me = person(S, mark, n, x.sits and "sit_chair" or "stand")
+			by[mark] = me
+			if x.sits then
+				Acting.seat(me, mark, me.model:GetAttribute("Pose"), true)
+			end
+			if x.way then
+				me.way, me.at = x.way, 1
+			end
+			local o = x.with and by[x.with]
+			if o and not o.with then
+				o.with, me.with, o.leads = me, o, true
+			end
+		end
+	end
 	while any and n < most do
 		any = false
 		for g, x in groups do

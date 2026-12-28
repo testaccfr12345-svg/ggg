@@ -13,6 +13,7 @@ local Arms = require(RS:WaitForChild("Arms")) -- Arms.rest: where my hands are, 
 local Rules = require(RS:WaitForChild("FightRules"))
 local Keys = require(RS:WaitForChild("FistKeys"))
 local Duel = require(RS:WaitForChild("Duel"))
+local Disarm = require(RS:WaitForChild("Disarm"))
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
@@ -147,13 +148,8 @@ local function start(name)
 	if F and gap < P.reach + P.step + 1.2 and (name == "shove" or abs(gap) > 0) then -- I walk into it
 		S.punch.step = clamp(gap - P.best, 0, P.step)
 	end
-	if K.side == "B" then
-		take(R)
-		take(L)
-	else
-		take(K.side == "R" and R or L)
-	end
-	S.punch.op = K.side == "R" and L or R
+	take(R) -- both start from where they are: the other one may still be on its way back
+	take(L)
 	Duel.sound("fight_swing", nil, name == "heavy" and 1 or 0.8, name == "heavy" and 0.85 or nil)
 end
 local function ready() -- may the next one start?
@@ -164,7 +160,7 @@ local function ready() -- may the next one start?
 	return p == nil or p.t >= p.K.next
 end
 local function down()
-	if not bare() then
+	if Disarm.press() or not bare() then -- four hands on his pistol: the button is for that
 		return
 	end
 	local t = S.clock
@@ -185,7 +181,9 @@ local function up()
 	S.pressed = false
 end
 local function shove()
-	if bare() and ready() and not S.load then
+	if Disarm.press() then
+		return
+	elseif bare() and ready() and not S.load then
 		S.want = nil
 		S.chain = 0
 		start("shove")
@@ -194,7 +192,7 @@ end
 local function block(on)
 	S.blockHeld = on
 	if on then
-		if not bare() then
+		if Disarm.press() or not bare() then
 			S.blockHeld = false
 			return
 		end
@@ -314,6 +312,61 @@ Duel.on(function(name, model, a, b)
 	end
 end)
 
+-- ===== one line of help, once in his life, never two at the same time and never in the middle of a blow =====
+local HINT = {
+	slip = { "HOLD BLOCK AND STEP ASIDE", "HOLD RIGHT MOUSE AND STEP ASIDE", "HOLD L2 AND STEP ASIDE" },
+	heavy = { "HOLD HIT", "HOLD LEFT MOUSE", "HOLD R2" },
+	shove = { "SHOVE HIM", "PRESS F TO SHOVE HIM", "PRESS R1 TO SHOVE HIM" },
+	calm = { "BLOCK FIRST, THEN HIT", "BLOCK FIRST, THEN HIT", "BLOCK FIRST, THEN HIT" },
+}
+local settings, text
+local function book()
+	settings = settings == nil and (RS:FindFirstChild("Settings") and require(RS.Settings) or false) or settings
+	return settings and settings.seen and settings or nil
+end
+local function hint(id, learned) -- learned = he can do it now: never again
+	local b = book()
+	local seen = b and b.seen("fist_" .. id) or S["seen_" .. id]
+	if seen or not learned and S.clock - (S.hintAt or -9) < 6 then
+		return
+	end
+	if not learned then
+		S.hintAt = S.clock
+		text = text == nil and (RS:FindFirstChild("HudText") and require(RS.HudText) or false) or text
+		if text and text.toast then
+			local last = UIS:GetLastInputType()
+			text.toast(HINT[id][last == Enum.UserInputType.Touch and 1 or last == Enum.UserInputType.Gamepad1 and 3 or 2])
+		end
+	end
+	if learned or id ~= "slip" then
+		S["seen_" .. id] = true
+		if b and b.see then
+			b.see("fist_" .. id)
+		end
+	end
+end
+Duel.on(function(name, _, a)
+	if name == "start" then
+		local b = book()
+		if b and b.seen("fist_slip") then
+			Duel.bigs = Rules.FIRST.times
+		end
+	elseif name == "hint" then
+		hint(a)
+	elseif name == "slip" then
+		hint("slip", true)
+	elseif name == "stagger" then
+		hint("heavy")
+	elseif name == "wall" then
+		hint("shove")
+	elseif name == "hitYou" and me.sloppy then
+		S.wild = (S.wild or 0) + 1
+		if S.wild >= 3 then
+			hint("calm")
+		end
+	end
+end)
+
 -- ===== down, and up again: once in a fight =====
 function S.fall()
 	local side = me.left and 1 or -1
@@ -397,7 +450,7 @@ local function stepRate(v)
 end
 local solid = RaycastParams.new()
 solid.FilterType, solid.IgnoreWater, solid.RespectCanCollide = Enum.RaycastFilterType.Exclude, true, true
-local cp, cr, fight = ZERO, ZERO, 0
+local cp, cr = ZERO, ZERO
 local SLIP = Rules.DEFENCE.slip
 local out = { scale = { R = 1, L = 1 } }
 local function hold(h, name, w) -- mixes a held pose in
@@ -500,7 +553,7 @@ local function push(p, cam) -- how much bigger and farther away the hand is show
 	local goal = p.point
 	if t <= c + 1e-4 then
 		goal = Duel.spot(p.name, cam, p.F and Duel.of(p.F.model) or nil)
-		local F, gap = Duel.target()
+		local _, gap = Duel.target()
 		if goal and gap > Rules.PUNCH[p.name].reach + 0.35 then
 			goal = nil
 		end
@@ -581,14 +634,13 @@ RunService:BindToRenderStep("AKM_Fists", Enum.RenderPriority.Camera.Value + 3, f
 	if S.quiet <= 0 then
 		S.quiet = 0.12
 		local free = bare()
-		local hit = free and (busy or Arms.ready == 0 and Duel.near(cam) ~= nil)
-		if hit ~= S.word then
-			S.word = hit
-			if hit then
-				player:SetAttribute("MainWord", "HIT")
-			elseif player:GetAttribute("MainWord") == "HIT" then
-				player:SetAttribute("MainWord", nil)
+		local word = Disarm.word() or free and (busy or Arms.ready == 0 and Duel.near(cam) ~= nil) and "HIT" or nil
+		if word ~= S.word then
+			local was = player:GetAttribute("MainWord")
+			if word or was == S.word then -- (somebody else may have written his own word meanwhile)
+				player:SetAttribute("MainWord", word)
 			end
+			S.word = word
 		end
 		player:SetAttribute("FistFight", free and busy or nil)
 	end

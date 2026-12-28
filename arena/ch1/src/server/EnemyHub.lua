@@ -14,9 +14,16 @@ local flash = -99
 function Hub.thunder() -- far lightning now, 1.3 s later the clap
 	flash = Hub.now()
 end
+local loud = -99
+function Hub.cover(seconds) -- something louder than everything else (a stroke of the bell, a press): so long nobody hears a step or a shot
+	loud = math.max(loud, Hub.now() + seconds)
+end
+function Hub.covered()
+	return Hub.now() < loud
+end
 function Hub.deaf() -- under the thunder nobody hears steps
 	local t = Hub.now() - flash
-	return t > 1.3 and t < 3.9
+	return t > 1.3 and t < 3.9 or Hub.covered()
 end
 local function signal()
 	local e = Instance.new("BindableEvent")

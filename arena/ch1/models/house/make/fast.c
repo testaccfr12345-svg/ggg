@@ -107,3 +107,22 @@ void clouds(int m, const float *P, float fx, float fy, float fz, float ox, float
 #pragma omp parallel for num_threads(2)
   for (int i = 0; i < m; i++) { float x = P[3 * i] * fx + ox, y = P[3 * i + 1] * fy + oy, z = P[3 * i + 2] * fz + oz, a = 1, s = 0, t = 0; for (int o = 0; o < oct; o++) { s += a * grad3(x, y, z); t += a; a *= .5f; x = x * 2.01f + 5.3f; y = y * 2.01f + 1.7f; z = z * 2.01f + 9.1f; } s = .5f + .5f * s / t * 1.0f; out[i] = s < 0 ? 0 : s > 1 ? 1 : s; }
 }
+
+/* soft picture sampling that repeats, v counts from above. A = one picture S x S x ch */
+void bilinear(int m, const float *u, const float *v, const float *A, int S, int ch, float *out) {
+  for (int i = 0; i < m; i++) { float x = (u[i] - floorf(u[i])) * S - .5f, y = (v[i] - floorf(v[i])) * S - .5f; int a = (int)floorf(x), b = (int)floorf(y); float fx = x - a, fy = y - b; a = (a + S) % S; b = (b + S) % S; int c = (a + 1) % S, d = (b + 1) % S; const float *p = A + (size_t)(b * S + a) * ch, *q = A + (size_t)(b * S + c) * ch, *r = A + (size_t)(d * S + a) * ch, *s = A + (size_t)(d * S + c) * ch; for (int k = 0; k < ch; k++) out[i * ch + k] = (p[k] * (1 - fx) + q[k] * fx) * (1 - fy) + (r[k] * (1 - fx) + s[k] * fx) * fy; }
+}
+/* rectangles into a square, big ones first: maximal free rectangles, best short side. wh in the order of placing, out = x y turned. 0 = does not fit */
+int fitrects(int n, const double *wh, double S, double *out) {
+  typedef struct { double x, y, w, h; } R; int cap = 4096, f = 1; R *F = malloc(sizeof(R) * cap), *G = malloc(sizeof(R) * cap * 5); F[0] = (R){0, 0, S, S}; int ok = 1;
+  for (int i = 0; i < n && ok; i++) {
+    double bs = 1e30, bl = 1e30; int bi = -1, bt = 0;
+    for (int t = 0; t < 2; t++) { double w = t ? wh[2 * i + 1] : wh[2 * i], h = t ? wh[2 * i] : wh[2 * i + 1]; for (int k = 0; k < f; k++) if (F[k].w >= w && F[k].h >= h) { double a = F[k].w - w, b = F[k].h - h, s = a < b ? a : b, l = a < b ? b : a; if (s < bs - 1e-9 || (s < bs + 1e-9 && l < bl)) { bs = s; bl = l; bi = k; bt = t; } } }
+    if (bi < 0) { ok = 0; break; }
+    double w = bt ? wh[2 * i + 1] : wh[2 * i], h = bt ? wh[2 * i] : wh[2 * i + 1], x = F[bi].x, y = F[bi].y; out[3 * i] = x; out[3 * i + 1] = y; out[3 * i + 2] = bt; int g = 0;
+    for (int k = 0; k < f; k++) { R q = F[k]; if (!(q.x < x + w && q.x + q.w > x && q.y < y + h && q.y + q.h > y)) { G[g++] = q; continue; }
+      R c[4] = {{q.x, q.y, x - q.x, q.h}, {x + w, q.y, q.x + q.w - x - w, q.h}, {q.x, q.y, q.w, y - q.y}, {q.x, y + h, q.w, q.y + q.h - y - h}}; for (int j = 0; j < 4; j++) if (c[j].w > 6 && c[j].h > 6) G[g++] = c[j]; }
+    f = 0; for (int a = 0; a < g; a++) { int in = 0; for (int b = 0; b < g && !in; b++) if (a != b && G[a].x >= G[b].x - 1e-9 && G[a].y >= G[b].y - 1e-9 && G[a].x + G[a].w <= G[b].x + G[b].w + 1e-9 && G[a].y + G[a].h <= G[b].y + G[b].h + 1e-9) { int same = G[a].x == G[b].x && G[a].y == G[b].y && G[a].w == G[b].w && G[a].h == G[b].h; if (!same || b < a) in = 1; } if (!in && f < cap) F[f++] = G[a]; }
+  }
+  free(F); free(G); return ok;
+}

@@ -1,3 +1,4 @@
+-- runs: quiet loud rush wrong falls papers late bottles patient nopistol
 -- plays Mission 1 (client), the plans of the old lab bot (know/mission1.md 1). workspace attribute Run_ = quiet loud rush wrong falls papers late bottles patient nopistol
 -- MissionClient talks with the director; the bot walks, uses, looks, and says who wins (BotAsk of bot_men.lua). "WRONG ..." = something is not as it has to be
 local RS = game:GetService("ReplicatedStorage")
@@ -132,7 +133,8 @@ local function on(what, a, b)
 			plan += 1
 			local s = {} for _, p in b.people do table.insert(s, p.who .. (p.seen and " saw" or " never") .. (p.alive and " alive" or "")) end
 			out(string.format("END time %d:%02d falls %d seen %d papers %d of %d next %s |", b.time // 60, b.time % 60, b.falls, b.seen, b.papers[1], b.papers[2], b.after and b.after.id or "-"), table.concat(s, ", "))
-			_G.DONE = true out("DONE")
+			local book = ask:InvokeServer("book") out("BOOK done", tostring(book.done.M1), "part", tostring(book.part), "point", tostring(book.id), "memoRan", tostring(book.facts.memoRan), "best", tostring(book.best.M1 and book.best.M1.time < 9999))
+			_G.DONE = true out("DONE") ask:InvokeServer("done")
 		end
 	elseif what == "beat" then
 		out("BEAT", a, b and "again" or "") plan += 1 count[a] = (count[a] or 0) + 1

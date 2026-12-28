@@ -33,7 +33,9 @@ surf('leaf', col=(90, 110, 70))
 class Leaves:
     def __init__(s): s.p = []; s.u = []; s.n = []
     def quad(s, P4, U4, soft=None):
-        p = [np.array(q, float) for q in P4]; n = np.cross(p[1] - p[0], p[3] - p[0]); n = n / (np.linalg.norm(n) + 1e-9) if soft is None else soft
+        p = [np.array(q, float) for q in P4]; n = np.cross(p[1] - p[0], p[3] - p[0])
+        if soft is not None and np.dot(n, soft) < 0: p, U4 = p[::-1], U4[::-1]      # the front looks where the light normal looks
+        n = n / (np.linalg.norm(n) + 1e-9) if soft is None else soft
         for t in ((0, 1, 2), (0, 2, 3)): s.p.append([p[i] for i in t]); s.u.append([U4[i] for i in t]); s.n.append([n if np.ndim(n) == 1 else n[i] for i in t])
     def unit(s, both=True):
         p, u, n = np.array(s.p), np.array(s.u), np.array(s.n); q = dict(p=p, u=u, n=n, set='Hs_Plants'); return put(q, back=both)

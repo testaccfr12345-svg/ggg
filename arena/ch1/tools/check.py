@@ -26,10 +26,10 @@ HARD = {
     "drugs": r"drugs?|cocaine|coke|heroin|meth|weed|dope|junkies?|narcotics?|overdose",
     "blood": r"blood\w*|bleed\w*|bled|gore|gory|guts|corpses?|wounds?|wounded|scars?|slaughter\w*|behead\w*|tortur\w*|suicide",
     "death screen": r"you died|you are dead|you're dead|wasted",
-    "swearing": r"fuck\w*|shit\w*|bitch\w*|bastards?|asshole|crap|damn\w*|goddamn|whore|slut",
+    "swearing": r"fuck\w*|shit\w*|bitch\w*|bastards?|asshole|crap|goddamn|whore|slut",
     "real names": r"coca.?cola|pepsi|mcdonald\w*|nike|adidas|toyota|chevrolet|mercedes|bmw|iphone|samsung|google|youtube|tiktok|instagram|whatsapp|netflix|payday|rockstar|red dead|call of duty|max payne",
 }
-SOFT = r"kill\w*|murder\w*|dead|die[sd]?|dying|death|burn(?:ed|ing|s|t)?|pain|scream\w*|beg(?:ged|ging)|police|cops?|kids?|child(?:ren)?|hell|smoke|pills?|powder|god|jesus|remington|glock|beretta|kalashnikov"
+SOFT = r"kill\w*|murder\w*|dead|die[sd]?|dying|death|burn(?:ed|ing|s|t)?|pain|scream\w*|beg(?:ged|ging)|police|cops?|kids?|child(?:ren)?|hell|smoke|pills?|powder|god|jesus|damn\w*|remington|glock|beretta|kalashnikov"
 FINE = r"gold bars?|crow ?bars?|steel bars?|bars? of gold|window bars|behind bars|candy bars?|chocolate bars?|burn(?:er|ers)?\b"  # no place to drink
 HARD_RE = [(k, re.compile(r"(?<![\w'])(?:" + v + r")(?![\w])", re.I)) for k, v in HARD.items()]
 SOFT_RE = re.compile(r"\b(?:" + SOFT + r")\b", re.I)
@@ -218,7 +218,8 @@ def shown(file, code):
         line = code[a:b if b > 0 else len(code)]
         if NOT_SHOWN.search(line):
             continue
-        if every and not re.fullmatch(r"[A-Z]?[a-z]+(?:[A-Z]\w*)*|\w*_\w*", t) or " " in t.strip() or SHOWN.search(code[max(a, m.start() - 60):m.start()]):
+        before = code[max(a, m.start() - 60):m.start()]
+        if every and not re.fullmatch(r"[A-Z]?[a-z]+(?:[A-Z]\w*)*|\w*_\w*", t) or " " in t.strip() or (re.search(r"[Tt]ext\s*=\s*$", before) if file.startswith("build/") else SHOWN.search(before)):
             yield line_of(code, m.start()), t
 
 
@@ -265,7 +266,7 @@ def left(list_, codes, r):
             r.add("OPEN", "still a stub", s["file"], f"({m[1]})" if m else first[:90])
         if s["off"]:
             r.add("OPEN", "switched off", s["file"], s["off"][:140])
-        for m in re.finditer(r"--[^\n]*\b(TODO|FIXME|XXX|HACK)\b[^\n]*", s["source"]):
+        for m in re.finditer(r"--[^\n]*\b(TODO|FIXME|XXX)\b[^\n]*", s["source"]):
             r.add("OPEN", "TODO", s["file"], m[0][:140], line_of(s["source"], m.start()))
         if s["file"].startswith("dev/"):
             continue

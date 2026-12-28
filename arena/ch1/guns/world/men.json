@@ -1,0 +1,152 @@
+{
+ "AKM": {
+  "look": "Look_AKM",
+  "extra": "Mag",
+  "extraAt": [
+   -0.0078,
+   -0.1561,
+   -0.8819
+  ],
+  "Body": {
+   "size": [
+    0.4053,
+    1.2236,
+    6.2897
+   ],
+   "triangles": 2340
+  },
+  "Mag": {
+   "size": [
+    0.1802,
+    1.3392,
+    2.4932
+   ],
+   "triangles": 418
+  }
+ },
+ "R870": {
+  "look": "Look_R870",
+  "extra": "Pump",
+  "extraAt": [
+   0.0199,
+   0.3066,
+   -1.7036
+  ],
+  "Body": {
+   "size": [
+    0.2595,
+    1.2471,
+    5.8364
+   ],
+   "triangles": 2091
+  },
+  "Pump": {
+   "size": [
+    0.3207,
+    1.0858,
+    5.3474
+   ],
+   "triangles": 617
+  }
+ },
+ "UZI": {
+  "look": "Look_Uzi",
+  "extra": "Mag",
+  "extraAt": [
+   0.0289,
+   0.0118,
+   -0.0398
+  ],
+  "Body": {
+   "size": [
+    0.1959,
+    1.5731,
+    2.1978
+   ],
+   "triangles": 2290
+  },
+  "Mag": {
+   "size": [
+    0.1547,
+    0.9274,
+    0.258
+   ],
+   "triangles": 284
+  }
+ },
+ "USP": {
+  "look": "Look_USP_Compact",
+  "extra": "Mag",
+  "extraAt": [
+   0.0,
+   0.0501,
+   -0.0126
+  ],
+  "Body": {
+   "size": [
+    0.1905,
+    1.0158,
+    1.6322
+   ],
+   "triangles": 2140
+  },
+  "Mag": {
+   "size": [
+    0.1447,
+    0.8411,
+    0.3903
+   ],
+   "triangles": 419
+  }
+ },
+ "DEAGLE": {
+  "look": "Look_DesertEagle",
+  "extra": "Mag",
+  "extraAt": [
+   -0.0,
+   0.04,
+   -0.0325
+  ],
+  "Body": {
+   "size": [
+    0.1887,
+    0.8138,
+    1.8226
+   ],
+   "triangles": 2190
+  },
+  "Mag": {
+   "size": [
+    0.1056,
+    0.622,
+    0.3585
+   ],
+   "triangles": 346
+  }
+ },
+ "DEAGLE_GOLD": {
+  "look": "Look_DeagleGold",
+  "extra": "Mag",
+  "extraAt": [
+   -0.0,
+   0.04,
+   -0.0325
+  ],
+  "Body": {
+   "size": [
+    0.1871,
+    0.8138,
+    1.8226
+   ],
+   "triangles": 2191
+  },
+  "Mag": {
+   "size": [
+    0.1056,
+    0.622,
+    0.3585
+   ],
+   "triangles": 258
+  }
+ }
+}

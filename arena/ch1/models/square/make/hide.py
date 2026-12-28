@@ -46,7 +46,7 @@ for n_, c_ in (('wirered', (134, 40, 32)), ('wireblack', (30, 30, 32)), ('wireye
 add('copper', col=(176, 104, 64), rough=.35, grime=.3, drip=0, dust=0)
 add('print', col=(212, 206, 190), rough=.45, grime=.3, drip=0, dust=0, big=.08, fine=.0004, wear=.3, wearcol=(180, 168, 144), weard=.02)
 add('slip', col=(206, 184, 104), rough=.85, grime=.3, drip=0, dust=0, big=.1, fine=.0005)
-FS = '/usr/share/fonts/truetype/freefont/FreeSerifBold.ttf'
+FS = '/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf'   # SIL Open Font License
 
 
 def notes():

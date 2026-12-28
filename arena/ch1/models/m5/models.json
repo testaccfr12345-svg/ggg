@@ -1,0 +1,1236 @@
+{
+ "set": "m5",
+ "about": {
+  "units": "studs, y up, front = +z. A man is 5 high. Same form as models/money/models.json",
+  "state": "entries with planned: true are not built yet, their numbers are the plan"
+ },
+ "sets": {
+  "P5_Press": {
+   "C": "tex/P5_Press_C.png",
+   "N": "tex/P5_Press_N.png",
+   "R": "tex/P5_Press_R.png"
+  },
+  "P5_PressMove": {
+   "C": "tex/P5_PressMove_C.png",
+   "N": "tex/P5_PressMove_N.png",
+   "R": "tex/P5_PressMove_R.png"
+  },
+  "P5_PressTable": {
+   "C": "tex/P5_PressTable_C.png",
+   "N": "tex/P5_PressTable_N.png",
+   "R": "tex/P5_PressTable_R.png"
+  }
+ },
+ "models": [
+  {
+   "name": "BeamBlack10",
+   "file": "BeamBlack10.fbx",
+   "planned": true,
+   "group": "print shop",
+   "size": [
+    10,
+    1.3,
+    1.1
+   ],
+   "pivot": "middle of the upper side",
+   "meshes": {
+    "Beam": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": ""
+  },
+  {
+   "name": "BeamBlack20",
+   "file": "BeamBlack20.fbx",
+   "planned": true,
+   "group": "print shop",
+   "size": [
+    20,
+    1.3,
+    1.1
+   ],
+   "pivot": "middle of the upper side",
+   "meshes": {
+    "Beam": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": ""
+  },
+  {
+   "name": "BeamBlackBrace",
+   "file": "BeamBlackBrace.fbx",
+   "planned": true,
+   "group": "print shop",
+   "size": [
+    3.2,
+    3.2,
+    0.7
+   ],
+   "pivot": "inner corner under the beam",
+   "meshes": {
+    "Brace": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": ""
+  },
+  {
+   "name": "BeamBlackPost",
+   "file": "BeamBlackPost.fbx",
+   "planned": true,
+   "group": "print shop",
+   "size": [
+    1.6,
+    18.7,
+    1.6
+   ],
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Post": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "under a beam at 20 high"
+  },
+  {
+   "name": "CalendarFriday",
+   "file": "CalendarFriday.fbx",
+   "planned": true,
+   "group": "print shop",
+   "size": [
+    1.3,
+    1.9,
+    0.06
+   ],
+   "pivot": "middle at the wall (+z = room)",
+   "meshes": {
+    "Page": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "Fridays 2 9 16 23 crossed out, the 30th empty"
+  },
+  {
+   "name": "CalendarShop",
+   "file": "CalendarShop.fbx",
+   "planned": true,
+   "group": "print shop",
+   "size": [
+    1.3,
+    1.9,
+    0.06
+   ],
+   "pivot": "middle at the wall (+z = room)",
+   "meshes": {
+    "Page": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "the own calendar of the shop, stopped on the 9th"
+  },
+  {
+   "name": "CameraBox",
+   "file": "CameraBox.fbx",
+   "planned": true,
+   "group": "print shop",
+   "size": [
+    1.6,
+    2.2,
+    0.7
+   ],
+   "pivot": "middle at the wall (+z = room)",
+   "meshes": {
+    "Box": {},
+    "Door": {},
+    "Led": {},
+    "LedBad": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "hang the middle 4.2 high"
+  },
+  {
+   "name": "DrainFoot",
+   "file": "DrainFoot.fbx",
+   "planned": true,
+   "group": "print shop",
+   "size": [
+    0.7,
+    1.6,
+    1.0
+   ],
+   "pivot": "foot, at the wall",
+   "meshes": {
+    "Pipe": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": ""
+  },
+  {
+   "name": "DrainPipe",
+   "file": "DrainPipe.fbx",
+   "planned": true,
+   "group": "print shop",
+   "size": [
+    0.7,
+    10.0,
+    0.8
+   ],
+   "pivot": "foot, at the wall",
+   "meshes": {
+    "Pipe": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "one length = 10, put them on top of each other"
+  },
+  {
+   "name": "DrainTop",
+   "file": "DrainTop.fbx",
+   "planned": true,
+   "group": "print shop",
+   "size": [
+    1.5,
+    1.8,
+    1.1
+   ],
+   "pivot": "foot, at the wall",
+   "meshes": {
+    "Pipe": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "box under the gutter"
+  },
+  {
+   "name": "DryingRack",
+   "file": "DryingRack.fbx",
+   "planned": true,
+   "group": "print shop",
+   "size": [
+    3.6,
+    5.6,
+    2.8
+   ],
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Rack": {},
+    "Sheets": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "rack for wet prints"
+  },
+  {
+   "name": "EnvelopeShelf",
+   "file": "EnvelopeShelf.fbx",
+   "planned": true,
+   "group": "print shop",
+   "size": [
+    8.4,
+    6.6,
+    1.4
+   ],
+   "pivot": "middle of the foot, back at the wall",
+   "meshes": {
+    "Shelf": {},
+    "Envelopes": {},
+    "PrintShop": {},
+    "Cards": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "7 x 5 pigeonholes with names"
+  },
+  {
+   "name": "ImposingTable",
+   "file": "ImposingTable.fbx",
+   "planned": true,
+   "group": "print shop",
+   "size": [
+    6.0,
+    2.9,
+    3.4
+   ],
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Table": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "stone table, cover"
+  },
+  {
+   "name": "InkCans",
+   "file": "InkCans.fbx",
+   "planned": true,
+   "group": "print shop",
+   "size": [
+    1.8,
+    0.9,
+    1.2
+   ],
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Cans": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": ""
+  },
+  {
+   "name": "LampPress",
+   "file": "LampPress.fbx",
+   "planned": true,
+   "group": "print shop",
+   "size": [
+    3.2,
+    12.0,
+    3.2
+   ],
+   "pivot": "the ceiling hook, 0 = ceiling",
+   "meshes": {
+    "Hook": {},
+    "Swing": {},
+    "Bulb": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "Swing and Bulb turn round (0,0,0), swing 1.85 s"
+  },
+  {
+   "name": "MainSwitch",
+   "file": "MainSwitch.fbx",
+   "planned": true,
+   "group": "print shop",
+   "size": [
+    1.7,
+    3.6,
+    1.2
+   ],
+   "pivot": "middle at the wall (+z = room), middle of the box",
+   "meshes": {
+    "Box": {},
+    "Lever": {},
+    "Lamp": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "hang the middle 4.2 high; Lever: up = on"
+  },
+  {
+   "name": "NameWall",
+   "file": "NameWall.fbx",
+   "planned": true,
+   "group": "print shop",
+   "size": [
+    12.4,
+    5.0,
+    0.2
+   ],
+   "pivot": "foot, at the wall",
+   "meshes": {
+    "Frame": {},
+    "Painted": {},
+    "Half": {},
+    "Readable": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "show one of the three; foot 1.2 above the ground"
+  },
+  {
+   "name": "PaperPallet",
+   "file": "PaperPallet.fbx",
+   "planned": true,
+   "group": "print shop",
+   "size": [
+    4.2,
+    3.2,
+    3.4
+   ],
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Stack": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "cover"
+  },
+  {
+   "name": "PaperReam",
+   "file": "PaperReam.fbx",
+   "planned": true,
+   "group": "print shop",
+   "size": [
+    1.2,
+    0.3,
+    1.6
+   ],
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Ream": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": ""
+  },
+  {
+   "name": "PaperReams",
+   "file": "PaperReams.fbx",
+   "planned": true,
+   "group": "print shop",
+   "size": [
+    2.6,
+    1.5,
+    1.8
+   ],
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Reams": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": ""
+  },
+  {
+   "name": "PaperRoll",
+   "file": "PaperRoll.fbx",
+   "planned": true,
+   "group": "print shop",
+   "size": [
+    3.4,
+    2.2,
+    2.2
+   ],
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Roll": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "lies along x"
+  },
+  {
+   "name": "PaperRolls",
+   "file": "PaperRolls.fbx",
+   "planned": true,
+   "group": "print shop",
+   "size": [
+    3.6,
+    3.9,
+    4.6
+   ],
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Rolls": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "three rolls, cover"
+  },
+  {
+   "name": "PistolCase",
+   "file": "PistolCase.fbx",
+   "planned": true,
+   "group": "print shop",
+   "size": [
+    3.0,
+    0.5,
+    1.9
+   ],
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Box": {},
+    "Lid": {},
+    "Card": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "two places, the right one empty"
+  },
+  {
+   "name": "PlasticCover",
+   "file": "PlasticCover.fbx",
+   "planned": true,
+   "group": "print shop",
+   "size": [
+    5.0,
+    4.0,
+    4.4
+   ],
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Sheet": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "painters plastic thrown over a pile of paper, cover"
+  },
+  {
+   "name": "PlasticSheet",
+   "file": "PlasticSheet.fbx",
+   "planned": true,
+   "group": "print shop",
+   "size": [
+    8.0,
+    12.0,
+    0.9
+   ],
+   "pivot": "middle of the upper edge",
+   "meshes": {
+    "Sheet": {},
+    "Batten": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "translucent, hangs from a beam"
+  },
+  {
+   "name": "PlasticSlit",
+   "file": "PlasticSlit.fbx",
+   "planned": true,
+   "group": "print shop",
+   "size": [
+    8.0,
+    12.0,
+    0.9
+   ],
+   "pivot": "middle of the upper edge",
+   "meshes": {
+    "Left": {},
+    "Right": {},
+    "Batten": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "two strips with a way through in the middle, wings may turn"
+  },
+  {
+   "name": "PressOld",
+   "file": "PressOld.fbx",
+   "group": "print shop",
+   "size": [
+    13.5879,
+    7.1537,
+    5.96
+   ],
+   "low": [
+    -7.04,
+    0.0,
+    -2.39
+   ],
+   "high": [
+    6.5479,
+    7.1537,
+    3.57
+   ],
+   "foot": 0.0,
+   "triangles": 18943,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Frame": {
+     "set": "P5_Press",
+     "triangles": 6150,
+     "size": [
+      10.4,
+      6.26,
+      5.665
+     ],
+     "offset": [
+      -0.2,
+      3.13,
+      0.4425
+     ]
+    },
+    "Tables": {
+     "set": "P5_PressTable",
+     "triangles": 2524,
+     "size": [
+      13.5879,
+      7.1537,
+      5.405
+     ],
+     "offset": [
+      -0.246,
+      3.5769,
+      0.6825
+     ]
+    },
+    "Flywheel": {
+     "set": "P5_PressMove",
+     "triangles": 2084,
+     "size": [
+      3.524,
+      3.524,
+      1.945
+     ],
+     "offset": [
+      3.45,
+      2.05,
+      2.5725
+     ]
+    },
+    "Cylinder": {
+     "set": "P5_PressMove",
+     "triangles": 2248,
+     "size": [
+      2.7489,
+      2.7489,
+      4.65
+     ],
+     "offset": [
+      0.2,
+      4.36,
+      0.115
+     ]
+    },
+    "Idler": {
+     "set": "P5_PressMove",
+     "triangles": 1315,
+     "size": [
+      2.3492,
+      2.3499,
+      0.38
+     ],
+     "offset": [
+      2.0336,
+      2.7502,
+      2.25
+     ]
+    },
+    "Bed": {
+     "set": "P5_PressMove",
+     "triangles": 1414,
+     "size": [
+      4.77,
+      0.685,
+      3.24
+     ],
+     "offset": [
+      0.2,
+      2.7625,
+      0.0
+     ]
+    },
+    "Flyer": {
+     "set": "P5_PressMove",
+     "triangles": 712,
+     "size": [
+      1.0415,
+      2.8475,
+      3.62
+     ],
+     "offset": [
+      -3.1472,
+      4.9138,
+      0.0
+     ]
+    },
+    "FeedArm": {
+     "set": "P5_PressMove",
+     "triangles": 526,
+     "size": [
+      1.48,
+      1.0238,
+      3.98
+     ],
+     "offset": [
+      1.685,
+      6.1794,
+      0.0
+     ]
+    },
+    "RollA": {
+     "set": "P5_PressMove",
+     "triangles": 196,
+     "size": [
+      0.54,
+      0.5265,
+      3.44
+     ],
+     "offset": [
+      1.98,
+      3.4,
+      0.0
+     ]
+    },
+    "RollB": {
+     "set": "P5_PressMove",
+     "triangles": 196,
+     "size": [
+      0.54,
+      0.5265,
+      3.44
+     ],
+     "offset": [
+      2.68,
+      3.4,
+      0.0
+     ]
+    },
+    "RollC": {
+     "set": "P5_PressMove",
+     "triangles": 196,
+     "size": [
+      0.72,
+      0.7019,
+      3.44
+     ],
+     "offset": [
+      2.33,
+      3.96,
+      0.0
+     ]
+    },
+    "RollD": {
+     "set": "P5_PressMove",
+     "triangles": 196,
+     "size": [
+      0.48,
+      0.468,
+      3.44
+     ],
+     "offset": [
+      2.94,
+      4.42,
+      0.0
+     ]
+    },
+    "RollE": {
+     "set": "P5_PressMove",
+     "triangles": 196,
+     "size": [
+      0.54,
+      0.5265,
+      3.44
+     ],
+     "offset": [
+      3.46,
+      4.63,
+      0.0
+     ]
+    },
+    "Belt": {
+     "set": "P5_PressMove",
+     "triangles": 296,
+     "size": [
+      3.4243,
+      2.3161,
+      0.205
+     ],
+     "offset": [
+      4.34,
+      1.7137,
+      3.37
+     ]
+    },
+    "Pulley": {
+     "set": "P5_PressMove",
+     "triangles": 330,
+     "size": [
+      0.66,
+      0.66,
+      0.58
+     ],
+     "offset": [
+      5.75,
+      0.86,
+      3.28
+     ]
+    },
+    "Lever": {
+     "set": "P5_PressMove",
+     "triangles": 324,
+     "size": [
+      0.48,
+      3.13,
+      0.24
+     ],
+     "offset": [
+      -1.35,
+      2.815,
+      2.21
+     ]
+    },
+    "Pile": {
+     "set": "P5_PressMove",
+     "triangles": 40,
+     "size": [
+      2.1524,
+      0.443,
+      2.6048
+     ],
+     "offset": [
+      -5.6229,
+      3.6425,
+      -0.0011
+     ]
+    }
+   },
+   "textures": [
+    "P5_Press",
+    "P5_PressMove",
+    "P5_PressTable"
+   ],
+   "colliders": [
+    {
+     "at": [
+      -0.15,
+      1.55,
+      0.0
+     ],
+     "size": [
+      10.0,
+      3.1,
+      4.1
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.2,
+      4.2,
+      0.0
+     ],
+     "size": [
+      3.4,
+      2.4,
+      4.2
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      3.4,
+      5.0,
+      0.0
+     ],
+     "size": [
+      4.4,
+      3.4,
+      4.0
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      -5.85,
+      1.95,
+      0.0
+     ],
+     "size": [
+      2.4,
+      3.9,
+      4.0
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      3.45,
+      2.0,
+      2.95
+     ],
+     "size": [
+      3.6,
+      3.7,
+      1.0
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      5.8,
+      0.75,
+      2.65
+     ],
+     "size": [
+      1.4,
+      1.5,
+      1.6
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      -0.55,
+      0.33,
+      2.75
+     ],
+     "size": [
+      3.5,
+      0.66,
+      1.3
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Cylinder",
+     "at": [
+      0.2,
+      4.36,
+      0.0
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "kind": "spin",
+     "open": [
+      0,
+      360
+     ],
+     "speed": -150.0,
+     "note": "one turn = one sheet"
+    },
+    {
+     "mesh": "Idler",
+     "at": [
+      2.0336,
+      2.7502,
+      0.0
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "kind": "spin",
+     "open": [
+      0,
+      360
+     ],
+     "speed": 180.0
+    },
+    {
+     "mesh": "Flywheel",
+     "at": [
+      3.45,
+      2.05,
+      0.0
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "kind": "spin",
+     "open": [
+      0,
+      360
+     ],
+     "speed": -450.0,
+     "note": "three turns for one of the drum"
+    },
+    {
+     "mesh": "Pulley",
+     "at": [
+      5.75,
+      0.86,
+      0.0
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "kind": "spin",
+     "open": [
+      0,
+      360
+     ],
+     "speed": -1217.21
+    },
+    {
+     "mesh": "RollA",
+     "at": [
+      1.98,
+      3.4,
+      0.0
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "kind": "spin",
+     "open": [
+      0,
+      360
+     ],
+     "speed": 277.78
+    },
+    {
+     "mesh": "RollB",
+     "at": [
+      2.68,
+      3.4,
+      0.0
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "kind": "spin",
+     "open": [
+      0,
+      360
+     ],
+     "speed": 277.78
+    },
+    {
+     "mesh": "RollC",
+     "at": [
+      2.33,
+      3.96,
+      0.0
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "kind": "spin",
+     "open": [
+      0,
+      360
+     ],
+     "speed": -208.33
+    },
+    {
+     "mesh": "RollD",
+     "at": [
+      2.94,
+      4.42,
+      0.0
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "kind": "spin",
+     "open": [
+      0,
+      360
+     ],
+     "speed": 312.5
+    },
+    {
+     "mesh": "RollE",
+     "at": [
+      3.46,
+      4.63,
+      0.0
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "kind": "spin",
+     "open": [
+      0,
+      360
+     ],
+     "speed": -277.78
+    },
+    {
+     "mesh": "Bed",
+     "at": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "kind": "slide",
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "open": [
+      0,
+      2.2
+     ],
+     "note": "runs to and fro: x = -.2 + 2.2 * cos(turn), one way and back in 2.4 s; -2.4 to +2.0 is the whole way"
+    },
+    {
+     "mesh": "Flyer",
+     "at": [
+      -3.55,
+      3.86,
+      0.0
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      101
+     ],
+     "note": "lays the sheet on the pile: quick (.25 s) at the end of every turn, slow back (.6 s)"
+    },
+    {
+     "mesh": "FeedArm",
+     "at": [
+      2.35,
+      6.62,
+      0.0
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      -24
+     ],
+     "note": "dips once in every turn"
+    },
+    {
+     "mesh": "Lever",
+     "at": [
+      -1.35,
+      1.75,
+      0.0
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      -26
+     ],
+     "note": "START: pull it over to the right"
+    }
+   ],
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal",
+    "Cycle": 2.4
+   },
+   "castShadow": true,
+   "note": "The old press. Front (+z) = flywheel, gears, lever, step. Sheets go in on the right, over the drum, out on the left. cycle attribute = seconds for one sheet. Belt has no movement of its own: let it shiver .01. Use point for START: (-1.35, 4.2, 2.3). Hidden thing: D + E scratched beside the lever. Sound place (0, 3, 0)"
+  },
+  {
+   "name": "ShopFrontWhite",
+   "file": "ShopFrontWhite.fbx",
+   "planned": true,
+   "group": "print shop",
+   "size": [
+    20,
+    13,
+    1.6
+   ],
+   "pivot": "middle of the foot, back at the wall",
+   "meshes": {
+    "Front": {},
+    "Door": {},
+    "Glass": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "the front of the shop, +z = street"
+  },
+  {
+   "name": "Skylight",
+   "file": "Skylight.fbx",
+   "planned": true,
+   "group": "print shop",
+   "size": [
+    6.2,
+    1.4,
+    8.4
+   ],
+   "pivot": "middle of the hole, on the roof",
+   "meshes": {
+    "Frame": {},
+    "WingA": {},
+    "WingB": {},
+    "GlassA": {},
+    "GlassB": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "hole 5.2 x 7.4; WingA opens"
+  },
+  {
+   "name": "TypeCabinet",
+   "file": "TypeCabinet.fbx",
+   "planned": true,
+   "group": "print shop",
+   "size": [
+    4.6,
+    4.4,
+    2.4
+   ],
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Cabinet": {},
+    "Drawer": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "cabinet with cases of letters"
+  },
+  {
+   "name": "TypeCase",
+   "file": "TypeCase.fbx",
+   "planned": true,
+   "group": "print shop",
+   "size": [
+    3.0,
+    0.2,
+    1.8
+   ],
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Case": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "one drawer of letters"
+  },
+  {
+   "name": "WallPhone",
+   "file": "WallPhone.fbx",
+   "planned": true,
+   "group": "print shop",
+   "size": [
+    1.0,
+    1.7,
+    0.6
+   ],
+   "pivot": "middle at the wall (+z = room)",
+   "meshes": {
+    "Body": {},
+    "Handset": {},
+    "Cord": {},
+    "Dial": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "hang the middle 4.3 high"
+  }
+ ]
+}

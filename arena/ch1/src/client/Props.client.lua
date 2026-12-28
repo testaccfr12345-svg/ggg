@@ -10,13 +10,16 @@
 --      drop    falls down (rope, padlock): Fall = studs, Gone = true: lies out of sight then
 --      show    is only there once the flag is set      hide = until it is set      item = the same as hide, and also gone when the use with its Id was used
 --      dark    lit window or lamp glass that goes out: Order = 1, 2, 3 .. one after the other
+--      spin    turns around the x of its pivot as long as the flag is set: Spin = degrees a second (a fan, a press). It comes to rest slowly
 --      Grip = 0..1: it already moves so far while the button of the use with the name of its flag is held (LIFT)
 --      car     a vehicle on rails: Flag set = it stands at the end of Path. Without Flag it is out of the world until the director drives it
 -- 2. BREAKS OR SOUNDS WHEN IT IS HIT. Kind, Id = its name in the events shotAt:Id and broke:Id (flag broke_<Id>, so it stays broken), Noise = studs it is heard
---      lamp neon (its glass: parts named Glass, Tube, Red ..) · bottle glass (falls to pieces) · radio camera (goes dead) · bin (falls over, also when he runs into it) · barrel · alarm (a car: lights and noise for 8 s) · sheet (loose steel on the floor)
+--      lamp neon (its glass: parts named Glass, Tube, Red ..) · bottle glass (falls to pieces) · radio · camera (Follow = true: its Head turns after him until it is broken) · bin (falls over, also when he runs into it)
+--      can (jumps away, again and again) · barrel · alarm (a car: lights and noise for 8 s) · sheet (loose steel on the floor) · dog (a door with a dog behind it: barks when he walks past upright within Reach, or when it bangs near by. Shake = degrees)
 -- 3. CAN BE USED. A part in the folder Uses, its name = the id, the event is use:<id>. Attributes (or the same words with small letters in data.uses, the data wins):
 --      Verb "OPEN" · Label · Hold (s) · Reach (6) · Need = flag or tool he must have, several with a comma, "!x" = must not have · Without = event when he tries it and lacks it (else there is no word at all)
 --      Flag = sets this flag by itself, a door needs no line in a mission · Toggle = true: open and shut again, VerbOn = word while it is open · Again = true: can be used many times · Always = true: also in a beat that does not wait for it
+--      Keep = true: his hand decides (HOLD, LET GO): hold:<id> when he takes it, free:<id> when he lets go too early, use:<id> when he held on for all of Hold
 --      Paper, Photo = id of what he reads (or an entry of the same id in papers), Thread = key in data.threads (a phone). The word shows only while the beat that runs (or the part) waits for use:<id> or away:<id>
 -- 4. LIES BESIDE A FALLEN MAN: data.loot (form: Loot). 5. A fallen man's gun: he walks over it, event rounds:<WHO>, once
 local Players = game:GetService("Players")
@@ -56,6 +59,8 @@ local handles = {} -- prompts: id -> handle of Use
 local pressed = {} -- id -> when he used it: the word waits for the answer of the server
 local lying = {} -- loot id -> { model, handle }
 local taken = {} -- men whose rounds he has
+local eyes, dogs = {}, {} -- cameras whose head turns after him, dogs behind doors
+local follow
 
 -- ===== 1. things that move with a flag =====
 local TIME = { door = 0.9, slide = 0.8, lever = 0.22, shutter = 1.6 }
@@ -149,6 +154,22 @@ function MOVE.drop(e, _, t)
 	seen(e, true)
 	return true
 end
+function MOVE.spin(e, _, t) -- a fan has weight: it takes a while to run and to stop
+	local now = Clock.now()
+	local dt = math.clamp(now - (e.last or now), 0, 0.1)
+	e.last = now
+	local want = e.goal * e.spin
+	e.speed = t == math.huge and want or e.speed + (want - e.speed) * (1 - math.exp(-dt / 1.3))
+	if e.goal == 0 and math.abs(e.speed) < 2 then
+		e.speed = 0
+		return false
+	end
+	e.turn = (e.turn + e.speed * dt) % 360
+	if (e.pivot.Position - workspace.CurrentCamera.CFrame.Position).Magnitude < 140 then
+		write(e, e.pivot * CFrame.Angles(math.rad(e.turn), 0, 0))
+	end
+	return true
+end
 function MOVE.show(e, k)
 	seen(e, k > 0.5)
 end
@@ -162,13 +183,15 @@ function MOVE.dark(e, k)
 		p.Material = k > 0.5 and c[2] == Enum.Material.Neon and Enum.Material.Glass or c[2]
 	end
 end
-local OWN = { swing = true, drop = true } -- they know their own time
+local OWN = { swing = true, drop = true, spin = true } -- they know their own time
 local AT_ONCE = { show = true, hide = true, item = true, dark = true }
 
 local function settle(e, on) -- as if it had always been so
 	moving[e] = nil
 	e.goal, e.k, e.from = on and 1 or 0, on and 1 or 0, on and 1 or 0
-	MOVE[e.kind](e, e.k, math.huge)
+	if MOVE[e.kind](e, e.k, math.huge) and e.kind == "spin" then
+		moving[e], e.t0 = true, Clock.now()
+	end
 end
 local function start(e, on, seconds)
 	local goal = type(on) == "number" and on or on and 1 or 0
@@ -207,8 +230,11 @@ local function flag(name, animate)
 		end
 	end
 end
-local function step() -- men and cars stand before the camera looks, doors too
+local function step(dt) -- men and cars stand before the camera looks, doors too
 	local now = Clock.now()
+	if #eyes > 0 and not workspace:GetAttribute("PausedAt") then
+		follow(dt)
+	end
 	for e in pairs(moving) do
 		local t = now - e.t0
 		if t >= 0 then
@@ -248,6 +274,8 @@ local function mover(x, kind, name)
 		e.angle, e.fade, e.wave = x:GetAttribute("Angle") or 100, x:GetAttribute("Fade") or 2.4, x:GetAttribute("Wave") or 3.1
 	elseif kind == "drop" then
 		e.fall, e.gone = x:GetAttribute("Fall") or 3, x:GetAttribute("Gone") == true
+	elseif kind == "spin" then
+		e.spin, e.speed, e.turn = x:GetAttribute("Spin") or 200, 0, 0
 	elseif kind == "dark" then
 		e.colors = {}
 		for i, p in ipairs(e.parts) do
@@ -317,7 +345,27 @@ local function noise(t, reach)
 	remote:FireServer("noise", t.pos(), t.noise or reach)
 end
 local GLASS = { "Glass", "Tube", "Bulb", "Red", "RedFace", "RedN", "RedFaceN", "White", "Screen", "Glow" }
+local function dim(t, on) -- the light goes with its glass
+	if on and not t.lit then
+		t.lit = {}
+		for _, l in ipairs(t.own and t.x:GetDescendants() or {}) do
+			if l:IsA("Light") then
+				table.insert(t.lit, { l, l.Enabled })
+				l.Enabled = false
+			end
+		end
+	elseif not on and t.lit then
+		for _, l in ipairs(t.lit) do
+			l[1].Enabled = l[2]
+		end
+		t.lit = nil
+	end
+	for _, p in ipairs(t.glass) do -- Drive makes the light of a headlight when it goes on: it looks at this first
+		p:SetAttribute("Out", on or nil)
+	end
+end
 local function dead(t, on) -- its glass is dark, or lit again
+	dim(t, on)
 	for i, p in ipairs(t.glass) do
 		local c = t.colors[i]
 		p.Color = on and Color3.new(c[1].R * 0.12, c[1].G * 0.12, c[1].B * 0.13) or c[1]
@@ -415,6 +463,101 @@ function HIT.bin(t, how, point, dir)
 		write(e, CFrame.new(foot) * CFrame.fromAxisAngle(axis, math.rad(a)) * CFrame.new(-foot) * e.pivot)
 	end)
 end
+function HIT.can(t, how, point, dir) -- light: it jumps, turns over, clatters and lies still. Again and again
+	if how == "step" or how == "sneak" then
+		return
+	end
+	local first = not t.broken
+	t.broken = true
+	t.flight = (t.flight or 0) + 1
+	local mine, e = t.flight, t.mover
+	local flat = (dir or Vector3.zAxis) * Vector3.new(1, 0, 1)
+	flat = flat.Magnitude > 0.05 and flat.Unit or Vector3.zAxis
+	local cf = t.lies or e.pivot
+	local v = flat * (9 + math.random() * 5) + Vector3.new(math.random() - 0.5, first and 1.1 or 2.2, math.random() - 0.5) * 6
+	local spin = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 30
+	sound(cf.Position, "prop_can", { speed = 1.5, loud = 0.7 })
+	if first then
+		noise(t, 14)
+	end
+	local ray = RaycastParams.new()
+	ray.FilterDescendantsInstances = { t.x, player.Character }
+	local jumps, s = 0, 0
+	local c
+	c = RunService.Heartbeat:Connect(function(dt)
+		s += dt
+		if t.flight ~= mine or not t.x:IsDescendantOf(workspace) then
+			c:Disconnect()
+			return
+		end
+		v -= Vector3.new(0, 90 * dt, 0)
+		local way = v * dt
+		local hit = workspace:Raycast(cf.Position, way + way.Unit * 0.25, ray)
+		if hit then
+			jumps += 1
+			if jumps < 4 then
+				sound(hit.Position, "prop_can", { speed = 1.6 + jumps * 0.1, loud = 0.5 / jumps })
+			end
+			local n = hit.Normal
+			v = (v - n * (1.35 * v:Dot(n))) * 0.55
+			spin *= 0.6
+			way = Vector3.zero
+			if n.Y > 0.6 and v.Magnitude < 3 then -- it lies on its side
+				local side = flat:Cross(Vector3.yAxis)
+				cf = CFrame.fromMatrix(hit.Position + Vector3.new(0, 0.22, 0), Vector3.yAxis, side)
+				t.lies = cf
+				write(e, cf)
+				c:Disconnect()
+				return
+			end
+		end
+		cf = CFrame.new(way) * cf * CFrame.Angles(spin.X * dt, spin.Y * dt, spin.Z * dt)
+		t.lies = cf
+		write(e, cf)
+		if s > 4 then
+			c:Disconnect()
+		end
+	end)
+end
+local function bark(t) -- a dog behind a door: it growls, then it goes on for a while, and the door shakes
+	if t.broken or t.busy or Clock.now() < (t.quiet or -9) then
+		return
+	end
+	t.busy = true
+	local e, try = t.mover, workspace:GetAttribute("Run")
+	local function over()
+		return t.broken or not t.x:IsDescendantOf(workspace) or workspace:GetAttribute("Run") ~= try
+	end
+	sound(t.pos(), "dog_growl")
+	local at = Clock.now() + 0.6
+	while Clock.now() < at and not over() do
+		task.wait()
+	end
+	for i = 1, math.random(3, 5) do
+		if over() then
+			break
+		end
+		sound(t.pos(), "dog_bark")
+		if i == 1 then
+			noise(t, 45)
+		end
+		local from, len = Clock.now(), 0.3 + math.random() * 0.25
+		repeat
+			task.wait()
+			local s = Clock.now() - from
+			write(e, e.pivot * CFrame.Angles(0, math.rad((t.x:GetAttribute("Shake") or 1) * math.exp(-s * 9) * math.sin(s * 62)), 0))
+		until s >= len or over()
+	end
+	write(e, e.pivot)
+	t.busy, t.quiet = false, Clock.now() + 12
+end
+function HIT.dog(t, how) -- a shot into its door: it runs off, and it does not come back
+	if how == "bullet" then
+		t.broken = true
+	elseif how ~= "sneak" and how ~= "step" then
+		task.spawn(bark, t)
+	end
+end
 function HIT.barrel(t, how, point, dir)
 	if how ~= "step" and how ~= "sneak" then
 		pieces(point, Color3.fromRGB(255, 150, 60), Enum.Material.Neon, 6, dir, 7)
@@ -465,8 +608,24 @@ function HIT.sheet(t, how, point)
 	end
 end
 HIT.plain = function() end -- only shotAt
-local SHOOT = { lamp = true, neon = true, bottle = true, glass = true, radio = true, camera = true, plain = true }
+local SHOOT = { lamp = true, neon = true, bottle = true, glass = true, radio = true, camera = true, can = true, dog = true, plain = true }
 
+function follow(dt)
+	local eye = workspace.CurrentCamera.CFrame.Position
+	for _, e in ipairs(eyes) do
+		local d = e.rest:PointToObjectSpace(eye)
+		if not e.t.broken and d.Magnitude < 90 then
+			local yaw, pitch = math.atan2(-d.X, -d.Z), math.asin(math.clamp(d.Y / math.max(d.Magnitude, 0.1), -1, 1))
+			yaw, pitch = math.clamp(yaw, -1.9, 1.9), math.clamp(pitch, -1.2, 0.3)
+			local most = math.rad(40) * dt
+			local a, b = math.clamp(yaw - e.yaw, -most, most), math.clamp(pitch - e.pitch, -most, most)
+			if math.abs(a) + math.abs(b) > 1e-4 then
+				e.yaw, e.pitch = e.yaw + a, e.pitch + b
+				e.head:PivotTo(e.rest * CFrame.Angles(0, e.yaw, 0) * CFrame.Angles(e.pitch, 0, 0))
+			end
+		end
+	end
+end
 local function thing(x, kind, id)
 	local t = { x = x, kind = kind, id = id, noise = x:GetAttribute("Noise"), parts = partsOf(x), glass = {}, colors = {}, query = {} }
 	if #t.parts == 0 then
@@ -485,10 +644,26 @@ local function thing(x, kind, id)
 		end
 		t.query[p] = p.CanQuery
 	end
-	if kind == "bin" then
+	if #t.glass == 0 and x:IsA("BasePart") and (kind == "lamp" or kind == "neon") then -- a headlight of a car
+		t.glass, t.colors = { x }, { { x.Color, x.Material } }
+	end
+	if kind == "bin" or kind == "can" or kind == "dog" then
 		t.mover = { x = x, parts = t.parts, rel = {}, pivot = x:GetPivot() }
 		for i, p in ipairs(t.parts) do
 			t.mover.rel[i] = t.mover.pivot:ToObjectSpace(p.CFrame)
+		end
+	end
+	local up = x
+	repeat -- the lamps of a map (Lights.Lamp_<id>) are lit by Graphics, nobody else touches them
+		t.own = string.sub(up.Name, 1, 5) ~= "Lamp_"
+		up = up.Parent
+	until not t.own or up == map or up == nil
+	if kind == "dog" then
+		table.insert(dogs, t)
+	elseif kind == "camera" and x:GetAttribute("Follow") then
+		local head = x:FindFirstChild("Head", true)
+		if head then
+			table.insert(eyes, { t = t, head = head, rest = head:GetPivot(), yaw = 0, pitch = 0 })
 		end
 	end
 	things[x] = t
@@ -514,7 +689,8 @@ local function whole(t) -- as it was built, or broken without any show
 			p.LocalTransparencyModifier = broken and 1 or 0
 			p.CanQuery = not broken and t.query[p] or false
 		end
-	elseif t.kind == "bin" then
+	elseif t.kind == "bin" or t.kind == "can" or t.kind == "dog" then
+		t.busy, t.quiet, t.lies, t.flight = false, nil, nil, (t.flight or 0) + 1
 		write(t.mover, t.mover.pivot)
 	else
 		dead(t, broken)
@@ -525,6 +701,13 @@ local function whole(t) -- as it was built, or broken without any show
 	end
 end
 Struck.Event:Connect(function(x, how, point, dir)
+	if #dogs > 0 and point and how ~= "step" and how ~= "sneak" then
+		for _, d in ipairs(dogs) do
+			if (d.pos() - point).Magnitude < 25 then
+				task.spawn(bark, d)
+			end
+		end
+	end
 	local t = typeof(x) == "Instance" and map and x:IsDescendantOf(map) and thingOf(x)
 	if not t then
 		return
@@ -533,11 +716,12 @@ Struck.Event:Connect(function(x, how, point, dir)
 	if t.id and how ~= "step" and how ~= "sneak" then
 		event("shotAt:" .. t.id)
 	end
-	if t.broken then
+	local before = t.broken
+	if before and t.kind ~= "can" then
 		return
 	end
 	HIT[t.kind](t, how, point, dir)
-	if t.broken and t.id then
+	if t.broken and not before and t.id then
 		event("broke:" .. t.id)
 	end
 end)
@@ -634,9 +818,15 @@ local function prompt(id, u)
 		end,
 		begin = hold and function()
 			grip(true, hold)
+			if u.keep then
+				event("hold:" .. id)
+			end
 		end or nil,
 		cancel = hold and function()
 			grip(false, 0.4)
+			if u.keep then
+				event("free:" .. id)
+			end
 		end or nil,
 		press = function()
 			if not fits(u.need) then
@@ -718,9 +908,18 @@ local function rounds() -- he walks over the gun of somebody who is down
 		end
 	end
 end
-local function bump() -- he runs into a bin
+local shot
+local function bump() -- he runs into a bin, he walks past a dog
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	local v = root and root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
+	local bang = player:GetAttribute("ShotAt")
+	for _, d in ipairs(root and dogs or {}) do
+		local far = (d.pos() - root.Position).Magnitude
+		if far < (d.x:GetAttribute("Reach") or 9) and v.Magnitude > 4 and not player:GetAttribute("Crouch") or bang ~= shot and far < 60 then
+			task.spawn(bark, d)
+		end
+	end
+	shot = bang
 	if not v or v.Magnitude < 9 then
 		return
 	end
@@ -790,6 +989,8 @@ local function look() -- read the whole map once
 	table.clear(things)
 	table.clear(items)
 	table.clear(owner)
+	table.clear(eyes)
+	table.clear(dogs)
 	cars = {}
 	if not map then
 		return
@@ -802,6 +1003,8 @@ local function look() -- read the whole map once
 			end
 			if kind == "gate" and name then -- word of the finished models
 				kind = "swing"
+			elseif not kind and x:GetAttribute("Spin") and name then
+				kind = "spin"
 			end
 			if kind == "car" then
 				table.insert(cars, { x = x, flag = name, path = x:GetAttribute("Path") })

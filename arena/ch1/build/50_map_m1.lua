@@ -80,8 +80,16 @@ local fronts = {}
 for _, n in L.fronts do
 	fronts[n] = M:put("House_" .. n, CF(), { folder = "Houses" })
 end
+for n, b in L.dark do -- the dark room behind the windows of these fronts would stand inside the lock-up and the shop: cut to size
+	local d = fronts[n].Dark
+	d.Size, d.CFrame = V(b[2] - b[1], b[4] - b[3], b[6] - b[5]), CF((b[1] + b[2]) / 2, (b[3] + b[4]) / 2, (b[5] + b[6]) / 2)
+end
 for _, n in L.baked do
-	M:put(n, CF())
+	for _, p in M:put(n, CF()):GetChildren() do
+		if p.Name == "Solid" and string.find(n, "^Small_") then -- pallets sound of wood, tyres of rubber
+			p.Material = if p.Size.X > 3.9 and p.Size.Y < 0.55 then Enum.Material.WoodPlanks elseif p.Size.Y < 0.65 then Enum.Material.Rubber else p.Material
+		end
+	end
 end
 local WIRE = { RopeGate = true, YardFenceN = true, YardFenceS = true } -- their bodies stand in the list of fences
 local function id(m, name) -- its name in the events shotAt:, broke:
@@ -96,6 +104,8 @@ for _, t in L.things do
 	for _, p in m:GetChildren() do
 		if p.Name == "Solid" and WIRE[t[1]] then
 			p:Destroy()
+		elseif p.Name == "Solid" and L.solids[t[1]] then -- what a bullet and a shoulder find there
+			p.Material = Enum.Material[L.solids[t[1]]]
 		end
 	end
 end
@@ -250,7 +260,7 @@ function PAPER.photo(m, at) -- half burnt, on the shelves in the skip
 	b:PivotTo(at * A(rad(-80), 0, 0))
 	b.Parent = m
 end
-function PAPER.clip(m, at) -- the paper that is left: it lay in a steel drawer
+function PAPER.clip(m, at) -- a burnt steel cabinet beside the pickup. The paper is left because it lay in its top drawer
 	local STEEL = { 60, 52, 47 }
 	local function box(x0, x1, y0, y1, z0, z1, c)
 		return M:part(V(x1 - x0, y1 - y0, z1 - z0), CF(16.85 + (x0 + x1) / 2, (y0 + y1) / 2, -73.35 + (z0 + z1) / 2), c or STEEL, "CorrodedMetal", m, NO)
@@ -264,7 +274,6 @@ function PAPER.clip(m, at) -- the paper that is left: it lay in a steel drawer
 	for _, x in { -0.7, 0.7 } do
 		box(x - 0.09, x + 0.09, 0, 0.15, -0.6, -0.42, { 24, 24, 25 }) box(x - 0.09, x + 0.09, 0, 0.15, 0.42, 0.6, { 24, 24, 25 })
 	end
-	attr(body("DrawerBody", { 16, 17.7, 0, 3.95, -74.05, -71.3 }, "Metal", "Bounds"), { Surface = true, Slam = "metal" })
 	local b = item("It_Clipboard", 1.02)
 	b:PivotTo(CF(16.86, 3.24, -72.02) * A(rad(4), rad(8), 0))
 	b.Parent = m
@@ -296,7 +305,7 @@ if set then
 		end
 	end
 	for _, b in L.shopbodies do
-		attr(body(b[1], { table.unpack(b, 2, 7) }, b[8], "Bounds"), { Surface = true, Slam = b[9] })
+		attr(body(b[1], { table.unpack(b, 2, 7) }, b[8], "Bounds", b[10]), { Surface = true, Slam = b[9] })
 	end
 end
 

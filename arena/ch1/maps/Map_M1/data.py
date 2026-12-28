@@ -71,16 +71,13 @@ FENCES = [  # name, box, slam: wire one looks and shoots through, nobody walks t
     ("RopeGateR", -7, -3.55, 0, 8.4, 39.45, 39.75), ("RopeGateL", 3.55, 7, 0, 8.4, 39.45, 39.75),
     ("YardFenceS", 62.85, 63.15, 0, 8.4, 110, 132), ("YardFenceN", 62.85, 63.15, 0, 8.4, 148, 160),
 ]
-BLOCKS = [  # name, box, yaw, material, slam: invisible bodies of small things that came without one. No bullet marks on them (their look is not a flat wall)
+BLOCKS = [  # name, box, yaw, material, slam: invisible bodies of small things whose model has none (parking meters, carts, pallets, tyres have their own). No bullet marks on them (their look is not a flat wall)
     ("Boxes", 4.7, 6.6, 0, 2.4, 14.2, 18.7, 0, "Cardboard", "shelf"), ("LockBoxes", 9.2, 11.9, 0, 3.2, 62.4, 66.3, 0, "Cardboard", "shelf"),
     ("BagA", -6.6, -4.7, 0, 2, 27.5, 29.3, 0, "Plastic", None), ("BagB", 4.5, 6.4, 0, 2, 31.5, 33.3, 0, "Plastic", None), ("BagC", 4.8, 6.4, 0, 1.8, 33.8, 35.4, 0, "Plastic", None),
-    ("BollardR", -6.7, -6.1, 0, 3.2, -1.5, -0.9, 0, "Metal", None), ("BollardL", 6.1, 6.7, 0, 3.2, -1.5, -0.9, 0, "Metal", None),
-    ("LaundryCart", 37.1, 39.7, 0, 3, -2.7, -0.9, 15, "Metal", "metal"), ("ShopCart", -6.9, -3.9, 0, 3.2, 42.5, 44.3, 70, "Metal", "metal"),
-    ("Pallets", 2.6, 6.6, 0, 1.5, 129, 133, 0, "WoodPlanks", "trip"), ("TyresYard", 3.7, 5.9, 0, 1.85, 155.1, 157.3, 0, "Rubber", "trip"), ("TyresGang", 54.7, 56.9, 0, 1.25, 102.9, 105.1, 0, "Rubber", "trip"), ("TyreStreet", -49.1, -46.9, 0, 0.7, -59.7, -57.5, 0, "Rubber", None),
     ("CratesAlley", -6.9, -5.1, 0, 1.7, 35.7, 37.5, 10, "Plastic", None), ("CratesGang", 55.1, 56.9, 0, 1.7, 71.6, 75.3, 0, "Plastic", None),
     ("ChairFire1", 32.6, 34.2, 0, 2.9, 149.6, 151.2, 0, "Plastic", None), ("ChairFire2", 41.8, 43.4, 0, 2.9, 150.6, 152.2, 0, "Plastic", None),
     ("CandlesFloor", 25.4, 28, 0, 0.9, -58.9, -57.9, 0, "Concrete", None),
-] + [("Meter%d" % i, x - 0.3, x + 0.3, 0, 4.2, z - 0.3, z + 0.3, 0, "Metal", None) for i, (x, z) in enumerate([(-36, -13.6), (-16, -13.6), (14, -13.6), (24, -13.6), (44, -13.6), (-40, -46.4), (0, -46.4), (44, -46.4)], 1)]
+]
 
 # ===================================================================== light. Its body (a finished model with the same id) hangs itself into the lamp. Brightness = Roblox Brightness
 WARM, TUBE, COLD, AMBER = (255, 220, 178), (222, 255, 232), (206, 224, 255), (255, 212, 164)
@@ -112,6 +109,8 @@ LAMP_FLAG = {"M1": "light"}  # burns only while this flag is set
 
 # ===================================================================== finished models: model, id, place, yaw (or the 9 numbers of a turn), scale
 HOUSE_FRONTS = "R1_street R1_alley L1_street L1_alley L1_rear K_end W_a2 M_k M_a2 Arch1 M_south M_c2 L2_c2 M_north Arch2 L2_north N_main East E_south Far_a Far_b Marco Far_shop Far_c R2_street L2_street Gables".split()
+DARK = {"W_a2": (10.2, 11.2, 4, 34, 80, 108), "Marco": (12, 28, 10.9, 30, -62.8, -61.8)}  # the dark room behind the windows of a front, where its own size would reach into the lock-up and the shop
+SOLIDS = {"SkipLoad": "WoodPlanks", "SodaBottle": "Glass"}  # material of the body, where the catalog says metal and it is not
 BAKED = [  # made for one place, their 0 is the 0 of the map
     k + "_" + z for z in ("Street", "Alley1", "Knuckle", "LockUp", "Passage", "Gangway", "Yard") for k in ("Cables", "Dirt", "Paint", "Papers", "Pipes", "Small", "Tiny")
     if k + "_" + z not in "Cables_LockUp Paint_Alley1 Paint_LockUp Paint_Gangway Papers_LockUp Pipes_Street Pipes_LockUp Small_LockUp".split()] + ["RailBridge", "RoadWorks", "RoofSet", "Scaffold"]
@@ -142,7 +141,7 @@ THINGS = [
     ("BarnLamp", "B1", (35, 10.9, 111.8), 0, 1), ("BarnLamp", "E1", (8, 13.1, 111.8), 0, 1), ("BarnLamp", "Y1", (53, 11.9, 158.2), 180, 1), ("FireBarrel", "F1", (38, 0, 149), 0, 1), ("TinRoof", "", (38, 9.6, 152.6), 0, 1),
     ("PlasticChair", "", (33.4, 0, 150.4), 120, 1), ("PlasticChair", "", (42.6, 0, 151.4), -110, 1), ("FireEscape3", "", (43, 12.5, 157.7), 180, 1), ("Dumpster", "", (7, 0, 146), 90, 1),
     ("RoadBarrier", "", (27, 0, 133), 0, 1), ("RoadBarrier", "", (32.4, 0, 132.2), 0, 1), ("RoadBarrier", "", (44, 0, 138.6), 90, 1), ("RoadBarrier", "", (24, 0, 142), 90, 1),
-    ("CrateStack", "", (16.1, 0, 140.75), 0, 1), ("BrickPallet", "", (23, 0, 153.4), 0, 1), ("CableDrum", "", (49.4, 0, 151.4), 0, 1), ("Drum", "", (59.2, 0, 115), 0, 1), ("Drum", "", (60.9, 0, 117.3), 60, 1),
+    ("CrateStack", "", (16.1, 0, 140.75), 0, 1), ("BrickPallet", "", (23, 0, 153.4), 0, 1), ("CableDrum", "", (49.4, 0, 151.4), 0, 1), ("Drum", "", (59.2, 0, 115), 0, 1), ("Drum", "", (61.6, 0, 117.9), 60, 1),
     ("Truck", "", (47.3, 0, 121), 90, 1), ("CoveredCar", "CarYard", (52.8, 0, 129.4), 90, 1), ("YardFenceN", "", (63, 0, 0), 0, 1), ("YardFenceS", "", (63, 0, 0), 0, 1),
     ("CoveredCar", "CarLot", (74, 0, 118), 0, 1), ("Container", "", (104.5, 0, 135), 80, 1), ("FloodMast", "Y2", (88, 0, 152), -109.98, 1),
 ] + [("SodaBottle", "bottle%d" % i, p, yaw, 1) for i, (p, yaw) in enumerate([((14.75, 3.57, 140.8), 0), ((15.2, 3.57, 141.5), 50), ((15.65, 3.57, 140.96), 100), ((16.1, 3.57, 141.42), 150), ((16.55, 3.57, 140.88), -160), ((17, 3.57, 141.58), -110), ((17.45, 3.57, 140.8), -60)], 1)]
@@ -213,16 +212,17 @@ MARKS = {
     "NuevoPost": (34, 0, 144.5, 16, 141, "NUEVO practises with his gun"),
     "NuevoStory": (20, 0, 133, 16, 141, "NUEVO tells his story, right under the balcony"),
     "NuevoFire": (35.8, 0, 146.6, 38, 149, "NUEVO warms his hands"),
-    "NuevoOut": (91, 0, 62, 91, 40, "NUEVO goes home: out of the car gate, down the dark lane"),
+    "NuevoOut": (54, 0, 44.5, 30, 45, "NUEVO goes home through the gangway, here he is out of sight"),
     # Memo comes the way you came
     "Memo1": (2, 0, -3, 0, 8, "MEMO, round"), "Memo2": (-1, 0, 9, -4, 17, "MEMO, Beto's chair"), "Memo3": (0.5, 0, 30, 0, 40, "MEMO"), "Memo4": (3, 0, 46, 8, 58, "MEMO"), "Memo5": (8, 0, 57, 4, 72, "MEMO looks into the lock-up"),
     "Memo6": (19, 0, 59, 20, 70, "MEMO"), "Memo7": (24, 0, 45.5, 40, 45, "MEMO looks into the dark arch"), "Memo8": (9, 0, 50, 19, 62, "MEMO waits 16 to 20 s"), "Memo9": (20, 4, 108, 34, 146, "MEMO on the balcony"), "Memo10": (22, 0, 137, 40, 146, "MEMO in the yard, 20 s"),
     "MemoOut": (42, 0, -9, 60, -9, "MEMO is gone when he gets here"),
     # Tito and the others
     "CrewFire": (40, 0, 143, 34, 144, "TITO, FLACO in the quiet version"), "YardDoor": (6.5, 0, 126, 34, 144, "BETO, LOADER come here at the first shot"),
+    "TitoCover": (52, 0, 151.8, 22, 142, "TITO behind the cable drum"), "FlacoCover": (61.2, 0, 130.6, 22, 142, "FLACO behind the covered car"),
     "YardPost1": (56, 0, 147, 30, 142, "for more men: right of the gate"), "YardPost2": (47.5, 0, 136.5, 26, 140, "for more men: behind the middle barrier"), "YardPost3": (52, 0, 114, 30, 118, "for more men: they come through the gangway"), "YardPost4": (59, 0, 120, 40, 132, "for more men: between truck and fence"),
     # you, in the shop
-    "ShopDoor": (18.05, 0, -57.4, 18.05, -61, "you, in front of the lock: UNLOCK, LIFT"), "ShopLamp": (15.6, 0, -63.6, 14.65, -65.2, "you, at the lamp: LIGHT"), "ShopPaper": (15.2, 0, -71.4, 17, -72, "you, at the drawer: READ"), "ShopStreet": (17, 0, -62.6, 18, -40, "you, in his door, the last picture"),
+    "ShopTouch": (15, 0, -57.4, 15, -61, "you, hand on the shutter: TOUCH"), "ShopDoor": (18.05, 0, -57.4, 18.05, -61, "you, in front of the lock: UNLOCK, LIFT"), "ShopLamp": (15.6, 0, -63.6, 14.65, -65.2, "you, at the lamp: LIGHT"), "ShopPaper": (15.2, 0, -71.4, 17, -72, "you, at the cabinet: READ"), "ShopStreet": (17, 0, -62.6, 18, -40, "you, in his door, the last picture"),
     # vehicles
     "Pass1": (95, -0.6, -27, -95, -27, "passing car, start"), "Pass2": (-95, -0.6, -27, -120, -27, "passing car, end"),
     "Far1": (118, 0, 100, 118, 172, "headlights far away"), "Far2": (118, 0, 172, 118, 200, "headlights far away, end"),
@@ -247,10 +247,11 @@ USES = {  # place, words (attributes: head of Props.client.lua), what one sees t
     "radio1": ((11, 4.4, 70), dict(Verb="STOP", Label="RADIO"), "Marco's red radio on the shelf"),
     "radio2": ((35, 1.7, 154), dict(Verb="STOP", Label="RADIO"), "grey radio on two crates under the tin roof"),
     "ammo": ((17.4, 3.6, 141.8), dict(Verb="TAKE", Label="24 ROUNDS", Need="USP Compact"), "open box beside the bottles"),
+    "touch": ((15, 3.4, -60.5), dict(Verb="TOUCH"), "wet slats of the shutter, beside the lock: the first thing the game lets you do"),
     "lock": ((18.05, 1, -60.4), dict(Verb="UNLOCK", Hold=0.8, Need="keys"), "new padlock"),
     "shutter": ((18.05, 1.2, -60.5), dict(Verb="LIFT", Hold=1.2, Need="lock"), "roll door"),
     "light": ((14.65, 5.9, -65.2), dict(Verb="LIGHT", Need="shutter"), "cord of the lamp"),
-    "WO": ((17, 3.6, -72), dict(Verb="READ", Label="WORK ORDER", Need="light"), "clipboard in the open steel drawer"),
+    "WO": ((17, 3.6, -72), dict(Verb="READ", Label="WORK ORDER", Need="light"), "clipboard in the open drawer of a burnt steel cabinet"),
 }
 PATHS = {  # vehicles: way, attributes
     "pass": (["Pass1", "Pass2"], dict(Speed=46)),
@@ -266,6 +267,31 @@ CAMS = {  # eyes of the art job: where, looks at
 # the air of the map, read by the look (attributes). A night with light rain. ClockTime 10: the "sun" is the moon, a picture sky goes black at night hours
 AIR = dict(ClockTime=10, Latitude=75, Brightness=0.3, Ambient=(66, 75, 93), OutdoorAmbient=(80, 92, 114), EnvDiffuse=0.2, EnvSpecular=1, Exposure=0.2, ShiftTop=(200, 215, 255), AtmoDensity=0.3, AtmoOffset=0, AtmoHaze=1.4,
            AtmoColor=(62, 72, 90), AtmoDecay=(44, 50, 64), CCContrast=0.03, CCSaturation=-0.06, CCBrightness=0.01, CCTint=(250, 252, 255), BloomIntensity=0.55, BloomSize=20, BloomThreshold=1.1)
-SHOPBODIES = [  # what one bumps into in the shop (the things of RS.Sets.ShopBurnt, moved to the map): box, material, slam
-    ("BurntPickup", 17.75, 23.15, 0, 4.4, -82.2, -68.4, "CorrodedMetal", "metal"), ("Pillar", 25.65, 27.25, 0, 10, -66.7, -65.1, "Concrete", "wall"),
+SHOPBODIES = [  # what one bumps into in the shop (cabinet of the work order, then the things of RS.Sets.ShopBurnt, moved to the map): box, material, slam, yaw
+    ("Cabinet", 16, 17.7, 0, 3.95, -74.05, -71.3, "Metal", "metal", 0),
+    ("BurntPickup", 17.75, 23.15, 0, 4.4, -82.2, -68.4, "CorrodedMetal", "metal", 0), ("Pillar", 25.65, 27.25, 0, 10, -66.7, -65.1, "Concrete", "wall", 0),
+    ("BeamPile", 11.5, 14, 0, 2.6, -80.7, -71.9, "Wood", "trip", 0), ("BeamBroken", 20.35, 26.95, 0, 0.8, -64.8, -64, "Wood", "trip", -38),
+    ("BurntCabinet", 12.2, 14.7, 0, 5.7, -84.4, -82.85, "Metal", "metal", 0), ("BurntShelf", 17.05, 22.25, 0, 6.3, -85.9, -84.15, "Metal", "shelf", 0), ("MeltedChair", 22.9, 25, 0, 2, -69.6, -67.6, "Plastic", "trip", 0),
 ]
+
+# ===================================================================== for the look (RS.Look.Map_M1): ground that gets wet, roofs, which lamps burn where, shine on the ground, steam
+WET = [  # name, x0, x1, z0, z1, height, asphalt slab concrete dry
+    ("Road", -112, 112, -45, -15, -0.6, "asphalt"), ("WalkFar", -112, 112, -60, -45, 0, "slab"), ("WalkNear", -112, 112, -15, 0, 0, "slab"), ("Alley1", -7, 7, 0, 40, 0, "asphalt"), ("LockUp", -5, 12, 60, 78, 0, "dry"), ("Knuckle", -7, 27, 40, 62, 0, "asphalt"),
+    ("Gang1", 27, 57, 40, 50, 0, "concrete"), ("Gang2", 47, 57, 50, 110, 0, "concrete"), ("PlatformFoot", 13, 27, 70, 74, 4, "concrete"), ("PlatformBridge", 13, 27, 74, 94, 4, "dry"), ("PlatformN", 13, 27, 94, 110, 4, "concrete"), ("Balcony", 3, 27, 110, 116, 4, "concrete"),
+    ("Yard", 3, 63, 110, 160, 0, "asphalt"), ("Lot", 63, 130, 95, 175, 0, "asphalt"), ("LotGang", 82, 100, 40, 95, 0, "asphalt"), ("Shop", 10, 30, -86, -60, 0, "dry"),
+]
+ZONES = [  # name, x0, x1, z0, z1: the first one that fits
+    ("Shop", 10, 30, -86, -60.6), ("LockUp", -5, 12, 61, 78), ("Street", -140, 140, -60.6, 0), ("Alley1", -7, 8, 0, 39.6), ("Knuckle", -7, 27, 39.6, 66), ("Gangway", 27, 57, 40, 50), ("Gangway", 47, 57, 50, 110), ("Passage", 13, 27, 66, 110), ("Yard", -15, 130, 110, 175),
+]
+BURN = {  # lamps that burn while you are there, the most important first (6 on LOW, 9 on HIGH)
+    "Street": "N1 A1 S1 S2 W1 H1 C1 A2 S3", "Alley1": "A1 K1 N1 A2 L1 S1 K2 S2", "Knuckle": "K1 L1 K2 A2 P1 N1", "LockUp": "L1 K1 K2", "Passage": "P1 P2 F1 Y2 E1 B1 K1 K2", "Yard": "Y2 F1 B1 Y1 E1 P2", "Gangway": "G1 G2 Y2 K2 B1 F1", "Shop": "M1 S2 C1",
+}
+GLINTS = [("N1", 24.1, 10.4, 3, 2.5, 1, "GlintDiner"), ("S1", 21.4, 20.9, 1.8, 7, 1, "Glint"), ("S2", 21.4, 20.9, 1.8, 7, 1, "Glint"), ("S3", 21.4, 20.9, 1.8, 7, 1, "Glint"), ("A1", 9.4, 8.9, 0.9, 7, 1, "Glint"), ("A2", 9.6, 9.1, 0.9, 7, 0.8, "Glint"), ("K1", 10.4, 9.9, 0.9, 7, 1, "Glint"),
+          ("K2", 9, 8.8, 3.2, 7, 0.5, "Glint"), ("B1", 11.2, 10.7, 0.9, 7, 0.9, "Glint"), ("E1", 13.4, 12.9, 0.9, 7, 0.7, "Glint"), ("Y1", 12.2, 11.7, 0.9, 7, 0.9, "Glint"), ("Y2", 31.7, 30.3, 3.6, 7, 1, "Glint"), ("G1", 9.2, 8.7, 0.9, 7, 0.8, "Glint"), ("F1", 6, 2.6, 1.8, 8, 1, "Glint"),
+          ("L1", 7.3, 0.6, 6, 5, 0.45, "Glint"), ("W1", 10.8, 10.4, 3, 7, 0.6, "Glint"), ("HL", 2.2, 1.7, 1.2, 7, 1, "Glint"), ("HR", 2.2, 1.7, 1.2, 7, 1, "Glint")]
+COVERS = [("Awning", 9.5, 30.5, 0, 10.4, -60, -53), ("Shop", 10, 30, 0, 10, -86, -60), ("Passage", 13, 27, 4, 15, 74, 94), ("LockUp", -5, 12, 0, 10.8, 60.3, 78), ("TinRoof", 29.5, 46.5, 0, 9.6, 146, 159.2)]
+CURTAINS = [("Awning", 9.5, 30.5, 0, 10.2, -52.7, -52.7), ("Shop", 11.5, 24.6, 0, 8.6, -59.4, -59.4), ("Passage", 13, 27, 2, 15, 73.3, 73.3), ("Passage", 13, 27, 4, 15, 94.7, 94.7), ("LockUp", 5, 11, 0, 7.3, 59.5, 59.5), ("TinRoof", 29.5, 46.5, 0, 9.2, 145.5, 145.5), ("TinRoof", 47, 47, 0, 9.4, 146, 159), ("TinRoof", 29, 29, 0, 9.4, 146, 159)]
+STEAM = [("diner fan", -6.8, 6.5, 30, (1, 0.35, 0), 16, 1.2, 6.5, 2.6, (235, 224, 208), 0.34, True), ("dryer vent", 6.8, 3.2, 20.6, (-1, 0.5, 0), 7, 0.7, 3.2, 1.9, (226, 222, 214), 0.26, False), ("manhole", 2, -0.55, -28, (0, 1, 0), 7, 1.2, 6, 3, (232, 214, 190), 0.28, False),
+         ("steam stack", 65, 9.2, -38.5, (0, 1, 0), 14, 2.2, 13, 4.2, (236, 214, 186), 0.34, False), ("knuckle drain", 17, 0.05, 57.4, (0, 1, 0), 6, 0.8, 4, 2.6, (232, 220, 204), 0.24, False), ("pipe leak", 26.2, 12.6, 84, (-1, -0.6, 0), 9, 0.3, 1.8, 0.9, (224, 236, 232), 0.3, False),
+         ("yard drain", 20, 0.05, 148, (0, 1, 0), 5, 0.8, 4.2, 2.8, (214, 220, 232), 0.22, False), ("gangway vent", 47.3, 5, 101, (1, 0.4, 0), 6, 0.7, 3, 1.8, (216, 226, 220), 0.22, False)]
+TOUR = [("P01_start", True), ("P02_mouth", True), ("P04_knuckle", False), ("P06_passage", False), ("P09_yardback", True), ("P11_gate", True)]

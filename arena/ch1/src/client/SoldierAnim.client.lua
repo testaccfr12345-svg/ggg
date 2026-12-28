@@ -1,5 +1,5 @@
 -- THE HIT: everything you see and hear of a man with a gun (StarterPlayerScripts). How he moves is worked out in SoldierLife, how he falls in SoldierFall, his fire is the player's own (GunFx).
--- The server only says (attributes): Gun, State, Aim, AimAt, Crouch, ReloadAt, ReloadLen, Light, Drawn, Dead, Disarmed, BarkGroup, BarkAt, Dazzled (until when headlights blind him), Tell (his watch glows), Tap + TapAt (his ring on wood). What the player's bullets do to him comes from GunHit in the same frame, the server confirms it later.
+-- The server only says (attributes): Gun, State, Aim, AimAt, Crouch, ReloadAt, ReloadLen, Light, Drawn, Dead, Disarmed, BarkGroup, BarkAt, Dazzled (until when headlights blind him), Tell (his watch glows), StrikeAt (a blow, Moves.STRIKE), Silent (no steps), Tap + TapAt (his ring on wood). What the player's bullets do to him comes from GunHit in the same frame, the server confirms it later.
 -- Who draws him: a man is mine as long as Moves.mine(model) says so and nobody has him in Grabbed. While he acts (Act), sits (Seat) or has the gun in his belt PeopleAnim draws him; taking him over I blend from where his blocks are.
 -- The three nearest are worked out in every picture. The others in every second one, the picture between is the middle of two (so they run as smooth), behind you in every fourth: his steps must be heard.
 local Players = game:GetService("Players")
@@ -241,9 +241,8 @@ local function newLamp(r)
 	local turn = CFrame.Angles(0, math.rad(90), 0) -- a cylinder lies along its x
 	for i, p in ipairs({ body, lens }) do
 		local w = Instance.new("Weld")
-		w.Part0, w.Part1, w.C0 = r.handle, p, r.hold * CF(at + V3(0, 0, i == 2 and -0.32 or 0)) * turn
-		w.Parent = p
-		p.Parent = r.gun
+		p.Parent, w.Parent = r.gun, p
+		w.C0, w.Part0, w.Part1 = r.hold * CF(at + V3(0, 0, i == 2 and -0.32 or 0)) * turn, r.handle, p
 	end
 	local a = Instance.new("Attachment")
 	a.Name, a.CFrame, a.Parent = "LampAt", r.hold * CF(at + V3(0, 0, -0.36)), r.handle
@@ -302,8 +301,8 @@ local function watch(r, on)
 		if not (dial and dial:IsA("BasePart")) then
 			dial = plain({ Name = "Dial", Size = V3(0.05, 0.24, 0.24), Color = GREEN, Material = Enum.Material.Neon, Transparency = 1 })
 			local weld = Instance.new("Weld")
-			weld.Part0, weld.Part1, weld.C0, weld.Parent = r.m["Left Arm"], dial, CF(-0.54, -0.62, 0), dial
-			dial.Parent = r.m
+			dial.Parent, weld.Parent = r.m, dial
+			weld.C0, weld.Part0, weld.Part1 = CF(-0.54, -0.62, 0), r.m["Left Arm"], dial
 		end
 		local board = Instance.new("BillboardGui")
 		board.Size, board.LightInfluence, board.Adornee, board.MaxDistance, board.Enabled = UDim2.fromScale(1.5, 1.5), 0, dial, 160, false
@@ -405,10 +404,9 @@ local function deadFace(r, shut)
 	end
 	for i, f in ipairs(shut and SHUT or FACE) do
 		local p, w = plain({ Size = V3(f[4], f[5], 0.02), Color = Color3.fromRGB(16, 12, 12), Material = Enum.Material.SmoothPlastic }), Instance.new("Weld")
-		w.Part0, w.Part1 = head, p
+		p.Parent, w.Parent = r.m, p
 		w.C0 = CFrame.Angles(0, -math.asin(f[1] / 0.63), 0) * CF(0, f[2], -0.632) * CFrame.Angles(0, 0, math.rad(f[3])) -- the front of the head is round
-		w.Parent = p
-		p.Parent = r.m
+		w.Part0, w.Part1 = head, p
 		r.face[i] = p
 	end
 end
@@ -580,6 +578,14 @@ function onAttribute(r, name)
 		dropGun(r, r.hrp.CFrame.LookVector)
 	elseif name == "Tell" and not r.fall then
 		watch(r, r.a.Tell == true)
+	elseif name == "StrikeAt" and r.a.StrikeAt and not r.fall then
+		local at = r.a.StrikeAt
+		Mix.at(r.hrp, "cloth_grab", { loud = 0.8 })
+		task.delay(Moves.STRIKE.contact - 0.08, function()
+			if r.a.StrikeAt == at and not r.fall then
+				Mix.at(r.hrp, "fight_swing")
+			end
+		end)
 	elseif name == "TapAt" and r.a.TapAt and not r.fall then
 		tap(r)
 	end
@@ -662,7 +668,7 @@ end
 local function stepAlive(r, dt, two)
 	local a = r.a
 	if r.away then -- he got loose, or he has stopped acting: from where the blocks are now back into his own life
-		r.away, r.back, r.yaw = nil, { t = 0 }, nil
+		r.away, r.back, r.yaw, r.half, r.last = nil, { t = 0 }, nil, nil, nil
 		for n, jt in pairs(r.j) do
 			r.back[n] = jt.C0
 		end
@@ -695,6 +701,10 @@ local function stepAlive(r, dt, two)
 	if blind then
 		tw, pt = math.clamp(tw + 0.65, -MAX_TWIST, MAX_TWIST), -0.45
 	end
+	local blow = a.StrikeAt and Clock.now() - a.StrikeAt -- the gun goes up beside his ear and comes down on you
+	if blow and (blow < 0 or blow > Moves.STRIKE.length + 0.1) then
+		blow = nil
+	end
 	local ease = 1 - math.exp(-(aiming and 11 or 5) * dt)
 	r.twist += (tw - r.twist) * ease
 	r.pitch += (pt - r.pitch) * ease
@@ -711,9 +721,10 @@ local function stepAlive(r, dt, two)
 		state = state == "flee" and "combat" or state
 	end
 	q.vel, q.turn, q.state, q.aim, q.twist, q.pitch, q.crouch, q.reload, q.kick = here:VectorToObjectSpace(r.vel), r.turn, state, r.aimK, r.twist, r.pitch, r.crouchK, t, r.kick
+	q.strike = blow
 	q.long, q.at, q.mark, q.ready, q.pump = a.ReloadLen, here, aiming and at and here:PointToObjectSpace(at) or nil, a.Light == true or a.Wary == true or blind, os.clock() - r.shotAt
 	local J = r.life:step(dt, q)
-	if J.foot then
+	if J.foot and not a.Silent then
 		Steps.npc(r.hrp, r.vel.Magnitude)
 	end
 	local b, k = r.back, 1
@@ -738,6 +749,7 @@ local function stepAlive(r, dt, two)
 		r.half = true
 	else
 		j.root.C0, j.neck.C0, j.rs.C0, j.ls.C0, j.rh.C0, j.lh.C0, j.gun.C0 = J.root, J.neck, J.rs, J.ls, J.rh, J.lh, J.gun
+		r.half = nil
 		r.last = two and { root = J.root, neck = J.neck, rs = J.rs, ls = J.ls, rh = J.rh, lh = J.lh, gun = J.gun } or nil
 	end
 	if r.mag then
@@ -771,7 +783,8 @@ local function pumping(r) -- the fore-end goes back and forth after a shot of th
 				end
 			end
 			w = Instance.new("Motor6D")
-			w.Name, w.Part0, w.Part1, w.Parent = "PumpAt", r.handle, p.part, p.part
+			w.Name, w.Parent = "PumpAt", p.part
+			w.Part0, w.Part1 = r.handle, p.part
 			p.weld = w
 		end
 		w.C0 = p.at * CF(0, 0, 0.55 * k)

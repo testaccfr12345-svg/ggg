@@ -1,0 +1,7480 @@
+{
+ "floor": 6.0,
+ "boxes": [
+  {
+   "name": "YardFloor",
+   "b": [
+    -20,
+    21,
+    -1.0,
+    0,
+    1,
+    31
+   ],
+   "look": "Slab",
+   "folder": "Ground"
+  },
+  {
+   "name": "Base",
+   "b": [
+    -31,
+    9,
+    -1.0,
+    5.0,
+    -79,
+    0
+   ],
+   "look": "Dark",
+   "folder": "Ground"
+  },
+  {
+   "name": "BaseE",
+   "b": [
+    9,
+    21,
+    -1.0,
+    5.0,
+    -79,
+    -24.0
+   ],
+   "look": "Dark",
+   "folder": "Ground"
+  },
+  {
+   "name": "SideRoad",
+   "b": [
+    25,
+    41,
+    -1.0,
+    0,
+    8,
+    62
+   ],
+   "look": "Asphalt",
+   "folder": "Ground"
+  },
+  {
+   "name": "SideWalkGate",
+   "b": [
+    21,
+    25,
+    -1.0,
+    0,
+    14,
+    32
+   ],
+   "look": "Slab",
+   "folder": "Ground"
+  },
+  {
+   "name": "SideWalkS",
+   "b": [
+    21,
+    25,
+    -1.0,
+    0.35,
+    32,
+    62
+   ],
+   "look": "Slab",
+   "folder": "Ground"
+  },
+  {
+   "name": "SideWalkN",
+   "b": [
+    21,
+    25,
+    -1.0,
+    0.35,
+    8,
+    14
+   ],
+   "look": "Slab",
+   "folder": "Ground"
+  },
+  {
+   "name": "SideWalkE",
+   "b": [
+    41,
+    46,
+    -1.0,
+    0.35,
+    8,
+    62
+   ],
+   "look": "Slab",
+   "folder": "Ground"
+  },
+  {
+   "name": "Crossing",
+   "b": [
+    25,
+    41,
+    5.0,
+    6.0,
+    -86,
+    -76
+   ],
+   "look": "Asphalt",
+   "folder": "Ground"
+  },
+  {
+   "name": "CornerW",
+   "b": [
+    21,
+    25,
+    5.0,
+    6.35,
+    -79,
+    -76
+   ],
+   "look": "Slab",
+   "folder": "Ground"
+  },
+  {
+   "name": "CornerE",
+   "b": [
+    41,
+    46,
+    5.0,
+    6.35,
+    -86,
+    -76
+   ],
+   "look": "Slab",
+   "folder": "Ground"
+  },
+  {
+   "name": "FrontRoad",
+   "b": [
+    -150,
+    70,
+    5.0,
+    6.0,
+    -104,
+    -86
+   ],
+   "look": "Asphalt",
+   "folder": "Ground"
+  },
+  {
+   "name": "FrontWalk",
+   "b": [
+    -150,
+    25,
+    5.0,
+    6.35,
+    -86,
+    -79
+   ],
+   "look": "Slab",
+   "folder": "Ground"
+  },
+  {
+   "name": "FrontWalkE",
+   "b": [
+    46,
+    70,
+    5.0,
+    6.35,
+    -86,
+    -79
+   ],
+   "look": "Slab",
+   "folder": "Ground"
+  },
+  {
+   "name": "FarWalk",
+   "b": [
+    -150,
+    70,
+    5.0,
+    6.35,
+    -112,
+    -104
+   ],
+   "look": "Slab",
+   "folder": "Ground"
+  },
+  {
+   "name": "FloorCounting",
+   "b": [
+    -21,
+    9,
+    5.0,
+    6.0,
+    -24,
+    0
+   ],
+   "look": "Lino",
+   "folder": "Ground"
+  },
+  {
+   "name": "FloorCorridor",
+   "b": [
+    -30,
+    -22,
+    5.0,
+    6.0,
+    -69,
+    -19
+   ],
+   "look": "Tile",
+   "folder": "Ground"
+  },
+  {
+   "name": "FloorPress",
+   "b": [
+    -20,
+    20,
+    5.0,
+    6.0,
+    -61,
+    -25
+   ],
+   "look": "Boards",
+   "folder": "Ground"
+  },
+  {
+   "name": "FloorStore",
+   "b": [
+    -12,
+    4,
+    5.0,
+    6.0,
+    -78,
+    -62
+   ],
+   "look": "Boards",
+   "folder": "Ground"
+  },
+  {
+   "name": "FloorFront",
+   "b": [
+    -21,
+    -13,
+    5.0,
+    6.0,
+    -78,
+    -62
+   ],
+   "look": "Tile",
+   "folder": "Ground"
+  },
+  {
+   "name": "FloorPaper",
+   "b": [
+    5,
+    20,
+    5.0,
+    6.0,
+    -78,
+    -62
+   ],
+   "look": "Concrete",
+   "folder": "Ground"
+  },
+  {
+   "name": "SillShort",
+   "b": [
+    -1.5,
+    3,
+    5.0,
+    6.0,
+    -25,
+    -24
+   ],
+   "look": "Trim",
+   "folder": "Ground"
+  },
+  {
+   "name": "SillStairs",
+   "b": [
+    12,
+    18,
+    5.0,
+    6.0,
+    -25,
+    -24
+   ],
+   "look": "Trim",
+   "folder": "Ground"
+  },
+  {
+   "name": "SillPress",
+   "b": [
+    -22,
+    -20,
+    5.0,
+    6.0,
+    -56.5,
+    -51
+   ],
+   "look": "Trim",
+   "folder": "Ground"
+  },
+  {
+   "name": "SillCorr",
+   "b": [
+    -22,
+    -21,
+    5.0,
+    6.0,
+    -23.9,
+    -19.4
+   ],
+   "look": "Trim",
+   "folder": "Ground"
+  },
+  {
+   "name": "SillStore",
+   "b": [
+    -6.25,
+    -1.75,
+    5.0,
+    6.0,
+    -62,
+    -61
+   ],
+   "look": "Trim",
+   "folder": "Ground"
+  },
+  {
+   "name": "SillPaper",
+   "b": [
+    10,
+    15,
+    5.0,
+    6.0,
+    -62,
+    -61
+   ],
+   "look": "Trim",
+   "folder": "Ground"
+  },
+  {
+   "name": "SillFront",
+   "b": [
+    -22,
+    -21,
+    5.0,
+    6.0,
+    -69,
+    -62.7
+   ],
+   "look": "Trim",
+   "folder": "Ground"
+  },
+  {
+   "name": "SillBack",
+   "b": [
+    3,
+    7.5,
+    5.0,
+    6.0,
+    0,
+    1
+   ],
+   "look": "Trim",
+   "folder": "Ground"
+  },
+  {
+   "name": "StairsFoot",
+   "b": [
+    10,
+    20,
+    -1.0,
+    0,
+    -5,
+    0
+   ],
+   "look": "Concrete",
+   "folder": "Ground"
+  },
+  {
+   "name": "SillYard",
+   "b": [
+    12.6,
+    17.4,
+    -1.0,
+    0,
+    0,
+    1
+   ],
+   "look": "Trim",
+   "folder": "Ground"
+  },
+  {
+   "name": "StairsTop",
+   "b": [
+    10,
+    20,
+    5.0,
+    6.0,
+    -24,
+    -19
+   ],
+   "look": "Concrete",
+   "folder": "Ground"
+  },
+  {
+   "name": "StairsUnder",
+   "b": [
+    10,
+    20,
+    -1,
+    5,
+    -24,
+    -19
+   ],
+   "look": "Dark",
+   "folder": "Ground"
+  },
+  {
+   "name": "Porch",
+   "b": [
+    -4.5,
+    9.5,
+    0,
+    6.0,
+    1,
+    6.5
+   ],
+   "look": "Concrete",
+   "folder": "Ground"
+  },
+  {
+   "name": "WestPassage",
+   "b": [
+    -33,
+    -20,
+    -1.0,
+    0,
+    22.5,
+    30
+   ],
+   "look": "Concrete",
+   "folder": "Ground"
+  },
+  {
+   "name": "FacadeS",
+   "b": [
+    -22,
+    -18,
+    0,
+    20,
+    0,
+    1
+   ],
+   "look": "White",
+   "folder": "Buildings"
+  },
+  {
+   "name": "FacadeS",
+   "b": [
+    -18,
+    -14,
+    0,
+    11,
+    0,
+    1
+   ],
+   "look": "White",
+   "folder": "Buildings"
+  },
+  {
+   "name": "FacadeS",
+   "b": [
+    -18,
+    -14,
+    15,
+    20,
+    0,
+    1
+   ],
+   "look": "White",
+   "folder": "Buildings"
+  },
+  {
+   "name": "FacadeS",
+   "b": [
+    -14,
+    3,
+    0,
+    20,
+    0,
+    1
+   ],
+   "look": "White",
+   "folder": "Buildings"
+  },
+  {
+   "name": "FacadeS",
+   "b": [
+    3,
+    7.5,
+    0,
+    6.0,
+    0,
+    1
+   ],
+   "look": "White",
+   "folder": "Buildings"
+  },
+  {
+   "name": "FacadeS",
+   "b": [
+    3,
+    7.5,
+    13.5,
+    20,
+    0,
+    1
+   ],
+   "look": "White",
+   "folder": "Buildings"
+  },
+  {
+   "name": "FacadeS",
+   "b": [
+    7.5,
+    12.6,
+    0,
+    20,
+    0,
+    1
+   ],
+   "look": "White",
+   "folder": "Buildings"
+  },
+  {
+   "name": "FacadeS",
+   "b": [
+    12.6,
+    17.4,
+    7.6,
+    20,
+    0,
+    1
+   ],
+   "look": "White",
+   "folder": "Buildings"
+  },
+  {
+   "name": "FacadeS",
+   "b": [
+    17.4,
+    21,
+    0,
+    20,
+    0,
+    1
+   ],
+   "look": "White",
+   "folder": "Buildings"
+  },
+  {
+   "name": "StairsWallW",
+   "b": [
+    9,
+    10,
+    0,
+    17,
+    -24,
+    0
+   ],
+   "look": "Plaster",
+   "folder": "Buildings"
+  },
+  {
+   "name": "EastS",
+   "b": [
+    20,
+    21,
+    0,
+    20,
+    -25,
+    0
+   ],
+   "look": "White",
+   "folder": "Buildings"
+  },
+  {
+   "name": "EastN",
+   "b": [
+    20,
+    21,
+    0,
+    28,
+    -78,
+    -25
+   ],
+   "look": "White",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressS",
+   "b": [
+    -22,
+    -16,
+    5,
+    28,
+    -25,
+    -24
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressS",
+   "b": [
+    -16,
+    -8,
+    5,
+    20,
+    -25,
+    -24
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressS",
+   "b": [
+    -16,
+    -8,
+    25,
+    28,
+    -25,
+    -24
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressS",
+   "b": [
+    -8,
+    -4,
+    5,
+    28,
+    -25,
+    -24
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressS",
+   "b": [
+    -4,
+    -1.5,
+    5,
+    20,
+    -25,
+    -24
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressS",
+   "b": [
+    -4,
+    -1.5,
+    25,
+    28,
+    -25,
+    -24
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressS",
+   "b": [
+    -1.5,
+    3,
+    5,
+    6.0,
+    -25,
+    -24
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressS",
+   "b": [
+    -1.5,
+    3,
+    13.5,
+    20,
+    -25,
+    -24
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressS",
+   "b": [
+    -1.5,
+    3,
+    25,
+    28,
+    -25,
+    -24
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressS",
+   "b": [
+    3,
+    4,
+    5,
+    20,
+    -25,
+    -24
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressS",
+   "b": [
+    3,
+    4,
+    25,
+    28,
+    -25,
+    -24
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressS",
+   "b": [
+    4,
+    8,
+    5,
+    28,
+    -25,
+    -24
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressS",
+   "b": [
+    8,
+    12,
+    5,
+    20,
+    -25,
+    -24
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressS",
+   "b": [
+    8,
+    12,
+    25,
+    28,
+    -25,
+    -24
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressS",
+   "b": [
+    12,
+    16,
+    5,
+    6.0,
+    -25,
+    -24
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressS",
+   "b": [
+    12,
+    16,
+    13.5,
+    20,
+    -25,
+    -24
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressS",
+   "b": [
+    12,
+    16,
+    25,
+    28,
+    -25,
+    -24
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressS",
+   "b": [
+    16,
+    18,
+    5,
+    6.0,
+    -25,
+    -24
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressS",
+   "b": [
+    16,
+    18,
+    13.5,
+    28,
+    -25,
+    -24
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressS",
+   "b": [
+    18,
+    21,
+    5,
+    28,
+    -25,
+    -24
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "CountingW",
+   "b": [
+    -22,
+    -21,
+    5,
+    20,
+    -24,
+    -23.9
+   ],
+   "look": "Plaster",
+   "folder": "Buildings"
+  },
+  {
+   "name": "CountingW",
+   "b": [
+    -22,
+    -21,
+    5,
+    6.0,
+    -23.9,
+    -19.4
+   ],
+   "look": "Plaster",
+   "folder": "Buildings"
+  },
+  {
+   "name": "CountingW",
+   "b": [
+    -22,
+    -21,
+    13.5,
+    20,
+    -23.9,
+    -19.4
+   ],
+   "look": "Plaster",
+   "folder": "Buildings"
+  },
+  {
+   "name": "CountingW",
+   "b": [
+    -22,
+    -21,
+    5,
+    20,
+    -19.4,
+    0
+   ],
+   "look": "Plaster",
+   "folder": "Buildings"
+  },
+  {
+   "name": "West",
+   "b": [
+    -31,
+    -30,
+    0,
+    28,
+    -78,
+    -18
+   ],
+   "look": "White",
+   "folder": "Buildings"
+  },
+  {
+   "name": "CorridorS",
+   "b": [
+    -30,
+    -22,
+    0,
+    18,
+    -19,
+    -18
+   ],
+   "look": "White",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressW",
+   "b": [
+    -22,
+    -20,
+    5,
+    28,
+    -61,
+    -56.5
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressW",
+   "b": [
+    -22,
+    -20,
+    5,
+    6.0,
+    -56.5,
+    -51
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressW",
+   "b": [
+    -22,
+    -20,
+    14,
+    28,
+    -56.5,
+    -51
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressW",
+   "b": [
+    -22,
+    -20,
+    5,
+    28,
+    -51,
+    -25
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "CorridorN",
+   "b": [
+    -30,
+    -22,
+    5,
+    17,
+    -70,
+    -69
+   ],
+   "look": "Plaster",
+   "folder": "Buildings"
+  },
+  {
+   "name": "FrontW",
+   "b": [
+    -22,
+    -21,
+    5,
+    28,
+    -78,
+    -69
+   ],
+   "look": "Plaster",
+   "folder": "Buildings"
+  },
+  {
+   "name": "FrontW",
+   "b": [
+    -22,
+    -21,
+    5,
+    6.0,
+    -69,
+    -62.7
+   ],
+   "look": "Plaster",
+   "folder": "Buildings"
+  },
+  {
+   "name": "FrontW",
+   "b": [
+    -22,
+    -21,
+    14,
+    28,
+    -69,
+    -62.7
+   ],
+   "look": "Plaster",
+   "folder": "Buildings"
+  },
+  {
+   "name": "FrontW",
+   "b": [
+    -22,
+    -21,
+    5,
+    28,
+    -62.7,
+    -62
+   ],
+   "look": "Plaster",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressN",
+   "b": [
+    -22,
+    -6.25,
+    5,
+    28,
+    -62,
+    -61
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressN",
+   "b": [
+    -6.25,
+    -1.75,
+    5,
+    6.0,
+    -62,
+    -61
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressN",
+   "b": [
+    -6.25,
+    -1.75,
+    13.5,
+    28,
+    -62,
+    -61
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressN",
+   "b": [
+    -1.75,
+    10,
+    5,
+    28,
+    -62,
+    -61
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressN",
+   "b": [
+    10,
+    15,
+    5,
+    6.0,
+    -62,
+    -61
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressN",
+   "b": [
+    10,
+    15,
+    14,
+    28,
+    -62,
+    -61
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressN",
+   "b": [
+    15,
+    20,
+    5,
+    28,
+    -62,
+    -61
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "FrontStore",
+   "b": [
+    -13,
+    -12,
+    5,
+    17,
+    -78,
+    -62
+   ],
+   "look": "Plaster",
+   "folder": "Buildings"
+  },
+  {
+   "name": "StorePaper",
+   "b": [
+    4,
+    5,
+    5,
+    17,
+    -78,
+    -62
+   ],
+   "look": "Plaster",
+   "folder": "Buildings"
+  },
+  {
+   "name": "FacadeN",
+   "b": [
+    -31,
+    -19.5,
+    0,
+    28,
+    -79,
+    -78
+   ],
+   "look": "White",
+   "folder": "Buildings"
+  },
+  {
+   "name": "FacadeN",
+   "b": [
+    -19.5,
+    -14.5,
+    0,
+    6.0,
+    -79,
+    -78
+   ],
+   "look": "White",
+   "folder": "Buildings"
+  },
+  {
+   "name": "FacadeN",
+   "b": [
+    -19.5,
+    -14.5,
+    14,
+    28,
+    -79,
+    -78
+   ],
+   "look": "White",
+   "folder": "Buildings"
+  },
+  {
+   "name": "FacadeN",
+   "b": [
+    -14.5,
+    7,
+    0,
+    28,
+    -79,
+    -78
+   ],
+   "look": "White",
+   "folder": "Buildings"
+  },
+  {
+   "name": "FacadeN",
+   "b": [
+    7,
+    18,
+    0,
+    6.0,
+    -79,
+    -78
+   ],
+   "look": "White",
+   "folder": "Buildings"
+  },
+  {
+   "name": "FacadeN",
+   "b": [
+    7,
+    18,
+    15,
+    28,
+    -79,
+    -78
+   ],
+   "look": "White",
+   "folder": "Buildings"
+  },
+  {
+   "name": "FacadeN",
+   "b": [
+    18,
+    21,
+    0,
+    28,
+    -79,
+    -78
+   ],
+   "look": "White",
+   "folder": "Buildings"
+  },
+  {
+   "name": "YardW",
+   "b": [
+    -21,
+    -20,
+    0,
+    11,
+    1,
+    24
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "YardW",
+   "b": [
+    -21,
+    -20,
+    7.5,
+    11,
+    24,
+    28.5
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "YardW",
+   "b": [
+    -21,
+    -20,
+    0,
+    11,
+    28.5,
+    32
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "YardS",
+   "b": [
+    -20,
+    21,
+    0,
+    11,
+    31,
+    32
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "YardE",
+   "b": [
+    20,
+    21,
+    0,
+    11,
+    1,
+    17
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "YardE",
+   "b": [
+    20,
+    21,
+    0,
+    11,
+    29,
+    31
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PassageS",
+   "b": [
+    -34,
+    -21,
+    0,
+    9,
+    30,
+    31
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PassageN",
+   "b": [
+    -34,
+    -21,
+    0,
+    9,
+    21.5,
+    22.5
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PassageW",
+   "b": [
+    -34,
+    -33,
+    0,
+    9,
+    22.5,
+    30
+   ],
+   "look": "Brick",
+   "folder": "Buildings"
+  },
+  {
+   "name": "RoofS_w",
+   "b": [
+    -22,
+    -10.6,
+    17,
+    18,
+    -24,
+    0
+   ],
+   "look": "Roof",
+   "folder": "Ground"
+  },
+  {
+   "name": "RoofS_e",
+   "b": [
+    -5.4,
+    20,
+    17,
+    18,
+    -24,
+    0
+   ],
+   "look": "Roof",
+   "folder": "Ground"
+  },
+  {
+   "name": "RoofS_n",
+   "b": [
+    -10.6,
+    -5.4,
+    17,
+    18,
+    -24,
+    -15.7
+   ],
+   "look": "Roof",
+   "folder": "Ground"
+  },
+  {
+   "name": "RoofS_s",
+   "b": [
+    -10.6,
+    -5.4,
+    17,
+    18,
+    -8.3,
+    0
+   ],
+   "look": "Roof",
+   "folder": "Ground"
+  },
+  {
+   "name": "CorridorCeil",
+   "b": [
+    -30,
+    -22,
+    16,
+    17,
+    -69,
+    -19
+   ],
+   "look": "Plaster",
+   "folder": "Buildings"
+  },
+  {
+   "name": "NorthCeil",
+   "b": [
+    -21,
+    20,
+    16,
+    17,
+    -78,
+    -62
+   ],
+   "look": "Plaster",
+   "folder": "Buildings"
+  },
+  {
+   "name": "NorthRoof",
+   "b": [
+    -30,
+    20,
+    26,
+    27,
+    -78,
+    -62
+   ],
+   "look": "Roof",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressRoofA",
+   "b": [
+    -20,
+    20,
+    26,
+    27,
+    -61,
+    -52
+   ],
+   "look": "Roof",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressRoofB",
+   "b": [
+    -20,
+    20,
+    26,
+    27,
+    -49,
+    -37
+   ],
+   "look": "Roof",
+   "folder": "Buildings"
+  },
+  {
+   "name": "PressRoofC",
+   "b": [
+    -20,
+    20,
+    26,
+    27,
+    -34,
+    -25
+   ],
+   "look": "Roof",
+   "folder": "Buildings"
+  },
+  {
+   "name": "NorthLight1",
+   "b": [
+    -20,
+    20,
+    26.3,
+    26.5,
+    -52,
+    -49
+   ],
+   "look": "Glass",
+   "folder": "Props",
+   "tr": 0.55,
+   "nosight": true
+  },
+  {
+   "name": "NorthLight2",
+   "b": [
+    -20,
+    20,
+    26.3,
+    26.5,
+    -37,
+    -34
+   ],
+   "look": "Glass",
+   "folder": "Props",
+   "tr": 0.55,
+   "nosight": true
+  },
+  {
+   "name": "PassageRoof",
+   "b": [
+    -34,
+    -21,
+    9,
+    10,
+    21.5,
+    31
+   ],
+   "look": "Roof",
+   "folder": "Buildings"
+  },
+  {
+   "name": "HighWindow1",
+   "b": [
+    -16,
+    -8,
+    20,
+    25,
+    -24.6,
+    -24.4
+   ],
+   "look": "Lit",
+   "folder": "Props",
+   "glow": true
+  },
+  {
+   "name": "HighWindow2",
+   "b": [
+    -4,
+    4,
+    20,
+    25,
+    -24.6,
+    -24.4
+   ],
+   "look": "Lit",
+   "folder": "Props",
+   "glow": true
+  },
+  {
+   "name": "HighWindow3",
+   "b": [
+    8,
+    16,
+    20,
+    25,
+    -24.6,
+    -24.4
+   ],
+   "look": "Lit",
+   "folder": "Props",
+   "glow": true
+  },
+  {
+   "name": "YardWindow1",
+   "b": [
+    -18,
+    -14,
+    11,
+    15,
+    0.4,
+    0.6
+   ],
+   "look": "Lit",
+   "folder": "Props",
+   "glow": true
+  },
+  {
+   "name": "NeighbourS",
+   "b": [
+    -34,
+    21,
+    0,
+    24,
+    32,
+    62
+   ],
+   "look": "Brick",
+   "folder": "Buildings",
+   "far": true
+  },
+  {
+   "name": "NeighbourE1",
+   "b": [
+    46,
+    60,
+    0,
+    27,
+    -26,
+    62
+   ],
+   "look": "Plaster",
+   "folder": "Buildings",
+   "far": true
+  },
+  {
+   "name": "NeighbourE2",
+   "b": [
+    46,
+    60,
+    0,
+    33,
+    -79,
+    -26
+   ],
+   "look": "Brick",
+   "folder": "Buildings",
+   "far": true
+  },
+  {
+   "name": "NeighbourW",
+   "b": [
+    -56,
+    -34,
+    0,
+    25,
+    0,
+    31.5
+   ],
+   "look": "Brick",
+   "folder": "Buildings",
+   "far": true
+  },
+  {
+   "name": "NeighbourW2",
+   "b": [
+    -56,
+    -31,
+    0,
+    27,
+    -79,
+    -18
+   ],
+   "look": "Plaster",
+   "folder": "Buildings",
+   "far": true
+  },
+  {
+   "name": "NeighbourW3",
+   "b": [
+    -34,
+    -31,
+    0,
+    21,
+    -18,
+    21.5
+   ],
+   "look": "Brick",
+   "folder": "Buildings",
+   "far": true
+  },
+  {
+   "name": "RowW1",
+   "b": [
+    -82,
+    -56,
+    0,
+    31,
+    -79,
+    -60
+   ],
+   "look": "Brick",
+   "folder": "Buildings",
+   "far": true
+  },
+  {
+   "name": "RowW2",
+   "b": [
+    -116,
+    -82,
+    0,
+    27,
+    -79,
+    -60
+   ],
+   "look": "Plaster",
+   "folder": "Buildings",
+   "far": true
+  },
+  {
+   "name": "RowW3",
+   "b": [
+    -150,
+    -116,
+    0,
+    34,
+    -79,
+    -60
+   ],
+   "look": "Brick",
+   "folder": "Buildings",
+   "far": true
+  },
+  {
+   "name": "RowE",
+   "b": [
+    60,
+    70,
+    0,
+    29,
+    -79,
+    -60
+   ],
+   "look": "Plaster",
+   "folder": "Buildings",
+   "far": true
+  },
+  {
+   "name": "Far1",
+   "b": [
+    -150,
+    -104,
+    0,
+    33,
+    -124,
+    -112
+   ],
+   "look": "Plaster",
+   "folder": "Buildings",
+   "far": true
+  },
+  {
+   "name": "Far2",
+   "b": [
+    -104,
+    -62,
+    0,
+    27,
+    -124,
+    -112
+   ],
+   "look": "Brick",
+   "folder": "Buildings",
+   "far": true
+  },
+  {
+   "name": "Far3",
+   "b": [
+    -62,
+    -24,
+    0,
+    35,
+    -124,
+    -112
+   ],
+   "look": "Plaster",
+   "folder": "Buildings",
+   "far": true
+  },
+  {
+   "name": "Far4",
+   "b": [
+    -24,
+    18,
+    0,
+    29,
+    -124,
+    -112
+   ],
+   "look": "Brick",
+   "folder": "Buildings",
+   "far": true
+  },
+  {
+   "name": "Far5",
+   "b": [
+    18,
+    70,
+    0,
+    32,
+    -124,
+    -112
+   ],
+   "look": "Plaster",
+   "folder": "Buildings",
+   "far": true
+  },
+  {
+   "name": "EndW",
+   "b": [
+    -156,
+    -150,
+    0,
+    34,
+    -112,
+    -79
+   ],
+   "look": "Dark",
+   "folder": "Buildings",
+   "far": true
+  },
+  {
+   "name": "EndE",
+   "b": [
+    70,
+    76,
+    0,
+    34,
+    -112,
+    -79
+   ],
+   "look": "Dark",
+   "folder": "Buildings",
+   "far": true
+  },
+  {
+   "name": "EndS",
+   "b": [
+    21,
+    46,
+    0,
+    12,
+    62,
+    63
+   ],
+   "look": "Dark",
+   "folder": "Buildings",
+   "far": true
+  },
+  {
+   "name": "BinA",
+   "b": [
+    16.1,
+    19.9,
+    0,
+    4.1,
+    7,
+    13.8
+   ],
+   "look": "Metal",
+   "folder": "Props",
+   "model": "Dumpster",
+   "yaw": -90
+  },
+  {
+   "name": "BinB",
+   "b": [
+    -19.8,
+    -16,
+    0,
+    4.1,
+    10,
+    16.8
+   ],
+   "look": "Metal",
+   "folder": "Props",
+   "model": "Dumpster",
+   "yaw": 90
+  },
+  {
+   "name": "PaperBalesYard",
+   "b": [
+    0,
+    6,
+    0,
+    3.2,
+    13,
+    16
+   ],
+   "look": "Paper",
+   "folder": "Props",
+   "model": "m5:WasteBales"
+  },
+  {
+   "name": "Skip",
+   "b": [
+    -13,
+    -5,
+    0,
+    3.2,
+    24,
+    28.4
+   ],
+   "look": "Metal",
+   "folder": "Props",
+   "model": "Skip"
+  },
+  {
+   "name": "PalletsYard",
+   "b": [
+    -13,
+    -9.5,
+    0,
+    3.2,
+    15.5,
+    19
+   ],
+   "look": "Wood",
+   "folder": "Props",
+   "model": "PalletStack"
+  },
+  {
+   "name": "PorchBoards",
+   "b": [
+    3.4,
+    9.5,
+    6.0,
+    9.2,
+    6.2,
+    6.5
+   ],
+   "look": "Wood",
+   "folder": "Props",
+   "model": "boards nailed to the rail: cover in front of the back door"
+  },
+  {
+   "name": "RailPost1",
+   "b": [
+    -4.4,
+    -4.3,
+    6.0,
+    9.2,
+    6.35,
+    6.45
+   ],
+   "look": "Black",
+   "folder": "Props",
+   "model": "iron rail",
+   "soft": true
+  },
+  {
+   "name": "RailPost2",
+   "b": [
+    -3.45,
+    -3.3499999999999996,
+    6.0,
+    9.2,
+    6.35,
+    6.45
+   ],
+   "look": "Black",
+   "folder": "Props",
+   "model": "iron rail",
+   "soft": true
+  },
+  {
+   "name": "RailPost3",
+   "b": [
+    -2.5000000000000004,
+    -2.4,
+    6.0,
+    9.2,
+    6.35,
+    6.45
+   ],
+   "look": "Black",
+   "folder": "Props",
+   "model": "iron rail",
+   "soft": true
+  },
+  {
+   "name": "RailPost4",
+   "b": [
+    -1.5500000000000007,
+    -1.4500000000000002,
+    6.0,
+    9.2,
+    6.35,
+    6.45
+   ],
+   "look": "Black",
+   "folder": "Props",
+   "model": "iron rail",
+   "soft": true
+  },
+  {
+   "name": "RailPost5",
+   "b": [
+    -0.6000000000000005,
+    -0.5,
+    6.0,
+    9.2,
+    6.35,
+    6.45
+   ],
+   "look": "Black",
+   "folder": "Props",
+   "model": "iron rail",
+   "soft": true
+  },
+  {
+   "name": "RailPost6",
+   "b": [
+    0.34999999999999964,
+    0.4500000000000002,
+    6.0,
+    9.2,
+    6.35,
+    6.45
+   ],
+   "look": "Black",
+   "folder": "Props",
+   "model": "iron rail",
+   "soft": true
+  },
+  {
+   "name": "RailPost7",
+   "b": [
+    1.299999999999999,
+    1.3999999999999995,
+    6.0,
+    9.2,
+    6.35,
+    6.45
+   ],
+   "look": "Black",
+   "folder": "Props",
+   "model": "iron rail",
+   "soft": true
+  },
+  {
+   "name": "RailPost8",
+   "b": [
+    2.249999999999999,
+    2.3499999999999996,
+    6.0,
+    9.2,
+    6.35,
+    6.45
+   ],
+   "look": "Black",
+   "folder": "Props",
+   "model": "iron rail",
+   "soft": true
+  },
+  {
+   "name": "RailPost9",
+   "b": [
+    3.1999999999999993,
+    3.3,
+    6.0,
+    9.2,
+    6.35,
+    6.45
+   ],
+   "look": "Black",
+   "folder": "Props",
+   "model": "iron rail",
+   "soft": true
+  },
+  {
+   "name": "RailTop",
+   "b": [
+    -4.4,
+    3.4,
+    9.1,
+    9.219999999999999,
+    6.34,
+    6.46
+   ],
+   "look": "Black",
+   "folder": "Props",
+   "soft": true
+  },
+  {
+   "name": "Pipe",
+   "b": [
+    18.8,
+    19.3,
+    0,
+    18.4,
+    1.05,
+    1.5
+   ],
+   "look": "Metal",
+   "folder": "Props",
+   "model": "m5:RoofPipe",
+   "soft": true
+  },
+  {
+   "name": "GateN",
+   "b": [
+    21.2,
+    21.5,
+    0,
+    9,
+    11,
+    17
+   ],
+   "look": "Metal",
+   "folder": "Props",
+   "model": "m5:YardGate wing N, open"
+  },
+  {
+   "name": "GateS",
+   "b": [
+    21.2,
+    21.5,
+    0,
+    9,
+    29,
+    35
+   ],
+   "look": "Metal",
+   "folder": "Props",
+   "model": "m5:YardGate wing S, open"
+  },
+  {
+   "name": "ParkedCar1",
+   "b": [
+    41.3,
+    45.7,
+    0.35,
+    4.55,
+    30,
+    44
+   ],
+   "look": "Metal",
+   "folder": "Props",
+   "model": "CoveredCar"
+  },
+  {
+   "name": "RoofVent",
+   "b": [
+    -19,
+    -15,
+    18,
+    21.2,
+    -8,
+    -4
+   ],
+   "look": "Metal",
+   "folder": "Props",
+   "model": "Vent"
+  },
+  {
+   "name": "RoofAirCon",
+   "b": [
+    3,
+    7,
+    18,
+    21.2,
+    -21,
+    -18
+   ],
+   "look": "Metal",
+   "folder": "Props",
+   "model": "AirCon"
+  },
+  {
+   "name": "Chimney",
+   "b": [
+    12,
+    15,
+    18,
+    24,
+    -22,
+    -19
+   ],
+   "look": "Brick",
+   "folder": "Props",
+   "model": "Chimney"
+  },
+  {
+   "name": "SkyKerbN",
+   "b": [
+    -11.1,
+    -4.9,
+    18,
+    18.7,
+    -16.2,
+    -15.7
+   ],
+   "look": "Metal",
+   "folder": "Props",
+   "model": "m5:Skylight, pivot -8 18 -12"
+  },
+  {
+   "name": "SkyKerbS",
+   "b": [
+    -11.1,
+    -4.9,
+    18,
+    18.7,
+    -8.3,
+    -7.8
+   ],
+   "look": "Metal",
+   "folder": "Props"
+  },
+  {
+   "name": "SkyKerbW",
+   "b": [
+    -11.1,
+    -10.6,
+    18,
+    18.7,
+    -15.7,
+    -8.3
+   ],
+   "look": "Metal",
+   "folder": "Props"
+  },
+  {
+   "name": "SkyKerbE",
+   "b": [
+    -5.4,
+    -4.9,
+    18,
+    18.7,
+    -15.7,
+    -8.3
+   ],
+   "look": "Metal",
+   "folder": "Props"
+  },
+  {
+   "name": "TableA",
+   "b": [
+    -2,
+    5,
+    6.0,
+    8.45,
+    -18.6,
+    -15.9
+   ],
+   "look": "Wood",
+   "folder": "Props",
+   "model": "FoldingTable + CashTable + MoneyCounter"
+  },
+  {
+   "name": "TableB",
+   "b": [
+    -2,
+    5,
+    6.0,
+    8.45,
+    -9.6,
+    -6.9
+   ],
+   "look": "Wood",
+   "folder": "Props",
+   "model": "FoldingTable + CashTable"
+  },
+  {
+   "name": "Bale",
+   "b": [
+    -10.1,
+    -5.9,
+    6.0,
+    9.2,
+    -13.7,
+    -10.3
+   ],
+   "look": "Paper",
+   "folder": "Props",
+   "model": "m5:PaperPallet (you land on it out of the skylight)"
+  },
+  {
+   "name": "RackMid",
+   "b": [
+    -14.6,
+    -13.2,
+    6.0,
+    12.6,
+    -17.7,
+    -9.3
+   ],
+   "look": "Metal",
+   "folder": "Props",
+   "model": "m5:EnvelopeShelf",
+   "yaw": 90
+  },
+  {
+   "name": "ShelfFriday",
+   "b": [
+    -21,
+    -19.6,
+    6.0,
+    12.6,
+    -13.2,
+    -4.8
+   ],
+   "look": "Wood",
+   "folder": "Props",
+   "model": "m5:EnvelopeShelf, FRIDAYS by shop name",
+   "yaw": 90
+  },
+  {
+   "name": "BoxesDoor",
+   "b": [
+    -6.5,
+    -2.5,
+    6.0,
+    9.2,
+    -3.4,
+    -0.4
+   ],
+   "look": "Paper",
+   "folder": "Props",
+   "model": "Cartons"
+  },
+  {
+   "name": "Cabinets",
+   "b": [
+    6.5,
+    8.9,
+    6.0,
+    10.4,
+    -18.6,
+    -14
+   ],
+   "look": "Metal",
+   "folder": "Props",
+   "model": "m5:TypeCabinet",
+   "yaw": -90
+  },
+  {
+   "name": "ChairA",
+   "b": [
+    0.5,
+    2.5,
+    6.0,
+    7.6,
+    -21.3,
+    -19.6
+   ],
+   "look": "Wood",
+   "folder": "Props",
+   "model": "ChairWood",
+   "soft": true
+  },
+  {
+   "name": "ChairB",
+   "b": [
+    0.5,
+    2.5,
+    6.0,
+    7.6,
+    -5.9,
+    -4.2
+   ],
+   "look": "Wood",
+   "folder": "Props",
+   "model": "ChairWood",
+   "soft": true
+  },
+  {
+   "name": "Machine",
+   "b": [
+    0.9,
+    2.4,
+    8.45,
+    9.85,
+    -17.9,
+    -16.6
+   ],
+   "look": "Metal",
+   "folder": "Props",
+   "model": "MoneyCounter",
+   "soft": true,
+   "neon": false
+  },
+  {
+   "name": "Reams0",
+   "b": [
+    -25,
+    -22,
+    6.0,
+    13.0,
+    -30.2,
+    -27.6
+   ],
+   "look": "Paper",
+   "folder": "Props",
+   "model": "m5:PaperStackTall"
+  },
+  {
+   "name": "Reams1",
+   "b": [
+    -30,
+    -27.4,
+    6.0,
+    13.0,
+    -40,
+    -36
+   ],
+   "look": "Paper",
+   "folder": "Props",
+   "model": "m5:PaperStackTall"
+  },
+  {
+   "name": "Lockers",
+   "b": [
+    -24.4,
+    -22,
+    6.0,
+    12.5,
+    -48.5,
+    -44
+   ],
+   "look": "Metal",
+   "folder": "Props",
+   "model": "m5:Lockers"
+  },
+  {
+   "name": "Trolley",
+   "b": [
+    -30,
+    -27.6,
+    6.0,
+    9.2,
+    -58.5,
+    -54
+   ],
+   "look": "Metal",
+   "folder": "Props",
+   "model": "m5:PaperTrolley"
+  },
+  {
+   "name": "HackBox",
+   "b": [
+    -22.7,
+    -22,
+    9.1,
+    11.3,
+    -26.6,
+    -25
+   ],
+   "look": "Metal",
+   "folder": "Props",
+   "model": "m5:CameraBox",
+   "soft": true,
+   "yaw": -90
+  },
+  {
+   "name": "PressBody",
+   "b": [
+    -8.2,
+    -1.8,
+    6.0,
+    13.2,
+    -50.3,
+    -37.7
+   ],
+   "look": "Black",
+   "folder": "Props",
+   "model": "m5:PressOld, pivot -5 6 -44",
+   "yaw": 90
+  },
+  {
+   "name": "Column1",
+   "b": [
+    -19.7,
+    -18.099999999999998,
+    6.0,
+    24.7,
+    -43.8,
+    -42.2
+   ],
+   "look": "Black",
+   "folder": "Props",
+   "model": "m5:BeamBlackPost"
+  },
+  {
+   "name": "Column2",
+   "b": [
+    -12.0,
+    -10.399999999999999,
+    6.0,
+    24.7,
+    -52.8,
+    -51.2
+   ],
+   "look": "Black",
+   "folder": "Props",
+   "model": "m5:BeamBlackPost"
+  },
+  {
+   "name": "Column3",
+   "b": [
+    16.7,
+    18.3,
+    6.0,
+    24.7,
+    -34.8,
+    -33.2
+   ],
+   "look": "Black",
+   "folder": "Props",
+   "model": "m5:BeamBlackPost"
+  },
+  {
+   "name": "Column4",
+   "b": [
+    16.7,
+    18.3,
+    6.0,
+    24.7,
+    -52.8,
+    -51.2
+   ],
+   "look": "Black",
+   "folder": "Props",
+   "model": "m5:BeamBlackPost"
+  },
+  {
+   "name": "Beam1",
+   "b": [
+    -20,
+    20,
+    24.7,
+    26.0,
+    -34.55,
+    -33.45
+   ],
+   "look": "Black",
+   "folder": "Props",
+   "model": "m5:BeamBlack20 x2",
+   "soft": true
+  },
+  {
+   "name": "Beam2",
+   "b": [
+    -20,
+    20,
+    24.7,
+    26.0,
+    -43.55,
+    -42.45
+   ],
+   "look": "Black",
+   "folder": "Props",
+   "model": "m5:BeamBlack20 x2",
+   "soft": true
+  },
+  {
+   "name": "Beam3",
+   "b": [
+    -20,
+    20,
+    24.7,
+    26.0,
+    -52.55,
+    -51.45
+   ],
+   "look": "Black",
+   "folder": "Props",
+   "model": "m5:BeamBlack20 x2",
+   "soft": true
+  },
+  {
+   "name": "PalletNE",
+   "b": [
+    5,
+    9.2,
+    6.0,
+    9.2,
+    -58.4,
+    -55
+   ],
+   "look": "Paper",
+   "folder": "Props",
+   "model": "m5:PaperPallet"
+  },
+  {
+   "name": "PalletE",
+   "b": [
+    16.2,
+    19.6,
+    6.0,
+    9.2,
+    -46,
+    -41.8
+   ],
+   "look": "Paper",
+   "folder": "Props",
+   "model": "m5:PaperPallet",
+   "yaw": 90
+  },
+  {
+   "name": "Stone",
+   "b": [
+    1.4,
+    7.4,
+    6.0,
+    8.9,
+    -32.4,
+    -29
+   ],
+   "look": "Metal",
+   "folder": "Props",
+   "model": "m5:ImposingTable"
+  },
+  {
+   "name": "Rack",
+   "b": [
+    -13.6,
+    -10,
+    6.0,
+    11.6,
+    -33.2,
+    -30.4
+   ],
+   "look": "Metal",
+   "folder": "Props",
+   "model": "m5:DryingRack"
+  },
+  {
+   "name": "RollsW",
+   "b": [
+    -19.8,
+    -16.2,
+    6.0,
+    9.9,
+    -41.8,
+    -37.2
+   ],
+   "look": "Paper",
+   "folder": "Props",
+   "model": "m5:PaperRolls"
+  },
+  {
+   "name": "TypeCabinets",
+   "b": [
+    -19.9,
+    -17.5,
+    6.0,
+    10.4,
+    -36.4,
+    -27.2
+   ],
+   "look": "Wood",
+   "folder": "Props",
+   "model": "m5:TypeCabinet x2",
+   "yaw": 90
+  },
+  {
+   "name": "PlasticS",
+   "b": [
+    -13,
+    -2.5,
+    6.0,
+    16.0,
+    -28.2,
+    -28.1
+   ],
+   "look": "Plastic",
+   "folder": "Props",
+   "model": "m5:PlasticSheet",
+   "soft": true,
+   "tr": 0.45
+  },
+  {
+   "name": "PlasticN",
+   "b": [
+    -16,
+    -9,
+    6.0,
+    16.0,
+    -57.1,
+    -57
+   ],
+   "look": "Plastic",
+   "folder": "Props",
+   "model": "m5:PlasticSheet",
+   "soft": true,
+   "tr": 0.45
+  },
+  {
+   "name": "PlasticE",
+   "b": [
+    19.2,
+    19.3,
+    6.0,
+    16.0,
+    -60,
+    -53
+   ],
+   "look": "Plastic",
+   "folder": "Props",
+   "model": "m5:PlasticSheet",
+   "soft": true,
+   "tr": 0.45
+  },
+  {
+   "name": "SwitchBoard",
+   "b": [
+    6.15,
+    7.85,
+    8.4,
+    12.0,
+    -25.5,
+    -25
+   ],
+   "look": "Metal",
+   "folder": "Props",
+   "model": "m5:MainSwitch, wall point 7 10.2 -25",
+   "soft": true,
+   "yaw": 180
+  },
+  {
+   "name": "SafeBody",
+   "b": [
+    -5.9,
+    -2.1,
+    6.0,
+    11.0,
+    -78,
+    -74.6
+   ],
+   "look": "Metal",
+   "folder": "Props",
+   "model": "SafeBig",
+   "yaw": 0
+  },
+  {
+   "name": "BagTable",
+   "b": [
+    -11.9,
+    -9.2,
+    6.0,
+    8.45,
+    -73,
+    -65.5
+   ],
+   "look": "Wood",
+   "folder": "Props",
+   "model": "FoldingTable"
+  },
+  {
+   "name": "StoreShelf",
+   "b": [
+    2.2,
+    3.9,
+    6.0,
+    13.0,
+    -77.6,
+    -72.6
+   ],
+   "look": "Wood",
+   "folder": "Props",
+   "model": "BookShelf"
+  },
+  {
+   "name": "Phone",
+   "b": [
+    3.4,
+    4,
+    9.45,
+    11.149999999999999,
+    -70.5,
+    -69.5
+   ],
+   "look": "Black",
+   "folder": "Props",
+   "model": "m5:WallPhone",
+   "soft": true,
+   "yaw": -90
+  },
+  {
+   "name": "Calendar",
+   "b": [
+    0.65,
+    1.95,
+    9.75,
+    11.65,
+    -62.1,
+    -62
+   ],
+   "look": "Paper",
+   "folder": "Props",
+   "model": "m5:CalendarFriday",
+   "soft": true,
+   "yaw": 180
+  },
+  {
+   "name": "SafeNote",
+   "b": [
+    -3.1,
+    -2.5,
+    9.9,
+    10.4,
+    -74.62,
+    -74.55
+   ],
+   "look": "Paper",
+   "folder": "Props",
+   "model": "note: NEW NUMBER AFTER EVERY CLOSING",
+   "soft": true
+  },
+  {
+   "name": "FrontDoor",
+   "b": [
+    -19.5,
+    -14.5,
+    6.0,
+    14.0,
+    -78.7,
+    -78.3
+   ],
+   "look": "Wood",
+   "folder": "Props",
+   "model": "in m5:ShopFrontWhite, pivot -11 6.35 -79, yaw 180"
+  },
+  {
+   "name": "FrontShutter",
+   "b": [
+    7,
+    18,
+    6.0,
+    15.0,
+    -78.7,
+    -78.3
+   ],
+   "look": "Metal",
+   "folder": "Props",
+   "model": "shutter, shut"
+  },
+  {
+   "name": "PaperRolls",
+   "b": [
+    5.2,
+    8.6,
+    6.0,
+    9.2,
+    -77,
+    -70
+   ],
+   "look": "Paper",
+   "folder": "Props",
+   "model": "m5:PaperRolls"
+  },
+  {
+   "name": "PaperPalletN",
+   "b": [
+    15.6,
+    19.8,
+    6.0,
+    9.2,
+    -77,
+    -73
+   ],
+   "look": "Paper",
+   "folder": "Props",
+   "model": "m5:PaperPallet"
+  },
+  {
+   "name": "StairsStack",
+   "b": [
+    10.1,
+    12.5,
+    0,
+    3.2,
+    -4,
+    -1
+   ],
+   "look": "Paper",
+   "folder": "Props",
+   "model": "Cartons"
+  },
+  {
+   "name": "LandingStack",
+   "b": [
+    17.9,
+    19.9,
+    6.0,
+    9.2,
+    -23.4,
+    -20
+   ],
+   "look": "Paper",
+   "folder": "Props",
+   "model": "m5:PaperTrolley"
+  }
+ ],
+ "stairs": [
+  {
+   "name": "Stairs",
+   "axis": "z",
+   "a0": 10,
+   "a1": 20,
+   "low": -5,
+   "high": -19,
+   "y0": 0,
+   "y1": 6.0,
+   "steps": 12,
+   "look": "Concrete"
+  },
+  {
+   "name": "PorchSteps",
+   "axis": "x",
+   "a0": 1,
+   "a1": 6.5,
+   "low": -14.5,
+   "high": -4.5,
+   "y0": 0,
+   "y1": 6.0,
+   "steps": 12,
+   "look": "Concrete"
+  }
+ ],
+ "slopes": [
+  {
+   "name": "Hill",
+   "x0": 25,
+   "x1": 41,
+   "zLow": 8,
+   "zHigh": -76,
+   "y0": 0,
+   "y1": 6.0,
+   "look": "Asphalt"
+  },
+  {
+   "name": "HillWalkW",
+   "x0": 21,
+   "x1": 25,
+   "zLow": 8,
+   "zHigh": -76,
+   "y0": 0.35,
+   "y1": 6.35,
+   "look": "Slab"
+  },
+  {
+   "name": "HillWalkE",
+   "x0": 41,
+   "x1": 46,
+   "zLow": 8,
+   "zHigh": -76,
+   "y0": 0.35,
+   "y1": 6.35,
+   "look": "Slab"
+  }
+ ],
+ "playerwalls": [
+  [
+   "PorchRail",
+   -4.4,
+   3.4,
+   6.0,
+   15.0,
+   6.3,
+   6.5
+  ],
+  [
+   "RoofEdgeS",
+   -22,
+   21,
+   18,
+   34,
+   0.4,
+   0.8
+  ],
+  [
+   "RoofEdgeW",
+   -22,
+   -21.6,
+   18,
+   34,
+   -24,
+   1
+  ],
+  [
+   "RoofEdgeE",
+   20.6,
+   21,
+   18,
+   34,
+   -24,
+   1
+  ],
+  [
+   "HillStop",
+   21,
+   46,
+   0,
+   20,
+   -5,
+   -4.6
+  ],
+  [
+   "StreetEnd",
+   21,
+   46,
+   0,
+   20,
+   58,
+   58.4
+  ],
+  [
+   "BackPorchEnd",
+   9.3,
+   9.6,
+   6.0,
+   16,
+   1,
+   6.5
+  ]
+ ],
+ "moving": [
+  {
+   "name": "BackDoor",
+   "pivot": [
+    7.5,
+    6.0,
+    0.5
+   ],
+   "parts": [
+    {
+     "name": "Leaf",
+     "size": [
+      4.5,
+      7.5,
+      0.3
+     ],
+     "at": [
+      5.25,
+      9.75,
+      0.5
+     ],
+     "look": "White"
+    }
+   ],
+   "attr": {
+    "Kind": "door",
+    "Flag": "backdoor",
+    "Seconds": 1.0,
+    "Sound": "door_open",
+    "SoundShut": "door_shut"
+   },
+   "open": -100
+  },
+  {
+   "name": "YardDoor",
+   "pivot": [
+    17.4,
+    0,
+    0.5
+   ],
+   "parts": [
+    {
+     "name": "Leaf",
+     "size": [
+      4.8,
+      7.6,
+      0.3
+     ],
+     "at": [
+      15,
+      3.8,
+      0.5
+     ],
+     "look": "Metal"
+    }
+   ],
+   "attr": {
+    "Kind": "door",
+    "Flag": "yarddoor",
+    "Seconds": 1.3,
+    "Sound": "door_steel"
+   },
+   "open": 110
+  },
+  {
+   "name": "CorridorDoor",
+   "pivot": [
+    -21.5,
+    6.0,
+    -23.9
+   ],
+   "parts": [
+    {
+     "name": "Leaf",
+     "size": [
+      0.3,
+      7.5,
+      4.5
+     ],
+     "at": [
+      -21.5,
+      9.75,
+      -21.65
+     ],
+     "look": "White"
+    }
+   ],
+   "attr": {
+    "Kind": "door",
+    "Flag": "door_corr",
+    "Sound": "door_open",
+    "SoundShut": "door_shut"
+   },
+   "open": 95
+  },
+  {
+   "name": "StoreDoor",
+   "pivot": [
+    -6.25,
+    6.0,
+    -61.5
+   ],
+   "parts": [
+    {
+     "name": "Leaf",
+     "size": [
+      4.5,
+      7.5,
+      0.3
+     ],
+     "at": [
+      -4,
+      9.75,
+      -61.5
+     ],
+     "look": "Wood"
+    }
+   ],
+   "attr": {
+    "Kind": "door",
+    "Flag": "door_store",
+    "Sound": "door_open"
+   },
+   "open": 100
+  },
+  {
+   "name": "ShortDoor",
+   "pivot": [
+    -1.5,
+    6.0,
+    -24.5
+   ],
+   "parts": [
+    {
+     "name": "Leaf",
+     "size": [
+      4.5,
+      7.5,
+      0.3
+     ],
+     "at": [
+      0.75,
+      9.75,
+      -24.5
+     ],
+     "look": "Metal"
+    }
+   ],
+   "attr": {
+    "Kind": "door",
+    "Flag": "short",
+    "Sound": "door_steel"
+   },
+   "open": -100
+  },
+  {
+   "name": "PaperDoor",
+   "pivot": [
+    10,
+    6.0,
+    -61.5
+   ],
+   "parts": [
+    {
+     "name": "Leaf",
+     "size": [
+      5,
+      8,
+      0.3
+     ],
+     "at": [
+      12.5,
+      10.0,
+      -61.5
+     ],
+     "look": "Metal"
+    }
+   ],
+   "attr": {
+    "Kind": "door",
+    "Flag": "door_paper",
+    "Sound": "door_steel"
+   },
+   "open": 100
+  },
+  {
+   "name": "WestDoor",
+   "pivot": [
+    -20.5,
+    0,
+    24
+   ],
+   "parts": [
+    {
+     "name": "Leaf",
+     "size": [
+      0.3,
+      7.5,
+      4.5
+     ],
+     "at": [
+      -20.5,
+      3.75,
+      26.25
+     ],
+     "look": "Metal"
+    }
+   ],
+   "attr": {
+    "Kind": "door",
+    "Flag": "door_west",
+    "Sound": "door_steel"
+   },
+   "open": 100
+  },
+  {
+   "name": "PressDoor",
+   "pivot": [
+    -21,
+    6.0,
+    -53.75
+   ],
+   "parts": [
+    {
+     "name": "Leaf",
+     "size": [
+      0.4,
+      8,
+      5.9
+     ],
+     "at": [
+      -22.2,
+      10.0,
+      -53.75
+     ],
+     "look": "Metal"
+    }
+   ],
+   "attr": {
+    "Kind": "slide",
+    "Flag": "door_press",
+    "Seconds": 1.4,
+    "Sound": "door_slide"
+   },
+   "move": [
+    0,
+    0,
+    -5.8
+   ]
+  },
+  {
+   "name": "Skylight",
+   "pivot": [
+    -10.6,
+    18.7,
+    -12
+   ],
+   "parts": [
+    {
+     "name": "Frame",
+     "size": [
+      5.2,
+      0.2,
+      7.4
+     ],
+     "at": [
+      -8,
+      18.8,
+      -12
+     ],
+     "look": "Glass",
+     "tr": 0.5
+    }
+   ],
+   "attr": {
+    "Kind": "door",
+    "Flag": "skylight",
+    "Seconds": 1.2,
+    "Sound": "window_open"
+   },
+   "roll": 75
+  },
+  {
+   "name": "SafeDoor",
+   "pivot": [
+    -2.28,
+    6.0,
+    -74.5
+   ],
+   "parts": [
+    {
+     "name": "Door",
+     "size": [
+      3.4,
+      3.8,
+      0.5
+     ],
+     "at": [
+      -3.8,
+      8.67,
+      -74.4
+     ],
+     "look": "Metal"
+    }
+   ],
+   "attr": {
+    "Kind": "door",
+    "Flag": "safe",
+    "Seconds": 1.6,
+    "Sound": "safe_open"
+   },
+   "open": 112
+  },
+  {
+   "name": "MainSwitch",
+   "pivot": [
+    7,
+    10.0,
+    -25.7
+   ],
+   "parts": [
+    {
+     "name": "Arm",
+     "size": [
+      0.24,
+      1.5,
+      0.24
+     ],
+     "at": [
+      7,
+      10.75,
+      -25.7
+     ],
+     "look": "Red"
+    }
+   ],
+   "attr": {
+    "Kind": "lever",
+    "Flag": "dark_house",
+    "Seconds": 0.3,
+    "Sound": "switch_main",
+    "Thin": true
+   },
+   "pitch": -125
+  },
+  {
+   "name": "PaintOver",
+   "pivot": [
+    -3.6,
+    8.0,
+    1
+   ],
+   "parts": [
+    {
+     "name": "Paint",
+     "size": [
+      12.4,
+      5,
+      0.06
+     ],
+     "at": [
+      -3.6,
+      10.5,
+      1.09
+     ],
+     "look": "Paint"
+    }
+   ],
+   "attr": {
+    "Kind": "hide",
+    "Flag": "wiped",
+    "Thin": true
+   }
+  },
+  {
+   "name": "NameWall",
+   "pivot": [
+    -3.6,
+    8.0,
+    1
+   ],
+   "parts": [
+    {
+     "name": "Name",
+     "size": [
+      12.4,
+      5,
+      0.04
+     ],
+     "at": [
+      -3.6,
+      10.5,
+      1.02
+     ],
+     "look": "Sign",
+     "text": "DANIEL & ELENA"
+    }
+   ],
+   "attr": {},
+   "model": "m5:NameWall"
+  },
+  {
+   "name": "Bar",
+   "pivot": [
+    15,
+    3.4,
+    -0.3
+   ],
+   "parts": [
+    {
+     "name": "Bar",
+     "size": [
+      5.6,
+      0.4,
+      0.3
+     ],
+     "at": [
+      15,
+      3.4,
+      -0.3
+     ],
+     "look": "Wood"
+    }
+   ],
+   "attr": {
+    "Kind": "drop",
+    "Flag": "yarddoor",
+    "Fall": 3.2,
+    "Thin": true,
+    "Sound": "wood_drop"
+   }
+  },
+  {
+   "name": "ShortBar",
+   "pivot": [
+    0.75,
+    9.4,
+    -25.3
+   ],
+   "parts": [
+    {
+     "name": "Bar",
+     "size": [
+      5.4,
+      0.4,
+      0.3
+     ],
+     "at": [
+      0.75,
+      9.4,
+      -25.3
+     ],
+     "look": "Wood"
+    }
+   ],
+   "attr": {
+    "Kind": "drop",
+    "Flag": "short",
+    "Fall": 3.2,
+    "Thin": true,
+    "Sound": "wood_drop"
+   }
+  },
+  {
+   "name": "Bag1",
+   "pivot": [
+    -10.5,
+    8.45,
+    -71.8
+   ],
+   "parts": [
+    {
+     "name": "Bag",
+     "size": [
+      1.75,
+      1.6,
+      2.4
+     ],
+     "at": [
+      -10.5,
+      9.25,
+      -71.8
+     ],
+     "look": "Bag"
+    }
+   ],
+   "attr": {
+    "Kind": "item",
+    "Id": "bag1",
+    "Thin": true
+   },
+   "model": "MoneyBag"
+  },
+  {
+   "name": "Bag2",
+   "pivot": [
+    -10.5,
+    8.45,
+    -69.3
+   ],
+   "parts": [
+    {
+     "name": "Bag",
+     "size": [
+      1.75,
+      1.6,
+      2.4
+     ],
+     "at": [
+      -10.5,
+      9.25,
+      -69.3
+     ],
+     "look": "Bag"
+    }
+   ],
+   "attr": {
+    "Kind": "item",
+    "Id": "bag2",
+    "Thin": true
+   },
+   "model": "MoneyBag"
+  },
+  {
+   "name": "Bag3",
+   "pivot": [
+    -10.5,
+    8.45,
+    -66.8
+   ],
+   "parts": [
+    {
+     "name": "Bag",
+     "size": [
+      1.75,
+      1.6,
+      2.4
+     ],
+     "at": [
+      -10.5,
+      9.25,
+      -66.8
+     ],
+     "look": "Bag"
+    }
+   ],
+   "attr": {
+    "Kind": "item",
+    "Id": "bag3",
+    "Thin": true
+   },
+   "model": "MoneyBag"
+  },
+  {
+   "name": "Book",
+   "pivot": [
+    -3.2,
+    7.1,
+    -75.4
+   ],
+   "parts": [
+    {
+     "name": "Book",
+     "size": [
+      1.1,
+      0.25,
+      0.75
+     ],
+     "at": [
+      -3.2,
+      7.1,
+      -75.4
+     ],
+     "look": "Wood"
+    }
+   ],
+   "attr": {
+    "Kind": "item",
+    "Id": "book",
+    "Thin": true
+   }
+  },
+  {
+   "name": "GarageEnvelope",
+   "pivot": [
+    -4.9,
+    7.1,
+    -75.4
+   ],
+   "parts": [
+    {
+     "name": "GarageEnvelope",
+     "size": [
+      1,
+      0.25,
+      0.64
+     ],
+     "at": [
+      -4.9,
+      7.1,
+      -75.4
+     ],
+     "look": "Paper"
+    }
+   ],
+   "attr": {
+    "Kind": "item",
+    "Id": "envelope",
+    "Thin": true
+   }
+  },
+  {
+   "name": "PistolCase",
+   "pivot": [
+    -4,
+    8.1,
+    -75.4
+   ],
+   "parts": [
+    {
+     "name": "PistolCase",
+     "size": [
+      1.9,
+      0.25,
+      1.1
+     ],
+     "at": [
+      -4,
+      8.1,
+      -75.4
+     ],
+     "look": "Black"
+    }
+   ],
+   "attr": {
+    "Kind": "item",
+    "Id": "gun",
+    "Thin": true
+   }
+  },
+  {
+   "name": "AlarmLamp1",
+   "pivot": [
+    12,
+    15.6,
+    -25.6
+   ],
+   "parts": [
+    {
+     "name": "Glass",
+     "size": [
+      0.7,
+      0.5,
+      0.5
+     ],
+     "at": [
+      12,
+      15.6,
+      -25.6
+     ],
+     "look": "Alarm"
+    }
+   ],
+   "attr": {
+    "Kind": "show",
+    "Flag": "alarm",
+    "Thin": true
+   },
+   "light": {
+    "color": [
+     255,
+     74,
+     58
+    ],
+    "brightness": 1.6,
+    "range": 22
+   }
+  },
+  {
+   "name": "AlarmLamp2",
+   "pivot": [
+    -19.599999999999998,
+    15.0,
+    -48
+   ],
+   "parts": [
+    {
+     "name": "Glass",
+     "size": [
+      0.7,
+      0.5,
+      0.5
+     ],
+     "at": [
+      -19.599999999999998,
+      15.0,
+      -48
+     ],
+     "look": "Alarm"
+    }
+   ],
+   "attr": {
+    "Kind": "show",
+    "Flag": "alarm",
+    "Thin": true
+   },
+   "light": {
+    "color": [
+     255,
+     74,
+     58
+    ],
+    "brightness": 1.6,
+    "range": 22
+   }
+  },
+  {
+   "name": "AlarmLamp3",
+   "pivot": [
+    15,
+    14.4,
+    -19.5
+   ],
+   "parts": [
+    {
+     "name": "Glass",
+     "size": [
+      0.7,
+      0.5,
+      0.5
+     ],
+     "at": [
+      15,
+      14.4,
+      -19.5
+     ],
+     "look": "Alarm"
+    }
+   ],
+   "attr": {
+    "Kind": "show",
+    "Flag": "alarm",
+    "Thin": true
+   },
+   "light": {
+    "color": [
+     255,
+     74,
+     58
+    ],
+    "brightness": 1.6,
+    "range": 22
+   }
+  },
+  {
+   "name": "AlarmLamp4",
+   "pivot": [
+    1,
+    10,
+    1.4
+   ],
+   "parts": [
+    {
+     "name": "Glass",
+     "size": [
+      0.7,
+      0.5,
+      0.5
+     ],
+     "at": [
+      1,
+      10,
+      1.4
+     ],
+     "look": "Alarm"
+    }
+   ],
+   "attr": {
+    "Kind": "show",
+    "Flag": "alarm",
+    "Thin": true
+   },
+   "light": {
+    "color": [
+     255,
+     74,
+     58
+    ],
+    "brightness": 1.6,
+    "range": 22
+   }
+  },
+  {
+   "name": "AlarmLamp5",
+   "pivot": [
+    -26,
+    15.6,
+    -34
+   ],
+   "parts": [
+    {
+     "name": "Glass",
+     "size": [
+      0.7,
+      0.5,
+      0.5
+     ],
+     "at": [
+      -26,
+      15.6,
+      -34
+     ],
+     "look": "Alarm"
+    }
+   ],
+   "attr": {
+    "Kind": "show",
+    "Flag": "alarm",
+    "Thin": true
+   },
+   "light": {
+    "color": [
+     255,
+     74,
+     58
+    ],
+    "brightness": 1.6,
+    "range": 22
+   }
+  },
+  {
+   "name": "PressLamp",
+   "pivot": [
+    8,
+    24.7,
+    -43
+   ],
+   "parts": [
+    {
+     "name": "Cord",
+     "size": [
+      0.12,
+      10.6,
+      0.12
+     ],
+     "at": [
+      8,
+      19.4,
+      -43
+     ],
+     "look": "Black"
+    },
+    {
+     "name": "Shade",
+     "size": [
+      3.2,
+      1,
+      3.2
+     ],
+     "at": [
+      8,
+      13.6,
+      -43
+     ],
+     "look": "Metal"
+    },
+    {
+     "name": "Glass",
+     "size": [
+      0.8,
+      0.4,
+      0.8
+     ],
+     "at": [
+      8,
+      12.899999999999999,
+      -43
+     ],
+     "look": "Lamp"
+    }
+   ],
+   "attr": {
+    "Swing": 1.85,
+    "Thin": true
+   },
+   "lamp": "PL",
+   "model": "m5:LampPress"
+  }
+ ],
+ "cameras": [
+  {
+   "id": "cam1",
+   "at": [
+    -23.2,
+    15,
+    -44
+   ],
+   "look": [
+    -25,
+    8.0,
+    -26
+   ],
+   "attr": {
+    "Sweep": 26,
+    "Turn": 13,
+    "Wait": 1.6,
+    "Sees": 30,
+    "Half": 22,
+    "Group": "house"
+   }
+  },
+  {
+   "id": "cam2",
+   "at": [
+    -26,
+    15,
+    -68.5
+   ],
+   "look": [
+    -26,
+    8.0,
+    -48
+   ],
+   "attr": {
+    "Sweep": 24,
+    "Turn": 13,
+    "Wait": 1.6,
+    "Start": 0.5,
+    "Sees": 34,
+    "Half": 22,
+    "Group": "house"
+   }
+  }
+ ],
+ "areas": [
+  {
+   "name": "BACKYARD",
+   "b": [
+    -20,
+    20,
+    0,
+    9,
+    1,
+    31
+   ],
+   "what": "the yard, 40 x 30",
+   "attr": {}
+  },
+  {
+   "name": "GATE",
+   "b": [
+    21,
+    46,
+    0,
+    9,
+    8,
+    56
+   ],
+   "what": "side street with the van, start",
+   "attr": {}
+  },
+  {
+   "name": "PORCH",
+   "b": [
+    -4.5,
+    9.5,
+    6.0,
+    14.0,
+    1,
+    6.5
+   ],
+   "what": "in front of the back door and the name",
+   "attr": {}
+  },
+  {
+   "name": "ROOF",
+   "b": [
+    -22,
+    20,
+    18,
+    27,
+    -24,
+    0
+   ],
+   "what": "over COUNTING and STAIRS",
+   "attr": {}
+  },
+  {
+   "name": "COUNTING",
+   "b": [
+    -21,
+    9,
+    6.0,
+    16.5,
+    -24,
+    0
+   ],
+   "what": "30 x 24",
+   "attr": {}
+  },
+  {
+   "name": "CORRIDOR",
+   "b": [
+    -30,
+    -22,
+    6.0,
+    16.0,
+    -69,
+    -19
+   ],
+   "what": "8 x 50",
+   "attr": {}
+  },
+  {
+   "name": "FRONT",
+   "b": [
+    -21,
+    -13,
+    6.0,
+    16.0,
+    -78,
+    -62
+   ],
+   "what": "behind the corner: old shop hall, M5_4 comes from here",
+   "attr": {}
+  },
+  {
+   "name": "PRESSROOM",
+   "b": [
+    -20,
+    20,
+    6.0,
+    24.0,
+    -61,
+    -25
+   ],
+   "what": "40 x 36 x 20. While the press runs a step is heard only 0.35 as far",
+   "attr": {
+    "Quiet": 0.35,
+    "Flag": "press"
+   }
+  },
+  {
+   "name": "LAMPLIGHT",
+   "b": [
+    0,
+    17,
+    6.0,
+    15.0,
+    -52,
+    -35
+   ],
+   "what": "the free floor under the hanging lamp",
+   "attr": {}
+  },
+  {
+   "name": "STORE",
+   "b": [
+    -12,
+    4,
+    6.0,
+    16.0,
+    -78,
+    -62
+   ],
+   "what": "16 x 16",
+   "attr": {}
+  },
+  {
+   "name": "PAPER",
+   "b": [
+    5,
+    20,
+    6.0,
+    16.0,
+    -78,
+    -62
+   ],
+   "what": "closed paper room, men wait here",
+   "attr": {}
+  },
+  {
+   "name": "STAIRS",
+   "b": [
+    10,
+    20,
+    0,
+    16.0,
+    -24,
+    0
+   ],
+   "what": "10 x 24, down to BACKYARD",
+   "attr": {}
+  },
+  {
+   "name": "VANBACK",
+   "b": [
+    10.5,
+    15.5,
+    0,
+    8,
+    19.5,
+    26.5
+   ],
+   "what": "behind the open van, when it stands in the gate",
+   "attr": {}
+  }
+ ],
+ "marks": [
+  {
+   "name": "NAIL",
+   "at": [
+    24.4,
+    0,
+    27.4
+   ],
+   "look": [
+    5,
+    0
+   ],
+   "what": "checkpoint 5.1, start: you got out of the van, gate and lit house in front",
+   "attr": {}
+  },
+  {
+   "name": "EYES",
+   "at": [
+    -23.6,
+    6.0,
+    -21.7
+   ],
+   "look": [
+    -26,
+    -40
+   ],
+   "what": "checkpoint 5.3: corridor, hidden from camera 1",
+   "attr": {}
+  },
+  {
+   "name": "SAFE",
+   "at": [
+    -4,
+    6.0,
+    -65
+   ],
+   "look": [
+    -4,
+    -76
+   ],
+   "what": "checkpoint 5.5: in STORE, safe in front",
+   "attr": {}
+  },
+  {
+   "name": "LAMP",
+   "at": [
+    -4,
+    6.0,
+    -58.6
+   ],
+   "look": [
+    8,
+    -43
+   ],
+   "what": "checkpoint 5.7: out of STORE with bag 1, press between you and the switch",
+   "attr": {}
+  },
+  {
+   "name": "BAG1",
+   "at": [
+    -7.6,
+    6.0,
+    -69
+   ],
+   "look": [
+    -4,
+    -62
+   ],
+   "what": "checkpoint 5.8, first bag: STORE, way out in front",
+   "attr": {}
+  },
+  {
+   "name": "BAG2",
+   "at": [
+    -7.6,
+    6.0,
+    -67
+   ],
+   "look": [
+    -4,
+    -62
+   ],
+   "what": "checkpoint 5.8, second bag",
+   "attr": {}
+  },
+  {
+   "name": "BAG3",
+   "at": [
+    -7.6,
+    6.0,
+    -71
+   ],
+   "look": [
+    -4,
+    -62
+   ],
+   "what": "checkpoint 5.8, third bag",
+   "attr": {}
+  },
+  {
+   "name": "RUN",
+   "at": [
+    11.6,
+    0,
+    23
+   ],
+   "look": [
+    24,
+    23
+   ],
+   "what": "checkpoint 5.9: at the open back doors of the van",
+   "attr": {}
+  },
+  {
+   "name": "Gate",
+   "at": [
+    18,
+    0,
+    23
+   ],
+   "look": [
+    5,
+    0
+   ],
+   "what": "first step into the yard",
+   "attr": {}
+  },
+  {
+   "name": "PipeFoot",
+   "at": [
+    18.6,
+    0,
+    4
+   ],
+   "look": [
+    19,
+    0
+   ],
+   "what": "where you climb (use pipe)",
+   "attr": {}
+  },
+  {
+   "name": "PipeTop",
+   "at": [
+    17.4,
+    18,
+    -3
+   ],
+   "look": [
+    -8,
+    -12
+   ],
+   "what": "roof end of the pipe: place him here",
+   "attr": {}
+  },
+  {
+   "name": "SkylightEdge",
+   "at": [
+    -3,
+    18,
+    -12
+   ],
+   "look": [
+    -8,
+    -12
+   ],
+   "what": "beside the skylight",
+   "attr": {}
+  },
+  {
+   "name": "SkylightDrop",
+   "at": [
+    -8,
+    9.2,
+    -12
+   ],
+   "look": [
+    1,
+    -17
+   ],
+   "what": "on the paper bale, if the drop is done with place",
+   "attr": {}
+  },
+  {
+   "name": "InsideDoor",
+   "at": [
+    5.2,
+    6.0,
+    -3
+   ],
+   "look": [
+    -17,
+    -20
+   ],
+   "what": "first step into COUNTING by the DOOR way",
+   "attr": {}
+  },
+  {
+   "name": "Press",
+   "at": [
+    1,
+    6.0,
+    -44
+   ],
+   "look": [
+    -5,
+    -44
+   ],
+   "what": "at the starter of the press",
+   "attr": {}
+  },
+  {
+   "name": "PressLook",
+   "at": [
+    3.4,
+    6.0,
+    -41
+   ],
+   "look": [
+    -19,
+    -54
+   ],
+   "what": "where she stops: turn and see nobody",
+   "attr": {}
+  },
+  {
+   "name": "SafeKneel",
+   "at": [
+    -4,
+    6.0,
+    -72.6
+   ],
+   "look": [
+    -4,
+    -78
+   ],
+   "what": "in front of the dial",
+   "attr": {}
+  },
+  {
+   "name": "PhoneStand",
+   "at": [
+    1.4,
+    6.0,
+    -70
+   ],
+   "look": [
+    4,
+    -70
+   ],
+   "what": "at the wall phone",
+   "attr": {}
+  },
+  {
+   "name": "Load",
+   "at": [
+    12.6,
+    0,
+    23
+   ],
+   "look": [
+    24,
+    23
+   ],
+   "what": "bag into the van",
+   "attr": {}
+  },
+  {
+   "name": "M5_1",
+   "at": [
+    -10,
+    0,
+    21.6
+   ],
+   "look": [
+    -21,
+    26
+   ],
+   "what": "G, yard, his back to the gate, looks at the west door",
+   "attr": {
+    "Patrol": "M5_1 M5_1_1 M5_1_2 M5_1_3"
+   }
+  },
+  {
+   "name": "M5_1_1",
+   "at": [
+    -16.5,
+    0,
+    7.6
+   ],
+   "look": [
+    -4,
+    8
+   ],
+   "what": "round of M5_1: foot of the porch steps",
+   "attr": {}
+  },
+  {
+   "name": "M5_1_2",
+   "at": [
+    8.6,
+    0,
+    11
+   ],
+   "look": [
+    15,
+    0
+   ],
+   "what": "round of M5_1: under the porch lamp",
+   "attr": {}
+  },
+  {
+   "name": "M5_1_3",
+   "at": [
+    -3,
+    0,
+    21
+   ],
+   "look": [
+    -10,
+    30
+   ],
+   "what": "round of M5_1: skip",
+   "attr": {}
+  },
+  {
+   "name": "COUNTER_M",
+   "at": [
+    1.5,
+    7.6,
+    -20.4
+   ],
+   "look": [
+    1.5,
+    -16
+   ],
+   "what": "seat (middle of the seat) behind table A, faces the back door",
+   "attr": {
+    "Seat": true
+   }
+  },
+  {
+   "name": "COUNTER_F",
+   "at": [
+    1.5,
+    7.6,
+    -5.1
+   ],
+   "look": [
+    1.5,
+    -9
+   ],
+   "what": "seat at table B, her back to the back door",
+   "attr": {
+    "Seat": true
+   }
+  },
+  {
+   "name": "M5_2",
+   "at": [
+    -16.8,
+    6.0,
+    -20.8
+   ],
+   "look": [
+    -21,
+    -9
+   ],
+   "what": "S, between table A and the corridor door",
+   "attr": {
+    "Patrol": "M5_2 M5_2_1 M5_2_2"
+   }
+  },
+  {
+   "name": "M5_2_1",
+   "at": [
+    -4,
+    6.0,
+    -21.6
+   ],
+   "look": [
+    1,
+    -17
+   ],
+   "what": "round of M5_2: behind COUNTER_M",
+   "attr": {}
+  },
+  {
+   "name": "M5_2_2",
+   "at": [
+    -11.8,
+    6.0,
+    -21.4
+   ],
+   "look": [
+    -17,
+    -10
+   ],
+   "what": "round of M5_2: end of the rack, looks away",
+   "attr": {}
+  },
+  {
+   "name": "M5_3",
+   "at": [
+    -26,
+    6.0,
+    -58
+   ],
+   "look": [
+    -26,
+    -30
+   ],
+   "what": "G, corridor",
+   "attr": {
+    "Patrol": "M5_3 M5_3_1"
+   }
+  },
+  {
+   "name": "M5_3_1",
+   "at": [
+    -26,
+    6.0,
+    -34
+   ],
+   "look": [
+    -26,
+    -24
+   ],
+   "what": "round of M5_3: turns here, 5 studs before the reams that hide you",
+   "attr": {}
+  },
+  {
+   "name": "M5_4",
+   "at": [
+    -17,
+    6.0,
+    -73
+   ],
+   "look": [
+    -17,
+    -78
+   ],
+   "what": "G, in the hall behind the corner",
+   "attr": {
+    "Patrol": "M5_4 M5_4_1 M5_4_2"
+   }
+  },
+  {
+   "name": "M5_4_1",
+   "at": [
+    -24,
+    6.0,
+    -65.6
+   ],
+   "look": [
+    -26,
+    -50
+   ],
+   "what": "M5_4 comes round the corner",
+   "attr": {}
+  },
+  {
+   "name": "M5_4_2",
+   "at": [
+    -26,
+    6.0,
+    -51.5
+   ],
+   "look": [
+    -26,
+    -40
+   ],
+   "what": "M5_4 goes on to the press door",
+   "attr": {}
+  },
+  {
+   "name": "M5_5",
+   "at": [
+    11,
+    6.0,
+    -31
+   ],
+   "look": [
+    2,
+    -44
+   ],
+   "what": "S, pressroom, watches the press",
+   "attr": {
+    "Patrol": "M5_5 M5_5_1 M5_5_2"
+   }
+  },
+  {
+   "name": "M5_5_1",
+   "at": [
+    12.6,
+    6.0,
+    -55
+   ],
+   "look": [
+    12.6,
+    -61
+   ],
+   "what": "round of M5_5: north end",
+   "attr": {}
+  },
+  {
+   "name": "M5_5_2",
+   "at": [
+    2,
+    6.0,
+    -55.4
+   ],
+   "look": [
+    -10,
+    -57
+   ],
+   "what": "round of M5_5: at the store door",
+   "attr": {}
+  },
+  {
+   "name": "BIGMAN",
+   "at": [
+    7,
+    6.0,
+    -27.4
+   ],
+   "look": [
+    7,
+    -25
+   ],
+   "what": "at the main switch, back to you",
+   "attr": {}
+  },
+  {
+   "name": "BigLamp",
+   "at": [
+    9.6,
+    6.0,
+    -40.6
+   ],
+   "look": [
+    -2,
+    -54
+   ],
+   "what": "he pushes the lamp here",
+   "attr": {}
+  },
+  {
+   "name": "Big4",
+   "at": [
+    4.6,
+    6.0,
+    -46
+   ],
+   "look": [
+    -3,
+    -58
+   ],
+   "what": "four studs from BigYou after the TAP TAP",
+   "attr": {}
+  },
+  {
+   "name": "BigYou",
+   "at": [
+    1.8,
+    6.0,
+    -49
+   ],
+   "look": [
+    8,
+    -43
+   ],
+   "what": "where you stand when the lamp swings",
+   "attr": {}
+  },
+  {
+   "name": "BigWalk1",
+   "at": [
+    3,
+    6.0,
+    -36
+   ],
+   "look": [
+    8,
+    -43
+   ],
+   "what": "round the lamp and the press, places he fights from",
+   "attr": {}
+  },
+  {
+   "name": "BigWalk2",
+   "at": [
+    13,
+    6.0,
+    -37
+   ],
+   "look": [
+    8,
+    -43
+   ],
+   "what": "round the lamp and the press, places he fights from",
+   "attr": {}
+  },
+  {
+   "name": "BigWalk3",
+   "at": [
+    14,
+    6.0,
+    -48.5
+   ],
+   "look": [
+    8,
+    -43
+   ],
+   "what": "round the lamp and the press, places he fights from",
+   "attr": {}
+  },
+  {
+   "name": "BigWalk4",
+   "at": [
+    1.5,
+    6.0,
+    -52
+   ],
+   "look": [
+    8,
+    -43
+   ],
+   "what": "round the lamp and the press, places he fights from",
+   "attr": {}
+  },
+  {
+   "name": "BigWalk5",
+   "at": [
+    -14,
+    6.0,
+    -56
+   ],
+   "look": [
+    8,
+    -43
+   ],
+   "what": "round the lamp and the press, places he fights from",
+   "attr": {}
+  },
+  {
+   "name": "BigWalk6",
+   "at": [
+    -11.8,
+    6.0,
+    -35
+   ],
+   "look": [
+    8,
+    -43
+   ],
+   "what": "round the lamp and the press, places he fights from",
+   "attr": {}
+  },
+  {
+   "name": "M5_6",
+   "at": [
+    12.5,
+    6.0,
+    -66
+   ],
+   "look": [
+    12.5,
+    -60
+   ],
+   "what": "S, first bag, out of PAPER (door_paper)",
+   "attr": {}
+  },
+  {
+   "name": "M5_7",
+   "at": [
+    -28,
+    0,
+    26.2
+   ],
+   "look": [
+    -20,
+    26.2
+   ],
+   "what": "S, first bag, yard west door (door_west)",
+   "attr": {}
+  },
+  {
+   "name": "M5_8",
+   "at": [
+    -17,
+    6.0,
+    -67
+   ],
+   "look": [
+    -22,
+    -66
+   ],
+   "what": "S, second bag, round the corner of the corridor",
+   "attr": {}
+  },
+  {
+   "name": "M5_9",
+   "at": [
+    5,
+    6.0,
+    -11.4
+   ],
+   "look": [
+    0,
+    -24
+   ],
+   "what": "S, second bag, through COUNTING (short)",
+   "attr": {}
+  },
+  {
+   "name": "M5_10",
+   "at": [
+    12.5,
+    6.0,
+    -70
+   ],
+   "look": [
+    12.5,
+    -60
+   ],
+   "what": "HEAVY, third bag, out of PAPER",
+   "attr": {}
+  },
+  {
+   "name": "M5_11",
+   "at": [
+    -31,
+    0,
+    26.2
+   ],
+   "look": [
+    -20,
+    26.2
+   ],
+   "what": "HEAVY, third bag, yard west door",
+   "attr": {}
+  },
+  {
+   "name": "WestIn",
+   "at": [
+    -17.4,
+    0,
+    26.2
+   ],
+   "look": [
+    10,
+    20
+   ],
+   "what": "reinforcement: first place in the yard",
+   "attr": {}
+  },
+  {
+   "name": "PaperIn",
+   "at": [
+    12.5,
+    6.0,
+    -58
+   ],
+   "look": [
+    6,
+    -44
+   ],
+   "what": "reinforcement: first place in PRESSROOM",
+   "attr": {}
+  },
+  {
+   "name": "ShortIn",
+   "at": [
+    0.8,
+    6.0,
+    -27
+   ],
+   "look": [
+    0,
+    -40
+   ],
+   "what": "reinforcement: first place out of COUNTING",
+   "attr": {}
+  },
+  {
+   "name": "CorridorIn",
+   "at": [
+    -18.4,
+    6.0,
+    -53.8
+   ],
+   "look": [
+    -4,
+    -58
+   ],
+   "what": "reinforcement: first place out of the corridor",
+   "attr": {}
+  },
+  {
+   "name": "Extra1",
+   "at": [
+    -17,
+    6.0,
+    -75.4
+   ],
+   "look": [
+    -17,
+    -62
+   ],
+   "what": "S, if you say the wrong number (1 of 2)",
+   "attr": {}
+  },
+  {
+   "name": "Extra2",
+   "at": [
+    17,
+    6.0,
+    -66
+   ],
+   "look": [
+    12.5,
+    -60
+   ],
+   "what": "S, wrong number (2 of 2)",
+   "attr": {}
+  },
+  {
+   "name": "CoverYard1",
+   "at": [
+    3,
+    0,
+    18
+   ],
+   "look": [
+    3,
+    0
+   ],
+   "what": "cover: behind the bales",
+   "attr": {}
+  },
+  {
+   "name": "CoverYard2",
+   "at": [
+    -11.3,
+    0,
+    21
+   ],
+   "look": [
+    0,
+    8
+   ],
+   "what": "cover: behind the pallets",
+   "attr": {}
+  },
+  {
+   "name": "CoverPorch",
+   "at": [
+    6,
+    6.0,
+    4.6
+   ],
+   "look": [
+    8,
+    23
+   ],
+   "what": "cover: over the boards of the rail",
+   "attr": {}
+  },
+  {
+   "name": "CoverPress1",
+   "at": [
+    7.2,
+    6.0,
+    -59.699999999999996
+   ],
+   "look": [
+    8,
+    -40
+   ],
+   "what": "cover: behind pallet NE",
+   "attr": {}
+  },
+  {
+   "name": "CoverPress2",
+   "at": [
+    4.4,
+    6.0,
+    -27.2
+   ],
+   "look": [
+    4,
+    -44
+   ],
+   "what": "cover: behind the stone table",
+   "attr": {}
+  },
+  {
+   "name": "CoverPress3",
+   "at": [
+    17.6,
+    6.0,
+    -39.6
+   ],
+   "look": [
+    8,
+    -52
+   ],
+   "what": "cover: behind pallet E",
+   "attr": {}
+  },
+  {
+   "name": "CoverStairsTop",
+   "at": [
+    16.4,
+    6.0,
+    -22
+   ],
+   "look": [
+    15,
+    -5
+   ],
+   "what": "cover: head of the stairs",
+   "attr": {}
+  },
+  {
+   "name": "CoverStairsFoot",
+   "at": [
+    13.8,
+    0,
+    -2.5
+   ],
+   "look": [
+    15,
+    -20
+   ],
+   "what": "cover: foot of the stairs",
+   "attr": {}
+  },
+  {
+   "name": "ROSA",
+   "at": [
+    22.6,
+    0,
+    33.2
+   ],
+   "look": [
+    21,
+    23
+   ],
+   "what": "Rosa beside her van at the start, if she gets out",
+   "attr": {}
+  },
+  {
+   "name": "CamStart",
+   "at": [
+    25,
+    5,
+    29
+   ],
+   "look": [
+    2,
+    0
+   ],
+   "what": "camera: start: gate, lit porch, press windows over the roof",
+   "attr": {
+    "At": [
+     25,
+     5,
+     29
+    ],
+    "LookAt": [
+     2,
+     8,
+     0
+    ],
+    "Fov": 70
+   }
+  },
+  {
+   "name": "CamName",
+   "at": [
+    4.4,
+    10.8,
+    11.4
+   ],
+   "look": [
+    -3.6,
+    1
+   ],
+   "what": "camera: the name under the paint",
+   "attr": {
+    "At": [
+     4.4,
+     10.8,
+     11.4
+    ],
+    "LookAt": [
+     -3.6,
+     9.4,
+     1
+    ],
+    "Fov": 60
+   }
+  },
+  {
+   "name": "CamRoof",
+   "at": [
+    17,
+    23,
+    -3
+   ],
+   "look": [
+    -9,
+    -14
+   ],
+   "what": "camera: roof, skylight, press windows",
+   "attr": {
+    "At": [
+     17,
+     23,
+     -3
+    ],
+    "LookAt": [
+     -9,
+     17,
+     -14
+    ],
+    "Fov": 70
+   }
+  },
+  {
+   "name": "CamCounting",
+   "at": [
+    6.6,
+    11,
+    -1.4
+   ],
+   "look": [
+    -12,
+    -19
+   ],
+   "what": "camera: COUNTING from the back door",
+   "attr": {
+    "At": [
+     6.6,
+     11,
+     -1.4
+    ],
+    "LookAt": [
+     -12,
+     8,
+     -19
+    ],
+    "Fov": 70
+   }
+  },
+  {
+   "name": "CamCorridor",
+   "at": [
+    -24.6,
+    10.6,
+    -20.4
+   ],
+   "look": [
+    -26,
+    -62
+   ],
+   "what": "camera: corridor",
+   "attr": {
+    "At": [
+     -24.6,
+     10.6,
+     -20.4
+    ],
+    "LookAt": [
+     -26,
+     9,
+     -62
+    ],
+    "Fov": 70
+   }
+  },
+  {
+   "name": "CamPress",
+   "at": [
+    -19,
+    11,
+    -54
+   ],
+   "look": [
+    8,
+    -40
+   ],
+   "what": "camera: PRESSROOM from the corridor door",
+   "attr": {
+    "At": [
+     -19,
+     11,
+     -54
+    ],
+    "LookAt": [
+     8,
+     9.5,
+     -40
+    ],
+    "Fov": 70
+   }
+  },
+  {
+   "name": "CamSwitch",
+   "at": [
+    4.6,
+    10.6,
+    -27.6
+   ],
+   "look": [
+    7.4,
+    -25.2
+   ],
+   "what": "camera: film: the big hand on the switch",
+   "attr": {
+    "At": [
+     4.6,
+     10.6,
+     -27.6
+    ],
+    "LookAt": [
+     7.4,
+     10.6,
+     -25.2
+    ],
+    "Fov": 45
+   }
+  },
+  {
+   "name": "CamLamp",
+   "at": [
+    1.8,
+    10.5,
+    -51
+   ],
+   "look": [
+    10,
+    -39
+   ],
+   "what": "camera: film: he pushes the lamp",
+   "attr": {
+    "At": [
+     1.8,
+     10.5,
+     -51
+    ],
+    "LookAt": [
+     10,
+     9,
+     -39
+    ],
+    "Fov": 70
+   }
+  },
+  {
+   "name": "CamStore",
+   "at": [
+    2.6,
+    10.8,
+    -63.2
+   ],
+   "look": [
+    -6,
+    -76
+   ],
+   "what": "camera: STORE, safe",
+   "attr": {
+    "At": [
+     2.6,
+     10.8,
+     -63.2
+    ],
+    "LookAt": [
+     -6,
+     8,
+     -76
+    ],
+    "Fov": 70
+   }
+  },
+  {
+   "name": "CamCalendar",
+   "at": [
+    -3.6,
+    9.6,
+    -72.4
+   ],
+   "look": [
+    1.2,
+    -62
+   ],
+   "what": "camera: you turn: nobody, only the calendar",
+   "attr": {
+    "At": [
+     -3.6,
+     9.6,
+     -72.4
+    ],
+    "LookAt": [
+     1.2,
+     10.4,
+     -62
+    ],
+    "Fov": 60
+   }
+  },
+  {
+   "name": "CamStairs",
+   "at": [
+    15.6,
+    10.8,
+    -23
+   ],
+   "look": [
+    14.6,
+    4
+   ],
+   "what": "camera: down the stairs into the yard",
+   "attr": {
+    "At": [
+     15.6,
+     10.8,
+     -23
+    ],
+    "LookAt": [
+     14.6,
+     1.5,
+     4
+    ],
+    "Fov": 70
+   }
+  },
+  {
+   "name": "CamVan",
+   "at": [
+    4,
+    5,
+    28
+   ],
+   "look": [
+    16,
+    14
+   ],
+   "what": "camera: bags to the van",
+   "attr": {
+    "At": [
+     4,
+     5,
+     28
+    ],
+    "LookAt": [
+     16,
+     4,
+     14
+    ],
+    "Fov": 70
+   }
+  },
+  {
+   "name": "CamFront",
+   "at": [
+    -2,
+    12,
+    -101
+   ],
+   "look": [
+    -8,
+    -79
+   ],
+   "what": "camera: white street front out of the van",
+   "attr": {
+    "At": [
+     -2,
+     12,
+     -101
+    ],
+    "LookAt": [
+     -8,
+     14,
+     -79
+    ],
+    "Fov": 70
+   }
+  }
+ ],
+ "uses": [
+  {
+   "name": "wipe",
+   "at": [
+    -1.6,
+    9.4,
+    1.3
+   ],
+   "stand": [
+    -1.6,
+    6.0,
+    3.6
+   ],
+   "what": "wipes the paint away, DANIEL & ELENA",
+   "attr": {
+    "Verb": "WIPE",
+    "Hold": 2.5,
+    "Flag": "wiped",
+    "Reach": 6
+   }
+  },
+  {
+   "name": "nail",
+   "at": [
+    2.45,
+    10.2,
+    1.2
+   ],
+   "stand": [
+    2.2,
+    6.0,
+    3.6
+   ],
+   "what": "the nail where the key hung",
+   "attr": {
+    "Verb": "TOUCH",
+    "Label": "THE NAIL"
+   }
+  },
+  {
+   "name": "lock",
+   "at": [
+    3.5,
+    9.3,
+    1
+   ],
+   "stand": [
+    4.4,
+    6.0,
+    3.4
+   ],
+   "what": "back door, three pins (DOOR way). Then: flag backdoor",
+   "attr": {
+    "Verb": "PICK",
+    "Label": "THE LOCK",
+    "Need": "!backdoor"
+   }
+  },
+  {
+   "name": "pipe",
+   "at": [
+    19,
+    3.6,
+    1.8
+   ],
+   "stand": [
+    18.6,
+    0,
+    4
+   ],
+   "what": "ROOF way: then place PipeTop",
+   "attr": {
+    "Verb": "CLIMB",
+    "Hold": 0.8,
+    "Reach": 6
+   }
+  },
+  {
+   "name": "pipedown",
+   "at": [
+    18.8,
+    19.6,
+    -0.6
+   ],
+   "stand": [
+    17.4,
+    18,
+    -3
+   ],
+   "what": "back down: then place PipeFoot",
+   "attr": {
+    "Verb": "CLIMB DOWN",
+    "Hold": 0.8,
+    "Again": true
+   }
+  },
+  {
+   "name": "skylight",
+   "at": [
+    -5.4,
+    19,
+    -12
+   ],
+   "stand": [
+    -3.2,
+    18,
+    -12
+   ],
+   "what": "opens it, the paper bale lies 9 studs under it",
+   "attr": {
+    "Verb": "OPEN",
+    "Label": "SKYLIGHT",
+    "Hold": 0.8,
+    "Flag": "skylight"
+   }
+  },
+  {
+   "name": "machine",
+   "at": [
+    1.65,
+    9.3,
+    -16.4
+   ],
+   "stand": [
+    1.6,
+    6.0,
+    -13.6
+   ],
+   "what": "counting machine: 214,300",
+   "attr": {
+    "Verb": "READ",
+    "Label": "THE MACHINE"
+   }
+  },
+  {
+   "name": "friday",
+   "at": [
+    -19.2,
+    10.0,
+    -9
+   ],
+   "stand": [
+    -16.6,
+    6.0,
+    -9
+   ],
+   "what": "envelopes by shop name, eight say PRINT SHOP",
+   "attr": {
+    "Verb": "READ",
+    "Label": "ENVELOPES"
+   }
+  },
+  {
+   "name": "corridordoor",
+   "at": [
+    -21.2,
+    9.4,
+    -20
+   ],
+   "stand": [
+    -18.8,
+    6.0,
+    -21.4
+   ],
+   "what": "COUNTING to CORRIDOR",
+   "attr": {
+    "Verb": "OPEN",
+    "VerbOn": "CLOSE",
+    "Flag": "door_corr",
+    "Toggle": true
+   }
+  },
+  {
+   "name": "box",
+   "at": [
+    -22.5,
+    9.8,
+    -25.8
+   ],
+   "stand": [
+    -24.4,
+    6.0,
+    -25.6
+   ],
+   "what": "camera box, 12 s. Then flags hack_cam1, hack_cam2",
+   "attr": {
+    "Verb": "HACK",
+    "Label": "CAMERA BOX"
+   }
+  },
+  {
+   "name": "pressdoor",
+   "at": [
+    -22.4,
+    9.6,
+    -51.6
+   ],
+   "stand": [
+    -24.8,
+    6.0,
+    -52.4
+   ],
+   "what": "CORRIDOR to PRESSROOM, slides",
+   "attr": {
+    "Verb": "SLIDE",
+    "Flag": "door_press"
+   }
+  },
+  {
+   "name": "press",
+   "at": [
+    -1.6,
+    9.4,
+    -44
+   ],
+   "stand": [
+    1,
+    6.0,
+    -44
+   ],
+   "what": "starts the press: flag press",
+   "attr": {
+    "Verb": "START",
+    "Label": "THE PRESS",
+    "Flag": "press"
+   }
+  },
+  {
+   "name": "storedoor",
+   "at": [
+    -2.3,
+    9.4,
+    -61.2
+   ],
+   "stand": [
+    -3.6,
+    6.0,
+    -58.8
+   ],
+   "what": "PRESSROOM to STORE",
+   "attr": {
+    "Verb": "OPEN",
+    "Flag": "door_store"
+   }
+  },
+  {
+   "name": "safenote",
+   "at": [
+    -2.8,
+    10.1,
+    -74.4
+   ],
+   "stand": [
+    -3.4,
+    6.0,
+    -72
+   ],
+   "what": "NEW NUMBER AFTER EVERY CLOSING",
+   "attr": {
+    "Verb": "READ",
+    "Label": "A NOTE"
+   }
+  },
+  {
+   "name": "dial",
+   "at": [
+    -4.1,
+    9.4,
+    -74.1
+   ],
+   "stand": [
+    -4,
+    6.0,
+    -72.2
+   ],
+   "what": "the safe. Then flag safe",
+   "attr": {
+    "Verb": "OPEN",
+    "Label": "THE SAFE",
+    "Need": "!safe"
+   }
+  },
+  {
+   "name": "calendar",
+   "at": [
+    1.3,
+    10.7,
+    -62.4
+   ],
+   "stand": [
+    0.6,
+    6.0,
+    -65
+   ],
+   "what": "the empty Friday, the 30th",
+   "attr": {
+    "Verb": "LOOK",
+    "Label": "CALENDAR"
+   }
+  },
+  {
+   "name": "gun",
+   "at": [
+    -4,
+    8.3,
+    -74.9
+   ],
+   "stand": [
+    -4,
+    6.0,
+    -72.2
+   ],
+   "what": "black Desert Eagle, card: 20 years. Thank you.",
+   "attr": {
+    "Verb": "TAKE",
+    "Label": "PISTOL",
+    "Need": "safe"
+   }
+  },
+  {
+   "name": "book",
+   "at": [
+    -3.2,
+    7.3,
+    -74.9
+   ],
+   "stand": [
+    -3.2,
+    6.0,
+    -72.2
+   ],
+   "what": "Vargo's book",
+   "attr": {
+    "Verb": "READ",
+    "Label": "HIS BOOK",
+    "Need": "safe"
+   }
+  },
+  {
+   "name": "envelope",
+   "at": [
+    -4.9,
+    7.3,
+    -74.9
+   ],
+   "stand": [
+    -4.9,
+    6.0,
+    -72.2
+   ],
+   "what": "the garage's envelope, Marco's thumbprint",
+   "attr": {
+    "Verb": "TOUCH",
+    "Label": "THUMBPRINT",
+    "Need": "safe"
+   }
+  },
+  {
+   "name": "phone",
+   "at": [
+    3.6,
+    10.0,
+    -70
+   ],
+   "stand": [
+    1.4,
+    6.0,
+    -70
+   ],
+   "what": "wall phone",
+   "attr": {
+    "Verb": "PICK UP",
+    "Label": "PHONE"
+   }
+  },
+  {
+   "name": "bag1",
+   "at": [
+    -9.8,
+    9.2,
+    -71.8
+   ],
+   "stand": [
+    -7.8,
+    6.0,
+    -71.8
+   ],
+   "what": "bag 1",
+   "attr": {
+    "Verb": "TAKE",
+    "Label": "BAG",
+    "Need": "safe"
+   }
+  },
+  {
+   "name": "bag2",
+   "at": [
+    -9.8,
+    9.2,
+    -69.3
+   ],
+   "stand": [
+    -7.8,
+    6.0,
+    -69.3
+   ],
+   "what": "bag 2",
+   "attr": {
+    "Verb": "TAKE",
+    "Label": "BAG",
+    "Need": "safe"
+   }
+  },
+  {
+   "name": "bag3",
+   "at": [
+    -9.8,
+    9.2,
+    -66.8
+   ],
+   "stand": [
+    -7.8,
+    6.0,
+    -66.8
+   ],
+   "what": "bag 3",
+   "attr": {
+    "Verb": "TAKE",
+    "Label": "BAG",
+    "Need": "safe"
+   }
+  },
+  {
+   "name": "bar",
+   "at": [
+    15,
+    3.4,
+    -0.6
+   ],
+   "stand": [
+    15,
+    0,
+    -2.6
+   ],
+   "what": "bar of the steel door, from inside: flag yarddoor",
+   "attr": {
+    "Verb": "LIFT",
+    "Label": "THE BAR",
+    "Hold": 0.7,
+    "Flag": "yarddoor"
+   }
+  },
+  {
+   "name": "short",
+   "at": [
+    0.75,
+    9.4,
+    -25.6
+   ],
+   "stand": [
+    0.75,
+    6.0,
+    -27.8
+   ],
+   "what": "bar of the short door PRESSROOM to COUNTING: flag short, opens the loop",
+   "attr": {
+    "Verb": "LIFT",
+    "Label": "THE BAR",
+    "Hold": 0.7,
+    "Flag": "short"
+   }
+  },
+  {
+   "name": "load",
+   "at": [
+    15.2,
+    3.4,
+    23
+   ],
+   "stand": [
+    12.4,
+    0,
+    23
+   ],
+   "what": "bag into the van (it stands in the gate)",
+   "attr": {
+    "Verb": "LOAD",
+    "Label": "BAG",
+    "Again": true
+   }
+  },
+  {
+   "name": "van",
+   "at": [
+    14.8,
+    4.4,
+    24.6
+   ],
+   "stand": [
+    12.4,
+    0,
+    24
+   ],
+   "what": "get in, drive",
+   "attr": {
+    "Verb": "GET IN"
+   }
+  }
+ ],
+ "lamps": [
+  {
+   "id": "Y1",
+   "kind": "BarnLampTube",
+   "pos": [
+    15,
+    9.4,
+    2.6
+   ],
+   "color": [
+    214,
+    228,
+    255
+   ],
+   "brightness": 3.2,
+   "range": 26,
+   "angle": 120,
+   "aim": [
+    0,
+    -1,
+    0.35
+   ],
+   "zone": "yard",
+   "lit": 8,
+   "shadow": 1,
+   "flag": null,
+   "flicker": "no"
+  },
+  {
+   "id": "Y2",
+   "kind": "BarnLamp",
+   "pos": [
+    5.2,
+    15.4,
+    2.6
+   ],
+   "color": [
+    255,
+    230,
+    196
+   ],
+   "brightness": 3,
+   "range": 26,
+   "angle": 120,
+   "aim": [
+    0,
+    -1,
+    0.3
+   ],
+   "zone": "yard",
+   "lit": 8,
+   "shadow": 1,
+   "flag": null,
+   "flicker": "no"
+  },
+  {
+   "id": "Y3",
+   "kind": "StreetLamp",
+   "pos": [
+    24,
+    19,
+    38
+   ],
+   "color": [
+    255,
+    230,
+    196
+   ],
+   "brightness": 3.6,
+   "range": 44,
+   "angle": 120,
+   "aim": [
+    0,
+    -1,
+    0
+   ],
+   "zone": "street",
+   "lit": 11,
+   "shadow": 0,
+   "flag": null,
+   "flicker": "no"
+  },
+  {
+   "id": "Y4",
+   "kind": "CageBulb",
+   "pos": [
+    -19,
+    8.6,
+    26.2
+   ],
+   "color": [
+    214,
+    228,
+    255
+   ],
+   "brightness": 2.2,
+   "range": 18,
+   "angle": 120,
+   "aim": [
+    0.4,
+    -1,
+    0
+   ],
+   "zone": "yard",
+   "lit": 5,
+   "shadow": 0,
+   "flag": null,
+   "flicker": "no"
+  },
+  {
+   "id": "C1",
+   "kind": "TubeLampCeil",
+   "pos": [
+    1.5,
+    14.6,
+    -17.2
+   ],
+   "color": [
+    222,
+    240,
+    224
+   ],
+   "brightness": 2.6,
+   "range": 24,
+   "angle": 130,
+   "aim": [
+    0,
+    -1,
+    0
+   ],
+   "zone": "house",
+   "lit": 7,
+   "shadow": 1,
+   "flag": null,
+   "flicker": "no"
+  },
+  {
+   "id": "C2",
+   "kind": "TubeLampCeil",
+   "pos": [
+    1.5,
+    14.6,
+    -8.2
+   ],
+   "color": [
+    222,
+    240,
+    224
+   ],
+   "brightness": 2.6,
+   "range": 24,
+   "angle": 130,
+   "aim": [
+    0,
+    -1,
+    0
+   ],
+   "zone": "house",
+   "lit": 7,
+   "shadow": 0,
+   "flag": null,
+   "flicker": "no"
+  },
+  {
+   "id": "C3",
+   "kind": "CageBulb",
+   "pos": [
+    -17.5,
+    14.8,
+    -20
+   ],
+   "color": [
+    214,
+    228,
+    255
+   ],
+   "brightness": 1.6,
+   "range": 18,
+   "angle": 120,
+   "aim": [
+    0,
+    -1,
+    0
+   ],
+   "zone": "house",
+   "lit": 4.5,
+   "shadow": 0,
+   "flag": null,
+   "flicker": "no"
+  },
+  {
+   "id": "K1",
+   "kind": "TubeLampCeil",
+   "pos": [
+    -26,
+    15.4,
+    -32.5
+   ],
+   "color": [
+    214,
+    228,
+    255
+   ],
+   "brightness": 1.8,
+   "range": 18,
+   "angle": 120,
+   "aim": [
+    0,
+    -1,
+    0
+   ],
+   "zone": "house",
+   "lit": 4.5,
+   "shadow": 0,
+   "flag": null,
+   "flicker": "no"
+  },
+  {
+   "id": "K2",
+   "kind": "TubeLampCeil",
+   "pos": [
+    -26,
+    15.4,
+    -47
+   ],
+   "color": [
+    214,
+    228,
+    255
+   ],
+   "brightness": 1.8,
+   "range": 18,
+   "angle": 120,
+   "aim": [
+    0,
+    -1,
+    0
+   ],
+   "zone": "house",
+   "lit": 4.5,
+   "shadow": 0,
+   "flag": null,
+   "flicker": "no"
+  },
+  {
+   "id": "K3",
+   "kind": "TubeLampCeil",
+   "pos": [
+    -25,
+    15.4,
+    -64
+   ],
+   "color": [
+    214,
+    228,
+    255
+   ],
+   "brightness": 2.2,
+   "range": 20,
+   "angle": 120,
+   "aim": [
+    0,
+    -1,
+    0
+   ],
+   "zone": "house",
+   "lit": 5,
+   "shadow": 1,
+   "flag": null,
+   "flicker": "no"
+  },
+  {
+   "id": "PL",
+   "kind": "hanging lamp, swings",
+   "pos": [
+    8,
+    12.6,
+    -43
+   ],
+   "color": [
+    255,
+    226,
+    178
+   ],
+   "brightness": 4.2,
+   "range": 34,
+   "angle": 135,
+   "aim": [
+    0,
+    -1,
+    0
+   ],
+   "zone": "lamp",
+   "lit": 11,
+   "shadow": 1,
+   "flag": null,
+   "flicker": "no"
+  },
+  {
+   "id": "P1",
+   "kind": "TubeLampWall",
+   "pos": [
+    -4,
+    15,
+    -59.6
+   ],
+   "color": [
+    214,
+    228,
+    255
+   ],
+   "brightness": 1.8,
+   "range": 20,
+   "angle": 120,
+   "aim": [
+    0,
+    -1,
+    0.2
+   ],
+   "zone": "house",
+   "lit": 5,
+   "shadow": 0,
+   "flag": null,
+   "flicker": "no"
+  },
+  {
+   "id": "P2",
+   "kind": "TubeLampWall",
+   "pos": [
+    15,
+    15,
+    -26.6
+   ],
+   "color": [
+    214,
+    228,
+    255
+   ],
+   "brightness": 1.8,
+   "range": 20,
+   "angle": 120,
+   "aim": [
+    0,
+    -1,
+    -0.2
+   ],
+   "zone": "house",
+   "lit": 5,
+   "shadow": 0,
+   "flag": null,
+   "flicker": "no"
+  },
+  {
+   "id": "P3",
+   "kind": "BarnLamp",
+   "pos": [
+    -5.5,
+    21,
+    -44
+   ],
+   "color": [
+    255,
+    230,
+    196
+   ],
+   "brightness": 2.2,
+   "range": 26,
+   "angle": 110,
+   "aim": [
+    0,
+    -1,
+    0
+   ],
+   "zone": "house",
+   "lit": 7,
+   "shadow": 0,
+   "flag": null,
+   "flicker": "no"
+  },
+  {
+   "id": "P4",
+   "kind": "TubeLampWall",
+   "pos": [
+    -17.6,
+    15,
+    -53.8
+   ],
+   "color": [
+    214,
+    228,
+    255
+   ],
+   "brightness": 1.6,
+   "range": 18,
+   "angle": 120,
+   "aim": [
+    0,
+    -1,
+    0
+   ],
+   "zone": "house",
+   "lit": 4.5,
+   "shadow": 0,
+   "flag": null,
+   "flicker": "no"
+  },
+  {
+   "id": "T1",
+   "kind": "CageBulb",
+   "pos": [
+    -4,
+    15,
+    -69
+   ],
+   "color": [
+    255,
+    230,
+    196
+   ],
+   "brightness": 2.6,
+   "range": 22,
+   "angle": 130,
+   "aim": [
+    0,
+    -1,
+    0
+   ],
+   "zone": "house",
+   "lit": 8,
+   "shadow": 1,
+   "flag": null,
+   "flicker": "no"
+  },
+  {
+   "id": "S1",
+   "kind": "TubeLampCeil",
+   "pos": [
+    15,
+    15.6,
+    -13
+   ],
+   "color": [
+    214,
+    228,
+    255
+   ],
+   "brightness": 2.4,
+   "range": 26,
+   "angle": 120,
+   "aim": [
+    0,
+    -1,
+    0
+   ],
+   "zone": "house",
+   "lit": 6,
+   "shadow": 1,
+   "flag": null,
+   "flicker": "no"
+  },
+  {
+   "id": "H1",
+   "kind": "TubeLampCeil",
+   "pos": [
+    -17,
+    15,
+    -70
+   ],
+   "color": [
+    214,
+    228,
+    255
+   ],
+   "brightness": 1.4,
+   "range": 18,
+   "angle": 120,
+   "aim": [
+    0,
+    -1,
+    0
+   ],
+   "zone": "house",
+   "lit": 4,
+   "shadow": 0,
+   "flag": null,
+   "flicker": "no"
+  },
+  {
+   "id": "N1",
+   "kind": "TubeLampCeil",
+   "pos": [
+    13,
+    15,
+    -68
+   ],
+   "color": [
+    214,
+    228,
+    255
+   ],
+   "brightness": 1.4,
+   "range": 18,
+   "angle": 120,
+   "aim": [
+    0,
+    -1,
+    0
+   ],
+   "zone": "house",
+   "lit": 5,
+   "shadow": 0,
+   "flag": null,
+   "flicker": "no"
+  },
+  {
+   "id": "F1",
+   "kind": "StreetLamp",
+   "pos": [
+    -8,
+    26,
+    -89
+   ],
+   "color": [
+    255,
+    230,
+    196
+   ],
+   "brightness": 4,
+   "range": 46,
+   "angle": 120,
+   "aim": [
+    0,
+    -1,
+    0.5
+   ],
+   "zone": "street",
+   "lit": 12,
+   "shadow": 1,
+   "flag": null,
+   "flicker": "no"
+  },
+  {
+   "id": "F2",
+   "kind": "StreetLamp",
+   "pos": [
+    -72,
+    26,
+    -89
+   ],
+   "color": [
+    255,
+    230,
+    196
+   ],
+   "brightness": 4,
+   "range": 46,
+   "angle": 120,
+   "aim": [
+    0,
+    -1,
+    0
+   ],
+   "zone": "street",
+   "lit": 12,
+   "shadow": 0,
+   "flag": null,
+   "flicker": "no"
+  },
+  {
+   "id": "F3",
+   "kind": "StreetLamp",
+   "pos": [
+    30,
+    25,
+    -89
+   ],
+   "color": [
+    255,
+    230,
+    196
+   ],
+   "brightness": 4,
+   "range": 46,
+   "angle": 120,
+   "aim": [
+    0,
+    -1,
+    0
+   ],
+   "zone": "street",
+   "lit": 12,
+   "shadow": 0,
+   "flag": null,
+   "flicker": "no"
+  },
+  {
+   "id": "M1",
+   "kind": "moon through the north light",
+   "pos": [
+    0,
+    25.8,
+    -50.5
+   ],
+   "color": [
+    150,
+    176,
+    230
+   ],
+   "brightness": 1.2,
+   "range": 34,
+   "angle": 120,
+   "aim": [
+    0,
+    -1,
+    0
+   ],
+   "zone": "moon",
+   "lit": 0,
+   "shadow": 0,
+   "flag": null,
+   "flicker": "no"
+  },
+  {
+   "id": "M2",
+   "kind": "moon through the north light",
+   "pos": [
+    0,
+    25.8,
+    -35.5
+   ],
+   "color": [
+    150,
+    176,
+    230
+   ],
+   "brightness": 1.2,
+   "range": 34,
+   "angle": 120,
+   "aim": [
+    0,
+    -1,
+    0
+   ],
+   "zone": "moon",
+   "lit": 0,
+   "shadow": 0,
+   "flag": null,
+   "flicker": "no"
+  },
+  {
+   "id": "M3",
+   "kind": "moon through the skylight",
+   "pos": [
+    -8,
+    17.6,
+    -12
+   ],
+   "color": [
+    150,
+    176,
+    230
+   ],
+   "brightness": 1,
+   "range": 18,
+   "angle": 80,
+   "aim": [
+    0,
+    -1,
+    0
+   ],
+   "zone": "moon",
+   "lit": 0,
+   "shadow": 0,
+   "flag": null,
+   "flicker": "no"
+  }
+ ],
+ "paths": {
+  "vanGate": {
+   "Speed": 6,
+   "Stop": true,
+   "Start": true,
+   "points": [
+    [
+     17,
+     0,
+     23
+    ],
+    [
+     24,
+     0,
+     23
+    ]
+   ]
+  },
+  "vanOut": {
+   "Speed": 21,
+   "Start": true,
+   "Stop": false,
+   "points": [
+    [
+     24,
+     0,
+     23
+    ],
+    [
+     30.5,
+     0,
+     22
+    ],
+    [
+     36,
+     0,
+     14.5
+    ],
+    [
+     37,
+     0,
+     6
+    ],
+    [
+     37,
+     1.286,
+     -10
+    ],
+    [
+     37,
+     2.714,
+     -30
+    ],
+    [
+     37,
+     4.143,
+     -50
+    ],
+    [
+     37,
+     5.429,
+     -68
+    ],
+    [
+     36,
+     6.0,
+     -82
+    ],
+    [
+     30,
+     6.0,
+     -93.5
+    ],
+    [
+     18,
+     6.0,
+     -98.8
+    ],
+    [
+     -8,
+     6.0,
+     -99.5
+    ],
+    [
+     -50,
+     6.0,
+     -99.5
+    ],
+    [
+     -95,
+     6.0,
+     -99.5
+    ],
+    [
+     -140,
+     6.0,
+     -99.5
+    ]
+   ]
+  }
+ },
+ "van": {
+  "at": [
+   29.8,
+   0,
+   37
+  ],
+  "yaw": 0,
+  "model": {
+   "meshes": {
+    "Body": {
+     "set": "DK_VanOut",
+     "triangles": 2064,
+     "size": [
+      8.46,
+      8.2922,
+      18.72
+     ],
+     "offset": [
+      0.0,
+      4.7561,
+      0.13
+     ]
+    },
+    "Cargo": {
+     "set": "DK_VanIn",
+     "triangles": 1137,
+     "size": [
+      6.5651,
+      6.5,
+      11.045
+     ],
+     "offset": [
+      0.0,
+      5.2,
+      3.1025
+     ]
+    },
+    "Cab": {
+     "set": "DK_VanIn",
+     "triangles": 1180,
+     "size": [
+      6.3604,
+      6.5,
+      5.4427
+     ],
+     "offset": [
+      0.0,
+      5.19,
+      -5.0814
+     ]
+    },
+    "DoorFR": {
+     "set": "DK_VanOut",
+     "triangles": 234,
+     "size": [
+      0.5645,
+      5.936,
+      3.596
+     ],
+     "offset": [
+      3.161,
+      4.5,
+      -4.19
+     ]
+    },
+    "DoorFL": {
+     "set": "DK_VanOut",
+     "triangles": 234,
+     "size": [
+      0.5645,
+      5.936,
+      3.596
+     ],
+     "offset": [
+      -3.161,
+      4.5,
+      -4.19
+     ]
+    },
+    "DoorRL": {
+     "set": "DK_VanOut",
+     "triangles": 252,
+     "size": [
+      2.785,
+      5.436,
+      0.4176
+     ],
+     "offset": [
+      -1.4125,
+      4.85,
+      8.6988
+     ]
+    },
+    "DoorRR": {
+     "set": "DK_VanOut",
+     "triangles": 264,
+     "size": [
+      2.87,
+      5.436,
+      0.525
+     ],
+     "offset": [
+      1.37,
+      4.85,
+      8.6775
+     ]
+    },
+    "SideDoor": {
+     "set": "DK_VanOut",
+     "triangles": 154,
+     "size": [
+      0.5775,
+      5.856,
+      4.136
+     ],
+     "offset": [
+      3.1545,
+      4.46,
+      0.32
+     ]
+    },
+    "WheelFR": {
+     "set": "DK_VanOut",
+     "triangles": 252,
+     "size": [
+      0.71,
+      2.3,
+      2.2423
+     ],
+     "offset": [
+      2.865,
+      1.15,
+      -6.35
+     ]
+    },
+    "WheelFL": {
+     "set": "DK_VanOut",
+     "triangles": 252,
+     "size": [
+      0.71,
+      2.3,
+      2.2423
+     ],
+     "offset": [
+      -2.865,
+      1.15,
+      -6.35
+     ]
+    },
+    "WheelRR": {
+     "set": "DK_VanOut",
+     "triangles": 252,
+     "size": [
+      0.71,
+      2.3,
+      2.2423
+     ],
+     "offset": [
+      2.865,
+      1.15,
+      5.3
+     ]
+    },
+    "WheelRL": {
+     "set": "DK_VanOut",
+     "triangles": 252,
+     "size": [
+      0.71,
+      2.3,
+      2.2423
+     ],
+     "offset": [
+      -2.865,
+      1.15,
+      5.3
+     ]
+    },
+    "HeadL": {
+     "set": "DK_VanOut",
+     "triangles": 6,
+     "size": [
+      1.06,
+      0.74,
+      0.3622
+     ],
+     "offset": [
+      -2.18,
+      2.9,
+      -8.4702
+     ]
+    },
+    "HeadR": {
+     "set": "DK_VanOut",
+     "triangles": 6,
+     "size": [
+      1.06,
+      0.74,
+      0.3622
+     ],
+     "offset": [
+      2.18,
+      2.9,
+      -8.4702
+     ]
+    },
+    "BlinkL": {
+     "set": "DK_VanOut",
+     "triangles": 22,
+     "size": [
+      1.08,
+      0.24,
+      0.4175
+     ],
+     "offset": [
+      -2.18,
+      2.32,
+      -8.5013
+     ]
+    },
+    "BlinkR": {
+     "set": "DK_VanOut",
+     "triangles": 22,
+     "size": [
+      1.08,
+      0.24,
+      0.4175
+     ],
+     "offset": [
+      2.18,
+      2.32,
+      -8.5013
+     ]
+    },
+    "TailL": {
+     "set": "DK_VanOut",
+     "triangles": 32,
+     "size": [
+      0.4,
+      1.55,
+      0.1219
+     ],
+     "offset": [
+      -2.96,
+      3.325,
+      8.799
+     ]
+    },
+    "TailR": {
+     "set": "DK_VanOut",
+     "triangles": 32,
+     "size": [
+      0.4,
+      1.55,
+      0.1219
+     ],
+     "offset": [
+      2.96,
+      3.325,
+      8.799
+     ]
+    },
+    "RoomLamp": {
+     "set": "DK_VanIn",
+     "triangles": 42,
+     "size": [
+      0.4,
+      0.07,
+      1.0
+     ],
+     "offset": [
+      0.0,
+      8.28,
+      1.75
+     ]
+    },
+    "GlassF": {
+     "color": [
+      16,
+      19,
+      22
+     ],
+     "material": "Glass",
+     "transparency": 0.55,
+     "rough": 0.06,
+     "triangles": 24,
+     "size": [
+      5.2732,
+      2.6508,
+      1.587
+     ],
+     "offset": [
+      0.0,
+      6.3152,
+      -6.1985
+     ]
+    },
+    "GlassFL": {
+     "color": [
+      16,
+      19,
+      22
+     ],
+     "material": "Glass",
+     "transparency": 0.55,
+     "rough": 0.06,
+     "triangles": 20,
+     "size": [
+      0.2039,
+      2.5773,
+      3.1758
+     ],
+     "offset": [
+      -3.102,
+      5.9827,
+      -4.1879
+     ]
+    },
+    "GlassFR": {
+     "color": [
+      16,
+      19,
+      22
+     ],
+     "material": "Glass",
+     "transparency": 0.55,
+     "rough": 0.06,
+     "triangles": 20,
+     "size": [
+      0.2039,
+      2.5773,
+      3.1758
+     ],
+     "offset": [
+      3.102,
+      5.9827,
+      -4.1879
+     ]
+    },
+    "GlassRL": {
+     "color": [
+      16,
+      19,
+      22
+     ],
+     "material": "Glass",
+     "transparency": 0.55,
+     "rough": 0.06,
+     "triangles": 20,
+     "size": [
+      1.68,
+      1.94,
+      0.016
+     ],
+     "offset": [
+      -1.36,
+      5.9,
+      8.74
+     ]
+    },
+    "GlassBack": {
+     "color": [
+      16,
+      19,
+      22
+     ],
+     "material": "Glass",
+     "transparency": 0.55,
+     "rough": 0.06,
+     "triangles": 20,
+     "size": [
+      3.14,
+      1.44,
+      0.012
+     ],
+     "offset": [
+      0.0,
+      5.72,
+      -2.335
+     ]
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0,
+      2.18,
+      3.15
+     ],
+     "size": [
+      6.2,
+      0.32,
+      11.1
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      -3.16,
+      5.2,
+      3.2
+     ],
+     "size": [
+      0.3,
+      5.8,
+      11
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      3.16,
+      5.2,
+      5.6
+     ],
+     "size": [
+      0.3,
+      5.8,
+      6.3
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      3.16,
+      4.5,
+      0.32
+     ],
+     "size": [
+      0.3,
+      6,
+      4.2
+     ],
+     "yaw": 0,
+     "part": "SideDoor"
+    },
+    {
+     "at": [
+      0,
+      8.2,
+      1.5
+     ],
+     "size": [
+      6,
+      0.4,
+      14
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0,
+      5.1,
+      -2.34
+     ],
+     "size": [
+      6.2,
+      5.7,
+      0.2
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0,
+      4.9,
+      -4.4
+     ],
+     "size": [
+      6.4,
+      6.4,
+      3.9
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0,
+      3.1,
+      -7.6
+     ],
+     "size": [
+      6.2,
+      3.6,
+      2.9
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      -2.28,
+      3.1,
+      2.4
+     ],
+     "size": [
+      1.45,
+      1.6,
+      9.2
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      2.28,
+      3.1,
+      4.8
+     ],
+     "size": [
+      1.45,
+      1.6,
+      4.5
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      -1.33,
+      4.85,
+      8.74
+     ],
+     "size": [
+      2.6,
+      5.4,
+      0.18
+     ],
+     "yaw": 0,
+     "part": "DoorRL"
+    },
+    {
+     "at": [
+      1.33,
+      4.85,
+      8.74
+     ],
+     "size": [
+      2.6,
+      5.4,
+      0.18
+     ],
+     "yaw": 0,
+     "part": "DoorRR"
+    },
+    {
+     "at": [
+      0,
+      1.45,
+      9.1
+     ],
+     "size": [
+      6.2,
+      0.3,
+      0.7
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "DoorFR",
+     "at": [
+      3.27,
+      3,
+      -5.98
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "open": 62,
+     "with": [
+      "GlassFR"
+     ]
+    },
+    {
+     "mesh": "DoorFL",
+     "at": [
+      -3.27,
+      3,
+      -5.98
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "open": -62,
+     "with": [
+      "GlassFL"
+     ]
+    },
+    {
+     "mesh": "GlassFR",
+     "at": [
+      3.27,
+      3,
+      -5.98
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "open": 62
+    },
+    {
+     "mesh": "GlassFL",
+     "at": [
+      -3.27,
+      3,
+      -5.98
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "open": -62
+    },
+    {
+     "mesh": "DoorRR",
+     "at": [
+      2.76,
+      4.8,
+      8.87
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "open": 108,
+     "max": 250
+    },
+    {
+     "mesh": "DoorRL",
+     "at": [
+      -2.76,
+      4.8,
+      8.87
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "open": -108,
+     "max": -250,
+     "with": [
+      "GlassRL"
+     ]
+    },
+    {
+     "mesh": "GlassRL",
+     "at": [
+      -2.76,
+      4.8,
+      8.87
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "open": -108
+    },
+    {
+     "mesh": "SideDoor",
+     "slide": true,
+     "axis": [
+      0.084,
+      0,
+      1
+     ],
+     "open": 4.35,
+     "note": "first .36 out (+x), then back (+z)"
+    },
+    {
+     "mesh": "WheelFR",
+     "at": [
+      2.86,
+      1.15,
+      -6.35
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "spin": true
+    },
+    {
+     "mesh": "WheelFL",
+     "at": [
+      -2.86,
+      1.15,
+      -6.35
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "spin": true
+    },
+    {
+     "mesh": "WheelRR",
+     "at": [
+      2.86,
+      1.15,
+      5.3
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "spin": true
+    },
+    {
+     "mesh": "WheelRL",
+     "at": [
+      -2.86,
+      1.15,
+      5.3
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "spin": true
+    }
+   ]
+  }
+ },
+ "start": {
+  "at": [
+   24.4,
+   0.1,
+   27.4
+  ],
+  "look": [
+   5,
+   0,
+   0
+  ]
+ }
+}

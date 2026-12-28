@@ -357,6 +357,26 @@ Moves.RELOADS = {
 		end,
 	},
 }
+-- A blow out of the dark (the bodyguard), the same clockwork: the gun goes up beside his ear and stays there for the 0.8 s in which his watch glows, then down, and he is away. contact = the moment it lands
+do
+	local S = {
+		work = path({ { 0, 0 }, { 0.24, 1, "rest" }, { 0.98, 1, "rest" }, { 1.36, 0, "rest" } }),
+		gunP = path({ { 0, ZERO }, { 0.24, ZERO, "rest" }, { 0.66, V3(0.03, 0.05, 0.10), "rest" }, { 0.76, V3(0.05, 0.10, 0.18), "rest" }, { 0.86, V3(-0.55, -0.95, -1.05), "hit" }, { 0.94, V3(-0.68, -1.12, -0.95), "rest" }, { 1.36, ZERO, "rest" } }),
+		gunR = path({ { 0, ZERO }, { 0.66, V3(4, 0, 0), "rest" }, { 0.76, V3(10, 0, 0), "rest" }, { 0.86, V3(-86, 10, 0), "hit" }, { 0.94, V3(-98, 12, 0), "rest" }, { 1.36, ZERO, "rest" } }),
+		head = path({ { 0, ZERO }, { 0.24, V3(5, 0, 0), "rest" }, { 0.76, V3(6, 4, 0), "rest" }, { 0.88, V3(-7, -4, 0), "hit" }, { 1.36, ZERO, "rest" } }),
+		body = path({ { 0, ZERO }, { 0.24, V3(3, -9, 0), "rest" }, { 0.76, V3(4, -13, 0), "rest" }, { 0.86, V3(-13, 12, 0), "hit" }, { 0.94, V3(-15, 13, 0), "rest" }, { 1.36, ZERO, "rest" } }),
+		off = path({ { 0, 0 }, { 0.22, 1, "rest" }, { 1.0, 1, "rest" }, { 1.32, 0, "rest" } }), -- the left hand lets go of the gun
+		left = path({ { 0, V3(-0.95, -0.20, -1.25) }, { 0.24, V3(-0.85, 0.05, -1.45), "rest" }, { 0.70, V3(-0.75, 0.30, -1.62), "rest" }, { 0.86, V3(-0.95, 0.10, -1.35), "hit" }, { 1.32, V3(-0.95, -0.30, -1.20), "rest" } }),
+	}
+	Moves.STRIKE = {
+		length = 1.36, contact = 0.86, strike = true, throw = ZERO, steps = {},
+		work = function(t) return S.work:at(t) end, gunP = function(t) return S.gunP:at(t) end, gunR = function(t) return S.gunR:at(t) end,
+		head = function(t) return S.head:at(t) end, body = function(t) return S.body:at(t) end, right = none,
+		hands = function(t, gun, hr, hl, er, el)
+			return hr, hl:Lerp(S.left:at(t), S.off:at(t)), er, el, nil, nil
+		end,
+	}
+end
 Moves.PUMP = { { 0.24, "sg_pump_back" }, { 0.43, "sg_pump_fwd" } } -- after a shot of the 870: sound at this second
 local STROKE = path({ { 0, 0 }, { 0.30, 0, "rest" }, { 0.40, 1, "hit" }, { 0.46, 1, "rest" }, { 0.56, 0, "hit" } })
 function Moves.pump(t) -- 0 = in front, 1 = all the way back

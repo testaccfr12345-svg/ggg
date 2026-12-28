@@ -1,10 +1,29 @@
 {
  "mission": "M6",
  "title": "VARGO",
+ "clock": "23:05",
+ "names": {
+  "M6_1": "MAN",
+  "M6_2": "MAN",
+  "M6_3": "MAN",
+  "M6_4": "MAN",
+  "M6_5": "MAN",
+  "M6_6": "MAN",
+  "M6_7": "MAN",
+  "M6_8": "MAN",
+  "M6_9": "MAN",
+  "M6_10": "MAN",
+  "M6_11": "MAN",
+  "M6_12": "MAN",
+  "M6_13": "MAN",
+  "M6_14": "MAN",
+  "M6_15": "MAN",
+  "M6_16": "MAN"
+ },
  "lines": {
   "M6_6_01": {
    "who": "M6_6",
-   "text": "Did you bring our money?",
+   "text": "Rosa. Did you bring our money?",
    "mood": "tired, quiet, a little bitter",
    "fx": "dry",
    "gap": 0.5,
@@ -19,7 +38,7 @@
   },
   "M6_6_02": {
    "who": "M6_6",
-   "text": "Then we're done here.",
+   "text": "Then we're going home.",
    "mood": "flat, tired, already leaving",
    "fx": "dry",
    "gap": 0.8,
@@ -27,7 +46,7 @@
   },
   "M6_ROSA_03": {
    "who": "ROSA",
-   "text": "Kitchen door. It opens from inside.",
+   "text": "The bags go in at the kitchen.",
    "mood": "dry, plain, like giving directions",
    "fx": "dry",
    "gap": 0.9
@@ -95,16 +114,16 @@
    "text": "Here.",
    "mood": "bored, flat, into his collar",
    "fx": "dry",
-   "gap": 0.8,
+   "gap": 0.6,
    "voice": "V3"
   },
-  "M6_5_03": {
-   "who": "M6_5",
-   "text": "They're inside. I would be, too.",
-   "mood": "dry, tired, soaked through",
-   "fx": "dry",
-   "gap": 1.4,
-   "voice": "V3"
+  "M6_10_06": {
+   "who": "M6_10",
+   "text": "You see the roof?",
+   "mood": "deep, routine, a little impatient",
+   "fx": "radio",
+   "gap": 0.4,
+   "voice": "V7"
   },
   "M6_5_01": {
    "who": "M6_5",
@@ -114,7 +133,7 @@
    "gap": 0.5,
    "voice": "V3"
   },
-  "M6_10_06": {
+  "M6_10_07": {
    "who": "M6_10",
    "text": "Not on the radio.",
    "mood": "sharp, low, afraid somebody listens",
@@ -122,7 +141,7 @@
    "gap": 1.0,
    "voice": "V7"
   },
-  "M6_10_07": {
+  "M6_10_08": {
    "who": "M6_10",
    "text": "Kitchen?",
    "mood": "bored, deep, routine",
@@ -138,7 +157,7 @@
    "gap": 0.6,
    "voice": "V8"
   },
-  "M6_10_08": {
+  "M6_10_09": {
    "who": "M6_10",
    "text": "And the switch?",
    "mood": "deep, routine, a little impatient",
@@ -183,7 +202,7 @@
    "fx": "dry",
    "gap": 1.0
   },
-  "M6_5_04": {
+  "M6_5_03": {
    "who": "M6_5",
    "text": "First no money. Now no light.",
    "mood": "dry, tired, mind made up",
@@ -241,27 +260,50 @@
   },
   "M6_12_01": {
    "who": "M6_12",
-   "text": "Tell him it's the storm.",
-   "mood": "whispered, hurried, close to the door",
+   "text": "He writes me numbers.",
+   "mood": "whispered, nervous, holding out his phone",
    "fx": "dry",
    "gap": 0.5,
    "voice": "V2"
   },
   "M6_11_01": {
    "who": "M6_11",
-   "text": "You tell him.",
-   "mood": "whispered, hard, not moving",
+   "text": "What numbers?",
+   "mood": "whispered, hard, eyes on the door",
+   "fx": "dry",
+   "gap": 0.5,
+   "voice": "V4"
+  },
+  "M6_12_02": {
+   "who": "M6_12",
+   "text": "One. Two.",
+   "mood": "whispered, nervous, reading it out",
    "fx": "dry",
    "gap": 1.0,
-   "voice": "V4"
+   "voice": "V2"
   },
   "M6_11_02": {
    "who": "M6_11",
-   "text": "It's only the storm.",
+   "text": "One. Two.",
+   "mood": "low, unsure, reading it out",
+   "fx": "dry",
+   "gap": 0.8,
+   "voice": "V4"
+  },
+  "M6_11_03": {
+   "who": "M6_11",
+   "text": "Two what?",
    "mood": "low, nervous, to a closed door",
    "fx": "dry",
    "gap": 1.0,
    "voice": "V4"
+  },
+  "M6_ELENA_08": {
+   "who": "ELENA",
+   "text": "You stopped.",
+   "mood": "quiet, close, listening",
+   "fx": "radio",
+   "gap": 1.0
   },
   "M6_VARGO_01": {
    "who": "VARGO",
@@ -276,6 +318,14 @@
    "mood": "calm, firm, used to being obeyed",
    "fx": "dry",
    "gap": 0.8
+  },
+  "M6_14_01": {
+   "who": "M6_14",
+   "text": "Boss? Where are you?",
+   "mood": "nervous, low, feeling his way",
+   "fx": "dry",
+   "gap": 0.6,
+   "voice": "V3"
   },
   "M6_VARGO_17": {
    "who": "VARGO",
@@ -481,70 +531,53 @@
    "fx": "radio",
    "gap": 1.0
   },
-  "H6_ELENA_01": {
-   "who": "ELENA",
-   "text": "The sign stopped.",
-   "mood": "quiet, tired, not turning round",
-   "fx": "dry",
-   "gap": 0.8
+  "M6_5_04": {
+   "who": "M6_5",
+   "text": "Who's on the hill?",
+   "mood": "shouted into the rain, uneasy",
+   "fx": "shout",
+   "gap": 0.6,
+   "voice": "V3"
   },
-  "H6_YOU_01": {
-   "who": "YOU",
-   "text": "Say it.",
-   "mood": "low, calm, tired",
-   "fx": "dry",
-   "gap": 0.5
+  "M6_7_03": {
+   "who": "M6_7",
+   "text": "He's in the house!",
+   "mood": "shouted, hoarse, alarmed",
+   "fx": "shout",
+   "gap": 0.4,
+   "voice": "V5"
   },
-  "H6_ELENA_02": {
-   "who": "ELENA",
-   "text": "I knew. A week before.",
-   "mood": "quiet, ashamed, very plain",
-   "fx": "dry",
-   "gap": 1.0
+  "M6_10_10": {
+   "who": "M6_10",
+   "text": "Down here! All of you!",
+   "mood": "shouted order, very deep",
+   "fx": "shout",
+   "gap": 0.6,
+   "voice": "V7"
   },
-  "H6_YOU_02": {
-   "who": "YOU",
-   "text": "You said I couldn't have known.",
-   "mood": "low, slow, held back",
-   "fx": "dry",
-   "gap": 0.6
+  "M6_8_02": {
+   "who": "M6_8",
+   "text": "Where is everybody?",
+   "mood": "shouted, scared, turning round",
+   "fx": "shout",
+   "gap": 0.4,
+   "voice": "V6"
   },
-  "H6_ELENA_03": {
-   "who": "ELENA",
-   "text": "You couldn't.",
-   "say": "*You* couldn't.",
-   "mood": "gentle, quiet, at once",
-   "fx": "dry",
-   "gap": 0.4
+  "M6_7_04": {
+   "who": "M6_7",
+   "text": "They went home!",
+   "mood": "shouted, bitter, out of breath",
+   "fx": "shout",
+   "gap": 0.6,
+   "voice": "V5"
   },
-  "H6_ELENA_04": {
-   "who": "ELENA",
-   "text": "I could.",
-   "say": "*I* could.",
-   "mood": "broken, very quiet, after a long time",
-   "fx": "dry",
-   "gap": 0.8
-  },
-  "H6_ELENA_05": {
-   "who": "ELENA",
-   "text": "He comes to look. After every fire.",
-   "mood": "quiet, exact, three years of work",
-   "fx": "dry",
-   "gap": 0.8
-  },
-  "H6_YOU_03": {
-   "who": "YOU",
-   "text": "You were waiting for him.",
-   "mood": "low, cold, slow",
-   "fx": "dry",
-   "gap": 0.6
-  },
-  "H6_ELENA_06": {
-   "who": "ELENA",
-   "text": "Hold it still.",
-   "mood": "gentle, soft, close",
-   "fx": "dry",
-   "gap": 0.8
+  "M6_13_01": {
+   "who": "M6_13",
+   "text": "Not up here! He's behind that door!",
+   "mood": "shouted but afraid of his own voice",
+   "fx": "shout",
+   "gap": 0.6,
+   "voice": "V1"
   }
  },
  "scenes": [
@@ -610,7 +643,7 @@
     },
     {
      "line": "M6_ROSA_03",
-     "act": "She points with her chin at a small light behind the hedges."
+     "act": "She points with her chin at a small lamp behind the hedges."
     },
     {
      "wait": 1.6,
@@ -716,7 +749,7 @@
        ]
       }
      ],
-     "act": "Tap within 6 s and she only breathes out; do not tap and she answers herself."
+     "act": "Only TAP TAP stands on the screen, for 6 s: with it she breathes out, without it she answers herself."
     }
    ]
   },
@@ -728,7 +761,7 @@
     "M6_10",
     "M6_5"
    ],
-   "purpose": "The house counts its men by radio; soon the same call comes again and nobody is left to answer.",
+   "purpose": "He sees that nobody stands on the roof any more, and he answers something else: he is not paid to say it.",
    "order": [
     {
      "line": "M6_10_04",
@@ -736,7 +769,7 @@
     },
     {
      "wait": 2.5,
-     "act": "Nobody answers, and he looks up at the empty edge of the roof."
+     "act": "Nobody answers."
     },
     {
      "line": "M6_10_05",
@@ -747,20 +780,24 @@
      "act": "He presses the button on his shoulder."
     },
     {
-     "line": "M6_5_03",
-     "act": "He keeps the button down and wipes the rain off his face with his sleeve."
+     "line": "M6_10_06",
+     "act": "He lifts his flashlight to the edge of the roof: nobody stands there."
+    },
+    {
+     "wait": 2.2,
+     "act": "He looks at it for a while, and the light goes down again."
     },
     {
      "line": "M6_5_01",
-     "act": "He turns his back to the house before he says it."
+     "act": "He turns his back to the house before he presses the button."
     },
     {
-     "line": "M6_10_06",
+     "line": "M6_10_07",
      "act": "The answer comes at once."
     },
     {
      "wait": 1.5,
-     "act": "He lets go of the button, stands there a moment longer, and goes on along the hedge."
+     "act": "He lets go of the button and goes on along the hedge, and he does not look up again."
     }
    ]
   },
@@ -775,7 +812,7 @@
    "purpose": "Only with nuevoDead, right after m6_roll_call: who has the key, and where the switch is.",
    "order": [
     {
-     "line": "M6_10_07",
+     "line": "M6_10_08",
      "act": "Out of M6_16's radio, under the awning of the kitchen door."
     },
     {
@@ -783,7 +820,7 @@
      "act": "He leans his back against the door and lays a hand on the key at his belt."
     },
     {
-     "line": "M6_10_08",
+     "line": "M6_10_09",
      "act": "The radio crackles."
     },
     {
@@ -808,7 +845,7 @@
    "order": [
     {
      "wait": 1.2,
-     "act": "The kitchen door opens before you touch it, and NUEVO stands in the light in his too big jacket, nothing in his hands."
+     "act": "The kitchen door opens before you touch it, and NUEVO stands in the light: the too big jacket, a dishcloth over his shoulder, wet hands with nothing in them."
     },
     {
      "wait": 1.6,
@@ -824,11 +861,11 @@
     },
     {
      "line": "M6_YOU_01",
-     "act": "You wait until he looks at you."
+     "act": "You have heard his mother's message in the shop, and you say only this."
     },
     {
-     "wait": 2.5,
-     "act": "He holds the door open with his back, as he did for Vargo, and when you are in he goes, first slowly, then running."
+     "wait": 2.8,
+     "act": "He hangs the cloth on the door handle and holds the door open with his back, as he did for Vargo, and when you are in he goes, first slowly, then running."
     }
    ]
   },
@@ -898,7 +935,7 @@
    "purpose": "Only if M6_5 still stands: he goes too, and the next call finds an empty garden.",
    "order": [
     {
-     "line": "M6_5_04",
+     "line": "M6_5_03",
      "act": "He says it above the low cellar window, his flashlight on his own boots."
     },
     {
@@ -965,53 +1002,139 @@
    ]
   },
   {
-   "id": "m6_storm",
+   "id": "m6_shouts",
+   "kind": "ambient",
+   "area": "HALLM",
+   "cast": [
+    "M6_5",
+    "M6_7",
+    "M6_10",
+    "M6_8",
+    "M6_13"
+   ],
+   "purpose": "Shouts of this house, each with its own trigger, not one after the other; everything else comes from the barks.",
+   "order": [
+    {
+     "line": "M6_5_04",
+     "act": "Only with hillHeard, instead of m6_roll_call: he stands behind the gate and shines at the trees."
+    },
+    {
+     "line": "M6_7_03",
+     "act": "When his light finds you in the hall or in the garden."
+    },
+    {
+     "line": "M6_10_10",
+     "act": "Only when it gets loud in HALLM: he shouts it up the stairs."
+    },
+    {
+     "wait": 3.0,
+     "act": "Boots on the stairs: three men with one bag, one man with two or three bags."
+    },
+    {
+     "line": "M6_8_02",
+     "act": "Only with two or three bags: his light goes round the big empty hall."
+    },
+    {
+     "line": "M6_7_04",
+     "act": "He shouts it from behind the table without turning his head."
+    },
+    {
+     "line": "M6_13_01",
+     "act": "Only with one bag, when he sees you in FLOOR1: he does not shoot before you do."
+    }
+   ]
+  },
+  {
+   "id": "m6_numbers",
    "kind": "ambient",
    "area": "FLOOR1",
    "cast": [
     "M6_12",
     "M6_11"
    ],
-   "purpose": "Only with one bag: two armed men, and neither dares to knock.",
+   "purpose": "Only with one bag, 2 s after your second door: they do not know what he counts, you will in a moment.",
    "order": [
     {
      "wait": 1.0,
-     "act": "Two men stand in front of the last door, faces to the wood."
+     "act": "Two men stand in front of the last door, and the phone in M6_12's hand lights up his whole face."
     },
     {
      "line": "M6_12_01",
-     "act": "He holds his flashlight against his chest, so that it does not shine under the door."
+     "act": "He holds the phone out to the other man."
     },
     {
      "line": "M6_11_01",
      "act": "He does not take his eyes off the door."
     },
     {
+     "line": "M6_12_02",
+     "act": "He reads it off the screen."
+    },
+    {
      "wait": 2.0,
-     "act": "Neither of them knocks."
+     "act": "The phone goes dark, and his face with it."
     }
    ]
   },
   {
-   "id": "m6_storm_alone",
+   "id": "m6_numbers_alone",
    "kind": "ambient",
    "area": "FLOOR1",
    "cast": [
     "M6_11"
    ],
-   "purpose": "With two or three bags: the only man left up here talks to a closed door.",
+   "purpose": "The same with two or three bags: only one man is left up here, and he asks a closed door.",
    "order": [
     {
      "wait": 1.0,
-     "act": "One man stands in front of the last door, his hand raised to knock."
+     "act": "One man stands in front of the last door, and the phone in his hand lights up his whole face."
     },
     {
      "line": "M6_11_02",
-     "act": "He says it to the wood and does not knock."
+     "act": "He reads it off the screen."
+    },
+    {
+     "line": "M6_11_03",
+     "act": "He lifts his hand to knock, asks the wood, and does not knock."
     },
     {
      "wait": 2.0,
-     "act": "Nothing answers, and the hand goes down."
+     "act": "The phone goes dark, and his face with it."
+    }
+   ]
+  },
+  {
+   "id": "m6_you_stopped",
+   "kind": "radio",
+   "area": "FLOOR1",
+   "cast": [
+    "ELENA",
+    "YOU"
+   ],
+   "purpose": "He has read who came to her husband, and he does to her what she did to him: he leaves it out.",
+   "order": [
+    {
+     "wait": 2.0,
+     "act": "The card of the print shop stays in your hand longer than the others."
+    },
+    {
+     "line": "M6_ELENA_08",
+     "act": "She says it very close to the radio."
+    },
+    {
+     "choice": "put_back",
+     "hand": true,
+     "options": [
+      {
+       "text": "PUT BACK",
+       "goto": []
+      }
+     ],
+     "act": "The card goes back between the others, and you do not tap."
+    },
+    {
+     "wait": 1.5,
+     "act": "The hiss waits a little longer, then it is gone."
     }
    ]
   },
@@ -1038,8 +1161,16 @@
      "act": "The wind shuts the door behind you, and you say nothing."
     },
     {
-     "wait": 2.0,
-     "act": "His ring on the wood, three times, each with its subtitle Tik., and dust jumps beside his hand."
+     "wait": 0.9,
+     "act": "First tap of his ring on wood, and dust jumps beside it (caption tik)."
+    },
+    {
+     "wait": 0.9,
+     "act": "Second tap, and the dust jumps again (caption tik)."
+    },
+    {
+     "wait": 2.5,
+     "act": "Third tap (caption tik), then nothing; now he shoots at the place where you stood."
     }
    ]
   },
@@ -1059,8 +1190,12 @@
      "act": "He takes the hat off the chair, puts it on, and says it to the door."
     },
     {
-     "wait": 2.5,
-     "act": "Two men come in with flashlights, look for you, and both beams cross him."
+     "wait": 1.5,
+     "act": "Two men come in with flashlights and look for him, not for you."
+    },
+    {
+     "line": "M6_14_01",
+     "act": "His light goes over the desk, over the curtains, and stops on a white shirt."
     },
     {
      "line": "M6_VARGO_17",
@@ -1118,7 +1253,7 @@
     },
     {
      "line": "M6_VARGO_03",
-     "act": "He looks up, because it is Marco's answer, word for word."
+     "act": "He looks up, and both of you know whose words these are."
     },
     {
      "choice": "hold_out",
@@ -1228,8 +1363,16 @@
      "act": "His eyes go from the phone to your hand."
     },
     {
-     "wait": 3.5,
-     "act": "His ring on the arm of the chair, two times, each with its subtitle Tik., and no third; the hat slides off his knee, and he sits still."
+     "wait": 1.2,
+     "act": "First tap of his ring on the arm of the chair (caption tik)."
+    },
+    {
+     "wait": 1.2,
+     "act": "Second tap (caption tik)."
+    },
+    {
+     "wait": 3.0,
+     "act": "No third; the hat slides off his knee, and he sits still."
     },
     {
      "choice": "answer",
@@ -1284,170 +1427,13 @@
     }
    ],
    "camera": "His own eyes, no cut, 110 s; the look is led to the hat on the knee, the nut, the phone, the ring, the window, and at the end to the door with Rosa."
-  },
-  {
-   "id": "h6_tape",
-   "kind": "ambient",
-   "area": "STREET",
-   "cast": [
-    "FRIDAY"
-   ],
-   "purpose": "The knocking covered it: somebody listens to one sentence again and again.",
-   "order": [
-    {
-     "wait": 2.0,
-     "act": "The sign hangs still, and for the first time the street is quiet."
-    },
-    {
-     "line": "M6_FRIDAY_01",
-     "act": "The recording of tonight, thin, out of a laptop behind the shutter."
-    },
-    {
-     "wait": 1.2,
-     "act": "A key is pressed, and it runs back."
-    },
-    {
-     "line": "M6_FRIDAY_01",
-     "act": "The same breath, the same word, and so on until you lift the shutter."
-    }
-   ]
-  },
-  {
-   "id": "h6_bench",
-   "kind": "talk",
-   "area": "SHOP",
-   "cast": [
-    "ELENA",
-    "YOU"
-   ],
-   "purpose": "He makes her say what she has pushed straight since the church.",
-   "order": [
-    {
-     "wait": 1.5,
-     "act": "Elena sits on Marco's stool at the bench with her back to you, and when the shutter is down her finger stops the voice."
-    },
-    {
-     "line": "H6_ELENA_01",
-     "act": "She does not turn round."
-    },
-    {
-     "choice": "sit",
-     "hand": true,
-     "options": [
-      {
-       "text": "SIT",
-       "goto": []
-      }
-     ],
-     "act": "You sit down across from her; between you lie photo 4 and two newspapers."
-    },
-    {
-     "line": "H6_YOU_01",
-     "act": "Your hands lie on the bench beside the photo."
-    },
-    {
-     "wait": 2.4,
-     "act": "Her hand goes to the papers, to push them straight, and stops in the air."
-    },
-    {
-     "line": "H6_ELENA_02",
-     "act": "She takes the hand back."
-    },
-    {
-     "line": "H6_YOU_02",
-     "act": "You look at the back of photo 4: Friday the 23rd."
-    },
-    {
-     "line": "H6_ELENA_03",
-     "act": "She shakes her head."
-    },
-    {
-     "wait": 4.0,
-     "act": "A long time; the lamp hums, and neither of you moves."
-    },
-    {
-     "line": "H6_ELENA_04",
-     "act": "She looks at you."
-    },
-    {
-     "wait": 1.8,
-     "act": "She turns the two newspapers round, so that they lie the right way up for you."
-    },
-    {
-     "choice": "light",
-     "hand": true,
-     "options": [
-      {
-       "text": "LIGHT",
-       "goto": []
-      }
-     ],
-     "act": "Marco's torch in your hand: the circle falls on two photos, and in both stands the same black umbrella."
-    },
-    {
-     "line": "H6_ELENA_05",
-     "act": "Her finger lies beside the umbrella and does not touch it."
-    },
-    {
-     "wait": 2.4,
-     "act": "She turns the laptop to you: a picture from her camera, Marco's door, a week before the fire."
-    },
-    {
-     "line": "H6_YOU_03",
-     "act": "You look at the door on the screen, not at her."
-    },
-    {
-     "wait": 1.8,
-     "act": "The circle of light shakes on the paper."
-    },
-    {
-     "line": "H6_ELENA_06",
-     "act": "She keeps her eyes on the paper."
-    },
-    {
-     "wait": 2.5,
-     "act": "The light goes on shaking, and then it is black."
-    }
-   ]
-  },
-  {
-   "id": "h6_curb",
-   "kind": "cutscene",
-   "area": "STREET",
-   "cast": [
-    "FRIDAY"
-   ],
-   "purpose": "The first thing you did was cross this street; now somebody crosses it to you.",
-   "order": [
-    {
-     "wait": 10.0,
-     "act": "Only rain; MARCO'S AUTO hangs crooked and still, and light lies under the shutter."
-    },
-    {
-     "wait": 5.0,
-     "act": "A black umbrella comes into the picture from behind the camera and stops at the curb: black suit, black gloves, no face."
-    },
-    {
-     "wait": 4.0,
-     "act": "The small red light of the street camera goes out."
-    },
-    {
-     "wait": 3.0,
-     "act": "He stands there, and there is no button on the screen."
-    },
-    {
-     "wait": 3.0,
-     "act": "He steps off the curb, and it is black."
-    }
-   ],
-   "camera": "1. 25 s, one shot that never moves: the street picture of the film for the last time, from Sal's side of the road; black in the middle of his first step."
   }
  ],
  "texts": {
   "M6_V01": {
    "from": "VARGO",
    "text": "that was the third door",
-   "when": "cards: the moment you open the third door upstairs (the door from the stairs is the first, so the LONGROOM door is the third at the latest); on Tito's phone, the screen lights up your face for 2.5 s"
+   "when": "cards: the moment you open your third door upstairs (the door from the stairs is the first, so it is the second door of the office at the latest); on Tito's phone, the screen lights up your face until you put it away"
   }
  },
  "objectives": {
@@ -1485,6 +1471,10 @@
    "title": "STANDING LAMP",
    "line": "It has its own battery."
   },
+  "tik": {
+   "title": "",
+   "line": "Tik."
+  },
   "hat": {
    "title": "HIS HAT",
    "line": "It is on the chair. He is not."
@@ -1492,18 +1482,6 @@
   "gold": {
    "title": "HIS PISTOL",
    "line": "Out of the same case as yours."
-  },
-  "wrench": {
-   "title": "MARCO'S WRENCH",
-   "line": "The last tape. It says 100."
-  },
-  "nut": {
-   "title": "THE LAST BOLT",
-   "line": "The nut from his chain fits."
-  },
-  "chapter2": {
-   "title": "CHAPTER 2",
-   "line": "COMING SOON"
   }
  },
  "hints": {
@@ -1526,7 +1504,7 @@
    "When nobody answers him, the big man leaves the stairs."
   ],
   "cards": [
-   "The box of cards is in the third room.",
+   "Carpet is quiet. Doors are not.",
    "The phone lights up your face. Put it away."
   ],
   "lamps": [
@@ -1541,24 +1519,20 @@
   "friday": [
    "Hold out the chain.",
    "Answer the phone."
-  ],
-  "h6_sign": [
-   "One bolt of the sign has no nut."
-  ],
-  "h6_bench": [
-   "Pull down the shutter. Then sit."
   ]
  },
  "papers": {
   "photo5": {
    "title": "COFFEE",
    "kind": "photo",
-   "picture": "a white van at Marco's door, a woman's elbow in its window, Marco holds up a cup to her",
    "lines": [
     "Coffee for the driver.",
     "She won't come in.",
     "M."
-   ]
+   ],
+   "picture": "A white van at Marco's door, a woman's elbow in its window; Marco holds up a cup to her.",
+   "where": "in Rosa's hand, from behind the sun visor",
+   "look": "on the back Marco's pencil"
   },
   "sheet": {
    "title": "THE KITCHEN SHEET",
@@ -1570,7 +1544,9 @@
     "Thu   17",
     "Fri   who is still here?",
     "the long table: one plate, as always"
-   ]
+   ],
+   "where": "pinned to the inside of the kitchen door",
+   "look": "pencil, one corner soft from wet hands"
   },
   "cards": {
    "title": "ONE CARD FOR EVERY SHOP",
@@ -1595,19 +1571,23 @@
     "PRINT SHOP",
     "Eight Fridays. Now he says no.",
     "I will come."
-   ]
+   ],
+   "where": "a wooden box full of cards on the desk of the small office; your hand stops only at the names it knows",
+   "look": "on every card the small tired pencil of Vargo, and under it another hand in black ink, big, round and friendly"
   },
   "photo6": {
-   "title": "GARAGE   500",
+   "title": "AT HIS BENCH",
    "kind": "photo",
-   "picture": "Marco at his bench, seen through the open door; he does not know that somebody is there",
-   "other_hand": [
-    2
-   ],
    "lines": [
     "Good mechanic. Ask him once more?",
     "No."
-   ]
+   ],
+   "other_hand": [
+    2
+   ],
+   "picture": "Marco at his bench, seen through the open door; he does not know that somebody is there.",
+   "where": "clipped to the last card, GARAGE 500; it sticks out of the box, so that you see him before you open it",
+   "look": "on the back the same two hands"
   },
   "slip": {
    "title": "BESIDE THE ALARM CLOCK",
@@ -1615,31 +1595,17 @@
    "lines": [
     "friday rings at twelve",
     "be awake"
-   ]
-  },
-  "newspapers": {
-   "title": "TWO NEWSPAPERS",
-   "kind": "photo",
-   "picture": "two photos of two fires, three years apart; at the edge of both stands the same black umbrella, in hers it is held over her",
-   "lines": [
-    "PRINT SHOP FIRE: OLD WIRING TO BLAME",
-    "GARAGE FIRE: OLD WIRING TO BLAME"
-   ]
-  },
-  "wall": {
-   "title": "SIX PHOTOS",
-   "kind": "note",
-   "lines": [
-    "left it crooked"
-   ]
+   ],
+   "where": "beside his bed, under an alarm clock set to 23:55",
+   "look": "Vargo's small pencil"
   }
  },
  "beats": [
   {
    "id": "hill",
    "area": "HILL",
-   "start": "Mission start, Friday 23:05: you sit beside Rosa in the white van under the pines, engine on, wipers on.",
-   "play": "Look around the cab while the men come down the road (m6_pay). Rosa turns the engine off (m6_six_years): TAKE photo 5, turn it over. Step out into the rain: the radio (m6_before), TAP TAP. TAKE the AWM from behind the seat, objective 1 shows. About 75 s.",
+   "start": "Out of the black of H5, Friday 23:05: you sit beside Rosa in the white van under the pines, engine on, wipers on.",
+   "play": "Look around the cab while the men come down the road: they know the van and the driver (m6_pay). Rosa turns the engine off (m6_six_years): TAKE photo 5, turn it over. Step out into the rain: the radio (m6_before), TAP TAP. TAKE the AWM from behind the seat, objective 1 shows. About 75 s.",
    "men": [
     {
      "who": "M6_6",
@@ -1742,7 +1708,7 @@
    "flags": [
     "sets hillHeard"
    ],
-   "fail": "A shot outside the thunder: the others lie down for 8 s, then shoot at your flash, and the garden knows (hillHeard). You fall: back to HILL, outside the van, nobody talks again."
+   "fail": "A shot outside the thunder: the others lie down for 8 s, then shoot at your flash, and the garden knows (hillHeard). Whoever walks down to the gate before the roof is empty is seen from above. You fall: back to HILL, outside the van, nobody talks again."
   },
   {
    "id": "door",
@@ -1766,7 +1732,7 @@
      "who": "NUEVO",
      "kind": "Actor",
      "at": "behind the kitchen door",
-     "does": "opens it for you, holds it, goes home; takes no damage, guns go down in front of him"
+     "does": "washes the plates since he lost his pistol; opens the door for you, holds it, goes home; takes no damage, guns go down in front of him"
     },
     {
      "who": "M6_16",
@@ -1790,7 +1756,7 @@
     "reads hillHeard",
     "reads bags"
    ],
-   "fail": "Seen: M6_7 and M6_8 come out into the garden, and the kitchen door stays shut until it has been quiet for 10 s. With hillHeard M6_5 waits behind the gate instead of m6_roll_call. You fall: back to the cut gate (KITCHEN counts from there), the roof stays done."
+   "fail": "Seen: M6_7 and M6_8 come out into the garden and are missing later in the hall, and the kitchen door stays shut until it has been quiet for 10 s. With hillHeard M6_5 waits behind the gate and calls (m6_shouts) instead of m6_roll_call. You fall: back to the cut gate (KITCHEN counts from there), the roof stays done."
   },
   {
    "id": "switch",
@@ -1816,7 +1782,7 @@
    "music": "QUIET: the house stops humming",
    "ends": "The film is over: objective 4.",
    "flags": [
-    "sets dark"
+    "sets dark_all"
    ],
    "fail": "Letting go too early: the levers jump back up. Nothing else can go wrong."
   },
@@ -1824,7 +1790,7 @@
    "id": "marble",
    "area": "HALLM",
    "start": "You come up from the cellar into the dark hall.",
-   "play": "Get to the stairs between the flashlights. Marble: running is heard 40 studs, walking 18, crouched 0. M6_10 blocks the foot of the stairs until nobody answers his call (m6_marble); then he goes to the kitchen to look, and the way up is free for 20 s. Look at the table and the clock (captions table, clock). Loud way: the men of the upper floor come down to you, and upstairs is empty. About 90 s.",
+   "play": "Get to the stairs between the flashlights. Marble: running is heard 40 studs, walking 18, crouched 0. M6_10 blocks the foot of the stairs until nobody answers his call (m6_marble); then he goes to the kitchen to look, and the way up is free for 20 s. Look at the table and the clock (captions table, clock). Loud way: M6_10 calls the upper floor down to you (m6_shouts), and upstairs is empty. About 90 s.",
    "men": [
     {
      "who": "M6_7",
@@ -1852,7 +1818,8 @@
     }
    ],
    "scenes": [
-    "m6_marble"
+    "m6_marble",
+    "m6_shouts"
    ],
    "texts": [],
    "objective": "4",
@@ -1868,7 +1835,7 @@
    "id": "cards",
    "area": "FLOOR1",
    "start": "You open the door from the stairs: this is the first door he counts.",
-   "play": "Carpet: steps are not heard. Four rooms: 1 the men's room, bunks and hooks, two hooks empty for every bag you took; 2 his bedroom (caption bed, paper slip); 3 a small office with the box: OPEN, turn the cards one by one (paper cards), Marco's comes last (photo6, must); 4 an empty room, frames against the wall (caption frames). At the third door Tito's phone buzzes (M6_V01): PUT AWAY, or they see your face. The men at the LONGROOM door stand with their backs to you (m6_storm or m6_storm_alone). About 90 s.",
+   "play": "Carpet: steps are not heard, doors are, and Vargo counts them. Left the men's room, bunks and hooks, two hooks empty for every bag you took; right his bedroom (caption bed, paper slip). Then furniture under plastic blocks the corridor, and the way goes through a small office: its second door leads back into the corridor, 15 studs behind the men at the LONGROOM door. On the desk stands the box, and Marco's photo sticks out of it. OPEN, turn the cards one by one (paper cards; at the print shop m6_you_stopped), Marco's comes last (photo6). 2 s after your second door you hear those men through the wall (m6_numbers or m6_numbers_alone). At your third door Tito's phone buzzes (M6_V01): PUT AWAY, or they see your face as you saw theirs. Beside the last door lean frames (caption frames). About 100 s.",
    "men": [
     {
      "who": "M6_11",
@@ -1880,18 +1847,19 @@
      "who": "M6_12",
      "kind": "Soldier",
      "at": "beside M6_11",
-     "does": "only with 1 bag"
+     "does": "only with 1 bag, a phone in his hand"
     },
     {
      "who": "M6_13",
      "kind": "Soldier",
-     "at": "walks the corridor, 3 marks",
-     "does": "only with 1 bag, flashlight"
+     "at": "corridor between the stairs and the furniture, 3 marks",
+     "does": "only with 1 bag: walks, flashlight"
     }
    ],
    "scenes": [
-    "m6_storm",
-    "m6_storm_alone"
+    "m6_numbers",
+    "m6_numbers_alone",
+    "m6_you_stopped"
    ],
    "texts": [
     "M6_V01"
@@ -1899,13 +1867,13 @@
    "objective": "4",
    "checkpoint": "CARDS",
    "music": "QUIET",
-   "ends": "You open the LONGROOM door (only after photo6).",
+   "ends": "You open the LONGROOM door.",
    "flags": [
     "reads bags",
     "reads loudHouse",
     "sets photo6"
    ],
-   "fail": "Seen: a short fight in the corridor, the doors are your cover. You fall: back to CARDS, what you have read stays read."
+   "fail": "Seen: a short fight in the corridor, the doors are your cover. With loudHouse nobody is up here, only the phone still buzzes. You fall: back to CARDS, what you have read stays read."
   },
   {
    "id": "lamps",
@@ -1973,7 +1941,7 @@
    "id": "friday",
    "area": "STUDY",
    "start": "He sits down at his desk by himself.",
-   "play": "Scene of 110 s in your eyes (m6_friday). Your hands: HOLD OUT the chain, ANSWER the phone. A tap skips words, never a hand.",
+   "play": "Scene of 110 s in your eyes (m6_friday). Your hands: HOLD OUT the chain, ANSWER the phone. A tap skips words, never a hand. From H6 on the gold pistol hangs on the tool wall.",
    "men": [
     {
      "who": "VARGO",
@@ -1995,197 +1963,141 @@
    "objective": null,
    "checkpoint": null,
    "music": "PLACE: rain and the clock",
-   "ends": "Black, then H6 at once; the result page of the mission waits until after the chapter card.",
+   "ends": "Black, then H6 at once (see the_end): its ride home begins in this black.",
    "flags": [],
    "fail": "Nothing can go wrong; the phone buzzes until you press."
-  },
-  {
-   "id": "h6_sign",
-   "area": "STREET",
-   "start": "Hideout, Saturday the 29th, before dawn: you stand under the sign with Marco's wrench, and it knocks in the wind.",
-   "play": "PEEL the last price tape off the wrench (caption wrench). TAKE the nut from the chain (caption nut). HOLD, three turns: the knocking gets shorter, then it stops. The sign stays crooked, and there is no button for that. Now you hear the voice behind the shutter (h6_tape). About 35 s.",
-   "men": [],
-   "scenes": [
-    "h6_tape"
-   ],
-   "texts": [],
-   "objective": null,
-   "checkpoint": null,
-   "music": "PLACE: wind and the knocking sign, then nothing",
-   "ends": "You LIFT the shutter.",
-   "flags": [],
-   "fail": "Nothing can go wrong; the turns you have made stay."
-  },
-  {
-   "id": "h6_bench",
-   "area": "SHOP",
-   "start": "You are inside: Elena sits at the bench, her back to you.",
-   "play": "PULL DOWN the shutter, SIT, listen (h6_bench). LIGHT Marco's torch on the paper newspapers. About 65 s.",
-   "men": [
-    {
-     "who": "ELENA",
-     "kind": "Actor",
-     "at": "Marco's stool at the bench",
-     "does": "sits, stops the voice, turns the newspapers and the laptop to you"
-    }
-   ],
-   "scenes": [
-    "h6_bench"
-   ],
-   "texts": [],
-   "objective": null,
-   "checkpoint": null,
-   "music": "QUIET: the lamp hums",
-   "ends": "Black.",
-   "flags": [],
-   "fail": "Nothing can go wrong."
-  },
-  {
-   "id": "h6_curb",
-   "area": "STREET",
-   "start": "One second of black, then the street picture of the film.",
-   "play": "Film of 25 s, nothing to press (h6_curb). Then the card CHAPTER 2, COMING SOON (caption chapter2), then the result page. Afterwards the hideout stays open; with all six photos the wall carries one line in your writing (paper wall).",
-   "men": [
-    {
-     "who": "FRIDAY",
-     "kind": "Actor",
-     "at": "curb on Sal's side",
-     "does": "black suit, black gloves, black umbrella, no face; stops, waits, steps off the curb"
-    }
-   ],
-   "scenes": [
-    "h6_curb"
-   ],
-   "texts": [],
-   "objective": null,
-   "checkpoint": null,
-   "music": "PLACE: rain on the street",
-   "ends": "CHAPTER 2: COMING SOON.",
-   "flags": [
-    "reads photo1 to photo6"
-   ],
-   "fail": "Nothing can go wrong."
   }
  ],
+ "the_end": {
+  "part": "H6",
+  "stands_in": "script_hideout.json: beats H6_nut and H6_say, scenes h6_ride, h6_sign, h6_say, h6_curb",
+  "handed_over": "Saturday, just after midnight, black. The chain with the nut is in his hand, the gold pistol comes home with him, the laptop in the shop has recorded what the radio heard, and Rosa has come in and goes out with him.",
+  "words": [
+   "The sign knocks in the wind. The nut from the chain fits its last bolt, three turns: it stops, and the sign stays crooked.",
+   "Behind the shutter a voice, back, again:",
+   "FRIDAY: Is it done, Vargo?",
+   "He pulls the shutter down and sits down across from her, photo 4 and two newspapers between them.",
+   "ELENA: The sign stopped.",
+   "YOU: Say it.",
+   "Her hand goes to the papers, to push them straight. It stops.",
+   "ELENA: I knew. A week before.",
+   "YOU: You said I couldn't have known.",
+   "ELENA: You couldn't.",
+   "A long time.",
+   "ELENA: I could.",
+   "She turns the two newspapers round. LIGHT: Marco's torch in his hand.",
+   "ELENA: He comes to look. After every fire.",
+   "In both photos the same black umbrella. On the laptop her camera, Marco's door, a week before.",
+   "YOU: You were waiting for him.",
+   "The light shakes on the paper.",
+   "ELENA: Hold it still."
+  ],
+  "last_picture": "The street picture of the film from Sal's side: rain, MARCO'S AUTO, light under the door. Ten seconds only rain. A black umbrella comes in from behind the camera and stops at the curb. The red light of the street camera goes out. There are no buttons on the screen. He steps off the curb. Black. CHAPTER 2: COMING SOON."
+ },
  "cast": {
   "M6_1": {
    "kind": "Soldier",
    "body": "SOLDIER",
    "gun": "AKM",
-   "voice": "V4",
-   "name": "MAN"
+   "voice": "V4"
   },
   "M6_2": {
    "kind": "Soldier",
    "body": "SOLDIER",
    "gun": "AKM",
-   "voice": "V5",
-   "name": "MAN"
+   "voice": "V5"
   },
   "M6_3": {
    "kind": "Soldier",
    "body": "SOLDIER",
    "gun": "AKM",
-   "voice": "V6",
-   "name": "MAN"
+   "voice": "V6"
   },
   "M6_4": {
    "kind": "Soldier",
    "body": "SOLDIER",
    "gun": "AKM",
-   "voice": "V2",
-   "name": "MAN"
+   "voice": "V2"
   },
   "M6_5": {
    "kind": "Gunman",
    "body": "GUARD_C",
    "gun": "USP",
-   "voice": "V3",
-   "name": "MAN"
+   "voice": "V3"
   },
   "M6_6": {
    "kind": "Gunman",
    "body": "GUARD_B",
    "gun": "USP",
-   "voice": "V1",
-   "name": "MAN"
+   "voice": "V1"
   },
   "M6_7": {
    "kind": "Soldier",
    "body": "SOLDIER",
    "gun": "USP",
-   "voice": "V5",
-   "name": "MAN"
+   "voice": "V5"
   },
   "M6_8": {
    "kind": "Soldier",
    "body": "SOLDIER",
    "gun": "USP",
-   "voice": "V6",
-   "name": "MAN"
+   "voice": "V6"
   },
   "M6_9": {
    "kind": "Soldier",
    "body": "SOLDIER",
    "gun": "USP",
-   "voice": "V2",
-   "name": "MAN"
+   "voice": "V2"
   },
   "M6_10": {
    "kind": "Heavy",
    "body": "HEAVY",
    "gun": "R870",
-   "voice": "V7",
-   "name": "MAN"
+   "voice": "V7"
   },
   "M6_11": {
    "kind": "Soldier",
    "body": "SOLDIER",
    "gun": "AKM",
-   "voice": "V4",
-   "name": "MAN"
+   "voice": "V4"
   },
   "M6_12": {
    "kind": "Soldier",
    "body": "SOLDIER",
    "gun": "AKM",
-   "voice": "V2",
-   "name": "MAN"
+   "voice": "V2"
   },
   "M6_13": {
    "kind": "Soldier",
    "body": "SOLDIER",
    "gun": "AKM",
-   "voice": "V1",
-   "name": "MAN"
+   "voice": "V1"
   },
   "M6_14": {
    "kind": "Soldier",
    "body": "SOLDIER",
    "gun": "AKM",
-   "voice": "V3",
-   "name": "MAN"
+   "voice": "V3"
   },
   "M6_15": {
    "kind": "Soldier",
    "body": "SOLDIER",
    "gun": "AKM",
-   "voice": "V8",
-   "name": "MAN"
+   "voice": "V8"
   },
   "M6_16": {
    "kind": "Soldier",
    "body": "SOLDIER",
    "gun": "AKM",
-   "voice": "V8",
-   "name": "MAN"
+   "voice": "V8"
   }
  },
  "notes": [
-  "Fixed lines carry their number in the order of STORY_FINAL; new lines come after them: ROSA 02 03, ELENA 05 to 07, VARGO 16 17, M6_5 02 to 04, M6_10 04 to 08.",
-  "H6 stands here because it is the end of the chapter. Its words are those of STORY_FINAL 10. If the hideout script has H6 too, keep one of them.",
-  "fx: whoever stands in the place is dry on purpose, because the director sends every other fx to a loudspeaker. Whispers stand in mood.",
-  "M6_10_04 to 08 come out of the radio of the man who hears them, at his place, not out of yours.",
+  "Fixed lines carry their number in the order of STORY_FINAL; new lines come after them: ROSA 02 03, ELENA 05 to 08, VARGO 16 17, M6_5 02 to 04, M6_10 04 to 10.",
+  "The end of the chapter after this mission is H6. It is written out in script_hideout.json, and only there, so that no line id has two different words; the_end holds its words and the last picture for reading, nothing in it is built.",
+  "The result page of M6 would break the black between M6 and H6: show it after the chapter card.",
+  "fx: whoever stands in the place is dry on purpose, because today the director sends every other fx to a loudspeaker. Whispers stand in mood. The six shouts have fx shout: they belong to the man, not to a loudspeaker.",
+  "M6_10_04 to 09 come out of the radio of the man who hears them, at his place, not out of yours.",
   "hand = true: one word on the screen that waits until he presses.",
   "papers: other_hand = numbers of the lines in the second handwriting, page = lines on one card.",
   "You have no torch in this mission. Light means being seen, until the lamps turn it round."

@@ -26,6 +26,7 @@ STILLS = '''local Film = require(RS:WaitForChild("Film"))
 local list, ends = { %(list)s }, { %(ends)s }
 while time() < 0.5 do task.wait() end
 Film.at(list[1])
+if time() > t0 then warn("PREVIEW began late: the pictures do not fit their names", time()) end
 while time() < t0 do task.wait() end
 local Look = require(RS:WaitForChild("FilmLook"))
 local change = { %(change)s } -- numbers tried out for one picture: lamp.field or air.Field
@@ -91,7 +92,7 @@ def main():
     p.add_argument('--fps', type=int, default=15); p.add_argument('--size', default='440x200'); p.add_argument('--look', default='normal', choices=['fast', 'light', 'normal', 'best']); p.add_argument('--best', dest='look', action='store_const', const='best'); p.add_argument('--place'); p.add_argument('--map', default='Map_M1'); p.add_argument('--keep', action='store_true'); p.add_argument('--quick', action='store_true', help='no pictures: only errors and prints'); p.add_argument('--all', action='store_true'); p.add_argument('--cols', type=int, default=0)
     a = p.parse_args()
     if a.what == 'stills':
-        out, T = a.rest[0], [seconds(x) for x in a.rest[1:]]; t0 = 2.0; S = sorted((at, where) for at, where in table().values() if where != 'home'); ends = []; t = 0; old = None
+        out, T = a.rest[0], [seconds(x) for x in a.rest[1:]]; t0 = 5.0; S = sorted((at, where) for at, where in table().values() if where != 'home'); ends = []; t = 0; old = None
         for x in T: # a new place needs a moment: smoke, fire and drops have to be there
             where = [w for at, w in S if at <= x + 1e-6][-1]; t += (1.6 if where in ('fire', 'room') else .6) if where != old else .3; ends.append(round(t, 3)); old = where
         code = PROBE % dict(t0=t0, code=STILLS % dict(list=', '.join('%.4f' % t for t in T), ends=', '.join(map(str, ends)), change=', '.join(map(tries, a.rest[1:]))))

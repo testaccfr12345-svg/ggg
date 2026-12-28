@@ -327,31 +327,19 @@ class Atlas:
         px = [math.sqrt(y.sum() / max(x.sum(), 1e-9)) * s.size for x, y in zip(a, b)]; s.px = dict(zip(s.unit, [round(p) for p in px])); print('  pixels per stud:', s.px, flush=True)
     def __getitem__(s, n): return s.unit[n]
 def fit(R, order, S):
-    """best place for rectangles (maximal free rectangles, best short side). None = too big"""
-    F = np.array([[0, 0, S, S]], float); out = [None] * len(R)
-    for i in order:
-        w, h = R[i]; best = None
-        for turn, (a, b) in enumerate(((w, h), (h, w))):
-            ok = np.nonzero((F[:, 2] >= a) & (F[:, 3] >= b))[0]
-            if len(ok): d = np.stack([F[ok, 2] - a, F[ok, 3] - b], 1); sc = d.min(1) * S * 2 + d.max(1); j = int(np.argmin(sc)); best = min(best, (sc[j], turn, ok[j], a, b)) if best else (sc[j], turn, ok[j], a, b)
-        if not best: return None
-        _, turn, j, a, b = best; x, y = F[j, :2]; out[i] = (x, y, bool(turn)); hit = (F[:, 0] < x + a) & (F[:, 0] + F[:, 2] > x) & (F[:, 1] < y + b) & (F[:, 1] + F[:, 3] > y); H = F[hit]; n = [F[~hit]]
-        for c in (np.stack([H[:, 0], H[:, 1], x - H[:, 0], H[:, 3]], 1), np.stack([x + a + 0 * H[:, 0], H[:, 1], H[:, 0] + H[:, 2] - x - a, H[:, 3]], 1), np.stack([H[:, 0], H[:, 1], H[:, 2], y - H[:, 1]], 1), np.stack([H[:, 0], y + b + 0 * H[:, 0], H[:, 2], H[:, 1] + H[:, 3] - y - b], 1)): n.append(c[(c[:, 2] > 6) & (c[:, 3] > 6)])
-        F = np.concatenate(n)
-        if len(F) > 1: # a free rectangle inside another one is not needed
-            F = np.unique(F, axis=0); x0, y0, x1, y1 = F[:, 0], F[:, 1], F[:, 0] + F[:, 2], F[:, 1] + F[:, 3]; ins = (x0[:, None] >= x0) & (y0[:, None] >= y0) & (x1[:, None] <= x1) & (y1[:, None] <= y1); np.fill_diagonal(ins, False); F = F[~ins.any(1)]
-        if not len(F): F = np.zeros((1, 4))
+    """best place for rectangles, big ones first. None = too big"""
+    import paint; q = np.ascontiguousarray(R[order], float); o = np.zeros((len(q), 3))
+    if not paint.lib.fitrects(len(q), paint.V(q), paint.ctypes.c_double(S), paint.V(o)): return None
+    out = [None] * len(R)
+    for i, (x, y, t) in zip(order, o): out[i] = (x, y, bool(t))
     return out
-def bleed(a, rounds=24):
-    """empty pixels take the colour of their neighbours, far ones the mean: no dark seams in the small mip pictures"""
-    c = a[..., :3].copy(); m = a[..., 3] > .5; avg = c[m].mean(0) if m.any() else np.array([.5, .5, .5]); c[~m] = avg; full = m.copy()
-    for _ in range(rounds):
-        if full.all(): break
-        s = np.zeros_like(c); w = np.zeros(full.shape, np.float32)
-        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (-1, -1), (1, -1), (-1, 1)):
-            f = np.roll(full, (dy, dx), (0, 1)); s += np.roll(c, (dy, dx), (0, 1)) * f[..., None]; w += f
-        new = (~full) & (w > 0); c[new] = s[new] / w[new][:, None]; full |= new
-    return c
+def bleed(a, rounds=0):
+    """empty pixels get the colour of the pieces near them: from smaller and smaller copies of the picture, so no dark seams"""
+    m = (a[..., 3:] > .5).astype(np.float32); L = [(a[..., :3] * m, m)]
+    while L[-1][0].shape[0] > 1: c, w = L[-1]; s = lambda q: q[::2, ::2] + q[1::2, ::2] + q[::2, 1::2] + q[1::2, 1::2]; L.append((s(c), s(w)))
+    f = L[-1][0] / np.maximum(L[-1][1], 1e-6)
+    for c, w in L[-2::-1]: u = np.repeat(np.repeat(f, 2, 0), 2, 1); f = np.where(w > 0, c / np.maximum(w, 1e-6), u)
+    return f
 area = lambda p: np.linalg.norm(np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]), axis=1) / 2
 
 # ------------------------------------------------------------------------------------------------ finished models

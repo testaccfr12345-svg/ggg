@@ -24,5 +24,18 @@ game:GetService("RunService"):BindToRenderStep("TestShake", 3001, function()
 	cam.CFrame *= CFrame.Angles(math.rad(q.X), math.rad(q.Y), math.rad(q.Z))
 end)
 task.wait(2.5 - T.now())
-local h = (OPT.FAR and Blast.far or Blast.near)(CFrame.lookAlong(Vector3.new(0, 0, -110), Vector3.zAxis), 1)
+local h = (OPT.FAR and Blast.far or Blast.near)(CFrame.lookAlong(Vector3.new(0, 0, -110), Vector3.zAxis), 1, { snow = OPT.SNOW ~= "no" })
 print(string.format("starts at %.3f, the wave arrives after %.3f", T.now(), h.arrives))
+
+if OPT.DEBUG then
+	for i = 1, 12 do
+		task.wait(0.8)
+		local t = {}
+		for _, e in workspace.Effects:GetDescendants() do
+			if e:IsA("ParticleEmitter") and e.Enabled then
+				t[#t + 1] = string.format("%s %.1f/s x%.2f", string.sub(e.Texture, -3), e.Rate, e.TimeScale)
+			end
+		end
+		print(string.format("%.2f fire %.2f level %d: %s", T.now(), h.fire, Graphics.level(), table.concat(t, " | ")))
+	end
+end
