@@ -1,5 +1,6 @@
 -- secs 24
--- n men (8) in a fight: what do they cost? run.py reads it out of the profiler of the engine (os.clock is no real time there): run.py cost [n=8] [kind=Heavy] --fps 60 --all. n = 0 = the same yard without anybody
+-- 8 men in a fight: what do they cost? Three runs, the differences are the answer (processor time of a whole frame, run.py takes it from the bench mode of the engine):
+--   run.py cost --fps 60 --secs 14          run.py cost draw=false ...  (nobody draws them = the client is missing)          run.py cost n=0 ...  (nobody there)          calls=true = which words of the engine cost most
 W.mute = true
 for i = -2, 2 do Y.box("Low", i * 12 - 3, i * 12 + 3, -31, -29.6, 0, 3.2) Y.box("Tall", i * 12 + 4, i * 12 + 7, -49, -46, 0, 8) end
 Y.open(false)

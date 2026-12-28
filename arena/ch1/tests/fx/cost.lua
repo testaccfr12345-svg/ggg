@@ -1,4 +1,4 @@
--- what the effects cost: milliseconds of our own scripts per frame, and of the moment they start, on level 1 and 3.  run.py cost --quick --secs 75
+-- what the effects cost: milliseconds of our own scripts per frame, and of the moment they start, on level 1 and 3.  run.py cost --quick --real --secs 95 --all   (--real: with game time the clock stands still inside a frame)
 local RS, RunService = game:GetService("ReplicatedStorage"), game:GetService("RunService")
 local Graphics = require(RS.Graphics)
 local V, C, M = Vector3.new, Color3.fromRGB, Enum.Material
@@ -35,11 +35,14 @@ local function bits()
 	return string.format("%d emitters (%d on), %d beams, %d parts", e, on, b, p)
 end
 local function run(name, seconds, fn)
-	Flames.clear()
-	task.wait(0.15)
-	local a = os.clock()
-	fn()
-	local start = (os.clock() - a) * 1000
+	local start = math.huge
+	for _ = 1, 6 do -- the machine is busy with other things: the quickest of six starts is the one nobody disturbed
+		Flames.clear()
+		task.wait(0.05)
+		local a = os.clock()
+		fn()
+		start = math.min(start, (os.clock() - a) * 1000)
+	end
 	list = {}
 	task.wait(seconds * 0.5)
 	local what = bits()

@@ -63,9 +63,9 @@ def seconds(x):
     x = x.split('+')[0]; m = re.fullmatch(r'(S\d\d)@([\d.]+)', x); return table()[m[1]][0] + float(m[2]) if m else float(x)
 
 
-def run(a, code, secs, shots, fps, out=None, sets=True):
+def run(a, code, secs, shots, fps, out=None, sets=True, lead=None):
     P = a.place or place.make(quiet=True, map_=a.map, sets=sets)
-    r = play.run(P, secs=secs, device='none', size=a.size, shots=shots, fps=fps, client=[code + '@0.35'], server=other(a), look=a.look, quick=a.quick, out=out, limit=3000)
+    r = play.run(P, secs=secs, device='none', size=a.size, shots=shots, fps=fps, client=[code + '@0.35'], server=other(a), look=a.look, quick=a.quick, out=out, limit=3000, lead=lead)
     for l in r['prints']:
         if 'PREVIEW' in l or a.all: print('  |', l[:300])
     for k in ('errors', 'warnings'):
@@ -115,7 +115,7 @@ def main():
         for x in T: # a new place needs a moment: smoke, fire and drops have to be there
             where = [w for at, w in S if at <= x + 1e-6][-1]; t += (1.6 if where in ('fire', 'room') else .6) if where != old else .3; ends.append(round(t, 3)); old = where
         code = PROBE % dict(t0=t0, code=STILLS % dict(list=', '.join('%.4f' % t for t in T), ends=', '.join(map(str, ends)), change=', '.join(map(tries, a.rest[1:]))))
-        r = run(a, code, t0 + ends[-1] + .2, [round(t0 + e - .02, 3) for e in ends], 15) # under 15 frames a second the clock of the engine goes slower than ours
+        r = run(a, code, t0 + ends[-1] + .2, [round(t0 + e - .02, 3) for e in ends], 15, lead=.3) # under 15 frames a second the clock of the engine goes slower than ours
         play.sheet([f for _, f in r['shots']], out, width=(a.cols or min(3, len(T))) * int(a.size.split('x')[0]) + 40, labels=a.rest[1:]); print(out)
         if a.keep:
             d = Path(out).with_suffix(''); d.mkdir(exist_ok=True)

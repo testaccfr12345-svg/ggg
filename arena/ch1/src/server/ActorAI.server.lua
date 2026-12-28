@@ -468,9 +468,9 @@ local function held(me, on) -- he can not be pushed by you while somebody else m
 	for _, n in { "Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg", "HumanoidRootPart" } do
 		local p = me.model:FindFirstChild(n)
 		if p and me.walk.was then -- he is in the air: it counts when he lands
-			me.walk.was[n] = on and "Held" or "Default"
+			me.walk.was[n] = on and "Held" or Walker.GROUP
 		elseif p then
-			p.CollisionGroup = on and "Held" or "Default"
+			p.CollisionGroup = on and "Held" or Walker.GROUP
 		end
 	end
 end
@@ -1027,7 +1027,7 @@ function ORDER.escape(me, where, more)
 				local turn = c and ((b.at - a.at) * FLAT).Unit:Dot(((c.at - b.at) * FLAT).Unit) or 1
 				local rope = b.by == "balance"
 				local halt = not c or rope and gap() > keep or not rope and b.by ~= "run" and turn < 0.7 or b.wait and gap() > WAITS or b.stop and gap() > FAR
-				local out = rope and 8 or 24 * math.clamp(0.3 + 0.7 * turn, 0.3, 1)
+				local out = gap() < 14 and (rope and 12 or 24 * math.clamp(0.3 + 0.7 * turn, 0.62, 1)) or rope and 8 or 24 * math.clamp(0.3 + 0.7 * turn, 0.3, 1) -- a player loses nothing in a corner: with him at his heels he risks more
 				local plank = a.by == "balance"
 				local low = math.min(a.at.Y, b.at.Y) - 4
 				local o2 = { path = plank and { me.hrp.Position - UP * 3, b.at } or legs[i] and table.clone(legs[i]), through = not halt, slack = halt and c and 0.35 or nil, tight = plank, quick = true, speed = top, shy = false }

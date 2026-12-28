@@ -1,0 +1,29 @@
+{
+ "who": "BETO",
+ "about": "45, rolls the drum",
+ "skin": [176, 122, 90],
+ "face": {"seed": 16, "point": 0.4, "eh": 0.084, "tilt": -0.03, "lid": 0.024, "brow": 0.044, "bcol": [34, 27, 24], "bin": 0.04, "bmid": 0.058, "bout": 0.034, "stache": "chevron", "scol": [40, 32, 29], "stub": 0.6, "mouth": 0.24, "bend": 0.02},
+ "hair": {"style": "short", "color": [40, 33, 30]},
+ "hat": {"type": "beanie", "color": [118, 118, 116]},
+ "wear": [
+  {"type": "parka", "color": [92, 94, 66]}
+ ],
+ "bottom": {"type": "jeans", "color": [70, 82, 104]},
+ "shoes": {"type": "boots", "color": [74, 52, 36]},
+ "build": {
+  "fbx": "BETO.fbx",
+  "textures": {"C": "BETO_C.png", "N": "BETO_N.png", "R": "BETO_R.png", "F": "BETO_F.png"},
+  "triangles": 1819,
+  "pixels_per_stud": 162,
+  "hide": ["Torso", "Left Leg", "Right Leg"],
+  "pieces": {
+   "Clothes_Torso": {"block": "Torso", "size": [2.0252, 2.139, 1.2573], "offset": [0.0, 0.0695, 0.0144], "triangles": 423},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.048, 2.0, 1.088], "offset": [-0.02, 0.0, 0.0], "triangles": 212},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.048, 2.0, 1.088], "offset": [0.02, 0.0, 0.0], "triangles": 212},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0361, 1.7489, 1.0722], "offset": [-0.0181, 0.1544, 0.0], "triangles": 38},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0361, 1.7489, 1.0722], "offset": [0.0181, 0.1544, 0.0], "triangles": 38},
+   "Hair": {"block": "Head", "size": [1.261, 0.7156, 1.2577], "offset": [0.0, 0.0538, 0.0081], "triangles": 176},
+   "Hat": {"block": "Head", "size": [1.3526, 0.52, 1.3736], "offset": [-0.0, 0.54, 0.0], "triangles": 720}
+  }
+ }
+}

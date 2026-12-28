@@ -66,7 +66,7 @@ return {
 				["down:GUARD"] = { { "clock", 20 }, { "boss", "GUARD", false }, { "alarm", "on" }, { "wave", 2, 2 }, { "reinforce", "wave", { "Wave1", "Wave2" } }, { "reinforce", "late", { "Wave1" }, kind = "Gunman", n = 1 } },
 				["dead:wave"] = { { "alarm", "off" }, { "clock", false }, { "flag", "wave" } },
 				["use:bag1"] = { { "count", "bags", 1, 3, "BAGS" } }, ["use:bag2"] = { { "count", "bags", "+1", 3, "BAGS" } }, ["use:bag3"] = { { "count", "bags", "+1", 3, "BAGS" } },
-				["count:bags:3"] = { { "count", "bags", false }, { "clear" }, { "go", "ride" } },
+				["count:bags:3"] = { { "count", "bags", false }, { "body", "Bag" }, { "clear" }, { "go", "ride" } }, -- the brains and the guns read it
 			},
 		},
 		ride = { -- cars
@@ -79,7 +79,7 @@ return {
 		},
 		church = { -- another map, a scene, the end
 			enter = {
-				{ "map", "Map_LabB", "Church" }, { "checkpoint", "Church", now = true }, { "warm", "labscene" }, { "spawn", "PRIEST" }, { "talk", "PRIEST", { "P1" } },
+				{ "map", "Map_LabB", "Church" }, { "checkpoint", "Church", now = true }, { "warm", "labscene" }, { "body", "Bag", "off" }, { "spawn", "PRIEST" }, { "talk", "PRIEST", { "P1" } },
 				{ "choice", "tap", none = 2, wait = true }, { "choice", "price", wait = true }, function(G) -- none = he may say nothing: chose:tap:0
 					if G.chose.price == 1 then -- one after the other: G.play waits, G.run does not
 						G.play({ { "fact", "paid", true }, { "toast", "PAID" } })

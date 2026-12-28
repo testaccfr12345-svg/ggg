@@ -98,7 +98,7 @@ function P.bell()
 function P.caps()
 	nap(1) if flag("bellMiss") then return end
 	aim(Vector3.new(0, 0, -80), 0.6) nap(1.5) snap("square")
-	for _, who in { "PIGEONS", "CAP_WAIT", "WALKER", "MarcoFrame" } do watch(who, 1.4) snap(who) end till(function() return man("ELENA") end, 20, "ELENA") nap(3) for _ = 1, 8 do if not texts.M3_U09 then watch("ELENA", 2.5) nap(0.3) end end snap("ELENA") watch("MarcoFrame", 2) nap(3) is("words of ELENA", texts.M3_U09, true) watch("SPY", 1.2) snap("SPY") nap(1.4) watch("SPY", 1) end
+	for _, who in { "PIGEONS", "CAP_WAIT", "WALKER", "MarcoFrame" } do watch(who, 1.4) snap(who) end till(function() return man("ELENA") end, 20, "ELENA") nap(3) for _ = 1, 8 do if not texts.M3_U09 then out("ELENA at", tostring(head("ELENA")), workspace.Enemies.ELENA:GetAttribute("Who"), T.root().Position) watch("ELENA", 2.5) nap(0.3) end end snap("ELENA") watch("MarcoFrame", 2) nap(3) is("words of ELENA", texts.M3_U09, true) watch("SPY", 1.2) snap("SPY") nap(1.4) watch("SPY", 1) end
 function P.seen() nap(2.4) snap("photo") end
 local function hold(on) press(on and "M3HoldDown" or "M3HoldUp") end
 local function strap(letgo) rest()
@@ -125,14 +125,13 @@ function P.run(n)
 	end
 	nap(5) wrong("the shell did not begin") end
 function P.hold(n)
-	fast = false rest() nap(1) snap("hangs") use("grab", true) till(function() return gui() and gui():FindFirstChild("M3HoldDown") end, 4, "HOLD")
+	fast = false rest() nap(1) snap("hangs") use("grab") till(function() return gui() and gui():FindFirstChild("M3HoldDown") end, 4, "HOLD")
 	if KIND == "falls" and n == 2 or KIND == "nothing" and n == 1 then local r = workspace:GetAttribute("Run") nap(9) wrong("he never lost him") return end
 	hold(true) nap(3) snap("hold") aim(mark("CapFalls"), 0.3) nap(0.4) snap("down") is("holds", gui():FindFirstChild("M3HoldDown") ~= nil, true)
 	till(function() return man("UZI") end, 25, "the man with the Uzi")
 	if KIND == "nothing" and n == 2 then nap(14) wrong("the Uzi man was at the edge and nothing happened") return end
-	nap(1.5) aim(head("UZI"), 0.6) snap("uzi") out("Uzi walks at", tostring(head("UZI"))) nap(1.5) aim(head("UZI"), 0.2) T.fire(0.05) nap(0.35)
-	if head("UZI") and ask:InvokeServer("alive", "UZI") > 0 then aim(head("UZI")) T.fire(0.05) nap(0.4) end
-	if ask:InvokeServer("alive", "UZI") > 0 then out("the pistol did not bring him down, tool", tostring(T.char():FindFirstChildOfClass("Tool"))) ask:InvokeServer("fall", "UZI", "shot") end
+	nap(1.5) aim(head("UZI"), 0.6) snap("uzi") out("Uzi walks at", tostring(head("UZI"))) nap(1.5) for _ = 1, 6 do if ask:InvokeServer("alive", "UZI") == 0 or not head("UZI") then break end aim(head("UZI") - Vector3.new(0, 1.4, 0), 0.15) T.fire(0.05) nap(0.35) end
+	if ask:InvokeServer("alive", "UZI") > 0 then wrong("the pistol did not bring him down, tool", tostring(T.char():FindFirstChildOfClass("Tool"))) ask:InvokeServer("fall", "UZI", "shot") end
 	till(function() return flag("canPull") end, 6, "PULL") use("pull", true) is("pulled", flag("pulled"), true) nap(1.2) is("HOLD is gone", gui():FindFirstChild("M3HoldDown"), nil) snap("floor") nap(12) snap("talk") if KIND == "quiet" then till(function() return player.PlayerGui:FindFirstChild("Answer2", true) end, 90, "the choice") snap("choice") nap(1) tell("chose:gun:2") end end
 function P.book(n)
 	if KIND == "nothing" then return end

@@ -1,0 +1,30 @@
+{
+ "who": "GUARD_A",
+ "about": "guard in a work vest: scar on the cheek",
+ "variants": 3,
+ "skin": [172, 122, 90],
+ "face": {"seed": 23, "ew": 0.088, "eh": 0.082, "tilt": 0.06, "lid": 0.024, "brow": 0.036, "bcol": [24, 20, 19], "bin": 0.036, "bmid": 0.052, "bout": 0.052, "mouth": 0.26, "bend": 0.03, "scars": [[[0.15, 0.03], [0.19, -0.01], [0.24, -0.026], 0.014]]},
+ "hair": {"style": "crop", "color": [30, 25, 24]},
+ "wear": [
+  {"type": "tee", "color": [70, 74, 68], "sleeves": "long"},
+  {"type": "canvasvest", "color": [58, 56, 50]}
+ ],
+ "bottom": {"type": "work", "color": [66, 66, 62]},
+ "belt": {"color": [40, 30, 24], "buckle": "steel", "size": [0.26, 0.18]},
+ "shoes": {"type": "boots", "color": [40, 36, 34], "sole": [24, 22, 21], "worn": 0.5},
+ "build": {
+  "fbx": "GUARD_A.fbx",
+  "textures": {"C": "GUARD_A_C.png", "N": "GUARD_A_N.png", "R": "GUARD_A_R.png", "F": "GUARD_A_F.png"},
+  "triangles": 1390,
+  "pixels_per_stud": 167,
+  "hide": ["Torso", "Left Leg", "Right Leg"],
+  "pieces": {
+   "Clothes_Torso": {"block": "Torso", "size": [2.028, 2.079, 1.226], "offset": [0.0, 0.0395, 0.03], "triangles": 594},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.056, 2.0, 1.104], "offset": [-0.024, 0.0, 0.0], "triangles": 178},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.056, 2.0, 1.104], "offset": [0.024, 0.0, 0.0], "triangles": 178},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0189, 1.7351, 1.0378], "offset": [-0.0095, 0.1476, 0.0], "triangles": 38},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0189, 1.7351, 1.0378], "offset": [0.0095, 0.1476, 0.0], "triangles": 38},
+   "Hair": {"block": "Head", "size": [1.2387, 0.9219, 1.2273], "offset": [-0.0021, 0.177, 0.0126], "triangles": 364}
+  }
+ }
+}

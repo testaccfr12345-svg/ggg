@@ -1,0 +1,29 @@
+{
+ "who": "GUARD_C_2",
+ "about": "guard with a hood: broken scar over the mouth",
+ "skin": [204, 154, 118],
+ "face": {"seed": 251, "point": 0.6, "ew": 0.09, "eh": 0.08, "tilt": 0.06, "lid": 0.024, "brow": 0.038, "bcol": [70, 50, 38], "bin": 0.034, "bmid": 0.054, "bout": 0.046, "mouth": 0.25, "bend": 0.022, "scars": [[[-0.048, -0.15], [-0.06, -0.205], [-0.05, -0.262], 0.015]], "drop": -0.03},
+ "hair": {"style": "short", "color": [70, 50, 38]},
+ "hat": {"type": "hood", "color": [72, 60, 56]},
+ "wear": [
+  {"type": "hoodie", "color": [72, 60, 56]}
+ ],
+ "bottom": {"type": "jeans", "color": [62, 70, 88]},
+ "shoes": {"type": "sneakers", "color": [104, 96, 86]},
+ "build": {
+  "fbx": "GUARD_C_2.fbx",
+  "textures": {"C": "GUARD_C_2_C.png", "N": "GUARD_C_2_N.png", "R": "GUARD_C_2_R.png", "F": "GUARD_C_2_F.png"},
+  "triangles": 2024,
+  "pixels_per_stud": 163,
+  "hide": ["Torso", "Left Leg", "Right Leg"],
+  "pieces": {
+   "Clothes_Torso": {"block": "Torso", "size": [2.024, 2.066, 1.162], "offset": [0.0, 0.033, 0.0], "triangles": 268},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.048, 2.0, 1.088], "offset": [-0.02, 0.0, 0.0], "triangles": 178},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.048, 2.0, 1.088], "offset": [0.02, 0.0, 0.0], "triangles": 178},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0292, 1.7434, 1.0585], "offset": [-0.0146, 0.1517, 0.0], "triangles": 38},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0292, 1.7434, 1.0585], "offset": [0.0146, 0.1517, 0.0], "triangles": 38},
+   "Hair": {"block": "Head", "size": [1.2776, 0.9982, 1.2557], "offset": [0.0068, 0.1922, 0.0179], "triangles": 364},
+   "Hat": {"block": "Head", "size": [1.417, 1.4959, 1.32], "offset": [-0.0, 0.1479, 0.14], "triangles": 960}
+  }
+ }
+}

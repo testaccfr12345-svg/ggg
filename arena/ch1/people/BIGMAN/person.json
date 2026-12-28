@@ -1,0 +1,29 @@
+{
+ "who": "BIGMAN",
+ "about": "45, two words",
+ "scale": 1.12,
+ "skin": [164, 114, 84],
+ "face": {"seed": 11, "ew": 0.084, "eh": 0.072, "ex": 0.112, "tilt": 0.09, "lid": 0.03, "brow": 0.054, "bcol": [58, 53, 50], "bin": 0.022, "bmid": 0.05, "bout": 0.044, "frown": 2, "bag": 1, "beard": "full", "beardcol": [122, 117, 110], "mouth": 0.26, "bend": 0.022, "mt": 0.022},
+ "hair": {"style": "crop", "color": [84, 79, 75], "grey": 0.5},
+ "wear": [
+  {"type": "shirt", "color": [36, 35, 38], "collar": "camp", "vee": 0.52, "vw": 0.28, "sleeves": "rolled", "pockets": ["chest"], "buttons": [92, 88, 84]}
+ ],
+ "bottom": {"type": "trousers", "color": [58, 56, 58]},
+ "belt": {"color": [44, 32, 24], "buckle": "dull", "size": [0.36, 0.23]},
+ "shoes": {"type": "boots", "color": [40, 36, 34], "sole": [24, 22, 21], "worn": 0.5},
+ "build": {
+  "fbx": "BIGMAN.fbx",
+  "textures": {"C": "BIGMAN_C.png", "N": "BIGMAN_N.png", "R": "BIGMAN_R.png", "F": "BIGMAN_F.png"},
+  "triangles": 1486,
+  "pixels_per_stud": 169,
+  "hide": ["Torso", "Left Leg", "Right Leg"],
+  "pieces": {
+   "Clothes_Torso": {"block": "Torso", "size": [2.0384, 2.066, 1.171], "offset": [0.0, 0.033, -0.0105], "triangles": 594},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.028, 2.0, 1.06], "offset": [-0.012, 0.0, -0.004], "triangles": 124},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.028, 2.0, 1.06], "offset": [0.012, 0.0, -0.004], "triangles": 124},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0446, 1.1825, 1.0813], "offset": [-0.0183, 0.4253, 0.0], "triangles": 92},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0446, 1.1825, 1.0813], "offset": [0.0183, 0.4253, 0.0], "triangles": 92},
+   "Hair": {"block": "Head", "size": [1.24, 0.983, 1.2296], "offset": [0.0005, 0.1465, 0.0129], "triangles": 460}
+  }
+ }
+}

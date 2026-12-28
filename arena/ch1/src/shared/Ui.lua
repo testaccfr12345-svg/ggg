@@ -15,16 +15,16 @@
 -- WORDS
 -- Ui.text(parent, { text, css = px, weight = "Bold" | "SemiBold" | "Medium" | "Regular", color, caps, space = px between letters, line = px from line to line,
 --    wrap = px at most wide, even = true: all lines about as long, no word alone in the last one (centred words always do that), lines = at most so many (then it gets smaller), fit = px one line may be wide (then it gets smaller), align = "left" | "center" | "right",
---    shadow = true, rich = true (*words* between stars are red), sized = function(text): width or height are new (other words, other screen, letters loaded), name })
---    -> text: .gui (Frame, put AnchorPoint and Position on it), .width, .height (points), :set(text), :color(c), :size(css), :wrap(px), .rows
--- Ui.width(text, css, weight, space) -> px, known at once, also before the font is loaded. Ui.upper(text): capitals, also of á é ñ
+--    family = "Merriweather" (what people say, only Regular; nothing said: Oswald), shadow = true, rich = true (*words* between stars are red), sized = function(text): width or height are new (other words, other screen, letters loaded), name })
+--    most = letters in a line -> text: .gui (Frame, put AnchorPoint and Position on it), .width, .height (points), :set(text), :color(c), :size(css), :wrap(px), .rows, .real = css it has now (smaller when it did not fit)
+-- Ui.width(text, css, weight, space, family) -> px, known at once, also before the font is loaded. Ui.base(css, line, family) -> px from the top of a line of words down to where the letters stand. Ui.upper(text): capitals, also of á é ñ
 -- Ui.font(weight) -> Font
 --
 -- THINGS
 -- Ui.icon(parent, name, px, color) -> ImageLabel. Ui.image(name, quiet) -> "rbxassetid://.." ("Run" = the asset Icon_Run or Ui_Run), "" if nobody has it (and a warning, unless quiet)
--- Ui.strip(parent, kind) -> { gui, :fit(width, height), :fade(on, seconds), :side("left" | "right" | nil, hot), :light(part, seconds) }: the dark glass behind words (NIGHT GLASS):
---    its two ends fade out softly, one light hairline. "say" (line above) | "text" (above and below) | "goal" "answer" (below) | "note" (small, below: a word at a thing).
---    side = he stands there and you do not see him: the hairline shines on that side, hot = red (a shout). light = how bright the hairline is, 1 = as normal, up to 3 (chosen).
+-- Ui.strip(parent, kind) -> { gui, :fit(width, height), :fade(on, seconds), :fresh(), :side("left" | "right" | nil, hot), :light(part, seconds) }: the dark behind words
+--    "say" = what people say: a black strip with torn ends, like one stroke of a wide brush. :fresh() = the next line gets another stroke. side = he stands there and you do not see him: a small triangle, red if hot (a shout)
+--    "glass" (line above) | "goal" "answer" (line below) | "note" (small, line below: a word at a thing) = NIGHT GLASS: its two ends fade out softly, one light hairline. light = how bright it is, 1 = as normal, up to 3 (chosen)
 --    gui = the place of the words (width x height points), the dark runs out of it on all sides. Put the words INTO gui, then they fade together
 -- Ui.line(parent, { w, h, color, back, tick }) -> { gui, :to(part 0..1, seconds) }: thin line that fills (loading, holding a key, ammo, life of a boss)
 -- Ui.round(parent, { right, bottom, size, icon, word, red, name }) -> button of the HUD: .gui, .down, .up (signals), :show(on), :on(boolean) (outline stays bright),
@@ -72,17 +72,20 @@ local LOOK = {
 	home = 21, -- the line at the lower edge of phones without a button
 	bar = 58, -- Roblox's bar if it does not say how high it is
 	low = 355, -- lower areas make the round buttons smaller
-	line = 1.482, -- TextSize of Roblox = height of the line, CSS = size of the letters
+	fonts = { -- line: TextSize of Roblox = height of the line, CSS = size of the letters. base: where the letters stand, from the middle of the line
+		Oswald = { file = "rbxasset://fonts/families/Oswald.json", line = 1.482, base = 0.452 },
+		Merriweather = { file = "rbxasset://fonts/families/Merriweather.json", line = 1.257, base = 0.3555 },
+	},
 	caps = 0.047, -- capitals stand so much (of css) under the middle of their line: buttons lift them
 	shadow = { blur = 3, down = 1, clear = 0.45 },
 	show = { 0.20, Enum.EasingStyle.Sine, Enum.EasingDirection.Out },
 	hide = { 0.15, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut },
 	glass = { night = 0.68, day = 0.80, bright = 1.5, scale = 4, light = 0.30, most = 3, past = 0.92 }, -- how much light it takes away (bright = from this Lighting.Brightness on it is day), pixels of the pictures per point, the hairline and how far it reaches into the soft ends
-	glint = { long = 118, hot = 2, soft = 0.55 }, -- light on the hairline: somebody speaks there
+	brush = { color = rgb(4, 4, 5), dark = 0.90, ends = 152, wide = 1024, scale = 4, one = { "Say1a", "Say1b", "Say1c" }, two = { "Say2a", "Say2b" }, high = { 124, 224 }, sign = 8 }, -- the torn strip: ends = px of the picture that never stretch, sign = the triangle
 	strip = {
-		-- pictures = { up to this height of the glass, name, height of the picture }, tail = long soft ends, out = how far the flat part goes over the lines of the words {left, top, right, bottom}
-		say = { pictures = { { 45, "Glass1", 132 }, { math.huge, "Glass2", 232 } }, tail = 52, out = { 12, 3, 12, 5 }, top = true },
-		text = { pictures = { { 45, "Glass1", 132 }, { math.huge, "Glass2", 232 } }, tail = 52, out = { 12, 3, 12, 5 }, top = true, low = true },
+		-- out = how far it goes over the lines of the words {left, top, right, bottom}. pictures = { up to this height of the glass, name, height of the picture }, tail = long soft ends outside of that
+		say = { torn = true, out = { 26, 3, 26, 3 } },
+		glass = { pictures = { { 45, "Glass1", 132 }, { math.huge, "Glass2", 232 } }, tail = 52, out = { 12, 3, 12, 5 }, top = true },
 		goal = { pictures = { { 45, "GlassO", 112 }, { math.huge, "Glass2", 232 } }, tail = 52, out = { 12, 2, 12, 4 }, low = true },
 		answer = { pictures = { { 45, "Glass1", 132 }, { math.huge, "Glass2", 232 } }, tail = 52, out = { 12, 3, 12, 5 }, low = true },
 		note = { pictures = { { 45, "GlassS", 104 }, { math.huge, "GlassS", 104 } }, tail = 30, out = { 9, 0, 9, 3 }, low = true },
@@ -482,18 +485,22 @@ local function settle(o, value, how) -- a new look of a line around something, r
 end
 
 -- ============================================================ words
-local FAMILY = "rbxasset://fonts/families/Oswald.json"
 local fonts, wide, close = {}, {}, {}
-function Ui.font(weight)
-	weight = weight or "Bold"
-	if not fonts[weight] then
-		fonts[weight] = Font.new(FAMILY, Enum.FontWeight[weight])
-	end
-	return fonts[weight]
+local function fontKey(weight, family) -- as it stands in UiFont: Oswald is the normal one
+	return family and family ~= "Oswald" and family .. weight or weight
 end
-local function tables(weight)
-	if not wide[weight] then
-		local raw = UiFont[weight] or error("Ui: Oswald has no weight " .. tostring(weight), 3)
+function Ui.font(weight, family)
+	weight = weight or "Bold"
+	local key = fontKey(weight, family)
+	if not fonts[key] then
+		fonts[key] = Font.new(LOOK.fonts[family or "Oswald"].file, Enum.FontWeight[weight])
+	end
+	return fonts[key]
+end
+local function tables(weight, family)
+	local key = fontKey(weight, family)
+	if not wide[key] then
+		local raw = UiFont[key] or error("Ui: no letters " .. tostring(key) .. " (tools/ui_font.py)", 3)
 		local w, c, i, numbers = {}, {}, 0, string.split(raw.wide, ",")
 		for a, b in utf8.graphemes(UiFont.CHARS) do
 			i += 1
@@ -502,9 +509,12 @@ local function tables(weight)
 		for pair in string.gmatch(raw.close, "%S+") do
 			c[string.sub(pair, 1, 2)] = tonumber(string.sub(pair, 3)) / 1000
 		end
-		wide[weight], close[weight] = w, c
+		wide[key], close[key] = w, c
 	end
-	return wide[weight], close[weight]
+	return wide[key], close[key]
+end
+function Ui.base(css, line, family)
+	return (line or css * LOOK.fonts[family or "Oswald"].line) / 2 + css * LOOK.fonts[family or "Oswald"].base
 end
 
 local UPPER = { ["á"] = "Á", ["é"] = "É", ["í"] = "Í", ["ó"] = "Ó", ["ú"] = "Ú", ["ü"] = "Ü", ["ñ"] = "Ñ" }
@@ -524,8 +534,8 @@ local function letters(words, stars) -- list of letters, list of who is red
 	end
 	return list, hot
 end
-local function places(list, em, weight, space) -- where every letter begins and how wide it is, all in one line
-	local w, c = tables(weight)
+local function places(list, em, weight, space, family) -- where every letter begins and how wide it is, all in one line
+	local w, c = tables(weight, family)
 	local at, size, x = {}, {}, 0
 	for i, ch in list do
 		at[i], size[i] = x, (w[ch] or 0.46) * em
@@ -537,17 +547,17 @@ local function places(list, em, weight, space) -- where every letter begins and 
 	end
 	return at, size
 end
-function Ui.width(words, css, weight, space)
+function Ui.width(words, css, weight, space, family)
 	local list = letters(words)
 	local n = #list
 	if n == 0 then
 		return 0
 	end
-	local at, size = places(list, css, weight or "Bold", space or 0)
+	local at, size = places(list, css, weight or "Bold", space or 0, family)
 	return at[n] + size[n]
 end
 
-local function fold(list, at, size, limit) -- lines { first, last } no wider than limit, and the widest of them
+local function fold(list, at, size, limit, most) -- lines { first, last } no wider than limit and with at most so many letters, and the widest of them
 	local rows, widest, from, cut, n = {}, 0, 1, nil, #list
 	local function row(to)
 		table.insert(rows, { from, to })
@@ -558,7 +568,7 @@ local function fold(list, at, size, limit) -- lines { first, last } no wider tha
 	for i = 1, n + 1 do
 		local ch = list[i]
 		if ch == nil or ch == " " or ch == "\n" then
-			if cut and i - 1 >= from and at[i - 1] + size[i - 1] - at[from] > limit then
+			if cut and i - 1 >= from and (at[i - 1] + size[i - 1] - at[from] > limit or most and i - from > most) then
 				row(cut - 1)
 				from = cut + 1
 			end
@@ -572,7 +582,7 @@ local function fold(list, at, size, limit) -- lines { first, last } no wider tha
 	end
 	return rows, widest
 end
-local BREATH = { [","] = true, ["."] = true, [";"] = true, [":"] = true, ["?"] = true, ["!"] = true, ["…"] = true, ["–"] = true, ["—"] = true }
+local BREATH = { [","] = 0.3, [";"] = 0.3, [":"] = 0.3, ["–"] = 0.3, ["—"] = 0.3, ["."] = 0.7, ["?"] = 0.7, ["!"] = 0.7, ["…"] = 0.7 } -- how gladly a line ends there: a whole sentence before a comma
 local HANG = {} -- small words that belong to what follows: no line ends with one
 for w in string.gmatch("a an the he she it i we they you and or but of to in on at for with from by as his her my your our their its is was are if so no not that who when where", "%a+") do
 	HANG[w] = true
@@ -587,15 +597,15 @@ local function hangs(list, i) -- the word that ends just before i
 	end
 	return HANG[string.lower(table.concat(w))] == true
 end
-local function balance(list, at, size, limit) -- as few lines as possible, broken where one breathes, all about as long, no single word alone in the last one
-	local rows, widest = fold(list, at, size, limit)
+local function balance(list, at, size, limit, most) -- as few lines as possible, broken where one breathes, all about as long, no single word alone in the last one
+	local rows, widest = fold(list, at, size, limit, most)
 	if #rows == 2 and not table.find(list, "\n") then
 		local n, best = #list, nil
 		for i = 2, n - 1 do
 			if list[i] == " " then
 				local one, two = at[i - 1] + size[i - 1], at[n] + size[n] - at[i + 1]
-				if one <= limit and two <= limit then
-					local cost = math.abs(one - two) + (one > two and limit * 0.04 or 0) - (BREATH[list[i - 1]] and limit * 0.3 or 0) + (hangs(list, i) and limit * 0.25 or 0)
+				if one <= limit and two <= limit and (not most or i - 1 <= most and n - i <= most) then
+					local cost = math.abs(one - two) + (one > two and limit * 0.04 or 0) - limit * (BREATH[list[i - 1]] or 0) + (hangs(list, i) and limit * 0.25 or 0)
 					if not best or cost < best then
 						best, rows, widest = cost, { { 1, i - 1 }, { i + 1, n } }, math.max(one, two)
 					end
@@ -606,7 +616,7 @@ local function balance(list, at, size, limit) -- as few lines as possible, broke
 		local lo, hi = 0, widest
 		for _ = 1, 8 do
 			local try = (lo + hi) / 2
-			local r, w = fold(list, at, size, try)
+			local r, w = fold(list, at, size, try, most)
 			if #r == #rows and w <= try then
 				rows, widest, hi = r, w, w
 			else
@@ -633,7 +643,7 @@ function Text:label(i, under) -- number i out of the box of labels, a new one if
 		l.BackgroundTransparency = 1
 		l.TextWrapped = false
 		l.TextYAlignment = Enum.TextYAlignment.Center
-		l.FontFace = Ui.font(self.o.weight)
+		l.FontFace = Ui.font(self.o.weight, self.o.family)
 		l.ZIndex = under and 1 or 2
 		if self.shade and (under or not self.apart) then
 			local s = Instance.new("UIShadow")
@@ -663,9 +673,9 @@ function Text:layout()
 	-- how it breaks, smaller if it must
 	local at, size, rows, widest
 	for _ = 1, 10 do
-		at, size = places(list, css, o.weight, space)
+		at, size = places(list, css, o.weight, space, o.family)
 		if o.wrap then
-			rows, widest = ((o.align == "center" or o.even) and balance or fold)(list, at, size, o.wrap * by)
+			rows, widest = ((o.align == "center" or o.even) and balance or fold)(list, at, size, o.wrap * by, o.most and math.floor(o.most * o.css * by / css + 0.01))
 			if #rows <= (o.lines or 99) and widest <= o.wrap * by + 0.5 then
 				break
 			end
@@ -679,7 +689,8 @@ function Text:layout()
 	end
 	-- Roblox: TextSize is a whole number up to 100. Bigger words get a scale. Single letters always sit in a big box that is scaled down: so they can stand
 	-- between two points, else the gaps are uneven ("TI TO")
-	local ts = math.max(1, round(css * LOOK.line - dot))
+	local high = LOOK.fonts[o.family or "Oswald"].line
+	local ts = math.max(1, round(css * high - dot))
 	local inner = self.apart and 100 or math.min(ts, 100)
 	local big = ts / inner
 	if big ~= 1 and not self.big then
@@ -710,7 +721,7 @@ function Text:layout()
 		end
 		widest = real > 0 and real or widest
 	end
-	local pitch = o.line and o.line * css / o.css or css * LOOK.line
+	local pitch = o.line and o.line * css / o.css or css * high
 	local w = math.ceil(widest / 2) * 2 -- even: its middle is a whole point too
 	local h = math.max(1, round(#rows * pitch))
 	for r, row in rows do
@@ -744,7 +755,7 @@ function Text:layout()
 			box[i].Visible = false
 		end
 	end
-	self.rows = #rows
+	self.rows, self.real = #rows, css / by
 	if w ~= self.width or h ~= self.height then
 		self.gui.Size = UDim2.fromOffset(round(w / big), round(h / big))
 		self.width, self.height = w, h
@@ -890,18 +901,36 @@ local function rise(list) -- { place 0..1, strength } from left to right -> how 
 end
 local Strip = {}
 Strip.__index = Strip
-local function glassLine(self, name)
-	local f = make("Frame", self.gui, { Name = name, BackgroundColor3 = C.W, BackgroundTransparency = 1 - LOOK.glass.light, BorderSizePixel = 0, Size = UDim2.fromOffset(0, 1) })
-	make("UIGradient", f, { Name = "Ends" })
-	return f
+local strokes = {} -- [list of pictures] = number of the last one: never the same twice
+function Strip:torn(by) -- one stroke of a wide brush. The torn ends stay as they are, only the middle gets longer
+	local b = LOOK.brush
+	local out = self.look.out
+	local l, t, r, d = round(out[1] * by), round(out[2] * by), round(out[3] * by), round(out[4] * by)
+	local high = self.h + t + d
+	self.back.Position = UDim2.fromOffset(-l, -t)
+	self.back.Size = UDim2.fromOffset(self.w + l + r, high)
+	self.back.SliceScale = by / b.scale
+	local two = high > 45 * by * (self.big or 1)
+	local list = two and b.two or b.one
+	if self.new or list ~= self.list then
+		self.new, self.list = false, list
+		strokes[list] = (strokes[list] or 0) % #list + 1
+		self.back.Image, self.back.SliceCenter = Ui.image(list[strokes[list]]), Rect.new(b.ends, 0, b.wide - b.ends, b.high[two and 2 or 1])
+	end
+	if self.sign then
+		local n = round(b.sign * by)
+		local right = self.at == "right"
+		self.sign.Size = UDim2.fromOffset(n, n)
+		self.sign.Position = UDim2.fromOffset(right and self.w + r + 1 or -l - 1, round(self.h / 2))
+		self.sign.Rotation = right and -90 or 90 -- the picture points down
+	end
 end
-function Strip:layout()
-	local look, by = self.look, self.hud and k or 1
+function Strip:glass(by)
+	local look = self.look
 	local out = look.out
 	local l, t, r, b = round(out[1] * by), round(out[2] * by), round(out[3] * by), round(out[4] * by)
 	local tail = round(look.tail * by)
 	local wide, high = self.w + l + r + 2 * tail, self.h + t + b
-	self.gui.Size = UDim2.fromOffset(self.w, self.h)
 	self.back.Position = UDim2.fromOffset(-l - tail, -t)
 	self.back.Size = UDim2.fromOffset(wide, high)
 	self.back.SliceScale = by / LOOK.glass.scale
@@ -915,60 +944,57 @@ function Strip:layout()
 			break
 		end
 	end
+	local line = self.line
 	if wide ~= self.wide then
 		self.wide = wide
 		local from, full = (tail - tail * LOOK.glass.past) / wide, (tail + 4 * by) / wide
-		local ends = rise({ { 0, 0 }, { from, 0 }, { full, 1 }, { 1 - full, 1 }, { 1 - from, 0 }, { 1, 0 } })
-		for _, f in self.lines do
-			f.Ends.Transparency = ends
-			f.Size = UDim2.fromOffset(wide, 1)
-		end
+		line.Ends.Transparency = rise({ { 0, 0 }, { from, 0 }, { full, 1 }, { 1 - full, 1 }, { 1 - from, 0 }, { 1, 0 } })
+		line.Size = UDim2.fromOffset(wide, 1)
 	end
-	if self.top then
-		self.top.Position = UDim2.fromOffset(-l - tail, -t)
-	end
-	if self.low then
-		self.low.Position = UDim2.fromOffset(-l - tail, self.h + b - 1)
-	end
-	if self.glint then
-		local g = LOOK.glint
-		local s = tail * g.soft -- from the soft end inwards
-		local long = math.floor(math.min(g.long * by, wide / 2))
-		local right = self.at == "right"
-		self.glint.Size = UDim2.fromOffset(long, self.hot and g.hot or 1)
-		self.glint.Position = UDim2.fromOffset(round(right and self.w + r + s - long or -l - s), -t)
-		local a, z = s * 0.8 / long, (s + 8 * by) / long
-		self.glint.Ends.Transparency = rise(right and { { 0, 0 }, { 1 - z, 0.8 }, { 1 - a, 1 }, { 1, 0 } } or { { 0, 0 }, { a, 1 }, { z, 0.8 }, { 1, 0 } })
+	line.Position = UDim2.fromOffset(-l - tail, look.top and -t or self.h + b - 1)
+end
+function Strip:layout()
+	local by = self.hud and k or 1
+	self.gui.Size = UDim2.fromOffset(self.w, self.h)
+	if self.look.torn then
+		self:torn(by)
+	else
+		self:glass(by)
 	end
 end
 function Strip:fit(w, h)
-	if w ~= self.w or h ~= self.h then
+	if w ~= self.w or h ~= self.h or self.new then
 		self.w, self.h = w, h
 		self:layout()
 	end
 	return self
 end
+function Strip:fresh(big) -- another line: another stroke. big = its letters are so much bigger than normal
+	self.new, self.big = true, big
+	return self
+end
 function Strip:side(where, hot) -- "left" | "right" = on this side of you he stands and you do not see him, nil = none. hot = he shouts
 	hot = hot == true
-	if where and not self.glint then
-		self.glint = make("Frame", self.gui, { Name = "Glint", BorderSizePixel = 0, ZIndex = 2, Visible = false })
-		make("UIGradient", self.glint, { Name = "Ends" })
-	end
-	if self.glint and (where ~= self.at or hot ~= self.hot) then
+	if self.look.torn and (where ~= self.at or hot ~= self.hot) then
+		if where and not self.sign then
+			self.sign = Ui.icon(self.gui, "Mark", LOOK.brush.sign, C.WHITE)
+			self.sign.Name, self.sign.AnchorPoint = "Side", Vector2.new(0.5, 0.5)
+		end
 		self.at, self.hot = where, hot
 		if where then
-			self.glint.BackgroundColor3 = hot and C.RED or C.WHITE
+			self.sign.ImageColor3 = hot and C.RED or C.WHITE
 			self:layout()
-			settle(self.glint, 0)
+			settle(self.sign, 0)
 		end
-		self.glint.Visible = where ~= nil
+		if self.sign then
+			self.sign.Visible = where ~= nil
+		end
 	end
 	return self
 end
 function Strip:light(part, seconds) -- how bright the hairline is, 1 = as normal
-	local clear = 1 - math.clamp(LOOK.glass.light * part, 0, 1)
-	for _, f in self.lines do
-		settle(f, clear, seconds and seconds > 0 and info(LOOK.show, seconds) or nil)
+	if self.line then
+		settle(self.line, 1 - math.clamp(LOOK.glass.light * part, 0, 1), seconds and seconds > 0 and info(LOOK.show, seconds) or nil)
 	end
 	return self
 end
@@ -981,29 +1007,27 @@ function Strip:fade(on, seconds)
 end
 function Ui.strip(parent, kind)
 	local look = LOOK.strip[kind] or error("Ui.strip: no kind " .. tostring(kind), 2)
-	local self = setmetatable({ look = look, w = 0, h = 0, hud = scaleOf(parent), lines = {} }, Strip)
+	local self = setmetatable({ look = look, w = 0, h = 0, hud = scaleOf(parent) }, Strip)
 	self.gui = make("Frame", nil, { Name = "Strip_" .. kind, BackgroundTransparency = 1 })
 	self.back = make("ImageLabel", self.gui, {
-		Name = "Back", BackgroundTransparency = 1, ImageColor3 = BLACK, ImageTransparency = 1 - dark(), ZIndex = 0, ScaleType = Enum.ScaleType.Slice,
+		Name = "Back", BackgroundTransparency = 1, ImageColor3 = look.torn and LOOK.brush.color or BLACK, ImageTransparency = 1 - (look.torn and LOOK.brush.dark or dark()), ZIndex = 0, ScaleType = Enum.ScaleType.Slice,
 	})
-	for _, name in { "top", "low" } do
-		if look[name] then
-			self[name] = glassLine(self, name == "top" and "Top" or "Low")
-			table.insert(self.lines, self[name])
-		end
+	if not look.torn then
+		self.line = make("Frame", self.gui, { Name = "Line", BackgroundColor3 = C.W, BackgroundTransparency = 1 - LOOK.glass.light, BorderSizePixel = 0, Size = UDim2.fromOffset(0, 1) })
+		make("UIGradient", self.line, { Name = "Ends" })
+		local shade = Lighting:GetPropertyChangedSignal("Brightness"):Connect(function()
+			local clear = 1 - dark()
+			if self.back:GetAttribute("Look") ~= clear then
+				settle(self.back, clear)
+			end
+		end)
+		self.gui.Destroying:Once(function()
+			shade:Disconnect()
+		end)
 	end
 	self:layout()
 	warm(self.back)
 	self.gui.Parent = parent
-	local shade = Lighting:GetPropertyChangedSignal("Brightness"):Connect(function()
-		local clear = 1 - dark()
-		if self.back:GetAttribute("Look") ~= clear then
-			settle(self.back, clear)
-		end
-	end)
-	self.gui.Destroying:Once(function()
-		shade:Disconnect()
-	end)
 	keep(self.gui, function()
 		self.wide = nil
 		self:layout()
@@ -1409,13 +1433,19 @@ end
 -- ============================================================ the letters are loaded before the first word is said
 task.spawn(function()
 	local list = {}
-	for _, weight in { "Bold", "SemiBold", "Medium", "Regular" } do
+	for _, f in { { "Bold" }, { "SemiBold" }, { "Medium" }, { "Regular" }, { "Regular", "Merriweather" } } do
 		table.insert(list, make("TextLabel", whole, {
-			Name = "Load" .. weight, Text = "THE HIT the hit 0123", FontFace = Ui.font(weight), TextSize = 100, BackgroundTransparency = 1, TextTransparency = 0.99,
+			Name = "Load" .. f[1], Text = "THE HIT the hit 0123", FontFace = Ui.font(f[1], f[2]), TextSize = 100, BackgroundTransparency = 1, TextTransparency = 0.99,
 			Position = UDim2.fromOffset(-3000, -3000), Size = UDim2.fromOffset(900, 100),
 		}))
 	end
-	pcall(ContentProvider.PreloadAsync, ContentProvider, list)
+	local all = table.clone(list) -- and every stroke of the brush: nobody waits for the dark behind his first words
+	for _, names in { LOOK.brush.one, LOOK.brush.two } do
+		for _, name in names do
+			table.insert(all, Ui.image(name))
+		end
+	end
+	pcall(ContentProvider.PreloadAsync, ContentProvider, all)
 	local was = 0
 	for _ = 1, 40 do -- 10 seconds: until then letters of a stand-in font may be on the screen. Every time their width changes everything fits itself again
 		local sum = 0

@@ -1,0 +1,32 @@
+{
+ "who": "CIV_M2",
+ "about": "old man of the square",
+ "skin": [206, 158, 126],
+ "face": {"seed": 32, "point": 0.0, "ew": 0.072, "eh": 0.066, "tilt": -0.09, "brow": 0.034, "bcol": [210, 204, 194], "bin": 0.062, "bmid": 0.076, "bout": 0.04, "bag": 2, "cheek": 1.2, "wrinkle": 2, "mouth": 0.21, "bend": 0.022, "mt": 0.016},
+ "hair": {"style": "thin", "color": [204, 199, 190]},
+ "wear": [
+  {"type": "shirt", "color": [222, 214, 196], "sleeves": "rolled", "pockets": ["chest"]}
+ ],
+ "bottom": {"type": "trousers", "color": [124, 98, 72]},
+ "shoes": {"type": "dress", "color": [84, 58, 42]},
+ "extras": [
+  {"type": "suspenders", "color": [92, 52, 42]}
+ ],
+ "texture": 512,
+ "faces": 512,
+ "build": {
+  "fbx": "CIV_M2.fbx",
+  "textures": {"C": "CIV_M2_C.png", "N": "CIV_M2_N.png", "R": "CIV_M2_R.png", "F": "CIV_M2_F.png"},
+  "triangles": 1243,
+  "pixels_per_stud": 84,
+  "hide": ["Torso", "Left Leg", "Right Leg"],
+  "pieces": {
+   "Clothes_Torso": {"block": "Torso", "size": [2.024, 2.066, 1.15], "offset": [0.0, 0.033, 0.0], "triangles": 507},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.024, 2.0, 1.044], "offset": [-0.01, 0.0, 0.0], "triangles": 94},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.024, 2.0, 1.044], "offset": [0.01, 0.0, 0.0], "triangles": 94},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0446, 1.1825, 1.0813], "offset": [-0.0183, 0.4253, 0.0], "triangles": 92},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0446, 1.1825, 1.0813], "offset": [0.0183, 0.4253, 0.0], "triangles": 92},
+   "Hair": {"block": "Head", "size": [1.2659, 0.9385, 1.2259], "offset": [-0.0032, 0.1623, 0.0279], "triangles": 364}
+  }
+ }
+}

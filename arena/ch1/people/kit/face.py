@@ -139,6 +139,8 @@ class Pen:
             col = col * (1 - m) + bc / np.maximum(ba, 1e-4)[..., None] * m
         m = np.clip(a / 0.02, 0, 1)[..., None]
         col = col * (1 - m) + pm / np.maximum(a, 1e-4)[..., None] * m
+        col[blur(a, 24) < 0.004] = ink  # far from every shape: one colour, so the file stays small
+        col = np.where((a > 0.004)[..., None], col, np.round(col / 6) * 6)
         return np.concatenate([col, a[..., None] * 255], 2).clip(0, 255).astype(np.uint8)
 
 
@@ -261,10 +263,8 @@ def mouth(m, state):
     st = m["stub"]
     if st:
         with flat(p) as on:
-            B = beard_shape(m, y, w)
-            for k in range(8):  # thinner towards the ears, in eight quiet steps
-                q = 0.36 + 0.028 * k
-                p.fill(np.stack([np.clip(B[:, 0], -q, q), B[:, 1]], 1), ink, 0.028 * st)
+            B = stubble_shape()
+            p.fill(B, ink, 0.17 * st)
             ticks(p, m, B, st, on)
     if m["beard"]:
         full_beard(p, m, y, w, o)
@@ -320,10 +320,10 @@ def mouth(m, state):
     return p.done(ink)
 
 
-def beard_shape(m, y, w):
-    """jaw and upper lip as one flat piece (places on the plate, not zoomed), open round the mouth. it ends at the hair of the temples"""
-    return shape([(-0.560, SEAM + 0.03), (-0.545, -0.150), (-0.440, -0.245), (-0.300, -0.225), (-0.190, -0.155), (0.0, -0.165), (0.190, -0.155), (0.300, -0.225), (0.440, -0.245), (0.545, -0.150), (0.560, SEAM + 0.03)],
-                 [(0.560, SEAM + 0.03), (0.572, SEAM + 0.03), (0.572, -0.300), (0.500, -0.440), (0.330, BOTTOM + 0.006), (-0.330, BOTTOM + 0.006), (-0.500, -0.440), (-0.572, -0.300), (-0.572, SEAM + 0.03)])
+def stubble_shape():
+    """jaw and upper lip as one flat piece (places on the plate, not zoomed). runs out in a point towards the ears"""
+    return shape([(-0.535, -0.275), (-0.420, -0.236), (-0.300, -0.218), (-0.190, -0.152), (0.0, -0.162), (0.190, -0.152), (0.300, -0.218), (0.420, -0.236), (0.535, -0.275)],
+                 [(0.535, -0.275), (0.500, -0.380), (0.420, -0.455), (0.300, BOTTOM + 0.006), (-0.300, BOTTOM + 0.006), (-0.420, -0.455), (-0.500, -0.380), (-0.535, -0.275)])
 
 
 SIDE = {"full": (-0.085, -0.345), "short": (-0.205, -0.345), "strap": (-0.225, -0.345)}  # upper and lower edge of a beard where the plate ends: heads.beard_sides goes on from there
