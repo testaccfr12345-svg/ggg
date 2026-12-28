@@ -93,6 +93,21 @@ def tread(c):
     p = pic(ACG('DiamondPlate008C', 'Displacement'), True); s = steel(c, (108, 110, 110), .42, .45, .3, .5, .2); h = c.tri(p, 1.5); s.H += .03 * h; s.mul(.80 + .45 * h); s.R -= .12 * h; return s
 
 
+def sticker():
+    """beside the radio: MARCO'S AUTO. The first three letters were scratched off not long ago. It lies in a free corner of the picture (van.free)"""
+    w, h = V.STK[4:]; x0, y0 = V.free(); S = 8; rs = np.random.RandomState(7); C = Image.open(f'{PT.TEX}/DK_VanIn_C.png').convert('RGB'); N = Image.open(f'{PT.TEX}/DK_VanIn_N.png').convert('RGB'); R = Image.open(f'{PT.TEX}/DK_VanIn_R.png').convert('L')
+    z = np.load(f'{PT.WORK}/van_in.npz'); nm = [str(n) for n in z['names']]; i = np.nonzero(z['surf'] == nm.index('dash'))[0]; i = i[np.linalg.norm(z['P'][i] - np.float32((1.4, 4.2, -6.18)), axis=1) < .5]; dash = tuple(int(v) for v in np.median(np.asarray(C)[z['ok']][i], 0)) if len(i) else (44, 41, 38)
+    im = Image.new('RGB', (w * S, h * S), (204, 188, 146)); d = ImageDraw.Draw(im); f = ImageFont.truetype(PT.FONT['sans'], 21 * S); red = (142, 34, 26); d.rectangle([5 * S, 5 * S, (w - 5) * S, (h - 5) * S], outline=red, width=int(1.2 * S))
+    for t, y in (("MARCO'S", 5), ('AUTO', 23.5)): x = (w * S - d.textlength(t, font=f)) / 2; d.text((x, y * S), t, red, font=f)
+    a = np.asarray(im, np.float32); H, W_ = a.shape[:2]; yy, xx = np.mgrid[0:H, 0:W_].astype(np.float32); q = np.stack([xx / S, yy / S, xx * 0], -1).reshape(-1, 3); n1 = fl.fbm(q, .11, 5, .6, 3).reshape(H, W_); n2 = fl.fbm(q * np.float32((1., .35, 1)), .5, 4, .6, 5).reshape(H, W_); a = a * (.80 + .35 * n1)[..., None]   # yellow with age
+    gone = step(-(xx / S) + 24 * (n1 - .5) + 9 * (n2 - .5), -45, -41) * step(-(yy / S) - .12 * (xx / S), -34, -29); fuzz = step(n2, .52, .62) * gone; a += (np.float32(dash) * 1.05 - a) * (gone * (1 - .75 * fuzz))[..., None]; a += (np.float32((196, 190, 176)) - a) * (fuzz * .55)[..., None]
+    sc = Image.new('L', (W_, H), 0); d = ImageDraw.Draw(sc)
+    for k in range(17): x = rs.uniform(4, 44); y = rs.uniform(4, 26); l = rs.uniform(9, 24); d.line([(x * S, y * S), ((x + l * .55) * S, (y + l * .62) * S)], fill=int(rs.uniform(120, 255)), width=int(rs.uniform(.35, .9) * S))
+    m = np.asarray(sc, np.float32) / 255; a += (np.float32((206, 202, 192)) - a) * (m * .8)[..., None]; rd = np.minimum(np.minimum(xx, W_ - 1 - xx), np.minimum(yy, H - 1 - yy)) / S; a += (np.float32(dash) - a) * step(-rd, -3.2, -2.4)[..., None]
+    a = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).resize((w, h), Image.LANCZOS); C.paste(a, (x0, y0)); C.save(f'{PT.TEX}/DK_VanIn_C.png', optimize=True); hh = ((1 - gone) + .5 * fuzz - .5 * m) * step(rd, 2.6, 3.4); hh = np.asarray(Image.fromarray((np.clip(hh, 0, 1) * 255).astype(np.uint8)).resize((w, h), Image.LANCZOS), np.float32) / 255; gx, gy = np.gradient(hh, axis=1), np.gradient(hh, axis=0); nn = np.dstack([-gx * .5, gy * .5, np.ones_like(hh)]); nn /= np.linalg.norm(nn, axis=2, keepdims=True); N.paste(Image.fromarray(((nn * .5 + .5) * 255 + .5).astype(np.uint8)), (x0, y0)); N.save(f'{PT.TEX}/DK_VanIn_N.png', optimize=True)
+    rr = Image.fromarray((np.clip(.42 + .4 * np.asarray(Image.fromarray((gone * 255).astype(np.uint8)).resize((w, h)), np.float32) / 255, 0, 1) * 255).astype(np.uint8)); k = R.size[0] / 1024; R.paste(rr.resize((int(w * k), int(h * k))), (int(x0 * k), int(y0 * k))); R.save(f'{PT.TEX}/DK_VanIn_R.png', optimize=True); print('sticker at', x0, y0, 'dash', dash)
+
+
 def inside():
     T = Set('van_in'); r = random.Random(4)
     def floor(c):
@@ -127,7 +142,7 @@ def inside():
     T.stamp(t, (-(V.side(7.6, 4.5) - .16), 4.45, 7.62), (0, 0, 1), (0, 1, 0), 1.05, None, .2, (58, 50, 44), .8, None, 0, 'Cargo')
     T.stamp(gauges(), (-1.62, 4.75, -6.155), (1, 0, 0), (0, 1, 0), 1.34, .52, .12, None, 1, .30, 0, 'Cab', 0, 0, .1); T.stamp(radio(), (.05, 4.20, -6.19), (1, 0, 0), (0, 1, 0), 1.02, .60, .06, None, 1, .5, .0, 'Cab'); T.stamp(roadmap(0), (1.58, 4.84, -6.66), (1, 0, .06), (0, 1, -1), .92, .44, .10, None, .95, .8, 0, 'Cab', 0, 0, .1)
     i = T.on('map'); T.C[i.i] *= (.86 + .2 * i.fbm(3, 3, 2))[:, None]; T.groove([(1.02, 4.20, -6.18), (2.48, 4.20, -6.18)], .02, .01, .3, only='Cab')
-    T.save('DK_VanIn')
+    T.save('DK_VanIn'); sticker()
 
 
 def quilt(c, col, seed): s = cloth(c, col, ACG('Fabric030'), 1.4, .5, seed=seed, fold=.02, grime=.5); u, v = c.L[:, 0], c.L[:, 1]; z = np.minimum(np.abs(np.sin((u + v) * 7)), np.abs(np.sin((u - v) * 7))); s.H += .04 * step(z, 0, .45); s.mul(.72 + .3 * step(z, 0, .3)); return s

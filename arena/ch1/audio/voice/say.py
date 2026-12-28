@@ -15,7 +15,7 @@ A line: {"id": "M2_CONTA_01", "who": "CONTA", "text": "...", "say": "...", "mood
 Writes outdir/<id>.wav (44.1 kHz mono, -18 LUFS, true peak under -1.5 dBTP, 30 ms of quiet at both ends) and outdir/report.json.
 
 It works in two steps that never share the memory: first the speech model makes takes of a block of lines and is closed again (1.7 GB),
-then the listener turns them into sound, checks them and keeps the best (2.1 GB). Lines without a good take get new seeds and a
+then the listener turns them into sound, checks them and keeps the best (2.6 GB). Lines without a good take get new seeds and a
 softer mood in the next round.
 """
 import argparse
@@ -203,9 +203,9 @@ def make_takes(lines, cast, rnd, n, work, threads):
 
 # ------------------------------------------------------------------ step 2: listen
 class Listener:
-    def __init__(self):
-        from vs.judge import Words, Speaker
-        self.w, self.s = Words(), Speaker()
+    def __init__(self, natural=True):
+        from vs.judge import Mos, Speaker, Words
+        self.w, self.s, self.n = Words(), Speaker(), Mos() if natural else None
 
     def __call__(self, x, text, line, p, want, loud=0.0, carrier=None, behind=True, gaps=()):
         """-> the sound of the line (without the sentence that helped to speak it, with its pauses), what was measured"""
@@ -215,7 +215,8 @@ class Listener:
         if carrier:
             q = cut_carrier(x, SR, timed, carrier[0 if behind else 1], behind)
             if q is None or len(q[0]) < 0.15 * SR:
-                return x, dict(score=50.0, bad=["words"], asr=heard, wer=1.0, f0=0.0, f0_sd=0.0, voiced=0.0, rate=0.0, sim=0.0, pause_max=0.0, fall=0.0)
+                return x, dict(score=50.0, bad=["words"], asr=heard, wer=1.0, f0=0.0, f0_sd=0.0, voiced=0.0, rate=0.0, sim=0.0, pause_max=0.0, fall=0.0,
+                               mos=0.0)
             x, heard, deep = q
         if gaps:
             x = add_pauses(x, SR, timed, text, gaps)
@@ -255,6 +256,9 @@ class Listener:
         s += 5.0 * max(0.0, 0.10 - m["fall"]) + 1.5 * off + 4.0 * max(0.0, over - 1.0)
         if whisper:
             s += 1.2 * max(0.0, m["voiced"] - 0.25)
+        m["mos"] = self.n.score(x, SR) if self.n else 0.0
+        if self.n:                                               # which take sounds more like a living person
+            s += (1.0 if m["voice"] > 0.9 else 0.4) * max(0.0, 4.6 - m["mos"])
         m["score"], m["bad"] = float(s), bad
         return x, m
 
@@ -313,7 +317,7 @@ def listen(jobfile):
     from vs.zac import Zac
     J = json.load(open(jobfile, encoding="utf-8"))
     cast, out, work, rnd = load_cast(J["cast"]), J["out"], J["work"], J["round"]
-    hear, zac = Listener(), Zac("keep2_plain", int(os.environ.get("VOICE_THREADS", "1")))
+    hear, zac = Listener(J.get("natural", True)), Zac("keep2_plain", int(os.environ.get("VOICE_THREADS", "1")))
     os.makedirs(os.path.join(out, "codes"), exist_ok=True)
     for l in J["lines"]:
         who, p, text, r, x = plan(l, cast, rnd)
@@ -338,7 +342,8 @@ def listen(jobfile):
         tries += (old or {}).get("takes", 0)
         if best is None and not old:
             d = dict(who=who, by=l["by"], text=l.get("text"), ok=False, bad=["no take"], score=99.0, again=l.get("again", 0), takes=tries, rounds=rnd + 1, key=l["key"], src=l["src"])
-        elif best is None or (old and (bool(old["bad"]), old["score"]) <= (bool(best[1]["bad"]), best[1]["score"]) and old.get("file")):
+        elif best is None or (old and old.get("file") and (bool(old["bad"]), old["score"] + (0 if old.get("natural") else 0.6)) <= (
+                bool(best[1]["bad"]), best[1]["score"])):
             d = dict(old, takes=tries, rounds=rnd + 1, again=l.get("again", 0))
         else:
             x, m = best
@@ -352,7 +357,7 @@ def listen(jobfile):
             d = dict(who=who, by=l["by"], text=l.get("text"), say=text, mood=l.get("mood"), fx=l.get("fx"), chain=fx, file=l["id"] + ".wav", src=l["src"],
                      extra=bool(l.get("extra")), again=l.get("again", 0), duration=round(len(y) / SR, 3), heard=m["asr"], word_error=round(m["wer"], 3), seed=m["seed"], round=rnd,
                      rounds=rnd + 1, takes=tries, pitch=round(m["f0"] * 2 ** (p.get("pitch", 0.0) / 12), 1), pitch_spread=round(m["f0_sd"], 2),
-                     voiced=round(m["voiced"], 2), rate=round(m["rate"], 2), same_voice=round(m["sim"], 3), pause=round(m["pause_max"], 2),
+                     voiced=round(m["voiced"], 2), rate=round(m["rate"], 2), same_voice=round(m["sim"], 3), natural=round(m["mos"], 2), pause=round(m["pause_max"], 2),
                      end=round(m["fall"], 3), lufs=round(A.lufs(y, SR), 2), peak=round(A.true_peak_db(y, SR), 2), score=round(m["score"], 3),
                      ok=not m["bad"], bad=m["bad"], mouth=mo, key=l["key"])
         tell(l["id"], d)
@@ -386,6 +391,7 @@ def main():
     ap.add_argument("--cast", default=os.path.join(CODE, "cast.json"))
     ap.add_argument("--takes", type=int, default=2, help="takes of every line in a round")
     ap.add_argument("--rounds", type=int, default=4, help="how many rounds a line gets until a take is good")
+    ap.add_argument("--best", type=int, default=1, help="for the final version: also good lines get new takes until they had so many, the best stays")
     ap.add_argument("--block", type=int, default=100, help="lines between two changes from speaking to listening")
     ap.add_argument("--threads", type=int, default=2, help="4 on a machine that has nothing else to do")
     ap.add_argument("--who", default="", help="only these people, with commas")
@@ -393,6 +399,7 @@ def main():
     ap.add_argument("--redo", action="store_true", help="make the chosen lines again even if they are finished")
     ap.add_argument("--chain", action="store_true", help="phone / radio / room are in the files (without it the game does that itself)")
     ap.add_argument("--keep", action="store_true", help="keep all takes as wav in outdir/takes")
+    ap.add_argument("--quick", action="store_true", help="do not ask which take sounds more natural (0.5 GB less, a little faster)")
     ap.add_argument("--list", action="store_true", help="only say what there is to do")
     ap.add_argument("--refinish", action="store_true", help="only the last step again (throat, chain, loudness) from the saved codes, fast")
     ap.add_argument("--decoder", default="keep2_plain", choices=["keep2_plain", "full_mr"], help="with --refinish: full_mr = the big decoder")
@@ -456,9 +463,9 @@ def main():
             r = rep[l["id"]] = dict(rep[i], file=l["id"] + ".wav", by=l["by"], src=l["src"])
             store()
         if r and r.get("key") == l["key"] and not a.redo and (not r.get("file") or os.path.exists(os.path.join(out, r["file"]))):
-            if r["ok"]:
+            if r["ok"] and r.get("takes", 1) >= a.best:
                 continue
-            tired = r.get("rounds", 1) >= a.rounds                # had all its rounds in an earlier run: a new run tries again with other seeds
+            tired = r["ok"] or r.get("rounds", 1) >= a.rounds     # had its rounds in an earlier run: a new run tries again with other seeds
             l["old"], l["rnd"], l["again"] = r, 0 if tired else r.get("rounds", 1), r.get("again", 0) + tired
         if a.redo:
             l["again"] = (r or {}).get("again", 0) + 1            # other seeds than the last time
@@ -480,7 +487,7 @@ def main():
     def child(mode, part, rnd, each):
         """Runs the listener (or the finisher) as an own process and takes its answers line by line into report.json."""
         jf = os.path.join(work, "job.json")
-        json.dump(dict(cast=os.path.abspath(a.cast), out=out, work=work, round=rnd, takes=a.takes, keep=a.keep, dry=a.dry, decoder=a.decoder,
+        json.dump(dict(cast=os.path.abspath(a.cast), out=out, work=work, round=rnd, takes=a.takes, keep=a.keep, dry=a.dry, decoder=a.decoder, natural=not a.quick,
                        lines=part), open(jf, "w", encoding="utf-8"), ensure_ascii=False)
         p = subprocess.Popen([sys.executable, os.path.abspath(__file__), mode, jf], stdout=subprocess.PIPE, text=True, env=env)
         for s in p.stdout:

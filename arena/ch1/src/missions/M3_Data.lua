@@ -47,7 +47,7 @@ return {
 	},
 	kinds = {
 		-- they see as far as you do, but they never notice a man between the sheets by themselves. After a shot that was heard they shoot badly over 180 studs: you have time for the wall
-		Soldier = { sight = 260, hearLoud = 0, hearQuiet = 0, hit = { 0.2, 0.16 }, burst = { 5, 10 }, pause = { 0.7, 1.5 } },
+		Soldier = { sight = 260, hearLoud = 0, hearQuiet = 0, hit = { 0.2, 0.13 }, burst = { 5, 10 }, pause = { 0.7, 1.5 } },
 	},
 	loops = {
 		M3_3 = { { mark = "M3_3b", from = 2, to = 2, ["do"] = "stand", speed = 3.6 }, { mark = "M3_3", from = 2, to = 2, ["do"] = "stand", speed = 3.6 } }, -- 9 s each way: M3 writes the speed out of the length of his roof

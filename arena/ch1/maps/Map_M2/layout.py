@@ -226,12 +226,13 @@ for x, s in ((-13.97, -1), (-9.37, 1)): racks(x, s, (25.9, 15.7, -3.1, -13.3), (
 for x, s in ((9.37, -1), (13.97, 1)): racks(x, s, (25.9,), ("RackBoxes",)); racks(x, s, (7.1, -3.1), ("RackLow",))      # low ones: over them one sees the lit window from the door
 racks(33.1, -1, (23.5, 13.3, 3.1, -7.1), ("RackBoxes", "RackSacks"))
 # lane 1: salt, moonlight, long and easy
-for x, z, y in ((-18.3, 22.0, 4), (-28.7, 10, -6), (-18.4, -5.5, 8)): prop("SaltPallet", x, F, z, y)
-prop("PalletStack", -28.6, F, -12.5, 3); prop("SackHeap", -28.5, F, 25.0, 20); prop("SaltPallet", -22.2, F, -26.5, 86)
+for x, z, y in ((-18.3, 22.0, 4), (-28.7, 10, -6), (-18.3, -15.5, 8)): prop("SaltPallet", x, F, z, y)
+prop("SaltTower", -24.4, F, -6.5, 5)      # stands in the middle: he goes past it on one side, you on the other
+prop("PalletStack", -28.8, F, -16.5, 3); prop("SackHeap", -28.5, F, 25.0, 20); prop("SaltPallet", -22.2, F, -26.5, 86)
 # lane 2: cartons and goods, the way of the forklift, at its end the light under the gate
 prop("HoistStack", 4.6, F, 27.5, 0); prop("SaltPallet", -4.9, F, 16.5, 92); prop("CartonWall", 5.0, F, 5.2, 90); prop("SaltPallet", -4.9, F, -8, 86); prop("PalletStack", 4.9, F, -12.5, 94)
 # lane 3: under the cage, then lamp, camera and man together
-prop("CartonWall", 18.2, F, 25.5, 90); prop("SaltPallet", 28.6, F, 17.5, 88); prop("CartonWall", 18.3, F, 8.0, 90); prop("SaltPallet", 28.6, F, -3.0, 94); prop("PalletStack", 18.4, F, -6.8, 90); prop("SaltPallet", 31.0, F, -17.5, 90)
+prop("SaltPallet", 18.7, F, 35.0, 90); prop("CartonWall", 18.2, F, 25.5, 90); prop("SaltPallet", 28.6, F, 17.5, 88); prop("CartonWall", 18.3, F, 8.0, 90); prop("SaltPallet", 28.6, F, -3.0, 94); prop("PalletStack", 18.4, F, -6.8, 90); prop("SaltPallet", 31.0, F, -17.5, 90)
 # behind the door: two pallets, from there one sees all three lanes and nobody sees you
 prop("SaltPallet", -15.2, F, 38.4, 3); prop("SaltPallet", -4.6, F, 37.4, -5); prop("Cartons", 12, F, 42.5, 0); prop("SaltPallet", 25, F, 41, 0); prop("SaltPallet", 31.6, F, 36, 90)
 # north: crate 9 under the deck, the forklift, cover before the gate
@@ -287,6 +288,7 @@ for x in range(-40, 41, 10): box("FencePost", x - .13, x + .13, 0, 8.6, 106.87, 
 box("FenceEndW", -42, -40, 0, 14, 106.5, 107.5, "brick", "Buildings"); box("FenceEndE", 40, 42, 0, 14, 106.5, 107.5, "brick", "Buildings")
 box("RoadWallW", -140, -9.6, 0, 11, 131, 132, "brick", "Buildings"); box("RoadWallE", 3.6, 140, 0, 11, 131, 132, "brick", "Buildings"); box("RoadNorthW", -140, -42, 0, 14, 106, 107, "brick", "Buildings"); box("RoadNorthE", 42, 140, 0, 14, 106, 107, "brick", "Buildings")
 prop("ContRust", -13.7, 0, 142, 90, n="ContApronW"); prop("ContPetrol", 7.7, 0, 142, 90, n="ContApronE"); box("ApronEnd", -9.6, 3.6, 0, 11, 143, 144, "brick", "Buildings")
+noway(-42, -31.6, 12, 34, 45, 46.4); noway(-41.4, -41, 8, 34, 46, 107); noway(41, 41.4, 8, 34, 46, 107); noway(-26.4, 42, 12, 34, 52.6, 53); noway(-31.5, -31.2, 6, 34, 46, 62); noway(-26.8, -26.5, 6, 34, 46, 62)
 noway(-40, 40, 8.2, 30, 106.7, 107.3); noway(-30.4, -30, 0, 30, 107, 131); noway(30, 30.4, 0, 30, 107, 131); noway(-42, 42, 11, 30, 130.7, 131)
 
 # ===== QUAY: the fight, 60 studs from the gate to the van. Two ways past the truck: 7 wide along the wall, 13 wide along the water

@@ -477,7 +477,7 @@ def load(name): reset(); bpy.ops.wm.open_mainfile(filepath=f'{WORK}/{name}.blend
 
 
 # ---------------------------------------------------------------- files
-def write(name, meshes, note='', collide=(), hinges=(), lights=(), tags=(), kind=None, pivot='middle of the foot', attrs=None, skins=None, poses=None, family='docks'):
+def write(name, meshes, note='', collide=(), hinges=(), lights=(), tags=(), kind=None, pivot='middle of the foot', attrs=None, skins=None, poses=None, spots=None, family='docks'):
     """meshes = {part: (object, how)}, how = {'set': 'DK_Van'} or {'color': [r,g,b], 'material': 'Neon' | 'Glass', 'transparency': t}. One FBX and one entry in models.json"""
     hinges = [dict(h) for h in hinges]
     obs = []; info = {}; tot = 0; allv = []
@@ -515,6 +515,7 @@ def write(name, meshes, note='', collide=(), hinges=(), lights=(), tags=(), kind
     if attrs: e['attributes'] = attrs
     if skins: e['skins'] = skins
     if poses: e['poses'] = poses
+    if spots: e['spots'] = spots
     if note: e['note'] = note
     base.put_model(e); print('wrote', name, tot, 'triangles', e['size'], {k: v['triangles'] for k, v in info.items()}, flush=True); return e
 

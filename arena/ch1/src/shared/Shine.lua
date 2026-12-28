@@ -311,7 +311,7 @@ function Shine.add(id, f)
 	if byId[id] then
 		drop(byId[id])
 	end
-	local pos = f.pos or f.light and f.light.Parent.WorldPosition or Vector3.zero
+	local pos = f.pos or f.light and f.light.Parent and f.light.Parent.WorldPosition or Vector3.zero
 	local row = band(id, f.top or pos.Y + 0.25, f.low or pos.Y - 0.25, f.width or 0.9, f.tilt or 7, f.strength or 1, f.picture or "Glint", f.colour or f.light and f.light.Color or Color3.new(1, 1, 1))
 	row.light, row.power = f.light, 1
 	row.b0 = math.max(1, f.light and (f.light:GetAttribute("B0") or f.light.Brightness) or 50)

@@ -112,7 +112,7 @@ end
 -- ===== pieces =====
 local P = {}
 function P.hill()
-	if KIND == "wrong" then use("rifle", true) go("Sniper") go("HILL") end
+	if KIND == "wrong" then use("rifle", true) use("van", true) end
 	if FACTS[KIND] and FACTS[KIND].bags == 0 then nap(3) if lives("M6_6") then wrong("somebody goes home without a bag") end else heard("M6_6_01", 40) heard("M6_6_02", 20) end
 	heard("M6_ROSA_03", 30)
 	if KIND ~= "wrong" then wait4(function() return usable("van") end, 10, "the photo") use("van") nap(2) tell("away:photo5") end -- wrong: he does not take it, she gives it to him
@@ -137,7 +137,7 @@ function P.roof_loud()
 end
 function P.down() go("CutTop", "CutLow", "Ditch", "UnderRoad") if FACTS[KIND] and FACTS[KIND].bags == 0 then if lives("home") then wrong("men go home without bags") end elseif not lives("home") then wrong("nobody goes home over the bridge") end go("GARDEN") use("cellar", true) use("chain") nap(1.2) end
 function P.kitchen() -- from the gate to the kitchen door
-	crouch(true) go("GardenHide2") heard("M6_10_06", 40) crouch(false)
+	crouch(true) go("GardenHide2") heard("M6_10_07", 40) crouch(false)
 	fall("M6_5") fall("M6_6G") go("NUEVO")
 	heard("M6_YOU_01", 25) nap(1) go("KITCHEN")
 end
@@ -150,7 +150,7 @@ function P.marble_loud() go("HALLM") nap(1) if not REAL then set("M6_7", "combat
 	if REAL then more:InvokeServer("shot") fight({ "M6_7", "M6_8", "M6_9S", "M6_10", "M6_11", "M6_12", "M6_13" }) else for _, n in { "M6_7", "M6_8", "M6_9S", "M6_10", "M6_11", "M6_12", "M6_13" } do fall(n, "shot") end end
 	if not flag("loudHouse") then wrong("nobody came down") end go("CARDS") end
 function P.cards()
-	crouch(true) go("ROOM1" and "M6_11") if not flag("loudHouse") then heard(FACTS[KIND] and (FACTS[KIND].bags or 1) >= 2 and "M6_11_02" or "M6_12_01", 15) end
+	crouch(true) go("ROOM1" and "M6_11") if not flag("loudHouse") then heard(FACTS[KIND] and (FACTS[KIND].bags or 1) >= 2 and "GONE_M6_11_02" or "GONE_M6_12_01", 15) end
 	use("longdoor", true)
 	for _, n in { "M6_13", "M6_12", "M6_11" } do fall(n) end crouch(false)
 	go("M6_12") use("cards") nap(1) tell("away:cards") nap(0.4)

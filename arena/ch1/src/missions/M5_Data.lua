@@ -42,7 +42,7 @@ D.men = {
 	M5_3 = { kind = "Gunman", group = "house", voice = "V6", model = "GUARD_B" },
 	M5_4 = { kind = "Gunman", group = "house", voice = "V7", model = "GUARD_C" },
 	M5_5 = { kind = "Soldier", group = "press", voice = "V2" }, -- alone: the press covers every shot
-	M5_6 = { kind = "Soldier", group = "w1", mark = "M5_4_2", voice = "V3", light = "dark", says = { spot = "M5_6_03" } },
+	M5_6 = { kind = "Soldier", group = "w1", mark = "M5_4_2", voice = "V3", light = "dark", says = { spot = "M5_6_02" } },
 	M5_7 = { kind = "Soldier", group = "w1", mark = "M5_4_1", voice = "V4", light = "dark", says = { push = "M5_7_02", pin = "M5_7_02" } },
 	M5_8 = { kind = "Soldier", group = "w2", voice = "V8", light = "dark" },
 	M5_9 = { kind = "Soldier", group = "w2", mark = "CorridorIn", voice = "V1", light = "dark" },
@@ -61,7 +61,7 @@ D.temper = {
 D.cues = {
 	M5_10_01 = { act = "nod", len = 0.8 },
 	M5_COUNTER_F_03 = { look = "you" },
-	M5_ROSA_01 = { act = "point", len = 1.2 },
+	M5_ROSA_02 = { act = "point", len = 1.2 },
 }
 D.fists = { -- his way to fight, as a line of FightRules.MAN and one of FightRules.MOOD: slow, every blow told long before, two of them and you lie
 	man = { big = { life = 170, hard = 4.4, sloppy = 0.5, tell = 1.35, poise = 220, moods = { { 1, "big" } }, ends = 0, how = "beaten", circle = 1.4, stance = 1.25, first = { "power" } } },

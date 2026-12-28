@@ -53,6 +53,7 @@ local LOOK = {
 	-- motion of the approved menu
 	out = 0.15, into = 0.25, pop = { 0.96, 0.3, S.Quint, D.Out }, after = 0.12, flash = { 0.65, 0.4, S.Quad, D.Out },
 	quick = 0.12, sure = 2.5,
+	book = 3, -- s the first page waits at most for what he has done so far
 }
 local ALL = { "camera", "look", "move", "act", "arms", "hud" }
 local SEEN = { "look", "move", "act", "hud" } -- the pause: his hands and the picture stay
@@ -673,7 +674,7 @@ function build.Settings(p)
 	local tabs, sheets = {}, {}
 	local function row(sheet, i, e)
 		local name, word, values = e[1], e[2], e[3]
-		local r = { enabled = true }
+		local r = { enabled = true, o = { red = i == 1 } } -- pad and keys begin on the first row
 		r.gui = make("TextButton", sheet, { Name = name, Text = "", AutoButtonColor = false, Selectable = false, BackgroundColor3 = C.WHITE, BackgroundTransparency = 0.95, BorderSizePixel = 0, Position = UDim2.fromOffset(LOOK.left, (i - 1) * (l.h + l.gap)), Size = UDim2.fromOffset(l.w, l.h) })
 		corner(r.gui)
 		local edge = make("UIStroke", r.gui, { Color = C.WHITE, Transparency = 0.88, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
@@ -790,6 +791,12 @@ function build.Settings(p)
 		end
 		function t.look(_, on)
 			t.word:color((on or at == i) and C.W or C.GREY)
+		end
+		function t.side(_, by)
+			local to = tabs[at + by]
+			if to then
+				to.press()
+			end
 		end
 		t.gui.Activated:Connect(t.press)
 		tabs[i] = t
@@ -1017,9 +1024,17 @@ function Menus.main()
 	bg.Visible = true
 	go("Main")
 end
-function Menus.start(own)
+function Menus.start(own) -- the dark ground is there already. The first page waits for his book, so that PLAY does not turn into CONTINUE before his eyes
 	open(own)
-	Menus.main()
+	take("main")
+	mouse.Visible = true
+	local stop, mine = os.clock() + LOOK.book, turn
+	while (next(Settings.book()) == nil or Settings.book().ready == false) and os.clock() < stop do
+		task.wait()
+	end
+	if turn == mine then
+		go("Main")
+	end
 end
 function Menus.select()
 	open()

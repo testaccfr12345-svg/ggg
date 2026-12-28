@@ -26,7 +26,7 @@ def stringer(name, n):
     s = Shape(); L = n * T; Hh = n * R; o = [(.10, 0), (.10, .62), (-L + .02, Hh + .55), (-L - .02, Hh + .55), (-L - .02, Hh - .45), (-.62, 0)]
     s.prism([(z, y) for z, y in o], -.05, .05, 'stairpaint', .015, plane='zy', twin='x', grain='z'); A.add(name, s, cull=False)
 stringer('str8', 8); stringer('str16', 16)
-s = Shape(); s.box((0, 1.75, 0), (.16, 3.0, .16), 'stairpaint', .02, skip='y', grain='y'); A.add('bal', s, cull=False)
+s = Shape(); s.box((0, 1.75, 0), (.16, 3.0, .16), 'stairpaint', .02, skip='yY', grain='y', edges='y'); A.add('bal', s, cull=False)
 s = Shape(); s.box((0, 1.95, 0), (.42, 3.9, .42), 'stairwood', .03, skip='y', grain='y'); s.box((0, 3.98, 0), (.58, .12, .58), 'stairwood', .03); s.lathe((0, 4.04, 0), [(.11, 0), (.22, .20), (.20, .36), (0, .50)], 'stairwood', 8); A.add('newel', s)
 def handrail(name, d): L = Vector(d).length; s = Shape(); s.sweep([(0, 0, 0), tuple(d)], [(-.13, 0), (-.16, .06), (-.13, .16), (0, .20), (.13, .16), (.16, .06), (.13, 0), (-.13, 0)], 'stairwood', up=(0, 1, 0), soft=True, caps=True); A.add(name, s, floating=True, cull=False)
 handrail('hr8', (0, 8 * R, -8 * T)); handrail('hr16', (0, 16 * R, -16 * T)); handrail('hrl', (0, 0, -W + .2))

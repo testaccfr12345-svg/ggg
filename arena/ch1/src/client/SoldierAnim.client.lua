@@ -566,7 +566,7 @@ end)
 function onAttribute(r, name)
 	if name == "BarkAt" then
 		if r.a.BarkGroup and not r.fall then
-			Voice.bark(r.m, r.a.BarkGroup)
+			Voice.bark(r.m, r.a.BarkGroup, r.a.BarkGroup == "down" and r.a.BarkName or nil)
 		end
 	elseif name == "Light" then
 		if r.a.Light and not r.lamp and not r.fall then
