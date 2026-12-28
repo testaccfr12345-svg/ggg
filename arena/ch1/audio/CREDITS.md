@@ -3,7 +3,7 @@
 Every sound of the game is cut out of a real recording that its author gave away under **Creative Commons 0 1.0** (public domain, https://creativecommons.org/publicdomain/zero/1.0/): free for a game that earns money, no name has to be shown. The licence was read on the page of every single recording on the day in the table. Nothing is generated, nothing has a voice with words in it, nothing is an instrument.
 Numbers under 690000 only (older than mid 2023), so nothing comes out of a sound generator. Exact seconds of every cut: `pieces.json`.
 
-298 recordings by 198 people of freesound.org:
+299 recordings by 199 people of freesound.org:
 
 | recording | title | by | licence, read on | used in |
 |---|---|---|---|---|
@@ -250,7 +250,7 @@ Numbers under 690000 only (older than mid 2023), so nothing comes out of a sound
 | [572431](https://freesound.org/people/TRP/sounds/572431/) | 180721 Bug zapper electical bursts cottage outside.flac | TRP | [CC0 1.0](http://creativecommons.org/publicdomain/zero/1.0/), 2026-12-28 | `film_letter` |
 | [572443](https://freesound.org/people/TRP/sounds/572443/) | 180806 Thunder, distant rolling boomy, rain drops TORONTO.flac | TRP | [CC0 1.0](http://creativecommons.org/publicdomain/zero/1.0/), 2026-12-28 | `thunder` |
 | [574204](https://freesound.org/people/mucky_pete7/sounds/574204/) | LOCK AND KEY 1.wav | mucky_pete7 | [CC0 1.0](http://creativecommons.org/publicdomain/zero/1.0/), 2026-12-28 | `dial_deep`, `key_turn` |
-| [575236](https://freesound.org/people/TRP/sounds/575236/) | Various alarm bell rings, harsh metallic 08.mp3 | TRP | [CC0 1.0](http://creativecommons.org/publicdomain/zero/1.0/), 2026-12-28 | `alarm_bell`, `spot_alarm` |
+| [575236](https://freesound.org/people/TRP/sounds/575236/) | Various alarm bell rings, harsh metallic 08.mp3 | TRP | [CC0 1.0](http://creativecommons.org/publicdomain/zero/1.0/), 2026-12-28 | `alarm_bell` |
 | [576448](https://freesound.org/people/TRP/sounds/576448/) | Glass eat walk crack break, 10.flac | TRP | [CC0 1.0](http://creativecommons.org/publicdomain/zero/1.0/), 2026-12-28 | `prop_shards` |
 | [580642](https://freesound.org/people/The_Runner_01/sounds/580642/) | Dock Ambience.wav | The_Runner_01 | [CC0 1.0](http://creativecommons.org/publicdomain/zero/1.0/), 2026-12-28 | `spot_water` |
 | [581123](https://freesound.org/people/Fission9/sounds/581123/) | Distant Thunder 2 | Fission9 | [CC0 1.0](http://creativecommons.org/publicdomain/zero/1.0/), 2026-12-28 | `thunder` |
@@ -303,5 +303,6 @@ Numbers under 690000 only (older than mid 2023), so nothing comes out of a sound
 | [675628](https://freesound.org/people/craigsmith/sounds/675628/) | S25-15 Cocking bolt-action rifle; indoors.wav | craigsmith | [CC0 1.0](http://creativecommons.org/publicdomain/zero/1.0/), 2026-12-28 | `awm_bolt` |
 | [676827](https://freesound.org/people/fthgurdy/sounds/676827/) | Engine choking (exhaust) | fthgurdy | [CC0 1.0](http://creativecommons.org/publicdomain/zero/1.0/), 2026-12-28 | `generator_cough` |
 | [677157](https://freesound.org/people/ser%C3%B8ut%C5%8Dnin--depriv%C9%99d/sounds/677157/) | Pistol or revolver dropped on floor 3x | serøutōnin--deprivəd | [CC0 1.0](http://creativecommons.org/publicdomain/zero/1.0/), 2026-12-28 | `pistol_fall` |
+| [678345](https://freesound.org/people/msx2plus/sounds/678345/) | fire alarm bell | msx2plus | [CC0 1.0](http://creativecommons.org/publicdomain/zero/1.0/), 2026-12-28 | `spot_alarm` |
 | [686069](https://freesound.org/people/20deabril/sounds/686069/) | Rooftop ambience morning city | 20deabril | [CC0 1.0](http://creativecommons.org/publicdomain/zero/1.0/), 2026-12-28 | `bed_day` |
 | [689998](https://freesound.org/people/Kinoton/sounds/689998/) | Pigeon, Flies Away, Flapping Wings | Kinoton | [CC0 1.0](http://creativecommons.org/publicdomain/zero/1.0/), 2026-12-28 | `far_wings` |

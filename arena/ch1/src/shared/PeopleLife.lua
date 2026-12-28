@@ -6,8 +6,9 @@
 -- What he shall do stands in q, everything may be nil:
 --	at = CFrame of the root part (its middle 3 studs over the ground), ride = CFrame of the car he sits in: what he stands on moves with it
 --	pose = base pose (Life.POSES), act = name (Life.ACTS), actT = seconds since it began, actLen = seconds, gait = calm tired fast wounded_free sneaking run run_scared
---	hold = none knife phone box bag pistol rifle shotgun uzi light lightpistol laptop book key cup paper, look = Vector3 in the world, mood = calm tired afraid angry cold sad
+--	hold = none knife phone box bag pistol rifle shotgun uzi light lightpistol laptop book key cup paper photo radio coin hat broom umbrella sack shovel, look = Vector3 in the world, mood = calm tired afraid angry cold sad
 --	talk = { id, t = seconds since the line began, len = seconds, loud = 0..1, beats = { seconds of the loud words } }, hear = Vector3 of somebody who speaks
+--	newer = true: this pose was ordered after the act, it wins as soon as the act is over (else an act like sit_down keeps its own end pose)
 --	seat = CFrame of the middle of the seat (its height is where he sits), sit = pose on it, wheel = CFrame of the steering wheel
 --	table = height of what lies in front of him (world), door = studs from him to the wall or door in front, back = studs to the wall behind him, touch = { r = Vector3, l = Vector3 } exact places for his hands
 --	aim = 0..1, aimAt = Vector3, kick = 0..1, reload = 0..1 (share of the reload), ground = function(x, z, y) -> height of the floor there
@@ -319,6 +320,7 @@ function Life.new(who)
 	self.old = get("Old", "old") == true or self.way.old or false
 	self.fresh, self.t, self.at = true, self:dice(0, 60), nil
 	self.pace, self.lung = self:dice(0.96, 1.05), self:dice(0.92, 1.1)
+	self.alive = 1
 	self.chin, self.tilt, self.hang = self:dice(-0.03, 0.02) + (self.way.chin or 0), self:dice(-0.03, 0.03), self:dice(-0.03, 0.05)
 	-- where he is and how he goes
 	self.r, self.l = boot(1), boot(-1)
@@ -339,7 +341,7 @@ function Life.new(who)
 	-- the seven things that are blended
 	self.hip, self.tor, self.head, self.hr, self.er, self.hl, self.el = channel(), channel(), channel(), channel(), channel(), channel(), channel()
 	self.aHip, self.aTor, self.aHead, self.actWas = channel(), channel(), channel(), 0
-	self.srcR, self.srcL = nil, nil
+	self.srcR, self.srcL, self.rollR, self.rollL = nil, nil, { off = 0 }, { off = 0 }
 	-- eyes
 	self.eye = { y = 0, p = 0, y0 = 0, p0 = 0, y1 = 0, p1 = 0, t = 1, T = 1, dip = 0, wait = 0 }
 	self.lookAt, self.glanceY, self.glanceP, self.saw = self:dice(1, 3), 0, 0, nil
@@ -473,7 +475,7 @@ function Life:arrive(dt, q, b)
 end
 
 -- ----- what he shall do: base pose, act, mood -----
-local HOLDS = { box = "carry_box", bag = "carry_bag", rifle = "rifle_low", shotgun = "shotgun_low", uzi = "uzi_low", light = "light_low", book = "read", paper = "read", sack = "carry_sack", shovel = "shovel", cup = "carry_things", radio = "carry_things", hat = "carry_things", umbrella = "umbrella", broom = "sweep" }
+local HOLDS = { box = "carry_box", bag = "carry_bag", rifle = "rifle_low", shotgun = "shotgun_low", uzi = "uzi_low", light = "light_low", book = "read", paper = "read", photo = "read", sack = "carry_sack", shovel = "shovel", cup = "carry_things", radio = "carry_things", hat = "carry_things", umbrella = "umbrella", broom = "sweep" }
 function Life:choose(dt, q, b)
 	local mood = MOOD[q.mood] or MOOD.calm
 	b.mood, b.moodName = mood, MOOD[q.mood] and q.mood or "calm"
@@ -493,8 +495,10 @@ function Life:choose(dt, q, b)
 			act = nil
 		end
 	end
-	if act and act.pose then -- an act that ends in another base pose
-		name = t >= (act.at or 0) and (type(act.pose) == "function" and act.pose(q, name) or act.pose) or name
+	if act and act.pose then -- an act that ends in another base pose. A pose that was ordered after it wins as soon as it is over
+		if t >= (act.at or 0) and not (q.newer and t >= len) then
+			name = type(act.pose) == "function" and act.pose(q, name) or act.pose
+		end
 		if t >= len then
 			act = nil
 		end
@@ -516,6 +520,9 @@ function Life:choose(dt, q, b)
 	end
 	if act ~= self.act or act and t < (self.actT or 0) - 0.05 then
 		self.act, self.actId, self.stepsDone, self.struck = act, (self.actId or 0) + 1, 0, 0
+		if act and act.shifts then
+			self.legAt = 0
+		end
 		self.actSide, self.actOther = self:dice(0, 1) < 0.5 and -1 or 1, false
 		if act and not act.gives and (act.swap or act.r and not act.l and hold and not act.thing and not act.shows and not act.hides) then -- the hand that is free
 			local T = THING[hold]
@@ -608,7 +615,8 @@ function Life:choose(dt, q, b)
 	self.deep += (mood.deep * (1 + 2 * self.puff) - self.deep) * ease
 	self.air += dt * self.airRate * self.lung
 	local w = self.air * TAU
-	b.breath = sin(w) + 0.22 * sin(2 * w + 0.6) -- in is quicker than out
+	self.alive += ((pose.still and 0 or 1) - self.alive) * (1 - exp(-1.6 * dt)) -- he does not move any more
+	b.breath = (sin(w) + 0.22 * sin(2 * w + 0.6)) * self.alive -- in is quicker than out
 end
 
 -- ----- which walk, and what his body does with every stride -----
@@ -648,8 +656,12 @@ end
 function Life:gait(dt, q, b)
 	local G, mix = Clips.GAITS, self.gaits
 	local name = self:gaitName(q, b)
+	if self.only == name and not self.go and self.amp.p < 0.002 and b.speed < 0.5 and not self.fresh then -- he stands: nothing of a walk is seen
+		b.g, b.run = self.num, 0
+		return
+	end
 	local k = self.fresh and 1 or 1 - exp(-(b.speed > 0.4 and 4.5 or 2) * dt)
-	local tot = 0
+	local tot, only = 0, name
 	mix[name] = mix[name] or 0
 	for n, w in pairs(mix) do
 		w += ((n == name and 1 or 0) - w) * k
@@ -658,8 +670,10 @@ function Life:gait(dt, q, b)
 		else
 			mix[n] = w
 			tot += w
+			only = n == name and only or nil
 		end
 	end
+	self.only = only
 	local N, W, way, high = self.num, self.wave, self.flightWay, self.flightHigh
 	for key in pairs(N) do
 		N[key] = 0
@@ -1289,6 +1303,9 @@ function Life:gaze(dt, q, b)
 	if listens then
 		look = q.hear
 	end
+	if pose.still then
+		look = nil
+	end
 	local y, p
 	if look then
 		local d = self.at:PointToObjectSpace(q.ride and q.ride:PointToObjectSpace(look) or look) + V3(0, 3, 0) - (self.eyeAt or V3(0, 4.4, 0))
@@ -1325,6 +1342,9 @@ function Life:gaze(dt, q, b)
 		end
 		y = clamp(y, -FACE, FACE)
 		self.lookAt = self:dice(0.6, 1.6) -- when it is over
+	elseif pose.still then
+		self.lookAt, e.wy, e.wp = 1, 0, 0
+		y, p = 0, 0
 	else
 		self.lookAt -= dt
 		if self.lookAt <= 0 then
@@ -1391,7 +1411,7 @@ function Life:body(dt, q, b)
 	b.placeYaw = b.fixed and b.fyaw or b.goal
 	b.placeX, b.placeZ, b.R = b.fixed and b.fx or self.sx, b.fixed and b.fz or self.sz, b.R or CFrame.identity
 	-- the weight rests on one leg and stays there for a while
-	self.legAt -= dt
+	self.legAt -= dt * self.alive
 	if self.legAt <= 0 then
 		local other = self.leg > 0 and -1 or 1
 		self.leg, self.legAt, self.shifts = other * self:dice(0.75, 1.1), self:dice(5, 12) * mood.stir * (self.way.still or 1), not self.shifts
@@ -1424,7 +1444,7 @@ function Life:body(dt, q, b)
 	local shove = go(self.shove, ZERO, K.push)
 	local thud = go(self.thud, 0, K.thud)
 	local breath = b.breath * self.deep * (act and act.still and 0.2 or 1)
-	local t1, t2 = sin(t * 0.83) + 0.6 * sin(t * 1.37 + 1.7), sin(t * 0.71 + 0.9) + 0.6 * sin(t * 1.21 + 4.1)
+	local t1, t2 = (sin(t * 0.83) + 0.6 * sin(t * 1.37 + 1.7)) * self.alive, (sin(t * 0.71 + 0.9) + 0.6 * sin(t * 1.21 + 4.1)) * self.alive
 	b.t1, b.t2 = t1, t2
 	-- what the act and his talking do with it
 	local hipA, torA, headA = ZERO, ZERO, ZERO
@@ -1639,7 +1659,7 @@ THING = {
 	rifle = { arm = "r", gun = "rifle", long = true }, shotgun = { arm = "r", gun = "shotgun", long = true }, uzi = { arm = "r", gun = "uzi", long = true },
 	box = { arm = "r", how = "box" }, bag = { arm = "r", how = "bag" },
 	knife = { arm = "r", fist = frame(V3(-0.10, -1.02, -0.34), V3(0, -0.55, -0.83), V3(-1, 0, 0)) },
-	laptop = { arm = "r", how = "under" }, book = { arm = "l", how = "open" }, paper = { arm = "l", how = "open" }, sack = { arm = "r", how = "shoulder" }, shovel = { arm = "r", how = "spade" }, cup = { arm = "r", how = "up" }, key = { arm = "r", how = "up" }, radio = { arm = "r", how = "up", fist = frame(V3(-0.10, -1.06, -0.36), V3(0, -1, 0), V3(0, 0, -1)) }, coin = { arm = "r", how = "up" }, hat = { arm = "r", how = "up" },
+	laptop = { arm = "r", how = "under" }, book = { arm = "l", how = "open" }, paper = { arm = "l", how = "open" }, photo = { arm = "l", how = "open", tall = 0.27 }, sack = { arm = "r", how = "shoulder" }, shovel = { arm = "r", how = "spade" }, cup = { arm = "r", how = "up" }, key = { arm = "r", how = "up" }, radio = { arm = "r", how = "up", fist = frame(V3(-0.10, -1.06, -0.36), V3(0, -1, 0), V3(0, 0, -1)) }, coin = { arm = "r", how = "up" }, hat = { arm = "r", how = "up" },
 	broom = { arm = "r", how = "pole" }, umbrella = { arm = "r", how = "roof" }, handset = { arm = "r", fist = frame(V3(-0.12, -1.10, -0.34), FRONT, DOWN) },
 }
 Life.THINGS = THING
@@ -1670,7 +1690,7 @@ local PLACE = { -- where it is (chest space). arm = the block, h = end of the ha
 	open = function(self, b, h, d) -- a book or a paper: he could read it
 		local eye = (self.J.neck * V3(0, 0.15, -0.45) - h).Unit
 		local top = (d * V3(0.4, 0, 1) + V3(0, 0.25, 0)).Unit
-		return frame(h + d * 0.12 + V3(0.16, 0.50, 0), eye - top * eye:Dot(top), top)
+		return frame(h + d * 0.12 + V3(0.16, THING[b.thing].tall or 0.50, 0), eye - top * eye:Dot(top), top)
 	end,
 	mouth = function(self) -- a radio in front of his mouth
 		return self.J.neck * frame(V3(0.16, -0.40, -0.86), V3(0.12, 1, 0.1), V3(0, -0.1, 1))
@@ -1809,6 +1829,7 @@ function Life:thing(dt, b, first) -- J.grip: the thing on its arm. first = only 
 	end
 	J.thing, J.grip, J.gripArm = name, self.held, T.arm
 end
+local SPIN = rad(560)
 function Life:hands(dt, q, b)
 	local J, W, act, pose, gait = self.J, self.wave, b.act, b.pose, min(b.gait, 1)
 	local chest, R = b.chest, b.R
@@ -1817,7 +1838,7 @@ function Life:hands(dt, q, b)
 	b.shrug = shrug
 	-- hanging arms hang down, also when the chest leans
 	local flat = CFrame.Angles(0, b.face, 0)
-	local loose = flat:Lerp(R, 0.45)
+	local loose
 	local T = b.thing and THING[b.thing]
 	b.two = T and T.gun and (pose.gun or T.long) and not (act and act.oneHand) or false
 	if b.two then
@@ -1908,7 +1929,8 @@ function Life:hands(dt, q, b)
 				v = v:Lerp(V3(W[base], W[base + 1], W[base + 2]), gait)
 				e = e:Lerp(V3(W[base + 3], W[base + 4], W[base + 5]), gait)
 			end
-			local M = gait > 0 and loose:Lerp(R, b.run) or loose
+			loose = loose or flat:Lerp(R, 0.45 + 0.55 * (gait > 0 and b.run or 0))
+			local M = loose
 			hand = sh + M * (v * ARM) + sway * (0.5 * (1 - 0.5 * gait)) + V3(0, 0, b.t2 * 0.006)
 			elbow = M * e
 			src = "hang"
@@ -1964,8 +1986,27 @@ function Life:hands(dt, q, b)
 		if n > long then
 			hand = sh + d * ((long + 0.10 * (1 - exp((long - n) / 0.10))) / n)
 		end
-		local arm = lay(hand, armDir(hand, sh, elbow), R.RightVector)
-		J[i == 1 and "rs" or "ls"] = chest:Inverse() * arm
+		local arm = chest:Inverse() * lay(hand, armDir(hand, sh, elbow), R.RightVector)
+		-- an arm that reaches behind his neck would spin about itself like a drill: it turns after, never quicker than a wrist does
+		local was, u, x = i == 1 and self.rollR or self.rollL, arm.UpVector, arm.RightVector
+		if was.x and not self.fresh then
+			local off = was.off
+			if not (src == "gun" and b.two) then
+				local old = was.x - (was.u + u) * (u:Dot(was.x) / (1 + max(was.u:Dot(u), -0.9)))
+				off = atan2(x:Cross(old):Dot(u), x:Dot(old))
+			end
+			local most = abs(off)
+			if most > 2e-3 then
+				off *= 1 - min(1, dt * SPIN * (1 - exp(-40 * most / SPIN)) / most)
+				arm *= CFrame.Angles(0, off, 0)
+				x = arm.RightVector
+			else
+				off = 0
+			end
+			was.off = off
+		end
+		was.u, was.x = u, x
+		J[i == 1 and "rs" or "ls"] = arm
 		if i == 1 then
 			self:thing(dt, b, true)
 		end
@@ -2160,7 +2201,7 @@ pose("lean_wall", "stand", { wall = true, turns = false, exact = true, hip = { 0
 pose("hold_wall", "stand", { turns = false, exact = true, hip = { 0.06, 1.88, -0.02 }, tor = { -11, 0, -3 }, head = { -12, 0, 0 }, feet = { r = { 0.50, 0.30, -0.10 }, l = { -0.52, -0.42, 0.10 } }, load = -0.6, r = at("d", 0.92, 3.95, -1.92, 0.35, -0.45, 0.8) })
 pose("lean_rail", "stand", { turns = false, exact = true, hip = { 0, 1.86, 0.16 }, tor = { -17, 0, 1 }, head = { 4, 0, 0 }, feet = { r = { 0.54, 0.34, -0.12 }, l = { -0.52, 0.02, 0.10 } }, load = 0.6, r = at("t", 0.66, 3.20, -1.62, 0.55, 0.30, 0.9), l = at("t", -0.60, 3.20, -1.66, -0.55, 0.30, 0.9) })
 pose("work_bench", "stand", { turns = false, exact = true, eyes = "work", eyesP = -0.48, hip = { 0, 1.90, 0.02 }, tor = { -13, 0, 0 }, feet = { r = { 0.55, 0.12, -0.14 }, l = { -0.52, -0.22, 0.08 } }, r = at("t", 0.60, 3.20, -1.70, 0.45, 0.55, 0.8), l = at("t", -0.72, 3.20, -1.62, -0.45, 0.55, 0.8) })
-pose("hands_table", "stand", { upper = true, turns = false, exact = true, hip = { 0, 1.89, 0.10 }, tor = { -20, 0, 0 }, head = { 7, 0, 0 }, feet = { r = { 0.56, 0.26, -0.12 }, l = { -0.54, 0.06, 0.10 } }, r = at("t", 0.98, 3.20, -1.58, 0.28, 0.85, 0.45), l = at("t", -0.98, 3.20, -1.58, -0.28, 0.85, 0.45), sit = { tor = { -9, 0, 0 }, r = at("t", 0.72, 3.20, -1.28, 0.6, 0.02, 0.9), l = at("t", -0.72, 3.20, -1.34, -0.6, 0.02, 0.9) } })
+pose("hands_table", "stand", { upper = true, turns = false, exact = true, hip = { 0, 1.89, 0.10 }, tor = { -20, 0, 0 }, head = { 7, 0, 0 }, feet = { r = { 0.56, 0.26, -0.12 }, l = { -0.54, 0.06, 0.10 } }, r = at("t", 0.74, 3.20, -1.58, 0.42, 0.78, 0.45), l = at("t", -0.72, 3.20, -1.62, -0.42, 0.78, 0.45), sit = { tor = { -9, 0, 0 }, r = at("t", 0.52, 3.20, -1.32, 0.6, 0.02, 0.9), l = at("t", -0.50, 3.20, -1.40, -0.6, 0.02, 0.9) } })
 pose("type", "stand", { upper = true, turns = false, exact = true, eyes = "work", eyesP = -0.34, hip = { 0, 1.92, 0.02 }, tor = { -8, 0, 0 }, feet = { r = { 0.54, 0.10, -0.12 }, l = { -0.52, -0.10, 0.10 } }, r = at("t", 0.52, 3.27, -1.62, 0.55, 0.20, 0.9), l = at("t", -0.52, 3.27, -1.62, -0.55, 0.20, 0.9), sit = { tor = { -6, 0, 0 } }, works = "type" })
 pose("warm", "stand", { upper = true, exact = true, eyes = "work", eyesP = -0.35, hip = { 0, 1.91, 0.03 }, tor = { -9, 0, 0 }, r = at("c", 0.54, 0.10, -1.55, 0.45, -0.35, 0.9), l = at("c", -0.52, 0.12, -1.50, -0.45, -0.35, 0.9), T = 0.8 })
 pose("atback", "stand", { upper = true, tor = { -1, 0, -1.5 }, r = at("c", 1.10, -0.92, 0.66, 0.55, 0.95, -0.15), l = at("c", -1.56, -0.98, -0.28, -0.05, 1, 0.25), T = 0.45 })
@@ -2189,9 +2230,10 @@ pose("sit_chair", "seat", { hip = { 0, 0.20, -0.34 }, tor = { -2, 0, 0 }, feet =
 pose("sit_stool", "seat", { hip = { 0, 0.18, -0.10 }, tor = { -9, 0, 0 }, head = { 3, 0, 0 }, feet = { r = { 0.66, 0.08, -0.16 }, l = { -0.62, -0.10, 0.14 } }, r = at("s", 0.70, 0.42, -1.20, 0.45, 0.6, 0.7), l = at("s", -0.76, 0.40, -1.10, -0.45, 0.6, 0.7) })
 pose("sit_back", "seat", { hip = { 0, 0.20, -0.46 }, tor = { 13, 0, -2 }, head = { -8, 0, 0 }, feet = { r = { 0.64, -0.10, -0.14 }, l = { -0.58, 0.06, 0.10 } }, r = at("s", 1.32, 0.86, -0.90, 0.10, 0.55, 0.9), l = at("s", -1.32, 0.86, -0.90, -0.10, 0.55, 0.9) }) -- like a man who owns the chair: arms on the rests
 pose("sit_lean", "seat", { hip = { 0, 0.20, -0.30 }, tor = { -25, 0, 0 }, head = { 13, 0, 0 }, feet = { r = { 0.70, 0.12, -0.16 }, l = { -0.66, -0.02, 0.14 } }, r = at("s", 0.50, 0.66, -1.62, 0.62, 0.45, 0.8), l = at("s", -0.46, 0.60, -1.70, -0.62, 0.45, 0.8) }) -- elbows on the knees
-pose("sit_table", "seat", { hip = { 0, 0.20, -0.36 }, tor = { -8, 0, 0 }, head = { 2, 0, 0 }, feet = { r = { 0.56, 0.10, -0.10 }, l = { -0.54, 0.0, 0.10 } }, r = at("t", 0.62, 3.20, -1.34, 0.62, 0.04, 0.9), l = at("t", -0.60, 3.20, -1.42, -0.62, 0.04, 0.9) })
+pose("sit_table", "seat", { hip = { 0, 0.20, -0.36 }, tor = { -8, 0, 0 }, head = { 2, 0, 0 }, feet = { r = { 0.56, 0.10, -0.10 }, l = { -0.54, 0.0, 0.10 } }, r = at("t", 0.50, 3.20, -1.34, 0.62, 0.04, 0.9), l = at("t", -0.46, 3.20, -1.44, -0.62, 0.04, 0.9) })
 pose("sit_car", "seat", { car = true, hip = { 0, 0.18, -0.10 }, tor = { 10, 0, 0 }, head = { -5, 0, 0 }, eyes = "ahead", feet = { r = { 0.44, 0, -0.04 }, l = { -0.44, -0.05, 0.04 } }, r = KNEE_R, l = KNEE_L })
 pose("drive", "seat", { car = true, hip = { 0, 0.18, -0.10 }, tor = { 8, 0, 0 }, head = { -4, 0, 0 }, eyes = "ahead", feet = { r = { 0.40, -0.05, -0.04 }, l = { -0.46, 0.05, 0.06 } }, wheel = true, r = at("w", 0.42, 0.10, 0, 0.40, -0.20, 1), l = at("w", -0.42, 0.06, 0, -0.40, -0.20, 1) })
+pose("sit_still", "seat", { still = true, hip = { 0, 0.20, -0.46 }, tor = { 11, 0, -3 }, head = { -24, 5, 4 }, feet = { r = { 0.64, -0.10, -0.14 }, l = { -0.58, 0.06, 0.10 } }, r = at("s", 1.32, 0.84, -0.90, 0.10, 0.55, 0.9), l = at("s", -0.42, 0.56, -1.12, -0.62, 0.45, 0.75), T = 1.2 }) -- he sits, and nothing of him moves any more: one hand slid into his lap
 pose("sit_floor", "seat", { floor = true, loose = 0.4, order = { { 1, 0.10, 0.42, 0.10 }, { -1, 0.55, 0.45, 0.10 } }, hip = { 0, 0.44, 0.10 }, tor = { 11, 0, -3 }, head = { -12, 0, 0 }, feet = { r = { 0.62, -0.50, -0.22 }, l = { -0.52, -0.42, 0.12 } }, r = at("s", 1.36, 0.10, -0.42, 0.10, 1, 0.35), l = at("s", -1.02, 0.86, -1.02, -0.30, 0.55, 0.8) }) -- on the ground against a wall
 
 -- ----- low
@@ -2349,8 +2391,14 @@ act("drink", 2.4, { look = false, r = { { 0, at("h", 0.52, -0.42, -1.06, 0.70, -
 act("step_back", 1.1, { step = { { 0.06, 0, 0.85, 0 } }, chest = { { 0 }, { 0.22, 5 }, { 0.6, 2 }, { 1.1, 0, 0, 0, "rest" } }, r = { { 0, at("c", 1.22, -0.42, -0.98, 0.30, 0.55, 0.8), 0.26 }, { 0.75, nil, 0.5 } }, l = { { 0.05, at("c", -1.18, -0.46, -0.94, -0.30, 0.55, 0.8), 0.27 }, { 0.70, nil, 0.5 } } })
 act("step_up", 1.0, { step = { { 0.05, 0, -0.75, 0 } }, chest = { { 0 }, { 0.3, -5 }, { 1.0, -2 } } }) -- half a step closer
 act("turn_away", 1.6, { lasts = true, look = false, mirror = true, stays = true, step = { { 0.10, 0, 0, 118 } }, head = { { 0 }, { 0.35, -4, 34 }, { 1.0, -9, 10 }, { 1.6, -10, 0, 0, "rest" } } })
-act("sit_down", 1.4, { pose = function(q) return q.sit or "sit_chair" end })
-act("stand_up", 1.3, { pose = "stand" })
+act("sit_down", 1.4, { pose = function(q, now) -- what his arms do goes on (on the phone, a book)
+	local p = now and P[now]
+	return p and (p.kind == "seat" or p.upper and q.seat) and now or q.sit or "sit_chair"
+end })
+act("stand_up", 1.3, { pose = function(_, now)
+	local p = now and P[now]
+	return p and p.kind == "stand" and now or "stand"
+end })
 act("fall_sit", 1.7, { pose = "sit_floor", r = { { 0, at("c", 1.52, -0.72, 0.52, 0.10, 0.9, -0.35), 0.35 }, { 1.1, nil, 0.6 } } })
 act("kneel_down", 0.9, { pose = "kneel" })
 act("get_up", 1.6, { pose = "stand" })
@@ -2398,6 +2446,9 @@ act("grab_wrist", 1.2, { r = { { 0, at("b", 0.60, 3.20, -1.90, 0.40, 0.25, 0.9),
 act("cover", 1.6, { reach = { 0.6, 1.0 }, hides = 0.72, r = { { 0, at("b", 0.52, 1.10, -1.42, 0.35, 0.80, 0.5), 0.60 }, { 0.80, nil, 0.6 } }, look = false, head = { { 0 }, { 0.5, -26 }, { 1.0, -26 }, { 1.6, 0, 0, 0, "rest" } } }) -- lays something over somebody
 act("turn_thing", 1.2, { look = false, r = { { 0, at("t", 0.55, 3.20, -1.60, 0.55, 0.10, 0.85), 0.36 }, { 0.42, at("t", 0.36, 3.20, -1.66, 0.65, 0.10, 0.8), 0.36 }, { 0.82, nil, 0.45 } }, head = { { 0 }, { 0.35, -20 }, { 0.8, -20 }, { 1.2, 0, 0, 0, "rest" } } }) -- turns a paper round for somebody
 act("pull_cord", 1.1, { r = { { 0, at("c", 0.62, 1.72, -0.86, 0.30, -0.90, 0.30), 0.36 }, { 0.44, at("c", 0.62, 1.38, -0.92, 0.32, -0.85, 0.35), 0.10 }, { 0.62, nil, 0.45 } }, head = { { 0 }, { 0.32, 20 }, { 0.6, 16 }, { 1.1, 0, 0, 0, "rest" } }, look = false, contact = { 0.52 } })
+act("shift", 1.6, { shifts = true }) -- the weight goes onto the other leg
+act("engine_off", 1.2, { r = { { 0, at("w", 0.62, -0.44, -0.02, 0.45, 0.35, 0.9), 0.38 }, { 0.78, nil, 0.42 } }, head = { { 0 }, { 0.3, -9, -7 }, { 0.75, -7, -5 }, { 1.2, 0, 0, 0, "rest" } }, contact = { 0.50 } }) -- the key beside the wheel
+act("key_touch", 1.2, { r = { { 0, at("w", 0.62, -0.40, 0.03, 0.45, 0.35, 0.9), 0.42 }, { 0.66, nil, 0.48 } }, head = { { 0 }, { 0.4, -7, -6 }, { 0.7, -5, -4 }, { 1.2, 0, 0, 0, "rest" } } }) -- touches it only
 act("press", 1.0, { r = { { 0, at("d", 0.86, 3.30, -1.74, 0.35, 0.15, 0.9), 0.30 }, { 0.32, at("d", 0.86, 3.30, -1.92, 0.35, 0.15, 0.9), 0.10 }, { 0.50, nil, 0.45 } }, contact = { 0.42 } }) -- a switch on a wall
 
 -- ----- what the scripts of this chapter ask for. `hold`: the middle stays as long as ActLen says
@@ -2452,7 +2503,7 @@ act("scoop", 2.2, { look = false, thing = "shovel", r = { { 0, at("c", 0.72, -0.
 	chest = { { 0 }, { 0.45, -16 }, { 0.80, -20 }, { 1.30, -2 }, { 1.60, -4 }, { 2.2, 0, 0, 0, "rest" } }, hip = { { 0 }, { 0.45, 0, -0.22, 0.05 }, { 0.85, 0, -0.26, -0.10 }, { 1.35, 0, 0, 0 }, { 2.2, 0, 0, 0, "rest" } }, contact = { 0.62, 1.50 } }) -- under the salt, up, away to his left
 act("slide", 1.0, { flies = true, dangles = true, lasts = true, look = false, r = { { 0, at("c", 0.62, 2.16, -0.22, 0.20, -0.97, 0.12), 0.28 } }, l = { { 0, at("c", -0.62, 2.16, -0.30, -0.20, -0.97, 0.12), 0.28 } }, chest = { { 0 }, { 0.3, 9, 0, 0, "rest" }, { 1.0, 7, 0, 0, "rest" } }, head = { { 0 }, { 0.3, 6 }, { 1.0, 4 } } }) -- along a cable, by both hands
 Life.ACTS = A
-for other, name in pairs({ look_watch = "check_watch", nod_aside = "tip_head", wave = "lift_hand", hand_up = "lift_hand", listen_up = "hark", palms = "show_hands", photo = "lift_phone", give = "hand_over", wipe_rain = "rub_face", finger_ear = "hand_ear", stay = "stop", shake = "shake_head", bow_head = "head_down", hand_on_shoulder = "hand_shoulder", point_chin = "chin" }) do
+for other, name in pairs({ look_watch = "check_watch", nod_aside = "tip_head", wave = "lift_hand", hand_up = "lift_hand", listen_up = "hark", palms = "show_hands", photo = "lift_phone", give = "hand_over", wipe_rain = "rub_face", finger_ear = "hand_ear", stay = "stop", shake = "shake_head", bow_head = "head_down", hand_on_shoulder = "hand_shoulder", point_chin = "chin", radio = "press_radio", hand_light = "shield_eyes" }) do
 	A[other] = A[other] or A[name]
 end
 

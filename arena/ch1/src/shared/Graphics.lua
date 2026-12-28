@@ -606,7 +606,7 @@ end
 
 ----------------------------------------------------------------- light on your own hands
 -- No lamp of a map is made for what is held right in front of the eye: at night gun and hands were one black lump. A very small lamp without a shadow goes along, left over the hands and a little in front of the eye.
--- It reaches 3.5 studs: hands and gun, not the floor (crouched neither) and no wall that is farther than an arm. The darker the place, the more of it; by day it is out. Its colour is half that of the strongest lamp around.
+-- It reaches 3.5 studs: hands and gun, not the floor (crouched neither) and no wall that is farther than an arm. The darker the place, the more of it, under a lamp half; by day it is out. A little of its colour comes from the strongest lamp around.
 local HAND = { at = Vector3.new(-0.75, 0.72, -0.85), range = 3.5, most = 0.34, plain = rgb(255, 238, 218), enough = 0.5 }
 local hand = nil -- { light, at, now, goal, askAt }
 local wallAhead = RaycastParams.new()
@@ -657,14 +657,14 @@ local function stepHand(dt)
 		hand.goal = 0
 		if not (film and film.lamps) and camera:FindFirstChildWhichIsA("BasePart", true) then -- hands hang on the camera
 			local here, lamp = lightHere()
-			hand.goal = HAND.most * Graphics.hands * math.clamp(1 - here / HAND.enough, daylight() and 0 or 0.3, 1)
+			hand.goal = HAND.most * Graphics.hands * math.clamp(1 - here / HAND.enough, daylight() and 0 or 0.5, 1)
 			local player = game:GetService("Players").LocalPlayer
 			wallAhead.FilterDescendantsInstances = { camera, player and player.Character or camera }
 			local hit = hand.goal > 0 and workspace:Raycast(Kit.eye, Kit.look * 3.6, wallAhead)
 			if hit then -- close to a wall it would be a spot on the wall
 				hand.goal *= math.clamp((hit.Distance - 0.8) / 2.8, 0.2, 1)
 			end
-			local c = lamp and HAND.plain:Lerp(lamp.color, 0.5) or HAND.plain
+			local c = lamp and HAND.plain:Lerp(lamp.color, 0.2) or HAND.plain
 			hand.color = (hand.color or c):Lerp(c, 0.35)
 			hand.light.Color = hand.color
 		end

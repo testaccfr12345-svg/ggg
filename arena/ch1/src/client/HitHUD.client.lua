@@ -72,6 +72,7 @@ end
 do
 	local b, l = buttons.Pause, LOOK.bars
 	b.gui.BackgroundColor3, b.gui.BackgroundTransparency = Color3.fromRGB(17, 18, 22), l[4]
+	b.stroke.Enabled = false -- Roblox's own has no line around it
 	for i = -1, 1, 2 do
 		local bar = Instance.new("Frame")
 		bar.Name, bar.BorderSizePixel, bar.BackgroundColor3 = "Bar", 0, Ui.C.W

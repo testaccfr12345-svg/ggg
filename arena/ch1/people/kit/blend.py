@@ -157,9 +157,24 @@ def export(path, objs):
         o.name = n
 
 
+def like_head(o, head):
+    """a plate takes the light direction of the head under it, else you see where the plate ends"""
+    from mathutils.bvhtree import BVHTree
+    V, F = [v.co[:] for v in head.data.vertices], [p.vertices[:] for p in head.data.polygons]
+    hn = np.empty(len(head.data.loops) * 3, np.float32)
+    head.data.corner_normals.foreach_get("vector", hn)
+    hn, tree, out = hn.reshape(-1, 3, 3), BVHTree.FromPolygons(V, F), []
+    for v in o.data.vertices:
+        q, _, i, _ = tree.find_nearest(v.co)
+        w = np.linalg.lstsq(np.vstack([np.array([V[k] for k in F[i]]).T, np.ones(3)]), np.append(q, 1), rcond=None)[0] @ hn[i]
+        out.append((w / np.linalg.norm(w)).tolist())
+    o.data.normals_split_custom_set_from_vertices(out)
+
+
 def face_plates():
     """{name: object}"""
     out = {}
+    head, _ = head_mesh("HeadLight")
     for n, P, U, V in fc.plates():
         a, b = P.shape[:2]
         flat = P.reshape(-1, 3)
@@ -168,7 +183,9 @@ def face_plates():
         T = np.concatenate([np.stack([i, i + b, i + b + 1], 1), np.stack([i, i + b + 1, i + 1], 1)])
         lo, hi = flat.min(0), flat.max(0)
         o = mesh(n, flat, T, uv[T], 180, RIG["Head"])
+        like_head(o, head)
         out[n] = (o, dict(block="Head", size=[round(float(v), 4) for v in hi - lo], offset=[round(float(v), 4) for v in (hi + lo) / 2], triangles=len(T)))
+    bpy.data.objects.remove(head)
     return out
 
 

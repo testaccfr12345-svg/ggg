@@ -5,6 +5,7 @@
                             S02@3.4+torch.bright=8+air.Exposure=.2+bulb.color=255,206,150   the same picture with other numbers of FilmLook: light is found by looking
   preview.py film OUT.mp4 0 125.35 [--fps 15]                 the film as mp4 + contact sheet beside it
   preview.py whole OUT.mp4 [--fps 15]                         the whole film in six runs, put together: OUT.mp4, OUT.jpg (one picture of every shot) and OUT_1.mp4 .. OUT_6.mp4. What is there already is not drawn again
+  preview.py sound OUT.wav [T0 T1]                            what one hears of it, in real time without pictures. whole puts OUT.wav under the pictures when it lies beside OUT.mp4
   preview.py scene ID OUT.mp4 [SECONDS] [--map Map_M4]        a scene of src/missions/*_Scenes.lua as mp4 + contact sheet, from its first to its last picture. ID home = picture 5 of the film
   --size 660x300 (default 440x200)   --look fast|light|normal|best (fast = no lamps, light = lamps without shadows, best = everything, slow)   --place FILE = this place instead of a new one   --keep = the pictures stay
 """
@@ -87,6 +88,25 @@ def length(a, id_):
     print(f'{id_}: {m[0]:.1f} s'); return m[0]
 
 
+HUSH = '''local M = require(RS:WaitForChild("Mix"))
+require(RS:WaitForChild("Film")).warm("intro")
+M.slider("Sound", 0) M.slider("Voices", 0)
+while time() < t0 do game:GetService("RunService").Heartbeat:Wait() end
+M.slider("Sound", 8) M.slider("Voices", 9)
+''' # silence until the film begins: so the first sound in the file is second 0
+
+
+def sound(a):
+    out = Path(a.rest[0]); T0, T1 = ([seconds(x) for x in a.rest[1:3]] + [0, 125.35])[:2] if len(a.rest) > 2 else (0, 125.35); raw = out.with_suffix('.raw.wav'); t0 = 6
+    P = a.place or place.make(quiet=True); os.environ['RUSTUDIO_AUDIO_CAPTURE'] = str(raw.resolve())
+    r = play.run(P, secs=t0 + T1 - T0 + 1.5, device='none', quick=True, real=True, client=[PROBE % dict(t0=t0, code=HUSH + PLAY % dict(mod='Film', id='intro', opt='{ from = %g, to = %g }' % (T0, T1))) + '@0.35'], limit=3000)
+    os.environ.pop('RUSTUDIO_AUDIO_CAPTURE')
+    for k in ('errors', 'warnings'):
+        for t, n in r[k][:8]: print(k[:-1].upper(), f'x{n}', t[:300])
+    v = subprocess.run(['ffmpeg', '-v', 'info', '-i', str(raw), '-af', 'silencedetect=noise=-58dB:d=1.5', '-f', 'null', '-'], capture_output=True, text=True).stderr; ends = [float(x) for x in re.findall(r'silence_end: ([\d.]+)', v)]; at = next((x for x in ends if x > 2), 0)
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-ss', f'{max(0, at - .02):.3f}', '-t', f'{T1 - T0:.2f}', '-i', str(raw), '-ac', '2', '-ar', '44100', str(out)], check=True); raw.unlink(); print(f'{out}: the film begins at {at:.2f} s of the recording, silences end at {ends[:6]}')
+
+
 PIECES = [0, 23.7, 45.8, 68.85, 92.75, 106.05, 125.35] # cuts of the film
 
 
@@ -96,7 +116,9 @@ def whole(a):
     for i, (x, y) in enumerate(zip(PIECES, PIECES[1:]), 1):
         f = out.with_name(f'{out.stem}_{i}.mp4'); parts.append(f)
         if not f.exists(): subprocess.run([sys.executable, __file__, 'film', str(f), str(x), str(y), '--fps', str(a.fps), '--size', a.size, '--look', a.look, '--place', str(a.place)], check=True)
-    lst = out.with_suffix('.txt'); lst.write_text(''.join(f"file '{f.resolve()}'\n" for f in parts)); subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', str(lst), '-c', 'copy', str(out)], check=True); lst.unlink()
+    wav = out.with_suffix('.wav'); mute = out.with_name(out.stem + '_mute.mp4') if wav.exists() else out
+    lst = out.with_suffix('.txt'); lst.write_text(''.join(f"file '{f.resolve()}'\n" for f in parts)); subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', str(lst), '-c', 'copy', str(mute)], check=True); lst.unlink()
+    if wav.exists(): subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', str(mute), '-i', str(wav), '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-shortest', str(out)], check=True); mute.unlink()
     d = Path(tempfile.mkdtemp()); F = []; N = []
     for m in re.finditer(r'id = "(S\d\d)", place = "\w+", at = ([\d.]+), len = ([\d.]+)', (CH1 / 'src/shared/Shots.lua').read_text()):
         if m[1] == 'S01': continue
@@ -106,10 +128,11 @@ def whole(a):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('what', choices=['stills', 'film', 'whole', 'scene']); p.add_argument('rest', nargs='+')
+    p.add_argument('what', choices=['stills', 'film', 'whole', 'sound', 'scene']); p.add_argument('rest', nargs='+')
     p.add_argument('--fps', type=int, default=15); p.add_argument('--size', default='440x200'); p.add_argument('--look', default='normal', choices=['fast', 'light', 'normal', 'best']); p.add_argument('--best', dest='look', action='store_const', const='best'); p.add_argument('--place'); p.add_argument('--map', default='Map_M1'); p.add_argument('--keep', action='store_true'); p.add_argument('--quick', action='store_true', help='no pictures: only errors and prints'); p.add_argument('--all', action='store_true'); p.add_argument('--cols', type=int, default=0)
     a = p.parse_args()
     if a.what == 'whole': whole(a)
+    elif a.what == 'sound': sound(a)
     elif a.what == 'stills':
         out, T = a.rest[0], [seconds(x) for x in a.rest[1:]]; t0 = 3.0; S = sorted((at, where) for at, where in table().values() if where != 'home'); ends = []; t = 0; old = None
         for x in T: # a new place needs a moment: smoke, fire and drops have to be there

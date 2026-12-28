@@ -121,6 +121,8 @@ local function show(name)
 			task.wait(0.35)
 			if on == name then
 				s[2]()
+				task.wait(1)
+				print("UIPAGE", name, "arms:", Control.owner("arms"), "act:", Control.owner("act"), "in his hand:", Held.up())
 			end
 		end
 	end

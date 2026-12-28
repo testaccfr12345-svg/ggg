@@ -142,6 +142,21 @@ function sound.hit(name, loud, at)
 	turnOf[name] = (turnOf[name] or 0) % #d.take + 1 -- one take after the other, never by chance: the film is always the same
 	pcall(M.at, at, d.pack, { take = d.take[turnOf[name]], speed = d.speed, volume = loud * d.k, group = M.G and M.G.Scene, near = at and 14 or nil, far = at and 160 or nil })
 end
+function sound.hits() -- the lines of Cues, each so much earlier as its sound needs until things touch: the bang is there when the door hits the top
+	local list = {}
+	for i, h in Cues.hits do
+		local d = sound.D and sound.D.film and sound.D.film[h[2]]
+		local ok, lead = pcall(function()
+			return sound.M.lead(d.pack) / d.speed
+		end)
+		lead = ok and type(lead) == "number" and lead < 0.7 and lead or 0 -- longer: something that arrives. There the line says when it is heard first
+		list[i] = { h[1] - lead, h[2], h[3], h[4] }
+	end
+	table.sort(list, function(a, b)
+		return a[1] < b[1]
+	end)
+	return list
+end
 function sound.long(row, T)
 	local M, d = sound.M, sound.D and sound.D.filmLong and sound.D.filmLong[row.name]
 	local ok, s, loop = pcall(function()
@@ -290,7 +305,7 @@ function Run:faces(T)
 end
 function Run:sounds(T)
 	while true do
-		local h = Cues.hits[self.hitAt]
+		local h = self.hits[self.hitAt]
 		if not h or h[1] > T then
 			break
 		end
@@ -437,7 +452,8 @@ function Film.play(name, o)
 	local last = run.shots[#run.shots]
 	local over = math.min(o.to or math.huge, last.at + last.len)
 	run.rainBefore = workspace:GetAttribute("Rain")
-	for list, field in { [Subs.words] = "voiceAt", [Subs.faces] = "faceAt", [Cues.hits] = "hitAt" } do -- a start in the middle: what is long over is not played
+	run.hits = sound.hits()
+	for list, field in { [Subs.words] = "voiceAt", [Subs.faces] = "faceAt", [run.hits] = "hitAt" } do -- a start in the middle: what is long over is not played
 		while field ~= "faceAt" and list[run[field]] and list[run[field]][1] < T - 0.05 do
 			run[field] += 1
 		end

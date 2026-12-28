@@ -90,7 +90,6 @@ def parts(who, tex, state, built=False):
         out.append((at(V, n), T, np.zeros((12, 3, 2)), skin))
     if not p.d.get("noface"):
         S = np.asarray(face.sheet(p.d, state), np.float32) / 255
-        S = S[..., :3] * S[..., 3:] + skin * (1 - S[..., 3:])
         for n, P, U, V_ in face.plates():
             if n not in ("Eyes_" + state[0], "Mouth_" + state[1]):
                 continue

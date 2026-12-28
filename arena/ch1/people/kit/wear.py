@@ -177,7 +177,7 @@ class Box:
         """a flat piece of cloth or metal with straight edges lying on a wall. chart None = it carries the picture of the wall below it (pattern and stitches go on);
         paint = own small picture. edges = numbers of the edges that get a side wall (all). both = the same on his other side"""
         P, edges0 = np.asarray(pts, float), edges
-        if base + h > 0.003 and face != "top" and add:
+        if base + h > 0.003 and face != "top" and add and piece is None:  # a piece that can be hidden leaves no shadow behind
             s.steps.append((face, [tuple(q) for q in P], base + h))
             if both and paint is not None or both and chart is not None:
                 s.steps.append((face, [(-a, b) for a, b in P], base + h))

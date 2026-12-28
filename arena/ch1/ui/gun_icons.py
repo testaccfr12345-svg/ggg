@@ -13,12 +13,15 @@ sys.path.insert(0, str(CH1 / "tools"))
 import meshes  # noqa: E402
 
 LOOKS = GUNS / "blender" / "looks"
+# In some of these files a part lies in its own axes, not in those of the gun: it is turned around its own middle, as the CFrames of the parts in the game say (ReplicatedStorage.Guns)
+BACK, OVER, UPRIGHT = np.diag([-1.0, 1, -1]), np.diag([1.0, -1, -1]), np.array([[-1.0, 0, 0], [0, 0, -1], [0, -1, 0]])
+TURN = {"USP_Compact": {"*": BACK}, "DesertEagle": {"*": BACK}, "AKM": {"Mag": OVER}, "R870": {"SP2": UPRIGHT, "SP3": UPRIGHT}}
 # name: file, parts that are not drawn, parts that get a clear line around them
 SETS = {
     "AKM": (LOOKS / "AKM/AKM.fbx", (), ("Mag",)),
-    "USP": (LOOKS / "USP_Compact/USP_Compact.fbx", ("Magazine",), ("Slide",)),  # the magazine lies beside the gun in these files
-    "USPSD": (LOOKS / "USP_Compact/USP_Compact.fbx", ("Magazine",), ("Slide",)),
-    "Deagle": (LOOKS / "DesertEagle/DesertEagle.fbx", ("Magazine",), ("Slide",)),
+    "USP": (LOOKS / "USP_Compact/USP_Compact.fbx", (), ("Slide",)),
+    "USPSD": (LOOKS / "USP_Compact/USP_Compact.fbx", (), ("Slide",)),
+    "Deagle": (LOOKS / "DesertEagle/DesertEagle.fbx", (), ("Slide",)),
     "Uzi": (LOOKS / "Uzi/Uzi.fbx", (), ("Mag",)),
     "R870": (LOOKS / "R870/R870.fbx", (), ("Pump",)),
     "AWM": (CH1 / "guns/awm/GunAWM.fbx", ("Rounds",), ("Magazine",)),
@@ -34,6 +37,11 @@ def side(path, leave):
     for m in meshes.read_fbx(path):
         name = m["name"] if isinstance(m, dict) else m[0]
         pos = np.asarray(m["pos"] if isinstance(m, dict) else m[1], float).reshape(-1, 3, 3)
+        turn = TURN.get(Path(path).stem, {})
+        turn = turn.get(name, turn.get("*"))
+        if turn is not None:
+            mid = (pos.reshape(-1, 3).min(0) + pos.reshape(-1, 3).max(0)) / 2
+            pos = (pos - mid) @ turn.T + mid
         if name not in leave:
             out[name] = pos
     every = np.concatenate([p.reshape(-1, 3) for p in out.values()])

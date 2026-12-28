@@ -10,7 +10,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "tools"))
-import core
+import core, models
 SRC = HERE.parent / "src"
 BUILD = HERE.parent / "build"
 
@@ -80,6 +80,9 @@ end)() K.start(IDS) K.data = function(f) return deep(DATA[string.match(f, "[^/]+
 """
 
 
+THINGS = 'do local b = Instance.new("Folder") b.Name = "Things" b.Parent = RSs local k = Instance.new("Part") k.Name = "Knife" k.Parent = b end'
+
+
 # what Props, Maps, Places and Drive would stumble over in a map
 LINT = """
 local KIND = {} for w in string.gmatch("door slide lever shutter swing gate drop spin show hide item dark car lamp neon bottle glass radio camera bin can barrel alarm sheet dog crate plaster carglass", "%S+") do KIND[w] = true end
@@ -129,11 +132,11 @@ def lint(names):
     out = []
     for l in (BUILD / "manifest.txt").read_text().splitlines():
         m = re.search(r"makes=(\S*Maps\.Map_\S+)", l)
-        for n in re.findall(r"Map_\w+", m[1]) if m and not l.startswith("#") else []:
+        for n in re.findall(r"Map_\w+", m[1])[:1] if m and not l.startswith("#") else []:  # one step may make two maps: they come together
             if (not names or n in names) and n not in out:
                 out.append(n)
     for n in out:
-        code = "local rawprint = print\n" + (HERE / "bot_world.luau").read_text().replace("LAG_VALUE", "0") + "\n" + (HERE / "bot_fakes.luau").read_text() + "\n" + "\n".join(maps("", {n})) + LINT
+        code = "local rawprint = print\n" + (HERE / "bot_world.luau").read_text().replace("LAG_VALUE", "0") + "\n" + (HERE / "bot_fakes.luau").read_text() + "\n" + THINGS + "\n" + "\n".join(maps("", {n})) + LINT
         f = core.SCRATCH / f"runs/bots/lint_{n}.luau"
         f.write_text(code)
         r = subprocess.run([str(core.LUAU / "luau"), str(f)], capture_output=True, text=True, timeout=120)
@@ -164,7 +167,7 @@ def maps(part, only=None):
     """the maps this part speaks of, out of their real build steps"""
     text = "".join(f.read_text() for f in (SRC / "missions").glob(f"{part.upper()}*.lua")) + "".join(re.findall(rf"^\t{part.upper()} = .*$", (SRC / "missions/Chapter.lua").read_text(), re.M))
     ids = {k: {x: v[x] for x in ("id", "kind", "meshes", "mesh", "size", "at") if x in v} for f in sorted((HERE.parent / "assets").glob("ids*.json")) for k, v in json.loads(f.read_text()).items() if isinstance(v, dict)}
-    want, out = set(re.findall(r"Map_\w+", text)), ["local IDS = " + literal(ids) + " function Inst:CreateMeshPartAsync() return Instance.new('MeshPart') end"]
+    want, out = set(re.findall(r"Map_\w+", text)), ["local IDS = " + literal(ids) + " function Inst:CreateMeshPartAsync() return Instance.new('MeshPart') end function Inst:JSONDecode(x) return x end function Inst:JSONEncode() return 'skin' end _G.BUILD_PROPS = " + literal(models.for_kit(models.read()))]
     want = only or want
     if part.upper().startswith("H"):
         want.add("Map_Hideout")
@@ -174,7 +177,7 @@ def maps(part, only=None):
         if len(w) > 1 and want & set(re.findall(r"Map_\w+", " ".join(x for x in w if x.startswith("makes=")))):
             data = {Path(x).name: json.loads((HERE.parents[2] / x).read_text()) for x in w[1:] if x.endswith(".json") and (HERE.parents[2] / x).exists()}
             code = {Path(x).name: (HERE.parents[2] / x).read_text() for x in w[1:] if x.endswith(".lua") and "/" in x and (HERE.parents[2] / x).exists()}
-            out.append("do local DATA = " + literal(data) + " local LUA = {} " + "".join(f"LUA[{json.dumps(k)}] = function()\n{v}\nend\n" for k, v in code.items()) + KIT % (BUILD / "kit.lua").read_text() + "local mk = (function() " + (BUILD / "mapkit.lua").read_text() + "\nend)() mk(K)\n" + (BUILD / w[0]).read_text() + "\nend")
+            out.append("do local DATA = " + literal(data) + " local LUA = {} " + "".join(f"LUA[{json.dumps(k)}] = function()\n{v}\nend\n" for k, v in code.items()) + KIT % (BUILD / "kit.lua").read_text() + "local mk = (function() " + (BUILD / "mapkit.lua").read_text() + "\nend)() mk(K) local pk = (function() " + (BUILD / "propkit.lua").read_text() + "\nend)() pk(K)\n" + "".join(f"do\n{(BUILD / m).read_text()}\nend\n" for m in re.findall(r"\b\w+_materials\.lua", " ".join(x for x in w if x.startswith("after=")))) + (BUILD / w[0]).read_text() + "\nend")
     return out
 
 
@@ -193,7 +196,7 @@ def bundle(part, run, lag, extra, secs, start):
         mod(n, "SSS", SRC / "server" / f"{n}.lua")
     out.append((HERE / "bot_fakes.luau").read_text())
     out.append('do local b = Instance.new("Folder") b.Name = "Tools" b.Parent = SS for _, n in { "Knife", "USP Compact", "USP Compact SD", "AKM", "Mini Uzi", "Remington 870", "Desert Eagle", "Gold Desert Eagle", "AWM", "M4A1" } do local t = Instance.new("Tool") t.Name = n t.Parent = b end end '
-               'do local b = Instance.new("Folder") b.Name = "Things" b.Parent = RSs local k = Instance.new("Part") k.Name = "Knife" k.Parent = b end')
+               + THINGS)
     out += maps(part)
     out.append(f'workspace:SetAttribute("Bot", "puppets") workspace:SetAttribute("Run_", {run!r}) {extra}')
     if start:
