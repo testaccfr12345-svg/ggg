@@ -1020,3 +1020,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28: "can we get back to the hit now?" → The Hit is the current project again, The Horizon thumbnail parked.
 - 2026-12-28 The Hit: he can not open Rustudio right now, work goes on without it. He wants The Hit in its own new chat (asked if this chat can be duplicated: "other chat, is there any way i can dupe this chat").
 - 2026-12-28: a chat can not be duplicated in the app (checked the docs). The Hit gets its own new chat instead, start page `brain/The Hit START.md`, work files saved in the private roblox-test repo (`thehit_work/`).
+- 2026-12-28: New chat "The Hit Chat" opened for The Hit. "The Horizon Chat" = The Horizon only.
