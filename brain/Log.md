@@ -994,3 +994,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28 Bug + upgrade check of the whole game started.
 - 2026-12-28 Horizon: update card dropped ("nvm."). Bug + upgrade check of the live game done, 8 updates confirmed live (v0.1.4), 4 bugs reported, nothing changed, waiting for his pick.
 - 2026-12-28 Horizon: "nah." to the bug fixes and upgrades from the live check. Nothing changed or published.
+- 2026-12-28 Horizon: wants a much better game thumbnail (CTR only 3 %).

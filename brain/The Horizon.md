@@ -819,3 +819,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
   - Upgrade ideas sent (mine): night skip when more than half sleep (now everybody must, AFK players block it), make the wooden shield craftable, removed list saved per world.
   - Not checked: real lag on phones, base building pieces, rafts, pirate ship, zombie AI.
 - 2026-12-28 He said "nah." to the 3 bug fixes + 2 upgrades (night skip at half, craftable wooden shield) and to publishing. Nothing changed. Do not bring them up again unless he asks.
+- 2026-12-28 NEW JOB: a much better THUMBNAIL. He says the current one is "not bad" but the ad CTR is only 3 %. Wants "extremely good". Picture first, he approves, then upload.
