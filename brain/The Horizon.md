@@ -867,3 +867,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - Next: reared bear (really twice his size) attacking him at his hut at night, made in the real engine.
 - Test round 8: bear attack (`thumb/b1.png`, engine, NOT sent as final) = 3 of 8 tapped (1 second, 2 third) vs live one 1 of 8. Still wrong: all brown on black, big grass on the left, fire blob on the bear's belly, bear face too small. Wanted: bear's face huge right behind him, brighter blue sky, no grass in front.
 - Scene: `promo/sc/live/run/thC.sh`, `n_thC.*.luau`, settings `tc.*.luau` (several poses per run through `VS`). The scared eyes texture and the lights are mine, the rest is from the game.
+- Test round 9: bear jaws over his head, blue moonlit island (`thumb/n4.png`, settings saved as `tc_n4.*.luau`) = 5 of 8 tapped (1 second, 4 third) vs live one 0 of 8. BEST SO FAR. All 8: bear looks past him, like yawning. Next: bear face to the front, claws out.
