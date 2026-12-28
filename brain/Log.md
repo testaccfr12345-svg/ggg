@@ -957,3 +957,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28 The Horizon: he ordered to publish the file with the two admins, nothing else changed.
 - 2026-12-28 The Horizon: version 364 published, grovelgraves + crowcrumb have admin, troll and creative.
 - 2026-12-28 The Horizon: hoe on mobile must place at the crosshair, not where you tap. Nothing else changed.
+- 2026-12-28 The Horizon: I had the wrong place id (old private copy). Real game: lobby 139604815077124, map 81042237288426. Nothing in the real game changed yet. New order: admin + troll + creative buttons together, lobby and game, PC and mobile, top.
