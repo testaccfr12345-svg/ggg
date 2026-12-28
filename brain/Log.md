@@ -948,3 +948,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28 The Horizon: full promo video finished overnight and sent (47 s). Nothing posted, game not touched. Waiting for his verdict.
 - 2026-12-28 The Horizon video, Day 20 upgrades: better chest beating + deep scream, his slap sound, 1 s stare, instant ground without ragdoll, his old Roblox death sound.
 - 2026-12-28 The Horizon video voices: narrator now "real hamza voice", friend now "Raj"; hurry.
+- 2026-12-28 The Horizon: rule = always grab the newest game file before any change, keep only the latest copy. Order: admin/troll access for grovelgraves and crowcrumb, nothing else.
