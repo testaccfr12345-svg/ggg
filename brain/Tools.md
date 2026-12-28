@@ -30,3 +30,10 @@
 
 - SOUND UPLOAD LIMIT (official page create.roblox.com/docs/en-us/audio/assets, checked 2026-12-22): 100 free sounds per 30 days if the account is not ID verified, 2,000 if it is. Pictures and models do not count. Counted from the upload logs: 79 different sounds on the main account from 2026-12-12 to 12-22 (13+20+10+26+8+2), so 21 left if not verified (20 after HitSteps on 12-22); the first ones free up again on 2027-01-11. The user got angry when I said "98 used" (that number was wrong). RULE: pack many sounds into one file, keep count, tell him before using more than a few.
 - Rustudio Web on the phone shows every model texture at max 256 px (fixed in its code). Never judge texture sharpness there.
+
+## Rustudio on Linux = our own test engine (2026-12-28)
+- Rustudio is open source (github.com/rustudio-org/rustudio, Rust). It runs without a window here, so The Hit can be played, tested and photographed WITHOUT his phone.
+- `add_repo rustudio-org/rustudio read`, clone to /home/user/rustudio-org/rustudio, `apt-get install libasound2-dev libudev-dev mesa-vulkan-drivers`, `cargo build --profile agent -p rustudio` -> `target/agent/rustudio`.
+- Play test: `RUSTUDIO_NO_UPDATE_CHECK=1 RUSTUDIO_NO_DIALOG=1 rustudio place.rbxl --headless --play-only --from-play --shots 5,10 --screenshot x.png --log x.log --result r.json`, `--device iphone_14`, `--click`, `--key`, `--luau client file.luau@SEC`, `--fixed-dt 1/60`.
+- Our uploaded assets need a login, so they do not load here: fill the asset cache with our own files.
+- What only his phone has: the place file TheHit.rbxl. Ask him for it.
