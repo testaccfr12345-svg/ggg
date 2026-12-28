@@ -559,7 +559,7 @@ local function told(E, pos, wait) -- somebody told him where
 		return
 	end
 	task.delay(wait or rnd(0.3, 0.9), function()
-		if E.alive and not E.held and (E.state == "calm" or E.state == "suspicious" or E.state == "curious" or E.state == "search") then
+		if E.alive and not E.held and not E.busy and (E.state == "calm" or E.state == "suspicious" or E.state == "curious" or E.state == "search") then
 			E.lastKnown = pos
 			E.lastSeen = now() - 2.5 -- he goes there, he does not ask where you are
 			setState(E, "alert")
@@ -2071,7 +2071,7 @@ function ORDERS.flee(E, where)
 end
 function ORDERS.leave(E, where, more)
 	ORDERS.walk(E, where, more)
-	E.leaving = true
+	E.leaving, E.busy = true, true -- nobody calls him back. Only when he sees you himself
 end
 function ORDERS.phase(E, where, more) -- after a fall: a phase that was won stays won
 	local n = tonumber(where) or tonumber(more)

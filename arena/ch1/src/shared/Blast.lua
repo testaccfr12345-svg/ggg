@@ -317,8 +317,8 @@ local function smokeColors(sky) -- nine looks of the smoke: from no fire under i
 	local list = {}
 	for i = 0, 8 do
 		local f = i / 8
-		local low = rgb(18, 17, 18):Lerp(rgb(226, 118, 58), f)
-		list[i] = tint(0, low:Lerp(sky, 0.12), 0.10, low:Lerp(sky, 0.30), 0.30, low:Lerp(sky, 0.80 - 0.18 * f):Lerp(rgb(30, 26, 26), 0.25), 0.60, sky:Lerp(rgb(34, 32, 34), 0.30), 1, sky)
+		local low = rgb(18, 17, 18):Lerp(rgb(214, 104, 52), f)
+		list[i] = tint(0, low:Lerp(sky, 0.12), 0.08, low:Lerp(sky, 0.34), 0.22, low:Lerp(sky, 0.80 - 0.12 * f):Lerp(rgb(30, 26, 26), 0.25), 0.50, sky:Lerp(rgb(34, 32, 34), 0.30), 1, sky)
 	end
 	return list
 end
