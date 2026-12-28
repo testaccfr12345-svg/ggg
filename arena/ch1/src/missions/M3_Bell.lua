@@ -225,11 +225,7 @@ function Bell.start()
 		end)
 		raise(true)
 	end
-	if up then -- the first look goes to the tower: there one sees what the ring means
-		local y0, p0 = Kit.angles(camera.CFrame.LookVector)
-		local y1, p1 = Kit.angles(up - camera.CFrame.Position)
-		play.turn = { Kit.off(y0, y1), p1 - p0, 0.7 }
-	end
+	local turn = up and Kit.turner(up - camera.CFrame.Position, 0.7) -- the first look goes to the tower: there one sees what the ring means
 
 	-- ----- he holds his breath for the first time: Marco
 	local breathed = false
@@ -260,10 +256,8 @@ function Bell.start()
 	-- ----- the bell itself
 	play:step(function(dt)
 		local t = Kit.now()
-		if play.turn then
-			local k = math.min(1, dt / play.turn[3])
-			Control.turn(play.turn[1] * k, play.turn[2] * k)
-			play.turn = play.turn[3] > dt and { play.turn[1] * (1 - k), play.turn[2] * (1 - k), play.turn[3] - dt } or nil
+		if turn then
+			turn(dt)
 		end
 		local s = strokes[n]
 		if not s then

@@ -32,7 +32,7 @@ function Grip.strap()
 	local token = Control.take("ride", { "move", "act", "arms" }, { tag = "strap", noStick = true, longest = 12 })
 	play:keep(token or function() end)
 	local pad = thumb(play)
-	local arm = Kit.arm(play)
+	local arm = Kit.arm(play, 0.5)
 	local band = Instance.new("Part") -- the strap over the cable
 	band.Name, band.Size, band.Color, band.Material = "Strap", V(0.22, 1.7, 0.08), Color3.fromRGB(196, 116, 44), Enum.Material.Fabric
 	band.Anchored, band.CanCollide, band.CanQuery, band.CanTouch, band.Parent = true, false, false, false, workspace.CurrentCamera
@@ -41,7 +41,7 @@ function Grip.strap()
 	local T, t, wait = math.max(2.2, (b - a).Magnitude / 19), 0, 0.9 -- wait: he takes it, the thumb goes down
 	local flat = (b - a) * V(1, 0, 1)
 	local face = CFrame.lookAt(Vector3.zero, flat).Rotation
-	Control.face(flat, 0.35)
+	local turn = Kit.turner(flat, 0.45, -4)
 	Kit.sound("strap_on")
 	local slid
 	play:step(function(dt)
@@ -50,6 +50,7 @@ function Grip.strap()
 			return
 		end
 		pulse(pad, t + wait, not pad.on)
+		turn(dt)
 		if wait > 0 then
 			wait -= dt * (pad.on and 2 or 0.6) -- who is quick goes at once
 		else
@@ -70,16 +71,18 @@ function Grip.strap()
 		end
 		root.CFrame = face + at
 		root.AssemblyLinearVelocity = u > 0 and flat.Unit * (flat.Magnitude / T) * 0.9 or Vector3.zero
-		local eye = workspace.CurrentCamera.CFrame.Position
-		local grab = eye + face * V(-0.12, 1.15, -1.5)
-		band.CFrame = face + grab + V(0, 0.95, 0)
-		arm(eye + face * V(-0.9, -0.9, -0.35), grab)
 		if u >= 1 then
 			root.AssemblyLinearVelocity = flat.Unit * 13
 			Kit.event("strap:done")
 			play:stop()
 		end
 	end, Enum.RenderPriority.Camera.Value - 3) -- before the camera looks where he hangs
+	play:step(function() -- behind it: his arm goes with his eyes
+		local eye = workspace.CurrentCamera.CFrame.Position
+		local grab = eye + face * V(-0.35, 1.5, -2.3)
+		band.CFrame = face + grab + V(0, 0.95, 0)
+		arm(eye + face * V(-0.75, -1.5, -1.1), grab)
+	end)
 	return play
 end
 
@@ -96,7 +99,6 @@ function Grip.man()
 	if root and spot then
 		char:PivotTo((spot + V(0, 3, 0)) * root.CFrame:ToObjectSpace(char:GetPivot()))
 		root.AssemblyLinearVelocity = Vector3.zero
-		Control.face((spot.LookVector + V(0, -0.9, 0)).Unit, 0.35) -- down to his hand
 	end
 	player:SetAttribute("Crouch", true)
 	play:keep(function()
@@ -108,6 +110,8 @@ function Grip.man()
 	end
 	Kit.sound("cloth_grab")
 	local yaw0 = spot and Kit.angles(spot.LookVector) or 0
+	local turn = Kit.turner(spot and spot.LookVector or camera.CFrame.LookVector, 0.45, -48) -- down to his hand
+	local led = true
 	local t, slips, open, slide, jolt = 0, 0, G.wait, 0, 0 -- open: seconds until the next slip while the thumb is up
 	local first = true
 	local late -- since he can be pulled up
@@ -188,12 +192,15 @@ function Grip.man()
 			local edge = Kit.at("SpyHang")
 			local hand = edge and V(edge.X, (Places.mark("Hold") or CFrame.new(edge)).Position.Y - 0.6 - slide, edge.Z) or his and his.Position
 			if hand then
-				arm(body.CFrame * V(-1.1, -0.9, -0.2), hand)
+				local eye = camera.CFrame.Position
+				arm(eye + body.CFrame.RightVector * -0.95 - V(0, 1.15, 0) + spot.LookVector * 0.25, hand)
 			end
 		end
 	end)
-	play:step(function()
-		if Control.free("camera") then
+	play:step(function(dt)
+		if led then
+			led = turn(dt)
+		elseif Control.free("camera") then
 			local eye = camera.CFrame
 			local yaw, pitch = Kit.angles(eye.LookVector)
 			local d = math.clamp(Kit.off(yaw0, yaw), -100, 100)

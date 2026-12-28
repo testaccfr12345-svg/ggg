@@ -47,6 +47,8 @@ def played(place, **o):
 
 
 run.play.run = played
+with_dev = run.build.build
+run.build.build = lambda out, dev, name, **k: with_dev(out, False, name, **k)  # no test tools: they lie over the picture
 sys.argv = [sys.argv[0], "m3"] + a
 if __name__ == "__main__":
     try:

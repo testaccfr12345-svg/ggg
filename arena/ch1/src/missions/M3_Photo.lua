@@ -54,8 +54,9 @@ function Photo.start()
 	local at = Places.mark("CamPhoto")
 	local box = map:FindFirstChild("Marks") and map.Marks:FindFirstChild("CamPhoto")
 	local eye = box and box.Position or at and at.Position or root.Position + V(-19, -36, -118)
+	eye += V(0, 16, 0) -- from the square itself the low wall hides everything behind you: a little higher the white sheets are in the picture
 	local cam = Instance.new("Camera")
-	cam.CameraType, cam.FieldOfView = Enum.CameraType.Scriptable, 6.5
+	cam.CameraType, cam.FieldOfView = Enum.CameraType.Scriptable, 8
 	local face = root.Position + V(0, 0.2, 0)
 	local far = (face - eye).Magnitude
 	cam.CFrame = CFrame.lookAt(eye, face) * CFrame.Angles(math.rad(0.5), math.rad(0.4), 0)
@@ -74,8 +75,8 @@ function Photo.start()
 	end
 	copy(char, view)
 	local awning = Instance.new("Part") -- the edge of his awning, too near to be sharp
-	awning.Size, awning.Color, awning.Material = V(6, 0.12, 2), Color3.fromRGB(238, 192, 62), Enum.Material.Fabric
-	awning.CFrame = cam.CFrame * CFrame.new(-1.9, 2.75, -30) * CFrame.Angles(0.2, 0, 0.32)
+	awning.Size, awning.Color, awning.Material = V(4, 0.5, 2), Color3.fromRGB(238, 192, 62), Enum.Material.Fabric
+	awning.CFrame = cam.CFrame * CFrame.new(-1.2, 1.95, -30) * CFrame.Angles(0.5, 0, 0.34)
 	awning.Parent = view
 	local message = Lines.phone("M3_R01") -- on Tito's phone, under the picture
 	phone.Parent = gui
