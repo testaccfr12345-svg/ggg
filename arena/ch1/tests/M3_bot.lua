@@ -84,7 +84,7 @@ local function shot(who, on) -- on = waits for the ring
 function P.bell()
 	if not flag("rifle") then nap(1) use("rifle") end
 	till(function() return gui() and gui():FindFirstChild("M3AimDown") end, 5, "the rifle") nap(1.2) snap("tower")
-	if KIND == "loud" then nap(4.2) shot("M3_2") nap(1) is("heard", flag("bellMiss"), true) snap("fight") hud("AimPressed") T.crouch(true) nap(30) return end
+	if KIND == "loud" then nap(4.2) shot("M3_2") nap(1) is("heard", flag("bellMiss"), true) snap("fight") nap(3) out("health in the open", ask:InvokeServer("health")) hud("AimPressed") T.crouch(true) nap(3) out("health behind the wall", ask:InvokeServer("health")) nap(30) return end
 	if KIND == "nothing" then till(function() return flag("bellMiss") end, 80, "the thirteenth stroke") is("help", texts.M3_U06, true) nap(4) end
 	till(function() return ring() < 300 end, 8, "the first ring") nap(0.95) snap("ring") tell("breath")
 	for _, who in { "M3_2", "M3_1", "M3_3" } do shot(who, true) end

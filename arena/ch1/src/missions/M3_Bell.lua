@@ -192,6 +192,11 @@ function Bell.start()
 			raise(Scope.active() ~= "awm")
 		end }) do
 			local e = hud and hud:FindFirstChild(name)
+			if hud and not e then -- the button AIM of Scope rings it, wherever it comes from
+				e = Instance.new("BindableEvent")
+				e.Name, e.Parent = name, hud
+				play:keep(e)
+			end
 			if e then
 				play:on(e.Event, fn)
 			end
