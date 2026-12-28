@@ -395,7 +395,7 @@ return {
 				end
 			end, goal(1), { "music", "PLACE" }, { "spawn", "ROSA", "M5_1", "COUNTER_M", "COUNTER_F", "M5_2" }, { "order", "ROSA", "ride", "Van", "SeatD" }, { "order", "COUNTER_M", "sit", "COUNTER_M", "sit_chair" }, { "order", "COUNTER_F", "sit", "COUNTER_F", "sit_chair" },
 				{ "act", "COUNTER_M", "type", 1 }, { "caption", "card" }, function(G)
-					G.run({ { "order", "M5_2", "guard", "M5_2_1" }, { "wait", 1.5 }, heard("rosa", { { "look", "ROSA", "you" }, { "talk", "ROSA", { "M5_ROSA_01", "M5_YOU_01", "M5_ROSA_02" } } }), function()
+					G.run({ { "order", "M5_2", "guard", "M5_2_1" }, { "wait", 1.5 }, heard("rosa", { { "look", "ROSA", "you" }, { "talk", "ROSA", { "M5_ROSA_02", "M5_YOU_13", "M5_ROSA_03" } } }), function()
 						G.my.free = true
 					end, { "wait", 0.8 }, { "look", "ROSA", false } })
 				end },
@@ -421,23 +421,23 @@ return {
 					G.my.tapped = true
 				end, { "flag", "tapon", false }, { "sound", "radio_tap" }, { "wait", 0.5 }, function(G)
 					if not G.my.wall then
-						G.run({ heard("taps", { { "talk", "radio", { "M5_ELENA_02" } } }) })
+						G.run({ heard("taps", { { "talk", "radio", { "M5_ELENA_17" } } }) })
 					end
 				end, { "wait", 2 }, { "talk", "M5_1", { "M5_1_01", 2.2, "M5_1_02", 1.8, "M5_1_03" }, state = "calm" } },
 				["look:iron"] = { { "caption", "nohandle" } },
 				["use:wipe"] = { { "flag", "tapon", false }, function(G)
 					G.my.wall, G.my.tapped = true, true
-				end, { "caption", "white" }, heard("wall", { { "talk", "radio", { "M5_YOU_02", 1.6, "M5_ELENA_03", 1.4, "M5_ELENA_04", "M5_YOU_03", 1.2 } } }), function(G)
+				end, { "caption", "white" }, heard("wall", { { "talk", "radio", { "M5_YOU_01", 1.6, "M5_ELENA_02", 1.4, "M5_ELENA_03", "M5_YOU_02", 1.2 } } }), function(G)
 					G.my.walled = true
 					if G.flags.roof then
-						G.run({ { "talk", "radio", { "M5_ELENA_06" } } })
+						G.run({ { "talk", "radio", { "M5_ELENA_19" } } })
 					end
 				end },
 				["use:lock"] = { again = true, { "pick", "lock", 1, wait = true } }, -- he may leave it and come back
 				["pick:lock"] = { { "flag", "picked" }, function(G)
 					while G.my.wall and not G.my.walled and G.wait(0.1) do -- first they finish talking about the key
 					end
-				end, { "talk", "radio", { "M5_ELENA_05" } } },
+				end, { "talk", "radio", { "M5_ELENA_18" } } },
 				["lift"] = { function(G)
 					if G.flags.picked then
 						G.play({ { "flag", "backdoor" } })
@@ -458,16 +458,16 @@ return {
 		},
 		-- 5.2 -----------------------------------------------------------------------------------
 		shelf = {
-			enter = { { "flag", "tapon", false }, { "flag", "backdoor" }, goal(2), { "music", "PULSE" }, { "spawn", "M5_3", "M5_4", "M5_5" }, { "order", "M5_3", "loop" }, { "order", "M5_4", "guard", "M5_4" }, { "order", "M5_5", "guard", "M5_5" }, { "wait", 0.8 },
-				{ "talk", "M5_2", { "M5_2_01", "M5_COUNTER_M_01", "M5_2_02", 1.2, "M5_COUNTER_F_01", 1.8 }, state = "calm" }, function(G)
+			enter = { { "flag", "tapon", false }, goal(2), { "music", "PULSE" }, { "spawn", "M5_3", "M5_4", "M5_5" }, { "order", "M5_3", "loop" }, { "order", "M5_4", "guard", "M5_4" }, { "order", "M5_5", "guard", "M5_5" }, { "wait", 0.8 },
+				{ "talk", "M5_2", { "M5_2_01", "M5_COUNTER_M_01", "M5_2_02", 1.2, "M5_COUNTER_F_02", 1.8 }, state = "calm" }, function(G)
 					G.my.said = true
 				end },
 			on = {
 				["eight"] = { { "flag", "eighton", false }, { "flag", "asked" }, { "sound", "paper_take", "Shelf" }, { "caption", "print" }, { "choice", "print", wait = true }, function(G)
 					local n = G.chose.print or 1
 					G.my.asked = false
-					G.play({ { "fact", "saidOne", n == 2 }, { "talk", "radio", data.answers.print[n] }, { "wait", 1.8 }, { "talk", "COUNTER_F", { "M5_COUNTER_F_02", "M5_YOU_07", "M5_COUNTER_M_02", "M5_YOU_08", 1.8, "M5_COUNTER_F_03" } }, { "wait", 1.2 },
-						{ "act", "COUNTER_F", "stand_up", 0.9 }, { "act", "COUNTER_M", "stand_up", 0.9 }, { "music", "QUIET" }, { "order", "COUNTER_F", "leave", "Gate", 4.2 }, { "wait", 0.8 }, { "order", "COUNTER_M", "leave", "Gate", 3.6 }, { "mark", "CamCorridor", 4 } })
+					G.play({ { "fact", "saidOne", n == 2 }, { "talk", "radio", data.answers.print[n] }, { "music", "QUIET" }, { "wait", 1.8 }, { "talk", "COUNTER_F", { "M5_COUNTER_F_01", "M5_YOU_15", "M5_COUNTER_M_02", "M5_YOU_16", 1.8, "M5_COUNTER_F_03" } }, { "wait", 1.2 },
+						{ "act", "COUNTER_F", "stand_up", 0.9 }, { "act", "COUNTER_M", "stand_up", 0.9 }, { "flag", "backdoor" }, { "order", "COUNTER_F", "leave", "Gate", 4.2 }, { "wait", 0.8 }, { "order", "COUNTER_M", "leave", "Gate", 3.6 }, { "mark", "CamCorridor", 4 } })
 				end },
 				["enter:CORRIDOR"] = { { "go", "eyes" } },
 			},
@@ -487,7 +487,7 @@ return {
 				if not my.ask and gone and not hunted(G, "M5_2", "M5_3", "M5_4") and (nearUse(G, "friday", 9) or my.gone and G.time - my.gone > 9) then
 					my.ask = true
 					if not G.flags.asked then
-						G.run({ { "wait", 1 }, { "talk", "radio", { "M5_YOU_04", 1.6, "M5_ELENA_07" } }, { "flag", "eighton" }, { "mark", "Shelf", 5 } })
+						G.run({ { "wait", 1 }, { "talk", "radio", { "M5_YOU_14", 1.6, "M5_ELENA_04" } }, { "flag", "eighton" }, { "mark", "Shelf", 5 } })
 					end
 				end
 				my.gone = my.gone or gone and G.time or nil
@@ -503,15 +503,15 @@ return {
 				if G.flags.hacked then
 					G.my.eyes = true
 				elseif first("bigone") then
-					G.run({ { "wait", 0.6 }, { "talk", "M5_3", { "M5_3_01", "M5_4_01", "M5_3_02" }, state = "calm" }, { "talk", "radio", { "M5_ELENA_10" } } })
+					G.run({ { "wait", 0.6 }, { "talk", "M5_3", { "M5_3_01", "M5_4_01", "M5_3_02" }, state = "calm" }, { "talk", "radio", { "M5_ELENA_22" } } })
 				else
-					G.run({ { "wait", 1 }, { "talk", "radio", { "M5_ELENA_10" } } })
+					G.run({ { "wait", 1 }, { "talk", "radio", { "M5_ELENA_22" } } })
 				end
 			end },
 			on = {
 				["use:box"] = { again = true, { "hack", "box", 1, wait = true } },
 				["left:box"] = { again = true, { "mark", "CamCorridor", 2 } },
-				["hack:box"] = { { "flag", "hacked" }, { "flag", "hack_cam1" }, { "flag", "hack_cam2" }, { "camera", "cam1", "off" }, { "camera", "cam2", "off" }, { "alarm", "off", "house" }, { "checkpoint", "EYES" }, { "wait", 1.2 }, { "talk", "radio", { "M5_ELENA_11" } }, { "wait", 1 }, function(G)
+				["hack:box"] = { { "flag", "hacked" }, { "flag", "hack_cam1" }, { "flag", "hack_cam2" }, { "camera", "cam1", "off" }, { "camera", "cam2", "off" }, { "checkpoint", "EYES" }, { "wait", 1.2 }, { "talk", "radio", { "M5_ELENA_06" } }, { "wait", 1 }, function(G)
 					G.my.eyes = true
 				end },
 				["reached:M5_4:M5_4_1"] = { { "order", "M5_4", "walk", "M5_4_2", 4.5 } },
@@ -537,7 +537,7 @@ return {
 					my.since = my.since or G.time
 					if r and ((r.Position - turn) * FLAT).Magnitude < 1.6 or G.time - my.since > 17 then -- his round takes 14 s: he does not walk it any more, then without him
 						my.now = G.time
-						G.run({ { "talk", "radio", { "M5_ELENA_12" } } })
+						G.run({ { "talk", "radio", { "M5_ELENA_07" } } })
 						G.run({ { "wait", 1.9 }, { "order", "M5_3", "walk", "M5_4", 4.5 } }) -- round the corner. Another one will come out
 					end
 				end
@@ -545,7 +545,7 @@ return {
 				if my.now and not my.blue and u > 0.38 and not loud then
 					my.blue = true
 					if first("blue") then
-						G.run({ { "talk", "radio", { "M5_ELENA_13" } }, function()
+						G.run({ { "talk", "radio", { "M5_ELENA_23" } }, function()
 							my.can = true
 						end })
 					else
@@ -555,10 +555,10 @@ return {
 				if my.can and not my.stop and u > 0.6 and u < 1.1 and not loud then
 					my.stop = G.time
 					if both or not G.state("M5_4") then -- nobody left who could come: she does not stop
-						G.run({ { "talk", "radio", { "M5_ELENA_14", "M5_ELENA_15" } } })
+						G.run({ { "talk", "radio", { "M5_ELENA_24", "M5_ELENA_25" } } })
 						my.done = true
 					else
-						G.run({ { "talk", "radio", { "M5_ELENA_14" } }, { "flag", "silent" }, { "order", "M5_4", "walk", "M5_4_1", 5 } })
+						G.run({ { "talk", "radio", { "M5_ELENA_24" } }, { "flag", "silent" }, { "order", "M5_4", "walk", "M5_4_1", 5 } })
 						my.walks = true
 					end
 				end
@@ -569,7 +569,7 @@ return {
 						still(false)
 						G.run({ { "flag", "silent", false }, { "wait", 1 }, function()
 							if not hunted(G, "M5_2", "M5_3", "M5_4") then
-								G.run({ { "talk", "radio", { "M5_ELENA_15" } } })
+								G.run({ { "talk", "radio", { "M5_ELENA_25" } } })
 							end
 						end })
 					else
@@ -585,8 +585,8 @@ return {
 			end, goal(3), { "music", "PULSE" }, { "spawn", "M5_5" }, { "order", "M5_5", "guard", "M5_5" }, function(G)
 				if G.flags.press then
 					G.my.on = G.time
-				elseif first("oneman") then
-					G.run({ { "talk", "radio", { "M5_ELENA_16", 0.8, "M5_ELENA_17" } } })
+				else
+					G.run({ heard("oneman", { { "talk", "radio", { "M5_ELENA_26", 0.8, "M5_ELENA_27" } } }) })
 				end
 			end },
 			on = {
@@ -611,7 +611,7 @@ return {
 					my.alone = my.alone or G.time -- he is down or far away, and she still says nothing
 					if G.time - my.alone > 4 and not told.grief then
 						my.said, told.grief = true, true
-						G.run({ { "flag", "silent", false }, { "talk", "radio", { "M5_ELENA_18", "M5_YOU_09", "M5_ELENA_19" } } })
+						G.run({ { "flag", "silent", false }, { "talk", "radio", { "M5_ELENA_08", "M5_YOU_17", "M5_ELENA_28" } } })
 					end
 				end
 			end,
@@ -621,11 +621,9 @@ return {
 			enter = { { "flag", "door_store" }, { "checkpoint", "SAFE" }, goal(3), function(G)
 				local list = { { "wait", 1 }, { "flag", "silent", false } }
 				if first("grief") then -- he was quick: she says it here
-					table.insert(list, { "talk", "radio", { "M5_ELENA_18", "M5_YOU_09", "M5_ELENA_19" } })
+					table.insert(list, { "talk", "radio", { "M5_ELENA_08", "M5_YOU_17", "M5_ELENA_28" } })
 				end
-				if first("nocamera") then
-					table.insert(list, { "talk", "radio", { "M5_ELENA_20", 1.4 } })
-				end
+				table.insert(list, heard("nocamera", { { "talk", "radio", { "M5_ELENA_29", 1.4 } } }))
 				table.insert(list, function()
 					G.my.ready = true
 				end)
@@ -634,32 +632,32 @@ return {
 			on = {
 				["use:safenote"] = { function(G)
 					G.my.note = true
-				end, { "wait", 0.6 }, { "talk", "radio", { "M5_YOU_10", 2, "M5_ELENA_21" } } },
+				end, { "wait", 0.6 }, { "talk", "radio", { "M5_YOU_07", 2, "M5_ELENA_13" } } },
 				["use:dial"] = { again = true, function(G)
 					local n = (G.flags.dial or 0) + 1
 					if n == 1 and not G.my.note then -- the strip of tape sticks right over it: he reads it first
 						G.my.note = true
-						G.play({ { "talk", "radio", { "M5_YOU_10", 2, "M5_ELENA_21" } } })
+						G.play({ { "talk", "radio", { "M5_YOU_07", 2, "M5_ELENA_13" } } })
 					end
 					G.run({ { "dial", ({ "nine", "seventeen", "thirty" })[n], 1, wait = true } })
 				end },
-				["dial:nine"] = { { "flag", "dial", 1 }, { "sound", "safe_bolt", "SafeKneel" }, { "talk", "radio", { "M5_YOU_11", "M5_ELENA_22" } }, { "caption", "steth" } },
-				["dial:seventeen"] = { { "flag", "dial", 2 }, { "sound", "safe_bolt", "SafeKneel" }, { "talk", "radio", { "M5_YOU_12", "M5_ELENA_23", 1.2, "M5_YOU_13" } }, { "flag", "silent" }, { "wait", 8 }, function(G)
+				["dial:nine"] = { { "flag", "dial", 1 }, { "sound", "safe_bolt", "SafeKneel" }, { "talk", "radio", { "M5_YOU_08", "M5_ELENA_14" } }, { "caption", "steth" } },
+				["dial:seventeen"] = { { "flag", "dial", 2 }, { "sound", "safe_bolt", "SafeKneel" }, { "talk", "radio", { "M5_YOU_18", "M5_ELENA_30", 1.2, "M5_YOU_19" } }, { "flag", "silent" }, { "wait", 8 }, function(G)
 					if not G.my.thirty then
 						G.my.thirty = true
-						G.run({ { "talk", "YOU", { "M5_YOU_14" } } })
+						G.run({ { "talk", "YOU", { "M5_YOU_09" } } })
 					end
 				end },
 				["dial:thirty"] = { { "flag", "dial", 3 }, function(G)
 					if not G.my.thirty then
 						G.my.thirty = true
-						G.play({ { "talk", "YOU", { "M5_YOU_14" } } })
+						G.play({ { "talk", "YOU", { "M5_YOU_09" } } })
 					end
 				end, { "wait", 1.6 }, { "sound", "safe_bolt", "SafeKneel" }, { "flag", "safe" }, { "flag", "silent", false } },
 				["use:gun"] = { { "give", "Desert Eagle", mag = 9, reserve = 27 }, { "flag", "eagle" }, { "caption", "eagle" } },
 				["use:book"] = { { "secret", "book" } },
-				["away:book"] = { { "talk", "radio", { "M5_YOU_15", 2.4, "M5_YOU_16", 1.8, "M5_ELENA_24" } }, { "flag", "bookread" }, { "mark", "SafeKneel", 3 } },
-				["use:envelope"] = { { "caption", "thumb" }, { "wait", 1.4 }, { "talk", "radio", { "M5_ELENA_25", "M5_YOU_17", 1 } }, { "flag", "closeon" } },
+				["away:book"] = { { "talk", "radio", { "M5_YOU_10", 2.4, "M5_YOU_11", 1.8, "M5_ELENA_15" } }, { "flag", "bookread" }, { "mark", "SafeKneel", 3 } },
+				["use:envelope"] = { { "caption", "thumb" }, { "wait", 1.4 }, { "talk", "radio", { "M5_ELENA_16", "M5_YOU_12", 1 } }, { "flag", "closeon" } },
 				["closed"] = { { "flag", "closeon", false }, { "go", "count" } },
 			},
 		},
@@ -676,7 +674,7 @@ return {
 					end
 					G.run({ { "sound", "phone_ring", "PhoneStand" } })
 					if i == 2 then
-						G.run({ { "talk", "radio", { "M5_ELENA_26" } } })
+						G.run({ { "talk", "radio", { "M5_ELENA_GONE" } } })
 					end
 					if not G.wait(4) then
 						return
@@ -698,7 +696,7 @@ return {
 						if not good then
 							G.event("wrong")
 						end
-						G.play({ { "talk", "radio", { "M5_ELENA_27", "M5_YOU_21", 2 } }, { "flag", "counted" }, goal(4), { "mark", "BAG1", 5 } })
+						G.play({ { "talk", "radio", { "M5_ELENA_09", "M5_YOU_06", 2 } }, { "flag", "counted" }, goal(4), { "mark", "BAG1", 5 } })
 					end },
 				["wrong"] = { { "flag", "rings", false }, { "flag", "wrongCount" }, { "flag", "counted" }, goal(4), { "music", "PULSE fast" }, { "alarm", "on", "house" }, { "wait", 5 }, { "flag", "door_press" }, { "flag", "door_corr" }, { "reinforce", "extra", { "M5_4_1", "M5_4_2" } } },
 				["use:bag1"] = { { "flag", "carry", 1 }, { "caption", "bag" }, { "sound", "cloth_grab" } },
@@ -737,10 +735,10 @@ return {
 				local my = G.my
 				my.listen = Hub and Hub.now() + 30
 				G.play({ { "place", "BigYou", cut = true }, { "wait", 0.6 }, { "look", "BIGMAN", "you" }, { "flag", "tapon" } })
-				G.run({ { "talk", "radio", { "M5_ELENA_28" } }, { "wait", 3 }, function()
+				G.run({ { "talk", "radio", { "M5_ELENA_10" } }, { "wait", 3 }, function()
 					if not my.tapped then -- she goes on, and he comes to the voice
 						my.listen, my.voice = nil, true
-						G.play({ { "talk", "radio", { "M5_ELENA_29" } }, { "flag", "tapon", false } })
+						G.play({ { "talk", "radio", { "M5_ELENA_31" } }, { "flag", "tapon", false } })
 						my.voice = nil
 					end
 				end })
@@ -759,7 +757,7 @@ return {
 				["throw"] = { again = true, throw },
 				["down:BIGMAN"] = { { "flag", "tapon", false }, function(G)
 					G.my.over = true
-					G.play({ { "flag", "swingstop", world().now() }, { "wait", 3.6 }, { "talk", "radio", { "M5_YOU_22", "M5_ELENA_30" } }, { "go", "bags" } })
+					G.play({ { "flag", "swingstop", world().now() }, { "wait", 3.6 }, { "talk", "radio", { "M5_YOU_22", "M5_ELENA_32" } }, { "go", "bags" } })
 				end },
 			},
 			tick = bigThink,
@@ -768,7 +766,7 @@ return {
 		bags = bagBeat(1, {
 			enter = { { "checkpoint", "BAG1", now = true, least = EAGLE }, goal(4), { "count", "bags", 0, 3, "BAGS" }, { "flag", "door_press" }, { "spawn", "ROSA" }, { "order", "ROSA", "place", "PipeFoot", "stand" }, { "reinforce", "w1", { "M5_4_2", "M5_4_1" }, order = "stop" }, { "order", "w1", "area", "CORRIDOR" }, function(G)
 				if G.alive("w1") > 0 and not G.again then
-					G.run({ { "talk", "M5_6", { "M5_6_01", "M5_7_01", "M5_6_02" } } })
+					G.run({ { "talk", "M5_6", { "M5_6_01", "M5_7_01", "M5_6_GONE" } } })
 					G.wait(8)
 				elseif G.again then
 					G.wait(4)
@@ -776,8 +774,8 @@ return {
 				G.play({ { "music", "PULSE fast" }, { "alarm", "on", "w1" }, { "order", "w1", "area", false }, { "order", "w1", "attack" }, { "order", "yard", "attack" } })
 			end },
 			on = {
-				["enter:STAIRS"] = { { "wait", 0.3 }, once("throwit", { { "talk", "ROSA", { "M5_ROSA_03" } } }) },
-				["in:1"] = { { "wait", 1.4 }, once("everybody", { { "talk", "radio", { "M5_ELENA_31", 1, "M5_ELENA_32" } } }), { "go", "bag2" } },
+				["enter:STAIRS"] = { { "wait", 0.3 }, once("throwit", { { "talk", "ROSA", { "M5_ROSA_04" } } }) },
+				["in:1"] = { { "wait", 1.4 }, once("everybody", { { "talk", "radio", { "M5_ELENA_33", 1, "M5_ELENA_34" } } }), { "go", "bag2" } },
 			},
 		}),
 		bag2 = bagBeat(2, {
@@ -789,7 +787,7 @@ return {
 						G.play({ { "flag", "wave2" }, { "reinforce", "w2", { "M5_8", "CorridorIn" } }, { "order", "M5_9", "walk", "SAFE", 6 }, { "wait", 1.2 }, { "talk", "M5_8", { "M5_8_01" } }, { "wait", 0.4 }, run("M5_9", "M5_9_01"), { "wait", 1.5 }, { "order", "M5_9", "attack" } })
 					end
 				end },
-				["in:2"] = { { "wait", 0.4 }, once("third", { { "talk", "ROSA", { "M5_ROSA_04", "M5_ELENA_33" } } }), { "go", "bag3" } },
+				["in:2"] = { { "wait", 0.4 }, once("third", { { "talk", "ROSA", { "M5_ROSA_05", "M5_ELENA_11" } } }), { "go", "bag3" } },
 			},
 		}),
 		bag3 = bagBeat(3, {
@@ -805,7 +803,7 @@ return {
 						G.run({ { "flag", "deal", false }, { "sound", "cloth_grab" }, { "order", "M5_10", "walk", "PaperIn", 3.6 }, { "order", "M5_11", "walk", "BigWalk3", 3.6 }, { "order", "w3", "fire", "off" }, { "music", "QUIET" }, { "mark", "Load", 5 } })
 					end
 				end },
-				["in:3"] = { { "wait", 0.4 }, { "talk", "ROSA", { "M5_ROSA_05" } }, { "go", "run" } },
+				["in:3"] = { { "wait", 0.4 }, { "talk", "ROSA", { "M5_ROSA_06" } }, { "go", "run" } },
 			},
 			tick = function(G)
 				local my = G.my
@@ -835,7 +833,7 @@ return {
 				local n = math.clamp(G.flags.bagin or 1, 1, 3)
 				G.play({ { "fact", "bags", n }, { "fact", "photo5", true } })
 			end, { "checkpoint", "RUN", now = true }, goal(false), { "fade", "out", 0.4, wait = true }, { "clear" }, { "alarm", "off" }, { "music", "PLACE" }, { "spawn", "ROSA" }, { "order", "ROSA", "ride", "Van", "SeatD" }, { "ride", "on", car = "Van", seat = "SeatP", limit = 105 },
-				{ "power", "house", "on" }, { "flag", "press" }, { "fade", "in", 0.6 }, { "vehicle", "Van", "vanOut", { sound = true } }, { "wait", 4.4 }, { "talk", "radio", { "M5_ELENA_34" } }, { "wait", 1.8 }, { "talk", "ROSA", { "M5_ROSA_06" } }, { "wait", 1.6 },
+				{ "power", "house", "on" }, { "flag", "press" }, { "fade", "in", 0.6 }, { "vehicle", "Van", "vanOut", { sound = true } }, { "wait", 4.4 }, { "talk", "radio", { "M5_ELENA_12" } }, { "wait", 1.8 }, { "talk", "ROSA", { "M5_ROSA_01" } }, { "wait", 1.6 },
 				{ "shake", 0.25 }, { "sound", "visor_drop" }, { "flag", "photo" }, { "wait", 3 }, { "talk", "YOU", { "M5_YOU_23" } }, { "wait", 2.2 }, { "act", "ROSA", "take", 0.8 }, { "flag", "photo", false }, { "wait", 4 }, { "fade", "out", 1.6, wait = true }, { "wait", 3 }, { "ride", "off" }, { "finish" } },
 		},
 	},

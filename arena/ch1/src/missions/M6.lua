@@ -300,7 +300,7 @@ local function rollCall(G)
 	local ok = live(G)
 	if G.alive("M6_5") > 0 and not G.flags.hillHeard and not G.flags.called then
 		G.play({ { "flag", "called" }, { "look", "M6_5", "M6_2" } })
-		seq(G, "m6_roll_call", { radio = "M6_5", who = "M6_5", calm = true, with = { M6_5_02 = { { "act", "M6_5", "radio", 1.4 } }, M6_5_03 = { { "act", "M6_5", "wipe_face", 1.6 } }, ["after:M6_10_06"] = { { "look", "M6_5", false } } } })
+		seq(G, "m6_roll_call", { radio = "M6_5", who = "M6_5", calm = true, with = { M6_5_02 = { { "act", "M6_5", "radio", 1.4 } }, GONE_M6_5_03 = { { "act", "M6_5", "wipe_face", 1.6 } }, ["after:M6_10_07"] = { { "look", "M6_5", false } } } })
 	end
 	if ok() and dead(G) and G.alive("M6_16") > 0 then
 		seq(G, "m6_kitchen_call", { radio = "M6_16", who = "M6_16", calm = true })
