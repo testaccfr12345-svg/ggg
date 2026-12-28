@@ -45,3 +45,4 @@
 - Videos: NO haram music (no instruments). Only halal sound: voices, nature, sound effects. AI voice is OK for promo videos, never ElevenLabs. (2026-12-27)
 - 2026-12-27: STUDY FIRST, always ("studying always first, think before action"): research how the best ones do it before building anything.
 - 2026-12-28 NEW RULE: skill `antialgorithm` (.claude/skills/antialgorithm, from github.com/mankidev/antialgorithm, MIT, checked: no network) is installed; use it for everything creative, every time ("use it for EVERY SHIF NEEEDED"). Details in CLAUDE.md.
+- 2026-12-28 user: when I list skills/tools, say what each one DOES in plain words, not only the name ("idk it js by the name").

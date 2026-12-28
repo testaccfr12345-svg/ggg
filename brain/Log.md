@@ -1026,3 +1026,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28: Found out that Rustudio (open source) runs here on Linux without a window: whole game can be tested without his phone. Asked him for the file TheHit.rbxl.
 - 2026-12-28: The Horizon: sent the Shout UI idea (pull a word to call friends), waiting for approval.
 - 2026-12-28: The Horizon: Shout UI was not understood ("son whats this"), not approved.
+- 2026-12-28: Rule: lists of skills/tools always say what each one does, names alone are useless to him.
