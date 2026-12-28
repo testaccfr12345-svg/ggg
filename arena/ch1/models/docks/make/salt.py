@@ -44,7 +44,16 @@ def slide(x, z, n=noise(33)):
 def heap(fn, x0, x1, z0, z1, nx, nz, at=(0, 0), seed=0, grow=1.):
     """sheet over a grid. Chart: u = x, v = way over the surface along z; at = place in the big chart, grow = scale in it"""
     r = random.Random(4 + seed); X = np.linspace(x0, x1, nx + 1); Z = np.linspace(z0, z1, nz + 1); G = [[(x + (r.uniform(-.22, .22) if 0 < i < nx else 0), z + (r.uniform(-.18, .18) if 0 < j < nz else 0)) for i, x in enumerate(X)] for j, z in enumerate(Z)]
-    P = [[Vector((x, fn(x, z), z)) for x, z in row] for row in G]; mid = min(range(nz + 1), key=lambda j: abs(Z[j] - (z0 + z1) / 2)); A = [[0.] * (nx + 1) for _ in range(nz + 1)]; way = lambda a, b: math.hypot(a.y - b.y, a.z - b.z)
+    P = [[Vector((x, fn(x, z), z)) for x, z in row] for row in G]; Q = [[p.copy() for p in row] for row in P]
+    for j in range(nz + 1): # points at the foot slide inwards to where the heap really begins, so its border is round and not a saw
+        for i in range(nx + 1):
+            if Q[j][i].y > .012: continue
+            nb = [Q[b][a] for b in range(max(0, j - 1), min(nz, j + 1) + 1) for a in range(max(0, i - 1), min(nx, i + 1) + 1) if Q[b][a].y > .012]
+            if not nb: continue
+            c = sum(nb, Vector()) / len(nb); v = Q[j][i]; lo, hi = 0., 1.
+            for _ in range(12): t = (lo + hi) / 2; lo, hi = (lo, t) if fn(v.x + (c.x - v.x) * t, v.z + (c.z - v.z) * t) > .01 else (t, hi)
+            t = min(hi, .85); P[j][i] = Vector((v.x + (c.x - v.x) * t, -.03, v.z + (c.z - v.z) * t))
+    mid = min(range(nz + 1), key=lambda j: abs(Z[j] - (z0 + z1) / 2)); A = [[0.] * (nx + 1) for _ in range(nz + 1)]; way = lambda a, b: math.hypot(a.y - b.y, a.z - b.z)
     for i in range(nx + 1):
         A[mid][i] = P[mid][i].z - (z0 + z1) / 2
         for j in range(mid + 1, nz + 1): A[j][i] = A[j - 1][i] + way(P[j][i], P[j - 1][i])
@@ -54,7 +63,7 @@ def heap(fn, x0, x1, z0, z1, nx, nz, at=(0, 0), seed=0, grow=1.):
         for i in range(nx):
             q = (j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i); short = (c(q[0]) - c(q[2])).length < (c(q[1]) - c(q[3])).length
             for t in ((q[0], q[2], q[1]), (q[0], q[3], q[2])) if short else ((q[0], q[3], q[1]), (q[1], q[3], q[2])):
-                if max(c(k).y for k in t) > .012: f.append(t); uv.append([((c(k).x - xm) * grow + at[0], -A[k // w][k % w] * grow - at[1]) for k in t])
+                if max(Q[k // w][k % w].y for k in t) > .012: f.append(t); uv.append([((c(k).x - xm) * grow + at[0], -A[k // w][k % w] * grow - at[1]) for k in t])
     s = Shape(); s.add([tuple(p) for r_ in P for p in r_], f, 'salt', True, uv, 1.0); return s
 
 

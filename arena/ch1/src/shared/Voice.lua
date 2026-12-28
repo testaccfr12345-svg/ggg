@@ -4,7 +4,7 @@
 -- Voice.play(id, where, o) -> seconds the voice takes, seconds until the next line (one breath more)
 --     id = a line (Lines.get), or plain words. where = model (from his head, 4 to 60 studs) | part | attachment | Vector3 | name of a mark or a man | "radio" | "phone" | "head" = a thought or a memory. nil = what the line says (fx), else his model by name, else "head"
 --     o = { alone = he mumbles, shout = heard far away, quiet, who, name = shown before the words, words, stay, silent = no words on the screen, loud = times }, everything in it goes on to HudText.say
--- Voice.bark(model, group, name) -> seconds   one of his own shouts: the words of Barks or data.barks, in his voice (attribute Voice, else Who), never the same twice. name = who fell, for the words with {name}
+-- Voice.bark(model, group, name) -> seconds   one of his own shouts: the words of Barks.of / .only for his voice, else of data.barks or Barks, in his voice (attribute Voice, else Who), never the same twice. name = who fell, for the words with {name}
 -- Voice.stop(who)                             model, name of a person, or nil = everybody. The words go too
 -- Voice.speaking(who) -> id, seconds since the start, seconds in all | nil      model or name of a person. For mouth and hands
 -- Voice.loud(who) -> 0..1                     how wide the mouth is right now: loudness table of the line, 12 values a second. Without a voice made out of the letters
@@ -317,7 +317,18 @@ local FIRST = { spot = true, alarm = true, down = true, body = true, hit = true,
 local lastOf, lastAt = setmetatable({}, { __mode = "k" }), {}
 function V.bark(model, group, name)
 	local mine = Places.data().barks
-	local words = mine and mine[group] or Barks[group]
+	local voice = model and (model:GetAttribute("Voice") or model:GetAttribute("Who"))
+	local mission = workspace:GetAttribute("Mission")
+	local own = Barks.of[voice] and Barks.of[voice][group] -- his own words first
+	local words = own or mine and mine[group] or Barks[group]
+	local more = mission and Barks.only[mission] and Barks.only[mission][voice]
+	if more and more[group] then -- his extra ones in this mission, with their own numbers
+		words = table.clone(words or {})
+		for n, text in pairs(more[group]) do
+			words[n] = text
+		end
+	end
+	local never = mission and Barks.notIn[mission] or NONE
 	local hands = model and Grabbed.who(model)
 	if not words or not model or model:GetAttribute("Dead") or hands ~= nil and hands ~= "duel" then
 		return 0
@@ -331,11 +342,10 @@ function V.bark(model, group, name)
 		return 0
 	end
 	name = name or model:GetAttribute("BarkName")
-	local voice = model:GetAttribute("Voice") or model:GetAttribute("Who")
 	local can, voiced = {}, {}
-	for n, text in ipairs(words) do
-		if name or not string.find(text, "{name}", 1, true) then
-			local id = tostring(voice) .. "_" .. group .. "_" .. n
+	for n, text in pairs(words) do
+		local id = tostring(voice) .. "_" .. group .. "_" .. n
+		if not never[id] and (name or not string.find(text, "{name}", 1, true)) then
 			if string.find(text, "{name}", 1, true) then
 				id ..= "_" .. tostring(name)
 			end

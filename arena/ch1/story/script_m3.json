@@ -29,7 +29,7 @@
   },
   "M3_3_01": {
    "who": "M3_3",
-   "text": "No names, Hotel. He's Laundry.",
+   "text": "No names, Store. He's Laundry.",
    "mood": "precise, flat, low",
    "fx": "radio",
    "gap": 0.6
@@ -113,7 +113,7 @@
   },
   "M3_2_10": {
    "who": "M3_2",
-   "text": "Theater, sit down. You make me dizzy.",
+   "text": "Depot, sit down. You make me dizzy.",
    "mood": "friendly, tired, half-smile",
    "fx": "radio",
    "gap": 0.6
@@ -127,7 +127,7 @@
   },
   "M3_1_05": {
    "who": "M3_1",
-   "text": "Theater. Is the cap there?",
+   "text": "Depot. Is the cap there?",
    "mood": "calm, routine, low",
    "fx": "radio",
    "gap": 0.5
@@ -169,7 +169,7 @@
   },
   "M3_1_07": {
    "who": "M3_1",
-   "text": "Bell's coming. You won't hear a thing.",
+   "text": "Bell's coming. Cover your ears.",
    "mood": "calm, tired, matter-of-fact",
    "fx": "radio",
    "gap": 0.3
@@ -201,7 +201,8 @@
    "text": "Hold it still.",
    "mood": "quiet, patient, warm, a memory",
    "fx": "dry",
-   "gap": 0.6
+   "gap": 0.6,
+   "take": "M1_MARCO_02"
   },
   "M3_YOU_01": {
    "who": "YOU",
@@ -463,7 +464,7 @@
     "M3_1",
     "YOU"
    ],
-   "purpose": "Their fourth man, Rulo from the iron stairs in Mission 2, is missing since last night. The oldest knows why and does not say it. The voice leads you through the sheets to the missing man's chair, and tells which roof is whose: MAN on the screen, HOTEL from M3_3_01 on, BANK from M3_2_03 on, THEATER from M3_2_10 or M3_1_05 on.",
+   "purpose": "Their fourth man, Rulo from the iron stairs in Mission 2, is missing since last night. The oldest knows why and does not say it. The voice leads you through the sheets to the missing man's chair, and tells which roof is whose: MAN on the screen, STORE from M3_3_01 on, BANK from M3_2_03 on, DEPOT from M3_2_10 or M3_1_05 on.",
    "order": [
     {
      "wait": 1.5,
@@ -471,7 +472,7 @@
     },
     {
      "line": "M3_2_01",
-     "act": "Far away on the hotel roof a man holds his radio to his mouth and looks over at your sheets."
+     "act": "Far away on the store roof a man holds his radio to his mouth and looks over at your sheets."
     },
     {
      "wait": 1.6,
@@ -483,7 +484,7 @@
     },
     {
      "line": "M3_3_01",
-     "act": "The man on the theater answers in the middle of a step and walks on."
+     "act": "The man on the depot answers in the middle of a step and walks on."
     },
     {
      "line": "M3_2_03",
@@ -517,7 +518,7 @@
     "M3_1",
     "YOU"
    ],
-   "purpose": "Begins when the glass stays on the hotel, at the latest 20 s into the beat, then the glass is led there softly. He wants you to be Rulo so badly that whatever you do is proof. On the back of photo 2 stands HE WAVED.",
+   "purpose": "Begins when the glass stays on the store, at the latest 20 s into the beat, then the glass is led there softly. He wants you to be Rulo so badly that whatever you do is proof. On the back of photo 2 stands HE WAVED.",
    "order": [
     {
      "line": "M3_2_05",
@@ -577,7 +578,7 @@
     },
     {
      "wait": 1.2,
-     "act": "On the theater the third man turns at the end of his roof and comes back."
+     "act": "On the depot the third man turns at the end of his roof and comes back."
     },
     {
      "line": "M3_2_10",
@@ -642,6 +643,10 @@
      "wait": 2.6,
      "text": "M3_U05",
      "act": "The radio is quiet, your phone buzzes."
+    },
+    {
+     "wait": 3.0,
+     "act": "The glass is led to the church tower: two hands on a rope, a green scarf. The rope creaks, the first stroke falls, and a thin ring closes in the glass with it."
     }
    ],
    "camera": "No film. What the glass sees."
@@ -680,17 +685,17 @@
    "order": [
     {
      "line": "M3_2_13",
-     "when": "the hotel still stands",
+     "when": "the store still stands",
      "act": "He stares at your roof a second too long before he drops behind the letters."
     },
     {
      "line": "M3_1_08",
-     "when": "the hotel is down, the bank still stands",
+     "when": "the store is down, the bank still stands",
      "act": "He is behind the tank before he has said it."
     },
     {
      "line": "M3_3_05",
-     "when": "only the theater still stands",
+     "when": "only the depot still stands",
      "act": "For the first time today he stops walking."
     }
    ],
@@ -760,11 +765,11 @@
     },
     {
      "wait": 0.7,
-     "act": "At the hotel."
+     "act": "At the store."
     },
     {
      "wait": 0.7,
-     "act": "At the theater."
+     "act": "At the depot."
     },
     {
      "wait": 1.2,
@@ -1127,7 +1132,7 @@
  "texts": {
   "M3_U01": {
    "from": "UNKNOWN",
-   "text": "The fourth chair is free today.",
+   "text": "The man for this roof did not come.",
    "when": "1 s after the start, at the stair door. The radio begins when it is gone."
   },
   "M3_U02": {
@@ -1142,7 +1147,7 @@
   },
   "M3_U04": {
    "from": "UNKNOWN",
-   "text": "The bank. The hotel. The theater.",
+   "text": "The bank. The store. The depot.",
    "when": "Help: 25 s after m3_shade and one of the three is still not found."
   },
   "M3_U05": {
@@ -1157,7 +1162,7 @@
   },
   "M3_U07": {
    "from": "UNKNOWN",
-   "text": "They heard that. Watch who runs.",
+   "text": "Everybody heard that. Watch who looks up.",
    "when": "After a shot that was heard, when the rifle goes down."
   },
   "M3_U08": {
@@ -1174,7 +1179,8 @@
    "from": "RED CAP",
    "text": "12:02. he sees me",
    "when": "m3_picture, on Tito's phone, under the picture; the same sender as number twenty in H2",
-   "picture": "twentyone"
+   "picture": "twentyone",
+   "to": "VARGO, TITO"
   },
   "M3_U10": {
    "from": "UNKNOWN",
@@ -1199,14 +1205,16 @@
  },
  "objectives": {
   "1": "OPEN THE CASE",
-  "2": "THREE MEN ON THE ROOFS",
+  "2": "FIND THREE MEN ON THE ROOFS",
   "3": "FIND MARCO'S CAP",
-  "4": "DO NOT LOSE HIM"
+  "4": "DO NOT LOSE HIM",
+  "5": "SHOOT ON THE BELL",
+  "6": "READ HIS NOTEBOOK"
  },
  "captions": {
   "card": {
    "title": "HIS EYES",
-   "line": "Five red caps. One of them was Marco's."
+   "line": "Sundays at noon. One red cap."
   },
   "radio": {
    "title": "RULO'S RADIO",
@@ -1217,7 +1225,7 @@
    "line": "The strap is set for somebody smaller."
   },
   "rifle": {
-   "title": "AWM",
+   "title": "THE RIFLE",
    "line": "No salt in the bolt. Not one of Vargo's."
   },
   "strap": {
@@ -1225,7 +1233,7 @@
    "line": "The loader wanted 6 for it."
   },
   "uzi": {
-   "title": "MINI UZI",
+   "title": "HIS SMALL GUN",
    "line": "Thirty-two rounds, for a man with a notebook."
   },
   "M3_1": {
@@ -1295,24 +1303,25 @@
  },
  "hints": {
   "case": [
-   "Open the case on the wall beside the chair."
+   "Put the case on the low wall, beside the chair."
   ],
   "three": [
-   "Bank, hotel, theater: one man on each roof."
+   "Keep the glass on a man until two words appear.",
+   "Bank, store, depot: one man on each roof."
   ],
   "bell": [
    "Shoot when the ring closes on the bell.",
    "The rope creaks before every stroke."
   ],
   "caps": [
-   "Marco's cap has a black thumbprint on the peak."
+   "Marco's cap has a black thumbprint on the brim."
   ],
   "run": [
    "He jumps first. Jump where he jumped.",
    "Hold on to the strap until you stand."
   ],
   "hold": [
-   "Keep your left thumb down. The right one shoots."
+   "Keep HOLD pressed. Shoot the man at the door."
   ],
   "book": [
    "His notebook lies at the edge."
@@ -1325,14 +1334,14 @@
    "lines": [
     "sunday",
     "bank   by the tank",
-    "hotel   behind the letters",
-    "theater   walks",
+    "store   behind the letters",
+    "depot   walks",
     "laundry   sheets. nobody sees him there",
     "no names on the radio",
     "nobody looks at the cap"
    ],
    "where": "LAUNDRY, clipped to the back of the chair",
-   "look": "a page from a small pad, blue pen, small letters, no full stop at the end of a line: Vargo writes like that"
+   "look": "a page from a small pad, a small tired pencil, no full stop at the end of a line: Vargo writes like that"
   },
   "twentyone": {
    "title": "NUMBER TWENTY-ONE",
@@ -1341,7 +1350,7 @@
     "12:02. he sees me"
    ],
    "where": "Tito's phone, beat seen",
-   "look": "steep up from the square: white sheets, the low wall, you behind it with the glass at your eyes; the edge of the yellow awning in the upper corner"
+   "look": "steep up from the square: white sheets, the low wall, you behind it with the glass at your eyes; the edge of the yellow awning in the upper corner Head of the thread: to VARGO, TITO (he has always written to both)."
   },
   "book": {
    "title": "THE NOTEBOOK",
@@ -1385,7 +1394,7 @@
    "id": "three",
    "area": "LAUNDRY",
    "start": "The glass goes up.",
-   "play": "Bank left, hotel straight over, theater right: keep each man in the middle for 1.5 s, then two words stay beside him. The voices on the radio say which roof is whose. Stay on the hotel and he looks back at you: LIFT YOUR HAND or STAY STILL. The rifle stays in the case until she writes. The square is there already, but nobody down there gets words yet. About 90 s.",
+   "play": "Bank left, store straight over, depot right: keep each man in the middle for 1.5 s, then two words stay beside him. The voices on the radio say which roof is whose. Stay on the store and he looks back at you: LIFT YOUR HAND or STAY STILL. The rifle stays in the case until she writes. The square is there already, but nobody down there gets words yet. About 90 s.",
    "men": [
     {
      "who": "M3_1",
@@ -1396,13 +1405,13 @@
     {
      "who": "M3_2",
      "kind": "Soldier",
-     "at": "FAR2, the hotel: behind the big letters, 185 studs, straight over the square",
+     "at": "FAR2, the store: behind the big letters, 185 studs, straight over the square",
      "does": "Stands, sits, looks over at your roof again and again, lifts a hand to you."
     },
     {
      "who": "M3_3",
      "kind": "Soldier",
-     "at": "FAR3, the theater: the long roof, 210 studs, right",
+     "at": "FAR3, the depot: the long roof, 210 studs, right",
      "does": "Walks from end to end, 9 s each way, 2 s at the turn. The third target, the one who moves."
     }
    ],
@@ -1426,7 +1435,7 @@
    "id": "bell",
    "area": "LAUNDRY",
    "start": "12:00. In the church tower a rope creaks.",
-   "play": "TAKE the rifle and kneel at the wall. Twelve strokes, uneven, 3 to 5 s apart, the rope creaks 0.8 s before each. A thin ring in the scope closes with the stroke; a shot within 0.35 s of it is not heard. HOLD = breath for 3.5 s. The first stroke comes too early to shoot, it shows the ring. Bank sits, hotel leans on a letter, theater walks. The scope stops at the edges of the roofs; up in the tower it finds two hands on a rope and a green scarf. About 55 s.",
+   "play": "TAKE the rifle and kneel at the wall. Twelve strokes, uneven, 3 to 5 s apart, the rope creaks 0.8 s before each. A thin ring in the scope closes with the stroke; a shot within 0.35 s of it is not heard. HOLD = breath for 3.5 s. The first stroke comes too early to shoot, it shows the ring. Bank sits, store leans on a letter, depot walks. The scope stops at the edges of the roofs; up in the tower it finds two hands on a rope and a green scarf. About 55 s.",
    "men": [
     {
      "who": "M3_1",
@@ -1437,13 +1446,13 @@
     {
      "who": "M3_2",
      "kind": "Soldier",
-     "at": "FAR2, the hotel: behind the big letters, 185 studs, straight over the square",
+     "at": "FAR2, the store: behind the big letters, 185 studs, straight over the square",
      "does": "Stands, sits, looks over at your roof again and again, lifts a hand to you."
     },
     {
      "who": "M3_3",
      "kind": "Soldier",
-     "at": "FAR3, the theater: the long roof, 210 studs, right",
+     "at": "FAR3, the depot: the long roof, 210 studs, right",
      "does": "Walks from end to end, 9 s each way, 2 s at the turn. The third target, the one who moves."
     }
    ],
@@ -1602,7 +1611,7 @@
   {
    "id": "run",
    "area": "RUN",
-   "start": "You can move again. On the next roof a stair door flies open.",
+   "start": "You can move again. On the next roof a stair door flies open. The rifle hangs on your back, the open case stays on the wall.",
    "play": "Chase, 70 s, eight gaps, away from the square: next roof, pigeon loft, long tin roof, the cable, the plank, last roof. He jumps first and shows the way. The two at the loft: shoot them, or run through between them. At the cable: MARCO'S TOW STRAP, hold. Under every gap a ledge or a line full of washing brings you back up, that costs 3 s.",
    "men": [
     {
@@ -1719,33 +1728,33 @@
    "kind": "Soldier",
    "body": "SOLDIER",
    "gun": "AKM",
-   "voice": "V6",
-   "radio": "HOTEL"
+   "voice": "V2",
+   "radio": "STORE"
   },
   "M3_3": {
    "kind": "Soldier",
    "body": "SOLDIER",
    "gun": "AKM",
-   "voice": "V3",
-   "radio": "THEATER"
+   "voice": "V4",
+   "radio": "DEPOT"
   },
   "M3_4": {
    "kind": "Gunman",
    "body": "GUARD_A",
    "gun": "USP",
-   "voice": "V2"
+   "voice": "V6"
   },
   "M3_5": {
    "kind": "Gunman",
    "body": "GUARD_B",
    "gun": "USP",
-   "voice": "V1"
+   "voice": "V3"
   },
   "M3_6": {
    "kind": "Gunman",
    "body": "GUARD_C",
    "gun": "USP",
-   "voice": "V7"
+   "voice": "V1"
   },
   "M3_7": {
    "kind": "Gunman",
@@ -1790,11 +1799,13 @@
   },
   "STALL": {
    "kind": "Crowd",
-   "body": "CIV_M1"
+   "body": "CIV_M1",
+   "look": 2
   },
   "PIGEONS": {
    "kind": "Crowd",
-   "body": "CIV_M2"
+   "body": "CIV_M2",
+   "look": 2
   },
   "BUYER": {
    "kind": "Crowd",
@@ -1806,7 +1817,8 @@
   },
   "STOP": {
    "kind": "Crowd",
-   "body": "CIV_M3"
+   "body": "CIV_M3",
+   "look": 2
   },
   "BENCH": {
    "kind": "Crowd",
@@ -1814,11 +1826,13 @@
   },
   "WALKER": {
    "kind": "Crowd",
-   "body": "CIV_F1"
+   "body": "CIV_F1",
+   "look": 2
   },
   "TABLE": {
    "kind": "Crowd",
-   "body": "CIV_M4"
+   "body": "CIV_M4",
+   "look": 2
   }
  }
 }

@@ -14,7 +14,7 @@
 --      Grip = 0..1: it already moves so far while the button of the use with the name of its flag is held (LIFT)
 --      car     a vehicle on rails: Flag set = it stands at the end of Path. Without Flag it is out of the world until the director drives it
 -- 2. BREAKS OR SOUNDS WHEN IT IS HIT. Kind, Id = its name in the events shotAt:Id and broke:Id (flag broke_<Id>, so it stays broken), Noise = studs it is heard
---      lamp neon (its glass: parts named Glass, Tube, Red ..) · bottle glass (falls to pieces) · radio · camera (Follow = true: its Head turns after him until it is broken) · bin (falls over, also when he runs into it)
+--      lamp neon (its glass: parts named Glass, Tube, Red ..) · bottle glass carglass crate (fall to pieces, a crate needs an Id: then its place is free) · plaster (a wall: every shot takes a piece) · radio · camera (Follow = true: its Head turns after him until it is broken) · bin (falls over, also when he runs into it)
 --      can (jumps away, again and again) · barrel · alarm (a car: lights and noise for 8 s) · sheet (loose steel on the floor) · dog (a door with a dog behind it: barks when he walks past upright within Reach, or when it bangs near by. Shake = degrees)
 --    ALWAYS MOVES A LITTLE, no Kind and no flag: Spin, SpinAxis (turns for ever) · Swing = degrees to each side, SwingAxis (chain, hanging lamp) · Wind (the same, stronger with the storm: curtain, awning)
 --      Knock = true: a loose sign, every 3 to 5 s the wind lifts it and it falls back with a knock, until the flag KnockUntil is set. All of them around their pivot
@@ -400,6 +400,13 @@ local function shards(point, color, material, n, dir)
 	end
 	pieces(point, color, material, n, dir)
 end
+local function smash(t, x, point, dir) -- cut at the hole, with their own sound. false = the small ones of this file have to do
+	if not Late.has("Debris", "smash") then
+		return false
+	end
+	local ok, done = pcall(Late.get("Debris").smash, x, point, dir, { kind = t.kind == "neon" and "lamp" or t.kind })
+	return ok and done == true
+end
 local function noise(t, reach)
 	remote:FireServer("noise", t.pos(), t.noise or reach)
 end
@@ -444,9 +451,12 @@ function HIT.lamp(t, how, point, dir)
 		if t.id and Late.has("Graphics", "broke") then -- its light goes out in the same picture
 			pcall(Late.get("Graphics").broke, t.id)
 		end
+		local glass = t.glass[1] or t.parts[1]
+		if not smash(t, glass, point, dir) then
+			shards(glass.Position, Color3.fromRGB(214, 220, 214), Enum.Material.Glass, 7, dir)
+			sound(point, "prop_lamp")
+		end
 		dead(t, true)
-		shards(t.glass[1] and t.glass[1].Position or point, Color3.fromRGB(214, 220, 214), Enum.Material.Glass, 7, dir)
-		sound(point, "prop_lamp")
 		noise(t, 26)
 	end
 end
@@ -455,22 +465,51 @@ function HIT.bottle(t, how, point, dir)
 	if how ~= "step" and how ~= "sneak" then
 		t.broken = true
 		local p = t.parts[1]
+		if not smash(t, t.x, point, dir) then
+			shards(p.Position, p.Color, Enum.Material.Glass, 8, dir)
+			sound(p.Position, "prop_bottle_break")
+		end
 		off(t, true)
-		shards(p.Position, p.Color, Enum.Material.Glass, 8, dir)
-		sound(p.Position, "prop_bottle_break")
 		noise(t, 20)
 	end
 end
 function HIT.glass(t, how, point, dir)
 	if how == "bullet" or how == "blade" or how == "slam" then
 		t.broken = true
+		local pane, near = t.glass[1], math.huge -- a window of several panes: the one that was hit flies
+		for _, p in ipairs(t.glass) do
+			local at = p.CFrame:PointToObjectSpace(point)
+			local d = Vector3.new(math.max(0, math.abs(at.X) - p.Size.X / 2), math.max(0, math.abs(at.Y) - p.Size.Y / 2), math.max(0, math.abs(at.Z) - p.Size.Z / 2)).Magnitude
+			if d < near then
+				pane, near = p, d
+			end
+		end
+		if not (pane and smash(t, pane, point, dir)) then
+			shards(point, Color3.fromRGB(200, 214, 214), Enum.Material.Glass, 14, dir)
+			sound(point, "prop_glass")
+		end
 		for _, p in ipairs(t.glass) do
 			p.LocalTransparencyModifier = 1
 			p.CanQuery = false
 		end
-		shards(point, Color3.fromRGB(200, 214, 214), Enum.Material.Glass, 14, dir)
-		sound(point, "prop_glass")
 		noise(t, 30)
+	end
+end
+HIT.carglass = HIT.glass
+function HIT.crate(t, how, point, dir) -- the server takes its body away as soon as it hears broke:<Id>
+	if how ~= "step" and how ~= "sneak" and how ~= "fist" then
+		t.broken = true
+		if not smash(t, t.x, point, dir) then
+			pieces(point, t.parts[1].Color, Enum.Material.Wood, 12, dir)
+			sound(point, "prop_box")
+		end
+		off(t, true)
+		noise(t, 30)
+	end
+end
+function HIT.plaster(t, how, point, dir) -- a wall: a piece comes off with every shot, the wall stays
+	if (how == "bullet" or how == "slam") and not smash(t, t.x, point, dir) then
+		pieces(point, t.parts[1].Color, Enum.Material.Concrete, 6, dir)
 	end
 end
 function HIT.radio(t, how, point, dir)
@@ -667,7 +706,7 @@ function HIT.sheet(t, how, point)
 	end
 end
 HIT.plain = function() end -- only shotAt
-local SHOOT = { lamp = true, neon = true, bottle = true, glass = true, radio = true, camera = true, can = true, dog = true, plain = true }
+local SHOOT = { lamp = true, neon = true, bottle = true, glass = true, carglass = true, crate = true, radio = true, camera = true, can = true, dog = true, plain = true }
 
 function follow(dt)
 	local eye = workspace.CurrentCamera.CFrame.Position
@@ -694,7 +733,7 @@ local function thing(x, kind, id)
 		return t.parts[1].Position
 	end
 	for _, p in ipairs(t.parts) do
-		if table.find(GLASS, p.Name) or p.Material == Enum.Material.Neon or kind == "glass" and p.Material == Enum.Material.Glass then
+		if table.find(GLASS, p.Name) or p.Material == Enum.Material.Neon or (kind == "glass" or kind == "carglass") and (p.Material == Enum.Material.Glass or x:IsA("BasePart")) then
 			table.insert(t.glass, p)
 			table.insert(t.colors, { p.Color, p.Material })
 		end
@@ -741,9 +780,9 @@ end
 local function whole(t) -- as it was built, or broken without any show
 	local broken = t.id and flagged("broke_" .. t.id) or false
 	t.broken, t.fallen, t.rings = broken, false, false
-	if t.kind == "bottle" then
+	if t.kind == "bottle" or t.kind == "crate" then
 		off(t, broken)
-	elseif t.kind == "glass" then
+	elseif t.kind == "glass" or t.kind == "carglass" then
 		for _, p in ipairs(t.glass) do
 			p.LocalTransparencyModifier = broken and 1 or 0
 			p.CanQuery = not broken and t.query[p] or false
@@ -1007,6 +1046,7 @@ end
 
 -- ===== a map comes, a new try begins =====
 local links = {}
+local ready -- the part and map the prompts belong to
 local function home() -- the map a part begins on
 	local M = Places.mission()
 	return M and (M.map or Chapter.get(M.id).map)
@@ -1079,6 +1119,13 @@ local function nest() -- a thing that moves inside of a thing that moves (a hand
 	end
 end
 local function air(x)
+	local up = x
+	while up and up ~= map do -- the wheels of a car belong to Drive
+		if up:GetAttribute("Kind") == "car" or up:HasTag("vehicle") or string.sub(up.Name, 1, 5) == "Wheel" then
+			return
+		end
+		up = up.Parent
+	end
 	local e = { x = x, parts = partsOf(x), rel = {}, pivot = x:GetPivot() }
 	for i, p in ipairs(e.parts) do
 		e.rel[i] = e.pivot:ToObjectSpace(p.CFrame)
@@ -1166,7 +1213,7 @@ local function newMap()
 		end
 	end
 	if found ~= map then
-		map = found
+		map, ready = found, nil -- also the same map again is a new one: the words hang on its parts
 		look()
 	end
 end
@@ -1176,7 +1223,6 @@ workspace:GetAttributeChangedSignal("Run"):Connect(function()
 		all()
 	end
 end)
-local ready -- the part and map the prompts belong to
 local slow = 0
 RunService.Heartbeat:Connect(function(dt)
 	slow += dt

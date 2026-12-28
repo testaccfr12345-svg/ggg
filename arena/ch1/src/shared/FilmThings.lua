@@ -103,7 +103,7 @@ local function around(inst) -- middle of a thing of the map, in shop space, and 
 	return Things.SHOP:PointToObjectSpace(cf.Position), math.max(size.X, size.Z)
 end
 function Things.new(map)
-	local self = setmetatable({ parts = {}, cfs = {}, n = 0, count = 0, things = {}, seen = {}, hidden = {}, state = nil, space = Things.SHOP }, Things)
+	local self = setmetatable({ parts = {}, cfs = {}, n = 0, count = 0, things = {}, seen = {}, bright = false, state = nil, space = Things.SHOP }, Things)
 	self.map = map
 	self.fx = FilmFx.new(Things.SHOP, Things.ROOM)
 	local sets = RS:FindFirstChild("Sets")
@@ -262,7 +262,7 @@ function Things.new(map)
 			if c and c.X > -9 and c.X < 13 and c.Z > -28 and c.Z < 6 then
 				for _, x in inst:GetDescendants() do
 					if x:IsA("BasePart") or x:IsA("ParticleEmitter") or x:IsA("Beam") then
-						table.insert(self.nightly, x)
+						table.insert(self.nightly, { x, c.Z < -1 })
 					end
 				end
 			end
@@ -312,8 +312,9 @@ local function daylight(self, on)
 		self.sky = nil
 	end
 end
-local function nightly(self, seen)
-	for _, x in self.nightly or {} do
+local function nightly(self, front, inside) -- seen in front of the door, seen in the shop
+	for _, r in self.nightly or {} do
+		local x, seen = r[1], if r[2] then inside else front
 		if x:IsA("BasePart") then
 			x.LocalTransparencyModifier = seen and 0 or 1
 		elseif not seen and x.Enabled then
@@ -328,7 +329,7 @@ end
 
 -- ===== the shop changes: all in one picture
 local PLACES = { day = "clean", dusk = "clean", fire = "clean", morning = "burnt", ashes = "burnt", room = "room", home = "burnt" }
-local GONE = { fire = { "Cart", "Lamp", "Radio" }, morning = { "Boards", "Candles", "Lock", "Lamp" }, ashes = { "Boards", "Candles", "Lock", "Lamp" }, home = { "Lock" } }
+local GONE = { fire = { "Cart", "Lamp", "Radio" }, morning = { "Boards", "Candles", "Lock", "Lamp" }, ashes = { "Boards", "Candles", "Lock", "Lamp" }, home = { "Lock", "Candles" } }
 local function hide(self, on)
 	if on and not self.taken then
 		self.taken = {}
@@ -357,7 +358,7 @@ function Things:place(name)
 	end
 	hide(self, want == "clean" or want == "burnt")
 	daylight(self, name == "day" or name == "morning" or name == "ashes")
-	nightly(self, want == nil or name == "home")
+	nightly(self, want == nil or name == "home", want == nil)
 	self.fx:place(name, self.sets[want])
 	for _, child in self.gone or {} do
 		child[1].Parent = child[2]

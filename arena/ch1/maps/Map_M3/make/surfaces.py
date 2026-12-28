@@ -224,6 +224,13 @@ def BrickHollow(): C, n, R, _ = hollow('wall'); save('BrickHollow', C, n, R)
 
 # ---------------------------------------------------------------- cloth
 @job
+def Wood():
+    """old boards, bleached by the sun: grey on top, warm where feet have rubbed them. They run along u"""
+    C = lin(rd('weathered_planks', 'C')); C = tone(flat(C, 120), .55, col(168, 150, 128), .85); a = rd('weathered_planks', 'A'); m = step(noise('rub', 260, 4), .3, 1.6)
+    C = mix(C, tone(C, .2, col(178, 172, 160), .8), .55 * step(noise('grey', 300, 4), -.2, 1.4)); C = C * (1 + .10 * m[..., None]) * (.55 + .45 * a[..., None]); save('Wood', C, dec(rd('weathered_planks', 'N')), np.clip(rd('weathered_planks', 'R') * .3 + .62, 0, .95))
+
+
+@job
 def Cotton():
     """washed sheet, still a little wrinkled from wringing. Grey-white: the sun makes the rest"""
     y, x = np.mgrid[0:N, 0:N]; w = .5 * np.sin(x * 2 * np.pi / 4) + .5 * np.sin(y * 2 * np.pi / 4); a = np.abs(noise('w1', 190, 4, .55, 1.6)); b = np.abs(noise('w2', 120, 4, 1.4, .7)); f = -np.exp(-a * 5) * .7 - np.exp(-b * 6) * .45 + .15 * noise('w3', 260, 3); f = blur(f, 4)

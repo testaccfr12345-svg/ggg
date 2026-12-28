@@ -124,6 +124,34 @@ for _, f in L.fronts do
 		M:put(f.model, at, { folder = "Houses", name = f.name })
 	end
 end
+-- a finished front brings a dark body behind its windows: it must not stand in a room of ours. What is over, beside and behind the room stays
+for _, m in F.Houses:GetChildren() do
+	local d = m:FindFirstChild("Dark")
+	for _, r in d and d:IsA("BasePart") and L.rooms or {} do
+		local w, h = d.CFrame, d.Size / 2
+		local ext = V(math.abs(w.RightVector.X) * h.X + math.abs(w.LookVector.X) * h.Z, h.Y, math.abs(w.RightVector.Z) * h.X + math.abs(w.LookVector.Z) * h.Z)
+		local lo, hi, a, b = d.Position - ext, d.Position + ext, V(r[1], r[3], r[5]), V(r[2], r[4], r[6])
+		if math.min(hi.X - a.X, b.X - lo.X, hi.Y - a.Y, b.Y - lo.Y, hi.Z - a.Z, b.Z - lo.Z) < 0.05 then
+			continue
+		end
+		local function piece(p, q)
+			local c = d:Clone()
+			c.Size, c.CFrame, c.Parent = q - p, CF((p + q) / 2), m
+		end
+		if hi.Y > b.Y then
+			piece(V(lo.X, b.Y, lo.Z), hi)
+			hi = V(hi.X, b.Y, hi.Z)
+		end
+		if hi.Z > b.Z then
+			piece(V(lo.X, lo.Y, b.Z), hi)
+		end
+		if lo.Z < a.Z then
+			piece(lo, V(hi.X, hi.Y, a.Z))
+		end
+		d:Destroy()
+		break
+	end
+end
 for _, n in L.baked do
 	M:put(n, CF())
 end
@@ -242,7 +270,27 @@ local function build(e, m, at) -- fills the model m
 	elseif e.model then
 		standin(m, e, at)
 	end
-	if e.parts then
+	local real = e.show and (if e.show[1] == "Knife" then RS.Things:FindFirstChild("Knife") else RS:FindFirstChild("GunShow") and RS.GunShow:FindFirstChild(e.show[1]))
+	if real then -- the real gun in its outline: muzzle to the door, its left side to the room (24_men_guns.lua: 0 = the grip, -Z along the barrel. The knife: tip +Y, edge -Z)
+		local g, k = real:Clone(), e.show[2]
+		if g:IsA("Model") then
+			g:ScaleTo(k)
+			g:PivotTo(at * CF(-e.show[3] * k, -e.show[4] * k, 0) * A(0, rad(90), 0))
+		else
+			g.Size *= k
+			g.CFrame = at * CFrame.fromMatrix(V(0, 0, 0), V(0, 0, -1), V(-1, 0, 0))
+		end
+		for _, p in if g:IsA("Model") then g:GetDescendants() else { g } do
+			if p:IsA("BasePart") then
+				p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+				p.Parent = m
+				M.meshes += 1
+			elseif p:IsA("JointInstance") or p:IsA("WeldConstraint") then
+				p:Destroy()
+			end
+		end
+		parts(m, at, e.more or {})
+	elseif e.parts then
 		parts(m, at, e.parts)
 	end
 	if not (props and e.solid == nil) then

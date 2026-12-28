@@ -67,7 +67,7 @@
   },
   "M6_ELENA_05": {
    "who": "ELENA",
-   "text": "Four on the roof.",
+   "text": "Four names for the roof tonight.",
    "mood": "focused, plain, back to work",
    "fx": "radio",
    "gap": 1.0
@@ -177,7 +177,7 @@
    "who": "NUEVO",
    "text": "He told me to go home. ...I didn't.",
    "say": "He told me to go home... I didn't.",
-   "mood": "young, low, ashamed",
+   "mood": "low, ashamed",
    "fx": "dry",
    "gap": 1.0
   },
@@ -512,7 +512,7 @@
   },
   "M6_ELENA_03": {
    "who": "ELENA",
-   "text": "That voice... he was there when my husband died.",
+   "text": "That voice... he was there the night I lost my husband.",
    "mood": "shaky, quiet, stunned",
    "fx": "radio",
    "gap": 1.0
@@ -936,7 +936,7 @@
    "order": [
     {
      "line": "M6_5_03",
-     "act": "He says it above the low cellar window, his flashlight on his own boots."
+     "act": "He says it above the low cellar window, his flashlight on his own boots. From this word on nothing can hurt him."
     },
     {
      "wait": 2.0,
@@ -1245,7 +1245,7 @@
    "order": [
     {
      "wait": 3.0,
-     "act": "The balcony door bangs in the wind; he sits down at his desk, takes off the wet hat and lays it on his knee, and under it is a tired man with grey hair."
+     "act": "The balcony door bangs in the wind; he sits down slowly at his desk, one hand flat on his waistcoat, takes off the wet hat and lays it on his knee, and under it is a tired man with grey hair."
     },
     {
      "line": "M6_YOU_03",
@@ -1372,7 +1372,7 @@
     },
     {
      "wait": 3.0,
-     "act": "No third; the hat slides off his knee, and he sits still."
+     "act": "No third; the hand slides from his waistcoat into his lap, the hat off his knee, and he sits still."
     },
     {
      "choice": "answer",
@@ -1437,15 +1437,15 @@
   }
  },
  "objectives": {
-  "1": "THE ROOF",
-  "2": "INTO THE HOUSE",
+  "1": "CLEAR THE ROOF",
+  "2": "GET INTO THE HOUSE",
   "3": "LIGHTS OFF",
   "4": "FIND VARGO"
  },
  "captions": {
   "card": {
    "title": "VARGO",
-   "line": "One switch in the cellar. Four lamps upstairs."
+   "line": "Every window on the hill is lit."
   },
   "pliers": {
    "title": "MARCO'S PLIERS",
@@ -1477,7 +1477,7 @@
   },
   "hat": {
    "title": "HIS HAT",
-   "line": "It is on the chair. He is not."
+   "line": "The brim does not move."
   },
   "gold": {
    "title": "HIS PISTOL",
@@ -1494,10 +1494,11 @@
   ],
   "door": [
    "Marco's pliers cut the chain.",
-   "Wet gravel is loud. Crouch behind the hedges."
+   "Wet gravel is loud. Crouch behind the hedges.",
+   "Nobody opens while they look for you. Hide."
   ],
   "switch": [
-   "Both thumbs on the levers. Hold."
+   "Hold both levers down."
   ],
   "marble": [
    "Marble is loud. Crouch.",
@@ -1509,7 +1510,7 @@
   ],
   "lamps": [
    "Light the lamps. He stays out of the light.",
-   "His watch glows green before he strikes."
+   "Green light on your hands: he is behind you."
   ],
   "study": [
    "The hat is not him. Listen for the ring.",
@@ -1593,7 +1594,7 @@
    "title": "BESIDE THE ALARM CLOCK",
    "kind": "note",
    "lines": [
-    "friday rings at twelve",
+    "friday calls at twelve",
     "be awake"
    ],
    "where": "beside his bed, under an alarm clock set to 23:55",

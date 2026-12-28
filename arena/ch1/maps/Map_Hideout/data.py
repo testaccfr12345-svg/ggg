@@ -99,6 +99,7 @@ WALLS = [  # other walls one sees as parts: Sal's room, the lane
     ("LaneW", "BrickSoot", (-32, -31, 0, 16, -99, -87)), ("LaneE1", "BrickSoot", (31, 32, 0, 14, -92.2, -87)), ("LaneE2", "BrickSoot", (31, 32, 0, 14, -99, -96.7)), ("LaneE3", "BrickSoot", (31, 32, 7.5, 14, -96.7, -92.2)),
     ("ShopRoof", "ConcreteWet", (9.5, 30.5, 10.8, 10.85, -86.7, -78.8)),  # what one sees of the flat roof
 ]
+ROOMS = [(-33.1, -7.9, -1, 10, 0, 19.2), (10, 30, -1, 10.8, -86, -60.6)]  # Sal, the shop: the dark bodies of finished house fronts are cut out of them
 FAR = [((-117, 17, -30), (10, 34, 100)), ((117, 17, -30), (10, 34, 100))]  # dark blocks far away: middle, size
 
 # ===================================================================== finished fronts. From = its name in the asset table; at = own place (left lower corner seen from outside, direction it looks), else where it stands in Map_M1
@@ -136,10 +137,10 @@ LAMPS = [
     ("S1", "cobra", (-26, 20.9, -21), AMBER, 5.2, 46, 92, (0, -1, 0), "Street", "no", 0, None), ("S2", "cobra", (32, 20.9, -39), AMBER, 4.6, 46, 92, (0, -1, 0), "Street", "no", 2, None),
     ("S3", "cobra", (70, 20.9, -21), AMBER, 4.6, 46, 92, (0, -1, 0), "Street", "slow", 0, None), ("W1", "tube", (33, 10.6, -1.4), TUBE, 2.8, 20, 140, (0, -1, 0), "Street", "no", 0, None),
     ("N1", "neon", (-4.4, 15, 0.4), NEON, 0.84, 32, 0, None, "Street", "neon", 0, None), ("C1", "candle", (26.6, 1.3, -57.6), (255, 176, 104), 0.9, 10, 0, None, "Street", "candle", 0, None),
-    ("L1", "bulb", S(-3.4, 6.55, -5.2), BULB, 2.6, 26, 0, None, "Shop", "no", 1, "lamp"),  # his brother's lamp, the cord hangs down
-    ("L2", "bulb", S(8.6, 7.7, -11.6), (255, 206, 146), 1.8, 18, 150, (0.75, -0.66, 0), "Shop", "no", 0, "lamp"),  # the hand lamp over the bench
+    ("L1", "bulb", S(-3.4, 6.55, -5.2), BULB, 2.0, 26, 0, None, "Shop", "no", 1, "lamp"),  # his brother's lamp, the cord hangs down
+    ("L2", "bulb", S(8.6, 7.7, -11.6), (255, 206, 146), 1.0, 18, 150, (0.75, -0.66, 0), "Shop", "no", 0, "lamp"),  # the hand lamp over the bench
     ("L3", "bulb", S(7.3, 4.3, -16.5), (222, 234, 255), 1.4, 18, 130, (0.8, 0.12, 0.42), "Shop", "no", 0, "lampHers"),  # Elena's lamp
-    ("D1", "shop", (-24, 8.9, 10), (255, 226, 184), 1.9, 20, 0, None, "Diner", "no", 1, "salLight"), ("D2", "shop", (-14.5, 8.9, 6), (255, 226, 184), 1.5, 18, 0, None, "Diner", "no", 0, "salLight"),
+    ("D1", "shop", (-24, 8.9, 10), (255, 226, 184), 1.2, 20, 0, None, "Diner", "no", 1, "salLight"), ("D2", "shop", (-14.5, 8.9, 6), (255, 226, 184), 0.9, 18, 0, None, "Diner", "no", 0, "salLight"),
     ("LN", "barn", (26.65, 9.6, -89.1), WARM, 3.4, 26, 118, (0, -1, -0.45), "Lane", "no", 1, None),
 ]
 
@@ -183,11 +184,15 @@ add("ToolWall", model="Hd_ToolWall", at=S(-8.03, 5.45, -8.2), yaw=90, folder="Th
 add("ToolWallEnd", at=S(-8.03, 5.45, -13.75), yaw=90, folder="Things", parts=[("b", 1.6, 5.3, 0.1, 0, 0, 0.05, 0, 0, 0, OLDWOOD, "Wood", "HitWood")])
 add("WrenchOutline", at=S(-7.92, 5.3, -13.75), yaw=90, folder="Things", parts=[("b", 0.42, 2.5, 0.02, 0, -0.2, 0, 0, 0, 0, TAPE, "SmoothPlastic", ""), ("b", 0.95, 0.7, 0.02, 0, 1.3, 0, 0, 0, 0, TAPE, "SmoothPlastic", "")])  # the outline of the big wrench: the pistol hangs in it
 GUNS = {  # name: (place on the wall: along it (+ = to the door), height, length)
-    "AWM": (1.15, 1.88, 3.71), "AKM": (1.95, 0.98, 2.51), "M4A1": (-1.3, 0.98, 2.75), "R870": (2.05, 0.05, 2.29), "UZI": (-1.45, 0.02, 1.0),
-    "USPSD": (2.35, -0.95, 1.7), "KNIFE": (0.75, -0.95, 0.9), "DEAGLE": (-0.85, -0.95, 1.13), "DEAGLEGOLD": (-2.35, -0.95, 1.13), "USP": (-5.55, 0.0, 1.04)}
+    "AWM": (1.15, 1.88, 3.71), "AKM": (1.95, 0.98, 2.51), "M4A1": (-1.3, 0.98, 2.19), "R870": (2.05, 0.05, 2.34), "UZI": (-1.45, 0.02, 1.16),
+    "USPSD": (2.35, -0.95, 1.7), "KNIFE": (0.75, -0.95, 1.16), "DEAGLE": (-0.85, -0.95, 0.94), "DEAGLEGOLD": (-2.35, -0.95, 0.94), "USP": (-5.55, 0.0, 0.84)}
+SHOW = {  # the real gun for it, RS.GunShow of build/24_men_guns.lua (0 = the grip, -Z along the barrel): model, scale (pistols a little bigger than life, else one does not see them), middle of the gun: z, y
+    "AWM": ("AWM", 1, -0.92, 0.19), "AKM": ("AKM", 1, -0.47, -0.02), "M4A1": ("M4A1", 1, -0.52, 0.16), "R870": ("R870", 1, -0.43, 0.09), "UZI": ("UZI", 1.15, -0.22, 0.12), "USPSD": ("USP", 1.55, -0.42, 0.06),
+    "KNIFE": ("Knife", 1, 0, 0), "DEAGLE": ("DEAGLE", 1.6, -0.18, 0.05), "DEAGLEGOLD": ("DEAGLE_GOLD", 1.6, -0.18, 0.05), "USP": ("USP", 1.55, -0.15, 0.06)}
 for _g, (_a, _y, _l) in GUNS.items():
-    add("Gun_" + _g, gun=_g, at=S(-7.71, 5.45 + _y, -8.2 + _a), yaw=90, attr={"Kind": "show", "Flag": "gun_" + _g, "Gun": _g}, parts=[
-        ("b", _l, 0.2, 0.12, 0, 0.05, 0, 0, 0, 0, (150, 116, 52) if _g == "DEAGLEGOLD" else (38, 38, 40), "Metal", ""), ("b", 0.24, 0.42, 0.12, _l * 0.2, -0.18, 0, 0, 0, -14, (44, 40, 36), "SmoothPlastic", "")])
+    add("Gun_" + _g, gun=_g, show=SHOW[_g], at=S(-7.71, 5.45 + _y, -8.2 + _a), yaw=90, attr={"Kind": "show", "Flag": "gun_" + _g, "Gun": _g}, parts=[
+        ("b", _l, 0.2, 0.12, 0, 0.05, 0, 0, 0, 0, (150, 116, 52) if _g == "DEAGLEGOLD" else (38, 38, 40), "Metal", ""), ("b", 0.24, 0.42, 0.12, _l * 0.2, -0.18, 0, 0, 0, -14, (44, 40, 36), "SmoothPlastic", "")],
+        **({"more": [("c", 0.86, 0.17, 0.17, -0.42, 0.21, 0, 0, 0, 0, (30, 30, 32), "Metal", "")]} if _g == "USPSD" else {}))  # its silencer
 add("WrenchHung", at=S(-7.8, 5.3, -13.75), yaw=90, attr={"Kind": "show", "Flag": "wrenchHung"}, parts=[("b", 0.34, 2.4, 0.14, 0, -0.2, 0, 0, 0, 0, STEEL, "Metal", ""), ("b", 0.85, 0.62, 0.16, 0, 1.28, 0, 0, 0, 0, STEEL, "Metal", "")])
 # --- the pillar: the pale patch in the soot where his calendar hung
 add("CalendarPatch", at=S(7.592, 5.2, -5.9), yaw=-90, folder="Things", parts=[("b", 1.15, 1.6, 0.012, 0, 0, 0, 0, 0, 0, (150, 144, 134), "Concrete", "M1_Plaster"), ("b", 0.05, 0.05, 0.2, 0, 0.82, 0.08, 0, 0, 0, STEEL, "Metal", "")])
@@ -204,8 +209,8 @@ add("Drawer", at=S(6.66, 2.52, -16.9), yaw=-90, attr={"Kind": "slide", "Flag": "
 add("EightDrawer", at=S(6.9, 2.4, -16.9), yaw=-90, attr={"Kind": "show", "Flag": "eightDrawer"}, parts=[("b", 0.98, 0.3, 0.62, 0, 0, 0.62, 0, 4, 0, (176, 142, 96), "SmoothPlastic", "")])
 add("EightLaptop", at=S(8.2, 3.1, -13.4), yaw=84, attr={"Kind": "show", "Flag": "eightLaptop"}, parts=[("b", 0.98, 0.5, 0.62, 0, 0.25, 0, 0, 0, 0, (176, 142, 96), "SmoothPlastic", ""), ("b", 0.05, 0.52, 0.64, 0, 0.26, 0, 0, 0, 0, (120, 100, 70), "Fabric", "")])
 add("Vise", model="Hd_Vice", at=S(6.95, TOP_Y, -10.2), yaw=-90, folder="Things")
-add("ViseLever", at=S(6.05, 3.55, -10.2), yaw=-90, attr={"Kind": "lever", "Flag": "viseShut", "Open": {"rot": [0, 0, 170]}, "Seconds": 3.0, "Grip": 1}, parts=[("c", 1.3, 0.09, 0.09, 0, 0, 0, 0, 0, 90, STEEL, "Metal", "")])
-add("PhoneVise", model="It_Phone", at=S(6.3, 4.1, -10.2), rot=(0, 0, 90), scale=1.3, attr={"Kind": "show", "Flag": "phoneInVise"})
+add("ViseLever", at=S(6.27, 3.65, -10.2), yaw=-90, attr={"Kind": "lever", "Flag": "viseShut", "Open": {"rot": [0, 0, 170]}, "Seconds": 3.0, "Grip": 1}, parts=[("c", 0.72, 0.055, 0.055, 0, 0, 0, 0, 0, 0, STEEL, "Metal", "")])  # a bar through the head of the screw
+add("PhoneVise", model="It_Phone", at=S(6.68, 4.1, -10.2), rot=(0, 0, 90), scale=1.3, attr={"Kind": "show", "Flag": "phoneInVise"})
 add("PhoneHers", model="It_Phone", at=S(6.95, TOP_Y, -11.1), yaw=96, scale=1.3, attr={"Kind": "show", "Flag": "herPhone"})
 add("PhoneYours", model="It_Phone", at=S(7.1, TOP_Y, -12.0), yaw=80, scale=1.3, attr={"Kind": "hide", "Flag": "phoneAtCot"})
 add("PhoneTito", v="23456", model="It_Phone", at=S(7.75, TOP_Y, -10.9), yaw=120, scale=1.3)
@@ -296,7 +301,7 @@ add("SignBolt", at=(12.15, 10.72, -52.28), folder="Things", parts=[("c", 0.5, 0.
 add("SignNut", at=(12.15, 10.72, -52.12), attr={"Kind": "show", "Flag": "nutOnSign"}, parts=[("c", 0.14, 0.36, 0.36, 0, 0, 0, 0, 90, 0, (190, 150, 70), "Metal", "")])
 add("SignNoise", at=(12.4, 10.9, -52.6), folder="Things", attr={"Noise": "sign_knock", "Every": 4, "Flag": "-nutOnSign"}, parts=[("b", 0.3, 0.3, 0.3, 0, 0, 0, 0, 0, 0, DARK, "SmoothPlastic", "", 1)])
 # a platform ladder: he walks up from the left (west), rails keep him on it. Platform 3.9 high at x 11.2 to 13.4
-add("Ladder", at=(12.3, 0, -50.3), attr={"Kind": "show", "Flag": "ladder"}, solid=[(0.1, 3.8, 0, 2.5, 0.2, 3.0), (0.95, 1.85, 0, 0.3, 3.7, 2.0)], ramp=[(-1.1, -5.0, 0, 3.9, -1.5, 1.5)], rail=[(1.45, 6.2, 0, 0.2, 4.6, 3.2), (-1.7, 5.0, 1.6, 6.2, 7.0, 0.2), (-1.7, 5.0, -1.6, 6.2, 7.0, 0.2)], parts=[
+add("Ladder", at=(12.3, 0, -50.3), attr={"Kind": "show", "Flag": "ladder"}, solid=[(0.1, 3.8, 0, 2.5, 0.2, 4.0), (0.95, 1.85, 0, 0.3, 3.7, 2.0)], ramp=[(-1.1, -5.4, 0, 3.9, -2.0, 2.0)], rail=[(1.45, 6.2, 0, 0.2, 4.6, 4.2), (-1.9, 5.0, 2.1, 6.6, 7.0, 0.2), (-1.9, 5.0, -2.1, 6.6, 7.0, 0.2)], parts=[
     ("b", 2.3, 0.18, 2.2, 0, 3.81, 0, 0, 0, 0, STEEL, "Metal", "HitMetal"), *[("b", 5.6, 0.3, 0.12, -3.05, 1.9, z, 0, 0, 45, STEEL, "Metal", "HitMetal") for z in (-1.0, 1.0)], *[("b", 0.62, 0.1, 2.0, -1.45 - i * 0.78, 3.12 - i * 0.78, 0, 0, 0, 0, STEEL, "Metal", "HitMetal") for i in range(4)],
     *[("b", 0.14, 3.9, 0.14, 1.0, 1.9, z, 0, 0, 7, STEEL, "Metal", "HitMetal") for z in (-0.95, 0.95)], *[("b", 0.1, 2.2, 0.1, 1.05, 5.0, z, 0, 0, 0, STEEL, "Metal", "") for z in (-1.0, 1.0)], ("b", 0.1, 0.1, 2.1, 1.05, 6.05, 0, 0, 0, 0, STEEL, "Metal", "")])
 add("Wrench", at=(12.95, 3.92, -49.7), yaw=80, attr={"Kind": "show", "Flag": "wrenchThere"}, parts=[("b", 0.2, 0.12, 1.7, 0, 0.07, 0, 0, 0, 0, STEEL, "Metal", ""), ("b", 0.6, 0.14, 0.4, 0, 0.08, -0.95, 0, 0, 0, STEEL, "Metal", "")])

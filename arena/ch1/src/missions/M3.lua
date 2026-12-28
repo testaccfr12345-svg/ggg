@@ -1,3 +1,4 @@
+-- LEADER NOTE 3, SAVE MODE (delete after reading): you are the only agent for this mission. Finish build + the scenes simply, play it from start to end with bots until 0 errors (quiet, loud, falls), no polish rounds, few small pictures, no sub-agents, short report with what is open. The longer run stands in the map now.
 -- LEADER NOTE 2 (delete after reading): the map team makes the roof run longer right now (corridor through a house, a turn back, a blocked way; perfect runner 40 to 45 s, normal 60 to 70 s). Run<n> gets more numbers: take marks, last number and checkpoints from the map, never type "Run26". Do the run beat last. News on top of maps/Map_M3/README.md.
 -- LEADER NOTE (delete after reading): story/script_m3.json + M3_Words.lua changed at 22:03. Lines M3_2_01 are now M3_2_01 (some renumbered, 2 new), papers are posts / twentyone / book, scenes are m3_post, m3_wave ..., text M3_R01 is new, she rings on until all three are down, after 90 s in caps he looks up by himself. Read the beats again.
 -- THE HIT, Mission 3 HIS EYES: the beats. case > three > bell > caps > seen > run > hold > book
@@ -77,6 +78,8 @@ local function marks()
 		table.insert(way, name)
 		way.call = p:GetAttribute("Call") and name or way.call
 		way.last = p:GetAttribute("By") == "jump" and way[#way - 1] or way.last
+		way.sets = way.sets or {}
+		way.sets[name] = p:GetAttribute("Sets") -- something happens in front of him there: a door is pulled shut, he throws a sheet of tin over
 	end
 end
 local function ahead(name, far) -- the first mark of his way that lies more than `far` behind this place
@@ -302,6 +305,7 @@ local seen = {
 }
 
 -- ===== over the roofs
+local run
 local function chase(G) -- up the stairs of the next house and out of its door, or a good piece ahead of you after the cable
 	local spy = function(...)
 		hub().order("SPY", ...)
@@ -310,7 +314,7 @@ local function chase(G) -- up the stairs of the next house and out of its door, 
 	if G.flags.half then
 		local from = ahead("CABLE", 24)
 		spy("place", from)
-		spy("escape", from, { speed = 22 })
+		spy("escape", from, { speed = 23, near = 30 })
 		return
 	end
 	spy("place", "SpyBorn")
@@ -327,16 +331,22 @@ local function chase(G) -- up the stairs of the next house and out of its door, 
 	end
 	G.play({ set("spydoor"), { "wait", 0.15 } })
 	spy("place", "SpyOut")
-	spy("escape", "Run1", { speed = 22 })
+	spy("escape", "Run1", { speed = 23, near = 30 })
 	G.event("loft")
 	G.play({ { "wait", 1.4 }, { "order", "M3_5", "look", "you" }, { "wait", 1.6 }, { "order", "M3_5", "attack" }, { "wait", 0.6 }, { "order", "M3_4", "attack" } })
+end
+local function things(G) -- the flags of the marks he passes
+	for name, flag in pairs(way.sets) do
+		G.play({ set(flag, false) })
+		run.on["reached:SPY:" .. name] = { set(flag) }
+	end
 end
 local function roof(n) -- the last one he stood on: there he climbs up again
 	return { again = true, function()
 		S.roof = n
 	end }
 end
-local run = {
+run = {
 	enter = {
 		clear("M3_1", "M3_2", "M3_3", "SQUARE", "ELENA"), { "peace", "off" }, { "safe", "off" }, set("lead", false), { "objective", 4 }, { "music", "PULSE fast" },
 		{ "checkpoint", "RUN", now = true, least = { ["USP Compact"] = { 12, 12 } } },
@@ -349,6 +359,7 @@ local run = {
 			S.roof = G.flags.half and 6 or 0
 			S.falls, S.call, S.here = nil, nil, nil
 			marks()
+			things(G)
 			chase(G)
 		end,
 	},
@@ -383,7 +394,7 @@ local run = {
 		["enter:SHELL"] = { { "go", "hold" } },
 	},
 }
-for n = 1, 9 do
+for n = 1, 20 do -- as many as the map has
 	run.on["enter:R" .. n] = roof(n)
 end
 
@@ -422,6 +433,10 @@ local hold = {
 			hub().order("SPY", "hold", "none")
 			hub().order("SPY", "place", "SpyHang", "hang")
 			hub().order("SPY", "look", "you")
+			local _, root = man("SPY")
+			if root then
+				root.Anchored = true -- he hangs, there is nothing under his feet. PULL lets him go
+			end
 		end,
 	},
 	tick = function(G)
@@ -459,6 +474,10 @@ local hold = {
 				return
 			end
 			S.pulled = true
+			local _, root = man("SPY")
+			if root then
+				root.Anchored = false
+			end
 			G.play({ { "safe", "on" }, set("pulled"), { "blink", 0.4 }, { "place", "Pulled", cut = true }, { "order", "SPY", "place", "SpyUp" }, { "order", "SPY", "pose", "lie" }, set("bookLies"), { "wait", 0.8 }, { "peace", "on", pace = 9 } })
 			G.play(Scenes.list("redcap", { from = Scenes.at("redcap", "pull") + 1, to = GUN - 1, acts = after, done = false }))
 			G.play({ { "choice", "gun", wait = true } })
@@ -545,7 +564,7 @@ return {
 	id = "M3", version = 1, place = "CASE", start = "case", data = data, on = on,
 	people = { "M3_1", "M3_2", "M3_3", "M3_4", "M3_5", "UZI" }, papers = { "posts", "book" }, keep = { "bellMiss", "letGo" },
 	points = { -- workspace attribute Start = "M3:BELL": right there (tests)
-		BELL = { have = HAS, beat = "bell", flags = { case = true, glass = true, rifle = true }, alive = { "M3_1", "M3_2", "M3_3", "SQUARE", "SPY", "ELENA" } },
+		BELL = { have = { { "Knife", -1, -1 }, { "USP Compact", 12, 36 }, { "AWM", 5, 15 } }, beat = "bell", flags = { case = true, glass = true, rifle = true }, alive = { "M3_1", "M3_2", "M3_3", "SQUARE", "SPY", "ELENA" } },
 		RUN = { have = HAS, beat = "run", flags = { case = true, glass = true, rifle = true }, alive = { "SPY" } },
 		CABLE = { have = HAS, beat = "run", flags = { case = true, glass = true, rifle = true, half = true }, alive = { "SPY" } },
 		SHELL = { have = HAS, beat = "hold", flags = { case = true, glass = true, rifle = true, half = true }, alive = { "SPY" } },

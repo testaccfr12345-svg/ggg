@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """dump.py OUT.txt : builds Map_M1 with the real build step in the simulated world of tests/world.py (no engine, a few seconds) and writes one line per body: food for walk.py and top.py"""
-import subprocess, sys
+import json, subprocess, sys
 from pathlib import Path
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
@@ -29,8 +29,21 @@ do local s, m = Instance.new("Folder"), Instance.new("Model") s.Name, m.Name = "
 """
 
 
+def steps(part="m1", names=None):
+    """the build steps of the maps of this part, with the finished props of all sets (K.prop, build/propkit.lua), which tests/world.py does not know"""
+    import data, models
+    have = models.for_kit(models.read())
+    want = names or {p[0] for p in data.PROPS}
+    kit = (world.BUILD / "propkit.lua").read_text().replace('game:GetService("HttpService")', "{ JSONDecode = function() return PROPS_TABLE end }").replace("return function(K)", "return function(K) local V, CF, rad = Vector3.new, CFrame.new, math.rad", 1)
+    head = "PROPS_TABLE = " + world.literal({n: have[n] for n in want if n in have}) + "\nlocal pk = (function() " + kit + "\nend)()\n"
+    ids = {k: {x: v[x] for x in ("id", "kind", "meshes", "mesh", "size", "at") if x in v} for k, v in core.Table().d.items() if isinstance(v, dict)}  # the numbers of this computer
+    out = world.maps(part)
+    out[0] = "local IDS = " + world.literal(ids) + " function Inst:CreateMeshPartAsync() return Instance.new('MeshPart') end"
+    return [head + x.replace(" mk(K)\n", " mk(K) pk(K)\n") if " mk(K)\n" in x else x for x in out]
+
+
 def main():
-    out = [(CH1 / "tests/bot_world.luau").read_text().replace("LAG_VALUE", "0"), MORE] + world.maps("m1") + ["local K = { say = function(s) rawprint(s) end }\n" + (HERE / "dump.lua").read_text()]
+    out = [(CH1 / "tests/bot_world.luau").read_text().replace("LAG_VALUE", "0"), MORE] + steps() + ["local K = { say = function(s) rawprint(s) end }\n" + (HERE / "dump.lua").read_text()]
     f = core.SCRATCH / "runs/map_m1_dump.luau"
     f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text("local rawprint = print\n" + "\n".join(out))

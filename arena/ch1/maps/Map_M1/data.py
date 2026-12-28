@@ -34,7 +34,8 @@ STAIRS = [  # name, x0, x1, z low end, z high end, y0, y1, steps. The steps are 
 # ===================================================================== houses: invisible bodies (attribute Surface), the finished fronts stand on their faces
 HOUSES = [  # name, box, material of a bullet hole, slam = what a man can be pushed against
     ("R1", -57, -7, -1, 30, 0, 60, "Plaster"), ("R2", -77, -57, -1, 30, 0, 20, "BrickGrey"),
-    ("L1", 8, 57, -1, 40, 0, 40, "BrickSoot"), ("L1a", 7, 8, -1, 40, 0, 23.25, "BrickSoot"), ("L1b", 7, 8, -1, 40, 26.75, 40, "BrickSoot"), ("L1c", 7, 8, 7.33, 40, 23.25, 26.75, "BrickSoot"), ("L1d", 7, 8, -1, 0, 23.25, 26.75, "Concrete"),  # niche of the dog's door ("L2s", 57, 77, -1, 30, 0, 20, "BrickGrey"),
+    ("L1", 8, 57, -1, 40, 0, 40, "BrickSoot"), ("L1a", 7, 8, -1, 40, 0, 23.25, "BrickSoot"), ("L1b", 7, 8, -1, 40, 26.75, 40, "BrickSoot"), ("L1c", 7, 8, 7.33, 40, 23.25, 26.75, "BrickSoot"), ("L1d", 7, 8, -1, 0, 23.25, 26.75, "Concrete"),  # niche of the dog's door
+    ("L2s", 57, 77, -1, 30, 0, 20, "BrickGrey"),
     ("LockFrontR", -10, 5, -1, 30, 60, 61, "BrickGrey"), ("LockFrontL", 11, 13, -1, 30, 60, 61, "BrickGrey"), ("LockOver", 5, 11, 7.35, 30, 60, 61, "BrickGrey"),
     ("W", -10, 13, -1, 34, 78, 110, "BrickGrey"), ("M", 27, 47, -1, 34, 50, 110, "BrickSoot"), ("L2", 57, 77, -1, 20, 40, 110, "BrickGrey"),
     ("Bridge", 13, 27, 15, 36, 74, 94, "BrickSoot"),
@@ -57,7 +58,7 @@ SHOP = [  # Marco's shop: bodies of its walls, floor and ceiling. What one sees 
     ("ShopFrontR", 10, 11.5, 0, 10, -60.95, -60.6, "Plaster"), ("ShopFrontM", 24.6, 30, 0, 10, -60.95, -60.6, "Plaster"), ("ShopFrontOver", 11.5, 24.6, 8.6, 10, -60.95, -60.6, "Plaster"),
 ]
 FAR = [  # dark blocks far away, nobody gets there: middle, size
-    ((-117, 17, -30), (10, 34, 100)), ((117, 17, -30), (10, 34, 100)), ((124, 13, 135), (12, 26, 80)), ((91, 12, 34), (24, 24, 12)),
+    ((-117, 16, -30), (10, 36, 100)), ((117, 16, -30), (10, 36, 100)), ((124, 12, 135), (12, 28, 80)), ((91, 11, 34), (24, 26, 12)),  # 2 deep in the ground: no strip of sky under them
 ]
 
 # ===================================================================== the edge: only the player feels these (group PlayerWall). Bullets, eyes and men go through
@@ -113,7 +114,9 @@ DARK = {"W_a2": (10.2, 11.2, 4, 34, 80, 108), "Marco": (12, 28, 10.9, 30, -62.8,
 SOLIDS = {"SkipLoad": "WoodPlanks", "SodaBottle": "Glass"}  # material of the body, where the catalog says metal and it is not
 BAKED = [  # made for one place, their 0 is the 0 of the map
     k + "_" + z for z in ("Street", "Alley1", "Knuckle", "LockUp", "Passage", "Gangway", "Yard") for k in ("Cables", "Dirt", "Paint", "Papers", "Pipes", "Small", "Tiny")
-    if k + "_" + z not in "Cables_LockUp Paint_Alley1 Paint_LockUp Paint_Gangway Papers_LockUp Pipes_Street Pipes_LockUp Small_LockUp".split()] + ["RailBridge", "RoadWorks", "RoofSet", "Scaffold"]
+    if k + "_" + z not in "Cables_LockUp Paint_Alley1 Paint_LockUp Paint_Gangway Papers_LockUp Pipes_Street Pipes_LockUp Small_LockUp Papers_Street Papers_Yard Paint_Street".split()] + ["RailBridge", "RoadWorks", "RoofSet", "Scaffold"]
+OWN = {  # the same kind, made again for the fronts of today (papers.py): folder Things, name = as before
+    "Papers_Street": dict(model="M1_Papers_Street", set="M1T_Paper"), "Papers_Yard": dict(model="M1_Papers_Yard", set="M1T_Paper"), "Paint_Street": dict(model="M1_Paint_Street", set="M1T_Boards")}
 THINGS = [
     # --- street
     ("StreetLamp", "S1", (-26, 0, -13.4), 180, 1), ("StreetLamp", "S2", (32, 0, -46.6), 0, 1), ("StreetLamp", "S3", (70, 0, -13.4), 180, 1),
@@ -130,7 +133,7 @@ THINGS = [
     ("FireEscape3", "", (4.7, 12.5, 24), -90, 1), ("FireEscape2", "", (-4.7, 12.5, 33), 90, 1),
     ("AirCon", "", (-6.28, 18.07, 33), 90, 1), ("AirCon", "", (-6.28, 28.07, 24), 90, 1), ("AirCon", "", (6.28, 18.57, 8), -90, 1), ("AirCon", "", (6.28, 28.57, 35), -90, 1),
     # --- knuckle, lock-up
-    ("BarnLamp", "K1", (8, 10.1, 58.2), 180, 1), ("TubeLampWall", "K2", (25.6, 8.9, 55), -90, 1), ("Skip", "", (-3.7, 0, 53.35), 0, 1), ("SkipLoad", "", (-3.7, 0, 53.35), 0, 1), ("UtilityBox", "", (25.9, 0, 51.7), 90, 1),
+    ("BarnLamp", "K1", (8, 10.1, 58.2), 180, 1), ("TubeLampWall", "K2", (25.6, 8.9, 55), -90, 1), ("Skip", "", (-3.7, 0, 53.35), 0, 1), ("SkipLoad", "", (-3.7, 0, 53.35), 0, 1), ("UtilityBox", "", (25.72, 0, 51.7), 90, 1),
     ("AirCon", "", (26.28, 19.07, 55), -90, 1), ("AirCon", "", (21, 19.07, 59.28), 180, 1),
     ("CageBulb", "L1", (3.5, 10.8, 70), 0, 1), ("WorkBench", "", (3.5, 0, 76.9), 0, 1), ("RedCart", "", (-3.8, 0, 71), 90, 1), ("Shelf", "", (11.15, 0, 72.5), 0, 1),
     ("CardboardBox", "", (10.4, 0, 63.4), 10, 1.5), ("CardboardBox", "", (10.6, 0, 65.3), -12, 1.4), ("CardboardBox", "", (10.4, 1.62, 64.2), 30, 1.4),
@@ -142,9 +145,10 @@ THINGS = [
     ("PlasticChair", "", (33.4, 0, 150.4), 120, 1), ("PlasticChair", "", (42.6, 0, 151.4), -110, 1), ("FireEscape3", "", (43, 12.5, 157.7), 180, 1), ("Dumpster", "", (7, 0, 146), 90, 1),
     ("RoadBarrier", "", (27, 0, 133), 0, 1), ("RoadBarrier", "", (32.4, 0, 132.2), 0, 1), ("RoadBarrier", "", (44, 0, 138.6), 90, 1), ("RoadBarrier", "", (24, 0, 142), 90, 1),
     ("CrateStack", "", (16.1, 0, 140.75), 0, 1), ("BrickPallet", "", (23, 0, 153.4), 0, 1), ("CableDrum", "", (49.4, 0, 151.4), 0, 1), ("Drum", "", (59.2, 0, 115), 0, 1), ("Drum", "", (61.6, 0, 117.9), 60, 1),
-    ("Truck", "", (47.3, 0, 121), 90, 1), ("CoveredCar", "CarYard", (52.8, 0, 129.4), 90, 1), ("YardFenceN", "", (63, 0, 0), 0, 1), ("YardFenceS", "", (63, 0, 0), 0, 1),
+    ("Truck", "", (47.3, 0, 121), 90, 1), ("CoveredCar", "CarYard", (52.2, 0, 129.4), 90, 1), ("YardFenceN", "", (63, 0, 0), 0, 1), ("YardFenceS", "", (63, 0, 0), 0, 1),
     ("CoveredCar", "CarLot", (74, 0, 118), 0, 1), ("Container", "", (104.5, 0, 135), 80, 1), ("FloodMast", "Y2", (88, 0, 152), -109.98, 1),
 ] + [("SodaBottle", "bottle%d" % i, p, yaw, 1) for i, (p, yaw) in enumerate([((14.75, 3.57, 140.8), 0), ((15.2, 3.57, 141.5), 50), ((15.65, 3.57, 140.96), 100), ((16.1, 3.57, 141.42), 150), ((16.55, 3.57, 140.88), -160), ((17, 3.57, 141.58), -110), ((17.45, 3.57, 140.8), -60)], 1)]
+PROPS = []  # filled below
 LAUNDRY = [((47, 17, 68), (57, 16, 69)), ((47, 16, 98), (57, 17.5, 99))]
 RAILS = [((26.8, 4, z), (26.8, 7.2, z)) for z in (110.4, 112.9, 115.4)] + [((26.8, y, 110.4), (26.8, y, 115.4)) for y in (5.6, 7.2)] + [((x, 3.2, 62), (x, 7.2, 70)) for x in (13.5, 26.5)] + [((x, 0, 62.2), (x, 3.2, 62.2)) for x in (13.5, 26.5)] + [((x, 4, 69.8), (x, 7.2, 69.8)) for x in (13.5, 26.5)]
 
@@ -178,7 +182,7 @@ GATES = [  # invisible bodies that come and go with a flag. On = solid: collides
     dict(name="WingROpen", box=(-4.78, -1.68, 0.3, 8.1, 40.98, 41.28), yaw=-80, attr=dict(Flag="rope", On="solid", Slam="fence"), group="SeeThrough"),
 ]
 PAPERS = [  # what he can read: id of the use, how it is made (see the step), place, yaw, tilt
-    ("S1", "card", (26.4, 0.42, -58.4), 12), ("S3", "book", (-3.45, 3.09, 70.95), 98), ("S4", "clipwall", (38.4, 4.6, 110.12), 0), ("S5", "photo", (-3.2, 4.36, 57.6), 24), ("WO", "clip", (17, 3.42, -72), 78),
+    ("S1", "card", (26.4, 0.42, -58.4), 12), ("S3", "book", (-3.45, 3.09, 70.95), 98), ("S4", "clipwall", (41.98, 4.6, 110.12), 0), ("S5", "photo", (-3.2, 4.36, 57.6), 24), ("WO", "clip", (17, 3.42, -72), 78),
 ]
 
 # ===================================================================== places of the men and of the story. name: x, y, z of the feet, looks at x, z, who and what for
@@ -220,7 +224,7 @@ MARKS = {
     "MemoOut": (42, 0, -9, 60, -9, "MEMO is gone when he gets here"),
     # Tito and the others
     "CrewFire": (40, 0, 143, 34, 144, "TITO, FLACO in the quiet version"), "YardDoor": (6.5, 0, 126, 34, 144, "BETO, LOADER come here at the first shot"),
-    "TitoCover": (52.6, 0, 151.8, 22, 142, "TITO behind the cable drum"), "FlacoCover": (61.2, 0, 130.6, 22, 142, "FLACO behind the covered car"),
+    "TitoCover": (52.6, 0, 151.8, 22, 142, "TITO behind the cable drum"), "FlacoCover": (61.1, 0, 130.6, 22, 142, "FLACO behind the covered car"),
     "YardPost1": (56, 0, 147, 30, 142, "for more men: right of the gate"), "YardPost2": (47.5, 0, 136.5, 26, 140, "for more men: behind the middle barrier"), "YardPost3": (52, 0, 114, 30, 118, "for more men: they come through the gangway"), "YardPost4": (59, 0, 120, 40, 132, "for more men: between truck and fence"),
     # you, in the shop
     "ShopTouch": (15, 0, -57.4, 15, -61, "you, hand on the shutter: TOUCH"), "ShopDoor": (18.05, 0, -57.4, 18.05, -61, "you, in front of the lock: UNLOCK, LIFT"), "ShopLamp": (15.6, 0, -63.6, 14.65, -65.2, "you, at the lamp: LIGHT"), "ShopPaper": (15.2, 0, -71.4, 17, -72, "you, at the cabinet: READ"), "ShopStreet": (17, 0, -62.6, 18, -40, "you, in his door, the last picture"),
@@ -241,7 +245,7 @@ USES = {  # place, words (attributes: head of Props.client.lua), what one sees t
     "S1": ((26.4, 0.4, -58.4), dict(Verb="READ", Label="A CARD"), "card in a plastic sleeve between the candles"),
     "S2": ((-6.8, 4.2, 20.6), dict(Verb="READ", Label="CARDBOARD"), "Beto's tally on the wall"),
     "S3": ((-3.4, 3.2, 71), dict(Verb="READ", Label="A BOOK"), "Marco's book on the red cart"),
-    "S4": ((38.4, 4.6, 110.5), dict(Verb="READ", Label="A LIST"), "clipboard on the wall behind the truck"),
+    "S4": ((41.98, 4.6, 110.5), dict(Verb="READ", Label="A LIST"), "clipboard on the wall behind the truck"),
     "S5": ((-3.2, 4.4, 57.6), dict(Verb="READ", Label="A PHOTO"), "on the burnt shelves in the skip: jump up"),
     "knife": ((-1.9, 2.4, 16.1), dict(Verb="TAKE"), "stuck in the lid of Beto's crate"),
     "rope": ((0.4, 4, 39.5), dict(Verb="CUT", Hold=0.9, Need="Knife", Without="noblade"), "knot of the gate"),

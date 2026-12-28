@@ -177,7 +177,7 @@ local function players(file, flat) -- every file has its own players from the st
 	end
 	return p
 end
-local KITS = { "HitMoves", "HitThings", "HitHands", "HitWork", "HitFar" }
+local KITS = { "HitMoves", "HitThings", "HitClicks", "HitHands", "HitFar" }
 function Mix.warm(files)
 	local all = {}
 	for _, f in ipairs(files or KITS) do

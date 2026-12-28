@@ -6,10 +6,11 @@
 -- Use.hook(id, h)      hands for it: h = { begin, cancel, press = function(done) end }, nil = away. done() in the frame the hand has the thing, only then o.press runs. No done() for 4 s = nothing happened, the word comes back
 -- Use.shown() -> id, word, label, seconds to hold | nil       what he can do right now
 -- Use.held() -> 0 .. 1 | nil                                  how far he is with a held one
+-- Use.where(id) -> BasePart | Vector3 | nil                   the thing that belongs to it (hands go there)
 -- Use.changed                                                 signal: another word stands there, or none
 -- Use.reset()                                                 lets go of everything he holds or waits for. The words stay: each belongs to who made it
 -- The press comes from UsePressed and UseReleased in PlayerGui.HitHUD (button, E, X of the pad), or from a finger on the word itself.
--- Nothing is there while somebody has `act`, while a paper is up, and in a fist fight only what has rank 20 and more.
+-- Nothing is there while somebody has `act` (the peace of a mission does not count: Control.reach), while a paper is up, and in a fist fight only what has rank 20 and more.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -24,14 +25,14 @@ local C = Ui.C
 -- ============================================================ THE LOOK: all numbers, only here (px of the design)
 local LOOK = {
 	verb = { css = 16, weight = "SemiBold", space = 1.5 },
-	label = { css = 13, weight = "Regular", up = 4 }, -- up = so much nearer to the verb than a line of its own
+	label = { css = 13, weight = "Regular", gap = 8, down = 3 }, -- on the same line behind the verb
 	key = { size = 20, css = 13, line = 1, clear = 0.45, corner = 3, gap = 8 }, -- PC: the letter in a square · pad: Roblox's own picture
-	away = 16, -- from the middle of the thing to the word
-	line = { h = 2, down = 3 }, -- fills while he holds
+	above = { right = 12, up = 21, widest = 0.45 }, -- a small thing: the word stands over its left end, so far above it. Wider than that part of the screen: the word stands on it, where he looks
+	line = { h = 2, up = 2, under = 3 }, -- fills while he holds: on the lower edge of the glass, which is so far under the words
 	back = 0.2, -- seconds until the line is empty again
 	show = 0.12, hide = 0.08,
 	finger = { 64, 48 }, -- a finger hits at least so much around the word
-	free = { left = 120, right = 256, top = 70, bottom = 114 }, -- touch: the word stays so far from the edges of the screen, there are the thumbs
+	free = { left = 120, right = 337, top = 70, bottom = 114 }, -- touch: the word stays so far from the edges of the screen, there are the thumbs and the button USE
 	edge = 40, -- keys and pad
 	outline = { color = C.W, clear = 0.15, biggest = 6 }, -- the thing gets a line around it, as Marco painted one around every tool. biggest = studs, nothing bigger gets one
 }
@@ -159,15 +160,47 @@ local function word(e)
 	local v = e.o.verb
 	return if type(v) == "function" then tostring(v() or "") else v or "USE"
 end
+local CORNER = {}
+for i = 0, 7 do
+	CORNER[i + 1] = Vector3.new(i % 2 * 2 - 1, i // 2 % 2 * 2 - 1, i // 4 * 2 - 1) / 2
+end
+local function rect(body, eye, W, H, f) -- the box of a thing on the glass: left, top, wide. nil = a part of it is behind him
+	local cf, size
+	if body:IsA("Model") then
+		cf, size = body:GetBoundingBox()
+	else
+		cf, size = body.CFrame, body.Size
+	end
+	cf = eye:ToObjectSpace(cf)
+	local l, r, t = math.huge, -math.huge, math.huge
+	for _, c in CORNER do
+		local q = cf * (c * size)
+		if q.Z > -0.2 then
+			return nil
+		end
+		local x, y = q.X / -q.Z, -q.Y / -q.Z
+		l, r, t = math.min(l, x), math.max(r, x), math.min(t, y)
+	end
+	return W / 2 + l * f, H / 2 + t * f, (r - l) * f
+end
 local function place(s, eye)
 	local cam = workspace.CurrentCamera
 	local W, H = Ui.screen()
 	local L, _, R, B = Ui.safe()
-	local q = eye:PointToObjectSpace(at(s.e) or eye.Position)
-	local z = math.max(-q.Z, 0.05)
 	local f = H / 2 / math.tan(math.rad(cam.FieldOfView) / 2)
-	local x, y = W / 2 + q.X / z * f, H / 2 - q.Y / z * f
 	local w, h = s.w, s.h
+	local x, y
+	if s.body and s.body.Parent then
+		local l, t, wide = rect(s.body, eye, W, H, f)
+		if l and wide < W * LOOK.above.widest then
+			x, y = l + Ui.px(LOOK.above.right), t - Ui.px(LOOK.above.up + LOOK.line.under) - h
+		end
+	end
+	if not x then
+		local q = eye:PointToObjectSpace(at(s.e) or eye.Position)
+		local z = math.max(-q.Z, 0.05)
+		x, y = W / 2 + q.X / z * f - w / 2, H / 2 - q.Y / z * f - h / 2
+	end
 	local x0, x1, y0, y1
 	if Ui.touch() then
 		local m = LOOK.free
@@ -176,8 +209,8 @@ local function place(s, eye)
 		local m = Ui.px(LOOK.edge)
 		x0, x1, y0, y1 = m, W - m, m, H - m
 	end
-	x = math.floor(math.clamp(x + Ui.px(LOOK.away), x0, math.max(x0, x1 - w)) + 0.5)
-	y = math.floor(math.clamp(y - h / 2, y0, math.max(y0, y1 - h)) + 0.5)
+	x = math.floor(math.clamp(x, x0, math.max(x0, x1 - w)) + 0.5)
+	y = math.floor(math.clamp(y, y0, math.max(y0, y1 - h)) + 0.5)
 	if x ~= s.x or y ~= s.y then
 		s.x, s.y = x, y
 		s.root.Position = UDim2.fromOffset(x, y)
@@ -205,13 +238,13 @@ local function fit(s) -- key, verb and label beside each other, the strip around
 	local small = s.label.words ~= ""
 	s.verb.gui.Position = UDim2.fromOffset(from, 0)
 	s.label.gui.Visible = small
-	s.label.gui.Position = UDim2.fromOffset(from, s.verb.height - Ui.px(LOOK.label.up))
-	local w = from + math.max(s.verb.width, small and s.label.width or 0)
-	local h = s.verb.height + (small and s.label.height - Ui.px(LOOK.label.up) or 0)
+	s.label.gui.Position = UDim2.fromOffset(from + s.verb.width + Ui.px(LOOK.label.gap), Ui.px(LOOK.label.down))
+	local w = from + s.verb.width + (small and Ui.px(LOOK.label.gap) + s.label.width or 0)
+	local h = s.verb.height
 	s.w, s.h = w, h
 	s.root.Size = UDim2.fromOffset(w, h)
 	s.strip:fit(w, h)
-	s.line.gui.Position = UDim2.fromOffset(from, h + Ui.px(LOOK.line.down))
+	s.line.gui.Position = UDim2.fromOffset(from, h + Ui.px(LOOK.line.under - LOOK.line.up))
 	s.line.gui.Size = UDim2.fromOffset(w - from, math.max(1, Ui.px(LOOK.line.h)))
 	local fw, fh = math.max(w + Ui.px(24), LOOK.finger[1]), math.max(h + Ui.px(16), LOOK.finger[2])
 	s.finger.Size = UDim2.fromOffset(fw, fh)
@@ -245,10 +278,10 @@ local function sign()
 		fit(s)
 	end
 	local v, l = LOOK.verb, LOOK.label
-	s.verb = Ui.text(on, { text = "", css = v.css, weight = v.weight, space = v.space, color = C.WHITE, caps = true, sized = again, name = "Verb" })
+	s.verb = Ui.text(on, { text = "", css = v.css, weight = v.weight, space = v.space, color = C.W, caps = true, sized = again, name = "Verb" })
 	s.line = Ui.line(s.root, { w = 40, h = LOOK.line.h, color = C.WHITE })
 	s.line:to(0)
-	s.line.gui.Visible = false
+	s.line.gui.Visible, s.line.gui.BackgroundTransparency = false, 1 -- only what is full shows
 	s.finger = Instance.new("TextButton")
 	s.finger.Name, s.finger.Text, s.finger.BackgroundTransparency, s.finger.AutoButtonColor, s.finger.Selectable = "Finger", "", 1, false, false
 	s.finger.AnchorPoint, s.finger.Position, s.finger.ZIndex = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), 5
@@ -334,9 +367,10 @@ local function offer(e, thing)
 		s.label:set(e.o.label or "")
 		s.line:to(0)
 		s.line.gui.Visible = e.o.hold ~= nil
+		local mark = not e.man and (e.o.thing or small(thing)) or nil
+		s.body = mark or not e.man and small(e.o.part) or nil
 		place(s, workspace.CurrentCamera.CFrame)
 		Ui.show(s.root, LOOK.show)
-		local mark = not e.man and (e.o.thing or small(thing)) or nil
 		s.high.Adornee = mark
 		if mark then
 			outline(s, true)
@@ -523,6 +557,10 @@ function Use.shown()
 end
 function Use.held()
 	return grip and math.min(1, grip.t / grip.T) or nil
+end
+function Use.where(id)
+	local e = all[id]
+	return e and (e.o.part or e.o.at)
 end
 function Use.reset()
 	letGo()

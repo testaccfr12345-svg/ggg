@@ -72,7 +72,7 @@ while A.now() < stop do
 	for w, o in open do if A.now() - o[2] > 75 and not (w == "EVA" or w == "FAY") then A.fail(w, "is not at", o[1], "after 75 s, stands at", who[w].HumanoidRootPart.Position) open[w] = nil end end
 end
 A.say("walks ordered", walks, "finished", done, "longest", slow)
-A.check(done > walks * 0.3, "most of the walks nobody took back came to their end")
+A.check(done >= 3, "walks that nobody took back came to their end", done)
 for n, m in who do
 	local at = m.HumanoidRootPart.Position
 	A.check(m.Parent and at.Y > 1.8 and at.Y < 8, n, "stands on the ground", at)

@@ -203,7 +203,7 @@ class Set:
         gx = (np.roll(H, -1, 1) - np.roll(H, 1, 1)) / 2 * D * bump; gy = (np.roll(H, -1, 0) - np.roll(H, 1, 0)) / 2 * D * bump; b = full(s.bn); bz = np.maximum(b[..., 2], .25); n = np.dstack([b[..., 0] / bz - gx, b[..., 1] / bz + gy, np.ones_like(H)]); n /= np.linalg.norm(n, axis=2, keepdims=True); R = np.clip(full(s.R), .05, 1)
         im = lambda a: Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)); os.makedirs(TEX, exist_ok=True)
         for k, a, q in (('C', C, csize or sz), ('N', n * .5 + .5, sz), ('R', R, rsize)):
-            if k in only: p = im(a); p = p if q == sz else p.resize((q, q), Image.LANCZOS); f = f'{out}_{k}.png'; p.save(f'{TEX}/{f}', optimize=True); files[k] = 'tex/' + f
+            if k in only: p = im(a); p = p if q == sz else p.resize((q, q), Image.LANCZOS); f = f'{out}_{k}.png'; base.save_png(p, f'{TEX}/{f}'); files[k] = 'tex/' + f
         old = base.load_list()['textures'].get(out, {}); base.put_textures(out, {**old, **files})
         if not quiet: print('painted', out, {k: os.path.getsize(f'{OUT_}/{v}') // 1024 for k, v in files.items()}, 'KB, mean colour', np.round(C[ok].mean(0) * 255).astype(int), flush=True)
 

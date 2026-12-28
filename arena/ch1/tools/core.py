@@ -36,6 +36,16 @@ GROWS = {"render": 2200, "cheap": 500, "build": 400, "heavy": 1500}  # what an e
 IDLE = int(os.environ.get("HIT_IDLE", 120))  # a studio window nobody used for so many seconds may be closed when somebody else waits
 
 
+def _broadcast():  # news of main for everybody: comes with every tool, on the error channel, once per process tree
+    f = CH1 / "BROADCAST.txt"
+    if f.exists() and f.stat().st_size and not os.environ.get("HIT_TOLD"):
+        os.environ["HIT_TOLD"] = "1"
+        print(f.read_text().rstrip(), file=sys.stderr)
+
+
+_broadcast()
+
+
 class Trouble(Exception):
     """a message for a person, no traceback"""
 
@@ -216,6 +226,8 @@ class Slot:
 
 # ---------------------------------------------------------------- the engine process
 def env(online=False, extra=None):
+    if not (HOME / ".local/share/rustudio/studio/content/avatar").exists():  # else: yellow stand-in figure, no camera scripts, every test is worth nothing
+        raise Trouble(f"Studio's content is not complete in {HOME}. Repair: HOME={HOME} RUSTUDIO_STUDIO_DOWNLOAD_DIR=<new folder> {ENGINE} --install-studio-content, then put that folder in the place of {HOME}/.local/share/rustudio/studio")
     e = dict(os.environ, HOME=str(HOME), RUSTUDIO_NO_UPDATE_CHECK="1", RUSTUDIO_NO_DIALOG="1", RUSTUDIO_LOCAL_ASSETS=str(STORE), RUST_BACKTRACE="0",
              RUSTUDIO_NO_SESSION="1", RUSTUDIO_NO_KEYRING="1", RUSTUDIO_DETERMINISTIC="1", RUSTUDIO_DATASTORE_MEMORY_ONLY="1", RUSTUDIO_LOWEND="0")
     e.pop("RUSTUDIO_MCP", None)

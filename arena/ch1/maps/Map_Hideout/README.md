@@ -9,12 +9,15 @@ Everything stands in `data.py`. After a change: `python3 make.py` (layout.json, 
 
 ## How the place works
 - **From the street** he sees through the lifted door: left the wall of tool outlines with his guns under Marco's lamp, in the middle the burnt pickup under the hole its fire made in the ceiling, right the pillar with the calendar and behind it the bench. Sal's red DINER sign is the landmark outside, straight over the road.
+- **The wall:** the painted outlines of Marco's tools, every tool gone. In them hang the real guns (`RS.GunShow`, build/24_men_guns.lua), list `GUNS` and `SHOW` in data.py; the USP hangs alone in the outline of the big wrench.
 - **The bench stands free.** His side is the side of the wreck, hers the side of the wall with the board. The stool, her laptop, the radio stand on her side, the vise at its street end on his side. In H6 she sits on the stool, he on the crate across (`SeatYou`), behind her hang the board and the nineteen pictures.
 - **Round the wreck** one can always walk: left past the tools to the cot, behind it past the six nails, right past the bench. Cot: from there one sees both doors.
 - **The curb is an edge** until the flag `cross` is set: he does not cross the street before he has to (H5, H6). The ends of the street: barriers on the sidewalks, an edge over the road; cars go through.
 - **The roll door** has one bent slat at eye height (mark `Slat`, cam `Window`): through the gap one sees the black window over the diner (`spyPhone`).
 - **Lane:** he stands on the chalk line (mark `LaneShoot`), 24 studs to the plank with the five cans, sacks behind it.
 - **The ladder** (flag `ladder`, from Tuesday of H4 on): he walks up from the west side to the platform (mark `SignYou`, 3.9 high), rails keep him on it. The bare bolt is the left end of the sign.
+
+- **Light:** the sun stands over the street (Latitude 60), so by day the front is lit and the sun comes through the open roll door to the wreck. All times: `TIMES` in make.py.
 
 ## The visits
 At the start of a visit set its flags: `for _, f in require(RS.Look.Map_Hideout).visits.H4 do` ... `{ "flag", f }`. Everything that is only there in some visits hangs on them. All other flags are set by the beats.
@@ -358,7 +361,8 @@ Folder `Cams`: a part each, its CFrame is the camera.
 ## Tests
 - `python3 make.py walk uses` (20 s, no engine): a body of 2 x 5 from the first place to every mark in four visits; every use in the beat it is for: near enough to his eyes and nothing in between, by the rules of `Use.lua` (list `WHEN` in plan.py).
 - `python3 tests/world.py maps Map_Hideout` (1 s, no engine): what Props, Maps and Places would stumble over. That "nothing follows" the flags `backdoor` and `salDoor` is no mistake: the hinges come out of the door models.
-- `tools/play.py PLACE --quick --secs 230 --server maps/Map_Hideout/walk_server.lua@1 --client maps/Map_Hideout/walk_client.lua@1`: the path finder of the engine to every mark, then the real body walks through shop, lane, street, Sal and up the ladder, looks at every use, runs and jumps against the borders.
+- `tools/play.py PLACE --quick --secs 112 --server maps/Map_Hideout/walk_server.lua@1 --client maps/Map_Hideout/walk_client.lua@1`: the path finder of the engine to every mark, then the real body walks through shop, lane, street, Sal and up the ladder and down, looks at every use (`--secs 170`: then he also runs and jumps against the borders).
+- `python3 see.py x --count` (40 s, no engine): triangles in 16 views, things behind walls counted too. Now 25 to 133 k, only out of Sal's window to the open shop 174 k (`salout`): the look must not add there, `House_Far_a` 12 k and the sedan 11 k are the first to make lighter.
 - In H1 to H4 the marks behind the curb and at Sal's cannot be reached: that is the edge he does not cross before the flag `cross`.
 
 ## State

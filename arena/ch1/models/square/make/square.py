@@ -214,6 +214,41 @@ def m_pile(p, gloss):
 
 
 for n_, p_ in PILES.items(): T['pile_' + n_] = m_pile(p_, {'orange': .42, 'lime': .30, 'avocado': .55, 'tomato': .18, 'potato': .85, 'onion': .5}[n_])
+STEM = [(.64, .77, 0), (.97, .26, 0), (0, -1, 0)]    # where the stem looks, for the three kinds of every fruit
+
+
+def m_fruit(kind, col, gloss, k_):
+    """one fruit by itself: pores, stem, a bad spot, dark underneath where it touches the others"""
+    def fn(g):
+        r = PILES[kind].r; p = g.p / np.maximum(np.linalg.norm(g.p, axis=1), 1e-6)[:, None]; sd = np.array(STEM[k_], F); sd = sd / np.linalg.norm(sd); d = np.arccos(np.clip(p @ sd, -1, 1)); e1 = np.cross(sd, [0, 0, 1.]).astype(F); e1 /= np.linalg.norm(e1); e2 = np.cross(sd, e1).astype(F); a = np.arctan2(p @ e2, p @ e1)
+        n1 = g.noise(5, 4, 3 + k_); po = g.noise(46, 2, 5); B = np.repeat(L3(col)[None], g.size, 0) * (.84 + .32 * n1)[:, None]; H = np.zeros(g.size, F); R = np.full(g.size, gloss, F)
+        if kind in ('orange', 'lime'): B = B * (.92 + .14 * po)[:, None]; H -= step(po, .58, .70) * .0025; q = 1 - step(d, .11, .17); B = mix(B, L3((86, 98, 48)), q); H -= (1 - step(d, .12, .30)) * .006
+        elif kind == 'tomato': st_ = d < .62 * (.42 + .58 * np.abs(np.cos(a * 2.5)) ** 2.2); B = mix(B, L3((74, 98, 44)), st_ * 1.0); H += st_ * .006 - (1 - step(d, .1, .5)) * .012; B = mix(B, L3((206, 120, 52)), (1 - step(d, .5, 1.1)) * (~st_) * .35)
+        elif kind == 'avocado': b = g.noise(26, 3, 6); B = B * (.62 + .75 * b)[:, None]; H += (b - .5) * .010; R += .2 * (1 - b)
+        elif kind == 'potato': ey = step(g.noise(9, 2, 7), .72, .80); B = mix(B, L3((92, 70, 44)), ey * .7); H -= ey * .008; B = mix(B, L3((120, 98, 68)), step(n1, .5, .8) * .5)
+        else: ln = .5 + .5 * np.sin(a * 13 + n1 * 3); B = B * (.80 + .26 * ln)[:, None]; tp = 1 - step(d, .10, .24); B = mix(B, L3((150, 120, 74)), tp); H += tp * .012
+        sp = step(g.noise(4, 5, 8 + k_), .64, .74) * .45; B = mix(B, B * .5, sp); B = mix(B, L3((158, 140, 112)), step(p[:, 1], .3, 1) * step(g.noise(3, 4, 9), .5, .8) * .10); return B * (.26 + .74 * step(p[:, 1], -.30, .55))[:, None], np.clip(R + .15 * sp, 0, 1), H, None
+    return fn
+
+
+GL = {'orange': .42, 'lime': .30, 'avocado': .55, 'tomato': .18, 'potato': .85, 'onion': .5}
+for n_, p_ in PILES.items():
+    for k_ in range(3): T[f'fr_{n_}{k_}'] = m_fruit(n_, tuple((srgb(p_.cols[k_]) * 255).tolist()), GL[n_], k_)
+
+
+def fruitpile(n, most):
+    """the uppermost fruits are real, what lies under them is a low mound with the same picture"""
+    p = PILES[n]; q = Shape(M_); bn = 5 if p.r < .13 else 6
+    for k in range(3):
+        nm = f'fr_{n}{k}'
+        if nm not in M_.units: u = M_.unit(nm, w=1.5, reach=.3); u.lathe((0, 0, 0), [(p.r * cos(a), p.r * sin(a)) for a in (radians(-24), radians(30))] + [(0, p.r)], nm, n=bn, cut=400)
+    if 'pile_' + n not in M_.units:
+        f = lambda u, v: (lambda x, z, e: (x, max(-.02, float(np.mean([max(float(p.at(np.array([x + a]), np.array([z + c]))[0][0]), -.02) for a in (-.12, 0, .12) for c in (-.12, 0, .12)])) - .55 * p.r) * min(1, .4 + e * 4), z))((u - .5) * 1.44, (.5 - v) * .94, min(u, 1 - u, v, 1 - v)); M_.unit('pile_' + n, w=.8, reach=.5).grid(f, 6, 4, 'pile_' + n)
+    q.join(M_.units['pile_' + n]); X, Z = np.meshgrid(np.linspace(-.72, .72, 90), np.linspace(-.47, .47, 60)); h, w = p.at(X.ravel(), Z.ravel()); cnt = np.bincount(w[h > -5], minlength=len(p.c)) * (1.44 / 90) * (.94 / 60) / (pi * p.r ** 2 * p.long); r = random.Random(3)
+    for i in sorted(np.argsort(-cnt)[:most]):
+        if cnt[i] < .22: continue
+        x, y, z, a, c, sz = p.c[i]; q.join(M_.units[f'fr_{n}{int(c)}'], (x, y, z), ry(-math.degrees(a)) @ rz(r.uniform(-14, 14)) @ rx(r.uniform(-14, 14)), (p.long, 1, 1))
+    return q
 
 
 def m_melon(g):
@@ -303,11 +338,8 @@ def market(b):
     for i, y in enumerate((.12, .36, .60)):
         for z in (-1, 1): crate.box((0, y, z * (D / 2 + .012)), (W, .17, .035), 'slat', share='cl%d' % (i % 2))
         for x in (-1, 1): crate.box((x * (W / 2 + .012), y, 0), (.035, .17, D), 'slat', share='cs%d' % (i % 2))
-    crate.box((0, .05, 0), (W - .06, .04, D - .06), 'slat', share='cb', dens=.6); piles = {}
-    for n in PILES:
-        p = PILES[n]; q = M_.unit('pile_' + n, w=1.35, reach=.5)
-        def f(u, v, p=p): x, z = (u - .5) * 1.44, (.5 - v) * .94; hs = [float(p.at(np.array([x + a]), np.array([z + c]))[0][0]) for a in (-.05, 0, .05) for c in (-.05, 0, .05)]; e = min(u, 1 - u, v, 1 - v); return (x, max(-.02, np.mean([max(h, -.02) for h in hs])) * min(1, .4 + e * 5), z)
-        q.grid(f, 10, 7, 'pile_' + n); piles[n] = q
+    crate.box((0, .05, 0), (W - .06, .04, D - .06), 'slat', share='cb', dens=.6)
+    piles = {n: fruitpile(n, 26) for n in PILES}; few = {n: fruitpile(n, 9) for n in PILES}; mid = {n: fruitpile(n, 15) for n in PILES}
     c0 = M_.unit('crate', ground=0, reach=1); c0.join(crate)
     for i, (n, t) in enumerate((('orange', 'oranges'), ('lime', 'limes'), ('avocado', 'avocados'), ('tomato', 'tomatoes'))): q = Shape(M_); q.join(c0); q.join(piles[n], (0, .50, 0)); b.model('Sq_Crate' + t.capitalize(), {'Crate': Part(q, st)}, 'market', 'fruit crate full of ' + t, collide=[((0, .45, 0), (1.66, .9, 1.16), 0)], kind='wood', tags=['breakable'])
     q = Shape(M_); q.join(c0); q.join(c0, (.1, .76, .05), ry(6)); q.join(c0, (1.75, 0, .2), ry(-14)); q.join(c0, (.62, 1.55, .0), rz(180) @ ry(20)) if False else None; b.model('Sq_CratesEmpty', {'Crates': Part(q, st)}, 'market', 'empty fruit crates', collide=[((0, .75, 0), (1.7, 1.5, 1.2), 0), ((1.75, .37, .2), (1.7, .74, 1.2), -14)], kind='wood', tags=['breakable'])
@@ -318,8 +350,8 @@ def market(b):
     for x in (-3.6, 0, 3.6): s.box((x, .92, 1.35), (.14, 1.85, .14), 'trestle', skip='Yy', share='tl'); s.box((x, 1.28, -1.2), (.14, 2.6, .14), 'trestle', skip='Yy', share='tl2')
     s.grid(lambda u, v: ((u - .5) * 8.05, .10 + v * 1.62, 1.62 + .05 * sin(u * 23) * (1 - v)), 8, 1, 'skirt', two=True, dens=.7)
     front = ['orange', 'lime', 'tomato', 'avocado', 'orange']; bk = ['potato', 'onion', 'tomato', 'lime']
-    for i, n in enumerate(front): T_ = rx(14); p = np.array([-3.2 + 1.6 * i, 2.06, .85]); s.join(lo, tuple(p), T_, (.94, .8, 1)); s.join(piles[n], tuple(p + T_ @ np.array([0, .40, 0])), T_, (.96, 1, 1.02))
-    for i, n in enumerate(bk): T_ = rx(10); p = np.array([-2.75 + 1.8 * i, 2.80, -.72]); s.join(lo, tuple(p), T_, (1, .8, 1)); s.join(piles[n], tuple(p + T_ @ np.array([0, .40, 0])), T_, (1.02, 1, 1.02))
+    for i, n in enumerate(front): T_ = rx(14); p = np.array([-3.2 + 1.6 * i, 2.06, .85]); s.join(lo, tuple(p), T_, (.94, .8, 1)); s.join(mid[n], tuple(p + T_ @ np.array([0, .40, 0])), T_, (.96, 1, 1.02))
+    for i, n in enumerate(bk): T_ = rx(10); p = np.array([-2.75 + 1.8 * i, 2.80, -.72]); s.join(lo, tuple(p), T_, (1, .8, 1)); s.join(few[n], tuple(p + T_ @ np.array([0, .40, 0])), T_, (1.02, 1, 1.02))
     for x, z, a in ((-3.2, 2.35, 0), (-2.35, 2.55, 40), (-2.8, 2.95, 80), (2.9, 2.5, 120)): s.join(ml, (x, .37, z), ry(a) @ rx(20))
     s.tube([(2.6, H1 - .25, D / 2), (2.6, 6.3, D / 2)], .015, 'galv', n=4, sw=True); s.lathe((2.6, 6.0, D / 2 + .06), [(0, -.10), (.30, -.10), (.32, -.06), (.32, .04), (.28, .07), (0, .07)], 'white', n=14, axis='z', dens=1.2); s.tube([(2.6, 5.68, D / 2), (2.6, 5.3, D / 2)], .012, 'galv', n=4, sw=True); s.lathe((2.6, 5.0, D / 2), [(0, 0), (.35, .02), (.50, .14), (.48, .14), (.34, .05), (0, .03)], 'steelnew', n=12); [s.tube([(2.6, 5.3, D / 2), (2.6 + .49 * cos(a), 5.13, D / 2 + .49 * sin(a))], .008, 'galv', n=3, sw=True, caps=False) for a in (.5, 2.6, 4.7)]
     sc = Can(200, 200); sc.oval(100, 100, 92, 92, (216, 212, 198, 255)); [sc.line([(100 + 76 * cos(a), 100 + 76 * sin(a)), (100 + 88 * cos(a), 100 + 88 * sin(a))], 3 if i % 5 else 6, (30, 30, 30, 255)) for i, a in enumerate(np.linspace(-pi * 1.25, pi * .25, 26))]; sc.line([(100, 112), (70, 40)], 5, (160, 36, 28, 255)); sc.oval(100, 100, 8, 8, (30, 30, 30, 255)); M_.decal(s, sc.out(), (2.6, 6.0, D / 2 + .13), (1, 0, 0), (0, 1, 0), (.58, .58), depth=.05)

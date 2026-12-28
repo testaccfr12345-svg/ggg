@@ -1,5 +1,5 @@
 -- M4 THE TRAP?: small tools of its client half. A play = one box of things, thrown away together.
---   Kit.play() -> p: p:on(signal, fn) · p:step(fn(dt)) every frame after the camera · p:keep(thing) destroyed, freed or called at the end · p:stop()
+--   Kit.play() -> p: p:on(signal, fn) · p:step(fn(dt)) every frame after the camera · p:keep(thing) destroyed, freed, cancelled or called at the end · p:stop()
 --   Kit.flag(name) · Kit.at(mark) · Kit.eye() · Kit.lead(place, seconds) turns his look softly there, call it every frame · Kit.thing(name, parent) a copy out of RS.Things · Kit.sound(name, where, o) · Kit.event(word)
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -37,6 +37,8 @@ function Play:stop()
 		local x = self.things[i]
 		if type(x) == "function" then
 			x()
+		elseif type(x) == "thread" then
+			pcall(task.cancel, x)
 		elseif typeof(x) == "RBXScriptConnection" then
 			x:Disconnect()
 		elseif typeof(x) == "Instance" then

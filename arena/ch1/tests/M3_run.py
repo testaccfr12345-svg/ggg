@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import run
 
-run.RUNS["m3"] = ("M3_bot.lua", ["quiet", "loud", "falls", "nothing"])
+run.RUNS["m3"] = ("M3_bot.lua", ["quiet", "loud", "falls", "nothing"], [["", ""]])
 run.LATER.append(r"there is no gun UZI for men")  # the light guns for men (RS.MenGuns) are not made yet
 a = sys.argv[1:]
 if "--puppets" in a:
@@ -49,7 +49,7 @@ def played(place, **o):
 run.play.run = played
 with_dev = run.build.build
 run.build.build = lambda out, dev, name, **k: with_dev(out, False, name, **k)  # no test tools: they lie over the picture
-sys.argv = [sys.argv[0], "m3"] + a
+sys.argv = [sys.argv[0], "m3", "--whole"] + a
 if __name__ == "__main__":
     try:
         sys.exit(run.main())

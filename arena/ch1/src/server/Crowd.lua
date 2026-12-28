@@ -159,7 +159,7 @@ local function run(S, me, from, wait)
 		if hide and not S.taken[hide] then
 			S.taken[hide] = true
 			me.mind = "hides"
-			Acting.travel(me, hide, { speed = 11, face = false })
+			Acting.step(me, Acting.place(hide).Position, { speed = 11, slack = 0.8, most = 90 }) -- there, or as near as she gets: down
 			pose(me, "crouch")
 			look(me, from)
 			return

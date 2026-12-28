@@ -23,8 +23,8 @@ local function body(who) -- where somebody or something is, how high the words s
 			end
 		end
 	end
-	local thing = Places.thing(who)
-	return thing and thing:IsA("BasePart") and thing or nil
+	local thing = data.glass[who]
+	return thing and Places.mark(thing.mark) or nil
 end
 local function words(who)
 	local c = Lines.word("captions", who) or Lines.word("captions", (string.gsub(who, "%d$", ""))) -- the second one on the bench is the bench too

@@ -606,7 +606,7 @@ local church = {
 		["lampOut"] = coin("off"), ["lampOn1"] = { set("coin1"), { "power", "coin", "on" } }, ["straight"] = { set("coinStraight") },
 		["rosa"] = { set("sideDoor") },
 		["sees"] = {
-			{ "peace", "on", pace = 0.01 }, { "place", "Row6" }, { "objective", false }, { "scene", "m4_church1", wait = true }, { "choice", "send", wait = true }, { "text", "M4_Y01", hand = true, now = "00:09" }, { "scene", "m4_church2", wait = true },
+			{ "peace", "on", pace = 0.01 }, { "place", "Row6" }, { "objective", false }, { "scene", "m4_church1", wait = true }, set("phone", "old"), { "wait", 0.9 }, { "choice", "send", wait = true }, { "text", "M4_Y01", hand = true }, { "wait", 2 }, set("phone", false), { "scene", "m4_church2", wait = true },
 			set("coin1"), set("coinStraight"), { "power", "coin", "off" }, function(G)
 				sit(G, "ELENA", "Row3Side", "sit_stool")
 			end,
@@ -616,7 +616,7 @@ local church = {
 				sit(G, "ROSA", "SideDoor", "stand")
 				G.play({ { "look", "ELENA", "you" } })
 			end,
-			{ "place", "Folder", cut = true }, { "choice", "folder", wait = true }, set("folderTaken"), { "photo", "photo4" }, set("elena"), { "fact", "elena" }, { "caption", "folder" }, { "wait", 3 },
+			{ "place", "Folder", cut = true }, { "choice", "folder", wait = true }, set("folderTaken"), { "photo", "photo4" }, set("elena"), { "fact", "elena" }, { "caption", "folder" }, { "wait", 1.2 }, set("phone", "name"), { "wait", 3.6 }, set("phone", false),
 			{ "fade", "out", 0.6, wait = true }, { "go", "three" },
 		},
 	},

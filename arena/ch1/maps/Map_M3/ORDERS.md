@@ -13,3 +13,7 @@ Keep everything else.
 - No shadow gives the ground its weight yet: contact dirt at the foot of walls and things.
 - The square is empty from above: paving pattern, stall goods, cables, parked cart, trees with real leaves, shade.
 - FAR roofs must be told apart in one look: tank (bank), big letters (hotel), long roof with a stage tower (theater). No real names.
+
+# ‼️ SAVE MODE (leader, 22:36, order of the owner): the LOOK step is ONE simple pass
+Light + colour, textures on the big surfaces, finished models (K.prop and the project's own things), signs, cables, trees. No new Blender models unless something is missing that the mission needs, no polish rounds, at most 6 small pictures, no sub-agents, no long report. Priority: 1 LAUNDRY + square seen from it, 2 the three FAR roofs, 3 the run, 4 SHELL, 5 the rest. When every place is textured and the build has no error: finish, list what is open.
+7. (MISSION M3) Please give mark `Run9` (Call) also `Stop = 4`, `Hold = "phone"` (new words of ACTORS: he stops and phones there while you are more than 18 behind). `Hold` and `SpyHang` have their final place in M3_Data.marks now (z 322.05 and 319.7: from 323.2 his face was hidden under the edge). Sets, R12, near 30 and speed 23 are in, thank you: the loop is great.

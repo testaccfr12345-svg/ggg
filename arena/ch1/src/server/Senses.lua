@@ -45,19 +45,8 @@ local V3, ZERO = Vector3.new, Vector3.zero
 local clamp, min, max, abs, cos, rad = math.clamp, math.min, math.max, math.abs, math.cos, math.rad
 local now = Hub.now
 
-local Senses = { men = {}, now = now, count = { shots = 0, pins = 0, hits = 0, ms = 0 } } -- count: bullets of all men at him, into his cover, and those that hit. list = {}: the milliseconds of the brains in every frame (tests/brains/cost)
+local Senses = { men = {}, now = now, count = { shots = 0, pins = 0, hits = 0 } } -- count: bullets of all men at him, into his cover, and those that hit
 local men = Senses.men
-
-function Senses.timed(fn) -- around what runs in every frame
-	return function(dt)
-		if not Senses.count.list then
-			return fn(dt)
-		end
-		local c = os.clock()
-		fn(dt)
-		Senses.count.ms += (os.clock() - c) * 1000
-	end
-end
 
 local folder = workspace:FindFirstChild("Enemies") or Instance.new("Folder")
 folder.Name = "Enemies"
@@ -792,12 +781,17 @@ function Senses.go(me, goal, speed, onDone, exact, tries) -- (tries: only for st
 	end
 	me.way = nil
 	task.spawn(function()
-		local path = me.path
-		local ok = pcall(function()
-			path:ComputeAsync(me.hrp.Position, goal)
-		end)
-		if me.moveToken ~= token or not me.alive then
-			return
+		local path, ok
+		for _, p in ipairs(me.paths) do -- first with elbow room, then through narrow doors and over catwalks
+			path = p
+			ok = pcall(function()
+				path:ComputeAsync(me.hrp.Position, goal)
+			end)
+			if me.moveToken ~= token or not me.alive then
+				return
+			elseif ok and path.Status == Enum.PathStatus.Success then
+				break
+			end
 		end
 		local points = {}
 		if ok and path.Status == Enum.PathStatus.Success then
@@ -885,7 +879,7 @@ local function step(me, t, dt) -- one walking man, every frame
 		me.hum:MoveTo(V3(to.X, p.Y, to.Z))
 	end
 end
-RunService.Heartbeat:Connect(Senses.timed(function(dt)
+RunService.Heartbeat:Connect(function(dt)
 	if Hub.paused then
 		return
 	end
@@ -895,7 +889,7 @@ RunService.Heartbeat:Connect(Senses.timed(function(dt)
 			step(me, t, dt)
 		end
 	end
-end))
+end)
 
 -- ===== marks =====
 function Senses.mark(name)
@@ -929,8 +923,11 @@ function Senses.new(model, part, C)
 		moveToken = 0, moving = false, running = false, crouch = false, up = false, blade = 0, turnRate = 7,
 		home = hrp.Position, homeLook = CFrame.lookAt(hrp.Position, hrp.Position + look),
 		cosCalm = cos(rad(C.fov or 62)), cosWide = cos(rad(C.fovWide or 100)), cosLook = cos(rad(min((C.fov or 62) + 16, C.fovWide or 100))),
-		path = PathfindingService:CreatePath({ AgentRadius = 1.6, AgentHeight = 5, AgentCanJump = false, WaypointSpacing = 4 }),
+		paths = {},
 	}
+	for i, r in ipairs({ 1.6, 1.0 }) do
+		me.paths[i] = PathfindingService:CreatePath({ AgentRadius = r, AgentHeight = 5, AgentCanJump = false, WaypointSpacing = 4 })
+	end
 	men[model] = me
 	return me
 end

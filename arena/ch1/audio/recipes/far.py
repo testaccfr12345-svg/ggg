@@ -81,3 +81,10 @@ shot("strap_on", F, "a strap is thrown over a cable and pulled tight", [[L(62448
 shot("glass_rattle", F, "the panes of a window rattle in a blast", [[L(455758, 1.10, 2.2, 1.42, E(("hp", 90), ("high", 7000, -3)), fo=.4)], [L(455758, 5.62, 6.7, 5.97, E(("hp", 90), ("high", 7000, -3)), fo=.4)]], contact=.25, want=-20, near=12, far=120, longest=1.0, crest=16)
 shot("umbrella_open", F, "a big umbrella: 1 opens, 2 is shaken and opens", [[L(655923, 9.52, 10.8, 9.598, E(("hp", 90), ("high", 8000, -3)), fo=.3)], [L(655923, 3.30, 4.7, 3.377, E(("hp", 90), ("high", 8000, -3)), fo=.3)]], contact=.08, want=-23, near=8, far=60, longest=1.4, crest=18)
 long("blast_pop", F, "one more small explosion in the fire", [lambda: cut(262436, 1.33, 3.2, E(("hp", 40), ("high", 6000, -4)), .001, .9), lambda: cut(169014, 1.44, 2.5, E(("hp", 40), ("high", 6000, -4)), .001, .5)], want=-18, near=40, far=600, contact=.02)
+# ---- the ride through the market street
+CAR = E(("hp", 50), ("high", 6000, -4))
+long("car_chase", F, "a car hunts you at full speed", [lambda: cut(362945, 1.0, 8.5, CAR, .5, 1.5)], want=-20, near=22, far=220)
+long("uzi_far", F, "an Uzi fires a burst out of a car", [lambda a=a, b=b: cut(262436, a, b, E(("hp", 90), ("high", 5000, -5)), .002, .15) for a, b in ((11.05, 12.0), (13.85, 15.1), (20.3, 21.4))], want=-16, near=35, far=500, contact=.02)
+shot("tyre_burst", F, "a tyre bursts and flaps", [[L(563015, .66, 1.3, .696, E(("hp", 60), ("lp", 3500)), fo=.3), L(265013, 23.0, 24.2, 23.1, E(("hp", 400), ("high", 8000, -3)), g=-9, ms=60, fo=.6)]], want=-13, near=18, far=200, longest=1.2, crest=12)
+shot("radiator_burst", F, "a bullet opens a radiator, steam shoots out", [[L(182262, 9.35, 10.0, 9.377, E(("hp", 90), ("high", 8000, -3))), L(265013, 29.0, 31.4, 29.2, E(("hp", 300), ("high", 8000, -3)), g=-5, ms=120, fo=1.0)]], want=-16, near=14, far=160, longest=2.5, crest=13)
+long("cart_roll", F, "a tool cart rolls over concrete", [lambda: cut(397994, 5.0, 8.4, E(("hp", 70), ("high", 7000, -4)), .06, .3)], want=-22, near=9, far=80)

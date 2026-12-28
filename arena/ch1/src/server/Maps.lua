@@ -6,12 +6,13 @@
 --   Maps.park(model, cframe)          a vehicle stands somewhere else now. Everything goes home with Maps.home()
 -- Things that move with a flag stand anywhere in the map and carry the attribute Flag ("vault", or "!alarm" = as long as it is not set). What they look like is in Props.client; here only what is solid:
 --   Kind door slide shutter swing drop hide: solid until the flag comes · Kind show: solid from then on · no Kind but On = "solid" | "open": an invisible part, collides while the flag is set | until it is set
---   Thin = true: never solid (a rope)
+--   Thin = true: never solid (a rope) · bottle glass carglass crate with an Id: away with the flag broke_<Id>
 local SS = game:GetService("ServerStorage")
 local Maps = {}
 local current, movers, moved = nil, {}, {} -- movers: flag -> list of { parts = { { part, collide, query } }, solid when set }
 local GROUND = { "Baseplate", "EnemyTestYard" }
 local GOES = { door = true, slide = true, shutter = true, swing = true, drop = true, hide = true, gate = true }
+local BREAKS = { bottle = true, glass = true, carglass = true, crate = true } -- with an Id: gone for men and bullets once they are broken
 
 local function box(name)
 	local f = workspace:FindFirstChild(name)
@@ -44,6 +45,9 @@ local function find(map)
 	for _, x in ipairs(map:GetDescendants()) do
 		local flag = x:GetAttribute("Flag")
 		local kind, on = x:GetAttribute("Kind"), x:GetAttribute("On")
+		if BREAKS[kind] and not flag and x:GetAttribute("Id") then
+			flag, kind = "broke_" .. x:GetAttribute("Id"), "hide"
+		end
 		if type(flag) == "string" and flag ~= "" and not x:GetAttribute("Thin") and (GOES[kind] or kind == "show" or on == "solid" or on == "open") then
 			local not_ = string.sub(flag, 1, 1) == "!"
 			local whenSet = kind == "show" or not GOES[kind] and on == "solid"

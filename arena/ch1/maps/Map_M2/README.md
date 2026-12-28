@@ -4,6 +4,8 @@ State: **grey, all measures final.** Places, ways, covers, marks and uses do not
 
 ![ground](plan.png)
 ![upstairs](plan_up.png)
+![eight places](grey_8places.jpg)
+(Drawn by `peek.py` without the engine from the newest layout: van, yard, hall door, lane 3, iron stairs, office, catwalk, gate.)
 
 Numbers are studs, y up. You walk in along **-Z (north)**, +X (east) is on your right. **Feet stand on y 0 (road, yard), 4 (hall, quay), 8 (landings of both stairs), 18 (upstairs).** Everything is read out of the map by name (`Places`), nobody has to copy a number.
 
@@ -28,12 +30,12 @@ Low cover is 3.2 high, tall over 5.5. The edges of the map are walls you see or 
 |`RAMP`|-31 .. -27|46 .. 68|5 .. 16|two boxes: the dock and the upper half of the belt, so both ways in count|
 |`HALL`|-35 .. 35|-45 .. 44.8|4 .. 16.5|the whole floor, also the heap behind the hatch|
 |`LOCKER`|21.4 .. 35|-44.9 .. -29.4|4 .. 12.5|the room|
-|`STAIRS`|12.4 .. 22|-31 .. -14.6|4 .. 18|iron stairs with landing|
-|`STAIRTOP`|6.7 .. 17.1|-35.9 .. -31|18 .. 27|before the office door (end of beat locker)|
+|`STAIRS`|12.4 .. 22.9|-31 .. -14.2|4 .. 18|iron stairs with landing|
+|`STAIRTOP`|6.7 .. 18.1|-35.9 .. -31|18 .. 27|before the office door (end of beat locker)|
 |`GALLERY`|6.7 .. 11.3|-31 .. 37.6|18 .. 27|three boxes: catwalk C, S, W|
 |`GALLERY`|-11.3 .. 6.7|33 .. 37.6|18 .. 27|three boxes: catwalk C, S, W|
 |`GALLERY`|-11.3 .. -6.7|-20 .. 33|18 .. 27|three boxes: catwalk C, S, W|
-|`OFFICE`|17.6 .. 35|-44.9 .. -31.5|18 .. 27|the room|
+|`OFFICE`|18.6 .. 35|-44.9 .. -31.5|18 .. 27|the room|
 |`CAGE`|11.7 .. 35|19.2 .. 38.8|18 .. 27|the room|
 |`LOOKOUT`|-11.3 .. -6.7|-20 .. 14|18 .. 27|north half of catwalk W: from here one sees the gate and the truck (start of scene night)|
 |`GATE`|-7 .. 7|-45.9 .. -38|4 .. 14|inside of the gate|
@@ -98,28 +100,28 @@ Low cover is 3.2 high, tall over 5.5. The edges of the map are walls you see or 
 |`LampWork2`|-0.2, 4, -3.2|-0.6, -14||
 |`LampWork3`|24, 4, -0.2|23.6, -11||
 |`LampWorkStairs`|8.5, 4, -18|0, -17|where M2_6 stands at the broken stair lamp: his back to the steps|
-|`M2_6`|14.8, 8, -17.3|24, -14|landing of the iron stairs (y 8); M2_6_1 = there, M2_6_2 = foot of the steps, six steps|
-|`M2_6_1`|14.8, 8, -17.3|24, -14||
-|`M2_6_2`|24, 4, -17.4|24, 0||
+|`M2_6`|15.2, 8, -17.1|24, -14|landing of the iron stairs (y 8); M2_6_1 = there, M2_6_2 = foot of the steps, six steps|
+|`M2_6_1`|15.2, 8, -17.1|24, -14||
+|`M2_6_2`|25, 4, -17.2|24, 0||
 |`BeltTop`|-29, 11.2, 42.8|-26, 0|second way in: top of the salt heap behind the hatch|
 |`CONTA`|23.9, 18, -37.2|40, -37.2|Seat. On the chair, back to both doors|
 |`ContaStand`|24.4, 18, -40.6|30, -39|beside the chair, on his feet|
 |`ContaCase`|26.4, 18, -41.8|26.6, -44|at the grey case on the floor (flag `case`: it lies open on the desk)|
-|`ContaKnock`|19.2, 18, -41.8|17, -41.8|at the thin wall, to knock and to go out by the nephew's door|
-|`NEPHEW`|15.4, 18, -43.4|13, -38|Seat. In his room|
-|`NephewFeet`|16, 18, -41.8|18, -41.8|right behind the thin door: his two feet stand in the light under it|
+|`ContaKnock`|20.3, 18, -41.8|17, -41.8|at the thin wall, to knock and to go out by the nephew's door|
+|`NEPHEW`|15.6, 18, -43.2|14.9, -38|Seat. In his room|
+|`NephewFeet`|16.8, 18, -41.8|19, -41.8|right behind the thin door: his two feet stand in the light under it|
 |`ScenePlayer`|32, 18, -40.4|23.9, -37.4|best place for scene conta: opposite him, lamp between you, the light under the door behind him|
-|`Leave1`|14.2, 18, -38.6|14.2, -30|way of Conta and the nephew: 1 nephew's room > 2 top of the stairs > 3 landing > 4 foot > 5 > 6 > Pass1|
-|`Leave2`|14.6, 18, -33.4|14.8, -20||
-|`Leave3`|14.8, 8, -17.3|24, -17.3||
-|`Leave4`|24.6, 4, -17.4|24, -26||
+|`Leave1`|15.4, 18, -39.2|14.2, -30|way of Conta and the nephew: 1 nephew's room > 2 top of the stairs > 3 landing > 4 foot > 5 > 6 > Pass1|
+|`Leave2`|14.8, 18, -33.7|15.2, -20||
+|`Leave3`|15.2, 8, -17.1|24, -17.1||
+|`Leave4`|25.4, 4, -17.2|25, -26||
 |`Leave5`|18.6, 4, -26.5|0, -32||
 |`Leave6`|5.6, 4, -31.6|0, -44||
 |`Lookout`|-9, 18, -8|-1, -46|best view for scene night: open gate, truck, the light they cross|
 |`Pass1`|1.6, 4, -39.5|-1, -50|Pass1 to 5: through the gate, past the two men, along the wall, away in the fog behind the van|
 |`Pass2`|-1, 4, -47.6|0, -50||
 |`Pass3`|6, 4, -49.8|40, -49.8||
-|`Pass4`|26, 4, -53.4|60, -56||
+|`Pass4`|28.4, 4, -51.6|60, -55||
 |`Pass5`|62, 4, -54.4|90, -54.4||
 |`Loud1`|-27, 4, -49.4|-27, -40||
 |`Loud2`|-23.6, 4, -49|-27, -44||
@@ -133,7 +135,7 @@ Low cover is 3.2 high, tall over 5.5. The edges of the map are walls you see or 
 |`M2_10`|28.2, 4, -58.6|0, -50|behind the front of the truck; M2_10_1 = water side|
 |`M2_10_1`|21, 4, -66.4|0, -66||
 |`M2_11`|40, 4, -48.6|0, -49|comes along the wall; M2_11_1 = nearer|
-|`M2_11_1`|26, 4, -52.2|0, -49||
+|`M2_11_1`|29.4, 4, -50.6|0, -49||
 |`M2_12`|43.6, 4, -48.9|0, -50|at the pallets by the wall; M2_12_1 = second place|
 |`M2_12_1`|41.4, 4, -54.4|0, -52||
 |`CarOut1`|38.6, 4, -58.6|10, -56|doors of the car (heldRing); M2_13, M2_14 = their cover|
@@ -153,8 +155,8 @@ Low cover is 3.2 high, tall over 5.5. The edges of the map are walls you see or 
 |M2_3|M2_3_1 > M2_3_2 > M2_3_3 > M2_3_4 > M2_3_1|64|21|lane 1 there and back|
 |M2_5|M2_5_2 > M2_5_3 > M2_5_4 > M2_5_5 > M2_5_2|92|31|lane 2; stands at M2_5_3 or M2_5_5, back to lane 1|
 |M2_4|M2_4_1 > M2_4_2 > M2_4_3 > M2_4_2 > M2_4_1|60|20|lane 3; stands under his lamp at M2_4_2|
-|M2_6|M2_6_1 > M2_6_2 > M2_6_1|20|7|landing, foot, landing|
-|Conta, nephew|Leave1 > Leave2 > Leave3 > Leave4 > Leave5 > Leave6 > Pass1 > Pass2 > Pass3 > Pass4 > Pass5|141|47|from the thin door into the fog|
+|M2_6|M2_6_1 > M2_6_2 > M2_6_1|21|7|landing, foot, landing|
+|Conta, nephew|Leave1 > Leave2 > Leave3 > Leave4 > Leave5 > Leave6 > Pass1 > Pass2 > Pass3 > Pass4 > Pass5|142|47|from the thin door into the fog|
 
 ## Uses (verbs are a first try, data of the mission wins)
 |Use|x, y, z|attributes|
@@ -172,7 +174,7 @@ Low cover is 3.2 high, tall over 5.5. The edges of the map are walls you see or 
 |`lockerS`|24.2, 7.4, -28.9|Verb OPEN · Flag lockerS · Toggle True · VerbOn CLOSE|
 |`pistol`|33, 8, -36.8|Verb TAKE · Reach 6|
 |`boots`|20.5, 9, -39.6|Verb READ · Reach 6|
-|`office`|17.2, 21.4, -35.2|Verb OPEN · Flag office · Reach 6|
+|`office`|18.2, 21.4, -35.2|Verb OPEN · Flag office · Reach 6|
 |`put_down`|27.6, 21.12, -39|Verb PUT DOWN · Reach 7|
 |`receiver`|28.8, 21.32, -39.4|Verb HOLD · Reach 7|
 |`envelope`|29, 21.12, -36.8|Verb TAKE · Label ENVELOPE · Reach 7|
@@ -243,10 +245,19 @@ Items that go away when their use was used: `pistol` `ak` `envelope`. Vehicle `V
 
 `vanleave`: Rosa drives away without lights once you are through the fence. `vanquay`: puts the van to its place at the end of the quay (black or fog, `Drive.put`). `vanout`: away from the hall to the empty crossing with the red light at x 234. `carin`: the car of `heldRing`, stops behind the truck.
 
+## Tested (28 Dec, Rustudio, newest layout)
+- Path finder of the engine: 88 of 92 places at full width (1.0 story people, 1.6 armed men). The other four: `CONTA` is a chair behind his desk; `RampSwitch`, `M2_6`, `M2_6_1` lie behind steps of 40 degrees, there the engine wants radius 1.0 and the brain of the men falls back to it.
+- The real body walked fence > yard > dock > hall > lockers > iron stairs > office > cage > far stairs > gate > van in 71 s without a stop, then the belt with its hatch and the way behind the loader, then ran and jumped nine times against edges and rails: 0 faults, 0 errors.
+- `tests/world.py maps Map_M2`: 0 to look at. `tests/look/offline.py Map_M2`: all good.
+- Pictures of the newest layout out of the engine are missing (no free seat for an hour), three of the first version were taken there: hall, yard, lane 3.
+- Not tested: the mission itself, men in a fight here, doors seen from the client while they turn, a phone.
+
 ## How to build it again
 ```
 python3 maps/Map_M2/layout.py     every place and number > layout.json
 python3 maps/Map_M2/walk.py       a man of 2 x 5 walks to every mark, use and area (--eyes: who sees you first)
+python3 maps/Map_M2/peek.py OUT.png P4_hallin P9_lookout     pictures without an engine, seconds (names: cams in layout.json)
+python3 tools/play.py PLACE --quick --secs 300 --server maps/Map_M2/walk_server.lua@2 --client maps/Map_M2/walk_client.lua@2     the bots
 python3 maps/Map_M2/plan.py       plan.png, plan_up.png          python3 maps/Map_M2/readme.py    this file
 python3 tools/build.py OUT.rbxl --map Map_M2                     build step: build/52_map_m2.lua
 ```

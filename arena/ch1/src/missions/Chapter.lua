@@ -11,7 +11,7 @@ Chapter.order = { "M1", "H1", "M2", "H2", "M3", "H3", "M4", "H4", "M5", "H5", "M
 
 -- line = one sentence on the card and under the title while it loads: something that is really there, never what will happen (law: STORY_FINAL). day = when it is, for whoever shows it
 local PARTS = {
-	M1 = { title = "FIRST STEP", map = "Map_M1", day = "Friday the 21st", line = "They hung a new lock on Marco's door.", guns = { "Knife", "USP Compact" } },
+	M1 = { title = "FIRST STEP", map = "Map_M1", day = "Friday the 21st", line = "They hung a new lock on Marco's door.", guns = { "Knife", "USP Compact" }, warm = { "intro" } }, -- warm = scenes that are loaded behind the title
 	M2 = { title = "HIS GUNS", map = "Map_M2", day = "Saturday night", line = "Twelve crates. One man counts them.", guns = { "USP Compact SD", "AKM" } },
 	M3 = { title = "HIS EYES", map = "Map_M3", day = "Sunday", line = "Five red caps. One of them was Marco's.", guns = { "AWM", "Mini Uzi" } },
 	M4 = { title = "THE TRAP?", map = "Map_M4", day = "Sunday night", line = "Level two. No signal below the ramp.", guns = { "Remington 870" } },

@@ -79,7 +79,7 @@ function Grip.strap()
 	end, Enum.RenderPriority.Camera.Value - 3) -- before the camera looks where he hangs
 	play:step(function() -- behind it: his arm goes with his eyes
 		local eye = workspace.CurrentCamera.CFrame.Position
-		local grab = eye + face * V(-0.35, 1.5, -2.3)
+		local grab = eye + face * V(-0.4, 0.85, -2.5)
 		band.CFrame = face + grab + V(0, 0.95, 0)
 		arm(eye + face * V(-0.75, -1.5, -1.1), grab)
 	end)
@@ -93,7 +93,7 @@ function Grip.man()
 	local token = Control.take("talk", { "move" }, { tag = "hold", stay = true, noStick = true })
 	play:keep(token or function() end)
 	local pad = thumb(play)
-	local arm = Kit.arm(play)
+	local arm = Kit.arm(play, 0.5)
 	local camera = workspace.CurrentCamera
 	local root, char = Kit.root()
 	if root and spot then
@@ -193,7 +193,7 @@ function Grip.man()
 			local hand = edge and V(edge.X, (Places.mark("Hold") or CFrame.new(edge)).Position.Y - 0.6 - slide, edge.Z) or his and his.Position
 			if hand then
 				local eye = camera.CFrame.Position
-				arm(eye + body.CFrame.RightVector * -0.95 - V(0, 1.15, 0) + spot.LookVector * 0.25, hand)
+				arm(eye + body.CFrame.RightVector * -1 - V(0, 1.5, 0) + spot.LookVector * 0.4, hand)
 			end
 		end
 	end)

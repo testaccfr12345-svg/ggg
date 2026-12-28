@@ -133,6 +133,18 @@ function Bell.start()
 	local tool = pack and pack:FindFirstChild("AWM") or player.Character and player.Character:FindFirstChild("AWM")
 	if tool then
 		Control.hand("AWM")
+		task.spawn(function() -- it comes into the hand, then up to the eye: from there on AIM is his
+			local limit = os.clock() + 4
+			while play.alive and not player:GetAttribute("Scope") and os.clock() < limit do
+				task.wait()
+			end
+			task.wait(0.5)
+			local hud = player.PlayerGui:FindFirstChild("HitHUD")
+			local e = hud and hud:FindFirstChild("AimPressed")
+			if play.alive and e and not player:GetAttribute("Aiming") then
+				e:Fire()
+			end
+		end)
 		local rounds = tool:GetAttribute("Left") and tool:GetAttribute("Left").X
 		play:on(tool:GetAttributeChangedSignal("Left"), function()
 			local l = tool:GetAttribute("Left")

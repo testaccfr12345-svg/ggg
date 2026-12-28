@@ -77,11 +77,16 @@ local function find(m)
 		end
 	end
 	thicker(m, t)
+	local s = m:GetScale() -- the big man is 1.12. SoldierLife and SoldierFall know only men of the usual size: what goes in is made smaller, what comes out bigger
+	if s ~= 1 then
+		G = table.clone(G)
+		G.tip, G.mag, G.port = G.tip * s, G.mag and G.mag * s, CF(G.port.Position * s) * G.port.Rotation
+	end
 	local tip = Instance.new("Attachment")
 	tip.Name, tip.Position, tip.Parent = "BarrelEnd", grip.C1 * G.tip, handle
 	local pump = gun:FindFirstChild("Pump")
 	return {
-		m = m, hrp = hrp, torso = t, hum = hum, j = j, gun = gun, G = G, handle = handle, mag = mag, tip = tip, back = nil, hold = grip.C1, -- hold: gun space -> space of the handle part
+		m = m, s = s, hrp = hrp, torso = t, hum = hum, j = j, gun = gun, G = G, handle = handle, mag = mag, tip = tip, back = nil, hold = grip.C1, -- hold: gun space -> space of the handle part
 		magAt = mag and (handle.CFrame * grip.C1):ToObjectSpace(mag.CFrame),
 		pump = pump and { part = pump, at = handle.CFrame:ToObjectSpace(pump.CFrame) },
 		fx = Fx.other(G.fx, tip), life = Life.new(math.random(1, 1e6), G.kit),
@@ -237,7 +242,7 @@ local function newLamp(r)
 	local rifle = r.G.kit ~= "pistol"
 	local body = plain({ Name = "Torch", Shape = Enum.PartType.Cylinder, Size = V3(0.62, 0.19, 0.19), Color = Color3.fromRGB(24, 24, 26), Material = Enum.Material.Metal })
 	local lens = plain({ Name = "Lens", Shape = Enum.PartType.Cylinder, Size = V3(0.03, 0.17, 0.17), Color = LENS, Material = Enum.Material.Neon })
-	local at = rifle and V3(r.G.tip.X, r.G.tip.Y - 0.27, r.G.tip.Z * 0.62) or V3(-0.30, 0.10, -0.34) -- gun space
+	local at = rifle and V3(r.G.tip.X, r.G.tip.Y - 0.27 * r.s, r.G.tip.Z * 0.62) or V3(-0.30, 0.10, -0.34) * r.s -- gun space
 	local turn = CFrame.Angles(0, math.rad(90), 0) -- a cylinder lies along its x
 	for i, p in ipairs({ body, lens }) do
 		local w = Instance.new("Weld")
@@ -302,7 +307,7 @@ local function watch(r, on)
 			dial = plain({ Name = "Dial", Size = V3(0.05, 0.24, 0.24), Color = GREEN, Material = Enum.Material.Neon, Transparency = 1 })
 			local weld = Instance.new("Weld")
 			dial.Parent, weld.Parent = r.m, dial
-			weld.C0, weld.Part0, weld.Part1 = CF(-0.54, -0.62, 0), r.m["Left Arm"], dial
+			weld.C0, weld.Part0, weld.Part1 = CF(-0.54 * r.s, -0.62 * r.s, 0), r.m["Left Arm"], dial
 		end
 		local board = Instance.new("BillboardGui")
 		board.Size, board.LightInfluence, board.Adornee, board.MaxDistance, board.Enabled = UDim2.fromScale(1.5, 1.5), 0, dial, 160, false
@@ -405,7 +410,7 @@ local function deadFace(r, shut)
 	for i, f in ipairs(shut and SHUT or FACE) do
 		local p, w = plain({ Size = V3(f[4], f[5], 0.02), Color = Color3.fromRGB(16, 12, 12), Material = Enum.Material.SmoothPlastic }), Instance.new("Weld")
 		p.Parent, w.Parent = r.m, p
-		w.C0 = CFrame.Angles(0, -math.asin(f[1] / 0.63), 0) * CF(0, f[2], -0.632) * CFrame.Angles(0, 0, math.rad(f[3])) -- the front of the head is round
+		w.C0 = CFrame.Angles(0, -math.asin(f[1] / 0.63), 0) * CF(0, f[2] * r.s, -0.632 * r.s) * CFrame.Angles(0, 0, math.rad(f[3])) -- the front of the head is round
 		w.Part0, w.Part1 = head, p
 		r.face[i] = p
 	end
@@ -436,18 +441,40 @@ local function dropGun(r, push) -- the gun leaves his hands: a copy that really 
 	loose(g.PrimaryPart, aside * (4.5 + math.random() * 2) + push * 1.5 + r.vel + V3(0, 3, 0), V3(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 9, nil)
 	litterAt(g, 40)
 end
+local function real(r, cf) -- out of the space of a man of the usual size (around the spot under his feet) into the world, and back
+	return r.s == 1 and cf or CF(r.spot + (cf.Position - r.spot) * r.s) * cf.Rotation
+end
+local function usual(r, cf)
+	return r.s == 1 and cf or CF(r.spot + (cf.Position - r.spot) / r.s) * cf.Rotation
+end
 local function showFall(r) -- the falling blocks, written into the joints
 	local p, j = r.fall.parts, r.j
+	if r.s ~= 1 then
+		p = {}
+		for k in pairs(LIMBS) do
+			p[k] = real(r, r.fall.parts[k])
+		end
+	end
 	local inv = p.torso:Inverse()
 	j.root.C0 = r.hrp.CFrame:Inverse() * p.torso
 	j.neck.C0, j.rs.C0, j.ls.C0, j.rh.C0, j.lh.C0 = inv * p.head, inv * p.ra, inv * p.la, inv * p.rl, inv * p.ll
 end
 local function blocks(r)
 	local parts = {}
+	r.spot = r.hrp.Position - V3(0, 3 * r.s, 0)
 	for k, n in pairs(LIMBS) do
-		parts[k] = r.m[n].CFrame
+		parts[k] = usual(r, r.m[n].CFrame)
 	end
 	return parts
+end
+local function worldOf(r) -- what a falling body feels
+	if r.s == 1 then
+		return world
+	end
+	return function(from, to)
+		local at, normal = world(r.spot + (from - r.spot) * r.s, r.spot + (to - r.spot) * r.s)
+		return at and r.spot + (at - r.spot) / r.s, normal
+	end
 end
 local function noLamp(r)
 	if r.lamp then
@@ -476,7 +503,12 @@ local function die(r, hit)
 		d = d.Magnitude > 0.1 and d.Unit or -r.hrp.CFrame.LookVector
 		hit = { part = "torso", point = r.torso.Position - d * 0.5, dir = d, power = 1 }
 	end
-	r.fall, r.fellAt, r.rest = Fall.new(blocks(r), r.vel, hit, world, math.random(1, 1e6)), os.clock(), false
+	local parts = blocks(r)
+	if r.s ~= 1 then
+		hit = table.clone(hit)
+		hit.point = r.spot + (hit.point - r.spot) / r.s
+	end
+	r.fall, r.fellAt, r.rest = Fall.new(parts, r.vel / r.s, hit, worldOf(r), math.random(1, 1e6)), os.clock(), false
 	deadFace(r)
 	dropGun(r, (hit.dir * FLAT).Magnitude > 0.1 and (hit.dir * FLAT).Unit or Vector3.zAxis)
 	rigs[r.m], dead[r.m] = nil, r
@@ -552,9 +584,9 @@ GunHit.Felt:Connect(function(m, part, point, dir, power, kills, lies)
 	if r.fall then
 		if r.kept then -- the first bullet into a man who was laid down: from now on his weight does the rest
 			r.kept = nil
-			r.fall = Fall.new(r.fall.parts, ZERO, { limp = true, part = SHORT[part] or "torso", point = point, dir = dir, power = 0 }, world, math.random(1, 1e6))
+			r.fall = Fall.new(r.fall.parts, ZERO, { limp = true, part = SHORT[part] or "torso", point = r.spot + (point - r.spot) / r.s, dir = dir, power = 0 }, worldOf(r), math.random(1, 1e6))
 		end
-		r.fall:hit(SHORT[part] or "torso", point, dir, power)
+		r.fall:hit(SHORT[part] or "torso", r.spot + (point - r.spot) / r.s, dir, power)
 		r.rest = false
 	elseif kills and not r.a.Floor then -- Floor: one bullet does not end him, only the server knows
 		die(r, { part = SHORT[part] or "torso", point = point, dir = dir, power = power })
@@ -691,7 +723,7 @@ local function stepAlive(r, dt, two)
 	local tw, pt = 0, 0
 	local at = a.AimAt
 	if at then
-		local d = at - (here.Position + V3(0, 1.4 - 1.0 * r.crouchK, 0))
+		local d = at - (here.Position + V3(0, (1.4 - 1.0 * r.crouchK) * r.s, 0))
 		local flat = V3(d.X, 0, d.Z)
 		if flat.Magnitude > 0.5 then
 			tw = math.clamp(wrap(yawOf(flat) - yaw), -MAX_TWIST, MAX_TWIST)
@@ -720,10 +752,21 @@ local function stepAlive(r, dt, two)
 		r.went = nil
 		state = state == "flee" and "combat" or state
 	end
-	q.vel, q.turn, q.state, q.aim, q.twist, q.pitch, q.crouch, q.reload, q.kick = here:VectorToObjectSpace(r.vel), r.turn, state, r.aimK, r.twist, r.pitch, r.crouchK, t, r.kick
+	local s = r.s
+	local spot = s == 1 and here or CF(here.Position / s) * here.Rotation
+	q.vel, q.turn, q.state, q.aim, q.twist, q.pitch, q.crouch, q.reload, q.kick = here:VectorToObjectSpace(r.vel) / s, r.turn, state, r.aimK, r.twist, r.pitch, r.crouchK, t, r.kick
 	q.strike = blow
-	q.long, q.at, q.mark, q.ready, q.pump = a.ReloadLen, here, aiming and at and here:PointToObjectSpace(at) or nil, a.Light == true or a.Wary == true or blind, os.clock() - r.shotAt
+	q.long, q.at, q.mark, q.ready, q.pump = a.ReloadLen, spot, aiming and at and here:PointToObjectSpace(at) / s or nil, a.Light == true or a.Wary == true or blind, os.clock() - r.shotAt
 	local J = r.life:step(dt, q)
+	if s ~= 1 then
+		local big = r.big or {}
+		r.big = big
+		for _, n in ipairs(JOINTS) do
+			big[n] = CF(J[n].Position * s) * J[n].Rotation
+		end
+		big.foot, big.newMag = J.foot, J.newMag and CF(J.newMag.Position * s) * J.newMag.Rotation
+		J = big
+	end
 	if J.foot and not a.Silent then
 		Steps.npc(r.hrp, r.vel.Magnitude)
 	end

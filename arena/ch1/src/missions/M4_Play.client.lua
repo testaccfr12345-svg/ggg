@@ -3,7 +3,7 @@
 --   key      the button PRESS (T, pad up). It picks the car: the one in whose light most men stand, else the one he looks along. With more than one key the number of the car stands on it, while it waits the seconds
 --   honk     horn, four orange flashes · out: broken headlamps · lit: a man who was in the light is seen two seconds longer
 --   torch    Marco's lamp in the booth · held: both hands are full (cap, key), he can only look · lead: his look is led · tap: dust on the black door
---   gun      the shotgun on his way · cap: Marco's cap in the van · three: the folder on his knees, the cap on the dashboard
+--   phone    the old question, and her name at the end · gun      the shotgun on his way · cap: Marco's cap in the van · three: the folder on his knees, the cap on the dashboard
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -410,6 +410,21 @@ function PLAYS.three(play)
 	end)
 end
 
+function PLAYS.phone(play) -- in the church: the question of the first night is still on it. At the end UNKNOWN gets her name
+	local Held = require(RS:WaitForChild("Held"))
+	local old = { { "YOU", data.phone.M4_Y01.text } }
+	if flag("phone") == "old" then
+		Held.phone(old, { who = "UNKNOWN", now = "00:09", stay = true })
+		return
+	end
+	table.insert(old, { "UNKNOWN", data.phone.M4_U04.text })
+	Held.phone(old, { who = "UNKNOWN", now = "00:21", stay = true })
+	play:keep(task.delay(1.5, Held.rename, "ELENA"))
+	play:keep(function()
+		Held.close()
+	end)
+end
+
 -- ===== what is on =====
 local function wanted(set)
 	if workspace:GetAttribute("Mission") ~= "M4" or workspace:GetAttribute("Phase") ~= "play" then
@@ -423,6 +438,8 @@ local function wanted(set)
 		set.held = beat == "taps" and flag("held") or nil
 		set.lead = beat == "taps" and flag("lead") or nil
 		set.gun = flag("gunLies") and beat == "van" or nil
+	elseif map == "Map_Church" then
+		set.phone = flag("phone")
 	elseif map == "Map_M4b" then
 		set.cap = beat == "signal" and flag("capHand") or nil
 		set.three = beat == "three" and flag("three") and true or nil

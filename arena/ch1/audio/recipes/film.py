@@ -1,7 +1,7 @@
-"""What only the intro film has (names of the lines: Cues.lua), in HitFar. Workshop, street, fire, the ruin in the morning. No voice, no instrument."""
+"""What only the intro film has (names of the lines: Cues.lua), in HitHands. Workshop, street, fire, the ruin in the morning. No voice, no instrument."""
 from kit import E, L, cut, long, loop, shot
 
-F = "HitFar"
+F = "HitHands"
 sm, coat, me = E(("hp", 150), ("high", 8000, -3)), E(("hp", 200), ("high", 7000, -3)), E(("hp", 90), ("high", 8000, -3))
 rk, rope, low60 = E(("hp", 300), ("high", 9000, -5)), E(("hp", 250), ("high", 8000, -3)), E(("hp", 60))
 TAP = E(("hp", 150), ("high", 8000, -3))

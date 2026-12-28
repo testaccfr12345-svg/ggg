@@ -121,7 +121,7 @@ def layout():
         "ground": [[g[0], g[1], *g[2], list(g[3]) if len(g) > 3 else None] for g in D.GROUND],
         "houses": [[n, *b, m] for n, b, m in D.HOUSES], "shop": [[w[0], w[1], *w[2], list(w[3])] for w in D.SHOP],
         "walls": [[w[0], w[1], *w[2], list(w[3]) if len(w) > 3 else None] for w in [*D.SHOPOWN, *D.WALLS]],
-        "far": D.FAR, "fronts": D.FRONTS, "baked": D.BAKED, "things": D.THINGS,
+        "far": D.FAR, "rooms": D.ROOMS, "fronts": D.FRONTS, "baked": D.BAKED, "things": D.THINGS,
         "lamps": [dict(id=i, kind=k, pos=p, color=c, brightness=b, range=r, angle=a, zone=z, flicker=f, shadow=s, **({"aim": aim} if aim else {}), **({"flag": fl} if fl else {})) for i, k, p, c, b, r, a, aim, z, f, s, fl in D.LAMPS],
         "own": D.THING, "edge": [[n, *b] for n, b in D.EDGE], "edgeflag": [[n, *b, a] for n, b, a in D.EDGEFLAG],
         "marks": [[n, *a, b[0], b[1], at] for n, (a, b, at) in D.M.items()], "areas": [[n, *b] for n, l in D.AREAS.items() for b in l],
@@ -150,16 +150,17 @@ def lua(v):
 # light of the sky at every time the script names. Names of the attributes: BuildMap attributes of Map_M1 (ClockTime 10, Latitude 75 = the moon trick of the night)
 NIGHT = dict(Sky="night", ClockTime=10, Latitude=75, Brightness=0.3, ShiftTop=[200, 215, 255], Ambient=[62, 70, 88], OutdoorAmbient=[78, 90, 112], EnvDiffuse=0.2, EnvSpecular=1, Exposure=0.2, AtmoDensity=0.3, AtmoOffset=0, AtmoHaze=1.4, AtmoColor=[62, 72, 90], AtmoDecay=[44, 50, 64],
              CCContrast=0.03, CCSaturation=-0.06, CCBrightness=0.01, CCTint=[250, 252, 255], BloomIntensity=0.55, BloomSize=20, BloomThreshold=1.1)
-DAY = dict(Sky="day", ClockTime=9.4, Latitude=32, Brightness=1.7, ShiftTop=[255, 244, 226], Ambient=[74, 78, 84], OutdoorAmbient=[118, 124, 132], EnvDiffuse=0.55, EnvSpecular=0.6, Exposure=0, AtmoDensity=0.32, AtmoOffset=0.1, AtmoHaze=1.8, AtmoColor=[186, 192, 200], AtmoDecay=[116, 122, 132],
+# The sun: x = cos(a) k, y = sin(a) k, z = sin(Latitude - 23.5), a = (ClockTime - 6) * 15 degrees. 60 = it stands over the street, so the front has light and it comes through the open door to the wreck
+DAY = dict(Sky="day", ClockTime=9.4, Latitude=60, Brightness=2.4, ShiftTop=[255, 244, 226], Ambient=[104, 108, 116], OutdoorAmbient=[138, 144, 152], EnvDiffuse=0.55, EnvSpecular=0.6, Exposure=0, AtmoDensity=0.32, AtmoOffset=0.1, AtmoHaze=1.8, AtmoColor=[186, 192, 200], AtmoDecay=[116, 122, 132],
            CCContrast=0.06, CCSaturation=-0.14, CCBrightness=0, CCTint=[252, 252, 255], BloomIntensity=0.3, BloomSize=18, BloomThreshold=1.4)
 TIMES = {
-    "h1_morning": DAY, "h1_evening": {**DAY, "ClockTime": 17.9, "Brightness": 0.6, "Ambient": [58, 64, 82], "OutdoorAmbient": [84, 94, 122], "ShiftTop": [214, 206, 232], "AtmoColor": [116, 126, 156], "AtmoDecay": [72, 78, 104], "CCSaturation": -0.08},
-    "h2_night": NIGHT, "h2_morning": {**DAY, "ClockTime": 10.3, "Brightness": 2.1, "AtmoHaze": 1.2, "CCSaturation": -0.06},
-    "h3_evening": {**DAY, "ClockTime": 17.5, "Brightness": 1.5, "ShiftTop": [255, 196, 150], "Ambient": [70, 64, 72], "OutdoorAmbient": [116, 98, 98], "AtmoColor": [206, 156, 128], "AtmoDecay": [128, 92, 84], "CCSaturation": -0.04},
-    "h4_monday": {**DAY, "Brightness": 0.9, "Ambient": [68, 73, 80], "OutdoorAmbient": [102, 110, 120], "AtmoHaze": 2.2}, "h4_tuesday": {**DAY, "ClockTime": 12, "Brightness": 1.9},
-    "h4_wednesday": NIGHT, "h4_night": NIGHT, "h4_thursday": NIGHT, "h5_afternoon": {**DAY, "ClockTime": 15, "Brightness": 0.8, "Ambient": [66, 70, 77], "OutdoorAmbient": [98, 105, 115], "AtmoHaze": 2.4},
+    "h1_morning": DAY, "h1_evening": {**DAY, "ClockTime": 17.9, "Brightness": 0.6, "Ambient": [66, 72, 92], "OutdoorAmbient": [84, 94, 122], "ShiftTop": [214, 206, 232], "AtmoColor": [116, 126, 156], "AtmoDecay": [72, 78, 104], "CCSaturation": -0.08},
+    "h2_night": NIGHT, "h2_morning": {**DAY, "ClockTime": 10.3, "Brightness": 2.6, "AtmoHaze": 1.2, "CCSaturation": -0.06},
+    "h3_evening": {**DAY, "ClockTime": 16.4, "Brightness": 2.0, "ShiftTop": [255, 206, 166], "Ambient": [86, 82, 92], "OutdoorAmbient": [122, 110, 114], "AtmoColor": [206, 156, 128], "AtmoDecay": [128, 92, 84], "CCSaturation": -0.04},
+    "h4_monday": {**DAY, "Brightness": 1.2, "Ambient": [94, 100, 108], "OutdoorAmbient": [126, 133, 143], "AtmoHaze": 2.2}, "h4_tuesday": {**DAY, "ClockTime": 12},
+    "h4_wednesday": NIGHT, "h4_night": NIGHT, "h4_thursday": NIGHT, "h5_afternoon": {**DAY, "ClockTime": 15, "Brightness": 1.1, "Ambient": [92, 97, 106], "OutdoorAmbient": [122, 129, 139], "AtmoHaze": 2.4},
     "h5_dusk": {**DAY, "ClockTime": 17.9, "Brightness": 0.35, "Ambient": [52, 58, 74], "OutdoorAmbient": [72, 82, 106], "ShiftTop": [204, 210, 240], "AtmoColor": [92, 102, 128], "AtmoDecay": [58, 64, 84]},
-    "h6_dawn": {**NIGHT, "Ambient": [58, 66, 84], "OutdoorAmbient": [76, 88, 112], "AtmoColor": [70, 82, 104]}, "after": {**DAY, "ClockTime": 6.9, "Brightness": 0.8, "Ambient": [64, 68, 80], "OutdoorAmbient": [96, 104, 122]},
+    "h6_dawn": {**NIGHT, "Ambient": [58, 66, 84], "OutdoorAmbient": [76, 88, 112], "AtmoColor": [70, 82, 104]}, "after": {**DAY, "ClockTime": 8.2, "Brightness": 2.0, "Ambient": [96, 100, 112], "OutdoorAmbient": [128, 134, 148]},
 }
 
 

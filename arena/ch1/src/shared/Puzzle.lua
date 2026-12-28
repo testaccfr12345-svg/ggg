@@ -3,7 +3,8 @@
 -- P.pick(id, level, o)   a lock cut open: he lifts the pins with a nail, one after the other, and stops on the click
 -- P.dial(id, level, o)   the wheel of a safe and the needle of Marco's stethoscope: right, left, right, it trembles close to the number
 --   They yield and give true (done) or false (he left, he was hit, he fell, somebody more important came). level 1 to 3.
---   o, or data.puzzles[id] of the mission: { level, numbers = { 9, 17, 30 } (dial, else new ones), again = true (dial: forget what he has found) }
+--   o, or data.puzzles[id] of the mission: { level, numbers = { 9, 17, 30 } (dial, else new ones), again = true (dial: forget what he has found),
+--   only = 2 (dial: this turn is only for the second number, the first one stands there already, the wheel is where he left it: people talk between the turns) }
 -- P.Step  BindableEvent(kind, id, n)  a number of the safe has fallen, pin n stands: the mission may let somebody speak. The game goes on
 -- P.Slip  BindableEvent(kind, id, n)  mistake number n: it made a noise, a camera turns ..
 -- P.open() -> kind, id or nil · P.leave() ends it like the button
@@ -18,8 +19,10 @@ local UIS = game:GetService("UserInputService")
 local Control = require(RS:WaitForChild("Control"))
 local Rules = require(RS:WaitForChild("PuzzleRules"))
 local Ui = require(RS:WaitForChild("Ui"))
+local KeyRow = require(RS:WaitForChild("KeyRow"))
 local Late = require(RS:WaitForChild("Late"))
-local Mix, HudText, Places, Arms = Late.get("Mix"), Late.get("HudText"), Late.get("Places"), Late.get("Arms")
+local Motion = require(RS:WaitForChild("GunMotion"))
+local Mix, Places, Arms = Late.get("Mix"), Late.get("Places"), Late.get("Arms")
 local player = Players.LocalPlayer
 local C = Ui.C
 local V2, V3 = Vector2.new, Vector3.new
@@ -30,34 +33,40 @@ local LOOK = {
 	order = 5, base = 414,
 	come = 0.18, go = 0.16, over = 0.9, -- fade in, fade out, how long he looks at what he has done
 	leave = { left = 62, bottom = 62, size = 56, word = "LEAVE" },
-	ground = 0.10, -- how clear the dark behind the game is
-	help = { css = 16, weight = "Medium", color = C.HELP, top = 26, stay = 6 },
-	hack = {
-		field = 50, gap = 2, corner = 4, -- one field with its gap, points
-		light = Color3.fromRGB(38, 38, 40), dark = Color3.fromRGB(14, 14, 15), edge = 0.86,
-		line = 5, head = 13, color = C.W, wrong = 0.3,
-		body = { side = 34, top = 22, corner = 22, color = Color3.fromRGB(10, 10, 11), rim = Color3.fromRGB(58, 58, 60) },
-		glass = Color3.fromRGB(5, 5, 6),
-		time = { h = 2.5, up = 12 },
-		eye = 26, -- the picture of the camera at the far end
-		rise = 0.32,
+	help = { css = 16, weight = "Medium", color = C.HELP, top = 24, stay = 6 }, -- on the dark glass of all words, above the game: the lower middle stays free for voices
+	hack = { -- his own phone on its side, both hands on it. Studs from the eye (x right, y up, -z ahead), then all of it `near` times as big and as far away: the same picture, but never inside a wall
+		near = 0.7, at = V3(0, 0.07, -0.96), nod = -5, lens = 62,
+		glass = V3(1.39, 0.71, 0.01), front = 0.068, hand = V3(0.80, -0.27, -0.21), arm = V3(0.6, -1, 0.8), roll = 18,
+		below = V3(0, -1.15, 0.2), tilt = { -48, 0, 7 }, -- where it comes from, how it lies there
+		up = { 2.6, 0.9, 2.1, 0.85 }, down = { 3.4, 1, 3.4, 1 }, away = 0.22, -- springs: Hz and damping of the way, then of the wrist. away = seconds it goes down
+		sway = { 0.0035, 1.5, 0.0024, 0.9 }, -- he breathes: up and down, to the sides: studs, speed
+		glow = { Color3.fromRGB(196, 206, 232), 0.5, 5 },
+		-- the picture on its glass, in points of the glass
+		canvas = V2(1042, 532), ground = Color3.fromRGB(9, 9, 10), side = 150, top = 62, low = 34, gap = 5, corner = 8,
+		light = Color3.fromRGB(56, 56, 59), dark = Color3.fromRGB(14, 14, 15), edge = 0.84,
+		line = 11, head = 28, color = C.W, wrong = 0.32,
+		time = { h = 4, y = 30, late = 0.3 }, -- late = the part of the time that is red
+		eye = { size = 74, line = 5, pupil = 22, looks = 14, shut = 0.22 }, -- the eye of the camera at the far end follows the line. In the end it is shut
+		count = 60,
 	},
 	pick = {
 		unit = 87.5, -- points for one unit of the picture lock.py draws (10.24 x 5.12)
 		travel = 150, -- the thumb goes so far for the whole way of a pin
 		lift = 0.66, -- the whole way of a pin in units
-		foot = -1.16, shear = 0.42, top = 1.92, radius = 0.27, driver = 0.77, key = 1.63,
+		foot = -1.16, shear = 0.42, top = 1.92, radius = 0.27, driver = 0.77, key = 1.68,
 		pins = { [3] = { -1.75, 0.10, 1.95 }, [4] = { -2.05, -0.65, 0.75, 2.15 }, [5] = { -2.3, -1.15, 0, 1.15, 2.3 } },
+		bore = { 0.72, 2.70, 0.71 }, -- the picture of a bore: wide, high, its middle
 		keySpeed = 0.55, -- of the whole way in a second with a key
 	},
 	dial = {
-		at = { 0.385, 0.475 }, radius = 150, -- middle as part of the screen, radius of the numbers disc
+		x = -103, y = 0.465, radius = 150, wide = 552, -- the wheel: points beside the middle of the screen, part of the height, radius of the disc. wide = so much has to fit on a narrow screen
 		drag = 0.30, quick = 0.0011, -- beside the wheel: numbers for one point sideways, and more the faster he pulls
-		keys = { 5, 46, 2.2 }, -- numbers a second at the start, at most, seconds until then
-		numbers = { x = 0.70, y = 0.40, css = 44, gap = 14 },
+		keys = { 6, 46, 2.2 }, tap = 0.22, -- a key: numbers a second at the start, at most, seconds until then. tap = shorter than this it is one number
+		numbers = { x = 204, y = 0.40, css = 44, gap = 14 }, -- beside the middle of the screen
 	},
 }
 
+local HOLD = { scale = LOOK.hack.near } -- his arms as big as the phone
 P.Step, P.Slip = Instance.new("BindableEvent"), Instance.new("BindableEvent")
 
 -- ============================================================ what the three share
@@ -120,83 +129,112 @@ end
 local GAME = {} -- kind -> { new(r) -> rules, build(r), layout(r, w, h, u), step(r, dt), down up move key steer, help }
 
 -- ============================================================ HACK
-local hack = {}
+-- Everything stands on the glass of the real thing in his hands, so it moves with it. A finger on the screen is followed through to the glass
+local hack = { real = true } -- real = no picture over the world: he sees what goes on around him
 GAME.hack = hack
-hack.help = { touch = "ONE LINE TO THE OTHER SIDE. NOT OVER THE DARK.", keys = "ONE LINE TO THE OTHER SIDE. NOT OVER THE DARK." }
+hack.help = { touch = "One line to the other side. Not over the dark.", keys = "One line to the other side. Not over the dark." }
+local phone -- { parts = { { part, place } }, glass, gui }: made once
+local function phoneOf()
+	if phone then
+		return phone
+	end
+	local L, K = LOOK.hack, LOOK.hack.near
+	local side = CFrame.Angles(0, 0, rad(90)) -- its upper edge to the left
+	local parts = {}
+	local function add(p, place)
+		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+		p.Parent = nil
+		table.insert(parts, { p, place })
+	end
+	local things = RS:FindFirstChild("HeldThings")
+	local from = things and things:FindFirstChild("Phone") -- the same phone he reads his messages on (Held)
+	if from then
+		local m = from:Clone()
+		m:ScaleTo(K)
+		for _, p in m:GetDescendants() do
+			if p:IsA("BasePart") and p.Name ~= "Cracks" and p.Name ~= "Screen" then
+				add(p, side * p.CFrame)
+			end
+		end
+	else
+		add(make("Part", nil, { Name = "Body", Size = V3(1.64, 0.8, 0.12) * K, Color = Color3.fromRGB(23, 23, 26), Material = Enum.Material.SmoothPlastic }), CFrame.identity)
+	end
+	local glass = make("Part", nil, { Name = "Display", Size = L.glass * K, Color = Color3.fromRGB(8, 9, 12), Material = Enum.Material.SmoothPlastic })
+	add(glass, CFrame.new(0, 0, L.front * K))
+	local g = make("SurfaceGui", glass, {
+		Name = "Glass", Face = Enum.NormalId.Back, SizingMode = Enum.SurfaceGuiSizingMode.FixedSize, CanvasSize = L.canvas, LightInfluence = 0, Brightness = 1.15, ClipsDescendants = true, ResetOnSpawn = false,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+	})
+	make("SurfaceLight", glass, { Name = "Glow", Face = Enum.NormalId.Back, Color = L.glow[1], Brightness = L.glow[2], Range = L.glow[3], Angle = 130, Shadows = false })
+	local folder = Instance.new("Folder")
+	folder.Name = "PuzzlePhone"
+	phone = { parts = parts, glass = glass, gui = g, folder = folder }
+	return phone
+end
 function hack.new(r)
 	return Rules.hack(r.level)
 end
 function hack.build(r)
 	local L, g = LOOK.hack, r.game
-	r.body = box(r.top, "Phone", L.body.color, 0, 2)
-	make("UICorner", r.body, { CornerRadius = UDim.new(0, L.body.corner) })
-	make("UIStroke", r.body, { Color = L.body.rim, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
-	r.glass = box(r.body, "Glass", L.glass, 0, 2)
-	make("UICorner", r.glass, { CornerRadius = UDim.new(0, 8) })
+	r.phone = phoneOf()
+	r.phone.gui:ClearAllChildren()
+	r.glass = box(r.phone.gui, "Glass", L.ground, 0, 1)
+	r.glass.Size = UDim2.fromScale(1, 1)
 	r.fields = {}
 	for i = 1, g.w * g.h do
 		local f = box(r.glass, "Field" .. i, L.light, 0, 3)
 		make("UICorner", f, { CornerRadius = UDim.new(0, L.corner) })
-		local edge = make("UIStroke", f, { Color = C.WHITE, Transparency = L.edge, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+		local edge = make("UIStroke", f, { Color = C.WHITE, Transparency = L.edge, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
 		r.fields[i] = { gui = f, edge = edge, dark = 0, red = 0 }
 	end
 	r.bars = {} -- pieces of the line, from the middle of a field to the middle of the next
-	r.plug = box(r.glass, "Begin", C.W, 0, 5)
-	r.goal = box(r.glass, "Eye", C.W, 1, 5)
-	make("UICorner", r.goal, { CornerRadius = UDim.new(0.5, 0) })
-	r.ring = make("UIStroke", r.goal, { Color = C.W, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
-	r.pupil = box(r.goal, "Pupil", C.W, 0, 5)
+	r.plug = box(r.glass, "Begin", L.color, 0, 5)
+	r.eye = box(r.glass, "Eye", L.color, 1, 5)
+	make("UICorner", r.eye, { CornerRadius = UDim.new(0.5, 0) })
+	r.lid = make("UIStroke", r.eye, { Color = L.color, Thickness = L.eye.line, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+	r.pupil = box(r.eye, "Pupil", L.color, 0, 5)
 	make("UICorner", r.pupil, { CornerRadius = UDim.new(0.5, 0) })
-	r.head = box(r.glass, "Head", C.W, 0, 6)
+	r.shut = 0
+	r.head = box(r.glass, "Head", L.color, 0, 6)
 	make("UICorner", r.head, { CornerRadius = UDim.new(0.5, 0) })
 	r.time = box(r.glass, "Time", C.WHITE, 0.88, 4)
-	r.left = box(r.time, "Left", C.RED, 0, 4)
-	r.lock = Ui.text(r.glass, { text = "", css = 30, weight = "Bold", color = C.RED, space = 2, k = false })
-	r.lock.gui.AnchorPoint, r.lock.gui.Position, r.lock.gui.ZIndex, r.lock.gui.Visible = V2(0.5, 0.5), UDim2.fromScale(0.5, 0.5), 8, false
+	r.left = box(r.time, "Left", L.color, 0, 4)
+	r.count = Ui.text(r.glass, { text = "", css = L.count, weight = "Bold", color = C.RED, k = false })
+	r.count.gui.AnchorPoint, r.count.gui.Position, r.count.gui.ZIndex, r.count.gui.Visible = V2(0.5, 0.5), UDim2.fromScale(0.5, 0.5), 8, false
+	-- the numbers of the glass never change: laid out once
+	r.cell = math.floor(min((L.canvas.X - 2 * L.side) / g.w, (L.canvas.Y - L.top - L.low) / g.h))
+	r.x0, r.y0 = round((L.canvas.X - g.w * r.cell) / 2), round(L.top + (L.canvas.Y - L.top - L.low - g.h * r.cell) / 2)
+	r.time.Position, r.time.Size = UDim2.fromOffset(r.x0, L.time.y), UDim2.fromOffset(g.w * r.cell, L.time.h)
+	r.way, r.wrist = { p = 0, v = 0 }, { p = 0, v = 0 }
+	hack.grid(r)
+	hack.draw(r)
 end
 local function spot(r, field) -- middle of a field on the glass
 	local c, row = r.game:where(field)
 	return r.x0 + (c - 0.5) * r.cell, r.y0 + (row - 0.5) * r.cell
 end
-function hack.layout(r, w, h, u)
+function hack.grid(r)
 	local L, g = LOOK.hack, r.game
-	local most = min((w - 2 * 60) / (g.w + 2), (h * 0.62) / g.h) -- small screens
-	r.cell = math.floor(min(L.field * u * (7 / g.w) ^ 0.5, most))
-	local gw, gh = g.w * r.cell + 2 * r.cell * 0.9, g.h * r.cell + 2 * L.time.up * u + 4
-	local bw, bh = gw + 2 * L.body.side * u, gh + 2 * L.body.top * u
-	r.home = { w / 2, h * 0.45 }
-	put(r.body, w / 2, h * 0.45, round(bw), round(bh))
-	put(r.glass, round(bw) / 2, round(bh) / 2, round(gw), round(gh))
-	r.x0, r.y0, r.u = (round(gw) - g.w * r.cell) / 2, (round(gh) - g.h * r.cell) / 2 + 2 * u, u
-	r.time.Position, r.time.Size = UDim2.fromOffset(round(r.x0), round(L.time.up * u * 0.6)), UDim2.fromOffset(g.w * r.cell, max(1, round(L.time.h * u)))
 	for i, f in r.fields do
 		local x, y = spot(r, i)
-		put(f.gui, x, y, r.cell - L.gap * u, r.cell - L.gap * u)
+		put(f.gui, x, y, r.cell - L.gap, r.cell - L.gap)
 	end
-	hack.ends(r)
-	hack.draw(r)
-end
-function hack.ends(r) -- where the line begins and where the eye waits
-	local g, u = r.game, r.u
 	local _, y = spot(r, g.from)
-	put(r.plug, r.x0 - r.cell * 0.42, y, r.cell * 0.55, LOOK.hack.line * u)
-	local _, y2 = spot(r, g.to)
-	local d = LOOK.hack.eye * u
-	put(r.goal, r.x0 + g.w * r.cell + r.cell * 0.42, y2, d, d)
-	put(r.pupil, d / 2, d / 2, d * 0.34, d * 0.34)
+	put(r.plug, r.x0 / 2, y, r.x0, L.line)
+	_, y = spot(r, g.to)
+	r.eyeX, r.eyeY = r.x0 + g.w * r.cell + r.x0 / 2, y
 end
 local function bar(r, i)
 	local b = r.bars[i]
 	if not b then
-		b = box(r.glass, "Line" .. i, C.W, 0, 5)
+		b = box(r.glass, "Line" .. i, LOOK.hack.color, 0, 5)
 		make("UICorner", b, { CornerRadius = UDim.new(0.5, 0) })
 		r.bars[i] = b
 	end
 	return b
 end
 function hack.draw(r) -- the line runs through the middle of the fields, never under the finger
-	local g, u = r.game, r.u
-	local t = LOOK.hack.line * u
+	local L, g = LOOK.hack, r.game
 	local n = #g.line
 	for i = 1, max(#r.bars, n - 1) do
 		local b = bar(r, i)
@@ -204,36 +242,43 @@ function hack.draw(r) -- the line runs through the middle of the fields, never u
 		if i < n then
 			local x1, y1 = spot(r, g.line[i])
 			local x2, y2 = spot(r, g.line[i + 1])
-			put(b, (x1 + x2) / 2, (y1 + y2) / 2, abs(x2 - x1) + t, abs(y2 - y1) + t)
+			put(b, (x1 + x2) / 2, (y1 + y2) / 2, abs(x2 - x1) + L.line, abs(y2 - y1) + L.line)
+			b.BackgroundColor3, b.BackgroundTransparency = L.color, 0
 		end
 	end
-	local on = n > 0
-	r.head.Visible = on
-	if on then
-		local x, y = spot(r, g.line[n])
-		put(r.head, x, y, LOOK.hack.head * u, LOOK.hack.head * u)
+	r.head.Visible = n > 0
+	if n > 0 then
+		r.hx, r.hy = spot(r, g.line[n])
+		put(r.head, r.hx, r.hy, L.head, L.head)
+	else
+		r.hx = nil
 	end
-	r.plug.BackgroundTransparency = on and 0 or 0.35
+	r.plug.BackgroundTransparency = n > 0 and 0 or 0.4
 end
-local function toFields(r, x, y) -- a point of the screen in fields
-	local at = r.glass.AbsolutePosition - gui.AbsolutePosition
-	return (x - at.X - r.x0) / r.cell, (y - at.Y - r.y0) / r.cell
+local function toFields(r, x, y) -- a point of the screen, seen through to the glass, in fields
+	local glass, c = r.phone.glass, LOOK.hack.canvas
+	local ray = workspace.CurrentCamera:ViewportPointToRay(x, y)
+	local o, d = glass.CFrame:PointToObjectSpace(ray.Origin), glass.CFrame:VectorToObjectSpace(ray.Direction)
+	local t = (glass.Size.Z / 2 - o.Z) / min(d.Z, -0.01)
+	return ((0.5 + (o.X + d.X * t) / glass.Size.X) * c.X - r.x0) / r.cell, ((0.5 - (o.Y + d.Y * t) / glass.Size.Y) * c.Y - r.y0) / r.cell
 end
 local function said(r, e)
 	local g = r.game
-	if e == "step" then
-		sound("beep_key", { loud = 0.5 })
-	elseif e == "dark" or e == "late" then
-		for i in e == "dark" and g.dark or {} do
-			r.fields[i].red = 1
+	if e == "dark" or e == "late" then -- his line turns red and is gone
+		r.red = 1
+		if e == "dark" and g.bad then
+			r.fields[g.bad].red = 1
 		end
 		sound("beep_code", { take = 3 })
 		slip(r)
+		return
+	elseif e == "step" then
+		sound("beep_key", { loud = 0.5 })
 	elseif e == "open" then
-		hack.ends(r)
+		hack.grid(r)
 	elseif e == "done" then
 		sound("cam_lens")
-		done(r, 1.1)
+		done(r, 0.9)
 	end
 	hack.draw(r)
 end
@@ -255,45 +300,102 @@ function hack.key(r, dx, dy)
 		said(r, e)
 	end
 end
+function hack.hold(r, dt) -- where the phone is in this frame, and his hands on it
+	local L, K = LOOK.hack, LOOK.hack.near
+	local s = r.closing and L.down or L.up
+	local goal = r.closing and 0 or 1
+	local u, w = Motion.spring(r.way, goal, s[1], s[2], dt), Motion.spring(r.wrist, goal, s[3], s[4], dt)
+	local a, t = L.sway, r.age
+	local eye = workspace.CurrentCamera.CFrame
+	local at = L.at + L.below * (1 - u) + V3(a[3] * sin(a[4] * t), a[1] * sin(a[2] * t), 0)
+	local P = eye * CFrame.new(at * K) * CFrame.Angles(rad(L.nod + L.tilt[1] * (1 - w)), rad(L.tilt[2] * (1 - w)), rad(L.tilt[3] * (1 - w)))
+	local folder = r.phone.folder
+	for _, x in r.phone.parts do
+		x[1].CFrame = P * x[2]
+		if x[1].Parent ~= folder then
+			x[1].Parent = folder
+		end
+	end
+	if folder.Parent ~= workspace.CurrentCamera then
+		folder.Parent = workspace.CurrentCamera
+	end
+	local mirror = V3(-1, 1, 1)
+	local R, Left = P * (L.hand * K), P * (L.hand * mirror * K)
+	Arms.pose("puzzle", Arms.block(R, R + eye:VectorToWorldSpace(L.arm), K, -L.roll), Arms.block(Left, Left + eye:VectorToWorldSpace(L.arm * mirror), K, L.roll), HOLD)
+	return u
+end
+function hack.away(r) -- out of the world
+	r.phone.folder.Parent = nil
+	r.phone.gui:ClearAllChildren()
+end
 function hack.step(r, dt)
 	local L, g = LOOK.hack, r.game
-	local e = not r.over and g:step(dt)
+	local up = hack.hold(r, dt)
+	if not r.ready then
+		r.ready = up > 0.93 and not r.closing
+	end
+	local e = r.ready and not r.over and g:step(dt)
 	if e then
 		said(r, e)
 	end
 	local seen = g:seen()
+	local lock = g.locked and 0.55 or 0
+	r.dim = (r.dim or 0) + (lock - (r.dim or 0)) * (1 - exp(-12 * dt))
 	for i, f in r.fields do
 		local want = g.dark[i] and seen or 0
 		f.dark += (want - f.dark) * (1 - exp(-14 * dt))
-		f.red = max(0, f.red - dt / L.wrong)
-		f.gui.BackgroundColor3 = L.light:Lerp(L.dark, f.dark):Lerp(C.RED, f.red)
-		f.edge.Transparency = L.edge + (1 - L.edge) * f.dark
+		f.red = max(0, f.red - dt / (L.wrong * 2))
+		f.gui.BackgroundColor3 = L.light:Lerp(L.dark, max(f.dark, r.dim)):Lerp(C.RED, f.red)
+		f.edge.Transparency = L.edge + (1 - L.edge) * max(f.dark, r.dim)
 	end
-	r.left.Size = UDim2.fromScale(g.locked and 0 or g.left / g.level.time, 1)
-	r.lock.gui.Visible = g.locked ~= nil
+	if r.red then
+		r.red -= dt / L.wrong
+		local clear = 1 - max(0, r.red)
+		for _, b in r.bars do
+			b.BackgroundColor3, b.BackgroundTransparency = C.RED, clear
+		end
+		r.head.BackgroundColor3, r.head.BackgroundTransparency = C.RED, clear
+		if r.red <= 0 then
+			r.red = nil
+			r.head.BackgroundColor3, r.head.BackgroundTransparency = L.color, 0
+			hack.draw(r)
+		end
+	end
+	local part = g.locked and 0 or g.left / (g.level.time + (g.slips > 0 and min(g.slips, 4) * 2 or 0))
+	r.left.Size = UDim2.fromScale(math.clamp(part, 0, 1), 1)
+	r.left.BackgroundColor3 = part < L.time.late and C.RED or L.color
+	r.count.gui.Visible = g.locked ~= nil and not r.red
 	if g.locked then
-		r.lock:set(tostring(math.ceil(g.locked)))
+		r.count:set(tostring(math.ceil(g.locked)))
 	end
-	local seesIt = g.done and 1 or 0
-	r.pupil.BackgroundColor3 = seesIt == 1 and C.RED or C.W
-	r.ring.Transparency = seesIt == 1 and 0 or 0.35
+	-- the eye looks where the line is; when the line has reached it, it is shut
+	local E = L.eye
+	r.shut = math.clamp(r.shut + (g.done and dt or -dt) / E.shut, 0, 1)
+	local s = r.shut * r.shut * (3 - 2 * r.shut)
+	put(r.eye, r.eyeX, r.eyeY, E.size, E.size + (E.line - E.size) * s)
+	local dx, dy = (r.hx or 0) - r.eyeX, (r.hy or r.eyeY) - r.eyeY
+	local far = max(1, math.sqrt(dx * dx + dy * dy))
+	local px, py = dx / far * E.looks, dy / far * E.looks
+	r.px, r.py = (r.px or px) + (px - (r.px or px)) * (1 - exp(-9 * dt)), (r.py or py) + (py - (r.py or py)) * (1 - exp(-9 * dt))
+	put(r.pupil, E.size / 2 + r.px, (E.size + (E.line - E.size) * s) / 2 + r.py * (1 - s), E.pupil, E.pupil * (1 - s))
+	r.pupil.Visible = s < 0.9
 end
 
 -- ============================================================ PICK
 local pick = {}
 GAME.pick = pick
-pick.help = { touch = "PUSH THE PIN UP. STOP ON THE CLICK.", keys = "HOLD W. LET GO ON THE CLICK." }
+pick.help = { touch = "Push the pin up. Stop on the click.", keys = "Hold W. Let go on the click." }
 function pick.new(r)
 	return Rules.pick(r.level)
 end
 function pick.build(r)
 	local n = #r.game.pins
-	r.back = picture(r.top, "Ui_LockBody" .. n, 1)
+	r.back = { picture(r.top, "Ui_LockA", 1), picture(r.top, "Ui_LockB", 1) }
 	r.pins = {}
 	for i = 1, n do
-		local clip = box(r.top, "Pin" .. i, C.BLACK, 1, 2)
-		local key, driver, spring = picture(clip, "Ui_LockKey", 3), picture(clip, "Ui_LockDriver", 3), picture(clip, "Ui_LockSpring", 2)
-		r.pins[i] = { clip = clip, key = key, driver = driver, spring = spring, flash = 0 }
+		local bore = picture(r.top, "Ui_LockBore", 2)
+		local key, driver, spring = picture(r.top, "Ui_LockKey", 3), picture(r.top, "Ui_LockDriver", 3), picture(r.top, "Ui_LockSpring", 3)
+		r.pins[i] = { bore = bore, key = key, driver = driver, spring = spring, flash = 0 }
 	end
 	r.tool = picture(r.top, "Ui_LockTool", 4)
 	r.nail = picture(r.top, "Ui_LockNail", 5)
@@ -301,8 +403,15 @@ function pick.build(r)
 	r.nailX, r.nailY, r.turn = nil, 0, 0
 end
 function pick.layout(r, w, h, u)
-	r.cx, r.cy, r.k, r.u = w / 2, h * 0.47, LOOK.pick.unit * u, u
-	put(r.back, r.cx, r.cy, 10.24 * r.k, 5.12 * r.k)
+	local L = LOOK.pick
+	u *= max(1, w / u / (10.24 * L.unit)) -- it fills the widest screen too
+	r.cx, r.cy, r.k, r.u = w / 2, h * 0.47, L.unit * u, u
+	for i, half in r.back do
+		put(half, r.cx + (i * 2 - 3) * 2.56 * r.k, r.cy, 5.12 * r.k + 1, 5.12 * r.k)
+	end
+	for i, x in L.pins[#r.game.pins] do
+		put(r.pins[i].bore, r.cx + x * r.k, r.cy - L.bore[3] * r.k, L.bore[1] * r.k, L.bore[2] * r.k)
+	end
 end
 local function xy(r, x, y) -- from the units of the picture to the screen
 	return r.cx + x * r.k, r.cy - y * r.k
@@ -363,11 +472,10 @@ function pick.step(r, dt)
 		local x = at[i]
 		local d = L.radius * 2 * 1.185
 		local bottom = L.foot + lift
-		-- the lower pin: its picture is cut from above
+		-- the lower pin: its picture is as long as the longest one, the upper end is cut off
 		local kw, kh = d * r.k, (long + 0.04) * r.k
-		local px, py = xy(r, x, bottom + (long - 0.04) / 2 + 0.02)
-		p.clip.Position, p.clip.Size = UDim2.fromOffset(0, 0), UDim2.fromScale(1, 1)
-		p.key.ImageRectOffset, p.key.ImageRectSize = V2(0, round((L.key - long) * 300)), V2(192, round((long + 0.09) * 300))
+		local px, py = xy(r, x, bottom + (long - 0.04) / 2)
+		p.key.ImageRectOffset, p.key.ImageRectSize = V2(0, round((L.key - long) * 300)), V2(192, round((long + 0.04) * 300))
 		put(p.key, px, py, kw, kh)
 		local foot = bottom + long + 0.012
 		px, py = xy(r, x, foot + L.driver / 2)
@@ -405,14 +513,19 @@ end
 -- ============================================================ DIAL
 local dial = {}
 GAME.dial = dial
-dial.help = { touch = "TURN SLOWLY. STOP WHERE THE NEEDLE TREMBLES.", keys = "A AND D TURN. STOP WHERE THE NEEDLE TREMBLES." }
+dial.help = { touch = "Turn slowly. Stop where the needle trembles.", keys = "A and D turn. Stop where the needle trembles." }
 function dial.new(r)
 	local o = r.o
 	local s = not o.again and saved[r.id] or nil
+	local only = tonumber(o.only)
+	if only and o.numbers then
+		local from = o.numbers[only - 1] or 0
+		s = { list = o.numbers, n = only, pos = from, angle = -from, last = only }
+	end
 	return Rules.dial(r.level, nil, o.numbers, s)
 end
 function dial.build(r)
-	r.back = picture(r.top, "Ui_SafeDoor", 1)
+	r.back = { picture(r.top, "Ui_SafeA", 1), picture(r.top, "Ui_SafeB", 1) }
 	r.disc = picture(r.top, "Ui_SafeDial", 2)
 	r.shine = picture(r.top, "Ui_SafeShine", 3)
 	r.needle = picture(r.top, "Ui_SafeNeedle", 4)
@@ -428,18 +541,21 @@ function dial.build(r)
 end
 function dial.layout(r, w, h, u)
 	local L = LOOK.dial
-	r.u, r.dx, r.dy, r.radius = u, w * L.at[1], h * L.at[2], L.radius * u
+	u = min(u, w / L.wide)
+	r.u, r.dx, r.dy, r.radius = u, w / 2 + L.x * u, h * L.y, L.radius * u
 	local k = r.radius / 0.375 -- points for one stud of the safe
-	put(r.back, r.dx, r.dy, 2.56 * k, 1.28 * k)
+	for i, half in r.back do -- the middle of the door lies 0.2 beside the wheel
+		put(half, r.dx + (0.2 + (i * 2 - 3) * 0.64) * k, r.dy, 1.28 * k + 1, 1.28 * k)
+	end
 	put(r.disc, r.dx, r.dy, 0.80 * k, 0.80 * k)
 	put(r.shine, r.dx, r.dy, 0.80 * k, 0.80 * k)
 	r.nk = k
 	local N = L.numbers
-	local x = w * N.x
+	local x = w / 2 + N.x * u
 	for i, t in r.words do
 		t:size(N.css * u)
 		t.gui.AnchorPoint = V2(0.5, 0.5)
-		t.gui.Position = UDim2.fromOffset(x + (i - 2) * (N.css * 1.05 + N.gap) * u, h * N.y)
+		t.gui.Position = UDim2.fromOffset(x + (i - (#r.words + 1) / 2) * (N.css * 1.05 + N.gap) * u, h * N.y)
 	end
 	r.arrow:size(16 * u)
 	r.arrow.gui.AnchorPoint, r.arrow.gui.Position = V2(0.5, 0.5), UDim2.fromOffset(x, h * N.y + 48 * u)
@@ -467,11 +583,21 @@ end
 function dial.up(r)
 	r.last = nil
 end
+function dial.key(r, dx) -- a short press = one number, a long one turns on
+	if dx ~= 0 then
+		r.game:turn(dx)
+		r.taps = LOOK.dial.tap
+	end
+end
 function dial.steer(r, x, _, dt)
 	local K = LOOK.dial.keys
+	r.taps = (r.taps or 0) - dt
+	r.steers = true
+	if r.taps > 0 or x == 0 then
+		return
+	end
 	r.held = (r.held or 0) + dt
 	r.game:turn(x * (K[1] + (K[2] - K[1]) * min(1, r.held / K[3]) ^ 1.6) * dt)
-	r.steers = true
 end
 function dial.step(r, dt)
 	local L, g = LOOK.dial, r.game
@@ -490,7 +616,7 @@ function dial.step(r, dt)
 	g.ticks, g.deep = 0, false
 	if e == "fell" or e == "done" then
 		sound("dial_deep", { loud = 1.6 })
-		saved[r.id] = g:state()
+		saved[r.id] = not r.o.only and g:state() or nil
 		step(r, n)
 		if e == "done" then
 			sound("safe_open")
@@ -623,9 +749,11 @@ end
 local ALL = { "camera", "look", "move", "act", "arms", "hud" }
 local function layout(r)
 	local w, h = Ui.screen()
-	r.G.layout(r, w, h, h / LOOK.base)
-	if r.words1 then
-		r.words1.gui.Position = UDim2.new(0.5, 0, 0, LOOK.help.top)
+	if r.G.layout then
+		r.G.layout(r, w, h, h / LOOK.base)
+	end
+	if r.help then
+		r.help.gui.Position = UDim2.new(0.5, 0, 0, round(LOOK.help.top * h / LOOK.base))
 	end
 end
 local function finish(r) -- everything of it goes, whatever happened
@@ -635,11 +763,11 @@ local function finish(r) -- everything of it goes, whatever happened
 	run = nil
 	RunService:UnbindFromRenderStep("PuzzleStep")
 	table.clear(pressed)
+	if r.G.away then
+		r.G.away(r)
+	end
 	if r.button then
 		r.button:release()
-	end
-	if r.keys then
-		HudText.keys(false)
 	end
 	r.token:free({ look = r.look, blend = 0.12 })
 	Mix.state("play")
@@ -659,11 +787,11 @@ local function frame(dt)
 	end
 	dt = min(dt, 0.1)
 	r.age += dt
-	if not r.ready then
+	if not r.begun then
 		if not (Control.armsReady() or r.age > 0.5) then
 			return
 		end
-		r.ready = true
+		r.begun, r.ready = true, not r.G.real -- the phone has to come up first
 	end
 	if not r.over then
 		steer(r, dt)
@@ -675,7 +803,9 @@ local function frame(dt)
 	end
 	if r.over then
 		r.stay -= dt
-		if r.stay <= 0 then
+		if r.stay <= 0 and r.G.away and not r.closing then -- the phone goes down
+			r.closing, r.stay = true, LOOK.hack.away
+		elseif r.stay <= 0 then
 			finish(r)
 		end
 	end
@@ -697,7 +827,7 @@ local function play(kind, id, level, o)
 	local r = { kind = kind, id = id, level = e.level or level or 1, o = o, G = GAME[kind], age = 0, slips = 0, result = false, look = cam.CFrame.LookVector }
 	local from = cam.CFrame
 	r.token = Control.take("puzzle", ALL, { tag = kind, noStick = true, longest = 175, cam = function()
-		return from, 70 - 8 * min(1, r.age / 0.3) -- he leans in
+		return from, r.G.real and 70 + (LOOK.hack.lens - 70) * min(1, r.age / 0.35) or 70 -- he leans in
 	end, lost = function()
 		r.result = false
 		finish(r)
@@ -707,28 +837,28 @@ local function play(kind, id, level, o)
 	end
 	run = r
 	gui.Enabled = true
-	r.shade = box(gui, "Game", C.BG, LOOK.ground, 1)
+	r.shade = box(gui, "Game", C.BG, r.G.real and 1 or 0, 1)
 	r.shade.Size, r.shade.Visible = UDim2.fromScale(1, 1), false
 	r.top = box(r.shade, "Top", C.BLACK, 1, 1)
 	r.top.Size, r.top.ClipsDescendants = UDim2.fromScale(1, 1), true
 	r.game = r.G.new(r)
 	r.G.build(r)
 	if Ui.touch() then
-		local safe = Ui.gui("PuzzleHud", LOOK.order, "safe")
 		r.button = Ui.round(r.shade, { left = LOOK.leave.left + Ui.safe(), bottom = LOOK.leave.bottom + select(4, Ui.safe()), size = LOOK.leave.size, word = LOOK.leave.word, name = "Leave" })
 		r.button.gui.ZIndex = 9
 		r.button.down:Connect(function()
 			leave("left")
 		end)
-		safe.Enabled = false
 	else
-		r.keys = true
-		HudText.keys({ { Ui.device() == "pad" and "B" or "E", "LEAVE" } })
+		KeyRow.new(r.shade, { { "E", LOOK.leave.word, pad = "ButtonB" } }).ZIndex = 9
 	end
 	if not knows[kind] then
-		r.help = Ui.text(r.shade, { text = r.G.help[Ui.touch() and "touch" or "keys"], css = LOOK.help.css, weight = LOOK.help.weight, color = LOOK.help.color, align = "center", space = 1, shadow = true })
-		r.help.gui.AnchorPoint, r.help.gui.ZIndex = V2(0.5, 0), 9
-		r.words1 = r.help
+		local strip = Ui.strip(r.shade, "say")
+		strip.gui.AnchorPoint, strip.gui.ZIndex = V2(0.5, 0), 9
+		Ui.text(strip.gui, { text = r.G.help[Ui.touch() and "touch" or "keys"], css = LOOK.help.css, weight = LOOK.help.weight, color = LOOK.help.color, sized = function(self)
+			strip:fit(self.width, self.height)
+		end })
+		r.help = strip
 	end
 	layout(r)
 	r.G.step(r, 0)

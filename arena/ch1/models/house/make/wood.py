@@ -5,7 +5,7 @@ reset(); A = Atlas('Hs_Wood', 1024)
 # ---- ten books (cloth and leather, gold lines, no words)
 B = [(.20, 1.30, (.42, .16, .12)), (.26, 1.46, (.14, .20, .28)), (.16, 1.18, (.52, .42, .26)), (.30, 1.52, (.20, .15, .10)), (.18, 1.36, (.16, .26, .20)), (.23, 1.24, (.58, .52, .42)), (.14, 1.10, (.36, .20, .14)), (.28, 1.40, (.30, .10, .09)), (.19, 1.44, (.24, .24, .26)), (.22, 1.20, (.44, .32, .16))]
 def book(s, i, p, rot=None, d=.92):
-    t, h, c = B[i]; R = rot or I3; o = Vector(p); s.box(o + R @ Vector((0, h / 2, 0)), (t, h, d), 'book', .012, rot=R, skip='y', grain='y', share='bk%d' % i, tint=c, edges='y'); s.box(o + R @ Vector((0, h + .001, -.02)), (t - .05, .012, d - .06), 'pages', rot=R, skip='yxXzZ', share='pg%d' % i)
+    t, h, c = B[i]; R = rot or I3; o = Vector(p); s.box(o + R @ Vector((0, h / 2, 0)), (t, h, d), 'book', .012, rot=R, skip='y', grain='y', share='bk%d' % i, tint=c, edges='y', px=1.6); s.box(o + R @ Vector((0, h + .001, -.02)), (t - .05, .012, d - .06), 'pages', rot=R, skip='yxXzZ', share='pg%d' % i)
     for y in ((.16, .84) if i % 3 else (.12, .2, .80, .88)): s.box(o + R @ Vector((0, h * y, d / 2 + .002)), (t * .92, .022 if i % 2 else .035, .004), 'goldline', rot=R, skip='xXyYz', share='gl%d' % (i % 4), px=.7)
 def row(s, x0, x1, y, z, seed):
     x = x0; k = 0
@@ -21,7 +21,7 @@ s.box((0, H - .05, 0), (W + .10, .14, D + .08), 'shelfwood', .03, dim='y'); s.bo
 ys = [.36, 2.16, 3.96, 5.70]
 for y in ys: s.box((0, y - .05, 0), (W - .28, .11, D - .06), 'shelfwood', .012, skip='xXz', dim='y')
 row(s, -2.0, 1.95, ys[0], .02, 3); row(s, -2.0, .9, ys[1], .02, 11); row(s, -2.0, 1.6, ys[2], .02, 7); row(s, -1.2, 2.0, ys[3], .02, 23)
-for i, (b, a) in enumerate(((3, 4), (1, -7), (7, 2))): s.box((1.45, ys[1] + .15 + i * .29 - .02, .02), (1.30, .26, .92), 'book', .012, rot=RY(a), skip='', share='flat%d' % i, tint=B[b][2])
+for i, (b, a) in enumerate(((3, 4), (1, -7), (7, 2))): s.box((1.45, ys[1] + .15 + i * .29 - .02, .02), (1.30, .26, .92), 'book', .012, rot=RY(a), skip='', share='flat%d' % i, tint=B[b][2], px=1.4)
 s.box((-1.65, ys[3] + .36, 0), (.6, .72, .6), 'kraft', .02, rot=RY(12), skip='y'); A.add('shelf', s)
 s = Shape(); row(s, -1.55, 1.55, 0, 0, 31); A.add('row', s); s = Shape()
 for i, (b, a) in enumerate(((7, 5), (3, -12), (1, 20), (9, -4))): s.box((.02 * i, .13 + i * .262, 0), (1.35 - .05 * i, .25, .95), 'book', .012, rot=RY(a), skip='y' if i == 0 else '', share='stk%d' % i, tint=B[b][2]); s.box(Vector((.02 * i, .13 + i * .262, 0)) + RY(a) @ Vector((0, 0, -.478)), (1.24 - .05 * i, .18, .01), 'pages', rot=RY(a), skip='xXyYZ', share='pge%d' % i)

@@ -10,10 +10,10 @@ x+ is on your **left** when you walk into the alley (+z). Road -0.6, sidewalk, a
 - Marks, areas, uses, car paths stand in the map (folders `Marks` `Areas` `Uses` `Paths`). `Places` finds them by name. As long as `M1_Data.lua` has the same names, the data file wins: delete `boxes marks uses drives` there and the map is the only place to change.
 - The way: street > `MOUTH` > Beto's alley > rope gate > `KNUCKLE` > **two ways**: steps and balcony (`ABOVE`, `LISTEN`, you hear Nuevo) or the dark arch (`GANGWAY`, `SHEET`, you come out behind the truck) > `YARD` > the same way back > `HOME` > `SHOP`.
 - What you see from far, so that nobody needs a text: red DINER sign over the alley, warm lamp over the double door (knuckle), cold tubes up the steps, the fire in the yard, the crooked sign MARCO'S AUTO on the way home.
-- Checked by `walk.py`: every mark can be reached on foot, nobody gets over the shut gate or out of the map, nobody gets stuck, also with jumps. Tito's men walk in through the car gate (only you stop there).
+- Checked by `walk.py` and in the engine by `walkbot.lua` (43 marks walked, 15 ways of the men): every mark can be reached on foot, nobody gets over the shut gate or out of the map, nobody gets stuck, also with jumps. Tito's men walk in through the car gate (only you stop there).
 
 ## Flags the map knows
-`rope` gate falls open, rope drops · `kerb` nobody steps on the road while the car passes · `windows` lit windows go dark one by one · `car` Tito's car stands at the gate and is solid · `lock` the padlock falls · `shutter` rolls up to 7 (it follows your hands while you hold LIFT) · `light` lamp of the shop · `radio1` `radio2` · `knife` `ammo` the things are gone · `broke_<Id>` a lamp or thing is broken (Ids: the lamps below, `camera` `bin` `HollisPane` `HL` `HR` `bottle1..7` `CarW` `CarE` `CarYard` `Parked`).
+`rope` gate falls open, rope drops · `kerb` nobody steps on the road while the car passes · `windows` lit windows go dark one by one · `car` the rolling gate of the yard opens in 1.6 s and Tito's car stands in it, solid: set it when he drives up · `lock` the padlock falls · `shutter` rolls up to 7 (it follows your hands while you hold LIFT) · `light` lamp of the shop · `radio1` `radio2` · `knife` `ammo` the things are gone · `broke_<Id>` a lamp or thing is broken (Ids: the lamps below, `camera` `bin` `HollisPane` `HL` `HR` `bottle1..7` `CarW` `CarE` `CarYard` `Parked`).
 
 ## Areas
 <!-- areas -->
@@ -80,7 +80,7 @@ x+ is on your **left** when you walk into the alley (+z). Road -0.6, sidewalk, a
 |CrewFire|40, 0, 143|34, 144|TITO, FLACO in the quiet version|
 |YardDoor|6.5, 0, 126|34, 144|BETO, LOADER come here at the first shot|
 |TitoCover|52.6, 0, 151.8|22, 142|TITO behind the cable drum|
-|FlacoCover|61.2, 0, 130.6|22, 142|FLACO behind the covered car|
+|FlacoCover|61.1, 0, 130.6|22, 142|FLACO behind the covered car|
 |YardPost1|56, 0, 147|30, 142|for more men: right of the gate|
 |YardPost2|47.5, 0, 136.5|26, 140|for more men: behind the middle barrier|
 |YardPost3|52, 0, 114|30, 118|for more men: they come through the gangway|
@@ -114,7 +114,7 @@ x+ is on your **left** when you walk into the alley (+z). Road -0.6, sidewalk, a
 |S1|26.4, 0.4, -58.4|READ A CARD|card in a plastic sleeve between the candles|
 |S2|-6.8, 4.2, 20.6|READ CARDBOARD|Beto's tally on the wall|
 |S3|-3.4, 3.2, 71|READ A BOOK|Marco's book on the red cart|
-|S4|38.4, 4.6, 110.5|READ A LIST|clipboard on the wall behind the truck|
+|S4|41.98, 4.6, 110.5|READ A LIST|clipboard on the wall behind the truck|
 |S5|-3.2, 4.4, 57.6|READ A PHOTO|on the burnt shelves in the skip: jump up|
 |knife|-1.9, 2.4, 16.1|TAKE|stuck in the lid of Beto's crate|
 |rope|0.4, 4, 39.5|CUT, hold 0.9 s, needs Knife|knot of the gate|
@@ -193,7 +193,18 @@ Inside x 10 to 30, z -86 to -60, 10 high, roll door x 11.5 to 24.6. The look is 
 
 ## Build
 ```
-python3 make.py              after every change in data.py: writes layout.json, src/shared/Look/Map_M1.lua and the tables above
+python3 make.py                       after every change in data.py: writes layout.json, src/shared/Look/Map_M1.lua and the tables above
 python3 ../../tools/build.py OUT.rbxl --map Map_M1
 ```
-`data.py` = every place and number, with a word why · `build/50_map_m1.lua` = builds the map out of `layout.json` · `walk.py DUMP` and `top.py DUMP` need the list of all bodies of the finished map: `dump.lua` as an extra build step prints it.
+`data.py` = every place and number, with a word why · `build/50_map_m1.lua` = builds the map out of `layout.json` · `papers.py` = gives the old notices and the laundry's painted name their places on today's walls (new meshes `M1_Papers_Street` `M1_Papers_Yard` `M1_Paint_Street`).
+
+Looking and checking without the engine (each of them runs the real build step in the simulated world of `tests/world.py`):
+```
+python3 dump.py D.txt                 all bodies one can bump into, 1 s; the next three read it
+python3 walk.py D.txt                 is every mark reached? over the gate, out of the map, stuck? on foot and with jumps
+python3 room.py D.txt                 is there room for a takedown at the places of the men
+python3 top.py D.txt                  top.png
+python3 view.py OUT.jpg EYE LOOK [W H] [day|night] [rope,car,shutter]     a picture in seconds: places, sizes, holes (no wet shine, no glow)
+python3 float.py                      which things hang in the air
+```
+In the engine: `walkbot.lua` + `walkbot_server.lua` walk through all marks with Roblox's own path finding (see the head of the file).

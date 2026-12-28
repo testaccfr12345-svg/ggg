@@ -906,7 +906,7 @@ function ORDER.beside(me, whom, more) -- two people walk and talk
 	end)
 end
 
-local WAITS, SAFE = 45, 18 -- studs: farther behind you may not be, or he waits at the next mark where he can. Nearer than that he stops for nothing
+local WAITS, FAR, SAFE = 45, 34, 28 -- studs you are behind along the way: more than WAITS, and he waits at the next mark where he can. Less than FAR, and he stops for nothing. At SAFE he puts the phone away: a second later he runs
 function ORDER.escape(me, where, more)
 	local o = type(more) == "table" and more or { speed = tonumber(more) }
 	local prefix, n = string.match(name(where) or "", "^(.-)(%d+)$")
@@ -993,13 +993,13 @@ function ORDER.escape(me, where, more)
 				local y = Senses.you()
 				turnTo(me, y and y.at or list[math.max(1, i - 1)].at, true)
 				act(me, "look_back", 2)
-				while gap() > WAITS * 0.65 do
+				while gap() > WAITS * 0.95 do -- you come: from standing to running takes him a second
 					pause(me, 0.2)
 				end
 				look(me, false)
 				turnTo(me, b.at, true)
 			end
-			if a.stop and gap() > SAFE then -- he has something to do there (phones), as long as you let him
+			if a.stop and gap() > FAR then -- he has something to do there (phones), as long as you let him
 				step(me, a.at, { speed = 5, shy = false })
 				turnTo(me, a.at + a.cf.LookVector * 20, true)
 				set(me, "Hold", a.hold or "none")
@@ -1022,11 +1022,12 @@ function ORDER.escape(me, where, more)
 			end
 			gait(me, top)
 			if a.by == "run" or a.by == "balance" then
-				-- how he comes to the next mark: straight on he runs through it, before a plank he stops, round a corner he is slower. A roof has an edge
+				-- how he comes to the next mark: straight on he runs through it, before a plank he stops (with you close behind him he only slows down), round a corner he is slower. A roof has an edge
 				local c = list[i + 2]
 				local turn = c and ((b.at - a.at) * FLAT).Unit:Dot(((c.at - b.at) * FLAT).Unit) or 1
-				local halt = not c or b.by == "balance" or b.by ~= "run" and turn < 0.7 or b.wait and gap() > WAITS or b.stop and gap() > SAFE
-				local out = 24 * math.clamp(0.3 + 0.7 * turn, 0.3, 1)
+				local rope = b.by == "balance"
+				local halt = not c or rope and gap() > keep or not rope and b.by ~= "run" and turn < 0.7 or b.wait and gap() > WAITS or b.stop and gap() > FAR
+				local out = rope and 8 or 24 * math.clamp(0.3 + 0.7 * turn, 0.3, 1)
 				local plank = a.by == "balance"
 				local low = math.min(a.at.Y, b.at.Y) - 4
 				local o2 = { path = plank and { me.hrp.Position - UP * 3, b.at } or legs[i] and table.clone(legs[i]), through = not halt, slack = halt and c and 0.35 or nil, tight = plank, quick = true, speed = top, shy = false }

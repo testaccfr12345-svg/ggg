@@ -262,4 +262,17 @@ end
 for what, n in told do
 	print("WRONG " .. what .. (n > 1 and " (" .. n .. " times)" or ""))
 end
+do -- one number of three in this turn: it goes on from where the last one was
+	local d = Rules.dial(1, nil, nil, { list = { 9, 17, 30 }, n = 2, pos = 9, angle = -9, last = 2 })
+	check(d.way == -1 and not d.done, "dial: only the second number, to the left")
+	local e
+	for _ = 1, 8 do
+		d:turn(-1)
+		e = d:step(1 / 60)
+	end
+	for _ = 1, 90 do
+		e = d:step(1 / 60) or e
+	end
+	check(e == "done" and d.done and d.n == 3, "dial: over after the second one, " .. tostring(e))
+end
 print(bad == 0 and "RULES OK" or "RULES: " .. bad .. " WRONG")
