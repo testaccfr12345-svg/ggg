@@ -6,3 +6,10 @@
 5. RUN: M3_4 and M3_5 at the pigeon loft, M3_6 end of the tin roof, M3_7 behind the chimney after the cable. The spy stops to phone where the tin roof ends. Under every gap a ledge or a washing line that brings you back up in about 3 s; black is only the last net. Checkpoints CASE BELL RUN CABLE SHELL END.
 6. SHELL: UZI comes out of the stair door behind you, 8 s to the edge. The spy sits at a pillar later. Sandbags in the yard where the cap lands, later it is gone (flag).
 Keep everything else.
+
+# Notes of the leader on the grey pictures (22:10), for the LOOK step
+- Everything is cyan: plaster, concrete, roofs and sky have one hue. It is a sunny Sunday, 11:45. Sunlit surfaces neutral to slightly warm, only the shade is blue; sky a deeper, less turquoise blue near the top, pale at the horizon. White sheets must read as white. Not orange either.
+- The cloudy stains in the plaster and the square are too big and too even (one repeat is seen at once). Break them up: smaller wear, runs of dirt under sills and gutters, repaired patches.
+- No shadow gives the ground its weight yet: contact dirt at the foot of walls and things.
+- The square is empty from above: paving pattern, stall goods, cables, parked cart, trees with real leaves, shade.
+- FAR roofs must be told apart in one look: tank (bank), big letters (hotel), long roof with a stage tower (theater). No real names.
