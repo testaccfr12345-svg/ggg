@@ -59,7 +59,7 @@ local function yard() -- he looks down where the cap lay
 end
 local function wanted() -- name of the play, how it starts
 	local beat = workspace:GetAttribute("Beat")
-	if workspace:GetAttribute("Mission") ~= "M3" or workspace:GetAttribute("Phase") ~= "play" then
+	if workspace:GetAttribute("Mission") ~= "M3" or workspace:GetAttribute("Phase") ~= "play" or Control.owner("camera") == "down" then -- after a fall it is black for two seconds, then everything is given back at once: only then
 		return nil
 	elseif beat == "three" or beat == "caps" then
 		return beat, function()
@@ -137,4 +137,9 @@ end
 for _, name in ipairs({ "Mission", "Phase", "Beat", "Run", "MapReady" }) do
 	workspace:GetAttributeChangedSignal(name):Connect(later)
 end
+Control.onChange(function(thing)
+	if thing == "camera" then
+		later()
+	end
+end)
 later()

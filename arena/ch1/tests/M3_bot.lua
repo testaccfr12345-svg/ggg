@@ -98,7 +98,7 @@ local function hold(on) press(on and "M3HoldDown" or "M3HoldUp") end
 local function strap(letgo) rest()
 	use("cable") till(function() return gui() and gui():FindFirstChild("M3HoldDown") end, 4, "HOLD at the strap") hold(true)
 	if letgo then nap(1.4) hold(false) till(function() return not flag("strap") end, 6, "he fell off the strap") nap(1.5) out("climbed up at", tostring(T.root().Position)) return false end
-	nap(1.2) snap("strap") till(function() return flag("half") end, 8, "the other side") nap(0.2) return true end
+	nap(1.2) snap("strap") till(function() return flag("half") end, 8, "the other side") nap(0.2) if KIND == "falls" and not count.cable then count.cable = 1 nap(1) hurt() end return true end
 function P.run(n)
 	fast = true out("I stand at", tostring(T.root().Position))
 	local from = 1
@@ -132,9 +132,9 @@ function P.book(n)
 	if KIND == "nothing" then return end
 	nap(1) use("uzi") use("book") nap(2) snap("book") till(function() return flag("sent") end, 90, "the answer") aim(mark("CapFalls"), 0.4) end
 
-local again = { bell = true, run = true, hold = true, book = true }
+local again = { bell = true, run = true, hold = true } -- in the last beat nobody can hurt him
 local R = table.clone(P)
-if KIND == "falls" then for name in again do R[name] = function(n) if n == 1 then if name == "bell" then use("rifle") nap(3) elseif name == "run" then nap(6) else nap(1.5) end hurt() elseif name == "run" and flag("half") and not count.cable then count.cable = 1 nap(2) hurt() else P[name](n) end end end end
+if KIND == "falls" then for name in again do R[name] = function(n) if n == 1 then if name == "bell" then use("rifle") nap(3) elseif name == "run" then nap(6) else nap(1.5) end hurt() else P[name](n) end end end end
 local function on(what, a, b)
 	if what == "phase" then
 		out("PHASE", a, b and (b.id or b.cp) or "")

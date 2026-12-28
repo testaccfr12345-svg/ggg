@@ -43,13 +43,15 @@ end
 for _, s in L.stairs do
 	M:stairs(s.x0, s.x1, s.zLow, s.zHigh, s.y0, s.y1, s.steps, LOOK.Concrete)
 end
-for _, f in L.flights do -- the iron stairs from a ledge up to the next roof, along x or z: steps to look at, an invisible ramp to walk on
+for _, f in L.flights do -- the iron stairs from a ledge up to the next roof, along x or z: steps to look at, an invisible ramp to walk on. solid = stone steps down to the floor (inside the house)
+	local name = f.look or "Grate"
 	local n = math.max(3, math.floor((f.y1 - f.y0) / 0.7 + 0.5))
 	for i = 1, n do
 		local a, b, y = f.low + (f.high - f.low) * (i - 1) / n, f.low + (f.high - f.low) * i / n, f.y0 + (f.y1 - f.y0) * i / n
 		local lo, hi = math.min(a, b), math.max(a, b)
-		local p = if f.axis == "x" then M:box(lo, hi, y - 0.25, y, f.a, f.b, LOOK.Grate, "Ground", "LedgeStep", OFF) else M:box(f.a, f.b, y - 0.25, y, lo, hi, LOOK.Grate, "Ground", "LedgeStep", OFF)
-		p:SetAttribute("Look", "Grate")
+		local under = if f.solid then f.y0 else y - 0.25
+		local p = if f.axis == "x" then M:box(lo, hi, under, y, f.a, f.b, look(name), "Ground", "LedgeStep", OFF) else M:box(f.a, f.b, under, y, lo, hi, look(name), "Ground", "LedgeStep", OFF)
+		p:SetAttribute("Look", name)
 	end
 	local mid, up = (f.a + f.b) / 2, if f.high > f.low then 1 else -1
 	local at = if f.axis == "x" then V((f.low + f.high) / 2, (f.y0 + f.y1) / 2, mid) else V(mid, (f.y0 + f.y1) / 2, (f.low + f.high) / 2)
@@ -58,10 +60,10 @@ for _, f in L.flights do -- the iron stairs from a ledge up to the next roof, al
 	w.CFrame = CFrame.lookAt(at, at - (if f.axis == "x" then V(up, 0, 0) else V(0, 0, up))) -- a wedge is high at its back (+z)
 	w.Parent = F.Ground
 end
-for _, w in L.wedges do -- rises towards z1
+for _, w in L.wedges do -- rises towards z1, with back = true towards z0
 	local d = look(w.look)
 	local p = K.new("WedgePart", nil, { Name = w.name, Anchored = true, CanTouch = false, CastShadow = true, Material = Enum.Material[d[1]], Color = Color3.fromRGB(table.unpack(d[3])) })
-	p.Size, p.CFrame = V(w.x1 - w.x0, w.y1 - w.y0, w.z1 - w.z0), CF((w.x0 + w.x1) / 2, (w.y0 + w.y1) / 2, (w.z0 + w.z1) / 2)
+	p.Size, p.CFrame = V(w.x1 - w.x0, w.y1 - w.y0, w.z1 - w.z0), CF((w.x0 + w.x1) / 2, (w.y0 + w.y1) / 2, (w.z0 + w.z1) / 2) * CFrame.Angles(0, if w.back then math.pi else 0, 0)
 	p:SetAttribute("Look", w.look)
 	p.Parent = F.Ground
 end
@@ -74,11 +76,18 @@ for _, t in L.things do
 	local m = K.new("Model", F.Moving, { Name = t.name })
 	m:SetAttribute("Kind", t.kind)
 	for k, v in t.attr do
-		m:SetAttribute(k, v)
+		if k == "Tip" then -- a flap: turns around the x of its pivot, degrees
+			m:SetAttribute("Open", CFrame.Angles(math.rad(v), 0, 0))
+		else
+			m:SetAttribute(k, v)
+		end
 	end
 	local p = M:box(t.b[1], t.b[2], t.b[3], t.b[4], t.b[5], t.b[6], look(t.look), m, "Leaf")
 	p:SetAttribute("Look", t.look)
 	m.WorldPivot = if t.pivot then CF(table.unpack(t.pivot)) else p.CFrame
+	if t.ajar then -- stands open in the map, its flag shuts it
+		m:PivotTo(m.WorldPivot * CFrame.Angles(0, math.rad(t.ajar), 0))
+	end
 end
 
 -- ===== marks (lower side = ground, looks along -Z), cameras, areas, uses
