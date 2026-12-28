@@ -996,3 +996,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28 Horizon: "nah." to the bug fixes and upgrades from the live check. Nothing changed or published.
 - 2026-12-28 Horizon: wants a much better game thumbnail (CTR only 3 %).
 - 2026-12-28 Horizon thumbnail: study + click simulation with agents allowed, must look super premium, never AI; progress updates every few minutes.
+- 2026-12-28 Horizon thumbnail: learn from good-CTR games (not only big ones), no clickbait.
