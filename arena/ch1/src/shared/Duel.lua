@@ -457,7 +457,7 @@ local function slamKind(part) -- attribute Slam on the thing or on its model, el
 	local m = part.Material
 	return (m == Enum.Material.Metal or m == Enum.Material.CorrodedMetal or m == Enum.Material.DiamondPlate) and "metal" or "wall"
 end
-local SLAMS = { wall = { "slam_wall", 1 }, metal = { "slam_boom", 1 }, shelf = { "prop_wood", 1 }, fence = { "fight_fence", 1 }, trip = { "prop_can_fall", 1 } }
+local SLAMS = { wall = { "slam_wall", 1 }, metal = { "slam_boom", 1 }, shelf = { "prop_wood", 1 }, fence = { "fight_fence", 1 }, trip = { "prop_can", 1 } }
 local function slams(F)
 	local s = F.slam
 	F.slam, F.slamAt = nil, nil
@@ -753,7 +753,7 @@ local function hurts(F, amount, kind)
 	if amount <= 0 then
 		return
 	end
-	amount *= F.R.hard * F.M.damage * (1 - Rules.YOU.help.damage * F.help)
+	amount *= F.R.hard * F.M.damage * (1 - Rules.YOU.help.damage * F.help) * (#men > 1 and Rules.TWO.damage or 1)
 	if health() - amount < 1 and not me.wind and Rules.SWITCH.SECOND then -- down, but not out. Once in a fight
 		me.wind = true
 		me.floor, me.stamina, me.gassed = now, Rules.YOU.windStamina, -9
@@ -944,7 +944,7 @@ local function steer(F, first, eye)
 		local a = men[1] == F and men[2] or men[1]
 		local other = unit(flat(a.body.pos - root.Position))
 		local side = other.X * d.Z - other.Z * d.X > 0 and 1 or -1
-		local want = rad(Rules.TWO.apart + 18) * side
+		local want = rad(Rules.TWO.apart + 5) * side
 		local now_ = math.atan2(other.X * d.Z - other.Z * d.X, other:Dot(d))
 		local turn = clamp(want - now_, -0.5, 0.5)
 		if abs(now_) > rad(Rules.TWO.apart) and gap > ring and gap < ring + 3 then
@@ -1081,6 +1081,18 @@ local function think(F, eye)
 				return
 			end
 		end
+		-- nobody hits me out of nowhere: he comes into my picture first, or the other one has his turn
+		if angle(eye.LookVector, B.pos - root.Position) > Rules.TWO.seen then
+			F.unseen = (F.unseen or 0) + F.dt
+			if #men > 1 and F.unseen > 0.4 then
+				token, F.want, F.unseen = nil, nil, 0
+				F.nextAt = now + 0.6
+				return
+			elseif F.unseen < Rules.TWO.behind then
+				return
+			end
+		end
+		F.unseen = 0
 		if gap <= Rules.ATTACK[F.want].from and sees(F) then
 			begins(F)
 		elseif now - (F.wantAt or now) > 1.6 then -- he can not get there: something else
@@ -1242,8 +1254,12 @@ function Duel.step(dt, eye)
 	end
 	if not token then
 		for _, F in ipairs(men) do
-			if F.body.mode == "fight" and now >= F.stun and not F.gone and (not token or gapTo(F) < gapTo(token)) then
-				token = F
+			if F.body.mode == "fight" and now >= F.stun and not F.gone then
+				local look = angle(eye.LookVector, F.body.pos - root.Position)
+				F.turnOf = gapTo(F) + (look > Rules.TWO.seen and 12 or 0) -- the nearest one in my picture
+				if not token or F.turnOf < token.turnOf then
+					token = F
+				end
 			end
 		end
 		if token then

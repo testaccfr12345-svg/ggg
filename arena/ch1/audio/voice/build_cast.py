@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """build_cast.py : writes cast.json and cast/voice/*.npy from cast_table.py. Voice prints of check_voices.py stay when the voice is the same."""
 import json
+import math
 import os
 import sys
 
@@ -31,9 +32,10 @@ for who, p in PEOPLE.items():
         v = slerp(v, base[name], w / (k + w))
         k += w
     np.save(os.path.join(HERE, "cast", "voice", who + ".npy"), v.astype(np.float32))
+    size = p.get("throat", 1.0)                                # a bigger person = the tape a little slower: lower and slower together, no tricks in the sound
     d = dict(role=p["role"], voice=p["voice"], engine="zonos3-mini", emb=f"cast/voice/{who}.npy", made_from=" + ".join(n for n, _ in b),
-             raw=p.get("raw", {}), mood_scale=p.get("mood_scale", 1.0), rate=p.get("rate"), speed=p.get("speed", 1.0), pitch=p.get("pitch", 0.0),
-             throat=p.get("throat", 1.0), eq=p.get("eq", {}), fx=p.get("fx", "dry"), f0=list(p["f0"]))
+             raw=p.get("raw", {}), mood_scale=p.get("mood_scale", 1.0), rate=p.get("rate"), speed=p.get("speed", size), pitch=p.get("pitch", round(12 * math.log2(size), 3)),
+             throat=size, eq=p.get("eq", {}), fx=p.get("fx", "dry"), f0=list(p["f0"]))
     for k in ("always", "mood"):
         if p.get(k):
             d[k] = p[k]

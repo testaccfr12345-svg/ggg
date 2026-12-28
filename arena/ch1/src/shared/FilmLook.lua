@@ -1,5 +1,5 @@
 -- THE HIT: the light of the film LIGHT (ReplicatedStorage.FilmLook): the air of every place (what Graphics.scene gets) and every lamp of every shot. Only numbers and small functions of the time.
--- Look.air[place] = table for Graphics.scene | Look.rain(T, place) | Look.fire(t) = the breath of the fire, about 1 | Look.swing(T) = angle of the lamp in degrees
+-- Look.of(shot) -> table for Graphics.scene (Look.air[place] + Look.own[shot]) | Look.rain(T, place) | Look.fire(t) = the breath of the fire, about 1 | Look.swing(T) = angle of the lamp in degrees
 -- Look.lamps[shot id] = { { name, kind = "point" | "spot", at, to, color, bright, range, angle, shadow = true, place = "room", now = function(lamp, t, T, seen) } ... }
 --   places in shop space (room space for S26 S28 S29). now() may write lamp.at, lamp.to, lamp.b (brightness of this moment). seen = what the frame knows: torch = { at, to }, bulb, car, phone, camera
 local V, rgb = Vector3.new, Color3.fromRGB
@@ -51,6 +51,21 @@ local ROOM = {
 	CCContrast = 0.05, CCBrightness = 0, CCSaturation = -0.1, CCTint = rgb(226, 236, 255), BloomIntensity = 0.5, BloomSize = 26, BloomThreshold = 1,
 }
 Look.air = { day = DAY, dusk = DUSK, fire = FIRE, morning = MORNING, ashes = ASHES, room = ROOM } -- tonight and home: the light of the mission itself
+Look.own = {} -- what one shot wants different from the air of its place: { S07 = { Exposure = 0.1 } }
+Look.late = { S15 = { 0.45, { Ambient = rgb(27, 28, 34), Exposure = -0.1 } } } -- second in the shot, what changes then
+function Look.of(shot, late) -- the air of a shot, nil = the light of the mission itself
+	local air = Look.air[shot.place]
+	if not air then
+		return nil
+	end
+	local out = table.clone(air)
+	for _, more in { Look.own[shot.id] or {}, late and Look.late[shot.id][2] or {} } do
+		for k, v in more do
+			out[k] = v
+		end
+	end
+	return out
+end
 function Look.rain(T) -- how hard it rains at a film second, nil = as the mission wants it
 	if T < 70.25 then
 		return 0

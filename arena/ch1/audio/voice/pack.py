@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """pack.py [outdir] : puts the finished lines of say.py into FIVE ogg files: everything one person says lies together in one file.
 
-V_YOU, V_ELENA, V_ROSA alone (their words may still change), V_PEOPLE everybody else of the story, V_GUARDS the eight guard voices with
-their shouts. Vorbis mono 44.1 kHz, 0.25 s of silence between two lines, at most 6:30 and 19 MB a file (Roblox takes 7 minutes and 20 MB).
+V_YOU and V_ELENA alone, V_ROSA with the men who only shout (HOME), V_PEOPLE everybody else of the story, V_GUARDS the guard voices with
+their shouts: so every file has about a minute left for changes. Vorbis mono 44.1 kHz, 0.25 s of silence between two lines, at most 6:30 and 19 MB a file (Roblox takes 7 minutes and 20 MB).
 A file that gets too long gives away its smallest person to the file with the most room, then it leaves out second shouts, and only then a
 person gets a second file. Who lies where is kept in packs/table.json, so the change of one person later changes one file.
 
@@ -27,6 +27,7 @@ if __name__ == "__main__":
     own_python()
 import numpy as np  # noqa: E402
 import soundfile as sf  # noqa: E402
+from vs import words  # noqa: E402
 from vs.danger import danger  # noqa: E402
 
 SR = 44100
@@ -35,11 +36,12 @@ LEAD = int(0.05 * SR)
 MAX_S = 6 * 60 + 30
 MAX_B = 19 * 1000 * 1000
 OWN = {"YOU": "V_YOU", "ELENA": "V_ELENA", "ROSA": "V_ROSA"}
+HOME = dict(OWN, **{w: "V_ROSA" for w in ("V7", "V8", "TITO", "FLACO", "RAFA", "MEMO")})
 ALLOWED = ("M6_ELENA_03",)                                     # "...when my husband died": allowed on 28 December
 
 
 def home(who):
-    return OWN.get(who) or ("V_GUARDS" if re.fullmatch(r"V\d", who) else "V_PEOPLE")
+    return HOME.get(who) or ("V_GUARDS" if re.fullmatch(r"V\d", who) else "V_PEOPLE")
 
 
 def natural(s):
@@ -204,7 +206,7 @@ def main():
                "-- Shouts: <voice>_<group>_<number of the words in Barks>, the own ones of a mission with M1_ in front, words with {name} + _<Name>",
                "-- men = who of the numbered men has which voice (attribute Voice). PARTS = the files a part needs",
                "return {",
-               "\tmen = { " + ", ".join(f"{k} = {q(v)}" for k, v in cast["men"].items()) + " },",
+               "\tmen = { " + ", ".join(f"{k} = {q(v)}" for k, v in words.men_table(cast["men"]).items()) + " },",
                "\tPARTS = { " + ", ".join(f"{g} = {{ {', '.join(q(f) for f in v)} }}" for g, v in sorted(part_files.items(), key=lambda t: natural(t[0]))) + " },"]
         for i, t in table.items():
             out.append(f'\t{key(i)} = {{ file = "{t["file"]}", start = {t["start"]:.3f}, len = {t["len"]:.3f}, mouth = "{t["mouth"]}" }},')

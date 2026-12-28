@@ -54,6 +54,8 @@ def boxes(visit, flags=()):
                 at = tuple(at[i] + a["Move"][i] for i in range(3))
         list_ = t["solid"] if "solid" in t else [[*b["at"], *b["size"]] for b in cat[t["model"]].get("solid") or []] if t.get("model") in cat else solid.get(t.get("model"), [])
         k = t.get("scale", 1)
+        if t.get("hinge") and t["hinge"]["flag"] in on:
+            list_ = [b for b in list_ if not b[7]]  # the leaf is out of the way, the frame stays
         for b in list_:
             out.append((t["name"], _turn(at, yaw, [v * k for v in b[:6]]), "thing"))
         if t.get("made") == "slats":

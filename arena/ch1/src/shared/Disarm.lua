@@ -148,7 +148,7 @@ local function down(gun, from, F, Duel, loaded) -- it falls and stays there
 			place(gun, CF(p.X, from.Position.Y - h * u * u + hop, p.Z) * from.Rotation:Lerp(flat.Rotation, u), true)
 			if t >= T and not gun.thud then
 				gun.thud = true
-				Duel.sound("prop_metal", spot, 0.7)
+				Duel.sound("hand_metal", spot, 1.2)
 			end
 		end
 	end)

@@ -1,5 +1,5 @@
 """HitFar: long single sounds: thunder, what a town does far away, cars and the van, an explosion, bells, alarms, dogs. Read from the disk while they play."""
-from kit import E, L, add, cut, long, loop, ramp, shot
+from kit import E, L, add, cut, long, loop, ramp, same, shot
 
 F = "HitFar"
 thu, far, carq = E(("hp", 35), ("high", 4000, -3)), E(("hp", 70), ("high", 5000, -4)), E(("hp", 45), ("high", 7000, -3))
@@ -25,3 +25,51 @@ long("car_pass", F, "a car goes by on a wet road, nearest at 3.2", [lambda: cut(
 long("tyres", F, "tyres squeal", [lambda: cut(71741, 5.6, 7.6, E(("hp", 90), ("high", 7000, -4)), .05, .5), lambda: cut(71738, 5.7, 7.3, E(("hp", 90), ("high", 7000, -4)), .05, .4), lambda: cut(71739, 9.8, 12.2, E(("hp", 90), ("high", 7000, -4)), .15, .5)], want=-19, near=20, far=200, wobble=.03)
 long("horn", F, "a van honks: 1 twice, short, 2 long", [lambda: cut(66586, .0, 1.1, E(("hp", 90), ("high", 6000, -4)), .003, .3), lambda: cut(182474, 1.2, 2.9, E(("hp", 120), ("high", 6000, -3)), .02, .3)], want=-17, near=22, far=260, contact=.02)
 long("crash", F, "a van breaks through a barrier: metal, glass", [lambda: cut(592388, .0, 2.2, E(("hp", 45), ("high", 7000, -4)), .002, .5)], want=-13, near=20, far=260, contact=.02)
+wet = E(("hp", 250), ("high", 7000, -3))
+long("car_arrive", F, "a car comes over wet ground, brakes and stands at 7.6, the engine goes off at 9.4", [lambda: add((ramp(cut(628547, 36.5, 45.6, carq, 1.2, .2), [(0, -12), (4, -3), (7, 0), (9.1, 0)]), 0, 0), (cut(572425, 32.5, 37.6, wet, 1.2, 1.2), 2.2, -2), (cut(628547, 66.6, 69.4, carq, .15, .3), 8.9, 0))], want=-19, near=25, far=220, contact=7.6)
+long("car_start", F, "starter, the engine comes, the car drives away", [lambda: cut(628547, 16.2, 28.0, carq, .02, 5)], want=-18, near=25, far=220)
+shot("car_doors", F, "door of a car: 1 2 open, 3 4 shut", [[L(558146, 2.17, 2.8, 2.305, E(("hp", 60), ("high", 8000, -3)))], [L(558146, 1.08, 1.7, 1.258, E(("hp", 60), ("high", 8000, -3)))], [L(558146, 4.72, 5.25, 4.850, E(("hp", 50), ("high", 8000, -3)))], [L(558146, 5.70, 6.2, 5.828, E(("hp", 50), ("high", 8000, -3)))]], contact=.10, want=-20, near=10, far=90, longest=.65, crest=16)
+long("car_alarm", F, "the alarm of a car, 10 beeps .733 s apart, the lights blink with them", [lambda: cut(488549, 1.77, 9.1, E(("hp", 250), ("high", 6000, -4)), .004, .05)], want=-19, near=22, far=260, contact=.02)
+shot("car_key", F, "the key of a car: it blinks and its locks jump, 1 open, 2 shut", [[L(581226, .33, .56, .433, E(("hp", 90), ("high", 8000, -3)), fo=.08), L(581226, .79, .95, .833, E(("hp", 90), ("high", 8000, -3)), g=-3, ms=110, fo=.08)], [L(433590, .43, .70, .464, E(("hp", 90), ("high", 8000, -3)), fo=.12)]], contact=.05, want=-20, near=10, far=120, longest=.4, crest=16)
+# ---- the van
+VAN = E(("hp", 45), ("high", 7000, -3))
+long("van_start", F, "the van starts, runs", [lambda: cut(406885, .1, 5.0, VAN, .01, 1.2)], want=-21, near=16, far=140)
+long("van_leave", F, "the van drives off", [lambda: cut(406885, 5.6, 15.0, VAN, .5, 5)], want=-21, near=18, far=180)
+loop("van_idle", F, "the van stands with its engine on", 453995, 10.0, 5, cross=1, fx=E(("hp", 45), ("high", 6000, -4)), want=-29, near=12, far=90)
+loop("car_idle", F, "a car stands with its engine on", 369053, 2.0, 6, cross=1.5, fx=E(("hp", 45), ("high", 6000, -4)), want=-30, near=11, far=80)
+shot("van_door", F, "a door of the van slams: 1 2 at the back, 3 4 in front", [[L(329623, 7.1, 7.9, 7.19, E(("hp", 45), ("high", 7000, -3)), fo=.3)], [L(329623, 9.1, 9.9, 9.18, E(("hp", 45), ("high", 7000, -3)), fo=.3)], [L(329624, .3, 1.0, .42, E(("hp", 45), ("high", 7000, -3)), fo=.25)], [L(329624, 5.8, 6.5, 5.89, E(("hp", 45), ("high", 7000, -3)), fo=.25)]], contact=.05, want=-16, near=12, far=120, longest=.8, crest=14)
+long("van_slide", F, "the sliding door of the van: 1 it sticks, 2 it goes and stops hard", [lambda: cut(398460, .95, 2.1, VAN, .01, .25), lambda: cut(398460, 4.2, 6.8, VAN, .08, .3)], want=-19, near=11, far=100)
+# ---- machines that start and die
+long("generator_start", F, "a generator starts and runs up", [lambda: cut(169940, .15, 5.2, VAN, .01, .8)], want=-21, near=13, far=120)
+long("generator_die", F, "a generator or a big fan runs down", [lambda: cut(169940, 58.6, 65.0, VAN, .5, 2)], want=-21, near=13, far=120)
+same("power_down", "generator_die", "the current goes, all machines of a house run down", want=-24, near=30, far=300)
+long("generator_cough", F, "an engine chokes for a second", [lambda: cut(676827, 5.6, 6.9, E(("hp", 45), ("high", 5000, -4)), .02, .3), lambda: cut(676827, 11.2, 12.4, E(("hp", 45), ("high", 5000, -4)), .02, .3)], want=-21, near=13, far=120, wobble=.05)
+# ---- an explosion, an alarm bell, a telephone
+long("blast", F, "an explosion: near, then it rolls away over water", [lambda: add((cut(262436, 3.80, 7.8, E(("hp", 32), ("high", 7000, -3)), .001, 2), 0, 0), (cut(251401, .0, 8.0, E(("hp", 45), ("high", 5000, -4)), .001, 4), .02, -7))], want=-12, near=70, far=900, contact=.03)
+long("blast_far", F, "an explosion far away", [lambda: cut(324277, .0, 6.0, E(("hp", 40), ("lp", 1800)), .01, 3)], want=-25, near=70, far=900)
+long("alarm_bell", F, "an old alarm bell, 3 s", [lambda: cut(575236, .12, 3.2, E(("hp", 200), ("high", 7000, -5)), .003, .25)], want=-20, near=20, far=260, contact=.02)
+long("phone_bell", F, "the bell of an old desk phone, one ring", [lambda: cut(332073, .02, 2.5, E(("hp", 200), ("high", 6000, -5)), .003, .3)], want=-19, near=12, far=120, contact=.02)
+# ---- a dog behind a door
+BK = [(26.60, 27.05, 26.672), (28.89, 29.25, 28.955), (32.90, 33.25, 32.970), (35.66, 36.05, 35.736), (47.18, 47.55, 47.251), (52.19, 52.6, 52.265), (55.13, 55.55, 55.200), (44.24, 44.6, 44.308)]
+bark_, growl_, shut_ = E(("hp", 90), ("high", 3500, -7)), E(("hp", 90), ("lp", 6500), ("high", 3500, -5)), E(("hp", 60), ("lp", 1200))
+
+
+def bark(k, ms, g=0):
+    return L(204773, *BK[k], bark_, g=g, ms=ms, fo=.12)
+
+
+def growl(a, b, g=-7):
+    return L(427871, a, b, (a + b) / 2, growl_, g=g, ms=500 * (b - a), fo=.1, fi=.05)
+
+
+def shake(ms, g=-9):
+    return L(211450, 12.84, 13.35, 12.943, shut_, g=g, ms=ms, fo=.1)
+
+
+def links(ms, a=.95, g=-16):
+    return L(427871, a, a + .35, a + .1, E(("hp", 2500), ("lp", 6500)), g=g, ms=ms, fo=.1, fi=.01)
+
+
+shot("dog_door", F, "a dog behind a door: it growls, then 3, 4, 5 barks, the door shakes. 4 only its chain: it has gone",
+     [[growl(2.2, 2.85), bark(0, 740), shake(790), bark(1, 1150), links(1200), bark(3, 1560, 1), shake(1600)], [growl(5.45, 6.05), bark(5, 700, 1), shake(750), bark(2, 1060), bark(4, 1440), shake(1480), bark(7, 1900), links(1950)],
+      [growl(4.0, 4.62), bark(6, 720, 1), shake(760), bark(3, 1090), links(1130), bark(0, 1480), bark(1, 1830), shake(1870), bark(5, 2330, 1)], [links(100, .6, 0), links(420, 1.4, -3), links(700, 3.2, -6)]], contact=0, want=-16, near=9, far=90, longest=3.0, crest=14, wobble=0)

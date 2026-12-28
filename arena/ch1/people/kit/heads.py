@@ -52,6 +52,30 @@ def strands(x, q, c, seed=0, gloss=0.5, clump=1.0, grey=0.0, hl=0.55):
     x.shade = 0.9
 
 
+def shaved(p, spec, h):
+    """a shadow of hair: a skin 0.005 over the head, its corners stand exactly over the corners of the head"""
+    a = np.radians(np.arange(-185, 176, 10.0))
+    ab = np.abs((a + np.pi) % (2 * np.pi) - np.pi)
+    rim = np.interp(ab, RIM_A, h["rim"])
+    rows = []
+    for y in (None, 0.301, 0.416, 0.513, 0.578, 0.601, 0.6015):
+        q = rim if y is None else np.maximum(rim, y)
+        r = np.interp(q, MER[4:, 1], MER[4:, 0]) if y != 0.6015 else 0 * a
+        o = 0.001 if y is None else 0.0055
+        k = np.clip((q - 0.28) / 0.32, 0, 1)  # from outwards to upwards
+        rows.append(np.stack([-np.sin(a) * (r + o * (1 - k)), q + o * k, -np.cos(a) * (r + o * (1 - k))], 1))
+    P = np.stack(rows, 1)
+    c, skin = spec.get("color", (30, 25, 24)), p.skin
+
+    def paint(x):
+        n = x.noise(30, spec.get("seed", p.seed))
+        x.c[...] = col(skin) * 0.40 + col(c) * 0.60
+        x.mul(0.92 + 0.16 * n)
+        x.tint(1 - smooth(x.B, 0.0, 0.045), col(skin), 0.8)
+        x.r[...] = 0.6
+    p.add("Hair", chart_for("shaved", P, paint, 0.6))
+
+
 HAIR = {
     # front, temple, side burn, side, behind the ear, neck: height of the hair line at the angles RIM_A
     "short": dict(rim=[0.372, 0.425, 0.30, -0.06, -0.02, -0.22, -0.30], th=[0.055, 0.042, 0.032], top=0.085, jag=0.034, whorl=(0.05, 0.16), fade=0.55, tuft=0.024),
@@ -59,17 +83,27 @@ HAIR = {
     "combed": dict(rim=[0.392, 0.435, 0.30, -0.04, -0.03, -0.24, -0.33], th=[0.105, 0.060, 0.034], top=0.100, jag=0.022, back=True),
     "tied": dict(rim=[0.392, 0.345, 0.27, 0.02, -0.02, -0.24, -0.33], th=[0.060, 0.052, 0.042], top=0.095, jag=0.016, back=True),
     "long": dict(rim=[0.415, 0.425, 0.28, -0.78, -0.86, -0.92, -0.95], th=[0.060, 0.055, 0.050], top=0.095, jag=0.045, whorl=(0.0, -0.05)),
+    "bob": dict(rim=[0.375, 0.300, 0.16, -0.36, -0.43, -0.47, -0.49], th=[0.062, 0.058, 0.052], top=0.090, jag=0.016, whorl=(0.14, 0.02)),
+    "pixie": dict(sweep=0.085, rim=[0.352, 0.345, 0.22, -0.10, -0.06, -0.26, -0.34], th=[0.070, 0.058, 0.044], top=0.095, jag=0.050, whorl=(0.16, 0.10), tuft=0.020),
+    "curls": dict(rim=[0.380, 0.400, 0.28, -0.02, -0.04, -0.26, -0.34], th=[0.110, 0.100, 0.090], top=0.125, jag=0.040, whorl=(0, 0.1), tuft=0.045, curl=True),
+    "shaved": dict(rim=[0.405, 0.450, 0.34, -0.04, 0.00, -0.18, -0.28], th=[0.006, 0.006, 0.006], top=0.007, jag=0.004, whorl=(0, 0.16), shaved=True),
+    "thin": dict(rim=[0.470, 0.500, 0.30, -0.04, -0.03, -0.24, -0.32], th=[0.022, 0.030, 0.036], top=0.022, jag=0.014, whorl=(0.30, -0.30), scalp=True),
     "ring": dict(rim=[9, 9, 9, 0.0, -0.05, -0.24, -0.30], th=[0.03, 0.036, 0.042], top=0.012, jag=0.02, whorl=(0, 0.1), fade=0.45),
 }
 RIM_A = [0, 0.55, 0.92, 1.22, 1.72, 2.3, np.pi]
 
 
 def hair(p, spec):
-    """style: short crop combed tied (tail or bun) long ring bald. color, grey 0..1, seed, under_hat (lower crown)"""
+    """style: short crop combed tied (tail or bun) long bob pixie curls thin ring shaved bald. color, grey 0..1, temples 0..1 (grey at the temples), seed, volume, part (x of the parting), loose (single strands), under_hat (lower crown)"""
     st = spec.get("style", "short")
     if st == "bald":
         return
+    if st == "roblox":  # a real hair of the Roblox catalogue (asset, scale, at): the build step puts it on, blend.catalogue_hair shows it
+        p.catalogue_hair = spec
+        return
     h = dict(HAIR[st])
+    if h.get("shaved"):
+        return shaved(p, spec, h)
     c = spec.get("color", (40, 32, 28))
     seed = spec.get("seed", p.seed)
     g = np.random.default_rng(seed)
@@ -78,6 +112,8 @@ def hair(p, spec):
     a = np.linspace(-np.pi, np.pi, n + 1)
     j = np.convolve(np.pad(g.uniform(-1, 1, n), 2, mode="wrap"), [0.15, 0.7, 0.15], "same")[2:-2]
     j = np.append(j, j[0]) * h["jag"]
+    if h.get("sweep"):  # the fringe falls to one side: long over one brow, short over the other
+        j = j + h["sweep"] * np.sin(np.clip(a / 1.1, -1, 1) * np.pi / 2) * np.exp(-((a / 1.05) ** 4))
     vol = spec.get("volume", 1.0)
     if st == "ring":
         keep = np.abs(a) > 1.02
@@ -93,7 +129,7 @@ def hair(p, spec):
     else:
         s1 = np.full(n + 1, MS[-1])
     low = np.minimum(rim + j, 0.55)
-    long_ = st == "long"
+    long_ = st in ("long", "bob")
     base = np.maximum(low, -0.36)
     s0 = s_of(base)
     S = s0[:, None] + (s1 - s0)[:, None] * f[None]
@@ -120,8 +156,8 @@ def hair(p, spec):
     if long_:  # falls down to the shoulders, a little inward at the ends
         drop = (base - low)[:, None]
         q = np.array([1.0, 0.66, 0.33])
-        wv = 0.018 * np.sin(q[None] * 7 + a[:, None] * 3)
-        Rl = 0.665 + 0.045 * np.sin(np.pi * (1 - q))[None] + wv - 0.04 * (q[None] ** 3)
+        wv = 0.018 * np.sin(q[None] * 7 + a[:, None] * 3) * (1 if st == "long" else 0.3)
+        Rl = 0.665 + (0.045 if st == "long" else 0.018) * np.sin(np.pi * (1 - q))[None] + wv - 0.04 * (q[None] ** 3)
         Pl = np.stack([-np.sin(a)[:, None] * Rl, base[:, None] - drop * q[None], -np.cos(a)[:, None] * Rl + 0.03], 2)
         inside = Pl[:, 0] * [0.90, 1, 0.90]
         bend = P[:, 0].copy()
@@ -151,7 +187,25 @@ def hair(p, spec):
         else:
             wx, wz = h["whorl"]
             q = np.arctan2(x.X - wx, -(x.Z - wz)) * 0.60
-        strands(x, q + 8, c, seed, spec.get("gloss", 0.5), 1.0 if st != "crop" else 0.4, spec.get("grey", 0))
+        if h.get("curl"):  # small curls instead of strands
+            n = x.noise(9, seed, 2)
+            k = np.abs(np.sin(n * 26 + x.noise(4, seed + 1) * 9))
+            x.c[...] = col(c)
+            x.mul(0.55 + 0.75 * k)
+            x.z += k * 0.018
+            x.tint(np.exp(-(((x.N[..., 1] - 0.55) / 0.2) ** 2)) * k, np.clip(col(c) * 1.6 + 0.12, 0, 1), 0.25)
+            x.r[...] = 0.62
+            x.shade = 0.9
+        else:
+            strands(x, q + 8, c, seed, spec.get("gloss", 0.5), 1.0 if st != "crop" else 0.4, spec.get("grey", 0))
+        if spec.get("temples"):  # grey comes at the temples first
+            an = np.abs(np.arctan2(x.X, -x.Z))
+            m_ = np.exp(-(((an - 1.05) / 0.42) ** 2)) * (1 - smooth(x.Y, 0.18, 0.46)) * (0.35 + 0.9 * noise1(q * 60 + 9, seed + 6))
+            x.tint(m_, col((158, 153, 146)), spec["temples"])
+        if h.get("scalp"):  # thin hair combed over: skin between the strands
+            m_ = smooth(x.Y, 0.36, 0.50) * smooth(noise1(q * 46 + 20, seed + 7), 0.42, 0.62)
+            x.tint(m_, col(skin) * 0.92, 0.85)
+            x.z -= m_ * 0.010
         rimd = x.B
         if h.get("fade") or st in ("short", "ring"):
             k = h.get("fade", 0.35)
@@ -207,6 +261,29 @@ def hair(p, spec):
             p.add("Hair", Grid(rope(q, 0.0155, 3, taper=[0.7, 1.0, 0.9, 0.7, 0.15]), ch))
 
 
+def beard_sides(p, face):
+    """the face plates end 55 degrees to the side: from there a beard goes on to the ear as a thin shell"""
+    kind, c = face.get("beard"), face.get("beardcol", (30, 24, 22))
+    if kind not in ("full", "short", "strap"):
+        return
+    from face import SIDE
+    up, down = SIDE[kind]
+    a = np.linspace(np.radians(54.7), np.radians(98), 7)
+    t = (a - a[0]) / (a[-1] - a[0])
+    low = np.interp(t, [0, 0.35, 0.7, 1], [down, down + 0.045, -0.165, -0.050])
+    top = np.interp(t, [0, 0.30, 0.55, 1], [up, up * 0.62, 0.0, 0.012])
+
+    def pb(x):
+        cl.plain(x, c, 0.8)
+        n = noise1(x.A * 26 + 40, p.seed + 3)
+        x.mul(0.86 + 0.24 * n)
+    ch = p.chart("beard", 0.5, 0.34, pb, 0.7)
+    for s in (1, -1):
+        P = np.array([[(-np.sin(s * q) * r, y, -np.cos(q) * r) for y, r in ((lo, 0.600), (lo + 0.006, 0.6065), ((lo + hi) / 2, 0.6075), (hi - 0.006, 0.6065), (hi, 0.600))] for q, lo, hi in zip(a, low, top)])
+        P = P if s > 0 else P[::-1]
+        p.add("Hair", Grid(P, ch))
+
+
 # ================================================================ hats
 def cowboy(p, spec):
     """cattleman crown with three dents, brim rolled up at the sides"""
@@ -252,7 +329,7 @@ def cowboy(p, spec):
     Rx = 0.60 + (1.10 * wide - 0.60) * v
     Rz = 0.65 + (1.16 * wide - 0.65) * v
     ax = np.abs(cx)[:, None]
-    roll = 0.30 * ax ** 2.4 * v ** 1.7 - 0.035 * np.abs(cz)[:, None] ** 3 * v ** 1.5
+    roll = spec.get("roll", 0.30) * ax ** 2.4 * v ** 1.7 - 0.035 * np.abs(cz)[:, None] ** 3 * v ** 1.5
     Q = np.stack([-cx[:, None] * Rx * (1 - 0.10 * ax ** 3 * v), y0 + roll, cz[:, None] * Rz], 2)
     up = np.array([0, 0.013, 0])
     lower = (Q - up)[:, :]  # from the head to the edge below
@@ -284,7 +361,8 @@ def cap(p, spec):
     """baseball cap without any sign. back = True: worn backwards"""
     c = spec.get("color", (50, 52, 56))
     back = spec.get("back", False)
-    P, a = dome(0.742, lambda q: 0.292 + 0.020 * np.cos(q), 0.642, 30, 7, 2.4, 1.03)
+    up_ = spec.get("up", 0.045)
+    P, a = dome(0.758, lambda q: 0.292 + up_ + 0.020 * np.cos(q), 0.642, 30, 7, 2.4, 1.03)
     in_ = P[:, :1] * [0.94, 1, 0.94] + [0, 0.01, 0]
     P = np.concatenate([in_, P], 1)
     s = 1 if back else -1  # direction of the peak
@@ -311,8 +389,8 @@ def cap(p, spec):
         f.fan(0, 0.3, 5, 10, 40, 0.5, 0.05, 0.012, 1.0, 0.3)
         f.paint(x)
         if back:  # the gap over the forehead with its strap
-            d = np.hypot(x.X, (x.Y - 0.31) * 1.25)
-            hole = (d < 0.20) * (x.Z < 0) * (x.Y > 0.355)
+            d = np.hypot(x.X, (x.Y - 0.31 - up_) * 1.25)
+            hole = (d < 0.20) * (x.Z < 0) * (x.Y > 0.355 + up_)
             x.tint(hole.astype(F), col(p.d.get("hair", {}).get("color", (30, 26, 26))) * 0.7, 1)
             rim = np.exp(-(((d - 0.215) / 0.014) ** 2)) * (x.Z < 0)
             x.z += rim * 0.012
@@ -325,7 +403,7 @@ def cap(p, spec):
     v = np.array([0.0, 0.35, 0.72, 1.0])
     L = 0.50 * (1 - 0.42 * (b / 0.86) ** 2)
     R = 0.630 + v[None] * L[:, None]
-    Yv = 0.316 - 0.105 * v[None] ** 1.3 - 0.105 * (b / 0.86)[:, None] ** 2 * (0.35 + v[None])
+    Yv = 0.318 + up_ - 0.070 * v[None] ** 1.3 - 0.095 * (b / 0.86)[:, None] ** 2 * (0.35 + v[None])
     Q = np.stack([s * np.sin(b)[:, None] * R, Yv, s * np.cos(b)[:, None] * R * 1.03], 2)
     up = np.array([0, 0.012, 0])
     low, hi = Q - up, Q + up
@@ -344,15 +422,21 @@ def cap(p, spec):
         cl.edge_wear(x, np.exp(-(((x.B - h / 2) / 0.03) ** 2)), None, 0.8 * spec.get("worn", 0.5))
         x.mul(np.where(x.B < h / 2, 0.72, 1).astype(F))
         cl.dirt(x, np.full_like(x.A, 0.5), (86, 72, 56), 0.4 * spec.get("dirt", 0.4))
+        if spec.get("thumb"):  # a black thumb print on top of the peak
+            u, v_ = x.A + 0.20, x.B - h * 0.70
+            r_ = np.hypot(u / 0.052, v_ / 0.074)
+            ln = 0.5 + 0.5 * np.sin(np.hypot(u, (v_ + 0.03) * 0.8) * 2 * np.pi / 0.0145 + np.sin(u * 60) * 0.4)
+            x.tint((1 - smooth(r_, 0.86, 1.02)) * smooth(ln, 0.25, 0.45), (0.07, 0.06, 0.06), 0.88)
     p.add("Hat", chart_for("peak", V, pv, 0.75))
-    p.add("Hat", Grid(np.stack([np.stack([-np.sin(q) * r, np.full_like(q, y), -np.cos(q) * r], 1) for q in [np.linspace(-np.pi, np.pi, 8)] for r, y in ((0.045, 0.728), (0.042, 0.752), (0.0, 0.757))], 1), p.chart("capbutton", 0.1, 0.05, lambda x: cl.plain(x, sh(c, 0.85), 0.8), 1)))
+    p.add("Hat", Grid(np.stack([np.stack([-np.sin(q) * r, np.full_like(q, y), -np.cos(q) * r], 1) for q in [np.linspace(-np.pi, np.pi, 8)] for r, y in ((0.045, 0.744), (0.042, 0.768), (0.0, 0.773))], 1), p.chart("capbutton", 0.1, 0.05, lambda x: cl.plain(x, sh(c, 0.85), 0.8), 1)))
 
 
 def beanie(p, spec):
     c = spec.get("color", (44, 46, 48))
-    P, a = dome(0.79, lambda q: 0.26, 0.640, 30, 7, 2.3, 1.02)
+    up_ = spec.get("up", 0.075)
+    P, a = dome(0.80, lambda q: 0.26 + up_, 0.640, 30, 7, 2.3, 1.02)
     R = 0.668
-    q = np.stack([np.stack([-np.sin(a) * r, np.full_like(a, y), -np.cos(a) * r * 1.01], 1) for r, y in ((0.60, 0.215), (R * 0.985, 0.205), (R * 1.012, 0.24), (R * 1.018, 0.37), (R * 0.985, 0.412), (0.632, 0.40))], 1)
+    q = np.stack([np.stack([-np.sin(a) * r, np.full_like(a, y + up_), -np.cos(a) * r * 1.01], 1) for r, y in ((0.60, 0.215), (R * 0.985, 0.205), (R * 1.012, 0.24), (R * 1.018, 0.37), (R * 0.985, 0.412), (0.632, 0.40))], 1)
 
     def pt(x):
         f = Folds(x.L, p.seed + 7)
@@ -379,6 +463,7 @@ def hoodup(p, spec):
     ca, sa = np.cos(a)[:, None], np.sin(a)[:, None]
     z = -0.52 + 1.32 * f
     rr = np.interp(f, [0, 0.05, 0.14, 0.32, 0.62, 0.86, 0.95, 1], [0.640, 0.672, 0.690, 0.715, 0.690, 0.50, 0.27, 0.01])
+    rr = rr * (1 + 0.16 * np.clip(-ca, 0, 1) * (f < 0.8))  # round the lower end of the head too
     x = -sa * rr * 0.98
     y = ca * rr * 1.06 * np.where(ca > 0, 1.05, 1) + 0.06 - 0.03 * f + 0.05 * np.clip(ca, 0, 1) * np.exp(-((f - 0.30) / 0.25) ** 2)
     P = np.stack([x, np.maximum(y, -0.60), z + 0.10 * np.clip(-ca, 0, 1) * (1 - f)], 2)
@@ -400,10 +485,11 @@ def hoodup(p, spec):
         cl.seam(x, [(-9, 0.125), (9, 0.125)], 0.008)
         cl.crest_wear(x, 0.35 * spec.get("worn", 0.45))
         cl.dirt(x, np.full_like(x.A, 0.3), k=0.4 * spec.get("dirt", 0.35))
-    p.add("Hat", chart_for("hoodup", P, paint, 0.75))
+    piece = "HoodUp" if spec.get("own") else "Hat"
+    p.add(piece, chart_for("hoodup", P, paint, 0.75), "Head")
     N = normals(P)
     I = (P - N * 0.03)[::-1]
-    p.add("Hat", Grid(I, p.chart("hoodin", 0.3, 0.3, lambda x: cl.plain(x, sh(c, 0.30), 0.9), 0.5)))
+    p.add(piece, Grid(I, p.chart("hoodin", 0.3, 0.3, lambda x: cl.plain(x, sh(c, 0.30), 0.9), 0.5)), "Head")
 
 
 def cloth_mask(p, spec):
@@ -430,28 +516,34 @@ def cloth_mask(p, spec):
 
 
 def glasses(p, spec):
-    """dark = sun glasses, else thin reading glasses (frame only)"""
+    """dark = sun glasses, else thin reading glasses (frame only). up = pushed up on the forehead, cord = hangs on a cord round the neck"""
     dark = spec.get("dark", True)
     c = spec.get("color", (24, 22, 22))
-    r = 0.632
+    yb = spec.get("y", 0.170 if not spec.get("up") else 0.415)
     ch = p.chart("frame", 0.12, 0.30, lambda x: cl.metal(x, c, 0.35) if not spec.get("plastic") else cl.plain(x, c, 0.35), 1)
-    at = lambda ang, y, q=0.0: np.array([-np.sin(ang) * (r + q), y, -np.cos(ang) * (r + q)])
-    yb = spec.get("y", 0.115)
+
+    def at(ang, y, q=0.0):
+        r = float(np.interp(y, MER[:, 1], MER[:, 0])) + 0.028
+        return np.array([-np.sin(ang) * (r + q), y, -np.cos(ang) * (r + q)])
+    X = spec.get("x", 0.250)
     for s in (-1, 1):
-        mid = s * 0.265
+        mid = s * X
         t = np.linspace(0, 2 * np.pi, 13)
-        o = np.stack([at(mid + 0.158 * np.sign(np.cos(q)) * np.abs(np.cos(q)) ** 0.7, yb + (0.082 if dark else 0.070) * np.sign(np.sin(q)) * np.abs(np.sin(q)) ** 0.75) for q in t])
+        o = np.stack([at(mid + 0.165 * np.sign(np.cos(q)) * np.abs(np.cos(q)) ** 0.7, yb + (0.086 if dark else 0.070) * np.sign(np.sin(q)) * np.abs(np.sin(q)) ** 0.75) for q in t])
         p.add("Extra_Glasses", Grid(rope(o, 0.012 if not dark else 0.014, 4, closed=True, up=(0, 0, 1)), ch), "Head")
         if dark:
-            xs = np.linspace(mid - 0.15, mid + 0.15, 5)
-            top = np.stack([[at(q, yb + h * (0.078 if abs(q - mid) < 0.12 else 0.052), -0.002) for h in (-1, 0, 1)] for q in xs])
+            xs = np.linspace(mid - 0.157, mid + 0.157, 5)
+            top = np.stack([[at(q, yb + h_ * (0.082 if abs(q - mid) < 0.12 else 0.056), -0.002) for h_ in (-1, 0, 1)] for q in xs])
             if normals(top)[2, 1][2] > 0:
                 top = top[::-1]
             g = chart_for("lens", top, lambda x: (cl.plain(x, spec.get("lens", (14, 14, 17)), 0.12), x.mul(0.8 + 0.9 * smooth(x.v, 0.4, 1.0)))[1], 0.8)
             p.add("Extra_Glasses", g, "Head")
         arm = np.stack([at(s * q, yb + 0.035 - 0.02 * (q - 0.42), -0.014 * min(1, (q - 0.42) * 2)) for q in np.linspace(0.42, 1.72, 6)])
         p.add("Extra_Glasses", Grid(rope(arm, 0.012, 4), ch), "Head")
-    br = np.stack([at(q, yb + 0.02) for q in np.linspace(-0.11, 0.11, 4)])
+        if spec.get("cord"):
+            q = [at(s * 1.70, yb + 0.005, 0.0), at(s * 1.85, yb - 0.16, 0.012), at(s * 2.05, yb - 0.40, 0.010), at(s * 2.30, -0.52, 0.03)]
+            p.add("Extra_Glasses", Grid(rope(q, 0.008, 4, up=(0, 0, 1)), p.chart("gcord", 0.05, 0.5, lambda x: cl.plain(x, spec["cord"] if isinstance(spec["cord"], (list, tuple)) else (52, 34, 28), 0.8), 0.6)), "Head")
+    br = np.stack([at(q, yb + 0.02) for q in np.linspace(-0.10, 0.10, 4)])
     p.add("Extra_Glasses", Grid(rope(br, 0.012, 4), ch), "Head")
 
 

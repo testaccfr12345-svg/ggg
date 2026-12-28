@@ -1,11 +1,856 @@
---STUB (owner: job UI-TEXT). Client. Real things in the left hand with something to read: phone and paper
+-- THE HIT: real things in his left hand with something to read: phone, paper, photo (ReplicatedStorage.Held, client). No windows: the thing comes up from below, his arm holds it, he may look around.
+-- Held.phone(thread, o)       his phone. thread = list of { from, words, clock, picture }, or nil. "YOU" = he wrote it
+--     o = { who = name on top, now = true: it is up already (the film ends with it) or the clock on it ("22:46"), answer = { a, b } he can send one of them, id = name for Away, cracked = true: Tito's phone, stay = true: only AWAY ends it }
+-- Held.add(from, words, o)    a message comes in (three dots before it), or he writes one, letter by letter. o = { picture = name, clock }. After the last one the phone goes down by itself.
+--     Nothing in his hand: the words stand on the screen like every message
+-- Held.paper(id)              data.papers[id] = { title, kind = "note" | "list" | "book" | "photo", lines, font, below = words under it, page = lines on one page, other_hand = { numbers of the lines somebody else wrote }, sheet = look }
+-- Held.photo(id)              the same with a picture (asset Photo_<id>): first the picture, USE turns it round
+-- Held.close(quick)           what USE does: the next page, the back of the photo, and then away. quick = true: gone at once (a scene, a fall)
+-- Held.word() -> "AWAY" | "TURN" | "NEXT"      what USE does right now
+-- Held.up() -> "phone" | "paper" | false       in his hand and not on its way down
+-- Held.rename(name)           another name stands on the phone from now on
+-- Held.screen(gui, o) -> screen      the picture of a phone on any SurfaceGui with a canvas of 360 x 705 (film, phones that lie somewhere). o = { who, clock, bars = 0..4 }
+--     screen:set(thread) · :add(from, words, { picture, silent }) · :dots(true | false) · :type(words) what he is writing right now, nil = nothing · :who(name) · :clock(text) · :bars(n)
+-- Held.Away                   fires with "phone" or the id of what he put away, "closed" when somebody took it from him with close(true)
+-- Held.Answer                 fires with the number of the answer, when it is sent
+-- It goes down by itself: he is hit, somebody hunts him, he walks on with a paper before his eyes.
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local RS = script.Parent
+local Arms = require(RS:WaitForChild("Arms"))
+local Clock = require(RS:WaitForChild("Clock"))
+local Control = require(RS:WaitForChild("Control"))
+local HudText = require(RS:WaitForChild("HudText"))
+local Late = require(RS:WaitForChild("Late"))
+local Lines = require(RS:WaitForChild("Lines"))
+local Motion = require(RS:WaitForChild("GunMotion"))
+local Places = require(RS:WaitForChild("Places"))
+local Ui = require(RS:WaitForChild("Ui"))
+local player = Players.LocalPlayer
+local V, CF, A, rad = Vector3.new, CFrame.new, CFrame.Angles, math.rad
+local rgb = Color3.fromRGB
+
+-- ============================================================ THE LOOK: all numbers, only here
+local INK = { blue = rgb(38, 52, 104), pen = rgb(44, 62, 122), black = rgb(26, 24, 24), pencil = rgb(74, 70, 66), print = rgb(42, 42, 44), red = rgb(158, 36, 28) }
+local LOOK = {
+	-- place from the eye, studs, x right, y up, -z ahead. hand = the end of his arm on the thing, arm = where the arm comes from
+	phone = { at = CF(-0.42, -0.10, -1.55) * A(rad(-6), rad(4), 0), hand = V(-0.42, -0.45, -0.22), arm = V(-0.55, -1, 0.75), roll = 18, scale = 2.18, glass = V(0.71, 1.39, 0.01), front = 0.068, pace = 9 },
+	paper = { at = CF(-0.02, -0.02, -1.36) * A(rad(-8), 0, rad(1.5)), arm = V(-0.62, -1, 0.62), roll = 18, pace = 9 },
+	below = CF(-0.34, -1.75, 0.3), tilt = A(rad(-42), rad(16), rad(12)), -- where it comes from
+	up = { 2.3, 0.86, 1.9, 0.8 }, down = { 3.1, 0.95, 3.4, 0.95 }, -- springs: Hz and damping of the way, Hz and damping of the wrist, which comes a little later
+	quick = 0.13,
+	sway = 0.055, breath = 0.004, step = 0.011,
+	canvas = 360, high = 705,
+	screen = {
+		ground = rgb(14, 15, 19), line = rgb(46, 48, 56), text = rgb(240, 240, 243), grey = rgb(150, 154, 164), his = rgb(52, 55, 64), mine = rgb(168, 55, 31), warm = rgb(255, 236, 214),
+		size = 38, name = 34, small = 28, corner = 24, wide = 306, edge = 18, pad = { 20, 10 }, gap = 12, top = 160, low = 26, other = 26, field = 84,
+		light = 1.15, glow = { rgb(196, 206, 232), 0.5, 5 },
+	},
+	turn = 0.42, -- a photo goes round
+	-- papers: size in studs, canvas in px, where the words may stand { left, top, right, bottom }, letters from .. to, font and ink when the data says nothing
+	sheet = {
+		note = { size = Vector2.new(1.22, 1.5), canvas = Vector2.new(620, 762), room = { 58, 66, 48, 60 }, letters = { 50, 30 }, font = "Kalam", ink = "blue", color = rgb(222, 214, 194) },
+		list = { size = Vector2.new(1.3, 1.56), canvas = Vector2.new(660, 792), room = { 52, 74, 40, 52 }, letters = { 46, 27 }, font = "PatrickHand", ink = "pencil", color = rgb(224, 219, 204) },
+		book = { size = Vector2.new(1.12, 1.5), canvas = Vector2.new(570, 762), room = { 66, 62, 40, 56 }, letters = { 48, 29 }, font = "PatrickHand", ink = "pencil", color = rgb(228, 222, 204) },
+		board = { size = Vector2.new(1.5, 1.42), canvas = Vector2.new(760, 720), room = { 60, 58, 50, 50 }, letters = { 50, 30 }, font = "PermanentMarker", ink = "black", color = rgb(176, 138, 96) },
+		slip = { size = Vector2.new(0.9, 1.05), canvas = Vector2.new(460, 536), room = { 40, 90, 40, 60 }, letters = { 54, 34 }, font = "RobotoMono", ink = "print", color = rgb(232, 230, 224) },
+		news = { size = Vector2.new(1.36, 1.5), canvas = Vector2.new(690, 762), room = { 52, 52, 44, 48 }, letters = { 54, 30 }, font = "Merriweather", ink = "print", color = rgb(212, 203, 180) },
+		tape = { size = Vector2.new(1.9, 0.5), canvas = Vector2.new(960, 252), room = { 50, 40, 50, 40 }, letters = { 64, 36 }, font = "PermanentMarker", ink = "black", color = rgb(214, 206, 180) },
+		card = { size = Vector2.new(1.5, 1.0), canvas = Vector2.new(760, 508), room = { 70, 80, 60, 60 }, letters = { 70, 40 }, font = "IndieFlower", ink = "black", color = rgb(240, 236, 226) },
+		photo = { size = Vector2.new(1.72, 1.24), canvas = Vector2.new(872, 628), room = { 80, 80, 70, 70 }, letters = { 66, 34 }, font = "PatrickHand", ink = "pencil", color = rgb(232, 229, 220), rim = 34 },
+	},
+	inks = { PatrickHand = "pencil", PermanentMarker = "black", IndieFlower = "blue", Kalam = "pen", Fondamento = "black", RobotoMono = "print", SpecialElite = "print", Merriweather = "print" },
+	other = { font = "IndieFlower", ink = "black", bigger = 1.22 }, -- the second hand on a paper: big, round, friendly
+}
+local DOTS = 0.9 -- seconds he writes before a message comes
+local TYPE = 14 -- own letters a second
+local AFTER = { least = 2.4, plus = 1.2 } -- after the last message: so long, or 1.2 s + letters / 14
+local HUNT = { alert = true, combat = true }
+
 local Held = {}
-function Held.phone(thread, o) end -- thread = list of { from, words, clock }, o = { who = name on top, answer = { a, b }, now = clock }. Yields nothing
-function Held.add(from, words) end
-function Held.paper(id) end
-function Held.photo(id) end
-function Held.close(quick) end
-function Held.up() return false end
-Held.Away = Instance.new("BindableEvent") -- fires with "phone" or the id of the paper
-Held.Answer = Instance.new("BindableEvent") -- fires with the number of the answer
+Held.Away = Instance.new("BindableEvent")
+Held.Answer = Instance.new("BindableEvent")
+local NONE = {}
+local now -- what is in his hand: { kind, id, thing, .. }
+local mix = Late.get("Mix")
+local function sound(name)
+	pcall(mix.at, nil, name)
+end
+local function letters(words)
+	return utf8.len(words) or #words
+end
+
+-- ============================================================ the picture of a phone
+local Screen = {}
+Screen.__index = Screen
+local SANS = "rbxasset://fonts/families/BuilderSans.json"
+local function make(class, parent, props)
+	local o = Instance.new(class)
+	for k, v in props do
+		o[k] = v
+	end
+	o.Parent = parent
+	return o
+end
+local function label(parent, name, words, size, weight, color, more)
+	local l = make("TextLabel", nil, {
+		Name = name, BackgroundTransparency = 1, Text = words, TextSize = size, FontFace = Font.new(SANS, Enum.FontWeight[weight or "Medium"]), TextColor3 = color,
+		TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Center,
+	})
+	for k, v in more or NONE do
+		l[k] = v
+	end
+	l.Parent = parent
+	return l
+end
+function Screen:who(name)
+	self.name = name
+	self.title.Text = name
+end
+function Screen:clock(words)
+	self.time.Text = words
+end
+function Screen:bars(n)
+	for i, b in self.signal do
+		b.BackgroundTransparency = i <= n and 0 or 0.75
+	end
+end
+function Screen:place(soft) -- the newest one is always seen
+	local look = LOOK.screen
+	local y = 0
+	for i, m in self.list do
+		if i > 1 then
+			y += self.list[i - 1].mine == m.mine and look.gap or look.other
+		end
+		m.box.Position = UDim2.fromOffset(m.mine and LOOK.canvas - look.edge - m.w or look.edge, y)
+		y += m.h
+	end
+	local open = LOOK.high - look.top - (self.field.Visible and look.field or look.low)
+	local up = math.min(0, open - y)
+	self.window.Size = UDim2.new(1, 0, 0, open)
+	if soft and up ~= self.scrolled then
+		TweenService:Create(self.inner, TweenInfo.new(0.16, Enum.EasingStyle.Sine), { Position = UDim2.fromOffset(0, up) }):Play()
+	else
+		self.inner.Position = UDim2.fromOffset(0, up)
+	end
+	self.scrolled = up
+end
+function Screen:bubble(mine)
+	local look = LOOK.screen
+	local m = { mine = mine, w = 0, h = 0 }
+	m.box = make("Frame", self.inner, { Name = mine and "Mine" or "His", BackgroundColor3 = mine and look.mine or look.his, BorderSizePixel = 0 })
+	make("UICorner", m.box, { CornerRadius = UDim.new(0, look.corner) })
+	return m
+end
+function Screen:add(from, words, o)
+	o = o or NONE
+	self:dots(false)
+	local look = LOOK.screen
+	local mine = from == "YOU"
+	local m = self:bubble(mine)
+	local w, h = 0, 0
+	local picture = o.picture and Ui.image("Photo_" .. o.picture)
+	if picture and picture ~= "" then
+		w, h = look.wide, math.floor(look.wide * 0.72)
+		local p = make("ImageLabel", m.box, { Name = "Picture", Image = picture, BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Crop, Size = UDim2.fromOffset(w, h) })
+		make("UICorner", p, { CornerRadius = UDim.new(0, look.corner) })
+	end
+	if words and words ~= "" then
+		local pad = look.pad
+		local l = label(m.box, "Text", words, look.size, "Medium", look.text, { TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.fromOffset(look.wide - pad[1] * 2, 1000) })
+		local b = l.TextBounds
+		local tw, th = math.min(math.ceil(b.X) + 2, look.wide - pad[1] * 2), math.ceil(b.Y)
+		l.Size, l.Position = UDim2.fromOffset(tw, th), UDim2.fromOffset(pad[1], h + pad[2])
+		w, h = math.max(w, tw + pad[1] * 2), h + th + pad[2] * 2
+	end
+	m.w, m.h = w, h
+	m.box.Size = UDim2.fromOffset(w, h)
+	table.insert(self.list, m)
+	while #self.list > 14 do
+		table.remove(self.list, 1).box:Destroy()
+	end
+	self:place(#self.list > 1 and not o.silent)
+end
+function Screen:dots(on)
+	local look = LOOK.screen
+	if on and not self.wait then
+		local m = self:bubble(false)
+		m.w, m.h = 112, look.size + look.pad[2] * 2 - 4
+		m.box.Size = UDim2.fromOffset(m.w, m.h)
+		m.dots = {}
+		for i = 1, 3 do
+			local d = make("Frame", m.box, { Name = "Dot" .. i, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 31 + (i - 1) * 25, 0.5, 0), Size = UDim2.fromOffset(13, 13), BackgroundColor3 = look.grey, BorderSizePixel = 0 })
+			make("UICorner", d, { CornerRadius = UDim.new(1, 0) })
+			m.dots[i] = d
+		end
+		self.wait = m
+		table.insert(self.list, m)
+		self:place(true)
+	elseif not on and self.wait then
+		table.remove(self.list, table.find(self.list, self.wait))
+		self.wait.box:Destroy()
+		self.wait = nil
+		self:place()
+	end
+end
+function Screen:type(words)
+	local on = words ~= nil
+	if on ~= self.field.Visible then
+		self.field.Visible = on
+		self:place()
+	end
+	if on and words ~= self.typed then
+		self.typed = words
+		self.writes.Text = words .. "|"
+	end
+end
+function Screen:step(t) -- the dots take turns
+	local w = self.wait
+	if w then
+		local i = math.floor(t / 0.35) % 3 + 1
+		if i ~= w.at then
+			w.at = i
+			for n, d in w.dots do
+				d.BackgroundTransparency = n == i and 0 or 0.6
+			end
+		end
+	end
+end
+function Screen:set(thread)
+	for _, m in self.list do
+		m.box:Destroy()
+	end
+	table.clear(self.list)
+	self.wait = nil
+	for _, m in thread or NONE do
+		self:add(m[1], m[2], { picture = m[4], silent = true })
+	end
+	self:place()
+end
+function Held.screen(gui, o)
+	o = o or NONE
+	local look = LOOK.screen
+	local self = setmetatable({ gui = gui, list = {}, signal = {}, scrolled = 0 }, Screen)
+	self.root = make("Frame", gui, { Name = "Screen", Size = UDim2.fromScale(1, 1), BackgroundColor3 = look.ground, BorderSizePixel = 0, ClipsDescendants = true })
+	self.time = label(self.root, "Clock", o.clock or "", look.small, "Bold", look.text, { Position = UDim2.fromOffset(24, 18), Size = UDim2.fromOffset(140, 32) })
+	for i = 1, 4 do
+		self.signal[i] = make("Frame", self.root, { Name = "Bar" .. i, BackgroundColor3 = look.text, BorderSizePixel = 0, Size = UDim2.fromOffset(6, 6 + i * 4), AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromOffset(292 + i * 9, 44) })
+	end
+	self.title = label(self.root, "Who", o.who or "", look.name, "Bold", look.text, { Position = UDim2.fromOffset(20, 80), Size = UDim2.fromOffset(320, 44), TextXAlignment = Enum.TextXAlignment.Center })
+	make("Frame", self.root, { Name = "Line", Position = UDim2.fromOffset(0, 140), Size = UDim2.new(1, 0, 0, 2), BackgroundColor3 = look.line, BorderSizePixel = 0 })
+	self.window = make("Frame", self.root, { Name = "Window", BackgroundTransparency = 1, ClipsDescendants = true, Position = UDim2.fromOffset(0, look.top), Size = UDim2.new(1, 0, 0, LOOK.high - look.top - look.low) })
+	self.inner = make("Frame", self.window, { Name = "List", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) })
+	self.field = make("Frame", self.root, { Name = "Field", Visible = false, BackgroundColor3 = look.ground, BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, look.field) })
+	make("Frame", self.field, { Name = "Line", Size = UDim2.new(1, 0, 0, 2), BackgroundColor3 = look.line, BorderSizePixel = 0 })
+	self.writes = label(self.field, "Writes", "", look.size - 4, "Medium", look.text, { Position = UDim2.fromOffset(24, 10), Size = UDim2.new(1, -48, 1, -18), TextTruncate = Enum.TextTruncate.None, ClipsDescendants = true })
+	self:bars(o.bars or 4)
+	return self
+end
+
+-- ============================================================ the things themselves
+local box -- the folder in front of his eyes
+local function folder()
+	if not box then
+		box = Instance.new("Folder")
+		box.Name = "Held"
+	end
+	return box
+end
+local function quiet(p)
+	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+	return p
+end
+local function gui(part, face, canvas, influence)
+	return make("SurfaceGui", part, {
+		Name = "Gui", Face = face, SizingMode = Enum.SurfaceGuiSizingMode.FixedSize, CanvasSize = canvas, LightInfluence = influence, Brightness = 1, ClipsDescendants = true, ResetOnSpawn = false,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+	})
+end
+local function thing(parts) -- parts = { { part, place in the thing } }
+	local t = { parts = parts }
+	function t.put(cf)
+		for _, p in parts do
+			p[1].CFrame = cf * p[2]
+		end
+	end
+	function t.show(on)
+		for _, p in parts do
+			p[1].Parent = on and folder() or nil
+		end
+	end
+	return t
+end
+local phones = {}
+local function phoneOf(cracked) -- Body out of the build, the glass is a part of our own with the picture on it
+	local key = cracked and "cracked" or "his"
+	if phones[key] then
+		return phones[key]
+	end
+	local look = LOOK.phone
+	local parts = {}
+	local from = RS:FindFirstChild("HeldThings") and RS.HeldThings:FindFirstChild("Phone")
+	if from then
+		for _, p in from:GetChildren() do
+			if p:IsA("BasePart") and (p.Name ~= "Cracks" or cracked) and p.Name ~= "Screen" then
+				local c = quiet(p:Clone())
+				table.insert(parts, { c, p.CFrame })
+			end
+		end
+	else
+		local body = quiet(make("Part", nil, { Name = "Body", Size = V(0.8, 1.64, 0.12), Color = rgb(23, 23, 26), Material = Enum.Material.SmoothPlastic }))
+		table.insert(parts, { body, CF(0, 0, 0) })
+	end
+	local glass = quiet(make("Part", nil, { Name = "Display", Size = look.glass, Color = rgb(8, 9, 12), Material = Enum.Material.SmoothPlastic }))
+	table.insert(parts, { glass, CF(0, 0, look.front) })
+	local s = LOOK.screen
+	local g = gui(glass, Enum.NormalId.Back, Vector2.new(LOOK.canvas, LOOK.high), 0)
+	g.Brightness = s.light
+	local lamp = make("SurfaceLight", glass, { Name = "Glow", Face = Enum.NormalId.Back, Color = cracked and s.warm or s.glow[1], Brightness = s.glow[2], Range = s.glow[3], Angle = 130, Shadows = false })
+	local t = thing(parts)
+	t.lamp = lamp
+	t.screen = Held.screen(g, NONE)
+	if cracked then
+		t.screen.root.BackgroundColor3 = s.ground:Lerp(s.warm, 0.05)
+	end
+	phones[key] = t
+	return t
+end
+local sheets = {}
+local function sheetOf(kind) -- a sheet with two sides
+	if sheets[kind] then
+		return sheets[kind]
+	end
+	local look = LOOK.sheet[kind]
+	local from = RS:FindFirstChild("HeldThings") and (RS.HeldThings:FindFirstChild("Sheet_" .. kind) or RS.HeldThings:FindFirstChild("Sheet_note"))
+	local paper
+	if from then
+		paper = quiet(from:Clone())
+		paper.Size = V(look.size.X, look.size.Y, from.Size.Z)
+	else
+		paper = quiet(make("Part", nil, { Name = "Sheet", Size = V(look.size.X, look.size.Y, 0.012), Color = look.color, Material = Enum.Material.SmoothPlastic }))
+	end
+	local plate = quiet(make("Part", nil, { Name = "Words", Size = V(look.size.X, look.size.Y, 0.002), Transparency = 1 }))
+	local t = thing({ { paper, CF() }, { plate, CF() } })
+	t.look = look
+	t.front, t.back = gui(plate, Enum.NormalId.Back, look.canvas, 0.35), gui(plate, Enum.NormalId.Front, look.canvas, 0.35)
+	t.front.ZOffset, t.back.ZOffset = 0.02, 0.02
+	sheets[kind] = t
+	return t
+end
+
+-- ===== what stands on a paper
+local function family(name, weight)
+	return Font.new("rbxasset://fonts/families/" .. name .. ".json", Enum.FontWeight[weight or "Regular"])
+end
+local function cells(words) -- three blanks and more are a new column
+	local list = {}
+	for c in string.gmatch(words .. "   ", "(.-)%s%s%s+") do
+		table.insert(list, c)
+	end
+	return #list > 0 and list or { "" }
+end
+local function rough(seed) -- the same little unevenness every time he takes the same paper
+	return (math.sin(seed * 12.9898) * 43758.5453) % 1 - 0.5
+end
+local function write(t, side, data, from, to) -- lines from .. to of the paper on this side of it
+	side:ClearAllChildren()
+	local look = t.look
+	local room = look.room
+	local wide, high = look.canvas.X - room[1] - room[3], look.canvas.Y - room[2] - room[4]
+	local font = data.font or look.font
+	local ink = INK[data.ink or LOOK.inks[font] or look.ink]
+	local rows, many = {}, 0
+	for i = from, to do
+		local other = data.other_hand and table.find(data.other_hand, i) ~= nil
+		local r = { cells = cells(data.lines[i] or ""), other = other, n = i }
+		many = math.max(many, #r.cells)
+		table.insert(rows, r)
+	end
+	for _, r in rows do
+		r.labels = {}
+		for c, words in r.cells do
+			r.labels[c] = make("TextLabel", side, {
+				Name = "Line" .. r.n .. "_" .. c, BackgroundTransparency = 1, Text = words, FontFace = family(r.other and LOOK.other.font or font), TextColor3 = r.other and INK[LOOK.other.ink] or ink,
+				TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true,
+			})
+		end
+	end
+	local size, y = look.letters[1], 0
+	while true do -- as big as it fits
+		local col, x = {}, 0
+		for c = 1, many - 1 do -- the last column takes what is left
+			local w = 0
+			for _, r in rows do
+				if #r.cells > c then
+					local l = r.labels[c]
+					l.TextSize, l.Size = size, UDim2.fromOffset(2000, 200)
+					w = math.max(w, l.TextBounds.X)
+				end
+			end
+			col[c] = x
+			x += math.ceil(w) + size * 0.7
+		end
+		col[many] = x
+		y = 0
+		local fits = x < wide * 0.72 or many == 1
+		for _, r in rows do
+			local s = math.floor(size * (r.other and LOOK.other.bigger or 1))
+			local tall = 0
+			for c, l in r.labels do
+				local last = c == #r.cells
+				local left = #r.cells == 1 and 0 or col[c]
+				local w = last and wide - left or (col[c + 1] or wide) - left
+				l.TextSize, l.Size = s, UDim2.fromOffset(w, 900)
+				local b = l.TextBounds
+				tall = math.max(tall, b.Y)
+				if b.X > w + 1 then
+					fits = false
+				end
+				l.Position = UDim2.fromOffset(room[1] + left, room[2] + y)
+			end
+			if r.cells[1] == "" and #r.cells == 1 then
+				tall = s * 0.6
+			end
+			r.y, r.tall = y, tall
+			y += tall + size * 0.14
+		end
+		if fits and y <= high or size <= look.letters[2] then
+			break
+		end
+		size -= 2
+	end
+	local down = math.max(0, (high - y) * (#rows <= 3 and 0.42 or 0.12)) -- few words stand in the middle
+	for _, r in rows do
+		for c, l in r.labels do
+			l.Size = UDim2.fromOffset(l.Size.X.Offset, math.ceil(r.tall) + 4)
+			l.Position += UDim2.fromOffset(math.floor(rough(r.n * 7 + c) * size * 0.16), math.floor(down + rough(r.n * 3 + c) * size * 0.1))
+			l.Rotation = rough(r.n * 5 + c) * (LOOK.inks[font] == "print" and 0.1 or 1.1)
+		end
+	end
+end
+
+-- ============================================================ up and down
+local atOnce -- something else comes into his hand, further down
+local function lower(quick, say) -- it goes down. say = what Away tells
+	local n = now
+	if not n or n.falls then
+		return
+	end
+	n.falls = quick and LOOK.quick or 1
+	n.say = say
+	n.quick = quick
+	if n.kind == "phone" then
+		n.thing.screen:type(nil)
+	end
+	HudText.keys(false)
+	if quick == 0 then
+		n.gone()
+	else
+		sound(n.kind == "phone" and "phone_down" or "paper_down")
+	end
+end
+local function gone(n) -- out of the picture
+	if n.out then
+		return
+	end
+	n.out = true
+	n.thing.show(false)
+	if now == n then
+		now = nil
+		HudText.keys(false)
+	end
+	if n.token and n.token.alive then
+		n.token:free()
+	end
+	Held.Away:Fire(n.say or n.id)
+end
+local function help(n) -- keys and pad: on the glass the button USE says it
+	if Ui.touch() then
+		HudText.keys(false)
+	else
+		HudText.keys({ { "E", Held.word(), pad = "ButtonX" } }, 1e6)
+	end
+end
+local function raise(n, already)
+	local token
+	token = Control.take("read", { "arms", "act" }, {
+		tag = n.kind, pace = LOOK[n.kind].pace, longest = 600,
+		lost = function() -- a takedown, a scene, a fall: his hands are somewhere else
+			if n.token == token then
+				n.token = nil
+				n.say = n.say or n.id
+				n.gone()
+			end
+		end,
+	})
+	if not token then
+		return false
+	end
+	n.token = token
+	n.gone = function()
+		gone(n)
+	end
+	n.way, n.wrist = { p = already and 1 or 0, v = 0 }, { p = already and 1 or 0, v = 0 }
+	n.sway = Motion.vec()
+	n.look = workspace.CurrentCamera.CFrame
+	n.t, n.walk = 0, 0
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	n.from = root and root.Position
+	now = n
+	n.thing.show(true)
+	if folder().Parent ~= workspace.CurrentCamera then
+		folder().Parent = workspace.CurrentCamera
+	end
+	if not already then
+		sound(n.kind == "phone" and "phone_up" or "paper_up")
+	end
+	help(n)
+	return true
+end
+local function put(n, dt, eye) -- where it is in this frame, and his arm on it
+	local look = LOOK[n.kind]
+	local goal = n.falls and 0 or 1
+	local s = n.falls and LOOK.down or LOOK.up
+	local faster = n.quick and 2.2 or 1
+	local u = Motion.spring(n.way, goal, s[1] * faster, s[2], dt)
+	local w = Motion.spring(n.wrist, goal, s[3] * faster, s[4], dt)
+	n.t += dt
+	-- it hangs a little behind his look
+	local d = n.look:ToObjectSpace(eye)
+	n.look = eye
+	local l = d.LookVector
+	local rate = V(math.clamp(l.Y, -0.3, 0.3), math.clamp(-l.X, -0.3, 0.3), 0) / math.max(dt, 1 / 240)
+	local lag = Motion.spring(n.sway, V(math.clamp(rate.X, -4, 4), math.clamp(rate.Y, -4, 4), 0) * -LOOK.sway, 3.2, 0.75, dt)
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	local v = root and (root.AssemblyLinearVelocity * V(1, 0, 1)).Magnitude or 0
+	n.walk += v * dt * 0.62
+	local bob = LOOK.step * math.min(1, v / 9)
+	local rest = look.at * CF(lag.Y * 0.35 + math.sin(n.walk) * bob * 0.5, LOOK.breath * math.sin(n.t * 1.6) - math.abs(math.cos(n.walk)) * bob - lag.X * 0.35, 0) * A(lag.X * 0.5, lag.Y * 0.6, 0)
+	local below = CF(LOOK.below.Position * (1 - u))
+	local P = eye * below * rest * CF():Lerp(LOOK.tilt, 1 - w)
+	local turned = n.turn or 0 -- a photo goes round
+	n.thing.put(turned == 0 and P or P * CF(0, math.sin(turned) * 0.05, math.sin(turned) * 0.1) * A(0, turned, 0))
+	local hand = n.hand or look.hand
+	local E = P * hand
+	local left = Arms.block(E, E + eye:VectorToWorldSpace(look.arm), 1, look.roll)
+	local right
+	if n.right then
+		local R = P * n.right
+		right = Arms.block(R, R + eye:VectorToWorldSpace(look.arm * V(-1, 1, 1)), 1, -look.roll)
+	end
+	Arms.pose("read", right, left)
+	return u
+end
+
+-- ===== what comes in while it is up
+local function later(n) -- when it may go down by itself
+	n.idle = 0
+end
+local function work(n, t, dt) -- one after the other: dots, the message, his own words
+	local s = n.thing.screen
+	s:step(t)
+	local job = n.jobs[1]
+	if not job then
+		if n.answer and n.way.p > 0.9 and not n.asked then
+			n.asked = true
+			task.spawn(function()
+				local i = HudText.choice(n.answer)
+				if now == n and not n.falls then
+					n.sent = i
+					table.insert(n.jobs, { from = "YOU", words = n.answer[i] or "", answer = i })
+				end
+			end)
+		end
+		if not n.stay and not (n.answer and not n.sent) and n.way.p > 0.9 then
+			n.idle += dt
+			if n.idle > n.rest then
+				lower(false)
+			end
+		end
+		return
+	end
+	n.idle = 0
+	if n.way.p < 0.85 then
+		return
+	end
+	if not job.at then
+		job.at = t
+		if job.from ~= "YOU" then
+			s:dots(true)
+		end
+	end
+	local since = t - job.at
+	if job.from == "YOU" then
+		local count = math.min(letters(job.words), math.floor(since * TYPE))
+		if count ~= job.count then
+			job.count = count
+			s:type(string.sub(job.words, 1, (utf8.offset(job.words, count + 1) or #job.words + 1) - 1))
+			sound("phone_key")
+		end
+		if since < letters(job.words) / TYPE + 0.28 then
+			return
+		end
+		s:type(nil)
+	elseif since < DOTS then
+		return
+	end
+	table.remove(n.jobs, 1)
+	s:add(job.from, job.words, { picture = job.picture })
+	sound(job.from == "YOU" and "phone_sent" or "phone_buzz")
+	if job.words ~= "" then
+		HudText.tell(job.words, job.from, 1.2 + letters(job.words) / 14)
+	end
+	n.rest = math.max(AFTER.least, AFTER.plus + letters(job.words) / 14)
+	n.idle = 0
+	if job.answer then
+		n.answer = nil
+		Held.Answer:Fire(job.answer)
+	end
+end
+local hunted, huntAt = false, 0
+local function hunt(t) -- somebody is after him
+	if t - huntAt > 0.3 then
+		huntAt, hunted = t, false
+		local men = workspace:FindFirstChild("Enemies")
+		for _, m in men and men:GetChildren() or NONE do
+			if HUNT[m:GetAttribute("State")] and not m:GetAttribute("Dead") and not m:GetAttribute("Killed") then
+				hunted = true
+				break
+			end
+		end
+	end
+	return hunted
+end
+RunService:BindToRenderStep("Held", Enum.RenderPriority.Camera.Value + 3, function(dt)
+	local n = now
+	if not n or Control.still() then
+		return
+	end
+	dt = math.min(dt, 0.1)
+	local eye = workspace.CurrentCamera.CFrame
+	if n.turning then
+		n.turning = math.min(1, n.turning + dt / LOOK.turn)
+		local u = n.turning
+		n.turn = math.pi * u * u * (3 - 2 * u)
+		if u >= 1 then
+			n.turning = nil
+		end
+	end
+	local u = put(n, dt, eye)
+	if n.falls then
+		n.falls -= dt
+		if u < 0.02 or n.falls <= 0 and (n.quick or u < 0.1) or n.falls < -1 then
+			n.gone()
+		end
+		return
+	end
+	if n.kind == "phone" then
+		work(n, Clock.now(), dt)
+	end
+	if now ~= n or n.falls then
+		return
+	end
+	if hunt(Clock.now()) then
+		lower(true)
+	elseif n.kind == "paper" and n.from and n.t > 0.5 then
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if root and ((root.Position - n.from) * V(1, 0, 1)).Magnitude > 1.6 then -- he walks on
+			lower(false)
+		end
+	end
+end)
+task.spawn(function() -- a hit: he drops what he reads
+	local hit = RS:WaitForChild("PlayerHit", 60)
+	if hit and hit:IsA("RemoteEvent") then
+		hit.OnClientEvent:Connect(function()
+			lower(true)
+		end)
+	end
+end)
+Ui.changed:Connect(function()
+	if now and not now.falls then
+		help(now)
+	end
+end)
+
+-- ============================================================ phone
+local start -- when the clock of the part began to run
+local function clockNow() -- the clock of the part and what has gone by since
+	local c = Places.data().clock
+	local h, m = string.match(type(c) == "string" and c or "", "^(%d+):(%d+)")
+	if not h then
+		return ""
+	end
+	start = start or Clock.now()
+	local all = tonumber(h) * 60 + tonumber(m) + math.floor((Clock.now() - start) / 60)
+	return string.format("%02d:%02d", all // 60 % 24, all % 60)
+end
+workspace:GetAttributeChangedSignal("Mission"):Connect(function()
+	start = nil
+end)
+function Held.phone(thread, o)
+	o = o or NONE
+	local clock = type(o.now) == "string" and o.now or nil
+	if not clock and thread and #thread > 0 and thread[#thread][3] and thread[#thread][3] ~= "now" then
+		clock = thread[#thread][3]
+	end
+	if now and now.kind == "phone" and not now.falls then -- it is up: another talk on the same glass
+		local n = now
+		n.id = o.id or n.id
+		n.thing.screen:who(o.who or n.thing.screen.name or "")
+		n.thing.screen:set(thread)
+		n.answer, n.asked, n.sent, n.stay = o.answer, nil, nil, o.stay or o.id ~= nil
+		later(n)
+		return
+	elseif now then
+		atOnce(now)
+	end
+	local t = phoneOf(o.cracked)
+	local s = t.screen
+	s:who(o.who or "")
+	s:clock(clock or clockNow())
+	s:type(nil)
+	s:dots(false)
+	s:set(thread)
+	local n = { kind = "phone", id = o.id or "phone", thing = t, jobs = {}, answer = o.answer, stay = o.stay or o.id ~= nil, idle = 0, rest = AFTER.least + 1 }
+	raise(n, o.now == true)
+end
+function Held.add(from, words, o)
+	o = o or NONE
+	local n = now
+	if n and n.kind == "phone" and not n.falls then
+		if o.clock then
+			n.thing.screen:clock(o.clock)
+		end
+		table.insert(n.jobs, { from = from, words = words or "", picture = o.picture })
+	elseif words and words ~= "" then -- his hands are full: he hears it buzz and reads it like all the others
+		HudText.tell(words, from, 1.2 + letters(words) / 14)
+	end
+end
+function Held.rename(name)
+	for _, t in phones do
+		t.screen:who(name)
+	end
+end
+
+-- ============================================================ paper and photo
+local SHEET = { ticket = "slip", S2 = "board", news_marco = "news", news_elena = "news", card = "card", note = "tape" } -- papers that are no ordinary sheet
+local function kindOf(id, p)
+	if p.sheet and LOOK.sheet[p.sheet] then
+		return p.sheet
+	elseif SHEET[id] and p.kind ~= "photo" then
+		return SHEET[id]
+	end
+	return LOOK.sheet[p.kind or "note"] and p.kind or "note"
+end
+local function page(n) -- which lines stand on the page that is open
+	local p = n.data
+	local per = p.page or #p.lines
+	return (n.page - 1) * per + 1, math.min(#p.lines, n.page * per)
+end
+local function read(id, photo)
+	local p = Lines.word("papers", id)
+	if not p then
+		warn("Held: nobody wrote the paper " .. tostring(id))
+		Held.Away:Fire(id) -- nobody waits for it for ever
+		return
+	end
+	if now then
+		atOnce(now)
+	end
+	local lines = {}
+	for _, l in p.lines or NONE do
+		if type(l) == "string" and not string.match(l, "^%(small, below") then -- an old stage direction is no writing
+			table.insert(lines, l)
+		end
+	end
+	p = table.clone(p)
+	p.lines = lines
+	local kind = photo and "photo" or kindOf(id, p)
+	local t = sheetOf(kind)
+	local n = { kind = "paper", id = id, thing = t, data = p, page = 1, pages = p.page and math.max(1, math.ceil(#lines / p.page)) or 1 }
+	t.back:ClearAllChildren()
+	if kind == "photo" then
+		local picture = Ui.image("Photo_" .. tostring(p.photo or id))
+		n.back = #lines > 0
+		if picture ~= "" then
+			t.front:ClearAllChildren()
+			local rim = t.look.rim
+			make("ImageLabel", t.front, { Name = "Picture", Image = picture, BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Crop, Position = UDim2.fromOffset(rim, rim), Size = UDim2.new(1, -2 * rim, 1, -2 * rim) })
+			if n.back then
+				write(t, t.back, p, 1, #lines)
+			end
+			n.canTurn = n.back
+		else -- no picture yet: the back tells the story
+			write(t, t.front, p, 1, #lines)
+		end
+	else
+		write(t, t.front, p, page(n))
+	end
+	local size = t.look.size
+	n.hand = V(-size.X / 2 + 0.03, -size.Y * 0.3, -0.11)
+	if size.X > 1.2 then
+		n.right = V(size.X / 2 - 0.03, -size.Y * 0.34, -0.11)
+	end
+	if not raise(n) then
+		Held.Away:Fire(id)
+		return
+	end
+	if p.below then
+		task.delay(0.9, function()
+			if now == n and not n.falls then
+				HudText.tell(p.below, nil, 2 + letters(p.below) / 14)
+			end
+		end)
+	end
+end
+function atOnce(n)
+	n.falls, n.say = 0, n.say or n.id
+	n.gone()
+end
+function Held.paper(id)
+	local p = Lines.word("papers", id)
+	read(id, p and p.kind == "photo")
+end
+function Held.photo(id)
+	read(id, true)
+end
+function Held.word()
+	local n = now
+	if n and n.kind == "paper" then
+		if n.canTurn then
+			return "TURN"
+		elseif n.page < n.pages then
+			return "NEXT"
+		end
+	end
+	return "AWAY"
+end
+function Held.close(quick)
+	local n = now
+	if not n or n.falls and not quick then
+		return
+	end
+	if quick then
+		n.falls, n.say = 0, "closed"
+		HudText.keys(false)
+		n.gone()
+	elseif n.canTurn then
+		n.canTurn = nil
+		n.turning = 0
+		sound("paper_turn")
+		help(n)
+	elseif n.kind == "paper" and n.page < n.pages then
+		n.page += 1
+		write(n.thing, n.thing.front, n.data, page(n))
+		sound("paper_turn")
+		help(n)
+	else
+		lower(false)
+	end
+end
+function Held.up()
+	return now ~= nil and not now.falls and now.kind or false
+end
 return Held

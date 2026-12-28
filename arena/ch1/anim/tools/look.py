@@ -7,7 +7,7 @@ import numpy as np
 import draw
 
 
-THINGS = "none phone light pistol rifle shotgun uzi box bag knife book cup laptop handset broom umbrella key paper lightpistol".split()
+THINGS = "none phone light pistol rifle shotgun uzi box bag knife book cup laptop handset broom umbrella key paper lightpistol radio sack shovel".split()
 D, M, W = (36, 37, 42), (92, 66, 44), (190, 196, 204)
 BOXES = {
     "phone": [((0.367, 0.05, 0.75), (0, 0, 0), D), ((0.32, 0.02, 0.62), (0, 0.03, 0), (120, 170, 220))],
@@ -26,6 +26,9 @@ BOXES = {
     "key": [((0.1, 0.05, 0.3), (0, 0, 0), W)],
     "laptop": [((1.25, 0.07, 0.9), (0, 0, 0), D)],
     "broom": [((0.09, 4.4, 0.09), (0, -0.6, 0), M), ((1.2, 0.35, 0.25), (0, -2.9, 0), D)],
+    "radio": [((0.26, 0.62, 0.16), (0, 0, 0), D), ((0.05, 0.4, 0.05), (0.08, 0.48, 0), D)],
+    "sack": [((0.95, 0.62, 1.9), (0, 0, 0), (196, 188, 170))],
+    "shovel": [((0.1, 3.6, 0.1), (0, -0.2, 0), M), ((0.8, 1.0, 0.1), (0, -2.4, 0), W)],
     "umbrella": [((0.07, 3.4, 0.07), (0, 1.2, 0), D), ((3.2, 0.12, 3.2), (0, 2.9, 0), D)],
 }
 BOXES["lightpistol"] = BOXES["pistol"]

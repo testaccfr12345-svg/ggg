@@ -29,7 +29,7 @@ return {
 				{ "look", "TOM", "you" }, { "talk", "TOM", { "A1", 0.4, "Y1", 0.3, "A2" } }, -- three people in one talk: the line knows who says it
 				{ "act", "TOM", "point", 1.2, { look = "ANA" } }, { "walk", "TOM", "TomWalk", 4, wait = true },
 				{ "chatter", "ANA", { "B2", "B3" }, every = { 2, 4 } }, { "talk", "radio", { "E1" } }, { "line", "E2", "Phone", wait = true },
-				{ "sound", "phone_ring", "Phone" }, { "mark", "ANA", 3 }, { "caption", "key" }, { "toast", "+1" }, { "hint" }, { "thunder", 1 }, { "shake", 0.4 },
+				{ "sound", "phone_ring", "Phone" }, { "mark", "ANA", 3 }, { "caption", "key" }, { "toast", "+1" }, { "hint" }, { "teach", "walk" }, { "thunder", 1 }, { "shake", 0.4 },
 				{ "peace", "off" }, { "flag", "told" },
 			},
 			on = {
@@ -64,7 +64,7 @@ return {
 				["down:GUARD"] = { { "clock", 20 }, { "boss", "GUARD", false }, { "alarm", "on" }, { "wave", 2, 2 }, { "reinforce", "wave", { "Wave1", "Wave2" } }, { "reinforce", "late", { "Wave1" }, kind = "Gunman", n = 1 } },
 				["dead:wave"] = { { "alarm", "off" }, { "clock", false }, { "flag", "wave" } },
 				["use:bag1"] = { { "count", "bags", 1, 3, "BAGS" } }, ["use:bag2"] = { { "count", "bags", "+1", 3, "BAGS" } }, ["use:bag3"] = { { "count", "bags", "+1", 3, "BAGS" } },
-				["count:bags:3"] = { { "clear" }, { "go", "ride" } },
+				["count:bags:3"] = { { "count", "bags", false }, { "clear" }, { "go", "ride" } },
 			},
 		},
 		ride = { -- cars
@@ -78,15 +78,16 @@ return {
 		church = { -- another map, a scene, the end
 			enter = {
 				{ "map", "Map_LabB", "Church" }, { "checkpoint", "Church", now = true }, { "spawn", "PRIEST" }, { "talk", "PRIEST", { "P1" } },
-				{ "choice", "price", wait = true }, function(G)
+				{ "choice", "tap", none = 2, wait = true }, { "choice", "price", wait = true }, function(G) -- none = he may say nothing: chose:tap:0
 					if G.chose.price == 1 then -- one after the other: G.play waits, G.run does not
 						G.play({ { "fact", "paid", true }, { "toast", "PAID" } })
 					end
 				end,
-				{ "glass", "on" }, { "wait", 0.4 }, { "glass", "off" }, { "scope", "on" }, { "wait", 0.4 }, { "scope", "off" },
+				{ "glass", "on" }, { "wait", 0.4 }, { "glass", "off" }, { "scope", "on" }, { "ring", 0.3 }, { "sign", "PRIEST", "on" }, { "wait", 0.4 }, { "sign" }, { "scope", "off" },
 				{ "take", "Knife" }, { "carry", { "USP Compact" } }, { "text", "T4", "T5", hand = true, wait = true }, { "fade", "out", 0.3, wait = true }, { "scene", "labscene", wait = true }, { "fade", "in", 0.3 },
 				{ "card", "lab" }, { "save" }, { "finish" },
 			},
+			on = { ["chose:tap:0"] = { { "fact", "saidNothing" } } },
 		},
 	},
 }

@@ -14,9 +14,9 @@ local Clock, Places, Lines, Drive = require(RS:WaitForChild("Clock")), require(R
 local Control = require(RS:WaitForChild("Control"))
 -- a module that is missing, slow or broken costs what it shows, not the mission
 local Late = require(RS:WaitForChild("Late"))
-Late.wait({ "HudText", "Held", "Menus", "Loader", "Voice", "Stage", "Film", "Puzzle", "Scope", "Aware", "Wheel" }, 10)
+Late.wait({ "HudText", "Held", "Menus", "Loader", "Voice", "Stage", "Film", "Puzzle", "Scope", "Aware", "Wheel", "Settings" }, 10)
 local HudText, Held, Menus, Loader, Voice = Late.get("HudText"), Late.get("Held"), Late.get("Menus"), Late.get("Loader"), Late.get("Voice")
-local Stage, Film, Puzzle, Scope = Late.get("Stage"), Late.get("Film"), Late.get("Puzzle"), Late.get("Scope")
+local Stage, Puzzle, Scope = Late.get("Stage"), Late.get("Puzzle"), Late.get("Scope")
 local function call(name, fn, ...) -- a function that the module may not have
 	if Late.has(name, fn) then
 		return Late.get(name)[fn](...)
@@ -138,6 +138,26 @@ function SHOW.mark(a)
 end
 function SHOW.hint(a)
 	HudText.hint(a[2] or workspace:GetAttribute("Beat"))
+end
+-- one line of help about his own hands, once in his life: { "teach", "crouch" }. Key, word, pad (a finger sees only the word). The fists teach theirs by themselves
+local TEACH = {
+	look = { { "MOUSE", "LOOK", pad = "Thumbstick2" } },
+	walk = { { "W A S D", "WALK", pad = "Thumbstick1" }, { "LeftShift", "RUN", pad = "ButtonL3" } },
+	crouch = { { "C", "CROUCH", pad = "ButtonB" } },
+	gun = { { "LeftMouse", "FIRE", pad = "ButtonR2" }, { "RightMouse", "AIM", pad = "ButtonL2" }, { "R", "RELOAD", pad = "ButtonX" } },
+	swap = { { "Q", "HOLD FOR ALL WEAPONS", pad = "ButtonY" } },
+}
+local taught, knows = -9, {}
+function SHOW.teach(a)
+	local id = a[2]
+	local list = TEACH[id]
+	if not list then
+		warn("MissionClient: nothing to teach about " .. tostring(id))
+	elseif not knows[id] and not call("Settings", "seen", "teach_" .. id) and os.clock() - taught > 6 then -- never two within 6 s
+		knows[id], taught = true, os.clock()
+		call("Settings", "see", "teach_" .. id)
+		HudText.keys(list, 5)
+	end
 end
 function SHOW.line(a, o) -- a voice from a place, the radio, the phone
 	local where = a[3]
@@ -279,7 +299,7 @@ function SHOW.timer(a)
 	HudText.timer(a[2] or false, a[3])
 end
 function SHOW.count(a)
-	HudText.count(a[2], a[3], a[4], a[5])
+	HudText.count(a[2], a[3], a[4], a[5]) -- key, how many, of how many, what
 end
 function SHOW.boss(a)
 	if a[3] then
@@ -290,6 +310,12 @@ function SHOW.boss(a)
 end
 function SHOW.wave(a)
 	HudText.wave(a[2], a[3])
+end
+function SHOW.ring(a) -- a thin ring closes around the cross: { "ring", seconds, how long it stays shut }
+	call("Scope", "ring", a[2] or 1, a[3])
+end
+function SHOW.sign(a) -- he has been seen through the glass: { "sign", WHO, "on" | "off" }, { "sign" } = nobody has one
+	call("Scope", "mark", a[2], a[3] ~= "off" and a[3] ~= false)
 end
 for _, name in ipairs({ "hack", "pick", "dial" }) do
 	SHOW[name] = function(a, o)
@@ -361,7 +387,7 @@ function HEAR.say(m, id, how, where)
 		m = m or not where and l.who and Places.man(l.who) or nil -- his body was not here yet when the message came
 		Voice.play(id, where or m or "radio", o)
 	elseif m then -- words without a voice: a shout of his brain
-		HudText.say(m, nil, tostring(id), math.max(1.2, 0.6 + #tostring(id) / 14), { shout = true })
+		HudText.say(m, nil, tostring(id), math.max(1.2, 0.6 + #tostring(id) / 14), { bark = true })
 	end
 end
 function HEAR.hush(who) -- the talk was cut off
@@ -418,8 +444,14 @@ local PHASE = {}
 function PHASE.loading(info)
 	local mine = session
 	ammo()
-	HudText.fade(1, 0.3)
-	task.wait(0.32)
+	-- a new place in the middle of a part has no title: only black
+	local o = { title = info.title or " ", day = info.day, line = info.line, short = info.short or info.goOn, kind = info.kind, n = info.n, map = info.map }
+	if Late.has("Loader", "begin") then
+		safely("Loader", Loader.begin, o)
+	else
+		HudText.fade(1, 0.3)
+	end
+	task.wait(0.36)
 	safely("clean", clean)
 	Control.reset()
 	remote:FireServer("dark")
@@ -434,7 +466,7 @@ function PHASE.loading(info)
 	end
 	local through = false
 	task.spawn(function()
-		safely("Loader", Loader.run, { title = info.title, day = info.day, line = info.line, short = info.short or info.goOn, kind = info.kind, n = info.n, map = info.map })
+		safely("Loader", Loader.run, o)
 		through = true
 	end)
 	limit = os.clock() + 40 -- its own limit is 20 s
@@ -620,6 +652,9 @@ bell(Held.Answer, function(n)
 end)
 bell(Scope.Spotted, function(who)
 	event("glass:" .. tostring(who))
+end)
+bell(Scope.Away, function(kind) -- he has put the binoculars down himself
+	event("away:" .. tostring(kind))
 end)
 
 local ray = RaycastParams.new()

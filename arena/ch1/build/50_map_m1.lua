@@ -21,7 +21,7 @@ local function v3(t)
 end
 local function attr(o, t)
 	for k, v in t or {} do
-		o:SetAttribute(k, v)
+		o:SetAttribute(k, if type(v) == "table" then v3(v) else v)
 	end
 	return o
 end
@@ -155,6 +155,31 @@ function MADE.shutter(m, at) -- 20 slats, lowest first, and the hasp of the new 
 	end
 	M:part(V(0.62, 0.3, 0.07), at * CF(0, 0.42, 0.13), { 118, 120, 122 }, "Metal", m, { Name = "Hasp", CanCollide = false, CanQuery = false })
 	M:part(V(0.12, 0.34, 0.12), at * CF(0, 0.5, 0.2), { 150, 152, 154 }, "Metal", m, { Name = "Staple", CanCollide = false, CanQuery = false })
+end
+function MADE.rollgate(m, at) -- the car gate: 16 long, on three wheels, five panels of the same wire as the rope gate
+	local STEEL = { 70, 74, 78 }
+	local function bar(a, b, thick)
+		M:bar(at * a, at * b, thick, STEEL, "Metal", m).Name = "Bar"
+	end
+	for _, y in { 0.42, 8.18 } do
+		bar(V(0, y, -8.05), V(0, y, 8.05), 0.24)
+	end
+	for i = 0, 5 do
+		bar(V(0, 0.42, -8.05 + i * 3.22), V(0, 8.18, -8.05 + i * 3.22), 0.2)
+	end
+	bar(V(0.05, 0.5, -8), V(0.05, 8.1, -4.83), 0.12) bar(V(0.05, 0.5, 8), V(0.05, 8.1, 4.83), 0.12)
+	local wire = K.finished("RopeGateWingL").Wire
+	for i = 0, 4 do
+		local w = wire:Clone()
+		w.CFrame = at * CF(0, 4.3, -6.44 + i * 3.22) * A(0, rad(90), 0)
+		w.Parent = m
+		M.meshes += 1
+	end
+	for _, z in { -7, 0, 7 } do
+		local w = M:part(V(0.16, 0.5, 0.5), at * CF(0.1, 0.25, z), { 40, 42, 44 }, "Metal", m, { Name = "Wheel", CanCollide = false, CanQuery = false })
+		w.Shape = Enum.PartType.Cylinder
+	end
+	group(M:part(V(0.3, 8.2, 16.2), at * CF(0, 4.1, 0), STEEL, "Metal", m, { Name = "Solid", Transparency = 1 }), "SeeThrough")
 end
 function MADE.lock(m, at) -- the only new thing on this front
 	local p = item("It_Padlock", 1.7)

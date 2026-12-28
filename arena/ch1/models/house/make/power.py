@@ -19,7 +19,6 @@ s.box((3.45, 1.95, D / 2 - .37), (.62, 1.05, .08), 'warn', .015, skip='z'); s.bo
 for i in range(4): s.cyl((2.25 + i * .28, 2.35, D / 2 - .37), .07, .06, ['redknob', 'steel', 'steel', 'black'][i], 'z', 8)
 for x in (2.0 - .02, 3.9 + .02): s.box((x, 2.25, D / 2 - .28), (.05, 2.35, .30), 'hull', skip='zyY', px=.7)
 s.box((2.95, 3.44, D / 2 - .28), (1.95, .05, .30), 'hull', skip='zxX', px=.7); s.box((2.95, 1.08, D / 2 - .28), (1.95, .05, .30), 'hull', skip='zxX', px=.7)
-t = [(-.34, -.30), (.34, -.30), (0, .32)]; s.prism(t, 0, .025, 'warn', at=(-3.15, 2.72, D / 2 - .09), skip='z') if False else None
 s.tube(curve([(3.9, .9, -1.2), (4.6, .5, -1.3), (5.0, .12, -1.0), (5.2, .10, -.2)], 3), .13, 'rubber', 7); s.tube(curve([(3.9, 1.2, -.8), (4.7, .7, -.7), (5.1, .14, -.5), (5.2, .12, .1)], 3), .10, 'rubber', 7); A.add('gen', s)
 s = Shape(); s.box((1.0, 1.2, 0), (2.02, 2.42, .08), 'hull', .025); s.box((1.78, 1.2, .07), (.10, .42, .10), 'steel', .02, skip='z'); s.prism([(.62, 1.35), (1.38, 1.35), (1.0, 2.03)], .04, .055, 'warn', skip='z', grain='x'); s.prism([(1.06, 1.88), (.88, 1.62), (1.0, 1.62), (.92, 1.42), (1.14, 1.70), (1.02, 1.70)], .055, .062, 'black', skip='z'); A.add('gdoor', s, floating=True, moving=True, cull=False)
 s = Shape(); s.tube([(0, 0, 0), (0, .02, .30), (0, .10, .40)], .05, 'steel', 6, caps=False); s.cyl((0, .16, .42), .085, .34, 'redknob', 'y', 8, bev=.03); A.add('glever', s, floating=True, cull=False)
@@ -40,8 +39,8 @@ for x in (.12, GW - .12): s.box((x, GH / 2 + .1, 0), (.24, GH, .24), 'gate', .02
 for y in (.35, 2.9, GH - 1.2, GH - .35): s.box((GW / 2, y, 0), (GW - .46, .22, .16), 'gate', .015, skip='xX', twin='z', share='grail')
 s.box((GW / 2, 1.62, 0), (GW - .46, 2.4, .06), 'gate', skip='xXyY', twin='z'); n = 11
 for i in range(n): x = .24 + (GW - .48) * (i + .5) / n; top = GH + .25 + 1.0 * (i + .5) / n; s.tube([(x, 2.95, 0), (x, top, 0)], .055, 'gate', 4, caps=False, turn=.5, share='gb'); s.lathe((x, top, 0), [(.055, 0), (.14, .16), (.09, .30), (0, .58)], 'gate', 4, share='tip', flat=0)
-for i in range(6): x = .24 + (GW - .48) * (i + .5) / 6; s.tube([(x + .40 * math.cos(math.pi * 2 * j / 10), GH - .78 + .33 * math.sin(math.pi * 2 * j / 10), 0) for j in range(10)], .04, 'gate', 4, closed=True, share='gring')
-for i in range(5): x = .55 + (GW - 1.1) * i / 4; [rivet(s, (x, y, sg * .03), .07, 'z' if sg > 0 else '-z', 'gate') for y in (.72, 2.52) for sg in (1, -1)]
+for i in range(6): x = .24 + (GW - .48) * (i + .5) / 6; s.tube([(x + .40 * math.cos(math.pi * 2 * j / 8), GH - .78 + .33 * math.sin(math.pi * 2 * j / 8), 0) for j in range(8)], .04, 'gate', 4, closed=True, share='gring')
+for i in range(5): x = .55 + (GW - 1.1) * i / 4; [clavo(s, (x, y, sg * .03), .07, 'z' if sg > 0 else '-z', 'gate') for y in (.72, 2.52) for sg in (1, -1)]
 s.box((GW - .45, 4.6, 0), (.5, .8, .30), 'gate', .03, twin='z'); [s.box((-.02, y, 0), (.20, .5, .34), 'gate', .03, share='ghinge') for y in (1.2, 7.6)]; A.add('gatew', s, floating=True, cull=False)
 s = Shape()
 for sx in (-1, 1): s.tube(curve([(sx * .85, -3.6, .30), (sx * .85, -.4, .30), (sx * .85, 2.2, .10), (sx * .85, 2.75, -.55), (sx * .85, 2.3, -1.25), (sx * .85, .0, -1.4)], 3), .085, 'chrome', 8, share='pl')
@@ -51,6 +50,6 @@ M = Model('Generator', 'middle of the foot; control panel looks to +z at its rig
 for n, x, c in (('LampRun', 2.75, (90, 230, 120)), ('LampStop', 3.08, (240, 60, 44))): q = Shape(); q.lathe((x, 1.6, D / 2 - .39), [(.09, 0), (.08, .06), (0, .10)], 'black', 8, 'z'); M.part(n, plain(q), color=c, material='Neon')
 M.light((2.95, 2.5, D / 2 + .2), 'bulb', (120, 240, 150), 7, .5, note='glow of the panel'); M.solid((-.05, 1.95, 0), (8.6, 3.9, 3.7)); M.solid((-1.4, 4.4, .05), (3.6, .8, .8)); M.solid((1.0 + 1.95, 2.25, D / 2 - .06), (2.0, 2.4, .1), mesh='PanelDoor'); M.write()
 M = Model('FuseBox', 'middle of the box, at the wall (+z = room)', 'old fuse box, hang the middle 4.6 high. Door opens, Lever = main switch (up = on), pipes run up to 8 high', kind='Metal', tags=['use'], group='1 hero'); M.part('Body', put(A['fuse'])); M.part('Door', put(A['fudoor'], (-1.15, 0, .60))); M.hinge('Door', (-1.15, 0, .60), (0, 1, 0), (0, -118)); M.part('Lever', put(A['fulever'], at(0, -.78, .24))); M.hinge('Lever', (0, -.78, .24), (1, 0, 0), (0, 150)); M.solid((0, 0, .33), (2.3, 3.2, .66)); M.write()
-M = Model('GateIron', 'middle between the pillars, foot', 'gate of the drive for 13.6 between the pillars (GardenPillar at x +-8). Two wings, both turn inwards (+z)', kind='Metal', tags=['door'], group='10 garden')
+M = Model('GateIron', 'middle between the pillars, foot', 'gate of the drive for 13.6 between the pillars (VillaPillar at x +-8). Two wings, both turn inwards (+z)', kind='Metal', tags=['door'], group='10 garden')
 for c, sx in (('L', -1), ('R', 1)): M.part('Wing' + c, put(A['gatew'], at(sx * 6.7, .12, 0, mx=sx > 0))); M.hinge('Wing' + c, (sx * 6.7, 0, 0), (0, 1, 0), (0, 100 * sx)); M.solid((sx * 3.35, 1.6, 0), (6.6, 3.0, .3), mesh='Wing' + c); M.solid((sx * 3.35, 6.3, 0), (6.6, 6.4, .3), mesh='Wing' + c, note='bars: bullets may go through')
 M.write(); M = Model('PoolLadder', 'edge of the pool, on the ground, water at +z', 'steel ladder', kind='Metal', group='10 garden'); M.part('Body', put(A['ladder'])); M.write()

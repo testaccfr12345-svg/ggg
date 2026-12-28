@@ -16,7 +16,7 @@ python3 listen.py          # hears every line again out of the packed files, nam
 
 - **Words changed?** Run `tools/script2words.py`, then the same four commands. Only lines whose words, mood or voice changed are spoken again, only files that changed get the word `NEW: upload it`.
 - The single lines lie in `~/voice_studio/lines` (about 200 MB, never into the repo). `say.py` can be stopped at any time and goes on where it was.
-- One line again: `python3 say.py --ids M2_CONTA_01 --redo` (another take: change `mood` or `say` in the script, or `--takes 6`). One person again: `--who CONTA --redo`.
+- One line again: `python3 say.py --ids M2_CONTA_01 --redo` (new takes with other seeds; `--takes 6` gives more to choose from, another `mood` or `say` in the script changes the acting). One person again: `--who CONTA --redo`.
 - When others work on the same computer: `--threads 2` and `python3 ../../tools/seat.py --mb 2500 -- python3 say.py`.
 - For human ears: `python3 listen.py --mp3 ~/voice_studio/mp3` makes one mp3 per person.
 
@@ -69,7 +69,14 @@ Other names that work: HERO BROTHER = YOU, UNKNOWN = ELENA, KINGPIN VOICE = FRID
 
 ## Why this engine
 
-@@WHY@@
+Tested here on this kind of computer (4 cores, no graphics card), with the same sentences:
+
+| Engine | Licence | Sounds natural (guess of UTMOS, 1 to 5) | Work per second of speech | Memory | |
+|---|---|---|---|---|---|
+| ZONOS3-Mini | Apache-2.0 | 4.0 to 4.5 with most voices | about 1 CPU second | 1.7 GB | chosen: fast, right words, 192 numbers describe a voice, moods can be turned like knobs without changing the person |
+| VoxCPM2 | Apache-2.0 | 2.3 to 4.3 | about 3.5 CPU seconds | 5.6 GB | too slow and big for 800 lines, but it can invent a voice from a description: it designed 16 voices (YOU, MARCO, VARGO, ELENA and others) |
+
+Left out because of the licence or the size: OmniVoice, Higgs TTS 3, Breeze TTS 2, Voxtral, F5, XTTS, Fish S2 (not for games that earn money, or only with conditions), IndexTTS, NeuTTS-2E (conditions), DramaBox (19 GB, own licence), ZONOS3-Small (needs a big graphics card). Kokoro and other small ones are free but sound flat. Qwen3-TTS VoiceDesign (Apache-2.0) was not tested. ElevenLabs is forbidden in this project.
 
 ## Licences (read on the pages on 28 December 2026)
 

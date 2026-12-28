@@ -1,6 +1,7 @@
 -- THE HIT: the frame around every scene (ReplicatedStorage.SceneShell, client only, used by Stage and Film): who has the camera, film bars, black, eyelids, SKIP,
 -- and ONE clean-up that always runs: at the end, after a skip, after an error, and when somebody throws the scene away in the middle.
 -- Shell.open(o) -> shell, nil when somebody more important has the camera. o = { tag, cam = function(dt) -> CFrame, field of view, things = { what Control gives }, longest = seconds, skip = false }
+-- SKIP: the first tap or key shows the word for 3 s (HudText.skip, top right), a second one on it (or any key) skips
 -- shell:own(x)                    x goes at the end: Instance (Destroy), connection (Disconnect), thread (cancel) or function. The last one goes first
 -- shell:frame(bar, black, lids)   bar = share of the screen of one film bar, black and lids 0 to 1. Only what changes is written
 -- shell:close(how, free)          "end" | "skip" | "error" | "stop". free = what Control.free gets: { look = direction, blend = seconds, tool = name or false }
@@ -213,8 +214,16 @@ local function listen(self)
 		local key = input.UserInputType == Enum.UserInputType.Touch and input or 1
 		local from = downAt[key]
 		downAt[key] = nil
-		if from and (input.Position - from).Magnitude < 10 and not self.shownTill and not self.over then -- a finger that drags looks around, it does not want to skip
+		if not from or (input.Position - from).Magnitude >= 10 or self.over then -- a finger that drags looks around, it does not want to skip
+			return
+		end
+		if not self.shownTill then
 			self:offer()
+		else -- the word stands at the top right: a thumb that lands beside it means it too
+			local view = workspace.CurrentCamera.ViewportSize
+			if input.Position.X > view.X * 0.72 and input.Position.Y < view.Y * 0.28 then
+				self:close("skip")
+			end
 		end
 	end))
 end

@@ -72,13 +72,15 @@ def main():
     place = Path(a.place) if a.place else core.SCRATCH / f"runs/bots/{a.part}.rbxl"
     if not a.place:
         place_for(place, name)
+    client = place.with_name(f"{a.part}_bot.lua")
+    client.write_text((HERE / "bot_kit.luau").read_text() + "\n" + (HERE / bot).read_text())
     lost = 0
     for r in a.runs or all_:
         kind = "real" if a.real else "puppets"
         setup = f'workspace:SetAttribute("Bot", "{kind}")\nworkspace:SetAttribute("Run_", "{r}")\ntask.spawn(function() T.untilTrue(function() return workspace:GetAttribute("BotDone") end, 1e6) task.wait(1.5) T.stop(true) end)\n'
         t = time.time()
         x = play.run(place, secs=a.secs or 780, quick=True, fps=a.fps, lag=a.lag, limit=1500,
-                     server=[setup + "@0.05", f"{HERE / 'bot_men.lua'}@0.3"], client=[f"{HERE / bot}@1"])
+                     server=[setup + "@0.05", f"{HERE / 'bot_men.lua'}@0.3"], client=[f"{client}@1"])
         for k in ("errors", "warnings"):  # test tools of dev/ are not the game
             x[k] = [e for e in x[k] if "BugReport" not in e[0]]
         later = [e for e in x["warnings"] if any(re.search(l, e[0]) for l in LATER)]

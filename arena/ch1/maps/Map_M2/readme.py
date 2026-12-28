@@ -16,7 +16,7 @@ MARKS = {
 }
 AREAS = {
     "DOCKROAD": "the road before the fence", "SALTYARD": "beat salt", "RAMP": "two boxes: the dock and the upper half of the belt, so both ways in count", "HALL": "the whole floor, also the heap behind the hatch", "LOCKER": "the room", "STAIRS": "iron stairs with landing", "STAIRTOP": "before the office door (end of beat locker)", "GALLERY": "three boxes: catwalk C, S, W", "OFFICE": "the room", "CAGE": "the room", "LOOKOUT": "north half of catwalk W: from here one sees the gate and the truck (start of scene night)", "GATE": "inside of the gate", "QUAY": "outside, up to the van", "VAN": "behind the back doors",
-    "LANE1": "", "LANE2": "", "LANE3": "", "BOARDS": "way 1 over the yard", "LOADER": "way 2 behind the loader",
+    "RADIO": "attribute Quiet 0.4: the nephew's radio covers steps on the iron stairs", "LANE1": "", "LANE2": "", "LANE3": "", "BOARDS": "way 1 over the yard", "LOADER": "way 2 behind the loader",
 }
 FLAGS = [
     ("fence", "the cut wire swings open"), ("rampdoor", "the only door"), ("dark_ramp dark_lane1 dark_lane2 dark_lane3 dark_stairs", "`power ramp, off` ..: that lamp is out"), ("broke_<lamp>", "a lamp that was shot: ramp lane1 lane2 lane3 stairs"), ("lockerW lockerS", "doors of the locker room"), ("crate", "lid of crate 9 goes up"), ("office", "door of the office"), ("nephew nephewout", "thin door to the office, his door to the stairs"), ("put_down", "Tito's phone lies on the desk"), ("case", "the grey case stands open on the desk"),

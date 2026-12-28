@@ -10,8 +10,9 @@
 -- T.quiet(who)                      his line was cut off, the words go too. who = the name, the model or the WHO
 -- T.line(id, mark)                  a voice from a place, not from a man (goes through Voice)
 -- T.objective(n, done)              number in data.objectives (or the words themselves), false = away. done = true: the old one is ticked off first
--- T.recall()                        the running one once more
+-- T.recall()                        the running one once more · T.goal() -> its words or nil
 -- T.text(id)                        message on his phone (data.phone[id]). One buzz for a burst
+-- T.tell(words, who, stay)          the same for words that stand nowhere in the data (who = nil: a line without a sender, like the small one under a caption)
 -- T.log() -> { { who, words } }     the last 20 messages, for the pause
 -- T.caption(id)                     what he has found (data.captions[id] = { title, line }), or the title of a film (only a text)
 -- T.hint(id)                        one line of data.hints[id], every time the next one
@@ -70,7 +71,7 @@ local LOOK = {
 	count = { right = 14, top = 92, css = 13, weight = "SemiBold", space = 1, stroke = { 22, 2.5 }, gap = 4, line = 4, clear = 0.7, most = 6, stay = 3 },
 	mark = { w = 10, h = 8, css = 12, weight = "SemiBold", up = 1.2, edge = 64, right = { 70, 140 }, metre = 0.3, near = 6, show = 0.2, hide = 0.3 }, -- up = studs over a head, metre = metres in a stud, near = metres
 	timer = { top = 12, css = 30, weight = "Bold", cell = 17, colon = 9, line = 1, clear = 0.65, gap = 1, red = 30, run = 0.9, label = { css = 12, weight = "SemiBold", space = 2 } },
-	boss = { top = 14, css = 17, weight = "SemiBold", space = 4, w = 300, h = 2.5, under = 4, gap = 12, loss = 0.5, below = 56, parts = { VARGO = 3 } },
+	boss = { top = 14, css = 17, weight = "SemiBold", space = 4, w = 300, h = 2.5, under = 4, gap = 12, loss = 0.5, below = 66, parts = { VARGO = 3 } },
 	wave = { css = 17, weight = "SemiBold", space = 3, stay = 2.6 },
 	keys = { css = 15, weight = "SemiBold", space = 1, box = 20, letter = 13, gap = 8, apart = 18, stay = 6 },
 	choice = { css = 18, weight = "Medium", left = 0.52, high = 44, step = 46, middle = 0.587, clear = 0.25, least = 200, key = 20, go = 0.16, hold = 0.3, wait = 12, quiet = 8, line = { 2, 8 } },
@@ -197,13 +198,16 @@ function Card:fit() -- the parts beside each other, the strip around them
 		self.words.gui.Position = UDim2.fromOffset(x, 0)
 		w += x
 	elseif self.under then
-		local on = self.under.words ~= ""
-		self.under.gui.Visible = on
+		local title, on = self.words.words ~= "", self.under.words ~= ""
+		self.words.gui.Visible, self.under.gui.Visible = title, on
+		if not title then
+			w, h = 0, 0
+		end
 		if on then
-			local wide = math.max(w, self.under.width)
+			local wide, gap = math.max(w, self.under.width), title and Ui.px(look.under.gap) or 0
 			self.words.gui.Position = UDim2.fromOffset(round((wide - w) / 2), 0)
-			self.under.gui.Position = UDim2.fromOffset(round((wide - self.under.width) / 2), h + Ui.px(look.under.gap))
-			w, h = wide, h + Ui.px(look.under.gap) + self.under.height
+			self.under.gui.Position = UDim2.fromOffset(round((wide - self.under.width) / 2), h + gap)
+			w, h = wide, h + gap + self.under.height
 		else
 			self.words.gui.Position = UDim2.fromOffset(0, 0)
 		end
@@ -286,7 +290,7 @@ local function card(kind)
 		self.air.BackgroundColor3, self.air.BackgroundTransparency, self.air.Visible = C.W, LOOK.radio.clear, false
 	end
 	self.words = Ui.text(self.root, {
-		text = "", css = look.css, weight = look.weight, color = look.color, caps = look.caps, space = look.space, wrap = look.wide, lines = 2, rich = true, shadow = look.shadow,
+		text = "", css = look.css, weight = look.weight, color = look.color, caps = look.caps, space = look.space, wrap = look.wide, lines = 2, even = true, rich = true, shadow = look.shadow,
 		align = (look.name or look.strip == "goal") and "left" or "center", sized = sized, name = "Words",
 	})
 	if look.under then
@@ -517,7 +521,13 @@ end
 
 -- ===== everything else that is read, one after the other
 local function allowed(kind)
-	return KIND[kind].scene or Control.free("hud") and not (Late.has("Held", "up") and Late.get("Held").up())
+	if KIND[kind].scene then
+		return true
+	elseif not Control.free("hud") then
+		return false
+	end
+	local up = Late.has("Held", "up") and Late.get("Held").up() -- he reads already: only what comes in on that phone
+	return not up or up == "phone" and kind == "text"
 end
 local function insert(item) -- the same thing twice is once
 	item.asked = Clock.now()
@@ -682,6 +692,9 @@ function T.objective(n, done)
 		finish()
 	end
 end
+function T.goal()
+	return goal and (string.gsub(goal, "%*", "")) or nil
+end
 function T.recall()
 	if goal and not (now and now.kind == "goal") then
 		insert({ kind = "goal", words = goal, stay = STAY.recall, only = true })
@@ -711,6 +724,20 @@ function T.text(id)
 		end
 		buzzed = t
 	end })
+end
+function T.tell(words, who, stay)
+	words = tostring(words or "")
+	if words == "" then
+		return
+	elseif who then
+		table.insert(log, { who, words })
+		if #log > KEEP then
+			table.remove(log, 1)
+		end
+		insert({ kind = "text", name = who, words = words, stay = stay or 3 })
+	else
+		insert({ kind = "caption", words = "", under = words, stay = stay or STAY.caption })
+	end
 end
 function T.log()
 	return log
@@ -807,7 +834,7 @@ local function placeCounts()
 		local x = counts[key]
 		if x.on then
 			x.root.Position = UDim2.new(1, -(R + Ui.px(look.right)), 0, Ui.px(y))
-			y += look.css * 1.482 + look.line + 10
+			y += look.css * 1.482 + look.line + look.stroke[2] + 10
 		end
 	end
 	local t = toast(true)
@@ -1349,16 +1376,9 @@ function T.choice(list, o)
 				lightOne(a, i)
 			end
 		end)
-		r.root.InputEnded:Connect(function(input)
-			if input == a.finger then
-				a.finger = nil
-				local p, s = r.root.AbsolutePosition, r.root.AbsoluteSize
-				local q = input.Position
-				if q.X >= p.X - 12 and q.X <= p.X + s.X + 12 and q.Y >= p.Y - 6 and q.Y <= p.Y + s.Y + 6 then
-					choose(i)
-				else
-					lightOne(a, 0)
-				end
+		r.root.Activated:Connect(function() -- the finger left the glass on it
+			if a.finger then
+				choose(i)
 			end
 		end)
 		a.rows[i] = r
@@ -1408,6 +1428,19 @@ end
 each(function()
 	if answer and not answer.done then
 		answer.put()
+	end
+end)
+UserInputService.InputEnded:Connect(function(input) -- slid off: nothing is said
+	local a = answer
+	if a and a.finger == input then
+		task.defer(function()
+			if a.finger == input then
+				a.finger = nil
+				if not a.done then
+					lightOne(a, 0)
+				end
+			end
+		end)
 	end
 end)
 local K = Enum.KeyCode

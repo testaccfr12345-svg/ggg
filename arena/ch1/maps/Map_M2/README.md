@@ -39,6 +39,7 @@ Low cover is 3.2 high, tall over 5.5. The edges of the map are walls you see or 
 |`GATE`|-7 .. 7|-45.9 .. -38|4 .. 14|inside of the gate|
 |`QUAY`|-44 .. 58|-75.9 .. -46.6|4 .. 14|outside, up to the van|
 |`VAN`|52 .. 61|-68 .. -51|4 .. 14|behind the back doors|
+|`RADIO`|5 .. 23|-45 .. -14|4 .. 27|attribute Quiet 0.4: the nephew's radio covers steps on the iron stairs|
 |`LANE1`|-31.3 .. -15.8|-20 .. 29|4 .. 16||
 |`LANE2`|-7.5 .. 7.5|-20 .. 31|4 .. 16||
 |`LANE3`|15.8 .. 31.3|-13 .. 31|4 .. 16||
@@ -101,13 +102,13 @@ Low cover is 3.2 high, tall over 5.5. The edges of the map are walls you see or 
 |`M2_6_1`|14.8, 8, -17.3|24, -14||
 |`M2_6_2`|24, 4, -17.4|24, 0||
 |`BeltTop`|-29, 11.2, 42.8|-26, 0|second way in: top of the salt heap behind the hatch|
-|`CONTA`|23.9, 18, -38.2|40, -38.2|Seat. On the chair, back to both doors|
-|`ContaStand`|24.2, 18, -34.4|30, -36|beside the chair, on his feet|
-|`ContaCase`|30.6, 18, -41.6|31.6, -44|at the grey case on the floor (flag `case`: it lies open on the desk)|
+|`CONTA`|23.9, 18, -37.2|40, -37.2|Seat. On the chair, back to both doors|
+|`ContaStand`|24.4, 18, -40.6|30, -39|beside the chair, on his feet|
+|`ContaCase`|26.4, 18, -41.8|26.6, -44|at the grey case on the floor (flag `case`: it lies open on the desk)|
 |`ContaKnock`|19.2, 18, -41.8|17, -41.8|at the thin wall, to knock and to go out by the nephew's door|
 |`NEPHEW`|15.4, 18, -43.4|13, -38|Seat. In his room|
 |`NephewFeet`|16, 18, -41.8|18, -41.8|right behind the thin door: his two feet stand in the light under it|
-|`ScenePlayer`|32, 18, -36.6|24, -39|best place for scene conta: opposite him, lamp between you, the light under the door behind him|
+|`ScenePlayer`|32, 18, -40.4|23.9, -37.4|best place for scene conta: opposite him, lamp between you, the light under the door behind him|
 |`Leave1`|14.2, 18, -38.6|14.2, -30|way of Conta and the nephew: 1 nephew's room > 2 top of the stairs > 3 landing > 4 foot > 5 > 6 > Pass1|
 |`Leave2`|14.6, 18, -33.4|14.8, -20||
 |`Leave3`|14.8, 8, -17.3|24, -17.3||
@@ -120,6 +121,10 @@ Low cover is 3.2 high, tall over 5.5. The edges of the map are walls you see or 
 |`Pass3`|6, 4, -49.8|40, -49.8||
 |`Pass4`|26, 4, -53.4|60, -56||
 |`Pass5`|62, 4, -54.4|90, -54.4||
+|`Loud1`|-27, 4, -49.4|-27, -40||
+|`Loud2`|-23.6, 4, -49|-27, -44||
+|`LoudIn1`|-27, 4, -40.6|-10, -20||
+|`LoudIn2`|-24.4, 4, -37.6|0, -20||
 |`M2_7`|3.2, 4, -48.4|-2, -30|in the open gate beside the truck, looks at who comes out|
 |`M2_8`|8.4, 4, -42.8|8.4, -50|at the main switch, right of the gate|
 |`M2_7In`|-2.6, 4, -40.6|-6, -10|where they come to with the rifle up (M2_7In, M2_8In)|
@@ -158,10 +163,10 @@ Low cover is 3.2 high, tall over 5.5. The edges of the map are walls you see or 
 |`pistol`|33, 8, -36.8|Verb TAKE · Reach 6|
 |`boots`|20.5, 9, -39.6|Verb READ · Reach 6|
 |`office`|17.2, 21.4, -35.2|Verb OPEN · Flag office · Reach 6|
-|`put_down`|27.6, 21.12, -36.8|Verb PUT DOWN · Reach 7|
-|`receiver`|28.8, 21.32, -36.2|Verb HOLD · Reach 7|
-|`envelope`|29, 21.12, -38.6|Verb TAKE · Label ENVELOPE · Reach 7|
-|`list`|27.4, 21.02, -38.2|Verb READ · Reach 7|
+|`put_down`|27.6, 21.12, -39|Verb PUT DOWN · Reach 7|
+|`receiver`|28.8, 21.32, -39.4|Verb HOLD · Reach 7|
+|`envelope`|29, 21.12, -36.8|Verb TAKE · Label ENVELOPE · Reach 7|
+|`list`|27.4, 21.02, -37.2|Verb READ · Reach 7|
 |`cage`|11.4, 21.4, 24.2|Verb OPEN · Flag cage · Reach 6.5|
 |`charge1`|21.6, 19.9, 23.8|Verb HOLD · Hold 1.5 · Reach 6|
 |`charge2`|30.4, 19.9, 28|Verb HOLD · Hold 1.5 · Reach 6|
@@ -199,7 +204,7 @@ Items that go away when their use was used: `pistol` `ak` `envelope`. Vehicle `V
 |`lane3`|lane3|23.6, 14.9, 1|10.5||
 |`stairs`|stairs|8.9, 15.3, -17.4|11.5||
 |`locker`|locker|28, 12.6, -37|9||
-|`desk`|office|28.05, 22.32, -40.4|6||
+|`desk`|office|28.25, 22.32, -34.95|6||
 |`office`|office|25.5, 26.6, -38|10||
 |`nephew`|nephew|14.2, 26.4, -40.6|0||
 |`cage`|cage|23, 26.4, 29|11||

@@ -31,6 +31,9 @@ def prop_tables():
     return out
 
 
+_lost = set()
+
+
 def looks():
     """{model: {mesh: {set | col mat, tr, alpha, size, at}}}, {model: solid boxes}, files of them"""
     table, out, solid, files, lost = prop_tables(), {}, {}, [], []
@@ -55,9 +58,10 @@ def looks():
             else:
                 e.update(col=v.get("color", [150, 150, 150]), mat=v.get("material", "SmoothPlastic"), tr=v.get("transparency", 0))
             out[n][mesh] = e
-        solid[n] = [[*c["at"], *c["size"], c.get("yaw", 0)] for c in m.get("colliders") or []]
-    if lost:
+        solid[n] = [[*c["at"], *c["size"], c.get("yaw") or 0, c.get("mesh") or c.get("part") or ""] for c in m.get("colliders") or []]
+    if set(lost) - _lost:
         print("not there yet (a grey box stands in):", ", ".join(lost))
+        _lost.update(lost)
     return out, solid, files
 
 

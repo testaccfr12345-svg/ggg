@@ -46,7 +46,7 @@ if #want == 0 then
 end
 local V3, CF = Vector3.new, CFrame.new
 local WIDE = 99
-local THINGS = { "phone", "light", "pistol", "rifle", "shotgun", "uzi", "box", "bag", "knife", "book", "cup", "laptop", "handset", "broom", "umbrella", "key", "paper", "lightpistol" }
+local THINGS = { "phone", "light", "pistol", "rifle", "shotgun", "uzi", "box", "bag", "knife", "book", "cup", "laptop", "handset", "broom", "umbrella", "key", "paper", "lightpistol", "radio", "sack", "shovel" }
 for _, name in want do
 	local sc = S[name] or error("no scene " .. name)
 	local fps = sc.fps or 60

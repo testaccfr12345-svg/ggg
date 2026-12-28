@@ -1191,6 +1191,389 @@
    "Kind": "concrete"
   }
  },
+ "DryerStack": {
+  "meshes": {
+   "Body": {
+    "set": "MN_Laundry",
+    "mat": "Metal"
+   },
+   "DoorLow": {
+    "set": "MN_Laundry",
+    "mat": "Metal"
+   },
+   "DoorTop": {
+    "set": "MN_Laundry",
+    "mat": "Metal"
+   },
+   "GlassLow": {
+    "mat": "Glass",
+    "col": [
+     150,
+     170,
+     172
+    ],
+    "tr": 0.55
+   },
+   "GlassTop": {
+    "mat": "Glass",
+    "col": [
+     150,
+     170,
+     172
+    ],
+    "tr": 0.55
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     3.5,
+     0.0
+    ],
+    "size": [
+     3.2,
+     7.0,
+     3.4
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "machine"
+  },
+  "shadow": true
+ },
+ "IroningPress": {
+  "meshes": {
+   "Body": {
+    "set": "MN_Laundry",
+    "mat": "Metal"
+   },
+   "Head": {
+    "set": "MN_Laundry",
+    "mat": "Metal"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     1.4,
+     -0.1
+    ],
+    "size": [
+     4.1,
+     2.8,
+     2.5
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "machine"
+  },
+  "shadow": true
+ },
+ "Washer": {
+  "meshes": {
+   "Body": {
+    "set": "MN_Laundry",
+    "mat": "Metal"
+   },
+   "Door": {
+    "set": "MN_Laundry",
+    "mat": "Metal"
+   },
+   "Glass": {
+    "mat": "Glass",
+    "col": [
+     150,
+     170,
+     172
+    ],
+    "tr": 0.55
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     2.12,
+     0.0
+    ],
+    "size": [
+     2.9,
+     4.24,
+     2.9
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "machine"
+  },
+  "shadow": true
+ },
+ "WasherRow": {
+  "meshes": {
+   "Body": {
+    "set": "MN_Laundry",
+    "mat": "Metal"
+   },
+   "Glass": {
+    "mat": "Glass",
+    "col": [
+     150,
+     170,
+     172
+    ],
+    "tr": 0.55
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     2.12,
+     0.0
+    ],
+    "size": [
+     8.82,
+     4.24,
+     2.9
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "machine"
+  },
+  "shadow": true
+ },
+ "CashBlock": {
+  "meshes": {
+   "Cash": {
+    "set": "MN_Cash",
+    "mat": "Fabric"
+   }
+  },
+  "attr": {
+   "Kind": "cash"
+  },
+  "shadow": true
+ },
+ "CashBundle": {
+  "meshes": {
+   "Bundle": {
+    "set": "MN_Cash",
+    "mat": "Fabric"
+   }
+  },
+  "shadow": true
+ },
+ "CashHeap": {
+  "meshes": {
+   "Cash": {
+    "set": "MN_Cash",
+    "mat": "Fabric"
+   }
+  },
+  "attr": {
+   "Kind": "cash"
+  },
+  "shadow": true
+ },
+ "CashLoose": {
+  "meshes": {
+   "Notes": {
+    "set": "MN_Cash",
+    "mat": "Fabric"
+   }
+  },
+  "shadow": true
+ },
+ "CashSafe": {
+  "meshes": {
+   "Shelf1": {
+    "set": "MN_Cash",
+    "mat": "Fabric"
+   },
+   "Shelf2": {
+    "set": "MN_Cash",
+    "mat": "Fabric"
+   },
+   "Shelf3": {
+    "set": "MN_Cash",
+    "mat": "Fabric"
+   }
+  },
+  "attr": {
+   "Kind": "cash"
+  }
+ },
+ "CashStack": {
+  "meshes": {
+   "Cash": {
+    "set": "MN_Cash",
+    "mat": "Fabric"
+   }
+  },
+  "shadow": true
+ },
+ "CashTable": {
+  "meshes": {
+   "Cash": {
+    "set": "MN_Cash",
+    "mat": "Fabric"
+   }
+  },
+  "attr": {
+   "Kind": "cash"
+  },
+  "shadow": true
+ },
+ "CrtMonitor": {
+  "meshes": {
+   "Body": {
+    "set": "MN_Tech",
+    "mat": "Metal"
+   },
+   "Screen": {
+    "set": "MN_Screens",
+    "mat": "Glass"
+   },
+   "Led": {
+    "mat": "Neon",
+    "col": [
+     120,
+     255,
+     120
+    ]
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     0.75,
+     -0.05
+    ],
+    "size": [
+     1.52,
+     1.5,
+     1.5
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "screen"
+  },
+  "shadow": true
+ },
+ "FridayEnvelope": {
+  "meshes": {
+   "Envelope": {
+    "set": "MN_Cash",
+    "mat": "Fabric"
+   }
+  },
+  "shadow": true
+ },
+ "Keyboard": {
+  "meshes": {
+   "Keys": {
+    "set": "MN_Tech",
+    "mat": "Metal"
+   }
+  }
+ },
+ "Keypad": {
+  "meshes": {
+   "Box": {
+    "set": "MN_Tech",
+    "mat": "Metal"
+   },
+   "Digits": {
+    "mat": "Neon",
+    "col": [
+     255,
+     70,
+     40
+    ]
+   },
+   "LedRed": {
+    "mat": "Neon",
+    "col": [
+     255,
+     40,
+     30
+    ]
+   },
+   "LedGreen": {
+    "mat": "Neon",
+    "col": [
+     60,
+     90,
+     60
+    ]
+   }
+  },
+  "attr": {
+   "Kind": "keypad"
+  }
+ },
+ "Laptop": {
+  "meshes": {
+   "Base": {
+    "set": "MN_Tech",
+    "mat": "Metal"
+   },
+   "Lid": {
+    "set": "MN_Tech",
+    "mat": "Metal"
+   },
+   "Screen": {
+    "set": "MN_Screens",
+    "mat": "Glass"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     0.04,
+     0.0
+    ],
+    "size": [
+     1.2,
+     0.08,
+     0.82
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "laptop"
+  }
+ },
+ "Ledger": {
+  "meshes": {
+   "Book": {
+    "set": "MN_Cash",
+    "mat": "Fabric"
+   },
+   "Pen": {
+    "set": "MN_Cash",
+    "mat": "Fabric"
+   }
+  },
+  "attr": {
+   "Kind": "paper"
+  },
+  "shadow": true
+ },
  "MoneyBag": {
   "meshes": {
    "Bag": {
@@ -1257,6 +1640,49 @@
   },
   "shadow": true
  },
+ "MoneyCounter": {
+  "meshes": {
+   "Body": {
+    "set": "MN_Tech",
+    "mat": "Metal"
+   },
+   "Wheels": {
+    "set": "MN_Tech",
+    "mat": "Metal"
+   },
+   "Notes": {
+    "set": "MN_Cash",
+    "mat": "Fabric"
+   },
+   "Digits": {
+    "mat": "Neon",
+    "col": [
+     255,
+     74,
+     40
+    ]
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     0.65,
+     0.0
+    ],
+    "size": [
+     1.5,
+     1.3,
+     1.36
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "counter"
+  },
+  "shadow": true
+ },
  "MoneyDoor": {
   "meshes": {
    "Frame": {
@@ -1313,6 +1739,184 @@
   "solidMat": "Metal",
   "attr": {
    "Kind": "door"
+  },
+  "shadow": true
+ },
+ "MonitorWall": {
+  "meshes": {
+   "Shelf": {
+    "set": "MN_Tech",
+    "mat": "Metal"
+   },
+   "Cables": {
+    "mat": "SmoothPlastic",
+    "col": [
+     20,
+     20,
+     22
+    ]
+   },
+   "Screen1": {
+    "set": "MN_Screens",
+    "mat": "Glass"
+   },
+   "Screen2": {
+    "set": "MN_Screens",
+    "mat": "Glass"
+   },
+   "Screen3": {
+    "set": "MN_Screens",
+    "mat": "Glass"
+   },
+   "Screen4": {
+    "set": "MN_Screens",
+    "mat": "Glass"
+   },
+   "Screen5": {
+    "set": "MN_Screens",
+    "mat": "Glass"
+   },
+   "Screen6": {
+    "set": "MN_Screens",
+    "mat": "Glass"
+   },
+   "Screen7": {
+    "set": "MN_Screens",
+    "mat": "Glass"
+   },
+   "Screen8": {
+    "set": "MN_Screens",
+    "mat": "Glass"
+   },
+   "Screen9": {
+    "set": "MN_Screens",
+    "mat": "Glass"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     2.8,
+     0.0
+    ],
+    "size": [
+     6.1,
+     5.7,
+     1.5
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "screens"
+  },
+  "shadow": true
+ },
+ "Mouse": {
+  "meshes": {
+   "Mouse": {
+    "set": "MN_Tech",
+    "mat": "Metal"
+   }
+  }
+ },
+ "SafeBig": {
+  "meshes": {
+   "Body": {
+    "set": "MN_Safe",
+    "mat": "Metal"
+   },
+   "Door": {
+    "set": "MN_Safe",
+    "mat": "Metal"
+   },
+   "Handle": {
+    "set": "MN_Safe",
+    "mat": "Metal"
+   },
+   "Bolts": {
+    "set": "MN_Safe",
+    "mat": "Metal"
+   },
+   "Dial": {
+    "set": "MN_SafeDial",
+    "mat": "Metal"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     2.5,
+     -0.05
+    ],
+    "size": [
+     3.8,
+     5.0,
+     3.3
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "safe"
+  },
+  "shadow": true
+ },
+ "ServerRack": {
+  "meshes": {
+   "Body": {
+    "set": "MN_Tech",
+    "mat": "Metal"
+   },
+   "Door": {
+    "set": "MN_Tech",
+    "mat": "Metal"
+   },
+   "Glass": {
+    "mat": "Glass",
+    "col": [
+     30,
+     36,
+     42
+    ],
+    "tr": 0.62
+   },
+   "LedsA": {
+    "mat": "Neon",
+    "col": [
+     90,
+     255,
+     130
+    ]
+   },
+   "LedsB": {
+    "mat": "Neon",
+    "col": [
+     255,
+     170,
+     50
+    ]
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     3.35,
+     0.0
+    ],
+    "size": [
+     2.05,
+     6.7,
+     2.8
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "server"
   },
   "shadow": true
  }

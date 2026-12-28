@@ -247,9 +247,11 @@ def trim(x, sr=SR, keep=0.030, rel_db=-40.0, tail_db=-46.0):
     s, e = max(0, a - k), min(len(x), b + k)
     y = x[s:e].copy()
     y = np.concatenate([np.zeros(max(0, k - (a - s)), y.dtype), y, np.zeros(max(0, k - (e - b)), y.dtype)])
-    f = min(int(0.008 * sr), len(y) // 4)
-    if f > 1:
-        w = 0.5 - 0.5 * np.cos(np.pi * np.arange(f) / f)
-        y[:f] *= w
-        y[-f:] *= w[::-1]
+    for f, end in ((min(int(0.008 * sr), len(y) // 4), False), (min(int(0.025 * sr), len(y) // 4), True)):
+        if f > 1:
+            w = 0.5 - 0.5 * np.cos(np.pi * np.arange(f) / f)
+            if end:
+                y[-f:] *= w[::-1]
+            else:
+                y[:f] *= w
     return y

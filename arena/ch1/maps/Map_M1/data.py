@@ -63,9 +63,9 @@ FAR = [  # dark blocks far away, nobody gets there: middle, size
 # ===================================================================== the edge: only the player feels these (group PlayerWall). Bullets, eyes and men go through
 EDGE = [  # name, box
     ("GateTop", -7, 7, 8.2, 45, 39.4, 39.8), ("FenceTopS", 62.8, 63.2, 8.2, 45, 110, 132), ("FenceTopN", 62.8, 63.2, 8.2, 45, 148, 160),
-    ("CarGate", 60.8, 61.2, 0, 45, 132, 148),
+    ("CarGate", 62.5, 62.9, 0, 45, 132, 148),
     ("EndW", -71, -70, -1, 45, -61, 1), ("EndE", 80, 81, -1, 45, -61, 1), ("EndFar", 70, 81, -1, 45, -60.6, -60.2), ("EndNear", 76.8, 81, -1, 45, 0.2, 0.6),
-    ("Scaffold", 57.6, 76.4, 20, 45, -8.2, 0), ("ParapetE", 26.8, 27.2, 7.6, 34, 110, 116), ("Wing", 2.8, 3.2, 20, 45, 110, 160),
+    ("Scaffold", 57.6, 76.4, 20, 45, -8.2, 0), ("Wing", 2.8, 3.2, 20, 45, 110, 160),
 ]
 FENCES = [  # name, box, slam: wire one looks and shoots through, nobody walks through (group SeeThrough). The rope gate brings its own wings
     ("RopeGateR", -7, -3.55, 0, 8.4, 39.45, 39.75), ("RopeGateL", 3.55, 7, 0, 8.4, 39.45, 39.75),
@@ -76,7 +76,7 @@ BLOCKS = [  # name, box, yaw, material, slam: invisible bodies of small things w
     ("BagA", -6.6, -4.7, 0, 2, 27.5, 29.3, 0, "Plastic", None), ("BagB", 4.5, 6.4, 0, 2, 31.5, 33.3, 0, "Plastic", None), ("BagC", 4.8, 6.4, 0, 1.8, 33.8, 35.4, 0, "Plastic", None),
     ("CratesAlley", -6.9, -5.1, 0, 1.7, 35.7, 37.5, 10, "Plastic", None), ("CratesGang", 55.1, 56.9, 0, 1.7, 71.6, 75.3, 0, "Plastic", None),
     ("ChairFire1", 32.6, 34.2, 0, 2.9, 149.6, 151.2, 0, "Plastic", None), ("ChairFire2", 41.8, 43.4, 0, 2.9, 150.6, 152.2, 0, "Plastic", None),
-    ("CandlesFloor", 25.4, 28, 0, 0.9, -58.9, -57.9, 0, "Concrete", None),
+    ("BalconyRail", 26.65, 26.95, 4, 7.2, 110, 115.5, 0, "Metal", None), ("CandlesFloor", 25.4, 28, 0, 0.9, -58.9, -57.9, 0, "Concrete", None),
 ]
 
 # ===================================================================== light. Its body (a finished model with the same id) hangs itself into the lamp. Brightness = Roblox Brightness
@@ -146,7 +146,7 @@ THINGS = [
     ("CoveredCar", "CarLot", (74, 0, 118), 0, 1), ("Container", "", (104.5, 0, 135), 80, 1), ("FloodMast", "Y2", (88, 0, 152), -109.98, 1),
 ] + [("SodaBottle", "bottle%d" % i, p, yaw, 1) for i, (p, yaw) in enumerate([((14.75, 3.57, 140.8), 0), ((15.2, 3.57, 141.5), 50), ((15.65, 3.57, 140.96), 100), ((16.1, 3.57, 141.42), 150), ((16.55, 3.57, 140.88), -160), ((17, 3.57, 141.58), -110), ((17.45, 3.57, 140.8), -60)], 1)]
 LAUNDRY = [((47, 17, 68), (57, 16, 69)), ((47, 16, 98), (57, 17.5, 99))]
-RAILS = [((x, 3.2, 62), (x, 7.2, 70)) for x in (13.5, 26.5)] + [((x, 0, 62.2), (x, 3.2, 62.2)) for x in (13.5, 26.5)] + [((x, 4, 69.8), (x, 7.2, 69.8)) for x in (13.5, 26.5)]
+RAILS = [((26.8, 4, z), (26.8, 7.2, z)) for z in (110.4, 112.9, 115.4)] + [((26.8, y, 110.4), (26.8, y, 115.4)) for y in (5.6, 7.2)] + [((x, 3.2, 62), (x, 7.2, 70)) for x in (13.5, 26.5)] + [((x, 0, 62.2), (x, 3.2, 62.2)) for x in (13.5, 26.5)] + [((x, 4, 69.8), (x, 7.2, 69.8)) for x in (13.5, 26.5)]
 
 # ===================================================================== what moves, breaks, is taken or is lit by the story (folder Moving). Attributes: head of src/client/Props.client.lua
 # model = a finished model · front, mesh = a mesh taken out of a house front · made = built in the step (see there) · at, yaw = its place = the point it turns around · solid = group of its body (False: none, a body of its own stands in GATES)
@@ -155,6 +155,7 @@ MOVING = [
     dict(name="WingR", model="RopeGateWingR", at=(-3.5, 0, 39.6), solid="SeeThrough", attr=dict(Kind="swing", Flag="rope", Angle=-80, Fade=1.9, Wave=2.6, Delay=0.25, Slam="fence")),
     dict(name="RopeA", model="GateRope", mesh=["RopeA"], at=(0, 4.2, 39.6), solid=False, attr=dict(Kind="drop", Flag="rope", Fall=3.9, Thin=True)),
     dict(name="RopeB", model="GateRope", mesh=["RopeB"], at=(0, 4.2, 39.6), solid=False, attr=dict(Kind="drop", Flag="rope", Fall=3.9, Delay=0.06, Thin=True)),
+    dict(name="RollGate", made="rollgate", at=(63.62, 0, 140), attr=dict(Kind="slide", Flag="car", Move=(0, 0, -15.9), Seconds=1.6, Sound="gate_roll", Slam="fence")),  # rolls open by itself before the car is through: until then it is the reason why you stay in the yard
     dict(name="LockDoorL", front="K_end", mesh=["LockDoor_L"], at=(10.81, 0, 60.27), turn=-110),  # the double door of the lock-up stands open
     dict(name="LockDoorR", front="K_end", mesh=["LockDoor_R"], at=(5.19, 0, 60.27), turn=110),
     dict(name="DogDoor", front="L1_alley", mesh=["DogDoor"], at=(8.05, 0, 23.45), attr=dict(Kind="dog", Id="dog", Noise=45, Shake=1.2, Reach=9)),  # never opens. It growls, barks and shakes the door
@@ -219,21 +220,21 @@ MARKS = {
     "MemoOut": (42, 0, -9, 60, -9, "MEMO is gone when he gets here"),
     # Tito and the others
     "CrewFire": (40, 0, 143, 34, 144, "TITO, FLACO in the quiet version"), "YardDoor": (6.5, 0, 126, 34, 144, "BETO, LOADER come here at the first shot"),
-    "TitoCover": (52, 0, 151.8, 22, 142, "TITO behind the cable drum"), "FlacoCover": (61.2, 0, 130.6, 22, 142, "FLACO behind the covered car"),
+    "TitoCover": (52.6, 0, 151.8, 22, 142, "TITO behind the cable drum"), "FlacoCover": (61.2, 0, 130.6, 22, 142, "FLACO behind the covered car"),
     "YardPost1": (56, 0, 147, 30, 142, "for more men: right of the gate"), "YardPost2": (47.5, 0, 136.5, 26, 140, "for more men: behind the middle barrier"), "YardPost3": (52, 0, 114, 30, 118, "for more men: they come through the gangway"), "YardPost4": (59, 0, 120, 40, 132, "for more men: between truck and fence"),
     # you, in the shop
     "ShopTouch": (15, 0, -57.4, 15, -61, "you, hand on the shutter: TOUCH"), "ShopDoor": (18.05, 0, -57.4, 18.05, -61, "you, in front of the lock: UNLOCK, LIFT"), "ShopLamp": (15.6, 0, -63.6, 14.65, -65.2, "you, at the lamp: LIGHT"), "ShopPaper": (15.2, 0, -71.4, 17, -72, "you, at the cabinet: READ"), "ShopStreet": (17, 0, -62.6, 18, -40, "you, in his door, the last picture"),
     # vehicles
     "Pass1": (95, -0.6, -27, -95, -27, "passing car, start"), "Pass2": (-95, -0.6, -27, -120, -27, "passing car, end"),
     "Far1": (118, 0, 100, 118, 172, "headlights far away"), "Far2": (118, 0, 172, 118, 200, "headlights far away, end"),
-    "Lot1": (91, 0, 70, 90, 122, "Tito's car comes out of the lane"), "Lot2": (90, 0, 122, 76, 140, "Tito's car"), "Lot3": (76, 0, 140, 60, 140, "Tito's car"), "CarStop": (69.05, 0, 140, 30, 140, "Tito's car stands, nose at x 61.4"),
+    "Lot1": (91, 0, 44, 90, 122, "Tito's car comes out of the dark lane"), "Lot2": (90, 0, 122, 76, 140, "Tito's car"), "Lot3": (76, 0, 140, 60, 140, "Tito's car"), "CarStop": (69.05, 0, 140, 30, 140, "Tito's car stands, nose at x 61.4"),
     # what the red mark points at after 90 s (Target1 to 5, middle of the thing)
     "Target1": (0, 4, 2, 0, 20, "the alley"), "Target2": (0, 4, 39.5, 0, 60, "the rope"), "Target3": (35, 3, 146, 35, 160, "Nuevo's fire"), "Target4": (61, 3, 134.4, 70, 134.4, "Tito"), "Target5": (18.05, 1.2, -60.4, 18.05, -70, "the lock"),
 }
 AREAS = {  # x0, x1, z0, z1, y0, y1, what happens when you come in
     "ROAD": (-90, 90, -45, -15, -3, 14, "beat call"), "MOUTH": (-7, 7, -1, 3, -2, 14, "objective FIND THE KEY"), "BETO": (-7, 7, 0, 39, -2, 14, "his ground: here his patience runs out"), "ROPE": (-3.5, 3.5, 36.5, 39.4, -2, 14, ""),
     "KNUCKLE": (-7, 27, 40, 62, -2, 14, "beat lockup"), "LOCKUP": (-5, 12, 60.5, 78, -2, 10, "Marco's tools"), "ABOVE": (13, 27, 70, 80, 2, 14, "beat above"), "GANGWAY": (47, 57, 54, 64, -2, 14, "beat gangway"), "SHEET": (50.5, 56.5, 92, 95, -2, 14, "loose steel, loud"),
-    "LISTEN": (3, 27, 92, 116, 2, 14, "Nuevo's story"), "YARD": (3, 60.8, 110.2, 160, -2, 3, "the talk with Nuevo"), "HOME": (-60, 62, -60, -1, -3, 14, "beat home, with the keys"), "SHOP": (10.2, 29.8, -86, -61, -2, 9, ""),
+    "LISTEN": (3, 27, 92, 116, 2, 14, "Nuevo's story"), "YARD": (3, 62.4, 110.2, 160, -2, 3, "the talk with Nuevo"), "HOME": (-60, 62, -60, -1, -3, 14, "beat home, with the keys"), "SHOP": (10.2, 29.8, -86, -61, -2, 9, ""),
     "END_W": (-90, -52, -60, 0, -3, 14, "wrong way"), "END_E": (62, 90, -60, 0, -3, 14, "wrong way"),
 }
 USES = {  # place, words (attributes: head of Props.client.lua), what one sees there

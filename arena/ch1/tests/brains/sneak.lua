@@ -51,9 +51,10 @@ Y.check(not loud and Y.news.spotted == nil, "nobody has seen him so far")
 task.wait(1)
 -- now the camera: not through the light of its lamp, but dark. He waits behind the low crate until both men are away
 Y.Hub.order("ONE", "guard", "L1") Y.Hub.order("TWO", "guard", "R1") -- (sent to the other end of the yard)
-Y.sneak({ { 6.3, -18.5 } }, 20)
+Y.player(-80, 80, -80, 0) -- out of sight until both stand there
 Y.wait(function() return Y.news.dummy or (a.HumanoidRootPart.Position.Z > 20 and b.HumanoidRootPart.Position.Z > 20) end, 40, "both men are away from the gate")
 Y.check(not loud, "still nobody")
+Y.player(6.3, -18.5, 0, -30) task.wait(0.4)
 Y.Stealth.flag("dark_GATE", true)
 worst = { 0, 0, 0 }
 Y.walk({ { 4, -24 }, { 1, -36 }, { -8, -40 } }, 6)

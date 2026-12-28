@@ -149,7 +149,7 @@ local function steam(from, to)
 				t0, t1 = max(t0, min(u, v)), min(t1, max(u, v))
 			end
 		end
-		if t1 > t0 and d.Magnitude > (p:GetAttribute("Blind") or 8) then
+		if t1 > t0 and d.Magnitude > (typeof(p) == "Instance" and p:GetAttribute("Blind") or 8) then
 			return true
 		end
 	end
@@ -301,27 +301,43 @@ local function readLamps(map)
 	end)
 	data = ok and type(data) == "table" and data or nil
 	if data and type(data.lamps) == "table" then
-		local clock = data.clock or data.ClockTime or type(data.sky) == "table" and (data.sky.clock or data.sky.ClockTime)
-		day = data.day == true or type(clock) == "number" and clock > 6.4 and clock < 18
+		local sky = type(data.look) == "table" and data.look or data
+		local hour = data.clock or type(data.sky) == "table" and data.sky.clock
+		if type(data.day) == "boolean" then -- as LookKit: nothing said = day when the sky is bright
+			day = data.day
+		else
+			day = type(sky.Brightness) == "number" and sky.Brightness >= 1.5 or type(hour) == "number" and hour > 6.4 and hour < 18
+		end
 		for _, l in ipairs(data.lamps) do
 			local at, aim = vec(l.pos), vec(l.aim)
 			if at then
 				local range, wide = l.range or 20, l.angle and l.angle > 0 and l.angle < 179 and rad(l.angle / 2) or nil
-				local lamp = { id = l.id or "", at = at, range = range, zone = l.zone, small = l.zone and string.lower(l.zone), flag = l.flag or alley and (l.kind == "head" and "car") or nil }
-				if aim and aim.Magnitude > 0.01 and abs(aim.Unit.Y) < 0.55 then -- a headlight, a floodlight on a wall: a beam
-					lamp.dir, lamp.cos, lamp.far = aim.Unit, cos(min(wide or 0.44, 0.6)), l.lit or (alley and M1[l.id]) or range * 0.66
-				else
-					lamp.lit = l.lit or alley and M1[l.id]
-					if not lamp.lit then
-						local g = workspace:Raycast(at, V3(0, -60, 0), floor)
-						local high = g and g.Distance or 10
-						lamp.lit = min(range * 0.45, wide and high * math.tan(min(wide, 1.35)) or 1e3)
-					end
+				local flag, unless = l.flag or alley and l.kind == "head" and "car" or nil, nil
+				if flag and string.sub(flag, 1, 1) == "!" then
+					flag, unless = nil, string.sub(flag, 2)
+				end
+				local lamp = { id = l.id or "", at = at, range = range, zone = l.zone, small = l.zone and string.lower(l.zone), flag = flag, unless = unless }
+				local dir = aim and aim.Magnitude > 0.01 and aim.Unit
+				if dir and abs(dir.Y) < 0.45 then -- a headlight, a floodlight on a wall: a beam
+					lamp.dir, lamp.cos, lamp.far = dir, cos(min(wide or 0.44, 0.6)), l.lit or (alley and M1[l.id]) or range * 0.66
+				else -- a round pool on the floor, where the middle of its cone comes down
+					dir = dir and dir.Y < 0 and dir or V3(0, -1, 0)
+					local g = workspace:Raycast(at + dir * 0.8, dir * max(range, 12) * 1.4, floor)
+					local way = g and (g.Position - at).Magnitude or min(range, 14)
+					lamp.mid = at + dir * way
+					lamp.lit = l.lit or alley and M1[l.id] or min(range * 0.45, wide and way * math.tan(min(wide, 1.35)) or 1e3)
 					lamp.far = lamp.lit
 				end
 				if lamp.far > 0 then
 					table.insert(lamps, lamp)
 				end
+			end
+		end
+		for _, s in ipairs(data.steam or {}) do -- { name, x, y, z, direction, rate, size0, size1, life, colour, strength, hides men }
+			if s[12] == true and type(s[5]) == "table" then
+				local way = V3(s[5][1], s[5][2] * 0.3, s[5][3])
+				local size = V3(s[8] or 6, 5.5, s[8] or 6)
+				table.insert(blind, { CFrame = CFrame.new(V3(s[2], s[3], s[4]) + way * size.X * 0.45), Size = size })
 			end
 		end
 	else -- a map without a list: the lamps that hang in it
@@ -330,7 +346,7 @@ local function readLamps(map)
 				local host = d.Parent
 				local at = host and (host:IsA("Attachment") and host.WorldPosition or host:IsA("BasePart") and host.Position)
 				if at then
-					table.insert(lamps, { id = d:GetAttribute("Id") or d.Name, at = at, range = d.Range, lit = d.Range * 0.45, far = d.Range * 0.45, light = d })
+					table.insert(lamps, { id = d:GetAttribute("Id") or d.Name, at = at, mid = at, range = d.Range, lit = d.Range * 0.45, far = d.Range * 0.45, light = d })
 				end
 			end
 		end
@@ -341,7 +357,7 @@ local function burns(l, map) -- also for Stealth
 	if l.light then
 		return l.light.Parent ~= nil and l.light.Enabled
 	end
-	return not map:GetAttribute("F_broke_" .. l.id) and not (l.zone and (map:GetAttribute("F_dark_" .. l.zone) or map:GetAttribute("F_dark_" .. l.small))) and not (l.flag and not map:GetAttribute("F_" .. l.flag))
+	return not map:GetAttribute("F_broke_" .. l.id) and not (l.zone and (map:GetAttribute("F_dark_" .. l.zone) or map:GetAttribute("F_dark_" .. l.small))) and not (l.flag and not map:GetAttribute("F_" .. l.flag)) and not (l.unless and map:GetAttribute("F_" .. l.unless))
 end
 Senses.burns = burns
 local function shine(l, pos) -- 0..1 of this lamp there, without the ray
@@ -350,8 +366,8 @@ local function shine(l, pos) -- 0..1 of this lamp there, without the ray
 		local n = d.Magnitude
 		return n < l.far and n > 0.01 and d:Dot(l.dir) / n > l.cos and clamp((l.far - n) / (l.far * 0.25), 0, 1) or 0
 	end
-	local n = flat(d).Magnitude
-	if n >= l.lit or d.Y > 2 or d.Y < -l.range then
+	local n = flat(pos - l.mid).Magnitude
+	if n >= l.lit or d.Y > 2 or pos.Y < l.mid.Y - 4 then
 		return 0
 	end
 	return clamp((l.lit - n) / (l.lit * 0.22), 0, 1)

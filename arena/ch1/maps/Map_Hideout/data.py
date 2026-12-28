@@ -156,8 +156,7 @@ TAPE = (232, 226, 206)
 # --- the roll door: 20 slats, lowest first. Flag shutter = open. The slat at the height of his eyes is bent: from inside one sees the windows over the diner through it
 add("Shutter", made="slats", bent=11, at=S(0, 0, -0.75), attr={"Kind": "shutter", "Flag": "shutter", "Open": 8.35, "Top": 8.7, "Grip": 0.47, "Seconds": 1.8, "Sound": "shutter_up", "SoundShut": "shutter_down", "Surface": True})
 # --- the back door does not lock. It opens into the shop, along the right wall
-add("BackDoor", model="DoorSteelR", at=S(10.68, 0, -26), only=["Leaf", "Handle"], solid=[(-2.08, 3.65, -0.085, 4.13, 7.3, 0.2)], attr={"Kind": "door", "Flag": "backdoor", "Angle": 100, "Seconds": 1.1, "Sound": "door_open", "SoundShut": "door_shut"})
-add("BackDoorFrame", model="DoorSteelR", at=S(10.68, 0, -26), only=["Frame"], solid=[], folder="Things")
+add("BackDoor", model="DoorSteelR", at=S(10.68, 0, -26), hinge={"flag": "backdoor", "sound": "door_open"}, stand="door")
 # --- the red cart: in H1 it waits before the door, then it stands on its clean square in the ash
 add("Cart", model="RedCart", at=S(-0.9, 0, 3.4), yaw=16, solid=[(0, 1.6, 0, 3.3, 3.2, 2.0)], attr={"Kind": "slide", "Flag": "cartIn", "To": [*S(-3.4, 0, -4.4), 0], "Seconds": 3.2, "Grip": 0.12, "Sound": "cart_roll", "SoundEnd": "cart_stop"})
 add("CartBody", box=SB(-5.1, -1.7, 0, 3.2, -5.4, -3.4), attr={"Flag": "cartIn", "On": "solid", "Surface": True})
@@ -306,10 +305,9 @@ add("Van", model="RosaVan", at=(17, -0.6, -39.6), yaw=90, attr={"Kind": "car", "
 add("VanBack", model="RosaVan", at=(18.6, -0.27, -41.6), yaw=180, pitch=-2.95, attr={"Kind": "show", "Flag": "vanBack"}, stand="van")  # Tuesday of H4: its back to the shutter
 add("StreetCamera", model="StreetCamera", at=(9.5, 13, -0.02), yaw=180, attr={"Kind": "camera", "Id": "streetcam"})
 add("CamLight", at=(9.5, 13.12, -1.28), attr={"Kind": "dark", "Flag": "camOff", "Delay": 0}, parts=[("b", 0.13, 0.13, 0.1, 0, 0, 0, 0, 0, 0, (255, 40, 28), "Neon", "")])
-add("SpyPhone", at=(-14.75, 13.35, -0.12), yaw=180, attr={"Kind": "show", "Flag": "spyPhone"}, glow=((206, 224, 255), 1.1, 9), parts=[("b", 0.42, 0.72, 0.06, 0, 0, 0, 0, 12, 4, (214, 228, 255), "Neon", "")])
+add("SpyPhone", at=(-14.5, 13.3, 0.12), yaw=180, attr={"Kind": "show", "Flag": "spyPhone"}, glow=((206, 224, 255), 1.1, 9), parts=[("b", 0.42, 0.72, 0.06, 0, 0, 0, 0, 12, 4, (214, 228, 255), "Neon", "")])
 # --- Sal
-add("SalDoor", model="DoorGlass", at=(-19.42, 0, 0.0), yaw=180, only=["Leaf", "Handle", "Glass"], solid=[(2.08, 3.65, -0.085, 4.13, 7.3, 0.2)], attr={"Kind": "door", "Flag": "salDoor", "Angle": -96, "Seconds": 1.0, "Sound": "door_bell", "SoundShut": "door_shut"})
-add("SalDoorFrame", model="DoorGlass", at=(-19.42, 0, 0.0), yaw=180, only=["Frame"], solid=[], folder="Things")
+add("SalDoor", model="DoorGlass", at=(-23.58, 0, 0.9), hinge={"flag": "salDoor", "sound": "door_bell"}, stand="door")
 for _n, _x0, _x1 in (("W", -31.5, -25.1), ("E", -17.1, -9.5)):
     _w, _m, _h = round(_x1 - _x0, 3), round((_x0 + _x1) / 2, 3), 5.4
     add("SalWindow" + _n, at=(_m, 2.6, 0.45), folder="Things", solid=[(0, _h / 2, 0, _w, _h, 0.2)], parts=[
@@ -339,7 +337,7 @@ add("SalEnvelope", model="FridayEnvelope", at=(-18.6, 3.42, 9.6), yaw=170, attr=
 add("SalCans", at=(-17.4, 3.42, 9.8), attr={"Kind": "show", "Flag": "cansOut"}, parts=[("c", 0.72, 0.42, 0.42, 0, 0.36, 0, 0, 0, 90, RED, "Metal", ""), ("c", 0.72, 0.42, 0.42, 0.55, 0.36, 0.2, 0, 0, 90, RED, "Metal", "")])
 add("SalBag", at=(-19.6, 3.42, 9.8), attr={"Kind": "show", "Flag": "bagPacked"}, parts=[("b", 1.1, 1.5, 0.75, 0, 0.75, 0, 0, 8, 0, (168, 132, 92), "SmoothPlastic", "")])
 # --- the lane: a plank with five empty cans, 24 studs from the line where he stands
-add("LaneGate", model="DoorSteel", at=(31.0, 0, -96.53), yaw=-90, folder="Things", solid=[(2.08, 3.75, -0.4, 4.5, 7.5, 0.6)])
+add("LaneGate", model="DoorSteel", at=(31.0, 0, -96.53), yaw=-90, folder="Things")
 add("LanePlank", at=(-3, 0, -93.2), folder="Things", solid=[(0, 1.62, 0, 1.0, 3.24, 7.4)], parts=[("b", 0.9, 0.16, 7.4, 0, 3.16, 0, 0, 0, 0, OLDWOOD, "WoodPlanks", "HitCrate"), *[("b", 1.5, 3.08, 1.5, 0, 1.54, z, 0, 0, 0, WOOD, "WoodPlanks", "HitCrate") for z in (-2.7, 2.7)]])
 for _i in range(5):
     add("Can%d" % (_i + 1), model="Hd_Can", scale=1.7, at=(-3, 3.25, round(-96.0 + _i * 1.4, 3)), yaw=_i * 40, solid=[], attr={"Kind": "can", "Id": "can%d" % (_i + 1)}, colour=RED)
@@ -417,7 +415,7 @@ mark("SalCurb", (-9.5, 0, -13.4), (-3, -13.8))
 mark("SalCurb2", (-3.6, 0, -13.5), (3.5, -46))
 mark("SalDoorIn", (-21.5, 0, 3.4), (-21.5, -3))
 mark("DinerWindow", (-15.75, 0, 3.6), (-10, 3.6), Seat=True, Height=1.62)
-mark("WindowOver", (-14.7, 10.2, 2.2), (15, -60))
+mark("WindowOver", (-14.5, 10.2, 2.2), (15, -60))
 mark("VanSeat", (13.4, 2.75, -37.98), (0, -37.98), Seat=True)
 mark("VanSeatYou", (13.4, 2.75, -41.22), (0, -41.22), Seat=True)
 mark("VanBackSeat", (16.98, 3.2, -37.9), (16.98, 0), Seat=True)
@@ -520,7 +518,7 @@ USES = {  # id: place, words of src/client/Props.client.lua
 
 LOOKS = {  # what the script waits for him to look at (data.looks of the visits: at, reach, cone)
     "square": (S(-3.4, 0.3, -4.4), 20, 14), "hook": (S(-7.7, 5.6, -2.9), 14, 9), "case": (S(-6.4, 2.0, -21.9), 14, 14), "clock": (S(-5.6, 2.5, -18.4), 12, 10), "ladder": ((12.3, 2.6, -50.3), 22, 14),
-    "friday30": (S(7.5, 5.1, -5.9), 10, 8), "window": ((-14.75, 13.4, 0), 90, 7),
+    "friday30": (S(7.5, 5.1, -5.9), 10, 8), "window": ((-14.5, 13.4, 0), 90, 7),
 }
 
 PATHS = {  # name: points on the ground of the car, attributes of the folder
@@ -529,7 +527,7 @@ PATHS = {  # name: points on the ground of the car, attributes of the folder
 }
 
 CAMS = {  # name: eye, looks at
-    "Shop": (S(1.6, 4.5, 7.6), S(-0.6, 3.8, -12)), "Window": (S(-2.6, 4.5, -2.0), (-14.75, 13.4, 0)), "Twenty": ((-14.6, 13.6, -0.9), (18.4, 3.4, -57)), "Calendar": (S(4.6, 5.0, -5.4), S(7.6, 5.2, -5.9)),
+    "Shop": (S(1.6, 4.5, 7.6), S(-0.6, 3.8, -12)), "Window": (S(-2.6, 4.5, -2.0), (-14.5, 13.4, 0)), "Twenty": ((-14.5, 13.6, -0.9), (18.4, 3.4, -57)), "Calendar": (S(4.6, 5.0, -5.4), S(7.6, 5.2, -5.9)),
     "GunWall": (S(-2.6, 4.6, -8.4), S(-8, 5.2, -8.4)), "Board": (S(9.2, 4.6, -11.7), S(11.9, 5.8, -11.7)), "Bench": (S(4.2, 4.6, -9.4), S(8.4, 3.4, -14.4)), "Vise": (S(4.9, 4.7, -9.7), S(6.6, 3.8, -10.2)),
     "Say": (S(5.0, 3.6, -15.5), S(10.3, 3.6, -15.5)), "Counter": ((-18.6, 4.5, 7.0), (-18.6, 4.4, 13)), "Street": ((18.65, 4.3, -21.8), (18.65, 6.6, -60)), "StreetFar": ((18.65, 4.3, -1.0), (18.65, 6.4, -60)), "Sign": ((12.4, 8.4, -50.2), (12.15, 10.7, -52.5)),
     "Lane": ((25.6, 4.5, -91.6), (-10, 3.4, -93.6)),

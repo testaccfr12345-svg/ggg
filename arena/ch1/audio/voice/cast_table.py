@@ -3,7 +3,7 @@
 base = the voice it starts from: a voice shipped with ZONOS3-Mini (Wyatt, Rupert ...) or a voice designed with VoxCPM2 from a written
 description (HERO_0_4 = take 4 of the description of HERO in vs/design.py). Two names = a mix of both. Nobody real was copied.
 raw = who he is: age, throat, accent (these move the voice print). rate = his normal speed, 0 slow to 29 fast.
-throat 0.93 = a 7 % bigger person (done after the engine). mood_scale = how strongly he shows what he feels.
+throat 0.93 = a 7 % bigger person: his sound runs 7 % slower and lower, like a tape (after the engine). mood_scale = how strongly he shows what he feels.
 f0 = the pitch he should have when he talks calmly, Hz: takes far away from it are thrown away."""
 PEOPLE = {
  # ---- the story
@@ -13,7 +13,7 @@ PEOPLE = {
                base=[("MARCO_0_4", 1)], raw={"identity.age": 0.4, "accents_l1.spa": 0.25, "texture.soft": 0.6}, rate=6, eq=dict(warm=1.0)),
  "VARGO": dict(f0=(80, 105), role="the boss, 55", voice="deep, very slow, quiet, light Spanish accent, tired, polite",
                base=[("VARGO_0_2", 1)], raw={"identity.age": 0.8, "accents_l1.spa": 0.5, "texture.soft": 1.0, "texture.deep": 1.2, "pitch.pitch": -0.6},
-               rate=3, mood_scale=0.75, throat=0.97, eq=dict(warm=1.5)),
+               rate=4, mood_scale=0.75, throat=0.97, eq=dict(warm=1.5)),
  "ELENA": dict(f0=(150, 190), role="UNKNOWN, 38", voice="low female, slow, a thin edge, slight Spanish accent",
                base=[("ELENA_0_3", 1)], raw={"accents_l1.spa": 0.35, "pitch.pitch": -0.5}, rate=6, mood_scale=0.9),
  "ROSA": dict(f0=(140, 180), role="the driver, 45", voice="female alto, fast, flat, rough",
@@ -29,7 +29,7 @@ PEOPLE = {
  "SPY": dict(f0=(125, 165), role="the red cap, 40", voice="medium, soft, exact, out of breath, neutral",
              base=[("Cillian", 1)], raw={"pitch.pitch": 0.4, "accents_en.american": 0.8, "texture.soft": 0.8}, rate=13),
  "BIGMAN": dict(f0=(65, 85), role="the hand from the film, 45", voice="as deep as a man gets, slow",
-                base=[("VARGO_0_3", 1)], raw={"texture.deep": 3.0, "pitch.pitch": -0.8}, rate=3, throat=0.93),
+                base=[("VARGO_0_3", 1)], raw={"texture.deep": 3.0, "pitch.pitch": -0.8}, rate=7, throat=0.93),
  "FRIDAY": dict(f0=(80, 100), role="only a voice on the phone", voice="old, warm, clear, friendly, in no hurry, no accent",
                 base=[("Thaddeus", 1)], raw={"identity.age": 1.8, "texture.deep": 0.8, "room.clean": 1.0}, rate=6, fx="phone", mood="friendly slow"),
  "COUNTER_M": dict(f0=(90, 120), role="counts the money, 60", voice="old, quiet, worn",
@@ -65,7 +65,7 @@ PEOPLE = {
  "V6": dict(f0=(115, 160), role="guard, rifle (V6)", voice="bright, quick, strong accent",
                    base=[("Chaitanya", 1)], raw={"accents_l1.spa": 0.5}, rate=13),
  "V7": dict(f0=(62, 85), role="the huge one, shotgun (V7)", voice="very deep, growling",
-               base=[("Wyatt", 1)], raw={"texture.deep": 4.0, "pitch.pitch": -1.5, "texture.raspy": 0.8}, rate=5, throat=0.93),
+               base=[("Wyatt", 1)], raw={"texture.deep": 4.0, "pitch.pitch": -1.5, "texture.raspy": 0.8}, rate=9, throat=0.93),
  "V8": dict(f0=(85, 110), role="Vargo's bodyguard (V8)", voice="cold, exact, British: the hired outsider",
                    base=[("Rupert", 1)], raw={"texture.authoritative": 2.0, "pitch.pitch_range": -1.0}, rate=8, mood="cold"),
  # ---- extra
@@ -73,8 +73,10 @@ PEOPLE = {
                 base=[("Lorenzo", 1), ("Jett", 1)], raw={"pitch.pitch_range": 1.0, "texture.shrill": 1.0}, rate=16),
  "CIVILIAN_M": dict(f0=(140, 180), role="man on the square", voice="ordinary, light",
                     base=[("Haoran", 1)], raw={"accents_en.american": 0.8}, rate=11),
- "CIVILIAN_F": dict(f0=(190, 235), role="woman on the square", voice="ordinary, bright, American",
-                    base=[("Savannah", 1)], raw={}, rate=11),
+ "CIVILIAN_F": dict(f0=(200, 250), role="woman on the square", voice="ordinary, bright",
+                    base=[("Leonor", 1)], raw={"accents_en.american": 0.6}, rate=11),
+ "RADIO": dict(f0=(190, 235), role="reads the news on Rosa's radio", voice="neutral, clear, American, a morning voice",
+               base=[("Savannah", 1)], raw={}, rate=14, mood="plain"),
 }
 ALIAS = {"HERO": "YOU", "BROTHER": "YOU", "UNKNOWN": "ELENA", "KINGPIN": "FRIDAY", "VOICE": "FRIDAY", "RED_CAP": "SPY", "MAN": "BETO", "PHONE": "MEMO",
          "ROOKIE": "NUEVO", "GUN_DEALER": "DEALER", "CIVILIAN": "CIVILIAN_M", "GUARD": "NEPHEW", "GUNMAN_A": "V1", "GUNMAN_B": "V2", "GUNMAN_C": "V3",

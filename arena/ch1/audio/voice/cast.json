@@ -70,9 +70,9 @@
     "pitch.pitch": -0.6
    },
    "mood_scale": 0.75,
-   "rate": 3,
-   "speed": 1.0,
-   "pitch": 0.0,
+   "rate": 4,
+   "speed": 0.97,
+   "pitch": -0.527,
    "throat": 0.97,
    "eq": {
     "warm": 1.5
@@ -214,8 +214,8 @@
    },
    "mood_scale": 1.0,
    "rate": 8,
-   "speed": 1.0,
-   "pitch": 0.0,
+   "speed": 0.97,
+   "pitch": -0.527,
    "throat": 0.97,
    "eq": {},
    "fx": "dry",
@@ -258,9 +258,9 @@
     "pitch.pitch": -0.8
    },
    "mood_scale": 1.0,
-   "rate": 3,
-   "speed": 1.0,
-   "pitch": 0.0,
+   "rate": 7,
+   "speed": 0.93,
+   "pitch": -1.256,
    "throat": 0.93,
    "eq": {},
    "fx": "dry",
@@ -440,8 +440,8 @@
    },
    "mood_scale": 1.0,
    "rate": 14,
-   "speed": 1.0,
-   "pitch": 0.0,
+   "speed": 1.03,
+   "pitch": 0.512,
    "throat": 1.03,
    "eq": {},
    "fx": "dry",
@@ -633,9 +633,9 @@
     "texture.raspy": 0.8
    },
    "mood_scale": 1.0,
-   "rate": 5,
-   "speed": 1.0,
-   "pitch": 0.0,
+   "rate": 9,
+   "speed": 0.93,
+   "pitch": -1.256,
    "throat": 0.93,
    "eq": {},
    "fx": "dry",
@@ -712,11 +712,13 @@
   },
   "CIVILIAN_F": {
    "role": "woman on the square",
-   "voice": "ordinary, bright, American",
+   "voice": "ordinary, bright",
    "engine": "zonos3-mini",
    "emb": "cast/voice/CIVILIAN_F.npy",
-   "made_from": "Savannah",
-   "raw": {},
+   "made_from": "Leonor",
+   "raw": {
+    "accents_en.american": 0.6
+   },
    "mood_scale": 1.0,
    "rate": 11,
    "speed": 1.0,
@@ -725,9 +727,29 @@
    "eq": {},
    "fx": "dry",
    "f0": [
+    200,
+    250
+   ]
+  },
+  "RADIO": {
+   "role": "reads the news on Rosa's radio",
+   "voice": "neutral, clear, American, a morning voice",
+   "engine": "zonos3-mini",
+   "emb": "cast/voice/RADIO.npy",
+   "made_from": "Savannah",
+   "raw": {},
+   "mood_scale": 1.0,
+   "rate": 14,
+   "speed": 1.0,
+   "pitch": 0.0,
+   "throat": 1.0,
+   "eq": {},
+   "fx": "dry",
+   "f0": [
     190,
     235
-   ]
+   ],
+   "mood": "plain"
   }
  },
  "alias": {
