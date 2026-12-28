@@ -3,7 +3,8 @@
 # python car.py HerCar|StationWagon|DeliveryCar  uv | C | N | R | write
 import shutil
 from mk import *
-surf('butter', col=(196, 170, 104), rough=.30, bleach=((214, 200, 158), .75), dust=.10, dustcol=(150, 142, 124), grime=.6, drip=.20, foot=1.4, footcol=(92, 82, 66), wear=.20, wearcol=(128, 112, 88), rust=.06, ao=.5, big=.05, speck=.015, scr=.10, scrcol=(176, 160, 124), fine=.0003, round=.03, tone=0)
+surf('cargrey', col=(118, 130, 130), rough=.30, bleach=((168, 176, 170), .75), dust=.10, dustcol=(150, 142, 124), grime=.6, drip=.20, foot=1.4, footcol=(92, 82, 66), wear=.20, wearcol=(150, 146, 136), rust=.06, ao=.5, big=.05, speck=.015, scr=.10, scrcol=(170, 174, 168), fine=.0003, round=.03, tone=0)
+surf('cargreyb', 'cargrey', col=(168, 154, 116), bleach=((196, 186, 154), .8), wearcol=(120, 104, 86), grime=.5)     # her bonnet came from the yard of another car
 surf('maroon', col=(96, 40, 44), rough=.28, bleach=((142, 98, 92), .80), dust=.34, dustcol=(150, 140, 122), grime=.7, drip=.25, foot=1.5, footcol=(88, 78, 66), wear=.24, wearcol=(130, 112, 100), rust=.08, ao=.5, big=.06, speck=.015, scr=.16, scrcol=(150, 112, 106), fine=.0003, round=.03, tone=0)
 surf('icewhite', col=(174, 190, 188), rough=.36, bleach=((196, 200, 190), .5), dust=.22, dustcol=(142, 134, 116), grime=.8, drip=.42, foot=1.7, footcol=(88, 80, 68), wear=.34, wearcol=(122, 106, 90), rust=.20, ao=.5, big=.06, speck=.02, scr=.22, scrcol=(116, 112, 104), fine=.0004, round=.03, tone=0)
 surf('plast', col=(34, 35, 37), rough=.58, grime=.4, drip=.12, foot=1.2, footcol=(84, 76, 64), dust=.4, scr=.3, scrcol=(78, 76, 72), wear=.3, wearcol=(74, 72, 68), ao=.5, round=.02)
@@ -25,7 +26,7 @@ surf('steelg', col=(108, 110, 108), rough=.42, photo='blue_metal_plate', pmix=.3
 surf('ropeold', col=(140, 122, 90), rough=.85, grime=.7, drip=.1, weave=90)
 A = lambda *v: np.array(v, float)
 CARS = {
-    'HerCar': dict(L=12.2, W=5.3, paint='butter', seat='seatb', wr=.94, ax=(-3.75, 3.95), belt=2.72, roofy=4.62, doorz=(-2.15, 1.25, None), back=5.2, plate='plateH', chrome=False,
+    'HerCar': dict(L=12.2, W=5.3, paint='cargrey', bonnet='cargreyb', seat='seatb', wr=.94, ax=(-3.75, 3.95), belt=2.72, roofy=4.62, doorz=(-2.15, 1.25, None), back=5.2, plate='plateH', chrome=False,
         st=[(-6.10, .89, 1.10, 2.10, 2.15), (-5.98, .935, .94, 2.20, 2.27), (-5.5, .965, .82, 2.33, 2.43), (-4.6, .99, .72, 2.45, 2.56), (-3.5, 1, .68, 2.54, 2.66), (-2, 1, .68, 2.62, 2.72), (0, 1, .68, 2.66, 2.74), (2, 1, .68, 2.70, 2.76), (4, 1, .70, 2.72, 2.78), (5.2, .985, .78, 2.72, 2.80), (5.85, .955, .92, 2.70, 2.78), (6.10, .91, 1.12, 2.62, 2.68)],
         g=dict(zf=(-2.55, -.80), zr=(5.72, 4.62), w=(2.44, 2.04))),
     'StationWagon': dict(L=15.4, W=5.7, paint='maroon', seat='seatr', wr=1.02, ax=(-4.75, 4.35), belt=2.68, roofy=4.52, doorz=(-2.62, .42, 3.22), back=7.0, plate='plateW', chrome=True,
@@ -126,6 +127,9 @@ def make(name):
     # bonnet: a shell of its own over a dark engine room
     bw = lambda z: W / 2 * Y(z, 1) * .845; bz = [-L2 + .34, -L2 + .8, ax[0], zf0 - .30]; bp = [(-.2, bz[0])] + [(bw(z), z) for z in (bz[0] + .03, bz[1], bz[2], bz[3])] + [(bw(bz[3]) * .5, zf0 - .47), (-.2, zf0 - .50)]
     bon = dup(hol, 'Bonnet'); boo(bon, cutter(grow(bp, -.022), 1.85, 4, plane='xz'), 'INTERSECT'); lower = dup(hol, 'lw'); lower.location.z -= .10; activate(lower); bpy.ops.object.transform_apply(location=True); boo(bon, mat(lower, 'well')); boo(body, cutter(bp, 2.12 if not box else 2.2, 4, 'well', 'xz'))
+    if C.get('bonnet'):
+        for i, m in enumerate(bon.data.materials):
+            if m and m.name.startswith(pm): bon.data.materials[i] = MAT(C['bonnet'])
     for o in (hol, full_cab): bpy.data.objects.remove(o)
     # soft light of the paint comes from the uncut shapes
     refs = []
@@ -135,7 +139,7 @@ def make(name):
         vn = [(Vector((0, v.normal.y, v.normal.z)).normalized() if abs(v.co.x) < .004 else v.normal.copy()) for v in r.data.vertices]; refs.append((tree(r), vn, [p.vertices[:] for p in r.data.polygons], [v.co.copy() for v in r.data.vertices]))
 
     def clean_soft(o):
-        bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(abs(v.co.x) < .004 for v in f.verts)], context='FACES'); bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=.002); bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(2.2), verts=bm.verts, edges=bm.edges, delimit={'MATERIAL'}); bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4]); bm.to_mesh(o.data); bm.free()
+        bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(abs(v.co.x) < .004 for v in f.verts)], context='FACES'); bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=.002); bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(3.6 if wag else 2.2), verts=bm.verts, edges=bm.edges, delimit={'MATERIAL'}); bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4]); bm.to_mesh(o.data); bm.free()
         me = o.data; pid = {i for i, m in enumerate(me.materials) if m and m.name.startswith(pm)}; out = [None] * len(me.loops)
         for p in me.polygons:
             for li in p.loop_indices:
@@ -154,7 +158,7 @@ def make(name):
         if o: bpy.data.objects.remove(o)
 
     def side(z, y): pr = section(W, [Y(z, i) for i in range(5)]); return float(np.interp(y, [q[1] for q in pr[2:9]], [q[0] for q in pr[2:9]]))
-    B, DF, DR, GR, HL, TL, I = [Shape() for _ in range(7)]; ch = 'chrom' if C['chrome'] else 'plast'; crease = 1.62
+    B, DF, DR, GR, HL, TL, I, BK = [Shape() for _ in range(8)]; ch = 'chrom' if C['chrome'] else 'plast'; crease = 1.62
 
     def strip(S, z0, z1, y=1.60, h=.12, m='plast'):
         n = max(1, int((z1 - z0) / 1.2)); q = np.linspace(z0, z1, n + 1)
@@ -168,7 +172,7 @@ def make(name):
     for S, z in ((DF, d1 - .42), *([(DR, d2 - .30)] if four else [])): S.box((side(z, 2.24) + .004, 2.24, z), (.04, .20, .56), 'rubb', .015, skip='x'); S.box((side(z, 2.27) + .055, 2.28, z), (.05, .07, .46), ch, .018); S.cyl((side(z, 2.10) + .02, 2.08, z + .18), .035, .03, ch, 'x', 7, caps='top')
     # arch lips
     for z in ax:
-        pts = [(W / 2 * Y(z + (Rw + .03) * math.cos(a), 1) * .99 - .02, C['wr'] + (Rw + .03) * math.sin(a), z + (Rw + .03) * math.cos(a)) for a in np.linspace(math.radians(-12), math.radians(192), 13)]; pts = [(side(p[2], max(p[1], .8)) + .005, p[1], p[2]) for p in pts]; B.tube(pts, .040, 'plast' if box else pm, 4, caps=False)
+        pts = [(W / 2 * Y(z + (Rw + .03) * math.cos(a), 1) * .99 - .02, C['wr'] + (Rw + .03) * math.sin(a), z + (Rw + .03) * math.cos(a)) for a in np.linspace(math.radians(6), math.radians(174), 12)]; pts = [(side(p[2], max(p[1], .8)) + .005, p[1], p[2]) for p in pts]; B.tube(pts, .040, 'plast' if box else pm, 4, caps=False)
     # mirror, gutter, sill
     zm = d0 + .62; DF.box((side(zm, belt - .1) + .10, belt + .10, zm), (.34, .09, .13), 'plast', .02); DF.box((side(zm, belt - .1) + .40, belt + .22, zm), (.52, .34, .20), 'plast', .06); DF.box((side(zm, belt - .1) + .40, belt + .22, zm + .105), (.44, .26, .02), 'lens', skip='z')
     rq = ry - .175; gz0 = zf1 + .32; gz1 = (zr1 - .30) if not box else .60; B.tube([(wv(rq, 1) + .02, rq, gz0), (wv(rq, 1) + .035, rq + .01, (gz0 + gz1) / 2), (wv(rq, 1) + .02, rq, gz1)], .030, 'rubb' if not C['chrome'] else 'chrom', 4)
@@ -192,19 +196,19 @@ def make(name):
         gw = 1.30; GR.box((0, yg, zf_ - .005), (2 * gw, hg, .10), 'chrom', .025, skip='Z'); GR.box((0, yg, zf_ - .045), (2 * gw - .12, hg - .10, .05), 'well', skip='Z'); [GR.box((0, yg - hg / 2 + .10 + i * (hg - .2) / 4, zf_ - .075), (2 * gw - .12, .035, .05), 'chrom', skip='Z') for i in range(5)]; GR.box((0, yg, zf_ - .09), (.05, hg - .1, .05), 'chrom', skip='Z')
         hx0, hx1 = gw + .06, W / 2 * .855; B.box(((hx0 + hx1) / 2, yg, zf_ + .08), (hx1 - hx0 + .08, hg + .04, .26), 'rubb', .03, RY(-5)); xm = (hx0 + hx1) / 2; hw = (hx1 - hx0) / 2 - .02
         for x in (xm - hw / 2, xm + hw / 2): HL.lathe((x, yg, zf_ - .02 + (x - hx0) * .09), [(.0, .10), (.12, .085), (.21, .04), (.225, 0)][::-1], 'lens', 14, axis='z', rot=RY(180 - 5)); B.lathe((x, yg, zf_ - .05 + (x - hx0) * .09), [(.26, 0), (.25, .06), (.225, .06), (.215, .0)], 'chrom', 14, axis='z', rot=RY(180 - 5))
-        B.box((hx1 + .13, yg, zf_ + .26), (.30, hg - .10, .36), 'lensa', .03, RY(-48))
+        BK.box((hx1 + .13, yg, zf_ + .26), (.30, hg - .10, .36), 'lensa', .03, RY(-48))
     elif her:
         gw = 1.0; GR.box((0, yg, zf_ + .0), (2 * gw, hg, .10), 'plast', .03, skip='Z'); GR.box((0, yg, zf_ - .04), (2 * gw - .14, hg - .12, .05), 'well', skip='Z'); [GR.box((0, yg - hg / 2 + .11 + i * (hg - .22) / 3, zf_ - .07), (2 * gw - .14, .05, .06), 'plast', skip='Z') for i in range(4)]
-        x = 1.60; zl = zf_ + .035; q = RY(180 - 7); B.lathe((x, yg, zl), [(.36, -.10), (.355, .06), (.33, .085), (.295, .08), (.285, .02)], 'chrom', 18, axis='z', rot=q); HL.lathe((x, yg, zl), [(.295, .03), (.28, .09), (.20, .13), (.10, .148), (0, .152)], 'lens', 18, axis='z', rot=q); B.box((x, yg, zl + .06), (.86, hg + .02, .16), 'plast', .03, RY(-7), skip='Z'); B.box((2.16, 1.22, zf_ + .05), (.40, .17, .14), 'lensa', .03, RY(-20))
+        x = 1.60; zl = zf_ + .035; q = RY(180 - 7); B.lathe((x, yg, zl), [(.36, -.10), (.355, .06), (.33, .085), (.295, .08), (.285, .02)], 'chrom', 18, axis='z', rot=q); HL.lathe((x, yg, zl), [(.295, .03), (.28, .09), (.20, .13), (.10, .148), (0, .152)], 'lens', 18, axis='z', rot=q); B.box((x, yg, zl + .06), (.86, hg + .02, .16), 'plast', .03, RY(-7), skip='Z'); BK.box((1.86, 1.27, zf_ - .165), (.50, .20, .10), 'lensa', .025, RY(-4))
     else:
         gw = 1.14; GR.box((0, yg + .02, zf_ + .0), (2 * gw, hg - .06, .10), 'plast', .03, skip='Z')
         for i in range(9): GR.box((.06 + i * .125, yg + .02, zf_ - .06), (.045, hg - .16, .05), 'plast', skip='Z')
-        GR.box((0, yg + .02, zf_ - .035), (2 * gw - .12, hg - .16, .04), 'well', skip='Z'); x = 1.66; zl = zf_ + .06; q = RY(180 - 8); B.box((x, yg + .02, zl + .02), (.90, hg + .02, .16), 'plast', .05, RY(-8), skip='Z'); B.lathe((x, yg + .02, zl - .05), [(.34, 0), (.335, .05), (.30, .06), (.285, .01)], 'steelg', 16, axis='z', rot=q); HL.lathe((x, yg + .02, zl - .05), [(.295, .02), (.27, .08), (.19, .12), (0, .14)], 'lens', 16, axis='z', rot=q); B.box((2.18, 1.72, zf_ + .16), (.22, .26, .22), 'lensa', .03, RY(-35))
+        GR.box((0, yg + .02, zf_ - .035), (2 * gw - .12, hg - .16, .04), 'well', skip='Z'); x = 1.66; zl = zf_ + .06; q = RY(180 - 8); B.box((x, yg + .02, zl + .02), (.90, hg + .02, .16), 'plast', .05, RY(-8), skip='Z'); B.lathe((x, yg + .02, zl - .05), [(.34, 0), (.335, .05), (.30, .06), (.285, .01)], 'steelg', 16, axis='z', rot=q); HL.lathe((x, yg + .02, zl - .05), [(.295, .02), (.27, .08), (.19, .12), (0, .14)], 'lens', 16, axis='z', rot=q); BK.box((2.18, 1.72, zf_ + .16), (.22, .26, .22), 'lensa', .03, RY(-35))
     # tail
     zb = L2
-    if her: yy = 2.02; B.box((1.90, yy, zb - .03), (.92, .86, .18), 'rubb', .03, RY(9)); TL.box((1.92, yy + .19, zb + .055), (.80, .38, .08), 'lensr', .025, RY(9), skip='z'); B.box((2.10, yy - .20, zb + .04), (.42, .30, .08), 'lensa', .02, RY(9), skip='z'); B.box((1.70, yy - .20, zb + .06), (.34, .30, .08), 'lensw', .02, RY(9), skip='z')
-    elif wag: B.box((2.22, 2.05, zb - .10), (.50, 1.10, .26), 'rubb', .03, RY(16)); TL.box((2.23, 2.29, zb + .0), (.40, .56, .14), 'lensr', .03, RY(16)); B.box((2.23, 1.88, zb + .0), (.40, .22, .14), 'lensa', .02, RY(16)); B.box((2.23, 1.66, zb + .0), (.40, .18, .14), 'lensw', .02, RY(16))
-    else: B.box((2.42, 2.25, zb - .02), (.30, 1.02, .14), 'rubb', .03); TL.box((2.42, 2.52, zb + .05), (.24, .40, .08), 'lensr', .02, skip='z'); B.box((2.42, 2.14, zb + .05), (.24, .30, .08), 'lensa', .02, skip='z'); B.box((2.42, 1.87, zb + .05), (.24, .20, .08), 'lensw', .02, skip='z')
+    if her: yy = 2.02; B.box((1.90, yy, zb - .03), (.92, .86, .18), 'rubb', .03, RY(9)); TL.box((1.92, yy + .19, zb + .055), (.80, .38, .08), 'lensr', .025, RY(9), skip='z'); BK.box((2.10, yy - .20, zb + .04), (.42, .30, .08), 'lensa', .02, RY(9), skip='z'); B.box((1.70, yy - .20, zb + .06), (.34, .30, .08), 'lensw', .02, RY(9), skip='z')
+    elif wag: B.box((2.22, 2.05, zb - .10), (.50, 1.10, .26), 'rubb', .03, RY(16)); TL.box((2.23, 2.29, zb + .0), (.40, .56, .14), 'lensr', .03, RY(16)); BK.box((2.23, 1.88, zb + .0), (.40, .22, .14), 'lensa', .02, RY(16)); B.box((2.23, 1.66, zb + .0), (.40, .18, .14), 'lensw', .02, RY(16))
+    else: B.box((2.42, 2.25, zb - .02), (.30, 1.02, .14), 'rubb', .03); TL.box((2.42, 2.52, zb + .05), (.24, .40, .08), 'lensr', .02, skip='z'); BK.box((2.42, 2.14, zb + .05), (.24, .30, .08), 'lensa', .02, skip='z'); B.box((2.42, 1.87, zb + .05), (.24, .20, .08), 'lensw', .02, skip='z')
     yp = 1.86 if her else 1.84 if wag else 1.95; B.box((0, yp, zb + .005), (1.56, .44, .06), 'rubb', .015, skip='z'); B.box((.34, yp + .27, zb + .04), (.22, .07, .10), 'plast', .015); B.box((0, 1.22, zf_ - .19), (1.44, .36, .04), 'rubb', .01)
     ln = lambda pts, S=B: S.tube(pts, .017, 'well', 3, caps=False)
     if not box:     # line of the tailgate, its handle, wiper
@@ -238,11 +242,11 @@ def make(name):
     if her: wh.lathe((0, 0, 0), [(R * .66, .30), (R * .62, .345), (R * .58, .25), (R * .50, .20), (R * .30, .24), (R * .24, .30), (R * .20, .345), (0, .36)], 'hub', 18, axis='x'); [wh.box(RX(k * 36) @ Vector((.235, R * .44, 0)), (.03, .10, .13), 'well', 0, RX(k * 36), skip='x') for k in range(10)]; [wh.cyl(RX(k * 90 + 20) @ Vector((.29, R * .27, 0)), .035, .05, 'steelg', 'x', 6, caps='top') for k in range(4)]
     elif wag: wh.lathe((0, 0, 0), [(R * .66, .30), (R * .62, .35), (R * .57, .29), (R * .50, .27), (R * .26, .37), (R * .22, .41), (0, .42)], 'hub', 18, axis='x'); [wh.box(RX(k * 30) @ Vector((.325, R * .38, 0)), (.05, R * .20, .05), 'hub', 0, RX(k * 30) @ RZ(18), skip='x') for k in range(12)]
     else: wh.lathe((0, 0, 0), [(R * .66, .30), (R * .62, .345), (R * .56, .16), (R * .42, .10), (R * .30, .14), (R * .24, .24), (0, .25)], pm, 18, axis='x'); [wh.cyl(RX(k * 72) @ Vector((.15, R * .36, 0)), .045, .08, 'steelg', 'x', 6, caps='top') for k in range(5)]
-    bx, dfx, drx, gx, ix_, hx, tx = [fixn(s.obj(n, 40, cull=False)) if s.v else None for s, n in ((B, 'bx'), (DF, 'dfx'), (DR, 'drx'), (GR, 'gx'), (I, 'ix'), (HL, 'hx'), (TL, 'tx'))]
-    ground = [q for q in (hx, tx, gx) if q]; [hide_cull(q, also=[body, cab, bon, *([ix_] if q is bx else []), *[t for t in ground if t is not q], *([bx] if q is not bx else [])]) for q in (bx, gx, hx, tx)]; hide_cull(dfx, also=doors['DoorF']); hide_cull(ix_, also=[body]); [hide_cull(drx, also=doors['DoorR'])] if drx else 0
+    bx, dfx, drx, gx, ix_, hx, tx, kx = [fixn(s.obj(n, 40, cull=False)) if s.v else None for s, n in ((B, 'bx'), (DF, 'dfx'), (DR, 'drx'), (GR, 'gx'), (I, 'ix'), (HL, 'hx'), (TL, 'tx'), (BK, 'kx'))]
+    ground = [q for q in (hx, tx, gx, kx) if q]; [hide_cull(q, also=[body, cab, bon, *([ix_] if q is bx else []), *[t for t in ground if t is not q], *([bx] if q is not bx else [])]) for q in (bx, gx, hx, tx, kx)]; hide_cull(dfx, also=doors['DoorF']); hide_cull(ix_, also=[body]); [hide_cull(drx, also=doors['DoorR'])] if drx else 0
     for q in (body, bx):     # nobody looks from below
         bm = bmesh.new(); bm.from_mesh(q.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.z < -.93 and f.calc_center_median().z < .85], context='FACES'); bm.to_mesh(q.data); bm.free()
-    out = {'Body': [body, cab, bx], 'Bonnet': [bon], 'DoorF': [*doors['DoorF'], dfx], 'Grille': [gx], 'Inside': [ix_], 'Head': [hx], 'Tail': [tx], 'Wheel': [fixn(wh.obj('wx', cull=False))]}
+    out = {'Body': [body, cab, bx], 'Bonnet': [bon], 'DoorF': [*doors['DoorF'], dfx], 'Grille': [gx], 'Inside': [ix_], 'Head': [hx], 'Tail': [tx], 'Blink': [kx], 'Wheel': [fixn(wh.obj('wx', cull=False))]}
     if four: out['DoorR'] = [*doors['DoorR'], drx]
     ob = {n: join(l, n) for n, l in out.items()}
     for n, o in ob.items():
@@ -269,4 +273,4 @@ if __name__ == '__main__':
     name = sys.argv.pop(1); import car_write
     if name == 'StationWagonB':     # the same car in petrol green: only the colour picture is new
         LIB['maroon'].update(col=(40, 74, 76), bleach=((104, 132, 126), .8), wearcol=(112, 112, 104), scrcol=(112, 130, 126)); shutil.copyfile(f'{BL}/StationWagon.blend', f'{BL}/StationWagonB.blend')
-    steps(name, {}, {'Inside': .62 if name == 'HerCar' else .45, 'Wheel': 1.15, 'Head': 1.3, 'Tail': 1.2, 'Steer': .8, 'Extra': .6, 'Bonnet': .95}, lambda o: car_write.go(name, o), made=lambda: make(name), mirror=('Body', 'Inside', 'Bonnet', 'Grille'), margin=.002)
+    steps(name, {}, {'Inside': .62 if name == 'HerCar' else .45, 'Wheel': 1.15, 'Head': 1.3, 'Tail': 1.2, 'Blink': 1.2, 'Steer': .8, 'Extra': .6, 'Bonnet': .95}, lambda o: car_write.go(name, o), made=lambda: make(name), mirror=('Body', 'Inside', 'Bonnet', 'Grille'), margin=.002)

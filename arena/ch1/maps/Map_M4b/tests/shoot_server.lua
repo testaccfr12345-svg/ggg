@@ -1,0 +1,20 @@
+-- a real AKM shoots at the cars from the van, with a pause and a new try at the bridge in between (pair: shoot_server, shoot_client)
+local map
+T.untilTrue(function() map = workspace:FindFirstChild("Map_M4b") return map and workspace:GetAttribute("MapReady") end, 20, "map")
+local function flag(n, v) map:SetAttribute("F_" .. n, v) end
+T.script([[local L = require(game.ServerScriptService.Loadout) shared.Load = L]])
+T.untilTrue(function() return shared.Load end)
+shared.Load.give(T.plr(), "AKM", { mag = 30, reserve = 300 })
+T.plr():SetAttribute("Riding", true)
+T.wait(1.5)
+flag("loop", "go") flag("loop_Car1", "near") flag("loop_Car2", "come")
+T.wait(12) flag("loop_shut", true) T.wait(6) flag("loop_shut", nil)
+T.wait(6)
+-- pause: the clock stands
+local L0 = workspace:GetAttribute("Lost")
+workspace:SetAttribute("PausedAt", workspace:GetServerTimeNow()) T.log("PAUSE") T.wait(2) 
+workspace:SetAttribute("Lost", (L0 or 0) + 2) workspace:SetAttribute("PausedAt", nil) T.log("GO ON")
+T.wait(2)
+flag("loop_road", "bridge") flag("loop_Car1", nil) flag("loop_Car2", nil) flag("loop_Black", "come") task.delay(6, function() flag("loop_Black", "ram") end)
+workspace:SetAttribute("Run", 77) T.log("NEW TRY at the bridge")
+T.wait(8) T.wait(8) T.stop("ok")

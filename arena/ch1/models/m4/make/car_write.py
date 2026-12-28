@@ -35,8 +35,8 @@ def go(name, o):
     B = name == 'StationWagonB'; key = 'StationWagon' if B else name; C = car.CARS[key]; O = bpy.data.objects; S = {'set': name}; her = name == 'HerCar'; L2 = C['L'] / 2; W = C['W']; ax = C['ax']; d0, d1, d2 = C['doorz']; belt, ry = C['belt'], C['roofy']; ms = {}
     GL = {'color': [52, 64, 62], 'material': 'Glass', 'transparency': .68, 'roughness': .05} if her else {'color': [18, 23, 26], 'material': 'Glass', 'transparency': .42, 'roughness': .05}
     both_ = lambda q, n: join([q, mirrored(q)], n)
-    slim(O['Inside'], 480); slim(O['Wheel'], 500); slim(O['Extra'], 260); H = {}
-    for n in ('Body', 'Bonnet', 'Inside', 'Grille'): H[n] = both_(O[n], n)
+    slim(O['Inside'], 480 if her else 330); slim(O['Wheel'], 500 if her else 410); slim(O['Extra'], 260); H = {}
+    for n in ('Body', 'Bonnet', 'Inside', 'Grille', 'Blink'): H[n] = both_(O[n], n)
     H['Body'] = join([H['Body'], O['Extra']], 'Body'); H['Inside'] = join([H['Inside'], O['Steer']], 'Inside')
     for n in ('DoorF', 'DoorR', 'Head', 'Tail', 'WinF', 'WinR'):
         if n in O: l = mirrored(O[n], n + 'L'); H[n + 'R'] = O[n]; H[n + 'L'] = l
@@ -57,12 +57,12 @@ def go(name, o):
     s = Shape(); LIB['_n'] = {}; ds = C['g']['zf'][1]; s.box((0, ry - .20, ds + 1.55), (.42, .07, .30), '_n', .02, skip='Y'); H['DomeLamp'] = simple(s, 'DomeLamp', False)
     how = {**{n: S for n in H}, **{n: GL for n in H if n.startswith(('Win', 'Glass'))}, 'Marks': MARK, 'GhostL': MARK, 'GhostR': MARK, 'DomeLamp': {'color': [255, 226, 170], 'material': 'Neon', 'glow': 2}}
     zh = -L2 - .15; yh = (C['st'][0][3] + 1.5) / 2; xh = 1.60 if her else 1.95 if key == 'StationWagon' else 1.66; sc = d1 - (1.05 if d2 is None else .75); sx = 1.14 if W > 5.5 else 1.08
-    lights = [{'at': (e * xh, yh, zh), 'kind': 'head', 'color': [255, 236, 200], 'bright': 6, 'range': 60, 'angle': 70, 'aim': [0, -.05, -1], 'mesh': m, 'note': 'off when parked. Flash: mesh to Neon and this SpotLight on'} for e, m in ((-1, 'HeadL'), (1, 'HeadR'))] + [{'at': (0, ry - .30, ds + 1.55), 'kind': 'dome', 'color': [255, 222, 168], 'bright': 1.4, 'range': 9, 'angle': 0, 'mesh': 'DomeLamp', 'note': 'inside light'}]
+    lights = [{'at': (0, 1.9, -L2 - .4), 'kind': 'blink', 'color': [255, 150, 40], 'bright': 2, 'range': 14, 'angle': 0, 'mesh': 'Blink', 'note': 'orange flash, mesh to Neon'}] + [{'at': (e * xh, yh, zh), 'kind': 'head', 'color': [255, 236, 200], 'bright': 6, 'range': 60, 'angle': 70, 'aim': [0, -.05, -1], 'mesh': m, 'note': 'off when parked. Flash: mesh to Neon and this SpotLight on'} for e, m in ((-1, 'HeadL'), (1, 'HeadR'))] + [{'at': (0, ry - .30, ds + 1.55), 'kind': 'dome', 'color': [255, 222, 168], 'bright': 1.4, 'range': 9, 'angle': 0, 'mesh': 'DomeLamp', 'note': 'inside light'}]
     pts = {'steam': (0, yh, zh - .05), 'driver': (-sx, 1.80, sc), 'seat': (sx, 1.80, sc), 'exhaust': (-.95, .58, L2 + .1), 'wiper': (.95, belt + .12, C['g']['zf'][0] - .16), 'dash': (.6, 2.63, C['g']['zf'][0] + .55)}
     lo = [((0, 1.62, 0), (W, 2.2, C['L']))]; zf, zr = C['g']['zf'], C['g']['zr']
     if C.get('box'): col = lo + [((0, 3.7, (zf[0] + zf[1]) / 2 + 1.6), (4.6, 2.2, 3.0)), ((0, 4.45, 3.65), (5.3, 3.5, 6.0))]
     else: col = lo + [((0, (belt + ry) / 2, (zf[0] + zf[1] + zr[0] + zr[1]) / 4), (4.7, ry - belt, (zr[0] + zr[1] - zf[0] - zf[1]) / 2))]
-    hd = lambda e: {'at': (e * W / 2 * .965, 1.7, d0 + .05), 'axis': [0, e, 0], 'open': -62, 'note': 'opens outwards'}
+    hd = lambda e: {'at': (e * W / 2 * .965, 1.7, d0 + .05), 'axis': [0, e, 0], 'open': 62, 'note': 'opens outwards'}
     hin = [{'mesh': 'Bonnet', 'at': (0, belt + .02, zf[0] - .45), 'axis': [1, 0, 0], 'open': 24, 'note': '8 to 14 degrees when the radiator bursts; the room below is dark'}] + [{'mesh': 'Wheel' + q, 'at': ((1 if q[1] == 'R' else -1) * wx, C['wr'], ax[0 if q[0] == 'F' else 1]), 'axis': [1, 0, 0], 'spin': -360} for q in ('FL', 'FR', 'RL', 'RR')]
     pv = 'middle on the ground, front = -z'; tag = ['cover']; at = {'Kind': 'car', 'Slam': 'wall'}
     if her:
@@ -70,9 +70,9 @@ def go(name, o):
         write(name, {n: (q, how[n]) for n, q in H.items()}, col, hin, lights, tag, at, pv, "Elena's car. Doors open, two seats, wheel, inside lamp. On both doors the shadow of letters that were taken off: PRINT & COPY. points: seat = top of the passenger seat (red cap), wiper = parking ticket, steam, driver, dash", points=pts); return
     dc = lambda *q: join([car.dup(H[n], n + '_c') for n in q if n in H], 'j'); drs = [n for n in H if n.startswith('Door')]; gls = [n for n in H if n.startswith(('Win', 'Glass'))]; whs = [n for n in H if n.startswith('Wheel')]
     txt = {'StationWagon': 'Long parked: dust with a hand in it, leaves under the wipers, a key drawn along the left side', 'StationWagonB': 'the wagon in petrol green, own plate', 'DeliveryCar': 'the ice man: MORALES ICE on both sides, rust where the melted water ran'}[name]
-    park = {'Body': (dc('Body', 'Bonnet', 'Grille', 'Inside', *whs, *drs), S), 'Glass': (dc(*gls), GL), 'HeadL': (car.dup(H['HeadL']), S), 'HeadR': (car.dup(H['HeadR']), S), 'Tails': (dc('TailL', 'TailR'), S), 'Marks': (car.dup(H['Marks']), MARK)}
+    park = {'Body': (dc('Body', 'Bonnet', 'Grille', 'Inside', *whs, *drs), S), 'Glass': (dc(*gls), GL), 'HeadL': (car.dup(H['HeadL']), S), 'HeadR': (car.dup(H['HeadR']), S), 'Tails': (dc('TailL', 'TailR'), S), 'Blink': (car.dup(H['Blink']), S), 'Marks': (car.dup(H['Marks']), MARK)}
     # doors stay shut: what nobody can see from outside goes (the inside is seen through the glass)
     def thin(q, also): n0 = tris(q); hide_cull(q, False, False, 26, also=also); print('  thin', name, n0, '>', tris(q), flush=True); return q
-    others = [v[0] for k, v in park.items() if k in ('HeadL', 'HeadR', 'Tails')]; thin(park['Body'][0], others); body = thin(dc('Body', 'Inside', *drs), [])
-    write(name + 'Parked', park, col, (), lights[:2], tag, at, pv, txt + '. Six parts only, for the rows; the head lamps can flash', points=pts)
-    write(name, {'Body': (body, S), 'Glass': (dc(*gls), GL), **{n: (H[n], how[n]) for n in ('Bonnet', 'Grille', 'HeadL', 'HeadR', 'TailL', 'TailR', *whs, 'Marks')}}, col, hin, lights[:2], tag, at, pv, txt + '. This one drives: wheels, bonnet and grille are own parts (points.steam)', points=pts)
+    others = [v[0] for k, v in park.items() if k in ('HeadL', 'HeadR', 'Tails', 'Blink')]; thin(park['Body'][0], others); body = thin(dc('Body', 'Inside', *drs), [])
+    write(name + 'Parked', park, col, (), lights[:3], tag, at, pv, txt + '. Seven parts only, for the rows; HeadL HeadR and Blink (all four orange lamps) can flash', points=pts)
+    write(name, {'Body': (body, S), 'Glass': (dc(*gls), GL), **{n: (H[n], how[n]) for n in ('Bonnet', 'Grille', 'HeadL', 'HeadR', 'TailL', 'TailR', 'Blink', *whs, 'Marks')}}, col, hin, lights[:3], tag, at, pv, txt + '. This one drives: wheels, bonnet and grille are own parts (points.steam)', points=pts)

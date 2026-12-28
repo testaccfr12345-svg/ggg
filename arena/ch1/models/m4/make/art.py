@@ -78,7 +78,7 @@ def carmarks():
     d.arc([300, 210, 560, 500], 150, 400, fill=B, width=26); d.line([(300, 390), (250, 300), (180, 300)], fill=B, width=26)
     text(d, (948, 848), 'BLOCK & CRUSHED   MARKET ROAD 8', font(BOLD, 86), B, 9); put('ice', eat(im, 3, .10, 30))
     # her car: the letters are gone, only the paint under them has kept its colour, and some glue
-    im = new(1264, 420); d = ImageDraw.Draw(im); d.rounded_rectangle([20, 20, 1244, 400], 26, fill=(150, 120, 58, 64)); text(d, (632, 170), 'PRINT & COPY', font(BOLD, 172), (112, 84, 34, 190), 6); text(d, (632, 330), 'CARDS  STAMPS  PAPERS', font(BOLD, 92), (112, 84, 34, 150), 10)
+    im = new(1264, 420); d = ImageDraw.Draw(im); d.rounded_rectangle([20, 20, 1244, 400], 26, fill=(70, 84, 84, 60)); text(d, (632, 170), 'PRINT & COPY', font(BOLD, 172), (52, 66, 68, 200), 6); text(d, (632, 330), 'CARDS  STAMPS  PAPERS', font(BOLD, 92), (52, 66, 68, 160), 10)
     a = np.asarray(im).astype(np.float32).copy(); n = fractal(1264, 420, 9, 5, 6, .7); a[..., 3] *= np.clip((n - .28) / .3, .12, 1); im = Image.fromarray(a.astype(np.uint8), 'RGBA').filter(ImageFilter.GaussianBlur(1.6)); d = ImageDraw.Draw(im)
     for i in range(26): x, y = r.uniform(60, 1200), r.uniform(60, 370); w = r.uniform(14, 70); d.polygon([(x + w * math.cos(q) * r.uniform(.5, 1), y + w * .35 * math.sin(q) * r.uniform(.5, 1)) for q in np.linspace(0, 6.1, 9)], fill=(96, 88, 74, r.randint(50, 130)))
     put('ghost', im)

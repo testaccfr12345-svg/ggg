@@ -270,7 +270,7 @@ CAM = [
     ("CamBox", 18.3, EYE, -29.4, 16.9, 4.2, -38.2, "shot 3: she stands at the box"),
     ("CamRow4", 15.2, EYE, -37.4, HX, 4, -42.2, "shot 4: first move"),
     ("CamRow3", 11.4, EYE, -41.3, HX, 3.9, -42.2, "shot 4: her face from the side"),
-    ("CamCoins", 11.4, EYE, -41.3, 7.2, 1.5, -42.1, "shot 6: the coins on the seat"),
+    ("CamCoins", 10.4, EYE, -43.2, 7.2, 1.5, -42.1, "shot 6: the coins on the seat"),
     ("CamSlot", 17.9, EYE, -38, 18.1, 3.8, -39.8, "shot 6: his hand at the slot"),
     ("CamDoor", 14.4, EYE, -41.8, 15.5, 3.4, 3.4, "shot 7: Rosa in the door against the wet street"),
 ]

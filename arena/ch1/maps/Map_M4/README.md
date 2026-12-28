@@ -1,28 +1,32 @@
-# Map_M4: the parking garage (Mission 4)
-Everything comes from `make.py` (all numbers): it writes `layout.json`, `src/shared/Look/Map_M4.lua`, `top.png` and the tables below. `build/53_map_m4.lua` builds the map from `layout.json`. Never edit the made files.
-`y 0` = deck, `y 15` = street. You walk in towards +z, +x is on your left (the drawing shows it like that, orange = van and barrier).
+# Map_M4: the parking garage (Mission 4), grey step
+Everything comes from `make.py` (all numbers): it writes `layout.json`, `src/shared/Look/Map_M4.lua`, `top.png` and the tables below. `build/53_map_m4.lua` builds the map from `layout.json`. Never edit the made files. Names follow `story/script_m4.json`.
+`y 0` = deck, `y 15` = street. You walk in towards +z, +x is on your left (the drawing shows it like that; orange = van, arm, grille). Pictures of the engine: `grey.jpg`.
 
 ![top view](top.png)
 
-**Ceiling:** beams end at 10 (the finished pillar fits exactly), the slab between them hangs at 11.2. So the story's 12 to the eye and the kit's 10 for the builder. Numbers `BEAM`, `CEIL` in make.py.
-**Way without words:** warm booth in a black front > key with the 2 > its light on the ramp > the big 2 on the far wall, her car under it > black car and green exit light on one line behind it.
-**Lanes:** a key lights a lane. 2 = lane B (from the back wall to the ramp), 5 = lane D, 8 = cross lane z 54, 11 = cross lane z 27. The number on the key is the number on the floor.
-**Second way round:** passage SERVICE behind the wall with the green band, doors at z 36 to 41 and z 69 to 74; besides the four lanes and three cross lanes. Nothing on the deck is a dead end.
+**Ceiling:** beams end at 10 (the finished pillar fits exactly), the slab between them hangs at 11.2. So the story's 12 for the eye and the kit's 10 for the builder: `BEAM`, `CEIL` in make.py.
+**Way without words:** warm window in a dark front > key 2 > its light on the ramp > the big 2 on the far wall, her car under it > black car and green exit light on one line behind it.
+**Lanes** (seen from her car towards the ramp): key 2 = middle, 8 = left, 5 = right, 11 = the stair. The number on the tag is the number on the floor.
+**Pillars** 1 to 16 by columns: 1 to 4 along x -27, 5 to 8 along x -9, 9 to 12 along x 9, 13 to 16 along x 27, counted from the ramp.
+**Second way round:** passage SERVICE behind the long wall, doors at z 36 to 41 and z 69 to 74. No dead end on the deck.
 
 ## How the mission drives it
 |what|how|
 |---|---|
-|car key|`flag flash2 true`, 3 s later `false` (2, 5, 8, 11): headlights and lenses. Who is blind: area `BEAM2` has From Dir Reach Half for `Senses.dazzle(From, Dir, Reach, Half, 3)`; the car model has Key, Uses 2, Wait 12, Flash; lenses have the Attachment `Beam`|
-|other keys|uses `key5 key8 key11` are always there. A taken key hides itself|
-|4.3 dark|`flag fan_off true` (sound and blades), `power main off`, `power row1..row4 off`, at the first shot `power row1..4 on`: 8 emergency tubes. `main` stays dead|
-|4.5 rows|`power row4 off`, row3, row2, row1: the dark comes from the stair towards the ramp, the way out is lit last|
-|hat|`walk VARGO Hat1 .. Hat8`, `flag stair_door true` before Hat7, then `stair_door false` and `flag stair_gate true` (grille at the foot, nobody follows). Off again for the second wave|
-|second wave|M4_7 M4_8 behind the stair door (`stair_door`), M4_9 M4_10 behind the service door (`service_door`), HEAVY M4_11 from the top of the ramp by HeavyIn, HeavyMid. First goals Push1 to Push8|
-|early|M4_1 walks M4_1W1..4, M4_2 walks M4_2W1..6 (through SERVICE)|
-|van|`vehicle RosaVan van_in`, `flag barrier true` 2.0 s later (its back end is at the arm then), doors: `Drive.door("RosaVan", "RL", 108)` and `"RR"`. Then `vehicle RosaVan false`, `vehicle RosaVanOut van_out`, `ride on car=RosaVanOut seat=StandBack stand=true`. Two models, because Drive knows only forwards: the pivot of RosaVan is turned round. Empty VANSTOP first|
-|bullets|every tube breaks (`shotAt:R1A`, `broke:R1A`), five other cars howl (Kind alarm)|
+|scene drop|`vehicle RosaVanOut van_stand` with put = true, player on DropStart; then `van_away`|
+|booth|taking a key sets the flag of its own name (`key2` ..) and hides it. The small gate opens by itself with `key2` (flag `small_gate`); without it comes the event `nokey`|
+|car key|`flag flash2 true`, 3 s later `false` (2, 5, 8, 11): headlights and lenses. Who is blind: area `BEAM2` has From Dir Reach Half for `Senses.dazzle(From, Dir, Reach, Half, 3)`. The car model has Key, Uses 2, Wait 12, Flash; its lenses have the Attachment `Beam`. Orange blinkers of the first presses are not built yet|
+|her car|`car_light` = inside light, `car_open` = door. The cap lies on the passenger seat, not the driver's: only from there he sees the black car over it|
+|early|use `wait` at pillar 6 (two dead tubes above it), M4_1 at Pillar9, M4_2 at Pillar12|
+|4.3 dark|`fan_off` (sound; the blades need the wish Spin in CHANGES), `power main off`, `power row1 .. row4 off`, `grille true` (comes down, solid for bodies, bullets go through)|
+|hat|walks Hat1 .. Hat8, `exit door` = flag `stair_door`; spare grille at the foot of the stair: `stair_gate`|
+|hold|`power row1 .. row4 on` = 8 emergency tubes, `main` stays dead|
+|rows|`power row1 off` (stair), row2, row3, row4 (her lane, last). FuseBox and StairDoor lie on the landing at street level behind the door: nobody can be hit there, the player cannot go in|
+|van|`vehicle RosaVan van_in` (5.8 s), `barrier true` after about 2 s, `grille false` + `grille_torn true` after about 5 s (rolls up, bent pieces stay), doors `Drive.door("RosaVan", "RL", 108)` and `"RR"`. Then `vehicle RosaVan false`, `vehicle RosaVanOut van_out` (open its back doors in the same picture: `Drive.door(.., 108, 0.05)`), `ride on, car = RosaVanOut, seat = StandBack, stand = true`. Two models because Drive knows only forwards: the pivot of RosaVan is turned round. Area VANSTOP must be empty first|
+|bullets|every tube breaks (`shotAt:R1A`, `broke:R1A`), seven other cars howl (Kind alarm)|
 
-Tests: `walk_server.lua`, `walk_client.lua` (ways), `look_client.lua` (pictures), started with tools/play.py.
+Tests: `walk_server.lua` + `walk_client.lua` (ways), `look_client.lua` (pictures), `van_client.lua` (van), started with tools/play.py.
+
 <!-- AUTO -->
 ## Areas
 |id|x|z|y|what|
@@ -48,15 +52,15 @@ Tests: `walk_server.lua`, `walk_client.lua` (ways), `look_client.lua` (pictures)
 |BOOTH|-7 15 -99|checkpoint: on the sidewalk, the dark booth in front|
 |DropStart|-18.6 15 -104.4|scene drop: he stands at her side window|
 |RampTop|-14 14.4 -110|Rosa: middle of her van while it waits (path van_stand)|
-|CAP|-13.2 0 98.2|checkpoint: beside her open door, black car in view|
+|CAP|-13 0 99.4|checkpoint: beside her open door, black car in view|
 |HOLD|-14 0 106.5|checkpoint: behind her car|
 |ROWS|-4 0 71|checkpoint: behind the low wall in the middle|
 |VAN|-20.5 0 47.5|checkpoint: behind the barrier, 35 studs of clear way to the van|
 |KeyBoard|-11.6 15 -78.4|he stands here at the key board, the window to the ramp is right beside it|
 |BoothWindow|-9.4 15 -77.6|here he sees the light on the ramp when he presses|
-|SmallGate|-25.6 15 -85|before the small gate beside the arm|
+|SmallGate|-26.1 15 -85|before the small gate beside the arm|
 |Corner6|-11.4 0 43.2|dark corner at pillar 6: HOLD to WAIT|
-|CapUse|-13.4 0 96.2|he takes the cap here|
+|CapUse|-13.2 0 98.6|he takes the cap here|
 |Pillar9|12 0 17|M4_1, his back to the ramp|
 |Pillar12|12.2 0 91.5|M4_2, his back to the ramp|
 |Pillar14|24 0 44|M4_5|
@@ -118,9 +122,9 @@ Tests: `walk_server.lua`, `walk_client.lua` (ways), `look_client.lua` (pictures)
 |CamBooth|-3 19.5 -86|camera: key board and window|
 |CamRamp|-11 11.5 -40|camera: down the ramp, the 2 at the end|
 |CamDeck|-18 4.5 4|camera: first look into the deck|
-|CamCap|-13 4.5 95.6|camera: cap on the seat|
+|CamCap|-13.2 4.5 98.8|camera: cap on the seat|
 |CamHat|-12.6 4.5 98.5|camera: black car, stair, exit light|
-|CamVan1|-15.4 16.2 -90|camera: film van 1: outside at the booth, low|
+|CamVan1|-26.4 16.6 -92.5|camera: film van 1: outside at the booth, low|
 |CamVan2|-26.8 12 -34|camera: film van 2: on the ramp from the wall|
 |CamVan3|-15.5 5.2 30|camera: film van 3: over his shoulder, grille and van|
 |CamVan4|-19.5 3.6 20|camera: film van 4: the back doors, close|
@@ -138,7 +142,7 @@ Tests: `walk_server.lua`, `walk_client.lua` (ways), `look_client.lua` (pictures)
 |key5|-13.1 20.3 -77|TAKE KEY 5|key with the tag 5, car Car5|
 |key8|-12.4 19.4 -77|TAKE KEY 8|key with the tag 8, car Car8|
 |key11|-13.1 19.4 -77|TAKE KEY 11|key with the tag 11, car Car11|
-|gate|-25.6 18 -82|OPEN |the small gate beside the arm|
+|gate|-26.1 18 -82|OPEN |the small gate beside the arm|
 |wait|-10.6 3 42.6|WAIT |dark corner at pillar 6|
 |cap|-16.4 3 96.6|TAKE THE CAP|Marco's cap on the seat|
 |ticket|-16.9 3.4 92.2|READ THE TICKET|parking ticket under the wiper|
