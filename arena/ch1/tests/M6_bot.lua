@@ -173,7 +173,7 @@ function P.marble(n)
 		go("CARDS") return
 	end
 	crouch(true) go("HALLM") heard("M6_10_03", 45) wait4(function() return flag("heavyGone") end, 8, "the big man leaves") nap(4) go("CARDS") end
-function P.marble_loud() go("HALLM") nap(1) if not REAL then set("M6_7", "combat") nap(8) end
+function P.marble_loud() go("HALLM") nap(1) if not REAL then nap(0.5) set("M6_7", "combat") nap(9) if not lives("M6_11") then wrong("the men of the upper floor do not come") end end
 	if REAL then more:InvokeServer("shot") fight({ "M6_7", "M6_8", "M6_9S", "M6_10", "M6_11", "M6_12", "M6_13" }) else for _, n in { "M6_7", "M6_8", "M6_9S", "M6_10", "M6_11", "M6_12", "M6_13" } do fall(n, "shot") end end
 	if not flag("loudHouse") then wrong("nobody came down") end go("CARDS") end
 function P.cards()

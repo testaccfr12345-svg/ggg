@@ -235,7 +235,7 @@ local function hill(G)
 	tellAll(G, lamps)
 	G.play({ { "flag", "nuevoDead", dead(G) }, { "spawn", "ROSA" } })
 	if hers then
-		G.play({ { "order", "ROSA", "ride", "RosaVan", { seat = hers, pose = "drive" } } })
+		srv("EnemyHub").order("ROSA", "ride", "RosaVan", { seat = hers, pose = "drive" }) -- straight to her: a mark has the same name as the van
 	end
 	if mine then
 		G.play({ { "ride", "on", car = "RosaVan", seat = mine, limit = 130 } })
@@ -608,6 +608,7 @@ return {
 	points = { -- for tests: start right here
 		HILL = { beat = "hill" }, BAGS0 = { beat = "hill", cp = "HILL", facts = { bags = 0 }, have = GUNS }, BAGS2 = { beat = "hill", cp = "HILL", facts = { bags = 2 }, have = GUNS }, BAGS3 = { beat = "hill", cp = "HILL", facts = { bags = 3 }, have = GUNS },
 		NODOOR = { beat = "hill", cp = "HILL", facts = { nuevoDead = true }, have = GUNS },
+		ROOF = { beat = "roof", cp = "HILL", have = GUNS, flags = { lamp1 = true, lamp2 = true, lamp3 = true, lamp4 = true, briefed = true } },
 		GARDEN = { beat = "door", have = GUNS, flags = BEFORE }, SWITCH = { beat = "marble", have = GUNS, flags = DARK }, CARDS = { beat = "cards", have = GUNS, flags = DARK },
 		LAMPS = { beat = "lamps", have = GUNS, flags = UP }, STUDY = { beat = "study", have = GUNS, flags = LIT }, STUDY3 = { beat = "study", cp = "STUDY", have = GUNS, flags = LIT, facts = { bags = 3 } },
 		END = { beat = "friday", cp = "BALCONY", have = GUNS, flags = LIT, alive = { "VARGO" } },

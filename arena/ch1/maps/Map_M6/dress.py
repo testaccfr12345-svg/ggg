@@ -613,10 +613,10 @@ def cellar():
 def hall():
     put("StairStoneTurn", -13.04, 0, -7, 0, 6 / 7, solid=False, f="Houses")
     for x, z in ((-3.5, -28.5), (18.5, -28.5), (18.5, -8), (-3.5, -8)):  # two orders of columns, a band of stone between them
-        put("VillaColumn", x, 0, z, 0, (1.15, 1.02, 1.15), solid=False, f="Houses")
+        put("VillaColumn", x, 0, z, 0, (1.15, 1.02, 1.15), solid=False, f="Houses", tint=(206, 190, 164))
         bit(x, 11.3, z, 2.9, 1.4, 2.9, [150, 152, 150], "Limestone")
         bit(x, 12.1, z, 3.3, .25, 3.3, [160, 162, 160], "Limestone")
-        put("VillaColumn", x, UP + .2, z, 0, (1.05, 1, 1.05), solid=False, f="Houses")
+        put("VillaColumn", x, UP + .2, z, 0, (1.05, 1, 1.05), solid=False, f="Houses", tint=(206, 190, 164))
     row("Balustrade", "x", -12.5, 5, -33.6, 0, 0, solid=False)
     put("Balustrade", -12.4, 0, -36.8, 90, (.62, 1, 1), solid=False)
     put("BalustradePost", -12.4, 0, -33.6, 0, solid=False)
@@ -883,7 +883,7 @@ def study():
     for x in (49, 59):
         put("BalustradePost", x, y, -21.5, 0, (.8, .84, .8), solid=False)
     for x in (40, 50, 58, 68):
-        put("VillaColumn", x, 0, -23, 0, solid=False, f="Houses")
+        put("VillaColumn", x, 0, -23, 0, solid=False, f="Houses", tint=(206, 190, 164))
     for x in (39, 49, 59, 69):
         put("VillaCorbel", x, y - 1.1, -34, 0, solid=False)
     put("BougainvilleaSmall", 45.5, y + 3.4, -21.1, 0, solid=False)

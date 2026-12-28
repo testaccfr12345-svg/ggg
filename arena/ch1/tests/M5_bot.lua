@@ -123,7 +123,7 @@ function P.shelf(n)
 	go("corridordoor") go("EYES")
 end
 function P.eyes()
-	heard("M5_ELENA_22", 20) go("box") use("box") heard("M5_ELENA_06") heard("M5_ELENA_07", 40) nap(2.4)
+	heard("M5_ELENA_22", 20) go("box") use("box") heard("M5_ELENA_06") heard("M5_ELENA_35", 40) nap(1)
 	local a, b = place("EYES"), place("M5_4_2") go(a:Lerp(b, 0.45)) heard("M5_ELENA_23") nap(2.5) go(a:Lerp(b, 0.66)) wait4(function() return flag("silent") end, 6, "her silence")
 	heard("M5_ELENA_25", 40) is("she speaks again", flag("silent") or false, false) go("pressdoor") if not flag("door_press") then use("pressdoor") nap(1.6) end go("CorridorIn")
 end

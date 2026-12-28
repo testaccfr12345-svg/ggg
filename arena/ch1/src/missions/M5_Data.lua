@@ -26,6 +26,11 @@ for _, scene in pairs(Words.scenes) do
 	end
 end
 D.hints = { bag2 = Words.hints.bags, bag3 = Words.hints.bags, bags = Words.hints.bags }
+for beat, list in pairs(Words.hints) do -- one of them at its moment: { "hint", "nail1" } (times: story/READ_THROUGH.md)
+	for i, words in ipairs(list) do
+		D.hints[beat .. i] = { words }
+	end
+end
 D.names = { ROSA = "ROSA", ELENA = "ELENA", VARGO = "VARGO", BIGMAN = "MAN", COUNTER_M = "OLD MAN", COUNTER_F = "OLD WOMAN" }
 for i = 1, 13 do
 	D.names["M5_" .. i] = "MAN"
@@ -35,21 +40,21 @@ end
 D.checkpoints = { { name = "NAIL" }, { name = "EYES" }, { name = "SAFE" }, { name = "LAMP" }, { name = "BAG1" }, { name = "BAG2" }, { name = "BAG3" }, { name = "RUN" } }
 D.men = {
 	ROSA = { kind = "Actor", pose = "drive", body = "ROSA" },
-	M5_1 = { kind = "Gunman", group = "yard", voice = "V5", hearWalk = 8, says = { suspicious = "M5_1_04", spot = "M5_1_04" }, model = "GUARD_A" }, -- on the phone: he hears half as much
+	M5_1 = { kind = "Gunman", group = "yard", voice = "V1", hearWalk = 8, says = { suspicious = "M5_1_04", spot = "M5_1_04" }, model = "GUARD_A" }, -- on the phone: he hears half as much
 	COUNTER_M = { kind = "Actor", body = "COUNTER_M", pose = "sit_chair" },
 	COUNTER_F = { kind = "Actor", body = "COUNTER_F", pose = "sit_chair" },
-	M5_2 = { kind = "Soldier", group = "house", voice = "V1" },
-	M5_3 = { kind = "Gunman", group = "house", voice = "V6", model = "GUARD_B" },
-	M5_4 = { kind = "Gunman", group = "house", voice = "V7", model = "GUARD_C" },
-	M5_5 = { kind = "Soldier", group = "press", voice = "V2" }, -- alone: the press covers every shot
-	M5_6 = { kind = "Soldier", group = "w1", mark = "M5_4_2", voice = "V3", light = "dark", says = { spot = "M5_6_02" } },
-	M5_7 = { kind = "Soldier", group = "w1", mark = "M5_4_1", voice = "V4", light = "dark", says = { push = "M5_7_02", pin = "M5_7_02" } },
-	M5_8 = { kind = "Soldier", group = "w2", voice = "V8", light = "dark" },
+	M5_2 = { kind = "Soldier", group = "house", voice = "V4" },
+	M5_3 = { kind = "Gunman", group = "house", voice = "V5", model = "GUARD_B" },
+	M5_4 = { kind = "Gunman", group = "house", voice = "V2", model = "GUARD_C" },
+	M5_5 = { kind = "Soldier", group = "press", voice = "V3" }, -- alone: the press covers every shot
+	M5_6 = { kind = "Soldier", group = "w1", mark = "M5_4_2", voice = "V6", light = "dark", says = { spot = "M5_6_02" } },
+	M5_7 = { kind = "Soldier", group = "w1", mark = "M5_4_1", voice = "V2", light = "dark", says = { push = "M5_7_02", pin = "M5_7_02" } },
+	M5_8 = { kind = "Soldier", group = "w2", voice = "V4", light = "dark" },
 	M5_9 = { kind = "Soldier", group = "w2", mark = "CorridorIn", voice = "V1", light = "dark" },
-	M5_10 = { kind = "Heavy", group = "w3", mark = "M5_5", voice = "V2" }, -- between STORE and STAIRS
-	M5_11 = { kind = "Heavy", group = "w3", mark = "BigWalk2", voice = "V6" },
+	M5_10 = { kind = "Heavy", group = "w3", mark = "M5_5", voice = "V7" }, -- between STORE and STAIRS
+	M5_11 = { kind = "Heavy", group = "w3", mark = "BigWalk2", voice = "V8" },
 	M5_12 = { kind = "Soldier", group = "extra", mark = "Extra1", voice = "V5", says = { spot = "M5_12_01" } },
-	M5_13 = { kind = "Soldier", group = "extra", mark = "M5_8", voice = "V6" },
+	M5_13 = { kind = "Soldier", group = "extra", mark = "M5_8", voice = "V3" },
 	BIGMAN = { kind = "Street", group = "big", mark = "BigLamp", health = 1300, voice = "BIGMAN", temper = "BIGMAN" },
 }
 -- 14 s, always the same: that is how one can learn it
