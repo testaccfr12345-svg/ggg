@@ -960,3 +960,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28 The Horizon: I had the wrong place id (old private copy). Real game: lobby 139604815077124, map 81042237288426. Nothing in the real game changed yet. New order: admin + troll + creative buttons together, lobby and game, PC and mobile, top.
 - 2026-12-28 The Horizon: picked the one pill for admin + creative + troll buttons.
 - 2026-12-28 Rule: small fixes must be FAST: change, one quick check, publish; no long test rounds.
+- 2026-12-28 Published map v206 + lobby v123 after his yes; condition: updates must not kick players.
