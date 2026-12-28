@@ -28,5 +28,5 @@ P = [  # name, size x y z, pivot, meshes, note
  ('InkCans', (1.8, .9, 1.2), F0, 'Cans', ''), ('DryingRack', (3.6, 5.6, 2.8), F0, 'Rack Sheets', 'rack for wet prints'), ('ImposingTable', (6.0, 2.9, 3.4), F0, 'Table', 'stone table, cover')]
 d = json.load(open(F)) if os.path.exists(F) else {'set': 'm5', 'about': {'units': 'studs, y up, front = +z. A man is 5 high. Same form as models/money/models.json', 'state': 'entries with planned: true are not built yet, their numbers are the plan'}, 'sets': {}, 'models': []}
 have = {m['name'] for m in d['models'] if not m.get('planned')}
-d['models'] = [m for m in d['models'] if not m.get('planned')] + [{'name': n, 'file': n + '.fbx', 'planned': True, 'size': list(s), 'pivot': p, 'meshes': {q: {} for q in ms.split()}, 'colliders': [], 'hinges': [], 'note': t} for n, s, p, ms, t in P if n not in have]
+d['models'] = [m for m in d['models'] if not m.get('planned')] + [{'name': n, 'file': n + '.fbx', 'planned': True, 'group': 'print shop', 'size': list(s), 'pivot': p, 'meshes': {q: {} for q in ms.split()}, 'colliders': [], 'hinges': [], 'note': t} for n, s, p, ms, t in P if n not in have]
 json.dump(d, open(F, 'w'), indent=1); print(len(d['models']))

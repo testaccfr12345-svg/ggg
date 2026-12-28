@@ -1,7 +1,7 @@
 # Set Wood: shelf with pigeonholes, type cabinet, imposing table, drying rack, black beams, skylight, boards. python wood.py uv|C|N|R|write
 from surfs5 import *
 from paper import SW, SH, NX, NY, SX0, SY0
-U = {}
+U = {}; B = {}
 surf('beamb', col=(58, 50, 44), rough=.66, photo='brown_planks_05', pmix=.95, psat=.25, tile=2.6, hd=.05, wear=.7, wearcol=(108, 88, 68), grime=.6, dust=.6, dustcol=(112, 104, 92), big=.2, round=.05, scr=.2, scrcol=(120, 98, 74))
 surf('oak5', col=(112, 82, 54), rough=.5, photo='wood_cabinet_worn_long', pmix=.9, psat=.45, tile=3.0, hd=.008, wear=.7, wearcol=(156, 124, 86), grime=.8, foot=.35, dust=.3, scr=.25, scrcol=(160, 128, 92))
 surf('oakin', 'oak5', col=(82, 60, 42), dust=.6); surf('stone5', col=(92, 94, 94), rough=.32, photo='concrete_wall_006' if os.path.exists(f'{SRC}/concrete_wall_006') else 'worn_plaster_wall', pmix=.35, psat=0, tile=3, scr=.6, scrcol=(134, 134, 130), grime=.6, grimecol=(30, 40, 62), drip=0, big=.12)
@@ -89,24 +89,24 @@ def beam(s, L, w, h, seed, n):
     s.loft(rings, 'beamb', plane='zy', caps='both')
 
 
-@unit(U, 'BeamA', cull=False, dens=lambda c, n: .30 if n[1] > .6 else .62)
+@unit(B, 'BeamA', cull=False, dens=lambda c, n: .30 if n[1] > .6 else .62)
 def _(s):
     beam(s, 10, 1.0, 1.25, 3, 7)
     for x in (-3.4, 2.1): s.cyl((x, -.6, .52), .09, .08, 'pcast', 'z', 6, caps='top'); s.box((x, -.6, .50), (.42, .42, .04), 'pcast', .01, skip='z')
     s.tube([(1.0, -1.22, .1), (1.0, -1.36, .1), (1.08, -1.42, .1), (1.12, -1.36, .1)], .02, 'steel5', 4)
 
 
-@unit(U, 'Post', floor=True, dens=lambda c, n: .55)
+@unit(B, 'Post', floor=True, dens=lambda c, n: .55)
 def _(s):
     q = Shape(); beam(q, 9.2, 1.05, 1.05, 8, 6); s.join(q, (.52, 5.2, 0), RZ(90)); s.box((0, .32, 0), (1.6, .64, 1.6), 'stone5', .06, skip='y')
     for y in (1.4, 9.2): s.box((0, y, 0), (1.18, .28, 1.18), 'pcast', .02, skip=''); [s.cyl((x, y, .60), .07, .06, 'steel5', 'z', 6, caps='top') for x in (-.3, .3)]
 
 
-@unit(U, 'Brace', cull=False, dens=lambda c, n: .55)
+@unit(B, 'Brace', cull=False, dens=lambda c, n: .55)
 def _(s): q = Shape(); beam(q, 4.1, .66, .72, 5, 4); s.join(q, (1.36, -1.36, 0), RZ(45)); [s.cyl((x, y, .38), .06, .08, 'pcast', 'z', 6) for x, y in ((.55, -2.35), (2.45, -.45))]
 
 
-@unit(U, 'SkyFrame', dens=lambda c, n: .55)
+@unit(B, 'SkyFrame', dens=lambda c, n: .55)
 def _(s):
     A, B = 5.2, 7.4; o = lambda k: [(x, z) for x, z in rrect(A + k, B + k, .02, 1)]
     s.loft([(o(.9), -.02), (o(.9), .10), (o(.44), .16), (o(.36), .82), (o(.50), .86), (o(.50), .98), (o(.10), .98), (o(0), .86), (o(0), -1.2)][::1], 'lead5', plane='xz'); s.loft([(o(0), .84), (o(0), -1.2)], 'ironw', plane='xz') if False else None
@@ -121,15 +121,15 @@ def wing(s, sg):
     if sg > 0: s.box(tuple(Vector(T(0, L - .2)) + Vector((0, -.16, 0))), (.5, .06, .16), 'steel5', .01, rot=R); s.tube([tuple(Vector(T(0, L - .22)) + Vector((0, -.18, 0))), tuple(Vector(T(0, L - .35)) + Vector((0, -.55, 0))), tuple(Vector(T(.0, L - .75)) + Vector((0, -.75, 0)))], .03, 'steel5', 5)
 
 
-@unit(U, 'WingA', cull=False, dens=lambda c, n: .6)
+@unit(B, 'WingA', cull=False, dens=lambda c, n: .6)
 def _(s): wing(s, 1)
 
 
-@unit(U, 'WingB', cull=False, dens=lambda c, n: .6)
+@unit(B, 'WingB', cull=False, dens=lambda c, n: .6)
 def _(s): wing(s, -1)
 
 
-@unit(U, 'Skid', floor=True, dens=lambda c, n: .4)
+@unit(B, 'Skid', floor=True, dens=lambda c, n: .4)
 def _(s):
     for x in (-1.8, 0, 1.8): s.box((x, .16, 0), (.30, .32, 3.2), 'oakin', .02, skip='y')
     for i in range(5): s.box((0, .38, -1.36 + i * .68), (4.1, .10, .58), 'oakin', .015)
@@ -148,13 +148,16 @@ surf('tin5', col=(60, 82, 112), rough=.34, chrome=.12, wear=.6, wearcol=(156, 15
 
 
 def writer(o):
-    S = {'set': 'Wood'}; I = Matrix.Identity(4); W = {'attrs': {'Kind': 'wood'}}; one = lambda n: copies([(o[n], I)], n + '_1')
+    with bpy.data.libraries.load(f'{BL}/Beam.blend') as (a, b): b.objects = [n for n in B]
+    for q in b.objects: bpy.context.scene.collection.objects.link(q); o[q.name] = finish(q, 'Beam')
+    S = {'set': 'Beam'}; I = Matrix.Identity(4); W = {'attrs': {'Kind': 'wood'}}; one = lambda n: copies([(o[n], I)], n + '_1')
     write('BeamBlack10', {'Beam': (one('BeamA'), S)}, pivot='middle of the upper side', note='old black beam, 10 long along x', **W)
     write('BeamBlack20', {'Beam': (copies([(o['BeamA'], place(-4.98)), (mirrored(o['BeamA']), place(4.98))], 'Beam20'), S)}, pivot='middle of the upper side', note='20 long along x', **W)
     p = o['Post']; a = copies([(p, I)], 'PostLow'); b = copies([(p, Matrix.Translation(P(0, 19.9, 0)) @ (CONV @ RX(180) @ CONV.inverted()).to_4x4())], 'PostHigh')
     bm = bmesh.new(); bm.from_mesh(b.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_center_median().z > 19.0], context='FACES'); bm.to_mesh(b.data); bm.free()
     lo, hi = bounds(b); write('BeamBlackPost', {'Post': (copies([(a, I), (b, Matrix.Translation(P(0, 18.72 - float(hi[1]), 0)))], 'PostAll'), S)}, colliders=[((0, 9.4, 0), (1.3, 18.8, 1.3))], tags=['cover'], note='for a room of 20: stands under BeamBlack (upper end 18.72)', **W)
     write('BeamBlackBrace', {'Brace': (o['Brace'], S)}, pivot='inner corner: post side x = 0, underside of the beam y = 0; runs to +x and down', note='corner brace, turn it for the other side', **W)
+    F = S; S = {'set': 'Wood'}
     write('TypeCabinet', {'Cabinet': (o['Cabinet'], S), 'Drawer': (copies([(o['Case'], place(0, 2.22, .16, 0, None, (1.32, 1.4, 1.0)))], 'Dr'), S)}, colliders=[((0, 1.95, 0), (4.6, 3.9, 2.3))], hinges=[{'mesh': 'Drawer', 'at': (0, 0, 0), 'slide': [0, 0, 1.5], 'note': 'a case of letters that comes out'}], tags=['cover'], note='low cover 3.45 high at the front', **W)
     write('TypeCase', {'Case': (one('Case'), S)}, colliders=[((0, .1, 0), (3.2, .2, 1.9))], **W); write('ImposingTable', {'Table': (o['Imposing'], S)}, colliders=[((0, 2.8, 0), (6.0, .5, 3.2)), ((0, .7, 0), (5.6, 1.1, 2.8)), ((-2.68, 1.4, 0), (.5, 2.8, 3.0)), ((2.68, 1.4, 0), (.5, 2.8, 3.0))], tags=['cover'], attrs={'Kind': 'stone'}, note='stone table for making up the pages')
     if os.path.exists(f'{BL}/Paper.blend'):
@@ -168,9 +171,11 @@ def writer(o):
     for n, sg in (('GlassA', 1), ('GlassB', -1)):
         s = Shape(); a = math.degrees(math.atan2(1.05, 3.72)) * sg; R = RX(a); c = Vector((0, 2.10, 0)) + R @ Vector((0, .01, sg * 2.0)); s.box(tuple(c), (5.2, .04, 3.8), 'hole5', rot=R); g[n] = s.obj(n, cull=False)
     G = {'color': [120, 134, 138], 'material': 'Glass', 'transparency': .55}
-    write('Skylight', {'Frame': (o['SkyFrame'], S), 'WingA': (o['WingA'], S), 'GlassA': (g['GlassA'], G), 'WingB': (o['WingB'], S), 'GlassB': (g['GlassB'], G)}, colliders=[((-2.85, .45, 0), (.5, .9, 8.2)), ((2.85, .45, 0), (.5, .9, 8.2)), ((0, .45, 3.95), (5.2, .9, .5)), ((0, .45, -3.95), (5.2, .9, .5))],
+    write('Skylight', {'Frame': (o['SkyFrame'], F), 'WingA': (o['WingA'], F), 'GlassA': (g['GlassA'], G), 'WingB': (o['WingB'], F), 'GlassB': (g['GlassB'], G)}, colliders=[((-2.85, .45, 0), (.5, .9, 8.2)), ((2.85, .45, 0), (.5, .9, 8.2)), ((0, .45, 3.95), (5.2, .9, .5)), ((0, .45, -3.95), (5.2, .9, .5))],
           hinges=[{'mesh': 'WingA', 'with': ['GlassA'], 'at': (0, 2.10, 0), 'axis': [1, 0, 0], 'open': -112, 'note': 'the wing at +z folds up over the ridge; the way down is 5.2 x 3.7', 'collider': ((0, 1.55, 1.9), (5.2, .3, 3.9))}], attrs={'Kind': 'glass'}, pivot='middle of the hole, y 0 = upper side of the roof', note='hole in the roof 5.2 x 7.4; the frame goes 1.2 down into it (thickness of the roof). The wing at -z stays shut: give it a box ((0, 1.55, -1.9), (5.2, .3, 3.9))')
     q = [(o['CanA'], place(-.55, 0, -.1, 10)), (o['CanA'], place(.25, 0, -.35, -30)), (o['CanOpen'], place(.62, 0, .32, 24)), (o['CanA'], place(-.18, .70, -.2, 64))]; write('InkCans', {'Cans': (copies(q, 'Cans'), S)}, colliders=[((0, .5, -.05), (1.7, 1.0, 1.2))], attrs={'Kind': 'metal'}, note='tins of blue ink: the same blue as the press and the name on the wall')
 
 
-if __name__ == '__main__': steps('Wood', U, {}, writer, margin=.0018)
+if __name__ == '__main__':
+    if 'beam' in sys.argv: sys.argv.remove('beam'); steps('Beam', B, {}, None, margin=.0018)
+    else: steps('Wood', U, {}, writer, margin=.0018)

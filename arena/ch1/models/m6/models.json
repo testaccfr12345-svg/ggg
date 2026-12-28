@@ -45,6 +45,11 @@
    "C": "tex/M6_Stone2_C.jpg",
    "N": "tex/M6_Stone2_N.jpg",
    "R": "tex/M6_Stone2_R.png"
+  },
+  "M6_Switch": {
+   "C": "tex/M6_Switch_C.jpg",
+   "N": "tex/M6_Switch_N.jpg",
+   "R": "tex/M6_Switch_R.png"
   }
  },
  "models": [
@@ -653,10 +658,9 @@
      "yaw": 0
     }
    ],
+   "kind": "stone",
    "tags": [],
-   "attributes": {
-    "Kind": "Stone"
-   }
+   "attributes": {}
   },
   {
    "name": "VillaHighHole8",
@@ -767,10 +771,9 @@
      "yaw": 0
     }
    ],
+   "kind": "stone",
    "tags": [],
-   "attributes": {
-    "Kind": "Stone"
-   }
+   "attributes": {}
   },
   {
    "name": "VillaHighPlain",
@@ -828,10 +831,9 @@
      "yaw": 0
     }
    ],
+   "kind": "stone",
    "tags": [],
-   "attributes": {
-    "Kind": "Stone"
-   }
+   "attributes": {}
   },
   {
    "name": "VillaHighShut",
@@ -844,9 +846,6 @@
     "Dark"
    ],
    "litNote": "keep ONE of the two meshes: Lit = lamp on, Dark = black window",
-   "breaks": [
-    "Dark"
-   ],
    "size": [
     10.0,
     12.17,
@@ -950,9 +949,11 @@
      "yaw": 0
     }
    ],
+   "kind": "stone",
    "tags": [],
-   "attributes": {
-    "Kind": "Stone"
+   "attributes": {},
+   "breaks": {
+    "Dark": "glass"
    }
   },
   {
@@ -966,9 +967,6 @@
     "Dark"
    ],
    "litNote": "keep ONE of the two meshes: Lit = lamp on, Dark = black window",
-   "breaks": [
-    "Dark"
-   ],
    "size": [
     10.0,
     12.17,
@@ -1072,9 +1070,11 @@
      "yaw": 0
     }
    ],
+   "kind": "stone",
    "tags": [],
-   "attributes": {
-    "Kind": "Stone"
+   "attributes": {},
+   "breaks": {
+    "Dark": "glass"
    }
   },
   {
@@ -1186,10 +1186,9 @@
      "yaw": 0
     }
    ],
+   "kind": "stone",
    "tags": [],
-   "attributes": {
-    "Kind": "Stone"
-   }
+   "attributes": {}
   },
   {
    "name": "VillaKitchenWindow",
@@ -1202,9 +1201,6 @@
     "Dark"
    ],
    "litNote": "keep ONE of the two meshes: Lit = lamp on, Dark = black window",
-   "breaks": [
-    "Dark"
-   ],
    "size": [
     10.0,
     12.0848,
@@ -1308,9 +1304,11 @@
      "yaw": 0
     }
    ],
+   "kind": "stone",
    "tags": [],
-   "attributes": {
-    "Kind": "Stone"
+   "attributes": {},
+   "breaks": {
+    "Dark": "glass"
    }
   },
   {
@@ -1422,10 +1420,9 @@
      "yaw": 0
     }
    ],
+   "kind": "stone",
    "tags": [],
-   "attributes": {
-    "Kind": "Stone"
-   }
+   "attributes": {}
   },
   {
    "name": "VillaLowPlain",
@@ -1483,10 +1480,9 @@
      "yaw": 0
     }
    ],
+   "kind": "stone",
    "tags": [],
-   "attributes": {
-    "Kind": "Stone"
-   }
+   "attributes": {}
   },
   {
    "name": "VillaLowWindow",
@@ -1499,9 +1495,6 @@
     "Dark"
    ],
    "litNote": "keep ONE of the two meshes: Lit = lamp on, Dark = black window",
-   "breaks": [
-    "Dark"
-   ],
    "size": [
     10.0,
     12.0,
@@ -1605,9 +1598,11 @@
      "yaw": 0
     }
    ],
+   "kind": "stone",
    "tags": [],
-   "attributes": {
-    "Kind": "Stone"
+   "attributes": {},
+   "breaks": {
+    "Dark": "glass"
    }
   },
   {
@@ -1743,32 +1738,32 @@
    "size": [
     13.2,
     15.547,
-    0.98
+    1.01
    ],
    "low": [
     -6.6,
     0.0,
-    -0.06
+    -0.09
    ],
    "high": [
     6.6,
     15.547,
     0.92
    ],
-   "triangles": 1310,
+   "triangles": 1589,
    "meshes": {
     "Body": {
      "set": "M6_Stone2",
-     "triangles": 1310,
+     "triangles": 1589,
      "size": [
       13.2,
       15.547,
-      0.98
+      1.01
      ],
      "offset": [
       0.0,
       7.7735,
-      0.43
+      0.415
      ]
     }
    },
@@ -1875,34 +1870,34 @@
    "pivot": "middle, at the wall (+z = away from the wall)",
    "note": "empty coat of arms, 2.8 x 3.3",
    "size": [
-    3.9831,
+    3.45,
     3.8267,
-    0.483
+    0.5405
    ],
    "low": [
-    -1.9915,
+    -1.725,
     -2.0355,
-    -0.046
+    0.0
    ],
    "high": [
-    1.9915,
+    1.725,
     1.7912,
-    0.437
+    0.5405
    ],
-   "triangles": 242,
+   "triangles": 330,
    "meshes": {
     "Body": {
      "set": "M6_Stone2",
-     "triangles": 242,
+     "triangles": 330,
      "size": [
-      3.9831,
+      3.45,
       3.8267,
-      0.483
+      0.5405
      ],
      "offset": [
       0.0,
       -0.1221,
-      0.1955
+      0.2703
      ]
     }
    },
@@ -3176,24 +3171,259 @@
   },
   {
    "name": "Switchboard",
-   "planned": true,
    "file": "Switchboard.fbx",
    "group": "3 things",
-   "size": [
-    6,
-    8.6,
-    1.6
-   ],
    "pivot": "foot, middle, at the wall (+z = room)",
-   "note": "main switch of the house, two big levers that turn round x; lever handles 4.6 high up, 2.4 apart",
+   "note": "main switch of the house, 6 wide, 9 high. LeverL and LeverR stand UP = lights on; both turn down towards you (hinge x, 0 to 142). LampOn / LampOff: show one. Needles fall to the left when the current is gone (hinge z). Labels: HOUSE, GARDEN",
+   "either": [
+    "LampOn",
+    "LampOff"
+   ],
+   "size": [
+    6.22,
+    9.02,
+    1.09
+   ],
+   "low": [
+    -3.11,
+    0.0,
+    -0.02
+   ],
+   "high": [
+    3.11,
+    9.02,
+    1.07
+   ],
+   "triangles": 4330,
    "meshes": {
-    "Board": {},
-    "LeverL": {},
-    "LeverR": {},
-    "LampOn": {},
-    "LampOff": {},
-    "Needles": {}
-   }
+    "Board": {
+     "set": "M6_Switch",
+     "triangles": 3210,
+     "size": [
+      6.22,
+      9.02,
+      1.06
+     ],
+     "offset": [
+      0.0,
+      4.51,
+      0.51
+     ]
+    },
+    "LeverL": {
+     "set": "M6_Switch",
+     "triangles": 464,
+     "size": [
+      1.02,
+      2.94,
+      0.34
+     ],
+     "offset": [
+      -1.25,
+      5.61,
+      0.9
+     ]
+    },
+    "LeverR": {
+     "set": "M6_Switch",
+     "triangles": 464,
+     "size": [
+      1.02,
+      2.94,
+      0.34
+     ],
+     "offset": [
+      1.25,
+      5.61,
+      0.9
+     ]
+    },
+    "NeedleL": {
+     "set": "M6_Switch",
+     "triangles": 36,
+     "size": [
+      0.2882,
+      0.3603,
+      0.03
+     ],
+     "offset": [
+      -1.4453,
+      7.434,
+      0.82
+     ]
+    },
+    "NeedleR": {
+     "set": "M6_Switch",
+     "triangles": 36,
+     "size": [
+      0.2882,
+      0.3603,
+      0.03
+     ],
+     "offset": [
+      1.6547,
+      7.434,
+      0.82
+     ]
+    },
+    "LampOn": {
+     "color": [
+      196,
+      232,
+      176
+     ],
+     "material": "Neon",
+     "triangles": 60,
+     "size": [
+      0.38,
+      0.38,
+      0.2
+     ],
+     "offset": [
+      0.0,
+      7.42,
+      0.88
+     ]
+    },
+    "LampOff": {
+     "color": [
+      74,
+      88,
+      72
+     ],
+     "material": "Glass",
+     "triangles": 60,
+     "size": [
+      0.38,
+      0.38,
+      0.2
+     ],
+     "offset": [
+      0.0,
+      7.42,
+      0.88
+     ]
+    }
+   },
+   "textures": [
+    "M6_Switch"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      4.3,
+      0.45
+     ],
+     "size": [
+      6.0,
+      8.6,
+      0.9
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "LeverL",
+     "at": [
+      -1.25,
+      4.35,
+      0.88
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "open": [
+      0,
+      142
+     ],
+     "kind": "turn",
+     "seconds": 0.35
+    },
+    {
+     "mesh": "LeverR",
+     "at": [
+      1.25,
+      4.35,
+      0.88
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "open": [
+      0,
+      142
+     ],
+     "kind": "turn",
+     "seconds": 0.35
+    },
+    {
+     "mesh": "NeedleL",
+     "at": [
+      -1.55,
+      7.3,
+      0.82
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "open": [
+      0,
+      160
+     ],
+     "kind": "turn",
+     "seconds": 0.9
+    },
+    {
+     "mesh": "NeedleR",
+     "at": [
+      1.55,
+      7.3,
+      0.82
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "open": [
+      0,
+      160
+     ],
+     "kind": "turn",
+     "seconds": 0.9
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      7.42,
+      1.22
+     ],
+     "kind": "pilot",
+     "color": [
+      196,
+      232,
+      176
+     ],
+     "range": 7,
+     "bright": 0.5,
+     "angle": 0
+    }
+   ],
+   "kind": "metal",
+   "tags": [
+    "use"
+   ],
+   "attributes": {}
   },
   {
    "name": "VargoHat",
