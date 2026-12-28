@@ -18,7 +18,7 @@ local Ui = require(RS:WaitForChild("Ui"))
 
 -- ============================================================ THE LOOK: all numbers, only here (px = points on an iPhone 11)
 local LOOK = {
-	radius = 118, picture = { 74, 34 }, -- from the middle to the middle of a gun, and how big it is
+	radius = 118, picture = { 74, 34 }, up = 10, -- from the middle to the middle of a gun, how big it is, how much higher than the middle of the picture all of it stands (the words of people begin under it)
 	dark = 0.35, -- how much darker the world gets
 	clear = 0.45, -- a gun he does not point at
 	mark = { 44, 3, 10 }, -- the red line under the one he points at: wide, high, under the picture
@@ -209,6 +209,7 @@ local function place()
 	end
 	local _, h = Ui.screen()
 	local r = math.min(Ui.px(LOOK.radius), h / 2 - Ui.px(LOOK.picture[2]))
+	box.Position = UDim2.new(0.5, 0, 0.5, -Ui.px(LOOK.up))
 	local w, high = Ui.px(LOOK.picture[1]), Ui.px(LOOK.picture[2])
 	for i, p in pictures do
 		p.Position, p.Size = UDim2.fromOffset(put(i, r)), UDim2.fromOffset(w, high)

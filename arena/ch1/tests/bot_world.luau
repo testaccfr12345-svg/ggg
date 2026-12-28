@@ -28,7 +28,8 @@ local V3 = {} local Vector3 = {}
 local function v3(x, y, z) return setmetatable({ X = x or 0, Y = y or 0, Z = z or 0 }, V3) end
 local function dot(a, b) return a.X * b.X + a.Y * b.Y + a.Z * b.Z end
 local function cross(a, b) return v3(a.Y * b.Z - a.Z * b.Y, a.Z * b.X - a.X * b.Z, a.X * b.Y - a.Y * b.X) end
-local VM = { Dot = dot, Cross = cross, Lerp = function(a, b, u) return a + (b - a) * u end }
+local VM = { Dot = dot, Cross = cross, Lerp = function(a, b, u) return a + (b - a) * u end, Abs = function(a) return v3(math.abs(a.X), math.abs(a.Y), math.abs(a.Z)) end,
+	Max = function(a, b) return v3(math.max(a.X, b.X), math.max(a.Y, b.Y), math.max(a.Z, b.Z)) end, Min = function(a, b) return v3(math.min(a.X, b.X), math.min(a.Y, b.Y), math.min(a.Z, b.Z)) end }
 V3.__index = function(v, k) if k == "Magnitude" then return math.sqrt(dot(v, v)) elseif k == "Unit" then local m = math.sqrt(dot(v, v)) return v3(v.X / m, v.Y / m, v.Z / m) elseif VM[k] then return VM[k] end error("Vector3 has no " .. tostring(k)) end
 V3.__add = function(a, b) return v3(a.X + b.X, a.Y + b.Y, a.Z + b.Z) end V3.__sub = function(a, b) return v3(a.X - b.X, a.Y - b.Y, a.Z - b.Z) end V3.__unm = function(a) return v3(-a.X, -a.Y, -a.Z) end
 V3.__mul = function(a, b) if type(a) == "number" then return v3(a * b.X, a * b.Y, a * b.Z) elseif type(b) == "number" then return v3(a.X * b, a.Y * b, a.Z * b) end return v3(a.X * b.X, a.Y * b.Y, a.Z * b.Z) end

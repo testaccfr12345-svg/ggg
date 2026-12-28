@@ -222,6 +222,21 @@
    "C": "tex/Hs_MoreB_C.jpg",
    "N": "tex/Hs_MoreB_N.jpg",
    "R": "tex/Hs_MoreB_R.png"
+  },
+  "Hs_T_TileWhite": {
+   "C": "tex/Hs_T_TileWhite_C.jpg",
+   "N": "tex/Hs_T_TileWhite_N.jpg",
+   "R": "tex/Hs_T_TileWhite_R.png"
+  },
+  "Hs_T_Lime": {
+   "C": "tex/Hs_T_Lime_C.jpg",
+   "N": "tex/Hs_T_Lime_N.jpg",
+   "R": "tex/Hs_T_Lime_R.png"
+  },
+  "Hs_T_Talavera": {
+   "C": "tex/Hs_T_Talavera_C.jpg",
+   "N": "tex/Hs_T_Talavera_N.jpg",
+   "R": "tex/Hs_T_Talavera_R.png"
   }
  },
  "models": [
@@ -704,7 +719,7 @@
    "file": "Fountain.fbx",
    "group": "1 hero",
    "pivot": "middle of the foot",
-   "note": "stone fountain of the courtyard, 11.5 across, wall 2.1 high (one can crouch behind it), pillar 6.8. Water, WaterBowls, Jets = own meshes: transparent, jets off when the power is cut",
+   "note": "stone fountain of the courtyard, 13 across, wall 2.1 high (one can crouch behind it), pillar 6.8. Water, WaterBowls, Jets = own meshes: transparent, jets off when the power is cut",
    "size": [
     12.9874,
     6.82,
@@ -3427,11 +3442,11 @@
     7.0,
     1.0
    ],
-   "triangles": 1043,
+   "triangles": 1045,
    "meshes": {
     "Body": {
      "set": "Hs_More",
-     "triangles": 1043,
+     "triangles": 1045,
      "size": [
       8.0,
       7.0,
@@ -9861,7 +9876,7 @@
     14.44,
     0.41
    ],
-   "triangles": 1804,
+   "triangles": 1388,
    "meshes": {
     "Steps": {
      "set": "Hs_Trim",
@@ -9893,7 +9908,7 @@
     },
     "Rail": {
      "set": "Hs_Trim",
-     "triangles": 948,
+     "triangles": 532,
      "size": [
       0.58,
       14.44,
@@ -9967,7 +9982,7 @@
     14.44,
     0.41
    ],
-   "triangles": 2546,
+   "triangles": 2130,
    "meshes": {
     "Steps": {
      "set": "Hs_Trim",
@@ -9999,7 +10014,7 @@
     },
     "Rail": {
      "set": "Hs_Trim",
-     "triangles": 1098,
+     "triangles": 682,
      "size": [
       8.01,
       14.44,
@@ -11366,11 +11381,11 @@
     3.8191,
     1.842
    ],
-   "triangles": 2180,
+   "triangles": 2183,
    "meshes": {
     "Body": {
      "set": "Hs_PhThings",
-     "triangles": 2180,
+     "triangles": 2183,
      "size": [
       3.0624,
       3.8191,
@@ -11414,10 +11429,9 @@
      "yaw": 0
     }
    ],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "Bed",
@@ -11827,11 +11841,11 @@
     1.8295,
     1.0953
    ],
-   "triangles": 847,
+   "triangles": 832,
    "meshes": {
     "Body": {
      "set": "Hs_PhThings",
-     "triangles": 847,
+     "triangles": 832,
      "size": [
       5.9988,
       1.8295,
@@ -11862,10 +11876,9 @@
      "yaw": 0
     }
    ],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "Cot",
@@ -12823,11 +12836,11 @@
     2.0558,
     1.0587
    ],
-   "triangles": 1596,
+   "triangles": 1591,
    "meshes": {
     "Body": {
      "set": "Hs_PhThings",
-     "triangles": 1596,
+     "triangles": 1591,
      "size": [
       2.7,
       2.0558,
@@ -12858,12 +12871,11 @@
      "yaw": 0
     }
    ],
+   "kind": "plastic",
    "tags": [
     "breakable"
    ],
-   "attributes": {
-    "Kind": "Plastic"
-   }
+   "attributes": {}
   },
   {
    "name": "TvSmall",
@@ -12886,11 +12898,11 @@
     2.0571,
     0.875
    ],
-   "triangles": 1524,
+   "triangles": 1512,
    "meshes": {
     "Body": {
      "set": "Hs_PhThings",
-     "triangles": 1524,
+     "triangles": 1512,
      "size": [
       1.9987,
       2.0571,
@@ -12921,12 +12933,11 @@
      "yaw": 0
     }
    ],
+   "kind": "plastic",
    "tags": [
     "breakable"
    ],
-   "attributes": {
-    "Kind": "Plastic"
-   }
+   "attributes": {}
   },
   {
    "name": "Wardrobe",
@@ -13096,12 +13107,12 @@
    "note": "Blades = own mesh, turns about the middle (0, y, 0). With a round lamp below",
    "size": [
     6.4364,
-    2.2701,
+    2.2702,
     6.4364
    ],
    "low": [
     -3.2182,
-    -2.2701,
+    -2.2702,
     -3.2182
    ],
    "high": [
@@ -13109,19 +13120,19 @@
     0.0,
     3.2182
    ],
-   "triangles": 1514,
+   "triangles": 1505,
    "meshes": {
     "Body": {
      "set": "Hs_PhThings",
-     "triangles": 894,
+     "triangles": 885,
      "size": [
-      1.3977,
-      2.2701,
+      1.3978,
+      2.2702,
       1.4011
      ],
      "offset": [
-      0.0028,
-      -1.135,
+      0.0029,
+      -1.1351,
       -0.0048
      ]
     },
@@ -13168,7 +13179,7 @@
     {
      "at": [
       0.0,
-      -2.3701,
+      -2.3702,
       0.0
      ],
      "kind": "bulb",
@@ -13182,10 +13193,9 @@
      "angle": 0
     }
    ],
+   "kind": "metal",
    "tags": [],
-   "attributes": {
-    "Kind": "Metal"
-   }
+   "attributes": {}
   },
   {
    "name": "CeilingLamp",
@@ -13277,27 +13287,27 @@
    "pivot": "middle of the foot",
    "note": "black arm lamp",
    "size": [
-    0.5735,
+    1.0,
     2.5306,
     1.7428
    ],
    "low": [
-    -0.2868,
+    -0.5,
     0.0,
     -0.8714
    ],
    "high": [
-    0.2868,
+    0.5,
     2.5306,
     0.8714
    ],
-   "triangles": 1967,
+   "triangles": 2138,
    "meshes": {
     "Body": {
      "set": "Hs_PhThings",
-     "triangles": 1807,
+     "triangles": 1816,
      "size": [
-      0.5735,
+      0.573,
       2.5306,
       1.7428
      ],
@@ -13321,9 +13331,28 @@
       0.202
      ],
      "offset": [
-      0.037,
+      0.0367,
       2.2216,
       -0.5312
+     ]
+    },
+    "Foot": {
+     "color": [
+      30,
+      33,
+      32
+     ],
+     "material": "Metal",
+     "triangles": 162,
+     "size": [
+      1.0,
+      0.3,
+      0.9848
+     ],
+     "offset": [
+      0.0,
+      0.15,
+      0.0
      ]
     }
    },
@@ -13334,7 +13363,7 @@
    "lights": [
     {
      "at": [
-      0.037,
+      0.0367,
       2.2216,
       -0.5312
      ],
@@ -13354,10 +13383,9 @@
      ]
     }
    ],
+   "kind": "metal",
    "tags": [],
-   "attributes": {
-    "Kind": "Metal"
-   }
+   "attributes": {}
   },
   {
    "name": "FloorLamp",
@@ -14351,11 +14379,11 @@
     0.9657,
     0.3902
    ],
-   "triangles": 1275,
+   "triangles": 1269,
    "meshes": {
     "Body": {
      "set": "Hs_PhThings",
-     "triangles": 1275,
+     "triangles": 1269,
      "size": [
       1.0197,
       0.9657,
@@ -14372,10 +14400,9 @@
     "Hs_PhThings"
    ],
    "colliders": [],
+   "kind": "metal",
    "tags": [],
-   "attributes": {
-    "Kind": "Metal"
-   }
+   "attributes": {}
   },
   {
    "name": "KitchenBase",
@@ -14990,27 +15017,27 @@
    "size": [
     2.2184,
     1.0869,
-    1.5407
+    1.5437
    ],
    "low": [
     -1.1092,
     0.0,
-    -0.7703
+    -0.7719
    ],
    "high": [
     1.1092,
     1.0869,
-    0.7703
+    0.7719
    ],
-   "triangles": 1349,
+   "triangles": 1339,
    "meshes": {
     "Body": {
      "set": "Hs_PhThings",
-     "triangles": 1279,
+     "triangles": 1269,
      "size": [
       2.2184,
       1.0869,
-      1.5407
+      1.5437
      ],
      "offset": [
       0.0,
@@ -15035,7 +15062,7 @@
      "offset": [
       0.0204,
       0.6173,
-      0.6849
+      0.6865
      ]
     }
    },
@@ -15052,15 +15079,14 @@
      "size": [
       2.2184,
       1.0869,
-      1.5407
+      1.5437
      ],
      "yaw": 0
     }
    ],
+   "kind": "metal",
    "tags": [],
-   "attributes": {
-    "Kind": "Metal"
-   }
+   "attributes": {}
   },
   {
    "name": "Stove",
@@ -15083,11 +15109,11 @@
     2.8602,
     1.0767
    ],
-   "triangles": 2119,
+   "triangles": 2136,
    "meshes": {
     "Body": {
      "set": "Hs_PhThings",
-     "triangles": 1439,
+     "triangles": 1456,
      "size": [
       2.2,
       2.8602,
@@ -15166,10 +15192,9 @@
      "kind": "turn"
     }
    ],
+   "kind": "metal",
    "tags": [],
-   "attributes": {
-    "Kind": "Metal"
-   }
+   "attributes": {}
   }
  ]
 }

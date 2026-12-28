@@ -1,7 +1,7 @@
 -- THE HIT: everything you see and hear of a man with a gun (StarterPlayerScripts). How he moves is worked out in SoldierLife, how he falls in SoldierFall, his fire is the player's own (GunFx).
 -- The server only says (attributes): Gun, State, Aim, AimAt, Crouch, ReloadAt, ReloadLen, Light, Drawn, Dead, Disarmed, BarkGroup, BarkAt, Dazzled (until when headlights blind him), Tell (his watch glows), StrikeAt (a blow, Moves.STRIKE), Silent (no steps), Tap + TapAt (his ring on wood). What the player's bullets do to him comes from GunHit in the same frame, the server confirms it later.
 -- Who draws him: a man is mine as long as Moves.mine(model) says so and nobody has him in Grabbed. While he acts (Act), sits (Seat) or has the gun in his belt PeopleAnim draws him; taking him over I blend from where his blocks are.
--- The three nearest are worked out in every picture. The others in every second one, the picture between is the middle of two (so they run as smooth), behind you in every fourth: his steps must be heard.
+-- Men closer than 12 studs and the two nearest up to 20 are worked out in every picture, up to 40 in every second one, farther away in every fourth; the pictures between are blended, so they run as smooth. Behind you in every fourth: his steps must be heard.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local RS = game:GetService("ReplicatedStorage")
@@ -90,7 +90,7 @@ local function find(m)
 		magAt = mag and (handle.CFrame * grip.C1):ToObjectSpace(mag.CFrame),
 		pump = pump and { part = pump, at = handle.CFrame:ToObjectSpace(pump.CFrame) },
 		fx = Fx.other(G.fx, tip), life = Life.new(math.random(1, 1e6), G.kit),
-		aimK = 0, crouchK = 0, twist = 0, pitch = 0, kick = 0, turn = 0, vel = ZERO, done = {}, shotAt = -9, acc = 0, slot = math.random(0, 11), a = m:GetAttributes(),
+		aimK = 0, crouchK = 0, twist = 0, pitch = 0, kick = 0, turn = 0, vel = ZERO, done = {}, shotAt = -9, acc = 0, slot = math.random(0, 11), from = {}, to = {}, part = 1, parts = 1, linked = false, a = m:GetAttributes(),
 	}
 end
 local function gone(m)
@@ -687,20 +687,23 @@ local function stepReload(r) -- the clock of the server, stretched to its length
 	return t
 end
 local JOINTS = { "root", "neck", "rs", "ls", "rh", "lh", "gun" }
-local function between(r) -- the second of the two pictures of one step
-	local j, l = r.j, r.last
-	r.half = nil
-	if not l then -- he was just handed over (an act has ended): no picture before this one
+local function between(r) -- a picture between two poses: he moves on from r.from to r.to in r.parts equal pieces
+	if r.part >= r.parts then
 		return
 	end
+	r.part += 1
+	if r.parts == 4 and r.part % 2 == 1 then -- far away every second picture is enough
+		return
+	end
+	local j, to, from, k = r.j, r.to, r.from, r.part / r.parts
 	for _, n in ipairs(JOINTS) do
-		j[n].C0 = l[n]
+		j[n].C0 = k == 1 and to[n] or from[n]:Lerp(to[n], k)
 	end
 end
-local function stepAlive(r, dt, two)
+local function stepAlive(r, dt, parts) -- parts: he is worked out in every so many pictures, between() draws the others
 	local a = r.a
 	if r.away then -- he got loose, or he has stopped acting: from where the blocks are now back into his own life
-		r.away, r.back, r.yaw, r.half, r.last = nil, { t = 0 }, nil, nil, nil
+		r.away, r.back, r.yaw, r.linked = nil, { t = 0 }, nil, false
 		for n, jt in pairs(r.j) do
 			r.back[n] = jt.C0
 		end
@@ -741,7 +744,7 @@ local function stepAlive(r, dt, two)
 	r.twist += (tw - r.twist) * ease
 	r.pitch += (pt - r.pitch) * ease
 	r.vel = r.hrp.AssemblyLinearVelocity * FLAT
-	r.kick = math.max(0, r.kick - dt * 14)
+	r.kick = math.max(0, r.kick - math.min(dt, 1 / 60) * 14)
 	local t = stepReload(r)
 
 	local state = a.State or "calm"
@@ -758,6 +761,7 @@ local function stepAlive(r, dt, two)
 	q.strike = blow
 	q.long, q.at, q.mark, q.ready, q.pump = a.ReloadLen, spot, aiming and at and here:PointToObjectSpace(at) / s or nil, a.Light == true or a.Wary == true or blind, os.clock() - r.shotAt
 	local J = r.life:step(dt, q)
+	r.kick = math.max(0, r.kick - math.max(dt - 1 / 60, 0) * 14) -- far men are worked out seldom: the blow of a shot must still be seen
 	if s ~= 1 then
 		local big = r.big or {}
 		r.big = big
@@ -783,17 +787,24 @@ local function stepAlive(r, dt, two)
 			jt.C0 = b[n]:Lerp(J[n], k)
 		end
 		j.gun.C0 = j.rs.C0:Inverse() * b.held:Lerp(J.rs * J.gun, k)
-	elseif two and r.last then
-		local l = r.last
+	elseif parts > 1 and r.linked then
+		local from, to = r.to, r.from -- where he was going to is where he starts now
+		r.from, r.to, r.part, r.parts = from, to, 0, parts
 		for _, n in ipairs(JOINTS) do
-			j[n].C0 = l[n]:Lerp(J[n], 0.5)
-			l[n] = J[n]
+			to[n] = J[n]
 		end
-		r.half = true
+		between(r)
 	else
 		j.root.C0, j.neck.C0, j.rs.C0, j.ls.C0, j.rh.C0, j.lh.C0, j.gun.C0 = J.root, J.neck, J.rs, J.ls, J.rh, J.lh, J.gun
-		r.half = nil
-		r.last = two and { root = J.root, neck = J.neck, rs = J.rs, ls = J.ls, rh = J.rh, lh = J.lh, gun = J.gun } or nil
+		r.linked, r.part, r.parts = parts > 1, 1, 1
+		if parts > 1 then
+			for _, n in ipairs(JOINTS) do
+				r.to[n] = J[n]
+			end
+		end
+	end
+	if b then
+		r.linked, r.part, r.parts = false, 1, 1
 	end
 	if r.mag then
 		if J.newMag then
@@ -884,8 +895,9 @@ end
 
 local frame, slow = 0, 0
 local TAN35 = math.tan(math.rad(35))
-local EVERY = { 1, 2, 4 } -- the nearest, the others, out of the picture: worked out in every 1st, 2nd, 4th picture
-local due = { {}, {}, {} }
+local FULL, SLOW = { 1, 2, 4, 4 }, { 1, 1, 2, 3 } -- near, middle, far, out of the picture: worked out in every so many pictures (SLOW: a phone that makes only 30 a second)
+local pace = 1 / 60
+local due = { {}, {}, {}, {} }
 RunService:BindToRenderStep("ArmedMen", 198, function(dt)
 	debug.profilebegin("Men draw") -- (MicroProfiler, tests/brains/run.py cost)
 	local cam = workspace.CurrentCamera
@@ -894,6 +906,8 @@ RunService:BindToRenderStep("ArmedMen", 198, function(dt)
 	local size = cam.ViewportSize
 	local edge = math.cos(math.min(1.5, math.atan(zoom * TAN35 * math.sqrt(1 + (size.X / math.max(size.Y, 1)) ^ 2)) + 0.12)) -- the corner of the picture
 	frame += 1
+	pace += (dt - pace) * 0.05
+	local every = pace > 0.024 and SLOW or FULL
 	for m, r in pairs(rigs) do
 		r.acc += dt
 		if not m.Parent then
@@ -919,16 +933,16 @@ RunService:BindToRenderStep("ArmedMen", 198, function(dt)
 			local far = dist * zoom
 			if far < 380 then
 				local seen = dist < 9 or d:Dot(look) > edge * dist
-				local n = not seen and 3 or (far > 60 or (r.rank or 1) > 3 and far > 12) and 2 or 1
-				if (frame + r.slot) % EVERY[n] == 0 or r.acc > 0.12 then
+				local n = not seen and 4 or far > 40 and 3 or (far > 20 or (r.rank or 1) > 2 and far > 12) and 2 or 1
+				if (frame + r.slot) % every[n] == 0 or r.acc > 0.12 then
 					table.insert(due[n], r)
-				elseif r.half then
+				elseif seen then
 					between(r)
 				end
 			end
 		end
 	end
-	for n = 1, 3 do -- those of one kind share their dt, SoldierLife works its springs out once for it
+	for n = 1, 4 do -- those of one kind share their dt, SoldierLife works its springs out once for it
 		local list = due[n]
 		if #list > 0 then
 			local step = n == 1 and dt or nil
@@ -936,7 +950,7 @@ RunService:BindToRenderStep("ArmedMen", 198, function(dt)
 				step = step or r.acc
 				local mine = math.abs(r.acc - step) < 0.004 and step or r.acc
 				r.acc = 0
-				stepAlive(r, math.min(mine, 0.2), n == 2)
+				stepAlive(r, math.min(mine, 0.2), n < 4 and every[n] or 1)
 				if r.pump then
 					pumping(r)
 				end

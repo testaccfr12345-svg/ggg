@@ -56,12 +56,12 @@ Something nobody else has: `people/<WHO>/extra.py` with `def build(p):`, it may 
 - mouth: `mouth` width, `bend` corners down, `mt` thickness, `skew`, `lipmark`, `lips` colour + `full` for women, `cheek` lines, `wrinkle` 0..2
 - hair in the face: `stache` chevron horseshoe walrus pencil + `scol`, `beard` full short goatee strap + `beardcol`, `stub` 0..1
 - `scars` [[[x,y], [x,y], ..., thickness]], `mole` [x, y, r], `freckles` n; `zoom` and `drop` = size and height of the whole face
-- x + is HIS right. A good face has one thing you remember. Compare it with its neighbours in `people/cast.png`.
+- x + is HIS right. A good face has one thing you remember. Compare it with its neighbours: `quick.py out.png WHO WHO WHO --line --built`.
 
 ## What the game gets: RS.People.<WHO>
 Contract of `know/enemies.md` 2: Model, PrimaryPart Head, six blocks + HumanoidRootPart, Motor6D with C1 = identity, no scripts. Torso and covered legs are invisible, arms (hands) and head show the skin.
-- Pieces, each welded to its block, own names, can be hidden with Transparency = 1: `Clothes_Torso _LeftArm _RightArm _LeftLeg _RightLeg`, `Hair`, `Hat` (Marco's cap, taken off = also give him back his hair: it is whole only without a hat), `HoodUp` / `HoodDown`, `Extra_Glasses`, `Extra_Scarf`, `Extra_Mask`, `Extra_Earphone`, `Extra_Earrings`, `Dial` (green dial of the bodyguard, plain colour, SoldierAnim lets it shine).
-- Faces: ten thin plates over the head, `Eyes_` open narrow shut worry hard, `Mouth_` rest a o e hard. One of each is seen: Transparency 0, the others 1. Blink = `Eyes_shut` for 0.11 s.
+- Pieces, each welded to its block, own names, can be hidden with Transparency = 1: `Clothes_Torso _LeftArm _RightArm _LeftLeg _RightLeg`, `Hair`, `Hat` (Marco's cap: MARCO and SPY have whole hair under it, everybody else keeps the hat on), `HoodUp` / `HoodDown`, `Extra_Glasses`, `Extra_Scarf`, `Extra_Chain` (MARCO, YOU: chain with the nut, `own`: true), `Extra_Mask`, `Extra_Earphone`, `Extra_Earrings`, `Dial` (green dial of the bodyguard, plain colour, SoldierAnim lets it shine).
+- Faces: ten thin plates over the head, `Eyes_` open narrow shut worry hard, `Mouth_` rest a o e hard. One of each is seen: Transparency 0, the others 1. The picture `_F` has the skin painted under the lines and no clear pixels (else: a black mask in Roblox). Blink = `Eyes_shut` for 0.11 s.
 - Attributes: `Face` (name of the sheet, nil = no face), `Skin`, `Woman`, `Size` (1.12: the whole model is already scaled, also the C0 of the joints).
 
 ## Files

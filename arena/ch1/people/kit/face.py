@@ -441,6 +441,12 @@ def params(d):
     return m
 
 
+def on_skin(S, skin):
+    """the skin painted under the lines, no clear pixels: an opaque MeshPart draws the colour that stands under clear pixels (that was a black mask)"""
+    a = S[..., 3:].astype(np.float32) / 255
+    return Image.fromarray(np.round(S[..., :3] * a + np.array(skin, np.float32) * (1 - a)).astype(np.uint8), "RGB")
+
+
 def sheet(d, only=None):
     """only = (eyes, mouth): just these two cells, for quick pictures"""
     m = params(d)
@@ -452,7 +458,7 @@ def sheet(d, only=None):
     for i, s in enumerate(MOUTHS):
         if not only or s == only[1]:
             S[i * CH : (i + 1) * CH, CW:] = mouth(m, s)
-    return Image.fromarray(S, "RGBA")
+    return on_skin(S, d["skin"])
 
 
 # ---------------------------------------------------------------- the plates

@@ -23,25 +23,27 @@ def chain(p, e):
     y = low + (1.02 - low) * np.abs(t) ** 1.30
     q = np.stack([-np.sign(t) * wide * np.abs(t) ** 0.80, y, np.full(len(t), z)], 1)
     r = e.get("r", 0.0125)
+    piece = "Extra_Chain" if e.get("own") else "Clothes_Torso"  # own = the film can take it off
 
     def paint(x):
         cl.metal(x, METAL[m], 0.32)
         k = np.abs(((x.B / 0.036) % 1) - 0.5) * 2
         x.mul(0.45 + 0.75 * k)
         x.z += k * 0.006
-    p.add("Clothes_Torso", chart_for("chain", rope(q, r, 4), paint, 0.8))
+    p.add(piece, chart_for("chain", rope(q, r, 4), paint, 0.8), "Torso")
     pts = [(float(a), float(b)) for a, b, _ in q if b < 0.98]
-    p.outer.steps.append(("front", pts + pts[::-1], 0.012))
+    if not e.get("own"):
+        p.outer.steps.append(("front", pts + pts[::-1], 0.012))
     h = e.get("hangs")
     if h == "ring":  # a thin wedding ring
         r = 0.054
         a = np.linspace(0, 2 * np.pi, 13)
         o = np.stack([-np.cos(a) * r, low - r + np.sin(a) * r, np.full(13, z) - 0.010 * np.cos(a)], 1)
-        p.add("Clothes_Torso", Grid(rope(o, 0.0125, 4, closed=True, up=(0, 0, 1)), metal_chart(p, e.get("hang_metal", "gold"))))
+        p.add(piece, Grid(rope(o, 0.0125, 4, closed=True, up=(0, 0, 1)), metal_chart(p, e.get("hang_metal", "gold"))), "Torso")
     elif h == "nut":  # a brass hex nut
         a = np.linspace(0, 2 * np.pi, 7)
         rows = [np.stack([-np.cos(a) * r, low - 0.085 + np.sin(a) * r, np.full(7, z + 0.02) + d], 1) for r, d in ((0.040, 0.0), (0.088, 0.0), (0.090, -0.030), (0.082, -0.042), (0.048, -0.042), (0.040, -0.034), (0.040, 0.0))]
-        p.add("Clothes_Torso", Grid(np.stack(rows, 1), metal_chart(p, e.get("hang_metal", "brass"))))
+        p.add(piece, Grid(np.stack(rows, 1), metal_chart(p, e.get("hang_metal", "brass"))), "Torso")
     elif h == "medal":
         P = disc([0, low - 0.085, z + 0.010], [0, 0, -1], 0.100, 0.030, 16, 0.25)
 
@@ -52,7 +54,7 @@ def chain(p, e):
             x.z -= 0.005 * np.exp(-(((rr - 0.076) / 0.006) ** 2))
             an = np.arctan2(x.X, x.Y - low + 0.085)
             x.mul(1 - 0.22 * (np.sin(an * 12) > 0.3) * (rr < 0.066) * (rr > 0.030))
-        p.add("Clothes_Torso", chart_for("medal", P, pm, 1.3))
+        p.add(piece, chart_for("medal", P, pm, 1.3), "Torso")
 
 
 def band(p, e, name, y, h, o, paint, weight=0.8):

@@ -23,19 +23,21 @@ def clean(im):
     return Image.fromarray(np.dstack([out, al[..., 0] * 255]).clip(0, 255).astype(np.uint8), "RGBA")
 
 
-def brass(a):
-    """where the light was too strong for red, brass turned green: red comes back out of green, so the lines of the saw stay"""
+def brass(a, sure=0):
+    """where the light was too strong for red, brass turned green: red comes back out of green, so the lines of the saw stay.
+    sure = here is nothing but brass: also the places that became white"""
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     m = np.clip(((r - b) / np.maximum(r, .01) - .16) / .16, 0, 1)
+    m = np.maximum(m, sure * np.clip((r - .90) / .06, 0, 1))
     r2 = np.maximum(r, g / .80)
     b2 = np.minimum(b, .55 * r2)
     return np.dstack([r + (r2 - r) * m, g, b + (b2 - b) * m])
 
 
-def grade(im, light, soft=1.0):
+def grade(im, light, soft=1.0, sure=0):
     """less light on it: only his small torch. The brightest places lose their bite and some of their yellow"""
     a = np.asarray(im).astype(np.float32) / 255
-    a[..., :3] = brass(a[..., :3])
+    a[..., :3] = brass(a[..., :3], sure)
     lin = a[..., :3] ** 2.2 * light
     grey = lin.mean(axis=2, keepdims=True)
     lin = grey + (lin - grey) * soft
@@ -60,7 +62,10 @@ def lock(im):
     lines = np.clip(a - calm, -30, 60) * .16
     a = a * (1 - door) + (calm * .62 + lines) * door
     fall = 1 - .72 * smooth(3.0, 5.6, np.hypot((x + .4) * .92, (y - .3) * 1.5))  # the torch reaches the middle
-    return grade(Image.fromarray(a.clip(0, 255).astype(np.uint8), "RGB"), LOCK * fall[..., None], .9)
+    plate = (np.abs(x - .15) < 3.80) & (np.abs(y - .16) < 2.0)
+    for px, py in ((-3.25, 1.78), (3.55, 1.78), (3.55, -1.55)):
+        plate &= np.hypot(x - px, y - py) > .16                              # the steel pins stay steel
+    return grade(Image.fromarray(a.clip(0, 255).astype(np.uint8), "RGB"), LOCK * fall[..., None], .9, plate.astype(np.float32))
 
 
 LOCK = .44
@@ -80,4 +85,4 @@ halves("safe_door.png", "Ui_SafeA", "Ui_SafeB")
 for src, name in (("lock_bore", "LockBore"), ("lock_key", "LockKey"), ("lock_driver", "LockDriver"), ("lock_spring", "LockSpring"), ("lock_nail", "LockNail"), ("lock_tool", "LockTool"), ("safe_dial", "SafeDial"), ("safe_shine", "SafeShine"), ("safe_needle", "SafeNeedle")):
     f = IN / f"{src}.png"
     if f.exists():
-        im = clean(Image.open(f)); im = grade(im, LOCK, .86) if src.startswith("lock") else im; im.save(OUT / f"Ui_{name}.png", optimize=True); print(name, *im.size)
+        im = clean(Image.open(f)); im = grade(im, LOCK, .9, float(src in ("lock_bore", "lock_key"))) if src.startswith("lock") else im; im.save(OUT / f"Ui_{name}.png", optimize=True); print(name, *im.size)
