@@ -11,7 +11,8 @@ src/gui       StarterGui.MainMenu
 dev/          test tools, only with --dev
 build/        NN_name.lua = one step each, manifest.txt = their order, kit.lua = the helpers K of all steps, data/ = their tables
 assets/       ids.json = the one table of asset numbers (name -> number), files/ = sources of new assets
-tools/        build.py play.py studio.py check.py assets.py seat.py (core.py meshes.py phone.py bot.lua doctor.lua belong to them)
+tools/        build.py play.py studio.py check.py assets.py models.py seat.py (core.py meshes.py phone.py bot.lua doctor.lua shutter.lua belong to them)
+models/       the sets of finished things (models.json + FBX + tex/), maps/ = plans of the maps
 ```
 News and questions between builders: `CHANGES.md`, one line at the end with `>>`.
 
@@ -60,6 +61,9 @@ Between two commands it is frozen. Stop it when you are done. Nobody used it for
 
 ## Add something
 - **Picture, sound, model:** `python3 tools/assets.py add hat.png --name Vargo_Hat_C` (png jpg ogg mp3 fbx). The same name again = same number, new content. `VargoHat.fbx` with a mesh `Hat` becomes `VargoHat/Hat`. Pictures of the screen are called `Icon_*` or `Ui_*`, then `Ui.image` finds them.
+- **Prop out of the model sets** (docks, house, money, square, m4, m5, m6, film ...): `python3 tools/models.py list door` = names, sizes, hinges, skins · `models.py show OUT.jpg DoorWood SafeBig [--night] [--pose Door=1]` = how they look in the engine · `models.py check SET` = do files and numbers fit.
+  In a map step: `M:prop("DoorWood", { 12, 0, -4 }, { yaw = 90, flag = "door1" })`, anywhere else `K.prop(name, o)` -> Model. Options skin, pose, solid, near, scale, flag, id, light: head of `build/propkit.lua`. `K.about(name).hole` = the hole a door or window needs.
+  New models of a set come into the table by themselves (`models.py register`, main runs it in its loop). A set that changes only needs its `models.json` and files.
 - **Weight of a Roblox font:** `python3 tools/assets.py font 8075211253 Oswald_Medium`. play.py tells you when one is missing.
 - **Script:** put the file into `src/`. First line `--@off why` = built in, switched off · `--@in StarterGui.Name` = put there · `--STUB` = check.py lists it until the line is gone.
 - **Map, man, gun, thing:** write `build/50_mything.lua`, add one line to `build/manifest.txt` (its head explains the flags). In it:
@@ -68,7 +72,7 @@ Between two commands it is frozen. Stop it when you are done. Nobody used it for
 - **Numbers in scripts:** as `"rbxassetid://123"` or a plain number, and accept a whole address (string with `://`): `--phone` swaps them.
 
 ## Seats: the machine is small (4 cores, 15 GB, 20 people)
-At most 3 engines draw, 3 more do not. A new one waits in line until the memory it took the last time is free. An empty place takes 1.0 GB, Map_M1 much more (`slots/peak.json` in the scratch folder), `--quick` 0.3 to 0.9.
+At most 3 engines draw, 5 more do not. A new one waits in line until the memory it took the last time is free. An empty place takes 1.0 GB, Map_M1 much more (`slots/peak.json` in the scratch folder), `--quick` 0.3 to 0.9.
 Anything else that is big or long (Blender, bakes, voice models): `python3 tools/seat.py --mb 2500 -- COMMAND ...`.
 "the machine ran out of memory and killed the run" = just start it again, the pictures it had are kept.
 What costs time: every drawn frame of Map_M1 0.4 s of a processor (hidden frames 0.05), the start of a run with pictures 10 s, `--quick` 4 s in all for 5 s of game. So: few pictures, one run with 6 pictures instead of 6 runs, `--quick` for everything else.

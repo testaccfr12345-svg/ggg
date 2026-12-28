@@ -15,7 +15,9 @@ local function P(name, size, cf, color, mat, more)
 	return p
 end
 Stage.part = P
+Stage.ids = {} -- the lamps of this stage, in the order they get light
 local function lamp(id, at, look, color, bright, range, angle)
+	table.insert(Stage.ids, id)
 	local holder = P("Holder_" .. id, V(0.4, 0.4, 0.4), at, C(30, 32, 36), M.Metal)
 	local a = Instance.new("Attachment")
 	a.CFrame = CFrame.lookAlong(V(), look)
@@ -39,6 +41,9 @@ function Stage.look(day)
 		if D and type(D[k]) == "table" then
 			table.clear(D[k])
 		end
+	end
+	if D then
+		D.zones, D.zoneBoxes = { Street = Stage.ids }, {} -- one place, its own lamps
 	end
 	local L = {}
 	if day then

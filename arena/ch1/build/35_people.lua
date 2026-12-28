@@ -1,14 +1,7 @@
--- makes ReplicatedStorage.People.<WHO> out of people/*/person.json + people/FacePlates.json (edit mode, can run again and again)
--- Line for build/manifest.txt (copy this file to build/NN_people.lua):
---   NN_people.lua   -   arena/ch1/people/*/person.json  arena/ch1/people/FacePlates.json
--- Inside the build K gives the assets (tools/assets.py add VARGO.fbx VARGO_C.png VARGO_N.png VARGO_R.png VARGO_F.png, FacePlates.fbx).
--- Without K two globals are enough: ID(name) -> asset number, and PEOPLE = { ["VARGO"] = <text of person.json>, FacePlates = <text> }.
--- Names: "VARGO/Clothes_Torso" = a mesh of VARGO.fbx, "VARGO_C" = a picture.
-local AssetService = game:GetService("AssetService")
-local HttpService = game:GetService("HttpService")
+-- everybody of the game: ReplicatedStorage.People.<WHO> out of people/<WHO>/person.json (made by people/kit/make.py) and people/FacePlates.json
+-- R6 as the brains, the acting and the film want it: six blocks + HumanoidRootPart, Motor6D with C1 = identity, C0 = place of the block, PrimaryPart = Head.
+-- Clothes, hair, hats, faces = MeshParts welded to their block, only to look at. Attributes: Face, Skin, Woman, Size (1.12, already scaled), Variants (GUARD_A, GUARD_A_2, GUARD_A_3)
 local RS = game:GetService("ReplicatedStorage")
-local K = K
-local ID = ID or function(name) return K.id(name) end
 local CF, V3 = CFrame.new, Vector3.new
 
 local BLOCKS = { -- name, size, place seen from the torso
@@ -28,9 +21,7 @@ local JOINTS = { -- name, parent block, block. C1 is always identity, C0 = place
 	{ "Left Hip", "Torso", "Left Leg", V3(-0.5, -2, 0) },
 }
 
-local function url(name)
-	return "rbxassetid://" .. string.format("%d", ID(name))
-end
+local url = K.url
 
 local function vec(t)
 	return V3(t[1], t[2], t[3])
@@ -42,17 +33,11 @@ local function look(p) -- nothing of it is touched or hit, the blocks do that
 	return p
 end
 
-local loaded = {}
 local function mesh(name, size)
-	if not loaded[name] then
-		if K then
-			loaded[name] = K.mesh(name, nil, "Precise") -- never a rough version: thin cloth would tear open
-		else
-			loaded[name] = AssetService:CreateMeshPartAsync(Content.fromUri(url(name)), { CollisionFidelity = Enum.CollisionFidelity.Box, RenderFidelity = Enum.RenderFidelity.Precise })
-		end
+	local p = K.mesh(name, nil, "Precise") -- never a rough version: thin cloth would tear open
+	if size then
+		p.Size = vec(size)
 	end
-	local p = loaded[name]:Clone()
-	p.Size = vec(size)
 	return look(p)
 end
 
@@ -60,6 +45,9 @@ local function weld(block, p, offset)
 	p.CFrame = block.CFrame * CF(offset)
 	local w = Instance.new("Weld")
 	w.Part0, w.Part1, w.C0 = block, p, CF(offset)
+	if string.sub(p.Name, 1, 5) == "Prop_" then -- what he holds: the takedown and the brains look for this name
+		w.Name = "Grip"
+	end
 	w.Parent = p
 end
 
@@ -94,7 +82,7 @@ local function build(d, plates)
 	for _, n in b.hide do -- covered all round by the clothes
 		block[n].Transparency = 1
 	end
-	-- the head is our own mesh with the shape of the classic round one, so the face plates fit it exactly
+	-- the head = the real round R6 head, the face plates fit it exactly
 	local h = plates.plates.Head
 	local head = mesh("FacePlates/Head", h.size)
 	head.Name, head.Color, head.Material, head.CFrame = "Head", skin, Enum.Material.SmoothPlastic, CF(0, 4.5, 0)
@@ -113,8 +101,8 @@ local function build(d, plates)
 	for name, e in b.pieces do
 		local p = mesh(who .. "/" .. name, e.size)
 		p.Name = name
-		if string.sub(name, 1, 5) == "Skin_" then
-			p.Color, p.Material = skin, Enum.Material.SmoothPlastic
+		if e.glow then -- the dial of the bodyguard's watch: plain colour without a picture, so SoldierAnim can let it shine
+			p.Color, p.Material = Color3.fromRGB(e.glow[1], e.glow[2], e.glow[3]), Enum.Material.SmoothPlastic
 		else
 			p.Color, p.Material = Color3.new(1, 1, 1), Enum.Material.SmoothPlastic
 			p.TextureID = url(who .. "_C") -- seen when the SurfaceAppearance is off
@@ -122,63 +110,64 @@ local function build(d, plates)
 			a.ColorMap, a.NormalMap, a.RoughnessMap = url(who .. "_C"), url(who .. "_N"), url(who .. "_R")
 			a.Parent = p
 		end
-		p.CastShadow = not (name == "Extra_Glasses")
+		p.CastShadow = not (name == "Extra_Glasses" or name == "Dial")
 		p.Parent = m
 		weld(block[e.block], p, vec(e.offset))
 	end
+	if d.hair and d.hair.style == "roblox" then -- a hair of the Roblox catalogue
+		local a = d.hair.asset
+		local p = mesh(a .. "/Handle")
+		p.Name, p.Size, p.Color = "Hair", p.Size * d.hair.scale, Color3.new(1, 1, 1)
+		p.TextureID = url(a .. "_T")
+		local s = Instance.new("SurfaceAppearance")
+		s.ColorMap, s.NormalMap, s.RoughnessMap, s.MetalnessMap = url(a .. "_C"), url(a .. "_N"), url(a .. "_R"), url(a .. "_M")
+		s.Parent = p
+		p.Parent = m
+		weld(head, p, vec(d.hair.at))
+	end
+	if m:FindFirstChild("HoodUp") and m:FindFirstChild("HoodDown") then -- one of the two is seen, scripts swap them
+		m.HoodDown.Transparency = 1
+	end
 
-	-- ten thin plates, two are seen at a time: one Eyes_*, one Mouth_*
-	for name, e in plates.plates do
-		if name ~= "Head" then
-			local p = mesh("FacePlates/" .. name, e.size)
-			p.Name, p.Color, p.Material, p.TextureID = name, skin, Enum.Material.SmoothPlastic, url(who .. "_F")
-			p.CastShadow = false
-			p.Transparency = (name == "Eyes_open" or name == "Mouth_rest") and 0 or 1
-			p.Parent = m
-			weld(head, p, vec(e.offset))
+	if not d.noface then
+		-- ten thin plates, two are seen at a time: one Eyes_*, one Mouth_*
+		for name, e in plates.plates do
+			if name ~= "Head" then
+				local p = mesh("FacePlates/" .. name, e.size)
+				p.Name, p.Color, p.Material, p.TextureID = name, skin, Enum.Material.SmoothPlastic, url(who .. "_F")
+				p.CastShadow = false
+				p.Transparency = (name == "Eyes_open" or name == "Mouth_rest") and 0 or 1
+				p.Parent = m
+				weld(head, p, vec(e.offset))
+			end
 		end
 	end
-	m:SetAttribute("Face", who .. "_F")
+	if not d.noface then
+		m:SetAttribute("Face", who .. "_F")
+	end
 	m:SetAttribute("Skin", skin)
 	m:SetAttribute("Woman", d.woman == true)
+	if d.variants then -- there are GUARD_A, GUARD_A_2, GUARD_A_3: the same kind of man, other head and colours
+		m:SetAttribute("Variants", d.variants)
+	end
+	if d.scale and d.scale ~= 1 then -- a big man: blocks, joints and clothes together
+		m:SetAttribute("Size", d.scale)
+		m:ScaleTo(d.scale)
+	end
 	return m
 end
 
-local texts, plates = {}, nil
-if K then
-	for key, text in _G.BUILD_DATA do
-		if string.find(key, "FacePlates.json", 1, true) then
-			plates = text
-		elseif string.find(key, "person.json", 1, true) then
-			table.insert(texts, text)
-		end
-	end
-else
-	for key, text in PEOPLE do
-		if key == "FacePlates" then
-			plates = text
-		else
-			table.insert(texts, text)
-		end
-	end
-end
-plates = HttpService:JSONDecode(plates)
-local folder = RS:FindFirstChild("People") or Instance.new("Folder")
-folder.Name, folder.Parent = "People", RS
+local plates = K.data("FacePlates.json")
+local folder = K.fresh(RS, "Folder", "People")
 local names = {}
-for _, text in texts do
-	local d = HttpService:JSONDecode(text)
-	if d.build then -- finished by make.py
-		local old = folder:FindFirstChild(d.who)
-		if old then
-			old:Destroy()
+for file in _G.BUILD_DATA do
+	if string.find(file, "person.json", 1, true) then
+		local d = K.data(file)
+		if d.build then -- finished by make.py
+			build(d, plates).Parent = folder
+			table.insert(names, d.who)
 		end
-		build(d, plates).Parent = folder
-		table.insert(names, d.who)
 	end
 end
 table.sort(names)
-if K then
-	K.say("people", table.concat(names, " "))
-end
-return "people " .. table.concat(names, " ")
+K.say("people", #names, table.concat(names, " "))

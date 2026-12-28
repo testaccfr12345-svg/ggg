@@ -151,7 +151,7 @@ def build(out, dev=False, only=None, fresh=False, quiet=False, wait=1200, phone=
     CACHE.mkdir(parents=True, exist_ok=True)
     used_hash = lambda names: sha(*[n + (json.dumps(props.get(n[5:])) + propkit if n.startswith("prop:") else json.dumps(table.get(n))) for n in sorted(names)])
     keys, lines, times = {}, [], []
-    with core.Window(base, who="build " + Path(out).name, wait=wait) as w:
+    with core.Window(base, who="build " + Path(out).name, wait=wait, seat="build") as w:
         t1 = time.time()
         kit(w, table, props, f"{{ dev = {str(dev).lower()}, map = {quote(only) if only else 'nil'} }}")
         more = []

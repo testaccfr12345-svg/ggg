@@ -18,7 +18,7 @@ PH_MODEL = '''sofa_02 sofa_03 ArmChair_01 modern_arm_chair_01 painted_wooden_cha
 GothicCommode_01 GothicCabinet_01 ClassicNightstand_01 painted_wooden_nightstand gallinera_chair gallinera_table WoodenTable_01 metal_office_desk vintage_wooden_drawer_01 vintage_day_bed Ottoman_01
 Television_01 television_02 vintage_microwave electric_stove vintage_electric_kettle ceiling_fan mantel_clock_01 vintage_grandfather_clock_01 ornate_mirror_01 fancy_picture_frame_01
 horse_head horse_statue_01 lantern_chandelier_01 street_lamp_02 large_castle_door potted_plant_04 planter_pot_clay ceramic_vase_02 antique_ceramic_vase_01 pot_enamel_01 brass_pot_01 desk_lamp_arm_01
-book_encyclopedia_set_01 decorative_book_set_01 wooden_bookshelf_worn painted_wooden_bench'''.split()
+book_encyclopedia_set_01 wooden_bookshelf_worn painted_wooden_bench'''.split()
 ACG = 'Rust006 Marble016 Travertine009'.split()
 def get(u):
     for k in range(4):

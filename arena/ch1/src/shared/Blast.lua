@@ -313,6 +313,7 @@ local function peak(t, soft) -- the same two beats as Graphics.flash, so sky and
 end
 
 local SKYLIGHT = { rgb(52, 58, 72), rgb(176, 180, 186) } -- what the smoke gets from above, night and day
+local SALT = { rgb(118, 126, 146), rgb(216, 218, 220) } -- and the salt: it is white, it takes all the light there is
 local function smokeColors(sky) -- nine looks of the smoke: from no fire under it to all of it. Red in the picture is the light from below, blue the light from above
 	local list = {}
 	for i = 0, 8 do
@@ -455,9 +456,9 @@ local function hall(pos, size, o, far)
 	-- salt out of the doors: a hard push, then what still hangs in the air. Heavy smoke later, first through the doors, then through the roof
 	-- (a lamp that reaches 120 studs lights particles fully even when it is weak: so what salt and smoke look like is told here, not asked from the engine)
 	local sky = SKYLIGHT[1]:Lerp(SKYLIGHT[2], light)
-	local salts = {}
+	local white0, salts = SALT[1]:Lerp(SALT[2], light), {}
 	local function salt(host_, set)
-		set.LightInfluence, set.Color = 0, ColorSequence.new(sky)
+		set.LightInfluence, set.Color = 0, ColorSequence.new(white0)
 		local e = keep(Fx.emitter(host_, "FxDust", with(FLIP, set)))
 		table.insert(salts, e)
 		return e
@@ -467,7 +468,7 @@ local function hall(pos, size, o, far)
 	local function smokeFrom(host_, s0, s1, life, v, rise, rate, first)
 		local e = keep(Fx.emitter(host_, "FxSmoke", with(FLIP, {
 			Size = spread(0.22, 0, s0, 0.25, s0 + (s1 - s0) * 0.42, 1, s1), Lifetime = NumberRange.new(life * 0.82, life * 1.1), Speed = NumberRange.new(v * 0.75, v * 1.2), SpreadAngle = Vector2.new(13, 13), Drag = 0.16,
-			Acceleration = wind * 0.42 + UP * rise, Rotation = NumberRange.new(-24, 24), RotSpeed = NumberRange.new(-5, 5), LightInfluence = 0, Color = looks[0],
+			Acceleration = wind * 0.62 + UP * rise, Rotation = NumberRange.new(-24, 24), RotSpeed = NumberRange.new(-5, 5), LightInfluence = 0, Color = looks[0],
 			Transparency = seq(0, 1, 0.07, 0.10, 0.45, 0.24, 0.78, 0.62, 1, 1),
 		})))
 		table.insert(smokes, { e = e, rate = rate, first = first })
@@ -493,12 +494,12 @@ local function hall(pos, size, o, far)
 			smokeFrom(top, g.h * 0.24, g.h * 0.92, 6.4, 5 * k, 2.6, 2.6, 0.7 + 0.35 * i)
 		end
 	end
-	local hole = keep(Fx.ghost("Roof", V3(24 * k, 1, 20 * k), CFrame.new(roof)))
+	local hole = keep(Fx.ghost("Roof", V3(46 * k, 1, 9 * k), CFrame.new(roof) * front.Rotation)) -- it tears open along the ridge: a long low bank of smoke, never one round cloud
 	local puffUp = salt(hole, {
 		Size = spread(0.3, 0, 3 * k, 0.2, 8 * k, 1, 17 * k), Lifetime = NumberRange.new(2.4, 4.6), Speed = NumberRange.new(18 * k, 74 * k), SpreadAngle = Vector2.new(20, 20), Drag = 1.9, Acceleration = V3(0, -2, 0) + wind,
 		Rotation = Fx.TURN, RotSpeed = NumberRange.new(-18, 18), Transparency = seq(0, 0.5, 0.05, 0.16, 0.4, 0.46, 1, 1),
 	})
-	smokeFrom(hole, 8 * k, 27 * k, far and 12 or 14, 9.5 * k, 0.45, far and 2.2 or 3.0, 0.35)
+	smokeFrom(hole, 6.5 * k, 25 * k, far and 12 or 14, 7.5 * k, 0.40, far and 2.4 or 3.3, 0.35)
 
 	-- fire: only inside, on the floor behind the doors
 	local fires = {}
@@ -705,20 +706,20 @@ local function hall(pos, size, o, far)
 
 		-- lamps
 		local glow = 1 - 0.55 * light -- by day the sun is stronger
-		local fa, fb = max(a, pa * 0.28), max(b, pb * 0.28)
+		local fa, fb = max(a, pa * 0.09), max(b, pb * 0.09)
 		local hotA, hotB = fa * 26, fb * 26
 		local fl = fire * 2.6 * glow
 		lamps:set(1, max(hotA, fl), hotA > fl and COLD or WARM)
 		lamps:set(2, max(hotB, fl * 0.8), hotB > fl * 0.8 and COLD or WARM)
 		if o.window then
-			local h = max(a, b) * 6 + max(pa, pb) * 0.7
+			local h = max(a, b) * 6 + max(pa, pb) * 0.4
 			lamps:set(3, max(h, fire * 0.55), h > fire * 0.55 and COLD or WARM)
 		else
 			local h = max(a * 0.45, b) * 9
 			lamps:set(3, max(h, fire * 0.7 * glow), h > fire * 0.7 and COLD or WARM)
 		end
 		for _, p in planes do
-			show(p, p.side == 1 and max(a, pa * 0.55) or p.side == 2 and max(b, pb * 0.55) or fire * 0.85, 0)
+			show(p, p.side == 1 and max(a, pa * 0.2) or p.side == 2 and max(b, pb * 0.2) or fire * 0.85, 0)
 		end
 		for _, p in shafts do
 			show(p, (p.side == 1 and a or b) * (1 - 0.5 * light), 0.30)
@@ -745,11 +746,11 @@ local function hall(pos, size, o, far)
 			end
 		end
 		if t < 9 then
-			local h = floor(clamp(max(a, b), 0, 1) ^ 0.6 * 12 + 0.5) * 20 + floor(fire * 12 + 0.5)
+			local h = floor(clamp(max(a, b), 0, 1) ^ 0.45 * 12 + 0.5) * 20 + floor(fire * 12 + 0.5)
 			if h ~= self.saltLit then -- the flash stands in it, then only the sky, then the fire touches it from inside
 				self.saltLit = h
 				local white, red = floor(h / 20) / 12, h % 20 / 12
-				local c = ColorSequence.new(sky:Lerp(rgb(206, 128, 84), red * 0.42):Lerp(rgb(236, 241, 252), white))
+				local c = ColorSequence.new(white0:Lerp(rgb(208, 142, 104), red * 0.45 * (1 - 0.7 * light)):Lerp(rgb(240, 244, 253), white))
 				for _, e in salts do
 					e.Color = c
 				end

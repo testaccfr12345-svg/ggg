@@ -199,12 +199,11 @@
      "yaw": 0
     }
    ],
+   "kind": "stone",
    "tags": [
     "cover"
    ],
-   "attributes": {
-    "Kind": "Stone"
-   }
+   "attributes": {}
   },
   {
    "name": "BalustradePost",
@@ -262,12 +261,11 @@
      "yaw": 0
     }
    ],
+   "kind": "stone",
    "tags": [
     "cover"
    ],
-   "attributes": {
-    "Kind": "Stone"
-   }
+   "attributes": {}
   },
   {
    "name": "ChandelierWheel",
@@ -446,11 +444,11 @@
     13.0,
     4.0
    ],
-   "triangles": 1201,
+   "triangles": 1204,
    "meshes": {
     "Body": {
      "set": "Hs_Stone",
-     "triangles": 724,
+     "triangles": 728,
      "size": [
       10.8,
       13.0,
@@ -464,7 +462,7 @@
     },
     "Logs": {
      "set": "Hs_Stone",
-     "triangles": 357,
+     "triangles": 356,
      "size": [
       3.8232,
       1.2424,
@@ -598,12 +596,11 @@
      "flicker": "fire"
     }
    ],
+   "kind": "stone",
    "tags": [
     "cover"
    ],
-   "attributes": {
-    "Kind": "Stone"
-   }
+   "attributes": {}
   },
   {
    "name": "Fountain",
@@ -1541,11 +1538,11 @@
     3.61,
     2.24
    ],
-   "triangles": 3547,
+   "triangles": 3555,
    "meshes": {
     "Body": {
      "set": "Hs_Desk",
-     "triangles": 3347,
+     "triangles": 3355,
      "size": [
       10.24,
       3.61,
@@ -2017,11 +2014,11 @@
     10.22,
     1.4155
    ],
-   "triangles": 878,
+   "triangles": 898,
    "meshes": {
     "Wall": {
      "set": "Hs_T_Lime",
-     "triangles": 12,
+     "triangles": 20,
      "size": [
       10.0,
       8.86,
@@ -2035,7 +2032,7 @@
     },
     "Plinth": {
      "set": "Hs_Yard",
-     "triangles": 14,
+     "triangles": 26,
      "size": [
       10.0,
       1.1,
@@ -6288,11 +6285,11 @@
     1.87,
     1.15
    ],
-   "triangles": 112,
+   "triangles": 114,
    "meshes": {
     "Body": {
      "set": "Hs_Stone",
-     "triangles": 112,
+     "triangles": 114,
      "size": [
       2.3,
       1.87,
@@ -6323,12 +6320,11 @@
      "yaw": 0
     }
    ],
+   "kind": "stone",
    "tags": [
     "cover"
    ],
-   "attributes": {
-    "Kind": "Stone"
-   }
+   "attributes": {}
   },
   {
    "name": "SideTable",
@@ -7716,10 +7712,9 @@
      "note": "shoulder"
     }
    ],
+   "kind": "stone",
    "tags": [],
-   "attributes": {
-    "Kind": "Stone"
-   }
+   "attributes": {}
   },
   {
    "name": "ArchWide",
@@ -7820,10 +7815,9 @@
      "note": "shoulder"
     }
    ],
+   "kind": "stone",
    "tags": [],
-   "attributes": {
-    "Kind": "Stone"
-   }
+   "attributes": {}
   },
   {
    "name": "Beam10",
@@ -8035,12 +8029,11 @@
      "yaw": 0
     }
    ],
+   "kind": "stone",
    "tags": [
     "cover"
    ],
-   "attributes": {
-    "Kind": "Stone"
-   }
+   "attributes": {}
   },
   {
    "name": "Crown",
@@ -8448,10 +8441,9 @@
      "pitch": 33.8
     }
    ],
+   "kind": "metal",
    "tags": [],
-   "attributes": {
-    "Kind": "Metal"
-   }
+   "attributes": {}
   },
   {
    "name": "RailLevel",
@@ -8509,10 +8501,9 @@
      "yaw": 0
     }
    ],
+   "kind": "metal",
    "tags": [],
-   "attributes": {
-    "Kind": "Metal"
-   }
+   "attributes": {}
   },
   {
    "name": "Skirting",
@@ -8809,10 +8800,9 @@
      "yaw": 0
     }
    ],
+   "kind": "stone",
    "tags": [],
-   "attributes": {
-    "Kind": "Stone"
-   }
+   "attributes": {}
   },
   {
    "name": "StairStoneFlight",
@@ -8888,12 +8878,11 @@
      "note": "slope over the steps, one tilted box"
     }
    ],
+   "kind": "stone",
    "tags": [
     "cover"
    ],
-   "attributes": {
-    "Kind": "Stone"
-   }
+   "attributes": {}
   },
   {
    "name": "StairStoneTurn",
@@ -9109,12 +9098,11 @@
      "yaw": 0
     }
    ],
+   "kind": "stone",
    "tags": [
     "cover"
    ],
-   "attributes": {
-    "Kind": "Stone"
-   }
+   "attributes": {}
   },
   {
    "name": "StairWood",

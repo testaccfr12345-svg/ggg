@@ -1,5 +1,5 @@
 -- secs 150
--- W.who = Vargo | Bodyguard. The bot has a rifle that never misses what it can see (dmg every 0.45 s). With the bodyguard it stands in the dark for 30 s and only shoots at every second glow of his watch, then it lights a lamp every six seconds
+-- W.who = Vargo | Bodyguard. The bot has a rifle that never misses what it can see (dmg every 0.45 s). With the bodyguard it stands in the dark for 30 s and only shoots at every third glow of his watch, then it lights a lamp every six seconds
 W.who = W.who or "Vargo"
 Y.box("WallN", -26, 26, -31, -30, 0, 12) Y.box("WallS", -26, 26, 20, 21, 0, 12) Y.box("WallW", -27, -26, -31, 21, 0, 12) Y.box("WallE", 26, 27, -31, 21, 0, 12)
 Y.box("Desk", -5, 5, -21, -18.6, 0, 3.2) Y.box("Shelf", -20, -14, -12, -10.6, 0, 8) Y.box("Sofa", 12, 19, -10, -7.6, 0, 3.2) Y.box("Pillar", -2, 0, 2, 4, 0, 9)
@@ -28,7 +28,7 @@ task.wait(1)
 Y.check(Y.st(m) == "combat" or Y.st(m) == "alert", "he fights", Y.st(m))
 local dmg = W.dmg or 26
 local litAt, glow, told = 30, 0, false
-m:GetAttributeChangedSignal("Tell"):Connect(function() if m:GetAttribute("Tell") then glow += 1 told = glow % 2 == 0 end end)
+m:GetAttributeChangedSignal("Tell"):Connect(function() if m:GetAttribute("Tell") then glow += 1 told = glow % 3 == 0 end end)
 local root = m.HumanoidRootPart
 local spot = { { -8, 14 }, { 10, 12 }, { -12, 2 }, { 12, 0 } }
 local si, moveAt = 1, 0

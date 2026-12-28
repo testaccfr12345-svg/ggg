@@ -95,7 +95,7 @@ end
 -- the same picture on every screen: vertical field of view for this screen, height of one black bar (share of the screen)
 function Core.screen(fov, width, height)
 	local aspect = width / height
-	if aspect >= PICTURE then -- longer phones see a little more at the sides, no bars
+	if aspect >= PICTURE * 0.95 then -- phones: the whole screen. An iPhone 11 (2.16) loses a hair at the sides, longer ones see a little more. A bar of three points would look like a fault
 		return fov, 0
 	end
 	return math.deg(2 * math.atan(math.tan(rad(fov) / 2) * PICTURE / aspect)), (1 - aspect / PICTURE) / 2

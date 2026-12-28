@@ -1,7 +1,7 @@
-"""make.py: python people/kit/make.py <WHO> [more] [--quick] [--no-pictures] [--view face,front,side,back] [--out folder]
-Turns people/<WHO>/person.json (+ extra.py) into: <WHO>.fbx, <WHO>_C/_N/_R.png, <WHO>_F.png (faces), sizes and weld places in person.json
-and one picture <WHO>_look.png (face, front, side, back) + <WHO>_faces.png (three expressions).
---quick: half size textures, few samples, no FBX, only for looking."""
+"""make.py: python people/kit/make.py <WHO> [more] [--quick] [--out folder] [--look folder]
+Turns people/<WHO>/person.json (+ extra.py) into: <WHO>.fbx, <WHO>_C/_N/_R.png, <WHO>_F.png (faces), sizes and weld places in person.json (build).
+--look folder: also two pictures there: <WHO>_look.png (face, front, side, back) and <WHO>_faces.png (three expressions).
+--quick: small textures, few samples, no FBX, only for looking."""
 import os
 import subprocess
 import sys
@@ -14,7 +14,7 @@ except ImportError:
     if os.environ.get("KIT_CHILD") or not os.path.exists(VENV):
         sys.exit("needs Blender as Python module: python3 -m venv X; X/bin/pip install bpy==5.3.1 numpy pillow; KIT_PYTHON=X/bin/python")
     sys.exit(subprocess.call(["nice", "-n", "10", VENV, os.path.abspath(__file__)] + sys.argv[1:], env=dict(os.environ, KIT_CHILD="1")))
-os.environ.setdefault("OPENBLAS_NUM_THREADS", "2")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 sys.dont_write_bytecode = True
 sys.path.insert(0, HERE)
 import argparse
@@ -55,7 +55,7 @@ def build(who, out=None, quick=False):
     d = p.d
     out = out or p.dir
     os.makedirs(out, exist_ok=True)
-    size = d.get("texture", 1024) // (2 if quick else 1)
+    size = d.get("texture", 1024) // (2 if quick else 1)  # clothes. the normals get half of it, the roughness a quarter: nobody sees more
     charts = list(p.charts.values())
     k = core.pack(charts, size)
     blend.start()
@@ -68,25 +68,20 @@ def build(who, out=None, quick=False):
             for g in q["grids"]:
                 t[g.chart.name] = t.get(g.chart.name, 0) + g.tris()
             log("  ", n, sorted(t.items(), key=lambda i: -i[1]))
-    blocks = {"Head": blend.head_mesh()[0]}
-    blocks.update(blend.body_blocks(["Torso", "Left Arm", "Right Arm", "Left Leg", "Right Leg"]))
-    ao = blend.bake_ao(p, objs, blocks, 512 if not quick else 256, 24 if not quick else 8)
-    log("soft shadow baked")
     C, N, R = core.paint_all(charts, size, p.seed, log if os.environ.get("KIT_LOG") else None)
-    s = np.asarray(Image.fromarray(ao.astype(np.float32)).resize((size, size), Image.BICUBIC))
-    s = np.clip(core.blur(s, 1.0 if quick else 1.6), 0, 1)
-    dk = d.get("shadow", 0.55)
-    C = np.clip(C, 0, 1) * (1 - dk + dk * np.clip(s * 1.10, 0, 1) ** 1.25)[..., None]
     f = lambda n: os.path.join(out, f"{who}_{n}.png")
-    save = lambda q, n: Image.fromarray((np.clip(q, 0, 1) * 255 + 0.5).astype(np.uint8)).save(f(n), compress_level=7)
-    save(C, "C")
-    save(N, "N")
-    save(R, "R")
-    face.sheet(d).save(f("F"), compress_level=7)
+    b8 = lambda q: Image.fromarray((np.clip(q, 0, 1) * 255 + 0.5).astype(np.uint8))
+    b8(C).save(f("C"), compress_level=9)
+    b8(N).reduce(2).save(f("N"), compress_level=9)
+    b8(R).reduce(4).convert("RGB").save(f("R"), compress_level=9)
+    if not d.get("noface"):
+        F_ = face.sheet(d)
+        q = d.get("faces", 1024)
+        (F_ if q == 1024 else F_.resize((q, q), Image.LANCZOS)).save(f("F"), compress_level=9)
     log("painted")
     if not quick:
         blend.export(os.path.join(out, who + ".fbx"), objs)
-        d["build"] = dict(fbx=who + ".fbx", textures={q: f"{who}_{q}.png" for q in "CNRF"}, triangles=tris, pixels_per_stud=round(k), hide=p.hide(), pieces={n: i for n, (o, i) in objs.items()})
+        d["build"] = dict(fbx=who + ".fbx", textures={q: f"{who}_{q}.png" for q in ("CNR" if d.get("noface") else "CNRF")}, triangles=tris, pixels_per_stud=round(k), hide=p.hide(), pieces={n: dict(i, glow=p.glow[n]) if n in p.glow else i for n, (o, i) in objs.items()})
         with open(os.path.join(out, "person.json"), "w") as q:
             q.write(tidy(d))
         log("FBX and person.json written")
@@ -97,36 +92,33 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("who", nargs="+")
     ap.add_argument("--quick", action="store_true")
-    ap.add_argument("--no-pictures", action="store_true")
-    ap.add_argument("--view", default="face,front,side,back")
     ap.add_argument("--out", help="other folder (for trials)")
+    ap.add_argument("--look", help="folder for two pictures of everybody")
     a = ap.parse_args()
     for who in a.who:
         p = build(who, a.out, a.quick)
-        if a.no_pictures:
+        if not a.look:
             continue
-        out = a.out or p.dir
-        blend.start()
-        piv, cam = blend.studio()
-        bpy.data.objects["Floor"].hide_render = True
-        s = show.Stand(who, out)
+        os.makedirs(a.look, exist_ok=True)
         q, spp = (0.6, 8) if a.quick else (1, 20)
-        tmp = os.path.join(out, who + "_tmp.png")
-        w, h = 420, 620
-        for name, ims in (("look", [show.picture(piv, cam, v, w, h, spp, tmp, q, bool(p.d.get("hat"))) for v in a.view.split(",")]), ("faces", [])):
-            if name == "faces":
-                if a.quick:
-                    continue
-                w, h = 420, 420
-                for e, m in (("open", "rest"), ("worry", "a"), ("hard", "hard")):
-                    s.show(e, m)
-                    ims.append(show.picture(piv, cam, "facefront", w, h, spp, tmp, q, bool(p.d.get("hat"))))
-            b = Image.new("RGB", (w * len(ims), h), (52, 53, 57))
-            for i, im in enumerate(ims):
+        s = show.studio([who], a.out, spp)[0]
+        hat = bool(p.d.get("hat"))
+        tmp = os.path.join(a.look, who + "_tmp.png")
+        for name, w, h, views in (("look", 420, 620, [("open", "rest", v) for v in ("face", "front", "side", "back")]), ("faces", 420, 420, [("open", "rest", "facefront"), ("worry", "a", "facefront"), ("hard", "hard", "facefront")])):
+            if name == "faces" and (a.quick or d_noface(p)):
+                continue
+            b = Image.new("RGB", (w * len(views), h), show.GREY)
+            for i, (e, mo, v) in enumerate(views):
+                s.show(e, mo)
+                im = show.picture(v, w, h, spp, tmp, q, hat)
                 b.paste(im, (i * w, 0), im)
-            b.save(os.path.join(out, f"{who}_{name}.png"))
+            b.save(os.path.join(a.look, f"{who}_{name}.png"))
         os.remove(tmp)
         log("pictures done")
+
+
+def d_noface(p):
+    return bool(p.d.get("noface"))
 
 
 if __name__ == "__main__":

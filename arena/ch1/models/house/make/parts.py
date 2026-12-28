@@ -3,6 +3,9 @@ from kit import *
 def rivet(s, p, r=.055, axis='z', mat='iron', rot=None, n=6):
     """nail head. axis = where it looks: z, y, x or -z, -x"""
     R = {'-z': RX(180), '-x': RZ(180)}.get(axis); s.lathe(p, [(r, 0), (r * .85, r * .4), (0, r * .62)], mat, n, axis[-1], (rot @ R) if rot and R else R or rot, share='rivet' + mat, px=.8)
+def clavo(s, p, r=.10, axis='z', mat='iron'):
+    """forged nail of old doors: the head is a small pyramid (4 triangles). axis as in rivet"""
+    s.lathe(p, [(r * 1.35, 0), (0, r * .8)], mat, 4, axis[-1], {'-z': RX(180), '-x': RZ(180)}.get(axis), turn=45, smooth=False, share='clavo' + mat, px=.8, flat=0)
 def ring(s, p, r=.15, t=.022, mat='iron', out=-1, plate=(.34, .12), n=5):
     """drop handle on a drawer that looks to z * out"""
     x, y, z = p; s.box((x, y + .05, z), (plate[0], plate[1], .03), mat, .012, skip='Z' if out < 0 else 'z', share='pullplate' + mat); s.tube([(x + r * .93 * math.cos(a), y + .05 + r * math.sin(a) - .02, z + .04 * out) for a in [math.pi + math.pi * i / 5 for i in range(6)]], t, mat, n, share='pullring' + mat, caps=False)

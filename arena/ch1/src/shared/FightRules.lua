@@ -104,7 +104,7 @@ Rules.MOOD = {
 	scared = { style = "scared", pace = 1.25, gap = { 1.0, 1.9 }, ring = 7.0, guard = { 0.10, 0.75, 0.15 }, damage = 0.9, likes = { three = 5, jab = 3, shove = 3, lunge = 1 } },
 }
 Rules.READ = { sameSide = 2, more = 3 } -- you slip to the same side so often: wide ones get so much more weight
-Rules.TWO = { apart = 70, back = 1.2, wait = 0.5 } -- a second man: degrees between them, how much farther he stands, how long the first has to be down before he comes
+Rules.TWO = { apart = 40, back = 1.2, wait = 0.5, damage = 0.8, seen = 50, behind = 1.4 } -- nobody strikes from outside of `seen` degrees of my view before he was there so long (behind). A second man: degrees between them (he stays at the edge of the picture), how much farther he stands, how long the first has to be down before he comes
 -- you hide behind the guard for longer than this: he answers with one of these
 Rules.TURTLE = { after = 0.9, likes = { shove = 6, body3 = 4, haymaker = 2, jab = 1 } }
 Rules.LOW = { after = 1.0, likes = { shove = 5, body3 = 4, uppercut = 3 } } -- you stay crouched

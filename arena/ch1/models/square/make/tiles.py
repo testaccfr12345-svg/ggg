@@ -5,7 +5,7 @@ from atlas import *
 N = 1024
 
 
-def fn(lo, hi, seed, slope=1.0, ax=1.0, ay=1.0):
+def fn(lo, hi, seed, slope=1.0, ax=1.0, ay=1.0, N=N):
     """soft noise that repeats: only waves between lo and hi per tile. 0..1, evenly spread"""
     r = np.random.RandomState(seed); f = np.fft.rfft2(r.randn(N, N)); y = np.fft.fftfreq(N)[:, None] * N * ay; x = np.fft.rfftfreq(N)[None] * N * ax; k = np.hypot(x, y); m = (k >= lo) & (k <= hi); w = np.where(m, np.maximum(k, 1e-6) ** -slope, 0); a = np.fft.irfft2(f * w, (N, N)); s = np.sort(a.ravel()); return (np.searchsorted(s, a.ravel()) / a.size).reshape(N, N).astype(F)
 
@@ -18,9 +18,9 @@ def ph_(name, tile=10.0, roll=(0, 0), quarter=0):
 def blur(a, s): return ndi.gaussian_filter(a, s, mode='wrap') if a.ndim == 2 else np.stack([ndi.gaussian_filter(a[..., i], s, mode='wrap') for i in range(a.shape[2])], -1)
 
 
-def out(name, C, H, R, strength=1.0, rs=512):
+def out(name, C, H, R, strength=1.0, rs=512, studs=10.0):
     """H in studs"""
-    d = N / 10.0; dx = (np.roll(H, -1, 1) - np.roll(H, 1, 1)) * .5 * d * strength; dy = (np.roll(H, -1, 0) - np.roll(H, 1, 0)) * .5 * d * strength; n = np.dstack([-np.clip(dx, -2, 2), np.clip(dy, -2, 2), np.ones((N, N), F)]); n /= np.linalg.norm(n, axis=2, keepdims=True); os.makedirs(OUT + '/tex', exist_ok=True); f = f'{OUT}/tex/{name}_'; r = np.random.RandomState(1).rand(N, N, 1) - .5
+    d = N / studs; dx = (np.roll(H, -1, 1) - np.roll(H, 1, 1)) * .5 * d * strength; dy = (np.roll(H, -1, 0) - np.roll(H, 1, 0)) * .5 * d * strength; n = np.dstack([-np.clip(dx, -2, 2), np.clip(dy, -2, 2), np.ones((N, N), F)]); n /= np.linalg.norm(n, axis=2, keepdims=True); os.makedirs(OUT + '/tex', exist_ok=True); f = f'{OUT}/tex/{name}_'; r = np.random.RandomState(1).rand(N, N, 1) - .5
     put(Image.fromarray(np.clip(np.clip(srgb(C), 0, 1) * 255 + .5 + r * .6, 0, 255).astype(np.uint8)), f + 'C.png'); put(Image.fromarray(((n * .5 + .5) * 255 + .5).astype(np.uint8)), f + 'N.png'); put(Image.fromarray((np.clip(R, .05, 1) * 255 + .5).astype(np.uint8)).resize((rs, rs), Image.LANCZOS), f + 'R.png'); m = srgb(C.reshape(-1, 3).mean(0)) * 255; print(name, 'mean', m.round().astype(int).tolist(), flush=True)
 
 
@@ -28,13 +28,30 @@ def rel(p, mean): return p[..., :3] / np.maximum(mean, 1e-3)
 
 
 def plaster():
-    """painted many times, cracked, with places where the coat fell off. Pale, so that a tint makes the house"""
-    a, ma = ph_('plastered_wall', 5); b, mb = ph_('cracked_concrete_wall', 10); c, mc = ph_('peeling_painted_wall', 10, (300, 410)); g = lum(a[..., :3]) / lum(ma); C = np.repeat(L3((214, 210, 200))[None, None], N, 0).repeat(N, 1) * (1 + (g - 1) * .8)[..., None]; H = (a[..., 3] - .5) * .02
-    big = fn(1, 7, 3, 1.4); st = fn(2, 60, 4, 1.2, .09, 1); C = C * (.88 + .22 * big)[..., None]; C = mix(C, C * np.array((.72, .68, .60), F), step(st, .62, .95) * .55)                 # rain ran down
-    cr = np.clip((lum(c[..., :3]) / lum(mc) - .80) / -.30, 0, 1); cr = cr * (blur(cr, 5) < .55); C = C * (1 - .62 * cr)[..., None]; H -= cr * .02                                      # fine cracks out of the photo
-    m = fn(2, 40, 8, 1.5); m2 = step(m, .935, .945); hz = blur(m2, 1.2); rim = np.clip(blur(m2, 3) - m2, 0, 1); under = rel(b, mb) * L3((164, 142, 116)) * .92; C = mix(C, under, m2); C = mix(C, C * 1.12, rim * .8); H = H - hz * .055 + m2 * (b[..., 3] - .5) * .05    # coat fell off
-    o = step(fn(2, 24, 12, 1.4), .80, .83) * (1 - m2); C = mix(C, C * np.array((1.10, 1.09, 1.06), F), o * .8); H += o * .006                                                        # mended with another mix
-    s = fn(40, 300, 15, .4); C = C * (.965 + .07 * s)[..., None]; R = .82 + .10 * (big - .5) + .08 * m2 - .06 * o; out('SQ_Plaster', C, H, R)
+    """pale coat of lime plaster, painted many times; every house gives it its own tint. One picture = 20 studs = four fields of 10 x 10 with the same edges:
+    every piece of a house takes another field and still fits its neighbours, so nothing is seen twice side by side. Fields (u, v from the lower left): 0,0 quiet · 1,0 damp foot, big hole · 0,1 mended · 1,1 long crack, chips"""
+    h = N // 2; H2 = lambda f: np.tile(f, (2, 2) + (1,) * (f.ndim - 2)); y, x = np.mgrid[0:N, 0:N].astype(F) / N * 20; y = 20 - y; fx, fy = x % 10, y % 10; w = step(np.minimum(np.minimum(fx, 10 - fx), np.minimum(fy, 10 - fy)), .20, 1.0)   # 0 at the edges of a field
+    a, ma = ph_('plastered_wall', 2.5); b, mb = ph_('cracked_concrete_wall', 5); c, mc = ph_('peeling_painted_wall', 10, (300, 410)); g = lum(a[..., :3]) / lum(ma); C = np.repeat(L3((216, 212, 202))[None, None], N, 0).repeat(N, 1) * (1 + (g - 1) * .8)[..., None]; H = (a[..., 3] - .5) * .02
+    tone = H2(fn(1, 6, 3, 1.4, N=h)); own = fn(1, 9, 33, 1.3); C = C * (.93 + .12 * tone)[..., None] * (1 + (own - .5) * .16 * w)[..., None]; C = C * (.97 + .06 * fn(60, 420, 15, .4))[..., None]
+    br = fn(20, 200, 16, .7, 1, .22); C = C * (1 + (br - .5) * .05)[..., None]; H += (br - .5) * .004                                                                     # strokes of the brush
+    st = fn(3, 110, 4, 1.2, .08, 1); q = step(st, .62, .97) * w * step(own, .25, .8); C = mix(C, C * np.array((.70, .66, .58), F), q * .5)                                   # rain ran down
+    cr = np.clip((lum(c[..., :3]) / lum(mc) - .78) / -.30, 0, 1); cr = cr * (blur(cr, 5) < .5) * w * step(fn(1, 8, 41, 1.2), .45, .7); C = C * (1 - .55 * cr)[..., None]; H -= cr * .02
+    for sd, (cx, cy), an, L in ((3, (15.6, 14.8), 62, 4.4), (5, (12.8, 7.2), 48, 2.6), (8, (3.4, 13.4), 118, 2.8)):                                                          # long cracks along a wandering line
+        ca, sa = math.cos(math.radians(an)), math.sin(math.radians(an)); u = (x - cx) * ca + (y - cy) * sa; v = -(x - cx) * sa + (y - cy) * ca; wob = (fn(3, 60, 50 + sd, 1.2) - .5) * .9; k = np.exp(-((v + wob) / (.022 * np.clip(1.2 - np.abs(u) / L, 0, 1) + 1e-4)) ** 2) * (np.abs(u) < L); C = C * (1 - .72 * k)[..., None]; H -= k * .03
+    e = fn(3, 130, 8, 1.35); sp = np.zeros((N, N), F)                                                                                                                       # holes: where, how big
+    for cx, cy, rx_, ry_, k in ((13.2, 2.3, 2.5, 1.7, 1), (18.0, 4.6, 1.2, 1.5, .9), (17.6, 1.3, 1.5, .9, 1), (15.9, 17.4, 1.1, .8, .95), (12.6, 12.6, .9, 1.2, .9), (4.6, 5.9, .8, .6, .85), (7.4, 17.5, .9, .7, .85), (2.4, 11.9, 1.0, .8, .9)):
+        d = np.hypot((x - cx) / rx_, (y - cy) / ry_); sp = np.maximum(sp, np.clip(1.25 - d, 0, 1.2) * k)
+    f = sp * .62 + (e - .5) * .62; chips = step(fn(8, 160, 19, 1.0), .990, .994) * w * step(own, .3, .7); hole = np.maximum(step(f, .335, .350), chips); flake = np.maximum(step(f, .245, .255), 0)
+    C = mix(C, C * np.array((1.13, 1.12, 1.09), F), flake * (1 - hole) * .85); H -= flake * (1 - hole) * .006                                                               # the paint went first
+    o = np.zeros((N, N), F); bs = .46; bl = 1.02                                                                                                                            # under the coat: rough mortar, deep inside the bricks
+    row = np.floor(y / bs); xx = x + (row % 2) * bl / 2; j_ = np.minimum(np.minimum(y % bs, bs - y % bs), np.minimum(xx % bl, bl - xx % bl)); joint = 1 - step(j_ + (e - .5) * .05, .025, .055); tn = np.abs(np.modf(np.sin(row * 12.99 + np.floor(xx / bl) * 78.23) * 43758.5)[0]); brick = L3((158, 112, 88))[None, None] * (.72 + .5 * tn)[..., None] * (rel(b, mb) * .5 + .5); brick = mix(brick, L3((176, 162, 140)), joint * .9)
+    under = rel(b, mb) * L3((168, 150, 128)); deep = step(f, .47, .52); C = mix(C, mix(under, brick, deep), hole); H = H - hole * .045 - deep * (.012 + .02 * joint) + hole * (b[..., 3] - .5) * .05
+    sh = np.clip(blur(hole, 3) - np.roll(blur(hole, 3), 3, 0), 0, 1); C = C * (1 - .55 * np.clip(sh * 2.2, 0, 1) * hole)[..., None]                                           # the upper edge throws a small shadow
+    m = np.zeros((N, N), F)                                                                                                                                                 # mended with another mix, smoothed with a board
+    for cx, cy, hw, hh, r in ((6.3, 13.6, 1.5, 1.0, 9), (3.1, 16.6, .9, 1.3, -6), (7.6, 2.9, 1.2, .8, 4)): ca, sa = math.cos(math.radians(r)), math.sin(math.radians(r)); u = (x - cx) * ca + (y - cy) * sa; v = -(x - cx) * sa + (y - cy) * ca; m = np.maximum(m, 1 - step(np.maximum(np.abs(u) / hw, np.abs(v) / hh) + (fn(4, 60, 61, 1) - .5) * .35, .92, 1.0))
+    m = m * (1 - hole); C = mix(C, L3((206, 200, 188)) * (1 + (fn(10, 200, 62, .8, 1, .3) - .5) * .16)[..., None], m * .85); H += m * .010
+    foot = step(2.6 - fy + (fn(3, 60, 71, 1.1) - .5) * 2.4, 0, 2.2) * w * (x > 10) * (y < 10); C = mix(C, C * np.array((.80, .74, .64), F), foot * .6)                        # damp comes up
+    out('SQ_Plaster', C, H, .84 + .06 * (own - .5) + .06 * hole - .06 * m, studs=20)
 
 
 def back():

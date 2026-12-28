@@ -75,15 +75,18 @@ do
 		bar.Position = UDim2.new(0.5, i * (l[1] + l[3]) / 2, 0.5, 0)
 		bar.Parent = b.gui
 	end
+	local free = Ui.gui("HitTop", 5, "top") -- an empty one: it lies where Roblox's own bar leaves room, whatever stands in the bar
 	local function place()
-		local bar, edge = GuiService.TopbarInset, gui.AbsolutePosition
-		if bar.Height > 0 then
-			b.o.left, b.o.top = bar.Min.X + LOOK.Pause.left - edge.X, (bar.Min.Y + bar.Max.Y) / 2 - edge.Y
+		local size, at, edge = free.AbsoluteSize, free.AbsolutePosition, gui.AbsolutePosition
+		if size.X > 1 and size.Y > 1 then
+			b.o.left, b.o.top = at.X - edge.X + LOOK.Pause.left, at.Y - edge.Y + size.Y / 2
 		else
 			b.o.left, b.o.top = 104 + LOOK.Pause.left, LOOK.Pause.top
 		end
 		b:layout()
 	end
+	free:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
+	free:GetPropertyChangedSignal("AbsolutePosition"):Connect(place)
 	Ui.changed:Connect(place)
 	place()
 end

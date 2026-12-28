@@ -54,6 +54,31 @@ def all_files():
     return sorted(glob.glob(os.path.join(GAME, "src", "missions", "*_Words.lua")))
 
 
+def stories():
+    out = {}
+    for f in sorted(glob.glob(os.path.join(GAME, "story", "script_*.json"))):
+        try:
+            out[f] = json.load(open(f, encoding="utf-8"))
+        except ValueError:                                       # somebody writes it right now
+            print("  not readable now, left out:", f)
+    return out
+
+
+def men_table(own):
+    """Which voice every numbered man has: what the writers say (cast, or voice of a line), else our own table in cast.json."""
+    men = dict(own or {})
+    for d in stories().values():
+        say = {l.get("who"): l["voice"] for l in d.get("lines", {}).values() if l.get("voice")}
+        say.update({w: c["voice"] for w, c in (d.get("cast") or {}).items() if isinstance(c, dict) and c.get("voice")} if isinstance(d.get("cast"), dict) else {})
+        men.update({w: v for w, v in say.items() if re.fullmatch(r"M\d+_\d+", str(w))})
+    return men
+
+
+def longest():
+    """Seconds a line may take at most (the film runs by its own clock)."""
+    return {i: float(l["longest"]) for d in stories().values() for i, l in d.get("lines", {}).items() if l.get("longest")}
+
+
 def read(paths, men=None):
     """Lines out of *_Words.lua, script_*.json, {"lines": ...}, or a plain list. -> list of dicts id who text say mood fx src"""
     out, seen, men = [], set(), men or {}
@@ -80,11 +105,8 @@ def read(paths, men=None):
                 continue
             o = json.load(open(f, encoding="utf-8"))
             part = o.get("mission") if isinstance(o, dict) else None
-            cast = (o.get("cast") if isinstance(o, dict) else None) or {}
             o = o.get("lines", o) if isinstance(o, dict) else o
             for i, d in (o.items() if isinstance(o, dict) else [(None, d) for d in o]):
                 d = dict(d, id=d.get("id") or i)
-                if isinstance(cast, dict) and (cast.get(d["who"]) or {}).get("voice") and d["who"] not in men:
-                    men = dict(men, **{d["who"]: cast[d["who"]]["voice"]})
                 add(d, part, f)
     return out

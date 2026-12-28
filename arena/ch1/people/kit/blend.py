@@ -1,4 +1,4 @@
-"""blend.py: everything that needs Blender (as Python module bpy 5.x): meshes, soft shadow bake, FBX, preview pictures.
+"""blend.py: everything that needs Blender (as Python module bpy 5.x): meshes, FBX, nice pictures.
 Blender (x, y, z) = Roblox (-x, z, y)."""
 import math
 import os
@@ -8,9 +8,10 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 from PIL import Image
-from core import Chart, Grid, Mesh
+from core import Chart, Grid, Mesh, triangles
 import face as fc
 
+NPC = os.environ.get("KIT_NPC", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../npc/rbx"))  # the real R6 head lies there
 TO = np.array([[-1.0, 0, 0], [0, 0, 1.0], [0, 1.0, 0]])  # Roblox -> Blender
 RIG = {"Torso": (0, 0, 0), "Head": (0, 1.5, 0), "Left Arm": (-1.5, 0, 0), "Right Arm": (1.5, 0, 0), "Left Leg": (-0.5, -2, 0), "Right Leg": (0.5, -2, 0)}
 
@@ -23,58 +24,6 @@ def start():
     sc.render.threads_mode = "FIXED"
     sc.render.threads = int(os.environ.get("KIT_THREADS", "2"))
     return sc
-
-
-def triangles(grids, size):
-    """all grids of a piece -> vertices, faces, uv per corner. welded inside a grid, no empty triangles"""
-    VV, FF, UV, SM = [], [], [], []
-    base = 0
-    for g in grids:
-        if isinstance(g, Mesh):
-            x, y, w, h, turned = g.chart.rect
-            U, V = g.UV[:, 0], g.UV[:, 1]
-            if turned:
-                U, V = 1 - V, U
-            uv = np.stack([(x + U * w) / size, 1 - (y + (1 - V) * h) / size], 1)
-            T = g.T[:, ::-1] if g.mirror else g.T
-            key = np.round(g.V / 2e-5).astype(np.int64)
-            _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
-            VV.append(g.V[first])
-            FF.append(inv.reshape(-1)[T] + base)
-            UV.append(uv[T])
-            SM.append(np.full(len(T), g.smooth))
-            base += len(first)
-            continue
-        P = g.P
-        n, m = P.shape[:2]
-        flat = P.reshape(-1, 3)
-        key = np.round(flat / 2e-5).astype(np.int64)
-        _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
-        inv = inv.reshape(-1)
-        x, y, w, h, turned = g.chart.rect
-        U, V = np.meshgrid(g.U, g.V, indexing="ij")
-        if turned:
-            U, V = 1 - V, U
-        uv = np.stack([(x + U * w) / size, 1 - (y + (1 - V) * h) / size], 2).reshape(-1, 2)
-        i = np.arange(n - 1)[:, None] * m + np.arange(m - 1)[None]
-        a, b, c, d = i, i + m, i + m + 1, i + 1
-        # the shorter diagonal
-        s1 = np.linalg.norm(flat[a] - flat[c], axis=-1) <= np.linalg.norm(flat[b] - flat[d], axis=-1) + 1e-9
-        t1 = np.where(s1[..., None], np.stack([a, b, c], -1), np.stack([a, b, d], -1)).reshape(-1, 3)
-        t2 = np.where(s1[..., None], np.stack([a, c, d], -1), np.stack([b, c, d], -1)).reshape(-1, 3)
-        T = np.concatenate([t1, t2])
-        q = inv[T]
-        ok = (q[:, 0] != q[:, 1]) & (q[:, 1] != q[:, 2]) & (q[:, 0] != q[:, 2])
-        ar = np.linalg.norm(np.cross(flat[T[:, 1]] - flat[T[:, 0]], flat[T[:, 2]] - flat[T[:, 0]]), axis=1)
-        T, q = T[ok & (ar > 1e-8)], q[ok & (ar > 1e-8)]
-        if g.mirror != g.flip:
-            T, q = T[:, ::-1], q[:, ::-1]
-        VV.append(flat[first])
-        FF.append(q + base)
-        UV.append(uv[T])
-        SM.append(np.full(len(T), g.smooth))
-        base += len(first)
-    return np.concatenate(VV), np.concatenate(FF), np.concatenate(UV), np.concatenate(SM)
 
 
 def mesh(name, V, T, uv, angle=46, at=(0, 0, 0)):
@@ -130,10 +79,9 @@ def build(p, size):
 
 def head_mesh(name="HeadBlock"):
     """the REAL round R6 head (npc/rbx/head.mesh, from the Roblox client). object + info"""
-    here = os.path.dirname(os.path.abspath(__file__))
-    sys.path.insert(0, os.path.join(here, "../../../npc/rbx"))
+    sys.path.insert(0, NPC)
     import rbxmesh
-    _, V, _, _, T = rbxmesh.load(os.path.join(here, "../../../npc/rbx/head.mesh"))
+    _, V, _, _, T = rbxmesh.load(os.path.join(NPC, "head.mesh"))
     V, T = np.array(V, float), np.array(T, int)
     key = np.round(V / 2e-5).astype(np.int64)
     _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
@@ -141,6 +89,29 @@ def head_mesh(name="HeadBlock"):
     o = mesh(name, V, T, np.zeros((len(T), 3, 2)), 60, RIG["Head"])
     lo, hi = V.min(0), V.max(0)
     return o, dict(block=None, size=[round(float(v), 4) for v in hi - lo], offset=[0, round(float((hi + lo)[1] / 2), 4), 0], triangles=len(T))
+
+
+def catalogue_hair(p, name="Hair"):
+    """a hair of the Roblox catalogue on the head, out of the store of tools/assets.py (only for pictures). None when the store has it not"""
+    import json
+    s = p.catalogue_hair
+    ch1 = os.path.join(NPC, "../../ch1")
+    store = os.environ.get("HIT_STORE", "/tmp/claude-0/s/397983799441/scratchpad/store")
+    ids = json.load(open(os.path.join(ch1, "assets/ids.json")))
+    f = lambda n, e: os.path.join(store, str(ids[n]["id"]) + e)
+    m = next((f(s["asset"] + "/Handle", e) for e in ("", ".mesh") if os.path.exists(f(s["asset"] + "/Handle", e))), None)
+    if not m:
+        return None
+    sys.path.insert(0, NPC)
+    import rbxmesh
+    _, V, _, UV, T = rbxmesh.load(m)
+    V = np.array(V, float) * s.get("scale", 1) + np.array(s.get("at", [0, 0, 0]), float)
+    T = np.array(T, int)
+    uv = np.array(UV, float) * [1, -1] + [0, 1]
+    o = mesh(name, V, T, uv[T], 60, RIG["Head"])
+    pic = f(s["asset"] + "_C", ".png")
+    o.data.materials.append(material("Catalogue", pic if os.path.exists(pic) else None, color=None if os.path.exists(pic) else s.get("color", (30, 28, 28)), rough=0.5))
+    return o
 
 
 def body_blocks(names):
@@ -152,56 +123,6 @@ def body_blocks(names):
         T = np.array([[0, 1, 3], [0, 3, 2], [4, 6, 7], [4, 7, 5], [0, 4, 5], [0, 5, 1], [2, 3, 7], [2, 7, 6], [0, 2, 6], [0, 6, 4], [1, 5, 7], [1, 7, 3]])
         out[n] = mesh("Block_" + n.replace(" ", ""), V, T, None, 30, RIG[n])
     return out
-
-
-# ---------------------------------------------------------------- soft shadow
-def bake_ao(p, objs, blocks, size=512, samples=28):
-    """ambient occlusion of every body part alone (an arm must not leave its shadow on the chest). 0..1, size x size"""
-    sc = bpy.context.scene
-    im = bpy.data.images.new("AO", size, size, float_buffer=False)
-    im.colorspace_settings.name = "Non-Color"
-    m = bpy.data.materials.new("AOm")
-    m.use_nodes = True
-    t = m.node_tree.nodes.new("ShaderNodeTexImage")
-    t.image = im
-    m.node_tree.nodes.active = t
-    sc.cycles.samples = samples
-    sc.cycles.use_denoising = False
-    if not sc.world:
-        sc.world = bpy.data.worlds.new("W")
-    sc.world.light_settings.distance = 0.55
-    sc.render.bake.margin = 3
-    groups = {"Torso": [], "Left Arm": [], "Left Leg": [], "Head": []}
-    for n, (o, info) in objs.items():
-        o.data.materials.clear()
-        o.data.materials.append(m)
-        if info["block"] in groups:
-            groups[info["block"]].append(o)
-    every = [o for o in bpy.data.objects if o.type == "MESH"]
-    first = True
-    for g, L in groups.items():
-        if not L:
-            continue
-        show = set(L)
-        if g in blocks:
-            show.add(blocks[g])
-        if g == "Torso":  # the head stands on the collar
-            show.add(blocks["Head"])
-        for o in every:
-            o.hide_render = o not in show
-        bpy.ops.object.select_all(action="DESELECT")
-        for o in L:
-            o.select_set(True)
-        bpy.context.view_layer.objects.active = L[0]
-        bpy.ops.object.bake(type="AO", use_clear=first, margin=3)
-        first = False
-    for o in every:
-        o.hide_render = False
-    a = np.empty(size * size * 4, np.float32)
-    im.pixels.foreach_get(a)
-    a = a.reshape(size, size, 4)[::-1, :, 0]
-    bpy.data.images.remove(im)
-    return a
 
 
 # ---------------------------------------------------------------- files

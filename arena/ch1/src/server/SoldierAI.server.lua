@@ -45,9 +45,9 @@ local BASE = { -- what every man is without a word
 }
 -- What the gun does in anybody's hands. hit = of all bullets so many hit at the near and the far end of `reach` when you stand (the owner: 50 to 65 of 100 for the soldier)
 local GUN = {
-	AKM = { burst = { 8, 16 }, gap = 0.1, pause = { 0.25, 0.65 }, hit = { 0.65, 0.50 }, reach = { 15, 75 }, mag = 30, reload = 2.6, dmg = 5, limb = 3.5, head = 10, like = 28, blade = 14 },
-	USP = { burst = { 3, 5 }, gap = 0.30, pause = { 0.7, 1.2 }, hit = { 0.52, 0.40 }, reach = { 15, 75 }, mag = 12, reload = 1.8, dmg = 9, limb = 6, head = 16, like = 26, blade = 6 },
-	UZI = { burst = { 7, 13 }, gap = 0.075, pause = { 0.7, 1.2 }, hit = { 0.50, 0.20 }, reach = { 12, 60 }, mag = 32, reload = 2.0, dmg = 4.5, limb = 3, head = 9, like = 18, blade = 10 },
+	AKM = { burst = { 8, 16 }, gap = 0.1, pause = { 0.25, 0.65 }, hit = { 0.65, 0.50 }, reach = { 15, 75 }, mag = 30, reload = 2.6, dmg = 6, limb = 4, head = 12, like = 28, blade = 14 },
+	USP = { burst = { 3, 5 }, gap = 0.28, pause = { 0.6, 1.0 }, hit = { 0.55, 0.42 }, reach = { 15, 75 }, mag = 12, reload = 1.8, dmg = 9, limb = 6, head = 16, like = 26, blade = 6 },
+	UZI = { burst = { 7, 13 }, gap = 0.075, pause = { 0.5, 0.9 }, hit = { 0.56, 0.22 }, reach = { 12, 60 }, mag = 32, reload = 2.0, dmg = 5, limb = 3.5, head = 10, like = 18, blade = 10 },
 	R870 = { burst = { 1, 2 }, gap = 1.15, pause = { 1.3, 1.9 }, hit = { 0.80, 0.30 }, reach = { 9, 48 }, pellets = 8, dmg = 5, limb = 4, head = 7, mag = 6, reload = 0.62, like = 12, blade = 20, miss = 1 },
 	DEAGLE = { burst = { 1, 3 }, gap = 0.45, pause = { 0.9, 1.5 }, hit = { 0.50, 0.34 }, reach = { 15, 70 }, mag = 7, reload = 2.2, dmg = 22, limb = 15, head = 32, like = 24, blade = 6, miss = 1 },
 }
@@ -55,7 +55,7 @@ GUN.DEAGLE_GOLD = GUN.DEAGLE
 -- What he is like
 local KIND = {
 	Soldier = {},
-	Gunman = { gun = "USP", body = "GUARD_A", skill = 0.8, k = 0.6, sight = 70, hearWalk = 13, hearRun = 27, react = { 0.5, 0.8 }, pause = { 0.9, 1.5 }, forget = 6, search = 20, call = 1.8, run = 13, stroll = 3 },
+	Gunman = { gun = "USP", body = "GUARD_A", skill = 0.8, k = 0.6, sight = 70, hearWalk = 13, hearRun = 27, react = { 0.5, 0.8 }, pause = { 0.7, 1.2 }, forget = 6, search = 20, call = 1.8, run = 13, stroll = 3 },
 	Uzi = { gun = "UZI", body = "GUARD_B", k = 0.8, sight = 90, react = { 0.35, 0.55 }, run = 13, restless = true },
 	Heavy = { -- does not hide. Slow, and the pump tells you how long you have
 		gun = "R870", body = "HEAVY", style = "walker", health = 260, k = 0.8, sight = 90, react = { 0.45, 0.7 }, walk = 3.6, side = 2.4, run = 7, keep = 7, call = 1.2, tough = 75, flinch = 0.25, forget = 10, noGrab = true,
@@ -1161,16 +1161,19 @@ function STYLE.walker(E, threat, tHead, t)
 	end
 	E.backing = false
 	if E.visible then
-		if E.moving and (dist < C.like or t < (E.standUntil or 0)) then
-			Senses.stop(E)
-		elseif not E.moving and t >= (E.standUntil or 0) then
-			if dist > C.like + 2 then
-				local goal = Senses.ground(threat + flat(here - threat).Unit * (C.like - 1), 6)
-				if goal then
-					Senses.go(E, inside(E, goal), C.walk)
-				end
+		if E.moving then
+			if dist < C.like or t > (E.walkUntil or 0) then -- some steps, then he stands for a shot or two
+				Senses.stop(E)
+				E.standUntil = t + rnd(1.4, 2.4)
 			end
-			E.standUntil = t + rnd(2.2, 3.6)
+		elseif t >= (E.standUntil or 0) then
+			local goal = dist > C.like + 2 and Senses.ground(threat + flat(here - threat).Unit * (C.like - 1), 6)
+			if goal then
+				E.walkUntil = t + rnd(1.6, 2.8)
+				Senses.go(E, inside(E, goal), C.walk)
+			else
+				E.standUntil = t + rnd(1.4, 2.4)
+			end
 		end
 		return
 	end

@@ -327,10 +327,11 @@ def long(name, file, what, takes, want=-25, near=None, far=None, contact=0.0, wo
     THINGS[name] = dict(kind="long", name=name, file=file, what=what, takes=takes, want=want, near=near, far=far, contact=contact, wobble=wobble)
 
 
-def same(name, of, what, want, near=None, far=None):
-    """a second name for a sound that is in a file already: other loudness, other reach, no extra seconds"""
+def same(name, of, what, want=None, near=None, far=None, takes=None):
+    """a second name for a sound that is in a file already: other loudness, other reach, only some of its takes (1, 3). No extra seconds"""
     assert name not in THINGS and of in THINGS, (name, of)
-    THINGS[name] = {**THINGS[of], "kind": "same", "name": name, "of": of, "what": what, "want": want, "near": near, "far": far}
+    t = THINGS[of]
+    THINGS[name] = {**t, "kind": "same", "name": name, "of": of, "what": what, "want": t["want"] if want is None else want, "near": t["near"] if near is None else near, "far": t["far"] if far is None else far, "only": takes}
 
 
 def cut(i, a, b, fx=None, fi=0.05, fo=0.3, semi=0, ch=None):

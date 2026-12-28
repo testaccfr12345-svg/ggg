@@ -10,7 +10,7 @@ for i = 2, #args do
 	local k, v = string.match(args[i], "^(%w+)=(.*)$")
 	local x = tonumber(v) or v == "true" or (if v == "false" then false else v)
 	if v == "false" then x = false end
-	if k == "secs" and TEST ~= "fight" then SECS = x elseif k == "all" then ALL = true elseif k == "runs" then RUNS = x else W[k] = x end
+	if k == "secs" then SECS = x + 10 W.secs = x elseif k == "all" then ALL = true elseif k == "runs" then RUNS = x else W[k] = x end
 end
 
 local SHARED, SERVER = { "SoldierMoves", "Clock", "Places", "Sweep", "Barks", "GameRules" }, { "EnemyHub", "Vitals", "Senses", "Stealth", "Maps" }

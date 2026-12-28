@@ -90,6 +90,7 @@ function A.map(name) -- the real map of a mission instead of the grey boxes. Its
 	top:Destroy()
 	table.clear(A.solids)
 	local map = require(SSS:WaitForChild("Maps")).load(name)
+	workspace:SetAttribute("MapReady", name) -- it may stand there already
 	rays.FilterDescendantsInstances, inside.FilterDescendantsInstances = { map }, { map }
 	A.top, inMap = map, map:WaitForChild("Marks")
 	for _, p in inMap:GetChildren() do

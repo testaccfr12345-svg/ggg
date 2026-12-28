@@ -4,6 +4,13 @@ import fcntl, json, os
 OUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); MF = OUT + '/models.json'; WORK = os.environ.get('HIT_WORK_MONEY', '/tmp/claude-0/s/397983799441/scratchpad/work_models/money')
 lock = open(WORK + '/models.lock', 'w'); fcntl.flock(lock, fcntl.LOCK_EX)      # until this program ends
 d = json.load(open(MF))
+for m in d['models']:      # entries of the first evening: old names of the picture sets
+    for h in m['meshes'].values():
+        if h.get('set') and not h['set'].startswith(('MN_', 'M1T_')): h['set'] = 'MN_' + h['set']
+    m['textures'] = sorted({h['set'] for h in m['meshes'].values() if h.get('set')}); m.setdefault('kind', m['attributes'].get('Kind', ''))
+    m['colliders'] = [{'at': c.get('at') or c['position'], 'size': c['size'], 'yaw': c.get('yaw', 0)} for c in m['colliders']]
+    for s in m['textures']:
+        if s.startswith('MN_'): d['sets'][s] = {k: f'tex/{s}_{k}.png' for k in 'CNRM' if os.path.exists(f'{OUT}/tex/{s}_{k}.png')}
 d = {'set': 'money', 'about': {
     'units': 'studs, y up, front of furniture and machines = +z. A man is 5 high. All numbers belong to the pivot (0, 0, 0) of the model',
     'meshes': 'part.CFrame = model.CFrame * CFrame.new(offset). set = pictures MN_<set>_C, _N, _R in the table of assets. color / material / transparency = part without a picture. glow = screens, glass: SmoothPlastic with the picture, bright (or a SurfaceGui with LightInfluence 0)',
@@ -29,7 +36,6 @@ json.dump(d, open(MF + '.about', 'w'), indent=1); os.replace(MF + '.about', MF)
 # the same models in the form of build/data/catalog.json, so that K.finished() and Map:put() of a map step can use them at once
 SOLID = {'concrete': 'Concrete', 'stone': 'Slate', 'wood': 'Wood', 'cloth': 'Fabric', 'cardboard': 'Cardboard', 'plastic': 'Plastic', 'bag': 'Fabric', 'cash': 'Fabric', 'candle': 'Metal', 'glass': 'Glass'}; MAT = {'MN_Cash': 'Fabric', 'MN_Goods': 'Wood', 'MN_ChurchWood': 'Wood', 'MN_ChurchDoor': 'Wood', 'MN_ChurchStone': 'Slate', 'MN_Concrete': 'Concrete', 'MN_Marks': 'Concrete', 'MN_Bag': 'Fabric', 'MN_Tarp': 'Fabric', 'MN_ChurchGlass': 'Glass', 'MN_Screens': 'Glass'}; cat = {}
 for m in d['models']:
-    if 'kind' not in m: continue      # an old entry, its file is made again soon
     ms = {}
     for n, h in m['meshes'].items():
         if h.get('set'): q = {'set': h['set'], 'mat': MAT.get(h['set'], SOLID.get(m['kind'], 'Metal'))}

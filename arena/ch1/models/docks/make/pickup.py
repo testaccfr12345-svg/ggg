@@ -33,7 +33,7 @@ def screen(x, y): return WB(y) + .34 * min(1.2, abs(x) / 2.85) ** 2.2
 def fix(f, z=-3.): [z := f(z) for _ in range(16)]; return z
 def pil(y): return fix(lambda z: screen(side(z, y), y))   # line where windscreen frame and side meet
 def px(y): return side(pil(y), y)
-def bon(x, z): w = side(z, 3.90); a = min(1., abs(x) / w); return 3.90 + (.04 + .25 * ease((z + 8.0) / 4.6)) * (1 - a ** 2.6) * ease((z - front(min(abs(x), w * .999), 3.90)) / .7)
+def bon(x, z): w = max(.3, side(z, 3.90)); a = min(1., abs(x) / w); return 3.90 + (.04 + .25 * ease((z + 8.0) / 4.6)) * (1 - a ** 2.6) * ease((z - front(min(abs(x), w * .999), 3.90)) / .7)
 def cowl(x): return fix(lambda z: screen(x, bon(x, z)), -3.9)
 def roof(x, z): a = min(1., abs(x) / side(z, YR)); return YR + .15 * (1 - a ** 3) * ease((z - screen(x, YR)) / 1.0) * ease((ZC + .005 - z) / .7)
 SF = lambda z, y: (side(z, y), y, z); FF = lambda x, y: (x, y, front(x, y)); WF_ = lambda x, y: (x, y, screen(x, y)); BF = lambda x, z: (x, bon(x, z), z); TF = lambda x, z: (x, roof(x, z), z)

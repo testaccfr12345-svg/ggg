@@ -9,7 +9,7 @@
 --   ride car, seat | { seat, pose } (sits in a vehicle; out again with place)
 --   follow "you" | WHO, { near, side, speed }     beside WHO, { side = 1 right -1 left, gap }     leave mark, speed (walks there and is gone)     escape Run1, { speed, near }
 --   Street only: phone mark · story mark · run mark (hunts, comes there first) · attack · flee mark · calm
--- Answers: Hub.reached(model, mark) for walk, sit, leave, flee, story and every mark of an escape. The mark of an escape: attributes By = run jump vault slide balance drop, High, Stumble, Wait (see CHANGES)
+-- Answers: Hub.reached(model, mark) for walk, sit, leave, flee, story and every mark of an escape. The mark of an escape: attributes By = run jump vault slide balance drop, High, Stumble, Wait, Stop = seconds (he does Act there with Hold in his hand, on_phone if it says nothing, until you are close)
 -- data.cues[line id] or Temper.cues: what his body does when he says this line
 local SSS = game:GetService("ServerScriptService")
 local RS = game:GetService("ReplicatedStorage")
@@ -905,7 +905,7 @@ function ORDER.beside(me, whom, more) -- two people walk and talk
 	end)
 end
 
-local WAITS = 45 -- studs: farther behind you may not be, or he waits at the next mark where he can
+local WAITS, SAFE = 45, 18 -- studs: farther behind you may not be, or he waits at the next mark where he can. Nearer than that he stops for nothing
 function ORDER.escape(me, where, more)
 	local o = type(more) == "table" and more or { speed = tonumber(more) }
 	local prefix, n = string.match(name(where) or "", "^(.-)(%d+)$")
@@ -913,7 +913,7 @@ function ORDER.escape(me, where, more)
 	n = tonumber(n)
 	while n and place(prefix .. n) do
 		local k = prefix .. n
-		table.insert(list, { name = k, at = place(k).Position, cf = place(k), by = trait(k, "By") or "run", high = trait(k, "High"), stumble = trait(k, "Stumble"), wait = trait(k, "Wait") })
+		table.insert(list, { name = k, at = place(k).Position, cf = place(k), by = trait(k, "By") or "run", high = trait(k, "High"), stumble = trait(k, "Stumble"), wait = trait(k, "Wait"), stop = trait(k, "Stop"), act = trait(k, "Act"), hold = trait(k, "Hold") })
 		n += 1
 	end
 	if #list < 2 then
@@ -992,6 +992,23 @@ function ORDER.escape(me, where, more)
 				look(me, false)
 				turnTo(me, b.at, true)
 			end
+			if a.stop and gap() > SAFE then -- he has something to do there (phones), as long as you let him
+				step(me, a.at, { speed = 5, shy = false })
+				turnTo(me, a.at + a.cf.LookVector * 20, true)
+				set(me, "Hold", a.hold or "none")
+				if BASE[a.act or "on_phone"] then
+					pose(me, a.act or "on_phone")
+				else
+					act(me, a.act, a.stop)
+				end
+				local over = now() + a.stop
+				while now() < over and gap() > SAFE do
+					pause(me, 0.1)
+				end
+				pose(me, "stand")
+				set(me, "Hold", "none")
+				turnTo(me, b.at, true)
+			end
 			if a.stumble and gap() > 14 then
 				slow = now() + 0.9
 				act(me, "stumble", 1)
@@ -1001,7 +1018,7 @@ function ORDER.escape(me, where, more)
 				-- how he comes to the next mark: straight on he runs through it, before a plank he stops, round a corner he is slower. A roof has an edge
 				local c = list[i + 2]
 				local turn = c and ((b.at - a.at) * FLAT).Unit:Dot(((c.at - b.at) * FLAT).Unit) or 1
-				local halt = not c or b.by == "balance" or b.by ~= "run" and turn < 0.7 or b.wait and gap() > WAITS
+				local halt = not c or b.by == "balance" or b.by ~= "run" and turn < 0.7 or b.wait and gap() > WAITS or b.stop and gap() > SAFE
 				local out = 24 * math.clamp(0.3 + 0.7 * turn, 0.3, 1)
 				local plank = a.by == "balance"
 				local low = math.min(a.at.Y, b.at.Y) - 4

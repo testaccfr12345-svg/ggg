@@ -84,9 +84,10 @@ def maps(part):
     want, out = set(re.findall(r"Map_\w+", text)), ["local IDS = " + literal(ids) + " function Inst:CreateMeshPartAsync() return Instance.new('MeshPart') end"]
     if part.upper().startswith("H"):
         want.add("Map_Hideout")
-    for l in (BUILD / "manifest.txt").read_text().splitlines():
+    steps = {l.split()[0]: l for l in (BUILD / "manifest.txt").read_text().splitlines() if l.strip() and not l.startswith("#")}  # merged twice: the last line counts
+    for l in steps.values():
         w = l.split()
-        if not l.startswith("#") and len(w) > 1 and any(m in x for x in w if x.startswith("makes=") for m in want):
+        if len(w) > 1 and any(m in x for x in w if x.startswith("makes=") for m in want):
             data = {Path(x).name: json.loads((HERE.parents[2] / x).read_text()) for x in w[1:] if x.endswith(".json") and (HERE.parents[2] / x).exists()}
             out.append("do local DATA = " + literal(data) + "\n" + KIT % (BUILD / "kit.lua").read_text() + "local mk = (function() " + (BUILD / "mapkit.lua").read_text() + "\nend)() mk(K)\n" + (BUILD / w[0]).read_text() + "\nend")
     return out
@@ -122,7 +123,7 @@ def bundle(part, run, lag, extra, secs, start):
 function T.untilTrue(fn, s, what) local e = NOW + (s or 10) while not fn() do if NOW > e then error("waited in vain for " .. tostring(what)) end task.wait() end end
 function T.look(at) camera._p.props.CFrame = CFrame.lookAt(camera.CFrame.Position, at) end function T.crouch() end function T.wait(s) return task.wait(s) end
 """
-    script("bot", T + (HERE / RUNS[part][0]).read_text())
+    script("bot", T + (HERE / "bot_kit.luau").read_text() + "\n" + (HERE / RUNS[part][0]).read_text())
     script("chaos", CHAOS)
     out.append(f"""
 local dt, max = 1 / 30, {secs}

@@ -121,14 +121,15 @@ def plan(line, cast, rnd):
     if strong and rnd < 2 and len(text.split()) > 2:           # one or two words: the engine speaks them in front of a sentence and cuts them off
         job["spans"] = [dict(start=a, end=b, controls={"emphasis_nv_nodur.emphasis": 3.2, "mood.arousal": 0.8}) for a, b in strong]
     if p.get("rate") is not None:
-        job["condition_buckets"] = {"speaking_rate": int(max(0, min(29, p["rate"] + r["rate"] * 1.6)))}
+        hurry = 3 * rnd if line.get("longest") else 0          # the film does not wait: faster in every round
+        job["condition_buckets"] = {"speaking_rate": int(max(0, min(29, p["rate"] + r["rate"] * 1.6 + hurry)))}
     job.update(p.get("sampling") or {})
     return who, p, text, r, job
 
 
 def seeds(line, rnd, n):
     h = int(hashlib.sha1(line["id"].encode()).hexdigest()[:8], 16)
-    return [(h + 7919 * (rnd * 100 + k)) & 0x7FFFFFFF for k in range(n)]
+    return [(h + 7919 * (rnd * 100 + k) + 104729 * line.get("again", 0)) & 0x7FFFFFFF for k in range(n)]
 
 
 # ------------------------------------------------------------------ step 1: takes
@@ -182,8 +183,9 @@ class Listener:
             bad.append("clipping")
         if n > 2 and not 1.6 <= m["rate"] <= 9.5:
             bad.append("speed")
-        if m["lufs"] < -46:
-            bad.append("too quiet")
+        over = (m["voice"] / p.get("speed", 1.0) + 0.08) / line["longest"] if line.get("longest") else 0.0
+        if over > 1.1:
+            bad.append("too long")
         off = 0.0                                                # how far his pitch is from where it should be, in octaves
         if p.get("f0") and m["f0"] > 0 and not whisper and m["voice"] > 0.5:
             lo, hi = p["f0"][0], p["f0"][1] * (1.0 + 0.3 * loud)     # who shouts or is afraid speaks higher
@@ -196,7 +198,7 @@ class Listener:
         # right words first, then the person, then a living melody, an end that rings out and no holes
         s = 6.0 * m["wer"] + 1.6 * (1 - m["sim"]) + 1.5 * len(bad)
         s += 0.35 * max(0.0, 1.6 - m["f0_sd"]) + 0.15 * max(0.0, m["f0_sd"] - 5.0) + 0.8 * max(0.0, m["pause_max"] - 0.7)
-        s += 5.0 * max(0.0, 0.10 - m["fall"]) + 1.5 * off
+        s += 5.0 * max(0.0, 0.10 - m["fall"]) + 1.5 * off + 4.0 * max(0.0, over - 1.0)
         if whisper:
             s += 1.2 * max(0.0, m["voiced"] - 0.25)
         m["score"], m["bad"] = float(s), bad
@@ -212,10 +214,19 @@ def mouth(x, sr=SR, per=12):
     return "".join(str(int(round(9 * a ** 1.15))) for a in v)
 
 
-def finish(x, p, fx):
+def level(x):
+    """Every take at the same loudness, so that checks and effects work the same on quiet and on loud ones. -> sound, how loud it was"""
+    from vs import audio as A
+    was = A.lufs(x, SR)
+    return x * np.float32(10 ** (float(np.clip(-23.0 - was, -20, 30)) / 20)), was
+
+
+def finish(x, p, fx, longest=None):
     """Speed, pitch, throat -> chain -> 30 ms ends -> equal loudness. The mouth follows the dry voice."""
     from vs import fx as F
-    dry = F.trim(F.body(x, SR, p.get("speed", 1.0), p.get("pitch", 0.0), p.get("throat", 1.0)))
+    dry = F.trim(F.body(level(x)[0], SR, p.get("speed", 1.0), p.get("pitch", 0.0), p.get("throat", 1.0)))
+    if longest and len(dry) / SR > longest:                  # a line of the film: up to 12 % faster, the pitch stays
+        dry = F.trim(F.rubber(dry, SR, tempo=min(1.12, len(dry) / SR / (longest - 0.01))))
     e = p.get("eq") or {}
     z = np.asarray(F.FX[fx](dry, warm=e.get("warm", 0.0), air=e.get("air", 0.0)), np.float32)
     if len(z) > len(dry):                                    # rooms ring out
@@ -258,7 +269,10 @@ def listen(jobfile):
         fs = [f for f in fs if os.path.exists(f)]
         for f, x in zip(fs, zac.decode([np.load(f) for f in fs]) if fs else []):
             tries += 1
+            x, was = level(x)
             m = hear(x, text, l, p, r["want"], loud)
+            if was < -46:
+                m["bad"].append("too quiet")
             m["seed"], m["f"] = int(f.rsplit("~", 1)[1][:-4]), f
             if J["keep"]:
                 os.makedirs(os.path.join(out, "takes"), exist_ok=True)
@@ -273,11 +287,11 @@ def listen(jobfile):
         else:
             x, m = best
             fx = chain(l, r, p, J["dry"])
-            y, mo = finish(x, p, fx)
+            y, mo = finish(x, p, fx, l.get("longest"))
             A.save(os.path.join(out, l["id"] + ".wav"), y)
             np.save(os.path.join(out, "codes", l["id"] + ".npy"), np.load(m["f"]).astype(np.int16))     # 1 kB: enough to finish it again
             d = dict(who=who, by=l["by"], text=l.get("text"), say=text, mood=l.get("mood"), fx=l.get("fx"), chain=fx, file=l["id"] + ".wav", src=l["src"],
-                     extra=bool(l.get("extra")), duration=round(len(y) / SR, 3), heard=m["asr"], word_error=round(m["wer"], 3), seed=m["seed"], round=rnd,
+                     extra=bool(l.get("extra")), again=l.get("again", 0), duration=round(len(y) / SR, 3), heard=m["asr"], word_error=round(m["wer"], 3), seed=m["seed"], round=rnd,
                      rounds=rnd + 1, takes=tries, pitch=round(m["f0"] * 2 ** (p.get("pitch", 0.0) / 12), 1), pitch_spread=round(m["f0_sd"], 2),
                      voiced=round(m["voiced"], 2), rate=round(m["rate"], 2), same_voice=round(m["sim"], 3), pause=round(m["pause_max"], 2),
                      end=round(m["fall"], 3), lufs=round(A.lufs(y, SR), 2), peak=round(A.true_peak_db(y, SR), 2), score=round(m["score"], 3),
@@ -298,7 +312,7 @@ def refinish(jobfile):
             continue
         who, p, text, r, _ = plan(l, cast, d.get("round", 0))
         fx = chain(l, r, p, J["dry"])
-        y, mo = finish(zac.decode([np.load(f)])[0], p, fx)
+        y, mo = finish(zac.decode([np.load(f)])[0], p, fx, l.get("longest"))
         A.save(os.path.join(out, l["id"] + ".wav"), y)
         d.update(duration=round(len(y) / SR, 3), fx=l.get("fx"), chain=fx, lufs=round(A.lufs(y, SR), 2), peak=round(A.true_peak_db(y, SR), 2), mouth=mo,
                  key=l["key"])
@@ -330,6 +344,8 @@ def main():
         raise SystemExit("more than one folder for the result: " + " ".join(rest))
     out = os.path.abspath(rest[0] if rest else os.path.join(ROOT, "lines"))
     cast = load_cast(a.cast)
+    if a.cast == ap.get_default("cast"):
+        cast["men"] = words.men_table(cast["men"])
     if files:
         L = words.read(files, cast.get("men"))
     else:
@@ -348,14 +364,20 @@ def main():
     only_i = {i.strip() for i in a.ids.split(",") if i.strip()}
     known = {l["id"] for l in L}
     moved = {r["key"]: i for i, r in rep.items() if i not in known and r.get("ok") and r.get("file")}      # same words, but the line has a new id
-    todo = []
+    todo, limits = [], words.longest()
+    f = os.path.join(CODE, "play.json")                         # how to play lines whose stage direction the machine does not understand
+    notes = json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {}
     for l in L:
+        q = notes.get(l["id"])
+        if q and q["text"] == l["text"]:
+            l.update({k: q[k] for k in ("mood", "say") if q.get(k)})
         w, p = person(cast, l["who"])
+        l["longest"] = limits.get(l["id"])
         l["fx"] = (l.get("fx") or "").strip().lower() or None
         if l["fx"] and l["fx"] not in FX:
             raise SystemExit(f"{l['id']}: unknown fx {l['fx']!r}")
         l["key"] = hashlib.sha1(json.dumps([VERSION, w, l.get("text"), l.get("say"), l.get("mood"), l["fx"], a.dry, {
-            k: v for k, v in p.items() if k[0] != "_" and k not in NOT_IN_KEY}, hashlib.sha1(p["_emb"].tobytes()).hexdigest()],
+            k: v for k, v in p.items() if k[0] != "_" and k not in NOT_IN_KEY}, l["longest"], hashlib.sha1(p["_emb"].tobytes()).hexdigest()],
             sort_keys=True).encode()).hexdigest()[:10]
         if (only_w and w not in only_w) or (only_i and l["id"] not in only_i):
             continue
@@ -376,8 +398,9 @@ def main():
         if r and r.get("key") == l["key"] and not a.redo and (not r.get("file") or os.path.exists(os.path.join(out, r["file"]))):
             if r["ok"] or r.get("rounds", 1) >= a.rounds:
                 continue
-            l["old"], l["rnd"] = r, r.get("rounds", 1)
+            l["old"], l["rnd"], l["again"] = r, r.get("rounds", 1), r.get("again", 0)
         if a.redo:
+            l["again"] = (r or {}).get("again", 0) + 1            # other seeds than the last time
             for f in glob.glob(os.path.join(work, glob.escape(l["id"]) + "~*.npy")):
                 os.remove(f)
         todo.append(l)

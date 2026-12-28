@@ -30,6 +30,7 @@ loop("spot_dryer", F, "a tumble dryer turns, heard from its pipe", 188454, 10.0,
 loop("spot_press", F, "an old printing press, one sheet every 1.8 s", 490547, 2.5, 8.95, cross=.4, fx=E(("hp", 45), ("high", 8000, -2)), want=-20, near=14, far=110)
 loop("spot_counter", F, "a machine counts bank notes", 540135, .45, 3.6, cross=.35, fx=E(("hp", 150), ("high", 8000, -4)), want=-28, near=7, far=50)
 loop("spot_generator", F, "a generator runs", 169940, 25.5, 6, cross=1, fx=E(("hp", 45), ("high", 7000, -3)), want=-24, near=12, far=110)
+loop("spot_pump", F, "a water pump", 405104, 8.0, 6, cross=1, fx=E(("hp", 50), ("high", 7000, -3)), want=-31, near=9, far=70)
 loop("spot_camera", F, "the small motor of a camera on a wall", 418013, .5, 6, cross=1, fx=E(("hp", 200), ("high", 8000, -4)), want=-41, near=4, far=24)
 loop("spot_clock", F, "a clock, two ticks a second", 323626, 6.8, 6, cross=.3, fx=E(("hp", 120), ("high", 7000, -4)), want=-36, near=5, far=35)
 loop("spot_timer", F, "an old spring timer runs, quick ticks", 468081, .45, 4.5, cross=.1, fx=E(("hp", 300), ("high", 9000, -4)), want=-33, near=5, far=40)
