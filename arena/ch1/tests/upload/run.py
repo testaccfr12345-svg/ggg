@@ -330,7 +330,7 @@ def stops_after_the_third_no():
         code, log, made = Repo("no_" + rule).fill({f"P{i:03}": "image" for i in range(120)}).run(r, dry="false")
         d = json.loads(made.read_text())
         assert code == 1 and "said no 3 times" in log and d["stopped"] and len(states(made)["refused"]) == 3, (rule, log[-900:])
-        assert r.posts() < 60, (rule, r.posts())
+        assert r.posts() < (100 if rule == "late" else 60), (rule, r.posts())  # late: it asks again after every 25 files
     r = Roblox(lambda name, kind, n: "reject" if int(name[-3:]) < 2 else "ok")
     code, log, made = Repo("no_two").fill({f"P{i:03}": "image" for i in range(40)}).run(r, dry="false")
     assert r.posts() == 40 and json.loads(made.read_text())["stopped"] is None
@@ -493,7 +493,7 @@ def entry(kind, i, f, **more):
 def rules_of_the_plan():
     d, repo = small_world("rules")
     s, t = d / "src", {}
-    pic = lambda n, i, side=64, **k: t.update({n: entry("image", i, picture(s / f"{n}.png", side, i), **({"size": [side, side]} | k))})
+    pic = lambda n, i, side=64, **k: t.update({n: entry("image", i, picture(s / f"{n}.png", side, 10 * len(t)), **({"size": [side, side]} | k))})
     base = 993900000000
     pic("Fine", base + 1), pic("TooBig", base + 2, 1100), pic("BigButKnown", base + 3, 1100), pic("Other", base + 4, size=[32, 32]), pic("BloodPool", base + 5), pic("PaintCan", base + 6)
     t["TooBig"].pop("size")
@@ -503,7 +503,7 @@ def rules_of_the_plan():
     shutil.copy(s / "Fine.png", s / "Twin.png")
     t["Twin"] = entry("image", base + 12, s / "Twin.png", size=[64, 64])
     pic("Photo", base + 13)
-    picture(s / "Photo.png", 64, 5, "JPEG")  # a jpg that is called png
+    picture(s / "Photo.png", 64, 255, "JPEG")  # a jpg that is called png
     pic("Changed", 80000000001)
     t["Changed"]["fake"] = False
     pic("Same", 80000000002)

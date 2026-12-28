@@ -992,12 +992,11 @@
      "kind": "turn"
     }
    ],
+   "kind": "metal",
    "tags": [
     "use"
    ],
-   "attributes": {
-    "Kind": "Metal"
-   }
+   "attributes": {}
   },
   {
    "name": "Generator",
@@ -1020,11 +1019,11 @@
     5.0553,
     1.9156
    ],
-   "triangles": 2822,
+   "triangles": 2841,
    "meshes": {
     "Body": {
      "set": "Hs_Power",
-     "triangles": 2577,
+     "triangles": 2596,
      "size": [
       9.8259,
       5.0984,
@@ -1205,13 +1204,12 @@
      "note": "glow of the panel"
     }
    ],
+   "kind": "metal",
    "tags": [
     "cover",
     "use"
    ],
-   "attributes": {
-    "Kind": "Metal"
-   }
+   "attributes": {}
   },
   {
    "name": "HatCream",
@@ -2087,7 +2085,7 @@
    "file": "GateIron.fbx",
    "group": "10 garden",
    "pivot": "middle between the pillars, foot",
-   "note": "gate of the drive for 13.6 between the pillars (GardenPillar at x +-8). Two wings, both turn inwards (+z)",
+   "note": "gate of the drive for 13.6 between the pillars (VillaPillar at x +-8). Two wings, both turn inwards (+z)",
    "size": [
     13.64,
     10.6845,
@@ -2103,11 +2101,11 @@
     10.9045,
     0.17
    ],
-   "triangles": 3064,
+   "triangles": 2312,
    "meshes": {
     "WingL": {
      "set": "Hs_Power",
-     "triangles": 1532,
+     "triangles": 1156,
      "size": [
       6.72,
       10.6845,
@@ -2121,7 +2119,7 @@
     },
     "WingR": {
      "set": "Hs_Power",
-     "triangles": 1532,
+     "triangles": 1156,
      "size": [
       6.72,
       10.6845,
@@ -2235,12 +2233,11 @@
      "kind": "turn"
     }
    ],
+   "kind": "metal",
    "tags": [
     "door"
    ],
-   "attributes": {
-    "Kind": "Metal"
-   }
+   "attributes": {}
   },
   {
    "name": "PalmTall",
@@ -2794,10 +2791,9 @@
     "Hs_Power"
    ],
    "colliders": [],
+   "kind": "metal",
    "tags": [],
-   "attributes": {
-    "Kind": "Metal"
-   }
+   "attributes": {}
   },
   {
    "name": "PotBig",

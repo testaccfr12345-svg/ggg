@@ -10,7 +10,7 @@ Two kinds of files. Roblox keeps a sound file under 384,000 bytes unpacked in th
 A longer file is read from the disk while it plays: nearly no memory, a few hundredths of a second late: beds, loops, long sounds.
 (numbers: DFIntMinSoundStreamSizeBytes 512000, DFIntMinSoundCompressedStreamSizeBytes 384000 in the public list of client settings, read 2026-12-28)
 """
-import hashlib, importlib, inspect, json, sys, time
+import hashlib, importlib, inspect, json, shutil, sys, time
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -163,15 +163,23 @@ def pack(only=None):
         secs = len(x) / SR
         if secs > LONGEST:
             raise SystemExit(f"{f}: {secs:.0f} s, Roblox takes {LONGEST:.0f}")
-        p = PACKS / f"{f}.ogg"
-        # measured: at 32 kHz quality 3 sounds nearer to the original than 48 kHz quality 1.5 with the same number of bytes
-        for q, sr in ([(q, SR) for q in (6, 5.5, 5, 4.5, 4, 3.5, 3)] + [(q, 32000) for q in (5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5, 1)] if about["short"] else [(4, SR)]):
-            kit.write(p, x, q, sr)
-            size = p.stat().st_size
-            if not about["short"] or size <= SMALL:
-                break
+        p, new = PACKS / f"{f}.ogg", kit.WORK / f"new_{f}.ogg"
+        if about["short"]:
+            # measured: at 32 kHz quality 3 sounds nearer to the original than 48 kHz quality 1.5 with the same number of bytes. The best one that is small enough:
+            ways = [(q, SR) for q in (6, 5.5, 5, 4.5, 4, 3.5, 3)] + [(q, 32000) for q in (5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5, 1)]
+            lo, hi = 0, len(ways) - 1
+            while lo < hi:
+                m = (lo + hi) // 2
+                kit.write(new, x, *ways[m])
+                lo, hi = (lo, m) if new.stat().st_size <= SMALL else (m + 1, hi)
+            q, sr = ways[lo]
         else:
+            q, sr = 4, SR
+        kit.write(new, x, q, sr)
+        size = new.stat().st_size
+        if about["short"] and size > SMALL:
             print(f"!! {f} is {size} bytes at the lowest quality: too much for one file that stays in the memory")
+        shutil.move(new, p)  # whoever reads the old one goes on reading it
         # what really is in the file now
         y = kit.read(p)
         assert abs(len(y) - len(x)) < 2000, (f, len(y), len(x))
