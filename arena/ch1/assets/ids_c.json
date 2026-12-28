@@ -300,6 +300,7 @@
 "Hs_Rugs_C": {"id": 992000000575, "fake": true, "kind": "image", "file": "arena/ch1/models/house/tex/Hs_Rugs_C.jpg", "model": null, "mesh": null, "size": [512, 512], "sha": "4e381ca383e3"},
 "Hs_Rugs_N": {"id": 992000000576, "fake": true, "kind": "image", "file": "arena/ch1/models/house/tex/Hs_Rugs_N.jpg", "model": null, "mesh": null, "size": [512, 512], "sha": "2b020dbdd883"},
 "Hs_Rugs_R": {"id": 992000000577, "fake": true, "kind": "image", "file": "arena/ch1/models/house/tex/Hs_Rugs_R.png", "model": null, "mesh": null, "size": [512, 512], "sha": "8837a5f5dc90"},
+"Icon_CarKey": {"id": 992000000996, "fake": true, "kind": "image", "file": "arena/ch1/assets/files/Icon_CarKey.png", "model": null, "mesh": null, "size": [512, 512]},
 "IroningPress": {"id": 992000000267, "fake": true, "kind": "model", "file": "arena/ch1/models/money/IroningPress.fbx", "meshes": ["Body", "Head"], "sha": "926728f1ffa5"},
 "IroningPress/Body": {"id": 992000000268, "fake": true, "kind": "mesh", "file": "arena/ch1/models/money/IroningPress.fbx", "model": null, "mesh": "Body", "size": [4.1, 3.4358, 2.7085], "at": [0.0, 1.7179, -0.0257], "tris": 961},
 "IroningPress/Head": {"id": 992000000269, "fake": true, "kind": "mesh", "file": "arena/ch1/models/money/IroningPress.fbx", "model": null, "mesh": "Head", "size": [4.1, 2.081, 1.6402], "at": [0.0, 3.8933, -0.5941], "tris": 618},

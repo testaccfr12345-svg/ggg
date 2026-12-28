@@ -583,7 +583,7 @@ function cut() -- somebody more important wants the place: what he could not rea
 	local seen, whole = t - n.from, n.till - n.from
 	finish(LOOK.fade.cut)
 	restAt = t + 0.08
-	if KIND[n.kind].keep and seen < whole * 0.6 and not n.item.again then
+	if KIND[n.kind].keep and n.item.words and seen < whole * 0.6 and not n.item.again then -- (a goal that only goes away has no new words)
 		n.item.again, n.item.asked = true, t
 		table.insert(queue, 1, n.item)
 	end

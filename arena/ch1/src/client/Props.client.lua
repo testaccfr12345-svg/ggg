@@ -1203,6 +1203,11 @@ local function look() -- read the whole map once
 	all()
 end
 local function newMap()
+	local name = workspace:GetAttribute("MapReady")
+	local limit = os.clock() + 30
+	while name and not Places.map() and workspace:GetAttribute("MapReady") == name and os.clock() < limit do -- the word may be here before the map itself: then nothing of the second map of a part ever worked
+		task.wait()
+	end
 	local found = Places.map()
 	if found then -- all of it has to be here first
 		Places.whole(nil, 30, function()
