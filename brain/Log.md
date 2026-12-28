@@ -1014,3 +1014,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28: Sent 2 bear thumbnails to pick from (A 5 of 8, B 4 of 8 in the kid test). Asked if the bear may get scarier than in the game. Nothing uploaded.
 - 2026-12-28: Rejected the cartoon scared eyes. Rule: thumbnails must be the most accurate, only faces, colours and models from the real game.
 - 2026-12-28: Kid test of the accurate bear picture: 3 of 8, not sent. Redoing it with the real Swipe/Bite animations.
+- 2026-12-28: Kid test with the real Swipe attack: 3 of 8, first time somebody tapped it first. Moving the torch between him and the bear.
