@@ -53,14 +53,18 @@ local function make(kind)
 			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
 		end
 	end
+	local pivot = m:GetPivot() -- (middle of the grip: it stays there whatever is added)
 	local tip = Instance.new("Part")
 	tip.Name, tip.Size, tip.Transparency, tip.Anchored, tip.CanCollide, tip.CanQuery, tip.CanTouch, tip.CastShadow = "Tip", V3(0.05, 0.05, 0.05), 1, true, false, false, false, false
-	tip.CFrame = m:GetPivot() * CF(G.View.Muzzle * G.View.Scale)
+	tip.CFrame = pivot * CF(G.View.Muzzle * G.View.Scale)
 	tip.Parent = m
+	if not m.PrimaryPart then
+		m.WorldPivot = pivot
+	end
 	local muzzle = Instance.new("Attachment")
 	muzzle.Parent = tip
 	local ok, fx = pcall(Fx.other, Fx.GUNS and Fx.GUNS[kind.fx] and kind.fx or "USP", muzzle)
-	return { model = m, tip = tip, fx = ok and fx or nil, kind = kind, cf = m:GetPivot(), muzzle = G.View.Muzzle * G.View.Scale }
+	return { model = m, tip = tip, fx = ok and fx or nil, kind = kind, cf = pivot, muzzle = G.View.Muzzle * G.View.Scale }
 end
 local function place(gun, cf, shown)
 	gun.cf = cf

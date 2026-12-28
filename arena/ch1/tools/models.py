@@ -272,6 +272,13 @@ def register(want=(), take=False, quiet=False):
                 continue
             todo.append((n, f, sha))
     new = changed = 0
+    if not want:  # files that were renamed or thrown away by their set
+        named = {q for p in props.values() for q in [p["name"], *(v for s in p["pics"].values() for k, v in s.items() if k in LETTERS)]}
+        old = [n for n, e in mine.items() if e.get("fake") and "/" not in n and str(e["file"]).startswith(("arena/ch1/models/", "arena/ch1/film/")) and n not in named and not (REPO / e["file"]).exists()]
+        for n in old:
+            assets.remove(n)
+        if old and not quiet:
+            print(f"out of the table, their files are gone: {', '.join(old[:8])}{' ...' if len(old) > 8 else ''}")
     if todo:
         new = sum(n not in t.d for n, _, _ in todo)
         changed = len(todo) - new
@@ -406,33 +413,44 @@ def show(out, names, night=False, options=None, size="320x240", look="light", ba
     tmp.mkdir(parents=True, exist_ok=True)
     out.parent.mkdir(parents=True, exist_ok=True)
     extra = {"RUSTUDIO_CORE_SCRIPTS": "0", **play.LOOKS[look]}
-    if look in ("light", "fast"):
+    if look != "best":
         import assets
         extra["RUSTUDIO_LOCAL_ASSETS"] = str(assets.small())
-    pics, notes = [], []
-    with core.Window(build.BUILD / "base.rbxlx", kind="render", size=size, who=f"models show {len(names)}", args=["--fixed-dt", "1/30"], extra=extra) as w:
-        build.kit(w, Table().d)
-        for text in ("00_settings.lua",):
-            w.lua(build.HEAD + (build.BUILD / text).read_text())
-        w.lua(STAGE % str(night).lower())
-        for n in names:
-            try:
-                _, b = w.lua(ONE % (build.quote(n), build.quote(json.dumps(options or {})), str(night).lower()))
-            except core.LuaError as e:
-                notes.append(f"{n}: {str(e)[:300]}")
-                continue
-            x, y, z, sx, sy, sz, count = b[0] if isinstance(b[0], list) else b
-            r = max(0.5, math.sqrt(sx * sx + sy * sy + sz * sz) / 2)
-            fov = 32
-            d = r / math.sin(math.radians(fov / 2)) * 0.98
-            yaw, pitch = (math.radians(205 if back else 28), math.radians(20))
-            cam = [x + d * math.sin(yaw) * math.cos(pitch), y + d * math.sin(pitch), z + d * math.cos(yaw) * math.cos(pitch)]
-            w.call("set_camera", {"position": cam, "yaw": math.degrees(yaw), "pitch": -math.degrees(pitch), "fov": fov})
-            w.lua("task.wait(0.35)")
-            f = tmp / f"{n}.png"
-            w.call("screenshot", {"path": str(f)})
-            pics.append(f)
-            print(f"  {n}: {sx:.1f} x {sy:.1f} x {sz:.1f}, {int(count)} parts", flush=True)
+    pics, notes, tries = [], [], 0
+    todo = list(names)
+    while todo and tries < 6:  # a fresh window for every 14 models: the pictures of all of them together need too much memory
+        try:
+            with core.Window(build.BUILD / "base.rbxlx", kind="render", size=size, who=f"models show {len(todo)}", args=["--fixed-dt", "1/30"], extra=extra) as w:
+                build.kit(w, Table().d, props)
+                w.lua(build.HEAD + (build.BUILD / "00_settings.lua").read_text())
+                w.lua(STAGE % str(night).lower())
+                for n in todo[:14]:
+                    try:
+                        _, b = w.lua(ONE % (build.quote(n), build.quote(json.dumps(options or {})), str(night).lower()))
+                    except core.LuaError as e:
+                        notes.append(f"{n}: {str(e)[:300]}")
+                        todo.remove(n)
+                        continue
+                    x, y, z, sx, sy, sz, count = b[0] if isinstance(b[0], list) else b
+                    r = max(0.5, math.sqrt(sx * sx + sy * sy + sz * sz) / 2)
+                    fov = 32
+                    d = r / math.sin(math.radians(fov / 2)) * 0.98
+                    yaw, pitch = math.radians(205 if back else 28), math.radians(20)
+                    if "vehicle" in props[n]["tags"]:  # they look along -z
+                        yaw += math.pi
+                    cam = [x + d * math.sin(yaw) * math.cos(pitch), y + d * math.sin(pitch), z + d * math.cos(yaw) * math.cos(pitch)]
+                    w.call("set_camera", {"position": cam, "yaw": math.degrees(yaw), "pitch": -math.degrees(pitch), "fov": fov})
+                    w.lua("task.wait(0.35)")
+                    f = tmp / f"{n}.png"
+                    w.call("screenshot", {"path": str(f)})
+                    pics.append(f)
+                    todo.remove(n)
+                    print(f"  {n}: {sx:.1f} x {sy:.1f} x {sz:.1f}, {int(count)} parts", flush=True)
+                told = w.lua("return table.concat(require(game:GetService('ServerStorage').BuildKit).lines(), '\\n')")[1]
+                notes += [x for x in str(told[0] if told else "").split("\n") if x.startswith("!!")]
+        except (OSError, Trouble, ValueError) as e:  # most of the time: the machine ran out of memory
+            tries += 1
+            core.say(f"[show] the window is gone ({type(e).__name__}), a new one")
     if pics:
         play.sheet(pics, out, width=1600, labels=[f.stem for f in pics])
         print(out)

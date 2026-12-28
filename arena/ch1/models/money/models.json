@@ -6,7 +6,7 @@
   "hinges": "kind turn: degrees about axis at the point at; slide: studs along axis; open = [shut, open], 0 = the way it was built; `with` = meshes that go along; swing, spin (speed = degrees a second), dial (step = degrees per number), scale",
   "colliders": "boxes {at, size, yaw}. A door leaf has its own box in hinges[].collider",
   "catalog": "catalog.json beside this file = the same models in the form of arena/ch1/build/data/catalog.json (K.finished, Map:put)",
-  "names": "registered with tools/assets.py as <name>, <name>/<mesh>, pictures MN_*"
+  "names": "in the table of assets as <name>, <name>/<mesh>, pictures MN_*. After a change: python3 arena/ch1/tools/models.py register money. In a map: K.prop(name) or M:prop(name, place)"
  },
  "sets": {
   "MN_Bag": {
@@ -26,8 +26,14 @@
    "R": "tex/MN_ChurchGlass_R.png"
   },
   "MN_ChurchSmall": {},
-  "MN_ChurchStone": {},
-  "MN_ChurchWood": {},
+  "MN_ChurchStone": {
+   "C": "tex/MN_ChurchStone_C.png",
+   "N": "tex/MN_ChurchStone_N.png",
+   "R": "tex/MN_ChurchStone_R.png"
+  },
+  "MN_ChurchWood": {
+   "C": "tex/MN_ChurchWood_C.png"
+  },
   "MN_Concrete": {
    "C": "tex/MN_Concrete_C.png",
    "N": "tex/MN_Concrete_N.png",
@@ -39,7 +45,9 @@
    "R": "tex/MN_Doors_R.png"
   },
   "MN_Garage": {
-   "C": "tex/MN_Garage_C.png"
+   "C": "tex/MN_Garage_C.png",
+   "N": "tex/MN_Garage_N.png",
+   "R": "tex/MN_Garage_R.png"
   },
   "MN_Laundry": {
    "C": "tex/MN_Laundry_C.png",
@@ -67,6 +75,11 @@
    "C": "tex/MN_Tech_C.png",
    "N": "tex/MN_Tech_N.png",
    "R": "tex/MN_Tech_R.png"
+  },
+  "M1T_Small": {
+   "C": "asset:M1T_Small_C",
+   "N": "asset:M1T_Small_N",
+   "R": "asset:M1T_Small_R"
   }
  },
  "models": [
@@ -4243,6 +4256,142 @@
    "castShadow": true,
    "note": "three washers side by side, doors shut, the right one is OUT OF ORDER",
    "kind": "machine"
+  },
+  {
+   "name": "LaundryCart",
+   "file": "LaundryCart.fbx",
+   "group": "money",
+   "size": [
+    2.6,
+    2.9879,
+    2.0151
+   ],
+   "low": [
+    -1.3,
+    0.0096,
+    -1.0076
+   ],
+   "high": [
+    1.3,
+    2.9976,
+    1.0076
+   ],
+   "foot": 0.0096,
+   "triangles": 542,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Cart": {
+     "set": "M1T_Small",
+     "triangles": 542,
+     "size": [
+      2.6,
+      2.9879,
+      2.0151
+     ],
+     "offset": [
+      0.0,
+      1.5036,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "M1T_Small"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.5,
+      0.0
+     ],
+     "size": [
+      2.6,
+      3.0,
+      1.9
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "kind": "cloth",
+   "attributes": {
+    "Kind": "cloth"
+   },
+   "castShadow": true,
+   "note": "canvas cart on wheels, full of washing"
+  },
+  {
+   "name": "ShopTrolley",
+   "file": "ShopTrolley.fbx",
+   "group": "money",
+   "size": [
+    1.6665,
+    3.0297,
+    2.9667
+   ],
+   "low": [
+    -0.8332,
+    0.0103,
+    -1.5347
+   ],
+   "high": [
+    0.8332,
+    3.04,
+    1.432
+   ],
+   "foot": 0.0103,
+   "triangles": 578,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Cart": {
+     "set": "M1T_Small",
+     "triangles": 578,
+     "size": [
+      1.6665,
+      3.0297,
+      2.9667
+     ],
+     "offset": [
+      0.0,
+      1.5251,
+      -0.0514
+     ]
+    }
+   },
+   "textures": [
+    "M1T_Small"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.6,
+      0.0
+     ],
+     "size": [
+      1.6,
+      3.1,
+      2.9
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "Prop"
+   ],
+   "kind": "cart",
+   "attributes": {
+    "Kind": "cart"
+   },
+   "castShadow": true,
+   "note": "along z, the one who pushes stands at the end with the red bar"
   },
   {
    "name": "CashBlock",

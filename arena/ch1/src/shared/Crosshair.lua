@@ -1,10 +1,11 @@
 -- THE HIT: crosshair (client only, ReplicatedStorage). Picked by the user on 2026-12-22 out of eight:
 -- a small white plus that never moves for every gun, the open ring of the pellets for the shotgun. No dark outlines, no hit mark.
 -- The gun in the hand calls show() every frame. When nobody calls it, it is gone. It sits in the exact middle: the bullets go there.
+-- While somebody else has the HUD, the trigger or the view (Control: phone, talk, menu, choice of weapons) it fades away by itself. The pointer of the mouse is the business of HitHUD.
 local Crosshair = { gap = 0 } -- gap = radius of the ring right now (pixels)
 
 local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
+local Control = require(script.Parent:WaitForChild("Control"))
 local player = game:GetService("Players").LocalPlayer
 
 local WHITE = Color3.new(1, 1, 1)
@@ -66,7 +67,6 @@ RunService:BindToRenderStep("Crosshair", Enum.RenderPriority.Camera.Value + 5, f
 	if not (want and want.now) then
 		if gui.Enabled then
 			gui.Enabled, open, shown = false, nil, 0
-			UserInputService.MouseIconEnabled = true
 		end
 		return
 	end
@@ -75,7 +75,8 @@ RunService:BindToRenderStep("Crosshair", Enum.RenderPriority.Camera.Value + 5, f
 	local camera = workspace.CurrentCamera
 	local k = math.clamp(camera.ViewportSize.Y / 480, 1, 2.4)
 	local pellets = want.kind == "ring"
-	shown += (want.seen - shown) * (1 - math.exp(-dt * 11))
+	local may = Control.free("hud") and Control.free("act") and Control.free("look")
+	shown += ((may and want.seen or 0) - shown) * (1 - math.exp(-dt * (may and 11 or 22)))
 	plus.Visible, ring.Visible = not pellets, pellets
 	if pellets then
 		-- the circle all pellets stay in. It glides out quickly and back slowly
@@ -110,7 +111,6 @@ RunService:BindToRenderStep("Crosshair", Enum.RenderPriority.Camera.Value + 5, f
 	end
 	if not gui.Enabled then
 		gui.Enabled = true
-		UserInputService.MouseIconEnabled = false -- one mark in the middle is enough on a computer
 	end
 end)
 

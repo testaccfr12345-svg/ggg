@@ -136,6 +136,74 @@ def walk():
     return bad
 
 
+# ---------------------------------------------------------------- can he take, hang, push every thing when the story wants it? (rules of src/shared/Use.lua: near enough to his eyes, nothing in between)
+INSIDE = "shutter cartIn"
+WHEN = [  # starts at, visit, flags, uses that must work then
+    ("CART", "H1", "shutter", "cart phone"),
+    ("CART", "H1", INSIDE, "order news calendar gun_USP gun_KNIFE lamp backdoor cot photo1 phone"),
+    ("CART", "H1", INSIDE + " backdoor", "cans backdoor"),
+    ("EVENING", "H1", "cartIn", "phoneCot tool tape shutter"),
+    ("BROOM", "H2", INSIDE + " van case", "van tool tape case"),
+    ("SALT", "H2", "cartIn", "shutter"),
+    ("SALT", "H2", INSIDE + " case", "lamp canDoor pictures tito cot photo2 gun_UZI gun_R870"),
+    ("BROOM", "H2", "cartIn", "slat shutter"),
+    ("FRAME", "H3", INSIDE + " frameThere", "frame nail3 notebook phone clock tool tape photo3 gun_AKM gun_AWM"),
+    ("STOOL", "H4", INSIDE + " herThings", "cap newsElena"),
+    ("DOORS", "H4", INSIDE + " vanBack ladder wrenchThere", "greaseL greaseR"),
+    ("FRONT", "H4", INSIDE + " herThings", "front tool tape stool gun_USPSD gun_M4A1 gun_DEAGLE"),
+    ("NAMES", "H5", INSIDE + " herThings stoolGiven ladder", "pay_shoe pay_laundry pay_sal drawer"),
+    ("VISE", "H5", INSIDE + " herThings stoolGiven ladder herPhone", "vise photo4pin photo4"),
+    ("COUNTER", "H5", "cartIn cross ladder salClosed", "salDoor"),
+    ("COUNTER", "H5", "cartIn cross ladder salClosed salDoor", "envelope bag"),
+    ("BAG", "H5", "cartIn cross ladder", "shutter"),
+    ("BAG", "H5", INSIDE + " cross ladder stoolGiven herThings", "bagDown food tool tape"),
+    ("NUT", "H6", INSIDE + " cross ladder wrenchThere van stoolGiven", "wrench nut bolt"),
+    ("SAY", "H6", INSIDE + " ladder stoolGiven herThings", "shutterDown seat light"),
+    ("AFTER", "H6", INSIDE + " stoolGiven ladder", "nail4 nail5 nail6 wrenchWall write gun_DEAGLEGOLD photo5 photo6"),
+]
+
+
+def uses():
+    bad, done, seen = [], set(), {}
+    for start, visit, flags, names in WHEN:
+        fl = frozenset(flags.split())
+        key = (start, visit, fl)
+        cells = seen.setdefault(key, reach(visit, D.M[start][0], fl))
+        solid = [b for _, b, k in boxes(visit, fl) if k != "edge"]
+        for n in names.split():
+            done.add(n)
+            (x, y, z), w = D.USES[n]
+            far = w.get("Reach", 6) - 0.3
+            best = None
+            for (i, k), ys in cells.items():
+                for f in ys:
+                    e = (i * STEP, f + 4.5, k * STEP)
+                    d = math.dist(e, (x, y, z))
+                    if d > far or best and d >= best[0] or d < 1.6:
+                        continue
+                    if not any(_cut(e, (x, y, z), b, d) for b in solid):
+                        best = (d, e)
+            if not best:
+                bad.append("%s from %s in %s" % (n, start, visit))
+    miss = [n for n in D.USES if n not in done]
+    print("uses: %d checked, %s%s" % (len(done), "all can be done" if not bad else "NOT: " + ", ".join(bad), "  never asked: " + " ".join(miss) if miss else ""))
+    return len(bad)
+
+
+def _cut(a, b, box, far):
+    """does the box stand between the eye a and the thing b, more than 1.1 studs before it?"""
+    t0, t1 = 0.0, 1.0
+    for i, (lo, hi) in enumerate(((box[0], box[1]), (box[2], box[3]), (box[4], box[5]))):
+        d = b[i] - a[i]
+        if abs(d) < 1e-9:
+            if not lo <= a[i] <= hi:
+                return False
+            continue
+        u, v = (lo - a[i]) / d, (hi - a[i]) / d
+        t0, t1 = max(t0, min(u, v)), min(t1, max(u, v))
+    return t0 < t1 and t0 * far <= far - 1.1
+
+
 # ---------------------------------------------------------------- picture
 def plan():
     from PIL import Image, ImageDraw, ImageFont

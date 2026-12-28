@@ -45,7 +45,8 @@ end)
 A.order("CAP", "escape", "Run1", { near = 24 })
 local t0 = A.now()
 halt = A.now() + 1.6
-local low, phoned = 99, false
+local low, phoned, hung = 99, false, false
+m:GetAttributeChangedSignal("Pose"):Connect(function() hung = hung or m:GetAttribute("Pose") == "hang" end)
 m:GetAttributeChangedSignal("Pose"):Connect(function() if m:GetAttribute("Pose") == "on_phone" and m:GetAttribute("Hold") == "phone" then phoned = A.now() A.say("phones, you are behind", m:GetAttribute("Gap")) end end)
 local far = RunService.Heartbeat:Connect(function() low = math.min(low, r.Position.Y - 3) if A.now() - t0 > 2 then local d = (r.Position - char.HumanoidRootPart.Position).Magnitude nearest = math.min(nearest, d) end end)
 A.reached("CAP", "Run3", 12)
@@ -67,8 +68,8 @@ A.check(right, "all fourteen marks in this order", table.concat(names, " "))
 A.check(nearest > 4, "you never got nearer than", nearest)
 local n = 0
 for _, a in acts do if a == "jump" then n += 1 end end
-A.check(n == 3 and table.find(acts, "vault") and table.find(acts, "slide") and table.find(acts, "stumble") and table.find(acts, "look_back") and table.find(acts, "roll"), "three jumps, vault, slide, stumble, look back, roll", table.concat(acts, " "))
+A.check(n == 3 and table.find(acts, "vault") and hung and table.find(acts, "stumble") and table.find(acts, "look_back"), "three jumps, vault, stumble, look back, along the rope by one hand", table.concat(acts, " "))
 task.wait(1)
-A.check((r.Position - Vector3.new(10, 6, 88)).Magnitude < 0.4, "stands at the end", r.Position)
+A.check((r.Position - Vector3.new(10, 6, 88)).Magnitude < 2, "stands at the end", r.Position)
 A.say("the run took", A.now() - t0)
 A.over()

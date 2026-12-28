@@ -6,7 +6,7 @@ their shouts: so every file has about a minute left for changes. Vorbis mono 44.
 A file that gets too long gives away its smallest person to the file with the most room, then it leaves out second shouts, and only then a
 person gets a second file. Who lies where is kept in packs/table.json, so the change of one person later changes one file.
 
-Lines with words that must not be uploaded are left out and named (vs/danger.py), --allow id,id lets them in.
+Lines with words that must not be uploaded are left out and named (vs/danger.py). allow.txt has the ids that may go in all the same.
 Every ogg is decoded again and checked. Unchanged files come out byte for byte the same: "same" = no new upload needed.
 
 Writes packs/V_*.ogg, packs/table.json (start and end of every line, for people) and src/shared/VoiceData.lua:
@@ -37,7 +37,6 @@ MAX_S = 6 * 60 + 30
 MAX_B = 19 * 1000 * 1000
 OWN = {"YOU": "V_YOU", "ELENA": "V_ELENA", "ROSA": "V_ROSA"}
 HOME = dict(OWN, **{w: "V_ROSA" for w in ("V7", "V8", "TITO", "FLACO", "RAFA", "MEMO")})
-ALLOWED = ("M6_ELENA_03",)                                     # "...when my husband died": allowed on 28 December
 
 
 def home(who):
@@ -101,12 +100,14 @@ def main():
     ap.add_argument("--to", default=os.path.join(GAME, "audio/voice/packs"))
     ap.add_argument("--lua", default=os.path.join(GAME, "src/shared/VoiceData.lua"), help="- = none")
     ap.add_argument("--quality", type=float, default=4)
-    ap.add_argument("--allow", default="", help="ids of lines that may go in although a word is on the list")
+    ap.add_argument("--allow", default="", help="more ids, beside allow.txt")
     ap.add_argument("--only-ok", action="store_true", help="leave out lines that did not pass the check of say.py")
     ap.add_argument("--anew", action="store_true", help="forget who lay where")
     a = ap.parse_args()
     cast = json.load(open(os.path.join(CODE, "cast.json"), encoding="utf-8"))
-    lines, allow, left = {}, set(a.allow.split(",")) | set(ALLOWED), []
+    f = os.path.join(CODE, "allow.txt")
+    known = {q.split()[0] for q in open(f, encoding="utf-8") if q.strip() and q[0] != "#"} if os.path.exists(f) else set()
+    lines, allow, left = {}, set(a.allow.split(",")) | known, []
     for d in a.dirs or [os.path.join(ROOT, "lines")]:
         for i, r in json.load(open(os.path.join(d, "report.json"), encoding="utf-8")).items():
             f = os.path.join(d, r.get("file") or "-")

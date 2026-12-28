@@ -16,9 +16,9 @@ SIZE = (512, 256) if small else (2048, 1024)
 
 
 def lamps(k=1.0):
-    light(-5.5, 5.2, 7.5, 3.0, 900 * k, (1, .93, .82), (0, .2, 0))       # his small torch, above on the left
-    light(6.5, 1.5, 6.0, 2.2, 150 * k, (.70, .82, 1), (0, 0, 0))         # night from the yard
-    light(0, -5, 5, 3, 60 * k, (1, .9, .8), (0, 0, 0))
+    light(-5.5, 5.2, 7.5, 2.6, 5200 * k, (1, .93, .82), (0, .2, 0))       # his small torch, above on the left
+    light(6.5, 1.5, 6.0, 2.2, 700 * k, (.70, .82, 1), (0, 0, 0))         # night from the yard
+    light(0, -5, 5, 3, 260 * k, (1, .9, .8), (0, 0, 0))
 
 
 def mats():
@@ -63,7 +63,7 @@ def body(n):
     # a hair of dark between the two: the line that has to be free
     box("gap", (X0 - .3, SHEAR - .012, -.05), (X1, SHEAR + .012, .004), M["dark"], 0)
     # face of the lock at the left: ring and the edge of the door
-    ring = lathe("ring", [(r + .03, -.02), (r + .42, -.02), (r + .42, .20), (r + .30, .34), (r + .10, .36), (r + .03, .30)], M["steel"], "x", (X0 - .62, cy, 0), 72)
+    ring = lathe("ring", [(r + .03, -.02), (r + .42, -.02), (r + .42, .20), (r + .30, .34), (r + .10, .36), (r + .03, .30), (r + .03, -.02)], M["steel"], "x", (X0 - .62, cy, 0), 72)
     cut(ring, box("front", (-9, -9, 0), (9, 9, 9), M["dark"], 0))
     shoot(f"lock_body{n}.png", SPP)
 

@@ -14,4 +14,4 @@ fi
 for s in "${SETS[@]}"; do ./run.sh $s write; done
 ./run.sh garage.py Marks write; ./run.sh church.py Glass write; ./run.sh ph.py write; ./run.sh reuse.py
 if [ "$1" != write ]; then ./run.sh screens.py shoot; fi
-./run.sh screens.py sheet; ./run.sh about.py; ./run.sh qa.py
+./run.sh screens.py sheet; python3 about.py; ./run.sh qa.py; python3 ../../../tools/models.py register money; python3 ../../../tools/models.py check money

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""run.py TEST [--place P.rbxl] [--secs N] [--all]: runs tests/actors/TEST.lua on the server of the empty place without pictures, prints what went wrong
-and draws the ways of all people from above into <scratch>/show/actors/TEST.png. The place: tools/build.py OUT.rbxl --map none"""
+"""run.py TEST [--place P.rbxl] [--secs N] [--all] [--shots 1,2.5,4]: runs tests/actors/TEST.lua on the server of the empty place without pictures, prints what went wrong
+and draws the ways of all people from above into <scratch>/show/actors/TEST.png. The place: tools/build.py OUT.rbxl --map none
+--shots = small pictures at these seconds, too: the test puts the camera with A.cam(from, to, degrees). They end up side by side in <scratch>/show/actors/TEST_shots.png"""
 import argparse, colorsys, math, re, sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
@@ -70,6 +71,7 @@ def main():
     p.add_argument("--fps", type=int, default=30)
     p.add_argument("--lag", type=int, default=0)
     p.add_argument("--all", action="store_true")
+    p.add_argument("--shots")
     a = p.parse_args()
     test, lib = (HERE / f"{a.test}.lua").read_text(), (HERE / "lib.lua").read_text()
     for x in re.findall(r"^-- use (\w+)", test, re.M):
@@ -79,7 +81,11 @@ def main():
     # as a script of the game, not of the harness: only so it has the same modules in its hands
     code = 'local s = Instance.new("Script") s.Name = "ActorTest" s.Source = ' + quote(code) + ' s.Parent = game:GetService("ServerScriptService")\n' \
         'T.untilTrue(function() return workspace:GetAttribute("TestOver") ~= nil end, 1e9) task.wait(0.1) T.stop(workspace:GetAttribute("TestOver"))\n'
-    r = play.run(a.place, secs=secs, quick=True, fps=a.fps, server=[str(write(a.test, code)) + "@0.3"], limit=700, lag=a.lag)
+    shots = [float(x) for x in a.shots.split(",")] if a.shots else None
+    see = dict(shots=shots, device="none", size="480x270", client=[CAMERA + "@0.4"]) if shots else dict(quick=True)
+    r = play.run(a.place, secs=secs if not shots else max(shots) + 0.3, fps=a.fps, server=[str(write(a.test, code)) + "@0.3"], limit=700, lag=a.lag, **see)
+    if shots:
+        play.sheet(r["shots"], core.SCRATCH / "show/actors" / f"{a.test}_shots.png", 1920)
     said = [re.sub(r"^\[Server\] |  —  .*$", "", l) for l in r["prints"]]
     for l in said:
         if a.all or not l.startswith(("TRK", "BOX", "MARK")):
@@ -95,6 +101,14 @@ def main():
     bad = sum(l.startswith("BAD") for l in said)
     print(f"{a.test}: {bad} bad, {len(r['errors'])} errors, {len(r['warnings'])} warnings ({r['others']} errors of client scripts), {r['secs']:g} s game in {r['took']:.1f} s, server+client work {r['frames'].get('mean_work_ms', 0):.2f} ms a frame, ended {r['value']}, picture {pic}, log {r['folder']}/log.txt")
     return 1 if bad or r["errors"] or not any(l.startswith("OVER") for l in said) else 0
+
+
+CAMERA = """while true do
+	local a, b = workspace:GetAttribute("CamFrom"), workspace:GetAttribute("CamTo")
+	if a then T.cam(a, b, workspace:GetAttribute("CamFov")) T.clean() end
+	T.wait(0.05)
+end
+"""
 
 
 def quote(text):

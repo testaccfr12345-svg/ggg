@@ -48,6 +48,7 @@ local LOOK = {
 		light = 1.15, glow = { rgb(196, 206, 232), 0.5, 5 },
 	},
 	turn = 0.42, -- a photo goes round
+	dim = 0.35, -- how much the light of the place counts on a paper: it stays readable in the dark
 	-- papers: size in studs, canvas in px, where the words may stand { left, top, right, bottom }, letters from .. to, font and ink when the data says nothing
 	sheet = {
 		note = { size = Vector2.new(1.22, 1.5), canvas = Vector2.new(620, 762), room = { 58, 66, 48, 60 }, letters = { 50, 30 }, font = "Kalam", ink = "blue", color = rgb(222, 214, 194) },
@@ -60,6 +61,13 @@ local LOOK = {
 		card = { size = Vector2.new(1.5, 1.0), canvas = Vector2.new(760, 508), room = { 70, 80, 60, 60 }, letters = { 70, 40 }, font = "IndieFlower", ink = "black", color = rgb(240, 236, 226) },
 		photo = { size = Vector2.new(1.72, 1.24), canvas = Vector2.new(872, 628), room = { 80, 80, 70, 70 }, letters = { 66, 34 }, font = "PatrickHand", ink = "pencil", color = rgb(232, 229, 220), rim = 34 },
 	},
+	rule = { color = rgb(120, 138, 158), clear = 0.62, at = 0.86, kinds = { list = true, book = true } }, -- lines on the paper, his words stand on them. at = part of a line's height
+	pitch = 1.12, -- from line to line, times the letters
+	special = { -- papers of the scripts that are more than handwriting: first column printed, words that are stamped, one font for all
+		WO = { print = true }, shift = { print = "head" }, list = { stamp = "FOR FRIDAY" }, shelf = { stamp = "closed", font = "SpecialElite" }, news_marco = { head = true }, news_elena = { head = true },
+	},
+	print = { font = "RobotoCondensed", weight = "Bold", smaller = 0.62, color = rgb(70, 84, 104) },
+	stamp = { font = "SpecialElite", smaller = 0.86, color = rgb(176, 44, 34), turn = 2.2 },
 	inks = { PatrickHand = "pencil", PermanentMarker = "black", IndieFlower = "blue", Kalam = "pen", Fondamento = "black", RobotoMono = "print", SpecialElite = "print", Merriweather = "print" },
 	other = { font = "IndieFlower", ink = "black", bigger = 1.22 }, -- the second hand on a paper: big, round, friendly
 }
@@ -317,24 +325,24 @@ local function phoneOf(cracked) -- Body out of the build, the glass is a part of
 	return t
 end
 local sheets = {}
-local function sheetOf(kind) -- a sheet with two sides
+local function sheetOf(kind) -- two sides, a painted paper on each (Ui_Sheet_<kind>): its rim may be torn, so nothing solid is behind it
 	if sheets[kind] then
 		return sheets[kind]
 	end
 	local look = LOOK.sheet[kind]
-	local from = RS:FindFirstChild("HeldThings") and (RS.HeldThings:FindFirstChild("Sheet_" .. kind) or RS.HeldThings:FindFirstChild("Sheet_note"))
-	local paper
-	if from then
-		paper = quiet(from:Clone())
-		paper.Size = V(look.size.X, look.size.Y, from.Size.Z)
-	else
-		paper = quiet(make("Part", nil, { Name = "Sheet", Size = V(look.size.X, look.size.Y, 0.012), Color = look.color, Material = Enum.Material.SmoothPlastic }))
+	local plate = quiet(make("Part", nil, { Name = "Sheet", Size = V(look.size.X, look.size.Y, 0.004), Transparency = 1 }))
+	local t = thing({ { plate, CF() } })
+	t.look, t.kind = look, kind
+	local picture = Ui.image("Sheet_" .. kind)
+	for name, face in { front = Enum.NormalId.Back, back = Enum.NormalId.Front } do
+		local g = gui(plate, face, look.canvas, LOOK.dim)
+		if picture ~= "" then
+			make("ImageLabel", g, { Name = "Paper", Image = picture, BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Stretch, Size = UDim2.fromScale(1, 1) })
+		else
+			make("Frame", g, { Name = "Paper", BackgroundColor3 = look.color, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1) })
+		end
+		t[name] = make("Frame", g, { Name = "Words", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 2 })
 	end
-	local plate = quiet(make("Part", nil, { Name = "Words", Size = V(look.size.X, look.size.Y, 0.002), Transparency = 1 }))
-	local t = thing({ { paper, CF() }, { plate, CF() } })
-	t.look = look
-	t.front, t.back = gui(plate, Enum.NormalId.Back, look.canvas, 0.35), gui(plate, Enum.NormalId.Front, look.canvas, 0.35)
-	t.front.ZOffset, t.back.ZOffset = 0.02, 0.02
 	sheets[kind] = t
 	return t
 end
@@ -355,36 +363,47 @@ local function rough(seed) -- the same little unevenness every time he takes the
 end
 local function write(t, side, data, from, to) -- lines from .. to of the paper on this side of it
 	side:ClearAllChildren()
-	local look = t.look
+	local look, more = t.look, data.special or NONE
 	local room = look.room
 	local wide, high = look.canvas.X - room[1] - room[3], look.canvas.Y - room[2] - room[4]
-	local font = data.font or look.font
+	local font = more.font or data.font or look.font
 	local ink = INK[data.ink or LOOK.inks[font] or look.ink]
 	local rows, many = {}, 0
 	for i = from, to do
-		local other = data.other_hand and table.find(data.other_hand, i) ~= nil
-		local r = { cells = cells(data.lines[i] or ""), other = other, n = i }
+		local r = { cells = cells(data.lines[i] or ""), n = i, other = data.other_hand and table.find(data.other_hand, i) ~= nil, labels = {}, by = {} }
 		many = math.max(many, #r.cells)
 		table.insert(rows, r)
 	end
-	for _, r in rows do
-		r.labels = {}
+	for n, r in rows do
 		for c, words in r.cells do
-			r.labels[c] = make("TextLabel", side, {
+			local l = make("TextLabel", side, {
 				Name = "Line" .. r.n .. "_" .. c, BackgroundTransparency = 1, Text = words, FontFace = family(r.other and LOOK.other.font or font), TextColor3 = r.other and INK[LOOK.other.ink] or ink,
-				TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true,
+				TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Bottom, TextWrapped = true, LineHeight = LOOK.pitch,
 			})
+			r.by[c] = r.other and LOOK.other.bigger or 1
+			local as = more.stamp == words and LOOK.stamp or (more.print == true and #r.cells > 1 and c == 1 or more.print == "head" and n == 1) and LOOK.print or nil
+			if as then -- printed on the form, or a stamp
+				l.FontFace, l.TextColor3 = family(as.font, as.weight), as.color
+				r.by[c] = as.smaller
+				l.Rotation = as.turn and as.turn * (0.6 + rough(n)) or 0
+				l:SetAttribute("Still", true)
+			elseif more.head and n == 1 then
+				l.FontFace = family(font, "Bold")
+				r.by[c] = 1.3
+			end
+			r.labels[c] = l
 		end
 	end
-	local size, y = look.letters[1], 0
+	local size, y, col = look.letters[1], 0, {}
 	while true do -- as big as it fits
-		local col, x = {}, 0
+		local x = 0
+		table.clear(col)
 		for c = 1, many - 1 do -- the last column takes what is left
 			local w = 0
 			for _, r in rows do
 				if #r.cells > c then
 					local l = r.labels[c]
-					l.TextSize, l.Size = size, UDim2.fromOffset(2000, 200)
+					l.TextSize, l.Size = math.floor(size * r.by[c]), UDim2.fromOffset(2000, 200)
 					w = math.max(w, l.TextBounds.X)
 				end
 			end
@@ -395,37 +414,46 @@ local function write(t, side, data, from, to) -- lines from .. to of the paper o
 		y = 0
 		local fits = x < wide * 0.72 or many == 1
 		for _, r in rows do
-			local s = math.floor(size * (r.other and LOOK.other.bigger or 1))
-			local tall = 0
+			local lines = 1
 			for c, l in r.labels do
-				local last = c == #r.cells
+				local s = math.floor(size * r.by[c])
 				local left = #r.cells == 1 and 0 or col[c]
-				local w = last and wide - left or (col[c + 1] or wide) - left
+				local w = c == #r.cells and wide - left or (col[c + 1] or wide) - left
 				l.TextSize, l.Size = s, UDim2.fromOffset(w, 900)
 				local b = l.TextBounds
-				tall = math.max(tall, b.Y)
+				lines = math.max(lines, math.floor(b.Y / (s * LOOK.pitch) * math.max(1, r.by[c]) + 0.6))
 				if b.X > w + 1 then
 					fits = false
 				end
-				l.Position = UDim2.fromOffset(room[1] + left, room[2] + y)
 			end
-			if r.cells[1] == "" and #r.cells == 1 then
-				tall = s * 0.6
-			end
-			r.y, r.tall = y, tall
-			y += tall + size * 0.14
+			r.y, r.lines = y, r.cells[1] == "" and #r.cells == 1 and 0.6 or lines
+			y += r.lines * size * LOOK.pitch
 		end
 		if fits and y <= high or size <= look.letters[2] then
 			break
 		end
 		size -= 2
 	end
-	local down = math.max(0, (high - y) * (#rows <= 3 and 0.42 or 0.12)) -- few words stand in the middle
+	local pitch = size * LOOK.pitch
+	local down = math.floor(math.max(0, (high - y) * (#rows <= 3 and 0.42 or 0.1))) -- few words stand in the middle
 	for _, r in rows do
 		for c, l in r.labels do
-			l.Size = UDim2.fromOffset(l.Size.X.Offset, math.ceil(r.tall) + 4)
-			l.Position += UDim2.fromOffset(math.floor(rough(r.n * 7 + c) * size * 0.16), math.floor(down + rough(r.n * 3 + c) * size * 0.1))
-			l.Rotation = rough(r.n * 5 + c) * (LOOK.inks[font] == "print" and 0.1 or 1.1)
+			local left = #r.cells == 1 and 0 or col[c]
+			local still = l:GetAttribute("Still")
+			local dx, dy = still and 0 or rough(r.n * 7 + c) * size * 0.16, still and 0 or rough(r.n * 3 + c) * size * 0.08
+			l.Size = UDim2.fromOffset(l.Size.X.Offset, math.ceil(r.lines * pitch))
+			l.Position = UDim2.fromOffset(math.floor(room[1] + left + dx), math.floor(room[2] + down + r.y + dy))
+			if not still then
+				l.Rotation = rough(r.n * 5 + c) * (LOOK.inks[font] == "print" and 0.1 or 0.9)
+			end
+		end
+	end
+	if LOOK.rule.kinds[t.kind] and not more.font then -- the lines of the paper run under the words
+		for i = 0, math.floor((high - down) / pitch + 0.4) do
+			make("Frame", side, {
+				Name = "Rule", BackgroundColor3 = LOOK.rule.color, BackgroundTransparency = LOOK.rule.clear, BorderSizePixel = 0, ZIndex = 0,
+				Position = UDim2.fromOffset(room[1] - 14, math.floor(room[2] + down + (i + LOOK.rule.at) * pitch)), Size = UDim2.fromOffset(wide + 26, 2),
+			})
 		end
 	end
 end
@@ -735,7 +763,7 @@ function Held.rename(name)
 end
 
 -- ============================================================ paper and photo
-local SHEET = { ticket = "slip", S2 = "board", news_marco = "news", news_elena = "news", card = "card", note = "tape" } -- papers that are no ordinary sheet
+local SHEET = { ticket = "slip", S2 = "board", news_marco = "news", news_elena = "news", card = "card", note = "tape" } -- papers of the scripts that are no ordinary sheet
 local function kindOf(id, p)
 	if p.sheet and LOOK.sheet[p.sheet] then
 		return p.sheet
@@ -766,7 +794,7 @@ local function read(id, photo)
 		end
 	end
 	p = table.clone(p)
-	p.lines = lines
+	p.lines, p.special = lines, LOOK.special[id]
 	local kind = photo and "photo" or kindOf(id, p)
 	local t = sheetOf(kind)
 	local n = { kind = "paper", id = id, thing = t, data = p, page = 1, pages = p.page and math.max(1, math.ceil(#lines / p.page)) or 1 }

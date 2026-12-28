@@ -7,7 +7,7 @@
 Any part: tests/bot_<part>.lua, its first line `-- runs: ..` names the runs, at the end it calls ask:InvokeServer("done"). First tests/world.py (seconds, no engine), then this.
 Builds the place first (tools/build.py), keeps it in the scratch folder. Exit code 0 = every run got to its end without an error, a warning of our scripts, a WRONG.
 """
-import argparse, re, sys, time
+import argparse, os, re, subprocess, sys, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -36,15 +36,39 @@ def traced(source):
     return source.replace(EVENT, EVENT + '\tprint(string.format("MISSION %6.1f %-8s %s", stats.time or 0, tostring(beat), tostring(name)))\n')
 
 
+def patched(out, name):
+    """the place of the last run with the scripts of now: one second, no engine. Only when no map and no build step has changed since"""
+    lune, tool, c = core.SCRATCH / "dl_lune/lune", HERE.parent / "anim/tools/patch.luau", HERE.parent
+    if not (out.exists() and lune.exists() and tool.exists()):
+        return False
+    made = [*(c / "build").glob("*.*"), *(c / "maps" / name).glob("*.json"), *(c / "maps" / name).glob("*.lua"), *(c / "dev").glob("*.lua")]
+    if max(f.stat().st_mtime for f in made) > out.stat().st_mtime:
+        return False
+    r = subprocess.run([str(lune), "run", str(tool), str(out), str(out) + ".new"], capture_output=True, text=True, timeout=60)
+    if r.returncode or not Path(str(out) + ".new").exists():
+        return False
+    was = out.stat()
+    Path(str(out) + ".new").replace(out)
+    os.utime(out, (was.st_atime, was.st_mtime))  # its age is the one of its map
+    print("  build: only the scripts are new")
+    return True
+
+
 def place_for(out, name):
     """builds the place. A step of somebody who is in the middle of his work (sets, men, menu) is left out: here only the logic counts"""
-    every, out_of = build.manifest, set()
+    every, out_of, patience = build.manifest, set(), 6
     while True:
         build.manifest = lambda: [s for s in every() if s.name not in out_of]
         try:
             for x in build.build(out, True, name, quiet=True)[:6]:
                 print("  build:", x)
             return
+        except (OSError, ValueError) as e:  # somebody writes a picture or a table at this moment
+            patience -= 1
+            if not patience:
+                raise
+            print(f"  build: {str(e)[:120]}, once more in 20 s")
+            time.sleep(20)
         except core.Trouble as e:
             step = re.match(r"step (\S+?):? stopped", str(e))
             if not step or step[1] in out_of or step[1][:2] in ("00", "22", "50", "59", "90"):
@@ -70,7 +94,7 @@ def main():
         build.scripts = lambda *x: [dict(s, source=traced(s["source"])) if s["name"] == "MissionServer" else s for s in every(*x)]
     name, (bot, all_) = map_of(a.part), RUNS[a.part]
     place = Path(a.place) if a.place else core.SCRATCH / f"runs/bots/{a.part}.rbxl"
-    if not a.place:
+    if not a.place and (a.trace or not patched(place, name)):
         place_for(place, name)
     client = place.with_name(f"{a.part}_bot.lua")
     client.write_text((HERE / "bot_kit.luau").read_text() + "\n" + (HERE / bot).read_text())
@@ -79,8 +103,16 @@ def main():
         kind = "real" if a.real else "puppets"
         setup = f'workspace:SetAttribute("Bot", "{kind}")\nworkspace:SetAttribute("Run_", "{r}")\ntask.spawn(function() T.untilTrue(function() return workspace:GetAttribute("BotDone") end, 1e6) task.wait(1.5) T.stop(true) end)\n'
         t = time.time()
-        x = play.run(place, secs=a.secs or 780, quick=True, fps=a.fps, lag=a.lag, limit=1500,
-                     server=[setup + "@0.05", f"{HERE / 'bot_men.lua'}@0.3"], client=[f"{client}@1"])
+        for left in range(5, -1, -1):
+            try:
+                x = play.run(place, secs=a.secs or 780, quick=True, fps=a.fps, lag=a.lag, limit=1500,
+                             server=[setup + "@0.05", f"{HERE / 'bot_men.lua'}@0.3"], client=[f"{client}@1"])
+                break
+            except (OSError, ValueError) as e:
+                if not left:
+                    raise
+                print(f"  play: {str(e)[:120]}, once more in 20 s")
+                time.sleep(20)
         for k in ("errors", "warnings"):  # test tools of dev/ are not the game
             x[k] = [e for e in x[k] if "BugReport" not in e[0]]
         later = [e for e in x["warnings"] if any(re.search(l, e[0]) for l in LATER)]

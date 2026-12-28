@@ -123,9 +123,15 @@ function A.track(m, name, seconds) -- writes where he is ten times a second and 
 		local through = (at - last).Magnitude > 0.01 and workspace:Raycast(last, at - last, rays)
 		local ghost = root.CollisionGroup == "Ghost" or root.Anchored
 		if through and not ghost then A.fail(name, "went through", through.Instance.Name, "at", at) end
-		if not ghost and #workspace:GetPartBoundsInBox(root.CFrame, Vector3.new(1.4, 1.4, 0.7), inside) > 0 then
+		local wall
+		if not ghost then
+			for _, p in workspace:GetPartBoundsInBox(root.CFrame, Vector3.new(1.4, 1.4, 0.7), inside) do
+				if p:IsA("Part") and p.Shape == Enum.PartType.Block then wall = p break end -- the bounds of a slope are not the slope
+			end
+		end
+		if wall then
 			inn += 1
-			if inn == 6 then A.fail(name, "stands inside", workspace:GetPartBoundsInBox(root.CFrame, Vector3.new(1.4, 1.4, 0.7), inside)[1].Name, "at", at) end
+			if inn == 6 then A.fail(name, "stands inside", wall.Name, "at", at) end
 		else inn = 0 end
 		if (at - last).Magnitude / dt > (root.CollisionGroup == "Ghost" and 70 or 34) and not A.jumps and not m:GetAttribute("Duel") then A.fail(name, string.format("jumped %.2f studs in one frame", (at - last).Magnitude), "at", at, "from", last) end
 		last = at
@@ -145,5 +151,8 @@ function A.wait(fn, seconds, what)
 		task.wait()
 	end
 	return true
+end
+function A.cam(from, to, fov) -- where the pictures of run.py --shots are taken from
+	workspace:SetAttribute("CamFov", fov or 55) workspace:SetAttribute("CamTo", to) workspace:SetAttribute("CamFrom", from)
 end
 function A.over() print("OVER", A.bad, "bad") workspace:SetAttribute("TestOver", A.bad == 0 and "ok" or "bad") end

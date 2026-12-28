@@ -25,7 +25,7 @@ python3 listen.py          # hears every line again out of the packed files, nam
 - **say.py** 2 takes of every line. A listener checks the words, the end, holes, clipping, speed, the voice and its pitch; a bad line gets new takes with a softer mood, up to 4 rounds. Result: 44.1 kHz mono, -18 LUFS, true peak under -1.5 dBTP, 30 ms of quiet at both ends, and `report.json` (duration, heard words, word error, seed, pitch, mouth with 12 digits a second). Moods are free words (`vs/moods.py` knows about 170: calm, threat, tired, warm, held back, scared, out of breath, shout, order, whisper, cold ...). In `say`: `*word*` leans on it, `[pause]` `[short pause]` `[long pause]`.
 - **Phone, radio, thoughts and rooms are not in the files**: `Mix.lua` does that in the game. `say.py --chain` puts them in (for a film outside the game).
 - **shouts.py** picks the shouts: two words for the groups one hears often, one for the rest, every guard begins at another word.
-- **pack.py** one person = one file, 5 files. Too long: the smallest person moves to the file with the most room, then second shouts are left out. It refuses words that must not be uploaded (swearing, killing, shooting, blood, pain, drugs; `vs/danger.py`) until the id is allowed with `--allow`.
+- **pack.py** one person = one file, 5 files. Too long: the smallest person moves to the file with the most room, then second shouts are left out. It refuses words that must not be uploaded (swearing, killing, shooting, blood, pain, drugs; `vs/danger.py`) until the id stands in `allow.txt`.
 - **cast_table.py** the casting to read and change; `python3 build_cast.py` writes `cast.json` and `cast/voice`. `MEN` says which numbered man has which guard voice; it goes into the game as `VoiceData.men`.
 
 ## Who has which voice
@@ -102,4 +102,10 @@ All of them allow a game that earns money. Nobody asks for a line of credit in t
 
 ## What is weak
 
-@@WEAK@@
+- **Only machines have judged these voices** (words, pitch, speaker print, a guess of how natural it sounds). Please let a person listen once: `listen.py --mp3`.
+- One or two words alone are the hardest for the engine. It speaks them in front of a second sentence and cuts that off; a wrong one: `--redo`, or a longer line.
+- The Spanish accent is light on purpose: turned up, words get lost.
+- A shout is a loud, tense voice, not a scream; `Voice.lua` plays it louder and farther. A whisper is a whisper.
+- No laughing, crying, breathing or singing. Goyo's hum is a spoken "hmm, hmm" without a melody: a real recording would be better.
+- `listen.py` finds words that are wrong, it does not hear whether the acting fits the scene. Lines whose stage direction has no word the tools know get their notes in `play.json`.
+- Another kind of processor can give slightly other takes from the same seed. Keep `~/voice_studio/lines` of the computer that made them: all later changes should be made there.

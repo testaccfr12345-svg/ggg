@@ -10,7 +10,7 @@ BL = [m for m in sys.argv[1:] if m != 'paint'] or len(sys.argv) < 2
 if BL: from kit import *
 OLD = os.environ.get('OLD_CAR', '/tmp/claude-0/s/397983799441/scratchpad/hit/m1/build/maps/alley2/things/parts/Sedan.blend'); PIC = os.environ.get('OLD_PICTURES', '/tmp/claude-0/s/397983799441/scratchpad/maps_tools/up/assets/upload')
 AX, WR, WX = (-4.45, 4.35), 1.05, 2.42; DZ = (-2.52, .50, 3.36)
-GOAL = {'Body': 1010, 'DoorF': 330, 'DoorR': 300, 'Inside': 150, 'Head': 60, 'Tail': 52, 'Wheel': 300, 'WinF': 30, 'WinR': 44, 'WinQ': 36, 'GlassF': 52, 'GlassB': 44}
+GOAL = {'Body': 1010, 'DoorF': 330, 'DoorR': 300, 'Inside': 150, 'Head': 60, 'Tail': 52, 'Wheel': 300, 'WinF': 32, 'WinR': 64, 'WinQ': 64, 'GlassF': 56, 'GlassB': 40}
 
 
 def slim(o, goal, angle=4.):

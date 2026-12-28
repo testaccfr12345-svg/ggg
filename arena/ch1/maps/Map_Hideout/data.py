@@ -44,7 +44,7 @@ HOUSES = [  # name, box, material of a bullet hole
     ("R2", (-77, -57, -1, 30, 0, 20), "BrickGrey"), ("L1", (7, 57, -1, 40, 0, 40), "BrickSoot"), ("L2s", (57, 77, -1, 30, 0, 20), "BrickGrey"),
     ("AlleyEnd", (-10, 13, -1, 30, 44, 46), "BrickGrey"),
     ("FarA", (-60, 9.5, -1, 30, -87, -60), "Plaster"), ("FarC", (30.5, 70, -1, 30, -87, -60), "Plaster"),
-    ("MarcoUp", (10, 30, 10.8, 30, -72, -60), "BrickSoot"),
+    ("MarcoUp", (10, 30, 10.8, 30, -72, -60), "BrickSoot"), ("LaneBacks", (-38, 32, -1, 20, -103, -99), "BrickGrey"),
     ("MarcoWallR", (10, 11.5, -1, 10.8, -60.6, -60), "BrickSoot"), ("MarcoWallM", (24.6, 30, -1, 10.8, -60.6, -60), "BrickSoot"), ("MarcoOver", (11.5, 24.6, 8.6, 10.8, -60.6, -60), "BrickSoot"),
 ]
 
@@ -95,7 +95,7 @@ WALLS = [  # other walls one sees as parts: Sal's room, the lane
     # the lane
     ("LaneShop1", "BrickSoot", (9.5, 24.4, 0, 10.8, -87.3, -87)), ("LaneShop2", "BrickSoot", (28.9, 31, 0, 10.8, -87.3, -87)), ("LaneShop3", "BrickSoot", (24.4, 28.9, 7.5, 10.8, -87.3, -87)),
     ("RoofEdge", "Trim", (9.5, 30.5, 10.8, 12, -87.5, -86.7)), ("RoofBack", "BrickSoot", (10, 30, 10.8, 30, -72.4, -72)),
-    ("LaneS", "BrickGrey", (-32, 32, 0, 11, -100, -99)), ("LaneSTop", "Trim", (-32, 32, 11, 11.4, -100.2, -98.8)),
+    # (its south side is the back of a row of houses: front LaneBacks, body LaneBacks)
     ("LaneW", "BrickSoot", (-32, -31, 0, 16, -99, -87)), ("LaneE1", "BrickSoot", (31, 32, 0, 14, -92.2, -87)), ("LaneE2", "BrickSoot", (31, 32, 0, 14, -99, -96.7)), ("LaneE3", "BrickSoot", (31, 32, 7.5, 14, -96.7, -92.2)),
     ("ShopRoof", "ConcreteWet", (9.5, 30.5, 10.8, 10.85, -86.7, -78.8)),  # what one sees of the flat roof
 ]
@@ -107,6 +107,7 @@ FRONTS = [
     {"model": "House_L1_street"}, {"model": "House_R1_alley"}, {"model": "House_L1_alley"}, {"model": "House_Far_a"}, {"model": "House_Far_b"}, {"model": "House_Marco"},
     {"model": "House_Far_shop"}, {"model": "House_Far_c"}, {"model": "House_R2_street"}, {"model": "House_L2_street"}, {"model": "House_Gables"},
     {"model": "House_K_end", "from": (13, 60, 0, -1), "to": (13, 44, 0, -1)},
+    {"model": "House_L2_c2", "from": (57, 40, -1, 0), "to": (-38, -99, 0, 1), "name": "LaneBacks"},
     {"model": "House_W_a2", "from": (13, 110, 1, 0), "to": (9.5, -87, 0, -1), "y": -4, "name": "LaneN"},
 ]
 BAKED = ["Cables_Street", "Dirt_Street", "Paint_Street", "Papers_Street", "Small_Street", "Tiny_Street", "RailBridge", "RoadWorks", "RoofSet", "Scaffold", "Dirt_Alley1", "Papers_Alley1", "Pipes_Alley1", "Cables_Alley1"]
@@ -137,7 +138,7 @@ LAMPS = [
     ("N1", "neon", (-4.4, 15, 0.4), NEON, 0.84, 32, 0, None, "Street", "neon", 0, None), ("C1", "candle", (26.6, 1.3, -57.6), (255, 176, 104), 0.9, 10, 0, None, "Street", "candle", 0, None),
     ("L1", "bulb", S(-3.4, 6.55, -5.2), BULB, 2.6, 26, 0, None, "Shop", "no", 1, "lamp"),  # his brother's lamp, the cord hangs down
     ("L2", "bulb", S(8.6, 7.7, -11.6), (255, 206, 146), 1.8, 18, 150, (0.75, -0.66, 0), "Shop", "no", 0, "lamp"),  # the hand lamp over the bench
-    ("L3", "bulb", S(8.3, 5.1, -17.9), (222, 234, 255), 1.4, 16, 120, (0.3, -0.5, 0.8), "Shop", "no", 0, "lampHers"),  # Elena's lamp
+    ("L3", "bulb", S(7.3, 4.3, -16.5), (222, 234, 255), 1.4, 18, 130, (0.8, 0.12, 0.42), "Shop", "no", 0, "lampHers"),  # Elena's lamp
     ("D1", "shop", (-24, 8.9, 10), (255, 226, 184), 1.9, 20, 0, None, "Diner", "no", 1, "salLight"), ("D2", "shop", (-14.5, 8.9, 6), (255, 226, 184), 1.5, 18, 0, None, "Diner", "no", 0, "salLight"),
     ("LN", "barn", (26.65, 9.6, -89.1), WARM, 3.4, 26, 118, (0, -1, -0.45), "Lane", "no", 1, None),
 ]
@@ -161,7 +162,7 @@ add("BackDoor", model="DoorSteelR", at=S(10.68, 0, -26), hinge={"flag": "backdoo
 add("Cart", model="RedCart", at=S(-0.9, 0, 3.4), yaw=16, solid=[(0, 1.6, 0, 3.3, 3.2, 2.0)], attr={"Kind": "slide", "Flag": "cartIn", "To": [*S(-3.4, 0, -4.4), 0], "Seconds": 3.2, "Grip": 0.12, "Sound": "cart_roll", "SoundEnd": "cart_stop"})
 add("CartBody", box=SB(-5.1, -1.7, 0, 3.2, -5.4, -3.4), attr={"Flag": "cartIn", "On": "solid", "Surface": True})
 add("CartSquare", at=S(-3.4, 0, -4.4), folder="Things", parts=[("b", 3.1, 0.014, 1.9, 0, 0.007, 0, 0, 0, 0, (158, 152, 143), "Concrete", "M1_ConcreteDry")])
-# --- his tools on the cart, one for every visit, a strip of price tape on each (12, 6, 5, 4, 7; the wrench with the 100 lies on the ladder). TAKE = use tool, PEEL = use tape
+# --- his tools on the cart, one for every visit (flags tool1 to tool5: it lies there), a strip of price tape on each (12, 6, 5, 4, 7; the wrench with the 100 lies on the ladder). TAKE = use tool, PEEL = use tape
 CARTTOP = S(-3.4, 3.12, -4.4)
 TOOLS = {
     "Cutters": ("1", 12, [("b", 0.12, 0.1, 1.5, -0.16, 0.06, 0.25, 0, 5, 0, RED, "Metal", ""), ("b", 0.12, 0.1, 1.5, 0.16, 0.06, 0.25, 0, -5, 0, RED, "Metal", ""), ("b", 0.42, 0.12, 0.62, 0, 0.07, -0.7, 0, 0, 0, STEEL, "Metal", ""), ("b", 0.36, 0.13, 0.2, 0, 0.08, -0.36, 0, 4, 0, TAPE, "SmoothPlastic", "")]),
@@ -170,15 +171,15 @@ TOOLS = {
     "Pliers": ("5", -35, [("b", 0.1, 0.09, 0.7, -0.1, 0.05, 0.2, 0, 8, 0, RED, "SmoothPlastic", ""), ("b", 0.1, 0.09, 0.7, 0.1, 0.05, 0.2, 0, -8, 0, STEEL, "Metal", ""), ("b", 0.2, 0.1, 0.36, 0, 0.055, -0.28, 0, 0, 0, STEEL, "Metal", ""), ("b", 0.22, 0.1, 0.16, 0, 0.07, 0.06, 0, 0, 0, TAPE, "SmoothPlastic", "")]),
 }
 for _n, (_v, _yaw, _p) in TOOLS.items():
-    add("Tool" + _n, v=_v, at=CARTTOP, yaw=_yaw, attr={"Kind": "item", "Id": "tool"}, parts=_p)
-add("ToolTorch", v="3", model="It_Torch", at=(CARTTOP[0], 3.24, CARTTOP[2]), yaw=200, attr={"Kind": "item", "Id": "tool"})
+    add("Tool" + _n, at=CARTTOP, yaw=_yaw, attr={"Kind": "show", "Flag": "tool" + _v}, parts=_p)
+add("ToolTorch", model="It_Torch", at=(CARTTOP[0], 3.24, CARTTOP[2]), yaw=200, attr={"Kind": "show", "Flag": "tool3"})
 # --- left wall: Marco's coat and the empty hook beside the door, then the painted outlines of his tools with your guns in them
 add("Hooks", at=S(-8.05, 5.6, -2.4), yaw=90, folder="Things", parts=[
     ("b", 1.9, 0.4, 0.09, 0, 0, 0.045, 0, 0, 0, OLDWOOD, "Wood", "HitWood"), ("b", 0.09, 0.09, 0.34, -0.5, -0.06, 0.24, 0, 0, 0, STEEL, "Metal", ""), ("b", 0.09, 0.2, 0.08, -0.5, 0.04, 0.4, 0, 0, 0, STEEL, "Metal", ""),
     ("b", 0.09, 0.09, 0.34, 0.5, -0.06, 0.24, 0, 0, 0, STEEL, "Metal", ""), ("b", 0.09, 0.2, 0.08, 0.5, 0.04, 0.4, 0, 0, 0, STEEL, "Metal", "")])
 add("Coat", at=S(-8.05, 5.5, -1.9), yaw=90, folder="Things", parts=[("b", 0.9, 2.3, 0.34, 0, -1.0, 0.36, 4, 0, 0, (52, 62, 84), "Fabric", "HitFabric")])
 add("Cap", at=S(-8.05, 5.6, -2.9), yaw=90, attr={"Kind": "show", "Flag": "capOnHook"}, parts=[("b", 0.62, 0.42, 0.6, 0, -0.1, 0.45, 20, 0, 0, RED, "Fabric", ""), ("b", 0.56, 0.05, 0.42, 0, -0.34, 0.72, 40, 0, 0, RED, "Fabric", "")])
-add("ToolWall", model="Hd_ToolWall", at=S(-8.03, 5.45, -8.2), yaw=90, folder="Things")
+add("ToolWall", model="Hd_ToolWall", at=S(-8.03, 5.45, -8.2), yaw=90, folder="Things", split={"never": ["Tools"]})  # only the painted outlines: somebody took every tool
 add("ToolWallEnd", at=S(-8.03, 5.45, -13.75), yaw=90, folder="Things", parts=[("b", 1.6, 5.3, 0.1, 0, 0, 0.05, 0, 0, 0, OLDWOOD, "Wood", "HitWood")])
 add("WrenchOutline", at=S(-7.92, 5.3, -13.75), yaw=90, folder="Things", parts=[("b", 0.42, 2.5, 0.02, 0, -0.2, 0, 0, 0, 0, TAPE, "SmoothPlastic", ""), ("b", 0.95, 0.7, 0.02, 0, 1.3, 0, 0, 0, 0, TAPE, "SmoothPlastic", "")])  # the outline of the big wrench: the pistol hangs in it
 GUNS = {  # name: (place on the wall: along it (+ = to the door), height, length)
@@ -205,8 +206,8 @@ add("EightLaptop", at=S(8.2, 3.1, -13.4), yaw=84, attr={"Kind": "show", "Flag": 
 add("Vise", model="Hd_Vice", at=S(6.95, TOP_Y, -10.2), yaw=-90, folder="Things")
 add("ViseLever", at=S(6.05, 3.55, -10.2), yaw=-90, attr={"Kind": "lever", "Flag": "viseShut", "Open": {"rot": [0, 0, 170]}, "Seconds": 3.0, "Grip": 1}, parts=[("c", 1.3, 0.09, 0.09, 0, 0, 0, 0, 0, 90, STEEL, "Metal", "")])
 add("PhoneVise", model="It_Phone", at=S(6.3, 4.1, -10.2), rot=(0, 0, 90), scale=1.3, attr={"Kind": "show", "Flag": "phoneInVise"})
-add("PhoneHers", model="It_Phone", at=S(6.95, TOP_Y, -11.4), yaw=96, scale=1.3, attr={"Kind": "show", "Flag": "herPhone"})
-add("PhoneYours", model="It_Phone", at=S(7.1, TOP_Y, -12.6), yaw=80, scale=1.3, attr={"Kind": "hide", "Flag": "phoneAtCot"})
+add("PhoneHers", model="It_Phone", at=S(6.95, TOP_Y, -11.1), yaw=96, scale=1.3, attr={"Kind": "show", "Flag": "herPhone"})
+add("PhoneYours", model="It_Phone", at=S(7.1, TOP_Y, -12.0), yaw=80, scale=1.3, attr={"Kind": "hide", "Flag": "phoneAtCot"})
 add("PhoneTito", v="23456", model="It_Phone", at=S(7.75, TOP_Y, -10.9), yaw=120, scale=1.3)
 for _i, _n in enumerate((12, 6, 5, 4, 7)):  # the strips of price tape stay on the edge of the bench, in a row
     add("Tape%d" % (_i + 1), at=S(6.585, 3.0, -12.2 - _i * 0.55), yaw=-90, attr={"Kind": "show", "Flag": "tape%d" % (_i + 1), "Price": _n}, parts=[("b", 0.36, 0.19, 0.012, 0, 0, 0.004, 0, 0, _i % 3 * 3 - 3, TAPE, "SmoothPlastic", "")])
@@ -237,8 +238,8 @@ add("HandLamp", model="Hd_TroubleLight", at=S(8.5, 8.6, -11.6), yaw=90, folder="
 add("ToolBox", model="Hd_ToolBox", at=S(7.9, 0.76, -16.4), yaw=80, folder="Things")
 # --- Marco's stool stands on the side of the wall. In H4 it is pushed to her (flag stoolGiven), there it stays
 STOOL = [("c", 0.2, 1.25, 1.25, 0, 1.62, 0, 0, 0, 90, OLDWOOD, "Wood", "HitWood"), ("c", 1.5, 0.12, 0.12, 0.4, 0.78, 0.3, 0, 0, 90, IRON, "Metal", ""), ("c", 1.5, 0.12, 0.12, -0.4, 0.78, 0.3, 0, 0, 90, IRON, "Metal", ""), ("c", 1.5, 0.12, 0.12, 0, 0.78, -0.45, 0, 0, 90, IRON, "Metal", "")]
-add("Stool", at=S(10.3, 0, -11.2), solid=[], attr={"Kind": "slide", "Flag": "stoolGiven", "Move": [0, 0, -4.3], "Seconds": 1.6, "Sound": "stool_push"}, parts=STOOL)
-add("SeatCrate", v="6", model="KnifeCrate", at=S(5.0, 0, -15.5), solid=[], scale=0.86)
+add("Stool", at=S(10.3, 0, -11.2), solid=[], attr={"Kind": "slide", "Flag": "stoolGiven", "Move": [0, 0, -4.7], "Seconds": 1.6, "Sound": "stool_push"}, parts=STOOL)
+add("SeatCrate", v="6", model="KnifeCrate", at=S(5.0, 0, -15.0), solid=[], scale=0.86)
 # --- the wreck of the green pickup, under the hole its fire made in the ceiling
 add("Truck", model="PickupBurnt", at=S(TRUCKX, 0, -15.3), yaw=180, folder="Things", solid=[(0, 1.7, 0.03, 5.1, 3.4, 13.9), (0, 3.6, -0.2, 4.6, 3.2, 3.5)], stand=(5.26, 3.3, 13.98))
 add("RoofHole", model="Hd_RoofHole", at=S(TRUCKX, 10, -16.5), folder="Things", stand="frame")
@@ -253,7 +254,7 @@ add("Cup", model="It_Mug", at=S(-3.85, 1.49, -25.4), yaw=40, folder="Things")
 add("PhoneCot", model="It_Phone", at=S(-4.3, 1.49, -24.9), yaw=30, scale=1.3, attr={"Kind": "show", "Flag": "phoneAtCot"})
 add("Backpack", v="1", model="It_Backpack", at=S(-6.3, 1.5, -21.0), yaw=70)
 add("BackpackFloor", v="23456", model="It_Backpack", at=S(-4.2, 0, -20.4), yaw=100)
-add("Case", v="2", model="It_RifleCase", at=S(-6.4, 1.62, -21.9), yaw=84, attr={"Kind": "item", "Id": "case"})
+add("Case", model="It_RifleCase", at=S(-6.4, 1.62, -21.9), yaw=84, attr={"Kind": "show", "Flag": "case"})
 add("SaltSteps", v="2", at=S(0, 0, 0), parts=[("b", 0.4, 0.012, 0.95, x + (0.42 if i % 2 else -0.42), 0.012 if z < 0 else 0.02, z, 0, a, 0, (226, 226, 220), "Sand", "")
     for i, (x, z, a) in enumerate([(-3.6, 14.2, -14), (-3.0, 11.9, -14), (-2.4, 9.6, -14), (-1.8, 7.3, -14), (-1.2, 5.0, -12), (-0.8, 2.7, -8), (-0.7, 0.4, -4), (-0.7, -2.0, 0), (-0.9, -4.4, 6), (-1.6, -6.7, 14), (-2.6, -9.0, 18), (-3.2, -11.4, 10), (-3.4, -13.8, 4), (-3.4, -16.2, 0), (-3.4, -18.6, 0), (-3.7, -20.9, 20)])])
 # --- back wall: six nails
@@ -269,10 +270,10 @@ add("SootCeil", model="Hd_SootCeil", at=S(-2.6, 9.98, -8.6), folder="Things", so
 add("SootBand", model="Hd_SootBand", at=S(0, 9.98, -25.97), folder="Things", soot=True)
 add("AshHeap", model="Hd_AshHeap", at=S(8.7, 0, -2.9), yaw=20, folder="Things", scale=0.72)
 # --- H4: what she brings. Her things stand on the side of the wall and look at her
-add("Laptop", model="It_Laptop", at=S(8.15, TOP_Y, -15.5), yaw=90, attr={"Kind": "show", "Flag": "herThings"})
-add("LaptopGlow", at=S(8.62, TOP_Y + 0.55, -15.5), attr={"Kind": "show", "Flag": "herThings"}, glow=((196, 214, 255), 0.7, 7), parts=[("b", 0.1, 0.1, 0.1, 0, 0, 0, 0, 0, 0, DARK, "SmoothPlastic", "", 1)])
-add("Radio", model="It_RadioSet", at=S(8.1, TOP_Y, -17.6), yaw=80, attr={"Kind": "show", "Flag": "herThings"})
-add("LampHers", model="Hd_StandLamp", at=S(7.4, TOP_Y, -18.4), yaw=20, scale=0.8, attr={"Kind": "show", "Flag": "herThings"})
+add("Laptop", model="It_Laptop", at=S(8.2, TOP_Y, -16.6), yaw=96, attr={"Kind": "show", "Flag": "herThings"})
+add("LaptopGlow", at=S(8.66, TOP_Y + 0.55, -16.6), attr={"Kind": "show", "Flag": "herThings"}, glow=((196, 214, 255), 0.7, 7), parts=[("b", 0.1, 0.1, 0.1, 0, 0, 0, 0, 0, 0, DARK, "SmoothPlastic", "", 1)])
+add("Radio", model="It_RadioSet", at=S(7.8, TOP_Y, -18.25), yaw=8, attr={"Kind": "show", "Flag": "herThings"})
+add("LampHers", model="Hd_StandLamp", at=S(7.05, TOP_Y, -16.7), yaw=62, scale=0.72, attr={"Kind": "show", "Flag": "herThings"})
 add("Papers", at=S(8.3, TOP_Y, -12.7), yaw=90, attr={"Kind": "show", "Flag": "herPapers"}, parts=[("b", 0.85, 0.05, 1.1, 0, 0.03, 0, 0, 0, 0, PAPER, "SmoothPlastic", ""), ("b", 0.85, 0.02, 1.1, 0.03, 0.065, 0.02, 0, 1, 0, WHITE, "SmoothPlastic", "")])
 # --- H5: money and new envelopes: 2 names after one bag, 8 after two, 14 after three
 add("Money1", model="CashBlock", at=S(7.4, TOP_Y, -11.9), yaw=92, attr={"Kind": "show", "Flag": "money"})
@@ -285,23 +286,23 @@ for _i, _n in ((1, 2), (2, 6), (3, 6)):
 add("BenchBag", at=S(7.0, TOP_Y, -13.0), yaw=8, attr={"Kind": "show", "Flag": "bagOnBench"}, parts=[("b", 0.75, 1.5, 1.1, 0, 0.75, 0, 0, 0, 0, (168, 132, 92), "SmoothPlastic", "")])
 add("FoodHers", at=S(8.5, TOP_Y, -14.6), yaw=4, attr={"Kind": "show", "Flag": "foodGiven"}, parts=[("b", 0.9, 0.42, 0.9, 0, 0.21, 0, 0, 0, 0, WHITE, "SmoothPlastic", "")])
 # --- H6: photo 4 and the two newspapers between them, the torch beside them
-add("Photo4Bench", model="It_Photo6", at=S(7.3, TOP_Y + 0.05, -14.2), rot=(-90, 0, 0), attr={"Kind": "show", "Flag": "photo4OnBench"})
-for _n, _z, _c in (("Mine", -14.9, PAPER), ("Hers", -16.2, (206, 192, 152))):
+add("Photo4Bench", model="It_Photo6", at=S(7.5, TOP_Y + 0.05, -13.3), rot=(-90, 0, 0), attr={"Kind": "show", "Flag": "photo4OnBench"})
+for _n, _z, _c in (("Mine", -14.3, PAPER), ("Hers", -15.6, (206, 192, 152))):
     add("News" + _n, v="6", at=S(7.35, TOP_Y, _z), yaw=90, attr={"Kind": "slide", "Flag": "newsTurned", "Open": {"rot": [0, 178 if _n == "Mine" else 184, 0]}, "Seconds": 1.2 if _n == "Mine" else 1.4}, parts=[("b", 1.25, 0.03, 1.06, 0, 0.015, 0, 0, 0, 0, _c, "SmoothPlastic", ""), ("b", 1.0, 0.034, 0.48, 0, 0.017, 0.14, 0, 0, 0, (96, 94, 90), "SmoothPlastic", "")])
 add("WrenchBench", at=S(7.0, TOP_Y, -17.6), yaw=70, attr={"Kind": "show", "Flag": "pistolOnBench"}, parts=[("b", 1.04, 0.14, 0.2, 0, 0.07, 0, 0, 0, 0, (38, 38, 40), "Metal", ""), ("b", 0.24, 0.12, 0.42, 0.22, 0.07, 0.2, 0, -14, 0, (44, 40, 36), "SmoothPlastic", "")])
 # --- outside: the crooked sign whose left bolt has no nut, the ladder under it (from Tuesday of H4 on), the van, the camera of the street, the phone in the black window
-add("Sign", model="MarcoSign", at=(20, 11.5, -52.6), mat=(0.999, -0.0436, 0, 0.0436, 0.999, 0, 0, 0, 1), attr={"Knock": True, "KnockUntil": "nutOnSign"})
+add("Sign", model="MarcoSign", at=(20, 11.5, -52.6), mat=(0.999, -0.0436, 0, 0.0436, 0.999, 0, 0, 0, 1), attr={"Knock": True, "KnockUntil": "nutOnSign"}, parts=[("b", 16.3, 1.72, 0.08, 0, 0, -0.17, 0, 0, 0, (52, 46, 42), "WoodPlanks", "HitCrate")])  # its back is closed: he stands under it
 add("SignBolt", at=(12.15, 10.72, -52.28), folder="Things", parts=[("c", 0.5, 0.17, 0.17, 0, 0, 0, 0, 90, 0, STEEL, "Metal", "")])
 add("SignNut", at=(12.15, 10.72, -52.12), attr={"Kind": "show", "Flag": "nutOnSign"}, parts=[("c", 0.14, 0.36, 0.36, 0, 0, 0, 0, 90, 0, (190, 150, 70), "Metal", "")])
 add("SignNoise", at=(12.4, 10.9, -52.6), folder="Things", attr={"Noise": "sign_knock", "Every": 4, "Flag": "-nutOnSign"}, parts=[("b", 0.3, 0.3, 0.3, 0, 0, 0, 0, 0, 0, DARK, "SmoothPlastic", "", 1)])
 # a platform ladder: he walks up from the left (west), rails keep him on it. Platform 3.9 high at x 11.2 to 13.4
 add("Ladder", at=(12.3, 0, -50.3), attr={"Kind": "show", "Flag": "ladder"}, solid=[(0.1, 3.8, 0, 2.5, 0.2, 3.0), (0.95, 1.85, 0, 0.3, 3.7, 2.0)], ramp=[(-1.1, -5.0, 0, 3.9, -1.5, 1.5)], rail=[(1.45, 6.2, 0, 0.2, 4.6, 3.2), (-1.7, 5.0, 1.6, 6.2, 7.0, 0.2), (-1.7, 5.0, -1.6, 6.2, 7.0, 0.2)], parts=[
-    ("b", 2.3, 0.18, 2.2, 0, 3.81, 0, 0, 0, 0, STEEL, "Metal", "HitMetal"), *[("b", 0.16, 0.16, 5.55, -3.0, 1.95, z, 45, 90, 0, STEEL, "Metal", "HitMetal") for z in (-1.0, 1.0)], *[("b", 0.62, 0.1, 2.0, -1.45 - i * 0.78, 3.12 - i * 0.78, 0, 0, 0, 0, STEEL, "Metal", "HitMetal") for i in range(4)],
+    ("b", 2.3, 0.18, 2.2, 0, 3.81, 0, 0, 0, 0, STEEL, "Metal", "HitMetal"), *[("b", 5.6, 0.3, 0.12, -3.05, 1.9, z, 0, 0, 45, STEEL, "Metal", "HitMetal") for z in (-1.0, 1.0)], *[("b", 0.62, 0.1, 2.0, -1.45 - i * 0.78, 3.12 - i * 0.78, 0, 0, 0, 0, STEEL, "Metal", "HitMetal") for i in range(4)],
     *[("b", 0.14, 3.9, 0.14, 1.0, 1.9, z, 0, 0, 7, STEEL, "Metal", "HitMetal") for z in (-0.95, 0.95)], *[("b", 0.1, 2.2, 0.1, 1.05, 5.0, z, 0, 0, 0, STEEL, "Metal", "") for z in (-1.0, 1.0)], ("b", 0.1, 0.1, 2.1, 1.05, 6.05, 0, 0, 0, 0, STEEL, "Metal", "")])
 add("Wrench", at=(12.95, 3.92, -49.7), yaw=80, attr={"Kind": "show", "Flag": "wrenchThere"}, parts=[("b", 0.2, 0.12, 1.7, 0, 0.07, 0, 0, 0, 0, STEEL, "Metal", ""), ("b", 0.6, 0.14, 0.4, 0, 0.08, -0.95, 0, 0, 0, STEEL, "Metal", "")])
-add("WrenchTape", at=(12.95, 3.92, -49.7), yaw=80, attr={"Kind": "hide", "Flag": "tape6"}, v="456", parts=[("b", 0.26, 0.15, 0.34, 0, 0.075, 0.2, 0, 0, 0, TAPE, "SmoothPlastic", "")])
+add("WrenchTape", at=(12.95, 3.92, -49.7), yaw=80, attr={"Kind": "show", "Flag": "wrenchTape"}, parts=[("b", 0.26, 0.15, 0.34, 0, 0.075, 0.2, 0, 0, 0, TAPE, "SmoothPlastic", "")])
 SEATS = {"SeatDriver": (-1.62, 3.35, -3.6), "SeatPassenger": (1.62, 3.35, -3.6)}
-add("Van", model="RosaVan", at=(17, -0.6, -39.6), yaw=90, attr={"Kind": "car", "Flag": "van", "Path": "van_in"}, stand="van", seats=SEATS)
+add("Van", model="RosaVan", at=(26, -0.6, -39.6), yaw=90, attr={"Kind": "car", "Flag": "van", "Path": "van_in"}, stand="van", seats=SEATS)
 add("VanBack", model="RosaVan", at=(18.6, -0.27, -41.6), yaw=180, pitch=-2.95, attr={"Kind": "show", "Flag": "vanBack"}, stand="van")  # Tuesday of H4: its back to the shutter
 add("StreetCamera", model="StreetCamera", at=(9.5, 13, -0.02), yaw=180, attr={"Kind": "camera", "Id": "streetcam"})
 add("CamLight", at=(9.5, 13.12, -1.28), attr={"Kind": "dark", "Flag": "camOff", "Delay": 0}, parts=[("b", 0.13, 0.13, 0.1, 0, 0, 0, 0, 0, 0, (255, 40, 28), "Neon", "")])
@@ -346,7 +347,7 @@ add("Sacks1", model="Hd_SackWall", at=(-9.4, 0, -95.9), yaw=90, folder="Things")
 add("Sacks2", model="Hd_SackWall", at=(-9.4, 0, -90.2), yaw=90, folder="Things")
 
 # ===================================================================== edges: only he feels them. The curb is an edge until the flag cross is set: he does not cross the street before he has to
-EDGE = [("W", (-41.2, -40.9, -2, 40, -60, 0)), ("E", (45, 45.3, -2, 40, -60, 0)), ("Alley", (-7, 7, 0, 40, 2.4, 2.8)), ("LaneTop", (-31, 31, 11, 40, -99.3, -99)), ("LaneTopN", (-31, 31, 11, 40, -87.2, -86.9)), ("LaneTopW", (-31.3, -31, 14, 40, -99, -87)), ("LaneTopE", (31, 31.3, 14, 40, -99, -87))]
+EDGE = [("W", (-41.2, -40.9, -2, 40, -60, 0)), ("E", (45, 45.3, -2, 40, -60, 0)), ("Alley", (-7, 7, 0, 40, 2.4, 2.8)), ("LaneTopN", (-31, 31, 11, 40, -87.2, -86.9)), ("LaneTopW", (-31.3, -31, 14, 40, -99, -87)), ("LaneTopE", (31, 31.3, 14, 40, -99, -87))]
 EDGEFLAG = [("Curb", (-41, 45, -2, 12, -44.6, -44.3), {"Flag": "cross", "On": "open"})]
 
 # ===================================================================== places. Mark = x, y, z, looks at x, z
@@ -376,7 +377,7 @@ sm("NAMES", 4.9, -13.6, 11, -13.6)  # H5
 sm("VISE", 4.7, -10.2, 8, -10.2)
 mark("COUNTER", (18.4, 0, -57.6), (-18, 0))  # H5: under the shutter, the street before him
 mark("BAG", (-21.5, 0, -2.6), (18, -60))  # H5: Sal's door behind him
-mark("NUT", (9.6, 0, -47.4), (12.2, -53))  # H6: out of the van
+mark("NUT", (19.4, 0, -47.6), (12.2, -52.6))  # H6: out of the van
 sm("SAY", 0.6, 3.4, 4, -10)  # H6: at the shutter
 sm("AFTER", -0.6, -3.0, 4, -14)  # the shop stays open
 # where he stands for a hand
@@ -395,12 +396,12 @@ sm("CotYou", -3.2, -21.4, -6.4, -22.4)
 sm("ClockYou", -3.4, -18.2, -6, -18.4)
 sm("PhotoWall", 0.7, -24.1, 0.7, -26)
 sm("BackDoorYou", 7.4, -23.0, 8.2, -27)
-sm("SeatYou", 5.0, -15.5, 10.3, -15.5, Seat=True, Height=1.63)
+sm("SeatYou", 5.0, -15.0, 10.3, -15.7, Seat=True, Height=1.63)
 sm("ShutterIn", -4.6, -2.6, -6.4, -1)
 mark("LaneDoor", (26.6, 0, -90.4), (12, -93))
 mark("LaneShoot", (21, 0, -93.2), (-3, -93.2))
 mark("CurbYou", (3.5, 0, -46.4), (-9.5, -13.4))
-mark("VanDoor", (12.8, 0, -46.6), (12.8, -40))
+mark("VanDoor", (21.8, 0, -46.6), (21.8, -40))
 mark("HingeL", (15.6, 0, -52.9), (16, -50.6))
 mark("HingeR", (21.6, 0, -52.9), (21.2, -50.6))
 mark("SalDoorOut", (-21.5, 0, -2.6), (-21.5, 4))
@@ -416,12 +417,12 @@ mark("SalCurb2", (-3.6, 0, -13.5), (3.5, -46))
 mark("SalDoorIn", (-21.5, 0, 3.4), (-21.5, -3))
 mark("DinerWindow", (-15.75, 0, 3.6), (-10, 3.6), Seat=True, Height=1.62)
 mark("WindowOver", (-14.5, 10.2, 2.2), (15, -60))
-mark("VanSeat", (13.4, 2.75, -37.98), (0, -37.98), Seat=True)
-mark("VanSeatYou", (13.4, 2.75, -41.22), (0, -41.22), Seat=True)
+mark("VanSeat", (22.4, 2.75, -37.98), (0, -37.98), Seat=True)
+mark("VanSeatYou", (22.4, 2.75, -41.22), (0, -41.22), Seat=True)
 mark("VanBackSeat", (16.98, 3.2, -37.9), (16.98, 0), Seat=True)
 sm("RosaSill", 1.2, 0.8, 1.2, -6)  # boots on the line where the shutter comes down
-sm("ElenaLaptop", 10.3, -15.5, 7, -15.5)
-sm("ElenaStool", 10.3, -15.5, 5, -15.5, Seat=True, Height=1.72)  # Marco's stool where it stands since Wednesday of H4
+sm("ElenaLaptop", 10.3, -16.4, 7, -16.7)
+sm("ElenaStool", 10.3, -15.9, 5, -15.1, Seat=True, Height=1.72)  # Marco's stool where it stands since Wednesday of H4
 sm("StoolMarco", 10.3, -11.2, 7, -11.2, Seat=True, Height=1.72)  # where it stood before
 sm("ElenaUp", 10.3, -13.0, 7, -13.0)
 sm("ElenaBench", 10.3, -13.6, 7, -13.6)
@@ -462,13 +463,13 @@ USES = {  # id: place, words of src/client/Props.client.lua
     "lamp": (S(-3.4, 5.4, -5.2), {"Verb": "LIGHT", "VerbOn": "LIGHT OFF", "Flag": "lamp", "Toggle": True, "Reach": 6.5}),
     **{"gun_" + g: (S(-7.6, 5.45 + y, -8.2 + a), {"Verb": "HANG", "VerbOn": "TAKE", "Flag": "gun_" + g, "Toggle": True, "Need": "own_" + g, "Reach": 6}) for g, (a, y, l) in GUNS.items()},
     **{"photo%d" % (i + 1): (S(x, 5.4, -25.8), {"Verb": "TAKE", "Label": "PHOTO", "Photo": True, "Need": "photo%d" % (i + 1), "Again": True, "Always": True, "Reach": 5}) for i, x in enumerate(PX)},
-    "phone": (S(7.1, 3.35, -12.6), {"Verb": "READ", "Label": "PHONE", "Again": True}),
+    "phone": (S(7.1, 3.35, -12.0), {"Verb": "READ", "Label": "PHONE", "Again": True}),
     "tito": (S(7.75, 3.35, -10.9), {"Verb": "READ", "Label": "TITO'S PHONE", "Again": True}),
     "cans": ((21, 2.6, -93.2), {"Verb": "SET UP", "Label": "CANS", "Again": True}),
     "cot": (S(-5.2, 2.0, -22.4), {"Verb": "SLEEP", "Hold": 0.8}),
     "tool": (S(-3.4, 3.4, -4.4), {"Verb": "TAKE", "Reach": 6.5}),
     "tape": (S(-3.4, 3.5, -4.4), {"Verb": "PEEL", "Hold": 0.8, "Reach": 6.5, "Again": True}),
-    "van": ((12.8, 3.4, -44.2), {"Verb": "GET IN", "Reach": 7, "Need": "van"}),
+    "van": ((21.8, 3.4, -44.2), {"Verb": "GET IN", "Reach": 7, "Need": "van"}),
     # H1
     "cart": (S(-0.7, 3.2, 4.2), {"Verb": "PUSH", "Hold": 3.2, "Flag": "cartIn", "Reach": 7}),
     "order": (Bd(-2.72, -0.72, 0.15), {"Verb": "HANG", "Label": "WORK ORDER", "Reach": 6.5}),
@@ -509,8 +510,8 @@ USES = {  # id: place, words of src/client/Props.client.lua
     "nut": ((12.15, 10.6, -52.1), {"Verb": "TAKE", "Label": "NUT", "Reach": 8}),
     "bolt": ((12.15, 10.6, -52.1), {"Verb": "HOLD", "Hold": 4.5, "Reach": 8}),
     "shutterDown": (S(-6.2, 4.6, -1.3), {"Verb": "PULL DOWN", "Hold": 1.0}),
-    "seat": (S(5.0, 1.7, -15.5), {"Verb": "SIT"}),
-    "light": (S(7.3, 3.4, -15.5), {"Verb": "LIGHT", "Reach": 8}),
+    "seat": (S(5.0, 1.7, -15.0), {"Verb": "SIT"}),
+    "light": (S(7.3, 3.4, -14.9), {"Verb": "LIGHT", "Reach": 8}),
     # after the end
     "nail4": (S(PX[3], 5.6, -25.8), {"Verb": "HANG", "Label": "PHOTO"}), "nail5": (S(PX[4], 5.6, -25.8), {"Verb": "HANG", "Label": "PHOTO"}), "nail6": (S(PX[5], 5.6, -25.8), {"Verb": "HANG", "Label": "PHOTO"}),
     "wrenchWall": (S(-7.6, 5.3, -13.75), {"Verb": "HANG", "Label": "HIS WRENCH"}), "write": (S(PX[0], 4.2, -25.8), {"Verb": "WRITE"}),
@@ -522,13 +523,13 @@ LOOKS = {  # what the script waits for him to look at (data.looks of the visits:
 }
 
 PATHS = {  # name: points on the ground of the car, attributes of the folder
-    "van_in": ([(112, -0.6, -24), (78, -0.6, -24), (58, -0.6, -25), (40, -0.6, -31), (27, -0.6, -38.2), (17, -0.6, -39.6)], {"Speed": 24, "Stop": True}),
-    "van_out": ([(17, -0.6, -39.6), (4, -0.6, -38.2), (-20, -0.6, -33.4), (-60, -0.6, -30), (-112, -0.6, -30)], {"Speed": 26, "Start": True}),
+    "van_in": ([(112, -0.6, -24), (80, -0.6, -24), (62, -0.6, -25), (48, -0.6, -30.5), (37, -0.6, -37.6), (26, -0.6, -39.6)], {"Speed": 24, "Stop": True}),
+    "van_out": ([(26, -0.6, -39.6), (12, -0.6, -38.4), (-12, -0.6, -33.6), (-60, -0.6, -30), (-112, -0.6, -30)], {"Speed": 26, "Start": True}),
 }
 
 CAMS = {  # name: eye, looks at
     "Shop": (S(1.6, 4.5, 7.6), S(-0.6, 3.8, -12)), "Window": (S(-2.6, 4.5, -2.0), (-14.5, 13.4, 0)), "Twenty": ((-14.5, 13.6, -0.9), (18.4, 3.4, -57)), "Calendar": (S(4.6, 5.0, -5.4), S(7.6, 5.2, -5.9)),
-    "GunWall": (S(-2.6, 4.6, -8.4), S(-8, 5.2, -8.4)), "Board": (S(9.2, 4.6, -11.7), S(11.9, 5.8, -11.7)), "Bench": (S(4.2, 4.6, -9.4), S(8.4, 3.4, -14.4)), "Vise": (S(4.9, 4.7, -9.7), S(6.6, 3.8, -10.2)),
-    "Say": (S(5.0, 3.6, -15.5), S(10.3, 3.6, -15.5)), "Counter": ((-18.6, 4.5, 7.0), (-18.6, 4.4, 13)), "Street": ((18.65, 4.3, -21.8), (18.65, 6.6, -60)), "StreetFar": ((18.65, 4.3, -1.0), (18.65, 6.4, -60)), "Sign": ((12.4, 8.4, -50.2), (12.15, 10.7, -52.5)),
+    "GunWall": (S(-2.6, 4.6, -8.4), S(-8, 5.2, -8.4)), "Board": (S(9.2, 4.6, -11.7), S(11.9, 5.8, -11.7)), "Bench": (S(4.2, 4.6, -9.0), S(8.4, 3.4, -14.4)), "Vise": (S(4.9, 4.7, -9.7), S(6.6, 3.8, -10.2)),
+    "Say": (S(5.0, 3.65, -15.0), S(10.3, 4.1, -15.9)), "Counter": ((-18.6, 4.5, 7.0), (-18.6, 4.4, 13)), "Street": ((18.65, 4.3, -21.8), (18.65, 6.6, -60)), "StreetFar": ((18.65, 4.3, -1.0), (18.65, 6.4, -60)), "Sign": ((12.4, 8.4, -50.2), (12.15, 10.7, -52.5)),
     "Lane": ((25.6, 4.5, -91.6), (-10, 3.4, -93.6)),
 }

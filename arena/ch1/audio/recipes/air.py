@@ -23,3 +23,4 @@ loop("bed_hall", F, "a big warehouse: air, fans far away", 427861, (10.0, 60.0),
 loop("bed_garage", F, "a garage under the ground, no fan", 387340, (1.5, 45.0), 16, fx=E(("hp", 45), ("lp", 3500)), want=-42)
 loop("bed_church", F, "an empty church, wind at a window", 557380, (6.0, 73.5), 20, fx=E(("hp", 45)), want=-40)
 loop("bed_house", F, "a house at night", 641306, (24.5, 87.5), 16, fx=E(("hp", 60)), want=-46)
+loop("bed_van", F, "inside a van that drives", 646276, (60.5, 11.0), 20, fx=E(("hp", 45), ("high", 5000, -4)), want=-30)

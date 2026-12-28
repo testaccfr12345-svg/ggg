@@ -13,6 +13,30 @@ P = lambda x, y, z=0: (x, -z, y)  # picture axes -> Blender
 C = lambda r, g, b: tuple((v / 255) ** 2.2 for v in (r, g, b)) + (1,)
 
 
+def scratches():
+    """hairlines as a real old thing has them: many short faint ones, few long ones, some in bundles. One picture for all metals"""
+    f = OUT / "tmp" / "scratch.png"
+    if not f.exists():
+        import random
+        from PIL import Image, ImageDraw, ImageFilter
+        f.parent.mkdir(exist_ok=True)
+        r, n = random.Random(7), 4096
+        im = Image.new("L", (n, n), 0)
+        for size, count, long_, wide in ((1, 2600, 90, 1), (2, 700, 260, 1), (3, 130, 800, 2)):
+            la = Image.new("L", (n, n), 0); d = ImageDraw.Draw(la)
+            for _ in range(count):
+                x, y, a = r.random() * n, r.random() * n, r.gauss(.5, .55) if r.random() < .6 else r.random() * 6.28
+                for _ in range(1 if r.random() < .8 else r.randint(2, 5)):      # bundles
+                    l, b = long_ * (.25 + r.random()), a + r.gauss(0, .05)
+                    c = r.gauss(0, .22)                                          # a little bent
+                    pts = [(x + math.cos(b + c * (t / 8 - .5)) * l * t / 8, y + math.sin(b + c * (t / 8 - .5)) * l * t / 8) for t in range(9)]
+                    d.line(pts, fill=int(40 + 215 * r.random() ** 2.2), width=wide)
+                    x += r.gauss(0, 14); y += r.gauss(0, 14)
+            im = Image.fromarray(__import__("numpy").maximum(__import__("numpy").asarray(im), __import__("numpy").asarray(la)))
+        im.filter(ImageFilter.GaussianBlur(.6)).save(f)
+    return str(f)
+
+
 def start(world=.05):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s = bpy.context.scene
@@ -69,7 +93,7 @@ def shoot(name, spp=48, clear=False, show=None, jpg=False):
 
 
 # ---------------------------------------------------------------- surfaces
-def metal(name, col, rough=.32, wear=(.8, .8, .8), scratch=.5, grime=.6, dirt=(24, 18, 12), brushed=None, paint=None, rust=0, bump=.35, scale=1.0, edge=.018):
+def metal(name, col, rough=.32, wear=(.8, .8, .8), scratch=.5, grime=.6, dirt=(24, 18, 12), brushed=None, paint=None, rust=0, bump=.35, scale=1.0, edge=.018, worn=.45):
     """bare metal or painted metal (paint = colour): clouds in the shine, long and short scratches, dirt where it is narrow, bright worn edges, rust spots"""
     m = bpy.data.materials.new(name)
     m.use_nodes = True
@@ -128,19 +152,25 @@ def metal(name, col, rough=.32, wear=(.8, .8, .8), scratch=.5, grime=.6, dirt=(2
     color = mix(ramp(clouds, .38, .68), dark, base)
     fine = noise(9, 8, .7)
     color = mix(mul(ramp(fine, .52, .7), .35), color, tuple(min(1, v * 1.35) for v in base[:3]) + (1,))
-    # scratches: thin bright lines in three directions
-    lines = None
-    for i, (s_, r_, a, b_) in enumerate((((1, 1, 26), (0, 0, .35), .70, .74), ((1, 1, 34), (0, .9, 0), .71, .75), ((22, 1, 1), (0, .25, 0), .70, .74))):
-        q = mul(ramp(noise(2.2, 3, .55, (s_, r_)), a, b_), ramp(noise(1.1 + i, 2, .5), .5, .62))
-        lines = q if lines is None else mul(lines, q, "ADD")
-    lines = mul(lines, scratch)
+    # scratches: a drawn picture laid flat on the front, faint where nothing ever touches it
+    tex = new("ShaderNodeTexImage")
+    tex.image = bpy.data.images.load(scratches(), check_existing=True)
+    tex.image.colorspace_settings.name = "Non-Color"
+    sep, com = new("ShaderNodeSeparateXYZ"), new("ShaderNodeCombineXYZ")
+    l.new(co, sep.inputs[0])
+    for i, axis in ((0, "X"), (1, "Z")):
+        q = new("ShaderNodeMath", operation="MULTIPLY_ADD")
+        q.inputs[1].default_value, q.inputs[2].default_value = .115 * scale, .37 + .21 * i + (len(name) % 7) * .11
+        l.new(sep.outputs[axis], q.inputs[0]); l.new(q.outputs[0], com.inputs[i])
+    l.new(com.outputs[0], tex.inputs["Vector"])
+    lines = mul(mul(tex.outputs["Color"], ramp(noise(1.3, 3, .5), .36, .62, .25, 1)), scratch)
     # edges: where the soft normal differs from the real one
     bev, geo = new("ShaderNodeBevel", samples=6), new("ShaderNodeNewGeometry")
     bev.inputs["Radius"].default_value = edge
     dp = new("ShaderNodeVectorMath", operation="DOT_PRODUCT")
     l.new(bev.outputs[0], dp.inputs[0]); l.new(geo.outputs["Normal"], dp.inputs[1])
-    worn = mul(ramp(dp.outputs["Value"], .995, .90), ramp(noise(6, 5, .6), .36, .6))
-    bare = mul(lines, worn, "ADD")
+    edges = mul(mul(ramp(dp.outputs["Value"], .995, .90), ramp(noise(6, 5, .6), .36, .6)), worn)
+    bare = mul(lines, edges, "ADD")
     color = mix(bare, color, C(*[v * 255 for v in wear]) if paint else tuple(min(1, v * 1.7 + .05) for v in base[:3]) + (1,))
     ao = new("ShaderNodeAmbientOcclusion", samples=6)
     ao.inputs["Distance"].default_value = .28
@@ -151,10 +181,8 @@ def metal(name, col, rough=.32, wear=(.8, .8, .8), scratch=.5, grime=.6, dirt=(2
         met = bare
     if rust:
         r = mul(ramp(noise(1.7, 9, .68), .60, .66), rust)
-        r = mul(r, mul(narrow, .9), "ADD") if False else r
         color = mix(r, color, mix(fine, C(74, 34, 16), C(128, 66, 30)))
-        inv = mul(r, -1)
-        met = mul(1.0 if not paint else bare, mul(inv, 1, "ADD"))
+        met = mul(bare if paint else 1.0, mul(mul(r, -1), 1, "ADD"))
     l.new(color, b.inputs["Base Color"])
     if isinstance(met, float):
         b.inputs["Metallic"].default_value = met

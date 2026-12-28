@@ -72,21 +72,21 @@
       "Tn_Wall",
       -15.0,
       0,
-      -5,
+      -15,
       -90
      ],
      [
-      "Tn_Wall",
+      "Tn_WallB",
       15.0,
       0,
       -15,
       90
      ],
      [
-      "Tn_Wall",
+      "Tn_WallB",
       -15.0,
       0,
-      -15,
+      -5,
       -90
      ],
      [
@@ -146,17 +146,17 @@
       180
      ],
      [
-      "Tn_WallUp",
+      "Tn_WallUpB",
       15.0,
       10,
       -5,
       90
      ],
      [
-      "Tn_WallUp",
+      "Tn_WallUpB",
       -15.0,
       10,
-      -5,
+      -15,
       -90
      ],
      [
@@ -170,7 +170,7 @@
       "Tn_WallUp",
       -15.0,
       10,
-      -15,
+      -5,
       -90
      ],
      [
@@ -350,21 +350,21 @@
       "Tn_Wall",
       -10.0,
       0,
-      -5,
+      -15,
       -90
      ],
      [
-      "Tn_Wall",
+      "Tn_WallB",
       10.0,
       0,
       -15,
       90
      ],
      [
-      "Tn_Wall",
+      "Tn_WallB",
       -10.0,
       0,
-      -15,
+      -5,
       -90
      ],
      [
@@ -410,17 +410,17 @@
       180
      ],
      [
-      "Tn_WallUp",
+      "Tn_WallUpB",
       10.0,
       10,
       -5,
       90
      ],
      [
-      "Tn_WallUp",
+      "Tn_WallUpB",
       -10.0,
       10,
-      -5,
+      -15,
       -90
      ],
      [
@@ -434,7 +434,7 @@
       "Tn_WallUp",
       -10.0,
       10,
-      -15,
+      -5,
       -90
      ],
      [
@@ -490,21 +490,21 @@
       "Tn_WallUp",
       -10.0,
       20,
-      -5,
+      -15,
       -90
      ],
      [
-      "Tn_WallUp",
+      "Tn_WallUpB",
       10.0,
       20,
       -15,
       90
      ],
      [
-      "Tn_WallUp",
+      "Tn_WallUpB",
       -10.0,
       20,
-      -15,
+      -5,
       -90
      ],
      [
@@ -677,21 +677,21 @@
       "Tn_Wall",
       -15.0,
       0,
-      -5,
+      -15,
       -90
      ],
      [
-      "Tn_Wall",
+      "Tn_WallB",
       15.0,
       0,
       -15,
       90
      ],
      [
-      "Tn_Wall",
+      "Tn_WallB",
       -15.0,
       0,
-      -15,
+      -5,
       -90
      ],
      [
@@ -822,21 +822,21 @@
       "Tn_Wall",
       -10.0,
       0,
-      -5,
+      -15,
       -90
      ],
      [
-      "Tn_Wall",
+      "Tn_WallB",
       10.0,
       0,
       -15,
       90
      ],
      [
-      "Tn_Wall",
+      "Tn_WallB",
       -10.0,
       0,
-      -15,
+      -5,
       -90
      ],
      [
@@ -868,17 +868,17 @@
       180
      ],
      [
-      "Tn_WallUp",
+      "Tn_WallUpB",
       10.0,
       10,
       -5,
       90
      ],
      [
-      "Tn_WallUp",
+      "Tn_WallUpB",
       -10.0,
       10,
-      -5,
+      -15,
       -90
      ],
      [
@@ -892,7 +892,7 @@
       "Tn_WallUp",
       -10.0,
       10,
-      -15,
+      -5,
       -90
      ],
      [
@@ -1051,21 +1051,21 @@
       "Tn_Wall",
       -20.0,
       0,
-      -5,
+      -15,
       -90
      ],
      [
-      "Tn_Wall",
+      "Tn_WallB",
       20.0,
       0,
       -15,
       90
      ],
      [
-      "Tn_Wall",
+      "Tn_WallB",
       -20.0,
       0,
-      -15,
+      -5,
       -90
      ],
      [
@@ -1139,17 +1139,17 @@
       180
      ],
      [
-      "Tn_WallUp",
+      "Tn_WallUpB",
       20.0,
       10,
       -5,
       90
      ],
      [
-      "Tn_WallUp",
+      "Tn_WallUpB",
       -20.0,
       10,
-      -5,
+      -15,
       -90
      ],
      [
@@ -1163,7 +1163,7 @@
       "Tn_WallUp",
       -20.0,
       10,
-      -15,
+      -5,
       -90
      ],
      [
@@ -1311,7 +1311,7 @@
   },
   "tiles": {
    "SQ_Plaster": {
-    "studs": 10,
+    "studs": 20,
     "C": "tex/SQ_Plaster_C.png",
     "N": "tex/SQ_Plaster_N.png",
     "R": "tex/SQ_Plaster_R.png"
@@ -1440,7 +1440,7 @@
    "N": "tex/SQ_Plaster_N.png",
    "R": "tex/SQ_Plaster_R.png",
    "size": 1024,
-   "px_per_stud": 102.4,
+   "px_per_stud": 51.2,
    "repeats": true
   },
   "SQ_BackWall": {
@@ -1487,7 +1487,7 @@
    "C": "tex/SQ_TownTrim_C.png",
    "N": "tex/SQ_TownTrim_N.png",
    "R": "tex/SQ_TownTrim_R.png",
-   "px_per_stud": 39.4,
+   "px_per_stud": 39.2,
    "size": 1024
   },
   "SQ_RoofA": {
@@ -7992,1742 +7992,6 @@
    "note": "the same scooter tinted blue with a delivery box"
   },
   {
-   "name": "Tn_Wall",
-   "file": "Tn_Wall.fbx",
-   "family": "town",
-   "group": "front",
-   "size": [
-    10.0,
-    10.0,
-    0.035
-   ],
-   "foot": 0.0,
-   "triangles": 6,
-   "pivot": "wall, foot, middle",
-   "meshes": {
-    "Wall": {
-     "triangles": 2,
-     "size": [
-      10.0,
-      10.0,
-      0.0
-     ],
-     "offset": [
-      0.0,
-      5.0,
-      0.0
-     ],
-     "set": "SQ_Plaster"
-    },
-    "Band": {
-     "triangles": 4,
-     "size": [
-      10.0,
-      3.0,
-      0.035
-     ],
-     "offset": [
-      0.0,
-      1.5,
-      0.0175
-     ],
-     "set": "SQ_TownTrim"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      5.0,
-      -0.4
-     ],
-     "size": [
-      10.0,
-      10.0,
-      0.8
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "kind": "stone",
-   "note": "plain wall, ground floor"
-  },
-  {
-   "name": "Tn_WallUp",
-   "file": "Tn_WallUp.fbx",
-   "family": "town",
-   "group": "front",
-   "size": [
-    10.0,
-    10.0,
-    0.0
-   ],
-   "foot": 0.0,
-   "triangles": 2,
-   "pivot": "wall, foot, middle",
-   "meshes": {
-    "Wall": {
-     "triangles": 2,
-     "size": [
-      10.0,
-      10.0,
-      0.0
-     ],
-     "offset": [
-      0.0,
-      5.0,
-      0.0
-     ],
-     "set": "SQ_Plaster"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      5.0,
-      -0.4
-     ],
-     "size": [
-      10.0,
-      10.0,
-      0.8
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "kind": "stone",
-   "note": "plain wall, upper floor"
-  },
-  {
-   "name": "Tn_WindowUp",
-   "file": "Tn_WindowUp.fbx",
-   "family": "town",
-   "group": "front",
-   "size": [
-    10.0,
-    10.0,
-    1.07
-   ],
-   "foot": 0.0,
-   "triangles": 228,
-   "pivot": "wall, foot, middle",
-   "meshes": {
-    "Wall": {
-     "triangles": 16,
-     "size": [
-      10.0,
-      10.0,
-      0.55
-     ],
-     "offset": [
-      0.0,
-      5.0,
-      -0.275
-     ],
-     "set": "SQ_Plaster"
-    },
-    "Trim": {
-     "triangles": 212,
-     "size": [
-      6.9365,
-      5.44,
-      1.07
-     ],
-     "offset": [
-      0.0396,
-      5.08,
-      -0.065
-     ],
-     "set": "SQ_TownTrim"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      5.0,
-      -0.4
-     ],
-     "size": [
-      10.0,
-      10.0,
-      0.8
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "kind": "stone",
-   "note": "window with shutters, upper floor"
-  },
-  {
-   "name": "Tn_WindowUpB",
-   "file": "Tn_WindowUpB.fbx",
-   "family": "town",
-   "group": "front",
-   "size": [
-    10.0,
-    10.0,
-    1.07
-   ],
-   "foot": 0.0,
-   "triangles": 158,
-   "pivot": "wall, foot, middle",
-   "meshes": {
-    "Wall": {
-     "triangles": 16,
-     "size": [
-      10.0,
-      10.0,
-      0.55
-     ],
-     "offset": [
-      0.0,
-      5.0,
-      -0.275
-     ],
-     "set": "SQ_Plaster"
-    },
-    "Trim": {
-     "triangles": 142,
-     "size": [
-      4.3,
-      5.88,
-      1.07
-     ],
-     "offset": [
-      0.0,
-      5.3,
-      -0.065
-     ],
-     "set": "SQ_TownTrim"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      5.0,
-      -0.4
-     ],
-     "size": [
-      10.0,
-      10.0,
-      0.8
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "kind": "stone",
-   "note": "window with stone lintel, blind, upper floor"
-  },
-  {
-   "name": "Tn_Window",
-   "file": "Tn_Window.fbx",
-   "family": "town",
-   "group": "front",
-   "size": [
-    10.0,
-    10.0,
-    1.265
-   ],
-   "foot": 0.0,
-   "triangles": 316,
-   "pivot": "wall, foot, middle",
-   "meshes": {
-    "Wall": {
-     "triangles": 16,
-     "size": [
-      10.0,
-      10.0,
-      0.55
-     ],
-     "offset": [
-      0.0,
-      5.0,
-      -0.275
-     ],
-     "set": "SQ_Plaster"
-    },
-    "Band": {
-     "triangles": 4,
-     "size": [
-      10.0,
-      3.0,
-      0.035
-     ],
-     "offset": [
-      0.0,
-      1.5,
-      0.0175
-     ],
-     "set": "SQ_TownTrim"
-    },
-    "Trim": {
-     "triangles": 296,
-     "size": [
-      4.1,
-      5.115,
-      1.265
-     ],
-     "offset": [
-      0.0,
-      5.3175,
-      0.0325
-     ],
-     "set": "SQ_TownTrim"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      5.0,
-      -0.4
-     ],
-     "size": [
-      10.0,
-      10.0,
-      0.8
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      0.0,
-      5.35,
-      0.33
-     ],
-     "size": [
-      3.8,
-      5.1,
-      0.66
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "kind": "stone",
-   "note": "ground floor window behind iron bars"
-  },
-  {
-   "name": "Tn_Door",
-   "file": "Tn_Door.fbx",
-   "family": "town",
-   "group": "front",
-   "size": [
-    10.0,
-    10.0,
-    1.35
-   ],
-   "foot": 0.0,
-   "triangles": 390,
-   "pivot": "wall, foot, middle",
-   "meshes": {
-    "Wall": {
-     "triangles": 14,
-     "size": [
-      10.0,
-      10.0,
-      0.6
-     ],
-     "offset": [
-      0.0,
-      5.0,
-      -0.3
-     ],
-     "set": "SQ_Plaster"
-    },
-    "Band": {
-     "triangles": 8,
-     "size": [
-      10.0,
-      3.0,
-      0.035
-     ],
-     "offset": [
-      0.0,
-      1.5,
-      0.0175
-     ],
-     "set": "SQ_TownTrim"
-    },
-    "Trim": {
-     "triangles": 92,
-     "size": [
-      5.9,
-      8.14,
-      1.34
-     ],
-     "offset": [
-      0.0,
-      4.07,
-      0.08
-     ],
-     "set": "SQ_TownTrim"
-    },
-    "Door": {
-     "triangles": 276,
-     "size": [
-      4.4,
-      7.4,
-      0.5246
-     ],
-     "offset": [
-      0.0,
-      3.74,
-      -0.2577
-     ],
-     "set": "SQ_TownTrim"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      -3.6,
-      5.0,
-      -0.4
-     ],
-     "size": [
-      2.8,
-      10.0,
-      0.8
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      3.6,
-      5.0,
-      -0.4
-     ],
-     "size": [
-      2.8,
-      10.0,
-      0.8
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      0.0,
-      8.75,
-      -0.4
-     ],
-     "size": [
-      4.5,
-      2.5,
-      0.8
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      0.0,
-      3.75,
-      -0.4
-     ],
-     "size": [
-      4.5,
-      7.5,
-      0.2
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "hinges": {
-    "Door": {
-     "at": [
-      -2.22,
-      0,
-      -0.4
-     ],
-     "axis": "y",
-     "closed": 0,
-     "open": 100
-    }
-   },
-   "kind": "stone",
-   "note": "house door, opening 4.5 x 7.5"
-  },
-  {
-   "name": "Tn_Shop",
-   "file": "Tn_Shop.fbx",
-   "family": "town",
-   "group": "front",
-   "size": [
-    10.0,
-    10.0,
-    1.195
-   ],
-   "foot": 0.0,
-   "triangles": 134,
-   "pivot": "wall, foot, middle",
-   "meshes": {
-    "Wall": {
-     "triangles": 14,
-     "size": [
-      10.0,
-      10.0,
-      0.7
-     ],
-     "offset": [
-      0.0,
-      5.0,
-      -0.35
-     ],
-     "set": "SQ_Plaster"
-    },
-    "Band": {
-     "triangles": 8,
-     "size": [
-      10.0,
-      3.0,
-      0.035
-     ],
-     "offset": [
-      0.0,
-      1.5,
-      0.0175
-     ],
-     "set": "SQ_TownTrim"
-    },
-    "Trim": {
-     "triangles": 80,
-     "size": [
-      8.61,
-      9.025,
-      1.095
-     ],
-     "offset": [
-      -0.355,
-      4.5125,
-      -0.0525
-     ],
-     "set": "SQ_TownTrim"
-    },
-    "Shutter": {
-     "triangles": 32,
-     "size": [
-      7.2,
-      8.1,
-      0.19
-     ],
-     "offset": [
-      0.0,
-      4.05,
-      -0.165
-     ],
-     "set": "SQ_TownTrim"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      -4.35,
-      5.0,
-      -0.4
-     ],
-     "size": [
-      1.3,
-      10.0,
-      0.8
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      4.35,
-      5.0,
-      -0.4
-     ],
-     "size": [
-      1.3,
-      10.0,
-      0.8
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      0.0,
-      9.05,
-      -0.4
-     ],
-     "size": [
-      7.4,
-      1.9,
-      0.8
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      0.0,
-      4.05,
-      -0.25
-     ],
-     "size": [
-      7.4,
-      8.1,
-      0.2
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "hinges": {
-    "Shutter": {
-     "slide": [
-      0,
-      7.6,
-      0
-     ],
-     "at": [
-      0,
-      0,
-      0
-     ],
-     "axis": "y"
-    }
-   },
-   "kind": "stone",
-   "note": "shop, shutter down. The tin plate beside it counts the paid Fridays"
-  },
-  {
-   "name": "Tn_Balcony",
-   "file": "Tn_Balcony.fbx",
-   "family": "town",
-   "group": "front",
-   "size": [
-    10.0,
-    11.0,
-    2.525
-   ],
-   "foot": -1.0,
-   "triangles": 462,
-   "pivot": "wall, foot, middle",
-   "meshes": {
-    "Wall": {
-     "triangles": 16,
-     "size": [
-      10.0,
-      10.0,
-      0.55
-     ],
-     "offset": [
-      0.0,
-      5.0,
-      -0.275
-     ],
-     "set": "SQ_Plaster"
-    },
-    "Trim": {
-     "triangles": 446,
-     "size": [
-      6.0,
-      9.24,
-      2.525
-     ],
-     "offset": [
-      0.0,
-      3.62,
-      0.6625
-     ],
-     "set": "SQ_TownTrim"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      5.0,
-      -0.4
-     ],
-     "size": [
-      10.0,
-      10.0,
-      0.8
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      0.0,
-      0.1,
-      0.95
-     ],
-     "size": [
-      6.0,
-      0.36,
-      1.95
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      0.0,
-      1.8,
-      1.8
-     ],
-     "size": [
-      5.8,
-      3.0,
-      0.12
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      -2.85,
-      1.8,
-      0.9
-     ],
-     "size": [
-      0.12,
-      3.0,
-      1.8
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      2.85,
-      1.8,
-      0.9
-     ],
-     "size": [
-      0.12,
-      3.0,
-      1.8
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "kind": "stone",
-   "note": "balcony with iron railing, floor of the balcony at y 0.28"
-  },
-  {
-   "name": "Tn_Arcade",
-   "file": "Tn_Arcade.fbx",
-   "family": "town",
-   "group": "front",
-   "size": [
-    10.18,
-    10.0,
-    1.76
-   ],
-   "foot": 0.0,
-   "triangles": 406,
-   "pivot": "wall, foot, middle",
-   "meshes": {
-    "Wall": {
-     "triangles": 66,
-     "size": [
-      10.0,
-      10.0,
-      1.5
-     ],
-     "offset": [
-      0.0,
-      5.0,
-      -0.75
-     ],
-     "set": "SQ_Plaster"
-    },
-    "Trim": {
-     "triangles": 340,
-     "size": [
-      10.18,
-      9.74,
-      1.76
-     ],
-     "offset": [
-      0.0,
-      4.87,
-      -0.75
-     ],
-     "set": "SQ_TownTrim"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      -4.35,
-      5.0,
-      -0.75
-     ],
-     "size": [
-      1.3,
-      10.0,
-      1.5
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      4.35,
-      5.0,
-      -0.75
-     ],
-     "size": [
-      1.3,
-      10.0,
-      1.5
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      0.0,
-      9.6,
-      -0.75
-     ],
-     "size": [
-      7.4,
-      0.8,
-      1.5
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "kind": "stone",
-   "note": "arcade, 1.5 thick, open underneath: way 7.4 wide, both sides finished"
-  },
-  {
-   "name": "Tn_Cornice",
-   "file": "Tn_Cornice.fbx",
-   "family": "town",
-   "group": "top",
-   "size": [
-    10.0,
-    1.14,
-    0.7
-   ],
-   "foot": 0.0,
-   "triangles": 36,
-   "pivot": "wall, foot, middle",
-   "meshes": {
-    "Trim": {
-     "triangles": 36,
-     "size": [
-      10.0,
-      1.14,
-      0.7
-     ],
-     "offset": [
-      0.0,
-      0.57,
-      0.35
-     ],
-     "set": "SQ_TownTrim"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      0.57,
-      0.3
-     ],
-     "size": [
-      10.0,
-      1.14,
-      0.7
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "kind": "stone",
-   "note": "cornice, 10 wide, 1.14 high, sits on the wall edge"
-  },
-  {
-   "name": "Tn_CorniceCorner",
-   "file": "Tn_CorniceCorner.fbx",
-   "family": "town",
-   "group": "top",
-   "size": [
-    0.7,
-    1.12,
-    0.7
-   ],
-   "foot": 0.0,
-   "triangles": 28,
-   "pivot": "wall, foot, middle",
-   "meshes": {
-    "Trim": {
-     "triangles": 28,
-     "size": [
-      0.7,
-      1.12,
-      0.7
-     ],
-     "offset": [
-      0.35,
-      0.56,
-      0.35
-     ],
-     "set": "SQ_TownTrim"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.35,
-      0.57,
-      0.35
-     ],
-     "size": [
-      0.7,
-      1.14,
-      0.7
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "kind": "stone",
-   "note": "outer corner of the cornice, pivot on the corner edge of the house"
-  },
-  {
-   "name": "Tn_Parapet",
-   "file": "Tn_Parapet.fbx",
-   "family": "town",
-   "group": "roof",
-   "size": [
-    10.0,
-    2.82,
-    1.3818
-   ],
-   "foot": 0.0,
-   "triangles": 48,
-   "pivot": "wall, foot, middle",
-   "meshes": {
-    "Wall": {
-     "triangles": 4,
-     "size": [
-      10.0,
-      2.6,
-      0.7
-     ],
-     "offset": [
-      0.0,
-      1.3,
-      -0.35
-     ],
-     "set": "SQ_Plaster"
-    },
-    "Trim": {
-     "triangles": 44,
-     "size": [
-      10.0,
-      2.6666,
-      1.3818
-     ],
-     "offset": [
-      0.0,
-      1.4867,
-      -0.1341
-     ],
-     "set": "SQ_TownTrim"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      1.4,
-      -0.35
-     ],
-     "size": [
-      10.0,
-      2.8,
-      0.75
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "tags": [
-    "cover"
-   ],
-   "kind": "stone",
-   "note": "wall round the flat roof, 2.8 high with the coping, wall side +z, roof side -z"
-  },
-  {
-   "name": "Tn_ParapetHalf",
-   "file": "Tn_ParapetHalf.fbx",
-   "family": "town",
-   "group": "roof",
-   "size": [
-    5.0,
-    2.82,
-    1.3818
-   ],
-   "foot": 0.0,
-   "triangles": 34,
-   "pivot": "wall, foot, middle",
-   "meshes": {
-    "Wall": {
-     "triangles": 4,
-     "size": [
-      5.0,
-      2.6,
-      0.7
-     ],
-     "offset": [
-      0.0,
-      1.3,
-      -0.35
-     ],
-     "set": "SQ_Plaster"
-    },
-    "Trim": {
-     "triangles": 30,
-     "size": [
-      5.0,
-      2.6666,
-      1.3818
-     ],
-     "offset": [
-      0.0,
-      1.4867,
-      -0.1341
-     ],
-     "set": "SQ_TownTrim"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      1.4,
-      -0.35
-     ],
-     "size": [
-      5.0,
-      2.8,
-      0.75
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "tags": [
-    "cover"
-   ],
-   "kind": "stone",
-   "note": "wall round the flat roof, 2.8 high with the coping, wall side +z, roof side -z"
-  },
-  {
-   "name": "Tn_ParapetLow",
-   "file": "Tn_ParapetLow.fbx",
-   "family": "town",
-   "group": "roof",
-   "size": [
-    10.0,
-    1.52,
-    0.95
-   ],
-   "foot": 0.0,
-   "triangles": 20,
-   "pivot": "wall, foot, middle",
-   "meshes": {
-    "Wall": {
-     "triangles": 4,
-     "size": [
-      10.0,
-      1.3,
-      0.7
-     ],
-     "offset": [
-      0.0,
-      0.65,
-      -0.35
-     ],
-     "set": "SQ_Plaster"
-    },
-    "Trim": {
-     "triangles": 16,
-     "size": [
-      10.0,
-      0.24,
-      0.95
-     ],
-     "offset": [
-      0.0,
-      1.4,
-      -0.35
-     ],
-     "set": "SQ_TownTrim"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      0.75,
-      -0.35
-     ],
-     "size": [
-      10.0,
-      1.5,
-      0.75
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "kind": "stone",
-   "note": "wall round the flat roof, 1.5 high with the coping, wall side +z, roof side -z"
-  },
-  {
-   "name": "Tn_ParapetHigh",
-   "file": "Tn_ParapetHigh.fbx",
-   "family": "town",
-   "group": "roof",
-   "size": [
-    10.0,
-    4.22,
-    1.3818
-   ],
-   "foot": 0.0,
-   "triangles": 48,
-   "pivot": "wall, foot, middle",
-   "meshes": {
-    "Wall": {
-     "triangles": 4,
-     "size": [
-      10.0,
-      4.0,
-      0.7
-     ],
-     "offset": [
-      0.0,
-      2.0,
-      -0.35
-     ],
-     "set": "SQ_Plaster"
-    },
-    "Trim": {
-     "triangles": 44,
-     "size": [
-      10.0,
-      4.0666,
-      1.3818
-     ],
-     "offset": [
-      0.0,
-      2.1867,
-      -0.1341
-     ],
-     "set": "SQ_TownTrim"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      2.1,
-      -0.35
-     ],
-     "size": [
-      10.0,
-      4.2,
-      0.75
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "tags": [
-    "cover"
-   ],
-   "kind": "stone",
-   "note": "wall round the flat roof, 4.2 high with the coping, wall side +z, roof side -z"
-  },
-  {
-   "name": "Tn_ParapetBroken",
-   "file": "Tn_ParapetBroken.fbx",
-   "family": "town",
-   "group": "roof",
-   "size": [
-    10.0,
-    2.9218,
-    2.5058
-   ],
-   "foot": -0.1018,
-   "triangles": 242,
-   "pivot": "wall, foot, middle",
-   "meshes": {
-    "Wall": {
-     "triangles": 36,
-     "size": [
-      10.0,
-      2.6,
-      0.7
-     ],
-     "offset": [
-      0.0,
-      1.3,
-      -0.35
-     ],
-     "set": "SQ_Plaster"
-    },
-    "Trim": {
-     "triangles": 206,
-     "size": [
-      9.2245,
-      2.9218,
-      2.5058
-     ],
-     "offset": [
-      -0.3878,
-      1.3591,
-      -0.2263
-     ],
-     "set": "SQ_TownTrim"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      -2.6,
-      1.3,
-      -0.35
-     ],
-     "size": [
-      4.8,
-      2.6,
-      0.75
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      2.4,
-      0.6,
-      -0.35
-     ],
-     "size": [
-      5.2,
-      1.2,
-      0.75
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "tags": [
-    "cover"
-   ],
-   "kind": "stone",
-   "note": "broken piece, a gap to climb through on the +x side"
-  },
-  {
-   "name": "Tn_ParapetPost",
-   "file": "Tn_ParapetPost.fbx",
-   "family": "town",
-   "group": "roof",
-   "size": [
-    1.35,
-    4.18,
-    1.35
-   ],
-   "foot": 0.0,
-   "triangles": 182,
-   "pivot": "wall, foot, middle",
-   "meshes": {
-    "Trim": {
-     "triangles": 182,
-     "size": [
-      1.35,
-      4.18,
-      1.35
-     ],
-     "offset": [
-      0.0,
-      2.09,
-      0.0
-     ],
-     "set": "SQ_TownTrim"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      1.6,
-      0.0
-     ],
-     "size": [
-      1.05,
-      3.2,
-      1.05
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "kind": "stone",
-   "note": "post for the corners of the parapet"
-  },
-  {
-   "name": "Tn_Quoin",
-   "file": "Tn_Quoin.fbx",
-   "family": "town",
-   "group": "corner",
-   "size": [
-    1.26,
-    10.0,
-    1.26
-   ],
-   "foot": 0.0,
-   "triangles": 360,
-   "pivot": "wall, foot, middle",
-   "meshes": {
-    "Trim": {
-     "triangles": 360,
-     "size": [
-      1.26,
-      10.0,
-      1.26
-     ],
-     "offset": [
-      -0.1,
-      5.0,
-      -0.1
-     ],
-     "set": "SQ_TownTrim"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      -0.1,
-      5.0,
-      -0.1
-     ],
-     "size": [
-      1.2,
-      10.0,
-      1.2
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "kind": "stone",
-   "note": "corner stones, 10 high. Pivot 0.45 inside of the house corner"
-  },
-  {
-   "name": "Tn_Eave",
-   "file": "Tn_Eave.fbx",
-   "family": "town",
-   "group": "top",
-   "size": [
-    10.0,
-    1.9294,
-    3.0923
-   ],
-   "foot": -1.6994,
-   "triangles": 302,
-   "pivot": "wall, foot, middle",
-   "meshes": {
-    "Trim": {
-     "triangles": 302,
-     "size": [
-      10.0,
-      1.9294,
-      3.0923
-     ],
-     "offset": [
-      0.0,
-      -0.7347,
-      1.5039
-     ],
-     "set": "SQ_TownTrim"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      -0.6,
-      1.5
-     ],
-     "size": [
-      10.0,
-      0.3,
-      3.1
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "kind": "stone",
-   "note": "small roof of old clay tiles over the ground floor, 10 wide, hangs at y -1.5 to 0.3, 3 deep"
-  },
-  {
-   "name": "Tn_Back",
-   "file": "Tn_Back.fbx",
-   "family": "town",
-   "group": "back",
-   "size": [
-    10.0,
-    10.0,
-    0.0
-   ],
-   "foot": 0.0,
-   "triangles": 2,
-   "pivot": "wall, foot, middle",
-   "meshes": {
-    "Wall": {
-     "triangles": 2,
-     "size": [
-      10.0,
-      10.0,
-      0.0
-     ],
-     "offset": [
-      0.0,
-      5.0,
-      0.0
-     ],
-     "set": "SQ_BackWall"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      5.0,
-      -0.4
-     ],
-     "size": [
-      10.0,
-      10.0,
-      0.8
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "kind": "stone",
-   "note": "raw block wall"
-  },
-  {
-   "name": "Tn_BackWindow",
-   "file": "Tn_BackWindow.fbx",
-   "family": "town",
-   "group": "back",
-   "size": [
-    10.0,
-    10.0,
-    0.9048
-   ],
-   "foot": 0.0,
-   "triangles": 150,
-   "pivot": "wall, foot, middle",
-   "meshes": {
-    "Wall": {
-     "triangles": 16,
-     "size": [
-      10.0,
-      10.0,
-      0.5
-     ],
-     "offset": [
-      0.0,
-      5.0,
-      -0.25
-     ],
-     "set": "SQ_BackWall"
-    },
-    "Trim": {
-     "triangles": 134,
-     "size": [
-      6.1276,
-      10.0,
-      0.8248
-     ],
-     "offset": [
-      -0.1838,
-      5.0,
-      -0.0076
-     ],
-     "set": "SQ_TownTrim"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      5.0,
-      -0.4
-     ],
-     "size": [
-      10.0,
-      10.0,
-      0.8
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "kind": "stone",
-   "note": "bath window with frosted slats, waste pipe"
-  },
-  {
-   "name": "Tn_BackDoor",
-   "file": "Tn_BackDoor.fbx",
-   "family": "town",
-   "group": "back",
-   "size": [
-    10.0,
-    10.0,
-    2.346
-   ],
-   "foot": 0.0,
-   "triangles": 248,
-   "pivot": "wall, foot, middle",
-   "meshes": {
-    "Wall": {
-     "triangles": 14,
-     "size": [
-      10.0,
-      10.0,
-      0.5
-     ],
-     "offset": [
-      0.0,
-      5.0,
-      -0.25
-     ],
-     "set": "SQ_BackWall"
-    },
-    "Trim": {
-     "triangles": 160,
-     "size": [
-      6.35,
-      10.0,
-      2.266
-     ],
-     "offset": [
-      -0.875,
-      5.0,
-      0.713
-     ],
-     "set": "SQ_TownTrim"
-    },
-    "Door": {
-     "triangles": 74,
-     "size": [
-      3.4,
-      6.94,
-      0.23
-     ],
-     "offset": [
-      0.0,
-      3.5,
-      -0.245
-     ],
-     "set": "SQ_TownTrim"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      -3.45,
-      5.0,
-      -0.4
-     ],
-     "size": [
-      3.1,
-      10.0,
-      0.8
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      3.45,
-      5.0,
-      -0.4
-     ],
-     "size": [
-      3.1,
-      10.0,
-      0.8
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      0.0,
-      8.6,
-      -0.4
-     ],
-     "size": [
-      3.8,
-      2.8,
-      0.8
-     ],
-     "yaw": 0.0
-    },
-    {
-     "at": [
-      0.0,
-      3.6,
-      -0.3
-     ],
-     "size": [
-      3.8,
-      7.2,
-      0.2
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "hinges": {
-    "Door": {
-     "at": [
-      -1.7,
-      0,
-      -0.3
-     ],
-     "axis": "y",
-     "closed": 0,
-     "open": 100
-    }
-   },
-   "kind": "stone",
-   "note": "steel door 3.8 x 7.2, meter, small tin roof"
-  },
-  {
-   "name": "Tn_BackPipes",
-   "file": "Tn_BackPipes.fbx",
-   "family": "town",
-   "group": "back",
-   "size": [
-    10.0,
-    10.0,
-    0.575
-   ],
-   "foot": 0.0,
-   "triangles": 138,
-   "pivot": "wall, foot, middle",
-   "meshes": {
-    "Wall": {
-     "triangles": 2,
-     "size": [
-      10.0,
-      10.0,
-      0.0
-     ],
-     "offset": [
-      0.0,
-      5.0,
-      0.0
-     ],
-     "set": "SQ_BackWall"
-    },
-    "Trim": {
-     "triangles": 136,
-     "size": [
-      6.8008,
-      10.0,
-      0.565
-     ],
-     "offset": [
-      0.3971,
-      5.0,
-      0.2925
-     ],
-     "set": "SQ_TownTrim"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      5.0,
-      -0.4
-     ],
-     "size": [
-      10.0,
-      10.0,
-      0.8
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "kind": "stone",
-   "note": "raw wall with pipes and boxes"
-  },
-  {
-   "name": "Tn_BackStair",
-   "file": "Tn_BackStair.fbx",
-   "family": "town",
-   "group": "back",
-   "size": [
-    10.0424,
-    13.25,
-    3.4
-   ],
-   "foot": 0.0,
-   "triangles": 190,
-   "pivot": "wall, foot, middle",
-   "meshes": {
-    "Wall": {
-     "triangles": 30,
-     "size": [
-      10.0,
-      10.0,
-      3.4
-     ],
-     "offset": [
-      0.0,
-      5.0,
-      1.7
-     ],
-     "set": "SQ_BackWall"
-    },
-    "Trim": {
-     "triangles": 160,
-     "size": [
-      10.0424,
-      13.25,
-      3.36
-     ],
-     "offset": [
-      0.0212,
-      6.625,
-      1.72
-     ],
-     "set": "SQ_TownTrim"
-    }
-   },
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      5.0,
-      1.7
-     ],
-     "size": [
-      14.14,
-      0.3,
-      3.4
-     ],
-     "yaw": 0.0
-    }
-   ],
-   "kind": "stone",
-   "attributes": {
-    "ramp": [
-     [
-      -5,
-      0,
-      1.7
-     ],
-     [
-      5,
-      10,
-      1.7
-     ]
-    ]
-   },
-   "note": "stair along the back wall, rises 10 from -x to +x, 3.4 wide, open below. Lay an invisible ramp over the steps"
-  },
-  {
    "name": "Rf_WaterTank",
    "file": "Rf_WaterTank.fbx",
    "family": "roof",
@@ -11743,6 +10007,1871 @@
    ],
    "kind": "metal",
    "note": "big board, one stands behind it (-z): walkway at y 4, struts, the picture on the front is bleached and has no words"
+  },
+  {
+   "name": "Tn_Wall",
+   "file": "Tn_Wall.fbx",
+   "family": "town",
+   "group": "front",
+   "size": [
+    10.0,
+    10.0,
+    0.035
+   ],
+   "foot": 0.0,
+   "triangles": 6,
+   "pivot": "wall, foot, middle",
+   "meshes": {
+    "Wall": {
+     "triangles": 2,
+     "size": [
+      10.0,
+      10.0,
+      0.0
+     ],
+     "offset": [
+      0.0,
+      5.0,
+      0.0
+     ],
+     "set": "SQ_Plaster",
+     "paint": "wall"
+    },
+    "Band": {
+     "triangles": 4,
+     "size": [
+      10.0,
+      3.0,
+      0.035
+     ],
+     "offset": [
+      0.0,
+      1.5,
+      0.0175
+     ],
+     "set": "SQ_TownTrim",
+     "paint": "band"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      5.0,
+      -0.4
+     ],
+     "size": [
+      10.0,
+      10.0,
+      0.8
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "stone",
+   "note": "plain wall, ground floor"
+  },
+  {
+   "name": "Tn_WallB",
+   "file": "Tn_WallB.fbx",
+   "family": "town",
+   "group": "front",
+   "size": [
+    10.0,
+    10.0,
+    0.035
+   ],
+   "foot": 0.0,
+   "triangles": 6,
+   "pivot": "wall, foot, middle",
+   "meshes": {
+    "Wall": {
+     "triangles": 2,
+     "size": [
+      10.0,
+      10.0,
+      0.0
+     ],
+     "offset": [
+      0.0,
+      5.0,
+      0.0
+     ],
+     "set": "SQ_Plaster",
+     "paint": "wall"
+    },
+    "Band": {
+     "triangles": 4,
+     "size": [
+      10.0,
+      3.0,
+      0.035
+     ],
+     "offset": [
+      0.0,
+      1.5,
+      0.0175
+     ],
+     "set": "SQ_TownTrim",
+     "paint": "band"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      5.0,
+      -0.4
+     ],
+     "size": [
+      10.0,
+      10.0,
+      0.8
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "stone",
+   "note": "plain wall, ground floor, other marks: put it beside Tn_Wall"
+  },
+  {
+   "name": "Tn_WallUp",
+   "file": "Tn_WallUp.fbx",
+   "family": "town",
+   "group": "front",
+   "size": [
+    10.0,
+    10.0,
+    0.0
+   ],
+   "foot": 0.0,
+   "triangles": 2,
+   "pivot": "wall, foot, middle",
+   "meshes": {
+    "Wall": {
+     "triangles": 2,
+     "size": [
+      10.0,
+      10.0,
+      0.0
+     ],
+     "offset": [
+      0.0,
+      5.0,
+      0.0
+     ],
+     "set": "SQ_Plaster",
+     "paint": "wall"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      5.0,
+      -0.4
+     ],
+     "size": [
+      10.0,
+      10.0,
+      0.8
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "stone",
+   "note": "plain wall, upper floor"
+  },
+  {
+   "name": "Tn_WallUpB",
+   "file": "Tn_WallUpB.fbx",
+   "family": "town",
+   "group": "front",
+   "size": [
+    10.0,
+    10.0,
+    0.0
+   ],
+   "foot": 0.0,
+   "triangles": 2,
+   "pivot": "wall, foot, middle",
+   "meshes": {
+    "Wall": {
+     "triangles": 2,
+     "size": [
+      10.0,
+      10.0,
+      0.0
+     ],
+     "offset": [
+      0.0,
+      5.0,
+      0.0
+     ],
+     "set": "SQ_Plaster",
+     "paint": "wall"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      5.0,
+      -0.4
+     ],
+     "size": [
+      10.0,
+      10.0,
+      0.8
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "stone",
+   "note": "plain wall, upper floor, other marks"
+  },
+  {
+   "name": "Tn_WindowUp",
+   "file": "Tn_WindowUp.fbx",
+   "family": "town",
+   "group": "front",
+   "size": [
+    10.0,
+    10.0,
+    1.07
+   ],
+   "foot": 0.0,
+   "triangles": 228,
+   "pivot": "wall, foot, middle",
+   "meshes": {
+    "Wall": {
+     "triangles": 16,
+     "size": [
+      10.0,
+      10.0,
+      0.55
+     ],
+     "offset": [
+      0.0,
+      5.0,
+      -0.275
+     ],
+     "set": "SQ_Plaster",
+     "paint": "wall"
+    },
+    "Trim": {
+     "triangles": 212,
+     "size": [
+      6.9365,
+      5.44,
+      1.07
+     ],
+     "offset": [
+      0.0396,
+      5.08,
+      -0.065
+     ],
+     "set": "SQ_TownTrim"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      5.0,
+      -0.4
+     ],
+     "size": [
+      10.0,
+      10.0,
+      0.8
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "stone",
+   "note": "window with shutters, upper floor"
+  },
+  {
+   "name": "Tn_WindowUpB",
+   "file": "Tn_WindowUpB.fbx",
+   "family": "town",
+   "group": "front",
+   "size": [
+    10.0,
+    10.0,
+    1.07
+   ],
+   "foot": 0.0,
+   "triangles": 158,
+   "pivot": "wall, foot, middle",
+   "meshes": {
+    "Wall": {
+     "triangles": 16,
+     "size": [
+      10.0,
+      10.0,
+      0.55
+     ],
+     "offset": [
+      0.0,
+      5.0,
+      -0.275
+     ],
+     "set": "SQ_Plaster",
+     "paint": "wall"
+    },
+    "Trim": {
+     "triangles": 142,
+     "size": [
+      4.3,
+      5.88,
+      1.07
+     ],
+     "offset": [
+      0.0,
+      5.3,
+      -0.065
+     ],
+     "set": "SQ_TownTrim"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      5.0,
+      -0.4
+     ],
+     "size": [
+      10.0,
+      10.0,
+      0.8
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "stone",
+   "note": "window with stone lintel, blind, upper floor"
+  },
+  {
+   "name": "Tn_Window",
+   "file": "Tn_Window.fbx",
+   "family": "town",
+   "group": "front",
+   "size": [
+    10.0,
+    10.0,
+    1.265
+   ],
+   "foot": 0.0,
+   "triangles": 316,
+   "pivot": "wall, foot, middle",
+   "meshes": {
+    "Wall": {
+     "triangles": 16,
+     "size": [
+      10.0,
+      10.0,
+      0.55
+     ],
+     "offset": [
+      0.0,
+      5.0,
+      -0.275
+     ],
+     "set": "SQ_Plaster",
+     "paint": "wall"
+    },
+    "Band": {
+     "triangles": 4,
+     "size": [
+      10.0,
+      3.0,
+      0.035
+     ],
+     "offset": [
+      0.0,
+      1.5,
+      0.0175
+     ],
+     "set": "SQ_TownTrim",
+     "paint": "band"
+    },
+    "Trim": {
+     "triangles": 296,
+     "size": [
+      4.1,
+      5.115,
+      1.265
+     ],
+     "offset": [
+      0.0,
+      5.3175,
+      0.0325
+     ],
+     "set": "SQ_TownTrim"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      5.0,
+      -0.4
+     ],
+     "size": [
+      10.0,
+      10.0,
+      0.8
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      5.35,
+      0.33
+     ],
+     "size": [
+      3.8,
+      5.1,
+      0.66
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "stone",
+   "note": "ground floor window behind iron bars"
+  },
+  {
+   "name": "Tn_Door",
+   "file": "Tn_Door.fbx",
+   "family": "town",
+   "group": "front",
+   "size": [
+    10.0,
+    10.0,
+    1.35
+   ],
+   "foot": 0.0,
+   "triangles": 390,
+   "pivot": "wall, foot, middle",
+   "meshes": {
+    "Wall": {
+     "triangles": 14,
+     "size": [
+      10.0,
+      10.0,
+      0.6
+     ],
+     "offset": [
+      0.0,
+      5.0,
+      -0.3
+     ],
+     "set": "SQ_Plaster",
+     "paint": "wall"
+    },
+    "Band": {
+     "triangles": 8,
+     "size": [
+      10.0,
+      3.0,
+      0.035
+     ],
+     "offset": [
+      0.0,
+      1.5,
+      0.0175
+     ],
+     "set": "SQ_TownTrim",
+     "paint": "band"
+    },
+    "Trim": {
+     "triangles": 92,
+     "size": [
+      5.9,
+      8.14,
+      1.34
+     ],
+     "offset": [
+      0.0,
+      4.07,
+      0.08
+     ],
+     "set": "SQ_TownTrim"
+    },
+    "Door": {
+     "triangles": 276,
+     "size": [
+      4.4,
+      7.4,
+      0.5246
+     ],
+     "offset": [
+      0.0,
+      3.74,
+      -0.2577
+     ],
+     "set": "SQ_TownTrim"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      -3.6,
+      5.0,
+      -0.4
+     ],
+     "size": [
+      2.8,
+      10.0,
+      0.8
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      3.6,
+      5.0,
+      -0.4
+     ],
+     "size": [
+      2.8,
+      10.0,
+      0.8
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      8.75,
+      -0.4
+     ],
+     "size": [
+      4.5,
+      2.5,
+      0.8
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      3.75,
+      -0.4
+     ],
+     "size": [
+      4.5,
+      7.5,
+      0.2
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "hinges": {
+    "Door": {
+     "at": [
+      -2.22,
+      0,
+      -0.4
+     ],
+     "axis": "y",
+     "closed": 0,
+     "open": 100
+    }
+   },
+   "kind": "stone",
+   "note": "house door, opening 4.5 x 7.5"
+  },
+  {
+   "name": "Tn_Shop",
+   "file": "Tn_Shop.fbx",
+   "family": "town",
+   "group": "front",
+   "size": [
+    10.0,
+    10.0,
+    1.195
+   ],
+   "foot": 0.0,
+   "triangles": 134,
+   "pivot": "wall, foot, middle",
+   "meshes": {
+    "Wall": {
+     "triangles": 14,
+     "size": [
+      10.0,
+      10.0,
+      0.7
+     ],
+     "offset": [
+      0.0,
+      5.0,
+      -0.35
+     ],
+     "set": "SQ_Plaster",
+     "paint": "wall"
+    },
+    "Band": {
+     "triangles": 8,
+     "size": [
+      10.0,
+      3.0,
+      0.035
+     ],
+     "offset": [
+      0.0,
+      1.5,
+      0.0175
+     ],
+     "set": "SQ_TownTrim",
+     "paint": "band"
+    },
+    "Trim": {
+     "triangles": 80,
+     "size": [
+      8.61,
+      9.025,
+      1.095
+     ],
+     "offset": [
+      -0.355,
+      4.5125,
+      -0.0525
+     ],
+     "set": "SQ_TownTrim"
+    },
+    "Shutter": {
+     "triangles": 32,
+     "size": [
+      7.2,
+      8.1,
+      0.19
+     ],
+     "offset": [
+      0.0,
+      4.05,
+      -0.165
+     ],
+     "set": "SQ_TownTrim"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      -4.35,
+      5.0,
+      -0.4
+     ],
+     "size": [
+      1.3,
+      10.0,
+      0.8
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      4.35,
+      5.0,
+      -0.4
+     ],
+     "size": [
+      1.3,
+      10.0,
+      0.8
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      9.05,
+      -0.4
+     ],
+     "size": [
+      7.4,
+      1.9,
+      0.8
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      4.05,
+      -0.25
+     ],
+     "size": [
+      7.4,
+      8.1,
+      0.2
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "hinges": {
+    "Shutter": {
+     "slide": [
+      0,
+      7.6,
+      0
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "axis": "y"
+    }
+   },
+   "kind": "stone",
+   "note": "shop, shutter down. The tin plate beside it counts the paid Fridays"
+  },
+  {
+   "name": "Tn_Balcony",
+   "file": "Tn_Balcony.fbx",
+   "family": "town",
+   "group": "front",
+   "size": [
+    10.0,
+    11.0,
+    2.525
+   ],
+   "foot": -1.0,
+   "triangles": 462,
+   "pivot": "wall, foot, middle",
+   "meshes": {
+    "Wall": {
+     "triangles": 16,
+     "size": [
+      10.0,
+      10.0,
+      0.55
+     ],
+     "offset": [
+      0.0,
+      5.0,
+      -0.275
+     ],
+     "set": "SQ_Plaster",
+     "paint": "wall"
+    },
+    "Trim": {
+     "triangles": 446,
+     "size": [
+      6.0,
+      9.24,
+      2.525
+     ],
+     "offset": [
+      0.0,
+      3.62,
+      0.6625
+     ],
+     "set": "SQ_TownTrim"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      5.0,
+      -0.4
+     ],
+     "size": [
+      10.0,
+      10.0,
+      0.8
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      0.1,
+      0.95
+     ],
+     "size": [
+      6.0,
+      0.36,
+      1.95
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      1.8,
+      1.8
+     ],
+     "size": [
+      5.8,
+      3.0,
+      0.12
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      -2.85,
+      1.8,
+      0.9
+     ],
+     "size": [
+      0.12,
+      3.0,
+      1.8
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      2.85,
+      1.8,
+      0.9
+     ],
+     "size": [
+      0.12,
+      3.0,
+      1.8
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "stone",
+   "note": "balcony with iron railing, floor of the balcony at y 0.28"
+  },
+  {
+   "name": "Tn_Arcade",
+   "file": "Tn_Arcade.fbx",
+   "family": "town",
+   "group": "front",
+   "size": [
+    10.18,
+    10.0,
+    1.76
+   ],
+   "foot": 0.0,
+   "triangles": 406,
+   "pivot": "wall, foot, middle",
+   "meshes": {
+    "Wall": {
+     "triangles": 66,
+     "size": [
+      10.0,
+      10.0,
+      1.5
+     ],
+     "offset": [
+      0.0,
+      5.0,
+      -0.75
+     ],
+     "set": "SQ_Plaster",
+     "paint": "wall"
+    },
+    "Trim": {
+     "triangles": 340,
+     "size": [
+      10.18,
+      9.74,
+      1.76
+     ],
+     "offset": [
+      0.0,
+      4.87,
+      -0.75
+     ],
+     "set": "SQ_TownTrim"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      -4.35,
+      5.0,
+      -0.75
+     ],
+     "size": [
+      1.3,
+      10.0,
+      1.5
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      4.35,
+      5.0,
+      -0.75
+     ],
+     "size": [
+      1.3,
+      10.0,
+      1.5
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      9.6,
+      -0.75
+     ],
+     "size": [
+      7.4,
+      0.8,
+      1.5
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "stone",
+   "note": "arcade, 1.5 thick, open underneath: way 7.4 wide, both sides finished"
+  },
+  {
+   "name": "Tn_Cornice",
+   "file": "Tn_Cornice.fbx",
+   "family": "town",
+   "group": "top",
+   "size": [
+    10.0,
+    1.14,
+    0.7
+   ],
+   "foot": 0.0,
+   "triangles": 36,
+   "pivot": "wall, foot, middle",
+   "meshes": {
+    "Trim": {
+     "triangles": 36,
+     "size": [
+      10.0,
+      1.14,
+      0.7
+     ],
+     "offset": [
+      0.0,
+      0.57,
+      0.35
+     ],
+     "set": "SQ_TownTrim"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.57,
+      0.3
+     ],
+     "size": [
+      10.0,
+      1.14,
+      0.7
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "stone",
+   "note": "cornice, 10 wide, 1.14 high, sits on the wall edge"
+  },
+  {
+   "name": "Tn_CorniceCorner",
+   "file": "Tn_CorniceCorner.fbx",
+   "family": "town",
+   "group": "top",
+   "size": [
+    0.7,
+    1.12,
+    0.7
+   ],
+   "foot": 0.0,
+   "triangles": 28,
+   "pivot": "wall, foot, middle",
+   "meshes": {
+    "Trim": {
+     "triangles": 28,
+     "size": [
+      0.7,
+      1.12,
+      0.7
+     ],
+     "offset": [
+      0.35,
+      0.56,
+      0.35
+     ],
+     "set": "SQ_TownTrim"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.35,
+      0.57,
+      0.35
+     ],
+     "size": [
+      0.7,
+      1.14,
+      0.7
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "stone",
+   "note": "outer corner of the cornice, pivot on the corner edge of the house"
+  },
+  {
+   "name": "Tn_Parapet",
+   "file": "Tn_Parapet.fbx",
+   "family": "town",
+   "group": "roof",
+   "size": [
+    10.0,
+    2.82,
+    1.3818
+   ],
+   "foot": 0.0,
+   "triangles": 48,
+   "pivot": "wall, foot, middle",
+   "meshes": {
+    "Wall": {
+     "triangles": 4,
+     "size": [
+      10.0,
+      2.6,
+      0.7
+     ],
+     "offset": [
+      0.0,
+      1.3,
+      -0.35
+     ],
+     "set": "SQ_Plaster",
+     "paint": "wall"
+    },
+    "Trim": {
+     "triangles": 44,
+     "size": [
+      10.0,
+      2.6666,
+      1.3818
+     ],
+     "offset": [
+      0.0,
+      1.4867,
+      -0.1341
+     ],
+     "set": "SQ_TownTrim"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.4,
+      -0.35
+     ],
+     "size": [
+      10.0,
+      2.8,
+      0.75
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "kind": "stone",
+   "note": "wall round the flat roof, 2.8 high with the coping, wall side +z, roof side -z"
+  },
+  {
+   "name": "Tn_ParapetHalf",
+   "file": "Tn_ParapetHalf.fbx",
+   "family": "town",
+   "group": "roof",
+   "size": [
+    5.0,
+    2.82,
+    1.3818
+   ],
+   "foot": 0.0,
+   "triangles": 34,
+   "pivot": "wall, foot, middle",
+   "meshes": {
+    "Wall": {
+     "triangles": 4,
+     "size": [
+      5.0,
+      2.6,
+      0.7
+     ],
+     "offset": [
+      0.0,
+      1.3,
+      -0.35
+     ],
+     "set": "SQ_Plaster",
+     "paint": "wall"
+    },
+    "Trim": {
+     "triangles": 30,
+     "size": [
+      5.0,
+      2.6666,
+      1.3818
+     ],
+     "offset": [
+      0.0,
+      1.4867,
+      -0.1341
+     ],
+     "set": "SQ_TownTrim"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.4,
+      -0.35
+     ],
+     "size": [
+      5.0,
+      2.8,
+      0.75
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "kind": "stone",
+   "note": "wall round the flat roof, 2.8 high with the coping, wall side +z, roof side -z"
+  },
+  {
+   "name": "Tn_ParapetLow",
+   "file": "Tn_ParapetLow.fbx",
+   "family": "town",
+   "group": "roof",
+   "size": [
+    10.0,
+    1.52,
+    0.95
+   ],
+   "foot": 0.0,
+   "triangles": 20,
+   "pivot": "wall, foot, middle",
+   "meshes": {
+    "Wall": {
+     "triangles": 4,
+     "size": [
+      10.0,
+      1.3,
+      0.7
+     ],
+     "offset": [
+      0.0,
+      0.65,
+      -0.35
+     ],
+     "set": "SQ_Plaster",
+     "paint": "wall"
+    },
+    "Trim": {
+     "triangles": 16,
+     "size": [
+      10.0,
+      0.24,
+      0.95
+     ],
+     "offset": [
+      0.0,
+      1.4,
+      -0.35
+     ],
+     "set": "SQ_TownTrim"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.75,
+      -0.35
+     ],
+     "size": [
+      10.0,
+      1.5,
+      0.75
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "stone",
+   "note": "wall round the flat roof, 1.5 high with the coping, wall side +z, roof side -z"
+  },
+  {
+   "name": "Tn_ParapetHigh",
+   "file": "Tn_ParapetHigh.fbx",
+   "family": "town",
+   "group": "roof",
+   "size": [
+    10.0,
+    4.22,
+    1.3818
+   ],
+   "foot": 0.0,
+   "triangles": 48,
+   "pivot": "wall, foot, middle",
+   "meshes": {
+    "Wall": {
+     "triangles": 4,
+     "size": [
+      10.0,
+      4.0,
+      0.7
+     ],
+     "offset": [
+      0.0,
+      2.0,
+      -0.35
+     ],
+     "set": "SQ_Plaster",
+     "paint": "wall"
+    },
+    "Trim": {
+     "triangles": 44,
+     "size": [
+      10.0,
+      4.0666,
+      1.3818
+     ],
+     "offset": [
+      0.0,
+      2.1867,
+      -0.1341
+     ],
+     "set": "SQ_TownTrim"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      2.1,
+      -0.35
+     ],
+     "size": [
+      10.0,
+      4.2,
+      0.75
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "kind": "stone",
+   "note": "wall round the flat roof, 4.2 high with the coping, wall side +z, roof side -z"
+  },
+  {
+   "name": "Tn_ParapetBroken",
+   "file": "Tn_ParapetBroken.fbx",
+   "family": "town",
+   "group": "roof",
+   "size": [
+    10.0,
+    2.9218,
+    2.5058
+   ],
+   "foot": -0.1018,
+   "triangles": 242,
+   "pivot": "wall, foot, middle",
+   "meshes": {
+    "Wall": {
+     "triangles": 36,
+     "size": [
+      10.0,
+      2.6,
+      0.7
+     ],
+     "offset": [
+      0.0,
+      1.3,
+      -0.35
+     ],
+     "set": "SQ_Plaster",
+     "paint": "wall"
+    },
+    "Trim": {
+     "triangles": 206,
+     "size": [
+      9.2245,
+      2.9218,
+      2.5058
+     ],
+     "offset": [
+      -0.3878,
+      1.3591,
+      -0.2263
+     ],
+     "set": "SQ_TownTrim"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      -2.6,
+      1.3,
+      -0.35
+     ],
+     "size": [
+      4.8,
+      2.6,
+      0.75
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      2.4,
+      0.6,
+      -0.35
+     ],
+     "size": [
+      5.2,
+      1.2,
+      0.75
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "kind": "stone",
+   "note": "broken piece, a gap to climb through on the +x side"
+  },
+  {
+   "name": "Tn_ParapetPost",
+   "file": "Tn_ParapetPost.fbx",
+   "family": "town",
+   "group": "roof",
+   "size": [
+    1.35,
+    4.18,
+    1.35
+   ],
+   "foot": 0.0,
+   "triangles": 182,
+   "pivot": "wall, foot, middle",
+   "meshes": {
+    "Trim": {
+     "triangles": 182,
+     "size": [
+      1.35,
+      4.18,
+      1.35
+     ],
+     "offset": [
+      0.0,
+      2.09,
+      0.0
+     ],
+     "set": "SQ_TownTrim"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.6,
+      0.0
+     ],
+     "size": [
+      1.05,
+      3.2,
+      1.05
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "stone",
+   "note": "post for the corners of the parapet"
+  },
+  {
+   "name": "Tn_Quoin",
+   "file": "Tn_Quoin.fbx",
+   "family": "town",
+   "group": "corner",
+   "size": [
+    1.26,
+    10.0,
+    1.26
+   ],
+   "foot": 0.0,
+   "triangles": 360,
+   "pivot": "wall, foot, middle",
+   "meshes": {
+    "Trim": {
+     "triangles": 360,
+     "size": [
+      1.26,
+      10.0,
+      1.26
+     ],
+     "offset": [
+      -0.1,
+      5.0,
+      -0.1
+     ],
+     "set": "SQ_TownTrim"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      -0.1,
+      5.0,
+      -0.1
+     ],
+     "size": [
+      1.2,
+      10.0,
+      1.2
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "stone",
+   "note": "corner stones, 10 high. Pivot 0.45 inside of the house corner"
+  },
+  {
+   "name": "Tn_Eave",
+   "file": "Tn_Eave.fbx",
+   "family": "town",
+   "group": "top",
+   "size": [
+    10.0,
+    1.9294,
+    3.0923
+   ],
+   "foot": -1.6994,
+   "triangles": 302,
+   "pivot": "wall, foot, middle",
+   "meshes": {
+    "Trim": {
+     "triangles": 302,
+     "size": [
+      10.0,
+      1.9294,
+      3.0923
+     ],
+     "offset": [
+      0.0,
+      -0.7347,
+      1.5039
+     ],
+     "set": "SQ_TownTrim"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      -0.6,
+      1.5
+     ],
+     "size": [
+      10.0,
+      0.3,
+      3.1
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "stone",
+   "note": "small roof of old clay tiles over the ground floor, 10 wide, hangs at y -1.5 to 0.3, 3 deep"
+  },
+  {
+   "name": "Tn_Back",
+   "file": "Tn_Back.fbx",
+   "family": "town",
+   "group": "back",
+   "size": [
+    10.0,
+    10.0,
+    0.0
+   ],
+   "foot": 0.0,
+   "triangles": 2,
+   "pivot": "wall, foot, middle",
+   "meshes": {
+    "Wall": {
+     "triangles": 2,
+     "size": [
+      10.0,
+      10.0,
+      0.0
+     ],
+     "offset": [
+      0.0,
+      5.0,
+      0.0
+     ],
+     "set": "SQ_BackWall"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      5.0,
+      -0.4
+     ],
+     "size": [
+      10.0,
+      10.0,
+      0.8
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "stone",
+   "note": "raw block wall"
+  },
+  {
+   "name": "Tn_BackWindow",
+   "file": "Tn_BackWindow.fbx",
+   "family": "town",
+   "group": "back",
+   "size": [
+    10.0,
+    10.0,
+    0.9048
+   ],
+   "foot": 0.0,
+   "triangles": 150,
+   "pivot": "wall, foot, middle",
+   "meshes": {
+    "Wall": {
+     "triangles": 16,
+     "size": [
+      10.0,
+      10.0,
+      0.5
+     ],
+     "offset": [
+      0.0,
+      5.0,
+      -0.25
+     ],
+     "set": "SQ_BackWall"
+    },
+    "Trim": {
+     "triangles": 134,
+     "size": [
+      6.1276,
+      10.0,
+      0.8248
+     ],
+     "offset": [
+      -0.1838,
+      5.0,
+      -0.0076
+     ],
+     "set": "SQ_TownTrim"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      5.0,
+      -0.4
+     ],
+     "size": [
+      10.0,
+      10.0,
+      0.8
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "stone",
+   "note": "bath window with frosted slats, waste pipe"
+  },
+  {
+   "name": "Tn_BackDoor",
+   "file": "Tn_BackDoor.fbx",
+   "family": "town",
+   "group": "back",
+   "size": [
+    10.0,
+    10.0,
+    2.346
+   ],
+   "foot": 0.0,
+   "triangles": 248,
+   "pivot": "wall, foot, middle",
+   "meshes": {
+    "Wall": {
+     "triangles": 14,
+     "size": [
+      10.0,
+      10.0,
+      0.5
+     ],
+     "offset": [
+      0.0,
+      5.0,
+      -0.25
+     ],
+     "set": "SQ_BackWall"
+    },
+    "Trim": {
+     "triangles": 160,
+     "size": [
+      6.65,
+      10.0,
+      2.266
+     ],
+     "offset": [
+      -0.725,
+      5.0,
+      0.713
+     ],
+     "set": "SQ_TownTrim"
+    },
+    "Door": {
+     "triangles": 74,
+     "size": [
+      4.08,
+      7.22,
+      0.23
+     ],
+     "offset": [
+      0.0,
+      3.65,
+      -0.245
+     ],
+     "set": "SQ_TownTrim"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      -3.63,
+      5.0,
+      -0.4
+     ],
+     "size": [
+      2.75,
+      10.0,
+      0.8
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      3.63,
+      5.0,
+      -0.4
+     ],
+     "size": [
+      2.75,
+      10.0,
+      0.8
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      8.75,
+      -0.4
+     ],
+     "size": [
+      4.5,
+      2.5,
+      0.8
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      3.75,
+      -0.3
+     ],
+     "size": [
+      4.5,
+      7.5,
+      0.2
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "hinges": {
+    "Door": {
+     "at": [
+      -2.04,
+      0,
+      -0.3
+     ],
+     "axis": "y",
+     "closed": 0,
+     "open": 100
+    }
+   },
+   "kind": "stone",
+   "note": "steel door, opening 4.5 x 7.5, meter, small tin roof"
+  },
+  {
+   "name": "Tn_BackPipes",
+   "file": "Tn_BackPipes.fbx",
+   "family": "town",
+   "group": "back",
+   "size": [
+    10.0,
+    10.0,
+    0.575
+   ],
+   "foot": 0.0,
+   "triangles": 138,
+   "pivot": "wall, foot, middle",
+   "meshes": {
+    "Wall": {
+     "triangles": 2,
+     "size": [
+      10.0,
+      10.0,
+      0.0
+     ],
+     "offset": [
+      0.0,
+      5.0,
+      0.0
+     ],
+     "set": "SQ_BackWall"
+    },
+    "Trim": {
+     "triangles": 136,
+     "size": [
+      6.8008,
+      10.0,
+      0.565
+     ],
+     "offset": [
+      0.3971,
+      5.0,
+      0.2925
+     ],
+     "set": "SQ_TownTrim"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      5.0,
+      -0.4
+     ],
+     "size": [
+      10.0,
+      10.0,
+      0.8
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "stone",
+   "note": "raw wall with pipes and boxes"
+  },
+  {
+   "name": "Tn_BackStair",
+   "file": "Tn_BackStair.fbx",
+   "family": "town",
+   "group": "back",
+   "size": [
+    10.0424,
+    13.25,
+    3.4
+   ],
+   "foot": 0.0,
+   "triangles": 190,
+   "pivot": "wall, foot, middle",
+   "meshes": {
+    "Wall": {
+     "triangles": 30,
+     "size": [
+      10.0,
+      10.0,
+      3.4
+     ],
+     "offset": [
+      0.0,
+      5.0,
+      1.7
+     ],
+     "set": "SQ_BackWall"
+    },
+    "Trim": {
+     "triangles": 160,
+     "size": [
+      10.0424,
+      13.25,
+      3.36
+     ],
+     "offset": [
+      0.0212,
+      6.625,
+      1.72
+     ],
+     "set": "SQ_TownTrim"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      5.0,
+      1.7
+     ],
+     "size": [
+      14.14,
+      0.3,
+      3.4
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "stone",
+   "attributes": {
+    "ramp": [
+     [
+      -5,
+      0,
+      1.7
+     ],
+     [
+      5,
+      10,
+      1.7
+     ]
+    ]
+   },
+   "note": "stair along the back wall, rises 10 from -x to +x, 3.4 wide, open below. Lay an invisible ramp over the steps"
   }
  ]
 }

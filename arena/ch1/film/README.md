@@ -63,7 +63,7 @@ In the real engine:
 ```
 python3 film/tools/preview.py stills out.jpg S02@3.4 S14@2.7
 python3 film/tools/preview.py stills out.jpg S02@3.4 S02@3.4+torch.bright=4 S02@3.4+air.Exposure=.2    light is found by looking
-python3 film/tools/preview.py film out.mp4 0 125.35 --fps 12
+python3 film/tools/preview.py film out.mp4 0 125.35 --fps 15
 python3 film/tools/preview.py scene home out.mp4 8
 ```
 

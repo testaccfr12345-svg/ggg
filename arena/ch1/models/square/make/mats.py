@@ -7,7 +7,7 @@ DU = (158, 140, 112)   # dust of the street
 MUD = (96, 80, 60)
 
 
-def surf(g, col=(120, 120, 120), rough=.55, photo=None, tile=4, pmix=.7, pcol=0, by='q', turn=False, st=(1, 1), bump=.012, big=.14, bigf=.5, speck=.05, fine=.0015, rust=0, rustcol=(.70, .64, .58), wear=0, wearcol=(118, 120, 122), weard=.045,
+def surf(g, col=(120, 120, 120), rough=.55, photo=None, tile=4, pmix=.7, pcol=0, by='q', turn=False, st=(1, 1), bump=.012, big=.14, bigf=.5, speck=.05, fine=.0015, rust=0, rustcol=(1, 1, 1), wear=0, wearcol=(118, 120, 122), weard=.045,
          grime=.5, grimecol=GR, drip=.25, foot=0, footcol=MUD, dust=.2, dustcol=DU, ao=.5, sun=0, metal=0, wearmetal=None, layers=(), seed=0):
     n = g.size; y = g.p[:, 1]; up = g.n[:, 1]; B = np.repeat(L3(col)[None], n, 0); H = np.zeros(n, F); R = np.full(n, rough, F); M = np.full(n, metal, F)
     if photo:
@@ -22,7 +22,7 @@ def surf(g, col=(120, 120, 120), rough=.55, photo=None, tile=4, pmix=.7, pcol=0,
         B = mix(B, L3(wearcol) * (1 + (g.noise(30, 2, 21) - .5) * .5)[:, None], w); R = R - .08 * w; H -= w * .003; M = np.maximum(M, w * (metal if wearmetal is None else wearmetal))
     if rust:   # it starts at edges, seams and low ends, eats into the plate in some regions only, stains the paint around it and runs down
         zone = g.noise(.42, 3, 14 + seed); low = 1 - step(g.ao, .35, .85); t = g.noise(2.6, 8, 4 + seed) * .62 + zone * .55 + e * .20 + low * .16; th = 1.02 - .52 * rust ** .8; r = step(t, th - .012, th + .03); halo = step(t, th - .13, th + .02)
-        c, h, _, _ = g.photo('acg:Rust006', 2.6, 'p'); q = step(g.noise(3.6, 4, 6 + seed, (1, .07, 1)), .52, .80) * step(zone, .42, .75) * rust * .75 * (1 - np.abs(up)); st_ = L3((126, 74, 44)); B = mix(B, B * .45 + st_ * .55, np.maximum(q, halo * .55))
+        c, h, _, mc = g.photo('acg:Rust006', 2.6, 'p'); c = mix(c * 1.3, L3((140, 92, 60)) * np.clip(lum(c) / lum(mc), .35, 2.0)[:, None], .55); q = step(g.noise(3.6, 4, 6 + seed, (1, .07, 1)), .52, .80) * step(zone, .42, .75) * rust * .75 * (1 - np.abs(up)); st_ = L3((126, 74, 44)); B = mix(B, B * .45 + st_ * .55, np.maximum(q, halo * .55))
         B = mix(B, c * np.array(rustcol, F) * (.80 + .45 * g.noise(6, 4, 15 + seed))[:, None], r * .95); R = R + .28 * r + .10 * halo * (1 - r); H += r * (.001 + .009 * (h - .45)); M = M * (1 - np.maximum(r, halo * .5))
     if drip: q = step(g.noise(4.5, 4, 5 + seed, (1, .07, 1)), .50, .76) * drip * (1 - np.abs(up)); B = mix(B, B * .35 + L3(grimecol) * .3, q); R = R + .1 * q
     if grime:

@@ -286,7 +286,7 @@ def plan(places, repo, out=PACKAGE, kinds=tuple(KINDS)):
     for u in sorted(units):
         e = table.get(u)
         if e is None or e["kind"] not in KINDS:  # fonts, animations, meshes that never were in a file of ours
-            refused.update({n: "a mesh without a model file, Roblox takes only models" for n in units[u] if table[n]["fake"]})
+            refused.update({n: f"{table[n]['kind']} on its own, only pictures, sounds and models can go up" for n in units[u] if table[n]["fake"]})
             continue
         if not e["fake"]:
             if e["id"] in ours and content(e) not in (None, ours[e["id"]]):
@@ -442,6 +442,7 @@ def take(files, repo):
             elif x["state"] != "later":
                 open_ += x["names"]
     gone, ours, count, back, changed = {x.get("id") for x in known.refused.values()} - {None}, known.ours(), defaultdict(int), [], []
+    went_up = {n for x in known.done.values() for n in x["names"]}
     with Tables() as t:
         for d, n, e in t.all():
             if e["kind"] not in KINDS:
@@ -455,7 +456,7 @@ def take(files, repo):
             h = content(e)
             x = known.done.get(h) if h else next((x for x in known.done.values() if n in x["names"] and known.numbers.get(str(e["id"])) == x["id"]), None)
             if x is None or x["kind"] != e["kind"]:
-                if not e["fake"] and h:
+                if h and h not in known.refused and (n in went_up or not e["fake"]):
                     changed.append(n)
                 continue
             if e["fake"] or e["id"] != x["id"]:

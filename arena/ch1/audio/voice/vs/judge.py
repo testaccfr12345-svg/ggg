@@ -139,14 +139,96 @@ class Words:
         so = ort.SessionOptions()
         so.intra_op_num_threads = THREADS
         so.inter_op_num_threads = 1
-        self.m = onnx_asr.load_model("nemo-parakeet-tdt-0.6b-v2", os.path.join(MODELS, "parakeet"), quantization="int8",
-                                     sess_options=so, providers=["CPUExecutionProvider"])
+        m = onnx_asr.load_model("nemo-parakeet-tdt-0.6b-v2", os.path.join(MODELS, "parakeet"), quantization="int8",
+                                sess_options=so, providers=["CPUExecutionProvider"])
+        self.m = m.with_timestamps()
 
-    def hear(self, x, sr):
+    def timed(self, x, sr):
+        """-> text, [(word, start, end)] in seconds."""
         x = A.resample(x, sr, 16000)
         m = np.max(np.abs(x)) if len(x) else 0
         pad = np.zeros(int(0.3 * 16000), np.float32)
-        return self.m.recognize(np.concatenate([pad, x * (0.7 / m) if m > 0 else x, pad]), sample_rate=16000).strip()
+        r = self.m.recognize(np.concatenate([pad, x * (0.7 / m) if m > 0 else x, pad]), sample_rate=16000)
+        out = []
+        for tok, a, b in zip(r.tokens or [], r.timestamps or [], r.end_timestamps or r.timestamps or []):
+            w = tok.strip(" \u2581").replace("’", "'")
+            if out and w == "'":                                 # he ' s
+                out[-1][0] += w
+            if not re.search(r"[A-Za-z0-9]", w):
+                continue
+            if out and not tok.startswith((" ", "\u2581")):
+                out[-1][0] += w
+                out[-1][2] = b - 0.3
+            else:
+                out.append([w, a - 0.3, b - 0.3])
+        return r.text.strip(), [tuple(w) for w in out]
+
+    def hear(self, x, sr):
+        return self.timed(x, sr)[0]
+
+
+def quietest(x, sr, a, b):
+    """The most silent place between a and b seconds -> where, how many dB under the loud level."""
+    d, h, w = A.frames_db(x, sr, 0.03, 0.005)
+    i, j = max(0, int(a * sr / h)), min(len(d), int(b * sr / h) + 1)
+    if j <= i:
+        i, j = max(0, min(i, len(d) - 1)), max(1, min(i + 1, len(d)))
+    k = i + int(np.argmin(d[i:j]))
+    return (k * h + w / 2) / sr, float(np.percentile(d, 95) - d[k])
+
+
+def cut_carrier(x, sr, timed, carrier, behind):
+    """Takes the few words of the line out of "No. Seven birds flew over the river." (behind) or "The river was quiet. No."
+    -> sound, words, how silent the place of the cut is (dB)   or None when the second sentence was not found."""
+    key, heard = norm_words(carrier), [norm_words(w)[:1] or [""] for w, _, _ in timed]
+    n, best = len(heard), None
+    for i in range(n):                                          # where does the carrier begin (behind) or end
+        piece = [heard[k][0] for k in (range(i, min(n, i + 3)) if behind else range(max(0, i - 2), i + 1))]
+        want = key[:3] if behind else key[-3:]
+        s = sum(_ratio(a, b) for a, b in zip(piece, want)) if len(piece) == len(want) else 0.0
+        if best is None or s > best[0]:
+            best = (s, i)
+    if best is None or best[0] < 2.1:
+        return None
+    i = best[1]
+    if behind:
+        if i < 1:
+            return None
+        at, deep = quietest(x, sr, timed[i - 1][1] + 0.08, timed[i][1] + 0.04)
+        return x[: int(at * sr)], " ".join(w for w, _, _ in timed[:i]), deep
+    if i + 1 >= n:
+        return None
+    at, deep = quietest(x, sr, timed[i][1] + 0.08, timed[i + 1][1] + 0.04)
+    return x[int(at * sr):], " ".join(w for w, _, _ in timed[i + 1:]), deep
+
+
+def add_pauses(x, sr, timed, text, gaps):
+    """gaps = [(words before it, seconds)]: makes the natural gap between two words as long as the script asks for."""
+    count, ends = 0, []
+    for k, (w, _, _) in enumerate(timed):
+        count += len(norm_words(w))
+        ends.append((count, k))
+    for before, seconds in sorted(gaps, reverse=True):
+        want = len(norm_words(" ".join(text.split()[:before])))
+        k = next((k for c, k in ends if c >= want), None)
+        if k is None or k + 1 >= len(timed):
+            continue
+        at, _ = quietest(x, sr, timed[k][1] + 0.08, timed[k + 1][1] + 0.04)
+        d, h, _ = A.frames_db(x, sr, 0.02, 0.005)
+        thr, i = np.percentile(d, 95) - 32, min(len(d) - 1, int(at * sr / h))
+        a = b = i
+        while a > 0 and d[a - 1] < thr:
+            a -= 1
+        while b + 1 < len(d) and d[b + 1] < thr:
+            b += 1
+        add = int(max(0.0, seconds - (b - a) * h / sr) * sr)
+        c, f = int(at * sr), int(0.01 * sr)
+        if add > f and f < c < len(x) - f:
+            l, r = x[:c].copy(), x[c:].copy()
+            l[-f:] *= np.linspace(1, 0, f)
+            r[:f] *= np.linspace(0, 1, f)
+            x = np.concatenate([l, np.zeros(add, x.dtype), r])
+    return x
 
 
 # ---------------------------------------------------------------- who is speaking

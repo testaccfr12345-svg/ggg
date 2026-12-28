@@ -5,7 +5,7 @@
 Right in the picture = +x, down = +z. Top the lane, then the shop, the street, at the bottom Sal. Studs, y up. The street has the numbers of Map_M1: road -0.6, sidewalks and floors 0, Marco's front at z -60, Sal's front at z 0.
 **In the shop** the script and the film count from the middle of the roll door: +z street, +x right seen from the street. Map = shop + (18.05, 0, -60).
 
-Everything stands in `data.py`. After a change: `python3 make.py` (layout.json, `src/shared/Look/Map_Hideout.lua`, plan.png, the tables here, a walk to every mark), then `tools/build.py OUT.rbxl --map Map_Hideout`. Build step: `build/51_map_hideout.lua`. Models that are not in the asset table yet are grey boxes of their size and turn into the model by themselves at the next build (`python3 make.py assets` puts them into the table).
+Everything stands in `data.py`. After a change: `python3 make.py` (layout.json, `src/shared/Look/Map_Hideout.lua`, plan.png, the tables here, a walk to every mark), then `tools/build.py OUT.rbxl --map Map_Hideout`. Build step: `build/51_map_hideout.lua`. `python3 see.py OUT.jpg [names]` draws it without the engine in half a minute (sun, lamps, shadows, all pictures; its light is not Roblox's), `--at x,y,z --look x,y,z --visit H4 --flags a,b --time h4_monday` from anywhere. Models that are not in the asset table yet are grey boxes of their size and turn into the model by themselves at the next build (`python3 make.py assets` puts them into the table).
 
 ## How the place works
 - **From the street** he sees through the lifted door: left the wall of tool outlines with his guns under Marco's lamp, in the middle the burnt pickup under the hole its fire made in the ceiling, right the pillar with the calendar and behind it the bench. Sal's red DINER sign is the landmark outside, straight over the road.
@@ -21,29 +21,29 @@ At the start of a visit set its flags: `for _, f in require(RS.Look.Map_Hideout)
 <!-- visits -->
 |Visit|flags to set at the start|things that are only there then|
 |---|---|---|
-|H1|`v1` `v123`|ToolCutters, BenchCanOpen, BenchCanFull1, Backpack|
-|H2|`v123` `v2` `v23456`|ToolStrap, PhoneTito, BenchCanOpen, BenchCanFull1, BackpackFloor, Case, SaltSteps|
-|H3|`v123` `v23456` `v3`|ToolTorch, PhoneTito, BenchCanOpen, BenchCanFull1, BenchCanFull2, BackpackFloor|
-|H4|`v23456` `v4` `v456`|ToolScope, CoatHers, PhoneTito, BackpackFloor, WrenchTape|
-|H5|`v23456` `v456` `v5` `v56`|ToolPliers, CoatHers, PhoneTito, BackpackFloor, WrenchTape|
-|H6|`v23456` `v456` `v56` `v6`|CoatHers, PhoneTito, SeatCrate, BackpackFloor, NewsMine, NewsHers, WrenchTape|
+|H1|`H1` `v1` `v123`|BenchCanOpen, BenchCanFull1, Backpack|
+|H2|`H2` `v123` `v2` `v23456`|PhoneTito, BenchCanOpen, BenchCanFull1, BackpackFloor, SaltSteps|
+|H3|`H3` `v123` `v23456` `v3`|PhoneTito, BenchCanOpen, BenchCanFull1, BenchCanFull2, BackpackFloor|
+|H4|`H4` `v23456` `v4` `v456`|CoatHers, PhoneTito, BackpackFloor|
+|H5|`H5` `v23456` `v456` `v5` `v56`|CoatHers, PhoneTito, BackpackFloor|
+|H6|`H6` `v23456` `v456` `v56` `v6`|CoatHers, PhoneTito, SeatCrate, BackpackFloor, NewsMine, NewsHers|
 <!-- end -->
 
 |Visit, beat|starts at|flags at the start besides|what he does: use > flag|who, where|
 |---|---|---|---|---|
 |H1_cart|`CART`|`shutter`, `photo1` if found|`cart` > cartIn · `order` > orderHung · `news` > newsHung · `calendar` > calendarHung · `gun_USP` > gun_USP (hangs in the outline of the big wrench) · `phone` · `cot`|-|
-|H1_honk|`EVENING`|H1_cart's, `phoneAtCot`, `salLight`, `salBlinds`, `salCup`, shutter shut|`phoneCot` · `tool`, `tape` > tape1 · `shutter` · `van`|ROSA `VanSeat` · SPY `DinerWindow` (table at Sal's window)|
-|H2_salt|`SALT`|shutter shut, lamp off, `canSpare`|`shutter` · `lamp` > lamp · `canDoor` > canAtDoor (canSpare away) · `pictures` > pictures1 to 4 one after the other · `tito` · `lamp` off · `slat`: spyPhone for a second · `cot`|SPY `WindowOver`: only `spyPhone`|
-|H2_broom|`BROOM`|`salBlinds`, `salCup`|`shutter` · `tool`, `tape` > tape2 · `case` · `van`|SAL `SalCurb` > `SalCurb2` > `SalDoorIn`, you `CurbYou`|
-|H3|`FRAME`|`frameThere`, shutter shut|`shutter` · `frame` (frameThere away) · `nail3` > photo3 · `notebook` > notebookPinned · `phone` · `clock` · `tool`, `tape` > tape3 · `van`|-|
+|H1_honk|`EVENING`|H1_cart's, `tool1`, `phoneAtCot`, `salLight`, `salBlinds`, `salCup`, shutter shut|`phoneCot` · `tool` (tool1 away), `tape` > tape1 · `shutter` · `van`|ROSA `VanSeat` · SPY `DinerWindow` (table at Sal's window)|
+|H2_salt|`SALT`|shutter shut, lamp off, `case`, `canSpare`|`shutter` · `lamp` > lamp · `canDoor` > canAtDoor (canSpare away) · `pictures` > pictures1 to 4 one after the other · `tito` · `lamp` off · `slat`: spyPhone for a second · `cot`|SPY `WindowOver`: only `spyPhone`|
+|H2_broom|`BROOM`|`tool2`, `case`, `salBlinds`, `salCup`|`shutter` · `tool`, `tape` > tape2 · `case` (case away) · `van`|SAL `SalCurb` > `SalCurb2` > `SalDoorIn`, you `CurbYou`|
+|H3|`FRAME`|`frameThere`, `tool3`, shutter shut|`shutter` · `frame` (frameThere away) · `nail3` > photo3 · `notebook` > notebookPinned · `phone` · `clock` · `tool`, `tape` > tape3 · `van`|-|
 |H4_stool|`STOOL`|`herThings`, `lamp`, `lampHers`, `newsElena`|`cap` > capOnHook · `newsElena` · she sits down: `StoolMarco`, up: `ElenaUp`, papers: herPapers|ELENA `ElenaLaptop`, radio: `ElenaRadio` and you `RadioYou`|
-|H4_doors|`DOORS`|`shutter`, `vanBack`, `ladder`, `wrenchThere`|`greaseL`, `greaseR` (marks `HingeL`, `HingeR`)|ROSA `VanBackSeat` · SAL `SalCurb`|
-|H4_front|`FRONT`|`herThings`, `lamp`, `lampHers`|`front` > pinDoor or pinRoof (photo: frontHung) · `tool`, `tape` > tape4 · night: `NIGHT`, flag `night`, `stool` > stoolGiven · `van`|ELENA `ElenaBoard` > `ElenaLaptop`, sits on `ElenaStool`|
-|H5_names|`NAMES`|`herThings`, `stoolGiven`, `ladder`, `wrenchThere`, `money`, `names1` to 3 by bags, env_shoe env_laundry env_sal, `eightDrawer` or `eightLaptop`|`pay_shoe` `pay_laundry` `pay_sal` > paid_... · `drawer`|ELENA `ElenaBench` > `ElenaOut1` 2 3 · ROSA `RosaSill`|
+|H4_doors|`DOORS`|`shutter`, `vanBack`, `ladder`, `wrenchThere`, `wrenchTape`|`greaseL`, `greaseR` (marks `HingeL`, `HingeR`)|ROSA `VanBackSeat` · SAL `SalCurb`|
+|H4_front|`FRONT`|`herThings`, `tool4`, `lamp`, `lampHers`|`front` > pinDoor or pinRoof (photo: frontHung) · `tool`, `tape` > tape4 · night: `NIGHT`, flag `night`, `stool` > stoolGiven · `van`|ELENA `ElenaBoard` > `ElenaLaptop`, sits on `ElenaStool`|
+|H5_names|`NAMES`|`herThings`, `stoolGiven`, `ladder`, `wrenchThere`, `wrenchTape`, `money`, `names1` to 3 by bags, env_shoe env_laundry env_sal, `eightDrawer` or `eightLaptop`|`pay_shoe` `pay_laundry` `pay_sal` > paid_... · `drawer`|ELENA `ElenaBench` > `ElenaOut1` 2 3 · ROSA `RosaSill`|
 |H5_vise|`VISE`|`herPhone`|`vise` twice > phoneInVise, viseShut · `photo4pin` > photo4Pinned|-|
 |H5_counter|`COUNTER`|`cross`, `salLight`, `salClosed` (chairs on the tables), `salVisit`|`salDoor` > salDoor · `envelope` > envelopeDown · cansOut · bagPacked · `bag`|SAL `SalCounter`, under it `SalUnder`, you `CounterYou`|
-|H5_bag|`BAG`|`salBlinds`, `lamp`|`shutter` · `bagDown` > bagOnBench · `food` > foodGiven, dentedYours, dentedHers · `tool`, `tape` > tape5 · `van`|ELENA `ElenaVise`, `ElenaBench` · SAL `SalBlinds`|
-|H6_nut|`NUT`|`cross`, `herThings`, `lampHers`, `stoolGiven`, `phoneInVise`, `ladder`, `wrenchThere`, `salLight`, `salBlinds`|`wrench` > tape6 · `nut`, `bolt` > nutOnSign (mark `SignYou`)|ROSA `VanSeat`|
+|H5_bag|`BAG`|`tool5`, `salBlinds`, `lamp`|`shutter` · `bagDown` > bagOnBench · `food` > foodGiven, dentedYours, dentedHers · `tool`, `tape` > tape5 · `van`|ELENA `ElenaVise`, `ElenaBench` · SAL `SalBlinds`|
+|H6_nut|`NUT`|`cross`, `herThings`, `lampHers`, `stoolGiven`, `phoneInVise`, `ladder`, `wrenchThere`, `wrenchTape`, `salLight`, `salBlinds`|`wrench` (wrenchTape away) · `nut`, `bolt` > nutOnSign (mark `SignYou`)|ROSA `VanSeat`|
 |H6_say|`SAY`|`photo4OnBench`, newsHung and newsElena away|`shutterDown` · `seat` (mark `SeatYou`) · `light` · newsTurned|ELENA `ElenaStool` · FRIDAY `FridayFrom` > `Curb` > `CurbStep`, then camOff|
 |after|`AFTER`|`photo5` `photo6` by what he found|`nail4` 5 6 > photo4 5 6 · `wrenchWall` > wrenchHung · `gun_DEAGLEGOLD` · `write` > crooked|-|
 
@@ -90,7 +90,7 @@ Yellow in the picture = checkpoints and starts (capital letters), names of the s
 |`VISE`|22.8, 0, -70.2|4.7, -10.2|26.1, -70.2|
 |`COUNTER`|18.4, 0, -57.6|0.3, 2.4|-18, 0|
 |`BAG`|-21.5, 0, -2.6||18, -60|
-|`NUT`|9.6, 0, -47.4||12.2, -53|
+|`NUT`|19.4, 0, -47.6||12.2, -52.6|
 |`SAY`|18.6, 0, -56.6|0.6, 3.4|22.1, -70|
 |`AFTER`|17.4, 0, -63|-0.6, -3|22.1, -74|
 |`CartPush`|17.6, 0, -53.6|-0.4, 6.4|16.9, -58|
@@ -108,12 +108,12 @@ Yellow in the picture = checkpoints and starts (capital letters), names of the s
 |`ClockYou`|14.7, 0, -78.2|-3.4, -18.2|12.1, -78.4|
 |`PhotoWall`|18.8, 0, -84.1|0.7, -24.1|18.8, -86|
 |`BackDoorYou`|25.4, 0, -83|7.4, -23|26.2, -87|
-|`SeatYou` (seat 1.63 high)|23.1, 0, -75.5|5, -15.5|28.4, -75.5|
+|`SeatYou` (seat 1.63 high)|23.1, 0, -75|5, -15|28.4, -75.7|
 |`ShutterIn`|13.4, 0, -62.6|-4.6, -2.6|11.7, -61|
 |`LaneDoor`|26.6, 0, -90.4||12, -93|
 |`LaneShoot`|21, 0, -93.2||-3, -93.2|
 |`CurbYou`|3.5, 0, -46.4||-9.5, -13.4|
-|`VanDoor`|12.8, 0, -46.6||12.8, -40|
+|`VanDoor`|21.8, 0, -46.6||21.8, -40|
 |`HingeL`|15.6, 0, -52.9|-2.5, 7.1|16, -50.6|
 |`HingeR`|21.6, 0, -52.9|3.6, 7.1|21.2, -50.6|
 |`SalDoorOut`|-21.5, 0, -2.6||-21.5, 4|
@@ -128,12 +128,12 @@ Yellow in the picture = checkpoints and starts (capital letters), names of the s
 |`SalDoorIn`|-21.5, 0, 3.4||-21.5, -3|
 |`DinerWindow` (seat 1.62 high)|-15.8, 0, 3.6||-10, 3.6|
 |`WindowOver`|-14.5, 10.2, 2.2||15, -60|
-|`VanSeat` (seat)|13.4, 2.8, -38||0, -38|
-|`VanSeatYou` (seat)|13.4, 2.8, -41.2||0, -41.2|
+|`VanSeat` (seat)|22.4, 2.8, -38||0, -38|
+|`VanSeatYou` (seat)|22.4, 2.8, -41.2||0, -41.2|
 |`VanBackSeat` (seat)|17, 3.2, -37.9||17, 0|
 |`RosaSill`|19.2, 0, -59.2|1.2, 0.8|19.2, -66|
-|`ElenaLaptop`|28.4, 0, -75.5|10.3, -15.5|25.1, -75.5|
-|`ElenaStool` (seat 1.72 high)|28.4, 0, -75.5|10.3, -15.5|23.1, -75.5|
+|`ElenaLaptop`|28.4, 0, -76.4|10.3, -16.4|25.1, -76.7|
+|`ElenaStool` (seat 1.72 high)|28.4, 0, -75.9|10.3, -15.9|23.1, -75.1|
 |`StoolMarco` (seat 1.72 high)|28.4, 0, -71.2|10.3, -11.2|25.1, -71.2|
 |`ElenaUp`|28.4, 0, -73|10.3, -13|25.1, -73|
 |`ElenaBench`|28.4, 0, -73.6|10.3, -13.6|25.1, -73.6|
@@ -172,13 +172,13 @@ Yellow in the picture = checkpoints and starts (capital letters), names of the s
 |`photo4`|TAKE PHOTO|19.4, 5.4, -85.8|Photo True · Need photo4 · Again True · Always True · Reach 5|
 |`photo5`|TAKE PHOTO|20.8, 5.4, -85.8|Photo True · Need photo5 · Again True · Always True · Reach 5|
 |`photo6`|TAKE PHOTO|22.1, 5.4, -85.8|Photo True · Need photo6 · Again True · Always True · Reach 5|
-|`phone`|READ PHONE|25.1, 3.4, -72.6|Again True|
+|`phone`|READ PHONE|25.1, 3.4, -72|Again True|
 |`tito`|READ TITO'S PHONE|25.8, 3.4, -70.9|Again True|
 |`cans`|SET UP CANS|21, 2.6, -93.2|Again True|
 |`cot`|SLEEP (hold 0.8 s)|12.8, 2, -82.4||
 |`tool`|TAKE|14.7, 3.4, -64.4|Reach 6.5|
 |`tape`|PEEL (hold 0.8 s)|14.7, 3.5, -64.4|Reach 6.5 · Again True|
-|`van`|GET IN|12.8, 3.4, -44.2|Reach 7 · Need van|
+|`van`|GET IN|21.8, 3.4, -44.2|Reach 7 · Need van|
 |`cart`|PUSH (hold 3.2 s)|17.4, 3.2, -55.8|Flag cartIn · Reach 7|
 |`order`|HANG WORK ORDER|29.8, 5.3, -74.4|Reach 6.5|
 |`news`|HANG NEWSPAPER|29.8, 7.4, -73.1|Reach 6.5|
@@ -213,8 +213,8 @@ Yellow in the picture = checkpoints and starts (capital letters), names of the s
 |`nut`|TAKE NUT|12.2, 10.6, -52.1|Reach 8|
 |`bolt`|HOLD (hold 4.5 s)|12.2, 10.6, -52.1|Reach 8|
 |`shutterDown`|PULL DOWN (hold 1 s)|11.8, 4.6, -61.3||
-|`seat`|SIT|23.1, 1.7, -75.5||
-|`light`|LIGHT|25.4, 3.4, -75.5|Reach 8|
+|`seat`|SIT|23.1, 1.7, -75||
+|`light`|LIGHT|25.4, 3.4, -74.9|Reach 8|
 |`nail4`|HANG PHOTO|19.4, 5.6, -85.8||
 |`nail5`|HANG PHOTO|20.8, 5.6, -85.8||
 |`nail6`|HANG PHOTO|22.1, 5.6, -85.8||
@@ -235,6 +235,7 @@ Yellow in the picture = checkpoints and starts (capital letters), names of the s
 |`cansOut`|SalCans (show)|
 |`capOnHook`|Cap (show)|
 |`cartIn`|Cart (slide), CartBody (solid)|
+|`case`|Case (show)|
 |`crooked`|Crooked (show)|
 |`cross`|edge Curb (goes away)|
 |`dentedHers`|CanDentedHers (show)|
@@ -308,11 +309,16 @@ Yellow in the picture = checkpoints and starts (capital letters), names of the s
 |`tape3`|Tape3 (show)|
 |`tape4`|Tape4 (show)|
 |`tape5`|Tape5 (show)|
-|`tape6`|WrenchTape (hide)|
+|`tool1`|ToolCutters (show)|
+|`tool2`|ToolStrap (show)|
+|`tool3`|ToolTorch (show)|
+|`tool4`|ToolScope (show)|
+|`tool5`|ToolPliers (show)|
 |`van`|Van (car)|
 |`vanBack`|VanBack (show)|
 |`viseShut`|ViseLever (lever)|
 |`wrenchHung`|WrenchHung (show)|
+|`wrenchTape`|WrenchTape (show)|
 |`wrenchThere`|Wrench (show)|
 <!-- end -->
 
@@ -339,9 +345,9 @@ Folder `Cams`: a part each, its CFrame is the camera.
 |`Calendar`|22.6, 5, -65.4|25.6, 5.2, -65.9|
 |`GunWall`|15.4, 4.6, -68.4|10.1, 5.2, -68.4|
 |`Board`|27.2, 4.6, -71.7|29.9, 5.8, -71.7|
-|`Bench`|22.2, 4.6, -69.4|26.4, 3.4, -74.4|
+|`Bench`|22.2, 4.6, -69|26.4, 3.4, -74.4|
 |`Vise`|22.9, 4.7, -69.7|24.6, 3.8, -70.2|
-|`Say`|23.1, 3.6, -75.5|28.4, 3.6, -75.5|
+|`Say`|23.1, 3.6, -75|28.4, 4.1, -75.9|
 |`Counter`|-18.6, 4.5, 7|-18.6, 4.4, 13|
 |`Street`|18.6, 4.3, -21.8|18.6, 6.6, -60|
 |`StreetFar`|18.6, 4.3, -1|18.6, 6.4, -60|

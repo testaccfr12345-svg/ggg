@@ -65,7 +65,7 @@ end
 -- ===== things in his hands =====
 local NAMES = { -- where they may lie in RS.Things
 	phone = { "Phone", "It_Phone" }, handset = { "Handset" }, light = { "Torch", "It_Torch" }, box = { "Box", "CardboardBox" }, bag = { "MoneyBag", "Bag" }, knife = { "Knife" }, laptop = { "Laptop", "It_Laptop" },
-	book = { "Notebook", "It_Notebook" }, paper = { "Paper", "It_Letter" }, cup = { "Mug", "It_Mug" }, key = { "Keys", "It_Keys" }, radio = { "Radio" }, coin = { "Coin" }, hat = { "Hat" }, broom = { "Broom" }, umbrella = { "Umbrella" },
+	book = { "Notebook", "It_Notebook" }, paper = { "Paper", "It_Letter" }, cup = { "Mug", "It_Mug" }, key = { "Keys", "It_Keys" }, radio = { "Radio" }, coin = { "Coin" }, hat = { "Hat" }, broom = { "Broom" }, umbrella = { "Umbrella" }, sack = { "Sack", "SaltSackA" }, shovel = { "Shovel" },
 }
 local DARK, STEEL, WOOD, CARD, CLOTH, WHITE = Color3.fromRGB(26, 27, 30), Color3.fromRGB(128, 130, 134), Color3.fromRGB(104, 74, 48), Color3.fromRGB(150, 116, 78), Color3.fromRGB(44, 50, 42), Color3.fromRGB(214, 208, 196)
 local M = Enum.Material
@@ -84,6 +84,8 @@ local BLOCKS = { -- plain stand-ins: size, place, colour, material, shape
 	radio = { { V3(0.26, 0.62, 0.16), ZERO, DARK, M.SmoothPlastic }, { V3(0.05, 0.40, 0.05), V3(0.08, 0.48, 0), DARK, M.SmoothPlastic } },
 	coin = { { V3(0.03, 0.14, 0.14), ZERO, STEEL, M.Metal, nil, true } },
 	broom = { { V3(0.10, 4.30, 0.10), V3(0, -0.50, 0), WOOD, M.Wood }, { V3(1.20, 0.34, 0.24), V3(0, -2.80, 0), DARK, M.Fabric } },
+	sack = { { V3(0.95, 0.62, 1.90), ZERO, Color3.fromRGB(188, 180, 160), M.Fabric } },
+	shovel = { { V3(0.10, 3.60, 0.10), V3(0, -0.20, 0), WOOD, M.Wood }, { V3(0.80, 1.00, 0.10), V3(0, -2.40, 0), STEEL, M.Metal } },
 	umbrella = { { V3(0.07, 3.30, 0.07), V3(0, 1.20, 0), DARK, M.Metal }, { V3(3.4, 0.10, 3.4), V3(0, 2.70, 0), DARK, M.Fabric }, { V3(2.0, 0.24, 2.0), V3(0, 2.84, 0), DARK, M.Fabric } },
 }
 local GUNS = { pistol = "USP", lightpistol = "USP", rifle = "AKM", shotgun = "R870", uzi = "UZI" }
@@ -252,6 +254,48 @@ local function give(r, name, arm) -- a new thing on this arm
 	end
 end
 
+-- a man with a gun who takes a phone, a torch or somebody's hand: rifle and shotgun hang on his back meanwhile, the Uzi at his side, the pistol is in the belt (not seen). Seen from the chest
+local function lying(at, look, up)
+	local right = look:Cross(up).Unit
+	return CFrame.fromMatrix(at, right, right:Cross(look).Unit, -look.Unit)
+end
+local SLING = {
+	rifle = lying(V3(-0.30, 0.42, 0.74), V3(0.52, -0.85, 0.04), V3(0.85, 0.52, 0)), shotgun = lying(V3(-0.30, 0.42, 0.74), V3(0.52, -0.85, 0.04), V3(0.85, 0.52, 0)),
+	uzi = lying(V3(1.02, -0.42, -0.62), V3(0.05, -0.99, -0.10), V3(0, -0.10, 0.99)),
+}
+local function sling(r, J, dt) -- his own gun, while something else is in his right hand. Back in the hand it comes on the short way
+	local own = r.a.Gun and Moves.gunOf(r.m)
+	local body = own and own.PrimaryPart
+	local grip = body and body:FindFirstChild("Grip")
+	if not grip then
+		return
+	end
+	local kind = KIND[r.a.Gun]
+	local away = J.thing ~= nil and r.held ~= own and SLING[kind]
+	if away then
+		away = J.rs:Inverse() * away
+		if not r.slung then
+			r.slung, r.slingT = true, 0
+		end
+	elseif r.slung then
+		r.slung, r.slingT = nil, 0
+	end
+	local goal = away or r.held == own and J.grip
+	if not goal then
+		return
+	end
+	if r.slingT then
+		r.slingT += dt
+		local k = r.slingT / 0.45
+		if k >= 1 then
+			r.slingT = nil
+		else
+			goal = grip.C0:Lerp(goal, 1 - math.exp(-9 * dt * (1 + 2 * k)))
+		end
+	end
+	grip.C0 = goal
+end
+
 -- ===== one more person =====
 local function thicker(m, torso) -- jacket and legs are equally thick blocks: a bent leg came out at his belly (see SoldierAnim, one of us does it, once)
 	if m:GetAttribute("Jacket") then
@@ -288,7 +332,7 @@ local function find(m)
 	local a = m:GetAttributes()
 	return {
 		m = m, hrp = hrp, torso = t, head = head, hum = m:FindFirstChildOfClass("Humanoid"), j = j, a = a, who = a.Who or m.Name, life = Life.new(m), scale = m:GetScale(),
-		q = { ground = ground }, talk = {}, acc = 0, slot = math.random(0, 11), new = true, contacts = 0, measureAt = 0, posture = nil,
+		q = { ground = ground }, talk = {}, acc = 0, slot = math.random(0, 11), new = true, contacts = 0, measureAt = 0,
 	}
 end
 local function gone(m)
@@ -673,6 +717,7 @@ local function magazine(r, J, root) -- while he reloads: a new one in his left h
 		r.newMag.CFrame = root * J.newMag * CF(-G.mag) * r.magAt
 	end
 end
+local unknown = {}
 local function step(r, dt, now)
 	local a, q, s, life = r.a, r.q, r.scale, r.life
 	local at = r.hrp.CFrame
@@ -681,11 +726,15 @@ local function step(r, dt, now)
 	local car = a.Car
 	local ride
 	if car then
-		local model = Places.thing(car)
-		if model and model:IsA("Model") then
+		if r.carName ~= car or not (r.car and r.car.Parent) and now > (r.carNew or 0) then
+			local x = Places.thing(car)
+			r.carName, r.carNew, r.car, r.carSeat = car, now + 0.5, x and x:IsA("Model") and x or nil, nil
+		end
+		local model = r.car
+		if model then
 			ride = model:GetPivot()
-			if r.carSeat ~= a.Seat or r.car ~= model then
-				r.carSeat, r.car, r.carRel = a.Seat, model, Drive.seat(model, a.Seat)
+			if r.carSeat ~= a.Seat then
+				r.carSeat, r.carRel = a.Seat, Drive.seat(model, a.Seat)
 				local wheel = model:FindFirstChild("SteeringWheel", true) or model:FindFirstChild("Wheel_Steer", true)
 				r.wheel = wheel and wheel:IsA("PVInstance") and wheel or nil
 			end
@@ -752,9 +801,12 @@ local function step(r, dt, now)
 		q.ground = r.close and not ride and ground or nil
 	end
 	-- a new thing to touch, or he has come to it now
-	local key = (a.Act or "") .. "/" .. (pose or "")
-	if key ~= r.posture then
-		r.posture, r.measured = key, nil
+	if a.Act ~= r.doing or a.Pose ~= r.posture or a.ActAt ~= r.since then
+		r.doing, r.posture, r.since, r.measured = a.Act, a.Pose, a.ActAt, nil
+		if a.Act and not Life.ACTS[a.Act] and not Life.POSES[a.Act] and not unknown[a.Act] then
+			unknown[a.Act] = true
+			warn("[People] nobody knows the act " .. tostring(a.Act))
+		end
 	end
 	if r.measured == nil or r.measured ~= true and now > r.measureAt and (at.Position - r.measured).Magnitude > 0.05 then
 		r.measureAt = now + 0.35
@@ -813,10 +865,15 @@ local function step(r, dt, now)
 			drop(r)
 		end
 	end
+	if a.Gun then
+		sling(r, J, dt)
+	end
 	if r.held and r.grip then
 		if r.grip.Parent then
-			r.grip.C0 = s == 1 and J.grip or J.grip.Rotation + J.grip.Position * s
-			visible(r, J.seen ~= false and not a.Disarmed)
+			if r.held ~= r.ownGun then -- his own one: sling, and SoldierAnim says whether it is seen
+				r.grip.C0 = s == 1 and J.grip or J.grip.Rotation + J.grip.Position * s
+				visible(r, J.seen ~= false)
+			end
 			magazine(r, J, moved * root)
 		else
 			r.held, r.grip, r.heldName = nil, nil, nil -- somebody took it out of his hand

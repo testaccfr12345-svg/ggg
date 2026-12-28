@@ -1,5 +1,5 @@
--- runs: walk falls pause quit lost
--- plays the part LAB (client). workspace attribute Run_ = "walk" (start to the menu after LAB2) | "falls" (a fall at every checkpoint) | "pause" | "quit" (quit and CONTINUE at every checkpoint) | "lost" (the clock runs out: back to an earlier checkpoint)
+-- runs: walk falls pause quit lost again
+-- plays the part LAB (client). workspace attribute Run_ = "walk" (start to the menu after LAB2) | "falls" (a fall at every checkpoint) | "pause" | "quit" (quit and CONTINUE at every checkpoint) | "lost" (the clock runs out: back to an earlier checkpoint) | "again" (AGAIN on the end screen)
 -- MissionClient does the talking with the director, the bot walks, uses and looks. "WRONG ..." = something is not as it has to be: tests/run.py counts them
 local RS = game:GetService("ReplicatedStorage")
 local player = T.plr()
@@ -33,16 +33,19 @@ function P.yard()
 	look(Vector3.new(8, 6, 21)) wait4(function() return flag("sawSign") end, 5, "look:sign")
 	walk({ -20, 32 }, { 0, 34 }, { 20, 32 }, { 6, 30 }) wait4(function() return told["count:sides:2"] end, 3, "two boxes with one name")
 	walk({ -8, 40 }) ; game:GetService("ReplicatedStorage"):WaitForChild("Struck"):Fire(map().Props.Sheet, "step", Vector3.new(-8, 0.1, 40))
-	RS.Struck:Fire(map().Props.ParkedCar.Body, "bullet", Vector3.new(-26, 2, 43), -Vector3.zAxis)
-	local fan, cam, dog, can = map().Moving.Fan:FindFirstChild("Blade"), map().Props.Camera.Head, map().Moving.DogDoor.Leaf, map().Props.Can
-	local was, saw, shut = fan.CFrame, cam.CFrame, dog.CFrame walk({ -8, 34 }) is("the fan turns", (fan.CFrame.UpVector - was.UpVector).Magnitude > 0.01, true) is("the camera looks after him", (cam.CFrame.LookVector - saw.LookVector).Magnitude > 0.05, true)
-	RS.Struck:Fire(can, "bullet", can.Position, -Vector3.xAxis) local moved, e = 0, os.clock() + 2.5 repeat task.wait() check() moved = math.max(moved, (dog.CFrame.LookVector - shut.LookVector).Magnitude) until os.clock() > e
-	is("the can lies on the ground", can.Position.Y < 0.6, true) is("the dog shakes its door", moved > 0.003, true)
+	local dog = map().Moving.DogDoor.Leaf local shut, moved, e = dog.CFrame, 0, os.clock() + 2.5
+	RS.Struck:Fire(map().Props.ParkedCar.Body, "bullet", Vector3.new(-26, 2, 43), -Vector3.zAxis) -- its alarm wakes the dog too
+	repeat task.wait() check() moved = math.max(moved, (dog.CFrame.LookVector - shut.LookVector).Magnitude) until os.clock() > e is("the dog shakes its door", moved > 0.003, true)
+	local fan, cam, can = map().Moving.Fan:FindFirstChild("Blade"), map().Props.Camera.Head, map().Props.Can
+	local was, saw = fan.CFrame, cam.CFrame T.look(Vector3.new(-30, 6, 30), 0.2) nap(0.3) local chain, sign = map().Props.Chain, map().Props.LooseSign local c0, tilt, e0 = chain.CFrame, 0, os.clock() + 5.5
+	repeat task.wait() check() tilt = math.max(tilt, math.abs(sign.CFrame.RightVector.Y)) until os.clock() > e0 is("the chain swings", (chain.CFrame.UpVector - c0.UpVector).Magnitude > 0.001, true) is("the sign knocks", tilt > 0.01, true)
+	walk({ -8, 34 }) is("the fan turns", (fan.CFrame.UpVector - was.UpVector).Magnitude > 0.01, true) is("the camera looks after him", (cam.CFrame.LookVector - saw.LookVector).Magnitude > 0.05, true)
+	RS.Struck:Fire(can, "bullet", can.Position, -Vector3.xAxis) nap(2.5) is("the can lies on the ground", can.Position.Y < 0.6, true)
 	walk({ 0, 25 }) end
 function P.room()
 	is("door shut", map().Moving.Door.Leaf.CanCollide, true)
 	walk({ 0, 24 }) use("door1") nap(1.2) is("door open", map().Moving.Door.Leaf.CanCollide, false)
-	is("door turned", math.abs(map().Moving.Door.Leaf.Position.X) > 1.5, true)
+	is("door turned", math.abs(map().Moving.Door.Leaf.Position.X) > 1.5, true) is("its handle went along", (map().Moving.Door.Handle.Bar.Position - map().Moving.Door.Leaf.Position).Magnitude < 2.6, true)
 	walk({ 0, 14 }, { 6, 12 }) use("shutter1", true) -- the key is missing: no word
 	use("key") wait4(function() return player.Backpack:FindFirstChild("Knife") end, 3, "the knife") nap(0.3) is("the key is gone", map().Props.Key.LocalTransparencyModifier, 1)
 	use("box") nap(0.5) use("box") wait4(function() return told["count:boxes:2"] end, 3, "a box twice")
@@ -91,6 +94,7 @@ local function on(what, a, b)
 			out(string.format("END %s %.0f s, falls %d, seen %d, papers %d of %d, after %s |", b.title, b.time, b.falls, b.seen, b.papers[1], b.papers[2], b.after and b.after.id or "-"), table.concat(s, ", "))
 			is("papers", b.papers[1], 1)
 			local book = ask:InvokeServer("book") is("done", book.done.LAB, true) is("fact", book.facts.paid, true) is("kept flag", book.facts.solved, true) is("side seen", book.facts.sawSide, true) is("said nothing", book.facts.saidNothing, true) is("secret with its part", book.secrets["LAB:S1"], true) is("photo with its part", book.photos["LAB:P1"], true)
+			if KIND == "again" and ends == 1 then task.delay(1, function() out("AGAIN") remote:FireServer("restart", workspace:GetAttribute("Run")) end) return end
 			task.delay(1, function() out("NEXT") remote:FireServer("next") end)
 		elseif a == "menu" and ends > 0 then _G.DONE = true out("DONE") ask:InvokeServer("done") end
 	elseif what == "beat" then

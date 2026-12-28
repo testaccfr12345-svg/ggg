@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""run.py TEST [name=value ...] [--place P.rbxl] [--secs N] [--client] [--watch N]: runs tests/brains/TEST.lua as a script of the server in the empty place and prints what it says.
+"""run.py TEST [name=value ...] [+ TEST ...] [--place P.rbxl] [--secs N] [--client] [--watch N]: runs tests/brains/TEST.lua as a script of the server in the empty place and prints what it says.
 The place: tools/build.py OUT.rbxl --map none. Values come into the test as W.<name> (numbers or words). Without pictures it takes about as long as the game time; --watch N makes N pictures a second.
 life.luau needs no engine: lune run tests/brains/life.luau"""
-import argparse, re, sys
+import argparse, os, re, sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "tools"))
@@ -18,8 +18,7 @@ def quote(text):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("test")
-    p.add_argument("values", nargs="*")
+    p.add_argument("test", nargs="+", help="TEST name=value ... + TEST name=value ...   several tests one after the other in one engine")
     p.add_argument("--place", default=str(core.SCRATCH / "brains/t1.rbxl"))
     p.add_argument("--secs", type=float)
     p.add_argument("--fps", type=int, default=30)
@@ -32,20 +31,36 @@ def main():
     p.add_argument("--limit", type=int, default=600)
     p.add_argument("--all", action="store_true", help="also the lines TRK")
     a = p.parse_args()
-    test, lib = (HERE / f"{a.test}.lua").read_text(), (HERE / "lib.lua").read_text()
-    values = ["%s = %s" % (k, v if re.fullmatch(r"-?[\d.]+|true|false", v) else '"%s"' % v) for k, v in (x.split("=", 1) for x in a.values)]
-    head = "local W = { " + ", ".join(values) + " }\n"
-    code, n = head + lib + test, (head + lib).count("\n")
-    secs = a.secs or float((re.search(r"^-- secs (\d+)", test, re.M) or [0, 60])[1])
-    # as a script of the game, not of the harness: only so it has the same modules in its hands
-    code = 'local RS = game:GetService("ReplicatedStorage") for _, x in { { "Look", "Yard", "return _G.YardLook" }, { "Missions", "YARD", "return _G.YardMission" } } do ' \
-        'local f = RS:FindFirstChild(x[1]) or Instance.new("Folder") f.Name, f.Parent = x[1], RS local m = Instance.new("ModuleScript") m.Name, m.Source, m.Parent = x[2], x[3], f end\n' \
-        'local s = Instance.new("Script") s.Name = "BrainTest" s.Source = ' + quote(code) + ' s.Parent = game:GetService("ServerScriptService")\n' \
-        'T.untilTrue(function() return workspace:GetAttribute("TestOver") ~= nil end, 1e9) task.wait(0.1) T.stop(workspace:GetAttribute("TestOver"))\n'
+    jobs, first = [[]], (HERE / "lib.lua").read_text()
+    for x in a.test:
+        if x == "+":
+            jobs.append([])
+        else:
+            jobs[-1].append(x)
     box = core.RUNS / "brains"
     box.mkdir(parents=True, exist_ok=True)
-    f = box / f"{a.test}_{'_'.join(a.values) or 'all'}.lua".replace("/", "")
+    code, secs, heads = "", 0, []
+    for i, job in enumerate(jobs, 1):
+        test, lib = (HERE / f"{job[0]}.lua").read_text(), first
+        for x in re.findall(r"^-- use (\w+)", test, re.M):
+            lib += "local %s = (function()\n%s\nreturn L end)()\n" % (x, (HERE / f"{x}.lua").read_text())
+        values = [f"i = {i}"] + ["%s = %s" % (k, v if re.fullmatch(r"-?[\d.]+|true|false", v) else '"%s"' % v) for k, v in (x.split("=", 1) for x in job[1:])]
+        head = "local W = { " + ", ".join(values) + " }\n"
+        heads.append((job[0], (head + lib).count("\n")))
+        length = float((re.search(r"^-- secs (\d+)", test, re.M) or [0, 60])[1])
+        secs += length + 1
+        # as scripts of the game, not of the harness: only so they have the same modules in their hands
+        code += f'print("===== {" ".join(job)}")\n' \
+            f'local RS = game:GetService("ReplicatedStorage") for _, x in {{ {{ "Look", "Yard{i}", "return _G.YardLook{i}" }}, {{ "Missions", "YARD{i}", "return _G.YardMission{i}" }} }} do ' \
+            'local f = RS:FindFirstChild(x[1]) or Instance.new("Folder") f.Name, f.Parent = x[1], RS local m = Instance.new("ModuleScript") m.Name, m.Source, m.Parent = x[2], x[3], f end\n' \
+            f'do local s = Instance.new("Script") s.Name = "BrainTest{i}" s.Source = ' + quote(head + lib + test) + ' s.Parent = game:GetService("ServerScriptService") end\n' \
+            f'local stop = os.clock() + {length} repeat task.wait() until workspace:GetAttribute("TestOver") ~= nil or os.clock() > stop\n' \
+            f'if workspace:GetAttribute("TestOver") == nil then print("BAD the time of this test is up") end\n' \
+            + ('task.wait(0.3) workspace:SetAttribute("TestOver", nil)\n' if i < len(jobs) else 'task.wait(0.1) T.stop(tostring(workspace:GetAttribute("TestOver")))\n')
+    secs = a.secs or secs
+    f = box / ("_".join(j[0] for j in jobs) + f"_{os.getpid()}.lua")
     f.write_text(code)
+    a.test = "+".join(j[0] for j in jobs)
     more = {}
     if a.watch:
         more = dict(quick=False, watch=a.watch, look=a.look)
@@ -64,7 +79,7 @@ def main():
         more["client"] = [f"{box / 'cam.lua'}@0.4"]
     if a.out:
         more["out"] = a.out
-    if a.test == "cost":  # what SoldierAnim takes of a picture (BindToRenderStep 198)
+    if "cost" in a.test:  # what SoldierAnim takes of a picture (BindToRenderStep 198)
         probe = box / "probe.lua"
         probe.write_text("""local RunService = game:GetService("RunService")
 local list, c = {}, 0
@@ -83,7 +98,7 @@ print(string.format("RESULT client: middle %.2f ms a picture, half of them under
     mine = r"BrainTest|Senses|Stealth|SoldierA|SoldierL|SoldierM|SoldierF|GuardCam|Barks|Sweep"
     errors = [e for e in r["errors"] if re.search(mine, e[0])]
     for t, k in errors:
-        print("ERROR", k, re.sub(r"BrainTest:(\d+)", lambda m: f"{a.test}.lua:{int(m[1]) - n}", t)[:900])
+        print("ERROR", k, re.sub(r"BrainTest(\d+)(?::|', Line )(\d+)", lambda m: f"{heads[int(m[1]) - 1][0]}.lua:{int(m[2]) - heads[int(m[1]) - 1][1]}", t)[:900])
     for t, k in r["errors"]:
         if (t, k) not in [tuple(e) for e in errors]:
             print("error of others", k, t[:160].replace("\n", " "))
@@ -91,8 +106,8 @@ print(string.format("RESULT client: middle %.2f ms a picture, half of them under
         if re.search(mine, t):
             print("WARN", k, t[:400])
     bad = sum(l.startswith("BAD") for l in said)
-    print(f"{a.test} {' '.join(a.values)}: {bad} bad, {len(errors)} errors, {r['secs']:g} s game in {r['took']:.1f} s, ended {r['value']}, log {r['folder']}/log.txt")
-    return 1 if bad or errors or not any(l.startswith("OVER") for l in said) else 0
+    print(f"{a.test}: {bad} bad, {len(errors)} errors, {r['secs']:g} s game in {r['took']:.1f} s, ended {r['value']}, log {r['folder']}/log.txt")
+    return 1 if bad or errors or sum(l.startswith("OVER") for l in said) < len(jobs) else 0
 
 
 if __name__ == "__main__":

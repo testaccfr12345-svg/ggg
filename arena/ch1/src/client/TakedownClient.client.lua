@@ -1,6 +1,6 @@
 -- THE HIT: grabbing a man from behind (StarterPlayerScripts). Bare hands or a gun: choke. The knife in the hand: the cut, which is never shown.
 -- The prompt, is there room, the picture, both my arms, his body, letting go. The poses come from Takedown (maths) and TakedownKeys, the server decides (TakedownServer).
--- Who can be grabbed: a living man with six blocks in workspace.Enemies who does not hunt me yet. Never: attributes NoGrab, Spare, Crouch, Dead, or somebody else draws him (Grabbed).
+-- Who can be grabbed: a living man with six blocks in workspace.Enemies who does not hunt me yet. Never: attributes NoGrab, Spare, Crouch, Dead, a giant (Size over 1.05), or somebody else draws him (Grabbed).
 -- What he holds: everything with a joint `Grip` on one of his arms. Rifle and shotgun swing to his chest on their sling, the rest falls (a copy in workspace.Loose), if he gets loose he has it back.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -231,7 +231,7 @@ local function near(m, now, c, root, hum) -- everything but the room. Returns ho
 		return nil
 	end
 	local h = m:FindFirstChildOfClass("Humanoid")
-	if not h or h.Health <= 0 or not m:FindFirstChild("Torso") or m:GetAttribute("Dead") or m:GetAttribute("Crouch") or m:GetAttribute("NoGrab") or m:GetAttribute("Spare") or Grabbed.who(m) then
+	if not h or h.Health <= 0 or not m:FindFirstChild("Torso") or m:GetAttribute("Dead") or m:GetAttribute("Crouch") or m:GetAttribute("NoGrab") or m:GetAttribute("Spare") or (m:GetAttribute("Size") or 1) > 1.05 or Grabbed.who(m) then
 		return nil
 	end
 	local s = since[m]
@@ -381,6 +381,7 @@ end
 
 -- ----- what he holds. Every thing in a hand has a joint `Grip` on that arm -----
 local LONG = 2.4 -- studs: longer things hang on a strap, shorter ones fall
+local RIFLES = { AKM = true, M4A1 = true, AWM = true, R870 = true } -- attribute Gun of the man
 local function thingsOf(m) -- { grip, thing (Model or part), long }
 	local list = {}
 	for _, d in ipairs(m:GetDescendants()) do
@@ -390,7 +391,11 @@ local function thingsOf(m) -- { grip, thing (Model or part), long }
 				thing = thing.Parent
 			end
 			local size = thing:IsA("Model") and thing:GetExtentsSize() or thing:IsA("BasePart") and thing.Size or ZERO
-			list[#list + 1] = { grip = d, arm = d.Part0, hand = d.Part0.Name == "Right Arm" and "ra" or "la", thing = thing, long = math.max(size.X, size.Y, size.Z) > LONG }
+			local long = math.max(size.X, size.Y, size.Z) > LONG
+			if thing.Name == "Gun" then
+				long = RIFLES[m:GetAttribute("Gun")] == true
+			end
+			list[#list + 1] = { grip = d, arm = d.Part0, hand = d.Part0.Name == "Right Arm" and "ra" or "la", thing = thing, long = long }
 		end
 	end
 	return list

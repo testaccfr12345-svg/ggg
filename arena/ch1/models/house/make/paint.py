@@ -72,6 +72,7 @@ def bake(A, kit, files):
         base = base * tint[s][:, :3]
         if c['vary']: base = base * (1 - c['vary'] + 2 * c['vary'] * tint[s][:, 3:4])
         base = base * (rng(cl(c['bigs'], 4, 1), .3, .7, 1 - c['big'], 1 + c['big']) * rng(cl(26, 2, 2), .3, .7, 1 - c['speck'], 1 + c['speck']))[:, None]; edge = rng(edge, .10, .42) * rng(ao, .35, .62)
+        if c.get('mirror'): k = c['mirror']; q = n[:, 1]; base = base * (1 - k + k * (.50 + .80 * rng(q, .15, .8, smooth=True) + .30 * rng(-q, .15, .7, smooth=True) + .16 * np.cos(np.arctan2(n[:, 0], n[:, 2]) * 2 + .9) * (1 - np.abs(q))))[:, None]      # bare metal: a little of sky and floor painted in, because metal maps turn black in the game
         if c['wear']:
             k = c['wear']; w = edge * rng(cl(4.5, 5, 3), .64 - k * .45, .72 - k * .35); cp = k * .22 if c['chips'] is None else c['chips']
             if cp: w = np.maximum(w, rng(cl(2.6, 7, 8, (.45, 1, 1), True), .70 - cp * .06, .73 - cp * .05) * min(1, cp * 1.6))
@@ -79,7 +80,7 @@ def bake(A, kit, files):
         if c['rust']:
             k = c['rust']; rn = cl(1.3, 7, 4); a_, b_ = .74 - k * .30, .80 - k * .28; w = rng(rn + edge * .16, a_, b_, smooth=True); a, _ = photo(kit.src('acg_Rust006'), uv, 2.6); base = mx(w * .9, base, a * np.array([.42, .36, .34], np.float32)); r = r + w * .28; h = h + rng(rn, a_, b_) * .6
             if c['drip']: base = mx(rng(cl(3.2, 3, 6, (1, .10, 1)), .60, .74) * k * .55, base, lin((74, 48, 34)))
-        for X, Y, Z, rad, col, k, dr in c['spots']: w = rng(np.linalg.norm(x - np.array([X, Y, Z], np.float32), axis=1) + (cl(1.6, 5, 13) - .5) * rad * 1.4, rad, rad * .35, smooth=True) if False else 0; d = np.linalg.norm(x - np.array([X, Y, Z], np.float32), axis=1) + (cl(1.6, 5, 13) - .5) * rad * 1.4; w = np.clip((rad - d) / (rad * .65), 0, 1); w = w * w * (3 - 2 * w) * k; base = base * (1 + (lin(col) - 1) * w[:, None]); r = r + w * dr
+        for X, Y, Z, rad, col, k, dr in c['spots']: d = np.linalg.norm(x - np.array([X, Y, Z], np.float32), axis=1) + (cl(1.6, 5, 13) - .5) * rad * 1.4; w = np.clip((rad - d) / (rad * .65), 0, 1); w = w * w * (3 - 2 * w) * k; base = base * (1 + (lin(col) - 1) * w[:, None]); r = r + w * dr
         gc = lin(c['grimecol'])
         if c['drip']: w = rng(cl(4.0, 4, 5, (1, .07, 1)), .54, .76) * c['drip']; base = mx(w, base, gc); r = r + w * .1
         if c['grime']: w = (1 - rng(ao, .35, .92)) * rng(cl(2.6, 5, 7), .25, .7, .35, 1) * c['grime']; base = mx(w, base, gc); r = r + w * .18

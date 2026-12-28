@@ -866,7 +866,14 @@ function Body:fall(part, point, dir, power, vel)
 	self.act, self.goal, self.reel, self.slammed, self.arm, self.back = nil, nil, nil, nil, nil, nil
 	table.clear(self.pushes)
 	table.clear(self.hits)
-	self.falling = Fall.new(parts, vel or ZERO, { part = part or "head", point = point or parts.head.Position, dir = dir, power = power or 0.35 }, wall, math.random(1, 1e6))
+	local hit = { part = part or "head", point = point or parts.head.Position, dir = dir, power = power or 0.35 }
+	for _ = 1, 10 do -- a man I knock out falls away from me or to the side, never over my feet
+		self.falling = Fall.new(parts, vel or ZERO, hit, wall, math.random(1, 1e6))
+		local f = self.falling
+		if not f.overX or f.overX * dir.X + f.overZ * dir.Z > 0.1 then
+			break
+		end
+	end
 	self.mode, self.since, self.thud = "falls", 0, false
 end
 function Body:down(dt)

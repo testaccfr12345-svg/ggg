@@ -43,6 +43,7 @@ static float perlin(float x, float y, float z, uint32_t s) {
 }
 /* sum of octaves, about -1..1 */
 void fbm(int n, const float *p, float fx, float fy, float fz, int oct, float gain, uint32_t seed, float *out) {
+  #pragma omp parallel for schedule(dynamic, 8192) num_threads(2) if (n > 20000)
   for (int i = 0; i < n; i++) {
     float x = p[3 * i] * fx, y = p[3 * i + 1] * fy, z = p[3 * i + 2] * fz, a = 1, s = 0, t = 0;
     for (int o = 0; o < oct; o++) { s += a * perlin(x + 13.7f * o, y - 7.3f * o, z + 3.1f * o, seed + o); t += a; a *= gain; x *= 2.03f; y *= 2.03f; z *= 2.03f; }
@@ -51,6 +52,7 @@ void fbm(int n, const float *p, float fx, float fy, float fz, int oct, float gai
 }
 /* distance to the nearest and second nearest random point, and a random number of the nearest cell */
 void worley(int n, const float *p, float fx, float fy, float fz, uint32_t seed, float *d1, float *d2, float *r) {
+  #pragma omp parallel for schedule(dynamic, 8192) num_threads(2) if (n > 20000)
   for (int i = 0; i < n; i++) {
     float x = p[3 * i] * fx, y = p[3 * i + 1] * fy, z = p[3 * i + 2] * fz; int X = (int)floorf(x), Y = (int)floorf(y), Z = (int)floorf(z);
     float a = 9, b = 9; uint32_t c = 0;
@@ -64,6 +66,7 @@ void worley(int n, const float *p, float fx, float fy, float fz, uint32_t seed, 
 }
 /* bilinear, repeats. u v in pictures (1 = whole picture), v up */
 void sample(int n, const float *u, const float *v, const float *img, int H, int W, int ch, float *out) {
+  #pragma omp parallel for schedule(dynamic, 8192) num_threads(2) if (n > 20000)
   for (int i = 0; i < n; i++) {
     float x = u[i] - floorf(u[i]), y = 1.f - (v[i] - floorf(v[i])); x = x * W - .5f; y = y * H - .5f;
     int x0 = (int)floorf(x), y0 = (int)floorf(y); float fx = x - x0, fy = y - y0; int x1 = (x0 + 1 + W) % W, y1 = (y0 + 1 + H) % H; x0 = (x0 + W) % W; y0 = (y0 + H) % H;

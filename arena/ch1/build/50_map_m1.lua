@@ -200,7 +200,7 @@ function MADE.ammo(m, at) -- an open carton with 24 rounds standing in it, 6 x 4
 	M:part(V(0.86, 0.02, 0.56), at * CF(0, 0.5, -0.36) * A(rad(-64), 0, 0), { 112, 88, 62 }, "Cardboard", m, { Name = "Flap", CanCollide = false })
 	for x = 0, 5 do
 		for z = 0, 3 do
-			local r = M:part(V(0.2, 0.085, 0.085), at * CF(-0.33 + x * 0.132, 0.33, -0.2 + z * 0.133) * A(0, 0, rad(90)), { 196, 152, 74 }, "Metal", m, { Name = "Round", CanCollide = false, CanQuery = false })
+			local r = M:part(V(0.2, 0.085, 0.085), at * CF(-0.33 + x * 0.132, 0.33, -0.2 + z * 0.133) * A(0, 0, rad(90)), { 164, 124, 62 }, "Metal", m, { Name = "Round", CanCollide = false, CanQuery = false })
 			r.Shape = Enum.PartType.Cylinder
 		end
 	end
@@ -286,13 +286,13 @@ function PAPER.photo(m, at) -- half burnt, on the shelves in the skip
 	b.Parent = m
 end
 function PAPER.clip(m, at) -- a burnt steel cabinet beside the pickup. The paper is left because it lay in its top drawer
-	local STEEL = { 60, 52, 47 }
+	local STEEL = { 64, 58, 54 }
 	local function box(x0, x1, y0, y1, z0, z1, c)
-		return M:part(V(x1 - x0, y1 - y0, z1 - z0), CF(16.85 + (x0 + x1) / 2, (y0 + y1) / 2, -73.35 + (z0 + z1) / 2), c or STEEL, "CorrodedMetal", m, NO)
+		return M:part(V(x1 - x0, y1 - y0, z1 - z0), CF(16.85 + (x0 + x1) / 2, (y0 + y1) / 2, -73.35 + (z0 + z1) / 2), c or STEEL, "Metal", m, NO)
 	end
 	box(-0.85, -0.79, 0.15, 3.95, -0.7, 0.7) box(0.79, 0.85, 0.15, 3.95, -0.7, 0.7) box(-0.85, 0.85, 3.89, 3.95, -0.7, 0.7) box(-0.85, 0.85, 0.15, 3.95, -0.7, -0.64) box(-0.79, 0.79, 0.15, 0.3, -0.7, 0.62)
 	for i, y in { 0.34, 1.26, 2.18 } do -- three shut drawers, the top one is pulled out
-		box(-0.77, 0.77, y, y + 0.88, -0.6, 0.7, { 66 - i * 3, 58 - i * 3, 52 - i * 3 })
+		box(-0.77, 0.77, y, y + 0.88, -0.6, 0.7, { 76 - i * 5, 68 - i * 5, 62 - i * 5 })
 		box(-0.3, 0.3, y + 0.55, y + 0.62, 0.7, 0.82, { 92, 88, 84 })
 	end
 	box(-0.75, 0.75, 3.14, 3.2, 0.72, 2, { 52, 46, 42 }) box(-0.77, -0.71, 3.14, 3.82, 0.5, 2) box(0.71, 0.77, 3.14, 3.82, 0.5, 2) box(-0.77, 0.77, 3.1, 3.86, 1.96, 2.04) box(-0.3, 0.3, 3.5, 3.57, 2.04, 2.16, { 92, 88, 84 })
@@ -300,7 +300,7 @@ function PAPER.clip(m, at) -- a burnt steel cabinet beside the pickup. The paper
 		box(x - 0.09, x + 0.09, 0, 0.15, -0.6, -0.42, { 24, 24, 25 }) box(x - 0.09, x + 0.09, 0, 0.15, 0.42, 0.6, { 24, 24, 25 })
 	end
 	local b = item("It_Clipboard", 1.02)
-	b:PivotTo(CF(16.86, 3.24, -72.02) * A(rad(4), rad(8), 0))
+	b:PivotTo(CF(16.86, 3.62, -72.02) * A(rad(31), rad(7), 0)) -- leans in the drawer, the clip up
 	b.Parent = m
 end
 for _, p in L.papers do
