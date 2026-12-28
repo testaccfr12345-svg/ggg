@@ -3,6 +3,7 @@ local RS = game:GetService("ReplicatedStorage")
 local remote, ask = RS:WaitForChild("Mission"), RS:WaitForChild("LookAsk", 20)
 local tour = workspace:GetAttribute("Tour") or "way"
 T.untilTrue(function() return workspace:GetAttribute("Phase") == "play" and workspace:FindFirstChild("Map_M5") end, 20, "play")
+T.script([[ local H = require(game:GetService("ReplicatedStorage"):WaitForChild("HudText")) H.choice = function() task.wait(0.6) return 2 end ]])
 local M = workspace.Map_M5.Marks
 local function at(mark, look, name, up)
 	ask:InvokeServer("put", mark)

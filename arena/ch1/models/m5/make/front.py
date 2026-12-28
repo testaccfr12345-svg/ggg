@@ -77,7 +77,7 @@ def sheet(name, u0, u1, seed, W=8.0, H=12.0, nu=26, nv=12, mid=0):
     for j in range(nv + 1):
         for i in range(n + 1): u = u0 + (u1 - u0) * i / n; v.append(pt(u, j / nv)); uv.append((u, 1 - j / nv))
     f = [(j * (n + 1) + i, (j + 1) * (n + 1) + i, (j + 1) * (n + 1) + i + 1, j * (n + 1) + i + 1) for j in range(nv) for i in range(n)]
-    o = body(name, v, f, uv=[[uv[i] for i in q] for q in f]); return both(o)
+    o = body(name, v, f, uv=[[uv[i] for i in q] for q in f]); return o
 
 
 def writer(o):
@@ -90,7 +90,7 @@ def writer(o):
     def batten(w, cords=False):
         s = Shape(); LIB.setdefault('_b', {}); s.box((0, .05, 0), (w + .3, .16, .12), 'x'); [s.tube([(x, .12, 0), (x * .98, 3.0, .02), (x * .98, 6.6, 0)], .03, 'x', 5, caps=False) for x in ((-w / 2 + .5, w / 2 - .5) if cords else ())]; return s
     surf('x', col=(118, 96, 70)); WD = {'color': [112, 92, 68], 'material': 'Wood'}; RO = {'color': [150, 140, 118], 'material': 'Fabric'}
-    b = batten(8).obj('Batten', cull=False); c = Shape(); [c.tube([(x, .10, 0), (x, 3.0, .03), (x, 6.6, 0)], .03, 'x', 5, caps=False) for x in (-3.2, 3.2)]; cc = c.obj('Cords', cull=False); K = {'attrs': {'Kind': 'cloth'}, 'shadow': False}
+    b = batten(8).obj('Batten', cull=False); c = Shape(); [c.tube([(x, .10, 0), (x, 3.0, .03), (x, 6.6, 0)], .03, 'x', 5, caps=False) for x in (-3.2, 3.2)]; cc = c.obj('Cords', cull=False); K = {'attrs': {'Kind': 'cloth', 'DoubleSided': True}, 'shadow': False}
     write('PlasticSheet', {'Sheet': (sheet('Sheet', 0, 1, 1), PL), 'Batten': (b, WD), 'Cords': (cc, RO)}, pivot='middle of the wooden bar, upper edge of the plastic', note='12 long: hang the bar 12.3 above the floor; Cords go 6.6 up to a beam (leave them away under a low ceiling). You see men behind it as shadows. No collider: give it one that bullets go through if he shall not walk through', **K)
     b = batten(8).obj('Batten', cull=False); c = Shape(); [c.tube([(x, .10, 0), (x, 3.0, .03), (x, 6.6, 0)], .03, 'x', 5, caps=False) for x in (-3.2, 3.2)]; cc = c.obj('Cords', cull=False)
     write('PlasticSlit', {'Left': (sheet('Left', 0, .50, 5), PL), 'Right': (sheet('Right', .54, 1, 9), PL), 'Batten': (b, WD), 'Cords': (cc, RO)}, pivot='middle of the wooden bar, upper edge of the plastic', hinges=[{'mesh': 'Left', 'at': (-3.9, 0, 0), 'axis': [0, 1, 0], 'swing': 14, 'note': 'pushed aside when somebody goes through, then slowly back'}, {'mesh': 'Right', 'at': (3.9, 0, 0), 'axis': [0, 1, 0], 'swing': 14}], note='with a slit in the middle to walk through', **K)
@@ -98,7 +98,7 @@ def writer(o):
     reset2 = [bpy.data.objects.remove(q) for q in list(bpy.data.objects) if q.name.startswith('_')]
     h = Shape(); surf('h', col=(100, 100, 100)); h.box((0, 1.6, 0), (3.7, 3.2, 2.8), 'h', .12); h.box((-.6, 3.36, .2), (1.4, .4, 1.6), 'h', .1); ho = h.obj('hard', cull=False); bpy.ops.mesh.primitive_plane_add(size=30); g = bpy.context.object; A, n = 9.6, 64
     v = [((i / n - .5) * A, 3.75 + .03 * math.sin(i * .6) * math.sin(j * .4), (j / n - .5) * A * .92) for j in range(n + 1) for i in range(n + 1)]; w = n + 1; f = [(j * w + i, (j + 1) * w + i, (j + 1) * w + i + 1, j * w + i + 1) for j in range(n) for i in range(n)]; uvv = [(i / n, 1 - j / n * .96 - .02) for j in range(n + 1) for i in range(n + 1)]
-    q = cloth(body('cover', v, f, uv=[[uvv[i] for i in e] for e in f]), [ho, g], frames=60, mass=.2, tension=14, bending=.4, gap=.05, friction=10, damping=5); lo = both(lowof(q, 'Sheet', 1100, 80)); [bpy.data.objects.remove(z) for z in (ho, g)]
+    q = cloth(body('cover', v, f, uv=[[uvv[i] for i in e] for e in f]), [ho, g], frames=60, mass=.2, tension=14, bending=.4, gap=.05, friction=10, damping=5); lo = lowof(q, 'Sheet', 1100, 80); [bpy.data.objects.remove(z) for z in (ho, g)]
     write('PlasticCover', {'Sheet': (lo, PL)}, colliders=[((0, 1.75, 0), (3.9, 3.5, 3.0))], tags=['cover'], pivot='middle of the foot', note='painters\' plastic over something 3.7 x 3.2 x 2.8 (PaperPallet stands under it, put it there: you see it through). Low cover', **K)
 
 
