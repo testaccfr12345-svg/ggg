@@ -988,3 +988,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28 Topic = Uncle Stone tutorial steps and lines, ignore the optional goals.
 - 2026-12-28 Handoff zip of the 8 updates for his main Claude.
 - 2026-12-28 Handoff prompt = 1 text for everything.
+- 2026-12-28 Upgrade the lobby Latest update card.
