@@ -1,7 +1,7 @@
 """dress.py: the final look of Map_M6 on top of the measures of layout.py (layout.py calls run(L) at its end).
 Idea: a bought house nobody ever moved into. Furniture under the plastic of the shop, chairs stacked, pale squares where the pictures of the last owner hung, a wall papered to the middle: the workers were not paid any more.
 Writes into the plan: put = finished models on their places, bits = small things made of parts, mat = surfaces, models = the looks of the models used (out of models/*/models.json)."""
-import json, math
+import hashlib, json, math
 from pathlib import Path
 
 CH1 = Path(__file__).resolve().parents[2]
@@ -1038,6 +1038,39 @@ def sounds():
     return S
 
 
+JOBS = {}  # joined models: name > { m = model, groups = { body: meshes }, turn }. join.py makes them
+APART = {"RosaVan", "SafeBig", "BatteryLamp", "It_RifleCase", "CardBox", "CardsLoose", "VargoPhone", "GrandfatherClock"}
+
+
+def join():
+    """what stands still here and wears one picture becomes one mesh (join.py). Until its file is there the pieces stay"""
+    groups = {}
+    for p in PUT:
+        look = USED[p["m"]]["m"]
+        ms = [k for k in look if k not in p.get("hide", []) and ("only" not in p or k in p["only"])]
+        if p["m"] in APART or p["m"] not in LIB or p.get("neon") or any(look[k].get("mat") == "Neon" for k in ms):
+            continue
+        g = {}
+        for k in sorted(ms):
+            g.setdefault(json.dumps(look[k], sort_keys=True), []).append(k)
+        key = json.dumps([p["m"], sorted(ms), p.get("turn", {})], sort_keys=True)
+        groups.setdefault(key, [p["m"], g, p.get("turn", {}), len(ms), []])[4].append(p)
+    for key, (m, g, turn, n, list_) in sorted(groups.items()):
+        if (n - len(g)) * len(list_) < 3:
+            continue
+        name = f"M6J_{m}_{hashlib.md5(key.encode()).hexdigest()[:4]}"
+        bodies = {("Glass" if json.loads(k).get("mat") == "Glass" else "Body") + (str(i) if i else ""): (v, json.loads(k)) for i, (k, v) in enumerate(sorted(g.items()))}
+        JOBS[name] = dict(m=m, groups={b: v for b, (v, _) in bodies.items()}, turn=turn)
+        if name not in TABLE:
+            continue
+        USED[name] = {**USED[m], "m": {b: look for b, (_, look) in bodies.items()}, "hinge": {}}
+        for p in list_:
+            p["name"] = p.get("name") or m
+            p["m"] = name
+            for k in ("turn", "hide", "only"):
+                p.pop(k, None)
+
+
 # grey things of layout.py that are gone or whose body stays invisible
 GONE = {"HedgeLadder", "ClippingsHeap", "WaterBasin", "GateMain", "GardenShed", "HallColumn"}
 HIDDEN_BOX = {"GatePillar", "Balustrade", "OverlookRail", "HallColumn", "MarbleLanding", "MarbleUnder", "NewelPost", "RailMarbleLow", "BalconyRailS", "BalconyRailW", "BalconyRailE", "BalconyColumn", "BalconyBeam", "KitchenRoof", "CorridorRug", "ServantsTopX", "DitchLiningX"}
@@ -1056,4 +1089,9 @@ def run(plan):
             b["see"] = False
     L["boxes"][:] = [b for b in L["boxes"] if not b.get("grey") and b["n"] != "SheepFence"] + [b for b in L["boxes"] if b["n"] == "SheepFence"]
     L["steps"][:] = [s for s in L["steps"] if s["n"] not in ("Marble", "Servants")]
+    join()
+    for name in [n for n in USED if n not in {p["m"] for p in PUT} | {m["fin"]["m"] for m in L["moving"] if m.get("fin")}]:
+        del USED[name]
+    for m in USED.values():
+        m.pop("hinge", None)
     L["put"], L["bits"], L["models"], L["mat"], L["hulls"], L["sounds"] = PUT, BITS, USED, surfaces(), HULLS, sounds()
