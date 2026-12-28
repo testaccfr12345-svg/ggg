@@ -21,11 +21,15 @@ d = {'set': 'money', 'about': {
     'bell': [['BellGable', 0, 0, 0, 0], ['ChurchBell', 0, 5.35, 0, 0]],
     'altar': [['ChurchAltar', 0, 0, 0, 0], ['AltarCandle', -2.6, 3.38, 0, 0], ['AltarCandle', 2.6, 3.38, 0, 0], ['AltarCross', 0, 3.38, -.6, 0]],
     'lock game': [['LockCut', 0, 0, 0, 0], ['TensionTool', -1.12, -.52, .04, 0], ['LockPick', -.62, -.5, .03, 0]]}}
-for m in d['models']: d['groups'].setdefault(m['group'], []).append(m['name'])
+GROUP = {'garage': 'Garage Wheel Barrier Ticket Exit Tube Ceil Pipe Stair Covered ShopTrolley Paint Oil Skid', 'church': 'Church Bell Confession Altar Floor CandleRow Votive Candelabra', 'laundry': 'Washer Dryer Ironing Coat Laundry WetFloor', 'locks': 'Lock Padlock Tension DoorKey'}
+for m in d['models']:
+    m['group'] = next((g for g, w in GROUP.items() if m['name'].startswith(tuple(w.split()))), 'money house'); d['groups'].setdefault(m['group'], []).append(m['name'])
+d['models'].sort(key=lambda m: (m['group'], m['name'])); used = {s for m in d['models'] for s in m['textures']} | {'MN_Screens'}; d['sets'] = {s: k for s, k in sorted(d['sets'].items()) if s in used}
 json.dump(d, open(MF + '.about', 'w'), indent=1); os.replace(MF + '.about', MF)
 # the same models in the form of build/data/catalog.json, so that K.finished() and Map:put() of a map step can use them at once
 SOLID = {'concrete': 'Concrete', 'stone': 'Slate', 'wood': 'Wood', 'cloth': 'Fabric', 'cardboard': 'Cardboard', 'plastic': 'Plastic', 'bag': 'Fabric', 'cash': 'Fabric', 'candle': 'Metal', 'glass': 'Glass'}; MAT = {'MN_Cash': 'Fabric', 'MN_Goods': 'Wood', 'MN_ChurchWood': 'Wood', 'MN_ChurchDoor': 'Wood', 'MN_ChurchStone': 'Slate', 'MN_Concrete': 'Concrete', 'MN_Marks': 'Concrete', 'MN_Bag': 'Fabric', 'MN_Tarp': 'Fabric', 'MN_ChurchGlass': 'Glass', 'MN_Screens': 'Glass'}; cat = {}
 for m in d['models']:
+    if 'kind' not in m: continue      # an old entry, its file is made again soon
     ms = {}
     for n, h in m['meshes'].items():
         if h.get('set'): q = {'set': h['set'], 'mat': MAT.get(h['set'], SOLID.get(m['kind'], 'Metal'))}

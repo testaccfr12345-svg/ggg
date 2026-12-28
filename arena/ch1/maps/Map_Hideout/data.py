@@ -125,8 +125,8 @@ THINGS = [
     # where the street ends for him: closed sidewalks
     ("RoadBarrier", "EndE1", (45.6, 0, -4), 90), ("RoadBarrier", "EndE2", (45.6, 0, -10.4), 88), ("RoadBarrier", "EndE3", (45.6, 0, -49.2), 92), ("RoadBarrier", "EndE4", (45.6, 0, -55.8), 90),
     ("RoadBarrier", "EndW1", (-40.6, 0, -4), 90), ("RoadBarrier", "EndW2", (-40.6, 0, -10.6), 93), ("RoadBarrier", "EndW3", (-40.6, 0, -49.4), 90), ("RoadBarrier", "EndW4", (-40.6, 0, -55.6), 87),
-    # what the five cans stand on
-    ("Drum", "CanA", (8, 0, -96.4), 0), ("UtilityBox", "CanB", (3, 0, -88), 180), ("CrateStack", "CanC", (-1.6, 0, -95.6), 100), ("BrickPallet", "CanE", (-15.6, 0, -95.4), 84),
+    # the lane: what nobody took away
+    ("Drum", "LaneDrum", (27.4, 0, -97.4), 20), ("UtilityBox", "LaneBox", (8, 0, -88.05), 180), ("CrateStack", "LaneCrates", (-13.4, 0, -97), 12), ("BrickPallet", "LaneBricks", (-24, 0, -89.8), 84), ("Dumpster", "LaneBin", (-22, 0, -96.6), 178),
 ]
 
 # ===================================================================== lamps: id, kind, light at, colour, brightness, range, angle (0 = to all sides), aim, zone, flicker, shadow, flag
@@ -296,14 +296,14 @@ add("SignBolt", at=(12.15, 10.72, -52.28), folder="Things", parts=[("c", 0.5, 0.
 add("SignNut", at=(12.15, 10.72, -52.12), attr={"Kind": "show", "Flag": "nutOnSign"}, parts=[("c", 0.14, 0.36, 0.36, 0, 0, 0, 0, 90, 0, (190, 150, 70), "Metal", "")])
 add("SignNoise", at=(12.4, 10.9, -52.6), folder="Things", attr={"Noise": "sign_knock", "Every": 4, "Flag": "-nutOnSign"}, parts=[("b", 0.3, 0.3, 0.3, 0, 0, 0, 0, 0, 0, DARK, "SmoothPlastic", "", 1)])
 # a platform ladder: he walks up from the left (west), rails keep him on it. Platform 3.9 high at x 11.2 to 13.4
-add("Ladder", at=(12.3, 0, -50.3), attr={"Kind": "show", "Flag": "ladder"}, solid=[(0, 3.8, 0, 2.3, 0.2, 2.2), (0.95, 1.85, 0, 0.3, 3.7, 2.0)], ramp=[(-1.1, -5.0, 0, 3.9, -1.1, 1.1)], rail=[(1.2, 6.2, 0, 0.2, 4.6, 2.6), (-1.9, 5.0, 1.2, 6.2, 7.0, 0.2), (-1.9, 5.0, -1.2, 6.2, 7.0, 0.2)], parts=[
+add("Ladder", at=(12.3, 0, -50.3), attr={"Kind": "show", "Flag": "ladder"}, solid=[(0.1, 3.8, 0, 2.5, 0.2, 3.0), (0.95, 1.85, 0, 0.3, 3.7, 2.0)], ramp=[(-1.1, -5.0, 0, 3.9, -1.5, 1.5)], rail=[(1.45, 6.2, 0, 0.2, 4.6, 3.2), (-1.7, 5.0, 1.6, 6.2, 7.0, 0.2), (-1.7, 5.0, -1.6, 6.2, 7.0, 0.2)], parts=[
     ("b", 2.3, 0.18, 2.2, 0, 3.81, 0, 0, 0, 0, STEEL, "Metal", "HitMetal"), *[("b", 0.16, 0.16, 5.55, -3.0, 1.95, z, 45, 90, 0, STEEL, "Metal", "HitMetal") for z in (-1.0, 1.0)], *[("b", 0.62, 0.1, 2.0, -1.45 - i * 0.78, 3.12 - i * 0.78, 0, 0, 0, 0, STEEL, "Metal", "HitMetal") for i in range(4)],
     *[("b", 0.14, 3.9, 0.14, 1.0, 1.9, z, 0, 0, 7, STEEL, "Metal", "HitMetal") for z in (-0.95, 0.95)], *[("b", 0.1, 2.2, 0.1, 1.05, 5.0, z, 0, 0, 0, STEEL, "Metal", "") for z in (-1.0, 1.0)], ("b", 0.1, 0.1, 2.1, 1.05, 6.05, 0, 0, 0, 0, STEEL, "Metal", "")])
 add("Wrench", at=(12.95, 3.92, -49.7), yaw=80, attr={"Kind": "show", "Flag": "wrenchThere"}, parts=[("b", 0.2, 0.12, 1.7, 0, 0.07, 0, 0, 0, 0, STEEL, "Metal", ""), ("b", 0.6, 0.14, 0.4, 0, 0.08, -0.95, 0, 0, 0, STEEL, "Metal", "")])
 add("WrenchTape", at=(12.95, 3.92, -49.7), yaw=80, attr={"Kind": "hide", "Flag": "tape6"}, v="456", parts=[("b", 0.26, 0.15, 0.34, 0, 0.075, 0.2, 0, 0, 0, TAPE, "SmoothPlastic", "")])
 SEATS = {"SeatDriver": (-1.62, 3.35, -3.6), "SeatPassenger": (1.62, 3.35, -3.6)}
 add("Van", model="RosaVan", at=(17, -0.6, -39.6), yaw=90, attr={"Kind": "car", "Flag": "van", "Path": "van_in"}, stand="van", seats=SEATS)
-add("VanBack", model="RosaVan", at=(18.6, -0.33, -41.6), yaw=180, pitch=2.9, attr={"Kind": "show", "Flag": "vanBack"}, stand="van")  # Tuesday of H4: its back to the shutter
+add("VanBack", model="RosaVan", at=(18.6, -0.27, -41.6), yaw=180, pitch=-2.95, attr={"Kind": "show", "Flag": "vanBack"}, stand="van")  # Tuesday of H4: its back to the shutter
 add("StreetCamera", model="StreetCamera", at=(9.5, 13, -0.02), yaw=180, attr={"Kind": "camera", "Id": "streetcam"})
 add("CamLight", at=(9.5, 13.12, -1.28), attr={"Kind": "dark", "Flag": "camOff", "Delay": 0}, parts=[("b", 0.13, 0.13, 0.1, 0, 0, 0, 0, 0, 0, (255, 40, 28), "Neon", "")])
 add("SpyPhone", at=(-14.75, 13.35, -0.12), yaw=180, attr={"Kind": "show", "Flag": "spyPhone"}, glow=((206, 224, 255), 1.1, 9), parts=[("b", 0.42, 0.72, 0.06, 0, 0, 0, 0, 12, 4, (214, 228, 255), "Neon", "")])
@@ -319,7 +319,7 @@ for _n, _x0, _x1 in (("W", -31.5, -25.1), ("E", -17.1, -9.5)):
     add("SalBlindUp" + _n, at=(_m, 2.6, 0.98), attr={"Kind": "show", "Flag": "salBlinds"}, parts=[("b", _w - 0.1, 0.5, 0.14, 0, 5.1, 0, 0, 0, 0, (188, 180, 158), "SmoothPlastic", "")])
 add("Counter", at=(-22, 0, 10), folder="Things", solid=[(0, 1.7, 0, 15, 3.4, 2.4)], parts=[
     ("b", 15.3, 0.18, 2.7, 0, 3.31, 0, 0, 0, 0, (168, 160, 144), "Marble", ""), ("b", 15, 3.22, 2.2, 0, 1.61, 0.1, 0, 0, 0, GREEN, "SmoothPlastic", ""), ("b", 15.3, 0.12, 0.1, 0, 3.31, -1.36, 0, 0, 0, STEEL, "Metal", ""), ("b", 15, 0.4, 0.2, 0, 0.2, -1.02, 0, 0, 0, STEEL, "Metal", ""), ("c", 14.6, 0.16, 0.16, 0, 0.75, -1.45, 0, 0, 0, STEEL, "Metal", "")])
-for _i, _x in enumerate((-27.6, -25.0, -15.6)):
+for _i, _x in enumerate((-29.0, -26.6, -24.2)):
     add("SalStool%d" % (_i + 1), at=(_x, 0, 7.4), folder="Things", solid=[(0, 1.2, 0, 1.0, 2.4, 1.0)], parts=[("c", 0.24, 1.35, 1.35, 0, 2.3, 0, 0, 0, 90, RED, "SmoothPlastic", ""), ("c", 2.2, 0.26, 0.26, 0, 1.1, 0, 0, 0, 90, STEEL, "Metal", ""), ("c", 0.1, 1.2, 1.2, 0, 0.05, 0, 0, 0, 90, STEEL, "Metal", "")])
 for _n, _m, _x, _s in (("1", "KitchenBase", -30.2, 3), ("2", "Stove", -27.4, 2.2), ("3", "KitchenSink", -24.3, 3.6), ("4", "KitchenDrawers", -21.4, 1.8), ("5", "KitchenBase", -18.9, 3)):
     _st = _m == "Stove"

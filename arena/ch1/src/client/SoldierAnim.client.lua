@@ -658,6 +658,9 @@ local JOINTS = { "root", "neck", "rs", "ls", "rh", "lh", "gun" }
 local function between(r) -- the second of the two pictures of one step
 	local j, l = r.j, r.last
 	r.half = nil
+	if not l then -- he was just handed over (an act has ended): no picture before this one
+		return
+	end
 	for _, n in ipairs(JOINTS) do
 		j[n].C0 = l[n]
 	end
@@ -665,7 +668,7 @@ end
 local function stepAlive(r, dt, two)
 	local a = r.a
 	if r.away then -- he got loose, or he has stopped acting: from where the blocks are now back into his own life
-		r.away, r.back, r.yaw = nil, { t = 0 }, nil
+		r.away, r.back, r.yaw, r.half, r.last = nil, { t = 0 }, nil, nil, nil
 		for n, jt in pairs(r.j) do
 			r.back[n] = jt.C0
 		end
@@ -746,6 +749,7 @@ local function stepAlive(r, dt, two)
 		r.half = true
 	else
 		j.root.C0, j.neck.C0, j.rs.C0, j.ls.C0, j.rh.C0, j.lh.C0, j.gun.C0 = J.root, J.neck, J.rs, J.ls, J.rh, J.lh, J.gun
+		r.half = nil
 		r.last = two and { root = J.root, neck = J.neck, rs = J.rs, ls = J.ls, rh = J.rh, lh = J.lh, gun = J.gun } or nil
 	end
 	if r.mag then

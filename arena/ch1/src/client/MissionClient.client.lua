@@ -175,15 +175,7 @@ function SHOW.scene(a, o)
 	local mine = session
 	HudText.fade(0, 0) -- the scene begins with its own black
 	Loader.away()
-	local list = RS.Missions:FindFirstChild(tostring(workspace:GetAttribute("Mission")) .. "_Scenes")
-	list = list and require(list)
-	local ok = safely("scene " .. tostring(id), function()
-		if list and (list[id] or list.scenes and list.scenes[id]) then
-			Stage.play(id, o)
-		else
-			Film.play(id, o)
-		end
-	end)
+	local ok = safely("scene " .. tostring(id), Stage.play, id, o) -- the film LIGHT too: "intro", "home"
 	scenes -= 1
 	if not ok and session == mine then
 		HudText.fade(0, 0.2)
@@ -365,7 +357,7 @@ end
 function HEAR.say(m, id, how, where)
 	local l = Lines.get(id)
 	if l then
-		local o = { alone = how == "alone", shout = l.shout }
+		local o = { alone = how == "alone", shout = l.shout, quiet = l.quiet }
 		m = m or not where and l.who and Places.man(l.who) or nil -- his body was not here yet when the message came
 		Voice.play(id, where or m or "radio", o)
 	elseif m then -- words without a voice: a shout of his brain
@@ -373,8 +365,7 @@ function HEAR.say(m, id, how, where)
 	end
 end
 function HEAR.hush(who) -- the talk was cut off
-	Voice.stop(Places.man(who) or who)
-	HudText.quiet(who)
+	Voice.stop(Places.man(who) or who) -- the words go with the voice
 end
 local function ammo() -- how much is left in every gun, the guns count it
 	local t = {}

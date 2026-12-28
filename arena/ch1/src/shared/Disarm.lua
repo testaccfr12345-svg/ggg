@@ -60,7 +60,7 @@ local function make(kind)
 	local muzzle = Instance.new("Attachment")
 	muzzle.Parent = tip
 	local ok, fx = pcall(Fx.other, Fx.GUNS and Fx.GUNS[kind.fx] and kind.fx or "USP", muzzle)
-	return { model = m, tip = tip, fx = ok and fx or nil, kind = kind, cf = m:GetPivot() }
+	return { model = m, tip = tip, fx = ok and fx or nil, kind = kind, cf = m:GetPivot(), muzzle = G.View.Muzzle * G.View.Scale }
 end
 local function place(gun, cf, shown)
 	gun.cf = cf
@@ -207,7 +207,7 @@ local function fire()
 		Duel.send("shot", F.model, P.damage)
 	else -- past my ear: something behind me gets it
 		Duel.send("shot", F.model, 0)
-		local from = S.gun.tip.Position
+		local from = S.gun.cf * S.gun.muzzle
 		local past = eye.Position + eye.RightVector * (S.shots % 2 == 1 and -0.9 or 0.8) + V3(0, 0.15, 0)
 		local hit = workspace:Raycast(past, unit(past - from, eye.LookVector * -1) * 120, Body.rays)
 		if hit then

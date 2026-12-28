@@ -2,7 +2,8 @@
 -- All names, takes and what they are: audio/SOUNDS.md. Numbers: SoundData (made by audio/tools/build.py). A name or a file that is not there stays silent, it is never an error.
 --
 -- Mix.at(where, name, o) -> Sound, take       one short sound. where = part, attachment or model (it follows), Vector3, name of a mark, or nil = at your own hands
---     o = { take, loud (times the usual), volume (exact), speed, near, far, group, now = true: starts at the contact, for a hit that is on the screen already }
+--     o = { take, loud (times the usual), volume (exact), speed, near, far, group, now = true: starts at the contact, for a hit that is on the screen already,
+--           hits = seconds until the contact shall come: a long sound (car_arrive: it stands, car_pass: it is nearest) starts so far inside that it fits }
 -- Mix.lead(name) -> seconds from the start of a sound to the moment things touch. Start so much earlier and it lands on the frame. 0 for a name nobody knows
 -- Mix.loop(where, name, o) -> handle          what keeps on sounding (engine, generator, alarm): handle:volume(times, seconds) :speed(x, seconds) :stop(seconds) .sound. o = { loud, speed, fade, near, far, group, keep }
 -- Mix.hush()                                  ends every short sound and every loop without o.keep (after a fall, new part)
@@ -326,7 +327,7 @@ function Mix.at(where, name, o)
 	end
 	s.Volume = volume
 	e.follow = typeof(where) == "Instance" and where or nil
-	local skip = o.now and math.max(0, p.contact - 0.01) or 0
+	local skip = o.now and math.max(0, p.contact - 0.01) or o.hits and math.max(0, p.contact - o.hits) or 0
 	s.TimePosition = p.at[n] + skip
 	s:Play()
 	e.stop = os.clock() + (p.long[n] - skip) / speed + 0.05

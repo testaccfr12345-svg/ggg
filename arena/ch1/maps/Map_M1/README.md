@@ -65,7 +65,7 @@ x+ is on your **left** when you walk into the alley (+z). Road -0.6, sidewalk, a
 |NuevoPost|34, 0, 144.5|16, 141|NUEVO practises with his gun|
 |NuevoStory|20, 0, 133|16, 141|NUEVO tells his story, right under the balcony|
 |NuevoFire|35.8, 0, 146.6|38, 149|NUEVO warms his hands|
-|NuevoOut|91, 0, 62|91, 40|NUEVO goes home: out of the car gate, down the dark lane|
+|NuevoOut|54, 0, 44.5|30, 45|NUEVO goes home through the gangway, here he is out of sight|
 |Memo1|2, 0, -3|0, 8|MEMO, round|
 |Memo2|-1, 0, 9|-4, 17|MEMO, Beto's chair|
 |Memo3|0.5, 0, 30|0, 40|MEMO|
@@ -79,13 +79,16 @@ x+ is on your **left** when you walk into the alley (+z). Road -0.6, sidewalk, a
 |MemoOut|42, 0, -9|60, -9|MEMO is gone when he gets here|
 |CrewFire|40, 0, 143|34, 144|TITO, FLACO in the quiet version|
 |YardDoor|6.5, 0, 126|34, 144|BETO, LOADER come here at the first shot|
+|TitoCover|52, 0, 151.8|22, 142|TITO behind the cable drum|
+|FlacoCover|61.2, 0, 130.6|22, 142|FLACO behind the covered car|
 |YardPost1|56, 0, 147|30, 142|for more men: right of the gate|
 |YardPost2|47.5, 0, 136.5|26, 140|for more men: behind the middle barrier|
 |YardPost3|52, 0, 114|30, 118|for more men: they come through the gangway|
 |YardPost4|59, 0, 120|40, 132|for more men: between truck and fence|
+|ShopTouch|15, 0, -57.4|15, -61|you, hand on the shutter: TOUCH|
 |ShopDoor|18.05, 0, -57.4|18.05, -61|you, in front of the lock: UNLOCK, LIFT|
 |ShopLamp|15.6, 0, -63.6|14.65, -65.2|you, at the lamp: LIGHT|
-|ShopPaper|15.2, 0, -71.4|17, -72|you, at the drawer: READ|
+|ShopPaper|15.2, 0, -71.4|17, -72|you, at the cabinet: READ|
 |ShopStreet|17, 0, -62.6|18, -40|you, in his door, the last picture|
 |Pass1|95, -0.6, -27|-95, -27|passing car, start|
 |Pass2|-95, -0.6, -27|-120, -27|passing car, end|
@@ -118,10 +121,11 @@ x+ is on your **left** when you walk into the alley (+z). Road -0.6, sidewalk, a
 |radio1|11, 4.4, 70|STOP RADIO|Marco's red radio on the shelf|
 |radio2|35, 1.7, 154|STOP RADIO|grey radio on two crates under the tin roof|
 |ammo|17.4, 3.6, 141.8|TAKE 24 ROUNDS, needs USP Compact|open box beside the bottles|
+|touch|15, 3.4, -60.5|TOUCH|wet slats of the shutter, beside the lock: the first thing the game lets you do|
 |lock|18.05, 1, -60.4|UNLOCK, hold 0.8 s, needs keys|new padlock|
 |shutter|18.05, 1.2, -60.5|LIFT, hold 1.2 s, needs lock|roll door|
 |light|14.65, 5.9, -65.2|LIGHT, needs shutter|cord of the lamp|
-|WO|17, 3.6, -72|READ WORK ORDER, needs light|clipboard in the open steel drawer|
+|WO|17, 3.6, -72|READ WORK ORDER, needs light|clipboard in the open drawer of a burnt steel cabinet|
 <!-- end -->
 
 Things of fallen men (pistol, keys, thread) lie where `Loot` puts them, not here.

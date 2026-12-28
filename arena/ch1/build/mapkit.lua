@@ -206,6 +206,20 @@ return function(K)
 		return m
 	end
 
+	-- a model of any set (K.prop, see propkit.lua) on its place: M:prop("DoorWood", { 12, 0, -4 }, { yaw = 90, flag = "door1" }). o = all of K.prop, and yaw, folder = "Props", name =
+	function Map:prop(name, cf, o)
+		o = o or {}
+		local m = K.prop(name, o)
+		m:PivotTo(place(cf) * CFrame.Angles(0, math.rad(o.yaw or 0), 0))
+		m.Name = o.name or name
+		local lamp = o.id and self.F.Lights and self.F.Lights:FindFirstChild("Lamp_" .. o.id) -- the lamp with this id takes it as its body, like Map:put
+		m.Parent = lamp or (if typeof(o.folder) == "string" then self.F[o.folder] else o.folder) or self.F.Props
+		for _, p in m:GetDescendants() do
+			self.meshes += if p:IsA("MeshPart") then 1 else 0
+		end
+		return m
+	end
+
 	-- list = { { model =, at = { x, y, z }, yaw =, or cf = 12 numbers, id =, scale =, in = folder } }, for example out of a json file
 	function Map:places(list)
 		for _, p in list do

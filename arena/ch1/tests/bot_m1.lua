@@ -133,6 +133,7 @@ local function on(what, a, b)
 			plan += 1
 			local s = {} for _, p in b.people do table.insert(s, p.who .. (p.seen and " saw" or " never") .. (p.alive and " alive" or "")) end
 			out(string.format("END time %d:%02d falls %d seen %d papers %d of %d next %s |", b.time // 60, b.time % 60, b.falls, b.seen, b.papers[1], b.papers[2], b.after and b.after.id or "-"), table.concat(s, ", "))
+			local book = ask:InvokeServer("book") out("BOOK done", tostring(book.done.M1), "part", tostring(book.part), "point", tostring(book.id), "memoRan", tostring(book.facts.memoRan), "best", tostring(book.best.M1 and book.best.M1.time < 9999))
 			_G.DONE = true out("DONE") ask:InvokeServer("done")
 		end
 	elseif what == "beat" then

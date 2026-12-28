@@ -128,7 +128,7 @@ def main():
     states = [("gate shut", set(), 0), ("gate open", {"rope", "car"}, 1), ("shop open", {"rope", "shutter"}, 2)]
     late = {"ShopLamp": 2, "ShopPaper": 2, "ShopStreet": 2}
     early = {n for n, m in D.MARKS.items() if m[2] < 39}
-    notyou = {"YardPost4", "Pass1", "Pass2", "Far1", "Far2", "Lot1", "Lot2", "Lot3", "CarStop", "TITO", "FLACO", "RAFA", "NuevoOut", "Target4"}
+    notyou = {"YardPost4", "FlacoCover", "Pass1", "Pass2", "Far1", "Far2", "Lot1", "Lot2", "Lot3", "CarStop", "TITO", "FLACO", "RAFA", "NuevoOut", "Target4"}
     for title, flags, n in states:
         cells = spans(solid(P, flags))
         fl = floors(cells)
@@ -167,7 +167,7 @@ def main():
         bad += len(lost) + len(out) + len(beyond) + len(stuck)
     # men: the same with their own size, from Tito's car to the yard and Memo's round
     fl = floors(spans(solid(P, {"rope", "car"}, "man")))
-    for a, b in [("TITO", "CrewFire"), ("FLACO", "CrewFire"), ("RAFA", "YardPost1"), ("MEMO", "Memo10"), ("BETO", "YardDoor"), ("LOADER", "YardDoor"), ("NUEVO", "NuevoOut"), ("Memo10", "MemoOut")]:
+    for a, b in [("TITO", "CrewFire"), ("FLACO", "CrewFire"), ("RAFA", "YardPost1"), ("FLACO", "FlacoCover"), ("TITO", "TitoCover"), ("TITO", "YardPost4"), ("MEMO", "Memo10"), ("BETO", "YardDoor"), ("LOADER", "YardDoor"), ("NUEVO", "NuevoOut"), ("Memo10", "MemoOut")]:
         w = flood(fl, D.MARKS[a][:3])
         c = cell(D.MARKS[b][0], D.MARKS[b][2])
         ok = any((k, y) in w for k in [(c[0] + i, c[1] + j) for i in (-1, 0, 1) for j in (-1, 0, 1)] for y in fl.get(k, []))

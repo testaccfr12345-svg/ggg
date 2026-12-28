@@ -11,6 +11,7 @@ local RS = game:GetService("ReplicatedStorage")
 local Look = require(script.Parent:WaitForChild("FilmLook"))
 local Arms = require(script.Parent:WaitForChild("Arms"))
 local FilmFx = require(script.Parent:WaitForChild("FilmFx"))
+local Lines = require(script.Parent:WaitForChild("Lines"))
 
 local V, CF, A = Vector3.new, CFrame.new, CFrame.Angles
 local sin, cos, rad, TAU = math.sin, math.cos, math.rad, 2 * math.pi
@@ -132,12 +133,13 @@ function Things.new(map)
 		for i = 1, 20 do
 			local s = slats and slats:FindFirstChild("Slat" .. i)
 			if s then
-				self.things[tag .. "Slat" .. i] = { parts = { s }, offs = { CF() }, on = false }
+				self.things[tag .. "Slat" .. i] = { parts = { s }, offs = { CF() }, on = true } -- it stands there already: who does not ask for it sees it go
 			end
 		end
 		local lamp = shop:FindFirstChild("Lamp")
 		if lamp then
 			self.things[tag .. "Lamp"] = thing(lamp, CF(Things.SHOP * HOOK), true)
+			self.things[tag .. "Lamp"].on = true
 			self.glass = self.glass or {}
 			table.insert(self.glass, lamp:FindFirstChild("Glass"))
 		end
@@ -220,7 +222,7 @@ function Things.new(map)
 	local gui = near and near:FindFirstChild("Gui", true)
 	if gui then
 		local d = require(RS:WaitForChild("Missions"):WaitForChild("LIGHT_Data")).phone
-		gui.Who.Text, gui.Clock.Text, gui.One.Text.Text, gui.Two.Text.Text = d.who, d.clock, d.one, d.two
+		gui.Who.Text, gui.Clock.Text, gui.One.Text.Text, gui.Two.Text.Text = d.who, d.clock, Lines.phone(d.one).text, Lines.phone(d.two).text
 		self.gui, self.words = gui, d
 	end
 	-- what of the map stands where the film builds its own shop, and the houses that would keep the low sun away

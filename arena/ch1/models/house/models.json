@@ -1468,11 +1468,11 @@
     5.11,
     1.49
    ],
-   "triangles": 1394,
+   "triangles": 1404,
    "meshes": {
     "Body": {
      "set": "Hs_Table",
-     "triangles": 1394,
+     "triangles": 1404,
      "size": [
       3.28,
       5.11,
@@ -1516,10 +1516,9 @@
      "yaw": 0
     }
    ],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "VargoDesk",
@@ -1757,6 +1756,68 @@
    }
   },
   {
+   "name": "BenchStone",
+   "file": "BenchStone.fbx",
+   "group": "10 garden",
+   "pivot": "middle of the foot",
+   "note": "stone bench, 1.8 high",
+   "size": [
+    6.2,
+    1.8,
+    1.9
+   ],
+   "low": [
+    -3.1,
+    0.0,
+    -0.95
+   ],
+   "high": [
+    3.1,
+    1.8,
+    0.95
+   ],
+   "triangles": 186,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Yard",
+     "triangles": 186,
+     "size": [
+      6.2,
+      1.8,
+      1.9
+     ],
+     "offset": [
+      0.0,
+      0.9,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Yard"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.9,
+      0.0
+     ],
+     "size": [
+      6.2,
+      1.8,
+      1.9
+     ],
+     "yaw": 0
+    }
+   ],
+   "kind": "stone",
+   "tags": [
+    "cover"
+   ],
+   "attributes": {}
+  },
+  {
    "name": "Bougainvillea",
    "file": "Bougainvillea.fbx",
    "group": "10 garden",
@@ -1857,6 +1918,174 @@
     "Kind": "Plant",
     "NoCollide": true
    }
+  },
+  {
+   "name": "GardenPillar",
+   "file": "GardenPillar.fbx",
+   "group": "10 garden",
+   "pivot": "middle of the foot",
+   "note": "pillar at the gate, 12.5 high, stone ball. WallLantern fits on it at 7 high",
+   "size": [
+    2.85,
+    12.54,
+    2.85
+   ],
+   "low": [
+    -1.425,
+    0.0,
+    -1.425
+   ],
+   "high": [
+    1.425,
+    12.54,
+    1.425
+   ],
+   "triangles": 290,
+   "meshes": {
+    "Wall": {
+     "set": "Hs_T_Lime",
+     "triangles": 8,
+     "size": [
+      2.4,
+      9.0,
+      2.4
+     ],
+     "offset": [
+      0.0,
+      5.7,
+      0.0
+     ]
+    },
+    "Stone": {
+     "set": "Hs_Yard",
+     "triangles": 282,
+     "size": [
+      2.85,
+      12.54,
+      2.85
+     ],
+     "offset": [
+      0.0,
+      6.27,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_T_Lime",
+    "Hs_Yard"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      5.45,
+      0.0
+     ],
+     "size": [
+      2.5,
+      10.9,
+      2.5
+     ],
+     "yaw": 0
+    }
+   ],
+   "kind": "stone",
+   "tags": [
+    "cover"
+   ],
+   "attributes": {}
+  },
+  {
+   "name": "GardenWall",
+   "file": "GardenWall.fbx",
+   "group": "10 garden",
+   "pivot": "middle of the foot, long side along x",
+   "note": "wall round the garden, 10 long, 10.2 high, 1.3 thick, clay tiles on top",
+   "size": [
+    10.0802,
+    10.22,
+    2.8311
+   ],
+   "low": [
+    -5.0468,
+    0.0,
+    -1.4156
+   ],
+   "high": [
+    5.0333,
+    10.22,
+    1.4155
+   ],
+   "triangles": 878,
+   "meshes": {
+    "Wall": {
+     "set": "Hs_T_Lime",
+     "triangles": 12,
+     "size": [
+      10.0,
+      8.86,
+      2.1
+     ],
+     "offset": [
+      0.0,
+      5.43,
+      0.0
+     ]
+    },
+    "Plinth": {
+     "set": "Hs_Yard",
+     "triangles": 14,
+     "size": [
+      10.0,
+      1.1,
+      1.62
+     ],
+     "offset": [
+      0.0,
+      0.55,
+      0.0
+     ]
+    },
+    "Tiles": {
+     "set": "Hs_Yard",
+     "triangles": 852,
+     "size": [
+      10.0802,
+      0.9771,
+      2.8311
+     ],
+     "offset": [
+      -0.0068,
+      9.7314,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_T_Lime",
+    "Hs_Yard"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      4.8,
+      0.0
+     ],
+     "size": [
+      10.0,
+      9.6,
+      1.4
+     ],
+     "yaw": 0
+    }
+   ],
+   "kind": "stone",
+   "tags": [
+    "cover"
+   ],
+   "attributes": {}
   },
   {
    "name": "GateIron",
@@ -2576,15 +2805,141 @@
    }
   },
   {
+   "name": "PotBig",
+   "file": "PotBig.fbx",
+   "group": "10 garden",
+   "pivot": "middle of the foot",
+   "note": "clay pot, 2 high, with earth",
+   "size": [
+    2.16,
+    1.98,
+    2.1058
+   ],
+   "low": [
+    -1.08,
+    0.0,
+    -1.0529
+   ],
+   "high": [
+    1.08,
+    1.98,
+    1.0529
+   ],
+   "triangles": 238,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Yard",
+     "triangles": 238,
+     "size": [
+      2.16,
+      1.98,
+      2.1058
+     ],
+     "offset": [
+      0.0,
+      0.99,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Yard"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "size": [
+      1.9,
+      2.0,
+      1.9
+     ],
+     "yaw": 0
+    }
+   ],
+   "kind": "ceramic",
+   "tags": [
+    "breakable"
+   ],
+   "attributes": {},
+   "breaks": {
+    "Body": "bottle"
+   }
+  },
+  {
+   "name": "PotSmall",
+   "file": "PotSmall.fbx",
+   "group": "10 garden",
+   "pivot": "middle of the foot",
+   "note": "clay pot, 1.1 high, with earth",
+   "size": [
+    1.36,
+    1.12,
+    1.36
+   ],
+   "low": [
+    -0.68,
+    0.0,
+    -0.68
+   ],
+   "high": [
+    0.68,
+    1.12,
+    0.68
+   ],
+   "triangles": 132,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Yard",
+     "triangles": 132,
+     "size": [
+      1.36,
+      1.12,
+      1.36
+     ],
+     "offset": [
+      0.0,
+      0.56,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Yard"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.55,
+      0.0
+     ],
+     "size": [
+      1.2,
+      1.1,
+      1.2
+     ],
+     "yaw": 0
+    }
+   ],
+   "kind": "ceramic",
+   "tags": [
+    "breakable"
+   ],
+   "attributes": {},
+   "breaks": {
+    "Body": "bottle"
+   }
+  },
+  {
    "name": "DoorBalcony",
    "file": "DoorBalcony.fbx",
    "group": "2 doors",
    "pivot": "middle of the hole, foot, on the +z face of the wall",
    "note": "glazed door to balcony or patio. Two leaves, both turn to +z.",
-   "breaks": [
-    "GlassL",
-    "GlassR"
-   ],
    "hole": {
     "at": [
      0.0,
@@ -2612,11 +2967,11 @@
     10.55,
     0.265
    ],
-   "triangles": 1448,
+   "triangles": 1449,
    "meshes": {
     "Frame": {
      "set": "Hs_DoorsB",
-     "triangles": 320,
+     "triangles": 321,
      "size": [
       9.1,
       10.55,
@@ -2843,11 +3198,14 @@
      ]
     }
    ],
+   "kind": "wood",
    "tags": [
     "door"
    ],
-   "attributes": {
-    "Kind": "Wood"
+   "attributes": {},
+   "breaks": {
+    "GlassL": "glass",
+    "GlassR": "glass"
    }
   },
   {
@@ -2883,7 +3241,7 @@
     10.575,
     0.198
    ],
-   "triangles": 3476,
+   "triangles": 3480,
    "meshes": {
     "Frame": {
      "set": "Hs_DoorsB",
@@ -2901,7 +3259,7 @@
     },
     "LeafL": {
      "set": "Hs_DoorsB",
-     "triangles": 1150,
+     "triangles": 1152,
      "size": [
       3.935,
       9.74,
@@ -2929,7 +3287,7 @@
     },
     "LeafR": {
      "set": "Hs_DoorsB",
-     "triangles": 1150,
+     "triangles": 1152,
      "size": [
       3.935,
       9.74,
@@ -3072,12 +3430,11 @@
      ]
     }
    ],
+   "kind": "wood",
    "tags": [
     "door"
    ],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "DoorGlass",
@@ -3085,9 +3442,6 @@
    "group": "2 doors",
    "pivot": "hinge, foot. The leaf turns to +z",
    "note": "six panes over a panel, the glass is one own mesh that can break. Hinge on the left (seen from +z).",
-   "breaks": [
-    "Glass"
-   ],
    "hole": {
     "at": [
      2.08,
@@ -3115,11 +3469,11 @@
     7.92,
     0.2573
    ],
-   "triangles": 725,
+   "triangles": 726,
    "meshes": {
     "Frame": {
      "set": "Hs_Doors",
-     "triangles": 265,
+     "triangles": 266,
      "size": [
       5.34,
       7.92,
@@ -3281,11 +3635,13 @@
      "kind": "turn"
     }
    ],
+   "kind": "wood",
    "tags": [
     "door"
    ],
-   "attributes": {
-    "Kind": "Wood"
+   "attributes": {},
+   "breaks": {
+    "Glass": "glass"
    }
   },
   {
@@ -3294,9 +3650,6 @@
    "group": "2 doors",
    "pivot": "hinge, foot. The leaf turns to +z",
    "note": "six panes over a panel, the glass is one own mesh that can break. Hinge on the right.",
-   "breaks": [
-    "Glass"
-   ],
    "hole": {
     "at": [
      -2.08,
@@ -3324,11 +3677,11 @@
     7.92,
     0.2573
    ],
-   "triangles": 725,
+   "triangles": 726,
    "meshes": {
     "Frame": {
      "set": "Hs_Doors",
-     "triangles": 265,
+     "triangles": 266,
      "size": [
       5.34,
       7.92,
@@ -3490,11 +3843,13 @@
      "kind": "turn"
     }
    ],
+   "kind": "wood",
    "tags": [
     "door"
    ],
-   "attributes": {
-    "Kind": "Wood"
+   "attributes": {},
+   "breaks": {
+    "Glass": "glass"
    }
   },
   {
@@ -3530,11 +3885,11 @@
     8.0,
     0.265
    ],
-   "triangles": 1490,
+   "triangles": 1491,
    "meshes": {
     "Frame": {
      "set": "Hs_DoorsB",
-     "triangles": 230,
+     "triangles": 231,
      "size": [
       5.5,
       8.0,
@@ -3656,12 +4011,11 @@
      ]
     }
    ],
+   "kind": "wood",
    "tags": [
     "door"
    ],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "DoorHaciendaR",
@@ -3696,11 +4050,11 @@
     8.0,
     0.265
    ],
-   "triangles": 1490,
+   "triangles": 1491,
    "meshes": {
     "Frame": {
      "set": "Hs_DoorsB",
-     "triangles": 230,
+     "triangles": 231,
      "size": [
       5.5,
       8.0,
@@ -3822,12 +4176,11 @@
      ]
     }
    ],
+   "kind": "wood",
    "tags": [
     "door"
    ],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "DoorSteel",
@@ -3862,11 +4215,11 @@
     7.8,
     0.285
    ],
-   "triangles": 1313,
+   "triangles": 1490,
    "meshes": {
     "Frame": {
      "set": "Hs_Doors",
-     "triangles": 229,
+     "triangles": 230,
      "size": [
       5.1,
       7.8,
@@ -3880,16 +4233,16 @@
     },
     "Leaf": {
      "set": "Hs_Doors",
-     "triangles": 1012,
+     "triangles": 1188,
      "size": [
       4.13,
       7.27,
-      0.401
+      0.47
      ],
      "offset": [
       2.08,
       3.665,
-      -0.0505
+      -0.085
      ]
     },
     "Handle": {
@@ -3988,12 +4341,11 @@
      ]
     }
    ],
+   "kind": "metal",
    "tags": [
     "door"
    ],
-   "attributes": {
-    "Kind": "Metal"
-   }
+   "attributes": {}
   },
   {
    "name": "DoorSteelR",
@@ -4028,11 +4380,11 @@
     7.8,
     0.285
    ],
-   "triangles": 1313,
+   "triangles": 1490,
    "meshes": {
     "Frame": {
      "set": "Hs_Doors",
-     "triangles": 229,
+     "triangles": 230,
      "size": [
       5.1,
       7.8,
@@ -4046,16 +4398,16 @@
     },
     "Leaf": {
      "set": "Hs_Doors",
-     "triangles": 1012,
+     "triangles": 1188,
      "size": [
       4.13,
       7.27,
-      0.401
+      0.47
      ],
      "offset": [
       -2.08,
       3.665,
-      -0.0505
+      -0.085
      ]
     },
     "Handle": {
@@ -4154,12 +4506,11 @@
      ]
     }
    ],
+   "kind": "metal",
    "tags": [
     "door"
    ],
-   "attributes": {
-    "Kind": "Metal"
-   }
+   "attributes": {}
   },
   {
    "name": "DoorWhite",
@@ -4194,11 +4545,11 @@
     7.92,
     0.2573
    ],
-   "triangles": 653,
+   "triangles": 654,
    "meshes": {
     "Frame": {
      "set": "Hs_Doors",
-     "triangles": 265,
+     "triangles": 266,
      "size": [
       5.34,
       7.92,
@@ -4338,12 +4689,11 @@
      "kind": "turn"
     }
    ],
+   "kind": "wood",
    "tags": [
     "door"
    ],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "DoorWhiteR",
@@ -4378,11 +4728,11 @@
     7.92,
     0.2573
    ],
-   "triangles": 653,
+   "triangles": 654,
    "meshes": {
     "Frame": {
      "set": "Hs_Doors",
-     "triangles": 265,
+     "triangles": 266,
      "size": [
       5.34,
       7.92,
@@ -4522,12 +4872,11 @@
      "kind": "turn"
     }
    ],
+   "kind": "wood",
    "tags": [
     "door"
    ],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "DoorWood",
@@ -4562,11 +4911,11 @@
     7.92,
     0.34
    ],
-   "triangles": 917,
+   "triangles": 918,
    "meshes": {
     "Frame": {
      "set": "Hs_Doors",
-     "triangles": 265,
+     "triangles": 266,
      "size": [
       5.34,
       7.92,
@@ -4706,12 +5055,11 @@
      "kind": "turn"
     }
    ],
+   "kind": "wood",
    "tags": [
     "door"
    ],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "DoorWoodR",
@@ -4746,11 +5094,11 @@
     7.92,
     0.34
    ],
-   "triangles": 917,
+   "triangles": 918,
    "meshes": {
     "Frame": {
      "set": "Hs_Doors",
-     "triangles": 265,
+     "triangles": 266,
      "size": [
       5.34,
       7.92,
@@ -4890,12 +5238,11 @@
      "kind": "turn"
     }
    ],
+   "kind": "wood",
    "tags": [
     "door"
    ],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "ArmchairRich",
@@ -5344,11 +5691,11 @@
     4.21,
     1.1309
    ],
-   "triangles": 970,
+   "triangles": 967,
    "meshes": {
     "Body": {
      "set": "Hs_Table",
-     "triangles": 970,
+     "triangles": 967,
      "size": [
       2.2096,
       4.21,
@@ -5392,10 +5739,9 @@
      "yaw": 0
     }
    ],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "GrandfatherClock",
@@ -5688,11 +6034,11 @@
     2.865,
     2.22
    ],
-   "triangles": 1652,
+   "triangles": 1508,
    "meshes": {
     "Body": {
      "set": "Hs_Table",
-     "triangles": 864,
+     "triangles": 730,
      "size": [
       14.0,
       2.865,
@@ -5706,7 +6052,7 @@
     },
     "Iron": {
      "set": "Hs_Table",
-     "triangles": 788,
+     "triangles": 778,
      "size": [
       9.8259,
       1.757,
@@ -5763,10 +6109,9 @@
      "yaw": 0
     }
    ],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "MantelClock",
@@ -5871,10 +6216,9 @@
      "yaw": 0
     }
    ],
+   "kind": "stone",
    "tags": [],
-   "attributes": {
-    "Kind": "Stone"
-   }
+   "attributes": {}
   },
   {
    "name": "MirrorRich",
@@ -12346,6 +12690,128 @@
    ],
    "attributes": {
     "Kind": "Metal"
+   }
+  },
+  {
+   "name": "GardenLamp",
+   "file": "GardenLamp.fbx",
+   "group": "8 lamps",
+   "pivot": "middle of the foot",
+   "note": "low stone lamp for garden ways, 4.3 high",
+   "size": [
+    1.25,
+    4.34,
+    1.25
+   ],
+   "low": [
+    -0.625,
+    0.0,
+    -0.625
+   ],
+   "high": [
+    0.625,
+    4.34,
+    0.625
+   ],
+   "triangles": 332,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Yard",
+     "triangles": 244,
+     "size": [
+      1.25,
+      4.34,
+      1.25
+     ],
+     "offset": [
+      0.0,
+      2.17,
+      0.0
+     ]
+    },
+    "Glass": {
+     "color": [
+      255,
+      226,
+      180
+     ],
+     "material": "Glass",
+     "transparency": 0.55,
+     "triangles": 32,
+     "size": [
+      0.74,
+      0.92,
+      0.74
+     ],
+     "offset": [
+      0.0,
+      3.2,
+      0.0
+     ]
+    },
+    "Bulb": {
+     "color": [
+      255,
+      204,
+      136
+     ],
+     "material": "Neon",
+     "triangles": 56,
+     "size": [
+      0.32,
+      0.56,
+      0.32
+     ],
+     "offset": [
+      0.0,
+      3.12,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Yard"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      2.1,
+      0.0
+     ],
+     "size": [
+      1.1,
+      4.2,
+      1.1
+     ],
+     "yaw": 0
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      3.2,
+      0.0
+     ],
+     "kind": "barn",
+     "color": [
+      255,
+      198,
+      130
+     ],
+     "range": 20,
+     "bright": 1.4,
+     "angle": 0
+    }
+   ],
+   "kind": "stone",
+   "tags": [
+    "breakable"
+   ],
+   "attributes": {},
+   "breaks": {
+    "Bulb": "lamp"
    }
   },
   {

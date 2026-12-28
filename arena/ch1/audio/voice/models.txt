@@ -1,0 +1,12 @@
+# file under models/ | address (fixed revision) | bytes | sha256
+zonos3/gguf/backbone-ptq.gguf | https://huggingface.co/Zyphra/ZONOS3-Mini/resolve/8843977b1f3340c2bd8d7082692809ad5189e33c/gguf/backbone-ptq.gguf | 663150624 | 66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec
+zonos3/gguf/zac-keep2.gguf | https://huggingface.co/Zyphra/ZONOS3-Mini/resolve/8843977b1f3340c2bd8d7082692809ad5189e33c/gguf/zac-keep2.gguf | 452325440 | 834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd
+zonos3/gguf/steer.gguf | https://huggingface.co/Zyphra/ZONOS3-Mini/resolve/8843977b1f3340c2bd8d7082692809ad5189e33c/gguf/steer.gguf | 204960 | 6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c
+zac1/zac-1-decoder-keep2_plain.safetensors | https://huggingface.co/Zyphra/ZAC-1/resolve/3acf2d66a636d03881d23115ddf05c20b02ae2d8/zac-1-decoder-keep2_plain.safetensors | 576430288 | 851ee0748dbcbf0b257944d8380c5c412418fea1628c8b2e142ae600c3c7ef40
+parakeet/config.json | https://huggingface.co/istupakov/parakeet-tdt-0.6b-v2-onnx/resolve/13288b36e8b7a7e90d46f10cae60d9c5ec7b1d45/config.json | 221 | eaab520009b972fb278a2ecdadb80661031aac7d14cda8b23b6a89eefe1ddd1c
+parakeet/vocab.txt | https://huggingface.co/istupakov/parakeet-tdt-0.6b-v2-onnx/resolve/13288b36e8b7a7e90d46f10cae60d9c5ec7b1d45/vocab.txt | 9384 | ec182b70dd42113aff6c5372c75cac58c952443eb22322f57bbd7f53977d497d
+parakeet/decoder_joint-model.int8.onnx | https://huggingface.co/istupakov/parakeet-tdt-0.6b-v2-onnx/resolve/13288b36e8b7a7e90d46f10cae60d9c5ec7b1d45/decoder_joint-model.int8.onnx | 9716793 | 097d6c656ab40d266b8030c369a4d836934cb7f3aaea7b8827a37784a1b6ee19
+parakeet/encoder-model.int8.onnx | https://huggingface.co/istupakov/parakeet-tdt-0.6b-v2-onnx/resolve/13288b36e8b7a7e90d46f10cae60d9c5ec7b1d45/encoder-model.int8.onnx | 636386400 | 4aa078000b297e76b2620d1d07becfb1fd612971845fd3e27fcca35e9114d89d
+parakeet/nemo128.onnx | https://huggingface.co/istupakov/parakeet-tdt-0.6b-v2-onnx/resolve/13288b36e8b7a7e90d46f10cae60d9c5ec7b1d45/nemo128.onnx | 138778 | 52a876971ab68a567d3654ae5790234601146ca2808381204e00fdc5b99a3c07
+ecapa/embedding_model.ckpt | https://huggingface.co/speechbrain/spkrec-ecapa-voxceleb/resolve/0f99f2d0ebe89ac095bcc5903c4dd8f72b367286/embedding_model.ckpt | 83316686 | 0575cb64845e6b9a10db9bcb74d5ac32b326b8dc90352671d345e2ee3d0126a2
+utmos/utmos22_strong_step7459_v1.pt | https://github.com/tarepan/SpeechMOS/releases/download/v1.0.0/utmos22_strong_step7459_v1.pt | 411179119 | 38aa51ab79e2a4e09a1449758a4b37e9cbb2e8235a49662a732d33a9ba1e9bff

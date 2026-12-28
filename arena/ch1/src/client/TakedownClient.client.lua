@@ -65,12 +65,13 @@ local function leaveOut(c)
 end
 -- boxes seen from the ground under him, he looks to -z: x0 x1 y0 y1 z0 z1
 local ROOM = {
-	stand = { -2.1, 2.1, 2.4, 4.4, -1.3, 1.0 },
+	stand = { -1.75, 1.75, 2.4, 4.4, -1.3, 1.0 },
 	eye = { -1.5, 0.25, 2.5, 5.0, 2.0, 3.75 },
 	choke = { -2.9, 2.9, 0.4, 2.3, -2.25, 2.95 },
 	knife = { -2.9, 2.9, 0.4, 2.3, -1.9, 2.9 },
-	core = { -1.9, 1.9, 0.4, 2.3, -1.2, 1.6 },
+	core = { -1.75, 1.75, 0.4, 2.3, -1.2, 1.6 },
 }
+local NARROW, HEAD = 4.3, 2.53 -- from wall to wall there is never less, a door is 4.5. So far from the middle his head ends when he lies across
 local SHIFTS = { { 0, 0 }, { 0.6, 0 }, { -0.6, 0 }, { 0, 0.6 }, { 0, -0.6 }, { 1.2, 0 }, { -1.2, 0 }, { 0, 1.2 }, { 0.8, 0.8 }, { -0.8, 0.8 }, { 0.8, -0.8 }, { -0.8, -0.8 } }
 local others = {} -- where the other men stand
 local function free(H, b, side, dx, dz, y0, deep, tilt) -- y0 = from this height on, deep = the wall behind me: nobody needs room in it, tilt = the box lies on stairs
@@ -170,7 +171,9 @@ local function fits(kind, root, his, much)
 	local plan = { origin = CF(at.X, floor, at.Z), yaw = yaw, turn = turn, slide = slide, side = 1, shift = ZERO, pull = math.clamp((D - 3.02) / 0.82, 0, 1), step = step, slope = slope }
 	-- walls near him: arms and legs stop there and slide into the body
 	local x0, x1, z0, z1 = wide(lean, -Vector3.xAxis), wide(lean, Vector3.xAxis), wide(lean, -Vector3.zAxis), wide(lean, Vector3.zAxis)
-	if math.min(x0, x1, z0, z1) < 99 then
+	if x0 + x1 < NARROW then
+		return nil
+	elseif math.min(x0, x1, z0, z1) < 99 then
 		plan.room = { -x0, x1, -z0, z1 }
 	end
 	for _, s in ipairs(SHIFTS) do
@@ -184,7 +187,9 @@ local function fits(kind, root, his, much)
 	if not free(H, ROOM.core, 1, 0, 0, kerb, nil, tilt) then
 		return nil
 	end
-	plan.side = kind == "choke" and sides[1] or 1 -- narrow, but his chest and his head have their place
+	plan.side = kind == "choke" and sides[1] or 1 -- narrow: his chest and his head have their place, his knees are bent
+	local toward = kind == "choke" and plan.side or -1 -- the side his head comes to lie on
+	plan.shift = V3(-toward * math.clamp(HEAD - (toward > 0 and x1 or x0), 0, 0.9), 0, 0)
 	return plan
 end
 local function look(m, kind, root, his)
@@ -245,14 +250,8 @@ end
 
 -- ===== the prompt =====
 local press -- further down
-local REAL = debug.info(Use.add, "l") > 12 -- the module Use is there, not only the promise of it
-local handle, on -- the prompt that is shown, and for whom
-local plain -- the old round button
+local handle, on -- the word that stands at a man, and for whom
 local function show(q) -- q = { model, kind } or nil
-	if not REAL then
-		plain(q and q.kind)
-		return
-	end
 	local m, kind = q and q.model, q and q.kind
 	if on and (on.model ~= m or on.kind ~= kind) then
 		handle:remove()
@@ -271,46 +270,6 @@ local function show(q) -- q = { model, kind } or nil
 			end,
 		})
 	end
-end
-if not REAL then
-	local WHITE, DARK = Color3.fromRGB(233, 230, 225), Color3.fromRGB(28, 32, 28)
-	local function new(class, parent, props)
-		local o = Instance.new(class)
-		for k, v in pairs(props) do
-			o[k] = v
-		end
-		o.Parent = parent
-		return o
-	end
-	local touch = UIS.TouchEnabled
-	local D = touch and 76 or 58
-	local gui = new("ScreenGui", player:WaitForChild("PlayerGui"), { Name = "TakedownPrompt", ResetOnSpawn = false, ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets, DisplayOrder = 6, Enabled = false })
-	local FONT = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
-	local button = new("TextButton", gui, {
-		Name = "Grab", Text = "", AutoButtonColor = false, Active = true, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(D, D), BorderSizePixel = 0,
-		Position = touch and UDim2.new(1, -164, 1, -202) or UDim2.new(0.5, 0, 0.72, 0), BackgroundColor3 = DARK, BackgroundTransparency = 0.35,
-	})
-	new("UICorner", button, { CornerRadius = UDim.new(0.5, 0) })
-	new("UIStroke", button, { Color = Color3.new(1, 1, 1), Transparency = 0.1, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
-	local word = new("TextLabel", button, { Name = "Word", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), FontFace = FONT, TextSize = touch and 15 or 13, TextColor3 = WHITE, Text = "GRAB" })
-	local shown = nil
-	plain = function(kind)
-		if shown ~= kind then
-			shown = kind
-			gui.Enabled = kind ~= nil
-			word.Text = kind == "knife" and "KNIFE" or "GRAB"
-		end
-	end
-	button.InputBegan:Connect(function(i)
-		if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
-			press()
-		end
-	end)
-	UIS.InputBegan:Connect(function(i, typed)
-		if not typed and i.KeyCode == Enum.KeyCode.E then
-			press()
-		end
-	end)
 end
 
 local cand, room = nil, { at = -9 } -- the man who could be grabbed now; the last look at the room around him

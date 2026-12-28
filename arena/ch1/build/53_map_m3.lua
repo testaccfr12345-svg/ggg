@@ -12,9 +12,10 @@ end
 local LOOK = {
 	Street = { "Asphalt", "", { 150, 148, 144 } }, Slab = { "Concrete", "", { 206, 200, 188 } }, Dirt = { "Sand", "", { 176, 164, 146 } },
 	RoofTar = { "Concrete", "", { 158, 158, 156 } }, RoofClay = { "Slate", "", { 168, 132, 116 } }, RoofTin = { "DiamondPlate", "", { 168, 178, 182 } },
-	LimeWhite = { "Concrete", "", { 232, 228, 216 } }, LimeBlue = { "Concrete", "", { 158, 190, 194 } }, LimePink = { "Concrete", "", { 214, 178, 166 } }, Brick = { "Brick", "M1_BrickGrey", { 226, 214, 206 } },
+	LimeWhite = { "Concrete", "", { 232, 228, 216 } }, LimeBlue = { "Concrete", "", { 158, 190, 194 } }, LimePink = { "Concrete", "", { 214, 178, 166 } }, Brick = { "Concrete", "", { 184, 160, 144 } },
 	Trim = { "Concrete", "", { 204, 200, 190 } }, Concrete = { "Concrete", "", { 178, 176, 170 } }, ConcreteRaw = { "Concrete", "", { 190, 190, 186 } }, BlockRaw = { "Concrete", "", { 168, 166, 162 } },
 	Wood = { "Wood", "", { 176, 156, 132 } }, Plank = { "Wood", "", { 206, 178, 140 } }, Metal = { "Metal", "", { 146, 150, 152 } }, Cable = { "Metal", "", { 52, 54, 58 } }, Bell = { "Metal", "", { 150, 124, 74 } },
+	Grate = { "DiamondPlate", "", { 122, 128, 130 } }, Paper = { "SmoothPlastic", "", { 232, 226, 208 } },
 	Plastic = { "SmoothPlastic", "", { 92, 106, 116 } }, CaseDark = { "SmoothPlastic", "", { 44, 48, 50 } }, PaintGreen = { "SmoothPlastic", "", { 84, 120, 104 } }, Leaf = { "Grass", "", { 104, 128, 78 } },
 	Sheet = { "Fabric", "", { 244, 244, 240 } }, Cloth = { "Fabric", "", { 196, 186, 164 } }, ClothRed = { "Fabric", "", { 172, 62, 52 } }, CapRed = { "Fabric", "", { 186, 44, 38 } }, Yellow = { "Fabric", "", { 238, 192, 62 } }, Rope = { "Fabric", "", { 168, 148, 112 } },
 }
@@ -32,9 +33,6 @@ for _, b in L.blocks do
 		p:SetAttribute("Cloth", true) -- hangs on a line: the look moves it in the wind
 	elseif b.bell then
 		p:SetAttribute("Bell", true)
-	elseif b.item then
-		p:SetAttribute("Kind", "item")
-		p:SetAttribute("Id", b.item)
 	end
 end
 for _, b in L.bars do
@@ -44,6 +42,21 @@ for _, b in L.bars do
 end
 for _, s in L.stairs do
 	M:stairs(s.x0, s.x1, s.zLow, s.zHigh, s.y0, s.y1, s.steps, LOOK.Concrete)
+end
+for _, f in L.flights do -- the iron stairs from a ledge up to the next roof, along x or z: steps to look at, an invisible ramp to walk on
+	local n = math.max(3, math.floor((f.y1 - f.y0) / 0.7 + 0.5))
+	for i = 1, n do
+		local a, b, y = f.low + (f.high - f.low) * (i - 1) / n, f.low + (f.high - f.low) * i / n, f.y0 + (f.y1 - f.y0) * i / n
+		local lo, hi = math.min(a, b), math.max(a, b)
+		local p = if f.axis == "x" then M:box(lo, hi, y - 0.25, y, f.a, f.b, LOOK.Grate, "Ground", "LedgeStep", OFF) else M:box(f.a, f.b, y - 0.25, y, lo, hi, LOOK.Grate, "Ground", "LedgeStep", OFF)
+		p:SetAttribute("Look", "Grate")
+	end
+	local mid, up = (f.a + f.b) / 2, if f.high > f.low then 1 else -1
+	local at = if f.axis == "x" then V((f.low + f.high) / 2, (f.y0 + f.y1) / 2, mid) else V(mid, (f.y0 + f.y1) / 2, (f.low + f.high) / 2)
+	local w = K.new("WedgePart", nil, { Name = "Ramp", Anchored = true, Transparency = 1, Material = Enum.Material.Metal, CanTouch = false, CastShadow = false })
+	w.Size = V(f.b - f.a, f.y1 - f.y0, math.abs(f.high - f.low))
+	w.CFrame = CFrame.lookAt(at, at - (if f.axis == "x" then V(up, 0, 0) else V(0, 0, up))) -- a wedge is high at its back (+z)
+	w.Parent = F.Ground
 end
 for _, w in L.wedges do -- rises towards z1
 	local d = look(w.look)
@@ -99,8 +112,8 @@ M:start(V(s.at[1], s.at[2] + 0.1, s.at[3]), V(s.look[1], s.at[2], s.look[2]))
 -- ===== first simple daylight: high noon sun, blue shade, clean air after the rain
 local C = Color3.fromRGB
 M:look({
-	ClockTime = 11.75, Latitude = 28, Brightness = 2.6, Ambient = C(104, 112, 126), OutdoorAmbient = C(138, 148, 164), EnvDiffuse = 0.7, EnvSpecular = 0.6, Exposure = 0, ShiftTop = C(255, 246, 228),
-	AtmoDensity = 0.24, AtmoOffset = 0.1, AtmoHaze = 1.1, AtmoColor = C(196, 212, 228), AtmoDecay = C(120, 146, 176),
+	ClockTime = 11.75, Latitude = 28, Brightness = 2.6, Ambient = C(112, 110, 108), OutdoorAmbient = C(150, 148, 146), EnvDiffuse = 0.35, EnvSpecular = 0.6, Exposure = 0, ShiftTop = C(255, 240, 214),
+	AtmoDensity = 0.24, AtmoOffset = 0.1, AtmoHaze = 1.1, AtmoColor = C(212, 216, 220), AtmoDecay = C(150, 160, 172),
 	CCContrast = 0.04, CCSaturation = 0.04, CCBrightness = 0, CCTint = C(255, 252, 246), BloomIntensity = 0.2, BloomSize = 18, BloomThreshold = 1.5,
 })
 M:done()

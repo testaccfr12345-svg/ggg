@@ -123,6 +123,16 @@ def solid_tyre(c):
 def seat(c): s = plastic(c, (40, 38, 36), .5, .4, .5, .3); s.photo(pic(PH('brown_leather')), 1.4, .4); s.over(step(c.fbm(1.5, 5, 9, .62) + .1 * c.edge, .70, .72), (156, 138, 100), .9, -.012); t = step(-np.abs(c.P[:, 0] + .25 + .12 * c.P[:, 2]), -.13, -.115) * step(c.N[:, 1], .5, .8); s.over(t, (120, 122, 120), .5, .006); return s
 
 
+def lowrack(o):
+    """the rack without its upper shelf: uprights pushed down to 8.3"""
+    q = dup(o, 'RackL'); bm = bmesh.new(); bm.from_mesh(q.data)
+    for v in bm.verts:
+        if v.co.z > 11.9: v.co.z -= 3.7
+        elif 11.5 < v.co.z < 11.7: v.co.z -= 3.6
+    bad = [f for f in bm.faces if min(v.co.z for v in f.verts) > 6.5 and not all(8.25 < v.co.z < 8.35 for v in f.verts) and not all(7.88 < v.co.z < 8.12 for v in f.verts)]; bmesh.ops.delete(bm, geom=bad, context='FACES'); bm.to_mesh(q.data); bm.free()
+    activate(q); bpy.ops.mesh.customdata_custom_splitnormals_clear(); q.data.set_sharp_from_angle(angle=math.radians(38)); q.modifiers.new('wn', 'WEIGHTED_NORMAL').keep_sharp = True; apply(q); return q
+
+
 def write_():
     O = load('mach'); S = {'set': 'DK_Machine'}; m = {'Body': (O['Truck'], S), 'Mast': (O['Mast'], S), 'Forks': (O['Forks'], S)}
     for n, w, x, y, z in (('WheelFL', 'WheelF', -1.42, FR, FA), ('WheelFR', 'WheelF', 1.42, FR, FA), ('WheelRL', 'WheelR', -1.32, RR, RA), ('WheelRR', 'WheelR', 1.32, RR, RA)): m[n] = (moved(O[w], n + '_', x, y, z, ID3 if x > 0 else RY(180)), S)
@@ -142,6 +152,9 @@ def write_():
         return o
     P1 = pile(.55, -2.6, 2, [(A, 1.35, 0)] * 4, [(-.95, -.75), (.95, -.75), (-.95, .75), (.95, .75)]); P2 = pile(4.1, 2.6, 2, [(B_, .95, 0)] * 2 + [(C_, 1.6, 0)], [(-.75, -.8), (-.75, .8), (1.2, .2)]); P3 = pile(4.1, -2.5, 1, [(C_, 1.6, 0)] * 3 + [(A, 1.35, 0)], [(-1.2, .5), (.1, -.7), (1.2, .7), (.0, .72)]); P4 = pile(7.8, .2, 1, [(A, 1.35, 0), (B_, .95, 0), (C_, 1.6, 0)], [(-.9, 0), (1.0, .7), (1.1, -.8)])
     b = together(None, P1 + P2 + P3 + P4, 'bx'); cull(b, [O['Rack']], n=200, res=1100); write('RackBoxes', {'Rack': (dup(O['Rack'], 'r1'), S), 'Goods': (b, G)}, 'the right place below is empty: one can look through', rc + [BOX(0, y - .2, 0, 10, .5, 3.6) for y in (.55, 4.1, 7.8)] + [BOX(-2.6, 2.4, 0, 4, 3.7, 3.4), BOX(0, 5.9, 0, 9.4, 3.6, 3.4), BOX(.2, 9.2, 0, 4, 2.6, 3.4)], tags=['cover'], kind='metal')
+    Q1 = pile(.55, 2.55, 2, [(A, 1.35, 0)] * 4, [(-.95, -.75), (.95, -.75), (-.95, .75), (.95, .75)]); Q4 = pile(7.8, -2.6, 2, [(B_, .95, 0)] * 2 + [(A, 1.35, 0)], [(-.75, -.8), (-.75, .8), (1.2, .2)]); Q5 = pile(7.8, 2.5, 2, [(C_, 1.6, 0)] * 3 + [(A, 1.35, 0)], [(-1.2, .5), (.1, -.7), (1.2, .7), (.0, .72)])
+    b = together(None, P1 + Q1 + P2 + P3 + Q4 + Q5, 'bf'); cull(b, [O['Rack']], n=200, res=1100); write('RackFull', {'Rack': (dup(O['Rack'], 'r3'), S), 'Goods': (b, G)}, 'every place is full: tall cover', [BOX(0, 6, 0, 10.2, 12, 3.6)], tags=['cover'], kind='metal')
+    b = together(None, Q1 + P2 + P3, 'bl'); lw = lowrack(O['Rack']); cull(b, [lw], n=200, res=1100); write('RackLow', {'Rack': (lw, S), 'Goods': (b, G)}, 'only two shelves, 8.3 high. The left place below is empty: one can look through', [BOX(x, 4.15, 0, .4, 8.3, 3.7) for x in (-5, 5)] + [BOX(0, .4, 0, 10, .5, 3.6), BOX(2.6, 2.2, 0, 4.1, 3.3, 3.4), BOX(0, 5.6, 0, 9.6, 4.1, 3.5)], tags=['cover'], kind='metal')
     def sacks(y, x, n): # layers of five, like on the big pallet
         o = [(g['Pallet'], x, y, 0, 0)]
         for l in range(n):

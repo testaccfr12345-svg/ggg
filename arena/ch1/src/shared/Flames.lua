@@ -26,11 +26,12 @@
 --     Fire (part: width and height of the flames) · Papers (Kind paper or money, Every = seconds, Wind = Vector3: a few now and then)     attribute Lamp = id: goes out with that lamp of Graphics
 -- Flames.draft(dir, strength, seconds)                              the gust for all candles there are
 -- Flames.word({ "fx", name, place, more .. })                       the director's word fx: fuse THING · dying THING · papers MARK money 40 · steam THING 1 · metal THING · draft MARK 0.8 · candles out | light · breath on | off | WHO
---                                                                   blast MARK 1 · blastfar MARK 1 · wave MARK 0.5 · off (all of it)
--- Flames.clear()                                                    everything of Flames, Debris and Blast
+--                                                                   blast MARK 1 · blastfar MARK 1 · wave MARK 0.5 · off (all but what belongs to the place)
+-- Flames.clear()                                                    everything of Flames, Debris and Blast. Flames.clear(true): what Flames.map has put up stays
 -- Flames.fx                                                         tools for Debris and Blast, see below
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Late = require(RS:WaitForChild("Late")) -- modules that ask for us too, or that may not be there
 
 local V3, ZERO, UP = Vector3.new, Vector3.zero, Vector3.yAxis
 local random, clamp, noise, floor, min, max = math.random, math.clamp, math.noise, math.floor, math.min, math.max
@@ -174,6 +175,46 @@ function Fx.ray(from, way) -- what stands in the way in the world: no people, no
 	return nil
 end
 
+-- how much light a place gets from the map's lamps, the sky and the sun. For small bursts at a wall: there the engine lights particles from cells of 4 studs, and in a cell
+-- that is half wall it is night, so white plaster dust would be black smoke. Emitters that use it have LightInfluence 0
+local Kit = Late.get("LookKit")
+local Lighting = game:GetService("Lighting")
+local function square(c)
+	return V3(c.R * c.R, c.G * c.G, c.B * c.B)
+end
+function Fx.lit(p, tint)
+	local sum = square(Lighting.Ambient) + (square(Lighting.OutdoorAmbient) - square(Lighting.Ambient)):Max(ZERO) * 0.6
+	local sun = Lighting:GetSunDirection()
+	if sun.Y > 0.02 and not Fx.ray(p, sun * 60) then
+		sum += V3(1, 0.97, 0.92) * (0.5 * Lighting.Brightness)
+	end
+	if Late.has("LookKit", "rgb") then
+		local best, second, k1, k2 = nil, nil, 0.03, 0.03
+		for _, lamp in Kit.lamps do
+			local l = lamp.light
+			if l.Enabled and l.Parent then
+				local k = 0.055 * l.Brightness * (l.Range + 4 - (l.Parent.WorldPosition - p).Magnitude) -- in a straight line down to nothing, as Studio does it for effects
+				if k > k1 then
+					best, second, k1, k2 = l, best, k, k1
+				elseif k > k2 then
+					second, k2 = l, k
+				end
+			end
+		end
+		for l, k in { [best or 1] = k1, [second or 2] = k2 } do
+			if type(l) ~= "number" then
+				local way = l.Parent.WorldPosition - p
+				local hit = Fx.ray(p, way)
+				if not hit or (hit.Position - p).Magnitude > way.Magnitude - 1.6 then -- its own shade does not count
+					sum += square(l.Color) * min(k, 1.2)
+				end
+			end
+		end
+	end
+	tint = tint or Color3.new(1, 1, 1)
+	return Color3.new(tint.R * min(1, sum.X) ^ 0.5, tint.G * min(1, sum.Y) ^ 0.5, tint.B * min(1, sum.Z) ^ 0.5)
+end
+
 local frozen = false
 local made = setmetatable({}, { __mode = "k" }) -- every emitter there is, for the pause
 function Fx.emitter(parent, picture, set) -- blows along the upper side of its attachment. Without its picture it never comes into the world
@@ -200,28 +241,12 @@ function Fx.beam(picture, set)
 	return b
 end
 
-local mix
-local function sounds()
-	if mix == nil then
-		local m = RS:FindFirstChild("Mix")
-		local ok, got = pcall(function()
-			return m and require(m)
-		end)
-		mix = ok and got or false
-	end
-	return mix
-end
+local Mix = Late.get("Mix")
 function Fx.sound(where, name, o) -- a name Mix does not know stays silent
-	local m = sounds()
-	if m then
-		pcall(m.at, where, name, o)
-	end
+	pcall(Mix.at, where, name, o)
 end
 function Fx.loop(where, name, o) -- handle:stop(seconds) :volume(times, seconds), also when there is nothing to hear
-	local m = sounds()
-	local ok, h = pcall(function()
-		return m and m.loop and m.loop(where, name, o)
-	end)
+	local ok, h = pcall(Mix.loop, where, name, o)
 	return ok and h or { stop = function() end, volume = function() end, speed = function() end }
 end
 
@@ -266,6 +291,7 @@ end
 -- everything that lives. o.step(o, dt, now) every frame · o.things = goes with it · o.till = when it stops by itself · o.last = seconds it needs to die away after stop()
 -- o.off = told to stop · o.gone = at the very end · o.anchor = when this leaves the world the effect ends · o.quality = the level of the picture changed
 local live, bound = {}, false
+local standing = false -- while Flames.map puts up what belongs to the place
 local watchAt = 0
 Fx.now = 0 -- the clock of all effects: stands still in a pause
 local Life = {}
@@ -348,7 +374,7 @@ local function frame(dt)
 end
 function Fx.live(o)
 	setmetatable(o, o.kind or Life)
-	o.born, o.things = Fx.now, o.things or {}
+	o.born, o.things, o.place = Fx.now, o.things or {}, standing
 	table.insert(live, o)
 	if not bound then
 		bound = true
@@ -363,12 +389,18 @@ function Fx.count()
 	return #live
 end
 local resets, watching = {}, false
+local home -- the map whose tags are alive
 function Fx.onReset(fn)
 	table.insert(resets, fn)
 end
-function Flames.clear()
+function Flames.clear(places) -- true = what belongs to the place stays
 	for _, o in table.clone(live) do
-		o:kill()
+		if not (places and o.place) then
+			o:kill()
+		end
+	end
+	if places then
+		return
 	end
 	for _, fn in resets do
 		fn()
@@ -383,7 +415,12 @@ local function watch() -- once: what ends everything
 		return
 	end
 	watching = true
-	workspace:GetAttributeChangedSignal("Run"):Connect(Flames.clear) -- a new try after a fall
+	workspace:GetAttributeChangedSignal("Run"):Connect(function() -- a new try after a fall. What belongs to the place begins anew: candles that were blown out burn again
+		Flames.clear()
+		if home and home:IsDescendantOf(workspace) then
+			Flames.map(home)
+		end
+	end)
 	workspace.ChildRemoved:Connect(function(i)
 		if string.sub(i.Name, 1, 4) == "Map_" then
 			Flames.clear()
@@ -646,8 +683,8 @@ end
 function Flames.fire(at, width, height, o)
 	o = o or {}
 	local cf = spot(at)
-	local home = Fx.ghost("Fire", V3(max(0.2, width * 0.55), 0.2, 0.6), cf * CFrame.new(0, height * 0.86, 0))
-	local size = max(width * 0.62, height * 1.02)
+	local size = max(width * 0.62, height * 1.02) -- the flames fill the lower half of their picture, their foot is near its lower edge
+	local home = Fx.ghost("Fire", V3(max(0.2, width * 0.55), 0.2, 0.6), cf * CFrame.new(0, size * 0.86, 0))
 	local e = Fx.emitter(home, "FxFire", {
 		Size = spread(0.16, 0, size * 0.92, 0.5, size, 1, size * 0.94), Lifetime = NumberRange.new(2.4, 3.6), Speed = NumberRange.new(0), Rotation = NumberRange.new(-3, 3),
 		FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4, FlipbookMode = Enum.ParticleFlipbookMode.Loop, FlipbookStartRandom = true, FlipbookFramerate = NumberRange.new(11, 16), FlipbookBlendFrames = true,
@@ -1279,7 +1316,14 @@ function Flames.map(map)
 	if not map or stood[map] then
 		return
 	end
-	stood[map] = true
+	stood[map], home, standing = true, map, true
+	local ok, err = pcall(Flames.stand, map)
+	standing = false
+	if not ok then
+		warn("[Effects] " .. tostring(err))
+	end
+end
+function Flames.stand(map) -- only for Flames.map
 	local Tags = game:GetService("CollectionService")
 	local candles = {}
 	for _, x in Tags:GetTagged("Candle") do
@@ -1305,7 +1349,6 @@ function Flames.map(map)
 		end
 	end
 	if #lamps > 0 then -- dust is only seen while its lamp burns
-		local Kit = require(RS:WaitForChild("LookKit"))
 		Fx.live({
 			next = 0,
 			step = function(self, _, now)
@@ -1314,7 +1357,7 @@ function Flames.map(map)
 				end
 				self.next = now + 0.1
 				for _, l in lamps do
-					local lamp = Kit.lamp and Kit.lamp[l[2]]
+					local lamp = Late.has("LookKit", "rgb") and Kit.lamp[l[2]] or nil
 					local v = lamp and clamp(lamp.power or 1, 0, 1) or 1
 					if math.abs(v - l[3]) > 0.05 or v == 0 and l[3] ~= 0 then
 						l[3] = v
@@ -1334,12 +1377,12 @@ end
 local cold = {} -- who breathes visibly: name -> handle
 function Flames.word(a)
 	local name, where, more = a[2], a[3], a[4]
-	local Places = require(RS:WaitForChild("Places"))
+	local Places = Late.get("Places")
 	local function thing()
-		return where and (Places.thing and Places.thing(where) or Places.man and Places.man(where) or Places.mark(where)) or nil
+		return where and (Places.thing(where) or Places.man(where) or Places.mark(where)) or nil
 	end
 	if name == "off" then
-		Flames.clear()
+		Flames.clear(true)
 	elseif name == "fuse" then
 		Flames.fuse(thing(), { strength = tonumber(more) })
 	elseif name == "dying" then
@@ -1372,15 +1415,15 @@ function Flames.word(a)
 			end
 			cold = {}
 		else
-			local man = who ~= "on" and Places.man and Places.man(who) or nil
+			local man = who ~= "on" and Places.man(who) or nil
 			if cold[who] then
 				cold[who]:stop()
 			end
 			cold[who] = Flames.breath(man and (man:FindFirstChild("Head") or man) or nil, {})
 		end
 	elseif name == "blast" or name == "blastfar" or name == "wave" then
-		local Blast = require(RS:WaitForChild("Blast"))
-		local at = Places.thing and Places.thing(where) or Places.mark(where)
+		local Blast = Late.get("Blast")
+		local at = Places.thing(where) or Places.mark(where)
 		if name == "wave" then
 			Blast.wave(at, tonumber(more) or 0.5)
 		else

@@ -3,6 +3,7 @@ python3 layout.py. Studs, y up. LAUNDRY looks to -z over the square, the roofs r
 import json, math, os, random
 HERE = os.path.dirname(os.path.abspath(__file__))
 B, STAIRS, WEDGES, WALLS, BARS, MARKS, AREAS, USES, THINGS = [], [], [], [], [], [], [], [], []
+FLIGHTS, LEDGES = [], []
 
 def box(name, x0, x1, y0, y1, z0, z1, look, folder="Buildings", **o):
     B.append(dict(name=name, x0=x0, x1=x1, y0=y0, y1=y1, z0=z0, z1=z1, look=look, folder=folder, **o))
@@ -17,6 +18,17 @@ def rim(name, x0, x1, z0, z1, top, h=.7, t=.7, sides="NSEW", look="Trim"):  # N 
 def gate_rim(name, x0, x1, z, top, a, b, h=.7, t=.7):  # an edge along x with an opening a..b
     if a > x0: box(name + "Rim", x0, a, top, top + h, z, z + t, "Trim")
     if b < x1: box(name + "Rim", b, x1, top, top + h, z, z + t, "Trim")
+def ledge(gap, x0, x1, y, z0, z1, low, high, end, top, axis="x"):
+    """iron walkway under a gap with stairs back up to the next roof. low > high or low < high = the way the stairs climb, end = where the upper step ends"""
+    if axis == "x":
+        a = z1 - 3.6
+        box("Ledge", x0, x1, y - .3, y, z0, z1, "Grate", "Ground", gap=gap); box("LedgeTop", min(high, end), max(high, end), top - .3, top, a, z1, "Grate", "Ground", gap=gap)
+        FLIGHTS.append(dict(axis="x", low=low, high=high, a=a, b=z1, y0=y, y1=top, gap=gap))
+    else:
+        a = x1 - 3.6
+        box("Ledge", x0, x1, y - .3, y, z0, z1, "Grate", "Ground", gap=gap); box("LedgeTop", a, x1, top - .3, top, min(high, end), max(high, end), "Grate", "Ground", gap=gap)
+        FLIGHTS.append(dict(axis="z", low=low, high=high, a=a, b=x1, y0=y, y1=top, gap=gap))
+    LEDGES.append(dict(gap=gap, mid=[(x0 + x1) / 2, y, (z0 + z1) / 2], low=low, high=high, end=end, axis=axis, a=a, top=top))
 def mark(name, x, y, z, lx=None, lz=None, **attr):
     MARKS.append(dict(name=name, at=[x, y, z], look=[x if lx is None else lx, z - 5 if lz is None else lz], attr=attr))
 def cam(name, at, to, fov=70):
@@ -38,15 +50,18 @@ box("NestSill", -10, 10, L, L + 1.5, 0, .8, "Trim")  # the place of the rifle: t
 box("LowWall", 10, 25, L, L + H, 0, .8, "LimeWhite")
 box("LowWall", -25, -24.2, L, L + H, .8, 39.2, "LimeWhite")
 box("LowWall", -25, 25, L, L + H, 39.2, 40, "LimeWhite")
-box("LowWall", 24.2, 25, L, L + H, .8, 13, "LimeWhite")
+box("LowWall", 24.2, 25, L, L + H, .8, 11, "LimeWhite")
 box("LowWall", 24.2, 25, L, L + H, 25, 39.2, "LimeWhite")
 box("StairHut", -24.2, -14, L, L + 8, 28, 39.2, "LimeBlue")
 box("StairHutDoor", -20.5, -16.5, L, L + 6.6, 27.8, 28.02, "PaintGreen", "Props")
 box("Tank", 15, 21, L + 1, L + 7, 30, 36, "Plastic")
 box("TankFoot", 15.4, 20.6, L, L + 1, 30.4, 35.6, "Concrete")
 box("WashTub", -23.6, -20, L, L + 3.2, 12, 20, "Concrete")
-box("CaseTable", -7, -3, L, L + 1.9, 3.4, 5.4, "Wood", "Props")
-box("RifleCase", -6.8, -3.2, L + 1.9, L + 2.4, 3.8, 5, "CaseDark", "Props")
+box("CasePlinth", -15, -10, L, L + 3.2, .8, 2.2, "LimeWhite")
+box("RifleCase", -14.4, -10.6, L + 3.2, L + 3.7, .5, 1.7, "CaseDark", "Props")
+box("ChairSeat", -8, -6.2, L + 1.6, L + 1.8, 3, 4.8, "Metal", "Props"); box("ChairBack", -8, -6.2, L + 1.8, L + 3.4, 4.7, 4.85, "Metal", "Props"); box("ChairLegs", -7.8, -6.4, L, L + 1.6, 3.2, 4.6, "Metal", "Props", solid=False)
+box("PostsList", -7.6, -6.6, L + 2, L + 3.2, 4.55, 4.68, "Paper", "Props", solid=False)
+box("Radio", -9.4, -8.2, L + 1.5, L + 2.2, .15, .6, "CaseDark", "Props", solid=False)
 box("LineBasket", 9.6, 12, L, L + 1.4, 9, 10.6, "Cloth", "Props", solid=False)
 for i, (z, a, b) in enumerate([(12, -19, -3), (20, -18, 2), (28, -10, 13)]):
     for x in (a, b): BARS.append([[x, L, z], [x, L + 7.4, z], .3, "Metal", True])
@@ -56,16 +71,10 @@ for i, (z, a, b) in enumerate([(12, -19, -3), (20, -18, 2), (28, -10, 13)]):
         c = a + (b - a) * (k + .5) / n
         box("Sheet", c - 1.95, c + 1.95, L + 1.6, L + 7.1, z - .04, z + .04, "Sheet", "Moving", cloth=True, solid=False)
 wall(-25.4, 25, -.3, .1, 40); wall(-25.4, -25, 0, 40, 40); wall(-25.4, 32.6, 40, 40.4, 30)
-wall(25, 70, 6, 6.4); wall(24.9, 25.2, 0, 12.8, 40)
+wall(25, 70, 6, 6.4); wall(24.9, 25.2, 0, 10.8, 40)
 
-# ===== CORNER: the near roof at the edge of the square, he stands here
-house("Corner", 42, 66, -26, -2, 36, "LimePink")
-rim("Corner", 42, 66, -26, -2, 36, sides="NWE")
-for x in (42.6, 53.6):
-    for z in (-10.6, -2.6): BARS.append([[x, 36, z], [x, 43.6, z], .3, "Metal", True])
-box("AwningYellow", 42, 54.2, 43.6, 43.8, -11.2, -2, "Yellow", "Props", solid=False)
-box("CornerHut", 57, 65.3, 36, 44, -12, -2, "LimeWhite")
-box("CornerHutDoor", 56.9, 57.02, 36, 42.6, -9.5, -5.5, "PaintGreen", "Props")
+# ===== the house at the corner of the square
+house("Corner", 42, 66, -26, -2, 30, "LimePink"); rim("Corner", 42, 66, -26, -2, 30)
 
 # ===== SQUARE 120 x 90
 box("StallTop", -36, -24, 7.4, 7.6, -76, -67, "ClothRed", "Props", solid=False)
@@ -76,16 +85,26 @@ for x in (-35.8, -24.2):
 for i, x in enumerate((-33, -31, -29, -27)): box("RedCap", x - .5, x + .5, 3, 3.5, -69.4, -68.4, "CapRed", "Props", solid=False)
 box("Fountain", -10, 2, 0, 1.6, -92, -80, "Concrete", "Props")
 box("FountainPost", -5, -3, 1.6, 6, -87, -85, "Concrete", "Props")
-for x0, z0 in ((12, -60), (-50, -100), (28, -96)):  # tables of the market, cloth roofs
+box("MarcoFrame", -34, -32.6, 3, 4.1, -68.2, -68, "Paper", "Props", solid=False)  # two men on a roof with a sign
+for x0, z0 in ((12, -62), (30, -62), (-48, -80), (28, -98)):  # market stalls, cloth roofs. The last one sells bread
     box("MarketTable", x0, x0 + 8, 0, 3, z0, z0 + 3.4, "Wood", "Props")
-    box("MarketCloth", x0 - 1, x0 + 9, 7.2, 7.4, z0 - 2, z0 + 5, "Cloth", "Props", solid=False)
+    box("MarketCloth", x0 - 1, x0 + 9, 7.2, 7.4, z0 - 3, z0 + 3.6, "Cloth", "Props", solid=False)
     for x in (x0 - .8, x0 + 8.8):
-        for z in (z0 - 1.8, z0 + 4.8): BARS.append([[x, 0, z], [x, 7.3, z], .25, "Metal", True])
-for x, z in ((-20, -52), (4, -104)): box("Bench", x, x + 6, 0, 1.5, z, z + 1.8, "Wood", "Props")
-for x, z in ((-54, -56), (40, -72), (-22, -108)):
+        for z in (z0 - 2.8, z0 + 3.4): BARS.append([[x, 0, z], [x, 7.3, z], .25, "Metal", True])
+box("BenchTree", -20, -14, 0, 1.5, -48, -46.2, "Wood", "Props"); box("BenchStop", -64, -62.2, 0, 1.5, -78, -72, "Wood", "Props")
+BARS.append([[-62.5, 0, -70], [-62.5, 9, -70], .3, "Metal", True]); box("StopSign", -63.4, -61.6, 7.4, 9.2, -70.1, -69.9, "LimeBlue", "Props", solid=False)
+box("TableWall", -63.6, -60.4, 2.6, 2.9, -106.6, -103.4, "Wood", "Props"); box("TableLeg", -62.3, -61.7, 0, 2.6, -105.3, -104.7, "Metal", "Props"); box("TableChair", -59.9, -58.3, 0, 1.6, -105.8, -104.2, "Wood", "Props")
+box("HandCart", -14, -9, .8, 2.4, -75, -72, "Wood", "Props"); box("CartBox", -13, -11.4, 2.4, 3.6, -74.4, -73, "Cloth", "Props", solid=False)
+BARS.append([[46, 0, -113], [46, 15, -113], .4, "Metal", True]); box("LampHead", 44.4, 46.2, 14.6, 15.1, -113.4, -112.6, "Metal", "Props", solid=False)
+for x, z in ((-42, -35), (20, -115), (-60, -36)):
     box("TreePot", x - 2.5, x + 2.5, 0, 1.6, z - 2.5, z + 2.5, "Concrete", "Props")
     BARS.append([[x, 1.6, z], [x, 9, z], .9, "Wood", True])
     box("TreeTop", x - 4, x + 4, 8, 14, z - 4, z + 4, "Leaf", "Props", solid=False)
+# the yellow awning at the far wall: the spy, the sweeper, the door he leaves through
+box("AwningYellow", -34, -17, 9.2, 9.4, -122, -113.6, "Yellow", "Props", solid=False)
+for x in (-33.6, -17.4): BARS.append([[x, 0, -114], [x, 9.2, -114], .25, "Metal", True])
+box("AwningDark", -28, -24, 0, 7, -122, -121.96, "CaseDark", "Props", solid=False)
+THINGS.append(dict(name="AwningDoor", kind="door", attr=dict(Flag="awningdoor", Angle=-95, Seconds=.5), b=[-28, -24, 0, 7, -122, -121.7], look="PaintGreen", pivot=[-28, 0, -121.8]))
 # houses around it, all under the lines to the three roofs
 for n, x0, x1, z0, z1, t, w, r in (
     ("NorthA", -66, -40, -146, -122, 30, "LimeBlue", "RoofClay"), ("NorthB", -40, -14, -150, -122, 34, "LimeWhite", "RoofTar"), ("NorthC", -14, 10, -146, -122, 27, "LimePink", "RoofClay"),
@@ -95,6 +114,7 @@ for n, x0, x1, z0, z1, t, w, r in (
 # church, tower in front with an open room for the bell
 house("Church", 28, 52, -166, -128, 32, "LimeWhite", "RoofClay")
 box("ChurchFront", 28, 52, 0, 38, -128, -126, "LimeWhite")
+box("ChurchStep", 33, 47, 0, 1.6, -126, -122.6, "Concrete", "Ground"); box("ChurchStep", 33, 47, 0, .8, -122.6, -120.6, "Concrete", "Ground")
 box("ChurchDoor", 36, 44, 0, 11, -126, -125.8, "Wood", "Props")
 TX0, TX1, TZ0, TZ1 = 14, 28, -138, -124
 box("Tower", TX0, TX1, 0, 50, TZ0, TZ1, "LimeWhite")
@@ -106,13 +126,22 @@ box("Bell", 19.2, 22.8, 56, 60, -132.8, -129.2, "Bell", "Moving", solid=False, b
 BARS.append([[21, 50, -127.6], [21, 58, -127.6], .22, "Rope", False])
 
 # ===== FAR 1 2 3, one man each, only sky behind them
-FAR = {"FAR1": (-124, -104, -118, -98, 50, "LimeBlue"), "FAR2": (-24, -4, -216, -196, 56, "LimePink"), "FAR3": (110, 130, -134, -114, 52, "LimeWhite")}
+FAR = {"FAR1": (-131, -111, -125, -105, 50, "LimeBlue"), "FAR2": (-26, -4, -200, -180, 56, "LimePink"), "FAR3": (128, 168, -168, -148, 54, "LimeWhite")}
 for n, (x0, x1, z0, z1, t, w) in FAR.items():
     house(n + "House", x0, x1, z0, z1, t, w)
     area(n, x0, x1, t, t + 9, z0, z1)
-box("Far1Tank", -111, -105, 50, 56, -117, -111, "Plastic")
-box("Far2Hut", -22, -15, 56, 64, -214, -207, "LimeWhite")
-box("Far3Hut", 111, 117, 52, 59, -133, -127, "Brick")
+# bank: a water tank on legs, a crate in its shade
+box("BankTank", -122, -112.4, 58.4, 64, -115, -106.4, "Plastic")
+for x in (-121.6, -112.8):
+    for z in (-114.6, -106.8): BARS.append([[x, 50, z], [x, 58.4, z], .4, "Metal", True])
+box("BankCrate", -118, -116, 50, 51.5, -111, -109, "Wood", "Props")
+# hotel: big letters on the roof. The T has fallen down, he stands where it was
+for i, x in enumerate((-22.8, -19.1, None, -11.7, -8)):
+    if x: box("HotelLetter" + "HOTEL"[i], x - 1.3, x + 1.3, 56.5, 61.5, -181, -180.5, "Trim", "Props")
+box("HotelRail", -24.4, -6.4, 56, 56.5, -181, -180.5, "Metal", "Props"); box("HotelLetterT", -18, -13, 56, 56.4, -192, -189.4, "Trim", "Props"); box("HotelCrate", -17.6, -15.6, 56, 57.5, -185.6, -183.7, "Wood", "Props")
+box("HotelHut", -25, -19, 56, 63, -199, -193, "LimeWhite")
+# theater: the long roof, he walks from end to end
+box("TheaterLight", 140, 158, 54, 55.4, -165, -158, "Metal")
 
 # ===== RUN. Each: name, x0 x1 z0 z1 top, wall. Openings of the rims = the way
 def roof(n, x0, x1, z0, z1, top, w, r, gin, gout, sides="WE"):
@@ -121,37 +150,52 @@ def roof(n, x0, x1, z0, z1, top, w, r, gin, gout, sides="WE"):
     if gout: gate_rim(n, x0, x1, z1 - .7, top, *gout)
 R = {}
 roof("R1", 33, 65, 8, 44, 37, "Brick", "RoofTar", (47, 57), (50, 62), "E")
-box("R1Rim", 33, 33.7, 37, 37.7, 26, 44, "Trim"); box("R1Rim", 33, 33.7, 37, 37.7, 8, 12, "Trim")
-box("PigeonLoft", 35, 45, 37, 44, 29, 41, "Wood"); box("LoftNet", 45, 45.2, 38, 43.4, 30, 40, "Metal", "Props", solid=False)
-box("VaultWall", 48, 61, 37, 40.2, 31, 32, "Brick")
-roof("R2", 40, 68, 51, 73, 36, "LimeWhite", "RoofTar", (49, 61), (42, 53))
+box("R1Rim", 33, 33.7, 37, 37.7, 26, 36, "Trim"); box("R1Rim", 33, 33.7, 37, 37.7, 8, 12, "Trim")
+box("SpyHut", 56, 64.3, 37, 45, 17.3, 18, "LimeWhite"); box("SpyHut", 56, 64.3, 37, 45, 8.7, 9.4, "LimeWhite"); box("SpyHut", 63.6, 64.3, 37, 45, 9.4, 17.3, "LimeWhite"); box("SpyHut", 56, 56.7, 37, 44, 9.4, 11, "LimeWhite")
+box("SpyHut", 56, 56.7, 37, 44, 15.4, 17.3, "LimeWhite"); box("SpyHut", 56, 56.7, 44, 45, 9.4, 17.3, "LimeWhite"); box("SpyHutTop", 55.6, 64.6, 45, 45.5, 8.4, 18.3, "Trim", "Ground")
+box("PigeonLoft", 37.4, 46, 37, 44, 29, 41, "Wood"); box("LoftNet", 46, 46.2, 38, 43.4, 30, 40, "Metal", "Props", solid=False)
+box("VaultWall", 49, 61, 37, 40.2, 31, 32, "Brick"); box("GrainCrate", 60.4, 62.4, 37, 38.5, 36, 38, "Wood", "Props")
+roof("R2", 40, 68, 51, 73, 36, "LimeWhite", "RoofTar", (45, 61), (42, 53))
 box("TankA", 60.5, 66.5, 37, 43, 57, 63, "Plastic"); box("TankAFoot", 61, 66, 36, 37, 57.5, 62.5, "Concrete")
 box("PipeBox", 44, 52, 36, 39.2, 57, 58.4, "Concrete")
 house("R3", 32, 62, 82, 114, 31, "LimePink", "RoofTin")  # the tin roof rises from 31 to 39
 WEDGES.append(dict(name="TinRoof", x0=32, x1=62, y0=31, y1=39, z0=82, z1=114, look="RoofTin"))
+box("TinLight", 56, 61, 33, 39.9, 104, 105.5, "Metal")
 box("TinVent", 36, 41, 33, 42, 96, 101, "Metal")
-roof("R4", 36, 66, 124, 150, 33, "LimeBlue", "RoofTar", (48, 60), None, "E")
+roof("R4", 36, 66, 124, 150, 33, "LimeBlue", "RoofTar", (44, 60), None, "E")
 box("R4Up", 36, 52, 33, 40, 144, 150, "Brick"); box("R4Rim", 36, 36.7, 33, 33.7, 124, 144, "Trim"); box("R4Rim", 52, 66, 33, 33.7, 149.3, 150, "Trim")
 STAIRS.append(dict(x0=40, x1=46, zLow=130, zHigh=144, y0=33, y1=40, steps=10))
 box("Cover4a", 52, 58, 33, 36.2, 134, 135, "Concrete"); box("Cover4b", 48.5, 51, 33, 39, 138, 142, "Metal")
-roof("R5", 30, 62, 158, 186, 38, "LimeWhite", "RoofTar", (37, 49), None, "W")
+roof("R5", 30, 62, 158, 186, 38, "LimeWhite", "RoofTar", (37, 58), None, "W")
 box("R5Rim", 61.3, 62, 38, 38.7, 158.7, 178, "Trim"); box("R5Rim", 30, 49, 38, 38.7, 185.3, 186, "Trim")
 box("CableHut", 49, 62, 38, 46, 178, 186, "LimeBlue")
 STAIRS.append(dict(x0=52, x1=58, zLow=164, zHigh=178, y0=38, y1=46, steps=11))
 box("Cover5a", 39, 45, 38, 41.2, 171, 172, "Brick"); box("Cover5b", 33, 36, 38, 44, 170, 174, "Wood")
 roof("R6", 28, 58, 224, 240, 39, "Brick", "RoofTar", None, (37, 49)); box("R6Rim", 28, 36, 39, 39.7, 224, 224.7, "Trim"); box("R6Rim", 50, 58, 39, 39.7, 224, 224.7, "Trim")
+box("Chimney", 50, 53.5, 39, 46, 231, 234, "Brick")
 for x in (54, 56.6): BARS.append([[x, 46, 185.2], [x, 54, 185.2], .35, "Metal", True])
 BARS.append([[53.6, 53.4, 185.2], [57, 53.4, 185.2], .35, "Metal", False])
 for x in (41, 45): BARS.append([[x, 39, 234.5], [x, 47.2, 234.5], .35, "Metal", True])
 BARS.append([[40.6, 46.8, 234.5], [45.4, 46.8, 234.5], .35, "Metal", False])
 BARS.append([[55.3, 53.4, 185.2], [43, 46.8, 234.5], .14, "Cable", False])
-roof("R7", 30, 60, 247, 261, 38, "LimePink", "RoofTar", (37, 49), (32, 38.6))
+roof("R7", 30, 60, 247, 261, 38, "LimePink", "RoofTar", (37, 58), (32, 38.6))
 box("Cover7", 50, 56, 38, 41.2, 253, 254, "Concrete")
 box("Plank", 34, 36.4, 37.95, 38.2, 260.2, 273.8, "Plank", "Ground")
-roof("R8", 28, 62, 273, 289, 38, "LimeWhite", "RoofTar", (32, 38.6), (49, 61))
+roof("R8", 28, 62, 273, 289, 38, "LimeWhite", "RoofTar", None, (49, 61))
+for a, b in ((28, 32), (38.6, 49.6), (54.4, 62)): box("R8Rim", a, b, 38, 38.7, 273, 273.7, "Trim")
 box("Cover8", 42, 48, 38, 41.2, 281, 282, "Brick"); box("Dish", 29.5, 33, 38, 44, 283, 287, "Metal")
-roof("R9", 34, 64, 296, 311, 38, "LimeBlue", "RoofTar", (49, 61), (38, 60))
+roof("R9", 34, 64, 296, 311, 38, "LimeBlue", "RoofTar", (41, 61), (38, 60))
 box("Cover9", 36, 41, 38, 41.2, 302, 303, "Brick")
+# under every gap a walkway: who misses is back on the next roof in about 3 s
+ledge("G1", 25, 33, 30, 8, 42, 25, 36, 41.6, 37, "z")
+ledge("G2", 45, 62, 30, 44, 51, 58, 49, 45, 36)
+ledge("G3", 40, 62, 26, 73, 82, 51, 58.4, 62, 31)
+ledge("G4", 44, 62, 28, 114, 124, 57, 49, 45, 33)
+ledge("G5", 37, 58, 32, 150, 158, 44, 53, 57, 38)
+ledge("G6", 37, 58, 32, 240, 247, 44, 53, 57, 38)
+ledge("Plank", 30, 54.4, 32, 261, 273, 41, 50, 54.4, 38)
+ledge("G7", 41, 62, 32, 289, 296, 54, 45, 41, 38)
+ledge("G8", 36, 51, 27, 311, 321, 45.4, 40, 36, 30)
 # boards at every edge you jump from or land on: worn wood shows the way, no text
 for x0, x1, z0, z1, y in ((52, 58, 41.6, 44.5, 37), (52, 58, 50.5, 53, 36), (44, 50, 70.6, 73.5, 36), (51, 57, 123.5, 126, 33), (40, 46, 147.6, 150.5, 40), (40, 46, 157.5, 160, 38), (40, 46, 237.6, 240.5, 39), (40, 46, 246.5, 249, 38), (52, 58, 286.6, 289.5, 38), (52, 58, 295.5, 298, 38), (43, 49, 308.6, 311.5, 38), (43, 49, 320.5, 323, 30)):
     box("Lip", x0, x1, y, y + .12, z0, z1, "Plank", "Ground")
@@ -172,6 +216,8 @@ box("ShellWallE", SX1 - .8, SX1, S, S + 10, 329, SZ1 - 1.6, "BlockRaw")
 box("ShellWallE", SX1 - .8, SX1, S + 7.4, S + 10, 323.8, 329, "BlockRaw")
 box("ShellWallE", SX1 - .8, SX1, S, S + 10, 323.2, 323.8, "BlockRaw")
 box("ShellBack", SX0, SX1, 0, S - 1, SZ1 - 1, SZ1, "BlockRaw")
+for x in (SX0, 47.2, SX1 - 1.6):  # the frame of a fifth floor: you see it from the first roof on
+    for z in (334, SZ1 - 1.6): box("ShellPost", x, x + 1.6, S + 11, S + 21, z, z + 1.6, "ConcreteRaw")
 # stair house behind the door
 box("StairFloor", 68, 80, S - 1, S, 322, 336, "ConcreteRaw", "Ground"); box("StairBody", 68, 80, 0, S - 1, 322, 336, "BlockRaw")
 box("StairWall", 79.2, 80, S, S + 10, 322, 336, "BlockRaw"); box("StairWall", 68, 80, S, S + 10, 322, 322.8, "BlockRaw"); box("StairWall", 68, 80, S, S + 10, 335.2, 336, "BlockRaw"); box("StairTop", 68, 80, S + 10, S + 10.6, 322, 336, "ConcreteRaw", "Ground")
@@ -180,6 +226,8 @@ box("Yard", 26, 82, -.4, 0, 311, 321, "Dirt", "Ground")
 for x0, x1, h, z0, z1 in ((51, 60, 2, 312.5, 318.5), (52.5, 58.5, 3.2, 313.5, 317.5)): box("Sandbags", x0, x1, 0, h, z0, z1, "Cloth")
 THINGS += [
     dict(name="BrokenEdge", kind="drop", attr=dict(Flag="edge", Fall=29, Gone=True, Seconds=1.2), b=[52, 59, S - .9, S, 318, 321], look="ConcreteRaw"),
+    dict(name="SpyHutDoor", kind="door", attr=dict(Flag="spydoor", Angle=105, Seconds=.3, Sound="door_open"), b=[55.7, 56, 37, 44, 11, 15.4], look="PaintGreen", pivot=[55.85, 37, 11]),
+    dict(name="CapOnBags", kind="show", attr=dict(Flag="capDown"), b=[56, 57.2, 3.2, 3.7, 315, 316.2], look="CapRed"),
     dict(name="StairDoor", kind="door", attr=dict(Flag="stairdoor", Angle=100, Seconds=.45, Sound="door_open"), b=[67.4, 67.7, S, S + 7.3, 323.9, 328.9], look="PaintGreen", pivot=[67.55, S, 323.9]),
 ]
 # nobody leaves
@@ -200,64 +248,70 @@ def row(tag, x, side, za, zb, lo, hi):
         z += d + rnd.choice((0, 0, 5)); i += 1
 row("CityW", 14, -1, 56, 360, 22, 33); row("CityE", 84, 1, 12, 312, 22, 33); row("CityE2", 90, 1, 338, 380, 24, 40)
 row("CityWW", -28, -1, 50, 360, 34, 50); row("CityEE", 124, 1, 0, 360, 34, 50)
-row("CityFW", -134, -1, -230, 60, 24, 42); row("CityFE", 136, 1, -230, -10, 24, 42)
+row("CityFW", -138, -1, -230, 60, 24, 42); row("CityFE", 172, 1, -230, -10, 24, 42)
 for i, x in enumerate(range(-130, 130, 32)):
     if x + 30 < -26 or x > -2:
         h = rnd.randint(28, 40); house(f"CityN{i}", x, x + 30, -262, -236, h, looks[i % 5], "RoofClay"); rim(f"CityN{i}", x, x + 30, -262, -236, h)
     h = rnd.randint(28, 44); house(f"CityS{i}", x, x + 30, 384, 410, h, looks[(i + 2) % 5])
 
 # ===== marks: the player
-START = [4, 40, 24]
-mark("CASE", *START, -5, 4); mark("Nest", 0, 40, 2.4, -14, -206); mark("BELL", 0, 40, 2.4, -14, -206); mark("RUN", 14, 40, 14, 25, 19)
-mark("HALF", 43, 38, 162, 43, 180); mark("SHELL", 46, 30, 325, 55.5, 321)
+START = [-18.5, 40, 25.4]
+mark("CASE", *START, -12, 6); mark("Nest", 0, 40, 2.4, -15, -182); mark("BELL", 0, 40, 2.4, -15, -182); mark("RUN", 14, 40, 14, 55, 14)
+mark("CABLE", 43, 39, 229.2, 43, 240); mark("SHELL", 46, 30, 325, 55.5, 321); mark("END", 55.5, 30, 327, 55.5, 320)
 G = [("R1", 36, 37, 19, 56, 28), ("R2", 55, 36, 55, 47, 72), ("R3", 47, 32, 86, 54, 112), ("R4", 54, 33, 127, 43, 130), ("R5", 43, 38, 161.5, 55, 164), ("R6", 43, 39, 228.5, 43, 240), ("R7", 43, 38, 250.5, 35, 260), ("R8", 35.2, 38, 276, 55, 288), ("R9", 55, 38, 299.5, 46, 311)]
 for i, (n, x, y, z, lx, lz) in enumerate(G, 1): mark(f"Back{i}", x, y, z, lx, lz, Roof=n)
 mark("CableTop", 55, 46, 182.6, 43, 228, To="CableEnd"); mark("CableEnd", 43, 39, 229, 43, 240)
-mark("Hold", 55.5, 30, 322.6, 55.5, 310); mark("Pulled", 55.5, 30, 327, 50, 333)
+mark("Hold", 55.5, 30, 323.2, 55.5, 310); mark("Pulled", 55.5, 30, 327, 50, 333)
 # the men
-mark("M3_1", -110, 50, -99.6, 0, 2, Area="FAR1"); mark("M3_2", -13, 56, -197.6, 0, 2, Area="FAR2")
-mark("M3_3", 113, 52, -115.6, 0, 2, Area="FAR3"); mark("M3_3b", 126, 52, -115.6, 0, 2, Area="FAR3")
-mark("M3_4", 62, 33, 146, 54, 127); mark("M3_5", 38, 38, 181, 43, 160)
-mark("M3_6", 64.5, 36, 69.5, 56, 44, Flag="bellMiss"); mark("M3_7", 38, 38, 307, 55, 289, Flag="bellMiss")
-for n, pts in {"M3_4": [(55, 33, 137), (49.7, 33, 143.4)], "M3_5": [(42, 38, 173.8), (34.5, 38, 175.8)], "M3_6": [(63.5, 36, 65)], "M3_7": [(38.5, 38, 304.8)]}.items():
-    for i, p in enumerate(pts, 1): mark(f"{n}_Cover{i}", *p, G[3][1], p[2] - 10)
+mark("M3_1", -117, 50, -108.4, 0, 2, Area="FAR1", Seat=1.5, Name="BANK"); mark("M3_2", -15.4, 56, -182.6, 0, 2, Area="FAR2", Name="HOTEL"); mark("M3_2_Sit", -16.6, 56, -183.6, 0, 2, Area="FAR2", Seat=1.5)
+mark("M3_3", 132, 54, -150.4, 0, 2, Area="FAR3", Name="THEATER"); mark("M3_3b", 164, 54, -150.4, 0, 2, Area="FAR3")
+mark("M3_4", 47.6, 37, 36, 56, 26); mark("M3_5", 59, 37, 37, 50, 37)
+mark("M3_6", 59, 37.75, 109, 54, 90, Flag="bellMiss"); mark("M3_7", 51.8, 39, 236, 43, 226, Flag="bellMiss")
+for n, pts in {"M3_4": [(51, 37, 33.6), (47.6, 37, 39)], "M3_5": [(42, 37, 42.4), (59.4, 37, 33.6)], "M3_6": [(58.5, 37.1, 107)], "M3_7": [(55, 39, 235.4)]}.items():
+    for i, q in enumerate(pts, 1): mark(f"{n}_Cover{i}", *q, 52, q[2] - 10)
 # SPY
-SPY = (46.5, 36, -23.4)
-mark("SPY", *SPY, 0, -80, Cap="print"); mark("SpyTurns", *SPY, 0, 2)
-run = [(52, 36, -15, {}), (52, 36, -3.2, dict(By="jump")), (54, 37, 13, {}), (56, 37, 28, dict(By="vault", High=3.2)), (56, 37, 34, {}), (56, 37, 42.8, dict(By="jump")),
-       (55, 36, 54.6, dict(Stumble=True)), (47, 36, 62, {}), (47, 36, 71.8, dict(By="jump")), (47, 31.75, 85, {}), (54, 35.5, 100, dict(Wait=True)), (54, 38.7, 112.8, dict(By="jump")),
+SPY = (-19.6, 0, -118)
+mark("SPY", *SPY, 10, -118, Cap="print"); mark("SpyTurns", *SPY, 0, 2); mark("SpyIn", -26, 0, -119, -26, -130)
+mark("SpyBorn", 59, 37, 13.2, 50, 13.2); mark("SpyOut", 53.4, 37, 13.4, 40, 14)
+run = [(53, 37, 14.6, {}), (54, 37, 27.8, dict(By="vault", High=3.2)), (54, 37, 34.2, {}), (55, 37, 42.8, dict(By="jump")),
+       (55, 36, 54.6, dict(Stumble=True)), (47, 36, 62, {}), (47, 36, 71.8, dict(By="jump")), (47, 31.75, 85, {}), (54, 36, 102, dict(Wait=True, Call=True)), (54, 38.7, 112.8, dict(By="jump")),
        (54, 33, 127.6, {}), (43, 33, 128, {}), (43, 40, 148.8, dict(By="jump")), (43, 38, 161.6, {}), (55, 38, 161.8, {}), (55, 46, 183.4, dict(By="slide", Wait=True)),
        (43, 39, 229, {}), (43, 39, 238.8, dict(By="jump")), (43, 38, 250.6, {}), (35.2, 38, 259, dict(By="balance")), (35.2, 38, 276, dict(Wait=True)), (55, 38, 278.6, {}), (55, 38, 287.8, dict(By="jump")),
        (55, 38, 299.6, {}), (55.5, 38, 309.8, dict(By="jump")), (55.5, 30, 319.5, {})]
 for i, (x, y, z, a) in enumerate(run, 1):
     n = run[i] if i < len(run) else (55.5, 30, 330)
     mark(f"Run{i}", x, y, z, n[0], n[2], **a)
-mark("SpyHang", 55.5, 24.4, 320.2, 55.5, 330, Hand=30); mark("SpyUp", 55.5, 30, 324.4, 55.5, 330); mark("SpySit", 52, 30, 332.5, 55.5, 327); mark("SpyDoor", 64.5, 30, 326.4, 74, 326.4); mark("SpyGone", 76, 30, 332, 76, 340)
+mark("SpyHang", 55.5, 24.4, 320.2, 55.5, 330, Hand=30); mark("SpyUp", 55.5, 30, 324.4, 55.5, 330); mark("SpySit", 48, 30, 332.8, 55.5, 327); mark("SpyDoor", 64.5, 30, 326.4, 74, 326.4); mark("SpyGone", 76, 30, 332, 76, 340)
 mark("UZI", 75.5, 30, 326.4, 60, 326.4); mark("UziIn", 64.8, 30, 326.4, 55.5, 322.6); mark("CapFalls", 57, 3.4, 315.5, 57, 300)
-# the square: 14 people + ELENA
-mark("SqStand1", -30, 0, -64.6, -30, -70, Cap="red", Who="STALL"); mark("SqStand2", 16, 0, -54.6, 16, -60); mark("SqStand3", -4, 0, -76.6, -4, -86, Who="PIGEONS"); mark("SqStand4", -46, 0, -94.6, -46, -100, Cap="red")
-mark("SqPhone1", 36, 0, -88, 20, -80); mark("SqSit1", -17, 0, -51.1, -17, -40); mark("SqSit2", 7, 0, -103.1, 7, -90, Cap="red")
-mark("SqPairA1", -44, 0, -72, -41.2, -72); mark("SqPairA2", -41.2, 0, -72, -44, -72, Cap="red"); mark("SqPairB1", 22, 0, -78, 22, -80.8); mark("SqPairB2", 22, 0, -80.8, 22, -78)
-def walk(n, pts):
-    for i, (x, z) in enumerate(pts): q = pts[(i + 1) % len(pts)]; mark(f"SqWalk{n}{i + 1}", x, 0, z, q[0], q[1])
-walk("A", [(-50, -48), (-16, -58), (-14, -100), (-56, -112)]); walk("B", [(6, -44), (34, -52), (44, -100), (8, -112), (10, -76)]); walk("C", [(-38, -48), (-6, -66), (18, -98), (-30, -92)])
+# the square: 13 people and ELENA. Every place has its name of the script AND a name for Crowd (Sq...) with the attribute Who
+def person(who, sq, x, y, z, lx, lz, **a):
+    mark(who, x, y, z, lx, lz, **a); mark(sq, x, y, z, lx, lz, Who=who, **a)
+person("CAP_PHONE", "SqPhone1", 42, .8, -121.6, 30, -110, Body="CIV_M1", Cap="red"); person("CAP_WAIT", "SqPhone2", 44, 0, -111, 56, -100, Body="CIV_M2", Cap="red")
+person("STALL", "SqStand1", -29, 0, -72, -29, -60, Body="CIV_M1"); person("PIGEONS", "SqStand2", -4, 0, -76.6, -4, -86, Body="CIV_M2"); person("BUYER", "SqStand3", 32, 0, -92.6, 32, -98, Body="CIV_F1"); person("SWEEPER", "SqStand4", -23.6, 0, -117.4, -26, -120, Body="CIV_F2")
+person("STOP", "SqSit1", -63.1, 0, -74, -50, -74, Body="CIV_M3", Seat=1.5); person("BENCH", "SqSit2", -18.4, 0, -47.1, -18.4, -60, Body="CIV_F3", Seat=1.5); person("BENCH2", "SqSit3", -15.6, 0, -47.1, -15.6, -60, Body="CIV_F4", Seat=1.5); person("TABLE", "SqSit4", -59.1, 0, -105, -66, -105, Body="CIV_M4", Seat=1.6)
+def walk(who, n, pts, **a):
+    for i, (x, z) in enumerate(pts):
+        q = pts[(i + 1) % len(pts)]; mark(f"SqWalk{n}{i + 1}", x, 0, z, q[0], q[1], Who=who, **a)
+        if who != "WALKER" or i == 0: mark(who + ("" if i == 0 else str(i + 1)), x, 0, z, q[0], q[1], **a)
+walk("CAP_LIST", "A", [(25, -54), (25.4, -61)], Body="CIV_M3", Cap="red"); walk("CAP_BOX", "B", [(-22.4, -71), (-15.4, -73.4)], Body="CIV_M4", Cap="red")
+walk("WALKER", "C", [(-40, -52), (6, -50), (44, -56), (50, -88), (10, -110), (-44, -112), (-57, -84)], Body="CIV_F1")
 for i, (x, z, lx, lz) in enumerate([(-65, -60, -80, -60), (-65, -119, -80, -119), (11, -119, 12, -140), (53, -90, 70, -90), (-30, -31, -30, -15)], 1): mark(f"SqExit{i}", x, 0, z, lx, lz)
-for i, (x, z) in enumerate([(-30, -77.4), (-4, -94), (32, -98.4)], 1): mark(f"SqHide{i}", x, 0, z, 0, -30)
-mark("ELENA", 8, 0, -86, -4, -80, Scarf="green"); mark("BellHands", 21, 50, -129.2, 21, -120, Rope=True)
+for i, (x, z) in enumerate([(-30, -77.4), (-4, -94), (32, -100.4)], 1): mark(f"SqHide{i}", x, 0, z, 0, -30)
+mark("ELENA", -32.6, 0, -65, -33, -72, Scarf="green"); mark("BellHands", 21, 50, -129.2, 21, -120, Rope=True); mark("MarcoFrame", -33.3, 0, -66.4, -33.3, -72)
 # cameras
 NEST = [0, 44.5, 2.4]
-cam("CamPhoto", [46.2, 40.6, -22.6], [2, 43, 2.4]); cam("CamBell", [0, 44.5, 2.4], [21, 54, -127.6], 8); cam("CamHold", [55.5, 32.2, 322.4], [55.5, 27, 319])
-cam("CamDoor", [55.5, 32.2, 322.4], [66, 33.5, 326.4]); cam("CamYard", [55.5, 31.6, 321.2], [56, 0, 315.5]); cam("CamStall", NEST, [-30, 3, -69], 16)
+cam("CamPhoto", [-19.4, 5, -117.6], [2, 46, 2.4]); cam("CamBell", [0, 44.5, 2.4], [21, 54, -127.6], 8); cam("CamHold", [55.5, 31.8, 321.5], [55.5, 27, 319])
+cam("CamDoor", [55.5, 31.8, 321.5], [66, 33.5, 326.4]); cam("CamYard", [55.5, 34.4, 321.6], [56, 0, 315.5]); cam("CamStall", NEST, [-33.3, 3.5, -68], 8); cam("CamSpy", NEST, [-19.6, 3, -118], 8)
 # ===== areas
-area("LAUNDRY", -25, 25, 40, 50, 0, 40); area("SQUARE", -66, 54, 0, 12, -120, -30); area("CORNER", 42, 66, 36, 46, -26, -2)
+area("LAUNDRY", -25, 25, 40, 50, 0, 40); area("SQUARE", -66, 54, 0, 12, -120, -30);
 area("RUN", 26, 70, 26, 60, 8, 316); area("SHELL", 28, 68, 30, 40, 321, 351); area("YARD", 26, 82, 0, 9, 311, 321); area("DOOR", 60, 68, 30, 38, 322, 331)
 for n, x0, x1, y, z0, z1 in (("R1", 33, 65, 37, 8, 44), ("R2", 40, 68, 36, 51, 73), ("R3", 32, 62, 31, 82, 114), ("R4", 36, 66, 33, 124, 150), ("R5", 30, 62, 38, 158, 186), ("R6", 28, 58, 39, 224, 240), ("R7", 30, 60, 38, 247, 261), ("R8", 28, 62, 38, 273, 289), ("R9", 34, 64, 38, 296, 311)):
     area(n, x0, x1, y, y + 16, z0, z1)
 area("FALL", 25, 82, 1, 23, 4, 321); area("FALL", -120, 25, 1, 23, 40, 60)
 # ===== uses
-use("case", -5, 42.6, 4.4, Verb="OPEN", Label="THE CASE", Hold=.8, Sound="case_open"); use("cable", 55, 50.6, 183.6, Verb="CLIP ON", Label="THE STRAP", Reach=7)
-use("grab", 55.5, 30.4, 321.6, Verb="GRAB", Reach=8); use("pull", 55.5, 30.8, 321.6, Verb="PULL", Hold=1.6, Reach=9)
-use("uzi", 63.5, 30.5, 326.8, Verb="TAKE", Label="UZI"); use("book", 52.8, 30.4, 331.4, Verb="READ", Label="HIS NOTEBOOK"); use("phone", 55.5, 32.6, 329, Verb="ANSWER", Reach=12)
+use("case", -12.5, 43.9, 1.2, Verb="OPEN", Label="THE CASE", Hold=.8, Reach=7); use("glass", -11.6, 44, 1.2, Verb="TAKE", Label="BINOCULARS", Reach=7); use("rifle", -13.2, 44, 1.2, Verb="TAKE", Label="RIFLE", Reach=7); use("posts", -7.1, 42.7, 4.4, Verb="READ", Label="THE LIST", Paper="M3_POSTS"); use("cable", 55, 50.6, 183.6, Verb="CLIP ON", Label="THE STRAP", Reach=7)
+use("grab", 55.5, 30.4, 321.6, Verb="GRAB", Reach=8); use("pull", 55.5, 30.8, 321.6, Verb="PULL", Hold=1.2, Reach=9)
+use("uzi", 63.5, 30.5, 326.8, Verb="TAKE", Label="UZI"); use("book", 53.4, 30.4, 323.6, Verb="READ", Label="HIS NOTEBOOK", Paper="M3_BOOK"); use("phone", 55.5, 32.6, 329, Verb="ANSWER", Reach=12)
 
 # ===================================================================== checks
 GRAV, VJ, RUNV = 196.2, math.sqrt(2 * 196.2 * 4.5), 20
@@ -265,7 +319,7 @@ JUMPS = [("G1 LAUNDRY > R1", 8, 40, 37), ("G2 R1 > R2", 7, 37, 36), ("G3 R2 > R3
 def ray(a, b, skip=()):
     hits = []
     for q in B:
-        if q["name"] in skip or q.get("solid") is False: continue
+        if q["name"] in skip or q["look"] in ("Sheet", "Rope", "Paper", "CapRed"): continue
         t0, t1 = 0, 1
         for i, (l, h) in enumerate(((q["x0"], q["x1"]), (q["y0"], q["y1"]), (q["z0"], q["z1"]))):
             d = b[i] - a[i]
@@ -277,7 +331,7 @@ def ray(a, b, skip=()):
         if t0 < t1 - 1e-6 and t1 < .9999 or (t0 < t1 - 1e-6 and t0 < .995): hits.append((round(t0, 3), q["name"]))
     return min(hits) if hits else None
 def main():
-    out = dict(blocks=B, stairs=STAIRS, wedges=WEDGES, bars=BARS, walls=WALLS, things=THINGS, marks=MARKS, areas=AREAS, uses=USES, start=dict(at=START, look=[-5, 4]), jumps=[dict(name=n, gap=g, y0=a, y1=b) for n, g, a, b in JUMPS])
+    out = dict(blocks=B, stairs=STAIRS, flights=FLIGHTS, ledges=LEDGES, wedges=WEDGES, bars=BARS, walls=WALLS, things=THINGS, marks=MARKS, areas=AREAS, uses=USES, start=dict(at=START, look=[-5, 4]), jumps=[dict(name=n, gap=g, y0=a, y1=b) for n, g, a, b in JUMPS])
     json.dump(out, open(os.path.join(HERE, "layout.json"), "w"), indent=0, separators=(",", ":"))
     print(len(B), "boxes", len(MARKS), "marks", len({a['name'] for a in AREAS}), "areas", len(USES), "uses")
     for n, g, a, b in JUMPS:
@@ -286,9 +340,9 @@ def main():
     bad = 0
     for m in MARKS:
         n = m["name"]
-        if n[:2] == "Sq" and not n.startswith(("SqExit", "SqHide")) or n in ("ELENA", "SPY", "BellHands", "M3_1", "M3_2", "M3_3", "M3_3b"):
+        if n[:2] == "Sq" and not n.startswith(("SqExit", "SqHide")) or n in ("ELENA", "SPY", "SpyIn", "BellHands", "M3_1", "M3_2", "M3_2_Sit", "M3_3", "M3_3b", "MarcoFrame"):
             x, y, z = m["at"]
-            for ex in (0, -6, 6):
+            for ex in (0, -8, 8):
                 for dy in (1.2 if y > 30 else 2.6, 4.5):
                     h = ray([ex, 44.5, 2.4], [x, y + dy, z])
                     if h: bad += 1; print("BLOCKED", n, "from x", ex, "at", dy, h)
@@ -306,8 +360,8 @@ def main():
 def top():
     from PIL import Image, ImageDraw
     k, ox, oz = 1.5, 145, 235; W, Hh = 710, 440  # picture: right = +z, up = +x
-    im = Image.new("RGB", (int(660 * k), int(290 * k)), (92, 94, 98)); d = ImageDraw.Draw(im)
-    P = lambda x, z: ((z + oz) * k, (145 - x) * k)
+    im = Image.new("RGB", (int(660 * k), int(312 * k)), (92, 94, 98)); d = ImageDraw.Draw(im)
+    P = lambda x, z: ((z + oz) * k, (172 - x) * k)
     def r(x0, x1, z0, z1, **o): a, b = P(x1, z0), P(x0, z1); d.rectangle([a[0], a[1], b[0], b[1]], **o)
     for q in sorted(B, key=lambda q: q["y1"]):
         if q["name"] in ("Street",): continue

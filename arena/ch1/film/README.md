@@ -46,7 +46,7 @@ SKIP: the first tap shows the word, the second one skips. `skip = false` only fo
 | `src/shared/FilmLook.lua` | air and lamps of every shot |
 | `src/shared/FilmThings.lua` | everything that is not a person: roll door, car, lamp, knife, chain, phone |
 | `src/shared/FilmFx.lua` | fire, smoke, sparks, rain on the window, streaks on the road |
-| `src/missions/LIGHT_Data.lua` | all words |
+| `src/missions/M1_Words.lua` | the lines (M1_MARCO_.., M1_VARGO_..) and the two messages. `LIGHT_Data.lua`: the caption and the clock |
 
 ```
 cd film/lab

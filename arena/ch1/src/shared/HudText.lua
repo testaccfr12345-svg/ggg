@@ -1,26 +1,1779 @@
---STUB (owner: job UI-TEXT). Client. Every word on the screen during the game. One thing to read at a time: speech to you > story talk > phone > caption > mumbling
+-- THE HIT: every word on the screen while he plays (ReplicatedStorage.HudText, client). Everything to read stands at one place, bottom middle, one thing at a time:
+-- somebody speaks > a message on his phone > what a thing is (caption) > what he has to do > help > somebody mumbles to himself. A lower one waits until the higher one is through.
+-- Speech comes at once, two people at most, the older line goes up. Messages and what he has to do are never lost: cut off too early they come again.
+--
+-- WORDS
+-- T.use(data)                       the words of the part that runs: objectives, phone, captions, hints, names (what is missing: Lines.word)
+-- T.say(model, who, words, stay, o) subtitle, called by Voice only. model = who speaks (Model, part, attachment) or nil, who = name shown or nil, stay = seconds
+--     o = { shout, radio, phone, ghost = a memory in his head, alone = he mumbles (goes away for everything else), bark = a shout in a fight, side = Vector3: from there, who = WHO }
+--     who = "YOU" is himself: no name stands before it. A name with a number or a line in it (M2_4) is nobody's name: not shown
+-- T.quiet(who)                      his line was cut off, the words go too. who = the name, the model or the WHO
+-- T.line(id, mark)                  a voice from a place, not from a man (goes through Voice)
+-- T.objective(n, done)              number in data.objectives (or the words themselves), false = away. done = true: the old one is ticked off first
+-- T.recall()                        the running one once more
+-- T.text(id)                        message on his phone (data.phone[id]). One buzz for a burst
+-- T.log() -> { { who, words } }     the last 20 messages, for the pause
+-- T.caption(id)                     what he has found (data.captions[id] = { title, line }), or the title of a film (only a text)
+-- T.hint(id)                        one line of data.hints[id], every time the next one
+-- T.toast(words)                    small, on the right: +24
+-- T.choice(list, o) -> number       yields. Two or three short answers. No answer for 12 s = 1. o.none = seconds: he may say nothing, a thin line runs out, then 0. "..." as the last one = the same, it is picked by itself after 8 s.
+--     Thrown away by clear() it never comes back
+-- T.keys(list, seconds)             help line { { "E", "OPEN" }, .. }: key and word. false = away
+-- NUMBERS AND SIGNS
+-- T.mark(name, seconds)             red mark on a man (WHO), a mark or a thing of the map. seconds = false: away
+-- T.timer(seconds, label)           counts down by Clock.now(), false = away. Another number while it runs: the figures run there, he sees it
+-- T.count(key, n, of, label)        BAGS and three strokes, n = false: away · T.wave(n, of)
+-- T.boss(name, model)               thin line with the life of a man (attribute Life 0..1, else his Humanoid), false = away
+-- PICTURE
+-- T.fade(to, seconds) black 0..1 · T.lids(to, seconds) his eyelids · T.bars(on, seconds) film bars · T.skip(on) the word SKIP, T.Skipped fires when a finger hits it
+-- T.down(line | true | false)       black picture of a fall: GET UP. and one line of help
+-- T.clear()                         every word is gone, the black stays as it is
+-- T.reading() -> "say" "text" "caption" "goal" "hint" | nil      what stands at the reading place
+local GuiService = game:GetService("GuiService")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local RS = script.Parent
+local Clock = require(RS:WaitForChild("Clock"))
+local Control = require(RS:WaitForChild("Control"))
+local Late = require(RS:WaitForChild("Late"))
+local Lines = require(RS:WaitForChild("Lines"))
+local Places = require(RS:WaitForChild("Places"))
+local Ui = require(RS:WaitForChild("Ui"))
+local C = Ui.C
+local player = Players.LocalPlayer
+
+-- ============================================================ THE LOOK: all numbers, only here (px of the design = points on an iPhone 11, colours in Ui.C)
+local LOOK = {
+	-- the reading place: low = from the edge of the free area to the words, air = between two strips, side = free of his thumbs
+	low = { touch = 8, keys = 40, air = 2, side = 8, edge = 40 },
+	stick = 160, -- so far from the left edge his left thumb moves
+	thumbs = { { 124, 35, 56 }, { 196, 112, 74 }, { 280, 122, 58 } }, -- CROUCH, FIRE, BLOCK of HitHUD: right, bottom (their middle), size
+	short = 355, -- lower areas make the round buttons smaller
+	card = {
+		-- strip = kind of Ui.strip, wide = the longest line, name = before the words, out = shorter than Ui says
+		say = { strip = "say", css = 18, weight = "Medium", color = C.SAY, wide = 400, name = { color = C.GREY, weight = "Medium", gap = 10 } },
+		text = { strip = "say", css = 18, weight = "Medium", color = C.SAY, wide = 400, name = { color = C.GREY, weight = "Medium", gap = 10 } },
+		goal = { strip = "goal", css = 18, weight = "SemiBold", color = C.W, wide = 400, caps = true, space = 1 },
+		hint = { strip = "note", css = 16, weight = "Medium", color = C.HELP, wide = 400 },
+		caption = { css = 18, weight = "SemiBold", color = C.W, wide = 400, caps = true, space = 1, shadow = true, under = { css = 16, weight = "Medium", color = C.FROM, gap = 0 } },
+		film = { css = 27, weight = "SemiBold", color = C.W, wide = 700, caps = true, space = 6, shadow = true },
+		ghost = { css = 18, weight = "Medium", color = Color3.fromRGB(150, 146, 140), wide = 400, shadow = true },
+	},
+	radio = { w = 1, h = 14, clear = 0.55, gap = 8 }, -- upright hairline between name and words: he is not in this room
+	size = { small = 0.85, normal = 1, large = 1.3 }, -- setting SUBTITLES
+	-- in, out = seconds of the fade
+	fade = { say = { 0.06, 0.1 }, text = { 0.15, 0.2 }, goal = { 0.24, 0.5 }, hint = { 0.2, 0.2 }, caption = { 0.2, 0.25 }, film = { 0.8, 0.8 }, cut = 0.06, hud = 0.15 },
+	tick = { h = 2, draw = 0.35, hold = 0.35, off = 0.2 }, -- line through what is done
+	toast = { right = 14, top = 92, css = 15, weight = "SemiBold", space = 1, stay = 1.6, least = 0.7 },
+	count = { right = 14, top = 92, css = 13, weight = "SemiBold", space = 1, stroke = { 22, 2.5 }, gap = 4, line = 4, clear = 0.7, most = 6, stay = 3 },
+	mark = { w = 10, h = 8, css = 12, weight = "SemiBold", up = 1.2, edge = 64, right = { 70, 140 }, metre = 0.3, near = 6, show = 0.2, hide = 0.3 }, -- up = studs over a head, metre = metres in a stud, near = metres
+	timer = { top = 12, css = 30, weight = "Bold", cell = 17, colon = 9, line = 1, clear = 0.65, gap = 1, red = 30, run = 0.9, label = { css = 12, weight = "SemiBold", space = 2 } },
+	boss = { top = 14, css = 17, weight = "SemiBold", space = 4, w = 300, h = 2.5, under = 4, gap = 12, loss = 0.5, below = 56, parts = { VARGO = 3 } },
+	wave = { css = 17, weight = "SemiBold", space = 3, stay = 2.6 },
+	keys = { css = 15, weight = "SemiBold", space = 1, box = 20, letter = 13, gap = 8, apart = 18, stay = 6 },
+	choice = { css = 18, weight = "Medium", left = 0.52, high = 44, step = 46, middle = 0.587, clear = 0.25, least = 200, key = 20, go = 0.16, hold = 0.3, wait = 12, quiet = 8, line = { 2, 8 } },
+	skip = { css = 16, weight = "SemiBold", space = 2, right = 14, top = 14, w = 96, h = 44 },
+	down = { css = 64, line = { css = 18, weight = "Regular", gap = 14, wide = 520 } },
+	bars = 2.2, -- wide : high of the film
+	lash = 0.12, -- the soft edge of an eyelid, part of the height
+}
+-- ============================================================ THE RULES of the reading place
+local KIND = { -- rank, least = seconds it stays before something of a higher rank may take the place, wait = seconds it waits at most, then: lost, or (keep) it stands above the speech, scene = also in a film
+	text = { rank = 5, least = 1.2, wait = 6, keep = true },
+	caption = { rank = 4, least = 1.8, wait = 4, scene = true },
+	film = { rank = 4, least = 2, wait = 4, scene = true },
+	goal = { rank = 3, least = 1.5, wait = 12, keep = true },
+	hint = { rank = 2, least = 1.2, wait = 6 },
+}
+local AIR = { say = 0.5, other = 0.15 } -- seconds of nothing after speech before something else comes, and between two other things
+local STAY = { goal = 6, recall = 4, caption = 3.5, film = 3.2, hint = 4.5 }
+local LETTERS = 17 -- nobody reads faster than so many letters a second
+local FAR = { calm = 48, shout = 120 } -- studs: from there on his words are not shown
+local BURST = 5 -- seconds without a message: the next one buzzes again
+local KEEP = 20 -- messages for the pause
+
 local T = {}
-function T.use(data) end -- the words of the mission that runs: objectives, phone, lines, captions, hints, papers
-function T.objective(n, done) end -- number in data.objectives, or false = away. done = true: the old one is ticked off first
-function T.recall() end -- shows the running objective again
-function T.text(id) end -- a message on his phone (data.phone[id]), one buzz per burst
-function T.line(id, mark) end -- a voice from a place, not from a man
-function T.say(model, who, words, stay, o) end -- subtitle. who = name shown or nil. o = { shout, radio, phone, ghost, alone, side = Vector3 }. Called by Voice only
-function T.quiet(who) end -- his line was cut off: the words go too
-function T.caption(id) end
-function T.toast(words) end
-function T.mark(name, seconds) end -- red mark on a man (Who) or a mark of the map
-function T.keys(list) end -- help line { { "E", "OPEN" }, ... }
-function T.hint(id) end -- one line of data.hints
-function T.choice(list) return 1 end -- yields: two or three short answers, gives the number. No answer for 12 s = 1
-function T.timer(seconds, label) end -- false = away. Counts down by Clock.now()
-function T.count(key, n, of, label) end -- BAGS 1 / 3
-function T.boss(name, model) end -- thin line with the life of a man, false = away
-function T.wave(n, of) end
-function T.fade(to, seconds) end -- black picture 0 .. 1
-function T.lids(to, seconds) end -- eyelids
-function T.bars(on, seconds) end -- film bars
-function T.skip(on) end -- SKIP in a film; T.Skipped fires
 T.Skipped = Instance.new("BindableEvent")
-function T.clear() end
+local NONE = {}
+local data = NONE
+
+local function word(kind, id) -- out of the part that runs
+	local t = data[kind]
+	if t and t[id] ~= nil then
+		return t[id]
+	end
+	return Lines.word(kind, id)
+end
+local function letters(words)
+	return utf8.len(words) or #words
+end
+local function sound(name)
+	if Late.has("Mix", "at") then
+		pcall(Late.get("Mix").at, nil, name)
+	end
+end
+local setting = { subs = "normal", names = true }
+local function big()
+	return LOOK.size[setting.subs] or 1
+end
+
+-- ============================================================ the pictures they lie in
+local screen = Ui.gui("HudText", 6, "full")
+local function group(name, parent)
+	local f = Instance.new("Frame")
+	f.Name, f.BackgroundTransparency, f.Size = name, 1, UDim2.fromScale(1, 1)
+	f.Parent = parent
+	return f
+end
+local talk = group("Talk", screen) -- also there in a film
+local play = group("Play", screen) -- only while the HUD is his
+local reposition = {} -- functions: the screen is another one
+local function each(fn)
+	table.insert(reposition, fn)
+	return fn
+end
+Ui.changed:Connect(function()
+	for _, fn in reposition do
+		fn()
+	end
+end)
+local function round(n)
+	return math.floor(n + 0.5)
+end
+local function room(top) -- half of the width that is free around the middle, for something that reaches so many points up from the lower edge of the free area
+	local W, H = Ui.screen()
+	local L, _, R, B = Ui.safe()
+	if not Ui.touch() then
+		return W / 2 - Ui.px(LOOK.low.edge)
+	end
+	local low = math.min(1, (H - B) / LOOK.short)
+	local half = W / 2 - L - LOOK.stick * low
+	for _, b in LOOK.thumbs do
+		if top > (b[2] - b[3] / 2) * low - 4 then
+			half = math.min(half, W / 2 - R - (b[1] + b[3] / 2) * low)
+		end
+	end
+	return half - LOOK.low.side
+end
+local function filmBar() -- the lower bar of a film: the words stand above it
+	local frame = player.PlayerGui:FindFirstChild("SceneFrame")
+	local low = frame and frame.Enabled and frame:FindFirstChild("Low")
+	return low and low.Visible and low.AbsoluteSize.Y or 0
+end
+local function base() -- points from the lower edge of the screen to the lowest line of words
+	local _, _, _, B = Ui.safe()
+	local low = Ui.px(Ui.touch() and LOOK.low.touch or LOOK.low.keys)
+	return math.max(B + low, filmBar() + Ui.px(8))
+end
+
+-- ============================================================ a card: one thing to read. A strip (or only the words), a name before it, a second line under it
+local Card = {}
+Card.__index = Card
+local function frame(parent, name)
+	local f = Instance.new("Frame")
+	f.Name, f.BackgroundTransparency, f.BorderSizePixel = name, 1, 0
+	f.Parent = parent
+	return f
+end
+function Card:fit() -- the parts beside each other, the strip around them
+	if not self.ready then
+		return
+	end
+	local look = self.look
+	local w, h = self.words.width, self.words.height
+	if self.name then
+		local x = 0
+		if self.name.words ~= "" then
+			x = self.name.width + Ui.px(look.name.gap)
+			if self.air.Visible then
+				local a = LOOK.radio
+				self.air.Position = UDim2.fromOffset(self.name.width + Ui.px(a.gap), round((self.name.height - Ui.px(a.h)) / 2))
+				self.air.Size = UDim2.fromOffset(math.max(1, round(a.w)), Ui.px(a.h))
+				x = self.name.width + Ui.px(a.gap) * 2 + 1
+			end
+		end
+		self.words.gui.Position = UDim2.fromOffset(x, 0)
+		w += x
+	elseif self.under then
+		local on = self.under.words ~= ""
+		self.under.gui.Visible = on
+		if on then
+			local wide = math.max(w, self.under.width)
+			self.words.gui.Position = UDim2.fromOffset(round((wide - w) / 2), 0)
+			self.under.gui.Position = UDim2.fromOffset(round((wide - self.under.width) / 2), h + Ui.px(look.under.gap))
+			w, h = wide, h + Ui.px(look.under.gap) + self.under.height
+		else
+			self.words.gui.Position = UDim2.fromOffset(0, 0)
+		end
+	end
+	self.w, self.h = w, h
+	if self.strip then
+		self.strip:fit(w, h)
+	else
+		self.root.Size = UDim2.fromOffset(w, h)
+	end
+	if self.stroke then
+		local a = LOOK.tick
+		self.stroke.Position = UDim2.fromOffset(0, round(self.words.height * 0.55))
+		self.stroke.Size = UDim2.fromOffset(self.stroke.Size.X.Offset > 0 and w or 0, Ui.px(a.h))
+	end
+	if self.moved then
+		self.moved()
+	end
+end
+function Card:wrap() -- how long a line may be here
+	local look = self.look
+	local k = Ui.k()
+	local css = look.css * (self.scale or 1)
+	local free = room(self.kind == "film" and 0 or Ui.px(LOOK.low.touch + css * 1.5 * 2 + 4)) * 2 - Ui.px(24)
+	local px = math.min(look.wide * math.max(1, self.scale or 1), free / k)
+	if self.name and self.name.words ~= "" then
+		px -= self.name.width / k + look.name.gap
+	end
+	px = math.max(80, math.floor(px))
+	self.words:wrap(px)
+	if self.under then
+		self.under:wrap(px)
+	end
+end
+function Card:set(words, name, o)
+	self.ready = false
+	o = o or NONE
+	local look = self.look
+	local scale = o.scale or 1
+	if scale ~= self.scale then
+		self.scale = scale
+		self.words:size(look.css * scale)
+		if self.name then
+			self.name:size(look.css * scale)
+		end
+	end
+	if self.name then
+		self.name:set(name or "")
+		self.name.gui.Visible = (name or "") ~= ""
+		self.air.Visible = o.air == true and (name or "") ~= ""
+	end
+	if self.under then
+		self.under:set(o.under or "")
+	end
+	if self.stroke then
+		self.stroke.Size = UDim2.fromOffset(0, Ui.px(LOOK.tick.h))
+	end
+	self.words:set(words)
+	self:wrap()
+	self.ready = true
+	self:fit()
+end
+local function card(kind)
+	local look = LOOK.card[kind]
+	local self = setmetatable({ kind = kind, look = look, w = 0, h = 0, scale = 1 }, Card)
+	if look.strip then
+		self.strip = Ui.strip(talk, look.strip)
+		self.root = self.strip.gui
+	else
+		self.root = frame(talk, "Words_" .. kind)
+	end
+	self.root.AnchorPoint = Vector2.new(0.5, 1)
+	self.root.Visible = false
+	local function sized()
+		self:fit()
+	end
+	if look.name then
+		self.name = Ui.text(self.root, { text = "", css = look.css, weight = look.name.weight, color = look.name.color, sized = sized, name = "Who" })
+		self.air = frame(self.root, "Air")
+		self.air.BackgroundColor3, self.air.BackgroundTransparency, self.air.Visible = C.W, LOOK.radio.clear, false
+	end
+	self.words = Ui.text(self.root, {
+		text = "", css = look.css, weight = look.weight, color = look.color, caps = look.caps, space = look.space, wrap = look.wide, lines = 2, rich = true, shadow = look.shadow,
+		align = (look.name or look.strip == "goal") and "left" or "center", sized = sized, name = "Words",
+	})
+	if look.under then
+		local u = look.under
+		self.under = Ui.text(self.root, { text = "", css = u.css, weight = u.weight, color = u.color, wrap = look.wide, lines = 2, shadow = look.shadow, align = "center", sized = sized, name = "Under" })
+	end
+	if kind == "goal" then
+		self.stroke = frame(self.root, "Done")
+		self.stroke.BackgroundColor3, self.stroke.BackgroundTransparency, self.stroke.ZIndex = C.RED, 0, 5
+	end
+	self.ready = true
+	return self
+end
+local cards = {} -- kind -> all we made
+local function free(kind) -- one that nobody sees any more
+	cards[kind] = cards[kind] or {}
+	for _, c in cards[kind] do
+		if not c.busy then
+			c.busy = true
+			return c
+		end
+	end
+	local c = card(kind)
+	c.busy = true
+	table.insert(cards[kind], c)
+	return c
+end
+local function away(c, seconds)
+	Ui.hide(c.root, seconds, function()
+		c.busy = false
+	end)
+end
+
+-- ============================================================ the reading place: who stands where
+local rows = {} -- people who speak right now, the newest first (lowest)
+local now = nil -- what else stands there: { kind, card, from, till, item }
+local queue = {} -- what waits
+local restAt = -9 -- until then nothing new
+local function stack() -- from the bottom up. What is there already moves only when somebody new needs the place under it
+	local y = base()
+	local air = Ui.px(LOOK.low.air)
+	local function put(c)
+		local out = c.strip and c.strip.look.out or NONE
+		if c.y ~= y then
+			c.y = y
+			c.root.Position = UDim2.new(0.5, 0, 1, -y)
+		end
+		y += c.h + Ui.px(out[2] or 0) + Ui.px(out[4] or 0) + air
+	end
+	for _, r in rows do
+		put(r.card)
+	end
+	if now then
+		if now.over then -- it stands above the people who speak and does not come down again
+			y = math.max(y, now.up or 0)
+			now.up = y
+		end
+		put(now.card)
+	end
+end
+local function restack()
+	for _, r in rows do
+		r.card.y = nil
+	end
+	if now then
+		now.card.y = nil
+	end
+	stack()
+end
+each(function()
+	if now then
+		now.up = nil
+	end
+	for _, list in cards do
+		for _, c in list do
+			if c.busy then
+				c:wrap()
+				c:fit()
+			end
+		end
+	end
+	restack()
+end)
+
+-- ===== speech
+local spoke = -9 -- when the last word of a story line was over
+local function position(from) -- where a voice comes from right now
+	if typeof(from) == "Vector3" then
+		return from
+	elseif typeof(from) ~= "Instance" or not from:IsDescendantOf(workspace) then
+		return nil
+	elseif from:IsA("Attachment") then
+		return from.WorldPosition
+	elseif from:IsA("BasePart") then
+		return from.Position
+	end
+	local head = from:FindFirstChild("Head") or from.PrimaryPart or from:FindFirstChildWhichIsA("BasePart", true)
+	return head and head.Position
+end
+local function sideOf(p) -- "left" or "right": he can not see who speaks
+	local cam = workspace.CurrentCamera
+	local q = cam.CFrame:PointToObjectSpace(p)
+	local W, H = Ui.screen()
+	local f = H / 2 / math.tan(math.rad(cam.FieldOfView) / 2)
+	if q.Z < -0.5 and math.abs(q.X / q.Z) * f < W / 2 and math.abs(q.Y / q.Z) * f < H / 2 then
+		return nil
+	end
+	return q.X < 0 and "left" or "right"
+end
+local function drop(r, seconds) -- a line goes
+	local i = table.find(rows, r)
+	if i then
+		table.remove(rows, i)
+		if not r.quiet then
+			spoke = Clock.now()
+		end
+		if r.shown then
+			away(r.card, seconds)
+		else
+			r.card.busy = false
+		end
+	end
+end
+local function hear(r) -- near enough, and on which side
+	local p = r.from and position(r.from)
+	local shown, side = true, nil
+	if p then
+		local d = (p - workspace.CurrentCamera.CFrame.Position).Magnitude
+		shown = r.side ~= nil or d < r.far + (r.shown and 3 or 0)
+		side = d > 4 and sideOf(p) or nil
+	end
+	if side ~= r.edge and r.card.strip then
+		r.edge = side
+		r.card.strip:side(side)
+	end
+	if shown ~= r.shown then
+		r.shown = shown
+		if shown then
+			Ui.show(r.card.root, LOOK.fade.say[1])
+		else
+			Ui.hide(r.card.root, LOOK.fade.say[2])
+		end
+	end
+end
+local function called(who) -- M2_4 is a number, no name
+	who = who and tostring(who) or ""
+	if not setting.names or who == "" or who == "YOU" or string.find(who, "[%d_]") then
+		return nil
+	end
+	return who
+end
+local cut -- further down: something else gives the place away
+function T.say(model, who, words, stay, o)
+	o = o or NONE
+	words = tostring(words or "")
+	if setting.subs == "off" or words == "" then
+		return
+	end
+	local own = who == "YOU" or o.who == "YOU"
+	local ghost = o.ghost and not own
+	local quiet = o.alone or o.bark or false -- not important enough to keep other things waiting
+	if o.alone and (#rows > 0 or now) or o.bark and now and now.kind ~= "hint" then
+		return
+	end
+	local key = model or who or "?"
+	for i = #rows, 1, -1 do -- one mouth, one line. And nobody mumbles while somebody talks
+		local r = rows[i]
+		if r.key == key or who and r.who == who and not r.quiet or r.alone or r.quiet and not quiet and #rows > 1 then
+			drop(r, LOOK.fade.cut)
+		end
+	end
+	if #rows >= 2 then
+		local old = rows[2].quiet and rows[2] or rows[1].quiet and rows[1] or not quiet and rows[2] or nil
+		if not old then
+			return
+		end
+		drop(old, LOOK.fade.cut)
+	end
+	if now and not now.over then
+		cut()
+	end
+	local c = free(ghost and "ghost" or "say")
+	local t = Clock.now()
+	c:set(words, not ghost and not own and called(who) or nil, { scale = big(), air = o.radio or o.phone or false })
+	local r = {
+		key = key, who = who, id = o.who, model = model, card = c, quiet = quiet, alone = o.alone, from = not ghost and not o.radio and not o.phone and not own and (o.side or model) or nil, side = o.side,
+		far = o.shout and FAR.shout or FAR.calm, till = t + math.max(stay or 0, 0.4 + letters(words) / LETTERS), shown = nil, next = 0,
+	}
+	c.moved = nil
+	table.insert(rows, 1, r)
+	if c.strip then
+		c.strip:side(nil)
+	end
+	hear(r)
+	if not r.shown then
+		c.root.Visible = false
+	end
+	restack()
+	c.moved = function()
+		if c.busy then
+			restack()
+		end
+	end
+end
+function T.quiet(who)
+	if who == nil then
+		return
+	end
+	for i = #rows, 1, -1 do
+		local r = rows[i]
+		if r.model == who or r.who == who or r.id == who or typeof(r.model) == "Instance" and r.model:GetAttribute("Who") == who then
+			drop(r, LOOK.fade.cut)
+		end
+	end
+end
+function T.line(id, mark)
+	local cf = mark and mark ~= "radio" and mark ~= "phone" and Places.mark(mark)
+	local voice = Late.get("Voice")
+	if cf then
+		local a = Instance.new("Attachment")
+		a.Name, a.Parent, a.WorldPosition = "Line_" .. tostring(id), workspace.Terrain, cf.Position + Vector3.new(0, 4, 0)
+		task.delay(20, a.Destroy, a)
+		voice.play(id, a)
+	else
+		voice.play(id, mark or "radio")
+	end
+end
+
+-- ===== everything else that is read, one after the other
+local function allowed(kind)
+	return KIND[kind].scene or Control.free("hud") and not (Late.has("Held", "up") and Late.get("Held").up())
+end
+local function insert(item) -- the same thing twice is once
+	item.asked = Clock.now()
+	for i = #queue, 1, -1 do
+		if queue[i].kind == item.kind and (item.only or queue[i].id ~= nil and queue[i].id == item.id) then
+			table.remove(queue, i)
+		end
+	end
+	table.insert(queue, item)
+end
+local function finish(seconds) -- what stands there goes
+	local n = now
+	if n then
+		now = nil
+		away(n.card, seconds or LOOK.fade[n.kind][2])
+		n.card.moved = nil
+		restAt = Clock.now() + (seconds or LOOK.fade[n.kind][2]) + AIR.other
+	end
+	return n
+end
+function cut() -- somebody more important wants the place: what he could not read yet comes again
+	local n = now
+	if not n then
+		return
+	end
+	local t = Clock.now()
+	local seen, whole = t - n.from, n.till - n.from
+	finish(LOOK.fade.cut)
+	restAt = t + 0.08
+	if KIND[n.kind].keep and seen < whole * 0.6 and not n.item.again then
+		n.item.again, n.item.asked = true, t
+		n.item.tick = nil
+		table.insert(queue, 1, n.item)
+	end
+end
+local function show(item, over) -- over = above the people who speak
+	local kind = item.kind
+	local t = Clock.now()
+	local c = free(kind)
+	now = { kind = kind, card = c, from = t, item = item, over = over }
+	if item.tick then -- first the old one with a line through it
+		c:set(item.tick)
+		now.till = t + LOOK.fade.goal[1] + LOOK.tick.draw + LOOK.tick.hold
+		now.step = t + LOOK.fade.goal[1]
+	else
+		c:set(item.words, item.name and called(item.name) or item.name, { under = item.under, scale = (kind == "text" or kind == "goal") and math.max(1, big()) or 1 })
+		now.till = t + math.max(item.stay, 0.8 + letters(item.words) / LETTERS)
+	end
+	c.moved = nil
+	c.y = nil
+	stack()
+	c.moved = restack
+	Ui.show(c.root, LOOK.fade[kind][1])
+	if item.shown then
+		item.shown()
+	end
+end
+local function pick(t) -- the next one: the highest rank, among equals who came first
+	local best
+	for _, item in queue do
+		if allowed(item.kind) and (not best or KIND[item.kind].rank > KIND[best.kind].rank) then
+			best = item
+		end
+	end
+	return best, best and t - best.asked
+end
+local function read(t)
+	if now then
+		if now.step and t >= now.step then -- the line runs through the old one
+			now.step = nil
+			local s = now.card.stroke
+			TweenService:Create(s, TweenInfo.new(LOOK.tick.draw, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), { Size = UDim2.fromOffset(now.card.w, Ui.px(LOOK.tick.h)) }):Play()
+		end
+		if t >= now.till then
+			local n = finish(now.item.tick and LOOK.tick.off or nil)
+			if n and n.item.tick then
+				n.item.tick, n.item.asked = nil, t
+				if n.item.words then
+					table.insert(queue, 1, n.item)
+				end
+			end
+		elseif not allowed(now.kind) then
+			cut()
+		end
+	end
+	if #queue == 0 then
+		return
+	end
+	for i = #queue, 1, -1 do -- waited too long
+		local item = queue[i]
+		if not KIND[item.kind].keep and t - item.asked > KIND[item.kind].wait then
+			table.remove(queue, i)
+		end
+	end
+	local item, waited = pick(t)
+	if not item then
+		return
+	end
+	if now then -- only something higher takes the place of what is there, or the next message of the same burst
+		local mine, his = KIND[now.kind], KIND[item.kind]
+		if his.rank < mine.rank or his.rank == mine.rank and item.kind ~= "text" and item.kind ~= "goal" or t - now.from < mine.least and not now.item.tick then
+			return
+		elseif now.item.tick then
+			return
+		end
+		if his.rank == mine.rank then
+			finish(LOOK.fade.cut)
+			restAt = t + 0.08
+		else
+			cut()
+		end
+	end
+	local talking = false
+	for _, r in rows do
+		talking = talking or not r.quiet and r.shown
+	end
+	local over = talking or t - spoke < AIR.say
+	if t < restAt or over and (waited < KIND[item.kind].wait or not KIND[item.kind].keep) then
+		return
+	end
+	for i = #rows, 1, -1 do -- a shout or somebody who mumbles makes room
+		if rows[i].quiet then
+			drop(rows[i], LOOK.fade.cut)
+		end
+	end
+	table.remove(queue, table.find(queue, item))
+	show(item, over)
+end
+
+-- ===== what he has to do
+local goal -- the words of the running one
+local function objective(n)
+	if n == nil or n == false then
+		return nil
+	end
+	return type(n) == "string" and n or word("objectives", n) or word("objectives", tostring(n)) or nil
+end
+function T.objective(n, done)
+	local new = objective(n)
+	if n and not new then
+		warn("HudText: no objective " .. tostring(n))
+	end
+	local old = goal
+	goal = new
+	for i = #queue, 1, -1 do
+		if queue[i].kind == "goal" then
+			table.remove(queue, i)
+		end
+	end
+	if done and old and old ~= new then
+		if now and now.kind == "goal" then -- it stands there: the line goes through it right here
+			finish(0)
+			restAt = -9
+		end
+		insert({ kind = "goal", words = new, stay = STAY.goal, tick = old, only = true })
+	elseif new then
+		if now and now.kind == "goal" and now.item.words ~= new then
+			finish(LOOK.fade.cut)
+		end
+		insert({ kind = "goal", words = new, stay = STAY.goal, only = true })
+	elseif now and now.kind == "goal" then
+		finish()
+	end
+end
+function T.recall()
+	if goal and not (now and now.kind == "goal") then
+		insert({ kind = "goal", words = goal, stay = STAY.recall, only = true })
+	end
+end
+
+-- ===== his phone in the pocket
+local log, buzzed = {}, -99
+function T.text(id)
+	local m = Lines.phone(id)
+	if not m then
+		warn("HudText: no message " .. tostring(id))
+		return
+	end
+	table.insert(log, { m.who, m.text })
+	if #log > KEEP then
+		table.remove(log, 1)
+	end
+	insert({ kind = "text", id = id, name = m.who, words = m.text, stay = m.stay, shown = function()
+		local t = Clock.now()
+		if m.who ~= "YOU" then
+			if t - buzzed > BURST then
+				sound("phone_buzz")
+			else
+				Ui.tick()
+			end
+		end
+		buzzed = t
+	end })
+end
+function T.log()
+	return log
+end
+
+function T.caption(id)
+	local c = word("captions", id)
+	if not c then
+		warn("HudText: no caption " .. tostring(id))
+	elseif type(c) == "string" then
+		insert({ kind = "film", id = id, words = c, stay = STAY.film })
+	else
+		insert({ kind = "caption", id = id, words = c.title or "", under = c.line, stay = math.max(STAY.caption, 1 + letters((c.title or "") .. (c.line or "")) / LETTERS) })
+	end
+end
+local helped = {} -- id -> number of the line he saw last
+function T.hint(id)
+	local list = id ~= nil and word("hints", id) or nil
+	local words = list
+	if type(list) == "table" then
+		local n = (helped[id] or 0) % math.max(#list, 1) + 1
+		helped[id] = n
+		words = list[n]
+	elseif not list and type(id) == "string" and string.find(id, " ") then
+		words = id
+	end
+	if words and words ~= "" then
+		insert({ kind = "hint", words = words, stay = math.max(STAY.hint, 1.2 + letters(words) / LETTERS), only = true })
+	end
+end
+function T.reading()
+	for _, r in rows do
+		if r.shown then
+			return "say"
+		end
+	end
+	return now and now.kind or nil
+end
+
+-- ============================================================ small things at the edges of the picture
+local function hold(make) -- made when it is needed for the first time. (true) = only if it is there already
+	local thing
+	return function(only)
+		if not thing and not only then
+			thing = make()
+		end
+		return thing
+	end
+end
+local function on(x, yes, seconds)
+	if x.on ~= yes then
+		x.on = yes
+		if yes then
+			Ui.show(x.root, seconds or LOOK.fade.hud)
+		else
+			Ui.hide(x.root, seconds or LOOK.fade.hud)
+		end
+	end
+end
+
+-- ===== +24
+local toasts = {}
+local toast = hold(function()
+	local look = LOOK.toast
+	local x = { till = 0, from = 0 }
+	x.text = Ui.text(play, { text = "", css = look.css, weight = look.weight, space = look.space, caps = true, shadow = true, color = C.W, align = "right", name = "Toast" })
+	x.root = x.text.gui
+	x.root.AnchorPoint, x.root.Visible = Vector2.new(1, 0), false
+	x.put = each(function()
+		local _, _, R = Ui.safe()
+		x.root.Position = UDim2.new(1, -(R + Ui.px(look.right)), 0, Ui.px(look.top + (x.low or 0)))
+	end)
+	x.put()
+	return x
+end)
+function T.toast(words)
+	words = tostring(words or "")
+	if words ~= "" then
+		table.insert(toasts, words)
+		if #toasts > 4 then
+			table.remove(toasts, 1)
+		end
+		toast()
+	end
+end
+
+-- ===== BAGS and three strokes
+local counts, order = {}, {}
+local function placeCounts()
+	local look = LOOK.count
+	local _, _, R = Ui.safe()
+	local y = look.top
+	for _, key in order do
+		local x = counts[key]
+		if x.on then
+			x.root.Position = UDim2.new(1, -(R + Ui.px(look.right)), 0, Ui.px(y))
+			y += look.css * 1.482 + look.line + 10
+		end
+	end
+	local t = toast(true)
+	if t then
+		t.low = y - look.top
+		t.put()
+	end
+end
+each(placeCounts)
+local function counter(key)
+	local look = LOOK.count
+	local x = { strokes = {}, till = nil }
+	x.root = frame(play, "Count_" .. key)
+	x.root.AnchorPoint, x.root.Visible = Vector2.new(1, 0), false
+	function x.fit()
+		if not x.label then
+			return
+		end
+		local many = x.of and x.of <= look.most
+		local sw, sh, g = Ui.px(look.stroke[1]), math.max(1, Ui.px(look.stroke[2])), Ui.px(look.gap)
+		local wide = many and x.of * sw + (x.of - 1) * g or 0
+		local w = math.max(x.label.width, wide)
+		x.label.gui.Position = UDim2.fromOffset(w - x.label.width, 0)
+		for i = 1, math.max(#x.strokes, many and x.of or 0) do
+			local s = x.strokes[i]
+			if not s then
+				s = frame(x.root, "Stroke" .. i)
+				x.strokes[i] = s
+			end
+			s.Visible = many and i <= x.of or false
+			if s.Visible then
+				s.BackgroundColor3, s.BackgroundTransparency = C.WHITE, i <= x.n and 0 or look.clear
+				s.Size, s.Position = UDim2.fromOffset(sw, sh), UDim2.fromOffset(w - wide + (i - 1) * (sw + g), x.label.height + Ui.px(look.line))
+			end
+		end
+		x.root.Size = UDim2.fromOffset(w, x.label.height + (many and Ui.px(look.line) + sh or 0))
+	end
+	x.label = Ui.text(x.root, { text = "", css = look.css, weight = look.weight, space = look.space, caps = true, shadow = true, color = C.W, name = "Label", sized = function()
+		x.fit()
+	end })
+	each(x.fit)
+	return x
+end
+function T.count(key, n, of, label)
+	key = tostring(key)
+	local x = counts[key]
+	if n == false or n == nil then
+		if x then
+			on(x, false)
+			placeCounts()
+		end
+		return
+	end
+	if not x then
+		x = counter(key)
+		counts[key] = x
+		table.insert(order, key)
+	end
+	x.n, x.of = n, of
+	local name = tostring(label or key)
+	x.label:set(of and of <= LOOK.count.most and name or name .. " " .. n .. (of and " / " .. of or ""))
+	x.fit()
+	x.till = of and n >= of and Clock.now() + LOOK.count.stay or nil
+	on(x, true)
+	placeCounts()
+end
+
+-- ===== the clock
+local timer = hold(function()
+	local look = LOOK.timer
+	local x = { cells = {} }
+	x.root = frame(play, "Timer")
+	x.root.AnchorPoint, x.root.Visible = Vector2.new(0.5, 0), false
+	x.over, x.low = frame(x.root, "Over"), frame(x.root, "Low")
+	for _, l in { x.over, x.low } do
+		l.BackgroundColor3, l.BackgroundTransparency = C.WHITE, look.clear
+	end
+	for i = 1, 5 do
+		x.cells[i] = Ui.text(x.root, { text = "", css = look.css, weight = look.weight, color = C.W, shadow = true, align = "center", name = "Figure" .. i })
+		x.cells[i].gui.AnchorPoint = Vector2.new(0.5, 0)
+	end
+	x.label = Ui.text(x.root, { text = "", css = look.label.css, weight = look.label.weight, space = look.label.space, caps = true, color = C.HELP, shadow = true, align = "center", name = "Label" })
+	x.label.gui.AnchorPoint = Vector2.new(0.5, 0)
+	function x.put()
+		local at, g = 0, Ui.px(look.gap)
+		for i, ch in x.said or NONE do
+			local wide = Ui.px(ch == ":" and look.colon or look.cell)
+			x.cells[i].gui.Position = UDim2.fromOffset(at + round(wide / 2), g)
+			at += wide
+		end
+		local h = x.cells[1].height
+		x.root.Size, x.root.Position = UDim2.fromOffset(at, h + g * 2), UDim2.new(0.5, 0, 0, Ui.px(look.top))
+		x.over.Size, x.over.Position = UDim2.new(1, 0, 0, look.line), UDim2.fromOffset(0, 0)
+		x.low.Size, x.low.Position = UDim2.new(1, 0, 0, look.line), UDim2.fromOffset(0, h + g * 2 - look.line)
+		x.label.gui.Position = UDim2.new(0.5, 0, 0, h + g * 2 + Ui.px(2))
+	end
+	each(x.put)
+	return x
+end)
+local function figures(x, left) -- 4:00, only what changes is written
+	local all = math.max(0, math.ceil(left - 0.001))
+	if all ~= x.all then
+		x.all = all
+		local s = string.format("%d:%02d", all // 60, all % 60)
+		local long = x.said and #x.said
+		x.said = x.said or {}
+		table.clear(x.said)
+		for i = 1, 5 do
+			local ch = string.sub(s, i, i)
+			x.cells[i].gui.Visible = ch ~= ""
+			if ch ~= "" then
+				x.said[i] = ch
+				x.cells[i]:set(ch)
+			end
+			x.cells[i]:color(all <= LOOK.timer.red and C.RED or C.W)
+		end
+		if long ~= #x.said then
+			x.put()
+		end
+	end
+end
+function T.timer(seconds, label)
+	if not seconds then
+		local x = timer(true)
+		if x then
+			x.ends = nil
+			on(x, false, 0.3)
+		end
+		return
+	end
+	local x = timer()
+	local t = Clock.now()
+	if x.on and x.ends and math.abs(x.ends - t - seconds) > 1.5 then -- he sees the time run away
+		x.jump = { from = x.ends - t, t = t }
+	else
+		x.jump = nil
+	end
+	x.ends = t + seconds
+	x.label:set(label and tostring(label) or "")
+	if not x.jump then
+		figures(x, seconds)
+	end
+	x.put()
+	on(x, true, 0.3)
+end
+
+-- ===== the life of a man
+local boss = hold(function()
+	local look = LOOK.boss
+	local x = { lines = {}, parts = 0 }
+	x.root = frame(play, "Boss")
+	x.root.AnchorPoint, x.root.Visible = Vector2.new(0.5, 0), false
+	function x.put()
+		if not x.name then
+			return
+		end
+		local w, h, g = Ui.px(look.w), math.max(2, Ui.px(look.h)), Ui.px(look.gap)
+		local n = math.max(1, x.parts)
+		local one = math.floor((w - g * (n - 1)) / n)
+		local y = x.name.height + Ui.px(look.under)
+		x.name.gui.Position = UDim2.new(0.5, 0, 0, 0)
+		for i = 1, math.max(#x.lines, n) do
+			local l = x.lines[i]
+			if not l then
+				l = { back = frame(x.root, "Line" .. i) }
+				l.back.BackgroundColor3, l.back.BackgroundTransparency = C.WHITE, 0.82
+				l.loss, l.life = frame(l.back, "Loss"), frame(l.back, "Life")
+				l.loss.BackgroundColor3, l.loss.BackgroundTransparency, l.loss.Size = C.WHITE, 0, UDim2.fromScale(0, 1)
+				l.life.BackgroundColor3, l.life.BackgroundTransparency, l.life.ZIndex = C.RED, 0, 2
+				x.lines[i] = l
+			end
+			l.back.Visible = i <= n
+			l.back.Size, l.back.Position = UDim2.fromOffset(one, h), UDim2.fromOffset((i - 1) * (one + g), y)
+		end
+		local clock = timer(true)
+		x.root.Size = UDim2.fromOffset(one * n + g * (n - 1), y + h)
+		x.root.Position = UDim2.new(0.5, 0, 0, Ui.px(clock and clock.on and look.below or look.top))
+	end
+	x.name = Ui.text(x.root, { text = "", css = look.css, weight = look.weight, space = look.space, caps = true, color = C.W, shadow = true, align = "center", name = "Name", sized = x.put })
+	x.name.gui.AnchorPoint = Vector2.new(0.5, 0)
+	each(x.put)
+	return x
+end)
+local function life(x, u, hard) -- the red goes at once, what the last hit took stays white for a moment
+	u = math.clamp(u, 0, 1)
+	if u == x.life and not hard then
+		return
+	end
+	x.life = u
+	local n = math.max(1, x.parts)
+	for i, l in x.lines do
+		if i <= n then
+			local part = math.clamp(u * n - (n - i), 0, 1) -- the first line gets empty first
+			l.life.Size = UDim2.fromScale(part, 1)
+			if hard then
+				l.loss.Size = UDim2.fromScale(part, 1)
+			elseif l.loss.Size.X.Scale ~= part then
+				TweenService:Create(l.loss, TweenInfo.new(0.35, Enum.EasingStyle.Sine, Enum.EasingDirection.Out, 0, false, LOOK.boss.loss), { Size = UDim2.fromScale(part, 1) }):Play()
+			end
+		end
+	end
+end
+local function lifeOf(model)
+	local u = model:GetAttribute("Life")
+	local hum = not u and model:FindFirstChildOfClass("Humanoid")
+	return u or hum and hum.MaxHealth > 0 and hum.Health / hum.MaxHealth or 1
+end
+function T.boss(name, model)
+	local x = boss(not name)
+	if x then
+		for _, c in x.links or NONE do
+			c:Disconnect()
+		end
+		x.links = nil
+	end
+	if not name then
+		if x then
+			on(x, false, 0.4)
+		end
+		return
+	end
+	x.parts = typeof(model) == "Instance" and (model:GetAttribute("Phases") or LOOK.boss.parts[model:GetAttribute("Who") or ""]) or 1
+	x.name:set(tostring(name))
+	x.put()
+	life(x, typeof(model) == "Instance" and lifeOf(model) or 1, true)
+	if typeof(model) == "Instance" then
+		local function hurt()
+			life(x, lifeOf(model))
+		end
+		x.links = { model:GetAttributeChangedSignal("Life"):Connect(hurt), model.Destroying:Connect(function()
+			on(x, false, 0.4)
+		end) }
+		local hum = model:FindFirstChildOfClass("Humanoid")
+		if hum then
+			table.insert(x.links, hum.HealthChanged:Connect(hurt))
+		end
+	end
+	on(x, true, 0.4)
+end
+
+local wave = hold(function()
+	local look = LOOK.wave
+	local x = {}
+	x.text = Ui.text(play, { text = "", css = look.css, weight = look.weight, space = look.space, caps = true, shadow = true, color = C.W, align = "center", name = "Wave" })
+	x.root = x.text.gui
+	x.root.AnchorPoint, x.root.Visible = Vector2.new(0.5, 0), false
+	x.put = each(function()
+		local clock = timer(true)
+		x.root.Position = UDim2.new(0.5, 0, 0, Ui.px(clock and clock.on and LOOK.boss.below or LOOK.timer.top))
+	end)
+	return x
+end)
+function T.wave(n, of)
+	local x = wave(not n)
+	if x and n then
+		x.text:set("Wave " .. n .. (of and " / " .. of or ""))
+		x.put()
+		x.till = Clock.now() + LOOK.wave.stay
+		on(x, true, 0.24)
+	elseif x then
+		on(x, false)
+	end
+end
+
+-- ============================================================ marks: where is he, where is it
+local marks = {}
+local function newMark()
+	local look = LOOK.mark
+	local x = {}
+	x.root = frame(play, "Mark")
+	x.root.Visible = false
+	x.sign = Ui.icon(x.root, "Mark", look.w, C.RED)
+	x.sign.AnchorPoint = Vector2.new(0.5, 0.5)
+	x.metres = Ui.text(x.root, { text = "", css = look.css, weight = look.weight, color = C.W, shadow = true, align = "center", name = "Metres" })
+	x.metres.gui.AnchorPoint = Vector2.new(0.5, 0)
+	return x
+end
+local function spot(name) -- a head, a place, a thing: asked again and again, it may move
+	local man = Places.man(name)
+	local head = man and man:FindFirstChild("Head")
+	if head then
+		return head.Position + Vector3.new(0, LOOK.mark.up, 0)
+	end
+	local cf = Places.mark(name)
+	if cf then
+		return cf.Position + Vector3.new(0, 3.5, 0)
+	end
+	local thing = Places.thing(name)
+	return thing and thing:IsA("PVInstance") and thing:GetPivot().Position + Vector3.new(0, 1.5, 0) or nil
+end
+function T.mark(name, seconds)
+	if not name then
+		return
+	end
+	local x
+	for _, m in marks do
+		if m.goal == name then
+			x = m
+		end
+	end
+	if seconds == false then
+		if x then
+			x.till = -1
+		end
+		return
+	end
+	local p = spot(name)
+	if not p then
+		warn("HudText: nobody knows the place " .. tostring(name))
+		return
+	end
+	if not x then
+		for _, m in marks do
+			if not m.goal then
+				x = m
+			end
+		end
+		if not x then
+			x = newMark()
+			table.insert(marks, x)
+		end
+	end
+	x.goal, x.at, x.ask, x.said = name, p, 0, nil
+	x.till = Clock.now() + (tonumber(seconds) or 6)
+	x.on = nil
+	on(x, true, LOOK.mark.show)
+end
+local function aim(x, t, cam, W, H, f) -- where the mark stands on the glass
+	local look = LOOK.mark
+	if t >= x.ask then
+		x.ask = t + 0.25
+		x.at = spot(x.goal) or x.at
+	end
+	local man = Places.man(x.goal)
+	local head = man and man:FindFirstChild("Head")
+	local p = head and head.Position + Vector3.new(0, look.up, 0) or x.at
+	local q = cam:PointToObjectSpace(p)
+	local e = Ui.px(look.edge)
+	local cx, cy = W / 2, H / 2
+	local sx, sy = q.X, -q.Y
+	local ahead = q.Z < -0.3
+	if ahead then
+		sx, sy = q.X / -q.Z * f, -q.Y / -q.Z * f
+	else -- behind him: to the side he has to turn
+		sx, sy = (q.X < 0 and -1 or 1) * W, sy * 20
+	end
+	local hw, hh = cx - e, cy - e
+	local over = math.max(math.abs(sx) / hw, math.abs(sy) / hh)
+	local turn = 0
+	if over > 1 then
+		turn = math.deg(math.atan2(sy, sx)) - 90
+		sx, sy = sx / over, sy / over
+		if Ui.touch() and sx > hw * 0.6 then -- his right hand lies there
+			local top, low = Ui.px(look.right[1]) - cy, Ui.px(look.right[2]) - cy
+			sy = math.clamp(sy, top, low)
+		end
+	end
+	x.root.Position = UDim2.fromOffset(round(cx + sx), round(cy + sy))
+	if x.sign.Rotation ~= turn then
+		x.sign.Rotation = turn
+	end
+	local m = round((p - cam.Position).Magnitude * look.metre)
+	if m ~= x.said then
+		x.said = m
+		x.metres:set(m > look.near and m .. " m" or "")
+		x.metres.gui.Position = UDim2.fromOffset(0, Ui.px(look.h))
+	end
+end
+
+-- ============================================================ key and word
+local PICTURE = { ButtonA = true, ButtonB = true, ButtonX = true, ButtonY = true, ButtonR1 = true, ButtonR2 = true, ButtonL1 = true, ButtonL2 = true, ButtonR3 = true, ButtonL3 = true, DPadUp = true, DPadDown = true, DPadLeft = true, DPadRight = true, Thumbstick1 = true, Thumbstick2 = true }
+local KEYNAME = { RightMouse = "RIGHT MOUSE", LeftMouse = "LEFT MOUSE", LeftShift = "SHIFT", LeftControl = "CTRL", Return = "ENTER" }
+local function keycap(parent, look) -- a letter in a square, on the pad Roblox's own picture
+	local x = {}
+	x.root = frame(parent, "Key")
+	x.box = frame(x.root, "Box")
+	x.box.Size = UDim2.fromScale(1, 1)
+	local corner, edge = Instance.new("UICorner"), Instance.new("UIStroke")
+	corner.CornerRadius = UDim.new(0, 3)
+	edge.Color, edge.Transparency, edge.Thickness, edge.ApplyStrokeMode, edge.BorderStrokePosition = C.WHITE, 0.45, 1, Enum.ApplyStrokeMode.Border, Enum.BorderStrokePosition.Inner
+	corner.Parent, edge.Parent = x.box, x.box
+	x.letter = Ui.text(x.box, { text = "", css = look.letter or 13, weight = "SemiBold", color = C.WHITE, name = "Letter" })
+	x.letter.gui.AnchorPoint, x.letter.gui.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
+	x.pad = Instance.new("ImageLabel")
+	x.pad.Name, x.pad.BackgroundTransparency, x.pad.Size, x.pad.ScaleType, x.pad.Visible = "Pad", 1, UDim2.fromScale(1, 1), Enum.ScaleType.Fit, false
+	x.pad.Parent = x.root
+	function x.set(key) -- returns its width
+		local picture = PICTURE[key]
+		local n = Ui.px(look.box or look.key or 20)
+		x.box.Visible, x.pad.Visible = not picture, picture == true
+		local w = n
+		if picture then
+			x.pad.Image = UserInputService:GetImageForKeyCode(Enum.KeyCode[key])
+		else
+			x.letter:set(KEYNAME[key] or key)
+			w = math.max(n, x.letter.width + Ui.px(10))
+		end
+		x.root.Size = UDim2.fromOffset(w, n)
+		return w, n
+	end
+	return x
+end
+local keys = hold(function()
+	local look = LOOK.keys
+	local x = { items = {} }
+	x.strip = Ui.strip(play, "note")
+	x.root = x.strip.gui
+	x.root.AnchorPoint, x.root.Visible = Vector2.new(1, 1), false
+	function x.put()
+		local at, high = 0, 0
+		for i, it in x.items do
+			it.key.root.Visible, it.word.gui.Visible = false, false
+			local e = x.list and x.list[i]
+			if e then
+				local key = Ui.device() == "pad" and e.pad or e[1]
+				local touch = Ui.touch()
+				high = math.max(high, it.word.height)
+				if not touch and key then
+					local w, n = it.key.set(key)
+					it.key.root.Visible = true
+					it.key.root.Position = UDim2.fromOffset(at, round((it.word.height - n) / 2))
+					at += w + Ui.px(look.gap)
+				end
+				it.word.gui.Visible = true
+				it.word.gui.Position = UDim2.fromOffset(at, 0)
+				at += it.word.width + Ui.px(look.apart)
+			end
+		end
+		x.strip:fit(math.max(0, at - Ui.px(look.apart)), high)
+		local W, H = Ui.screen()
+		local _, _, R, B = Ui.safe()
+		if Ui.touch() then -- in the middle, over what is read
+			x.root.AnchorPoint, x.root.Position = Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -(base() + Ui.px(80)))
+		else
+			x.root.AnchorPoint, x.root.Position = Vector2.new(1, 1), UDim2.new(1, -(R + Ui.px(28)), 1, -(B + Ui.px(LOOK.low.keys)))
+		end
+	end
+	each(x.put)
+	return x
+end)
+function T.keys(list, seconds)
+	local x = keys(not list)
+	if not x then
+		return
+	elseif not list or #list == 0 then
+		on(x, false)
+		return
+	end
+	local look = LOOK.keys
+	x.list = list
+	for i, e in list do
+		local it = x.items[i]
+		if not it then
+			it = { key = keycap(x.root, look), word = Ui.text(x.root, { text = "", css = look.css, weight = look.weight, space = look.space, caps = true, color = C.W, name = "Word" }) }
+			x.items[i] = it
+		end
+		it.word:set(e[2] or "")
+	end
+	x.put()
+	x.till = Clock.now() + (seconds or look.stay)
+	on(x, true, 0.2)
+end
+
+-- ============================================================ his answer
+local answer -- { list, n, thread, token, rows, at, till }
+local function choose(n) -- this one: the others go, it stays for a moment, then his voice says it
+	local a = answer
+	if not a or a.done or not a.rows[n] and n ~= a.fallback then
+		return
+	end
+	a.done = true
+	local look = LOOK.choice
+	for i, r in a.rows do
+		if i ~= n then
+			Ui.hide(r.root, look.go)
+		else
+			r.words:color(C.WHITE)
+			r.lit(true)
+		end
+	end
+	Ui.hide(a.line.gui, look.go)
+	task.delay(look.go + look.hold, function()
+		Ui.hide(a.root, look.go, function()
+			a.root:Destroy()
+		end)
+		if a.token then
+			a.token:free()
+		end
+		if answer == a then
+			answer = nil
+			task.spawn(a.thread, n)
+		end
+	end)
+end
+local function closeChoice() -- nobody wants to hear it any more
+	local a = answer
+	if a then
+		answer = nil
+		a.done = true
+		a.root:Destroy()
+		if a.token then
+			a.token:free()
+		end
+	end
+end
+local function lightOne(a, i) -- keys and pad: on this one he stands
+	a.at = i
+	for n, r in a.rows do
+		r.lit(n == i)
+	end
+end
+function T.choice(list, o)
+	closeChoice()
+	local look = LOOK.choice
+	local a = { rows = {}, at = 0, from = Clock.now() }
+	a.root = group("Choice", talk)
+	a.root.Visible = false
+	local none = o and tonumber(o.none)
+	local silent = list[#list] == "..."
+	a.fallback = none and 0 or silent and #list or 1
+	a.wait = none or silent and look.quiet or look.wait
+	for i, words in list do
+		local r = {}
+		r.root = Instance.new("TextButton")
+		r.root.Name, r.root.Text, r.root.BackgroundTransparency, r.root.AutoButtonColor, r.root.Selectable = "Answer" .. i, "", 1, false, false
+		r.root.Parent = a.root
+		r.strip = Ui.strip(r.root, "say")
+		r.words = Ui.text(r.strip.gui, { text = words, css = look.css, weight = look.weight, color = C.SAY, name = "Words" })
+		r.key = keycap(r.strip.gui, look)
+		r.lit = function(yes)
+			if r.on ~= yes then
+				r.on = yes
+				Ui.show(r.words, yes and 0.06 or 0.16, yes and 1 or 1 - look.clear)
+			end
+		end
+		r.root.InputBegan:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.Touch and not a.done and not a.finger then
+				a.finger = input
+				lightOne(a, i)
+			end
+		end)
+		r.root.InputEnded:Connect(function(input)
+			if input == a.finger then
+				a.finger = nil
+				local p, s = r.root.AbsolutePosition, r.root.AbsoluteSize
+				local q = input.Position
+				if q.X >= p.X - 12 and q.X <= p.X + s.X + 12 and q.Y >= p.Y - 6 and q.Y <= p.Y + s.Y + 6 then
+					choose(i)
+				else
+					lightOne(a, 0)
+				end
+			end
+		end)
+		a.rows[i] = r
+	end
+	a.line = Ui.line(a.root, { w = 100, h = look.line[1], color = C.WHITE })
+	a.line.gui.Visible = none ~= nil or silent
+	function a.put()
+		local W, H = Ui.screen()
+		local x = round(W * look.left)
+		local step, high = Ui.px(look.step), Ui.px(look.high)
+		local y = round(H * look.middle - (step * (#a.rows - 1) + high) / 2)
+		local wide = Ui.px(look.least)
+		for _, r in a.rows do
+			local w, h = 0, r.words.height
+			r.key.root.Visible = not Ui.touch()
+			if not Ui.touch() then
+				local kw, kn = r.key.set(Ui.device() == "pad" and "ButtonA" or tostring(table.find(a.rows, r)))
+				r.key.root.Visible = Ui.device() ~= "pad" or r.on == true
+				r.key.root.Position = UDim2.fromOffset(0, round((h - kn) / 2))
+				w = kw + Ui.px(10)
+			end
+			r.words.gui.Position = UDim2.fromOffset(w, 0)
+			r.strip:fit(w + r.words.width, h)
+			wide = math.max(wide, w + r.words.width + Ui.px(24))
+		end
+		for i, r in a.rows do
+			r.root.Position, r.root.Size = UDim2.fromOffset(x, y + (i - 1) * step), UDim2.fromOffset(wide, high)
+			r.strip.gui.Position = UDim2.fromOffset(Ui.px(12), round((high - r.words.height) / 2))
+		end
+		a.line.gui.Position = UDim2.fromOffset(x, y + #a.rows * step + Ui.px(look.line[2]) - (step - high))
+		a.line.gui.Size = UDim2.fromOffset(wide, Ui.px(look.line[1]))
+	end
+	answer = a
+	for _, r in a.rows do
+		r.on = true
+		r.lit(false)
+	end
+	a.put()
+	if not Ui.touch() and Ui.device() == "pad" then
+		lightOne(a, 1)
+	end
+	a.token = Control.take("talk", { "act" }, { tag = "choice", stay = true })
+	Ui.show(a.root, 0.2)
+	a.thread = coroutine.running()
+	return coroutine.yield()
+end
+each(function()
+	if answer and not answer.done then
+		answer.put()
+	end
+end)
+local K = Enum.KeyCode
+local PICK = { [K.One] = 1, [K.Two] = 2, [K.Three] = 3, [K.KeypadOne] = 1, [K.KeypadTwo] = 2, [K.KeypadThree] = 3 }
+local WALK = { [K.Up] = -1, [K.DPadUp] = -1, [K.Down] = 1, [K.DPadDown] = 1 }
+local YES = { [K.E] = true, [K.Return] = true, [K.ButtonA] = true, [K.ButtonX] = true }
+UserInputService.InputBegan:Connect(function(input, typed)
+	local a = answer
+	if not a or a.done or Control.still() then
+		return
+	end
+	local code = input.KeyCode
+	if PICK[code] and a.rows[PICK[code]] and not typed then
+		choose(PICK[code])
+	elseif WALK[code] then
+		lightOne(a, (math.max(a.at, WALK[code] > 0 and 0 or 1) - 1 + WALK[code]) % #a.rows + 1)
+		a.put()
+	elseif YES[code] and a.at > 0 then
+		choose(a.at)
+	end
+end)
+
+-- ============================================================ black, eyelids, film bars, SKIP
+local dark = Ui.gui("HudBlack", 8, "full")
+local black = frame(dark, "Black")
+black.Size, black.BackgroundColor3, black.Visible = UDim2.fromScale(1, 1), C.BLACK, false
+local fading
+function T.fade(to, seconds)
+	to = math.clamp(to or 0, 0, 1)
+	if fading then
+		fading:Cancel()
+		fading = nil
+	end
+	if to > 0 then
+		black.Visible = true
+	end
+	if not seconds or seconds <= 0 then
+		black.BackgroundTransparency = 1 - to
+		black.Visible = to > 0
+		return
+	end
+	fading = TweenService:Create(black, TweenInfo.new(seconds, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), { BackgroundTransparency = 1 - to })
+	fading.Completed:Once(function(state)
+		if state == Enum.PlaybackState.Completed and to == 0 then
+			black.Visible = false
+		end
+	end)
+	fading:Play()
+end
+local lids -- two of them, black with a soft edge
+local function lid(top)
+	local f = frame(dark, top and "LidTop" or "LidLow")
+	f.BackgroundColor3, f.BackgroundTransparency = C.BLACK, 0
+	f.AnchorPoint, f.Position, f.Size = Vector2.new(0, top and 0 or 1), UDim2.fromScale(0, top and 0 or 1), UDim2.fromScale(1, 0)
+	local soft = frame(f, "Lash")
+	soft.BackgroundColor3, soft.BackgroundTransparency = C.BLACK, 0
+	soft.AnchorPoint, soft.Position = Vector2.new(0, top and 0 or 1), UDim2.fromScale(0, top and 1 or 0)
+	local g = Instance.new("UIGradient")
+	g.Rotation = top and 90 or -90
+	g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.35, 0.35), NumberSequenceKeypoint.new(1, 1) })
+	g.Parent = soft
+	return { f, soft }
+end
+local lidTween = {}
+function T.lids(to, seconds)
+	to = math.clamp(to or 0, 0, 1)
+	if not lids then
+		if to == 0 then
+			return
+		end
+		lids = { lid(true), lid(false) }
+	end
+	for i, l in lids do
+		if lidTween[i] then
+			lidTween[i]:Cancel()
+			lidTween[i] = nil
+		end
+		local _, H = Ui.screen()
+		l[2].Size = UDim2.new(1, 0, 0, round(H * LOOK.lash))
+		l[1].Visible = true
+		local goal = UDim2.new(1, 0, to * 0.5, to >= 1 and 1 or 0)
+		if to == 0 then -- the soft edge leaves the picture, too
+			goal = UDim2.new(1, 0, -LOOK.lash, 0)
+		end
+		if seconds and seconds > 0 then
+			if l[1].Size.Y.Scale == 0 then
+				l[1].Size = UDim2.new(1, 0, -LOOK.lash, 0)
+			end
+			local tw = TweenService:Create(l[1], TweenInfo.new(seconds, Enum.EasingStyle.Sine, to > 0 and Enum.EasingDirection.In or Enum.EasingDirection.Out), { Size = goal })
+			lidTween[i] = tw
+			tw.Completed:Once(function(state)
+				if state == Enum.PlaybackState.Completed and to == 0 then
+					l[1].Visible = false
+				end
+			end)
+			tw:Play()
+		else
+			l[1].Size = goal
+			l[1].Visible = to > 0
+		end
+	end
+end
+local film -- { top, low }
+local function barHigh()
+	local W, H = Ui.screen()
+	return math.max(0, math.ceil((H - W / LOOK.bars) / 2))
+end
+function T.bars(yes, seconds)
+	if not film then
+		if not yes then
+			return
+		end
+		local g = Ui.gui("HudBars", 2, "full")
+		film = { root = group("Bars", g), frame(g, "Top"), frame(g, "Low") }
+		film.root.Visible = false
+		for i = 1, 2 do
+			film[i].BackgroundColor3, film[i].BackgroundTransparency = C.BLACK, 0
+			film[i].AnchorPoint, film[i].Position = Vector2.new(0, i - 1), UDim2.fromScale(0, i - 1)
+			film[i].Parent = film.root
+		end
+		each(function()
+			for i = 1, 2 do
+				film[i].Size = UDim2.new(1, 0, 0, barHigh())
+			end
+		end)()
+	end
+	if yes then
+		Ui.show(film.root, seconds or 0.3)
+	else
+		Ui.hide(film.root, seconds or 0.3)
+	end
+end
+
+local skip = hold(function()
+	local look = LOOK.skip
+	local g = Ui.gui("HudSkip", 7, "full")
+	local x = {}
+	x.root = Instance.new("TextButton")
+	x.root.Name, x.root.Text, x.root.BackgroundTransparency, x.root.AutoButtonColor, x.root.Selectable, x.root.Visible = "Skip", "", 1, false, false, false
+	x.root.AnchorPoint = Vector2.new(1, 0)
+	x.root.Parent = g
+	x.strip = Ui.strip(x.root, "note")
+	x.word = Ui.text(x.strip.gui, { text = "Skip", css = look.css, weight = look.weight, space = look.space, caps = true, color = C.W, name = "Word" })
+	x.key = keycap(x.strip.gui, { box = 20, letter = 12 })
+	function x.put()
+		local _, _, R = Ui.safe()
+		local from = 0
+		x.key.root.Visible = not Ui.touch()
+		if not Ui.touch() then
+			local w, n = x.key.set(Ui.device() == "pad" and "ButtonA" or "SPACE")
+			x.key.root.Position = UDim2.fromOffset(0, round((x.word.height - n) / 2))
+			from = w + Ui.px(8)
+		end
+		x.word.gui.Position = UDim2.fromOffset(from, 0)
+		x.strip:fit(from + x.word.width, x.word.height)
+		local w, h = math.max(Ui.px(look.w), from + x.word.width + Ui.px(24)), Ui.px(look.h)
+		x.root.Size, x.root.Position = UDim2.fromOffset(w, h), UDim2.new(1, -(R + Ui.px(look.right)), 0, Ui.px(look.top))
+		x.strip.gui.Position = UDim2.fromOffset(w - Ui.px(12) - from - x.word.width, round((h - x.word.height) / 2))
+	end
+	x.put()
+	each(x.put)
+	x.root.Activated:Connect(function()
+		if x.on then
+			T.Skipped:Fire()
+		end
+	end)
+	return x
+end)
+function T.skip(yes)
+	local x = skip(not yes)
+	if x then
+		on(x, yes and true or false, 0.15)
+	end
+end
+
+local fallen = hold(function()
+	local look = LOOK.down
+	local x = {}
+	x.root = group("Down", dark)
+	x.root.ZIndex, x.root.Visible = 3, false
+	x.word = Ui.text(x.root, { text = "Get up.", css = look.css, weight = "Bold", color = C.W, caps = true, align = "center", name = "Word" })
+	x.word.gui.AnchorPoint = Vector2.new(0.5, 1)
+	x.help = Ui.text(x.root, { text = "", css = look.line.css, weight = look.line.weight, color = C.HELP, align = "center", wrap = look.line.wide, lines = 2, name = "Help" })
+	x.help.gui.AnchorPoint = Vector2.new(0.5, 0)
+	x.put = each(function()
+		local half = round((x.word.height * 0.62 + Ui.px(look.line.gap) + x.help.height) / 2)
+		local y = -half + round(x.word.height * 0.62)
+		x.word.gui.Position = UDim2.new(0.5, 0, 0.5, y + round(x.word.height * 0.19))
+		x.help.gui.Position = UDim2.new(0.5, 0, 0.5, y + Ui.px(look.line.gap))
+	end)
+	return x
+end)
+function T.down(line)
+	local x = fallen(not line)
+	if x and line then
+		x.help:set(type(line) == "string" and line or "")
+		x.put()
+		on(x, true, 0.12)
+	elseif x then
+		on(x, false, 0.12)
+	end
+end
+
+-- ============================================================ every frame: only what is on
+local hudOn, stillOn = true, true
+local lookAt = 0
+RunService:BindToRenderStep("HudText", Enum.RenderPriority.Camera.Value + 6, function(dt)
+	local still = Control.still()
+	if still ~= not stillOn then -- the pause lies over everything: the words are there again when it is over, their time stood still
+		stillOn = not still
+		if still then
+			Ui.hide(talk, LOOK.fade.hud)
+		else
+			Ui.show(talk, LOOK.fade.hud)
+		end
+	end
+	local hud = not still and Control.free("hud")
+	if hud ~= hudOn then
+		hudOn = hud
+		if hud then
+			Ui.show(play, LOOK.fade.hud)
+		else
+			Ui.hide(play, LOOK.fade.hud)
+		end
+	end
+	if still then
+		return
+	end
+	local t = Clock.now()
+	for i = #rows, 1, -1 do
+		local r = rows[i]
+		if t >= r.till then
+			drop(r, LOOK.fade.say[2])
+		end
+	end
+	if now or #queue > 0 then
+		read(t)
+	end
+	lookAt -= dt
+	if lookAt <= 0 then -- ten times a second is enough for these
+		lookAt = 0.1
+		for _, r in rows do
+			if r.from then
+				hear(r)
+			end
+		end
+		local x = toast(true)
+		if x then
+			if x.on and (t >= x.till or #toasts > 0 and t - x.from >= LOOK.toast.least) then
+				on(x, false, 0.12)
+				x.from = t
+			elseif not x.on and #toasts > 0 and hud and t - x.from > 0.12 then
+				x.text:set(table.remove(toasts, 1))
+				x.put()
+				x.from, x.till = t, t + LOOK.toast.stay
+				on(x, true, 0.12)
+			end
+		end
+		for _, key in order do
+			local c = counts[key]
+			if c.till and t >= c.till then
+				c.till = nil
+				on(c, false, 0.3)
+			end
+		end
+		local w, k = wave(true), keys(true)
+		if w and w.on and t >= w.till then
+			on(w, false, 0.4)
+		end
+		if k and k.on and t >= k.till then
+			on(k, false)
+		end
+	end
+	local a = answer
+	if a and not a.done then
+		local left = 1 - (t - a.from) / a.wait
+		a.line:to(left)
+		if left <= 0 then
+			choose(a.fallback)
+		end
+	end
+	local clock = timer(true)
+	if clock and clock.ends and clock.on then
+		local left = clock.ends - t
+		local j = clock.jump
+		if j then
+			local u = math.min(1, (t - j.t) / LOOK.timer.run)
+			left = j.from + (left - j.from) * u
+			if u >= 1 then
+				clock.jump = nil
+			end
+		end
+		figures(clock, left)
+	end
+	local cam, W, H, f
+	for _, x in marks do
+		if x.goal then
+			if t >= x.till then
+				x.goal = nil
+				on(x, false, LOOK.mark.hide)
+			elseif hud then
+				if not cam then
+					local c = workspace.CurrentCamera
+					cam = c.CFrame
+					W, H = Ui.screen()
+					f = H / 2 / math.tan(math.rad(c.FieldOfView) / 2)
+				end
+				aim(x, t, cam, W, H, f)
+			end
+		end
+	end
+end)
+
+-- ============================================================ settings, a new part, a new try
+task.defer(function()
+	Late.wait({ "Settings" }, 30)
+	if Late.has("Settings", "changed") then
+		local S = Late.get("Settings")
+		S.changed("subs", function(v)
+			setting.subs = v
+			if v == "off" then
+				for i = #rows, 1, -1 do
+					drop(rows[i], LOOK.fade.cut)
+				end
+			end
+			for _, r in rows do
+				r.card.scale = nil
+			end
+		end)
+		S.changed("names", function(v)
+			setting.names = v ~= false
+		end)
+	end
+end)
+function T.use(d)
+	data = d or NONE
+end
+function T.clear()
+	for i = #rows, 1, -1 do
+		drop(rows[i], LOOK.fade.cut)
+	end
+	table.clear(queue)
+	finish(LOOK.fade.cut)
+	restAt, spoke, buzzed = -9, -9, -99
+	goal = nil
+	table.clear(toasts)
+	closeChoice()
+	for _, x in { toast(true) or false, wave(true) or false, keys(true) or false } do
+		if x then
+			on(x, false, LOOK.fade.cut)
+		end
+	end
+	for _, key in order do
+		counts[key].till = nil
+		on(counts[key], false, LOOK.fade.cut)
+	end
+	T.timer(false)
+	T.boss(false)
+	for _, x in marks do
+		if x.goal then
+			x.goal = nil
+			on(x, false, LOOK.fade.cut)
+		end
+	end
+	T.skip(false)
+	T.bars(false, 0)
+	T.lids(0, 0)
+end
 return T

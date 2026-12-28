@@ -353,7 +353,7 @@ end
 Rules.DIAL = {
 	{ count = 3, wide = 8, exact = 1.3, stay = 0.40, lies = 0 },
 	{ count = 3, wide = 6, exact = 1.0, stay = 0.50, lies = 1 },
-	{ count = 3, wide = 4, exact = 0.8, stay = 0.55, lies = 2 },
+	{ count = 3, wide = 5, exact = 0.9, stay = 0.55, lies = 2 },
 }
 local QUIET, LOUD = 16, 60 -- numbers a second: slower = he hears everything, faster = nothing any more
 local RIP, RIPS = 135, 0.12 -- so fast for so long: the needle jumps off the steel

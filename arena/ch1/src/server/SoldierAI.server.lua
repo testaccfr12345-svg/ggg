@@ -559,7 +559,7 @@ local function told(E, pos, wait) -- somebody told him where
 		return
 	end
 	task.delay(wait or rnd(0.3, 0.9), function()
-		if E.alive and not E.held and (E.state == "calm" or E.state == "suspicious" or E.state == "curious" or E.state == "search") then
+		if E.alive and not E.held and not E.busy and (E.state == "calm" or E.state == "suspicious" or E.state == "curious" or E.state == "search") then
 			E.lastKnown = pos
 			E.lastSeen = now() - 2.5 -- he goes there, he does not ask where you are
 			setState(E, "alert")
@@ -664,7 +664,7 @@ local function lure(pos, reach, why, lamp)
 	for _, E in pairs(men) do
 		if E.alive and not E.held and not HUNTS[E.state] and E.state ~= "flee" and E.state ~= "beaten" and not (E.check and E.check.lamp) and not (lamp and E.C.fix == false) then
 			local d = (pos - E.hrp.Position).Magnitude
-			local hears = why == "light" and d < reach and (d < 16 or Senses.clear(Senses.eye(E), pos)) or why ~= "light" and Senses.hears(E, pos, reach)
+			local hears = why == "light" and d < reach or why ~= "light" and Senses.hears(E, pos, reach) -- that it gets dark over there one sees also over the crates
 			if hears then
 				if E.state == "search" then
 					E.lastKnown, E.searchLook = pos, 0
@@ -811,14 +811,18 @@ local function calm(E, t)
 	end
 	E.atMark = nil
 	E.aimAt = nil
-	Senses.go(E, line.cf.Position + V3(0, 3, 0), line.speed or E.C.stroll, function(ok)
+	local D = Senses.data()
+	local m = D.marks and D.marks[line.mark]
+	local stops = (line.to or line.from or 8) > 0.05 -- from = 0, to = 0: a corner he only walks round
+	local turned = stops and not (m and m[4] == nil) -- a mark without a look: he stands there as he came
+	Senses.go(E, turned and line.cf or line.cf.Position + V3(0, 3, 0), line.speed or E.C.stroll, function(ok)
 		if E.alive and E.state == "calm" then
 			point(E, line, now())
 			if line.reach then
 				Hub.reached(E.model, tostring(line.mark))
 			end
 		end
-	end)
+	end, stops)
 end
 
 -- ===== curious: he goes and looks what that was =====
@@ -1608,11 +1612,13 @@ local function combat(E, t)
 	end
 	if E.callAt and t >= E.callAt then -- he had the time to call the others
 		E.callAt = nil
-		bark(E, "alarm")
-		if E.group then
-			Stealth.alarm(true, E.group, threat)
+		if t - E.lastSeen < 2 then -- only who has seen you with his own eyes: who was only told does not tell it back
+			bark(E, "alarm")
+			if E.group then
+				Stealth.alarm(true, E.group, threat)
+			end
+			near(E, threat, 65)
 		end
-		near(E, threat, 65)
 	elseif E.visible and t - (E.toldAt or -9) > 4 and not E.callAt and E.group then
 		E.toldAt = t
 		Stealth.alarm(true, E.group, threat)
@@ -1906,6 +1912,16 @@ end
 function ORDERS.arriveQuiet(E, where)
 	ORDERS.walk(E, where, 4.5)
 end
+local function bound(E) -- new borders: what he had in mind out there does not count any more
+	E.cover, E.hunting, E.arrives = nil, false, false
+	if E.moving and not allowed(E, E.moveGoal) then
+		Senses.stop(E)
+	end
+	if not allowed(E, E.hrp.Position) then
+		local back = inside(E, E.hrp.Position)
+		Senses.go(E, back, HUNTS[E.state] and E.C.run or E.C.walk)
+	end
+end
 local THINGS = { none = true, knife = true, phone = true, box = true, pistol = true, rifle = true, shotgun = true, light = true, lightpistol = true, bag = true, laptop = true, book = true, key = true }
 function ORDERS.hold(E, where, more) -- a place to fight from, or (as ActorAI) what he has in his hand
 	if THINGS[where] then
@@ -1917,15 +1933,14 @@ function ORDERS.hold(E, where, more) -- a place to fight from, or (as ActorAI) w
 	if cf then
 		E.post = { at = cf.Position + V3(0, 3, 0), r = r }
 		E.home, E.homeLook, E.loop = E.post.at, CFrame.lookAt(E.post.at, E.post.at + cf.LookVector), nil
-		if (E.hrp.Position - E.home).Magnitude > r then
-			Senses.go(E, cf, HUNTS[E.state] and E.C.run or E.C.stroll)
-		end
+		bound(E)
 	else
 		E.post = nil
 	end
 end
 function ORDERS.area(E, where)
 	E.area = type(where) == "string" and where or nil
+	bound(E)
 end
 function ORDERS.light(E, where, more)
 	local v = where == nil and more or where
@@ -2011,9 +2026,12 @@ function ORDERS.place(E, where, more) -- at once, nobody sees it
 	if cf then
 		clean(E)
 		settle(E)
-		Senses.stop(E)
 		E.hrp.CFrame = cf + V3(0, 3, 0)
-		E.home, E.homeLook, E.still = E.hrp.Position, E.hrp.CFrame, true
+		Senses.stop(E) -- (his legs forget where they were going, seen from here)
+		Senses.aim(E, E.hrp.Position + cf.LookVector * 20 + V3(0, 1.2, 0))
+		Senses.face(E, E.aimAt)
+		E.home, E.homeLook, E.still, E.waitUntil = E.hrp.Position, E.hrp.CFrame, true, 0
+		E.lookUntil = now() + rnd(2, 4)
 		if type(more) == "string" then
 			E.model:SetAttribute("Pose", more)
 		end
@@ -2053,7 +2071,7 @@ function ORDERS.flee(E, where)
 end
 function ORDERS.leave(E, where, more)
 	ORDERS.walk(E, where, more)
-	E.leaving = true
+	E.leaving, E.busy = true, true -- nobody calls him back. Only when he sees you himself
 end
 function ORDERS.phase(E, where, more) -- after a fall: a phase that was won stays won
 	local n = tonumber(where) or tonumber(more)

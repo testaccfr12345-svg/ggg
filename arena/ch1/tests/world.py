@@ -169,6 +169,15 @@ def saves(lag):
         print(f"{'OK ' if good else 'BAD'} saves, {name}: left after {cp}, came back at {first and first[1]}, {'to the end' if ok2 else 'NOT TO THE END'}")
         for l in (bad + bad2)[:6] + [l for l in (text + text2).splitlines() if " END " in l or " LEFT" in l]:
             print("   ", l[:400])
+    # he plays part 1 again while the story stands in part 2: nothing of the story may move
+    old = '{ User_1 = { v = 1, done = { M1 = true, H1 = true }, part = "M2", point = { id = "M2", v = 1, beat = "x", at = 1766000000 }, facts = { memoRan = true }, guns = { Knife = { -1, -1 }, ["USP Compact"] = { 3, 7 } }, best = { M1 = { time = 9999, seen = 9, falls = 9 } } } }'
+    ok, t, bad, text = play("m1", "rush", lag, f'workspace:SetAttribute("SaveTest", true) _G.store.data = {old}', 900, None, "again")
+    said = re.search(r"BOOK .*", text)
+    good = ok and not bad and said and said[0].split() == "BOOK done true part M2 point M2 memoRan true best true".split() and "next M2" in text
+    lost += not good
+    print(f"{'OK ' if good else 'BAD'} saves, part 1 again: {said and said[0]}")
+    for b in bad[:6]:
+        print("   ", b[:400])
     return 1 if lost else 0
 
 

@@ -120,6 +120,17 @@ for _, o in top:GetChildren() do
 end"""
 
 
+def kit(w, table, props=None, flags="{}"):
+    """puts the helpers K into an edit window"""
+    import models
+    props = models.read() if props is None else props
+    text = lambda n: quote((BUILD / n).read_text())
+    w.lua("local m = Instance.new('ModuleScript') m.Name = 'BuildKit' m.Source = " + text("kit.lua") + " local x = Instance.new('ModuleScript') x.Name = 'MapKit' x.Source = " + text("mapkit.lua") + " x.Parent = m "
+          "local y = Instance.new('ModuleScript') y.Name = 'PropKit' y.Source = " + text("propkit.lua") + " y.Parent = m m.Parent = game:GetService('ServerStorage')\n"
+          "require(m).start(game:GetService('HttpService'):JSONDecode(" + quote(json.dumps(table)) + "))\n"
+          "_G.BUILD_PROPS = " + quote(json.dumps(models.for_kit(props))) + f" _G.BUILD_FLAGS = {flags}")
+
+
 def build(out, dev=False, only=None, fresh=False, quiet=False, wait=1200, phone=False):
     t0 = time.time()
     table = Table().d
@@ -134,15 +145,15 @@ def build(out, dev=False, only=None, fresh=False, quiet=False, wait=1200, phone=
     if only and only != "none" and only not in maps:
         raise Trouble(f"--map {only}: the manifest knows {', '.join(maps) or 'no map'} (and none)")
     steps = [s for s in steps if (dev or "dev" not in s.flags) and ("map" not in s.flags or not only or s.flags["map"] == only) and not (only and "menu" in s.flags)]
-    kit, mapkit, base = (BUILD / "kit.lua").read_text(), (BUILD / "mapkit.lua").read_text(), BUILD / "base.rbxlx"
+    kit_text, mapkit, propkit, base = (BUILD / "kit.lua").read_text(), (BUILD / "mapkit.lua").read_text(), (BUILD / "propkit.lua").read_text(), BUILD / "base.rbxlx"
+    import models
+    props = models.for_kit(models.read())
     CACHE.mkdir(parents=True, exist_ok=True)
-    used_hash = lambda names: sha(*[n + json.dumps(table.get(n)) for n in sorted(names)])
+    used_hash = lambda names: sha(*[n + (json.dumps(props.get(n[5:])) + propkit if n.startswith("prop:") else json.dumps(table.get(n))) for n in sorted(names)])
     keys, lines, times = {}, [], []
     with core.Window(base, who="build " + Path(out).name, wait=wait) as w:
         t1 = time.time()
-        w.lua("local m = Instance.new('ModuleScript') m.Name = 'BuildKit' m.Source = " + quote(kit) + " local x = Instance.new('ModuleScript') x.Name = 'MapKit' x.Source = " + quote(mapkit) + " x.Parent = m m.Parent = game:GetService('ServerStorage')\n"
-              "require(m).start(game:GetService('HttpService'):JSONDecode(" + quote(json.dumps(table)) + "))\n"
-              f"_G.BUILD_FLAGS = {{ dev = {str(dev).lower()}, map = {quote(only) if only else 'nil'} }}")
+        kit(w, table, props, f"{{ dev = {str(dev).lower()}, map = {quote(only) if only else 'nil'} }}")
         more = []
         for s in steps:
             t = time.time()
@@ -164,7 +175,7 @@ def build(out, dev=False, only=None, fresh=False, quiet=False, wait=1200, phone=
                 continue
             if s.name.startswith("90_scripts"):
                 data["scripts"] = json.dumps(scripts(dev, not only))
-            mark = sha(kit, mapkit if s.data and any("catalog.json" in d for d in s.data) or "map" in s.flags else "", code, *[k + v for k, v in sorted(data.items())], *[keys.get(a, "") for a in str(s.flags.get("after", "")).split(",")])
+            mark = sha(kit_text, mapkit if s.data and any("catalog.json" in d for d in s.data) or "map" in s.flags else "", code, *[k + v for k, v in sorted(data.items())], *[keys.get(a, "") for a in str(s.flags.get("after", "")).split(",")])
             keys[s.name] = mark
             meta, how = CACHE / f"{mark}.json", "built"
             if s.makes and not fresh and meta.exists():
@@ -205,7 +216,7 @@ def build(out, dev=False, only=None, fresh=False, quiet=False, wait=1200, phone=
         t2 = time.time()
         _, back = w.lua(HEAD + (BUILD / "check.lua").read_text())
         report = json.loads(back[0])
-        w.lua("game:GetService('ServerStorage').BuildKit:Destroy() _G.BUILD_DATA = nil")
+        w.lua("game:GetService('ServerStorage').BuildKit:Destroy() _G.BUILD_DATA, _G.BUILD_PROPS = nil, nil")
         if phone:
             import phone as box
             told, bad = box.embed(w, table)
