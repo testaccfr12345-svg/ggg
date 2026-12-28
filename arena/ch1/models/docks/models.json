@@ -1462,12 +1462,12 @@
    "family": "docks",
    "size": [5.19, 3.24, 3.902],
    "foot": 0.0,
-   "triangles": 2008,
+   "triangles": 2002,
    "pivot": "middle of the foot",
    "meshes": {
     "Crates": {
      "set": "DK_Goods",
-     "triangles": 2008,
+     "triangles": 2002,
      "size": [5.1902, 3.24, 3.9019],
      "offset": [0.0102, 1.62, 0.008]
     }

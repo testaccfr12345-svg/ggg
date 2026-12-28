@@ -4535,6 +4535,86 @@
    "note": "15 loose notes on the floor, both sides visible"
   },
   {
+   "name": "CashSafe",
+   "file": "CashSafe.fbx",
+   "group": "money",
+   "size": [
+    2.6067,
+    3.0034,
+    1.5481
+   ],
+   "low": [
+    -1.3031,
+    0.979,
+    -0.9756
+   ],
+   "high": [
+    1.3036,
+    3.9824,
+    0.5725
+   ],
+   "foot": 0.979,
+   "triangles": 2345,
+   "pivot": "same as SafeBig: foot of the safe, middle",
+   "meshes": {
+    "Shelf1": {
+     "set": "MN_Cash",
+     "triangles": 871,
+     "size": [
+      2.6007,
+      0.7946,
+      1.536
+     ],
+     "offset": [
+      0.0033,
+      1.3763,
+      -0.1989
+     ]
+    },
+    "Shelf2": {
+     "set": "MN_Cash",
+     "triangles": 1012,
+     "size": [
+      2.6032,
+      0.8219,
+      1.5481
+     ],
+     "offset": [
+      -0.0015,
+      2.3949,
+      -0.2015
+     ]
+    },
+    "Shelf3": {
+     "set": "MN_Cash",
+     "triangles": 462,
+     "size": [
+      0.879,
+      0.9284,
+      1.5225
+     ],
+     "offset": [
+      0.7192,
+      3.5182,
+      -0.199
+     ]
+    }
+   },
+   "textures": [
+    "MN_Cash"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "kind": "cash",
+   "attributes": {
+    "Kind": "cash"
+   },
+   "castShadow": false,
+   "note": "three meshes: take them away one by one while the bags are filled"
+  },
+  {
    "name": "CashStack",
    "file": "CashStack.fbx",
    "group": "money",
@@ -6327,76 +6407,6 @@
    "attributes": {},
    "castShadow": false,
    "note": "in the lock: at (-1.12, -0.52, 0.04)"
-  },
-  {
-   "name": "CashSafe",
-   "file": "CashSafe.fbx",
-   "group": "money house",
-   "size": [
-    2.6067,
-    3.0034,
-    1.5481
-   ],
-   "foot": 0.979,
-   "triangles": 4146,
-   "pivot": "same as SafeBig: foot of the safe, middle",
-   "meshes": {
-    "Shelf1": {
-     "set": "MN_Cash",
-     "triangles": 1482,
-     "size": [
-      2.6007,
-      0.7946,
-      1.5363
-     ],
-     "offset": [
-      0.0033,
-      1.3763,
-      -0.1991
-     ]
-    },
-    "Shelf2": {
-     "set": "MN_Cash",
-     "triangles": 1842,
-     "size": [
-      2.6032,
-      0.8219,
-      1.5481
-     ],
-     "offset": [
-      -0.0015,
-      2.3949,
-      -0.2015
-     ]
-    },
-    "Shelf3": {
-     "set": "MN_Cash",
-     "triangles": 822,
-     "size": [
-      0.879,
-      0.9284,
-      1.5237
-     ],
-     "offset": [
-      0.7192,
-      3.5182,
-      -0.1996
-     ]
-    }
-   },
-   "textures": [
-    "MN_Cash"
-   ],
-   "colliders": [],
-   "hinges": [],
-   "lights": [],
-   "tags": [],
-   "attributes": {
-    "Kind": "cash"
-   },
-   "castShadow": false,
-   "note": "three meshes: take them away one by one while the bags are filled",
-   "kind": "cash"
   },
   {
    "name": "CrtMonitor",
