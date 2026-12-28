@@ -45,7 +45,7 @@ def paint():
     k = np.clip(g / mid, .25, 3.); new = lin((26, 33, 31)) * (k ** .9)[:, None]; P = c.P; new += (lin((104, 100, 92)) - new) * (np.clip(step(-P[:, 1], -2.5, -.9) * (.15 + 1.0 * c.fbm(1.6, 5, 5, .6)), 0, .85) * .7)[:, None]; new += (lin((82, 86, 86)) - new) * (step(c.N[:, 1], .4, .95) * .16)[:, None]
     d = np.isin(T.obj[i], [T.objs.index('DoorR')]); new[d] += (lin((74, 76, 77)) * k[d][:, None] - new[d]) * .85; C[i] = new * (1 - far[:, None]) + q * .8 * far[:, None]; out = lin(im) * .55; out[T.ok] = C
     # pixels outside of the charts take the colour of the next one inside
-    ind = nd.distance_transform_edt(~T.ok, return_distances=False, return_indices=True); out = out[ind[0], ind[1]]; Image.fromarray((np.clip(srgb(out), 0, 1) * 255 + .5).astype(np.uint8)).save(f'{TEX}/DK_Saloon_C.png', optimize=True); base.put_textures('DK_Saloon', {'C': 'tex/DK_Saloon_C.png', 'N': 'asset:M1T_Sedan_N', 'R': 'asset:M1T_Sedan_R'}); print('painted DK_Saloon_C', mid, ref)
+    ind = nd.distance_transform_edt(~T.ok, return_distances=False, return_indices=True); out = out[ind[0], ind[1]]; base.save_png(Image.fromarray((np.clip(srgb(out), 0, 1) * 255 + .5).astype(np.uint8)), f'{TEX}/DK_Saloon_C.png'); base.put_textures('DK_Saloon', {'C': 'tex/DK_Saloon_C.png', 'N': 'asset:M1T_Sedan_N', 'R': 'asset:M1T_Sedan_R'}); print('painted DK_Saloon_C', mid, ref)
 
 
 def write_():

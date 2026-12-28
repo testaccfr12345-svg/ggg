@@ -359,6 +359,7 @@ Folder `Cams`: a part each, its CFrame is the camera.
 - `python3 make.py walk uses` (20 s, no engine): a body of 2 x 5 from the first place to every mark in four visits; every use in the beat it is for: near enough to his eyes and nothing in between, by the rules of `Use.lua` (list `WHEN` in plan.py).
 - `python3 tests/world.py maps Map_Hideout` (1 s, no engine): what Props, Maps and Places would stumble over. That "nothing follows" the flags `backdoor` and `salDoor` is no mistake: the hinges come out of the door models.
 - `tools/play.py PLACE --quick --secs 230 --server maps/Map_Hideout/walk_server.lua@1 --client maps/Map_Hideout/walk_client.lua@1`: the path finder of the engine to every mark, then the real body walks through shop, lane, street, Sal and up the ladder, looks at every use, runs and jumps against the borders.
+- `python3 see.py x --count` (40 s, no engine): triangles in 16 views, things behind walls counted too. Now 25 to 133 k, only out of Sal's window to the open shop 174 k (`salout`): the look must not add there, `House_Far_a` 12 k and the sedan 11 k are the first to make lighter.
 - In H1 to H4 the marks behind the curb and at Sal's cannot be reached: that is the edge he does not cross before the flag `cross`.
 
 ## State

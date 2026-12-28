@@ -1,8 +1,6 @@
 -- THE HIT: the knife in my hand (StarterPlayerScripts). Tool "Knife": hold, draw, first look, two slashes, stab. The keys are in KnifeKeys.
 -- Tap = slash (right to left, then back). Hold = when the slash is over the arm goes back, letting go stabs. What it does to somebody goes through GunHit like a bullet.
 local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
-local UIS = game:GetService("UserInputService")
 local RS = game:GetService("ReplicatedStorage")
 
 local Control = require(RS:WaitForChild("Control"))
@@ -12,13 +10,14 @@ local Keys = require(RS:WaitForChild("KnifeKeys"))
 local Motion = require(RS:WaitForChild("GunMotion"))
 local Guns = require(RS:WaitForChild("GunConfig"))
 local GunHit = require(RS:WaitForChild("GunHit"))
+local Kit = require(RS:WaitForChild("GunKit")) -- trigger, buttons, clock that stands still in the pause
 local Sound = require(RS:WaitForChild("MoveSounds"))
 local KnifeModel = require(RS:WaitForChild("KnifeModel"))
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 local folder = workspace:WaitForChild("Enemies")
-local V3, ZERO, smooth, deg = Vector3.new, Vector3.zero, Motion.smooth, Motion.deg
+local V3, ZERO, deg, clock = Vector3.new, Vector3.zero, Motion.deg, Kit.now
 local GRIP, LEN = 0.13, Arms.SIZE.Y -- middle of the handle from the end of the hand
 local function vec(k)
 	return V3(k[1], k[2], k[3])
@@ -87,10 +86,7 @@ local function slash()
 	end
 end
 local function down()
-	if not S.on or not Control.free("act") then
-		return
-	end
-	S.pressed, S.pressAt = true, os.clock()
+	S.pressed, S.pressAt = true, clock()
 	if S.back then
 		return
 	elseif mayStrike() then
@@ -132,7 +128,7 @@ local function reach(cut, angle, name)
 		GunHit.send(cut.gun, m, hum, { { Instance = hit.Instance, Position = hit.Position, Normal = hit.Normal, Zone = behind and "Head" or nil } }, eye.Position, eye:VectorToWorldSpace(cut.dir).Unit)
 		Sound.play("knife_body", hit.Instance)
 		S.slow = name == "stab" and 0.12 or 0.095 -- the blade is stopped for a moment
-		S.slowAt = os.clock()
+		S.slowAt = clock()
 		jolt.v += V3(name == "stab" and -1.0 or -0.5, name == "slash1" and 0.6 or name == "slash2" and -0.6 or 0, name == "slash1" and 0.7 or name == "slash2" and -0.7 or 0.4) * Motion.push(1, 4.8, 0.4)
 	elseif angle == 0 and not S.hit.wall and not S.hit.n then
 		local w = workspace:Raycast(eye.Position, dir * 3.6, walls)
@@ -141,10 +137,10 @@ local function reach(cut, angle, name)
 			local kind = w.Material.Name
 			local hard = METAL[kind] and 1 or STONE[kind] and 0.6
 			if hard then -- it bounces off: the move runs backwards for a moment, then home
-				S.bounce = os.clock() + 0.09 * hard
+				S.bounce = clock() + 0.09 * hard
 				jolt.v += V3(0.8, 0.4 * (name == "slash2" and -1 or 1), 0.9 * (name == "slash2" and -1 or 1)) * (hard * Motion.push(1, 4.8, 0.4))
 			elseif WOOD[kind] then
-				S.slow, S.slowAt = 0.10, os.clock()
+				S.slow, S.slowAt = 0.10, clock()
 			end
 			Sound.play(METAL[kind] and "knife_metal" or STONE[kind] and "knife_stone" or WOOD[kind] and "knife_wood" or "cloth_struggle", nil, 0.8)
 		end
@@ -157,7 +153,7 @@ local function equip(on)
 		return
 	end
 	S.on = on
-	local now = os.clock()
+	local now = clock()
 	if on then
 		local lead = player:GetAttribute("Holding") and 0 or LEAD -- the bare hands go down first
 		player:SetAttribute("Holding", true)
@@ -193,11 +189,11 @@ end
 local function stepRate(v)
 	return (v <= 6 and 1.4 * v / 6 or (v <= 12 and 1.4 + (v - 6) / 12 or 1.9 + (v - 12) * 0.1)) * math.pi
 end
-RunService:BindToRenderStep("KnifeView", Enum.RenderPriority.Camera.Value + 3, function(dt)
+Kit.step("KnifeView", function(dt)
 	if not S.on and not S.offAt then
 		return
 	end
-	local now = os.clock()
+	local now = clock()
 	local c = player.Character
 	local hum, root = c and c:FindFirstChildOfClass("Humanoid"), c and c:FindFirstChild("HumanoidRootPart")
 	if not hum or not root or hum.Health <= 0 or S.offAt and now - S.offAt >= AWAY then
@@ -220,6 +216,7 @@ RunService:BindToRenderStep("KnifeView", Enum.RenderPriority.Camera.Value + 3, f
 	dt = math.min(dt, 0.05)
 	model = model or KnifeModel.new()
 	local mine = Control.free("arms")
+	Kit.spare(7) -- somebody nobody hurts stands in front of the blade: Kit.may() says no
 	if not S.up then -- it comes up. The very first time he looks at it
 		S.up = true
 		right:reset()
@@ -331,23 +328,7 @@ RunService:BindToRenderStep("KnifeView", Enum.RenderPriority.Camera.Value + 3, f
 end)
 
 -- ===== input, tool =====
-UIS.InputBegan:Connect(function(i, typed)
-	if not typed and i.UserInputType == Enum.UserInputType.MouseButton1 then
-		down()
-	end
-end)
-UIS.InputEnded:Connect(function(i)
-	if i.UserInputType == Enum.UserInputType.MouseButton1 then
-		up()
-	end
-end)
-task.spawn(function()
-	local hud = player:WaitForChild("PlayerGui"):WaitForChild("HitHUD", 60)
-	if hud then
-		hud:WaitForChild("FireDown").Event:Connect(down)
-		hud:WaitForChild("FireUp").Event:Connect(up)
-	end
-end)
+Kit.buttons({ out = function() return S.on end, down = down, up = up, reload = function() end })
 local function hookTool(tool)
 	if tool:IsA("Tool") and tool.Name == "Knife" and not tool:GetAttribute("KnifeHooked") then
 		tool:SetAttribute("KnifeHooked", true)

@@ -6,267 +6,14 @@
   "decoder": "https://huggingface.co/Zyphra/ZAC-1 (Apache-2.0)"
  },
  "people": {
-  "CONTA_A": {
-   "role": "keeps the books of the guns, 60",
-   "voice": "thin tenor, dry throat, Spanish accent",
-   "engine": "zonos3-mini",
-   "emb": "tries/voice/CONTA_A.npy",
-   "made_from": "Rodrigo",
-   "raw": {
-    "identity.age": 0.8,
-    "pitch.pitch": 0.4
-   },
-   "mood_scale": 1.0,
-   "rate": 11,
-   "speed": 1.0,
-   "pitch": 0.0,
-   "throat": 1.0,
-   "eq": {},
-   "fx": "dry",
-   "f0": [
-    130,
-    170
-   ]
-  },
-  "CONTA_B": {
-   "role": "keeps the books of the guns, 60",
-   "voice": "thin tenor, dry throat, Spanish accent",
-   "engine": "zonos3-mini",
-   "emb": "tries/voice/CONTA_B.npy",
-   "made_from": "Rodrigo + Cillian",
-   "raw": {
-    "identity.age": 1.2,
-    "texture.shrill": 0.5,
-    "accents_l1.spa": 0.2
-   },
-   "mood_scale": 1.0,
-   "rate": 11,
-   "speed": 1.0,
-   "pitch": 0.0,
-   "throat": 1.0,
-   "eq": {},
-   "fx": "dry",
-   "f0": [
-    130,
-    170
-   ]
-  },
-  "CONTA_C": {
-   "role": "keeps the books of the guns, 60",
-   "voice": "thin tenor, dry throat, Spanish accent",
-   "engine": "zonos3-mini",
-   "emb": "tries/voice/CONTA_C.npy",
-   "made_from": "MARCO_0_1",
-   "raw": {
-    "identity.age": 1.5,
-    "texture.shrill": 1.0,
-    "accents_l1.spa": 0.3
-   },
-   "mood_scale": 1.0,
-   "rate": 11,
-   "speed": 1.0,
-   "pitch": 0.0,
-   "throat": 1.0,
-   "eq": {},
-   "fx": "dry",
-   "f0": [
-    130,
-    170
-   ]
-  },
-  "CONTA_D": {
-   "role": "keeps the books of the guns, 60",
-   "voice": "thin tenor, dry throat, Spanish accent",
-   "engine": "zonos3-mini",
-   "emb": "tries/voice/CONTA_D.npy",
-   "made_from": "Rodrigo",
-   "raw": {
-    "identity.age": 0.4
-   },
-   "mood_scale": 0.7,
-   "rate": 9,
-   "speed": 1.0,
-   "pitch": 0.0,
-   "throat": 1.0,
-   "eq": {},
-   "fx": "dry",
-   "f0": [
-    130,
-    170
-   ]
-  },
-  "ROSA_A": {
-   "role": "the driver, 45",
-   "voice": "female alto, fast, flat, rough",
-   "engine": "zonos3-mini",
-   "emb": "tries/voice/ROSA_A.npy",
-   "made_from": "Ximena",
-   "raw": {
-    "texture.husky": 1.0,
-    "identity.age": 0.8,
-    "pitch.pitch": -0.6
-   },
-   "mood_scale": 0.9,
-   "rate": 12,
-   "speed": 1.0,
-   "pitch": 0.0,
-   "throat": 1.0,
-   "eq": {},
-   "fx": "dry",
-   "f0": [
-    140,
-    180
-   ]
-  },
-  "ROSA_B": {
-   "role": "the driver, 45",
-   "voice": "female alto, fast, flat, rough",
-   "engine": "zonos3-mini",
-   "emb": "tries/voice/ROSA_B.npy",
-   "made_from": "Ximena + Savannah",
-   "raw": {
-    "texture.husky": 1.4,
-    "identity.age": 1.0,
-    "pitch.pitch": -0.8
-   },
-   "mood_scale": 0.9,
-   "rate": 13,
-   "speed": 1.0,
-   "pitch": 0.0,
-   "throat": 1.0,
-   "eq": {},
-   "fx": "dry",
-   "f0": [
-    140,
-    180
-   ]
-  },
-  "ROSA_C": {
-   "role": "the driver, 45",
-   "voice": "female alto, fast, flat, rough",
-   "engine": "zonos3-mini",
-   "emb": "tries/voice/ROSA_C.npy",
-   "made_from": "Savannah",
-   "raw": {
-    "texture.husky": 1.8,
-    "identity.age": 1.2,
-    "pitch.pitch": -1.2,
-    "texture.deep": 0.5
-   },
-   "mood_scale": 0.9,
-   "rate": 13,
-   "speed": 1.0,
-   "pitch": 0.0,
-   "throat": 1.0,
-   "eq": {},
-   "fx": "dry",
-   "f0": [
-    140,
-    180
-   ]
-  },
-  "TITO_A": {
-   "role": "has the key",
-   "voice": "dark, hard, impatient",
-   "engine": "zonos3-mini",
-   "emb": "tries/voice/TITO_A.npy",
-   "made_from": "Lorenzo",
-   "raw": {
-    "texture.raspy": 0.8
-   },
-   "mood_scale": 1.0,
-   "rate": 10,
-   "speed": 1.0,
-   "pitch": 0.0,
-   "throat": 1.0,
-   "eq": {},
-   "fx": "dry",
-   "f0": [
-    100,
-    135
-   ]
-  },
-  "TITO_B": {
-   "role": "has the key",
-   "voice": "dark, hard, impatient",
-   "engine": "zonos3-mini",
-   "emb": "tries/voice/TITO_B.npy",
-   "made_from": "Lorenzo",
-   "raw": {
-    "texture.raspy": 0.8,
-    "texture.deep": 1.0,
-    "pitch.pitch": -0.5,
-    "accents_l1.spa": 0.2
-   },
-   "mood_scale": 1.0,
-   "rate": 11,
-   "speed": 1.0,
-   "pitch": 0.0,
-   "throat": 1.0,
-   "eq": {},
-   "fx": "dry",
-   "f0": [
-    100,
-    135
-   ]
-  },
-  "LOADER_A": {
-   "role": "loads the truck",
-   "voice": "rough, fed up",
-   "engine": "zonos3-mini",
-   "emb": "tries/voice/LOADER_A.npy",
-   "made_from": "HERO_0_3",
-   "raw": {
-    "accents_l1.spa": 0.3,
-    "texture.raspy": 1.0,
-    "identity.age": 0.5,
-    "pitch.pitch": -0.5
-   },
-   "mood_scale": 1.0,
-   "rate": 11,
-   "speed": 1.0,
-   "pitch": 0.0,
-   "throat": 1.0,
-   "eq": {},
-   "fx": "dry",
-   "f0": [
-    105,
-    140
-   ]
-  },
-  "LOADER_B": {
-   "role": "loads the truck",
-   "voice": "rough, fed up",
-   "engine": "zonos3-mini",
-   "emb": "tries/voice/LOADER_B.npy",
-   "made_from": "HERO_0_3",
-   "raw": {
-    "texture.raspy": 0.6,
-    "texture.deep": 0.8
-   },
-   "mood_scale": 1.0,
-   "rate": 10,
-   "speed": 1.0,
-   "pitch": 0.0,
-   "throat": 1.0,
-   "eq": {},
-   "fx": "dry",
-   "f0": [
-    105,
-    140
-   ]
-  },
-  "NUEVO_A": {
+  "NUEVO_C": {
    "role": "the new one, 21",
    "voice": "young, breaking, fast",
    "engine": "zonos3-mini",
-   "emb": "tries/voice/NUEVO_A.npy",
+   "emb": "tries/voice/NUEVO_C.npy",
    "made_from": "HERO_0_2",
-   "raw": {
-    "identity.age": -0.7,
-    "accents_l1.spa": 0.2
-   },
-   "mood_scale": 0.8,
+   "raw": {},
+   "mood_scale": 0.75,
    "rate": 13,
    "speed": 1.0,
    "pitch": 0.0,
@@ -278,17 +25,17 @@
     175
    ]
   },
-  "NUEVO_B": {
+  "NUEVO_D": {
    "role": "the new one, 21",
    "voice": "young, breaking, fast",
    "engine": "zonos3-mini",
-   "emb": "tries/voice/NUEVO_B.npy",
-   "made_from": "HERO_0_2 + Jett",
+   "emb": "tries/voice/NUEVO_D.npy",
+   "made_from": "HERO_0_2",
    "raw": {
     "identity.age": -0.4
    },
-   "mood_scale": 0.8,
-   "rate": 12,
+   "mood_scale": 0.75,
+   "rate": 13,
    "speed": 1.0,
    "pitch": 0.0,
    "throat": 1.0,
@@ -299,37 +46,58 @@
     175
    ]
   },
-  "V1_A": {
-   "role": "guard, pistol (V1)",
-   "voice": "plain, a little nasal",
+  "NUEVO_E": {
+   "role": "the new one, 21",
+   "voice": "young, breaking, fast",
    "engine": "zonos3-mini",
-   "emb": "tries/voice/V1_A.npy",
-   "made_from": "Minjun",
-   "raw": {},
-   "mood_scale": 1.0,
-   "rate": 11,
-   "speed": 1.0,
-   "pitch": 0.0,
-   "throat": 1.0,
-   "eq": {},
-   "fx": "dry",
-   "f0": [
-    100,
-    135
-   ]
-  },
-  "V1_B": {
-   "role": "guard, pistol (V1)",
-   "voice": "plain, a little nasal",
-   "engine": "zonos3-mini",
-   "emb": "tries/voice/V1_B.npy",
-   "made_from": "Minjun + Cillian",
+   "emb": "tries/voice/NUEVO_E.npy",
+   "made_from": "HERO_0_2 + Arjun",
    "raw": {
-    "texture.shrill": 0.5,
-    "accents_l1.spa": 0.3
+    "identity.age": -0.7
    },
-   "mood_scale": 1.0,
-   "rate": 11,
+   "mood_scale": 0.75,
+   "rate": 13,
+   "speed": 1.0,
+   "pitch": 0.0,
+   "throat": 1.0,
+   "eq": {},
+   "fx": "dry",
+   "f0": [
+    140,
+    175
+   ]
+  },
+  "NUEVO_F": {
+   "role": "the new one, 21",
+   "voice": "young, breaking, fast",
+   "engine": "zonos3-mini",
+   "emb": "tries/voice/NUEVO_F.npy",
+   "made_from": "Arjun + Jett",
+   "raw": {
+    "identity.age": -0.5,
+    "accents_l1.spa": 0.2
+   },
+   "mood_scale": 0.75,
+   "rate": 13,
+   "speed": 1.0,
+   "pitch": 0.0,
+   "throat": 1.0,
+   "eq": {},
+   "fx": "dry",
+   "f0": [
+    140,
+    175
+   ]
+  },
+  "LOADER_C": {
+   "role": "loads the truck",
+   "voice": "rough, fed up",
+   "engine": "zonos3-mini",
+   "emb": "tries/voice/LOADER_C.npy",
+   "made_from": "HERO_0_3",
+   "raw": {},
+   "mood_scale": 0.75,
+   "rate": 10,
    "speed": 1.0,
    "pitch": 0.0,
    "throat": 1.0,
@@ -337,19 +105,38 @@
    "fx": "dry",
    "f0": [
     100,
-    135
+    140
    ]
   },
-  "V1_C": {
-   "role": "guard, pistol (V1)",
-   "voice": "plain, a little nasal",
+  "LOADER_D": {
+   "role": "loads the truck",
+   "voice": "rough, fed up",
    "engine": "zonos3-mini",
-   "emb": "tries/voice/V1_C.npy",
-   "made_from": "MARCO_0_3",
+   "emb": "tries/voice/LOADER_D.npy",
+   "made_from": "HERO_0_3 + Lorenzo",
    "raw": {
-    "texture.shrill": 1.0,
-    "pitch.pitch": 0.5,
-    "accents_l1.spa": 0.5
+    "texture.raspy": 0.4
+   },
+   "mood_scale": 0.75,
+   "rate": 10,
+   "speed": 1.0,
+   "pitch": 0.0,
+   "throat": 1.0,
+   "eq": {},
+   "fx": "dry",
+   "f0": [
+    100,
+    140
+   ]
+  },
+  "SHOUT_100": {
+   "role": "guard, rifle (V4)",
+   "voice": "hard, clear, foreign",
+   "engine": "zonos3-mini",
+   "emb": "tries/voice/SHOUT_100.npy",
+   "made_from": "Wolfgang",
+   "raw": {
+    "texture.authoritative": 1.5
    },
    "mood_scale": 1.0,
    "rate": 12,
@@ -363,50 +150,92 @@
     135
    ]
   },
-  "COUNTER_F_A": {
-   "role": "counts the money, 50",
-   "voice": "older woman, quiet, looks down",
+  "SHOUT_70": {
+   "role": "guard, rifle (V4)",
+   "voice": "hard, clear, foreign",
    "engine": "zonos3-mini",
-   "emb": "tries/voice/COUNTER_F_A.npy",
-   "made_from": "Ginevra",
+   "emb": "tries/voice/SHOUT_70.npy",
+   "made_from": "Wolfgang",
    "raw": {
-    "identity.age": 1.2,
-    "texture.soft": 1.0,
-    "pitch.pitch": -0.5
+    "texture.authoritative": 1.5
    },
-   "mood_scale": 1.0,
-   "rate": 7,
+   "mood_scale": 0.7,
+   "rate": 12,
    "speed": 1.0,
    "pitch": 0.0,
    "throat": 1.0,
    "eq": {},
    "fx": "dry",
    "f0": [
-    170,
-    215
+    100,
+    135
    ]
   },
-  "COUNTER_F_B": {
-   "role": "counts the money, 50",
-   "voice": "older woman, quiet, looks down",
+  "SHOUT_45": {
+   "role": "guard, rifle (V4)",
+   "voice": "hard, clear, foreign",
    "engine": "zonos3-mini",
-   "emb": "tries/voice/COUNTER_F_B.npy",
-   "made_from": "Ginevra",
+   "emb": "tries/voice/SHOUT_45.npy",
+   "made_from": "Wolfgang",
    "raw": {
-    "identity.age": 1.5,
-    "texture.soft": 0.5,
-    "pitch.pitch": -1.0
+    "texture.authoritative": 1.5
    },
-   "mood_scale": 1.0,
-   "rate": 7,
+   "mood_scale": 0.45,
+   "rate": 12,
    "speed": 1.0,
    "pitch": 0.0,
    "throat": 1.0,
    "eq": {},
    "fx": "dry",
    "f0": [
-    170,
-    215
+    100,
+    135
+   ]
+  },
+  "DEEP_100": {
+   "role": "the huge one, shotgun (V7)",
+   "voice": "very deep, growling",
+   "engine": "zonos3-mini",
+   "emb": "tries/voice/DEEP_100.npy",
+   "made_from": "Wyatt",
+   "raw": {
+    "texture.deep": 4.0,
+    "pitch.pitch": -1.5,
+    "texture.raspy": 0.8
+   },
+   "mood_scale": 1.0,
+   "rate": 9,
+   "speed": 0.93,
+   "pitch": -1.256,
+   "throat": 0.93,
+   "eq": {},
+   "fx": "dry",
+   "f0": [
+    62,
+    85
+   ]
+  },
+  "DEEP_60": {
+   "role": "the huge one, shotgun (V7)",
+   "voice": "very deep, growling",
+   "engine": "zonos3-mini",
+   "emb": "tries/voice/DEEP_60.npy",
+   "made_from": "Wyatt",
+   "raw": {
+    "texture.deep": 2.4,
+    "pitch.pitch": -0.9,
+    "texture.raspy": 0.5
+   },
+   "mood_scale": 1.0,
+   "rate": 9,
+   "speed": 0.93,
+   "pitch": -1.256,
+   "throat": 0.93,
+   "eq": {},
+   "fx": "dry",
+   "f0": [
+    62,
+    85
    ]
   }
  },

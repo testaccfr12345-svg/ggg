@@ -10,6 +10,7 @@ return {
 	points = { -- workspace attribute Start = "LAB:Room": right there, with what he would have by then (tests)
 		Room = { beat = "room", flags = { door1 = true } },
 		Back = { beat = "back", have = { { "Knife", -1, -1 }, { "USP Compact", 12, 24 } }, flags = { door1 = true, key = true, shutter1 = true }, alive = { "GUARD" } },
+		End = { beat = "ride", have = { { "Knife", -1, -1 }, { "USP Compact", 12, 24 } }, flags = { door1 = true, key = true, shutter1 = true, solved = true } },
 	},
 	on = { -- in every beat
 		["use:S1"] = { { "secret", "S1" } }, -- Props opens the paper, the director remembers it

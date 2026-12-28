@@ -161,6 +161,11 @@ Acting.act = act
 local function pose(me, what)
 	set(me, "Pose", what)
 end
+local function finished(me, what) -- sit_down and stand_up leave him in a pose of their own: that ends here, from now on Pose says it
+	if me.model:GetAttribute("Act") == what then
+		me.model:SetAttribute("Act", nil)
+	end
+end
 Acting.pose = pose
 function Acting.look(me, at) -- where eyes and head go: "you", WHO, a mark, a point, another person (table). nil = as he likes, false = straight ahead
 	if typeof(at) == "Instance" then
@@ -208,6 +213,7 @@ function Acting.rise(me, quick)
 		pose(me, "stand")
 		me.walk:glide(s.front, len, done)
 	end)
+	finished(me, "stand_up")
 	set(me, "Seat", nil)
 end
 local around = OverlapParams.new()
@@ -295,6 +301,7 @@ function Acting.seat(me, where, how, atOnce) -- the mark is the middle of the se
 	end
 	set(me, "Seat", name(where))
 	pose(me, how)
+	finished(me, "sit_down")
 end
 
 return Acting

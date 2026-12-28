@@ -113,7 +113,9 @@ DARK = {"W_a2": (10.2, 11.2, 4, 34, 80, 108), "Marco": (12, 28, 10.9, 30, -62.8,
 SOLIDS = {"SkipLoad": "WoodPlanks", "SodaBottle": "Glass"}  # material of the body, where the catalog says metal and it is not
 BAKED = [  # made for one place, their 0 is the 0 of the map
     k + "_" + z for z in ("Street", "Alley1", "Knuckle", "LockUp", "Passage", "Gangway", "Yard") for k in ("Cables", "Dirt", "Paint", "Papers", "Pipes", "Small", "Tiny")
-    if k + "_" + z not in "Cables_LockUp Paint_Alley1 Paint_LockUp Paint_Gangway Papers_LockUp Pipes_Street Pipes_LockUp Small_LockUp".split()] + ["RailBridge", "RoadWorks", "RoofSet", "Scaffold"]
+    if k + "_" + z not in "Cables_LockUp Paint_Alley1 Paint_LockUp Paint_Gangway Papers_LockUp Pipes_Street Pipes_LockUp Small_LockUp Papers_Street Papers_Yard Paint_Street".split()] + ["RailBridge", "RoadWorks", "RoofSet", "Scaffold"]
+OWN = {  # the same kind, made again for the fronts of today (papers.py): folder Things, name = as before
+    "Papers_Street": dict(model="M1_Papers_Street", set="M1T_Paper"), "Papers_Yard": dict(model="M1_Papers_Yard", set="M1T_Paper"), "Paint_Street": dict(model="M1_Paint_Street", set="M1T_Boards")}
 THINGS = [
     # --- street
     ("StreetLamp", "S1", (-26, 0, -13.4), 180, 1), ("StreetLamp", "S2", (32, 0, -46.6), 0, 1), ("StreetLamp", "S3", (70, 0, -13.4), 180, 1),
@@ -130,7 +132,7 @@ THINGS = [
     ("FireEscape3", "", (4.7, 12.5, 24), -90, 1), ("FireEscape2", "", (-4.7, 12.5, 33), 90, 1),
     ("AirCon", "", (-6.28, 18.07, 33), 90, 1), ("AirCon", "", (-6.28, 28.07, 24), 90, 1), ("AirCon", "", (6.28, 18.57, 8), -90, 1), ("AirCon", "", (6.28, 28.57, 35), -90, 1),
     # --- knuckle, lock-up
-    ("BarnLamp", "K1", (8, 10.1, 58.2), 180, 1), ("TubeLampWall", "K2", (25.6, 8.9, 55), -90, 1), ("Skip", "", (-3.7, 0, 53.35), 0, 1), ("SkipLoad", "", (-3.7, 0, 53.35), 0, 1), ("UtilityBox", "", (25.9, 0, 51.7), 90, 1),
+    ("BarnLamp", "K1", (8, 10.1, 58.2), 180, 1), ("TubeLampWall", "K2", (25.6, 8.9, 55), -90, 1), ("Skip", "", (-3.7, 0, 53.35), 0, 1), ("SkipLoad", "", (-3.7, 0, 53.35), 0, 1), ("UtilityBox", "", (25.72, 0, 51.7), 90, 1),
     ("AirCon", "", (26.28, 19.07, 55), -90, 1), ("AirCon", "", (21, 19.07, 59.28), 180, 1),
     ("CageBulb", "L1", (3.5, 10.8, 70), 0, 1), ("WorkBench", "", (3.5, 0, 76.9), 0, 1), ("RedCart", "", (-3.8, 0, 71), 90, 1), ("Shelf", "", (11.15, 0, 72.5), 0, 1),
     ("CardboardBox", "", (10.4, 0, 63.4), 10, 1.5), ("CardboardBox", "", (10.6, 0, 65.3), -12, 1.4), ("CardboardBox", "", (10.4, 1.62, 64.2), 30, 1.4),
@@ -178,7 +180,7 @@ GATES = [  # invisible bodies that come and go with a flag. On = solid: collides
     dict(name="WingROpen", box=(-4.78, -1.68, 0.3, 8.1, 40.98, 41.28), yaw=-80, attr=dict(Flag="rope", On="solid", Slam="fence"), group="SeeThrough"),
 ]
 PAPERS = [  # what he can read: id of the use, how it is made (see the step), place, yaw, tilt
-    ("S1", "card", (26.4, 0.42, -58.4), 12), ("S3", "book", (-3.45, 3.09, 70.95), 98), ("S4", "clipwall", (38.4, 4.6, 110.12), 0), ("S5", "photo", (-3.2, 4.36, 57.6), 24), ("WO", "clip", (17, 3.42, -72), 78),
+    ("S1", "card", (26.4, 0.42, -58.4), 12), ("S3", "book", (-3.45, 3.09, 70.95), 98), ("S4", "clipwall", (41.98, 4.6, 110.12), 0), ("S5", "photo", (-3.2, 4.36, 57.6), 24), ("WO", "clip", (17, 3.42, -72), 78),
 ]
 
 # ===================================================================== places of the men and of the story. name: x, y, z of the feet, looks at x, z, who and what for
@@ -241,7 +243,7 @@ USES = {  # place, words (attributes: head of Props.client.lua), what one sees t
     "S1": ((26.4, 0.4, -58.4), dict(Verb="READ", Label="A CARD"), "card in a plastic sleeve between the candles"),
     "S2": ((-6.8, 4.2, 20.6), dict(Verb="READ", Label="CARDBOARD"), "Beto's tally on the wall"),
     "S3": ((-3.4, 3.2, 71), dict(Verb="READ", Label="A BOOK"), "Marco's book on the red cart"),
-    "S4": ((38.4, 4.6, 110.5), dict(Verb="READ", Label="A LIST"), "clipboard on the wall behind the truck"),
+    "S4": ((41.98, 4.6, 110.5), dict(Verb="READ", Label="A LIST"), "clipboard on the wall behind the truck"),
     "S5": ((-3.2, 4.4, 57.6), dict(Verb="READ", Label="A PHOTO"), "on the burnt shelves in the skip: jump up"),
     "knife": ((-1.9, 2.4, 16.1), dict(Verb="TAKE"), "stuck in the lid of Beto's crate"),
     "rope": ((0.4, 4, 39.5), dict(Verb="CUT", Hold=0.9, Need="Knife", Without="noblade"), "knot of the gate"),

@@ -489,7 +489,7 @@ local function hall(pos, size, o, far)
 	for i, q in { { 1.5, 4.2 }, { 3.6, 7.5 } } do
 		local tall, wide = H * q[2], W * q[1]
 		local a, b = keep(Fx.at(behind - UP * tall / 2)), keep(Fx.at(behind + UP * tall / 2))
-		haze[i] = { beam = keep(Fx.beam("Glow", { Attachment0 = a, Attachment1 = b, Width0 = wide, Width1 = wide, Enabled = false, Brightness = 1 })), now = -1, warm = nil }
+		haze[i] = { beam = keep(Fx.beam("Glow", { Attachment0 = a, Attachment1 = b, Width0 = wide, Width1 = wide, Enabled = false, Brightness = i == 1 and 1.9 or 1.4 })), now = -1, warm = nil }
 	end
 
 	-- the tin roof lifts in one piece and a wall of light stands under it. Then it comes down again, crooked, and what burns glows through the gap
@@ -623,12 +623,12 @@ local function hall(pos, size, o, far)
 		Size = spread(0.3, 0, 3 * k, 0.2, 8 * k, 1, 17 * k), Lifetime = NumberRange.new(2.4, 4.6), Speed = NumberRange.new(18 * k, 74 * k), SpreadAngle = Vector2.new(20, 20), Drag = 1.9, Acceleration = V3(0, -2, 0) + wind,
 		Rotation = Fx.TURN, RotSpeed = NumberRange.new(-18, 18), Transparency = seq(0, 0.5, 0.05, 0.16, 0.4, 0.46, 1, 1),
 	})
-	local breath = {} -- salt that is pressed out under the lifted roof, and again when it comes down
+	local breath = {} -- salt that is pressed out under the lifted roof, and again when it comes down: it falls along the wall like a curtain
 	for i, e in eaves do
 		local g = keep(Fx.ghost("Eave", V3(e[1] * 0.96, 1, 1), CFrame.fromMatrix(e[2].Position, e[3], e[2].UpVector)))
 		breath[i] = salt(g, {
-			Size = spread(0.3, 0, 2.2 * k, 0.2, 6 * k, 1, 12 * k), Lifetime = NumberRange.new(1.6, 3.4), Speed = NumberRange.new(12 * k, 52 * k), SpreadAngle = Vector2.new(16, 16), Drag = 2.2, Acceleration = V3(0, -3.5, 0) + wind * 0.6,
-			Rotation = Fx.TURN, RotSpeed = NumberRange.new(-20, 20), Transparency = seq(0, 0.6, 0.06, 0.22, 0.4, 0.5, 1, 1),
+			Size = spread(0.3, 0, 3.4 * k, 0.2, 7 * k, 1, 12.5 * k), Squash = seq(0, -0.7, 1, -0.25), Lifetime = NumberRange.new(1.3, 2.7), Speed = NumberRange.new(7 * k, 27 * k), SpreadAngle = Vector2.new(20, 12), Drag = 1.7, Acceleration = V3(0, -15 * k, 0) + wind * 0.6,
+			Rotation = NumberRange.new(-14, 14), RotSpeed = NumberRange.new(-10, 10), Transparency = seq(0, 0.85, 0.12, 0.45, 0.45, 0.62, 1, 1),
 		})
 	end
 	when(0.36, function()

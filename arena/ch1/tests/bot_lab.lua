@@ -1,4 +1,5 @@
 -- runs: walk falls pause quit lost again
+-- pieces: :back Back:ride End:
 -- plays the part LAB (client). workspace attribute Run_ = "walk" (start to the menu after LAB2) | "falls" (a fall at every checkpoint) | "pause" | "quit" (quit and CONTINUE at every checkpoint) | "lost" (the clock runs out: back to an earlier checkpoint) | "again" (AGAIN on the end screen)
 -- MissionClient does the talking with the director, the bot walks, uses and looks. "WRONG ..." = something is not as it has to be: tests/run.py counts them
 local RS = game:GetService("ReplicatedStorage")
@@ -55,7 +56,7 @@ function P.room()
 	RS.Struck:Fire(map().Lights.Lamp.Glass, "bullet", Vector3.new(-10, 9, 5), Vector3.xAxis) wait4(function() return flag("broke_lamp1") end, 3, "the broken lamp")
 	RS.Struck:Fire(map().Props.Bottle, "bullet", Vector3.new(7, 3, 8.6), Vector3.xAxis) RS.Struck:Fire(map().Props.Glass, "bullet", Vector3.new(-30, 6, 21), Vector3.zAxis)
 	RS.Struck:Fire(map().Props.Bin.Can, "slam", Vector3.new(-14, 2, 26), Vector3.xAxis) RS.Struck:Fire(map().Props.Camera.Head, "bullet", Vector3.new(24, 8, -9), Vector3.zAxis)
-	use("terminal") wait4(function() return flag("solved") end, 200, "hack, pick and dial")
+	use("terminal") if not _G.press then nap(3) tell("hack:t1") end wait4(function() return flag("solved") end, 200, "hack, pick and dial")
 	walk({ 15, -4 }) use("shutter1") wait4(function() return flag("shutter1") end, 3, "the shutter") nap(1.5) walk({ 15, -16 }) end
 function P.back()
 	nap(3.4) is("after:3", flag("late"), true)
@@ -93,13 +94,16 @@ local function on(what, a, b)
 			ends += 1 plan += 1
 			local s = {} for _, p in b.people do table.insert(s, p.who .. (p.seen and " saw" or "") .. (p.alive and " lives" or " down")) end
 			out(string.format("END %s %.0f s, falls %d, seen %d, papers %d of %d, after %s |", b.title, b.time, b.falls, b.seen, b.papers[1], b.papers[2], b.after and b.after.id or "-"), table.concat(s, ", "))
-			is("papers", b.papers[1], 1)
-			local book = ask:InvokeServer("book") is("done", book.done.LAB, true) is("fact", book.facts.paid, true) is("kept flag", book.facts.solved, true) is("side seen", book.facts.sawSide, true) is("said nothing", book.facts.saidNothing, true) is("secret with its part", book.secrets["LAB:S1"], true) is("photo with its part", book.photos["LAB:P1"], true)
+			if not workspace:GetAttribute("From") then
+				is("papers", b.papers[1], 1)
+				local book = ask:InvokeServer("book") is("done", book.done.LAB, true) is("fact", book.facts.paid, true) is("kept flag", book.facts.solved, true) is("side seen", book.facts.sawSide, true) is("said nothing", book.facts.saidNothing, true) is("secret with its part", book.secrets["LAB:S1"], true) is("photo with its part", book.photos["LAB:P1"], true)
+			end
 			if KIND == "again" and ends == 1 then task.delay(1, function() out("AGAIN") remote:FireServer("restart", workspace:GetAttribute("Run")) end) return end
 			task.delay(1, function() out("NEXT") remote:FireServer("next") end)
 		elseif a == "menu" and ends > 0 then _G.DONE = true out("DONE") ask:InvokeServer("done") end
 	elseif what == "beat" then
 		out("BEAT", a, b and "again" or "") plan += 1 count[a] = (count[a] or 0) + 1
+		if U.enough(a) then return end
 		if KIND == "quit" and not quits[a] and a ~= "one" then plan += 1 local my = plan task.delay(2.2, function() if plan == my then quit(a) end end) return end
 		local my, f = plan, R[a]
 		task.spawn(function() mine[coroutine.running()] = my nap(0.2) f(count[a]) end)
@@ -112,5 +116,5 @@ end
 remote.OnClientEvent:Connect(on)
 T.untilTrue(function() return workspace:GetAttribute("Phase") end, 20, "the director")
 task.wait(0.5)
-out("PLAY LAB", KIND)
-remote:FireServer("play", "LAB")
+out("PLAY LAB", KIND, workspace:GetAttribute("From") or "")
+U.play("LAB")

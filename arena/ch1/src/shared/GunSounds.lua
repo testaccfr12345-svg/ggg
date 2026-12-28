@@ -1,6 +1,7 @@
 -- THE HIT: every sound of the guns (ReplicatedStorage.GunSounds). Real CC0 recordings, cut and layered for these animations (how and from what: arena/sounds/make).
 -- They lie one after the other in three files: HANDLING = everything the hands do, SHOTS = shots and echoes, LOUD = AKM and Desert Eagle, inside and outside (stereo, the room is in the recording)
--- name = { asset id, volume, seconds from the start of the sound to the moment things touch, how much the speed may wobble, where it starts in the file, how long it is }
+-- name = { asset id, volume, seconds from the start of the sound to the moment things touch, how much the speed may wobble, where it starts in the file, how long it is, speed (nothing = 1) }
+-- play(name, loud) · shot(name) · akm() eagle() m4() awm() · echo(name, loud) · before(name, at, rate) · at(parent, name, loud, near, far) · lands(part, name, ignore)
 local ContentProvider = game:GetService("ContentProvider")
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
@@ -95,6 +96,27 @@ local LIST = {
 	de_out_1 = { LOUD, 0.980, 0.001, 0.03, 27.35, 3.600 },
 	de_out_2 = { LOUD, 0.980, 0.001, 0.03, 31.45, 3.600 },
 }
+-- The two new rifles have no recordings of their own: the same real ones, faster (small, light) or slower (big, heavy)
+local function like(name, of, speed, loud)
+	local d = LIST[of]
+	LIST[name] = { d[1], d[2] * (loud or 1), d[3], d[4], d[5], d[6], speed }
+end
+like("m4_mag_out", "uzi_mag_out", 0.96)
+like("m4_mag_touch", "uzi_mag_touch", 1.06)
+like("m4_mag_in", "uzi_mag_in", 0.92)
+like("m4_catch", "ak_bolt_fwd", 1.16) -- the palm on the bolt catch, the carrier shuts
+like("m4_charge_back", "ak_bolt_back", 1.14)
+like("m4_charge_fwd", "ak_bolt_fwd", 1.20)
+like("m4_cover", "ak_tap", 1.35, 0.45) -- the little door over the port springs open
+like("m4_grab", "ak_grab", 1.06)
+like("awm_lift", "usp_mag_out", 0.80) -- handle up
+like("awm_back", "sg_pump_back", 0.86)
+like("awm_fwd", "sg_pump_fwd", 0.88)
+like("awm_down", "ak_hook", 0.84, 1.1) -- handle down, locked
+like("awm_mag_out", "de_mag_out", 0.84)
+like("awm_mag_touch", "de_mag_touch", 0.90)
+like("awm_mag_in", "de_mag_in", 0.84)
+like("awm_grab", "ak_grab", 0.92)
 GunSounds.LIST = LIST
 
 local function new(name, parent)
@@ -105,7 +127,7 @@ local function new(name, parent)
 	return s
 end
 local function speed(d)
-	return 1 + (math.random() * 2 - 1) * (d[4] or 0.03)
+	return (d[7] or 1) * (1 + (math.random() * 2 - 1) * (d[4] or 0.03))
 end
 
 -- in the player's hands. Two players per sound, so a quick second one does not cut the first
@@ -143,9 +165,9 @@ function GunSounds.shot(name)
 end
 -- The loud guns. Room and end tail start with EVERY shot, on one voice each: in full auto the next shot takes them over before the end tail opens (0.1 s),
 -- after the last one it opens by itself. So nothing has to be told that the burst is over, and old echoes never pile up
-local function take(voice, name, loud)
+local function take(voice, name, loud, rate)
 	local d, s = LIST[name], hand(voice)[1]
-	s.PlaybackSpeed, s.Volume = speed(d), d[2] * loud
+	s.PlaybackSpeed, s.Volume = speed(d) * (rate or 1), d[2] * loud
 	Fx.piece(s, d[5], d[6])
 end
 local akAt, akRow = 0, 0
@@ -164,6 +186,28 @@ function GunSounds.eagle()
 	turn += 1
 	take("de_in_1", (Fx.inside() and "de_in_" or "de_out_") .. turn % 2 + 1, 1)
 end
+-- M4A1: the same bang as the AKM, but a small fast round: higher and drier, the room answers less
+local m4At, m4Row = 0, 0
+function GunSounds.m4()
+	local now = os.clock()
+	m4Row = now - m4At < 0.2 and m4Row + 1 or 0
+	m4At = now
+	turn += 1
+	local inside = Fx.inside()
+	local dry = "ak_dry_" .. turn % 5 + 1
+	take(dry, dry, 0.92, 1.17)
+	take("ak_in_1", inside and "ak_in_" .. turn % 3 + 1 or "ak_out_" .. turn % 2 + 1, math.min(0.86, 0.50 + 0.06 * m4Row), 1.12)
+	take("ak_in_end", inside and "ak_in_end" or "ak_out_end", math.min(0.88, 0.54 + 0.04 * m4Row), 1.06)
+end
+-- AWM: one single shot over the roofs. The crack comes first, then the boom of a round four times as heavy, then the houses give it back
+function GunSounds.awm()
+	turn += 1
+	local inside = Fx.inside()
+	local dry = "ak_dry_" .. turn % 5 + 1
+	take(dry, dry, 1, 0.84)
+	take("de_in_1", (inside and "de_in_" or "de_out_") .. turn % 2 + 1, 1, 0.70)
+	take("ak_in_end", inside and "ak_in_end" or "ak_out_end", 1, 0.80)
+end
 -- the echo that rolls away after a shot, softer in a room. The next one cuts it
 function GunSounds.echo(name, loud)
 	local d, s = LIST[name], hand(name)[1]
@@ -173,17 +217,21 @@ end
 -- when a sound has to start so that its hit lands on `at` (rate = how fast the clock of the animation runs). Half a frame early: a frame is always a little late
 function GunSounds.before(name, at, rate)
 	local d = LIST[name]
-	return at - ((d and d[3] or 0) + 0.008) * (rate or 1)
+	return at - ((d and d[3] / (d[7] or 1) or 0) + 0.008) * (rate or 1)
 end
 
--- out in the world, at a part or attachment
+-- out in the world, at a part or attachment. They belong to the group World of Mix: the slider SOUND, the pause and dull ears count for them too
+local function world()
+	local box = SoundService:FindFirstChild("Sound")
+	return box and box:FindFirstChild("World")
+end
 function GunSounds.at(parent, name, loud, near, far)
 	local d = LIST[name]
 	if not d then
 		return
 	end
 	local s = new(name, parent)
-	s.PlaybackSpeed, s.Volume = speed(d), d[2] * (loud or 1)
+	s.PlaybackSpeed, s.Volume, s.SoundGroup = speed(d), d[2] * (loud or 1), world()
 	s.RollOffMode, s.RollOffMinDistance, s.RollOffMaxDistance = Enum.RollOffMode.InverseTapered, near or 4, far or 50
 	Fx.piece(s, d[5], d[6])
 	Debris:AddItem(s, 5)

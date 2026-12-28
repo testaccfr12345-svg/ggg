@@ -1,7 +1,7 @@
 # Blender side of the dock models: shapes, UV charts in studs, hidden faces, packing, buffers for paint.py, FBX files.
 # Every number is a Roblox stud: x, y up, z. Vehicles look along -z, wall things have the wall at -z and look to +z.
 # In Blender a point is (x, -z, y). Only the FBX is turned by 180 degrees, because Roblox makes (-x, z, y) out of Blender's (x, y, z).
-import bpy, bmesh, math, os, sys, json, logging
+import bpy, bmesh, math, os, sys, json, logging, shutil
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import base
 from base import OUT, WORK, TEX, np
@@ -500,7 +500,8 @@ def write(name, meshes, note='', collide=(), hinges=(), lights=(), tags=(), kind
         if t and t is not q: t.name = n + '_other'; aside.append((t, n))
         q.name = n; q.data.name = n; assert q.name == n, (name, n, q.name)
     activate(*[q for *_, q in keep]); bpy.ops.object.origin_set(type='ORIGIN_GEOMETRY', center='BOUNDS'); os.makedirs(OUT, exist_ok=True)
-    bpy.ops.export_scene.fbx(filepath=f'{OUT}/{name}.fbx', use_selection=True, apply_unit_scale=True, global_scale=1.0, object_types={'MESH'}, mesh_smooth_type='FACE', use_tspace=False, add_leaf_bones=False, bake_anim=False, path_mode='STRIP')
+    tmp = f'{WORK}/{name}.fbx'; bpy.ops.export_scene.fbx(filepath=tmp, use_selection=True, apply_unit_scale=True, global_scale=1.0, object_types={'MESH'}, mesh_smooth_type='FACE', use_tspace=False, add_leaf_bones=False, bake_anim=False, path_mode='STRIP')
+    shutil.copyfile(tmp, f'{OUT}/{name}.fbx.new'); os.replace(f'{OUT}/{name}.fbx.new', f'{OUT}/{name}.fbx'); os.remove(tmp)   # in one step: others read these files all the time
     for o, n, q in keep: bpy.data.objects.remove(q); o.name = o.name[1:]
     for t, n in aside: t.name = n
     for h in hinges: # ready CFrame of the open part (position, 9 numbers of the rotation), relative to the model like offset

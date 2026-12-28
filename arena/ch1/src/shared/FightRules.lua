@@ -30,7 +30,7 @@ Rules.STOP = { jab = 0.018, cross = 0.036, hookL = 0.055, hookR = 0.055, bodyL =
 Rules.FACTOR = { talk = 1.5, behind = 2, counter = 1.4, sloppy = 0.55, sloppyStun = 0.4, gassed = 0.6, guard = 0.12, guardHeavy = 0.5, guardPoise = 0.35, armed = 2 } -- armed = your fists on a man with a gun (SoldierAI): five or six clean ones and he is out
 -- the finger goes down: the fist draws back (first 0.055 to 0.08 s of the keys). It lets go before `hold`: the punch flies. Still down at `load`: the right hand loads up, from `hold` on it is a heavy one
 Rules.CHAIN = { bounce = 0.18, buffer = 0.30, reset = 0.75, breath = 0.38, load = 0.12, hold = 0.20, loadMax = 0.80, mashTime = 0.90, mash = 4, sloppyCost = 1.3 }
-Rules.AIM = { angle = 28, hookAngle = 35, x = 0.35, down = 0.45, up = 0.25, side = 0.60, back = 0.50 } -- side / back = how far the stick has to lean for a hook / a jab in retreat
+Rules.AIM = { angle = 28, hookAngle = 35, x = 1.0, down = 0.9, up = 1.1, side = 0.60, back = 0.50 } -- side / back = how far the stick has to lean for a hook / a jab in retreat
 Rules.STAMINA = { full = 100, back = 22, wait = 0.55, guard = 5, gassed = 1.7, gassedSlow = 1.35, slip = 9, parry = -10, blocked = 1.1 } -- blocked = per point of damage he would have done
 
 -- ===== what the head and the hands do =====

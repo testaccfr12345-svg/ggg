@@ -105,6 +105,12 @@ function DO.point(plr, id, beat, cp, flags, have) -- a checkpoint written by han
 	local m = require(RS.Missions[id])
 	Saves.data(plr).point = { id = id, v = m.version or 1, at = os.time(), beat = beat, cp = cp, flags = flags, have = have }
 end
+function DO.from(plr, id, name) -- the same out of the field points of the part: "Back", or "@ride" = this beat with nothing
+	local m = require(RS.Missions[id])
+	local beat = string.match(name, "^@(.+)$")
+	local p = beat and { beat = beat } or m.points[name]
+	Saves.data(plr).point = { id = id, v = m.version or 1, at = os.time(), beat = p.beat, cp = p.cp or not beat and name or nil, map = p.map, flags = p.flags, have = p.have, fell = p.fell, alive = p.alive, show = p.show }
+end
 function DO.done() workspace:SetAttribute("BotDone", true) end -- the run may end now
 function DO.have(plr) return Loadout.have(plr) end
 function DO.orders() local o = orders orders = {} return o end

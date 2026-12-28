@@ -11,9 +11,12 @@
 20_guns.lua         -                    arena/guns/sim/rigs/rigs.json
 21_gunlooks.lua     -                    arena/guns/blender/looks/*/install.json
 22_tools.lua        -
+23_rifles.lua       -                    arena/ch1/guns/*/gun.json
+24_men_guns.lua     -                    arena/ch1/guns/world/men.json
 25_ui.lua           -
 26_fx.lua           -
 28_held.lua         -                    arena/ch1/film/sets/looks.json
+28_things.lua       -
 30_soldier.lua      makes=ServerStorage.Enemies.Soldier after=21_gunlooks.lua    arena/ch1/src/shared/SoldierMoves.lua
 35_people.lua       makes=ReplicatedStorage.People    arena/ch1/people/*/person.json arena/ch1/people/FacePlates.json
 40_film_sets.lua    makes=ReplicatedStorage.Sets after=10_materials.lua    arena/ch1/build/data/catalog.json arena/ch1/film/sets/looks.json
@@ -35,3 +38,4 @@
 80_dev_gui.lua      dev
 81_dev_yard.lua     dev
 90_scripts.lua      -
+95_dev_tune.lua     dev

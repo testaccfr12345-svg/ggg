@@ -545,7 +545,7 @@ local function steps(dt, real, cam) -- the clocks of my blow, and what follows w
 		end
 	end
 end
-local function push(p, cam) -- how much bigger and farther away the hand is shown: on the screen nothing changes, in the world the fist lies on his skin
+local function push(p, cam, base) -- how much bigger and farther away the hand is shown: on the screen nothing changes, in the world the fist lies on his skin
 	local K = p.K
 	local t, c = p.t, K.contact
 	local w = t < c and smooth((t - 0.40 * c) / (0.60 * c)) or smooth(1 - (t - c - 0.03) / (K.finish - c - 0.15))
@@ -565,9 +565,9 @@ local function push(p, cam) -- how much bigger and farther away the hand is show
 		p.point = goal
 	end
 	if not goal then
-		return 1, ZERO
+		return 1, ZERO, 0
 	end
-	local q = cam:PointToObjectSpace(goal)
+	local q = base:PointToObjectSpace(goal)
 	local far = max(0.6, -q.Z)
 	local k = clamp(far / abs(key.Z), 0.45, 2.4)
 	local A = Rules.AIM
@@ -576,7 +576,7 @@ local function push(p, cam) -- how much bigger and farther away the hand is show
 	if me.sloppy then
 		shift += V3(0.09 * sin(S.clock * 31), 0.08 * cos(S.clock * 23), 0)
 	end
-	return 1 + (k - 1) * w, shift * w
+	return 1 + (k - 1) * w, shift * w, w
 end
 
 RunService:BindToRenderStep("AKM_Fists", Enum.RenderPriority.Camera.Value + 3, function(dt)
@@ -746,24 +746,31 @@ RunService:BindToRenderStep("AKM_Fists", Enum.RenderPriority.Camera.Value + 3, f
 		hold(h, "blockLow", S.low)
 	end
 	local kR, kL = 1, 1
-	local turn, head = ZERO, ZERO
 	local busyHand = 0
+	local onHim, hitter = 0, nil -- how much the fist belongs to the place it hits, and which one
 	local keys, t = nil, 0
 	if p then
 		keys, t = p.K, p.t
 	elseif S.load then
 		keys, t = Keys.LOAD, min(S.load, Keys.LOAD.finish)
 	end
+	cp = (keys and at(keys.cp, t) or ZERO) + V3(0, 0, back)
+	cr = (keys and at(keys.cr, t) or ZERO) * Rules.SWITCH.CAM_TURN + view
+	local lean = cr.Magnitude > 0.005 and cr or nil
+	Control.lean("Fists", lean)
+	local own = cr * (0.85 * Control.shake)
+	local base = lean and cam * CFrame.Angles(rad(own.X), rad(own.Y), rad(own.Z)) or cam -- the hands go along with the view, nearly
 	if keys then
 		busyHand = 1
 		local a, d, r = at(keys.p, t), at(keys.d, t).Unit, at(keys.r, t)
 		local k, shift = 1, ZERO
 		if p and t > 0 then
-			k, shift = push(p, cam)
+			k, shift, onHim = push(p, cam, base)
 		elseif S.load then
 			local shiver = 0.004 * smooth((S.load - 0.2) / 0.3)
 			shift = V3(sin(now * 61), sin(now * 53 + 1), 0) * shiver
 		end
+		hitter = p and (keys.side == "B" and "B" or keys.side) or nil
 		if keys.side == "B" then
 			R.np, R.nd, R.nr = a + shift, d, r
 			L.np, L.nd, L.nr = V3(-a.X, a.Y + 0.03, a.Z) + shift, V3(-d.X, d.Y, d.Z), -r
@@ -778,7 +785,6 @@ RunService:BindToRenderStep("AKM_Fists", Enum.RenderPriority.Camera.Value + 3, f
 				kL = k
 			end
 		end
-		head, turn = at(keys.cp, t), at(keys.cr, t)
 	end
 	local y = S.parry
 	if y then -- a short slap from outside, against his hand
@@ -794,8 +800,6 @@ RunService:BindToRenderStep("AKM_Fists", Enum.RenderPriority.Camera.Value + 3, f
 			h.np, h.nd, h.nr = V3(a.X * m, a.Y, a.Z), V3(d.X * m, d.Y, d.Z), at(K.r, q) * m
 		end
 	end
-	cp = head + V3(0, 0, back)
-	cr = turn * Rules.SWITCH.CAM_TURN + view
 	-- a wall right in front of me: smaller and nearer, the picture is the same
 	local room = 1
 	if busy or p or S.near < 1 then
@@ -811,10 +815,6 @@ RunService:BindToRenderStep("AKM_Fists", Enum.RenderPriority.Camera.Value + 3, f
 		local q = act.t - act.T[act.i]
 		guardK = 1 + (Rules.CONTACT.guard / 1.34 - 1) * (q < 0 and smooth((q + 0.10) / 0.10) or 1 - smooth(q / 0.16)) * S.block
 	end
-	local lean = cr.Magnitude > 0.005 and cr or nil
-	Control.lean("Fists", lean)
-	local own = cr * (0.85 * Control.shake)
-	local base = lean and cam * CFrame.Angles(rad(own.X), rad(own.Y), rad(own.Z)) or cam
 	local alive = 1 - 0.8 * busyHand
 	local result = {}
 	for i, h in ipairs(HANDS) do
@@ -838,6 +838,9 @@ RunService:BindToRenderStep("AKM_Fists", Enum.RenderPriority.Camera.Value + 3, f
 		local off = q + step * alive + d + V3(0, -0.06 * S.crouch, 0) + h.lift * lift + V3(hx * throw * 0.5 + side * -0.25, -throw * 0.55, throw * 0.5)
 		if S.gassed > 0.01 then -- he pants: the shoulders go up and down
 			off += V3(0, 0.05 * S.gassed * sin(now * 10.1 + i), 0)
+		end
+		if hitter == h.name or hitter == "B" then -- the fist that lands does not breathe: it lands
+			off *= 1 - onHim
 		end
 		local fist = h.np + off
 		local elbow = h.np + h.nd * REACH + V3(d.X, d.Y * 0.35, d.Z) + q * 0.3 + h.lift * (0.5 * lift)

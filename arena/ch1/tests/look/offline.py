@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """offline.py [Map_M1 ..] : the look modules on the REAL maps (out of their real build steps) in the simulated world of tests/world.py, no engine, a few seconds a map.
 Says for every map: which lamps burn at every camera of its list, whether flags, hours, power cuts and broken lamps work, and what in the list and in the map does not fit together."""
-import subprocess, sys
+import os, subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -22,31 +22,39 @@ local function deep(v) if realtype(v) ~= "table" or getmetatable(v) then return 
 """
 
 
+def play(n, test):
+    """runs a test text (offline.lua, preview.lua) on the real map n, gives back what it printed"""
+    out = ["local rawprint = print", (CH1 / "tests/bot_world.luau").read_text().replace("LAG_VALUE", "0"), EXTRA]
+
+    def mod(name, parent, path):
+        out.append(f"module({name!r}, {parent}, function(script)\n{path.read_text()}\nend)")
+    for m in ("Clock", "Late", "Ids", "LookSets", "LookKit", "Flicker", "Judge", "Shine", "Rain", "Air", "Graphics", "AlleyData"):
+        mod(m, "RSs", SHARED / f"{m}.lua")
+    out.append('module("Flames", RSs, function() return { map = function() end, candles = function() return {} end } end)')
+    out.extend(world.maps("", {n}) if n != "Map_Nobody" else ["local IDS = {} local f = Instance.new('Folder') f.Name = 'Maps' f.Parent = SS local l = Instance.new('Folder') l.Name = 'Look' l.Parent = RSs"])
+    lst = SHARED / "Look" / f"{n}.lua"
+    if lst.exists():
+        mod(n, "RSs.Look", lst)
+    out.append(f"run('MapLife', function(script)\n{(CH1 / 'src/client/MapLife.client.lua').read_text()}\nend)")
+    out.append(f"run('test', function(script)\nlocal NAME = {n!r}\n{test}\nend)")
+    out.append('for _ = 1, 12000 do advance(1 / 30) if _G.DONE then break end end rawprint(table.concat(LOG, "\\n"))')
+    f = core.SCRATCH / f"runs/bots/look_{n}_{os.getpid()}.luau"
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text("\n".join(out))
+    try:
+        r = subprocess.run([str(core.LUAU / "luau"), "-O1", str(f)], capture_output=True, text=True, timeout=600)
+    finally:
+        f.unlink(missing_ok=True)
+    return r.stdout + r.stderr
+
+
 def main():
     names = sys.argv[1:] or [f.stem for f in sorted((SHARED / "Look").glob("*.lua"))]
     lost = 0
     for n in names:
-        out = ["local rawprint = print", (CH1 / "tests/bot_world.luau").read_text().replace("LAG_VALUE", "0"), EXTRA]
-
-        def mod(name, parent, path):
-            out.append(f"module({name!r}, {parent}, function(script)\n{path.read_text()}\nend)")
-        for m in ("Clock", "Late", "Ids", "LookSets", "LookKit", "Flicker", "Judge", "Shine", "Rain", "Air", "Graphics", "AlleyData"):
-            mod(m, "RSs", SHARED / f"{m}.lua")
-        out.append('module("Flames", RSs, function() return { map = function() end, candles = function() return { } end } end)')
-        out += world.maps("", {n}) if n != "Map_Nobody" else ["local IDS = {} local f = Instance.new('Folder') f.Name = 'Maps' f.Parent = SS local l = Instance.new('Folder') l.Name = 'Look' l.Parent = RSs"]
-        lst = SHARED / "Look" / f"{n}.lua"
-        if lst.exists():
-            mod(n, "RSs.Look", lst)
-        out.append(f"run('MapLife', function(script)\n{(CH1 / 'src/client/MapLife.client.lua').read_text()}\nend)")
-        out.append(f"run('test', function(script)\nlocal NAME = {n!r}\n{(HERE / 'offline.lua').read_text()}\nend)")
-        out.append('for _ = 1, 12000 do advance(1 / 30) if _G.DONE then break end end rawprint(table.concat(LOG, "\\n"))')
-        f = core.SCRATCH / f"runs/bots/look_{n}.luau"
-        f.parent.mkdir(parents=True, exist_ok=True)
-        f.write_text("\n".join(out))
-        r = subprocess.run([str(core.LUAU / "luau"), "-O1", str(f)], capture_output=True, text=True, timeout=600)
-        text = r.stdout + r.stderr
+        text = play(n, (HERE / "offline.lua").read_text())
         keep = [l[14:] if l[:7].strip().replace(".", "").isdigit() and l[8:14] == "print " else l for l in text.splitlines()]
-        print("\n".join(keep)[-6000:])
+        print("\n".join(keep)[-6000:], flush=True)
         lost += "ALL GOOD" not in text
     return 1 if lost else 0
 

@@ -777,7 +777,7 @@ local function arrives(F, i, eye)
 	local h = act.A.hits[i]
 	local amount, kind, left = h[2], h[3], h[4] == "l"
 	local K = Rules.KIND[kind]
-	local fist = F.body.w[left and "la" or "ra"] * V3(0, -1, 0)
+	local fist = F.body.w[left and "la" or "ra"] * V3(0, -F.body.size, 0)
 	F.blow.landed = true
 	-- he aimed at the place where my eyes were a moment ago
 	local meant = act.eye

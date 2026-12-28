@@ -532,6 +532,11 @@ def main():
             print(f"-- block: speaking {t2 - t1:.0f} s, listening {time.time() - t2:.0f} s; all so far {time.time() - t0:.0f} s for {heard:.0f} s of speech",
                   flush=True)
     bad = [f"{i} ({', '.join(rep[i]['bad'])})" for i in (l["id"] for l in L) if i in rep and not rep[i]["ok"]]
+    f = os.path.join(out, "runs.json")                           # how long it took, for the next estimate
+    runs = json.load(open(f, encoding="utf-8")) if os.path.exists(f) else []
+    runs.append(dict(at=time.strftime("%Y-%m-%d %H:%M", time.gmtime(t0)), lines=len(todo), seconds=round(time.time() - t0), speech=round(heard, 1),
+                     threads=a.threads, takes=a.takes, bad=len(bad)))
+    json.dump(runs, open(f, "w", encoding="utf-8"), indent=1)
     print(f"finished in {time.time() - t0:.0f} s. Lines to look at: {'; '.join(bad) if bad else 'none'}", flush=True)
 
 

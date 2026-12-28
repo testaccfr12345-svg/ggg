@@ -31,7 +31,7 @@ local burst = 0 -- the messages on his phone that are being told right now
 local shown -- the objective that is on
 local scenes = 0 -- a scene is running
 local seat, quiet -- functions that end the ride, the peace
-local threads = {} -- sender -> what he has written so far
+local threads, kept = {}, {} -- sender -> what he has written so far. kept: as it was at the checkpoint, nothing stands there twice after a fall
 local reading, paused = false, false -- a paper or phone is up, a menu lies over the game
 
 local function event(name)
@@ -321,7 +321,7 @@ end
 for _, name in ipairs({ "hack", "pick", "dial" }) do
 	SHOW[name] = function(a, o)
 		local mine = session
-		local good = Puzzle[name](a[2], o.level or a[3] or 1)
+		local good = Puzzle[name](a[2], o.level or a[3], o)
 		if session == mine then
 			event((good and name or "left") .. ":" .. a[2])
 		end
@@ -406,7 +406,15 @@ local function ammo() -- how much is left in every gun, the guns count it
 	end
 	remote:FireServer("ammo", t)
 end
+local function copied(from)
+	local out = {}
+	for who, list in pairs(from) do
+		out[who] = table.clone(list)
+	end
+	return out
+end
 function HEAR.cp()
+	kept = copied(threads)
 	ammo()
 end
 local lately -- the paper he has just found
@@ -453,6 +461,7 @@ function PHASE.loading(info)
 		HudText.fade(1, 0.3)
 	end
 	task.wait(0.36)
+	call("Menus", "close") -- the page he came from: an open menu would be a pause
 	safely("clean", clean)
 	Control.reset()
 	remote:FireServer("dark")
@@ -486,6 +495,7 @@ function PHASE.play(info)
 	local mine = session
 	if info.again then -- after a fall, or from the save
 		safely("clean", clean)
+		threads = copied(kept)
 	end
 	safely("HudText.use", HudText.use, Places.data())
 	watch()
@@ -587,7 +597,7 @@ end
 function PHASE.menu()
 	safely("clean", clean)
 	Control.reset()
-	table.clear(threads)
+	threads, kept = {}, {}
 	call("Aware", "enable", false)
 	call("Wheel", "enable", false)
 	call("Mix", "state", "menu")
@@ -652,6 +662,12 @@ bell("Held", "Away", function(id)
 end)
 bell("Held", "Answer", function(n)
 	event("answer:" .. tostring(n))
+end)
+bell("Puzzle", "Step", function(_, id, n) -- a number of the safe has fallen, a pin stands
+	event("step:" .. tostring(id) .. ":" .. tostring(n))
+end)
+bell("Puzzle", "Slip", function(_, id, n) -- a mistake one could hear
+	event("slip:" .. tostring(id) .. ":" .. tostring(n))
 end)
 bell("Scope", "Spotted", function(who)
 	event("glass:" .. tostring(who))

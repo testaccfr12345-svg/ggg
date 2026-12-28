@@ -73,8 +73,8 @@ def main():
         code_ = "T.clean(true)\n"
         for c in a.cam.split():
             c, _, at = c.partition("@")
-            f, t, v = (c.split(":") + ["50"])[:3]
-            code_ += f"T.untilTrue(function() return T.now() >= {at or 0} end, 999) T.cam(Vector3.new({f}), Vector3.new({t}), {v})\n"
+            eye, to, angle = (c.split(":") + ["50"])[:3]
+            code_ += f"T.untilTrue(function() return T.now() >= {at or 0} end, 999) T.cam(Vector3.new({eye}), Vector3.new({to}), {angle})\n"
         (box / "cam.lua").write_text(code_)
         more["client"] = [f"{box / 'cam.lua'}@0.4"]
     if a.out:

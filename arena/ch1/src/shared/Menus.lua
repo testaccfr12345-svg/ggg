@@ -55,6 +55,7 @@ local LOOK = {
 	quick = 0.12, sure = 2.5,
 	book = 3, -- s the first page waits at most for what he has done so far
 }
+local OUT, INTO = TweenInfo.new(LOOK.out, S.Linear), TweenInfo.new(LOOK.into, S.Quint, D.Out)
 local ALL = { "camera", "look", "move", "act", "arms", "hud" }
 local SEEN = { "look", "move", "act", "hud" } -- the pause: his hands and the picture stay
 
@@ -195,7 +196,7 @@ local function go(name, ...) -- the old page goes, the new one comes. name = nil
 			old.leave()
 		end
 		Ui.focus(false)
-		Ui.hide(old.frame, LOOK.out)
+		Ui.hide(old.frame, OUT)
 		task.wait(LOOK.out)
 	end
 	if turn ~= mine then
@@ -208,7 +209,7 @@ local function go(name, ...) -- the old page goes, the new one comes. name = nil
 		if current.come then
 			current.come(...)
 		end
-		Ui.show(current.frame, LOOK.into)
+		Ui.show(current.frame, INTO)
 		if current.pops then
 			pop(current.pops())
 		end
@@ -543,7 +544,7 @@ function build.Missions(p)
 		c.side = function(self, by)
 			local i = table.find(p.list, self)
 			local to = i and p.list[i + by]
-			if to and rawget(Ui, "choose") then
+			if to then
 				Ui.choose(to)
 			end
 		end
@@ -893,9 +894,9 @@ function build.Pause(p)
 	p.come = function()
 		calm1()
 		calm2()
-		local now = Late.has("HudText", "goal") and HudText.goal() or nil
+		local now = HudText.goal()
 		goal:set(now and now ~= "" and now or " ")
-		local said = Late.has("HudText", "log") and HudText.log() or {}
+		local said = HudText.log() or {}
 		head.gui.Visible = #said > 0
 		for i, e in log do
 			local m = said[#said - math.min(#said, 5) + i]

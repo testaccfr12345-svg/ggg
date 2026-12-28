@@ -1,5 +1,7 @@
 -- THE HIT: a bullet of the player reaches somebody (ReplicatedStorage.GunHit, only on the client).
 -- Blood, how he takes it and whether he dies are shown in the same frame. The server counts afterwards with the same numbers (GunConfig)
+-- GunHit.send(G, model, hum, hits, from, dir) · GunHit.fist(model, part, point, dir, power, kills) = a blow, the body only feels it (FistServer counts) · GunHit.alive(model)
+-- Nothing happens to people with the attribute Spare (civilians, story people)
 local RS = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 local Guns = require(RS:WaitForChild("GunConfig"))
@@ -37,7 +39,7 @@ end
 function GunHit.send(G, model, hum, hits, from, dir)
 	local me = Players.LocalPlayer.Character
 	local root, body = me and me:FindFirstChild("HumanoidRootPart"), model:FindFirstChild("HumanoidRootPart")
-	if not root or not body then
+	if not root or not body or model:GetAttribute("Spare") == true then
 		return
 	end
 	local lies = model:GetAttribute("Dead") == true or hum.Health <= 0 or (left[model] ~= nil and left[model][1] <= 0)
@@ -71,6 +73,9 @@ function GunHit.send(G, model, hum, hits, from, dir)
 	left[model] = { health, now }
 	remote:FireServer("hit", model, zones, from, G.Name)
 	felt:Fire(model, best.Instance.Name, best.Position, dir, push, health <= 0, false)
+end
+function GunHit.fist(model, part, point, dir, power, kills)
+	felt:Fire(model, part, point, dir, power, kills == true, false)
 end
 function GunHit.alive(model) -- the server did not agree: he lives
 	left[model] = nil

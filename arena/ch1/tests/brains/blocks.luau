@@ -1,4 +1,4 @@
--- Films of the armed men without the engine: lune run tests/brains/film.luau SCENE KIT OUT.json, then film.py OUT.json OUT.png (blocks only, but every frame)
+-- Films of the armed men without the engine: lune run tests/brains/blocks.luau SCENE KIT OUT.json, then blocks.py OUT.json OUT.png (blocks only, but every frame)
 -- SCENE: walk ready aim knee reload blow run turn die
 local fs, luau, process, R = require("@lune/fs"), require("@lune/luau"), require("@lune/process"), require("@lune/roblox")
 local A = "/home/user/ggg/arena/ch1/src/shared/"

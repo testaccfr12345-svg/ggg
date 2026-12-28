@@ -640,6 +640,18 @@ def mesh_numbers_come_back():
     assert json.loads(core.IDS.read_text())["Odd/X"]["id"] == 9006
     known = upload.Done(repo)
     assert known.meshes["800"] == {"Body": 9001, "Glass": 9002} and known.numbers["990900000100"] == 9001
+    # the same file under a second name needs no upload and no download
+    f = d / "src/car.fbx"
+    f.write_bytes(b"Kaydara FBX Binary car")
+    known.done[upload.sha(f.read_bytes())] = {"id": 800, "kind": "model", "names": ["Car"], "review": None}
+    known.save()
+    t = json.loads(core.IDS.read_text())
+    t["Car2"] = entry("model", 990900000900, f, meshes=["Body"])
+    t["Car2/Body"] = entry("mesh", 990900000901, f, mesh="Body", size=[6, 5, 16], at=[0, 0, 0])
+    core.IDS.write_text(upload.rows(t) + "\n")
+    upload.take([], repo)
+    t = json.loads(core.IDS.read_text())
+    assert t["Car2"]["id"] == 800 and t["Car2/Body"]["id"] == 9001 and t["Car2/Body"]["was"] == 990900000901 and t["Car/Body"]["id"] == 9001
 
 
 # ---------------------------------------------------------------- the whole way on a real place

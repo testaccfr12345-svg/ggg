@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""film.py IN.json OUT.png [--every 6] [--view side|front|34|back] [--cols 10] [--size 170] [--follow]: draws the frames of film.luau as a contact sheet (blocks and the outline of the gun), no engine"""
+"""blocks.py IN.json OUT.png [--every 6] [--view side|front|34|back] [--cols 10] [--size 170] [--follow]: draws the frames of blocks.luau as a contact sheet (blocks and the outline of the gun), no engine"""
 import argparse, json, math
 import numpy as np
 from PIL import Image, ImageDraw
