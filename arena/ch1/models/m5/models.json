@@ -1,0 +1,594 @@
+{
+ "set": "m5",
+ "about": {
+  "units": "studs, y up, front = +z. A man is 5 high. Same form as models/money/models.json",
+  "state": "entries with planned: true are not built yet, their numbers are the plan"
+ },
+ "sets": {},
+ "models": [
+  {
+   "name": "PressOld",
+   "file": "PressOld.fbx",
+   "planned": true,
+   "size": [
+    12.6,
+    7.2,
+    6.4
+   ],
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Frame": {},
+    "Flywheel": {},
+    "Cylinder": {},
+    "Idler": {},
+    "Bed": {},
+    "Flyer": {},
+    "FeedArm": {},
+    "Rollers": {},
+    "Belt": {},
+    "Motor": {},
+    "Lever": {},
+    "Paper": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "long side along x, the man works at the front (+z). Leave 3 studs free all round, 4 at the front"
+  },
+  {
+   "name": "LampPress",
+   "file": "LampPress.fbx",
+   "planned": true,
+   "size": [
+    3.2,
+    12.0,
+    3.2
+   ],
+   "pivot": "the ceiling hook, 0 = ceiling",
+   "meshes": {
+    "Hook": {},
+    "Swing": {},
+    "Bulb": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "Swing and Bulb turn round (0,0,0), swing 1.85 s"
+  },
+  {
+   "name": "PlasticSheet",
+   "file": "PlasticSheet.fbx",
+   "planned": true,
+   "size": [
+    8.0,
+    12.0,
+    0.9
+   ],
+   "pivot": "middle of the upper edge",
+   "meshes": {
+    "Sheet": {},
+    "Batten": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "translucent, hangs from a beam"
+  },
+  {
+   "name": "PlasticSlit",
+   "file": "PlasticSlit.fbx",
+   "planned": true,
+   "size": [
+    8.0,
+    12.0,
+    0.9
+   ],
+   "pivot": "middle of the upper edge",
+   "meshes": {
+    "Left": {},
+    "Right": {},
+    "Batten": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "two strips with a way through in the middle, wings may turn"
+  },
+  {
+   "name": "PlasticCover",
+   "file": "PlasticCover.fbx",
+   "planned": true,
+   "size": [
+    5.0,
+    4.0,
+    4.4
+   ],
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Sheet": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "painters plastic thrown over a pile of paper, cover"
+  },
+  {
+   "name": "MainSwitch",
+   "file": "MainSwitch.fbx",
+   "planned": true,
+   "size": [
+    1.7,
+    3.6,
+    1.2
+   ],
+   "pivot": "middle at the wall (+z = room), middle of the box",
+   "meshes": {
+    "Box": {},
+    "Lever": {},
+    "Lamp": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "hang the middle 4.2 high; Lever: up = on"
+  },
+  {
+   "name": "Skylight",
+   "file": "Skylight.fbx",
+   "planned": true,
+   "size": [
+    6.2,
+    1.4,
+    8.4
+   ],
+   "pivot": "middle of the hole, on the roof",
+   "meshes": {
+    "Frame": {},
+    "WingA": {},
+    "WingB": {},
+    "GlassA": {},
+    "GlassB": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "hole 5.2 x 7.4; WingA opens"
+  },
+  {
+   "name": "EnvelopeShelf",
+   "file": "EnvelopeShelf.fbx",
+   "planned": true,
+   "size": [
+    8.4,
+    6.6,
+    1.4
+   ],
+   "pivot": "middle of the foot, back at the wall",
+   "meshes": {
+    "Shelf": {},
+    "Envelopes": {},
+    "PrintShop": {},
+    "Cards": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "7 x 5 pigeonholes with names"
+  },
+  {
+   "name": "WallPhone",
+   "file": "WallPhone.fbx",
+   "planned": true,
+   "size": [
+    1.0,
+    1.7,
+    0.6
+   ],
+   "pivot": "middle at the wall (+z = room)",
+   "meshes": {
+    "Body": {},
+    "Handset": {},
+    "Cord": {},
+    "Dial": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "hang the middle 4.3 high"
+  },
+  {
+   "name": "PistolCase",
+   "file": "PistolCase.fbx",
+   "planned": true,
+   "size": [
+    3.0,
+    0.5,
+    1.9
+   ],
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Box": {},
+    "Lid": {},
+    "Card": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "two places, the right one empty"
+  },
+  {
+   "name": "CameraBox",
+   "file": "CameraBox.fbx",
+   "planned": true,
+   "size": [
+    1.6,
+    2.2,
+    0.7
+   ],
+   "pivot": "middle at the wall (+z = room)",
+   "meshes": {
+    "Box": {},
+    "Door": {},
+    "Led": {},
+    "LedBad": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "hang the middle 4.2 high"
+  },
+  {
+   "name": "DrainPipe",
+   "file": "DrainPipe.fbx",
+   "planned": true,
+   "size": [
+    0.7,
+    10.0,
+    0.8
+   ],
+   "pivot": "foot, at the wall",
+   "meshes": {
+    "Pipe": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "one length = 10, put them on top of each other"
+  },
+  {
+   "name": "DrainFoot",
+   "file": "DrainFoot.fbx",
+   "planned": true,
+   "size": [
+    0.7,
+    1.6,
+    1.0
+   ],
+   "pivot": "foot, at the wall",
+   "meshes": {
+    "Pipe": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": ""
+  },
+  {
+   "name": "DrainTop",
+   "file": "DrainTop.fbx",
+   "planned": true,
+   "size": [
+    1.5,
+    1.8,
+    1.1
+   ],
+   "pivot": "foot, at the wall",
+   "meshes": {
+    "Pipe": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "box under the gutter"
+  },
+  {
+   "name": "CalendarFriday",
+   "file": "CalendarFriday.fbx",
+   "planned": true,
+   "size": [
+    1.3,
+    1.9,
+    0.06
+   ],
+   "pivot": "middle at the wall (+z = room)",
+   "meshes": {
+    "Page": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "Fridays 2 9 16 23 crossed out, the 30th empty"
+  },
+  {
+   "name": "CalendarShop",
+   "file": "CalendarShop.fbx",
+   "planned": true,
+   "size": [
+    1.3,
+    1.9,
+    0.06
+   ],
+   "pivot": "middle at the wall (+z = room)",
+   "meshes": {
+    "Page": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "the own calendar of the shop, stopped on the 9th"
+  },
+  {
+   "name": "TypeCabinet",
+   "file": "TypeCabinet.fbx",
+   "planned": true,
+   "size": [
+    4.6,
+    4.4,
+    2.4
+   ],
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Cabinet": {},
+    "Drawer": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "cabinet with cases of letters"
+  },
+  {
+   "name": "TypeCase",
+   "file": "TypeCase.fbx",
+   "planned": true,
+   "size": [
+    3.0,
+    0.2,
+    1.8
+   ],
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Case": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "one drawer of letters"
+  },
+  {
+   "name": "PaperReam",
+   "file": "PaperReam.fbx",
+   "planned": true,
+   "size": [
+    1.2,
+    0.3,
+    1.6
+   ],
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Ream": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": ""
+  },
+  {
+   "name": "PaperReams",
+   "file": "PaperReams.fbx",
+   "planned": true,
+   "size": [
+    2.6,
+    1.5,
+    1.8
+   ],
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Reams": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": ""
+  },
+  {
+   "name": "PaperPallet",
+   "file": "PaperPallet.fbx",
+   "planned": true,
+   "size": [
+    4.2,
+    3.2,
+    3.4
+   ],
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Stack": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "cover"
+  },
+  {
+   "name": "PaperRoll",
+   "file": "PaperRoll.fbx",
+   "planned": true,
+   "size": [
+    3.4,
+    2.2,
+    2.2
+   ],
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Roll": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "lies along x"
+  },
+  {
+   "name": "PaperRolls",
+   "file": "PaperRolls.fbx",
+   "planned": true,
+   "size": [
+    3.6,
+    3.9,
+    4.6
+   ],
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Rolls": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "three rolls, cover"
+  },
+  {
+   "name": "BeamBlack20",
+   "file": "BeamBlack20.fbx",
+   "planned": true,
+   "size": [
+    20,
+    1.3,
+    1.1
+   ],
+   "pivot": "middle of the upper side",
+   "meshes": {
+    "Beam": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": ""
+  },
+  {
+   "name": "BeamBlack10",
+   "file": "BeamBlack10.fbx",
+   "planned": true,
+   "size": [
+    10,
+    1.3,
+    1.1
+   ],
+   "pivot": "middle of the upper side",
+   "meshes": {
+    "Beam": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": ""
+  },
+  {
+   "name": "BeamBlackPost",
+   "file": "BeamBlackPost.fbx",
+   "planned": true,
+   "size": [
+    1.6,
+    18.7,
+    1.6
+   ],
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Post": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "under a beam at 20 high"
+  },
+  {
+   "name": "BeamBlackBrace",
+   "file": "BeamBlackBrace.fbx",
+   "planned": true,
+   "size": [
+    3.2,
+    3.2,
+    0.7
+   ],
+   "pivot": "inner corner under the beam",
+   "meshes": {
+    "Brace": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": ""
+  },
+  {
+   "name": "NameWall",
+   "file": "NameWall.fbx",
+   "planned": true,
+   "size": [
+    12.4,
+    5.0,
+    0.2
+   ],
+   "pivot": "foot, at the wall",
+   "meshes": {
+    "Frame": {},
+    "Painted": {},
+    "Half": {},
+    "Readable": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "show one of the three; foot 1.2 above the ground"
+  },
+  {
+   "name": "ShopFrontWhite",
+   "file": "ShopFrontWhite.fbx",
+   "planned": true,
+   "size": [
+    20,
+    13,
+    1.6
+   ],
+   "pivot": "middle of the foot, back at the wall",
+   "meshes": {
+    "Front": {},
+    "Door": {},
+    "Glass": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "the front of the shop, +z = street"
+  },
+  {
+   "name": "InkCans",
+   "file": "InkCans.fbx",
+   "planned": true,
+   "size": [
+    1.8,
+    0.9,
+    1.2
+   ],
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Cans": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": ""
+  },
+  {
+   "name": "DryingRack",
+   "file": "DryingRack.fbx",
+   "planned": true,
+   "size": [
+    3.6,
+    5.6,
+    2.8
+   ],
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Rack": {},
+    "Sheets": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "rack for wet prints"
+  },
+  {
+   "name": "ImposingTable",
+   "file": "ImposingTable.fbx",
+   "planned": true,
+   "size": [
+    6.0,
+    2.9,
+    3.4
+   ],
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Table": {}
+   },
+   "colliders": [],
+   "hinges": [],
+   "note": "stone table, cover"
+  }
+ ]
+}
