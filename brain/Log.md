@@ -964,3 +964,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28 Pill missing in his lobby = old server, no bug. Back to the videos: v12 with the animated Roblox end card sent.
 - 2026-12-28 End card decided: dark Roblox game card from his screenshot with 28 players. Video v13 sent.
 - 2026-12-28 Video v13 accepted, he uploads it himself.
+- 2026-12-28 TikTok study done (length ~22 s, 5 tags, friend hook, game name in the caption); details in The Horizon.
