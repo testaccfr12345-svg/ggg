@@ -11,7 +11,7 @@ RUNS = ["quiet", "loud", "falls", "wrong", "silent", "bags0", "bags2", "bags3", 
 OTHERS = ("BugReport", "there is no part H6", "Attempt to connect failed: Passed value is not a function", "Ui.image: nobody has the picture", "there is no gun R870 for men")
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 p.add_argument("runs", nargs="*")
-p.add_argument("--real", action="store_true"); p.add_argument("--place"); p.add_argument("--log", action="store_true"); p.add_argument("--trace", action="store_true"); p.add_argument("--shots", help="seconds: pictures of these moments, small"); p.add_argument("--look", default="light"); p.add_argument("--secs", type=float, default=900)
+p.add_argument("--real", action="store_true"); p.add_argument("--place"); p.add_argument("--log", action="store_true"); p.add_argument("--trace", action="store_true"); p.add_argument("--shots", help="seconds: pictures of these moments, small"); p.add_argument("--from", dest="start", help="name out of points of M6.lua: CONTINUE from there"); p.add_argument("--look", default="light"); p.add_argument("--secs", type=float, default=900)
 a = p.parse_args()
 place = Path(a.place) if a.place else core.SCRATCH / "runs/M6m/m6.rbxl"
 if not a.place:
@@ -21,7 +21,7 @@ if not a.place:
 lost = 0
 for r in a.runs or RUNS:
     kind = "real" if a.real else "puppets"
-    setup = f'workspace:SetAttribute("Bot", "{kind}")\nworkspace:SetAttribute("Run_", "{r}")\n' + ('workspace:SetAttribute("Trace", true)\n' if a.trace else "")
+    setup = f'workspace:SetAttribute("Bot", "{kind}")\nworkspace:SetAttribute("Run_", "{r}")\n' + ('workspace:SetAttribute("Trace", true)\n' if a.trace else "") + (f'workspace:SetAttribute("From", "{a.start}")\n' if a.start else "")
     t = time.time()
     for again in range(4):  # a picture that somebody is just writing breaks the start: once more
         try:

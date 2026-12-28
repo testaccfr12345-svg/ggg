@@ -9,7 +9,7 @@
 --   local p = Rules.pick(level, random)   p.pins = { { at = height, set, lift } } · p.now = number of the pin under the pick · p.busy = seconds the pick is off · p.turned 0..1 how far the lock gives
 --   p:want(0..1) where the thumb wants it · p:step(dt) -> event: "click" "soft" (a false one, level 3) "set" "slip" "fell" (one that was set) "done"
 -- DIAL  the wheel of a safe, 100 numbers, turned to and fro: right, left, right. Close to a number the needle trembles, on it the click is deeper. Stand still there and it falls.
---   local d = Rules.dial(level, random, { numbers } or nil, state or nil)   d.pos = number under the mark (0 to 100) · d.angle = turns of the wheel in numbers, without end · d.n = which number he looks for ·
+--   local d = Rules.dial(level, random, { numbers } or nil, state or nil)   state = { list, n, pos, angle, last = only up to this one } · d.pos = number under the mark (0 to 100) · d.angle = turns of the wheel in numbers, without end · d.n = which number he looks for ·
 --   d.way = 1 right, -1 left · d.near 0..1 how much the needle trembles · d.off = seconds the needle is off · d.list
 --   d:turn(numbers) + = to the right (with the clock: the numbers go down) · d:step(dt) -> event: "fell" "slip" "done" · d.ticks, d.deep = clicks since the last step · d:state() to go on later
 local Rules = {}
@@ -415,12 +415,13 @@ function Rules.dial(level, random, numbers, state)
 	local n = state and state.n or 1
 	local self = setmetatable({ level = L, list = list, lies = lies, n = n, way = n % 2 == 1 and 1 or -1, pos = state and state.pos or 0, angle = state and state.angle or 0,
 		v = 0, near = 0, off = 0, fast = 0, slips = 0, ticks = 0, deep = false, moved = 0 }, Dial)
+	self.last = state and state.last or #list
 	aim(self)
-	self.done = n > #list
+	self.done = n > self.last
 	return self
 end
 function Dial:state()
-	return { list = table.clone(self.list), n = self.n, pos = self.pos, angle = self.angle }
+	return { list = table.clone(self.list), n = self.n, pos = self.pos, angle = self.angle, last = self.last }
 end
 function Dial:turn(numbers)
 	if self.done then
@@ -488,7 +489,7 @@ function Dial:step(dt)
 		if self.held >= L.stay then
 			self.n += 1
 			self.near = 0
-			if self.n > #self.list then
+			if self.n > self.last then
 				self.done = true
 				return "done"
 			end

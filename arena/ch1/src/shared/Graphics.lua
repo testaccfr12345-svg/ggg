@@ -804,7 +804,7 @@ function Graphics.changed(fn)
 end
 
 -- behind the loading screen: looks at the test places and picks the level. Waits about two seconds
-function Graphics.pick()
+function Graphics.pick(over) -- over = function: true = it took too long, he plays already: hands off his camera
 	if not map then
 		return level
 	end
@@ -832,6 +832,10 @@ function Graphics.pick()
 		local times = {}
 		for _, cf in spots do
 			for i = 1, 22 do
+				if over and over() then
+					table.insert(times, 1 / 30)
+					break
+				end
 				camera.CFrame = cf
 				local dt = RunService.RenderStepped:Wait()
 				if i > 4 then
@@ -841,7 +845,9 @@ function Graphics.pick()
 		end
 		return times
 	end)
-	camera.CameraType, camera.CFrame = kind, place
+	if not (over and over()) then
+		camera.CameraType, camera.CFrame = kind, place
+	end
 	mode = "auto"
 	setLevel(n, true)
 	judge = Judge.new(n, held)

@@ -125,6 +125,23 @@ def model(name, cf, looks, scale=1.0, only=None, tint=None, move=None):
         put(pos * scale, uv, c, t, col, 1 - (s.get("tr") or 0), (1 if s.get("neon") or s.get("mat") == "Neon" else 0) | (2 if s.get("alpha") or min(IDS.get(name + "/" + mesh, {}).get("size", [1])) < 0.03 else 0) | (4 if s.get("alpha") else 0), name)
 
 
+MEN = json.loads((CH1 / "guns/world/men.json").read_text())
+
+
+def gun(name, k, mz, my, at):  # a gun of RS.GunShow on the wall, as the build step hangs it
+    if name == "Knife":
+        return [put(pos * k, uv, at * CF(r=np.array([[0, -1, 0], [0, 0, 1], [-1, 0, 0]], float)), tex("Knife_C"), (255, 255, 255), who="Knife") for pos, uv in geo("Knife").values()]
+    cf = at * CF((-mz * k, -my * k, 0), rot(0, 90, 0))
+    if name in ("AWM", "M4A1"):
+        rows = [("GunShow", x, x, 1) for x in {"AWM": ("AWM_A", "AWM_B"), "M4A1": ("M4_A", "M4_B")}[name]]
+    else:
+        real, d = {"UZI": 0.655, "AKM": 0.55, "R870": 0.55}.get(name, 0.52), MEN[name]
+        rows = [("MenGuns", name + "_" + x, d["look"], real) for x in ("Body", d["extra"])]
+    for m, mesh, skin, real in rows:
+        pos, uv = geo(m)[mesh]
+        put(pos * real * k, uv, cf, tex(skin + "_C"), (255, 255, 255), who=name)
+
+
 def front(t):
     x, z, nx, nz = t
     f = np.array([nx, 0, nz], float)
@@ -188,7 +205,9 @@ def world(visit, flags):
         elif n:
             s = e["stand"] if isinstance(e.get("stand"), tuple) else (1, 1, 1)
             box(s, cf * CF((0, s[1] / 2 if s[2] > 1 else 0, 0)), (128, 130, 132))
-        for q in e.get("parts", []):
+        if e.get("show"):
+            gun(*e["show"], cf)
+        for q in e.get("more", []) if e.get("show") else e.get("parts", []):
             if len(q) > 13 and q[13] >= 1:
                 continue
             c = cf * CF(q[4:7], rot(*q[7:10]))

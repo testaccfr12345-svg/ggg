@@ -23,7 +23,7 @@ local function call(name, fn, ...) -- a function that the module may not have
 	end
 	return nil
 end
-Late.wait({ "Mix", "City", "Graphics", "GunFx" }, 0) -- sound and light come when they are ready
+Late.wait({ "Mix", "City", "Graphics", "GunFx", "Flames" }, 0) -- sound, light and smoke come when they are ready
 
 local session = 0 -- new with every start, fall and end: what belongs to an older one stops
 local now = { phase = "menu", n = 0 }
@@ -189,6 +189,12 @@ end
 function SHOW.sound(a, o)
 	local where = a[3] and place(a[3]) or nil
 	call("Mix", "at", typeof(where) == "Instance" and where:IsA("Model") and (where.PrimaryPart or where:FindFirstChildWhichIsA("BasePart")) or where, a[2], next(o) and o or nil)
+end
+function SHOW.fx(a) -- what burns, smokes, flies, falls: { "fx", "fuse", THING }, all its words stand at the top of Flames
+	call("Flames", "word", a)
+end
+function SHOW.warm(a) -- a scene that comes soon: its people and pictures are loaded before it begins
+	call("Stage", "warm", a[2])
 end
 function SHOW.scene(a, o)
 	local id = a[2]
@@ -469,6 +475,9 @@ function PHASE.loading(info)
 	task.wait(0.36)
 	call("Menus", "close") -- the page he came from: an open menu would be a pause
 	safely("clean", clean)
+	if Menus.open() == true then -- he began by himself (a test, CONTINUE): a menu that stays open is a pause for ever
+		call("Menus", "close")
+	end
 	Control.reset()
 	remote:FireServer("dark")
 	Places.whole(info.map, 40, function()
@@ -477,13 +486,21 @@ function PHASE.loading(info)
 	if session ~= mine then
 		return
 	end
-	local through = false
+	local through, warm = false, info.warm == nil
 	task.spawn(function()
 		safely("Loader", Loader.run, o)
 		through = true
 	end)
-	local limit = os.clock() + 40 -- its own limit is 20 s
-	while not through and session == mine and os.clock() < limit do
+	if info.warm then -- the scene this part begins with, behind the same picture
+		task.spawn(function()
+			for _, id in ipairs(info.warm) do
+				safely("warm " .. tostring(id), Stage.warm, id)
+			end
+			warm = true
+		end)
+	end
+	local begun = os.clock()
+	while session == mine and (not through and os.clock() - begun < 40 or not warm and os.clock() - begun < 12) do -- the limit of the Loader itself is 20 s
 		task.wait()
 	end
 	if session == mine then

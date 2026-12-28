@@ -114,7 +114,7 @@ Scenes.m4_church2 = church(3, 41, { stand = "Row6", elena = ELENA, longer = { [1
 	[14] = { { "look", "ELENA", false }, { "walk", "ELENA", { "ElenaStep", "Row3Side" }, "fast" }, { "lead", "ELENA", secs = 0.8, hold = 2 }, { "pose", "ELENA", "sit_stool", seat = "Row3Side", late = 3 } },
 	M4_ELENA_05 = { { "look", "ELENA", "CamBoxTo" }, { "lead", "ELENA", secs = 0.8, hold = 1 } },
 	M4_ELENA_06 = { { "mood", "ELENA", "calm", late = 2.4 } },
-	M4_ELENA_07 = { { "mood", "ELENA", "sad" }, { "act", "ELENA", "shift", 1.8, late = 0.3 } },
+	M4_ELENA_07 = { { "mood", "ELENA", "sad" }, { "act", "ELENA", "nod", 0.9, late = 0.9 } },
 	M4_ELENA_08 = { { "look", "ELENA", "you", late = 0.5 } },
 	M4_ELENA_09 = { { "look", "ELENA", "CamBoxTo" }, { "act", "ELENA", "touch_head", 5.4, late = 0.6 } },
 	M4_ELENA_11 = { { "act", "ELENA", "shake_head", 1.2, late = 0.4 } },

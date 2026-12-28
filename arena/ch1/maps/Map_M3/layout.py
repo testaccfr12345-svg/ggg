@@ -135,12 +135,12 @@ box("BankTank", -122, -112.4, 58.4, 64, -115, -106.4, "Plastic")
 for x in (-121.6, -112.8):
     for z in (-114.6, -106.8): BARS.append([[x, 50, z], [x, 58.4, z], .4, "Metal", True])
 box("BankCrate", -118, -116, 50, 51.5, -111, -109, "Wood", "Props")
-# hotel: big letters on the roof. The T has fallen down, he stands where it was
+# store: big letters on the roof. The O has fallen down, he stands where it was
 for i, x in enumerate((-22.8, -19.1, None, -11.7, -8)):
     if x: box("HotelLetter" + "HOTEL"[i], x - 1.3, x + 1.3, 56.5, 61.5, -181, -180.5, "Trim", "Props")
 box("HotelRail", -24.4, -6.4, 56, 56.5, -181, -180.5, "Metal", "Props"); box("HotelLetterT", -18, -13, 56, 56.4, -192, -189.4, "Trim", "Props"); box("HotelCrate", -17.6, -15.6, 56, 57.5, -185.6, -183.7, "Wood", "Props")
 box("HotelHut", -25, -19, 56, 63, -199, -193, "LimeWhite")
-# theater: the long roof, he walks from end to end
+# depot: the long roof, he walks from end to end
 box("TheaterLight", 140, 158, 54, 55.4, -165, -158, "Metal")
 
 # ===== RUN. Each: name, x0 x1 z0 z1 top, wall. Openings of the rims = the way
@@ -359,8 +359,8 @@ for i, (n, x, y, z, lx, lz) in enumerate(G, 1): mark(f"Back{i}", x, y, z, lx, lz
 mark("CableTop", 55, 46, 182.6, 43, 228, To="CableEnd"); mark("CableEnd", 43, 39, 229, 43, 240)
 mark("Hold", 55.5, 30, 323.2, 55.5, 310); mark("Pulled", 55.5, 30, 327, 50, 333)
 # the men
-mark("M3_1", -117, 50, -108.4, 0, 2, Area="FAR1", Seat=1.5, Name="BANK"); mark("M3_2", -15.4, 56, -182.6, 0, 2, Area="FAR2", Name="HOTEL"); mark("M3_2_Sit", -16.6, 56, -183.6, 0, 2, Area="FAR2", Seat=1.5)
-mark("M3_3", 132, 54, -150.4, 0, 2, Area="FAR3", Name="THEATER"); mark("M3_3b", 164, 54, -150.4, 0, 2, Area="FAR3")
+mark("M3_1", -117, 50, -108.4, 0, 2, Area="FAR1", Seat=1.5, Name="BANK"); mark("M3_2", -15.4, 56, -182.6, 0, 2, Area="FAR2", Name="STORE"); mark("M3_2_Sit", -16.6, 56, -183.6, 0, 2, Area="FAR2", Seat=1.5)
+mark("M3_3", 132, 54, -150.4, 0, 2, Area="FAR3", Name="DEPOT"); mark("M3_3b", 164, 54, -150.4, 0, 2, Area="FAR3")
 mark("M3_4", 47.6, 37, 36, 56, 26); mark("M3_5", 59, 37, 37, 50, 37)
 mark("M3_6", 59, 37.75, 109, 54, 90, Flag="bellMiss"); mark("M3_7", 51.8, 39, 236, 43, 226, Flag="bellMiss")
 for n, pts in {"M3_4": [(51, 37, 33.6), (47.6, 37, 39)], "M3_5": [(42, 37, 42.4), (59.4, 37, 33.6)], "M3_6": [(58.5, 37.1, 107)], "M3_7": [(55, 39, 235.4)]}.items():

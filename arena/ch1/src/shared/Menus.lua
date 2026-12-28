@@ -545,7 +545,7 @@ function build.Missions(p)
 		c.side = function(self, by)
 			local i = table.find(p.list, self)
 			local to = i and p.list[i + by]
-			if to then
+			if to and to.part then -- left and right stay in the week, up and down also reach the buttons over it
 				Ui.choose(to)
 			end
 		end

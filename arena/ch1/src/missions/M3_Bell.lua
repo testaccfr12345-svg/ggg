@@ -141,6 +141,11 @@ function Bell.start()
 			task.wait(0.5)
 			local hud = player.PlayerGui:FindFirstChild("HitHUD")
 			local e = hud and hud:FindFirstChild("AimPressed")
+			if hud and not e then -- GunKit waits for it by this name, whoever makes it
+				e = Instance.new("BindableEvent")
+				e.Name, e.Parent = "AimPressed", hud
+				task.wait(0.1)
+			end
 			if play.alive and e and not player:GetAttribute("Aiming") then
 				e:Fire()
 			end
@@ -207,7 +212,6 @@ function Bell.start()
 			if hud and not e then -- the button AIM of Scope rings it, wherever it comes from
 				e = Instance.new("BindableEvent")
 				e.Name, e.Parent = name, hud
-				play:keep(e)
 			end
 			if e then
 				play:on(e.Event, fn)

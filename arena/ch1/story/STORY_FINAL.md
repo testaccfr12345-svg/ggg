@@ -60,7 +60,7 @@ All pure classic R6 avatars (owner, 28 Dec): straight blocks, tight clothes, no 
 |BODYGUARD|40, black suit, dark glasses, watch with a green dial|Never speaks|none|film, M4 (driver), M6|
 |FRIDAY|seen only as black suit, black gloves, black umbrella; no face|Friendly, in no hurry|Old, warm, clear, no accent, phone sound|M6, H6|
 |COUNTER_M, COUNTER_F|60 and 50, grey smocks, rubber finger caps|Tired, look down|Quiet, two different old voices|M5|
-|BETO LOADER NUEVO TITO FLACO RAFA MEMO|as Mission 1. NUEVO 21, too big jacket, comes back in M6|as Mission 1|as Mission 1; NUEVO young, breaking|M1, NUEVO M6|
+|BETO LOADER NUEVO TITO FLACO RAFA MEMO|as Mission 1. NUEVO 21, stubble on the chin, a jacket that belonged to a bigger man, comes back in M6|as Mission 1|as Mission 1; NUEVO a grown man, light and nervous, never a boy's voice|M1, NUEVO M6|
 |Guards|`GUARD_A` vest, `GUARD_B` flannel, `GUARD_C` hood; `SOLDIER` (approved v3); `HEAVY` size 1.12, canvas work jacket, black knitted cap, cloth over mouth and nose (no armour, no plate carrier: owner's rule)|Shouts only|Eight guard voices V1 to V8; never the same one twice among living men|M2 to M6|
 |CIV_M1 to M4, CIV_F1 to F4|market people in daylight colours|none|murmur bed|M3|
 
@@ -82,7 +82,7 @@ Beats, map and words stay. New: nine spoken lines.
 |M1_Y8|B11|after M7|Then go.|
 |M1_Y9|B12|before the lamp cord|Light.|
 
-Two small changes: in B7 the order is C4, Y4, C5b, C5, C6, Y5, and C5b always comes. `GameRules.GUN_KILLS = false`: the shot of the struggle goes past, Nuevo gives up and lives. If you finish him: flag `nuevoDead`. Two additions to the film: a black umbrella at the edge of the newspaper's fire photo; Marco's red cap, black thumbprint on the peak, lies on his tool cart (he wears it on photo 1).
+Two small changes: in B7 the order is C4, Y4, C5b, C5, C6, Y5, and C5b always comes. `GameRules.GUN_KILLS = false`: the shot of the struggle goes past, Nuevo gives up and lives. If you take him from behind before the fight: flag `nuevoDead`. Two additions to the film: a black umbrella at the edge of the newspaper's fire photo; Marco's red cap, black thumbprint on the peak, lies on his tool cart (he wears it on photo 1).
 
 ## 4. The hideout: map `Map_Hideout`, visits H1 to H6
 
@@ -98,7 +98,7 @@ Two small changes: in B7 the order is C4, Y4, C5b, C5, C6, Y5, and C5b always co
 Always there: guns, lane, photos, board, phone, cot or door to go on. Before each mission you peel the loader's price tape off one of Marco's tools and use it there. Sound `PLACE`: street or rain, the knocking sign.
 
 **H1, Saturday morning, 1:30.** *He hangs a gun where a wrench belongs.*
-Changed: Marco's red cart waits at the shutter. PUSH it onto its clean square in the ash. Hang up the work order, the newspaper, the calendar: crosses to the 23rd, then an **empty 30th**, then 7, 14, 21. The camera rests on it 2 s. Type `why are you helping me`. "Sleep first." Cot. Evening: "A friend has a van." "Rosa. She drives. Do not ask her things." U43, or U43b if Memo ran. Tool: bolt cutters, tape `12`. Two honks. RO1.
+Changed: Marco's red cart waits at the shutter. PUSH it onto its clean square in the ash. Hang up the work order, the newspaper, the calendar: crosses to the 23rd, then an **empty 30th**, then 7, 14, 21. The camera rests on it 2 s. Type `why are you helping me`. "Sleep first." Cot. Midnight: "A friend has a van." "Rosa. She drives. Do not ask her things." U43, or U43b if Memo ran. Tool: bolt cutters, tape `12`. Two honks. RO1.
 
 **H2, Sunday, 04:00 and 10:30, 2:00.** *Somebody is outside, and somebody was inside.*
 1. White salt steps lead from the shutter to the cot. On the cot lies a long case. Type `you were in here`. "The back door does not lock."
@@ -121,7 +121,7 @@ Changed: second lamp, laptop, radio. The cap goes on the empty hook. Beside your
 *She sits down on Marco's stool.*
 YOU: Not there.
 *She is up at once, and pushes her papers straight.*
-YOU: You see it before. Who's next.
+YOU: You know who's next. Before it burns.
 ELENA: Sometimes.
 YOU: You warn them?
 ELENA: Then they know I'm there.
@@ -149,9 +149,9 @@ SAL: He stood on my side and watched it.
 SAL: I pulled my blinds down.
 *He packs food and the cans into a paper bag.*
 SAL: I made it slow. That night. Your food.
-YOU: What?
-SAL: Marco rang me. He said, make it slow.
-5. CARRY the bag back. In the shop the light flickers. It still stands. This time the bag gets there. Elena is back, looks at the vise, then at you. He puts food on her side of the bench and says nothing. Tool: pliers, tape `7`.
+YOU: There was a line.
+SAL: Marco called me. He said, make it slow.
+5. CARRY the bag back. In the shop the light flickers. It still stands. This time the bag gets there. Elena is back, looks at the vise, then at you. He puts food on her side of the bench and says nothing. Tool: pliers, tape `7`. Black for 2 s, caption FRIDAY, Ten at night.
 
 **H6, Saturday the 29th, before dawn:** chapter 10.
 
@@ -175,12 +175,12 @@ SAL: Marco rang me. He said, make it slow.
 |---|---|---|---|---|---|---|---|---|
 |2.1 `fence`|DOCKROAD|start|look round the van; sticker `...CO'S AUTO`, half scratched off. CUT the fence|none|RO2. ROSA "They know the van." YOU "Turn it off." ROSA "I never turn it off." RO3|enter SALTYARD|FENCE|PLACE: water|
 |2.2 `salt`|SALTYARD|enter|crouch on the boards|GOYO, M2_1 (G)|M2_1 "Goyo. Stop that." GOYO "Stop what." Caption SALT / It keeps every step.|enter RAMP|-|PLACE; the hum|
-|2.3 `lamp`|RAMP|enter|press the switch, he comes to fix it, take him|M2_2 (G)|grey MARCO "Lights off, little brother." M2_2 "Damn fuse. Again."|he is down or passed|RAMP|QUIET|
+|2.3 `lamp`|RAMP|enter|press the switch, he comes to fix it, take him|M2_2 (G)|grey MARCO "Lights off, little brother." M2_2 "Stupid fuse. Again."|he is down or passed|RAMP|QUIET|
 |2.4 `hall`|HALL|enter|pull lamp cords, cross. OPEN the crate with new nails (must): brown rifles, stuck bolts, salt in the grease|M2_3 to M2_5 (S, flashlights)|M2_4 "Who keeps doing that?"|crate read|-|PULSE: ship's engine|
-|2.5 `locker`|LOCKER|enter|TAKE the silenced pistol, tag `FOR FRIDAY`. Shoot out the stair lamp|M2_6 (S) on the stairs|UNKNOWN "Now they can not hear you."|stair top|LOCKER|QUIET|
+|2.5 `locker`|LOCKER|enter|TAKE the silenced pistol, tag `FOR FRIDAY`. Shoot out the stair lamp|M2_6 (S) on the stairs|UNKNOWN "Now they cannot hear you."|stair top|LOCKER|QUIET|
 |2.6 `office`|OFFICE|door|**Scene 1**. Then TAKE envelope `BROTHER`: 19 pictures and **photo 2**|CONTA, NEPHEW|scene 1|both gone|OFFICE|SILENCE, wind in the tin roof|
 |2.7 `cage`|CAGE|enter|three charges: HOLD 1.5 s each till red. Take an AK from the rack: the only clean one|none|UNKNOWN "Four minutes. Walk."|third charge|CAGE|ticking|
-|2.8 `night`|HALL|after CAGE|from the gallery you see Conta and the nephew pass the men at the truck. Then the clock jumps 3:10 to 1:20 and all lamps come on|M2_7, M2_8 (S)|M2_7 "You're early." CONTA "Night."|enter QUAY|-|ticking, faster|
+|2.8 `night`|HALL|after CAGE|from the gallery you see Conta and the nephew pass the men at the truck. Then the clock jumps 3:10 to 1:20 and all lamps come on|M2_7, M2_8 (S)|M2_7 "You are early." CONTA "Night."|enter QUAY|-|ticking, faster|
 |2.9 `quay`|QUAY|enter|fight to the van|M2_9 to M2_12 (S); +2 if `heldRing`; +2 if `memoRan`|UNKNOWN "Out. Now." Two honks|in the van|QUAY|PULSE fast|
 |2.10 `van`|-|van|PULL the door, it sticks|Rosa|YOU "It sticks." ROSA "I know."|film|end|the ticking stops|
 
@@ -244,8 +244,8 @@ CONTA: Get your jacket.
 
 ## 6. M3 HIS EYES (Sunday, 11:45, bright and windy)
 
-**Goal:** find the man under Marco's cap and catch him. **To YOU:** the only one who really looked at him for three weeks works for Vargo. Card: "Five red caps. One of them was Marco's."
-**Objectives:** OPEN THE CASE · THREE MEN ON THE ROOFS · FIND MARCO'S CAP · DO NOT LOSE HIM
+**Goal:** find the man under Marco's cap and catch him. **To YOU:** the only one who really looked at him for three weeks works for Vargo. Card: "Sundays at noon. One red cap."
+**Objectives:** OPEN THE CASE · FIND THREE MEN ON THE ROOFS · SHOOT ON THE BELL · FIND MARCO'S CAP · DO NOT LOSE HIM · READ HIS NOTEBOOK
 
 |Area|Size|Note|
 |---|---|---|
@@ -259,9 +259,9 @@ CONTA: Get your jacket.
 |---|---|---|---|---|---|---|---|---|
 |3.1 `case`|LAUNDRY|start|OPEN: binoculars, rifle|none|UNKNOWN "Three men guard him. Find them first."|glass up|CASE|PLACE: market, wind|
 |3.2 `three`|LAUNDRY|glass|stay on each lookout 1.5 s|M3_1 to M3_3 (S)|UNKNOWN "I ring. You shoot."|all marked|-|market|
-|3.3 `bell`|LAUNDRY|12:00|shoot on the strokes. In the bell tower: two hands on a rope, a green scarf|same|grey MARCO "Hold it still."|three down, or first miss|BELL|only the bell|
+|3.3 `bell`|LAUNDRY|12:00|First the binoculars: in the bell tower two hands on a rope, a green scarf. Then the rifle, and the square is empty: shoot on the strokes|same|grey MARCO "Hold it still."|three down, or first miss|BELL|only the bell|
 |3.4 `caps`|SQUARE|last stroke|rifle goes down by itself; binoculars. Stay on a man 1 s: two words appear (`Feeds pigeons.`, *writer* x 6)|14 civilians, SPY|YOU "There's five of them." At the stall, on Marco's frame: YOU "That's us." A woman, green scarf, phone in hand; UNKNOWN "Not her. The cap." On the thumbprint: YOU "That's his."|cap found|-|market, dull|
-|3.5 `seen`|LAUNDRY|cap found|he lifts his phone. Yours buzzes: you, on this roof, a second old. Everything is quiet. He runs|SPY|picture with the yellow awning in its corner|3 s|RUN|SILENCE|
+|3.5 `seen`|LAUNDRY|cap found|he lifts his phone. Tito's phone buzzes in your pocket: you, on this roof, a second old. Everything is quiet. He runs|SPY|picture with the yellow awning in its corner|3 s|RUN|SILENCE|
 |3.6 `run`|RUN|control|chase, 70 s|SPY, M3_4, M3_5 (G)|M3_4 "¡Ahí está!"|enter SHELL|half way|PULSE fast: your steps on tin|
 |3.7 `hold`|SHELL|he jumps short|**Scene 2**|SPY, UZI|scene 2|he leaves|SHELL|wind|
 |3.8 `book`|SHELL|he is gone|TAKE the Uzi. READ his notebook. Answer her|none|UNKNOWN "What did he say?" The only answer: `nothing`. "Good."|answer sent|end|wind|
@@ -307,7 +307,7 @@ SPY: Tuesday you talked to his door. ...I didn't write that down.
 ## 7. M4 THE TRAP? (Sunday, 23:30 or 24:00, rain)
 
 **Goal:** meet UNKNOWN. **To YOU:** he says aloud what he did that night. Card: "Level two. No signal below the ramp."
-**Objectives:** FIND HER CAR · HOLD OUT · GET IN THE VAN · THE CHURCH
+**Objectives:** FIND THE CAR · HOLD OUT · GET IN THE VAN · GO INTO THE CHURCH
 
 |Area|Size|Note|
 |---|---|---|
@@ -322,7 +322,7 @@ SPY: Tuesday you talked to his door. ...I didn't write that down.
 |4.1 `booth`|BOOTH|start|TAKE the car key with a `2`; three other keys hang there. PRESS: far below a car blinks and honks|none|UNKNOWN (before the bars go) "The key is in the booth."|enter DECK|BOOTH|PULSE: garage fan|
 |4.2 `car`|DECK|enter|follow the blink. Its inside light is on. On the seat: Marco's cap. TAKE|none seen; if `early`: M4_1, M4_2 (G) look for their places, take them quietly|none|cap taken|CAP|fan|
 |4.3 `taps`|DECK|cap|the fan stops, the tubes go out. In a black car a window stands open a finger, a pale brim. Tik. Tik. Tik. The hat walks up the exit stair, not fast. PRESS: in the blink six men stand between the cars|M4_1 to M4_4 (G), M4_5, M4_6 (S); SPY by the stair, eyes on the floor|none|first shot|-|SILENCE, taps|
-|4.4 `hold`|DECK|shot|hold out|the six|M4_1 "Shoot the lights!"|1:20 or all down|HOLD|PULSE fast|
+|4.4 `hold`|DECK|shot|hold out|the six|M4_1 "The lights! Get the lights!"|1:20 or all down|HOLD|PULSE fast|
 |4.5 `rows`|DECK|then|second wave; the emergency tubes die row by row. Two honks below|M4_7 to M4_10 (S), HEAVY M4_11: take his shotgun|M4_11 "Walk him out."|1:20 more (45 s less if `toldHer`)|ROWS|PULSE fast|
 |4.6 `van`|DECK|time|film 8 s: the van breaks through the barrier, backwards. Run, jump, KICK the door|Rosa|ROSA "Get in. Get IN."|in the van|VAN|engine|
 |4.7 `ride`|STREETLOOP|van|shoot radiators out of the back|2 cars (1 if `letGo`), then the black car, rear seat empty, BODYGUARD at the wheel|ROSA "Left." "Hold on." "Tires. Only the tires."|black car stops|BRIDGE|tires, guns|
@@ -343,13 +343,13 @@ ELENA: You stand there every night.
 YOU: Turn around.
 *She does. Ink on two fingers: the hands from the rope.*
 ELENA: Elena.
-*Clack. Dark, the sound from the garage. Your pistol is up.*
+*Clack. Dark, the sound from the garage. Your pistol is up, at the door, not at her.*
 ELENA: It's only the light. It wants a coin.
 *A coin. Clack. Light.*
 YOU: You weren't there.
 ELENA: I wrote you. Eight minutes before.
 ELENA: My husband had a print shop.
-ELENA: He came on a Friday. Daniel said no. He was so proud.
+ELENA: He came on a Friday. Daniel said no. In his good shirt.
 ELENA: That night he sent me out for envelopes.
 ELENA: We had a whole shelf of envelopes.
 ELENA: Then he called me. He didn't speak. He left it on.
@@ -384,7 +384,7 @@ ROSA: Elena. We have to go.
 ## 8. M5 HIS MONEY (Thursday the 27th, 22:40, dry, still)
 
 **Goal:** three bags out of the house where the street's Fridays lie. **To YOU:** the safe opens on the day his brother died. Card: "A white front. The name is still under the paint."
-**Objectives:** GET IN · GIVE HER EYES · OPEN THE SAFE · CARRY THREE BAGS
+**Objectives:** GET IN · FIND THE GREY BOX · OPEN THE SAFE · CARRY THREE BAGS
 
 |Area|Size|Note|
 |---|---|---|
@@ -421,8 +421,8 @@ The case has places for two pistols, one empty; card: `20 years. Thank you.` On 
 
 ## 9. M6 VARGO (Friday the 28th, 23:05 to 0:00, storm)
 
-**Goal:** go up through the dark to the man who had Marco's lamp switched off. **To YOU:** he gets him, and it is not enough. Card: "One switch in the cellar. Four lamps upstairs."
-**Objectives:** THE ROOF · INTO THE HOUSE · LIGHTS OFF · FIND VARGO
+**Goal:** go up through the dark to the man who had Marco's lamp switched off. **To YOU:** he gets him, and it is not enough. Card: "Every window on the hill is lit."
+**Objectives:** CLEAR THE ROOF · GET INTO THE HOUSE · LIGHTS OFF · FIND VARGO
 
 |Area|Size|Note|
 |---|---|---|
@@ -448,8 +448,8 @@ The case has places for two pistols, one empty; card: `20 years. Thank you.` On 
 |6.9 `friday`|STUDY|after|**Scene 4**|VARGO, FRIDAY, Rosa, ELENA|scene 4|black|end|rain, clock|
 
 **Men less:** each bag from M5 takes two: 1: M6_6, M6_9. 2: M6_12, M6_13. 3: M6_14, M6_15: "Bring a light." and nobody comes. Vargo says it once more, quieter. The burnt guns: M6_5 to M6_9 carry pistols only. Noise in HALLM brings FLOOR1 down to you: loud way.
-**BODYGUARD:** health 220. He never enters the light of a lamp; he puts one out in 3 s, his watch glows green 0.8 s before he strikes. After the fourth lamp he has nowhere to stand.
-**VARGO:** health 3 x 150. *1, dark:* he is not under the hat. Three taps show where he sits, dust jumps on the wood; 2.5 s after the third he shoots twice at your last place, then changes his. Seven rounds, reload 2.5 s. *2:* two men with flashlights light him up for you. *3, BALCONY:* no cover, lightning, he walks toward you and shoots until the gold pistol slides from his hand in the rain. No FIRE button from here on. He walks past you and sits down by himself.
+**BODYGUARD:** health 220. He never enters the light of a lamp; he puts one out in 3 s, 1.2 s before he strikes his watch throws a green shine on the lamp and on your hands. After the fourth lamp he has nowhere to stand.
+**VARGO:** health 3 x 150. *1, dark:* he is not under the hat. Three taps show where he sits, dust jumps on the wood; 2.5 s after the third he shoots twice at your last place, then changes his. Seven rounds, reload 2.5 s. *2:* two men with flashlights light him up for you. *3, BALCONY:* no cover, lightning, he walks toward you and shoots until the gold pistol slides from his hand in the rain. No FIRE, KNIFE, GRAB or fist from here on; one hand stays flat on his waistcoat. He walks past you and sits down by himself.
 **Photo 6:** Marco at his bench, unaware. Vargo's hand: `Good mechanic. Ask him once more?` Under it another hand: `No.`
 
 ### Scene 4. VARGO (110 s; your eyes)
@@ -488,7 +488,7 @@ YOU: No.
 *Thunder over the house. A second later the same thunder, out of the phone.*
 FRIDAY: He told me you never cross the street.
 *Click.*
-ELENA *(radio)*: That voice... he was there when my husband died.
+ELENA *(radio)*: That voice... he was there the night I lost my husband.
 YOU: Who is he?
 ELENA: He held his umbrella over me.
 *Rosa stands in the door, wet to the knees. She came in. She lays the hat over his face.*
@@ -521,7 +521,7 @@ Then the hideout stays open. All six photos: a line in your writing, `left it cr
 |---|---|
 |Chain, nut|ash (film), your neck, Vargo's finger, the sign (H6)|
 |Red cap|the cart (film), Sal names it (H2), spy, yard (M3), car seat (M4), its hook (H4)|
-|Tito's phone|M1, Conta's desk, picture twenty (H2), `that was the third door` (M6)|
+|Tito's phone|M1, Conta's desk, picture twenty (H2), picture twenty-one (M3), `that was the third door` (M6)|
 |Two red cans|film, `food for two` (M3), Sal's counter, home (H5)|
 |Price tapes|12 cutters M2, 6 strap M3, 5 torch M4, 4 stethoscope M5, 7 pliers M6, 100 wrench H6|
 |White van|work order, sticker (M2), doors stick (M2, M4), photo 5, engine off (M6)|
@@ -544,6 +544,8 @@ Then the hideout stays open. All six photos: a line in your writing, `left it cr
 8. No instruments. States: `PLACE`, `QUIET`, `PULSE` (a machine of the place), `PULSE fast`, `SILENCE`; M1 keeps its own. When the pulse stops, something is wrong.
 9. Guards take you for one of theirs first; they fear Vargo more than you. No pain or death voices.
 10. Line ids: `<part>_<speaker>_<number>` in the order of this file, e.g. `M2_CONTA_01`, `H5_SAL_03`; texts `M3_U01`.
+11. Who gives up, runs away or goes home cannot be hurt; the gun sinks by itself.
+12. A hint comes the first time at the moment it is needed, not only after a fall.
 
 ## 13. Style sheet: 12 do and do not
 

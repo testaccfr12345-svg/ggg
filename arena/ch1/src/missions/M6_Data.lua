@@ -44,8 +44,8 @@ local men = {
 	M6_6G = on("Gunman", "garden", { gun = "USP", model = "GUARD_B", light = true, mark = "M6_6" }),
 	M6_16 = on("Soldier", "garden", { gun = "AKM", mark = "M6_5S", post = 7 }),
 	-- 6.5
-	M6_7 = on("Soldier", "pair", { gun = "USP", light = true }), M6_8 = on("Soldier", "pair", { gun = "USP", light = true }),
-	M6_9S = on("Soldier", "hall", { gun = "USP", light = true, mark = "M6_9" }), M6_10 = on("Heavy", "hall", { gun = "R870" }),
+	M6_7 = on("Soldier", "pair", { gun = "USP", light = true, mark = "HallA3", k = 0.7, skill = 0.5 }), M6_8 = on("Soldier", "pair", { gun = "USP", light = true, k = 0.7, skill = 0.5 }),
+	M6_9S = on("Soldier", "hall", { gun = "USP", light = true, mark = "M6_9", k = 0.7, skill = 0.5 }), M6_10 = on("Heavy", "hall", { gun = "R870", skill = 0.7 }),
 	-- 6.6
 	M6_11 = on("Soldier", "floor", { gun = "AKM" }), M6_12 = on("Soldier", "floor2", { gun = "AKM" }), M6_13 = on("Soldier", "floor2", { gun = "AKM", light = true }),
 	-- 6.7
@@ -63,7 +63,7 @@ return {
 	loops = {
 		M6_1 = round("RoofA", { 1, 4 }, 9, 14), M6_2 = round("RoofB", { 1, 2 }, 9, 14), M6_3 = round("RoofB", { 3, 1 }, 3, 3), M6_4 = round("RoofD", { 1, 3 }, 6, 10),
 		M6_5 = round("GardenA", { 1, 2, 3, 4, 5 }, 2, 5), M6_6G = round("GardenB", { 1, 2, 3, 4, 5 }, 2, 5),
-		M6_7 = round("HallA", { 1, 2, 3, 4, 5, 6 }, 1.5, 4), M6_8 = round("HallB", { 1, 2, 3, 4 }, 1.5, 4), M6_9S = round("HallC", { 1, 2, 3, 4 }, 2, 5),
+		M6_7 = round("HallA", { 3, 4, 5, 6, 1, 2 }, 2.5, 5), M6_8 = round("HallB", { 1, 2, 3, 4 }, 1.5, 4), M6_9S = round("HallC", { 1, 2, 3, 4 }, 2, 5),
 		M6_13 = round("FloorA", { 1, 2, 3 }, 2, 5),
 	},
 	checkpoints = { { name = "HILL" }, { name = "GARDEN" }, { name = "KITCHEN" }, { name = "SWITCH" }, { name = "CARDS" }, { name = "LAMPS" }, { name = "STUDY" } },
@@ -82,7 +82,7 @@ return {
 		leverL = { beats = {} }, leverR = { beats = {} },
 		S1 = { paper = "sheet" }, S2 = { paper = "slip", reach = 9 }, -- behind the bed
 		cards = { paper = "cards", again = true, beats = { "cards" } },
-		photo6 = { photo = "photo6", beats = { "cards" } },
+		photo6 = { photo = "photo6", need = false, beats = { "cards" } },
 		longdoor = { beats = { "cards" } },
 		studydoor = { need = "lamp1,lamp2,lamp3,lamp4,guardDown", beats = { "lamps" } },
 		lamp1 = { again = true, need = "!lamp1", beats = { "lamps" } }, lamp2 = { again = true, need = "!lamp2", beats = { "lamps" } },

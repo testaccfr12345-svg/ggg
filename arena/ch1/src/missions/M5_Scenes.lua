@@ -38,7 +38,10 @@ function Scenes.hands(data)
 	local function need(name)
 		return require(RS:WaitForChild(name))
 	end
-	local Clock, Places, Use, Held, Voice, Control, Lines = need("Clock"), need("Places"), need("Use"), need("Held"), need("Voice"), need("Control"), need("Lines")
+	local Clock, Places, Use, Held, Voice, Control, Lines, HudText = need("Clock"), need("Places"), need("Use"), need("Held"), need("Voice"), need("Control"), need("Lines"), need("HudText")
+	if workspace:FindFirstChild("M5Hands") then -- somebody else has asked for this module a second time (a test): one pair of hands is enough
+		return
+	end
 	local Rules = need("FightRules")
 	for name, man in pairs(data.fists.man) do
 		Rules.MAN[name] = Rules.MAN[name] or man
@@ -178,7 +181,8 @@ function Scenes.hands(data)
 	local function guns() -- one hand for the bag, one for the Desert Eagle: nothing else comes up
 		local c = player.Character
 		local tool = c and c:FindFirstChildOfClass("Tool")
-		if flag("carry") and tool and tool.Name ~= "Desert Eagle" and Control.free("arms") then
+		if flag("carry") and not (tool and tool.Name == "Desert Eagle") and Control.free("arms") and os.clock() - (was.handAt or -9) > 0.6 then
+			was.handAt = os.clock()
 			Control.hand("Desert Eagle")
 		end
 	end
@@ -240,6 +244,7 @@ function Scenes.hands(data)
 				belt = nil
 			else
 				belt = Control.take("talk", { "act", "arms" }, { tag = "m5van", stay = true })
+				HudText.count("bags", false) -- counted
 			end
 		end
 		hand.CFrame = cam * CFrame.new(0.5, -1.05, -3) -- under the middle: the word must not cover the man he aims at
@@ -256,7 +261,7 @@ function Scenes.hands(data)
 			local s = math.min(1, v / 9)
 			local t = os.clock() * 7.4
 			local show = Control.free("camera")
-			bag:PivotTo(cam * CFrame.new(-1.6, -2.4 + 0.05 * s * math.sin(t * 2), -2.5) * CFrame.Angles(0.05 * s * math.sin(t), 0.12, 0.04 * s * math.cos(t)))
+			bag:PivotTo(cam * CFrame.new(-1.95, -2.5 + 0.05 * s * math.sin(t * 2), -2.5) * CFrame.Angles(0.05 * s * math.sin(t), 0.12, 0.04 * s * math.cos(t)))
 			for _, p in ipairs(bag:GetDescendants()) do
 				if p:IsA("BasePart") then
 					p.LocalTransparencyModifier = show and 0 or 1

@@ -40,8 +40,9 @@ end
 local function heard(key, list) -- the same, but what a fall has cut off he hears again
 	return function(G)
 		if not told[key] then
+			local since = G.since
 			G.play(list)
-			if G.wait(0) then
+			if G.since == since and not game:GetService("Players"):GetPlayers()[1]:GetAttribute("Down") then
 				told[key] = true
 			end
 		end
@@ -405,7 +406,7 @@ return {
 					G.play({ { "flag", "roof" } })
 				end
 			end, goal(1), { "music", "PLACE" }, { "spawn", "ROSA", "M5_1", "COUNTER_M", "COUNTER_F", "M5_2" }, { "order", "ROSA", "ride", "Van", "SeatD" }, { "order", "COUNTER_M", "sit", "COUNTER_M", "sit_chair" }, { "order", "COUNTER_F", "sit", "COUNTER_F", "sit_chair" },
-				{ "act", "COUNTER_M", "type", 1 }, { "caption", "card" }, function(G)
+				{ "act", "COUNTER_M", "type", 1 }, function(G)
 					G.run({ { "order", "M5_2", "guard", "M5_2_1" }, { "wait", 1.5 }, heard("rosa", { { "look", "ROSA", "you" }, { "talk", "ROSA", { "M5_ROSA_02", "M5_YOU_13", "M5_ROSA_03" } } }), function()
 						G.my.free = true
 					end, { "wait", 0.8 }, { "look", "ROSA", false } })
@@ -790,7 +791,7 @@ return {
 				for _, who in ipairs({ "M5_2", "M5_5", "M5_4", "M5_3" }) do
 					if not G.fell[who] and G.alive("w1") + G.alive("yard") + more < 6 then
 						more += 1
-						G.play({ { "wait", 1.5 }, { "spawn", who }, { "order", who, "attack" } })
+						G.play({ { "wait", 6 }, { "spawn", who }, { "order", who, "attack" } })
 					end
 				end
 			end },

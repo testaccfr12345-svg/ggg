@@ -135,9 +135,9 @@ function Kit.bend(eye) -- once per shot, before the spread
 	return eye
 end
 function Kit.shot(G, from, dir)
-	local left, skip = G.Range, nil
+	local left, skip, at = G.Range, nil, from -- the server wants to know where the eye was, also for the second man
 	for _ = 1, G.Pierce or 1 do
-		local hit = Kit.cast(from, dir * left, skip)
+		local hit = Kit.cast(at, dir * left, skip)
 		if not hit then
 			return
 		end
@@ -148,7 +148,7 @@ function Kit.shot(G, from, dir)
 		end
 		GunHit.send(G, model, hum, { hit }, from, dir)
 		left -= hit.Distance
-		from, skip = hit.Position, model
+		at, skip = hit.Position, model
 		if left <= 1 then
 			return
 		end

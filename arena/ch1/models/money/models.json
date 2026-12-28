@@ -3311,236 +3311,6 @@
    "note": "tyre marks along z"
   },
   {
-   "name": "StairDoor",
-   "file": "StairDoor.fbx",
-   "group": "garage",
-   "size": [
-    5.26,
-    8.0,
-    1.1178
-   ],
-   "low": [
-    -0.38,
-    -0.12,
-    -0.6578
-   ],
-   "high": [
-    4.88,
-    7.88,
-    0.46
-   ],
-   "foot": -0.12,
-   "triangles": 1218,
-   "pivot": "hinge, on the floor; opening x 0 to 4.5, y 0 to 7.5, middle of the wall at z 0",
-   "meshes": {
-    "Frame": {
-     "set": "MN_Doors",
-     "triangles": 398,
-     "size": [
-      5.26,
-      8.0,
-      0.92
-     ],
-     "offset": [
-      2.25,
-      3.88,
-      0.0
-     ]
-    },
-    "Door": {
-     "set": "MN_Doors",
-     "triangles": 544,
-     "size": [
-      4.5505,
-      7.6016,
-      0.8517
-     ],
-     "offset": [
-      2.2048,
-      3.8508,
-      -0.232
-     ]
-    },
-    "Lever": {
-     "set": "MN_Doors",
-     "triangles": 132,
-     "size": [
-      0.7304,
-      0.2,
-      0.1647
-     ],
-     "offset": [
-      3.8548,
-      3.3,
-      0.2124
-     ]
-    },
-    "PushBar": {
-     "set": "MN_Doors",
-     "triangles": 132,
-     "size": [
-      3.46,
-      0.34,
-      0.27
-     ],
-     "offset": [
-      2.35,
-      3.35,
-      -0.225
-     ]
-    },
-    "Glass": {
-     "color": [
-      168,
-      190,
-      180
-     ],
-     "transparency": 0.6,
-     "material": "Glass",
-     "triangles": 12,
-     "size": [
-      0.7,
-      2.48,
-      0.04
-     ],
-     "offset": [
-      3.35,
-      5.05,
-      0.0
-     ]
-    }
-   },
-   "textures": [
-    "MN_Doors"
-   ],
-   "colliders": [
-    {
-     "at": [
-      -0.12,
-      3.9,
-      0.0
-     ],
-     "size": [
-      0.3,
-      7.8,
-      0.9
-     ],
-     "yaw": 0
-    },
-    {
-     "at": [
-      4.62,
-      3.9,
-      0.0
-     ],
-     "size": [
-      0.3,
-      7.8,
-      0.9
-     ],
-     "yaw": 0
-    },
-    {
-     "at": [
-      2.25,
-      7.7,
-      0.0
-     ],
-     "size": [
-      5.1,
-      0.45,
-      0.9
-     ],
-     "yaw": 0
-    }
-   ],
-   "hinges": [
-    {
-     "mesh": "Door",
-     "at": [
-      0.0,
-      0.0,
-      0.12
-     ],
-     "with": [
-      "Lever",
-      "PushBar",
-      "Glass"
-     ],
-     "axis": [
-      0,
-      1,
-      0
-     ],
-     "kind": "turn",
-     "open": [
-      0,
-      -100
-     ],
-     "collider": {
-      "at": [
-       2.25,
-       3.75,
-       0
-      ],
-      "size": [
-       4.46,
-       7.44,
-       0.25
-      ]
-     },
-     "note": "opens to the front (+z)"
-    },
-    {
-     "mesh": "Lever",
-     "at": [
-      4.12,
-      3.3,
-      0.18
-     ],
-     "axis": [
-      0,
-      0,
-      1
-     ],
-     "kind": "turn",
-     "open": [
-      0,
-      35
-     ]
-    },
-    {
-     "mesh": "PushBar",
-     "at": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "kind": "slide",
-     "axis": [
-      0.0,
-      0.0,
-      1.0
-     ],
-     "open": [
-      0,
-      0.07
-     ],
-     "note": "pushed in from the inner side"
-    }
-   ],
-   "lights": [],
-   "tags": [
-    "Prop"
-   ],
-   "kind": "door",
-   "attributes": {
-    "Kind": "door"
-   },
-   "castShadow": true,
-   "note": "garage side = +z (STAIRS, B2), red push bar and closer on the inner side. Wire glass: light falls through"
-  },
-  {
    "name": "TicketMachine",
    "file": "TicketMachine.fbx",
    "group": "garage",
@@ -4561,6 +4331,392 @@
    "castShadow": true
   },
   {
+   "name": "CashBlock",
+   "file": "CashBlock.fbx",
+   "group": "money",
+   "size": [
+    3.4565,
+    0.5901,
+    1.1758
+   ],
+   "low": [
+    -1.7263,
+    -0.001,
+    -0.5879
+   ],
+   "high": [
+    1.7301,
+    0.5891,
+    0.5879
+   ],
+   "foot": -0.001,
+   "triangles": 1396,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Cash": {
+     "set": "MN_Cash",
+     "triangles": 1396,
+     "size": [
+      3.4565,
+      0.5901,
+      1.1758
+     ],
+     "offset": [
+      0.0019,
+      0.294,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "MN_Cash"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "kind": "cash",
+   "attributes": {
+    "Kind": "cash"
+   },
+   "castShadow": true,
+   "note": "60 bundles, for shelves and tables"
+  },
+  {
+   "name": "CashBundle",
+   "file": "CashBundle.fbx",
+   "group": "money",
+   "size": [
+    0.84,
+    0.1258,
+    0.3762
+   ],
+   "low": [
+    -0.42,
+    -0.001,
+    -0.1882
+   ],
+   "high": [
+    0.42,
+    0.1248,
+    0.188
+   ],
+   "foot": -0.001,
+   "triangles": 44,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Bundle": {
+     "set": "MN_Cash",
+     "triangles": 44,
+     "size": [
+      0.84,
+      0.1258,
+      0.3762
+     ],
+     "offset": [
+      0.0,
+      0.0619,
+      -0.0001
+     ]
+    }
+   },
+   "textures": [
+    "MN_Cash"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "kind": "",
+   "attributes": {},
+   "castShadow": true,
+   "note": "one bundle, 0.84 x 0.12 x 0.36. The band says ALDER 2000"
+  },
+  {
+   "name": "CashHeap",
+   "file": "CashHeap.fbx",
+   "group": "money",
+   "size": [
+    2.3171,
+    1.4745,
+    1.4815
+   ],
+   "low": [
+    -1.151,
+    -0.0082,
+    -0.7378
+   ],
+   "high": [
+    1.1661,
+    1.4663,
+    0.7437
+   ],
+   "foot": -0.0082,
+   "triangles": 1722,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Cash": {
+     "set": "MN_Cash",
+     "triangles": 1722,
+     "size": [
+      2.3171,
+      1.4745,
+      1.4815
+     ],
+     "offset": [
+      0.0076,
+      0.7291,
+      0.0029
+     ]
+    }
+   },
+   "textures": [
+    "MN_Cash"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "kind": "cash",
+   "attributes": {
+    "Kind": "cash"
+   },
+   "castShadow": true,
+   "note": "bundles as they fall: floor, tote, back of the van"
+  },
+  {
+   "name": "CashLoose",
+   "file": "CashLoose.fbx",
+   "group": "money",
+   "size": [
+    4.0883,
+    0.1523,
+    3.7881
+   ],
+   "low": [
+    -2.0933,
+    0.0069,
+    -1.9986
+   ],
+   "high": [
+    1.9949,
+    0.1592,
+    1.7895
+   ],
+   "foot": 0.0069,
+   "triangles": 300,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Notes": {
+     "set": "MN_Cash",
+     "triangles": 300,
+     "size": [
+      4.0883,
+      0.1523,
+      3.7881
+     ],
+     "offset": [
+      -0.0492,
+      0.0831,
+      -0.1046
+     ]
+    }
+   },
+   "textures": [
+    "MN_Cash"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "kind": "",
+   "attributes": {},
+   "castShadow": true,
+   "note": "15 loose notes on the floor, both sides visible"
+  },
+  {
+   "name": "CashSafe",
+   "file": "CashSafe.fbx",
+   "group": "money",
+   "size": [
+    2.6067,
+    3.0034,
+    1.5481
+   ],
+   "low": [
+    -1.3031,
+    0.979,
+    -0.9756
+   ],
+   "high": [
+    1.3036,
+    3.9824,
+    0.5725
+   ],
+   "foot": 0.979,
+   "triangles": 2345,
+   "pivot": "same as SafeBig: foot of the safe, middle",
+   "meshes": {
+    "Shelf1": {
+     "set": "MN_Cash",
+     "triangles": 871,
+     "size": [
+      2.6007,
+      0.7946,
+      1.536
+     ],
+     "offset": [
+      0.0033,
+      1.3763,
+      -0.1989
+     ]
+    },
+    "Shelf2": {
+     "set": "MN_Cash",
+     "triangles": 1012,
+     "size": [
+      2.6032,
+      0.8219,
+      1.5481
+     ],
+     "offset": [
+      -0.0015,
+      2.3949,
+      -0.2015
+     ]
+    },
+    "Shelf3": {
+     "set": "MN_Cash",
+     "triangles": 462,
+     "size": [
+      0.879,
+      0.9284,
+      1.5225
+     ],
+     "offset": [
+      0.7192,
+      3.5182,
+      -0.199
+     ]
+    }
+   },
+   "textures": [
+    "MN_Cash"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "kind": "cash",
+   "attributes": {
+    "Kind": "cash"
+   },
+   "castShadow": false,
+   "note": "three meshes: take them away one by one while the bags are filled"
+  },
+  {
+   "name": "CashStack",
+   "file": "CashStack.fbx",
+   "group": "money",
+   "size": [
+    0.8795,
+    0.8341,
+    0.9137
+   ],
+   "low": [
+    -0.4438,
+    -0.001,
+    -0.4389
+   ],
+   "high": [
+    0.4357,
+    0.8331,
+    0.4748
+   ],
+   "foot": -0.001,
+   "triangles": 402,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Cash": {
+     "set": "MN_Cash",
+     "triangles": 402,
+     "size": [
+      0.8795,
+      0.8341,
+      0.9137
+     ],
+     "offset": [
+      -0.004,
+      0.416,
+      0.0179
+     ]
+    }
+   },
+   "textures": [
+    "MN_Cash"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "kind": "",
+   "attributes": {},
+   "castShadow": true,
+   "note": "11 to 13 bundles"
+  },
+  {
+   "name": "CashTable",
+   "file": "CashTable.fbx",
+   "group": "money",
+   "size": [
+    5.7212,
+    0.6019,
+    2.1751
+   ],
+   "low": [
+    -2.9151,
+    -0.009,
+    -1.0317
+   ],
+   "high": [
+    2.8061,
+    0.5929,
+    1.1434
+   ],
+   "foot": -0.009,
+   "triangles": 2270,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Cash": {
+     "set": "MN_Cash",
+     "triangles": 2270,
+     "size": [
+      5.7212,
+      0.6019,
+      2.1751
+     ],
+     "offset": [
+      -0.0545,
+      0.2919,
+      0.0559
+     ]
+    }
+   },
+   "textures": [
+    "MN_Cash"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "kind": "cash",
+   "attributes": {
+    "Kind": "cash"
+   },
+   "castShadow": true,
+   "note": "lies on a table top of 6 x 2.5 (FoldingTable, top y 2.45). Free place for the MoneyCounter at x 0.35, z -0.55"
+  },
+  {
    "name": "CoatRail",
    "file": "CoatRail.fbx",
    "group": "money",
@@ -4870,6 +5026,56 @@
    "note": "top at y 2.45"
   },
   {
+   "name": "FridayEnvelope",
+   "file": "FridayEnvelope.fbx",
+   "group": "money",
+   "size": [
+    0.98,
+    0.08,
+    0.6416
+   ],
+   "low": [
+    -0.49,
+    0.0,
+    -0.4216
+   ],
+   "high": [
+    0.49,
+    0.08,
+    0.22
+   ],
+   "foot": 0.0,
+   "triangles": 58,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Envelope": {
+     "set": "MN_Cash",
+     "triangles": 58,
+     "size": [
+      0.98,
+      0.08,
+      0.6416
+     ],
+     "offset": [
+      0.0,
+      0.04,
+      -0.1008
+     ]
+    }
+   },
+   "textures": [
+    "MN_Cash"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "kind": "",
+   "attributes": {},
+   "castShadow": true,
+   "note": "the brown envelope a shop pays with, open, notes look out"
+  },
+  {
    "name": "LaundryCart",
    "file": "LaundryCart.fbx",
    "group": "money",
@@ -5002,6 +5208,74 @@
    "attributes": {},
    "castShadow": true,
    "note": "shop side = +z with the card NO CHANGE; shelves behind (y 0.35, 1.39, 2.42)"
+  },
+  {
+   "name": "Ledger",
+   "file": "Ledger.fbx",
+   "group": "money",
+   "size": [
+    1.0916,
+    0.12,
+    0.73
+   ],
+   "low": [
+    -0.525,
+    0.0,
+    -0.365
+   ],
+   "high": [
+    0.5666,
+    0.12,
+    0.365
+   ],
+   "foot": 0.0,
+   "triangles": 188,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Book": {
+     "set": "MN_Cash",
+     "triangles": 128,
+     "size": [
+      1.05,
+      0.0736,
+      0.73
+     ],
+     "offset": [
+      0.0,
+      0.0368,
+      0.0
+     ]
+    },
+    "Pen": {
+     "set": "MN_Cash",
+     "triangles": 60,
+     "size": [
+      0.4038,
+      0.049,
+      0.2838
+     ],
+     "offset": [
+      0.3647,
+      0.0955,
+      0.0869
+     ]
+    }
+   },
+   "textures": [
+    "MN_Cash"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "Prop"
+   ],
+   "kind": "paper",
+   "attributes": {
+    "Kind": "paper"
+   },
+   "castShadow": true,
+   "note": "the open book of the Fridays: Fri 7 with one line crossed out (Marco's), Fri 14 without it. A thing to look at (secret)"
   },
   {
    "name": "LockCut",
@@ -5474,6 +5748,182 @@
    "note": "comes from the left: steel and handle along -x, 3.1 long"
   },
   {
+   "name": "MoneyDoor",
+   "file": "MoneyDoor.fbx",
+   "group": "money",
+   "size": [
+    5.26,
+    7.88,
+    0.9536
+   ],
+   "low": [
+    -0.38,
+    0.0,
+    -0.46
+   ],
+   "high": [
+    4.88,
+    7.88,
+    0.4936
+   ],
+   "foot": 0.0,
+   "triangles": 1757,
+   "pivot": "hinge, on the floor; opening x 0 to 4.5, y 0 to 7.5, middle of the wall at z 0",
+   "meshes": {
+    "Frame": {
+     "set": "MN_Doors",
+     "triangles": 398,
+     "size": [
+      5.26,
+      7.88,
+      0.92
+     ],
+     "offset": [
+      2.25,
+      3.94,
+      0.0
+     ]
+    },
+    "Door": {
+     "set": "MN_Doors",
+     "triangles": 1227,
+     "size": [
+      4.6,
+      7.44,
+      0.8436
+     ],
+     "offset": [
+      2.2,
+      3.77,
+      0.0718
+     ]
+    },
+    "Lever": {
+     "set": "MN_Doors",
+     "triangles": 132,
+     "size": [
+      0.8109,
+      0.24,
+      0.2013
+     ],
+     "offset": [
+      3.8345,
+      3.3,
+      0.2456
+     ]
+    }
+   },
+   "textures": [
+    "MN_Doors"
+   ],
+   "colliders": [
+    {
+     "at": [
+      -0.12,
+      3.9,
+      0.0
+     ],
+     "size": [
+      0.3,
+      7.8,
+      0.9
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      4.62,
+      3.9,
+      0.0
+     ],
+     "size": [
+      0.3,
+      7.8,
+      0.9
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      2.25,
+      7.7,
+      0.0
+     ],
+     "size": [
+      5.1,
+      0.45,
+      0.9
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Door",
+     "at": [
+      0.0,
+      0.0,
+      0.16
+     ],
+     "with": [
+      "Lever"
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      -105
+     ],
+     "collider": {
+      "at": [
+       2.25,
+       3.75,
+       0.02
+      ],
+      "size": [
+       4.46,
+       7.44,
+       0.3
+      ]
+     },
+     "note": "opens to the front (+z)"
+    },
+    {
+     "mesh": "Lever",
+     "at": [
+      4.12,
+      3.3,
+      0.2
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      32
+     ],
+     "note": "pressed down"
+    }
+   ],
+   "lights": [],
+   "tags": [
+    "Prop"
+   ],
+   "kind": "door",
+   "attributes": {
+    "Kind": "door"
+   },
+   "castShadow": true,
+   "note": "wall 0.8 thick. Keypad: on the wall at x 5.35, y 3.7, front +z"
+  },
+  {
    "name": "PadlockBig",
    "file": "PadlockBig.fbx",
    "group": "money",
@@ -5679,6 +6129,236 @@
    "note": "along z, the one who pushes stands at the end with the red bar"
   },
   {
+   "name": "StairDoor",
+   "file": "StairDoor.fbx",
+   "group": "money",
+   "size": [
+    5.26,
+    7.88,
+    1.1178
+   ],
+   "low": [
+    -0.38,
+    0.0,
+    -0.6578
+   ],
+   "high": [
+    4.88,
+    7.88,
+    0.46
+   ],
+   "foot": 0.0,
+   "triangles": 1218,
+   "pivot": "hinge, on the floor; opening x 0 to 4.5, y 0 to 7.5, middle of the wall at z 0",
+   "meshes": {
+    "Frame": {
+     "set": "MN_Doors",
+     "triangles": 398,
+     "size": [
+      5.26,
+      7.88,
+      0.92
+     ],
+     "offset": [
+      2.25,
+      3.94,
+      0.0
+     ]
+    },
+    "Door": {
+     "set": "MN_Doors",
+     "triangles": 544,
+     "size": [
+      4.5505,
+      7.6016,
+      0.8517
+     ],
+     "offset": [
+      2.2048,
+      3.8508,
+      -0.232
+     ]
+    },
+    "Lever": {
+     "set": "MN_Doors",
+     "triangles": 132,
+     "size": [
+      0.7304,
+      0.2,
+      0.1647
+     ],
+     "offset": [
+      3.8548,
+      3.3,
+      0.2124
+     ]
+    },
+    "PushBar": {
+     "set": "MN_Doors",
+     "triangles": 132,
+     "size": [
+      3.46,
+      0.34,
+      0.27
+     ],
+     "offset": [
+      2.35,
+      3.35,
+      -0.225
+     ]
+    },
+    "Glass": {
+     "color": [
+      168,
+      190,
+      180
+     ],
+     "transparency": 0.6,
+     "material": "Glass",
+     "triangles": 12,
+     "size": [
+      0.7,
+      2.48,
+      0.04
+     ],
+     "offset": [
+      3.35,
+      5.05,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "MN_Doors"
+   ],
+   "colliders": [
+    {
+     "at": [
+      -0.12,
+      3.9,
+      0.0
+     ],
+     "size": [
+      0.3,
+      7.8,
+      0.9
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      4.62,
+      3.9,
+      0.0
+     ],
+     "size": [
+      0.3,
+      7.8,
+      0.9
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      2.25,
+      7.7,
+      0.0
+     ],
+     "size": [
+      5.1,
+      0.45,
+      0.9
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Door",
+     "at": [
+      0.0,
+      0.0,
+      0.12
+     ],
+     "with": [
+      "Lever",
+      "PushBar",
+      "Glass"
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      -100
+     ],
+     "collider": {
+      "at": [
+       2.25,
+       3.75,
+       0
+      ],
+      "size": [
+       4.46,
+       7.44,
+       0.25
+      ]
+     },
+     "note": "opens to the front (+z)"
+    },
+    {
+     "mesh": "Lever",
+     "at": [
+      4.12,
+      3.3,
+      0.18
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      35
+     ]
+    },
+    {
+     "mesh": "PushBar",
+     "at": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "kind": "slide",
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "open": [
+      0,
+      0.07
+     ],
+     "note": "pushed in from the inner side"
+    }
+   ],
+   "lights": [],
+   "tags": [
+    "Prop"
+   ],
+   "kind": "door",
+   "attributes": {
+    "Kind": "door"
+   },
+   "castShadow": true,
+   "note": "garage side = +z (STAIRS, B2), red push bar and closer on the inner side. Wire glass: light falls through"
+  },
+  {
    "name": "TensionTool",
    "file": "TensionTool.fbx",
    "group": "money",
@@ -5727,322 +6407,6 @@
    "attributes": {},
    "castShadow": false,
    "note": "in the lock: at (-1.12, -0.52, 0.04)"
-  },
-  {
-   "name": "CashBlock",
-   "file": "CashBlock.fbx",
-   "group": "money house",
-   "size": [
-    3.4565,
-    0.5901,
-    1.1758
-   ],
-   "foot": -0.001,
-   "triangles": 1396,
-   "pivot": "middle of the foot",
-   "meshes": {
-    "Cash": {
-     "set": "MN_Cash",
-     "triangles": 1396,
-     "size": [
-      3.4565,
-      0.5901,
-      1.1758
-     ],
-     "offset": [
-      0.0019,
-      0.294,
-      0.0
-     ]
-    }
-   },
-   "textures": [
-    "MN_Cash"
-   ],
-   "colliders": [],
-   "hinges": [],
-   "lights": [],
-   "tags": [],
-   "attributes": {
-    "Kind": "cash"
-   },
-   "castShadow": true,
-   "note": "60 bundles, for shelves and tables",
-   "kind": "cash"
-  },
-  {
-   "name": "CashBundle",
-   "file": "CashBundle.fbx",
-   "group": "money house",
-   "size": [
-    0.84,
-    0.1258,
-    0.3762
-   ],
-   "foot": -0.001,
-   "triangles": 44,
-   "pivot": "middle of the foot",
-   "meshes": {
-    "Bundle": {
-     "set": "MN_Cash",
-     "triangles": 44,
-     "size": [
-      0.84,
-      0.1258,
-      0.3762
-     ],
-     "offset": [
-      0.0,
-      0.0619,
-      -0.0001
-     ]
-    }
-   },
-   "textures": [
-    "MN_Cash"
-   ],
-   "colliders": [],
-   "hinges": [],
-   "lights": [],
-   "tags": [],
-   "attributes": {},
-   "castShadow": true,
-   "note": "one bundle, 0.84 x 0.12 x 0.36. The band says ALDER 2000",
-   "kind": ""
-  },
-  {
-   "name": "CashHeap",
-   "file": "CashHeap.fbx",
-   "group": "money house",
-   "size": [
-    2.3171,
-    1.4745,
-    1.4815
-   ],
-   "foot": -0.0082,
-   "triangles": 1722,
-   "pivot": "middle of the foot",
-   "meshes": {
-    "Cash": {
-     "set": "MN_Cash",
-     "triangles": 1722,
-     "size": [
-      2.3171,
-      1.4745,
-      1.4815
-     ],
-     "offset": [
-      0.0076,
-      0.7291,
-      0.0029
-     ]
-    }
-   },
-   "textures": [
-    "MN_Cash"
-   ],
-   "colliders": [],
-   "hinges": [],
-   "lights": [],
-   "tags": [],
-   "attributes": {
-    "Kind": "cash"
-   },
-   "castShadow": true,
-   "note": "bundles as they fall: floor, tote, back of the van",
-   "kind": "cash"
-  },
-  {
-   "name": "CashLoose",
-   "file": "CashLoose.fbx",
-   "group": "money house",
-   "size": [
-    4.0883,
-    0.1523,
-    3.7881
-   ],
-   "foot": 0.0069,
-   "triangles": 300,
-   "pivot": "middle of the foot",
-   "meshes": {
-    "Notes": {
-     "set": "MN_Cash",
-     "triangles": 300,
-     "size": [
-      4.0883,
-      0.1523,
-      3.7881
-     ],
-     "offset": [
-      -0.0492,
-      0.0831,
-      -0.1046
-     ]
-    }
-   },
-   "textures": [
-    "MN_Cash"
-   ],
-   "colliders": [],
-   "hinges": [],
-   "lights": [],
-   "tags": [],
-   "attributes": {},
-   "castShadow": true,
-   "note": "15 loose notes on the floor, both sides visible",
-   "kind": ""
-  },
-  {
-   "name": "CashSafe",
-   "file": "CashSafe.fbx",
-   "group": "money house",
-   "size": [
-    2.6067,
-    3.0034,
-    1.5481
-   ],
-   "foot": 0.979,
-   "triangles": 4146,
-   "pivot": "same as SafeBig: foot of the safe, middle",
-   "meshes": {
-    "Shelf1": {
-     "set": "MN_Cash",
-     "triangles": 1482,
-     "size": [
-      2.6007,
-      0.7946,
-      1.5363
-     ],
-     "offset": [
-      0.0033,
-      1.3763,
-      -0.1991
-     ]
-    },
-    "Shelf2": {
-     "set": "MN_Cash",
-     "triangles": 1842,
-     "size": [
-      2.6032,
-      0.8219,
-      1.5481
-     ],
-     "offset": [
-      -0.0015,
-      2.3949,
-      -0.2015
-     ]
-    },
-    "Shelf3": {
-     "set": "MN_Cash",
-     "triangles": 822,
-     "size": [
-      0.879,
-      0.9284,
-      1.5237
-     ],
-     "offset": [
-      0.7192,
-      3.5182,
-      -0.1996
-     ]
-    }
-   },
-   "textures": [
-    "MN_Cash"
-   ],
-   "colliders": [],
-   "hinges": [],
-   "lights": [],
-   "tags": [],
-   "attributes": {
-    "Kind": "cash"
-   },
-   "castShadow": false,
-   "note": "three meshes: take them away one by one while the bags are filled",
-   "kind": "cash"
-  },
-  {
-   "name": "CashStack",
-   "file": "CashStack.fbx",
-   "group": "money house",
-   "size": [
-    0.8795,
-    0.8341,
-    0.9137
-   ],
-   "foot": -0.001,
-   "triangles": 402,
-   "pivot": "middle of the foot",
-   "meshes": {
-    "Cash": {
-     "set": "MN_Cash",
-     "triangles": 402,
-     "size": [
-      0.8795,
-      0.8341,
-      0.9137
-     ],
-     "offset": [
-      -0.004,
-      0.416,
-      0.0179
-     ]
-    }
-   },
-   "textures": [
-    "MN_Cash"
-   ],
-   "colliders": [],
-   "hinges": [],
-   "lights": [],
-   "tags": [],
-   "attributes": {},
-   "castShadow": true,
-   "note": "11 to 13 bundles",
-   "kind": ""
-  },
-  {
-   "name": "CashTable",
-   "file": "CashTable.fbx",
-   "group": "money house",
-   "size": [
-    5.7212,
-    0.6019,
-    2.1751
-   ],
-   "foot": -0.009,
-   "triangles": 2265,
-   "pivot": "middle of the foot",
-   "meshes": {
-    "Cash": {
-     "set": "MN_Cash",
-     "triangles": 2265,
-     "size": [
-      5.7212,
-      0.6019,
-      2.1751
-     ],
-     "offset": [
-      -0.0545,
-      0.2919,
-      0.0559
-     ]
-    }
-   },
-   "textures": [
-    "MN_Cash"
-   ],
-   "colliders": [],
-   "hinges": [],
-   "lights": [],
-   "tags": [],
-   "attributes": {
-    "Kind": "cash"
-   },
-   "castShadow": true,
-   "note": "lies on a table top of 6 x 2.5 (FoldingTable, top y 2.45). Free place for the MoneyCounter at x 0.35, z -0.55",
-   "kind": "cash"
   },
   {
    "name": "CrtMonitor",
@@ -6139,46 +6503,6 @@
    "castShadow": true,
    "note": "Screen = own mesh, picture cell 9 of Screens (or a SurfaceGui, LightInfluence 0)",
    "kind": "screen"
-  },
-  {
-   "name": "FridayEnvelope",
-   "file": "FridayEnvelope.fbx",
-   "group": "money house",
-   "size": [
-    0.98,
-    0.08,
-    0.64
-   ],
-   "foot": 0.0,
-   "triangles": 58,
-   "pivot": "middle of the foot",
-   "meshes": {
-    "Envelope": {
-     "set": "MN_Cash",
-     "triangles": 58,
-     "size": [
-      0.98,
-      0.08,
-      0.64
-     ],
-     "offset": [
-      0.0,
-      0.04,
-      -0.1
-     ]
-    }
-   },
-   "textures": [
-    "MN_Cash"
-   ],
-   "colliders": [],
-   "hinges": [],
-   "lights": [],
-   "tags": [],
-   "attributes": {},
-   "castShadow": true,
-   "note": "the brown envelope a shop pays with, open, notes look out",
-   "kind": ""
   },
   {
    "name": "Keyboard",
@@ -6428,64 +6752,6 @@
    "castShadow": false,
    "note": "Screen = cell 10 of Screens or a SurfaceGui",
    "kind": "laptop"
-  },
-  {
-   "name": "Ledger",
-   "file": "Ledger.fbx",
-   "group": "money house",
-   "size": [
-    1.0916,
-    0.12,
-    0.73
-   ],
-   "foot": 0.0,
-   "triangles": 188,
-   "pivot": "middle of the foot",
-   "meshes": {
-    "Book": {
-     "set": "MN_Cash",
-     "triangles": 128,
-     "size": [
-      1.05,
-      0.0736,
-      0.73
-     ],
-     "offset": [
-      0.0,
-      0.0368,
-      0.0
-     ]
-    },
-    "Pen": {
-     "set": "MN_Cash",
-     "triangles": 60,
-     "size": [
-      0.4038,
-      0.049,
-      0.2838
-     ],
-     "offset": [
-      0.3647,
-      0.0955,
-      0.0869
-     ]
-    }
-   },
-   "textures": [
-    "MN_Cash"
-   ],
-   "colliders": [],
-   "hinges": [],
-   "lights": [],
-   "tags": [
-    "Prop"
-   ],
-   "attributes": {
-    "Kind": "paper"
-   },
-   "castShadow": true,
-   "note": "the open book of the Fridays: Fri 7 with one line crossed out (Marco's), Fri 14 without it. A thing to look at (secret)",
-   "kind": "paper"
   },
   {
    "name": "MoneyBag",
@@ -6792,182 +7058,6 @@
    "castShadow": true,
    "note": "number on the display is made of small glowing strokes",
    "kind": "counter"
-  },
-  {
-   "name": "MoneyDoor",
-   "file": "MoneyDoor.fbx",
-   "group": "money house",
-   "size": [
-    5.26,
-    8.0,
-    0.9536
-   ],
-   "low": [
-    -0.38,
-    -0.12,
-    -0.46
-   ],
-   "high": [
-    4.88,
-    7.88,
-    0.4936
-   ],
-   "foot": -0.12,
-   "triangles": 1757,
-   "pivot": "hinge, on the floor; opening x 0 to 4.5, y 0 to 7.5, middle of the wall at z 0",
-   "meshes": {
-    "Frame": {
-     "set": "MN_Doors",
-     "triangles": 398,
-     "size": [
-      5.26,
-      8.0,
-      0.92
-     ],
-     "offset": [
-      2.25,
-      3.88,
-      0.0
-     ]
-    },
-    "Door": {
-     "set": "MN_Doors",
-     "triangles": 1227,
-     "size": [
-      4.6,
-      7.44,
-      0.8436
-     ],
-     "offset": [
-      2.2,
-      3.77,
-      0.0718
-     ]
-    },
-    "Lever": {
-     "set": "MN_Doors",
-     "triangles": 132,
-     "size": [
-      0.8109,
-      0.24,
-      0.2013
-     ],
-     "offset": [
-      3.8345,
-      3.3,
-      0.2456
-     ]
-    }
-   },
-   "textures": [
-    "MN_Doors"
-   ],
-   "colliders": [
-    {
-     "at": [
-      -0.12,
-      3.9,
-      0.0
-     ],
-     "size": [
-      0.3,
-      7.8,
-      0.9
-     ],
-     "yaw": 0
-    },
-    {
-     "at": [
-      4.62,
-      3.9,
-      0.0
-     ],
-     "size": [
-      0.3,
-      7.8,
-      0.9
-     ],
-     "yaw": 0
-    },
-    {
-     "at": [
-      2.25,
-      7.7,
-      0.0
-     ],
-     "size": [
-      5.1,
-      0.45,
-      0.9
-     ],
-     "yaw": 0
-    }
-   ],
-   "hinges": [
-    {
-     "mesh": "Door",
-     "at": [
-      0.0,
-      0.0,
-      0.16
-     ],
-     "with": [
-      "Lever"
-     ],
-     "axis": [
-      0,
-      1,
-      0
-     ],
-     "kind": "turn",
-     "open": [
-      0,
-      -105
-     ],
-     "collider": {
-      "at": [
-       2.25,
-       3.75,
-       0.02
-      ],
-      "size": [
-       4.46,
-       7.44,
-       0.3
-      ]
-     },
-     "note": "opens to the front (+z)"
-    },
-    {
-     "mesh": "Lever",
-     "at": [
-      4.12,
-      3.3,
-      0.2
-     ],
-     "axis": [
-      0,
-      0,
-      1
-     ],
-     "kind": "turn",
-     "open": [
-      0,
-      32
-     ],
-     "note": "pressed down"
-    }
-   ],
-   "lights": [],
-   "tags": [
-    "Prop"
-   ],
-   "kind": "door",
-   "attributes": {
-    "Kind": "door"
-   },
-   "castShadow": true,
-   "note": "wall 0.8 thick. Keypad: on the wall at x 5.35, y 3.7, front +z"
   },
   {
    "name": "MonitorWall",

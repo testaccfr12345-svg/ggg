@@ -12128,7 +12128,7 @@ false
 ],
 "attr":{
 "Area":"FAR2",
-"Name":"HOTEL"
+"Name":"STORE"
 }
 },
 {
@@ -12160,7 +12160,7 @@ false
 ],
 "attr":{
 "Area":"FAR3",
-"Name":"THEATER"
+"Name":"DEPOT"
 }
 },
 {

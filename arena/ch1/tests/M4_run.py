@@ -10,8 +10,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "tools"))
 import build, core, play
 
+CLIENT = [f"{HERE / 'M4_bot.lua'}@1"]
 MAPS = {"Map_M4", "Map_M4b", "Map_Church"}
-LATER = ("nobody is called", "[Stage] no mark", "assets are missing", "BugReport", "there is no gun R870 for men")
+LATER = ("nobody is called", "[Stage] no mark", "assets are missing", "BugReport", "there is no gun R870 for men", "Sheet_slip")
 SERVER = r"""
 local SSS, RS = game:GetService("ServerScriptService"), game:GetService("ReplicatedStorage")
 T.script([==[
@@ -20,6 +21,11 @@ T.script([==[
 	local ask = Instance.new("RemoteFunction") ask.Name = "M4Ask"
 	local god, hits = false, 0
 	local DO = {}
+	local facts = { quiet = { early = true, toldHer = true, letGo = true }, falls = { early = true } }
+	task.spawn(function() -- what he did in other parts, before the first map stands
+		repeat task.wait() until game.Players:GetPlayers()[1] and Saves.data(game.Players:GetPlayers()[1])
+		for k, v in facts[workspace:GetAttribute("Run_")] or {} do Saves.data(game.Players:GetPlayers()[1]).facts[k] = v end
+	end)
 	function DO.facts(plr, t) for k, v in t do Saves.data(plr).facts[k] = v end end
 	function DO.god(_, on) god = on end
 	function DO.fall(_, who, how) local m = Hub.first(who) local h = m and m:FindFirstChildOfClass("Humanoid") if h then m:SetAttribute("Killed", how or "shot") h:TakeDamage(1e4) h.Health = 0 return true end return false end
@@ -74,9 +80,9 @@ def main():
     lost = 0
     for r in a.runs or ["quiet", "loud", "falls", "wrong"]:
         t = time.time()
-        head = f'workspace:SetAttribute("Run_", "{r}")\n' + (f'workspace:SetAttribute("Start_", "{a.start}") workspace:SetAttribute("Start", "M4:{a.start}")\n' if a.start else "") + (f'workspace:SetAttribute("Snaps", ",{a.snaps},")\n' if a.snaps else "")
+        head = f'workspace:SetAttribute("Run_", "{r}")\n' + (f'workspace:SetAttribute("Start_", "{a.start}") workspace:SetAttribute("Start", "M4:{a.start}")\n' if a.start else 'workspace:SetAttribute("Start", "M4")\n') + (f'workspace:SetAttribute("Snaps", ",{a.snaps},")\n' if a.snaps else "")
         def once(**more):
-            return play.run(f, secs=a.secs, fps=30, limit=1700, server=[head + SERVER + "@0.05"], client=[f"{HERE / 'M4_bot.lua'}@1"], **more) if "secs" not in more else play.run(f, fps=30, limit=1700, server=[head + SERVER + "@0.05"], client=[f"{HERE / 'M4_bot.lua'}@1"], **more)
+            return play.run(f, secs=a.secs, fps=30, limit=1700, server=[head + SERVER + "@0.05"], client=CLIENT, **more) if "secs" not in more else play.run(f, fps=30, limit=1700, server=[head + SERVER + "@0.05"], client=CLIENT, **more)
         x = once(quick=True)
         if a.snaps:  # the first run says when, the second one draws only these moments: both run by the same clock
             when = {}
