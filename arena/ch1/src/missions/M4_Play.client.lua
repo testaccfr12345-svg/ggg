@@ -345,13 +345,14 @@ function PLAYS.three(play)
 	for i, n in ipairs({ "4", "B", "C" }) do
 		prints[i] = play:keep(Kit.thing("PhotoPrint" .. n, 0.95))
 	end
-	local back = play:keep(part(V(1.14, 0.004, 0.855), Color3.fromRGB(228, 224, 212))) -- her writing on the back of the last one
-	local face = light("SurfaceGui", back, { Face = Enum.NormalId.Top, CanvasSize = Vector2.new(570, 428), LightInfluence = 0.7 })
+	local back = play:keep(part(V(1.14, 0.855, 0.004), Color3.fromRGB(228, 224, 212))) -- her writing on the back of the last one
+	local face = light("SurfaceGui", back, { Face = Enum.NormalId.Front, CanvasSize = Vector2.new(570, 428), LightInfluence = 0.7 })
 	local words = light("TextLabel", face, { Size = UDim2.fromScale(0.9, 0.3), Position = UDim2.fromScale(0.05, 0.34), BackgroundTransparency = 1, TextScaled = true, TextColor3 = Color3.fromRGB(24, 24, 28), Text = data.papers.photo4.lines[1] })
 	pcall(function()
 		words.FontFace = Font.fromEnum(Enum.Font.Fondamento)
 	end)
 	local arm, sleeve = play:keep(part(V(0.34, 0.34, 0.5), Arms.SKIN)), play:keep(part(V(0.4, 0.4, 1.5), Color3.fromRGB(58, 58, 62), Enum.Material.Fabric))
+	local written = CFrame.fromMatrix(V(0, 0, 0), V(-1, 0, 0), V(0, 0, -1), V(0, -1, 0)) -- the writing looks up out of the print, its upper edge away from him
 	local lap = CF(1.72, 4.28, -4.75) * ANG(math.rad(16), 0, 0)
 	local dash = CF(-0.75, 5.0, -6.35)
 	local stage, t = nil, 0
@@ -382,7 +383,7 @@ function PLAYS.three(play)
 			end
 			p:PivotTo(cf)
 			if i == 1 then
-				back.CFrame = cf * CF(0, -0.004, 0) * ANG(0, 0, math.rad(180))
+				back.CFrame = cf * CF(0, -0.004, 0) * ANG(0, 0, math.rad(180)) * written
 			end
 		end
 		-- the cap lies crooked on the dashboard. Her hand comes and pushes it straight, nobody says a word
