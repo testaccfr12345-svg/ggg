@@ -940,3 +940,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28 The Horizon video Day 1: punch, 1 s wait, crack + turn, 1 s, black; more space between them.
 - 2026-12-28 The Horizon video: Day 1 approved; heavy yellow/white caps text rejected (looks ai), 6 new text styles shown.
 - 2026-12-28 The Horizon video: text = our game font (decided); 12 simple layouts sent, waiting for a number.
+- 2026-12-28 The Horizon video: no "Day 1" on screen or in the voice; it starts straight with Liam's words, text = his words in our font.
