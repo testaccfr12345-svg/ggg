@@ -81,7 +81,7 @@ return {
 		cellar = { need = "kitchenOpen", beats = { "door", "switch" } },
 		switch = { verb = choices.hold_switch[1], beats = { "switch" } },
 		leverL = { beats = {} }, leverR = { beats = {} },
-		S1 = { paper = "sheet" }, S2 = { paper = "slip" },
+		S1 = { paper = "sheet" }, S2 = { paper = "slip", reach = 9 }, -- behind the bed
 		cards = { paper = "cards", again = true, beats = { "cards" } },
 		photo6 = { photo = "photo6", need = "cardsRead", beats = { "cards" } },
 		longdoor = { need = "photo6", without = "nocard", beats = { "cards" } },
