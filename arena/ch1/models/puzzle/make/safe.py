@@ -64,7 +64,7 @@ if __name__ == "__main__":
     DARK = lambda: plain("dark", (8, 8, 8), .8)
     if go("door"):
         start(.035); eye(.2, 0, 2.56, 2048 // K, 1024 // K); key(1.0)
-        g = metal("green", (120, 120, 112), .30, (128, 122, 108), scratch=.55, grime=.75, dirt=(16, 14, 10), paint=(52, 68, 60), rust=.35, bump=.55, scale=2.6, edge=.01)
+        g = metal("green", (120, 120, 112), .34, (118, 118, 106), scratch=.6, grime=.75, dirt=(16, 14, 10), paint=(46, 62, 54), rust=.3, bump=.4, scale=2.2, edge=.01)
         steel = metal("nickel", (150, 150, 146), .22, scratch=.6, grime=.7, dirt=(26, 20, 14), scale=4, edge=.008)
         gold = plain("gold", (150, 116, 52), .45, .4)
         d = box("door", (-2, -2, -.3), (3, 2, 0), g, 0)

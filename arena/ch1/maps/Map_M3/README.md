@@ -1,5 +1,6 @@
 # Map_M3: HIS EYES (grey map after ORDERS.md, longer run since 22:22, 28 Dec 2026)
 
+‼️ LEADER, SAVE MODE: read the last chapter of ORDERS.md now (one simple look pass, no polish rounds). Delete this line then.
 ## NEW for the mission: the run is longer (28 Dec, 22:22)
 Up to the cable everything is as it was. Behind it lies a loop: 783 studs in all, 10 gaps + cable + plank.
 1. `Run1..Run51` (was 26). Run1 to Run18 stand where they stood. `Call` is still on Run9. Take the last number from the map.

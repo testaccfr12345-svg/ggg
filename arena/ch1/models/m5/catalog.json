@@ -668,8 +668,10 @@
   ],
   "solidMat": "Fabric",
   "attr": {
-   "Kind": "cloth"
-  }
+   "Kind": "cloth",
+   "DoubleSided": true
+  },
+  "double": true
  },
  "PlasticSheet": {
   "meshes": {
@@ -697,8 +699,10 @@
    }
   },
   "attr": {
-   "Kind": "cloth"
-  }
+   "Kind": "cloth",
+   "DoubleSided": true
+  },
+  "double": true
  },
  "PlasticSlit": {
   "meshes": {
@@ -732,8 +736,10 @@
    }
   },
   "attr": {
-   "Kind": "cloth"
-  }
+   "Kind": "cloth",
+   "DoubleSided": true
+  },
+  "double": true
  },
  "PressOld": {
   "meshes": {

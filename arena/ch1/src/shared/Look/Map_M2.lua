@@ -1,7 +1,7 @@
 -- made by maps/Map_M2/layout.py, do not edit by hand. Light and air of the docks (night, fog, no rain), the form of AlleyData. zoneBoxes: name, x0, x1, z0, z1, y0, y1. lamps: flag = burns only while F_<flag> is set, lit = radius on the floor in which one is seen
 return {
-	rain = 0,
-	look = { ClockTime = 10, Latitude = 75, Brightness = 0.5, Ambient = { 74, 84, 102 }, OutdoorAmbient = { 92, 106, 130 }, EnvDiffuse = 0.3, EnvSpecular = 0.6, Exposure = 0.35, ShiftTop = { 200, 215, 255 }, AtmoDensity = 0.36, AtmoOffset = 0, AtmoHaze = 1.8, AtmoColor = { 70, 82, 102 }, AtmoDecay = { 46, 54, 70 }, CCContrast = 0.03, CCSaturation = -0.06, CCBrightness = 0.01, CCTint = { 250, 252, 255 }, BloomIntensity = 0.5, BloomSize = 20, BloomThreshold = 1.1 },
+	day = false, rain = 0, wet = 0.4,
+	look = { ClockTime = 10, Latitude = 75, Brightness = 0.45, Ambient = { 72, 82, 100 }, OutdoorAmbient = { 92, 106, 130 }, EnvDiffuse = 0.3, EnvSpecular = 0.6, Exposure = 0.3, ShiftTop = { 200, 215, 255 }, AtmoDensity = 0.48, AtmoOffset = 0, AtmoHaze = 0, AtmoColor = { 184, 198, 222 }, AtmoDecay = { 110, 122, 142 }, CCContrast = 0.03, CCSaturation = -0.06, CCBrightness = 0.01, CCTint = { 250, 252, 255 }, BloomIntensity = 0.5, BloomSize = 20, BloomThreshold = 1.1 },
 	ground = {
 		{ "Road", -140, 140, 107, 143, 0, "asphalt" },
 		{ "Yard", -41, 41, 46, 107, 0, "dry" },
@@ -11,8 +11,8 @@ return {
 	},
 	ramps = { { "SteelRamp", -8, -2, 66.6, 51, 0, 4 }, { "Belt", -31, -27, 84, 46, 0.9, 12 } },
 	zoneBoxes = {
-		{ "Office", 17.2, 35, -45, -31, 17, 28 },
-		{ "Nephew", 11.3, 17.2, -45, -36, 17, 28 },
+		{ "Office", 18.2, 35, -45, -31, 17, 28 },
+		{ "Nephew", 11.3, 18.2, -45, -36, 17, 28 },
 		{ "Cage", 11.4, 35, 19, 39, 17, 28 },
 		{ "Upstairs", -36, 36, -46, 46, 17, 34 },
 		{ "Locker", 21, 35, -45, -29, 3, 14 },

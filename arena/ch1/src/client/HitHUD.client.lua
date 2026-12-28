@@ -138,6 +138,13 @@ end
 local function act() -- may he fight, take, change right now
 	return Control.free("act")
 end
+local function reach() -- may he take, open, pull something: also in the peace among friends, where nobody fights
+	local fn = rawget(Control, "reach")
+	if fn then
+		return fn()
+	end
+	return act()
+end
 local MINE = { HIT = "Fist", KNIFE = "Knife" } -- words of the red button that belong to the normal game, and their icon
 local function red() -- does the red button do something
 	local word = has.MainWord
@@ -242,7 +249,7 @@ local using = false
 local function useDown() -- what is in his hand goes away first, then the thing in front of him
 	if Held.up() then
 		Held.close()
-	elseif act() and Use.shown() then
+	elseif Control.reach() and Use.shown() then
 		using = true
 		event.UsePressed:Fire()
 	end
@@ -396,7 +403,7 @@ RunService.Heartbeat:Connect(function()
 	local ring = Wheel.open() -- he chooses a weapon: only the button under his finger stays
 	local open = glass and paper ~= "paper" and not ring -- with a paper before his eyes only AWAY is there
 	local id, verb = nil, nil
-	if fight then
+	if reach() then
 		id, verb = Use.shown()
 	end
 	local word, gun = has.MainWord, has.GunName ~= nil

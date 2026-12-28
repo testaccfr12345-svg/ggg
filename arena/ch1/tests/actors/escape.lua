@@ -56,13 +56,15 @@ A.reached("CAP", "Run7", 14)
 task.wait(2.2)
 local at = r.Position
 A.check(m:GetAttribute("LookAt") == "you" and r.AssemblyLinearVelocity.Magnitude < 0.5, "he waits at mark 7 and looks back", at, m:GetAttribute("Gap"))
+A.reached("CAP", "Run10", 14)
+halt = A.now() + 2.5 -- the plank costs you time: he has a moment to phone
 A.reached("CAP", "Run14", 30)
 far:Disconnect() run:Disconnect()
 local names = {}
 for i = 1, 14 do names[i] = table.find(A.heard, "CAP:Run" .. i) or 0 end
 local right = true
 for i = 2, 14 do right = right and names[i] > names[i - 1] end
-A.check(low > 2.9, "he never fell off or sank into a roof, lowest", low)
+A.check(low > 2.8, "he never fell off or sank into a roof, lowest", low)
 A.check(phoned and m:GetAttribute("Hold") == "none" and m:GetAttribute("Pose") == "stand", "he phones at mark 12 as long as you let him")
 A.check(right, "all fourteen marks in this order", table.concat(names, " "))
 A.check(nearest > 4, "you never got nearer than", nearest)

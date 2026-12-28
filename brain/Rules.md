@@ -46,3 +46,4 @@
 - 2026-12-27: STUDY FIRST, always ("studying always first, think before action"): research how the best ones do it before building anything.
 - 2026-12-28 NEW RULE: skill `antialgorithm` (.claude/skills/antialgorithm, from github.com/mankidev/antialgorithm, MIT, checked: no network) is installed; use it for everything creative, every time ("use it for EVERY SHIF NEEEDED"). Details in CLAUDE.md.
 - 2026-12-28 user: when I list skills/tools, say what each one DOES in plain words, not only the name ("idk it js by the name").
+- ‼️ USAGE (user, 2026-12-28: "ur eating the usage like crazy bro. 2x usage and max plan and u took 39% already"): save his usage. No big teams of agents without telling him the cost first; prefer one agent with a short history; no agents that wait and look every minute; stop what is good enough.

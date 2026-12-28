@@ -114,14 +114,14 @@ function P.run(n)
 			if KIND == "falls" and count.strap == nil then count.strap = 1 strap(true) i = 13 else strap() end
 		else go(p.Position, 1.6) end
 		if T.root().Position.Y < p.Position.Y - 6 then out("fell before Run" .. i) count.fell = (count.fell or 0) + 1 rest() if count.fell > 6 then wrong("falls again and again before Run" .. i) return end i = math.max(from + 1, i - 1) local q = mark("Run" .. i - 1) ask:InvokeServer("put", q.X, q.Y, q.Z) nap(0.5) else
-			if i == 5 or i == 9 or i == 21 or i == 25 then local s = man("SPY") if s then out("Run" .. i, "he is", math.floor((s:GetPivot().Position - T.root().Position).Magnitude), "ahead") snap("run" .. i) end end
+			if i == 5 or i == 9 or i == 21 or i == 28 or i == 34 or i == 43 or i == 49 then local s = man("SPY") if s then out("Run" .. i, "he is", math.floor((s:GetPivot().Position - T.root().Position).Magnitude), "ahead") snap("run" .. i) end end
 			i += 1 end
 	end
 	nap(5) wrong("the shell did not begin") end
 function P.hold(n)
 	fast = false rest() nap(1) snap("hangs") use("grab") till(function() return gui() and gui():FindFirstChild("M3HoldDown") end, 4, "HOLD")
 	if KIND == "falls" and n == 2 or KIND == "nothing" and n == 1 then local r = workspace:GetAttribute("Run") nap(9) wrong("he never lost him") return end
-	hold(true) nap(3) snap("hold") is("holds", gui():FindFirstChild("M3HoldDown") ~= nil, true)
+	hold(true) nap(3) snap("hold") aim(mark("CapFalls"), 0.3) nap(0.4) snap("down") is("holds", gui():FindFirstChild("M3HoldDown") ~= nil, true)
 	till(function() return man("UZI") end, 25, "the man with the Uzi")
 	if KIND == "nothing" and n == 2 then nap(14) wrong("the Uzi man was at the edge and nothing happened") return end
 	nap(1.5) aim(head("UZI"), 0.6) snap("uzi") out("Uzi walks at", tostring(head("UZI"))) nap(1.5) aim(head("UZI"), 0.2) T.fire(0.05) nap(0.35)

@@ -91,6 +91,15 @@ for _, n in L.baked do
 		end
 	end
 end
+for n, o in L.own do -- sheets and painted letters made for the fronts of today
+	local m = K.model(o.model)
+	for _, p in m:GetChildren() do
+		K.off(p)
+		p.CastShadow, p.Material = false, Enum.Material.Concrete
+		K.skin(p, o.set, { alpha = true })
+	end
+	m.Name, m.WorldPivot, m.Parent = n, CF(), F.Things
+end
 local WIRE = { RopeGate = true, YardFenceN = true, YardFenceS = true } -- their bodies stand in the list of fences
 local function id(m, name) -- its name in the events shotAt:, broke:
 	if m:GetAttribute("Kind") and name ~= "" then

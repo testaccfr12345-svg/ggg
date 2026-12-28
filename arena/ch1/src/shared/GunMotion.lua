@@ -1,7 +1,8 @@
 -- THE HIT: shared first-person gun motion. Every gun client uses this module, so all guns move like held by the same person.
 -- Units: studs, radians, seconds, Hz. Camera space: +X right, +Y up, -Z forward. Rotations are Vector3(pitch, yaw, roll), pitch > 0 = muzzle up.
 -- Rule of the module: nothing is ever set directly. Things are pushed (springs), carried (paths) or handed over (Blend), so no frame can jump.
-local GunMotion = {}
+-- GunMotion.eye(camera) = where the eye is without the steps of the walk · GunMotion.sink(cfg) = the gun goes down by itself · GunMotion.shake = 0..1, setting "camera shake"
+local GunMotion = { shake = 1 }
 
 local V3, ZERO = Vector3.new, Vector3.zero
 local exp, sin, cos, sqrt, clamp, noise = math.exp, math.sin, math.cos, math.sqrt, math.clamp, math.noise
@@ -375,6 +376,20 @@ function Kick:reset()
 	self.pos, self.rot, self.apos, self.arot = GunMotion.vec(), GunMotion.vec(), GunMotion.vec(), GunMotion.vec()
 end
 
+-- ===== the eye =====
+-- PlayerMove (202) puts the up and down of the walk on the camera before the guns come (203). He approved AKM, Uzi and the pistols in the other order: the gun hangs on
+-- the quiet eye and the picture moves over it. So these guns take the walk off again for themselves. The way of the walk = what the camera left the line of sight by
+function GunMotion.eye(camera)
+	local cf = camera.CFrame
+	local look = cf.LookVector
+	local off = cf.Position - camera.Focus.Position
+	off -= look * off:Dot(look)
+	if off.Magnitude > 0.35 or math.abs(look.Y) > 0.999 then
+		return cf -- somebody else moved it: a film, a ride
+	end
+	return CFrame.lookAt(cf.Position - off, cf.Position - off + look)
+end
+
 -- ===== head =====
 -- The camera while the hands work: it leans a little with the gun and takes a small part of every knock (measured on real shooters:
 -- the view is never parked during a reload). Rotation only, and it always comes back to exactly zero, so the aim is never touched.
@@ -395,7 +410,7 @@ function Head:step(goal, dt, off)
 	spring(self.lean, off and ZERO or goal * math.rad(1), off and 4.5 or 3.2, off and 1 or 0.55, dt)
 	spring(self.jolt, ZERO, 4.8, off and 1 or 0.4, dt)
 	spring(self.buzz, ZERO, 11, off and 1 or 0.16, dt)
-	self.r = self.lean.p + self.jolt.p + self.buzz.p
+	self.r = (self.lean.p + self.jolt.p + self.buzz.p) * GunMotion.shake
 	return self.r
 end
 function Head:reset()
@@ -546,7 +561,7 @@ local function blocks(hit) -- things a gun bumps into. Not people, not invisible
 	if i:IsA("Terrain") then
 		return true
 	end
-	if i.Transparency > 0.9 and not i:GetAttribute("Surface") or i.Size.Magnitude < 3 and not (i.Anchored and i.CanCollide) then
+	if i.Transparency > 0.9 and not i:GetAttribute("Surface") or i.Size.Magnitude < 3 and not (i.Anchored and i.CanCollide) then -- Surface = the invisible box of a house wall
 		return false
 	end
 	local m = i:FindFirstAncestorOfClass("Model")
@@ -604,6 +619,33 @@ function Wall:step(dt, cam, character, firing, busy)
 end
 function Wall:reset()
 	self.k.p, self.k.v, self.fire.p, self.fire.v, self.work.p, self.work.v = 0, 0, 0, 0, 0, 0
+end
+
+-- ===== somebody who is not to be shot stands in front of the gun =====
+-- He lowers it by himself: the hands sink first, the muzzle follows a moment later and swings to the side, it stays there breathing, and comes back a little quicker.
+-- cfg: pivot = point the gun turns around (view space), pos / rot = where it is when it is down
+local Sink = {}
+Sink.__index = Sink
+function GunMotion.sink(cfg)
+	return setmetatable({ cfg = cfg, a = { p = 0, v = 0 }, b = { p = 0, v = 0 }, wait = 0 }, Sink)
+end
+function Sink:step(dt, on) -- returns the CFrame to put in front of the gun and how far down it is (0..1)
+	local a, b = self.a, self.b
+	spring(a, on and 1 or 0, on and 1.55 or 1.9, on and 0.86 or 0.80, dt)
+	self.wait = on == self.was and self.wait + dt or 0
+	self.was = on
+	if self.wait > 0.045 then
+		self.goal = on and 1 or 0
+	end
+	spring(b, self.goal or 0, on and 1.45 or 1.9, on and 0.78 or 0.74, dt)
+	if not on and a.p < 1e-3 and b.p < 1e-3 and math.abs(a.v) < 1e-2 and math.abs(b.v) < 1e-2 then
+		return CFrame.identity, 0
+	end
+	local c = self.cfg
+	return GunMotion.around(c.pivot, c.pos * a.p, V3(c.rot.X * a.p * 0.3 + c.rot.X * b.p * 0.7, c.rot.Y * b.p, c.rot.Z * b.p)), clamp(a.p, 0, 1)
+end
+function Sink:reset()
+	self.a.p, self.a.v, self.b.p, self.b.v, self.wait, self.was, self.goal = 0, 0, 0, 0, 0, nil, 0
 end
 
 -- ===== loose magazines =====

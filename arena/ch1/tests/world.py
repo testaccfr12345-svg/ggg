@@ -16,12 +16,13 @@ BUILD = HERE.parent / "build"
 
 
 def bots():
-    """part -> (file, runs)"""
+    """part -> (file, runs, pieces): `-- pieces: :back Back:` = a run in two short ones, from a checkpoint until a beat (they come first in the line of the engines)"""
     out = {}
     for f in sorted(HERE.glob("bot_*.lua")):
         runs = re.match(r"-- runs: (.+)", f.read_text())
         if runs:
-            out[f.stem[4:]] = (f.name, runs[1].split())
+            pieces = re.search(r"^-- pieces: (.+)", f.read_text(), re.M)
+            out[f.stem[4:]] = (f.name, runs[1].split(), [x.split(":") for x in pieces[1].split()] if pieces else [["", ""]])
     return out
 
 

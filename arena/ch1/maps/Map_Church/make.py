@@ -172,7 +172,7 @@ L["things"] += [
     dict(model="House_L1_street", name="FrontL", at=[-62, YARD, 62.4], where="Houses"),
     dict(model="House_R1_street", name="FrontR", at=[51.5, YARD, 62.4], where="Houses"),
     dict(model="StreetLamp", id="S1", at=[20.5, YARD, 57.4], yaw=180),
-    dict(model="CageBulb", id="D1", at=[SX, 9.6, 4.6], scale=.7),
+    dict(model="CageBulb", id="D1", at=[SX, 9.7, 2.5], scale=.7),
     dict(model="CageBulb", id="G1", at=[11.2, 7.4, 32.6], scale=.55),
 ]
 
@@ -210,7 +210,7 @@ L["things"] += [
     dict(kind="Ladder", name="LimeLadder", at=[-17.4, 0, -23.4], yaw=90),
     dict(kind="Umbrella", name="FoundUmbrella", at=[-17.75, .05, -12.5], yaw=0),
     dict(kind="Rope", name="BellRope", at=[2.6, 0, -1.5]),
-    dict(kit="DoorMat", name="DoorMat", at=[SX, 0, -6.1]),
+    dict(kit="DoorMat", name="DoorMat", at=[SX, 0, -6.1], tint=[120, 112, 104]),
     dict(kit="ChairWood", name="ChairA", at=[-3.4, 0, -9.4], yaw=150),
     dict(kit="ChairWood", name="ChairB", at=[-7.6, 0, -8.6], yaw=172),
     dict(kit="BooksStack", name="SongBooks", at=[-3.4, 2.1, -9.35], yaw=30, solid=False, scale=.8),
@@ -250,6 +250,7 @@ for t, (z, y) in enumerate(TIER):
         L["wax"].append([round(x, 2), y, round(z + r.uniform(-.12, .12), 2), h, on, "stand"])
 for x, y, z in ((AX - 2.6, 4.38, -71), (AX + 2.6, 4.38, -71)):
     L["wax"].append([x, y, z, 2.25, True, "AltarCandle"])
+L["wax"].append([-18.9, 6.0, -13.9, .42, True, "jar"])
 for x, y, z in ((AX - 5.4, 1, -69), (AX + 5.4, 1, -69)):
     L["wax"].append([x, y, z, 5.19, True, "FloorCandle"])
 L["flames"] = [[x, round(y + h + .05, 2), z, .6 if w == "stand" else .62] for x, y, z, h, on, w in L["wax"] if on]
@@ -322,7 +323,7 @@ wire = lambda *p, thick=.09, color=DARKW: L["cables"].append(dict(at=[list(q) fo
 WL = [150, 143, 128]  # painted over with the wall
 wire((17.6, 7.2, BZ + .84), (17.6, 9.6, BZ + .84), thick=.1)
 wire((18.7, 3.4, BZ + .8), (18.9, 3.62, BZ), (19.93, 3.62, BZ), (19.93, 3.62, -.1), thick=.09, color=WL)
-wire((SX, 9.8, 4.6), (SX, 10.4, 1.4), (12.4, 10.4, 1.38), (12.4, 16.5, 1.4))
+wire((SX, 9.7, 2.5), (SX, 10.4, 1.4), (12.4, 10.4, 1.38), (12.4, 16.5, 1.4))
 hang = lambda a, b, sag, n=9: [[round(a[k] + (b[k] - a[k]) * i / n - (sag * 4 * (i / n) * (1 - i / n) if k == 1 else 0), 2) for k in range(3)] for i in range(n + 1)]
 wire(*hang((12.4, 16.5, 1.5), (20.5, 17.6, 57), 3.4))
 wire(*hang((-20.6, 19, 1.5), (-34, 20, 57), 3))
@@ -409,17 +410,18 @@ lamp("C1", "candle", [13.4, 5.6, -75.9], WAX, .34, 18, 0, "candles", "candle")
 lamp("C2", "candle", [15.8, 5.9, -75.4], WAX, .55, 26, 0, "candles", "candle", shadow=2)
 lamp("C3", "candle", [18.2, 5.6, -75.9], WAX, .34, 18, 0, "candles", "candle")
 lamp("A1", "candle", [AX, 6.8, -69.2], WAX, .6, 24, 0, "altar", "candle")
+lamp("N1", "candle", [-17.2, 7.4, -13.2], WAX, .55, 24, 0, "candles", "candle")  # the one on the shelf: the corner under the gallery is never black
 for i, k in ((1, "W1"), (3, "W2"), (5, "W3")):
     b = [q for q in L["beams"] if q["kind"] == "shaft"][i - 1]
     lamp(k, "moon", [-18.8, b["a"][1] + 3, b["a"][2]], MOON, 1.6, 44, 78, "moon", aim=[round(-SUN[0], 3), -SUN[1], -SUN[2]])
-lamp("D1", "bulb", [SX, 7.9, 4.6], WARM, 3.4, 28, 0, "porch", shadow=2)
+lamp("D1", "bulb", [SX, 8.0, 2.5], WARM, 3.4, 28, 0, "porch", shadow=2)
 lamp("G1", "bulb", [11.2, 6.2, 32.6], [214, 224, 232], 2.4, 30, 0, "porch")  # at the gate: the yard and the side of the van are seen, also through the open door behind Rosa
 lamp("S1", "cobra", [20.5, YARD + 20.9, 49.8], [255, 212, 164], 12, 50, 100, "street", aim=[0, -1, -.25])
-L["zones"] = {"Street": ["S1", "D1", "G1", "K1"], "Porch": ["D1", "G1", "S1", "C2", "K1", "A1"], "Entry": ["K1", "C2", "W1", "W2", "D1", "A1", "K2", "W3", "C1"], "Nave": ["K1", "K2", "C2", "C1", "C3", "A1", "W2", "W3", "W1"]}
+L["zones"] = {"Street": ["S1", "D1", "G1", "K1"], "Porch": ["D1", "G1", "S1", "C2", "K1", "A1"], "Entry": ["K1", "C2", "W1", "N1", "W2", "D1", "A1", "K2", "W3", "C1"], "Nave": ["K1", "K2", "C2", "C1", "C3", "A1", "W2", "W3", "W1"]}
 L["zoneBoxes"] = [["Entry", -20, 20, -24, 1.2], ["Nave", -20, 20, -84, -24], ["Porch", P0, P1, 1.2, 8.2], ["Street", -60, 60, 1.2, 64]]
 L["start"] = [15.5, YARD + .1, 28, SX, 2]
 C = lambda *c: {"rgb": c}
-L["look"] = dict(ClockTime=14.1, Latitude=0, Brightness=.75, BrightnessLow=.1, ShiftTop=C(176, 200, 255), Ambient=C(110, 115, 125), AmbientLow=C(88, 100, 126), OutdoorAmbient=C(76, 88, 112), EnvDiffuse=.2, EnvSpecular=.6, Exposure=.12,
+L["look"] = dict(ClockTime=14.1, Latitude=0, Brightness=.75, BrightnessLow=.1, ShiftTop=C(176, 200, 255), Ambient=C(132, 136, 143), AmbientLow=C(88, 100, 126), OutdoorAmbient=C(76, 88, 112), EnvDiffuse=.2, EnvSpecular=.6, Exposure=.12,
                  AtmoDensity=.24, AtmoOffset=0, AtmoHaze=1.1, AtmoColor=C(62, 72, 90), AtmoDecay=C(44, 50, 64), CCContrast=.04, CCSaturation=-.02, CCBrightness=.01, CCTint=C(252, 252, 255), BloomIntensity=.5, BloomSize=20, BloomThreshold=1.1)
 L["sun"] = SUN
 sunfile = HERE / "sun.json"  # measured in the engine by tests: ClockTime and Latitude at which the light comes from SUN

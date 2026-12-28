@@ -513,7 +513,7 @@ local bridge = {
 				end
 			end
 		end,
-		{ "ride", "on", seat = "Gunner", stand = true, limit = 80 }, { "wait", 0.4 }, set("loop_Black", "come"), { "wait", 2 }, Scenes.say("M4_ROSA_18"), { "wait", 1.2 }, set("strap", false), Scenes.say("M4_ROSA_19"),
+		{ "ride", "on", seat = "Gunner", stand = true, limit = 120 }, { "wait", 0.4 }, set("loop_Black", "come"), { "wait", 2 }, Scenes.say("M4_ROSA_18"), { "wait", 1.2 }, set("strap", false), Scenes.say("M4_ROSA_19"),
 		function()
 			S.strap = "wanted"
 		end, { "wait", 1 }, set("loop_Black", "ram"),
@@ -530,7 +530,7 @@ local bridge = {
 			S.strap = nil
 			G.play({ { "shake", held and 0.7 or 1 }, set("strap", false) })
 			if not held then -- he slides to the edge and has to come back
-				G.play({ set("slides"), { "ride", "on", seat = "VanIn", stand = true, limit = 180 }, { "wait", 2 }, { "ride", "on", seat = "Gunner", stand = true, limit = 80 }, set("slides", false) })
+				G.play({ set("slides"), { "ride", "on", seat = "VanIn", stand = true, limit = 180 }, { "wait", 2 }, { "ride", "on", seat = "Gunner", stand = true, limit = 120 }, set("slides", false) })
 			end
 			G.play({ { "wait", held and 1.4 or 0.2 }, Scenes.say("M4_ROSA_20"), set("loop", "brake" .. (S.brakes or "")), { "wait", 3 } })
 			G.run({ { "hint" } })
@@ -571,7 +571,7 @@ local signal = {
 			when(is("capfloor"), { { "hint" }, { "mark", "capfloor", 6 } }),
 		},
 		["use:capfloor"] = {
-			set("capfloor", false), set("capHand"), { "wait", 2.2 }, { "text", "M4_U02", "M4_U03", "M4_U04", hand = true, wait = true }, { "objective", 4 }, Scenes.say("M4_YOU_01"), tail,
+			set("capfloor", false), set("capHand"), { "wait", 2.2 }, { "text", "M4_U02", "M4_U03", "M4_U04", hand = true, now = "00:02", wait = true }, { "objective", 4 }, Scenes.say("M4_YOU_01"), tail,
 		},
 	},
 }
@@ -606,7 +606,7 @@ local church = {
 		["lampOut"] = coin("off"), ["lampOn1"] = { set("coin1"), { "power", "coin", "on" } }, ["straight"] = { set("coinStraight") },
 		["rosa"] = { set("sideDoor") },
 		["sees"] = {
-			{ "peace", "on", pace = 0.01 }, { "place", "Row6" }, { "objective", false }, { "scene", "m4_church1", wait = true }, { "choice", "send", wait = true }, { "text", "M4_Y01", hand = true }, { "scene", "m4_church2", wait = true },
+			{ "peace", "on", pace = 0.01 }, { "place", "Row6" }, { "objective", false }, { "scene", "m4_church1", wait = true }, set("phone", "old"), { "wait", 0.9 }, { "choice", "send", wait = true }, { "text", "M4_Y01", hand = true }, { "wait", 2 }, set("phone", false), { "scene", "m4_church2", wait = true },
 			set("coin1"), set("coinStraight"), { "power", "coin", "off" }, function(G)
 				sit(G, "ELENA", "Row3Side", "sit_stool")
 			end,
@@ -616,7 +616,7 @@ local church = {
 				sit(G, "ROSA", "SideDoor", "stand")
 				G.play({ { "look", "ELENA", "you" } })
 			end,
-			{ "place", "Folder", cut = true }, { "choice", "folder", wait = true }, set("folderTaken"), { "photo", "photo4" }, set("elena"), { "fact", "elena" }, { "caption", "folder" }, { "wait", 3 },
+			{ "place", "Folder", cut = true }, { "choice", "folder", wait = true }, set("folderTaken"), { "photo", "photo4" }, set("elena"), { "fact", "elena" }, { "caption", "folder" }, { "wait", 1.2 }, set("phone", "name"), { "wait", 3.6 }, set("phone", false),
 			{ "fade", "out", 0.6, wait = true }, { "go", "three" },
 		},
 	},

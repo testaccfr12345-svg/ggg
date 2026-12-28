@@ -20,7 +20,7 @@
 --   go beat · wait s · thunder n · safe on · secret id · photo id · card id · finish · next id (no result screen; no id = what comes next in the chapter)
 -- EVERY OTHER WORD goes to the client as it is (MissionClient.SHOW): objective text line caption toast mark music rain scene drive door lamps blink fade choice timer boss wave hack pick dial scope glass ring sign hint teach shake sound
 --   wait = true: the list goes on when the client says it is over (scene at most 240 s, text 60, choice and puzzles 180, others 20)
--- EVENTS: enter:BOX leave:BOX · use:ID hold:ID free:ID (a use with Keep) · down:WHO dead:group seen:WHO · spotted alarm alarm:group calm:group · reached:WHO:mark · after:s · shot · chose:ID:n · hack:ID pick:ID dial:ID, left:ID (gave up)
+-- EVENTS: enter:BOX leave:BOX · use:ID hold:ID free:ID (a use with Keep) · down:WHO dead:group seen:WHO · spotted alarm alarm:group calm:group · reached:WHO:mark · after:s · shot · chose:ID:n · hack:ID pick:ID dial:ID, left:ID (gave up), step:ID:n (a number, a pin), slip:ID:n (a mistake one hears)
 --   count:KEY:n · broke:ID shotAt:ID · look:NAME away:ID car:NAME car:NAME:point glass:WHO rounds:WHO noblade · clock · flag:NAME:on|off (the brains changed something) · over:word:argument. What the client tells may also be written with event: in front.
 --   In a beat each counts once (again = true in its list: every time), in `on` of the part every time (once = true: one time in the whole part).
 -- A part he has done before is played again: results, papers and photos count, the story (CONTINUE, choices, rounds) stays where it stands.

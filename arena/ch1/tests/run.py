@@ -3,6 +3,7 @@
 
   run.py lab                     all runs of the test part: walk falls pause quit lost
   run.py m1 quiet loud           some runs of Mission 1
+  --whole   in one go. Else in the pieces the bot names (`-- pieces: :back Back:` from a checkpoint until a beat): 90 s at most, they come first in the line of the engines
   --real    the real brains instead of puppets (the bot still says who falls)
 Any part: tests/bot_<part>.lua, its first line `-- runs: ..` names the runs, at the end it calls ask:InvokeServer("done"). First tests/world.py (seconds, no engine), then this.
 Builds the place first (tools/build.py), keeps it in the scratch folder. Exit code 0 = every run got to its end without an error, a warning of our scripts, a WRONG.
@@ -83,6 +84,8 @@ def main():
     p.add_argument("part", choices=RUNS)
     p.add_argument("runs", nargs="*")
     p.add_argument("--real", action="store_true")
+    p.add_argument("--whole", action="store_true", help="in one go instead of in pieces (waits longer for its engine)")
+    p.add_argument("--piece", help="only this one, for example Back:ride")
     p.add_argument("--place")
     p.add_argument("--secs", type=float)
     p.add_argument("--lag", type=int, default=0)
@@ -93,20 +96,22 @@ def main():
     if a.trace:
         every = build.scripts
         build.scripts = lambda *x: [dict(s, source=traced(s["source"])) if s["name"] == "MissionServer" else s for s in every(*x)]
-    name, (bot, all_) = map_of(a.part), RUNS[a.part]
+    name, (bot, all_, pieces) = map_of(a.part), RUNS[a.part]
+    pieces = [["", ""]] if a.whole else [p for p in pieces if not a.piece or f"{p[0]}:{p[1]}" == a.piece]
     place = Path(a.place) if a.place else core.SCRATCH / f"runs/bots/{a.part}.rbxl"
     if not a.place and (a.trace or not patched(place, name)):
         place_for(place, name)
     client = place.with_name(f"{a.part}_bot.lua")
     client.write_text((HERE / "bot_kit.luau").read_text() + "\n" + (HERE / bot).read_text())
     lost = 0
-    for r in a.runs or all_:
+    for r, (since, until) in [(r, p) for r in a.runs or all_ for p in pieces]:
         kind = "real" if a.real else "puppets"
-        setup = f'workspace:SetAttribute("Bot", "{kind}")\nworkspace:SetAttribute("Run_", "{r}")\ntask.spawn(function() T.untilTrue(function() return workspace:GetAttribute("BotDone") end, 1e6) task.wait(1.5) T.stop(true) end)\n'
+        piece = f'workspace:SetAttribute("From", "{since}")\n' * bool(since) + f'workspace:SetAttribute("Until", "{until}")\n' * bool(until)
+        setup = piece + f'workspace:SetAttribute("Bot", "{kind}")\nworkspace:SetAttribute("Run_", "{r}")\ntask.spawn(function() T.untilTrue(function() return workspace:GetAttribute("BotDone") end, 1e6) task.wait(1.5) T.stop(true) end)\n'
         t = time.time()
         for left in range(5, -1, -1):
             try:
-                x = play.run(place, secs=a.secs or 780, quick=True, fps=a.fps, lag=a.lag, limit=1500,
+                x = play.run(place, secs=a.secs or (780 if a.whole else 90), quick=True, fps=a.fps, lag=a.lag, limit=1500,
                              server=[setup + "@0.05", f"{HERE / 'bot_men.lua'}@0.3"], client=[f"{client}@1"])
                 break
             except (OSError, ValueError) as e:
@@ -123,7 +128,7 @@ def main():
         done = any("BOT" in l and "DONE" in l for l in said)
         good = done and not wrong and not x["errors"] and not x["warnings"]
         lost += not good
-        print(f"{'OK ' if good else 'BAD'} {a.part} {r:9} {kind:7} {'to the end' if done else 'NOT TO THE END'}, {len(x['errors'])} errors, {len(x['warnings'])} warnings, {len(wrong)} wrong, {time.time() - t:.0f} s  {x['folder']}")
+        print(f"{'OK ' if good else 'BAD'} {a.part} {r:9} {since + ':' + until:14} {kind:7} {'to the end' if done else 'NOT TO THE END'}, {len(x['errors'])} errors, {len(x['warnings'])} warnings, {len(wrong)} wrong, {time.time() - t:.0f} s  {x['folder']}")
         said = [l for l in x["prints"] if "BOT " in l or "MISSION " in l] if a.trace else said
         for l in (said if a.log or a.trace else wrong + [l for l in said if " END " in l] + ([] if done else said[-6:])):
             print("   |", l[:260])

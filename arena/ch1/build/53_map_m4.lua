@@ -26,26 +26,8 @@ local function say(p, attr)
 	return p
 end
 local A, rad = CFrame.Angles, math.rad
--- Models whose picture is not there yet keep a fitting plain surface: { material, picture, colour }. As soon as the picture is in the table, it wins
-local PLAIN = {
-	MN_Concrete = { "Concrete", "M4_Wall", { 236, 238, 234 } }, MN_Garage = { "Metal", "HitMetal", { 122, 128, 124 } }, T_Tech = { "Plastic", "HitPlastic", { 128, 126, 114 } }, T_Screens = { "SmoothPlastic", "", { 14, 18, 18 } },
-	ArmA = { "Metal", "", { 196, 194, 184 } }, ArmB = { "Metal", "", { 178, 44, 32 } }, Post = { "Metal", "HitMetal", { 176, 140, 52 } }, Pipe = { "Metal", "HitMetal", { 142, 42, 34 } },
-}
-local function plain(m, name)
-	for _, p in m:GetDescendants() do
-		local e = p:IsA("MeshPart") and K.about(name).meshes[p.Name]
-		if e and e.set and not K.has((string.gsub(e.set, "^T_", "T_")) .. "_C") then
-			local look = PLAIN[p.Name] or PLAIN[e.set]
-			if look then
-				p:ClearAllChildren()
-				p.TextureID, p.Material, p.MaterialVariant, p.Color = "", Enum.Material[look[1]], look[2], Color3.fromRGB(look[3][1], look[3][2], look[3][3])
-			end
-		end
-	end
-	return m
-end
 local function prop(name, cf, o) -- a finished model of any set
-	return plain(M:prop(name, cf, o), name)
+	return M:prop(name, cf, o)
 end
 local function thing(name, attr, folder)
 	return say(K.new("Model", F[folder or "Moving"], { Name = name }), attr)
@@ -121,7 +103,10 @@ for _, s in L.small do
 	if s[1] == "Drum" or s[1] == "TrashBag" or s[1] == "TrashCan" then
 		M:put(s[1], at, { yaw = s[5], folder = "Props" })
 	else
-		prop(s[1], at, { yaw = s[5], scale = s[6] })
+		local m = prop(s[1], at, { yaw = s[5], scale = s[6] })
+		if s[1] == "GarCone" or s[1] == "GarBucket" then -- a bullet sends it across the deck
+			m:SetAttribute("Kind", "can")
+		end
 	end
 end
 
@@ -393,14 +378,7 @@ for _, r in L.rooms do
 end
 
 do -- the running man over the first steps
-	local m = prop("ExitSign", CF(35.8, 9.2, 88), {})
-	for _, n in { "FaceA", "FaceB" } do
-		local p = m:FindFirstChild(n, true)
-		if not p:FindFirstChildOfClass("SurfaceAppearance") or not K.has("MN_Garage_C") then
-			p:ClearAllChildren()
-			p.TextureID, p.Material, p.Color = "", Enum.Material.Neon, Color3.fromRGB(52, 150, 92)
-		end
-	end
+	prop("ExitSign", CF(35.8, 9.2, 88), {})
 end
 
 -- ===== lamps. Zone row1 .. row4 and main go dark with the flag dark_<zone> (word power), headlights burn with their flag flash<n>
@@ -484,11 +462,4 @@ for _, u in L.uses do
 end
 M:start(V(table.unpack(L.start.at)), V(table.unpack(L.start.look)))
 M:sky("M1_SkySide", "M1_SkyUp", "M1_SkyDown")
-local C = Color3.fromRGB
-M:look({ -- midnight under the ground: the tubes make the light, the rest is cold and low. ClockTime 10: the "sun" is the moon
-	ClockTime = 10, Latitude = 75, Brightness = 0.25, Ambient = C(68, 80, 84), OutdoorAmbient = C(70, 82, 104), EnvDiffuse = 0.15, EnvSpecular = 0.6, Exposure = 0.2, ShiftTop = C(200, 215, 255),
-	AtmoDensity = 0.26, AtmoOffset = 0, AtmoHaze = 1.4, AtmoColor = C(60, 72, 78), AtmoDecay = C(42, 50, 56),
-	CCContrast = 0.1, CCSaturation = -0.08, CCBrightness = 0.01, CCTint = C(248, 253, 250),
-	BloomIntensity = 0.5, BloomSize = 18, BloomThreshold = 1.15,
-})
 M:done()

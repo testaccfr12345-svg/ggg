@@ -1,5 +1,5 @@
 -- THE HIT: the look of the map (ReplicatedStorage.Graphics, client): sky, haze, colours, which lamps burn, levels LOW MEDIUM HIGH. The only script that writes Lighting and lamps
--- What a map looks like stands in RS.Look.<map> (form: head of LookKit, how to: maps/LOOK_GUIDE.md). What the list does not say is taken from its set (LookSets), then from the attributes of the map. A map without a list gets sane numbers for a day or a night, and its lamps burn by distance.
+-- What a map looks like stands in RS.Look.<map> (form: head of LookKit, how to: maps/LOOK_GUIDE.md). What the list does not say is taken from the attributes of the map. A map without a list gets sane numbers for a day or a night, and its lamps burn by distance.
 --   Graphics.look(map | nil)                 from now on this map (MapLife does it with workspace.MapReady). The same map again: begin once more, guests and film stay
 --   Graphics.level() -> 0..3 · mode() -> "auto" | 0..3 · set("auto" | 0..3) · changed(fn) -> stop · pick()     how much is drawn. pick measures behind the loading screen, about 2 s
 --   Graphics.rain(0..1, seconds) · flash(0..1)     weather. flash = lightning, two peaks
@@ -22,6 +22,7 @@ local Air = require(folder:WaitForChild("Air"))
 
 local Graphics = {
 	softFlash = false, -- true with CAMERA SHAKE off: lightning is one soft peak
+	hands = 1, -- how much light your own hands and gun get in the dark, 0 = none
 }
 
 local STEP = "Look"
@@ -104,7 +105,7 @@ local broken = {}
 local checkAt, fights, earlyTill = 0, 0, 0
 
 ----------------------------------------------------------------- Lighting
--- who says it first: the film, the hour (flag `time`), the list of the map, its set, the attributes of the map (start values of the grey map), the night or day above. Gives back the value and which of them it was
+-- who says it first: the film, the hour (flag `time`), the list of the map, the attributes of the map (start values of the grey map), the night or day above. Gives back the value and which of them it was
 local function field(name)
 	local v = film and film.look and film.look[name]
 	if v ~= nil then
@@ -118,20 +119,16 @@ local function field(name)
 	if v ~= nil then
 		return v, 3
 	end
-	v = Data.set[name]
-	if v ~= nil then
-		return v, 4
-	end
 	if map then
 		v = map:GetAttribute(name)
 		if v == nil and ALIAS[name] then
 			v = map:GetAttribute(ALIAS[name])
 		end
 		if v ~= nil then
-			return v, 5
+			return v, 4
 		end
 	end
-	return look[name], 6
+	return look[name], 5
 end
 
 -- LOW has no shadows of sun and moon and then only Ambient counts: less sun, more sky. Own numbers for LOW count when they come from the same place as the number itself, a film keeps what it asked for
@@ -397,6 +394,7 @@ local function addLamp(light)
 		live = nil,
 		born = -10,
 		glow = d.glow,
+		cone = light:IsA("SpotLight") and math.cos(math.rad(light.Angle / 2)) or nil,
 		power = 0, -- how bright the lamp itself is, 0 to about 1.2. Glow, cone and shine read this
 		zone = 0, -- its light fades with the place you are in
 		want = false,
@@ -602,6 +600,86 @@ local function switchOff(rows)
 	for _, o in rows do
 		if o.light.Parent then
 			o.light.Enabled = false
+		end
+	end
+end
+
+----------------------------------------------------------------- light on your own hands
+-- No lamp of a map is made for what is held right in front of the eye: at night gun and hands were one black lump. A very small lamp without a shadow goes along, left over the hands and a little in front of the eye.
+-- It reaches 3.5 studs: hands and gun, not the floor (crouched neither) and no wall that is farther than an arm. The darker the place, the more of it; by day it is out. Its colour is half that of the strongest lamp around.
+local HAND = { at = Vector3.new(-0.75, 0.72, -0.85), range = 3.5, most = 0.34, plain = rgb(255, 238, 218), enough = 0.5 }
+local hand = nil -- { light, at, now, goal, askAt }
+local wallAhead = RaycastParams.new()
+wallAhead.FilterType = Enum.RaycastFilterType.Exclude
+wallAhead.RespectCanCollide = true
+
+local function square(c)
+	return 0.34 * c.R * c.R + 0.55 * c.G * c.G + 0.11 * c.B * c.B
+end
+
+local function handLight()
+	local a = Kit.attach()
+	a.Name = "Hands"
+	hand = { at = a, now = 0, goal = 0, askAt = 0, light = Kit.make("PointLight", { Range = HAND.range, Color = HAND.plain, Brightness = 0, Enabled = false, Shadows = false }, a) }
+end
+
+-- how light it is where the eye is, in the sum the engine works with: dark street 0.1, under a lamp 1, day 1.5
+local function lightHere()
+	local e = Kit.eye
+	local sum = square(Lighting.Ambient) + 0.5 * math.max(0, square(Lighting.OutdoorAmbient) - square(Lighting.Ambient)) + (daylight() and 0.25 or 0.12) * Lighting.Brightness
+	local best, much = nil, 0.02
+	for _, lamp in Kit.lamps do
+		if lamp.wrote > 0 then
+			local x, y, z = e.X - lamp.x, e.Y - lamp.y, e.Z - lamp.z
+			local d = math.sqrt(x * x + y * y + z * z)
+			local range = lamp.light.Range
+			if d < range then
+				local k = lamp.wrote * square(lamp.color) * math.min(1, (range - d) / (range * 0.3))
+				if lamp.cone then -- a spot light: only inside its cone
+					local c = (x * lamp.dir.X + y * lamp.dir.Y + z * lamp.dir.Z) / math.max(d, 0.1)
+					local in_ = math.clamp((c - lamp.cone) / (1 - lamp.cone), 0, 1)
+					k *= in_ * in_
+				end
+				sum += k * 0.5
+				if k > much then
+					best, much = lamp, k
+				end
+			end
+		end
+	end
+	return sum, best
+end
+
+local function stepHand(dt)
+	local camera = workspace.CurrentCamera
+	if Kit.t >= hand.askAt then
+		hand.askAt = Kit.t + 0.2
+		hand.goal = 0
+		if not (film and film.lamps) and camera:FindFirstChildWhichIsA("BasePart", true) then -- hands hang on the camera
+			local here, lamp = lightHere()
+			hand.goal = HAND.most * Graphics.hands * math.clamp(1 - here / HAND.enough, daylight() and 0 or 0.3, 1)
+			local player = game:GetService("Players").LocalPlayer
+			wallAhead.FilterDescendantsInstances = { camera, player and player.Character or camera }
+			local hit = hand.goal > 0 and workspace:Raycast(Kit.eye, Kit.look * 3.6, wallAhead)
+			if hit then -- close to a wall it would be a spot on the wall
+				hand.goal *= math.clamp((hit.Distance - 0.8) / 2.8, 0.2, 1)
+			end
+			local c = lamp and HAND.plain:Lerp(lamp.color, 0.5) or HAND.plain
+			hand.color = (hand.color or c):Lerp(c, 0.35)
+			hand.light.Color = hand.color
+		end
+	end
+	hand.now = Kit.toward(hand.now, hand.goal, dt * 1.2)
+	local on = hand.now > 0.01
+	if on ~= hand.on then
+		hand.on = on
+		hand.light.Enabled = on
+	end
+	if on then
+		hand.at.Position = Kit.cframe * HAND.at
+		if math.abs(hand.now - (hand.wrote or 0)) > 0.004 then
+			hand.wrote = hand.now
+			hand.light.Brightness = hand.now
 		end
 	end
 end
@@ -962,6 +1040,7 @@ local function step(dt)
 		Kit.front = Vector3.new(r.Z / flat, 0, -r.X / flat)
 	end
 	run("Graphics", lampsAndSky, dt)
+	run("Hands", stepHand, dt)
 	run("Shine", Shine.step, dt)
 	run("Rain", Rain.step, dt)
 	run("Air", Air.step, dt)
@@ -1042,7 +1121,7 @@ local function stop()
 	end
 	table.clear(parked)
 	table.clear(parts)
-	map, zone, hour, sunAt, Kit.map = nil, nil, nil, nil, nil
+	map, zone, hour, sunAt, hand, Kit.map = nil, nil, nil, nil, nil, nil
 end
 
 -- day or night, when nobody says it: the strength of the sun tells it
@@ -1084,6 +1163,7 @@ function Graphics.look(new)
 	park()
 	sun()
 	Kit.open() -- before the sky is made: it also clears what is left of last time
+	handLight()
 	makeEffects()
 	shadows = level >= 2
 	Kit.level, Kit.share = level, SHARE[level]
