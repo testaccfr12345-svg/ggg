@@ -136,7 +136,7 @@ local function missing()
 	return nil
 end
 local three = {
-	enter = { { "objective", 2 }, { "glass", "on", zoom = { 13, 26 } } },
+	enter = { { "objective", 2 } },
 	tick = function(G)
 		local t, who = G.time, missing()
 		if not S.wave and S.posted and (S.found.M3_2 or t > 20) then -- Hotel looks back at him. At the latest after 20 s the glass is led there
@@ -183,7 +183,7 @@ local bell = {
 		function()
 			S.leaves, S.heard = nil, nil
 		end,
-		{ "checkpoint", "BELL", now = true }, set("lead", false), { "glass", "off" }, { "objective", 2 }, { "music", "SILENCE" },
+		{ "checkpoint", "BELL", now = true }, set("lead", false), { "objective", 2 }, { "music", "SILENCE" },
 	},
 	tick = function(G)
 		if G.flags.rifle and standing(G) == 0 then
@@ -197,7 +197,7 @@ local bell = {
 					G.run({ { "peace", "off" } })
 				end
 			end,
-			{ "checkpoint", "BELL", now = true, least = { AWM = { 5, 15 } } }, { "scope", "on", zoom = { 9, 20 } }, { "caption", "rifle" }, { "hint" },
+			{ "checkpoint", "BELL", now = true, least = { AWM = { 5, 15 } } }, { "caption", "rifle" }, { "hint" },
 		},
 		["after:30"] = { function(G)
 			if not G.flags.rifle then
@@ -245,11 +245,11 @@ local caps = {
 				hub().order(who, "calm")
 			end
 		end,
-		{ "scope", "off" }, { "peace", "on", pace = 12 }, { "safe", "on" }, function(G) -- the rifle goes down: one blink, then he stands where the wall is low and the whole square lies below him
+		{ "peace", "on", pace = 12 }, { "safe", "on" }, function(G) -- the rifle goes down: one blink, then he stands where the wall is low and the whole square lies below him
 			if not G.near("BELL", 4) then
 				G.play({ { "blink", 0.45 }, { "wait", 0.15 }, { "place", "BELL", cut = true } })
 			end
-		end, { "objective", 3 }, { "music", "PLACE" }, { "glass", "on", zoom = { 15, 15 } },
+		end, { "objective", 3 }, { "music", "PLACE" },
 		function(G)
 			if G.flags.heard then -- nobody talks any more, they go home with their eyes on the ground. One red cap stands still
 				hub().order("SQUARE", "uneasy", "BELL")
@@ -338,7 +338,7 @@ local function roof(n) -- the last one he stood on: there he climbs up again
 end
 local run = {
 	enter = {
-		clear("M3_1", "M3_2", "M3_3", "SQUARE", "ELENA"), { "glass", "off" }, { "peace", "off" }, { "safe", "off" }, set("lead", false), { "objective", 4 }, { "music", "PULSE fast" },
+		clear("M3_1", "M3_2", "M3_3", "SQUARE", "ELENA"), { "peace", "off" }, { "safe", "off" }, set("lead", false), { "objective", 4 }, { "music", "PULSE fast" },
 		{ "checkpoint", "RUN", now = true, least = { ["USP Compact"] = { 12, 12 } } },
 		{ "spawn", "M3_4", "M3_5" }, function(G)
 			if G.flags.bellMiss then
@@ -487,7 +487,7 @@ local book = {
 		{ "checkpoint", "END", now = true },
 	},
 	tick = function(G)
-		if not S.asked and G.time > (S.reads and 55 or 25) then
+		if not S.asked and G.time > (S.reads and 40 or 25) then
 			asks(G)
 		elseif S.sent and G.time > S.sent + 8 then
 			G.event("looked")

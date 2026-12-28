@@ -16,6 +16,7 @@ local function flag(name) local m = map() return m and m:GetAttribute("F_" .. na
 local function is(what, a, b) if a ~= b then wrong(what, "is", tostring(a), "must be", tostring(b)) end end
 local function till(fn, seconds, what) local e = os.clock() + (seconds or 10) while not fn() do task.wait() check() if os.clock() > e then if what then wrong("never came:", what) end return false end end return true end
 local function use(id) out("USE", id) remote:FireServer("use", id) nap(0.3) end
+local function tell(id) remote:FireServer("event", id) end
 local function mark(name) local p = map().Marks:FindFirstChild(name) return p and p.Position end
 local function hurt() out("I FALL in", workspace:GetAttribute("Beat")) ask:InvokeServer("hurt") nap(30) wrong("no new try came") end
 local function man(who) for _, f in { "Enemies", "Crowd" } do for _, m in workspace:FindFirstChild(f) and workspace[f]:GetChildren() or {} do if m:GetAttribute("Who") == who then return m end end end end
@@ -67,25 +68,25 @@ function P.case()
 	if KIND == "nothing" then for _, id in { "rifle", "cable", "grab", "pull", "book", "uzi" } do use(id) end is("nothing happens", workspace:GetAttribute("Beat"), "case") till(function() return texts.M3_U02 end, 40, "help with the case") else nap(3) end
 	go(Vector3.new(-13, 40, 6)) rest() aim(Vector3.new(-12.5, 43.5, 1)) snap("case") use("posts") use("case") is("open", flag("case"), true) nap(0.5) use("glass") end
 function P.three()
-	till(function() return gui() and gui():FindFirstChild("Hole") end, 5) nap(0.5)
+	local g = player.PlayerGui.ScopeGlass.Glass till(function() return g.Visible end, 5, "the glass") nap(0.5)
 	if KIND == "nothing" then return end -- 20 s: led to the hotel. The other two: help, then led there
 	aim(mark("M3_1") + Vector3.new(0, 4, 0), 0.6) watch("M3_1", 2) snap("bank") aim(mark("M3_3") + Vector3.new(0, 4, 0), 0.8) watch("M3_3", 2.2) snap("theater") aim(mark("M3_2") + Vector3.new(0, 4, 0), 0.8) watch("M3_2", 2) snap("hotel") watch("M3_2", 6) snap("wave") end
 local shots = { quiet = true }
-local function ring() local r = gui() and gui():FindFirstChild("Ring") local g = gui() and gui():FindFirstChild("Goal") return r and g and r.Visible and r.AbsoluteSize.X or 999, g and g.AbsoluteSize.X or 1 end
+local function hud(name) player.PlayerGui.HitHUD[name]:Fire() end
+local function ring() local r = player.PlayerGui.ScopeGlass.Glass.Bell return r.Visible and r.AbsoluteSize.X or 999 end
 local function shot(who, on) -- on = waits for the ring
 	if not head(who) then return end
 	aim(head(who), 0.5)
-	if on then till(function() local r = ring() watch(who, 0) if head(who) then T.look(head(who)) end return r > 60 and r < 500 end, 8, "a ring") till(function() if head(who) then T.look(head(who)) end local r, g = ring() return r < g + 14 end, 3, "the ring closes") end
+	if on then till(function() if head(who) then T.look(head(who)) end return ring() > 80 and ring() < 500 end, 9, "a ring") till(function() if head(who) then T.look(head(who)) end return ring() < 60 end, 3, "the ring closes") end
 	if head(who) then T.look(head(who)) end
-	press("M3FireDown") out("SHOT at", who) snap("shot_" .. who) nap(0.08) press("M3FireUp") nap(1.4)
+	snap("shot_" .. who) hud("FireDown") out("SHOT at", who) nap(0.08) hud("FireUp") nap(1.4)
 	is(who .. " is down", ask:InvokeServer("alive", who), 0) end
 function P.bell()
-	is("glass away", gui() and gui():FindFirstChild("Words") ~= nil, false)
 	if not flag("rifle") then nap(1) use("rifle") end
-	till(function() return gui() and gui():FindFirstChild("M3FireDown") end, 5, "FIRE") nap(1.2) snap("tower")
-	if KIND == "loud" then nap(4.2) shot("M3_2") nap(1) is("heard", flag("bellMiss"), true) snap("fight") press("M3LowerDown") nap(0.1) press("M3LowerUp") T.crouch(true) nap(30) return end
+	till(function() return gui() and gui():FindFirstChild("M3AimDown") end, 5, "the rifle") nap(1.2) snap("tower")
+	if KIND == "loud" then nap(4.2) shot("M3_2") nap(1) is("heard", flag("bellMiss"), true) snap("fight") nap(3) out("health in the open", ask:InvokeServer("health")) hud("AimPressed") T.crouch(true) nap(3) out("health behind the wall", ask:InvokeServer("health")) nap(30) return end
 	if KIND == "nothing" then till(function() return flag("bellMiss") end, 80, "the thirteenth stroke") is("help", texts.M3_U06, true) nap(4) end
-	till(function() return ring() < 300 end, 8, "the first ring") nap(0.95) snap("ring") press("M3BreathDown") nap(1) press("M3BreathUp")
+	till(function() return ring() < 300 end, 8, "the first ring") nap(0.95) snap("ring") tell("breath")
 	for _, who in { "M3_2", "M3_1", "M3_3" } do shot(who, true) end
 	is("nobody heard it", flag("heard"), false) end
 function P.caps()
@@ -126,7 +127,7 @@ function P.hold(n)
 	nap(1.5) aim(head("UZI"), 0.6) snap("uzi") out("Uzi walks at", tostring(head("UZI"))) nap(1.5) aim(head("UZI"), 0.2) T.fire(0.05) nap(0.35)
 	if head("UZI") and ask:InvokeServer("alive", "UZI") > 0 then aim(head("UZI")) T.fire(0.05) nap(0.4) end
 	if ask:InvokeServer("alive", "UZI") > 0 then out("the pistol did not bring him down, tool", tostring(T.char():FindFirstChildOfClass("Tool"))) ask:InvokeServer("fall", "UZI", "shot") end
-	till(function() return flag("canPull") end, 6, "PULL") use("pull") is("pulled", flag("pulled"), true) nap(1.2) is("HOLD is gone", gui():FindFirstChild("M3HoldDown"), nil) snap("floor") nap(12) snap("talk") end
+	till(function() return flag("canPull") end, 6, "PULL") use("pull") is("pulled", flag("pulled"), true) nap(1.2) is("HOLD is gone", gui():FindFirstChild("M3HoldDown"), nil) snap("floor") nap(12) snap("talk") if KIND == "quiet" then till(function() return player.PlayerGui:FindFirstChild("Answer2", true) end, 90, "the choice") snap("choice") nap(1) tell("chose:gun:2") end end
 function P.book(n)
 	if KIND == "nothing" then return end
 	nap(1) use("uzi") use("book") nap(2) snap("book") till(function() return flag("sent") end, 90, "the answer") aim(mark("CapFalls"), 0.4) end
@@ -143,7 +144,7 @@ local function on(what, a, b)
 			local s = {} for _, p in b.people do table.insert(s, p.who .. (p.seen and " saw" or "") .. (p.alive and " lives" or " down")) end
 			out(string.format("END %s %d:%02d falls %d seen %d papers %d of %d next %s |", b.title, b.time // 60, b.time % 60, b.falls, b.seen, b.papers[1], b.papers[2], b.after and b.after.id or "-"), table.concat(s, ", "))
 			local book = ask:InvokeServer("book") is("fact bellMiss", book.facts.bellMiss == true, KIND == "loud" or KIND == "nothing") is("done", book.done.M3, true) is("the Uzi is his", book.guns["Mini Uzi"] ~= nil, true)
-			out("facts", book.facts.bellMiss and "bellMiss" or "", book.facts.letGo and "letGo" or "")
+			is("fact letGo", book.facts.letGo == true, KIND == "quiet") out("facts", book.facts.bellMiss and "bellMiss" or "", book.facts.letGo and "letGo" or "")
 			out("DONE") ask:InvokeServer("done")
 		end
 	elseif what == "beat" then

@@ -11,6 +11,7 @@ sys.path.insert(0, str(HERE))
 import run
 
 run.RUNS["m3"] = ("M3_bot.lua", ["quiet", "loud", "falls", "nothing"])
+run.LATER.append(r"there is no gun UZI for men")  # the light guns for men (RS.MenGuns) are not made yet
 a = sys.argv[1:]
 if "--puppets" in a:
     a.remove("--puppets")
