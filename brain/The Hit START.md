@@ -31,3 +31,9 @@ Mission 1 still to do: fists for the player and the Rookie, intro cutscene, miss
 - Before release: test ammo 500 back to normal, remove GunTuner and the _G tune hooks, bright lighting off, SHOW_TEST flags false, remove workspace.EnemyTestYard.
 - Both chats push to the branch `claude/new-session-wjmhlh`: always `git pull --no-rebase` before a push, never force.
 - He reads on an iPhone: very short replies, plain English, pictures and videos of the progress.
+
+## NOW (2026-12-28, evening): the whole Chapter 1 is being built, he is AFK
+- New tree for everything: `arena/ch1/` (BIBLE.md = law for builders, README.md = how to build, play, photograph). All scripts of the game live in `arena/ch1/src` from now on, the old folders are history.
+- Test engine: Rustudio headless on Linux (see [[Tools]]), the place is rebuilt from sources by `arena/ch1/tools/build.py`.
+- My picks while he does not answer: story v2 (every mission plays differently), free AI voices for everybody incl. the hero (never ElevenLabs), no instruments in the game, soldier's arms stay bare, AWM = sniper of mission 3. NO UPLOADS until he says yes.
+- Order: tools > UI, subtitles, voices, animations, brains > people and maps > missions 1 to 6 + hideout > reviews.
