@@ -24,7 +24,7 @@ T.cam(V(x0, 9, -60), V(20, 14, -30), 70)
 RunService:BindToRenderStep("TestShake", 3001, function()
 	local cam = workspace.CurrentCamera
 	local q = Blast.turn()
-	cam.CFrame = van:GetPivot() * CFrame.lookAt(V(0.5, 3.4, -3.6), V(0.7, 3.8, -12)) * CFrame.Angles(math.rad(q.X), math.rad(q.Y), math.rad(q.Z))
+	cam.CFrame = CFrame.lookAt(van:GetPivot() * V(-0.6, 3.4, -5.4), V(6, 20, -22)) * CFrame.Angles(math.rad(q.X), math.rad(q.Y), math.rad(q.Z)) -- he kneels at the open door and looks back at the hall
 	cam.Focus = cam.CFrame * CFrame.new(0, 0, -10)
 end)
 task.wait(6 - T.now())

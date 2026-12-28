@@ -9,6 +9,7 @@ Everything stands in `data.py`. After a change: `python3 make.py` (layout.json, 
 
 ## How the place works
 - **From the street** he sees through the lifted door: left the wall of tool outlines with his guns under Marco's lamp, in the middle the burnt pickup under the hole its fire made in the ceiling, right the pillar with the calendar and behind it the bench. Sal's red DINER sign is the landmark outside, straight over the road.
+- **The wall:** the painted outlines of Marco's tools, every tool gone. In them hang the real guns (`RS.GunShow`, build/24_men_guns.lua), list `GUNS` and `SHOW` in data.py; the USP hangs alone in the outline of the big wrench.
 - **The bench stands free.** His side is the side of the wreck, hers the side of the wall with the board. The stool, her laptop, the radio stand on her side, the vise at its street end on his side. In H6 she sits on the stool, he on the crate across (`SeatYou`), behind her hang the board and the nineteen pictures.
 - **Round the wreck** one can always walk: left past the tools to the cot, behind it past the six nails, right past the bench. Cot: from there one sees both doors.
 - **The curb is an edge** until the flag `cross` is set: he does not cross the street before he has to (H5, H6). The ends of the street: barriers on the sidewalks, an edge over the road; cars go through.

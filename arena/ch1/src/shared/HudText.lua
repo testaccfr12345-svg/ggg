@@ -75,7 +75,7 @@ local LOOK = {
 	timer = { top = 12, css = 30, weight = "Bold", cell = 17, colon = 9, line = 1, clear = 0.65, gap = 1, red = 30, run = 0.9, label = { css = 12, weight = "SemiBold", space = 2 } },
 	boss = { top = 14, css = 17, weight = "SemiBold", space = 4, w = 300, h = 2.5, under = 4, gap = 12, loss = 0.5, below = 66, parts = { VARGO = 3 } },
 	wave = { css = 17, weight = "SemiBold", space = 3, stay = 2.6 },
-	keys = { css = 15, weight = "SemiBold", space = 1, box = 20, letter = 13, gap = 8, apart = 18, stay = 6 },
+	keys = { css = 15, weight = "SemiBold", space = 1, right = 48, box = 20, letter = 13, gap = 8, apart = 18, stay = 6 },
 	choice = { css = 18, step = 25, weight = "Medium", left = 0.52, high = 44, down = 7, middle = 0.5894, clear = 0.2, lit = 3, finger = 40, least = 200, key = 20, go = 0.16, hold = 0.3, wait = 12, quiet = 8, line = { 2, 9, 220 } }, -- down = from the top of a row to its words, line = high, under the last row, wide
 	skip = { css = 16, weight = "SemiBold", space = 2, right = 14, top = 14, w = 96, h = 44 },
 	down = { css = 64, line = { css = 18, weight = "Regular", gap = 14, wide = 520 } },
@@ -1368,7 +1368,7 @@ local keys = hold(function()
 		if Ui.touch() then -- in the middle, over what is read
 			x.root.AnchorPoint, x.root.Position = Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -math.max(base("say") + Ui.px(80), top + Ui.px(8)))
 		else
-			x.root.AnchorPoint, x.root.Position = Vector2.new(1, 1), UDim2.new(1, -(R + Ui.px(28)), 1, -(B + Ui.px(LOOK.low.keys)))
+			x.root.AnchorPoint, x.root.Position = Vector2.new(1, 1), UDim2.new(1, -(R + Ui.px(look.right)), 1, -(B + Ui.px(LOOK.low.keys + LOOK.low.goal)))
 		end
 	end
 	each(x.put)

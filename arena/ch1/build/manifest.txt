@@ -15,6 +15,7 @@
 24_men_guns.lua     -                    arena/ch1/guns/world/men.json
 25_ui.lua           -
 26_fx.lua           -
+27_sound.lua        -
 28_held.lua         -                    arena/ch1/film/sets/looks.json
 28_things.lua       -
 30_soldier.lua      makes=ServerStorage.Enemies.Soldier after=21_gunlooks.lua    arena/ch1/src/shared/SoldierMoves.lua
@@ -32,7 +33,7 @@
 53_map_m3.lua       map=Map_M3 makes=ServerStorage.Maps.Map_M3 after=52_map_m3_materials.lua    arena/ch1/maps/Map_M3/layout.json arena/ch1/maps/Map_M3/dress.json arena/ch1/src/shared/Look/Map_M3.lua
 50_map_m1.lua       map=Map_M1 makes=ServerStorage.Maps.Map_M1 after=40_film_sets.lua    arena/ch1/build/data/catalog.json arena/ch1/maps/Map_M1/layout.json
 52_map_m2.lua       map=Map_M2 makes=ServerStorage.Maps.Map_M2    arena/ch1/maps/Map_M2/layout.json
-51_map_hideout.lua  map=Map_Hideout makes=ServerStorage.Maps.Map_Hideout after=40_film_sets.lua    arena/ch1/build/data/catalog.json arena/ch1/maps/Map_Hideout/layout.json arena/ch1/src/shared/Look/Map_Hideout.lua
+51_map_hideout.lua  map=Map_Hideout makes=ServerStorage.Maps.Map_Hideout after=40_film_sets.lua,24_men_guns.lua    arena/ch1/build/data/catalog.json arena/ch1/maps/Map_Hideout/layout.json arena/ch1/src/shared/Look/Map_Hideout.lua
 59_map_lab.lua      dev map=Map_Lab makes=ServerStorage.Maps.Map_Lab,ServerStorage.Maps.Map_LabB
 61_m4_things.lua    -
 80_dev_gui.lua      dev

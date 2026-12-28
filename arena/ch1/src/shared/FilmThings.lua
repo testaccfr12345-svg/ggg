@@ -103,7 +103,7 @@ local function around(inst) -- middle of a thing of the map, in shop space, and 
 	return Things.SHOP:PointToObjectSpace(cf.Position), math.max(size.X, size.Z)
 end
 function Things.new(map)
-	local self = setmetatable({ parts = {}, cfs = {}, n = 0, count = 0, things = {}, seen = {}, hidden = {}, state = nil, space = Things.SHOP }, Things)
+	local self = setmetatable({ parts = {}, cfs = {}, n = 0, count = 0, things = {}, seen = {}, bright = false, state = nil, space = Things.SHOP }, Things)
 	self.map = map
 	self.fx = FilmFx.new(Things.SHOP, Things.ROOM)
 	local sets = RS:FindFirstChild("Sets")

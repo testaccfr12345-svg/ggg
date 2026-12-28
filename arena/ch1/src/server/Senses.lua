@@ -45,19 +45,8 @@ local V3, ZERO = Vector3.new, Vector3.zero
 local clamp, min, max, abs, cos, rad = math.clamp, math.min, math.max, math.abs, math.cos, math.rad
 local now = Hub.now
 
-local Senses = { men = {}, now = now, count = { shots = 0, pins = 0, hits = 0, ms = 0 } } -- count: bullets of all men at him, into his cover, and those that hit. list = {}: the milliseconds of the brains in every frame (tests/brains/cost)
+local Senses = { men = {}, now = now, count = { shots = 0, pins = 0, hits = 0 } } -- count: bullets of all men at him, into his cover, and those that hit
 local men = Senses.men
-
-function Senses.timed(fn) -- around what runs in every frame
-	return function(dt)
-		if not Senses.count.list then
-			return fn(dt)
-		end
-		local c = os.clock()
-		fn(dt)
-		Senses.count.ms += (os.clock() - c) * 1000
-	end
-end
 
 local folder = workspace:FindFirstChild("Enemies") or Instance.new("Folder")
 folder.Name = "Enemies"
@@ -890,7 +879,7 @@ local function step(me, t, dt) -- one walking man, every frame
 		me.hum:MoveTo(V3(to.X, p.Y, to.Z))
 	end
 end
-RunService.Heartbeat:Connect(Senses.timed(function(dt)
+RunService.Heartbeat:Connect(function(dt)
 	if Hub.paused then
 		return
 	end
@@ -900,7 +889,7 @@ RunService.Heartbeat:Connect(Senses.timed(function(dt)
 			step(me, t, dt)
 		end
 	end
-end))
+end)
 
 -- ===== marks =====
 function Senses.mark(name)

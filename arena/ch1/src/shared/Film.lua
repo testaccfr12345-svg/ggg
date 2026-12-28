@@ -193,15 +193,19 @@ local function begin(name)
 end
 function Run:clean()
 	for _, l in self.longs do
-		if not l.row.keep then
+		if l.s and not l.row.keep then
 			l.s:Destroy()
 		end
 	end
 	pcall(Graphics.scene, nil)
 	pcall(Graphics.guest, "filmLamp", nil)
 	pcall(Graphics.rain, self.rainBefore or workspace:GetAttribute("Rain") or 0, 0)
-	self.things:close()
-	self.lamps:close()
+	for _, x in { self.things, self.lamps } do -- one that fails must not keep the others on the stage
+		local ok, err = pcall(x.close, x)
+		if not ok then
+			warn("[Film] clean-up: " .. tostring(err))
+		end
+	end
 	self.folder:Destroy()
 	Voice.stop("MARCO")
 	Voice.stop("VARGO")

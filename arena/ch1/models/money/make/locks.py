@@ -2,7 +2,7 @@
 # Sizes are for the hand in front of the eye, not for the door: the cut lock is 2.9 wide. python locks.py uv|C|N|R|write
 from surfs import *
 surf('lbrass', col=(166, 130, 68), rough=.30, photo='blue_metal_plate', pmix=.35, psat=0, tile=1.6, hd=.0010, chrome=.30, scr=.9, scrcol=(206, 172, 108), wear=.4, wearcol=(206, 176, 112), grime=.95, grimecol=(40, 28, 14), drip=0, big=.14, round=.012, ao=.62, aod=.35, fine=.0006)
-surf('lcut', 'lbrass', col=(186, 150, 84), rough=.34, chrome=.12, scr=1.4, mill=(150, .0010), big=.08)                     # sawn face: fine lines of the cutter
+surf('lcut', 'lbrass', col=(186, 150, 84), rough=.34, chrome=.12, scr=1.4, mill=(21, .0014), big=.08)                     # sawn face: fine lines of the cutter
 surf('lsteel', col=(138, 139, 136), rough=.27, photo='blue_metal_plate', pmix=.35, psat=0, tile=1.6, hd=.0010, chrome=.36, scr=.8, scrcol=(184, 184, 178), wear=.3, wearcol=(178, 176, 168), grime=.9, grimecol=(38, 32, 24), drip=0, round=.010, ao=.6, aod=.35, fine=.0005)
 surf('lspring', 'lsteel', col=(154, 154, 150), chrome=.4)
 surf('ldark', col=(20, 18, 16), rough=.7, grime=0, drip=0, ao=.4, round=0, fine=.002)
@@ -131,7 +131,7 @@ def _(s):   # tension tool: short end goes into the key way (at 0, along +x), lo
 def _(s):   # key for this lock: cuts fit the five pins, tip at the right
     cut = [SHEAR - KEYL[i] for i in range(N)]; K = []
     for x, c in zip(PX, cut): K += [(x - .09, c + .06), (x - .04, c), (x + .04, c), (x + .09, c + .06)]
-    y0 = -.60; p = [(-1.12, y0), (.98, y0), (1.08, y0 + .10), (1.06, -.30), (.96, -.20)] + [(x, y) for x, y in K[::-1]] + [(-.80, -.05), (-1.12, -.05)]; s.prism(p, -.030, .030, 'lbrass', bev=.006)
+    y0 = -.60; p = [(-1.32, y0), (.98, y0), (1.08, y0 + .10), (1.06, -.30), (.96, -.20)] + [(x, y) for x, y in K[::-1]] + [(-.80, -.05), (-1.32, -.05)]; s.prism(p, -.030, .030, 'lbrass', bev=.006)
     n = 22; h = [(-1.95 + .78 * math.cos(tau * i / n), -.32 + .62 * math.sin(tau * i / n)) for i in range(n)]; q = [(-2.32 + .17 * math.cos(tau * i / n), -.32 + .17 * math.sin(tau * i / n)) for i in range(n)]; s.ring(h, q, .055, 'lbrass'); s.ring(h, q, -.055, 'lbrass', back=True); s.loft([(h, -.055), (h, .055)], 'lbrass'); s.loft([(q, .055), (q, -.055)], 'lbrass')
     s.box((-.6, -.46, .031), (1.2, .05, .006), 'ldark', skip='z'); s.box((-.6, -.46, -.031), (1.2, .05, .006), 'ldark', skip='Z')
 

@@ -184,11 +184,15 @@ add("ToolWall", model="Hd_ToolWall", at=S(-8.03, 5.45, -8.2), yaw=90, folder="Th
 add("ToolWallEnd", at=S(-8.03, 5.45, -13.75), yaw=90, folder="Things", parts=[("b", 1.6, 5.3, 0.1, 0, 0, 0.05, 0, 0, 0, OLDWOOD, "Wood", "HitWood")])
 add("WrenchOutline", at=S(-7.92, 5.3, -13.75), yaw=90, folder="Things", parts=[("b", 0.42, 2.5, 0.02, 0, -0.2, 0, 0, 0, 0, TAPE, "SmoothPlastic", ""), ("b", 0.95, 0.7, 0.02, 0, 1.3, 0, 0, 0, 0, TAPE, "SmoothPlastic", "")])  # the outline of the big wrench: the pistol hangs in it
 GUNS = {  # name: (place on the wall: along it (+ = to the door), height, length)
-    "AWM": (1.15, 1.88, 3.71), "AKM": (1.95, 0.98, 2.51), "M4A1": (-1.3, 0.98, 2.75), "R870": (2.05, 0.05, 2.29), "UZI": (-1.45, 0.02, 1.0),
-    "USPSD": (2.35, -0.95, 1.7), "KNIFE": (0.75, -0.95, 0.9), "DEAGLE": (-0.85, -0.95, 1.13), "DEAGLEGOLD": (-2.35, -0.95, 1.13), "USP": (-5.55, 0.0, 1.04)}
+    "AWM": (1.15, 1.88, 3.71), "AKM": (1.95, 0.98, 2.51), "M4A1": (-1.3, 0.98, 2.19), "R870": (2.05, 0.05, 2.34), "UZI": (-1.45, 0.02, 1.16),
+    "USPSD": (2.35, -0.95, 1.7), "KNIFE": (0.75, -0.95, 1.16), "DEAGLE": (-0.85, -0.95, 0.94), "DEAGLEGOLD": (-2.35, -0.95, 0.94), "USP": (-5.55, 0.0, 0.84)}
+SHOW = {  # the real gun for it, RS.GunShow of build/24_men_guns.lua (0 = the grip, -Z along the barrel): model, scale (pistols a little bigger than life, else one does not see them), middle of the gun: z, y
+    "AWM": ("AWM", 1, -0.92, 0.19), "AKM": ("AKM", 1, -0.47, -0.02), "M4A1": ("M4A1", 1, -0.52, 0.16), "R870": ("R870", 1, -0.43, 0.09), "UZI": ("UZI", 1.15, -0.22, 0.12), "USPSD": ("USP", 1.55, -0.42, 0.06),
+    "KNIFE": ("Knife", 1, 0, 0), "DEAGLE": ("DEAGLE", 1.6, -0.18, 0.05), "DEAGLEGOLD": ("DEAGLE_GOLD", 1.6, -0.18, 0.05), "USP": ("USP", 1.55, -0.15, 0.06)}
 for _g, (_a, _y, _l) in GUNS.items():
-    add("Gun_" + _g, gun=_g, at=S(-7.71, 5.45 + _y, -8.2 + _a), yaw=90, attr={"Kind": "show", "Flag": "gun_" + _g, "Gun": _g}, parts=[
-        ("b", _l, 0.2, 0.12, 0, 0.05, 0, 0, 0, 0, (150, 116, 52) if _g == "DEAGLEGOLD" else (38, 38, 40), "Metal", ""), ("b", 0.24, 0.42, 0.12, _l * 0.2, -0.18, 0, 0, 0, -14, (44, 40, 36), "SmoothPlastic", "")])
+    add("Gun_" + _g, gun=_g, show=SHOW[_g], at=S(-7.71, 5.45 + _y, -8.2 + _a), yaw=90, attr={"Kind": "show", "Flag": "gun_" + _g, "Gun": _g}, parts=[
+        ("b", _l, 0.2, 0.12, 0, 0.05, 0, 0, 0, 0, (150, 116, 52) if _g == "DEAGLEGOLD" else (38, 38, 40), "Metal", ""), ("b", 0.24, 0.42, 0.12, _l * 0.2, -0.18, 0, 0, 0, -14, (44, 40, 36), "SmoothPlastic", "")],
+        **({"more": [("c", 0.86, 0.17, 0.17, -0.42, 0.21, 0, 0, 0, 0, (30, 30, 32), "Metal", "")]} if _g == "USPSD" else {}))  # its silencer
 add("WrenchHung", at=S(-7.8, 5.3, -13.75), yaw=90, attr={"Kind": "show", "Flag": "wrenchHung"}, parts=[("b", 0.34, 2.4, 0.14, 0, -0.2, 0, 0, 0, 0, STEEL, "Metal", ""), ("b", 0.85, 0.62, 0.16, 0, 1.28, 0, 0, 0, 0, STEEL, "Metal", "")])
 # --- the pillar: the pale patch in the soot where his calendar hung
 add("CalendarPatch", at=S(7.592, 5.2, -5.9), yaw=-90, folder="Things", parts=[("b", 1.15, 1.6, 0.012, 0, 0, 0, 0, 0, 0, (150, 144, 134), "Concrete", "M1_Plaster"), ("b", 0.05, 0.05, 0.2, 0, 0.82, 0.08, 0, 0, 0, STEEL, "Metal", "")])

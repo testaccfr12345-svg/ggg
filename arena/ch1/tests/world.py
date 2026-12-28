@@ -82,7 +82,7 @@ end)() K.start(IDS) K.data = function(f) return deep(DATA[string.match(f, "[^/]+
 
 # what Props, Maps, Places and Drive would stumble over in a map
 LINT = """
-local KIND = {} for w in string.gmatch("door slide lever shutter swing gate drop spin show hide item dark car lamp neon bottle glass radio camera bin can barrel alarm sheet dog", "%S+") do KIND[w] = true end
+local KIND = {} for w in string.gmatch("door slide lever shutter swing gate drop spin show hide item dark car lamp neon bottle glass radio camera bin can barrel alarm sheet dog crate plaster carglass", "%S+") do KIND[w] = true end
 local MOVER = {} for w in string.gmatch("door slide lever shutter swing gate drop spin show hide dark", "%S+") do MOVER[w] = true end
 for _, map in SS.Maps:GetChildren() do
 	local n, flags, ids = 0, {}, {}
