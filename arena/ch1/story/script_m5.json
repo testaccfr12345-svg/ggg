@@ -37,7 +37,7 @@
   },
   "M5_ROSA_03": {
    "who": "ROSA",
-   "text": "I know every yard.",
+   "text": "It's a yard.",
    "mood": "dry, flat, closes the subject",
    "fx": "dry",
    "gap": 0.6
@@ -48,7 +48,7 @@
    "mood": "tired, low, into a phone",
    "fx": "dry",
    "gap": 0.5,
-   "voice": "V3"
+   "voice": "V1"
   },
   "M5_1_02": {
    "who": "M5_1",
@@ -56,7 +56,7 @@
    "mood": "bitter, quiet, hand around the phone",
    "fx": "dry",
    "gap": 0.5,
-   "voice": "V3"
+   "voice": "V1"
   },
   "M5_1_03": {
    "who": "M5_1",
@@ -64,7 +64,7 @@
    "mood": "scared, quick, very low",
    "fx": "dry",
    "gap": 0.5,
-   "voice": "V3"
+   "voice": "V1"
   },
   "M5_ELENA_01": {
    "who": "ELENA",
@@ -124,11 +124,11 @@
   },
   "M5_2_01": {
    "who": "M5_2",
-   "text": "He rings at eleven. What's the number?",
+   "text": "He calls at eleven. What's the number?",
    "mood": "impatient, uneasy, over their shoulders",
    "fx": "dry",
    "gap": 0.5,
-   "voice": "V1"
+   "voice": "V4"
   },
   "M5_COUNTER_M_01": {
    "who": "COUNTER_M",
@@ -143,7 +143,7 @@
    "mood": "nervous, low, wants a yes",
    "fx": "dry",
    "gap": 0.6,
-   "voice": "V1"
+   "voice": "V4"
   },
   "M5_COUNTER_F_02": {
    "who": "COUNTER_F",
@@ -203,8 +203,8 @@
   },
   "M5_YOU_15": {
    "who": "YOU",
-   "text": "Go home.",
-   "mood": "calm, gentle, he means it",
+   "text": "Get your coats.",
+   "mood": "calm, gentle, as Conta said it to his nephew",
    "fx": "dry",
    "gap": 0.5
   },
@@ -231,11 +231,11 @@
   },
   "M5_3_01": {
    "who": "M5_3",
-   "text": "Since the docks the big one gets the bags himself.",
+   "text": "The big one gets the bags tonight. Himself.",
    "mood": "low, uneasy, talk at work",
    "fx": "dry",
    "gap": 0.4,
-   "voice": "V4"
+   "voice": "V5"
   },
   "M5_4_01": {
    "who": "M5_4",
@@ -243,7 +243,7 @@
    "mood": "nervous, low, curious",
    "fx": "dry",
    "gap": 0.4,
-   "voice": "V6"
+   "voice": "V2"
   },
   "M5_3_02": {
    "who": "M5_3",
@@ -251,11 +251,11 @@
    "mood": "dry, flat, low",
    "fx": "dry",
    "gap": 0.6,
-   "voice": "V4"
+   "voice": "V5"
   },
   "M5_ELENA_21": {
    "who": "ELENA",
-   "text": "That's the corridor. I know that floor.",
+   "text": "You found the loose board.",
    "mood": "quiet, warm, surprised at herself",
    "fx": "radio",
    "gap": 0.5
@@ -276,11 +276,18 @@
   },
   "M5_ELENA_07": {
    "who": "ELENA",
-   "text": "Wait. Wait. ...Now.",
-   "say": "Wait. Wait... Now.",
+   "text": "Wait. Wait.",
    "mood": "tense, quiet, the last word sharp",
    "fx": "radio",
    "gap": 0.4
+  },
+  "M5_ELENA_35": {
+   "who": "ELENA",
+   "text": "...Now.",
+   "mood": "quiet, sharp",
+   "fx": "radio",
+   "gap": 0.4,
+   "say": "Now."
   },
   "M5_ELENA_23": {
    "who": "ELENA",
@@ -303,7 +310,7 @@
    "mood": "nervous, muttering, to his watch",
    "fx": "dry",
    "gap": 0.5,
-   "voice": "V6"
+   "voice": "V2"
   },
   "M5_ELENA_25": {
    "who": "ELENA",
@@ -333,7 +340,7 @@
    "mood": "suspicious, loud over a machine",
    "fx": "dry",
    "gap": 0.5,
-   "voice": "V5"
+   "voice": "V3"
   },
   "M5_5_02": {
    "who": "M5_5",
@@ -341,7 +348,7 @@
    "mood": "nervous, low, to himself",
    "fx": "dry",
    "gap": 0.6,
-   "voice": "V5"
+   "voice": "V3"
   },
   "M5_ELENA_08": {
    "who": "ELENA",
@@ -366,7 +373,7 @@
   },
   "M5_ELENA_29": {
    "who": "ELENA",
-   "text": "No camera in there. Talk to me.",
+   "text": "No camera in there. What do you see?",
    "mood": "quiet, gentle, asks for it",
    "fx": "radio",
    "gap": 0.6
@@ -563,7 +570,7 @@
    "mood": "nervous, whispering, behind plastic",
    "fx": "dry",
    "gap": 0.5,
-   "voice": "V2"
+   "voice": "V6"
   },
   "M5_7_01": {
    "who": "M5_7",
@@ -571,7 +578,7 @@
    "mood": "scared, quick, whispering",
    "fx": "dry",
    "gap": 0.6,
-   "voice": "V8"
+   "voice": "V2"
   },
   "M5_ROSA_04": {
    "who": "ROSA",
@@ -639,8 +646,8 @@
   },
   "M5_YOU_23": {
    "who": "YOU",
-   "text": "Marco.",
-   "mood": "quiet, surprised, gentle",
+   "text": "You too.",
+   "mood": "quiet, to her, almost no voice",
    "fx": "dry",
    "gap": 0.6
   },
@@ -650,7 +657,7 @@
    "mood": "tired, annoyed, takes him for a colleague",
    "fx": "dry",
    "gap": 0.3,
-   "voice": "V3"
+   "voice": "V1"
   },
   "M5_12_01": {
    "who": "M5_12",
@@ -658,7 +665,7 @@
    "mood": "shouting, tense, scared of the answer",
    "fx": "shout",
    "gap": 0.3,
-   "voice": "V2"
+   "voice": "V5"
   },
   "M5_6_02": {
    "who": "M5_6",
@@ -666,15 +673,15 @@
    "mood": "shouting, alarmed, to the others",
    "fx": "shout",
    "gap": 0.3,
-   "voice": "V2"
+   "voice": "V6"
   },
   "M5_7_02": {
    "who": "M5_7",
-   "text": "Not the bag! Don't hit the bag!",
+   "text": "Not the bag! Watch the bag!",
    "mood": "shouting, scared, at his own man",
    "fx": "shout",
    "gap": 0.3,
-   "voice": "V8"
+   "voice": "V2"
   },
   "M5_8_01": {
    "who": "M5_8",
@@ -682,7 +689,7 @@
    "mood": "shouting, urgent, he has to report it",
    "fx": "shout",
    "gap": 0.3,
-   "voice": "V1"
+   "voice": "V4"
   },
   "M5_9_01": {
    "who": "M5_9",
@@ -690,7 +697,7 @@
    "mood": "shouting, scared, from the safe",
    "fx": "shout",
    "gap": 0.3,
-   "voice": "V3"
+   "voice": "V1"
   }
  },
  "scenes": [
@@ -813,7 +820,7 @@
      "choice": "wipe",
      "hand": true,
      "hold": 1.2,
-     "act": "Your palm goes over the wall beside the back door, white comes off like flour, letters stand under it (caption white).",
+     "act": "Your palm goes over the wall beside the back door, old paint comes off in big flakes, letters stand under it (caption white).",
      "options": [
       {
        "text": "WIPE",
@@ -823,7 +830,7 @@
     },
     {
      "line": "M5_YOU_01",
-     "act": "You look at the white on your hand."
+     "act": "You look at the flakes on your hand."
     },
     {
      "wait": 1.6,
@@ -1100,6 +1107,11 @@
      "act": "On the last word M5_3 turns his back, and you go."
     },
     {
+     "line": "M5_ELENA_35",
+     "when": "in the moment M5_3 turns his back",
+     "act": "You go."
+    },
+    {
      "wait": 1.0,
      "act": "The wall on your left is blue here, you can still see the strokes of the brush."
     },
@@ -1113,11 +1125,11 @@
     },
     {
      "wait": 3.0,
-     "act": "She STOPS (caption silence): M5_4 comes round exactly this corner, and whoever stands still in the niche is not seen."
+     "act": "She STOPS (caption silence): M5_4 comes round exactly this corner, and whoever stands still anywhere along the blue wall is not seen; only a step gives him away."
     },
     {
      "line": "M5_4_02",
-     "act": "He goes past the niche with his eyes on his watch."
+     "act": "He goes past you with his eyes on his watch."
     },
     {
      "wait": 2.4,
@@ -1535,7 +1547,7 @@
     },
     {
      "wait": 3.6,
-     "act": "He sits down against the press and stays there, the light goes over him and away, twice."
+     "act": "He sits down against the press and stays there, the light goes over him and away, twice. From here on nothing can hurt him, no GRAB, no KNIFE; your gun sinks when it points at him. He looks at the floor and does not move any more."
     },
     {
      "line": "M5_YOU_22",
@@ -1810,7 +1822,7 @@
  "texts": {},
  "objectives": {
   "1": "GET IN",
-  "2": "GIVE HER EYES",
+  "2": "FIND THE GREY BOX",
   "3": "OPEN THE SAFE",
   "4": "CARRY THREE BAGS"
  },
@@ -1852,19 +1864,19 @@
    "line": "He listened to an engine before he touched it."
   },
   "eagle": {
-   "title": "DESERT EAGLE",
+   "title": "THE BLACK PISTOL",
    "line": "A case for two. The other place is empty."
   },
   "thumb": {
    "title": "GARAGE",
-   "line": "500. His thumb is on it, in engine oil."
+   "line": "500. His thumbprint, in engine oil."
   },
   "bag": {
    "title": "THREE BAGS",
    "line": "One hand for the bag, one for the gun."
   },
   "m4": {
-   "title": "M4A1",
+   "title": "THE LAST RIFLE",
    "line": "They sent him in to count the bags."
   },
   "silence": {
@@ -1878,10 +1890,12 @@
  },
  "hints": {
   "nail": [
+   "Wipe the wall beside the back door.",
    "He turns around at the bins.",
    "Stop when the pin clicks."
   ],
   "shelf": [
+   "He goes to the front door. Then look at the shelf.",
    "The machine covers your steps, as long as you walk."
   ],
   "eyes": [
@@ -1897,15 +1911,16 @@
    "The last number is the empty Friday on your calendar."
   ],
   "count": [
-   "The number stood on the counting machine."
+   "The number was on the counting machine."
   ],
   "bigman": [
    "Tap twice. Her voice shows him where you are.",
    "Throw the bag. He will catch it."
   ],
   "bags": [
+   "Down the stairs. Throw the bag to Rosa.",
    "Put the bag down when you need both hands.",
-   "Every bag is two of his men less."
+   "Every bag costs him two men."
   ]
  },
  "papers": {
@@ -1917,6 +1932,7 @@
     "SHOE MAN",
     "SAL",
     "PHONE SHOP",
+    "(ten more names)",
     "GARAGE   closed",
     "PRINT SHOP   closed",
     "(the name is torn off)   closed"
@@ -2306,55 +2322,55 @@
    "kind": "Gunman",
    "body": "GUARD_B",
    "gun": "USP",
-   "voice": "V3"
+   "voice": "V1"
   },
   "M5_2": {
    "kind": "Soldier",
    "body": "SOLDIER",
    "gun": "AKM",
-   "voice": "V1"
+   "voice": "V4"
   },
   "M5_3": {
    "kind": "Gunman",
    "body": "GUARD_A",
    "gun": "USP",
-   "voice": "V4"
+   "voice": "V5"
   },
   "M5_4": {
    "kind": "Gunman",
    "body": "GUARD_C",
    "gun": "USP",
-   "voice": "V6"
+   "voice": "V2"
   },
   "M5_5": {
    "kind": "Soldier",
    "body": "SOLDIER",
    "gun": "AKM",
-   "voice": "V5"
+   "voice": "V3"
   },
   "M5_6": {
    "kind": "Soldier",
    "body": "SOLDIER",
    "gun": "AKM",
-   "voice": "V2"
+   "voice": "V6"
   },
   "M5_7": {
    "kind": "Soldier",
    "body": "SOLDIER",
    "gun": "AKM",
-   "voice": "V8"
+   "voice": "V2"
   },
   "M5_8": {
    "kind": "Soldier",
    "body": "SOLDIER",
    "gun": "AKM",
-   "voice": "V1"
+   "voice": "V4"
   },
   "M5_9": {
    "kind": "Soldier",
    "body": "SOLDIER",
    "gun": "M4A1",
-   "voice": "V3"
+   "voice": "V1"
   },
   "M5_10": {
    "kind": "Heavy",
@@ -2366,19 +2382,19 @@
    "kind": "Heavy",
    "body": "HEAVY",
    "gun": "R870",
-   "voice": "V5"
+   "voice": "V8"
   },
   "M5_12": {
    "kind": "Soldier",
    "body": "SOLDIER",
    "gun": "AKM",
-   "voice": "V2"
+   "voice": "V5"
   },
   "M5_13": {
    "kind": "Soldier",
    "body": "SOLDIER",
    "gun": "AKM",
-   "voice": "V8"
+   "voice": "V3"
   },
   "BIGMAN": {
    "kind": "Street",

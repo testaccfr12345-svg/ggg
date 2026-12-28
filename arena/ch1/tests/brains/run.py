@@ -2,7 +2,7 @@
 """run.py TEST [name=value ...] [+ TEST ...] [--place P.rbxl] [--secs N] [--client] [--watch N]: runs tests/brains/TEST.lua as a script of the server in the empty place and prints what it says.
 The place: tools/build.py OUT.rbxl --map none. Values come into the test as W.<name> (numbers or words). Without pictures it takes about as long as the game time; --watch N makes N pictures a second.
 life.luau needs no engine: lune run tests/brains/life.luau"""
-import argparse, os, re, sys
+import argparse, json, os, re, subprocess, sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "tools"))
@@ -14,6 +14,19 @@ def quote(text):
     while "]" + "=" * n + "]" in text:
         n += 1
     return f"[{'=' * n}[\n{text}]{'=' * n}]"
+
+
+def cost(capture, everything):
+    """what every script takes of a frame, out of the profiler of the engine"""
+    text = subprocess.run([str(core.ENGINE), "--profile-report", str(capture), "60", "--json"], capture_output=True, text=True, env=core.env()).stdout
+    d = json.loads(text[text.index("{"):])
+    if everything:
+        capture.with_suffix(".json").write_text(json.dumps(d, indent=1))
+        print("   report", capture.with_suffix(".json"))
+    frames = d["frames"]["heartbeat"].get("count") or d["frames"]["render"]["count"]
+    print(f"   RESULT {frames} frames, load of the machine {d['capture'].get('load_avg')}")
+    for x in (d.get("scripts") or {}).get("scripts") or []:
+        print("   RESULT script", json.dumps(x)[:600])
 
 
 def main():
@@ -93,17 +106,11 @@ end
         more["client"] = [f"{box / 'cam.lua'}@0.1"]
     if a.out:
         more["out"] = a.out
-    if "cost" in a.test:  # what SoldierAnim takes of a picture (BindToRenderStep 198)
-        probe = box / "probe.lua"
-        probe.write_text("""local RunService = game:GetService("RunService")
-local list, c = {}, 0
-RunService:BindToRenderStep("ProbeA", 197, function() c = os.clock() end)
-RunService:BindToRenderStep("ProbeB", 199, function() table.insert(list, (os.clock() - c) * 1000) end)
-task.wait(6) table.clear(list) task.wait(20) table.sort(list)
-local sum = 0 for _, x in list do sum += x end
-print(string.format("RESULT client: middle %.2f ms a picture, half of them under %.2f, 9 of 10 under %.2f, worst %.2f (%d pictures)", sum / #list, list[#list // 2], list[math.floor(#list * 0.9)], list[#list], #list))
-""")
-        more["client"] = [f"{probe}@1"]
+    capture = None
+    if "cost" in a.test:  # os.clock() of the engine is not real time (every call adds 0.01 ms): its own profiler counts what every script really takes
+        capture = box / f"cost_{os.getpid()}.rsprof"
+        more["extra"] = ["--profile-capture", str(capture), "--instr"]
+        os.environ.update(RUSTUDIO_SCRIPT_PROFILE="1", RUSTUDIO_BENCH_INSTR="1", RUSTUDIO_BENCH_WARMUP="8", RUSTUDIO_BENCH_LUA="0")
     r = play.run(a.place, secs=secs, fps=a.fps, server=[f"{f}@0.3"], limit=a.limit, lag=a.lag, **more)
     said = [re.sub(r"^\[(Server|Client)\] |  —  .*$", "", l) for l in r["prints"]]
     for l in said:
@@ -119,6 +126,8 @@ print(string.format("RESULT client: middle %.2f ms a picture, half of them under
     for t, k in r["warnings"]:
         if re.search(mine, t):
             print("WARN", k, t[:400])
+    if capture and capture.exists():
+        cost(capture, a.all)
     bad = sum(l.startswith("BAD") for l in said)
     print(f"{a.test}: {bad} bad, {len(errors)} errors, {r['secs']:g} s game in {r['took']:.1f} s, ended {r['value']}, log {r['folder']}/log.txt")
     return 1 if bad or errors or sum(l.startswith("OVER") for l in said) < len(jobs) else 0

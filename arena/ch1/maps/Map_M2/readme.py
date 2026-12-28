@@ -29,6 +29,8 @@ State: **grey, all measures final.** Places, ways, covers, marks and uses do not
 
 ![ground](plan.png)
 ![upstairs](plan_up.png)
+![eight places](grey_8places.jpg)
+(Drawn by `peek.py` without the engine from the newest layout: van, yard, hall door, lane 3, iron stairs, office, catwalk, gate.)
 
 Numbers are studs, y up. You walk in along **-Z (north)**, +X (east) is on your right. **Feet stand on y 0 (road, yard), 4 (hall, quay), 8 (landings of both stairs), 18 (upstairs).** Everything is read out of the map by name (`Places`), nobody has to copy a number.
 
@@ -66,10 +68,19 @@ out += "\n## Ways of vehicles (folder Paths)\n" + "".join(f"- `{k}`: {' > '.join
 out += """
 `vanleave`: Rosa drives away without lights once you are through the fence. `vanquay`: puts the van to its place at the end of the quay (black or fog, `Drive.put`). `vanout`: away from the hall to the empty crossing with the red light at x 234. `carin`: the car of `heldRing`, stops behind the truck.
 
+## Tested (28 Dec, Rustudio, newest layout)
+- Path finder of the engine: 88 of 92 places at full width (1.0 story people, 1.6 armed men). The other four: `CONTA` is a chair behind his desk; `RampSwitch`, `M2_6`, `M2_6_1` lie behind steps of 40 degrees, there the engine wants radius 1.0 and the brain of the men falls back to it.
+- The real body walked fence > yard > dock > hall > lockers > iron stairs > office > cage > far stairs > gate > van in 71 s without a stop, then the belt with its hatch and the way behind the loader, then ran and jumped nine times against edges and rails: 0 faults, 0 errors.
+- `tests/world.py maps Map_M2`: 0 to look at. `tests/look/offline.py Map_M2`: all good.
+- Pictures of the newest layout out of the engine are missing (no free seat for an hour), three of the first version were taken there: hall, yard, lane 3.
+- Not tested: the mission itself, men in a fight here, doors seen from the client while they turn, a phone.
+
 ## How to build it again
 ```
 python3 maps/Map_M2/layout.py     every place and number > layout.json
 python3 maps/Map_M2/walk.py       a man of 2 x 5 walks to every mark, use and area (--eyes: who sees you first)
+python3 maps/Map_M2/peek.py OUT.png P4_hallin P9_lookout     pictures without an engine, seconds (names: cams in layout.json)
+python3 tools/play.py PLACE --quick --secs 300 --server maps/Map_M2/walk_server.lua@2 --client maps/Map_M2/walk_client.lua@2     the bots
 python3 maps/Map_M2/plan.py       plan.png, plan_up.png          python3 maps/Map_M2/readme.py    this file
 python3 tools/build.py OUT.rbxl --map Map_M2                     build step: build/52_map_m2.lua
 ```

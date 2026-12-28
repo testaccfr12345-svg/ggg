@@ -31,6 +31,9 @@ def main():
     fixes = json.load(open(fx)) if fx.exists() else {}
     for f in sorted((C / 'story').glob('script_*.json')):
         d = json.load(open(f)); m = d.get('mission', f.stem[7:].upper())
+        if f.stem == 'script_barks':  # the shouts go to Barks.lua (script2barks.py); here only the talks between guards
+            m, said = 'CHAT', {o.get('line') for s in d['scenes'] for o in s['order']}
+            d['lines'] = {i: l for i, l in d['lines'].items() if i in said}
         if want and m not in want: continue
         for i, c in fixes.items():
             if i in d.get('lines', {}):

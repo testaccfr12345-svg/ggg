@@ -3,7 +3,7 @@
 --
 -- A PART returns { id, version, data, start = beat, beats = { <beat> = { enter = list, on = { [event] = list }, tick = fn(G, dt) } }, on = { [event] = list }, tick = fn(G, dt), people = { WHO.. }, points = { [checkpoint] = {..} } }
 --   more fields, all optional: map (else the one of Chapter), place = mark where he starts (else the first checkpoint, else PlayerStart), guns = list | function(G) (else all he owns by then), papers = { ids that count at the end },
---   keep = { flags that become facts when the part is over: what he did counts in later parts }
+--   keep = { flags that become facts when the part is over: what he did counts in later parts }, warm = { scenes that are loaded behind the title, before he sees anything }
 --   data = { men = { WHO = { kind, at, look | mark, group, any numbers and words for his brain } }, checkpoints, marks, boxes, uses, looks, targets, drives, loot, rounds, choices, names, objectives, phone, lines, captions, hints, papers }
 --   Places may stand in the map instead (folders Marks, Areas, Uses, Paths: see Places). A checkpoint is a mark of that name.
 -- A LIST holds lines { word, ... } and functions fn(G). One after the other; what has to wait says so.
@@ -18,7 +18,7 @@
 --   clock s, "LABEL" | s | false (a clock that runs on through all beats and is kept at a checkpoint. It can jump. At zero: event clock) · fail | fail checkpoint (black and back, without a fall: he was too late, he lost somebody)
 --   cover s (so loud that nobody hears a step or a shot) · dazzle mark|car, reach, half, seconds (headlights go on, men who look into them are blind)
 --   go beat · wait s · thunder n · safe on · secret id · photo id · card id · finish · next id (no result screen; no id = what comes next in the chapter)
--- EVERY OTHER WORD goes to the client as it is (MissionClient.SHOW): objective text line caption toast mark music rain scene drive door lamps blink fade choice timer boss wave hack pick dial scope glass ring sign hint teach shake sound
+-- EVERY OTHER WORD goes to the client as it is (MissionClient.SHOW): objective text line caption toast mark music rain scene warm fx drive door lamps blink fade choice timer boss wave hack pick dial scope glass ring sign hint teach shake sound
 --   wait = true: the list goes on when the client says it is over (scene at most 240 s, text 60, choice and puzzles 180, others 20)
 -- EVENTS: enter:BOX leave:BOX · use:ID hold:ID free:ID (a use with Keep) · down:WHO dead:group seen:WHO · spotted alarm alarm:group calm:group · reached:WHO:mark · after:s · shot · chose:ID:n · hack:ID pick:ID dial:ID, left:ID (gave up), step:ID:n (a number, a pin), slip:ID:n (a mistake one hears)
 --   count:KEY:n · broke:ID shotAt:ID · look:NAME away:ID car:NAME car:NAME:point glass:WHO rounds:WHO noblade · clock · flag:NAME:on|off (the brains changed something) · over:word:argument. What the client tells may also be written with event: in front.
@@ -1106,6 +1106,7 @@ local function begin(saved)
 	enterBeat(M.start)
 end
 local born
+local begun = {} -- parts he has started since he came
 function start(id, goOn, hand) -- hand = a checkpoint written by hand (tests)
 	local box = RS.Missions:FindFirstChild(id)
 	if not box then
@@ -1154,7 +1155,9 @@ function start(id, goOn, hand) -- hand = a checkpoint written by hand (tests)
 		end)
 	end
 	workspace:SetAttribute("Run", run)
-	load(point and point.map or M.map or part.map or "Map_" .. id, { id = id, title = part.title, day = part.day, line = part.line, kind = part.kind, n = part.n, goOn = point ~= nil }, function()
+	local warm = point == nil and not begun[id] and (M.warm or part.warm) or nil -- the film at the beginning comes once
+	begun[id] = true
+	load(point and point.map or M.map or part.map or "Map_" .. id, { id = id, title = part.title, day = part.day, line = part.line, kind = part.kind, n = part.n, goOn = point ~= nil, warm = warm }, function()
 		begin(point)
 	end)
 end

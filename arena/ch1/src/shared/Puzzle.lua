@@ -3,7 +3,8 @@
 -- P.pick(id, level, o)   a lock cut open: he lifts the pins with a nail, one after the other, and stops on the click
 -- P.dial(id, level, o)   the wheel of a safe and the needle of Marco's stethoscope: right, left, right, it trembles close to the number
 --   They yield and give true (done) or false (he left, he was hit, he fell, somebody more important came). level 1 to 3.
---   o, or data.puzzles[id] of the mission: { level, numbers = { 9, 17, 30 } (dial, else new ones), again = true (dial: forget what he has found) }
+--   o, or data.puzzles[id] of the mission: { level, numbers = { 9, 17, 30 } (dial, else new ones), again = true (dial: forget what he has found),
+--   only = 2 (dial: this turn is only for the second number, the first one stands there already, the wheel is where he left it: people talk between the turns) }
 -- P.Step  BindableEvent(kind, id, n)  a number of the safe has fallen, pin n stands: the mission may let somebody speak. The game goes on
 -- P.Slip  BindableEvent(kind, id, n)  mistake number n: it made a noise, a camera turns ..
 -- P.open() -> kind, id or nil · P.leave() ends it like the button
@@ -516,6 +517,11 @@ dial.help = { touch = "Turn slowly. Stop where the needle trembles.", keys = "A 
 function dial.new(r)
 	local o = r.o
 	local s = not o.again and saved[r.id] or nil
+	local only = tonumber(o.only)
+	if only and o.numbers then
+		local from = o.numbers[only - 1] or 0
+		s = { list = o.numbers, n = only, pos = from, angle = -from, last = only }
+	end
 	return Rules.dial(r.level, nil, o.numbers, s)
 end
 function dial.build(r)
@@ -549,7 +555,7 @@ function dial.layout(r, w, h, u)
 	for i, t in r.words do
 		t:size(N.css * u)
 		t.gui.AnchorPoint = V2(0.5, 0.5)
-		t.gui.Position = UDim2.fromOffset(x + (i - 2) * (N.css * 1.05 + N.gap) * u, h * N.y)
+		t.gui.Position = UDim2.fromOffset(x + (i - (#r.words + 1) / 2) * (N.css * 1.05 + N.gap) * u, h * N.y)
 	end
 	r.arrow:size(16 * u)
 	r.arrow.gui.AnchorPoint, r.arrow.gui.Position = V2(0.5, 0.5), UDim2.fromOffset(x, h * N.y + 48 * u)
@@ -610,7 +616,7 @@ function dial.step(r, dt)
 	g.ticks, g.deep = 0, false
 	if e == "fell" or e == "done" then
 		sound("dial_deep", { loud = 1.6 })
-		saved[r.id] = g:state()
+		saved[r.id] = not r.o.only and g:state() or nil
 		step(r, n)
 		if e == "done" then
 			sound("safe_open")

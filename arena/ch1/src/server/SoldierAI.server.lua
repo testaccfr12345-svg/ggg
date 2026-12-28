@@ -2556,7 +2556,7 @@ end
 workspace.DescendantAdded:Connect(consider)
 
 -- ===== the clock: thoughts one after the other, shots every frame =====
-RunService.Heartbeat:Connect(Senses.timed(function()
+RunService.Heartbeat:Connect(function()
 	if Hub.paused then
 		return
 	end
@@ -2564,7 +2564,7 @@ RunService.Heartbeat:Connect(Senses.timed(function()
 	local n = 0
 	for _, E in pairs(men) do
 		if E.alive and not E.held and E.model.Parent then
-			if t >= E.nextThink and n < 3 then -- never all of them in the same frame
+			if t >= E.nextThink and (n < 3 or t > E.nextThink + 0.1) then -- never all of them in the same frame, but nobody is forgotten
 				n += 1
 				local dt = math.min(t - (E.thoughtAt or t - 0.1), 0.4)
 				E.thoughtAt = t
@@ -2582,7 +2582,7 @@ RunService.Heartbeat:Connect(Senses.timed(function()
 		end
 	end
 	deal(t)
-end))
+end)
 
 -- you are down: they stop, look, and one says it
 local function won(plr)

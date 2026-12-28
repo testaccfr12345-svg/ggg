@@ -1448,11 +1448,11 @@
     2.4424,
     0.9746
    ],
-   "triangles": 3589,
+   "triangles": 3584,
    "meshes": {
     "Body": {
      "set": "Hs_PhRich",
-     "triangles": 3589,
+     "triangles": 3584,
      "size": [
       1.249,
       2.4424,
@@ -1483,10 +1483,9 @@
      "yaw": 0
     }
    ],
+   "kind": "metal",
    "tags": [],
-   "attributes": {
-    "Kind": "Metal"
-   }
+   "attributes": {}
   },
   {
    "name": "LedgerFriday",
@@ -6022,11 +6021,11 @@
     4.1889,
     1.5086
    ],
-   "triangles": 2390,
+   "triangles": 2393,
    "meshes": {
     "Body": {
      "set": "Hs_PhRich",
-     "triangles": 2390,
+     "triangles": 2393,
      "size": [
       3.3425,
       4.1889,
@@ -6070,10 +6069,9 @@
      "yaw": 0
     }
    ],
+   "kind": "cloth",
    "tags": [],
-   "attributes": {
-    "Kind": "Cloth"
-   }
+   "attributes": {}
   },
   {
    "name": "CabinetRich",
@@ -6289,11 +6287,11 @@
     4.0401,
     0.969
    ],
-   "triangles": 2383,
+   "triangles": 2384,
    "meshes": {
     "Body": {
      "set": "Hs_PhRich",
-     "triangles": 889,
+     "triangles": 892,
      "size": [
       4.0106,
       4.0401,
@@ -6307,7 +6305,7 @@
     },
     "Drawer1": {
      "set": "Hs_PhRich",
-     "triangles": 706,
+     "triangles": 704,
      "size": [
       3.3369,
       0.8548,
@@ -6422,10 +6420,9 @@
      "kind": "slide"
     }
    ],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "DiningChair",
@@ -6507,33 +6504,33 @@
    "pivot": "middle of the foot, looks to +z",
    "note": "the hands turn about the middle of the dial. 7.6 high",
    "size": [
-    2.1897,
-    7.6676,
+    2.1872,
+    7.6737,
     1.4937
    ],
    "low": [
-    -1.0948,
+    -1.0936,
     0.0,
     -0.7469
    ],
    "high": [
-    1.0948,
-    7.6676,
+    1.0936,
+    7.6737,
     0.7469
    ],
-   "triangles": 3381,
+   "triangles": 2356,
    "meshes": {
     "Body": {
      "set": "Hs_PhHall",
-     "triangles": 3162,
+     "triangles": 2137,
      "size": [
-      2.1897,
-      7.6676,
+      2.1872,
+      7.6737,
       1.4937
      ],
      "offset": [
       0.0,
-      3.8338,
+      3.8369,
       0.0
      ]
     },
@@ -6546,7 +6543,7 @@
       0.0021
      ],
      "offset": [
-      -0.1129,
+      -0.113,
       6.1672,
       0.3287
      ]
@@ -6560,7 +6557,7 @@
       0.0
      ],
      "offset": [
-      -0.1765,
+      -0.1766,
       5.8724,
       0.3256
      ]
@@ -6580,7 +6577,7 @@
       0.0
      ],
      "offset": [
-      0.0,
+      -0.0001,
       6.3099,
       0.4193
      ]
@@ -6608,7 +6605,7 @@
     {
      "mesh": "HourHand",
      "at": [
-      0.0136,
+      0.0135,
       6.073,
       0.3256
      ],
@@ -6626,7 +6623,7 @@
     {
      "mesh": "MinuteHand",
      "at": [
-      0.0136,
+      0.0135,
       6.073,
       0.3256
      ],
@@ -6642,10 +6639,9 @@
      "kind": "turn"
     }
    ],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "HallChair",
@@ -6668,11 +6664,11 @@
     4.0668,
     1.1865
    ],
-   "triangles": 2278,
+   "triangles": 2268,
    "meshes": {
     "Body": {
      "set": "Hs_PhHall",
-     "triangles": 2278,
+     "triangles": 2268,
      "size": [
       2.2787,
       4.0668,
@@ -6716,10 +6712,9 @@
      "yaw": 0
     }
    ],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "HorseFigure",
@@ -6984,27 +6979,27 @@
    "pivot": "middle, at the wall (+z = room)",
    "note": "tall mirror, blind with age. Hang the middle 5.5 high",
    "size": [
-    3.5625,
+    3.5628,
     5.4521,
     0.1303
    ],
    "low": [
-    -1.7812,
+    -1.7814,
     -2.726,
     0.0
    ],
    "high": [
-    1.7812,
+    1.7814,
     2.726,
     0.1303
    ],
-   "triangles": 1448,
+   "triangles": 1447,
    "meshes": {
     "Body": {
      "set": "Hs_PhHall",
-     "triangles": 1448,
+     "triangles": 1447,
      "size": [
-      3.5625,
+      3.5628,
       5.4521,
       0.1303
      ],
@@ -7019,10 +7014,9 @@
     "Hs_PhHall"
    ],
    "colliders": [],
+   "kind": "glass",
    "tags": [],
-   "attributes": {
-    "Kind": "Glass"
-   }
+   "attributes": {}
   },
   {
    "name": "Pedestal",
@@ -7168,11 +7162,11 @@
     2.7907,
     1.6355
    ],
-   "triangles": 2298,
+   "triangles": 2296,
    "meshes": {
     "Body": {
      "set": "Hs_PhRich",
-     "triangles": 2298,
+     "triangles": 2296,
      "size": [
       7.5299,
       2.7907,
@@ -7216,12 +7210,11 @@
      "yaw": 0
     }
    ],
+   "kind": "cloth",
    "tags": [
     "cover"
    ],
-   "attributes": {
-    "Kind": "Cloth"
-   }
+   "attributes": {}
   },
   {
    "name": "TrophyBig",
@@ -10191,9 +10184,9 @@
     "Hs_Rugs"
    ],
    "colliders": [],
+   "kind": "cloth",
    "tags": [],
    "attributes": {
-    "Kind": "Cloth",
     "NoCollide": true
    }
   },
@@ -10307,9 +10300,9 @@
      "kind": "wind"
     }
    ],
+   "kind": "cloth",
    "tags": [],
    "attributes": {
-    "Kind": "Cloth",
     "NoCollide": true
    }
   },
@@ -10421,9 +10414,9 @@
      "kind": "wind"
     }
    ],
+   "kind": "cloth",
    "tags": [],
    "attributes": {
-    "Kind": "Cloth",
     "NoCollide": true
    }
   },
@@ -10535,9 +10528,9 @@
      "kind": "wind"
     }
    ],
+   "kind": "cloth",
    "tags": [],
    "attributes": {
-    "Kind": "Cloth",
     "NoCollide": true
    }
   },
@@ -10649,9 +10642,9 @@
      "kind": "wind"
     }
    ],
+   "kind": "cloth",
    "tags": [],
    "attributes": {
-    "Kind": "Cloth",
     "NoCollide": true
    }
   },
@@ -10777,9 +10770,9 @@
      "kind": "wind"
     }
    ],
+   "kind": "cloth",
    "tags": [],
    "attributes": {
-    "Kind": "Cloth",
     "NoCollide": true
    }
   },
@@ -10825,9 +10818,9 @@
     "Hs_Rugs"
    ],
    "colliders": [],
+   "kind": "cloth",
    "tags": [],
    "attributes": {
-    "Kind": "Cloth",
     "NoCollide": true
    }
   },
@@ -10873,10 +10866,9 @@
     "Hs_Pictures"
    ],
    "colliders": [],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "PictureHarbour",
@@ -10920,10 +10912,9 @@
     "Hs_Pictures"
    ],
    "colliders": [],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "PictureHorse",
@@ -10967,10 +10958,9 @@
     "Hs_Pictures"
    ],
    "colliders": [],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "PictureRanch",
@@ -11014,10 +11004,9 @@
     "Hs_Pictures"
    ],
    "colliders": [],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "PictureSalt",
@@ -11061,10 +11050,9 @@
     "Hs_Pictures"
    ],
    "colliders": [],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "PictureStorm",
@@ -11108,10 +11096,9 @@
     "Hs_Pictures"
    ],
    "colliders": [],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "RugHousehold",
@@ -11155,9 +11142,9 @@
     "Hs_Rugs"
    ],
    "colliders": [],
+   "kind": "cloth",
    "tags": [],
    "attributes": {
-    "Kind": "Cloth",
     "NoCollide": true
    }
   },
@@ -11203,9 +11190,9 @@
     "Hs_Rugs"
    ],
    "colliders": [],
+   "kind": "cloth",
    "tags": [],
    "attributes": {
-    "Kind": "Cloth",
     "NoCollide": true
    }
   },
@@ -11251,9 +11238,9 @@
     "Hs_Rugs"
    ],
    "colliders": [],
+   "kind": "cloth",
    "tags": [],
    "attributes": {
-    "Kind": "Cloth",
     "NoCollide": true
    }
   },
