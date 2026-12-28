@@ -857,16 +857,10 @@ function enterBeat(id, s) -- s = the checkpoint after a fall
 	remote:FireClient(P, "beat", id, s ~= nil)
 	task.spawn(perform, B.enter, false, s and s.did)
 end
-local function trace(what) -- one line per event for the tests
-	if workspace:GetAttribute("Trace") then
-		print(string.format("MISSION %6.1f %-8s %s", stats.time or 0, tostring(beat), what))
-	end
-end
 function event(name) -- did anybody want it, will he want it again
 	if workspace:GetAttribute("Phase") ~= "play" then
 		return false, false
 	end
-	trace(name)
 	idle, recalled = 0, 0
 	local B = M.beats[beat]
 	local mine, all = B.on and B.on[name], M.on and M.on[name]
@@ -1591,15 +1585,15 @@ local function quick(player)
 		end
 	else -- the menu: he stands somewhere and waits
 		phase("menu")
-		local function wait(c)
+		local function stay(c)
 			c:WaitForChild("HumanoidRootPart")
 			if workspace:GetAttribute("Phase") == "menu" then
 				anchor(true)
 			end
 		end
-		player.CharacterAdded:Connect(wait)
+		player.CharacterAdded:Connect(stay)
 		if player.Character then
-			wait(player.Character)
+			stay(player.Character)
 		end
 	end
 end

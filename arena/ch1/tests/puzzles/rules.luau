@@ -191,12 +191,16 @@ for level = 1, 3 do
 		local times, slips = {}, {}
 		for game = 1, 800 do
 			local d = Rules.dial(level, nil, known and { 9, 17, 30 } or nil)
-			local t, v, over = 0, 0, 0
+			local t, v, gone, was = 0, 0, 0, 1
 			local quick = 34 + math.random() * 26
 			while not d.done and t < 300 do
 				t += DT
 				local n = d.near
-				local goal = quick
+				if d.n ~= was then
+					was, gone = d.n, 0
+				end
+				gone += v * DT
+				local goal = gone > 110 and 26 or quick -- once around and nothing heard: slower
 				if n > 0.04 then
 					goal = math.max(4, 16 * (1 - n))
 				end
@@ -236,10 +240,10 @@ do -- goes on where he stopped; too fast; the wrong way round
 	for _ = 1, 30 do e:turn(4) slip = slip or e:step(DT) == "slip" end
 	check(slip, "dial: nobody can turn it too fast")
 	for _ = 1, 120 do e:step(DT) end
-	local far = (e.pos - 30) % 100
-	e:turn(-(100 - far)) -- the wrong way round
-	for _ = 1, 90 do e:step(DT) end
-	check(e.n == 3, "dial: 30 fell from the wrong side")
+	local f = Rules.dial(1, nil, { 60, 20, 40 })
+	for _ = 1, 60 * 4 do f:turn(-0.25) f:step(DT) end -- the wrong way round
+	for _ = 1, 90 do f:step(DT) end
+	check(math.abs(f.pos - 60) < 0.01 and f.n == 1, "dial: 60 fell from the wrong side")
 end
 for what, n in told do
 	print("WRONG " .. what .. (n > 1 and " (" .. n .. " times)" or ""))

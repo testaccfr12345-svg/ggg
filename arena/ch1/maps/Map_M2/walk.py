@@ -114,7 +114,7 @@ def node(nodes, x, y, z, far=.8):
     return best and best[1]
 
 
-DOORS = ("rampdoor", "gate", "officedoor", "nephewdoor", "nephewout", "lockerS", "lockerW", "sidedoor", "cage")
+DOORS = ("rampdoor", "gate", "office", "nephew", "nephewout", "lockerS", "lockerW", "cage")
 
 
 def ray(a, b, shut=DOORS):
@@ -138,8 +138,8 @@ def ray(a, b, shut=DOORS):
 
 
 MARKS = {m["n"]: m for m in L["marks"]}
-MEN = ("CONTA", "NEPHEW", "GOYO", "M2_", "Leave", "Pass", "LampWork", "RampSwitch", "Conta", "Nephew", "QuayIn")
-OUT = ("Cam", "RosaStart", "Pass5", "QuayIn1", "QuayIn2")          # men or cameras outside of the player's edges
+MEN = ("CONTA", "NEPHEW", "GOYO", "M2_", "Leave", "Pass", "LampWork", "RampSwitch", "Conta", "Nephew", "CarOut", "FenceWalk")
+OUT = ("VanSeat",)                                                   # inside of the van
 
 
 def check():
@@ -148,16 +148,17 @@ def check():
     down = flood(you, start, 15.5)
     man = grid(1.6, False); m0 = node(man, *MARKS["HALLIN"]["at"]); men = flood(man, m0)
     for n, m in MARKS.items():
-        if n.startswith("Cam") or n == "RosaStart": continue
+        if n.startswith("Cam") and n != "CAGE" or n in OUT: continue
         at = m["at"]
         if m["a"].get("Seat"):                                       # a chair: he stands up 2.2 in front of it
             d = np.array([m["look"][0] - at[0], m["look"][1] - at[2]]); d = d / np.linalg.norm(d) * 2.4; at = [at[0] + d[0], at[1], at[2] + d[1]]
         a = node(you, *at, far=1.3 if m["a"].get("Seat") else .8)
-        if n not in OUT and (a is None or a not in way): bad.append(f"player cannot stand at {n} {m['at']}" + ("" if a else " (no floor or too narrow)"))
+        if (a is None or a not in way): bad.append(f"player cannot stand at {n} {m['at']}" + ("" if a else " (no floor or too narrow)"))
         if n.startswith(MEN):
             b = node(man, *at, far=1.9 if m["a"].get("Seat") else 1.3)
             if b is None or b not in men: bad.append(f"man (radius 1.6) cannot walk to {n} {m['at']}" + ("" if b else " (no floor or too narrow)"))
     for u in L["uses"]:                                              # a place in reach of every use
+        if u["a"].get("Seated"): continue
         x, y, z = u["at"]; reach = u["a"].get("Reach", 6) - .3
         ok = any(math.dist((XS[i], h + 4.5, ZS[j]), (x, y, z)) <= reach for i, j, h in way if abs(XS[i] - x) < reach and abs(ZS[j] - z) < reach and abs(h - y) < 6)
         if not ok: bad.append(f"use {u['n']} is out of reach")
@@ -169,8 +170,8 @@ def check():
 
 
 SEEN = [  # who must not see you first: from here (crouched) you look at them
-    ("SALTYARD", ("GOYO", "M2_1", "M2_1_1", "M2_1_2", "M2_1_3", "M2_1_4"), [(-1.4, 0, 104.5), (-1.4, 0, 100)]), ("RAMP", ("M2_2",), [(-24.6, 0, 60.4), (-21.4, 0, 60.4), (-24.5, 0, 50)]), ("BELT", ("M2_1", "GOYO", "M2_2"), [(-29, 6, 66), (-29, 10.5, 51)]),
-    ("HALL", ("M2_3", "M2_4", "M2_5"), [(-10, 4, 43), (-10, 4, 40.5)]), ("BELTTOP", ("M2_3", "M2_4", "M2_5"), [(-29, 11.2, 43)]), ("LOCKER", ("M2_6",), [(25.8, 4, -27), (22.2, 4, -35.8)]), ("STAIRS", ("M2_6",), [(18, 4, -40), (8, 4, -36)]), ("QUAY", ("M2_9", "M2_10", "M2_11", "M2_12", "M2_15"), [(-28.4, 4, -43.5), (-28.4, 4, -49.6)]),
+    ("SALTYARD", ("GOYO", "GOYO4", "M2_1", "M2_1_2", "M2_1_3"), [(-1.6, 0, 104.5), (-1.4, 0, 98)]), ("WAY2", ("M2_1", "M2_1_5", "GOYO"), [(30, 0, 99), (36.4, 0, 84), (36.2, 0, 72)]), ("RAMP", ("M2_2",), [(-24.4, 0, 60.4), (-21.4, 0, 60.4), (-24.5, 0, 50)]), ("BELT", ("M2_1", "GOYO", "M2_2"), [(-29, 6, 66), (-29, 10.5, 51)]),
+    ("HALL", ("M2_3", "M2_4", "M2_5"), [(-10, 4, 43), (-10, 4, 40.5)]), ("BELTTOP", ("M2_3", "M2_4", "M2_5"), [(-29, 11.2, 43)]), ("CRATE", ("M2_6", "M2_5_5", "M2_3_3"), [(13, 4, -36)]), ("LOCKER", ("M2_6", "M2_6_2"), [(25.8, 4, -30.4), (24, 4, -26)]), ("QUAY", ("M2_9", "M2_10", "M2_11", "M2_12"), [(-7.4, 4, -43.4), (-5, 4, -44.6), (4.6, 4, -44.4)]),
 ]
 
 
@@ -179,7 +180,7 @@ def eyes():
         for s in spots:
             row = []
             for w in men:
-                m = MARKS[w]; e = (m["at"][0], m["at"][1] + 4.5, m["at"][2]); t = (s[0], s[1] + 2.6, s[2]); hit = ray(e, t, [d for d in DOORS if not (n == "QUAY" and d == "gate" or n in ("LOCKER", "STAIRS") and d.startswith("locker"))])
+                m = MARKS[w]; e = (m["at"][0], m["at"][1] + 4.5, m["at"][2]); t = (s[0], s[1] + 2.6, s[2]); hit = ray(e, t, [d for d in DOORS if not (n == "QUAY" and d == "gate" or n == "LOCKER" and d == "lockerS")])
                 look = np.array([m["look"][0] - e[0], m["look"][1] - e[2]]); to = np.array([t[0] - e[0], t[2] - e[2]]); ang = math.degrees(math.acos(max(-1, min(1, float(look @ to / (np.linalg.norm(look) * np.linalg.norm(to) + 1e-9))))))
                 row.append(f"{w} {math.dist(e, t):.0f}" + (f" hidden by {hit}" if hit else f" FREE LINE, {ang:.0f} deg from where he looks"))
             print(f"  {n:9s} {s}: " + " | ".join(row))

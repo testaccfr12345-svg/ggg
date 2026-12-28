@@ -20,7 +20,7 @@ def blur(a, s): return ndi.gaussian_filter(a, s, mode='wrap') if a.ndim == 2 els
 
 def out(name, C, H, R, strength=1.0, rs=512):
     """H in studs"""
-    d = N / 10.0; dx = (np.roll(H, -1, 1) - np.roll(H, 1, 1)) * .5 * d * strength; dy = (np.roll(H, -1, 0) - np.roll(H, 1, 0)) * .5 * d * strength; n = np.dstack([-np.clip(dx, -2, 2), np.clip(dy, -2, 2), np.ones((N, N), F)]); n /= np.linalg.norm(n, axis=2, keepdims=True); os.makedirs(OUT + '/tex', exist_ok=True); f = f'{OUT}/tex/T_{name}_'; r = np.random.RandomState(1).rand(N, N, 1) - .5
+    d = N / 10.0; dx = (np.roll(H, -1, 1) - np.roll(H, 1, 1)) * .5 * d * strength; dy = (np.roll(H, -1, 0) - np.roll(H, 1, 0)) * .5 * d * strength; n = np.dstack([-np.clip(dx, -2, 2), np.clip(dy, -2, 2), np.ones((N, N), F)]); n /= np.linalg.norm(n, axis=2, keepdims=True); os.makedirs(OUT + '/tex', exist_ok=True); f = f'{OUT}/tex/{name}_'; r = np.random.RandomState(1).rand(N, N, 1) - .5
     put(Image.fromarray(np.clip(np.clip(srgb(C), 0, 1) * 255 + .5 + r * .6, 0, 255).astype(np.uint8)), f + 'C.png'); put(Image.fromarray(((n * .5 + .5) * 255 + .5).astype(np.uint8)), f + 'N.png'); put(Image.fromarray((np.clip(R, .05, 1) * 255 + .5).astype(np.uint8)).resize((rs, rs), Image.LANCZOS), f + 'R.png'); m = srgb(C.reshape(-1, 3).mean(0)) * 255; print(name, 'mean', m.round().astype(int).tolist(), flush=True)
 
 

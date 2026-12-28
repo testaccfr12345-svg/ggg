@@ -230,10 +230,10 @@ function Things.new(map)
 		if whole then
 			table.insert(self.shop, whole)
 		else
-			for _, folder in { "Houses", "Things", "Buildings", "Props", "Ground" } do
+			for _, folder in { "Houses", "Things", "Buildings", "Props", "Ground", "Moving" } do
 				for _, inst in map:FindFirstChild(folder) and map[folder]:GetChildren() or {} do
 					local c, size = around(inst)
-					if c and size < 24 and c.X > -9 and c.X < 13 and c.Z > -28 and c.Z < 8.4 and (c.Y > 0.05 or c.Z < -1) then
+					if c and size < 30 and c.X > -9 and c.X < 13 and c.Z > -28 and c.Z < 8.4 and (c.Y > 0.05 or c.Z < -1) then
 						table.insert(self.shop, inst)
 					end
 				end

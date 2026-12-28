@@ -116,6 +116,16 @@
    "C": "tex/Hs_Plants_C.png",
    "N": "tex/Hs_Plants_N.jpg",
    "R": "tex/Hs_Plants_R.png"
+  },
+  "Hs_Yard": {
+   "C": "tex/Hs_Yard_C.jpg",
+   "N": "tex/Hs_Yard_N.jpg",
+   "R": "tex/Hs_Yard_R.png"
+  },
+  "Hs_T_TileWhite": {
+   "C": "tex/Hs_T_TileWhite_C.jpg",
+   "N": "tex/Hs_T_TileWhite_N.jpg",
+   "R": "tex/Hs_T_TileWhite_R.png"
   }
  },
  "models": [
@@ -594,6 +604,273 @@
    "attributes": {
     "Kind": "Stone"
    }
+  },
+  {
+   "name": "Fountain",
+   "file": "Fountain.fbx",
+   "group": "1 hero",
+   "pivot": "middle of the foot",
+   "note": "stone fountain of the courtyard, 11.5 across, wall 2.1 high (one can crouch behind it), pillar 6.8. Water, WaterBowls, Jets = own meshes: transparent, jets off when the power is cut",
+   "size": [
+    12.9874,
+    6.82,
+    12.9874
+   ],
+   "low": [
+    -6.4937,
+    0.0,
+    -6.4937
+   ],
+   "high": [
+    6.4937,
+    6.82,
+    6.4937
+   ],
+   "triangles": 2386,
+   "meshes": {
+    "Stone": {
+     "set": "Hs_Yard",
+     "triangles": 828,
+     "size": [
+      12.9874,
+      2.1,
+      12.9874
+     ],
+     "offset": [
+      0.0,
+      1.05,
+      0.0
+     ]
+    },
+    "Tiles": {
+     "set": "Hs_Yard",
+     "triangles": 72,
+     "size": [
+      12.8274,
+      1.4,
+      12.8274
+     ],
+     "offset": [
+      0.0,
+      0.9,
+      0.0
+     ]
+    },
+    "Pillar": {
+     "set": "Hs_Yard",
+     "triangles": 974,
+     "size": [
+      4.4,
+      6.62,
+      4.3332
+     ],
+     "offset": [
+      0.0,
+      3.51,
+      0.0
+     ]
+    },
+    "Water": {
+     "color": [
+      92,
+      122,
+      120
+     ],
+     "material": "Glass",
+     "transparency": 0.35,
+     "triangles": 36,
+     "size": [
+      7.9397,
+      0.0,
+      7.9397
+     ],
+     "offset": [
+      0.0,
+      1.42,
+      0.0
+     ]
+    },
+    "WaterBowls": {
+     "color": [
+      92,
+      122,
+      120
+     ],
+     "material": "Glass",
+     "transparency": 0.35,
+     "triangles": 56,
+     "size": [
+      3.96,
+      1.841,
+      3.96
+     ],
+     "offset": [
+      0.0,
+      4.9805,
+      0.0
+     ]
+    },
+    "Jets": {
+     "color": [
+      196,
+      210,
+      210
+     ],
+     "material": "Glass",
+     "transparency": 0.55,
+     "triangles": 420,
+     "size": [
+      4.6522,
+      4.579,
+      4.6522
+     ],
+     "offset": [
+      0.0,
+      3.7085,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Yard"
+   ],
+   "colliders": [
+    {
+     "at": [
+      5.05,
+      1.05,
+      0.0
+     ],
+     "size": [
+      1.2,
+      2.1,
+      4.4
+     ],
+     "yaw": -0.0
+    },
+    {
+     "at": [
+      2.5456,
+      1.05,
+      2.5456
+     ],
+     "size": [
+      1.2,
+      2.1,
+      3.6
+     ],
+     "yaw": -45.0
+    },
+    {
+     "at": [
+      0.0,
+      1.05,
+      5.05
+     ],
+     "size": [
+      1.2,
+      2.1,
+      4.4
+     ],
+     "yaw": -90.0
+    },
+    {
+     "at": [
+      -2.5456,
+      1.05,
+      2.5456
+     ],
+     "size": [
+      1.2,
+      2.1,
+      3.6
+     ],
+     "yaw": -135.0
+    },
+    {
+     "at": [
+      -5.05,
+      1.05,
+      0.0
+     ],
+     "size": [
+      1.2,
+      2.1,
+      4.4
+     ],
+     "yaw": -180.0
+    },
+    {
+     "at": [
+      -2.5456,
+      1.05,
+      -2.5456
+     ],
+     "size": [
+      1.2,
+      2.1,
+      3.6
+     ],
+     "yaw": -225.0
+    },
+    {
+     "at": [
+      0.0,
+      1.05,
+      -5.05
+     ],
+     "size": [
+      1.2,
+      2.1,
+      4.4
+     ],
+     "yaw": -270.0
+    },
+    {
+     "at": [
+      2.5456,
+      1.05,
+      -2.5456
+     ],
+     "size": [
+      1.2,
+      2.1,
+      3.6
+     ],
+     "yaw": -315.0
+    },
+    {
+     "at": [
+      0.0,
+      3.4,
+      0.0
+     ],
+     "size": [
+      1.3,
+      6.8,
+      1.3
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      4.0,
+      0.0
+     ],
+     "size": [
+      4.0,
+      0.6,
+      4.0
+     ],
+     "yaw": 0
+    }
+   ],
+   "kind": "stone",
+   "tags": [
+    "cover"
+   ],
+   "attributes": {}
   },
   {
    "name": "FuseBox",
@@ -1265,11 +1542,11 @@
     3.61,
     2.24
    ],
-   "triangles": 3448,
+   "triangles": 3547,
    "meshes": {
     "Body": {
      "set": "Hs_Desk",
-     "triangles": 3248,
+     "triangles": 3347,
      "size": [
       10.24,
       3.61,
@@ -1347,12 +1624,11 @@
      "kind": "slide"
     }
    ],
+   "kind": "wood",
    "tags": [
     "cover"
    ],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "AgaveBig",
@@ -2084,6 +2360,173 @@
    "attributes": {
     "Kind": "Plant"
    }
+  },
+  {
+   "name": "PoolCorner",
+   "file": "PoolCorner.fbx",
+   "group": "10 garden",
+   "pivot": "corner of the pool, on the ground",
+   "note": "corner stone between two PoolEdge",
+   "size": [
+    1.7,
+    0.34,
+    1.7
+   ],
+   "low": [
+    -0.85,
+    -0.19,
+    -0.85
+   ],
+   "high": [
+    0.85,
+    0.15,
+    0.85
+   ],
+   "triangles": 106,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Yard",
+     "triangles": 106,
+     "size": [
+      1.7,
+      0.34,
+      1.7
+     ],
+     "offset": [
+      0.0,
+      -0.02,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Yard"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      -0.02,
+      0.0
+     ],
+     "size": [
+      1.7,
+      0.34,
+      1.7
+     ],
+     "yaw": 0
+    }
+   ],
+   "kind": "stone",
+   "tags": [],
+   "attributes": {}
+  },
+  {
+   "name": "PoolEdge",
+   "file": "PoolEdge.fbx",
+   "group": "10 garden",
+   "pivot": "middle, on the ground, exactly over the pool wall. Water lies at +z",
+   "note": "edge of the pool, 10 long: stones, painted band, tiled wall 5 deep. Water level -.7",
+   "size": [
+    10.0,
+    5.15,
+    1.7
+   ],
+   "low": [
+    -5.0,
+    -5.0,
+    -1.35
+   ],
+   "high": [
+    5.0,
+    0.15,
+    0.35
+   ],
+   "triangles": 428,
+   "meshes": {
+    "Stones": {
+     "set": "Hs_Yard",
+     "triangles": 424,
+     "size": [
+      9.98,
+      0.34,
+      1.7
+     ],
+     "offset": [
+      0.0,
+      -0.02,
+      -0.5
+     ]
+    },
+    "Band": {
+     "set": "Hs_Yard",
+     "triangles": 2,
+     "size": [
+      10.0,
+      1.12,
+      0.0
+     ],
+     "offset": [
+      0.0,
+      -0.74,
+      0.0
+     ]
+    },
+    "Wall": {
+     "set": "Hs_T_TileWhite",
+     "color": [
+      150,
+      196,
+      200
+     ],
+     "triangles": 2,
+     "size": [
+      10.0,
+      3.7,
+      0.0
+     ],
+     "offset": [
+      0.0,
+      -3.15,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_T_TileWhite",
+    "Hs_Yard"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      -0.02,
+      -0.5
+     ],
+     "size": [
+      10.0,
+      0.34,
+      1.7
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      -2.6,
+      -0.5
+     ],
+     "size": [
+      10.0,
+      5.0,
+      1.0
+     ],
+     "yaw": 0
+    }
+   ],
+   "kind": "stone",
+   "tags": [],
+   "attributes": {}
   },
   {
    "name": "PoolLadder",

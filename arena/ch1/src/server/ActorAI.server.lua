@@ -1281,7 +1281,7 @@ local function sheetOf(sort, depth)
 end
 local function born(kind, part)
 	local who = part:GetAttribute("Who") or part.Name
-	local man = (Senses.data() and Senses.data().men or {})[who] or {}
+	local man = (Senses.data() and Senses.data().men or {})[who] or part:GetAttributes() -- without a mission (test ground) the part says it all
 	local street = kind == "Street"
 	local sort = man.temper or (Temper[who] or Senses.data() and Senses.data().temper and Senses.data().temper[who]) and who or "street"
 	local sheet = sheetOf(sort)
@@ -1305,7 +1305,7 @@ local function born(kind, part)
 	local me = Senses.new(m, part, C)
 	me.who, me.kind, me.street, me.group, me.man, me.sheet = who, kind, street, part:GetAttribute("Group") or who, man, sheet
 	me.walk, me.born, me.fresh, me.stroll = Walker.new(m), cf, true, C.stroll
-	me.quiet, me.speaks, me.peekAt, me.saidAt, me.newsAt, me.wary = 0, 0, now() + rnd(1, 5), -99, 0, 1
+	me.quiet, me.speaks, me.peekAt, me.saidAt, me.newsAt, me.wary, me.dazed = 0, 0, now() + rnd(1, 5), -99, 0, 1, 0
 	me.mood, me.thinkIn = man.mood or "calm", rnd(0, 0.1)
 	Acting.ready(me)
 	row(m, me)
@@ -1393,7 +1393,8 @@ local function born(kind, part)
 				me.seat = nil
 				local y = Senses.you()
 				me.aware, me.angry, me.lastKnown = 1.2, true, y and y.at or me.hrp.Position
-				later(me, math.max(0, (m:GetAttribute("Stun") or 0) - now()), function()
+				me.dazed = m:GetAttribute("Stun") or 0
+				later(me, math.max(0, me.dazed - now()), function()
 					if me.sheet.fight == false then
 						begin(me, "flee", flee)
 					else
@@ -1514,7 +1515,7 @@ local function live(me, t, dt, y, bang)
 		act(me, "duck", 0.8)
 	end
 	me.thinkIn -= dt
-	if me.thinkIn <= 0 and not me.over and not me.duel and not me.held then
+	if me.thinkIn <= 0 and not me.over and not me.duel and not me.held and t >= me.dazed then
 		local d = 0.1 - me.thinkIn
 		me.thinkIn = 0.1
 		if me.street then

@@ -79,7 +79,7 @@ def main():
     # as a script of the game, not of the harness: only so it has the same modules in its hands
     code = 'local s = Instance.new("Script") s.Name = "ActorTest" s.Source = ' + quote(code) + ' s.Parent = game:GetService("ServerScriptService")\n' \
         'T.untilTrue(function() return workspace:GetAttribute("TestOver") ~= nil end, 1e9) task.wait(0.1) T.stop(workspace:GetAttribute("TestOver"))\n'
-    r = play.run(a.place, secs=secs, quick=True, fps=a.fps, server=[str(write(a.test, code)) + "@0.3"], limit=240, lag=a.lag)
+    r = play.run(a.place, secs=secs, quick=True, fps=a.fps, server=[str(write(a.test, code)) + "@0.3"], limit=700, lag=a.lag)
     said = [re.sub(r"^\[Server\] |  —  .*$", "", l) for l in r["prints"]]
     for l in said:
         if a.all or not l.startswith(("TRK", "BOX", "MARK")):

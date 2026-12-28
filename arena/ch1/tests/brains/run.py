@@ -28,6 +28,7 @@ def main():
     p.add_argument("--look", default="light")
     p.add_argument("--size")
     p.add_argument("--out")
+    p.add_argument("--cam", help="with --watch: a free camera x,y,z:x,y,z:fov (from, to, angle). Several with @second, separated by spaces")
     p.add_argument("--limit", type=int, default=600)
     p.add_argument("--all", action="store_true", help="also the lines TRK")
     a = p.parse_args()
@@ -50,8 +51,17 @@ def main():
         more = dict(quick=False, watch=a.watch, look=a.look)
         if a.size:
             more.update(device="none", size=a.size)
+        more["make_video"] = True
     else:
         more = dict(quick=True)
+    if a.cam:
+        code_ = "T.clean(true)\n"
+        for c in a.cam.split():
+            c, _, at = c.partition("@")
+            f, t, v = (c.split(":") + ["50"])[:3]
+            code_ += f"T.untilTrue(function() return T.now() >= {at or 0} end, 999) T.cam(Vector3.new({f}), Vector3.new({t}), {v})\n"
+        (box / "cam.lua").write_text(code_)
+        more["client"] = [f"{box / 'cam.lua'}@0.4"]
     if a.out:
         more["out"] = a.out
     if a.test == "cost":  # what SoldierAnim takes of a picture (BindToRenderStep 198)

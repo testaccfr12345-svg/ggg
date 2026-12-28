@@ -611,7 +611,7 @@ local function walk(w, dt)
 end
 local function lead(w, at, v, dt) -- keeps him on a line through the air, exactly. In the last frame he does not fly past the end of it
 	local left = w.len - w.t
-	w.root.AssemblyLinearVelocity = (left < dt and (w.to - w.root.Position) / dt or v + (at - w.root.Position) * 14) + Vector3.new(0, workspace.Gravity * dt / 2, 0)
+	w.root.AssemblyLinearVelocity = (left < dt and (w.to - w.root.Position) / dt or v + (at - w.root.Position) * (0.7 / dt)) + Vector3.new(0, workspace.Gravity * dt / 2, 0)
 	w.root.AssemblyAngularVelocity = Vector3.zero
 end
 function Walker:with(o) -- for the next moment they walk together: nobody steps aside for the other one

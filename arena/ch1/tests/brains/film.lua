@@ -1,0 +1,38 @@
+-- secs 12
+-- for films: run.py film scene=walk|knee|die|kinds|torch --watch 10 --cam 0,4,14:0,2.6,0:40 --size 640x300
+W.mute = true
+local kinds = { "Soldier", "Gunman", "Uzi", "Heavy" }
+if W.scene == "walk" then -- four men walk past the camera, turn round, walk back. The first with a flashlight
+	for i = 1, 4 do Y.mark("L" .. i, -13, -i * 3.4, 20, -i * 3.4) Y.mark("R" .. i, 13, -i * 3.4, -20, -i * 3.4) end
+	for i, k in kinds do Y.data.loops["W" .. i] = { { mark = "R" .. i, from = 1, to = 1.2 }, { mark = "L" .. i, from = 1, to = 1.2 } } end
+	Y.open(false) Y.player(0, 60, 0, 80)
+	for i, k in kinds do Y.man("W" .. i, k, -13, -i * 3.4, 20, -i * 3.4, { group = "W" .. i, light = i == 2 and true or nil }) end
+elseif W.scene == "knee" then -- one kind fights behind a low wall, the player stands in front
+	Y.box("Low", -4, 4, -1.4, 0, 0, 3.2) Y.box("Low2", 9, 15, -4, -2.6, 0, 3.2)
+	Y.open(false) Y.god = true Y.player(2, 32, 0, 0)
+	local m = Y.man("K1", W.kind or "Soldier", 0, -9, 0, 30)
+	task.wait(0.2) Y.Hub.order("K1", "attack")
+elseif W.scene == "die" then -- one after the other, shot from the front, from the side, from behind, while walking
+	Y.open(false) Y.player(0, 60, 0, 80)
+	local list = {}
+	for i = 1, 6 do list[i] = Y.man("D" .. i, W.kind or kinds[(i - 1) % 4 + 1], -12.5 + i * 3.6, 0, -12.5 + i * 3.6, 30, { group = "D" .. i }) end
+	task.wait(1)
+	Y.mark("Far", -2, 12, -2, 30)
+	Y.Hub.order("D3", "walk", "Far", 3.1)
+	for i, from in { { 0, 1 }, { 1, 0.2 }, { 0.2, 1 }, { 0, -1 }, { -1, 0.5 }, { 0.3, 1 } } do
+		task.wait(0.9)
+		local m = list[i]
+		m:SetAttribute("HitFrom", m.HumanoidRootPart.Position + V(from[1], 0, from[2]) * 20)
+		m.Humanoid:TakeDamage(1000)
+	end
+elseif W.scene == "torch" then -- night: men with flashlights and a camera
+	for i, m in { { "A", -14, 0, -14, 20 }, { "B", 10, -6, 0, 20 }, { "C", -4, 12, -4, 30 } } do Y.mark(m[1], m[2], m[3], m[4], m[5]) end
+	Y.data.loops = { T1 = { { mark = "A", from = 1, to = 1 }, { mark = "B", from = 1, to = 1 }, { mark = "C", from = 1, to = 1 } } }
+	Y.box("Wall", -18, 18, -13, -12, 0, 10) Y.box("Crate", 4, 8, 2, 6, 0, 4)
+	Y.camera("cam1", 9, 8, -11.6, 0, 10, { Sweep = 40, Turn = 20 })
+	W.watch = true Y.lamp("L", 12, 8, 9)
+	Y.open(true) Y.player(-2, 26, 0, 0)
+	Y.man("T1", W.kind or "Soldier", -14, 0, -14, 20, { light = true, k = 0.01 })
+end
+Y.wait(function() return Y.now() > (W.secs or 11) end, 60)
+Y.over()

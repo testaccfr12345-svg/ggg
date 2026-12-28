@@ -1,3 +1,4 @@
+-- runs: walk falls pause quit lost
 -- plays the part LAB (client). workspace attribute Run_ = "walk" (start to the menu after LAB2) | "falls" (a fall at every checkpoint) | "pause" | "quit" (quit and CONTINUE at every checkpoint) | "lost" (the clock runs out: back to an earlier checkpoint)
 -- MissionClient does the talking with the director, the bot walks, uses and looks. "WRONG ..." = something is not as it has to be: tests/run.py counts them
 local RS = game:GetService("ReplicatedStorage")
@@ -94,7 +95,7 @@ local function on(what, a, b)
 			is("papers", b.papers[1], 1)
 			local book = ask:InvokeServer("book") is("done", book.done.LAB, true) is("fact", book.facts.paid, true) is("kept flag", book.facts.solved, true) is("side seen", book.facts.sawSide, true) is("secret with its part", book.secrets["LAB:S1"], true) is("photo with its part", book.photos["LAB:P1"], true)
 			task.delay(1, function() out("NEXT") remote:FireServer("next") end)
-		elseif a == "menu" and ends > 0 then _G.DONE = true out("DONE") end
+		elseif a == "menu" and ends > 0 then _G.DONE = true out("DONE") ask:InvokeServer("done") end
 	elseif what == "beat" then
 		out("BEAT", a, b and "again" or "") plan += 1 count[a] = (count[a] or 0) + 1
 		if KIND == "quit" and not quits[a] and a ~= "one" then plan += 1 local my = plan task.delay(2.2, function() if plan == my then quit(a) end end) return end

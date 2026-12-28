@@ -3,135 +3,135 @@
  "about": {},
  "textures": {
   "SQ_Hero": {
-   "C": "tex/T_SQ_Hero_C.png",
-   "N": "tex/T_SQ_Hero_N.png",
-   "R": "tex/T_SQ_Hero_R.png",
-   "M": "tex/T_SQ_Hero_M.png",
+   "C": "tex/SQ_Hero_C.png",
+   "N": "tex/SQ_Hero_N.png",
+   "R": "tex/SQ_Hero_R.png",
+   "M": "tex/SQ_Hero_M.png",
    "px_per_stud": 111.3,
    "size": 1024
   },
   "SQ_Items": {
-   "C": "tex/T_SQ_Items_C.png",
-   "N": "tex/T_SQ_Items_N.png",
-   "R": "tex/T_SQ_Items_R.png",
+   "C": "tex/SQ_Items_C.png",
+   "N": "tex/SQ_Items_N.png",
+   "R": "tex/SQ_Items_R.png",
    "px_per_stud": 114.7,
    "size": 1024
   },
   "SQ_Optics": {
-   "C": "tex/T_SQ_Optics_C.png",
-   "N": "tex/T_SQ_Optics_N.png",
-   "R": "tex/T_SQ_Optics_R.png",
-   "M": "tex/T_SQ_Optics_M.png",
+   "C": "tex/SQ_Optics_C.png",
+   "N": "tex/SQ_Optics_N.png",
+   "R": "tex/SQ_Optics_R.png",
+   "M": "tex/SQ_Optics_M.png",
    "px_per_stud": 120.0,
    "size": 1024
   },
   "SQ_Board": {
-   "C": "tex/T_SQ_Board_C.png",
-   "N": "tex/T_SQ_Board_N.png",
-   "R": "tex/T_SQ_Board_R.png",
+   "C": "tex/SQ_Board_C.png",
+   "N": "tex/SQ_Board_N.png",
+   "R": "tex/SQ_Board_R.png",
    "px_per_stud": 120.0,
    "size": 1024
   },
   "SQ_Tools": {
-   "C": "tex/T_SQ_Tools_C.png",
-   "N": "tex/T_SQ_Tools_N.png",
-   "R": "tex/T_SQ_Tools_R.png",
-   "M": "tex/T_SQ_Tools_M.png",
+   "C": "tex/SQ_Tools_C.png",
+   "N": "tex/SQ_Tools_N.png",
+   "R": "tex/SQ_Tools_R.png",
+   "M": "tex/SQ_Tools_M.png",
    "px_per_stud": 104.4,
    "size": 1024
   },
   "SQ_Room": {
-   "C": "tex/T_SQ_Room_C.png",
-   "N": "tex/T_SQ_Room_N.png",
-   "R": "tex/T_SQ_Room_R.png",
+   "C": "tex/SQ_Room_C.png",
+   "N": "tex/SQ_Room_N.png",
+   "R": "tex/SQ_Room_R.png",
    "px_per_stud": 98.4,
    "size": 1024
   },
   "SQ_Burnt": {
-   "C": "tex/T_SQ_Burnt_C.png",
-   "N": "tex/T_SQ_Burnt_N.png",
-   "R": "tex/T_SQ_Burnt_R.png",
+   "C": "tex/SQ_Burnt_C.png",
+   "N": "tex/SQ_Burnt_N.png",
+   "R": "tex/SQ_Burnt_R.png",
    "px_per_stud": 51.9,
    "size": 1024
   },
   "SQ_Soot": {
-   "C": "tex/T_SQ_Soot_C.png",
+   "C": "tex/SQ_Soot_C.png",
    "px_per_stud": 1.0,
    "size": 1024,
    "alpha": true
   },
   "SQ_Plaza": {
-   "C": "tex/T_SQ_Plaza_C.png",
-   "N": "tex/T_SQ_Plaza_N.png",
-   "R": "tex/T_SQ_Plaza_R.png",
+   "C": "tex/SQ_Plaza_C.png",
+   "N": "tex/SQ_Plaza_N.png",
+   "R": "tex/SQ_Plaza_R.png",
    "px_per_stud": 63.5,
    "size": 1024
   },
   "SQ_Leaf": {
-   "C": "tex/T_SQ_Leaf_C.png",
-   "R": "tex/T_SQ_Leaf_R.png",
+   "C": "tex/SQ_Leaf_C.png",
+   "R": "tex/SQ_Leaf_R.png",
    "px_per_stud": 1.0,
    "size": 1024,
    "alpha": true
   },
   "SQ_Market": {
-   "C": "tex/T_SQ_Market_C.png",
-   "N": "tex/T_SQ_Market_N.png",
-   "R": "tex/T_SQ_Market_R.png",
+   "C": "tex/SQ_Market_C.png",
+   "N": "tex/SQ_Market_N.png",
+   "R": "tex/SQ_Market_R.png",
    "px_per_stud": 46.4,
    "size": 1024
   },
   "SQ_Street": {
-   "C": "tex/T_SQ_Street_C.png",
-   "N": "tex/T_SQ_Street_N.png",
-   "R": "tex/T_SQ_Street_R.png",
+   "C": "tex/SQ_Street_C.png",
+   "N": "tex/SQ_Street_N.png",
+   "R": "tex/SQ_Street_R.png",
    "px_per_stud": 43.3,
    "size": 1024
   },
   "SQ_Plaster": {
-   "C": "tex/T_SQ_Plaster_C.png",
-   "N": "tex/T_SQ_Plaster_N.png",
-   "R": "tex/T_SQ_Plaster_R.png",
+   "C": "tex/SQ_Plaster_C.png",
+   "N": "tex/SQ_Plaster_N.png",
+   "R": "tex/SQ_Plaster_R.png",
    "size": 1024,
    "px_per_stud": 102.4,
    "repeats": true
   },
   "SQ_BackWall": {
-   "C": "tex/T_SQ_BackWall_C.png",
-   "N": "tex/T_SQ_BackWall_N.png",
-   "R": "tex/T_SQ_BackWall_R.png",
+   "C": "tex/SQ_BackWall_C.png",
+   "N": "tex/SQ_BackWall_N.png",
+   "R": "tex/SQ_BackWall_R.png",
    "size": 1024,
    "px_per_stud": 102.4,
    "repeats": true
   },
   "SQ_RoofTar": {
-   "C": "tex/T_SQ_RoofTar_C.png",
-   "N": "tex/T_SQ_RoofTar_N.png",
-   "R": "tex/T_SQ_RoofTar_R.png",
+   "C": "tex/SQ_RoofTar_C.png",
+   "N": "tex/SQ_RoofTar_N.png",
+   "R": "tex/SQ_RoofTar_R.png",
    "size": 1024,
    "px_per_stud": 102.4,
    "repeats": true
   },
   "SQ_RoofRed": {
-   "C": "tex/T_SQ_RoofRed_C.png",
-   "N": "tex/T_SQ_RoofRed_N.png",
-   "R": "tex/T_SQ_RoofRed_R.png",
+   "C": "tex/SQ_RoofRed_C.png",
+   "N": "tex/SQ_RoofRed_N.png",
+   "R": "tex/SQ_RoofRed_R.png",
    "size": 1024,
    "px_per_stud": 102.4,
    "repeats": true
   },
   "SQ_RoofSlab": {
-   "C": "tex/T_SQ_RoofSlab_C.png",
-   "N": "tex/T_SQ_RoofSlab_N.png",
-   "R": "tex/T_SQ_RoofSlab_R.png",
+   "C": "tex/SQ_RoofSlab_C.png",
+   "N": "tex/SQ_RoofSlab_N.png",
+   "R": "tex/SQ_RoofSlab_R.png",
    "size": 1024,
    "px_per_stud": 102.4,
    "repeats": true
   },
   "SQ_Paving": {
-   "C": "tex/T_SQ_Paving_C.png",
-   "N": "tex/T_SQ_Paving_N.png",
-   "R": "tex/T_SQ_Paving_R.png",
+   "C": "tex/SQ_Paving_C.png",
+   "N": "tex/SQ_Paving_N.png",
+   "R": "tex/SQ_Paving_R.png",
    "size": 1024,
    "px_per_stud": 102.4,
    "repeats": true
