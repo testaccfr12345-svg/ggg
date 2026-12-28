@@ -1,8 +1,446 @@
---STUB (owner: job SOUND). Client. The only one who lets people speak: sound and words together
+-- THE HIT: the only one who lets people speak (ReplicatedStorage.Voice, client). Voice and words start in the same frame, end together and are cut off together.
+-- One person = one mouth: a new line of the same person ends the old one, wherever he speaks from. Without a sound file everything runs the same way, with the words and the right times.
+--
+-- Voice.play(id, where, o) -> seconds the voice takes, seconds until the next line (one breath more)
+--     id = a line (Lines.get), or plain words. where = model (from his head, 4 to 60 studs) | part | attachment | "radio" | "phone" | "head" = a thought or a memory. nil = what the line says (fx), else his model by name, else "head"
+--     o = { alone = he mumbles, shout = heard far away, quiet, who, name = shown before the words, words, stay, silent = no words on the screen, loud = times }, everything in it goes on to HudText.say
+-- Voice.bark(model, group, name) -> seconds   one of his own shouts: the words of Barks or data.barks, in his voice (attribute Voice, else Who), never the same twice. name = who fell, for the words with {name}
+-- Voice.stop(who)                             model, name of a person, or nil = everybody. The words go too
+-- Voice.speaking(who) -> id, seconds since the start, seconds in all | nil      model or name of a person. For mouth and hands
+-- Voice.loud(who) -> 0..1                     how wide the mouth is right now: loudness table of the line, 12 values a second. Without a voice made out of the letters
+-- Voice.time(id) -> the same two numbers as play, without a word said
+-- Voice.warm(part or files) Voice.cool(files) loads and forgets. The files of the part that runs (workspace.Mission) come by themselves
+local ContentProvider = game:GetService("ContentProvider")
+local RS = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
+local Terrain = workspace.Terrain
+local Barks = require(RS:WaitForChild("Barks"))
+local Clock = require(RS:WaitForChild("Clock"))
+local Grabbed = require(RS:WaitForChild("Grabbed"))
+local HudText = require(RS:WaitForChild("HudText"))
+local Lines = require(RS:WaitForChild("Lines"))
+local Mix = require(RS:WaitForChild("Mix"))
+local Places = require(RS:WaitForChild("Places"))
+local Data = require(RS:WaitForChild("VoiceData"))
+
 local V = {}
-function V.play(id, where, o) return 1 end -- where = model | Attachment | BasePart | "radio" | "phone" | "head". o = { alone, shout, quiet }. Gives the length in seconds. Calls HudText.say
-function V.stop(who) end -- model or name
-function V.bark(model, group) end -- one of his own shouts (attribute Voice), never the same twice
-function V.speaking(model) return nil end -- id and seconds since the start, for mouth and gestures
-function V.loud(model) return 0 end -- 0..1 from the loudness table of the line
+local NONE = {}
+local TABLE = 12 -- loudness values a second
+local SMALL = { radio = "Radio", phone = "Phone", head = "Head" } -- groups of Mix with a small loudspeaker in it
+local EARLY = 0.09 -- the click of the radio comes first
+
+-- ===== players: some for every file, they are used again and again =====
+local FILES = Data.FILES or NONE
+local pool = {}
+local function url(file)
+	local id = file and FILES[file]
+	if not id or id == 0 or id == "" then
+		return nil
+	end
+	return type(id) == "number" and "rbxassetid://" .. string.format("%d", id) or id
+end
+local function player(file, flat)
+	local key = flat and file .. "2" or file
+	local p = pool[key]
+	if not p then
+		p = {}
+		pool[key] = p
+	end
+	for _, e in ipairs(p) do
+		if not e.busy then
+			return e
+		end
+	end
+	if #p >= 6 then
+		return nil
+	end
+	local s = Instance.new("Sound")
+	s.Name, s.SoundId, s.SoundGroup, s.RollOffMode = file, url(file), Mix.G.Voice, Enum.RollOffMode.InverseTapered
+	local e = { s = s }
+	if flat then
+		s.Parent = SoundService
+	else
+		e.a = Instance.new("Attachment")
+		e.a.Name = "Voice"
+		e.eq = Instance.new("EqualizerSoundEffect") -- a wall in between
+		e.eq.LowGain, e.eq.MidGain, e.eq.HighGain, e.eq.Enabled, e.eq.Parent = 0, -4, -18, false, s
+		e.a.Parent, s.Parent = Terrain, e.a
+	end
+	table.insert(p, e)
+	return e
+end
+function V.warm(what)
+	local files = type(what) == "table" and what or (Data.PARTS or NONE)[what] or { what }
+	local all = {}
+	for _, f in ipairs(files) do
+		if url(f) then
+			table.insert(all, player(f, false).s)
+		end
+	end
+	if #all > 0 then
+		task.spawn(pcall, ContentProvider.PreloadAsync, ContentProvider, all)
+	end
+	return all
+end
+function V.cool(files)
+	for _, f in ipairs(type(files) == "table" and files or { files }) do
+		for _, key in ipairs({ f, f .. "2" }) do
+			local left = {}
+			for _, e in ipairs(pool[key] or NONE) do
+				if e.busy then
+					table.insert(left, e)
+				else
+					(e.a or e.s):Destroy()
+				end
+			end
+			pool[key] = #left > 0 and left or nil
+		end
+	end
+end
+
+-- ===== who speaks right now =====
+local talks = {} -- all that are open
+local noise -- the hiss of the radio, one for all
+local function hiss(on)
+	if on and not noise then
+		noise = Mix.loop(nil, "radio_noise", { group = Mix.G.Radio, loud = 0, keep = true })
+	end
+	if noise then
+		noise:volume(on and 1 or 0, on and 0.04 or 0.18)
+	end
+end
+local function headOf(where)
+	if typeof(where) ~= "Instance" then
+		return nil
+	end
+	if where:IsA("Model") then
+		return where:FindFirstChild("Head") or where.PrimaryPart or where:FindFirstChildWhichIsA("BasePart", true)
+	end
+	return (where:IsA("BasePart") or where:IsA("Attachment")) and where or nil
+end
+local function close(t, cut)
+	local i = table.find(talks, t)
+	if not i then
+		return
+	end
+	table.remove(talks, i)
+	if t.e then
+		t.e.s:Stop()
+		t.e.busy = false
+	end
+	if t.story then
+		Mix.talk(false)
+	end
+	if t.where == "radio" then
+		Mix.at(nil, "radio_click", { take = 2, group = Mix.G.Radio })
+		local more = false
+		for _, q in ipairs(talks) do
+			more = more or q.where == "radio"
+		end
+		if not more then
+			hiss(false)
+		end
+	end
+	if cut and not t.silent then
+		local ok, err = pcall(HudText.quiet, t.name or t.model)
+		if not ok then
+			warn("[Voice] HudText.quiet: " .. tostring(err))
+		end
+	end
+end
+local function of(who)
+	for _, t in ipairs(talks) do
+		if who == nil or t.model == who or t.who ~= nil and t.who == who then
+			return t
+		end
+	end
+	return nil
+end
+function V.stop(who)
+	for i = #talks, 1, -1 do
+		local t = talks[i]
+		if t and (who == nil or t.model == who or t.who ~= nil and t.who == who) then
+			close(t, true)
+		end
+	end
+end
+
+local function letters(text)
+	return utf8.len(text) or #text
+end
+local seen = {}
+local function line(id, o)
+	local l = Lines.get(id)
+	if not l and not (o and o.words) and not string.find(tostring(id), "[%s%.%?!]") and not seen[id] then
+		seen[id] = true
+		warn("[Voice] nobody wrote the line " .. tostring(id))
+	end
+	return l
+end
+local function times(id, l, o)
+	local v = Lines.voice(id, l and l.part)
+	local text = o.words or l and l.text or tostring(id)
+	local stay = o.stay or l and not o.words and l.stay or math.max(1.2, 0.6 + letters(text) / 14)
+	if v then
+		return v.len, math.max(stay, v.len + 0.15), v, text
+	end
+	return math.max(0.7, stay - 0.35), stay, nil, text
+end
+function V.time(id, o)
+	o = o or NONE
+	local len, stay = times(id, Lines.get(id), o)
+	return len, stay
+end
+
+local function wall(t) -- a house between us: half as loud and dull
+	local shut = Mix.behind(t.e.a.WorldPosition)
+	if shut ~= t.shut then
+		t.shut = shut
+		t.e.eq.Enabled = shut
+		t.e.s.Volume = t.volume * (shut and 0.55 or 1)
+	end
+end
+local function sound(t, v, o)
+	local flat = t.at == nil
+	local e = url(v.file) and player(v.file, flat)
+	if not e then
+		return
+	end
+	local s = e.s
+	t.e, e.busy = e, true
+	t.volume = (v.volume or 1) * (o.loud or 1) * (o.shout and 1.2 or o.quiet and 0.6 or o.alone and 0.7 or 1)
+	s.Volume = t.volume
+	s.SoundGroup = Mix.G[SMALL[t.where] or "Voice"]
+	if not flat then
+		e.a.WorldPosition = Mix.spot(t.at)
+		s.RollOffMinDistance, s.RollOffMaxDistance = o.near or o.shout and 18 or o.quiet and 5 or 9, o.far or o.shout and 140 or o.quiet and 28 or 60
+		t.shut = nil
+		wall(t)
+	end
+	t.from = v.start - t.early
+	if s.IsLoaded then
+		s.TimePosition = t.from
+		s:Play()
+	else -- the file is still on its way: he comes in at the right word
+		s.Loaded:Once(function()
+			local gone = Clock.now() - t.start
+			if t.e == e and e.busy and gone < t.len and table.find(talks, t) then
+				s.TimePosition = t.from + gone
+				s:Play()
+			end
+		end)
+	end
+end
+
+local function speak(id, l, where, o, story)
+	local len, stay, v, text = times(id, l, o)
+	local who = o.who or l and l.who or nil
+	if where == nil then
+		where = l and l.fx or who and Places.man(who) or "head"
+	end
+	local at = headOf(where)
+	local model = typeof(where) == "Instance" and where:IsA("Model") and where or nil
+	for i = #talks, 1, -1 do -- his old line ends
+		local q = talks[i]
+		if q.model ~= nil and q.model == model or who ~= nil and q.who == who then
+			close(q, false)
+		end
+	end
+	local t = { id = id, who = who, name = o.name or l and l.name or nil, model = model, where = SMALL[where] and where or nil, at = at, start = Clock.now(), len = len, story = story, silent = o.silent, mouth = v and v.mouth, text = text, early = 0 }
+	if t.where == "radio" then
+		t.early = v and EARLY or 0
+		Mix.at(nil, "radio_click", { take = 1, group = Mix.G.Radio })
+		hiss(true)
+	end
+	t.len += t.early
+	table.insert(talks, t)
+	if story then
+		Mix.talk(true)
+	end
+	if v then
+		sound(t, v, o)
+	end
+	if not o.silent then
+		local say = table.clone(o)
+		say.shout = o.shout or l and l.shout or nil
+		if t.where then
+			say[t.where == "head" and "ghost" or t.where] = true
+		end
+		local ok, err = pcall(HudText.say, model or at, t.name, text, stay + t.early, say)
+		if not ok then
+			warn("[Voice] HudText.say: " .. tostring(err))
+		end
+	end
+	return t.len, stay + t.early
+end
+function V.play(id, where, o)
+	o = o or NONE
+	local l = line(id, o)
+	if l and l.shout and o.shout == nil then
+		o = table.clone(o)
+		o.shout = true
+	end
+	return speak(id, l, where, o, true)
+end
+
+-- ===== shouts =====
+local LOUD = { spot = true, alarm = true, around = true, pin = true, push = true, empty = true, hit = true, down = true, body = true, alone = true, shots = true }
+local FIRST = { spot = true, alarm = true, down = true, body = true, hit = true, shots = true } -- these cut into what he was just saying
+local lastOf, lastAt = setmetatable({}, { __mode = "k" }), {}
+function V.bark(model, group, name)
+	local mine = Places.data().barks
+	local words = mine and mine[group] or Barks[group]
+	local hands = model and Grabbed.who(model)
+	if not words or not model or model:GetAttribute("Dead") or hands ~= nil and hands ~= "duel" then
+		return 0
+	end
+	local t = of(model)
+	if t and t.story and not FIRST[group] then
+		return 0
+	end
+	local now = Clock.now()
+	if lastAt[group] and now - lastAt[group] < 0.9 and now >= lastAt[group] then -- two men do not shout the same thing in one breath
+		return 0
+	end
+	name = name or model:GetAttribute("BarkName")
+	local voice = model:GetAttribute("Voice") or model:GetAttribute("Who")
+	local can, voiced = {}, {}
+	for n, text in ipairs(words) do
+		if name or not string.find(text, "{name}", 1, true) then
+			local id = tostring(voice) .. "_" .. group .. "_" .. n
+			if string.find(text, "{name}", 1, true) then
+				id ..= "_" .. tostring(name)
+			end
+			local one = { n = n, id = id, text = name and string.gsub(text, "{name}", (string.gsub(name, "%%", ""))) or text }
+			table.insert(can, one)
+			if voice and Lines.voice(id) then
+				table.insert(voiced, one)
+			end
+		end
+	end
+	if #voiced > 0 then
+		can = voiced
+	end
+	if #can == 0 then
+		return 0
+	end
+	local old = lastOf[model] or {}
+	lastOf[model] = old
+	local pick = math.random(#can)
+	if #can > 1 and (can[pick].n == old[group] or can[pick].n == lastAt[group .. "n"]) then
+		pick = pick % #can + 1
+		if #can > 2 and can[pick].n == old[group] then
+			pick = pick % #can + 1
+		end
+	end
+	local one = can[pick]
+	old[group], lastAt[group], lastAt[group .. "n"] = one.n, now, one.n
+	return (speak(one.id, nil, model, { words = one.text, shout = LOUD[group] or nil, bark = true, who = model:GetAttribute("Who") }, false))
+end
+
+-- ===== mouth and gestures =====
+function V.speaking(who)
+	local t = who ~= nil and of(who)
+	if not t then
+		return nil
+	end
+	return t.id, math.max(0, Clock.now() - t.start - t.early), t.len - t.early
+end
+local OPEN = { a = 0.95, e = 0.7, i = 0.55, o = 0.8, u = 0.5, y = 0.5, [" "] = 0, ["."] = 0, [","] = 0.05, ["?"] = 0, ["!"] = 0 }
+function V.loud(who)
+	local t = who ~= nil and of(who)
+	if not t then
+		return 0
+	end
+	local at = Clock.now() - t.start - t.early
+	if at < 0 or at > t.len - t.early then
+		return 0
+	end
+	local m = t.mouth
+	if m and #m > 0 then
+		local x = at * TABLE
+		local i = math.floor(x)
+		local a, b = (string.byte(m, i + 1) or 48) - 48, (string.byte(m, i + 2) or 48) - 48
+		return (a + (b - a) * (x - i)) / 9
+	end
+	local text = t.text -- no voice yet: the letters he would be saying now
+	local x = at / math.max(t.len - t.early, 0.1) * #text
+	local i = math.floor(x)
+	local a = OPEN[string.lower(string.sub(text, i + 1, i + 1))] or 0.3
+	local b = OPEN[string.lower(string.sub(text, i + 2, i + 2))] or 0.3
+	return a + (b - a) * (x - i)
+end
+
+-- ===== every frame =====
+local still = false -- the game is paused
+local ray = 0
+RunService.Heartbeat:Connect(function(dt)
+	if #talks == 0 then
+		return
+	end
+	local paused = workspace:GetAttribute("PausedAt") ~= nil
+	if paused ~= still then
+		still = paused
+		for _, t in ipairs(talks) do
+			if t.e then
+				if paused then
+					t.e.s:Pause()
+				else
+					t.e.s:Resume()
+				end
+			end
+		end
+	end
+	if paused then
+		return
+	end
+	local now = Clock.now()
+	ray += dt
+	local check = ray > 0.25
+	if check then
+		ray = 0
+	end
+	for i = #talks, 1, -1 do
+		local t = talks[i]
+		if now - t.start >= t.len + 0.04 then
+			close(t, false)
+		elseif t.model and (not t.model.Parent or t.model:GetAttribute("Dead")) then -- he falls: not one word more
+			close(t, true)
+		elseif t.e and t.e.a then
+			local p = Mix.spot(t.at)
+			if p and t.at.Parent then
+				t.e.a.WorldPosition = p
+			end
+			if check then
+				wall(t)
+			end
+		end
+	end
+end)
+Grabbed.changed:Connect(function(model, who) -- a hand over his mouth, or he falls. In a fist fight he may talk
+	if who ~= nil and who ~= "duel" then
+		V.stop(model)
+	end
+end)
+
+-- the voices of the part that runs
+local function part()
+	local id = workspace:GetAttribute("Mission")
+	local own = id and (Data.PARTS or NONE)[id]
+	if not own then
+		return
+	end
+	local old = {}
+	for key in pairs(pool) do
+		local f = string.gsub(key, "2$", "")
+		if FILES[f] and not table.find(own, f) and not table.find(old, f) then
+			table.insert(old, f)
+		end
+	end
+	V.cool(old)
+	V.warm(own)
+end
+workspace:GetAttributeChangedSignal("Mission"):Connect(part)
+task.defer(part)
 return V

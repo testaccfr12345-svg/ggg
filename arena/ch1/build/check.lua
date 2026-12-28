@@ -2,10 +2,10 @@
 local HttpService = game:GetService("HttpService")
 local problems, ids, count = {}, {}, {}
 local NEED = { -- without these the scripts wait for ever or stop
-	"ReplicatedStorage.GunRemote", "ReplicatedStorage.StartChapter", "ReplicatedStorage.Guns.AKM.Handle", "ReplicatedStorage.Guns.USP_Compact.Slide",
+	"ReplicatedStorage.GunRemote", "ReplicatedStorage.Guns.AKM.Handle", "ReplicatedStorage.Guns.USP_Compact.Slide",
 	"ReplicatedStorage.Guns.DesertEagle357.Slide", "ReplicatedStorage.Guns.DesertEagle357_Gold.Slide", "ReplicatedStorage.AKM_Viewmodel.Gun.Muzzle",
 	"ReplicatedStorage.R870_Viewmodel.Gun.Pump", "ReplicatedStorage.Uzi_Viewmodel.Gun.Mag", "ReplicatedStorage.Suppressors.SIG SRD.Part",
-	"ReplicatedStorage.R870_Arms.Shell", "ReplicatedStorage.GunFX.Casing762", "ReplicatedStorage.Things.Knife", "ServerStorage.Tools.AKM", "ServerStorage.Maps",
+	"ReplicatedStorage.R870_Arms.Shell", "ReplicatedStorage.GunFX.Casing762", "ReplicatedStorage.Things.Knife", "ServerStorage.Tools.AKM", "ServerStorage.Maps", "ServerStorage.Enemies.Soldier.AKM.Handle", "ServerStorage.Enemies.Soldier.Torso.Neck",
 }
 for _, path in NEED do
 	local o = game

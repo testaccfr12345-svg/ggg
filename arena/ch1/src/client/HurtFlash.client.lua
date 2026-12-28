@@ -1,22 +1,24 @@
--- THE HIT: what you see when a bullet hits you (StarterPlayerScripts). A soft red arc points to where it came from, the edges go red,
+-- THE HIT: what you see and hear when something hits you (StarterPlayerScripts). A soft red arc points to where it came from, the edges go red,
 -- the head is thrown a little. With little health left the picture gets grey and the edges beat slowly.
+-- PlayerHit (server, Vitals): from where or nil, damage, kind "bullet" | "blade" | "fall" | "fist". Fists show nothing here: they fire ReplicatedStorage.HurtHere(from, strength 0..1) at the moment of contact.
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local RS = game:GetService("ReplicatedStorage")
 local Control = require(RS:WaitForChild("Control"))
-local RunService = game:GetService("RunService")
-local Lighting = game:GetService("Lighting")
-local Sounds = require(RS:WaitForChild("GunSounds"))
+local Motion = require(RS:WaitForChild("GunMotion"))
+local Sound = require(RS:WaitForChild("MoveSounds"))
 
 local player = Players.LocalPlayer
-local camera = workspace.CurrentCamera
 local playerHit = RS:WaitForChild("PlayerHit")
+local here = RS:FindFirstChild("HurtHere") or Instance.new("BindableEvent")
+here.Name, here.Parent = "HurtHere", RS
 local RED = Color3.fromRGB(150, 12, 10)
 local LOW = 40 -- health from which it gets grey
 local ARC_TIME = 1.2
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "HurtFlash"
-gui.IgnoreGuiInset = true
+gui.ScreenInsets = Enum.ScreenInsets.None -- to the very edge of the glass, also beside the notch
 gui.ResetOnSpawn = false
 gui.DisplayOrder = 3
 gui.Parent = player:WaitForChild("PlayerGui")
@@ -31,7 +33,7 @@ end
 local edges = {}
 for _, e in ipairs({ { 1, 0.28, 0, 0, 90 }, { 1, 0.28, 0, 0.72, -90 }, { 0.2, 1, 0, 0, 0 }, { 0.2, 1, 0.8, 0, 180 } }) do
 	local f = Instance.new("Frame")
-	f.BorderSizePixel, f.BackgroundColor3, f.BackgroundTransparency = 0, RED, 1
+	f.BorderSizePixel, f.BackgroundColor3, f.BackgroundTransparency, f.Visible = 0, RED, 1, false
 	f.Size, f.Position = UDim2.fromScale(e[1], e[2]), UDim2.fromScale(e[3], e[4])
 	local g = Instance.new("UIGradient")
 	g.Rotation, g.Transparency = e[5], seq(0, 0, 1, 1)
@@ -55,63 +57,113 @@ local function arc()
 	g.Transparency = seq(0, 0, 0.03, 0.2, 0.09, 1, 1, 1)
 	g.Parent = s
 	f.Parent = gui
-	return { frame = f, stroke = s, turn = g, born = -10 }
+	return { frame = f, stroke = s, turn = g, born = -10, much = 1 }
 end
 for i = 1, 4 do
 	arcs[i] = arc()
 end
-local grey = Instance.new("ColorCorrectionEffect")
-grey.Name, grey.Enabled, grey.Parent = "HurtColor", false, Lighting
+local grey = Instance.new("ColorCorrectionEffect") -- it hangs on the camera: Lighting belongs to Graphics alone
+grey.Name, grey.Enabled, grey.Parent = "HurtColor", false, workspace.CurrentCamera
 
-local flash, last = 0, nil
-local p, v = Vector3.zero, Vector3.zero -- how far the head is thrown: up, side, tilt (degrees)
-playerHit.OnClientEvent:Connect(function(origin, damage)
-	flash = math.min(1, flash + 0.3 + (typeof(damage) == "number" and damage or 8) * 0.03)
-	Sounds.play("hit_me")
-	if typeof(origin) ~= "Vector3" then
-		return
+local flash, shown, greyed = 0, 0, 0
+local head = Motion.vec() -- how far the head is thrown: up, to the side, tilt (degrees)
+local function point(from, much) -- an arc toward him. Several bullets of the same man keep one arc fresh
+	local eye, now = workspace.CurrentCamera.CFrame.Position, os.clock()
+	local way = (from - eye) * Vector3.new(1, 0, 1)
+	for _, a in ipairs(arcs) do
+		if now - a.born < ARC_TIME and way.Magnitude > 0.1 then
+			local old = (a.from - eye) * Vector3.new(1, 0, 1)
+			if old.Magnitude > 0.1 and old.Unit:Dot(way.Unit) > 0.97 then
+				a.from, a.born, a.much = from, now, math.max(a.much, much)
+				return
+			end
+		end
 	end
 	arcAt = arcAt % #arcs + 1
-	arcs[arcAt].from, arcs[arcAt].born = origin, os.clock()
-	local side = camera.CFrame.RightVector:Dot((origin - camera.CFrame.Position).Unit)
-	v += Vector3.new(14 + math.random() * 10, side * 16 + (math.random() - 0.5) * 8, side * 40 + (math.random() - 0.5) * 16)
+	local a = arcs[arcAt]
+	a.from, a.born, a.much = from, now, much
+end
+local function throw(from, much) -- the bullet pushes the head up, away from where it came, and tilts it
+	local cf = workspace.CurrentCamera.CFrame
+	local side = from and (from - cf.Position).Magnitude > 0.1 and cf.RightVector:Dot((from - cf.Position).Unit) or 0
+	head.v += Vector3.new(14 + math.random() * 10, side * 16 + (math.random() - 0.5) * 8, side * 40 + (math.random() - 0.5) * 16) * much
+end
+playerHit.OnClientEvent:Connect(function(from, damage, kind)
+	if kind == "fist" then
+		return
+	end
+	damage = typeof(damage) == "number" and damage or 8
+	flash = math.min(1, flash + 0.3 + damage * 0.03)
+	if kind == "fall" then
+		Sound.play("fight_fall", nil, math.clamp(0.6 + damage * 0.02, 0.6, 1.2))
+		head.v += Vector3.new(-30, 0, (math.random() < 0.5 and -1 or 1) * 18) -- the chin goes down
+		return
+	end
+	Sound.play("hit_me", nil, math.clamp(0.75 + damage * 0.03, 0.8, 1.25))
+	if typeof(from) == "Vector3" then
+		point(from, 1)
+		throw(from, 1)
+	end
+end)
+here.Event:Connect(function(from, strength) -- a fist: the blow itself throws the view (FightRules), here only the sign where it came from
+	strength = math.clamp(strength or 1, 0, 1)
+	flash = math.min(1, flash + 0.25 + 0.35 * strength)
+	if typeof(from) == "Vector3" then
+		point(from, strength)
+	end
 end)
 
 RunService:BindToRenderStep("HurtFlash", Enum.RenderPriority.Camera.Value + 3, function(dt)
-	local now = os.clock()
+	local now, camera = os.clock(), workspace.CurrentCamera
 	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	local health = hum and hum.Health or 100
 	local low = health > 0 and math.clamp((LOW - health) / LOW, 0, 1) or 0
 	-- edges and colour
 	flash = math.max(0, flash - dt * 1.7)
-	local beat = low * (0.42 + 0.16 * math.sin(now * 6.5))
-	local red = math.max(flash * 0.62, beat)
-	if red ~= last then
-		last = red
+	local red = math.max(flash * 0.62, low * (0.42 + 0.16 * math.sin(now * 6.5)))
+	if math.abs(red - shown) > 0.004 or red == 0 and shown ~= 0 then
+		shown = red
 		for _, f in ipairs(edges) do
-			f.BackgroundTransparency = 1 - red
+			f.Visible, f.BackgroundTransparency = red > 0, 1 - red
 		end
-		grey.Enabled = red > 0.01
-		grey.Saturation, grey.Contrast = -0.55 * low, 0.08 * low
 	end
-	-- arcs: stay on the shooter while you turn
+	greyed += (low - greyed) * (1 - math.exp(-dt * 5)) -- it goes and comes softly
+	if greyed < 0.004 and low == 0 then
+		greyed = 0
+	end
+	local on = greyed > 0
+	if on or grey.Enabled then
+		grey.Enabled, grey.Saturation, grey.Contrast = on, -0.55 * greyed, 0.08 * greyed
+		if grey.Parent ~= camera then
+			grey.Parent = camera
+		end
+	end
+	-- arcs: they stay on the shooter while you turn
 	for _, a in ipairs(arcs) do
 		local age = now - a.born
-		if age < ARC_TIME then
+		local see = age < ARC_TIME
+		if see then
 			local d = a.from - camera.CFrame.Position
-			local look, right = camera.CFrame.LookVector, camera.CFrame.RightVector
-			look = Vector3.new(look.X, 0, look.Z)
+			local look, right = camera.CFrame.LookVector * Vector3.new(1, 0, 1), camera.CFrame.RightVector
 			a.turn.Rotation = 90 + math.deg(math.atan2(d:Dot(right), d:Dot(look.Magnitude > 0.01 and look.Unit or look)))
-			a.stroke.Transparency = age < 0.08 and 0.15 or 0.15 + 0.85 * ((age - 0.08) / (ARC_TIME - 0.08)) ^ 1.5
+			local fade = age < 0.08 and 0.15 or 0.15 + 0.85 * ((age - 0.08) / (ARC_TIME - 0.08)) ^ 1.5
+			a.stroke.Transparency = 1 - (1 - fade) * a.much
 			a.stroke.Thickness = math.max(4, camera.ViewportSize.Y * 0.015)
 		end
-		a.frame.Visible = age < ARC_TIME
+		if a.frame.Visible ~= see then
+			a.frame.Visible = see
+		end
 	end
-	-- the head: thrown by the bullet, back in a third of a second, the aim stays where you had it
-	v += (-p * 260 - v * 24) * math.min(dt, 1 / 30)
-	p += v * math.min(dt, 1 / 30)
+	-- the head: thrown by the bullet, back in a third of a second. It is only a lean: the aim stays where you had it
 	if health <= 0 then
-		p, v = Vector3.zero, Vector3.zero
+		head.p, head.v = Vector3.zero, Vector3.zero
 	end
-	Control.lean("hurt", p.Magnitude > 0.002 and Vector3.new(p.X, -p.Y, p.Z) or nil) -- taken off again before the camera reads its own picture: the aim never drifts, also when a takedown breaks off
+	Motion.spring(head, Vector3.zero, 2.57, 0.744, dt)
+	local p = head.p
+	if p.Magnitude > 0.002 or head.v.Magnitude > 0.02 then
+		Control.lean("hurt", Vector3.new(p.X, -p.Y, p.Z))
+	else
+		head.p, head.v = Vector3.zero, Vector3.zero
+		Control.lean("hurt", nil)
+	end
 end)

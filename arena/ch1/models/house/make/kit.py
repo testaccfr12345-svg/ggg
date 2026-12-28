@@ -8,7 +8,7 @@ from mathutils import Vector, Matrix
 from paths import OUT, TEX, SRC, WORK
 logging.disable(logging.CRITICAL)
 G = 10 / 3                                  # studs in one metre
-KITV = 9                                    # new number = all pictures are baked again
+KITV = 10                                    # new number = all pictures are baked again
 P = lambda x, y, z: Vector((x, -z, y))
 lin1 = lambda v: (v / 255) / 12.92 if v / 255 <= .04045 else ((v / 255 + .055) / 1.055) ** 2.4
 lin = lambda c: tuple(lin1(v) for v in c)
@@ -350,18 +350,22 @@ class Atlas:
     def _cull(s):
         """rays from every triangle: none gets out = nobody can see it, away with it. How many get out upwards or level = how many pixels it is worth"""
         from mathutils.bvhtree import BVHTree
-        gold = math.pi * (3 - math.sqrt(5)); D = [Vector((math.sqrt(1 - z * z) * math.cos(gold * i), math.sqrt(1 - z * z) * math.sin(gold * i), z)) for i in range(64) for z in [1 - (i + .5) / 32]]; s.worth = {}; gone = 0
+        gold = math.pi * (3 - math.sqrt(5)); D = [Vector((math.sqrt(1 - z * z) * math.cos(gold * i), math.sqrt(1 - z * z) * math.sin(gold * i), z)) for i in range(40) for z in [1 - (i + .5) / 20]]; s.worth = {}; gone = 0; import pickle; mem = f'{WORK}/cache/cull.pkl'; know = pickle.load(open(mem, 'rb')) if os.path.exists(mem) else {}; fresh = False
         for g in dict.fromkeys(s.grp.values()):
-            N = [n for n in s.obs if s.grp[n] == g]; V = []; F = []
+            N = [n for n in s.obs if s.grp[n] == g]; V = []; F = []; h = hashlib.md5()
+            for n in N: me = s.obs[n].data; a = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', a); b = np.empty(len(me.loops), np.int32); me.loops.foreach_get('vertex_index', b); h.update(np.round(a, 3).tobytes()); h.update(b.tobytes()); h.update(repr((n in s.mirror, n in s.float, n in s.moving, n in s.open, s.ground)).encode())
+            h = h.hexdigest(); old = know.get(h)
             for n in N:
                 if n in s.moving: continue
                 me = s.obs[n].data; vs = [v.co.copy() for v in me.vertices]; fs = [tuple(p.vertices) for p in me.polygons]
                 for m in ((1, -1) if n in s.mirror else (1,)): k = len(V); V += [Vector((v.x * m, v.y, v.z)) for v in vs]; F += [tuple(k + i for i in f) for f in fs]
             if not F: V = [Vector((0, 0, -99)), Vector((.1, 0, -99)), Vector((0, .1, -99))]; F = [(0, 1, 2)]
             T = BVHTree.FromPolygons(V, F, epsilon=0)
-            for n in N:
+            if old is None: know[h] = [None] * len(N); fresh = True
+            for i_, n in enumerate(N):
                 me = s.obs[n].data; low = -1e9 if n in s.float or not s.ground else min(v.co.z for v in me.vertices); w = np.ones(len(me.polygons)); dead = []; one = n in s.open or n in s.moving
-                for p in me.polygons:
+                if old is not None: w, dead = old[i_][0].copy(), list(old[i_][1])
+                for p in me.polygons if old is None else ():
                     c = [me.vertices[i].co for i in p.vertices]; no = p.normal; seen = up = tot = 0
                     for a, b, e in ((.34, .33, .33), (.8, .1, .1), (.1, .8, .1), (.1, .1, .8)):
                         q = c[0] * a + c[1] * b + c[2] * e + no * .004
@@ -370,11 +374,18 @@ class Atlas:
                             lv = d.z > -.25; tot += lv
                             if d.z < 0 and low > -1e8 and (q.z - low) / -d.z < 14: continue        # goes into the floor
                             if T.ray_cast(q, d, 60)[0] is None: seen += 1; up += lv
-                    if not seen and not one: dead.append(p.index)
+                    if not seen and not one: # a big triangle can be seen somewhere between the four points: look closer before it goes
+                        k = min(16, int(math.sqrt(p.area) / .16) + 1); pts = [((i + .5) / (k + 1), (j + .5) / (k + 1)) for i in range(k + 1) for j in range(k + 1 - i)]
+                        for a, b in pts:
+                            q = c[0] * a + c[1] * b + c[2] * (1 - a - b) + no * .004
+                            if any(d.dot(no) >= .08 and not (d.z < 0 and low > -1e8 and (q.z - low) / -d.z < 14) and T.ray_cast(q, d, 60)[0] is None for d in D): seen = 1; break
+                        if not seen: dead.append(p.index)
                     w[p.index] = min(1, .42 + 1.5 * up / max(tot, 1))
+                if old is None: know[h][i_] = (w.copy(), list(dead))
                 if dead:
                     bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table(); lay = None; bmesh.ops.delete(bm, geom=[bm.faces[i] for i in dead], context='FACES'); nrm = np.empty(len(me.loops) * 3, np.float32); me.corner_normals.foreach_get('vector', nrm); nrm = nrm.reshape(-1, 3, 3); keep = np.setdiff1d(np.arange(len(me.polygons)), dead); w = w[keep]; bm.to_mesh(me); bm.free(); me.normals_split_custom_set(nrm[keep].reshape(-1, 3).tolist()); gone += len(dead)
                 s.worth[n] = w
+        if fresh: pickle.dump(know, open(mem + '.tmp', 'wb')); os.replace(mem + '.tmp', mem)
         print('  %s: %d hidden triangles taken out' % (s.name, gone), flush=True)
     def _pack(s):
         """rectangles on a square, as tight as they go. An island = triangles that hang together in the picture"""
@@ -405,7 +416,8 @@ class Atlas:
         print('  %s: %d islands, %.0f%% of the picture used, best density %.0f' % (s.name, len(isl), 100 * (Z.prod(1).sum() * k * k) / S / S, k), flush=True)
     def _bake(s, files):
         from PIL import Image
-        S = bpy.context.scene; extra = []; x = 0; keep = {}; obs = list(s.obs.values()); size = s.size // 2 if s.quick else s.size
+        S = bpy.context.scene; extra = []; x = 0; keep = {}; obs = list(s.obs.values()); size = s.size // 2 if s.quick else s.size; away = [o for o in S.objects if o not in obs and not o.hide_render]
+        for o in away: o.hide_render = True      # things of another picture set must not throw shadows here
         for g in dict.fromkeys(s.grp.values()):
             N = [n for n in s.obs if s.grp[n] == g]; c = np.array([[abs(v.co.x), abs(v.co.y), v.co.z] for n in N for v in s.obs[n].data.vertices]); w = c[:, 0].max() * 2 + 5; x += w / 2
             for n in N:
@@ -424,6 +436,7 @@ class Atlas:
             else: pic.save(f, optimize=True)
             print('  baked', os.path.basename(f), flush=True)
         for o in extra: bpy.data.objects.remove(o)
+        for o in away: o.hide_render = False
         for o in obs: o.location = keep[o]
     def _arrays(s, o):
         me = o.data; n = len(me.loops); v = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', v); v = v.reshape(-1, 3); i = np.empty(n, np.int32); me.loops.foreach_get('vertex_index', i); c = np.empty(n * 3, np.float32); me.corner_normals.foreach_get('vector', c); c = c.reshape(-1, 3); r = lambda a: np.stack([a[:, 0], a[:, 2], -a[:, 1]], 1)
@@ -475,6 +488,9 @@ def put(u, M=None, back=False, flip_u=False, region=None):
 def plain(shape, name='plain', angle=36):
     """a shape without a picture (glass, light, water)"""
     o = shape.obj(name, angle); me = o.data; a = Atlas('none')._arrays(o); bpy.data.objects.remove(o); return a
+def tiled(shape, name, studs):
+    """a wall or floor piece that wears a repeating picture (tiles.py): studs = how much one picture covers"""
+    a = plain(shape); a['u'] = a['u'] / studs; a['set'] = name; return a
 def reuse(A, unit, shape):
     """another pose of a sheet (curtain drawn back) on the picture of the first one"""
     a = plain(shape); assert len(a['u']) == len(A[unit]['u']), 'other triangles'; a['u'] = A[unit]['u']; a['set'] = A.name; return a
@@ -489,14 +505,14 @@ class Model:
     def __init__(s, name, pivot='middle of the foot', note='', kind=None, tags=(), attrs=None, group=''): s.name = name; s.parts = {}; s.e = {'name': name, 'file': name + '.fbx', 'group': group, 'pivot': pivot, 'note': note}; s.sol = []; s.hin = []; s.li = []; s.tags = list(tags); s.kind = kind; s.attrs = attrs or {}
     def part(s, name, pieces, how=None, **k):
         """how for things without picture: color=(r,g,b), material='Glass'|'Neon', transparency="""
-        pieces = [pieces] if isinstance(pieces, dict) else list(pieces); q = [p for p in pieces if len(p['p'])]; sets = {p['set'] for p in q}; assert len(sets) == 1, (s.name, name, sets); st = sets.pop(); h = {'set': st} if st and st != 'none' else {}; h.update(k); s.parts[name] = ({c: np.concatenate([p[c] for p in q]) for c in 'pnu'}, h); return s
+        pieces = [pieces] if isinstance(pieces, dict) else list(pieces); q = [p for p in pieces if len(p['p'])]; sets = {p['set'] for p in q}; assert len(sets) == 1, (s.name, name, sets); st = sets.pop(); h = {'set': st} if st and st != 'none' else {}; h.update(k); s.parts[name] = (q, h); return s
     def solid(s, at, size, yaw=0, mesh=None, **k): s.sol.append({**({'mesh': mesh} if mesh else {}), 'at': r4(at), 'size': r4(size), 'yaw': yaw, **k}); return s
     def hinge(s, mesh, at, axis=(0, 1, 0), open=(0, 100), kind='turn', **k): s.hin.append({'mesh': mesh, 'at': r4(at), 'axis': list(axis), 'open': list(open), 'kind': kind, **k}); return s
     def light(s, at, kind='bulb', color=(255, 214, 160), range=18, bright=1.0, angle=0, aim=None, **k): s.li.append({'at': r4(at), 'kind': kind, 'color': list(color), 'range': range, 'bright': bright, 'angle': angle, **({'aim': list(aim)} if aim else {}), **k}); return s
     def write(s):
         info = {}; obs = []; tot = 0; al = []
         for n, (g, h) in s.parts.items():
-            keep = area(g['p']) > 1e-7; g = {c: q[keep] for c, q in g.items()}; p = g['p']; lo, hi = p.reshape(-1, 3).min(0), p.reshape(-1, 3).max(0); al += [lo, hi]; mid = (lo + hi) / 2; t = len(p); tot += t; assert t < 20000, (s.name, n, t); assert (hi - lo).max() <= 20.48, (s.name, n, hi - lo)
+            g = {c: np.concatenate([p[c] for p in g]) for c in 'pnu'}; keep = area(g['p']) > 1e-7; g = {c: q[keep] for c, q in g.items()}; p = g['p']; lo, hi = p.reshape(-1, 3).min(0), p.reshape(-1, 3).max(0); al += [lo, hi]; mid = (lo + hi) / 2; t = len(p); tot += t; assert t < 20000, (s.name, n, t); assert (hi - lo).max() <= 20.48, (s.name, n, hi - lo)
             flat = p.reshape(-1, 3) - mid; key = np.round(flat, 4); uq, ix = np.unique(key, axis=0, return_inverse=True); ix = ix.reshape(-1); ex = lambda a: np.stack([-a[:, 0], a[:, 2], a[:, 1]], 1); me = bpy.data.meshes.new(n); me.from_pydata(ex(uq).tolist(), [], ix.reshape(-1, 3).tolist())
             assert len(me.polygons) == t, (s.name, n, 'double faces', len(me.polygons), t)
             u = me.uv_layers.new(name='UVMap'); u.data.foreach_set('uv', g['u'].astype(np.float32).ravel()); me.polygons.foreach_set('use_smooth', [True] * t); me.normals_split_custom_set(ex(g['n'].reshape(-1, 3)).tolist())

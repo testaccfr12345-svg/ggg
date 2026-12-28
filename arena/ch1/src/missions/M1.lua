@@ -1,6 +1,21 @@
 -- THE HIT, Mission 1 "First Step" as data for the director (format: systems spec 3.2). Words, places and numbers: M1_Data = flow/mission_data.lua.
 -- What a man says because of what he notices (H, G5 to G8, C7, C8, D, E, A, M2 to M7, barks) belongs to his brain. The rest is here.
 local data = require(script.Parent.M1_Data)
+data.uses.rope.without = "noblade" -- he touches the rope without the knife: event:noblade
+data.threads = { thread = { who = "TITO", lines = function(map) -- Nuevo's phone. That Beto does not answer stands there only when he is down
+	local list = {}
+	for _, m in ipairs(data.thread) do
+		if m.id ~= (map:GetAttribute("D_BETO") and "N5b" or "N5") then
+			table.insert(list, m)
+		end
+	end
+	return list
+end } }
+data.loot = { -- what lies beside a fallen man (Loot)
+	pistol = { who = "NUEVO", thing = "Pistol", verb = "TAKE", side = "right", away = 1.5, at = { 35.4, 0.15, 143.2 }, box = { 3, 60, 110, 160 } },
+	thread = { who = "NUEVO", thing = "Phone", verb = "READ", side = "left", away = 2, at = { 36.5, 0.15, 141.5 }, box = { 3, 60, 110, 160 }, when = "thread", gone = "threadRead", thread = "thread" },
+	keys = { who = "TITO", thing = "Keys", verb = "TAKE", side = "left", away = 2, at = { 58, 0.15, 136 }, box = { 3, 59, 118, 158 }, when = "keysLie" },
+}
 local LEAST = { ["USP Compact"] = { 12, 24 } }
 local told = {} -- what he has read once does not come again after a fall. Empty at every new start
 local goalNow -- the objective that is on
@@ -190,11 +205,11 @@ return {
 	people = { "BETO", "LOADER", "NUEVO", "TITO", "FLACO", "RAFA", "MEMO" },
 	points = { -- for tests: start right here (systems spec 14)
 		START = { beat = "door" },
-		CORNER = { beat = "call" },
+		CORNER = { beat = "call", alive = { "BETO" } },
 		KNIFE = { beat = "knife", fell = { BETO = "choke" }, flags = { callOver = true } },
 		ROPE = { beat = "lockup", have = { { "Knife", -1, -1 } }, fell = { BETO = "choke" }, flags = { knife = true, rope = true } },
-		ABOVE = { beat = "above", have = { { "Knife", -1, -1 } }, fell = { BETO = "choke", LOADER = "knife" }, flags = { knife = true, rope = true } },
-		GANGWAY = { beat = "gangway", have = { { "Knife", -1, -1 } }, fell = { BETO = "choke", LOADER = "knife" }, flags = { knife = true, rope = true } },
+		ABOVE = { beat = "above", alive = { "NUEVO" }, have = { { "Knife", -1, -1 } }, fell = { BETO = "choke", LOADER = "knife" }, flags = { knife = true, rope = true } },
+		GANGWAY = { beat = "gangway", alive = { "NUEVO" }, have = { { "Knife", -1, -1 } }, fell = { BETO = "choke", LOADER = "knife" }, flags = { knife = true, rope = true } },
 		PISTOL = { beat = "quiet", have = { { "Knife", -1, -1 }, { "USP Compact", 12, 24 } }, fell = { BETO = "choke", LOADER = "knife", NUEVO = "shot" }, flags = { knife = true, rope = true, loud = true, windows = true } },
 		KEYS = { beat = "keys", have = { { "Knife", -1, -1 }, { "USP Compact", 12, 24 } }, fell = { BETO = "choke", LOADER = "knife", NUEVO = "shot", TITO = "shot", FLACO = "shot", RAFA = "shot" }, flags = { knife = true, rope = true, loud = true, windows = true, car = true, keys = true } },
 	},

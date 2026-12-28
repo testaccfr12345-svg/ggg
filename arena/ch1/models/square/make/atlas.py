@@ -28,6 +28,7 @@ def mix(a, b, k):
 
 
 # ---------------------------------------------------------------- photos (CC0)
+UPRIGHT = {'rough_wood', 'weathered_planks', 'old_planks_02', 'worn_planks', 'japanese_camphor_bark', 'worn_corrugated_iron', 'rusty_corrugated_iron'}   # grain runs up in the photo, along the part in our charts
 _ph = {}
 
 
@@ -61,12 +62,15 @@ class G:
     def cells(s, f, seed=0, q=False):
         p = np.concatenate([s.q, s.s[:, None] * 91], 1) if q else s.p; return fast.cells(p.astype(np.float64), f, seed)
 
+    def seams(s, f, seed=0, st=(1, 1, 1), q=False):
+        k = 1 / s.sc[:, None]; p = np.concatenate([s.q * k, s.s[:, None] * 91], 1) if q else s.p * k; return fast.seams((p * np.array(st)).astype(np.float64), f, seed)
+
     def photo(s, name, tile, by='q', turn=False, st=(1, 1)):
         """by q: along the chart (grain runs along the long side), by p: around the thing in space"""
         im, mean = photo(name); tile = tile * s.sc
         if by == 'q':
             u, v = s.q[:, 0] / tile / st[0] + s.s * 7.31, s.q[:, 1] / tile / st[1] + s.s * 3.17
-            if turn: u, v = v, u
+            if turn != (name in UPRIGHT): u, v = v, u
             r = fast.sample(im, u.astype(np.float64), -v.astype(np.float64), True)
         else:
             w = np.abs(s.n) ** 5; w /= w.sum(1, keepdims=True); r = 0
@@ -75,9 +79,9 @@ class G:
 
 
 class Atlas:
-    def __init__(s, name, size=1024, pad=2, maxd=120, rsize=512, metal=False, alpha=False, seed=1, nsize=None):
+    def __init__(s, name, size=1024, pad=2, maxd=120, rsize=512, metal=False, alpha=False, seed=1, nsize=None, maps='CNR'):
         s.name, s.size, s.pad, s.maxd, s.rsize, s.metal, s.alpha, s.seed = name, size, pad, maxd, rsize, metal, alpha, seed; s.nsize = nsize or size
-        s.c = []; s.shared = {}; s.units = {}; s.dec = []; s.pics = {}; s.done = False; s.lit = {}
+        s.maps = maps; s.c = []; s.shared = {}; s.units = {}; s.dec = []; s.pics = {}; s.done = False; s.lit = {}
 
     # ---- called by the shapes
     def new_chart(s, w, h, mat, d, shape): s.c.append(dict(w=max(float(w), 1e-3), h=max(float(h), 1e-3), mat=mat, d=d, kind='c')); return len(s.c) - 1
@@ -87,9 +91,9 @@ class Atlas:
         if k not in s.shared: s.c.append(dict(w=1., h=1., mat=mat, d=1, kind='sw', px=(10, 10))); s.shared[k] = len(s.c) - 1
         return s.shared[k]
 
-    def pic(s, name, px, C, N=None, R=None, M=None, A=None, py=None):
+    def pic(s, name, px, C, N=None, R=None, M=None, A=None, py=None, at=None):
         """a finished picture (h,w,3 light values) in its own field; its faces use coordinates 0..1"""
-        s.c.append(dict(w=1., h=1., mat='pic:' + name, d=1, kind='pic', px=(px, py or px), C=C, N=N, R=R, M=M, A=A)); s.pics[name] = len(s.c) - 1; return len(s.c) - 1
+        s.c.append(dict(w=1., h=1., mat='pic:' + name, d=1, kind='pic', px=(px, py or px), C=C, N=N, R=R, M=M, A=A, at=at)); s.pics[name] = len(s.c) - 1; return len(s.c) - 1
 
     def unit(s, name, w=1.0, crease=42, ground=None, reach=2.5, sc=1.0):
         u = Shape(s, name, w, crease); u.ground = ground; u.reach = reach; u.sc = sc; s.units[name] = u; return u
@@ -121,6 +125,8 @@ class Atlas:
                 o = np.argsort(-key, kind='stable'); a = np.maximum(W, H)[o]; b = np.minimum(W, H)[o]; X, Y, T = fast.pack(a, b, S)
                 if (X >= 0).all(): return w, h, o, X, Y, T
             return best
+        if all(s.c[i].get('at') for i in ids):   # places given by hand
+            s.dens = 1.; s.used = used; w, h = rects(1); s.pw, s.ph = w, h; s.x = np.array([(c.get('at') or (0, 0))[0] for c in s.c], float); s.y = np.array([(c.get('at') or (0, 0))[1] for c in s.c], float); s.rot = np.zeros(n, bool); s.cw = np.ones(n, F); s.ch_h = np.ones(n, F); s.kx = w.astype(float); s.ky = h.astype(float); s.seeds = np.random.RandomState(s.seed).rand(n).astype(F); s.fill = float((w * h).sum()) / S / S; return s
         lo, hi = .5, s.maxd; r = fit(hi)
         if r: lo = hi
         else:
@@ -223,7 +229,9 @@ class Atlas:
         C = np.clip(srgb(f(s.C)), 0, 1); rnd = np.random.RandomState(3).rand(*C.shape[:2], 1) - .5; C8 = np.clip(C * 255 + .5 + rnd * .6, 0, 255).astype(np.uint8)
         if s.alpha: C8 = np.dstack([C8, (np.clip(np.where(bad, 0, s.A), 0, 1) * 255 + .5).astype(np.uint8)])
         N = f(s.NM); N /= np.linalg.norm(N, axis=2, keepdims=True); N8 = ((N * .5 + .5) * 255 + .5).astype(np.uint8); R8 = (np.clip(f(s.R), .04, 1) * 255 + .5).astype(np.uint8); n = f'{folder}/T_{s.name}_'
-        put(Image.fromarray(C8), n + 'C.png'); i = Image.fromarray(N8); put(i.resize((s.nsize,) * 2, Image.LANCZOS) if s.nsize != s.size else i, n + 'N.png'); put(Image.fromarray(R8).resize((s.rsize, s.rsize), Image.LANCZOS), n + 'R.png')
+        put(Image.fromarray(C8), n + 'C.png'); i = Image.fromarray(N8)
+        if 'N' in s.maps: put(i.resize((s.nsize,) * 2, Image.LANCZOS) if s.nsize != s.size else i, n + 'N.png')
+        if 'R' in s.maps: put(Image.fromarray(R8).resize((s.rsize, s.rsize), Image.LANCZOS), n + 'R.png')
         if s.metal: put(Image.fromarray((np.clip(f(s.M), 0, 1) * 255 + .5).astype(np.uint8)).resize((s.rsize, s.rsize), Image.LANCZOS), n + 'M.png')
         return s
 

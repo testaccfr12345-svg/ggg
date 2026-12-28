@@ -41,9 +41,445 @@
    "C": "tex/Hs_Cloth_C.jpg",
    "N": "tex/Hs_Cloth_N.jpg",
    "R": "tex/Hs_Cloth_R.png"
+  },
+  "Hs_Soft": {
+   "C": "tex/Hs_Soft_C.jpg",
+   "N": "tex/Hs_Soft_N.jpg",
+   "R": "tex/Hs_Soft_R.png"
+  },
+  "Hs_PhRich": {
+   "C": "tex/Hs_PhRich_C.jpg",
+   "N": "tex/Hs_PhRich_N.jpg",
+   "R": "tex/Hs_PhRich_R.png"
+  },
+  "Hs_PhHall": {
+   "C": "tex/Hs_PhHall_C.jpg",
+   "N": "tex/Hs_PhHall_N.jpg",
+   "R": "tex/Hs_PhHall_R.png"
+  },
+  "Hs_PhDeco": {
+   "C": "tex/Hs_PhDeco_C.jpg",
+   "N": "tex/Hs_PhDeco_N.jpg",
+   "R": "tex/Hs_PhDeco_R.png"
+  },
+  "Hs_PhHome": {
+   "C": "tex/Hs_PhHome_C.jpg",
+   "N": "tex/Hs_PhHome_N.jpg",
+   "R": "tex/Hs_PhHome_R.png"
+  },
+  "Hs_PhThings": {
+   "C": "tex/Hs_PhThings_C.jpg",
+   "N": "tex/Hs_PhThings_N.jpg",
+   "R": "tex/Hs_PhThings_R.png"
+  },
+  "Hs_Kitchen": {
+   "C": "tex/Hs_Kitchen_C.jpg",
+   "N": "tex/Hs_Kitchen_N.jpg",
+   "R": "tex/Hs_Kitchen_R.png"
+  },
+  "Hs_Wood": {
+   "C": "tex/Hs_Wood_C.jpg",
+   "N": "tex/Hs_Wood_N.jpg",
+   "R": "tex/Hs_Wood_R.png"
+  },
+  "Hs_Trim": {
+   "C": "tex/Hs_Trim_C.jpg",
+   "N": "tex/Hs_Trim_N.jpg",
+   "R": "tex/Hs_Trim_R.png"
+  },
+  "Hs_Stone": {
+   "C": "tex/Hs_Stone_C.jpg",
+   "N": "tex/Hs_Stone_N.jpg",
+   "R": "tex/Hs_Stone_R.png"
+  },
+  "Hs_T_Lime": {
+   "C": "tex/Hs_T_Lime_C.jpg",
+   "N": "tex/Hs_T_Lime_N.jpg",
+   "R": "tex/Hs_T_Lime_R.png"
   }
  },
  "models": [
+  {
+   "name": "Balustrade",
+   "file": "Balustrade.fbx",
+   "group": "1 hero",
+   "pivot": "middle of the foot, long side along x",
+   "note": "balcony balustrade, 10 long, 3.4 high: half cover",
+   "size": [
+    10.0,
+    3.4,
+    1.15
+   ],
+   "low": [
+    -5.0,
+    0.0,
+    -0.575
+   ],
+   "high": [
+    5.0,
+    3.4,
+    0.575
+   ],
+   "triangles": 2414,
+   "meshes": {
+    "Rail": {
+     "set": "Hs_Stone",
+     "triangles": 38,
+     "size": [
+      10.0,
+      3.4,
+      1.15
+     ],
+     "offset": [
+      0.0,
+      1.7,
+      0.0
+     ]
+    },
+    "Balusters": {
+     "set": "Hs_Stone",
+     "triangles": 2376,
+     "size": [
+      9.6514,
+      2.57,
+      0.8355
+     ],
+     "offset": [
+      0.0257,
+      1.685,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Stone"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.7,
+      0.0
+     ],
+     "size": [
+      10.0,
+      3.4,
+      1.0
+     ],
+     "yaw": 0
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "attributes": {
+    "Kind": "Stone"
+   }
+  },
+  {
+   "name": "BalustradePost",
+   "file": "BalustradePost.fbx",
+   "group": "1 hero",
+   "pivot": "middle of the foot",
+   "note": "pier with a stone ball, at ends and corners",
+   "size": [
+    1.75,
+    4.78,
+    1.75
+   ],
+   "low": [
+    -0.875,
+    0.0,
+    -0.875
+   ],
+   "high": [
+    0.875,
+    4.78,
+    0.875
+   ],
+   "triangles": 280,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Stone",
+     "triangles": 280,
+     "size": [
+      1.75,
+      4.78,
+      1.75
+     ],
+     "offset": [
+      0.0,
+      2.39,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Stone"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.75,
+      0.0
+     ],
+     "size": [
+      1.6,
+      3.5,
+      1.6
+     ],
+     "yaw": 0
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "attributes": {
+    "Kind": "Stone"
+   }
+  },
+  {
+   "name": "Fireplace",
+   "file": "Fireplace.fbx",
+   "group": "1 hero",
+   "pivot": "middle, foot, at the wall (+z = room)",
+   "note": "big fireplace of the study: stone, one mesquite beam, lime hood to 13 high. Hearth stands out 4. Embers = Neon, fire particles at the light",
+   "size": [
+    10.8,
+    13.0,
+    4.02
+   ],
+   "low": [
+    -5.4,
+    0.0,
+    -0.02
+   ],
+   "high": [
+    5.4,
+    13.0,
+    4.0
+   ],
+   "triangles": 1204,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Stone",
+     "triangles": 728,
+     "size": [
+      10.8,
+      13.0,
+      4.02
+     ],
+     "offset": [
+      0.0,
+      6.5,
+      1.99
+     ]
+    },
+    "Logs": {
+     "set": "Hs_Stone",
+     "triangles": 356,
+     "size": [
+      3.8232,
+      1.2424,
+      2.0457
+     ],
+     "offset": [
+      0.0045,
+      0.9488,
+      1.4671
+     ]
+    },
+    "Embers": {
+     "color": [
+      255,
+      112,
+      40
+     ],
+     "material": "Neon",
+     "triangles": 120,
+     "size": [
+      2.74,
+      0.3,
+      1.1543
+     ],
+     "offset": [
+      0.07,
+      0.87,
+      1.1346
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Stone"
+   ],
+   "colliders": [
+    {
+     "at": [
+      -3.95,
+      2.45,
+      1.25
+     ],
+     "size": [
+      1.9,
+      4.9,
+      2.5
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      3.95,
+      2.45,
+      1.25
+     ],
+     "size": [
+      1.9,
+      4.9,
+      2.5
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      5.35,
+      1.36
+     ],
+     "size": [
+      10.6,
+      1.0,
+      2.8
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      9.4,
+      0.9
+     ],
+     "size": [
+      8.0,
+      7.2,
+      1.8
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      0.16,
+      2.0
+     ],
+     "size": [
+      10.8,
+      0.32,
+      4.0
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      2.4,
+      0.1
+     ],
+     "size": [
+      6.0,
+      4.8,
+      0.3
+     ],
+     "yaw": 0
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      1.6,
+      2.4
+     ],
+     "kind": "fire",
+     "color": [
+      255,
+      150,
+      72
+     ],
+     "range": 30,
+     "bright": 2.4,
+     "angle": 0,
+     "flicker": "fire"
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "attributes": {
+    "Kind": "Stone"
+   }
+  },
+  {
+   "name": "HorseHead",
+   "file": "HorseHead.fbx",
+   "group": "1 hero",
+   "pivot": "middle of the foot, looks to +z",
+   "note": "bronze head of a calm horse, 2.5 high: on Pedestal, console or desk",
+   "size": [
+    1.249,
+    2.4424,
+    1.9492
+   ],
+   "low": [
+    -0.6245,
+    0.0,
+    -0.9746
+   ],
+   "high": [
+    0.6245,
+    2.4424,
+    0.9746
+   ],
+   "triangles": 3589,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhRich",
+     "triangles": 3589,
+     "size": [
+      1.249,
+      2.4424,
+      1.9492
+     ],
+     "offset": [
+      0.0,
+      1.2212,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhRich"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.25,
+      0.0
+     ],
+     "size": [
+      1.2,
+      2.5,
+      1.9
+     ],
+     "yaw": 0
+    }
+   ],
+   "tags": [],
+   "attributes": {
+    "Kind": "Metal"
+   }
+  },
   {
    "name": "VargoChair",
    "file": "VargoChair.fbx",
@@ -226,6 +662,53 @@
    ],
    "attributes": {
     "Kind": "Wood"
+   }
+  },
+  {
+   "name": "PlantSmall",
+   "file": "PlantSmall.fbx",
+   "group": "10 garden",
+   "pivot": "middle of the foot",
+   "note": "small succulent in a white pot: window sill, desk",
+   "size": [
+    0.8429,
+    1.3352,
+    0.9194
+   ],
+   "low": [
+    -0.4215,
+    0.0,
+    -0.4597
+   ],
+   "high": [
+    0.4215,
+    1.3352,
+    0.4597
+   ],
+   "triangles": 1444,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhDeco",
+     "triangles": 1444,
+     "size": [
+      0.8429,
+      1.3352,
+      0.9194
+     ],
+     "offset": [
+      0.0,
+      0.6676,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhDeco"
+   ],
+   "colliders": [],
+   "tags": [],
+   "attributes": {
+    "Kind": "Plant"
    }
   },
   {
@@ -2551,6 +3034,432 @@
    }
   },
   {
+   "name": "ArmchairRich",
+   "file": "ArmchairRich.fbx",
+   "group": "3 rich",
+   "pivot": "middle of the foot, looks to +z",
+   "note": "carved armchair with linen",
+   "size": [
+    3.3425,
+    4.1889,
+    3.0172
+   ],
+   "low": [
+    -1.6712,
+    0.0,
+    -1.5086
+   ],
+   "high": [
+    1.6712,
+    4.1889,
+    1.5086
+   ],
+   "triangles": 2390,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhRich",
+     "triangles": 2390,
+     "size": [
+      3.3425,
+      4.1889,
+      3.0172
+     ],
+     "offset": [
+      0.0,
+      2.0945,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhRich"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.85,
+      0.1
+     ],
+     "size": [
+      3.2,
+      1.7,
+      2.7
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      2.6,
+      -1.2
+     ],
+     "size": [
+      2.8,
+      3.0,
+      0.6
+     ],
+     "yaw": 0
+    }
+   ],
+   "tags": [],
+   "attributes": {
+    "Kind": "Cloth"
+   }
+  },
+  {
+   "name": "CabinetRich",
+   "file": "CabinetRich.fbx",
+   "group": "3 rich",
+   "pivot": "middle of the foot, looks to +z",
+   "note": "dark cabinet with four carved doors",
+   "size": [
+    4.9262,
+    6.7679,
+    3.193
+   ],
+   "low": [
+    -2.4631,
+    0.0,
+    -1.5965
+   ],
+   "high": [
+    2.4631,
+    6.7679,
+    1.5965
+   ],
+   "triangles": 3372,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhHall",
+     "triangles": 1694,
+     "size": [
+      4.9262,
+      6.7679,
+      2.9113
+     ],
+     "offset": [
+      0.0,
+      3.384,
+      -0.1408
+     ]
+    },
+    "DoorA": {
+     "set": "Hs_PhHall",
+     "triangles": 419,
+     "size": [
+      2.03,
+      2.5614,
+      0.2566
+     ],
+     "offset": [
+      -1.0032,
+      5.0047,
+      1.0157
+     ]
+    },
+    "DoorB": {
+     "set": "Hs_PhHall",
+     "triangles": 419,
+     "size": [
+      2.0265,
+      2.5614,
+      0.4915
+     ],
+     "offset": [
+      1.0449,
+      5.0047,
+      1.131
+     ]
+    },
+    "DoorC": {
+     "set": "Hs_PhHall",
+     "triangles": 420,
+     "size": [
+      2.0133,
+      2.5614,
+      0.4144
+     ],
+     "offset": [
+      -1.0064,
+      2.1265,
+      1.093
+     ]
+    },
+    "DoorD": {
+     "set": "Hs_PhHall",
+     "triangles": 420,
+     "size": [
+      1.9721,
+      2.5614,
+      0.7118
+     ],
+     "offset": [
+      1.0711,
+      2.1265,
+      1.2406
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhHall"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      3.384,
+      -0.1408
+     ],
+     "size": [
+      4.9262,
+      6.7679,
+      2.9113
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "DoorA",
+     "at": [
+      -2.0182,
+      5.0047,
+      1.044
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "open": [
+      0,
+      -110
+     ],
+     "kind": "turn"
+    },
+    {
+     "mesh": "DoorB",
+     "at": [
+      2.0581,
+      5.0047,
+      1.2768
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "open": [
+      0,
+      110
+     ],
+     "kind": "turn"
+    },
+    {
+     "mesh": "DoorC",
+     "at": [
+      -2.013,
+      2.1265,
+      1.2003
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "open": [
+      0,
+      -110
+     ],
+     "kind": "turn"
+    },
+    {
+     "mesh": "DoorD",
+     "at": [
+      2.0572,
+      2.1265,
+      1.4965
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "open": [
+      0,
+      110
+     ],
+     "kind": "turn"
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "attributes": {
+    "Kind": "Wood"
+   }
+  },
+  {
+   "name": "Commode",
+   "file": "Commode.fbx",
+   "group": "3 rich",
+   "pivot": "middle of the foot, looks to +z",
+   "note": "chest of three drawers",
+   "size": [
+    4.0106,
+    4.0401,
+    1.938
+   ],
+   "low": [
+    -2.0053,
+    0.0,
+    -0.969
+   ],
+   "high": [
+    2.0053,
+    4.0401,
+    0.969
+   ],
+   "triangles": 2383,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhRich",
+     "triangles": 889,
+     "size": [
+      4.0106,
+      4.0401,
+      1.938
+     ],
+     "offset": [
+      0.0,
+      2.0201,
+      0.0
+     ]
+    },
+    "Drawer1": {
+     "set": "Hs_PhRich",
+     "triangles": 706,
+     "size": [
+      3.3369,
+      0.8548,
+      1.8015
+     ],
+     "offset": [
+      -0.0008,
+      3.2872,
+      -0.002
+     ]
+    },
+    "Drawer2": {
+     "set": "Hs_PhRich",
+     "triangles": 394,
+     "size": [
+      3.3369,
+      0.8548,
+      1.8332
+     ],
+     "offset": [
+      -0.0008,
+      2.2227,
+      -0.051
+     ]
+    },
+    "Drawer3": {
+     "set": "Hs_PhRich",
+     "triangles": 394,
+     "size": [
+      3.3369,
+      0.8548,
+      1.835
+     ],
+     "offset": [
+      -0.0008,
+      1.1876,
+      0.0132
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhRich"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      2.0,
+      0.0
+     ],
+     "size": [
+      4.0,
+      4.0,
+      1.9
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Drawer1",
+     "at": [
+      -0.0008,
+      3.2872,
+      -0.002
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "open": [
+      0,
+      1.1
+     ],
+     "kind": "slide"
+    },
+    {
+     "mesh": "Drawer2",
+     "at": [
+      -0.0008,
+      2.2227,
+      -0.051
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "open": [
+      0,
+      1.1
+     ],
+     "kind": "slide"
+    },
+    {
+     "mesh": "Drawer3",
+     "at": [
+      -0.0008,
+      1.1876,
+      0.0132
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "open": [
+      0,
+      1.1
+     ],
+     "kind": "slide"
+    }
+   ],
+   "tags": [],
+   "attributes": {
+    "Kind": "Wood"
+   }
+  },
+  {
    "name": "DiningChair",
    "file": "DiningChair.fbx",
    "group": "3 rich",
@@ -2622,6 +3531,276 @@
    "tags": [],
    "attributes": {
     "Kind": "Wood"
+   }
+  },
+  {
+   "name": "GrandfatherClock",
+   "file": "GrandfatherClock.fbx",
+   "group": "3 rich",
+   "pivot": "middle of the foot, looks to +z",
+   "note": "the hands turn about the middle of the dial. 7.6 high",
+   "size": [
+    2.1897,
+    7.6676,
+    1.4937
+   ],
+   "low": [
+    -1.0948,
+    0.0,
+    -0.7469
+   ],
+   "high": [
+    1.0948,
+    7.6676,
+    0.7469
+   ],
+   "triangles": 3381,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhHall",
+     "triangles": 3162,
+     "size": [
+      2.1897,
+      7.6676,
+      1.4937
+     ],
+     "offset": [
+      0.0,
+      3.8338,
+      0.0
+     ]
+    },
+    "HourHand": {
+     "set": "Hs_PhHall",
+     "triangles": 84,
+     "size": [
+      0.2369,
+      0.2188,
+      0.0021
+     ],
+     "offset": [
+      -0.1129,
+      6.1672,
+      0.3287
+     ]
+    },
+    "MinuteHand": {
+     "set": "Hs_PhHall",
+     "triangles": 116,
+     "size": [
+      0.3962,
+      0.4315,
+      0.0
+     ],
+     "offset": [
+      -0.1765,
+      5.8724,
+      0.3256
+     ]
+    },
+    "Glass": {
+     "color": [
+      200,
+      214,
+      214
+     ],
+     "material": "Glass",
+     "transparency": 0.8,
+     "triangles": 19,
+     "size": [
+      1.3092,
+      1.7037,
+      0.0
+     ],
+     "offset": [
+      0.0,
+      6.3099,
+      0.4193
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhHall"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      3.8,
+      0.0
+     ],
+     "size": [
+      2.1,
+      7.6,
+      1.4
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "HourHand",
+     "at": [
+      0.0136,
+      6.073,
+      0.3256
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "open": [
+      0,
+      -360
+     ],
+     "kind": "turn"
+    },
+    {
+     "mesh": "MinuteHand",
+     "at": [
+      0.0136,
+      6.073,
+      0.3256
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "open": [
+      0,
+      -360
+     ],
+     "kind": "turn"
+    }
+   ],
+   "tags": [],
+   "attributes": {
+    "Kind": "Wood"
+   }
+  },
+  {
+   "name": "HallChair",
+   "file": "HallChair.fbx",
+   "group": "3 rich",
+   "pivot": "middle of the foot, looks to +z",
+   "note": "old Spanish bench chair for halls",
+   "size": [
+    2.2787,
+    4.0668,
+    2.3729
+   ],
+   "low": [
+    -1.1394,
+    0.0,
+    -1.1865
+   ],
+   "high": [
+    1.1394,
+    4.0668,
+    1.1865
+   ],
+   "triangles": 2278,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhHall",
+     "triangles": 2278,
+     "size": [
+      2.2787,
+      4.0668,
+      2.3729
+     ],
+     "offset": [
+      0.0,
+      2.0334,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhHall"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.85,
+      0.05
+     ],
+     "size": [
+      2.3,
+      1.7,
+      2.3
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      2.7,
+      -1.0
+     ],
+     "size": [
+      2.3,
+      2.7,
+      0.3
+     ],
+     "yaw": 0
+    }
+   ],
+   "tags": [],
+   "attributes": {
+    "Kind": "Wood"
+   }
+  },
+  {
+   "name": "HorseFigure",
+   "file": "HorseFigure.fbx",
+   "group": "3 rich",
+   "pivot": "middle of the foot",
+   "note": "white china horse, 1.3 high: shelf or mantelpiece, breaks",
+   "size": [
+    0.9266,
+    1.248,
+    0.6104
+   ],
+   "low": [
+    -0.4633,
+    0.0,
+    -0.3052
+   ],
+   "high": [
+    0.4633,
+    1.248,
+    0.3052
+   ],
+   "triangles": 2580,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhDeco",
+     "triangles": 2580,
+     "size": [
+      0.9266,
+      1.248,
+      0.6104
+     ],
+     "offset": [
+      0.0,
+      0.624,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhDeco"
+   ],
+   "colliders": [],
+   "tags": [
+    "breakable"
+   ],
+   "attributes": {
+    "Kind": "Ceramic"
    }
   },
   {
@@ -2726,6 +3905,53 @@
    }
   },
   {
+   "name": "MantelClock",
+   "file": "MantelClock.fbx",
+   "group": "3 rich",
+   "pivot": "middle of the foot, looks to +z",
+   "note": "for mantelpiece or commode",
+   "size": [
+    1.7102,
+    0.7986,
+    0.6291
+   ],
+   "low": [
+    -0.8551,
+    0.0,
+    -0.3146
+   ],
+   "high": [
+    0.8551,
+    0.7986,
+    0.3146
+   ],
+   "triangles": 1559,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhDeco",
+     "triangles": 1559,
+     "size": [
+      1.7102,
+      0.7986,
+      0.6291
+     ],
+     "offset": [
+      0.0,
+      0.3993,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhDeco"
+   ],
+   "colliders": [],
+   "tags": [],
+   "attributes": {
+    "Kind": "Wood"
+   }
+  },
+  {
    "name": "MarbleConsole",
    "file": "MarbleConsole.fbx",
    "group": "3 rich",
@@ -2784,6 +4010,379 @@
    "tags": [],
    "attributes": {
     "Kind": "Stone"
+   }
+  },
+  {
+   "name": "MirrorRich",
+   "file": "MirrorRich.fbx",
+   "group": "3 rich",
+   "pivot": "middle, at the wall (+z = room)",
+   "note": "tall mirror, blind with age. Hang the middle 5.5 high",
+   "size": [
+    3.5625,
+    5.4521,
+    0.1303
+   ],
+   "low": [
+    -1.7812,
+    -2.726,
+    0.0
+   ],
+   "high": [
+    1.7812,
+    2.726,
+    0.1303
+   ],
+   "triangles": 1448,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhHall",
+     "triangles": 1448,
+     "size": [
+      3.5625,
+      5.4521,
+      0.1303
+     ],
+     "offset": [
+      0.0,
+      0.0,
+      0.0652
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhHall"
+   ],
+   "colliders": [],
+   "tags": [],
+   "attributes": {
+    "Kind": "Glass"
+   }
+  },
+  {
+   "name": "Pedestal",
+   "file": "Pedestal.fbx",
+   "group": "3 rich",
+   "pivot": "middle of the foot",
+   "note": "stone block for HorseHead, 1.9 high; two on each other work too",
+   "size": [
+    2.3,
+    1.87,
+    2.3
+   ],
+   "low": [
+    -1.15,
+    0.0,
+    -1.15
+   ],
+   "high": [
+    1.15,
+    1.87,
+    1.15
+   ],
+   "triangles": 114,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Stone",
+     "triangles": 114,
+     "size": [
+      2.3,
+      1.87,
+      2.3
+     ],
+     "offset": [
+      0.0,
+      0.935,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Stone"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.93,
+      0.0
+     ],
+     "size": [
+      2.3,
+      1.87,
+      2.3
+     ],
+     "yaw": 0
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "attributes": {
+    "Kind": "Stone"
+   }
+  },
+  {
+   "name": "SideTable",
+   "file": "SideTable.fbx",
+   "group": "3 rich",
+   "pivot": "middle of the foot",
+   "note": "round table with a cupboard foot, 2.8 high",
+   "size": [
+    2.9708,
+    2.7858,
+    2.9719
+   ],
+   "low": [
+    -1.4854,
+    0.0,
+    -1.486
+   ],
+   "high": [
+    1.4854,
+    2.7858,
+    1.486
+   ],
+   "triangles": 984,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhDeco",
+     "triangles": 984,
+     "size": [
+      2.9708,
+      2.7858,
+      2.9719
+     ],
+     "offset": [
+      0.0,
+      1.3929,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhDeco"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.4,
+      0.0
+     ],
+     "size": [
+      2.2,
+      2.8,
+      2.2
+     ],
+     "yaw": 0
+    }
+   ],
+   "tags": [],
+   "attributes": {
+    "Kind": "Wood"
+   }
+  },
+  {
+   "name": "SofaLeather",
+   "file": "SofaLeather.fbx",
+   "group": "3 rich",
+   "pivot": "middle of the foot, looks to +z",
+   "note": "buttoned leather, three seats, for the mansion",
+   "size": [
+    7.5299,
+    2.7907,
+    3.271
+   ],
+   "low": [
+    -3.7649,
+    0.0,
+    -1.6355
+   ],
+   "high": [
+    3.7649,
+    2.7907,
+    1.6355
+   ],
+   "triangles": 2298,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhRich",
+     "triangles": 2298,
+     "size": [
+      7.5299,
+      2.7907,
+      3.271
+     ],
+     "offset": [
+      0.0,
+      1.3953,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhRich"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.8,
+      0.2
+     ],
+     "size": [
+      7.2,
+      1.6,
+      2.6
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      1.6,
+      -1.2
+     ],
+     "size": [
+      7.4,
+      2.9,
+      0.8
+     ],
+     "yaw": 0
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "attributes": {
+    "Kind": "Cloth"
+   }
+  },
+  {
+   "name": "VaseBlue",
+   "file": "VaseBlue.fbx",
+   "group": "3 rich",
+   "pivot": "middle of the foot",
+   "note": "white and blue, breaks",
+   "size": [
+    1.1828,
+    2.0575,
+    1.1878
+   ],
+   "low": [
+    -0.5914,
+    0.0,
+    -0.5939
+   ],
+   "high": [
+    0.5914,
+    2.0575,
+    0.5939
+   ],
+   "triangles": 681,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhDeco",
+     "triangles": 681,
+     "size": [
+      1.1828,
+      2.0575,
+      1.1878
+     ],
+     "offset": [
+      0.0,
+      1.0287,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhDeco"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.0287,
+      0.0
+     ],
+     "size": [
+      0.9462,
+      2.0575,
+      0.9462
+     ],
+     "yaw": 0
+    }
+   ],
+   "tags": [
+    "breakable"
+   ],
+   "attributes": {
+    "Kind": "Ceramic"
+   }
+  },
+  {
+   "name": "VaseClay",
+   "file": "VaseClay.fbx",
+   "group": "3 rich",
+   "pivot": "middle of the foot",
+   "note": "brown clay, breaks",
+   "size": [
+    1.4557,
+    2.0652,
+    1.4685
+   ],
+   "low": [
+    -0.7278,
+    0.0,
+    -0.7343
+   ],
+   "high": [
+    0.7278,
+    2.0652,
+    0.7343
+   ],
+   "triangles": 549,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhDeco",
+     "triangles": 549,
+     "size": [
+      1.4557,
+      2.0652,
+      1.4685
+     ],
+     "offset": [
+      0.0,
+      1.0326,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhDeco"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.0326,
+      0.0
+     ],
+     "size": [
+      1.1645,
+      2.0652,
+      1.1645
+     ],
+     "yaw": 0
+    }
+   ],
+   "tags": [
+    "breakable"
+   ],
+   "attributes": {
+    "Kind": "Ceramic"
    }
   },
   {
@@ -3638,6 +5237,601 @@
    }
   },
   {
+   "name": "ArchDoor",
+   "file": "ArchDoor.fbx",
+   "group": "5 rooms",
+   "pivot": "middle of the opening, floor",
+   "note": "piece of wall 10 x 14 x 1.5 with an open passage 5 wide and 8.7 high, stones round it. Wears Hs_T_Lime",
+   "size": [
+    10.0,
+    14.0,
+    1.9
+   ],
+   "low": [
+    -5.0,
+    0.0,
+    -0.95
+   ],
+   "high": [
+    5.0,
+    14.0,
+    0.95
+   ],
+   "triangles": 1080,
+   "meshes": {
+    "Wall": {
+     "set": "Hs_T_Lime",
+     "triangles": 108,
+     "size": [
+      10.0,
+      14.0,
+      1.5
+     ],
+     "offset": [
+      0.0,
+      7.0,
+      0.0
+     ]
+    },
+    "Stones": {
+     "set": "Hs_Stone",
+     "triangles": 972,
+     "size": [
+      6.93,
+      9.5188,
+      1.9
+     ],
+     "offset": [
+      0.0,
+      4.7694,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Stone",
+    "Hs_T_Lime"
+   ],
+   "colliders": [
+    {
+     "at": [
+      -3.75,
+      3.125,
+      0.0
+     ],
+     "size": [
+      2.5,
+      6.25,
+      1.5
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      3.75,
+      3.125,
+      0.0
+     ],
+     "size": [
+      2.5,
+      6.25,
+      1.5
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      11.375,
+      0.0
+     ],
+     "size": [
+      10.0,
+      5.25,
+      1.5
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      -3.4,
+      7.5,
+      0.0
+     ],
+     "size": [
+      3.2,
+      2.5,
+      1.5
+     ],
+     "yaw": 0,
+     "note": "shoulder"
+    },
+    {
+     "at": [
+      3.4,
+      7.5,
+      0.0
+     ],
+     "size": [
+      3.2,
+      2.5,
+      1.5
+     ],
+     "yaw": 0,
+     "note": "shoulder"
+    }
+   ],
+   "tags": [],
+   "attributes": {
+    "Kind": "Stone"
+   }
+  },
+  {
+   "name": "ArchWide",
+   "file": "ArchWide.fbx",
+   "group": "5 rooms",
+   "pivot": "middle, upper side of the columns",
+   "note": "arch from column to column (distance 10, put it on Column, 9 high): arcade of the patio, together 14 high. Wall 1.5 thick, wears Hs_T_Lime",
+   "size": [
+    10.0,
+    5.0,
+    1.7
+   ],
+   "low": [
+    -5.0,
+    0.0,
+    -0.85
+   ],
+   "high": [
+    5.0,
+    5.0,
+    0.85
+   ],
+   "triangles": 880,
+   "meshes": {
+    "Wall": {
+     "set": "Hs_T_Lime",
+     "triangles": 100,
+     "size": [
+      10.0,
+      5.0,
+      1.5
+     ],
+     "offset": [
+      0.0,
+      2.5,
+      0.0
+     ]
+    },
+    "Stones": {
+     "set": "Hs_Stone",
+     "triangles": 780,
+     "size": [
+      9.4998,
+      4.8125,
+      1.7
+     ],
+     "offset": [
+      0.0,
+      2.4302,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Stone",
+    "Hs_T_Lime"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      4.5,
+      0.0
+     ],
+     "size": [
+      10.0,
+      1.0,
+      1.5
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      -3.94,
+      2.0,
+      0.0
+     ],
+     "size": [
+      2.12,
+      4.0,
+      1.5
+     ],
+     "yaw": 0,
+     "note": "shoulder"
+    },
+    {
+     "at": [
+      3.94,
+      2.0,
+      0.0
+     ],
+     "size": [
+      2.12,
+      4.0,
+      1.5
+     ],
+     "yaw": 0,
+     "note": "shoulder"
+    }
+   ],
+   "tags": [],
+   "attributes": {
+    "Kind": "Stone"
+   }
+  },
+  {
+   "name": "Beam10",
+   "file": "Beam10.fbx",
+   "group": "5 rooms",
+   "pivot": "middle of the upper side",
+   "note": "hewn ceiling beam, 10 long along x",
+   "size": [
+    10.0,
+    1.0536,
+    0.7527
+   ],
+   "low": [
+    -5.0,
+    -0.9926,
+    -0.3794
+   ],
+   "high": [
+    5.0,
+    0.0609,
+    0.3734
+   ],
+   "triangles": 108,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Trim",
+     "triangles": 108,
+     "size": [
+      10.0,
+      1.0536,
+      0.7527
+     ],
+     "offset": [
+      0.0,
+      -0.4659,
+      -0.003
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Trim"
+   ],
+   "colliders": [],
+   "tags": [],
+   "attributes": {
+    "Kind": "Wood"
+   }
+  },
+  {
+   "name": "Beam20",
+   "file": "Beam20.fbx",
+   "group": "5 rooms",
+   "pivot": "middle of the upper side",
+   "note": "hewn ceiling beam, 20 long along x",
+   "size": [
+    20.0,
+    1.2073,
+    0.9068
+   ],
+   "low": [
+    -10.0,
+    -1.1348,
+    -0.4534
+   ],
+   "high": [
+    10.0,
+    0.0725,
+    0.4534
+   ],
+   "triangles": 172,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Trim",
+     "triangles": 172,
+     "size": [
+      20.0,
+      1.2073,
+      0.9068
+     ],
+     "offset": [
+      0.0,
+      -0.5311,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Trim"
+   ],
+   "colliders": [],
+   "tags": [],
+   "attributes": {
+    "Kind": "Wood"
+   }
+  },
+  {
+   "name": "BeamCorbel",
+   "file": "BeamCorbel.fbx",
+   "group": "5 rooms",
+   "pivot": "at the wall, upper side (+z = room)",
+   "note": "carved bracket under a beam end; beam runs along z here",
+   "size": [
+    0.76,
+    1.05,
+    1.7
+   ],
+   "low": [
+    -0.38,
+    -1.05,
+    0.0
+   ],
+   "high": [
+    0.38,
+    0.0,
+    1.7
+   ],
+   "triangles": 66,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Trim",
+     "triangles": 66,
+     "size": [
+      0.76,
+      1.05,
+      1.7
+     ],
+     "offset": [
+      0.0,
+      -0.525,
+      0.85
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Trim"
+   ],
+   "colliders": [],
+   "tags": [],
+   "attributes": {
+    "Kind": "Wood"
+   }
+  },
+  {
+   "name": "Column",
+   "file": "Column.fbx",
+   "group": "5 rooms",
+   "pivot": "middle of the foot",
+   "note": "stone column 9 high, carries ArchWide",
+   "size": [
+    2.0,
+    9.0,
+    2.0
+   ],
+   "low": [
+    -1.0,
+    0.0,
+    -1.0
+   ],
+   "high": [
+    1.0,
+    9.0,
+    1.0
+   ],
+   "triangles": 422,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Stone",
+     "triangles": 422,
+     "size": [
+      2.0,
+      9.0,
+      2.0
+     ],
+     "offset": [
+      0.0,
+      4.5,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Stone"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      4.5,
+      0.0
+     ],
+     "size": [
+      1.6,
+      9.0,
+      1.6
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      0.35,
+      0.0
+     ],
+     "size": [
+      2.0,
+      0.7,
+      2.0
+     ],
+     "yaw": 0
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "attributes": {
+    "Kind": "Stone"
+   }
+  },
+  {
+   "name": "Crown",
+   "file": "Crown.fbx",
+   "group": "5 rooms",
+   "pivot": "middle, at the ceiling and the wall (+z = room)",
+   "note": "ceiling moulding, 10 long",
+   "size": [
+    10.0,
+    0.62,
+    0.51
+   ],
+   "low": [
+    -5.0,
+    -0.62,
+    0.05
+   ],
+   "high": [
+    5.0,
+    0.0,
+    0.56
+   ],
+   "triangles": 12,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Trim",
+     "triangles": 12,
+     "size": [
+      10.0,
+      0.62,
+      0.51
+     ],
+     "offset": [
+      0.0,
+      -0.31,
+      0.305
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Trim"
+   ],
+   "colliders": [],
+   "tags": [],
+   "attributes": {
+    "Kind": "Wood",
+    "NoCollide": true
+   }
+  },
+  {
+   "name": "CrownCorner",
+   "file": "CrownCorner.fbx",
+   "group": "5 rooms",
+   "pivot": "at the ceiling, exactly in the corner",
+   "note": "block for two Crown",
+   "size": [
+    1.16,
+    0.82,
+    1.16
+   ],
+   "low": [
+    -0.58,
+    -0.82,
+    -0.58
+   ],
+   "high": [
+    0.58,
+    0.0,
+    0.58
+   ],
+   "triangles": 84,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Trim",
+     "triangles": 84,
+     "size": [
+      1.16,
+      0.82,
+      1.16
+     ],
+     "offset": [
+      0.0,
+      -0.41,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Trim"
+   ],
+   "colliders": [],
+   "tags": [],
+   "attributes": {
+    "Kind": "Wood",
+    "NoCollide": true
+   }
+  },
+  {
+   "name": "CrownRich",
+   "file": "CrownRich.fbx",
+   "group": "5 rooms",
+   "pivot": "middle, at the ceiling and the wall (+z = room)",
+   "note": "thick lime moulding of the mansion, 10 long",
+   "size": [
+    10.0,
+    1.1,
+    0.92
+   ],
+   "low": [
+    -5.0,
+    -1.1,
+    0.0
+   ],
+   "high": [
+    5.0,
+    0.0,
+    0.92
+   ],
+   "triangles": 16,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Trim",
+     "triangles": 16,
+     "size": [
+      10.0,
+      1.1,
+      0.92
+     ],
+     "offset": [
+      0.0,
+      -0.55,
+      0.46
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Trim"
+   ],
+   "colliders": [],
+   "tags": [],
+   "attributes": {
+    "Kind": "Wood",
+    "NoCollide": true
+   }
+  },
+  {
    "name": "LightSwitch",
    "file": "LightSwitch.fbx",
    "group": "5 rooms",
@@ -3721,6 +5915,67 @@
    }
   },
   {
+   "name": "PostWood",
+   "file": "PostWood.fbx",
+   "group": "5 rooms",
+   "pivot": "middle of the foot",
+   "note": "wooden post with saddle on a stone foot, 9.4 high: porch, patio. The saddle lies along x",
+   "size": [
+    4.0,
+    9.4,
+    1.3
+   ],
+   "low": [
+    -2.0,
+    0.0,
+    -0.65
+   ],
+   "high": [
+    2.0,
+    9.4,
+    0.65
+   ],
+   "triangles": 190,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Trim",
+     "triangles": 190,
+     "size": [
+      4.0,
+      9.4,
+      1.3
+     ],
+     "offset": [
+      0.0,
+      4.7,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Trim"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      4.7,
+      0.0
+     ],
+     "size": [
+      1.0,
+      9.4,
+      1.0
+     ],
+     "yaw": 0
+    }
+   ],
+   "tags": [],
+   "attributes": {
+    "Kind": "Wood"
+   }
+  },
+  {
    "name": "Radiator",
    "file": "Radiator.fbx",
    "group": "5 rooms",
@@ -3782,6 +6037,321 @@
    }
   },
   {
+   "name": "RailFlight",
+   "file": "RailFlight.fbx",
+   "group": "5 rooms",
+   "pivot": "edge of the lowest step, foot; goes up towards -z with StairStoneFlight (x = +-3.3)",
+   "note": "forged rail for one flight",
+   "size": [
+    0.52,
+    11.12,
+    11.1145
+   ],
+   "low": [
+    -0.26,
+    0.0,
+    -10.7473
+   ],
+   "high": [
+    0.26,
+    11.12,
+    0.3673
+   ],
+   "triangles": 944,
+   "meshes": {
+    "Rail": {
+     "set": "Hs_Stone",
+     "triangles": 944,
+     "size": [
+      0.52,
+      11.12,
+      11.1145
+     ],
+     "offset": [
+      0.0,
+      5.56,
+      -5.19
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Stone"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      5.3,
+      -5.225
+     ],
+     "size": [
+      0.3,
+      3.6,
+      12.54
+     ],
+     "yaw": 0,
+     "pitch": 33.8
+    }
+   ],
+   "tags": [],
+   "attributes": {
+    "Kind": "Metal"
+   }
+  },
+  {
+   "name": "RailLevel",
+   "file": "RailLevel.fbx",
+   "group": "5 rooms",
+   "pivot": "one end, foot; runs towards -z",
+   "note": "forged rail 6.7 long for landings and galleries",
+   "size": [
+    0.52,
+    4.14,
+    7.1945
+   ],
+   "low": [
+    -0.26,
+    -0.02,
+    -6.9473
+   ],
+   "high": [
+    0.26,
+    4.12,
+    0.2473
+   ],
+   "triangles": 688,
+   "meshes": {
+    "Rail": {
+     "set": "Hs_Stone",
+     "triangles": 688,
+     "size": [
+      0.52,
+      4.14,
+      7.1945
+     ],
+     "offset": [
+      0.0,
+      2.05,
+      -3.35
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Stone"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.75,
+      -3.35
+     ],
+     "size": [
+      0.3,
+      3.5,
+      6.9
+     ],
+     "yaw": 0
+    }
+   ],
+   "tags": [],
+   "attributes": {
+    "Kind": "Metal"
+   }
+  },
+  {
+   "name": "Skirting",
+   "file": "Skirting.fbx",
+   "group": "5 rooms",
+   "pivot": "middle, foot, at the wall (+z = room)",
+   "note": "white skirting board, 10 long",
+   "size": [
+    10.0,
+    0.62,
+    0.17
+   ],
+   "low": [
+    -5.0,
+    0.0,
+    0.0
+   ],
+   "high": [
+    5.0,
+    0.62,
+    0.17
+   ],
+   "triangles": 12,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Trim",
+     "triangles": 12,
+     "size": [
+      10.0,
+      0.62,
+      0.17
+     ],
+     "offset": [
+      0.0,
+      0.31,
+      0.085
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Trim"
+   ],
+   "colliders": [],
+   "tags": [],
+   "attributes": {
+    "Kind": "Wood",
+    "NoCollide": true
+   }
+  },
+  {
+   "name": "SkirtingCorner",
+   "file": "SkirtingCorner.fbx",
+   "group": "5 rooms",
+   "pivot": "middle of the foot, exactly in the corner",
+   "note": "block that hides the joint of two Skirting, inner and outer corners",
+   "size": [
+    0.4,
+    0.7,
+    0.4
+   ],
+   "low": [
+    -0.2,
+    0.0,
+    -0.2
+   ],
+   "high": [
+    0.2,
+    0.7,
+    0.2
+   ],
+   "triangles": 42,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Trim",
+     "triangles": 42,
+     "size": [
+      0.4,
+      0.7,
+      0.4
+     ],
+     "offset": [
+      0.0,
+      0.35,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Trim"
+   ],
+   "colliders": [],
+   "tags": [],
+   "attributes": {
+    "Kind": "Wood",
+    "NoCollide": true
+   }
+  },
+  {
+   "name": "SkirtingRich",
+   "file": "SkirtingRich.fbx",
+   "group": "5 rooms",
+   "pivot": "middle, foot, at the wall (+z = room)",
+   "note": "high dark skirting of the mansion, 10 long",
+   "size": [
+    10.0,
+    0.95,
+    0.28
+   ],
+   "low": [
+    -5.0,
+    0.0,
+    0.0
+   ],
+   "high": [
+    5.0,
+    0.95,
+    0.28
+   ],
+   "triangles": 12,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Trim",
+     "triangles": 12,
+     "size": [
+      10.0,
+      0.95,
+      0.28
+     ],
+     "offset": [
+      0.0,
+      0.475,
+      0.14
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Trim"
+   ],
+   "colliders": [],
+   "tags": [],
+   "attributes": {
+    "Kind": "Wood",
+    "NoCollide": true
+   }
+  },
+  {
+   "name": "SkirtingRichCorner",
+   "file": "SkirtingRichCorner.fbx",
+   "group": "5 rooms",
+   "pivot": "middle of the foot, exactly in the corner",
+   "note": "block for SkirtingRich",
+   "size": [
+    0.62,
+    1.06,
+    0.62
+   ],
+   "low": [
+    -0.31,
+    0.0,
+    -0.31
+   ],
+   "high": [
+    0.31,
+    1.06,
+    0.31
+   ],
+   "triangles": 42,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Trim",
+     "triangles": 42,
+     "size": [
+      0.62,
+      1.06,
+      0.62
+     ],
+     "offset": [
+      0.0,
+      0.53,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Trim"
+   ],
+   "colliders": [],
+   "tags": [],
+   "attributes": {
+    "Kind": "Wood",
+    "NoCollide": true
+   }
+  },
+  {
    "name": "Socket",
    "file": "Socket.fbx",
    "group": "5 rooms",
@@ -3829,40 +6399,604 @@
    }
   },
   {
+   "name": "StairLanding",
+   "file": "StairLanding.fbx",
+   "group": "5 rooms",
+   "pivot": "middle of the upper side",
+   "note": "landing 7 x 7, .65 thick, clay tiles",
+   "size": [
+    7.1,
+    0.65,
+    7.1
+   ],
+   "low": [
+    -3.55,
+    -0.65,
+    -3.55
+   ],
+   "high": [
+    3.55,
+    0.0,
+    3.55
+   ],
+   "triangles": 85,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Stone",
+     "triangles": 85,
+     "size": [
+      7.1,
+      0.65,
+      7.1
+     ],
+     "offset": [
+      0.0,
+      -0.325,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Stone"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      -0.33,
+      0.0
+     ],
+     "size": [
+      7.1,
+      0.66,
+      7.1
+     ],
+     "yaw": 0
+    }
+   ],
+   "tags": [],
+   "attributes": {
+    "Kind": "Stone"
+   }
+  },
+  {
+   "name": "StairStoneFlight",
+   "file": "StairStoneFlight.fbx",
+   "group": "5 rooms",
+   "pivot": "middle of the lowest step, front edge, foot. Goes up towards -z",
+   "note": "one flight: 7 up, 10.45 long, 7 wide, painted risers. Two of them and StairLanding make 14",
+   "size": [
+    7.06,
+    7.0,
+    10.59
+   ],
+   "low": [
+    -3.53,
+    0.0,
+    -10.48
+   ],
+   "high": [
+    3.53,
+    7.0,
+    0.11
+   ],
+   "triangles": 530,
+   "meshes": {
+    "Steps": {
+     "set": "Hs_Stone",
+     "triangles": 484,
+     "size": [
+      7.06,
+      7.0,
+      10.59
+     ],
+     "offset": [
+      0.0,
+      3.5,
+      -5.185
+     ]
+    },
+    "Walls": {
+     "set": "Hs_T_Lime",
+     "triangles": 46,
+     "size": [
+      7.0,
+      6.9,
+      10.45
+     ],
+     "offset": [
+      0.0,
+      3.45,
+      -5.225
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Stone",
+    "Hs_T_Lime"
+   ],
+   "colliders": [
+    {
+     "ramp": {
+      "low": [
+       0.0,
+       0.0,
+       0.2
+      ],
+      "high": [
+       0.0,
+       7.0,
+       -10.45
+      ],
+      "width": 7.0
+     },
+     "note": "slope over the steps, one tilted box"
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "attributes": {
+    "Kind": "Stone"
+   }
+  },
+  {
+   "name": "StairStoneTurn",
+   "file": "StairStoneTurn.fbx",
+   "group": "5 rooms",
+   "pivot": "middle of the lowest step, front edge, foot. Goes up towards -z, then to the left (-x)",
+   "note": "the stairs of the hall, ready: 7 up, landing, quarter turn, 7 up = 14. Rails on the open side",
+   "size": [
+    17.7973,
+    18.12,
+    17.8673
+   ],
+   "low": [
+    -14.2473,
+    0.0,
+    -17.5
+   ],
+   "high": [
+    3.55,
+    18.12,
+    0.3673
+   ],
+   "triangles": 2903,
+   "meshes": {
+    "Steps": {
+     "set": "Hs_Stone",
+     "triangles": 484,
+     "size": [
+      7.06,
+      7.0,
+      10.59
+     ],
+     "offset": [
+      0.0,
+      3.5,
+      -5.185
+     ]
+    },
+    "Steps2": {
+     "set": "Hs_Stone",
+     "triangles": 484,
+     "size": [
+      10.59,
+      7.0,
+      7.06
+     ],
+     "offset": [
+      -8.685,
+      10.5,
+      -13.95
+     ]
+    },
+    "Walls": {
+     "set": "Hs_T_Lime",
+     "triangles": 46,
+     "size": [
+      7.0,
+      6.9,
+      10.45
+     ],
+     "offset": [
+      0.0,
+      3.45,
+      -5.225
+     ]
+    },
+    "Walls2": {
+     "set": "Hs_T_Lime",
+     "triangles": 46,
+     "size": [
+      10.45,
+      6.9,
+      7.0
+     ],
+     "offset": [
+      -8.725,
+      10.45,
+      -13.95
+     ]
+    },
+    "Landing": {
+     "set": "Hs_Stone",
+     "triangles": 85,
+     "size": [
+      7.1,
+      0.65,
+      7.1
+     ],
+     "offset": [
+      0.0,
+      6.675,
+      -13.95
+     ]
+    },
+    "Rail": {
+     "set": "Hs_Stone",
+     "triangles": 944,
+     "size": [
+      0.52,
+      11.12,
+      11.1845
+     ],
+     "offset": [
+      -3.3,
+      5.56,
+      -5.225
+     ]
+    },
+    "Rail2": {
+     "set": "Hs_Stone",
+     "triangles": 814,
+     "size": [
+      10.767,
+      10.6733,
+      0.52
+     ],
+     "offset": [
+      -8.8638,
+      12.7833,
+      -10.65
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Stone",
+    "Hs_T_Lime"
+   ],
+   "colliders": [
+    {
+     "ramp": {
+      "low": [
+       0.0,
+       0.0,
+       0.2
+      ],
+      "high": [
+       0.0,
+       7.0,
+       -10.45
+      ],
+      "width": 7.0
+     },
+     "note": "slope over the steps, one tilted box"
+    },
+    {
+     "ramp": {
+      "low": [
+       -3.5,
+       7.0,
+       -13.95
+      ],
+      "high": [
+       -13.95,
+       14.0,
+       -13.95
+      ],
+      "width": 7.0
+     },
+     "note": "slope over the steps, one tilted box"
+    },
+    {
+     "at": [
+      0.0,
+      6.67,
+      -13.95
+     ],
+     "size": [
+      7.1,
+      0.66,
+      7.1
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      3.17,
+      -13.95
+     ],
+     "size": [
+      7.0,
+      6.35,
+      7.0
+     ],
+     "yaw": 0,
+     "note": "only when the room under the landing is closed"
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "attributes": {
+    "Kind": "Stone"
+   }
+  },
+  {
+   "name": "StairWood",
+   "file": "StairWood.fbx",
+   "group": "5 rooms",
+   "pivot": "middle of the lowest step, front edge, foot. Goes up towards -z",
+   "note": "wooden stairs, 10 up, 14.7 long, 4.6 wide, rail on the right (+x); put a wall on the left",
+   "size": [
+    4.84,
+    14.44,
+    15.44
+   ],
+   "low": [
+    -2.3,
+    0.0,
+    -15.03
+   ],
+   "high": [
+    2.54,
+    14.44,
+    0.41
+   ],
+   "triangles": 1838,
+   "meshes": {
+    "Steps": {
+     "set": "Hs_Trim",
+     "triangles": 704,
+     "size": [
+      4.44,
+      10.0,
+      14.82
+     ],
+     "offset": [
+      0.0,
+      5.0,
+      -7.33
+     ]
+    },
+    "Sides": {
+     "set": "Hs_Trim",
+     "triangles": 88,
+     "size": [
+      4.6,
+      10.55,
+      14.84
+     ],
+     "offset": [
+      0.0,
+      5.275,
+      -7.32
+     ]
+    },
+    "Rail": {
+     "set": "Hs_Trim",
+     "triangles": 1046,
+     "size": [
+      0.58,
+      14.44,
+      15.44
+     ],
+     "offset": [
+      2.25,
+      7.22,
+      -7.31
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Trim"
+   ],
+   "colliders": [
+    {
+     "ramp": {
+      "low": [
+       0.0,
+       0.0,
+       0.2
+      ],
+      "high": [
+       0.0,
+       10.0,
+       -14.72
+      ],
+      "width": 4.6
+     },
+     "note": "slope over the steps, one tilted box"
+    },
+    {
+     "at": [
+      2.25,
+      6.9,
+      -7.4
+     ],
+     "size": [
+      0.3,
+      3.6,
+      14.7
+     ],
+     "yaw": 0,
+     "pitch": 34.2,
+     "note": "rail"
+    }
+   ],
+   "tags": [],
+   "attributes": {
+    "Kind": "Wood"
+   }
+  },
+  {
+   "name": "StairWoodTurn",
+   "file": "StairWoodTurn.fbx",
+   "group": "5 rooms",
+   "pivot": "middle of the lowest step, front edge, foot. Goes up towards -z, then to the left (-x)",
+   "note": "wooden stairs with a landing and a quarter turn: 5 up, landing 4.6 x 4.6, 5 up. Rail on the open sides (+x of the first flight is a wall side: turn the model or put a wall)",
+   "size": [
+    12.27,
+    14.44,
+    12.37
+   ],
+   "low": [
+    -9.97,
+    0.0,
+    -11.96
+   ],
+   "high": [
+    2.3,
+    14.44,
+    0.41
+   ],
+   "triangles": 2377,
+   "meshes": {
+    "Steps": {
+     "set": "Hs_Trim",
+     "triangles": 704,
+     "size": [
+      11.9,
+      10.0,
+      11.96
+     ],
+     "offset": [
+      -3.73,
+      5.0,
+      -5.9
+     ]
+    },
+    "Sides": {
+     "set": "Hs_Trim",
+     "triangles": 428,
+     "size": [
+      11.98,
+      10.55,
+      12.06
+     ],
+     "offset": [
+      -3.69,
+      5.275,
+      -5.93
+     ]
+    },
+    "Rail": {
+     "set": "Hs_Trim",
+     "triangles": 1245,
+     "size": [
+      8.01,
+      14.44,
+      8.12
+     ],
+     "offset": [
+      -5.965,
+      7.22,
+      -3.65
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Trim"
+   ],
+   "colliders": [
+    {
+     "ramp": {
+      "low": [
+       0.0,
+       0.0,
+       0.2
+      ],
+      "high": [
+       0.0,
+       5.0,
+       -7.36
+      ],
+      "width": 4.6
+     },
+     "note": "slope over the steps, one tilted box"
+    },
+    {
+     "ramp": {
+      "low": [
+       -2.3,
+       5.0,
+       -9.66
+      ],
+      "high": [
+       -9.66,
+       10.0,
+       -9.66
+      ],
+      "width": 4.6
+     },
+     "note": "slope over the steps, one tilted box"
+    },
+    {
+     "at": [
+      0.0,
+      4.6,
+      -9.66
+     ],
+     "size": [
+      4.6,
+      0.8,
+      4.6
+     ],
+     "yaw": 0
+    }
+   ],
+   "tags": [],
+   "attributes": {
+    "Kind": "Wood"
+   }
+  },
+  {
    "name": "CowHide",
    "file": "CowHide.fbx",
    "group": "6 cloth",
    "pivot": "middle, on the floor",
    "note": "hide under Vargo's desk",
    "size": [
-    6.9133,
+    6.8561,
     0.0937,
-    6.2478
+    6.4357
    ],
    "low": [
-    -3.3924,
+    -3.4914,
     0.0,
-    -3.0246
+    -3.1857
    ],
    "high": [
-    3.5209,
+    3.3648,
     0.0937,
-    3.2232
+    3.25
    ],
-   "triangles": 280,
+   "triangles": 360,
    "meshes": {
     "Rug": {
      "set": "Hs_Rugs",
-     "triangles": 280,
+     "triangles": 360,
      "size": [
-      6.9133,
+      6.8561,
       0.0937,
-      6.2478
+      6.4357
      ],
      "offset": [
-      0.0643,
+      -0.0633,
       0.0468,
-      0.0993
+      0.0321
      ]
     }
    },
@@ -3923,7 +7057,7 @@
       0.3456
      ],
      "offset": [
-      -2.1002,
+      -2.0202,
       5.4254,
       0.2171
      ]
@@ -3938,7 +7072,7 @@
       0.3456
      ],
      "offset": [
-      2.1002,
+      2.0202,
       5.4254,
       0.2171
      ]
@@ -4038,7 +7172,7 @@
       0.3354
      ],
      "offset": [
-      -1.117,
+      -1.057,
       2.375,
       0.416
      ]
@@ -4052,7 +7186,7 @@
       0.3354
      ],
      "offset": [
-      1.117,
+      1.057,
       2.375,
       0.416
      ]
@@ -4266,7 +7400,7 @@
       0.535
      ],
      "offset": [
-      -2.1913,
+      -2.0913,
       5.5051,
       0.5116
      ]
@@ -4280,7 +7414,7 @@
       0.535
      ],
      "offset": [
-      2.1913,
+      2.0913,
       5.5051,
       0.5116
      ]
@@ -4935,6 +8069,3906 @@
     "Kind": "Cloth",
     "NoCollide": true
    }
+  },
+  {
+   "name": "ArmchairOld",
+   "file": "ArmchairOld.fbx",
+   "group": "7 rooms",
+   "pivot": "middle of the foot, looks to +z",
+   "note": "goes with SofaOld",
+   "size": [
+    4.3158,
+    3.4488,
+    3.2858
+   ],
+   "low": [
+    -2.1579,
+    0.0,
+    -1.7397
+   ],
+   "high": [
+    2.1579,
+    3.4488,
+    1.5461
+   ],
+   "triangles": 1125,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Soft",
+     "triangles": 1125,
+     "size": [
+      4.3158,
+      3.4488,
+      3.2858
+     ],
+     "offset": [
+      0.0,
+      1.7244,
+      -0.0968
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Soft"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.8,
+      0.1
+     ],
+     "size": [
+      4.0,
+      1.6,
+      2.9
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      2.2,
+      -1.2
+     ],
+     "size": [
+      4.0,
+      2.4,
+      0.9
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      -1.64,
+      1.3,
+      0.0
+     ],
+     "size": [
+      0.9,
+      2.6,
+      3.0
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      1.64,
+      1.3,
+      0.0
+     ],
+     "size": [
+      0.9,
+      2.6,
+      3.0
+     ],
+     "yaw": 0
+    }
+   ],
+   "tags": [],
+   "attributes": {
+    "Kind": "Cloth"
+   }
+  },
+  {
+   "name": "ArmchairWood",
+   "file": "ArmchairWood.fbx",
+   "group": "7 rooms",
+   "pivot": "middle of the foot, looks to +z",
+   "note": "wooden armchair with brown leather cushions",
+   "size": [
+    3.0624,
+    3.8191,
+    3.6841
+   ],
+   "low": [
+    -1.5312,
+    0.0,
+    -1.842
+   ],
+   "high": [
+    1.5312,
+    3.8191,
+    1.842
+   ],
+   "triangles": 2180,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhThings",
+     "triangles": 2180,
+     "size": [
+      3.0624,
+      3.8191,
+      3.6841
+     ],
+     "offset": [
+      0.0,
+      1.9095,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhThings"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.9,
+      0.1
+     ],
+     "size": [
+      3.0,
+      1.8,
+      3.2
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      2.7,
+      -1.2
+     ],
+     "size": [
+      2.6,
+      2.4,
+      0.7
+     ],
+     "yaw": 0
+    }
+   ],
+   "tags": [],
+   "attributes": {
+    "Kind": "Wood"
+   }
+  },
+  {
+   "name": "Bed",
+   "file": "Bed.fbx",
+   "group": "7 rooms",
+   "pivot": "middle of the foot, head at -z",
+   "note": "wide bed with a woven cover, lying height 1.9",
+   "size": [
+    5.1955,
+    4.0,
+    7.76
+   ],
+   "low": [
+    -2.5978,
+    0.0,
+    -3.88
+   ],
+   "high": [
+    2.5977,
+    4.0,
+    3.88
+   ],
+   "triangles": 2042,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Soft",
+     "triangles": 1742,
+     "size": [
+      5.1,
+      4.0,
+      7.76
+     ],
+     "offset": [
+      0.0,
+      2.0,
+      0.0
+     ]
+    },
+    "Cover": {
+     "set": "Hs_Soft",
+     "triangles": 300,
+     "size": [
+      5.1955,
+      0.8732,
+      5.565
+     ],
+     "offset": [
+      -0.0001,
+      1.591,
+      0.7875
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Soft"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.95,
+      0.0
+     ],
+     "size": [
+      5.1,
+      1.9,
+      7.7
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      1.85,
+      -3.75
+     ],
+     "size": [
+      5.1,
+      3.7,
+      0.3
+     ],
+     "yaw": 0
+    }
+   ],
+   "tags": [],
+   "attributes": {
+    "Kind": "Wood"
+   }
+  },
+  {
+   "name": "BookShelf",
+   "file": "BookShelf.fbx",
+   "group": "7 rooms",
+   "pivot": "middle of the foot, looks to +z",
+   "note": "full of old books, 7.8 high",
+   "size": [
+    4.5,
+    7.72,
+    1.33
+   ],
+   "low": [
+    -2.25,
+    0.0,
+    -0.665
+   ],
+   "high": [
+    2.25,
+    7.72,
+    0.665
+   ],
+   "triangles": 1389,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Wood",
+     "triangles": 1389,
+     "size": [
+      4.5,
+      7.72,
+      1.33
+     ],
+     "offset": [
+      0.0,
+      3.86,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Wood"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      3.88,
+      0.0
+     ],
+     "size": [
+      4.4,
+      7.76,
+      1.25
+     ],
+     "yaw": 0
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "attributes": {
+    "Kind": "Wood"
+   }
+  },
+  {
+   "name": "BooksRow",
+   "file": "BooksRow.fbx",
+   "group": "7 rooms",
+   "pivot": "middle, on the shelf",
+   "note": "a row of books 3.1 long for any shelf",
+   "size": [
+    2.872,
+    1.527,
+    1.0142
+   ],
+   "low": [
+    -1.55,
+    0.0,
+    -0.5234
+   ],
+   "high": [
+    1.322,
+    1.527,
+    0.4908
+   ],
+   "triangles": 331,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Wood",
+     "triangles": 331,
+     "size": [
+      2.872,
+      1.527,
+      1.0142
+     ],
+     "offset": [
+      -0.114,
+      0.7635,
+      -0.0163
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Wood"
+   ],
+   "colliders": [],
+   "tags": [],
+   "attributes": {
+    "Kind": "Paper"
+   }
+  },
+  {
+   "name": "BooksStack",
+   "file": "BooksStack.fbx",
+   "group": "7 rooms",
+   "pivot": "middle, on the table",
+   "note": "four books on each other",
+   "size": [
+    1.4984,
+    1.036,
+    1.312
+   ],
+   "low": [
+    -0.7128,
+    0.005,
+    -0.656
+   ],
+   "high": [
+    0.7857,
+    1.041,
+    0.656
+   ],
+   "triangles": 175,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Wood",
+     "triangles": 175,
+     "size": [
+      1.4984,
+      1.036,
+      1.312
+     ],
+     "offset": [
+      0.0364,
+      0.523,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Wood"
+   ],
+   "colliders": [],
+   "tags": [],
+   "attributes": {
+    "Kind": "Paper"
+   }
+  },
+  {
+   "name": "ChairKitchen",
+   "file": "ChairKitchen.fbx",
+   "group": "7 rooms",
+   "pivot": "middle of the foot, looks to +z",
+   "note": "light kitchen chair, old cream paint",
+   "size": [
+    2.0148,
+    3.5709,
+    2.0693
+   ],
+   "low": [
+    -1.0074,
+    0.0,
+    -1.0347
+   ],
+   "high": [
+    1.0074,
+    3.5709,
+    1.0347
+   ],
+   "triangles": 596,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhHome",
+     "triangles": 596,
+     "size": [
+      2.0148,
+      3.5709,
+      2.0693
+     ],
+     "offset": [
+      0.0,
+      1.7854,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhHome"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.8,
+      0.0
+     ],
+     "size": [
+      1.9141,
+      1.6,
+      1.9659
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      2.5854,
+      -0.8277
+     ],
+     "size": [
+      1.8134,
+      1.9709,
+      0.3
+     ],
+     "yaw": 0
+    }
+   ],
+   "tags": [],
+   "attributes": {
+    "Kind": "Wood"
+   }
+  },
+  {
+   "name": "ChairWood",
+   "file": "ChairWood.fbx",
+   "group": "7 rooms",
+   "pivot": "middle of the foot, looks to +z",
+   "note": "plain wooden chair, faded paint",
+   "size": [
+    2.1313,
+    4.2126,
+    2.207
+   ],
+   "low": [
+    -1.0656,
+    0.0,
+    -1.1035
+   ],
+   "high": [
+    1.0656,
+    4.2126,
+    1.1035
+   ],
+   "triangles": 1192,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhHome",
+     "triangles": 1192,
+     "size": [
+      2.1313,
+      4.2126,
+      2.207
+     ],
+     "offset": [
+      0.0,
+      2.1063,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhHome"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.875,
+      0.0
+     ],
+     "size": [
+      2.0247,
+      1.75,
+      2.0966
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      2.9813,
+      -0.8828
+     ],
+     "size": [
+      1.9182,
+      2.4626,
+      0.3
+     ],
+     "yaw": 0
+    }
+   ],
+   "tags": [],
+   "attributes": {
+    "Kind": "Wood"
+   }
+  },
+  {
+   "name": "CoffeeTable",
+   "file": "CoffeeTable.fbx",
+   "group": "7 rooms",
+   "pivot": "middle of the foot",
+   "note": "low bench table, 1.8 high",
+   "size": [
+    5.9988,
+    1.8295,
+    2.1906
+   ],
+   "low": [
+    -2.9994,
+    0.0,
+    -1.0953
+   ],
+   "high": [
+    2.9994,
+    1.8295,
+    1.0953
+   ],
+   "triangles": 847,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhThings",
+     "triangles": 847,
+     "size": [
+      5.9988,
+      1.8295,
+      2.1906
+     ],
+     "offset": [
+      0.0,
+      0.9147,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhThings"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.9147,
+      0.0
+     ],
+     "size": [
+      5.9988,
+      1.8295,
+      2.1906
+     ],
+     "yaw": 0
+    }
+   ],
+   "tags": [],
+   "attributes": {
+    "Kind": "Wood"
+   }
+  },
+  {
+   "name": "Cot",
+   "file": "Cot.fbx",
+   "group": "7 rooms",
+   "pivot": "middle of the foot, head at -z",
+   "note": "folding bed of Marco's shop (sleep = next mission), lying height 1.5",
+   "size": [
+    3.27,
+    1.7897,
+    6.9
+   ],
+   "low": [
+    -1.635,
+    0.0,
+    -3.45
+   ],
+   "high": [
+    1.635,
+    1.7897,
+    3.45
+   ],
+   "triangles": 1270,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Soft",
+     "triangles": 886,
+     "size": [
+      3.27,
+      1.7897,
+      6.9
+     ],
+     "offset": [
+      0.0,
+      0.8948,
+      0.0
+     ]
+    },
+    "Blanket": {
+     "set": "Hs_Soft",
+     "triangles": 384,
+     "size": [
+      3.1715,
+      0.565,
+      3.7
+     ],
+     "offset": [
+      0.0057,
+      1.3171,
+      1.35
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Soft"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.8,
+      0.0
+     ],
+     "size": [
+      3.2,
+      1.6,
+      7.0
+     ],
+     "yaw": 0
+    }
+   ],
+   "tags": [
+    "use"
+   ],
+   "attributes": {
+    "Kind": "Cloth"
+   }
+  },
+  {
+   "name": "Cupboard",
+   "file": "Cupboard.fbx",
+   "group": "7 rooms",
+   "pivot": "middle of the foot, looks to +z",
+   "note": "white cupboard with chipped paint, two doors, two drawers",
+   "size": [
+    3.9822,
+    3.9396,
+    2.0555
+   ],
+   "low": [
+    -1.9911,
+    0.0,
+    -1.0277
+   ],
+   "high": [
+    1.9911,
+    3.9396,
+    1.0277
+   ],
+   "triangles": 2009,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhHome",
+     "triangles": 875,
+     "size": [
+      3.9822,
+      3.9396,
+      1.8216
+     ],
+     "offset": [
+      0.0,
+      1.9698,
+      -0.1169
+     ]
+    },
+    "DoorL": {
+     "set": "Hs_PhHome",
+     "triangles": 80,
+     "size": [
+      1.8878,
+      2.4188,
+      0.1514
+     ],
+     "offset": [
+      -0.9453,
+      1.724,
+      0.6861
+     ]
+    },
+    "DoorR": {
+     "set": "Hs_PhHome",
+     "triangles": 404,
+     "size": [
+      1.8574,
+      2.4188,
+      0.3781
+     ],
+     "offset": [
+      0.9489,
+      1.724,
+      0.8004
+     ]
+    },
+    "DrawerL": {
+     "set": "Hs_PhHome",
+     "triangles": 325,
+     "size": [
+      1.7012,
+      0.7297,
+      1.4085
+     ],
+     "offset": [
+      -0.9292,
+      3.409,
+      0.3235
+     ]
+    },
+    "DrawerR": {
+     "set": "Hs_PhHome",
+     "triangles": 325,
+     "size": [
+      1.7012,
+      0.7297,
+      1.4085
+     ],
+     "offset": [
+      0.9039,
+      3.409,
+      0.1353
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhHome"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.95,
+      0.0
+     ],
+     "size": [
+      4.0,
+      3.9,
+      2.0
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "DoorL",
+     "at": [
+      -1.8892,
+      1.724,
+      0.6418
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "open": [
+      0,
+      -110
+     ],
+     "kind": "turn"
+    },
+    {
+     "mesh": "DoorR",
+     "at": [
+      1.8776,
+      1.724,
+      0.8694
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "open": [
+      0,
+      110
+     ],
+     "kind": "turn"
+    },
+    {
+     "mesh": "DrawerL",
+     "at": [
+      -0.9292,
+      3.409,
+      0.3235
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "open": [
+      0,
+      1.0
+     ],
+     "kind": "slide"
+    },
+    {
+     "mesh": "DrawerR",
+     "at": [
+      0.9039,
+      3.409,
+      0.1353
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "open": [
+      0,
+      1.0
+     ],
+     "kind": "slide"
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "attributes": {
+    "Kind": "Wood"
+   }
+  },
+  {
+   "name": "Hutch",
+   "file": "Hutch.fbx",
+   "group": "7 rooms",
+   "pivot": "middle of the foot, looks to +z",
+   "note": "tall kitchen dresser with open shelves, 8.2 high",
+   "size": [
+    3.3231,
+    8.1338,
+    2.4078
+   ],
+   "low": [
+    -1.6616,
+    0.0,
+    -1.2039
+   ],
+   "high": [
+    1.6616,
+    8.1338,
+    1.2039
+   ],
+   "triangles": 880,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhHome",
+     "triangles": 396,
+     "size": [
+      3.3231,
+      8.1338,
+      2.1814
+     ],
+     "offset": [
+      0.0,
+      4.0669,
+      -0.1132
+     ]
+    },
+    "Door": {
+     "set": "Hs_PhHome",
+     "triangles": 168,
+     "size": [
+      1.8985,
+      2.6141,
+      0.3713
+     ],
+     "offset": [
+      -0.0043,
+      1.4195,
+      1.0183
+     ]
+    },
+    "Drawer": {
+     "set": "Hs_PhHome",
+     "triangles": 316,
+     "size": [
+      3.0828,
+      0.6932,
+      1.7292
+     ],
+     "offset": [
+      -0.0009,
+      3.2261,
+      0.2711
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhHome"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      4.0669,
+      -0.1132
+     ],
+     "size": [
+      3.3231,
+      8.1338,
+      2.1814
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Door",
+     "at": [
+      -0.9536,
+      1.4195,
+      1.0839
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "open": [
+      0,
+      -110
+     ],
+     "kind": "turn"
+    },
+    {
+     "mesh": "Drawer",
+     "at": [
+      -0.0009,
+      3.2261,
+      0.2711
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "open": [
+      0,
+      1.0
+     ],
+     "kind": "slide"
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "attributes": {
+    "Kind": "Wood"
+   }
+  },
+  {
+   "name": "Nightstand",
+   "file": "Nightstand.fbx",
+   "group": "7 rooms",
+   "pivot": "middle of the foot, looks to +z",
+   "note": "small table with a drawer beside the bed",
+   "size": [
+    1.6819,
+    2.0517,
+    1.6957
+   ],
+   "low": [
+    -0.8409,
+    0.0,
+    -0.8479
+   ],
+   "high": [
+    0.8409,
+    2.0517,
+    0.8479
+   ],
+   "triangles": 439,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhHome",
+     "triangles": 149,
+     "size": [
+      1.6819,
+      2.0517,
+      1.677
+     ],
+     "offset": [
+      0.0,
+      1.0259,
+      -0.0094
+     ]
+    },
+    "Drawer": {
+     "set": "Hs_PhHome",
+     "triangles": 290,
+     "size": [
+      1.1435,
+      0.3164,
+      1.4143
+     ],
+     "offset": [
+      0.0073,
+      1.7166,
+      0.1407
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhHome"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.05,
+      0.0
+     ],
+     "size": [
+      1.7,
+      2.1,
+      1.7
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Drawer",
+     "at": [
+      0.0073,
+      1.7166,
+      0.1407
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "open": [
+      0,
+      0.9
+     ],
+     "kind": "slide"
+    }
+   ],
+   "tags": [],
+   "attributes": {
+    "Kind": "Wood"
+   }
+  },
+  {
+   "name": "OfficeDesk",
+   "file": "OfficeDesk.fbx",
+   "group": "7 rooms",
+   "pivot": "middle of the foot, visitors at +z or -z: see hinges",
+   "note": "grey steel desk with six drawers, 2.9 high",
+   "size": [
+    7.3333,
+    2.8875,
+    3.4732
+   ],
+   "low": [
+    -3.6667,
+    0.0,
+    -1.7366
+   ],
+   "high": [
+    3.6667,
+    2.8875,
+    1.7366
+   ],
+   "triangles": 2389,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhHome",
+     "triangles": 1489,
+     "size": [
+      7.3333,
+      2.8875,
+      3.3626
+     ],
+     "offset": [
+      0.0,
+      1.4438,
+      -0.0553
+     ]
+    },
+    "Drawer1": {
+     "set": "Hs_PhHome",
+     "triangles": 150,
+     "size": [
+      1.5082,
+      0.5937,
+      2.8552
+     ],
+     "offset": [
+      2.6323,
+      2.3148,
+      0.309
+     ]
+    },
+    "Drawer2": {
+     "set": "Hs_PhHome",
+     "triangles": 150,
+     "size": [
+      1.5082,
+      0.5937,
+      2.8552
+     ],
+     "offset": [
+      2.6361,
+      1.7155,
+      0.3029
+     ]
+    },
+    "Drawer3": {
+     "set": "Hs_PhHome",
+     "triangles": 150,
+     "size": [
+      1.5082,
+      0.5937,
+      2.8552
+     ],
+     "offset": [
+      2.6319,
+      1.1102,
+      0.2923
+     ]
+    },
+    "Drawer4": {
+     "set": "Hs_PhHome",
+     "triangles": 150,
+     "size": [
+      1.5082,
+      0.5937,
+      2.8552
+     ],
+     "offset": [
+      -2.6319,
+      2.3036,
+      0.302
+     ]
+    },
+    "Drawer5": {
+     "set": "Hs_PhHome",
+     "triangles": 150,
+     "size": [
+      1.5082,
+      0.5937,
+      2.8552
+     ],
+     "offset": [
+      -2.6316,
+      1.7058,
+      0.2923
+     ]
+    },
+    "Drawer6": {
+     "set": "Hs_PhHome",
+     "triangles": 150,
+     "size": [
+      1.5082,
+      0.5937,
+      2.8552
+     ],
+     "offset": [
+      -2.6319,
+      1.1102,
+      0.2923
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhHome"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      2.7,
+      0.0
+     ],
+     "size": [
+      7.4,
+      0.3,
+      3.5
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      -2.7,
+      1.3,
+      0.0
+     ],
+     "size": [
+      1.9,
+      2.6,
+      3.2
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      2.7,
+      1.3,
+      0.0
+     ],
+     "size": [
+      1.9,
+      2.6,
+      3.2
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Drawer1",
+     "at": [
+      2.6323,
+      2.3148,
+      0.309
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "open": [
+      0,
+      1.4
+     ],
+     "kind": "slide"
+    },
+    {
+     "mesh": "Drawer2",
+     "at": [
+      2.6361,
+      1.7155,
+      0.3029
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "open": [
+      0,
+      1.4
+     ],
+     "kind": "slide"
+    },
+    {
+     "mesh": "Drawer3",
+     "at": [
+      2.6319,
+      1.1102,
+      0.2923
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "open": [
+      0,
+      1.4
+     ],
+     "kind": "slide"
+    },
+    {
+     "mesh": "Drawer4",
+     "at": [
+      -2.6319,
+      2.3036,
+      0.302
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "open": [
+      0,
+      1.4
+     ],
+     "kind": "slide"
+    },
+    {
+     "mesh": "Drawer5",
+     "at": [
+      -2.6316,
+      1.7058,
+      0.2923
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "open": [
+      0,
+      1.4
+     ],
+     "kind": "slide"
+    },
+    {
+     "mesh": "Drawer6",
+     "at": [
+      -2.6319,
+      1.1102,
+      0.2923
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "open": [
+      0,
+      1.4
+     ],
+     "kind": "slide"
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "attributes": {
+    "Kind": "Metal"
+   }
+  },
+  {
+   "name": "SofaOld",
+   "file": "SofaOld.fbx",
+   "group": "7 rooms",
+   "pivot": "middle of the foot, looks to +z",
+   "note": "three seats, sagging. seat 1.6 high",
+   "size": [
+    8.9158,
+    3.4483,
+    3.2961
+   ],
+   "low": [
+    -4.4579,
+    0.0,
+    -1.7397
+   ],
+   "high": [
+    4.4579,
+    3.4483,
+    1.5563
+   ],
+   "triangles": 1769,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Soft",
+     "triangles": 1769,
+     "size": [
+      8.9158,
+      3.4483,
+      3.2961
+     ],
+     "offset": [
+      0.0,
+      1.7242,
+      -0.0917
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Soft"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.8,
+      0.1
+     ],
+     "size": [
+      8.4,
+      1.6,
+      2.9
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      2.2,
+      -1.2
+     ],
+     "size": [
+      8.4,
+      2.4,
+      0.9
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      -3.95,
+      1.3,
+      0.0
+     ],
+     "size": [
+      0.9,
+      2.6,
+      3.0
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      3.95,
+      1.3,
+      0.0
+     ],
+     "size": [
+      0.9,
+      2.6,
+      3.0
+     ],
+     "yaw": 0
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "attributes": {
+    "Kind": "Cloth"
+   }
+  },
+  {
+   "name": "TableKitchen",
+   "file": "TableKitchen.fbx",
+   "group": "7 rooms",
+   "pivot": "middle of the foot",
+   "note": "kitchen table for four, 2.9 high",
+   "size": [
+    5.2183,
+    2.8517,
+    3.1065
+   ],
+   "low": [
+    -2.6092,
+    0.0,
+    -1.5533
+   ],
+   "high": [
+    2.6092,
+    2.8517,
+    1.5533
+   ],
+   "triangles": 188,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhHome",
+     "triangles": 188,
+     "size": [
+      5.2183,
+      2.8517,
+      3.1065
+     ],
+     "offset": [
+      0.0,
+      1.4259,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhHome"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      2.7017,
+      0.0
+     ],
+     "size": [
+      5.2183,
+      0.3,
+      3.1065
+     ],
+     "yaw": 0
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "attributes": {
+    "Kind": "Wood"
+   }
+  },
+  {
+   "name": "TvOld",
+   "file": "TvOld.fbx",
+   "group": "7 rooms",
+   "pivot": "middle of the foot, looks to +z",
+   "note": "old television set. Screen = own mesh: Neon or a SurfaceGui when it is on",
+   "size": [
+    2.7,
+    2.0558,
+    2.1174
+   ],
+   "low": [
+    -1.35,
+    0.0,
+    -1.0587
+   ],
+   "high": [
+    1.35,
+    2.0558,
+    1.0587
+   ],
+   "triangles": 1596,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhThings",
+     "triangles": 1596,
+     "size": [
+      2.7,
+      2.0558,
+      2.1174
+     ],
+     "offset": [
+      0.0,
+      1.0279,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhThings"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.0279,
+      0.0
+     ],
+     "size": [
+      2.7,
+      2.0558,
+      2.1174
+     ],
+     "yaw": 0
+    }
+   ],
+   "tags": [
+    "breakable"
+   ],
+   "attributes": {
+    "Kind": "Plastic"
+   }
+  },
+  {
+   "name": "TvSmall",
+   "file": "TvSmall.fbx",
+   "group": "7 rooms",
+   "pivot": "middle of the foot, looks to +z",
+   "note": "small television set. Screen = own mesh: Neon or a SurfaceGui when it is on",
+   "size": [
+    1.9987,
+    2.0571,
+    1.75
+   ],
+   "low": [
+    -0.9994,
+    0.0,
+    -0.875
+   ],
+   "high": [
+    0.9994,
+    2.0571,
+    0.875
+   ],
+   "triangles": 1524,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhThings",
+     "triangles": 1524,
+     "size": [
+      1.9987,
+      2.0571,
+      1.75
+     ],
+     "offset": [
+      0.0,
+      1.0285,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhThings"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.0285,
+      0.0
+     ],
+     "size": [
+      1.9987,
+      2.0571,
+      1.75
+     ],
+     "yaw": 0
+    }
+   ],
+   "tags": [
+    "breakable"
+   ],
+   "attributes": {
+    "Kind": "Plastic"
+   }
+  },
+  {
+   "name": "Wardrobe",
+   "file": "Wardrobe.fbx",
+   "group": "7 rooms",
+   "pivot": "middle of the foot, looks to +z",
+   "note": "two doors, a drawer, empty: a man fits in",
+   "size": [
+    5.3,
+    7.8,
+    2.34
+   ],
+   "low": [
+    -2.65,
+    0.0,
+    -1.13
+   ],
+   "high": [
+    2.65,
+    7.8,
+    1.21
+   ],
+   "triangles": 926,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Wood",
+     "triangles": 232,
+     "size": [
+      5.3,
+      7.8,
+      2.32
+     ],
+     "offset": [
+      0.0,
+      3.9,
+      0.03
+     ]
+    },
+    "DoorL": {
+     "set": "Hs_Wood",
+     "triangles": 208,
+     "size": [
+      2.32,
+      5.68,
+      0.3
+     ],
+     "offset": [
+      -1.17,
+      4.56,
+      1.06
+     ]
+    },
+    "DoorR": {
+     "set": "Hs_Wood",
+     "triangles": 208,
+     "size": [
+      2.32,
+      5.68,
+      0.3
+     ],
+     "offset": [
+      1.17,
+      4.56,
+      1.06
+     ]
+    },
+    "Drawer": {
+     "set": "Hs_Wood",
+     "triangles": 278,
+     "size": [
+      4.64,
+      1.1,
+      1.9778
+     ],
+     "offset": [
+      0.0,
+      1.0,
+      0.1789
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Wood"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      3.9,
+      0.0
+     ],
+     "size": [
+      5.1,
+      7.8,
+      2.1
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "DoorL",
+     "at": [
+      -2.33,
+      1.72,
+      0.99
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "open": [
+      0,
+      -110
+     ],
+     "kind": "turn"
+    },
+    {
+     "mesh": "DoorR",
+     "at": [
+      2.33,
+      1.72,
+      0.99
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "open": [
+      0,
+      110
+     ],
+     "kind": "turn"
+    },
+    {
+     "mesh": "Drawer",
+     "at": [
+      0.0,
+      1.0,
+      1.05
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "open": [
+      0,
+      1.4
+     ],
+     "kind": "slide"
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "attributes": {
+    "Kind": "Wood"
+   }
+  },
+  {
+   "name": "CeilingFan",
+   "file": "CeilingFan.fbx",
+   "group": "8 lamps",
+   "pivot": "hook in the ceiling",
+   "note": "Blades = own mesh, turns about the middle (0, y, 0). With a round lamp below",
+   "size": [
+    6.4364,
+    2.2701,
+    6.4364
+   ],
+   "low": [
+    -3.2182,
+    -2.2701,
+    -3.2182
+   ],
+   "high": [
+    3.2182,
+    0.0,
+    3.2182
+   ],
+   "triangles": 1514,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhThings",
+     "triangles": 894,
+     "size": [
+      1.3977,
+      2.2701,
+      1.4011
+     ],
+     "offset": [
+      0.0028,
+      -1.135,
+      -0.0048
+     ]
+    },
+    "Blades": {
+     "set": "Hs_PhThings",
+     "triangles": 620,
+     "size": [
+      6.4364,
+      0.3202,
+      6.4364
+     ],
+     "offset": [
+      0.0,
+      -1.7226,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhThings"
+   ],
+   "colliders": [],
+   "hinges": [
+    {
+     "mesh": "Blades",
+     "at": [
+      0.0,
+      -1.7226,
+      0.0
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "open": [
+      0,
+      360
+     ],
+     "kind": "spin"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      -2.3701,
+      0.0
+     ],
+     "kind": "bulb",
+     "color": [
+      255,
+      220,
+      176
+     ],
+     "range": 22,
+     "bright": 1.0,
+     "angle": 0
+    }
+   ],
+   "tags": [],
+   "attributes": {
+    "Kind": "Metal"
+   }
+  },
+  {
+   "name": "CeilingLamp",
+   "file": "CeilingLamp.fbx",
+   "group": "8 lamps",
+   "pivot": "at the ceiling, middle",
+   "note": "opal glass bowl of ordinary rooms. Bowl: Neon when it is on",
+   "size": [
+    1.68,
+    0.62,
+    1.6545
+   ],
+   "low": [
+    -0.84,
+    -0.62,
+    -0.8272
+   ],
+   "high": [
+    0.84,
+    0.0,
+    0.8272
+   ],
+   "triangles": 226,
+   "meshes": {
+    "Ring": {
+     "set": "Hs_Wood",
+     "triangles": 64,
+     "size": [
+      1.24,
+      0.1,
+      1.24
+     ],
+     "offset": [
+      0.0,
+      -0.05,
+      0.0
+     ]
+    },
+    "Bowl": {
+     "set": "Hs_Wood",
+     "triangles": 162,
+     "size": [
+      1.68,
+      0.54,
+      1.6545
+     ],
+     "offset": [
+      0.0,
+      -0.35,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Wood"
+   ],
+   "colliders": [],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      -0.75,
+      0.0
+     ],
+     "kind": "bulb",
+     "color": [
+      255,
+      216,
+      168
+     ],
+     "range": 26,
+     "bright": 1.5,
+     "angle": 0
+    }
+   ],
+   "tags": [
+    "breakable"
+   ],
+   "attributes": {
+    "Kind": "Glass"
+   }
+  },
+  {
+   "name": "DeskLamp",
+   "file": "DeskLamp.fbx",
+   "group": "8 lamps",
+   "pivot": "middle of the foot",
+   "note": "black arm lamp",
+   "size": [
+    0.5735,
+    2.5306,
+    1.7428
+   ],
+   "low": [
+    -0.2868,
+    0.0,
+    -0.8714
+   ],
+   "high": [
+    0.2868,
+    2.5306,
+    0.8714
+   ],
+   "triangles": 1967,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhThings",
+     "triangles": 1807,
+     "size": [
+      0.5735,
+      2.5306,
+      1.7428
+     ],
+     "offset": [
+      0.0,
+      1.2653,
+      0.0
+     ]
+    },
+    "Glow": {
+     "color": [
+      255,
+      224,
+      170
+     ],
+     "material": "Neon",
+     "triangles": 160,
+     "size": [
+      0.1857,
+      0.2649,
+      0.202
+     ],
+     "offset": [
+      0.037,
+      2.2216,
+      -0.5312
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhThings"
+   ],
+   "colliders": [],
+   "lights": [
+    {
+     "at": [
+      0.037,
+      2.2216,
+      -0.5312
+     ],
+     "kind": "bulb",
+     "color": [
+      255,
+      214,
+      160
+     ],
+     "range": 14,
+     "bright": 1.4,
+     "angle": 100,
+     "aim": [
+      0,
+      -1,
+      0
+     ]
+    }
+   ],
+   "tags": [],
+   "attributes": {
+    "Kind": "Metal"
+   }
+  },
+  {
+   "name": "FloorLamp",
+   "file": "FloorLamp.fbx",
+   "group": "8 lamps",
+   "pivot": "middle of the foot",
+   "note": "brass, linen shade",
+   "size": [
+    2.1,
+    5.6,
+    2.1
+   ],
+   "low": [
+    -1.05,
+    0.0,
+    -1.05
+   ],
+   "high": [
+    1.05,
+    5.6,
+    1.05
+   ],
+   "triangles": 392,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Wood",
+     "triangles": 216,
+     "size": [
+      1.48,
+      4.7,
+      1.48
+     ],
+     "offset": [
+      0.0,
+      2.35,
+      0.0
+     ]
+    },
+    "Shade": {
+     "set": "Hs_Wood",
+     "triangles": 128,
+     "size": [
+      2.1,
+      1.05,
+      2.1
+     ],
+     "offset": [
+      0.0,
+      5.075,
+      0.0
+     ]
+    },
+    "Bulb": {
+     "color": [
+      255,
+      210,
+      146
+     ],
+     "material": "Neon",
+     "triangles": 48,
+     "size": [
+      0.24,
+      0.312,
+      0.24
+     ],
+     "offset": [
+      0.0,
+      5.0,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Wood"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      2.4,
+      0.0
+     ],
+     "size": [
+      0.5,
+      4.8,
+      0.5
+     ],
+     "yaw": 0
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      5.0,
+      0.0
+     ],
+     "kind": "bulb",
+     "color": [
+      255,
+      206,
+      146
+     ],
+     "range": 22,
+     "bright": 1.4,
+     "angle": 0
+    }
+   ],
+   "tags": [
+    "breakable"
+   ],
+   "attributes": {
+    "Kind": "Metal"
+   }
+  },
+  {
+   "name": "LanternHall",
+   "file": "LanternHall.fbx",
+   "group": "8 lamps",
+   "pivot": "hook in the ceiling",
+   "note": "iron lantern for halls and stairs. The light hangs 2.6 below the hook",
+   "size": [
+    2.6098,
+    3.9548,
+    2.5655
+   ],
+   "low": [
+    -1.3049,
+    -3.9548,
+    -1.2827
+   ],
+   "high": [
+    1.3049,
+    0.0,
+    1.2827
+   ],
+   "triangles": 2365,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhDeco",
+     "triangles": 2296,
+     "size": [
+      2.6098,
+      3.9548,
+      2.5655
+     ],
+     "offset": [
+      0.0,
+      -1.9774,
+      0.0
+     ]
+    },
+    "Glass": {
+     "color": [
+      255,
+      222,
+      170
+     ],
+     "material": "Glass",
+     "transparency": 0.55,
+     "triangles": 10,
+     "size": [
+      2.1844,
+      1.1384,
+      2.2968
+     ],
+     "offset": [
+      -0.1051,
+      -3.0053,
+      0.0173
+     ]
+    },
+    "Glow": {
+     "color": [
+      255,
+      208,
+      140
+     ],
+     "material": "Neon",
+     "triangles": 59,
+     "size": [
+      0.4212,
+      0.4827,
+      0.4248
+     ],
+     "offset": [
+      -0.0161,
+      -2.3766,
+      0.0037
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhDeco"
+   ],
+   "colliders": [],
+   "lights": [
+    {
+     "at": [
+      -0.0161,
+      -2.3766,
+      0.0037
+     ],
+     "kind": "bulb",
+     "color": [
+      255,
+      206,
+      146
+     ],
+     "range": 24,
+     "bright": 1.6,
+     "angle": 0
+    }
+   ],
+   "tags": [],
+   "attributes": {
+    "Kind": "Metal"
+   }
+  },
+  {
+   "name": "TableLamp",
+   "file": "TableLamp.fbx",
+   "group": "8 lamps",
+   "pivot": "middle of the foot",
+   "note": "glazed foot, linen shade",
+   "size": [
+    1.72,
+    2.47,
+    1.6769
+   ],
+   "low": [
+    -0.86,
+    0.0,
+    -0.8384
+   ],
+   "high": [
+    0.86,
+    2.47,
+    0.8384
+   ],
+   "triangles": 465,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Wood",
+     "triangles": 305,
+     "size": [
+      0.92,
+      1.76,
+      0.8969
+     ],
+     "offset": [
+      0.0,
+      0.88,
+      0.0
+     ]
+    },
+    "Shade": {
+     "set": "Hs_Wood",
+     "triangles": 112,
+     "size": [
+      1.72,
+      0.95,
+      1.6769
+     ],
+     "offset": [
+      0.0,
+      1.995,
+      0.0
+     ]
+    },
+    "Bulb": {
+     "color": [
+      255,
+      210,
+      146
+     ],
+     "material": "Neon",
+     "triangles": 48,
+     "size": [
+      0.24,
+      0.312,
+      0.24
+     ],
+     "offset": [
+      0.0,
+      1.95,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Wood"
+   ],
+   "colliders": [],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      1.95,
+      0.0
+     ],
+     "kind": "bulb",
+     "color": [
+      255,
+      206,
+      146
+     ],
+     "range": 16,
+     "bright": 1.2,
+     "angle": 0
+    }
+   ],
+   "tags": [
+    "breakable"
+   ],
+   "attributes": {
+    "Kind": "Metal"
+   }
+  },
+  {
+   "name": "WallCandles",
+   "file": "WallCandles.fbx",
+   "group": "8 lamps",
+   "pivot": "at the wall (+z = room)",
+   "note": "forged bracket with two electric candles for the mansion. Hang it 6 high",
+   "size": [
+    1.52,
+    1.55,
+    0.6702
+   ],
+   "low": [
+    -0.76,
+    -0.75,
+    0.0
+   ],
+   "high": [
+    0.76,
+    0.8,
+    0.6702
+   ],
+   "triangles": 605,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Wood",
+     "triangles": 557,
+     "size": [
+      1.52,
+      1.55,
+      0.6702
+     ],
+     "offset": [
+      0.0,
+      0.025,
+      0.3351
+     ]
+    },
+    "Bulb": {
+     "color": [
+      255,
+      210,
+      146
+     ],
+     "material": "Neon",
+     "triangles": 48,
+     "size": [
+      1.23,
+      0.26,
+      0.0953
+     ],
+     "offset": [
+      0.0,
+      0.6,
+      0.48
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Wood"
+   ],
+   "colliders": [],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      0.56,
+      0.5
+     ],
+     "kind": "candle",
+     "color": [
+      255,
+      186,
+      112
+     ],
+     "range": 18,
+     "bright": 1.2,
+     "angle": 0
+    }
+   ],
+   "tags": [
+    "breakable"
+   ],
+   "attributes": {
+    "Kind": "Metal"
+   }
+  },
+  {
+   "name": "WallLampHome",
+   "file": "WallLampHome.fbx",
+   "group": "8 lamps",
+   "pivot": "at the wall (+z = room)",
+   "note": "brass arm, small shade. Hang it 5.4 high",
+   "size": [
+    0.84,
+    0.99,
+    0.86
+   ],
+   "low": [
+    -0.42,
+    -0.31,
+    0.0
+   ],
+   "high": [
+    0.42,
+    0.68,
+    0.86
+   ],
+   "triangles": 350,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Wood",
+     "triangles": 206,
+     "size": [
+      0.34,
+      0.62,
+      0.54
+     ],
+     "offset": [
+      0.0,
+      0.0,
+      0.27
+     ]
+    },
+    "Shade": {
+     "set": "Hs_Wood",
+     "triangles": 96,
+     "size": [
+      0.84,
+      0.52,
+      0.84
+     ],
+     "offset": [
+      0.0,
+      0.42,
+      0.44
+     ]
+    },
+    "Bulb": {
+     "color": [
+      255,
+      210,
+      146
+     ],
+     "material": "Neon",
+     "triangles": 48,
+     "size": [
+      0.16,
+      0.208,
+      0.16
+     ],
+     "offset": [
+      0.0,
+      0.4,
+      0.44
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Wood"
+   ],
+   "colliders": [],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      0.4,
+      0.44
+     ],
+     "kind": "bulb",
+     "color": [
+      255,
+      206,
+      146
+     ],
+     "range": 14,
+     "bright": 1.0,
+     "angle": 0
+    }
+   ],
+   "tags": [
+    "breakable"
+   ],
+   "attributes": {
+    "Kind": "Metal"
+   }
+  },
+  {
+   "name": "WallLantern",
+   "file": "WallLantern.fbx",
+   "group": "8 lamps",
+   "pivot": "at the wall, middle (+z = away from the wall)",
+   "note": "iron lantern for gate pillars, porch, courtyard",
+   "size": [
+    0.7945,
+    3.4608,
+    1.6658
+   ],
+   "low": [
+    -0.3973,
+    -1.7304,
+    0.0
+   ],
+   "high": [
+    0.3973,
+    1.7304,
+    1.6658
+   ],
+   "triangles": 2334,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhDeco",
+     "triangles": 2193,
+     "size": [
+      0.7945,
+      3.4608,
+      1.6658
+     ],
+     "offset": [
+      0.0,
+      0.0,
+      0.8329
+     ]
+    },
+    "Glass": {
+     "color": [
+      255,
+      222,
+      170
+     ],
+     "material": "Glass",
+     "transparency": 0.55,
+     "triangles": 82,
+     "size": [
+      0.7183,
+      0.7686,
+      0.7174
+     ],
+     "offset": [
+      -0.0005,
+      0.5978,
+      1.2679
+     ]
+    },
+    "Glow": {
+     "color": [
+      255,
+      208,
+      140
+     ],
+     "material": "Neon",
+     "triangles": 59,
+     "size": [
+      0.1244,
+      0.1537,
+      0.1244
+     ],
+     "offset": [
+      -0.0008,
+      0.4752,
+      1.2682
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhDeco"
+   ],
+   "colliders": [],
+   "lights": [
+    {
+     "at": [
+      -0.0008,
+      0.4752,
+      1.2682
+     ],
+     "kind": "barn",
+     "color": [
+      255,
+      200,
+      136
+     ],
+     "range": 24,
+     "bright": 1.6,
+     "angle": 0
+    }
+   ],
+   "tags": [],
+   "attributes": {
+    "Kind": "Metal"
+   }
+  },
+  {
+   "name": "BrassPot",
+   "file": "BrassPot.fbx",
+   "group": "9 kitchen",
+   "pivot": "middle of the foot",
+   "note": "old brass pot",
+   "size": [
+    1.0051,
+    0.9639,
+    1.0022
+   ],
+   "low": [
+    -0.5026,
+    0.0,
+    -0.5011
+   ],
+   "high": [
+    0.5026,
+    0.9639,
+    0.5011
+   ],
+   "triangles": 699,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhDeco",
+     "triangles": 699,
+     "size": [
+      1.0051,
+      0.9639,
+      1.0022
+     ],
+     "offset": [
+      0.0,
+      0.4819,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhDeco"
+   ],
+   "colliders": [],
+   "tags": [],
+   "attributes": {
+    "Kind": "Metal"
+   }
+  },
+  {
+   "name": "CookingPot",
+   "file": "CookingPot.fbx",
+   "group": "9 kitchen",
+   "pivot": "middle of the foot",
+   "note": "enamel pot with a loose lid",
+   "size": [
+    1.1372,
+    0.7743,
+    0.7813
+   ],
+   "low": [
+    -0.5686,
+    0.0,
+    -0.3906
+   ],
+   "high": [
+    0.5686,
+    0.7743,
+    0.3906
+   ],
+   "triangles": 1320,
+   "meshes": {
+    "Base": {
+     "set": "Hs_PhDeco",
+     "triangles": 900,
+     "size": [
+      1.1372,
+      0.5712,
+      0.7806
+     ],
+     "offset": [
+      0.0,
+      0.2856,
+      -0.0003
+     ]
+    },
+    "Lid": {
+     "set": "Hs_PhDeco",
+     "triangles": 420,
+     "size": [
+      0.7823,
+      0.2155,
+      0.7785
+     ],
+     "offset": [
+      -0.0013,
+      0.6665,
+      0.0014
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhDeco"
+   ],
+   "colliders": [],
+   "tags": [],
+   "attributes": {
+    "Kind": "Metal"
+   }
+  },
+  {
+   "name": "Fridge",
+   "file": "Fridge.fbx",
+   "group": "9 kitchen",
+   "pivot": "middle of the foot, back at the wall (+z = room)",
+   "note": "old round fridge, empty inside, shelves; light behind the door",
+   "size": [
+    2.5,
+    5.88,
+    2.33
+   ],
+   "low": [
+    -1.25,
+    0.02,
+    0.0
+   ],
+   "high": [
+    1.25,
+    5.9,
+    2.33
+   ],
+   "triangles": 392,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Kitchen",
+     "triangles": 70,
+     "size": [
+      2.5,
+      5.88,
+      1.8
+     ],
+     "offset": [
+      0.0,
+      2.96,
+      0.9
+     ]
+    },
+    "Door": {
+     "set": "Hs_Kitchen",
+     "triangles": 322,
+     "size": [
+      2.5,
+      5.65,
+      0.87
+     ],
+     "offset": [
+      0.0,
+      3.065,
+      1.895
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Kitchen"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      2.95,
+      0.9
+     ],
+     "size": [
+      2.5,
+      5.9,
+      1.8
+     ],
+     "yaw": 0
+    },
+    {
+     "mesh": "Door",
+     "at": [
+      0.0,
+      3.05,
+      1.95
+     ],
+     "size": [
+      2.5,
+      5.7,
+      0.3
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Door",
+     "at": [
+      -1.25,
+      0.0,
+      1.8
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "open": [
+      0,
+      -105
+     ],
+     "kind": "turn"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      5.2,
+      1.2
+     ],
+     "kind": "bulb",
+     "color": [
+      226,
+      240,
+      255
+     ],
+     "range": 8,
+     "bright": 0.8,
+     "angle": 0,
+     "note": "only with open door"
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "attributes": {
+    "Kind": "Metal"
+   }
+  },
+  {
+   "name": "Kettle",
+   "file": "Kettle.fbx",
+   "group": "9 kitchen",
+   "pivot": "middle of the foot",
+   "note": "old metal kettle",
+   "size": [
+    1.0197,
+    0.9657,
+    0.7804
+   ],
+   "low": [
+    -0.5099,
+    0.0,
+    -0.3902
+   ],
+   "high": [
+    0.5099,
+    0.9657,
+    0.3902
+   ],
+   "triangles": 1275,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhThings",
+     "triangles": 1275,
+     "size": [
+      1.0197,
+      0.9657,
+      0.7804
+     ],
+     "offset": [
+      0.0,
+      0.4828,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhThings"
+   ],
+   "colliders": [],
+   "tags": [],
+   "attributes": {
+    "Kind": "Metal"
+   }
+  },
+  {
+   "name": "KitchenBase",
+   "file": "KitchenBase.fbx",
+   "group": "9 kitchen",
+   "pivot": "at the wall, middle, foot (+z = room)",
+   "note": "cupboard with two doors, 3 wide",
+   "size": [
+    3.0,
+    2.9,
+    2.306
+   ],
+   "low": [
+    -1.5,
+    0.0,
+    -0.01
+   ],
+   "high": [
+    1.5,
+    2.9,
+    2.296
+   ],
+   "triangles": 272,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Kitchen",
+     "triangles": 64,
+     "size": [
+      3.0,
+      2.9,
+      2.26
+     ],
+     "offset": [
+      0.0,
+      1.45,
+      1.12
+     ]
+    },
+    "DoorL": {
+     "set": "Hs_Kitchen",
+     "triangles": 104,
+     "size": [
+      1.47,
+      2.38,
+      0.226
+     ],
+     "offset": [
+      -0.75,
+      1.53,
+      2.183
+     ]
+    },
+    "DoorR": {
+     "set": "Hs_Kitchen",
+     "triangles": 104,
+     "size": [
+      1.47,
+      2.38,
+      0.226
+     ],
+     "offset": [
+      0.75,
+      1.53,
+      2.183
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Kitchen"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.45,
+      1.1
+     ],
+     "size": [
+      3.0,
+      2.9,
+      2.2
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "DoorL",
+     "at": [
+      -1.485,
+      0.34,
+      2.12
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "open": [
+      0,
+      -110
+     ],
+     "kind": "turn"
+    },
+    {
+     "mesh": "DoorR",
+     "at": [
+      1.485,
+      0.34,
+      2.12
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "open": [
+      0,
+      110
+     ],
+     "kind": "turn"
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "attributes": {
+    "Kind": "Wood"
+   }
+  },
+  {
+   "name": "KitchenCorner",
+   "file": "KitchenCorner.fbx",
+   "group": "9 kitchen",
+   "pivot": "at the wall, middle, foot (+z = room)",
+   "note": "closed corner piece, 2.2 wide, next unit turned by 90 degrees fits at its front",
+   "size": [
+    2.2,
+    2.9,
+    2.26
+   ],
+   "low": [
+    -1.1,
+    0.0,
+    -0.01
+   ],
+   "high": [
+    1.1,
+    2.9,
+    2.25
+   ],
+   "triangles": 64,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Kitchen",
+     "triangles": 64,
+     "size": [
+      2.2,
+      2.9,
+      2.26
+     ],
+     "offset": [
+      0.0,
+      1.45,
+      1.12
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Kitchen"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.45,
+      1.1
+     ],
+     "size": [
+      2.2,
+      2.9,
+      2.2
+     ],
+     "yaw": 0
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "attributes": {
+    "Kind": "Wood"
+   }
+  },
+  {
+   "name": "KitchenDrawers",
+   "file": "KitchenDrawers.fbx",
+   "group": "9 kitchen",
+   "pivot": "at the wall, middle, foot (+z = room)",
+   "note": "three drawers, 1.8 wide",
+   "size": [
+    1.8,
+    2.9,
+    2.3025
+   ],
+   "low": [
+    -0.9,
+    0.0,
+    -0.01
+   ],
+   "high": [
+    0.9,
+    2.9,
+    2.2925
+   ],
+   "triangles": 328,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Kitchen",
+     "triangles": 64,
+     "size": [
+      1.8,
+      2.9,
+      2.26
+     ],
+     "offset": [
+      0.0,
+      1.45,
+      1.12
+     ]
+    },
+    "Drawer1": {
+     "set": "Hs_Kitchen",
+     "triangles": 88,
+     "size": [
+      1.74,
+      0.78,
+      1.8225
+     ],
+     "offset": [
+      0.0,
+      0.75,
+      1.3813
+     ]
+    },
+    "Drawer2": {
+     "set": "Hs_Kitchen",
+     "triangles": 88,
+     "size": [
+      1.74,
+      0.78,
+      1.8225
+     ],
+     "offset": [
+      0.0,
+      1.555,
+      1.3813
+     ]
+    },
+    "Drawer3": {
+     "set": "Hs_Kitchen",
+     "triangles": 88,
+     "size": [
+      1.74,
+      0.78,
+      1.8225
+     ],
+     "offset": [
+      0.0,
+      2.36,
+      1.3813
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Kitchen"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.45,
+      1.1
+     ],
+     "size": [
+      1.8,
+      2.9,
+      2.2
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Drawer1",
+     "at": [
+      0.0,
+      0.75,
+      2.12
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "open": [
+      0,
+      1.3
+     ],
+     "kind": "slide"
+    },
+    {
+     "mesh": "Drawer2",
+     "at": [
+      0.0,
+      1.555,
+      2.12
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "open": [
+      0,
+      1.3
+     ],
+     "kind": "slide"
+    },
+    {
+     "mesh": "Drawer3",
+     "at": [
+      0.0,
+      2.36,
+      2.12
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "open": [
+      0,
+      1.3
+     ],
+     "kind": "slide"
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "attributes": {
+    "Kind": "Wood"
+   }
+  },
+  {
+   "name": "KitchenSink",
+   "file": "KitchenSink.fbx",
+   "group": "9 kitchen",
+   "pivot": "at the wall, middle, foot (+z = room)",
+   "note": "steel sink and tap, 3.6 wide",
+   "size": [
+    3.6,
+    3.9885,
+    2.306
+   ],
+   "low": [
+    -1.8,
+    0.0,
+    -0.01
+   ],
+   "high": [
+    1.8,
+    3.9885,
+    2.296
+   ],
+   "triangles": 865,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Kitchen",
+     "triangles": 657,
+     "size": [
+      3.6,
+      3.9885,
+      2.26
+     ],
+     "offset": [
+      0.0,
+      1.9943,
+      1.12
+     ]
+    },
+    "DoorL": {
+     "set": "Hs_Kitchen",
+     "triangles": 104,
+     "size": [
+      1.77,
+      2.38,
+      0.226
+     ],
+     "offset": [
+      -0.9,
+      1.53,
+      2.183
+     ]
+    },
+    "DoorR": {
+     "set": "Hs_Kitchen",
+     "triangles": 104,
+     "size": [
+      1.77,
+      2.38,
+      0.226
+     ],
+     "offset": [
+      0.9,
+      1.53,
+      2.183
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Kitchen"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.45,
+      1.1
+     ],
+     "size": [
+      3.6,
+      2.9,
+      2.2
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "DoorL",
+     "at": [
+      -1.785,
+      0.34,
+      2.12
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "open": [
+      0,
+      -110
+     ],
+     "kind": "turn"
+    },
+    {
+     "mesh": "DoorR",
+     "at": [
+      1.785,
+      0.34,
+      2.12
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "open": [
+      0,
+      110
+     ],
+     "kind": "turn"
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "attributes": {
+    "Kind": "Wood"
+   }
+  },
+  {
+   "name": "KitchenWall",
+   "file": "KitchenWall.fbx",
+   "group": "9 kitchen",
+   "pivot": "at the wall, middle, lower edge (+z = room)",
+   "note": "wall cupboard, 3 wide, hang it 4.6 high",
+   "size": [
+    3.0,
+    2.4,
+    1.326
+   ],
+   "low": [
+    -1.5,
+    0.0,
+    0.0
+   ],
+   "high": [
+    1.5,
+    2.4,
+    1.326
+   ],
+   "triangles": 250,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Kitchen",
+     "triangles": 42,
+     "size": [
+      3.0,
+      2.4,
+      1.1
+     ],
+     "offset": [
+      0.0,
+      1.2,
+      0.55
+     ]
+    },
+    "DoorL": {
+     "set": "Hs_Kitchen",
+     "triangles": 104,
+     "size": [
+      1.47,
+      2.34,
+      0.226
+     ],
+     "offset": [
+      -0.75,
+      1.2,
+      1.213
+     ]
+    },
+    "DoorR": {
+     "set": "Hs_Kitchen",
+     "triangles": 104,
+     "size": [
+      1.47,
+      2.34,
+      0.226
+     ],
+     "offset": [
+      0.75,
+      1.2,
+      1.213
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Kitchen"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.2,
+      0.55
+     ],
+     "size": [
+      3.0,
+      2.4,
+      1.1
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "DoorL",
+     "at": [
+      -1.485,
+      0.03,
+      1.15
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "open": [
+      0,
+      -110
+     ],
+     "kind": "turn"
+    },
+    {
+     "mesh": "DoorR",
+     "at": [
+      1.485,
+      0.03,
+      1.15
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "open": [
+      0,
+      110
+     ],
+     "kind": "turn"
+    }
+   ],
+   "tags": [],
+   "attributes": {
+    "Kind": "Wood"
+   }
+  },
+  {
+   "name": "Microwave",
+   "file": "Microwave.fbx",
+   "group": "9 kitchen",
+   "pivot": "middle of the foot, looks to +z",
+   "note": "brown microwave oven",
+   "size": [
+    2.2184,
+    1.0869,
+    1.5407
+   ],
+   "low": [
+    -1.1092,
+    0.0,
+    -0.7703
+   ],
+   "high": [
+    1.1092,
+    1.0869,
+    0.7703
+   ],
+   "triangles": 1349,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhThings",
+     "triangles": 1279,
+     "size": [
+      2.2184,
+      1.0869,
+      1.5407
+     ],
+     "offset": [
+      0.0,
+      0.5434,
+      0.0
+     ]
+    },
+    "Glass": {
+     "color": [
+      20,
+      22,
+      22
+     ],
+     "material": "Glass",
+     "transparency": 0.35,
+     "triangles": 70,
+     "size": [
+      1.7705,
+      0.6608,
+      0.0058
+     ],
+     "offset": [
+      0.0204,
+      0.6173,
+      0.6849
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhThings"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.5434,
+      0.0
+     ],
+     "size": [
+      2.2184,
+      1.0869,
+      1.5407
+     ],
+     "yaw": 0
+    }
+   ],
+   "tags": [],
+   "attributes": {
+    "Kind": "Metal"
+   }
+  },
+  {
+   "name": "Stove",
+   "file": "Stove.fbx",
+   "group": "9 kitchen",
+   "pivot": "middle of the foot, looks to +z",
+   "note": "electric cooker, 2.9 high like the kitchen row",
+   "size": [
+    2.2048,
+    2.8602,
+    2.1534
+   ],
+   "low": [
+    -1.1024,
+    0.0,
+    -1.0767
+   ],
+   "high": [
+    1.1024,
+    2.8602,
+    1.0767
+   ],
+   "triangles": 2119,
+   "meshes": {
+    "Body": {
+     "set": "Hs_PhThings",
+     "triangles": 1439,
+     "size": [
+      2.2,
+      2.8602,
+      2.058
+     ],
+     "offset": [
+      0.0,
+      1.4301,
+      -0.0477
+     ]
+    },
+    "DoorOven": {
+     "set": "Hs_PhThings",
+     "triangles": 420,
+     "size": [
+      2.2048,
+      1.2301,
+      0.2718
+     ],
+     "offset": [
+      0.0,
+      1.7997,
+      0.9408
+     ]
+    },
+    "DoorLow": {
+     "set": "Hs_PhThings",
+     "triangles": 260,
+     "size": [
+      2.2048,
+      0.8269,
+      0.27
+     ],
+     "offset": [
+      0.0,
+      0.7421,
+      0.9372
+     ]
+    }
+   },
+   "textures": [
+    "Hs_PhThings"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.4301,
+      -0.0477
+     ],
+     "size": [
+      2.2,
+      2.8602,
+      2.058
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "DoorOven",
+     "at": [
+      0.0,
+      1.1846,
+      0.905
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "open": [
+      0,
+      85
+     ],
+     "kind": "turn"
+    }
+   ],
+   "tags": [],
+   "attributes": {
+    "Kind": "Metal"
+   }
   }
- ]
+ ],
+ "surfaces": {
+  "Hs_T_Lime": {
+   "C": "tex/Hs_T_Lime_C.jpg",
+   "N": "tex/Hs_T_Lime_N.jpg",
+   "R": "tex/Hs_T_Lime_R.png",
+   "studs": 13,
+   "base": "Plaster",
+   "use": "walls of the mansion and garden walls: lime wash on thick walls. Can be tinted"
+  },
+  "Hs_T_Room": {
+   "C": "tex/Hs_T_Room_C.jpg",
+   "N": "tex/Hs_T_Room_N.jpg",
+   "R": "tex/Hs_T_Room_R.png",
+   "studs": 8,
+   "base": "Plaster",
+   "use": "painted plaster of ordinary rooms. Tint it: sea green, ochre, dirty pink"
+  },
+  "Hs_T_Peeled": {
+   "C": "tex/Hs_T_Peeled_C.jpg",
+   "N": "tex/Hs_T_Peeled_N.jpg",
+   "R": "tex/Hs_T_Peeled_R.png",
+   "studs": 9,
+   "base": "Plaster",
+   "use": "plaster that falls off the brick: cellar, burnt shop, back yard"
+  },
+  "Hs_T_FloorWood": {
+   "C": "tex/Hs_T_FloorWood_C.jpg",
+   "N": "tex/Hs_T_FloorWood_N.jpg",
+   "R": "tex/Hs_T_FloorWood_R.png",
+   "studs": 7,
+   "base": "WoodPlanks",
+   "use": "worn boards for ordinary rooms and upper floors"
+  },
+  "Hs_T_FloorClay": {
+   "C": "tex/Hs_T_FloorClay_C.jpg",
+   "N": "tex/Hs_T_FloorClay_N.jpg",
+   "R": "tex/Hs_T_FloorClay_R.png",
+   "studs": 6,
+   "base": "Slate",
+   "use": "clay tiles: mansion, patio, balcony"
+  },
+  "Hs_T_FloorCheck": {
+   "C": "tex/Hs_T_FloorCheck_C.jpg",
+   "N": "tex/Hs_T_FloorCheck_N.jpg",
+   "R": "tex/Hs_T_FloorCheck_R.png",
+   "studs": 10,
+   "base": "Marble",
+   "use": "checkered marble for the hall of the mansion"
+  },
+  "Hs_T_Ceiling": {
+   "C": "tex/Hs_T_Ceiling_C.jpg",
+   "N": "tex/Hs_T_Ceiling_N.jpg",
+   "R": "tex/Hs_T_Ceiling_R.png",
+   "studs": 6.4,
+   "base": "WoodPlanks",
+   "use": "boards between ceiling beams"
+  },
+  "Hs_T_Talavera": {
+   "C": "tex/Hs_T_Talavera_C.jpg",
+   "N": "tex/Hs_T_Talavera_N.jpg",
+   "R": "tex/Hs_T_Talavera_R.png",
+   "studs": 4.4,
+   "base": "Marble",
+   "use": "painted tiles: kitchen band, bath, fountain, stair risers"
+  },
+  "Hs_T_TileWhite": {
+   "C": "tex/Hs_T_TileWhite_C.jpg",
+   "N": "tex/Hs_T_TileWhite_N.jpg",
+   "R": "tex/Hs_T_TileWhite_R.png",
+   "studs": 4,
+   "base": "Marble",
+   "use": "old white tiles: kitchen and bath of ordinary houses"
+  },
+  "Hs_T_Wallpaper": {
+   "C": "tex/Hs_T_Wallpaper_C.jpg",
+   "N": "tex/Hs_T_Wallpaper_N.jpg",
+   "R": "tex/Hs_T_Wallpaper_R.png",
+   "studs": 8,
+   "base": "Plaster",
+   "use": "faded wallpaper of old flats and the money house"
+  }
+ }
 }

@@ -7,13 +7,9 @@ from concurrent.futures import ThreadPoolExecutor
 WORK = os.environ.get('HIT_WORK_MONEY', '/tmp/claude-0/s/397983799441/scratchpad/work_models/money')
 SRC = WORK + '/src'
 H = {'User-Agent': 'Mozilla/5.0 (generic client)'}
-TEX = ('wood_table_worn wood_cabinet_worn_long fine_grained_wood kitchen_wood plywood old_planks_02 '
-       'sandstone_blocks_08 sandstone_cracks worn_plaster_wall rough_plaster_broken '
-       'concrete_wall_006 concrete_layers_02 dirty_concrete '
-       'rough_linen velour_velvet cotton_jersey poly_wool_herringbone brown_leather '
-       'blue_metal_plate green_metal_rust metal_plate_02 rusty_metal_04').split()
-MODELS = ('metal_office_desk plastic_container brass_candleholders lantern_chandelier_01 korean_fire_extinguisher_01 '
-          'WetFloorSign_01 CashRegister_01 desk_lamp_arm_01').split()
+TEX = ('wood_table_worn wood_cabinet_worn_long plywood sandstone_cracks worn_plaster_wall rough_plaster_broken concrete_wall_006 concrete_layers_02 '
+       'rough_linen velour_velvet cotton_jersey poly_wool_herringbone brown_leather blue_metal_plate green_metal_rust rusty_metal_04').split()
+MODELS = 'plastic_container brass_candleholders korean_fire_extinguisher_01 WetFloorSign_01'.split()
 
 
 def get(u):

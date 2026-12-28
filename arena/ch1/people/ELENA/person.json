@@ -3,16 +3,16 @@
  "about": "late 30s, she is UNKNOWN",
  "woman": true,
  "skin": [206, 160, 130],
- "face": {"seed": 31, "iris": [92, 84, 58], "bcol": [44, 32, 27], "bags": 0.42, "lines": 0.26, "frown": 0.25},
+ "face": {"seed": 31, "tilt": 0.055, "bcol": [40, 29, 25], "bag": 1, "drop": -0.02},
  "hair": {"style": "tied", "color": [44, 33, 28], "tie": "tail", "loose": 4},
  "wear": [
-  {"type": "turtle", "color": [30, 30, 33]},
-  {"type": "coat", "color": [74, 75, 80], "dirt": 0.25}
+  {"type": "turtle", "color": [32, 32, 35]},
+  {"type": "coat", "color": [76, 77, 82], "dirt": 0.2}
  ],
- "bottom": {"type": "jeans", "color": [44, 50, 66], "worn": 0.35, "thread": [104, 84, 60]},
- "belt": {"color": [40, 30, 26], "buckle": "steel", "size": [0.22, 0.17]},
- "shoes": {"type": "chelsea", "color": [42, 36, 34], "worn": 0.5},
+ "bottom": {"type": "jeans", "color": [44, 50, 66], "worn": 0.35, "thread": [104, 84, 60], "turnup": 0},
+ "belt": {"color": [40, 30, 26], "buckle": "steel", "size": [0.24, 0.17]},
+ "shoes": {"type": "chelsea", "color": [50, 42, 38], "worn": 0.4},
  "extras": [
-  {"type": "chain", "metal": "steel", "on": "inner", "off": 0.05, "low": 0.40, "wide": 0.20, "r": 0.008, "hangs": "ring"}
+  {"type": "chain", "metal": "steel", "on": "inner", "low": 0.42, "wide": 0.20, "r": 0.0095, "hangs": "ring"}
  ]
 }

@@ -1,5 +1,10 @@
 -- THE HIT: the one pair of bare arms you see (ReplicatedStorage.Arms, only on the client). Fists, knife, choke, phone, hand jobs and the film show their hands through it.
 -- Two blocks of the old Roblox arm, exactly as they always were. A third one for the moves from behind (a second piece of my own arm).
+--   Arms.pose(who, right, left, o)   every frame at 203, see below. Only the owner of the arms (Control) is drawn
+--   Arms.block(hand, back, scale, roll) -> CFrame of the block between two points
+--   Arms.rest = { R = { hand, back, roll }, L = ... }   where the normal hands are now (eye space). Whoever draws them (fists, knife) writes it every frame, also while somebody else has the arms
+--   Arms.ready 0..1, Arms.near 0.45..1   the takedown writes them, whoever draws the normal hands obeys: ready = somebody can be grabbed, the hands come up a little (by a spring, 2.4 Hz);
+--                                        near = I stand right behind his back: the hands are drawn so much smaller and nearer to the eye, on the screen it is the same, but they are not inside of him
 local RunService = game:GetService("RunService")
 local Control = require(script.Parent:WaitForChild("Control"))
 
@@ -26,6 +31,7 @@ local R, L, X = block("AKM_RightArm"), block("AKM_LeftArm"), block("AKM_ExtraArm
 local function rest(hand, dir, roll)
 	return { hand, hand + dir.Unit * Arms.SIZE.Y, roll }
 end
+Arms.ready, Arms.near = 0, 1
 Arms.rest = {
 	R = rest(Vector3.new(0.6, -0.62, -1.5), Vector3.new(0.42, -0.95, 1.15), -18),
 	L = rest(Vector3.new(-0.56, -0.56, -1.62), Vector3.new(-0.45, -0.95, 1.1), 18),

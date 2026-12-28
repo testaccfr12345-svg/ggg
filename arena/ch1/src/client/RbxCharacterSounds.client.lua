@@ -1,32 +1,51 @@
--- THE HIT: the player's own footsteps (StarterPlayerScripts). It has this name on purpose: a script called like that replaces Roblox's own running sounds.
+-- THE HIT: the player's own feet (StarterPlayerScripts). It has this name on purpose: a script called like that replaces Roblox's own running sounds.
+-- It also wakes up the sound of the place (City), so that a map sounds without anybody calling it.
 local Players = game:GetService("Players")
+local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local Steps = require(game:GetService("ReplicatedStorage"):WaitForChild("Steps"))
+local Mix = require(RS:WaitForChild("Mix"))
+local Steps = require(RS:WaitForChild("Steps"))
+require(RS:WaitForChild("City"))
 
 local player = Players.LocalPlayer
 local function rate(v) -- steps per second, the same rhythm as the camera and the gun (PlayerController)
 	return v <= 6 and 1.4 * v / 6 or v <= 12 and 1.4 + (v - 6) / 12 or 1.9 + (v - 12) * 0.1
+end
+local down = RaycastParams.new()
+down.FilterType, down.IgnoreWater = Enum.RaycastFilterType.Exclude, false
+local function floor(c, root) -- the part under him: it may say what it is
+	down.FilterDescendantsInstances = { c, workspace.CurrentCamera }
+	local hit = workspace:Raycast(root.Position, Vector3.new(0, -4.5, 0), down)
+	return hit and hit.Instance or nil
 end
 local phase, fall, air = 0, 0, false
 RunService.Heartbeat:Connect(function(dt)
 	local c = player.Character
 	local hum = c and c:FindFirstChildOfClass("Humanoid")
 	local root = c and c:FindFirstChild("HumanoidRootPart")
-	if not (hum and root) or hum.Health <= 0 then
+	if not (hum and root) or hum.Health <= 0 or hum.Sit or root.Anchored then
+		air, fall = false, 0
 		return
 	end
 	local v = root.AssemblyLinearVelocity
 	local ground = hum.FloorMaterial
+	local quiet = player:GetAttribute("Crouch") == true
 	if ground == Enum.Material.Air then
+		if not air and v.Y > 20 then -- he pushes himself off
+			Mix.at(nil, "cloth_grab", { loud = 0.35 })
+		end
 		air, fall = true, math.max(fall, -v.Y)
 		return
 	end
-	local quiet = player:GetAttribute("Crouch") == true
 	if air then -- lands on both feet
 		air = false
 		if fall > 12 then
-			Steps.mine(ground, math.clamp(0.6 + fall / 60, 0.7, 1.7), true)
+			Steps.mine(ground, math.clamp(0.6 + fall / 60, 0.7, 1.7), true, floor(c, root))
 			phase = 0.4
+			if fall > 52 then -- from high up: his whole weight comes after it
+				Mix.at(nil, "fight_fall", { loud = math.clamp((fall - 40) / 60, 0.2, 0.7), now = true })
+				Mix.at(nil, "cloth_grab", { loud = 0.6, now = true })
+			end
 		end
 		fall = 0
 	end
@@ -38,6 +57,6 @@ RunService.Heartbeat:Connect(function(dt)
 	phase += dt * rate(speed)
 	if phase >= 1 then
 		phase -= 1
-		Steps.mine(ground, quiet and 0.22 or speed > 15 and 1 or 0.62)
+		Steps.mine(ground, quiet and 0.22 or speed > 15 and 1 or 0.62, false, floor(c, root))
 	end
 end)

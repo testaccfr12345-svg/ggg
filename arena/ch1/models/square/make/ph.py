@@ -22,11 +22,11 @@ def field(a, name, px, asset, stem=None, tone=None, rough=(1, 0), sat=1.0, patch
 def raw(f): return np.load(f'{WORK}/ph/{f}.npy', allow_pickle=True)[0]
 
 
-def shape(a, f, chart, scale=1.0, at=(0, 0, 0), rot=None, only=None, drop=None, into=None, zero=None):
+def shape(a, f, chart, scale=1.0, at=(0, 0, 0), rot=None, only=None, drop=None, into=None, zero=None, fit=False):
     """triangles of one file. only / drop = words in the material name; zero = 'foot' (middle of the foot at 0) or 'middle'"""
     q = raw(f); s = into or Shape(a); keep = np.array([(not only or any(w in q['mats'][m] for w in only)) and not (drop and any(w in q['mats'][m] for w in drop)) for m in q['mat']]); v = q['v'].copy(); R = I3 if rot is None else rot; ids = q['ids'][keep]; v = v @ R.T
     if zero: u = v[np.unique(ids)]; lo, hi = u.min(0), u.max(0); v = v - np.array([(lo[0] + hi[0]) / 2, lo[1] if zero == 'foot' else (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2])
-    n0 = s._pts(v * scale + np.asarray(at, float), (0, 0, 0), None); nr = q['nrm'][keep] @ R.T; uv = q['uv'][keep]; uv = uv - np.floor(uv.min(1, keepdims=True) + 1e-4); uv = np.clip(uv, .001, .999)
+    n0 = s._pts(v * scale + np.asarray(at, float), (0, 0, 0), None); nr = q['nrm'][keep] @ R.T; uv = q['uv'][keep]; uv = uv / np.maximum(uv.reshape(-1, 2).max(0), 1) * .995 if fit else uv - np.floor(uv.min(1, keepdims=True) + 1e-4); uv = np.clip(uv, .001, .999)
     mat = a.c[chart]['mat']
     for t, w, n in zip(ids, uv, nr): s.face([n0 + int(i) for i in t], w.tolist(), chart, mat, nr=[tuple(x) for x in n])
     return s

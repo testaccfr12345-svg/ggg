@@ -1,14 +1,26 @@
+-- THE HIT: what the player's bullets, blades and shells do to men (server). The client sorts the hits by zone and shows them at once, here they count.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local PhysicsService = game:GetService("PhysicsService")
-pcall(function()
-	PhysicsService:RegisterCollisionGroup("Players")
-end)
-pcall(function()
-	PhysicsService:RegisterCollisionGroup("GunDebris")
-end)
-PhysicsService:CollisionGroupSetCollidable("Players", "GunDebris", false)
-PhysicsService:CollisionGroupSetCollidable("GunDebris", "GunDebris", false)
+local Hub = require(game:GetService("ServerScriptService"):WaitForChild("EnemyHub"))
+-- groups. The place has them saved; a missing one is made here
+--   Players · GunDebris shells and magazines · PlayerWall stops only the player · SeeThrough fences, glass one shoots through · Sight only for rays (eyes, bullets) · Held a man somebody holds
+for _, name in ipairs({ "Players", "GunDebris", "PlayerWall", "SeeThrough", "Sight", "Held" }) do
+	pcall(PhysicsService.RegisterCollisionGroup, PhysicsService, name) -- throws when it is there already
+end
+local function apart(a, b)
+	pcall(PhysicsService.CollisionGroupSetCollidable, PhysicsService, a, b, false)
+end
+apart("Players", "GunDebris")
+apart("GunDebris", "GunDebris")
+apart("Held", "Players")
+for _, other in ipairs({ "Default", "GunDebris", "SeeThrough", "Sight", "Held", "PlayerWall" }) do
+	apart("PlayerWall", other)
+end
+for _, other in ipairs({ "SeeThrough", "GunDebris", "PlayerWall" }) do
+	apart("Sight", other)
+end
+
 local function groupPart(d)
 	if d:IsA("BasePart") then
 		d.CollisionGroup = "Players"
@@ -37,51 +49,59 @@ if not remote then
 	remote.Name = "GunRemote"
 	remote.Parent = ReplicatedStorage
 end
-local BY_TOOL = { ["USP Compact"] = Guns.USP_Compact, ["USP Compact SD"] = Guns.USP_Compact, AKM = Guns.AKM, ["Mini Uzi"] = Guns.MiniUzi, ["Remington 870"] = Guns.R870, ["Desert Eagle"] = Guns.DesertEagle, ["Gold Desert Eagle"] = Guns.DesertEagle, Knife = Guns.Knife }
-local last = {}
+local BY_TOOL = { ["USP Compact"] = "USP_Compact", ["USP Compact SD"] = "USP_Compact", AKM = "AKM", ["Mini Uzi"] = "MiniUzi", ["Remington 870"] = "R870", ["Desert Eagle"] = "DesertEagle",
+	["Gold Desert Eagle"] = "DesertEagle", Knife = "Knife", AWM = "AWM", M4A1 = "M4A1" }
+local function gun(tool)
+	return tool and Guns[BY_TOOL[tool.Name] or ""]
+end
+-- a bullet is never thrown away because two messages arrive close together (the client has already shown him dead): only who shoots faster than his gun over a while is stopped
+local BURST = 6
+local budget = {} -- player -> { [gun] = { bullets he may still hit with, when } }
+local function tooFast(player, name, gap)
+	budget[player] = budget[player] or {}
+	local now = os.clock()
+	local b = budget[player][name] or { BURST, now }
+	budget[player][name] = b
+	b[1], b[2] = math.min(BURST, b[1] + (now - b[2]) / math.max(0.03, gap * 0.8)), now
+	if b[1] < 1 then
+		return true
+	end
+	b[1] -= 1
+	return false
+end
 remote.OnServerEvent:Connect(function(player, kind, model, zones, from, how)
-	if kind == "shot" then
-		local c = player.Character
-		local tl = c and c:FindFirstChildOfClass("Tool")
-		if tl and BY_TOOL[tl.Name] and c:FindFirstChild("HumanoidRootPart") then
-			if typeof(model) == "Vector3" and model.Magnitude > 0.5 then -- "shot" sends the direction: soldiers hear bullets that pass them
-				player:SetAttribute("ShotDir", model.Unit)
-			end
-			player:SetAttribute("ShotAt", os.clock())
-			player:SetAttribute("ShotPos", c.HumanoidRootPart.Position)
-			player:SetAttribute("ShotQuiet", tl.Name:find(" SD") ~= nil)
-		end
-		return
-	end
-	if kind ~= "hit" or typeof(model) ~= "Instance" or not model:IsA("Model") or typeof(zones) ~= "table" then
-		return
-	end
 	local char = player.Character
 	local tool = char and char:FindFirstChildOfClass("Tool")
-	local G = tool and BY_TOOL[tool.Name]
-	if not G then
-		return
-	end
-	if G == Guns.Knife and how == "KnifeStab" then
-		G = Guns.KnifeStab
-	end
-	local now = os.clock()
-	local seen = last[player]
-	if not seen then
-		seen = setmetatable({}, { __mode = "k" })
-		last[player] = seen
-	end
-	local key = (G.Pellets or G.Blade) and model or "shot" -- one slash can reach two men
-	if seen[key] and now - seen[key] < G.FireGap * 0.5 then
-		return
-	end
-	seen[key] = now
+	local G = gun(tool)
 	local root = char and char:FindFirstChild("HumanoidRootPart")
-	local hum = model:FindFirstChildOfClass("Humanoid")
-	if not root or not hum or hum.Health <= 0 or model == char then
+	if not G or not root then
 		return
 	end
-	if typeof(from) ~= "Vector3" or not ((from - root.Position).Magnitude <= 8) then
+	if kind == "shot" then
+		if typeof(model) == "Vector3" and model.Magnitude > 0.5 then -- "shot" sends the direction: soldiers hear bullets that pass them
+			player:SetAttribute("ShotDir", model.Unit)
+		end
+		player:SetAttribute("ShotPos", root.Position)
+		player:SetAttribute("ShotQuiet", tool.Name:find(" SD") ~= nil)
+		player:SetAttribute("ShotAt", Hub.now()) -- the clock of the brains, and the last of the three: who hears it reads the others
+		return
+	end
+	if kind ~= "hit" or typeof(model) ~= "Instance" or not model:IsA("Model") or type(zones) ~= "table" then
+		return
+	end
+	if tool.Name == "Knife" and how == "KnifeStab" then
+		G = Guns.KnifeStab or G
+	end
+	local hum = model:FindFirstChildOfClass("Humanoid")
+	if not hum or hum.Health <= 0 or model == char or model:GetAttribute("Spare") then -- Spare: normal people, people of the story
+		return
+	end
+	-- pellets of one shell and one slash can reach several men: each man counts for himself
+	if tooFast(player, (G.Pellets or G.Blade) and tool.Name .. model:GetFullName() or tool.Name, G.FireGap or 0.1) then
+		return
+	end
+	local reach = player:GetAttribute("Riding") and 60 or 8 -- in a car his body on the server is a moment behind
+	if typeof(from) ~= "Vector3" or not ((from - root.Position).Magnitude <= reach) then
 		return
 	end
 	local tr = model:FindFirstChild("HumanoidRootPart") or model:FindFirstChild("Torso")
@@ -99,5 +119,5 @@ remote.OnServerEvent:Connect(function(player, kind, model, zones, from, how)
 	hum:TakeDamage(damage)
 end)
 Players.PlayerRemoving:Connect(function(p)
-	last[p] = nil
+	budget[p] = nil
 end)

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""build.py OUT.rbxl [--dev] [--map NAME] [--fresh] : the whole game place out of the sources, by one command.
+"""build.py OUT.rbxl [--dev] [--map NAME] [--phone] [--fresh] : the whole game place out of the sources, by one command.
 
   --dev        test tools go in too (dev/: GunTuner, BugReport, Fly, soldiers on the test ground)
   --map NAME   only this map, and the game starts right in it, without the menu (NAME as in build/manifest.txt, "none" = the empty ground)
+  --phone      our meshes and pictures lie inside the file: for Rustudio on the iPhone, nothing has to be uploaded (tools/phone.py). New sounds stay silent
   --fresh      forget the cache, run every step
 Runs the steps of build/manifest.txt in an edit window without a screen. What a step with makes=... built is kept: next time it is only
 put in again, unless the step, its data or an asset it uses has changed. Comes out the same every time.
@@ -21,12 +22,12 @@ PLACES = {"shared": (["ReplicatedStorage"], "ModuleScript"), "client": (["Starte
 
 
 def scripts(dev=False, menu=True):
-    """[{file, parent, class, name, source, off}] of src/ (and dev/). Name.lua = ModuleScript, Name.client.lua, Name.server.lua. First line `--@off why` = built in, but switched off"""
+    """[{file, parent, class, name, source, off}] of src/ (and dev/). Name.lua = ModuleScript, Name.client.lua, Name.server.lua. First line `--@off why` = built in, but switched off, `--@in StarterGui.Name` = put it there"""
     out = []
     folders = [(CH1 / "src" / k, k) for k in PLACES] + ([(CH1 / "dev", "dev")] if dev else [])
     for top, kind in folders:
         for f in sorted(top.rglob("*.lua")):
-            if kind == "gui" and not menu:
+            if kind == "gui" and not menu or kind == "missions" and f.name.startswith("LAB") and not dev:
                 continue
             m = re.match(r"(.+?)(\.client|\.server)?\.lua$", f.name)
             cls = {".client": "LocalScript", ".server": "Script"}.get(m[2], "ModuleScript")
@@ -39,6 +40,9 @@ def scripts(dev=False, menu=True):
             else:
                 parent = PLACES[kind][0] + list(f.parent.relative_to(top).parts)
             src = f.read_text()
+            home = re.match(r"--@in ([\w.]+)", src)  # first line `--@in StarterGui.BugReport` = put it there
+            if home:
+                parent = home[1].split(".")
             off = re.match(r"--@off ?(.*)", src)
             out.append({"file": str(f.relative_to(CH1)), "parent": parent, "class": cls, "name": m[1], "source": src, "off": (off[1].strip() or "no reason given") if off else None})
     seen = {}
@@ -116,7 +120,7 @@ for _, o in top:GetChildren() do
 end"""
 
 
-def build(out, dev=False, only=None, fresh=False, quiet=False, wait=1200):
+def build(out, dev=False, only=None, fresh=False, quiet=False, wait=1200, phone=False):
     t0 = time.time()
     table = Table().d
     lost = assets.missing()
@@ -183,12 +187,17 @@ def build(out, dev=False, only=None, fresh=False, quiet=False, wait=1200):
         _, back = w.lua(HEAD + (BUILD / "check.lua").read_text())
         report = json.loads(back[0])
         w.lua("game:GetService('ServerStorage').BuildKit:Destroy() _G.BUILD_DATA = nil")
+        more = []
+        if phone:
+            import phone as box
+            told, more = box.embed(w, table)
+            lines += told
         out = Path(out).resolve()
         out.parent.mkdir(parents=True, exist_ok=True)
         tmp = out.with_name(out.stem + ".building.rbxl")
         w.call("save_place", {"file": str(tmp)})
         t3 = time.time()
-    problems = list(report["problems"] or [])
+    problems = list(report["problems"] or []) + more
     ids = {}
     for n, e in table.items():
         ids[str(e["id"])] = n
@@ -230,12 +239,13 @@ def main():
     p.add_argument("out")
     p.add_argument("--dev", action="store_true")
     p.add_argument("--map")
+    p.add_argument("--phone", action="store_true")
     p.add_argument("--fresh", action="store_true")
     p.add_argument("--wait", type=int, default=1200, help="seconds to wait for a free engine")
     a = p.parse_args()
     if not a.out.endswith((".rbxl", ".rbxlx")):
         raise Trouble("OUT has to end with .rbxl")
-    return 1 if build(a.out, a.dev, a.map, a.fresh, wait=a.wait) else 0
+    return 1 if build(a.out, a.dev, a.map, a.fresh, wait=a.wait, phone=a.phone) else 0
 
 
 if __name__ == "__main__":

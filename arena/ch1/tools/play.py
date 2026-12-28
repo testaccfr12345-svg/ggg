@@ -113,11 +113,16 @@ def lost(ids, doctor, report):
     for i, where in ((doctor or {}).get("ids") or {}).items():
         if not assets.there(i):
             out[i] = "used by " + where
+    inside = []
     for x in (report or {}).get("ids", []):
+        if x["id"].startswith("rbxtemp"):  # lies in the place (build.py --phone)
+            if x["status"] == "failed":
+                inside.append(f"a file inside the place can not be shown: {x['id'][:60]} used by {x['example']} ({x['why']})")
+            continue
         i = re.search(r"\d{5,}", x["id"])
         if x["status"] == "failed" and i:
             out[i[0]] = f"used by {x['example']} ({x['why'].split(':')[0] if assets.there(i[0]) else 'not in the store'})"
-    res = [f"{names.get(i, 'unknown asset')} ({i}) {t}" for i, t in out.items()]
+    res = inside + [f"{names.get(i, 'unknown asset')} ({i}) {t}" for i, t in out.items()]
     for f, where in ((doctor or {}).get("fonts") or {}).items():
         family, weight, style = f.split("|")
         file = core.HOME / f".local/share/rustudio/studio/content/fonts/families/{family}.json"
@@ -228,17 +233,23 @@ def run(place, secs=None, device="iphone_11", scale=0.5, size=None, shots=None, 
         cmd += ["--luau", "client", f"{doctor}@{secs - 0.1:g}"]
     cmd += ["--seconds", f"{secs + 1:g}" if not quick else f"{secs:g}", "--log", str(folder / "log.txt"), "--result", str(folder / "result.json")]
     e = core.env(online, {"RUSTUDIO_ASSET_REPORT": str(folder / "assets.json"), "RUSTUDIO_CORE_SCRIPTS": "1" if core_ui else "0", **LOOKS[look]})
-    slot = core.Slot("cheap" if quick else "render", f"play {place.name}", wait)
+    habit = f"{place.stem} {'quick' if quick else look}"  # how much memory this place took the last time
+    slot = core.Slot("cheap" if quick else "render", f"play {place.name}", wait, core.peak(habit))
     t0 = time.time()
     try:
         with open(folder / "engine.txt", "w") as f:
             p = subprocess.Popen(cmd, env=e, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, cwd=str(folder), pass_fds=(slot.fileno(),), start_new_session=True)
             slot.note(who=f"play {place.name}", pid=p.pid)
+            most, code = 0, None
             try:
-                code = p.wait(limit)
-            except subprocess.TimeoutExpired:
-                core.stop_pid(p.pid)
-                raise Trouble(f"the run was not over after {limit} s (--limit), it was stopped. Log: {folder}/engine.txt")
+                while code is None:
+                    try:
+                        code = p.wait(0.3)
+                    except subprocess.TimeoutExpired:
+                        most = max(most, core.rss_mb(p.pid))
+                        if time.time() - t0 > limit:
+                            core.stop_pid(p.pid)
+                            raise Trouble(f"the run was not over after {limit} s (--limit), it was stopped. Log: {folder}/engine.txt")
             except BaseException:
                 core.stop_pid(p.pid)
                 raise
@@ -246,7 +257,10 @@ def run(place, secs=None, device="iphone_11", scale=0.5, size=None, shots=None, 
         slot.close()
     took = time.time() - t0
     res = json.loads((folder / "result.json").read_text()) if (folder / "result.json").exists() else {}
-    if not res:
+    if most:
+        core.peak(habit, most)
+    killed = not res and code == -9  # out of memory: the pictures it already took are still good
+    if not res and not killed:
         raise Trouble(f"the engine ended without a result (code {code}): " + (folder / "engine.txt").read_text()[-800:])
     if not (folder / "log.txt").exists():
         o = res.get("output") or ""
@@ -269,7 +283,7 @@ def run(place, secs=None, device="iphone_11", scale=0.5, size=None, shots=None, 
         for f in list(folder.glob("s-*.json")) + list(folder.glob("s-*.png")):
             f.unlink()
     r = {"folder": folder, "errors": log.dedupe(log.errors), "warnings": log.dedupe(log.warnings), "prints": log.prints, "missing": lost(set(log.missing), log.doctor, json.loads((folder / "assets.json").read_text()) if (folder / "assets.json").exists() else None), "shots": pics,
-         "frames": res.get("frames", {}), "ended": res.get("ended"), "value": res.get("end_test_value"), "took": took, "secs": secs, "mb": (res.get("process") or {}).get("peak_rss_mb", 0), "sheet": None, "video": None}
+         "frames": res.get("frames", {}), "ended": res.get("ended"), "value": res.get("end_test_value"), "took": took, "secs": secs, "mb": max(most, (res.get("process") or {}).get("peak_rss_mb", 0)), "sheet": None, "video": None}
     for l in log.prints:  # named moments of the bot
         m = re.search(r"SNAP (\w+) ([\d.]+)", l)
         if m and pics:
@@ -280,6 +294,9 @@ def run(place, secs=None, device="iphone_11", scale=0.5, size=None, shots=None, 
     if make_video and len(pics) > 1:
         r["video"] = video([p for _, p in pics], folder / "run.mp4", watch or 8)
     r["ok"] = not r["errors"]
+    if killed:
+        raise Trouble(f"the machine ran out of memory and killed the run (it had {most} MB). It waits for more free memory the next time. " +
+                      (f"{len(pics)} of {len(marks)} pictures were done: {r['sheet'] or pics[0][1]}" if pics else "No picture was done yet."))
     return r
 
 

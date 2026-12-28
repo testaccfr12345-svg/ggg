@@ -270,18 +270,18 @@ B_ = Atlas('SQ_Items', 1024, seed=21, rsize=512)
 add('lapshell', col=(74, 78, 84), rough=.42, wear=.5, wearcol=(150, 152, 154), weard=.012, grime=.3, drip=0, dust=.10, fine=.0004, layers=(scuffs(.35, (118, 120, 122)),))
 add('lapdeck', col=(62, 65, 70), rough=.48, wear=.3, wearcol=(140, 142, 144), weard=.010, grime=.35, drip=0, dust=.12, fine=.0004)
 add('lapblack', col=(20, 21, 23), rough=.35, grime=.2, drip=0, dust=.08, fine=.0003)
-add('canvasbag', col=(98, 90, 66), rough=.92, photo='denim_fabric', pmix=.35, tile=1.6, bump=.006, wear=.55, wearcol=(146, 136, 108), weard=.05, grime=.7, drip=.1, dust=.25, big=.2, layers=(folds(1.4, .05, (1, .6, 1)), weave(46, .0022, .16)))
+add('canvasbag', col=(98, 90, 66), rough=.92, photo='denim_fabric', pmix=.35, tile=1.6, bump=.006, wear=.22, wearcol=(126, 117, 90), weard=.04, grime=.7, drip=.1, dust=.25, big=.2, layers=(folds(1.4, .05, (1, .6, 1)), weave(46, .0022, .16)))
 add('bagleather', col=(86, 54, 34), rough=.6, photo='brown_leather', pmix=.5, tile=1.5, bump=.006, wear=.6, wearcol=(140, 98, 66), weard=.03, grime=.6, drip=0, dust=.2)
 add('webbing', col=(70, 64, 46), rough=.9, wear=.5, wearcol=(120, 112, 86), weard=.02, grime=.5, drip=0, dust=.2, layers=(weave(60, .003, .35),))
 add('buckle', col=(120, 116, 104), rough=.4, rust=.2, wear=.4, wearcol=(170, 166, 150), weard=.01, grime=.6, drip=0, dust=.05)
-add('oilcloth', col=(30, 29, 31), rough=.5, photo='brown_leather', pmix=.35, tile=.8, bump=.003, wear=.8, wearcol=(116, 104, 88), weard=.016, grime=.4, drip=0, dust=.12)
+add('oilcloth', col=(30, 29, 31), rough=.5, photo='brown_leather', pmix=.35, tile=.8, bump=.003, wear=.5, wearcol=(92, 82, 70), weard=.014, grime=.4, drip=0, dust=.12)
 add('pages', col=(206, 194, 166), rough=.9, grime=.5, drip=0, dust=.05, big=.1, layers=(grooves(1, .0055, .0022, .002, .35),), fine=.0004)
 add('page', col=(216, 206, 182), rough=.9, grime=.35, drip=0, dust=.05, big=.12, fine=.0003)
 add('manila', col=(196, 164, 110), rough=.85, photo='acg:Paper006', pmix=.4, tile=1.4, bump=.001, wear=.45, wearcol=(222, 198, 152), weard=.012, grime=.45, drip=0, dust=.06, big=.14)
 add('kraftpaper', col=(206, 188, 152), rough=.88, photo='acg:Paper003', pmix=.7, tile=1.6, bump=.010, wear=.4, wearcol=(228, 214, 184), weard=.012, grime=.45, drip=0, dust=.06, big=.14)
-add('enamel', col=(214, 212, 202), rough=.22, wear=0, grime=.4, drip=.2, dust=.05, big=.05, fine=.0003, layers=(lambda g, B, R, H, M: (lambda q, r: (mix(mix(B, L3((38, 58, 92)), r), L3((26, 24, 22)), q), R + .4 * q, H - .003 * q, M))(step(g.noise(1.7, 5, 71) + np.exp(-g.ex / .03) * .16, .70, .72), step(g.p[:, 1], .463, .467)),))
+add('enamel', col=(214, 212, 202), rough=.22, wear=0, grime=.4, drip=.2, dust=.05, big=.05, fine=.0003, layers=(lambda g, B, R, H, M: (lambda q, r: (mix(mix(B, L3((38, 58, 92)), r), L3((26, 24, 22)), q), R + .4 * q, H - .003 * q, M))(step(g.noise(1.7, 5, 71) + np.exp(-g.ex / .03) * .05, .705, .72), step(g.p[:, 1], .463, .467)),))
 add('coffee', col=(38, 22, 13), rough=.08, grime=0, drip=0, dust=0, big=.02, speck=0, ao=.4, fine=0)
-add('chromering', col=(150, 152, 152), rough=.25, rust=.42, wear=.2, wearcol=(190, 190, 186), weard=.02, grime=.7, drip=.1, dust=.1)
+add('chromering', col=(124, 127, 128), rough=.24, rust=.22, wear=.2, wearcol=(190, 190, 186), weard=.02, grime=.7, drip=.1, dust=.1)
 add('mirrorshell', col=(36, 37, 38), rough=.5, wear=.6, wearcol=(110, 108, 102), weard=.02, grime=.5, drip=0, dust=.35, layers=(scuffs(.5, (96, 94, 88)),))
 add('photopaper', col=(222, 216, 200), rough=.4, grime=.25, drip=0, dust=.05, big=.06, fine=.0004)
 add('photoback', col=(200, 188, 160), rough=.85, grime=.5, drip=0, dust=.05, big=.12)
@@ -415,13 +415,13 @@ C_ = Atlas('SQ_Optics', 1024, metal=True, seed=31, rsize=512, pad=1)
 
 
 def optics(b, gz):
-    f = {'bino': ph.field(C_, 'bino', 508, 'binoculars', tone=(1.35, 1.35, 1.35)), 'radio': ph.field(C_, 'radio', 470, 'vintage_radio_transceiver'), 'acc': ph.field(C_, 'acc', 380, 'vintage_radio_transceiver', 'vintage_radio_transceiver_accessories'), 'torch': ph.field(C_, 'torch', 250, 'small_plastic_torch', patch=[(.04, .69, .33, .80, 0, -.17)], tone=(.86, .80, .74), sat=.92), 'med': ph.field(C_, 'med', 316, 'medical_box'), 'flask': ph.field(C_, 'flask', 220, 'modified_thermos', patch=[(.255, .75, .345, .89, -.13, 0)]), 'clip': ph.field(C_, 'clip', 200, 'clipboard')}
+    f = {'bino': ph.field(C_, 'bino', 480, 'binoculars', tone=(1.35, 1.35, 1.35)), 'radio': ph.field(C_, 'radio', 440, 'vintage_radio_transceiver'), 'acc': ph.field(C_, 'acc', 360, 'vintage_radio_transceiver', 'vintage_radio_transceiver_accessories'), 'torch': ph.field(C_, 'torch', 236, 'small_plastic_torch', patch=[(.04, .69, .33, .80, 0, -.17)], tone=(.86, .80, .74), sat=.92), 'med': ph.field(C_, 'med', 300, 'medical_box'), 'flask': ph.field(C_, 'flask', 200, 'modified_thermos', patch=[(.255, .75, .345, .89, -.13, 0)]), 'clip': ph.field(C_, 'clip', 176, 'clipboard')}
     K = 1.5; un = {}
     def U(name, *files, scale=K, **k):
         s = Shape(C_, name)
         for q, c in files: ph.shape(C_, q, f[c], scale, into=s, **k)
         C_.units[name] = s; s.ground, s.reach, s.sc = None, 1, .5; return s
-    bl = U('b1', ('bino_l', 'bino'), ('bino_mid', 'bino'), drop=['glass']); br = U('b2', ('bino_r', 'bino'), drop=['glass']); bs = U('b3', ('bino_strap', 'bino')); bg = U('b4', ('bino_l', 'bino'), ('bino_r', 'bino'), only=['glass'])
+    bl = U('b1', ('bino_l', 'bino'), ('bino_mid', 'bino'), drop=['glass']); br = U('b2', ('bino_r', 'bino'), drop=['glass']); bs = U('b3', ('bino_strap', 'bino'), fit=True); bg = U('b4', ('bino_l', 'bino'), ('bino_r', 'bino'), only=['glass'])
     K2 = 1.42; ra = U('r1', ('radio', 'radio'), ('radio_speaker', 'acc'), ('radio_cable', 'acc'), scale=K2); rd = U('r2', ('radio_dial', 'radio'), scale=K2); rm = U('r3', ('radio_mic', 'acc'), scale=K2); rn = U('r4', ('radio_antenna', 'acc'), scale=K2)
     K3 = 1.3; to = U('t1', ('torch', 'torch'), scale=K3, drop=['glass']); tg = U('t2', ('torch', 'torch'), scale=K3, only=['glass']); K4 = .82; mb = U('m1', ('med_box', 'med'), ('med_bits', 'med'), scale=K4); ml = U('m2', ('med_lid', 'med'), scale=K4); fl = U('f1', ('thermos', 'flask'), scale=1.15); cl = U('c1', ('clipboard', 'clip'), scale=1.25)
     C_.pack().survey(rays=8).paint(T).save(); st = 'SQ_Optics'; glass = dict(color=(26, 22, 44), rough=.06, material='Glass'); d = ph.raw('radio_dial')['v'] * K2; dc = (d.min(0) + d.max(0)) / 2

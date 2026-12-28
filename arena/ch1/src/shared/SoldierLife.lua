@@ -1,8 +1,10 @@
 -- THE HIT: the soldier as a living man (ReplicatedStorage). Where every block of his body is, from how fast he goes, what he feels and where he looks.
 -- Only maths, no parts: SoldierAnim asks it every frame, the lab runs the same file. The reload and the aim hold come from SoldierMoves.
---	local life = Life.new(seed)			another seed = another man: his own rhythm, breath and habits
---	local J = life:step(dt, { vel, turn, state, aim, twist, pitch, crouch, reload, kick, at, mark })	J = C0 of the joints like Moves.pose, J.foot = "l" or "r" in the frame a boot lands
+--	local life = Life.new(seed, kit)	another seed = another man: his own rhythm, breath and habits. kit = what he holds: "rifle" (nil), "shotgun", "uzi", "pistol" (Moves.GUNS[name].kit)
+--	local J = life:step(dt, { vel, turn, state, aim, twist, pitch, crouch, reload, long, kick, at, mark, ready, pump })	J = C0 of the joints like Moves.pose, J.foot = "l" or "r" in the frame a boot lands
 --	life:flinch(part, dir, power)		he is hit and lives
+--	life:arrive()						somebody else drew him for a while: he finds his feet again
+-- reload = seconds of Moves.RELOADS[kit], long = how long a shotgun is loaded in all, ready = calm, but the gun is half up (flashlight, after an alarm), pump = seconds since his last shot (870)
 -- at = CFrame of the root part: with it the boots are nailed to the ground. Without it they go by vel and turn, and when those are smoothed they skate around corners.
 -- mark = the target in the space of the root part, if the caller has it: then the barrel points exactly at it. Without it he takes it as 20 studs away.
 -- crouch = 1 and he stands: down on the right knee, hidden (aim 0) or shooting over the edge (aim 1). crouch = 1 and he walks: bent low, the gun stays down whatever aim says. To shoot he stops, then he is on the knee at once.
@@ -137,6 +139,47 @@ local function mix(a, b, k)
 	return { gun = a.gun:Lerp(b.gun, k), hr = a.hr:Lerp(b.hr, k), hl = a.hl:Lerp(b.hl, k), er = a.er:Lerp(b.er, k), el = a.el:Lerp(b.el, k), lean = mixn(a.lean, b.lean, k) }
 end
 local arm = Moves.arm
+-- Other guns, the same man. In every hold the gun lies in both hands, nobody carries it in one.
+-- left, right = how far the arms take it, aslant onward aside = how far he stands beside the line to the target, cheek = how much the head lies on the gun, jump and back = what a shot does to it, tip = end of the barrel, stock = what must not go through his arm
+local function low(pitch, yaw, roll, hand, hl, lean) -- a short gun, held low in front of him
+	return hold(hand, deg(pitch, yaw, roll), V3(0.10, -0.25, 0.16), hl, JR, JL, lean)
+end
+local PG = V3(0.10, -0.27, 0.16) -- pistol: end of the right hand, seen from the middle of the grip. The fist closes around its back, the slide stands free over it
+local PL = V3(-0.27, -0.40, 0.10) -- the left hand comes from below and from the side
+local UG, UL = V3(0.10, -0.26, 0.20), V3(-0.16, -0.20, -0.55) -- Uzi: at the grip, under the front of the body
+local KITS = {
+	rifle = { LOW = LOW, HALF = HALF, PORT = PORT, AIM = AIM, CARRY = CARRY, KNEEL = KNEEL, HIDE = HIDE, WORK = WORK, WORKLOW = WORKLOW, tip = MUZZLE, round = true, left = LEFT, right = RIGHT, aslant = ASLANT, onward = ONWARD, aside = ASIDE, cheek = 1, jump = 0.055, back = 0.10,
+		stock = { { 0.38, -0.55 }, { 0.38, -0.20 }, { 0.38, 0.10 }, { 0.26, 0.45 }, { 0.26, 0.75 }, { 0.26, 1.05 }, { 0.26, 1.24 } } }, -- middle line (y, z)
+	pistol = {
+		LOW = low(-46, 12, 0, V3(0.44, -0.50, -1.14), PL, 2), -- both hands in front of the belly, muzzle at the ground
+		HALF = hold(V3(0.27, 0.22, -1.52), deg(-20, 2, 0), PG, PL, JR, JL, 0),
+		PORT = low(-28, 26, 0, V3(0.62, -0.30, -0.98), PL, 24), -- running: close to the chest
+		AIM = hold(V3(0.26, 0.60, -1.60), CFrame.identity, PG, PL, JR, JL, 0),
+		CARRY = low(-30, 16, 0, V3(0.52, -0.42, -1.10), PL, 26),
+		KNEEL = hold(V3(0.26, 0.72, -1.60), CFrame.identity, PG, PL, JR, JL, 0),
+		HIDE = low(34, 12, 0, V3(0.50, -0.02, -1.02), PL, 10), -- behind cover: muzzle up, close to him
+		WORK = hold(V3(0.52, 0.16, -1.06), deg(24, 24, 14), PG, PL, JR, JL, 0),
+		WORKLOW = hold(V3(0.52, 0.04, -1.04), deg(20, 24, 14), PG, PL, JR, JL, 0),
+		tip = Moves.GUNS.USP.tip, left = rad(46), right = rad(34), aslant = rad(7), onward = rad(5), aside = rad(9), cheek = 0.15, jump = 0.13, back = 0.16, scenes = { "breath", "listen", "shoulder", "sights", "under" },
+	},
+	uzi = {
+		LOW = low(-34, 44, 10, V3(0.62, -0.56, -0.86), UL, 3),
+		HALF = hold(V3(0.66, 0.20, -0.86), deg(-20, 2, 0), UG, UL, JR, JL, 0),
+		PORT = low(-14, 56, 14, V3(0.74, -0.44, -0.84), UL, 24),
+		AIM = hold(V3(0.66, 0.50, -0.92), CFrame.identity, UG, UL, JR, JL, 0),
+		CARRY = low(-16, 52, 12, V3(0.76, -0.52, -0.80), UL, 26),
+		KNEEL = hold(V3(0.66, 0.62, -0.92), CFrame.identity, UG, UL, JR, JL, 0),
+		HIDE = low(24, 46, 8, V3(0.72, -0.34, -0.90), UL, 10),
+		WORK = hold(V3(0.64, 0.02, -0.98), deg(22, 34, 12), UG, UL, JR, JL, 0),
+		WORKLOW = hold(V3(0.64, -0.06, -0.98), deg(18, 34, 12), UG, UL, JR, JL, 0),
+		tip = Moves.GUNS.UZI.tip, left = rad(50), right = rad(28), aslant = rad(14), onward = rad(10), aside = rad(15), cheek = 0.45, jump = 0.05, back = 0.07, scenes = { "breath", "listen", "shoulder", "sights", "under" },
+	},
+}
+KITS.shotgun = table.clone(KITS.rifle) -- as long as the rifle, and his left hand finds the fore-end where it finds the wood of the AK
+KITS.shotgun.tip, KITS.shotgun.jump, KITS.shotgun.back, KITS.shotgun.pump, KITS.shotgun.scenes = Moves.GUNS.R870.tip, 0.16, 0.22, true, { "breath", "listen", "regrip", "shoulder", "sights", "under" }
+KITS.shotgun.WORK = { gun = CF(0.80, -0.12, -1.20) * deg(20, 80, 0), hr = WORK.hr, hl = WORK.hl, er = WORK.er, el = WORK.el, lean = 0 } -- across the belly, the port under it
+KITS.shotgun.WORKLOW = { gun = CF(0.80, -0.06, -1.24) * deg(12, 82, 0), hr = WORKLOW.hr, hl = WORKLOW.hl, er = WORKLOW.er, el = WORKLOW.el, lean = 0 }
+Life.KITS = KITS
 -- Gun down the rifle lies in front of the right arm, in the shoulder it lies on top of it. Straight from one to the other the stock went through the arm. So on the way the elbow swings out and back, like on a real man who shoulders a rifle
 local ROUND, ELBOW = V3(0.34, -0.68, 0.09), V3(0.79, -0.31, 1.16) -- half way: hand (gun space), back of the arm (chest space)
 
@@ -331,8 +374,8 @@ local function boot(side)
 	-- up = height of the sole, lift = how high it is taken, spot = he stands, it may go around him. ox, oz, oyaw = nobody stands twice the same
 	return { side = side, x = 0, z = 0, yaw = 0, air = false, s = 0, left = 0, up = 0, lift = 0.12, p = 0, sx = 0, sz = 0, syaw = 0, gx = 0, gz = 0, gyaw = 0, fresh = false, walks = false, spot = false, turn = nil, first = false, ox = 0, oz = 0, oyaw = 0, toe = 0 }
 end
-function Life.new(seed)
-	local self = setmetatable({ luck = floor(abs(tonumber(seed) or 1) * 7919) % 2147483645 + 1 }, Life)
+function Life.new(seed, kit)
+	local self = setmetatable({ kit = KITS[kit] or KITS.rifle, R = Moves.RELOADS[kit] or Moves.RELOADS.rifle, luck = floor(abs(tonumber(seed) or 1) * 7919) % 2147483645 + 1 }, Life)
 	for _ = 1, 4 do
 		self:dice(0, 1)
 	end
@@ -383,8 +426,12 @@ function Life.new(seed)
 	-- what stays of a hit. goal = how much, by place (g = as springs): hips x z, chest x y z, head x y z, low = hips down, gun = barrel hangs, ra la = that arm hangs
 	self.ache, self.pain, self.catch, self.hung, self.lateAt, self.lateX, self.lateZ = { y = 0, ra = 0, la = 0, gun = 0, roll = 0 }, nil, false, 0, nil, 0, 0
 	-- the scene that plays, the ones he has not done yet, seconds until the next
-	self.play, self.bag, self.playAt = nil, {}, self:dice(3, 9)
+	self.play, self.bag, self.playAt, self.names = nil, {}, self:dice(3, 9), self.kit.scenes or NAMES
 	return self
+end
+function Life:arrive()
+	self.fresh, self.at, self.play, self.plan, self.spin, self.leap = true, nil, nil, nil, nil, nil
+	self.go = false
 end
 
 -- ===== boots =====
@@ -470,9 +517,10 @@ function Life:sense(dt, q, b)
 	local m = MOOD[state]
 	b.state, b.mood = state, m
 	-- reload: when it is cut short the hands go back to where they belong, they do not jump
-	local live, rt = q.reload, self.rt
+	local live, rt, R = q.reload, self.rt, self.R
+	b.long = q.long or R.length
 	if rt and (not live or live < rt - 0.05) then
-		self.rw = rt > 2.45 and 0 or self.rw - dt / 0.22
+		self.rw = rt > (R.shells and b.long or R.length) - 0.15 and 0 or self.rw - dt / 0.22
 		live = nil
 		if self.rw <= 0 then
 			rt = nil
@@ -483,7 +531,8 @@ function Life:sense(dt, q, b)
 	end
 	self.rt = rt
 	b.live, b.rt, b.rw = live, rt, rt and smooth(self.rw) or 0
-	b.work = rt and Moves.PATH.work:at(rt) * b.rw or 0
+	b.work = rt and R.work(rt, b.long) * b.rw or 0
+	b.pump = self.kit.pump and Moves.pump(q.pump or 9) or 0
 
 	-- down and up. The knee is fast: he drops and catches himself
 	local crouch = clamp(q.crouch or 0, 0, 1)
@@ -527,10 +576,15 @@ function Life:sense(dt, q, b)
 	b.kneel = b.low * b.knee
 	b.lie = smooth(down and (b.low - 0.45) / 0.5 or (b.low - 0.80) / 0.19) * smooth(b.knee * 1.5 - 0.5) -- the shin lies down with him, but getting up the knee leaves the ground first
 
+	b.ready = q.ready == true and m.sharp == 0
+	local half = max(m.half, b.ready and 1 or 0)
 	if fresh then -- he is first seen in the middle of something: he does not warm up
-		self.half:set(m.half)
+		self.half:set(half)
 		self.load.p = self.leg
 		self.sharp.p, self.twist.p, self.tilt.p, self.stance.p = m.sharp, b.twist0, b.look0, max(m.fight, aims and 1 or 0)
+	end
+	if self.half.goal ~= half then
+		self.half:to(half, state == "suspicious" and 0.5 or 0.45, state == "suspicious" and 0.22 or 0) -- a noise: he freezes, only the head moves. Then the gun comes up, without hurry
 	end
 	b.sharp = clamp(go(self.sharp, m.sharp, K.port), 0, 1) -- all of him is on the target
 	b.look = clamp(go(self.tilt, b.look0, m.sharp > 0 and K.sharp or K.calm), -1.2, 1.2) * (1 - 0.75 * b.work)
@@ -544,7 +598,6 @@ function Life:feel(state)
 	self.state, self.since, self.stay = state, 0, min(self.stay, 0.2) -- his next steps bring him back over the root part
 	self.around = 0
 	local slow = state == "suspicious"
-	self.half:to(MOOD[state].half, slow and 0.5 or 0.45, slow and 0.22 or 0) -- a noise: he freezes, only the head moves. Then the gun comes up, without hurry
 	if state == "calm" then -- it is over: a breath, the shoulders sink
 		self.playAt, self.lookAt = self:dice(4, 9), self:dice(1, 2)
 		self.shy.v -= 0.3 * K.shy.hit
@@ -603,6 +656,7 @@ function Life:ground(dt, b)
 	local speed = sqrt(ux * ux + uz * uz)
 	b.speed, b.run, b.moving = speed, smooth((speed - 9) / 3.2), smooth((speed - 0.4) / 1.8)
 	local state, m, sharp = b.state, b.mood, b.sharp
+	local kit = self.kit
 	-- the gun: 0 = across the body, half = in the shoulder and muzzle down, 1 = on the target. Nobody runs with it up, whatever the brain says
 	self.ran = b.run > 0.6 and 0 or self.ran + dt
 	local port = clamp(go(self.port, self.ran < 0.4 and speed > 3.5 and 1 or b.run, K.port), 0, 1) -- around a corner he is slow for a moment: the rifle stays where it is
@@ -624,10 +678,10 @@ function Life:ground(dt, b)
 	local goal, gunned, hip0 = 0, max(b.up, b.half, sharp) * (1 - b.run), self.hip.p
 	self.kneeT += dt
 	if gunned > 0.02 then
-		local slant = ASLANT
+		local slant = kit.aslant
 		if b.moving > 0 then
 			local d = abs(sin(atan2(-ux, -uz) - twist)) -- 1 = straight to the side of the target
-			slant = mixn(ASLANT, mixn(ONWARD, ASIDE, smooth((d - 0.35) / 0.5)), b.moving)
+			slant = mixn(kit.aslant, mixn(kit.onward, kit.aside, smooth((d - 0.35) / 0.5)), b.moving)
 		end
 		local want = clamp(twist - slant, -1.0, 0.7)
 		if self.kneels and not self.fresh and gunned > 0.5 then
@@ -663,10 +717,10 @@ function Life:ground(dt, b)
 	b.eyesOn = 1 - port * (1 - go(self.glance, self.glances and 0.95 or 0.15, K.glance))
 	-- which hold: standing, walking, running, and the same bent low or on the knee
 	local low, kneel, up = b.low, b.kneel, b.up
-	local st = low < 0.999 and mix(mix(mix(LOW, HALF, b.half), PORT, port), AIM, up) or nil
+	local st = low < 0.999 and mix(mix(mix(kit.LOW, kit.HALF, b.half), kit.PORT, port), kit.AIM, up) or nil
 	if low > 0.001 then
-		local down = kneel > 0.001 and mix(HIDE, KNEEL, up) or nil
-		local sneak = kneel < low - 0.001 and mix(CARRY, AIM, up) or nil
+		local down = kneel > 0.001 and mix(kit.HIDE, kit.KNEEL, up) or nil
+		local sneak = kneel < low - 0.001 and mix(kit.CARRY, kit.AIM, up) or nil
 		down = down and sneak and mix(sneak, down, b.knee) or down or sneak
 		st = st and mix(st, down, low) or down
 	end
@@ -1475,17 +1529,18 @@ function Life:head(dt, b, J)
 		inY, inP = clamp(wrap(atan2(-dx, -dz) - b.twist), -0.35, 0.35), clamp(atan2(mark.Y - m.Y, max(sqrt(dx * dx + dz * dz), 2)) - b.look, -0.35, 0.35)
 	end
 	b.inP = go(self.inP, inP * up, K.glance)
-	b.rel = clamp(wrap(b.twist + go(self.inY, inY * up, K.glance) - face), -RIGHT, LEFT) * b.butt * (1 - b.work) -- only in the shoulder it turns to the target
+	local kit = self.kit
+	b.rel = clamp(wrap(b.twist + go(self.inY, inY * up, K.glance) - face), -kit.right, kit.left) * b.butt * (1 - b.work) -- only in the shoulder it turns to the target
 	local ahead = go(self.ahead, b.steps * 0.85 * b.turn / (abs(b.turn) + 0.5), K.ahead) -- he looks where he turns to before he turns
 	local yaw = cy + clamp(ahead + wrap(b.twist * b.eyesOn + wrap(face + 0.24 - b.twist * b.eyesOn) * b.work + b.eyeY + b.ny - n.y * 0.2 + b.t2 * 0.010 + b.sHeadY - cy), mixn(-FACE, b.rel - 0.4, up), mixn(FACE, b.rel + 0.4, up)) -- aiming his cheek stays with the stock
 	local pitch = b.look + b.eyeP + mixn(self.chin, 0, max(up, b.half)) + b.rh * 0.6 + b.thud * 0.2 + b.breath * 0.006 + b.t1 * 0.006 - 0.14 * dash * (1 - b.eyesOn * 0.4) + b.sHeadX - (0.12 - 0.12 * b.edgeUp) * b.hide * kneel * (1 - b.work)
-	local roll = mixn(self.tiltHead, mixn(-0.13, -0.10, kneel), up * (1 - b.work)) - b.eyeY * 0.10 + b.sHeadZ - n.x * 0.3
+	local roll = mixn(self.tiltHead, mixn(-0.13, -0.10, kneel) * kit.cheek, up * (1 - b.work)) - b.eyeY * 0.10 + b.sHeadZ - n.x * 0.3
 	-- thrown by a hit: a tilt along the bullet
 	local c, s = cos(yaw), sin(yaw)
 	pitch += b.nz * c + b.nx * s
 	roll += b.nz * s - b.nx * c
 	b.inv = J.root.Rotation:Inverse()
-	local cheek = up * (1 - b.work) -- aiming his cheek lies on the stock, he looks along the rifle and not over it
+	local cheek = up * (1 - b.work) * kit.cheek -- aiming his cheek lies on the stock, he looks along the rifle and not over it
 	J.neck = NECK * CF(CFrame.Angles(0, b.rel, 0) * V3(0.09 * cheek, -0.07 * cheek, -0.13 * cheek) + V3(0, (-0.03 - 0.6 * clamp(b.waveY, -0.07, 0.07)) * dash - 0.02 * b.jolt * cheek, 0.02 * b.jolt * cheek - 0.10 * dash)) * b.inv * CFrame.fromOrientation(pitch, yaw, roll) * HEAD
 end
 
@@ -1511,12 +1566,11 @@ local function behind(back, hand, x) -- a hand that comes close to the elbow mus
 	local k = (1.3 - (hand - back).Magnitude) / 0.7
 	return k > 0 and back:Lerp(V3(x, 0, 1.2), smooth(k)) or back
 end
-local STOCK = { { 0.38, -0.55 }, { 0.38, -0.20 }, { 0.38, 0.10 }, { 0.26, 0.45 }, { 0.26, 0.75 }, { 0.26, 1.05 }, { 0.26, 1.24 } } -- middle line (y, z) of what must not go through his arm
-local function clear(c, gun) -- how far the right arm has to go back behind the rifle, so that it does not cut it
+local function clear(c, gun, stock) -- how far the right arm has to go back behind the rifle, so that it does not cut it
 	local gx, gy, gz, _, xy, xz, _, yy, yz, zx, zy, zz = (c:Inverse() * gun):GetComponents()
 	local thick, out = 0.5 + 0.11 * abs(zx) + 0.19 * abs(zy), 0
 	for i = 1, 7 do
-		local p = STOCK[i]
+		local p = stock[i]
 		local y, z = p[1], p[2]
 		local deep = gz + zy * y + zz * z + thick
 		if deep > out then
@@ -1527,18 +1581,19 @@ local function clear(c, gun) -- how far the right arm has to go back behind the 
 end
 function Life:hands(dt, b, J)
 	local cy, up, work, look, face, rel, rt, rw = b.cy, b.up, b.work, b.look + b.inP, b.face, b.rel, b.rt, b.rw
+	local kit, R, long = self.kit, self.R, b.long
 	local pl = self.play
 	local sc, pt, pw = pl and pl.sc, b.pt, b.pw
-	local st, butt = mix(b.st, mix(WORK, WORKLOW, b.low), work), b.butt * (1 - work) -- butt = so much of the stock is in the shoulder
+	local st, butt = mix(b.st, mix(kit.WORK, kit.WORKLOW, b.low), work), b.butt * (1 - work) -- butt = so much of the stock is in the shoulder
 	if sc and sc.up then
 		local k = sc.up:at(pt) * pw
-		st, butt = mix(st, AIM, k), butt + (1 - butt) * k
+		st, butt = mix(st, kit.AIM, k), butt + (1 - butt) * k
 	end
 	if sc and sc.work then
 		local k = sc.work:at(pt) * pw
 		st, butt = mix(st, WORK, k), butt * (1 - k)
 	end
-	local turns = 4 * butt * (1 - butt)
+	local turns = kit.round and 4 * butt * (1 - butt) or 0
 	-- it is heavy: it stays behind when the chest turns, sinks when he comes down on a boot
 	local heavy, gy, gp, gr = b.calm * (1 - work) * (1 - 0.7 * b.low), self.gy, self.gp, self.gr
 	local tight = 1 - 0.8 * clamp(self.port.p, 0, 1) -- running it is pressed against him, both arms are short: it does not swing out in a corner
@@ -1561,11 +1616,11 @@ function Life:hands(dt, b, J)
 		kx += max(4 * b.low * (1 - b.low) * (1 - up), 6.75 * up * (1 - up) * (1 - up) * b.low) * b.knee * 0.70
 	end
 	if sc and sc.aim then -- he follows his eyes with the gun
-		rel += (clamp(wrap(b.twist - face), 0, LEFT) * sc.up:at(pt) + sc.aim:at(pt) * pl.mir * RAD) * pw
+		rel += (clamp(wrap(b.twist - face), 0, kit.left) * sc.up:at(pt) + sc.aim:at(pt) * pl.mir * RAD) * pw
 	end
 	-- up and down around the shoulders
-	local lift = CFrame.Angles(look * (0.30 * (1 - b.hide * b.kneel) + 0.70 * up) * 0.90 + b.kick * self.jolt * 0.055 * up + b.climb * up + b.breath * mixn(0.006, 0.014, heavy) + self.carry * heavy + (gp.p + kx) * (1 - 0.55 * work), gy.p + ky + b.aside * up, gr.p + kz)
-	local far = b.kick * self.jolt * 0.10 + max(0, look) * 0.34 * up
+	local lift = CFrame.Angles(look * (0.30 * (1 - b.hide * b.kneel) + 0.70 * up) * 0.90 + b.kick * self.jolt * kit.jump * up + b.climb * up + b.breath * mixn(0.006, 0.014, heavy) + self.carry * heavy + (gp.p + kx) * (1 - 0.55 * work), gy.p + ky + b.aside * up, gr.p + kz)
+	local far = b.kick * self.jolt * kit.back + max(0, look) * 0.34 * up
 	if far > 0.001 then
 		lift *= CF(0, 0, far)
 	end
@@ -1583,7 +1638,7 @@ function Life:hands(dt, b, J)
 		gun += b.inv * V3(clamp(b.waveX, -0.09, 0.09) * much, clamp(b.waveY, -0.09, 0.09) * much, clamp(b.waveZ, -0.09, 0.09) * much)
 	end
 	if rt then
-		gun = CF(Moves.PATH.gunP:at(rt) * rw) * gun * Moves.turn(Moves.PATH.gunR:at(rt) * rw)
+		gun = CF(R.gunP(rt, long) * rw) * gun * Moves.turn(R.gunR(rt, long) * rw)
 	end
 	if abs(b.drop) + self.ache.ra > 0.002 then
 		gun += SINK * (b.drop + self.ache.ra)
@@ -1602,7 +1657,7 @@ function Life:hands(dt, b, J)
 		er += V3(0, -0.09, 0.08) * (b.jolt * up) -- the stock hits this one
 	end
 	if up < 0.9 then -- the muzzle never scrapes over the floor: he tips it up in time
-		local low = 0.50 - (J.root * (gun * MUZZLE)).Y - 3
+		local low = 0.50 - (J.root * (gun * kit.tip)).Y - 3
 		if low > 0 then
 			gun = gun * CF(st.hr) * CFrame.Angles(low * low / (low + 0.35) * 0.42, 0, 0) * CF(-st.hr)
 		end
@@ -1617,7 +1672,7 @@ function Life:hands(dt, b, J)
 	if turns > 0.002 then
 		er += ELBOW * turns
 	end
-	local hr, hl, newMag, oldTilt = gun * (turns > 0.002 and st.hr + ROUND * turns or st.hr), gun * st.hl, nil, nil
+	local hr, hl, newMag, oldTilt = gun * (turns > 0.002 and st.hr + ROUND * turns or st.hr), gun * (b.pump > 0 and st.hl + V3(0, 0, 0.55 * b.pump) or st.hl), nil, nil
 	if sc then
 		if sc.left then
 			hl = hl:Lerp(gun * sc.left:at(pt), pw)
@@ -1631,7 +1686,7 @@ function Life:hands(dt, b, J)
 	end
 	if rt then
 		local a, c, d, e
-		a, c, d, e, newMag, oldTilt = Moves.hands(rt, gun, hr, hl, er, el)
+		a, c, d, e, newMag, oldTilt = R.hands(rt, gun, hr, hl, er, el, long)
 		hr, hl, er, el = hr:Lerp(a, rw), hl:Lerp(c, rw), er:Lerp(d, rw), el:Lerp(e, rw)
 		if not b.live then
 			newMag, oldTilt = nil, nil -- cut short: the magazine is in the gun again
@@ -1670,9 +1725,9 @@ function Life:hands(dt, b, J)
 			ls = arm(el, hl)
 		end
 	end
-	local free = rt and 1 - Moves.PATH.rightElbow:at(rt) or sc and sc.pull and 1 - sc.pull:at(pt) * pw or 1 -- not while that hand is at the bolt
+	local free = not kit.stock and 0 or rt and 1 - R.right(rt) or sc and sc.pull and 1 - sc.pull:at(pt) * pw or 1 -- not while that hand is at the bolt
 	for _ = 1, 2 do
-		local away = free > 0.01 and clear(rs, gun) * free or 0
+		local away = free > 0.01 and clear(rs, gun, kit.stock) * free or 0
 		if away < 0.004 then
 			break
 		end
@@ -1685,7 +1740,7 @@ function Life:hands(dt, b, J)
 		ls = inside(ls, hl, -1)
 	end
 	J.rs, J.ls, J.gun, J.newMag, J.oldTilt = rs, ls, rs:Inverse() * gun, newMag, oldTilt
-	self.muz = J.root * (gun * MUZZLE)
+	self.muz = J.root * (gun * kit.tip)
 end
 
 -- ----- which small scene now, and what it does to head, chest and hips -----
@@ -1701,9 +1756,10 @@ function Life:scene(dt, b)
 	b.sHeadX, b.sHeadY, b.sHeadZ, b.sChestX, b.sChestY, b.sChestZ, b.sHipX, b.sHipY, b.sHipZ, b.pt, b.pw, b.sBody = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 	if b.rt then -- reloading his eyes and his chest go with the hands
 		local w = RAD * b.rw
-		local x, y, z = Moves.PATH.head:xyz(b.rt)
-		b.sHeadX, b.sHeadY, b.sHeadZ = (x - 16 * b.work) * w, y * w, (z - 3 * b.work) * w
-		x, y, z = Moves.PATH.body:xyz(b.rt)
+		local h = self.R.head(b.rt, b.long)
+		b.sHeadX, b.sHeadY, b.sHeadZ = (h.X - 16 * b.work) * w, h.Y * w, (h.Z - 3 * b.work) * w
+		h = self.R.body(b.rt, b.long)
+		local x, y, z = h.X, h.Y, h.Z
 		local calm = 1 - 0.7 * b.kneel -- on the knee the front leg stands inside the jacket: there the chest keeps still
 		b.sChestX, b.sChestY, b.sChestZ = x * w * calm, y * w * calm, z * w * calm
 		b.sHipZ = -0.06 * b.work * b.kneel
@@ -1735,7 +1791,7 @@ function Life:scene(dt, b)
 	end
 	if pl then
 		pl.t += dt * pl.speed
-		if state ~= "calm" then
+		if state ~= "calm" or b.ready then
 			pl.w -= dt / 0.2 -- something is going on: hands back to the gun
 		elseif b.go and not pl.sc.walk or b.low > 0.05 then
 			pl.w -= dt / 0.4
@@ -1744,14 +1800,14 @@ function Life:scene(dt, b)
 			self.play, self.playAt = nil, self:dice(5, 13)
 			return
 		end
-	elseif state == "calm" and b.low < 0.05 and (self.rest > 1.5 or b.go) then
+	elseif state == "calm" and b.low < 0.05 and not b.ready and (self.rest > 1.5 or b.go) then
 		self.playAt -= dt * (b.go and 0.6 or 1)
 		if self.playAt > 0 then
 			return
 		end
 		local bag = self.bag -- like cards: none comes again before he has done all the others
 		if #bag == 0 then
-			for i, n in ipairs(NAMES) do
+			for i, n in ipairs(self.names) do
 				bag[i] = n
 			end
 		end
@@ -1775,7 +1831,7 @@ function Life:scene(dt, b)
 	if sc.body then
 		b.sBody = sc.body:at(t) * mir * w
 	elseif sc.up then
-		b.sBody = -ASLANT * smooth(pl.w) * clamp(sc.up:at(min(t + 0.3, sc.len)) * 1.1, 0, 1) -- the gun comes up: he stands sideways to it
+		b.sBody = -self.kit.aslant * smooth(pl.w) * clamp(sc.up:at(min(t + 0.3, sc.len)) * 1.1, 0, 1) -- the gun comes up: he stands sideways to it
 	end
 	if sc.head then
 		local x, y, z = sc.head:xyz(t)

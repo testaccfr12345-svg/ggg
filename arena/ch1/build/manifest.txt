@@ -10,5 +10,12 @@
 20_guns.lua         -                    arena/guns/sim/rigs/rigs.json
 21_gunlooks.lua     -                    arena/guns/blender/looks/*/install.json
 22_tools.lua        -
+25_ui.lua           -
+30_soldier.lua      makes=ServerStorage.Enemies.Soldier after=21_gunlooks.lua    arena/ch1/src/shared/SoldierMoves.lua
+40_film_sets.lua    makes=ReplicatedStorage.Sets after=10_materials.lua    arena/ch1/build/data/catalog.json
+45_menu.lua         menu
 50_map_m1.lua       map=Map_M1 makes=ServerStorage.Maps.Map_M1    arena/ch1/build/data/catalog.json arena/ch1/build/data/m1_layout.json arena/ch1/build/data/m1_places.json
+59_map_lab.lua      dev map=Map_Lab makes=ServerStorage.Maps.Map_Lab,ServerStorage.Maps.Map_LabB
+80_dev_gui.lua      dev
+81_dev_yard.lua     dev
 90_scripts.lua      -

@@ -502,7 +502,8 @@ end
 function GunFx.hit(hit, small)
 	local inst, n, pos = hit.Instance, hit.Normal, hit.Position
 	local ground = inst:IsA("Terrain")
-	if not ground and inst.Transparency > 0.95 then
+	local wall = not ground and inst:GetAttribute("Surface") -- the invisible body of a house or thing, its look stands right in front of it
+	if not ground and inst.Transparency > 0.95 and not wall then
 		return -- an invisible border
 	end
 	local kind = KIND[hit.Material.Name] or "soft" -- plastic, cloth, carpet, rubber
@@ -533,7 +534,7 @@ function GunFx.hit(hit, small)
 	e.Color = ColorSequence.new(tint:Lerp(d[4], d[5]))
 	e:Emit(small and 1 or d[1])
 	local q = h.hole
-	if not q or not ground and (inst.Size.Magnitude < 0.6 or inst.Transparency > 0.6 and kind ~= "glass") then
+	if not q or not ground and (inst.Size.Magnitude < 0.6 or inst.Transparency > 0.6 and kind ~= "glass" and not wall) then
 		return
 	end
 	holeAt = holeAt % HOLES + 1
@@ -607,7 +608,7 @@ local function lookAround()
 	Room.at = Room.at % #Room.look + 1
 	rays.FilterDescendantsInstances = { camera, player.Character }
 	local hit = workspace:Raycast(camera.CFrame.Position, Room.look[Room.at] * 70, rays)
-	Room.seen[Room.at] = hit and hit.Instance.Transparency < 0.9 and hit.Distance or nil -- invisible borders of the map do not echo
+	Room.seen[Room.at] = hit and (hit.Instance.Transparency < 0.9 or hit.Instance:GetAttribute("Surface")) and hit.Distance or nil -- invisible borders of the map do not echo
 	local walls, far = 0, 0
 	for i = 2, #Room.look do
 		if Room.seen[i] then

@@ -1,6 +1,8 @@
 -- THE HIT: how the soldier's body moves (ReplicatedStorage). Only maths, no parts: SoldierAnim asks it every frame, the lab (enemies/pose) runs the same file.
 -- He is built of straight blocks (R6). Every pose starts with the gun, then both arms are laid from the body to their place on it, so a hand can never leave the gun.
 -- Spaces: torso = middle of the chest, x right, y up, -z forward. gun = middle of the pistol grip, -z along the barrel (gun at its size in his hands). Angles in degrees.
+--
+-- For server and client: Moves.GUNS = the guns men carry, Moves.gunOf(model) -> the gun Model in his hand or nil, Moves.mine(model) -> true = SoldierAnim draws him now (false: PeopleAnim, he acts or sits)
 local Moves = {}
 
 local CF, V3, ZERO = CFrame.new, Vector3.new, Vector3.zero
@@ -107,6 +109,25 @@ local WORK = { -- reload: the gun comes down in front of the belly, across him, 
 local LEFT, RIGHT, HEAD = rad(50), rad(22), rad(70) -- how far the arms take the gun, how far the head turns
 Moves.LEFT, Moves.RIGHT = LEFT, RIGHT
 Moves.GUN_SCALE = 0.902
+
+-- ===== the guns of men (attribute Gun) =====
+-- kit = how he holds it (SoldierLife), scale = size in his hands, fx = name in GunFx.GUNS, shot = sound, near far = how far it is heard, tail = echo that rolls after it (or nil)
+-- tip = end of the barrel, port = where the shell comes out, mag = middle of the magazine: gun space at its size in his hands. old = model in RS.Guns that stands in as long as there is no light one in RS.MenGuns, at = its grip there
+Moves.GUNS = {
+	AKM = { kit = "rifle", scale = 0.902, fx = "AKM", shot = "ak_far", near = 8, far = 450, tip = V3(-0.021, 0.232, -2.845), port = CF(0.07, 0.40, -0.76), mag = V3(-0.011, -0.141, -0.782), old = "AKM", at = V3(0, 0, 0) },
+	R870 = { kit = "shotgun", scale = 0.902, fx = "R870", shot = "sg_shot", tail = "tail_shotgun", near = 10, far = 420, tip = V3(0.018, 0.388, -2.637), port = CF(0.094, 0.43, -0.862), pump = V3(0.019, 0.279, -1.547), old = "Remington870", at = V3(0, 0, 0) },
+	UZI = { kit = "uzi", scale = 0.95, fx = "UZI", shot = "uzi_shot", near = 7, far = 330, tip = V3(-0.008, 0.414, -1.035), port = CF(0.07, 0.58, -0.20), mag = V3(0.025, -0.10, -0.04), old = "MiniUzi", at = V3(0, 0, 0) },
+	USP = { kit = "pistol", scale = 1, fx = "USP", shot = "usp_shot", tail = "tail_pistol", near = 8, far = 350, tip = V3(0, 0.425, -0.816), port = CF(0.062, 0.409, -0.32), mag = V3(0, 0.05, -0.012), old = "USP_Compact", at = V3(0, -0.10, 0.29) },
+	DEAGLE = { kit = "pistol", scale = 1.12, fx = "DEAGLE", shot = "de_out_1", near = 12, far = 520, tip = V3(0, 0.339, -1.02), port = CF(0.06, 0.351, -0.274), mag = V3(0, 0.045, -0.036), old = "DesertEagle357", at = V3(-0.0075, -0.0775, 0.345) },
+	DEAGLE_GOLD = { kit = "pistol", scale = 1.12, fx = "DEAGLE", shot = "de_out_1", near = 12, far = 520, tip = V3(0, 0.339, -1.02), port = CF(0.06, 0.351, -0.274), mag = V3(0, 0.045, -0.036), old = "DesertEagle357_Gold", at = V3(-0.0075, -0.0775, 0.345) },
+}
+function Moves.gunOf(model)
+	local gun = model:FindFirstChild("Gun")
+	return gun and gun:IsA("Model") and gun or nil
+end
+function Moves.mine(model) -- Drawn = false: his pistol is in the belt, he walks like everybody else
+	return model:GetAttribute("Gun") ~= nil and model:GetAttribute("Act") == nil and model:GetAttribute("Seat") == nil and model:GetAttribute("Drawn") ~= false
+end
 -- Jacket and legs are equally thick blocks, so a leg that goes up into him came out at his belly and his back. SoldierAnim makes the Torso part once this much bigger than it is (Torso.Size *= Moves.JACKET); the joints stay where they are.
 -- A constant look, no movement: set it before the first frame, never twice
 Moves.JACKET = V3(1.03, 1, 1.12)
@@ -217,6 +238,129 @@ function Moves.hands(t, gun, hr, hl, er, el)
 		el = el:Lerp(RIBS, PATH.under:at(t))
 	end
 	return hr, hl, er, el, newMag, oldTilt
+end
+
+-- ===== the other guns: the same clockwork, other hands =====
+-- One table per kit. length = seconds it is written for (the server may stretch it), work(t, long) = how much of the reload stance, gunP gunR head body(t) = small moves on top,
+-- right(t) = 1 while the right hand is somewhere else, hands(...) as Moves.hands, steps = { second, sound or "mag" (the old one drops) }, throw = how the old one flies (gun axes)
+local function zero()
+	return ZERO
+end
+local function none()
+	return 0
+end
+local BELT = V3(-1.16, -1.02, -0.50) -- the left hand at his belt
+local function handsOf(P, palm, mag, grab, click, leave, home_) -- pistol and Uzi: magazine from the belt into the grip, straight up. palm = place of the hand under the magazine
+	return function(t, gun, hr, hl, er, el)
+		local newMag
+		if t > P.away[1] and t < P.away[2] then
+			local on = P.on:at(t) -- 1 = at the gun, 0 = at the belt
+			local at = gun * (CF(mag + P.mag:at(math.max(t, grab))) * palm)
+			if t >= click then -- it is in: the hand slaps it, then takes the slide, then its place again
+				at = gun * P.after:at(t)
+			elseif t < grab then
+				local k = math.clamp((t - P.away[1]) / 0.16, 0, 1)
+				at = hl:Lerp(gun * leave, k * k * (3 - 2 * k))
+			end
+			local back = math.clamp((t - home_) / math.max(P.away[2] - home_, 0.01), 0, 1)
+			hl = BELT:Lerp(at, on):Lerp(hl, back * back * (3 - 2 * back))
+			el = el:Lerp(HANG, P.elbow:at(t))
+			if t >= grab and t < click then
+				newMag = CF(hl) * gun.Rotation * CF(-palm)
+			end
+		end
+		return hr, hl, er, el, newMag, nil
+	end
+end
+local PIS = {
+	away = { 0.10, 1.62 },
+	work = path({ { 0, 0 }, { 0.26, 1, "rest" }, { 1.34, 1, "rest" }, { 1.74, 0, "rest" } }),
+	on = path({ { 0, 1 }, { 0.10, 1, "rest" }, { 0.34, 0, "rest" }, { 0.52, 0, "rest" }, { 0.82, 1, "rest" } }),
+	elbow = path({ { 0.10, 0 }, { 0.36, 1, "rest" }, { 0.50, 1, "rest" }, { 0.84, 0, "rest" } }),
+	mag = path({ { 0.52, V3(-0.10, -1.05, 0.25) }, { 0.74, V3(-0.03, -0.70, 0.08) }, { 0.86, V3(0, -0.46, 0.02), "hit" }, { 0.90, V3(0, -0.42, 0.02) }, { 0.985, ZERO, "hit" } }),
+	after = path({ { 0.985, V3(0, -0.52, 0.02) }, { 1.03, V3(0, -0.46, 0.02), "rest" }, { 1.16, V3(-0.26, 0.10, 0.18) }, { 1.24, V3(-0.12, 0.56, 0.14), "hit" }, { 1.29, V3(-0.12, 0.56, 0.16), "rest" }, { 1.37, V3(-0.12, 0.56, 0.44), "hit" }, { 1.44, V3(-0.26, 0.42, 0.50) }, { 1.62, V3(-0.30, -0.30, 0.12) } }), -- under the grip, over the slide, pulls it back
+	gunP = path({ { 0, ZERO }, { 0.26, V3(0, 0.01, 0) }, { 0.90, ZERO }, { 0.99, V3(0, 0.09, 0), "hit" }, { 1.10, V3(0, -0.01, 0) }, { 1.29, ZERO }, { 1.37, V3(0, 0, 0.08), "hit" }, { 1.42, V3(0, 0.01, -0.05) }, { 1.55, ZERO }, { 1.8, ZERO } }),
+	gunR = path({ { 0, ZERO }, { 0.24, V3(3, 0, 6) }, { 0.32, V3(-5, 0, -3) }, { 0.50, ZERO }, { 0.90, ZERO }, { 0.99, V3(7, 0, 3), "hit" }, { 1.12, V3(-1, 0, 0) }, { 1.29, ZERO }, { 1.37, V3(-6, 2, 2), "hit" }, { 1.42, V3(4, -1, -1) }, { 1.55, ZERO }, { 1.8, ZERO } }),
+	head = path({ { 0, ZERO }, { 0.24, V3(-10, 6, 0) }, { 0.55, V3(-13, 10, 0) }, { 0.90, V3(-9, 3, 0) }, { 1.15, V3(-4, 0, 0) }, { 1.40, V3(2, 0, 0) }, { 1.8, ZERO } }),
+	body = path({ { 0, ZERO }, { 0.36, V3(-4, 0, -3) }, { 0.60, V3(-3, 0, -2) }, { 0.90, ZERO }, { 0.99, V3(2, 0, 0) }, { 1.20, ZERO }, { 1.37, V3(1, 0, 1) }, { 1.55, ZERO }, { 1.8, ZERO } }),
+}
+local UZ = {
+	away = { 0.12, 1.72 },
+	work = path({ { 0, 0 }, { 0.30, 1, "rest" }, { 1.42, 1, "rest" }, { 1.88, 0, "rest" } }),
+	on = path({ { 0, 1 }, { 0.12, 1, "rest" }, { 0.40, 0, "rest" }, { 0.60, 0, "rest" }, { 0.94, 1, "rest" } }),
+	elbow = path({ { 0.12, 0 }, { 0.42, 1, "rest" }, { 0.58, 1, "rest" }, { 0.96, 0, "rest" } }),
+	mag = path({ { 0.60, V3(-0.12, -1.20, 0.25) }, { 0.84, V3(-0.04, -0.98, 0.08) }, { 0.97, V3(0, -0.78, 0.02), "hit" }, { 1.02, V3(0, -0.72, 0.02) }, { 1.13, ZERO, "hit" } }),
+	after = path({ { 1.13, V3(0.02, -0.62, 0) }, { 1.24, V3(0.02, -0.84, 0.02) }, { 1.33, V3(0.02, -0.60, 0), "hit" }, { 1.38, V3(0.02, -0.60, 0), "rest" }, { 1.72, V3(-0.16, -0.20, -0.55) } }), -- slaps it once
+	gunP = path({ { 0, ZERO }, { 1.06, ZERO }, { 1.14, V3(0, 0.08, 0), "hit" }, { 1.24, V3(0, 0.01, 0) }, { 1.33, V3(0, 0.06, 0), "hit" }, { 1.46, ZERO }, { 2.0, ZERO } }),
+	gunR = path({ { 0, ZERO }, { 0.28, V3(4, 0, 8) }, { 0.38, V3(-4, 0, -2) }, { 0.55, ZERO }, { 1.06, ZERO }, { 1.14, V3(6, 0, 3), "hit" }, { 1.24, V3(-1, 0, 0) }, { 1.33, V3(4, 0, 2), "hit" }, { 1.46, ZERO }, { 2.0, ZERO } }),
+	head = path({ { 0, ZERO }, { 0.26, V3(-9, 6, 0) }, { 0.62, V3(-12, 10, 0) }, { 1.02, V3(-8, 3, 0) }, { 1.35, V3(0, 0, 0) }, { 2.0, ZERO } }),
+	body = PIS.body,
+}
+-- 870, shell by shell: the gun lies across his belly with the loading port down, the left hand goes from the belt to the port and pushes with the thumb
+local FIRST, SHELL = 0.45, 0.62
+local LOAD = V3(0.02, -0.10, -0.86) -- where the hand pushes a shell in (gun space)
+local SG = {
+	round = path({ { 0, 0 }, { 0.05, 0, "rest" }, { 0.27, 1, "rest" }, { 0.45, 1, "rest" }, { 0.62, 0, "rest" } }), -- one shell: 0 = at the belt, 1 = at the port
+	push = path({ { 0.24, V3(0, -0.16, 0.20) }, { 0.33, V3(0, -0.10, 0.12), "hit" }, { 0.44, V3(0, -0.02, -0.14), "hit" }, { 0.62, V3(0, -0.30, 0.10) } }),
+	knock = path({ { 0, 0 }, { 0.32, 0 }, { 0.42, 1, "hit" }, { 0.50, 0 }, { 0.62, 0 } }),
+}
+local function shellAt(t, long) -- which moment of the shell he has in his hand now, or nil
+	local u = t - FIRST
+	return u > 0 and t < long - 0.04 and u % SHELL or nil
+end
+Moves.RELOADS = {
+	rifle = {
+		length = R.length, throw = V3(0, -3, -7), steps = { { R.knock, "mag" }, { R.knock - 0.053, "ak_knock" }, { R.click - 0.106, "ak_slam" }, { R.release - 0.14, "ak_bolt_back" }, { R.release - 0.004, "ak_bolt_fwd" } },
+		work = function(t) return PATH.work:at(t) end, gunP = function(t) return PATH.gunP:at(t) end, gunR = function(t) return PATH.gunR:at(t) end,
+		head = function(t) return PATH.head:at(t) end, body = function(t) return PATH.body:at(t) end, right = function(t) return PATH.rightElbow:at(t) end,
+		hands = function(t, gun, hr, hl, er, el) return Moves.hands(t, gun, hr, hl, er, el) end,
+	},
+	pistol = {
+		length = 1.8, throw = V3(0, -3.5, 0), steps = { { 0.27, "mag" }, { 0.26, "usp_mag_out" }, { 0.86, "usp_mag_in" }, { 1.30, "usp_slide_back" } },
+		work = function(t) return PIS.work:at(t) end, gunP = function(t) return PIS.gunP:at(t) end, gunR = function(t) return PIS.gunR:at(t) end,
+		head = function(t) return PIS.head:at(t) end, body = function(t) return PIS.body:at(t) end, right = none,
+		hands = handsOf(PIS, V3(0, -0.52, 0.02), V3(0, 0.05, -0.012), 0.52, 0.985, V3(-0.42, -0.62, 0.10), 1.44),
+	},
+	uzi = {
+		length = 2.0, throw = V3(0, -3.5, 0), steps = { { 0.32, "mag" }, { 0.27, "uzi_mag_out" }, { 1.01, "uzi_mag_in" }, { 1.32, "uzi_slap" } },
+		work = function(t) return UZ.work:at(t) end, gunP = function(t) return UZ.gunP:at(t) end, gunR = function(t) return UZ.gunR:at(t) end,
+		head = function(t) return UZ.head:at(t) end, body = function(t) return UZ.body:at(t) end, right = none,
+		hands = handsOf(UZ, V3(0, -0.52, 0.02), V3(0.025, -0.10, -0.04), 0.60, 1.13, V3(-0.40, -0.70, -0.10), 1.40),
+	},
+	shotgun = {
+		length = 1e9, first = FIRST, shells = SHELL, throw = ZERO, steps = { { 0.31, "sg_shell_a", every = true } }, -- steps with `every` come once per shell
+		work = function(t, long)
+			local a, b = math.clamp(t / 0.32, 0, 1), math.clamp((long - t) / 0.34, 0, 1)
+			return a * a * (3 - 2 * a) * b * b * (3 - 2 * b)
+		end,
+		gunP = function(t, long)
+			local u = shellAt(t, long)
+			return u and V3(0, 0.05, -0.03) * SG.knock:at(u) or ZERO
+		end,
+		gunR = function(t, long)
+			local u = shellAt(t, long)
+			return u and V3(3.5, 0, 2) * SG.knock:at(u) or ZERO
+		end,
+		head = function(t, long)
+			local u = shellAt(t, long)
+			return u and V3(-4 - 5 * SG.round:at(u), 6 - 4 * SG.round:at(u), 0) or ZERO -- now and then up to you: that is in his eyes (SoldierLife)
+		end,
+		body = zero, right = none,
+		hands = function(t, gun, hr, hl, er, el, long)
+			local a = math.clamp((t - 0.12) / 0.30, 0, 1)
+			local b = math.clamp((long - 0.02 - t) / 0.24, 0, 1)
+			local away = a * a * (3 - 2 * a) * b * b * (3 - 2 * b)
+			local u = shellAt(t, long)
+			local on = u and SG.round:at(u) or 0
+			local at = BELT:Lerp(gun * (LOAD + SG.push:at(math.clamp(u or 0.24, 0.24, 0.62))), on)
+			return hr, hl:Lerp(at, away), er, el:Lerp(HANG, away * (1 - on) * 0.8), nil, nil
+		end,
+	},
+}
+Moves.PUMP = { { 0.24, "sg_pump_back" }, { 0.43, "sg_pump_fwd" } } -- after a shot of the 870: sound at this second
+local STROKE = path({ { 0, 0 }, { 0.30, 0, "rest" }, { 0.40, 1, "hit" }, { 0.46, 1, "rest" }, { 0.56, 0, "hit" } })
+function Moves.pump(t) -- 0 = in front, 1 = all the way back
+	return t < 0.58 and t > 0.28 and STROKE:at(t) or 0
 end
 
 -- ===== the pose of a living soldier =====

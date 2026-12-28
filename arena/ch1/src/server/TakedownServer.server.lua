@@ -1,4 +1,7 @@
 -- THE HIT: grabbing a man from behind, server side (ServerScriptService). The client shows it, this script holds his brain, ends him or gives him back.
+-- Remote TakedownRemote. From the client: "behind" (I sneak up on somebody) · "start", man, "choke" | "knife" · "end", man, kind, place (he lies there) · "free", man, cframe (he got loose). To the client: "no", man
+-- Player attributes: BehindAt = when he last sneaked, Takes = share of the damage he takes while he holds somebody (nil = he holds nobody).
+-- Man: his six blocks in the collision group Held, Stun = until when he is dazed, Lies = where he lies, Killed = kind, then Health 0: his brain says Hub.gone
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local PhysicsService = game:GetService("PhysicsService")
@@ -23,21 +26,6 @@ pcall(function()
 	PhysicsService:RegisterCollisionGroup("Players")
 end)
 PhysicsService:CollisionGroupSetCollidable("Held", "Players", false)
-
--- the row of tools shows only three on a phone, the rest hides in the bag. A knife that was put in last would never be found: it gets place three
-local bag = game:GetService("StarterPack")
-local blade = bag:FindFirstChild("Knife")
-if blade then
-	blade.RequiresHandle, blade.CanBeDropped = false, false -- it has no handle: Equipped would never fire
-	local tools = bag:GetChildren()
-	if table.find(tools, blade) > 3 then
-		table.remove(tools, table.find(tools, blade))
-		for i = 3, #tools do -- behind the knife
-			tools[i].Parent = nil
-			tools[i].Parent = bag
-		end
-	end
-end
 
 local holds = {} -- player -> { model, kind, at, groups }
 local seen = setmetatable({}, { __mode = "k" }) -- model -> when he began to hunt
@@ -96,7 +84,7 @@ local function may(player, m, kind)
 	local c = player.Character
 	local me, my = c and c:FindFirstChild("HumanoidRootPart"), c and c:FindFirstChildOfClass("Humanoid")
 	local root, hum = m:FindFirstChild("HumanoidRootPart"), m:FindFirstChildOfClass("Humanoid")
-	if not (me and my and root and hum) or my.Health <= 0 or hum.Health <= 0 or m:GetAttribute("Dead") or m:GetAttribute("NoGrab") or Hub.held(m) then
+	if not (me and my and root and hum) or my.Health <= 0 or hum.Health <= 0 or m:GetAttribute("Dead") or m:GetAttribute("NoGrab") or m:GetAttribute("Spare") or Hub.held(m) then
 		return false
 	end
 	local pack = player:FindFirstChild("Backpack")

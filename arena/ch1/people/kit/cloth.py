@@ -2,6 +2,9 @@
 import numpy as np
 from core import F, col, smooth
 
+CALM = 0.22  # the owner wants calm cloth: small creases are only a hint
+
+
 # ---------------------------------------------------------------- folds
 class Folds:
     """a list of single folds on a sheet (A, B in studs). wrap = way round the body, so a fold may cross the seam.
@@ -89,7 +92,7 @@ def cotton(x, c, rough=0.86, coarse=1.0):
     x.c[...] = col(c)
     g = x.grain(1, 7) * 0.5 + x.grain(7, 1, 3) * 0.5
     w = weave(x, 0.024 * coarse, 1)
-    x.mul(1 + 0.045 * g * coarse + 0.07 * (w - 0.5))
+    x.mul(1 + 0.024 * g * coarse + 0.045 * (w - 0.5))
     x.z += (w - 0.5) * 0.0016 * coarse + g * 0.0005
     x.r[...] = rough
     crumple(x, 0.0055, 2.6)
@@ -105,7 +108,7 @@ def denim(x, c, rough=0.88, fade=0.5):
     slub = x.grain(1, 40, 1) * 0.6 + x.grain(1, 12, 2) * 0.5
     x.mul(0.90 + 0.17 * tw + 0.055 * slub)
     white = np.clip((x.grain(1, 3, 4) - 1.1) * 0.8, 0, 1) * (1 - tw)
-    x.tint(white, c * 0.4 + col((190, 198, 212)) * 0.6, 0.30)
+    x.tint(white, c * 0.4 + col((190, 198, 212)) * 0.6, 0.16)
     x.z += tw * 0.0020 + slub * 0.0006
     x.r[...] = rough
     crumple(x, 0.0050, 3.4)
@@ -122,9 +125,9 @@ def wool(x, c, rough=0.95, mix=1.0):
     p = 0.05
     q = x.B / p + np.where(np.floor(x.A / 0.16) % 2 > 0, 1, -1) * x.A / p
     tw = np.abs(q - np.floor(q) - 0.5) * 2
-    x.mul(1 + 0.085 * n * mix + 0.06 * (tw - 0.5))
+    x.mul(1 + 0.045 * n * mix + 0.05 * (tw - 0.5))
     hair = np.clip((x.grain(4, 1, 9) - 1.9) * 0.6, 0, 1)
-    x.tint(hair, c * 0.4 + 0.42, 0.30 * mix)
+    x.tint(hair, c * 0.4 + 0.42, 0.14 * mix)
     x.z += n * 0.0010 + tw * 0.0012
     x.r[...] = rough
     crumple(x, 0.0030, 2.0)
@@ -209,9 +212,10 @@ def cloth(x, kind, c):
 # ---------------------------------------------------------------- the tailor's tools
 def crumple(x, amp, freq, seed=0):
     """the small sharp creases that worn cloth keeps: many short lines in all directions, more in some places than in others"""
+    amp *= CALM
     r = np.random.default_rng(int(x.rng.integers(1 << 30)) + seed)
     w, h = x.chart.w, x.chart.h
-    n = int(min(170, 1.5 * w * h * freq))
+    n = int(min(60, 0.7 * w * h * freq))
     f = Folds(None, 0)
     A0, B0 = float(x.A[0, 0]), float(x.B[-1, 0])
     spots = [(r.uniform(0, w), r.uniform(0, h), r.uniform(0, 180)) for _ in range(max(1, n // 6))]

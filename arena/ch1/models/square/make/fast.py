@@ -200,6 +200,22 @@ def cells(p, f, seed):
 
 
 @njit(cache=True, parallel=True, fastmath=True)
+def seams(p, f, seed):
+    """0 on the line between two random cells, bigger inside: cracks, dry earth, burnt wood"""
+    d = np.empty(len(p), F)
+    for i in prange(len(p)):
+        x, y, z = p[i, 0] * f + 50, p[i, 1] * f + 50, p[i, 2] * f + 50; X, Y, Z = int(math.floor(x)), int(math.floor(y)), int(math.floor(z)); b = 9.; c = 9.
+        for a in range(-1, 2):
+            for e in range(-1, 2):
+                for g in range(-1, 2):
+                    h = _h(X + a, Y + e, Z + g, seed); q = (X + a + (h & 1023) / 1023. - x) ** 2 + (Y + e + ((h >> 10) & 1023) / 1023. - y) ** 2 + (Z + g + ((h >> 20) & 1023) / 1023. - z) ** 2
+                    if q < b: c = b; b = q
+                    elif q < c: c = q
+        d[i] = math.sqrt(c) - math.sqrt(b)
+    return d
+
+
+@njit(cache=True, parallel=True, fastmath=True)
 def sample(im, u, v, wrap):
     """soft reading of a picture (h,w,c) at u, v (0..1, v down)"""
     h, w, c = im.shape; out = np.empty((len(u), c), F)

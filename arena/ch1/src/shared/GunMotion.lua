@@ -546,7 +546,7 @@ local function blocks(hit) -- things a gun bumps into. Not people, not invisible
 	if i:IsA("Terrain") then
 		return true
 	end
-	if i.Transparency > 0.9 or i.Size.Magnitude < 3 and not (i.Anchored and i.CanCollide) then
+	if i.Transparency > 0.9 and not i:GetAttribute("Surface") or i.Size.Magnitude < 3 and not (i.Anchored and i.CanCollide) then
 		return false
 	end
 	local m = i:FindFirstAncestorOfClass("Model")

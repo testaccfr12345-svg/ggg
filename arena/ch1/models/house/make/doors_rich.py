@@ -47,7 +47,7 @@ for R in (False, True):
     M = Model('DoorHacienda' + ('R' if R else ''), 'hinge, foot. The leaf turns to +z', 'thick planks with forged nails and strap hinges.' + (' Hinge on the right.' if R else ' Hinge on the left (seen from +z).'), kind='Wood', tags=['door'], group='2 doors')
     M.part('Frame', put(A['frame'], T(HX, 0, -ZF))); M.part('Leaf', put(A['leaf'], T(.015, 0, -lt / 2)))
     lat = [put(A['latch'], T(lw - .42, 3.5, z) if z == 0 else T(lw - .42, 3.5, z)) for z in ()]
-    M.part('Handle', [dict(put(A['latch'], T(lw - .42, 3.5, -lt / 2)))]); v = M.parts['Handle'][0]; v['p'] = v['p'] + np.where(v['p'][..., 2:] > -lt / 2, 1, -1) * np.array([0, 0, lt / 2]); M.hinge('Leaf', (0, 0, 0), (0, 1, 0), (0, 105 if R else -105)); M.hin[-1]['with'] = ['Handle']
+    M.part('Handle', [dict(put(A['latch'], T(lw - .42, 3.5, -lt / 2)))]); v = M.parts['Handle'][0][0]; v['p'] = v['p'] + np.where(v['p'][..., 2:] > -lt / 2, 1, -1) * np.array([0, 0, lt / 2]); M.hinge('Leaf', (0, 0, 0), (0, 1, 0), (0, 105 if R else -105)); M.hin[-1]['with'] = ['Handle']
     M.solid(((lw / 2 + .015) * sx, lh / 2, -lt / 2), (lw, lh, lt), mesh='Leaf')
     for x in (HX - W / 2 + J / 2, HX + W / 2 - J / 2): M.solid((x * sx, H / 2, -ZF), (J, H, D))
     M.solid((HX * sx, H - J / 2, -ZF), (W, J, D)); M.e['hole'] = {'at': r4((HX * sx, H / 2, -ZF)), 'size': [W, H, D]}; M.write()

@@ -128,6 +128,23 @@ class Grid:
         return (self.P.shape[0] - 1) * (self.P.shape[1] - 1) * 2
 
 
+class Mesh:
+    """free triangles on a chart: V[k, 3] places, T[t, 3], UV[k, 2] 0..1 on the picture of the chart"""
+
+    def __init__(self, V, T, UV, chart, mirror=False, smooth=46):
+        self.V, self.T, self.UV, self.chart, self.mirror, self.smooth = np.asarray(V, np.float64), np.asarray(T, np.int64), np.asarray(UV, np.float64), chart, mirror, smooth
+
+    def moved(self, M=None, t=(0, 0, 0)):
+        V = self.V if M is None else self.V @ np.asarray(M, float).T
+        return Mesh(V + np.asarray(t, float), self.T, self.UV, self.chart, self.mirror, self.smooth)
+
+    def mirrored(self):
+        return Mesh(self.V * np.array([-1, 1, 1.0]), self.T, self.UV, self.chart, not self.mirror, self.smooth)
+
+    def tris(self):
+        return len(self.T)
+
+
 def arc(P, ax):
     d = np.linalg.norm(np.diff(P, axis=ax), axis=2)
     L = d.mean(1 - ax)
@@ -147,6 +164,9 @@ class Ctx:
 
     def __init__(self, chart, w, h, seed):
         g = chart.grid
+        if g is None:  # a small shared picture that lies nowhere: a flat sheet, seen from the front
+            a, b = chart.w / 2, chart.h
+            g = Grid(np.array([[[a, 0, 0], [a, b, 0]], [[-a, 0, 0], [-a, b, 0]]]), chart)
         self.chart, self.w, self.h = chart, w, h
         self.px = w / chart.w
         self.rng = np.random.default_rng(seed)

@@ -101,4 +101,4 @@ if __name__ == '__main__':
     if m in ('dial', 'all'):
         sys.argv[1:] = ['uv']; steps('SafeDial', D2, {}, None, 512, 512, 256, margin=.006); sys.argv[1:] = ['CNR']; steps('SafeDial', D2, {}, None, 512, 512, 256, spp=12)
         sys.argv[1:] = [m]
-    if m != 'dial': steps('Safe', U, {'Handle': 1.25, 'Bolts': .7}, writer, spp=6)
+    if m != 'dial': steps('Safe', U, {'Handle': 1.25, 'Bolts': .7}, writer)

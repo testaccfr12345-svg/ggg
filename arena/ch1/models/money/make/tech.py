@@ -144,7 +144,7 @@ def _(s):   # frame of the glass door, hinge at x -1.0 z 1.38
 
 for i, h in enumerate((.32, .16, .16, .32, .16)):
     def _srv(s, i=i, h=h):
-        s.box((0, h / 2, 0), (1.72, h - .012, .06), 'face', .006, skip='z'); s.decal(f'srv{i}', (0, h / 2, .03), (1.70, h - .02), '+z', only=['face'], depth=.03); [s.box((x, h / 2, .035), (.035, h * .55, .05), 'machined', .008) for x in ((-.82, .82) if i in (0, 1, 3) else ())]
+        s.box((0, h / 2, 0), (1.72, h - .012, .06), 'face', skip='z'); s.decal(f'srv{i}', (0, h / 2, .03), (1.70, h - .02), '+z', only=['face'], depth=.03); [s.box((x, h / 2, .035), (.035, h * .55, .05), 'machined', skip='z') for x in ((-.82, .82) if i in (0, 1, 3) else ())]
     unit(U, f'Srv{i}')(_srv)
 
 
@@ -158,8 +158,8 @@ def _(s):   # patch leads that hang in front of a switch, middle of the switch f
 @unit(U, 'Cctv', floor=False, dens=lambda c, n: 1.35 if c[2] > .5 else .5 if n[2] < -.5 or n[1] < -.4 else .62)
 def _(s):
     o = rrect(1.70, 1.32, .05, 1, 0, .68); i1 = rrect(1.24, 1.02, .07, 1, -.17, .71); i2 = rrect(1.14, .92, .09, 1, -.17, .71)
-    s.loft([(o, -.62), (o, .60), (inset(o, .03), .63)], 'caseg', caps='foot'); s.ring(inset(o, .03), i1, .63, 'dark'); s.loft([(i1, .63), (i2, .55)], 'dark')
-    s.decal('cctvpanel', (.645, .72, .63), (.30, .92), '+z', only=['dark'], depth=.02); [s.cyl((.645, 1.18 - (320 + i * 152) / 760 * .92, .655), .050, .05, 'grey', 'z', 9, bev=.012, caps='top') for i in range(3)]
+    s.loft([(o, -.62), (o, .63)], 'caseg', caps='foot'); s.ring(o, i1, .63, 'dark'); s.loft([(i1, .63), (i2, .55)], 'dark')
+    s.decal('cctvpanel', (.645, .72, .63), (.30, .92), '+z', only=['dark'], depth=.02); [s.cyl((.645, 1.18 - (320 + i * 152) / 760 * .92, .655), .050, .05, 'grey', 'z', 8, caps='top') for i in range(3)]
     s.decal('vents', (0, 1.34, -.1), (1.2, .5), '+y', only=['caseg']); [s.box((x, .01, z), (.16, .05, .16), 'rubber', skip='yY') for x in (-.65, .65) for z in (-.45, .45)]
 
 
@@ -169,14 +169,14 @@ def _(s): bulge(s, 1.16, .94, (-.17, .71, .545), .05, 'hole', 4)
 
 @unit(U, 'Recorder', floor=False)
 def _(s):
-    s.box((0, .16, 0), (1.66, .30, 1.15), 'dark', .02); s.box((-.35, .19, .58), (.62, .13, .02), 'hole', skip='z'); s.box((-.35, .19, .59), (.60, .11, .012), 'grey', .005, skip='z'); [s.box((.18 + k * .11, .14, .585), (.08, .06, .02), 'grey', .008, skip='z') for k in range(5)]; s.box((.45, .24, .58), (.42, .06, .012), 'hole', skip='z')
+    s.box((0, .16, 0), (1.66, .30, 1.15), 'dark'); s.box((-.35, .19, .585), (.62, .13, .02), 'grey', skip='z'); [s.box((.18 + k * .11, .14, .585), (.08, .06, .02), 'grey', skip='z') for k in range(5)]; s.box((.45, .24, .58), (.42, .06, .012), 'hole', skip='z')
     [s.box((x, 0, z), (.12, .04, .12), 'rubber', skip='yY') for x in (-.7, .7) for z in (-.45, .45)]; s.decal('vents', (0, .31, -.1), (1.0, .6), '+y', only=['dark'])
 
 
 @unit(U, 'Post', floor=True)
 def _(s):   # one leg of the shelf: angle iron with holes, 5.55 high
     s.prism([(0, 0), (.15, 0), (.15, .022), (.022, .022), (.022, .15), (0, .15)], 0, 5.55, 'postz', plane='xz', caps='top')
-    for i in range(18): y = .25 + i * .30; s.box((.09, y, -.001), (.035, .10, .004), 'hole', skip='Z'); s.box((-.001, y, .09), (.004, .10, .035), 'hole', skip='X')
+    s.decal('slots', (.08, 2.775, 0), (.12, 5.55), '-z', depth=.03); s.decal('slots', (0, 2.775, .08), (.12, 5.55), '-x', depth=.03)
 
 
 @unit(U, 'Board', floor=False)
@@ -189,7 +189,7 @@ del U['CounterNotes']
 
 
 # ------------------------------------------------------------------------------------------------ putting it together
-SEG = {'0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg'}
+SEG = {'0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg', '-': 'g', 'P': 'abefg', 'E': 'adefg', 'n': 'ceg'}
 
 
 def digits(word, at, h, normal, name='Digits', gap=.72, t=.13):
@@ -249,7 +249,7 @@ def writer(o):
     if want('Keyboard'): write('Keyboard', {'Keys': (cp('Keyboard'), S)}, shadow=False)
     if want('Mouse'): write('Mouse', {'Mouse': (cp('Mouse'), S)}, shadow=False)
     if want('Laptop'): write('Laptop', {'Base': (cp('LapBase'), S), 'Lid': (cp('LapLid'), S), 'Screen': (plane_uv(cp('LapGlass'), cells(10)), SCR)}, hinges=[{'mesh': 'Lid', 'with': ['Screen'], 'at': LAP, 'axis': [1, 0, 0], 'shut': 105, 'note': 'made open (105 degrees); +105 shuts it'}], colliders=[((0, .04, 0), (1.2, .08, .82))], tags=['Prop'], attrs={'Kind': 'laptop'}, shadow=False, note='Screen = cell 10 of Screens or a SurfaceGui')
-    if want('Keypad'): write('Keypad', {'Box': (cp('Keypad'), S), 'Digits': (digits('1470', (0, .357, .176), .085, (0, 0, 1)), {'color': [255, 70, 40], 'material': 'Neon'}), 'LedRed': (quads([(.215, .20, .1705, .03, .03)], 'LedRed'), {'color': [255, 40, 30], 'material': 'Neon'}), 'LedGreen': (quads([(.215, .13, .1705, .03, .03)], 'LedGreen'), {'color': [60, 90, 60], 'material': 'Neon'})}, pivot='middle, back on the wall (z 0)', tags=['Prop'], attrs={'Kind': 'keypad'}, shadow=False, note='the keys 1 4 7 0 are rubbed bare. LedGreen is dark now: colour 80,255,110 when open. Middle of the pad 3.6 over the floor')
+    if want('Keypad'): write('Keypad', {'Box': (cp('Keypad'), S), 'Shut': (digits('----', (0, .357, .176), .085, (0, 0, 1)), {'color': [255, 70, 40], 'material': 'Neon'}), 'Open': (digits('0PEn', (0, .357, .176), .085, (0, 0, 1)), {'color': [90, 255, 120], 'material': 'Neon', 'transparency': 1}), 'LedRed': (quads([(.215, .20, .1705, .03, .03)], 'LedRed'), {'color': [255, 40, 30], 'material': 'Neon'}), 'LedGreen': (quads([(.215, .13, .1705, .03, .03)], 'LedGreen'), {'color': [60, 90, 60], 'material': 'Neon'})}, pivot='middle, back on the wall (z 0)', tags=['Prop'], attrs={'Kind': 'keypad'}, shadow=False, note='the keys 1 4 7 0 are rubbed bare. Display: Shut = four red lines, Open = OPEN in green (invisible now, change both and the two lamps; LedGreen is dark now: colour 80,255,110). Middle of the pad 3.6 over the floor')
     if want('ServerRack'):
         half = Matrix.Rotation(math.pi, 4, 'Z'); it = [(o['RackSide'], place()), (o['RackSide'], half), (o['RackTop'], place(0, RH - .03, 0)), (o['RackTop'], place(0, .13, 0, rot=RZ(180))), (o['RackBack'], place())]; y = .30; ga = []; am = []; sw = []
         plan = [3, 0, 0, 4, 1, 1, 0, 2, 4, 2, 4, 0, 1, 0, 1, 4, 2, 1, 0, 4, 0, 1, 1, 4, 0, 1]
@@ -290,4 +290,4 @@ def wires():
 
 if __name__ == '__main__':
     WT = {'RackSide': .55, 'RackTop': .5, 'RackBack': .42, 'RackDoor': .7, 'Post': .62, 'Board': .5, 'Recorder': .8, 'Cctv': .95, 'Counter': 1.15, 'Keypad': 1.9, 'LapBase': 1.25, 'LapLid': 1.0, 'Keyboard': 1.25, 'CrtGlass': .05, 'LapGlass': .05, 'CctvGlass': .05, 'Patch': .5, 'Mouse': 1.1}
-    steps('Tech', U, WT, writer, spp=8, margin=.0022)
+    steps('Tech', U, WT, writer, margin=.0022)

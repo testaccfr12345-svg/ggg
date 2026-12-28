@@ -125,4 +125,4 @@ def writer(o):
 
 if __name__ == '__main__':
     WT = {'Table': .9, 'TableLeg': .75, 'CounterDesk': .95, 'Rail': .75, 'Wear0': .8, 'Wear1': .8, 'Wear2': .8, 'Wear3': .75, 'Wear4': .8, 'Flat': .6, 'BoxC': .9}
-    steps('Goods', U, WT, writer, spp=7, margin=.002)
+    steps('Goods', U, WT, writer, margin=.002)

@@ -297,6 +297,14 @@ def vents():
 
 
 @art
+def slots():
+    """holes of an angle iron"""
+    im = new(64, 2960); d = ImageDraw.Draw(im)
+    for i in range(18): y = 110 + i * 160; d.rounded_rectangle([22, y, 42, y + 56], 9, fill=(9, 9, 10, 255))
+    save(im, 'slots')
+
+
+@art
 def cctvpanel():
     """right side of a camera monitor: knobs' marks and a paper strip with the number"""
     im = new(260, 760); d = ImageDraw.Draw(im); f = font(CARLITO, 34); W = (196, 196, 188, 255)
@@ -432,6 +440,139 @@ def marks():
     for k, (x0, s1) in enumerate(((0, 21), (252, 22))): f = fractal(246, 240, s1, 3, 6, .6); v = step(1.02 - d0 + (f - .5) * (.9 if k == 0 else 1.5), .25, .95) * (.55 + .5 * fractal(246, 240, s1 + 5, 8, 5)); v *= step(1 - d0, .0, .12); al[782:1022, x0:x0 + 246] = v * .9; rgb[782:1022, x0:x0 + 246] = (24, 21, 18); cell[f'oil{k}'] = (x0, 782, x0 + 246, 1022)
     im = Image.fromarray(np.dstack([np.clip(rgb, 0, 255), np.clip(al, 0, 1) * 255]).astype(np.uint8))
     im.save(f'{ART}/marks.png'); json.dump(cell, open(f'{ART}/marks.json', 'w')); print('marks', im.size)
+
+# ------------------------------------------------------------------ church
+GW, GH = 640, 2048      # one window: 3.44 x 11 studs, round top
+
+
+def window_mask(w=GW, h=GH):
+    m = Image.new('L', (w, h)); d = ImageDraw.Draw(m); d.ellipse([0, 0, w, w], fill=255); d.rectangle([0, w // 2, w, h], fill=255); return m
+
+
+def leaded(panes, seed, spare, name):
+    """panes = [(polygon, colour)]. Hand set glass: every pane its own tone and tilt, some were broken and put back in plain glass. Writes colour, normal"""
+    import numpy as np
+    r = random.Random(seed); J = {}
+    def jit(p):
+        k = (round(p[0] / 6), round(p[1] / 6))
+        if k not in J: J[k] = (p[0] + r.uniform(-3.5, 3.5), p[1] + r.uniform(-3.5, 3.5))
+        return J[k]
+    im = Image.new('RGB', (GW, GH), (24, 25, 27)); d = ImageDraw.Draw(im); T = Image.new('RGB', (GW, GH), (128, 128, 255)); td = ImageDraw.Draw(T); L = Image.new('L', (GW, GH)); ld = ImageDraw.Draw(L)
+    for i, (p, c) in enumerate(panes):
+        q = [jit(v) for v in p]; k = r.uniform(.72, 1.18); hue = [r.uniform(.94, 1.06) for _ in range(3)]
+        if r.random() < spare: c = r.choice(((150, 164, 154), (168, 168, 150), (132, 150, 150))); k = r.uniform(.8, 1.0)
+        d.polygon(q, fill=tuple(int(max(0, min(255, v * k * j))) for v, j in zip(c, hue))); td.polygon(q, fill=(int(128 + r.gauss(0, 9)), int(128 + r.gauss(0, 9)), 252)); ld.polygon(q, fill=0); ld.line(q + [q[0]], fill=255, width=11, joint='curve')
+        for x, y in q: ld.ellipse([x - 8, y - 8, x + 8, y + 8], fill=255)
+    for y in range(300, GH, 300): ld.line([(0, y), (GW, y + r.randint(-3, 3))], fill=255, width=19)
+    a = np.asarray(im).astype(np.float32); f = fractal(GW, GH, seed, 6, 7, .62, 1, 2.4); s = fractal(GW, GH, seed + 1, 40, 4, .7, .5, 3); gy, gx = np.mgrid[0:GH, 0:GW]; glow = np.exp(-(((gx - GW * .62) / (GW * .9)) ** 2 + ((gy - GH * .52) / (GH * .42)) ** 2)); a *= (.55 + .55 * f + .22 * (s - .5))[..., None] * (.52 + .70 * glow)[..., None]
+    m = np.asarray(L.filter(ImageFilter.GaussianBlur(1.2))).astype(np.float32) / 255; dirt = np.asarray(L.filter(ImageFilter.GaussianBlur(14))).astype(np.float32) / 255; a *= (1 - .45 * np.clip(dirt * 1.4, 0, 1))[..., None]
+    lead = np.array((30, 32, 34), np.float32) * (.7 + .8 * fractal(GW, GH, seed + 2, 60, 3))[..., None]; a = a * (1 - m[..., None]) + lead * m[..., None]; mask = np.asarray(window_mask()).astype(np.float32)[..., None] / 255; a = a * mask + 14 * (1 - mask)
+    H = np.asarray(L.filter(ImageFilter.GaussianBlur(3))).astype(np.float32) / 255 * 9 + s * 2.2 + f * 5; dx = np.gradient(H, axis=1); dy = np.gradient(H, axis=0); n = np.asarray(T.filter(ImageFilter.GaussianBlur(1))).astype(np.float32) / 127.5 - 1; n[..., 0] -= dx; n[..., 1] += dy; n[..., 2] = 1; n /= np.linalg.norm(n, axis=2, keepdims=True)
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)), Image.fromarray(np.clip((n * .5 + .5) * 255, 0, 255).astype(np.uint8)), m
+
+
+@art
+def glass():
+    """three windows side by side in one picture 1024 x 1024: no figures, only panes"""
+    import numpy as np
+    B = 62; r = random.Random(1); W3 = []
+    amber, honey, ox, petrol, smoke, straw, moss, rose = (206, 146, 58), (214, 176, 96), (128, 40, 34), (42, 92, 112), (112, 126, 116), (200, 188, 140), (84, 108, 70), (150, 92, 84)
+    def border(c1, c2, n=17):
+        out = []; h = (GH - GW / 2) / n
+        for i in range(n):
+            y = GW / 2 + i * h
+            for x0, x1 in ((0, B), (GW - B, GW)): out.append(([(x0, y), (x1, y), (x1, y + h), (x0, y + h)], c1 if i % 2 else c2))
+        k = 11
+        for i in range(k):
+            a0, a1 = math.pi + math.pi * i / k, math.pi + math.pi * (i + 1) / k; R, q = GW / 2, GW / 2 - B; out.append(([(R + R * math.cos(a0), R + R * math.sin(a0)), (R + R * math.cos(a1), R + R * math.sin(a1)), (R + q * math.cos(a1), R + q * math.sin(a1)), (R + q * math.cos(a0), R + q * math.sin(a0))], c1 if i % 2 else c2))
+        return out
+    # A: slanted panes with three round lights
+    P = []; dx, dy = (GW - 2 * B) / 4, 118
+    for j in range(-2, 40):
+        for i in range(-1, 6): x = B + i * dx + (j % 2) * dx / 2; y = j * dy / 2 * 1.0; P.append(([(x, y), (x + dx / 2, y + dy / 2), (x, y + dy), (x - dx / 2, y + dy / 2)], r.choice((honey, honey, straw, straw, amber, smoke))))
+    for cy in (520, 1080, 1640):
+        R = 176
+        for k in range(8): a0, a1 = math.tau * k / 8, math.tau * (k + 1) / 8; P.append(([(GW / 2 + R * math.cos(a0), cy + R * math.sin(a0)), (GW / 2 + R * 1.05 * math.cos((a0 + a1) / 2), cy + R * 1.05 * math.sin((a0 + a1) / 2)), (GW / 2 + R * math.cos(a1), cy + R * math.sin(a1)), (GW / 2 + 78 * math.cos(a1), cy + 78 * math.sin(a1)), (GW / 2 + 78 * math.cos(a0), cy + 78 * math.sin(a0))], petrol if k % 2 else ox))
+        P.append(([(GW / 2 + 78 * math.cos(math.tau * k / 8), cy + 78 * math.sin(math.tau * k / 8)) for k in range(8)], amber))
+    W3.append(leaded(P + border(ox, petrol), 21, .07, 'A'))
+    # B: upright panes in blue and green, a chain of long lozenges in the middle
+    P = []; w = (GW - 2 * B) / 5
+    for j in range(-1, 17):
+        for i in range(5): y = j * 132 + (i % 2) * 66; P.append(([(B + i * w, y), (B + i * w + w, y), (B + i * w + w, y + 132), (B + i * w, y + 132)], r.choice((petrol, petrol, smoke, smoke, moss, (72, 110, 120)))))
+    for j in range(5): cy = 380 + j * 350; P += [([(GW / 2, cy - 165), (GW / 2 + 84, cy), (GW / 2, cy + 165), (GW / 2 - 84, cy)], amber if j % 2 else honey), ([(GW / 2, cy - 70), (GW / 2 + 36, cy), (GW / 2, cy + 70), (GW / 2 - 36, cy)], ox)]
+    W3.append(leaded(P + border(moss, amber), 22, .10, 'B'))
+    # C: round scales laid over each other like roof tiles, warm grey and rose
+    P = []; R = (GW - 2 * B) / 4; e = 96
+    for j in range(23, -2, -1):
+        for i in range(-1, 6): cx, cy = B + i * R + (j % 2) * R / 2, j * e; P.append(([(cx - R / 2, cy - 70), (cx - R / 2, cy)] + [(cx + R / 2 * math.cos(math.pi - math.pi * k / 7), cy + 104 * math.sin(math.pi * k / 7)) for k in range(1, 7)] + [(cx + R / 2, cy), (cx + R / 2, cy - 70)], r.choice((rose, straw, straw, (176, 150, 120), smoke, honey, rose))))
+    for cy in (640, 1340):
+        for k in range(12): a0, a1 = math.tau * k / 12, math.tau * (k + 1) / 12; P.append(([(GW / 2, cy), (GW / 2 + 150 * math.cos(a0), cy + 150 * math.sin(a0)), (GW / 2 + 150 * math.cos(a1), cy + 150 * math.sin(a1))], (petrol, honey, ox, honey)[k % 4]))
+    W3.append(leaded(P + border(rose, smoke), 23, .08, 'C'))
+    C = Image.new('RGB', (1024, 1024), (14, 14, 15)); N = Image.new('RGB', (1024, 1024), (128, 128, 255)); R_ = Image.new('L', (512, 512), 60)
+    for i, (c, n, m) in enumerate(W3): C.paste(c.resize((320, 1024), Image.LANCZOS), (8 + i * 340, 0)); N.paste(n.resize((320, 1024), Image.LANCZOS), (8 + i * 340, 0)); R_.paste(grey(.16 + .45 * m).resize((160, 512)), (4 + i * 170, 0))
+    C.save(f'{ART}/glass_C.png'); N.save(f'{ART}/glass_N.png'); R_.save(f'{ART}/glass_R.png'); print('glass', C.size)
+
+
+@art
+def altarcloth():
+    """border of the cloth: small crosses and lines in old thread"""
+    im = new(1024, 160); d = ImageDraw.Draw(im); g = (150, 118, 62, 255); o = (112, 44, 38, 255)
+    for y, t in ((14, 5), (26, 3), (134, 3), (146, 5)): d.line([(0, y), (1024, y)], fill=g, width=t)
+    for i in range(8):
+        x = 64 + i * 128; d.rectangle([x - 5, 48, x + 5, 114], fill=o); d.rectangle([x - 26, 66, x + 26, 76], fill=o)
+        d.polygon([(x + 64, 58), (x + 86, 81), (x + 64, 104), (x + 42, 81)], outline=g, width=4); d.ellipse([x + 58, 75, x + 70, 87], fill=g)
+    save(im, 'altarcloth')
+
+# ------------------------------------------------------------------ doors
+@art
+def kicks():
+    """where boots pushed the door: dark half moons and streaks"""
+    import numpy as np
+    r = random.Random(6); w, h = 700, 420; im = Image.new('L', (w, h)); d = ImageDraw.Draw(im)
+    for i in range(46):
+        x, y = r.gauss(w / 2, w / 6), r.gauss(h / 2, h / 6); a = r.uniform(180, 340); s = r.uniform(20, 60); d.arc([x - s, y - s * .6, x + s, y + s * .6], a, a + r.uniform(20, 70), fill=r.randint(60, 200), width=r.choice((3, 5, 8)))
+        if r.random() < .5: l = r.uniform(30, 130); d.line([(x, y), (x + l, y + r.uniform(-18, 18))], fill=r.randint(50, 150), width=r.choice((2, 3, 6)))
+    n = np.asarray(im.filter(ImageFilter.GaussianBlur(1.6))).astype(np.float32) / 255 * (.4 + .8 * fractal(w, h, 2, 8, 5)); o = new(w, h, (20, 19, 18, 255)); o.putalpha(grey(n)); save(o, 'kicks')
+
+
+@art
+def stairs():
+    im = new(760, 532); d = ImageDraw.Draw(im); c = (206, 202, 188, 255); text(d, (380, 130), 'STAIRS', font(CARLITO, 210), c); text(d, (380, 370), 'B2', font(CARLITO, 300), c); save(im, 'stairs')
+
+
+@art
+def stonework():
+    """joints of cut stone: voussoir = a quarter of the arch (5.5 x 5.6 studs, middle of the arch at the lower left), stonejoint = one side of a window (1 x 11), lattice = wooden lattice"""
+    k = 180; w, h = int(5.5 * k), int(5.6 * k); im = new(w, h); d = ImageDraw.Draw(im); c = (52, 44, 34, 255); r = random.Random(2); P = lambda rad, a: (rad * k * math.cos(a), h - rad * k * math.sin(a))
+    for i in range(1, 9): a = math.pi / 2 * i / 8.0 - math.pi / 32; d.line([P(4.04, a), P(4.78, a)], fill=c, width=5)
+    d.arc([-4.78 * k, h - 4.78 * k, 4.78 * k, h + 4.78 * k], 270, 360, fill=c, width=4)
+    for j in range(1, 5):   # courses of the wall over it
+        y = h - j * 1.4 * k
+        x0 = math.sqrt(max(0, 4.78 ** 2 - (j * 1.4) ** 2)) * k; d.line([(x0, y + r.randint(-3, 3)), (w, y + r.randint(-3, 3))], fill=c, width=5)
+        for x in range(int(x0 + r.randint(60, 200)), w, 330): yy = y + 1.4 * k; d.line([(x + (j % 2) * 120, y), (x + (j % 2) * 120 + r.randint(-3, 3), min(h, yy))], fill=c, width=5) if (x + (j % 2) * 120) ** 2 + (h - (y + yy) / 2) ** 2 > (4.9 * k) ** 2 else None
+    save(im, 'voussoir'); im = new(100, 1100); d = ImageDraw.Draw(im)
+    for y in (140, 330, 520, 720, 905): d.line([(0, y), (100, y + r.randint(-3, 3))], fill=c, width=5)
+    save(im, 'stonejoint'); im = new(500, 400, (18, 12, 9, 255)); d = ImageDraw.Draw(im)
+    for i in range(-10, 14):
+        for s in (1, -1): x = i * 50; d.line([(x, 0), (x + s * 400, 400)], fill=(112, 78, 50, 255), width=15); d.line([(x - 5, 0), (x - 5 + s * 400, 400)], fill=(140, 100, 66, 255), width=3)
+    d.rectangle([0, 0, 499, 399], outline=(88, 60, 38, 255), width=26); d.rectangle([22, 22, 477, 377], outline=(40, 27, 18, 255), width=5); save(im, 'lattice')
+
+
+@art
+def pickmarks():
+    """fine scratches round a key hole: somebody missed it many times"""
+    r = random.Random(8); im = new(600, 600); d = ImageDraw.Draw(im)
+    for i in range(130): a = r.uniform(0, math.tau); q = 60 + abs(r.gauss(0, 60)); x, y = 300 + q * math.cos(a), 300 + q * math.sin(a); t = r.uniform(-.5, .5) + math.pi / 2; l = r.uniform(14, 70); d.line([(x, y), (x + l * math.cos(t), y + l * math.sin(t))], fill=(212, 200, 164, r.randint(60, 200)), width=r.choice((1, 1, 2)))
+    save(im, 'pickmarks')
+
+
+@art
+def zipper():
+    """teeth of a zip along u"""
+    w, h = 1900, 96; im = new(w, h); d = ImageDraw.Draw(im); r = random.Random(1)
+    for i in range(0, w, 12): d.rectangle([i, 32 if (i // 12) % 2 else 44, i + 7, 52 if (i // 12) % 2 else 64], fill=(142 + r.randint(-16, 12), 138, 126, 255))
+    for y in (10, 86): [d.line([(x, y), (x + 12, y)], fill=(70, 70, 74, 255), width=3) for x in range(0, w, 20)]
+    save(im, 'zipper')
 
 
 if __name__ == '__main__':

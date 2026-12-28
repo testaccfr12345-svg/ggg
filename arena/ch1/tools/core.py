@@ -26,9 +26,9 @@ SLOTS = Path(os.environ.get("HIT_SLOTS", SCRATCH / "slots"))
 IDS = CH1 / "assets/ids.json"
 
 # how many engines may live at the same time, and how much free memory (MB) a new one wants
-LIMIT = {"render": int(os.environ.get("HIT_RENDER", 3)), "cheap": int(os.environ.get("HIT_CHEAP", 3))}
-NEED = int(os.environ.get("HIT_MEMORY", 3000))
-GROWS = {"render": 1900, "cheap": 700}  # what an engine takes once it runs: a young one has not taken it yet
+LIMIT = {"render": int(os.environ.get("HIT_RENDER", 3)), "cheap": int(os.environ.get("HIT_CHEAP", 3)), "heavy": int(os.environ.get("HIT_HEAVY", 4))}  # heavy = Blender, voice models ... (tools/seat.py)
+NEED = {"render": int(os.environ.get("HIT_MEMORY", 3000)), "cheap": 1800, "heavy": 1200}  # measured: a run without pictures never took more than 0.9 GB
+GROWS = {"render": 2200, "cheap": 700, "heavy": 1500}  # what an engine takes once it runs, as long as nobody measured it (a young one has not taken it yet)
 IDLE = int(os.environ.get("HIT_IDLE", 120))  # a studio window nobody used for so many seconds may be closed when somebody else waits
 
 
@@ -47,18 +47,33 @@ def free_mb():
     return 0
 
 
+def rss_mb(pid):
+    try:
+        return int(open(f"/proc/{pid}/statm").read().split()[1]) * 4 // 1024
+    except (OSError, IndexError):
+        return 0
+
+
 def spare_mb():
     """free memory, less what the engines that just started will still take"""
     free = free_mb()
     for kind in LIMIT:
         for d in _users(kind):
-            if time.time() - d.get("since", 0) < 20:
-                try:
-                    rss = int(open(f"/proc/{d['pid']}/statm").read().split()[1]) * 4 // 1024
-                except OSError:
-                    continue
-                free -= max(0, GROWS[kind] - rss)
+            if time.time() - d.get("since", 0) < 60:
+                free -= max(0, d.get("grows", GROWS[kind]) - rss_mb(d["pid"]))
     return free
+
+
+def peak(name, mb=None):
+    """the most memory (MB) a run of this kind ever took (slots/peak.json), so that the next one waits until so much is free"""
+    f = SLOTS / "peak.json"
+    d = _info(f)
+    if mb:
+        d[name] = int(max(mb, d.get(name, 0) * 0.9))  # forgets slowly: places get lighter, too
+        t = f.with_suffix(f".{os.getpid()}")
+        t.write_text(json.dumps(d, indent=1, sort_keys=True))
+        t.replace(f)
+    return d.get(name)
 
 
 def alive(pid):
@@ -107,8 +122,9 @@ def _reclaim(kind):
 class Slot:
     """one seat for one engine. The lock lives in the open file: the engine inherits it, so it is free again the moment the engine is gone."""
 
-    def __init__(s, kind, who, wait=1200):
-        s.kind, s.file = kind, None
+    def __init__(s, kind, who, wait=1200, takes=None):
+        s.kind, s.file, s.grows = kind, None, takes or GROWS[kind]
+        need = max(NEED[kind], s.grows + 600)
         q = SLOTS / f"queue_{kind}"
         q.mkdir(parents=True, exist_ok=True)
         ticket = q / f"{time.time():.6f}_{os.getpid()}"
@@ -125,7 +141,7 @@ class Slot:
                 if first == ticket or first is None:
                     with open(SLOTS / "start.lock", "w") as one:  # one start after the other, else two see the same free memory
                         fcntl.flock(one, fcntl.LOCK_EX)
-                        if spare_mb() >= NEED:
+                        if spare_mb() >= need:
                             for i in range(LIMIT[kind]):
                                 f = open(SLOTS / f"{kind}{i}.lock", "a+")
                                 try:
@@ -136,7 +152,7 @@ class Slot:
                                 s.file = f
                                 s.note(who=who, pid=os.getpid())
                                 return
-                    if _reclaim(kind) or spare_mb() < NEED and any(_reclaim(k) for k in LIMIT):
+                    if _reclaim(kind) or spare_mb() < need and any(_reclaim(k) for k in LIMIT):
                         time.sleep(0.5)
                         continue
                 now = time.time()
@@ -144,7 +160,7 @@ class Slot:
                     raise Trouble(f"no free engine slot ({kind}) after {int(now - start)} s. In use: " + s.text())
                 if now - said > 30:
                     said = now
-                    say(f"[slots] waiting {int(now - start)} s for a free engine ({kind}, {free_mb()} MB memory free). In use: " + s.text())
+                    say(f"[slots] waiting {int(now - start)} s for a free engine ({kind}, {need} MB wanted, {free_mb()} MB free). In use: " + s.text())
                 time.sleep(0.5 + random.random() * 0.5)
         finally:
             ticket.unlink(missing_ok=True)
@@ -155,7 +171,7 @@ class Slot:
     def note(s, **d):
         s.file.seek(0)
         s.file.truncate()
-        s.file.write(json.dumps(dict(d, since=time.time())))
+        s.file.write(json.dumps(dict(d, since=time.time(), grows=s.grows)))
         s.file.flush()
 
     def fileno(s):
@@ -172,6 +188,9 @@ def env(online=False, extra=None):
     e = dict(os.environ, HOME=str(HOME), RUSTUDIO_NO_UPDATE_CHECK="1", RUSTUDIO_NO_DIALOG="1", RUSTUDIO_LOCAL_ASSETS=str(STORE), RUST_BACKTRACE="0",
              RUSTUDIO_NO_SESSION="1", RUSTUDIO_NO_KEYRING="1", RUSTUDIO_DETERMINISTIC="1", RUSTUDIO_DATASTORE_MEMORY_ONLY="1", RUSTUDIO_LOWEND="0")
     e.pop("RUSTUDIO_MCP", None)
+    # big blocks go back to the system at once: Map_M1 takes 2.4 GB instead of 3.2 (measured)
+    for k, v in (("MALLOC_ARENA_MAX", "2"), ("MALLOC_MMAP_THRESHOLD_", "262144"), ("MALLOC_TRIM_THRESHOLD_", "262144"), ("MALLOC_TOP_PAD_", "65536")):
+        e.setdefault(k, v)
     if not online:
         e["RUSTUDIO_OFFLINE"] = "1"  # store and cache only: the same result every time, no waiting for the net
     e.update(extra or {})

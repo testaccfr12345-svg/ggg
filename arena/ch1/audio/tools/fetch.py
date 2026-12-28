@@ -20,6 +20,7 @@ RAW = Path(os.environ.get("HIT_SOUNDS", core.SCRATCH / "work_sound/prev"))
 BOOK = AUDIO / "sources.json"
 NEWEST = 690000  # freesound numbers of mid 2023: later ones may come out of a generator
 PACE = float(os.environ.get("PACE", 2.0))
+MOST = 4_300_000  # bytes of one recording: about three minutes are enough
 _last = [0.0]
 
 
@@ -27,14 +28,15 @@ def get(url, out=None):
     for k in range(5):
         time.sleep(max(0, _last[0] + PACE - time.time()))
         _last[0] = time.time()
-        r = subprocess.run(["curl", "-sS", "-m", "90", "-w", "%{http_code}", "-o", str(out or "/dev/stdout"), url], capture_output=True)
+        r = subprocess.run(["curl", "-sSL", "-m", "90", "-w", "%{http_code}", "-o", str(out or "/dev/stdout"), url], capture_output=True)
         code = r.stdout[-3:].decode("ascii", "replace")
         if code == "200":
             return r.stdout[:-3].decode("utf-8", "replace") if out is None else True
         if code == "404":
             return None
         time.sleep(8 * (k + 1))
-    raise SystemExit(f"{url}: {code} {r.stderr.decode()[:200]}")
+    print(f"{url}: {code} {r.stderr.decode()[:200]}", flush=True)
+    return None
 
 
 def book():
@@ -92,7 +94,7 @@ def load(i, url):
     """one recording. The server gives about 80 kB a second to each connection, so four go at once"""
     RAW.mkdir(parents=True, exist_ok=True)
     for k in range(4):
-        r = subprocess.run(["curl", "-fsS", "-m", "600", "-o", str(RAW / f"{i}.part"), url], capture_output=True, text=True)
+        r = subprocess.run(["curl", "-fsSL", "-m", "600", "-r", f"0-{MOST}", "-o", str(RAW / f"{i}.part"), url], capture_output=True, text=True)
         if r.returncode == 0:
             (RAW / f"{i}.part").rename(RAW / f"{i}.mp3")
             return

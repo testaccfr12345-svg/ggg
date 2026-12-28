@@ -184,7 +184,7 @@ for _,b in panel:GetChildren() do
 end
 local function loadWorld(progress)
 	if not game:IsLoaded() then game.Loaded:Wait() end
-	game:GetService("ReplicatedStorage"):WaitForChild("StartChapter"):FireServer(1)
+	game:GetService("ReplicatedStorage"):WaitForChild("Mission"):FireServer("play",nil,true)
 	while not workspace:GetAttribute("MapReady") do task.wait(0.1) end
 	local map=workspace:WaitForChild(workspace:GetAttribute("MapReady"))
 	local list=map:GetDescendants()

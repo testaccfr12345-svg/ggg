@@ -230,6 +230,58 @@ function K.rig(rows, parent, each) -- each(instance, row) before it gets its par
 	return list[1], list
 end
 
+-- ===== men
+-- a clean R6 body, how every script here wants it: PrimaryPart Head, the six joints with C1 = nothing, C0 = place of the block in its parent, standing straight, HumanoidRootPart 3 over the ground at 0,0,0
+-- look = { head =, arms =, torso =, legs = Color3, face = picture url, health = 100 }
+function K.r6(name, look)
+	local m = Instance.new("Model")
+	m.Name = name
+	local function block(n, size, at, color, seen)
+		local p = Instance.new("Part")
+		p.Name, p.Size, p.CFrame, p.Color, p.Material = n, size, CFrame.new(at), color or Color3.fromRGB(163, 162, 165), Enum.Material.SmoothPlastic
+		p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+		p.Transparency = if seen == false then 1 else 0
+		p.Parent = m
+		return p
+	end
+	local V = Vector3.new
+	local head = block("Head", V(2, 1, 1), V(0, 4.5, 0), look.head)
+	local torso = block("Torso", V(2, 2, 1), V(0, 3, 0), look.torso)
+	local la, ra = block("Left Arm", V(1, 2, 1), V(-1.5, 3, 0), look.arms), block("Right Arm", V(1, 2, 1), V(1.5, 3, 0), look.arms)
+	local ll, rl = block("Left Leg", V(1, 2, 1), V(-0.5, 1, 0), look.legs), block("Right Leg", V(1, 2, 1), V(0.5, 1, 0), look.legs)
+	local root = block("HumanoidRootPart", V(2, 2, 1), V(0, 3, 0), nil, false)
+	root.CanCollide = false
+	K.new("SpecialMesh", head, { MeshType = Enum.MeshType.Head, Scale = V(1.25, 1.25, 1.25) })
+	if look.face then
+		K.new("Decal", head, { Name = "face", Face = Enum.NormalId.Front, Texture = look.face })
+	end
+	local hum = K.new("Humanoid", m, {
+		RigType = Enum.HumanoidRigType.R6, DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None, HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff,
+		BreakJointsOnDeath = false, RequiresNeck = false, MaxHealth = look.health or 100, Health = look.health or 100,
+	})
+	K.new("BodyColors", m, { Name = "Body Colors", HeadColor3 = head.Color, TorsoColor3 = torso.Color, LeftArmColor3 = la.Color, RightArmColor3 = ra.Color, LeftLegColor3 = ll.Color, RightLegColor3 = rl.Color })
+	for _, j in { { "RootJoint", root, torso }, { "Neck", torso, head }, { "Right Shoulder", torso, ra }, { "Left Shoulder", torso, la }, { "Right Hip", torso, rl }, { "Left Hip", torso, ll } } do
+		K.new("Motor6D", j[2], { Name = j[1], Part0 = j[2], Part1 = j[3], C0 = j[2].CFrame:ToObjectSpace(j[3].CFrame) })
+	end
+	m.PrimaryPart = head
+	return m, hum
+end
+
+function K.wear(m, block, p, offset) -- clothes, hair, a hat: welded to a block, only to look at
+	K.off(p)
+	p.Anchored, p.Massless = false, true
+	p.CFrame = m[block].CFrame * offset
+	K.new("Weld", p, { Part0 = m[block], Part1 = p, C0 = offset })
+	p.Parent = m
+	return p
+end
+
+function K.require(file) -- a module of src/ that needs nothing else (its file stands in the manifest line)
+	local s = Instance.new("ModuleScript")
+	s.Name, s.Source = file, _G.BUILD_DATA[file] or error("no data '" .. file .. "' in the manifest line", 2)
+	return require(s)
+end
+
 local mapkit = script:FindFirstChild("MapKit") -- K.map, K.finished
 if mapkit then
 	require(mapkit)(K)

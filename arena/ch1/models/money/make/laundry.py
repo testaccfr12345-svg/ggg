@@ -131,4 +131,4 @@ def writer(o):
 
 if __name__ == '__main__':
     WT = {'WashGlass': .05, 'DryGlass': .05, 'DryBase': .6, 'DryTop': .5, 'Card': 1.9, 'WashDoor': 1.15, 'DryDoor': 1.0, 'Press': .95, 'Washer': 1.05}
-    steps('Laundry', U, WT, writer, spp=7, margin=.002)
+    steps('Laundry', U, WT, writer, margin=.002)

@@ -1,6 +1,26 @@
---@off the client half (MissionClient, HudText, Use ...) does not exist yet. Take this line out when it does
--- THE HIT: mission director (server). A mission is a table of beats: what happens when a beat starts, and what every event does in it.
+-- THE HIT: the director (server). One for the whole chapter. A part (mission or visit to the shop) is a table of beats: what happens when a beat starts, and what every event does in it.
 -- Everything here can be thrown away and started again at any moment: each start has a number (turn), old threads see that theirs is over and stop.
+--
+-- A PART returns { id, version, data, start = beat, beats = { <beat> = { enter = list, on = { [event] = list }, tick = fn(G, dt) } }, on = { [event] = list }, tick = fn(G, dt), people = { WHO.. }, points = { [checkpoint] = {..} } }
+--   more fields, all optional: map (else the one of Chapter), place = mark where he starts (else the first checkpoint, else PlayerStart), guns = list | function(G) (else all he owns by then), papers = { ids that count at the end }
+--   data = { men = { WHO = { kind, at, look | mark, group, any numbers and words for his brain } }, checkpoints, marks, boxes, uses, looks, targets, drives, loot, rounds, choices, names, objectives, phone, lines, captions, hints, papers }
+--   Places may stand in the map instead (folders Marks, Areas, Uses, Paths: see Places). A checkpoint is a mark of that name.
+-- A LIST holds lines { word, ... } and functions fn(G). One after the other; what has to wait says so.
+-- WORDS of the server
+--   spawn WHO.. · clear WHO|group|nothing · order WHO|group, what, mark, more · reinforce group, { marks }, order = "attack", kind = "Soldier", n = 3
+--   talk WHO, { id, pause, id }, state = · chatter WHO, { ids }, every = { a, b }, state =     a line is said by who the words name: YOU in his head, the others by their model, else over the radio
+--   act WHO, name, seconds, { hold, look, mood } · look WHO, "you"|mark|WHO|false · walk WHO, mark, speed (wait = true: until he is there)
+--   give tool, mag =, reserve = · take tool · ammo tool, n · carry { tools } (gun table: what he takes into the next mission) · peace on|off (no gun, no fist, walks at most `pace`)
+--   flag name, value · alarm on|off, group · power zone, on|off · camera id, on|off · noise mark, reach · count key, n | "+1", of, "LABEL" · fact name, value (remembered in later parts)
+--   vehicle name, path, options (wait = true: until it is there; path false: gone) · ride on|off, car =, seat =, stand =, limit =, at = mark
+--   place mark (cut = true: without the black picture) · map name, mark (another map in the middle of the part) · checkpoint name, least = , now = true · save
+--   go beat · wait s · thunder n · safe on · secret id · photo id · card id · finish · next id (no result screen; no id = what comes next in the chapter)
+-- EVERY OTHER WORD goes to the client as it is (MissionClient.SHOW): objective text line caption toast mark music rain scene drive blink fade choice timer boss wave hack pick dial scope glass hint shake sound
+--   wait = true: the list goes on when the client says it is over (scene at most 240 s, text 60, choice and puzzles 180, others 20)
+-- EVENTS: enter:BOX leave:BOX · use:ID · down:WHO dead:group seen:WHO · spotted alarm alarm:group calm:group · reached:WHO:mark · after:s · shot · chose:ID:n · hack:ID pick:ID dial:ID, left:ID (gave up)
+--   count:KEY:n · broke:ID shotAt:ID · look:NAME away:ID car:NAME car:NAME:point glass:WHO rounds:WHO noblade · over:word:argument. What the client tells may also be written with event: in front.
+--   In a beat each counts once (again = true in its list: every time), in `on` of the part every time (once = true: one time in the whole part).
+-- G in functions: time pos speed crouch hand inside flags secrets photos facts counts chose fell again beat scene my book · state(who) has(tool) alive(who|group) near(mark, r) at(mark) run(list) play(list) wait(s) event(name)
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local SS = game:GetService("ServerStorage")
@@ -10,160 +30,226 @@ local function need(name)
 	return require(SSS:WaitForChild(name))
 end
 local Hub, Vitals, Loadout, Maps, Saves = need("EnemyHub"), need("Vitals"), need("Loadout"), need("Maps"), need("Saves")
+local Places, Lines, Drive = require(RS:WaitForChild("Places")), require(RS:WaitForChild("Lines")), require(RS:WaitForChild("Drive"))
+local Chapter = require(RS:WaitForChild("Missions"):WaitForChild("Chapter"))
+local Stealth = SSS:FindFirstChild("Stealth") -- cameras, alarm, what is found: only when the brains have it
+Stealth = Stealth and require(Stealth)
 
 local remote = RS:FindFirstChild("Mission") or Instance.new("RemoteEvent")
 remote.Name, remote.Parent = "Mission", RS
 
-local M, D, map, P -- mission, its places and words, the map in the world, the player
+local M, D, map, P, part -- the part, its places and words, the map in the world, the player, its line in the chapter
 local turn, run = 0, 0 -- turn: new with every beat, run: new with every try
 local beat, snap, first = nil, nil, nil
 local did, done, timers, arrived, inside = 0, {}, {}, {}, {} -- did: how many lines of the beat's list have run
 local once = {} -- events of the whole mission that count only once. Not in the flags: those become attributes of the map, and a name with ":" is an error there
-local flags, secrets, show = {}, {}, {} -- show: objective, music and rain that are on right now
-local stats, knew, fell = {}, {}, {} -- knew: men who knew about him, fell: men who are down and how
-local where = { cp = {}, men = {}, marks = {} } -- the places as parts
+local flags, secrets, photos, show = {}, {}, {}, {} -- show: what is on right now (objective, music, rain, timer, count ...), told again after a fall
+local stats, knew, fell, used, facts, counts, chose, vehicles = {}, {}, {}, {}, {}, {}, {}, {} -- knew: men who knew about him, fell: men who are down and how, used: things that are gone
+local men, boxes, uses = {}, {}, {} -- WHO -> the part he comes out of
 local G = { my = {} } -- what a mission may use in its own functions. my: scratch paper of one beat
 local lastHere, away, stopped = 0, false, false -- away: the app is in the background, stopped: he pressed pause
 local lying = 0 -- seconds since he fell, only while his app is in front
 local wanted, calm, falls, solid = nil, 0, 0, nil -- a checkpoint that waits for a quiet moment, seconds of quiet, falls since the last one, last good place
-local event, enterBeat
+local dark, ride, idle, recalled = false, nil, 0, 0 -- dark: the list has faded to black, ride: he sits in a car, idle: seconds without any news
+local loading -- a map is on its way
+local hunting = {} -- groups that look for him
+local event, enterBeat, quit
 
-local function phase(p, ...)
+local serial, told = 0, nil -- the last phase, in case the client was not there yet when it came
+local function phase(p, info)
+	serial += 1
+	told = { p, info or {}, serial }
 	workspace:SetAttribute("Phase", p)
-	remote:FireClient(P, "phase", p, ...)
+	remote:FireClient(P, "phase", p, told[2], serial)
 end
 local function safe(why, on)
 	Vitals.safe(P, why, on)
+end
+local unseen = {}
+local function hidden(why, on) -- nobody notices him: he reads, a scene runs, his screen is still black
+	unseen[why] = on or nil
+	P:SetAttribute("Unseen", next(unseen) ~= nil or nil)
 end
 -- one broken line may cost that line, never the mission
 local function guard(what, fn, ...)
 	local ok, err = xpcall(fn, debug.traceback, ...)
 	if not ok then
-		warn("MISSION " .. tostring(beat) .. " " .. what .. ": " .. tostring(err))
+		warn("MISSION " .. tostring(M and M.id) .. "." .. tostring(beat) .. " " .. what .. ": " .. tostring(err))
 	end
 	return ok
 end
 -- a line goes to the client as two tables, its words and its options: a RemoteEvent loses the keys of a mixed one
-local function tellShow(a)
+local function split(a)
 	local opts = {}
 	for k, v in pairs(a) do
 		if type(k) ~= "number" then
 			opts[k] = v
 		end
 	end
-	remote:FireClient(P, "do", table.move(a, 1, #a, 1, {}), opts)
+	return table.move(a, 1, #a, 1, {}), opts
+end
+local function tellShow(a)
+	remote:FireClient(P, "do", split(a))
 end
 
 -- ===== places =====
--- They are numbers in the data of the mission, not parts in the map: who writes the mission can move them alone.
+-- Marks, men and checkpoints as parts in ServerStorage.Places, so a brain gets a CFrame and the attributes of the mark in the map. The middle of a part is 0.5 over the ground.
 local function places()
 	local old = SS:FindFirstChild("Places")
 	if old then
 		old:Destroy()
 	end
-	local folder = Instance.new("Folder")
-	folder.Name = "Places"
-	local function spot(name, at, look)
+	local top, marks, people = Instance.new("Folder"), Instance.new("Folder"), Instance.new("Folder")
+	top.Name, marks.Name, people.Name = "Places", "Marks", "Men"
+	marks.Parent, people.Parent = top, top
+	local function spot(name, cf, box, from)
 		local p = Instance.new("Part")
 		p.Name, p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Transparency, p.Size = name, true, false, false, false, 1, Vector3.new(2, 1, 2)
-		local from = Vector3.new(at[1], at[2] + 0.5, at[3])
-		p.CFrame = look and CFrame.lookAt(from, Vector3.new(look[1], from.Y, look[3])) or CFrame.new(from)
-		p.Parent = folder
+		p.CFrame = cf + Vector3.new(0, 0.5, 0)
+		for k, v in pairs(from and from:GetAttributes() or {}) do
+			p:SetAttribute(k, v)
+		end
+		p.Parent = box
 		return p
 	end
-	where = { cp = {}, men = {}, marks = {} }
-	for _, c in ipairs(D.checkpoints) do
-		where.cp[c.name] = spot(c.name, c.at, c.look)
-	end
-	for name, man in pairs(D.men) do
-		local p = spot(name, man.at, man.look)
-		p:SetAttribute("Enemy", man.kind or "Soldier")
-		p:SetAttribute("Who", name)
-		p:SetAttribute("Group", man.group or name)
-		for k, v in pairs(man) do -- his numbers (sees, k, hearWalk, fight ...) go along, his brain reads them from here
-			if type(v) == "number" or type(v) == "string" and k ~= "kind" and k ~= "group" then
-				p:SetAttribute(k, v)
-			end
+	local inMap = map:FindFirstChild("Marks")
+	local seen = {}
+	local function mark(name)
+		if not seen[name] then
+			seen[name] = true
+			spot(name, Places.mark(name), marks, inMap and inMap:FindFirstChild(name))
 		end
-		where.men[name] = p
 	end
-	for name, m in pairs(D.marks or {}) do -- x, y, z and where somebody looks who stands there: x, z
-		where.marks[name] = spot(name, m, m[4] and { m[4], 0, m[5] })
+	for name in pairs(D.marks or {}) do
+		mark(name)
 	end
-	folder.Parent = SS
+	for _, c in ipairs(D.checkpoints or {}) do
+		if Places.mark(c.name) then
+			mark(c.name)
+		end
+	end
+	for _, p in ipairs(inMap and inMap:GetChildren() or {}) do
+		if p:IsA("BasePart") then
+			mark(p.Name)
+		end
+	end
+	if Places.mark("PlayerStart") then
+		mark("PlayerStart")
+	end
+	men = {}
+	for name, man in pairs(D.men or {}) do
+		local cf
+		if man.at then
+			local at = Vector3.new(man.at[1], man.at[2], man.at[3])
+			cf = man.look and CFrame.lookAt(at, Vector3.new(man.look[1], at.Y, man.look[3])) or CFrame.new(at)
+		else
+			cf = Places.mark(man.mark or name)
+		end
+		if cf then
+			local p = spot(name, cf, people, not man.at and inMap and inMap:FindFirstChild(man.mark or name))
+			p:SetAttribute("Enemy", man.kind or "Soldier")
+			p:SetAttribute("Who", name)
+			p:SetAttribute("Group", man.group or name)
+			for k, v in pairs(man) do -- his numbers (sees, k, hearWalk, fight, light ...) go along, his brain reads them from here
+				local t = type(v)
+				if t == "number" or t == "boolean" or t == "string" and k ~= "kind" and k ~= "group" then
+					p:SetAttribute(k, v)
+				end
+			end
+			men[name] = p
+		elseif man.map == nil or man.map == map.Name then -- map = he belongs to another map of this part
+			warn("MISSION: no place for " .. name .. " (mark " .. tostring(man.mark or name) .. ")")
+		end
+	end
+	top.Parent = SS
+	boxes, uses = Places.boxes(), Places.uses()
 end
-local function put(cf)
-	P.Character:PivotTo(cf + Vector3.new(0, 2.5, 0))
+local function anchor(on) -- in the menu and while a map is on its way there is nothing under his feet
+	local root = P.Character and P.Character:FindFirstChild("HumanoidRootPart")
+	if root then
+		root.Anchored = on
+	end
+end
+local function put(cf) -- cf = CFrame of a part of a mark
+	local c = P.Character or P.CharacterAdded:Wait()
+	local root = c:WaitForChild("HumanoidRootPart")
+	c:PivotTo((cf + Vector3.new(0, 2.5, 0)) * root.CFrame:ToObjectSpace(c:GetPivot()))
+	root.AssemblyLinearVelocity = Vector3.zero
+	solid = nil
+end
+local function cp(name)
+	return Hub.mark(name) or Hub.mark("PlayerStart")
 end
 
 -- ===== checkpoints =====
+local function copy(t) -- tables inside too, the clock goes on in the old ones
+	local out = {}
+	for k, v in pairs(t) do
+		out[k] = type(v) == "table" and copy(v) or v
+	end
+	return out
+end
 -- as plain text and numbers, for the save. Another version of the mission does not take it, and it is good for a day
 local function pack(s)
 	local alive = {}
 	for _, p in ipairs(s.alive) do
-		table.insert(alive, p.Name)
+		local more = p:GetAttribute("Extra")
+		table.insert(alive, { p.Name, p:GetAttribute("At") or "", more and p:GetAttribute("Group") or nil, more and p:GetAttribute("Enemy") or nil })
 	end
-	return { v = M.version, at = os.time(), beat = s.beat, cp = s.cp, did = s.did, done = s.done, once = s.once, flags = s.flags, show = s.show, knew = s.knew, fell = s.fell, have = s.have, alive = alive, stats = table.clone(stats) }
+	local t = copy({ beat = s.beat, cp = s.cp, map = s.map, did = s.did, done = s.done, once = s.once, flags = s.flags, show = s.show, knew = s.knew, fell = s.fell, have = s.have, used = s.used,
+		facts = s.facts, counts = s.counts, chose = s.chose, vehicles = s.vehicles, stats = stats })
+	t.id, t.v, t.at, t.alive = M.id, M.version or 1, os.time(), alive
+	return t
 end
-local function unpack(t)
-	if type(t) ~= "table" or t.v ~= M.version or not M.beats[t.beat] or not where.cp[t.cp] or os.time() - t.at > 86400 then
-		return nil
+local EMPTY = { "done", "once", "flags", "show", "knew", "fell", "have", "used", "facts", "counts", "chose", "vehicles", "alive" }
+local function full(s) -- a checkpoint written by hand (points) or by an older version has only some of the fields
+	for _, k in ipairs(EMPTY) do
+		s[k] = s[k] or {}
 	end
-	local s = table.clone(t)
-	s.alive, s.bodies = {}, {}
-	for _, name in ipairs(t.alive) do
-		table.insert(s.alive, where.men[name])
-	end
+	s.did, s.stats = s.did or 0, s.stats or { time = 0, falls = 0 }
 	return s
 end
+local function unpack(t)
+	if type(t) ~= "table" or t.id ~= M.id or t.v ~= (M.version or 1) or not M.beats[t.beat] or os.time() - (t.at or 0) > 86400 then
+		return nil
+	end
+	return full(copy(t))
+end
+local function extra(who, group, kind) -- a man who does not stand in the data: one more of a wave
+	if not men[who] then
+		local p = Instance.new("Part")
+		p.Name, p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Transparency, p.Size = who, true, false, false, false, 1, Vector3.new(2, 1, 2)
+		for k, v in pairs({ Enemy = kind, Who = who, Group = group, Extra = true }) do
+			p:SetAttribute(k, v)
+		end
+		p.Parent = SS.Places.Men
+		men[who] = p
+	end
+	return men[who]
+end
+local function guest(who, at) -- a man at another place than his own: reinforcements come through doors
+	local p, mark = men[who], at and Hub.mark(at)
+	if p and mark then
+		p.CFrame = mark.CFrame
+		p:SetAttribute("At", at)
+	end
+	return p
+end
 local function savePoint(a)
-	snap = { beat = beat, cp = a[2], least = a.least, did = did, done = table.clone(done), once = table.clone(once), flags = table.clone(flags), show = table.clone(show), knew = table.clone(knew),
-		fell = table.clone(fell), have = Loadout.have(P), alive = Hub.parts(), bodies = Hub.bodies() }
+	snap = { beat = beat, cp = a[2], map = map.Name, least = a.least, did = did, done = table.clone(done), once = table.clone(once), flags = table.clone(flags), show = copy(show), knew = table.clone(knew),
+		fell = table.clone(fell), used = table.clone(used), facts = table.clone(facts), counts = table.clone(counts), chose = table.clone(chose), vehicles = copy(vehicles),
+		have = Loadout.have(P), alive = Hub.parts(), bodies = Hub.bodies() }
 	first = first or snap
 	falls = 0
 	workspace:SetAttribute("Falls", 0)
 	workspace:SetAttribute("Checkpoint", a[2])
 	Saves.data(P).point = pack(snap)
-	Saves.changed(P)
+	Saves.changed(P, "point", "part")
 	remote:FireClient(P, "cp", a[2])
 end
 
 -- ===== what a mission can do. { name, ... } in the data =====
 local ACT = {}
-function ACT.spawn(a)
-	for i = 2, #a do
-		if not Hub.first(a[i]) and not fell[a[i]] then
-			Hub.spawn(where.men[a[i]])
-		end
-	end
-end
-function ACT.clear(a) -- a man, a group, or everybody who still lives. Bodies stay
-	Hub.clear(a[2], Hub.bodies())
-end
-function ACT.give(a)
-	Loadout.give(P, a[2], a.mag, a.reserve)
-end
-function ACT.take(a)
-	Loadout.take(P, a[2])
-end
-function ACT.ammo(a) -- { "ammo", "USP Compact", 24 }: found rounds go into the pocket
-	Loadout.more(P, a[2], a[3])
-	tellShow(a)
-end
-function ACT.flag(a)
-	flags[a[2]] = a[3] == nil or a[3]
-	Maps.flag(map, a[2], flags[a[2]])
-end
-function ACT.checkpoint(a) -- least = { ["USP Compact"] = { 12, 24 } }: nobody has to start a fight again with an empty gun
-	if snap then
-		wanted = a -- written as soon as nobody hunts him and he is well (see the tick), so nobody wakes up in a fight he cannot win
-	else
-		savePoint(a)
-	end
-end
-function ACT.go(a)
-	enterBeat(a[2])
-end
 local function sleep(s, over) -- in game time: it stands still while the game is paused
 	local t = Hub.now() + s
 	while Hub.now() < t do
@@ -174,6 +260,125 @@ local function sleep(s, over) -- in game time: it stands still while the game is
 	end
 	return not over()
 end
+local function bring(p) -- one man into the world. A kind nobody knows may not stop the story: he counts as gone
+	local kind, who = p:GetAttribute("Enemy"), p:GetAttribute("Who")
+	local limit = os.clock() + 3
+	while not Hub.known(kind) and os.clock() < limit do -- his brain may still be starting
+		task.wait(0.1)
+	end
+	if Hub.known(kind) then
+		Hub.spawn(p)
+		return true
+	end
+	warn("MISSION: nobody knows the kind " .. tostring(kind) .. " (" .. tostring(who) .. "), he counts as gone")
+	fell[who] = "missing"
+	event("down:" .. who)
+	if Hub.alive(p:GetAttribute("Group")) == 0 then
+		event("dead:" .. p:GetAttribute("Group"))
+	end
+	return false
+end
+function ACT.spawn(a)
+	for i = 2, #a do
+		if not men[a[i]] then
+			warn("MISSION: data.men has no " .. tostring(a[i]))
+		elseif not Hub.first(a[i]) and not fell[a[i]] then
+			bring(men[a[i]])
+		end
+	end
+end
+function ACT.reinforce(a, over) -- everybody of this group who is not there yet comes in through these marks and goes for him. kind and n: nameless men, <group>1, <group>2 ..
+	local group, marks = a[2], type(a[3]) == "table" and a[3] or { a[3] }
+	local list = {}
+	for who, p in pairs(men) do
+		if p:GetAttribute("Group") == group and not fell[who] and not Hub.first(who) then
+			table.insert(list, who)
+		end
+	end
+	table.sort(list)
+	for i = 1, a.n or a.kind and 1 or 0 do
+		local who = group .. i
+		if not men[who] then
+			extra(who, group, a.kind or "Soldier")
+			table.insert(list, who)
+		end
+	end
+	for i, who in ipairs(list) do
+		local p = guest(who, marks[(i - 1) % math.max(1, #marks) + 1])
+		if bring(p) then
+			Hub.order(who, a.order or "attack", nil, a.more)
+		end
+		if i < #list and not sleep(a.gap or 0.35, over) then -- not out of the door as one block
+			return
+		end
+	end
+end
+function ACT.clear(a) -- a man, a group, or everybody who still lives. Bodies stay
+	Hub.clear(a[2], Hub.bodies())
+end
+function ACT.give(a)
+	if Loadout.give(P, a[2], a.mag, a.reserve) then
+		Saves.data(P).guns[a[2]] = Saves.data(P).guns[a[2]] or Loadout.full(a[2]) -- his from now on
+		Saves.changed(P, "guns")
+	end
+end
+function ACT.take(a)
+	Loadout.take(P, a[2])
+end
+function ACT.ammo(a) -- { "ammo", "USP Compact", 24 }: found rounds go into the pocket
+	Loadout.more(P, a[2], a[3])
+	tellShow(a)
+end
+function ACT.carry(a)
+	Saves.data(P).carry = a[2]
+	Saves.changed(P, "carry")
+end
+function ACT.flag(a)
+	flags[a[2]] = a[3] == nil or a[3]
+	Maps.flag(map, a[2], flags[a[2]])
+end
+local function onoff(v)
+	return v == nil or v == true or v == "on"
+end
+function ACT.power(a) -- off: the lamps of this zone go out ("all" = every lamp), it is dark there for the brains too
+	ACT.flag({ "flag", "dark_" .. tostring(a[2]), not onoff(a[3]) })
+end
+function ACT.camera(a) -- a guard camera. off: hacked, it sees nothing
+	ACT.flag({ "flag", "camoff_" .. tostring(a[2]), not onoff(a[3]) })
+	if Stealth and Stealth.camera then
+		Stealth.camera(a[2], onoff(a[3]))
+	end
+end
+function ACT.alarm(a) -- the whole place is awake, or gives up
+	ACT.flag({ "flag", "alarm", onoff(a[2]) })
+	if Stealth and Stealth.alarm then
+		Stealth.alarm(onoff(a[2]), a[3])
+	else
+		Hub.order(a[3], onoff(a[2]) and "alarm" or "calm")
+	end
+	event(onoff(a[2]) and "alarm" or "calm")
+end
+function ACT.noise(a)
+	local p = Hub.mark(a[2])
+	if p then
+		Hub.noise(p.Position + Vector3.new(0, 2, 0), a[3] or 30)
+	end
+end
+function ACT.checkpoint(a) -- least = { ["USP Compact"] = { 12, 24 } }: nobody has to start a fight again with an empty gun
+	if snap and not a.now then
+		wanted = a -- written as soon as nobody hunts him and he is well (see the tick), so nobody wakes up in a fight he cannot win
+	else
+		wanted = nil
+		savePoint(a)
+	end
+end
+function ACT.save()
+	Saves.changed(P)
+	Saves.flush(P)
+end
+function ACT.go(a)
+	enterBeat(a[2])
+end
 function ACT.wait(a, over)
 	sleep(a[2], over)
 end
@@ -182,58 +387,163 @@ function ACT.thunder(a) -- the flash now, the clap 1.3 s later (client), and nob
 	tellShow(a)
 end
 function ACT.safe(a)
-	safe("mission", a[2])
+	safe("mission", onoff(a[2]))
 end
-function ACT.secret(a) -- found is found: also after a fall and in the next run
-	if not secrets[a[2]] then
-		secrets[a[2]] = true
-		Maps.taken(map, a[2])
-		remote:FireClient(P, "secret", a[2])
-		Saves.data(P).secrets[a[2]] = true
-		Saves.changed(P)
+local function found(set, name, id) -- found is found: also after a fall and in the next run
+	if not set[id] then
+		set[id] = true
+		used[id] = true
+		Maps.taken(map, used)
+		remote:FireClient(P, "secret", id, name)
+		Saves.data(P)[name][M.id .. ":" .. id] = true
+		Saves.changed(P, name)
 	end
+end
+function ACT.secret(a)
+	found(secrets, "secrets", a[2])
+end
+function ACT.photo(a)
+	found(photos, "photos", a[2])
+end
+function ACT.fact(a) -- choices that count later. Written into his book when the part is over
+	facts[a[2]] = a[3] == nil or a[3]
+end
+function ACT.count(a)
+	local key, n = a[2], a[3]
+	local step = type(n) == "string" and tonumber(n)
+	counts[key] = step and (counts[key] or 0) + step or tonumber(n) or 0
+	show["count:" .. key] = { { "count", key, counts[key], a[4], a[5] }, {} }
+	tellShow({ "count", key, counts[key], a[4], a[5] })
+	event("count:" .. key .. ":" .. counts[key])
+end
+
+-- ===== the end of a part =====
+local left = {} -- rounds the client told last
+local function following()
+	return M.after or Chapter.after(M.id)
+end
+local function leave() -- what he takes with him: guns, choices, this part is done
+	local book = Saves.data(P)
+	for _, e in ipairs(Loadout.have(P)) do
+		local l = left[e[1]]
+		book.guns[e[1]] = l and { l[1], l[2] } or book.guns[e[1]] or Loadout.full(e[1])
+	end
+	book.facts = table.clone(facts)
+	book.done[M.id] = true
+	book.point, book.part = nil, following()
+	Saves.changed(P)
+	Saves.flush(P)
 end
 function ACT.finish()
 	turn += 1
-	local people, seen = {}, 0
-	for _, who in ipairs(M.people) do
+	local people, seen, all = {}, 0, M.people
+	if not all then -- everybody who could have noticed him
+		all = {}
+		for who, man in pairs(D.men or {}) do
+			if man.kind ~= "Actor" and man.kind ~= "Crowd" then
+				table.insert(all, who)
+			end
+		end
+		table.sort(all)
+	end
+	for _, who in ipairs(all) do
 		seen += knew[who] and 1 or 0
 		table.insert(people, { who = who, seen = knew[who] == true, alive = fell[who] == nil or fell[who] == "beaten" }) -- beaten: he gave up and lives (GameRules.GUN_KILLS = false)
 	end
-	local data = Saves.data(P)
-	local before = data.best[M.id]
-	data.point = nil
-	data.best[M.id] = Saves.better(before, { time = stats.time, seen = seen })
-	Saves.changed(P)
-	phase("end", { time = stats.time, falls = stats.falls, seen = seen, people = people, secrets = secrets, before = before })
+	local book = Saves.data(P)
+	local before = book.best[M.id]
+	book.best[M.id] = Saves.better(before, { time = stats.time, seen = seen, falls = stats.falls })
+	leave()
+	local papers, n = M.papers, 0
+	if not papers then
+		papers = {}
+		for id in pairs(Lines.all("papers")) do
+			if string.match(id, "^S%d+$") then
+				table.insert(papers, id)
+			end
+		end
+	end
+	for _, id in ipairs(papers) do
+		n += secrets[id] and 1 or 0
+	end
+	safe("end", true)
+	local after = following()
+	phase("end", { id = M.id, title = part.title, n = part.n, time = stats.time, falls = stats.falls, seen = seen, people = people, secrets = secrets, papers = { n, #papers }, before = before,
+		after = after and { id = after, title = Chapter.get(after).title, kind = Chapter.get(after).kind } or nil })
 end
--- lines of one man, one after the other. A number is a pause (the other end of his phone talks). He stops when he is not in this state any more, down or grabbed
+local start
+ACT["next"] = function(a)
+	turn += 1
+	local id = a[2] or following()
+	leave()
+	if id then
+		task.defer(start, id) -- this list belongs to a part that is over now
+	else
+		task.defer(quit)
+	end
+end
+
+-- ===== talk =====
+-- lines of one man or of several, one after the other. A number is a pause (the other end of his phone talks). He stops when he is not in this state any more, down or grabbed
+local NOBODY = { YOU = "head", radio = "radio", phone = "phone", head = "head" }
 local function speaks(who, state)
 	local m = Hub.first(who)
 	return m and not Hub.held(m) and (state == nil or m:GetAttribute("State") == state) and m or nil
 end
-local function line(m, id, alone) -- alone = he only mumbles, everything else is more important
-	remote:FireClient(P, "say", m, id, alone)
-	return D.lines[id].stay
+local function mouth(l, who) -- the model that says this line, or "radio" "phone" "head"
+	local by = l.who
+	if by == "YOU" then
+		return nil, "head"
+	elseif l.fx then
+		return nil, l.fx
+	elseif by and by ~= "MAN" and by ~= who then -- somebody else than the one the talk belongs to: he stands here, or he is only a voice
+		if men[by] or Hub.first(by) then
+			return speaks(by), nil
+		end
+		return nil, NOBODY[who or ""] or "radio"
+	end
+	local own = who and not NOBODY[who] and Hub.first(who)
+	return own, not own and (NOBODY[who or ""] or not who and "radio") or nil
+end
+local function line(id, who, how) -- how = "alone": he only mumbles, everything else is more important. Seconds until the next one
+	local l = Lines.get(id)
+	if not l then
+		warn("MISSION: no line " .. tostring(id))
+		return 0
+	end
+	local m, where = mouth(l, who)
+	if not m and not where then
+		return 0 -- he is down: his line is left out, the others go on
+	end
+	if m then
+		m:SetAttribute("Talk", l.id)
+		m:SetAttribute("TalkAt", Hub.now())
+	end
+	remote:FireClient(P, "say", m, id, how, where)
+	return l.stay
 end
 local talking = {} -- who -> the talk that runs, he does not mumble in between
 function ACT.talk(a, over)
+	local who = a[2] or "radio"
 	local function stop()
-		return over() or talking[a[2]] ~= a or not speaks(a[2], a.state)
+		return over() or talking[who] ~= a or not NOBODY[who] and not speaks(who, a.state)
 	end
-	talking[a[2]] = a
+	talking[who] = a
 	local whole = true
 	for _, x in ipairs(a[3]) do
-		if stop() or not sleep(type(x) == "number" and x or line(speaks(a[2], a.state), x), stop) then
+		if stop() or not sleep(type(x) == "number" and x or line(x, who), stop) then
 			whole = false
 			break
 		end
 	end
-	if talking[a[2]] == a then
-		talking[a[2]] = nil
+	if talking[who] == a then
+		talking[who] = nil
+		if not whole then -- cut off in the middle: the voice stops too
+			remote:FireClient(P, "hush", who)
+		end
 	end
 	if whole then
-		event("over:talk:" .. a[2])
+		event("over:talk:" .. who)
 	end
 end
 -- what he mumbles alone: every now and then one of the lines, never the same twice in a row
@@ -241,48 +551,198 @@ function ACT.chatter(a, over)
 	local last
 	task.spawn(function()
 		while sleep(a.every[1] + math.random() * (a.every[2] - a.every[1]), over) do
-			local m = not talking[a[2]] and speaks(a[2], a.state)
-			if m then
+			if not talking[a[2]] and speaks(a[2], a.state) then
 				local id
 				repeat
 					id = a[3][math.random(#a[3])]
 				until id ~= last or #a[3] == 1
 				last = id
-				line(m, id, "alone")
+				line(id, a[2], "alone")
 			end
 		end
 	end)
 end
-function ACT.order(a) -- { "order", "MEMO", "walk", "Knuckle" }: what his brain can do is in his brain
-	Hub.order(a[2], a[3], where.marks[a[4]] or a[4], a[5])
+
+-- ===== what a man does. What his brain can do is in his brain, nobody else moves him =====
+local function markOr(name)
+	return type(name) == "string" and Hub.mark(name) or name
 end
--- everything else is shown by the client: objective, music, rain, text, scene, caption, toast, mark, hand, sound. wait = true: go on when he says it is over
-local WAIT = { scene = 240, text = 60 }
-setmetatable(ACT, { __index = function(_, name)
-	return function(a, over)
-		local id = name .. ":" .. tostring(a[#a])
-		arrived[id] = nil
-		if name == "objective" or name == "music" or name == "rain" then
-			show[name] = a[2]
+local OWN = { Street = true, Actor = true, Crowd = true } -- these brains write the attributes for the picture themselves
+local function pose(who, fn)
+	for _, m in ipairs(Hub.men(who)) do
+		if not OWN[m:GetAttribute("Kind")] then
+			fn(m)
 		end
-		tellShow(a)
-		if a.wait then
-			local limit = Hub.now() + (WAIT[name] or 20) -- game time: a phone call in the middle of the film does not end the film
-			safe("scene", name == "scene")
-			G.scene = name == "scene"
-			while not arrived[id] and not over() and Hub.now() < limit do
-				task.wait()
+	end
+end
+function ACT.order(a) -- { "order", "MEMO", "walk", "Knuckle" }
+	Hub.order(a[2], a[3], markOr(a[4]), a[5])
+end
+function ACT.walk(a, over)
+	local who, mark = a[2], a[3]
+	local there = false
+	local c = Hub.Reached:Connect(function(m, name)
+		there = there or name == mark and m:GetAttribute("Who") == who
+	end)
+	Hub.order(who, "walk", markOr(mark), a[4])
+	if a.wait then
+		local limit = Hub.now() + (a.limit or 30)
+		while not there and not over() and Hub.now() < limit and speaks(who) do
+			task.wait(0.05)
+		end
+	end
+	c:Disconnect()
+end
+function ACT.act(a) -- { "act", "CONTA", "sit_down", 1.2, { hold = "phone", look = "you" } }
+	local o = type(a[5]) == "table" and a[5] or a
+	Hub.order(a[2], "act", a[3], { len = a[4], hold = o.hold, look = o.look, mood = o.mood })
+	pose(a[2], function(m)
+		m:SetAttribute("Act", a[3] or nil)
+		m:SetAttribute("ActLen", a[4])
+		m:SetAttribute("ActAt", Hub.now())
+		for k, name in pairs({ hold = "Hold", look = "LookAt", mood = "Mood" }) do
+			if o[k] ~= nil then
+				m:SetAttribute(name, o[k] or nil)
 			end
+		end
+	end)
+end
+function ACT.look(a)
+	Hub.order(a[2], "look", a[3])
+	pose(a[2], function(m)
+		m:SetAttribute("LookAt", a[3] or nil)
+	end)
+end
+
+-- ===== the player goes somewhere =====
+function ACT.place(a)
+	local p, mine = Hub.mark(a[2]), run
+	if not p then
+		warn("MISSION: place: no mark " .. tostring(a[2]))
+		return
+	end
+	local function gone()
+		return run ~= mine
+	end
+	local black = dark or a.cut
+	if not black then
+		tellShow({ "fade", "out", 0.25 })
+		if not sleep(0.3, gone) then
+			return
+		end
+	end
+	put(p.CFrame)
+	tellShow({ "place", a[2], look = p.CFrame.LookVector })
+	if not black and sleep(0.2, gone) then
+		tellShow({ "fade", "in", 0.35 })
+	end
+end
+function ACT.fade(a, over)
+	dark = a[2] == "out" or a[2] == 1
+	tellShow(a)
+	if a.wait then
+		sleep(a[3] or 0.3, over)
+	end
+end
+local function where(name) -- the car right now, its axles
+	local model, v = Places.thing(name), vehicles[name]
+	if not model then
+		return nil
+	end
+	if v and v.path and not v.there then
+		return Drive.where(v.path, Hub.now() - v.at, v.o), model
+	end
+	return model:GetPivot(), model
+end
+function ACT.vehicle(a, over) -- the client draws the way, here it is a thing with a place: at the end of its way it stands there for everybody
+	local name, path = a[2], a[3]
+	local model = Places.thing(name)
+	if not model then
+		warn("MISSION: no vehicle " .. tostring(name))
+		return
+	end
+	local _, o = split(type(a[4]) == "table" and a[4] or a)
+	o.wait = nil
+	if not path then
+		vehicles[name] = { path = false, there = true }
+		Maps.park(model, CFrame.new(0, -200, 0))
+		tellShow({ "vehicle", name, false })
+		return
+	end
+	o.axles = Drive.axles(model)
+	local mine = { path = path, o = o, at = Hub.now(), there = false }
+	vehicles[name] = mine
+	o.at = mine.at
+	remote:FireClient(P, "do", { "vehicle", name, path }, o)
+	local W = Drive.way(path, o)
+	if W.loop then
+		return
+	end
+	local my = run
+	local function arrive()
+		if sleep(W.time - (Hub.now() - mine.at), function()
+			return run ~= my or vehicles[name] ~= mine
+		end) then
+			mine.there = true
+			Maps.park(model, W.stop and Drive.where(path, W.time, o) or CFrame.new(0, -200, 0))
+			event("car:" .. name)
+		end
+	end
+	if a.wait then
+		arrive()
+	else
+		task.spawn(arrive)
+	end
+end
+function ACT.ride(a) -- he sits in a car (or stands in it). Here his body goes along ten times a second, the client moves it with every picture
+	local on = onoff(a[2])
+	ride = on and { car = a.car, seat = a.seat, stand = a.stand, limit = a.limit } or nil
+	show.ride = on and { split(a) } or nil
+	anchor(on)
+	P:SetAttribute("Riding", on or nil)
+	if not on and a.at and Hub.mark(a.at) then
+		put(Hub.mark(a.at).CFrame)
+	end
+	tellShow(a)
+end
+
+-- everything else is shown by the client. wait = true: go on when he says it is over
+local WAIT = { scene = 240, text = 60, choice = 180, hack = 180, pick = 180, dial = 180, line = 30, card = 60 }
+local KEEP = { objective = true, music = true, rain = true, timer = true, boss = true, scope = true, glass = true, peace = true }
+local function showNow(a, over)
+	local name = a[1]
+	local id = name .. ":" .. tostring(a[#a])
+	arrived[id] = nil
+	if KEEP[name] then
+		show[name] = a[2] ~= false and a[2] ~= "off" and a[2] ~= nil and { split(a) } or nil
+	end
+	tellShow(a)
+	if a.wait then
+		local limit = Hub.now() + (WAIT[name] or 20) -- game time: a phone call in the middle of the film does not end the film
+		local film = name == "scene"
+		if film then
+			safe("scene", true)
+			hidden("scene", true)
+			G.scene = true
+		end
+		while not arrived[id] and not over() and Hub.now() < limit do
+			task.wait()
+		end
+		if film then
 			safe("scene", false)
+			hidden("scene", false)
 			G.scene = false
 		end
 	end
+end
+setmetatable(ACT, { __index = function()
+	return showNow
 end })
 -- after a fall everything is put back as it was at the checkpoint. Of the beat's list only this runs again: what goes on for a while, functions, and lines with always = true
-local AGAIN = { chatter = true, order = true }
+local AGAIN = { chatter = true, order = true, act = true, look = true, walk = true }
 
-local function perform(list, whole, again) -- whole = goes on when the beat changes (secrets), again = after a fall: lines up to here had run before
-	local my, mine = turn, run
+local function perform(list, whole, again, mine, my) -- whole = goes on when the beat changes (secrets), again = after a fall: lines up to here had run before
+	my, mine = my or turn, mine or run
 	local function over()
 		return run ~= mine or not whole and turn ~= my
 	end
@@ -305,8 +765,17 @@ local function perform(list, whole, again) -- whole = goes on when the beat chan
 		end
 	end
 end
-function G.run(list)
+function G.run(list) -- beside everything else
 	task.spawn(perform, list)
+end
+function G.play(list) -- one after the other: the function goes on when the list is through
+	perform(list)
+end
+function G.wait(s) -- game time. false = the beat is over
+	local my, mine = turn, run
+	return sleep(s, function()
+		return run ~= mine or turn ~= my
+	end)
 end
 function G.event(name)
 	event(name)
@@ -318,14 +787,30 @@ end
 function G.has(name) -- carries it, in the hand or not
 	return P ~= nil and Loadout.find(P, name) ~= nil
 end
+function G.alive(who) -- how many of them
+	return Hub.alive(who)
+end
+function G.at(name)
+	local p = Hub.mark(name)
+	return p and p.Position - Vector3.new(0, 0.5, 0)
+end
+function G.near(name, r)
+	local at = G.at(name)
+	return at ~= nil and (G.pos - Vector3.new(at.X, G.pos.Y, at.Z)).Magnitude < r and math.abs(G.pos.Y - 3 - at.Y) < 6
+end
 function enterBeat(id, s) -- s = the checkpoint after a fall
+	local B = M.beats[id]
+	if not B then
+		warn("MISSION: " .. M.id .. " has no beat " .. tostring(id))
+		return
+	end
 	turn += 1
 	beat, did, done = id, s and s.did or 0, s and table.clone(s.done) or {}
-	G.flags, G.fell, G.since, G.again, G.beat, G.scene = flags, fell, Hub.now(), s ~= nil, id, false
+	G.flags, G.fell, G.since, G.again, G.beat, G.scene, G.facts, G.counts, G.chose = flags, fell, Hub.now(), s ~= nil, id, false, facts, counts, chose
 	table.clear(G.my)
 	table.clear(timers)
 	table.clear(inside) -- who already stands in a box when the beat starts has to be seen again
-	local B = assert(M.beats[id], "mission: no beat " .. tostring(id))
+	idle, recalled = 0, 0
 	for name in pairs(B.on or {}) do
 		local wait = tonumber(string.match(name, "^after:(.+)"))
 		if wait then
@@ -338,138 +823,355 @@ function enterBeat(id, s) -- s = the checkpoint after a fall
 end
 local function trace(what) -- one line per event for the tests
 	if workspace:GetAttribute("Trace") then
-		print(string.format("MISSION %6.1f %-8s %s", stats.time, tostring(beat), what))
+		print(string.format("MISSION %6.1f %-8s %s", stats.time or 0, tostring(beat), what))
 	end
 end
-function event(name)
+function event(name) -- did anybody want it, will he want it again
 	if workspace:GetAttribute("Phase") ~= "play" then
-		return
+		return false, false
 	end
 	trace(name)
+	idle, recalled = 0, 0
 	local B = M.beats[beat]
 	local mine, all = B.on and B.on[name], M.on and M.on[name]
-	if mine and not done[name] then
+	local took, again = false, false
+	if mine and (mine.again or not done[name]) then
 		done[name] = true
+		took, again = true, mine.again == true
 		task.spawn(perform, mine)
 	end
 	if all and not (all.once and once[name]) then
 		if all.once then
 			once[name] = true -- part of the snapshot, so that a retry from before it hears it again
 		end
+		took, again = true, again or not all.once
 		task.spawn(perform, all, true)
 	end
+	return took, again
 end
 
 -- ===== start, fall, start again =====
 local function fresh(at) -- at = the checkpoint he stands at
-	stopped, away, lastHere, wanted, calm = false, false, os.clock(), nil, 0
-	G.pos, G.speed, G.crouch, G.time, G.inside, G.secrets, G.hand = at and where.cp[at].Position or Vector3.zero, 0, false, 0, inside, secrets, nil
+	stopped, away, lastHere, wanted, calm, dark, ride, idle, recalled = false, false, os.clock(), nil, 0, false, nil, 0, 0
+	table.clear(unseen)
+	table.clear(talking)
+	table.clear(hunting)
+	P:SetAttribute("Riding", nil)
+	G.pos, G.speed, G.crouch, G.time, G.inside, G.secrets, G.photos, G.hand, G.book = at and cp(at) and cp(at).Position or Vector3.zero, 0, false, 0, inside, secrets, photos, nil, Saves.data(P)
 	Vitals.heal(P)
 	P:SetAttribute("Unseen", nil)
 	Hub.pause(false)
 end
+local function load(name, info, go) -- another map stands in the world before anything goes on. Both sides say when they are through
+	local mine = { go = go }
+	loading = mine
+	Hub.pause(true)
+	info.map = name
+	phase("loading", info)
+	task.spawn(function()
+		local limit = os.clock() + 1.5
+		while loading == mine and not mine.dark and os.clock() < limit do -- his screen gets black first
+			task.wait()
+		end
+		if loading ~= mine then
+			return
+		end
+		anchor(true)
+		Hub.clear()
+		local ok, err = pcall(function()
+			map = Maps.load(name)
+			places()
+		end)
+		if not ok then
+			warn("MISSION: " .. tostring(err))
+			loading = nil
+			quit()
+			return
+		end
+		limit = os.clock() + 60
+		while loading == mine and not mine.ready and os.clock() < limit do
+			task.wait()
+		end
+		if loading == mine then
+			loading = nil
+			guard("begin", go)
+		end
+	end)
+end
+function ACT.map(a) -- { "map", "Map_Church", "Door" }: the flags stay, the men of the old one are gone
+	local mine, there = run, false
+	load(a[2], { id = M.id, title = part.title, short = true }, function()
+		vehicles, ride, dark, solid, lastHere = {}, nil, false, nil, os.clock()
+		Maps.flags(map, flags)
+		Maps.taken(map, used)
+		Maps.fallen(map, {})
+		local p = cp(a[3])
+		if p then
+			put(p.CFrame)
+		end
+		anchor(false)
+		Hub.pause(false)
+		there = true
+		phase("play", { cp = a[3], look = p and p.CFrame.LookVector, beat = beat, moved = true })
+	end)
+	while not there and run == mine do
+		task.wait()
+	end
+end
 local function restore(s)
 	run += 1
 	turn += 1
+	if s.map and s.map ~= map.Name then -- the checkpoint lies on another map of this part
+		load(s.map, { id = M.id, title = part.title, short = true }, function()
+			restore(s)
+		end)
+		return
+	end
 	fresh(s.cp)
 	Hub.clear(nil, s.bodies)
 	local loose = workspace:FindFirstChild("Loose")
 	if loose then
 		loose:ClearAllChildren()
 	end
-	flags, once, show, knew, fell = table.clone(s.flags), table.clone(s.once), table.clone(s.show), table.clone(s.knew), table.clone(s.fell)
+	flags, once, show, knew, fell, used = table.clone(s.flags), table.clone(s.once), copy(s.show), table.clone(s.knew), table.clone(s.fell), table.clone(s.used)
+	facts, counts, chose, vehicles = table.clone(s.facts), table.clone(s.counts), table.clone(s.chose), copy(s.vehicles)
+	for id in pairs(secrets) do
+		used[id] = true
+	end
+	for id in pairs(photos) do
+		used[id] = true
+	end
+	Maps.home()
 	Maps.flags(map, flags)
+	Maps.taken(map, used)
+	Maps.fallen(map, fell)
 	Loadout.set(P, s.have)
-	put(where.cp[s.cp].CFrame)
-	P:SetAttribute("Unseen", true) -- his screen is still black: nobody finds him in that second
+	put(cp(s.cp).CFrame)
+	anchor(false)
+	hidden("start", true) -- his screen is still black: nobody finds him in that second
 	local mine = run
 	task.delay(1.4, function()
 		if run == mine then
-			P:SetAttribute("Unseen", nil)
+			hidden("start", false)
 		end
 	end)
 	snap = s
 	workspace:SetAttribute("Checkpoint", s.cp)
 	workspace:SetAttribute("Falls", math.min(falls, 3))
 	workspace:SetAttribute("Run", run)
-	phase("play", { cp = s.cp, again = true })
-	for _, p in ipairs(s.alive) do
-		Hub.spawn(p)
+	phase("play", { cp = s.cp, again = true, look = cp(s.cp).CFrame.LookVector, beat = s.beat })
+	local back = {}
+	for _, e in ipairs(s.alive) do -- a part, his name, or { WHO, mark, group, kind } out of the save
+		if type(e) == "string" then
+			e = { e }
+		end
+		if type(e) == "table" and e[4] then
+			extra(e[1], e[3], e[4])
+		end
+		local p = typeof(e) == "Instance" and men[e.Name] or type(e) == "table" and guest(e[1], e[2]) or nil
+		if p then
+			table.insert(back, p)
+			if bring(p) and p:GetAttribute("At") then
+				Hub.order(p:GetAttribute("Who"), "attack")
+			end
+		end
 	end
-	for name, value in pairs(show) do
-		tellShow({ name, value })
+	s.alive = back
+	for name, v in pairs(vehicles) do -- what had started before stands where it wanted to go
+		local model = Places.thing(name)
+		if model then
+			v.there = true
+			local stop = v.path and Drive.way(v.path, v.o).stop
+			Maps.park(model, stop and Drive.where(v.path, Drive.time(v.path, v.o), v.o) or CFrame.new(0, -200, 0))
+			remote:FireClient(P, "do", { "vehicle", name, stop and v.path or false }, { put = true })
+		end
+	end
+	for _, v in pairs(show) do
+		if v[1][1] == "ride" then
+			local a = table.clone(v[1])
+			for k, x in pairs(v[2]) do
+				a[k] = x
+			end
+			ACT.ride(a)
+		else
+			remote:FireClient(P, "do", v[1], v[2])
+		end
 	end
 	enterBeat(s.beat, s)
 end
-local born, saved -- saved: where he left off last time
-local function start(player, id)
-	P, M = player, require(RS:WaitForChild("Missions"):WaitForChild(id))
-	D = M.data
+local function guns() -- what he has in his hands when a part begins
+	local book, want = Saves.data(P), M.guns
+	if type(want) == "function" then
+		want = want(G)
+	end
+	local own = Chapter.owned(M.id)
+	want = want or part.kind == "visit" and {} or part.kind == "mission" and book.carry or own
+	local list = {}
+	for _, e in ipairs(want) do
+		local name = type(e) == "table" and e[1] or e
+		local full, kept = Loadout.full(name), book.guns[name]
+		if SS:WaitForChild("Tools"):FindFirstChild(name) then
+			table.insert(list, { name, type(e) == "table" and e[2] or full[1], type(e) == "table" and e[3] or kept and full[2] > 0 and math.clamp(kept[2] or 0, full[2] // 2, full[2] * 2) or full[2] })
+		end
+	end
+	return list
+end
+local function mine(set) -- "M1:S1" -> S1, only those of this part
+	local out = {}
+	for key in pairs(set) do
+		local id, name = string.match(key, "^([^:]+):(.+)$")
+		if id == M.id then
+			out[name] = true
+		end
+	end
+	return out
+end
+local function begin(saved)
+	local s = unpack(saved)
+	local at = M.place or D.checkpoints and D.checkpoints[1] and D.checkpoints[1].name or "PlayerStart"
+	local book = Saves.data(P)
+	flags, once, show, knew, fell, used, counts, chose, vehicles = {}, {}, {}, {}, {}, {}, {}, {}, {}
+	secrets, photos, facts = mine(book.secrets), mine(book.photos), table.clone(book.facts)
+	G.facts, G.book = facts, book
+	first = full({ beat = M.start, cp = at, map = map.Name, facts = table.clone(facts), have = guns(), bodies = {} })
+	if s then
+		stats = s.stats
+		restore(s)
+		return
+	end
+	fresh(at)
+	for id in pairs(secrets) do
+		used[id] = true
+	end
+	Hub.clear()
+	Maps.home()
+	Maps.flags(map, flags)
+	Maps.taken(map, used)
+	Maps.fallen(map, fell)
+	Loadout.set(P, first.have)
+	local spot = cp(at)
+	if spot then
+		put(spot.CFrame)
+	else
+		warn("MISSION: " .. M.id .. " has no place to start, neither a checkpoint nor PlayerStart")
+	end
+	anchor(false)
+	phase("play", { cp = at, look = spot and spot.CFrame.LookVector, beat = M.start })
+	enterBeat(M.start)
+end
+local born
+function start(id, goOn, hand) -- hand = a checkpoint written by hand (tests)
+	local box = RS.Missions:FindFirstChild(id)
+	if not box then
+		warn("MISSION: there is no part " .. tostring(id))
+		if workspace:GetAttribute("Phase") ~= "menu" then
+			quit()
+		end
+		return
+	end
+	run += 1
+	turn += 1
+	M, part = require(box), Chapter.get(id)
+	D = M.data or {}
+	M.data = D
 	workspace:SetAttribute("Mission", id)
-	map = Maps.load(M.map)
-	places()
-	run, turn, falls, snap, first = run + 1, turn + 1, 0, nil, nil
-	flags, once, secrets, show, knew, fell = {}, {}, table.clone(Saves.data(P).secrets), {}, {}, {}
+	workspace:SetAttribute("Beat", nil)
+	falls, snap, first, left = 0, nil, nil, {}
 	stats = { time = 0, falls = 0 }
+	local book = Saves.data(P)
+	local point = hand or goOn and book.point and book.point.id == id and book.point or nil
+	if Chapter.after(id) or id == Chapter.order[#Chapter.order] then
+		book.part = id
+		Saves.changed(P, "part")
+	end
 	if not born then -- he fell out of the world: Roblox gives him a new body, the mission puts it back
 		born = P.CharacterAdded:Connect(function(c)
-			c:WaitForChild("HumanoidRootPart")
-			task.wait(0.2)
+			local root = c:WaitForChild("HumanoidRootPart")
 			local now = workspace:GetAttribute("Phase")
-			if snap and (now == "play" or now == "down") and P.Character == c then
-				restore(snap)
+			if now ~= "play" and now ~= "down" and now ~= "free" then
+				root.Anchored = true
+				return
+			end
+			task.wait(0.2)
+			if (snap or first) and now ~= "free" and P.Character == c then
+				restore(snap or first)
 			end
 		end)
 	end
 	workspace:SetAttribute("Run", run)
-	phase("loading")
+	load(point and point.map or M.map or part.map or "Map_" .. id, { id = id, title = part.title, line = part.line, kind = part.kind, n = part.n, goOn = point ~= nil }, function()
+		begin(point)
+	end)
 end
-local function begin()
-	local s = unpack(saved)
-	saved = nil
-	first = { beat = M.start, cp = D.checkpoints[1].name, did = 0, done = {}, once = {}, flags = {}, show = {}, knew = {}, fell = {}, have = {}, alive = {}, bodies = {} }
-	if s then
-		stats = table.clone(s.stats)
-		restore(s)
-		return
-	end
-	fresh(first.cp)
+function quit() -- back to the menu. The last checkpoint stays in his book
+	turn += 1
+	run += 1
+	loading = nil
+	fresh()
 	Hub.clear()
-	Maps.flags(map, flags)
 	Loadout.set(P, {})
-	put(where.cp[first.cp].CFrame)
-	phase("play", { cp = first.cp })
-	enterBeat(M.start)
+	anchor(true)
+	M, beat, snap, first = nil, nil, nil, nil
+	for _, name in ipairs({ "Mission", "Beat", "Checkpoint" }) do
+		workspace:SetAttribute(name, nil)
+	end
+	Maps.clear()
+	phase("menu")
 end
 
 -- ===== the world talks =====
+local lastNews = {} -- a word may come from the brains and from us in the same moment: it counts once
+local function report(word)
+	if os.clock() - (lastNews[word] or -9) > 0.4 then
+		lastNews[word] = os.clock()
+		event(word)
+	end
+end
 Hub.Died:Connect(function(m, how)
 	local who, group = m:GetAttribute("Who"), m:GetAttribute("Group")
-	if who then
+	if who and M then
 		fell[who] = how
+		Maps.fallen(map, fell)
 		event("down:" .. who)
 	end
-	if group and Hub.alive(group) == 0 then
+	if group and M and Hub.alive(group) == 0 then
 		event("dead:" .. group)
 	end
 end)
+local HUNTS = { alert = true, warn = true, combat = true, search = true }
 Hub.Alarm:Connect(function(m, s)
-	local who, group = m:GetAttribute("Who"), m:GetAttribute("Group")
+	if not M then
+		return
+	end
+	local who, group = m:GetAttribute("Who"), tostring(m:GetAttribute("Group"))
 	if who and (s == "warn" or s == "combat") and not knew[who] then -- he knows about him: counts at the end
 		knew[who] = true
 		event("seen:" .. who)
 	end
 	if s == "combat" then
-		event("alarm")
-		event("alarm:" .. tostring(group))
+		report("spotted")
+		report("alarm")
+		report("alarm:" .. group)
+	end
+	if HUNTS[s] then
+		hunting[group] = true
+	elseif hunting[group] and Hub.calm(group) then
+		hunting[group] = nil
+		report("calm:" .. group)
 	end
 end)
 Hub.Reached:Connect(function(m, mark)
-	event("reached:" .. tostring(m:GetAttribute("Who")) .. ":" .. mark)
+	event("reached:" .. tostring(m:GetAttribute("Who")) .. ":" .. tostring(mark))
 end)
 Hub.Said:Connect(function(m, words)
+	local l = Lines.get(words)
+	if l then
+		m:SetAttribute("Talk", l.id)
+		m:SetAttribute("TalkAt", Hub.now())
+	end
 	remote:FireAllClients("say", m, words)
 end)
+Hub.News:Connect(report)
 Vitals.Down:Connect(function(_, kind)
 	if workspace:GetAttribute("Phase") == "play" then
 		stats.falls += 1
@@ -486,8 +1188,24 @@ local function hold() -- the world stands still while he paused it or while his 
 end
 local acc, heard = 0, nil -- heard: the last shot of the player the mission knows
 local sick = {} -- tick function -> beat it threw in: reported once per beat, the timers and the next tick go on
+local function carried(root) -- his body goes with the car he sits in
+	local cf, model
+	if ride.car then
+		cf, model = where(ride.car)
+		cf = cf and cf * Drive.seat(model, ride.seat)
+	else
+		local p = Hub.mark(ride.seat)
+		cf = p and p.CFrame - Vector3.new(0, 0.5, 0)
+	end
+	if cf then
+		local look = cf.LookVector * Vector3.new(1, 0, 1)
+		local at = cf.Position + Vector3.new(0, ride.stand and 3 or 1, 0)
+		root.CFrame = CFrame.lookAt(at, at + (look.Magnitude > 0.01 and look or -Vector3.zAxis))
+	end
+end
 RunService.Heartbeat:Connect(function(dt)
-	if workspace:GetAttribute("Phase") == "down" and os.clock() - lastHere < 1.5 then -- his client should ask for a new try after 0.9 s. It is there but says nothing: then without it
+	local now = workspace:GetAttribute("Phase")
+	if now == "down" and os.clock() - lastHere < 1.5 then -- his client should ask for a new try after 0.9 s. It is there but says nothing: then without it
 		lying += dt
 		if lying > 6 then
 			warn("MISSION: no retry came, starting again by itself")
@@ -495,7 +1213,7 @@ RunService.Heartbeat:Connect(function(dt)
 			restore(snap or first)
 		end
 	end
-	if workspace:GetAttribute("Phase") ~= "play" then
+	if now ~= "play" or not M then
 		return
 	end
 	if not away and os.clock() - lastHere > 1.5 then -- a call, another app, the lift: nobody gets shot meanwhile
@@ -516,11 +1234,13 @@ RunService.Heartbeat:Connect(function(dt)
 	if not (root and hum) then
 		return
 	end
+	if ride then
+		carried(root)
+	end
 	local at, v = root.Position, root.AssemblyLinearVelocity
-	if at.Y < (D.bottom or -20) then -- under the map: back to the last good place, nothing lost
+	if at.Y < (D.bottom or map:GetAttribute("Bottom") or -20) then -- under the map: back to the last good place, nothing lost
 		tellShow({ "blink", 0.3 })
-		put(solid or where.cp[snap.cp].CFrame)
-		root.AssemblyLinearVelocity = Vector3.zero
+		put(solid or cp(snap and snap.cp or first.cp).CFrame)
 		return
 	elseif math.abs(v.Y) < 0.5 and hum.FloorMaterial ~= Enum.Material.Air then
 		solid = root.CFrame - Vector3.new(0, 2.5, 0)
@@ -531,11 +1251,14 @@ RunService.Heartbeat:Connect(function(dt)
 		wanted = nil
 		savePoint(a)
 	end
-	for name, b in pairs(D.boxes) do
-		local now = at.X > b[1] and at.X < b[2] and at.Z > b[3] and at.Z < b[4] and at.Y > (b[5] or -1e4) and at.Y < (b[6] or 1e4)
-		if now ~= (inside[name] == true) then
-			inside[name] = now or nil
-			event((now and "enter:" or "leave:") .. name)
+	for name, list in pairs(boxes) do
+		local there = false
+		for _, b in ipairs(list) do
+			there = there or Places.inside(b, at)
+		end
+		if there ~= (inside[name] == true) then
+			inside[name] = there or nil
+			event((there and "enter:" or "leave:") .. name)
 		end
 	end
 	local tool = P.Character:FindFirstChildOfClass("Tool")
@@ -554,63 +1277,135 @@ RunService.Heartbeat:Connect(function(dt)
 			end
 		end
 	end
+	local due = {}
 	for name, t in pairs(timers) do
 		if Hub.now() >= t then
+			table.insert(due, name)
+		end
+	end
+	for _, name in ipairs(due) do -- one of them may start another beat with its own timers
+		if timers[name] then
 			timers[name] = nil
 			event(name)
 		end
+	end
+	-- nothing happens any more: the objective again after 45 s, after 90 s and then every 60 s also the red mark
+	idle = (calm > 0 and not G.scene and not next(talking) and not next(unseen) and not ride) and idle + step or idle
+	if show.objective and idle > (recalled == 0 and 45 or 30 + 60 * recalled) then
+		recalled += 1
+		local n = show.objective[1][2]
+		local target = recalled > 1 and (D.targets and D.targets[n]) and (type(D.targets[n]) == "string" and D.targets[n] or "Target" .. n) or nil
+		tellShow({ "recall", target })
 	end
 end)
 
 -- ===== what the client says =====
 local HEAR = {}
+function HEAR.hello() -- his script started after we had already said something
+	if told then
+		remote:FireClient(P, "phase", told[1], told[2], told[3])
+	end
+end
+function HEAR.dark() -- his screen is black, the world may change
+	if loading then
+		loading.dark = true
+	end
+end
 function HEAR.ready()
-	if workspace:GetAttribute("Phase") == "loading" then
-		begin()
+	if loading then
+		loading.dark, loading.ready = true, true
 	end
 end
 function HEAR.use(id)
-	event("use:" .. tostring(id))
+	id = tostring(id)
+	local u = uses[id]
+	if workspace:GetAttribute("Phase") ~= "play" or used[id] then
+		return
+	end
+	local took, again = event("use:" .. id)
+	if u and type(u.flag) == "string" and u.flag ~= "" then -- a door that needs no line in the mission
+		ACT.flag({ "flag", u.flag, not (u.toggle and flags[u.flag]) })
+		took, again = true, again or u.toggle == true or u.again == true
+	end
+	if took and not again and not (u and u.again) and string.match(id, "^[%w_]+$") then
+		used[id] = true
+		Maps.taken(map, used)
+	end
 end
 function HEAR.over(id) -- a scene, a message is finished
 	arrived[id] = true
 	event("over:" .. tostring(id))
 end
 function HEAR.noise(pos, reach) -- something broke or fell on his side
-	Hub.noise(pos, math.min(reach, 160))
+	if typeof(pos) == "Vector3" and tonumber(reach) then
+		Hub.noise(pos, math.min(reach, 160))
+	end
 end
 function HEAR.behind() -- the prompt for a takedown is on his screen
 	P:SetAttribute("BehindAt", Hub.now())
 end
 function HEAR.reading(on) -- while he reads nobody notices him
-	P:SetAttribute("Unseen", on == true or nil)
+	hidden("read", on == true)
 end
 function HEAR.event(name)
+	name = tostring(name)
 	if workspace:GetAttribute("Phase") ~= "play" then
 		return
 	end
-	local lamp = string.match(tostring(name), "^broke:([%w_]+)$")
-	if lamp then -- stays broken after a fall if it was at the checkpoint, and that place is dark for the brains
+	local lamp = string.match(name, "^broke:([%w_]+)$")
+	if lamp and not flags["broke_" .. lamp] then -- stays broken after a fall if it was at the checkpoint, and that place is dark for the brains
 		ACT.flag({ "flag", "broke_" .. lamp })
 	end
-	event("event:" .. tostring(name))
+	local id, n = string.match(name, "^chose:(.+):(%d+)$")
+	if id then
+		chose[id] = tonumber(n)
+	end
+	local who = string.match(name, "^rounds:(.+)$")
+	if who and used["rounds_" .. who] then -- one gun is emptied once
+		return
+	end
+	local a, b = event("event:" .. name), event(name)
+	if who then
+		used["rounds_" .. who] = true
+		if not a and not b then -- the part has no line for it: rounds for a gun he owns
+			local m = Places.man(who)
+			local gun, rounds = Loadout.found(P, m and m:GetAttribute("Gun") or D.men and D.men[who] and D.men[who].gun or "")
+			if gun then
+				Loadout.more(P, gun, rounds)
+				tellShow({ "toast", "+" .. rounds })
+			end
+		end
+	end
 end
 function HEAR.ammo(t)
-	if snap then
+	if type(t) ~= "table" then
+		return
+	end
+	left = t
+	local now = workspace:GetAttribute("Phase")
+	if snap and now == "play" then
 		Loadout.note(snap.have, t, snap.least)
 		Saves.data(P).point = pack(snap)
+		Saves.changed(P, "point")
+	elseif now == "end" or now == "loading" then -- the last word about his guns comes a moment after the end
+		for name, e in pairs(t) do
+			if Saves.data(P).guns[name] and type(e) == "table" and tonumber(e[1]) and tonumber(e[2]) then
+				Saves.data(P).guns[name] = { e[1], e[2] }
+			end
+		end
 	end
 end
 function HEAR.retry(from) -- after a fall, or LAST CHECKPOINT in the pause. from = workspace.Run he wants to leave: a second message on its way does nothing
 	local now = workspace:GetAttribute("Phase")
-	if from == run and (now == "down" or now == "play") then
+	if from == run and M and (now == "down" or now == "play") then
 		restore(snap or first)
 	end
 end
-function HEAR.restart(from)
-	if first and from == run then
-		stats.time, stats.falls, falls = 0, 0, 0
-		restore(first)
+function HEAR.restart(from) -- AGAIN on the end screen
+	if first and M and from == run then
+		stats = { time = 0, falls = 0 }
+		falls = 0
+		restore(copy(first))
 	end
 end
 function HEAR.pause(on)
@@ -626,20 +1421,31 @@ function HEAR.here() -- twice a second while the app is in front, in the phases 
 		hold()
 	end
 end
-function HEAR.play(id, on) -- on = go on where he left off last time
-	if workspace:GetAttribute("Phase") ~= "loading" then
-		saved = on and Saves.data(P).point or nil
-		start(P or Players:GetPlayers()[1], id)
+function HEAR.play(id, on) -- a card of the mission page or CONTINUE (on = true: from the last checkpoint). No id = where the chapter stands
+	if workspace:GetAttribute("Phase") == "loading" then
+		return
+	end
+	local book = Saves.data(P)
+	id = type(id) == "string" and id or book.part or Chapter.order[1]
+	if not on then
+		id = Chapter.way(id, book.done)
+	end
+	start(id, on == true)
+end
+HEAR["next"] = function() -- NEXT on the end screen
+	if workspace:GetAttribute("Phase") == "end" and M then
+		local id = following()
+		if id then
+			start(id)
+		else
+			quit()
+		end
 	end
 end
 function HEAR.quit()
-	turn += 1
-	run += 1
-	fresh()
-	Hub.clear()
-	Loadout.set(P, {})
-	workspace:SetAttribute("Mission", nil)
-	phase("menu")
+	if workspace:GetAttribute("Phase") ~= "menu" then
+		quit()
+	end
 end
 -- settings and progress: the client asks once, and tells every change of a setting
 local save = RS:FindFirstChild("Save") or Instance.new("RemoteEvent")
@@ -647,24 +1453,56 @@ save.Name, save.Parent = "Save", RS
 local function tell(player)
 	local d = Saves.data(player)
 	if d then
-		save:FireClient(player, "book", { settings = d.settings, best = d.best, secrets = d.secrets, point = d.point and d.point.cp or nil })
+		save:FireClient(player, "book", { settings = d.settings, seen = d.seen, best = d.best, secrets = d.secrets, photos = d.photos, done = d.done, guns = d.guns, facts = d.facts, part = d.part,
+			point = d.point and d.point.id == d.part and d.point.cp or nil })
 	end
 end
 Saves.loaded = tell
 save.OnServerEvent:Connect(function(player, what, t)
 	local d = Saves.data(player)
-	if what == "hello" then
+	if not d then
+		return
+	elseif what == "hello" then
 		tell(player)
-	elseif what == "settings" and d and type(t) == "table" then
+	elseif what == "settings" and type(t) == "table" then
 		d.settings = t
-		Saves.changed(player)
+		Saves.changed(player, "settings")
+	elseif what == "seen" and type(t) == "string" and #t < 60 then -- a hint, once in a lifetime
+		d.seen[t] = true
+		Saves.changed(player, "seen")
 	end
 end)
--- tests: workspace attribute Start (never in the finished place, check_install.py looks) = "yard" (all guns, no mission), "M1", or "M1:PISTOL" = at this checkpoint, with what M1.points says he has there
+-- tests: workspace attribute Start (never in the finished place) = "yard" (all guns, no mission), "M1", "M1:PISTOL" = at this checkpoint, with what M1.points says he has there, or "M1@yard" = this beat.
+-- StartMap (tools/build.py --map) = this map without a mission, "none" = the empty ground
 local function quick(player)
-	local id, cp = string.match(workspace:GetAttribute("Start") or "menu", "^(%w+):?(%w*)$")
-	if id == "yard" then
-		Maps.load("Map_Yard")
+	local only = workspace:GetAttribute("StartMap")
+	local id, how, name = string.match(workspace:GetAttribute("Start") or "", "^([%w_]+)([:@]?)([%w_]*)$")
+	if id and id ~= "yard" and id ~= "menu" then
+		local m = require(RS.Missions:WaitForChild(id))
+		local point = how == ":" and m.points and m.points[name] or how == "@" and { beat = name }
+		local hand
+		if point then
+			hand = full(copy(point))
+			hand.id, hand.v, hand.at, hand.cp = id, m.version or 1, os.time(), point.cp or how == ":" and name or m.place or m.data and m.data.checkpoints and m.data.checkpoints[1].name or "PlayerStart"
+		end
+		start(id, false, hand)
+		return
+	end
+	if only and only ~= "none" then
+		map = Maps.load(only)
+		local spot = Places.mark("PlayerStart")
+		player.CharacterAdded:Connect(function(c)
+			c:WaitForChild("HumanoidRootPart")
+			if workspace:GetAttribute("Phase") == "free" and spot then
+				put(spot + Vector3.new(0, 0.5, 0))
+			end
+		end)
+		phase("free")
+		if spot then
+			put(spot + Vector3.new(0, 0.5, 0))
+		end
+	elseif only == "none" or id == "yard" then
+		phase("free")
 		local function arm()
 			player:WaitForChild("Backpack")
 			for _, t in ipairs(SS:WaitForChild("Tools"):GetChildren()) do
@@ -675,16 +1513,22 @@ local function quick(player)
 		if player.Character then
 			arm()
 		end
-	elseif id ~= "menu" then
-		start(player, id)
-		local point = M.points and M.points[cp]
-		if point then
-			saved = { v = M.version, at = os.time(), beat = point.beat, cp = cp, did = 0, done = {}, once = {}, flags = point.flags or {}, show = {}, knew = {}, fell = point.fell or {}, have = point.have or {},
-				alive = point.alive or {}, stats = { time = 0, falls = 0 } }
+	else -- the menu: he stands somewhere and waits
+		phase("menu")
+		local function wait(c)
+			c:WaitForChild("HumanoidRootPart")
+			if workspace:GetAttribute("Phase") == "menu" then
+				anchor(true)
+			end
+		end
+		player.CharacterAdded:Connect(wait)
+		if player.Character then
+			wait(player.Character)
 		end
 	end
 end
 local function join(player)
+	P = P or player
 	Saves.open(player)
 	quick(player)
 end
@@ -696,8 +1540,8 @@ Players.PlayerRemoving:Connect(Saves.close)
 game:BindToClose(Saves.closeAll)
 remote.OnServerEvent:Connect(function(player, what, ...)
 	P = P or player
-	local f = HEAR[what]
-	if f then
-		f(...)
+	local f = type(what) == "string" and HEAR[what]
+	if f and Saves.data(P) then
+		guard("client says " .. what, f, ...)
 	end
 end)

@@ -15,9 +15,13 @@ def one(asset, target, keep, drop, sharp, split):
         for o in g: o.select_set(True)
         bpy.context.view_layer.objects.active = g[0]
         if g[0].data.users > 1: g[0].data = g[0].data.copy()
+        for q in g:
+            if q.data.shape_keys: q.shape_key_clear()
         bpy.ops.object.parent_clear(type='CLEAR_KEEP_TRANSFORM'); bpy.ops.object.make_single_user(object=True, obdata=True); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
         if len(g) > 1: bpy.ops.object.join()
-        o = bpy.context.view_layer.objects.active; me = o.data; bm = bmesh.new(); bm.from_mesh(me)
+        o = bpy.context.view_layer.objects.active; me = o.data
+        if me.shape_keys: o.shape_key_clear()
+        bm = bmesh.new(); bm.from_mesh(me)
         for v in bm.verts: v.co *= G
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.0008); bm.to_mesh(me); bm.free(); n0 = len(me.polygons)
         if me.has_custom_normals: bpy.ops.mesh.customdata_custom_splitnormals_clear()
@@ -44,7 +48,7 @@ JOBS = {   # file: (asset, triangles, keep, drop, soft edge angle)
  'frame_oval': ('hanging_picture_frame_03', 1500, [], ['glass'], 50), 'frame_black': ('standing_picture_frame_01', 700, [], [], 40), 'frame_white': ('hanging_picture_frame_02', 900, [], [], 40), 'frame_white2': ('standing_picture_frame_02', 700, [], [], 40),
  'hammer': ('cross_pein_hammer', 260, [], [], 40), 'wrench_adj': ('adjustable_wrench', 420, [], [], 40), 'wrench_comb': ('combination_wrench', 240, [], [], 40), 'wrench_pipe': ('pipe_wrench', 520, [], [], 40), 'pliers': ('pliers', 400, [], [], 40), 'hacksaw': ('rusted_hacksaw', 520, [], [], 40), 'saw': ('handsaw_wood', 320, [], [], 40), 'driver': ('screwdriver', 230, [], [], 40), 'driver_flat': ('flathead_screwdriver', 230, [], [], 40), 'boltcut': ('bolt_cutters_01', 520, [], [], 40), 'crowbar': ('crowbar_01', 240, [], [], 40), 'vice': ('bench_vice_01', 900, [], [], 40), 'toolbox': ('metal_toolbox', 1500, [], [], 40),
  'lamp_post': ('street_lamp_01', 2700, [], [], 40), 'lamp_wall': ('street_lamp_02', 2300, [], [], 40), 'cafe_table': ('outdoor_table_chair_set_01', 760, ['table'] , ['chair_01', 'chair_02'], 40), 'cafe_chair': ('outdoor_table_chair_set_01', 980, ['chair_01'], [], 40), 'pot': ('planter_pot_clay', 300, [], [], 40), 'aloe': ('potted_plant_04', 1000, [], [], 40), 'basket': ('wicker_basket_01', 700, [], [], 50), 'basket2': ('wicker_basket_02', 900, [], [], 50),
- 'lime': ('food_lime_01', 60, [], [], 60), 'avocado': ('food_avocado_01', 72, [], [], 60), 'lemon': ('lemon', 64, [], [], 60), 'apple': ('food_apple_01', 80, [], [], 60), 'pomegranate': ('food_pomegranate_01', 90, [], [], 60), 'potato': ('sweet_potato', 64, [], [], 60), 'onion': ('yellow_onion', 80, [], [], 60), 'rim': ('rusted_wheel_rim_01', 800, [], [], 40), 'notepads': ('office_notepads', 0, [], [], 40)}
+ 'lime': ('food_lime_01', 60, [], [], 60), 'avocado': ('food_avocado_01', 72, [], [], 60), 'lemon': ('lemon', 64, [], [], 60), 'apple': ('food_apple_01', 80, [], [], 60), 'pomegranate': ('food_pomegranate_01', 90, [], [], 60), 'potato': ('sweet_potato', 64, [], [], 60), 'onion': ('yellow_onion', 80, [], [], 60), 'rim': ('rusted_wheel_rim_01', 800, [], [], 40), 'notepads': ('office_notepads', 0, [], [], 40), 'chair': ('plastic_monobloc_chair_01', 1000, [], [], 40)}
 
 if __name__ == '__main__':
     a = sys.argv[1:]

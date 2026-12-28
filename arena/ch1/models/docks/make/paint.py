@@ -11,7 +11,7 @@ from scipy.spatial import cKDTree
 
 lin = lambda c: np.where(np.asarray(c, float) / 255 <= .04045, np.asarray(c, float) / 255 / 12.92, ((np.asarray(c, float) / 255 + .055) / 1.055) ** 2.4).astype(np.float32)
 srgb = lambda a: np.where(a <= .0031308, a * 12.92, 1.055 * np.clip(a, 1e-9, None) ** (1 / 2.4) - .055)
-step = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
+step = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / np.where(np.abs(np.asarray(b - a, float)) < 1e-9, 1e-9, np.asarray(b - a, float)), 0, 1))
 LUM = np.array([.2126, .7152, .0722], np.float32)
 PH = lambda a, k='diff': f'{SRC}/{a}/{a}_{k}_1k.jpg'
 ACG = lambda a, k='Color': f'{SRC}/acg_{a}/{a}_1K-JPG_{k}.jpg'
@@ -167,11 +167,11 @@ class Set:
         a = np.asarray(img, np.float32) / 255; h = h or w * a.shape[0] / a.shape[1]; r, u = np.float32(right) / np.linalg.norm(right), np.float32(up) / np.linalg.norm(up); n = np.cross(r, u); d = s.P - np.float32(at); x, y = d @ r / w + .5, d @ u / h + .5
         i = np.nonzero((x > 0) & (x < 1) & (y > 0) & (y < 1) & (np.abs(d @ n) < depth) & (s.N @ n > face) & s._near(only))[0]
         if not len(i): print('stamp hits nothing', at); return s
-        c = Ctx(s, i); p = Pic(a); q = fl.sample(p.level(max(0, int(round(np.log2(max(1, a.shape[1] / w / c.px) + 1e-6) - .2)))), x[i], y[i]); m = q if q.ndim == 1 else (q[:, 3] if q.shape[1] == 4 else np.ones(len(i), np.float32)); m = m * alpha
+        c = Ctx(s, i); p = Pic(a); q = fl.sample(p.level(max(0, int(round(np.log2(max(1, a.shape[1] / w / c.px) + 1e-6) - .2)))), x[i], y[i]); m = q if q.ndim == 1 else (q[:, 3] if q.shape[1] == 4 else np.ones(len(i), np.float32))
         if worn: m = m * step(c.fbm(2.6, 5, seed + 91, .62) * .55 + .45 * (1 - c.tri(CHIP2(), 3.3, seed)), worn - .10, worn + .12)
-        k = lin(col) if col is not None else lin(q[:, :3] * 255); s.C[i] += (k - s.C[i]) * m[:, None]
+        if col is not None or q.ndim > 1: k = lin(col) if col is not None else lin(q[:, :3] * 255); s.C[i] += (k - s.C[i]) * (m * alpha)[:, None]
         if rough is not None: s.R[i] += (rough - s.R[i]) * m
-        s.H[i] += dh * m; return s
+        s.H[i] += dh * m; return s   # alpha is only for the colour
     def seg(s, pts, closed=False, only=None, pad=.3):
         """distance of every pixel to a line through points (pixels far away get 9)"""
         d = np.full(len(s.P), 9., np.float32); ok = s._near(only); q = [np.float32(p) for p in pts]; q = q + q[:1] if closed else q

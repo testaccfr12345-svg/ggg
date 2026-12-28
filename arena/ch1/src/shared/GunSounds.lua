@@ -100,7 +100,8 @@ GunSounds.LIST = LIST
 local function new(name, parent)
 	local d = LIST[name]
 	local s = Instance.new("Sound")
-	s.Name, s.SoundId, s.Volume, s.Parent = name, "rbxassetid://" .. d[1], d[2], parent
+	local id = tostring(d[1]) -- a number, or a whole address (file for the phone)
+	s.Name, s.SoundId, s.Volume, s.Parent = name, string.find(id, "://", 1, true) and id or "rbxassetid://" .. id, d[2], parent
 	return s
 end
 local function speed(d)

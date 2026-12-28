@@ -1,4 +1,4 @@
-# The parking garage. Three sets: Concrete (pillar, wall, ramp, wheel stop), Garage (barrier, ticket machine, exit sign, lamp, pipes, trolley), Marks (road paint with alpha).
+# The parking garage. Three sets: Concrete (pillar, wall, ramp, wheel stop), Garage (barrier, ticket machine, exit sign, lamp, pipes), Marks (road paint with alpha).
 # python garage.py Concrete|Garage uv|C|N|R|write      python garage.py Marks write
 from surfs import *
 surf('conc', col=(120, 118, 111), rough=.84, photo='concrete_layers_02', pmix=.95, psat=.3, tile=6.67, hd=.045, big=.16, grime=.75, grimecol=(38, 36, 32), drip=.42, foot=.55, footcol=(42, 40, 37), wear=.45, wearcol=(158, 153, 142), round=.05, ao=.5, aod=1.8, gdir='u')
@@ -69,7 +69,6 @@ surf('armw', col=(178, 178, 170), rough=.40, wear=.4, wearcol=(110, 106, 98), sc
 surf('pipered', col=(118, 40, 32), rough=.42, photo='green_metal_rust', pmix=.4, psat=0, tile=3, hd=.004, wear=.5, wearcol=(96, 78, 66), rust=.22, grime=.5, drip=.3, dust=.6, round=.02)
 surf('pipegrey', col=(104, 106, 104), rough=.5, photo='green_metal_rust', pmix=.3, psat=0, tile=3, hd=.003, wear=.3, rust=.12, grime=.6, drip=.5, dust=.7, round=.02)
 surf('lamphouse', col=(150, 152, 146), rough=.45, wear=.3, wearcol=(112, 108, 100), rust=.14, grime=.7, drip=.2, dust=.6, round=.02)
-surf('wirec', col=(140, 144, 146), rough=.24, chrome=.45, rust=.22, wear=.2, wearcol=(96, 78, 60), grime=.6, drip=0, round=0, fine=0)
 surf('redgrip', col=(150, 40, 34), rough=.45, wear=.6, wearcol=(196, 150, 140), grime=.5, drip=0, round=.02)
 surf('signface', col=(160, 176, 164), rough=.35, grime=.3, drip=0, ao=0, round=0)
 GA = {}
@@ -148,24 +147,6 @@ def _(s):   # goes down a wall or a pillar: from the ceiling 10 to the floor, wh
     [s.box((0, y, .10), (.52, .10, .20), 'galvc', skip='z') for y in (1.6, 6.3, 9.0)]; [s.lathe((0, y, .35), [(.215, -.05), (.23, 0), (.215, .05)], 'galvc', 11) for y in (1.6, 6.3, 9.0)]
 
 
-# shopping trolley: wire basket with real wires, along z, handle at +z (the one who pushes stands at +z)
-@unit(GA, 'Trolley', cull=False)
-def _(s):
-    b = lambda x, y, z: (x * (.80 + .16 * (y - 1.25)) * (1 - .055 * (.9 - z)), y + .10 * z, z * (1 + .09 * (y - 1.25)))
-    top, bot = 2.75, 1.25; ring = lambda y, r, n=5: s.tube([b(-.85, y, -1.2), b(.85, y, -1.2), b(.95, y, 1.15), b(-.95, y, 1.15)], r, 'wirec', n, closed=True)
-    ring(top, .040); ring(bot, .034); ring(1.75, .016, 4); ring(2.25, .016, 4)
-    for i in range(9):
-        z = -1.2 + i * 2.35 / 8; w = .85 + .10 * (z + 1.2) / 2.35
-        for sg in (-1, 1): s.tube([b(sg * w, bot, z), b(sg * w, top, z)], .013, 'wirec', 3, caps=False)
-        s.tube([b(-w, bot, z), b(w, bot, z)], .013, 'wirec', 3, caps=False)
-    for i in range(1, 7):
-        x = -.85 + i * 1.7 / 7; s.tube([b(x, bot, -1.2), b(x, top, -1.2)], .013, 'wirec', 3, caps=False); s.tube([b(x * 1.1, bot, 1.15), b(x * 1.1, top, 1.15)], .013, 'wirec', 3, caps=False); s.tube([b(x, bot, -1.2), b(x * 1.1, bot, 1.15)], .013, 'wirec', 3, caps=False)
-    for sg in (-1, 1):
-        s.tube([(sg * .80, 3.12, 1.62), (sg * .80, 2.86, 1.30), (sg * .72, 1.30, 1.18), (sg * .66, .52, 1.02), (sg * .56, .42, .6), (sg * .50, .50, -1.0), (sg * .55, 1.12, -.95)], .042, 'wirec', 6)
-        for x, z in ((.66, 1.0), (.50, -1.0)): s.cyl((sg * x, .17, z), .17, .08, 'rubber', 'x', 11, bev=.015); s.box((sg * x, .33, z), (.12, .14, .16), 'machined', .012)
-    s.cyl((0, 3.12, 1.62), .055, 1.75, 'redgrip', 'x', 9); s.box((0, 2.80, 1.28), (1.45, .34, .05), 'redgrip', .012, RX(-22))
-
-
 # ------------------------------------------------------------------------------------------------ writing
 def decal_sheet(name, cell, w, h, at=(0, 0, 0), face='+y', rot=0):
     """flat picture of the set Marks"""
@@ -182,7 +163,7 @@ MK = {'set': 'Marks', 'alpha': True}
 
 def write_marks():
     from PIL import Image
-    reset(); im = Image.open(ART + '/marks.png'); im.save(f'{TEX}/T_Marks_C.png', optimize=True); Image.new('L', (64, 64), 178).save(f'{TEX}/T_Marks_R.png')
+    reset(); im = Image.open(ART + '/marks.png'); im.save(f'{TEX}/MN_Marks_C.png', optimize=True); Image.new('L', (64, 64), 178).save(f'{TEX}/MN_Marks_R.png')
     ms = {f'D{c}': (decal_sheet(f'D{c}', c, 1.0, 1.5, face='+z'), MK) for c in '0123456789B'}; write('PaintDigits', ms, pivot='each in its middle, back on the wall (z 0), looks to +z', shadow=False, tags=['Q2'], note='numbers for pillars and walls, 1.0 x 1.5, B for the level. Use the meshes you need, the others away. Digits side by side: 0.86 apart')
     for n, c, w, h, t in (('PaintLine', 'line', 8, .5, 'one bay line 8 long, along x'), ('PaintLineY', 'lineY', 8, .5, 'yellow line 8 long'), ('PaintArrow', 'arrow', 3.0, 4.5, 'arrow, points to -z'), ('PaintTurn', 'turn', 3.4, 4.1, 'arrow to the right'), ('PaintHatch', 'hatch', 8, 4, 'no parking field'), ('SkidMarks', 'skid', 5.6, 9, 'tyre marks along z'), ('OilStain', 'oil0', 3.4, 3.3, 'oil under a car'), ('OilDrops', 'oil1', 3.4, 3.2, 'drops')):
         write(n, {'Paint': (decal_sheet('Paint', c, w, h), MK)}, pivot='middle, lies on the floor (0.012 above)', shadow=False, tags=['Q2'], note=t)
@@ -222,12 +203,11 @@ def writer_garage(o):
         write('TicketMachine', {'Body': (cp([('Ticket', place())], 't1'), S), 'Button': (cp([('TicketBtn', place())], 't2'), S), 'Screen': (flat_glow((0, 3.905, .392), .80, .44, (0, .08, 1)), {'color': [90, 190, 160], 'material': 'Neon', 'glow': 1.2})}, colliders=[((0, 2.4, 0), (1.4, 4.75, 1.1))], hinges=[{'mesh': 'Button', 'at': (0, 3.105, .452), 'slide': [0, 0, -.05]}], tags=['cover'], attrs={'Kind': 'machine'})
     if want('ExitSign'):
         F = {'set': 'Garage', 'glow': 1.6, 'material': 'SmoothPlastic'}
-        write('ExitSign', {'Box': (cp([('ExitBox', place())], 'e1'), S), 'FaceA': (cp([('Exit_r', place())], 'e2'), F), 'FaceB': (cp([('Exit_l', place(0, 0, 0, 180))], 'e3'), F)}, pivot='light, middle of the box; ceiling at y 1.33', lights=[{'at': (0, -.2, 0), 'kind': 'exit', 'color': [90, 220, 140], 'brightness': .6, 'range': 14, 'angle': 0}], tags=['Prop', 'breakable'], attrs={'Kind': 'lamp'}, shadow=False, note='both faces are own meshes that glow, running man and arrow, no word')
+        write('ExitSign', {'Box': (cp([('ExitBox', place())], 'e1'), S), 'FaceA': (cp([('Exit_r', place())], 'e2'), F), 'FaceB': (cp([('Exit_l', place(0, 0, 0, 180))], 'e3'), F)}, pivot='light, middle of the box; ceiling at y 1.33', lights=[{'at': (0, -.2, 0), 'kind': 'exit', 'color': [90, 220, 140], 'bright': .6, 'range': 14, 'angle': 0}], tags=['Prop', 'breakable'], attrs={'Kind': 'lamp'}, shadow=False, note='both faces are own meshes that glow, running man and arrow, no word')
     if want('TubeLampGarage'):
-        write('TubeLampGarage', {'House': (cp([('Lamp', place())], 'l1'), S), 'Tube': (tube_glow(), {'color': [226, 255, 238], 'material': 'Neon'}), 'Cover': (cover(), {'color': [214, 224, 220], 'transparency': .72, 'material': 'Glass'})}, pivot='light; ceiling at y 0.42', lights=[{'at': (0, 0, 0), 'kind': 'tube', 'color': [222, 255, 232], 'brightness': 2.4, 'range': 26, 'angle': 140, 'aim': [0, -1, 0]}], tags=['Prop', 'breakable'], attrs={'Kind': 'lamp'}, shadow=False)
+        write('TubeLampGarage', {'House': (cp([('Lamp', place())], 'l1'), S), 'Tube': (tube_glow(), {'color': [226, 255, 238], 'material': 'Neon'}), 'Cover': (cover(), {'color': [214, 224, 220], 'transparency': .72, 'material': 'Glass'})}, pivot='light; ceiling at y 0.42', lights=[{'at': (0, 0, 0), 'kind': 'tube', 'color': [222, 255, 232], 'bright': 2.4, 'range': 26, 'angle': 140, 'aim': [0, -1, 0]}], tags=['Prop', 'breakable'], attrs={'Kind': 'lamp'}, shadow=False)
     if want('CeilPipes'): write('CeilPipes', {'Pipes': (cp([('Pipes', place())], 'p1'), S)}, pivot='ceiling, middle (hangs from y 0 to -1.3)', note='10 long along x, put one behind the other', shadow=False)
     if want('PipeDrop'): write('PipeDrop', {'Pipe': (cp([('PipeDrop', place())], 'p2'), S)}, pivot='foot at the wall (z 0)', note='10 high, red pipe with a valve wheel', shadow=False)
-    if want('ShopTrolley'): write('ShopTrolley', {'Cart': (cp([('Trolley', place())], 'st'), S)}, colliders=[((0, 1.6, 0), (1.9, 3.1, 2.9))], tags=['Prop'], attrs={'Kind': 'cart'}, note='the one who pushes stands at +z')
 
 
 def simple(s, name, sm=True):
@@ -246,5 +226,5 @@ if __name__ == '__main__':
     if set_ == 'Marks': write_marks()
     else:
         sys.argv = [sys.argv[0], sys.argv[2], *sys.argv[3:]]
-        if set_ == 'Concrete': steps('Concrete', CO, {'Pillar': 1.0, 'Guard': 1.1, 'Wall5': 1.0, 'WallEnd': 1.2, 'RampStrip': .85, 'RampKerb': .8, 'RampSide': .7, 'RampUnder': .42, 'WheelStop': 1.1}, writer_concrete, spp=7, margin=.002)
-        else: steps('Garage', GA, {'BarrierPost': 1.0, 'ArmA': 1.1, 'ArmB': 1.0, 'Ticket': 1.1, 'TicketBtn': 1.6, 'ExitBox': .8, 'Exit_r': 1.5, 'Exit_l': 1.5, 'Lamp': .8, 'Pipes': .62, 'PipeDrop': .7, 'Trolley': .85}, writer_garage, spp=7, margin=.002)
+        if set_ == 'Concrete': steps('Concrete', CO, {'Pillar': 1.0, 'Guard': 1.1, 'Wall5': 1.0, 'WallEnd': 1.2, 'RampStrip': .85, 'RampKerb': .8, 'RampSide': .7, 'RampUnder': .42, 'WheelStop': 1.1}, writer_concrete, margin=.002)
+        else: steps('Garage', GA, {'BarrierPost': 1.0, 'ArmA': 1.1, 'ArmB': 1.0, 'Ticket': 1.1, 'TicketBtn': 1.6, 'ExitBox': .8, 'Exit_r': 1.5, 'Exit_l': 1.5, 'Lamp': .8, 'Pipes': .62, 'PipeDrop': .7}, writer_garage, margin=.002)

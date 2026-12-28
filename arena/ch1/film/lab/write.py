@@ -16,13 +16,14 @@ def rv(R): # turn as rotation vector
     if a > math.pi - 1e-3: w, v = np.linalg.eigh((R + R.T) / 2); return v[:, 2] * a
     return np.array([R[2, 1] - R[1, 2], R[0, 2] - R[2, 0], R[1, 0] - R[0, 1]]) / (2 * math.sin(a)) * a
 P = ['torso', 'head', 'ra', 'la', 'rl', 'll']
+FIX = lambda r: r # light.py puts its own in here: chest and legs look the same way
 def bake(only=None):
     """{(shot, who): {frame: rig}} at 30 pictures a second"""
     REC = []; keep = {k: getattr(F, k) for k in ('ash', 'nutchain', 'draw', 'light', 'Geo')}; sa, sb = F.sets.setA, F.sets.setB
     def fakeA(state='day', shutter=10.5, car=None, truck=True, lampswing=0, cartOn=True, lampon=True, dead=(3, 9), fire=1.0, pole=True):
         g = NG(); L = geo.M4(geo.rot(0, 0, lampswing), (-3.4, 12.0, -5.2)); g.lamp = (L @ np.array([0, -5.45, 0, 1]))[:3]; return g
     F.sets.setA = fakeA; F.sets.setB = lambda *a, **k: NG(); F.ash = lambda g: None; F.nutchain = lambda *a, **k: None; F.Geo = NG
-    F.draw = lambda g, r, who, **k: REC.append((who, {q: r[q].copy() for q in P})); F.light = lambda state, g, **k: dict(lights=[[0] * 14 for _ in range(3)], amb=(0, 0, 0), fog=((0, 0, 0), 0), sky=(0, 0, 0))
+    F.draw = lambda g, r, who, **k: (lambda f: REC.append((who, {q: f[q].copy() for q in P})))(FIX(r)); F.light = lambda state, g, **k: dict(lights=[[0] * 14 for _ in range(3)], amb=(0, 0, 0), fog=((0, 0, 0), 0), sky=(0, 0, 0))
     mods = [m for m in sys.modules.values() if m and getattr(m, 'draw', None) is keep['draw'] and m is not F and m is not cast]
     for m in mods:
         for k in keep: 

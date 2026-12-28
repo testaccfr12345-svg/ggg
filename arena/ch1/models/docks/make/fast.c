@@ -139,3 +139,21 @@ void border(int np, const float *P, const int32_t *g, const int32_t *first, cons
       if (e < a) { b = a; B = A; a = e; A = j; } else if (e < b) { b = e; B = j; } }
     d[i] = sqrtf(a); w[i] = A; d2[i] = sqrtf(b); w2[i] = B; }
 }
+
+/* ---- packing: first free place (row by row) for a piece on a square of S x S pixels. Rows are bit fields of 64. occ: S rows of W words, piece: h rows of W words (left aligned) ---- */
+int place_piece(int S, uint64_t *occ, int w, int h, const uint64_t *m, int *ox, int *oy, int put) {
+  int W = (S + 63) / 64, mw = (w + 63) / 64;
+  if (w > S || h > S) return 0;
+  for (int y = 0; y + h <= S; y++) for (int x = 0; x + w <= S; x++) {
+    int a = x >> 6, b = x & 63, ok = 1;
+    for (int r = 0; r < h && ok; r++) { /* rows from the outside in: hits are found early */
+      int q = (r & 1) ? h - 1 - (r >> 1) : (r >> 1); const uint64_t *p = m + (size_t)q * W; uint64_t *o = occ + (size_t)(y + q) * W + a, c = 0;
+      for (int i = 0; i <= mw && a + i < W; i++) { uint64_t v = i < mw ? p[i] : 0, s = b ? (v << b) | c : v; c = b ? v >> (64 - b) : 0; if (o[i] & s) { ok = 0; break; } }
+    }
+    if (!ok) continue;
+    *ox = x; *oy = y;
+    if (put) for (int r = 0; r < h; r++) { const uint64_t *p = m + (size_t)r * W; uint64_t *o = occ + (size_t)(y + r) * W + a, c = 0; for (int i = 0; i <= mw && a + i < W; i++) { uint64_t v = i < mw ? p[i] : 0, s = b ? (v << b) | c : v; c = b ? v >> (64 - b) : 0; o[i] |= s; } }
+    return 1;
+  }
+  return 0;
+}

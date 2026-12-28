@@ -1,9 +1,10 @@
--- THE HIT: everything you see and hear of a soldier (StarterPlayerScripts). How he moves is worked out in SoldierLife, how he falls in SoldierFall, his fire is the player's own (GunFx).
--- The server only says: State, Aim, AimAt, Crouch, ReloadAt, Dead. What the player's bullets do to him comes from GunHit in the same frame, the server confirms it later.
+-- THE HIT: everything you see and hear of a man with a gun (StarterPlayerScripts). How he moves is worked out in SoldierLife, how he falls in SoldierFall, his fire is the player's own (GunFx).
+-- The server only says (attributes): Gun, State, Aim, AimAt, Crouch, ReloadAt, ReloadLen, Light, Drawn, Dead, Disarmed, BarkGroup, BarkAt. What the player's bullets do to him comes from GunHit in the same frame, the server confirms it later.
+-- Who draws him: a man is mine as long as Moves.mine(model) says so and nobody has him in Grabbed. While he acts (Act), sits (Seat) or has the gun in his belt PeopleAnim draws him; taking him over I blend from where his blocks are.
+-- Far away or behind you he is worked out less often, never less than ten times a second (his steps must be heard).
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local RS = game:GetService("ReplicatedStorage")
-local Debris = game:GetService("Debris")
 
 local Moves = require(RS:WaitForChild("SoldierMoves"))
 local Fx = require(RS:WaitForChild("GunFx"))
@@ -12,17 +13,20 @@ local Life = require(RS:WaitForChild("SoldierLife"))
 local Fall = require(RS:WaitForChild("SoldierFall"))
 local GunHit = require(RS:WaitForChild("GunHit"))
 local Steps = require(RS:WaitForChild("Steps"))
-local Grabbed = require(RS:WaitForChild("Grabbed")) -- who draws a man right now: a takedown, or this script
+local Grabbed = require(RS:WaitForChild("Grabbed")) -- who draws a man right now: a takedown, a duel, or this script
+local Clock = require(RS:WaitForChild("Clock"))
+local Voice = require(RS:WaitForChild("Voice"))
+local Ids = require(RS:WaitForChild("Ids"))
 
 local CF, V3, ZERO = CFrame.new, Vector3.new, Vector3.zero
+local FLAT = V3(1, 0, 1)
 local MAX_TWIST, MAX_PITCH = math.rad(90), math.rad(40)
-local MUZZLE, PORT = V3(-0.021, 0.232, -2.845), CF(0.07, 0.40, -0.76) -- real end of the barrel, ejection port (gun space)
 local LIMBS = { torso = "Torso", head = "Head", ra = "Right Arm", la = "Left Arm", rl = "Right Leg", ll = "Left Leg" }
 local SHORT = {}
 for k, n in pairs(LIMBS) do
 	SHORT[n] = k
 end
-local BODY_STAYS = 18.8 -- seconds until the body fades (the server takes it away at 20)
+local BODY_STAYS = 18.8 -- on a test ground: seconds until the body fades (the server takes it away at 20). In a mission it stays
 
 local enemyRemote = RS:WaitForChild("EnemyRemote")
 local folder = workspace:WaitForChild("Enemies")
@@ -30,77 +34,139 @@ local rigs, dead = {}, {}
 local rays = RaycastParams.new()
 rays.FilterType, rays.IgnoreWater = Enum.RaycastFilterType.Exclude, true
 
--- ===== finding the parts of a new soldier =====
-local function find(m)
-	local t, hrp, ra, ak = m:FindFirstChild("Torso"), m:FindFirstChild("HumanoidRootPart"), m:FindFirstChild("Right Arm"), m:FindFirstChild("AKM")
-	local handle = ak and ak.PrimaryPart
-	if not (t and hrp and ra and handle) then
-		return
+-- ===== the parts of a new man =====
+local function thicker(m, torso) -- jacket and legs are equally thick blocks, a leg that goes up into him came out at his belly. Once, before the first frame
+	if m:GetAttribute("Jacket") then
+		return -- his model is thick enough by itself
 	end
-	local gw
-	for _, d in ipairs(handle:GetChildren()) do
-		if d:IsA("Weld") and d.Part0 == ra then
-			gw = d
+	m:SetAttribute("Jacket", true)
+	for _, w in ipairs(m:GetDescendants()) do
+		if w:IsA("Weld") and w.Part0 == torso and w.Part1 and not w.Part1:FindFirstChildOfClass("Motor6D") then
+			local p, at = w.Part1, w.C0 * w.C1:Inverse()
+			p.Size *= Moves.JACKET
+			w.C0, w.C1 = CF(at.Position * Moves.JACKET) * at.Rotation, CFrame.identity
 		end
 	end
-	local j = {
-		rs = t:FindFirstChild("Right Shoulder"),
-		ls = t:FindFirstChild("Left Shoulder"),
-		rh = t:FindFirstChild("Right Hip"),
-		lh = t:FindFirstChild("Left Hip"),
-		neck = t:FindFirstChild("Neck"),
-		root = hrp:FindFirstChild("RootJoint"),
-		gun = gw,
-	}
-	for _, n in ipairs({ "rs", "ls", "rh", "lh", "neck", "root", "gun" }) do
+	torso.Size *= Moves.JACKET
+end
+local function find(m)
+	local t, hrp, ra, hum = m:FindFirstChild("Torso"), m:FindFirstChild("HumanoidRootPart"), m:FindFirstChild("Right Arm"), m:FindFirstChildOfClass("Humanoid")
+	local gun, G = Moves.gunOf(m), Moves.GUNS[m:GetAttribute("Gun")]
+	local handle = gun and gun.PrimaryPart
+	local grip = handle and handle:FindFirstChild("Grip")
+	if not (t and hrp and ra and hum and grip and G and m:FindFirstChild("Head")) then
+		return
+	end
+	local j = { rs = t:FindFirstChild("Right Shoulder"), ls = t:FindFirstChild("Left Shoulder"), rh = t:FindFirstChild("Right Hip"), lh = t:FindFirstChild("Left Hip"), neck = t:FindFirstChild("Neck"), root = hrp:FindFirstChild("RootJoint"), gun = grip }
+	for _, n in ipairs({ "rs", "ls", "rh", "lh", "neck", "root" }) do
 		if not j[n] then
 			return
 		end
 	end
-	local mag, near -- the magazine is the part whose middle sits where the magazine belongs
-	for _, p in ipairs(ak:GetDescendants()) do
-		if p:IsA("BasePart") and p ~= handle then
-			local d = (handle.CFrame:PointToObjectSpace(p.Position) - Moves.MAG).Magnitude
-			if d < (near or 0.12) then
-				mag, near = p, d
+	local mag = gun:FindFirstChild("Mag") or gun:FindFirstChild("Magazine")
+	if not mag and G.mag then -- an old model: the magazine is the part whose middle sits where the magazine belongs
+		local near = 0.14
+		for _, p in ipairs(gun:GetDescendants()) do
+			if p:IsA("BasePart") and p ~= handle then
+				local d = (grip.C1:PointToObjectSpace(handle.CFrame:PointToObjectSpace(p.Position)) - G.mag).Magnitude
+				if d < near then
+					mag, near = p, d
+				end
 			end
 		end
 	end
-	local grip = Instance.new("Motor6D") -- a Weld counts as rigid: changing it every frame makes Roblox go through the whole body every time
-	grip.Name, grip.Part0, grip.Part1, grip.C0, grip.C1, grip.Parent = "Grip", ra, handle, gw.C0, gw.C1, handle
-	gw:Destroy()
-	j.gun = grip
+	thicker(m, t)
 	local tip = Instance.new("Attachment")
-	tip.Name, tip.Position, tip.Parent = "BarrelEnd", MUZZLE, handle
-	local r = {
-		m = m, hrp = hrp, torso = t, j = j, ak = ak, handle = handle, mag = mag, tip = tip,
-		magAt = mag and handle.CFrame:ToObjectSpace(mag.CFrame),
-		fx = Fx.other("AKM", tip), life = Life.new(math.random(1, 1e6)), hum = m:FindFirstChildOfClass("Humanoid"),
-		aimK = 0, crouchK = 0, twist = 0, pitch = 0, kick = 0, turn = 0, vel = ZERO, done = {},
+	tip.Name, tip.Position, tip.Parent = "BarrelEnd", grip.C1 * G.tip, handle
+	local pump = gun:FindFirstChild("Pump")
+	return {
+		m = m, hrp = hrp, torso = t, hum = hum, j = j, gun = gun, G = G, handle = handle, mag = mag, tip = tip, back = nil, hold = grip.C1, -- hold: gun space -> space of the handle part
+		magAt = mag and (handle.CFrame * grip.C1):ToObjectSpace(mag.CFrame),
+		pump = pump and { part = pump, at = handle.CFrame:ToObjectSpace(pump.CFrame) },
+		fx = Fx.other(G.fx, tip), life = Life.new(math.random(1, 1e6), G.kit),
+		aimK = 0, crouchK = 0, twist = 0, pitch = 0, kick = 0, turn = 0, vel = ZERO, done = {}, shotAt = -9, acc = 0, slot = math.random(0, 11), a = m:GetAttributes(),
 	}
-	return r
 end
+local function gone(m)
+	local r = rigs[m] or dead[m]
+	if r then
+		r.fx:gone()
+		if r.newMag then
+			r.newMag:Destroy()
+		end
+		if r.lamp then
+			r.lamp:gone()
+		end
+	end
+	rigs[m], dead[m] = nil, nil
+end
+local onAttribute
 local function track(m)
-	if rigs[m] or not m:IsA("Model") then
+	if rigs[m] or dead[m] or not m:IsA("Model") then
 		return
 	end
 	task.spawn(function()
-		for _ = 1, 40 do
-			local r = find(m)
-			if r then
-				rigs[m] = r
-				return
+		for _ = 1, 60 do
+			if m:GetAttribute("Gun") or m:GetAttribute("Kind") == nil then
+				local r = find(m)
+				if r then
+					rigs[m] = r
+					m.AttributeChanged:Connect(function(name)
+						r.a[name] = m:GetAttribute(name)
+						onAttribute(r, name)
+					end)
+					onAttribute(r, "Light")
+					return
+				end
+			else
+				return -- somebody without a gun: not mine
 			end
 			task.wait(0.1)
+			if not m.Parent then
+				return
+			end
 		end
 	end)
 end
 
 -- ===== loose things: magazines and the gun of somebody who died =====
+local litter = {} -- { thing, until when }
+local function litterAt(x, stay)
+	table.insert(litter, { x, os.clock() + stay })
+	if #litter > 24 then
+		local old = table.remove(litter, 1)
+		old[1]:Destroy()
+	end
+end
+local function sweepUp(cam) -- they go when nobody looks
+	local now = os.clock()
+	for i = #litter, 1, -1 do
+		local l = litter[i]
+		if now > l[2] then
+			local p = l[1]:IsA("Model") and l[1].PrimaryPart or l[1]
+			local d = p and p.Parent and p.Position - cam.CFrame.Position
+			if not d or d:Dot(cam.CFrame.LookVector) < 0.5 * d.Magnitude or d.Magnitude > 70 or now > l[2] + 40 then
+				l[1]:Destroy()
+				table.remove(litter, i)
+			end
+		end
+	end
+end
 local function hide(p, on)
 	p.LocalTransparencyModifier = on and 1 or 0
 end
-local function loose(p, vel, spin, stay, noise)
+local function showGun(r, on)
+	if r.gunHidden == not on then
+		return
+	end
+	r.gunHidden = not on
+	for _, d in ipairs(r.gun:GetDescendants()) do
+		if d:IsA("BasePart") then
+			hide(d, not on)
+		end
+	end
+end
+local function loose(p, vel, spin, noise)
 	p.Anchored, p.CanCollide, p.CanTouch, p.Massless = false, true, noise ~= nil, false
 	p.LocalTransparencyModifier = 0
 	pcall(function()
@@ -110,8 +176,8 @@ local function loose(p, vel, spin, stay, noise)
 	if noise then
 		Sounds.lands(p, noise, folder)
 	end
-	Debris:AddItem(p, stay)
 end
+local FLOOR = { rifle = "mag_floor_rifle", pistol = "mag_floor_pistol", uzi = "mag_floor_uzi" }
 local function bareMag(r)
 	local p = r.mag:Clone()
 	for _, d in ipairs(p:GetDescendants()) do
@@ -127,27 +193,125 @@ local function endReload(r) -- finished or cut short: one magazine, in the gun
 		r.newMag:Destroy()
 		r.newMag = nil
 	end
-	if r.mag then
+	if r.mag and not r.gunHidden then
 		hide(r.mag, false)
 	end
 	r.reload = nil
 end
-local STEPS = { -- what is heard and thrown while he reloads
-	{ Moves.RELOAD.knock, function(r)
-		if r.mag then
-			local p = bareMag(r)
-			p.CFrame = r.mag.CFrame
-			p.Parent = workspace
-			local g = r.handle.CFrame
-			loose(p, g.LookVector * 7 - g.UpVector * 3 + Vector3.yAxis * 4 + r.hrp.AssemblyLinearVelocity, g.RightVector * 11 + Vector3.yAxis * (math.random() * 8 - 4), 12, "mag_floor_rifle")
-			hide(r.mag, true)
+local function oldMag(r) -- the old one is knocked or falls out
+	if r.mag then
+		local R = Moves.RELOADS[r.G.kit]
+		local p = bareMag(r)
+		p.CFrame = r.mag.CFrame
+		p.Parent = workspace
+		local g = (r.handle.CFrame * r.hold).Rotation
+		loose(p, g * R.throw + Vector3.yAxis * 1.5 + r.hrp.AssemblyLinearVelocity, g.RightVector * 9 + Vector3.yAxis * (math.random() * 8 - 4), FLOOR[r.G.kit])
+		litterAt(p, 12)
+		hide(r.mag, true)
+	end
+end
+
+-- ===== flashlight: a hand lamp taped under the barrel, or in the left hand beside the pistol. What it lights is worked out by the server (Senses.beam) along the same line =====
+local Graphics -- the light of the map belongs to it, a lamp that comes and goes is its guest
+task.spawn(function()
+	local g = RS:WaitForChild("Graphics", 10)
+	local ok, mod = pcall(function()
+		return g and require(g)
+	end)
+	Graphics = ok and mod or nil
+end)
+local Lamp = {}
+Lamp.__index = Lamp
+local LENS = Color3.fromRGB(228, 236, 255)
+local function plain(props)
+	local p = Instance.new("Part")
+	p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow, p.Massless = false, false, false, false, true
+	p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+	for k, v in pairs(props) do
+		p[k] = v
+	end
+	return p
+end
+local function newLamp(r)
+	local rifle = r.G.kit ~= "pistol"
+	local body = plain({ Name = "Torch", Shape = Enum.PartType.Cylinder, Size = V3(0.62, 0.19, 0.19), Color = Color3.fromRGB(24, 24, 26), Material = Enum.Material.Metal })
+	local lens = plain({ Name = "Lens", Shape = Enum.PartType.Cylinder, Size = V3(0.03, 0.17, 0.17), Color = LENS, Material = Enum.Material.Neon })
+	local at = rifle and V3(r.G.tip.X, r.G.tip.Y - 0.27, r.G.tip.Z * 0.62) or V3(-0.30, 0.10, -0.34) -- gun space
+	local turn = CFrame.Angles(0, math.rad(90), 0) -- a cylinder lies along its x
+	for i, p in ipairs({ body, lens }) do
+		local w = Instance.new("Weld")
+		w.Part0, w.Part1, w.C0 = r.handle, p, r.hold * CF(at + V3(0, 0, i == 2 and -0.32 or 0)) * turn
+		w.Parent = p
+		p.Parent = r.gun
+	end
+	local a = Instance.new("Attachment")
+	a.Name, a.CFrame, a.Parent = "LampAt", r.hold * CF(at + V3(0, 0, -0.36)), r.handle
+	local far = Instance.new("Attachment")
+	far.Name, far.CFrame, far.Parent = "LampFar", a.CFrame * CF(0, 0, -13), r.handle
+	local light = Instance.new("SpotLight")
+	light.Face, light.Range, light.Angle, light.Brightness, light.Color, light.Shadows, light.Enabled = Enum.NormalId.Front, 46, 46, 0, LENS, false, false
+	light:SetAttribute("B0", 7)
+	light.Parent = a
+	local cone = Instance.new("Beam")
+	cone.Texture, cone.Attachment0, cone.Attachment1 = Ids.Cone or "", a, far
+	cone.FaceCamera, cone.LightEmission, cone.LightInfluence, cone.TextureMode, cone.TextureLength, cone.TextureSpeed = true, 1, 0, Enum.TextureMode.Stretch, 1, 0
+	cone.Width0, cone.Width1, cone.Segments, cone.Color, cone.Transparency = 0.25, 8.5, 6, ColorSequence.new(LENS), NumberSequence.new(0.90)
+	cone.Parent = a
+	local board = Instance.new("BillboardGui")
+	board.Size, board.LightInfluence, board.Adornee, board.MaxDistance = UDim2.fromScale(0.6, 0.6), 0, a, 200
+	local glow = Instance.new("ImageLabel")
+	glow.Size, glow.BackgroundTransparency, glow.Image, glow.ImageColor3 = UDim2.fromScale(1, 1), 1, Ids.Glow or "", LENS
+	glow.Parent = board
+	board.Parent = a
+	return setmetatable({ r = r, a = a, far = far, light = light, cone = cone, board = board, glow = glow, parts = { body, lens }, on = false, id = "torch" .. tostring(r.slot) .. tostring(math.random(1e6)) }, Lamp)
+end
+function Lamp:guest(on, shadow) -- only the nearest ones really throw light
+	if self.on == on and self.shadow == shadow then
+		return
+	end
+	self.on, self.shadow = on, shadow
+	if Graphics and Graphics.guest then
+		Graphics.guest(self.id, on and { self.light } or nil, { shadow = shadow })
+	else
+		self.light.Enabled, self.light.Brightness, self.light.Shadows = on, on and 7 or 0, on and shadow
+	end
+end
+function Lamp:step(eye) -- the glare: the more it looks into your face, the bigger
+	local at = self.a.WorldCFrame
+	local d = eye - at.Position
+	local dist = d.Magnitude
+	local k = math.max(0, at.LookVector:Dot(d / math.max(dist, 0.1)))
+	k = k ^ 14
+	local s = 0.5 + k * (1.6 + dist * 0.035)
+	self.board.Size = UDim2.fromScale(s, s)
+	self.glow.ImageTransparency = 0.55 - 0.45 * k
+end
+function Lamp:gone()
+	self:guest(false)
+	for _, x in ipairs({ self.a, self.far, self.parts[1], self.parts[2] }) do
+		x:Destroy()
+	end
+end
+local function lamps(eye) -- twice a second: whose lamps burn for real
+	local list = {}
+	for _, r in pairs(rigs) do
+		if r.lamp then
+			table.insert(list, { r.lamp, (r.hrp.Position - eye).Magnitude })
 		end
-	end },
-}
-for name, at in pairs({ ak_knock = Moves.RELOAD.knock, ak_slam = Moves.RELOAD.click, ak_bolt_back = Moves.RELOAD.release - 0.01, ak_bolt_fwd = Moves.RELOAD.release + 0.045 }) do
-	table.insert(STEPS, { Sounds.before(name, at), function(r)
-		Sounds.at(r.handle, name, 1, 6, 60)
-	end })
+	end
+	table.sort(list, function(a, b)
+		return a[2] < b[2]
+	end)
+	for i, l in ipairs(list) do
+		if i > 2 or l[2] > 110 then
+			l[1]:guest(false)
+		end
+	end
+	for i, l in ipairs(list) do
+		if i <= 2 and l[2] <= 110 then
+			l[1]:guest(true, i == 1)
+		end
+	end
 end
 
 -- ===== dying =====
@@ -159,22 +323,35 @@ local function world(from, to)
 	end
 	return nil, nil
 end
+local function solid() -- what stops a falling body
+	rays.FilterDescendantsInstances = { folder, workspace.CurrentCamera, Players.LocalPlayer.Character, workspace:FindFirstChild("Loose") or folder, workspace:FindFirstChild("Crowd") or folder }
+	rays.RespectCanCollide = true
+end
 -- X for the eyes and a dead mouth: small black strips glued to the front of his head
 local FACE = {
 	{ -0.20, 0.10, 45, 0.27, 0.05 }, { -0.20, 0.10, -45, 0.27, 0.05 }, { 0.20, 0.10, 45, 0.27, 0.05 }, { 0.20, 0.10, -45, 0.27, 0.05 }, { -0.05, -0.245, 9, 0.13, 0.045 }, { 0.055, -0.247, -13, 0.12, 0.045 },
 }
 local SHUT = { { -0.20, 0.07, 5, 0.20, 0.04 }, { 0.20, 0.07, -5, 0.20, 0.04 }, { 0, -0.25, 0, 0.17, 0.035 } } -- grabbed from behind: eyes shut, a straight mouth
+local Face
+pcall(function()
+	Face = require(RS:WaitForChild("Face", 5))
+end)
 local function deadFace(r, shut)
+	r.face = {}
+	if r.m:GetAttribute("Face") then -- a painted face has its own shut eyes
+		if Face then
+			Face.auto(r.m, false)
+			Face.set(r.m, "shut", "rest")
+		end
+		return
+	end
 	local head = r.m.Head
 	local decal = head:FindFirstChildOfClass("Decal")
 	if decal then
 		decal.LocalTransparencyModifier = 1
 	end
-	r.face = {}
 	for i, f in ipairs(shut and SHUT or FACE) do
-		local p, w = Instance.new("Part"), Instance.new("Weld")
-		p.Size, p.Color, p.Material = V3(f[4], f[5], 0.02), Color3.fromRGB(16, 12, 12), Enum.Material.SmoothPlastic
-		p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow, p.Massless = false, false, false, false, true
+		local p, w = plain({ Size = V3(f[4], f[5], 0.02), Color = Color3.fromRGB(16, 12, 12), Material = Enum.Material.SmoothPlastic }), Instance.new("Weld")
 		w.Part0, w.Part1 = head, p
 		w.C0 = CFrame.Angles(0, -math.asin(f[1] / 0.63), 0) * CF(0, f[2], -0.632) * CFrame.Angles(0, 0, math.rad(f[3])) -- the front of the head is round
 		w.Parent = p
@@ -183,31 +360,30 @@ local function deadFace(r, shut)
 	end
 end
 local function dropGun(r, push) -- the gun leaves his hands: a copy that really falls
-	local ak = r.ak:Clone()
-	for _, d in ipairs(ak:GetDescendants()) do
-		if d:IsA("Attachment") or d:IsA("Beam") or d:IsA("Light") or d:IsA("ParticleEmitter") or (d:IsA("JointInstance") and not (d.Part1 and d.Part1:IsDescendantOf(ak) and d.Part0 and d.Part0:IsDescendantOf(ak))) then
+	if r.gunHidden then
+		return
+	end
+	local g = r.gun:Clone()
+	for _, d in ipairs(g:GetDescendants()) do
+		if d:IsA("Attachment") or d:IsA("Beam") or d:IsA("Light") or d:IsA("ParticleEmitter") or d.Name == "Torch" or d.Name == "Lens" or (d:IsA("JointInstance") and not (d.Part1 and d.Part1:IsDescendantOf(g) and d.Part0 and d.Part0:IsDescendantOf(g))) then
 			d:Destroy()
 		end
 	end
-	for _, d in ipairs(r.ak:GetDescendants()) do
+	showGun(r, false)
+	for _, d in ipairs(g:GetDescendants()) do
 		if d:IsA("BasePart") then
-			hide(d, true)
-		end
-	end
-	for _, d in ipairs(ak:GetDescendants()) do
-		if d:IsA("BasePart") then
-			d.Anchored, d.CanTouch, d.CanCollide, d.LocalTransparencyModifier = false, false, d.Size.Magnitude > 0.9, 0
+			d.Anchored, d.CanTouch, d.CanCollide, d.LocalTransparencyModifier = false, false, d.Size.Magnitude > 0.7, 0
 			pcall(function()
 				d.CollisionGroup = "GunDebris"
 			end)
 		end
 	end
-	ak.Name = "DroppedAKM"
-	ak.Parent = workspace
-	r.drop = ak
+	g.Name = "DroppedGun"
+	g.Parent = workspace
+	r.drop = g
 	local aside = Vector3.yAxis:Cross(push) * (math.random() < 0.5 and 1 or -1) -- beside him, not under him
-	loose(ak.PrimaryPart, aside * (4.5 + math.random() * 2) + push * 1.5 + r.vel + V3(0, 3, 0), V3(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 9, 20, nil)
-	Debris:AddItem(ak, 20)
+	loose(g.PrimaryPart, aside * (4.5 + math.random() * 2) + push * 1.5 + r.vel + V3(0, 3, 0), V3(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 9, nil)
+	litterAt(g, 40)
 end
 local function showFall(r) -- the falling blocks, written into the joints
 	local p, j = r.fall.parts, r.j
@@ -215,40 +391,49 @@ local function showFall(r) -- the falling blocks, written into the joints
 	j.root.C0 = r.hrp.CFrame:Inverse() * p.torso
 	j.neck.C0, j.rs.C0, j.ls.C0, j.rh.C0, j.lh.C0 = inv * p.head, inv * p.ra, inv * p.la, inv * p.rl, inv * p.ll
 end
+local function blocks(r)
+	local parts = {}
+	for k, n in pairs(LIMBS) do
+		parts[k] = r.m[n].CFrame
+	end
+	return parts
+end
+local function noLamp(r)
+	if r.lamp then
+		r.lamp:gone()
+		r.lamp = nil
+	end
+end
 local function die(r, hit)
 	if r.newMag then -- it falls out of his hand
 		local p = r.newMag
 		r.newMag = nil
 		p.Parent = workspace
-		loose(p, V3(0, 2, 0) + r.vel, V3(6, 0, 0), 12, "mag_floor_rifle")
+		loose(p, V3(0, 2, 0) + r.vel, V3(6, 0, 0), FLOOR[r.G.kit])
+		litterAt(p, 12)
 	end
 	endReload(r)
+	noLamp(r)
 	r.fx:gone()
-	rays.FilterDescendantsInstances = { folder, workspace.CurrentCamera, Players.LocalPlayer.Character }
+	solid()
 	if not hit then -- not a bullet of the player: he goes down away from whoever did it
 		local from = r.m:GetAttribute("HitFrom")
-		local d = typeof(from) == "Vector3" and (r.torso.Position - from) * V3(1, 0, 1) or -r.hrp.CFrame.LookVector
+		local d = typeof(from) == "Vector3" and (r.torso.Position - from) * FLAT or -r.hrp.CFrame.LookVector
 		d = d.Magnitude > 0.1 and d.Unit or -r.hrp.CFrame.LookVector
 		hit = { part = "torso", point = r.torso.Position - d * 0.5, dir = d, power = 1 }
 	end
-	local parts = {}
-	for k, n in pairs(LIMBS) do
-		parts[k] = r.m[n].CFrame
-	end
-	r.fall, r.fellAt, r.rest = Fall.new(parts, r.vel, hit, world, math.random(1, 1e6)), os.clock(), false
+	r.fall, r.fellAt, r.rest = Fall.new(blocks(r), r.vel, hit, world, math.random(1, 1e6)), os.clock(), false
 	deadFace(r)
-	dropGun(r, (hit.dir * V3(1, 0, 1)).Magnitude > 0.1 and (hit.dir * V3(1, 0, 1)).Unit or Vector3.zAxis)
+	dropGun(r, (hit.dir * FLAT).Magnitude > 0.1 and (hit.dir * FLAT).Unit or Vector3.zAxis)
 	rigs[r.m], dead[r.m] = nil, r
 end
--- a takedown laid him down: he lies exactly like that. No fall, nothing under him, the rifle stays on its sling
+-- a takedown laid him down: he lies exactly like that. No fall, nothing under him, the gun stays with him
 local function keep(r, mild)
-	local parts = {}
-	for k, n in pairs(LIMBS) do
-		parts[k] = r.m[n].CFrame
-	end
-	rays.FilterDescendantsInstances = { folder, workspace.CurrentCamera, Players.LocalPlayer.Character }
+	solid()
 	endReload(r)
+	noLamp(r)
 	r.fx:gone()
+	local parts = blocks(r)
 	r.fall, r.fellAt, r.rest, r.kept, r.chest = { parts = parts }, os.clock(), true, mild and "sleeps" or "lies", parts.torso
 	deadFace(r, true)
 	rigs[r.m], dead[r.m] = nil, r
@@ -258,7 +443,7 @@ local function stepDead(r, now, dt)
 	if r.kept == "sleeps" then -- he only sleeps: he breathes
 		r.fall.parts.torso = r.chest + V3(0, 0.018 * math.sin(t * 2 * math.pi * 0.23), 0)
 		showFall(r)
-	elseif r.kept and r.hrp.CFrame ~= r.rootAt then -- the root comes late from the server: the body does not follow it
+	elseif r.hrp.CFrame ~= r.rootAt then -- the root comes late from the server: the body does not follow it
 		r.rootAt = r.hrp.CFrame
 		showFall(r)
 	end
@@ -271,16 +456,14 @@ local function stepDead(r, now, dt)
 		r.rest = r.fall:step(math.min(dt, 1 / 20))
 		showFall(r)
 	end
-	if t > BODY_STAYS then
+	if t > BODY_STAYS and not workspace:GetAttribute("Mission") then
 		local k = math.clamp((t - BODY_STAYS) / 0.9, 0, 1)
-		for _, m in ipairs({ r.m, r.drop }) do
-			for _, d in ipairs(m:GetDescendants()) do
-				if d:IsA("BasePart") and (r.kept or not d:IsDescendantOf(r.ak)) then
-					d.LocalTransparencyModifier = k
-				end
+		for _, d in ipairs(r.m:GetDescendants()) do
+			if d:IsA("BasePart") and (r.kept or not d:IsDescendantOf(r.gun)) then
+				d.LocalTransparencyModifier = k
 			end
 		end
-	elseif t > 1.5 and not r.m:GetAttribute("Dead") and r.hum.Health > 0 then -- the server counted differently: he lives
+	elseif t > 1.5 and not r.a.Dead and r.hum.Health > 0 and not r.kept then -- the server counted differently: he lives
 		for _, f in ipairs(r.face) do
 			f:Destroy()
 		end
@@ -288,19 +471,22 @@ local function stepDead(r, now, dt)
 		if decal then
 			decal.LocalTransparencyModifier = 0
 		end
-		for _, d in ipairs(r.ak:GetDescendants()) do
-			if d:IsA("BasePart") then
-				hide(d, false)
-			end
+		if Face and r.m:GetAttribute("Face") then
+			Face.set(r.m, "open", "rest")
+			Face.auto(r.m, true)
+		end
+		showGun(r, true)
+		if r.drop then
+			r.drop:Destroy()
+			r.drop = nil
 		end
 		GunHit.alive(r.m)
 		if r.j.gun.Part0 ~= r.m["Right Arm"] then -- it hangs in front of his chest: back to his hand, from where it is
 			local gun, ra = r.handle.CFrame, r.m["Right Arm"]
 			r.j.gun.Part0, r.j.gun.C0 = ra, ra.CFrame:Inverse() * gun * r.j.gun.C1
 		end
-		r.kept = nil
 		Grabbed.give(r.m, "keep") -- or nobody would draw him any more
-		r.fall, r.fx = nil, Fx.other("AKM", r.tip)
+		r.fall, r.fx, r.away = nil, Fx.other(r.G.fx, r.tip), true
 		dead[r.m], rigs[r.m] = nil, r
 	end
 end
@@ -316,29 +502,33 @@ GunHit.Felt:Connect(function(m, part, point, dir, power, kills, lies)
 		end
 		r.fall:hit(SHORT[part] or "torso", point, dir, power)
 		r.rest = false
-	elseif kills then
+	elseif kills and not r.a.Floor then -- Floor: one bullet does not end him, only the server knows
 		die(r, { part = SHORT[part] or "torso", point = point, dir = dir, power = power })
-	elseif not lies then
-		r.life:flinch(part, r.hrp.CFrame:VectorToObjectSpace(dir), power)
+	elseif not lies or r.a.Floor then
+		r.life:flinch(part, r.hrp.CFrame:VectorToObjectSpace(dir), kills and power * 1.8 or power)
 	end
 end)
 
+function onAttribute(r, name)
+	if name == "BarkAt" then
+		if r.a.BarkGroup and not r.fall then
+			Voice.bark(r.m, r.a.BarkGroup)
+		end
+	elseif name == "Light" then
+		if r.a.Light and not r.lamp and not r.fall then
+			r.lamp = newLamp(r)
+		elseif not r.a.Light then
+			noLamp(r)
+		end
+	elseif name == "Disarmed" and r.a.Disarmed and not r.fall then
+		dropGun(r, r.hrp.CFrame.LookVector)
+	end
+end
 for _, m in ipairs(folder:GetChildren()) do
 	track(m)
 end
 folder.ChildAdded:Connect(track)
-folder.ChildRemoved:Connect(function(m)
-	local r = rigs[m]
-	r = r or dead[m]
-	if r then
-		if not r.fall then
-			r.fx:gone()
-			endReload(r)
-		end
-	end
-	rigs[m], dead[m] = nil, nil
-end)
-
+folder.ChildRemoved:Connect(gone)
 Grabbed.changed:Connect(function(m, who, _, _, more)
 	if who == "keep" and rigs[m] then
 		keep(rigs[m], more and more.mild)
@@ -352,18 +542,66 @@ end
 local function wrap(a)
 	return (a + math.pi) % (2 * math.pi) - math.pi
 end
+local q = {} -- what SoldierLife is asked, one table for all
+local function stepReload(r) -- the clock of the server, stretched to its length. Sounds and things that fall out by it
+	local a, R = r.a, Moves.RELOADS[r.G.kit]
+	local started = a.ReloadAt
+	local t
+	if type(started) == "number" then
+		local long = a.ReloadLen or R.length
+		t = Clock.now() - started
+		if not R.shells then
+			t *= R.length / long
+			long = R.length
+		end
+		if t < 0 or t >= long then
+			t = nil
+		end
+	end
+	if t then
+		if r.reload ~= started then
+			endReload(r)
+			r.reload, r.done = started, {}
+		end
+		for i, s in ipairs(R.steps) do
+			local at, n = s[1], i
+			if R.shells and s.every then -- one after the other, as many as the server puts in
+				local k = math.floor((t - R.first) / R.shells)
+				at, n = R.first + k * R.shells + s[1], i + 100 * k
+				if k < 0 or R.first + (k + 1) * R.shells > (a.ReloadLen or 0) + 0.1 then
+					at = 1e9
+				end
+			end
+			if t >= at and not r.done[n] then
+				r.done[n] = true
+				if t - at < 0.3 then
+					if s[2] == "mag" then
+						oldMag(r)
+					else
+						Sounds.at(r.handle, s[2], 1, 6, 60)
+					end
+				end
+			end
+		end
+	elseif r.reload then
+		endReload(r)
+	end
+	return t
+end
 local function stepAlive(r, dt)
-	local m = r.m
-	if r.away then -- he got loose: from where the blocks are now back into his own life
-		r.away, r.back = nil, { t = 0 }
+	local a = r.a
+	if r.away then -- he got loose, or he has stopped acting: from where the blocks are now back into his own life
+		r.away, r.back, r.yaw = nil, { t = 0 }, nil
 		for n, jt in pairs(r.j) do
 			r.back[n] = jt.C0
 		end
-		r.back.held = r.back.rs * r.back.gun -- the rifle in front of his chest: it comes up on the short way, whatever his arm does
+		r.back.held = r.back.rs * r.back.gun -- the gun in front of his chest: it comes up on the short way, whatever his arm does
+		r.life:arrive()
+		showGun(r, not a.Disarmed)
 	end
-	local aiming = m:GetAttribute("Aim") == true
+	local aiming = a.Aim == true
 	r.aimK += ((aiming and 1 or 0) - r.aimK) * (1 - math.exp(-9 * dt))
-	r.crouchK += ((m:GetAttribute("Crouch") == true and 1 or 0) - r.crouchK) * (1 - math.exp(-8 * dt))
+	r.crouchK += ((a.Crouch == true and 1 or 0) - r.crouchK) * (1 - math.exp(-8 * dt))
 
 	-- head, arms and gun turn to the target, the chest stays straight; when he steps around they stay on the target
 	local here = r.hrp.CFrame
@@ -373,9 +611,9 @@ local function stepAlive(r, dt)
 	r.turn += (turned / math.max(dt, 1e-3) - r.turn) * (1 - math.exp(-12 * dt))
 	r.twist = math.clamp(wrap(r.twist - turned), -MAX_TWIST, MAX_TWIST)
 	local tw, pt = 0, 0
-	local at = m:GetAttribute("AimAt")
-	if typeof(at) == "Vector3" then
-		local d = at - (here.Position + V3(0, 1.4 - 1.25 * r.crouchK, 0))
+	local at = a.AimAt
+	if at then
+		local d = at - (here.Position + V3(0, 1.4 - 1.0 * r.crouchK, 0))
 		local flat = V3(d.X, 0, d.Z)
 		if flat.Magnitude > 0.5 then
 			tw = math.clamp(wrap(yawOf(flat) - yaw), -MAX_TWIST, MAX_TWIST)
@@ -385,37 +623,21 @@ local function stepAlive(r, dt)
 	local ease = 1 - math.exp(-(aiming and 11 or 5) * dt)
 	r.twist += (tw - r.twist) * ease
 	r.pitch += (pt - r.pitch) * ease
-	r.vel = r.hrp.AssemblyLinearVelocity * V3(1, 0, 1)
+	r.vel = r.hrp.AssemblyLinearVelocity * FLAT
 	r.kick = math.max(0, r.kick - dt * 14)
+	local t = stepReload(r)
 
-	-- reload: the clock of the server, stretched to its length
-	local t
-	local started = m:GetAttribute("ReloadAt")
-	if typeof(started) == "number" then
-		local full = Moves.RELOAD.length
-		t = (workspace:GetServerTimeNow() - started) * full / (m:GetAttribute("ReloadLen") or full)
-		if t < 0 or t >= full then
-			t = nil
-		end
+	local state = a.State or "calm"
+	if state == "curious" then -- first he only listens, then he goes there like a man who searches
+		r.went = r.went or r.vel.Magnitude > 1.5
+		state = r.went and "search" or "suspicious"
+	else
+		r.went = nil
+		state = state == "flee" and "combat" or state
 	end
-	if t then
-		if r.reload ~= started then
-			endReload(r)
-			r.reload, r.done = started, {}
-		end
-		for i, s in ipairs(STEPS) do
-			if t >= s[1] and not r.done[i] then
-				r.done[i] = true
-				if t - s[1] < 0.3 then
-					s[2](r)
-				end
-			end
-		end
-	elseif r.reload then
-		endReload(r)
-	end
-
-	local J = r.life:step(dt, { vel = here:VectorToObjectSpace(r.vel), turn = r.turn, state = m:GetAttribute("State") or "calm", aim = r.aimK, twist = r.twist, pitch = r.pitch, crouch = r.crouchK, reload = t, kick = r.kick })
+	q.vel, q.turn, q.state, q.aim, q.twist, q.pitch, q.crouch, q.reload, q.kick = here:VectorToObjectSpace(r.vel), r.turn, state, r.aimK, r.twist, r.pitch, r.crouchK, t, r.kick
+	q.long, q.at, q.mark, q.ready, q.pump = a.ReloadLen, here, aiming and at and here:PointToObjectSpace(at) or nil, a.Light == true or a.Wary == true, os.clock() - r.shotAt
+	local J = r.life:step(dt, q)
 	if J.foot then
 		Steps.npc(r.hrp, r.vel.Magnitude)
 	end
@@ -425,11 +647,15 @@ local function stepAlive(r, dt)
 		k = b.t * b.t * (3 - 2 * b.t)
 		r.back = b.t < 1 and b or nil
 	end
-	for n, jt in pairs(r.j) do
-		jt.C0 = r.back and b[n]:Lerp(J[n], k) or J[n]
-	end
-	if r.back then
-		r.j.gun.C0 = r.j.rs.C0:Inverse() * b.held:Lerp(J.rs * J.gun, k)
+	b = r.back
+	local j = r.j
+	if b then
+		for n, jt in pairs(j) do
+			jt.C0 = b[n]:Lerp(J[n], k)
+		end
+		j.gun.C0 = j.rs.C0:Inverse() * b.held:Lerp(J.rs * J.gun, k)
+	else
+		j.root.C0, j.neck.C0, j.rs.C0, j.ls.C0, j.rh.C0, j.lh.C0, j.gun.C0 = J.root, J.neck, J.rs, J.ls, J.rh, J.lh, J.gun
 	end
 	if r.mag then
 		if J.newMag then
@@ -437,32 +663,148 @@ local function stepAlive(r, dt)
 				r.newMag = bareMag(r)
 				r.newMag.Anchored, r.newMag.CanCollide, r.newMag.CanQuery, r.newMag.CanTouch = true, false, false, false
 				r.newMag.Parent = workspace.CurrentCamera
+				hide(r.newMag, false)
 			end
-			local chest = r.hrp.CFrame * J.root
-			r.newMag.CFrame = chest * J.newMag * CF(-Moves.MAG) * r.magAt
+			r.newMag.CFrame = here * J.root * J.newMag * CF(-r.G.mag) * r.magAt
 		elseif r.newMag then -- it is in
 			r.newMag:Destroy()
 			r.newMag = nil
 			hide(r.mag, false)
 		end
 	end
-	r.fx.port = r.handle.CFrame * PORT
+	r.fx.port = here * J.root * J.rs * J.gun * r.G.port
 	r.fx.vel = r.vel
 end
-RunService.RenderStepped:Connect(function(dt)
-	local eye = workspace.CurrentCamera.CFrame.Position
+local function pumping(r) -- the fore-end goes back and forth after a shot of the 870
+	local p = r.pump
+	local k = Moves.pump(os.clock() - r.shotAt)
+	if k > 0 or p.was then
+		p.was = k > 0
+		local w = p.weld
+		if not w then -- its weld may hold it fast: from now on one that can move
+			for _, d in ipairs(r.gun:GetDescendants()) do
+				if d:IsA("WeldConstraint") and (d.Part0 == p.part or d.Part1 == p.part) then
+					d:Destroy()
+				end
+			end
+			w = Instance.new("Motor6D")
+			w.Name, w.Part0, w.Part1, w.Parent = "PumpAt", r.handle, p.part, p.part
+			p.weld = w
+		end
+		w.C0 = p.at * CF(0, 0, 0.55 * k)
+	end
+end
+
+local tracers, shown = {}, 0 -- a few parts that fly again and again
+local function tracer(from, to)
+	local dir = to - from
+	local len = dir.Magnitude
+	if len < 4 then
+		return
+	end
+	local tr
+	for _, x in ipairs(tracers) do
+		if not x.on then
+			tr = x
+			break
+		end
+	end
+	if not tr then
+		if #tracers >= 10 then
+			return
+		end
+		local p = plain({ Name = "Tracer", Anchored = true, Material = Enum.Material.Neon, Color = Color3.fromRGB(255, 205, 140), Transparency = 0.35, Size = V3(0.05, 0.05, 6) })
+		tr = { p = p }
+		table.insert(tracers, tr)
+	end
+	tr.on, tr.from, tr.dir, tr.len, tr.t = true, from, dir / len, len, 0
+	local seg = math.min(6, len * 0.4)
+	if tr.seg ~= seg then
+		tr.seg = seg
+		tr.p.Size = V3(0.05, 0.05, seg)
+	end
+	tr.p.CFrame = CFrame.lookAt(from + tr.dir * seg * 0.5, to)
+	tr.p.Parent = workspace
+	shown += 1
+end
+local function stepTracers(dt)
+	for _, x in ipairs(tracers) do
+		if x.on then
+			x.t += dt * 900
+			if x.t >= x.len then
+				x.on = false
+				x.p.Parent = nil
+				shown -= 1
+			else
+				local head = x.from + x.dir * math.min(x.len, x.t + x.seg)
+				x.p.CFrame = CFrame.lookAt(head - x.dir * x.seg * 0.5, head)
+			end
+		end
+	end
+end
+
+local frame, slow = 0, 0
+local TAN35 = math.tan(math.rad(35))
+local EVERY = { 1, 2, 4 } -- near, far, out of the picture: worked out in every 1st, 2nd, 4th picture
+local due = { {}, {}, {} }
+RunService:BindToRenderStep("ArmedMen", 198, function(dt)
+	local cam = workspace.CurrentCamera
+	local eye, look = cam.CFrame.Position, cam.CFrame.LookVector
+	local zoom = math.tan(math.rad(cam.FieldOfView / 2)) / TAN35 -- through a scope the far ones are near
+	local size = cam.ViewportSize
+	local edge = math.cos(math.min(1.5, math.atan(zoom * TAN35 * math.sqrt(1 + (size.X / math.max(size.Y, 1)) ^ 2)) + 0.12)) -- the corner of the picture
+	frame += 1
 	for m, r in pairs(rigs) do
+		r.acc += dt
 		if not m.Parent then
-			rigs[m] = nil
+			gone(m)
 		elseif Grabbed.who(m) then -- somebody else draws him
 			if not r.away then
-				r.away, r.yaw = true, nil
+				r.away = true
 				endReload(r)
 			end
-		elseif m:GetAttribute("Dead") then
+		elseif r.a.Dead then
 			die(r, nil)
-		elseif (r.hrp.Position - eye).Magnitude < 350 then
-			stepAlive(r, dt)
+		elseif r.a.Act ~= nil or r.a.Seat ~= nil or r.a.Drawn == false then -- (Moves.mine)
+			if not r.away then
+				r.away = true
+				endReload(r)
+			end
+			showGun(r, r.a.Drawn ~= false and not r.a.Disarmed)
+		elseif r.a.State == "beaten" then
+			r.away = true
+		else
+			local d = r.hrp.Position - eye
+			local dist = d.Magnitude
+			local far = dist * zoom
+			if far < 380 then
+				local seen = dist < 9 or d:Dot(look) > edge * dist
+				local n = not seen and 3 or far > 48 and 2 or 1
+				if (frame + r.slot) % EVERY[n] == 0 or r.acc > 0.12 then
+					table.insert(due[n], r)
+				end
+			end
+		end
+	end
+	for n = 1, 3 do -- those of one kind share their dt, SoldierLife works its springs out once for it
+		local list = due[n]
+		if #list > 0 then
+			local step = n == 1 and dt or nil
+			for i, r in ipairs(list) do
+				step = step or r.acc
+				local mine = math.abs(r.acc - step) < 0.004 and step or r.acc
+				r.acc = 0
+				stepAlive(r, math.min(mine, 0.2))
+				if r.pump then
+					pumping(r)
+				end
+				list[i] = nil
+			end
+		end
+	end
+	for _, r in pairs(rigs) do
+		if r.lamp then
+			r.lamp:step(eye)
 		end
 	end
 	local now = os.clock()
@@ -473,57 +815,60 @@ RunService.RenderStepped:Connect(function(dt)
 			dead[m] = nil
 		end
 	end
+	if shown > 0 then
+		stepTracers(dt)
+	end
+	slow += dt
+	if slow > 0.5 then
+		slow = 0
+		lamps(eye)
+		sweepUp(cam)
+	end
 end)
 
 -- ===== shots =====
-local function tracer(from, to)
-	local dir = to - from
-	local len = dir.Magnitude
-	if len < 4 then
-		return
+local spots, spotAt = {}, 0 -- places where shots sound
+local function mark(to, normal, inst)
+	if typeof(normal) == "Vector3" and inst and inst:IsA("BasePart") and not inst:IsDescendantOf(folder) and not Players:GetPlayerFromCharacter(inst:FindFirstAncestorOfClass("Model")) then
+		Fx.hit({ Instance = inst, Normal = normal, Position = to, Material = inst.Material })
 	end
-	local p = Instance.new("Part")
-	p.Anchored = true
-	p.CanCollide = false
-	p.CanQuery = false
-	p.CanTouch = false
-	p.Material = Enum.Material.Neon
-	p.Color = Color3.fromRGB(255, 205, 140)
-	p.Transparency = 0.35
-	local seg = math.min(6, len * 0.4)
-	p.Size = V3(0.05, 0.05, seg)
-	p.Parent = workspace
-	local unit = dir.Unit
-	local t0 = os.clock()
-	local conn
-	conn = RunService.RenderStepped:Connect(function()
-		local d = (os.clock() - t0) * 900
-		if d >= len then
-			conn:Disconnect()
-			p:Destroy()
-			return
-		end
-		local head = from + unit * math.min(len, d + seg)
-		p.CFrame = CFrame.lookAt(head - unit * seg * 0.5, head)
-	end)
 end
-enemyRemote.OnClientEvent:Connect(function(kind, m, a, to, normal, inst)
+enemyRemote.OnClientEvent:Connect(function(kind, m, a, to, normal, inst, more)
 	if kind ~= "shot" or typeof(m) ~= "Instance" then
 		return
 	end
 	local r = rigs[m]
+	local G = r and r.G or Moves.GUNS[m:GetAttribute("Gun")] or Moves.GUNS.AKM
 	local from = r and r.tip.WorldPosition or a
 	if r then
 		r.kick = math.min(1.4, r.kick + 1)
+		r.shotAt = os.clock()
 		r.fx:shot()
 	end
-	local sp = Instance.new("Attachment")
-	sp.Parent = workspace.Terrain
+	spotAt = spotAt % 12 + 1
+	local sp = spots[spotAt]
+	if not sp or not sp.Parent then
+		sp = Instance.new("Attachment")
+		sp.Parent = workspace.Terrain
+		spots[spotAt] = sp
+	end
 	sp.WorldPosition = from
-	Sounds.at(sp, "ak_far", 1, 8, 450)
-	Debris:AddItem(sp, 4)
+	Sounds.at(sp, G.shot, 1, G.near, G.far)
+	if G.tail then
+		Sounds.at(sp, G.tail, 0.8, G.near * 2, G.far)
+	end
+	if r and r.pump then
+		for _, s in ipairs(Moves.PUMP) do
+			task.delay(s[1], function()
+				if rigs[m] == r then
+					Sounds.at(r.handle, s[2], 1, 7, 90)
+				end
+			end)
+		end
+	end
 	tracer(from, to)
-	if typeof(normal) == "Vector3" and inst and inst:IsA("BasePart") and not inst:IsDescendantOf(folder) and not Players:GetPlayerFromCharacter(inst:FindFirstAncestorOfClass("Model")) then
-		Fx.hit({ Instance = inst, Normal = normal, Position = to, Material = inst.Material })
+	mark(to, normal, inst)
+	for _, h in ipairs(more or {}) do
+		mark(h[1], h[2], h[3])
 	end
 end)

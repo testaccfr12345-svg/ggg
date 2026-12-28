@@ -88,7 +88,7 @@ def like(name, old, **k):
     T[name] = {**T[old], **k}; return name
 
 
-WOOD, WOODR = 'weathered_planks', 'rough_wood'
+WOOD, WOODR = 'rough_wood', 'rough_wood'
 # ---- metals and paint
 add('iron', col=(46, 48, 50), rough=.48, rust=.34, wear=.45, wearcol=(96, 94, 90), grime=.5, drip=.2, dust=.35)
 add('ironblack', col=(28, 29, 31), rough=.42, rust=.18, wear=.5, wearcol=(84, 80, 74), grime=.5, drip=.15, dust=.35)

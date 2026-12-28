@@ -1,0 +1,97 @@
+-- plays the part LAB (client). workspace attribute Run_ = "walk" (start to the menu after LAB2) | "falls" (a fall at every checkpoint) | "pause" | "quit" (quit and CONTINUE at every checkpoint)
+-- MissionClient does the talking with the director, the bot walks, uses and looks. "WRONG ..." = something is not as it has to be: tests/run.py counts them
+local RS = game:GetService("ReplicatedStorage")
+local player = T.plr()
+local remote, ask = RS:WaitForChild("Mission"), RS:WaitForChild("BotAsk", 20)
+local KIND = workspace:GetAttribute("Run_") or "walk"
+local function out(...) print(string.format("BOT %6.1f", T.now()), ...) end
+local function wrong(...) out("WRONG", ...) end
+local plan, mine = 0, {} -- a new beat or a new try: the old plan stops for ever
+local saw, told, count, ends = {}, {}, {}, 0
+local function check() if mine[coroutine.running()] ~= plan then coroutine.yield() end end
+local function nap(s) local e = os.clock() + s repeat task.wait() check() until os.clock() >= e end
+local function map() local n = workspace:GetAttribute("MapReady") return n and workspace:FindFirstChild(n) end
+local function flag(name) local m = map() return m and m:GetAttribute("F_" .. name) end
+local function wait4(fn, seconds, what) local e = os.clock() + (seconds or 10) while not fn() do task.wait() check() if os.clock() > e then wrong("never came:", what) return false end end return true end
+local function is(what, a, b) if a ~= b then wrong(what, "is", tostring(a), "must be", tostring(b)) end end
+local function walk(...) for _, p in { ... } do local e = os.clock() + 25 while true do check() local d = (Vector3.new(p[1], 0, p[2]) - T.root().Position) * Vector3.new(1, 0, 1) if d.Magnitude < 1.3 then break end player:Move(d.Unit) game:GetService("RunService").RenderStepped:Wait() if os.clock() > e then wrong("does not get to", p[1], p[2], "stands at", tostring(T.root().Position)) break end end end player:Move(Vector3.zero) end
+local function use(id) out("USE", id) remote:FireServer("use", id) nap(0.3) end
+local function tell(id) remote:FireServer("event", id) nap(0.15) end
+local function fall(who, how) out(who, "falls") ask:InvokeServer("fall", who, how) nap(0.2) end
+local function hurt() out("I FALL at", workspace:GetAttribute("Beat")) ask:InvokeServer("hurt") nap(30) wrong("no new try came") end
+local function look(at) T.look(at, 0.3) end
+
+local P = {}
+function P.yard()
+	wait4(function() return flag("told") end, 60, "the talk in the yard")
+	is("TOM stands at TomWalk", (Vector3.new(-6, 0, 34) - workspace.Enemies.TOM:GetPivot().Position).Magnitude < 6, true)
+	look(Vector3.new(8, 6, 21)) wait4(function() return flag("sawSign") end, 5, "look:sign")
+	walk({ -20, 32 }, { 0, 34 }, { 20, 32 }, { 6, 30 }) wait4(function() return told["count:sides:2"] end, 3, "two boxes with one name")
+	walk({ -8, 40 }) ; game:GetService("ReplicatedStorage"):WaitForChild("Struck"):Fire(map().Props.Sheet, "step", Vector3.new(-8, 0.1, 40))
+	RS.Struck:Fire(map().Props.ParkedCar.Body, "bullet", Vector3.new(-26, 2, 43), -Vector3.zAxis)
+	walk({ 0, 25 }) end
+function P.room()
+	is("door shut", map().Moving.Door.Leaf.CanCollide, true)
+	walk({ 0, 24 }) use("door1") nap(1.2) is("door open", map().Moving.Door.Leaf.CanCollide, false)
+	is("door turned", math.abs(map().Moving.Door.Leaf.Position.X) > 1.5, true)
+	walk({ 0, 14 }, { 6, 12 }) use("shutter1") -- the key is missing: Props would not show it, the director takes it all the same
+	use("key") wait4(function() return player.Backpack:FindFirstChild("Knife") end, 3, "the knife") nap(0.3) is("the key is gone", map().Props.Key.LocalTransparencyModifier, 1)
+	use("box") nap(0.5) use("box") wait4(function() return told["count:boxes:2"] end, 3, "a box twice")
+	use("S1") walk({ -8, 17 }) ; use("lever") use("cut") nap(1) is("rope fell", map().Moving.Rope.Position.Y < 2, true)
+	RS.Struck:Fire(map().Lights.Lamp.Glass, "bullet", Vector3.new(-10, 9, 5), Vector3.xAxis) wait4(function() return flag("broke_lamp1") end, 3, "the broken lamp")
+	RS.Struck:Fire(map().Props.Bottle, "bullet", Vector3.new(7, 3, 8.6), Vector3.xAxis) RS.Struck:Fire(map().Props.Glass, "bullet", Vector3.new(-30, 6, 21), Vector3.zAxis)
+	RS.Struck:Fire(map().Props.Bin.Can, "slam", Vector3.new(-14, 2, 26), Vector3.xAxis) RS.Struck:Fire(map().Props.Camera.Head, "bullet", Vector3.new(24, 8, -9), Vector3.zAxis)
+	use("terminal") wait4(function() return flag("solved") end, 200, "hack, pick and dial")
+	walk({ 15, -4 }) if not flag("shutter1") then wrong("the shutter") end nap(1.5) walk({ 15, -16 }) end
+function P.back()
+	nap(3.4) is("after:3", flag("late"), true)
+	fall("GUARD", "shot") wait4(function() return ask:InvokeServer("alive", "wave") == 2 end, 5, "the reinforcement")
+	nap(0.6) fall("W1", "shot") fall("W2", "shot") wait4(function() return flag("wave") end, 4, "dead:wave") is("the alarm is off", flag("alarm") or false, false)
+	walk({ 0, -20 }, { -8, -40 }, { -8, -50 }, { 0, -50 }) use("bag1") use("bag2") use("bag3") nap(3) end
+function P.ride()
+	wait4(function() return player:GetAttribute("Riding") end, 12, "the ride") local from = T.root().Position nap(2.5) is("the van drives with me", (T.root().Position - from).Magnitude > 8, true)
+	wait4(function() return flag("arrived") end, 25, "the end of the way") is("third point", flag("half"), true) nap(0.4) is("stands beside the van", (T.root().Position - Vector3.new(24, 3, -44)).Magnitude < 4, true) end
+function P.church() wait4(function() return workspace:GetAttribute("Phase") == "end" end, 90, "the end screen") end
+function P.one() is("what he decided", flag("paid"), true) is("the pistol came along", player.Backpack:FindFirstChild("USP Compact") ~= nil or T.char():FindFirstChild("USP Compact") ~= nil, true) is("the knife did not", player.Backpack:FindFirstChild("Knife") == nil, true) walk({ 0, 4 }, { 0, -12 }) end
+
+local function again(fn) return function(n) if n == 1 then nap(2.5) hurt() else fn() end end end
+local R = table.clone(P)
+if KIND == "falls" then
+	R.yard, R.back = again(P.yard), again(P.back)
+	R.room = function(n) if n == 1 then nap(3) hurt() elseif n == 2 then walk({ 0, 24 }) use("door1") nap(1) walk({ 0, 14 }, { 6, 12 }) use("key") nap(1) RS.Struck:Fire(map().Lights.Lamp.Glass, "bullet", Vector3.new(-10, 9, 5), Vector3.xAxis) nap(1) hurt()
+		else is("the lamp burns again", flag("broke_lamp1"), nil) is("the key lies there again", map().Props.Key.LocalTransparencyModifier, 0) is("the door is shut again", map().Moving.Door.Leaf.CanCollide, true) is("no knife", player.Backpack:FindFirstChild("Knife"), nil) P.room() end end
+	R.ride = function(n) if n == 1 then nap(1) out("I DIE past Vitals") ask:InvokeServer("kill") nap(1) ask:InvokeServer("hurt") P.ride() else P.ride() end end
+elseif KIND == "pause" then
+	R.back = function() local t = workspace:GetServerTimeNow() nap(1) remote:FireServer("pause", true) nap(6) is("nothing happens in the pause", flag("late"), nil) remote:FireServer("pause", false) P.back() end
+end
+local quits = {}
+local function quit(at) quits[at] = true out("QUIT at", at) remote:FireServer("quit") task.wait(1.5) is("menu", workspace:GetAttribute("Phase"), "menu") is("no map", workspace:GetAttribute("MapReady"), nil) out("CONTINUE") remote:FireServer("play", "LAB", true) end
+
+local function on(what, a, b)
+	if what == "phase" then
+		out("PHASE", a, b and (b.id or b.cp) or "")
+		if a == "down" or a == "loading" then plan += 1 end
+		if a == "end" then
+			ends += 1 plan += 1
+			local s = {} for _, p in b.people do table.insert(s, p.who .. (p.seen and " saw" or "") .. (p.alive and " lives" or " down")) end
+			out(string.format("END %s %.0f s, falls %d, seen %d, papers %d of %d, after %s |", b.title, b.time, b.falls, b.seen, b.papers[1], b.papers[2], b.after and b.after.id or "-"), table.concat(s, ", "))
+			is("papers", b.papers[1], 1)
+			local book = ask:InvokeServer("book") is("done", book.done.LAB, true) is("fact", book.facts.paid, true) is("side seen", book.facts.sawSide, true) is("secret with its part", book.secrets["LAB:S1"], true) is("photo with its part", book.photos["LAB:P1"], true)
+			task.delay(1, function() out("NEXT") remote:FireServer("next") end)
+		elseif a == "menu" and ends > 0 then out("DONE") end
+	elseif what == "beat" then
+		out("BEAT", a, b and "again" or "") plan += 1 count[a] = (count[a] or 0) + 1
+		if KIND == "quit" and not quits[a] and a ~= "one" then plan += 1 local my = plan task.delay(2.2, function() if plan == my then quit(a) end end) return end
+		local my, f = plan, R[a]
+		task.spawn(function() mine[coroutine.running()] = my nap(0.2) f(count[a]) end)
+	elseif what == "say" then saw[b] = true out("SAYS", typeof(a) == "Instance" and a.Name or "-", b)
+	elseif what == "do" then saw[a[1]] = true if a[1] == "count" then told["count:" .. a[2] .. ":" .. a[3]] = true end
+		local w = {} for _, v in ipairs(a) do table.insert(w, tostring(v)) end out("DO", table.concat(w, " "))
+		for k in pairs(a) do if type(k) ~= "number" then wrong("mixed table", k) end end
+	elseif what == "cp" then out("SAVED", a) elseif what == "secret" then out("FOUND", a, b) end
+end
+remote.OnClientEvent:Connect(on)
+T.untilTrue(function() return workspace:GetAttribute("Phase") end, 20, "the director")
+task.wait(0.5)
+out("PLAY LAB", KIND)
+remote:FireServer("play", "LAB")

@@ -19,9 +19,13 @@ class Part:
 
 
 class Book:
-    def __init__(s, family): s.family, s.m = family, []
+    def __init__(s, family): s.family, s.m, s.todo = family, [], []
 
-    def model(s, name, parts, group, note='', collide=(), hinges=None, lights=(), tags=(), kind=None, attrs=None, pivot='foot, middle', cover=None, spots=None, swap=None):
+    def model(s, name, parts, group, note='', **k):
+        """see _build. The meshes are taken when write() runs, so sheets may be packed later"""
+        s.todo.append((name, parts, group, note, k)); return s
+
+    def _build(s, name, parts, group, note='', collide=(), hinges=None, lights=(), tags=(), kind=None, attrs=None, pivot='foot, middle', cover=None, spots=None, swap=None):
         """collide = [(at, size, yaw)], hinges = {part: {at, axis, open} or {slide}}, lights = [{at, kind, ..}], spots = named places (hooks, seats)"""
         info, tot, lo, hi, mesh = {}, 0, np.full(3, 1e9), np.full(3, -1e9), {}
         for pn, p in parts.items():
@@ -48,6 +52,7 @@ class Book:
 
     def write(s, sets=(), about=None):
         """FBX files with Blender, then the book. Only the models of this family are changed"""
+        for n, p, g, t, k in s.todo: s._build(n, p, g, t, **k)
         d = load(); names = {e['name'] for e, _ in s.m}; d['models'] = [m for m in d['models'] if m['family'] != s.family and m['name'] not in names] + [e for e, _ in s.m]
         for a in sets: d['textures'][a.name] = {**{k: f'tex/T_{a.name}_{k}.png' for k in 'CNRM' if os.path.exists(f'{OUT}/tex/T_{a.name}_{k}.png')}, 'px_per_stud': round(float(a.dens), 1), 'size': a.size, **({'alpha': True} if a.alpha else {})}
         if about: d['about'].update(about)

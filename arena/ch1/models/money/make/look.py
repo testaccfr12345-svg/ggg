@@ -1,7 +1,10 @@
-# pictures to check the work. python look.py OUT.png NAME[,NAME..] [yaw=25] [pitch=12] [w=900] [h=0] [spp=14] [man] [open] [zoom=1] [at=x,y,z] [night] [raw=Set] [flat]
+# pictures to check the work. python look.py OUT.png NAME[,NAME..] [yaw=25] [pitch=12] [w=900] [h=0] [spp=14] [man] [open] [zoom=1] [at=x,y,z] [night] [raw=Set [clay]] [open [t=0..1]] [row]
 #   NAME = finished models (models.json, FBX and pictures, the way the game reads them); raw=Set: the objects of blend/<Set>.blend with their surfaces before baking
 from mk import *
 A = dict(a.split('=') for a in sys.argv[3:] if '=' in a); FL = {a for a in sys.argv[3:] if '=' not in a}; num = lambda k, d: float(A.get(k, d))
+
+
+def old(n): return os.environ.get('HIT_OLD_PICS', '/tmp/claude-0/s/397983799441/scratchpad/maps_tools/up/assets/upload') + '/' + n[6:] + '.png'      # pictures of the first map
 
 
 def mat(h, d):
@@ -10,7 +13,7 @@ def mat(h, d):
     m = bpy.data.materials.new(key); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; L = nt.links.new; b.inputs['Specular IOR Level'].default_value = .5
     if s:
         t = d['sets'][s]
-        def im(k): n = nt.nodes.new('ShaderNodeTexImage'); n.image = img(f'{OUT}/{t[k]}', k != 'C'); return n
+        def im(k): n = nt.nodes.new('ShaderNodeTexImage'); n.image = img(old(t[k]) if t[k].startswith('asset:') else f'{OUT}/{t[k]}', k != 'C'); return n
         c = im('C'); L(c.outputs[0], b.inputs['Base Color'])
         if h.get('color'): x = nt.nodes.new('ShaderNodeMix'); x.data_type = 'RGBA'; x.blend_type = 'MULTIPLY'; x.inputs[0].default_value = 1; x.inputs[7].default_value = (*lin(h['color']), 1); L(c.outputs[0], x.inputs[6]); L(x.outputs[2], b.inputs['Base Color'])
         if h.get('alpha'): L(c.outputs[1], b.inputs['Alpha'])
@@ -36,9 +39,9 @@ def load(e, d, opened=False):
     if opened:
         T = {n: Matrix.Identity(4) for n in got}
         for h in reversed(e['hinges']):
-            k = num('t', 1)
-            if 'open' in h: a = Vector(P(*h['at'])); X = Matrix.Translation(a) @ Matrix.Rotation(math.radians(h['open'] * k), 4, P(*h['axis'])) @ Matrix.Translation(-a)
-            elif 'slide' in h: X = Matrix.Translation(P(*h['slide']) * k)
+            k = num('t', 1); a = Vector(P(*h['at']))
+            if h['kind'] in ('turn', 'swing'): X = Matrix.Translation(a) @ Matrix.Rotation(math.radians((h['open'][1] or h['open'][0]) * k), 4, P(*h['axis'])) @ Matrix.Translation(-a)
+            elif h['kind'] == 'slide': X = Matrix.Translation(P(*h['axis']) * h['open'][1] * k)
             else: continue
             for n in [h['mesh'], *h.get('with', [])]:
                 if n in T: T[n] = X @ T[n]
@@ -84,6 +87,10 @@ if __name__ == '__main__':
             with bpy.data.libraries.load(f'{BL}/{s}.blend') as (a, b): b.objects = [n for n in a.objects if n in names or names == ['*']]
             obs += [o for o in b.objects if o]
         for o in obs: bpy.context.scene.collection.objects.link(o)
+        if 'clay' in FL:    # only the shapes, quick: every surface its own dull colour
+            for o in obs:
+                for s in o.material_slots:
+                    n = s.material.name.split('|')[-1].split('@')[0]; m = bpy.data.materials.get('clay_' + n) or bpy.data.materials.new('clay_' + n); r = random.Random(n); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs[0].default_value = (*[r.uniform(.12, .6) for _ in range(3)], 1); s.material = m
         if 'row' in FL:
             for o in obs: lo, hi = bounds(o); o.location.x = x - lo[0]; x += hi[0] - lo[0] + .5
     else:

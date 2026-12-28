@@ -8,7 +8,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 from PIL import Image
-from core import Chart, Grid
+from core import Chart, Grid, Mesh
 import face as fc
 
 TO = np.array([[-1.0, 0, 0], [0, 0, 1.0], [0, 1.0, 0]])  # Roblox -> Blender
@@ -30,6 +30,21 @@ def triangles(grids, size):
     VV, FF, UV, SM = [], [], [], []
     base = 0
     for g in grids:
+        if isinstance(g, Mesh):
+            x, y, w, h, turned = g.chart.rect
+            U, V = g.UV[:, 0], g.UV[:, 1]
+            if turned:
+                U, V = 1 - V, U
+            uv = np.stack([(x + U * w) / size, 1 - (y + (1 - V) * h) / size], 1)
+            T = g.T[:, ::-1] if g.mirror else g.T
+            key = np.round(g.V / 2e-5).astype(np.int64)
+            _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
+            VV.append(g.V[first])
+            FF.append(inv.reshape(-1)[T] + base)
+            UV.append(uv[T])
+            SM.append(np.full(len(T), g.smooth))
+            base += len(first)
+            continue
         P = g.P
         n, m = P.shape[:2]
         flat = P.reshape(-1, 3)
@@ -72,9 +87,34 @@ def mesh(name, V, T, uv, angle=46, at=(0, 0, 0)):
     me.polygons.foreach_set("use_smooth", np.ones(len(T), bool))
     me.update()
     me.set_sharp_from_angle(angle=math.radians(angle))
+    big_faces_win(me, angle)
     o = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(o)
     return o
+
+
+def big_faces_win(me, angle):
+    """own normals: at a broken edge the big flat face keeps its flat light, only the narrow strip is shaded round"""
+    n = len(me.polygons)
+    fn, ar, vi = np.empty(n * 3, np.float32), np.empty(n, np.float32), np.empty(n * 3, np.int32)
+    me.polygons.foreach_get("normal", fn)
+    me.polygons.foreach_get("area", ar)
+    me.loops.foreach_get("vertex_index", vi)
+    fn = fn.reshape(-1, 3)
+    f = np.repeat(np.arange(n), 3)
+    order = np.argsort(vi, kind="stable")
+    v, f_ = vi[order], f[order]
+    start = np.flatnonzero(np.r_[True, v[1:] != v[:-1]])
+    end = np.r_[start[1:], len(v)]
+    c = math.cos(math.radians(angle))
+    out = np.empty((len(vi), 3), np.float32)
+    for a, e in zip(start, end):
+        q = f_[a:e]
+        N = fn[q]
+        w = ((N @ N.T) > c) * ar[q][None] ** 1.5
+        R = w @ N
+        out[order[a:e]] = R / np.maximum(np.linalg.norm(R, axis=1, keepdims=True), 1e-9)
+    me.normals_split_custom_set(out.tolist())
 
 
 def build(p, size):
@@ -89,17 +129,29 @@ def build(p, size):
 
 
 def head_mesh(name="HeadBlock"):
-    """the round R6 head, corners where the real one has them. object + info"""
-    from heads import MER
-    a = np.radians(np.arange(-185, 176, 10.0))
-    P = np.stack([-np.sin(a)[:, None] * MER[None, :, 0], np.broadcast_to(MER[None, :, 1], (len(a), len(MER))), -np.cos(a)[:, None] * MER[None, :, 0]], 2)
-    P = np.concatenate([np.stack([0 * a, 0 * a - 0.601, 0 * a], 1)[:, None], P], 1)
-    g = Grid(P, Chart("head", 1, 1, None))
-    g.chart.rect = (0, 0, 4, 4, False)
-    V, T, uv, _ = triangles([g], 1024)
-    o = mesh(name, V, T, uv, 60, RIG["Head"])
+    """the REAL round R6 head (npc/rbx/head.mesh, from the Roblox client). object + info"""
+    here = os.path.dirname(os.path.abspath(__file__))
+    sys.path.insert(0, os.path.join(here, "../../../npc/rbx"))
+    import rbxmesh
+    _, V, _, _, T = rbxmesh.load(os.path.join(here, "../../../npc/rbx/head.mesh"))
+    V, T = np.array(V, float), np.array(T, int)
+    key = np.round(V / 2e-5).astype(np.int64)
+    _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
+    V, T = V[first], inv.reshape(-1)[T]
+    o = mesh(name, V, T, np.zeros((len(T), 3, 2)), 60, RIG["Head"])
     lo, hi = V.min(0), V.max(0)
     return o, dict(block=None, size=[round(float(v), 4) for v in hi - lo], offset=[0, round(float((hi + lo)[1] / 2), 4), 0], triangles=len(T))
+
+
+def body_blocks(names):
+    """the plain blocks that stay visible (hands, bare arms)"""
+    out = {}
+    for n in names:
+        hx = 1.0 if n == "Torso" else 0.5
+        V = np.array([[x, y, z] for x in (-hx, hx) for y in (-1, 1) for z in (-0.5, 0.5)], float)
+        T = np.array([[0, 1, 3], [0, 3, 2], [4, 6, 7], [4, 7, 5], [0, 4, 5], [0, 5, 1], [2, 3, 7], [2, 7, 6], [0, 2, 6], [0, 6, 4], [1, 5, 7], [1, 7, 3]])
+        out[n] = mesh("Block_" + n.replace(" ", ""), V, T, None, 30, RIG[n])
+    return out
 
 
 # ---------------------------------------------------------------- soft shadow
@@ -133,6 +185,8 @@ def bake_ao(p, objs, blocks, size=512, samples=28):
         show = set(L)
         if g in blocks:
             show.add(blocks[g])
+        if g == "Torso":  # the head stands on the collar
+            show.add(blocks["Head"])
         for o in every:
             o.hide_render = o not in show
         bpy.ops.object.select_all(action="DESELECT")
@@ -249,7 +303,7 @@ def studio(samples=20):
     sc.cycles.max_bounces = 4
     sc.view_settings.view_transform = "Standard"
     sc.render.use_persistent_data = True
-    w = sc.world
+    w = sc.world = sc.world or bpy.data.worlds.new("W")
     w.use_nodes = True
     bg = next((n for n in w.node_tree.nodes if n.type == "BACKGROUND"), None)
     if bg is None:

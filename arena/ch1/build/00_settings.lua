@@ -34,15 +34,16 @@ L.ClockTime, L.Brightness, L.ExposureCompensation = 14, 2, 0
 L.Ambient, L.OutdoorAmbient = Color3.fromRGB(70, 70, 70), Color3.fromRGB(128, 128, 128)
 L.EnvironmentDiffuseScale, L.EnvironmentSpecularScale, L.FogEnd = 1, 1, 100000
 
-for _, n in { "GunRemote", "StartChapter" } do -- the scripts wait for these two, nobody else makes StartChapter
-	K.fresh(RS, "RemoteEvent", n)
-end
+K.fresh(RS, "RemoteEvent", "GunRemote") -- the gun scripts wait for it
 K.folder(SS, "Maps")
 K.folder(SS, "Enemies")
 K.folder(RS, "Things")
 K.folder(RS, "Missions")
 
 local P = game:GetService("PhysicsService")
-for _, g in { "Players", "GunDebris", "Held" } do
+for _, g in { "Players", "GunDebris", "Held", "PlayerWall" } do
 	pcall(function() P:RegisterCollisionGroup(g) end)
+end
+for _, g in { "Default", "Players", "GunDebris", "Held", "PlayerWall" } do -- PlayerWall = the edge of a map: stops you, lets bullets, men and shells through
+	P:CollisionGroupSetCollidable("PlayerWall", g, g == "Players")
 end

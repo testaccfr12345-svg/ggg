@@ -1,9 +1,11 @@
 -- THE HIT: grabbing a man from behind (StarterPlayerScripts). Bare hands or a gun: choke. The knife in the hand: the cut, which is never shown.
--- The button, is there room, the picture, both my arms, his body, letting go. The poses come from Takedown (maths) and TakedownKeys, the server decides (TakedownServer).
+-- The prompt, is there room, the picture, both my arms, his body, letting go. The poses come from Takedown (maths) and TakedownKeys, the server decides (TakedownServer).
+-- Who can be grabbed: a living man with six blocks in workspace.Enemies who does not hunt me yet. Never: attributes NoGrab, Spare, Crouch, Dead, or somebody else draws him (Grabbed).
+-- What he holds: everything with a joint `Grip` on one of his arms. Rifle and shotgun swing to his chest on their sling, the rest falls (a copy in workspace.Loose), if he gets loose he has it back.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UIS = game:GetService("UserInputService")
-local StarterGui = game:GetService("StarterGui")
+local Debris = game:GetService("Debris")
 local RS = game:GetService("ReplicatedStorage")
 
 local Control = require(RS:WaitForChild("Control"))
@@ -14,6 +16,8 @@ local Take = require(RS:WaitForChild("Takedown"))
 local Motion = require(RS:WaitForChild("GunMotion"))
 local Sound = require(RS:WaitForChild("MoveSounds"))
 local KnifeModel = require(RS:WaitForChild("KnifeModel"))
+local Use = require(RS:WaitForChild("Use"))
+require(RS:WaitForChild("AimHelp")) -- it works by itself from now on
 local remote = RS:WaitForChild("TakedownRemote")
 
 local player = Players.LocalPlayer
@@ -33,6 +37,10 @@ local SLING = CF(-0.15, -0.25, -0.72) * CFrame.fromOrientation(math.rad(-60), ma
 
 local job -- the takedown that runs
 local count = 0 -- how many so far in this game
+local men = folder:GetChildren() -- kept up to date, so nothing has to be collected every frame
+folder.ChildAdded:Connect(function(m)
+	table.insert(men, m)
+end)
 
 local function me()
 	local c = player.Character
@@ -150,7 +158,7 @@ end
 local function look(m, kind, root, his)
 	leaveOut(player.Character)
 	table.clear(others)
-	for _, o in ipairs(folder:GetChildren()) do
+	for _, o in ipairs(men) do
 		local r = o ~= m and o:FindFirstChild("HumanoidRootPart")
 		local h = r and o:FindFirstChildOfClass("Humanoid")
 		if h and h.Health > 0 and (r.Position - his.Position).Magnitude < 9 then
@@ -175,7 +183,7 @@ local function kindNow(c)
 end
 local function near(m, now, c, root, hum) -- everything but the room. Returns how far he is
 	local his, h, torso = m:FindFirstChild("HumanoidRootPart"), m:FindFirstChildOfClass("Humanoid"), m:FindFirstChild("Torso")
-	if not (his and h and torso) or h.Health <= 0 or m:GetAttribute("Dead") or m:GetAttribute("Crouch") or m:GetAttribute("NoGrab") or Grabbed.who(m) then
+	if not (his and h and torso) or h.Health <= 0 or m:GetAttribute("Dead") or m:GetAttribute("Crouch") or m:GetAttribute("NoGrab") or m:GetAttribute("Spare") or Grabbed.who(m) then
 		return nil
 	end
 	local d = his.Position - root.Position
@@ -202,59 +210,81 @@ local function near(m, now, c, root, hum) -- everything but the room. Returns ho
 	return far
 end
 
--- ===== the button: round like the gun buttons, under the right thumb. On PC a key =====
-local WHITE, DARK = Color3.fromRGB(233, 230, 225), Color3.fromRGB(28, 32, 28)
-local function new(class, parent, props)
-	local o = Instance.new(class)
-	for k, v in pairs(props) do
-		o[k] = v
+-- ===== the prompt =====
+local press -- further down
+local REAL = debug.info(Use.add, "l") > 12 -- the module Use is there, not only the promise of it
+local handle, on -- the prompt that is shown, and for whom
+local plain -- the old round button
+local function show(q) -- q = { model, kind } or nil
+	if not REAL then
+		plain(q and q.kind)
+		return
 	end
-	o.Parent = parent
-	return o
-end
-local gui = new("ScreenGui", player:WaitForChild("PlayerGui"), { Name = "TakedownPrompt", ResetOnSpawn = false, ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets, DisplayOrder = 6, Enabled = false })
-local FONT = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
-local touch = UIS.TouchEnabled
-local D = touch and 76 or 58
-local button = new("TextButton", gui, {
-	Name = "Grab", Text = "", AutoButtonColor = false, Active = true, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(D, D), BorderSizePixel = 0,
-	Position = touch and UDim2.new(1, -164, 1, -202) or UDim2.new(0.5, 0, 0.72, 0), BackgroundColor3 = DARK, BackgroundTransparency = 0.35,
-})
-new("UICorner", button, { CornerRadius = UDim.new(0.5, 0) })
-new("UIStroke", button, { Color = Color3.new(1, 1, 1), Transparency = 0.1, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
-local word = new("TextLabel", button, { Name = "Word", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, touch and 0.75 or 1.28), Size = UDim2.fromOffset(D, 14), FontFace = FONT, TextSize = touch and 11 or 13, TextColor3 = WHITE, Text = "GRAB" })
--- the pictures are drawn from small bars, white like the other icons: a hand, the knife
-local art = new("Frame", button, { Name = "Art", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, touch and 0.42 or 0.5), Size = UDim2.fromOffset(34, 34), Visible = touch })
-local function bars(name, list) -- x y of the middle, width, height, turn, how round
-	local f = new("Frame", art, { Name = name, BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false })
-	for _, b in ipairs(list) do
-		local p = new("Frame", f, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(b[1], b[2]), Size = UDim2.fromOffset(b[3], b[4]), Rotation = b[5], BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0 })
-		new("UICorner", p, { CornerRadius = UDim.new(0, b[6]) })
+	local m, kind = q and q.model, q and q.kind
+	if on and (on.model ~= m or on.kind ~= kind) then
+		handle:remove()
+		handle, on = nil, nil
 	end
-	return f
+	if q and not on then
+		local mine = { model = m, kind = kind }
+		on = mine
+		handle = Use.add("take", {
+			part = m.Torso, verb = kind == "knife" and "KNIFE" or "GRAB", reach = REACH + 2, cone = 60, rank = 12,
+			test = function()
+				return on == mine
+			end,
+			press = function()
+				press()
+			end,
+		})
+	end
 end
-local HAND = bars("Hand", { { 7.4, 12, 5.4, 14, 0, 2.7 }, { 13.8, 10.6, 5.4, 16, 0, 2.7 }, { 20.2, 10.6, 5.4, 16, 0, 2.7 }, { 26.6, 12, 5.4, 14, 0, 2.7 }, { 17, 25.2, 24.6, 8, 0, 4 }, { 13.6, 20, 17, 5.4, -14, 2.7 } }) -- a fist that holds something
-local BLADE = bars("Blade", { { 20.4, 13.6, 6.4, 18, 45, 1 }, { 26.6, 7.4, 3.6, 10, 45, 1.8 }, { 24.2, 8.6, 3.4, 11, 45, 1.7 }, { 13.4, 20.6, 13, 2.8, 45, 1 }, { 8.4, 25.6, 4.8, 13, 45, 2 } })
-if not touch then
-	new("TextLabel", button, { Name = "Key", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), FontFace = FONT, TextSize = 26, TextColor3 = WHITE, Text = "F" })
-end
-local shown = nil
-local function show(kind)
-	if shown ~= kind then
-		shown = kind
-		gui.Enabled = kind ~= nil
-		if kind then
+if not REAL then
+	local WHITE, DARK = Color3.fromRGB(233, 230, 225), Color3.fromRGB(28, 32, 28)
+	local function new(class, parent, props)
+		local o = Instance.new(class)
+		for k, v in pairs(props) do
+			o[k] = v
+		end
+		o.Parent = parent
+		return o
+	end
+	local touch = UIS.TouchEnabled
+	local D = touch and 76 or 58
+	local gui = new("ScreenGui", player:WaitForChild("PlayerGui"), { Name = "TakedownPrompt", ResetOnSpawn = false, ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets, DisplayOrder = 6, Enabled = false })
+	local FONT = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
+	local button = new("TextButton", gui, {
+		Name = "Grab", Text = "", AutoButtonColor = false, Active = true, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(D, D), BorderSizePixel = 0,
+		Position = touch and UDim2.new(1, -164, 1, -202) or UDim2.new(0.5, 0, 0.72, 0), BackgroundColor3 = DARK, BackgroundTransparency = 0.35,
+	})
+	new("UICorner", button, { CornerRadius = UDim.new(0.5, 0) })
+	new("UIStroke", button, { Color = Color3.new(1, 1, 1), Transparency = 0.1, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+	local word = new("TextLabel", button, { Name = "Word", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), FontFace = FONT, TextSize = touch and 15 or 13, TextColor3 = WHITE, Text = "GRAB" })
+	local shown = nil
+	plain = function(kind)
+		if shown ~= kind then
+			shown = kind
+			gui.Enabled = kind ~= nil
 			word.Text = kind == "knife" and "KNIFE" or "GRAB"
-			HAND.Visible, BLADE.Visible = kind == "choke", kind == "knife"
 		end
 	end
+	button.InputBegan:Connect(function(i)
+		if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
+			press()
+		end
+	end)
+	UIS.InputBegan:Connect(function(i, typed)
+		if not typed and i.KeyCode == Enum.KeyCode.E then
+			press()
+		end
+	end)
 end
 
 local cand, room = nil, { at = -9 } -- the man who could be grabbed now; the last look at the room around him
 local told = -9
 local function seek(now)
 	local c, root, hum = me()
-	for _, m in ipairs(folder:GetChildren()) do
+	for _, m in ipairs(men) do
 		local s, st = since[m], m:GetAttribute("State")
 		if not s then
 			since[m] = { st, -99 } -- how long he is like that nobody knows: long
@@ -269,7 +299,7 @@ local function seek(now)
 	local best, far
 	local sneaks = false -- crouched, a few steps behind somebody: the server hears of it before I am so near that he would feel me
 	if kind then
-		for _, m in ipairs(folder:GetChildren()) do
+		for _, m in ipairs(men) do
 			local his = m:FindFirstChild("HumanoidRootPart")
 			local way = his and (his.Position - root.Position) * FLAT or ZERO
 			if way.Magnitude > 0.1 and way.Magnitude < 7.5 and player:GetAttribute("Crouch") and his.CFrame.LookVector:Dot(-way.Unit) < BEHIND then
@@ -292,7 +322,7 @@ local function seek(now)
 	if cand and now - cand.at > 0.12 then -- it does not flicker
 		cand = nil
 	end
-	show(cand and cand.kind)
+	show(cand)
 	Arms.ready = cand and 1 or 0 -- the hands come up
 	Arms.near = best and math.clamp((far - 0.65) / 1.85, 0.45, 1) or 1 -- right behind his back: hands smaller and nearer to the eye, or they would be inside of him
 	if (cand or sneaks) and now - told > 0.35 then
@@ -302,6 +332,10 @@ local function seek(now)
 end
 folder.ChildRemoved:Connect(function(m)
 	since[m] = nil
+	local i = table.find(men, m)
+	if i then
+		table.remove(men, i)
+	end
 end)
 
 -- ===== the picture =====
@@ -347,6 +381,97 @@ local function body(j, get) -- his six blocks (world) into his joints
 	j.last = get
 end
 
+-- ----- what he holds. Every thing in a hand has a joint `Grip` on that arm -----
+local LONG = 2.4 -- studs: longer things hang on a strap, shorter ones fall
+local function thingsOf(m) -- { grip, thing (Model or part), long }
+	local list = {}
+	for _, d in ipairs(m:GetDescendants()) do
+		if d.Name == "Grip" and d:IsA("JointInstance") and d.Part0 and d.Part1 and (d.Part0.Name == "Right Arm" or d.Part0.Name == "Left Arm") then
+			local thing = d.Part1
+			while thing.Parent ~= m and thing.Parent do
+				thing = thing.Parent
+			end
+			local size = thing:IsA("Model") and thing:GetExtentsSize() or thing:IsA("BasePart") and thing.Size or ZERO
+			list[#list + 1] = { grip = d, arm = d.Part0, hand = d.Part0.Name == "Right Arm" and "ra" or "la", thing = thing, long = math.max(size.X, size.Y, size.Z) > LONG }
+		end
+	end
+	return list
+end
+local function hide(thing, on)
+	for _, d in ipairs(thing:GetDescendants()) do
+		if d:IsA("BasePart") or d:IsA("Decal") then
+			d.LocalTransparencyModifier = on and 1 or 0
+		end
+	end
+	if thing:IsA("BasePart") then
+		thing.LocalTransparencyModifier = on and 1 or 0
+	end
+end
+local function falls(j, q) -- his hand opens: a copy drops, the thing itself is only hidden, so he has it again if he gets loose
+	local copy = q.thing:Clone()
+	local list = copy:GetDescendants()
+	table.insert(list, copy)
+	local heavy
+	for _, d in ipairs(list) do
+		if d:IsA("JointInstance") and not (d.Part0 and d.Part1 and d.Part0:IsDescendantOf(copy) and d.Part1:IsDescendantOf(copy)) or d:IsA("Light") or d:IsA("LuaSourceContainer") then
+			d:Destroy()
+		elseif d:IsA("BasePart") then
+			d.Anchored, d.CanTouch, d.CanQuery, d.Massless, d.LocalTransparencyModifier = false, false, false, false, 0
+			d.CanCollide = d.Transparency < 1 or d == (copy:IsA("Model") and copy.PrimaryPart)
+			pcall(function()
+				d.CollisionGroup = "GunDebris"
+			end)
+			heavy = heavy or d
+		end
+	end
+	hide(q.thing, true)
+	if not heavy then
+		copy:Destroy()
+		return
+	end
+	copy.Name = "Dropped"
+	copy.Parent = workspace:FindFirstChild("Loose") or workspace
+	q.copy = copy
+	heavy = copy:IsA("Model") and copy.PrimaryPart or heavy
+	heavy.AssemblyLinearVelocity = j.H:VectorToWorldSpace(V3(q.hand == "ra" and 1.6 or -1.6, 0.5, -1.2)) -- beside him, away from my feet
+	heavy.AssemblyAngularVelocity = V3(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 7
+	Debris:AddItem(copy, 12)
+end
+local function open(j) -- both hands open: rifles on the strap, everything else on the ground
+	for _, q in ipairs(j.things) do
+		if q.grip.Parent and q.thing.Parent then
+			if q.long and not j.sling then
+				local gun = j.last[q.hand] * q.grip.C0
+				q.grip.Part0 = j.model.Torso
+				j.sling = { grip = q.grip, arm = q.arm, hand = q.hand, from = j.last.torso:Inverse() * gun, t = 0 }
+				q.grip.C0 = j.sling.from -- in the same picture, or the rifle jumps to the side for one
+			else
+				falls(j, q)
+			end
+		end
+	end
+end
+local function again(j, blocks) -- he got loose: he has his things back. blocks = where he is now, nil = the hand just gets it
+	for _, q in ipairs(j.things) do
+		if q.copy then
+			q.copy:Destroy()
+			q.copy = nil
+			if q.thing.Parent then
+				hide(q.thing, false)
+			end
+		end
+	end
+	local s = j.sling
+	if s and s.grip.Parent and s.arm.Parent then -- at the place where it hangs: who draws him brings it up from there
+		local gun = s.grip.C0
+		s.grip.Part0 = s.arm
+		if blocks then
+			s.grip.C0 = blocks[s.hand]:Inverse() * (blocks.torso * gun)
+		end
+	end
+	j.sling = nil
+end
+
 local EFFORTS = { { "twist", 0.80, 1 }, { "sag", 1.24, 0.9 }, { "buck", 1.78, 0.6 } }
 local function effortsOf(kind, mild, known)
 	local p = {}
@@ -374,20 +499,6 @@ local function effortsOf(kind, mild, known)
 end
 
 -- ----- my side: taking everything, giving it back -----
-local function pack(on) -- the row of tools and the buttons
-	pcall(function()
-		if not on then
-			job.bag = StarterGui:GetCoreGuiEnabled(Enum.CoreGuiType.Backpack)
-			StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
-		elseif job.bag then
-			StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, true)
-		end
-	end)
-	local hud = player.PlayerGui:FindFirstChild("HitHUD")
-	if hud then
-		hud.Enabled = on
-	end
-end
 local function leave(j) -- everything of mine back to the player: legs under the eye, view, hands. His body may still be on its way down
 	if j.left then
 		return
@@ -426,8 +537,7 @@ local function leave(j) -- everything of mine back to the player: legs under the
 		root.AssemblyLinearVelocity = ZERO
 		root.Anchored = false
 	end
-	pack(true)
-	if touch or not j.crouched then
+	if UIS.TouchEnabled or not j.crouched then
 		player:SetAttribute("Crouch", false) -- a thumb that still lies on CROUCH says so again at once (HitHUD)
 	end
 	local flat = dir * FLAT
@@ -464,7 +574,7 @@ local function letGo(j, refused) -- I was shot, or it did not count: my arms fly
 		remote:FireServer("free", j.model, place)
 	end
 	j.place, j.from = place, j.last
-	Sound.play("cloth_struggle", nil, 1.2)
+	Sound.play("cloth_struggle", nil, 0.6)
 	if not j.token.alive then
 		leave(j)
 	end
@@ -527,47 +637,43 @@ local function begin(j) -- the hands are free: from here on the table runs
 			Sound.scuff(j.his)
 		end)
 	end
-	at(0.30, function() -- his hand opens
-		if j.grip then
-			local gun = j.last.ra * j.grip.C0
-			j.grip.Part0 = m.Torso
-			j.sling = { from = j.last.torso:Inverse() * gun, t = 0 }
-			j.grip.C0 = j.sling.from -- in the same picture, or the rifle jumps to the side for one
-		end
+	at(0.30, function()
+		open(j)
 	end)
 	if j.kind == "choke" then
-		sound(0.25, "cloth_grab", true, 0.9)
-		sound(0.40, "leather_creak", false, 0.5)
+		sound(0.25, "cloth_grab", true, 0.75)
+		sound(0.45, "leather_creak", false, 0.2)
 		if j.plan.pull < 1 then
-			sound(0.50, "fight_block", true, 1)
+			sound(0.50, "fight_block", true, 0.8)
 		end
 		for _, t in ipairs({ 0.56, 0.68, 0.96, 1.20 }) do
 			scuff(t)
 		end
-		sound(0.61, "cloth_grab", false, 0.5)
-		sound(0.72, "cloth_struggle", false, 0.6)
+		sound(0.61, "cloth_grab", false, 0.35)
+		sound(0.72, "cloth_struggle", false, 0.3)
+		sound(1.50, "leather_creak", false, 0.2)
 		for _, e in ipairs(run.plan) do -- the efforts run on real seconds
 			if e[1] ~= "late" then
 				local t = e[2] + run.rush - run.K.rush
 				list[#list + 1] = { t + 0.05, function()
-					Sound.play("cloth_struggle", nil, 0.6 + 0.5 * e[3])
+					Sound.play("cloth_struggle", nil, 0.25 + 0.2 * e[3])
 				end }
 			end
 		end
-		sound(2.74, "fight_fall", false, 0.6)
-		sound(3.20, "fight_fall", false, 1)
+		sound(2.74, "fight_fall", false, 0.35)
+		sound(3.20, "fight_fall", false, 0.5)
 		scuff(3.22)
 		at(3.34, function()
 			j.ends = true
 		end)
 	else
-		sound(0.23, "cloth_grab", true, 0.9)
-		sound(0.30, "knife_out", true, 0.4)
+		sound(0.23, "cloth_grab", true, 0.75)
+		sound(0.30, "knife_out", true, 0.25)
 		scuff(0.50)
 		scuff(0.60)
-		sound(0.575, "knife_pull", true, 1)
-		sound(1.18, "fight_fall", false, 0.6)
-		sound(1.62, "fight_fall", false, 1)
+		sound(0.575, "knife_pull", true, 0.45)
+		sound(1.18, "fight_fall", false, 0.35)
+		sound(1.62, "fight_fall", false, 0.5)
 		scuff(1.64)
 		at(1.75, function()
 			j.ends = true
@@ -589,13 +695,10 @@ end
 local function fail(j, err) -- a mistake in the middle of it: everything goes back to the player and to him at once, nobody stays stuck
 	warn("Takedown", err)
 	pcall(leave, j)
-	pack(true)
 	if j.root.Parent then
 		j.root.Anchored = false
 	end
-	if j.sling and j.model.Parent then
-		j.grip.Part0 = j.model:FindFirstChild("Right Arm")
-	end
+	pcall(again, j)
 	if j.token.alive then
 		j.token:free()
 	end
@@ -633,7 +736,7 @@ local function cam(dt) -- Control asks for my view while it is mine
 	end
 	return cf, fov
 end
-local function press()
+press = function()
 	local c, root, hum = me()
 	local now = os.clock()
 	local q = cand
@@ -656,9 +759,7 @@ local function press()
 	if not joints.torso then
 		return
 	end
-	local ak = m:FindFirstChild("AKM")
-	local handle = ak and ak.PrimaryPart
-	local j = { model = m, kind = kind, his = his, root = root, joints = joints, grip = handle and handle:FindFirstChild("Grip"), plan = room.plan, phase = "wait", wires = {}, wait = 0, t = 0,
+	local j = { model = m, kind = kind, his = his, root = root, joints = joints, things = thingsOf(m), plan = room.plan, phase = "wait", wires = {}, wait = 0, t = 0,
 		first = workspace.CurrentCamera.CFrame, start = root.CFrame, known = late(m), close = Arms.near, crouched = player:GetAttribute("Crouch") == true, gun = tool ~= nil and kind ~= "knife" }
 	j.token = Control.take("takedown", THINGS, { tag = kind, cam = cam, keep = kind == "knife", noStick = true, longest = 9, lost = function()
 		if job == j then
@@ -679,7 +780,6 @@ local function press()
 	root.Anchored = true
 	remote:FireServer("start", m, kind)
 	player:SetAttribute("Sprint", false)
-	pack(false)
 	local health = hum.Health
 	table.insert(j.wires, hum.HealthChanged:Connect(function(h) -- shot: it breaks off, until he is gone. The knife is too quick for that
 		local less = h < health
@@ -695,32 +795,12 @@ local function press()
 			letGo(j)
 		end
 	end))
-	table.insert(j.wires, c.ChildAdded:Connect(function(x) -- a key of the tool row in the middle of it
-		if x:IsA("Tool") and x ~= tool then
-			task.defer(function()
-				if job == j and not j.left then
-					hum:UnequipTools()
-				end
-			end)
-		end
-	end))
 end
 remote.OnClientEvent:Connect(function(what, m)
 	if what == "no" and job and job.model == m then
 		letGo(job, true)
 	end
 end)
-button.InputBegan:Connect(function(i)
-	if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
-		press()
-	end
-end)
-UIS.InputBegan:Connect(function(i, typed)
-	if not typed and i.KeyCode == Enum.KeyCode.F then
-		press()
-	end
-end)
-
 -- ===== every frame =====
 local opts = {}
 local function drawMine(j) -- my arms and the knife, after the view is set
@@ -754,7 +834,7 @@ local function swing(j, dt) -- the rifle on its strap
 	if s then
 		s.t += dt
 		local u = smooth(s.t / 0.28)
-		j.grip.C0 = s.from:Lerp(SLING, u) * CFrame.Angles(0, 0, 0.22 * math.exp(-3 * s.t) * math.sin(s.t * 10) * u)
+		s.grip.C0 = s.from:Lerp(SLING * s.grip.C1, u) * CFrame.Angles(0, 0, 0.22 * math.exp(-3 * s.t) * math.sin(s.t * 10) * u)
 	end
 end
 local function stepPlay(j, dt)
@@ -825,11 +905,7 @@ local function stepOff(j, dt)
 	swing(j, dt)
 	if u > 0.35 and ((j.his.Position - j.place.Position).Magnitude < 0.6 or u > 1.2) then -- the server has put him there
 		job = nil
-		if j.sling then -- his hand has the rifle again, at the place where it hangs (SoldierAnim brings it up from there)
-			local gun = T * j.grip.C0
-			j.grip.Part0 = j.model["Right Arm"]
-			j.grip.C0 = now.ra:Inverse() * gun
-		end
+		again(j, now)
 		Grabbed.give(j.model, "takedown")
 	end
 end

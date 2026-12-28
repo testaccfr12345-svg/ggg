@@ -34,3 +34,37 @@ def shadow(tri, P, N, rays=24, R=1.3, r=.22):
 def border(P, g, first, seg):
     P, seg = np.ascontiguousarray(P, np.float32), np.ascontiguousarray(seg, np.float32); g, first = np.ascontiguousarray(g, np.int32), np.ascontiguousarray(first, np.int32); n = len(P); d, d2 = np.empty(n, np.float32), np.empty(n, np.float32); w, w2 = np.empty(n, np.int32), np.empty(n, np.int32)
     lib.border(I(n), V(P), V(g), V(first), V(seg), V(d), V(w), V(d2), V(w2)); return d, w, d2, w2
+
+
+def pack(pieces, S=1024, margin=3, start=None, show=True):
+    """pieces = [triangles (n,3,2) in studs]. Returns (scale, [(quarter turns, x, y)]): pixel = turned(p) * scale + (x, y). Big pieces first, small ones fall into the gaps"""
+    lib.place_piece.restype = I; W = (S + 63) // 64; area = [np.abs((t[:, 1, 0] - t[:, 0, 0]) * (t[:, 2, 1] - t[:, 0, 1]) - (t[:, 1, 1] - t[:, 0, 1]) * (t[:, 2, 0] - t[:, 0, 0])).sum() / 2 for t in pieces]
+    turned = lambda t, q: t if q == 0 else np.stack([-t[..., 1], t[..., 0]], -1) if q == 1 else -t if q == 2 else np.stack([t[..., 1], -t[..., 0]], -1)
+    ext = [np.ptp(t.reshape(-1, 2), axis=0) for t in pieces]; order = sorted(range(len(pieces)), key=lambda i: -(max(ext[i]) * 1.0 + min(ext[i]) * 2.0)); pad = margin / 2
+
+    def mask(t, k, q):
+        p = turned(t, q) * k; lo = p.reshape(-1, 2).min(0) - pad; w, h = np.ceil(p.reshape(-1, 2).max(0) + pad - lo).astype(int) + 1
+        if w > S or h > S: return None
+        r = raster(int(w), int(h), p - lo, None, grow=pad)['id'] >= 0; b = np.zeros((h, W * 64), np.uint8); b[:, :w] = r; m = np.packbits(b, axis=1, bitorder='little').view(np.uint64).reshape(h, W).copy(); return m, int(w), int(h), lo
+
+    def attempt(k):
+        occ = np.zeros((S, W), np.uint64); out = [None] * len(pieces); x, y = ctypes.c_int(), ctypes.c_int()
+        for i in order:
+            best = None
+            for q in ((0, 1, 2, 3) if area[i] * k * k > 1500 else (0, 1)):
+                m = mask(pieces[i], k, q)
+                if m is None: continue
+                if lib.place_piece(I(S), V(occ), I(m[1]), I(m[2]), V(m[0]), ctypes.byref(x), ctypes.byref(y), I(0)):
+                    c = (y.value + m[2]) * 1.0 + x.value * .02
+                    if best is None or c < best[0]: best = (c, q, m)
+            if best is None: return None
+            _, q, m = best; lib.place_piece(I(S), V(occ), I(m[1]), I(m[2]), V(m[0]), ctypes.byref(x), ctypes.byref(y), I(1)); out[i] = (q, x.value - m[3][0], y.value - m[3][1])
+        return out
+    k = start or (S * S * .80 / max(sum(area), 1e-9)) ** .5; good = None; lo, hi = 0, None
+    for _ in range(12):
+        o = attempt(k)
+        if o: good = (k, o); lo = k; k = k * 1.05 if hi is None else (lo + hi) / 2
+        else: hi = k; k = k * .95 if not lo else (lo + hi) / 2
+        if lo and hi and hi / lo < 1.012: break
+    if show: print('packed', len(pieces), 'pieces, filled', round(sum(area) * good[0] ** 2 / S / S, 3), 'scale', round(good[0], 1), flush=True)
+    return good

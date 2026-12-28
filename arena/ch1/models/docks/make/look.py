@@ -1,5 +1,5 @@
 # Looks at finished models without an engine: the FBX files as tools/meshes.py reads them for the game, the pictures of models.json, one lamp with shadow.
-# look.py OUT.jpg [w=900 h=600 cols=1 ss=1.5 man night check open clay dist=1 fov=30] Name[@skin][:yaw[:pitch[:zoom]]] ...      check: faces seen from behind are magenta. Name!x,y,z,lx,ly,lz[,fov] = free camera
+# look.py OUT.jpg [w=900 h=600 cols=1 ss=1.5 man night check open clay dist=1 fov=30] Name[~pose][@skin][:yaw[:pitch[:zoom]]] ...      check: faces seen from behind are magenta. Name!x,y,z,lx,ly,lz[,fov] = free camera
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import base
@@ -30,7 +30,7 @@ def turn(axis, deg):
 def model(name, open_=0., skin=None, pose=None):
     """[(pos, nrm, uv, how)] in model space. open_ = how far doors are open (0..1)"""
     if name[0] == '#':
-        z = np.load(f'{base.WORK}/draft_{name[1:]}.npz'); n = sorted({k.split('|')[0] for k in z}); c = [(150, 150, 150), (120, 140, 160), (160, 135, 110), (120, 150, 125), (150, 120, 130)]; T = [(z[k + '|pos'], z[k + '|nrm'], z[k + '|uv'], {'color': (40, 60, 70) if k.startswith('Glass') else c[i % 5], 'rough': .45, 'mesh': k}) for i, k in enumerate(n)]; lo, hi = box_of(T); return T, {'size': (hi - lo).tolist(), 'triangles': sum(len(t[0]) for t in T)}
+        z = np.load(f'{base.WORK}/draft_{name[1:]}.npz'); n = sorted({k.split('|')[0] for k in z}); c = [(150, 150, 150), (120, 140, 160), (160, 135, 110), (120, 150, 125), (150, 120, 130)]; T = [(z[k + '|pos'], z[k + '|nrm'], z[k + '|uv'], {'color': (40, 60, 70) if k.startswith('Glass') else c[i % 5], 'rough': .45, 'mesh': k, 'surf': z[k + '|surf']}) for i, k in enumerate(n)]; lo, hi = box_of(T); return T, {'size': (hi - lo).tolist(), 'triangles': sum(len(t[0]) for t in T)}
     d = base.load_list(); e = next(m for m in d['models'] if m['name'] == name); f = f"{OUT}/{e['file']}"
     if f not in _g: _g[f] = MS.read_fbx(f)
     out = []; H = {h['mesh']: h for h in e.get('hinges', [])}; sk = (e.get('skins') or {}).get(skin, {}) if skin else {}
@@ -38,8 +38,8 @@ def model(name, open_=0., skin=None, pose=None):
     for p in _g[f]:
         how = dict(e['meshes'][p['name']]); pos, nrm = p['pos'].copy(), p['nrm'].copy(); o = (pos.reshape(-1, 3).min(0) + pos.reshape(-1, 3).max(0)) / 2; err = np.abs(o - how['offset']).max(); assert err < .01, (name, p['name'], 'place in file and list differ', o, how['offset'])
         if how.get('set') in sk: how['set'] = sk[how['set']]
-        h = H.get(p['name']); k = (pose or {}).get(p['name'], open_)
-        if h and k:
+        h = H.get(p['name']); k = (pose or {}).get(p['name'], 0.) if pose else open_
+        if h and k and not h.get('spin'):
             if h.get('slide'): pos += np.array(h['axis'], float) * h['open'] * k
             else: R = turn(h['axis'], h['open'] * k); a = np.array(h['at'], float); pos = (pos - a) @ R.T + a; nrm = nrm @ R.T
         how['tex'] = d['textures'].get(how.get('set'), {}); how['mesh'] = p['name']; out.append((pos, nrm, p['uv'] * [1, -1] + [0, 1], how))   # v up
@@ -114,7 +114,10 @@ def render(things, W, H, eye, look, fov=30, ss=1.5, night=False, check=False, gr
             if lp.get('dir'): dd = np.array(lp['dir'], float) / np.linalg.norm(lp['dir']); a_ *= step_(-(l @ dd), math.cos(math.radians(lp['angle'] / 2)), math.cos(math.radians(lp['angle'] / 2 * .7)))
             out += lamp(l, lin(np.array(lp['color']) / 255.) * lp['bright'], a_)
         rv = 2 * (n * v).sum(1, keepdims=True) * n - v; F = .04 + (np.maximum(1 - Ro, .04) - .04) * (1 - np.clip((n * v).sum(1), 0, 1)) ** 5; sk = np.clip(rv[:, 1] * .5 + .5, 0, 1); out += (F * (1 - Ro * .7) * (.55 if not night else .05))[:, None] * (.2 + .8 * sk[:, None]); out = out * expo; out = np.where(Em[:, None] > 0, C * np.maximum(Em, 1)[:, None], out)
-        if check: out[bf] = [1.5, 0, 1.2]
+        if check:
+            out[bf] = [1.5, 0, 1.2]; cnt = {}; off = np.cumsum([0] + [len(t[0]) for t in things_]); own = keep_[s[bf]]; pp_ = pt[bf]
+            for a_, b_ in zip(own, pp_): t_ = things_[b_][3]; k_ = t_.get('mesh', '?') + '/' + (str(t_['surf'][a_ - off[b_]]) if 'surf' in t_ else ''); cnt[k_] = cnt.get(k_, 0) + 1
+            print('   seen from behind:', {k_: v_ for k_, v_ in sorted(cnt.items(), key=lambda q: -q[1])[:8] if v_ > 60})
         O = img[m]; img[m] = O * (1 - A[:, None]) + out * A[:, None]
         if zb is None: Z[m] = q['zb'][m]
     layer(S, solid)
@@ -141,7 +144,7 @@ if __name__ == '__main__':
         else: names.append(a)
     W, H, n = int(o['w']), int(o['h']), int(o['cols']); S = Image.new('RGB', (W * n, H * ((len(names) + n - 1) // n)))
     for i, a in enumerate(names):
-        a, _, free = a.partition('!'); free = [float(x) for x in free.split(',')] if free else None; q = a.split(':'); nm, _, skin = q[0].partition('@'); op = nm.endswith('+'); nm = nm.rstrip('+'); v = [float(x) for x in q[1:]]; T, e = model(nm, 1. if op or 'open' in flags else 0., skin or None); lo, hi = box_of(T); T2 = T + (man(hi[0] + 1.8, 0 if lo[1] > -.5 else lo[1], (lo[2] + hi[2]) / 2) if 'man' in flags else []); shift = -min(0, lo[1])
+        a, _, free = a.partition('!'); free = [float(x) for x in free.split(',')] if free else None; q = a.split(':'); nm, _, skin = q[0].partition('@'); nm, _, po = nm.partition('~'); op = nm.endswith('+'); nm = nm.rstrip('+'); po = next(m for m in base.load_list()['models'] if m['name'] == nm)['poses'][po.replace('_', ' ')] if po else None; v = [float(x) for x in q[1:]]; T, e = model(nm, 1. if op or 'open' in flags else 0., skin or None, po); lo, hi = box_of(T); T2 = T + (man(hi[0] + 1.8, 0 if lo[1] > -.5 else lo[1], (lo[2] + hi[2]) / 2) if 'man' in flags else []); shift = -min(0, lo[1])
         if shift > .01 or lo[1] > .3: T2 = [(p - [0, lo[1], 0], a_, b, c) for p, a_, b, c in T2]
         eye, c = orbit(T2, W, H, *(v + [35, 16, 1.][len(v):]), fov=o['fov']); eye, c, fo = (np.array(free[:3]), np.array(free[3:6]), (free + [70])[6]) if free else (eye, c, o['fov']); lamps = [dict(at=c + np.array([-.5, 1.1, -.9]) * np.linalg.norm(hi - lo), range=60, color=(255, 214, 170), bright=2.4)] if 'night' in flags else ()
         im = render(T2, W, H, eye, c, fo, o['ss'], 'night' in flags, 'check' in flags, 'noground' not in flags, 'clay' in flags, lamps); d = ImageDraw.Draw(im); d.text((6, 4), f"{nm}  {' x '.join('%.1f' % x for x in e['size'])}  {e['triangles']} tri", fill=(255, 235, 150)); S.paste(im, ((i % n) * W, (i // n) * H))

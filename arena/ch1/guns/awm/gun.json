@@ -1,0 +1,11 @@
+{
+ "gun": "AWM", "model": "GunAWM", "view": "AWM_Viewmodel",
+ "note": "studs, model space: 0 = bore above the trigger, -Z = barrel. grip = middle of the right hand = 0 of the part Gun in the viewmodel. joints = parts with a Motor6D of their name, on = parts that hang on another one, skins = picture set of every part",
+ "grip": [0, -0.255, 0.136],
+ "muzzle": [0, 0, -2.637],
+ "port": [0.040, 0.010, -0.318],
+ "joints": ["Bolt", "Shroud", "Magazine", "Trigger"],
+ "on": {"Rounds": "Magazine"},
+ "skins": {"Stock": "AWM_A", "Magazine": "AWM_A", "Rounds": "AWM_A", "Bolt": "AWM_A", "Shroud": "AWM_A", "Trigger": "AWM_A", "Metal": "AWM_B", "Scope": "AWM_B", "Lens": "AWM_B"},
+ "case": {"name": "Casing338", "model": "Case338"}
+}

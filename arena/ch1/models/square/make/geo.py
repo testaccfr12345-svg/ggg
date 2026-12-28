@@ -305,12 +305,12 @@ class Shape:
             s.face([n1 + i for i in range(len(p))][::-1], [tuple(a) for a in q][::-1], c2, m, flat)
         s._share = None; return s
 
-    def grid(s, fn, nu, nv, mat, two=False, dens=1.0, share=None, sw=False, back=None, nfn=None, thick=0):
+    def grid(s, fn, nu, nv, mat, two=False, dens=1.0, share=None, sw=False, back=None, nfn=None, thick=0, chart=None):
         """sheet: fn(u, v) gives the point, u and v from 0 to 1; seen from the side where u to v runs against the clock"""
         if share: s.share(share)
         p = np.array([[fn(i / nu, j / nv) for i in range(nu + 1)] for j in range(nv + 1)], float)
         U = np.linalg.norm(np.diff(p, axis=1), axis=2).sum(1).mean(); V = np.linalg.norm(np.diff(p, axis=0), axis=2).sum(0).mean(); U, V = max(U, 1e-3), max(V, 1e-3)
-        n0 = s._pts(p.reshape(-1, 3), (0, 0, 0), None); w = nu + 1; ch = s._swatch(mat) if sw else s.chart(U, V, mat, dens); a, b = (1, 1) if sw else (U, V)
+        n0 = s._pts(p.reshape(-1, 3), (0, 0, 0), None); w = nu + 1; ch = chart if chart is not None else s._swatch(mat) if sw else s.chart(U, V, mat, dens); a, b = (1, 1) if sw or chart is not None else (U, V); mat = s.atlas.c[chart]['mat'] if chart is not None else mat
         N = None if nfn is None else [[tuple(unit(nfn(i / nu, j / nv))) for i in range(nu + 1)] for j in range(nv + 1)]
         if thick:
             nn = np.zeros_like(p); du = np.gradient(p, axis=1); dv = np.gradient(p, axis=0); nn = np.cross(du, dv); nn /= np.maximum(np.linalg.norm(nn, axis=2, keepdims=True), 1e-9)
@@ -454,4 +454,26 @@ def soft(s, at, size, mat, n=6, p=4.0, fn=None, rot=None, dens=1.0, share=None, 
     s._share = None; return s
 
 
-Shape.plate, Shape.pit, Shape.soft = plate, pit, soft
+def loft(s, rings, mat, caps='ab', dens=1.0, share=None, capmat=None, sw=False, sym=1, flat=False):
+    """skin over closed outlines (same number of points, each running against the clock seen against the way of travel)"""
+    if share: s.share(share)
+    r = [np.asarray(q, float) for q in rings]; n = len(r[0]); w = [np.linalg.norm(np.diff(np.vstack([q, q[:1]]), axis=0), axis=1) for q in r]; W = max(float(q.sum()) for q in w); around = np.concatenate([[0], np.cumsum(np.max(w, 0) / np.max(w, 0).sum())]) * W; ln = [0]
+    for a, b in zip(r, r[1:]): ln.append(ln[-1] + float(np.linalg.norm(b.mean(0) - a.mean(0))))
+    n0 = s._pts(np.vstack(r), (0, 0, 0), None); L = max(ln[-1], 1e-4); ch = s._swatch(mat) if sw else s.chart(L, W, mat, dens); k_ = (1 / L, 1 / W) if sw else (1, 1)
+    for i in range(len(r) - 1):
+        for j in range(n):
+            k = (j + 1) % n; a, b = n0 + i * n, n0 + (i + 1) * n; ids = [a + j, a + k, b + k, b + j]; uv = [(ln[i] * k_[0], around[j] * k_[1]), (ln[i] * k_[0], around[j + 1] * k_[1]), (ln[i + 1] * k_[0], around[j + 1] * k_[1]), (ln[i + 1] * k_[0], around[j] * k_[1])]; s.face(ids, uv, ch, mat, flat)
+    for c, q, i in (('a', r[0], 0), ('b', r[-1], len(r) - 1)):
+        if c not in caps: continue
+        nn = unit(sum(np.cross(q[j] - q[0], q[(j + 1) % n] - q[0]) for j in range(1, n - 1))); x = unit(q[1] - q[0]); y = np.cross(nn, x); p = np.stack([(q - q[0]) @ x, (q - q[0]) @ y], 1); p -= p.min(0); sz = np.maximum(p.max(0), 1e-4); m = capmat or mat; ch = s._swatch(m) if sw else s.chart(*sz, m, dens); m0 = s._pts(q, (0, 0, 0), None); ids = list(range(n)); f = [(tuple(p[j] / (sz if sw else 1))) for j in ids]
+        if c == 'a': s.face([m0 + j for j in ids[::-1]], f[::-1], ch, m)
+        else: s.face([m0 + j for j in ids], f, ch, m)
+    s._share = None; return s
+
+
+def ring(pts, at=(0, 0, 0), rot=None):
+    """outline (x, y) laid into space for loft: looks along +z of rot"""
+    R = I3 if rot is None else rot; return np.array([R @ np.array([p[0], p[1], 0.]) for p in pts]) + np.asarray(at, float)
+
+
+Shape.plate, Shape.pit, Shape.soft, Shape.loft = plate, pit, soft, loft

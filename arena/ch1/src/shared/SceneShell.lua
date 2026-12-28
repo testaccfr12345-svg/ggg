@@ -5,6 +5,7 @@
 -- shell:frame(bar, black, lids)   bar = share of the screen of one film bar, black and lids 0 to 1. Only what changes is written
 -- shell:close(how, free)          "end" | "skip" | "error" | "stop". free = what Control.free gets: { look = direction, blend = seconds, tool = name or false }
 -- shell:wait() -> how             sleeps until it is closed
+-- Shell.thumb(fn) -> connections  finger, mouse, stick: fn(Vector2 of degrees)   Shell.now() -> the open one   Shell.stop()
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInput = game:GetService("UserInputService")
@@ -269,6 +270,30 @@ function Shell.open(o)
 		listen(self)
 	end
 	return self
+end
+
+-- finger, mouse or stick while somebody may look around in a scene: fn(Vector2 in degrees, left and up are plus). Gives the connections
+function Shell.thumb(fn)
+	local last = {}
+	return {
+		UserInput.InputChanged:Connect(function(input)
+			local kind = input.UserInputType
+			if kind == Enum.UserInputType.Touch then
+				local p = Vector2.new(input.Position.X, input.Position.Y)
+				if last[input] then
+					fn((last[input] - p) * 0.12 * Control.lookSpeed)
+				end
+				last[input] = p
+			elseif kind == Enum.UserInputType.MouseMovement then
+				fn(Vector2.new(-input.Delta.X, -input.Delta.Y) * 0.06 * Control.lookSpeed)
+			elseif input.KeyCode == Enum.KeyCode.Thumbstick2 and input.Position.Magnitude > 0.15 then
+				fn(Vector2.new(-input.Position.X, input.Position.Y) * 1.4 * Control.lookSpeed)
+			end
+		end),
+		UserInput.InputEnded:Connect(function(input)
+			last[input] = nil
+		end),
+	}
 end
 
 function Shell.now()

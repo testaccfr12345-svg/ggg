@@ -1,0 +1,12 @@
+{
+ "gun": "M4A1", "model": "GunM4A1", "view": "M4A1_Viewmodel",
+ "note": "studs, model space: 0 = bore at the front face of the receiver, -Z = barrel. grip = middle of the right hand = 0 of the part Gun in the viewmodel. joints = parts with a Motor6D of their name, on = parts that hang on another one, skins = picture set of every part",
+ "grip": [0, -0.27217, 0.48392],
+ "muzzle": [0, 0, -1.125],
+ "port": [0.050, 0.0008, 0.1509],
+ "joints": ["Magazine", "BoltCarrier", "ChargingHandle", "DustCover", "Trigger", "Selector", "BoltCatch", "MagButton"],
+ "on": {"Rounds": "Magazine"},
+ "skins": {"Handguard": "M4_B", "Barrel": "M4_B", "Muzzle": "M4_B", "Foregrip": "M4_B", "Magazine": "M4_B", "Rounds": "M4_B", "Stock": "M4_B", "*": "M4_A"},
+ "glass": ["Glass"], "dot": "Dot",
+ "case": {"name": "Casing556", "model": "Case556"}
+}

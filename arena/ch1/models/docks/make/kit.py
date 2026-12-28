@@ -120,6 +120,7 @@ class Shape:
             for e, sg in ((0, -1), (N - 1, 1)):
                 q = tuple(range(e * n, e * n + n)); q = q if sg < 0 else q[::-1]; rr = (r[e] if isinstance(r, (list, tuple)) else r) or .1
                 f.append(q); uv.append([((L[-1] + rr * 1.2 if sg > 0 else -rr * 1.2) + rr * math.cos(6.2832 * i / n), rr * math.sin(6.2832 * i / n)) for i in range(n)])
+        if L[-1] * k > 9: s.n -= 1 if tag is None else 0; return s.cut(v, f, mat, True, uv, k, tag)
         return s.add(v, f, mat, True, uv, k, chart=c)
 
     def prism(s, poly, z0, z1, mat, at=(0, 0, 0), rot=None, plane='xy', k=1.0, tag=None, caps='zZ', side=True, smooth=True):
@@ -160,7 +161,24 @@ class Shape:
         x = (q[1] - q[0]).normalized(); n = x.cross(q[2] - q[0]).normalized(); y = n.cross(x)
         return s.add(q, [tuple(range(len(q)))], mat, smooth, [uv or [((p - q[0]).dot(x), (p - q[0]).dot(y)) for p in q]], k, tag)
 
-    def panel(s, outline, fn, mat, out, holes=(), lines=(), pts=(), uv=None, k=1.0, tag=None, inside=0., smooth=True):
+    def loft(s, rings, mat, closed=True, caps=(True, True), k=1.0, tag=None, smooth=True, capmat=None):
+        """skin over rings of points (all with the same number). It finds its direction itself: outwards. caps: first and last ring get a lid"""
+        n = len(rings[0]); v = [Vector(p) for r in rings for p in r]; m = len(rings); C = [sum((Vector(p) for p in r), Vector()) / n for r in rings]; f = []; uv = []; w = [[0.] for _ in rings]
+        for i, r in enumerate(rings):
+            for j in range(n): w[i].append(w[i][-1] + (Vector(r[(j + 1) % n]) - Vector(r[j])).length)
+        big = max(x[-1] for x in w) or 1; U = [sum(x[j] for x in w) / m for j in range(n + 1)]; L = [0.]
+        for a, b in zip(rings, rings[1:]): L.append(L[-1] + sum((Vector(q) - Vector(p)).length for p, q in zip(a, b)) / n)
+        for i in range(m - 1):
+            for j in range(n if closed else n - 1): f.append((i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j)); uv.append([(U[j], L[i]), (U[j + 1], L[i]), (U[j + 1], L[i + 1]), (U[j], L[i + 1])])
+        vote = 0
+        for q in f: c = sum((v[x] for x in q), Vector()) / 4; i = q[0] // n; vote += (v[q[1]] - v[q[0]]).cross(v[q[2]] - v[q[0]]).dot(c - (C[i] + C[i + 1]) / 2)
+        if vote < 0: f = [q[::-1] for q in f]; uv = [q[::-1] for q in uv]
+        s.add(v, f, mat, smooth, uv, k, None if tag is None else (tag, 's'))
+        for e, on in ((0, caps[0]), (m - 1, caps[1])):
+            if on: s.sheet(rings[e], capmat or mat, k=k, tag=None if tag is None else (tag, e), look=C[e] - C[1 if e == 0 else m - 2])
+        return s
+
+    def panel(s, outline, fn, mat, out, holes=(), lines=(), pts=(), uv=None, k=1.0, tag=None, inside=0., smooth=True, chart=None):
         """a sheet cut out of a smooth surface. fn(a, b) = point, outline / holes / lines (bends) in the flat numbers (a, b), out = direction it looks to (vector or function of the point).
         inside = moved against out by so much. Gives back the border of the outline and of every hole as [(a, b)...] in order, for the edges (see rim)"""
         from mathutils.geometry import delaunay_2d_cdt; V_ = []; E_ = []
@@ -168,8 +186,7 @@ class Shape:
             i0 = len(V_); V_.extend(Vector(p[:2]) for p in q); n = len(q); E_.extend((i0 + i, i0 + (i + 1) % n) for i in range(n if closed else n - 1))
         loop(outline, True); [loop(h, True) for h in holes]; [loop(l, False) for l in lines]; V_.extend(Vector(p) for p in pts)
         vs, _, fs, *_ = delaunay_2d_cdt(V_, E_, [], 0, 1e-5); C = lambda f: sum((vs[i] for i in f), Vector((0, 0))) / len(f); keep = [f for f in fs if inpoly(C(f), outline) and not any(inpoly(C(f), h) for h in holes)]
-        def at(a, b):
-            e = 1e-3; q = [Vector(fn(a + e, b)), Vector(fn(a - e, b)), Vector(fn(a, b + e)), Vector(fn(a, b - e))]; n = (q[0] - q[1]).cross(q[2] - q[3]).normalized(); p = Vector(fn(a, b)); o = Vector(out(p) if callable(out) else out); n = n if n.dot(o) > 0 else -n; return p - n * inside, n
+        at = lambda a, b: onsurf(fn, out, a, b, inside)
         used = sorted({i for f in keep for i in f}); no = {}; pos = []; nor = []
         for j, i in enumerate(used): p, n = at(*vs[i]); no[i] = j; pos.append(p); nor.append(n)
         F = []; U = []; uv = uv or (lambda a, b: (a, b))
@@ -178,7 +195,7 @@ class Shape:
             if g.length < 1e-9: continue
             if g.dot(nor[q[0]] + nor[q[1]] + nor[q[2]]) < 0: q = q[::-1]; f = f[::-1]
             F.append(q); U.append([uv(*vs[i]) for i in f])
-        n0 = len(s.f); s.add(pos, F, mat, smooth, U, k, tag)
+        n0 = len(s.f); s.add(pos, F, mat, smooth, U, k, tag, chart)
         if smooth:
             for i, q in enumerate(F): s.cn[n0 + i] = [nor[j] for j in q]
         cnt = {}
@@ -199,7 +216,15 @@ class Shape:
         for i in range(n if closed else n - 1):
             j = (i + 1) % n; d0, d1 = (B[i] - A[i]).length, (B[j] - A[j]).length; f.append((i, j, n + j, n + i)); uv.append([(w[i], 0), (w[i + 1], 0), (w[i + 1], d1), (w[i], d0)]); vote += (A[j] - A[i]).cross(B[i] - A[i]).dot(mid - (A[i] + A[j]) / 2 if isinstance(look, str) else Vector(look))
         if (vote > 0) != (look != 'out'): f = [q[::-1] for q in f]; uv = [q[::-1] for q in uv]
-        return s.add(A + B, f, mat, smooth, uv, k, tag)
+        return s.cut(A + B, f, mat, smooth, uv, k, tag)
+
+    def cut(s, v, f, mat, smooth, uv, k, tag=None, most=8.):
+        """long strip: several charts, so that it fits into the picture"""
+        part = [int(min(p[0] for p in u) * k / most) for u in uv]
+        if max(part) == 0: return s.add(v, f, mat, smooth, uv, k, tag)
+        base_ = len(s.v); s.v += [tuple(p) for p in v]; c = {}
+        for q, u, i in zip(f, uv, part): s.f.append(tuple(base_ + j for j in q)); s.uv.append([(a * k, b * k) for a, b in u]); s.m.append(mat); s.sm.append(smooth); s.ch.append(c.setdefault(i, None) or c.__setitem__(i, s.chart(None if tag is None else (tag, i))) or c[i]); s.k.append(k)
+        return s
 
     def join(s, o, at=(0, 0, 0), rot=None, scale=1, share=False, mirror=False):
         """other shape put at a place. share: uses the same piece of the picture as the last time this shape was joined"""
@@ -232,6 +257,14 @@ class Shape:
                 for j, w in enumerate(l): q[a + j] = P(*w)
             me.normals_split_custom_set([tuple(v) for v in q])
         return o
+
+
+def onsurf(fn, out, a, b, inside=0.):
+    """point and normal of a smooth surface fn(a, b), moved against the normal by inside"""
+    e = 1e-3; q = [Vector(fn(a + e, b)), Vector(fn(a - e, b)), Vector(fn(a, b + e)), Vector(fn(a, b - e))]; n = (q[0] - q[1]).cross(q[2] - q[3]).normalized(); p = Vector(fn(a, b)); o = Vector(out(p) if callable(out) else out); n = n if n.dot(o) > 0 else -n; return p - n * inside, n
+
+
+def offset(fn, out, d): return lambda a, b: onsurf(fn, out, a, b, d)[0]
 
 
 def inpoly(p, poly):
@@ -359,16 +392,32 @@ def smart(o, angle=50):
     uv[lp] = uv[lp] * k * kk[lp][:, None] + [o.get('wide', 0) + 1, 0]; me.uv_layers[0].data.foreach_set('uv', uv.ravel()); o['wide'] = float(uv[:, 0].max()) + 1
 
 
-def pack(obs, size=1024, margin=3, method='CONCAVE', weights=None, density=None):
-    """one square for all. weights = {name: factor}. Returns pixels per stud"""
-    x = 0
+def pack(obs, size=1024, margin=3, weights=None, fit=()):
+    """one square for all. weights = {name: factor}. fit = [(object, chart, other object, its chart)]: a door skin lies in the hole of its wall (both charts were drawn in the same numbers);
+    the hole is kept free by a face with the surface '_hole' that disappears afterwards. Returns pixels per stud"""
+    late = {(o.name, c) for o, c, r, rc in fit}; P_ = []; own = []; chs = {}
     for o in obs:
-        smart(o); me = o.data; a = np.empty(len(me.loops) * 2, np.float32); me.uv_layers[0].data.foreach_get('uv', a); a = a.reshape(-1, 2) * (weights or {}).get(o.name, 1); a[:, 0] += x - a[:, 0].min(); x = float(a[:, 0].max()) + 1; me.uv_layers[0].data.foreach_set('uv', a.ravel()); me.uv_layers.active_index = 0
-    A = arrays(obs[0]); activate(*obs); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(rotate=True, rotate_method='CARDINAL', scale=True, merge_overlap=True, margin_method='FRACTION', margin=margin / size, shape_method=method); bpy.ops.object.mode_set(mode='OBJECT')
-    out = {}
+        smart(o); a = arrays(o); chs[o.name] = c_ = np.empty(len(o.data.polygons), np.int32); o.data.attributes['chart'].data.foreach_get('value', c_); u = a['uv']['UVMap'].astype(float) * (weights or {}).get(o.name, 1)
+        for c in np.unique(a['chart']):
+            if (o.name, c) not in late: P_.append(u[a['chart'] == c]); own.append((o, int(c)))
+    k, at = fl.pack(P_, size, margin); by = {}
+    for (o, c), t in zip(own, at): by.setdefault(o.name, {})[c] = t
     for o in obs:
-        a = arrays(o); p = a['pos']; u = a['uv']['UVMap'] * size; A = np.linalg.norm(np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]), axis=1); e, f = u[:, 1] - u[:, 0], u[:, 2] - u[:, 0]; B = np.abs(e[:, 0] * f[:, 1] - e[:, 1] * f[:, 0]); out[o.name] = round(float(np.sqrt(np.median(B / np.maximum(A, 1e-9)))), 1)
-    print('pixels per stud', out, flush=True); return out
+        me = o.data; U = np.empty(len(me.loops) * 2, np.float32); me.uv_layers[0].data.foreach_get('uv', U); U = U.reshape(-1, 2).astype(float) * (weights or {}).get(o.name, 1); lc = np.empty(len(U), np.int32)
+        for p in me.polygons: lc[p.loop_start:p.loop_start + p.loop_total] = chs[o.name][p.index]
+        for c, (q, x, y) in by.get(o.name, {}).items(): i = lc == c; p = U[i]; p = p if q == 0 else np.stack([-p[:, 1], p[:, 0]], 1) if q == 1 else -p if q == 2 else np.stack([p[:, 1], -p[:, 0]], 1); U[i] = (p * k + [x, y]) / size
+        U[:, 1] = 1 - U[:, 1]; me.uv_layers[0].data.foreach_set('uv', U.astype(np.float32).ravel())
+    for o, c, r, rc in fit:
+        A = arrays(r); i = np.nonzero(A['chart'] == rc)[0]; La, Ua = A['uv']['L'][i].reshape(-1, 2), A['uv']['UVMap'][i].reshape(-1, 2); M, *_ = np.linalg.lstsq(np.c_[La, np.ones(len(La))], Ua, rcond=None); me = o.data; L = np.empty(len(me.loops) * 2, np.float32); me.uv_layers['L'].data.foreach_get('uv', L); L = L.reshape(-1, 2); U = np.empty(len(me.loops) * 2, np.float32); me.uv_layers['UVMap'].data.foreach_get('uv', U); U = U.reshape(-1, 2)
+        k = np.array([i for p in me.polygons if chs[o.name][p.index] == c for i in p.loop_indices]); U[k] = np.c_[L[k], np.ones(len(k))] @ M; me.uv_layers['UVMap'].data.foreach_set('uv', U.astype(np.float32).ravel())
+    if '_hole' in MATS:
+        for o in obs:
+            q = np.empty(len(o.data.polygons), np.int32); o.data.attributes['surf'].data.foreach_get('value', q); bad = q == MATS.index('_hole')
+            if bad.any(): drop(o, bad)
+    out = {}; px = 0
+    for o in obs:
+        a = arrays(o); p = a['pos']; u = a['uv']['UVMap'] * size; assert u.min() > -1 and u.max() < size + 1, (o.name, 'UV outside', u.min(), u.max()); A = np.linalg.norm(np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]), axis=1); e, f = u[:, 1] - u[:, 0], u[:, 2] - u[:, 0]; B = np.abs(e[:, 0] * f[:, 1] - e[:, 1] * f[:, 0]); d = np.sqrt(B / np.maximum(A, 1e-9)); i = np.argsort(d); w = np.cumsum(A[i]); out[o.name] = f'{d[i][np.searchsorted(w, w[-1] * .5)]:.0f}'; px += B.sum() / 2
+    print('pixels per stud (half of the area has more)', out, 'filled', round(px / size / size, 2), flush=True); return out
 
 
 def borders(o):
@@ -429,6 +478,7 @@ def load(name): reset(); bpy.ops.wm.open_mainfile(filepath=f'{WORK}/{name}.blend
 # ---------------------------------------------------------------- files
 def write(name, meshes, note='', collide=(), hinges=(), lights=(), tags=(), kind=None, pivot='middle of the foot', attrs=None, skins=None, poses=None, family='docks'):
     """meshes = {part: (object, how)}, how = {'set': 'DK_Van'} or {'color': [r,g,b], 'material': 'Neon' | 'Glass', 'transparency': t}. One FBX and one entry in models.json"""
+    hinges = [dict(h) for h in hinges]
     obs = []; info = {}; tot = 0; allv = []
     for pn, (o, how) in meshes.items():
         me = o.data; me.validate(clean_customdata=False); a = arrays(o)['pos'].reshape(-1, 3); allv.append(a); lo, hi = a.min(0), a.max(0); n = len(a) // 3; tot += n
@@ -450,7 +500,13 @@ def write(name, meshes, note='', collide=(), hinges=(), lights=(), tags=(), kind
     activate(*[q for *_, q in keep]); bpy.ops.object.origin_set(type='ORIGIN_GEOMETRY', center='BOUNDS'); os.makedirs(OUT, exist_ok=True)
     bpy.ops.export_scene.fbx(filepath=f'{OUT}/{name}.fbx', use_selection=True, apply_unit_scale=True, global_scale=1.0, object_types={'MESH'}, mesh_smooth_type='FACE', use_tspace=False, add_leaf_bones=False, bake_anim=False, path_mode='STRIP')
     for o, n, q in keep: bpy.data.objects.remove(q); o.name = o.name[1:]
-    e = {'name': name, 'file': name + '.fbx', 'family': family, 'size': [round(float(q), 3) for q in hi - lo], 'foot': round(float(lo[1]), 3), 'triangles': tot, 'pivot': pivot, 'meshes': info, 'colliders': list(collide), 'hinges': list(hinges), 'lights': list(lights), 'tags': list(tags)}
+    for h in hinges: # ready CFrame of the open part (position, 9 numbers of the rotation), relative to the model like offset
+        if h.get('spin') or h['mesh'] not in info: continue
+        o_ = Vector(info[h['mesh']]['offset']); ax = Vector(h['axis'])
+        if h.get('slide'): c = o_ + ax * h['open']; R = ID3
+        else: R = Matrix.Rotation(math.radians(h['open']), 3, ax); a_ = Vector(h['at']); c = a_ + R @ (o_ - a_)
+        h['openCFrame'] = [round(float(v), 4) for v in (*c, *R[0], *R[1], *R[2])]
+    e = {'name': name, 'file': name + '.fbx', 'family': family, 'size': [round(float(q), 3) for q in hi - lo], 'foot': round(float(lo[1]), 3), 'triangles': tot, 'pivot': pivot, 'meshes': info, 'colliders': list(collide), 'hinges': [dict(h) for h in hinges], 'lights': list(lights), 'tags': list(tags)}
     if kind: e['kind'] = kind
     if attrs: e['attributes'] = attrs
     if skins: e['skins'] = skins
@@ -468,6 +524,13 @@ def adopt(o, ref):
     me.uv_layers['UVMap'].data.foreach_set('uv', U.astype(np.float32).ravel()); return o
 
 
+def borrow(name, names):
+    """finished objects of another family (their picture set stays theirs)"""
+    with bpy.data.libraries.load(f'{WORK}/{name}.blend') as (a, b): b.objects = [n for n in names if n in a.objects]
+    for o in b.objects: bpy.context.scene.collection.objects.link(o)
+    return {n: o for n, o in zip(names, b.objects)}
+
+
 def together(o, parts, name):
     """copies of finished objects as one mesh. parts = [(object, x, y, z, yaw)] or [(object, x, y, z, rotation)]"""
     return join([moved(q, '_p', x, y, z, RY(r) if isinstance(r, (int, float)) else r) for q, x, y, z, r in parts], name)
@@ -476,7 +539,7 @@ def together(o, parts, name):
 def draft(name, obs):
     """quick look without a file: look.py #name"""
     d = {}
-    for o in obs: a = arrays(o); d[o.name + '|pos'] = a['pos']; d[o.name + '|nrm'] = a['nrm']; d[o.name + '|uv'] = a['uv']['UVMap']
+    for o in obs: a = arrays(o); d[o.name + '|pos'] = a['pos']; d[o.name + '|nrm'] = a['nrm']; d[o.name + '|uv'] = a['uv']['UVMap']; d[o.name + '|surf'] = np.array(MATS)[a['surf']]
     np.savez(f'{WORK}/draft_{name}.npz', **d)
 
 

@@ -10,7 +10,8 @@ local function look(top)
 		local list = CONTENT[o.ClassName]
 		if list then
 			for _, k in list do
-				local id = string.match(tostring(o[k]), "(%d%d%d%d%d+)")
+				local v = tostring(o[k])
+				local id = string.match(v, "^rbxassetid://(%d+)") or string.match(v, "[?&]id=(%d+)")
 				if id and not ids[id] then
 					ids[id] = o:GetFullName()
 				end

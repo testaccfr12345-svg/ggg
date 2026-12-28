@@ -13,7 +13,7 @@ WORK = os.environ.get('HIT_WORK_MONEY', '/tmp/claude-0/s/397983799441/scratchpad
 SRC, BL, ART = WORK + '/src', WORK + '/blend', WORK + '/art'
 for d in (BL, ART, TEX): os.makedirs(d, exist_ok=True)
 G = 10 / 3                                                    # studs per metre
-THREADS = int(os.environ.get('HIT_THREADS', 2))
+THREADS = int(os.environ.get('HIT_THREADS', 3))
 P = lambda x, y, z: Vector((x, -z, y))
 lin1 = lambda v: (v / 255) / 12.92 if v / 255 <= .04045 else ((v / 255 + .055) / 1.055) ** 2.4
 lin = lambda c: tuple(lin1(v) for v in c)
@@ -22,6 +22,7 @@ RY = lambda a: Matrix.Rotation(math.radians(a), 3, 'Y')
 RZ = lambda a: Matrix.Rotation(math.radians(a), 3, 'Z')
 CONV = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))             # studs -> Blender
 tau = 2 * math.pi
+sname = lambda s: s if s.startswith(('MN_', 'M1T_')) else 'MN_' + s      # name of a picture set in the table of assets
 
 
 def reset():
@@ -214,9 +215,9 @@ class Shape:
             if m not in s.mats: s.mats.append(m)
         s.m += [s.mats.index(o.mats[i]) for i in o.m]; return s
 
-    def decal(s, pic, at, size, face='+z', rot=0, depth=.08, k=1, worn=0, only=None, normal=None, col=None):
-        """a picture (art/<pic>.png with alpha) laid on the surface: at = middle, size = (width, height), face = the side it looks to"""
-        s.decals.append(dict(pic=pic, at=at, size=size, face=face, rot=rot, depth=depth, k=k, worn=worn, only=only, normal=normal, col=col)); return s
+    def decal(s, pic, at, size, face='+z', rot=0, depth=.08, k=1, worn=0, only=None, normal=None, col=None, cut=0):
+        """a picture (art/<pic>.png with alpha) laid on the surface: at = middle, size = (width, height), face = the side it looks to, cut = so deep it goes into the surface (studs)"""
+        s.decals.append(dict(pic=pic, at=at, size=size, face=face, rot=rot, depth=depth, k=k, worn=worn, only=only, normal=normal, col=col, cut=cut)); return s
 
     def touch(s, at, r, k=.6, only=None):
         """a place where hands have rubbed: lighter and smoother"""
@@ -230,6 +231,9 @@ class Shape:
         a = me.attributes.new('part', 'FLOAT', 'FACE'); r = random.Random(name); t = [r.random() for _ in range(s.n + 1)]
         a.data.foreach_set('value', [t[i] for i in s.pt])
         o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
+        bm = bmesh.new(); bm.from_mesh(me); big = [q for q in bm.faces if len(q.verts) > 4]
+        if big: bmesh.ops.triangulate(bm, faces=big, quad_method='BEAUTY', ngon_method='EAR_CLIP')
+        bm.to_mesh(me); bm.free()
         if cull: hide_cull(o, floor, wall)
         me.set_sharp_from_angle(angle=math.radians(angle))
         o.modifiers.new('wn', 'WEIGHTED_NORMAL').keep_sharp = True; apply(o); return o
@@ -305,7 +309,8 @@ D = dict(col=(120, 120, 120), rough=.5, metal=0,
          wear=0, wearcol=(118, 120, 122), wearr=.02, scr=0, scrcol=None,        # worn edges, scratches
          rust=0, drip=.2, grime=.5, grimecol=(24, 23, 22), foot=0, footcol=(46, 42, 38), dust=0, dustcol=(122, 116, 104),
          ao=.5, aod=1.2, round=.02, fine=.0015, wrinkle=0, wrs=2.2, weave=0,    # corners darker, rounded edges in the normal picture, cloth folds
-         stripe=None, two=None, ribs=None, blister=None, seed=0,
+         stripe=None, two=None, ribs=None, joints=None, blister=None, seed=0,
+         mill=None,                                                            # (lines per stud, relief): fine lines of a saw or a mill, up and down
          layer=None,                                                           # (fineness, strength): sheets of paper seen from the side
          chrome=0)                                                              # painted mirror light: sky above, dark line, ground below (we use no metal pictures: they turn black on phones)
 
@@ -375,7 +380,13 @@ class Nodes:
         return n.outputs[0]
 
 
-def MAT(full, own='', shape=None):
+def white():
+    im = bpy.data.images.get('white') or bpy.data.images.new('white', 4, 4)
+    im.generated_color = (1, 1, 1, 1); im.use_fake_user = True; return im
+
+
+def MAT(full, own='', shape=None, direct=False):
+    """direct: the surface asks for corners and edges itself (fine cloth); else they are baked once into two pictures and read from there: three times faster"""
     key = own + full
     if key in MATS:
         try: MATS[key].name; return MATS[key]
@@ -403,7 +414,10 @@ def MAT(full, own='', shape=None):
             u = plus(mul(X[a], 1 / tl), plus(mul(part, 7.31), sd * .37 + d * .21)); v = plus(mul(X[b], 1 / tl), plus(mul(part, 3.77), sd * .21 + d * .43))
             t = nd('TexImage'); t.image = img(path, data); k.L(k.vec(u, v, 0), t.inputs[0]); q = k.vm('SCALE', t.outputs[0], scale=w3[d]); tot = q if tot is None else k.vm('ADD', tot, q)
         return tot
-    ao = nd('AmbientOcclusion'); ao.samples = 12; ao.inputs['Distance'].default_value = c['aod']; AO = ao.outputs['AO']
+    ao = nd('AmbientOcclusion'); ao.name = 'AOX'; ao.samples = 9; ao.inputs['Distance'].default_value = c['aod']; AO = ao.outputs['AO']
+    def baked(label):
+        q = nd('TexImage'); q.name = label; q.image = white(); w = nd('UVMap'); w.uv_map = 'UVMap'; k.L(w.outputs[0], q.inputs[0]); return k.vm('DOT_PRODUCT', q.outputs[0], (1, 0, 0))
+    if not direct: AO = baked('AOI')
     base = k.vec(*lin(c['col'])); R = c['rough']; H = None; MT = c['metal']
     bands = []
     for c2, y0, y1, worn in c['two'] or ():     # (colour, from height, to height, worn 0..1): painted bands
@@ -417,8 +431,11 @@ def MAT(full, own='', shape=None):
         q = mix(c['psat'], k.vec(lum, lum, lum), q); q = mix(c['pmix'], (1, 1, 1), q); base = k.vm('MULTIPLY', base, q)
         if c['prough']: R = plus(R, mul(plus(k.vm('DOT_PRODUCT', photo(f + 'Rough.jpg', True), (1, 0, 0)), -mean(f + 'Rough.jpg', True)), c['prough']))
         if c['hd'] and os.path.exists(f + 'Displacement.png'): H = mul(k.vm('DOT_PRODUCT', photo(f + 'Displacement.png', True), (1, 0, 0)), c['hd'])
+    if c['mill']: q = mul(plus(M('SINE', mul(plus(X[0], mul(noise(.8, 2, 91), .3)), c['mill'][0] * 6.283)), 1), .5); base = k.vm('SCALE', base, scale=rng(q, 0, 1, .90, 1.06)); H = plus(H, mul(q, c['mill'][1])) if H is not None else mul(q, c['mill'][1])
     if c['layer']: q = rng(noise(3, 3, 90, (.5, .5, c['layer'][0]), rough=.7, loose=True), .36, .64); base = k.vm('SCALE', base, scale=plus(mul(q, c['layer'][1] * 1.3), 1 - c['layer'][1])); H = plus(H, mul(q, .006)) if H is not None else mul(q, .006)
     for q in bands: R = plus(R, mul(q, -.16))
+    for ax, ps, wd in c['joints'] or ():     # (axis, [places], width): joints between blocks of stone or boards
+        for p0 in ps: q = rng(M('ABSOLUTE', plus(plus(X[{'x': 0, 'y': 2, 'z': 1}[ax]], -p0), mul(plus(noise(3, 3, 24), -.5), wd * 1.2))), wd, wd * .4, 0, 1, True); base = k.vm('SCALE', base, scale=rng(q, 0, 1, 1, .42)); d = mul(q, -wd * .8); H = plus(H, d) if H is not None else d
     if c['ribs']:       # (axis, spacing, depth): grooves pressed into concrete
         ax, sp, dp = c['ribs']; q = M('PINGPONG', mul(X[{'x': 0, 'y': 2, 'z': 1}[ax]], 1 / sp), .5); q = rng(q, .10, .24, 0, 1, True); H = plus(H, mul(q, dp)) if H is not None else mul(q, dp); base = k.vm('SCALE', base, scale=rng(q, 0, 1, .52, 1)); R = plus(R, mul(rng(q, 0, 1, 1, 0), .1))
     base = k.vm('SCALE', base, scale=mul(rng(noise(.5, 4, 1), .3, .7, 1 - c['big'], 1 + c['big']), rng(noise(30, 2, 2), .3, .7, 1 - c['speck'], 1 + c['speck'])))
@@ -431,11 +448,13 @@ def MAT(full, own='', shape=None):
         d = k.vm('SUBTRACT', tc, B(q['at'])); u = plus(mul(k.vm('DOT_PRODUCT', d, B(ux)), 1 / q['size'][0]), .5); v = plus(mul(k.vm('DOT_PRODUCT', d, B(up)), 1 / q['size'][1]), .5)
         t = nd('TexImage'); t.image = img(f"{ART}/{q['pic']}.png"); t.extension = 'CLIP'; k.L(k.vec(u, v, 0), t.inputs[0])
         al = mul(t.outputs[1], mul(M('LESS_THAN', M('ABSOLUTE', k.vm('DOT_PRODUCT', d, B(n0))), q['depth']), M('GREATER_THAN', k.vm('DOT_PRODUCT', nrm, B(n0)), .35)))
+        if q['cut']: d = mul(al, -q['cut']); H = plus(H, d) if H is not None else d
         if q['worn']: al = mul(al, rng(noise(7, 6, 40 + i, rough=.7), .30 + q['worn'] * .24, .36 + q['worn'] * .24))
         al = mul(al, q['k']); base = mix(al, base, lin(q['col']) if q['col'] else t.outputs[0]); paint = al if paint is None else M('MAXIMUM', paint, al)
     edge = None
     if c['wear'] or c['rust']:
-        bv = nd('Bevel'); bv.samples = 8; bv.inputs[0].default_value = .05; edge = mul(rng(k.vm('DOT_PRODUCT', bv.outputs[0], geo.outputs['True Normal']), .985, .86), rng(AO, .40, .72))
+        bv = nd('Bevel'); bv.samples = 6; bv.inputs[0].default_value = .05; edge = rng(k.vm('DOT_PRODUCT', bv.outputs[0], geo.outputs['True Normal']), .985, .86); er = nd('Math', operation='ADD'); er.name = 'EDX'; k.L(edge, er.inputs[0]); er.inputs[1].default_value = 0
+        edge = mul(edge if direct else baked('EDI'), rng(AO, .40, .72))
     if c['scr']:        # scratches of real use: our own picture art/scratch.png
         q = k.vm('DOT_PRODUCT', photo(f'{ART}/scratch.png', True, 5.2), (1, 0, 0)); q = mul(mul(q, rng(noise(.9, 3, 60), .30, .62, .25, 1)), c['scr'] * 1.5); q = M('MINIMUM', q, 1); base = mix(q, base, lin(c['scrcol'] or c['wearcol'])); R = plus(R, mul(q, -.05))
     if c['wear']:
@@ -472,7 +491,7 @@ def MAT(full, own='', shape=None):
         q = M('ABSOLUTE', plus(n1.outputs[0], -.5)); q = rng(q, 0, .16, 0, 1, True); H = plus(H, mul(q, c['wrinkle'])); base = k.vm('SCALE', base, scale=rng(q, 0, 1, .80, 1.05))
     pr = nd('BsdfPrincipled'); pr.name = 'PR'; k.L(base, pr.inputs['Base Color']); k.put(pr.inputs['Roughness'], R)
     bp = nd('Bump'); bp.inputs['Strength'].default_value = 1; bp.inputs['Distance'].default_value = 1; k.L(H, bp.inputs['Height'])
-    if c['round']: rv = nd('Bevel'); rv.samples = 10; rv.inputs[0].default_value = c['round']; k.L(rv.outputs[0], bp.inputs['Normal'])
+    if c['round']: rv = nd('Bevel'); rv.samples = 9; rv.inputs[0].default_value = c['round']; k.L(rv.outputs[0], bp.inputs['Normal'])
     k.L(bp.outputs[0], pr.inputs['Normal'])
     e = nd('Emission'); e.name = 'E'; o = nd('OutputMaterial'); o.name = 'O'; cc = nd('Mix', data_type='RGBA'); cc.name = 'CC'; cc.inputs[0].default_value = 0; k.L(base, cc.inputs[6]); rr = nd('CombineColor'); rr.name = 'RR'
     for i in range(3): k.put(rr.inputs[i], R)
@@ -485,9 +504,13 @@ def MAT(full, own='', shape=None):
 
 
 def _mode(m, mode):
-    n = m.node_tree.nodes; L = m.node_tree.links.new
-    if mode == 'N': L(n['PR'].outputs[0], n['O'].inputs[0])
-    else: L({'C': n['CC'].outputs[2], 'R': n['RR'].outputs[0], 'M': n['MM'].outputs[0]}[mode], n['E'].inputs[0]); L(n['E'].outputs[0], n['O'].inputs[0])
+    n = m.node_tree.nodes; L = m.node_tree.links.new; src = {'C': 'CC', 'R': 'RR', 'M': 'MM', 'A': 'AOX', 'B': 'EDX'}.get(mode)
+    if mode == 'N': L(n['PR'].outputs[0], n['O'].inputs[0]); return
+    if src in n: L(n[src].outputs[2 if mode == 'C' else 'AO' if mode == 'A' else 0], n['E'].inputs[0])
+    else:
+        for q in list(n['E'].inputs[0].links): m.node_tree.links.remove(q)
+        n['E'].inputs[0].default_value = (0, 0, 0, 1)
+    L(n['E'].outputs[0], n['O'].inputs[0])
 
 
 # ------------------------------------------------------------------------------------------------ pictures
@@ -505,12 +528,14 @@ def by_island(o, fn):
 
 
 def unwrap(obs, margin=.003, angle=60, weights=None, dens=None):
-    for o in obs:
+    new = [o for o in obs if not o.get('keepuv')]      # cloth keeps the layout of its flat sheet: no seams
+    for o in new:
         while o.data.uv_layers: o.data.uv_layers.remove(o.data.uv_layers[0])
         o.data.uv_layers.new(name='UVMap')
-    activate(*obs); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
-    bpy.ops.uv.smart_project(angle_limit=math.radians(angle), island_margin=margin, area_weight=0, correct_aspect=False, scale_to_bounds=False)
-    bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bpy.ops.object.mode_set(mode='OBJECT')
+    if new:
+        activate(*new); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+        bpy.ops.uv.smart_project(angle_limit=math.radians(angle), island_margin=margin, area_weight=0, correct_aspect=False, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')
+    activate(*obs); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bpy.ops.object.mode_set(mode='OBJECT')
     for o in obs:
         if weights and o.name in weights: weigh(o, weights[o.name])
         if dens and dens.get(o.name): by_island(o, dens[o.name])
@@ -541,31 +566,50 @@ def report(obs, size=1024):
     print('  all', tot, 'used', round(sum(density(o, 1) ** 2 * sum(p.area for p in o.data.polygons) for o in obs), 2), flush=True)
 
 
-def bake(set_, obs, size=1024, nsize=1024, rsize=512, spp=6, ground=True, only='CNR', mirror=(), helpers=(), msize=512):
-    """all objects share one picture set. mirror = halves (x > 0) that get their other half as a shadow giver"""
+def bake(set_, obs, size=1024, nsize=1024, rsize=512, spp=6, ground=True, only='CNR', mirror=(), highs=None, msize=512, reach=(.05, .14)):
+    """all objects share one picture set. mirror = halves (x > 0) that get their other half as a shadow giver. highs = {low object: fine object}: these get everything from the fine one (cloth)"""
+    highs = highs or {}; plain = [o for o in obs if o not in highs]
     from PIL import Image
     S = bpy.context.scene; extra = []; x = 0; keep = {}
     for o in obs:
         w = max(o.dimensions.x, o.dimensions.y) + 3; keep[o] = o.location.copy(); o.location.x += x + w / 2; x += w
         if o.name in mirror: q = o.copy(); q.scale = (-1, 1, 1); S.collection.objects.link(q); extra.append(q)
-    for h, o in helpers: h.location = o.location; extra.append(h)
+    for o, h in highs.items(): h.location = o.location
     if ground: bpy.ops.mesh.primitive_plane_add(size=1, location=(x / 2, 0, -.02)); g = bpy.context.object; g.scale = (x * 2 + 20, x + 60, 1); extra.append(g)
-    mats = {s.material for o in obs for s in o.material_slots}
-    for mode in only:
-        sz = {'C': size, 'N': nsize, 'R': rsize, 'M': msize}[mode]
+    mats = {s.material for o in [*obs, *highs.values()] for s in o.material_slots}; quick = any('AOI' in m.node_tree.nodes for m in mats)
+    todo = (['A'] if quick else []) + (['B'] if quick and any('EDI' in m.node_tree.nodes for m in mats) else []) + list(only)
+    for mode in todo:
+        sz = {'C': size, 'N': nsize, 'R': rsize, 'M': msize, 'A': size // 2, 'B': size}[mode]
+        if mode in 'AB':
+            for m in mats:
+                q = m.node_tree.nodes.get({'A': 'AOX', 'B': 'Bevel'}[mode])
+                if mode == 'A' and q: q.samples = 24
         im = bpy.data.images.new(f'{set_}_{mode}', sz, sz, alpha=False); im.colorspace_settings.name = 'sRGB' if mode == 'C' else 'Non-Color'
         for m in mats:
             n = m.node_tree.nodes; t = n.get('BAKE') or n.new('ShaderNodeTexImage'); t.name = 'BAKE'; t.image = im; n.active = t; t.select = True; _mode(m, mode)
-        S.cycles.samples = {'C': spp, 'R': 3, 'N': max(4, spp // 2), 'M': 2}[mode]; activate(*obs)
-        bpy.ops.object.bake(type='NORMAL' if mode == 'N' else 'EMIT', margin=max(4, sz // 128), use_clear=True)
-        a = np.empty(sz * sz * 4, np.float32); im.pixels.foreach_get(a); a = a.reshape(sz, sz, 4)[::-1]; save_pic(set_, mode, a[..., :3]); print('baked', set_, mode, flush=True)
+        S.cycles.samples = {'C': 2 if quick and not highs else spp, 'R': 1, 'N': 2, 'M': 1, 'A': 1, 'B': 1}[mode]; kind = 'NORMAL' if mode == 'N' else 'EMIT'
+        for h in highs.values(): h.hide_render = True
+        if mode in 'AB' and not plain: continue
+        if plain: activate(*plain); bpy.ops.object.bake(type=kind, margin=max(4, sz // 128), use_clear=True)
+        for o, h in highs.items() if mode not in 'AB' else ():
+            h.hide_render = False; activate(o, h); bpy.ops.object.bake(type=kind, margin=3 if plain or len(highs) > 1 else 8, use_clear=not plain and o is list(highs)[0], use_selected_to_active=True, cage_extrusion=reach[0], max_ray_distance=reach[1]); h.hide_render = True
+        a = np.empty(sz * sz * 4, np.float32); im.pixels.foreach_get(a); a = a.reshape(sz, sz, 4)
+        if mode in 'AB':    # kept only for the next pictures; a little softer, the rays are few
+            from PIL import ImageFilter
+            g = np.asarray(Image.fromarray((np.clip(a[..., 0], 0, 1) * 255 + .5).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.8 if mode == 'A' else .5))).astype(np.float32) / 255; a[..., :3] = g[..., None]; a[..., 3] = 1; im.pixels.foreach_set(a.ravel()); im.update()
+            for m in mats:
+                q = m.node_tree.nodes.get('AOI' if mode == 'A' else 'EDI')
+                if q: q.image = im
+        else: save_pic(set_, mode, a[::-1, :, :3])
+        print('baked', set_, mode, flush=True)
     for o in extra: bpy.data.objects.remove(o)
+    for o in highs.values(): o.location = (0, 0, 0)
     for o in obs: o.location = keep[o]
 
 
 def save_pic(set_, mode, a):
     from PIL import Image
-    a = np.clip(a, 0, 1) * 255 + .5; pic = Image.fromarray(a.astype(np.uint8)); pic = pic.convert('L') if mode in 'RM' else pic; pic.save(f'{TEX}/T_{set_}_{mode}.png', optimize=True)
+    a = np.clip(a, 0, 1) * 255 + .5; pic = Image.fromarray(a.astype(np.uint8)); pic = pic.convert('L') if mode in 'RM' else pic; pic.save(f'{TEX}/{sname(set_)}_{mode}.png', optimize=True)
 
 
 def final(set_): n = 'T_' + set_; return bpy.data.materials.get(n) or bpy.data.materials.new(n)
@@ -637,6 +681,42 @@ def tumble(sizes, starts, walls, frames=110, gravity=33, friction=.7):
     S.frame_set(1); return out
 
 
+def cloth(o, hard, frames=45, quality=6, mass=.3, tension=15, bending=.5, gap=.02, friction=12, gravity=33, pressure=0, pin=None, selfhit=False, damping=3):
+    """lets a sheet fall over hard things (Blender's own cloth). Gives back a new mesh object with the folds"""
+    S = bpy.context.scene; S.gravity = (0, 0, -gravity); S.frame_start = 1; S.frame_end = frames
+    for h in hard:
+        activate(h); bpy.ops.object.modifier_add(type='COLLISION'); h.collision.thickness_outer = gap; h.collision.thickness_inner = .1; h.collision.cloth_friction = friction; h.collision.use_culling = False
+    m = o.modifiers.new('cl', 'CLOTH'); c = m.settings; c.quality = quality; c.mass = mass; c.air_damping = 1; c.tension_stiffness = c.compression_stiffness = tension; c.shear_stiffness = tension * .4; c.bending_stiffness = bending
+    c.tension_damping = c.compression_damping = c.shear_damping = damping; c.bending_damping = .5
+    if pin: c.vertex_group_mass = pin
+    if pressure: c.use_pressure = True; c.uniform_pressure_force = pressure
+    k = m.collision_settings; k.distance_min = gap; k.collision_quality = 3; k.use_self_collision = selfhit; k.self_distance_min = gap * .7; m.point_cache.frame_start = 1; m.point_cache.frame_end = frames
+    for i in range(1, frames + 1): S.frame_set(i)
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); q = bpy.data.objects.new(o.name + '_cloth', me); S.collection.objects.link(q)
+    if o.get('keepuv'): q['keepuv'] = 1
+    bpy.data.objects.remove(o)
+    for h in hard: h.modifiers.clear()
+    S.frame_set(1)
+    for p in me.polygons: p.use_smooth = True
+    return q
+
+
+def body(name, v, f, mats=(), smooth=True, where=None, uv=None):
+    """mesh object straight from points in studs. uv = for every face its picture points: this layout is kept"""
+    me = bpy.data.meshes.new(name); me.from_pydata([P(*p) for p in v], [], f); me.update(); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
+    if uv: me.uv_layers.new(name='UVMap').data.foreach_set('uv', [c for q in uv for p in q for c in p]); o['keepuv'] = 1
+    for m in mats: me.materials.append(MAT(m, f'{name}|' if where else '', where, True))
+    for p in me.polygons: p.use_smooth = smooth
+    return o
+
+
+def lowof(high, name, target, sharp=60, floor=False):
+    """light copy of a fine cloth: fewer triangles, same shape"""
+    o = high.copy(); o.data = high.data.copy(); o.name = name; o.data.name = name; bpy.context.scene.collection.objects.link(o); d = o.modifiers.new('d', 'DECIMATE'); d.ratio = target / max(1, tris(high)); d.use_collapse_triangulate = True; apply(o)
+    if floor: hide_cull(o, True)
+    return soft(o, sharp)
+
+
 def slim(o, target, sharp=38):
     """fewer triangles, the picture stays where it is"""
     n = tris(o)
@@ -666,13 +746,31 @@ def bounds(o):
     v = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get('co', v); v = v.reshape(-1, 3); r = np.stack([v[:, 0], v[:, 2], -v[:, 1]], 1); return r.min(0), r.max(0)
 
 
+def hinge(h, r3):
+    """one form for all moving parts: kind turn (degrees round axis), slide (studs along axis), swing, spin, dial, scale; open = [shut, open], 0 = as built"""
+    o = {'mesh': h['mesh'], 'at': r3(h['at'])}
+    if h.get('with'): o['with'] = h['with']
+    if 'slide' in h: v = Vector(h['slide']); o.update(kind='slide', axis=r3(v.normalized()), open=[0, round(v.length, 3)])
+    elif 'scale' in h: o.update(kind='scale', open=[[1, 1, 1], h['scale']])
+    else:
+        o['axis'] = h['axis']
+        if 'swing' in h: o.update(kind='swing', open=[-h['swing'], h['swing']])
+        elif 'spin' in h: o.update(kind='spin', open=[0, 360], speed=h['spin'])
+        elif 'step' in h: o.update(kind='dial', open=[0, 360], step=h['step'])
+        elif 'shut' in h: o.update(kind='turn', open=[h['shut'], 0])
+        else: o.update(kind='turn', open=[0, h.get('open', h.get('turn', 0))])
+    if h.get('collider'): o['collider'] = {'at': h['collider'][0], 'size': h['collider'][1]}
+    if h.get('note'): o['note'] = h['note']
+    return o
+
+
 def write(name, meshes, colliders=(), hinges=(), lights=(), tags=(), attrs=None, pivot='middle of the foot', note='', group='money', shadow=True):
     """meshes = {name: (object, how)}; how = {'set': 'Safe'} or {'color': [r, g, b], 'material': 'Neon', 'transparency': t}, more keys go into the file as they are.
-    colliders = [(at, size[, yaw])], hinges = [{mesh, with, at, axis, open}], lights = [{at, kind, color, ...}]"""
+    colliders = [(at, size[, yaw])], hinges = see hinge(), lights = [{at, kind, color, ...}]"""
     r3 = lambda v: [round(float(q), 4) + 0.0 for q in v]; info = {}; tot = 0; los = []; his = []; obs = []
     for pn, (o, how) in meshes.items():
         o.data.validate(); lo, hi = bounds(o); n = tris(o); tot += n; assert 0 < n < 20000, (name, pn, n); assert max(hi - lo) <= 20.01, (name, pn, hi - lo)
-        los.append(lo); his.append(hi); info[pn] = {**how, 'triangles': n, 'size': r3(hi - lo), 'offset': r3((hi + lo) / 2)}
+        how = {**how, 'set': sname(how['set'])} if how.get('set') else how; los.append(lo); his.append(hi); info[pn] = {**how, 'triangles': n, 'size': r3(hi - lo), 'offset': r3((hi + lo) / 2)}
         if how.get('set'): finish(o, how['set'])
         obs.append((pn, o))
     lo, hi = np.min(los, 0), np.max(his, 0); qs = []
@@ -684,15 +782,17 @@ def write(name, meshes, colliders=(), hinges=(), lights=(), tags=(), attrs=None,
         if t and t is not q: t.name = '_old_' + pn
         q.name = pn; q.data.name = pn; assert q.name == pn, (name, pn, q.name)
         while len(q.data.uv_layers) > 1: q.data.uv_layers.remove(q.data.uv_layers[-1])
+        m = q.modifiers.new('t', 'TRIANGULATE'); m.quad_method = 'FIXED'; m.ngon_method = 'BEAUTY'; m.keep_custom_normals = True; apply(q)     # the same triangles everywhere
     activate(*[q for *_, q in qs]); bpy.ops.object.origin_set(type='ORIGIN_GEOMETRY', center='BOUNDS')
     bpy.ops.export_scene.fbx(filepath=f'{OUT}/{name}.fbx', use_selection=True, apply_unit_scale=True, global_scale=1.0, object_types={'MESH'}, mesh_smooth_type='FACE', use_tspace=False, add_leaf_bones=False, bake_anim=False, path_mode='STRIP')
     for pn, o, q in qs: bpy.data.objects.remove(q)
     for pn, o, q in qs: o.name = pn
     d = manifest(); sets = {h['set'] for h in info.values() if h.get('set')}
-    for s in sets: d['sets'][s] = {k: f'tex/T_{s}_{k}.png' for k in 'CNRM' if os.path.exists(f'{TEX}/T_{s}_{k}.png')}
-    e = {'name': name, 'file': name + '.fbx', 'group': group, 'size': r3(hi - lo), 'foot': r3(lo)[1], 'triangles': tot, 'pivot': pivot, 'meshes': info, 'textures': sorted(sets),
-         'colliders': [{'position': r3(c[0]), 'size': r3(c[1]), 'yaw': c[2] if len(c) > 2 else 0} for c in colliders], 'hinges': [{**h, 'at': r3(h['at'])} for h in hinges],
-         'lights': [{**l, 'at': r3(l['at'])} for l in lights], 'tags': list(tags), 'attributes': attrs or {}, 'castShadow': shadow}
+    for s in sets:
+        if s.startswith('MN_'): d['sets'][s] = {k: f'tex/{s}_{k}.png' for k in 'CNRM' if os.path.exists(f'{TEX}/{s}_{k}.png')}
+    e = {'name': name, 'file': name + '.fbx', 'group': group, 'size': r3(hi - lo), 'low': r3(lo), 'high': r3(hi), 'foot': r3(lo)[1], 'triangles': tot, 'pivot': pivot, 'meshes': info, 'textures': sorted(sets),
+         'colliders': [{'at': r3(c[0]), 'size': r3(c[1]), 'yaw': c[2] if len(c) > 2 else 0} for c in colliders], 'hinges': [hinge(h, r3) for h in hinges],
+         'lights': [{**l, 'at': r3(l['at'])} for l in lights], 'tags': list(tags), 'kind': (attrs or {}).get('Kind', ''), 'attributes': attrs or {}, 'castShadow': shadow}
     if note: e['note'] = note
     d['models'] = [m for m in d['models'] if m['name'] != name] + [e]; d['models'].sort(key=lambda m: (m['group'], m['name'])); save_manifest(d)
     print('wrote', name, tot, 'tris', e['size'], {k: v['triangles'] for k, v in info.items()}, flush=True); return e
@@ -713,17 +813,21 @@ def front(a=1.5, side=.8, back=.35, top=.7, inside=None):
     return lambda c, n: a if n[2] > .6 else back if n[2] < -.6 else top if abs(n[1]) > .6 else side
 
 
-def steps(set_, U, weights, writer, size=1024, nsize=1024, rsize=512, spp=6, margin=.003, mirror=(), angle=60, after=None):
-    """the same way for all files: uv = make the shapes and pack them, C N R M = bake one picture, write = FBX files"""
+def steps(set_, U, weights, writer, size=1024, nsize=1024, rsize=512, spp=4, margin=.003, mirror=(), angle=60, made=None, reach=(.05, .14)):
+    """the same way for all files: uv = make the shapes and pack them, C N R M = bake one picture, write = FBX files. made() gives more objects: {name: (light object, fine object or None)}"""
     f = f'{BL}/{set_}.blend'; m = sys.argv[1] if len(sys.argv) > 1 else 'all'
     if m in ('uv', 'all'):
         reset(); obs = [s.obj(n, **k) for n, (s, k) in U.items()]
-        if after: after(obs)
-        unwrap(obs, margin, angle, weights, DENS); report(obs, size); bpy.ops.wm.save_as_mainfile(filepath=f)
+        if made:
+            for n, (lo, hi) in made().items():
+                lo.name = n; obs.append(lo)
+                if hi: hi.name = n + '_fine'
+        bpy.context.scene['names'] = ','.join(o.name for o in obs); unwrap(obs, margin, angle, weights, DENS); report(obs, size); bpy.ops.wm.save_as_mainfile(filepath=f)
     if m == 'all' or all(q in 'CNRM' for q in m):
         reset(); bpy.ops.wm.open_mainfile(filepath=f); s = bpy.context.scene; s.render.threads_mode = 'FIXED'; s.render.threads = THREADS
-        bake(set_, [bpy.data.objects[n] for n in U], size, nsize, rsize, spp, only='CNR' if m == 'all' else m, mirror=mirror)
+        names = (s.get('names') or ','.join(U)).split(','); fine = {bpy.data.objects[n]: bpy.data.objects[n + '_fine'] for n in names if n + '_fine' in bpy.data.objects}
+        bake(set_, [bpy.data.objects[n] for n in names], size, nsize, rsize, spp, only='CNR' if m == 'all' else m, mirror=mirror, highs=fine, reach=reach)
     if m in ('write', 'all'):
         reset(); bpy.ops.wm.open_mainfile(filepath=f)
-        for n in U: finish(bpy.data.objects[n], set_)
-        writer({n: bpy.data.objects[n] for n in U})
+        names = (bpy.context.scene.get('names') or ','.join(U)).split(','); [finish(bpy.data.objects[n], set_) for n in names]
+        writer({n: bpy.data.objects[n] for n in names})

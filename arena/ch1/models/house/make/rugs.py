@@ -13,8 +13,8 @@ def rug(name, w, d, pic, nu=9, nv=6, wave=.05, curl=.0, fr=0, seed=0, relief=.18
     A.add(name + '_e', e, cull=False)
 rug('sarape', 10, 6.4, painter.sarape(), fr=.42, curl=.10, seed=1); rug('runner', 14, 3.13, painter.runner(), 12, 3, fr=.0, seed=2); rug('household', 6.6, 4.4, painter.household(), 7, 5, curl=.16, seed=4); rug('mat', 3.0, 1.8, painter.coir(), 3, 2, wave=0, relief=.5, t=.09)
 # cow hide: neck at the top, four legs, soft outline
-def outline(a): c, q = math.cos(a), math.sin(a); r = 1.0 + .20 * math.cos(4 * a + math.pi) * (1 if q > 0 else 1.25) + .05 * math.sin(7 * a + 1) + .03 * math.sin(13 * a); r *= 1 / max(abs(c) * .86 + .28, abs(q) * .92 + .22); r += .22 * math.exp(-((a - math.pi / 2) / .16) ** 2) + .12 * math.exp(-((a + math.pi / 2) / .10) ** 2); return (3.35 * r * c, 3.0 * r * q)
-n = 56; R = [outline(-math.pi + 2 * math.pi * i / n) for i in range(n)]; v = [(0, .05, 0)]; f = []
+half = [(0, 3.12), (.62, 3.10), (1.02, 2.62), (1.55, 2.38), (2.45, 2.80), (3.10, 2.66), (3.18, 2.22), (2.56, 1.62), (2.42, .85), (2.62, -.1), (2.52, -1.0), (2.76, -1.62), (3.36, -2.20), (3.30, -2.72), (2.70, -2.78), (1.85, -2.36), (.95, -2.52), (.22, -2.70), (0, -3.25)]
+q = [(p[0], p[1]) for p in curve([(x, y, 0) for x, y in half], 2)]; R = [(x * (1 + .035 * math.sin(i * 1.7)), y) for i, (x, y) in enumerate(q)] + [(-x * (1 + .04 * math.sin(i * 1.3 + 2)), y + .06 * math.sin(i * .9)) for i, (x, y) in list(enumerate(q))[-2:0:-1]]; R = R[::-1]; n = len(R); v = [(0, .05, 0)]; f = []
 for k, q in ((1, .5), (2, 1.0)): v += [(x * q, .045 + (.05 * max(0, math.sin(i * .9)) if k == 2 else .02 * math.sin(i)), -y * q) for i, (x, y) in enumerate(R)]
 for i in range(n): j = (i + 1) % n; f += [(0, 1 + i, 1 + j), (1 + i, 1 + n + i, 1 + n + j), (1 + i, 1 + n + j, 1 + j)]
 s = Shape(); s.add(v, f, [[(v[c][0], -v[c][2]) for c in q] for q in f], 'pile'); A.add('hide', s); A.paint('hide', painter.hide(), .12)

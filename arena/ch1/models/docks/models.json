@@ -7,6 +7,16 @@
    "C": "tex/DK_Goods_C.png",
    "N": "tex/DK_Goods_N.png",
    "R": "tex/DK_Goods_R.png"
+  },
+  "DK_VanOut": {
+   "C": "tex/DK_VanOut_C.png",
+   "N": "tex/DK_VanOut_N.png",
+   "R": "tex/DK_VanOut_R.png"
+  },
+  "DK_VanIn": {
+   "C": "tex/DK_VanIn_C.png",
+   "N": "tex/DK_VanIn_N.png",
+   "R": "tex/DK_VanIn_R.png"
   }
  },
  "models": [
@@ -287,6 +297,407 @@
    ],
    "kind": "wood",
    "note": "cover for a crouching man"
+  },
+  {
+   "name": "RosaVan",
+   "file": "RosaVan.fbx",
+   "family": "docks",
+   "size": [8.46, 8.902, 18.72],
+   "foot": 0.0,
+   "triangles": 6793,
+   "pivot": "middle on the ground, front = -z",
+   "meshes": {
+    "Body": {
+     "set": "DK_VanOut",
+     "triangles": 2064,
+     "size": [8.46, 8.2922, 18.72],
+     "offset": [0.0, 4.7561, 0.13]
+    },
+    "Cargo": {
+     "set": "DK_VanIn",
+     "triangles": 1137,
+     "size": [6.5651, 6.5, 11.045],
+     "offset": [0.0, 5.2, 3.1025]
+    },
+    "Cab": {
+     "set": "DK_VanIn",
+     "triangles": 1180,
+     "size": [6.3604, 6.5, 5.4427],
+     "offset": [0.0, 5.19, -5.0814]
+    },
+    "DoorFR": {
+     "set": "DK_VanOut",
+     "triangles": 234,
+     "size": [0.5645, 5.936, 3.596],
+     "offset": [3.161, 4.5, -4.19]
+    },
+    "DoorFL": {
+     "set": "DK_VanOut",
+     "triangles": 234,
+     "size": [0.5645, 5.936, 3.596],
+     "offset": [-3.161, 4.5, -4.19]
+    },
+    "DoorRL": {
+     "set": "DK_VanOut",
+     "triangles": 252,
+     "size": [2.785, 5.436, 0.4176],
+     "offset": [-1.4125, 4.85, 8.6988]
+    },
+    "DoorRR": {
+     "set": "DK_VanOut",
+     "triangles": 264,
+     "size": [2.87, 5.436, 0.525],
+     "offset": [1.37, 4.85, 8.6775]
+    },
+    "SideDoor": {
+     "set": "DK_VanOut",
+     "triangles": 154,
+     "size": [0.5775, 5.856, 4.136],
+     "offset": [3.1545, 4.46, 0.32]
+    },
+    "WheelFR": {
+     "set": "DK_VanOut",
+     "triangles": 252,
+     "size": [0.71, 2.3, 2.2423],
+     "offset": [2.865, 1.15, -6.35]
+    },
+    "WheelFL": {
+     "set": "DK_VanOut",
+     "triangles": 252,
+     "size": [0.71, 2.3, 2.2423],
+     "offset": [-2.865, 1.15, -6.35]
+    },
+    "WheelRR": {
+     "set": "DK_VanOut",
+     "triangles": 252,
+     "size": [0.71, 2.3, 2.2423],
+     "offset": [2.865, 1.15, 5.3]
+    },
+    "WheelRL": {
+     "set": "DK_VanOut",
+     "triangles": 252,
+     "size": [0.71, 2.3, 2.2423],
+     "offset": [-2.865, 1.15, 5.3]
+    },
+    "HeadL": {
+     "set": "DK_VanOut",
+     "triangles": 6,
+     "size": [1.06, 0.74, 0.3622],
+     "offset": [-2.18, 2.9, -8.4702]
+    },
+    "HeadR": {
+     "set": "DK_VanOut",
+     "triangles": 6,
+     "size": [1.06, 0.74, 0.3622],
+     "offset": [2.18, 2.9, -8.4702]
+    },
+    "BlinkL": {
+     "set": "DK_VanOut",
+     "triangles": 22,
+     "size": [1.08, 0.24, 0.4175],
+     "offset": [-2.18, 2.32, -8.5013]
+    },
+    "BlinkR": {
+     "set": "DK_VanOut",
+     "triangles": 22,
+     "size": [1.08, 0.24, 0.4175],
+     "offset": [2.18, 2.32, -8.5013]
+    },
+    "TailL": {
+     "set": "DK_VanOut",
+     "triangles": 32,
+     "size": [0.4, 1.55, 0.1219],
+     "offset": [-2.96, 3.325, 8.799]
+    },
+    "TailR": {
+     "set": "DK_VanOut",
+     "triangles": 32,
+     "size": [0.4, 1.55, 0.1219],
+     "offset": [2.96, 3.325, 8.799]
+    },
+    "RoomLamp": {
+     "set": "DK_VanIn",
+     "triangles": 42,
+     "size": [0.4, 0.07, 1.0],
+     "offset": [0.0, 8.28, 1.75]
+    },
+    "GlassF": {
+     "color": [16, 19, 22],
+     "material": "Glass",
+     "transparency": 0.55,
+     "rough": 0.06,
+     "triangles": 24,
+     "size": [5.2732, 2.6508, 1.587],
+     "offset": [0.0, 6.3152, -6.1985]
+    },
+    "GlassFL": {
+     "color": [16, 19, 22],
+     "material": "Glass",
+     "transparency": 0.55,
+     "rough": 0.06,
+     "triangles": 20,
+     "size": [0.2039, 2.5773, 3.1758],
+     "offset": [-3.102, 5.9827, -4.1879]
+    },
+    "GlassFR": {
+     "color": [16, 19, 22],
+     "material": "Glass",
+     "transparency": 0.55,
+     "rough": 0.06,
+     "triangles": 20,
+     "size": [0.2039, 2.5773, 3.1758],
+     "offset": [3.102, 5.9827, -4.1879]
+    },
+    "GlassRL": {
+     "color": [16, 19, 22],
+     "material": "Glass",
+     "transparency": 0.55,
+     "rough": 0.06,
+     "triangles": 20,
+     "size": [1.68, 1.94, 0.016],
+     "offset": [-1.36, 5.9, 8.74]
+    },
+    "GlassBack": {
+     "color": [16, 19, 22],
+     "material": "Glass",
+     "transparency": 0.55,
+     "rough": 0.06,
+     "triangles": 20,
+     "size": [3.14, 1.44, 0.012],
+     "offset": [0.0, 5.72, -2.335]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 2.18, 3.15],
+     "size": [6.2, 0.32, 11.1],
+     "yaw": 0
+    },
+    {
+     "at": [-3.16, 5.2, 3.2],
+     "size": [0.3, 5.8, 11],
+     "yaw": 0
+    },
+    {
+     "at": [3.16, 5.2, 5.6],
+     "size": [0.3, 5.8, 6.3],
+     "yaw": 0
+    },
+    {
+     "at": [3.16, 4.5, 0.32],
+     "size": [0.3, 6, 4.2],
+     "yaw": 0,
+     "part": "SideDoor"
+    },
+    {
+     "at": [0, 8.2, 1.5],
+     "size": [6, 0.4, 14],
+     "yaw": 0
+    },
+    {
+     "at": [0, 5.1, -2.34],
+     "size": [6.2, 5.7, 0.2],
+     "yaw": 0
+    },
+    {
+     "at": [0, 4.9, -4.4],
+     "size": [6.4, 6.4, 3.9],
+     "yaw": 0
+    },
+    {
+     "at": [0, 3.1, -7.6],
+     "size": [6.2, 3.6, 2.9],
+     "yaw": 0
+    },
+    {
+     "at": [-2.28, 3.1, 2.4],
+     "size": [1.45, 1.6, 9.2],
+     "yaw": 0
+    },
+    {
+     "at": [2.28, 3.1, 4.8],
+     "size": [1.45, 1.6, 4.5],
+     "yaw": 0
+    },
+    {
+     "at": [-1.33, 4.85, 8.74],
+     "size": [2.6, 5.4, 0.18],
+     "yaw": 0,
+     "part": "DoorRL"
+    },
+    {
+     "at": [1.33, 4.85, 8.74],
+     "size": [2.6, 5.4, 0.18],
+     "yaw": 0,
+     "part": "DoorRR"
+    },
+    {
+     "at": [0, 1.45, 9.1],
+     "size": [6.2, 0.3, 0.7],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "DoorFR",
+     "at": [3.27, 3, -5.98],
+     "axis": [0, 1, 0],
+     "open": 62,
+     "with": [
+      "GlassFR"
+     ]
+    },
+    {
+     "mesh": "DoorFL",
+     "at": [-3.27, 3, -5.98],
+     "axis": [0, 1, 0],
+     "open": -62,
+     "with": [
+      "GlassFL"
+     ]
+    },
+    {
+     "mesh": "GlassFR",
+     "at": [3.27, 3, -5.98],
+     "axis": [0, 1, 0],
+     "open": 62
+    },
+    {
+     "mesh": "GlassFL",
+     "at": [-3.27, 3, -5.98],
+     "axis": [0, 1, 0],
+     "open": -62
+    },
+    {
+     "mesh": "DoorRR",
+     "at": [2.76, 4.8, 8.87],
+     "axis": [0, 1, 0],
+     "open": 108,
+     "max": 250
+    },
+    {
+     "mesh": "DoorRL",
+     "at": [-2.76, 4.8, 8.87],
+     "axis": [0, 1, 0],
+     "open": -108,
+     "max": -250,
+     "with": [
+      "GlassRL"
+     ]
+    },
+    {
+     "mesh": "GlassRL",
+     "at": [-2.76, 4.8, 8.87],
+     "axis": [0, 1, 0],
+     "open": -108
+    },
+    {
+     "mesh": "SideDoor",
+     "slide": true,
+     "axis": [0.084, 0, 1],
+     "open": 4.35,
+     "note": "first .36 out (+x), then back (+z)"
+    },
+    {
+     "mesh": "WheelFR",
+     "at": [2.86, 1.15, -6.35],
+     "axis": [1, 0, 0],
+     "spin": true
+    },
+    {
+     "mesh": "WheelFL",
+     "at": [-2.86, 1.15, -6.35],
+     "axis": [1, 0, 0],
+     "spin": true
+    },
+    {
+     "mesh": "WheelRR",
+     "at": [2.86, 1.15, 5.3],
+     "axis": [1, 0, 0],
+     "spin": true
+    },
+    {
+     "mesh": "WheelRL",
+     "at": [-2.86, 1.15, 5.3],
+     "axis": [1, 0, 0],
+     "spin": true
+    }
+   ],
+   "lights": [
+    {
+     "name": "HeadL",
+     "at": [-2.18, 2.9, -8.95],
+     "dir": [0, -0.07, -1],
+     "kind": "spot",
+     "angle": 70,
+     "range": 60,
+     "color": [255, 226, 176],
+     "mesh": "HeadL"
+    },
+    {
+     "name": "HeadR",
+     "at": [2.18, 2.9, -8.95],
+     "dir": [0, -0.07, -1],
+     "kind": "spot",
+     "angle": 70,
+     "range": 60,
+     "color": [255, 226, 176],
+     "mesh": "HeadR"
+    },
+    {
+     "name": "TailL",
+     "at": [-2.96, 3.6, 8.95],
+     "dir": [0, 0, 1],
+     "kind": "point",
+     "range": 9,
+     "color": [255, 40, 26],
+     "mesh": "TailL"
+    },
+    {
+     "name": "TailR",
+     "at": [2.96, 3.6, 8.95],
+     "dir": [0, 0, 1],
+     "kind": "point",
+     "range": 9,
+     "color": [255, 40, 26],
+     "mesh": "TailR"
+    },
+    {
+     "name": "RoomLamp",
+     "at": [0, 7.9, 1.75],
+     "dir": [0, -1, 0],
+     "kind": "point",
+     "range": 15,
+     "color": [255, 218, 164],
+     "mesh": "RoomLamp"
+    }
+   ],
+   "tags": [
+    "vehicle"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "WheelRadius": 1.15,
+    "Seats": {
+     "Driver": [-1.62, 3.35, -3.6],
+     "Passenger": [1.62, 3.35, -3.6],
+     "Gunner": [0, 2.35, 7.3],
+     "BenchL": [-2.3, 3.95, 1],
+     "BenchR": [2.3, 3.95, 5]
+    }
+   },
+   "poses": {
+    "shut": {},
+    "rear open": {
+     "DoorRL": 1,
+     "DoorRR": 1,
+     "GlassRL": 1
+    },
+    "side open": {
+     "SideDoor": 1
+    }
+   },
+   "note": "Rosa's van, outside and inside. Base pose = everything shut. Load floor y 2.35, 5.5 high, 11 long, benches left (z -2.2..7) and right (z 2.6..7, seat at y 3.95). Glass and door with the same letters move together. RoomLamp, Head, Tail, Blink = Neon when they burn. Repainted laundry van: LAVANDERIA stands in relief under the grey"
   },
   {
    "name": "SaltPallet",

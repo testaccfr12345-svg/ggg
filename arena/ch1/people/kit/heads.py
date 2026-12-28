@@ -215,7 +215,7 @@ def cowboy(p, spec):
     n = 26
     a = np.linspace(-np.pi, np.pi, n + 1)
     cx, cz = np.sin(a), -np.cos(a)
-    y0, H = 0.350, spec.get("height", 0.46)
+    y0, H = spec.get("y", 0.385), spec.get("height", 0.44)
     f = np.array([0, 0.27, 0.90, 1.0])[None]
     pinch = 1 - 0.20 * np.clip(-cz, 0, 1)[:, None] * f
     rx, rz = 0.625 * (1 - 0.13 * f) * pinch, 0.668 * (1 - 0.10 * f)
@@ -233,7 +233,7 @@ def cowboy(p, spec):
         ed = np.exp(-(((x.B - H) / 0.05) ** 2))
         cl.edge_wear(x, ed, sh(c, 0.72), 0.35 * spec.get("worn", 0.4))
         x.mul(1 - 0.20 * np.exp(-((x.X / 0.10) ** 2)) * (x.B > H * 1.05))
-        cl.dirt(x, 0.45 + 0.6 * np.exp(-(((x.B - 0.16) / 0.05) ** 2)), (120, 92, 60), 0.45 * spec.get("dirt", 0.4))
+        cl.dirt(x, 0.15 + 0.6 * np.exp(-(((x.B - 0.16) / 0.05) ** 2)), (120, 92, 60), 0.30 * spec.get("dirt", 0.4))
         x.mul(1 - 0.30 * np.exp(-(((x.B - 0.135) / 0.02) ** 2)))
     p.add("Hat", chart_for("crown", crown, pc, 0.75))
     # band
@@ -252,7 +252,7 @@ def cowboy(p, spec):
     Rx = 0.60 + (1.10 * wide - 0.60) * v
     Rz = 0.65 + (1.16 * wide - 0.65) * v
     ax = np.abs(cx)[:, None]
-    roll = 0.30 * ax ** 2.4 * v ** 1.7 - 0.055 * np.abs(cz)[:, None] ** 3 * v ** 1.5
+    roll = 0.30 * ax ** 2.4 * v ** 1.7 - 0.035 * np.abs(cz)[:, None] ** 3 * v ** 1.5
     Q = np.stack([-cx[:, None] * Rx * (1 - 0.10 * ax ** 3 * v), y0 + roll, cz[:, None] * Rz], 2)
     up = np.array([0, 0.013, 0])
     lower = (Q - up)[:, :]  # from the head to the edge below
@@ -265,7 +265,7 @@ def cowboy(p, spec):
         x.mul(np.where(u, 0.86, 1.0).astype(F))
         cl.edge_wear(x, np.exp(-(((x.B - h / 2) / 0.035) ** 2)), sh(c, 0.62), 0.55 * spec.get("worn", 0.4))
         cl.stitch(x, [(-9, h / 2 + 0.065), (9, h / 2 + 0.065)], sh(c, 0.7), 0.006, 0.04, 0.6)
-        cl.dirt(x, np.where(u, 0.35, 0.40 + 0.4 * np.exp(-(((x.B - h / 2) / 0.12) ** 2))).astype(F), (120, 92, 60), 0.5 * spec.get("dirt", 0.4))
+        cl.dirt(x, np.where(u, 0.10, 0.15 + 0.5 * np.exp(-(((x.B - h / 2) / 0.12) ** 2))).astype(F), (120, 92, 60), 0.30 * spec.get("dirt", 0.4))
         x.mul(1 - 0.35 * smooth(h - x.B, 0.05, 0.0))
     p.add("Hat", chart_for("brim", brim, pbr, 0.62))
 

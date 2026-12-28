@@ -131,4 +131,4 @@ def writer(o):
         write('CashSafe', ms, pivot='same as SafeBig: foot of the safe, middle', note='three meshes: take them away one by one while the bags are filled', attrs={'Kind': 'cash'}, shadow=False)
 
 
-if __name__ == '__main__': steps('Cash', U, {'Ledger': 1.25, 'Gum': .7, 'Pen': .8, 'Roll': .9, 'E0': .8, 'E1': .8, 'E2': .8, 'E3': .8}, writer, spp=10, margin=.0025)
+if __name__ == '__main__': steps('Cash', U, {'Ledger': 1.25, 'Gum': .7, 'Pen': .8, 'Roll': .9, 'E0': .8, 'E1': .8, 'E2': .8, 'E3': .8}, writer, margin=.0025)
