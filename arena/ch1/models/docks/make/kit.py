@@ -114,11 +114,11 @@ class Shape:
         f = []; uv = []
         for i in range(N if closed else N - 1):
             a, b = i * n, ((i + 1) % N) * n
-            for j in range(n): f.append((a + j, a + (j + 1) % n, b + (j + 1) % n, b + j)); uv.append([(L[i], w[j]), (L[i], w[j + 1]), (L[i + 1], w[j + 1]), (L[i + 1], w[j])])
+            for j in range(n): f.append((a + j, b + j, b + (j + 1) % n, a + (j + 1) % n)); uv.append([(L[i], w[j]), (L[i + 1], w[j]), (L[i + 1], w[j + 1]), (L[i], w[j + 1])])
         c = s.chart(tag)
         if caps and not closed:
             for e, sg in ((0, -1), (N - 1, 1)):
-                q = tuple(range(e * n, e * n + n)); q = q[::-1] if sg < 0 else q; rr = (r[e] if isinstance(r, (list, tuple)) else r) or .1
+                q = tuple(range(e * n, e * n + n)); q = q if sg < 0 else q[::-1]; rr = (r[e] if isinstance(r, (list, tuple)) else r) or .1
                 f.append(q); uv.append([((L[-1] + rr * 1.2 if sg > 0 else -rr * 1.2) + rr * math.cos(6.2832 * i / n), rr * math.sin(6.2832 * i / n)) for i in range(n)])
         return s.add(v, f, mat, True, uv, k, chart=c)
 
@@ -147,12 +147,17 @@ class Shape:
         for j in range(nv):
             for i in range(nu): f.append((j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i)); uv.append([(U[i], V[j]), (U[i + 1], V[j]), (U[i + 1], V[j + 1]), (U[i], V[j + 1])])
         s.add(v, f, mat, smooth, uv, k, tag)
-        if back: s.add(v, [q[::-1] for q in f], mat, smooth, [q[::-1] for q in uv], k, None if tag is None else (tag, 'b'))
+        if back: # a hair behind the first, so that they never fight
+            n = [Vector() for _ in v]
+            for q in f: m = (v[q[1]] - v[q[0]]).cross(v[q[2]] - v[q[0]]); [n.__setitem__(i, n[i] + m) for i in q]
+            s.add([p - m.normalized() * .006 for p, m in zip(v, n)], [q[::-1] for q in f], mat, smooth, [q[::-1] for q in uv], k, None if tag is None else (tag, 'b'))
         return s
 
-    def sheet(s, pts, mat, uv=None, k=1.0, tag=None, smooth=False):
-        """one flat face"""
-        q = [Vector(p) for p in pts]; x = (q[1] - q[0]).normalized(); n = x.cross(q[2] - q[0]).normalized(); y = n.cross(x)
+    def sheet(s, pts, mat, uv=None, k=1.0, tag=None, smooth=False, look=None):
+        """one flat face. look = direction it has to face"""
+        q = [Vector(p) for p in pts]
+        if look is not None and (q[1] - q[0]).cross(q[2] - q[0]).dot(Vector(look)) < 0: q = q[::-1]; uv = uv[::-1] if uv else uv
+        x = (q[1] - q[0]).normalized(); n = x.cross(q[2] - q[0]).normalized(); y = n.cross(x)
         return s.add(q, [tuple(range(len(q)))], mat, smooth, [uv or [((p - q[0]).dot(x), (p - q[0]).dot(y)) for p in q]], k, tag)
 
     def panel(s, outline, fn, mat, out, holes=(), lines=(), pts=(), uv=None, k=1.0, tag=None, inside=0., smooth=True):
@@ -187,17 +192,13 @@ class Shape:
         def order(L): return min(loops, key=lambda l: min((Vector(l[0]) - Vector(p)).length for p in dense(L))) if loops else []
         return [order(outline)] + [order(h) for h in holes]
 
-    def rim(s, loop, f0, f1, mat, inwards=True, k=1.0, tag=None, smooth=False, where=None):
-        """edge strip between two sheets along a border: f0, f1 give the points of both sides. where(a, b) = leave out parts"""
-        n = len(loop); A = [Vector(f0(*p)) for p in loop]; B = [Vector(f1(*p)) for p in loop]; w = [0]
+    def rim(s, loop, f0, f1, mat, look='in', k=1.0, tag=None, smooth=False, closed=True):
+        """edge strip between two sheets along a border: f0, f1 give the points of both sides. look: 'in' = to the middle of the loop (edge of a hole), 'out' = away from it, or a direction"""
+        n = len(loop); A = [Vector(f0(*p)) for p in loop]; B = [Vector(f1(*p)) for p in loop]; w = [0]; mid = sum(A, Vector()) / n; f = []; uv = []; vote = 0
         for i in range(n): w.append(w[-1] + (A[(i + 1) % n] - A[i]).length)
-        f = []; uv = []
-        for i in range(n):
-            j = (i + 1) % n
-            if where and not (where(*loop[i]) and where(*loop[j])): continue
-            d0, d1 = (B[i] - A[i]).length, (B[j] - A[j]).length; q = (i, j, n + j, n + i); u = [(w[i], 0), (w[i + 1], 0), (w[i + 1], d1), (w[i], d0)]
-            if not inwards: q = q[::-1]; u = u[::-1]
-            f.append(q); uv.append(u)
+        for i in range(n if closed else n - 1):
+            j = (i + 1) % n; d0, d1 = (B[i] - A[i]).length, (B[j] - A[j]).length; f.append((i, j, n + j, n + i)); uv.append([(w[i], 0), (w[i + 1], 0), (w[i + 1], d1), (w[i], d0)]); vote += (A[j] - A[i]).cross(B[i] - A[i]).dot(mid - (A[i] + A[j]) / 2 if isinstance(look, str) else Vector(look))
+        if (vote > 0) != (look != 'out'): f = [q[::-1] for q in f]; uv = [q[::-1] for q in uv]
         return s.add(A + B, f, mat, smooth, uv, k, tag)
 
     def join(s, o, at=(0, 0, 0), rot=None, scale=1, share=False, mirror=False):
@@ -291,7 +292,14 @@ def moved(o, n, x=0, y=0, z=0, rot=None, scale=1): c = dup(o, n); c.data.transfo
 
 def flipped(o, n):
     """the other side: mirrored in x, uses the same piece of the picture"""
-    c = dup(o, n); c.data.transform(Matrix.Scale(-1, 4, (1, 0, 0))); bm = bmesh.new(); bm.from_mesh(c.data); bmesh.ops.reverse_faces(bm, faces=bm.faces); bm.to_mesh(c.data); bm.free(); return c
+    c = dup(o, n); nr = corner(o); c.data.transform(Matrix.Scale(-1, 4, (1, 0, 0))); bm = bmesh.new(); bm.from_mesh(c.data); bmesh.ops.reverse_faces(bm, faces=bm.faces); bm.to_mesh(c.data); bm.free(); q = []
+    for p, r in zip(c.data.polygons, o.data.polygons):
+        k = {o.data.loops[l].vertex_index: nr[l] for l in r.loop_indices}
+        for l in p.loop_indices: v = k[c.data.loops[l].vertex_index]; q.append((-v[0], v[1], v[2]))
+    c.data.normals_split_custom_set(q); return c
+
+
+def corner(o): q = np.empty(len(o.data.loops) * 3, np.float32); o.data.corner_normals.foreach_get('vector', q); return q.reshape(-1, 3)
 
 
 def join(obs, name):
@@ -318,6 +326,11 @@ def dirs(n, down=True):
     i = np.arange(n) + .5; y = 1 - 2 * i / n; r = np.sqrt(1 - y * y); a = i * 2.399963; d = np.stack([r * np.cos(a), y, r * np.sin(a)], 1); return d if down else d[d[:, 1] > -.12]
 
 
+def drop(o, bad):
+    """takes faces away, the light on the others stays"""
+    nr = corner(o); keep = [i for p in o.data.polygons if not bad[p.index] for i in p.loop_indices]; bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.faces[i] for i in np.nonzero(bad)[0]], context='FACES'); bm.to_mesh(o.data); bm.free(); assert len(o.data.loops) == len(keep); o.data.normals_split_custom_set([tuple(nr[i]) for i in keep]); return o
+
+
 def cull(o, others=(), down=False, n=90, res=640, show=True):
     """throws away faces nobody can see from outside. others = things that stand in the way (they stay whole). down: can be seen from below"""
     a = arrays(o); pos = a['pos']; T = len(pos); allp = np.concatenate([pos] + [arrays(q)['pos'] for q in others]); lo, hi = allp.reshape(-1, 3).min(0), allp.reshape(-1, 3).max(0); mid = (lo + hi) / 2; rad = np.linalg.norm(hi - lo) / 2 + .01; seen = np.zeros(T, bool)
@@ -326,7 +339,8 @@ def cull(o, others=(), down=False, n=90, res=640, show=True):
         x = np.cross([0, 1, 0], d); x /= np.linalg.norm(x); y = np.cross(d, x); s = res / 2 / rad; q = lambda p: np.stack([(p - mid) @ x * s + res / 2, res / 2 - (p - mid) @ y * s], -1); z = lambda p: (p - mid) @ d + 3 * rad
         r = fl.raster(res, res, q(allp), z(allp)); px = q(pts); i = np.clip(px[..., 0].astype(int), 0, res - 1); j = np.clip(px[..., 1].astype(int), 0, res - 1); c = nn @ d
         tol = .02 + 1.5 / s * np.sqrt(np.maximum(0, 1 - c * c)) / np.maximum(c, .05); seen |= (c > .02) & (z(pts) >= r['zb'][j, i] - tol[:, None]).any(1)
-    bad = np.ones(len(o.data.polygons), bool); np.logical_and.at(bad, a['face'], ~seen); bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table(); t0 = tris(o); bmesh.ops.delete(bm, geom=[bm.faces[i] for i in np.nonzero(bad)[0]], context='FACES'); bm.to_mesh(o.data); bm.free()
+    bad = np.ones(len(o.data.polygons), bool); np.logical_and.at(bad, a['face'], ~seen); t0 = tris(o)
+    if bad.any(): drop(o, bad)
     if show: print('cull', o.name, t0, '->', tris(o), flush=True)
     return o
 
@@ -457,6 +471,13 @@ def adopt(o, ref):
 def together(o, parts, name):
     """copies of finished objects as one mesh. parts = [(object, x, y, z, yaw)] or [(object, x, y, z, rotation)]"""
     return join([moved(q, '_p', x, y, z, RY(r) if isinstance(r, (int, float)) else r) for q, x, y, z, r in parts], name)
+
+
+def draft(name, obs):
+    """quick look without a file: look.py #name"""
+    d = {}
+    for o in obs: a = arrays(o); d[o.name + '|pos'] = a['pos']; d[o.name + '|nrm'] = a['nrm']; d[o.name + '|uv'] = a['uv']['UVMap']
+    np.savez(f'{WORK}/draft_{name}.npz', **d)
 
 
 BOX = lambda x, y, z, sx, sy, sz, yaw=0, **k: {'at': [x, y, z], 'size': [sx, sy, sz], 'yaw': yaw, **k}

@@ -25,7 +25,7 @@ pans(s, hol[0], [(0, 0, .58, .55), (.58, 0, 1, .55), (0, .55, .36, 1), (.36, .55
 for y in (.55, 3.62, h2 - .3):
     for i in range(5):
         for sg in ('z', '-z'): rivet(s, (.30 + (w2 - .60) * i / 4, y, (1 if sg == 'z' else -1) * t2 / 2), .10, sg)
-s.box((w2 + .02, h2 / 2, t2 / 2 + .04), (.26, h2 - .1, .08), 'hframe', .02, skip='z', grain='y'); A.add('leaf2', s, floating=True, moving=True)
+s.box((w2 + .02, h2 / 2, t2 / 2 + .04), (.26, h2 - .1, .08), 'hframe', .02, grain='y'); A.add('leaf2', s, floating=True, moving=True)
 s = Shape(); frame(s, W2, H2, D, 'hframe', J, stop=(-D / 2 + .2, ZF - t2 - .01), cas=[(x * 1.15, y * 1.2) for x, y in HC]); hinges(s, -W2 / 2 + J, ZF + .02, (1.2, 4.6, 8.4), 'iron', .07, .5); hinges(s, W2 / 2 - J, ZF + .02, (1.2, 4.6, 8.4), 'iron', .07, .5); A.add('frame2', s)
 # ---- glazed leaf for the balcony: slim bars, a wooden foot
 s = Shape(); t3 = .22; g = framed(s, w2, h2, t3, 'sashwood', (1,), (1, 2.6), stile=.36, top=.38, foot=.5, mid=.34, panels=True, skip=(1,)); x0, y0, x1, y1 = g[1]

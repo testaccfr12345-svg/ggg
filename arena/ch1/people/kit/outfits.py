@@ -34,6 +34,8 @@ def full(spec):
     q = dict(KIND[spec["type"]])
     q.update(spec)
     q.setdefault("color", (90, 88, 84))
+    if q["cloth"] == "leather":
+        q.setdefault("thread", sh(q["color"], 0.62))
     if q["cloth"] == "wool":  # a coat is sewn so that one hardly sees it
         q.setdefault("thread", sh(q["color"], 0.80))
     return q

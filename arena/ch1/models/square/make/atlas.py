@@ -50,11 +50,12 @@ class G:
     """all pixels of one material"""
     def __init__(s, a, m):
         s.a, s.m = a, m; s.p, s.n, s.q = a.P[m], a.N[m], a.Q[m]; s.ao, s.ex, s.cv = a.AO[m], a.EX[m], a.CV[m]; s.ch, s.un = a.CH[m], a.UN[m]
-        s.s = a.seeds[s.ch]; s.size = len(s.p); s.w = a.cw[s.ch]; s.h = a.ch_h[s.ch]
+        s.s = a.seeds[s.ch]; s.size = len(s.p); s.sc = a.usc[s.un]; s.w = a.cw[s.ch]; s.h = a.ch_h[s.ch]
 
     def noise(s, f, o=4, seed=0, st=(1, 1, 1), q=False):
-        if q: p = np.concatenate([s.q, s.s[:, None] * 91], 1).astype(np.float64)
-        else: p = s.p.astype(np.float64)
+        k = 1 / s.sc[:, None]                                                  # small things have small spots
+        if q: p = np.concatenate([s.q * k, s.s[:, None] * 91], 1).astype(np.float64)
+        else: p = (s.p * k).astype(np.float64)
         return fast.fbm(p, f * st[0], f * st[1], f * st[2], o, seed)
 
     def cells(s, f, seed=0, q=False):
@@ -62,7 +63,7 @@ class G:
 
     def photo(s, name, tile, by='q', turn=False, st=(1, 1)):
         """by q: along the chart (grain runs along the long side), by p: around the thing in space"""
-        im, mean = photo(name)
+        im, mean = photo(name); tile = tile * s.sc
         if by == 'q':
             u, v = s.q[:, 0] / tile / st[0] + s.s * 7.31, s.q[:, 1] / tile / st[1] + s.s * 3.17
             if turn: u, v = v, u
@@ -90,8 +91,8 @@ class Atlas:
         """a finished picture (h,w,3 light values) in its own field; its faces use coordinates 0..1"""
         s.c.append(dict(w=1., h=1., mat='pic:' + name, d=1, kind='pic', px=(px, py or px), C=C, N=N, R=R, M=M, A=A)); s.pics[name] = len(s.c) - 1; return len(s.c) - 1
 
-    def unit(s, name, w=1.0, crease=42, ground=None, reach=2.5):
-        u = Shape(s, name, w, crease); u.ground = ground; u.reach = reach; s.units[name] = u; return u
+    def unit(s, name, w=1.0, crease=42, ground=None, reach=2.5, sc=1.0):
+        u = Shape(s, name, w, crease); u.ground = ground; u.reach = reach; u.sc = sc; s.units[name] = u; return u
 
     def part(s, w=1.0, crease=42): return Shape(s, '', w, crease)
 
@@ -147,7 +148,7 @@ class Atlas:
     # ---- place, direction, edges, light of every pixel
     def survey(s, rays=40, verbose=True):
         t0 = time.time(); S = s.size; s.P = np.zeros((S, S, 3), F); s.N = np.zeros((S, S, 3), F); s.N[..., 1] = 1; s.Q = np.zeros((S, S, 2), F); s.CH = np.full((S, S), -1, np.int32); s.MT = np.full((S, S), -1, np.int16); s.UN = np.full((S, S), -1, np.int16); s.EX = np.full((S, S), 9, F); s.CV = np.full((S, S), 9, F); s.AO = np.ones((S, S), F)
-        s.mats = sorted({c['mat'] for c in s.c}); mi = {m: i for i, m in enumerate(s.mats)}; s.tri = {}
+        s.usc = np.array([getattr(u, 'sc', 1.0) for u in s.units.values()] + [1.0], F); s.mats = sorted({c['mat'] for c in s.c}); mi = {m: i for i, m in enumerate(s.mats)}; s.tri = {}
         for k, (nm, u) in enumerate(s.units.items()):
             if not u.f: continue
             t = u.tris(); s.tri[nm] = t; es, ee, e0, e1, ek = edges(u)
@@ -159,7 +160,7 @@ class Atlas:
             x, y = int(s.x[i]), int(s.y[i]); w, h = c['px']; w, h = (h, w) if s.rot[i] else (w, h); free = s.CH[y:y + h, x:x + w] < 0; s.CH[y:y + h, x:x + w] = i; s.MT[y:y + h, x:x + w] = mi[c['mat']]
             yy, xx = np.mgrid[0:h, 0:w]; s.Q[y:y + h, x:x + w] = np.stack([(xx + .5) / w, 1 - (yy + .5) / h], -1) if not s.rot[i] else np.stack([(yy + .5) / h, (xx + .5) / w], -1)
             s.P[y:y + h, x:x + w][free] = 1e6
-            if c['kind'] == 'sw': s.P[y:y + h, x:x + w] = np.stack([xx * .02, np.full(xx.shape, 1.5), yy * .02], -1) + i; s.AO[y:y + h, x:x + w] = .85
+            if c['kind'] == 'sw': s.P[y:y + h, x:x + w] = np.stack([xx * .31, np.full(xx.shape, 1.5), yy * .31], -1) + i; s.N[y:y + h, x:x + w] = (0, 0, 1); s.AO[y:y + h, x:x + w] = .85
         ln = np.linalg.norm(s.N, axis=2, keepdims=True); s.N /= np.maximum(ln, 1e-6)
         key = hashlib.md5(b''.join([s.CH.tobytes(), s.P.tobytes()] + [np.asarray([u.ground if u.ground is not None else -1e9, u.reach]).tobytes() + (np.asarray(u.shade.v).tobytes() if getattr(u, 'shade', None) else b'') for u in s.units.values()]) + bytes([rays])).hexdigest(); f = f'{WORK}/cache/ao_{key}.npy'
         if os.path.exists(f): s.AO = np.load(f)

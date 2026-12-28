@@ -160,9 +160,9 @@ def leather(x, c, rough=0.46, crease=1.0, worn=0.5):
     crumple(x, 0.0075 * crease, 3.0)
     crumple(x, 0.0045 * crease, 6.5, 4)
     big = x.noise(1.5, 9, 3)
-    x.mul(0.86 + 0.28 * big)
+    x.mul(0.93 + 0.14 * big)
     wear = np.clip((x.noise(5, 12, 3) - 0.52) * 3, 0, 1) * np.clip((big - 0.45) * 3, 0, 1)
-    x.tint(wear, c * 0.55 + col((176, 142, 108)) * 0.45, 0.45 * worn)
+    x.tint(wear, c * 0.70 + col((176, 142, 108)) * 0.30, 0.40 * worn)
     x.r += 0.10 * wear * worn
 
 
@@ -208,14 +208,19 @@ def cloth(x, kind, c):
 
 # ---------------------------------------------------------------- the tailor's tools
 def crumple(x, amp, freq, seed=0):
-    """the small sharp lines that worn cloth keeps. returns the mask of the lines"""
-    n = x.noise(freq, 40 + seed, 2, warp=(1, 0.8, 1))
-    m = x.noise(freq * 0.4, 50 + seed)
-    l = 1 - np.clip(np.abs(n - 0.5) * 5.5, 0, 1)
-    l = l * l * smooth(m, 0.30, 0.68)
-    x.z -= l * amp
-    x.mul(1 - 0.05 * l)
-    return l
+    """the small sharp creases that worn cloth keeps: many short lines in all directions, more in some places than in others"""
+    r = np.random.default_rng(int(x.rng.integers(1 << 30)) + seed)
+    w, h = x.chart.w, x.chart.h
+    n = int(min(170, 1.5 * w * h * freq))
+    f = Folds(None, 0)
+    A0, B0 = float(x.A[0, 0]), float(x.B[-1, 0])
+    spots = [(r.uniform(0, w), r.uniform(0, h), r.uniform(0, 180)) for _ in range(max(1, n // 6))]
+    for i in range(n):
+        a, b, an = spots[i % len(spots)]
+        f.add(A0 + a + r.normal(0, 0.22), B0 + b + r.normal(0, 0.16), an + r.normal(0, 28), r.uniform(0.5, 1.5) / freq, r.uniform(0.045, 0.085) / freq ** 0.6, amp * r.uniform(0.35, 1.0) * (1 if r.random() < 0.7 else -1), r.uniform(-0.05, 0.05))
+    old = getattr(x, "fold", None)
+    f.paint(x)
+    x.fold = old
 
 
 def seam(x, pts, depth=0.010, w=0.012, dark=0.38, reach=0.10):

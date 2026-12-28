@@ -130,13 +130,13 @@ def build(out, dev=False, only=None, fresh=False, quiet=False, wait=1200):
     if only and only != "none" and only not in maps:
         raise Trouble(f"--map {only}: the manifest knows {', '.join(maps) or 'no map'} (and none)")
     steps = [s for s in steps if (dev or "dev" not in s.flags) and ("map" not in s.flags or not only or s.flags["map"] == only) and not (only and "menu" in s.flags)]
-    kit, base = (BUILD / "kit.lua").read_text(), BUILD / "base.rbxlx"
+    kit, mapkit, base = (BUILD / "kit.lua").read_text(), (BUILD / "mapkit.lua").read_text(), BUILD / "base.rbxlx"
     CACHE.mkdir(parents=True, exist_ok=True)
     used_hash = lambda names: sha(*[n + json.dumps(table.get(n)) for n in sorted(names)])
     keys, lines, times = {}, [], []
     with core.Window(base, who="build " + Path(out).name, wait=wait) as w:
         t1 = time.time()
-        w.lua("local m = Instance.new('ModuleScript') m.Name = 'BuildKit' m.Source = " + quote(kit) + " m.Parent = game:GetService('ServerStorage')\n"
+        w.lua("local m = Instance.new('ModuleScript') m.Name = 'BuildKit' m.Source = " + quote(kit) + " local x = Instance.new('ModuleScript') x.Name = 'MapKit' x.Source = " + quote(mapkit) + " x.Parent = m m.Parent = game:GetService('ServerStorage')\n"
               "require(m).start(game:GetService('HttpService'):JSONDecode(" + quote(json.dumps(table)) + "))\n"
               f"_G.BUILD_FLAGS = {{ dev = {str(dev).lower()}, map = {quote(only) if only else 'nil'} }}")
         for s in steps:
@@ -144,7 +144,7 @@ def build(out, dev=False, only=None, fresh=False, quiet=False, wait=1200):
             code, data = s.file.read_text(), s.files()
             if s.name.startswith("90_scripts"):
                 data["scripts"] = json.dumps(scripts(dev, not only))
-            mark = sha(kit, code, *[k + v for k, v in sorted(data.items())], *[keys.get(a, "") for a in str(s.flags.get("after", "")).split(",")])
+            mark = sha(kit, mapkit if s.data and any("catalog.json" in d for d in s.data) or "map" in s.flags else "", code, *[k + v for k, v in sorted(data.items())], *[keys.get(a, "") for a in str(s.flags.get("after", "")).split(",")])
             keys[s.name] = mark
             meta, how = CACHE / f"{mark}.json", "built"
             if s.makes and not fresh and meta.exists():
@@ -195,7 +195,7 @@ def build(out, dev=False, only=None, fresh=False, quiet=False, wait=1200):
     for i, where in (report["ids"] or {}).items():
         if i not in ids:
             problems.append(f"asset {i} is not in assets/ids.json, used by {where}")
-        elif not list(core.STORE.glob(i + ".*")):
+        elif not assets.there(i):
             problems.append(f"asset {ids[i]} ({i}) is not in the store, used by {where}")
     for s in scripts(dev, not only):  # numbers typed into scripts
         for i in sorted(set(re.findall(r"rbxassetid://(\d{5,16})\b|\b(\d{12,16})\b", s["source"]))):
@@ -206,7 +206,7 @@ def build(out, dev=False, only=None, fresh=False, quiet=False, wait=1200):
     if not quiet:
         for l in lines:
             print(" ", l)
-        print(f"{out}  {out.stat().st_size / 1e6:.1f} MB  fingerprint {report['print']}")
+        print(f"{out}  {out.stat().st_size / 1e6:.1f} MB  fingerprint {hashlib.sha1(out.read_bytes()).hexdigest()[:10]}")
         print(f"  {report['text']}")
         print(f"  {time.time() - t0:.1f} s: start {t1 - t0:.1f}, " + ", ".join(times) + f", check {t3 - t2:.1f}")
         for p in problems[:40]:

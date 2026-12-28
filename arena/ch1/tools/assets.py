@@ -3,6 +3,7 @@
 
   assets.py add FILE.. [--name N]     png jpg ogg mp3 fbx: gives it an id, measures it, puts it into the store.
                                       The same name again = the same ids, new content.
+  assets.py font ID NAME              a font weight that belongs to Roblox (public), for example 8075211253 Oswald_Medium
   assets.py id NAME                   its number(s)
   assets.py list [WORD]               all names (with WORD in them)
   assets.py fill                      builds the whole store again from the sources (only what is missing or changed)
@@ -78,6 +79,10 @@ def source(file, i=None):
 
 
 # ---------------------------------------------------------------- into the store
+def there(i):
+    return store_file(i, "").exists() or any(STORE.glob(f"{i}.*"))
+
+
 def store_file(i, ext):
     return STORE / f"{i}{ext}"
 
@@ -97,6 +102,8 @@ def put_plain(entry, f):
         ext = ".mesh"
     elif entry["kind"] in ("model", "animation"):
         ext = ".rbxm"
+    elif entry["kind"] == "font":
+        ext = ""  # the engine only finds fonts without an ending
     _clear(entry["id"], ext)
     shutil.copyfile(f, store_file(entry["id"], ext))
 
@@ -242,7 +249,7 @@ def fill(force=False):
                 continue
             parts = [t.d[f"{n}/{m}"]["id"] for m in e.get("meshes", [])] or [e["id"]]
             mark = _hash(f) + ":" + ",".join(map(str, parts))
-            if made.get(n) == mark and all(list(STORE.glob(f"{i}.*")) for i in parts):
+            if made.get(n) == mark and all(there(i) for i in parts):
                 continue
             if e.get("meshes"):
                 put_fbx(n, t.d, f)
@@ -264,7 +271,7 @@ def missing(names=None):
             continue
         if e["kind"] == "model" and e.get("meshes"):
             continue
-        if not list(STORE.glob(f"{e['id']}.*")):
+        if not there(e["id"]):
             out.append(n)
     return out
 
@@ -276,6 +283,9 @@ def main():
     a.add_argument("files", nargs="+")
     a.add_argument("--name")
     a.add_argument("--no-keep", action="store_true", help="do not copy the file into assets/files")
+    f = s.add_parser("font")
+    f.add_argument("id", type=int)
+    f.add_argument("name")
     s.add_parser("id").add_argument("name")
     s.add_parser("list").add_argument("word", nargs="?", default="")
     s.add_parser("fill").add_argument("--force", action="store_true")
@@ -284,6 +294,11 @@ def main():
     a = p.parse_args()
     if a.do == "add":
         print("\n".join(add(a.files, a.name, not a.no_keep)))
+    elif a.do == "font":
+        source("roblox", a.id)
+        with Table() as t:
+            t.d["Font/" + a.name] = {"id": a.id, "fake": False, "kind": "font", "file": "roblox", "model": None, "mesh": None}
+        print("Font/" + a.name, "%d new" % fill()[0])
     elif a.do == "id":
         t = Table().d
         if a.name not in t:

@@ -8,12 +8,11 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 from PIL import Image
-from core import F, normals
+from core import Chart, Grid
 import face as fc
 
 TO = np.array([[-1.0, 0, 0], [0, 0, 1.0], [0, 1.0, 0]])  # Roblox -> Blender
 RIG = {"Torso": (0, 0, 0), "Head": (0, 1.5, 0), "Left Arm": (-1.5, 0, 0), "Right Arm": (1.5, 0, 0), "Left Leg": (-0.5, -2, 0), "Right Leg": (0.5, -2, 0)}
-NPC = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../npc"))
 
 
 def start():
@@ -89,16 +88,18 @@ def build(p, size):
     return out
 
 
-def head_mesh(name="HeadBlock", grow=0.0):
-    sys.path.insert(0, NPC)
-    import rbxmesh
-    _, V, N, UV, Fc = rbxmesh.load(os.path.join(NPC, "rbx/head.mesh"))
-    V = np.array(V)
-    key = np.round(V / 1e-4).astype(np.int64)
-    _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
-    T = inv.reshape(-1)[np.array(Fc)]
-    T = T[(T[:, 0] != T[:, 1]) & (T[:, 1] != T[:, 2]) & (T[:, 0] != T[:, 2])]
-    return mesh(name, V[first] * (1 + grow), T, None, 60, RIG["Head"])
+def head_mesh(name="HeadBlock"):
+    """the round R6 head, corners where the real one has them. object + info"""
+    from heads import MER
+    a = np.radians(np.arange(-185, 176, 10.0))
+    P = np.stack([-np.sin(a)[:, None] * MER[None, :, 0], np.broadcast_to(MER[None, :, 1], (len(a), len(MER))), -np.cos(a)[:, None] * MER[None, :, 0]], 2)
+    P = np.concatenate([np.stack([0 * a, 0 * a - 0.601, 0 * a], 1)[:, None], P], 1)
+    g = Grid(P, Chart("head", 1, 1, None))
+    g.chart.rect = (0, 0, 4, 4, False)
+    V, T, uv, _ = triangles([g], 1024)
+    o = mesh(name, V, T, uv, 60, RIG["Head"])
+    lo, hi = V.min(0), V.max(0)
+    return o, dict(block=None, size=[round(float(v), 4) for v in hi - lo], offset=[0, round(float((hi + lo)[1] / 2), 4), 0], triangles=len(T))
 
 
 # ---------------------------------------------------------------- soft shadow
@@ -166,7 +167,7 @@ def export(path, objs):
         q.data.name = n
         assert q.name == n, n
         q.data.materials.clear()
-        c = np.array(objs[n][1]["offset"]) + np.array(RIG[objs[n][1]["block"]]) if objs[n][1].get("block") else np.zeros(3)
+        c = np.array(objs[n][1]["offset"]) + np.array(RIG[objs[n][1]["block"] or "Head"])
         c = Vector((TO @ c).tolist())
         q.data.transform(Matrix.Translation(-c))
         q.location = c

@@ -13,9 +13,18 @@
 		<Properties>
 			<string name="Name">Lighting</string>
 			<token name="LightingStyle">0</token>
+			<token name="Technology">4</token>
 			<bool name="PrioritizeLightingQuality">true</bool>
 			<token name="ExtendLightRangeTo120">2</token>
 			<bool name="GlobalShadows">true</bool>
+		</Properties>
+	</Item>
+	<Item class="Players" referent="P">
+		<Properties>
+			<string name="Name">Players</string>
+			<int name="MaxPlayersInternal">1</int>
+			<int name="PreferredPlayersInternal">1</int>
+			<bool name="CharacterAutoLoads">true</bool>
 		</Properties>
 	</Item>
 	<Item class="StarterPlayer" referent="S">

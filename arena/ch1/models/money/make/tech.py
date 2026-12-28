@@ -17,6 +17,11 @@ surf('keycap', col=(150, 146, 134), rough=.42, wear=.5, wearcol=(186, 182, 168),
 U = {}
 
 
+def bulge(s, w, h, at, d, mat, n=5):
+    """curved glass that looks to +z"""
+    s.grid(lambda u, v: (at[0] + (u - .5) * w, at[1] + (v - .5) * h, at[2] + d * (1 - ((2 * u - 1) ** 2 + (2 * v - 1) ** 2) / 2)), n, n - 1, mat)
+
+
 # ---------------------------------------------------------------- counting machine, 1.5 x 1.3 x 1.36
 @unit(U, 'Counter', floor=True, dens=lambda c, n: 1.5 if n[2] > .3 or n[1] > .3 else .55 if n[2] < -.5 or n[1] < -.4 else 1)
 def _(s):
@@ -26,7 +31,6 @@ def _(s):
     s.prism([(-.60, .16), (.10, .16), (.06, .62), (.42, .64), (.43, .70), (.25, 1.05), (.12, 1.05), (.02, .94), (-.36, .80), (-.44, 1.24), (-.58, 1.24)], -.62, .62, 'plastic', plane='zy', caps='none')
     # panel: sloped front with display and keys
     n = Vector((0, .47, .88)).normalized(); s.decal('counterpanel', (0, .875, .34), (1.22, .40), normal=tuple(n), depth=.06, only=['plastic'])
-    s.box((-.62 + .17, .955, .315), (.0, .0, .0), 'plastic') if False else None
     for x in (-.45, .45): s.box((x, .985, -.14), (.05, .22, .44), 'grey', .012, RX(-20))     # guides of the notes on top
     for x in (-.28, .28): s.cyl((x, .36, .26), .055, .10, 'machined', 'x', 10)
     s.cyl((0, .36, .26), .03, .62, 'machined', 'x', 8, caps='none')
@@ -65,11 +69,6 @@ def _(s):
 
 @unit(U, 'CrtGlass', cull=False)
 def _(s): bulge(s, 1.16, .89, (0, .90, .60), .055, 'hole')
-
-
-def bulge(s, w, h, at, d, mat, n=5):
-    """curved glass that looks to +z"""
-    s.grid(lambda u, v: (at[0] + (u - .5) * w, at[1] + (v - .5) * h, at[2] + d * (1 - ((2 * u - 1) ** 2 + (2 * v - 1) ** 2) / 2)), n, n - 1, mat)
 
 
 @unit(U, 'Keyboard', floor=True)
@@ -177,7 +176,7 @@ def _(s):
 @unit(U, 'Post', floor=True)
 def _(s):   # one leg of the shelf: angle iron with holes, 5.55 high
     s.prism([(0, 0), (.15, 0), (.15, .022), (.022, .022), (.022, .15), (0, .15)], 0, 5.55, 'postz', plane='xz', caps='top')
-    for i in range(18): y = .25 + i * .30; s.box((.09, y, -.001), (.035, .10, .004), 'hole', skip='Zz' if False else 'Z'); s.box((-.001, y, .09), (.004, .10, .035), 'hole', skip='X')
+    for i in range(18): y = .25 + i * .30; s.box((.09, y, -.001), (.035, .10, .004), 'hole', skip='Z'); s.box((-.001, y, .09), (.004, .10, .035), 'hole', skip='X')
 
 
 @unit(U, 'Board', floor=False)

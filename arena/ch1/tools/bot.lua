@@ -64,6 +64,38 @@ function T.go(to, seconds, near) -- walks straight to a point (y does not matter
 	T.plr():Move(Vector3.zero)
 	return false
 end
+local camAt, camFov
+function T.cam(from, to, fov) -- a free camera: from here, to there (the game goes on, the look of the map follows). T.cam() gives it back
+	local cam = workspace.CurrentCamera
+	if not from then
+		camAt = nil
+		RunService:UnbindFromRenderStep("BotCam1")
+		RunService:UnbindFromRenderStep("BotCam2")
+		return
+	end
+	local fresh = not camAt
+	camAt, camFov = CFrame.lookAt(from, to), fov or 70
+	if fresh then
+		local function set() cam.CFrame, cam.FieldOfView, cam.Focus = camAt, camFov, camAt * CFrame.new(0, 0, -10) end
+		RunService:BindToRenderStep("BotCam1", 204, set)
+		RunService:BindToRenderStep("BotCam2", 3000, set)
+	end
+end
+function T.clean(on) -- no buttons, no hands in the picture. T.clean(false) = back
+	for _, g in T.plr().PlayerGui:GetChildren() do
+		if g:IsA("ScreenGui") then
+			if on ~= false then
+				g:SetAttribute("BotWas", g.Enabled)
+				g.Enabled = false
+			elseif g:GetAttribute("BotWas") ~= nil then
+				g.Enabled = g:GetAttribute("BotWas")
+			end
+		end
+	end
+	for _, m in workspace.CurrentCamera:GetDescendants() do
+		if m:IsA("BasePart") then m.LocalTransparencyModifier = if on ~= false then 1 else 0 end
+	end
+end
 -- both sides
 function T.men() local f = workspace:FindFirstChild("Enemies") return f and f:GetChildren() or {} end
 -- server only

@@ -17,6 +17,10 @@ sys.path.insert(0, str(Path(__file__).parent))
 import core
 from core import CH1, RUNS, Trouble
 
+# how much is drawn: fast = no shadows, no lamps, no glow · normal = like the real thing, small shadows · best = everything
+LOOKS = {"fast": {"RUSTUDIO_PERF_QUALITY": "automatic", "RUSTUDIO_LOWEND": "1"},
+         "normal": {"RUSTUDIO_PERF_QUALITY": "manual", "RUSTUDIO_PERF_SHADOWS": "reduced", "RUSTUDIO_PERF_SSAO": "off"},
+         "best": {"RUSTUDIO_PERF_QUALITY": "manual"}}
 DEVICES = json.loads((Path(__file__).parent / "devices.json").read_text())
 ROUND = lambda v: math.floor(v + 0.5)
 
@@ -51,13 +55,13 @@ def sources():
 
 class Log:
     """splits the Output: errors, warnings, prints. Only what our scripts say counts"""
-    NOISE = re.compile(r"Failed to load animation|Checking the Roblox session|signed out|^Sky:|Physics solver|CoreScripts:|Reflection database|Default player scripts|Character:|Character body|▶ Play|■|weak-GPU|not in the cache or the local asset store|\[shot\]")
+    NOISE = re.compile(r"Checking the Roblox session|signed out|^Sky:|Physics solver|CoreScripts:|Reflection database|Default player scripts|Character:|Character body|▶ Play|■|weak-GPU|\[shot\]|^Opened ")
 
     def __init__(s, text):
         s.names = {}
         for k, f in sources().items():
             s.names[k.split("/")[-1]] = f
-        s.errors, s.warnings, s.prints, s.missing = [], [], [], []
+        s.errors, s.warnings, s.prints, s.missing, s.doctor = [], [], [], [], None
         last = None
         for line in text.splitlines():
             m = re.match(r"(Error|Warn|Info): ?(.*)", line)
@@ -66,6 +70,10 @@ class Log:
                     last[-1] += "\n" + line
                 continue
             kind, body = m[1], m[2]
+            if "DOCTOR {" in body:
+                s.doctor = json.loads(body.split("DOCTOR ", 1)[1].rsplit("  \u2014  ", 1)[0])
+                last = None
+                continue
             a = re.findall(r"asset (\d{6,})|assetid://(\d{6,})|[?&]id=(\d{6,})", body)
             if re.search(r"not in the cache or the local|Failed to load|failed to load", body):
                 s.missing += [next(x for x in y if x) for y in a]
@@ -91,6 +99,39 @@ class Log:
             k = re.sub(r"\d+\.\d+|0x[0-9a-f]+", "#", l)
             out.setdefault(k, [l, 0])[1] += 1
         return [(l, n) for l, n in out.values()]
+
+
+def lost(ids, doctor, report):
+    """[text] of every asset the game wanted and we do not have: from the log, from the doctor script, from the engine's own list"""
+    import assets
+    from core import Table
+    names = {str(e["id"]): n for n, e in Table().d.items()}
+    out = {}
+    for i in ids:
+        if not assets.there(i):
+            out[i] = "did not load"
+    for i, where in ((doctor or {}).get("ids") or {}).items():
+        if not assets.there(i):
+            out[i] = "used by " + where
+    for x in (report or {}).get("ids", []):
+        i = re.search(r"\d{5,}", x["id"])
+        if x["status"] == "failed" and i:
+            out[i[0]] = f"used by {x['example']} ({x['why'].split(':')[0] if assets.there(i[0]) else 'not in the store'})"
+    res = [f"{names.get(i, 'unknown asset')} ({i}) {t}" for i, t in out.items()]
+    for f, where in ((doctor or {}).get("fonts") or {}).items():
+        family, weight, style = f.split("|")
+        file = core.HOME / f".local/share/rustudio/studio/content/fonts/families/{family}.json"
+        if not file.exists():
+            continue
+        faces = [x for x in json.loads(file.read_text())["faces"] if x["style"] == style] or json.loads(file.read_text())["faces"]
+        face = next((x for x in faces if x["weight"] == int(weight)), None)
+        if face is None:
+            res.append(f"font {family} has no weight {weight}, used by {where}")
+        else:
+            i = re.match(r"rbxassetid://(\d+)", face["assetId"])
+            if i and not assets.there(i[1]):
+                res.append(f"font {family} {face['name']} ({i[1]}) used by {where}: text has the wrong width. tools/assets.py font {i[1]} {family}_{face['name'].replace(' ', '')}")
+    return res
 
 
 # ---------------------------------------------------------------- pictures
@@ -137,7 +178,7 @@ def bot_file(code, folder, name, start):
 
 
 def run(place, secs=None, device="iphone_11", scale=0.5, size=None, shots=None, watch=0, make_video=False, quick=False, real=False, fps=30,
-        client=(), server=(), tap=(), hold=(), drag=(), key=(), typed=(), wheel=(), out=None, core_ui=False, online=False, limit=600, wait=1200, extra=(), lag=0, best=False):
+        client=(), server=(), tap=(), hold=(), drag=(), key=(), typed=(), wheel=(), out=None, core_ui=False, online=False, limit=600, wait=1200, extra=(), lag=0, look="normal"):
     """does one run, returns a dict: ok, errors, warnings, prints, missing, shots, folder, frames"""
     place = Path(place).resolve()
     if not place.exists():
@@ -158,6 +199,7 @@ def run(place, secs=None, device="iphone_11", scale=0.5, size=None, shots=None, 
                 raise Trouble(f"{what} does not exist")
             acts += ["--luau", side, f"{bot_file(code, folder, f'bot_{side}{i or str()}.lua', t)}@{t}"]
     marks = sorted(set(shots or []))
+    doctor = (Path(__file__).parent / "doctor.lua")
     if watch:
         end = secs or (max(marks) if marks else 5)
         marks = sorted(set(marks) | {round(i / watch, 3) for i in range(1, int(end * watch) + 1)})
@@ -174,7 +216,7 @@ def run(place, secs=None, device="iphone_11", scale=0.5, size=None, shots=None, 
     else:
         W, H = map(int, (size or "844x390").split("x"))
         view, box = ["--window", f"{W}x{H}"], None
-    cmd = [str(core.ENGINE), str(place), "--headless", "--play-only", "--from-play", *view, *acts, *extra]
+    cmd = [str(core.ENGINE), str(place), "--headless", "--play-only", "--no-plugins", "--from-play", *view, *acts, *extra]
     cmd += [] if real else ["--fixed-dt", f"1/{fps}"]
     cmd += ["--rtt", str(lag)] if lag else []
     cmd += ["--show-core-ui"] if core_ui else []
@@ -182,8 +224,10 @@ def run(place, secs=None, device="iphone_11", scale=0.5, size=None, shots=None, 
         cmd += ["--no-render"]
     else:  # the run ends with its last picture
         cmd += ["--shots", ",".join(f"{m:g}" for m in marks + ([secs] if marks[-1] < secs else [])), "--screenshot", str(folder / "s.png")]
+    if secs > 0.6:
+        cmd += ["--luau", "client", f"{doctor}@{secs - 0.1:g}"]
     cmd += ["--seconds", f"{secs + 1:g}" if not quick else f"{secs:g}", "--log", str(folder / "log.txt"), "--result", str(folder / "result.json")]
-    e = core.env(online, {"RUSTUDIO_CORE_SCRIPTS": "1" if core_ui else "0", "RUSTUDIO_PERF_QUALITY": "manual" if best else "automatic"})
+    e = core.env(online, {"RUSTUDIO_ASSET_REPORT": str(folder / "assets.json"), "RUSTUDIO_CORE_SCRIPTS": "1" if core_ui else "0", **LOOKS[look]})
     slot = core.Slot("cheap" if quick else "render", f"play {place.name}", wait)
     t0 = time.time()
     try:
@@ -224,7 +268,7 @@ def run(place, secs=None, device="iphone_11", scale=0.5, size=None, shots=None, 
             pics.append((m, g))
         for f in list(folder.glob("s-*.json")) + list(folder.glob("s-*.png")):
             f.unlink()
-    r = {"folder": folder, "errors": log.dedupe(log.errors), "warnings": log.dedupe(log.warnings), "prints": log.prints, "missing": sorted(set(log.missing)), "shots": pics,
+    r = {"folder": folder, "errors": log.dedupe(log.errors), "warnings": log.dedupe(log.warnings), "prints": log.prints, "missing": lost(set(log.missing), log.doctor, json.loads((folder / "assets.json").read_text()) if (folder / "assets.json").exists() else None), "shots": pics,
          "frames": res.get("frames", {}), "ended": res.get("ended"), "value": res.get("end_test_value"), "took": took, "secs": secs, "mb": (res.get("process") or {}).get("peak_rss_mb", 0), "sheet": None, "video": None}
     for l in log.prints:  # named moments of the bot
         m = re.search(r"SNAP (\w+) ([\d.]+)", l)
@@ -251,11 +295,11 @@ def tell(r, show=12, prints=True):
             print(f"{title}{f' x{n}' if n > 1 else ''}: {text[:700]}")
         if len(l) > show:
             print(f"... {len(l) - show} more {title.lower()}s")
-    if r["missing"]:
-        from core import Table
-        ids = {str(e["id"]): n for n, e in Table().d.items()}
-        print("assets that did not load: " + ", ".join(ids.get(i, i) for i in r["missing"][:12]))
-    print(f"{'OK' if r['ok'] else 'BAD'}: {len(r['errors'])} errors, {len(r['warnings'])} warnings | {r['secs']:g} s game in {r['took']:.1f} s | work per frame {f.get('mean_work_ms', 0):.1f} ms, p99 {f.get('p99_ms', 0):.0f}, worst {f.get('max_ms', 0):.0f} | {r['mb']:.0f} MB")
+    for x in r["missing"][:show]:
+        print("MISSING asset:", x)
+    if len(r["missing"]) > show:
+        print(f"... {len(r['missing']) - show} more missing assets")
+    print(f"{'BAD' if not r['ok'] else 'OK, but assets are missing' if r['missing'] else 'OK'}: {len(r['errors'])} errors, {len(r['warnings'])} warnings, {len(r['missing'])} missing assets | {r['secs']:g} s game in {r['took']:.1f} s | work per frame {f.get('mean_work_ms', 0):.1f} ms, p99 {f.get('p99_ms', 0):.0f}, worst {f.get('max_ms', 0):.0f} | {r['mb']:.0f} MB")
     if r["sheet"]:
         print("sheet:", r["sheet"])
     elif r["shots"]:
@@ -273,7 +317,9 @@ def main():
     p.add_argument("--device", default="iphone_11", help="iphone_11 (default), iphone_14, iphone_7, samsung_galaxy_a06, ipad_10th_generation, hd_720, hd_1080 ... or none")
     p.add_argument("--scale", type=float, default=0.5, help="size of the pictures: 0.5 = 448x207 on an iPhone 11 (default), 1 = 896x414, 2 = its real pixels")
     p.add_argument("--size", help="with --device none: WxH of the window")
-    p.add_argument("--best", action="store_true", help="full picture quality (lamps, reflections, smooth edges): 4 times slower. For pictures people look at")
+    p.add_argument("--look", choices=LOOKS, default="normal", help="fast = no shadows, no lamps (buttons, words); normal; best = everything, slow, for pictures people look at")
+    p.add_argument("--best", dest="look", action="store_const", const="best")
+    p.add_argument("--fast", dest="look", action="store_const", const="fast")
     p.add_argument("--shots", type=times, help="1,2.5,4")
     p.add_argument("--watch", type=float, default=0, help="so many pictures a second")
     p.add_argument("--video", action="store_true", help="also an mp4 (with --watch)")
@@ -296,7 +342,7 @@ def main():
     p.add_argument("--all", action="store_true", help="print everything the scripts printed")
     p.add_argument("extra", nargs="*", help="after --: more flags for the engine")
     a = p.parse_args()
-    r = run(a.place, a.secs, a.device, a.scale, a.size, a.shots, a.watch, a.video, a.quick, a.real, a.fps, a.client, a.server, a.tap, a.hold, a.drag, a.key, a.type, a.wheel, a.out, a.core_ui, a.online, a.limit, a.wait, a.extra, a.lag, a.best)
+    r = run(a.place, a.secs, a.device, a.scale, a.size, a.shots, a.watch, a.video, a.quick, a.real, a.fps, a.client, a.server, a.tap, a.hold, a.drag, a.key, a.type, a.wheel, a.out, a.core_ui, a.online, a.limit, a.wait, a.extra, a.lag, a.look)
     tell(r, 1000 if a.all else 12)
     return 0 if r["ok"] else 1
 

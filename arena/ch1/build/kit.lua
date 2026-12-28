@@ -230,4 +230,9 @@ function K.rig(rows, parent, each) -- each(instance, row) before it gets its par
 	return list[1], list
 end
 
+local mapkit = script:FindFirstChild("MapKit") -- K.map, K.finished
+if mapkit then
+	require(mapkit)(K)
+end
+
 return K

@@ -417,11 +417,11 @@
     0.5606
    ],
    "foot": 0.0005,
-   "triangles": 696,
+   "triangles": 760,
    "pivot": "foot, middle",
    "meshes": {
     "Keys": {
-     "triangles": 696,
+     "triangles": 760,
      "size": [
       0.5555,
       0.0441,

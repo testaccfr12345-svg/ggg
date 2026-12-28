@@ -121,7 +121,7 @@ def writer(o):
         for i in range(3): q.append((o['Roll'], place(-1.55 + i * .27, 0, .30 + .05 * (i % 2), 90 + 14 * (i - 1))))
         for i in range(6): q.append((o['Gum'], place(-1.95 + r.uniform(-.25, .25), .0, .62 + r.uniform(-.2, .2), r.uniform(0, 180))))
         q += [(o['B3'], place(-2.35, 0, .62, 18)), (o['Ledger'], place(.75, 0, .62, -7)), (o['Pen'], place(1.10, .068, .66, 40))]
-        out('CashTable', q, rays=30) if False else out('CashTable', q, note='lies on a table top of 6 x 2.5 (FoldingTable, top y 2.45). Free place for the MoneyCounter at x 0.35, z -0.55', attrs={'Kind': 'cash'})
+        out('CashTable', q, note='lies on a table top of 6 x 2.5 (FoldingTable, top y 2.45). Free place for the MoneyCounter at x 0.35, z -0.55', attrs={'Kind': 'cash'})
     if want('CashSafe'):
         ms = {}
         for i, (y, a) in enumerate(((.98, 3), (1.985, 3), (3.055, 2))):

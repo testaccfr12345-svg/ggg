@@ -95,7 +95,7 @@ class Shape:
     def __init__(s, atlas=None, name='', w=1.0, crease=42):
         s.v, s.f, s.uv, s.ch, s.mt, s.nr, s.fl = [], [], [], [], [], [], []
         s.atlas, s.name, s.w, s.crease = atlas, name, w, crease
-        s._share = None; s._k = 0; s.ground = None
+        s._share = None; s._k = 0; s.ground = None; s.reach = 2.5; s.sc = 1.0
 
     # ---- charts
     def chart(s, w, h, mat, dens=1.0):

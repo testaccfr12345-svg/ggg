@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFilter
 EYES = ("open", "narrow", "shut", "worry", "hard")
 MOUTHS = ("rest", "a", "o", "e", "hard")
 CW, CH, GAP = 512, 204, 2  # a cell, and the pixels round the plate that nobody sees
-PW = 1.20  # width of a plate along the skin
+PW = 2 * 0.601 * np.radians(55)  # width of a plate along the skin (1.154): it ends on a corner of the head
 K = (CW - 2 * GAP) / PW  # pixels per stud
 PH = (CH - 2 * GAP) / K
 SEAM = -0.035  # upper and lower plate meet here (side of the nose, nothing else)
@@ -374,11 +374,11 @@ def plates(off=0.006):
     real head (one every 10 degrees, bends at y .301 .416 .513), so the plate can lie very near without the head looking through"""
     from heads import MER
     out = []
-    ang = np.concatenate([[-PW / 2 / 0.601], np.radians(np.arange(-55, 56, 10)), [PW / 2 / 0.601]])
+    ang = np.radians(np.arange(-55, 56, 10.0))
     for col, (names, y0, kind) in enumerate(((EYES, SEAM, "Eyes_"), (MOUTHS, BOTTOM, "Mouth_"))):
         for row, n in enumerate(names):
             a = ang
-            y = np.array([SEAM, 0.12, 0.301, 0.416, TOP] if y0 == SEAM else [BOTTOM, -0.416, -0.301, -0.17, SEAM])
+            y = np.array([SEAM, 0.12, 0.301, TOP] if y0 == SEAM else [BOTTOM, -0.416, -0.301, -0.17, SEAM])
             nx, ny = len(a) - 1, len(y) - 1
             r = np.interp(y, MER[:, 1], MER[:, 0])
             yy = y

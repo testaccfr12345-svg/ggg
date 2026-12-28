@@ -8,7 +8,7 @@ from mathutils import Vector, Matrix
 from paths import OUT, TEX, SRC, WORK
 logging.disable(logging.CRITICAL)
 G = 10 / 3                                  # studs in one metre
-KITV = 8                                    # new number = all pictures are baked again
+KITV = 9                                    # new number = all pictures are baked again
 P = lambda x, y, z: Vector((x, -z, y))
 lin1 = lambda v: (v / 255) / 12.92 if v / 255 <= .04045 else ((v / 255 + .055) / 1.055) ** 2.4
 lin = lambda c: tuple(lin1(v) for v in c)
@@ -158,7 +158,7 @@ class Shape:
             for i in range(nu):
                 q = [j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i]; e = [(U[i], V[j]), (U[i + 1], V[j]), (U[i + 1], V[j + 1]), (U[i], V[j + 1])]
                 if flip: q = q[::-1]; e = e[::-1]
-                f.append(q); g.append(e)
+                f += [q[:3], [q[0], q[2], q[3]]]; g += [e[:3], [e[0], e[2], e[3]]]
         return s.add(v, f, g, mat, smooth, share, px, tint)
     def cushion(s, at, size, mat, puff=.12, r=.3, n=5, rot=None, skip='', fn=None, grain=None, twin='', **k):
         """soft block: round edges (r) and sides that bulge (puff). fn(p) may bend the finished points"""
@@ -312,7 +312,7 @@ def _mode(m, mode):
 class Atlas:
     """A = Atlas('Hs_Doors'); A.add('leaf', shape); A.bake(); then Model parts take A['leaf']
     Things of one `group` stand together as they were built: they shade each other, and faces nobody can see are taken out."""
-    def __init__(s, name, size=1024, rsize=512, spp=3, margin=3, ground=True, quick=False, png=False): s.name = name; s.size = size; s.rsize = rsize; s.spp = spp; s.margin = margin; s.ground = ground; s.obs = {}; s.unit = {}; s.mirror = set(); s.sig = []; s.float = set(); s.moving = set(); s.grp = {}; s.open = set(); s.quick = quick or 'quick' in sys.argv; s.ext = 'png' if png else 'jpg'
+    def __init__(s, name, size=1024, rsize=512, spp=3, margin=3, ground=True, quick=False, png=False): s.name = name; s.size = size; s.rsize = rsize; s.spp = spp; s.margin = margin; s.ground = ground; s.obs = {}; s.unit = {}; s.mirror = set(); s.sig = []; s.float = set(); s.moving = set(); s.grp = {}; s.open = set(); s.pic = {}; s.quick = quick or 'quick' in sys.argv; s.ext = 'png' if png else 'jpg'
     def add(s, name, shape, mirror=False, floating=False, angle=36, group=None, moving=False, cull=True):
         """mirror: this is the half with x > 0, its other half only gives shadow. floating: hangs on a wall or ceiling, no ground under it. moving: own part that opens (hides nothing)"""
         s.obs[name] = shape.obj(name, angle); s.grp[name] = group or name
@@ -330,6 +330,22 @@ class Atlas:
             s._pack(); s._bake(files); np.savez(cf, sig='quick' if s.quick else sig, **{'uv_' + n: s._uv(o) for n, o in s.obs.items()})
         for n, o in s.obs.items(): s.unit[n] = s._arrays(o)
         s.density(); return s
+    def paint(s, unit, image, relief=.0, rough=None, mode='multiply'):
+        """a picture (PIL or array 0..1, seen from the front, upright) for a unit that is one flat rectangle or one sheet. multiply = the baked dirt stays on it"""
+        a = np.asarray(image).astype(np.float32); s.pic[unit] = (a / 255 if a.max() > 1.5 else a, relief, rough, mode); s.sig.append((unit, hashlib.md5(a.tobytes()).hexdigest(), relief, rough, mode))
+    def _paint(s, a, mode):
+        for n, (im, relief, rough, how) in s.pic.items():
+            o = s.obs[n]; u = s._uv(o).reshape(-1, 2); g = np.empty(len(u) * 2, np.float32); o.data.uv_layers['G'].data.foreach_get('uv', g); g = g.reshape(-1, 2); S = a.shape[0]; lo, hi = g.min(0), g.max(0); q = (g - lo) / (hi - lo)     # q = place on the picture, u = place on the sheet
+            M = np.linalg.lstsq(np.concatenate([u, np.ones((len(u), 1))], 1), q, rcond=None)[0]; x0, y0 = np.floor(u.min(0) * S).astype(int); x1, y1 = np.ceil(u.max(0) * S).astype(int); X, Y = np.meshgrid(np.arange(max(x0 - 3, 0), min(x1 + 3, S)), np.arange(max(y0 - 3, 0), min(y1 + 3, S))); uv = np.stack([(X + .5) / S, (Y + .5) / S, np.ones(X.shape)], -1) @ M; H, W = im.shape[:2]
+            def look(b): # soft sampling, picture row 0 = top
+                fx, fy = np.clip(uv[..., 0] * W - .5, 0, W - 1.001), np.clip((1 - uv[..., 1]) * H - .5, 0, H - 1.001); i, j = fx.astype(int), fy.astype(int); fx, fy = (fx - i)[..., None], (fy - j)[..., None]; b = b[..., None] if b.ndim == 2 else b; return (b[j, i] * (1 - fx) + b[j, np.minimum(i + 1, W - 1)] * fx) * (1 - fy) + (b[np.minimum(j + 1, H - 1), i] * (1 - fx) + b[np.minimum(j + 1, H - 1), np.minimum(i + 1, W - 1)] * fx) * fy
+            R = S - 1 - Y
+            if mode == 'C':
+                c = look(im[..., :3]); l = lambda v: np.where(v <= .04045, v / 12.92, ((v + .055) / 1.055) ** 2.4); old = a[R, X, :3]; new = c if how == 'over' else np.clip(l(c) * l(old), 0, 1); a[R, X, :3] = new if how == 'over' else np.where(new <= .0031308, new * 12.92, 1.055 * np.maximum(new, 1e-9) ** (1 / 2.4) - .055); a[R, X, 3] = 1
+            if mode == 'N' and relief:
+                h = look(im[..., :3].mean(-1))[..., 0]; dx = np.gradient(h, axis=1) * relief * 8; dy = np.gradient(h, axis=0) * relief * 8; a[R, X, 0] = np.clip(a[R, X, 0] - dx, 0, 1); a[R, X, 1] = np.clip(a[R, X, 1] - dy, 0, 1)
+            if mode == 'R' and rough is not None: a[R, X, :3] = rough
+        return a
     def _uv(s, o): u = o.data.uv_layers['UVMap'].data; a = np.empty(len(u) * 2, np.float32); u.foreach_get('uv', a); return a
     def _cull(s):
         """rays from every triangle: none gets out = nobody can see it, away with it. How many get out upwards or level = how many pixels it is worth"""
@@ -403,7 +419,7 @@ class Atlas:
             for m in mats:
                 n = m.node_tree.nodes; t = n.get('BAKE') or n.new('ShaderNodeTexImage'); t.name = 'BAKE'; t.image = im; n.active = t; t.select = True; _mode(m, mode)
             S.cycles.samples = 1 if s.quick else {'C': s.spp, 'R': 1, 'N': 2}[mode]; activate(*obs); bpy.ops.object.bake(type='NORMAL' if mode == 'N' else 'EMIT', margin=0, use_clear=True)
-            a = np.empty(sz * sz * 4, np.float32); im.pixels.foreach_get(a); a = a.reshape(sz, sz, 4)[::-1]; a = bleed(a); a = np.clip(a[..., :3], 0, 1) * 255 + .5; pic = Image.fromarray(a.astype(np.uint8)); pic = pic.convert('L') if mode == 'R' else pic
+            a = np.empty(sz * sz * 4, np.float32); im.pixels.foreach_get(a); a = a.reshape(sz, sz, 4)[::-1].copy(); a = bleed(s._paint(a, mode)); a = np.clip(a[..., :3], 0, 1) * 255 + .5; pic = Image.fromarray(a.astype(np.uint8)); pic = pic.convert('L') if mode == 'R' else pic
             if f.endswith('.jpg'): pic.save(f, quality=93, subsampling=0)
             else: pic.save(f, optimize=True)
             print('  baked', os.path.basename(f), flush=True)
@@ -459,6 +475,9 @@ def put(u, M=None, back=False, flip_u=False, region=None):
 def plain(shape, name='plain', angle=36):
     """a shape without a picture (glass, light, water)"""
     o = shape.obj(name, angle); me = o.data; a = Atlas('none')._arrays(o); bpy.data.objects.remove(o); return a
+def reuse(A, unit, shape):
+    """another pose of a sheet (curtain drawn back) on the picture of the first one"""
+    a = plain(shape); assert len(a['u']) == len(A[unit]['u']), 'other triangles'; a['u'] = A[unit]['u']; a['set'] = A.name; return a
 MJ = OUT + '/models.json'
 def book():
     if os.path.exists(MJ): return json.load(open(MJ))

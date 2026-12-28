@@ -32,7 +32,7 @@ def put(p, u):
 def tex(i, res='1k'):
     f = json.loads(get('https://api.polyhaven.com/files/' + i))
     for k, s in (('Diffuse', 'diff'), ('Displacement', 'disp'), ('Rough', 'rough')):
-        q = f.get(k) or f.get({'Diffuse': 'Color'}.get(k, k))
+        q = f.get(k) or (next((f[c] for c in ('col_01', 'col_1', 'Color') if c in f), None) if k == 'Diffuse' else None)     # cloths with several colours: the first one
         if q: put(f'{SRC}/{i}/{i}_{s}.jpg', q[res]['jpg']['url'])
     return i
 def model(i, res='1k'):

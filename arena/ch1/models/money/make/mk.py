@@ -257,6 +257,10 @@ def hide_cull(o, floor=False, wall=False, rays=40, reach=60, front=False):
         if floor and n.z < -.95 and all(v.co.z < .012 for v in f.verts): dead.append(f); continue
         if wall and n.y > .95 and all(v.co.y > -.012 for v in f.verts): dead.append(f); continue
         pts = [c] + [c.lerp(v.co, .93) for v in f.verts] + [c.lerp((f.verts[i].co + f.verts[i - 1].co) / 2, .8) for i in range(len(f.verts))]
+        far = max((v.co - c).length for v in f.verts)
+        if far > .35:       # a big face needs more eyes: a part of it may look out beside the thing in front
+            k = min(7, int(far / .2) + 1); vs = [v.co for v in f.verts]
+            for i in range(len(vs)): pts += [c + (vs[i - 1] - c) * (a / k) * .97 + (vs[i] - c) * (b / k) * .97 for a in range(k + 1) for b in range(k + 1 - a) if a + b]
         seen = False
         for q in pts:
             q = q + n * 2e-3
@@ -301,7 +305,7 @@ D = dict(col=(120, 120, 120), rough=.5, metal=0,
          wear=0, wearcol=(118, 120, 122), wearr=.02, scr=0, scrcol=None,        # worn edges, scratches
          rust=0, drip=.2, grime=.5, grimecol=(24, 23, 22), foot=0, footcol=(46, 42, 38), dust=0, dustcol=(122, 116, 104),
          ao=.5, aod=1.2, round=.02, fine=.0015, wrinkle=0, wrs=2.2, weave=0,    # corners darker, rounded edges in the normal picture, cloth folds
-         stripe=None, two=None, blister=None, seed=0,
+         stripe=None, two=None, ribs=None, blister=None, seed=0,
          layer=None,                                                           # (fineness, strength): sheets of paper seen from the side
          chrome=0)                                                              # painted mirror light: sky above, dark line, ground below (we use no metal pictures: they turn black on phones)
 
@@ -401,8 +405,9 @@ def MAT(full, own='', shape=None):
         return tot
     ao = nd('AmbientOcclusion'); ao.samples = 12; ao.inputs['Distance'].default_value = c['aod']; AO = ao.outputs['AO']
     base = k.vec(*lin(c['col'])); R = c['rough']; H = None; MT = c['metal']
-    if c['two']:        # (colour, height it starts, soft edge): lower part painted in another colour
-        c2, y0, soft = c['two']; base = mix(rng(plus(h, mul(noise(6, 3, 21), soft)), y0 + soft * .5, y0 + soft * .5 + .02), k.vec(*lin(c2)), base)
+    bands = []
+    for c2, y0, y1, worn in c['two'] or ():     # (colour, from height, to height, worn 0..1): painted bands
+        q = mul(M('GREATER_THAN', plus(h, mul(plus(noise(9, 3, 21), -.5), .05)), y0), M('LESS_THAN', plus(h, mul(plus(noise(9, 3, 22), -.5), .05)), y1)); q = mul(q, rng(noise(5, 7, 23, rough=.72), .28 + worn * .26, .33 + worn * .26)); bands.append(q); base = mix(q, base, k.vec(*lin(c2)))
     if c['stripe']:     # (second colour, width, slant)
         c2, w, sl = c['stripe']; u = plus(plus(X[0], X[1]), mul(h, sl)); base = mix(M('GREATER_THAN', M('FRACT', M('DIVIDE', u, 2 * w)), .5), base, lin(c2))
     base = k.vm('SCALE', base, scale=rng(part, 0, 1, 1 - c['tone'], 1 + c['tone']))
@@ -413,6 +418,9 @@ def MAT(full, own='', shape=None):
         if c['prough']: R = plus(R, mul(plus(k.vm('DOT_PRODUCT', photo(f + 'Rough.jpg', True), (1, 0, 0)), -mean(f + 'Rough.jpg', True)), c['prough']))
         if c['hd'] and os.path.exists(f + 'Displacement.png'): H = mul(k.vm('DOT_PRODUCT', photo(f + 'Displacement.png', True), (1, 0, 0)), c['hd'])
     if c['layer']: q = rng(noise(3, 3, 90, (.5, .5, c['layer'][0]), rough=.7, loose=True), .36, .64); base = k.vm('SCALE', base, scale=plus(mul(q, c['layer'][1] * 1.3), 1 - c['layer'][1])); H = plus(H, mul(q, .006)) if H is not None else mul(q, .006)
+    for q in bands: R = plus(R, mul(q, -.16))
+    if c['ribs']:       # (axis, spacing, depth): grooves pressed into concrete
+        ax, sp, dp = c['ribs']; q = M('PINGPONG', mul(X[{'x': 0, 'y': 2, 'z': 1}[ax]], 1 / sp), .5); q = rng(q, .10, .24, 0, 1, True); H = plus(H, mul(q, dp)) if H is not None else mul(q, dp); base = k.vm('SCALE', base, scale=rng(q, 0, 1, .52, 1)); R = plus(R, mul(rng(q, 0, 1, 1, 0), .1))
     base = k.vm('SCALE', base, scale=mul(rng(noise(.5, 4, 1), .3, .7, 1 - c['big'], 1 + c['big']), rng(noise(30, 2, 2), .3, .7, 1 - c['speck'], 1 + c['speck'])))
     paint = None        # where a decal lies
     for i, q in enumerate(shape.decals if shape else ()):

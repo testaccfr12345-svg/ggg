@@ -20,6 +20,19 @@ CARLITO, INTER, BLACK, MONO = 'Carlito:bold', 'Inter:bold', 'Inter:weight=210', 
 DO = {}
 
 
+def fractal(w, h, seed, first=4, octaves=7, rough=.6, sx=1, sy=1):
+    """cloudy noise 0..1 as an array, sx and sy stretch it"""
+    import numpy as np
+    g = np.random.default_rng(seed); t = np.zeros((h, w), np.float32); k = 1
+    for i in range(octaves):
+        n = first * 2 ** i; a = g.random((max(2, min(h, int(n * h / max(w, h) / sy) + 1)), max(2, min(w, int(n * w / max(w, h) / sx) + 1))), np.float32); t += k * np.asarray(Image.fromarray(a).resize((w, h), Image.BICUBIC)); k *= rough
+    t -= t.min(); return t / t.max()
+
+
+def step(v, a, b): import numpy as np; q = np.clip((v - a) / (b - a), 0, 1); return q * q * (3 - 2 * q)
+def grey(v): import numpy as np; return Image.fromarray((np.clip(v, 0, 1) * 255 + .5).astype('uint8'))
+
+
 def art(f): DO[f.__name__] = f; return f
 def new(w, h, col=(0, 0, 0, 0)): return Image.new('RGBA', (w, h), col)
 def save(im, n): im.save(f'{ART}/{n}.png'); print(n, im.size)
@@ -337,6 +350,88 @@ def boxmarks():
     im = new(420, 200); d = ImageDraw.Draw(im)
     for k in (0, 1): x = 90 + k * 110; d.polygon([(x, 20), (x + 44, 70), (x + 20, 70), (x + 20, 150), (x - 20, 150), (x - 20, 70), (x - 44, 70)], fill=ink)
     d.rectangle([30, 164, 370, 176], fill=ink); save(im, 'mark_up')
+
+# ------------------------------------------------------------------ garage
+@art
+def hazard():
+    """slanted black stripes, the rest is empty"""
+    w, h = 512, 512; im = new(w, h); d = ImageDraw.Draw(im)
+    for i in range(-3, 6): x = i * 256; d.polygon([(x, h), (x + 128, h), (x + 128 + h, 0), (x + h, 0)], fill=(22, 22, 23, 255))
+    save(im, 'hazard')
+    im = new(128, 832, (22, 22, 23, 255)); d = ImageDraw.Draw(im)
+    for i in range(-1, 9): y = i * 104; d.polygon([(0, y + 78), (128, y), (128, y + 52), (0, y + 130)], fill=(186, 142, 48, 255))
+    save(im, 'hazardy'); im = new(200, 144); ImageDraw.Draw(im).polygon([(0, 144), (60, 0), (200, 0), (140, 144)], fill=(150, 34, 28, 255)); save(im, 'redbar')
+
+
+@art
+def tires():
+    """two dark tracks of rubber, along v"""
+    import numpy as np
+    w, h = 900, 700; al = np.zeros((h, w), np.float32); st = fractal(w, h, 9, 60, 5, .8, 1, 9)
+    for x0, k in ((90, 1), (630, .9), (132, .5), (596, .45)):
+        for i in range(5): al[:, x0 + i * 34:x0 + i * 34 + 27] += (.62, .42, .34, .44, .60)[i] * k * step(st[:, x0 + i * 34:x0 + i * 34 + 27], .15, .75)
+    im = new(w, h, (22, 21, 21, 255)); im.putalpha(grey(al * .7).filter(ImageFilter.GaussianBlur(2))); save(im, 'tires')
+
+
+@art
+def scrapes():
+    """where cars touched: long level scratches in strange colours"""
+    r = random.Random(3)
+    for k, cols in enumerate((((196, 200, 202), (60, 84, 112)), ((150, 40, 34), (206, 206, 200)))):
+        w, h = 900, 300; im = new(w, h); d = ImageDraw.Draw(im)
+        for i in range(90):
+            y = r.gauss(h / 2, h / 7); x = r.uniform(0, w * .6); l = r.uniform(60, w * .7) * (1 - abs(y - h / 2) / h * 1.6); c = r.choice(cols + ((26, 25, 25),)); d.line([(x, y), (min(w, x + max(20, l)), y + r.uniform(-7, 7))], fill=(*c, r.randint(70, 230)), width=r.choice((1, 2, 3, 5)))
+        save(im, f'scrape{k}')
+
+
+@art
+def ticketface():
+    w, h = 700, 1500; im = new(w, h, (52, 60, 64, 255)); d = ImageDraw.Draw(im); f = font(CARLITO, 64); W = (222, 220, 210, 255)
+    d.rounded_rectangle([70, 70, w - 70, 430], 22, fill=(10, 12, 13, 255), outline=(120, 124, 124, 255), width=9); d.rounded_rectangle([70, 520, w - 70, 900], 22, fill=(150, 116, 44, 255)); text(d, (w / 2, 600), 'TICKET', font(CARLITO, 92), (28, 28, 28, 255))
+    d.polygon([(w / 2 - 40, 820), (w / 2 + 40, 820), (w / 2, 870)], fill=(28, 28, 28, 255)); d.rounded_rectangle([170, 960, w - 170, 1010], 12, fill=(6, 6, 7, 255), outline=(150, 152, 150, 255), width=8); text(d, (w / 2, 1066), 'TAKE TICKET', f, W)
+    holes(d, 190, 1160, w - 190, 1330, 36, 11, (8, 8, 9, 255)); text(d, (w / 2, 1400), 'HELP', f, W); save(im, 'ticketface')
+
+
+@art
+def exitface():
+    """running man, door and arrow, no word. 1400 x 460"""
+    w, h = 1400, 460; g = (26, 116, 72, 255); W = (226, 236, 226, 255); im = new(w, h, g); d = ImageDraw.Draw(im); d.rectangle([14, 14, w - 14, h - 14], outline=W, width=8)
+    d.polygon([(690, 60), (930, 60), (930, 400), (690, 400)], fill=W); d.polygon([(736, 92), (900, 92), (900, 400), (736, 400)], fill=g)
+    # man: thick lines with round ends
+    def limb(p, t):
+        d.line(p, fill=W, width=t, joint='curve')
+        for x, y in p: d.ellipse([x - t / 2, y - t / 2, x + t / 2, y + t / 2], fill=W)
+    x = 512; d.ellipse([x + 54, 66, x + 122, 134], fill=W); limb([(x + 62, 164), (x + 18, 256)], 62); limb([(x + 72, 160), (x + 128, 214), (x + 180, 190)], 30); limb([(x + 48, 158), (x - 24, 176), (x - 58, 236)], 30); limb([(x + 26, 268), (x + 92, 318), (x + 84, 396)], 36); limb([(x + 8, 270), (x - 30, 344), (x - 112, 352)], 36)
+    d.polygon([(1010, 200), (1200, 200), (1200, 130), (1340, 230), (1200, 330), (1200, 260), (1010, 260)], fill=W); im2 = im.copy(); save(im, 'exit_r')
+    left = new(w, h, g); m = ImageDraw.Draw(left); m.rectangle([14, 14, w - 14, h - 14], outline=W, width=8); left.paste(im2.crop((360, 30, 960, 430)).transpose(Image.FLIP_LEFT_RIGHT), (w - 960, 30)); left.paste(im2.crop((1000, 110, 1360, 350)).transpose(Image.FLIP_LEFT_RIGHT), (w - 1360, 110)); save(left, 'exit_l')
+
+
+@art
+def marks():
+    """sheet with alpha for the set Marks: worn road paint. Cells are written into marks.json (studs are chosen by garage.py)"""
+    import json
+    n = 1024; im = new(n, n, (206, 200, 184, 0)); d = ImageDraw.Draw(im); W = (206, 200, 184, 255); Y = (178, 138, 56, 255); cell = {}
+    for i, c in enumerate('0123456789BE'):
+        x, y = (i % 6) * 128, (i // 6) * 192; f = font(CARLITO, 236); d.text((x + 64, y + 98), c, font=f, fill=W, anchor='mm'); cell[c] = (x, y, x + 128, y + 192)
+    x = 768; d.polygon([(x + 128, 6), (x + 236, 170), (x + 160, 170), (x + 160, 378), (x + 96, 378), (x + 96, 170), (x + 20, 170)], fill=W); cell['arrow'] = (x, 0, x + 256, 384)
+    y = 392; d.rectangle([0, y + 8, 512, y + 40], fill=W); cell['line'] = (0, y + 4, 512, y + 44); d.rectangle([0, y + 56, 512, y + 88], fill=Y); cell['lineY'] = (0, y + 52, 512, y + 92)
+    for i in range(-2, 6): x = i * 128; d.polygon([(x, 768), (x + 52, 768), (x + 52 + 256, 512), (x + 256, 512)], fill=W)
+    d.rectangle([512, 500, 1024, 1024], fill=(206, 200, 184, 0)); d.rectangle([0, 770, 512, 1024], fill=(206, 200, 184, 0)); d.rectangle([0, 496, 512, 511], fill=(206, 200, 184, 0)); cell['hatch'] = (0, 512, 512, 768)
+    x, y = 520, 400; d.polygon([(x + 40, y + 360), (x + 40, y + 190), (x + 60, y + 130), (x + 110, y + 100), (x + 170, y + 96), (x + 170, y + 30), (x + 300, y + 130), (x + 170, y + 230), (x + 170, y + 166), (x + 130, y + 170), (x + 110, y + 196), (x + 110, y + 360)], fill=W); cell['turn'] = (x + 20, y + 10, x + 320, y + 370)
+    # worn: the paint has gone where the ground is high, wheels rubbed it thin
+    import numpy as np
+    r = random.Random(11); al = np.asarray(im.split()[3]).astype(np.float32) / 255; f1, f2 = fractal(n, n, 3, 5, 8, .68), fractal(n, n, 4, 40, 5, .75); q1 = np.quantile(f1, .20); left = step(f1 * .62 + f2 * .38, float(np.quantile(f1 * .62 + f2 * .38, .16)), float(np.quantile(f1 * .62 + f2 * .38, .27))); mixd = f1 * .62 + f2 * .38; soft = step(mixd, float(np.quantile(mixd, .07)), float(np.quantile(mixd, .15))); left[:384, :768] = soft[:384, :768]; thin = .62 + .38 * step(f1, .35, .7)
+    e = Image.new('L', (n, n), 255); q = ImageDraw.Draw(e)
+    for i in range(260): x, y = r.random() * n, r.random() * n; l = r.uniform(10, 150); t = r.uniform(0, 6.3); q.line([(x, y), (x + l * math.cos(t), y + l * math.sin(t))], fill=r.randint(0, 150), width=r.choice((1, 1, 2)))
+    al = al * left * thin * (np.asarray(e.filter(ImageFilter.GaussianBlur(.6))) / 255); rgb = np.asarray(im.convert('RGB')).astype(np.float32) * (.80 + .25 * f1[..., None])
+    # rubber from hard braking, oil: own places in the lower rows
+    sk = np.zeros((234, 260), np.float32); st = fractal(260, 234, 6, 40, 5, .8, 1, 14); fade = np.sin(np.linspace(0, 1, 234) * math.pi) ** .6
+    for x0 in (20, 150): rib = np.zeros(260, np.float32); [rib.__setitem__(slice(x0 + k * 17, x0 + k * 17 + 13), (.95, .7, .55, .72, .9)[k]) for k in range(5)]; sk += (rib[None] * step(st, .25, .62)) * fade[:, None]
+    sk = np.asarray(grey(sk).filter(ImageFilter.GaussianBlur(1.3))) / 255; al[790:, 540:800] = sk * .85; rgb[790:, 540:800] = (21, 20, 20); cell['skid'] = (540, 790, 800, 1024)
+    y, x = np.mgrid[0:240, 0:246] / 120.0 - 1; d0 = np.sqrt(x * x + y * y)
+    for k, (x0, s1) in enumerate(((0, 21), (252, 22))): f = fractal(246, 240, s1, 3, 6, .6); v = step(1.02 - d0 + (f - .5) * (.9 if k == 0 else 1.5), .25, .95) * (.55 + .5 * fractal(246, 240, s1 + 5, 8, 5)); v *= step(1 - d0, .0, .12); al[782:1022, x0:x0 + 246] = v * .9; rgb[782:1022, x0:x0 + 246] = (24, 21, 18); cell[f'oil{k}'] = (x0, 782, x0 + 246, 1022)
+    im = Image.fromarray(np.dstack([np.clip(rgb, 0, 255), np.clip(al, 0, 1) * 255]).astype(np.uint8))
+    im.save(f'{ART}/marks.png'); json.dump(cell, open(f'{ART}/marks.json', 'w')); print('marks', im.size)
 
 
 if __name__ == '__main__':

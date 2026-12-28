@@ -404,3 +404,5 @@ For ALL guns in The Hit:
 - **Every person gets their own voice.** This ends my old default "no voices, subtitles only". Never ElevenLabs stays.
 - **Text at the bottom (subtitles) like RDR2**, but not the exact same background: similar, in our own style (Oswald, off white, our red).
 - Still no Rustudio: everything is built and tested on this side, installed later in one go.
+- ‼️ **PEOPLE = PURE R6 AVATARS (user, 2026-12-28, after seeing the first new Vargo and Elena):** "DUDE R6 avatars only  u can do same hairs and hats and clothes just make sure face good and ye". So: classic R6 blocks exactly like the approved Soldier v3 (no puffy sleeves, no waist, no coat skirt, no boots with toes), same hair, hats and clothes as designed, faces = really good Roblox style faces, no half realistic painting.
+- He wants to see pictures of the progress while it is built ("show the pics and stuff others yk").

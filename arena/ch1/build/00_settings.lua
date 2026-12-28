@@ -1,4 +1,6 @@
--- the empty ground, the player, the light before a map comes. What scripts can not write (SignalBehavior, ExtendLightRangeTo120, R6) stands in base.rbxlx
+-- the empty ground, the player, the light before a map comes.
+-- Decided for the whole place: 1 player per server, everybody is R6, no streaming (maps are small, the scope looks far), light Realistic with ExtendLightRangeTo120, signals at once.
+-- What a script can not write stands in base.rbxlx: MaxPlayers 1, GameSettingsAvatar R6, SignalBehavior Immediate, Technology Future, ExtendLightRangeTo120. (Published, Creator Hub decides about players and R6: set both there too.)
 local L, SP, SSS, RS, SS = game:GetService("Lighting"), game:GetService("StarterPlayer"), game:GetService("ServerScriptService"), game:GetService("ReplicatedStorage"), game:GetService("ServerStorage")
 
 K.fresh(workspace, "Part", "Baseplate", {
@@ -11,6 +13,7 @@ K.fresh(workspace, "SpawnLocation", "SpawnLocation", {
 	TopSurface = Enum.SurfaceType.Smooth, BottomSurface = Enum.SurfaceType.Smooth,
 })
 
+workspace.StreamingEnabled = false
 SP.CameraMode = Enum.CameraMode.LockFirstPerson
 SP.CameraMaxZoomDistance = 0.5
 SP.CharacterWalkSpeed = 16

@@ -171,13 +171,14 @@ def strip(p, prof, x0, y0, y1, w, paint, h=0.02, off=0.0, n=7, piece="Clothes_To
 
 
 def neck_arc(a0, n):
-    """angles round the neck from his left front (a0) over the back to his right front. 0 = front, x = -sin"""
-    return np.linspace(a0, 2 * np.pi - a0, n)
+    """angles round the neck from his left front (a0) over the back to his right front. 0 = front, x = -sin. closer together at the two ends"""
+    u = np.linspace(-1, 1, n)
+    return np.pi + np.sign(u) * (1 - (1 - np.abs(u)) ** 1.45) * (np.pi - a0)
 
 
 def collar_shirt(p, spec, a0=0.30, size=1.0, spread=0.10, up=0.0, paint=None, name="collar", weight=1.0, off=0.0, point=0.0, h_back=0.0):
     """a stand and a fallen leaf with two points. a0 = how far open in front"""
-    n = 15
+    n = 14
     a = neck_arc(a0, n)
     f = np.abs((a - np.pi) / (np.pi - a0))  # 0 at the back, 1 at the points
     d = p.lift
@@ -186,12 +187,14 @@ def collar_shirt(p, spec, a0=0.30, size=1.0, spread=0.10, up=0.0, paint=None, na
 
     def row(r, y, dz=0.0):
         return np.stack([-np.sin(a) * (RX + r), y, -np.cos(a) * (RZ + r) + dz], 1)
-    fall = (0.165 + 0.085 * f ** 3) * size + point * f ** 6
+    fall = (0.165 + 0.085 * f ** 3) * size + point * f ** 4
     out = 0.055 + 0.035 * (1 - f)
-    tip = spread * f ** 6  # the points go to the outside
+    tip = spread * smooth(f, 0.62, 1.0)  # the points go to the outside
     e = row(out + 0.012, ytop - fall)
-    e[:, 0] += np.sign(e[:, 0]) * tip * (np.abs(f) > 0.5)
-    e[:, 2] = np.where(f > 0.72, np.minimum(e[:, 2], p.front_z(e[:, 1]) - 0.055 - off * 0.3), e[:, 2])
+    e[:, 0] += np.sign(e[:, 0]) * tip
+    lie = p.front_z(e[:, 1]) - 0.045  # the points lie on the chest
+    k = smooth(f, 0.50, 0.92) * (e[:, 2] < 0)
+    e[:, 2] = e[:, 2] * (1 - k) + np.minimum(e[:, 2], lie) * k
     m = row(out + 0.002, ytop - fall * 0.5)
     m[:, 0] += np.sign(m[:, 0]) * tip * 0.35
     under = e.copy()
@@ -243,7 +246,7 @@ def collar_ring(p, spec, h=0.14, r=0.0, a0=0.0, thick=0.05, name="stand", paint=
 def inner_front(p, spec, w=0.62, y0=-0.70, off=0.02, name="inner", weight=0.95, folds=True):
     """the front of what he wears under an open jacket: only what can be seen"""
     prof = p.body.grow(off)
-    ys = list(np.linspace(y0, 0.90, 8))
+    ys = list(np.linspace(y0, 0.90, 6))
     xs = np.linspace(w, -w, 9)
     P = np.stack([[prof.front(xx, y) for y in ys] + [prof.front(xx, 0.93) + [0, 0.065 + p.lift, 0.03], prof.front(xx * 0.9, 0.93) * [1, 1, 0] + [0, 0.12 + p.lift, -0.36], prof.front(xx * 0.8, 0.93) * [1, 1, 0] + [0, 0.0, -0.25]] for xx in xs])
     f = Folds(None, p.seed + 5)
@@ -253,7 +256,7 @@ def inner_front(p, spec, w=0.62, y0=-0.70, off=0.02, name="inner", weight=0.95, 
         f.fan(-0.25, 0.15, 3, 155, 14, 0.5, 0.05, 0.012, 0.1, 0.3)
     U, V = arc(P, 0), arc(P, 1)
     z = f.at((U - U[-1] / 2)[:, None] + 0 * V[None], V[None] + y0 + 0 * U[:, None], 0.045)
-    z[:, 8:] = 0
+    z[:, 6:] = 0
     P = P + normals(P) * z[..., None]
 
     def paint(x):
@@ -408,7 +411,7 @@ def buckle_paint(x, c):
     x.mul(1 + 0.25 * s)
 
 
-def lapels(p, prof, spec, y_break, gap, w=0.24, notch=0.80, h=0.034, off=0.0, paint=None, collar=True, weight=1.0, top=0.985):
+def lapels(p, prof, spec, y_break, gap, w=0.24, notch=0.80, h=0.034, off=0.0, paint=None, weight=1.0, top=0.93):
     """the turned-over front edges of a coat or jacket"""
     ch = None
     ys = np.linspace(y_break, top, 9)
@@ -565,7 +568,7 @@ def sleeves(p, spec, extra=None):
     cuff = spec.get("cuff", 0.0)
     if how != "long":
         cuff = 0
-    sleeve(p, spec, long_, f, sleeve_paint(p, spec, f, long_, cuff, extra), o=o, step=0.20 if how == "long" else 0.23)
+    sleeve(p, spec, long_, f, sleeve_paint(p, spec, f, long_, cuff, extra), o=o, step=0.245 if how == "long" else 0.25)
     if how == "rolled":
         y = long_
         a, b = prof.at(y), prof.at(y + 0.17)
@@ -746,7 +749,7 @@ def shoes(p, spec, hem_y=-0.66):
     def paint(x):
         mat = spec.get("cloth", "leather")
         if mat == "leather":
-            cl.leather(x, c, 0.42 if kind != "dress" else 0.28, 0.8 if kind != "dress" else 0.35, spec.get("worn", 0.6))
+            cl.leather(x, c, 0.42 if kind != "dress" else 0.28, 0.45 if kind != "dress" else 0.25, spec.get("worn", 0.6))
         else:
             cl.cloth(x, mat, c)
         th = spec.get("thread") or thread(c)
@@ -824,7 +827,7 @@ def shoes(p, spec, hem_y=-0.66):
         w = spec.get("worn", 0.6)
         cl.edge_wear(x, smooth(zf, 0.42, 0.68) * (up > 0) * 0.8, (150, 120, 92) if light(c) < 140 else None, 0.55 * w)
         cl.crest_wear(x, 0.35 * w)
-        cl.dirt(x, 0.2 + 0.8 * smooth(0.22 - up, 0, 0.22), (104, 90, 70), 0.75 * spec.get("dirt", 0.5))
+        cl.dirt(x, 0.2 + 0.8 * smooth(0.22 - up, 0, 0.22), (104, 90, 70), 0.55 * spec.get("dirt", 0.5))
         # sole
         s = smooth(-up, -0.004, 0.004)
         x.tint(s, col(sc), 1)

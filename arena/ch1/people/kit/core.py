@@ -379,6 +379,6 @@ def finish(x):
     wx = n[..., 0] * dU[..., 0] + n[..., 1] * dV[..., 0]
     lit = np.clip(wy * 0.62 + wx * 0.22, -0.55, 0.55)
     cav = np.clip((z - x.bl(z, 0.05)) / 0.012, -1, 1) * 0.16 + np.clip((z - x.bl(z, 0.014)) / 0.005, -1, 1) * 0.10
-    k = 1 + x.shade * (lit + cav)
+    k = 1 + x.shade * (lit + cav) * (1 - 0.35 * np.clip((float(x.c.mean()) - 0.55) / 0.25, 0, 1))  # white cloth: softer
     c = np.clip(x.c * k[..., None], 0, 1)
     return c, n, np.clip(x.r, 0.05, 1)

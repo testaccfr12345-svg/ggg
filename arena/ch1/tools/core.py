@@ -27,8 +27,9 @@ IDS = CH1 / "assets/ids.json"
 
 # how many engines may live at the same time, and how much free memory (MB) a new one wants
 LIMIT = {"render": int(os.environ.get("HIT_RENDER", 3)), "cheap": int(os.environ.get("HIT_CHEAP", 3))}
-NEED = {"render": 2600, "cheap": 900}
-IDLE = int(os.environ.get("HIT_IDLE", 240))  # a studio window nobody used for so many seconds may be closed when somebody else waits
+NEED = int(os.environ.get("HIT_MEMORY", 3000))
+GROWS = {"render": 1900, "cheap": 700}  # what an engine takes once it runs: a young one has not taken it yet
+IDLE = int(os.environ.get("HIT_IDLE", 120))  # a studio window nobody used for so many seconds may be closed when somebody else waits
 
 
 class Trouble(Exception):
@@ -44,6 +45,20 @@ def free_mb():
         if line.startswith("MemAvailable"):
             return int(line.split()[1]) // 1024
     return 0
+
+
+def spare_mb():
+    """free memory, less what the engines that just started will still take"""
+    free = free_mb()
+    for kind in LIMIT:
+        for d in _users(kind):
+            if time.time() - d.get("since", 0) < 20:
+                try:
+                    rss = int(open(f"/proc/{d['pid']}/statm").read().split()[1]) * 4 // 1024
+                except OSError:
+                    continue
+                free -= max(0, GROWS[kind] - rss)
+    return free
 
 
 def alive(pid):
@@ -108,17 +123,20 @@ class Slot:
                         break
                     t.unlink(missing_ok=True)
                 if first == ticket or first is None:
-                    if free_mb() >= NEED[kind]:
-                        for i in range(LIMIT[kind]):
-                            f = open(SLOTS / f"{kind}{i}.lock", "a+")
-                            try:
-                                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                            except BlockingIOError:
-                                f.close()
-                                continue
-                            s.file = f
-                            return
-                    if _reclaim(kind):
+                    with open(SLOTS / "start.lock", "w") as one:  # one start after the other, else two see the same free memory
+                        fcntl.flock(one, fcntl.LOCK_EX)
+                        if spare_mb() >= NEED:
+                            for i in range(LIMIT[kind]):
+                                f = open(SLOTS / f"{kind}{i}.lock", "a+")
+                                try:
+                                    fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                                except BlockingIOError:
+                                    f.close()
+                                    continue
+                                s.file = f
+                                s.note(who=who, pid=os.getpid())
+                                return
+                    if _reclaim(kind) or spare_mb() < NEED and any(_reclaim(k) for k in LIMIT):
                         time.sleep(0.5)
                         continue
                 now = time.time()
@@ -151,7 +169,8 @@ class Slot:
 
 # ---------------------------------------------------------------- the engine process
 def env(online=False, extra=None):
-    e = dict(os.environ, HOME=str(HOME), RUSTUDIO_NO_UPDATE_CHECK="1", RUSTUDIO_NO_DIALOG="1", RUSTUDIO_LOCAL_ASSETS=str(STORE), RUST_BACKTRACE="0")
+    e = dict(os.environ, HOME=str(HOME), RUSTUDIO_NO_UPDATE_CHECK="1", RUSTUDIO_NO_DIALOG="1", RUSTUDIO_LOCAL_ASSETS=str(STORE), RUST_BACKTRACE="0",
+             RUSTUDIO_NO_SESSION="1", RUSTUDIO_NO_KEYRING="1", RUSTUDIO_DETERMINISTIC="1", RUSTUDIO_DATASTORE_MEMORY_ONLY="1", RUSTUDIO_LOWEND="0")
     e.pop("RUSTUDIO_MCP", None)
     if not online:
         e["RUSTUDIO_OFFLINE"] = "1"  # store and cache only: the same result every time, no waiting for the net
@@ -245,7 +264,7 @@ class Window(Client):
         s.log = Path(log) if log else RUNS / f"window_{os.getpid()}.log"
         for attempt in range(3):
             port = free_port()
-            cmd = [str(ENGINE), str(place), "--headless", "--no-ui", "--window", size, *(["--no-render"] if kind == "cheap" else []), *args]
+            cmd = [str(ENGINE), str(place), "--headless", "--no-ui", "--no-plugins", "--window", size, *(["--no-render"] if kind == "cheap" else []), *args]
             e = env(online, dict({"RUSTUDIO_MCP": str(port), "RUSTUDIO_MCP_TOKEN": "lab"}, **(extra or {})))
             s.proc = subprocess.Popen(cmd, env=e, stdout=open(s.log, "w"), stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, pass_fds=(s.slot.fileno(),), start_new_session=True, cwd=str(RUNS))
             s.slot.note(who=who, pid=s.proc.pid, window=name, port=port)

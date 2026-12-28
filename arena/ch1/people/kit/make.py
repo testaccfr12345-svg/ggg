@@ -77,7 +77,7 @@ def main():
                 t[g.chart.name] = t.get(g.chart.name, 0) + g.tris()
             log("  ", n, sorted(t.items(), key=lambda i: -i[1]))
     log("triangles", tris, {n: i["triangles"] for n, (o, i) in objs.items()})
-    blocks = {"Head": blend.head_mesh()}
+    blocks = {"Head": blend.head_mesh()[0]}
     ao = blend.bake_ao(p, objs, blocks, 512 if not a.quick else 256, 24 if not a.quick else 8)
     log("soft shadow baked")
     C, N, R = core.paint_all(charts, size, p.seed, log if os.environ.get("KIT_LOG") else None)

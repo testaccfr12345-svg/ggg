@@ -26,7 +26,7 @@ def surf(g, col=(120, 120, 120), rough=.55, photo=None, tile=4, pmix=.7, pcol=0,
         B = mix(B, c * np.array(rustcol, F), r * .93); R = R + .28 * r; H += r * (.002 + .008 * (h - .4)); M = M * (1 - r)
     if drip: q = step(g.noise(4.5, 4, 5 + seed, (1, .07, 1)), .50, .76) * drip * (1 - np.abs(up)); B = mix(B, B * .35 + L3(grimecol) * .3, q); R = R + .1 * q
     if grime:
-        q = step(1 - g.ao, .10, .70) * (.35 + .65 * step(g.noise(3, 5, 7 + seed), .25, .7)) * grime + np.exp(-g.cv / .05) * .45 * grime * step(g.noise(6, 4, 17), .2, .6); q = np.clip(q, 0, .92)
+        q = step(1 - g.ao, .10, .70) * (.35 + .65 * step(g.noise(3, 5, 7 + seed), .25, .7)) * grime + np.exp(-g.cv / (.05 * g.sc)) * .45 * grime * step(g.noise(6, 4, 17), .2, .6); q = np.clip(q, 0, .92)
         B = mix(B, L3(grimecol), q); R = R + .18 * q; M = M * (1 - q * .8)
     if foot: q = np.clip((foot - y + (g.noise(2.2, 5, 9 + seed) - .5) * foot * 1.3) / (foot * .8), 0, 1) * .72; B = mix(B, L3(footcol) * (.75 + .5 * g.noise(9, 4, 10))[:, None], q); R = R + .2 * q; M = M * (1 - q)
     if dust: q = step(up, .2, .95) * dust * (.25 + 1.1 * g.noise(1.4, 4, 13 + seed)); B = mix(B, L3(dustcol), np.clip(q, 0, .9)); R = R + .25 * q; M = M * (1 - np.clip(q, 0, 1))
