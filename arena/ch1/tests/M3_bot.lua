@@ -120,10 +120,10 @@ function P.run(n)
 	nap(5) wrong("the shell did not begin") end
 function P.hold(n)
 	fast = false rest() nap(1) snap("hangs") use("grab") till(function() return gui() and gui():FindFirstChild("M3HoldDown") end, 4, "HOLD")
-	if (KIND == "falls" or KIND == "nothing") and n == 2 then local r = workspace:GetAttribute("Run") nap(9) wrong("he never lost him") return end
-	hold(true) nap(3) snap("hold") is("holds", gui():FindFirstChild("M3HoldDown") ~= nil, true)
+	if KIND == "falls" and n == 2 or KIND == "nothing" and n == 1 then local r = workspace:GetAttribute("Run") nap(9) wrong("he never lost him") return end
+	hold(true) nap(3) snap("hold") aim(mark("CapFalls"), 0.3) nap(0.4) snap("down") is("holds", gui():FindFirstChild("M3HoldDown") ~= nil, true)
 	till(function() return man("UZI") end, 25, "the man with the Uzi")
-	if KIND == "nothing" and n == 3 then nap(14) wrong("the Uzi man was at the edge and nothing happened") return end
+	if KIND == "nothing" and n == 2 then nap(14) wrong("the Uzi man was at the edge and nothing happened") return end
 	nap(1.5) aim(head("UZI"), 0.6) snap("uzi") out("Uzi walks at", tostring(head("UZI"))) nap(1.5) aim(head("UZI"), 0.2) T.fire(0.05) nap(0.35)
 	if head("UZI") and ask:InvokeServer("alive", "UZI") > 0 then aim(head("UZI")) T.fire(0.05) nap(0.4) end
 	if ask:InvokeServer("alive", "UZI") > 0 then out("the pistol did not bring him down, tool", tostring(T.char():FindFirstChildOfClass("Tool"))) ask:InvokeServer("fall", "UZI", "shot") end

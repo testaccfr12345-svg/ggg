@@ -3,7 +3,7 @@
   quiet    early and toldHer and letGo: two men in the garage taken quietly, corner, all keys · loud  nothing done before: no choice, shoots, one key, two cars on the ride
   falls    falls once after every checkpoint · wrong  wrong order: gate without the key, no PRESS, no strap, three bad hits, skips the words · fight  he really shoots and can fall (balance)
 --start CAP HOLD ROWS VAN BRIDGE CHURCH = right there. --snaps = draws and keeps the pictures of these names (slow)"""
-import argparse, sys, time
+import argparse, re, sys, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -49,7 +49,7 @@ task.spawn(function() T.untilTrue(function() return workspace:GetAttribute("BotD
 
 def place(out):
     every = build.manifest
-    build.manifest = lambda: [s for s in every() if "map" not in s.flags or s.flags["map"] in MAPS]
+    build.manifest = lambda: [s for s in every() if "menu" not in s.flags and ("map" not in s.flags or s.flags["map"] in MAPS)]
     for x in build.build(out, False, None, quiet=True):
         if "61_m4" in x or "stopped" in x or "broken" in x.lower():
             print("  build:", x)
@@ -75,8 +75,18 @@ def main():
     for r in a.runs or ["quiet", "loud", "falls", "wrong"]:
         t = time.time()
         head = f'workspace:SetAttribute("Run_", "{r}")\n' + (f'workspace:SetAttribute("Start_", "{a.start}") workspace:SetAttribute("Start", "M4:{a.start}")\n' if a.start else "") + (f'workspace:SetAttribute("Snaps", ",{a.snaps},")\n' if a.snaps else "")
-        more = dict(quick=True) if not a.snaps else dict(quick=False, scale=a.scale, look=a.look, shots=[899])
-        x = play.run(f, secs=a.secs, fps=30, limit=1700, server=[head + SERVER + "@0.05"], client=[f"{HERE / 'M4_bot.lua'}@1"], **more)
+        def once(**more):
+            return play.run(f, secs=a.secs, fps=30, limit=1700, server=[head + SERVER + "@0.05"], client=[f"{HERE / 'M4_bot.lua'}@1"], **more) if "secs" not in more else play.run(f, fps=30, limit=1700, server=[head + SERVER + "@0.05"], client=[f"{HERE / 'M4_bot.lua'}@1"], **more)
+        x = once(quick=True)
+        if a.snaps:  # the first run says when, the second one draws only these moments: both run by the same clock
+            when = {}
+            for l in x["prints"]:
+                m = re.search(r"SNAP (\w+) ([\d.]+)", l)
+                if m:
+                    when.setdefault(m[1], float(m[2]) + 0.05)
+            print("   moments:", {k: round(v, 1) for k, v in when.items()})
+            if when:
+                x = once(secs=max(when.values()) + 0.4, shots=sorted(when.values()), scale=a.scale, look=a.look, lead=1.0)
         bad = {k: [e for e in x[k] if not any(l in e[0] for l in LATER)] for k in ("errors", "warnings")}
         said = [l for l in x["prints"] if "BOT " in l]
         wrong = [l for l in said if "WRONG" in l]

@@ -310,13 +310,13 @@ local function chase(G) -- up the stairs of the next house and out of its door, 
 	if G.flags.half then
 		local from = ahead("CABLE", 24)
 		spy("place", from)
-		spy("escape", from)
+		spy("escape", from, { speed = 22 })
 		return
 	end
 	spy("place", "SpyBorn")
 	local stop = G.time + W.scenes.m3_loft.order[1].wait
 	local n = 0
-	while G.time < stop and (G.pos - where("SpyOut")).Magnitude > 34 do -- you are quick: he comes at once
+	while G.time < stop and (G.pos - where("SpyOut")).Magnitude > 40 do -- you are quick: he comes at once
 		n += 1
 		if n % 4 == 0 then
 			G.run({ { "sound", "step_concrete", "SpyBorn" } })
@@ -327,7 +327,7 @@ local function chase(G) -- up the stairs of the next house and out of its door, 
 	end
 	G.play({ set("spydoor"), { "wait", 0.15 } })
 	spy("place", "SpyOut")
-	spy("escape", "Run1")
+	spy("escape", "Run1", { speed = 22 })
 	G.event("loft")
 	G.play({ { "wait", 1.4 }, { "order", "M3_5", "look", "you" }, { "wait", 1.6 }, { "order", "M3_5", "attack" }, { "wait", 0.6 }, { "order", "M3_4", "attack" } })
 end

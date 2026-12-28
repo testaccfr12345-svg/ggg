@@ -93,14 +93,15 @@ Names out of story/script_m4.json: `CHURCH`, `Row3`, `SideDoor`.
 |C2|15.8, 5.9, -75.4|candle|candles|26|candle|
 |C3|18.2, 5.6, -75.9|candle|candles|18|candle|
 |A1|-4.4, 6.8, -69.2|candle|altar|24|candle|
+|N1|-17.2, 7.4, -13.2|candle|candles|24|candle|
 |W1|-18.8, 18.7, -18|moon|moon|44|no|
 |W2|-18.8, 18.7, -40|moon|moon|44|no|
 |W3|-18.8, 18.7, -62|moon|moon|44|no|
-|D1|16, 7.9, 4.6|bulb|porch|28|no|
+|D1|16, 8, 2.5|bulb|porch|28|no|
 |G1|11.2, 6.2, 32.6|bulb|porch|30|no|
 |S1|20.5, 18.5, 49.8|cobra|street|50|no|
 
-W1 to W3 are the moon in the windows, never switch them. 27 candles burn: places in Look.candles, for `Flames.candles`; until then small glowing flames of the map.
+W1 to W3 are the moon in the windows, never switch them. 28 candles burn: places in Look.candles, for `Flames.candles`; until then small glowing flames of the map.
 
 Moving things: SideDoor (sideDoor), Coin1 Coin2 Coin3, Folder, ElenaPhone, Van. Rooms for the sound: church, awning (porch). Noise: drip in the bucket, spot_mains at K1, spot_gutter at the porch.
 

@@ -25,6 +25,25 @@ end)
 local function man(name, sits, coat, hair) -- blocks for the scale: 5 high, seat 1.5
 	local m = map.Marks[name]
 	local at = m.CFrame * CFrame.new(0, (sits and -0.5 or 0) - 0.2, 0)
+	local who = game.ReplicatedStorage:FindFirstChild("People") and game.ReplicatedStorage.People:FindFirstChild(name == "SideDoor" and "ROSA" or "ELENA")
+	if who then -- the real one, set down by hand
+		local p = who:Clone()
+		local k = p:GetAttribute("Size") or 1
+		for _, j in p:GetDescendants() do
+			if j:IsA("Motor6D") then
+				local side = string.sub(j.Name, 1, 5) == "Right" and 1 or -1
+				if sits and string.find(j.Name, "Hip") then j.C0 = CFrame.new(side * 0.5 * k, -0.62 * k, -0.9 * k) * CFrame.Angles(math.rad(88), 0, 0) end
+				if sits and string.find(j.Name, "Shoulder") then j.C0 = CFrame.new(side * 1.42 * k, -0.08 * k, -0.42 * k) * CFrame.Angles(math.rad(34), 0, -side * 0.12) end
+				if j.Name == "Neck" then j.C0 *= CFrame.Angles(math.rad(TILT or 0), math.rad(TURN or 0), 0) end
+			end
+		end
+		local root = p:FindFirstChild("HumanoidRootPart")
+		root.Anchored = true
+		p:PivotTo(p:GetPivot())
+		root.CFrame = m.CFrame * CFrame.new(0, sits and 1.32 + k or 3 * k - 0.2, 0)
+		p.Parent = workspace
+		return
+	end
 	for _, b in { { 2, 2, 1, 0, 3, 0, coat }, { 1.25, 1.25, 1.25, 0, 4.6, 0, { 224, 178, 140 } }, { 1.4, 0.5, 1.4, 0, 5.1, 0.05, hair }, { 1, 2, 1, -1.5, 3, 0, coat }, { 1, 2, 1, 1.5, 3, 0, coat }, { 2, sits and 1 or 2, sits and 2 or 1, 0, sits and 2.5 or 1, sits and -1.5 or 0, { 40, 42, 50 } } } do
 		local p = Instance.new("Part")
 		p.Anchored, p.CanCollide, p.Material, p.Size, p.Color = true, false, Enum.Material.SmoothPlastic, Vector3.new(b[1], b[2], b[3]), Color3.fromRGB(b[7][1], b[7][2], b[7][3])

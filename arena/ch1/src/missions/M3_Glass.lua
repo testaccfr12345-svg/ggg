@@ -97,7 +97,7 @@ function Glass.start(beat)
 			e.text.gui.Visible = seen == true
 			if seen then
 				local shoulder = size.Y / (2 * math.tan(math.rad(camera.FieldOfView) / 2)) / at.Z * 1.6 -- 1.6 studs beside his middle, in points
-				e.text.gui.Position = UDim2.fromOffset(at.X + shoulder + Ui.px(7), at.Y)
+				e.text.gui.Position = UDim2.new(0.5, at.X - size.X / 2 + shoulder + Ui.px(12), 0.5, at.Y - size.Y / 2)
 			end
 		end
 	end)

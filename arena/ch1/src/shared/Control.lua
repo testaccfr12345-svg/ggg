@@ -12,7 +12,7 @@
 --          over = true: only for the pause. Everybody below sleeps, his picture stands still, and goes on afterwards. Nobody is lost
 --          asleep = function(on) (I sleep now / I go on) · wait = seconds: yields until it can be had (a scene that begins while the pause is open)
 --   t:has(thing) · t:free({ look = direction he looks afterwards, blend = seconds back to his eyes, tool = name | false = empty hands | nothing = what he had })
--- ASK      Control.free(thing) · owner(thing) -> who or "play" · may(who, things) · still() = the pause lies over everything · armsReady() · eye(look) -> CFrame of his eyes
+-- ASK      Control.reach() -> may he take and open things (also in the peace of a mission, where act is not free) · Control.free(thing) · owner(thing) -> who or "play" · may(who, things) · still() = the pause lies over everything · armsReady() · eye(look) -> CFrame of his eyes
 --          onChange(function(thing, who) end) after every change of an owner. It gives back a function that ends it
 -- LEGS     Control.speed(wanted) -> what he may walk now, 0 without legs · mayRun() · mayJump() · Control.pace = at most so fast, for somebody without a token (nil = as always)
 -- VIEW     Control.turn(yaw, pitch) degrees, for good · drag(dx, dy) a finger on a button went so many points: the view turns as with Roblox's own look finger
@@ -61,6 +61,9 @@ function Control.owner(thing)
 end
 function Control.free(thing) -- true = the normal game may use it
 	return owner[thing] == nil
+end
+function Control.reach() -- he may take and open things: nobody has his hands, or only the peace of a mission (no gun, no fist)
+	return owner.act == nil or owner.act.tag == "peace"
 end
 function Control.still()
 	return frozen
