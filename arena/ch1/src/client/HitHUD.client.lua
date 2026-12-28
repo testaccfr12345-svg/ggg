@@ -242,7 +242,7 @@ local using = false
 local function useDown() -- what is in his hand goes away first, then the thing in front of him
 	if Held.up() then
 		Held.close()
-	elseif act() and Use.shown() then
+	elseif Control.reach() and Use.shown() then
 		using = true
 		event.UsePressed:Fire()
 	end

@@ -2,9 +2,9 @@
 -- What stands still: the van with its small lamp, the road under it. Sky, haze and colours: `look` (the same numbers stand as attributes on the map, written from maps/Map_M4b/layout.json)
 return {
 	look = {
-		ClockTime = 10, GeographicLatitude = 75, Brightness = 0.3, BrightnessLow = 0.1, ColorShift_Top = Color3.fromRGB(190, 206, 240), Ambient = Color3.fromRGB(60, 70, 88), AmbientLow = Color3.fromRGB(72, 84, 106), OutdoorAmbient = Color3.fromRGB(70, 82, 104),
-		EnvDiffuse = 0.2, EnvSpecular = 1, Exposure = 0.25, AtmoDensity = 0.42, AtmoOffset = 0, AtmoHaze = 1.9, AtmoGlare = 0, AtmoColor = Color3.fromRGB(56, 66, 84), AtmoDecay = Color3.fromRGB(38, 46, 60), AtmoStart = 30,
-		CCContrast = 0.05, CCBrightness = 0.01, CCSaturation = -0.04, CCTint = Color3.fromRGB(248, 251, 255), BloomIntensity = 0.5, BloomSize = 18, BloomThreshold = 1.2,
+		ClockTime = 10, GeographicLatitude = 75, Brightness = 0.55, BrightnessLow = 0.2, ColorShift_Top = Color3.fromRGB(190, 206, 240), Ambient = Color3.fromRGB(74, 84, 102), AmbientLow = Color3.fromRGB(86, 98, 120), OutdoorAmbient = Color3.fromRGB(88, 102, 126),
+		EnvDiffuse = 0.25, EnvSpecular = 1, Exposure = 0.45, AtmoDensity = 0.3, AtmoOffset = 0, AtmoHaze = 1.5, AtmoGlare = 0, AtmoColor = Color3.fromRGB(62, 74, 94), AtmoDecay = Color3.fromRGB(42, 52, 68), AtmoStart = 30,
+		CCContrast = 0.07, CCBrightness = 0.015, CCSaturation = 0.02, CCTint = Color3.fromRGB(250, 252, 255), BloomIntensity = 0.6, BloomSize = 20, BloomThreshold = 1.1,
 	},
 	tour = { { "Gunner", true }, { "Bench", false } },
 	ramps = {},
@@ -23,7 +23,7 @@ return {
 	steam = {},
 	puddles = {},
 	lamps = {
-		{ id = "V1", kind = "bulb", pos = { 0, 7.9, 1.75 }, color = { 255, 218, 164 }, brightness = 0.9, range = 15, angle = 0, zone = "VAN", flicker = "no", aim = false, shadow = 0 },
+		{ id = "V1", kind = "bulb", pos = { 0, 7.3, 2.9 }, color = { 255, 222, 178 }, brightness = 1, range = 18, angle = 0, zone = "VAN", flicker = "no", aim = false, shadow = 0 },
 	},
 	cams = {
 		Gunner = { pos = { 0, 6.85, 5.6 }, look = { 0, 3, 60 } },

@@ -22,7 +22,7 @@ local SKIN = {
 	Skin = { "HitMetal", { 188, 184, 164 } }, Rib = { "HitMetal", { 160, 158, 142 } }, Ply = { "HitWood", { 158, 122, 82 } }, Floor = { "HitCrate", { 112, 92, 72 } }, Bench = { "HitWood", { 150, 132, 108 } }, Metal = { "HitMetal", { 112, 116, 118 } }, Cloth = { "HitFabric", { 82, 92, 104 } }, Strap = { "HitFabric", { 142, 112, 48 } }, Box = { "HitMetal", { 136, 44, 36 } },
 	Water = { "M4b_Water" }, Fence = { "M4b_Fence", nil, true }, Dust = { "M3_Dust", nil, true },
 	Salt = { "Salt", { 206, 210, 212 } }, Paint = { "SmoothPlastic", { 156, 156, 148 } }, Dark = { "SmoothPlastic", { 24, 26, 29 } }, Black = { "SmoothPlastic", { 16, 17, 19 } }, Wire = { "SmoothPlastic", { 14, 15, 18 } },
-	City = { "SmoothPlastic", { 14, 18, 25 } }, CityWarm = { "Neon", { 150, 112, 70 } }, CityCool = { "Neon", { 92, 112, 128 } }, CityRed = { "Neon", { 214, 40, 32 } }, ShineWarm = { "Neon", { 132, 96, 58 }, 0.72 }, ShineCool = { "Neon", { 84, 104, 122 }, 0.72 },
+	City = { "SmoothPlastic", { 14, 18, 25 } }, CityWarm = { "Neon", { 150, 112, 70 } }, CityCool = { "Neon", { 92, 112, 128 } }, CityRed = { "Neon", { 214, 40, 32 } },
 	Glow = { "Neon", { 255, 220, 178 } }, Bulb = { "Neon", { 255, 206, 138 } }, Neon = { "Neon", { 226, 58, 44 } }, Tube = { "Neon", { 200, 255, 222 } }, ColdLamp = { "Neon", { 214, 228, 255 } }, RedLamp = { "Neon", { 255, 44, 34 } }, HLit = { "Neon", { 168, 132, 92 } }, Lit = { "Neon", { 236, 226, 214 } }, Cabin = { "Neon", { 122, 98, 62 }, 0.35 },
 }
 local function dress(p)
@@ -182,7 +182,7 @@ for _, p in K.model("M4b_Tower"):GetChildren() do
 	dress(p).Parent = tower
 end
 pin(vanModel, CF())
-M:lamp("V1", V(0, 7.7, 2.6), { 255, 224, 184 }, 1.6, 17, 0, nil, "VAN", "no", 0)
+M:lamp("V1", V(0, 7.3, 2.9), { 255, 222, 178 }, 1, 18, 0, nil, "VAN", "no", 0)
 for _, w in { { -3, 3, 2, 8.4, 8.7, 9 } } do -- nobody falls out of the back
 	M:wall(table.unpack(w))
 end
@@ -229,8 +229,8 @@ end
 -- ===== under and around =====
 local ground = M:part(V(150, 1, 330), V(0, -0.6, 175), { 60, 62, 66 }, "Asphalt", "Ground", { Name = "Under", Transparency = 0.9 }) -- stands still under the road: dust of bullets
 ground:SetAttribute("Hit", true)
-local far = K.new("Model", M.F.Moving, { Name = "Far" }) -- the city round about, its lights on the water, the water: StreetLoop turns them with the street
-for name, y in { M4b_Ring = 0, M4b_Shine = -14.9, M4b_Water = -15 } do
+local far = K.new("Model", M.F.Moving, { Name = "Far" }) -- the city round about, the water: StreetLoop turns them with the street
+for name, y in { M4b_Ring = 0, M4b_Water = -15 } do
 	for _, p in K.model(name, "Precise"):GetChildren() do
 		dress(p)
 		p.CFrame += V(0, y, 0)
