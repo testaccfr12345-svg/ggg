@@ -1,0 +1,31 @@
+{
+ "who": "RAFA",
+ "about": "41, dark beard",
+ "skin": [158, 108, 78],
+ "face": {"seed": 21, "point": 0.4, "ew": 0.09, "eh": 0.086, "tilt": 0.07, "lid": 0.022, "brow": 0.05, "bcol": [24, 20, 19], "bin": 0.028, "bmid": 0.062, "bout": 0.036, "beard": "full", "beardcol": [36, 29, 27], "mouth": 0.23, "bend": 0.016},
+ "hair": {"style": "short", "color": [32, 26, 25]},
+ "hat": {"type": "cap", "color": [66, 60, 48]},
+ "wear": [
+  {"type": "tee", "color": [70, 72, 76]},
+  {"type": "denim", "color": [70, 88, 116], "collar_color": [206, 196, 172], "collar_cloth": "felt"}
+ ],
+ "bottom": {"type": "work", "color": [84, 78, 66]},
+ "belt": {"color": [40, 30, 24], "buckle": "steel", "size": [0.26, 0.18]},
+ "shoes": {"type": "boots", "color": [74, 52, 36]},
+ "build": {
+  "fbx": "RAFA.fbx",
+  "textures": {"C": "RAFA_C.png", "N": "RAFA_N.png", "R": "RAFA_R.png", "F": "RAFA_F.png"},
+  "triangles": 2227,
+  "pixels_per_stud": 164,
+  "hide": ["Torso", "Left Leg", "Right Leg"],
+  "pieces": {
+   "Clothes_Torso": {"block": "Torso", "size": [2.028, 2.066, 1.158], "offset": [0.0, 0.033, -0.004], "triangles": 726},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.056, 2.0, 1.104], "offset": [-0.024, 0.0, 0.0], "triangles": 178},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.056, 2.0, 1.104], "offset": [0.024, 0.0, 0.0], "triangles": 178},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0432, 1.7474, 1.1005], "offset": [-0.0176, 0.1497, 0.011], "triangles": 116},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0432, 1.7474, 1.1005], "offset": [0.0176, 0.1497, 0.011], "triangles": 116},
+   "Hair": {"block": "Head", "size": [1.261, 0.7566, 1.2605], "offset": [0.0, 0.0333, 0.0068], "triangles": 272},
+   "Hat": {"block": "Head", "size": [1.3944, 0.6203, 1.8282], "offset": [0.0, 0.4629, -0.2498], "triangles": 641}
+  }
+ }
+}

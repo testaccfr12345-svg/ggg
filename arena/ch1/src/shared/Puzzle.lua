@@ -794,7 +794,12 @@ local function frame(dt)
 		r.begun, r.ready = true, not r.G.real -- the phone has to come up first
 	end
 	if not r.over then
-		steer(r, dt)
+		local h = r.hum
+		if h and (h.Health <= 0 or not h.Parent) then
+			leave("died")
+		else
+			steer(r, dt)
+		end
 	end
 	r.G.step(r, dt)
 	if r.help and r.age > LOOK.help.stay then
@@ -836,6 +841,7 @@ local function play(kind, id, level, o)
 		return false
 	end
 	run = r
+	r.hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	gui.Enabled = true
 	r.shade = box(gui, "Game", C.BG, r.G.real and 1 or 0, 1)
 	r.shade.Size, r.shade.Visible = UDim2.fromScale(1, 1), false

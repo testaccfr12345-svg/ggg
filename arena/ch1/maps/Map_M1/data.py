@@ -4,9 +4,9 @@ Studs, y up. x+ is on your LEFT when you walk into the alley (+z). Road -0.6, si
 # ===================================================================== ground: parts one sees and walks on
 GROUND = [  # name, look, box
     ("Road", "AsphaltWet", -112, 112, -1.6, -0.6, -45, -15),
-    ("WalkNear", "SlabWet", -112, 112, -1, 0, -15, 0),
+    ("WalkNear", "SlabWet", -112, 87, -1, 0, -15, 0), ("WalkNearE", "SlabWet", 103, 112, -1, 0, -15, 0), ("SideStreet", "AsphaltWet", 87, 103, -1.6, -0.6, -15, 28),
     ("WalkFar", "SlabWet", -112, 112, -1, 0, -60, -45),
-    ("CurbNear", "ConcreteWet", -112, 112, -1, 0.05, -15.6, -15),
+    ("CurbNear", "ConcreteWet", -112, 87, -1, 0.05, -15.6, -15), ("CurbNearE", "ConcreteWet", 103, 112, -1, 0.05, -15.6, -15),
     ("CurbFar", "ConcreteWet", -112, 112, -1, 0.05, -45, -44.4),
     ("Alley1", "AsphaltWet", -7, 7, -1, 0, 0, 40),
     ("Knuckle", "AsphaltWet", -7, 27, -1, 0, 40, 62),
@@ -42,7 +42,7 @@ HOUSES = [  # name, box, material of a bullet hole, slam = what a man can be pus
     ("Arch1a", 27, 28, -1, 30, 40, 41.67, "BrickSoot"), ("Arch1b", 27, 28, -1, 30, 48.33, 50, "BrickSoot"), ("Arch1top", 27, 28, 8.6, 30, 41.67, 48.33, "BrickSoot"),
     ("Arch2a", 47, 48.67, -1, 30, 109, 110, "BrickSoot"), ("Arch2b", 55.33, 57, -1, 30, 109, 110, "BrickSoot"), ("Arch2top", 48.67, 55.33, 8.6, 30, 109, 110, "BrickSoot"),
     ("L2n", 57, 68, -1, 20, 109, 110, "BrickGrey"), ("East", -15, 3, -1, 20, 110, 160, "BrickGrey"), ("North", 3, 68, -1, 40, 160, 162, "BrickSoot"),
-    ("FarA", -60, 10, -1, 30, -62, -60, "Plaster"), ("FarC", 30, 70, -1, 30, -62, -60, "Plaster"),
+    ("FarA", -60, 10, -1, 30, -62, -60, "Plaster"), ("FarC", 30, 91, -1, 30, -62, -60, "Plaster"), ("SideE", 77, 87, -1, 30, 0, 28, "BrickSoot"),
     ("MarcoWallR", 10, 11.5, -1, 30, -61, -60, "BrickSoot"), ("MarcoWallM", 24.6, 30, -1, 30, -61, -60, "BrickSoot"), ("MarcoOver", 11.5, 24.6, 8.6, 30, -61, -60, "BrickSoot"),
 ]
 WALLS = [  # name, look, box: walls one sees as parts
@@ -50,15 +50,27 @@ WALLS = [  # name, look, box: walls one sees as parts
     ("LockBack", "BrickGrey", -5, 12, -1, 10.8, 77.98, 78.4),  # behind the bench: the house behind it has no face here
     ("InLockFrontR", "BrickGrey", -5, 5, 0, 10.8, 60.45, 61), ("InLockFrontL", "BrickGrey", 11, 12, 0, 10.8, 60.45, 61), ("InLockOver", "BrickGrey", 5, 11, 7.35, 10.8, 60.45, 61),
     ("EmbankNear", "BrickGrey", -84, -67, 0, 19.5, 0, 40), ("EmbankFar", "BrickGrey", -84, -67, 0, 19.5, -100, -60),
-    ("LotWallN", "BrickGrey", 63, 130, 0, 12, 175, 177), ("LotWallE", "BrickGrey", 130, 131, 0, 12, 95, 177), ("LotWallS1", "BrickGrey", 68, 82, 0, 12, 94, 95), ("LotWallS2", "BrickGrey", 100, 130, 0, 12, 94, 95),
+    ("LotWallN", "BrickGrey", 63, 118, 0, 12, 175, 177), ("LotWallS1", "BrickGrey", 68, 82, 0, 12, 94, 95), ("LotWallS2", "BrickGrey", 100, 118, 0, 12, 94, 95),
     ("LotGangW", "BrickGrey", 81, 82, 0, 14, 40, 95), ("LotGangE", "BrickGrey", 100, 101, 0, 14, 40, 95),
 ]
 SHOP = [  # Marco's shop: bodies of its walls, floor and ceiling. What one sees is RS.Sets.ShopBurnt (build/40_film_sets.lua, job STAGE)
     ("ShopFloor", 10, 30, -1, 0, -86, -60, "ConcreteDry"), ("ShopBack", 10, 30, -1, 10, -87, -86, "Plaster"), ("ShopL", 30, 31, -1, 10, -87, -60, "Plaster"), ("ShopR", 9, 10, -1, 10, -87, -60, "Plaster"), ("ShopTop", 9, 31, 10, 10.8, -87, -60, "Plaster"),
     ("ShopFrontR", 10, 11.5, 0, 10, -60.95, -60.6, "Plaster"), ("ShopFrontM", 24.6, 30, 0, 10, -60.95, -60.6, "Plaster"), ("ShopFrontOver", 11.5, 24.6, 8.6, 10, -60.95, -60.6, "Plaster"),
 ]
-FAR = [  # dark blocks far away, nobody gets there: middle, size
-    ((-117, 16, -30), (10, 36, 100)), ((117, 16, -30), (10, 36, 100)), ((124, 12, 135), (12, 28, 80)), ((91, 11, 34), (24, 26, 12)),  # 2 deep in the ground: no strip of sky under them
+FAR = [  # dark blocks behind the fronts at the ends, nobody gets there: middle, size. 2 deep in the ground: no strip of sky under them
+    ((-117, 14, -30), (9.6, 32, 100)), ((117, 14, -30), (9.6, 32, 100)), ((124, 14, 125), (11.6, 32, 100)), ((91, 11, 34), (24, 26, 12)), ((92, 14, -66), (44, 32, 11)), ((108, 14, 14), (9.6, 32, 28)), ((-98, 14, -66), (28, 32, 11)), ((-98, 14, 6), (28, 32, 11)),
+]
+ANCHOR = {  # finished front -> middle of its foot, where it looks
+    "Far_a": (-35, -60, 0, 1), "Far_b": (0, -60, 0, 1), "Far_c": (60.5, -60, 0, 1), "Far_shop": (40, -60, 0, 1), "R2_street": (-67, 0, 0, -1), "L2_street": (67, 0, 0, -1), "L1_rear": (32, 40, 0, 1), "K_end": (3, 60, 0, -1), "M_north": (37.2, 110, 0, 1), "E_south": (8, 110, 0, 1),
+    "East": (3, 135, 1, 0), "M_k": (27, 54.8, -1, 0), "M_c2": (47, 80, 1, 0), "W_a2": (13, 85, 1, 0), "M_south": (37, 50, 0, -1),
+}
+BACK = [  # the same fronts once more where the town goes on and nobody can go: front, middle of its foot x, z, looks to x, z. The end of every view is a house with a light in it, no plain block
+    # east end of the street: a side street, the white print shop on the far side (THE ROUND: Print shop CLOSED. Mission 5 opens it), one long house across
+    ("Far_a", 111.9, -34.5, -1, 0), ("M_k", 111.9, -4.8, -1, 0), ("M_k", 82, 0, 0, -1), ("K_end", 103, 10, -1, 0), ("L2_street", 95, 27.9, 0, -1), ("Far_shop", 81, -60, 0, 1), ("Far_b", 101, -60, 0, 1),
+    # west end, seen under and over the rail bridge
+    ("M_c2", -111.9, -30, 1, 0), ("L2_street", -94, 0, 0, -1), ("Far_c", -94.5, -60, 0, 1),
+    # behind the lot, seen from the yard over the fence
+    ("L1_rear", 117.9, 124, -1, 0), ("M_north", 117.9, 159, -1, 0), ("K_end", 117.9, 89, -1, 0), ("W_a2", 91, 177.6, 0, -1), ("R2_street", 110, 93.6, 0, 1), ("E_south", 75, 93.6, 0, 1),
 ]
 
 # ===================================================================== the edge: only the player feels these (group PlayerWall). Bullets, eyes and men go through
@@ -116,7 +128,8 @@ BAKED = [  # made for one place, their 0 is the 0 of the map
     k + "_" + z for z in ("Street", "Alley1", "Knuckle", "LockUp", "Passage", "Gangway", "Yard") for k in ("Cables", "Dirt", "Paint", "Papers", "Pipes", "Small", "Tiny")
     if k + "_" + z not in "Cables_LockUp Paint_Alley1 Paint_LockUp Paint_Gangway Papers_LockUp Pipes_Street Pipes_LockUp Small_LockUp Papers_Street Papers_Yard Paint_Street".split()] + ["RailBridge", "RoadWorks", "RoofSet", "Scaffold"]
 OWN = {  # the same kind, made again for the fronts of today (papers.py): folder Things, name = as before
-    "Papers_Street": dict(model="M1_Papers_Street", set="M1T_Paper"), "Papers_Yard": dict(model="M1_Papers_Yard", set="M1T_Paper"), "Paint_Street": dict(model="M1_Paint_Street", set="M1T_Boards")}
+    "Papers_Street": dict(model="M1_Papers_Street", set="M1T_Paper"), "Papers_Yard": dict(model="M1_Papers_Yard", set="M1T_Paper"), "Paint_Street": dict(model="M1_Paint_Street", set="M1T_Boards"),
+    "Tags": dict(model="M1_Tags", set="M1_Tags", alpha=False)}  # the loader's price tags on Marco's things (tags.py)
 THINGS = [
     # --- street
     ("StreetLamp", "S1", (-26, 0, -13.4), 180, 1), ("StreetLamp", "S2", (32, 0, -46.6), 0, 1), ("StreetLamp", "S3", (70, 0, -13.4), 180, 1),
@@ -148,7 +161,31 @@ THINGS = [
     ("Truck", "", (47.3, 0, 121), 90, 1), ("CoveredCar", "CarYard", (52.2, 0, 129.4), 90, 1), ("YardFenceN", "", (63, 0, 0), 0, 1), ("YardFenceS", "", (63, 0, 0), 0, 1),
     ("CoveredCar", "CarLot", (74, 0, 118), 0, 1), ("Container", "", (104.5, 0, 135), 80, 1), ("FloodMast", "Y2", (88, 0, 152), -109.98, 1),
 ] + [("SodaBottle", "bottle%d" % i, p, yaw, 1) for i, (p, yaw) in enumerate([((14.75, 3.57, 140.8), 0), ((15.2, 3.57, 141.5), 50), ((15.65, 3.57, 140.96), 100), ((16.1, 3.57, 141.42), 150), ((16.55, 3.57, 140.88), -160), ((17, 3.57, 141.58), -110), ((17.45, 3.57, 140.8), -60)], 1)]
-PROPS = []  # filled below
+PROPS = [  # finished models of the sets in models/* and film/sets: model, place, yaw, more (words of K.prop). On a wall: yaw 0 looks to +z, 90 to +x, 180 to -z, -90 to -x
+    # --- lock-up: Marco's shop, carried over here and priced. The board, the compressor and the tyres are the ones you see whole in the film
+    ("FilmToolBoard", (-4.97, 5.35, 65.3), 90, {}), ("GarCompressor", (-3.75, 0, 65.6), 90, {}), ("FilmTyres", (-5, 0, 76.35), 0, {}), ("Locker", (2.75, 0, 61.98), 0, dict(pose=dict(DoorR=0.35))), ("NoticeBoard", (-2.3, 5.4, 61.02), 0, {}),
+    ("GarHose", (11.98, 8.4, 64.4), -90, {}), ("Hd_ToolBox", (-1.7, 0, 62.3), 12, {}), ("Hd_Vice", (7.1, 3.22, 76.1), 180, {}), ("GarBucket", (0.9, 0, 62), 0, {}),
+    # --- on its way to the truck: up the steps, through the passage
+    ("GarTyres", (1.35, 0, 58.45), 0, {}), ("GarCart", (25.75, 4, 93.2), -90, {}), ("Cartons", (14.2, 4, 95.6), 90, {}), ("FuseCabinet", (26.98, 8.3, 77), -90, {}), ("GarGloves", (15.0, 4.0, 91.6), 60, {}),
+    # --- balcony: somebody sits here every night and looks down
+    ("GarChair", (24.3, 4, 112.6), 14, {}), ("It_Flask", (23.05, 7.6, 115.74), 35, {}), ("It_Mug", (22.2, 7.6, 115.76), 200, {}),
+    # --- alley and knuckle
+    ("It_Flask", (-6.35, 0, 14.4), 120, {}), ("It_Mug", (-2.6, 1.88, 15.55), 40, {}), ("GarBucket", (6.0, 0, 28), 30, {}), ("PalletStack", (22.4, 0, 42.2), 3, {}),
+    # --- gangway: behind the laundry stand its dead machines
+    ("Washer", (33.2, 0, 41.9), 0, {}), ("DryerStack", (36.8, 0, 42.1), 3, {}), ("LaundryCart", (30, 0, 42.1), 14, {}),
+    ("Rf_GasBottle", (48.0, 0, 97.4), 0, {}), ("Rf_GasBottle", (48.05, 0, 98.6), 70, {}), ("Rf_GasBottle", (49.0, 0, 98.0), 200, {}), ("FuseBox", (56.98, 5.6, 92), -90, {}), ("Rf_BlockStack", (55.6, 0, 99.6), -90, {}),
+    # --- yard: salt from the sea, 22 miles away. Under the fire roof they sit on his chair
+    ("Pallet", (59.9, 0, 156.9), 0, {}), ("SackHeap", (59.8, 0.75, 156.9), 90, {}), ("SaltSackA", (56.4, 0, 157.6), 35, {}), ("SaltSpill", (57.1, 0.1, 154.9), 120, {}), ("OfficeChair", (40.6, 0, 155.4), -160, {}), ("Cartons", (60.3, 0, 121.4), -90, {}),
+    # --- street: people bring the mechanic no flowers. A wrench, a pair of gloves, his sockets
+    ("GarGloves", (24.7, 0, -57.6), 205, {}), ("FilmWrench", (28.2, 0.05, -58.5), 20, {}), ("FilmSockets", (28.6, 0, -57.5), 200, {}),
+    ("ShopFrontWhite", (81, 0, -59.98), 0, {}),
+]
+JOISTS = [(-5, 12, 10.25, 10.8, z - 0.22, z + 0.22) for z in (63.2, 66.6, 73.4, 76.8)]  # beams under the ceiling of the lock-up
+JACK = ((-1.3, 0, 74.2), 205)  # his floor jack: "Jack. Sixty. No. Seventy."
+TAGS = [  # price tags: words, struck out before it, middle, it looks to (x, z), degrees it hangs crooked, size
+    ("100", "", (-4.36, 3.35, 62.1), (1, 0), 6, 1.25), ("70", "60", (-1.75, 2.3, 73.1), (0.5, -1), -8, 1.15), ("40", "", (1.3, 2.75, 75.33), (0, -1), 5, 1.1), ("80", "", (-2.76, 2.1, 70.3), (1, 0), -6, 1.1), ("200", "", (-1.98, 2.1, 66.6), (1, 0), 7, 1.25),
+    ("4 / 60", "", (-2.78, 1.6, 76.4), (1, 0), -4, 1.15), ("15", "", (3.45, 4.4, 62.97), (0, 1), 4, 1.05), ("120", "", (24.72, 6.7, 91.3), (-1, 0), -7, 1.2), ("10", "", (40.7, 3.05, 156.45), (0.35, 1), 9, 1.05), ("4 / 40", "", (1.7, 1.9, 57.05), (0, -1), 6, 1.2),
+]
 LAUNDRY = [((47, 17, 68), (57, 16, 69)), ((47, 16, 98), (57, 17.5, 99))]
 RAILS = [((26.8, 4, z), (26.8, 7.2, z)) for z in (110.4, 112.9, 115.4)] + [((26.8, y, 110.4), (26.8, y, 115.4)) for y in (5.6, 7.2)] + [((x, 3.2, 62), (x, 7.2, 70)) for x in (13.5, 26.5)] + [((x, 0, 62.2), (x, 3.2, 62.2)) for x in (13.5, 26.5)] + [((x, 4, 69.8), (x, 7.2, 69.8)) for x in (13.5, 26.5)]
 

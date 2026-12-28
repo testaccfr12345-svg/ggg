@@ -53,10 +53,10 @@ Lines.phone = function(id) -- a message that no mission has
 	return id == "page" and { id = id, who = "UNKNOWN", text = "He turned his back. Go.", stay = LONG, gap = 2 } or phone(id)
 end
 local STATE = {
-	-- the pictures of ui/final/img, the same words
-	{ "say_one", function() T.say(man("BETO", 0, -12), "MAN", "Go back to your side of the street.", LONG, {}) end },
-	{ "say_two", function() T.say(man("SAL", 0, -9), "MAN", "Red cap. Sundays at noon he gets his money. The square.", LONG, {}) end },
-	{ "say_bright", function() T.say(man("SPY", 0, -9), "RED CAP", "It was with the tools. Nobody wanted it.", LONG, {}) end },
+	-- the pictures of ui/final/img (say_ = say_FINAL.jpg), the same words
+	{ "say_one", function() T.say(man("BETO", 0, -12), "BETO", "Go back to your side of the street.", LONG, {}) end },
+	{ "say_bright", function() T.say(man("SPY", 0, -9), "RED CAP", "He thought I was waiting for the bus.", LONG, {}) end },
+	{ "say_two", function() T.say(man("CONTA", 0, -9), "CONTA", "Sundays at noon he gets his money. The square.", LONG, {}) end },
 	{ "order_new", function() T.objective("FIND THE *KEY*") end },
 	{ "order_done", function() T.objective("FIND THE *KEY*") task.wait(0.6) T.objective("TAKE HIS *GUN*", true) end },
 	{ "both", function() T.objective("FIND THE *MAN* WHO COUNTS") T.say(man("BETO", 0, -12), "MAN", "Half of them are rust.", LONG, {}) end },

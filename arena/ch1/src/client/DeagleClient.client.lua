@@ -278,6 +278,7 @@ end
 -- first draw
 local clip = Motion.clip()
 local function dropClip(fast) -- something more important happens: the gun comes back to the hold, the hand to the gun
+	S.blind = nil
 	if clip.def then
 		if clip.def.hand then handover:cut() end
 		clip:stop()
@@ -294,6 +295,10 @@ local function reload()
 	end
 	dropClip()
 	S.reloading = true
+	if Kit.oneHand() == "busy" then
+		S.blind = true
+		return
+	end
 	S.vary = V3(wob(1.4), wob(1.6), wob(1.8)) -- nobody holds it the same way twice
 	S.slideLock = false
 	play(empty and "ReloadEmpty" or "ReloadTactical", function()
@@ -416,6 +421,26 @@ local FIRST = {
 table.sort(FIRST.events, function(a, b) return a[1] < b[1] end)
 local GIVEN = table.clone(FIRST) -- the same, both hands are at the gun already
 GIVEN.hand = way({ 0, L_HAND, "rest" })
+-- the left arm holds somebody: he does it below the picture, the gun against his belt
+local BELT, BELT_TURN = V3(0.05, -1.05, 0.30), V3(-30, 8, -14)
+local BLIND = {
+	to = 1.55,
+	pos = Motion.path({ { 0, ZERO }, { 0.30, BELT, "rest" }, { 1.12, BELT, "rest" }, { 1.50, ZERO } }),
+	rot = Motion.path({ { 0, ZERO }, { 0.30, BELT_TURN, "rest" }, { 1.12, BELT_TURN, "rest" }, { 1.50, ZERO } }),
+	head = Motion.path({ { 0, ZERO }, { 0.40, V3(-0.7, 0.3, 0.5) }, { 1.05, V3(-0.5, 0.2, 0.3) }, { 1.55, ZERO } }),
+	events = {
+		{ Sounds.before("de_mag_out", 0.34), function() Sounds.play("de_mag_out") end },
+		{ 0.36, function() onEvent("MagDrop") end },
+		{ Sounds.before("de_mag_in", 0.94), function() Sounds.play("de_mag_in") end },
+		{ 0.95, function() onEvent("MagIn") end },
+		{ 1.08, function()
+			if S.slideLock then
+				onEvent("SlideRelease")
+				Sounds.play("de_slide")
+			end
+		end },
+	},
+}
 local function restPose() -- everything back in place while nobody can see it
 	level()
 	clip:stop()
@@ -614,12 +639,20 @@ Kit.step("DeagleView", function(dt)
 			end
 		end
 	end
+	if S.blind and not clip.def then
+		if S.blind == true then
+			S.blind = "runs"
+			clip:play(BLIND, now)
+		else
+			S.blind, S.reloading = nil, false
+		end
+	end
 	local c, ct = clip:step(now)
 	if c then
 		gp, gr, lean = c.pos:at(ct), c.rot:at(ct), c.head:at(ct)
 		slide = c.part and c.part:at(ct) or slide
 	end
-	local both = c ~= nil or a ~= nil and t < timeOf(a, "SlideHome") + 0.02 or not Kit.oneHand()
+	local both = c ~= nil and c.hand ~= nil or a ~= nil and t < timeOf(a, "SlideHome") + 0.02 or not Kit.oneHand()
 	if both ~= S.both and not S.holsterAt then
 		S.both, S.gripped = both, a ~= nil
 		grip:to(both and 1 or 0, 0.3)
@@ -635,7 +668,7 @@ Kit.step("DeagleView", function(dt)
 	local hand = CFrame.new(TUNE.hpos) * HIP * rad(TUNE.hrot) * CFrame.new(gunP.p)
 	local ref = hand * CFrame.new(R_HAND) * Motion.euler(gunR.p * math.rad(1)) * CFrame.new(-R_HAND)
 	ref = (ref + hand:VectorToWorldSpace(ra.GunOnlyPos * w)) * Motion.euler(ra.GunOnlyRot * (w * math.rad(1)))
-	TUNE.gunRot = ref.Rotation -- TEMP tuner: lets it edit reload keys in screen axes
+	TUNE.gunRot = ref.Rotation -- the tuner of the test build: lets it edit reload keys in screen axes
 	local at = hand * R_HAND
 	local spin = hand.Rotation * Motion.euler(ra.RightArmRot * (w * math.rad(1))) * hand.Rotation:Inverse()
 	local armRef = CFrame.new(at) * spin * CFrame.new(-at) * (hand * R_ARM) + hand:VectorToWorldSpace(ra.RightArmPos * w)
@@ -739,6 +772,7 @@ Kit.carry(S, {
 	stop = function() -- the server gave it other rounds
 		S.slideLock = false
 		if S.reloading or S.anim then
+			dropClip()
 			S.reloading, S.anim, S.dropMag = false, nil, nil
 			table.clear(S.events)
 			handover:cut()

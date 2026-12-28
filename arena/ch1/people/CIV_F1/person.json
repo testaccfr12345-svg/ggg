@@ -1,0 +1,34 @@
+{
+ "who": "CIV_F1",
+ "about": "woman in a terracotta dress",
+ "woman": true,
+ "skin": [192, 142, 108],
+ "face": {"seed": 41, "mouth": 0.165, "lips": [148, 66, 58], "bcol": [40, 30, 27], "eh": 0.098},
+ "hair": {"style": "long", "color": [44, 33, 28]},
+ "wear": [
+  {"type": "dress", "color": [190, 92, 62], "pattern": ["dots", [232, 214, 184], 0.17, 0.9]}
+ ],
+ "shoes": {"type": "sneakers", "color": [212, 196, 168], "laces": false, "top": -0.8},
+ "extras": [
+  {"type": "earrings"}
+ ],
+ "texture": 512,
+ "faces": 512,
+ "bottom": {"type": "skirt", "cloth": "cotton", "color": [190, 92, 62], "pattern": ["dots", [232, 214, 184], 0.17, 0.9], "hem": -0.1},
+ "build": {
+  "fbx": "CIV_F1.fbx",
+  "textures": {"C": "CIV_F1_C.png", "N": "CIV_F1_N.png", "R": "CIV_F1_R.png", "F": "CIV_F1_F.png"},
+  "triangles": 1136,
+  "pixels_per_stud": 84,
+  "hide": ["Torso"],
+  "pieces": {
+   "Clothes_Torso": {"block": "Torso", "size": [2.024, 2.044, 1.138], "offset": [0.0, 0.022, 0.0], "triangles": 220},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.028, 2.0, 1.052], "offset": [-0.012, 0.0, 0.0], "triangles": 112},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.028, 2.0, 1.052], "offset": [0.012, 0.0, 0.0], "triangles": 112},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0189, 0.9151, 1.0378], "offset": [-0.0095, 0.5576, 0.0], "triangles": 38},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0189, 0.9151, 1.0378], "offset": [0.0095, 0.5576, 0.0], "triangles": 38},
+   "Hair": {"block": "Head", "size": [1.4058, 1.6612, 1.3419], "offset": [-0.0102, -0.1296, 0.0699], "triangles": 568},
+   "Extra_Earrings": {"block": "Head", "size": [1.248, 0.0536, 0.0536], "offset": [0.0, -0.13, 0.02], "triangles": 48}
+  }
+ }
+}

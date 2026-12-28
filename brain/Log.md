@@ -1038,3 +1038,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28: Horizon PUBLISHED: craft refund on leave, smaller quest pop-ups, smoother Customize turning. Uncle Stone works, once per account.
 - 2026-12-28: The Hit: subtitles like RDR2: serif, grey name + white words, black strip with rough ends.
 - 2026-12-28: Horizon: remove idle skip of the tutorial, fix text appearing bug, delete world picture, skip button edge on notch phones.
+- 2026-12-28: The Hit, before sleep: talking text approved ("goated"), never stacked lines; finish the chapter but stay inside his usage (19% left); download key allowed for our models; first test = only a file for Rustudio.
+- 2026-12-28: Horizon: 4 fixes built and tested, waiting for his go to publish.

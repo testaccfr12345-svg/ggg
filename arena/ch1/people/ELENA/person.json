@@ -13,13 +13,15 @@
  "belt": {"color": [40, 30, 26], "buckle": "steel", "size": [0.24, 0.17]},
  "shoes": {"type": "chelsea", "color": [50, 42, 38], "worn": 0.4},
  "extras": [
-  {"type": "chain", "metal": "steel", "on": "inner", "low": 0.42, "wide": 0.2, "r": 0.0095, "hangs": "ring"}
+  {"type": "chain", "metal": "steel", "on": "inner", "low": 0.42, "wide": 0.2, "r": 0.0095, "hangs": "ring"},
+  {"type": "scarf", "color": [58, 92, 70]}
  ],
+ "hidden": ["Extra_Scarf"],
  "build": {
   "fbx": "ELENA.fbx",
   "textures": {"C": "ELENA_C.png", "N": "ELENA_N.png", "R": "ELENA_R.png", "F": "ELENA_F.png"},
-  "triangles": 1874,
-  "pixels_per_stud": 151,
+  "triangles": 2038,
+  "pixels_per_stud": 150,
   "hide": ["Torso", "Left Leg", "Right Leg"],
   "pieces": {
    "Clothes_Torso": {"block": "Torso", "size": [2.028, 2.139, 1.254], "offset": [0.0, 0.0695, 0.0], "triangles": 854},
@@ -27,7 +29,8 @@
    "Clothes_RightLeg": {"block": "Right Leg", "size": [1.0314, 2.0, 1.084], "offset": [0.0137, 0.0, 0.0], "triangles": 128},
    "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0361, 1.7489, 1.0722], "offset": [-0.0181, 0.1544, 0.0], "triangles": 38},
    "Clothes_RightArm": {"block": "Right Arm", "size": [1.0361, 1.7489, 1.0722], "offset": [0.0181, 0.1544, 0.0], "triangles": 38},
-   "Hair": {"block": "Head", "size": [1.2927, 1.2724, 1.5087], "offset": [-0.0021, 0.0648, 0.1523], "triangles": 688}
+   "Hair": {"block": "Head", "size": [1.2927, 1.2724, 1.5087], "offset": [-0.0021, 0.0648, 0.1523], "triangles": 688},
+   "Extra_Scarf": {"block": "Torso", "size": [1.286, 0.824, 1.286], "offset": [0.0, 0.712, 0.0], "triangles": 164}
   }
  }
 }

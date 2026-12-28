@@ -2465,7 +2465,7 @@
    "note": "small succulent in a white pot: window sill, desk",
    "size": [
     0.8429,
-    1.3352,
+    1.3373,
     0.9194
    ],
    "low": [
@@ -2475,22 +2475,22 @@
    ],
    "high": [
     0.4215,
-    1.3352,
+    1.3373,
     0.4597
    ],
-   "triangles": 1444,
+   "triangles": 1443,
    "meshes": {
     "Body": {
      "set": "Hs_PhDeco",
-     "triangles": 1444,
+     "triangles": 1443,
      "size": [
       0.8429,
-      1.3352,
+      1.3373,
       0.9194
      ],
      "offset": [
       0.0,
-      0.6676,
+      0.6686,
       0.0
      ]
     }
@@ -2499,10 +2499,9 @@
     "Hs_PhDeco"
    ],
    "colliders": [],
+   "kind": "plant",
    "tags": [],
-   "attributes": {
-    "Kind": "Plant"
-   }
+   "attributes": {}
   },
   {
    "name": "PoolCorner",
@@ -6080,106 +6079,106 @@
    "pivot": "middle of the foot, looks to +z",
    "note": "dark cabinet with four carved doors",
    "size": [
-    4.9262,
-    6.7679,
-    3.193
+    4.934,
+    6.7653,
+    3.1905
    ],
    "low": [
-    -2.4631,
+    -2.467,
     0.0,
-    -1.5965
+    -1.5952
    ],
    "high": [
-    2.4631,
-    6.7679,
-    1.5965
+    2.467,
+    6.7653,
+    1.5952
    ],
-   "triangles": 3372,
+   "triangles": 2426,
    "meshes": {
     "Body": {
-     "set": "Hs_PhHall",
-     "triangles": 1694,
+     "set": "Hs_PhDeco",
+     "triangles": 1147,
      "size": [
-      4.9262,
-      6.7679,
+      4.934,
+      6.7653,
       2.9113
      ],
      "offset": [
       0.0,
-      3.384,
-      -0.1408
+      3.3826,
+      -0.1396
      ]
     },
     "DoorA": {
-     "set": "Hs_PhHall",
-     "triangles": 419,
+     "set": "Hs_PhDeco",
+     "triangles": 320,
      "size": [
       2.03,
       2.5614,
-      0.2566
+      0.2044
      ],
      "offset": [
-      -1.0032,
+      -1.0031,
       5.0047,
-      1.0157
+      1.043
      ]
     },
     "DoorB": {
-     "set": "Hs_PhHall",
-     "triangles": 419,
+     "set": "Hs_PhDeco",
+     "triangles": 320,
      "size": [
-      2.0265,
+      2.0276,
       2.5614,
-      0.4915
+      0.4432
      ],
      "offset": [
-      1.0449,
+      1.0455,
       5.0047,
-      1.131
+      1.1592
      ]
     },
     "DoorC": {
-     "set": "Hs_PhHall",
-     "triangles": 420,
+     "set": "Hs_PhDeco",
+     "triangles": 320,
      "size": [
       2.0133,
       2.5614,
-      0.4144
+      0.3636
      ],
      "offset": [
-      -1.0064,
+      -1.0062,
       2.1265,
-      1.093
+      1.1197
      ]
     },
     "DoorD": {
-     "set": "Hs_PhHall",
-     "triangles": 420,
+     "set": "Hs_PhDeco",
+     "triangles": 319,
      "size": [
-      1.9721,
+      1.9668,
       2.5614,
-      0.7118
+      0.6603
      ],
      "offset": [
-      1.0711,
+      1.0686,
       2.1265,
-      1.2406
+      1.2651
      ]
     }
    },
    "textures": [
-    "Hs_PhHall"
+    "Hs_PhDeco"
    ],
    "colliders": [
     {
      "at": [
       0.0,
-      3.384,
-      -0.1408
+      3.3826,
+      -0.1396
      ],
      "size": [
-      4.9262,
-      6.7679,
+      4.934,
+      6.7653,
       2.9113
      ],
      "yaw": 0
@@ -6189,9 +6188,9 @@
     {
      "mesh": "DoorA",
      "at": [
-      -2.0182,
+      -2.0181,
       5.0047,
-      1.044
+      1.0452
      ],
      "axis": [
       0,
@@ -6207,9 +6206,9 @@
     {
      "mesh": "DoorB",
      "at": [
-      2.0581,
+      2.0593,
       5.0047,
-      1.2768
+      1.2808
      ],
      "axis": [
       0,
@@ -6225,9 +6224,9 @@
     {
      "mesh": "DoorC",
      "at": [
-      -2.013,
+      -2.0129,
       2.1265,
-      1.2003
+      1.2015
      ],
      "axis": [
       0,
@@ -6243,9 +6242,9 @@
     {
      "mesh": "DoorD",
      "at": [
-      2.0572,
+      2.052,
       2.1265,
-      1.4965
+      1.4952
      ],
      "axis": [
       0,
@@ -6259,12 +6258,11 @@
      "kind": "turn"
     }
    ],
+   "kind": "wood",
    "tags": [
     "cover"
    ],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "Commode",
@@ -6723,33 +6721,33 @@
    "pivot": "middle of the foot",
    "note": "white china horse, 1.3 high: shelf or mantelpiece, breaks",
    "size": [
-    0.9266,
-    1.248,
+    0.9235,
+    1.245,
     0.6104
    ],
    "low": [
-    -0.4633,
+    -0.4617,
     0.0,
     -0.3052
    ],
    "high": [
-    0.4633,
-    1.248,
+    0.4617,
+    1.245,
     0.3052
    ],
-   "triangles": 2580,
+   "triangles": 1464,
    "meshes": {
     "Body": {
      "set": "Hs_PhDeco",
-     "triangles": 2580,
+     "triangles": 1464,
      "size": [
-      0.9266,
-      1.248,
+      0.9235,
+      1.245,
       0.6104
      ],
      "offset": [
       0.0,
-      0.624,
+      0.6225,
       0.0
      ]
     }
@@ -6758,11 +6756,13 @@
     "Hs_PhDeco"
    ],
    "colliders": [],
+   "kind": "ceramic",
    "tags": [
     "breakable"
    ],
-   "attributes": {
-    "Kind": "Ceramic"
+   "attributes": {},
+   "breaks": {
+    "Body": "bottle"
    }
   },
   {
@@ -6873,32 +6873,32 @@
    "note": "for mantelpiece or commode",
    "size": [
     1.7102,
-    0.7986,
+    0.7988,
     0.6291
    ],
    "low": [
     -0.8551,
     0.0,
-    -0.3146
+    -0.3145
    ],
    "high": [
     0.8551,
-    0.7986,
-    0.3146
+    0.7988,
+    0.3145
    ],
-   "triangles": 1559,
+   "triangles": 1577,
    "meshes": {
     "Body": {
      "set": "Hs_PhDeco",
-     "triangles": 1559,
+     "triangles": 1577,
      "size": [
       1.7102,
-      0.7986,
+      0.7988,
       0.6291
      ],
      "offset": [
       0.0,
-      0.3993,
+      0.3994,
       0.0
      ]
     }
@@ -6907,10 +6907,9 @@
     "Hs_PhDeco"
    ],
    "colliders": [],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "MarbleConsole",
@@ -7136,10 +7135,9 @@
      "yaw": 0
     }
    ],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "SofaLeather",
@@ -7368,18 +7366,18 @@
    "note": "white and blue, breaks",
    "size": [
     1.1828,
-    2.0575,
-    1.1878
+    2.0584,
+    1.1855
    ],
    "low": [
     -0.5914,
     0.0,
-    -0.5939
+    -0.5927
    ],
    "high": [
     0.5914,
-    2.0575,
-    0.5939
+    2.0584,
+    0.5927
    ],
    "triangles": 681,
    "meshes": {
@@ -7388,12 +7386,12 @@
      "triangles": 681,
      "size": [
       1.1828,
-      2.0575,
-      1.1878
+      2.0584,
+      1.1855
      ],
      "offset": [
       0.0,
-      1.0287,
+      1.0292,
       0.0
      ]
     }
@@ -7405,22 +7403,24 @@
     {
      "at": [
       0.0,
-      1.0287,
+      1.0292,
       0.0
      ],
      "size": [
       0.9462,
-      2.0575,
+      2.0584,
       0.9462
      ],
      "yaw": 0
     }
    ],
+   "kind": "ceramic",
    "tags": [
     "breakable"
    ],
-   "attributes": {
-    "Kind": "Ceramic"
+   "attributes": {},
+   "breaks": {
+    "Body": "bottle"
    }
   },
   {
@@ -7431,7 +7431,7 @@
    "note": "brown clay, breaks",
    "size": [
     1.4557,
-    2.0652,
+    2.0618,
     1.4685
    ],
    "low": [
@@ -7441,22 +7441,22 @@
    ],
    "high": [
     0.7278,
-    2.0652,
+    2.0618,
     0.7343
    ],
-   "triangles": 549,
+   "triangles": 532,
    "meshes": {
     "Body": {
      "set": "Hs_PhDeco",
-     "triangles": 549,
+     "triangles": 532,
      "size": [
       1.4557,
-      2.0652,
+      2.0618,
       1.4685
      ],
      "offset": [
       0.0,
-      1.0326,
+      1.0309,
       0.0
      ]
     }
@@ -7468,22 +7468,24 @@
     {
      "at": [
       0.0,
-      1.0326,
+      1.0309,
       0.0
      ],
      "size": [
       1.1645,
-      2.0652,
+      2.0618,
       1.1645
      ],
      "yaw": 0
     }
    ],
+   "kind": "ceramic",
    "tags": [
     "breakable"
    ],
-   "attributes": {
-    "Kind": "Ceramic"
+   "attributes": {},
+   "breaks": {
+    "Body": "bottle"
    }
   },
   {
@@ -11679,11 +11681,11 @@
     3.5709,
     1.0347
    ],
-   "triangles": 596,
+   "triangles": 603,
    "meshes": {
     "Body": {
      "set": "Hs_PhHome",
-     "triangles": 596,
+     "triangles": 603,
      "size": [
       2.0148,
       3.5709,
@@ -11727,10 +11729,9 @@
      "yaw": 0
     }
    ],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "ChairWood",
@@ -11753,11 +11754,11 @@
     4.2126,
     1.1035
    ],
-   "triangles": 1192,
+   "triangles": 1193,
    "meshes": {
     "Body": {
      "set": "Hs_PhHome",
-     "triangles": 1192,
+     "triangles": 1193,
      "size": [
       2.1313,
       4.2126,
@@ -11801,10 +11802,9 @@
      "yaw": 0
     }
    ],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "CoffeeTable",
@@ -11964,11 +11964,11 @@
     3.9396,
     1.0277
    ],
-   "triangles": 2009,
+   "triangles": 2005,
    "meshes": {
     "Body": {
      "set": "Hs_PhHome",
-     "triangles": 875,
+     "triangles": 871,
      "size": [
       3.9822,
       3.9396,
@@ -12129,12 +12129,11 @@
      "kind": "slide"
     }
    ],
+   "kind": "wood",
    "tags": [
     "cover"
    ],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "Hutch",
@@ -12157,11 +12156,11 @@
     8.1338,
     1.2039
    ],
-   "triangles": 880,
+   "triangles": 884,
    "meshes": {
     "Body": {
      "set": "Hs_PhHome",
-     "triangles": 396,
+     "triangles": 400,
      "size": [
       3.3231,
       8.1338,
@@ -12258,12 +12257,11 @@
      "kind": "slide"
     }
    ],
+   "kind": "wood",
    "tags": [
     "cover"
    ],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "Nightstand",
@@ -12286,11 +12284,11 @@
     2.0517,
     0.8479
    ],
-   "triangles": 439,
+   "triangles": 453,
    "meshes": {
     "Body": {
      "set": "Hs_PhHome",
-     "triangles": 149,
+     "triangles": 163,
      "size": [
       1.6819,
       2.0517,
@@ -12355,10 +12353,9 @@
      "kind": "slide"
     }
    ],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "OfficeDesk",
@@ -12381,11 +12378,11 @@
     2.8875,
     1.7366
    ],
-   "triangles": 2389,
+   "triangles": 2388,
    "meshes": {
     "Body": {
-     "set": "Hs_PhHome",
-     "triangles": 1489,
+     "set": "Hs_PhDeco",
+     "triangles": 1488,
      "size": [
       7.3333,
       2.8875,
@@ -12398,7 +12395,7 @@
      ]
     },
     "Drawer1": {
-     "set": "Hs_PhHome",
+     "set": "Hs_PhDeco",
      "triangles": 150,
      "size": [
       1.5082,
@@ -12412,7 +12409,7 @@
      ]
     },
     "Drawer2": {
-     "set": "Hs_PhHome",
+     "set": "Hs_PhDeco",
      "triangles": 150,
      "size": [
       1.5082,
@@ -12426,7 +12423,7 @@
      ]
     },
     "Drawer3": {
-     "set": "Hs_PhHome",
+     "set": "Hs_PhDeco",
      "triangles": 150,
      "size": [
       1.5082,
@@ -12440,7 +12437,7 @@
      ]
     },
     "Drawer4": {
-     "set": "Hs_PhHome",
+     "set": "Hs_PhDeco",
      "triangles": 150,
      "size": [
       1.5082,
@@ -12454,7 +12451,7 @@
      ]
     },
     "Drawer5": {
-     "set": "Hs_PhHome",
+     "set": "Hs_PhDeco",
      "triangles": 150,
      "size": [
       1.5082,
@@ -12468,7 +12465,7 @@
      ]
     },
     "Drawer6": {
-     "set": "Hs_PhHome",
+     "set": "Hs_PhDeco",
      "triangles": 150,
      "size": [
       1.5082,
@@ -12483,7 +12480,7 @@
     }
    },
    "textures": [
-    "Hs_PhHome"
+    "Hs_PhDeco"
    ],
    "colliders": [
     {
@@ -12636,12 +12633,11 @@
      "kind": "slide"
     }
    ],
+   "kind": "metal",
    "tags": [
     "cover"
    ],
-   "attributes": {
-    "Kind": "Metal"
-   }
+   "attributes": {}
   },
   {
    "name": "SofaOld",
@@ -12800,12 +12796,11 @@
      "yaw": 0
     }
    ],
+   "kind": "wood",
    "tags": [
     "cover"
    ],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "TvOld",
@@ -13623,11 +13618,11 @@
     0.0,
     1.2827
    ],
-   "triangles": 2365,
+   "triangles": 2366,
    "meshes": {
     "Body": {
      "set": "Hs_PhDeco",
-     "triangles": 2296,
+     "triangles": 2297,
      "size": [
       2.6098,
       3.9548,
@@ -13701,10 +13696,9 @@
      "angle": 0
     }
    ],
+   "kind": "metal",
    "tags": [],
-   "attributes": {
-    "Kind": "Metal"
-   }
+   "attributes": {}
   },
   {
    "name": "TableLamp",
@@ -14019,11 +14013,11 @@
     1.7304,
     1.6658
    ],
-   "triangles": 2334,
+   "triangles": 2337,
    "meshes": {
     "Body": {
      "set": "Hs_PhDeco",
-     "triangles": 2193,
+     "triangles": 2196,
      "size": [
       0.7945,
       3.4608,
@@ -14097,10 +14091,9 @@
      "angle": 0
     }
    ],
+   "kind": "metal",
    "tags": [],
-   "attributes": {
-    "Kind": "Metal"
-   }
+   "attributes": {}
   },
   {
    "name": "BrassPot",
@@ -14123,11 +14116,11 @@
     0.9639,
     0.5011
    ],
-   "triangles": 699,
+   "triangles": 695,
    "meshes": {
     "Body": {
      "set": "Hs_PhDeco",
-     "triangles": 699,
+     "triangles": 695,
      "size": [
       1.0051,
       0.9639,
@@ -14144,10 +14137,9 @@
     "Hs_PhDeco"
    ],
    "colliders": [],
+   "kind": "metal",
    "tags": [],
-   "attributes": {
-    "Kind": "Metal"
-   }
+   "attributes": {}
   },
   {
    "name": "CookingPot",
@@ -14205,10 +14197,9 @@
     "Hs_PhDeco"
    ],
    "colliders": [],
+   "kind": "metal",
    "tags": [],
-   "attributes": {
-    "Kind": "Metal"
-   }
+   "attributes": {}
   },
   {
    "name": "Fridge",

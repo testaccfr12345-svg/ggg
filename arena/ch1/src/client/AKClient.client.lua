@@ -327,7 +327,7 @@ TUNE.start = function()
 	reload()
 end
 TUNE.trk = { gun = { }, gunR = { }, hand = { }, mag = { }, rhand = { } } -- BAKE: keys set in the tuner at a moment of the reload
-local function offAt(track, t, len) -- TEMP tuner keys: smooth between keys, zero at the start and the end
+local function offAt(track, t, len) -- what the tuner of the test build adds: smooth between keys, zero at the start and the end
 	local pt, pv = 0, Vector3.zero
 	for _, k in ipairs(track) do
 		if t <= k[1] then
@@ -601,7 +601,7 @@ Kit.step("AKView", function(dt)
 	local lp, lr = life:step(dt, view, rootP, hum, help, quiet)
 	local dp, dr = draw:step(now, dt)
 	local ref = Motion.around(PIVOT, TUNE.hpos, deg(TUNE.hrot.X, TUNE.hrot.Y, TUNE.hrot.Z)) * TILT * CFrame.new(gunP.p) * HOLD * GC0 * Motion.euler(gunR.p * math.rad(1))
-	TUNE.gunRot = ref.Rotation -- TEMP tuner: lets it edit reload keys in screen axes
+	TUNE.gunRot = ref.Rotation -- the tuner of the test build: lets it edit reload keys in screen axes
 	local away, near = wall:step(dt, cam, ch, now - S.lastShot < 0.45, S.reloading)
 	S.near = near
 	local base = Motion.around(PIVOT, dp, dr) * away * low * ref
