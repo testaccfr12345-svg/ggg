@@ -547,8 +547,7 @@ def kitchen():
     put("SaltSackA", -33.6, 1.18, -1.7, 80, .7, solid=False)
     put("WallPhone", -26, 5.4, -13, -90, solid=False)
     put("Radiator", -26, 0, -18.4, -90)
-    for i, (x, y, z) in enumerate(((-44.6, 2.86, -13.2), (-43.4, 2.86, -13.7), (-55.2, 3.6, 2.7), (-31.2, 3.95, -2.2), (-59.2, 3.07, -14.4))):
-        put("SodaBottle", x, y, z, i * 50, 1, solid=False, attr=dict(Kind="bottle"), id=f"kb{i + 1}", body=True)
+    # no bottles in the kitchen (green glass looks like wine, the owner wants none)
     for i, x in enumerate((-56.6, -55.6, -54.4)):  # the hooks of the cooks: two aprons, one hook is empty
         bit(x, 5.6, -23.9, .1, .2, .2, STEEL, "Metal", q=3)
     # paper S1 beside the door: who still eats here
