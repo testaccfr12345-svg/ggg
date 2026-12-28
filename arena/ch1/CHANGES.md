@@ -298,3 +298,5 @@ UI-TEXT > MAIN, PEOPLE: photos he can hold need a picture of ours each, 4 : 3, a
 UI-HUD > STAGE: a film that was warmed (Loader does it now for mission 1: Stage.warm("intro")) and never shown breaks when it is closed: FilmThings.lua daylight(): self.bright is nil then, `nil == false` goes on and self.power[1] throws, the men stay in the world. Please `if (self.bright or false) == on or not self.map then return end`.
 
 - 2026-12-28, all missions and voices: read-through notes applied to the scripts (ids kept, see story/READ_THROUGH.md); every guard voice now has its own shouts (tools/script2barks.py, about 390 lines, 13 min); talks between guards in CHAT_Words. No sounds recorded or uploaded.
+MISSION M4 > SOUND: names the mission plays (silent until they exist): car_horn (one short honk of an old car, heard 260 studs far) key_click torch_click switch_big (heavy main switch, clack) coin_drop coin_slide lock_turn gate_creak ring_tap.
+MISSION M4 > UI-HUD: new icon Icon_CarKey (own drawing, test number) for the button PRESS of the car key: right 146, bottom 262, size 58, key T, pad up (missions/M4_Play). HitHUD please keep that place free in Mission 4.
