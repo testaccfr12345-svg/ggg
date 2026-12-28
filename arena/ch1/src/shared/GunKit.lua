@@ -2,7 +2,8 @@
 -- PistolClient, DeagleClient, AWMClient, M4Client. The knife uses the trigger part.
 -- TRIGGER  Kit.may() -> may he shoot and reload now: nobody has "act" in Control, no pause, the gun does not point at somebody with the attribute Spare
 --          Kit.spare(reach) -> true while the gun points at a person who is not to be shot (civilians, story people). reach = studs, 30 when not given. Kit.onLock(fn): somebody took the trigger, let go of it
---          Kit.oneHand() -> true while the left hand carries a bag (flag carry of the map): the pistols are held with one hand, the left one only comes for the magazine
+--          Kit.oneHand() -> nil · "bag" the left hand carries something (flag carry of the map), it only comes for the magazine · "busy" it can not come at all (attribute OneHand of the player,
+--          somebody else draws it): the pistol stands in the right hand alone and is loaded below the picture
 -- CLOCK    Kit.now() = os.clock() without the time in which the pause lay over the game, so a reload goes on where it stood
 -- ROUNDS   Kit.carry(S, o): hooks all tools with a name in o.names, in the bag and in the hand, now and in every new life. Every single Tool has its own rounds.
 --          The server says where to start (Tool attribute Load = Vector3(magazine, with him, new number), -1 = the gun's own) and adds found ones (More = Vector2(rounds, new number)),
@@ -12,7 +13,7 @@
 -- BUTTONS  Kit.buttons({ out() = this gun is in the hand, down(), up(), reload(), aim(on or nil) }): mouse buttons, R and L2 are read here, fingers and the rest of the pad come through the events
 --          of HitHUD (FireDown FireUp ReloadPressed AimPressed). aim(nil) = the other way round (a tap)
 -- BULLET   Kit.bend(eye CFrame) -> the same, turned a little by the help with aiming · Kit.cast(from, way) -> RaycastResult · Kit.man(part) -> model, humanoid or nil
---          Kit.shot(G, from, dir): one bullet, says it to GunHit or leaves its mark on the wall
+--          Kit.shot(G, from, dir): one bullet, says it to GunHit or leaves its mark on the wall · Kit.mark(hit, small, dir): only the mark, sparks on a car
 -- FRAME    Kit.step(name, fn): every frame at 203, after the eyes (201) and the legs (202), before the leans (204) and the smoke (205). Stands still in the pause
 -- THINGS   Kit.loose() -> folder for things that lie around (magazines)
 local Kit = {}
@@ -134,6 +135,26 @@ function Kit.bend(eye) -- once per shot, before the spread
 	end
 	return eye
 end
+local Flames
+function Kit.mark(hit, small, dir) -- a bullet in something that is no man. The sheet metal of a car sprays sparks as well
+	Fx.hit(hit, small, dir)
+	local part = hit.Instance
+	if small or hit.Material == Enum.Material.Glass or part:IsA("Terrain") or part.Name:sub(1, 5) == "Wheel" then
+		return
+	end
+	local m = part:FindFirstAncestorOfClass("Model")
+	while m do
+		if m:FindFirstChild("WheelFL") then
+			local f = Flames == nil and RS:FindFirstChild("Flames")
+			Flames = Flames or f and require(f) or nil
+			if Flames then
+				Flames.metal(hit, dir, { car = part.AssemblyLinearVelocity })
+			end
+			return
+		end
+		m = m:FindFirstAncestorOfClass("Model")
+	end
+end
 function Kit.shot(G, from, dir)
 	local left, skip, at = G.Range, nil, from -- the server wants to know where the eye was, also for the second man
 	for _ = 1, G.Pierce or 1 do
@@ -143,7 +164,7 @@ function Kit.shot(G, from, dir)
 		end
 		local model, hum = Kit.man(hit.Instance)
 		if not hum then
-			Fx.hit(hit, false, dir)
+			Kit.mark(hit, false, dir)
 			return
 		end
 		GunHit.send(G, model, hum, { hit }, from, dir)
@@ -177,10 +198,13 @@ function Kit.spare(reach)
 	end
 	return spareNow
 end
-function Kit.oneHand() -- his left hand carries something: the flag carry of the map (the bags of mission 5)
+function Kit.oneHand()
+	if player:GetAttribute("OneHand") then
+		return "busy"
+	end
 	local name = workspace:GetAttribute("MapReady")
 	local map = name and workspace:FindFirstChild(name)
-	return map ~= nil and (map:GetAttribute("F_carry") or false) ~= false
+	return map and map:GetAttribute("F_carry") and "bag" or nil
 end
 function Kit.may()
 	return Control.free("act") and not still() and not (spareNow and os.clock() - spareAt < 0.3)

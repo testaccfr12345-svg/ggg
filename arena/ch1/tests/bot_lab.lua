@@ -42,6 +42,7 @@ function P.yard()
 	repeat task.wait() check() tilt = math.max(tilt, math.abs(sign.CFrame.RightVector.Y)) until os.clock() > e0 is("the chain swings", (chain.CFrame.UpVector - c0.UpVector).Magnitude > 0.001, true) is("the sign knocks", tilt > 0.01, true)
 	walk({ -8, 34 }) is("the fan turns", (fan.CFrame.UpVector - was.UpVector).Magnitude > 0.01, true) nap(0.6) is("the camera looks at him", (workspace.CurrentCamera.CFrame.Position - cam.CFrame.Position).Unit:Dot(cam.CFrame.LookVector) > 0.985, true)
 	RS.Struck:Fire(can, "bullet", can.Position, -Vector3.xAxis) nap(2.5) is("the can lies on the ground", can.Position.Y < 0.6, true)
+	local crate = map().Props.Crate is("the crate is whole", crate.CanCollide, true) RS.Struck:Fire(crate, "bullet", crate.Position + Vector3.new(0, 0, 1.2), -Vector3.zAxis) wait4(function() return flag("broke_crate1") and not crate.CanCollide end, 3, "the crate falls to pieces") is("nothing is left of it", crate.LocalTransparencyModifier, 1)
 	walk({ 0, 25 }) end
 function P.room()
 	is("door shut", map().Moving.Door.Leaf.CanCollide, true)
@@ -64,9 +65,10 @@ function P.back()
 	nap(0.6) fall("W1", "shot") fall("W2", "shot") wait4(function() return flag("wave") end, 4, "dead:wave") is("the alarm is off", flag("alarm") or false, false)
 	walk({ 0, -20 }, { -8, -40 }, { -8, -50 }, { 0, -50 }) use("bag1") use("bag2") use("bag3") nap(3) end
 function P.ride()
+	is("the bag is on his back, also after a fall", player:GetAttribute("Bag"), workspace:GetAttribute("From") ~= "End" and true or nil)
 	wait4(function() return player:GetAttribute("Riding") end, 12, "the ride") local from = T.root().Position wait4(function() return flag("half") end, 12, "the third point") is("the van drives with me", (T.root().Position - from).Magnitude > 25, true)
 	wait4(function() return flag("arrived") end, 25, "the end of the way") nap(0.3) local at = T.root().Position is("stands beside the van, " .. tostring(at), (at - Vector3.new(24, 3, -44)).Magnitude < 4, true) end
-function P.church() wait4(function() return workspace:GetAttribute("Phase") == "end" end, 90, "the end screen") end
+function P.church() wait4(function() return player:GetAttribute("Bag") == nil end, 3, "the bag is off") wait4(function() return workspace:GetAttribute("Phase") == "end" end, 90, "the end screen") end
 function P.one() is("what he decided", flag("paid"), true) is("the pistol came along", player.Backpack:FindFirstChild("USP Compact") ~= nil or T.char():FindFirstChild("USP Compact") ~= nil, true) is("the knife did not", player.Backpack:FindFirstChild("Knife") == nil, true) walk({ 0, 4 }, { 0, -12 }) end
 
 local function again(fn) return function(n) if n == 1 then nap(2.5) hurt() else fn() end end end
@@ -99,6 +101,7 @@ local function on(what, a, b)
 		out("PHASE", a, b and (b.id or b.cp) or "")
 		if a == "play" and workspace:GetAttribute("Bot") == "real" then task.spawn(function() ask:InvokeServer("safe", true) end) end
 		if a == "down" or a == "loading" or a == "menu" then plan += 1 player:Move(Vector3.zero) end
+		if a == "play" and b.moved and KIND ~= "quit" then plan += 1 local my, name = plan, b.beat task.spawn(function() mine[coroutine.running()] = my nap(0.2) R[name](count[name]) end) end -- another map in the middle of a beat: its plan begins here
 		if a == "end" then
 			ends += 1 plan += 1
 			local s = {} for _, p in b.people do table.insert(s, p.who .. (p.seen and " saw" or "") .. (p.alive and " lives" or " down")) end

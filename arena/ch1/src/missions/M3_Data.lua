@@ -56,7 +56,7 @@ return {
 		glass = { need = "case" }, rifle = { need = "case" }, -- what lies in the case shows only when it is open
 		posts = { paper = "posts" }, -- ids of the script
 		cable = { again = true, need = "!strap" }, -- he may slip off and take it again
-		grab = { need = "edge" }, pull = { need = "canPull" }, book = { need = "bookLies", paper = "book" },
+		grab = { need = "edge" }, pull = { need = "canPull" }, book = { need = "bookLies", paper = "book", reach = 8 }, uzi = { reach = 8 },
 	},
 	glass = { MarcoFrame = { mark = "Frame", size = 1.6 } }, -- a thing one can stay on with the glass (Scope)
 	marks = {

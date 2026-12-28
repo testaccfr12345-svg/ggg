@@ -426,12 +426,15 @@ local function world()
 		return CF.fromMatrix(at, right, right:Cross(look), -look)
 	end }, { __index = CF })
 	local vx = setmetatable({}, { __index = V3 })
+	local open, spent, clock = {}, {}, os.clock -- debug.profilebegin works here too: real milliseconds of the loops "Men ..."
+	local dbg = { traceback = debug.traceback, info = debug.info, profilebegin = function(n) table.insert(open, n) table.insert(open, clock()) end,
+		profileend = function() local t = clock() - table.remove(open) local n = table.remove(open) spent[n] = spent[n] or {} table.insert(spent[n], t * 1000) end }
 	local function run(path, name)
 		local e = {
 			game = game, workspace = workspace, Instance = { new = function(c, parent) local o = new(c) if parent then o.Parent = parent end return o end }, Vector3 = vx, CFrame = cfx, Vector2 = R.Vector2, Color3 = R.Color3, Enum = Enum, UDim2 = R.UDim2, NumberRange = R.NumberRange,
 			task = task, RaycastParams = RaycastParams, OverlapParams = RaycastParams, _G = G, shared = G, warn = function(...) print("WARN", ...) end, script = { Parent = RS },
 			typeof = function(x) if type(x) == "table" then if rawget(x, "inst") then return "Instance" elseif rawget(x, "isSignal") then return "RBXScriptSignal" end return "table" end return typeof(x) end,
-			os = { clock = function() return now end, time = os.time }, tick = function() return now end, wait = task.wait, W = W,
+			debug = dbg, os = { clock = function() return now end, time = os.time }, tick = function() return now end, wait = task.wait, W = W,
 			print = function(...) local t = { ... } if ALL or t[1] ~= "TRK" then print(...) end end,
 			require = function(m)
 				if type(m) == "table" and rawget(m, "inst") then
@@ -477,5 +480,12 @@ local function world()
 		beat:Fire(DT)
 	end
 	print(string.format("%s: %.1f s of the world in %.1f s, %d rays, %s", TEST, now, os.clock() - t0, rays, over and "ended by itself" or "time was up"))
+	if TEST == "cost" then -- no engine in it: this is the thinking alone, with the rays of this small world
+		for n, l in spent do
+			table.sort(l)
+			local sum = 0 for _, x in l do sum += x end
+			print(string.format("RESULT %-12s %d calls, middle %.3f ms, half under %.3f, 95 of 100 under %.3f, all together %.0f ms", n, #l, sum / #l, l[math.max(1, #l // 2)], l[math.max(1, math.floor(#l * 0.95))], sum))
+		end
+	end
 end
 for _ = 1, RUNS do world() end

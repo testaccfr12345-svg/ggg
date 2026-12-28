@@ -23,7 +23,7 @@ end
 -- ===== the air
 local DAY = {
 	ClockTime = 9.4, GeographicLatitude = 86, -- this puts the sun low in front of the big door, direction (.29, .36, .89)
-	Brightness = 3, ColorShift_Top = rgb(255, 236, 206), Ambient = rgb(64, 63, 66), OutdoorAmbient = rgb(190, 178, 160), EnvDiffuse = 0.35, EnvSpecular = 0.6, Exposure = 0.05,
+	Brightness = 6, ColorShift_Top = rgb(255, 232, 200), Ambient = rgb(62, 61, 64), OutdoorAmbient = rgb(196, 182, 162), EnvDiffuse = 0.35, EnvSpecular = 0.6, Exposure = 0.15,
 	AtmoDensity = 0.40, AtmoOffset = 0.25, AtmoHaze = 3, AtmoGlare = 0.3, AtmoColor = rgb(214, 190, 160), AtmoDecay = rgb(150, 122, 98), AtmoStart = 0,
 	CCContrast = 0.05, CCBrightness = 0, CCSaturation = -0.12, CCTint = rgb(255, 244, 228), BloomIntensity = 0.5, BloomSize = 24, BloomThreshold = 1.1,
 }
@@ -38,12 +38,12 @@ local FIRE = {
 	CCContrast = 0.04, CCBrightness = 0, CCSaturation = 0.06, CCTint = rgb(255, 246, 238), BloomIntensity = 0.7, BloomSize = 30, BloomThreshold = 0.95,
 }
 local MORNING = {
-	ClockTime = 12, GeographicLatitude = 40, Brightness = 1.5, ColorShift_Top = rgb(232, 234, 238), Ambient = rgb(112, 114, 118), OutdoorAmbient = rgb(150, 152, 156), EnvDiffuse = 0.4, EnvSpecular = 0.6, Exposure = 0.25,
+	ClockTime = 12, GeographicLatitude = 40, Brightness = 2, ColorShift_Top = rgb(240, 238, 234), Ambient = rgb(120, 118, 114), OutdoorAmbient = rgb(168, 164, 158), EnvDiffuse = 0.1, EnvSpecular = 0.4, Exposure = 0.45,
 	AtmoDensity = 0.46, AtmoOffset = 0, AtmoHaze = 2.4, AtmoGlare = 0, AtmoColor = rgb(186, 187, 190), AtmoDecay = rgb(152, 153, 158), AtmoStart = 10,
-	CCContrast = 0.02, CCBrightness = 0, CCSaturation = -0.4, CCTint = rgb(250, 250, 255), BloomIntensity = 0.2, BloomSize = 20, BloomThreshold = 1.2,
+	CCContrast = 0.02, CCBrightness = 0, CCSaturation = -0.4, CCTint = rgb(255, 249, 242), BloomIntensity = 0.2, BloomSize = 20, BloomThreshold = 1.2,
 }
 local ASHES = table.clone(MORNING) -- the same morning, seen from the middle of the black shop
-ASHES.Ambient, ASHES.OutdoorAmbient, ASHES.Brightness = rgb(58, 61, 68), rgb(92, 97, 106), 0.6
+ASHES.Ambient, ASHES.OutdoorAmbient, ASHES.Brightness, ASHES.Exposure = rgb(70, 71, 75), rgb(104, 106, 112), 0.6, 0.3
 ASHES.CCSaturation, ASHES.AtmoDensity = -0.2, 0.2
 local ROOM = {
 	ClockTime = 10, GeographicLatitude = 75, Brightness = 0.2, ColorShift_Top = rgb(200, 214, 255), Ambient = rgb(50, 55, 70), OutdoorAmbient = rgb(50, 55, 70), EnvDiffuse = 0.1, EnvSpecular = 0.4, Exposure = 0.2,
@@ -128,7 +128,7 @@ local cartBounce = lamp({ name = "cartBounce", kind = "point", at = V(-4.75, 3.3
 	l.b = (0.3 + l.bright * math.max(0, -Look.swing(T) / 15)) * E(t, 1.9, 2.6)
 end })
 local window = lamp({ name = "window", kind = "spot", at = V(3.2, 9.5, -16), to = V(-0.5, 1, 1), color = rgb(150, 175, 235), bright = 5, range = 46, angle = 60, shadow = true })
-local neon = lamp({ name = "neon", kind = "point", at = V(6, 6, -14), color = rgb(255, 58, 44), bright = 1.6, range = 20 })
+local neon = lamp({ name = "neon", kind = "point", at = V(6, 6, -14), color = rgb(255, 58, 44), bright = 1.1, range = 20 })
 local function phone(b, range, from, to)
 	return lamp({ name = "phone", kind = "point", color = rgb(170, 200, 255), bright = b, range = range, now = function(l, t, _, seen)
 		l.at = seen.phone or l.at
@@ -168,9 +168,11 @@ Look.lamps = {
 	S21 = { f1, f2, r, street("street1", -20, 21), street("street2", 50, 21) },
 	S22 = { f1, f2 },
 	S23 = {},
-	S24 = { torch(6, 26, 40), fill(0.7, 14) },
-	S25 = { torch(4, 24, 40), fill(0.5) },
-	S26 = { window, neon, lamp({ name = "paper", kind = "point", at = V(-4.6, 7.2, 1.4), color = rgb(255, 206, 156), bright = 1.1, range = 9 }), phone(2.2, 7, 3.9), fill(0.4) },
+	S24 = { torch(10, 28, 46), fill(0.8, 16) },
+	S25 = { torch(4, 24, 46), fill(0.5) },
+	S26 = { window, neon, lamp({ name = "paper", kind = "point", at = V(-4.6, 7.2, 1.4), color = rgb(255, 206, 156), bright = 1.1, range = 9, now = function(l, t)
+		l.b = l.bright * (1 - 0.8 * E(t, 2.3, 3.4)) -- only for the papers
+	end }), phone(2.2, 7, 3.9), fill(0.4) },
 	S28 = { phone(1, 7), neon, fill(0.4) },
 	S29 = { window, neon, phone(1.6, 7, nil, 2.4), fill(0.5) },
 	S30 = { phone(2.5, 6) }, -- on top of the lamps of the street

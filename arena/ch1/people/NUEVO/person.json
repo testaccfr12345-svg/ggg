@@ -1,0 +1,31 @@
+{
+ "who": "NUEVO",
+ "about": "21, held the door",
+ "skin": [196, 144, 110],
+ "face": {"seed": 18, "point": 0.3, "ew": 0.084, "eh": 0.1, "tilt": -0.05, "lid": 0.017, "brow": 0.022, "bcol": [34, 27, 24], "bin": 0.066, "bmid": 0.074, "bout": 0.046, "mouth": 0.18, "bend": 0.014, "mt": 0.016, "lipmark": 0.045, "freckles": 16, "drop": -0.03},
+ "hair": {"style": "short", "color": [38, 30, 26]},
+ "hat": {"type": "cap", "color": [44, 46, 52]},
+ "wear": [
+  {"type": "hoodie", "color": [120, 122, 126]},
+  {"type": "track", "color": [44, 56, 88], "open": 0.1, "vee": 0.3, "vw": 0.3, "close": "zipopen", "stripe_color": [206, 206, 202]}
+ ],
+ "bottom": {"type": "jeans", "color": [66, 78, 104]},
+ "belt": {"color": [40, 30, 24], "buckle": "steel", "size": [0.26, 0.18]},
+ "shoes": {"type": "sneakers", "color": [62, 64, 70]},
+ "build": {
+  "fbx": "NUEVO.fbx",
+  "textures": {"C": "NUEVO_C.png", "N": "NUEVO_N.png", "R": "NUEVO_R.png", "F": "NUEVO_F.png"},
+  "triangles": 1779,
+  "pixels_per_stud": 162,
+  "hide": ["Torso", "Left Leg", "Right Leg"],
+  "pieces": {
+   "Clothes_Torso": {"block": "Torso", "size": [2.028, 2.139, 1.2573], "offset": [0.0, 0.0695, 0.0144], "triangles": 530},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.048, 2.0, 1.088], "offset": [-0.02, 0.0, 0.0], "triangles": 178},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.048, 2.0, 1.088], "offset": [0.02, 0.0, 0.0], "triangles": 178},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0275, 1.742, 1.055], "offset": [-0.0138, 0.151, 0.0], "triangles": 38},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0275, 1.742, 1.055], "offset": [0.0138, 0.151, 0.0], "triangles": 38},
+   "Hair": {"block": "Head", "size": [1.261, 0.7123, 1.2601], "offset": [0.0, 0.0555, 0.0069], "triangles": 176},
+   "Hat": {"block": "Head", "size": [1.3944, 0.6203, 1.8282], "offset": [0.0, 0.4629, -0.2498], "triangles": 641}
+  }
+ }
+}

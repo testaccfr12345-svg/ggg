@@ -545,9 +545,7 @@ function build.Missions(p)
 		c.side = function(self, by)
 			local i = table.find(p.list, self)
 			local to = i and p.list[i + by]
-			if to and to.part then -- left and right stay in the week, up and down also reach the buttons over it
-				Ui.choose(to)
-			end
+			Ui.choose(to and to.part and to or self) -- left and right stay in the week, up and down also reach the buttons over it
 		end
 	end
 	under(back, function(y)
@@ -929,7 +927,6 @@ function build.Finish(p)
 	end
 	local nextOne = button(canvas, { name = "Next", x = x, y = l.y, w = 380, h = l.red, word = "NEXT", red = true, arrow = true, css = 44 })
 	local again = button(canvas, { name = "Again", x = x, y = l.y + l.red + l.gap, w = 380, h = l.row, word = "AGAIN", css = 30 })
-	local after = text(canvas, "After", x + 404, l.y + 28, { text = " ", css = 22, weight = "Medium", space = 2, color = C.GREY, caps = true })
 	p.list = { nextOne, again }
 	tapped(nextOne, function()
 		local to = p.info.after
@@ -989,8 +986,7 @@ function build.Finish(p)
 			end
 		end
 		nextOne:word(o.after and "NEXT" or "MENU")
-		after:set(o.after and o.after.title or " ")
-		local parts = { number.gui, name.gui, line, tally, seen.gui, facts, nextOne.gui, again.gui, after.gui }
+		local parts = { number.gui, name.gui, line, tally, seen.gui, facts, nextOne.gui, again.gui }
 		for i, g in parts do -- one after the other, nothing counts up
 			Ui.hide(g, 0)
 			task.delay(0.1 + i * LOOK.after, function()

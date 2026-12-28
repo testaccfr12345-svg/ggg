@@ -49,14 +49,15 @@ def bake(A, kit, files):
         s = np.nonzero((which == i) & ~ok)[0]
         if len(s): v[s] = T.corner(P[s], Nm[s], aod[s], rays, low)
     AO = v; v, ok = spread(ED, chk, 1); ED = np.where(chk, ED, np.where(ok, v, 0))
-    C = np.zeros((len(P), 3), np.float32); R = np.zeros(len(P), np.float32); H = np.zeros(len(P), np.float32); lum = np.array([.2126, .7152, .0722], np.float32); pics = {}
+    C = np.zeros((len(P), 3), np.float32); R = np.zeros(len(P), np.float32); H = np.zeros(len(P), np.float32); lum = np.array([.2126, .7152, .0722], np.float32); pics = {}; asp = {}
     def photo(name, uv, tile, data=False):
         k = (name, data)
         if k not in pics:
-            a = np.asarray(Image.open(name).convert('RGB')).astype(np.float32) / 255; a = a if data else np.where(a <= .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4); m = [a]
+            im = Image.open(name).convert('RGB'); asp[name] = im.size[1] / im.size[0]; im = im if im.size[0] == im.size[1] else im.resize((im.size[0],) * 2, Image.BICUBIC)      # the sampler wants squares, some photos are not
+            a = np.asarray(im).astype(np.float32) / 255; a = a if data else np.where(a <= .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4); m = [a]
             while m[-1].shape[0] > 4: b = m[-1][:m[-1].shape[0] // 2 * 2, :m[-1].shape[1] // 2 * 2]; m.append((b[::2, ::2] + b[1::2, ::2] + b[::2, 1::2] + b[1::2, 1::2]) / 4)
             pics[k] = m
-        m = pics[k]; lv = max(0., float(np.log2(m[0].shape[0] / tile / med)) - .3); return sample(m, uv[:, 0] / tile, -uv[:, 1] / tile, np.full(len(uv), lv)), m[0].reshape(-1, 3).mean(0)
+        m = pics[k]; lv = max(0., float(np.log2(m[0].shape[0] / tile / med)) - .3); return sample(m, uv[:, 0] / tile, -uv[:, 1] / tile / asp[name], np.full(len(uv), lv)), m[0].reshape(-1, 3).mean(0)
     for i, c in enumerate(cfg):
         s = np.nonzero(M == i)[0]
         if not len(s): continue

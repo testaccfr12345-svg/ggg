@@ -181,8 +181,11 @@ local function shop(clean)
 		add(rest, "Hd_BeamPile", CF(-5.3, 0, -16.2) * A(0, rad(90), 0))
 		add(rest, "Hd_BeamLong", CFrame.fromMatrix(V(0.45, 2.45, -17.6), V(6.1, 4.8, 6).Unit, V(-0.37, 0.87, -0.32).Unit)) -- fell from the ceiling onto the cab of the truck
 		add(rest, "Hd_BeamBroken", CF(5.6, 0, -4.4) * A(0, rad(-38), 0))
-		add(rest, "Hd_AshHeap", CF(-5.4, 0, -9.4) * A(0, rad(30), 0))
-		add(rest, "Hd_AshHeap", CF(4.6, -0.12, -6.2) * A(0, rad(200), 0))
+		for _, at in { CF(-6, -0.2, -10.2) * A(0, rad(30), 0), CF(4.8, -0.25, -5.8) * A(0, rad(200), 0) } do -- old wet ash, not white
+			for _, p in add(rest, "Hd_AshHeap", at):GetChildren() do
+				p.SurfaceAppearance.Color = Color3.fromRGB(92, 88, 86)
+			end
+		end
 		add(rest, "Hd_BurntCabinet", CF(-4.6, 0, -23.6))
 		add(rest, "Hd_BurntShelf", CF(1.6, 0, -25))
 		add(rest, "Hd_MeltedChair", CF(5.9, 0, -8.6) * A(0, rad(-130), 0))
@@ -242,7 +245,7 @@ box(view, "House", -26, 26, -14, 17, -31, -30, { 40, 42, 48 }, "Brick", "M1_Bric
 for i, x in { -15, -9.5, -4, 1.5, 7, 12.5 } do
 	for j, y in { -2.6, 4.2, 11 } do
 		local lit = (i == 2 and j == 2) or (i == 5 and j == 3)
-		box(view, "Pane", x, x + 2.3, y, y + 3.4, -29.98, -29.9, lit and { 214, 150, 78 } or { 16, 18, 24 }, lit and "Neon" or "Glass", nil, { CastShadow = false })
+		box(view, "Pane", x, x + 2.3, y, y + 3.4, -29.98, -29.9, lit and { 226, 170, 112 } or { 16, 18, 24 }, lit and "Neon" or "Glass", nil, { CastShadow = false })
 		if lit then -- a cross in the window
 			box(view, "Bar", x + 1.05, x + 1.25, y, y + 3.4, -29.9, -29.8, { 24, 22, 22 })
 			box(view, "Bar", x, x + 2.3, y + 1.9, y + 2.1, -29.9, -29.8, { 24, 22, 22 })

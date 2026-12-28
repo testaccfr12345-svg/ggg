@@ -174,19 +174,15 @@ local function unseen(on) -- they stand there like posts until the last flash
 		player:SetAttribute("Unseen", on or nil)
 	end
 end
-local NEARER = { -- where they stand in each flash: four times nearer
-	M4_1 = { "Pillar9", "Row3A", "Near2", "Near2" }, M4_2 = { "Pillar12", "Row2B", "Row3B", "Hide2" }, M4_3 = { "LaneLeft", "LaneLeft", "Near1", "Near1" },
-	M4_4 = { "LaneRight", "Row2A", "Hide4", "Push8" }, M4_5 = { "Pillar14", "Push5", "Near3", "Near3" }, M4_6 = { "Pillar15", "Push3", "LaneRight", "Row2B" },
-}
-local function flashes(G) -- the third PRESS
+local function flashes(G) -- the third PRESS. Marks A1 .. F4 (M4_Data): where each of the six stands in the four flashes, always nearer
 	unseen(true)
 	G.play({ set("press", false), { "spawn", table.unpack(SIX) } })
 	each(SIX, "fire", false)
 	Key.honk(G, 2)
 	local b = data.blink
 	for i = 1, b.n do
-		for _, who in ipairs(SIX) do
-			hub().order(who, "place", NEARER[who][i])
+		for n, who in ipairs(SIX) do
+			hub().order(who, "place", string.char(64 + n) .. i)
 			hub().order(who, i == b.n and "aim" or "look", "you")
 		end
 		if i == b.n then
@@ -207,7 +203,7 @@ local taps = {
 	}, tap(1), { { "wait", 0.9 } }, tap(2), { { "wait", 0.9 } }, tap(3), {
 		{ "wait", 1.6 }, { "sound", "car_doors", "BlackCarRear" }, { "order", "VARGO", "place", "Hat3" }, set("lead", "Hat3"), { "wait", 0.9 }, set("stair_door"), { "sound", "door_open", "StairDoor" },
 		{ "order", "VARGO", "walk", "Hat4", 4.5 }, { "wait", 1.4 }, { "order", "VARGO", "walk", "Hat5", 4.5 }, set("lead", "Hat4"), { "wait", 3.4 }, { "clear", "VARGO" },
-		set("stair_gate"), set("stair_door", false), { "sound", "door_shut", "StairDoor" }, { "wait", 0.5 }, { "sound", "lock_turn", "StairFoot" }, set("lead", "LaneRight"), { "wait", 0.5 },
+		set("stair_gate"), set("stair_door", false), { "sound", "door_shut", "StairDoor" }, { "wait", 0.5 }, { "sound", "lock_turn", "StairFoot" }, set("lead", "FlashLook"), { "wait", 0.5 },
 		function()
 			S.ready = true
 		end, set("press"), { "wait", 5 }, { "hint" }, { "wait", 7 }, function(G) -- he does nothing: the men begin without it
@@ -488,7 +484,7 @@ local RIDE = {
 }
 local ride = {
 	enter = {
-		{ "fade", "out", 0.4, wait = true }, { "map", "Map_M4b", "VAN" }, fresh, { "checkpoint", "VAN", now = true, least = LEAST }, { "objective", false }, { "music", "SILENCE" }, { "rain", 0.8 }, { "peace", "off" }, { "safe", "on" },
+		{ "fade", "out", 0.4, wait = true }, { "ride", "off" }, { "map", "Map_M4b", "VAN" }, fresh, { "checkpoint", "VAN", now = true, least = LEAST }, { "objective", false }, { "music", "SILENCE" }, { "rain", 0.8 }, { "peace", "off" }, { "safe", "on" },
 		function(G)
 			rider(G, "ROSA", "VanDriver")
 		end,
@@ -513,10 +509,10 @@ local bridge = {
 				end
 			end
 		end,
-		{ "ride", "on", seat = "Gunner", stand = true, limit = 120 }, { "wait", 0.4 }, set("loop_Black", "come"), { "wait", 2 }, Scenes.say("M4_ROSA_18"), { "wait", 1.2 }, set("strap", false), Scenes.say("M4_ROSA_19"),
+		{ "ride", "on", seat = "Gunner", stand = true, limit = 120 }, { "wait", 0.4 }, set("loop_Black", "come"), { "wait", 2 }, Scenes.say("M4_ROSA_18"), { "wait", 1.2 }, set("strap", false),
 		function()
 			S.strap = "wanted"
-		end, { "wait", 1 }, set("loop_Black", "ram"),
+		end, Scenes.say("M4_ROSA_19"), { "wait", 1 }, set("loop_Black", "ram"),
 	},
 	on = also({
 		["use:strap"] = { again = true, function(G)
@@ -553,7 +549,7 @@ local function tail(G) -- the talk that depends on what he told her this evening
 	local id = G.flags.toldHer and "m4_signal_told" or "m4_signal_quiet"
 	local last = G.flags.toldHer and 5 or 8
 	G.play(Scenes.list(id, { done = false, acts = { [last - 1] = { set("tower"), { "wait", 2.5 }, set("loop", "stop") } } }))
-	G.play({ { "wait", 0.6 }, { "fade", "out", 0.5, wait = true }, { "go", "church" } })
+	G.play({ { "wait", 0.6 }, { "fade", "out", 0.5, wait = true }, { "ride", "off" }, { "go", "church" } })
 end
 local signal = {
 	enter = {
@@ -567,7 +563,7 @@ local signal = {
 	},
 	on = {
 		["use:doors"] = {
-			set("loop_shut"), { "wait", 1 }, { "blink", 0.5 }, { "ride", "on", seat = "SitFloor", limit = 100 }, set("capfloor"), { "wait", 1.9 }, Scenes.say("M4_ROSA_22"), { "wait", 1.4 }, Scenes.say("M4_ROSA_23"), { "wait", 12 },
+			set("loop_shut"), { "wait", 1 }, { "blink", 0.5 }, { "ride", "on", seat = "SitFloor", limit = 100 }, set("capfloor"), { "wait", 1.9 }, Scenes.say("M4_ROSA_22"), { "wait", 1.4 }, when(is("capfloor"), { Scenes.say("M4_ROSA_23") }), { "wait", 12 },
 			when(is("capfloor"), { { "hint" }, { "mark", "capfloor", 6 } }),
 		},
 		["use:capfloor"] = {

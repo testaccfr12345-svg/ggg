@@ -12,6 +12,7 @@
 --   talk WHO, { id, pause, id }, state = · chatter WHO, { ids }, every = { a, b }, state =     a line is said by who the words name: YOU in his head, the others by their model, else over the radio
 --   act WHO, name, seconds, { hold, look, mood } · look WHO, "you"|mark|WHO|false · walk WHO, mark, speed (wait = true: until he is there)
 --   give tool, mag =, reserve = · take tool · ammo tool, n · carry { tools } (gun table: what he takes into the next mission) · peace on|off (no gun, no fist, walks at most `pace`)
+--   body NAME, on|off|value (attribute of the player for guns, hands, brains: OneHand = his left hand is busy, Bag = the money on his back. Comes again after a fall)
 --   flag name, value · alarm on|off, group · power zone, on|off · camera id, on|off · noise mark, reach · count key, n | "+1", of, "LABEL" · fact name, value (remembered in later parts)
 --   vehicle name, path, options (wait = true: until it is there; path false: gone) · ride on|off, car =, seat =, stand =, limit =, at = mark
 --   place mark (cut = true: without the black picture) · map name, mark (another map in the middle of the part) · checkpoint name, least = , now = true · save
@@ -339,6 +340,18 @@ end
 function ACT.ammo(a) -- { "ammo", "USP Compact", 24 }: found rounds go into the pocket
 	Loadout.more(P, a[2], a[3])
 	tellShow(a)
+end
+local worn = {} -- names of the attributes below
+function ACT.body(a) -- { "body", "Bag" }: what he carries or can do right now, an attribute of the player for guns, hands, brains. It comes again after a fall and goes with the part
+	local name, v = a[2], a[3]
+	if v == nil or v == "on" then
+		v = true
+	elseif v == false or v == "off" then
+		v = nil
+	end
+	worn[name] = true
+	P:SetAttribute(name, v)
+	show["body:" .. name] = v ~= nil and { { "body", name, v }, {} } or nil
 end
 function ACT.carry(a)
 	Saves.data(P).carry = a[2]
@@ -900,6 +913,9 @@ local function fresh(at) -- at = the checkpoint he stands at
 	table.clear(talking)
 	table.clear(hunting)
 	P:SetAttribute("Riding", nil)
+	for name in pairs(worn) do
+		P:SetAttribute(name, nil)
+	end
 	G.pos, G.speed, G.crouch, G.time, G.inside, G.secrets, G.photos, G.hand, G.book = at and cp(at) and cp(at).Position or Vector3.zero, 0, false, 0, inside, secrets, photos, nil, Saves.data(P)
 	Vitals.heal(P)
 	P:SetAttribute("Unseen", nil)
@@ -909,6 +925,7 @@ local function load(name, info, go) -- another map stands in the world before an
 	local mine = { go = go }
 	loading = mine
 	Hub.pause(true)
+	safe("loading", true) -- nobody falls between two places
 	info.map = name
 	phase("loading", info)
 	task.spawn(function()
@@ -954,6 +971,7 @@ function ACT.map(a) -- { "map", "Map_Church", "Door" }: the flags stay, the men 
 		end
 		anchor(false)
 		Hub.pause(false)
+		safe("loading", false)
 		there = true
 		phase("play", { cp = a[3], look = p and p.CFrame.LookVector, beat = beat, moved = true })
 	end)
@@ -1039,6 +1057,8 @@ local function restore(s)
 				a[k] = x
 			end
 			ACT.ride(a)
+		elseif v[1][1] == "body" then
+			ACT.body(v[1])
 		else
 			remote:FireClient(P, "do", v[1], v[2])
 		end
@@ -1182,6 +1202,7 @@ function quit() -- back to the menu. The last checkpoint stays in his book
 		workspace:SetAttribute(name, nil)
 	end
 	Maps.clear()
+	workspace:SetAttribute("Run", run) -- whatever still runs for this try stops (smoke, fights, sounds)
 	phase("menu")
 end
 

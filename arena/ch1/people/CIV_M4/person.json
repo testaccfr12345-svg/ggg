@@ -1,0 +1,30 @@
+{
+ "who": "CIV_M4",
+ "about": "man in a green check shirt",
+ "skin": [214, 166, 132],
+ "face": {"seed": 34, "eh": 0.088, "tilt": -0.03, "brow": 0.036, "bcol": [112, 80, 54], "bin": 0.046, "bmid": 0.064, "bout": 0.04, "beard": "short", "beardcol": [122, 86, 58], "mouth": 0.22, "bend": 0.01},
+ "hair": {"style": "combed", "color": [122, 86, 58]},
+ "wear": [
+  {"type": "shirt", "color": [104, 142, 104], "collar": "open", "vee": 0.62, "vw": 0.25, "sleeves": "short", "pattern": ["check", [222, 218, 200], 0.26, 0.6]}
+ ],
+ "bottom": {"type": "jeans", "color": [84, 100, 128]},
+ "belt": {"color": [40, 30, 24], "buckle": "steel", "size": [0.26, 0.18]},
+ "shoes": {"type": "boots", "color": [74, 52, 36]},
+ "texture": 512,
+ "faces": 512,
+ "build": {
+  "fbx": "CIV_M4.fbx",
+  "textures": {"C": "CIV_M4_C.png", "N": "CIV_M4_N.png", "R": "CIV_M4_R.png", "F": "CIV_M4_F.png"},
+  "triangles": 1510,
+  "pixels_per_stud": 84,
+  "hide": ["Torso", "Left Leg", "Right Leg"],
+  "pieces": {
+   "Clothes_Torso": {"block": "Torso", "size": [2.0384, 2.066, 1.171], "offset": [0.0, 0.033, -0.0105], "triangles": 618},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.048, 2.0, 1.088], "offset": [-0.02, 0.0, 0.0], "triangles": 178},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.048, 2.0, 1.088], "offset": [0.02, 0.0, 0.0], "triangles": 178},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0206, 0.9165, 1.0413], "offset": [-0.0103, 0.5583, 0.0], "triangles": 38},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0206, 0.9165, 1.0413], "offset": [0.0103, 0.5583, 0.0], "triangles": 38},
+   "Hair": {"block": "Head", "size": [1.2965, 1.051, 1.2793], "offset": [0.0033, 0.1805, 0.0126], "triangles": 460}
+  }
+ }
+}

@@ -1,4 +1,4 @@
--- THE HIT: every word on the screen while he plays (ReplicatedStorage.HudText, client). Look: NIGHT GLASS (ui/final/UI_SPEC.md). Everything to read stands at one place, bottom middle, one thing at a time:
+-- THE HIT: every word on the screen while he plays (ReplicatedStorage.HudText, client). Look (ui/final/UI_SPEC.md): what people say and write = black torn strip and Merriweather, everything else NIGHT GLASS and Oswald. Everything to read stands at one place, bottom middle, one thing at a time:
 -- somebody speaks > a message on his phone > what a thing is (caption) > help > somebody mumbles to himself. A lower one waits until the higher one is through.
 -- Speech comes at once, two people at most, the older line goes up. Messages are never lost: cut off too early they come again.
 -- What he has to do has its own line right under that. While somebody talks it steps back, and its time runs slower.
@@ -49,25 +49,25 @@ local player = Players.LocalPlayer
 -- ============================================================ THE LOOK: all numbers, only here (px of the design = points on an iPhone 11, colours in Ui.C)
 local LOOK = {
 	-- the reading place: from the lower edge of the free area (home line) to the lower edge of the words. keys = more on a computer, least = free area ends at least so far from the glass, air = between two people, side = free of his thumbs
-	low = { say = 34, goal = 3, keys = 26, least = 14, air = 3, side = 4, edge = 40 },
+	low = { say = 35, goal = 3, keys = 26, least = 14, air = 3, side = 4, edge = 40 },
 	stick = 152, -- so far from the left edge his left thumb moves
 	thumbs = { { 124, 35, 56 }, { 196, 112, 74 }, { 280, 122, 58 } }, -- CROUCH, FIRE, BLOCK of HitHUD: right, bottom (their middle), size
 	short = 355, -- lower areas make the round buttons smaller
 	card = {
 		-- strip = kind of Ui.strip, step = from line to line, wide = the longest line (with the name), name = before the words
-		say = { strip = "say", css = 18, step = 25, weight = "Medium", color = C.SAY, wide = 372, name = { css = 13, weight = "SemiBold", color = C.HELP, space = 1.5, gap = 11 } },
-		text = { strip = "text", css = 18, step = 25, weight = "Medium", color = C.SAY, wide = 372, name = { css = 13, weight = "SemiBold", color = C.HELP, space = 1.5, gap = 11 } },
+		say = { strip = "say", family = "Merriweather", css = 17, step = 25, weight = "Regular", color = C.SAY, wide = 430, most = 42, name = { color = Color3.fromRGB(141, 138, 133), blanks = 2 } },
+		text = { strip = "say", family = "Merriweather", css = 17, step = 25, weight = "Regular", color = C.SAY, wide = 430, most = 42, name = { color = Color3.fromRGB(141, 138, 133), blanks = 2 }, dots = ". . ." },
+		ghost = { strip = "say", family = "Merriweather", css = 17, step = 25, weight = "Regular", color = Color3.fromRGB(176, 172, 165), wide = 430, most = 42 }, -- a voice only he hears: no name, a little darker
 		goal = { strip = "goal", css = 15, weight = "SemiBold", color = C.W, wide = 372, caps = true, space = 1.2 },
-		hint = { strip = "say", css = 16, step = 23, weight = "Medium", color = C.HELP, wide = 372 },
-		caption = { strip = "say", css = 15, weight = "SemiBold", color = C.W, wide = 372, caps = true, space = 1.2, under = { css = 16, weight = "Medium", color = C.FROM, gap = 1 } },
+		hint = { strip = "glass", css = 16, step = 23, weight = "Medium", color = C.HELP, wide = 372 },
+		caption = { strip = "glass", css = 15, weight = "SemiBold", color = C.W, wide = 372, caps = true, space = 1.2, under = { css = 16, weight = "Medium", color = C.FROM, gap = 1 } },
 		film = { css = 27, weight = "SemiBold", color = C.W, wide = 700, caps = true, space = 6, shadow = true },
-		ghost = { strip = "say", css = 18, step = 25, weight = "Medium", color = C.HELP, wide = 372, line = 0 }, -- a voice only he hears: the glass has no light on its edge
 	},
-	dots = { css = 18, space = 0.5, words = ". . .", first = 0.7, next = 0.35, out = 0.1 }, -- UNKNOWN writes: seconds before the first message and before the next one
+	dots = { first = 0.7, next = 0.35, out = 0.08 }, -- UNKNOWN writes: seconds before the first message and before the next one
 	back = { words = 0.42, line = 0.4, seconds = 0.2 }, -- what he has to do while somebody talks
 	size = { small = 0.85, normal = 1, large = 1.3 }, -- setting SUBTITLES
 	-- in, out = seconds of the fade
-	fade = { say = { 0.06, 0.1 }, text = { 0.15, 0.2 }, goal = { 0.24, 0.4 }, hint = { 0.2, 0.2 }, caption = { 0.2, 0.25 }, film = { 0.8, 0.8 }, cut = 0.06, hud = 0.15 },
+	fade = { say = { 0.08, 0.08 }, text = { 0.08, 0.08 }, goal = { 0.24, 0.4 }, hint = { 0.2, 0.2 }, caption = { 0.2, 0.25 }, film = { 0.8, 0.8 }, cut = 0.06, hud = 0.15 },
 	tick = { h = 2, over = 5, clear = 0.05, words = 0.5, draw = 0.35, hold = 0.35, off = 0.25 }, -- line through what is done: over = longer than the words on both sides
 	toast = { right = 14, top = 92, css = 15, weight = "SemiBold", space = 1, stay = 1.6, least = 0.7 },
 	count = { right = 14, top = 92, css = 13, weight = "SemiBold", space = 1, stroke = { 22, 2.5 }, gap = 4, line = 4, clear = 0.7, most = 6, stay = 3 },
@@ -171,10 +171,6 @@ local function base(what) -- points from the lower edge of the screen to the low
 	local low = LOOK.low
 	return math.max(math.max(B, Ui.px(low.least)) + Ui.px(low[what] + (Ui.touch() and 0 or low.keys)), filmBar() + Ui.px(low.least))
 end
-local function onLine(css, line, scale) -- from the top of a line of words down to where its letters stand
-	return ((line or css * 1.482) / 2 + css * 0.452) * scale
-end
-
 -- ============================================================ a card: one thing to read. A strip (or only the words), a name before it, a second line under it
 local Card = {}
 Card.__index = Card
@@ -192,14 +188,12 @@ function Card:fit() -- the parts beside each other, the strip around them
 	local w, h = self.words.width, self.words.height
 	if self.name then
 		local x = 0
-		if self.name.words ~= "" then -- it stands on the same line as the words
-			local scale = Ui.k() * (self.scale or 1)
-			x = round((Ui.width(self.name.words, look.name.css, look.name.weight, look.name.space) + look.name.gap) * scale)
-			self.name.gui.Position = UDim2.fromOffset(0, round(onLine(look.css, look.step, scale) - onLine(look.name.css, nil, scale) - 0.7)) -- Roblox puts single letters a hair lower
+		if self.name.words ~= "" then -- on the same line as the words, two blanks between them. The second line begins under the first word
+			x = self.name.width + round(self.blank * Ui.k() * self.words.real / look.css)
 		end
 		self.words.gui.Position = UDim2.fromOffset(x, 0)
 		if self.dots then
-			self.dots.gui.Position = UDim2.fromOffset(x, round(onLine(look.css, look.step, Ui.k() * (self.scale or 1)) - onLine(LOOK.dots.css, nil, Ui.k() * (self.scale or 1))))
+			self.dots.gui.Position = UDim2.fromOffset(x, 0)
 		end
 		w += x
 	elseif self.under then
@@ -225,7 +219,7 @@ function Card:fit() -- the parts beside each other, the strip around them
 	end
 	if self.stroke then
 		local a = LOOK.tick
-		self.stroke.Position = UDim2.fromOffset(-Ui.px(a.over), round(onLine(look.css, look.step, Ui.k()) - look.css * 0.405 * Ui.k()))
+		self.stroke.Position = UDim2.fromOffset(-Ui.px(a.over), round((Ui.base(look.css, look.step) - look.css * 0.405) * Ui.k()))
 		self.stroke.Size = UDim2.fromOffset(self.stroke.Size.X.Offset > 0 and w + 2 * Ui.px(a.over) or 0, Ui.px(a.h))
 	end
 	if self.moved then
@@ -237,9 +231,10 @@ function Card:wrap() -- how long a line may be here
 	local k, scale = Ui.k(), self.scale or 1
 	local function limit(lines) -- the higher the words reach, the nearer are the buttons
 		local top = self.kind == "film" and 0 or Ui.px(LOOK.low.say + (look.css * 1.06 + (lines - 1) * (look.step or look.css * 1.482)) * scale)
-		local px = math.min(look.wide * math.max(1, scale), room(top) * 2 / k)
+		local ends = lines == 1 and self.strip and self.strip.look.torn and self.strip.look.out[1] * 2 or 0 -- torn ends do not lie under CROUCH. The upper corner of two lines may touch FIRE, words never do
+		local px = math.min(look.wide * math.max(1, scale), room(top) * 2 / k - ends)
 		if self.name and self.name.words ~= "" then
-			px -= self.name.width / k + look.name.gap * scale
+			px -= self.name.width / k + self.blank * scale
 		end
 		return math.max(80, math.floor(px))
 	end
@@ -250,22 +245,25 @@ function Card:wrap() -- how long a line may be here
 	if self.under then
 		self.under:wrap(limit(2))
 	end
+	for _, x in { self.name or false, self.dots or false } do -- too long, so the words got smaller: all of the line does
+		if x and x.o.css ~= self.words.real then
+			x.o.line = self.words.o.line * self.words.real / self.words.o.css
+			x:size(self.words.real)
+		end
+	end
 end
 function Card:set(words, name, o)
 	self.ready = false
 	o = o or NONE
 	local look = self.look
 	local scale = o.scale or 1
+	if self.strip then
+		self.strip:fresh(scale)
+	end
 	if scale ~= self.scale then
 		self.scale = scale
-		self.words:size(look.css * scale)
 		self.words.o.line = look.step and look.step * scale
-		if self.name then
-			self.name:size(look.name.css * scale)
-		end
-		if self.dots then
-			self.dots:size(LOOK.dots.css * scale)
-		end
+		self.words:size(look.css * scale)
 	end
 	if self.name then
 		self.name:set(name or "")
@@ -298,18 +296,16 @@ local function card(kind)
 		self:fit()
 	end
 	if look.name then
-		self.name = Ui.text(self.root, { text = "", css = look.name.css, weight = look.name.weight, color = look.name.color, space = look.name.space, caps = true, sized = sized, name = "Who" })
+		self.name = Ui.text(self.root, { text = "", family = look.family, css = look.css, line = look.step, weight = look.weight, color = look.name.color, sized = sized, name = "Who" })
+		self.blank = Ui.width(string.rep(" ", look.name.blanks), look.css, look.weight, 0, look.family)
 	end
 	self.words = Ui.text(self.root, {
-		text = "", css = look.css, line = look.step, weight = look.weight, color = look.color, caps = look.caps, space = look.space, wrap = look.wide, lines = 2, even = true, rich = true, shadow = look.shadow,
+		text = "", family = look.family, most = look.most, css = look.css, line = look.step, weight = look.weight, color = look.color, caps = look.caps, space = look.space, wrap = look.wide, lines = 2, even = true, rich = true, shadow = look.shadow,
 		align = look.name and "left" or "center", sized = sized, name = "Words",
 	})
-	if kind == "text" then
-		self.dots = Ui.text(self.root, { text = LOOK.dots.words, css = LOOK.dots.css, weight = look.weight, color = look.color, space = LOOK.dots.space, name = "Dots" })
+	if look.dots then
+		self.dots = Ui.text(self.root, { text = look.dots, family = look.family, css = look.css, line = look.step, weight = look.weight, color = look.color, name = "Dots" })
 		self.dots.gui.Visible = false
-	end
-	if look.line then
-		self.strip:light(look.line)
 	end
 	if look.under then
 		local u = look.under
@@ -461,12 +457,27 @@ local function hear(r) -- near enough, and on which side
 		end
 	end
 end
+local LOWER = { ["Á"] = "á", ["É"] = "é", ["Í"] = "í", ["Ó"] = "ó", ["Ú"] = "ú", ["Ü"] = "ü", ["Ñ"] = "ñ" }
+local names = {} -- RED CAP -> Red Cap
+local function normal(who) -- the data writes names in capitals, on the screen they are normal words
+	local said = names[who]
+	if not said then
+		said = who
+		if string.upper(who) == who then
+			said = string.gsub(who, "(%S)(%S*)", function(first, rest)
+				return first .. string.gsub(string.lower(rest), "[\195][\128-\191]", LOWER)
+			end)
+		end
+		names[who] = said
+	end
+	return said
+end
 local function called(who) -- M2_4 is a number, no name
 	who = who and tostring(who) or ""
 	if not setting.names or who == "" or who == "YOU" or string.find(who, "[%d_]") then
 		return nil
 	end
-	return who
+	return normal(who)
 end
 local cut -- further down: something else gives the place away
 function T.say(model, who, words, stay, o)
@@ -583,7 +594,7 @@ function cut() -- somebody more important wants the place: what he could not rea
 	local seen, whole = t - n.from, n.till - n.from
 	finish(LOOK.fade.cut)
 	restAt = t + 0.08
-	if KIND[n.kind].keep and seen < whole * 0.6 and not n.item.again then
+	if KIND[n.kind].keep and n.item.words and seen < whole * 0.6 and not n.item.again then -- (a goal that only goes away has no new words)
 		n.item.again, n.item.asked = true, t
 		table.insert(queue, 1, n.item)
 	end
@@ -593,7 +604,7 @@ local function show(item, over) -- over = above the people who speak
 	local t = Clock.now()
 	local c = free(kind)
 	now = { kind = kind, card = c, from = t, item = item, over = over }
-	c:set(item.words, item.name and called(item.name) or item.name, { under = item.under, scale = kind == "text" and math.max(1, big()) or 1 })
+	c:set(item.words, item.name and normal(item.name), { under = item.under, scale = kind == "text" and math.max(1, big()) or 1 })
 	now.till = t + math.max(item.stay, 0.8 + letters(item.words) / LETTERS)
 	if c.dots then
 		local wait = item.dots and not item.again and (t - buzzed > BURST and LOOK.dots.first or LOOK.dots.next) or 0

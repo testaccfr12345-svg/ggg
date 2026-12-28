@@ -249,7 +249,7 @@ end
 
 -- ===== salt that jumps off the ground, row by row, from the wall toward you =====
 local ROWS = { 5, 15, 27, 41, 57, 75, 95, 118 }
-local function rows(front, wide, o, k, speed)
+local function rows(front, wide, o, k, speed, late) -- late = so long ago the wave set out
 	local n = Fx.level() >= 3 and 8 or Fx.level() == 2 and 6 or 4
 	for i = 1, n do
 		local d = ROWS[i] * (o.reach or 1)
@@ -269,7 +269,7 @@ local function rows(front, wide, o, k, speed)
 		local grit = Fx.emitter(pad, "FxSalt", with(SMALL, {
 			Size = spread(0.3, 0, 1.8, 1, 1.6), Lifetime = NumberRange.new(0.35, 0.75), Speed = NumberRange.new(7, 17), SpreadAngle = Vector2.new(30, 30), Acceleration = V3(0, -46, 0), Rotation = Fx.TURN, Color = ColorSequence.new(rgb(240, 244, 250)), LightInfluence = 0.75, Transparency = seq(0, 0.1, 0.8, 0.2, 1, 1),
 		}))
-		Fx.live({ things = { e, grit, pad }, till = Fx.now + d / speed, last = 3, off = function()
+		Fx.live({ things = { e, grit, pad }, till = Fx.now + max(0, d / speed - late), last = 3, off = function()
 			e:Emit(max(3, floor(Fx.many(w / 6) * k)))
 			if i <= 6 then
 				grit:Emit(Fx.many(w / 7))
@@ -278,7 +278,7 @@ local function rows(front, wide, o, k, speed)
 	end
 end
 -- and off whatever stands around: some rays from the eye find walls, posts, roofs, and dust jumps off there when the wave passes
-local function shed(from, k, o, speed)
+local function shed(from, k, o, speed, late)
 	local n = Fx.level() >= 3 and 16 or Fx.level() == 2 and 9 or 5
 	local cam = workspace.CurrentCamera.CFrame
 	local pool, turn_ = {}, 0
@@ -289,7 +289,7 @@ local function shed(from, k, o, speed)
 		local hit = Fx.ray(cam.Position, (cam * CFrame.Angles(0, math.rad(-yaw), 0) * CFrame.Angles(math.rad(between(-7, 13)), 0, 0)).LookVector * 130)
 		if hit and hit.Distance > 9 then
 			local d = (hit.Position - from).Magnitude
-			Fx.later(d / (speed or Blast.WAVE), function()
+			Fx.later(max(0, d / (speed or Blast.WAVE) - (late or 0)), function()
 				if home.dead then
 					return
 				end
@@ -763,13 +763,17 @@ local function hall(pos, size, o, far)
 			end
 		end
 		pressure(middle, far and 0.6 or 1, map, o, speed)
-		if not far then
-			rows(CFrame.lookAlong(front.Position, front.LookVector), W, o, 1, speed)
-			shed(middle, 1, o, speed)
-		end
 		shake(0.07, 0.02) -- the ground is faster than the air
 		shake((far and 0.55 or 1) * (o.shake or 1), arrives)
 	end)
+	if not far then -- one picture later each, so the picture of the flash has less to do
+		when(0.02, function()
+			rows(CFrame.lookAlong(front.Position, front.LookVector), W, o, 1, speed, Fx.now - now0)
+		end)
+		when(0.08, function()
+			shed(middle, 1, o, speed, Fx.now - now0)
+		end)
+	end
 	when(0.05, pieces)
 	when(0.12, function()
 		puffUp:Emit(Fx.many(far and 7 or 13))

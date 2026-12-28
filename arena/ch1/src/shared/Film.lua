@@ -99,14 +99,25 @@ local function man(who, film)
 			x.CFrame = AWAY
 		end
 	end
-	local hoods = {}
+	local hoods, plates = {}, {}
 	for _, p in parts do
 		if string.find(p.Name, "Hood") then
 			table.insert(hoods, p)
+		elseif string.find(p.Name, "^Eyes_") or string.find(p.Name, "^Mouth_") then
+			table.insert(plates, p)
 		end
 	end
 	m:SetAttribute("Film", true)
-	return { model = m, parts = parts, blocks = blocks, offs = offs, pose = table.create(6, AWAY), on = false, hoods = hoods }
+	return { model = m, parts = parts, blocks = blocks, offs = offs, pose = table.create(6, AWAY), on = false, hoods = hoods, plates = plates }
+end
+
+local function face(m, eyes, mouth) -- the plates of a face are pictures with clear pixels: only a part that is a hair see-through lets the skin under them shine through
+	pcall(Face.set, m.model, eyes, mouth)
+	for _, p in m.plates do
+		if p.Transparency == 0 then
+			p.Transparency = 0.02
+		end
+	end
 end
 
 -- ===== sounds: names of Cues through SoundData.film, played by Mix. Without the modules or the files the film is silent
@@ -180,6 +191,7 @@ local function begin(name)
 			self.men[who] = m
 			m.model.Parent = self.folder
 			pcall(Face.auto, m.model, false)
+			face(m, "open", "rest")
 		end
 	end
 	self.folder.Parent = workspace
@@ -260,7 +272,7 @@ function Run:faces(T)
 		local m = self.men[f[2]]
 		if m then
 			m.eyes, m.mouth = f[3], f[4]
-			pcall(Face.set, m.model, f[3], f[4])
+			face(m, f[3], f[4])
 		end
 	end
 	local s = self.speaks
@@ -269,7 +281,7 @@ function Run:faces(T)
 		local mouth = T >= s.till and s.m.mouth or loud > 0.62 and "a" or loud > 0.34 and "e" or loud > 0.12 and "o" or s.m.mouth
 		if s.last ~= mouth then
 			s.last = mouth
-			pcall(Face.set, s.m.model, s.m.eyes or "open", mouth or "rest")
+			face(s.m, s.m.eyes or "open", mouth or "rest")
 		end
 		if T >= s.till then
 			self.speaks = nil

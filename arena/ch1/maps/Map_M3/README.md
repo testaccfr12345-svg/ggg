@@ -1,6 +1,5 @@
 # Map_M3: HIS EYES (grey map after ORDERS.md, longer run since 22:22, 28 Dec 2026)
 
-‼️ LEADER, SAVE MODE: read the last chapter of ORDERS.md now (one simple look pass, no polish rounds). Delete this line then.
 ## NEW for the mission: the run is longer (28 Dec, 22:22)
 Up to the cable everything is as it was. Behind it lies a loop: 783 studs in all, 10 gaps + cable + plank.
 1. `Run1..Run51` (was 26). Run1 to Run18 stand where they stood. `Call` is still on Run9. Take the last number from the map.
@@ -34,7 +33,7 @@ The way over the roofs needs no words: a board of worn wood lies on every edge y
 |---|---|---|
 |LAUNDRY|-25..25, 0..40, 40|beats 3.1 to 3.5. Way out: opening in the east wall, z 11..25|
 |SQUARE|-66..54, -120..-30, 0|only seen|
-|FAR1 bank · FAR2 hotel · FAR3 theater|middle (-121,-115,50) · (-15,-190,56) · (148,-158,54)|man 161 · 186 · 202 to 224 away, sky behind each|
+|FAR1 bank · FAR2 store · FAR3 depot|middle (-121,-115,50) · (-15,-190,56) · (148,-158,54)|man 161 · 186 · 202 to 224 away, sky behind each|
 |RUN|26..70, 8..316 and 70..140, 102..304|the whole chase|
 |R1 .. R12|one per roof (R7 and R8 have two boxes)|R1 R2 pigeons, R3 R4 tin, R5 R6 cable, R7 corridor, R8 back, R9 table, R10 sheds, R11 plank, R12 last roof. The last one he entered = `Back<n>` after a fall|
 |SHELL|28..68, 321..351, 30|open to -z, stair door in the east wall|

@@ -768,6 +768,9 @@ RunService:BindToRenderStep("AKM_Fists", Enum.RenderPriority.Camera.Value + 3, f
 			shift = V3(sin(now * 61), sin(now * 53 + 1), 0) * shiver
 		end
 		hitter = p and (keys.side == "B" and "B" or keys.side) or nil
+		if shift ~= ZERO then -- only the fist goes where he is, the shoulder stays mine
+			d = (d * REACH - shift * 0.75).Unit
+		end
 		if keys.side == "B" then
 			R.np, R.nd, R.nr = a + shift, d, r
 			L.np, L.nd, L.nr = V3(-a.X, a.Y + 0.03, a.Z) + shift, V3(-d.X, d.Y, d.Z), -r
