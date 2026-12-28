@@ -76,7 +76,7 @@ def shots(states, black, lids, home):
     d, K, h = home; o.append('\t\t{ id = "HOME", place = "home", at = 0, len = %s, hand = %s, keys = {' % (f3(d), f3(h))); o += ['\t\t\t{ %s, %s, %s, %s },' % (f3(t), vec(p), vec(l), f3(f)) for t, p, l, f in K] + ['\t\t} },', '\t},', '}', '']
     open(T_ + 'Shots.lua', 'w').write('\n'.join(o))
 def subs(words, faces):
-    o = ['-- THE HIT: words and faces of the film LIGHT (ReplicatedStorage.Subs), made by film/lab/write.py. Do not type in here', '-- words: from, until (at the latest), line in LIGHT_Data, who speaks (his mouth moves), where: "head" = only in your memory, "caption" = the big words', 'return {', '\twords = {']
+    o = ['-- THE HIT: words and faces of the film LIGHT (ReplicatedStorage.Subs), made by film/lab/write.py. Do not type in here', '-- words: from, until (at the latest), line in M1_Words (a caption: LIGHT_Data), who speaks (his mouth moves), where: "head" = only in your memory, "caption" = the big words', 'return {', '\twords = {']
     for a, b, i, who, where in words: o.append('\t\t{ %s, %s, "%s", %s, %s },' % (f3(a), f3(b), i, '"%s"' % who if who else 'nil', '"%s"' % where if where else 'nil'))
     o += ['\t},', '\tfaces = { -- film second, who, eyes, mouth. it stays until his next line. shut = a blink, he opens again with the line after it']
     for t, w, e, m in sorted(faces): o.append('\t\t{ %s, "%s", "%s", "%s" },' % (f3(t), w, e, m))

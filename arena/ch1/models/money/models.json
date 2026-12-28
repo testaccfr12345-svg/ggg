@@ -47,9 +47,167 @@
    "C": "tex/MN_Doors_C.png",
    "N": "tex/MN_Doors_N.png",
    "R": "tex/MN_Doors_R.png"
-  }
+  },
+  "MN_Marks": {
+   "C": "tex/MN_Marks_C.png",
+   "R": "tex/MN_Marks_R.png"
+  },
+  "MN_Concrete": {},
+  "MN_Garage": {}
  },
  "models": [
+  {
+   "name": "BarrierArm",
+   "file": "BarrierArm.fbx",
+   "group": "money",
+   "size": [
+    12.12,
+    3.78,
+    1.52
+   ],
+   "low": [
+    -0.86,
+    0.0,
+    -0.65
+   ],
+   "high": [
+    11.26,
+    3.78,
+    0.87
+   ],
+   "foot": 0.0,
+   "triangles": 567,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Post": {
+     "set": "MN_Garage",
+     "triangles": 323,
+     "size": [
+      1.5,
+      3.61,
+      1.3
+     ],
+     "offset": [
+      0.0,
+      1.805,
+      0.0
+     ]
+    },
+    "ArmA": {
+     "set": "MN_Garage",
+     "triangles": 138,
+     "size": [
+      4.05,
+      0.52,
+      0.34
+     ],
+     "offset": [
+      1.165,
+      2.95,
+      0.7
+     ]
+    },
+    "ArmB": {
+     "set": "MN_Garage",
+     "triangles": 56,
+     "size": [
+      8.28,
+      0.4,
+      0.2
+     ],
+     "offset": [
+      7.12,
+      2.95,
+      0.7
+     ]
+    },
+    "Light": {
+     "color": [
+      255,
+      150,
+      40
+     ],
+     "material": "Neon",
+     "triangles": 50,
+     "size": [
+      0.2,
+      0.16,
+      0.1902
+     ],
+     "offset": [
+      -0.38,
+      3.7,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "MN_Garage"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.75,
+      0.0
+     ],
+     "size": [
+      1.27,
+      3.5,
+      1.1
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      5.6,
+      2.95,
+      0.7
+     ],
+     "size": [
+      11.0,
+      0.4,
+      0.2
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "ArmA",
+     "at": [
+      0.0,
+      2.95,
+      0.7
+     ],
+     "with": [
+      "ArmB"
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      84
+     ],
+     "note": "goes up"
+    }
+   ],
+   "lights": [],
+   "tags": [
+    "Prop",
+    "breakable"
+   ],
+   "kind": "barrier",
+   "attributes": {
+    "Kind": "barrier"
+   },
+   "castShadow": true,
+   "note": "the arm is two meshes: when the van breaks through, ArmB flies off at x 3.1 and ArmA stays with its torn end"
+  },
   {
    "name": "CashBlock",
    "file": "CashBlock.fbx",
@@ -360,6 +518,56 @@
    "note": "lies on a table top of 6 x 2.5 (FoldingTable, top y 2.45). Free place for the MoneyCounter at x 0.35, z -0.55"
   },
   {
+   "name": "CeilPipes",
+   "file": "CeilPipes.fbx",
+   "group": "money",
+   "size": [
+    10.0,
+    1.26,
+    1.75
+   ],
+   "low": [
+    -5.0,
+    -1.3,
+    -0.325
+   ],
+   "high": [
+    5.0,
+    -0.04,
+    1.425
+   ],
+   "foot": -1.3,
+   "triangles": 748,
+   "pivot": "ceiling, middle (hangs from y 0 to -1.3)",
+   "meshes": {
+    "Pipes": {
+     "set": "MN_Garage",
+     "triangles": 748,
+     "size": [
+      10.0,
+      1.26,
+      1.75
+     ],
+     "offset": [
+      0.0,
+      -0.67,
+      0.55
+     ]
+    }
+   },
+   "textures": [
+    "MN_Garage"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "kind": "",
+   "attributes": {},
+   "castShadow": false,
+   "note": "10 long along x, put one behind the other"
+  },
+  {
    "name": "CrtMonitor",
    "file": "CrtMonitor.fbx",
    "group": "money",
@@ -615,6 +823,110 @@
    "note": "pipe on top goes into the ceiling (7.6 high)"
   },
   {
+   "name": "ExitSign",
+   "file": "ExitSign.fbx",
+   "group": "money",
+   "size": [
+    3.3,
+    1.885,
+    0.34
+   ],
+   "low": [
+    -1.65,
+    -0.56,
+    -0.17
+   ],
+   "high": [
+    1.65,
+    1.325,
+    0.17
+   ],
+   "foot": -0.56,
+   "triangles": 180,
+   "pivot": "light, middle of the box; ceiling at y 1.33",
+   "meshes": {
+    "Box": {
+     "set": "MN_Garage",
+     "triangles": 160,
+     "size": [
+      3.3,
+      1.885,
+      0.34
+     ],
+     "offset": [
+      0.0,
+      0.3825,
+      0.0
+     ]
+    },
+    "FaceA": {
+     "set": "MN_Garage",
+     "glow": 1.6,
+     "material": "SmoothPlastic",
+     "triangles": 10,
+     "size": [
+      3.14,
+      0.98,
+      0.01
+     ],
+     "offset": [
+      0.0,
+      0.0,
+      0.135
+     ]
+    },
+    "FaceB": {
+     "set": "MN_Garage",
+     "glow": 1.6,
+     "material": "SmoothPlastic",
+     "triangles": 10,
+     "size": [
+      3.14,
+      0.98,
+      0.01
+     ],
+     "offset": [
+      0.0,
+      0.0,
+      -0.135
+     ]
+    }
+   },
+   "textures": [
+    "MN_Garage"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      -0.2,
+      0.0
+     ],
+     "kind": "exit",
+     "color": [
+      90,
+      220,
+      140
+     ],
+     "bright": 0.6,
+     "range": 14,
+     "angle": 0
+    }
+   ],
+   "tags": [
+    "Prop",
+    "breakable"
+   ],
+   "kind": "lamp",
+   "attributes": {
+    "Kind": "lamp"
+   },
+   "castShadow": false,
+   "note": "both faces are own meshes that glow, running man and arrow, no word"
+  },
+  {
    "name": "FridayEnvelope",
    "file": "FridayEnvelope.fbx",
    "group": "money",
@@ -652,6 +964,225 @@
    "attributes": {},
    "castShadow": true,
    "note": "the brown envelope a shop pays with, open, notes look out"
+  },
+  {
+   "name": "GaragePillar",
+   "file": "GaragePillar.fbx",
+   "group": "money",
+   "size": [
+    2.34,
+    10.0,
+    2.34
+   ],
+   "low": [
+    -1.17,
+    0.0,
+    -1.17
+   ],
+   "high": [
+    1.17,
+    10.0,
+    1.17
+   ],
+   "foot": 0.0,
+   "triangles": 136,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Pillar": {
+     "set": "MN_Concrete",
+     "triangles": 128,
+     "size": [
+      2.34,
+      10.0,
+      2.34
+     ],
+     "offset": [
+      0.0,
+      5.0,
+      0.0
+     ]
+    },
+    "Number": {
+     "set": "MN_Marks",
+     "alpha": true,
+     "triangles": 8,
+     "size": [
+      1.922,
+      1.3,
+      1.922
+     ],
+     "offset": [
+      0.151,
+      5.35,
+      0.151
+     ]
+    }
+   },
+   "textures": [
+    "MN_Concrete",
+    "MN_Marks"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      5.0,
+      0.0
+     ],
+     "size": [
+      2.2,
+      10.0,
+      2.2
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "kind": "concrete",
+   "attributes": {
+    "Kind": "concrete"
+   },
+   "castShadow": true,
+   "note": "10 high, open above and below. Number 14 on +z and +x is an own mesh: take it away and put digits of PaintDigits there"
+  },
+  {
+   "name": "GarageWall",
+   "file": "GarageWall.fbx",
+   "group": "money",
+   "size": [
+    10.0,
+    3.6,
+    0.702
+   ],
+   "low": [
+    -5.0,
+    0.0,
+    -0.351
+   ],
+   "high": [
+    5.0,
+    3.6,
+    0.351
+   ],
+   "foot": 0.0,
+   "triangles": 200,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Wall": {
+     "set": "MN_Concrete",
+     "triangles": 200,
+     "size": [
+      10.0,
+      3.6,
+      0.702
+     ],
+     "offset": [
+      0.0,
+      1.8,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "MN_Concrete"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.8,
+      0.0
+     ],
+     "size": [
+      10.0,
+      3.6,
+      0.7
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "kind": "concrete",
+   "attributes": {
+    "Kind": "concrete"
+   },
+   "castShadow": true,
+   "note": "10 long, 3.6 high"
+  },
+  {
+   "name": "GarageWallShort",
+   "file": "GarageWallShort.fbx",
+   "group": "money",
+   "size": [
+    5.0,
+    3.6,
+    0.702
+   ],
+   "low": [
+    -2.5,
+    0.0,
+    -0.351
+   ],
+   "high": [
+    2.5,
+    3.6,
+    0.351
+   ],
+   "foot": 0.0,
+   "triangles": 116,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Wall": {
+     "set": "MN_Concrete",
+     "triangles": 116,
+     "size": [
+      5.0,
+      3.6,
+      0.702
+     ],
+     "offset": [
+      0.0,
+      1.8,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "MN_Concrete"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.8,
+      0.0
+     ],
+     "size": [
+      5.0,
+      3.6,
+      0.7
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "kind": "concrete",
+   "attributes": {
+    "Kind": "concrete"
+   },
+   "castShadow": true
   },
   {
    "name": "IroningPress",
@@ -1800,12 +2331,22 @@
     0.0,
     3.2
    ],
+   "low": [
+    -1.7,
+    0.012,
+    -1.6
+   ],
+   "high": [
+    1.7,
+    0.012,
+    1.6
+   ],
    "foot": 0.012,
    "triangles": 2,
    "pivot": "middle, lies on the floor (0.012 above)",
    "meshes": {
     "Paint": {
-     "set": "Marks",
+     "set": "MN_Marks",
      "alpha": true,
      "triangles": 2,
      "size": [
@@ -1821,7 +2362,7 @@
     }
    },
    "textures": [
-    "Marks"
+    "MN_Marks"
    ],
    "colliders": [],
    "hinges": [],
@@ -1829,6 +2370,7 @@
    "tags": [
     "Q2"
    ],
+   "kind": "",
    "attributes": {},
    "castShadow": false,
    "note": "drops"
@@ -1842,12 +2384,22 @@
     0.0,
     3.3
    ],
+   "low": [
+    -1.7,
+    0.012,
+    -1.65
+   ],
+   "high": [
+    1.7,
+    0.012,
+    1.65
+   ],
    "foot": 0.012,
    "triangles": 2,
    "pivot": "middle, lies on the floor (0.012 above)",
    "meshes": {
     "Paint": {
-     "set": "Marks",
+     "set": "MN_Marks",
      "alpha": true,
      "triangles": 2,
      "size": [
@@ -1863,7 +2415,7 @@
     }
    },
    "textures": [
-    "Marks"
+    "MN_Marks"
    ],
    "colliders": [],
    "hinges": [],
@@ -1871,6 +2423,7 @@
    "tags": [
     "Q2"
    ],
+   "kind": "",
    "attributes": {},
    "castShadow": false,
    "note": "oil under a car"
@@ -1884,12 +2437,22 @@
     0.0,
     4.5
    ],
+   "low": [
+    -1.5,
+    0.012,
+    -2.25
+   ],
+   "high": [
+    1.5,
+    0.012,
+    2.25
+   ],
    "foot": 0.012,
    "triangles": 2,
    "pivot": "middle, lies on the floor (0.012 above)",
    "meshes": {
     "Paint": {
-     "set": "Marks",
+     "set": "MN_Marks",
      "alpha": true,
      "triangles": 2,
      "size": [
@@ -1905,7 +2468,7 @@
     }
    },
    "textures": [
-    "Marks"
+    "MN_Marks"
    ],
    "colliders": [],
    "hinges": [],
@@ -1913,6 +2476,7 @@
    "tags": [
     "Q2"
    ],
+   "kind": "",
    "attributes": {},
    "castShadow": false,
    "note": "arrow, points to -z"
@@ -1926,12 +2490,22 @@
     1.5,
     0.0
    ],
+   "low": [
+    -0.5,
+    -0.75,
+    0.012
+   ],
+   "high": [
+    0.5,
+    0.75,
+    0.012
+   ],
    "foot": -0.75,
    "triangles": 22,
    "pivot": "each in its middle, back on the wall (z 0), looks to +z",
    "meshes": {
     "D0": {
-     "set": "Marks",
+     "set": "MN_Marks",
      "alpha": true,
      "triangles": 2,
      "size": [
@@ -1946,7 +2520,7 @@
      ]
     },
     "D1": {
-     "set": "Marks",
+     "set": "MN_Marks",
      "alpha": true,
      "triangles": 2,
      "size": [
@@ -1961,7 +2535,7 @@
      ]
     },
     "D2": {
-     "set": "Marks",
+     "set": "MN_Marks",
      "alpha": true,
      "triangles": 2,
      "size": [
@@ -1976,7 +2550,7 @@
      ]
     },
     "D3": {
-     "set": "Marks",
+     "set": "MN_Marks",
      "alpha": true,
      "triangles": 2,
      "size": [
@@ -1991,7 +2565,7 @@
      ]
     },
     "D4": {
-     "set": "Marks",
+     "set": "MN_Marks",
      "alpha": true,
      "triangles": 2,
      "size": [
@@ -2006,7 +2580,7 @@
      ]
     },
     "D5": {
-     "set": "Marks",
+     "set": "MN_Marks",
      "alpha": true,
      "triangles": 2,
      "size": [
@@ -2021,7 +2595,7 @@
      ]
     },
     "D6": {
-     "set": "Marks",
+     "set": "MN_Marks",
      "alpha": true,
      "triangles": 2,
      "size": [
@@ -2036,7 +2610,7 @@
      ]
     },
     "D7": {
-     "set": "Marks",
+     "set": "MN_Marks",
      "alpha": true,
      "triangles": 2,
      "size": [
@@ -2051,7 +2625,7 @@
      ]
     },
     "D8": {
-     "set": "Marks",
+     "set": "MN_Marks",
      "alpha": true,
      "triangles": 2,
      "size": [
@@ -2066,7 +2640,7 @@
      ]
     },
     "D9": {
-     "set": "Marks",
+     "set": "MN_Marks",
      "alpha": true,
      "triangles": 2,
      "size": [
@@ -2081,7 +2655,7 @@
      ]
     },
     "DB": {
-     "set": "Marks",
+     "set": "MN_Marks",
      "alpha": true,
      "triangles": 2,
      "size": [
@@ -2097,7 +2671,7 @@
     }
    },
    "textures": [
-    "Marks"
+    "MN_Marks"
    ],
    "colliders": [],
    "hinges": [],
@@ -2105,6 +2679,7 @@
    "tags": [
     "Q2"
    ],
+   "kind": "",
    "attributes": {},
    "castShadow": false,
    "note": "numbers for pillars and walls, 1.0 x 1.5, B for the level. Use the meshes you need, the others away. Digits side by side: 0.86 apart"
@@ -2118,12 +2693,22 @@
     0.0,
     4.0
    ],
+   "low": [
+    -4.0,
+    0.012,
+    -2.0
+   ],
+   "high": [
+    4.0,
+    0.012,
+    2.0
+   ],
    "foot": 0.012,
    "triangles": 2,
    "pivot": "middle, lies on the floor (0.012 above)",
    "meshes": {
     "Paint": {
-     "set": "Marks",
+     "set": "MN_Marks",
      "alpha": true,
      "triangles": 2,
      "size": [
@@ -2139,7 +2724,7 @@
     }
    },
    "textures": [
-    "Marks"
+    "MN_Marks"
    ],
    "colliders": [],
    "hinges": [],
@@ -2147,6 +2732,7 @@
    "tags": [
     "Q2"
    ],
+   "kind": "",
    "attributes": {},
    "castShadow": false,
    "note": "no parking field"
@@ -2160,12 +2746,22 @@
     0.0,
     0.5
    ],
+   "low": [
+    -4.0,
+    0.012,
+    -0.25
+   ],
+   "high": [
+    4.0,
+    0.012,
+    0.25
+   ],
    "foot": 0.012,
    "triangles": 2,
    "pivot": "middle, lies on the floor (0.012 above)",
    "meshes": {
     "Paint": {
-     "set": "Marks",
+     "set": "MN_Marks",
      "alpha": true,
      "triangles": 2,
      "size": [
@@ -2181,7 +2777,7 @@
     }
    },
    "textures": [
-    "Marks"
+    "MN_Marks"
    ],
    "colliders": [],
    "hinges": [],
@@ -2189,6 +2785,7 @@
    "tags": [
     "Q2"
    ],
+   "kind": "",
    "attributes": {},
    "castShadow": false,
    "note": "one bay line 8 long, along x"
@@ -2202,12 +2799,22 @@
     0.0,
     0.5
    ],
+   "low": [
+    -4.0,
+    0.012,
+    -0.25
+   ],
+   "high": [
+    4.0,
+    0.012,
+    0.25
+   ],
    "foot": 0.012,
    "triangles": 2,
    "pivot": "middle, lies on the floor (0.012 above)",
    "meshes": {
     "Paint": {
-     "set": "Marks",
+     "set": "MN_Marks",
      "alpha": true,
      "triangles": 2,
      "size": [
@@ -2223,7 +2830,7 @@
     }
    },
    "textures": [
-    "Marks"
+    "MN_Marks"
    ],
    "colliders": [],
    "hinges": [],
@@ -2231,6 +2838,7 @@
    "tags": [
     "Q2"
    ],
+   "kind": "",
    "attributes": {},
    "castShadow": false,
    "note": "yellow line 8 long"
@@ -2244,12 +2852,22 @@
     0.0,
     4.1
    ],
+   "low": [
+    -1.7,
+    0.012,
+    -2.05
+   ],
+   "high": [
+    1.7,
+    0.012,
+    2.05
+   ],
    "foot": 0.012,
    "triangles": 2,
    "pivot": "middle, lies on the floor (0.012 above)",
    "meshes": {
     "Paint": {
-     "set": "Marks",
+     "set": "MN_Marks",
      "alpha": true,
      "triangles": 2,
      "size": [
@@ -2265,7 +2883,7 @@
     }
    },
    "textures": [
-    "Marks"
+    "MN_Marks"
    ],
    "colliders": [],
    "hinges": [],
@@ -2273,9 +2891,60 @@
    "tags": [
     "Q2"
    ],
+   "kind": "",
    "attributes": {},
    "castShadow": false,
    "note": "arrow to the right"
+  },
+  {
+   "name": "PipeDrop",
+   "file": "PipeDrop.fbx",
+   "group": "money",
+   "size": [
+    0.88,
+    9.7321,
+    1.1782
+   ],
+   "low": [
+    -0.44,
+    0.2679,
+    -0.0632
+   ],
+   "high": [
+    0.44,
+    10.0,
+    1.115
+   ],
+   "foot": 0.2679,
+   "triangles": 718,
+   "pivot": "foot at the wall (z 0)",
+   "meshes": {
+    "Pipe": {
+     "set": "MN_Garage",
+     "triangles": 718,
+     "size": [
+      0.88,
+      9.7321,
+      1.1782
+     ],
+     "offset": [
+      0.0,
+      5.134,
+      0.5259
+     ]
+    }
+   },
+   "textures": [
+    "MN_Garage"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "kind": "",
+   "attributes": {},
+   "castShadow": false,
+   "note": "10 high, red pipe with a valve wheel"
   },
   {
    "name": "SafeBig",
@@ -2612,12 +3281,22 @@
     0.0,
     9.0
    ],
+   "low": [
+    -2.8,
+    0.012,
+    -4.5
+   ],
+   "high": [
+    2.8,
+    0.012,
+    4.5
+   ],
    "foot": 0.012,
    "triangles": 2,
    "pivot": "middle, lies on the floor (0.012 above)",
    "meshes": {
     "Paint": {
-     "set": "Marks",
+     "set": "MN_Marks",
      "alpha": true,
      "triangles": 2,
      "size": [
@@ -2633,7 +3312,7 @@
     }
    },
    "textures": [
-    "Marks"
+    "MN_Marks"
    ],
    "colliders": [],
    "hinges": [],
@@ -2641,6 +3320,7 @@
    "tags": [
     "Q2"
    ],
+   "kind": "",
    "attributes": {},
    "castShadow": false,
    "note": "tyre marks along z"
@@ -2874,6 +3554,241 @@
    },
    "castShadow": true,
    "note": "garage side = +z (STAIRS, B2), red push bar and closer on the inner side. Wire glass: light falls through"
+  },
+  {
+   "name": "TicketMachine",
+   "file": "TicketMachine.fbx",
+   "group": "money",
+   "size": [
+    1.9,
+    4.75,
+    1.6
+   ],
+   "low": [
+    -0.95,
+    0.0,
+    -0.8
+   ],
+   "high": [
+    0.95,
+    4.75,
+    0.8
+   ],
+   "foot": 0.0,
+   "triangles": 408,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Body": {
+     "set": "MN_Garage",
+     "triangles": 254,
+     "size": [
+      1.9,
+      4.75,
+      1.6
+     ],
+     "offset": [
+      0.0,
+      2.375,
+      0.0
+     ]
+    },
+    "Button": {
+     "set": "MN_Garage",
+     "triangles": 144,
+     "size": [
+      0.4,
+      0.4011,
+      0.1237
+     ],
+     "offset": [
+      0.0,
+      3.1062,
+      0.4978
+     ]
+    },
+    "Screen": {
+     "color": [
+      90,
+      190,
+      160
+     ],
+     "material": "Neon",
+     "glow": 1.2,
+     "triangles": 10,
+     "size": [
+      0.8,
+      0.4389,
+      0.0391
+     ],
+     "offset": [
+      0.0,
+      3.9052,
+      0.394
+     ]
+    }
+   },
+   "textures": [
+    "MN_Garage"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      2.4,
+      0.0
+     ],
+     "size": [
+      1.4,
+      4.75,
+      1.1
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Button",
+     "at": [
+      0.0,
+      3.105,
+      0.452
+     ],
+     "kind": "slide",
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "open": [
+      0,
+      0.05
+     ]
+    }
+   ],
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "kind": "machine",
+   "attributes": {
+    "Kind": "machine"
+   },
+   "castShadow": true
+  },
+  {
+   "name": "TubeLampGarage",
+   "file": "TubeLampGarage.fbx",
+   "group": "money",
+   "size": [
+    4.7272,
+    0.57,
+    0.53
+   ],
+   "low": [
+    -2.2,
+    -0.14,
+    -0.265
+   ],
+   "high": [
+    2.5272,
+    0.43,
+    0.265
+   ],
+   "foot": -0.14,
+   "triangles": 502,
+   "pivot": "light; ceiling at y 0.42",
+   "meshes": {
+    "House": {
+     "set": "MN_Garage",
+     "triangles": 432,
+     "size": [
+      4.7272,
+      0.37,
+      0.53
+     ],
+     "offset": [
+      0.1636,
+      0.245,
+      0.0
+     ]
+    },
+    "Tube": {
+     "color": [
+      226,
+      255,
+      238
+     ],
+     "material": "Neon",
+     "triangles": 48,
+     "size": [
+      3.9,
+      0.1046,
+      0.2872
+     ],
+     "offset": [
+      0.0,
+      -0.0227,
+      0.0
+     ]
+    },
+    "Cover": {
+     "color": [
+      214,
+      224,
+      220
+     ],
+     "transparency": 0.72,
+     "material": "Glass",
+     "triangles": 22,
+     "size": [
+      4.3,
+      0.2,
+      0.47
+     ],
+     "offset": [
+      0.0,
+      -0.04,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "MN_Garage"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "kind": "tube",
+     "color": [
+      222,
+      255,
+      232
+     ],
+     "bright": 2.4,
+     "range": 26,
+     "angle": 140,
+     "aim": [
+      0,
+      -1,
+      0
+     ]
+    }
+   ],
+   "tags": [
+    "Prop",
+    "breakable"
+   ],
+   "kind": "lamp",
+   "attributes": {
+    "Kind": "lamp"
+   },
+   "castShadow": false
   },
   {
    "name": "Washer",

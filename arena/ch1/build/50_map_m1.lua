@@ -80,6 +80,10 @@ local fronts = {}
 for _, n in L.fronts do
 	fronts[n] = M:put("House_" .. n, CF(), { folder = "Houses" })
 end
+for n, b in L.dark do -- the dark room behind the windows of these fronts would stand inside the lock-up and the shop: cut to size
+	local d = fronts[n].Dark
+	d.Size, d.CFrame = V(b[2] - b[1], b[4] - b[3], b[6] - b[5]), CF((b[1] + b[2]) / 2, (b[3] + b[4]) / 2, (b[5] + b[6]) / 2)
+end
 for _, n in L.baked do
 	M:put(n, CF())
 end
@@ -96,6 +100,8 @@ for _, t in L.things do
 	for _, p in m:GetChildren() do
 		if p.Name == "Solid" and WIRE[t[1]] then
 			p:Destroy()
+		elseif p.Name == "Solid" and L.solids[t[1]] then -- what a bullet and a shoulder find there
+			p.Material = Enum.Material[L.solids[t[1]]]
 		end
 	end
 end
@@ -250,7 +256,7 @@ function PAPER.photo(m, at) -- half burnt, on the shelves in the skip
 	b:PivotTo(at * A(rad(-80), 0, 0))
 	b.Parent = m
 end
-function PAPER.clip(m, at) -- the paper that is left: it lay in a steel drawer
+function PAPER.clip(m, at) -- the bench: half of its top is coal. The paper is left because it lay in a steel drawer
 	local STEEL = { 60, 52, 47 }
 	local function box(x0, x1, y0, y1, z0, z1, c)
 		return M:part(V(x1 - x0, y1 - y0, z1 - z0), CF(16.85 + (x0 + x1) / 2, (y0 + y1) / 2, -73.35 + (z0 + z1) / 2), c or STEEL, "CorrodedMetal", m, NO)
@@ -264,7 +270,14 @@ function PAPER.clip(m, at) -- the paper that is left: it lay in a steel drawer
 	for _, x in { -0.7, 0.7 } do
 		box(x - 0.09, x + 0.09, 0, 0.15, -0.6, -0.42, { 24, 24, 25 }) box(x - 0.09, x + 0.09, 0, 0.15, 0.42, 0.6, { 24, 24, 25 })
 	end
-	attr(body("DrawerBody", { 16, 17.7, 0, 3.95, -74.05, -71.3 }, "Metal", "Bounds"), { Surface = true, Slam = "metal" })
+	local COAL = { 34, 30, 28 }
+	for i, z in { -0.46, 0, 0.46 } do -- three planks, the last ones broken off
+		M:part(V(4.6 - i * 0.35, 0.22, 0.43), CF(13.82 + i * 0.17, 3.78, -73.35 + z) * A(0, 0, rad(1.2 * (i - 2))), COAL, "WoodPlanks", m, NO)
+	end
+	for _, z in { -0.55, 0.55 } do
+		box(-4.45, -4.27, 0, 3.66, z - 0.09, z + 0.09)
+	end
+	box(-4.45, -4.27, 0.7, 0.86, -0.55, 0.55) box(-4.4, -0.85, 3.5, 3.66, -0.6, -0.5) box(-4.4, -0.85, 0.7, 0.8, -0.05, 0.05)
 	local b = item("It_Clipboard", 1.02)
 	b:PivotTo(CF(16.86, 3.24, -72.02) * A(rad(4), rad(8), 0))
 	b.Parent = m

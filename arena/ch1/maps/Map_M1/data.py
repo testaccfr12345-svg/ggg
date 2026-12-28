@@ -112,6 +112,8 @@ LAMP_FLAG = {"M1": "light"}  # burns only while this flag is set
 
 # ===================================================================== finished models: model, id, place, yaw (or the 9 numbers of a turn), scale
 HOUSE_FRONTS = "R1_street R1_alley L1_street L1_alley L1_rear K_end W_a2 M_k M_a2 Arch1 M_south M_c2 L2_c2 M_north Arch2 L2_north N_main East E_south Far_a Far_b Marco Far_shop Far_c R2_street L2_street Gables".split()
+DARK = {"W_a2": (10.2, 11.2, 4, 34, 80, 108), "Marco": (12, 28, 10.9, 30, -62.8, -61.8)}  # the dark room behind the windows of a front, where its own size would reach into the lock-up and the shop
+SOLIDS = {"SkipLoad": "WoodPlanks", "SodaBottle": "Glass"}  # material of the body, where the catalog says metal and it is not
 BAKED = [  # made for one place, their 0 is the 0 of the map
     k + "_" + z for z in ("Street", "Alley1", "Knuckle", "LockUp", "Passage", "Gangway", "Yard") for k in ("Cables", "Dirt", "Paint", "Papers", "Pipes", "Small", "Tiny")
     if k + "_" + z not in "Cables_LockUp Paint_Alley1 Paint_LockUp Paint_Gangway Papers_LockUp Pipes_Street Pipes_LockUp Small_LockUp".split()] + ["RailBridge", "RoadWorks", "RoofSet", "Scaffold"]
@@ -213,16 +215,17 @@ MARKS = {
     "NuevoPost": (34, 0, 144.5, 16, 141, "NUEVO practises with his gun"),
     "NuevoStory": (20, 0, 133, 16, 141, "NUEVO tells his story, right under the balcony"),
     "NuevoFire": (35.8, 0, 146.6, 38, 149, "NUEVO warms his hands"),
-    "NuevoOut": (91, 0, 62, 91, 40, "NUEVO goes home: out of the car gate, down the dark lane"),
+    "NuevoOut": (54, 0, 44.5, 30, 45, "NUEVO goes home through the gangway, here he is out of sight"),
     # Memo comes the way you came
     "Memo1": (2, 0, -3, 0, 8, "MEMO, round"), "Memo2": (-1, 0, 9, -4, 17, "MEMO, Beto's chair"), "Memo3": (0.5, 0, 30, 0, 40, "MEMO"), "Memo4": (3, 0, 46, 8, 58, "MEMO"), "Memo5": (8, 0, 57, 4, 72, "MEMO looks into the lock-up"),
     "Memo6": (19, 0, 59, 20, 70, "MEMO"), "Memo7": (24, 0, 45.5, 40, 45, "MEMO looks into the dark arch"), "Memo8": (9, 0, 50, 19, 62, "MEMO waits 16 to 20 s"), "Memo9": (20, 4, 108, 34, 146, "MEMO on the balcony"), "Memo10": (22, 0, 137, 40, 146, "MEMO in the yard, 20 s"),
     "MemoOut": (42, 0, -9, 60, -9, "MEMO is gone when he gets here"),
     # Tito and the others
     "CrewFire": (40, 0, 143, 34, 144, "TITO, FLACO in the quiet version"), "YardDoor": (6.5, 0, 126, 34, 144, "BETO, LOADER come here at the first shot"),
+    "TitoCover": (52, 0, 151.8, 22, 142, "TITO behind the cable drum"), "FlacoCover": (61.2, 0, 130.6, 22, 142, "FLACO behind the covered car"),
     "YardPost1": (56, 0, 147, 30, 142, "for more men: right of the gate"), "YardPost2": (47.5, 0, 136.5, 26, 140, "for more men: behind the middle barrier"), "YardPost3": (52, 0, 114, 30, 118, "for more men: they come through the gangway"), "YardPost4": (59, 0, 120, 40, 132, "for more men: between truck and fence"),
     # you, in the shop
-    "ShopDoor": (18.05, 0, -57.4, 18.05, -61, "you, in front of the lock: UNLOCK, LIFT"), "ShopLamp": (15.6, 0, -63.6, 14.65, -65.2, "you, at the lamp: LIGHT"), "ShopPaper": (15.2, 0, -71.4, 17, -72, "you, at the drawer: READ"), "ShopStreet": (17, 0, -62.6, 18, -40, "you, in his door, the last picture"),
+    "ShopTouch": (15, 0, -57.4, 15, -61, "you, hand on the shutter: TOUCH"), "ShopDoor": (18.05, 0, -57.4, 18.05, -61, "you, in front of the lock: UNLOCK, LIFT"), "ShopLamp": (15.6, 0, -63.6, 14.65, -65.2, "you, at the lamp: LIGHT"), "ShopPaper": (15.2, 0, -71.4, 17, -72, "you, at the bench: READ"), "ShopStreet": (17, 0, -62.6, 18, -40, "you, in his door, the last picture"),
     # vehicles
     "Pass1": (95, -0.6, -27, -95, -27, "passing car, start"), "Pass2": (-95, -0.6, -27, -120, -27, "passing car, end"),
     "Far1": (118, 0, 100, 118, 172, "headlights far away"), "Far2": (118, 0, 172, 118, 200, "headlights far away, end"),
@@ -247,10 +250,11 @@ USES = {  # place, words (attributes: head of Props.client.lua), what one sees t
     "radio1": ((11, 4.4, 70), dict(Verb="STOP", Label="RADIO"), "Marco's red radio on the shelf"),
     "radio2": ((35, 1.7, 154), dict(Verb="STOP", Label="RADIO"), "grey radio on two crates under the tin roof"),
     "ammo": ((17.4, 3.6, 141.8), dict(Verb="TAKE", Label="24 ROUNDS", Need="USP Compact"), "open box beside the bottles"),
+    "touch": ((15, 3.4, -60.5), dict(Verb="TOUCH"), "wet slats of the shutter, beside the lock: the first thing the game lets you do"),
     "lock": ((18.05, 1, -60.4), dict(Verb="UNLOCK", Hold=0.8, Need="keys"), "new padlock"),
     "shutter": ((18.05, 1.2, -60.5), dict(Verb="LIFT", Hold=1.2, Need="lock"), "roll door"),
     "light": ((14.65, 5.9, -65.2), dict(Verb="LIGHT", Need="shutter"), "cord of the lamp"),
-    "WO": ((17, 3.6, -72), dict(Verb="READ", Label="WORK ORDER", Need="light"), "clipboard in the open steel drawer"),
+    "WO": ((17, 3.6, -72), dict(Verb="READ", Label="WORK ORDER", Need="light"), "clipboard in the open steel drawer of the burnt bench"),
 }
 PATHS = {  # vehicles: way, attributes
     "pass": (["Pass1", "Pass2"], dict(Speed=46)),
@@ -267,6 +271,7 @@ CAMS = {  # eyes of the art job: where, looks at
 AIR = dict(ClockTime=10, Latitude=75, Brightness=0.3, Ambient=(66, 75, 93), OutdoorAmbient=(80, 92, 114), EnvDiffuse=0.2, EnvSpecular=1, Exposure=0.2, ShiftTop=(200, 215, 255), AtmoDensity=0.3, AtmoOffset=0, AtmoHaze=1.4,
            AtmoColor=(62, 72, 90), AtmoDecay=(44, 50, 64), CCContrast=0.03, CCSaturation=-0.06, CCBrightness=0.01, CCTint=(250, 252, 255), BloomIntensity=0.55, BloomSize=20, BloomThreshold=1.1)
 SHOPBODIES = [  # what one bumps into in the shop (the things of RS.Sets.ShopBurnt, moved to the map): box, material, slam
+    ("Bench", 12.3, 17.7, 0, 3.95, -74.05, -72.6, "Metal", "metal"), ("BenchDrawer", 16, 17.7, 0, 3.95, -72.6, -71.3, "Metal", "metal"),
     ("BurntPickup", 17.75, 23.15, 0, 4.4, -82.2, -68.4, "CorrodedMetal", "metal"), ("Pillar", 25.65, 27.25, 0, 10, -66.7, -65.1, "Concrete", "wall"),
 ]
 

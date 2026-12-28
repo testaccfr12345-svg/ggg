@@ -12,6 +12,7 @@
 --   ignore    boxes in which you are nobody to him · blind = the same while he tells his story · keep = he never leaves this box because of a noise. Name of a box of the mission or { x0, x1, z0, z1, y0, y1 }
 --   fidget    [what he does] = { { act, seconds, from, to } }: every now and then, in between
 --   carry     drop = mark where he puts the box down, most = so many, then he only looks out
+--   hum       { from, to, so long }: while he works (loop: do = "shovel", times = 4) he hums, attribute Hum. Every from to to seconds it breaks off and he listens so long, with ears twice as good
 --   flags     a flag of the map goes on (radio off): what he says, and he turns around
 --   dog       mark of a noise he knows: he looks there; twice in 40 s: he goes there, bangs on the door and says it
 --   cues      [line id] = { act, len, hold, look, pose, mood, walk, turn, late, after }: what his body does with a line (data.cues of the mission wins)
@@ -24,6 +25,10 @@ return {
 	-- works here, wants no trouble: backs off, runs, tells the others
 	worker = { like = "street", fight = false, call = 0, alarm = true, run = 12 },
 
+	-- Mission 2: shovels salt and hums. When it is quiet he listens. He has no gun, he calls the others
+	GOYO = { like = "worker", call = 60, stroll = 2.6, hum = { 20, 30, 3 } },
+	-- Mission 5: the hand from the film. Slow, and he comes alone
+	BIGMAN = { like = "street", fight = "bull", call = 0, walk = 3.6, run = 8.5, search = 60 },
 	BETO = {
 		like = "street", fight = "brawler", call = 0, -- nobody hears it, that is why they put him there alone
 		say = { half = { "H1" }, noise = { "H7" }, nothing = { "H8" }, light = { "H11" } },

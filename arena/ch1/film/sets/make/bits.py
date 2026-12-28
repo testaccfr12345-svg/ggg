@@ -1,4 +1,5 @@
 # Small things of the film: wrench, brass nut, chain, torch, paper bag, can, rag, envelope, sockets, keys, the hand with the ring, main switch, calendar, newspaper, tyres, steel cabinet, tool board, the old wires.
+# bits.py shape bake paint write [small]: small = only the set FilmBits, tool board and tyres stay as they are
 # Picture sets FilmBits (small things and papers, 1024) and FilmWall (tool board, cabinet, tyres, wires, 1024)
 import os, sys, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -6,6 +7,7 @@ import base
 from base import np
 from surf import *
 import fam
+SMALL = 'small' in sys.argv; sys.argv = [a for a in sys.argv if a != 'small']
 BL = [m for m in sys.argv[1:] if m != 'paint'] or len(sys.argv) < 2
 if BL: from kit import *
 import math
@@ -157,9 +159,12 @@ W_ = {'Wrench': 1.5, 'Nut': 2.6, 'Strand': 2.2, 'ChainLying': 2.0, 'Torch': 2.4,
 
 def shape():
     reset(); o = {n: f().obj(n, 35) for n, f in UNITS.items()}; print({n: tris(q) for n, q in o.items()}); pack(list(o.values()), 1024, 3, weights=W_); save('bits')
+    if SMALL: return
     reset(); o = {n: f().obj(n, 38) for n, f in WALL.items()}; print({n: tris(q) for n, q in o.items()}); pack(list(o.values()), 1024, 3, weights={'ToolBoard': 1.35, 'Wires': .8, 'Tyres': .8, 'Cabinet': .8}); save('wallbits')
 def bake():
-    O = load('bits'); buffers('film_bits', [[O[n]] for n in UNITS], ground=False, wear=.03, round_=.018, ao=.5, cav=.08, rays=18); O = load('wallbits'); buffers('film_wall', [[O[n]] for n in WALL], ground=False, wear=.05, round_=.03, ao=.8, rays=18)
+    O = load('bits'); buffers('film_bits', [[O[n]] for n in UNITS], ground=False, wear=.03, round_=.018, ao=.5, cav=.08, rays=18)
+    if SMALL: return
+    O = load('wallbits'); buffers('film_wall', [[O[n]] for n in WALL], ground=False, wear=.05, round_=.03, ao=.8, rays=18)
 
 
 FT = '/usr/share/fonts/truetype/'
@@ -185,7 +190,7 @@ def news():
     d.line([(30, 34), (W - 30, 34)], fill=ink, width=3); d.line([(30, 44), (W - 30, 44)], fill=ink, width=1)
     for i, t in enumerate(('GARAGE FIRE:', 'OLD WIRING TO BLAME')): f = font('serif', 96 if i == 0 else 78); d.text((36, 62 + i * 104), t, fill=ink, font=f)
     px = [430, 300, 884, 640]; d.rectangle(px, fill=(120, 116, 108)); d.polygon([(430, 300), (884, 300), (884, 392), (430, 356)], fill=(86, 82, 78)); d.rectangle([540, 420, 790, 640], fill=(26, 24, 24)); [d.line([(540, 430 + i * 17), (790, 432 + i * 17)], fill=(92, 88, 82), width=5) for i in range(6)]; d.polygon([(500, 640), (560, 380), (600, 300), (770, 300), (800, 380), (830, 640), (790, 640), (790, 420), (540, 420), (540, 640)], fill=(56, 53, 51)); d.rectangle([470, 330, 850, 372], fill=(70, 66, 62)); d.rectangle(px, outline=ink, width=2)
-    q = im.crop(px); e = ImageDraw.Draw(q); e.rectangle([396, 218, 460, 330], fill=(24, 23, 24)); e.ellipse([410, 196, 440, 232], fill=(22, 21, 22)); e.pieslice([352, 128, 500, 262], 180, 360, fill=(12, 12, 13)); [e.pieslice([352 + i * 37, 186, 389 + i * 37, 206], 180, 360, fill=(116, 112, 104)) for i in range(4)]; e.line([(425, 130), (425, 262)], fill=(12, 12, 13), width=4); im.paste(q, px[:2]) # somebody stands there under a black umbrella
+    q = im.crop(px); e = ImageDraw.Draw(q); e.rectangle([-30, 214, 26, 330], fill=(24, 23, 24)); e.ellipse([-4, 192, 26, 228], fill=(22, 21, 22)); e.pieslice([-74, 122, 78, 262], 180, 360, fill=(11, 11, 12)); [e.pieslice([-74 + i * 38, 182, -36 + i * 38, 203], 180, 360, fill=(116, 112, 104)) for i in range(4)]; e.line([(12, 124), (12, 262)], fill=(11, 11, 12), width=4); im.paste(q, px[:2]) # at the left edge, cut off by the frame, somebody stands under a black umbrella. Nobody mentions it
     for c, (x0, x1, y0, y1) in enumerate(((36, 220, 300, 690), (232, 416, 300, 690), (430, 884, 658, 690))):
         y = y0
         while y < y1: w = (x1 - x0) * (1 if r.random() > .14 else r.uniform(.3, .8)); x = x0; 
@@ -212,6 +217,7 @@ def paint():
     [T.groove([(0, .605, 0)] + [(math.sin(a) * r, y, -math.cos(a) * r) for r, y in ((.18, .59), (.38, .535), (.54, .42), (.63, .26), (.655, .10), (.64, 0))], .012, .003, .30, only='Cap') for a in np.linspace(0, TAU, 7)[:-1]]
     T.groove([(-.5, .06, -.30), (0, .06, -.02), (.5, .06, -.30)], .012, .004, .22, only='Envelope'); i = np.nonzero(T._near('Can'))[0]; x = T.P[i][:, 0]; m = np.maximum(step(-np.abs(np.abs(x) - .335), -.03, -.015), 0); T.C[i] += (lin((168, 168, 164)) - T.C[i]) * m[:, None]; T.R[i] += (.3 - T.R[i]) * m; m = step(-np.abs(x - .02), -.10, -.092); T.C[i] += (lin((224, 214, 190)) - T.C[i]) * (m * .9)[:, None]
     T.bumps([(0, 0, z) for z in np.linspace(-.14, .18, 14)], .09, .0, 0, only='Torch') if 0 else None; T.height(lambda P, N: .004 * (np.sin(P[:, 2] * 210) > 0) * ((P[:, 2] > -.10) & (P[:, 2] < .19)), 'Torch'); T.save('FilmBits', rsize=512)
+    if SMALL: return
     T = Set('film_wall'); g = lambda col: (lambda c: plastic(c, col, .45, scratch=.6, grime=.6, dust=.15))
     T.paint({'ply': lambda c: painted(wood_(c), (0, 0, 0)) if 0 else wood(c, 'wood_planks', (108, 112, 92), sat=.4, keep=.8, vary=.05, wear=.5, grime=.8, salt=0, split=0), 'tool': tool(), 'iron': tool((74, 76, 78), .4), 'wood': lambda c: wood(c, 'raw_plank_wall', (150, 116, 76), sat=.6, keep=.9, wear=.5, grime=.6, salt=0), 'redgrip': g((172, 36, 28)), 'yellowgrip': g((190, 140, 40)), 'blackgrip': g((32, 32, 34)), 'redbox': lambda c: painted(c, (150, 36, 28), .45, chips=.35, tile=1.6, grime=.6, dust=.3), 'tyre': lambda c: rubber(c, (32, 32, 33), dust=.6), 'pipe': lambda c: steel(c, (96, 96, 94), .5, rust=.5),
              'greycab': lambda c: painted(c, (88, 98, 96), .5, chips=.34, tile=3.5, grime=.6, dust=.4, foot=.5, footc=(80, 72, 62), scratch=.5), 'kraftbox': lambda c: flat(c, (150, 116, 78), .9, .5, .3), 'wire': lambda c: cloth(c, (34, 31, 29), None, .5, .6), 'wirered': lambda c: cloth(c, (96, 36, 28), None, .5, .6), 'tape': lambda c: plastic(c, (24, 24, 26), .4), 'brass': tool((190, 120, 60), 0), 'greybox': lambda c: painted(c, (104, 110, 108), .5, chips=.35, tile=2, grime=.8, dust=.4)})
@@ -226,6 +232,7 @@ def paint():
 def write_():
     O = load('bits'); S = {'set': 'FilmBits'}
     for n in UNITS: write(n if n.startswith('Calendar') or n == 'News' else 'Film' + n, {n: (O[n], S)}, family='film', pivot='see bits.py')
+    if SMALL: return
     O = load('wallbits'); S = {'set': 'FilmWall'}
     for n in WALL: write('Film' + n, {n: (O[n], S)}, family='film', pivot='see bits.py')
 

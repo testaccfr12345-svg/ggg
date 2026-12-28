@@ -640,7 +640,9 @@ def copies(items, name):
     """many baked objects as one mesh: items = [(object, matrix)]"""
     out = []
     for o, M in items:
-        c = o.copy(); c.data = o.data.copy(); bpy.context.scene.collection.objects.link(c); c.matrix_world = M; out.append(c)
+        c = o.copy(); c.data = o.data.copy(); bpy.context.scene.collection.objects.link(c); out.append(c)
+        if max(abs(a - b) for p, q in zip(M, Matrix.LocRotScale(*M.decompose())) for a, b in zip(p, q)) > 1e-4: c.matrix_world = Matrix.Identity(4); c.data.transform(M)      # pushed sideways: an object can not hold that, its points can
+        else: c.matrix_world = M
     return join(out, name)
 
 

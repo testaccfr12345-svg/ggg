@@ -11,6 +11,7 @@ local RS = game:GetService("ReplicatedStorage")
 local Look = require(script.Parent:WaitForChild("FilmLook"))
 local Arms = require(script.Parent:WaitForChild("Arms"))
 local FilmFx = require(script.Parent:WaitForChild("FilmFx"))
+local Lines = require(script.Parent:WaitForChild("Lines"))
 
 local V, CF, A = Vector3.new, CFrame.new, CFrame.Angles
 local sin, cos, rad, TAU = math.sin, math.cos, math.rad, 2 * math.pi
@@ -220,7 +221,7 @@ function Things.new(map)
 	local gui = near and near:FindFirstChild("Gui", true)
 	if gui then
 		local d = require(RS:WaitForChild("Missions"):WaitForChild("LIGHT_Data")).phone
-		gui.Who.Text, gui.Clock.Text, gui.One.Text.Text, gui.Two.Text.Text = d.who, d.clock, d.one, d.two
+		gui.Who.Text, gui.Clock.Text, gui.One.Text.Text, gui.Two.Text.Text = d.who, d.clock, Lines.phone(d.one).text, Lines.phone(d.two).text
 		self.gui, self.words = gui, d
 	end
 	-- what of the map stands where the film builds its own shop, and the houses that would keep the low sun away

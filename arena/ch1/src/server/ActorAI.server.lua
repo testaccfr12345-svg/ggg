@@ -5,7 +5,7 @@
 --   Crowd    one entry = all people of a square (module Crowd)
 -- Orders, Hub.order(WHO, what, where, more). where = mark (part or name), WHO, "you", Vector3. An order that makes no sense now does nothing
 --   walk mark, speed | { speed, gait, lead = studs (he waits for you), act, face = false }     sit mark, pose     stand     place mark, pose (at once)     stop     loop
---   look at | false (nobody) | "free" (as he likes)     turn at     act name, seconds | { len, hold, look, mood }     pose name     hold name     mood name
+--   look at | false (nobody) | "free" (as he likes)     turn at     act name, seconds | { len, hold, look, mood }     pose name     hold name     mood name     hum true | false
 --   ride car, seat | { seat, pose } (sits in a vehicle; out again with place)
 --   follow "you" | WHO, { near, side, speed }     beside WHO, { side = 1 right -1 left, gap }     leave mark, speed (walks there and is gone)     escape Run1, { speed, near }
 --   Street only: phone mark · story mark · run mark (hunts, comes there first) · attack · flee mark · calm
@@ -96,6 +96,10 @@ end
 local function state(me, s)
 	if me.state ~= s then
 		me.state, me.stateAt = s, now()
+		if s ~= "calm" then -- nobody hums any more
+			set(me, "Hum", nil)
+			me.C.ear = nil
+		end
 		me.model:SetAttribute("State", s)
 		Hub.state(me.model, s)
 	end
@@ -198,6 +202,32 @@ function DO.prices(me, e, seconds)
 		pause(me, 2.8)
 	end
 	pause(me, math.max(0, stop - now()))
+	pose(me, "stand")
+end
+local function hark(me) -- the hum breaks off, he stands still and listens: whoever takes a step now is heard
+	local H = me.sheet.hum
+	set(me, "Hum", nil)
+	act(me, "hark", H[3])
+	me.C.ear = 2
+	pause(me, H[3])
+	me.C.ear = nil
+	me.harkAt = now() + rnd(H[1], H[2])
+end
+function DO.shovel(me, e) -- a few strokes, then the next place
+	travel(me, e.mark, { speed = me.stroll })
+	pose(me, "shovel")
+	local hums = me.sheet.hum
+	me.harkAt = me.harkAt or hums and now() + rnd(hums[1], hums[2])
+	for _ = 1, e.times or 4 do
+		if hums then
+			if now() > me.harkAt then
+				hark(me)
+			end
+			set(me, "Hum", true)
+		end
+		act(me, "scoop", 2.2)
+		pause(me, rnd(2.4, 3))
+	end
 	pose(me, "stand")
 end
 function DO.carry(me, e, seconds)
@@ -479,7 +509,7 @@ function fight(me)
 	friends(me, me.lastKnown or me.hrp.Position)
 	rise(me, true)
 	pose(me, "stand")
-	local lost, sent, goal = now(), -9, nil
+	local lost, sent, goal, jam = now(), -9, nil, -9 -- jam: there was no way to you
 	while true do
 		local y = Senses.you()
 		local here = me.hrp.Position
@@ -494,11 +524,13 @@ function fight(me)
 		end
 		-- after him. A new way only when he is somewhere else
 		local at = (me.visible and y.at or me.lastKnown or y.at) - UP * 3
-		if not goal or (at - goal).Magnitude > 2.5 and now() - sent > 0.35 or not me.walk.mode and now() - sent > 1 then
+		if now() - jam > 1.5 and (not goal or (at - goal).Magnitude > 2.5 and now() - sent > 0.35 or not me.walk.mode and now() - sent > 1) then
 			goal, sent = at, now()
 			gait(me, me.C.run)
 			me.moving, me.moveGoal = true, at
-			me.walk:go(at, { speed = me.C.run, through = true, slack = 2 })
+			me.walk:go(at, { speed = me.C.run, through = true, slack = 2, done = function(ok)
+				jam = ok and jam or now()
+			end })
 		end
 		pause(me, 0.1)
 	end
@@ -760,6 +792,9 @@ end
 function ORDER.hold(me, what)
 	set(me, "Hold", name(what) or what or "none")
 end
+function ORDER.hum(me, on) -- GOYO on his way home
+	set(me, "Hum", on ~= false and on ~= "off" or nil)
+end
 function ORDER.mood(me, what)
 	me.mood = name(what) or what or "calm"
 	set(me, "Mood", me.mood)
@@ -779,7 +814,7 @@ function ORDER.follow(me, whom, more)
 	local near = o.near or 6
 	base(me, "follow", function()
 		rise(me)
-		local goal, sent = nil, -9
+		local goal, sent, jam = nil, -9, -9
 		while true do
 			local y = whom == "you" and Senses.you()
 			local o2 = whom ~= "you" and other(whom)
@@ -796,12 +831,14 @@ function ORDER.follow(me, whom, more)
 					if o.side and fast > 1 then
 						to += Vector3.new(-v.Z, 0, v.X).Unit * o.side
 					end
-					if not goal or (to - goal).Magnitude > 2 and now() - sent > 0.3 or not me.walk.mode and now() - sent > 0.5 then
+					if now() - jam > 1.5 and (not goal or (to - goal).Magnitude > 2 and now() - sent > 0.3 or not me.walk.mode and now() - sent > 0.5) then
 						goal, sent = to, now()
 						me.walk:go(Walker.free(to, me.hrp.Position) or to, { slack = 0.4, pace = function()
 							local y2 = whom == "you" and Senses.you()
 							local far = flat(y2 and y2.at or at, me.hrp.Position) - near
 							return math.clamp((y2 and y2.speed or fast) * 0.9 + far * 0.6, 2.4, o.speed or me.C.run)
+						end, done = function(ok)
+							jam = ok and jam or now()
 						end })
 					end
 					gait(me, math.max(2.6, me.walk.speed))

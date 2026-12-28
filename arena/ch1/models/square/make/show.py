@@ -59,20 +59,49 @@ def one(out, names, kw, flags):
     S.render(out, W, H, e, l, fov, ss=int(kw.get('ss', 2)), rays=int(kw.get('rays', 8)), dist=float(kw.get('dist', 5)), **k)
 
 
-def sheet(out, family=None, cell=(236, 214), cols=8, names=None):
-    B = book(); es = [m for m in B.values() if (not family or m['family'] == family) and (not names or m['name'] in names)]; rows = -(-len(es) // cols); w, h = cell; F1, F2 = font(13), font(11); im = Image.new('RGB', (cols * w, rows * h), (196, 194, 190)); d = ImageDraw.Draw(im)
+def house(S, n, at=(0, 0, 0), rot=None):
+    """one of the five houses, put together from its pieces"""
+    d = json.load(open(OUT + '/models.json')); h = d['about']['houses'][n]; B = {m['name']: m for m in d['models']}; R0 = np.eye(3) if rot is None else rot; at = np.asarray(at, float); lo, hi = np.full(3, 1e9), np.full(3, -1e9)
+    for m, x, y, z, yaw in h['pieces']: a, b = put(S, B[m], at + R0 @ np.array([x, y, z]), R0 @ ry(yaw), tints={'Wall': h['wall'], 'Band': h['band']}); lo, hi = np.minimum(lo, a), np.maximum(hi, b)
+    W, H, D = h['size']; p = np.array([[-W / 2, H + .02, 0], [W / 2, H + .02, 0], [W / 2, H + .02, -D], [-W / 2, H + .02, -D]], float) @ R0.T + at; u = np.array([[0, 0], [W / 10, 0], [W / 10, D / 10], [0, D / 10]], float); S.add(p[[[0, 1, 2], [0, 2, 3]]], np.tile([0, 1., 0], (2, 3, 1)), u[[[0, 1, 2], [0, 2, 3]]], ('SQ_RoofRed', 'SQ_RoofTar', 'SQ_RoofSlab')[len(n + str(W)) % 3 if n[0] != 'C' else 2]); return lo, hi
+
+
+def houses(out, W=2360, H=640, yaw=16, pitch=9, back=False, names=None):
+    d = json.load(open(OUT + '/models.json'))['about']['houses']; S = Scene(); x = 0; lo, hi = np.full(3, 1e9), np.full(3, -1e9)
+    for n in (names or d): w = d[n]['size'][0]; a, b = house(S, n, (x + w / 2, 0, 0 if not back else 0), None if not back else ry(180)); x += w + 2.5; lo, hi = np.minimum(lo, a), np.maximum(hi, b)
+    S.man((x + 1.5, 0, 6)); hi[0] = max(hi[0], x + 4); S.ground(-.02, color=(170, 156, 134)); eye, look = frame([lo[0], 0, -2 if not back else 0], [hi[0], hi[1] + 2, 2 if not back else 20], 30, W / H, yaw, pitch, 1.02); S.render(out, W, H, eye, look, 30, ss=2, rays=5, dist=8)
+
+
+def cell_(e, w, h):
+    S = Scene(); a, b = put(S, e, (0, -e['foot'], 0)); s = b - a; small = max(s) < 2.2; up = e['pivot'].startswith('under side')
+    if small: # a small thing is shown big, a second little picture shows it beside the man
+        eye, look = frame(a, b, 30, w / h, 28, 20 if s[1] > .12 else 42, 1.12); S.ground(-.001, color=(150, 146, 140)); p = S.render(None, w, h, eye, look, 30, ss=2, rays=5, dist=4); T = Scene(); m = max(s[0], .3); T.man((m / 2 + 2.1, 0, 0)); put(T, e, (0, 2.4 - (0 if e['foot'] > -.01 else 0), 0)); T.ground(-.001, color=(150, 146, 140)); eye, look = frame((-.3 - m / 2, 0, -.6), (m / 2 + 3.7, 5.1, .6), 30, 64 / 72, 20, 8); q = T.render(None, 64, 72, eye, look, 30, ss=2, rays=3); p.paste(q, (w - 66, 2)); ImageDraw.Draw(p).rectangle((w - 67, 1, w - 2, 74), outline=(90, 88, 84))
+    else:
+        S.man((b[0] + 1.9, 0, max(0, b[2] - .5) if s[2] < 6 else 0)); a2, b2 = np.minimum(a, [a[0], 0, -.5]), np.maximum(b, [b[0] + 3.5, 5.05, .5]); eye, look = frame(a2, b2, 30, w / h, 28, -24 if up else 13, 1.04)
+        if not up: S.ground(-.001, color=(150, 146, 140))
+        p = S.render(None, w, h, eye, look, 30, ss=2, rays=5, dist=6)
+    return p
+
+
+ORDER = ['hero', 'small', 'photos', 'hideout', 'burnt', 'range', 'plaza', 'plants', 'cafe', 'market', 'street', 'roof', 'ways', 'front', 'top', 'corner', 'back']
+
+
+def sheet(out, family=None, cell=(232, 206), cols=10, names=None):
+    """all models with a man of five studs. Finished cells are kept, only changed models are drawn again"""
+    import hashlib, os
+    B = book(); es = [m for m in B.values() if (not family or m['family'].startswith(family)) and (not names or m['name'] in names)]; es.sort(key=lambda m: (ORDER.index(m['group']) if m['group'] in ORDER else 99)); rows = -(-len(es) // cols); w, h = cell; F1, F2 = font(13), font(11); hs = 0 if family or names else 600; im = Image.new('RGB', (cols * w, rows * h + hs), (24, 24, 26)); d = ImageDraw.Draw(im); K = os.environ.get('SQ_WORK', '/tmp') + '/cache/cells'; os.makedirs(K, exist_ok=True)
     for i, e in enumerate(es):
-        S = Scene(); hang = e['pivot'].startswith('hang') or e['foot'] < -.01; a, b = put(S, e, (0, -e['foot'], 0)); s = b - a; small = max(s) < 2.2
-        if small: # a small thing is shown big; the man stands behind it in true size on the second picture
-            eye, look = frame(a, b, 30, w / (h - 34), 28, 20, 1.15); S.ground(-.001, color=(150, 146, 140)); p = S.render(None, w, h - 34, eye, look, 30, ss=2, rays=6, dist=4)
-            T = Scene(); m = max(s[0], .3); T.man((m / 2 + 2.1, 0, 0)); put(T, e, (0, 2.6 if max(s) < 1.4 else -e['foot'], 0)); T.ground(-.001, color=(150, 146, 140)); eye, look = frame((-.4 - m / 2, 0, -.6), (m / 2 + 3.7, 5.1, .6), 30, 62 / 70, 20, 8); q = T.render(None, 62, 70, eye, look, 30, ss=3, rays=4); p.paste(q, (w - 64, 2)); ImageDraw.Draw(p).rectangle((w - 65, 1, w - 2, 72), outline=(90, 88, 84))
-        else:
-            S.man((b[0] + 1.9, 0, max(0, b[2] - .5) if s[2] < 6 else 0)); a2, b2 = np.minimum(a, [a[0], 0, -.5]), np.maximum(b, [b[0] + 3.6, 5.05, .5]); eye, look = frame(a2, b2, 30, w / (h - 34), 28, 14, 1.05); S.ground(-.001, color=(150, 146, 140)); p = S.render(None, w, h - 34, eye, look, 30, ss=2, rays=6, dist=6)
-        x, y = i % cols * w, i // cols * h; im.paste(p, (x, y)); d.rectangle((x, y + h - 34, x + w, y + h), fill=(24, 24, 26)); d.text((x + 6, y + h - 32), e['name'], fill=(233, 230, 225), font=F1); d.text((x + 6, y + h - 16), f"{s[0]:.1f} x {s[1]:.1f} x {s[2]:.1f}   {e['triangles']} tris", fill=(160, 158, 152), font=F2); d.rectangle((x, y, x + w - 1, y + h - 1), outline=(24, 24, 26))
+        sets = sorted({q['set'] for q in e['meshes'].values() if q.get('set')}); key = hashlib.md5((open(f"{OUT}/{e['file']}", 'rb').read()[100:] and str(os.path.getmtime(f"{OUT}/{e['file']}")) + str([os.path.getmtime(f'{OUT}/tex/{q}_C.png') for q in sets]) + str(cell)).encode()).hexdigest(); f = f"{K}/{e['name']}_{key}.png"
+        if os.path.exists(f): p = Image.open(f).convert('RGB')
+        else: p = cell_(e, w, h - 32); p.save(f)
+        s = np.array(e['size']); x, y = i % cols * w, i // cols * h; im.paste(p, (x, y)); d.text((x + 6, y + h - 31), e['name'], fill=(233, 230, 225), font=F1); d.text((x + 6, y + h - 15), f"{s[0]:.1f} x {s[1]:.1f} x {s[2]:.1f}   {e['triangles']} tris", fill=(160, 158, 152), font=F2); d.rectangle((x, y, x + w - 1, y + h - 1), outline=(24, 24, 26))
+        if i % 10 == 0: im.save(out); print(i, e['name'], flush=True)
+    if hs: houses(K + '/houses.png', cols * w, hs); im.paste(Image.open(K + '/houses.png'), (0, rows * h))
     im.save(out); print(out, len(es), 'models', im.size)
 
 
 if __name__ == '__main__':
     a = sys.argv[1:]
     if a[0] == 'sheet': sheet(a[1], a[2] if len(a) > 2 else None)
+    elif a[0] == 'houses': kw = dict(q.split('=', 1) for q in a[2:] if '=' in q); houses(a[1], int(kw.get('w', 1400)), int(kw.get('h', 460)), float(kw.get('yaw', 16)), float(kw.get('pitch', 9)), 'back' in a, kw['names'].split(',') if 'names' in kw else None)
     else: one(a[0], a[1].split(','), dict(q.split('=', 1) for q in a[2:] if '=' in q), {q for q in a[2:] if '=' not in q})

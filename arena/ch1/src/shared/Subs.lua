@@ -1,18 +1,18 @@
 -- THE HIT: words and faces of the film LIGHT (ReplicatedStorage.Subs), made by film/lab/write.py. Do not type in here
--- words: from, until (at the latest), line in LIGHT_Data, who speaks (his mouth moves), where: "head" = only in your memory, "caption" = the big words
+-- words: from, until (at the latest), line in M1_Words (a caption: LIGHT_Data), who speaks (his mouth moves), where: "head" = only in your memory, "caption" = the big words
 return {
 	words = {
-		{ 1, 1.95, "L_01", nil, nil },
-		{ 6, 8.2, "L_02", "marco", nil },
-		{ 17.8, 20.2, "L_03", "marco", nil },
-		{ 29.3, 31.7, "L_04", "vargo", nil },
-		{ 32.4, 35, "L_05", "marco", nil },
-		{ 38.1, 39.7, "L_06", "marco", nil },
-		{ 42.4, 43.8, "L_07", "vargo", nil },
-		{ 44.2, 45.7, "L_08", "vargo", nil },
-		{ 64.55, 66.35, "L_09", "marco", nil },
-		{ 67.25, 68.85, "L_10", "marco", nil },
-		{ 99.05, 100.65, "L_11", nil, "head" },
+		{ 1, 1.95, "M1_MARCO_01", nil, nil },
+		{ 6, 8.2, "M1_MARCO_02", "marco", nil },
+		{ 17.8, 20.2, "M1_MARCO_03", "marco", nil },
+		{ 29.3, 31.7, "M1_VARGO_01", "vargo", nil },
+		{ 32.4, 35, "M1_MARCO_04", "marco", nil },
+		{ 38.1, 39.7, "M1_MARCO_05", "marco", nil },
+		{ 42.4, 43.8, "M1_VARGO_02", "vargo", nil },
+		{ 44.2, 45.7, "M1_VARGO_03", "vargo", nil },
+		{ 64.55, 66.35, "M1_MARCO_06", "marco", nil },
+		{ 67.25, 68.85, "M1_MARCO_07", "marco", nil },
+		{ 99.05, 100.65, "M1_MARCO_08", nil, "head" },
 		{ 106.55, 109.25, "L_C1", nil, "caption" },
 	},
 	faces = { -- film second, who, eyes, mouth. it stays until his next line. shut = a blink, he opens again with the line after it

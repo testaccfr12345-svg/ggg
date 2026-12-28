@@ -22,7 +22,7 @@ end
 
 -- ===== the air
 local DAY = {
-	ClockTime = 16.4, GeographicLatitude = 20, -- found by the search below: the sun stands low in front of the door
+	ClockTime = 9.4, GeographicLatitude = 86, -- this puts the sun low in front of the big door, direction (.29, .36, .89)
 	Brightness = 3, ColorShift_Top = rgb(255, 236, 206), Ambient = rgb(64, 63, 66), OutdoorAmbient = rgb(190, 178, 160), EnvDiffuse = 0.35, EnvSpecular = 0.6, Exposure = 0.05,
 	AtmoDensity = 0.30, AtmoOffset = 0, AtmoHaze = 1.6, AtmoGlare = 0.2, AtmoColor = rgb(255, 222, 178), AtmoDecay = rgb(212, 178, 140), AtmoStart = 0,
 	CCContrast = 0.05, CCBrightness = 0, CCSaturation = 0.02, CCTint = rgb(255, 244, 228), BloomIntensity = 0.5, BloomSize = 24, BloomThreshold = 1.1,

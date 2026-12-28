@@ -664,7 +664,7 @@ local function lure(pos, reach, why, lamp)
 	for _, E in pairs(men) do
 		if E.alive and not E.held and not HUNTS[E.state] and E.state ~= "flee" and E.state ~= "beaten" and not (E.check and E.check.lamp) and not (lamp and E.C.fix == false) then
 			local d = (pos - E.hrp.Position).Magnitude
-			local hears = why == "light" and d < reach and (d < 16 or Senses.clear(Senses.eye(E), pos)) or why ~= "light" and Senses.hears(E, pos, reach)
+			local hears = why == "light" and d < reach or why ~= "light" and Senses.hears(E, pos, reach) -- that it gets dark over there one sees also over the crates
 			if hears then
 				if E.state == "search" then
 					E.lastKnown, E.searchLook = pos, 0
@@ -811,14 +811,18 @@ local function calm(E, t)
 	end
 	E.atMark = nil
 	E.aimAt = nil
-	Senses.go(E, line.cf.Position + V3(0, 3, 0), line.speed or E.C.stroll, function(ok)
+	local D = Senses.data()
+	local m = D.marks and D.marks[line.mark]
+	local stops = (line.to or line.from or 8) > 0.05 -- from = 0, to = 0: a corner he only walks round
+	local turned = stops and not (m and m[4] == nil) -- a mark without a look: he stands there as he came
+	Senses.go(E, turned and line.cf or line.cf.Position + V3(0, 3, 0), line.speed or E.C.stroll, function(ok)
 		if E.alive and E.state == "calm" then
 			point(E, line, now())
 			if line.reach then
 				Hub.reached(E.model, tostring(line.mark))
 			end
 		end
-	end)
+	end, stops)
 end
 
 -- ===== curious: he goes and looks what that was =====

@@ -177,7 +177,7 @@ end
 M:start(V(0, 0.1, 50), V(0, 0, 0))
 M:mark("Start", 0, 0, 50, 0, 0)
 M:mark("Yard", 0, 0, 30, 0, 0)
-M:mark("Room", 0, 0, 16, 0, -10)
+M:mark("Room", 0, 0, 26, 0, -10) -- before the door: after a fall it is shut again
 M:mark("Back", 15, 0, -15, 0, -50)
 M:mark("Van", 30, 0, 50, 36, 50)
 M:mark("End", 0, 0, -20, 0, -60)

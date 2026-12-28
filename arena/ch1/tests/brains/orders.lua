@@ -100,6 +100,7 @@ Y.wait(function() return at["MEMO:Exit"] end, 12, "and is gone")
 order("LOOPER", "leave", "Far", 10)
 Y.wait(function() return a.Parent == nil end, 20, "walks away for good")
 -- 9. a new try
+Y.player(-60, 60, 0, 60)
 Y.Hub.clear() task.wait(0.2)
 Y.check(#Y.Hub.men() == 0 and next(Y.Senses.men) == nil and #Y.Senses.lying == 0 and Y.Stealth.level("B") == 0, "nobody remembers anything")
 local e = Y.man("NEW", "Uzi", 0, -40, 0, 0, { group = "B" }) task.wait(0.5)

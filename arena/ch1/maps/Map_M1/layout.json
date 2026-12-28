@@ -85,6 +85,8 @@
   ["ShopFrontOver", 11.5, 24.6, 8.6, 10, -60.95, -60.6, "Plaster"]
  ],
  "shopbodies": [
+  ["Bench", 12.3, 17.7, 0, 3.95, -74.05, -72.6, "Metal", "metal"],
+  ["BenchDrawer", 16, 17.7, 0, 3.95, -72.6, -71.3, "Metal", "metal"],
   ["BurntPickup", 17.75, 23.15, 0, 4.4, -82.2, -68.4, "CorrodedMetal", "metal"],
   ["Pillar", 25.65, 27.25, 0, 10, -66.7, -65.1, "Concrete", "wall"]
  ],
@@ -194,6 +196,8 @@
   "L2_street",
   "Gables"
  ],
+ "dark": {"W_a2": [10.2, 11.2, 4, 34, 80, 108], "Marco": [12, 28, 10.9, 30, -62.8, -61.8]},
+ "solids": {"SkipLoad": "WoodPlanks", "SodaBottle": "Glass"},
  "baked": [
   "Cables_Street",
   "Dirt_Street",
@@ -410,7 +414,7 @@
   ["NuevoPost", 34, 0, 144.5, 16, 141],
   ["NuevoStory", 20, 0, 133, 16, 141],
   ["NuevoFire", 35.8, 0, 146.6, 38, 149],
-  ["NuevoOut", 91, 0, 62, 91, 40],
+  ["NuevoOut", 54, 0, 44.5, 30, 45],
   ["Memo1", 2, 0, -3, 0, 8],
   ["Memo2", -1, 0, 9, -4, 17],
   ["Memo3", 0.5, 0, 30, 0, 40],
@@ -424,10 +428,13 @@
   ["MemoOut", 42, 0, -9, 60, -9],
   ["CrewFire", 40, 0, 143, 34, 144],
   ["YardDoor", 6.5, 0, 126, 34, 144],
+  ["TitoCover", 52, 0, 151.8, 22, 142],
+  ["FlacoCover", 61.2, 0, 130.6, 22, 142],
   ["YardPost1", 56, 0, 147, 30, 142],
   ["YardPost2", 47.5, 0, 136.5, 26, 140],
   ["YardPost3", 52, 0, 114, 30, 118],
   ["YardPost4", 59, 0, 120, 40, 132],
+  ["ShopTouch", 15, 0, -57.4, 15, -61],
   ["ShopDoor", 18.05, 0, -57.4, 18.05, -61],
   ["ShopLamp", 15.6, 0, -63.6, 14.65, -65.2],
   ["ShopPaper", 15.2, 0, -71.4, 17, -72],
@@ -474,6 +481,7 @@
   {"id": "radio1", "at": [11, 4.4, 70], "words": {"Verb": "STOP", "Label": "RADIO"}},
   {"id": "radio2", "at": [35, 1.7, 154], "words": {"Verb": "STOP", "Label": "RADIO"}},
   {"id": "ammo", "at": [17.4, 3.6, 141.8], "words": {"Verb": "TAKE", "Label": "24 ROUNDS", "Need": "USP Compact"}},
+  {"id": "touch", "at": [15, 3.4, -60.5], "words": {"Verb": "TOUCH"}},
   {"id": "lock", "at": [18.05, 1, -60.4], "words": {"Verb": "UNLOCK", "Hold": 0.8, "Need": "keys"}},
   {"id": "shutter", "at": [18.05, 1.2, -60.5], "words": {"Verb": "LIFT", "Hold": 1.2, "Need": "lock"}},
   {"id": "light", "at": [14.65, 5.9, -65.2], "words": {"Verb": "LIGHT", "Need": "shutter"}},
@@ -501,5 +509,5 @@
   ["P14_marco", [14, 4.6, -43], [20, 5.4, -61]]
  ],
  "air": {"ClockTime": 10, "Latitude": 75, "Brightness": 0.3, "Ambient": [66, 75, 93], "OutdoorAmbient": [80, 92, 114], "EnvDiffuse": 0.2, "EnvSpecular": 1, "Exposure": 0.2, "ShiftTop": [200, 215, 255], "AtmoDensity": 0.3, "AtmoOffset": 0, "AtmoHaze": 1.4, "AtmoColor": [62, 72, 90], "AtmoDecay": [44, 50, 64], "CCContrast": 0.03, "CCSaturation": -0.06, "CCBrightness": 0.01, "CCTint": [250, 252, 255], "BloomIntensity": 0.55, "BloomSize": 20, "BloomThreshold": 1.1},
- "looks": {"It_Padlock": {"Body": {"set": "T_SQ_Hero"}, "Bow": {"set": "T_SQ_Hero"}}, "It_Notebook": {"Block": {"set": "T_SQ_Items"}, "Cover": {"set": "T_SQ_Items"}}, "It_Clipboard": {"Board": {"set": "T_SQ_Optics"}}, "It_Photo6": {"Frame": {"set": "T_SQ_Items"}, "Picture": {"col": [116, 98, 78], "mat": "SmoothPlastic", "tr": 0}}}
+ "looks": {"It_Padlock": {"Body": {"set": "SQ_Hero"}, "Bow": {"set": "SQ_Hero"}}, "It_Notebook": {"Block": {"set": "SQ_Items"}, "Cover": {"set": "SQ_Items"}}, "It_Clipboard": {"Board": {"set": "SQ_Optics"}}, "It_Photo6": {"Frame": {"set": "SQ_Items"}, "Picture": {"col": [116, 98, 78], "mat": "SmoothPlastic", "tr": 0}}}
 }

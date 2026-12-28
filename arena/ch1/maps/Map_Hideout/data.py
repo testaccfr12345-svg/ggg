@@ -125,8 +125,8 @@ THINGS = [
     # where the street ends for him: closed sidewalks
     ("RoadBarrier", "EndE1", (45.6, 0, -4), 90), ("RoadBarrier", "EndE2", (45.6, 0, -10.4), 88), ("RoadBarrier", "EndE3", (45.6, 0, -49.2), 92), ("RoadBarrier", "EndE4", (45.6, 0, -55.8), 90),
     ("RoadBarrier", "EndW1", (-40.6, 0, -4), 90), ("RoadBarrier", "EndW2", (-40.6, 0, -10.6), 93), ("RoadBarrier", "EndW3", (-40.6, 0, -49.4), 90), ("RoadBarrier", "EndW4", (-40.6, 0, -55.6), 87),
-    # what the five cans stand on
-    ("Drum", "CanA", (8, 0, -96.4), 0), ("UtilityBox", "CanB", (3, 0, -88), 180), ("CrateStack", "CanC", (-1.6, 0, -95.6), 100), ("BrickPallet", "CanE", (-15.6, 0, -95.4), 84),
+    # the lane: what nobody took away
+    ("Drum", "LaneDrum", (27.4, 0, -97.4), 20), ("UtilityBox", "LaneBox", (8, 0, -88.05), 180), ("CrateStack", "LaneCrates", (-13.4, 0, -97), 12), ("BrickPallet", "LaneBricks", (-24, 0, -89.8), 84), ("Dumpster", "LaneBin", (-22, 0, -96.6), 178),
 ]
 
 # ===================================================================== lamps: id, kind, light at, colour, brightness, range, angle (0 = to all sides), aim, zone, flicker, shadow, flag
@@ -303,7 +303,7 @@ add("Wrench", at=(12.95, 3.92, -49.7), yaw=80, attr={"Kind": "show", "Flag": "wr
 add("WrenchTape", at=(12.95, 3.92, -49.7), yaw=80, attr={"Kind": "hide", "Flag": "tape6"}, v="456", parts=[("b", 0.26, 0.15, 0.34, 0, 0.075, 0.2, 0, 0, 0, TAPE, "SmoothPlastic", "")])
 SEATS = {"SeatDriver": (-1.62, 3.35, -3.6), "SeatPassenger": (1.62, 3.35, -3.6)}
 add("Van", model="RosaVan", at=(17, -0.6, -39.6), yaw=90, attr={"Kind": "car", "Flag": "van", "Path": "van_in"}, stand="van", seats=SEATS)
-add("VanBack", model="RosaVan", at=(18.6, -0.33, -41.6), yaw=180, pitch=2.9, attr={"Kind": "show", "Flag": "vanBack"}, stand="van")  # Tuesday of H4: its back to the shutter
+add("VanBack", model="RosaVan", at=(18.6, -0.27, -41.6), yaw=180, pitch=-2.95, attr={"Kind": "show", "Flag": "vanBack"}, stand="van")  # Tuesday of H4: its back to the shutter
 add("StreetCamera", model="StreetCamera", at=(9.5, 13, -0.02), yaw=180, attr={"Kind": "camera", "Id": "streetcam"})
 add("CamLight", at=(9.5, 13.12, -1.28), attr={"Kind": "dark", "Flag": "camOff", "Delay": 0}, parts=[("b", 0.13, 0.13, 0.1, 0, 0, 0, 0, 0, 0, (255, 40, 28), "Neon", "")])
 add("SpyPhone", at=(-14.75, 13.35, -0.12), yaw=180, attr={"Kind": "show", "Flag": "spyPhone"}, glow=((206, 224, 255), 1.1, 9), parts=[("b", 0.42, 0.72, 0.06, 0, 0, 0, 0, 12, 4, (214, 228, 255), "Neon", "")])

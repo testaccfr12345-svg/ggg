@@ -345,8 +345,9 @@ function Drive.lamps(car, on)
 		lampsOf[c.model] = list
 	end
 	for _, l in ipairs(list or {}) do
-		l.Enabled = on == true
-		l.Brightness = on and l:GetAttribute("B0") or 0
+		local whole = not l.Parent.Parent:GetAttribute("Out") -- its glass is shot
+		l.Enabled = on == true and whole
+		l.Brightness = on and whole and l:GetAttribute("B0") or 0
 	end
 	if Late.has("Graphics", "guest") then -- the light budget counts them
 		pcall(Late.get("Graphics").guest, "car " .. c.model.Name, on and list or nil, { shadow = true })
