@@ -241,9 +241,8 @@ local function newLamp(r)
 	local turn = CFrame.Angles(0, math.rad(90), 0) -- a cylinder lies along its x
 	for i, p in ipairs({ body, lens }) do
 		local w = Instance.new("Weld")
-		w.Part0, w.Part1, w.C0 = r.handle, p, r.hold * CF(at + V3(0, 0, i == 2 and -0.32 or 0)) * turn
-		w.Parent = p
-		p.Parent = r.gun
+		p.Parent, w.Parent = r.gun, p
+		w.C0, w.Part0, w.Part1 = r.hold * CF(at + V3(0, 0, i == 2 and -0.32 or 0)) * turn, r.handle, p
 	end
 	local a = Instance.new("Attachment")
 	a.Name, a.CFrame, a.Parent = "LampAt", r.hold * CF(at + V3(0, 0, -0.36)), r.handle
@@ -302,8 +301,8 @@ local function watch(r, on)
 		if not (dial and dial:IsA("BasePart")) then
 			dial = plain({ Name = "Dial", Size = V3(0.05, 0.24, 0.24), Color = GREEN, Material = Enum.Material.Neon, Transparency = 1 })
 			local weld = Instance.new("Weld")
-			weld.Part0, weld.Part1, weld.C0, weld.Parent = r.m["Left Arm"], dial, CF(-0.54, -0.62, 0), dial
-			dial.Parent = r.m
+			dial.Parent, weld.Parent = r.m, dial
+			weld.C0, weld.Part0, weld.Part1 = CF(-0.54, -0.62, 0), r.m["Left Arm"], dial
 		end
 		local board = Instance.new("BillboardGui")
 		board.Size, board.LightInfluence, board.Adornee, board.MaxDistance, board.Enabled = UDim2.fromScale(1.5, 1.5), 0, dial, 160, false
@@ -405,10 +404,9 @@ local function deadFace(r, shut)
 	end
 	for i, f in ipairs(shut and SHUT or FACE) do
 		local p, w = plain({ Size = V3(f[4], f[5], 0.02), Color = Color3.fromRGB(16, 12, 12), Material = Enum.Material.SmoothPlastic }), Instance.new("Weld")
-		w.Part0, w.Part1 = head, p
+		p.Parent, w.Parent = r.m, p
 		w.C0 = CFrame.Angles(0, -math.asin(f[1] / 0.63), 0) * CF(0, f[2], -0.632) * CFrame.Angles(0, 0, math.rad(f[3])) -- the front of the head is round
-		w.Parent = p
-		p.Parent = r.m
+		w.Part0, w.Part1 = head, p
 		r.face[i] = p
 	end
 end
@@ -781,7 +779,8 @@ local function pumping(r) -- the fore-end goes back and forth after a shot of th
 				end
 			end
 			w = Instance.new("Motor6D")
-			w.Name, w.Part0, w.Part1, w.Parent = "PumpAt", r.handle, p.part, p.part
+			w.Name, w.Parent = "PumpAt", p.part
+			w.Part0, w.Part1 = r.handle, p.part
 			p.weld = w
 		end
 		w.C0 = p.at * CF(0, 0, 0.55 * k)

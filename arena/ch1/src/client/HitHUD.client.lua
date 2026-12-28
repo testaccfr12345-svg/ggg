@@ -389,7 +389,8 @@ RunService.Heartbeat:Connect(function()
 	local hud, fight = Control.free("hud"), act()
 	local glass = hud and Ui.touch()
 	local paper = Held.up()
-	local open = glass and paper ~= "paper" -- with a paper before his eyes only AWAY is there
+	local ring = Wheel.open() -- he chooses a weapon: only the button under his finger stays
+	local open = glass and paper ~= "paper" and not ring -- with a paper before his eyes only AWAY is there
 	local id, verb = nil, nil
 	if fight then
 		id, verb = Use.shown()
@@ -402,11 +403,11 @@ RunService.Heartbeat:Connect(function()
 	see("Fire", open and red())
 	see("Reload", open and fight and gun)
 	see("Block", open and fight and has.FistFight == true)
-	see("Use", glass and (paper or id), not glass)
+	see("Use", glass and not ring and (paper or id), not glass or ring)
 	see("Shove", open and fight and has.FistFight == true and not id)
 	see("Pause", open)
 	local icon, short = Wheel.next()
-	see("Swap", open and fight and short ~= nil)
+	see("Swap", ring and glass or open and fight and short ~= nil)
 	if short then
 		face("Swap", icon, short)
 	end

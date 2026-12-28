@@ -440,7 +440,7 @@ local function hall(pos, size, o, far)
 	local rowsOf = {}
 	for i = 1, 2 do
 		local g = doors[i] or doors[1]
-		rowsOf[i] = { kind = "SpotLight", at = g.cf * CFrame.new(0, g.h * 0.1, 2.5), color = COLD, range = 120, angle = 118 }
+		rowsOf[i] = { kind = "SpotLight", at = g.cf * CFrame.new(0, g.h * 0.42, 3.4) * CFrame.Angles(-0.06, 0, 0), color = COLD, range = 120, angle = 118 } -- high up: the light runs far over the ground and makes no hot spot at the door
 	end
 	if o.window then
 		local n = o.window.CFrame:VectorToObjectSpace((o.window.Position - middle).Unit)
@@ -702,8 +702,8 @@ local function hall(pos, size, o, far)
 		-- lamps
 		local glow = 1 - 0.55 * light -- by day the sun is stronger
 		local fa, fb = max(a, pa * 0.28), max(b, pb * 0.28)
-		local hotA, hotB = fa * 24, fb * 24
-		local fl = fire * 4.2 * glow
+		local hotA, hotB = fa * 17, fb * 17
+		local fl = fire * 2.3 * glow
 		lamps:set(1, max(hotA, fl), hotA > fl and COLD or WARM)
 		lamps:set(2, max(hotB, fl * 0.8), hotB > fl * 0.8 and COLD or WARM)
 		if o.window then

@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFont
 from paths import HERE, OUT, WORK
 sys.path.insert(0, os.path.join(OUT, '../../tools')); import meshes
 SO = WORK + '/fast.so'
-if not os.path.exists(SO) or os.path.getmtime(SO) < os.path.getmtime(HERE + '/fast.c'): subprocess.run(['gcc', '-O3', '-march=native', '-shared', '-fPIC', '-o', SO, HERE + '/fast.c', '-lm'], check=True)
+if not os.path.exists(SO) or os.path.getmtime(SO) < os.path.getmtime(HERE + '/fast.c'): subprocess.run(['gcc', '-O3', '-march=native', '-fopenmp', '-shared', '-fPIC', '-o', SO, HERE + '/fast.c', '-lm'], check=True)
 lib = ctypes.CDLL(SO); V = lambda a: a.ctypes.data_as(ctypes.c_void_p); lin = lambda a: np.where(a <= .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4); srgb = lambda a: np.where(a <= .0031308, a * 12.92, 1.055 * np.clip(a, 1e-9, None) ** (1 / 2.4) - .055)
 T_, G_ = {}, {}
 def tex(f, colour):
@@ -21,11 +21,9 @@ def tex(f, colour):
     return T_[f]
 def sample(m, u, v, lv):
     """soft sampling with smaller copies of the picture. v counts from above"""
-    lv = np.clip(lv, 0, len(m) - 1); o = np.zeros((len(u), m[0].shape[2]), np.float32)
-    for l in range(int(lv.min()), int(lv.max()) + 1):
-        k = np.nonzero(np.round(lv) == l)[0]
-        if not len(k): continue
-        b = m[l]; S = b.shape[0]; x = (u[k] % 1) * S - .5; y = (v[k] % 1) * S - .5; i, j = np.floor(x).astype(int), np.floor(y).astype(int); fx, fy = (x - i)[:, None], (y - j)[:, None]; o[k] = (b[j % S, i % S] * (1 - fx) + b[j % S, (i + 1) % S] * fx) * (1 - fy) + (b[(j + 1) % S, i % S] * (1 - fx) + b[(j + 1) % S, (i + 1) % S] * fx) * fy
+    lv = np.round(np.clip(lv, 0, len(m) - 1)).astype(int); ch = m[0].shape[2]; o = np.zeros((len(u), ch), np.float32); f = lambda a: np.ascontiguousarray(a, np.float32)
+    for l in np.unique(lv):
+        k = np.nonzero(lv == l)[0]; x, y, b = f(u[k]), f(v[k]), f(m[l]); q = np.empty((len(k), ch), np.float32); lib.bilinear(len(k), V(x), V(y), V(b), b.shape[0], ch, V(q)); o[k] = q
     return o
 def rot(axis, deg): a = np.array(axis, float) / np.linalg.norm(axis); t = math.radians(deg); K = np.array([[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]]); return np.eye(3) + math.sin(t) * K + (1 - math.cos(t)) * K @ K
 def cube(at, size):

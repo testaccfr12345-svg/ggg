@@ -11,6 +11,7 @@
 --	Senses.ray(from, dir) -> RaycastResult | nil	the first thing that stops an eye or a bullet
 --	Senses.lit(pos) -> 0..1, beam				how much light falls there: lamps of the map (RS.Look.<Map>.lamps, flags broke_ dark_), flashlights of men, daylight. beam = true: only a flashlight lights it
 --	Senses.hears(me, pos, reach) -> boolean		a noise at pos that carries so far: a wall in between swallows half of it
+--	Senses.mute(seconds)						a bell, a train: nobody hears anything for so long (thunder does it by itself: Hub.thunder)
 --	Senses.body(me) -> model, place | nil		somebody lies there and he sees him for the first time
 --	Senses.go(me, goal, speed, onDone, exact)	walks there by himself (path finding). onDone(true) = he is there. exact = he ends within 0.15 studs of it. goal = Vector3 or CFrame (then he also turns like it)
 --	Senses.stop(me)
@@ -537,6 +538,10 @@ function Senses.perceive(me, dt)
 		end
 	end
 end
+local muted = -9
+function Senses.mute(seconds) -- a bell, a train: nobody hears a step or a shot for so long
+	muted = now() + seconds
+end
 function Senses.shots(me, y, eye, t) -- a shot of the player since the last look?
 	if y.shotAt == me.heardShot then
 		return
@@ -548,6 +553,9 @@ function Senses.shots(me, y, eye, t) -- a shot of the player since the last look
 		return
 	end
 	local C = me.C
+	if Hub.deaf() and (from - eye).Magnitude > 45 or t < muted then -- under the thunder, or under a bell
+		return
+	end
 	local range = y.plr:GetAttribute("ShotQuiet") and (C.hearQuiet or 16) or C.hearLoud or 160
 	if typeof(along) == "Vector3" then -- did it go past his head?
 		local to = eye - (from + V3(0, 1.5, 0))
@@ -563,7 +571,7 @@ function Senses.shots(me, y, eye, t) -- a shot of the player since the last look
 end
 function Senses.listen(me, y, eye, t)
 	Senses.shots(me, y, eye, t)
-	if y.behind or y.unseen or Hub.deaf() then
+	if y.behind or y.unseen or Hub.deaf() or t < muted then
 		return
 	end
 	local C = me.C

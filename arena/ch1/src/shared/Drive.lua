@@ -228,7 +228,7 @@ local function know(car)
 	if c then
 		return c
 	end
-	local home = m:GetPivot()
+	local home = (m :: Model):GetPivot()
 	c = { model = m, home = home, cf = home, parts = {}, cfs = {}, rel = {}, wheels = {}, doors = {}, part = {}, spin = 0, steer = 0, nose = 0, noseV = 0, lean = 0, leanV = 0 }
 	for _, p in ipairs(m:GetDescendants()) do
 		if p:IsA("BasePart") then

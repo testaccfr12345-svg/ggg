@@ -106,8 +106,8 @@ def paint():
     T.save('DK_Machine')
 
 
-def checker(c): from_ = pic(ACG('DiamondPlate008C', 'Displacement'), True); s = steel(c, (92, 94, 94), .45, .5, .3, .6, .5, foot=0); h = c.tri(from_, 1.5); s.H += .028 * h; s.mul(.8 + .4 * h); return s
-def deckplate(c): s = checker(c); w = step(-np.abs(np.abs(c.P[:, 0]) - 1.35), -.75, -.2) * (.4 + .7 * c.fbm(1.2, 4, 5)); s.over(np.clip(w, 0, 1) * .45, (150, 150, 146), .32); return s
+def checker(c, dust=.26): from_ = pic(ACG('DiamondPlate008C', 'Displacement'), True); s = steel(c, (92, 94, 94), .45, .5, .3, .6, dust, foot=0); h = c.tri(from_, 1.5); s.H += .028 * h; s.mul(.8 + .4 * h); return s
+def deckplate(c): s = checker(c, .12); w = step(-np.abs(np.abs(c.P[:, 0]) - 1.35), -.75, -.2) * (.4 + .7 * c.fbm(1.2, 4, 5)); s.over(np.clip(w, 0, 1) * .45, (150, 150, 146), .32); return s
 def grease(c): s = steel(c, (74, 76, 76), .3, .25, .3, .4, 0); s.over(step(c.fbm((3, .6, 3), 4, 4), .4, .65) * .7, (26, 23, 19), .28); return s
 def chainlinks(c): s = steel(c, (70, 70, 68), .35, .4, .3, .6, .1); y = c.P[:, 1]; s.mul(.55 + .45 * step(np.abs(np.sin(y * 24)), .2, .5)); s.H += .02 * np.abs(np.sin(y * 24)); return s
 
@@ -117,7 +117,7 @@ def fork(c): # bare and bright underneath and at the tip, paint only at the top
 
 
 def solid_tyre(c):
-    P = c.P; r = np.hypot(P[:, 1], P[:, 2]); a = np.arctan2(P[:, 2], P[:, 1]); s = rubber(c, (44, 43, 41), .85, 0, .2); R = r.max(); tr = step(r, R * .96, R * .99); m = step(np.abs(np.sin(a * 11 + np.sign(P[:, 0]) * .8)), .80, .93) * step(np.abs(P[:, 0]), .05, .10) * tr; s.H -= .05 * m; s.mul(1 - .5 * m); s.over(np.clip(c.fbm(1.8, 5, 6, .6) * 1.5 - .45, 0, 1) * .7, SALT, .94); return s
+    P = c.P; r = np.hypot(P[:, 1], P[:, 2]); a = np.arctan2(P[:, 2], P[:, 1]); s = rubber(c, (44, 43, 41), .85, 0, .2); R = r.max(); tr = step(r, R * .96, R * .99); m = step(np.abs(np.sin(a * 11 + np.sign(P[:, 0]) * .8)), .80, .93) * step(np.abs(P[:, 0]), .05, .10) * tr; s.H -= .05 * m; s.mul(1 - .5 * m); s.over(np.clip(c.fbm(1.8, 5, 6, .6) * 1.5 - .45, 0, 1) * .45, SALT, .94); return s
 
 
 def seat(c): s = plastic(c, (40, 38, 36), .5, .4, .5, .3); s.photo(pic(PH('brown_leather')), 1.4, .4); s.over(step(c.fbm(1.5, 5, 9, .62) + .1 * c.edge, .70, .72), (156, 138, 100), .9, -.012); t = step(-np.abs(c.P[:, 0] + .25 + .12 * c.P[:, 2]), -.13, -.115) * step(c.N[:, 1], .5, .8); s.over(t, (120, 122, 120), .5, .006); return s

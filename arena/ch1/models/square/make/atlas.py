@@ -236,7 +236,7 @@ class Atlas:
         folder = folder or OUT + '/tex'; os.makedirs(folder, exist_ok=True); bad = s.CH < 0; ij = ndi.distance_transform_edt(bad, return_distances=False, return_indices=True); f = lambda a: a[ij[0], ij[1]]
         C = np.clip(srgb(f(s.C)), 0, 1); rnd = np.random.RandomState(3).rand(*C.shape[:2], 1) - .5; C8 = np.clip(C * 255 + .5 + rnd * .6, 0, 255).astype(np.uint8)
         if s.alpha: C8 = np.dstack([C8, (np.clip(np.where(bad, 0, s.A), 0, 1) * 255 + .5).astype(np.uint8)])
-        N = f(s.NM); N /= np.linalg.norm(N, axis=2, keepdims=True); N8 = ((N * .5 + .5) * 255 + .5).astype(np.uint8); R8 = (np.clip(f(s.R), .04, 1) * 255 + .5).astype(np.uint8); n = f'{folder}/T_{s.name}_'
+        N = f(s.NM); N /= np.linalg.norm(N, axis=2, keepdims=True); N8 = ((N * .5 + .5) * 255 + .5).astype(np.uint8); R8 = (np.clip(f(s.R), .04, 1) * 255 + .5).astype(np.uint8); n = f'{folder}/{s.name}_'
         put(Image.fromarray(C8), n + 'C.png'); i = Image.fromarray(N8)
         if 'N' in s.maps: put(i.resize((s.nsize,) * 2, Image.LANCZOS) if s.nsize != s.size else i, n + 'N.png')
         if 'R' in s.maps: put(Image.fromarray(R8).resize((s.rsize, s.rsize), Image.LANCZOS), n + 'R.png')

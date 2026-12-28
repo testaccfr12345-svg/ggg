@@ -706,9 +706,21 @@ Stealth.Lure:Connect(function(pos, reach, why, lamp)
 	lure(pos, reach, why, lamp)
 end)
 Stealth.Call:Connect(function(group, pos)
+	local y = Senses.you()
+	local seen = pos and y and (y.at - pos).Magnitude < 12 -- somebody sees you, or it is only a place
 	for _, E in pairs(men) do
 		if E.alive and not E.held and (group == nil or E.group == group) then
-			if pos then
+			if pos and not seen and not HUNTS[E.state] and E.state ~= "flee" and E.state ~= "beaten" and not E.busy then
+				if E.state ~= "search" then
+					task.delay(rnd(0.5, 1.8), function()
+						if E.alive and not E.held and not HUNTS[E.state] and E.state ~= "search" then
+							E.lastKnown = pos
+							setState(E, "search")
+							Senses.go(E, inside(E, Senses.ground(pos, 8) or pos), E.C.walk + 1)
+						end
+					end)
+				end
+			elseif pos then
 				told(E, pos, rnd(0.5, 1.8))
 			elseif E.state == "search" then -- it is over
 				E.searchUntil = 0
@@ -1737,16 +1749,10 @@ local function think(E, dt)
 				Senses.aim(E, at)
 				local d = flat(E.hrp.Position - at)
 				Senses.go(E, inside(E, Senses.ground(at + (d.Magnitude > 0.1 and d.Unit or Vector3.xAxis) * 3, 8) or at), E.C.walk + 1)
-				if E.group then
-					task.delay(E.C.call + 1, function() -- if nobody stops him he tells it
+				if E.group and Hub.alive(E.group) > 1 then -- a man alone only looks around, and hears better from now on
+					task.delay(E.C.call + 1, function() -- if nobody stops him he tells it: they come and search there. Nobody knows where you are
 						if E.alive and not E.held then
-							for _, o in pairs(men) do
-								if o ~= E and o.alive and o.group == E.group and not HUNTS[o.state] and not o.held and o.state ~= "flee" then
-									o.lastKnown = at
-									setState(o, "search")
-								end
-							end
-							Stealth.alarm(true, E.group, nil)
+							Stealth.alarm(true, E.group, at)
 						end
 					end)
 				end
@@ -2151,18 +2157,19 @@ local function hands(m, name) -- the gun into his right hand: the light model fo
 			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Massless = false, false, false, false, true
 			if p ~= body then
 				local w = Instance.new("WeldConstraint")
-				w.Part0, w.Part1, w.Parent = body, p, p
+				w.Parent = p
+				w.Part0, w.Part1 = body, p
 			end
 		end
 	end
 	local arm = m:FindFirstChild("Right Arm")
 	local J = Moves.pose({ aim = 0, twist = 0, pitch = 0, breath = 0 })
 	local grip = Instance.new("Motor6D")
-	grip.Name, grip.Part0, grip.Part1, grip.C0, grip.C1 = "Grip", arm, body, J.gun, CFrame.new(light and Vector3.zero or G.at * G.scale)
+	grip.Name, grip.C0, grip.C1 = "Grip", J.gun, CFrame.new(light and Vector3.zero or G.at * G.scale)
 	g.Name = "Gun"
 	body.CFrame = arm.CFrame * grip.C0 * grip.C1:Inverse()
-	grip.Parent = body
-	g.Parent = m
+	g.Parent, grip.Parent = m, body
+	grip.Part0, grip.Part1 = arm, body
 	-- the server's own copy stands in the same straight pose the clients draw, else its old one shines through on the screen
 	local torso, root = m:FindFirstChild("Torso"), m:FindFirstChild("HumanoidRootPart")
 	for n, jt in pairs({ root = root:FindFirstChild("RootJoint"), neck = torso:FindFirstChild("Neck"), rs = torso:FindFirstChild("Right Shoulder"), ls = torso:FindFirstChild("Left Shoulder"), rh = torso:FindFirstChild("Right Hip"), lh = torso:FindFirstChild("Left Hip") }) do

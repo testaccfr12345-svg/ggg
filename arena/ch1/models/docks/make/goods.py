@@ -39,6 +39,19 @@ def pallet():
     return s
 
 
+GUN = [(-1.72, -.24, .05, .05), (-1.66, -.31, .10, .11), (-1.12, -.20, .11, .12), (-.74, -.15, .13, .13), (-.66, -.44, .13, .12), (-.46, -.47, .14, .12), (-.36, -.17, .15, .14), (-.20, -.18, .15, .14), (-.12, -.62, .15, .12), (.12, -.70, .15, .11), (.22, -.17, .15, .13), (.92, -.12, .12, .11), (1.02, -.07, .06, .07), (1.62, -.06, .05, .05), (1.68, -.03, .02, .02)]   # x, both sides, height: stock, grip, magazine, barrel
+
+
+def wrapped(f, Q, o, k):
+    """a long gun in oiled cloth that lies on its side in the straw: only what looks out. k = -1: the other way round"""
+    def ring(x, a, b, h): w = b - a; e = min(.08, w * .3); return [(k * x, y, k * z) for z, y in ((a - .02, -.05), (a + e * .3, h * .72), (a + e * 1.3, h), (b - e * 1.3, h), (b - e * .3, h * .72), (b + .02, -.05))]
+    R_ = [ring(*g) for g in GUN]; v = [tuple(o + Q @ Vector(p)) for r in R_ for p in r]; n = 6; F, U = [], []
+    for i in range(len(R_) - 1):
+        for j in range(n - 1): F.append((i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j)); U.append([(R_[q][m][0] * k, -R_[q][m][2] * k - (.04 if m == n - 1 else -.04 if m == 0 else 0)) for q, m in ((i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j))])
+    f.add(v, F, 'wrap', True, U)
+    for x, a, b, h in ((-1.42, -.27, .11, .125), (-.88, -.17, .125, .135), (.36, -.165, .148, .135), (1.22, -.07, .06, .07)): f.tube([o + Q @ Vector(p) for p in ring(x, a, b, h)], .020, 'cord', 4, caps=False, k=.8)
+
+
 def crate():
     """transport crate 4.7 x 1.35 x 1.75, opens to +z, hinge at the back (z -.88)"""
     b, l, f = Shape(), Shape(), Shape(); L, W, t = 4.7, 1.75, .09
@@ -57,11 +70,7 @@ def crate():
     for x in (-1.6, 1.6): l.box((x, 1.345, 0), (.24, .07, W - .06), 'crate', skip='y'); l.box((x * .62, 1.19, 0), (.22, .06, W - .34), 'crate', skip='Y')
     for x in (-1.15, 1.15): l.box((x, 1.205, W / 2 + .035), (.16, .22, .03), 'band'); l.box((x, 1.318, -W / 2 + .30), (.16, .022, .62), 'band', skip='y'); l.box((x, 1.20, -W / 2 - .02), (.16, .24, .03), 'band')
     r = R(3); bump = [[r.uniform(-.07, .07) for _ in range(8)] for _ in range(16)]; f.grid(lambda u, v: ((u - .5) * (L - .19), .66 + bump[int(u * 14)][int(v * 6)] + (.13 if v in (0, 1) or u in (0, 1) else 0), (.5 - v) * (W - .19)), 14, 6, 'straw')
-    prof = [(-2.02, .05, .05), (-1.95, .10, .15), (-1.35, .10, .17), (-1.05, .09, .10), (-.62, .12, .13), (-.40, .13, .21), (-.15, .13, .14), (.55, .11, .11), (.95, .08, .09), (1.70, .06, .06), (1.80, .03, .04)]   # long things in cloth: thick end, thin end, one bulge
-    for i, (z, a, k) in enumerate(((-.50, 2.5, 1), (.02, -2.0, -1), (.52, 1.5, 1))):
-        Q = RY(a); n = 8; ring = [[Q @ Vector((k * x, .80 + .02 * i + h * math.sin(2 * math.pi * j / n) * 1.0, w * math.cos(2 * math.pi * j / n) * 1.25)) + Vector((.05 * i, 0, z)) for j in range(n)] for x, w, h in prof]; per = [.12 * j for j in range(n + 1)]
-        f.add([p for q in ring for p in q], [(q * n + j, q * n + (j + 1) % n, (q + 1) * n + (j + 1) % n, (q + 1) * n + j)[::-k] for q in range(len(prof) - 1) for j in range(n)], 'wrap', True, [[(prof[q][0], per[j]), (prof[q][0], per[j + 1]), (prof[q + 1][0], per[j + 1]), (prof[q + 1][0], per[j])][::-k] for q in range(len(prof) - 1) for j in range(n)])
-        for x, rr in ((-1.62, .165), (-.80, .125), (.28, .125), (1.30, .085)): c = Q @ Vector((k * x, 0, 0)); f.lathe((c.x + .05 * i, .80 + .02 * i, c.z + z), [(rr, -.03), (rr + .02, 0), (rr, .03)], 'cord', 7, 'x', Q, k=.8)
+    for i, (z, a, k) in enumerate(((-.44, 2.0, 1), (.12, -1.6, -1), (.60, 1.2, 1))): wrapped(f, RY(a), Vector((.10 * k, .745 + .012 * i, z)), k)
     return b, l, f
 
 
@@ -123,7 +132,7 @@ def paint():
         tape(T, n, x, y, z)
         for sg in (1, -1): T.stamp(white([(big, 1.), (small, .55)], 110, 'sans'), (0, y * .56, sg * z / 2), (sg, 0, 0), (0, 1, 0), x * .52, None, .1, (52, 40, 32), .85, .85, only=n, worn=.36, seed=sg + 2)
     for i, (x, y, w, h, a, l) in enumerate(PAPER):
-        q = np.radians(a); T.stamp(sheets()[i], (x, y, .09), (np.cos(q), np.sin(q), 0), (-np.sin(q), np.cos(q), 0), w, h, .2, None, 1, .82, only='Notice', face=.2)
+        q = np.radians(a); T.stamp(sheets()[i], (x, y, .09), (np.cos(q), np.sin(q), 0), (-np.sin(q), np.cos(q), 0), w, h, .2, None, 1, .82, only='Notice', face=.2, surf=f'paper{i}')
     T.bumps([(x + dx, y + h / 2 - .06, .08) for (x, y, w, h, a, l) in PAPER for dx in (0,)], .032, .03, .5, (150, 40, 30), 'Notice', .35)
     T.save('DK_Goods', rsize=512)
 
@@ -214,7 +223,7 @@ def write_():
 
 
 def slimsack(q):
-    d = q.modifiers.new('d', 'DECIMATE'); d.ratio = .34; d.use_collapse_triangulate = True; apply(q); return q
+    d = q.modifiers.new('d', 'DECIMATE'); d.ratio = .31; d.use_collapse_triangulate = True; apply(q); return q
 
 
 if __name__ == '__main__': fam.run(shape if BL else None, bake if BL else None, paint, write_ if BL else None)

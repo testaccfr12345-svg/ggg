@@ -415,11 +415,7 @@ function Dial:turn(numbers)
 	self.angle += numbers
 	self.pos = (self.pos - numbers) % 100
 	self.gone = max(0, self.gone + numbers * self.way)
-	if self.gone >= self.arm then
-		self.armed = true
-	elseif numbers * self.way < 0 and abs(apart(self.pos, goal)) > 24 then
-		self.armed = false -- away again on the wrong side
-	end
+	self.armed = self.armed or self.gone >= self.arm
 	-- the clicks he has passed
 	local a, b = was, was - numbers
 	local lo, hi = min(a, b), max(a, b)

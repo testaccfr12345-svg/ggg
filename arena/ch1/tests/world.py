@@ -1,14 +1,29 @@
 #!/usr/bin/env python3
-"""world.py lab|m1 [RUN ...] [--lag S] [--log] [--secs N] [--start M1:PISTOL] [--away N] [--quit SEED]: the bots of run.py in a simulated world, no engine: a whole part in a few seconds.
-For every change of the director, MissionClient, Props or a mission file. The truth is still tests/run.py. --chaos SEED: pause, app away, quit + CONTINUE, falls at random moments: it has to get to the end all the same."""
-import argparse, re, subprocess, sys, time
+"""world.py lab|m1|m2 .. [RUN ...] [--log] [--start M1:PISTOL] [--chaos N] [--lag S] [--secs N]: the bots of run.py in a simulated world, no engine: a whole part in a few seconds.
+For every change of the director, MissionClient, Props or a mission file. The truth is still tests/run.py.
+A new part needs only its bot: tests/bot_m2.lua, its first line `-- runs: quiet loud` names the runs (workspace attribute Run_). The maps come out of the real build steps.
+--chaos 10 = ten times with pauses, app away, quit + CONTINUE and falls at random moments: it has to get to the end all the same. `world.py saves` = he leaves and comes back, with a slow store and one that is down."""
+import argparse, json, re, subprocess, sys, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "tools"))
 import core
 SRC = HERE.parent / "src"
-RUNS = {"lab": ("bot_lab.lua", ["walk", "falls", "pause", "quit", "lost"]), "m1": ("bot_m1.lua", ["quiet", "loud", "rush", "wrong", "falls", "papers", "late", "bottles", "patient", "nopistol"])}
+BUILD = HERE.parent / "build"
+
+
+def bots():
+    """part -> (file, runs)"""
+    out = {}
+    for f in sorted(HERE.glob("bot_*.lua")):
+        runs = re.match(r"-- runs: (.+)", f.read_text())
+        if runs:
+            out[f.stem[4:]] = (f.name, runs[1].split())
+    return out
+
+
+RUNS = bots()
 
 
 # what a player does to a game that nobody planned: at random moments, seeded, so a bad run can be played again
@@ -47,6 +62,36 @@ end
 """
 
 
+def literal(v):
+    if isinstance(v, dict):
+        return "{" + ",".join(f"[{json.dumps(k, ensure_ascii=False)}]={literal(x)}" for k, x in v.items() if x is not None) + "}"
+    if isinstance(v, list):
+        return "{" + ",".join(literal(x) for x in v) + "}"
+    return quote(v) if isinstance(v, str) and ("\\" in v or "\n" in v) else json.dumps(v, ensure_ascii=False)
+
+
+# the real BuildKit without the engine: a mesh is a part of its size, a picture is only a name
+KIT = """local Content = { fromUri = function(x) return x end }
+local K = (function() local script = make("ModuleScript", "BuildKit") %s
+end)() K.start(IDS) K.data = function(f) return deep(DATA[string.match(f, "[^/]+$")] or error("no data " .. f)) end K.folder(SS, "Maps") K.folder(RSs, "Look")
+"""
+
+
+def maps(part):
+    """the maps this part speaks of, out of their real build steps"""
+    text = "".join(f.read_text() for f in (SRC / "missions").glob(f"{part.upper()}*.lua")) + "".join(re.findall(rf"^\t{part.upper()} = .*$", (SRC / "missions/Chapter.lua").read_text(), re.M))
+    ids = {k: {x: v[x] for x in ("id", "kind", "meshes", "mesh", "size", "at") if x in v} for k, v in json.loads((HERE.parent / "assets/ids.json").read_text()).items()}
+    want, out = set(re.findall(r"Map_\w+", text)), ["local IDS = " + literal(ids) + " function Inst:CreateMeshPartAsync() return Instance.new('MeshPart') end"]
+    if part.upper().startswith("H"):
+        want.add("Map_Hideout")
+    for l in (BUILD / "manifest.txt").read_text().splitlines():
+        w = l.split()
+        if not l.startswith("#") and len(w) > 1 and any(m in x for x in w if x.startswith("makes=") for m in want):
+            data = {Path(x).name: json.loads((HERE.parents[2] / x).read_text()) for x in w[1:] if x.endswith(".json") and (HERE.parents[2] / x).exists()}
+            out.append("do local DATA = " + literal(data) + "\n" + KIT % (BUILD / "kit.lua").read_text() + "local mk = (function() " + (BUILD / "mapkit.lua").read_text() + "\nend)() mk(K)\n" + (BUILD / w[0]).read_text() + "\nend")
+    return out
+
+
 def bundle(part, run, lag, extra, secs, start):
     out = [(HERE / "bot_world.luau").read_text().replace("LAG_VALUE", str(lag))]
     def mod(name, parent, path):
@@ -61,14 +106,9 @@ def bundle(part, run, lag, extra, secs, start):
     for n in ("EnemyHub", "Vitals", "Loadout", "Saves", "Maps"):
         mod(n, "SSS", SRC / "server" / f"{n}.lua")
     out.append((HERE / "bot_fakes.luau").read_text())
-    out.append('do local b = Instance.new("Folder") b.Name = "Tools" b.Parent = SS for _, n in { "Knife", "USP Compact", "USP Compact SD", "AKM" } do local t = Instance.new("Tool") t.Name = n t.Parent = b end end '
+    out.append('do local b = Instance.new("Folder") b.Name = "Tools" b.Parent = SS for _, n in { "Knife", "USP Compact", "USP Compact SD", "AKM", "Mini Uzi", "Remington 870", "Desert Eagle", "Gold Desert Eagle", "AWM", "M4A1" } do local t = Instance.new("Tool") t.Name = n t.Parent = b end end '
                'do local b = Instance.new("Folder") b.Name = "Things" b.Parent = RSs local k = Instance.new("Part") k.Name = "Knife" k.Parent = b end')
-    # the lab map comes out of the real build step, Mission 1 needs only its data
-    kit = """local K = {} function K.new(c, parent, props) local o = Instance.new(c) for k, v in props or {} do o[k] = v end o.Parent = parent return o end
-function K.folder(p, n, c) return p:FindFirstChild(n) or K.new(c or "Folder", p, { Name = n }) end function K.say() end function K.url() return "" end function K.off(p) return p end
-K.folder(SS, "Maps") """
-    out.append("do " + kit + "local mk = (function() " + (HERE.parent / "build/mapkit.lua").read_text() + "\nend)() mk(K)\n" + (HERE.parent / "build/59_map_lab.lua").read_text() + "\nend")
-    out.append('do local m = make("Model", "Map_M1") m.Parent = SS.Maps local p = Instance.new("Part") p.Name = "PlayerStart" p.CFrame = CFrame.new(13.5, 0.1, -52) p.Parent = m for _, n in { "TitosCar", "PassingCar" } do local c = make("Model", n) c:SetAttribute("Kind", "car") local b = Instance.new("Part") b.Name = "Body" b.Size = Vector3.new(6, 4, 15) b.CFrame = CFrame.new(69, 2, 140) b.Parent = c c.Parent = m end end')
+    out += maps(part)
     out.append(f'workspace:SetAttribute("Bot", "puppets") workspace:SetAttribute("Run_", {run!r}) {extra}')
     if start:
         out.append(f'workspace:SetAttribute("Start", {start!r})')

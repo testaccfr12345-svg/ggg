@@ -16,9 +16,9 @@ LOOKS = GUNS / "blender" / "looks"
 # name: file, parts that are not drawn, parts that get a clear line around them
 SETS = {
     "AKM": (LOOKS / "AKM/AKM.fbx", (), ("Mag",)),
-    "USP": (LOOKS / "USP_Compact/USP_Compact.fbx", (), ("Slide",)),
-    "USPSD": (LOOKS / "USP_Compact/USP_Compact.fbx", (), ("Slide",)),
-    "Deagle": (LOOKS / "DesertEagle/DesertEagle.fbx", (), ("Slide",)),
+    "USP": (LOOKS / "USP_Compact/USP_Compact.fbx", ("Magazine",), ("Slide",)),  # the magazine lies beside the gun in these files
+    "USPSD": (LOOKS / "USP_Compact/USP_Compact.fbx", ("Magazine",), ("Slide",)),
+    "Deagle": (LOOKS / "DesertEagle/DesertEagle.fbx", ("Magazine",), ("Slide",)),
     "Uzi": (LOOKS / "Uzi/Uzi.fbx", (), ("Mag",)),
     "R870": (LOOKS / "R870/R870.fbx", (), ("Pump",)),
     "AWM": (CH1 / "guns/awm/GunAWM.fbx", ("Rounds",), ("Magazine",)),

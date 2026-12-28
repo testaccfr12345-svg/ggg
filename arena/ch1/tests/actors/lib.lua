@@ -86,7 +86,32 @@ rays.FilterDescendantsInstances = { top }
 local inside = OverlapParams.new()
 inside.FilterType, inside.RespectCanCollide = Enum.RaycastFilterType.Include, true
 inside.FilterDescendantsInstances = { top }
-A.free = {} -- model -> true: he may be inside of things now (sits, jumps)
+function A.map(name) -- the real map of a mission instead of the grey boxes. Its marks become parts as the director makes them
+	top:Destroy()
+	table.clear(A.solids)
+	local map = require(SSS:WaitForChild("Maps")).load(name)
+	rays.FilterDescendantsInstances, inside.FilterDescendantsInstances = { map }, { map }
+	A.top, inMap = map, map:WaitForChild("Marks")
+	for _, p in inMap:GetChildren() do
+		if p:IsA("BasePart") then
+			p:Clone().Parent = places
+			local at = p.CFrame * Vector3.new(0, -p.Size.Y / 2, 0)
+			print(string.format("MARK %s|%g|%g|%g", p.Name, at.X, at.Y, at.Z))
+		end
+	end
+	local n = 0
+	for _, p in map:GetDescendants() do -- run.py draws the bigger ones
+		if n < 500 and p:IsA("BasePart") and p.CanCollide and math.abs(p.CFrame.UpVector.Y) > 0.99 then
+			local r, u = p.CFrame.RightVector, p.CFrame.LookVector
+			local x, z = (math.abs(r.X) * p.Size.X + math.abs(u.X) * p.Size.Z) / 2, (math.abs(r.Z) * p.Size.X + math.abs(u.Z) * p.Size.Z) / 2
+			if math.max(x, z) > 1 and (math.abs(r.X) > 0.99 or math.abs(r.Z) > 0.99) then
+				n += 1
+				print(string.format("BOX %s|%g|%g|%g|%g|%g|%g", string.gsub(p.Name, "|", " "), p.Position.X - x, p.Position.X + x, p.Position.Z - z, p.Position.Z + z, p.Position.Y - p.Size.Y / 2, p.Position.Y + p.Size.Y / 2))
+			end
+		end
+	end
+	return map
+end
 function A.track(m, name, seconds) -- writes where he is ten times a second and looks for walls he went through. In a fist fight the client moves him: nobody counts his jumps then
 	local root = m:FindFirstChild("HumanoidRootPart")
 	local last, n, inn, worst = root.Position, 0, 0, 0

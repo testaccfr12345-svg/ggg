@@ -108,7 +108,7 @@ local function main(m) local p = m._p return p.props.PrimaryPart or nil end
 local function straight(c) local r = c.r.Unit local k = cross(r, c.u).Unit return mk(c.p, r, cross(k, r), k) end -- small errors of a turned frame would grow with every step
 function Inst:GetPivot() if BASE(self) then local o = self._p.props.PivotOffset return o and self.CFrame * o or self.CFrame end local m = main(self) if m then return m.CFrame end return self._p.props.WorldPivot or (self:FindFirstChildWhichIsA("BasePart", true) or { CFrame = CFrame.new() }).CFrame end
 function Inst:PivotTo(x) if BASE(self) then local o = self._p.props.PivotOffset self.CFrame = o and x * o:Inverse() or x return end local from = straight(self:GetPivot()):Inverse() for _, p in self:GetDescendants() do if BASE(p) then p.CFrame = straight(x * (from * p.CFrame)) end end self._p.props.WorldPivot = x end
-function Inst:GetExtentsSize() return v3(2, 3, 2) end
+function Inst:GetExtentsSize() return v3(2, 3, 2) end function Inst:ScaleTo() end function Inst:GetBoundingBox() return self:GetPivot(), v3(2, 3, 2) end
 function Inst:UnequipTools() local c = self._p.parent for _, t in c:GetChildren() do if t.ClassName == "Tool" then t.Parent = _G.player.Backpack end end end
 function Inst:EquipTool(t) self:UnequipTools() t.Parent = self._p.parent end
 function Inst:SetStateEnabled(s, on) if s.Name == "Dead" then self._p.props.noDeath = not on end end

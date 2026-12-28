@@ -44,25 +44,25 @@ def chain(S): linkrow(S, (0, 0, 0), (0, -6.0, 0), 13, .56, .062, k=1.0); S.lathe
 
 
 def cranebase(S):
-    S.box((0, .5, 0), (4.4, 1.0, 4.4), 'conc', .12, skip='y', k=.8); S.lathe((0, 1.0, 0), [(1.25, 0), (1.25, .18), (.82, .22), (.72, 6.6), (1.10, 6.9), (1.15, 7.2)], 'crane', 14, k=.8); [S.box((math.cos(a) * 1.0, 1.55, math.sin(a) * 1.0), (.10, .8, .5), 'crane', rot=RY(90 - math.degrees(a)), k=.7, tag='rib') for a in [i * math.pi / 3 for i in range(6)]]
+    S.box((0, .5, 0), (4.4, 1.0, 4.4), 'conc', .12, skip='y', k=.9); S.lathe((0, 1.0, 0), [(1.25, 0), (1.25, .18), (.82, .22), (.72, 6.6), (1.10, 6.9), (1.15, 7.2)], 'crane', 14, k=.7); [S.box((math.cos(a) * 1.0, 1.55, math.sin(a) * 1.0), (.10, .8, .5), 'crane', rot=RY(90 - math.degrees(a)), k=.7, tag='rib') for a in [i * math.pi / 3 for i in range(6)]]
     for i in range(12): S.tube([(-.30, 1.7 + i * .52, .92), (.30, 1.7 + i * .52, .92)], .03, 'iron', 4, caps=False, k=.6, tag='rung')
     for x in (-.32, .32): S.box((x, 4.4, .90), (.06, 6.4, .10), 'iron', k=.6, tag='rs')
 
 
 def cranejib(S):
     """turns about y at 0. Boom to -z, rises to y 17"""
-    S.lathe((0, 8.2, 0), [(1.18, 0), (1.18, .30), (.95, .34)], 'crane', 14, k=.8); S.box((0, 8.75, .5), (2.3, .5, 4.2), 'crane', .04, k=.8); S.box((0, 10.0, 1.9), (2.0, 2.0, 1.5), 'crane', .08, k=.8); S.box((0, 9.5, 3.0), (2.4, 1.6, .9), 'iron', .06, k=.7)   # turntable, motor house, weight
+    S.lathe((0, 8.2, 0), [(1.18, 0), (1.18, .30), (.95, .34)], 'crane', 14, k=.51); S.box((0, 8.75, .5), (2.3, .5, 4.2), 'crane', .04, k=.51); S.box((0, 10.0, 1.9), (2.0, 2.0, 1.5), 'crane', .08, k=.51); S.box((0, 9.5, 3.0), (2.4, 1.6, .9), 'iron', .06, k=.45)   # turntable, motor house, weight
     a, b = Vector((0, 9.2, -1.2)), Vector((0, 17.0, -12.6)); D = (b - a).normalized(); U = Vector((1, 0, 0)).cross(D); q = lambda t, x, y: a.lerp(b, t) + Vector((x, 0, 0)) + U * y; w = lambda t: .62 - .34 * t; h = lambda t: .30 + .50 * math.sin(math.pi * min(1, .12 + t * .88)) - .12 * t
     for x in (-1, 1):
-        for y in (-1, 1): S.tube([q(t, x * w(t), y * h(t)) for t in (0, .45, 1)], 0, 'crane', flat=(.15, .15), k=.8)
+        for y in (-1, 1): S.tube([q(t, x * w(t), y * h(t)) for t in (0, .45, 1)], 0, 'crane', flat=(.15, .15), k=.51)
     n = 9
     for i in range(n):
         t0, t1 = i / n, (i + 1) / n
-        for x in (-1, 1): S.tube([q(t0, x * w(t0), -h(t0)), q(t1, x * w(t1), h(t1))] if i % 2 else [q(t0, x * w(t0), h(t0)), q(t1, x * w(t1), -h(t1))], 0, 'crane', flat=(.08, .08), caps=False, k=.7, tag='dia')
-        for y in (-1, 1): S.tube([q(t1, -w(t1), y * h(t1)), q(t1, w(t1), y * h(t1))], 0, 'crane', flat=(.08, .08), caps=False, k=.7, tag='tra')
-    S.lathe(q(1.0, 0, 0), [(0, -.12), (.46, -.10), (.38, 0), (.46, .10), (0, .12)], 'iron', 12, 'x', k=.8); [S.box((x, 12.2, .9), (.14, 5.2, .14), 'crane', rot=RX(-24), k=.7, tag='af') for x in (-.7, .7)]; S.box((0, 14.55, -.15), (1.6, .2, .2), 'crane', k=.7)
-    for x in (-.35, .35): S.tube([(x, 14.55, -.15), q(.96, x * .6, .1)], .035, 'cable', 3, k=.5)
-    S.tube([(0, 10.9, 1.6), q(1.0, 0, .46)], .03, 'cable', 3, k=.5); S.box((-1.35, 10.0, -.6), (.10, 2.4, 1.9), 'crane', k=.7) if 0 else None; S.box((1.75, 10.55, -.2), (1.5, 3.0, 2.2), 'cabin', .05, k=.9); S.box(q(.97, 0, -.55), (.5, .26, .4), 'iron', k=.7)
+        for x in (-1, 1): S.tube([q(t0, x * w(t0), -h(t0)), q(t1, x * w(t1), h(t1))] if i % 2 else [q(t0, x * w(t0), h(t0)), q(t1, x * w(t1), -h(t1))], 0, 'crane', flat=(.08, .08), caps=False, k=.45, tag='dia')
+        for y in (-1, 1): S.tube([q(t1, -w(t1), y * h(t1)), q(t1, w(t1), y * h(t1))], 0, 'crane', flat=(.08, .08), caps=False, k=.45, tag='tra')
+    S.lathe(q(1.0, 0, 0), [(0, -.12), (.46, -.10), (.38, 0), (.46, .10), (0, .12)], 'iron', 12, 'x', k=.51); [S.box((x, 12.2, .9), (.14, 5.2, .14), 'crane', rot=RX(-24), k=.45, tag='af') for x in (-.7, .7)]; S.box((0, 14.55, -.15), (1.6, .2, .2), 'crane', k=.45)
+    for x in (-.35, .35): S.tube([(x, 14.55, -.15), q(.96, x * .6, .1)], .035, 'cable', 3, k=.32)
+    S.tube([(0, 10.9, 1.6), q(1.0, 0, .46)], .03, 'cable', 3, k=.32); S.box((-1.35, 10.0, -.6), (.10, 2.4, 1.9), 'crane', k=.45) if 0 else None; S.box((1.75, 10.55, -.2), (1.5, 3.0, 2.2), 'cabin', .05, k=.58); S.box(q(.97, 0, -.55), (.5, .26, .4), 'iron', k=.45)
 
 
 def cranehook(S): S.tube([(0, 0, 0), (0, -7.6, 0)], .035, 'cable', 4, caps=False, k=.5); S.box((0, -7.9, 0), (.34, .75, .55), 'crane', .05); S.lathe((0, -7.85, 0), [(0, -.22), (.30, -.20), (.30, .20), (0, .22)], 'iron', 10, 'x', k=.8); S.tube([(0, -8.25, 0), (0, -8.55, 0), (.22, -8.78, 0), (.26, -9.10, 0), (0, -9.32, 0), (-.28, -9.14, 0), (-.26, -8.92, 0)], [.08, .09, .11, .13, .13, .10, .05], 'iron', 6)
@@ -72,9 +72,9 @@ def pier(S):
     """10 x 10 of wooden pier, deck at y 0, boards along x"""
     r = random.Random(11); z = -5.0; i = 0
     while z < 4.95:
-        w = min(r.uniform(.62, .80), 5.0 - z); S.box((r.uniform(-.10, .10), -.10 + r.uniform(-.015, .015), z + w / 2), (10 + r.uniform(-.25, .25), .20, w - .07), 'deckw', skip='', k=.8, rot=RY(r.uniform(-.35, .35)), tag=('b', i % 9)); z += w; i += 1
-    for x in (-3.9, 0, 3.9): S.box((x, -.46, 0), (.46, .54, 10), 'beamw', skip='', k=.55, tag='jo')
-    for z_ in (-3.4, 3.4): S.box((0, -1.02, z_), (10, .58, .50), 'beamw', skip='', k=.6, tag='cr')
+        w = min(r.uniform(.62, .80), 5.0 - z); S.box((r.uniform(-.10, .10), -.10 + r.uniform(-.015, .015), z + w / 2), (10 + r.uniform(-.25, .25), .20, w - .07), 'deckw', skip='y', k=1.0, rot=RY(r.uniform(-.35, .35)), tag=('b', i % 6)); z += w; i += 1
+    for x in (-3.9, 0, 3.9): S.box((x, -.46, 0), (.46, .54, 10), 'beamw', skip='Yy', k=.55, tag='jo')
+    for z_ in (-3.4, 3.4): S.box((0, -1.02, z_), (10, .58, .50), 'beamw', skip='y', k=.6, tag='cr')
     for x in (-3.9, 3.9):
         for z_ in (-3.4, 3.4): S.lathe((x + (.42 if x < 0 else -.42), -9, z_ + .0), [(.40, 0), (.42, 3.5), (.36, 6.2), (.38, 8.3), (.36, 9.6), (.0, 9.66)], 'pile', 9, k=.62, tag='pile'); S.box((x + (.42 if x < 0 else -.42), -1.0, z_), (.95, .16, .95), 'iron', k=.6, tag='st')
         S.tube([(x, -6.6, -3.3), (x, -1.5, 3.3)], 0, 'beamw', flat=(.18, .42), k=.45, tag='br')
@@ -88,14 +88,14 @@ def boat(S):
     """fishing boat for the distance: 19 long, bow to -z, waterline y 0"""
     st = [(-9.4, .10, 3.3, 1.9), (-8.2, .95, 3.0, .7), (-6.4, 1.95, 2.6, -.2), (-3.5, 2.75, 2.25, -.8), (0, 3.0, 2.05, -1.0), (4, 2.95, 2.05, -1.0), (7.4, 2.65, 2.2, -.8), (9.3, 2.35, 2.35, -.2)]
     prof_ = lambda w, t, b: [(-w, t), (-w * .97, t * .62), (-w * .86, .12), (-w * .60, b * .7), (0, b), (w * .60, b * .7), (w * .86, .12), (w * .97, t * .62), (w, t)]
-    R = [[(x, y, z) for x, y in prof_(w, t, b)] for z, w, t, b in st]; S.loft(R, 'hull', closed=False, caps=(False, True), k=.55, smooth=True)
+    R = [[(x, y, z) for x, y in prof_(w, t, b)] for z, w, t, b in st]; S.loft(R, 'hull', closed=False, caps=(False, True), k=.39, smooth=True)
     d = [(-w * .96, t - .55, z) for z, w, t, b in st[1:]] + [(w * .96, t - .55, z) for z, w, t, b in st[:0:-1]]; n = len(st) - 1
-    for i in range(n - 1): S.sheet([d[i], d[i + 1], d[2 * n - 2 - i], d[2 * n - 1 - i]], 'boatdeck', k=.35, look=(0, 1, 0))
+    for i in range(n - 1): S.sheet([d[i], d[i + 1], d[2 * n - 2 - i], d[2 * n - 1 - i]], 'boatdeck', k=.24, look=(0, 1, 0))
     for sg in (1, -1): v = [(sg * w * k_, y, z) for z, w, t, b in st for k_, y in ((1.0, t), (.94, t), (.96, t - .56))]; f = [(3 * i + j, 3 * i + j + 1, 3 * i + j + 4, 3 * i + j + 3)[::-sg] for i in range(len(st) - 1) for j in range(2)]; S.add(v, f, 'rail_', True, [[(0, 0), (.3, 0), (.3, 2), (0, 2)]] * len(f), .4, ('bul', 0))
-    S.box((0, 3.1, 3.7), (3.6, 3.5, 4.6), 'house', .10, skip='y', k=.6); S.box((0, 4.95, 3.55), (4.0, .22, 5.4), 'house', .05, k=.5); S.box((0, 3.75, 1.34), (3.2, 1.05, .06), 'boatwin', skip='zxXyY', k=.7) if 0 else S.sheet([(-1.6, 3.3, 1.39), (1.6, 3.3, 1.39), (1.6, 4.4, 1.39), (-1.6, 4.4, 1.39)], 'boatwin', k=.7, look=(0, 0, -1))
-    S.tube([(0, 4.9, 4.6), (0, 11.4, 4.9)], [.16, .09], 'mastw', 6, k=.5); S.tube([(0, 5.6, 4.6), (0, 8.6, 9.2)], [.10, .07], 'mastw', 5, k=.5); S.tube([(0, 2.4, -4.6), (0, 8.8, -4.2)], [.15, .08], 'mastw', 6, k=.5); [S.tube([p, q], .025, 'cable', 3, k=.3) for p, q in (((0, 11.2, 4.9), (0, 3.4, -9.2)), ((0, 11.2, 4.9), (0, 8.5, 9.1)), ((0, 11.2, 4.9), (2.4, 2.2, 6.5)), ((0, 11.2, 4.9), (-2.4, 2.2, 6.5)), ((0, 8.7, -4.2), (0, 11.0, 4.9)))]
-    S.lathe((0, 2.35, 7.3), [(0, -1.3), (.85, -1.28), (.85, -1.15), (.45, -1.1), (.45, 1.1), (.85, 1.15), (.85, 1.28), (0, 1.3)], 'net', 10, 'x', k=.5); S.box((-1.4, 2.1, -1.6), (1.6, 1.0, 1.3), 'net', .06, k=.45); S.box((1.2, 1.95, -2.4), (1.3, .7, 1.6), 'house', .05, k=.45)
-    [S.lathe((sg * 2.98, 1.6, z), [(.25, -.10), (.42, -.12), (.42, .12), (.25, .10)], 'tyreq', 8, 'x', k=.4, tag='tf') for sg in (1, -1) for z in (-2.2, 1.4, 5.0)]
+    S.box((0, 3.1, 3.7), (3.6, 3.5, 4.6), 'house', .10, skip='y', k=.42); S.box((0, 4.95, 3.55), (4.0, .22, 5.4), 'house', .05, k=.35); S.box((0, 3.75, 1.34), (3.2, 1.05, .06), 'boatwin', skip='zxXyY', k=.49) if 0 else S.sheet([(-1.6, 3.3, 1.39), (1.6, 3.3, 1.39), (1.6, 4.4, 1.39), (-1.6, 4.4, 1.39)], 'boatwin', k=.49, look=(0, 0, -1))
+    S.tube([(0, 4.9, 4.6), (0, 11.4, 4.9)], [.16, .09], 'mastw', 6, k=.35); S.tube([(0, 5.6, 4.6), (0, 8.6, 9.2)], [.10, .07], 'mastw', 5, k=.35); S.tube([(0, 2.4, -4.6), (0, 8.8, -4.2)], [.15, .08], 'mastw', 6, k=.35); [S.tube([p, q], .025, 'cable', 3, k=.21) for p, q in (((0, 11.2, 4.9), (0, 3.4, -9.2)), ((0, 11.2, 4.9), (0, 8.5, 9.1)), ((0, 11.2, 4.9), (2.4, 2.2, 6.5)), ((0, 11.2, 4.9), (-2.4, 2.2, 6.5)), ((0, 8.7, -4.2), (0, 11.0, 4.9)))]
+    S.lathe((0, 2.35, 7.3), [(0, -1.3), (.85, -1.28), (.85, -1.15), (.45, -1.1), (.45, 1.1), (.85, 1.15), (.85, 1.28), (0, 1.3)], 'net', 10, 'x', k=.35); S.box((-1.4, 2.1, -1.6), (1.6, 1.0, 1.3), 'net', .06, k=.32); S.box((1.2, 1.95, -2.4), (1.3, .7, 1.6), 'house', .05, k=.32)
+    [S.lathe((sg * 2.98, 1.6, z), [(.25, -.10), (.42, -.12), (.42, .12), (.25, .10)], 'tyreq', 8, 'x', k=.28, tag='tf') for sg in (1, -1) for z in (-2.2, 1.4, 5.0)]
 
 
 def boatlamps(S): S.lathe((0, 11.4, 4.9), [(.13, 0), (.13, .22), (0, .30)], 'lampw', 6); S.sheet([(-1.5, 3.4, 1.36), (-.1, 3.4, 1.36), (-.1, 4.3, 1.36), (-1.5, 4.3, 1.36)], 'lampw', look=(0, 0, -1))
@@ -119,7 +119,7 @@ def stairs(S):
 
 
 def deck(S, l, w, hole=None):
-    S.box((0, -.06, 0), (l, .12, w - .30), 'grate', skip='', k=.62, grain='x')
+    h = w / 2 - .15; g = [(-l / 2, -h), (l / 2, -h), (l / 2, h), (-l / 2, h)]; [S.sheet([(x, y, z) for x, z in g], 'grate', [(x, -z * sg) for x, z in g], k=.92, tag='dk', look=(0, sg, 0)) for y, sg in ((0, 1), (-.12, -1))]; S.rim(g, lambda x, z: (x, 0, z), lambda x, z: (x, -.12, z), 'stringer', look='out', k=.6)
     for z in (-1, 1): S.box((0, -.22, z * (w / 2 - .09)), (l, .56, .16), 'stringer', k=.7, tag='sb')
     for x in np.arange(-l / 2 + .4, l / 2, 2.3): S.box((float(x), -.26, 0), (.14, .28, w - .34), 'stringer', skip='zZY', k=.55, tag='cb')
 
