@@ -1015,3 +1015,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28: Rejected the cartoon scared eyes. Rule: thumbnails must be the most accurate, only faces, colours and models from the real game.
 - 2026-12-28: Kid test of the accurate bear picture: 3 of 8, not sent. Redoing it with the real Swipe/Bite animations.
 - 2026-12-28: Kid test with the real Swipe attack: 3 of 8, first time somebody tapped it first. Moving the torch between him and the bear.
+- 2026-12-28: Kid test of the side-on raised paw: only 1 of 8. Next: over-the-shoulder shot, bear coming at the viewer, brighter.
