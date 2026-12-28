@@ -74,9 +74,9 @@ Y.wait(function() return loud end, 6, "the men come")
 Y.check(Y.news["alarm:Y"] ~= nil and Y.Stealth.level("Y") == 2, "alarm in the yard")
 -- he hides: they search, give up, go back to their rounds, but stay careful
 Y.god = true
-Y.player(-27, -56, -20, -56) Y.crouch(true)
-Y.wait(function() return Y.st(a) == "search" or Y.st(b) == "search" end, 30, "they search")
-Y.player(120, 120, 0, 120) -- he got away
+task.wait(3)
+Y.player(-190, 190, -190, 230) Y.crouch(true) -- he got away
+Y.wait(function() return Y.st(a) == "search" and Y.st(b) == "search" end, 40, "they search")
 Y.wait(function() return Y.st(a) == "calm" and Y.st(b) == "calm" end, 60, "calm again")
 task.wait(4)
 Y.check(Y.Stealth.level("Y") == 1, "calm, but careful", Y.Stealth.level("Y"))

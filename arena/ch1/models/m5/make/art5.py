@@ -21,8 +21,7 @@ def hand(d, xy, s, f, fill, r, wob=2.2, tilt=0):
 
 @art5
 def pressplate():
-    im = new(640, 300); d = ImageDraw.Draw(im); c = (34, 26, 14, 255); d.rounded_rectangle((14, 14, 626, 286), 22, outline=c, width=7)
-    text(d, (320, 74), 'STOP CYLINDER PRESS', ff('Oswald', 46), c, gap=4); text(d, (320, 146), 'No. 3', ff('AbrilFatface', 74), c); text(d, (320, 212), '1100 SHEETS AN HOUR', ff('Oswald', 38), c, gap=3); text(d, (320, 258), 'KEEP HANDS OFF THE FLYER', ff('Oswald', 26), c, gap=3); save(im, 'pressplate')
+    im = new(1400, 260); d = ImageDraw.Draw(im); c = (34, 26, 14, 255); d.rectangle((14, 14, 1386, 246), outline=c, width=8); text(d, (700, 96), 'STOP CYLINDER PRESS   No. 3', ff('Oswald', 104), c, gap=6); text(d, (700, 200), '1100 SHEETS AN HOUR', ff('Oswald', 62), c, gap=6); save(im, 'pressplate')
 
 
 @art5
@@ -153,6 +152,11 @@ def guncard():
 @art5
 def reamlabel():
     im = new(700, 420, (232, 228, 214, 255)); d = ImageDraw.Draw(im); c = (54, 76, 116, 255); d.rectangle((0, 0, 700, 96), fill=c); text(d, (350, 48), 'LETTER PAPER', ff('Oswald', 60), (232, 228, 214, 255), gap=6); text(d, (350, 214), '500', ff('AbrilFatface', 170), c); text(d, (350, 356), 'SHEETS   70 g   WHITE', ff('Oswald', 48), c); save(im, 'reamlabel')
+
+
+@art5
+def rolltag():
+    im = new(700, 390, (228, 222, 206, 255)); d = ImageDraw.Draw(im); r = random.Random(6); c = (54, 76, 116, 255); d.rectangle((14, 14, 686, 376), outline=c, width=8); text(d, (350, 110), 'WHITE  70 g', ff('Oswald', 110), c); hand(d, (350, 270), 'keep dry!', ff('KalamB', 130), (34, 36, 48, 255), r, 4, -.03); save(im, 'rolltag')
 
 
 @art5

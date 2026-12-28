@@ -1,8 +1,11 @@
 {
  "set": "m5",
  "about": {
-  "units": "studs, y up, front = +z. A man is 5 high. Same form as models/money/models.json",
-  "state": "entries with planned: true are not built yet, their numbers are the plan"
+  "units": "studs, y up, front of furniture and machines = +z. A man is 5 high. All numbers belong to the pivot (0, 0, 0) of the model",
+  "meshes": "part.CFrame = model.CFrame * CFrame.new(offset). set = pictures P5_<set>_C, _N, _R. color / material / transparency = part without a picture. alpha = picture with transparency",
+  "hinges": "like models/money: turn (degrees about axis at the point at), slide (studs along axis), swing (degrees to both sides), spin (speed = degrees a second), open = [shut, open], 0 = the way it was built; `with` = meshes that go along",
+  "either": "only one of these meshes may be there",
+  "blue": "press, name on the wall and on the shop, drying rack, ink tins: all out of one tin of blue. Nothing else in the house should have it"
  },
  "sets": {
   "P5_Press": {
@@ -19,495 +22,2215 @@
    "C": "tex/P5_PressTable_C.png",
    "N": "tex/P5_PressTable_N.png",
    "R": "tex/P5_PressTable_R.png"
+  },
+  "P5_Beam": {
+   "C": "tex/P5_Beam_C.png",
+   "N": "tex/P5_Beam_N.png",
+   "R": "tex/P5_Beam_R.png"
+  },
+  "P5_Metal": {
+   "C": "tex/P5_Metal_C.png",
+   "N": "tex/P5_Metal_N.png",
+   "R": "tex/P5_Metal_R.png"
+  },
+  "P5_Paper": {
+   "C": "tex/P5_Paper_C.png",
+   "N": "tex/P5_Paper_N.png",
+   "R": "tex/P5_Paper_R.png"
+  },
+  "P5_Wood": {
+   "C": "tex/P5_Wood_C.png",
+   "N": "tex/P5_Wood_N.png",
+   "R": "tex/P5_Wood_R.png"
+  },
+  "P5_Front": {
+   "C": "tex/P5_Front_C.png",
+   "N": "tex/P5_Front_N.png",
+   "R": "tex/P5_Front_R.png"
+  },
+  "P5_NameHalf": {
+   "C": "tex/P5_NameHalf_C.png",
+   "N": "tex/P5_NameHalf_N.png",
+   "R": "tex/P5_NameHalf_R.png"
+  },
+  "P5_NamePainted": {
+   "C": "tex/P5_NamePainted_C.png",
+   "N": "tex/P5_NamePainted_N.png",
+   "R": "tex/P5_NamePainted_R.png"
+  },
+  "P5_NameReadable": {
+   "C": "tex/P5_NameReadable_C.png",
+   "N": "tex/P5_NameReadable_N.png",
+   "R": "tex/P5_NameReadable_R.png"
+  },
+  "P5_Plastic": {
+   "C": "tex/P5_Plastic_C.png",
+   "N": "tex/P5_Plastic_N.png",
+   "R": "tex/P5_Plastic_R.png"
   }
  },
  "models": [
   {
    "name": "BeamBlack10",
    "file": "BeamBlack10.fbx",
-   "planned": true,
    "group": "print shop",
    "size": [
-    10,
-    1.3,
-    1.1
+    10.0,
+    1.4403,
+    1.1332
    ],
+   "low": [
+    -5.0,
+    -1.4403,
+    -0.5557
+   ],
+   "high": [
+    5.0,
+    0.0,
+    0.5775
+   ],
+   "foot": -1.4403,
+   "triangles": 268,
    "pivot": "middle of the upper side",
    "meshes": {
-    "Beam": {}
+    "Beam": {
+     "set": "P5_Beam",
+     "triangles": 268,
+     "size": [
+      10.0,
+      1.4403,
+      1.1332
+     ],
+     "offset": [
+      0.0,
+      -0.7201,
+      0.0109
+     ]
+    }
    },
+   "textures": [
+    "P5_Beam"
+   ],
    "colliders": [],
    "hinges": [],
-   "note": ""
+   "lights": [],
+   "tags": [],
+   "kind": "wood",
+   "attributes": {
+    "Kind": "wood"
+   },
+   "castShadow": true,
+   "note": "old black beam, 10 long along x"
   },
   {
    "name": "BeamBlack20",
    "file": "BeamBlack20.fbx",
-   "planned": true,
    "group": "print shop",
    "size": [
-    20,
-    1.3,
-    1.1
+    19.96,
+    1.4403,
+    1.1332
    ],
+   "low": [
+    -9.98,
+    -1.4403,
+    -0.5557
+   ],
+   "high": [
+    9.98,
+    0.0,
+    0.5775
+   ],
+   "foot": -1.4403,
+   "triangles": 536,
    "pivot": "middle of the upper side",
    "meshes": {
-    "Beam": {}
+    "Beam": {
+     "set": "P5_Beam",
+     "triangles": 536,
+     "size": [
+      19.96,
+      1.4403,
+      1.1332
+     ],
+     "offset": [
+      0.0,
+      -0.7201,
+      0.0109
+     ]
+    }
    },
+   "textures": [
+    "P5_Beam"
+   ],
    "colliders": [],
    "hinges": [],
-   "note": ""
+   "lights": [],
+   "tags": [],
+   "kind": "wood",
+   "attributes": {
+    "Kind": "wood"
+   },
+   "castShadow": true,
+   "note": "20 long along x"
   },
   {
    "name": "BeamBlackBrace",
    "file": "BeamBlackBrace.fbx",
-   "planned": true,
    "group": "print shop",
    "size": [
-    3.2,
-    3.2,
-    0.7
+    3.3947,
+    3.4439,
+    0.8133
    ],
-   "pivot": "inner corner under the beam",
+   "low": [
+    -0.0896,
+    -3.3543,
+    -0.3933
+   ],
+   "high": [
+    3.3052,
+    0.0896,
+    0.42
+   ],
+   "foot": -3.3543,
+   "triangles": 116,
+   "pivot": "inner corner: post side x = 0, underside of the beam y = 0; runs to +x and down",
    "meshes": {
-    "Brace": {}
+    "Brace": {
+     "set": "P5_Beam",
+     "triangles": 116,
+     "size": [
+      3.3947,
+      3.4439,
+      0.8133
+     ],
+     "offset": [
+      1.6078,
+      -1.6324,
+      0.0134
+     ]
+    }
    },
+   "textures": [
+    "P5_Beam"
+   ],
    "colliders": [],
    "hinges": [],
-   "note": ""
+   "lights": [],
+   "tags": [],
+   "kind": "wood",
+   "attributes": {
+    "Kind": "wood"
+   },
+   "castShadow": true,
+   "note": "corner brace, turn it for the other side"
   },
   {
    "name": "BeamBlackPost",
    "file": "BeamBlackPost.fbx",
-   "planned": true,
    "group": "print shop",
    "size": [
     1.6,
-    18.7,
+    18.72,
     1.6
    ],
+   "low": [
+    -0.8,
+    0.0,
+    -0.8
+   ],
+   "high": [
+    0.8,
+    18.72,
+    0.8
+   ],
+   "foot": 0.0,
+   "triangles": 538,
    "pivot": "middle of the foot",
    "meshes": {
-    "Post": {}
+    "Post": {
+     "set": "P5_Beam",
+     "triangles": 538,
+     "size": [
+      1.6,
+      18.72,
+      1.6
+     ],
+     "offset": [
+      0.0,
+      9.36,
+      0.0
+     ]
+    }
    },
-   "colliders": [],
+   "textures": [
+    "P5_Beam"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      9.4,
+      0.0
+     ],
+     "size": [
+      1.3,
+      18.8,
+      1.3
+     ],
+     "yaw": 0
+    }
+   ],
    "hinges": [],
-   "note": "under a beam at 20 high"
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "kind": "wood",
+   "attributes": {
+    "Kind": "wood"
+   },
+   "castShadow": true,
+   "note": "for a room of 20: stands under BeamBlack (upper end 18.72)"
   },
   {
    "name": "CalendarFriday",
    "file": "CalendarFriday.fbx",
-   "planned": true,
    "group": "print shop",
    "size": [
-    1.3,
-    1.9,
-    0.06
+    1.31,
+    1.9457,
+    0.07
    ],
+   "low": [
+    -0.655,
+    -0.954,
+    -0.005
+   ],
+   "high": [
+    0.655,
+    0.9917,
+    0.065
+   ],
+   "foot": -0.954,
+   "triangles": 138,
    "pivot": "middle at the wall (+z = room)",
    "meshes": {
-    "Page": {}
+    "Page": {
+     "set": "P5_Paper",
+     "triangles": 138,
+     "size": [
+      1.31,
+      1.9457,
+      0.07
+     ],
+     "offset": [
+      0.0,
+      0.0188,
+      0.03
+     ]
+    }
    },
+   "textures": [
+    "P5_Paper"
+   ],
    "colliders": [],
    "hinges": [],
-   "note": "Fridays 2 9 16 23 crossed out, the 30th empty"
+   "lights": [],
+   "tags": [],
+   "kind": "cardboard",
+   "attributes": {
+    "Kind": "cardboard"
+   },
+   "castShadow": true,
+   "note": "Fridays 2 9 16 23 crossed out, the 30th is empty. Hang the middle 4.6 high, seen from the safe"
   },
   {
    "name": "CalendarShop",
    "file": "CalendarShop.fbx",
-   "planned": true,
    "group": "print shop",
    "size": [
-    1.3,
-    1.9,
-    0.06
+    1.31,
+    1.9457,
+    0.07
    ],
+   "low": [
+    -0.655,
+    -0.954,
+    -0.005
+   ],
+   "high": [
+    0.655,
+    0.9917,
+    0.065
+   ],
+   "foot": -0.954,
+   "triangles": 138,
    "pivot": "middle at the wall (+z = room)",
    "meshes": {
-    "Page": {}
+    "Page": {
+     "set": "P5_Paper",
+     "triangles": 138,
+     "size": [
+      1.31,
+      1.9457,
+      0.07
+     ],
+     "offset": [
+      0.0,
+      0.0188,
+      0.03
+     ]
+    }
    },
+   "textures": [
+    "P5_Paper"
+   ],
    "colliders": [],
    "hinges": [],
-   "note": "the own calendar of the shop, stopped on the 9th"
+   "lights": [],
+   "tags": [],
+   "kind": "cardboard",
+   "attributes": {
+    "Kind": "cardboard"
+   },
+   "castShadow": true,
+   "note": "the shop's own calendar: every day struck out up to the eighth, then nothing. Hang it beside the press or the type cabinet"
   },
   {
    "name": "CameraBox",
    "file": "CameraBox.fbx",
-   "planned": true,
    "group": "print shop",
    "size": [
-    1.6,
-    2.2,
-    0.7
+    1.665,
+    3.4,
+    0.79
    ],
+   "low": [
+    -0.865,
+    -1.1,
+    0.0
+   ],
+   "high": [
+    0.8,
+    2.3,
+    0.79
+   ],
+   "foot": -1.1,
+   "triangles": 1148,
    "pivot": "middle at the wall (+z = room)",
    "meshes": {
-    "Box": {},
-    "Door": {},
-    "Led": {},
-    "LedBad": {}
+    "Box": {
+     "set": "P5_Metal",
+     "triangles": 720,
+     "size": [
+      1.665,
+      3.4,
+      0.665
+     ],
+     "offset": [
+      -0.0325,
+      0.6,
+      0.3325
+     ]
+    },
+    "Door": {
+     "set": "P5_Metal",
+     "triangles": 348,
+     "size": [
+      1.6,
+      2.2,
+      0.158
+     ],
+     "offset": [
+      0.0,
+      0.0,
+      0.711
+     ]
+    },
+    "Led": {
+     "color": [
+      90,
+      230,
+      120
+     ],
+     "material": "Neon",
+     "glow": 4,
+     "triangles": 40,
+     "size": [
+      0.1,
+      0.1,
+      0.09
+     ],
+     "offset": [
+      0.3,
+      -0.62,
+      0.145
+     ]
+    },
+    "LedBad": {
+     "color": [
+      235,
+      60,
+      46
+     ],
+     "material": "Neon",
+     "glow": 4,
+     "triangles": 40,
+     "size": [
+      0.1,
+      0.1,
+      0.09
+     ],
+     "offset": [
+      0.52,
+      -0.62,
+      0.145
+     ]
+    }
    },
-   "colliders": [],
-   "hinges": [],
-   "note": "hang the middle 4.2 high"
+   "textures": [
+    "P5_Metal"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.0,
+      0.34
+     ],
+     "size": [
+      1.6,
+      2.2,
+      0.68
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Door",
+     "at": [
+      -0.82,
+      0.0,
+      0.64
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      -125
+     ],
+     "note": "hinge on the left"
+    }
+   ],
+   "lights": [],
+   "tags": [],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal"
+   },
+   "castShadow": true,
+   "note": "hang the middle 4.2 high. LedBad shows only after a mistake"
   },
   {
    "name": "DrainFoot",
    "file": "DrainFoot.fbx",
-   "planned": true,
    "group": "print shop",
    "size": [
-    0.7,
-    1.6,
-    1.0
+    0.51,
+    1.5831,
+    0.8707
    ],
-   "pivot": "foot, at the wall",
+   "low": [
+    -0.255,
+    0.0169,
+    0.1775
+   ],
+   "high": [
+    0.255,
+    1.6,
+    1.0482
+   ],
+   "foot": 0.0169,
+   "triangles": 214,
+   "pivot": "foot, at the wall (+z = away from the wall)",
    "meshes": {
-    "Pipe": {}
+    "Pipe": {
+     "set": "P5_Metal",
+     "triangles": 214,
+     "size": [
+      0.51,
+      1.5831,
+      0.8707
+     ],
+     "offset": [
+      0.0,
+      0.8084,
+      0.6128
+     ]
+    }
    },
-   "colliders": [],
+   "textures": [
+    "P5_Metal"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.8,
+      0.55
+     ],
+     "size": [
+      0.5,
+      1.6,
+      0.9
+     ],
+     "yaw": 0
+    }
+   ],
    "hinges": [],
-   "note": ""
+   "lights": [],
+   "tags": [],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal"
+   },
+   "castShadow": true,
+   "note": "under the first DrainPipe"
   },
   {
    "name": "DrainPipe",
    "file": "DrainPipe.fbx",
-   "planned": true,
    "group": "print shop",
    "size": [
-    0.7,
+    0.51,
     10.0,
-    0.8
+    0.6625
    ],
-   "pivot": "foot, at the wall",
+   "low": [
+    -0.255,
+    0.0,
+    0.0
+   ],
+   "high": [
+    0.255,
+    10.0,
+    0.6625
+   ],
+   "foot": 0.0,
+   "triangles": 532,
+   "pivot": "foot, at the wall (+z = away from the wall)",
    "meshes": {
-    "Pipe": {}
+    "Pipe": {
+     "set": "P5_Metal",
+     "triangles": 532,
+     "size": [
+      0.51,
+      10.0,
+      0.6625
+     ],
+     "offset": [
+      0.0,
+      5.0,
+      0.3313
+     ]
+    }
    },
-   "colliders": [],
+   "textures": [
+    "P5_Metal"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      5.0,
+      0.42
+     ],
+     "size": [
+      0.44,
+      10.0,
+      0.5
+     ],
+     "yaw": 0
+    }
+   ],
    "hinges": [],
-   "note": "one length = 10, put them on top of each other"
+   "lights": [],
+   "tags": [],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal"
+   },
+   "castShadow": true,
+   "note": "one length = 10, put them on top of each other without a gap. Holds at 1.0 3.2 6.0 8.4: hands and feet of the climber"
   },
   {
    "name": "DrainTop",
    "file": "DrainTop.fbx",
-   "planned": true,
    "group": "print shop",
    "size": [
-    1.5,
+    1.42,
     1.8,
-    1.1
+    0.99
    ],
-   "pivot": "foot, at the wall",
+   "low": [
+    -0.71,
+    0.0,
+    0.0
+   ],
+   "high": [
+    0.71,
+    1.8,
+    0.99
+   ],
+   "foot": 0.0,
+   "triangles": 250,
+   "pivot": "foot, at the wall (+z = away from the wall)",
    "meshes": {
-    "Pipe": {}
+    "Pipe": {
+     "set": "P5_Metal",
+     "triangles": 250,
+     "size": [
+      1.42,
+      1.8,
+      0.99
+     ],
+     "offset": [
+      0.0,
+      0.9,
+      0.495
+     ]
+    }
    },
-   "colliders": [],
+   "textures": [
+    "P5_Metal"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.2,
+      0.5
+     ],
+     "size": [
+      1.4,
+      1.2,
+      1.0
+     ],
+     "yaw": 0
+    }
+   ],
    "hinges": [],
-   "note": "box under the gutter"
+   "lights": [],
+   "tags": [],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal"
+   },
+   "castShadow": true,
+   "note": "on the last DrainPipe, under the gutter"
   },
   {
    "name": "DryingRack",
    "file": "DryingRack.fbx",
-   "planned": true,
    "group": "print shop",
    "size": [
-    3.6,
-    5.6,
-    2.8
+    3.32,
+    5.4,
+    2.7853
    ],
+   "low": [
+    -1.66,
+    0.0,
+    -1.3927
+   ],
+   "high": [
+    1.66,
+    5.4,
+    1.3927
+   ],
+   "foot": 0.0,
+   "triangles": 1187,
    "pivot": "middle of the foot",
    "meshes": {
-    "Rack": {},
-    "Sheets": {}
+    "Rack": {
+     "set": "P5_Wood",
+     "triangles": 1067,
+     "size": [
+      3.32,
+      5.4,
+      2.7853
+     ],
+     "offset": [
+      0.0,
+      2.7,
+      0.0
+     ]
+    },
+    "Sheets": {
+     "set": "P5_Paper",
+     "triangles": 120,
+     "size": [
+      2.8646,
+      4.414,
+      2.2811
+     ],
+     "offset": [
+      0.0211,
+      2.795,
+      -0.0051
+     ]
+    }
    },
-   "colliders": [],
+   "textures": [
+    "P5_Paper",
+    "P5_Wood"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      2.75,
+      0.0
+     ],
+     "size": [
+      3.4,
+      5.5,
+      2.7
+     ],
+     "yaw": 0
+    }
+   ],
    "hinges": [],
-   "note": "rack for wet prints"
+   "lights": [],
+   "tags": [],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal"
+   },
+   "castShadow": true,
+   "note": "wet prints dry here"
   },
   {
    "name": "EnvelopeShelf",
    "file": "EnvelopeShelf.fbx",
-   "planned": true,
    "group": "print shop",
    "size": [
-    8.4,
-    6.6,
-    1.4
+    8.62,
+    5.74,
+    1.54
    ],
-   "pivot": "middle of the foot, back at the wall",
+   "low": [
+    -4.31,
+    0.0,
+    -0.07
+   ],
+   "high": [
+    4.31,
+    5.74,
+    1.47
+   ],
+   "foot": 0.0,
+   "triangles": 2352,
+   "pivot": "middle of the foot, back at the wall (+z = room)",
    "meshes": {
-    "Shelf": {},
-    "Envelopes": {},
-    "PrintShop": {},
-    "Cards": {}
+    "Shelf": {
+     "set": "P5_Wood",
+     "triangles": 776,
+     "size": [
+      8.62,
+      5.74,
+      1.54
+     ],
+     "offset": [
+      0.0,
+      2.87,
+      0.7
+     ]
+    },
+    "Envelopes": {
+     "set": "P5_Paper",
+     "triangles": 1410,
+     "size": [
+      8.0122,
+      4.8492,
+      1.0614
+     ],
+     "offset": [
+      0.0118,
+      3.2446,
+      0.4901
+     ]
+    },
+    "PrintShop": {
+     "set": "P5_Paper",
+     "triangles": 96,
+     "size": [
+      1.0343,
+      0.479,
+      0.7732
+     ],
+     "offset": [
+      -0.0027,
+      3.201,
+      0.3858
+     ]
+    },
+    "Cards": {
+     "set": "P5_Paper",
+     "triangles": 70,
+     "size": [
+      7.74,
+      4.54,
+      0.0
+     ],
+     "offset": [
+      0.0,
+      2.82,
+      1.335
+     ]
+    }
    },
-   "colliders": [],
+   "textures": [
+    "P5_Paper",
+    "P5_Wood"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      3.3,
+      0.68
+     ],
+     "size": [
+      8.6,
+      6.6,
+      1.36
+     ],
+     "yaw": 0
+    }
+   ],
    "hinges": [],
-   "note": "7 x 5 pigeonholes with names"
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "kind": "wood",
+   "attributes": {
+    "Kind": "wood"
+   },
+   "castShadow": true,
+   "note": "7 x 5 fields with name cards. PrintShop = eight envelopes in the field PRINT SHOP (3rd row, middle, x 0, y 3.0). The field GARAGE is empty, its card is struck out"
   },
   {
    "name": "ImposingTable",
    "file": "ImposingTable.fbx",
-   "planned": true,
    "group": "print shop",
    "size": [
     6.0,
-    2.9,
-    3.4
+    3.29,
+    3.2
    ],
+   "low": [
+    -3.0,
+    0.0,
+    -1.6
+   ],
+   "high": [
+    3.0,
+    3.29,
+    1.6
+   ],
+   "foot": 0.0,
+   "triangles": 934,
    "pivot": "middle of the foot",
    "meshes": {
-    "Table": {}
+    "Table": {
+     "set": "P5_Wood",
+     "triangles": 934,
+     "size": [
+      6.0,
+      3.29,
+      3.2
+     ],
+     "offset": [
+      0.0,
+      1.645,
+      0.0
+     ]
+    }
    },
-   "colliders": [],
+   "textures": [
+    "P5_Wood"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      2.8,
+      0.0
+     ],
+     "size": [
+      6.0,
+      0.5,
+      3.2
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      0.7,
+      0.0
+     ],
+     "size": [
+      5.6,
+      1.1,
+      2.8
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      -2.68,
+      1.4,
+      0.0
+     ],
+     "size": [
+      0.5,
+      2.8,
+      3.0
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      2.68,
+      1.4,
+      0.0
+     ],
+     "size": [
+      0.5,
+      2.8,
+      3.0
+     ],
+     "yaw": 0
+    }
+   ],
    "hinges": [],
-   "note": "stone table, cover"
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "kind": "stone",
+   "attributes": {
+    "Kind": "stone"
+   },
+   "castShadow": true,
+   "note": "stone table for making up the pages"
   },
   {
    "name": "InkCans",
    "file": "InkCans.fbx",
-   "planned": true,
    "group": "print shop",
    "size": [
-    1.8,
-    0.9,
-    1.2
+    1.9509,
+    1.5191,
+    1.3681
    ],
+   "low": [
+    -0.9045,
+    0.0,
+    -0.7
+   ],
+   "high": [
+    1.0463,
+    1.5191,
+    0.6681
+   ],
+   "foot": 0.0,
+   "triangles": 1278,
    "pivot": "middle of the foot",
    "meshes": {
-    "Cans": {}
+    "Cans": {
+     "set": "P5_Wood",
+     "triangles": 1278,
+     "size": [
+      1.9509,
+      1.5191,
+      1.3681
+     ],
+     "offset": [
+      0.0709,
+      0.7595,
+      -0.016
+     ]
+    }
    },
-   "colliders": [],
+   "textures": [
+    "P5_Wood"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.5,
+      -0.05
+     ],
+     "size": [
+      1.7,
+      1.0,
+      1.2
+     ],
+     "yaw": 0
+    }
+   ],
    "hinges": [],
-   "note": ""
+   "lights": [],
+   "tags": [],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal"
+   },
+   "castShadow": true,
+   "note": "tins of blue ink: the same blue as the press and the name on the wall"
   },
   {
    "name": "LampPress",
    "file": "LampPress.fbx",
-   "planned": true,
    "group": "print shop",
    "size": [
-    3.2,
-    12.0,
-    3.2
+    3.3,
+    12.6,
+    3.3
    ],
+   "low": [
+    -1.65,
+    -12.6,
+    -1.65
+   ],
+   "high": [
+    1.65,
+    0.0,
+    1.65
+   ],
+   "foot": -12.6,
+   "triangles": 1498,
    "pivot": "the ceiling hook, 0 = ceiling",
    "meshes": {
-    "Hook": {},
-    "Swing": {},
-    "Bulb": {}
+    "Hook": {
+     "set": "P5_Metal",
+     "triangles": 194,
+     "size": [
+      0.72,
+      0.8192,
+      0.7019
+     ],
+     "offset": [
+      0.0,
+      -0.4096,
+      0.0
+     ]
+    },
+    "Swing": {
+     "set": "P5_Metal",
+     "triangles": 1150,
+     "size": [
+      3.3,
+      11.8802,
+      3.3
+     ],
+     "offset": [
+      0.0,
+      -6.6599,
+      0.0
+     ]
+    },
+    "Bulb": {
+     "color": [
+      255,
+      226,
+      170
+     ],
+     "material": "Neon",
+     "glow": 4,
+     "triangles": 154,
+     "size": [
+      0.52,
+      0.56,
+      0.507
+     ],
+     "offset": [
+      0.0,
+      -12.22,
+      0.0
+     ]
+    }
    },
+   "textures": [
+    "P5_Metal"
+   ],
    "colliders": [],
-   "hinges": [],
-   "note": "Swing and Bulb turn round (0,0,0), swing 1.85 s"
+   "hinges": [
+    {
+     "mesh": "Swing",
+     "at": [
+      0.0,
+      -0.72,
+      0.0
+     ],
+     "with": [
+      "Bulb"
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "kind": "swing",
+     "open": [
+      -24,
+      24
+     ],
+     "note": "one swing to and fro = 1.85 s; take also a little of the x axis. Works as one body: rotate all but Hook"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      -12.5,
+      0.0
+     ],
+     "kind": "spot",
+     "dir": [
+      0,
+      -1,
+      0
+     ],
+     "angle": 118,
+     "range": 42,
+     "color": [
+      255,
+      214,
+      150
+     ]
+    }
+   ],
+   "tags": [],
+   "kind": "lamp",
+   "attributes": {
+    "Kind": "lamp"
+   },
+   "castShadow": true,
+   "note": "rim 12.6 under the hook: 7.4 high in a room of 20. The big hand reaches it. For a lower or higher ceiling scale the y of the whole model"
   },
   {
    "name": "MainSwitch",
    "file": "MainSwitch.fbx",
-   "planned": true,
    "group": "print shop",
    "size": [
-    1.7,
-    3.6,
-    1.2
+    2.1074,
+    4.35,
+    1.3111
    ],
-   "pivot": "middle at the wall (+z = room), middle of the box",
+   "low": [
+    -1.0537,
+    -1.9,
+    0.0
+   ],
+   "high": [
+    1.0537,
+    2.45,
+    1.3111
+   ],
+   "foot": -1.9,
+   "triangles": 1308,
+   "pivot": "middle of the box at the wall (+z = room)",
    "meshes": {
-    "Box": {},
-    "Lever": {},
-    "Lamp": {}
+    "Box": {
+     "set": "P5_Metal",
+     "triangles": 886,
+     "size": [
+      1.84,
+      4.35,
+      0.76
+     ],
+     "offset": [
+      0.0,
+      0.275,
+      0.38
+     ]
+    },
+    "Lever": {
+     "set": "P5_Metal",
+     "triangles": 382,
+     "size": [
+      2.1074,
+      1.476,
+      1.1037
+     ],
+     "offset": [
+      0.0,
+      0.388,
+      0.7592
+     ]
+    },
+    "Lamp": {
+     "color": [
+      255,
+      96,
+      60
+     ],
+     "material": "Neon",
+     "glow": 4,
+     "triangles": 40,
+     "size": [
+      0.15,
+      0.15,
+      0.08
+     ],
+     "offset": [
+      0.5,
+      0.92,
+      0.72
+     ]
+    }
    },
-   "colliders": [],
-   "hinges": [],
-   "note": "hang the middle 4.2 high; Lever: up = on"
+   "textures": [
+    "P5_Metal"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.0,
+      0.33
+     ],
+     "size": [
+      1.8,
+      2.6,
+      0.66
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Lever",
+     "at": [
+      0.0,
+      -0.2,
+      0.35
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      110
+     ],
+     "note": "built = up = ON. 110 = down = OFF, quick with a hard stop (.18 s)"
+    }
+   ],
+   "lights": [],
+   "tags": [],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal"
+   },
+   "castShadow": true,
+   "note": "hang the middle 4.3 high. Lamp: Neon while the power is on, dark glass when off. Pipes go 1.2 up and .8 down from the box"
   },
   {
    "name": "NameWall",
    "file": "NameWall.fbx",
-   "planned": true,
    "group": "print shop",
    "size": [
-    12.4,
-    5.0,
-    0.2
+    13.1,
+    5.39,
+    0.44
    ],
-   "pivot": "foot, at the wall",
+   "low": [
+    -6.55,
+    -0.19,
+    0.0
+   ],
+   "high": [
+    6.55,
+    5.2,
+    0.44
+   ],
+   "foot": -0.19,
+   "triangles": 144,
+   "pivot": "foot, at the wall (+z = away from the wall)",
    "meshes": {
-    "Frame": {},
-    "Painted": {},
-    "Half": {},
-    "Readable": {}
+    "Frame": {
+     "set": "P5_Front",
+     "triangles": 138,
+     "size": [
+      13.1,
+      5.39,
+      0.44
+     ],
+     "offset": [
+      0.0,
+      2.505,
+      0.22
+     ]
+    },
+    "Painted": {
+     "set": "P5_NamePainted",
+     "triangles": 2,
+     "size": [
+      12.0,
+      4.5,
+      0.0
+     ],
+     "offset": [
+      0.0,
+      2.6,
+      0.075
+     ]
+    },
+    "Half": {
+     "set": "P5_NameHalf",
+     "triangles": 2,
+     "size": [
+      12.0,
+      4.5,
+      0.0
+     ],
+     "offset": [
+      0.0,
+      2.6,
+      0.062
+     ]
+    },
+    "Readable": {
+     "set": "P5_NameReadable",
+     "triangles": 2,
+     "size": [
+      12.0,
+      4.5,
+      0.0
+     ],
+     "offset": [
+      0.0,
+      2.6,
+      0.05
+     ]
+    }
    },
-   "colliders": [],
+   "textures": [
+    "P5_Front",
+    "P5_NameHalf",
+    "P5_NamePainted",
+    "P5_NameReadable"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      2.6,
+      0.1
+     ],
+     "size": [
+      12.7,
+      5.2,
+      0.2
+     ],
+     "yaw": 0
+    }
+   ],
    "hinges": [],
-   "note": "show one of the three; foot 1.2 above the ground"
+   "lights": [],
+   "tags": [],
+   "kind": "stone",
+   "attributes": {
+    "Kind": "stone"
+   },
+   "castShadow": true,
+   "note": "three states of the same wall: show one, hide two. Painted -> Half -> Readable while he wipes; soft change = tween Transparency of the upper one. Hang the foot 1.5 to 2 above the ground: letters are 1.0 high at y + 2.7, light from above left",
+   "either": [
+    "Painted",
+    "Half",
+    "Readable"
+   ]
   },
   {
    "name": "PaperPallet",
    "file": "PaperPallet.fbx",
-   "planned": true,
    "group": "print shop",
    "size": [
-    4.2,
-    3.2,
-    3.4
+    4.2066,
+    3.66,
+    3.3
    ],
+   "low": [
+    -2.05,
+    0.0,
+    -1.65
+   ],
+   "high": [
+    2.1566,
+    3.66,
+    1.65
+   ],
+   "foot": 0.0,
+   "triangles": 430,
    "pivot": "middle of the foot",
    "meshes": {
-    "Stack": {}
+    "Stack": {
+     "set": "P5_Paper",
+     "triangles": 94,
+     "size": [
+      4.0416,
+      3.23,
+      3.0376
+     ],
+     "offset": [
+      0.1359,
+      2.045,
+      -0.0288
+     ]
+    },
+    "Skid": {
+     "set": "P5_Beam",
+     "triangles": 336,
+     "size": [
+      4.1,
+      0.43,
+      3.3
+     ],
+     "offset": [
+      0.0,
+      0.215,
+      0.0
+     ]
+    }
    },
-   "colliders": [],
+   "textures": [
+    "P5_Beam",
+    "P5_Paper"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.6,
+      0.0
+     ],
+     "size": [
+      4.0,
+      3.2,
+      3.2
+     ],
+     "yaw": 0
+    }
+   ],
    "hinges": [],
-   "note": "cover"
+   "lights": [],
+   "tags": [
+    "cover",
+    "cardboard"
+   ],
+   "kind": "cardboard",
+   "attributes": {
+    "Kind": "cardboard"
+   },
+   "castShadow": true,
+   "note": "low cover, 3.2 high"
   },
   {
    "name": "PaperReam",
    "file": "PaperReam.fbx",
-   "planned": true,
    "group": "print shop",
    "size": [
-    1.2,
-    0.3,
-    1.6
+    1.12,
+    0.32,
+    1.52
    ],
+   "low": [
+    -0.56,
+    0.0,
+    -0.76
+   ],
+   "high": [
+    0.56,
+    0.32,
+    0.76
+   ],
+   "foot": 0.0,
+   "triangles": 42,
    "pivot": "middle of the foot",
    "meshes": {
-    "Ream": {}
+    "Ream": {
+     "set": "P5_Paper",
+     "triangles": 42,
+     "size": [
+      1.12,
+      0.32,
+      1.52
+     ],
+     "offset": [
+      0.0,
+      0.16,
+      0.0
+     ]
+    }
    },
+   "textures": [
+    "P5_Paper"
+   ],
    "colliders": [],
    "hinges": [],
-   "note": ""
+   "lights": [],
+   "tags": [],
+   "kind": "cardboard",
+   "attributes": {
+    "Kind": "cardboard"
+   },
+   "castShadow": true
   },
   {
    "name": "PaperReams",
    "file": "PaperReams.fbx",
-   "planned": true,
    "group": "print shop",
    "size": [
-    2.6,
-    1.5,
-    1.8
+    2.4886,
+    1.295,
+    1.6052
    ],
+   "low": [
+    -1.2338,
+    0.0,
+    -0.7924
+   ],
+   "high": [
+    1.2548,
+    1.295,
+    0.8128
+   ],
+   "foot": 0.0,
+   "triangles": 372,
    "pivot": "middle of the foot",
    "meshes": {
-    "Reams": {}
+    "Reams": {
+     "set": "P5_Paper",
+     "triangles": 372,
+     "size": [
+      2.4886,
+      1.295,
+      1.6052
+     ],
+     "offset": [
+      0.0105,
+      0.6475,
+      0.0102
+     ]
+    }
    },
-   "colliders": [],
+   "textures": [
+    "P5_Paper"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.6,
+      0.0
+     ],
+     "size": [
+      2.4,
+      1.2,
+      1.6
+     ],
+     "yaw": 0
+    }
+   ],
    "hinges": [],
-   "note": ""
+   "lights": [],
+   "tags": [],
+   "kind": "cardboard",
+   "attributes": {
+    "Kind": "cardboard"
+   },
+   "castShadow": true
   },
   {
    "name": "PaperRoll",
    "file": "PaperRoll.fbx",
-   "planned": true,
    "group": "print shop",
    "size": [
-    3.4,
+    3.32,
     2.2,
     2.2
    ],
-   "pivot": "middle of the foot",
+   "low": [
+    -1.66,
+    0.0,
+    -1.1
+   ],
+   "high": [
+    1.66,
+    2.2,
+    1.1
+   ],
+   "foot": 0.0,
+   "triangles": 282,
+   "pivot": "on the floor under the middle, lies along x",
    "meshes": {
-    "Roll": {}
+    "Roll": {
+     "set": "P5_Paper",
+     "triangles": 282,
+     "size": [
+      3.32,
+      2.2,
+      2.2
+     ],
+     "offset": [
+      0.0,
+      1.1,
+      0.0
+     ]
+    }
    },
-   "colliders": [],
+   "textures": [
+    "P5_Paper"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.1,
+      0.0
+     ],
+     "size": [
+      3.32,
+      2.0,
+      1.9
+     ],
+     "yaw": 0
+    }
+   ],
    "hinges": [],
-   "note": "lies along x"
+   "lights": [],
+   "tags": [],
+   "kind": "cardboard",
+   "attributes": {
+    "Kind": "cardboard"
+   },
+   "castShadow": true
   },
   {
    "name": "PaperRolls",
    "file": "PaperRolls.fbx",
-   "planned": true,
    "group": "print shop",
    "size": [
-    3.6,
-    3.9,
-    4.6
+    3.56,
+    4.3832,
+    5.1765
    ],
-   "pivot": "middle of the foot",
+   "low": [
+    -1.76,
+    0.0,
+    -2.22
+   ],
+   "high": [
+    1.8,
+    4.3832,
+    2.9565
+   ],
+   "foot": 0.0,
+   "triangles": 846,
+   "pivot": "on the floor under the middle, rolls lie along x",
    "meshes": {
-    "Rolls": {}
+    "Rolls": {
+     "set": "P5_Paper",
+     "triangles": 846,
+     "size": [
+      3.56,
+      4.3832,
+      5.1765
+     ],
+     "offset": [
+      0.02,
+      2.1916,
+      0.3682
+     ]
+    }
    },
-   "colliders": [],
+   "textures": [
+    "P5_Paper"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.1,
+      0.0
+     ],
+     "size": [
+      3.5,
+      2.2,
+      4.3
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      2.9,
+      0.0
+     ],
+     "size": [
+      3.4,
+      2.0,
+      1.9
+     ],
+     "yaw": 0
+    }
+   ],
    "hinges": [],
-   "note": "three rolls, cover"
+   "lights": [],
+   "tags": [
+    "cover",
+    "cardboard"
+   ],
+   "kind": "cardboard",
+   "attributes": {
+    "Kind": "cardboard"
+   },
+   "castShadow": true
   },
   {
    "name": "PistolCase",
    "file": "PistolCase.fbx",
-   "planned": true,
    "group": "print shop",
    "size": [
-    3.0,
-    0.5,
-    1.9
+    2.24,
+    0.528,
+    2.05
    ],
+   "low": [
+    -1.12,
+    0.0,
+    -1.02
+   ],
+   "high": [
+    1.12,
+    0.528,
+    1.03
+   ],
+   "foot": 0.0,
+   "triangles": 806,
    "pivot": "middle of the foot",
    "meshes": {
-    "Box": {},
-    "Lid": {},
-    "Card": {}
+    "Box": {
+     "set": "P5_Metal",
+     "triangles": 538,
+     "size": [
+      2.24,
+      0.3,
+      2.05
+     ],
+     "offset": [
+      0.0,
+      0.15,
+      0.005
+     ]
+    },
+    "Lid": {
+     "set": "P5_Metal",
+     "triangles": 258,
+     "size": [
+      2.16,
+      0.258,
+      2.0153
+     ],
+     "offset": [
+      0.0,
+      0.399,
+      -0.0077
+     ]
+    },
+    "Card": {
+     "set": "P5_Paper",
+     "triangles": 10,
+     "size": [
+      0.7038,
+      0.014,
+      0.4775
+     ],
+     "offset": [
+      0.02,
+      0.128,
+      0.5
+     ]
+    }
    },
-   "colliders": [],
-   "hinges": [],
-   "note": "two places, the right one empty"
+   "textures": [
+    "P5_Metal",
+    "P5_Paper"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.26,
+      0.0
+     ],
+     "size": [
+      2.16,
+      0.52,
+      1.96
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Lid",
+     "at": [
+      0.0,
+      0.305,
+      -0.98
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      -104
+     ],
+     "note": "opens to the back"
+    }
+   ],
+   "lights": [],
+   "tags": [],
+   "kind": "wood",
+   "attributes": {
+    "Kind": "wood"
+   },
+   "castShadow": true,
+   "note": "two places for pistols lying on their side, muzzle to the left (-x), sights to the back: middle (0.0, .20, 0.46) = front, (0.0, .20, -0.38) = back. The black one lies in the back one, the front one is empty, the card lies in it"
   },
   {
    "name": "PlasticCover",
    "file": "PlasticCover.fbx",
-   "planned": true,
    "group": "print shop",
    "size": [
-    5.0,
-    4.0,
-    4.4
+    6.4879,
+    3.6184,
+    5.7191
    ],
+   "low": [
+    -3.3134,
+    0.0399,
+    -2.7868
+   ],
+   "high": [
+    3.1746,
+    3.6583,
+    2.9324
+   ],
+   "foot": 0.0399,
+   "triangles": 2200,
    "pivot": "middle of the foot",
    "meshes": {
-    "Sheet": {}
+    "Sheet": {
+     "set": "P5_Plastic",
+     "alpha": true,
+     "triangles": 2200,
+     "size": [
+      6.4879,
+      3.6184,
+      5.7191
+     ],
+     "offset": [
+      -0.0694,
+      1.8491,
+      0.0728
+     ]
+    }
    },
-   "colliders": [],
+   "textures": [
+    "P5_Plastic"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.75,
+      0.0
+     ],
+     "size": [
+      3.9,
+      3.5,
+      3.0
+     ],
+     "yaw": 0
+    }
+   ],
    "hinges": [],
-   "note": "painters plastic thrown over a pile of paper, cover"
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "kind": "cloth",
+   "attributes": {
+    "Kind": "cloth"
+   },
+   "castShadow": false,
+   "note": "painters' plastic over something 3.7 x 3.2 x 2.8 (PaperPallet stands under it, put it there: you see it through). Low cover"
   },
   {
    "name": "PlasticSheet",
    "file": "PlasticSheet.fbx",
-   "planned": true,
    "group": "print shop",
    "size": [
-    8.0,
-    12.0,
-    0.9
+    8.3,
+    18.7302,
+    0.7207
    ],
-   "pivot": "middle of the upper edge",
+   "low": [
+    -4.15,
+    -12.13,
+    -0.3475
+   ],
+   "high": [
+    4.15,
+    6.6002,
+    0.3731
+   ],
+   "foot": -12.13,
+   "triangles": 1300,
+   "pivot": "middle of the wooden bar, upper edge of the plastic",
    "meshes": {
-    "Sheet": {},
-    "Batten": {}
+    "Sheet": {
+     "set": "P5_Plastic",
+     "alpha": true,
+     "triangles": 1248,
+     "size": [
+      7.9932,
+      12.1,
+      0.7207
+     ],
+     "offset": [
+      0.0091,
+      -6.08,
+      0.0128
+     ]
+    },
+    "Batten": {
+     "color": [
+      112,
+      92,
+      68
+     ],
+     "material": "Wood",
+     "triangles": 12,
+     "size": [
+      8.3,
+      0.16,
+      0.12
+     ],
+     "offset": [
+      0.0,
+      0.05,
+      0.0
+     ]
+    },
+    "Cords": {
+     "color": [
+      150,
+      140,
+      118
+     ],
+     "material": "Fabric",
+     "triangles": 40,
+     "size": [
+      6.4571,
+      6.5006,
+      0.0843
+     ],
+     "offset": [
+      0.0,
+      3.35,
+      0.0179
+     ]
+    }
    },
+   "textures": [
+    "P5_Plastic"
+   ],
    "colliders": [],
    "hinges": [],
-   "note": "translucent, hangs from a beam"
+   "lights": [],
+   "tags": [],
+   "kind": "cloth",
+   "attributes": {
+    "Kind": "cloth"
+   },
+   "castShadow": false,
+   "note": "12 long: hang the bar 12.3 above the floor; Cords go 6.6 up to a beam (leave them away under a low ceiling). You see men behind it as shadows. No collider: give it one that bullets go through if he shall not walk through"
   },
   {
    "name": "PlasticSlit",
    "file": "PlasticSlit.fbx",
-   "planned": true,
    "group": "print shop",
    "size": [
-    8.0,
-    12.0,
-    0.9
+    8.3,
+    18.7299,
+    0.6758
    ],
-   "pivot": "middle of the upper edge",
+   "low": [
+    -4.15,
+    -12.1296,
+    -0.3044
+   ],
+   "high": [
+    4.15,
+    6.6002,
+    0.3715
+   ],
+   "foot": -12.1296,
+   "triangles": 1252,
+   "pivot": "middle of the wooden bar, upper edge of the plastic",
    "meshes": {
-    "Left": {},
-    "Right": {},
-    "Batten": {}
+    "Left": {
+     "set": "P5_Plastic",
+     "alpha": true,
+     "triangles": 624,
+     "size": [
+      4.078,
+      12.0996,
+      0.668
+     ],
+     "offset": [
+      -1.9904,
+      -6.0798,
+      0.0296
+     ]
+    },
+    "Right": {
+     "set": "P5_Plastic",
+     "alpha": true,
+     "triangles": 576,
+     "size": [
+      3.6655,
+      12.0995,
+      0.5788
+     ],
+     "offset": [
+      2.1597,
+      -6.0797,
+      0.0821
+     ]
+    },
+    "Batten": {
+     "color": [
+      112,
+      92,
+      68
+     ],
+     "material": "Wood",
+     "triangles": 12,
+     "size": [
+      8.3,
+      0.16,
+      0.12
+     ],
+     "offset": [
+      0.0,
+      0.05,
+      0.0
+     ]
+    },
+    "Cords": {
+     "color": [
+      150,
+      140,
+      118
+     ],
+     "material": "Fabric",
+     "triangles": 40,
+     "size": [
+      6.4571,
+      6.5006,
+      0.0843
+     ],
+     "offset": [
+      0.0,
+      3.35,
+      0.0179
+     ]
+    }
    },
+   "textures": [
+    "P5_Plastic"
+   ],
    "colliders": [],
-   "hinges": [],
-   "note": "two strips with a way through in the middle, wings may turn"
+   "hinges": [
+    {
+     "mesh": "Left",
+     "at": [
+      -3.9,
+      0.0,
+      0.0
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "kind": "swing",
+     "open": [
+      -14,
+      14
+     ],
+     "note": "pushed aside when somebody goes through, then slowly back"
+    },
+    {
+     "mesh": "Right",
+     "at": [
+      3.9,
+      0.0,
+      0.0
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "kind": "swing",
+     "open": [
+      -14,
+      14
+     ]
+    }
+   ],
+   "lights": [],
+   "tags": [],
+   "kind": "cloth",
+   "attributes": {
+    "Kind": "cloth"
+   },
+   "castShadow": false,
+   "note": "with a slit in the middle to walk through"
   },
   {
    "name": "PressOld",
@@ -529,7 +2252,7 @@
     3.57
    ],
    "foot": 0.0,
-   "triangles": 18943,
+   "triangles": 19035,
    "pivot": "middle of the foot",
    "meshes": {
     "Frame": {
@@ -548,7 +2271,7 @@
     },
     "Tables": {
      "set": "P5_PressTable",
-     "triangles": 2524,
+     "triangles": 2616,
      "size": [
       13.5879,
       7.1537,
@@ -1133,104 +2856,888 @@
    "note": "The old press. Front (+z) = flywheel, gears, lever, step. Sheets go in on the right, over the drum, out on the left. cycle attribute = seconds for one sheet. Belt has no movement of its own: let it shiver .01. Use point for START: (-1.35, 4.2, 2.3). Hidden thing: D + E scratched beside the lever. Sound place (0, 3, 0)"
   },
   {
-   "name": "ShopFrontWhite",
-   "file": "ShopFrontWhite.fbx",
-   "planned": true,
+   "name": "PrintSheet",
+   "file": "PrintSheet.fbx",
    "group": "print shop",
    "size": [
-    20,
-    13,
-    1.6
+    2.5,
+    0.014,
+    2.06
    ],
-   "pivot": "middle of the foot, back at the wall",
+   "low": [
+    -1.25,
+    -0.007,
+    -1.03
+   ],
+   "high": [
+    1.25,
+    0.007,
+    1.03
+   ],
+   "foot": -0.007,
+   "triangles": 12,
+   "pivot": "middle",
    "meshes": {
-    "Front": {},
-    "Door": {},
-    "Glass": {}
+    "Sheet": {
+     "set": "P5_Paper",
+     "triangles": 12,
+     "size": [
+      2.5,
+      0.014,
+      2.06
+     ],
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
    },
+   "textures": [
+    "P5_Paper"
+   ],
    "colliders": [],
    "hinges": [],
-   "note": "the front of the shop, +z = street"
+   "lights": [],
+   "tags": [],
+   "kind": "cardboard",
+   "attributes": {
+    "Kind": "cardboard"
+   },
+   "castShadow": true,
+   "note": "one printed sheet: on the floor, on the pile, on a line"
+  },
+  {
+   "name": "ShopFrontWhite",
+   "file": "ShopFrontWhite.fbx",
+   "group": "print shop",
+   "size": [
+    19.94,
+    13.02,
+    1.6
+   ],
+   "low": [
+    -9.97,
+    0.0,
+    -0.04
+   ],
+   "high": [
+    9.97,
+    13.02,
+    1.56
+   ],
+   "foot": 0.0,
+   "triangles": 3398,
+   "pivot": "middle of the foot, back at the wall (+z = street)",
+   "meshes": {
+    "Front": {
+     "set": "P5_Front",
+     "triangles": 2906,
+     "size": [
+      19.94,
+      13.02,
+      1.6
+     ],
+     "offset": [
+      0.0,
+      6.51,
+      0.76
+     ]
+    },
+    "Glass": {
+     "set": "P5_Front",
+     "triangles": 8,
+     "size": [
+      17.1,
+      6.875,
+      0.06
+     ],
+     "offset": [
+      -0.1,
+      6.1625,
+      0.44
+     ]
+    },
+    "Door": {
+     "set": "P5_Front",
+     "triangles": 484,
+     "size": [
+      4.3,
+      8.14,
+      0.82
+     ],
+     "offset": [
+      6.26,
+      4.29,
+      0.39
+     ]
+    }
+   },
+   "textures": [
+    "P5_Front"
+   ],
+   "colliders": [
+    {
+     "at": [
+      -3.4,
+      6.5,
+      0.45
+     ],
+     "size": [
+      13.2,
+      13.0,
+      0.9
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      9.28,
+      6.5,
+      0.45
+     ],
+     "size": [
+      1.1,
+      13.0,
+      0.9
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      6.25,
+      10.9,
+      0.45
+     ],
+     "size": [
+      4.6,
+      4.4,
+      0.9
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Door",
+     "at": [
+      4.16,
+      0.0,
+      0.5
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      -95
+     ],
+     "collider": {
+      "at": [
+       6.25,
+       4.3,
+       0.39
+      ],
+      "size": [
+       4.3,
+       8.1,
+       0.3
+      ]
+     },
+     "note": "opens to the street, hinge on the left; make it 95 to open to the inside"
+    }
+   ],
+   "lights": [],
+   "tags": [],
+   "kind": "wood",
+   "attributes": {
+    "Kind": "wood"
+   },
+   "castShadow": true,
+   "note": "the closed print shop: windows rubbed white from the inside, the blue name comes through the white of the board. Way in 4.2 x 8.1. Behind the glass nothing is seen: no room needed"
   },
   {
    "name": "Skylight",
    "file": "Skylight.fbx",
-   "planned": true,
    "group": "print shop",
    "size": [
-    6.2,
-    1.4,
-    8.4
+    6.1,
+    3.3526,
+    8.3
    ],
-   "pivot": "middle of the hole, on the roof",
+   "low": [
+    -3.05,
+    -1.2,
+    -4.15
+   ],
+   "high": [
+    3.05,
+    2.1526,
+    4.15
+   ],
+   "foot": -1.2,
+   "triangles": 986,
+   "pivot": "middle of the hole, y 0 = upper side of the roof",
    "meshes": {
-    "Frame": {},
-    "WingA": {},
-    "WingB": {},
-    "GlassA": {},
-    "GlassB": {}
+    "Frame": {
+     "set": "P5_Beam",
+     "triangles": 188,
+     "size": [
+      6.1,
+      3.3,
+      8.3
+     ],
+     "offset": [
+      0.0,
+      0.45,
+      0.0
+     ]
+    },
+    "WingA": {
+     "set": "P5_Beam",
+     "triangles": 422,
+     "size": [
+      5.33,
+      1.6819,
+      3.8083
+     ],
+     "offset": [
+      0.0,
+      1.3117,
+      1.9248
+     ]
+    },
+    "GlassA": {
+     "color": [
+      120,
+      134,
+      138
+     ],
+     "material": "Glass",
+     "transparency": 0.55,
+     "triangles": 12,
+     "size": [
+      5.2,
+      1.0707,
+      3.668
+     ],
+     "offset": [
+      0.0,
+      1.5663,
+      1.9275
+     ]
+    },
+    "WingB": {
+     "set": "P5_Beam",
+     "triangles": 352,
+     "size": [
+      5.33,
+      1.1973,
+      3.8083
+     ],
+     "offset": [
+      0.0,
+      1.554,
+      -1.9248
+     ]
+    },
+    "GlassB": {
+     "color": [
+      120,
+      134,
+      138
+     ],
+     "material": "Glass",
+     "transparency": 0.55,
+     "triangles": 12,
+     "size": [
+      5.2,
+      1.0707,
+      3.668
+     ],
+     "offset": [
+      0.0,
+      1.5663,
+      -1.9275
+     ]
+    }
    },
-   "colliders": [],
-   "hinges": [],
-   "note": "hole 5.2 x 7.4; WingA opens"
+   "textures": [
+    "P5_Beam"
+   ],
+   "colliders": [
+    {
+     "at": [
+      -2.85,
+      0.45,
+      0.0
+     ],
+     "size": [
+      0.5,
+      0.9,
+      8.2
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      2.85,
+      0.45,
+      0.0
+     ],
+     "size": [
+      0.5,
+      0.9,
+      8.2
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      0.45,
+      3.95
+     ],
+     "size": [
+      5.2,
+      0.9,
+      0.5
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      0.45,
+      -3.95
+     ],
+     "size": [
+      5.2,
+      0.9,
+      0.5
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "WingA",
+     "at": [
+      0.0,
+      2.1,
+      0.0
+     ],
+     "with": [
+      "GlassA"
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      -112
+     ],
+     "collider": {
+      "at": [
+       0,
+       1.55,
+       1.9
+      ],
+      "size": [
+       5.2,
+       0.3,
+       3.9
+      ]
+     },
+     "note": "the wing at +z folds up over the ridge; the way down is 5.2 x 3.7"
+    }
+   ],
+   "lights": [],
+   "tags": [],
+   "kind": "glass",
+   "attributes": {
+    "Kind": "glass"
+   },
+   "castShadow": true,
+   "note": "hole in the roof 5.2 x 7.4; the frame goes 1.2 down into it (thickness of the roof). The wing at -z stays shut: give it a box ((0, 1.55, -1.9), (5.2, .3, 3.9))"
   },
   {
    "name": "TypeCabinet",
    "file": "TypeCabinet.fbx",
-   "planned": true,
    "group": "print shop",
    "size": [
     4.6,
-    4.4,
-    2.4
+    4.3396,
+    2.3638
    ],
+   "low": [
+    -2.3,
+    0.0,
+    -1.1538
+   ],
+   "high": [
+    2.3,
+    4.3396,
+    1.21
+   ],
+   "foot": 0.0,
+   "triangles": 1365,
    "pivot": "middle of the foot",
    "meshes": {
-    "Cabinet": {},
-    "Drawer": {}
+    "Cabinet": {
+     "set": "P5_Wood",
+     "triangles": 1111,
+     "size": [
+      4.6,
+      4.3396,
+      2.3638
+     ],
+     "offset": [
+      0.0,
+      2.1698,
+      0.0281
+     ]
+    },
+    "Drawer": {
+     "set": "P5_Wood",
+     "triangles": 254,
+     "size": [
+      4.224,
+      0.28,
+      1.945
+     ],
+     "offset": [
+      0.0,
+      2.36,
+      0.1825
+     ]
+    }
    },
-   "colliders": [],
-   "hinges": [],
-   "note": "cabinet with cases of letters"
+   "textures": [
+    "P5_Wood"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.95,
+      0.0
+     ],
+     "size": [
+      4.6,
+      3.9,
+      2.3
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Drawer",
+     "at": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "kind": "slide",
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "open": [
+      0,
+      1.5
+     ],
+     "note": "a case of letters that comes out"
+    }
+   ],
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "kind": "wood",
+   "attributes": {
+    "Kind": "wood"
+   },
+   "castShadow": true,
+   "note": "low cover 3.45 high at the front"
   },
   {
    "name": "TypeCase",
    "file": "TypeCase.fbx",
-   "planned": true,
    "group": "print shop",
    "size": [
-    3.0,
+    3.2,
     0.2,
-    1.8
+    1.945
    ],
+   "low": [
+    -1.6,
+    0.0,
+    -0.95
+   ],
+   "high": [
+    1.6,
+    0.2,
+    0.995
+   ],
+   "foot": 0.0,
+   "triangles": 254,
    "pivot": "middle of the foot",
    "meshes": {
-    "Case": {}
+    "Case": {
+     "set": "P5_Wood",
+     "triangles": 254,
+     "size": [
+      3.2,
+      0.2,
+      1.945
+     ],
+     "offset": [
+      0.0,
+      0.1,
+      0.0225
+     ]
+    }
    },
-   "colliders": [],
+   "textures": [
+    "P5_Wood"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.1,
+      0.0
+     ],
+     "size": [
+      3.2,
+      0.2,
+      1.9
+     ],
+     "yaw": 0
+    }
+   ],
    "hinges": [],
-   "note": "one drawer of letters"
+   "lights": [],
+   "tags": [],
+   "kind": "wood",
+   "attributes": {
+    "Kind": "wood"
+   },
+   "castShadow": true
   },
   {
    "name": "WallPhone",
    "file": "WallPhone.fbx",
-   "planned": true,
    "group": "print shop",
    "size": [
-    1.0,
-    1.7,
-    0.6
+    1.2778,
+    3.06,
+    0.6289
    ],
+   "low": [
+    -0.7222,
+    -2.2,
+    0.0
+   ],
+   "high": [
+    0.5556,
+    0.86,
+    0.6289
+   ],
+   "foot": -2.2,
+   "triangles": 1844,
    "pivot": "middle at the wall (+z = room)",
    "meshes": {
-    "Body": {},
-    "Handset": {},
-    "Cord": {},
-    "Dial": {}
+    "Body": {
+     "set": "P5_Metal",
+     "triangles": 408,
+     "size": [
+      1.08,
+      3.06,
+      0.455
+     ],
+     "offset": [
+      0.0,
+      -0.67,
+      0.2275
+     ]
+    },
+    "Dial": {
+     "set": "P5_Metal",
+     "triangles": 720,
+     "size": [
+      0.5847,
+      0.524,
+      0.055
+     ],
+     "offset": [
+      0.0304,
+      -0.22,
+      0.3875
+     ]
+    },
+    "Handset": {
+     "set": "P5_Metal",
+     "triangles": 308,
+     "size": [
+      1.1112,
+      0.3022,
+      0.3422
+     ],
+     "offset": [
+      0.0,
+      0.62,
+      0.4578
+     ]
+    },
+    "Cord": {
+     "set": "P5_Metal",
+     "triangles": 408,
+     "size": [
+      0.4469,
+      1.1729,
+      0.3867
+     ],
+     "offset": [
+      -0.4987,
+      -0.0578,
+      0.2984
+     ]
+    }
    },
-   "colliders": [],
-   "hinges": [],
-   "note": "hang the middle 4.3 high"
+   "textures": [
+    "P5_Metal"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.0,
+      0.2
+     ],
+     "size": [
+      1.08,
+      1.72,
+      0.4
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Dial",
+     "at": [
+      0.0,
+      -0.22,
+      0.36
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      -300
+     ],
+     "note": "finger hole to the stop"
+    },
+    {
+     "mesh": "Handset",
+     "at": [
+      0.0,
+      0.6,
+      0.5
+     ],
+     "with": [
+      "Cord"
+     ],
+     "kind": "slide",
+     "axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "open": [
+      0,
+      0.5
+     ],
+     "note": "taken off: hide Cord and Handset, he holds it in the hand. Rings: shiver Handset .01"
+    }
+   ],
+   "lights": [],
+   "tags": [],
+   "kind": "plastic",
+   "attributes": {
+    "Kind": "plastic"
+   },
+   "castShadow": true,
+   "note": "hang the middle 4.4 high; cable goes 2.2 down. On the dial somebody wrote: don't pick up"
   }
- ]
+ ],
+ "groups": {
+  "print shop": [
+   "BeamBlack10",
+   "BeamBlack20",
+   "BeamBlackBrace",
+   "BeamBlackPost",
+   "CalendarFriday",
+   "CalendarShop",
+   "CameraBox",
+   "DrainFoot",
+   "DrainPipe",
+   "DrainTop",
+   "DryingRack",
+   "EnvelopeShelf",
+   "ImposingTable",
+   "InkCans",
+   "LampPress",
+   "MainSwitch",
+   "NameWall",
+   "PaperPallet",
+   "PaperReam",
+   "PaperReams",
+   "PaperRoll",
+   "PaperRolls",
+   "PistolCase",
+   "PlasticCover",
+   "PlasticSheet",
+   "PlasticSlit",
+   "PressOld",
+   "PrintSheet",
+   "ShopFrontWhite",
+   "Skylight",
+   "TypeCabinet",
+   "TypeCase",
+   "WallPhone"
+  ]
+ },
+ "arrangements": {
+  "name wall": [
+   [
+    "NameWall",
+    0,
+    1.6,
+    0,
+    0
+   ]
+  ],
+  "paper under plastic": [
+   [
+    "PaperPallet",
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "PlasticCover",
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "climb to a roof 20 high": [
+   [
+    "DrainFoot",
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "DrainPipe",
+    0,
+    1.6,
+    0,
+    0
+   ],
+   [
+    "DrainPipe",
+    0,
+    11.6,
+    0,
+    0,
+    "cut or sink the last one"
+   ],
+   [
+    "DrainTop",
+    0,
+    18.2,
+    0,
+    0
+   ]
+  ],
+  "beam frame of the press room": [
+   [
+    "BeamBlackPost",
+    -9.4,
+    0,
+    0,
+    0
+   ],
+   [
+    "BeamBlackPost",
+    9.4,
+    0,
+    0,
+    0
+   ],
+   [
+    "BeamBlack20",
+    0,
+    20,
+    0,
+    0
+   ],
+   [
+    "BeamBlackBrace",
+    -8.85,
+    18.75,
+    0,
+    0
+   ],
+   [
+    "BeamBlackBrace",
+    8.85,
+    18.75,
+    0,
+    180
+   ]
+  ],
+  "letters": [
+   [
+    "TypeCabinet",
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "ImposingTable",
+    7.5,
+    0,
+    0,
+    0
+   ],
+   [
+    "TypeCase",
+    8.7,
+    3.0,
+    0,
+    8
+   ]
+  ]
+ }
 }

@@ -116,9 +116,9 @@ for x, z, s in ((-20, 157, 1.1), (-14, 163, .9), (-21.5, 170, 1.2), (-11, 184, 1
 for x, z, s in ((-42, 162, 1.2), (-52, 150, 1), (-40, 140, .8), (-60, 170, 1.3), (-75, 140, 1), (34, 152, 1.1), (44, 146, 1), (38, 136, .9), (58, 160, 1.3), (70, 138, 1), (-90, 155, 1.2), (90, 150, 1.2), (30, 194, 1.2), (-6, 196, 1.3), (-28, 198, 1.1), (12, 198, 1)):
     y = HILL if z >= 158 or z >= 150 and x > 0 else max(0, (z - 108) / (50 if x < 0 else 42) * HILL) - .5
     prop("PineTree", x, z, x * 17 % 360, 1.6, 24 * s, 1.6, y=round(y, 2), col="bark", scale=s, crown=True, solid=False)
-prop("RosaVan", 14.5, 170, 180, 6.4, 7.7, 17.6, y=HILL, col="van")
+prop("RosaVan", 14.5, 170, 0, 6.4, 7.7, 17.6, y=HILL, col="van", seats=dict(SeatD=[-1.62, 3.35, -3.6], SeatP=[1.62, 3.35, -3.6]))
 box("Track", 8, 110, HILL, HILL + .06, 158, 178, "mud", solid=False)  # how the van came
-prop("It_RifleCase", 5.6, 156.5, 12, 4.4, .6, 1.8, y=HILL, col="case", solid=False)
+prop("It_RifleCase", 9.4, 175.4, 72, 4.4, .6, 1.8, y=HILL, col="case", solid=False)
 
 # ===== 2. THE WAY DOWN: a cutting beside the hill, then the rain ditch under the road, then steps up to the back gate
 box("CutTop", -33, -25, -10, HILL, 178, 190, "mud")
@@ -139,6 +139,9 @@ box("DitchRimW", -1, 0, 0, 1.4, 108, 131, "stone")
 box("DitchRimE", 8, 9, 0, 1.4, 108, 131, "stone")
 box("DitchRimW", -1, 0, 0, 1.4, 67, 92, "stone")
 box("DitchRimE", 8, 9, 0, 1.4, 67, 92, "stone")
+for z0, z1 in ((67, 92), (92, 108), (108, 131)):  # stone lining, so nobody looks at earth
+    box("DitchLining", -.4, .06, DITCH, 0 if z0 != 92 else 2, z0, z1, "stone", solid=False)
+    box("DitchLining", 7.94, 8.4, DITCH, 0 if z0 != 92 else 2, z0, z1, "stone", solid=False)
 stairs("DitchSteps", "z", 78, 67, 0, 8, DITCH, 0, "stone")
 box("GateStep", -1, 9, -10, 0, 63, 67, "stone")
 box("GroundS", -110, 0, -10, 0, 67, 92, "grass")
@@ -237,8 +240,8 @@ box("RoofEast", 36, 72.5, TOP, ROOF, -65.5, -34.5, "roof")
 for n, x0, x1, z0, z1 in (("S", -61, 26, -.2, 1), ("W", -61, -59.8, -71, 0), ("N", -60, -25, -71, -69.8), ("N2", -25, 73, -66, -64.8), ("E", 71.8, 73, -65, -34), ("S2", 26, 73, -35.2, -34), ("E2", 24.8, 26, -34, 0)):
     box("Parapet" + n, x0, x1, ROOF, ROOF + 3.2, z0, z1, E, f="Buildings")
 # outer walls
-wall("South", "x", 0, -61, 26, 0, ROOF, E, [(-48.25, -43.75, 0, 7.5), (-58, -54, 3, 7), (-38, -34, 3, 7), lowdoor(4), lowdoor(14), upwin(-6), upwin(4), upwin(14), upwin(-46), upwin(-56)])
-wall("West", "z", -61, -71, 0, 0, ROOF, E, [upwin(-10), upwin(-30), upwin(-52.5), upwin(-64.5), (-16, -12, 3, 7)])
+wall("South", "x", 0, -61, 26, 0, ROOF, E, [(-48.25, -43.75, 0, 7.5), (-58, -54, 3, 8), (-38, -34, 3, 8), lowdoor(4), lowdoor(14), upwin(-6), upwin(4), upwin(14), upwin(-46), upwin(-56)])
+wall("West", "z", -61, -71, 0, 0, ROOF, E, [upwin(-10), upwin(-30), upwin(-52.5), upwin(-64.5), (-16, -12, 3, 8)])
 wall("North", "x", -71, -60, -25, 0, ROOF, E, [upwin(-32), upwin(-50)])
 wall("NorthLong", "x", -66, -25, 73, 0, ROOF, E, [upwin(x) for x in (-20, -10, 0, 10, 20, 30)] + [(66, 70.5, UP, UP + 7.5)])
 wall("HallEast", "z", 25, -40, 0, 0, ROOF, E, [lowdoor(-5), lowdoor(-15), upwin(-5), upwin(-15), upwin(-25)])
@@ -471,7 +474,7 @@ for face, at, cs in (("x", .45, (-56, -46, -6, 4, 14)), ("x", -34.55, (44, 64)),
         moving(f"Window{order}", "dark", "dark_house", w["at"], [w], Order=order)
         order += 1
         L["walls"].append(dict(b=[c - 2, c + 2, UP + 1.5, UP + 9.5, at - .3, at + .3] if face == "x" else [at - .3, at + .3, UP + 1.5, UP + 9.5, c - 2, c + 2]))
-panes = [("x", .45, c, 5, 8, 10) for c in (14,)] + [("z", 25.45, c, 5, 8, 10) for c in (-5, -15)] + [("x", .45, c, 5, 4, 4) for c in (-56, -36)] + [("z", -60.55, -14, 5, 4, 4)]
+panes = [("x", .45, c, 5, 8, 10) for c in (14,)] + [("z", 25.45, c, 5, 8, 10) for c in (-5, -15)] + [("x", .45, c, 5.5, 4, 5) for c in (-56, -36)] + [("z", -60.55, -14, 5.5, 4, 5)]
 panes += [("z", -60.55, c, UP + 5.5, 4, 8) for c in (-10, -30, -52.5, -64.5)] + [("x", -70.5, c, UP + 5.5, 4, 8) for c in (-32, -50)] + [("x", -65.5, c, UP + 5.5, 4, 8) for c in (-20, -10, 0, 10, 20, 30)] + [("z", 72.45, c, UP + 5.5, 4, 8) for c in (-58, -43)]
 for face, at, c, y, w, h in panes:
     b = (c - w / 2, c + w / 2, y - h / 2, y + h / 2, at - .06, at + .06) if face == "x" else (at - .06, at + .06, y - h / 2, y + h / 2, c - w / 2, c + w / 2)
@@ -498,8 +501,9 @@ keep(-34, -33.5, 5, HILL + 30, 131, 190)
 keep(-25, -24.6, 9, HILL, 140, 178.5)
 keep(-33.5, 0, -6, HILL, 131, 131.6)
 keep(-25, 9, -6, HILL, 140.4, 140.9)
-keep(-.6, -.1, DITCH, 24, 67, 131.6)
-keep(8.1, 8.6, DITCH, 24, 67, 141)
+for z0, z1, top in ((67, 92, 24), (92, 108, 2), (108, 131.6, 24)):  # low under the bridge: the men who go home find their way over it
+    keep(-.6, -.1, DITCH, top, z0, z1)
+    keep(8.1, 8.6, DITCH, top, z0, z1 if z1 != 131.6 else 141)
 keep(-1.5, -1, 0, 24, 63, 67)
 keep(9, 9.5, 0, 24, 63, 67)
 keep(-63, 29, 10, 27, 61.6, 62.2)
@@ -548,8 +552,9 @@ lamp("ExitLamp", -14, DEEP + 8.4, -37, [150, 226, 176], .5, 9, 0, zone="battery"
 # ===== 8. MARKS: his feet, looking to (lx, lz)
 mark("HILL", 6.5, HILL, 172, 0, 100)
 mark("Sniper", 0, HILL, 155, 0, -28)
-mark("VanDoor", 9, HILL, 170, 14, 170)
-mark("RosaVan", 8.4, HILL, 166.4, 4, 160)
+mark("VanDoor", 9, HILL, 166, 14, 166)
+mark("RosaSeat", 12.88, HILL + 1.7, 166.4, 12.88, 100, Pose="drive", Height=1.65)
+mark("RosaVan", 8, HILL, 177, 4, 160)
 mark("HillWatch", -8, HILL, 154.5, 10, 100)
 mark("CutTop", -29, HILL, 183, -29, 150)
 mark("CutLow", -29, 9.1, 136, 0, 136)
@@ -612,7 +617,7 @@ mark("VARGO", 60, UP, -59.6, 45, -52)
 mark("VargoChair", 66.2, UP, -51, 50, -51, Pose="sit_chair", Height=1.65)
 for i, (x, z, lx, lz, h) in enumerate(((60, -62.4, 50, -50, 1.65), (39, -62.6, 48, -52, 1.65), (47.5, -46, 60, -47, 1.6), (69, -38.6, 55, -48, 1.6), (66.2, -51, 50, -51, 1.65)), 1):
     mark(f"Sit{i}", x, UP, z, lx, lz, Pose="sit_chair", Height=h)
-for i, (x, z, lx, lz) in enumerate(((58, -59, 45, -50), (43.4, -60, 55, -50), (52, -46, 40, -53), (65, -40.4, 50, -50), (66.4, -57.6, 50, -52)), 1):
+for i, (x, z, lx, lz) in enumerate(((58, -59, 45, -50), (43.4, -60, 55, -50), (54.8, -46, 42, -53), (65, -40.4, 50, -50), (66.4, -57.6, 50, -52)), 1):
     mark(f"Stand{i}", x, UP, z, lx, lz)
 mark("M6_14", 64, UP, -70, 68, -66)
 mark("M6_15", 69, UP, -70.4, 68, -66)
@@ -631,6 +636,10 @@ for i, (x, y, z, lx, lz) in enumerate(((33, .1, 27, 52, 27), (52, .1, 28, 52, 60
     mark(f"Home{i}", x, y, z, lx, lz)
 for i in range(6):
     mark(f"HomeA{i + 1}", 33 + (i % 2) * 2.4, .1, 24.5 + (i // 2) * 3, 52, 28)
+# what the captions look at: 3 studs under the thing
+for n, x, y, z in (("SeeClock", 24, 3.2, -24.6), ("SeeFrames", -39, UP + 2.6, -24), ("SeeBed", -55.9, UP - .8, -64.5), ("SeeHat", 66.2, UP + 2.4, -51)):
+    mark(n, x, y, z, x + 1, z)
+prop("SampleFrameA", -39.05, -24, -90, 2.2, 2.9, .15, y=UP + 4.2, col="wood", solid=False)
 # places for the film camera: the eye stands 4.5 over the mark
 for n, x, y, z, lx, lz in (("CamHill", -12, HILL, 158, 30, 0), ("CamRoad", 12, 3, 104, 52, 40), ("CamGate", -3, 0, 56, 4, 61), ("CamSwitch", -29.5, DEEP, -36, -25, -41), ("CamHall", 22, 0, -3, -11, -20), ("CamLong", -23, UP, -53, 35, -53), ("CamStudy", 40, UP, -41, 64, -51), ("CamStudyBack", 70.4, UP, -58.6, 50, -50), ("CamBalcony", 41, UP, -24, 66, -28), ("CamHouse", 4, 0, 57.6, 4, 0)):
     mark(n, x, y, z, lx, lz)
@@ -660,8 +669,8 @@ area("CLOSET", 60, 73, -73, -66, UP, TOP)
 area("SwitchHum", -37, -13, -42, -22, DEEP, -2, Quiet=.5, Flag="!dark_house")
 
 # ===== 10. USES
-use("rifle", 0, HILL + 2, 152.4, Verb="TAKE", Label="RIFLE", Reach=7)
-use("van", 10.6, HILL + 3.4, 170, Verb="LOOK")
+use("rifle", 9.4, HILL + 1, 175.4, Verb="TAKE", Label="RIFLE", Reach=7)
+use("van", 10.8, HILL + 3.4, 166, Verb="LOOK")
 use("chain", 4, 3.6, 62.4, Verb="CUT", Hold=.9, Flag="gateCut", Reach=6)
 use("kitchen", -44.6, 3.4, .9, Verb="OPEN", Flag="kitchenOpen", Reach=6)
 use("cellar", -56, 3.4, -24, Verb="OPEN", Flag="cellarOpen", Reach=6)
@@ -676,9 +685,9 @@ use("longdoor", -26, UP + 3.6, -53, Verb="OPEN", Flag="longOpen", Reach=6)
 use("studydoor", 35, UP + 3.6, -53, Verb="OPEN", Flag="studyOpen", Reach=6)
 use("hand", 63.6, UP + 3.4, -51, Verb="HOLD OUT", Reach=9)
 use("phone", 61.4, UP + 3.6, -48.4, Verb="ANSWER", Reach=9)
-use("S1", -44, 3.2, -11.4, Verb="READ", Label="PAY LIST")
-use("S2", -54.6, UP + 2.4, -64.6, Verb="READ", Label="A TICKET")
-use("S3", 22, UP + 3.4, -50, Verb="READ", Label="A TAG")
+use("S1", -42.4, 4.4, -.4, Verb="READ")  # hangs inside, beside the kitchen door
+use("S2", -59, UP + 2.4, -60.4, Verb="READ")  # lies under the alarm clock on his night table
+use("photo6", -51.6, UP + 3.4, -32.6, Verb="TAKE", Photo="photo6", Need="cardsRead", Reach=6)  # Marco's card, on top once the box is read
 
 # ===== 11. PATHS
 L["paths"].append(dict(n="drive", attr=dict(Speed=18, Stop=True), points=[[-104, 3, 100], [-40, 3, 100], [30, 3, 100], [50, 3, 97], [52, 1.5, 78], [52, .1, 50], [48, .1, 32], [36, .1, 27]]))
@@ -750,6 +759,8 @@ CAMS = {
 }
 
 if __name__ == "__main__":
+    import dress
+    dress.run(L)
     OUT.write_text("{\n" + ",\n".join(f'"{k}":' + ("[\n" + ",\n".join(json.dumps(r, separators=(",", ":")) for r in v) + "\n]" if isinstance(v, list) and v and isinstance(v[0], dict) else json.dumps(v)) for k, v in L.items()) + "\n}\n")
     LOOK = HERE.parents[1] / "src/shared/Look/Map_M6.lua"
     LOOK.parent.mkdir(exist_ok=True)

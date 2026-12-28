@@ -129,6 +129,10 @@ local function build(d, plates)
 		m.HoodDown.Transparency = 1
 	end
 
+	for _, n in d.hidden or {} do -- things he has with him but does not wear at first
+		m[n].Transparency = 1
+	end
+
 	if not d.noface then
 		-- ten thin plates, two are seen at a time: one Eyes_*, one Mouth_*
 		for name, e in plates.plates do

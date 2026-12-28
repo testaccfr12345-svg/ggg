@@ -41,7 +41,8 @@ def patched(out, name):
     lune, tool, c = core.SCRATCH / "dl_lune/lune", HERE.parent / "anim/tools/patch.luau", HERE.parent
     if not (out.exists() and lune.exists() and tool.exists()):
         return False
-    made = [*(c / "build").glob("*.*"), *(c / "maps" / name).glob("*.json"), *(c / "maps" / name).glob("*.lua"), *(c / "dev").glob("*.lua")]
+    others = {l.split()[0] for l in (c / "build/manifest.txt").read_text().splitlines() if re.search(r"\bmap=", l) and not l.startswith("#") and f"map={name} " not in l + " "}
+    made = [*(f for f in (c / "build").glob("*.lua") if f.name not in others), *(c / "maps" / name).glob("*.json"), *(c / "maps" / name).glob("*.lua"), *(c / "dev").glob("*.lua")]
     if max(f.stat().st_mtime for f in made) > out.stat().st_mtime:
         return False
     r = subprocess.run([str(lune), "run", str(tool), str(out), str(out) + ".new"], capture_output=True, text=True, timeout=60)

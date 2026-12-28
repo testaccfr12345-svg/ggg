@@ -627,12 +627,16 @@ end)
 remote:FireServer("hello")
 
 -- ===== what he does without a word =====
-local function bell(e, fn) -- a BindableEvent of a module
-	if typeof(e) == "Instance" and e:IsA("BindableEvent") then
-		e.Event:Connect(fn)
-	end
+local function bell(name, key, fn) -- a BindableEvent of a module, also when the module comes late (a slow phone)
+	task.spawn(function()
+		Late.wait({ name }, 120)
+		local e = Late.get(name)[key]
+		if typeof(e) == "Instance" and e:IsA("BindableEvent") then
+			e.Event:Connect(fn)
+		end
+	end)
 end
-bell(Held.Away, function(id)
+bell("Held", "Away", function(id)
 	event("away:" .. tostring(id))
 	if id == lately then -- a paper of this part: how many he has now
 		lately = nil
@@ -646,13 +650,13 @@ bell(Held.Away, function(id)
 		end
 	end
 end)
-bell(Held.Answer, function(n)
+bell("Held", "Answer", function(n)
 	event("answer:" .. tostring(n))
 end)
-bell(Scope.Spotted, function(who)
+bell("Scope", "Spotted", function(who)
 	event("glass:" .. tostring(who))
 end)
-bell(Scope.Away, function(kind) -- he has put the binoculars down himself
+bell("Scope", "Away", function(kind) -- he has put the binoculars down himself
 	event("away:" .. tostring(kind))
 end)
 
@@ -717,6 +721,25 @@ RunService.Heartbeat:Connect(function()
 		end
 	end
 end)
+-- in a mission Roblox never kills him. His body belongs to this side, so it is said here too (Vitals says it on the server)
+local function tough(c)
+	local hum = c:WaitForChild("Humanoid", 20)
+	if not hum then
+		return
+	end
+	local function mode()
+		hum:SetStateEnabled(Enum.HumanoidStateType.Dead, workspace:GetAttribute("Mission") == nil)
+	end
+	mode()
+	local watch = workspace:GetAttributeChangedSignal("Mission"):Connect(mode)
+	c.Destroying:Once(function()
+		watch:Disconnect()
+	end)
+end
+player.CharacterAdded:Connect(tough)
+if player.Character then
+	task.spawn(tough, player.Character)
+end
 player:GetAttributeChangedSignal("Down"):Connect(function() -- phase down comes a moment later, his eyes may already fall
 	if player:GetAttribute("Down") and Held.up() then
 		Held.close(true)

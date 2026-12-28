@@ -330,7 +330,7 @@ def stops_after_the_third_no():
         code, log, made = Repo("no_" + rule).fill({f"P{i:03}": "image" for i in range(120)}).run(r, dry="false")
         d = json.loads(made.read_text())
         assert code == 1 and "said no 3 times" in log and d["stopped"] and len(states(made)["refused"]) == 3, (rule, log[-900:])
-        assert r.posts() < 60, (rule, r.posts())
+        assert r.posts() < (100 if rule == "late" else 60), (rule, r.posts())  # late: it asks again after every 25 files
     r = Roblox(lambda name, kind, n: "reject" if int(name[-3:]) < 2 else "ok")
     code, log, made = Repo("no_two").fill({f"P{i:03}": "image" for i in range(40)}).run(r, dry="false")
     assert r.posts() == 40 and json.loads(made.read_text())["stopped"] is None
@@ -367,25 +367,30 @@ def half_finished_goes_on():
 
 def cancelled_run_keeps_its_numbers():
     """somebody stops the run in the middle: what is known is in result.json, the next run sends nothing twice"""
-    r, repo = Roblox(lambda name, kind, n: "slow"), Repo("cancel").fill({f"P{i:02}": "image" for i in range(60)})
+    r, repo = Roblox(lambda name, kind, n: "slow"), Repo("cancel").fill({f"P{i:02}": "image" for i in range(90)})
     box = {}
     t = threading.Thread(target=lambda: box.update(zip(("code", "log", "made"), repo.run(r, dry="false", speed=0.03))))
     t.start()
-    end = time.time() + 60
-    while r.posts() < 14 and time.time() < end:
+    here, me, end = str(W / "cancel_run1"), None, time.time() + 90
+    while (r.posts() < 14 or not me) and time.time() < end:
+        if not me and r.posts():
+            for f in Path("/proc").glob("[0-9]*"):
+                try:
+                    if os.readlink(f / "cwd") == here and (f / "comm").read_text().startswith("python"):
+                        me = int(f.name)
+                except OSError:
+                    pass
         time.sleep(0.02)
-    pid = subprocess.run(["pgrep", "-f", str(W / "cancel_run1/step.sh")], capture_output=True, text=True).stdout.split()
-    me = [p for p in subprocess.run(["pgrep", "-x", "python3"], capture_output=True, text=True).stdout.split() if Path(f"/proc/{p}/cwd").exists() and os.readlink(f"/proc/{p}/cwd") == str(W / "cancel_run1")]
-    assert me, (pid, "the step has to be python itself (exec), else GitHub's stop does not reach it")
-    os.kill(int(me[0]), 2)
+    assert me, "the step has to be python itself (exec), else GitHub's stop does not reach it"
+    os.kill(me, 2)
     t.join(60)
     sent = r.posts()
-    assert box["code"] != 0 and sent < 60
+    assert box["code"] != 0 and sent < 90, (box["code"], sent)
     d = json.loads(box["made"].read_text())
     assert d["stopped"] and len(d["items"]) >= sent - 1, (len(d["items"]), sent)
     code, log, made = repo.run(r, dry="false")
-    assert r.posts() == 60 and len(states(made)["up"]) == 60, f"{r.posts()} posts for 60 files"
-    return f"stopped after {sent} of 60"
+    assert r.posts() == 90 and len(states(made)["up"]) == 90, f"{r.posts()} posts for 90 files"
+    return f"stopped after {sent} of 90"
 
 
 def stops_when_it_can_not_see_the_past():
@@ -493,7 +498,7 @@ def entry(kind, i, f, **more):
 def rules_of_the_plan():
     d, repo = small_world("rules")
     s, t = d / "src", {}
-    pic = lambda n, i, side=64, **k: t.update({n: entry("image", i, picture(s / f"{n}.png", side, i), **({"size": [side, side]} | k))})
+    pic = lambda n, i, side=64, **k: t.update({n: entry("image", i, picture(s / f"{n}.png", side, 10 * len(t)), **({"size": [side, side]} | k))})
     base = 993900000000
     pic("Fine", base + 1), pic("TooBig", base + 2, 1100), pic("BigButKnown", base + 3, 1100), pic("Other", base + 4, size=[32, 32]), pic("BloodPool", base + 5), pic("PaintCan", base + 6)
     t["TooBig"].pop("size")
@@ -503,7 +508,7 @@ def rules_of_the_plan():
     shutil.copy(s / "Fine.png", s / "Twin.png")
     t["Twin"] = entry("image", base + 12, s / "Twin.png", size=[64, 64])
     pic("Photo", base + 13)
-    picture(s / "Photo.png", 64, 5, "JPEG")  # a jpg that is called png
+    picture(s / "Photo.png", 64, 255, "JPEG")  # a jpg that is called png
     pic("Changed", 80000000001)
     t["Changed"]["fake"] = False
     pic("Same", 80000000002)

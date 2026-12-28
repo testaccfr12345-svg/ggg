@@ -23,7 +23,7 @@ local function use(id, no) -- no = there must be no word for it now
 	out("USE", id, tostring(ok)) nap(0.3) end
 local function tell(id) remote:FireServer("event", id) nap(0.15) end
 local function fall(who, how) out(who, "falls") ask:InvokeServer("fall", who, how) nap(0.2) end
-local function hurt() out("I FALL at", workspace:GetAttribute("Beat")) ask:InvokeServer("hurt") nap(30) wrong("no new try came") end
+local function hurt() ask:InvokeServer("safe", false) out("I FALL at", workspace:GetAttribute("Beat")) ask:InvokeServer("hurt") nap(30) wrong("no new try came") end
 local function look(at) T.look(at, 0.3) end
 
 local P = {}
@@ -87,6 +87,7 @@ local function quit(at) quits[at] = true out("QUIT at", at) remote:FireServer("q
 local function on(what, a, b)
 	if what == "phase" then
 		out("PHASE", a, b and (b.id or b.cp) or "")
+		if a == "play" and workspace:GetAttribute("Bot") == "real" then task.spawn(function() ask:InvokeServer("safe", true) end) end
 		if a == "down" or a == "loading" or a == "menu" then plan += 1 player:Move(Vector3.zero) end
 		if a == "end" then
 			ends += 1 plan += 1

@@ -1735,6 +1735,10 @@ local function think(E, dt)
 		thing(E, t)
 		return
 	end
+	if E.state == "combat" and (E.dazzled and t < E.dazzled or E.busy and E.lowTill and t < E.lowTill) then -- blind, or told to keep his head down: he stays where he is, also the big man
+		Senses.stop(E)
+		return
+	end
 	if E.lightMode == "dark" and t > (E.lightAt or 0) then -- he switches it on where it is dark
 		E.lightAt = t + 0.8
 		local lit = Senses.lit(E.hrp.Position + V3(0, 1, 0))
@@ -2413,7 +2417,7 @@ local function spawnAt(sp)
 			if o.alive and (o.group == E.group or not E.group) then
 				left += 1
 				if o.state == "combat" and (o.hrp.Position - hrp.Position).Magnitude < 60 and Senses.clear(Senses.eye(o), hrp.Position) then
-					o.model:SetAttribute("BarkName", who and string.upper(string.sub(who, 1, 1)) .. string.lower(string.sub(who, 2)) or nil)
+					o.model:SetAttribute("BarkName", who and string.match(who, "^%a+$") and string.upper(string.sub(who, 1, 1)) .. string.lower(string.sub(who, 2)) or nil) -- M2_3 is no name
 					bark(o, "down")
 				end
 			end

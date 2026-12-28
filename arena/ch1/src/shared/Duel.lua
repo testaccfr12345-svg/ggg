@@ -555,10 +555,10 @@ function Duel.spot(name, eye, F)
 		return p + to * 0.5, F
 	elseif head then
 		local d = unit(V3(right.X * t.X + to.X * t.Z, t.Y, right.Z * t.X + to.Z * t.Z))
-		return part.Position + d * HEAD, F
+		return part.Position + d * (HEAD * F.body.size), F
 	end
 	local out = part:VectorToObjectSpace(to)
-	return part.Position + right * t.X + UP * t.Y + to * (abs(out.Z) > 0.5 and BELLY or 1.02), F
+	return part.Position + right * t.X + UP * t.Y + to * ((abs(out.Z) > 0.5 and BELLY or 1.02) * F.body.size), F
 end
 local TAKES = { bodyL = "body", bodyR = "body" }
 local function clean(F, name, P, dir, point, factor)

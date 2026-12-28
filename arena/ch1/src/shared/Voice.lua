@@ -288,7 +288,7 @@ local function speak(id, l, where, o, story)
 	end
 	if not o.silent then
 		local say = table.clone(o)
-		say.shout = o.shout or l and l.shout or nil
+		say.who, say.shout = who, o.shout or l and l.shout or nil
 		if t.where then
 			say[t.where == "head" and "ghost" or t.where] = true
 		elseif typeof(at) == "Vector3" then

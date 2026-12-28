@@ -20,7 +20,7 @@ s.box((0, 7.32, Z + .06), (1.1, .9, .12), 'frameiron', .03, skip='z') # pilot la
 s.lathe((0, 7.42, Z + .12), [(.26, 0), (.26, .06), (.20, .10)], 'brass', 12, 'z')
 for sx, top in ((-1.9, 9.0), (-.6, 9.0), (.6, 9.0), (1.9, 9.0)): s.cyl((sx, 8.6, .42), .13, .84, 'frameiron', 'y', 8, share='con'); s.cyl((sx, 8.28, .42), .19, .16, 'frameiron', 'y', 6, share='conn')
 A.add('board', s, floating=True, group='b', cull=False)
-s = Shape(); s.lathe((0, 0, 0), [(.50, 0), (0, .001)], 'dialw', 20, 'z', px=2.2); A.add('dial', s, floating=True, cull=False)
+s = Shape(); s.add([(.5 * math.cos(math.pi * i / 10), .5 * math.sin(math.pi * i / 10), 0) for i in range(20)], [tuple(range(20))], [[(.5 * math.cos(math.pi * i / 10), .5 * math.sin(math.pi * i / 10)) for i in range(20)]], 'dialw', px=2.2); A.add('dial', s, floating=True, cull=False)
 im = Image.new('RGB', (256, 256), (255, 255, 255)); D = ImageDraw.Draw(im)
 for i in range(31): a = math.radians(215 - i * 250 / 30); q = 96 if i % 5 else 86; D.line([128 + 108 * math.cos(a), 128 - 108 * math.sin(a), 128 + q * math.cos(a), 128 - q * math.sin(a)], fill=(24, 24, 26), width=4 if i % 5 == 0 else 2)
 for i in range(4): a = math.radians(215 - i * 250 / 3); D.text((128 + 66 * math.cos(a), 128 - 66 * math.sin(a)), str(i * 100), fill=(24, 24, 26), font=san(24, True), anchor='mm')

@@ -10,7 +10,7 @@ Two kinds of files. Roblox keeps a sound file under 384,000 bytes unpacked in th
 A longer file is read from the disk while it plays: nearly no memory, a few hundredths of a second late: beds, loops, long sounds.
 (numbers: DFIntMinSoundStreamSizeBytes 512000, DFIntMinSoundCompressedStreamSizeBytes 384000 in the public list of client settings, read 2026-12-28)
 """
-import hashlib, importlib, inspect, json, sys, time
+import hashlib, importlib, inspect, json, shutil, sys, time
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -163,14 +163,27 @@ def pack(only=None):
         secs = len(x) / SR
         if secs > LONGEST:
             raise SystemExit(f"{f}: {secs:.0f} s, Roblox takes {LONGEST:.0f}")
-        p = PACKS / f"{f}.ogg"
-        # measured: at 32 kHz quality 3 sounds nearer to the original than 48 kHz quality 1.5 with the same number of bytes
-        for q, sr in ([(q, SR) for q in (6, 5.5, 5, 4.5, 4, 3.5, 3)] + [(q, 32000) for q in (5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5, 1)] if about["short"] else [(4, SR)]):
-            kit.write(p, x, q, sr)
-            size = p.stat().st_size
-            if not about["short"] or size <= SMALL:
-                break
+        p, new = PACKS / f"{f}.ogg", kit.WORK / f"new_{f}.ogg"
+        mark = hashlib.sha1(x.tobytes()).hexdigest()[:16]
+        same = old.get(f) if old.get(f, {}).get("mark") == mark and p.exists() else None  # not one sample is new
+        if same:
+            q, sr = same["quality"], same["rate"]
+        elif about["short"]:
+            # measured: at 32 kHz quality 3 sounds nearer to the original than 48 kHz quality 1.5 with the same number of bytes. The best one that is small enough:
+            ways = [(q, SR) for q in (6, 5.5, 5, 4.5, 4, 3.5, 3)] + [(q, 32000) for q in (5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5, 1)]
+            lo, hi = 0, len(ways) - 1
+            while lo < hi:
+                m = (lo + hi) // 2
+                kit.write(new, x, *ways[m])
+                lo, hi = (lo, m) if new.stat().st_size <= SMALL else (m + 1, hi)
+            q, sr = ways[lo]
         else:
+            q, sr = 4, SR
+        if not same:
+            kit.write(new, x, q, sr)
+            shutil.move(new, p)  # whoever reads the old one goes on reading it
+        size = p.stat().st_size
+        if about["short"] and size > SMALL:
             print(f"!! {f} is {size} bytes at the lowest quality: too much for one file that stays in the memory")
         # what really is in the file now
         y = kit.read(p)
@@ -179,7 +192,9 @@ def pack(only=None):
         sounds = {}
         for n, r in rows.items():
             t, m = THINGS[n], []
-            for a, l in zip(r["at"], r["long"]):
+            if same and n in same["sounds"]:
+                m = [dict(loud=a, peak=b) for a, b in zip(same["sounds"][n]["loud"], same["sounds"][n]["peak"])]
+            for a, l in zip(r["at"], r["long"]) if not m else ():
                 z = y[int(round(a * SR)):int(round((a + l) * SR))]
                 m.append(dict(loud=kit.lufs(z) if t["kind"] == "shot" else kit.lufsi(z), peak=kit.peak(z)))
             loud = float(np.median([q2["loud"] for q2 in m]))
@@ -191,7 +206,7 @@ def pack(only=None):
                 sounds[n] = {**o, "what": t["what"], "want": t["want"], "near": t["near"], "far": t["far"], "volume": round(float(o["volume"] * lin(t["want"] - o["want"])), 3), "same": t["of"]}
                 if t["only"]:
                     sounds[n].update({k: [o[k][i - 1] for i in t["only"]] for k in ("at", "long", "loud", "peak", "used")})
-        book[f] = dict(what=about["what"], short=about["short"], secs=round(secs, 2), bytes=size, quality=q, rate=sr, channels=2 if y.ndim == 2 else 1, peak=round(top, 1), sounds=sounds)
+        book[f] = dict(mark=mark, what=about["what"], short=about["short"], secs=round(secs, 2), bytes=size, quality=q, rate=sr, channels=2 if y.ndim == 2 else 1, peak=round(top, 1), sounds=sounds)
         print(f"{f:10} {secs:6.1f} s  {size / 1000:7.0f} kB  q {q} {sr // 1000} kHz  {len(sounds):3} names {sum(len(v['at']) for v in sounds.values() if "same" not in v):4} pieces  peak {top:.1f} dB" + ("" if about["short"] is False or size <= SMALL else "  TOO BIG"))
     J.write_text(json.dumps(book, indent=0) + "\n")
     return book

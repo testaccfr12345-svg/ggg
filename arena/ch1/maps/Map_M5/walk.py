@@ -103,7 +103,7 @@ def sees(man, you, half, shut=(), deep=2.8):
     a = abs(math.degrees(math.atan2(f[0] * g[1] - f[1] * g[0], f[0] * g[0] + f[1] * g[1])))
     return a < half and clear(e, y, shut)
 SHUT = ["StoreDoor", "ShortDoor", "PaperDoor", "WestDoor", "PressDoor", "CorridorDoor", "BackDoor", "YardDoor"]
-for man, you, but in [("M5_1", "NAIL", ()), ("M5_1", "Gate", ()), ("COUNTER_F", "InsideDoor", ("BackDoor",)), ("M5_2", "InsideDoor", ("BackDoor",)), ("M5_2", "SkylightDrop", ()), ("M5_3", "EYES", ("CorridorDoor",)), ("M5_4", "EYES", ("CorridorDoor",)), ("M5_5", "CorridorIn", ("PressDoor",)), ("M5_5_1", "CorridorIn", ("PressDoor",)), ("M5_6", "LAMP", ("StoreDoor",)), ("M5_7", "Load", ()), ("M5_8", "LAMP", ("StoreDoor", "PressDoor")), ("M5_9", "LAMP", ("StoreDoor",))]:
+for man, you, but in [("M5_1", "NAIL", ()), ("M5_1", "Gate", ()), ("COUNTER_F", "InsideDoor", ("BackDoor",)), ("M5_2", "InsideDoor", ("BackDoor",)), ("M5_2", "SkylightDrop", ()), ("M5_3", "EYES", ("CorridorDoor",)), ("M5_4", "EYES", ("CorridorDoor",)), ("M5_4_1", "Niche", ()), ("M5_4_2", "Niche", ()), ("M5_5", "CorridorIn", ("PressDoor",)), ("M5_5_1", "CorridorIn", ("PressDoor",)), ("M5_6", "LAMP", ("StoreDoor",)), ("M5_7", "Load", ()), ("M5_8", "LAMP", ("StoreDoor", "PressDoor")), ("M5_9", "LAMP", ("StoreDoor",))]:
     print(f"{man} sees you at {you}:", "YES" if sees(man, you, 62, [d for d in SHUT if d not in but], 4.5) else "no", "/ crouched", "YES" if sees(man, you, 62, [d for d in SHUT if d not in but]) else "no")
 for c in L["cameras"]:
     for u, h in [("EYES", 4.5), ("M5_3_1", 4.5), ("M5_4_2", 4.5)]:

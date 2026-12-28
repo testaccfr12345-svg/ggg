@@ -140,7 +140,7 @@ def toolwall(b):
     for sg in (-1, 1): s.box((0, sg * (WH / 2 - .08), d / 2), (WW, .16, d), 'pegframe', bev=.014, skip='z', dens=.8, share='fr1'); s.box((sg * (WW / 2 - .08), 0, d / 2), (.16, WH - .32, d), 'pegframe', bev=.014, skip='zyY', dens=.8, share='fr2')
     s.box((0, 0, .075), (.07, WH - .32, .05), 'pegframe', bev=.01, skip='zyY', dens=.6)
     t = Shape(TA, 'tools'); hk = Shape(TA, 'hooks'); TA.units['tools'] = t; TA.units['hooks'] = hk; t.reach = hk.reach = .4
-    def peg(x, y, L=.16, up=.05): hk.tube([(x, y, .05), (x, y, .05 + L), (x, y + up, .05 + L + .012)], .014, 'hook', n=5, sw=True)
+    def peg(x, y, L=.16, up=.05): hk.tube([(x, y, .05), (x, y, .05 + L), (x, y + up, .05 + L + .012)], .015, 'hook', n=3, sw=True)
     def hang(name, x, y, a=0, scale=1.0, face=None, paint=True, only_line=False, z=.10):
         """tool with its middle at x, y, turned by a; its painted outline stays on the board"""
         q = ph.raw(name); R = rz(a) @ (I3 if face is None else face); v = (q['v'] - (q['v'].min(0) + q['v'].max(0)) / 2) @ R.T * scale; lo = v[:, 2].min()
@@ -269,7 +269,7 @@ def stand_lamp():
     for x in (-1, 1): s.tube([(x * W / 2, r, D / 2), (x * W / 2, r, -D / 2), (x * W / 2 * .92, .9, -D / 2 + .18), (x * W / 2 * .92, 1.02, -D / 2 + .30), (x * W / 2 * .92, .96, .0), (x * W / 2, .05, D / 2 - .06)], r, 'standyellow', n=7, share='st1')
     for z, y in ((-D / 2, r), (D / 2, r), (-D / 2 + .30, 1.02)): s.tube([(-W / 2 * (.92 if y > .5 else 1), y, z), (W / 2 * (.92 if y > .5 else 1), y, z)], r, 'standyellow', n=7, share='st2')
     s.tube([(-.36, 1.02, -D / 2 + .30), (-.36, 1.36, -.12), (.36, 1.36, -.12), (.36, 1.02, -D / 2 + .30)], .030, 'standyellow', n=6); s.tube(bez([(.1, 1.2, -.3), (.2, .5, -.55), (.5, .06, -.75), (1.0, .03, -.5), (1.35, .03, -.75)], 4), .024, 'cord', n=5, sw=True)
-    h = H_.unit('halo', w=1.2, sc=.6); h.loft([ring(round_poly([(-a, -c), (a, -c), (a, c), (-a, c)], .03, 1), (0, 0, z)) for a, c, z in ((.27, .17, -.17), (.33, .22, -.10), (.36, .26, .06), (.40, .30, .08), (.40, .30, .13))], 'halo', caps='a'); h.loft([ring(round_poly([(-a, -c), (a, -c), (a, c), (-a, c)], .02, 1)[::-1], (0, 0, z)) for a, c, z in ((.36, .26, .13), (.30, .20, .02))], 'lampwhite', caps='', sw=True); h.loft([ring(round_poly([(-a, -c), (a, -c), (a, c), (-a, c)], .02, 1), (0, 0, .13)) for a, c in ((.40, .30), (.36, .26))], 'halo', caps='', sw=True)
+    h = H_.unit('halo', w=1.2, sc=.6); h.loft([ring(round_poly([(-a, -c), (a, -c), (a, c), (-a, c)], .03, 1), (0, 0, z)) for a, c, z in ((.27, .17, -.17), (.33, .22, -.10), (.36, .26, .06), (.40, .30, .08), (.40, .30, .13))], 'halo', caps='a'); h.loft([ring(round_poly([(-a, -c), (a, -c), (a, c), (-a, c)], .02, 1), (0, 0, z)) for a, c, z in ((.36, .26, .13), (.30, .20, .02))], 'lampwhite', caps='', sw=True); h.loft([ring(round_poly([(-a, -c), (a, -c), (a, c), (-a, c)], .02, 1), (0, 0, .13)) for a, c in ((.40, .30), (.36, .26))], 'halo', caps='', sw=True)
     g = Shape(H_); g.poly([(-.31, -.21, .05), (.31, -.21, .05), (.31, .21, .05), (-.31, .21, .05)], 'lampwhite', sw=True); g.box((0, 0, .056), (.46, .05, .02), 'lampwhite', skip='z', sw=True); P = (0, 1.40, -.06); a, c = Shape(H_), Shape(H_); a.join(h, P, rx(-12)); c.join(g, P, rx(-12)); return s, a, c, P
 
 

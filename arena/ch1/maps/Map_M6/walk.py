@@ -13,7 +13,8 @@ N = (int(225 / S), int(62 / S), int(314 / S))
 
 def cells(lo, hi, o, n):  # cells whose middle lies inside
     a, b = math.ceil((lo - o) / S - .5 - 1e-6), math.floor((hi - o) / S - .5 + 1e-6) + 1
-    return max(a, 0), min(max(b, a), n)
+    a = min(max(a, 0), n)
+    return a, max(a, min(b, n))
 
 
 def fill(g, b):
@@ -40,10 +41,19 @@ def world(player=True, props=True):
             b = [a, c, y0 - 1, y0 + (y1 - y0) * k, z0, z1] if w["up"][1] == "x" else [x0, x1, y0 - 1, y0 + (y1 - y0) * k, a, c]
             fill(g, b)
     for p in L["props"] if props else ():
-        if p["solid"] and not p.get("ghost"):
+        if p["solid"] and not p.get("ghost") and not p.get("done"):
             r, (w, h, d), (x, y, z) = math.radians(p["yaw"]), p["size"], p["at"]
             ex, ez = abs(w * math.cos(r)) / 2 + abs(d * math.sin(r)) / 2, abs(w * math.sin(r)) / 2 + abs(d * math.cos(r)) / 2
             fill(g, [x - ex, x + ex, y, y + h, z - ez, z + ez])
+    for b in L.get("hulls", []) if props else ():  # bodies of the finished models
+        fill(g, b)
+    for b in L.get("bits", []) if props else ():
+        if b.get("solid"):
+            r = math.radians(b.get("ry", 0))
+            w, h, d = b["size"] if b.get("rz") != 90 else (b["size"][1], b["size"][0], b["size"][2])
+            ex, ez = abs(w * math.cos(r)) / 2 + abs(d * math.sin(r)) / 2, abs(w * math.sin(r)) / 2 + abs(d * math.cos(r)) / 2
+            x, y, z = b["at"]
+            fill(g, [x - ex, x + ex, y - h / 2, y + h / 2, z - ez, z + ez])
     if player:
         for w in L["walls"]:
             if not w.get("flag"):
@@ -116,7 +126,7 @@ def main():
     outside = lambda n: n.startswith("Home") or n in ("CamRoad",)
     sits = lambda m: m["attr"].get("Pose", "").startswith("sit")
     for n, m in marks.items():
-        if roof(m) or outside(n):
+        if roof(m) or outside(n) or n.startswith("See") or m["attr"].get("Pose") == "drive":
             continue
         r = 3.4 if sits(m) else 1.1
         c = near(st, m["at"], r)
@@ -154,7 +164,14 @@ def main():
         flags.add(f)
         g = world()
         for m in L["moving"]:
-            if m["attr"]["Kind"] in ("door", "swing") and m["attr"]["Flag"] not in flags:
+            if m["attr"].get("Kind") in ("door", "swing") and m["attr"].get("Flag") not in flags:
+                f3 = m.get("fin")
+                if f3 and f3["solid"]:  # the leaf of a finished door
+                    cx, cy, cz, sx, sy, sz = f3["solid"]
+                    q = math.radians(f3["yaw"])
+                    x, y, z = f3["at"][0] + cx * math.cos(q) + cz * math.sin(q), f3["at"][1] + cy, f3["at"][2] - cx * math.sin(q) + cz * math.cos(q)
+                    sx, sz = max(1, abs(sx * math.cos(q)) + abs(sz * math.sin(q))), max(1, abs(sx * math.sin(q)) + abs(sz * math.cos(q)))
+                    fill(g, [x - sx / 2, x + sx / 2, y - sy / 2, y + sy / 2, z - sz / 2, z + sz / 2])
                 for p in m["parts"]:
                     (x, y, z), (sx, sy, sz) = p["at"], [max(v, 1) for v in p["size"]]
                     fill(g, [x - sx / 2, x + sx / 2, y - sy / 2, y + sy / 2, z - sz / 2, z + sz / 2])

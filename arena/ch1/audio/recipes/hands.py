@@ -8,7 +8,8 @@ lock, fine = E(("hp", 300), ("high", 10000, -3)), E(("hp", 700), ("high", 10000,
 paper = E(("hp", 200), ("high", 9000, -3))
 
 # ---- phone
-shot("phone_buzz", F, "a phone buzzes: 1 on wood, 2 in the hand", [[L(369839, .36, 1.6, .8, E(("hp", 120)), ms=440, fo=.05, fi=.01)], [L(515295, .0, 1.1, .5, E(("hp", 120)), ms=500, fo=.05, fi=.01)]], contact=0, want=-25, near=7, far=45, longest=1.65, crest=17, wobble=0)
+shot("phone_buzz", F, "your phone buzzes in the hand or in the pocket", [[L(515295, .0, 1.1, .5, E(("hp", 120)), ms=500, fo=.05, fi=.01)]], contact=0, want=-25, near=6, far=35, longest=1.1, crest=17, wobble=0)
+shot("phone_buzz_wood", F, "a phone buzzes on wood", [[L(369839, .36, 1.6, .8, E(("hp", 120)), ms=440, fo=.05, fi=.01)]], contact=0, want=-23, near=8, far=60, longest=1.3, crest=17, wobble=0)
 shot("phone_ring", F, "a mobile phone rings once, 1.1 s", [[L(620991, .04, 1.35, .339, E(("hp", 300)), ms=300, fo=.1, fi=.005)]], contact=0, want=-23, near=9, far=80, longest=1.4, crest=16, wobble=0)
 shot("phone_pick", F, "the receiver of a desk phone is lifted", [[L(559475, .10, .5, .137, small)], [L(559475, 2.09, 2.6, 2.123, small)]], want=-23, near=6, far=35, longest=.4, crest=17)
 shot("phone_hang", F, "the receiver is put down", [[L(559475, 4.50, 5.0, 4.540, small)], [L(559475, 6.27, 6.8, 6.312, small)]], want=-22, near=6, far=40, longest=.4, crest=17)

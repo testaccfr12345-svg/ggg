@@ -1,9 +1,13 @@
 {
  "set": "m6",
  "about": {
-  "units": "studs, +y up, colours 0..255",
-  "planned": "a model with planned = true has no file yet: name, size, pivot, meshes stand",
-  "plan": "front: bays 10 wide, two floors of 12 (y 0 and y 12), eave at y 24, roof walk y 25, low wall 3.2. Any order of bays fits, the walls meet without a seam"
+  "units": "studs, +y up, colours 0..255. offset = middle of the mesh from the pivot",
+  "front": "bays 10 wide in any order, no seam. Ground floor y 0 (VillaLow*, VillaKitchen*), upper floor y 12 (VillaHigh*), VillaBand y 12, VillaEave y 24, roof walk y 25 with VillaParapet at z -.7, VillaCorner on the corners. The bays are a skin: put the real wall (1 thick) behind them",
+  "either": "of the meshes in this list only ONE may be there at a time",
+  "DoubleSided": "attribute: set MeshPart.DoubleSided = true",
+  "alpha": "mesh with leaves: SurfaceAppearance AlphaMode Transparency",
+  "villa": "make/villa.py puts a whole front together: look there how the pieces stand",
+  "low wall": "VillaParapet is 3.2 high: a man behind it shows head and chest only from 3.2 up. For the rifle targets let them stand on a .8 step or sink the wall"
  },
  "sets": {
   "M6_Wall1": {
@@ -50,6 +54,26 @@
    "C": "tex/M6_Switch_C.jpg",
    "N": "tex/M6_Switch_N.jpg",
    "R": "tex/M6_Switch_R.png"
+  },
+  "M6_Iron": {
+   "C": "tex/M6_Iron_C.jpg",
+   "N": "tex/M6_Iron_N.jpg",
+   "R": "tex/M6_Iron_R.png"
+  },
+  "M6_Things": {
+   "C": "tex/M6_Things_C.jpg",
+   "N": "tex/M6_Things_N.jpg",
+   "R": "tex/M6_Things_R.png"
+  },
+  "M6_Cards": {
+   "C": "tex/M6_Cards_C.jpg",
+   "N": "tex/M6_Cards_N.jpg",
+   "R": "tex/M6_Cards_R.png"
+  },
+  "M6_Sheer": {
+   "C": "tex/M6_Sheer_C.jpg",
+   "N": "tex/M6_Sheer_N.jpg",
+   "R": "tex/M6_Sheer_R.png"
   }
  },
  "models": [
@@ -74,11 +98,11 @@
     0.0,
     12.01
    ],
-   "triangles": 114,
+   "triangles": 142,
    "meshes": {
     "Body": {
      "set": "M6_Stone2",
-     "triangles": 114,
+     "triangles": 142,
      "size": [
       10.0,
       1.5,
@@ -180,11 +204,11 @@
     6.7082,
     1.5425
    ],
-   "triangles": 308,
+   "triangles": 332,
    "meshes": {
     "Body": {
      "set": "M6_Stone",
-     "triangles": 308,
+     "triangles": 332,
      "size": [
       3.05,
       6.7082,
@@ -217,7 +241,9 @@
    ],
    "kind": "stone",
    "tags": [],
-   "attributes": {}
+   "attributes": {
+    "DoubleSided": true
+   }
   },
   {
    "name": "VillaColumn",
@@ -408,7 +434,7 @@
     1.3618,
     2.6015
    ],
-   "triangles": 694,
+   "triangles": 772,
    "meshes": {
     "Body": {
      "set": "M6_Stone",
@@ -426,7 +452,7 @@
     },
     "Tiles": {
      "set": "M6_Stone",
-     "triangles": 416,
+     "triangles": 494,
      "size": [
       10.0776,
       1.3403,
@@ -459,7 +485,9 @@
    ],
    "kind": "stone",
    "tags": [],
-   "attributes": {}
+   "attributes": {
+    "DoubleSided": true
+   }
   },
   {
    "name": "VillaEaveCorner",
@@ -482,7 +510,7 @@
     1.5115,
     2.5949
    ],
-   "triangles": 144,
+   "triangles": 168,
    "meshes": {
     "Body": {
      "set": "M6_EaveC",
@@ -500,7 +528,7 @@
     },
     "Tiles": {
      "set": "M6_Stone",
-     "triangles": 128,
+     "triangles": 152,
      "size": [
       2.8294,
       1.4154,
@@ -534,7 +562,9 @@
    ],
    "kind": "stone",
    "tags": [],
-   "attributes": {}
+   "attributes": {
+    "DoubleSided": true
+   }
   },
   {
    "name": "VillaHighHole4",
@@ -861,7 +891,7 @@
     12.0,
     1.32
    ],
-   "triangles": 814,
+   "triangles": 990,
    "meshes": {
     "Wall": {
      "set": "M6_Wall2",
@@ -879,7 +909,7 @@
     },
     "Trim": {
      "set": "M6_Front",
-     "triangles": 794,
+     "triangles": 970,
      "size": [
       5.4,
       9.87,
@@ -893,9 +923,9 @@
     },
     "Lit": {
      "color": [
-      226,
-      204,
-      164
+      224,
+      192,
+      156
      ],
      "material": "Neon",
      "triangles": 2,
@@ -982,7 +1012,7 @@
     12.0,
     1.32
    ],
-   "triangles": 814,
+   "triangles": 990,
    "meshes": {
     "Wall": {
      "set": "M6_Wall2",
@@ -1000,7 +1030,7 @@
     },
     "Trim": {
      "set": "M6_Front",
-     "triangles": 794,
+     "triangles": 970,
      "size": [
       7.7892,
       9.87,
@@ -1014,9 +1044,9 @@
     },
     "Lit": {
      "color": [
-      226,
-      204,
-      164
+      224,
+      192,
+      156
      ],
      "material": "Neon",
      "triangles": 2,
@@ -1110,7 +1140,7 @@
     12.0,
     2.8367
    ],
-   "triangles": 753,
+   "triangles": 840,
    "meshes": {
     "Wall": {
      "set": "M6_Wall1",
@@ -1128,7 +1158,7 @@
     },
     "Trim": {
      "set": "M6_Front",
-     "triangles": 743,
+     "triangles": 830,
      "size": [
       8.0321,
       10.5913,
@@ -1188,7 +1218,9 @@
    ],
    "kind": "stone",
    "tags": [],
-   "attributes": {}
+   "attributes": {
+    "DoubleSided": true
+   }
   },
   {
    "name": "VillaKitchenWindow",
@@ -1216,7 +1248,7 @@
     12.0,
     0.65
    ],
-   "triangles": 590,
+   "triangles": 650,
    "meshes": {
     "Wall": {
      "set": "M6_Wall1",
@@ -1234,7 +1266,7 @@
     },
     "Trim": {
      "set": "M6_Front",
-     "triangles": 570,
+     "triangles": 630,
      "size": [
       8.985,
       11.9448,
@@ -1248,9 +1280,9 @@
     },
     "Lit": {
      "color": [
-      226,
-      204,
-      164
+      224,
+      192,
+      156
      ],
      "material": "Neon",
      "triangles": 2,
@@ -1542,9 +1574,9 @@
     },
     "Lit": {
      "color": [
-      226,
-      204,
-      164
+      224,
+      192,
+      156
      ],
      "material": "Neon",
      "triangles": 2,
@@ -1626,11 +1658,11 @@
     3.15,
     0.62
    ],
-   "triangles": 1218,
+   "triangles": 1246,
    "meshes": {
     "Body": {
      "set": "M6_Stone",
-     "triangles": 1218,
+     "triangles": 1246,
      "size": [
       10.0,
       3.15,
@@ -1750,11 +1782,11 @@
     15.547,
     0.92
    ],
-   "triangles": 1589,
+   "triangles": 1664,
    "meshes": {
     "Body": {
      "set": "M6_Stone2",
-     "triangles": 1589,
+     "triangles": 1664,
      "size": [
       13.2,
       15.547,
@@ -1823,11 +1855,11 @@
     5.3005,
     0.2678
    ],
-   "triangles": 1664,
+   "triangles": 1976,
    "meshes": {
     "Tiles": {
      "set": "M6_Stone",
-     "triangles": 1664,
+     "triangles": 1976,
      "size": [
       10.144,
       5.3518,
@@ -1861,7 +1893,9 @@
    ],
    "kind": "stone",
    "tags": [],
-   "attributes": {}
+   "attributes": {
+    "DoubleSided": true
+   }
   },
   {
    "name": "VillaShield",
@@ -1884,11 +1918,11 @@
     1.7912,
     0.5405
    ],
-   "triangles": 330,
+   "triangles": 396,
    "meshes": {
     "Body": {
      "set": "M6_Stone2",
-     "triangles": 330,
+     "triangles": 396,
      "size": [
       3.45,
       3.8267,
@@ -1911,39 +1945,286 @@
   },
   {
    "name": "GardenGate",
-   "planned": true,
    "file": "GardenGate.fbx",
    "group": "2 garden",
-   "size": [
-    10,
-    10,
-    1
+   "pivot": "foot, middle between the pillars (GardenPillar at x -6.25 and 6.25, hole 10 wide)",
+   "note": "forged gate, 9.6 high. Both leaves open away from +z (to -z). Chain and Lock hold it shut: hide both when the chain is cut and lay GateChainCut on the ground",
+   "cut": [
+    "Chain",
+    "Lock"
    ],
-   "pivot": "foot, middle between the pillars (hole 10 wide). Leaves open to -z",
-   "note": "forged gate. Chain and Lock = own meshes, take them away when it is cut",
+   "size": [
+    10.14,
+    9.3814,
+    0.8624
+   ],
+   "low": [
+    -5.07,
+    0.25,
+    -0.393
+   ],
+   "high": [
+    5.07,
+    9.6314,
+    0.4694
+   ],
+   "triangles": 3680,
    "meshes": {
-    "LeafL": {},
-    "LeafR": {},
-    "Chain": {},
-    "Lock": {}
-   }
+    "LeafL": {
+     "set": "M6_Iron",
+     "triangles": 1100,
+     "size": [
+      5.09,
+      9.3814,
+      0.34
+     ],
+     "offset": [
+      -2.525,
+      4.9407,
+      0.0
+     ]
+    },
+    "LeafR": {
+     "set": "M6_Iron",
+     "triangles": 1100,
+     "size": [
+      5.09,
+      9.3814,
+      0.34
+     ],
+     "offset": [
+      2.525,
+      4.9407,
+      0.0
+     ]
+    },
+    "Chain": {
+     "set": "M6_Iron",
+     "triangles": 1280,
+     "size": [
+      0.873,
+      1.0068,
+      0.8246
+     ],
+     "offset": [
+      0.0032,
+      3.7851,
+      0.0193
+     ]
+    },
+    "Lock": {
+     "set": "M6_Iron",
+     "triangles": 200,
+     "size": [
+      0.5099,
+      0.735,
+      0.2788
+     ],
+     "offset": [
+      0.05,
+      3.1175,
+      0.33
+     ]
+    }
+   },
+   "textures": [
+    "M6_Iron"
+   ],
+   "colliders": [
+    {
+     "mesh": "LeafL",
+     "at": [
+      -2.46,
+      4.7,
+      0.0
+     ],
+     "size": [
+      4.86,
+      9.0,
+      0.3
+     ],
+     "yaw": 0
+    },
+    {
+     "mesh": "LeafR",
+     "at": [
+      2.46,
+      4.7,
+      0.0
+     ],
+     "size": [
+      4.86,
+      9.0,
+      0.3
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "LeafL",
+     "at": [
+      -4.92,
+      0.0,
+      0.0
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "open": [
+      0,
+      100
+     ],
+     "kind": "turn"
+    },
+    {
+     "mesh": "LeafR",
+     "at": [
+      4.92,
+      0.0,
+      0.0
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "open": [
+      0,
+      -100
+     ],
+     "kind": "turn"
+    }
+   ],
+   "kind": "metal",
+   "tags": [
+    "door"
+   ],
+   "attributes": {}
   },
   {
    "name": "GardenLantern",
-   "planned": true,
    "file": "GardenLantern.fbx",
    "group": "2 garden",
-   "size": [
-    1.4,
-    5,
-    1.4
-   ],
    "pivot": "middle of the foot",
-   "note": "garden lantern; Glow off = lamp off",
+   "note": "garden lantern, 5.3 high. Off: Glow gets the colour 70,70,66 and Material Glass, light away",
+   "size": [
+    1.3,
+    5.26,
+    1.3
+   ],
+   "low": [
+    -0.65,
+    0.0,
+    -0.65
+   ],
+   "high": [
+    0.65,
+    5.26,
+    0.65
+   ],
+   "triangles": 488,
    "meshes": {
-    "Body": {},
-    "Glass": {},
-    "Glow": {}
+    "Body": {
+     "set": "M6_Iron",
+     "triangles": 384,
+     "size": [
+      1.3,
+      5.26,
+      1.3
+     ],
+     "offset": [
+      0.0,
+      2.63,
+      0.0
+     ]
+    },
+    "Glass": {
+     "color": [
+      206,
+      210,
+      200
+     ],
+     "material": "Glass",
+     "transparency": 0.72,
+     "triangles": 32,
+     "size": [
+      0.712,
+      0.98,
+      0.712
+     ],
+     "offset": [
+      0.0,
+      3.98,
+      0.0
+     ]
+    },
+    "Glow": {
+     "color": [
+      244,
+      226,
+      190
+     ],
+     "material": "Neon",
+     "triangles": 72,
+     "size": [
+      0.4,
+      0.8,
+      0.4
+     ],
+     "offset": [
+      0.0,
+      3.9,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "M6_Iron"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      2.5,
+      0.0
+     ],
+     "size": [
+      0.9,
+      5.0,
+      0.9
+     ],
+     "yaw": 0
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      3.95,
+      0.0
+     ],
+     "kind": "bulb",
+     "color": [
+      244,
+      220,
+      178
+     ],
+     "range": 20,
+     "bright": 1.3,
+     "angle": 0
+    }
+   ],
+   "kind": "metal",
+   "tags": [
+    "breakable"
+   ],
+   "attributes": {},
+   "breaks": {
+    "Glass": "glass",
+    "Glow": "lamp"
    }
   },
   {
@@ -2044,11 +2325,11 @@
     10.247,
     1.4117
    ],
-   "triangles": 534,
+   "triangles": 646,
    "meshes": {
     "Wall": {
      "set": "M6_Wall1",
-     "triangles": 8,
+     "triangles": 12,
      "size": [
       10.0,
       8.8,
@@ -2062,7 +2343,7 @@
     },
     "Plinth": {
      "set": "M6_Stone2",
-     "triangles": 14,
+     "triangles": 26,
      "size": [
       10.0,
       1.1,
@@ -2076,7 +2357,7 @@
     },
     "Tiles": {
      "set": "M6_Stone",
-     "triangles": 512,
+     "triangles": 608,
      "size": [
       10.0902,
       0.9839,
@@ -2113,40 +2394,132 @@
    "tags": [
     "cover"
    ],
-   "attributes": {}
+   "attributes": {
+    "DoubleSided": true
+   }
   },
   {
    "name": "GateChainCut",
-   "planned": true,
    "file": "GateChainCut.fbx",
    "group": "2 garden",
+   "pivot": "middle, on the ground",
+   "note": "the cut chain and its lock on the wet gravel",
    "size": [
-    1.4,
-    0.2,
-    1.2
+    1.6919,
+    0.2798,
+    1.3867
    ],
-   "pivot": "on the ground",
-   "note": "the cut chain lying on the ground",
+   "low": [
+    -0.7066,
+    -0.0598,
+    -0.8447
+   ],
+   "high": [
+    0.9853,
+    0.22,
+    0.542
+   ],
+   "triangles": 1400,
    "meshes": {
-    "Chain": {},
-    "Lock": {}
+    "Chain": {
+     "set": "M6_Iron",
+     "triangles": 1200,
+     "size": [
+      1.466,
+      0.2438,
+      1.0468
+     ],
+     "offset": [
+      0.0264,
+      0.0621,
+      0.0186
+     ]
+    },
+    "Lock": {
+     "set": "M6_Iron",
+     "triangles": 200,
+     "size": [
+      0.6568,
+      0.21,
+      0.7911
+     ],
+     "offset": [
+      0.6569,
+      0.115,
+      -0.4491
+     ]
+    }
+   },
+   "textures": [
+    "M6_Iron"
+   ],
+   "colliders": [],
+   "kind": "metal",
+   "tags": [],
+   "attributes": {
+    "NoCollide": true
    }
   },
   {
    "name": "GravelEdge",
-   "planned": true,
    "file": "GravelEdge.fbx",
    "group": "2 garden",
+   "pivot": "middle, on the ground, long side along x; the gravel way lies at +z",
+   "note": "cobbles and the first gravel, 10 long",
    "size": [
-    10,
-    0.5,
-    1.4
+    10.0335,
+    0.5812,
+    1.7468
    ],
-   "pivot": "middle, on the ground, long side along x; gravel lies at +z",
-   "note": "edge of the gravel way",
+   "low": [
+    -5.0269,
+    -0.1738,
+    -0.5468
+   ],
+   "high": [
+    5.0067,
+    0.4073,
+    1.2
+   ],
+   "triangles": 709,
    "meshes": {
-    "Stones": {},
-    "Gravel": {}
+    "Stones": {
+     "set": "M6_Iron",
+     "triangles": 637,
+     "size": [
+      10.0335,
+      0.5812,
+      0.8441
+     ],
+     "offset": [
+      -0.0101,
+      0.1168,
+      -0.1248
+     ]
+    },
+    "Gravel": {
+     "set": "M6_Iron",
+     "triangles": 72,
+     "size": [
+      10.0,
+      0.1673,
+      1.3
+     ],
+     "offset": [
+      0.0,
+      0.1037,
+      0.55
+     ]
+    }
+   },
+   "textures": [
+    "M6_Iron"
+   ],
+   "colliders": [],
+   "kind": "stone",
+   "tags": [],
+   "attributes": {
+    "NoCollide": true
    }
   },
   {
@@ -2235,34 +2608,34 @@
    "pivot": "middle of the foot",
    "note": "corner block: straight pieces come from -x and from -z (middle of the straight piece 5 + 1.3 away)",
    "size": [
-    3.5516,
-    3.734,
-    3.5601
+    3.5283,
+    3.7249,
+    3.5579
    ],
    "low": [
-    -1.6422,
+    -1.619,
     0.0,
-    -1.796
+    -1.6844
    ],
    "high": [
     1.9094,
-    3.734,
-    1.7642
+    3.7249,
+    1.8735
    ],
-   "triangles": 184,
+   "triangles": 144,
    "meshes": {
     "Leaves": {
      "set": "M6_Hedge",
-     "triangles": 96,
+     "triangles": 56,
      "size": [
-      2.709,
-      3.244,
-      2.6253
+      2.6516,
+      3.2318,
+      2.6199
      ],
      "offset": [
-      -0.0029,
-      1.622,
-      0.0073
+      0.0258,
+      1.6159,
+      0.01
      ]
     },
     "Twigs": {
@@ -2270,14 +2643,14 @@
      "alpha": true,
      "triangles": 88,
      "size": [
-      3.5516,
-      2.9944,
-      3.5601
+      3.5283,
+      2.9853,
+      3.5579
      ],
      "offset": [
-      0.1336,
-      2.2368,
-      -0.0159
+      0.1452,
+      2.2322,
+      0.0946
      ]
     }
    },
@@ -2472,34 +2845,34 @@
    "pivot": "middle of the foot",
    "note": "corner block: straight pieces come from -x and from -z (middle of the straight piece 5 + 1.5 away)",
    "size": [
-    4.0052,
-    7.5163,
-    4.0378
+    3.8514,
+    7.5288,
+    3.7433
    ],
    "low": [
-    -2.0354,
+    -1.8301,
     0.0,
-    -1.9741
+    -1.6312
    ],
    "high": [
-    1.9698,
-    7.5163,
-    2.0638
+    2.0213,
+    7.5288,
+    2.1121
    ],
-   "triangles": 352,
+   "triangles": 268,
    "meshes": {
     "Leaves": {
      "set": "M6_Hedge",
-     "triangles": 192,
+     "triangles": 108,
      "size": [
-      3.1324,
+      3.0802,
       7.0519,
-      3.0844
+      3.0319
      ],
      "offset": [
-      0.0161,
+      0.0401,
       3.526,
-      -0.0103
+      0.0159
      ]
     },
     "Twigs": {
@@ -2507,14 +2880,14 @@
      "alpha": true,
      "triangles": 160,
      "size": [
-      4.0052,
-      6.6756,
-      4.0378
+      3.8514,
+      6.7195,
+      3.7433
      ],
      "offset": [
-      -0.0328,
-      4.1785,
-      0.0449
+      0.0956,
+      4.1691,
+      0.2404
      ]
     }
    },
@@ -2620,6 +2993,108 @@
    "tags": [
     "cover",
     "plant"
+   ],
+   "attributes": {}
+  },
+  {
+   "name": "PineFallen",
+   "file": "PineFallen.fbx",
+   "group": "2 garden",
+   "pivot": "middle, on the ground, long side along x",
+   "note": "fallen pine, 20 long: rest for the rifle at x 0, 2.4 high; root plate at -x",
+   "size": [
+    21.8498,
+    5.5306,
+    4.1808
+   ],
+   "low": [
+    -12.1498,
+    -1.5864,
+    -1.8146
+   ],
+   "high": [
+    9.7,
+    3.9442,
+    2.3662
+   ],
+   "triangles": 704,
+   "meshes": {
+    "Trunk": {
+     "set": "M6_Iron",
+     "triangles": 420,
+     "size": [
+      12.1842,
+      4.4892,
+      4.1808
+     ],
+     "offset": [
+      -6.0577,
+      0.6582,
+      0.2758
+     ]
+    },
+    "TrunkTop": {
+     "set": "M6_Iron",
+     "triangles": 284,
+     "size": [
+      11.4283,
+      3.744,
+      3.5659
+     ],
+     "offset": [
+      3.9859,
+      2.0722,
+      0.2275
+     ]
+    }
+   },
+   "textures": [
+    "M6_Iron"
+   ],
+   "colliders": [
+    {
+     "at": [
+      -6.4,
+      0.95,
+      0.1
+     ],
+     "size": [
+      6.4,
+      1.9,
+      2.0
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      1.15,
+      0.1
+     ],
+     "size": [
+      6.4,
+      2.2,
+      1.7
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      6.4,
+      1.5,
+      0.1
+     ],
+     "size": [
+      6.4,
+      1.5,
+      1.2
+     ],
+     "yaw": 0
+    }
+   ],
+   "kind": "wood",
+   "tags": [
+    "cover"
    ],
    "attributes": {}
   },
@@ -2979,195 +3454,1234 @@
    "attributes": {}
   },
   {
+   "name": "AlarmClock",
+   "file": "AlarmClock.fbx",
+   "group": "3 things",
+   "pivot": "middle of the foot, face to +z",
+   "note": "alarm clock beside his bed: it is set to twelve",
+   "size": [
+    0.8,
+    1.1732,
+    0.3317
+   ],
+   "low": [
+    -0.4,
+    0.0009,
+    -0.1617
+   ],
+   "high": [
+    0.4,
+    1.1741,
+    0.17
+   ],
+   "triangles": 406,
+   "meshes": {
+    "Body": {
+     "set": "M6_Things",
+     "triangles": 388,
+     "size": [
+      0.8,
+      1.1732,
+      0.3317
+     ],
+     "offset": [
+      0.0,
+      0.5875,
+      0.0042
+     ]
+    },
+    "Face": {
+     "set": "M6_Things",
+     "triangles": 18,
+     "size": [
+      0.69,
+      0.69,
+      0.0
+     ],
+     "offset": [
+      0.0,
+      0.5,
+      0.125
+     ]
+    }
+   },
+   "textures": [
+    "M6_Things"
+   ],
+   "colliders": [],
+   "kind": "metal",
+   "tags": [],
+   "attributes": {}
+  },
+  {
    "name": "BatteryLamp",
-   "planned": true,
    "file": "BatteryLamp.fbx",
    "group": "3 things",
-   "size": [
-    2.8,
-    7.4,
-    2.8
-   ],
    "pivot": "middle of the foot, shines to +z",
-   "note": "tall lamp on a tripod with a car battery",
+   "note": "standing lamp with its own battery, 7.3 high. GlassOff / GlassOn: show one. Head (with both glasses) turns round x at 6.42",
+   "either": [
+    "GlassOn",
+    "GlassOff"
+   ],
+   "size": [
+    2.4143,
+    7.26,
+    2.115
+   ],
+   "low": [
+    -1.2072,
+    0.0,
+    -0.735
+   ],
+   "high": [
+    1.2072,
+    7.26,
+    1.38
+   ],
+   "triangles": 1890,
    "meshes": {
-    "Body": {},
-    "Head": {},
-    "GlassOff": {},
-    "GlassOn": {}
-   }
+    "Body": {
+     "set": "M6_Things",
+     "triangles": 1346,
+     "size": [
+      2.4143,
+      6.42,
+      2.115
+     ],
+     "offset": [
+      0.0,
+      3.21,
+      0.3225
+     ]
+    },
+    "Head": {
+     "set": "M6_Things",
+     "triangles": 504,
+     "size": [
+      1.76,
+      1.68,
+      0.801
+     ],
+     "offset": [
+      0.0,
+      6.42,
+      -0.1195
+     ]
+    },
+    "GlassOff": {
+     "color": [
+      112,
+      118,
+      120
+     ],
+     "material": "Glass",
+     "transparency": 0.35,
+     "triangles": 20,
+     "size": [
+      1.54,
+      1.54,
+      0.03
+     ],
+     "offset": [
+      0.0,
+      6.42,
+      0.23
+     ]
+    },
+    "GlassOn": {
+     "color": [
+      255,
+      246,
+      226
+     ],
+     "material": "Neon",
+     "triangles": 20,
+     "size": [
+      1.54,
+      1.54,
+      0.03
+     ],
+     "offset": [
+      0.0,
+      6.42,
+      0.23
+     ]
+    }
+   },
+   "textures": [
+    "M6_Things"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      3.2,
+      0.0
+     ],
+     "size": [
+      0.9,
+      6.4,
+      0.9
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Head",
+     "at": [
+      0.0,
+      6.42,
+      0.0
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "open": [
+      0,
+      14
+     ],
+     "kind": "turn",
+     "with": [
+      "GlassOn",
+      "GlassOff"
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      6.42,
+      0.35
+     ],
+     "kind": "spot",
+     "color": [
+      255,
+      240,
+      214
+     ],
+     "range": 22,
+     "bright": 2.2,
+     "angle": 110,
+     "aim": [
+      0,
+      5.6,
+      8
+     ]
+    }
+   ],
+   "kind": "metal",
+   "tags": [
+    "use"
+   ],
+   "attributes": {}
   },
   {
    "name": "CardBox",
-   "planned": true,
    "file": "CardBox.fbx",
    "group": "3 things",
-   "size": [
-    1.7,
-    1.1,
-    1.1
-   ],
    "pivot": "middle of the foot",
-   "note": "box of index cards, one card for every shop",
+   "note": "box of index cards, one for every shop. Lid = own mesh, built open (hinge x behind, 0 to 108 = shut)",
+   "size": [
+    1.62,
+    1.8229,
+    1.6872
+   ],
+   "low": [
+    -0.81,
+    0.0,
+    -1.1252
+   ],
+   "high": [
+    0.81,
+    1.8229,
+    0.562
+   ],
+   "triangles": 764,
    "meshes": {
-    "Box": {},
-    "Lid": {},
-    "Cards": {}
-   }
+    "Box": {
+     "set": "M6_Things",
+     "triangles": 304,
+     "size": [
+      1.62,
+      0.81,
+      1.128
+     ],
+     "offset": [
+      0.0,
+      0.405,
+      -0.002
+     ]
+    },
+    "Lid": {
+     "set": "M6_Things",
+     "triangles": 120,
+     "size": [
+      1.62,
+      1.0826,
+      0.5759
+     ],
+     "offset": [
+      0.0,
+      1.2816,
+      -0.8372
+     ]
+    },
+    "Cards": {
+     "set": "M6_Things",
+     "triangles": 340,
+     "size": [
+      1.4084,
+      0.7906,
+      1.0124
+     ],
+     "offset": [
+      -0.0028,
+      0.4846,
+      0.0005
+     ]
+    }
+   },
+   "textures": [
+    "M6_Things"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.4,
+      0.0
+     ],
+     "size": [
+      1.62,
+      0.8,
+      1.06
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Lid",
+     "at": [
+      0.0,
+      0.79,
+      -0.54
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "open": [
+      0,
+      108
+     ],
+     "kind": "turn"
+    }
+   ],
+   "kind": "wood",
+   "tags": [
+    "use"
+   ],
+   "attributes": {}
   },
   {
    "name": "CardsLoose",
-   "planned": true,
    "file": "CardsLoose.fbx",
    "group": "3 things",
-   "size": [
-    0.9,
-    0.02,
-    0.6
+   "pivot": "middle of the card, on the table (all six at the same place: take one)",
+   "note": "single cards: Card1 LAUNDRY, Card2 SHOE MAN, Card3 SAL, Card4 PRINT SHOP, Card5 GARAGE, Card6 PHONE SHOP. 1.2 x .8; text = papers.cards and photo6 of script_m6",
+   "either": [
+    "Card1",
+    "Card2",
+    "Card3",
+    "Card4",
+    "Card5",
+    "Card6"
    ],
-   "pivot": "middle, all cards at the same place",
-   "note": "single cards, take the one you need",
+   "size": [
+    1.2,
+    0.0,
+    0.8
+   ],
+   "low": [
+    -0.6,
+    0.008,
+    -0.4
+   ],
+   "high": [
+    0.6,
+    0.008,
+    0.4
+   ],
+   "triangles": 12,
    "meshes": {
-    "Card1": {},
-    "Card2": {},
-    "Card3": {},
-    "Card4": {},
-    "Card5": {},
-    "Card6": {}
+    "Card1": {
+     "set": "M6_Cards",
+     "triangles": 2,
+     "size": [
+      1.2,
+      0.0,
+      0.8
+     ],
+     "offset": [
+      0.0,
+      0.008,
+      0.0
+     ]
+    },
+    "Card2": {
+     "set": "M6_Cards",
+     "triangles": 2,
+     "size": [
+      1.2,
+      0.0,
+      0.8
+     ],
+     "offset": [
+      0.0,
+      0.008,
+      0.0
+     ]
+    },
+    "Card3": {
+     "set": "M6_Cards",
+     "triangles": 2,
+     "size": [
+      1.2,
+      0.0,
+      0.8
+     ],
+     "offset": [
+      0.0,
+      0.008,
+      0.0
+     ]
+    },
+    "Card4": {
+     "set": "M6_Cards",
+     "triangles": 2,
+     "size": [
+      1.2,
+      0.0,
+      0.8
+     ],
+     "offset": [
+      0.0,
+      0.008,
+      0.0
+     ]
+    },
+    "Card5": {
+     "set": "M6_Cards",
+     "triangles": 2,
+     "size": [
+      1.2,
+      0.0,
+      0.8
+     ],
+     "offset": [
+      0.0,
+      0.008,
+      0.0
+     ]
+    },
+    "Card6": {
+     "set": "M6_Cards",
+     "triangles": 2,
+     "size": [
+      1.2,
+      0.0,
+      0.8
+     ],
+     "offset": [
+      0.0,
+      0.008,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "M6_Cards"
+   ],
+   "colliders": [],
+   "kind": "paper",
+   "tags": [],
+   "attributes": {
+    "NoCollide": true,
+    "DoubleSided": true
    }
   },
   {
    "name": "CoffeeSet",
-   "planned": true,
    "file": "CoffeeSet.fbx",
    "group": "3 things",
-   "size": [
-    2,
-    1.3,
-    1.2
-   ],
    "pivot": "middle of the foot",
-   "note": "coffee pot, cups, sugar",
+   "note": "coffee pot, two cups, sugar",
+   "size": [
+    2.3582,
+    1.35,
+    1.3215
+   ],
+   "low": [
+    -1.2182,
+    0.02,
+    -0.5915
+   ],
+   "high": [
+    1.14,
+    1.37,
+    0.73
+   ],
+   "triangles": 1398,
    "meshes": {
-    "Body": {}
+    "Body": {
+     "set": "M6_Things",
+     "triangles": 1398,
+     "size": [
+      2.3582,
+      1.35,
+      1.3215
+     ],
+     "offset": [
+      -0.0391,
+      0.695,
+      0.0693
+     ]
+    }
+   },
+   "textures": [
+    "M6_Things"
+   ],
+   "colliders": [
+    {
+     "at": [
+      -0.2,
+      0.6,
+      0.0
+     ],
+     "size": [
+      1.9,
+      1.2,
+      1.0
+     ],
+     "yaw": 0
+    }
+   ],
+   "kind": "ceramic",
+   "tags": [
+    "breakable"
+   ],
+   "attributes": {},
+   "breaks": {
+    "Body": "bottle"
    }
   },
   {
    "name": "CurtainBlownA",
-   "planned": true,
    "file": "CurtainBlownA.fbx",
    "group": "3 things",
+   "pivot": "floor, middle of the hole, at the wall (+z = room)",
+   "note": "gust: thin wet curtains of the open balcony door (DoorBalcony, hole 8 x 10), blown far into the room. Swap A and B or let the wind hinge swing them",
    "size": [
-    10,
-    10.8,
-    5
+    9.4289,
+    9.4923,
+    8.3677
    ],
-   "pivot": "floor, middle, at the wall (+z = room)",
-   "note": "thin curtains of an open balcony door, blown far into the room",
+   "low": [
+    -4.7,
+    1.3677,
+    0.01
+   ],
+   "high": [
+    4.7289,
+    10.86,
+    8.3777
+   ],
+   "triangles": 2520,
    "meshes": {
-    "Rod": {},
-    "WingL": {},
-    "WingR": {}
+    "Rod": {
+     "set": "M6_Sheer",
+     "triangles": 360,
+     "size": [
+      9.4,
+      0.2,
+      0.29
+     ],
+     "offset": [
+      0.0,
+      10.76,
+      0.155
+     ]
+    },
+    "WingL": {
+     "set": "M6_Sheer",
+     "transparency": 0.22,
+     "triangles": 1080,
+     "size": [
+      4.1255,
+      7.9257,
+      8.3064
+     ],
+     "offset": [
+      -2.2483,
+      6.7371,
+      4.2245
+     ]
+    },
+    "WingR": {
+     "set": "M6_Sheer",
+     "transparency": 0.22,
+     "triangles": 1080,
+     "size": [
+      4.5656,
+      9.3323,
+      6.5562
+     ],
+     "offset": [
+      2.4461,
+      6.0339,
+      3.3487
+     ]
+    }
+   },
+   "textures": [
+    "M6_Sheer"
+   ],
+   "colliders": [],
+   "hinges": [
+    {
+     "mesh": "WingL",
+     "at": [
+      0.0,
+      10.7,
+      0.2
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "open": [
+      -14,
+      10
+     ],
+     "kind": "wind"
+    },
+    {
+     "mesh": "WingR",
+     "at": [
+      0.0,
+      10.7,
+      0.2
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "open": [
+      -14,
+      10
+     ],
+     "kind": "wind"
+    }
+   ],
+   "kind": "cloth",
+   "tags": [],
+   "attributes": {
+    "NoCollide": true
    }
   },
   {
    "name": "CurtainBlownB",
-   "planned": true,
    "file": "CurtainBlownB.fbx",
    "group": "3 things",
+   "pivot": "floor, middle of the hole, at the wall (+z = room)",
+   "note": "between two gusts: the same curtains, half fallen back",
    "size": [
-    10,
-    10.8,
-    3
+    9.4,
+    10.5584,
+    4.5063
    ],
-   "pivot": "floor, middle, at the wall (+z = room)",
-   "note": "the same between two gusts",
+   "low": [
+    -4.7,
+    0.3016,
+    0.01
+   ],
+   "high": [
+    4.7,
+    10.86,
+    4.5163
+   ],
+   "triangles": 2520,
    "meshes": {
-    "Rod": {},
-    "WingL": {},
-    "WingR": {}
+    "Rod": {
+     "set": "M6_Sheer",
+     "triangles": 360,
+     "size": [
+      9.4,
+      0.2,
+      0.29
+     ],
+     "offset": [
+      0.0,
+      10.76,
+      0.155
+     ]
+    },
+    "WingL": {
+     "set": "M6_Sheer",
+     "transparency": 0.22,
+     "triangles": 1080,
+     "size": [
+      4.1232,
+      10.215,
+      4.4463
+     ],
+     "offset": [
+      -2.2153,
+      5.5925,
+      2.2932
+     ]
+    },
+    "WingR": {
+     "set": "M6_Sheer",
+     "transparency": 0.22,
+     "triangles": 1080,
+     "size": [
+      4.1598,
+      10.3984,
+      3.5473
+     ],
+     "offset": [
+      2.249,
+      5.5008,
+      1.8444
+     ]
+    }
+   },
+   "textures": [
+    "M6_Sheer"
+   ],
+   "colliders": [],
+   "hinges": [
+    {
+     "mesh": "WingL",
+     "at": [
+      0.0,
+      10.7,
+      0.2
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "open": [
+      -14,
+      10
+     ],
+     "kind": "wind"
+    },
+    {
+     "mesh": "WingR",
+     "at": [
+      0.0,
+      10.7,
+      0.2
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "open": [
+      -14,
+      10
+     ],
+     "kind": "wind"
+    }
+   ],
+   "kind": "cloth",
+   "tags": [],
+   "attributes": {
+    "NoCollide": true
    }
+  },
+  {
+   "name": "FrameStack",
+   "file": "FrameStack.fbx",
+   "group": "3 things",
+   "pivot": "foot, middle, at the wall (+z = room)",
+   "note": "five frames that lean against the wall of the empty room, all with the same beach",
+   "size": [
+    5.6941,
+    2.9033,
+    1.6142
+   ],
+   "low": [
+    -2.4627,
+    0.0097,
+    -0.1955
+   ],
+   "high": [
+    3.2314,
+    2.913,
+    1.4187
+   ],
+   "triangles": 220,
+   "meshes": {
+    "Picture": {
+     "set": "M6_Cards",
+     "triangles": 220,
+     "size": [
+      5.6941,
+      2.9033,
+      1.6142
+     ],
+     "offset": [
+      0.3844,
+      1.4613,
+      0.6116
+     ]
+    }
+   },
+   "textures": [
+    "M6_Cards"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.3,
+      0.6
+     ],
+     "size": [
+      4.8,
+      2.6,
+      1.2
+     ],
+     "yaw": 0
+    }
+   ],
+   "kind": "wood",
+   "tags": [
+    "breakable"
+   ],
+   "attributes": {}
   },
   {
    "name": "LimeBowl",
-   "planned": true,
    "file": "LimeBowl.fbx",
    "group": "3 things",
-   "size": [
-    1.4,
-    0.7,
-    1.4
-   ],
    "pivot": "middle of the foot",
-   "note": "bowl of limes",
+   "note": "glazed bowl with limes",
+   "size": [
+    1.48,
+    0.8237,
+    1.48
+   ],
+   "low": [
+    -0.74,
+    0.0,
+    -0.74
+   ],
+   "high": [
+    0.74,
+    0.8237,
+    0.74
+   ],
+   "triangles": 1300,
    "meshes": {
-    "Body": {}
+    "Body": {
+     "set": "M6_Things",
+     "triangles": 1300,
+     "size": [
+      1.48,
+      0.8237,
+      1.48
+     ],
+     "offset": [
+      0.0,
+      0.4118,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "M6_Things"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.3,
+      0.0
+     ],
+     "size": [
+      1.4,
+      0.6,
+      1.4
+     ],
+     "yaw": 0
+    }
+   ],
+   "kind": "ceramic",
+   "tags": [
+    "breakable"
+   ],
+   "attributes": {},
+   "breaks": {
+    "Body": "bottle"
    }
   },
   {
+   "name": "MattressPlastic",
+   "file": "MattressPlastic.fbx",
+   "group": "3 things",
+   "pivot": "middle, lower side of the mattress; long side along z",
+   "note": "new mattress, the plastic of the shop is still on it. On a bed frame or on the floor",
+   "size": [
+    5.16,
+    0.7271,
+    7.72
+   ],
+   "low": [
+    -2.58,
+    0.05,
+    -3.86
+   ],
+   "high": [
+    2.58,
+    0.7771,
+    3.86
+   ],
+   "triangles": 992,
+   "meshes": {
+    "Mattress": {
+     "color": [
+      196,
+      194,
+      186
+     ],
+     "material": "Fabric",
+     "triangles": 432,
+     "size": [
+      5.08,
+      0.7,
+      7.58
+     ],
+     "offset": [
+      0.0,
+      0.4,
+      0.0
+     ]
+    },
+    "Plastic": {
+     "color": [
+      214,
+      224,
+      228
+     ],
+     "material": "Glass",
+     "transparency": 0.68,
+     "triangles": 560,
+     "size": [
+      5.16,
+      0.6953,
+      7.72
+     ],
+     "offset": [
+      0.0,
+      0.4295,
+      0.0
+     ]
+    }
+   },
+   "textures": [],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.4,
+      0.0
+     ],
+     "size": [
+      5.0,
+      0.75,
+      7.5
+     ],
+     "yaw": 0
+    }
+   ],
+   "kind": "cloth",
+   "tags": [],
+   "attributes": {}
+  },
+  {
    "name": "PlaceSetting",
-   "planned": true,
    "file": "PlaceSetting.fbx",
    "group": "3 things",
-   "size": [
-    2.6,
-    0.7,
-    1.6
-   ],
    "pivot": "middle of the plate, on the table; he sits at +z",
-   "note": "plate, cutlery, napkin, water glass for one",
+   "note": "one plate at a table for twelve: plate, bread, knife, spoon, fork, napkin, glass of water",
+   "size": [
+    3.0493,
+    0.55,
+    2.36
+   ],
+   "low": [
+    -1.6843,
+    0.0,
+    -1.47
+   ],
+   "high": [
+    1.365,
+    0.55,
+    0.89
+   ],
+   "triangles": 1416,
    "meshes": {
-    "Set": {},
-    "Glass": {}
+    "Set": {
+     "set": "M6_Things",
+     "triangles": 1284,
+     "size": [
+      3.0493,
+      0.3,
+      2.36
+     ],
+     "offset": [
+      -0.1596,
+      0.15,
+      -0.29
+     ]
+    },
+    "Glass": {
+     "color": [
+      206,
+      216,
+      216
+     ],
+     "material": "Glass",
+     "transparency": 0.62,
+     "triangles": 96,
+     "size": [
+      0.38,
+      0.55,
+      0.38
+     ],
+     "offset": [
+      1.0,
+      0.275,
+      -1.0
+     ]
+    },
+    "Water": {
+     "color": [
+      150,
+      168,
+      172
+     ],
+     "material": "Glass",
+     "transparency": 0.5,
+     "triangles": 36,
+     "size": [
+      0.33,
+      0.331,
+      0.33
+     ],
+     "offset": [
+      1.0,
+      0.2155,
+      -1.0
+     ]
+    }
+   },
+   "textures": [
+    "M6_Things"
+   ],
+   "colliders": [],
+   "kind": "ceramic",
+   "tags": [
+    "breakable"
+   ],
+   "attributes": {},
+   "breaks": {
+    "Set": "bottle",
+    "Glass": "bottle",
+    "Water": "bottle"
    }
   },
   {
    "name": "SampleFrameA",
-   "planned": true,
    "file": "SampleFrameA.fbx",
    "group": "3 things",
-   "size": [
-    2.2,
-    2.9,
-    0.15
-   ],
    "pivot": "middle, at the wall (+z = room)",
-   "note": "frame with the store picture still in it",
+   "note": "upright, 2.2 x 2.9: the picture of the shop is still in it, the same beach everywhere, price on the glass",
+   "size": [
+    2.24,
+    2.94,
+    0.13
+   ],
+   "low": [
+    -1.12,
+    -1.47,
+    0.0
+   ],
+   "high": [
+    1.12,
+    1.47,
+    0.13
+   ],
+   "triangles": 46,
    "meshes": {
-    "Picture": {}
+    "Picture": {
+     "set": "M6_Cards",
+     "triangles": 46,
+     "size": [
+      2.24,
+      2.94,
+      0.13
+     ],
+     "offset": [
+      0.0,
+      0.0,
+      0.065
+     ]
+    }
+   },
+   "textures": [
+    "M6_Cards"
+   ],
+   "colliders": [],
+   "kind": "wood",
+   "tags": [
+    "breakable"
+   ],
+   "attributes": {
+    "NoCollide": true
    }
   },
   {
    "name": "SampleFrameB",
-   "planned": true,
    "file": "SampleFrameB.fbx",
    "group": "3 things",
+   "pivot": "middle, at the wall (+z = room)",
+   "note": "wide, 3.4 x 2.5: the picture of the shop is still in it, the same beach everywhere, price on the glass",
    "size": [
     3.4,
-    2.6,
-    0.15
+    2.5,
+    0.13
    ],
-   "pivot": "middle, at the wall (+z = room)",
-   "note": "wide one, the same store picture",
+   "low": [
+    -1.7,
+    -1.25,
+    0.0
+   ],
+   "high": [
+    1.7,
+    1.25,
+    0.13
+   ],
+   "triangles": 46,
    "meshes": {
-    "Picture": {}
+    "Picture": {
+     "set": "M6_Cards",
+     "triangles": 46,
+     "size": [
+      3.4,
+      2.5,
+      0.13
+     ],
+     "offset": [
+      0.0,
+      0.0,
+      0.065
+     ]
+    }
+   },
+   "textures": [
+    "M6_Cards"
+   ],
+   "colliders": [],
+   "kind": "wood",
+   "tags": [
+    "breakable"
+   ],
+   "attributes": {
+    "NoCollide": true
    }
   },
   {
    "name": "SampleFrameC",
-   "planned": true,
    "file": "SampleFrameC.fbx",
    "group": "3 things",
-   "size": [
-    1.2,
-    1.5,
-    0.8
-   ],
    "pivot": "middle of the foot",
-   "note": "small one that stands on a table, the same store picture",
+   "note": "small one that stands on a table or the piano: the same beach",
+   "size": [
+    1.22,
+    1.5754,
+    0.8303
+   ],
+   "low": [
+    -0.61,
+    0.008,
+    -0.5222
+   ],
+   "high": [
+    0.61,
+    1.5835,
+    0.3081
+   ],
+   "triangles": 56,
    "meshes": {
-    "Picture": {}
-   }
+    "Picture": {
+     "set": "M6_Cards",
+     "triangles": 44,
+     "size": [
+      1.22,
+      1.5451,
+      0.498
+     ],
+     "offset": [
+      0.0,
+      0.8109,
+      0.0591
+     ]
+    },
+    "Stand": {
+     "color": [
+      30,
+      30,
+      32
+     ],
+     "material": "SmoothPlastic",
+     "triangles": 12,
+     "size": [
+      0.3,
+      1.0439,
+      0.4044
+     ],
+     "offset": [
+      0.0,
+      0.53,
+      -0.32
+     ]
+    }
+   },
+   "textures": [
+    "M6_Cards"
+   ],
+   "colliders": [],
+   "kind": "wood",
+   "tags": [
+    "breakable"
+   ],
+   "attributes": {}
   },
   {
    "name": "Switchboard",
@@ -3194,11 +4708,11 @@
     9.02,
     1.07
    ],
-   "triangles": 4330,
+   "triangles": 4326,
    "meshes": {
     "Board": {
      "set": "M6_Switch",
-     "triangles": 3210,
+     "triangles": 3206,
      "size": [
       6.22,
       9.02,
@@ -3427,54 +4941,252 @@
   },
   {
    "name": "VargoHat",
-   "planned": true,
    "file": "VargoHat.fbx",
    "group": "3 things",
+   "pivot": "middle of the brim, at the height where it lies on the head",
+   "note": "the hat VARGO wears (same shape and colours as people/VARGO), as a thing: hollow, both sides made. On the chair back: +.0 over the crest. On a knee: lay it flat, brim .04 lower at the front",
    "size": [
-    2.2,
-    0.9,
-    2.4
+    1.9703,
+    0.5093,
+    2.32
    ],
-   "pivot": "middle, lower side of the brim (as if it lay on a table)",
-   "note": "the pale hat with the brown band",
+   "low": [
+    -0.9852,
+    -0.048,
+    -1.16
+   ],
+   "high": [
+    0.9852,
+    0.4613,
+    1.16
+   ],
+   "triangles": 1344,
    "meshes": {
-    "Hat": {}
+    "Hat": {
+     "set": "M6_Things",
+     "triangles": 1344,
+     "size": [
+      1.9703,
+      0.5093,
+      2.32
+     ],
+     "offset": [
+      0.0,
+      0.2067,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "M6_Things"
+   ],
+   "colliders": [],
+   "kind": "cloth",
+   "tags": [],
+   "attributes": {
+    "NoCollide": true
    }
   },
   {
    "name": "VargoPhone",
-   "planned": true,
    "file": "VargoPhone.fbx",
    "group": "3 things",
-   "size": [
-    0.4,
-    0.1,
-    0.8
+   "pivot": "middle, on the table; lower edge to +z",
+   "note": "the phone on his desk. ScreenOff / ScreenFriday (SATURDAY 0:00, FRIDAY): show one; with ScreenFriday put on the light",
+   "either": [
+    "ScreenOff",
+    "ScreenFriday"
    ],
-   "pivot": "middle, on the table",
-   "note": "his phone. Screen = dark, ScreenFriday = SATURDAY 0:00 FRIDAY",
+   "size": [
+    0.412,
+    0.0785,
+    0.82
+   ],
+   "low": [
+    -0.2,
+    0.0075,
+    -0.41
+   ],
+   "high": [
+    0.212,
+    0.086,
+    0.41
+   ],
+   "triangles": 124,
    "meshes": {
-    "Body": {},
-    "Screen": {},
-    "ScreenFriday": {}
-   }
+    "Body": {
+     "set": "M6_Things",
+     "triangles": 120,
+     "size": [
+      0.412,
+      0.075,
+      0.82
+     ],
+     "offset": [
+      0.006,
+      0.045,
+      0.0
+     ]
+    },
+    "ScreenOff": {
+     "set": "M6_Cards",
+     "triangles": 2,
+     "size": [
+      0.37,
+      0.0,
+      0.78
+     ],
+     "offset": [
+      0.0,
+      0.086,
+      0.0
+     ]
+    },
+    "ScreenFriday": {
+     "set": "M6_Cards",
+     "triangles": 2,
+     "size": [
+      0.37,
+      0.0,
+      0.78
+     ],
+     "offset": [
+      0.0,
+      0.086,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "M6_Cards",
+    "M6_Things"
+   ],
+   "colliders": [],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      0.4,
+      0.0
+     ],
+     "kind": "screen",
+     "color": [
+      190,
+      210,
+      224
+     ],
+     "range": 7,
+     "bright": 0.9,
+     "angle": 0
+    }
+   ],
+   "kind": "plastic",
+   "tags": [
+    "use"
+   ],
+   "attributes": {}
   },
   {
    "name": "WaterTray",
-   "planned": true,
    "file": "WaterTray.fbx",
    "group": "3 things",
-   "size": [
-    2.2,
-    1.4,
-    1.4
-   ],
    "pivot": "middle of the foot",
-   "note": "tray, water jug, glasses upside down",
+   "note": "silver tray, jug with water and limes, four glasses, three of them upside down since long ago",
+   "size": [
+    2.4,
+    1.145,
+    1.5
+   ],
+   "low": [
+    -1.2,
+    -0.005,
+    -0.75
+   ],
+   "high": [
+    1.2,
+    1.14,
+    0.75
+   ],
+   "triangles": 1078,
    "meshes": {
-    "Body": {},
-    "Glass": {}
-   }
+    "Body": {
+     "set": "M6_Things",
+     "triangles": 256,
+     "size": [
+      2.4,
+      0.195,
+      1.5
+     ],
+     "offset": [
+      0.0,
+      0.0925,
+      0.0
+     ]
+    },
+    "Glass": {
+     "color": [
+      206,
+      216,
+      216
+     ],
+     "material": "Glass",
+     "transparency": 0.62,
+     "triangles": 738,
+     "size": [
+      2.2364,
+      1.05,
+      0.83
+     ],
+     "offset": [
+      -0.0182,
+      0.615,
+      0.085
+     ]
+    },
+    "Water": {
+     "color": [
+      150,
+      168,
+      172
+     ],
+     "material": "Glass",
+     "transparency": 0.5,
+     "triangles": 84,
+     "size": [
+      0.6,
+      0.421,
+      0.585
+     ],
+     "offset": [
+      -0.55,
+      0.3505,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "M6_Things"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.5,
+      0.0
+     ],
+     "size": [
+      2.3,
+      1.0,
+      1.4
+     ],
+     "yaw": 0
+    }
+   ],
+   "kind": "glass",
+   "tags": [
+    "breakable"
+   ],
+   "attributes": {}
   }
  ]
 }

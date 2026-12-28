@@ -126,6 +126,21 @@
    "C": "tex/Hs_T_TileWhite_C.jpg",
    "N": "tex/Hs_T_TileWhite_N.jpg",
    "R": "tex/Hs_T_TileWhite_R.png"
+  },
+  "Hs_T_Talavera": {
+   "C": "tex/Hs_T_Talavera_C.jpg",
+   "N": "tex/Hs_T_Talavera_N.jpg",
+   "R": "tex/Hs_T_Talavera_R.png"
+  },
+  "Hs_More": {
+   "C": "tex/Hs_More_C.jpg",
+   "N": "tex/Hs_More_N.jpg",
+   "R": "tex/Hs_More_R.png"
+  },
+  "Hs_MoreB": {
+   "C": "tex/Hs_MoreB_C.jpg",
+   "N": "tex/Hs_MoreB_N.jpg",
+   "R": "tex/Hs_MoreB_R.png"
   }
  },
  "models": [
@@ -992,12 +1007,11 @@
      "kind": "turn"
     }
    ],
+   "kind": "metal",
    "tags": [
     "use"
    ],
-   "attributes": {
-    "Kind": "Metal"
-   }
+   "attributes": {}
   },
   {
    "name": "Generator",
@@ -1020,11 +1034,11 @@
     5.0553,
     1.9156
    ],
-   "triangles": 2822,
+   "triangles": 2841,
    "meshes": {
     "Body": {
      "set": "Hs_Power",
-     "triangles": 2577,
+     "triangles": 2596,
      "size": [
       9.8259,
       5.0984,
@@ -1205,13 +1219,12 @@
      "note": "glow of the panel"
     }
    ],
+   "kind": "metal",
    "tags": [
     "cover",
     "use"
    ],
-   "attributes": {
-    "Kind": "Metal"
-   }
+   "attributes": {}
   },
   {
    "name": "HatCream",
@@ -2087,7 +2100,7 @@
    "file": "GateIron.fbx",
    "group": "10 garden",
    "pivot": "middle between the pillars, foot",
-   "note": "gate of the drive for 13.6 between the pillars (GardenPillar at x +-8). Two wings, both turn inwards (+z)",
+   "note": "gate of the drive for 13.6 between the pillars (VillaPillar at x +-8). Two wings, both turn inwards (+z)",
    "size": [
     13.64,
     10.6845,
@@ -2103,11 +2116,11 @@
     10.9045,
     0.17
    ],
-   "triangles": 3064,
+   "triangles": 2312,
    "meshes": {
     "WingL": {
      "set": "Hs_Power",
-     "triangles": 1532,
+     "triangles": 1156,
      "size": [
       6.72,
       10.6845,
@@ -2121,7 +2134,7 @@
     },
     "WingR": {
      "set": "Hs_Power",
-     "triangles": 1532,
+     "triangles": 1156,
      "size": [
       6.72,
       10.6845,
@@ -2235,12 +2248,11 @@
      "kind": "turn"
     }
    ],
+   "kind": "metal",
    "tags": [
     "door"
    ],
-   "attributes": {
-    "Kind": "Metal"
-   }
+   "attributes": {}
   },
   {
    "name": "PalmTall",
@@ -2794,10 +2806,9 @@
     "Hs_Power"
    ],
    "colliders": [],
+   "kind": "metal",
    "tags": [],
-   "attributes": {
-    "Kind": "Metal"
-   }
+   "attributes": {}
   },
   {
    "name": "PotBig",
@@ -3096,6 +3107,681 @@
     "cover"
    ],
    "attributes": {}
+  },
+  {
+   "name": "BarberChair",
+   "file": "BarberChair.fbx",
+   "group": "11 plan of the mansion",
+   "pivot": "middle of the foot, looks to +z",
+   "note": "barber chair, Seat turns on its foot",
+   "size": [
+    3.0479,
+    4.1923,
+    3.4691
+   ],
+   "low": [
+    -1.3879,
+    0.0,
+    -1.467
+   ],
+   "high": [
+    1.66,
+    4.1923,
+    2.0021
+   ],
+   "triangles": 1338,
+   "meshes": {
+    "Foot": {
+     "set": "Hs_MoreB",
+     "triangles": 256,
+     "size": [
+      2.1,
+      1.1,
+      2.1
+     ],
+     "offset": [
+      0.0,
+      0.55,
+      0.0
+     ]
+    },
+    "Seat": {
+     "set": "Hs_MoreB",
+     "triangles": 1082,
+     "size": [
+      3.0479,
+      3.8459,
+      3.4691
+     ],
+     "offset": [
+      0.1361,
+      2.2694,
+      0.2676
+     ]
+    }
+   },
+   "textures": [
+    "Hs_MoreB"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.55,
+      0.0
+     ],
+     "size": [
+      1.4,
+      1.1,
+      1.4
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      1.6,
+      0.05
+     ],
+     "size": [
+      2.5,
+      1.0,
+      2.2
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      3.0,
+      -1.1
+     ],
+     "size": [
+      2.0,
+      2.2,
+      0.6
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Seat",
+     "at": [
+      0.0,
+      1.1,
+      0.0
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "open": [
+      0,
+      180
+     ],
+     "kind": "turn"
+    }
+   ],
+   "kind": "metal",
+   "tags": [
+    "cover"
+   ],
+   "attributes": {}
+  },
+  {
+   "name": "CoatRow",
+   "file": "CoatRow.fbx",
+   "group": "11 plan of the mansion",
+   "pivot": "at the wall, middle, foot (+z = room)",
+   "note": "boards, shelf and hooks with three long coats, one hook is empty",
+   "size": [
+    6.3362,
+    7.06,
+    0.96
+   ],
+   "low": [
+    -3.1562,
+    0.0,
+    0.0
+   ],
+   "high": [
+    3.18,
+    7.06,
+    0.96
+   ],
+   "triangles": 1233,
+   "meshes": {
+    "Body": {
+     "set": "Hs_More",
+     "triangles": 1233,
+     "size": [
+      6.3362,
+      7.06,
+      0.96
+     ],
+     "offset": [
+      0.0119,
+      3.53,
+      0.48
+     ]
+    }
+   },
+   "textures": [
+    "Hs_More"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      3.3,
+      0.3
+     ],
+     "size": [
+      6.0,
+      6.6,
+      0.6
+     ],
+     "yaw": 0
+    }
+   ],
+   "kind": "cloth",
+   "tags": [],
+   "attributes": {}
+  },
+  {
+   "name": "GrandfatherChair",
+   "file": "GrandfatherChair.fbx",
+   "group": "11 plan of the mansion",
+   "pivot": "middle of the foot, looks to +z",
+   "note": "wing chair in ox blood leather, worn at the arms",
+   "size": [
+    3.02,
+    4.3087,
+    2.8408
+   ],
+   "low": [
+    -1.51,
+    0.0,
+    -1.4908
+   ],
+   "high": [
+    1.51,
+    4.3087,
+    1.35
+   ],
+   "triangles": 1569,
+   "meshes": {
+    "Body": {
+     "set": "Hs_MoreB",
+     "triangles": 1569,
+     "size": [
+      3.02,
+      4.3087,
+      2.8408
+     ],
+     "offset": [
+      0.0,
+      2.1544,
+      -0.0704
+     ]
+    }
+   },
+   "textures": [
+    "Hs_MoreB"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.9,
+      0.1
+     ],
+     "size": [
+      2.9,
+      1.8,
+      2.5
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      2.9,
+      -1.0
+     ],
+     "size": [
+      2.4,
+      2.5,
+      0.7
+     ],
+     "yaw": 0
+    }
+   ],
+   "kind": "cloth",
+   "tags": [],
+   "attributes": {}
+  },
+  {
+   "name": "GunRackEmpty",
+   "file": "GunRackEmpty.fbx",
+   "group": "11 plan of the mansion",
+   "pivot": "middle of the foot, looks to +z",
+   "note": "rack for eight long guns, empty. The boards are pale where they stood",
+   "size": [
+    7.14,
+    6.59,
+    1.7856
+   ],
+   "low": [
+    -3.57,
+    0.0,
+    -0.84
+   ],
+   "high": [
+    3.57,
+    6.59,
+    0.9456
+   ],
+   "triangles": 1004,
+   "meshes": {
+    "Body": {
+     "set": "Hs_MoreB",
+     "triangles": 1004,
+     "size": [
+      7.14,
+      6.59,
+      1.7856
+     ],
+     "offset": [
+      0.0,
+      3.295,
+      0.0528
+     ]
+    }
+   },
+   "textures": [
+    "Hs_MoreB"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "size": [
+      7.0,
+      2.0,
+      1.6
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      4.2,
+      -0.5
+     ],
+     "size": [
+      7.0,
+      4.6,
+      0.6
+     ],
+     "yaw": 0
+    }
+   ],
+   "kind": "wood",
+   "tags": [
+    "cover"
+   ],
+   "attributes": {}
+  },
+  {
+   "name": "KitchenIsland",
+   "file": "KitchenIsland.fbx",
+   "group": "11 plan of the mansion",
+   "pivot": "middle of the foot, drawers look to +z",
+   "note": "work table in the middle of the kitchen, closed on all sides",
+   "size": [
+    7.0,
+    3.2,
+    3.0
+   ],
+   "low": [
+    -3.5,
+    0.0,
+    -1.5
+   ],
+   "high": [
+    3.5,
+    3.2,
+    1.5
+   ],
+   "triangles": 1194,
+   "meshes": {
+    "Body": {
+     "set": "Hs_More",
+     "triangles": 1194,
+     "size": [
+      7.0,
+      3.2,
+      3.0
+     ],
+     "offset": [
+      0.0,
+      1.6,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_More"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.6,
+      0.0
+     ],
+     "size": [
+      6.7,
+      3.2,
+      2.7
+     ],
+     "yaw": 0
+    }
+   ],
+   "kind": "wood",
+   "tags": [
+    "cover"
+   ],
+   "attributes": {}
+  },
+  {
+   "name": "LinenShelf",
+   "file": "LinenShelf.fbx",
+   "group": "11 plan of the mansion",
+   "pivot": "middle of the foot, looks to +z",
+   "note": "open shelf with folded sheets, towels, boxes",
+   "size": [
+    8.0,
+    7.0,
+    2.0
+   ],
+   "low": [
+    -4.0,
+    0.0,
+    -1.0
+   ],
+   "high": [
+    4.0,
+    7.0,
+    1.0
+   ],
+   "triangles": 1043,
+   "meshes": {
+    "Body": {
+     "set": "Hs_More",
+     "triangles": 1043,
+     "size": [
+      8.0,
+      7.0,
+      2.0
+     ],
+     "offset": [
+      0.0,
+      3.5,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_More"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      3.5,
+      0.0
+     ],
+     "size": [
+      8.0,
+      7.0,
+      1.9
+     ],
+     "yaw": 0
+    }
+   ],
+   "kind": "wood",
+   "tags": [
+    "cover"
+   ],
+   "attributes": {}
+  },
+  {
+   "name": "RolledRugs",
+   "file": "RolledRugs.fbx",
+   "group": "11 plan of the mansion",
+   "pivot": "middle of the foot, 6 long along z",
+   "note": "three rugs, rolled and tied: taken from a shop",
+   "size": [
+    2.11,
+    1.7747,
+    6.02
+   ],
+   "low": [
+    -1.065,
+    -0.007,
+    -3.01
+   ],
+   "high": [
+    1.045,
+    1.7677,
+    3.01
+   ],
+   "triangles": 1636,
+   "meshes": {
+    "Body": {
+     "set": "Hs_More",
+     "triangles": 1636,
+     "size": [
+      2.11,
+      1.7747,
+      6.02
+     ],
+     "offset": [
+      -0.01,
+      0.8804,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_More"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.5,
+      0.0
+     ],
+     "size": [
+      2.0,
+      1.0,
+      5.9
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      1.3,
+      0.0
+     ],
+     "size": [
+      0.9,
+      0.9,
+      5.9
+     ],
+     "yaw": 0
+    }
+   ],
+   "kind": "cloth",
+   "tags": [
+    "cover"
+   ],
+   "attributes": {}
+  },
+  {
+   "name": "ShoeBench",
+   "file": "ShoeBench.fbx",
+   "group": "11 plan of the mansion",
+   "pivot": "middle of the foot",
+   "note": "low bench, boots under it",
+   "size": [
+    5.0,
+    1.6,
+    1.6
+   ],
+   "low": [
+    -2.5,
+    0.0,
+    -0.8
+   ],
+   "high": [
+    2.5,
+    1.6,
+    0.8
+   ],
+   "triangles": 870,
+   "meshes": {
+    "Body": {
+     "set": "Hs_More",
+     "triangles": 870,
+     "size": [
+      5.0,
+      1.6,
+      1.6
+     ],
+     "offset": [
+      0.0,
+      0.8,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_More"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.8,
+      0.0
+     ],
+     "size": [
+      5.0,
+      1.6,
+      1.6
+     ],
+     "yaw": 0
+    }
+   ],
+   "kind": "wood",
+   "tags": [],
+   "attributes": {}
+  },
+  {
+   "name": "ShopCounter",
+   "file": "ShopCounter.fbx",
+   "group": "11 plan of the mansion",
+   "pivot": "middle of the foot, buyers stand at +z",
+   "note": "old shop counter: glass case (empty), drawers and open bays at the back. CaseGlass breaks",
+   "size": [
+    8.0,
+    3.2,
+    2.62
+   ],
+   "low": [
+    -4.0,
+    0.0,
+    -1.3
+   ],
+   "high": [
+    4.0,
+    3.2,
+    1.32
+   ],
+   "triangles": 952,
+   "meshes": {
+    "Body": {
+     "set": "Hs_MoreB",
+     "triangles": 948,
+     "size": [
+      8.0,
+      3.2,
+      2.62
+     ],
+     "offset": [
+      0.0,
+      1.6,
+      0.01
+     ]
+    },
+    "CaseGlass": {
+     "color": [
+      190,
+      206,
+      206
+     ],
+     "material": "Glass",
+     "transparency": 0.65,
+     "triangles": 4,
+     "size": [
+      7.72,
+      1.1,
+      0.03
+     ],
+     "offset": [
+      0.0,
+      2.41,
+      1.21
+     ]
+    }
+   },
+   "textures": [
+    "Hs_MoreB"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.6,
+      0.0
+     ],
+     "size": [
+      8.0,
+      3.2,
+      2.6
+     ],
+     "yaw": 0
+    }
+   ],
+   "kind": "wood",
+   "tags": [
+    "cover",
+    "breakable"
+   ],
+   "attributes": {},
+   "breaks": {
+    "CaseGlass": "glass"
+   }
   },
   {
    "name": "DoorBalcony",
@@ -8024,10 +8710,9 @@
     "Hs_Trim"
    ],
    "colliders": [],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "Beam20",
@@ -8071,10 +8756,9 @@
     "Hs_Trim"
    ],
    "colliders": [],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "BeamCorbel",
@@ -8118,10 +8802,9 @@
     "Hs_Trim"
    ],
    "colliders": [],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "Column",
@@ -8240,9 +8923,9 @@
     "Hs_Trim"
    ],
    "colliders": [],
+   "kind": "wood",
    "tags": [],
    "attributes": {
-    "Kind": "Wood",
     "NoCollide": true
    }
   },
@@ -8288,9 +8971,9 @@
     "Hs_Trim"
    ],
    "colliders": [],
+   "kind": "wood",
    "tags": [],
    "attributes": {
-    "Kind": "Wood",
     "NoCollide": true
    }
   },
@@ -8336,9 +9019,9 @@
     "Hs_Trim"
    ],
    "colliders": [],
+   "kind": "wood",
    "tags": [],
    "attributes": {
-    "Kind": "Wood",
     "NoCollide": true
    }
   },
@@ -8481,10 +9164,9 @@
      "yaw": 0
     }
    ],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "Radiator",
@@ -8710,9 +9392,9 @@
     "Hs_Trim"
    ],
    "colliders": [],
+   "kind": "wood",
    "tags": [],
    "attributes": {
-    "Kind": "Wood",
     "NoCollide": true
    }
   },
@@ -8758,9 +9440,9 @@
     "Hs_Trim"
    ],
    "colliders": [],
+   "kind": "wood",
    "tags": [],
    "attributes": {
-    "Kind": "Wood",
     "NoCollide": true
    }
   },
@@ -8806,9 +9488,9 @@
     "Hs_Trim"
    ],
    "colliders": [],
+   "kind": "wood",
    "tags": [],
    "attributes": {
-    "Kind": "Wood",
     "NoCollide": true
    }
   },
@@ -8854,9 +9536,9 @@
     "Hs_Trim"
    ],
    "colliders": [],
+   "kind": "wood",
    "tags": [],
    "attributes": {
-    "Kind": "Wood",
     "NoCollide": true
    }
   },
@@ -9288,11 +9970,11 @@
     14.44,
     0.41
    ],
-   "triangles": 1872,
+   "triangles": 1804,
    "meshes": {
     "Steps": {
      "set": "Hs_Trim",
-     "triangles": 736,
+     "triangles": 768,
      "size": [
       4.44,
       10.0,
@@ -9320,7 +10002,7 @@
     },
     "Rail": {
      "set": "Hs_Trim",
-     "triangles": 1048,
+     "triangles": 948,
      "size": [
       0.58,
       14.44,
@@ -9369,10 +10051,9 @@
      "note": "rail"
     }
    ],
+   "kind": "wood",
    "tags": [],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "StairWoodTurn",
@@ -9395,11 +10076,11 @@
     14.44,
     0.41
    ],
-   "triangles": 2764,
+   "triangles": 2546,
    "meshes": {
     "Steps": {
      "set": "Hs_Trim",
-     "triangles": 736,
+     "triangles": 768,
      "size": [
       11.9,
       10.0,
@@ -9413,7 +10094,7 @@
     },
     "Sides": {
      "set": "Hs_Trim",
-     "triangles": 780,
+     "triangles": 680,
      "size": [
       11.98,
       10.85,
@@ -9427,7 +10108,7 @@
     },
     "Rail": {
      "set": "Hs_Trim",
-     "triangles": 1248,
+     "triangles": 1098,
      "size": [
       8.01,
       14.44,
@@ -9490,9 +10171,86 @@
      "yaw": 0
     }
    ],
+   "kind": "wood",
+   "tags": [],
+   "attributes": {}
+  },
+  {
+   "name": "TileBand",
+   "file": "TileBand.fbx",
+   "group": "5 rooms",
+   "pivot": "middle, floor or upper side of the kitchen row, at the wall (+z = room)",
+   "note": "white tiles with one row of painted ones, 10 long, 3.6 high: kitchen, bath",
+   "size": [
+    10.0,
+    3.63,
+    0.12
+   ],
+   "low": [
+    -5.0,
+    0.0,
+    0.0
+   ],
+   "high": [
+    5.0,
+    3.63,
+    0.12
+   ],
+   "triangles": 18,
+   "meshes": {
+    "Tiles": {
+     "set": "Hs_T_TileWhite",
+     "triangles": 2,
+     "size": [
+      10.0,
+      3.0,
+      0.0
+     ],
+     "offset": [
+      0.0,
+      1.5,
+      0.06
+     ]
+    },
+    "Row": {
+     "set": "Hs_T_Talavera",
+     "triangles": 2,
+     "size": [
+      10.0,
+      0.55,
+      0.0
+     ],
+     "offset": [
+      0.0,
+      3.27,
+      0.09
+     ]
+    },
+    "Edge": {
+     "set": "Hs_Trim",
+     "triangles": 14,
+     "size": [
+      10.0,
+      0.1,
+      0.12
+     ],
+     "offset": [
+      0.0,
+      3.58,
+      0.06
+     ]
+    }
+   },
+   "textures": [
+    "Hs_T_Talavera",
+    "Hs_T_TileWhite",
+    "Hs_Trim"
+   ],
+   "colliders": [],
+   "kind": "ceramic",
    "tags": [],
    "attributes": {
-    "Kind": "Wood"
+    "NoCollide": true
    }
   },
   {

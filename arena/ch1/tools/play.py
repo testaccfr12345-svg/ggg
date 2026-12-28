@@ -10,7 +10,7 @@ Bot scripts (--client, --server) get the helpers T of tools/bot.lua in front (T.
 T.snap("name") in a bot names a moment: the nearest picture (--watch, --shots) is also saved as name.png.
 Exit code: 0 all right, 1 a script error (or the bot called error), 2 it could not run.
 """
-import argparse, json, math, os, re, shutil, subprocess, sys, time
+import argparse, hashlib, json, math, os, re, shutil, subprocess, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -252,7 +252,8 @@ def run(place, secs=None, device="iphone_11", scale=0.5, size=None, shots=None, 
         import assets
         e["RUSTUDIO_LOCAL_ASSETS"] = str(assets.small())
     habit = f"{place.stem} {'quick' if quick else look}"  # how much memory this place took the last time
-    slot = core.Slot("cheap" if quick else "render", f"play {place.name}", wait, core.peak(habit))
+    job = hashlib.md5(json.dumps([str(place), list(client), list(server), list(tap), list(hold), list(drag), list(key), list(typed), device, scale, size, watch, marks if not quick else 0, quick, look]).encode()).hexdigest()
+    slot = core.Slot("cheap" if quick else "render", f"play {place.name}", wait, core.peak(habit), rank=2 if watch and not quick else 1 if secs > (90 if quick else 40) else 0, job=job)
     t0 = time.time()
     try:
         with open(folder / "engine.txt", "w") as f:

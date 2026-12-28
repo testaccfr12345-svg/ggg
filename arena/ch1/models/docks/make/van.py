@@ -261,14 +261,24 @@ def bake():
     buffers('van_in', [[O['Cargo'], O['Cab'], O['RoomLamp']]], ground=False, extra={0: [O['Body']]}, wear=.08)
 
 
+STK = (1.06, 1.70, 4.045, 4.345, 100, 50)   # sticker on the dashboard beside the radio: x x y y, pixels
+
+
+def free(w=STK[4], h=STK[5]):
+    """first empty place of this size in the picture of the inside"""
+    ok = np.load(f'{base.WORK}/van_in.npz')['ok']; I = np.pad(ok.astype(np.int64).cumsum(0).cumsum(1), ((1, 0), (1, 0))); y, x = np.nonzero(I[h:, w:] - I[:-h, w:] - I[h:, :-w] + I[:-h, :-w] == 0); return int(x[0]), int(y[0])
+
+
 def paint():
     import van_paint as VP
+    if 'sticker' in sys.argv: return VP.sticker()
     if 'in' not in sys.argv: VP.out()
     if 'out' not in sys.argv: VP.inside()
 
 
 def write_():
-    O = load('van'); A, B, G = {'set': 'DK_VanOut'}, {'set': 'DK_VanIn'}, {'color': [16, 19, 22], 'material': 'Glass', 'transparency': .55, 'rough': .06}; m = {'Body': (O['Body'], A), 'Cargo': (O['Cargo'], B), 'Cab': (O['Cab'], B)}
+    O = load('van'); q = Shape(); x0, x1, y0, y1, w, h = STK; q.sheet([(x0, y0, -6.171), (x1, y0, -6.171), (x1, y1, -6.171), (x0, y1, -6.171)], 'sticker', [(0, 0), (1, 0), (1, 1), (0, 1)], look=(0, 0, 1)); q = q.obj('Stk', wn=False); fx, fy = free(); u = np.empty(8, np.float32); q.data.uv_layers['L'].data.foreach_get('uv', u); u = u.reshape(-1, 2); q.data.uv_layers['UVMap'].data.foreach_set('uv', np.stack([(fx + 3 + u[:, 0] * (w - 6)) / 1024, 1 - (fy + 3 + (1 - u[:, 1]) * (h - 6)) / 1024], 1).astype(np.float32).ravel()); O['Cab'].name = 'CabA'; join([O['CabA'], q], 'Cab')
+    A, B, G = {'set': 'DK_VanOut'}, {'set': 'DK_VanIn'}, {'color': [16, 19, 22], 'material': 'Glass', 'transparency': .55, 'rough': .06}; m = {'Body': (O['Body'], A), 'Cargo': (O['Cargo'], B), 'Cab': (O['Cab'], B)}
     m['DoorFR'] = (O['DoorFR'], A); m['DoorFL'] = (flipped(O['DoorFR'], 'DoorFL_'), A)
     for n in ('DoorRL', 'DoorRR', 'SideDoor'): m[n] = (O[n], A)
     for w in wheels(O): m[w.name] = (w, A)
@@ -281,7 +291,7 @@ def write_():
     C = [BOX(0, 2.18, 3.15, 6.2, .32, 11.1), BOX(-3.16, 5.2, 3.2, .3, 5.8, 11), BOX(3.16, 5.2, 5.6, .3, 5.8, 6.3), BOX(3.16, 4.5, .32, .3, 6, 4.2, part='SideDoor'), BOX(0, 8.2, 1.5, 6, .4, 14), BOX(0, 5.1, -2.34, 6.2, 5.7, .2), BOX(0, 4.9, -4.4, 6.4, 6.4, 3.9), BOX(0, 3.1, -7.6, 6.2, 3.6, 2.9), BOX(-2.28, 3.1, 2.4, 1.45, 1.6, 9.2), BOX(2.28, 3.1, 4.8, 1.45, 1.6, 4.5), BOX(-1.33, 4.85, 8.74, 2.6, 5.4, .18, part='DoorRL'), BOX(1.33, 4.85, 8.74, 2.6, 5.4, .18, part='DoorRR'), BOX(0, 1.45, 9.1, 6.2, .3, .7)]
     L = [{'name': n, 'at': [s_ * 2.18, 2.9, -8.95], 'dir': [0, -.07, -1], 'kind': 'spot', 'angle': 70, 'range': 60, 'color': [255, 226, 176], 'mesh': n} for n, s_ in (('HeadL', -1), ('HeadR', 1))] + [{'name': n, 'at': [s_ * 2.96, 3.6, 8.95], 'dir': [0, 0, 1], 'kind': 'point', 'range': 9, 'color': [255, 40, 26], 'mesh': n} for n, s_ in (('TailL', -1), ('TailR', 1))] + [{'name': 'RoomLamp', 'at': [0, 7.9, 1.75], 'dir': [0, -1, 0], 'kind': 'point', 'range': 15, 'color': [255, 218, 164], 'mesh': 'RoomLamp'}]
     write('RosaVan', m, 'Rosa\'s van, outside and inside. Base pose = everything shut. Load floor y 2.35, 5.5 high, 11 long, benches left (z -2.2..7) and right (z 2.6..7, seat at y 3.95). Glass and door with the same letters move together. RoomLamp, Head, Tail, Blink = Neon when they burn. Repainted laundry van: LAVANDERIA stands in relief under the grey', C, H, L, tags=['vehicle'], kind='metal', pivot='middle on the ground, front = -z',
-          attrs={'WheelRadius': WR, 'Seats': {'Driver': [-1.62, 3.35, -3.6], 'Passenger': [1.62, 3.35, -3.6], 'Gunner': [0, 2.35, 7.3], 'BenchL': [-2.3, 3.95, 1], 'BenchR': [2.3, 3.95, 5]}}, poses={'shut': {}, 'rear open': {'DoorRL': 1, 'DoorRR': 1, 'GlassRL': 1}, 'side open': {'SideDoor': 1}})
+          attrs={'WheelRadius': WR, 'Seats': {'Driver': [-1.62, 3.35, -3.6], 'Passenger': [1.62, 3.35, -3.6], 'Gunner': [0, 2.35, 7.3], 'BenchL': [-2.3, 3.95, 1], 'BenchR': [2.3, 3.95, 5]}}, spots={'Sticker': [1.38, 4.2, -6.17], 'Radio': [.05, 4.2, -6.18], 'VisorDriver': [-1.62, 7.46, -5.32], 'VisorPassenger': [1.62, 7.46, -5.32], 'StrapR': [2.66, 5.05, 8.40], 'StrapL': [-2.66, 5.05, 8.40], 'Tallies': [-1.0, 5.6, -2.2]}, poses={'shut': {}, 'rear open': {'DoorRL': 1, 'DoorRR': 1, 'GlassRL': 1}, 'side open': {'SideDoor': 1}})
 
 
 if __name__ == '__main__': fam.run(shape if BL else None, bake if BL else None, paint, write_ if BL else None)

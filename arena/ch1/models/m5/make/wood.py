@@ -2,8 +2,8 @@
 from surfs5 import *
 from paper import SW, SH, NX, NY, SX0, SY0
 U = {}; B = {}
-surf('beamb', col=(58, 50, 44), rough=.66, photo='brown_planks_05', pmix=.95, psat=.25, tile=2.6, hd=.05, wear=.7, wearcol=(108, 88, 68), grime=.6, dust=.6, dustcol=(112, 104, 92), big=.2, round=.05, scr=.2, scrcol=(120, 98, 74))
-surf('oak5', col=(112, 82, 54), rough=.5, photo='wood_cabinet_worn_long', pmix=.9, psat=.45, tile=3.0, hd=.008, wear=.7, wearcol=(156, 124, 86), grime=.8, foot=.35, dust=.3, scr=.25, scrcol=(160, 128, 92))
+surf('beamb', col=(58, 50, 44), rough=.66, photo='wood_cabinet_worn_long', gdir='v', pmix=.95, psat=.25, tile=2.6, hd=.03, wear=.7, wearcol=(108, 88, 68), grime=.6, dust=.6, dustcol=(112, 104, 92), big=.2, round=.05, scr=.2, scrcol=(120, 98, 74))
+surf('oak5', col=(112, 82, 54), rough=.5, photo='wood_cabinet_worn_long', gdir='v', pmix=.9, psat=.45, tile=3.0, hd=.008, wear=.7, wearcol=(156, 124, 86), grime=.8, foot=.35, dust=.3, scr=.25, scrcol=(160, 128, 92))
 surf('oakin', 'oak5', col=(82, 60, 42), dust=.6); surf('stone5', col=(92, 94, 94), rough=.32, photo='concrete_wall_006' if os.path.exists(f'{SRC}/concrete_wall_006') else 'worn_plaster_wall', pmix=.35, psat=0, tile=3, scr=.6, scrcol=(134, 134, 130), grime=.6, grimecol=(30, 40, 62), drip=0, big=.12)
 surf('ironw', col=(166, 164, 152), rough=.5, photo='green_metal_rust', pmix=.5, psat=0, tile=3, hd=.008, wear=.7, wearcol=(84, 70, 58), rust=.36, drip=.5, grime=.8, dust=.4); surf('lead5', col=(98, 102, 104), rough=.5, photo='green_metal_rust', pmix=.4, psat=0, tile=2.4, hd=.01, wear=.5, wearcol=(136, 138, 138), grime=.6, drip=.3, dust=.5)
 surf('letters', col=(60, 48, 38), rough=.5, grime=.3, drip=0, round=0)
@@ -14,10 +14,10 @@ def _(s):
     W = NX * SW; D = 1.3; T = .06; top = SY0 + (NY - .5) * SH + .12; b0 = SY0 - SH / 2 + SH / 2 - .06
     s.box((0, (top + .3) / 2 + .02, .03), (W + .16, top - .3, .06), 'oakin', skip='z')
     for i in range(NX + 1):
-        e = i in (0, NX); x = SX0 + SW * i; s.box((x, (top + .10) / 2 if e else (top + SY0) / 2, D / 2), (.12 if e else T, top - .10 if e else top - SY0, D - (0 if e else .04)), 'oak5', .012, skip='z' + ('y' if e else ''))
-    for j in range(NY + 1): y = SY0 + SH * j + .0; s.box((0, y + (.03 if j < NY else -.02) + .0, D / 2 + .01), (W + .02, T + (.02 if j in (0, NY) else 0), D), 'oak5', .012, skip='zxX')
+        e = i in (0, NX); x = SX0 + SW * i; s.box((x, (top + .10) / 2 if e else (top + SY0) / 2, D / 2), (.12 if e else T, top - .10 if e else top - SY0, D - (0 if e else .04)), 'oak5@y', .012, skip='z' + ('y' if e else ''))
+    for j in range(NY): y = SY0 + SH * j + .0; s.box((0, y + (.03 if j < NY else -.02) + .0, D / 2 + .01), (W + .02, T + (.02 if j in (0, NY) else 0), D), 'oak5', .012, skip='zxX')
     s.box((0, top + .08, D / 2 + .05), (W + .50, .14, D + .24), 'oak5', .03, skip='z'); s.box((0, top - .04, D / 2 + .03), (W + .28, .12, D + .10), 'oak5', .03, skip='z')
-    s.box((0, .33, D / 2 + .01), (W + .10, .50, D - .04), 'oak5', .015, skip='zy'); s.box((0, .10, D / 2 + .03), (W + .26, .20, D + .06), 'oak5', .03, skip='zy')
+    s.box((0, .39, D / 2 + .01), (W + .10, .62, D - .04), 'oak5', .015, skip='zy'); s.box((0, .10, D / 2 + .03), (W + .26, .20, D + .06), 'oak5', .03, skip='zy')
     for x in (-2.75, 0, 2.75): s.box((x, .42, D - .01), (2.4, .28, .06), 'oak5', .02, skip='z'); s.box((x, .42, D + .035), (.5, .10, .03), 'brass5', .01, skip='z')
     s.touch((0, 3.2, 1.3), 2.0, .4, ['oak5'])
 
@@ -25,7 +25,7 @@ def _(s):
 @unit(U, 'Cabinet', floor=True, dens=lambda c, n: .8 if n[2] > .5 or n[1] > .4 else .5)
 def _(s):
     W, D = 4.6, 2.3; H = 3.55
-    for x in (-W / 2 + .06, W / 2 - .06): s.prism([(-D / 2, 0), (D / 2, 0), (D / 2, 3.45), (-D / 2, 4.15)], x - .06, x + .06, 'oak5', plane='zy', bev=.02)
+    for x in (-W / 2 + .06, W / 2 - .06): s.prism([(-D / 2, 0), (D / 2, 0), (D / 2, 3.45), (-D / 2, 4.15)], x - .06, x + .06, 'oak5@y', plane='zy', bev=.02)
     s.box((0, .16, 0), (W - .1, .32, D - .1), 'oak5', skip='yxX'); s.box((0, H / 2, -D / 2 + .04), (W - .1, H, .06), 'oakin', skip='xX')
     s.box((0, 1.8, D / 2 - .16), (W - .24, 3.2, .04), 'hole5', skip='zxXyY')
     for i in range(8):
@@ -37,14 +37,14 @@ def _(s):
     a = math.degrees(math.atan2(.70, 2.3)); R = RX(a); c = (0, 3.86, 0); s.box(c, (W, .08, 2.40), 'oak5', .02, rot=R)
     for sx in (-1, 1): s.box(tuple(Vector(c) + R @ Vector((sx * 1.62, .11, 0))), (.07, .18, 2.0), 'oak5', .015, rot=R)
     for z in (-.97, .97): s.box(tuple(Vector(c) + R @ Vector((0, .11, z))), (3.2, .18, .07), 'oak5', .015, rot=R)
-    p = Vector(c) + R @ Vector((0, .10, 0)); v = [tuple(p + R @ Vector(q)) for q in ((-1.6, 0, .95), (1.6, 0, .95), (1.6, 0, -.95), (-1.6, 0, -.95))]; s.add(v, [(0, 1, 2, 3)], 'letters'); s.decal('lettercase', tuple(p), (3.2, 1.9), face='+y', normal=tuple(R @ Vector((0, 1, 0))), only=['letters'], depth=.05); s.box(tuple(Vector(c) + R @ Vector((0, .12, 1.12))), (W - .2, .14, .06), 'oak5', .015, rot=R)
+    p = Vector(c) + R @ Vector((0, .10, 0)); v = [tuple(p + R @ Vector(q)) for q in ((-1.6, 0, .95), (1.6, 0, .95), (1.6, 0, -.95), (-1.6, 0, -.95))]; s.add(v, [(0, 1, 2, 3)], 'letters'); s.decal('lettercase', tuple(p), (3.2, 1.9), face='+y', normal=tuple(R @ Vector((0, 1, 0))), only=['letters'], depth=.05); s.box(tuple(Vector(c) + R @ Vector((0, .10, 1.12))), (W - .2, .14, .06), 'oak5', .015, rot=R)
     s.box((2.0, 3.92 - .2, .55), (.34, .10, .9), 'lead5', .01, rot=R)
 
 
 @unit(U, 'Case', dens=lambda c, n: 1.1 if n[1] > .5 else .6)
 def _(s):
     w, d, h = 3.2, 1.9, .2
-    s.box((0, .02, 0), (w, .04, d), 'oakin'); quad(s, (0, .09, 0), w - .1, d - .1, 'letters', '+y'); s.decal('lettercase', (0, .09, 0), (w - .1, d - .1), face='+y', only=['letters'], depth=.02)
+    s.box((0, .025, 0), (w - .02, .04, d - .02), 'oakin'); quad(s, (0, .09, 0), w - .1, d - .1, 'letters', '+y'); s.decal('lettercase', (0, .09, 0), (w - .1, d - .1), face='+y', only=['letters'], depth=.02)
     for x in (-1, 1): s.box((x * (w / 2 - .03), h / 2, 0), (.06, h, d), 'oak5', .01)
     for z in (-1, 1): s.box((0, h / 2, z * (d / 2 - .03)), (w - .1, h, .06), 'oak5', .01, skip='xX')
     s.box((0, h / 2, 0), (.05, h - .02, d - .1), 'oak5'); [s.box((x, .11, d / 2 + .02), (.42, .13, .05), 'brass5', .015, skip='z') for x in (-.9, .9)]
@@ -54,7 +54,7 @@ def _(s):
 def _(s):
     W, D = 6.0, 3.2; s.box((0, 2.86, 0), (W, .28, D), 'stone5', .04); s.box((0, 2.66, 0), (W - .2, .14, D - .2), 'oak5', .02)
     for x in (-W / 2 + .32, W / 2 - .32):
-        for z in (-D / 2 + .32, D / 2 - .32): s.box((x, 1.3, z), (.38, 2.6, .38), 'oak5', .04, skip='yY')
+        for z in (-D / 2 + .32, D / 2 - .32): s.box((x, 1.3, z), (.38, 2.6, .38), 'oak5@y', .04, skip='yY')
     for x in (-1.32, 1.32): s.box((x, 2.32, D / 2 - .16), (2.4, .50, .12), 'oak5', .02); s.box((x, 2.32, D / 2 - .07), (.6, .12, .05), 'brass5', .015, skip='z')
     s.box((0, 2.32, -D / 2 + .2), (W - .6, .5, .08), 'oak5', skip='xX'); s.box((0, .62, 0), (W - .5, .10, D - .5), 'oakin', .02)
     for x in (-1.9, -.6): s.box((x, .92, .1), (1.0, .5, 1.6), 'oakin', .02)
@@ -82,11 +82,11 @@ def _(s):
     for x in (-1.5, -.75, 0, .75, 1.5): s.cyl((x, 0, 0), .018, D, 'steel5', 'z', 3, caps='none')
 
 
-def beam(s, L, w, h, seed, n):
+def beam(s, L, w, h, seed, n, mat='beamb@x'):
     """old squared timber: axe marks, never quite straight, chamfered edges, upper side = 0"""
     r = random.Random(seed); c = [(-w / 2, -.02), (-w / 2, -h + .13), (-w / 2 + .12, -h), (w / 2 - .13, -h), (w / 2, -h + .12), (w / 2, -.02), (w / 2 - .02, 0), (-w / 2 + .02, 0)]; rings = []
     for i in range(n + 1): dy = .05 * math.sin(i * 1.1 + seed); dz = .05 * math.sin(i * .7 + seed * 2); rings.append(([(z + dz * (y < -.1) + r.uniform(-.035, .035), y + (dy + r.uniform(-.035, .035)) * (y < -.1)) for z, y in c], -L / 2 + L * i / n))
-    s.loft(rings, 'beamb', plane='zy', caps='both')
+    s.loft(rings, mat, plane='zy', caps='both')
 
 
 @unit(B, 'BeamA', cull=False, dens=lambda c, n: .30 if n[1] > .6 else .62)
@@ -98,7 +98,7 @@ def _(s):
 
 @unit(B, 'Post', floor=True, dens=lambda c, n: .55)
 def _(s):
-    q = Shape(); beam(q, 9.2, 1.05, 1.05, 8, 6); s.join(q, (.52, 5.2, 0), RZ(90)); s.box((0, .32, 0), (1.6, .64, 1.6), 'stone5', .06, skip='y')
+    q = Shape(); beam(q, 9.2, 1.05, 1.05, 8, 6, 'beamb@y'); s.join(q, (-.525, 5.2, 0), RZ(90)); s.box((0, .32, 0), (1.6, .64, 1.6), 'stone5', .06, skip='y')
     for y in (1.4, 9.2): s.box((0, y, 0), (1.18, .28, 1.18), 'pcast', .02, skip=''); [s.cyl((x, y, .60), .07, .06, 'steel5', 'z', 6, caps='top') for x in (-.3, .3)]
 
 
@@ -117,7 +117,7 @@ def _(s):
 def wing(s, sg):
     A = 5.2; a = math.atan2(1.05, 3.72); L = 3.90; R = RX(math.degrees(a) * sg); T = lambda x, t: tuple(Vector((x, 2.10, 0)) + R @ Vector((0, .0, sg * t)))
     for i in range(5): x = -A / 2 + A * i / 4; s.box(T(x, L / 2 + .06), (.13 if i in (0, 4) else .08, .15 if i in (0, 4) else .11, L), 'ironw', .012, rot=R)
-    for t in (.10, L * .5, L + .0): s.box(T(0, t), (A + .13, .13 if t != L * .5 else .07, .13 if t != L * .5 else .08), 'ironw', .012, rot=R)
+    for t in (.10, L * .5, L + .0): s.box(T(0, t), (A + .09, .12 if t != L * .5 else .07, .13 if t != L * .5 else .08), 'ironw', .012, rot=R)
     if sg > 0: s.box(tuple(Vector(T(0, L - .2)) + Vector((0, -.16, 0))), (.5, .06, .16), 'steel5', .01, rot=R); s.tube([tuple(Vector(T(0, L - .22)) + Vector((0, -.18, 0))), tuple(Vector(T(0, L - .35)) + Vector((0, -.55, 0))), tuple(Vector(T(.0, L - .75)) + Vector((0, -.75, 0)))], .03, 'steel5', 5)
 
 
@@ -144,7 +144,7 @@ def _(s):
 @unit(U, 'CanOpen', floor=True, dens=lambda c, n: 1.1)
 def _(s):
     s.lathe((0, 0, 0), [(.0, 0), (.33, 0), (.35, .02), (.33, .05), (.33, .62), (.35, .65), (.35, .70), (.32, .70), (.31, .48), (0, .47)], 'tin5', 18); s.lathe((0, .475, 0), [(.31, 0), (.2, .02), (0, .0)], 'inkblue', 14); s.decal('cancan', (0, .34, .33), (.62, .50), only=['tin5'], depth=.33); s.box((.12, .82, 0), (.16, 1.0, .02), 'steel5', .005, rot=RZ(-22)); s.box((.31, 1.30, 0), (.17, .42, .07), 'oak5', .02, rot=RZ(-22))
-surf('tin5', col=(60, 82, 112), rough=.34, chrome=.12, wear=.6, wearcol=(156, 156, 150), grime=.6, rust=.14, drip=.35, dripcol=(20, 30, 60), dust=.3)
+surf('tin5', col=(60, 82, 112), rough=.34, chrome=.12, wear=.22, wearcol=(156, 156, 150), grime=.6, rust=.14, drip=.35, dripcol=(20, 30, 60), dust=.3)
 
 
 def writer(o):
@@ -177,5 +177,5 @@ def writer(o):
 
 
 if __name__ == '__main__':
-    if 'beam' in sys.argv: sys.argv.remove('beam'); steps('Beam', B, {}, None, margin=.0018)
-    else: steps('Wood', U, {}, writer, margin=.0018)
+    if 'beam' in sys.argv: sys.argv.remove('beam'); steps('Beam', B, {}, None, margin=.004)
+    else: steps('Wood', U, {}, writer, margin=.004)

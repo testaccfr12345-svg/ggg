@@ -220,7 +220,7 @@ def chains():
     # lying: dropped, not laid out nicely; the nut in front
     s = A.unit('chain_lying', ground=0, reach=.4, sc=.25); nt = A.unit('nut_lying', ground=0, reach=.4, sc=.25); y = .024
     a = [(.02, .10, .42), (-.05, .055, .33), (-.17, y, .20), (-.40, y, .02), (-.52, y, -.22), (-.38, y, -.47), (-.12, y, -.52), (.06, y, -.38), (-.02, y, -.22), (-.16, y + .02, -.16), (-.20, y + .045, -.30), (-.02, y + .035, -.43), (.22, y, -.52), (.47, y, -.40), (.55, y, -.12), (.44, y, .10), (.24, y, .22), (.12, .055, .33), (.05, .10, .41)]
-    lay_chain(s, bez(a, 7), lk=lk); nut(nt, (.0, .062, .50), rx(9) @ rz(4)); out.append((s, nt))
+    lay_chain(s, bez(a, 7), lk=link(n=4)); nut(nt, (.0, .062, .50), rx(9) @ rz(4)); out.append((s, nt))
     # hanging: from a nail or a hand, the nut at the lowest point
     s = A.unit('chain_hanging', reach=.4, sc=.25); nt = A.unit('nut_hanging', reach=.4, sc=.25); p = [(0, 0, 0), (.055, -.03, 0), (.115, -.16, .005), (.160, -.45, .008), (.150, -.80, .006), (.095, -1.15, .003), (.035, -1.40, 0), (.0, -1.478, 0), (-.035, -1.40, 0), (-.095, -1.15, .003), (-.150, -.80, .006), (-.160, -.45, .008), (-.115, -.16, .005), (-.055, -.03, 0), (0, 0, 0)]
     lay_chain(s, bez(p, 6), lk=lk); nut(nt, (0, -1.478 - .062 + .012, 0), rx(90) @ ry(30)); out.append((s, nt)); return out
@@ -421,7 +421,7 @@ def optics(b, gz):
         s = Shape(C_, name)
         for q, c in files: ph.shape(C_, q, f[c], scale, into=s, **k)
         C_.units[name] = s; s.ground, s.reach, s.sc = None, 1, .5; return s
-    bl = U('b1', ('bino_l', 'bino'), ('bino_mid', 'bino'), drop=['glass']); br = U('b2', ('bino_r', 'bino'), drop=['glass']); bs = U('b3', ('bino_strap', 'bino'), fit=True); bg = U('b4', ('bino_l', 'bino'), ('bino_r', 'bino'), only=['glass'])
+    bl = U('b1', ('bino_l', 'bino'), ('bino_mid', 'bino'), drop=['glass']); br = U('b2', ('bino_r', 'bino'), drop=['glass']); bs = U('b3', ('bino_strap', 'bino'), fit=True, two=True); bg = U('b4', ('bino_l', 'bino'), ('bino_r', 'bino'), only=['glass'])
     K2 = 1.42; ra = U('r1', ('radio', 'radio'), ('radio_speaker', 'acc'), ('radio_cable', 'acc'), scale=K2); rd = U('r2', ('radio_dial', 'radio'), scale=K2); rm = U('r3', ('radio_mic', 'acc'), scale=K2); rn = U('r4', ('radio_antenna', 'acc'), scale=K2)
     K3 = 1.3; to = U('t1', ('torch', 'torch'), scale=K3, drop=['glass']); tg = U('t2', ('torch', 'torch'), scale=K3, only=['glass']); K4 = .82; mb = U('m1', ('med_box', 'med'), ('med_bits', 'med'), scale=K4); ml = U('m2', ('med_lid', 'med'), scale=K4); fl = U('f1', ('thermos', 'flask'), scale=1.15); cl = U('c1', ('clipboard', 'clip'), scale=1.25)
     C_.pack().survey(rays=8).paint(T).save(); st = 'SQ_Optics'; glass = dict(color=(26, 22, 44), rough=.06, material='Glass'); d = ph.raw('radio_dial')['v'] * K2; dc = (d.min(0) + d.max(0)) / 2

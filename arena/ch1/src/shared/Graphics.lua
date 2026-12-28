@@ -136,6 +136,12 @@ end
 
 -- LOW has no shadows of sun and moon and then only Ambient counts: less sun, more sky. Own numbers for LOW count when they come from the same place as the number itself, a film keeps what it asked for
 local LOWS = { Brightness = "BrightnessLow", Ambient = "AmbientLow", OutdoorAmbient = "AmbientLow" }
+local function daylight()
+	if hour and hour.Sky then
+		return hour.Sky == "day"
+	end
+	return look == DAY
+end
 local function dimmed(name)
 	local v, from = field(name)
 	if shadows then
@@ -147,7 +153,7 @@ local function dimmed(name)
 	elseif from == 1 then
 		return v
 	elseif name == "Brightness" then
-		return v * (look == DAY and 0.5 or 0.35)
+		return v * (daylight() and 0.5 or 0.35)
 	end
 	return Color3.new(math.min(1, v.R * 1.15), math.min(1, v.G * 1.15), math.min(1, v.B * 1.15))
 end
@@ -829,7 +835,7 @@ end
 
 -- no lamp makes you visible here
 function Graphics.dark(p)
-	if look == DAY then
+	if not map or daylight() then
 		return false
 	end
 	for _, lamp in Kit.lamps do
