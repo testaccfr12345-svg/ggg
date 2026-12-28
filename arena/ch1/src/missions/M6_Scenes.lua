@@ -142,12 +142,19 @@ local MAKE = {
 		["after:M6_ELENA_04"] = { { "lead", { "RosaChair", 0, 4.4, 0 }, secs = 0.8, hold = 2.4 }, { "act", "ROSA", "take", 1 }, { "slide", "VargoHat", { "VargoChair", 0, 4.4, -0.75 }, 1.6, late = 1.1 }, { "black", 1, 1.6, wait = false, late = 3.4 } },
 	})) end,
 }
-local function glance(who, hold) -- nothing is taken from him, only his eyes are led there once
+local function glance(who) -- nothing is taken from him, only his eyes go there once
 	return function()
-		return { mode = "free", cast = {}, { "lead", who, secs = 0.9, hold = hold or 1, wait = true } }
+		return { mode = "free", cast = {}, { "run", function()
+			local man = require(RS.Places).man(who)
+			local head = man and man:FindFirstChild("Head")
+			local way = head and head.Position - workspace.CurrentCamera.CFrame.Position
+			if way and way.Magnitude > 1 then
+				require(RS.Control).face(way, 0.9)
+			end
+		end }, { "wait", 1 } }
 	end
 end
-MAKE.glance_window, MAKE.glance_rosa, MAKE.glance_nuevo = glance("M6_6", 1.4), glance("ROSA", 1.2), glance("NUEVO", 1)
+MAKE.glance_window, MAKE.glance_rosa, MAKE.glance_nuevo = glance("M6_6"), glance("ROSA"), glance("NUEVO")
 local scenes = {}
 for id, make in pairs(MAKE) do
 	scenes[id] = make()

@@ -60,12 +60,17 @@ if inside then
 	local m = K.new("Model", F.Things, { Name = "ShopInside" })
 	local want = {}
 	for _, w in L.shop do
-		want[w[1]] = true
+		want[w[1]] = look(w[2], w[9])
 	end
 	for _, p in inside:GetChildren() do
 		if want[p.Name] and p:IsA("BasePart") then
 			local c = K.off(p:Clone())
 			c.CFrame, c.Anchored, c.CastShadow = HOME * p.CFrame, true, true
+			local l = want[p.Name]
+			c.Material, c.MaterialVariant = Enum.Material[l[1]], l[2]
+			if l[3] then
+				c.Color = Color3.fromRGB(l[3][1], l[3][2], l[3][3])
+			end
 			c.Parent = m
 			shown[p.Name] = true
 		end

@@ -13,7 +13,7 @@ T.untilTrue(function() return workspace:GetAttribute("Beat") == "eyes" end, 20, 
 local M = workspace.Map_M5.Marks
 T.script([[ local P = require(game:GetService("ReplicatedStorage"):WaitForChild("Puzzle")) P.hack = function() task.wait(1) return true end ]])
 T.crouch(true)
-heard("M5_ELENA_22") remote:FireServer("use", "box") heard("M5_ELENA_07", 60) task.wait(2.6)
+heard("M5_ELENA_22") remote:FireServer("use", "box") heard("M5_ELENA_35", 60) task.wait(0.4)
 local a, b = M.EYES.Position, M.M5_4_2.Position
 go(a:Lerp(b, 0.42), 20) heard("M5_ELENA_23") go(M.Niche.Position, 20)
 if workspace:GetAttribute("How") == "moves" then task.wait(3) go(a:Lerp(b, 0.4), 10) end

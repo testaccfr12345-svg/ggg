@@ -4,7 +4,8 @@
 --   Seat... = parts or attachments where somebody sits: the surface of the seat, looking to the front
 -- A path = data.drives[name] or the folder Paths.<name> or marks name1, name2 .. (Places.path): speed (studs/s), stop = true (stands at the end), start = true (begins from standing), loop = true, grip, brake, gas
 -- Client:
---   Drive.go(car, path, o) -> stop(), seconds     o = { at = start on the clock, done = fn, point = fn(n) at every point of the way, lamps = true, sound = false, from = studs, behind = { car = name, gap = studs } }
+--   Drive.go(car, path, o) -> stop(), seconds     o = { at = start on the clock, done = fn, point = fn(n) at every point of the way, lamps = true, sound = false or a name of Mix, from = studs, behind = { car = name, gap = studs } }
+--                                                the noise ends when it stands and is loudest when it is nearest to him, also on a long way (car_arrive car_pass car_start van_leave). A car with a sliding door sounds like a van
 --   Drive.put(car, path, o)      stands at the end of its way at once (after a fall, CONTINUE)      Drive.hide(car)   out of the world
 --   Drive.door(car, "FL", degrees, seconds)       + = opens to the outside. A sliding door: 0 shut .. 1 open
 --   Drive.ride(car, seat, o) -> stop()            the player's eye rides along and begins with a look along the seat. seat = name of a part of the car or of a mark
@@ -255,6 +256,9 @@ local function know(car)
 	end
 	c.axles = Drive.axles(m)
 	c.solid = {}
+	for _, d in pairs(c.doors) do
+		c.van = c.van or d.slide ~= nil -- a van sounds like a van
+	end
 	cars[m] = c
 	m.Destroying:Once(function()
 		cars[m], running[c] = nil, nil
@@ -451,6 +455,33 @@ local function wake(c)
 	end
 end
 
+local function nearest(c, W, o) -- the second of its way in which it is nearest to his eyes
+	local eye, best, at = workspace.CurrentCamera.CFrame.Position, math.huge, W.time
+	for t = 0, W.time, 0.1 do
+		local d = (pose(W, (stretch(W, t, o)), c.axles).Position - eye).Magnitude
+		if d < best then
+			best, at = d, t
+		end
+	end
+	return at
+end
+local function engine(c, W, o) -- one long sound for the whole way. Its moment (it stands, it is nearest) comes in the same picture
+	local name = o.sound or W.stop and "car_arrive" or W.info.start and (c.van and "van_leave" or "car_start") or "car_pass"
+	local moment = W.stop and W.time or name == "car_pass" and not W.loop and nearest(c, W, o) or nil
+	local mine = {}
+	c.engine = mine
+	task.spawn(function()
+		if moment then
+			local lead = Late.has("Mix", "lead") and Late.get("Mix").lead(name) or 0
+			while c.engine == mine and c.way == W and Clock.now() < c.t0 + moment - lead do -- a long way: it is not heard yet
+				task.wait()
+			end
+		end
+		if c.engine == mine and c.way == W then
+			noise(c.model.PrimaryPart or c.parts[1], name, moment and { hits = math.max(0, c.t0 + moment - Clock.now()) } or nil)
+		end
+	end)
+end
 function Drive.go(car, path, o)
 	local c = know(car)
 	if not c then
@@ -469,7 +500,7 @@ function Drive.go(car, path, o)
 		Drive.lamps(c.model, true)
 	end
 	if o.sound ~= false then
-		noise(c.model.PrimaryPart or c.parts[1], o.sound or W.stop and "car_arrive" or W.info.start and "car_start" or "car_pass", { lead = true })
+		engine(c, W, o)
 	end
 	wake(c)
 	return function()
@@ -536,7 +567,14 @@ function Drive.door(car, name, degrees, seconds)
 		return
 	end
 	d.from, d.goal, d.t, d.T = d.at, degrees, 0, math.max(0.05, seconds or 0.6)
-	noise(c.model.PrimaryPart or c.parts[1], "car_doors", { take = degrees == 0 and 3 or 1 })
+	local shut, back = degrees == 0, string.sub(name, 1, 1) ~= "F"
+	if d.slide then
+		noise(c.model.PrimaryPart or c.parts[1], "van_slide", { take = 2 })
+	elseif c.van and shut then
+		noise(c.model.PrimaryPart or c.parts[1], "van_door", { take = back and 1 or 3 })
+	else
+		noise(c.model.PrimaryPart or c.parts[1], "car_doors", { take = shut and 3 or 1 })
+	end
 	wake(c)
 end
 
@@ -555,11 +593,27 @@ function Drive.ride(car, seat, o)
 	local rel = c and Drive.seat(c.model, seat)
 	local ok, token = pcall(Control.take, "ride", { "move" }, { stay = true, tag = "ride" })
 	token = ok and token or nil
-	local before
+	local before, hum
+	local quiet = not c
+	for _, p in ipairs(c and c.parts or {}) do
+		quiet = quiet or p:GetAttribute("Room") ~= nil -- the map has its own sound for the inside of this one
+	end
+	local function inside(on) -- what one hears in a car that drives
+		if hum and not on then
+			hum:stop(0.6)
+			hum = nil
+		elseif on and not hum and not quiet and Late.has("Mix", "loop") then
+			local fine, h = pcall(Late.get("Mix").loop, nil, "bed_van")
+			hum, quiet = fine and h or nil, not fine
+		end
+	end
 	local function mine(dt)
 		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 		if not root then
 			return
+		end
+		if c then
+			inside(c.way ~= nil and (c.v or 0) > 1.5)
 		end
 		local frame = c and c.cf * CFrame.Angles(c.nose * 0.5, 0, c.lean * 0.5) or mark
 		local at = c and frame * rel or mark
@@ -590,6 +644,7 @@ function Drive.ride(car, seat, o)
 	rides = mine
 	wake(nil)
 	return function()
+		inside(false)
 		if rides == mine then
 			rides = nil
 		end

@@ -65,7 +65,7 @@ end
 -- ===== things in his hands =====
 local NAMES = { -- where they may lie in RS.Things
 	phone = { "Phone", "It_Phone" }, handset = { "Handset" }, light = { "Torch", "It_Torch" }, box = { "Box", "CardboardBox" }, bag = { "MoneyBag", "Bag" }, knife = { "Knife" }, laptop = { "Laptop", "It_Laptop" },
-	book = { "Notebook", "It_Notebook" }, paper = { "Paper", "It_Letter" }, cup = { "Mug", "It_Mug" }, key = { "Keys", "It_Keys" }, radio = { "Radio" }, coin = { "Coin" }, hat = { "Hat" }, broom = { "Broom" }, umbrella = { "Umbrella" }, sack = { "Sack", "SaltSackA" }, shovel = { "Shovel" },
+	book = { "Notebook", "It_Notebook" }, paper = { "Paper", "It_Letter" }, cup = { "Mug", "It_Mug" }, key = { "Keys", "It_Keys" }, radio = { "Radio" }, coin = { "Coin" }, photo = { "Photo" }, broom = { "Broom" }, umbrella = { "Umbrella" }, sack = { "Sack", "SaltSackA" }, shovel = { "Shovel" },
 }
 local DARK, STEEL, WOOD, CARD, CLOTH, WHITE = Color3.fromRGB(26, 27, 30), Color3.fromRGB(128, 130, 134), Color3.fromRGB(104, 74, 48), Color3.fromRGB(150, 116, 78), Color3.fromRGB(44, 50, 42), Color3.fromRGB(214, 208, 196)
 local M = Enum.Material
@@ -79,6 +79,8 @@ local BLOCKS = { -- plain stand-ins: size, place, colour, material, shape
 	laptop = { { V3(1.24, 0.08, 0.86), ZERO, DARK, M.SmoothPlastic } },
 	book = { { V3(0.62, 0.10, 0.84), ZERO, Color3.fromRGB(58, 44, 36), M.SmoothPlastic }, { V3(0.58, 0.06, 0.80), V3(0.02, 0.03, 0), WHITE, M.SmoothPlastic } },
 	paper = { { V3(0.62, 0.012, 0.86), ZERO, WHITE, M.SmoothPlastic } },
+	photo = { { V3(0.62, 0.012, 0.48), ZERO, WHITE, M.SmoothPlastic }, { V3(0.54, 0.004, 0.40), V3(0, 0.008, 0), Color3.fromRGB(112, 98, 84), M.SmoothPlastic } },
+	hat = { { V3(0.86, 0.36, 0.86), ZERO, DARK, M.Fabric } },
 	cup = { { V3(0.30, 0.26, 0.26), ZERO, WHITE, M.SmoothPlastic, nil, true } },
 	key = { { V3(0.05, 0.03, 0.26), ZERO, STEEL, M.Metal }, { V3(0.16, 0.03, 0.14), V3(0, 0, 0.16), STEEL, M.Metal } },
 	radio = { { V3(0.26, 0.62, 0.16), ZERO, DARK, M.SmoothPlastic }, { V3(0.05, 0.40, 0.05), V3(0.08, 0.48, 0), DARK, M.SmoothPlastic } },
@@ -136,9 +138,11 @@ local function gunModel(name) -- like SoldierAI gives them out: the light one fo
 	whole(g, body)
 	return g, CF(light and ZERO or G.at * G.scale)
 end
-local function thingModel(name) -- its own middle is its place
+local function thingModel(name, r) -- its own middle is its place
 	local box = RS:FindFirstChild("Things")
-	local from
+	local own = name == "hat" and r.m:FindFirstChild("Hat") -- the one on his head: it is in his hand now
+	local from = own and own:IsA("BasePart") and own or nil
+	r.ownHat = from
 	for _, n in ipairs(NAMES[name] or {}) do
 		from = from or box and box:FindFirstChild(n)
 	end
@@ -151,6 +155,7 @@ local function thingModel(name) -- its own middle is its place
 		local x = from:Clone()
 		clean(x)
 		if x:IsA("BasePart") then
+			x.LocalTransparencyModifier = 0
 			x.CFrame = CF()
 			x:PivotTo(CF())
 		else
@@ -204,6 +209,9 @@ local function visible(r, on)
 				p.LocalTransparencyModifier = on and 0 or 1
 			end
 		end
+		if r.ownHat then
+			r.ownHat.LocalTransparencyModifier = (on or r.bare) and 1 or 0
+		end
 		if r.torch and not (Graphics and Graphics.guest) then
 			r.torch.Enabled = on
 		end
@@ -219,7 +227,10 @@ local function drop(r) -- his hands are empty again
 	if r.newMag then
 		r.newMag:Destroy()
 	end
-	r.held, r.grip, r.heldName, r.torch, r.seen, r.newMag = nil, nil, nil, nil, nil, nil
+	if r.ownHat then -- on his head again, or it lies somewhere (Hold = "none" after hat_off)
+		r.ownHat.LocalTransparencyModifier = r.bare and 1 or 0
+	end
+	r.held, r.grip, r.heldName, r.torch, r.seen, r.newMag, r.ownHat = nil, nil, nil, nil, nil, nil, nil
 end
 local function give(r, name, arm) -- a new thing on this arm
 	drop(r)
@@ -237,9 +248,11 @@ local function give(r, name, arm) -- a new thing on this arm
 		local kind = r.a.Gun or OWN[r.who] and OWN[r.who][name] or gun
 		g, c1 = gunModel(kind)
 		r.G = Moves.GUNS[kind]
-	end
-	if not g then
-		g, c1 = thingModel(name)
+		if not g then -- better nothing than something else
+			return
+		end
+	else
+		g, c1 = thingModel(name, r)
 	end
 	g.Name = "Held"
 	local body, block = g.PrimaryPart, arm == "l" and r.m["Left Arm"] or r.m["Right Arm"]
@@ -365,6 +378,11 @@ local function track(m)
 				r.link = m.AttributeChanged:Connect(function(name)
 					local v = m:GetAttribute(name)
 					r.a[name] = v
+					if name == "Pose" then -- was it said after the act?
+						r.newer = true
+					elseif name == "Act" or name == "ActAt" then
+						r.newer = false
+					end
 					if name == "BarkAt" and v and r.a.BarkGroup and not r.a.Gun then
 						Voice.bark(m, r.a.BarkGroup)
 					elseif name == "Who" then
@@ -758,8 +776,8 @@ local function step(r, dt, now)
 		q.sit = "sit_car"
 	end
 	q.pose, q.act, q.actLen, q.gait, q.mood = pose, a.Act, a.ActLen, a.Gait, a.Mood
-	q.actT = a.Act and math.max(0, now - (a.ActAt or now)) or nil
-	q.hold = a.Hold
+	q.actT, q.newer = a.Act and math.max(0, now - (a.ActAt or now)) or nil, r.newer
+	q.hold = a.Hold or r.bare and "hat" or nil
 	if a.Gun and (q.hold == nil or q.hold == "none") and a.Drawn ~= false and not a.Disarmed then
 		q.hold = KIND[a.Gun]
 	end
@@ -890,8 +908,21 @@ local function step(r, dt, now)
 			Mix.at(r.m["Right Arm"], list[J.contact])
 		end
 	end
+	if J.contact and a.Act == "hat_off" then
+		r.bare = true
+	elseif J.contact and a.Act == "hat_on" then
+		r.bare = nil
+	end
 	if J.blink then
 		Face.blink(r.m)
+	end
+	local stiff = pose == "sit_still"
+	if stiff ~= (r.stiff or false) then -- he does not blink any more
+		r.stiff = stiff
+		Face.auto(r.m, not stiff)
+		if stiff then
+			Face.set(r.m, "narrow", "rest")
+		end
 	end
 	r.vel = (at.Position - (r.was or at.Position)) / math.max(dt, 1e-3)
 	r.was = at.Position
@@ -931,7 +962,7 @@ RunService:BindToRenderStep("People", Enum.RenderPriority.Camera.Value - 1, func
 		r.acc += dt
 		if not m.Parent then
 			gone(m)
-		elseif a.Film or Grabbed.who(m) or a.Gun and Moves.mine(m) or a.Gun and (a.Dead or r.mute and clock < r.mute) or a.State == "beaten" then -- somebody else has him
+		elseif a.Film or Grabbed.who(m) or a.Gun and Moves.mine(m) or a.Gun and (a.Dead or r.mute and clock < r.mute) or a.State == "beaten" and not a.Gun then -- somebody else has him
 			if not r.away then
 				r.away = true
 				if a.Gun and r.held then

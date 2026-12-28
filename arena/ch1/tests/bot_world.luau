@@ -28,7 +28,8 @@ local V3 = {} local Vector3 = {}
 local function v3(x, y, z) return setmetatable({ X = x or 0, Y = y or 0, Z = z or 0 }, V3) end
 local function dot(a, b) return a.X * b.X + a.Y * b.Y + a.Z * b.Z end
 local function cross(a, b) return v3(a.Y * b.Z - a.Z * b.Y, a.Z * b.X - a.X * b.Z, a.X * b.Y - a.Y * b.X) end
-local VM = { Dot = dot, Cross = cross, Lerp = function(a, b, u) return a + (b - a) * u end }
+local VM = { Dot = dot, Cross = cross, Lerp = function(a, b, u) return a + (b - a) * u end, Abs = function(a) return v3(math.abs(a.X), math.abs(a.Y), math.abs(a.Z)) end,
+	Max = function(a, b) return v3(math.max(a.X, b.X), math.max(a.Y, b.Y), math.max(a.Z, b.Z)) end, Min = function(a, b) return v3(math.min(a.X, b.X), math.min(a.Y, b.Y), math.min(a.Z, b.Z)) end }
 V3.__index = function(v, k) if k == "Magnitude" then return math.sqrt(dot(v, v)) elseif k == "Unit" then local m = math.sqrt(dot(v, v)) return v3(v.X / m, v.Y / m, v.Z / m) elseif VM[k] then return VM[k] end error("Vector3 has no " .. tostring(k)) end
 V3.__add = function(a, b) return v3(a.X + b.X, a.Y + b.Y, a.Z + b.Z) end V3.__sub = function(a, b) return v3(a.X - b.X, a.Y - b.Y, a.Z - b.Z) end V3.__unm = function(a) return v3(-a.X, -a.Y, -a.Z) end
 V3.__mul = function(a, b) if type(a) == "number" then return v3(a * b.X, a * b.Y, a * b.Z) elseif type(b) == "number" then return v3(a.X * b, a.Y * b, a.Z * b) end return v3(a.X * b.X, a.Y * b.Y, a.Z * b.Z) end
@@ -134,6 +135,10 @@ function Inst:InvokeServer(...) local a = pack(self, ...) task.wait(LAG) local b
 local PARTPROPS = { Transparency = 0, LocalTransparencyModifier = 0, CanCollide = true, CanQuery = true, CanTouch = true, Anchored = false, CastShadow = true, MaterialVariant = "", CollisionGroup = "Default" }
 local Instance = { new = function(c, parent) local i = make(c) local p = i._p.props if PARTS[c] then for k, v in PARTPROPS do p[k] = v end p.CFrame, p.Size, p.AssemblyLinearVelocity, p.Color, p.Material, p.PivotOffset = CFrame.new(0, 0, 0), v3(4, 1.2, 2), v3(0, 0, 0), Color3.new(0.6, 0.6, 0.6), Enum.Material.Plastic, CFrame.new() elseif LIGHTS[c] then p.Enabled, p.Brightness = true, 1 elseif c == "Decal" then p.Transparency = 0 end if parent then i.Parent = parent end return i end }
 local RaycastParams, OverlapParams = { new = function() return {} end }, { new = function() return {} end }
+local Random = { new = function(seed) -- the same row for the same seed, as in the engine
+	local x = (seed or 1) * 48271 % 2147483647 + 11 local R = {} function R:NextNumber(a, b) x = x * 48271 % 2147483647 local u = x / 2147483647 return a and a + (b - a) * u or u end
+	function R:NextInteger(a, b) return a + math.floor(R:NextNumber() * (b - a + 1)) end function R:NextUnitVector() return v3(R:NextNumber(-1, 1), R:NextNumber(-1, 1), R:NextNumber(-1, 1)).Unit end
+	function R:Shuffle(t) for i = #t, 2, -1 do local j = R:NextInteger(1, i) t[i], t[j] = t[j], t[i] end end function R:Clone() return R end return R end }
 local NumberRange, TweenInfo, Font = { new = function() return {} end }, { new = function() return {} end }, { new = function() return {} end }
 local ColorSequence, NumberSequence, ColorSequenceKeypoint, NumberSequenceKeypoint, PhysicalProperties, Rect = NumberRange, NumberRange, NumberRange, NumberRange, NumberRange, NumberRange
 -- ===== the place

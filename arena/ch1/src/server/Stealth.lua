@@ -6,7 +6,7 @@
 --	Stealth.level(group) -> 0, 1, 2		0 nobody knows anything, 1 there was an alarm (they stay careful), 2 alarm now
 --	Stealth.camera(id, on, seconds)	a guard camera off or on again (off for so many seconds)
 --	Stealth.noise(pos, reach)		a thing makes a noise there: whoever hears it goes and looks
---	Stealth.Call				signal for the brains: group or nil, pos		(alarm)
+--	Stealth.Call				signal for the brains: group or nil, pos, "camera" when one of them saw it		(alarm)
 --	Stealth.dazzle(pos, look, reach, half, seconds)		headlights go on there: men who look into them see nothing for 3 s and do not shoot
 --	Stealth.flag(name, on)			the brains change the world too: the map shows it at once, the director hears "flag:<name>:on|off" and remembers it
 --	Stealth.fix(lamp) -> boolean	somebody has found the switch: this lamp of Senses.lamps() burns again (fixed:<lamp id>), unless its glass is broken
@@ -95,7 +95,7 @@ end
 function Stealth.level(group)
 	return math.max(of(group).level, of("all").level)
 end
-function Stealth.alarm(on, group, pos)
+function Stealth.alarm(on, group, pos, by)
 	local g = of(group)
 	if on then
 		pos = pos or g.pos
@@ -108,7 +108,7 @@ function Stealth.alarm(on, group, pos)
 		if new then
 			Stealth.tell("alarm:" .. (group or "all"))
 		end
-		call:Fire(group, pos)
+		call:Fire(group, pos, new and by or nil)
 	else
 		for name, x in pairs(groups) do
 			if (group == nil or name == group) and x.level > 0 then
@@ -223,7 +223,7 @@ local function camera(c, t, dt)
 			Stealth.tell("spotted:" .. c.id)
 		end
 		c.told = t
-		Stealth.alarm(true, c.group, c.at)
+		Stealth.alarm(true, c.group, c.at, "camera")
 	elseif c.told and c.aware < 0.2 then
 		c.told = nil
 	end

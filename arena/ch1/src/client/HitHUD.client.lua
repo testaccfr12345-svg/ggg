@@ -52,10 +52,14 @@ local BASE = 1.193 -- Oswald: from the top of a line to the foot of its letters,
 
 -- ============================================================ what the others say
 local has = {} -- the attributes, asked once and then only when they change
+local news = {} -- [attribute] = who wants to know. Called from here: two listeners of one attribute run in no order one can trust
 for _, name in { "GunName", "Ammo", "AmmoReserve", "AmmoMax", "MainWord", "FistFight", "BlockNow", "Scope", "Aiming", "Crouch", "Sprint" } do
 	has[name] = player:GetAttribute(name)
 	player:GetAttributeChangedSignal(name):Connect(function()
 		has[name] = player:GetAttribute(name)
+		if news[name] then
+			news[name]()
+		end
 	end)
 end
 
@@ -72,6 +76,7 @@ end
 do
 	local b, l = buttons.Pause, LOOK.bars
 	b.gui.BackgroundColor3, b.gui.BackgroundTransparency = Color3.fromRGB(17, 18, 22), l[4]
+	b.stroke.Enabled = false -- Roblox's own has no line around it
 	for i = -1, 1, 2 do
 		local bar = Instance.new("Frame")
 		bar.Name, bar.BorderSizePixel, bar.BackgroundColor3 = "Bar", 0, Ui.C.W
@@ -134,7 +139,7 @@ do
 		end
 	end
 	for _, name in { "GunName", "Ammo", "AmmoReserve", "AmmoMax" } do
-		player:GetAttributeChangedSignal(name):Connect(show)
+		news[name] = show
 	end
 	show()
 end

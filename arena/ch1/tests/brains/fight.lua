@@ -16,6 +16,7 @@ for i = 1, W.n do
 end
 local born, seen, first = Y.now(), nil, nil
 local C = Y.Senses.count
+C.shots, C.pins, C.hits = 0, 0, 0 -- (several fights in one run)
 task.spawn(function()
 	while not Y.dead do
 		for _, m in list do if not seen and (Y.st(m) == "alert" or Y.st(m) == "combat") then seen = Y.now() - born end end

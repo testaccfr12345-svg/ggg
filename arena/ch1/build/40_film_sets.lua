@@ -181,14 +181,11 @@ local function shop(clean)
 		add(rest, "Hd_BeamPile", CF(-5.3, 0, -16.2) * A(0, rad(90), 0))
 		add(rest, "Hd_BeamLong", CFrame.fromMatrix(V(0.45, 2.45, -17.6), V(6.1, 4.8, 6).Unit, V(-0.37, 0.87, -0.32).Unit)) -- fell from the ceiling onto the cab of the truck
 		add(rest, "Hd_BeamBroken", CF(5.6, 0, -4.4) * A(0, rad(-38), 0))
-		for _, at in { CF(-6, -0.2, -10.2) * A(0, rad(30), 0), CF(4.8, -0.25, -5.8) * A(0, rad(200), 0) } do -- old wet ash, not white
-			for _, p in add(rest, "Hd_AshHeap", at):GetChildren() do
-				p.SurfaceAppearance.Color = Color3.fromRGB(92, 88, 86)
-			end
-		end
 		add(rest, "Hd_BurntCabinet", CF(-4.6, 0, -23.6))
 		add(rest, "Hd_BurntShelf", CF(1.6, 0, -25))
-		add(rest, "Hd_MeltedChair", CF(5.9, 0, -8.6) * A(0, rad(-130), 0))
+		for _, p in add(rest, "Hd_MeltedChair", CF(5.9, 0, -8.6) * A(0, rad(-130), 0)):GetChildren() do -- it was white, the smoke has made it brown
+			p.SurfaceAppearance.Color = Color3.fromRGB(112, 98, 84)
+		end
 		add(rest, "Hd_SootWall", CF(-8.03, 0, -9) * TOLEFT)
 		add(rest, "Hd_SootWall", CF(-8.03, 0, -18.5) * TOLEFT)
 		add(rest, "Hd_SootWall", CF(11.93, 0, -12) * TORIGHT)

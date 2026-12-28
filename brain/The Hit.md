@@ -420,3 +420,4 @@ For ALL guns in The Hit:
   - **Usage**: "finish it all but dont overrage the usage, i dont mean just keeo my tokejs and fuck the rffoet and how it looks, it must be good but dont waste as much tokens cuz 19% left". So: finish the chapter, good quality, but never go over his limit (19 % of the week were left at 23:05 UTC, new week starts 29 Dec 19:00 UTC).
   - **Key**: yes, ROBLOX_KEY_PLACE may be used to READ our own The Hit models (mesh numbers). Nothing else with it.
   - **First test**: "Only a file": he gets a file and opens it in Rustudio. Nothing goes on Roblox as a game.
+- 2026-12-28 23:08: he sleeps now: "donot ask for perms or anything cause u know im not here". Tonight decide everything myself (inside the rules above).

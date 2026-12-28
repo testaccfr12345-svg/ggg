@@ -70,7 +70,13 @@ local function burning()
 end
 if OPT.PICS then -- your hands in the dark street of mission 1: without their small light (picture at 4 s), with it (5.5 s), the pistol (7.5 s)
 	RunService:UnbindFromRenderStep("LookTest")
-	local map = stand("Map_M1", require(RS.Look.Map_M1))
+	local far = {} -- only the lamps across the street, he stands in the dark like at the start of the mission
+	for _, l in require(RS.Look.Map_M1).lamps do
+		if string.find("S1 S2 S3 H1", l.id, 1, true) then
+			table.insert(far, l)
+		end
+	end
+	local map = stand("Map_M1", { lamps = far })
 	for i, b in { { Vector3.new(200, 0.4, 200), Vector3.new(0, -0.17, 0), "M1_AsphaltWet", "Asphalt" }, { Vector3.new(60, 24, 2), Vector3.new(-14, 12, -34), "M1_BrickSoot", "Brick" }, { Vector3.new(2, 24, 40), Vector3.new(-10, 12, -14), "M1_BrickGrey", "Brick" } } do
 		local p = Instance.new("Part")
 		p.Anchored, p.Size, p.Position, p.Material, p.MaterialVariant, p.Color = true, b[1], b[2], Enum.Material[b[4]], b[3], Color3.new(1, 1, 1)

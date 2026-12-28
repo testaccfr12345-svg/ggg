@@ -26,7 +26,8 @@ FILM_LONG = {"garage": "film_garage", "breath": "film_breath", "evening": "film_
 
 
 def num(v, n=3):
-    t = f"{v:.{n}f}".rstrip("0").rstrip(".")
+    t = f"{v:.{n}f}"
+    t = t.rstrip("0").rstrip(".") if "." in t else t
     return t if t not in ("", "-0") else "0"
 
 

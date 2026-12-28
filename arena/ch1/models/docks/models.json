@@ -62,6 +62,21 @@
    "C": "tex/DK_Salt_C.png",
    "N": "tex/DK_Salt_N.png",
    "R": "tex/DK_Salt_R.png"
+  },
+  "DK_Pickup": {
+   "C": "tex/DK_Pickup_C.png",
+   "N": "tex/DK_Pickup_N.png",
+   "R": "tex/DK_Pickup_R.png"
+  },
+  "DK_Saloon": {
+   "C": "tex/DK_Saloon_C.png",
+   "N": "asset:M1T_Sedan_N",
+   "R": "asset:M1T_Sedan_R"
+  },
+  "DK_Loader": {
+   "C": "tex/DK_Loader_C.png",
+   "N": "tex/DK_Loader_N.png",
+   "R": "tex/DK_Loader_R.png"
   }
  },
  "models": [
@@ -553,6 +568,715 @@
    "note": "lies flat or sticks to a wall (turn by 90 about x). Screen is a small plain field: put a SurfaceGui with the seconds on it"
   },
   {
+   "name": "ChasePickup",
+   "file": "ChasePickup.fbx",
+   "family": "docks",
+   "size": [7.24, 6.934, 18.325],
+   "foot": 0.0,
+   "triangles": 5021,
+   "pivot": "middle on the ground, front = -z",
+   "meshes": {
+    "Body": {
+     "set": "DK_Pickup",
+     "triangles": 2963,
+     "size": [6.3599, 6.1838, 18.3247],
+     "offset": [0.0, 3.8419, 0.0476]
+    },
+    "DoorFR": {
+     "set": "DK_Pickup",
+     "triangles": 204,
+     "size": [1.2928, 3.96, 2.8002],
+     "offset": [2.9736, 3.65, -1.9299]
+    },
+    "DoorFL": {
+     "set": "DK_Pickup",
+     "triangles": 204,
+     "size": [1.2928, 3.96, 2.8002],
+     "offset": [-2.9736, 3.65, -1.9299]
+    },
+    "DoorRR": {
+     "set": "DK_Pickup",
+     "triangles": 130,
+     "size": [0.7456, 3.96, 2.45],
+     "offset": [2.7041, 3.65, 0.825]
+    },
+    "DoorRL": {
+     "set": "DK_Pickup",
+     "triangles": 130,
+     "size": [0.7456, 3.96, 2.45],
+     "offset": [-2.7041, 3.65, 0.825]
+    },
+    "HeadR": {
+     "set": "DK_Pickup",
+     "triangles": 6,
+     "size": [0.74, 0.72, 0.1976],
+     "offset": [1.97, 3.04, -8.2678]
+    },
+    "HeadL": {
+     "set": "DK_Pickup",
+     "triangles": 6,
+     "size": [0.74, 0.72, 0.1976],
+     "offset": [-1.97, 3.04, -8.2678]
+    },
+    "TailR": {
+     "set": "DK_Pickup",
+     "triangles": 22,
+     "size": [0.17, 1.18, 0.065],
+     "offset": [2.725, 3.21, 8.5225]
+    },
+    "TailL": {
+     "set": "DK_Pickup",
+     "triangles": 22,
+     "size": [0.17, 1.18, 0.065],
+     "offset": [-2.725, 3.21, 8.5225]
+    },
+    "Tailgate": {
+     "set": "DK_Pickup",
+     "triangles": 62,
+     "size": [5.2, 1.62, 0.24],
+     "offset": [0.0, 3.19, 8.465]
+    },
+    "WheelFR": {
+     "set": "DK_Pickup",
+     "triangles": 288,
+     "size": [0.81, 2.6, 2.6],
+     "offset": [2.605, 1.3, -5.55]
+    },
+    "WheelFL": {
+     "set": "DK_Pickup",
+     "triangles": 288,
+     "size": [0.81, 2.6, 2.6],
+     "offset": [-2.605, 1.3, -5.55]
+    },
+    "WheelRR": {
+     "set": "DK_Pickup",
+     "triangles": 288,
+     "size": [0.81, 2.6, 2.6],
+     "offset": [2.605, 1.3, 4.95]
+    },
+    "WheelRL": {
+     "set": "DK_Pickup",
+     "triangles": 288,
+     "size": [0.81, 2.6, 2.6],
+     "offset": [-2.605, 1.3, 4.95]
+    },
+    "BarLamps": {
+     "color": [255, 236, 200],
+     "material": "Neon",
+     "glow": 3,
+     "triangles": 40,
+     "size": [4.08, 0.5516, 0.0],
+     "offset": [0.0, 6.62, 2.79]
+    },
+    "GlassFR": {
+     "color": [14, 17, 20],
+     "material": "Glass",
+     "transparency": 0.45,
+     "rough": 0.06,
+     "triangles": 12,
+     "size": [0.3324, 1.3529, 2.3053],
+     "offset": [2.6013, 4.7837, -1.8576]
+    },
+    "GlassFL": {
+     "color": [14, 17, 20],
+     "material": "Glass",
+     "transparency": 0.45,
+     "rough": 0.06,
+     "triangles": 12,
+     "size": [0.3324, 1.3529, 2.3053],
+     "offset": [-2.6013, 4.7837, -1.8576]
+    },
+    "GlassRR": {
+     "color": [14, 17, 20],
+     "material": "Glass",
+     "transparency": 0.45,
+     "rough": 0.06,
+     "triangles": 8,
+     "size": [0.329, 1.3529, 2.1119],
+     "offset": [2.6036, 4.7837, 0.821]
+    },
+    "GlassRL": {
+     "color": [14, 17, 20],
+     "material": "Glass",
+     "transparency": 0.45,
+     "rough": 0.06,
+     "triangles": 8,
+     "size": [0.329, 1.3529, 2.1119],
+     "offset": [-2.6036, 4.7837, 0.821]
+    },
+    "GlassF": {
+     "color": [14, 17, 20],
+     "material": "Glass",
+     "transparency": 0.45,
+     "rough": 0.06,
+     "triangles": 20,
+     "size": [5.0124, 1.2544, 1.2531],
+     "offset": [0.0, 4.9668, -3.0303]
+    },
+    "GlassB": {
+     "color": [14, 17, 20],
+     "material": "Glass",
+     "transparency": 0.45,
+     "rough": 0.06,
+     "triangles": 20,
+     "size": [3.524, 1.124, 0.01],
+     "offset": [0.0, 4.91, 2.325]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 2.75, -6.2],
+     "size": [5.9, 2.5, 4.8],
+     "yaw": 0
+    },
+    {
+     "at": [0, 2.7, -0.6],
+     "size": [5.9, 2.4, 6.0],
+     "yaw": 0
+    },
+    {
+     "at": [0, 5.88, -0.1],
+     "size": [4.8, 0.25, 4.7],
+     "yaw": 0
+    },
+    {
+     "at": [-2.84, 2.95, 5.45],
+     "size": [0.36, 2.1, 6.1],
+     "yaw": 0
+    },
+    {
+     "at": [2.84, 2.95, 5.45],
+     "size": [0.36, 2.1, 6.1],
+     "yaw": 0
+    },
+    {
+     "at": [0, 2.2, 5.4],
+     "size": [5.4, 0.3, 6.1],
+     "yaw": 0
+    },
+    {
+     "at": [0, 3.15, 8.44],
+     "size": [5.2, 1.6, 0.2],
+     "yaw": 0,
+     "part": "Tailgate"
+    },
+    {
+     "at": [0, 4.0, 2.35],
+     "size": [5.4, 0.9, 0.2],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "DoorFR",
+     "at": [2.93, 3, -3.34],
+     "axis": [0, 1, 0],
+     "open": 64,
+     "with": [
+      "GlassFR"
+     ],
+     "openCFrame": [4.2165, 3.65, -2.761, 0.4384, 0.0, 0.8988, 0.0, 1.0, 0.0, -0.8988, 0.0, 0.4384]
+    },
+    {
+     "mesh": "GlassFR",
+     "at": [2.93, 3, -3.34],
+     "axis": [0, 1, 0],
+     "open": 64,
+     "openCFrame": [4.1183, 4.7837, -2.3947, 0.4384, 0.0, 0.8988, 0.0, 1.0, 0.0, -0.8988, 0.0, 0.4384]
+    },
+    {
+     "mesh": "DoorFL",
+     "at": [-2.93, 3, -3.34],
+     "axis": [0, 1, 0],
+     "open": -64,
+     "with": [
+      "GlassFL"
+     ],
+     "openCFrame": [-4.2165, 3.65, -2.761, 0.4384, 0.0, -0.8988, 0.0, 1.0, 0.0, 0.8988, 0.0, 0.4384]
+    },
+    {
+     "mesh": "GlassFL",
+     "at": [-2.93, 3, -3.34],
+     "axis": [0, 1, 0],
+     "open": -64,
+     "openCFrame": [-4.1183, 4.7837, -2.3947, 0.4384, 0.0, -0.8988, 0.0, 1.0, 0.0, 0.8988, 0.0, 0.4384]
+    },
+    {
+     "mesh": "DoorRR",
+     "at": [2.93, 3, -0.42],
+     "axis": [0, 1, 0],
+     "open": 64,
+     "with": [
+      "GlassRR"
+     ],
+     "openCFrame": [3.95, 3.65, 0.3288, 0.4384, 0.0, 0.8988, 0.0, 1.0, 0.0, -0.8988, 0.0, 0.4384]
+    },
+    {
+     "mesh": "GlassRR",
+     "at": [2.93, 3, -0.42],
+     "axis": [0, 1, 0],
+     "open": 64,
+     "openCFrame": [3.9023, 4.7837, 0.4174, 0.4384, 0.0, 0.8988, 0.0, 1.0, 0.0, -0.8988, 0.0, 0.4384]
+    },
+    {
+     "mesh": "DoorRL",
+     "at": [-2.93, 3, -0.42],
+     "axis": [0, 1, 0],
+     "open": -64,
+     "with": [
+      "GlassRL"
+     ],
+     "openCFrame": [-3.95, 3.65, 0.3288, 0.4384, 0.0, -0.8988, 0.0, 1.0, 0.0, 0.8988, 0.0, 0.4384]
+    },
+    {
+     "mesh": "GlassRL",
+     "at": [-2.93, 3, -0.42],
+     "axis": [0, 1, 0],
+     "open": -64,
+     "openCFrame": [-3.9023, 4.7837, 0.4174, 0.4384, 0.0, -0.8988, 0.0, 1.0, 0.0, 0.8988, 0.0, 0.4384]
+    },
+    {
+     "mesh": "Tailgate",
+     "at": [0, 2.36, 8.48],
+     "axis": [1, 0, 0],
+     "open": 90,
+     "openCFrame": [0.0, 2.375, 9.31, 1.0, 0.0, 0.0, 0.0, 0.0, -1.0, 0.0, 1.0, 0.0]
+    },
+    {
+     "mesh": "WheelFR",
+     "at": [2.6, 1.3, -5.55],
+     "axis": [1, 0, 0],
+     "spin": true
+    },
+    {
+     "mesh": "WheelFL",
+     "at": [-2.6, 1.3, -5.55],
+     "axis": [1, 0, 0],
+     "spin": true
+    },
+    {
+     "mesh": "WheelRR",
+     "at": [2.6, 1.3, 4.95],
+     "axis": [1, 0, 0],
+     "spin": true
+    },
+    {
+     "mesh": "WheelRL",
+     "at": [-2.6, 1.3, 4.95],
+     "axis": [1, 0, 0],
+     "spin": true
+    }
+   ],
+   "lights": [
+    {
+     "name": "HeadL",
+     "at": [-1.97, 3.04, -8.6],
+     "dir": [0, -0.07, -1],
+     "kind": "spot",
+     "angle": 70,
+     "range": 60,
+     "color": [255, 232, 190],
+     "mesh": "HeadL"
+    },
+    {
+     "name": "HeadR",
+     "at": [1.97, 3.04, -8.6],
+     "dir": [0, -0.07, -1],
+     "kind": "spot",
+     "angle": 70,
+     "range": 60,
+     "color": [255, 232, 190],
+     "mesh": "HeadR"
+    },
+    {
+     "name": "TailL",
+     "at": [-2.72, 3.2, 8.7],
+     "dir": [0, 0, 1],
+     "kind": "point",
+     "range": 9,
+     "color": [255, 40, 26],
+     "mesh": "TailL"
+    },
+    {
+     "name": "TailR",
+     "at": [2.72, 3.2, 8.7],
+     "dir": [0, 0, 1],
+     "kind": "point",
+     "range": 9,
+     "color": [255, 40, 26],
+     "mesh": "TailR"
+    },
+    {
+     "name": "Bar",
+     "at": [0, 6.62, 2.7],
+     "dir": [0, -0.1, -1],
+     "kind": "spot",
+     "angle": 90,
+     "range": 60,
+     "color": [255, 238, 206],
+     "mesh": "BarLamps"
+    }
+   ],
+   "tags": [
+    "vehicle"
+   ],
+   "textures": [
+    "DK_Pickup"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal",
+    "WheelRadius": 1.3,
+    "Seats": {
+     "Driver": [-1.35, 2.6, -1.6],
+     "Passenger": [1.35, 2.6, -1.6],
+     "BackL": [-1.4, 2.56, 1.0],
+     "BackR": [1.4, 2.56, 1.0],
+     "BedL": [-1.2, 2.35, 3.7],
+     "BedR": [1.2, 2.35, 3.7]
+    }
+   },
+   "poses": {
+    "shut": {},
+    "doors open": {
+     "DoorFL": 1,
+     "GlassFL": 1,
+     "DoorRR": 1,
+     "GlassRR": 1
+    },
+    "tailgate down": {
+     "Tailgate": 1
+    }
+   },
+   "note": "pickup of the chase: double cab with four doors, bed with tailgate, roll bar with four lamps. Base pose = everything shut. Doors and glass with the same letters move together. The windows between men and player are own meshes"
+  },
+  {
+   "name": "ChaseSaloon",
+   "file": "ChaseSaloon.fbx",
+   "family": "docks",
+   "size": [6.827, 4.227, 15.074],
+   "foot": 0.009,
+   "triangles": 5410,
+   "pivot": "middle on the ground, front = -z",
+   "meshes": {
+    "Body": {
+     "set": "DK_Saloon",
+     "triangles": 2318,
+     "size": [6.1385, 3.7362, 15.0736],
+     "offset": [0.0, 2.3681, -0.0]
+    },
+    "DoorFR": {
+     "set": "DK_Saloon",
+     "triangles": 330,
+     "size": [1.5854, 3.064, 2.9453],
+     "offset": [2.6208, 2.48, -1.0201]
+    },
+    "DoorFL": {
+     "set": "DK_Saloon",
+     "triangles": 330,
+     "size": [1.5854, 3.064, 2.9453],
+     "offset": [-2.6208, 2.48, -1.0201]
+    },
+    "DoorRR": {
+     "set": "DK_Saloon",
+     "triangles": 300,
+     "size": [1.9807, 3.064, 2.8874],
+     "offset": [1.9903, 2.48, 1.9911]
+    },
+    "DoorRL": {
+     "set": "DK_Saloon",
+     "triangles": 300,
+     "size": [1.9807, 3.064, 2.8874],
+     "offset": [-1.9903, 2.48, 1.9911]
+    },
+    "HeadR": {
+     "set": "DK_Saloon",
+     "triangles": 58,
+     "size": [1.4387, 0.38, 0.2502],
+     "offset": [1.7381, 1.89, -7.335]
+    },
+    "HeadL": {
+     "set": "DK_Saloon",
+     "triangles": 58,
+     "size": [1.4387, 0.38, 0.2502],
+     "offset": [-1.7381, 1.89, -7.335]
+    },
+    "TailR": {
+     "set": "DK_Saloon",
+     "triangles": 50,
+     "size": [1.4268, 0.5236, 0.5784],
+     "offset": [2.1346, 2.0498, 7.1629]
+    },
+    "TailL": {
+     "set": "DK_Saloon",
+     "triangles": 50,
+     "size": [1.4268, 0.5236, 0.5784],
+     "offset": [-2.1346, 2.0498, 7.1629]
+    },
+    "WheelFR": {
+     "set": "DK_Saloon",
+     "triangles": 300,
+     "size": [0.7766, 2.0816, 2.062],
+     "offset": [2.4475, 1.05, -4.45]
+    },
+    "WheelFL": {
+     "set": "DK_Saloon",
+     "triangles": 300,
+     "size": [0.7766, 2.0816, 2.062],
+     "offset": [-2.4475, 1.05, -4.45]
+    },
+    "WheelRR": {
+     "set": "DK_Saloon",
+     "triangles": 300,
+     "size": [0.7766, 2.0816, 2.062],
+     "offset": [2.4475, 1.05, 4.35]
+    },
+    "WheelRL": {
+     "set": "DK_Saloon",
+     "triangles": 300,
+     "size": [0.7766, 2.0816, 2.062],
+     "offset": [-2.4475, 1.05, 4.35]
+    },
+    "GlassFR": {
+     "color": [14, 17, 20],
+     "material": "Glass",
+     "transparency": 0.45,
+     "rough": 0.06,
+     "triangles": 32,
+     "size": [0.4576, 1.3, 2.1765],
+     "offset": [2.3023, 3.32, -0.6983]
+    },
+    "GlassFL": {
+     "color": [14, 17, 20],
+     "material": "Glass",
+     "transparency": 0.45,
+     "rough": 0.06,
+     "triangles": 32,
+     "size": [0.4576, 1.3, 2.1765],
+     "offset": [-2.3023, 3.32, -0.6983]
+    },
+    "GlassRR": {
+     "color": [14, 17, 20],
+     "material": "Glass",
+     "transparency": 0.45,
+     "rough": 0.06,
+     "triangles": 64,
+     "size": [1.3329, 1.3, 2.793],
+     "offset": [1.8664, 3.32, 2.0065]
+    },
+    "GlassRL": {
+     "color": [14, 17, 20],
+     "material": "Glass",
+     "transparency": 0.45,
+     "rough": 0.06,
+     "triangles": 64,
+     "size": [1.3329, 1.3, 2.793],
+     "offset": [-1.8664, 3.32, 2.0065]
+    },
+    "GlassF": {
+     "color": [14, 17, 20],
+     "material": "Glass",
+     "transparency": 0.45,
+     "rough": 0.06,
+     "triangles": 112,
+     "size": [4.3271, 1.42, 2.7128],
+     "offset": [0.0, 3.36, -1.6857]
+    },
+    "GlassB": {
+     "color": [14, 17, 20],
+     "material": "Glass",
+     "transparency": 0.45,
+     "rough": 0.06,
+     "triangles": 112,
+     "size": [5.0192, 1.36, 2.1866],
+     "offset": [0.0, 3.35, 3.5048]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 1.75, -4.9],
+     "size": [5.8, 1.9, 4.9],
+     "yaw": 0
+    },
+    {
+     "at": [0, 1.8, 0.4],
+     "size": [5.8, 1.7, 5.9],
+     "yaw": 0
+    },
+    {
+     "at": [0, 1.75, 5.4],
+     "size": [5.8, 1.9, 4.2],
+     "yaw": 0
+    },
+    {
+     "at": [0, 4.2, 0.9],
+     "size": [4.2, 0.2, 3.8],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "DoorFR",
+     "at": [2.75, 1.7, -2.47],
+     "axis": [0, 1, 0],
+     "open": 64,
+     "with": [
+      "GlassFR"
+     ],
+     "openCFrame": [3.9965, 2.48, -1.7183, 0.4384, 0.0, 0.8988, 0.0, 1.0, 0.0, -0.8988, 0.0, 0.4384]
+    },
+    {
+     "mesh": "GlassFR",
+     "at": [2.75, 1.7, -2.47],
+     "axis": [0, 1, 0],
+     "open": 64,
+     "openCFrame": [4.1461, 3.32, -1.2909, 0.4384, 0.0, 0.8988, 0.0, 1.0, 0.0, -0.8988, 0.0, 0.4384]
+    },
+    {
+     "mesh": "DoorFL",
+     "at": [-2.75, 1.7, -2.47],
+     "axis": [0, 1, 0],
+     "open": -64,
+     "with": [
+      "GlassFL"
+     ],
+     "openCFrame": [-3.9965, 2.48, -1.7183, 0.4384, 0.0, -0.8988, 0.0, 1.0, 0.0, 0.8988, 0.0, 0.4384]
+    },
+    {
+     "mesh": "GlassFL",
+     "at": [-2.75, 1.7, -2.47],
+     "axis": [0, 1, 0],
+     "open": -64,
+     "openCFrame": [-4.1461, 3.32, -1.2909, 0.4384, 0.0, -0.8988, 0.0, 1.0, 0.0, 0.8988, 0.0, 0.4384]
+    },
+    {
+     "mesh": "DoorRR",
+     "at": [2.75, 1.7, 0.58],
+     "axis": [0, 1, 0],
+     "open": 64,
+     "with": [
+      "GlassRR"
+     ],
+     "openCFrame": [3.6853, 2.48, 1.8814, 0.4384, 0.0, 0.8988, 0.0, 1.0, 0.0, -0.8988, 0.0, 0.4384]
+    },
+    {
+     "mesh": "GlassRR",
+     "at": [2.75, 1.7, 0.58],
+     "axis": [0, 1, 0],
+     "open": 64,
+     "openCFrame": [3.6448, 3.32, 1.9995, 0.4384, 0.0, 0.8988, 0.0, 1.0, 0.0, -0.8988, 0.0, 0.4384]
+    },
+    {
+     "mesh": "DoorRL",
+     "at": [-2.75, 1.7, 0.58],
+     "axis": [0, 1, 0],
+     "open": -64,
+     "with": [
+      "GlassRL"
+     ],
+     "openCFrame": [-3.6853, 2.48, 1.8814, 0.4384, 0.0, -0.8988, 0.0, 1.0, 0.0, 0.8988, 0.0, 0.4384]
+    },
+    {
+     "mesh": "GlassRL",
+     "at": [-2.75, 1.7, 0.58],
+     "axis": [0, 1, 0],
+     "open": -64,
+     "openCFrame": [-3.6448, 3.32, 1.9995, 0.4384, 0.0, -0.8988, 0.0, 1.0, 0.0, 0.8988, 0.0, 0.4384]
+    },
+    {
+     "mesh": "WheelFR",
+     "at": [2.42, 1.05, -4.45],
+     "axis": [1, 0, 0],
+     "spin": true
+    },
+    {
+     "mesh": "WheelFL",
+     "at": [-2.42, 1.05, -4.45],
+     "axis": [1, 0, 0],
+     "spin": true
+    },
+    {
+     "mesh": "WheelRR",
+     "at": [2.42, 1.05, 4.35],
+     "axis": [1, 0, 0],
+     "spin": true
+    },
+    {
+     "mesh": "WheelRL",
+     "at": [-2.42, 1.05, 4.35],
+     "axis": [1, 0, 0],
+     "spin": true
+    }
+   ],
+   "lights": [
+    {
+     "name": "HeadL",
+     "at": [-1.75, 1.9, -7.6],
+     "dir": [0, -0.07, -1],
+     "kind": "spot",
+     "angle": 70,
+     "range": 60,
+     "color": [255, 236, 204],
+     "mesh": "HeadL"
+    },
+    {
+     "name": "HeadR",
+     "at": [1.75, 1.9, -7.6],
+     "dir": [0, -0.07, -1],
+     "kind": "spot",
+     "angle": 70,
+     "range": 60,
+     "color": [255, 236, 204],
+     "mesh": "HeadR"
+    },
+    {
+     "name": "TailL",
+     "at": [-2.15, 2.05, 7.6],
+     "dir": [0, 0, 1],
+     "kind": "point",
+     "range": 9,
+     "color": [255, 40, 26],
+     "mesh": "TailL"
+    },
+    {
+     "name": "TailR",
+     "at": [2.15, 2.05, 7.6],
+     "dir": [0, 0, 1],
+     "kind": "point",
+     "range": 9,
+     "color": [255, 40, 26],
+     "mesh": "TailR"
+    }
+   ],
+   "tags": [
+    "vehicle"
+   ],
+   "textures": [
+    "DK_Saloon"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal",
+    "WheelRadius": 1.05,
+    "Seats": {
+     "Driver": [-1.22, 1.8, -0.3],
+     "Passenger": [1.22, 1.8, -0.3],
+     "BackL": [-1.2, 1.8, 2.5],
+     "BackR": [1.2, 1.8, 2.5]
+    }
+   },
+   "poses": {
+    "shut": {},
+    "doors open": {
+     "DoorFL": 1,
+     "GlassFL": 1,
+     "DoorRR": 1,
+     "GlassRR": 1
+    }
+   },
+   "note": "dark saloon of the chase, made out of our Sedan. Base pose = everything shut. Doors and glass with the same letters move together. No plates: somebody took them off"
+  },
+  {
    "name": "ContClosed",
    "file": "ContClosed.fbx",
    "family": "docks",
@@ -851,7 +1575,7 @@
    "name": "DockGate",
    "file": "DockGate.fbx",
    "family": "docks",
-   "size": [12.32, 7.8, 0.273],
+   "size": [12.32, 7.885, 0.273],
    "foot": 0.2,
    "triangles": 232,
    "pivot": "middle of the foot",
@@ -859,8 +1583,8 @@
     "LeafL": {
      "set": "DK_Quay",
      "triangles": 92,
-     "size": [6.0854, 7.785, 0.22],
-     "offset": [-3.1173, 4.1075, 0.0]
+     "size": [6.145, 7.87, 0.22],
+     "offset": [-3.0875, 4.15, 0.0]
     },
     "WireL": {
      "set": "M1T_Wire",
@@ -872,8 +1596,8 @@
     "LeafR": {
      "set": "DK_Quay",
      "triangles": 132,
-     "size": [6.0854, 7.8, 0.2728],
-     "offset": [3.1173, 4.1, 0.0264]
+     "size": [6.145, 7.885, 0.2728],
+     "offset": [3.0875, 4.1425, 0.0264]
     },
     "WireR": {
      "set": "M1T_Wire",
@@ -903,7 +1627,7 @@
      "at": [-5.95, 4, 0],
      "axis": [0, 1, 0],
      "open": -95,
-     "openCFrame": [-6.1969, 4.1075, 2.8219, -0.0872, 0.0, -0.9962, 0.0, 1.0, 0.0, 0.9962, 0.0, -0.0872]
+     "openCFrame": [-6.1995, 4.15, 2.8516, -0.0872, 0.0, -0.9962, 0.0, 1.0, 0.0, 0.9962, 0.0, -0.0872]
     },
     {
      "mesh": "WireL",
@@ -917,7 +1641,7 @@
      "at": [5.95, 4, 0],
      "axis": [0, 1, 0],
      "open": 95,
-     "openCFrame": [6.2232, 4.1, 2.8196, -0.0872, 0.0, 0.9962, 0.0, 1.0, 0.0, -0.9962, 0.0, -0.0872]
+     "openCFrame": [6.2258, 4.1425, 2.8493, -0.0872, 0.0, 0.9962, 0.0, 1.0, 0.0, -0.9962, 0.0, -0.0872]
     },
     {
      "mesh": "WireR",
@@ -1306,6 +2030,152 @@
    "note": "guard camera, bigger than StreetCamera so that one sees it in the dark. Head and Led turn together about y, looks 14 degrees down"
   },
   {
+   "name": "GuardHut",
+   "file": "GuardHut.fbx",
+   "family": "docks",
+   "size": [7.4, 7.89, 6.7],
+   "foot": 0.0,
+   "triangles": 260,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Hut": {
+     "set": "DK_Hall",
+     "triangles": 190,
+     "size": [7.4, 7.89, 6.7],
+     "offset": [0.0, 3.945, 0.15]
+    },
+    "Door": {
+     "set": "DK_Hall",
+     "triangles": 48,
+     "size": [0.25, 6.8, 4.42],
+     "offset": [3.16, 3.74, 0.0]
+    },
+    "Glass": {
+     "color": [120, 136, 138],
+     "material": "Glass",
+     "transparency": 0.62,
+     "rough": 0.12,
+     "triangles": 12,
+     "size": [5.83, 2.95, 5.46],
+     "offset": [-0.215, 5.025, 0.0]
+    },
+    "Lamp": {
+     "color": [255, 236, 200],
+     "material": "Neon",
+     "glow": 3,
+     "triangles": 10,
+     "size": [0.7, 0.12, 2.2],
+     "offset": [0.0, 7.38, 0.0]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 0.15, 0],
+     "size": [6.5, 0.3, 5.7],
+     "yaw": 0
+    },
+    {
+     "at": [0, 7.7, 0.15],
+     "size": [7.4, 0.4, 6.7],
+     "yaw": 0
+    },
+    {
+     "at": [0, 1.95, 2.72],
+     "size": [6.4, 3.3, 0.2],
+     "yaw": 0
+    },
+    {
+     "at": [0, 7, 2.72],
+     "size": [6.4, 1, 0.2],
+     "yaw": 0
+    },
+    {
+     "at": [0, 5, 2.72],
+     "size": [5.4, 3, 0.1],
+     "yaw": 0,
+     "part": "Glass"
+    },
+    {
+     "at": [0, 2.1, -2.72],
+     "size": [6.4, 3.6, 0.2],
+     "yaw": 0
+    },
+    {
+     "at": [0, 6.9, -2.72],
+     "size": [6.4, 1.2, 0.2],
+     "yaw": 0
+    },
+    {
+     "at": [-3.12, 1.95, 0],
+     "size": [0.2, 3.3, 5.6],
+     "yaw": 0
+    },
+    {
+     "at": [-3.12, 7, 0],
+     "size": [0.2, 1, 5.6],
+     "yaw": 0
+    },
+    {
+     "at": [3.12, 3.8, 2.55],
+     "size": [0.2, 7, 0.5],
+     "yaw": 0
+    },
+    {
+     "at": [3.12, 3.8, -2.55],
+     "size": [0.2, 7, 0.5],
+     "yaw": 0
+    },
+    {
+     "at": [3.16, 3.74, 0],
+     "size": [0.15, 6.8, 4.4],
+     "yaw": 0,
+     "part": "Door"
+    },
+    {
+     "at": [-0.1, 3.2, 2],
+     "size": [5.9, 0.2, 1.35],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Door",
+     "at": [3.2, 3.74, -2.21],
+     "axis": [0, 1, 0],
+     "open": 100,
+     "openCFrame": [5.3834, 3.74, -2.5544, -0.1736, 0.0, 0.9848, 0.0, 1.0, 0.0, -0.9848, 0.0, -0.1736]
+    }
+   ],
+   "lights": [
+    {
+     "name": "Lamp",
+     "at": [0, 7.2, 0],
+     "dir": [0, -1, 0],
+     "kind": "point",
+     "range": 18,
+     "color": [255, 232, 190],
+     "mesh": "Lamp"
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "textures": [
+    "DK_Hall"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal"
+   },
+   "poses": {
+    "shut": {},
+    "open": {
+     "Door": 1
+    }
+   },
+   "note": "front +z, door at +x (4.4 x 6.8), counter inside at y 3.3, floor y .3"
+  },
+  {
    "name": "GunCrate",
    "file": "GunCrate.fbx",
    "family": "docks",
@@ -1505,6 +2375,63 @@
    "note": "gun crates 10, 11 and 12. On top at the back one place is empty: there stood crate 9"
   },
   {
+   "name": "HallSkylight",
+   "file": "HallSkylight.fbx",
+   "family": "docks",
+   "size": [8.14, 1.039, 5.14],
+   "foot": 0.0,
+   "triangles": 104,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Frame": {
+     "set": "DK_Hall",
+     "triangles": 88,
+     "size": [8.14, 1.0392, 5.14],
+     "offset": [0.0, 0.5196, 0.0]
+    },
+    "Glass": {
+     "color": [120, 136, 138],
+     "material": "Glass",
+     "transparency": 0.62,
+     "rough": 0.12,
+     "triangles": 16,
+     "size": [7.86, 0.4088, 4.86],
+     "offset": [0.0, 0.75, 0.0]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 0.5, 0],
+     "size": [8.2, 1, 5.2],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [
+    {
+     "name": "Moon",
+     "at": [0, 0.6, 0],
+     "dir": [0, -1, 0],
+     "kind": "spot",
+     "angle": 50,
+     "range": 40,
+     "color": [170, 190, 230]
+    }
+   ],
+   "tags": [
+    "breakable"
+   ],
+   "textures": [
+    "DK_Hall"
+   ],
+   "kind": "glass",
+   "attributes": {
+    "Kind": "glass",
+    "Breakable": "Glass"
+   },
+   "note": "hole in the roof 7.8 x 4.8. Moonlight falls through"
+  },
+  {
    "name": "HangLamp",
    "file": "HangLamp.fbx",
    "family": "docks",
@@ -1635,6 +2562,207 @@
    "note": "foot at z 7.9, lip at y 3.9, z -7.9. Two walkable slopes: use the pitch of the collider or a wedge"
   },
   {
+   "name": "Loader",
+   "file": "Loader.fbx",
+   "family": "docks",
+   "size": [7.8, 10.0, 18.495],
+   "foot": 0.0,
+   "triangles": 3216,
+   "pivot": "middle on the ground, front = -z",
+   "meshes": {
+    "Body": {
+     "set": "DK_Loader",
+     "triangles": 1374,
+     "size": [6.45, 8.23, 13.2412],
+     "offset": [0.0, 5.515, 1.0544]
+    },
+    "Arm": {
+     "set": "DK_Loader",
+     "triangles": 258,
+     "size": [3.0, 4.5, 5.9],
+     "offset": [0.0, 3.13, -4.4]
+    },
+    "Bucket": {
+     "set": "DK_Loader",
+     "triangles": 200,
+     "size": [7.8, 3.62, 3.9],
+     "offset": [0.0, 1.87, -8.87]
+    },
+    "Lamps": {
+     "set": "DK_Loader",
+     "triangles": 8,
+     "size": [4.5, 3.38, 1.35],
+     "offset": [0.0, 7.46, -1.835]
+    },
+    "Beacon": {
+     "set": "DK_Loader",
+     "triangles": 40,
+     "size": [0.34, 0.38, 0.34],
+     "offset": [-1.5, 9.81, 2.5]
+    },
+    "Salt": {
+     "set": "DK_Loader",
+     "triangles": 120,
+     "size": [7.58, 1.5595, 2.42],
+     "offset": [0.0, 0.9848, -8.74]
+    },
+    "Glass": {
+     "color": [26, 30, 32],
+     "material": "Glass",
+     "transparency": 0.5,
+     "rough": 0.08,
+     "triangles": 16,
+     "size": [4.02, 3.13, 3.74],
+     "offset": [0.0, 7.615, 1.0]
+    },
+    "WheelFR": {
+     "set": "DK_Loader",
+     "triangles": 300,
+     "size": [1.48, 4.2, 4.1362],
+     "offset": [2.45, 2.1, -3.45]
+    },
+    "WheelFL": {
+     "set": "DK_Loader",
+     "triangles": 300,
+     "size": [1.48, 4.2, 4.1362],
+     "offset": [-2.45, 2.1, -3.45]
+    },
+    "WheelRR": {
+     "set": "DK_Loader",
+     "triangles": 300,
+     "size": [1.48, 4.2, 4.1362],
+     "offset": [2.45, 2.1, 4.15]
+    },
+    "WheelRL": {
+     "set": "DK_Loader",
+     "triangles": 300,
+     "size": [1.48, 4.2, 4.1362],
+     "offset": [-2.45, 2.1, 4.15]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 3.2, 3.2],
+     "size": [6.6, 6.4, 9.0],
+     "yaw": 0
+    },
+    {
+     "at": [0, 7.8, 1.2],
+     "size": [4.8, 3.6, 4.6],
+     "yaw": 0
+    },
+    {
+     "at": [0, 2.6, -4.2],
+     "size": [5.4, 3.4, 6.0],
+     "yaw": 0
+    },
+    {
+     "at": [0, 1.9, -9.0],
+     "size": [7.8, 3.6, 3.6],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Arm",
+     "at": [0, 5.05, -1.75],
+     "axis": [1, 0, 0],
+     "open": 42,
+     "with": [
+      "Bucket",
+      "Salt"
+     ],
+     "openCFrame": [0.0, 5.3964, -5.0041, 1.0, 0.0, 0.0, 0.0, 0.7431, -0.6691, 0.0, 0.6691, 0.7431]
+    },
+    {
+     "mesh": "Bucket",
+     "at": [0, 1.25, -7.1],
+     "axis": [1, 0, 0],
+     "open": -48,
+     "with": [
+      "Salt"
+     ],
+     "openCFrame": [0.0, 0.3495, -8.7451, 1.0, 0.0, 0.0, 0.0, 0.6691, 0.7431, 0.0, -0.7431, 0.6691]
+    },
+    {
+     "mesh": "WheelFR",
+     "at": [2.45, 2.1, -3.45],
+     "axis": [1, 0, 0],
+     "spin": true
+    },
+    {
+     "mesh": "WheelFL",
+     "at": [-2.45, 2.1, -3.45],
+     "axis": [1, 0, 0],
+     "spin": true
+    },
+    {
+     "mesh": "WheelRR",
+     "at": [2.45, 2.1, 4.15],
+     "axis": [1, 0, 0],
+     "spin": true
+    },
+    {
+     "mesh": "WheelRL",
+     "at": [-2.45, 2.1, 4.15],
+     "axis": [1, 0, 0],
+     "spin": true
+    }
+   ],
+   "lights": [
+    {
+     "name": "Lamp",
+     "at": [-1.55, 9.0, -1.3],
+     "dir": [0, -0.35, -1],
+     "kind": "spot",
+     "angle": 80,
+     "range": 50,
+     "color": [255, 236, 200],
+     "mesh": "Lamps"
+    },
+    {
+     "name": "Lamp",
+     "at": [1.55, 9.0, -1.3],
+     "dir": [0, -0.35, -1],
+     "kind": "spot",
+     "angle": 80,
+     "range": 50,
+     "color": [255, 236, 200],
+     "mesh": "Lamps"
+    },
+    {
+     "name": "Beacon",
+     "at": [-1.5, 9.95, 2.5],
+     "kind": "point",
+     "range": 22,
+     "color": [255, 150, 40],
+     "mesh": "Beacon"
+    }
+   ],
+   "tags": [
+    "vehicle",
+    "cover"
+   ],
+   "textures": [
+    "DK_Loader"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal",
+    "Seats": {
+     "Driver": [0, 6.65, 1.6]
+    },
+    "WheelRadius": 2.1
+   },
+   "poses": {
+    "down": {},
+    "lifted": {
+     "Arm": 1
+    }
+   },
+   "note": "wheel loader of the salt yard, a rest of salt in the bucket. Arm lifts Bucket and Salt, Bucket tips. Lamps and Beacon become Neon when they burn"
+  },
+  {
    "name": "Locker",
    "file": "Locker.fbx",
    "family": "docks",
@@ -1706,7 +2834,7 @@
    "name": "MooringChain",
    "file": "MooringChain.fbx",
    "family": "docks",
-   "size": [0.664, 7.236, 0.464],
+   "size": [0.664, 7.236, 0.444],
    "foot": -7.036,
    "triangles": 944,
    "pivot": "upper end",
@@ -1714,8 +2842,8 @@
     "Chain": {
      "set": "DK_Quay",
      "triangles": 944,
-     "size": [0.664, 7.2356, 0.4644],
-     "offset": [0.01, -3.4178, -0.0017]
+     "size": [0.664, 7.2356, 0.4438],
+     "offset": [0.01, -3.4178, -0.0007]
     }
    },
    "colliders": [],
@@ -1735,7 +2863,7 @@
    "name": "MooringRope",
    "file": "MooringRope.fbx",
    "family": "docks",
-   "size": [2.232, 3.938, 5.123],
+   "size": [2.237, 3.933, 5.124],
    "foot": -3.009,
    "triangles": 672,
    "pivot": "middle of the bollard",
@@ -1743,8 +2871,8 @@
     "Rope": {
      "set": "DK_Quay",
      "triangles": 672,
-     "size": [2.2324, 3.938, 5.1232],
-     "offset": [0.4333, -1.0399, 1.4217]
+     "size": [2.2373, 3.9329, 5.1238],
+     "offset": [0.4322, -1.0425, 1.4222]
     }
    },
    "colliders": [],
@@ -2051,12 +3179,12 @@
    "family": "docks",
    "size": [10.341, 9.757, 10.0],
    "foot": -9.0,
-   "triangles": 684,
+   "triangles": 638,
    "pivot": "middle of the deck, upper side",
    "meshes": {
     "Pier": {
      "set": "DK_Quay",
-     "triangles": 684,
+     "triangles": 638,
      "size": [10.3412, 9.7571, 10.0],
      "offset": [0.0147, -4.1215, 0.0]
     }
@@ -2556,7 +3684,7 @@
    "family": "docks",
    "size": [13.76, 11.525, 1.806],
    "foot": 0.0,
-   "triangles": 304,
+   "triangles": 328,
    "pivot": "middle of the foot, wall at z -.2",
    "meshes": {
     "Frame": {
@@ -2565,11 +3693,47 @@
      "size": [13.76, 11.525, 1.8061],
      "offset": [0.38, 5.7625, 0.353]
     },
-    "Curtain": {
+    "Curtain1": {
      "set": "DK_Hall",
      "triangles": 36,
-     "size": [12.2, 9.92, 0.22],
-     "offset": [0.0, 4.96, 0.08]
+     "size": [12.2, 1.5571, 0.22],
+     "offset": [0.0, 0.7786, 0.08]
+    },
+    "Curtain2": {
+     "set": "DK_Hall",
+     "triangles": 4,
+     "size": [12.2, 1.4171, 0.01],
+     "offset": [0.0, 2.2657, 0.05]
+    },
+    "Curtain3": {
+     "set": "DK_Hall",
+     "triangles": 4,
+     "size": [12.2, 1.4171, 0.01],
+     "offset": [0.0, 3.6829, 0.05]
+    },
+    "Curtain4": {
+     "set": "DK_Hall",
+     "triangles": 4,
+     "size": [12.2, 1.4171, 0.01],
+     "offset": [0.0, 5.1, 0.05]
+    },
+    "Curtain5": {
+     "set": "DK_Hall",
+     "triangles": 4,
+     "size": [12.2, 1.4171, 0.01],
+     "offset": [0.0, 6.5171, 0.05]
+    },
+    "Curtain6": {
+     "set": "DK_Hall",
+     "triangles": 4,
+     "size": [12.2, 1.4171, 0.01],
+     "offset": [0.0, 7.9343, 0.05]
+    },
+    "Curtain7": {
+     "set": "DK_Hall",
+     "triangles": 4,
+     "size": [12.2, 1.4171, 0.01],
+     "offset": [0.0, 9.3514, 0.05]
     }
    },
    "colliders": [
@@ -2597,11 +3761,68 @@
    ],
    "hinges": [
     {
-     "mesh": "Curtain",
+     "mesh": "Curtain1",
      "slide": true,
      "axis": [0, 1, 0],
      "open": 9.6,
-     "openCFrame": [0.0, 14.56, 0.08, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+     "hide": 10.8,
+     "with": [
+      "Curtain2",
+      "Curtain3",
+      "Curtain4",
+      "Curtain5",
+      "Curtain6",
+      "Curtain7"
+     ],
+     "openCFrame": [0.0, 10.3786, 0.08, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+    },
+    {
+     "mesh": "Curtain2",
+     "slide": true,
+     "axis": [0, 1, 0],
+     "open": 9.6,
+     "hide": 10.8,
+     "openCFrame": [0.0, 11.8657, 0.05, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+    },
+    {
+     "mesh": "Curtain3",
+     "slide": true,
+     "axis": [0, 1, 0],
+     "open": 9.6,
+     "hide": 10.8,
+     "openCFrame": [0.0, 13.2829, 0.05, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+    },
+    {
+     "mesh": "Curtain4",
+     "slide": true,
+     "axis": [0, 1, 0],
+     "open": 9.6,
+     "hide": 10.8,
+     "openCFrame": [0.0, 14.7, 0.05, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+    },
+    {
+     "mesh": "Curtain5",
+     "slide": true,
+     "axis": [0, 1, 0],
+     "open": 9.6,
+     "hide": 10.8,
+     "openCFrame": [0.0, 16.1171, 0.05, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+    },
+    {
+     "mesh": "Curtain6",
+     "slide": true,
+     "axis": [0, 1, 0],
+     "open": 9.6,
+     "hide": 10.8,
+     "openCFrame": [0.0, 17.5343, 0.05, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+    },
+    {
+     "mesh": "Curtain7",
+     "slide": true,
+     "axis": [0, 1, 0],
+     "open": 9.6,
+     "hide": 10.8,
+     "openCFrame": [0.0, 18.9514, 0.05, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
     }
    ],
    "lights": [],
@@ -2616,10 +3837,51 @@
    "poses": {
     "shut": {},
     "half": {
-     "Curtain": 0.45
+     "Curtain1": 0.45,
+     "Curtain2": 0.45,
+     "Curtain3": 0.45,
+     "Curtain4": 0.45,
+     "Curtain5": 0.45,
+     "Curtain6": 0.45,
+     "Curtain7": 0.45
     }
    },
-   "note": "hole 12 x 10. Curtain goes up 9.6; make it invisible above y 10.3 or let it shrink. Push buttons at (6.95, 4.35, .05): green up, red stop, black down"
+   "note": "hole 12 x 10. The curtain is 7 pieces (1 = lowest) that all go up together by 9.6. Hide a piece when its middle gets over y 10.8 (hinge.hide): then it is inside of the box. Push buttons at (6.95, 4.35, .05): green up, red stop, black down"
+  },
+  {
+   "name": "RoofTruss",
+   "file": "RoofTruss.fbx",
+   "family": "docks",
+   "size": [20.0, 3.4, 0.34],
+   "foot": -0.06,
+   "triangles": 276,
+   "pivot": "middle, lower edge",
+   "meshes": {
+    "Truss": {
+     "set": "DK_Hall",
+     "triangles": 276,
+     "size": [20.0, 3.4, 0.34],
+     "offset": [0.0, 1.64, 0.0]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 1.7, 0],
+     "size": [20, 3.4, 0.4],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "textures": [
+    "DK_Hall"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal"
+   },
+   "note": "span 20, beams on both sides fit to the next one"
   },
   {
    "name": "RosaVan",
@@ -3090,16 +4352,16 @@
    "name": "SaltHeap",
    "file": "SaltHeap.fbx",
    "family": "docks",
-   "size": [18.776, 5.42, 14.345],
+   "size": [18.776, 5.42, 14.443],
    "foot": -0.03,
-   "triangles": 1323,
+   "triangles": 1333,
    "pivot": "middle of the foot",
    "meshes": {
     "Salt": {
      "set": "DK_Salt",
-     "triangles": 1323,
-     "size": [18.7761, 5.4197, 14.3447],
-     "offset": [0.2134, 2.6798, -0.0992]
+     "triangles": 1333,
+     "size": [18.7761, 5.4197, 14.443],
+     "offset": [0.2134, 2.6798, -0.0501]
     }
    },
    "colliders": [
@@ -3178,28 +4440,43 @@
    "name": "SaltHeapYard",
    "file": "SaltHeapYard.fbx",
    "family": "docks",
-   "size": [15.921, 6.73, 16.152],
+   "size": [16.565, 7.031, 16.221],
    "foot": -0.03,
-   "triangles": 852,
+   "triangles": 1035,
    "pivot": "middle of the foot",
    "meshes": {
     "Salt": {
      "set": "DK_Salt",
-     "triangles": 852,
-     "size": [15.9208, 6.7304, 16.1521],
-     "offset": [-0.0224, 3.3352, 0.0953]
+     "triangles": 1035,
+     "size": [16.5654, 7.0314, 16.2206],
+     "offset": [0.0527, 3.4857, 0.1689]
     }
    },
    "colliders": [
     {
-     "at": [0, 3.1, 0],
-     "size": [11.4, 6.2, 11.4],
+     "at": [0, 1.3, 0],
+     "size": [10.4, 2.6, 10.4],
      "yaw": 0
     },
     {
-     "at": [0, 3.1, 0],
-     "size": [11.4, 6.2, 11.4],
+     "at": [0, 1.3, 0],
+     "size": [10.4, 2.6, 10.4],
      "yaw": 45
+    },
+    {
+     "at": [0, 3.5, 0],
+     "size": [8.2, 1.8, 8.2],
+     "yaw": 0
+    },
+    {
+     "at": [0, 3.5, 0],
+     "size": [8.2, 1.8, 8.2],
+     "yaw": 45
+    },
+    {
+     "at": [0, 5.2, 0],
+     "size": [5.0, 1.6, 5.0],
+     "yaw": 20
     }
    ],
    "hinges": [],
@@ -3544,6 +4821,43 @@
     }
    },
    "note": "hangs outside in front of a hole up to 10 x 10.3. The leaf covers x -5.3..5.3 when shut, slides 9.6 to +x; put the model so that the rail (20 long, middle x 0) lies between"
+  },
+  {
+   "name": "SteelColumn",
+   "file": "SteelColumn.fbx",
+   "family": "docks",
+   "size": [1.7, 14.0, 1.7],
+   "foot": 0.0,
+   "triangles": 138,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Column": {
+     "set": "DK_Hall",
+     "triangles": 138,
+     "size": [1.7, 14.0, 1.7],
+     "offset": [0.0, 7.0, 0.0]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 7, 0],
+     "size": [0.96, 14, 1.0],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "textures": [
+    "DK_Hall"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal"
+   },
+   "note": "14 high, hazard stripes up to y 2.9"
   },
   {
    "name": "SteelDesk",

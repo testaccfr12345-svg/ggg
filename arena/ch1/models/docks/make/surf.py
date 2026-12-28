@@ -84,7 +84,7 @@ def lens(c, col, rough=.12, ribs=0): s = Coat(c, col, rough); s.H += ribs * np.a
 def flat(c, col, rough=.7, grime=.3, dust=.2, seed=0, shade=.5): return Coat(c, col, rough).clouds(.08, 1.2, seed).grime(grime, seed=seed, streak=.1).dust(dust, seed=seed).shade(shade)
 
 
-def raw_salt(c, col=(222, 219, 211), seed=0):
+def raw_salt(c, col=(196, 193, 185), seed=0):
     """loose coarse salt: grains, crust, grey and rusty stains"""
     s = Coat(c, col, .86); a, b, r = fl.worley(c.P, 9., seed); a2, _, r2 = fl.worley(c.P, 3.1, seed + 1); s.mul((.90 + .16 * r - .12 * step(a, .35, .7) + .06 * r2)[:, None]); s.H += .030 * (1 - a) + .03 * (1 - a2) + .05 * (c.fbm(1.6, 5, seed) - .5)
     s.over(step(c.fbm(.5, 5, seed + 3, .6), .55, .80) * .45, (158, 148, 134)); s.over(step(c.fbm(1.3, 5, seed + 4, .6), .64, .84) * .30, (140, 116, 92)); s.R -= .25 * step(r, .86, 1) * step(-a, -.35, -.1); return s.shade(.42)

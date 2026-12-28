@@ -63,9 +63,13 @@ In the real engine:
 ```
 python3 film/tools/preview.py stills out.jpg S02@3.4 S14@2.7
 python3 film/tools/preview.py stills out.jpg S02@3.4 S02@3.4+torch.bright=4 S02@3.4+air.Exposure=.2    light is found by looking
-python3 film/tools/preview.py film out.mp4 0 125.35 --fps 15
+python3 film/tools/preview.py film out.mp4 40 60 --fps 15          a piece as mp4
+python3 film/tools/preview.py sound LIGHT.wav                      what one hears, in real time (2 minutes)
+python3 film/tools/preview.py whole LIGHT.mp4                      everything in six runs, with LIGHT.wav under it, and one picture of every shot
 python3 film/tools/preview.py scene home out.mp4 8
 ```
+
+Under 15 pictures a second the clock of the engine goes slower than the film: never below that.
 
 `film/tools/test_stage.py` plays the scenes of the LAB to the end, throws them away in the middle, pauses them, skips them with keys and with fingers, and counts what stays behind.
 

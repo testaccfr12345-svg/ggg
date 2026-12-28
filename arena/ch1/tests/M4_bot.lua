@@ -80,7 +80,7 @@ function P.booth()
 	go(Vector3.new(-18, 0, 3)) nap(3) wrong("beat car did not begin") end
 function P.car(n)
 	nap(0.5) is("early", flag("early"), KIND == "quiet" or KIND == "falls") if flag("early") then is("two men", alive("six"), 2) men() end
-	if T.root().Position.Z < -60 then go(Vector3.new(-18, 0, 4)) end
+	if T.root().Position.Z < -60 then go("SmallGate") go(Vector3.new(-18, 0, 4)) end -- after a fall he starts on top again: the long way down is planned from the gate
 	aim(mark("CapUse") + Vector3.new(0, 2, 0)) nap(3) key() nap(0.3) snap("honk2")
 	if KIND == "falls" and n == 1 then nap(3) hurt() end
 	if flag("early") then
