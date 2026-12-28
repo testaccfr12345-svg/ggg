@@ -847,3 +847,8 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 6 fake players, one page each per picture (tiny test, a hint, not real CTR). Door + bear: 1 first, 1 second, 1 third tap, 1 "never". Whale mouth: 1 first, 1 third, 1 "never". Lion: 3 third taps, 1 "never", 1 "cheap". Old live one: 1 third, 2 "never". No clear winner; door slightly ahead.
 - WHALE MOUTH PICTURE DROPPED = clickbait: testers read it as "about to eat him", but in the game whales keep away from people and only slap with the tail when attacked (WhaleServer: slap 50, nothing else). Never show a whale eating a player.
 - Orca is only a bit bigger than a player up close, so it does not look giant without cheating. Next: the same underwater shot with the shark, if it really bites players.
+
+### Thumbnail blind click test, round 6 (2026-12-28)
+- New SHARK picture: real size shark (no scaling) comes up from below at a tiny caveman, underwater, blue. Honest: sharks hunt swimmers on their own and bite for 40 (SharkServer / SharkBrain).
+- 6 fake players: shark 1 first, 1 second, 2 third taps (top 3 for 4 of 6), 0 "never", 0 "cheap" = best of all ours so far. Door + bear: 2 third taps. Old live one: 1 third tap, 1 "never", one said "slow and brown". Small AI test, NOT a CTR number.
+- Shark is a draft sent for his opinion; nothing uploaded. Not approved yet.

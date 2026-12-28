@@ -1004,3 +1004,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28: Fact for honest thumbnails: in the game only PIRATES break into houses, animals do not attack buildings. Lions spawn as a pride (1 male + females).
 - 2026-12-28: Thumbnail goal from him: 6-8 %+ CTR. The 3 new ones (door bear, pirate, lion) are "same amount" to him, not enough. Next: one HUGE real threat against a TINY player.
 - 2026-12-28: Thumbnail round 5: no clear winner (door + bear slightly ahead). Whale mouth picture dropped because whales never eat players in the game (would be clickbait). Trying the shark next.
+- 2026-12-28: Thumbnail round 6: new real-size shark picture did best of all ours (top 3 for 4 of 6 fake players, never called cheap). Draft sent, waiting for his approval, nothing uploaded.
