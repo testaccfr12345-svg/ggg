@@ -1402,6 +1402,12 @@
   "ClockTime": 10,
   "Latitude": 75,
   "Brightness": 0.55,
+  "BrightnessLow": 0.2,
+  "AmbientLow": [
+   86,
+   98,
+   120
+  ],
   "ShiftTop": [
    190,
    206,

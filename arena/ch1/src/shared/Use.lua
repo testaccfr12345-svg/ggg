@@ -398,7 +398,7 @@ local function letGo() -- too early, or it is not there any more
 end
 function down()
 	local e = now
-	if not e or grip or waits[e] or not mayUse() or e.o.test and not e.o.test() then
+	if not e or grip or waits[e] or not Control.reach() or e.o.test and not e.o.test() then
 		return
 	end
 	local T = e.o.hold
@@ -453,7 +453,7 @@ RunService:BindToRenderStep("Use", Enum.RenderPriority.Camera.Value + 6, functio
 		end
 	end
 	local eye = workspace.CurrentCamera.CFrame
-	local can = mayUse()
+	local can = Control.reach()
 	if grip then
 		local e = grip.e
 		local far, angle = look(e, eye)

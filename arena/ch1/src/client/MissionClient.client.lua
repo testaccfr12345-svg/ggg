@@ -30,7 +30,7 @@ local now = { phase = "menu", n = 0 }
 local burst = 0 -- the messages on his phone that are being told right now
 local shown -- the objective that is on
 local scenes = 0 -- a scene is running
-local seat, quiet -- functions that end the ride, the peace
+local seat, quiet, peace -- functions that end the ride, the peace · what the last word about the peace was
 local threads, kept = {}, {} -- sender -> what he has written so far. kept: as it was at the checkpoint, nothing stands there twice after a fall
 local reading, paused = false, false -- a paper or phone is up, a menu lies over the game
 
@@ -257,6 +257,7 @@ function SHOW.ride(a, o)
 	end
 end
 function SHOW.peace(a, o) -- no gun, no fist, no running: among friends
+	peace = a[2] ~= "off" and a[2] ~= false and { a, o } or nil
 	if quiet then
 		quiet:free()
 		quiet = nil
@@ -435,7 +436,7 @@ local function clean() -- everything that belonged to the try before
 		seat()
 		seat = nil
 	end
-	quiet, shock = nil, 0
+	quiet, peace, shock = nil, nil, 0
 	Voice.stop()
 	call("Stage", "stop")
 	call("Film", "stop")
@@ -520,6 +521,9 @@ function PHASE.play(info)
 		return
 	end
 	SHOW.place(nil, { look = info.look })
+	if peace then -- its word came while he still lay there, the new start has thrown it away
+		SHOW.peace(peace[1], peace[2])
+	end
 	if info.moved or info.again then
 		Loader.away()
 		HudText.fade(0, 0.25)

@@ -3,7 +3,7 @@
 --   Kit.pad(play, o) -> { on, down, up, gui } a button under a thumb with its keys. o = { name, word, icon, red, left | right, bottom, size, keys = { [KeyCode or UserInputType] = true }, area = true (the whole lower left counts), turn = true (dragging turns the view) }
 --       HitHUD does the same: it also hears the BindableEvents <name>Down and <name>Up in its gui
 --   Kit.gui() · Kit.event(name) to the mission · Kit.flag(name) · Kit.at(mark) · Kit.angles(direction) -> yaw, pitch in degrees · Kit.clear(from, to, more) nothing in between
---   Kit.arm(play, side) -> fn(shoulder, hand) draws one block arm between two points · Kit.sound(name, where, o)
+--   Kit.arm(play, thick) -> fn(shoulder, hand) draws one block arm between two points · Kit.sound(name, where, o)
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
@@ -220,24 +220,34 @@ function Kit.pad(play, o)
 	return self
 end
 
--- ===== his left arm: sleeve and hand, a block between two points
-local SLEEVE, SKIN = Color3.fromRGB(38, 40, 46), Color3.fromRGB(196, 150, 118)
-function Kit.arm(play)
-	local parts = {}
-	for i, p in ipairs({ { "Sleeve", SLEEVE, Vector3.new(0.86, 0.86, 1) }, { "Hand", SKIN, Vector3.new(0.8, 0.8, 0.62) } }) do
-		local x = Instance.new("Part")
-		x.Name, x.Color, x.Size, x.Material = p[1], p[2], p[3], i == 1 and Enum.Material.Fabric or Enum.Material.SmoothPlastic
-		x.Anchored, x.CanCollide, x.CanQuery, x.CanTouch, x.CastShadow = true, false, false, false, false
-		x.Parent = workspace.CurrentCamera
-		parts[i] = play:keep(x)
-	end
+-- ===== his left arm: the same bare block as his other hand, between two points
+local Arms = require(RS:WaitForChild("Arms"))
+function Kit.arm(play, thick)
+	thick = thick or 0.62
+	local x = Instance.new("Part")
+	x.Name, x.Color, x.Material, x.Size = "LeftArm", Arms.SKIN, Enum.Material.SmoothPlastic, Vector3.new(thick, thick, 1)
+	x.Anchored, x.CanCollide, x.CanQuery, x.CanTouch, x.CastShadow = true, false, false, false, false
+	x.Parent = workspace.CurrentCamera
+	play:keep(x)
 	return function(shoulder, hand)
-		local d = hand - shoulder
-		local long = math.max(0.4, d.Magnitude - 0.5)
-		local cf = CFrame.lookAt(shoulder, hand)
-		parts[1].Size = Vector3.new(0.86, 0.86, long)
-		parts[1].CFrame = cf * CFrame.new(0, 0, -long / 2)
-		parts[2].CFrame = cf * CFrame.new(0, 0, -long - 0.3)
+		local long = math.max(0.4, (hand - shoulder).Magnitude)
+		x.Size = Vector3.new(thick, thick, long)
+		x.CFrame = CFrame.lookAt(shoulder, hand) * CFrame.new(0, 0, -long / 2)
+	end
+end
+-- turns the view softly to a direction, then it is his again: turn(dt) in every frame, true = still on its way
+function Kit.turner(to, seconds, pitch)
+	local y0, p0 = Kit.angles(workspace.CurrentCamera.CFrame.LookVector)
+	local y1, p1 = Kit.angles(to)
+	local yaw, up, left = Kit.off(y0, y1), (pitch or p1) - p0, seconds
+	return function(dt)
+		if left <= 0 then
+			return false
+		end
+		local k = math.min(1, dt / left)
+		Control.turn(yaw * k, up * k)
+		yaw, up, left = yaw * (1 - k), up * (1 - k), left - dt
+		return true
 	end
 end
 return Kit

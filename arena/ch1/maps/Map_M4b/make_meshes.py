@@ -72,10 +72,10 @@ class Piece(Heap):
             s.put("Manhole", s.at(u, R.choice((-7, 6.4)), -0.12, R.uniform(0, 90)))
         for i in range(5):
             u, side = R.uniform(4, s.long - 4), R.choice((-1, 1))
-            s.region(R.choice(("water", "closed", "piano", "room", "boxing1")), s.at(u, side * R.uniform(12.5, 21), 0.6 if False else 0, R.uniform(0, 360)) @ move(0, 0.56, 0), 0.8, 1.1, 0.0, flat=True) if R.random() < .5 else None
+            s.region(R.choice(("water", "closed", "piano", "room", "boxing1")), s.at(u, side * R.uniform(18, 22), 0.56, R.uniform(0, 360)), 0.8, 1.1, 0.0, flat=True)
 
     # ---- houses
-    def house(s, side, u0, u1, low, ups=("UuU",), wall="A", lit=0.3, back=0.0, y0=None, top="Tn_Parapet", deep=15, x=None, roof=()):
+    def house(s, side, u0, u1, low, ups=("UuU",), wall="A", lit=0.5, back=0.0, y0=None, top="Tn_Parapet", deep=15, x=None, roof=()):
         """one house between u0 and u1. low = its ground floor, a letter for every 10 studs, ups = the floors above. Letters are read as you walk along the front with the road at your back turned: from left to right"""
         R = s.R
         y0 = FOOT if y0 is None else y0
@@ -178,7 +178,7 @@ class Piece(Heap):
             for d in (0, 0.5):
                 s.sag((a[0], y + d, a[1]), (b[0], y + d, b[1]), 0.5 + d, 0.05, 5)
 
-    def sidestreet(s, u, side, walls="AB", lit=0.35):
+    def sidestreet(s, u, side, walls="AB", lit=0.5):
         """an open side street 20 wide, seen a hundred studs deep: a hunter can shoot out of it"""
         q = s.at(u, side * WALK, 0, -90 * side)  # -z runs into the side street
         s.box("Road", q, -8.5, 8.5, -0.3, 0.1, -96, 8.5, 14, "yxXzZ")
@@ -231,18 +231,18 @@ def market():
     s = Piece("Market")
     s.street(); s.wear(10); s.lamps()
     s.house(-1, 0, 40, "SDwS", ["UuUu"], "A", roof=[("Rf_WaterTank", 1.1, -5)])
-    m, w, h = s.house(-1, 40, 80, "AAAA", ["BUUB", "uUUu"], "C", 0.35, back=2, roof=[("Rf_DishSmall", 3.2, -2)])
+    m, w, h = s.house(-1, 40, 80, "AAAA", ["BUUB", "uUUu"], "C", 0.55, back=2, roof=[("Rf_DishSmall", 3.2, -2)])
     arcade(s, m, 40)
     m, _, _ = s.house(-1, 80, 112, "wDS", ["UBU"], "B")
     s.poster(m @ move(1.4, 0, 0.05), ["boxing1", "boxing2", "train"])
-    m, w, h = s.house(-1, 112, 152, "SSDS", ["uBBu"], "A", 0.4, roof=[("Rf_Antenna", 3, -5)])
+    m, w, h = s.house(-1, 112, 152, "SSDS", ["uBBu"], "A", 0.6, roof=[("Rf_Antenna", 3, -5)])
     awning(s, m, 2, 28)
     s.house(-1, 152, 180, "wDw", ["uuU"], "C")
-    m, w, h = s.house(1, 0, 41, "SwDS", ["uUBu"], "B", 0.4, roof=[("Rf_DishSmall", 1, -2)])
+    m, w, h = s.house(1, 0, 41, "SwDS", ["uUBu"], "B", 0.6, roof=[("Rf_DishSmall", 1, -2)])
     s.region("laundry", m @ move(35, 9.0, 0.45), 7.4, 1.05, 0.1)
     s.house(1, 41, 82, "DSSw", ["Uuuu"], "A")
     s.sidestreet(92, 1, "CA")
-    s.house(1, 102, 142, "SDSS", ["BuuB"], "C", 0.35, roof=[("Rf_Antenna", 2, -6)])
+    s.house(1, 102, 142, "SDSS", ["BuuB"], "C", 0.55, roof=[("Rf_Antenna", 2, -6)])
     s.house(1, 142, 180, "wSDw", ["uUuu"], "B", roof=[("Rf_WaterTank", 1, -5)])
     for u, x, yaw in ((20, 21, -92), (33, 20.8, -86), (60, -20.6, 95), (74, 20.8, -93), (99, -20.8, 88), (128, 20.6, -85), (166, -20.7, 91)):
         s.thing("Sq_StallShut", u, x, yaw, shade=(11, 6.5))
@@ -328,7 +328,7 @@ def rail():
     s.street(); s.wear(10); s.lamps()
     brickhouse(s, -1, 0, 51, "M_a2"); brickhouse(s, 1, 0, 51, "W_a2")
     s.house(-1, 51, 71, "SD", ["uU"], "B"); s.house(1, 51, 71, "wS", ["Uu"], "A")
-    s.house(-1, 109, 139, "DSw", ["UuB"], "A", 0.4, roof=[("Rf_WaterTank", 1, -5)])
+    s.house(-1, 109, 139, "DSw", ["UuB"], "A", 0.6, roof=[("Rf_WaterTank", 1, -5)])
     s.house(-1, 139, 180, "SwDS", ["uUUu"], "C", roof=[("Rf_DishSmall", 2, -2)])
     s.house(1, 109, 132, "Sw", ["uB"], "B", 0.5)
     s.sidestreet(142, 1, "AB")
@@ -549,8 +549,8 @@ def benda():
     low, up = ("SDw", "DwS", "wSD", "SwS", "DSw"), ("uUB", "UuU", "BUu", "UUu", "uBU")
     for i in range(6):  # inside of the turn
         a = 28 * i
-        s.house(-1, a, a + 28, low[i % 5][: 3 if i in (0, 5) else 2], [up[i % 5][: 3 if i in (0, 5) else 2]], "ACB"[i % 3], 0.3, roof=[("Rf_WaterTank", 1, -5)] if i % 2 else [("Rf_DishSmall", 0.6, -2)])
-    s.house(1, 0, 34, "SDSw", ["UuBu"], "B", 0.35); s.house(1, 132, 168, "wDSS", ["uUUB"], "C", 0.35, roof=[("Rf_Antenna", 2, -5)])
+        s.house(-1, a, a + 28, low[i % 5][: 3 if i in (0, 5) else 2], [up[i % 5][: 3 if i in (0, 5) else 2]], "ACB"[i % 3], 0.5, roof=[("Rf_WaterTank", 1, -5)] if i % 2 else [("Rf_DishSmall", 0.6, -2)])
+    s.house(1, 0, 34, "SDSw", ["UuBu"], "B", 0.55); s.house(1, 132, 168, "wDSS", ["uUUB"], "C", 0.55, roof=[("Rf_Antenna", 2, -5)])
     cinema(s, 84, 30)
     s.thing("Sq_Bench", 60, 20.4, -78, shade=(7, 3.4)); s.thing("Sq_TreeOrange", 52, 21, 10, shade=(3, 3)); s.thing("Sq_TreeOrange", 117, 21, 80, shade=(3, 3)); s.thing("TrashCan", 66, 21.5, 0, shade=(3, 3)); s.thing("CoveredCar", 148, 19.6, 176, y=0.45, shade=(9, 17))
     for u in (30, 74, 130):
@@ -568,8 +568,8 @@ def bendb():
     s.street(); s.wear(9); s.lamps()
     for i in range(6):
         a = 28 * i
-        s.house(1, a, a + 28, ("DSw", "Sw", "wD", "DS", "Sw", "wSD")[i], [("UuB", "uU", "Bu", "UU", "uB", "uUu")[i]], "BAC"[i % 3], 0.35, roof=[("Rf_DishSmall", 0.6, -2)] if i % 2 else [("Rf_WaterTank", 1, -5)])
-    s.house(-1, 0, 34, "SwDS", ["UuUB"], "A", 0.4); s.house(-1, 134, 168, "DSwS", ["uUBu"], "B", 0.4)
+        s.house(1, a, a + 28, ("DSw", "Sw", "wD", "DS", "Sw", "wSD")[i], [("UuB", "uU", "Bu", "UU", "uB", "uUu")[i]], "BAC"[i % 3], 0.5, roof=[("Rf_DishSmall", 0.6, -2)] if i % 2 else [("Rf_Antenna", 0.8, -5)])
+    s.house(-1, 0, 34, "SwDS", ["UuUB"], "A", 0.6); s.house(-1, 134, 168, "DSwS", ["uUBu"], "B", 0.6)
     # wall of block stone, stairs up through the middle, then three rows of small houses, each on the shoulders of the one below
     for i in range(10):
         a, b = s.spot(34 + i * 10, -WALK - 1), s.spot(44 + i * 10, -WALK - 1)
@@ -582,7 +582,7 @@ def bendb():
         for i in range(n):
             u0, u1 = 20 + i * wide, 20 + (i + 1) * wide - R.uniform(1.5, 5)
             two = R.random() < 0.4
-            s.house(-1, u0, u1, R.choice(("wD", "Dw", "wW", "DW")), [R.choice(("uU", "Uu", "uW"))] if two else [], "ABC"[(i + row) % 3], 0.5, y0=y + R.uniform(-1.5, 1), x=-x + R.uniform(-1.5, 1.5), deep=13, top=R.choice(("Tn_ParapetLow", "Tn_Parapet", "Tn_ParapetLow")), roof=[(R.choice(("Rf_WaterTank", "Rf_DishSmall", "Rf_Antenna", "Rf_WaterTank")), 0.8, -5)] if R.random() < 0.7 else [])
+            s.house(-1, u0, u1, R.choice(("wD", "Dw", "wW", "DW")), [R.choice(("uU", "Uu", "uW"))] if two else [], "ABC"[(i + row) % 3], 0.5, y0=y + R.uniform(-1.5, 1), x=-x + R.uniform(-1.5, 1.5), deep=13, top=R.choice(("Tn_ParapetLow", "Tn_Parapet", "Tn_ParapetLow")), roof=[(R.choice(("Rf_DishSmall", "Rf_DishSmall", "Rf_Antenna", "Rf_WaterTank")), 0.8, -5)] if R.random() < 0.7 else [])
             if not two:  # lower houses have a lit window too: drawn on the shutter they would lie, so it is the lamp over the door
                 m = s.at((u0 + u1) / 2, x + 0.3, y + 8.4)
                 s.box("Bulb", m, 0, 0.5, 0, 0.5, -0.25, 0.25, 3)
@@ -650,7 +650,9 @@ def deck(s, long):
         s.quad("Paint", [(-0.22, 0.03, -u), (0.22, 0.03, -u), (0.22, 0.03, -u - 6), (-0.22, 0.03, -u - 6)], [(0, 0), (.1, 0), (.1, 1), (0, 1)])
     for i in range(round(long / 36)):  # steel joints of the deck: the van jumps over them
         z = -36 * i - 18
-        s.box("Steel", np.eye(4), -r, r, -0.2, 0.05, z - 0.3, z + 0.3, 6, "y")
+        for a, b, p, q in ((-r, 0, -0.12, 0), (0, r, 0, -0.12)):
+            for w, g, up in ((0.55, "Steel", 0.02), (0.12, "Dark", 0.03)):
+                s.quad(g, [(a, p + up, z + w), (b, q + up, z + w), (b, q + up, z - w), (a, p + up, z - w)], [(0, 0), (2.6, 0), (2.6, .2), (0, .2)])
         s.region("soft", s.at(-z, -5, 0.02, 0), 14, 3, 0.02, flat=True)
 
 
@@ -733,7 +735,10 @@ def lift(s):
             s.box("Steel", q, x - 0.16, x + 0.16, 3.2, 8.6, z - 0.16, z + 0.16, 6)
     s.box("Bulb", q, 2.4, 3.6, 7.9, 8.4, -2.4, -2.0, 3); s.box("Bulb", q, 2.4, 3.6, 7.9, 8.4, 2.0, 2.4, 3)
     for z, yaw in ((-4.9, 180), (4.9, 0)):
-        s.quad("Cabin", [(-8.8, 3.3, 0), (8.8, 3.3, 0), (8.8, 8.5, 0), (-8.8, 8.5, 0)], [(0.0, .99), (1, .99), (1, .01), (0.0, .01)], q @ move(0, 0, z) @ turn(yaw))
+        for i in range(5):  # five panes, one room: desk, lamp, shelf, coat, nobody
+            c = (1, 3, 5, 3, 7)[i if yaw else 4 - i]
+            u, v = (c % 4) / 4, (c // 4) / 2
+            s.quad("Lit", [(-8.8 + i * 3.52, 3.3, 0), (-5.28 + i * 3.52, 3.3, 0), (-5.28 + i * 3.52, 8.5, 0), (-8.8 + i * 3.52, 8.5, 0)], [(u + .004, v + .49), (u + .246, v + .49), (u + .246, v + .01), (u + .004, v + .01)], q @ move(0, 0, z) @ turn(yaw))
     for x in (-9.6, 9.6):
         for z in (-5.6, 5.6):
             s.beam("Steel", (x, 0, z), (x, 3, z), 0.14, m=q)
@@ -764,7 +769,7 @@ def barge(s, u, x):
 def head():
     s = Piece("Head")
     s.street(); s.wear(3); s.lamps()
-    s.house(-1, 0, 26, "wDS", ["UuU"], "B", 0.4); s.house(1, 0, 26, "SDw", ["uBu"], "A", 0.4, roof=[("Rf_WaterTank", 1, -5)])
+    s.house(-1, 0, 26, "wDS", ["UuU"], "B", 0.6); s.house(1, 0, 26, "SDw", ["uBu"], "A", 0.6, roof=[("Rf_WaterTank", 1, -5)])
     for x in (-1, 1):  # gate of the bridge: stone feet, a steel portal, a lamp on each side
         q = s.at(47, x * 21.6)
         s.box("Stone", q, -4.4, 4.4, -14, 19, -7, 7, 10, "y"); s.box("Conc", q, -5, 5, 19, 20.4, -7.6, 7.6, 10); s.box("Conc", q, -4.9, 4.9, 0, 2, -7.5, 7.5, 10, "y")
@@ -818,17 +823,6 @@ def ring():
         for y in (h, h * 0.8):
             s.quad("CityRed", [(-1.1, y, .4), (1.1, y, .4), (1.1, y + 2.2, .4), (-1.1, y + 2.2, .4)], [(0, 0)] * 4, m)
     s.write("M4b_Ring")
-    # the same lights as long smears on the water, only seen from the bridge
-    s = Heap()
-    R = random.Random(8)
-    for i in range(46):
-        a = i * 360 / 46 + R.uniform(-3, 3)
-        if min(a % 180, 180 - a % 180) < 7:
-            continue
-        m = turn(-a)
-        w, r0, r1 = R.uniform(1.2, 2.6), R.uniform(70, 150), R.uniform(330, 410)
-        s.quad(R.choice(("ShineWarm", "ShineWarm", "ShineCool")), [(-w * .5, 0, -r0), (w * .5, 0, -r0), (w * 2.2, 0, -r1), (-w * 2.2, 0, -r1)], [(0.2, 1), (.8, 1), (.8, 0), (.2, 0)], m)
-    s.write("M4b_Shine")
     s = Heap()  # the water itself: 1200 x 1200, cut fine enough for its picture
     n, w = 8, 150
     for i in range(-n // 2, n // 2):
@@ -915,7 +909,7 @@ def vanin():
         s.region("foot", wall(k, 7.7, 3.1, 0.11) @ turn(0, 0, 180), 10.8, 0.7, 0.02); s.region("foot", move(k * 2.6, 2.36, 3.1) @ turn(-90 * k), 10.8, 1.2, 0.01, flat=True)
         s.region("grime2", wall(k, 6.7, 7.2, 0.075), 1.6, 1.8, 0.012); s.region("grime3", wall(k, 6.3, 1.2, 0.075), 1.3, 1.6, 0.012)
         s.region("scratch", move(k * 2.86, 5.3, 8.565) @ turn(180), 0.5, 2.2, 0.012); s.region("grime0", move(k * 2.8, 4.6, 8.565) @ turn(180), 0.7, 1.6, 0.013)
-    s.region("soot", move(0.4, 7.86, 8.565) @ turn(180), 3.4, 0.7, 0.012); s.region("soft", move(0, 2.36, 6) @ turn(90), 4, 2.6, 0.012, flat=True); s.region("scratch", move(-0.6, 2.36, 4.2), 2, 2.4, 0.012, flat=True)
+    s.region("soft", move(0, 2.36, 6) @ turn(90), 4, 2.6, 0.012, flat=True); s.region("scratch", move(-0.6, 2.36, 4.2), 2, 2.4, 0.012, flat=True)
     dust = lambda x, z, w, l, yaw: s.quad("Dust", [(-w / 2, 0.02, l / 2), (w / 2, 0.02, l / 2), (w / 2, 0.02, -l / 2), (-w / 2, 0.02, -l / 2)], [(0, 1), (1, 1), (1, 0), (0, 0)], move(x, 2.36, z) @ turn(yaw))
     for a in ((1.2, 1.9, 2.6, 3.4, 10), (-0.9, -0.6, 2.4, 3, 40), (0.2, 4.6, 1.2, 5.4, 4), (-1.3, 6.4, 1.1, 3.4, -5), (1.5, 6.6, 1, 3, 8)):
         dust(*a)
