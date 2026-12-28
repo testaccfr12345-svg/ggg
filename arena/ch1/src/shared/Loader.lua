@@ -296,7 +296,13 @@ local function load(o, mine, tell) -- tell(0..1)
 			token.cam = function() -- Graphics moves the camera itself
 				return workspace.CurrentCamera.CFrame, 70
 			end
-			behind(Late.get("Graphics").pick, 5)
+			local gaveUp = false -- a slow phone: pick ends after we left, then it must not set the camera back to Scriptable
+			behind(function()
+				Late.get("Graphics").pick(function()
+					return gaveUp or over()
+				end)
+			end, 5)
+			gaveUp = true
 		end
 	end
 	if token and token.alive then -- from here on the camera is his own again: the director says where he looks first, before the black goes
