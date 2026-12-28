@@ -1,0 +1,8 @@
+# ORDERS of the leader for Map_M3 (28 Dec, 21:50). story/script_m3.json is here and beats the layout where they differ
+1. The SPY stands DOWN IN THE SQUARE in the shade of the yellow awning, his side to LAUNDRY, two steps from the door that SWEEPER sweeps. He takes the photo from there and leaves through that door. NO man on a CORNER roof. For beat `run` he comes out of a stair door on the next roof (R1), about 40 studs ahead of mark RUN: hinged door + mark `SpyOut` before Run1.
+2. LAUNDRY: start at a stair door; at the low wall a folding chair with a list (use `posts`) and a radio, the case on the wall (use `case`).
+3. FAR1 = bank (left, 160): water tank, crate in its shade. FAR2 = hotel (straight over, 185): behind big roof letters. FAR3 = theater (right, 210): long roof, he walks end to end, 9 s each way.
+4. Marks in the square, by name: CAP_PHONE church steps, CAP_WAIT lamp on the corner, CAP_LIST between two stalls, CAP_BOX tool stall <-> hand cart, STALL behind the tool stall (Marco's frame on the table), PIGEONS fountain, BUYER bread stand, SWEEPER, STOP bus stop, BENCH two people, WALKER round the square, TABLE by the wall, ELENA at the tool stall, SPY.
+5. RUN: M3_4 and M3_5 at the pigeon loft, M3_6 end of the tin roof, M3_7 behind the chimney after the cable. The spy stops to phone where the tin roof ends. Under every gap a ledge or a washing line that brings you back up in about 3 s; black is only the last net. Checkpoints CASE BELL RUN CABLE SHELL END.
+6. SHELL: UZI comes out of the stair door behind you, 8 s to the edge. The spy sits at a pillar later. Sandbags in the yard where the cap lands, later it is gone (flag).
+Keep everything else.
