@@ -730,4 +730,4 @@
 ["Porch",11.6,20.4,1.2,8.2],
 ["Street",-60,60,1.2,64]],
 "start":[15.5,-2.3,28,16,2],
-"look":{"ClockTime":14.9,"Latitude":40,"Brightness":0.75,"BrightnessLow":0.1,"ShiftTop":{"rgb":[176,200,255]},"Ambient":{"rgb":[132,136,143]},"AmbientLow":{"rgb":[88,100,126]},"OutdoorAmbient":{"rgb":[76,88,112]},"EnvDiffuse":0.2,"EnvSpecular":0.6,"Exposure":0.12,"AtmoDensity":0.24,"AtmoOffset":0,"AtmoHaze":1.1,"AtmoColor":{"rgb":[62,72,90]},"AtmoDecay":{"rgb":[44,50,64]},"CCContrast":0.04,"CCSaturation":-0.02,"CCBrightness":0.01,"CCTint":{"rgb":[252,252,255]},"BloomIntensity":0.5,"BloomSize":20,"BloomThreshold":1.1},"sun":[-0.66,0.7,0.27]}
+"look":{"ClockTime":14.9,"Latitude":40,"Brightness":0.75,"BrightnessLow":0.1,"ShiftTop":{"rgb":[176,200,255]},"Ambient":{"rgb":[58,62,72]},"AmbientLow":{"rgb":[46,52,66]},"OutdoorAmbient":{"rgb":[50,60,82]},"EnvDiffuse":0.2,"EnvSpecular":0.6,"Exposure":0.12,"AtmoDensity":0.24,"AtmoOffset":0,"AtmoHaze":1.1,"AtmoColor":{"rgb":[62,72,90]},"AtmoDecay":{"rgb":[44,50,64]},"CCContrast":0.04,"CCSaturation":-0.02,"CCBrightness":0.01,"CCTint":{"rgb":[252,252,255]},"BloomIntensity":0.3,"BloomSize":20,"BloomThreshold":1.1},"sun":[-0.66,0.7,0.27]}

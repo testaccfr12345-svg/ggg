@@ -76,12 +76,13 @@ local P = {}
 function P.fence()
 	ask:InvokeServer("god", true) T.crouch(false) nap(1)
 	if flag("fence") then at(0, 0, 103) return end
+	if (count.fence or 0) > 1 then at(-1.8, 0, 109.8) press("fence") at(0, 0, 103) return reach("salt", 10) end
 	till(function() return said.M2_ROSA_03 end, 30, "Rosa talks") nap(1)
 	press("sticker") nap(0.5) press("vandooropen") nap(2) snap("fence")
-	go("FENCE") if fell(1, "fence") then hurt() end
+	at(-1.8, 0, 109.8) if fell(1, "fence") then hurt() end
 	press("fence") is("fence", flag("fence"), true) nap(1) at(0, 0, 103) reach("salt", 10) end
 function P.salt()
-	nap(0.5) down("GOYO", "M2_1") snap("yard") at(-4.5, 0, 96) at(-4.5, 0, 70) go("RAMP") reach("lamp", 15) end
+	nap(0.5) down("GOYO", "M2_1") snap("yard") at(-4.5, 0, 96) at(-4.5, 0, 70) go("RampWait") reach("lamp", 15) end
 function P.lamp()
 	if not flag("dark_ramp") then go("RampSwitch") end
 	if fell(1, "lamp") then nap(3) hurt() end
