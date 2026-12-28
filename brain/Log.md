@@ -971,3 +971,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28 Quest pop-up must be MORE SIMPLE (paint/handprint versions rejected).
 - 2026-12-28 Quest pop-up = simple 3, no checkmark, same item icon for both.
 - 2026-12-28 Uncle Stone + quest pop-ups built and tested, waiting for publish yes.
+- 2026-12-28 Publish of Uncle Stone + quest pop-ups approved.
