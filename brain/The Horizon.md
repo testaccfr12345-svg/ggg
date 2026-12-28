@@ -792,3 +792,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-28 FOUND in the code: first night came at 11 min but a session is 7.6 min, so most never saw zombies. Worlds can only be joined by friends or with the key, so ad players who don't know each other play ALONE. No analytics events anywhere, so nobody sees where players quit.
 - 2026-12-28 He said NO to all 5 ideas (Quick Play, shorter tutorial, easier first night, daily reward, quit tracking). Don't bring them up again unless he asks. He also asked for SHORT replies again.
 - 2026-12-28 First night after 5:15 = he said 'nice' (approved, still waiting in the pending update).
+- 2026-12-28 TUTORIAL: he wants NO circle/arrow on the X (close button). While the bag is open for that, show nothing and wait; when it is closed the tutorial goes on. Built (all 5 spots), tested in the engine, in the pending update as number 4.
