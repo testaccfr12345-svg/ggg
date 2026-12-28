@@ -6,7 +6,7 @@ import numpy as np, art as A
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 SET = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); TEX = SET + '/tex/'; SRC = kit_paths.WORK + '/src/'; F5 = kit_paths.WORK + '/fonts/'
 os.makedirs(TEX, exist_ok=True); step, fr = A.step, A.fractal
-BLUE = np.array((58, 82, 114.)); CREAM = np.array((198, 186, 158.)); LIME = np.array((208, 207, 199.))
+BLUE = np.array((58, 82, 114.)); CREAM = np.array((198, 186, 158.)); LIME = np.array((226, 225, 218.))
 def g2(a, r):
     """soft: gaussian of r pixels"""
     if not r: return a
@@ -32,19 +32,29 @@ def photo(n, kind, W, H, tile):
     im = Image.open(f'{SRC}{n}/{kind}'); im = im.convert('L') if kind.startswith('Diff') else im; a = np.asarray(im).astype('float32'); a /= 65535. if a.max() > 256 else 255.; a = np.asarray(Image.fromarray(a, 'F').resize((tile, tile), Image.LANCZOS)); return np.tile(a, (H // tile + 1, W // tile + 1))[:H, :W]
 
 
-def rubs(W, H, area, n, seed, wide):
-    """where a wet cloth went: bows of the arm, side by side. area = (x0, y0, x1, y1) in shares"""
-    im = Image.new('L', (W, H)); r = random.Random(seed)
-    for i in range(n):
-        cx = W * (area[0] + (area[2] - area[0]) * (i + .5) / n) + r.uniform(-30, 30); cy = H * r.uniform(area[1], area[3]); q = Image.new('L', (W, H)); d = ImageDraw.Draw(q); p = []; R = r.uniform(.20, .34) * H; a0 = r.uniform(-.5, .5)
-        for k in range(26): t = k / 25; p.append((cx + R * 1.0 * math.sin(t * math.pi * 2.2 + a0) + (t - .5) * W * .05, cy + (t - .5) * H * .62 + R * .35 * math.cos(t * math.pi * 2.2 + a0)))
-        d.line(p, fill=r.randint(200, 255), width=int(wide * r.uniform(.8, 1.15)), joint='curve'); im = Image.fromarray(np.maximum(np.asarray(im), np.asarray(q)))
-    return np.asarray(im).astype('float32') / 255
+def bows(W, H, list_, seed, wide, n=34):
+    """strokes of a cloth or a brush: every stroke is many fine lines side by side, some carry nothing. list_ = [(cx, cy, rx, ry, turn, from, to)]"""
+    r = random.Random(seed); m = np.zeros((H, W), 'float32')
+    for cx, cy, rx, ry, tn, a0, a1 in list_:
+        q = Image.new('L', (W, H)); d = ImageDraw.Draw(q); ks = [r.random() for _ in range(n)]
+        for k in range(n):
+            o = (k / (n - 1) - .5) * wide; g = int(255 * min(1, max(0, 1.25 * ks[k] ** .35 + (ks[k - 1] - .5) * .3) * (1 - .35 * abs(o / wide * 2) ** 3))); p = []; e0, e1 = r.uniform(-.10, .10), r.uniform(-.10, .10)
+            for i in range(33): a = a0 + e0 + (a1 + e1 - a0 - e0) * i / 32; x, y = (rx + o) * math.cos(a), (ry + o) * math.sin(a); p.append((cx + x * math.cos(tn) - y * math.sin(tn), cy + x * math.sin(tn) + y * math.cos(tn)))
+            d.line(p, fill=g, width=max(2, int(wide / n * 1.5)), joint='curve')
+        m = np.maximum(m, np.asarray(q).astype('float32') / 255)
+    return m
+
+
+def wipes(W, H, x0, x1, y0, y1, n, seed):
+    """the arm goes to and fro: flat bows, one after the other, from x0 to x1 (shares)"""
+    r = random.Random(seed); out = []
+    for i in range(n): t = i / max(1, n - 1); out.append((W * (x0 + (x1 - x0) * t), H * (y0 + (y1 - y0) * r.random()) + H * .42, W * r.uniform(.10, .15), H * r.uniform(.40, .55), r.uniform(-.25, .25), -math.pi * r.uniform(.86, .98), -math.pi * r.uniform(.02, .14)))
+    return out
 
 
 def names():
     W, H = 2048, 1024; w, h = 1024, 512       # 12 x 4.5 studs
-    L = lettering(W, H, 262, .47, 1.0); ph = photo('worn_plaster_wall', 'Diffuse.jpg', W, H, 1024); ph = ph / ph.mean(); dh = photo('worn_plaster_wall', 'Displacement.png', W, H, 1024); dh = dh - dh.mean(); n1, n2, n3 = fr(W, H, 5, 4, 7), fr(W, H, 6, 10, 6, .7), fr(W, H, 7, 3, 7, .6)
+    L = lettering(W, H, 218, .47, 1.0); ph = photo('worn_plaster_wall', 'Diffuse.jpg', W, H, 2048); ph = (ph / ph.mean()) ** .62; dh = photo('worn_plaster_wall', 'Displacement.png', W, H, 2048); dh = dh - dh.mean(); n1, n2, n3 = fr(W, H, 5, 4, 7), fr(W, H, 6, 10, 6, .7), fr(W, H, 7, 3, 7, .6)
     streak = fr(W, H, 8, 40, 4, .6, sy=14); yy = np.linspace(0, 1, H)[:, None]
     # thin rule and a dot under the name, painted by the same hand
     line = np.zeros((H, W), 'float32'); yb = (H * .74 + 5 * np.sin(np.arange(W) / 170)).astype(int)
@@ -58,16 +68,15 @@ def names():
         c = sign * (1 - k[..., None]) + lime * k[..., None]; e = np.abs(np.gradient(g2(k, 1.0))[0]) + np.abs(np.gradient(g2(k, 1.0))[1]); c = c * (1 - np.clip(e * 1.2, 0, .22))[..., None]; c = c * (1 - .55 * grime) + dirt * .55 * grime; pic = Image.fromarray(np.clip(c, 0, 255).astype('uint8')).resize((w, h), Image.LANCZOS); pic.save(f'{TEX}P5_Name{name}_C.png', optimize=True); print(name, round(float(k.mean()), 2))
     full = 1 - .45 * step(n2 * .7 + n3 * .3, .70, .78); out('Painted', full)
     cloth = fr(W, H, 13, 90, 3, .6, sx=.25, sy=.25)
-    def wiped(areas, seed, rest):
-        m = np.zeros((H, W), 'float32')
-        for i, (ar, n, wd) in enumerate(areas): m = np.maximum(m, rubs(W, H, ar, n, seed + i, wd))
-        m = g2(m, 7); m = step(m + (cloth - .5) * .55 + (n2 - .5) * .35, .38, .62); hold = step(1 - ph, .10, .26); left = full * (1 - m) + m * (rest + .55 * hold * (n2 > .45) + .30 * step(cloth, .62, .75)); return np.clip(left, 0, 1)
-    half = wiped([((.12, .36, .56, .60), 5, 150)], 40, .20); out('Half', half)
-    smear = step(fr(W, H, 15, 18, 4, .6, sx=7), .60, .80) * .30
-    read = wiped([((.05, .30, .95, .55), 10, 215), ((.07, .5, .93, .74), 9, 190)], 60, .07); read = np.clip(read * (1 - .5 * step(L, .1, .6)) + smear * .5 * (1 - L), 0, 1); out('Readable', read)
+    def wiped(m, rest):
+        m = step(m * (.72 + .5 * cloth), .30, .78); hold = step(1 - ph, .06, .20); left = full * (1 - m) + m * (rest + .5 * hold * (n2 > .45)); return np.clip(left, 0, 1)
+    b1 = np.maximum(bows(W, H, wipes(W, H, .17, .50, .10, .20, 4, 41), 42, 190), bows(W, H, wipes(W, H, .20, .46, .30, .40, 3, 43), 44, 170)); half = wiped(b1, .16); out('Half', half)
+    b2 = np.maximum.reduce([bows(W, H, wipes(W, H, .08, .92, .06, .14, 10, 61), 62, 230), bows(W, H, wipes(W, H, .10, .90, .24, .32, 10, 63), 64, 230), bows(W, H, wipes(W, H, .14, .86, .46, .54, 9, 65), 66, 200)]); read = wiped(b2, .10); read = np.clip(read * (1 - .55 * step(L, .1, .6)), 0, 1); out('Readable', read)
     # one relief for all three: plaster, brush, a hair of thickness at the letters
     hh = dh * 9 + L * .55 + brush * .25 + n2 * .6; N = normal(np.asarray(Image.fromarray(hh.astype('float32'), 'F').resize((w, h), Image.LANCZOS)), .55); save(N, 'P5_NamePainted_N')
     ro = np.clip(.80 + .10 * (n2 - .5) - .08 * g2(L, 2), 0, 1); Image.fromarray((np.asarray(Image.fromarray(ro.astype('float32'), 'F').resize((512, 256))) * 255).astype('uint8')).save(TEX + 'P5_NamePainted_R.png', optimize=True)
+    for q in ('Half', 'Readable'):       # own smaller copies: every picture set is asked for by its name
+        Image.open(TEX + 'P5_NamePainted_N.png').resize((512, 256), Image.LANCZOS).save(f'{TEX}P5_Name{q}_N.png', optimize=True); Image.open(TEX + 'P5_NamePainted_R.png').resize((256, 128)).save(f'{TEX}P5_Name{q}_R.png', optimize=True)
 
 
 def ghost():
@@ -77,22 +86,26 @@ def ghost():
 
 def whitewash():
     """window of a closed shop: chalk white rubbed on from the inside in circles, thin places show the dark room"""
-    W, H = 1100, 760; r = random.Random(17); t = np.zeros((H, W), 'float32'); yy, xx = np.mgrid[0:H, 0:W].astype('float32')
-    for _ in range(120):
-        cx, cy, R = r.uniform(-40, W + 40), r.uniform(-40, H + 40), r.uniform(60, 130); d = np.hypot(xx - cx, (yy - cy) * 1.1) + 14 * np.sin(np.arctan2(yy - cy, xx - cx) * 3 + cx); ring = np.exp(-((d - R) / 26) ** 2) * (.7 + .3 * np.sin(d * .55)); t = np.maximum(t * .985, ring * r.uniform(.6, 1))
-    n = fr(W, H, 18, 6, 6); k = np.clip(.52 + .5 * t * (.6 + .7 * n), 0, 1)[..., None]; c = np.array((44, 48, 52.)) * (1 - k) + np.array((196, 197, 190.)) * k; Image.fromarray(np.dstack([np.clip(c, 0, 255), np.full((H, W), 255)]).astype('uint8')).save(A.ART + '/whitewash.png')
+    W, H = 1100, 760; r = random.Random(17); L = []
+    for _ in range(95): R = r.uniform(34, 92); a = r.uniform(0, 6.3); L.append((r.uniform(0, W), r.uniform(0, H), R, R * r.uniform(.8, 1.1), r.uniform(0, 3), a, a + r.uniform(4.5, 8.5)))
+    t = g2(bows(W, H, L, 18, 62, 14), .8); n = fr(W, H, 18, 6, 6); k = np.clip(.40 + .50 * t * (.55 + .6 * n), 0, 1)[..., None]; c = np.array((40, 44, 48.)) * (1 - k) + np.array((202, 203, 196.)) * k; Image.fromarray(np.dstack([np.clip(c, 0, 255), np.full((H, W), 255)]).astype('uint8')).save(A.ART + '/whitewash.png')
 
 
 def folds(W, H):
     """height of the hanging sheet, 0..1, long folds that wander and die out"""
     yy, xx = np.mgrid[0:H, 0:W].astype('float32'); u = xx / W; v = yy / H; a = fr(W, H, 31, 3, 3, .5, sy=6); s = np.zeros((H, W), 'float32')
     for f, k, p in ((5, 1, .4), (9, .55, 2.1), (16, .30, 4.0), (29, .14, 1.0)): s += k * (1 - np.abs(np.sin(math.pi * f * (u + .05 * (a - .5) * (1 + v)) + p))) ** 2.2
-    s += .35 * step(fr(W, H, 32, 7, 5, .6), .55, .8); return s / s.max()
+    s += .35 * step(fr(W, H, 32, 7, 5, .6), .55, .8); s /= s.max(); r = random.Random(36)
+    for i in range(1, 8): s += .20 * np.exp(-((v - i / 8 - .006 * np.sin(u * 9 + i)) / .0035) ** 2)          # it lay folded in its packet: the creases stay
+    for i in range(1, 6): s += .22 * np.exp(-((u - i / 6 - .02 * (a - .5)) / .003) ** 2)
+    im = Image.new('L', (W, H)); d = ImageDraw.Draw(im)
+    for _ in range(420): x, y, t, l = r.uniform(0, W), r.uniform(0, H), r.gauss(1.57, .7), r.uniform(12, 90); d.line((x, y, x + l * math.cos(t), y + l * math.sin(t)), fill=r.randint(60, 200), width=r.choice((1, 2, 2, 3)))
+    return np.clip(s + .30 * g2(np.asarray(im).astype('float32') / 255, 1.1), 0, 1.2)
 
 
 def plastic():
     W = H = 1024; h = folds(W, H); n = fr(W, H, 33, 5, 7); q = fr(W, H, 34, 30, 5, .7); v = np.linspace(0, 1, H)[:, None] * np.ones((1, W)); r = random.Random(35)
-    al = .30 + .42 * step(h, .30, .95) + .10 * (n - .5) + .30 * step(v + .12 * (n - .5), .84, 1.0); c = np.array((176, 184, 186.)) * (.74 + .42 * h[..., None]) * (.92 + .16 * n[..., None]); dust = step(v + .2 * (n - .5), .72, 1.0)[..., None] * .6; c = c * (1 - dust) + np.array((150, 143, 128.)) * dust
+    al = .40 + .42 * step(h, .15, .85) + .10 * (n - .5) + .30 * step(v + .12 * (n - .5), .84, 1.0); c = np.array((176, 184, 186.)) * (.76 + .46 * h[..., None]) * (.92 + .16 * n[..., None]); dust = step(v + .2 * (n - .5), .72, 1.0)[..., None] * .6; c = c * (1 - dust) + np.array((150, 143, 128.)) * dust
     sp = Image.new('L', (W * 2, H * 2)); d = ImageDraw.Draw(sp)      # splashes of the white paint that covered the name
     for _ in range(26):
         x, y, R = r.uniform(0, W * 2), H * 2 * r.betavariate(2, 1.6), r.uniform(5, 30)

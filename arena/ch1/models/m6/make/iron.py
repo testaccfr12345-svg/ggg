@@ -8,7 +8,7 @@ s = Shape(); W = 4.86; top = lambda x: 7.7 + 1.35 * (x / W) ** 1.6
 for x, w in ((.10, .20), (W - .09, .18)): s.box((x, (.25 + top(x)) / 2, 0), (w, top(x) - .25, .20), 'forged', .02, grain='y', twin='z'); s.lathe((x, top(x), 0), [(.10, 0), (.16, .08), (.17, .18), (.10, .30), (0, .36)], 'forged', 8, share='knob')
 for y in (.40, 2.75, 6.5): s.box((W / 2, y, 0), (W - .3, .16, .14), 'forged', skip='xX', twin='z', share='rail', grain='x')
 s.tube([(W * t, top(W * t) - .08, 0) for t in np.linspace(.03, .97, 7)], .085, 'forged', 4, caps=False); s.box((W / 2, 1.58, 0), (W - .3, 2.2, .06), 'forged', skip='xXyY', twin='z')
-for sx in (-1, 1): s.sweep([(W / 2 + sx * 1.0 * a, 1.58 + .85 * b, .03 * (1 if sx > 0 else 1)) for a, b in ((-1, 0), (0, 1), (1, 0), (0, -1))][::-1], [(-.05, 0), (-.05, .05), (.05, .05), (.05, 0)], 'forged', closed=True, px=.6) if sx > 0 else None
+s.sweep([(W / 2 + a, 1.58 + .85 * b, .03) for a, b in ((-1, 0), (0, -1), (1, 0), (0, 1))], [(-.05, 0), (-.05, .05), (.05, .05), (.05, 0)], 'forged', closed=True, px=.6)
 n = 8
 for i in range(n):
     x = .2 + (W - .38) * (i + .5) / n; t = top(x); s.tube([(x, 2.8, 0), (x, t + .28, 0)], .052, 'forged', 4, share='gb%d' % (i % 3), caps=False, turn=0); s.lathe((x, t + .26, 0), [(.05, 0), (.12, .10), (.055, .34), (0, .52)], 'forged', 4, flat=0, share='spear', sz=.5)

@@ -2,19 +2,19 @@
 from surfs5 import *
 U = {}
 surf('env', 'paper5', col=(214, 200, 164), grime=.25)
-surf('kraft', col=(150, 118, 80), rough=.75, photo='rough_linen', pmix=.18, psat=0, tile=.8, hd=.001, wrinkle=.006, wrs=2.5, grime=.5, big=.10, drip=.05, dust=.4, round=.01, wear=.3, wearcol=(188, 160, 120))
+surf('kraft', col=(134, 117, 96), rough=.75, photo='rough_linen', pmix=.18, psat=0, tile=.8, hd=.0006, prough=0, grime=.5, big=.10, drip=.05, dust=.3, round=.01, wear=.0, wearcol=(188, 160, 120))
 surf('band', col=(70, 96, 136), rough=.7, grime=.3, drip=0, round=0); surf('tinedge', 'steel5', rust=.2); surf('white5', 'paper5', col=(226, 221, 208))
 SW, SH, NX, NY = 1.16, 1.06, 7, 5; SX0 = -NX * SW / 2; SY0 = .70     # field of the shelf (also used by wood.py)
 CARD = (.78, .30)
 
 
 @unit(U, 'EnvA', dens=lambda c, n: 1.5 if abs(n[2]) > .5 else .6)
-def _(s): s.box((0, .31, 0), (.98, .62, .045), 'env', .008); s.decal('envfront', (0, .31, .022), (.98, .62), only=['env'], depth=.01); s.decal('envback', (0, .31, -.022), (.98, .62), face='-z', only=['env'], depth=.01)
+def _(s): s.box((0, .31, 0), (.98, .62, .045), 'env'); s.decal('envfront', (0, .31, .022), (.98, .62), only=['env'], depth=.01); s.decal('envback', (0, .31, -.022), (.98, .62), face='-z', only=['env'], depth=.01)
 
 
 @unit(U, 'EnvFat', dens=lambda c, n: 1.0 if abs(n[2]) > .5 else .6)
 def _(s):
-    s.box((0, .31, 0), (.98, .62, .11), 'env', .03, seg=1); s.decal('envfront', (0, .31, .055), (.98, .62), only=['env'], depth=.03); s.decal('envback', (0, .31, -.055), (.98, .62), face='-z', only=['env'], depth=.03)
+    s.box((0, .31, 0), (.98, .62, .11), 'env'); s.decal('envfront', (0, .31, .055), (.98, .62), only=['env'], depth=.03); s.decal('envback', (0, .31, -.055), (.98, .62), face='-z', only=['env'], depth=.03)
 
 
 @unit(U, 'EnvPack', dens=lambda c, n: 1.0)
@@ -30,7 +30,7 @@ def _(s):
     s.decal('cards', (0, SY0 + SH * (NY - 1) / 2, 0), (NX * SW, NY * SH), only=['white5'], depth=.02)
 
 
-@unit(U, 'GunCard', cull=False, dens=lambda c, n: 2.4)
+@unit(U, 'GunCard', cull=False, dens=lambda c, n: 1.8)
 def _(s): s.box((.02, .128, .50), (.66, .014, .40), 'white5', rot=RY(7), skip='y'); s.decal('guncard', (.02, .135, .50), (.66, .40), face='+y', rot=7, only=['white5'], depth=.02)
 
 
@@ -44,11 +44,11 @@ def _(s):
     s.box((0, .165, .30), (1.12, .33, .92), 'kraft', .015, skip='yz'); s.grid(lambda u, v: (-.56 + 1.12 * u, .33 + .20 * v ** 1.5 + .03 * math.sin(u * 11) * v, -.16 - .30 * v), 6, 3, 'kraft', back=True)
 
 
-@unit(U, 'Stack', floor=True, dens=lambda c, n: 1.2 if n[1] > .5 else .6)
+@unit(U, 'Stack', floor=True, dens=lambda c, n: 1.0 if n[1] > .5 else .5)
 def _(s):
     y = 0; r = random.Random(6); n = 7
     for i in range(n):
-        h = (.52, .30, .44, .36, .50, .26, .32)[i]; s.box((r.uniform(-.05, .05), y + h / 2, r.uniform(-.05, .05)), (3.7, h, 2.8), 'paperside', rot=RY(r.uniform(-1.4, 1.4)), skip='y' if i == 0 else ''); y += h
+        h = (.52, .30, .44, .36, .50, .26, .34)[i]; s.box((r.uniform(-.05, .05), y + h / 2, r.uniform(-.05, .05)), (3.7, h, 2.8), 'paperside', rot=RY(r.uniform(-1.4, 1.4)), skip='y' if i == 0 else ''); y += h
     s.box((.3, y + .006, -.1), (3.5, .012, 2.6), 'white5', rot=RY(5), skip='y'); s.decal('sheetprint', (.3, y + .012, -.1), (3.3, 2.5), face='+y', rot=5, only=['white5'], depth=.02)
     for x in (-1.0, 1.0): s.box((x, y / 2 + .015, 0), (.16, y + .03, 2.98), 'band', .0)
 
@@ -57,7 +57,7 @@ def _(s):
 def _(s):
     R = 1.1; s.lathe((0, R, 0), [(.26, -1.66), (R - .03, -1.66), (R, -1.62), (R, 1.62), (R - .03, 1.66), (.26, 1.66)], 'kraft', 24, axis='x'); s.lathe((0, R, 0), [(0, -1.30), (.26, -1.30), (.26, -1.66)][::1], 'hole5', 12, axis='x', flip=True); s.lathe((0, R, 0), [(.26, 1.66), (.26, 1.30), (0, 1.30)][::1], 'hole5', 12, axis='x', flip=True)
     s.decal('rollend', (1.66, R, 0), (2.12, 2.12), face='+x', only=['kraft'], depth=.03); s.decal('rollend', (-1.66, R, 0), (2.12, 2.12), face='-x', only=['kraft'], depth=.03)
-    s.grid(lambda u, v: (-1.45 + 2.9 * u, R + (R + .02 + .03 * v * math.sin(u * 9)) * math.sin(math.radians(20 - 60 * v)) , (R + .02 + .05 * v * (1 + math.sin(u * 7)) * .5) * math.cos(math.radians(20 - 60 * v))), 8, 5, 'kraft')
+    s.box((.2, R + R * .70, R * .72), (.9, .012, .5), 'white5', rot=RX(45), skip='y'); s.decal('rolltag', (.2, R + R * .71, R * .73), (.86, .48), face='+z', normal=(0, .707, .707), only=['white5'], depth=.06)
 
 
 def page(s, pic, w=1.26, h=1.80):
@@ -66,11 +66,11 @@ def page(s, pic, w=1.26, h=1.80):
     s.decal(pic, (0, -.05, .016), (w, h), only=['white5'], depth=.14)
 
 
-@unit(U, 'CalFri', wall=True, dens=lambda c, n: 1.35)
+@unit(U, 'CalFri', wall=True, dens=lambda c, n: 3.2)
 def _(s): page(s, 'calfriday')
 
 
-@unit(U, 'CalShop', wall=True, dens=lambda c, n: 1.35)
+@unit(U, 'CalShop', wall=True, dens=lambda c, n: 2.6)
 def _(s): page(s, 'calshop')
 
 
@@ -99,7 +99,7 @@ def slots(o):
 
 
 def writer(o):
-    S = {'set': 'Paper'}; I = Matrix.Identity(4); one = lambda n: copies([(o[n], I)], n + '_1'); P5 = {'attrs': {'Kind': 'cardboard'}}
+    S = {'set': 'Paper'}; I = Matrix.Identity(4); o['Stack'].data.transform(Matrix.Translation(P(0, .43, 0))); one = lambda n: copies([(o[n], I)], n + '_1'); P5 = {'attrs': {'Kind': 'cardboard'}}
     if os.path.exists(f'{BL}/Wood.blend'):
         w = {}; W = {'set': 'Wood'}
         for n, k in (('Pigeon', 'Wood'), ('Skid', 'Beam')):
@@ -119,4 +119,4 @@ def writer(o):
     write('PrintSheet', {'Sheet': (one('Print'), S)}, pivot='middle', note='one printed sheet: on the floor, on the pile, on a line', **P5)
 
 
-if __name__ == '__main__': steps('Paper', U, {'Cards': 1.2, 'GunCard': 1.3}, writer, margin=.002)
+if __name__ == '__main__': steps('Paper', U, {'Cards': 1.2, 'GunCard': 1.3}, writer, margin=.005)

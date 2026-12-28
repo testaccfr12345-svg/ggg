@@ -2511,20 +2511,6 @@
   {
    "name": "Column2",
    "b": [
-    -12.0,
-    -10.399999999999999,
-    6.0,
-    24.7,
-    -52.8,
-    -51.2
-   ],
-   "look": "Black",
-   "folder": "Props",
-   "model": "m5:BeamBlackPost"
-  },
-  {
-   "name": "Column3",
-   "b": [
     16.7,
     18.3,
     6.0,
@@ -2537,7 +2523,7 @@
    "model": "m5:BeamBlackPost"
   },
   {
-   "name": "Column4",
+   "name": "Column3",
    "b": [
     16.7,
     18.3,
@@ -3158,13 +3144,13 @@
       9.75,
       -61.5
      ],
-     "look": "Wood"
+     "look": "Metal"
     }
    ],
    "attr": {
     "Kind": "door",
     "Flag": "door_store",
-    "Sound": "door_open"
+    "Sound": "door_steel"
    },
    "open": 100
   },
@@ -5091,6 +5077,34 @@
    "attr": {}
   },
   {
+   "name": "Niche",
+   "at": [
+    -23.1,
+    6.0,
+    -42.4
+   ],
+   "look": [
+    -26,
+    -56
+   ],
+   "what": "stand still here when she stops talking: the lockers hide you from M5_4",
+   "attr": {}
+  },
+  {
+   "name": "RosaBags",
+   "at": [
+    13.2,
+    0,
+    18.2
+   ],
+   "look": [
+    14,
+    4
+   ],
+   "what": "Rosa beside the open back of the van while the bags come",
+   "attr": {}
+  },
+  {
    "name": "ROSA",
    "at": [
     22.6,
@@ -5668,6 +5682,43 @@
     "Verb": "START",
     "Label": "THE PRESS",
     "Flag": "press"
+   }
+  },
+  {
+   "name": "sheet",
+   "at": [
+    0.2,
+    6.5,
+    -47.6
+   ],
+   "stand": [
+    1.4,
+    6.0,
+    -47.6
+   ],
+   "what": "the last sheet, without ink, in front of the press",
+   "attr": {
+    "Verb": "READ",
+    "Label": "A SHEET",
+    "Need": "press"
+   }
+  },
+  {
+   "name": "boxes",
+   "at": [
+    -19.3,
+    7.0,
+    -6.4
+   ],
+   "stand": [
+    -16.8,
+    6.0,
+    -6.4
+   ],
+   "what": "500 new envelopes in boxes under the shelf",
+   "attr": {
+    "Verb": "LOOK",
+    "Label": "BOXES"
    }
   },
   {
