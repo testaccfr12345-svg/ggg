@@ -47,6 +47,7 @@ return {
 	uses = {
 		cap = { need = "car_open" }, wait = { need = "waiting", again = true }, van = { need = "kick", again = true },
 		shotgun2 = { at = { -18, 0.6, 40 }, verb = "TAKE", label = "SHOTGUN", reach = 7, need = "gunLies" }, -- the one he left lying, on his way to the van
+		doors = { beats = { "signal" }, map = "Map_M4b" }, -- not while he shoots out of them
 		capfloor = { need = "capfloor", gone = "capHand", map = "Map_M4b" }, -- it has slid out of his jacket: only then the word stands there
 	},
 	loot = { shotgun = { who = "M4_11", thing = "Shotgun", verb = "TAKE", label = "SHOTGUN", side = "right", away = 2, at = { 4, 0.1, 60 }, gone = "shotgun" } },

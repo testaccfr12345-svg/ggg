@@ -271,11 +271,13 @@ local function load(o, mine, tell) -- tell(0..1)
 				return workspace.CurrentCamera.CFrame, 70
 			end
 			local through = false
+			local limit = os.clock() + 5
 			task.spawn(function()
-				pcall(Late.get("Graphics").pick)
+				pcall(Late.get("Graphics").pick, function()
+					return over() or os.clock() >= limit
+				end)
 				through = true
 			end)
-			local limit = os.clock() + 5
 			while not through and os.clock() < limit and not over() do
 				task.wait()
 			end

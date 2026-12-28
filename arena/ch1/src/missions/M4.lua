@@ -488,7 +488,7 @@ local RIDE = {
 }
 local ride = {
 	enter = {
-		{ "fade", "out", 0.4, wait = true }, { "map", "Map_M4b", "VAN" }, fresh, { "checkpoint", "VAN", now = true, least = LEAST }, { "objective", false }, { "music", "SILENCE" }, { "rain", 0.8 }, { "peace", "off" }, { "safe", "on" },
+		{ "fade", "out", 0.4, wait = true }, { "ride", "off" }, { "map", "Map_M4b", "VAN" }, fresh, { "checkpoint", "VAN", now = true, least = LEAST }, { "objective", false }, { "music", "SILENCE" }, { "rain", 0.8 }, { "peace", "off" }, { "safe", "on" },
 		function(G)
 			rider(G, "ROSA", "VanDriver")
 		end,
@@ -513,10 +513,10 @@ local bridge = {
 				end
 			end
 		end,
-		{ "ride", "on", seat = "Gunner", stand = true, limit = 120 }, { "wait", 0.4 }, set("loop_Black", "come"), { "wait", 2 }, Scenes.say("M4_ROSA_18"), { "wait", 1.2 }, set("strap", false), Scenes.say("M4_ROSA_19"),
+		{ "ride", "on", seat = "Gunner", stand = true, limit = 120 }, { "wait", 0.4 }, set("loop_Black", "come"), { "wait", 2 }, Scenes.say("M4_ROSA_18"), { "wait", 1.2 }, set("strap", false),
 		function()
 			S.strap = "wanted"
-		end, { "wait", 1 }, set("loop_Black", "ram"),
+		end, Scenes.say("M4_ROSA_19"), { "wait", 1 }, set("loop_Black", "ram"),
 	},
 	on = also({
 		["use:strap"] = { again = true, function(G)
@@ -553,7 +553,7 @@ local function tail(G) -- the talk that depends on what he told her this evening
 	local id = G.flags.toldHer and "m4_signal_told" or "m4_signal_quiet"
 	local last = G.flags.toldHer and 5 or 8
 	G.play(Scenes.list(id, { done = false, acts = { [last - 1] = { set("tower"), { "wait", 2.5 }, set("loop", "stop") } } }))
-	G.play({ { "wait", 0.6 }, { "fade", "out", 0.5, wait = true }, { "go", "church" } })
+	G.play({ { "wait", 0.6 }, { "fade", "out", 0.5, wait = true }, { "ride", "off" }, { "go", "church" } })
 end
 local signal = {
 	enter = {
@@ -567,7 +567,7 @@ local signal = {
 	},
 	on = {
 		["use:doors"] = {
-			set("loop_shut"), { "wait", 1 }, { "blink", 0.5 }, { "ride", "on", seat = "SitFloor", limit = 100 }, set("capfloor"), { "wait", 1.9 }, Scenes.say("M4_ROSA_22"), { "wait", 1.4 }, Scenes.say("M4_ROSA_23"), { "wait", 12 },
+			set("loop_shut"), { "wait", 1 }, { "blink", 0.5 }, { "ride", "on", seat = "SitFloor", limit = 100 }, set("capfloor"), { "wait", 1.9 }, Scenes.say("M4_ROSA_22"), { "wait", 1.4 }, when(is("capfloor"), { Scenes.say("M4_ROSA_23") }), { "wait", 12 },
 			when(is("capfloor"), { { "hint" }, { "mark", "capfloor", 6 } }),
 		},
 		["use:capfloor"] = {
