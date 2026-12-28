@@ -18,10 +18,10 @@ return {
 	uses = { box = { label = "CRATE" }, bag3 = { need = "key" }, valve = { at = { -4, 3, 19.4 }, verb = "HOLD", label = "VALVE", hold = 1, keep = true } }, -- wins over the part in the map, the rest stays
 	boxes = { BAGS = { { -6, 0, -56, -48 }, { 0, 6, -56, -48 } } }, -- { x0, x1, z0, z1, y0, y1 }, or several
 	drives = { pass = { marks = { "Far1", "Far2" }, speed = 40 }, arrive = { marks = { "Far2", "DarkStop" }, speed = 30, stop = true } },
-	marks = { Far1 = { 36, 0, 62 }, Far2 = { 36, 0, -58 }, DarkStop = { 36, 0, -30, 36, 0 }, VanDoor = { 24, 0, -44, 0, -44 } },
+	marks = { Far1 = { 36, 0, 62 }, Far2 = { 36, 0, -58 }, DarkStop = { 22, 0, -56, 0, -56 }, VanDoor = { 24, 0, -44, 0, -44 } },
 	loot = { rifle = { who = "GUARD", thing = "Knife", verb = "TAKE", label = "HIS GUN", side = "right", away = 2, at = { 4, 0.1, -36 } } },
 	threads = { guardphone = { who = "BOSS", lines = { { "GUARD", "where are you", "22:01" }, { "BOSS", "inside", "22:02" } } } },
-	choices = { door = { "Go in.", "Wait." }, price = { "Yes.", "No.", "..." } },
+	choices = { tap = { "Tap twice." }, price = { "Yes.", "No." } }, -- a last answer "..." = he may also say nothing
 
 	objectives = { "OPEN THE DOOR", "FIND A WAY OUT", "GET PAST THE GUARD" },
 	hints = { yard = { "Use the door." }, room = { "The key is on the table.", "Lift with the key." }, back = { "Stay low.", "Move when they reload." }, ride = { "Get into the van." }, church = { "Talk to him." } },

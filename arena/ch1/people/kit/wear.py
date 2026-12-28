@@ -100,10 +100,11 @@ class Box:
         s.B0, s.H = y0 - V[k], V[-1]
         ch = chart or Chart(name, arc(P, 0)[-1], V[-1], None, weight)
         g = Grid(P, ch, B0=s.B0)
-        s.g, s.chart, s.L = g, ch, ch.w
+        s.g, s.chart, s.L, s.steps = g, ch, ch.w, []
         s.land = Land(s.m, (x1 - x0) / 2 - c, z - c, c, s.L)
         if chart is None:
             ch.paint = lambda x: paint(x, s.land)
+            ch.box = s
         if not hole:
             s.add(g)
         else:
@@ -129,6 +130,22 @@ class Box:
         piece = piece or s.piece
         (s.p.add_pair if s.pair else s.p.add)(piece, g)
         return g
+
+    def shadows(s, x):
+        """soft dark lines where something lies on this wall: pockets, belt, collar ... (h = how high it stands)"""
+        for face, pts, h in s.steps:
+            r = 4.5 * h + 0.012
+            if face == "band":  # all round, from height to height
+                lo, hi = pts
+                d = np.maximum(np.maximum(lo - x.B, x.B - hi), 0)
+                x.mul(1 - np.where(d > 0, 0.62 * (1 - d / np.sqrt(d * d + h * h)) * (d < r * 2), 0).astype(F))
+                continue
+            # the back is cut in the middle on the picture: draw it at both ends
+            for Q in ([(e + a - s.m, y) for a, y in pts] for e in (-s.L / 2, s.L / 2)) if face == "back" else ([(s.A(face, a), y) for a, y in pts],):
+                q = x.near(Q + [Q[0]], r)
+                if q:
+                    W, d = q[:2]
+                    x.c[W] *= (1 - 0.62 * (1 - d / np.sqrt(d * d + h * h)) * (1 - smooth(d, r * 0.6, r)))[..., None]
 
     # ------------------------------------------------ places on the walls. (a, y): a = x on front and back, z on the sides
     def at(s, face, a, y, h=0.0):
@@ -160,6 +177,10 @@ class Box:
         """a flat piece of cloth or metal with straight edges lying on a wall. chart None = it carries the picture of the wall below it (pattern and stitches go on);
         paint = own small picture. edges = numbers of the edges that get a side wall (all). both = the same on his other side"""
         P, edges0 = np.asarray(pts, float), edges
+        if base + h > 0.003 and face != "top" and add:
+            s.steps.append((face, [tuple(q) for q in P], base + h))
+            if both and paint is not None or both and chart is not None:
+                s.steps.append((face, [(-a, b) for a, b in P], base + h))
         Q = np.array([s.seen(face, *q) for q in P])
         area = 0.5 * np.sum(Q[:, 0] * np.roll(Q[:, 1], -1) - np.roll(Q[:, 0], -1) * Q[:, 1])
         if area < 0:
@@ -225,15 +246,17 @@ def buttons(box, xs, ys, c, r=0.034, base=0.0, k=8, metal=False, face="front", n
     def paint(x):
         (cl.metal if metal else cl.plain)(x, c, 0.4)
         v = x.v
-        x.mul(1.06 - 0.40 * smooth(v, 0.0, 0.0) - 0.30 * np.exp(-(((v - 0.60) / 0.05) ** 2)))
+        x.mul(0.96 - 0.30 * np.exp(-(((v - 0.60) / 0.05) ** 2)))
         for q in (0.12, 0.37, 0.62, 0.87):
             m = np.exp(-(((x.u - q) / 0.05) ** 2) - (((v - 0.86) / 0.05) ** 2))
             x.mul(1 - 0.7 * m * (0 if metal else 1))
     ch = p.chart(name + str([int(v) for v in c]) + str(k), 2 * np.pi * r * 0.9, r * 1.5, paint, 1.0)
     M = np.eye(3) if face == "front" else np.diag([-1.0, 1, -1.0])
+    o = np.linspace(0, 2 * np.pi, 9)[:-1]
     for y in ys:
         for x in xs:
             box.add(Grid(P0, ch).moved(M, box.at(face, x, y, base)))
+            box.steps.append((face, [(x + r * np.cos(t), y + r * np.sin(t)) for t in o], 0.022))
 
 
 # ================================================================ calm cloth
@@ -285,7 +308,7 @@ def tidy_cloth(x, box, spec, low=True):
 
 
 # ================================================================ collars. round the lower end of the real head: tight as well
-def neck_ring(box, name, r0, r1, y0, y1, paint, a0=0.0, weight=0.9, n=24, lean=0.0):
+def neck_ring(box, name, r0, r1, y0, y1, paint, a0=0.0, weight=0.9, n=24, lean=0.0, piece=None):
     """a band round the neck. r0 inside (touches the head), r1 outside. a0 = open in front (angle)"""
     a = np.linspace(-np.pi, np.pi, n + 1) if not a0 else np.pi + np.linspace(-1, 1, n + 1) * (np.pi - a0)
     fr = np.cos(a) * 0.5 + 0.5
@@ -297,7 +320,7 @@ def neck_ring(box, name, r0, r1, y0, y1, paint, a0=0.0, weight=0.9, n=24, lean=0
         rows = [np.concatenate([[q[0] * [r0 / r1 * 0.97, 1, r0 / r1 * 0.97]], q, [q[-1] * [r0 / r1 * 0.97, 1, r0 / r1 * 0.97]]]) for q in rows]
     P = np.stack(rows, 1)
     g = chart_for(name, P, paint, weight)
-    box.add(g)
+    box.add(g, piece)
     return g
 
 
@@ -396,8 +419,9 @@ def hips(p, spec, belt=None, y1=-0.56):
         cl.cloth(x, spec["cloth"], c)
         if spec.get("pattern"):
             cl.pattern(x, *spec["pattern"])
-        cl.seam(x, [(L.front(0), -1.1), (L.front(0), -0.5)], 0.010)
-        cl.stitch(x, [(-0.080, -0.5), (-0.075, -0.90), (0.0, -0.99)], th, k=0.6)
+        if spec.get("style") != "skirt":
+            cl.seam(x, [(L.front(0), -1.1), (L.front(0), -0.5)], 0.010)
+            cl.stitch(x, [(-0.080, -0.5), (-0.075, -0.90), (0.0, -0.99)], th, k=0.6)
         for s in (-1, 1):
             cl.seam(x, [(L.side(s), -1.1), (L.side(s), -0.5)], 0.010)
             if spec.get("style") == "jeans":
@@ -416,7 +440,7 @@ BUCKLE = {"gold": (206, 158, 66), "steel": (150, 150, 152), "brass": (170, 132, 
 
 
 def add_belt(p, spec, hip, trousers=None, y=-0.665, w=0.135):
-    o = 0.018
+    o = 0.018 if not p.belt_hidden else 0.005  # under an open jacket it lies flatter: nothing may come through the cloth
     c = spec.get("color", (46, 32, 24))
 
     def paint(x, L):
@@ -429,13 +453,18 @@ def add_belt(p, spec, hip, trousers=None, y=-0.665, w=0.135):
         edges(x, b, 0.8, False)
     b = Box(p, "Clothes_Torso", "belt", hip.x0 - o * 0.4, hip.x1 + o * 0.4, hip.z + o, y - w / 2, y + w / 2, paint, inner=(hip.x0 + 0.01, hip.x1 - 0.01, hip.z - 0.01), upper=(hip.x0 + 0.01, hip.x1 - 0.01, hip.z - 0.01), weight=0.85)
     b.chart.paint = lambda x: paint(x, b.land)
+    hip.steps.append(("band", (y - w / 2, y + w / 2), o))
     bc = BUCKLE[spec.get("buckle", "steel")]
     bw, bh = spec.get("size", (0.30, 0.20))
+    if p.belt_hidden:
+        bw = min(bw, 2 * p.belt_gap - 0.02)
     zf = -b.z
     P = []
     for k, h in ((1.0, 0.0), (1.0, -0.030), (0.90, -0.038), (0.62, -0.038), (0.56, -0.030), (0.56, 0.0)):
         kx, ky = (bw / 2 * k, bh / 2 * k) if k > 0.8 else (bw / 2 - (1 - k) * bh / 2 * 0.95, bh / 2 * k)
         P.append([(sx * kx, y + sy * ky, zf + h) for sx, sy in ((1, 1), (1, -1), (-1, -1), (-1, 1), (1, 1))])
+    for q in (b, hip):
+        q.steps.append(("front", [(-bw / 2, y - bh / 2), (bw / 2, y - bh / 2), (bw / 2, y + bh / 2), (-bw / 2, y + bh / 2)], 0.034))
     P = np.array(P).transpose(1, 0, 2)
     if normals(P)[0, 2][2] > 0:
         P = P[::-1]
@@ -466,7 +495,7 @@ def buckle_paint(x, c):
 
 
 def trousers(p, spec, y0=-0.62):
-    """spec: cloth, color, style jeans / trousers / work / plain, turnup (rolled edge), crease"""
+    """spec: cloth, color, style jeans / trousers / work / track / shorts / skirt, turnup (rolled edge), crease. a skirt is one tight shell on EACH leg"""
     c, th, style = spec["color"], spec.get("thread") or thread(spec["color"]), spec.get("style", "trousers")
     o = 0.022 if style != "work" else 0.030
     b = None
@@ -475,8 +504,16 @@ def trousers(p, spec, y0=-0.62):
         cl.cloth(x, spec["cloth"], c)
         if spec.get("pattern"):
             cl.pattern(x, *spec["pattern"])
-        limb_folds(x, y0, 1.0, p.seed + 61, spec.get("folds", 1.0), 0.05)
         out, inn = L.side(-1), L.side(1)  # his left leg: the outer side is -x
+        if style == "skirt":  # hangs straight, no pockets
+            f = Folds(x.L, p.seed + 61)
+            f.drape(y0 + 0.45, 7, 0.9, 0.10, 0.009)
+            f.paint(x)
+            cl.seam(x, [(out, y0), (out, 1.05)], 0.008, dark=0.25)
+            cl.hem(x, y0, th if spec["cloth"] == "denim" else None, 0.007, 0.055)
+            tidy_cloth(x, b, spec)
+            return
+        limb_folds(x, y0, 1.0, p.seed + 61, spec.get("folds", 1.0), 0.05)
         for a in (out, inn):
             cl.seam(x, [(a, y0), (a, 1.05)], 0.010)
         if style in ("jeans", "work"):
@@ -533,6 +570,7 @@ def trousers(p, spec, y0=-0.62):
             edges(x, r, 1.0, False)
         r = Box(p, "Clothes_%sLeg", "turnup", b.x0 - q, 0.5 + 0.004, b.z + q, y0 - 0.004, y0 + h, pt, inner=(-0.49, 0.49, 0.49), upper=(b.x0 + 0.01, 0.49, b.z - 0.01), weight=0.9, pair=True)
         r.chart.paint = lambda x: pt(x, r.land)
+        b.steps.append(("band", (y0, y0 + h), q))
     return b
 
 
@@ -544,7 +582,8 @@ def shoes(p, spec, hem=-0.62):
     o = 0.012
     sh_ = {"boots": 0.085, "chelsea": 0.060, "sneakers": 0.105, "dress": 0.050}[kind]
     ys = -1.0 + sh_
-    top = hem + 0.03
+    top = min(hem + 0.03, spec.get("top", -0.58))
+    bare = hem > top  # the leg above it is skin
 
     def paint(x, L):
         mat = spec.get("cloth", "leather")
@@ -582,9 +621,10 @@ def shoes(p, spec, hem=-0.62):
         cl.edge_wear(x, np.exp(-(((x.B - ys - 0.03) / 0.05) ** 2)) * fr * 0.6, (150, 120, 92) if light(c) < 140 else None, 0.40 * spec.get("worn", 0.6))
         cl.dirt(x, 0.10 + 0.75 * smooth(ys + 0.14 - x.B, 0, 0.14), (104, 90, 70), 0.42 * spec.get("dirt", 0.5))
         edges(x, b, 1.0, False)
-        x.mul(1 - 0.40 * smooth(x.B, hem - 0.05, hem + 0.01))  # under the hem
+        if not bare:
+            x.mul(1 - 0.40 * smooth(x.B, hem - 0.05, hem + 0.01))  # under the hem
         x.mul(1 - 0.35 * np.exp(-(((x.B - ys) / 0.012) ** 2)))
-    b = Box(p, "Clothes_%sLeg", "shoe", -0.5 - o, 0.5, 0.5 + o, ys, top, paint, weight=1.05, pair=True)
+    b = Box(p, "Clothes_%sLeg", "shoe", -0.5 - o, 0.5, 0.5 + o, ys, top, paint, upper=(-0.49, 0.49, 0.49) if bare else None, weight=1.05, pair=True)
     b.chart.paint = lambda x: paint(x, b.land)
     d = 0.026 if kind != "dress" else 0.020
 
@@ -605,9 +645,15 @@ def shoes(p, spec, hem=-0.62):
     s_ = Box(p, "Clothes_%sLeg", "sole", -0.5 - d, 0.5 + 0.002, 0.5 + d, -1.0, ys, ps, upper=(-0.5, 0.49, 0.5), weight=0.8, pair=True)
     s_.chart.paint = lambda x: ps(x, s_.land)
     s_.floor(sh(sc, 0.75))
-    if kind in ("boots", "sneakers"):  # tongue and laces lie flat on the front
+    if spec.get("socks") and bare:
+        sc_ = spec["socks"]
+
+        def pk(x, L):
+            cl.knit(x, sc_, 0.030, depth=0.4)
+        Box(p, "Clothes_%sLeg", "sock", -0.506, 0.5, 0.506, top - 0.01, top + spec.get("sock_h", 0.14), pk, upper=(-0.49, 0.49, 0.49), weight=0.7, pair=True)
+    if kind in ("boots", "sneakers") and spec.get("laces", True) and min(hem, top) - ys > 0.24:  # tongue and laces lie flat on the front
         lc = spec.get("lace", sh(c, 0.42) if kind != "sneakers" else (206, 202, 192))
-        y0, y1 = ys + 0.150, hem - 0.012
+        y0, y1 = ys + 0.150, min(hem, top) - 0.012
         tw = 0.165
 
         def pt(x):
@@ -628,4 +674,35 @@ def shoes(p, spec, hem=-0.62):
             q = (bb - a) / np.linalg.norm(bb - a)
             v = np.array([-q[1], q[0]]) * 0.0125
             b.plate("front", [a - v, bb - v, bb + v, a + v], 0.012, 0.010, chart=ch)
+    return b
+
+
+def gloves(p, spec):
+    """a tight shell over the hands: driving gloves, black gloves, or only skin with oil or ink on it (type stains)"""
+    kind, c = spec.get("kind", "leather"), spec.get("color", (30, 27, 26))
+    stain = kind == "stains"
+    o, y1 = (0.004, -0.74) if stain else (0.014, spec.get("y", -0.76))
+
+    def paint(x, L):
+        if stain:
+            cl.plain(x, p.skin, 0.55)
+            x.z *= 0
+            m = np.clip((x.noise(7, 3, 2) - 0.46) * 3.2, 0, 1) * smooth(-0.80 - x.B, 0, 0.16) * 0.7
+            if spec.get("where") == "fingers":  # ink on two fingers of the right hand: a small spot near the front edge
+                m = np.exp(-(((x.A - L.front(-0.30)) / 0.10) ** 2) - (((x.B + 0.95) / 0.07) ** 2)) * (0.6 + 0.6 * x.noise(14, 5, 2))
+            x.tint(np.clip(m, 0, 1), col(c), 0.75)
+            return
+        (cl.leather if kind == "leather" else cl.cloth)(x, *((c, 0.42, 0.4, 0.4) if kind == "leather" else (kind, c)))
+        for s in (-1, 0, 1):  # where the fingers would part
+            a = L.front(s * 0.25)
+            cl.seam(x, [(a, -1.1), (a, -0.90)], 0.006, 0.008, 0.35)
+            cl.seam(x, [(L.side(-1, s * 0.25), -1.1), (L.side(-1, s * 0.25), -0.90)], 0.006, 0.008, 0.35)
+        cl.stitch(x, [(-9, y1 - 0.025), (9, y1 - 0.025)], thread(c), 0.006, 0.036, 0.6)
+        if spec.get("knuckles"):  # driving gloves: holes over the knuckles
+            for s in (-1.5, -0.5, 0.5, 1.5):
+                x.tint(1 - smooth(np.hypot(x.A - L.side(-1, s * 0.20), x.B + 0.86), 0.028, 0.034), col(p.skin), 1)
+        edges(x, b, 1.0, False)
+    b = Box(p, "Clothes_%sArm", "glove", -0.5 - o, 0.5 + o * 0.2, 0.5 + o, -1.0 - o * 0.4, y1, paint, upper=(-0.49, 0.49, 0.49), weight=0.9, pair=True)
+    b.chart.paint = lambda x: paint(x, b.land)
+    b.floor(sh(c, 0.8) if not stain else p.skin)
     return b

@@ -1,5 +1,5 @@
 """face.py: serious classic Roblox faces, drawn by us: clean dark shapes with razor sharp edges, no skin painting.
-Family = the approved face of the soldier (flat lid, dark eye with a point, one thin frown).
+Family = the approved faces of the soldier and of Vargo: solid dark eyes under a flat lid, one thin frown, small quiet lines, ONE clear trait per person.
 One sheet per person: 1024 x 1024, 2 columns x 5 rows, a cell = 512 x 204.
 left column = eyes half: open narrow shut worry hard, right column = mouth half: rest a o e hard. The rest is see-through.
 All places in studs on the round head: x = way along the skin from the middle, + = HIS right (left in the picture), y up, 0 = middle of the head."""
@@ -21,9 +21,9 @@ MY = -0.215  # height of the mouth
 
 BASE = dict(
     seed=1, woman=False, ink=INK, zoom=1.20, drop=-0.012,  # size of the whole face on the head, moved up or down
-    # eyes. eye = "lid" (dark eye under a flat lid) or "slit" (narrow, with some white)
-    eye="lid", ex=0.118, ey=0.168, ew=0.088, eh=0.098, tilt=0.0, lid=0.021, inn=0.080, out=0.092, point=1.0,
-    white=(206, 198, 186), iris=(38, 27, 21), glint=0.0, lash=0.0,
+    # eyes: solid dark under a flat lid, always (owner's pick, 28 Dec 2026: Vargo's face 2). no white eyeballs
+    ex=0.118, ey=0.168, ew=0.088, eh=0.098, tilt=0.0, lid=0.021, inn=0.080, out=0.092, point=1.0,
+    lash=0.0,
     fold=0.0, bag=0, crow=0, socket=0.0,
     # brows: thickness 0 = none (the lid is brow enough). inner end, middle, outer end above the lid
     brow=0.0, bin=0.040, bmid=0.062, bout=0.046, bx0=0.036, bx1=0.225, bcol=INK, frown=0,
@@ -31,7 +31,7 @@ BASE = dict(
     mouth=0.270, bend=0.036, mt=0.021, my=0.0, skew=0.0, lipmark=0.062, lips=None, full=0.030,
     cheek=0.0, wrinkle=0,
     stache=None, scol=(92, 88, 83), beard=None, beardcol=(30, 24, 22), stub=0.0,
-    scars=(), mole=None, freckles=0)
+    scars=(), cutbrow=0, mole=None, freckles=0)
 WOMAN = dict(woman=True, ew=0.086, eh=0.094, lid=0.017, lash=1.0, brow=0.016, bin=0.050, bmid=0.076, bout=0.052, mouth=0.170, bend=0.014, mt=0.012, lipmark=0.0, lips=(128, 62, 58), full=0.027)
 # what a state changes: height of the eye, tilt (+ = inner end down), lid down, brows in / all, frown lines
 STATE = {"open": {}, "narrow": dict(h=0.60, down=0.010, tilt=0.03, under=1), "shut": dict(shut=1), "worry": dict(h=1.05, tilt=-0.20, down=-0.004, bin=0.030, ball=0.006),
@@ -83,7 +83,8 @@ class Pen:
     def mask(s, *polys):
         """(window, picture) of some outlines"""
         z = s.zoom
-        Q = [np.stack([s.w / 2 - np.asarray(P)[:, 0] * z * s.k, (s.y0 - np.asarray(P)[:, 1] * z - s.drop) * s.k + GAP * SS], 1) for P in polys]
+        lim = PW / 2 - 0.004
+        Q = [np.stack([s.w / 2 - np.clip(np.asarray(P)[:, 0] * z, -lim, lim) * s.k, (s.y0 - np.maximum(np.asarray(P)[:, 1] * z + s.drop, BOTTOM + 0.004)) * s.k + GAP * SS], 1) for P in polys]
         lo = np.floor(np.min([q.min(0) for q in Q], 0)).astype(int) - 1
         hi = np.ceil(np.max([q.max(0) for q in Q], 0)).astype(int) + 2
         x0, y0, x1, y1 = max(0, lo[0]), max(0, lo[1]), min(s.w, hi[0]), min(s.h, hi[1])
@@ -125,8 +126,9 @@ class Pen:
         return w, m
 
     def done(s, ink):
-        pm = np.concatenate([s.c * s.a[..., None], s.a[..., None]], 2).reshape(CH, SS, CW, SS, 4).mean((1, 3))
-        a = pm[..., 3]
+        small = lambda q: np.asarray(Image.fromarray(q).reduce(SS), np.float32)
+        a = small(s.a)
+        pm = np.stack([small(s.c[..., i] * s.a) for i in range(3)], 2)
         # see-through pixels carry the colour of the nearest shape: no light rim when the picture gets small far away
         from core import blur
         col = np.zeros((CH, CW, 3), np.float32) + np.array(ink, np.float32)
@@ -136,7 +138,7 @@ class Pen:
             m = np.clip(ba / 0.02, 0, 1)[..., None]
             col = col * (1 - m) + bc / np.maximum(ba, 1e-4)[..., None] * m
         m = np.clip(a / 0.02, 0, 1)[..., None]
-        col = col * (1 - m) + pm[..., :3] / np.maximum(a, 1e-4)[..., None] * m
+        col = col * (1 - m) + pm / np.maximum(a, 1e-4)[..., None] * m
         return np.concatenate([col, a[..., None] * 255], 2).clip(0, 255).astype(np.uint8)
 
 
@@ -191,30 +193,12 @@ def eyes(m, state):
             if m["lash"]:
                 for i, d in enumerate((0.030, 0.056, 0.080)):
                     p.fill(brush(T([(d, e - 0.006), (d + 0.016, e - 0.028)]), [0.010, 0.002]), ink)
-        elif m["eye"] == "slit":
-            k = m["eh"] * q.get("h", 1) * 0.60
-            lo = curve(T([(bi * 0.93, -0.002), (-0.045, -k * 0.86), (0.020, -k), (0.062, -k * 0.74), (bo * 0.92, -0.004)]))
-            up = curve(T([(bo * 0.92, 0.004), (0.0, 0.006), (bi * 0.93, 0.004)]))
-            E = np.concatenate([lo, up])
-            c = p.fill(E, m["white"])
-            a = np.linspace(0, 2 * np.pi, 48)
-            r = 0.037
-            ic = T([(0.0, -0.014)])[0]
-            circ = lambda r_, o=(0, 0): np.stack([ic[0] + o[0] + np.cos(a) * r_, ic[1] + o[1] + np.sin(a) * r_], 1)
-            p.fill(circ(r), m["iris"], clip=c)
-            p.fill(circ(r * 0.52), (6, 5, 5), clip=c)
-            if m["glint"]:
-                p.fill(circ(0.0085, (0.013, 0.001)), (236, 232, 224), m["glint"], clip=c)
-            p.fill(T([(bi * 0.96, 0.004), (bo * 0.96, 0.004), (bo * 0.86, -0.011), (bi * 0.90, -0.010)]), ink, 0.80, clip=c)  # shadow of the lid
-            p.fill(brush(T([(bi * 0.95, -0.002), (-0.045, -k * 0.90), (0.020, -k * 1.04), (0.062, -k * 0.78), (bo * 0.95, -0.002)]), [0.003, 0.0085, 0.010, 0.010, 0.004]), ink)
         else:
             z = m["point"]  # 1 = a point below like the soldier, 0 = round
             E = shape(T([(-w / 2, 0.004), (w / 2, 0.004)]), T([(w / 2, 0.0), (w * 0.49, -h * 0.52)]),
                       T([(w * 0.49, -h * 0.52), (w * (0.34 + 0.02 * (1 - z)), -h * (0.80 + 0.06 * (1 - z))), (w * 0.10 * (1 + (1 - z)), -h * 0.985)]), T([(w * 0.10 * (1 + (1 - z)), -h * 0.985), (0, -h * 1.02), (-w * 0.10 * (1 + (1 - z)), -h * 0.985)]),
                       T([(-w * 0.10 * (1 + (1 - z)), -h * 0.985), (-w * (0.34 + 0.02 * (1 - z)), -h * (0.80 + 0.06 * (1 - z))), (-w * 0.49, -h * 0.52)]))
-            c = p.fill(E, ink)
-            if m["iris"] and m["glint"]:  # a dark glimpse of colour low in the eye
-                p.fill(shape(T([(-w * 0.30, -h * 0.56), (0, -h * 0.50), (w * 0.30, -h * 0.56)]), T([(w * 0.30, -h * 0.56), (0, -h * 0.90), (-w * 0.30, -h * 0.56)])), m["iris"], m["glint"], clip=c)
+            p.fill(E, ink)
         if not q.get("shut"):
             # the lid: flat and heavy
             if m["lash"]:
@@ -241,7 +225,11 @@ def eyes(m, state):
             else:
                 wd = [0.86 * br, 1.06 * br, 1.0 * br, 0.74 * br, 0.16 * br]
             B = brush(BR, wd)
-            p.fill(B, m["bcol"])
+            cut = None
+            if m["cutbrow"] == s:  # a gap in one brow
+                x = m["bx0"] * 0.35 + m["bx1"] * 0.65
+                cut = p.mask(np.array([(s * (x - 0.004), m["ey"] - 0.02), (s * (x + 0.016), m["ey"] - 0.02), (s * (x + 0.034), m["ey"] + 0.16), (s * (x + 0.012), m["ey"] + 0.16)]))
+            p.fill(B, m["bcol"], cut=cut)
         fr = max(int(m["frown"]), q.get("frown", 0))
         if fr and not (fr == 1 and s < 0):
             x = 0.020 if fr > 1 else 0.004
@@ -271,10 +259,13 @@ def mouth(m, state):
     lp = m["lips"]
     # ------------------------------------------------ beard below everything
     st = m["stub"]
-    B = beard_shape(m, y, w)
     if st:
-        p.fill(B, ink, 0.30 * st)
-        ticks(p, m, B, st)
+        with flat(p) as on:
+            B = beard_shape(m, y, w)
+            for k in range(8):  # thinner towards the ears, in eight quiet steps
+                q = 0.36 + 0.028 * k
+                p.fill(np.stack([np.clip(B[:, 0], -q, q), B[:, 1]], 1), ink, 0.028 * st)
+            ticks(p, m, B, st, on)
     if m["beard"]:
         full_beard(p, m, y, w, o)
     # ------------------------------------------------ lips
@@ -330,50 +321,81 @@ def mouth(m, state):
 
 
 def beard_shape(m, y, w):
-    """jaw and upper lip as one flat piece, open round the mouth. inside the plate, it ends at the hair of the temples"""
-    return shape([(-0.505, SEAM + 0.03), (-0.470, -0.150), (-0.360, -0.205)], [(-0.360, -0.205), (-0.255, -0.150), (-0.150, -0.118), (0.0, -0.130), (0.150, -0.118), (0.255, -0.150), (0.360, -0.205)],
-                 [(0.360, -0.205), (0.470, -0.150), (0.505, SEAM + 0.03)], [(0.505, SEAM + 0.03), (0.540, -0.200), (0.500, -0.380), (0.300, -0.470), (0.0, -0.482), (-0.300, -0.470), (-0.500, -0.380), (-0.540, -0.200), (-0.505, SEAM + 0.03)])
+    """jaw and upper lip as one flat piece (places on the plate, not zoomed), open round the mouth. it ends at the hair of the temples"""
+    return shape([(-0.560, SEAM + 0.03), (-0.545, -0.150), (-0.440, -0.245), (-0.300, -0.225), (-0.190, -0.155), (0.0, -0.165), (0.190, -0.155), (0.300, -0.225), (0.440, -0.245), (0.545, -0.150), (0.560, SEAM + 0.03)],
+                 [(0.560, SEAM + 0.03), (0.572, SEAM + 0.03), (0.572, -0.300), (0.500, -0.440), (0.330, BOTTOM + 0.006), (-0.330, BOTTOM + 0.006), (-0.500, -0.440), (-0.572, -0.300), (-0.572, SEAM + 0.03)])
 
 
-def ticks(p, m, B, st):
+SIDE = {"full": (-0.085, -0.345), "short": (-0.205, -0.345), "strap": (-0.225, -0.345)}  # upper and lower edge of a beard where the plate ends: heads.beard_sides goes on from there
+
+
+class flat:
+    """draws on the plate without the zoom of the face: beards follow the jaw"""
+
+    def __init__(s, p):
+        s.p, s.z, s.d = p, p.zoom, p.drop
+
+    def __enter__(s):
+        s.p.zoom, s.p.drop = 1.0, 0.0
+        return lambda P: np.asarray(P, float) * s.z + np.array([0, s.d])  # from the face to the plate
+
+    def __exit__(s, *a):
+        s.p.zoom, s.p.drop = s.z, s.d
+
+
+def ticks(p, m, B, st, on):
     """rows of short sharp strokes, like the classic stubble faces"""
     g = np.random.default_rng(m["seed"] + 4)
     c = p.mask(B)
+    x0, y0 = on([m["mouth"] * 0.58, MY + m["my"]])
     P = []
-    for r, yy in enumerate(np.arange(-0.135, -0.47, -0.034)):
-        for x in np.arange(-0.52, 0.521, 0.030):
-            a, b = x + (r % 2) * 0.015 + g.uniform(-0.004, 0.004), yy + g.uniform(-0.007, 0.007)
-            if abs(a) < m["mouth"] * 0.58 and MY - 0.075 < b < MY + 0.050:
+    for r, yy in enumerate(np.arange(-0.165, BOTTOM + 0.02, -0.040)):
+        for x in np.arange(-0.504, 0.505, 0.036):
+            a, b = x + (r % 2) * 0.018 + g.uniform(-0.005, 0.005), yy + g.uniform(-0.008, 0.008)
+            if abs(a) < x0 and y0 - 0.095 < b < y0 + 0.055:
                 continue
-            P.append(brush([(a, b), (a * 1.012, b - g.uniform(0.014, 0.023))], [0.0065, 0.0055, 0.001]))
+            P.append(brush([(a, b), (a * 1.012, b - g.uniform(0.016, 0.026))], [0.0075, 0.0065, 0.001]))
     p.fill(P, m["ink"], 0.55 * min(1, st), clip=c)
 
 
 def full_beard(p, m, y, w, o):
-    """beard = full (jaw, cheeks, moustache), goatee (round the mouth), strap (thin line along the jaw)"""
+    """beard = full (jaw, cheeks, moustache), short (a close band along the jaw), goatee (round the mouth), strap (thin line along the jaw)"""
     kind, c = m["beard"], m["beardcol"]
     dark = tuple(int(v * 0.55) for v in c)
     g = np.random.default_rng(m["seed"] + 8)
     mw = m["mouth"] / 2
-    if kind == "full":
-        n = 13
-        top = [(-0.505, SEAM + 0.03), (-0.455, -0.120), (-0.330, -0.175), (-0.215, -0.140), (-0.110, -0.108), (0, -0.124), (0.110, -0.108), (0.215, -0.140), (0.330, -0.175), (0.455, -0.120), (0.505, SEAM + 0.03)]
-        x = np.linspace(0.545, -0.545, 2 * n + 1)
-        low = np.stack([x, -0.482 + 0.30 * np.clip((np.abs(x) - 0.30) / 0.24, 0, 1) ** 2 + 0.012 * (np.arange(2 * n + 1) % 2)], 1)
-        S = np.concatenate([curve(top), low])
-    elif kind == "goatee":
-        S = shape([(-mw - 0.045, y - 0.03), (-mw - 0.020, -0.135), (-0.055, -0.106), (0, -0.120), (0.055, -0.106), (mw + 0.020, -0.135), (mw + 0.045, y - 0.03)], [(mw + 0.045, y - 0.03), (0.125, -0.400), (0.055, -0.466), (0, -0.474), (-0.055, -0.466), (-0.125, -0.400), (-mw - 0.045, y - 0.03)])
-    else:
-        S = np.concatenate([curve([(-0.500, SEAM + 0.03), (-0.480, -0.240), (-0.350, -0.395), (0, -0.440), (0.350, -0.395), (0.480, -0.240), (0.500, SEAM + 0.03)]), curve([(0.540, SEAM + 0.03), (0.532, -0.260), (0.385, -0.452), (0, -0.484), (-0.385, -0.452), (-0.532, -0.260), (-0.540, SEAM + 0.03)])])
-    hole = shape([(-mw * 1.02, y - 0.010), (-mw * 0.5, y + 0.026), (0, y + 0.034), (mw * 0.5, y + 0.026), (mw * 1.02, y - 0.010)], [(mw * 1.02, y - 0.010), (mw * 0.55, y - 0.058 - o), (0, y - 0.066 - o), (-mw * 0.55, y - 0.058 - o), (-mw * 1.02, y - 0.010)])
-    cut = p.mask(hole) if kind != "strap" else None
-    c_ = p.fill(S, c, cut=cut)
-    P = []
-    for i in range(46 if kind == "full" else 20):  # some strands, all the same way
-        a = g.uniform(-0.5, 0.5) if kind == "full" else g.uniform(-0.15, 0.15)
-        b = g.uniform(-0.45, -0.16)
-        P.append(brush([(a, b), (a * 1.03, b - g.uniform(0.03, 0.06))], [0.002, 0.008, 0.002]))
-    p.fill(P, dark, clip=c_, cut=cut)
+    # the free place round the mouth, and the hair on the upper lip
+    hole = shape([(-mw * 1.00, y - 0.012), (-mw * 0.55, y + 0.016), (0, y + 0.024), (mw * 0.55, y + 0.016), (mw * 1.00, y - 0.012)], [(mw * 1.00, y - 0.012), (mw * 0.80, y - 0.052 - o), (0, y - 0.070 - o), (-mw * 0.80, y - 0.052 - o), (-mw * 1.00, y - 0.012)])
+    t = 0.036 if kind == "full" else 0.026
+    lip = [(-mw - t, y - 0.045), (-mw * 0.92 - t * 0.4, y + 0.022), (-mw * 0.45, y + 0.030 + t), (0, y + 0.026 + t * 0.8), (mw * 0.45, y + 0.030 + t), (mw * 0.92 + t * 0.4, y + 0.022), (mw + t, y - 0.045)]
+    with flat(p) as on:
+        cut = p.mask(on(hole)) if kind != "strap" else None
+        L = on(lip)
+        x1, y1 = L[-1]
+        if kind == "goatee":
+            S = np.concatenate([curve(L), on(curve([(mw + t, y - 0.045), (mw * 0.95, y - 0.110 - o * 0.7), (mw * 0.55, y - 0.172 - o * 0.5), (0, y - 0.190 - o * 0.4), (-mw * 0.55, y - 0.172 - o * 0.5), (-mw * 0.95, y - 0.110 - o * 0.7), (-mw - t, y - 0.045)]))])
+        elif kind == "strap":
+            S = np.concatenate([curve([(-0.574, SIDE["strap"][0]), (-0.500, -0.320), (-0.380, -0.402), (0, -0.440), (0.380, -0.402), (0.500, -0.320), (0.574, SIDE["strap"][0])]), curve([(0.574, SIDE["strap"][1]), (0.510, -0.425), (0.400, -0.468), (0.250, BOTTOM + 0.006)]), curve([(-0.250, BOTTOM + 0.006), (-0.400, -0.468), (-0.510, -0.425), (-0.574, SIDE["strap"][1])])])
+        else:
+            hi = -0.175 if kind == "full" else -0.300  # how high the hair stands on the cheek
+            q = 0.030 if kind == "full" else 0.018
+            up, down = SIDE[kind]
+            side = [(x1 + 0.012, y1 + 0.004), (x1 + 0.075, min(hi - 0.012 - q, y1 + 0.02)), (0.420, hi - 0.035), (0.520, up - 0.030), (0.574, up)]
+            if kind == "full":  # cheeks and lip hang together
+                lx, ly = on([mw * 0.92 + t * 0.4, y + 0.022])
+                side = [(lx, ly), (lx + 0.075, ly - 0.040), (0.400, hi - 0.030), (0.520, up - 0.030), (0.574, up)]
+                L = L[1:-1]
+            side = np.array(side)
+            top = np.concatenate([curve((side * [-1, 1])[::-1]), curve(L), curve(side)])
+            S = np.concatenate([top, curve([(0.574, down), (0.510, -0.425), (0.360, BOTTOM + 0.006)]), curve([(-0.360, BOTTOM + 0.006), (-0.510, -0.425), (-0.574, down)])])
+        c_ = p.fill(S, c, cut=cut)
+        P = []
+        for i in range({"full": 64, "short": 48, "goatee": 16, "strap": 0}[kind]):  # some strands, all the same way
+            a = g.uniform(-0.55, 0.55) if kind != "goatee" else g.uniform(-x1, x1)
+            b = g.uniform(BOTTOM + 0.03, -0.17)
+            P.append(brush([(a, b), (a * 1.03, b - g.uniform(0.028, 0.055))], [0.002, 0.0085, 0.002]))
+        if P:
+            p.fill(P, dark, clip=c_, cut=cut)
 
 
 def moustache(p, m, y, w, o):
@@ -419,14 +441,17 @@ def params(d):
     return m
 
 
-def sheet(d):
+def sheet(d, only=None):
+    """only = (eyes, mouth): just these two cells, for quick pictures"""
     m = params(d)
     S = np.zeros((1024, 1024, 4), np.uint8)
     S[..., :3] = m["ink"]
     for i, s in enumerate(EYES):
-        S[i * CH : (i + 1) * CH, :CW] = eyes(m, s)
+        if not only or s == only[0]:
+            S[i * CH : (i + 1) * CH, :CW] = eyes(m, s)
     for i, s in enumerate(MOUTHS):
-        S[i * CH : (i + 1) * CH, CW:] = mouth(m, s)
+        if not only or s == only[1]:
+            S[i * CH : (i + 1) * CH, CW:] = mouth(m, s)
     return Image.fromarray(S, "RGBA")
 
 

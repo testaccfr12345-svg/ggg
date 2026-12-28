@@ -1,7 +1,7 @@
 {
  "set": "docks",
  "units": "Roblox studs, y up. Vehicles look along -z. Wall things: wall at -z, front to +z. All places are relative to the pivot (0,0,0)",
- "how": "part.CFrame = model.CFrame * CFrame.new(offset). colliders: {at, size, yaw, pitch?} boxes (yaw about y, then pitch about x, degrees). hinges: turn the mesh about axis at the point `at`, `open` = degrees or, with slide = true, studs; openCFrame = the finished CFrame of the opened part (12 numbers, relative to the model); spin = wheel or fan. skins: {name: {picture set in the list: picture set to use}}. poses: how far (0..1) every hinge is open. Registered with arena/ch1/tools/assets.py as <name> and <name>/<mesh>, pictures by their file name",
+ "how": "part.CFrame = model.CFrame * CFrame.new(offset). colliders: {at, size, yaw, pitch?} boxes (yaw about y, then pitch about x, degrees). hinges: turn the mesh about axis at the point `at`, `open` = degrees or, with slide = true, studs; openCFrame = the finished CFrame of the opened part (12 numbers, relative to the model); hide = make this piece invisible as soon as its middle is higher than this y (it is then inside of the gate box); spin = wheel or fan. skins: {name: {picture set in the list: picture set to use}}. poses: how far (0..1) every hinge is open. Registered with arena/ch1/tools/assets.py as <name> and <name>/<mesh>, pictures by their file name",
  "textures": {
   "DK_Goods": {
    "C": "tex/DK_Goods_C.png",
@@ -47,6 +47,16 @@
    "C": "tex/DK_Hall_C.png",
    "N": "tex/DK_Hall_N.png",
    "R": "tex/DK_Hall_R.png"
+  },
+  "DK_Quay": {
+   "C": "tex/DK_Quay_C.png",
+   "N": "tex/DK_Quay_N.png",
+   "R": "tex/DK_Quay_R.png"
+  },
+  "M1T_Wire": {
+   "C": "registered",
+   "N": "registered",
+   "R": "registered"
   }
  },
  "models": [
@@ -97,6 +107,42 @@
    ],
    "kind": "metal",
    "note": "Lamp blinks with the alarm (dark: colour 70,16,12, no Neon)"
+  },
+  {
+   "name": "Bollard",
+   "file": "Bollard.fbx",
+   "family": "docks",
+   "size": [2.0, 1.67, 1.7],
+   "foot": 0.0,
+   "triangles": 344,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Bollard": {
+     "set": "DK_Quay",
+     "triangles": 344,
+     "size": [2.0, 1.67, 1.7],
+     "offset": [0.0, 0.835, 0.0]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 0.85, 0],
+     "size": [1.6, 1.7, 1.6],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "textures": [
+    "DK_Quay"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal"
+   }
   },
   {
    "name": "CartonA",
@@ -225,6 +271,165 @@
     "cardboard"
    ],
    "kind": "cardboard"
+  },
+  {
+   "name": "Catwalk",
+   "file": "Catwalk.fbx",
+   "family": "docks",
+   "size": [10.0, 3.975, 4.58],
+   "foot": -0.5,
+   "triangles": 218,
+   "pivot": "middle of the deck, upper side",
+   "meshes": {
+    "Walk": {
+     "set": "DK_Quay",
+     "triangles": 218,
+     "size": [10.0, 3.975, 4.58],
+     "offset": [0.0, 1.4875, 0.0]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, -0.2, 0],
+     "size": [10, 0.5, 4.6],
+     "yaw": 0
+    },
+    {
+     "at": [0, 1.7, 2.21],
+     "size": [10, 3.4, 0.15],
+     "yaw": 0
+    },
+    {
+     "at": [0, 1.7, -2.21],
+     "size": [10, 3.4, 0.15],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "textures": [
+    "DK_Quay"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal"
+   },
+   "note": "10 long along x, 4.6 wide, rails on both sides. Joins SteelStairs (turn by 90)"
+  },
+  {
+   "name": "CatwalkBracket",
+   "file": "CatwalkBracket.fbx",
+   "family": "docks",
+   "size": [0.34, 3.2, 4.55],
+   "foot": -3.2,
+   "triangles": 32,
+   "pivot": "wall at z 0, deck height",
+   "meshes": {
+    "Bracket": {
+     "set": "DK_Quay",
+     "triangles": 32,
+     "size": [0.34, 3.2, 4.55],
+     "offset": [0.0, -1.6, 2.275]
+    }
+   },
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "textures": [
+    "DK_Quay"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal"
+   },
+   "note": "carries a catwalk at the wall: upper edge at y -.47, 4.5 deep"
+  },
+  {
+   "name": "CatwalkCorner",
+   "file": "CatwalkCorner.fbx",
+   "family": "docks",
+   "size": [4.6, 3.975, 4.59],
+   "foot": -0.5,
+   "triangles": 156,
+   "pivot": "middle of the deck, upper side",
+   "meshes": {
+    "Walk": {
+     "set": "DK_Quay",
+     "triangles": 156,
+     "size": [4.6, 3.975, 4.59],
+     "offset": [0.0, 1.4875, -0.005]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, -0.2, 0],
+     "size": [4.6, 0.5, 4.6],
+     "yaw": 0
+    },
+    {
+     "at": [0, 1.7, 2.21],
+     "size": [4.6, 3.4, 0.15],
+     "yaw": 0
+    },
+    {
+     "at": [2.21, 1.7, 0],
+     "size": [0.15, 3.4, 4.6],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "textures": [
+    "DK_Quay"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal"
+   },
+   "note": "4.6 x 4.6, rails at +z and +x"
+  },
+  {
+   "name": "CatwalkOne",
+   "file": "CatwalkOne.fbx",
+   "family": "docks",
+   "size": [10.0, 3.975, 4.58],
+   "foot": -0.5,
+   "triangles": 142,
+   "pivot": "middle of the deck, upper side",
+   "meshes": {
+    "Walk": {
+     "set": "DK_Quay",
+     "triangles": 142,
+     "size": [10.0, 3.975, 4.58],
+     "offset": [0.0, 1.4875, 0.0]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, -0.2, 0],
+     "size": [10, 0.5, 4.6],
+     "yaw": 0
+    },
+    {
+     "at": [0, 1.7, 2.21],
+     "size": [10, 3.4, 0.15],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "textures": [
+    "DK_Quay"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal"
+   },
+   "note": "rail only at +z: the other side lies at a wall or in front of a door"
   },
   {
    "name": "Charge",
@@ -434,6 +639,210 @@
     }
    },
    "note": "can be entered: floor y .5, 7.7 high, 7.7 wide. Base pose shut, both doors turn"
+  },
+  {
+   "name": "DockFence",
+   "file": "DockFence.fbx",
+   "family": "docks",
+   "size": [10.815, 9.229, 1.158],
+   "foot": 0.0,
+   "triangles": 344,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Frame": {
+     "set": "DK_Quay",
+     "triangles": 336,
+     "size": [10.8147, 9.2294, 1.158],
+     "offset": [0.0127, 4.6147, 0.1654]
+    },
+    "Wire": {
+     "set": "M1T_Wire",
+     "alpha": true,
+     "triangles": 8,
+     "size": [10.0, 7.6, 0.02],
+     "offset": [0.0, 4.25, 0.0]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 4.6, 0],
+     "size": [10, 9.2, 0.3],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "seethrough"
+   ],
+   "textures": [
+    "DK_Quay",
+    "M1T_Wire"
+   ],
+   "kind": "wire",
+   "attributes": {
+    "Kind": "wire"
+   },
+   "note": "10 long, posts at both ends (leave one away where two meet is not needed, they cover each other). Barbed wire leans to +z = outside"
+  },
+  {
+   "name": "DockGate",
+   "file": "DockGate.fbx",
+   "family": "docks",
+   "size": [12.32, 7.8, 0.273],
+   "foot": 0.2,
+   "triangles": 232,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "LeafL": {
+     "set": "DK_Quay",
+     "triangles": 92,
+     "size": [6.0854, 7.785, 0.22],
+     "offset": [-3.1173, 4.1075, 0.0]
+    },
+    "WireL": {
+     "set": "M1T_Wire",
+     "alpha": true,
+     "triangles": 4,
+     "size": [5.75, 7.6, 0.02],
+     "offset": [-3.025, 4.15, 0.0]
+    },
+    "LeafR": {
+     "set": "DK_Quay",
+     "triangles": 132,
+     "size": [6.0854, 7.8, 0.2728],
+     "offset": [3.1173, 4.1, 0.0264]
+    },
+    "WireR": {
+     "set": "M1T_Wire",
+     "alpha": true,
+     "triangles": 4,
+     "size": [5.75, 7.6, 0.02],
+     "offset": [3.025, 4.15, 0.0]
+    }
+   },
+   "colliders": [
+    {
+     "at": [-2.98, 4.1, 0],
+     "size": [5.9, 8.2, 0.3],
+     "yaw": 0,
+     "part": "LeafL"
+    },
+    {
+     "at": [2.98, 4.1, 0],
+     "size": [5.9, 8.2, 0.3],
+     "yaw": 0,
+     "part": "LeafR"
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "LeafL",
+     "at": [-5.95, 4, 0],
+     "axis": [0, 1, 0],
+     "open": -95,
+     "openCFrame": [-6.1969, 4.1075, 2.8219, -0.0872, 0.0, -0.9962, 0.0, 1.0, 0.0, 0.9962, 0.0, -0.0872]
+    },
+    {
+     "mesh": "WireL",
+     "at": [-5.95, 4, 0],
+     "axis": [0, 1, 0],
+     "open": -95,
+     "openCFrame": [-6.2049, 4.15, 2.9139, -0.0872, 0.0, -0.9962, 0.0, 1.0, 0.0, 0.9962, 0.0, -0.0872]
+    },
+    {
+     "mesh": "LeafR",
+     "at": [5.95, 4, 0],
+     "axis": [0, 1, 0],
+     "open": 95,
+     "openCFrame": [6.2232, 4.1, 2.8196, -0.0872, 0.0, 0.9962, 0.0, 1.0, 0.0, -0.9962, 0.0, -0.0872]
+    },
+    {
+     "mesh": "WireR",
+     "at": [5.95, 4, 0],
+     "axis": [0, 1, 0],
+     "open": 95,
+     "openCFrame": [6.2049, 4.15, 2.9139, -0.0872, 0.0, 0.9962, 0.0, 1.0, 0.0, -0.9962, 0.0, -0.0872]
+    }
+   ],
+   "lights": [],
+   "tags": [
+    "seethrough"
+   ],
+   "textures": [
+    "DK_Quay",
+    "M1T_Wire"
+   ],
+   "kind": "wire",
+   "attributes": {
+    "Kind": "wire"
+   },
+   "poses": {
+    "shut": {},
+    "open": {
+     "LeafL": 1,
+     "WireL": 1,
+     "LeafR": 1,
+     "WireR": 1
+    },
+    "half": {
+     "LeafR": 0.5,
+     "WireR": 0.5
+    }
+   },
+   "note": "two leaves, 11.9 between the posts of the fences beside it. Sign on the right leaf"
+  },
+  {
+   "name": "FishingBoat",
+   "file": "FishingBoat.fbx",
+   "family": "docks",
+   "size": [6.2, 12.7, 18.7],
+   "foot": -1.0,
+   "triangles": 887,
+   "pivot": "middle at the waterline",
+   "meshes": {
+    "Boat": {
+     "set": "DK_Quay",
+     "triangles": 867,
+     "size": [6.2, 12.4041, 18.7],
+     "offset": [0.0, 5.2021, -0.05]
+    },
+    "Lamps": {
+     "color": [255, 214, 150],
+     "material": "Neon",
+     "glow": 3,
+     "triangles": 20,
+     "size": [1.63, 8.3, 3.6526],
+     "offset": [-0.685, 7.55, 3.1863]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 1, 0],
+     "size": [5.8, 3, 18],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [
+    {
+     "name": "Mast",
+     "at": [0, 11.6, 4.9],
+     "kind": "point",
+     "range": 20,
+     "color": [255, 214, 150],
+     "mesh": "Lamps"
+    }
+   ],
+   "tags": [],
+   "textures": [
+    "DK_Quay"
+   ],
+   "kind": "wood",
+   "attributes": {
+    "Kind": "wood"
+   },
+   "note": "only for the distance (20 to 30 pixels per stud). Waterline y 0, bow to -z"
   },
   {
    "name": "Floodlight",
@@ -938,6 +1347,64 @@
    "note": "two lockers side by side, front +z, shelf at y 5.17, two empty hangers on the right"
   },
   {
+   "name": "MooringChain",
+   "file": "MooringChain.fbx",
+   "family": "docks",
+   "size": [0.664, 7.236, 0.464],
+   "foot": -7.036,
+   "triangles": 944,
+   "pivot": "upper end",
+   "meshes": {
+    "Chain": {
+     "set": "DK_Quay",
+     "triangles": 944,
+     "size": [0.664, 7.2356, 0.4644],
+     "offset": [0.01, -3.4178, -0.0017]
+    }
+   },
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "textures": [
+    "DK_Quay"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal"
+   },
+   "note": "hangs down 6.9 with its hook"
+  },
+  {
+   "name": "MooringRope",
+   "file": "MooringRope.fbx",
+   "family": "docks",
+   "size": [2.232, 3.938, 5.123],
+   "foot": -3.009,
+   "triangles": 672,
+   "pivot": "middle of the bollard",
+   "meshes": {
+    "Rope": {
+     "set": "DK_Quay",
+     "triangles": 672,
+     "size": [2.2324, 3.938, 5.1232],
+     "offset": [0.4333, -1.0399, 1.4217]
+    }
+   },
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "textures": [
+    "DK_Quay"
+   ],
+   "kind": "cloth",
+   "attributes": {
+    "Kind": "cloth"
+   },
+   "note": "three turns for the Bollard at the same place, the end hangs over the edge of the quay at z 3.5"
+  },
+  {
    "name": "NoticeBoard",
    "file": "NoticeBoard.fbx",
    "family": "docks",
@@ -1031,29 +1498,35 @@
    "tags": [
     "wood"
    ],
+   "textures": [
+    "DK_Goods"
+   ],
    "kind": "wood",
+   "attributes": {
+    "Kind": "wood"
+   },
    "note": "boards run along x"
   },
   {
    "name": "PalletStack",
    "file": "PalletStack.fbx",
    "family": "docks",
-   "size": [4.204, 3.84, 3.581],
+   "size": [4.204, 3.201, 3.581],
    "foot": 0.0,
-   "triangles": 1920,
+   "triangles": 1680,
    "pivot": "middle of the foot",
    "meshes": {
     "Pallets": {
      "set": "DK_Goods",
-     "triangles": 1920,
-     "size": [4.204, 3.84, 3.5807],
-     "offset": [0.0158, 1.92, 0.0078]
+     "triangles": 1680,
+     "size": [4.204, 3.201, 3.5807],
+     "offset": [0.0158, 1.6005, 0.0078]
     }
    },
    "colliders": [
     {
-     "at": [0, 1.92, 0],
-     "size": [4.05, 3.84, 3.4],
+     "at": [0, 1.6, 0],
+     "size": [4.05, 3.2, 3.4],
      "yaw": 0
     }
    ],
@@ -1063,8 +1536,194 @@
     "cover",
     "wood"
    ],
+   "textures": [
+    "DK_Goods"
+   ],
    "kind": "wood",
-   "note": "cover for a crouching man"
+   "attributes": {
+    "Kind": "wood"
+   },
+   "note": "seven pallets, 3.2 high: cover for a crouching man"
+  },
+  {
+   "name": "PierLadder",
+   "file": "PierLadder.fbx",
+   "family": "docks",
+   "size": [1.76, 8.4, 0.22],
+   "foot": -7.8,
+   "triangles": 114,
+   "pivot": "upper end at deck height",
+   "meshes": {
+    "Ladder": {
+     "set": "DK_Quay",
+     "triangles": 114,
+     "size": [1.76, 8.4, 0.22],
+     "offset": [0.0, -3.6, 0.16]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, -3.6, 0.2],
+     "size": [1.8, 8.4, 0.4],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "textures": [
+    "DK_Quay"
+   ],
+   "kind": "wood",
+   "attributes": {
+    "Kind": "wood"
+   },
+   "note": "at the edge of the pier, wall at z 0"
+  },
+  {
+   "name": "PierPiece",
+   "file": "PierPiece.fbx",
+   "family": "docks",
+   "size": [10.341, 9.757, 10.0],
+   "foot": -9.0,
+   "triangles": 684,
+   "pivot": "middle of the deck, upper side",
+   "meshes": {
+    "Pier": {
+     "set": "DK_Quay",
+     "triangles": 684,
+     "size": [10.3412, 9.7571, 10.0],
+     "offset": [0.0147, -4.1215, 0.0]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, -0.1, 0],
+     "size": [10, 0.2, 10],
+     "yaw": 0
+    },
+    {
+     "at": [-3.5, -4.6, -3.4],
+     "size": [0.8, 8.8, 0.8],
+     "yaw": 0
+    },
+    {
+     "at": [-3.5, -4.6, 3.4],
+     "size": [0.8, 8.8, 0.8],
+     "yaw": 0
+    },
+    {
+     "at": [3.5, -4.6, -3.4],
+     "size": [0.8, 8.8, 0.8],
+     "yaw": 0
+    },
+    {
+     "at": [3.5, -4.6, 3.4],
+     "size": [0.8, 8.8, 0.8],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "textures": [
+    "DK_Quay"
+   ],
+   "kind": "wood",
+   "attributes": {
+    "Kind": "wood"
+   },
+   "note": "10 x 10, put one behind the other along z. Water about y -4.5, piles go down to -9"
+  },
+  {
+   "name": "QuayCrane",
+   "file": "QuayCrane.fbx",
+   "family": "docks",
+   "size": [4.7, 17.46, 16.51],
+   "foot": 0.0,
+   "triangles": 1290,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Base": {
+     "set": "DK_Quay",
+     "triangles": 374,
+     "size": [4.4, 8.2, 4.4],
+     "offset": [0.0, 4.1, 0.0]
+    },
+    "Jib": {
+     "set": "DK_Quay",
+     "triangles": 744,
+     "size": [3.7, 9.26, 16.51],
+     "offset": [0.65, 12.83, -4.805]
+    },
+    "Hook": {
+     "set": "DK_Quay",
+     "triangles": 172,
+     "size": [0.7503, 9.4597, 0.5706],
+     "offset": [0.0041, 12.0701, -12.75]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 0.5, 0],
+     "size": [4.4, 1, 4.4],
+     "yaw": 0
+    },
+    {
+     "at": [0, 4.6, 0],
+     "size": [1.6, 7.2, 1.6],
+     "yaw": 0
+    },
+    {
+     "at": [0, 9.8, 0.8],
+     "size": [3.6, 3, 4.4],
+     "yaw": 0,
+     "part": "Jib"
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Jib",
+     "at": [0, 8, 0],
+     "axis": [0, 1, 0],
+     "open": 40,
+     "max": 360,
+     "with": [
+      "Hook"
+     ],
+     "openCFrame": [-2.5907, 12.83, -4.0987, 0.766, 0.0, 0.6428, 0.0, 1.0, 0.0, -0.6428, 0.0, 0.766]
+    },
+    {
+     "mesh": "Hook",
+     "at": [0, 8, 0],
+     "axis": [0, 1, 0],
+     "open": 40,
+     "lift": [-1.5, 6],
+     "openCFrame": [-8.1924, 12.0701, -9.7697, 0.766, 0.0, 0.6428, 0.0, 1.0, 0.0, -0.6428, 0.0, 0.766]
+    }
+   ],
+   "lights": [
+    {
+     "name": "Tip",
+     "at": [0, 16.2, -12.0],
+     "dir": [0, -1, 0],
+     "kind": "spot",
+     "angle": 70,
+     "range": 40,
+     "color": [255, 226, 180]
+    }
+   ],
+   "tags": [
+    "landmark"
+   ],
+   "textures": [
+    "DK_Quay"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal"
+   },
+   "note": "Jib turns with Hook about y. Hook goes up and down. 17.5 high, reaches 12.8"
   },
   {
    "name": "RackEmpty",
@@ -1231,7 +1890,7 @@
    "family": "docks",
    "size": [8.46, 8.902, 18.72],
    "foot": 0.0,
-   "triangles": 6793,
+   "triangles": 6805,
    "pivot": "middle on the ground, front = -z",
    "meshes": {
     "Body": {
@@ -1242,7 +1901,7 @@
     },
     "Cargo": {
      "set": "DK_VanIn",
-     "triangles": 1137,
+     "triangles": 1149,
      "size": [6.5651, 6.5, 11.045],
      "offset": [0.0, 5.2, 3.1025]
     },
@@ -1472,7 +2131,8 @@
      "open": 62,
      "with": [
       "GlassFR"
-     ]
+     ],
+     "openCFrame": [4.7993, 4.5, -5.0434, 0.4695, 0.0, 0.8829, 0.0, 1.0, 0.0, -0.8829, 0.0, 0.4695]
     },
     {
      "mesh": "DoorFL",
@@ -1481,26 +2141,30 @@
      "open": -62,
      "with": [
       "GlassFL"
-     ]
+     ],
+     "openCFrame": [-4.7993, 4.5, -5.0434, 0.4695, 0.0, -0.8829, 0.0, 1.0, 0.0, 0.8829, 0.0, 0.4695]
     },
     {
      "mesh": "GlassFR",
      "at": [3.27, 3, -5.98],
      "axis": [0, 1, 0],
-     "open": 62
+     "open": 62,
+     "openCFrame": [4.7735, 5.9827, -4.9903, 0.4695, 0.0, 0.8829, 0.0, 1.0, 0.0, -0.8829, 0.0, 0.4695]
     },
     {
      "mesh": "GlassFL",
      "at": [-3.27, 3, -5.98],
      "axis": [0, 1, 0],
-     "open": -62
+     "open": -62,
+     "openCFrame": [-4.7735, 5.9827, -4.9903, 0.4695, 0.0, -0.8829, 0.0, 1.0, 0.0, 0.8829, 0.0, 0.4695]
     },
     {
      "mesh": "DoorRR",
      "at": [2.76, 4.8, 8.87],
      "axis": [0, 1, 0],
      "open": 108,
-     "max": 250
+     "max": 250,
+     "openCFrame": [3.0065, 4.85, 10.2515, -0.309, 0.0, 0.9511, 0.0, 1.0, 0.0, -0.9511, 0.0, -0.309]
     },
     {
      "mesh": "DoorRL",
@@ -1510,20 +2174,23 @@
      "max": -250,
      "with": [
       "GlassRL"
-     ]
+     ],
+     "openCFrame": [-3.0136, 4.85, 10.2045, -0.309, 0.0, -0.9511, 0.0, 1.0, 0.0, 0.9511, 0.0, -0.309]
     },
     {
      "mesh": "GlassRL",
      "at": [-2.76, 4.8, 8.87],
      "axis": [0, 1, 0],
-     "open": -108
+     "open": -108,
+     "openCFrame": [-3.069, 5.9, 10.2417, -0.309, 0.0, -0.9511, 0.0, 1.0, 0.0, 0.9511, 0.0, -0.309]
     },
     {
      "mesh": "SideDoor",
      "slide": true,
      "axis": [0.084, 0, 1],
      "open": 4.35,
-     "note": "first .36 out (+x), then back (+z)"
+     "note": "first .36 out (+x), then back (+z)",
+     "openCFrame": [3.5199, 4.46, 4.67, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
     },
     {
      "mesh": "WheelFR",
@@ -1602,8 +2269,13 @@
    "tags": [
     "vehicle"
    ],
+   "textures": [
+    "DK_VanIn",
+    "DK_VanOut"
+   ],
    "kind": "metal",
    "attributes": {
+    "Kind": "metal",
     "WheelRadius": 1.15,
     "Seats": {
      "Driver": [-1.62, 3.35, -3.6],
@@ -1630,16 +2302,16 @@
    "name": "SaltPallet",
    "file": "SaltPallet.fbx",
    "family": "docks",
-   "size": [4.195, 3.731, 3.545],
+   "size": [4.222, 3.204, 3.528],
    "foot": 0.0,
-   "triangles": 2641,
+   "triangles": 2284,
    "pivot": "middle of the foot",
    "meshes": {
     "Sacks": {
      "set": "DK_Goods",
-     "triangles": 2401,
-     "size": [4.1951, 3.2677, 3.5453],
-     "offset": [0.0163, 2.0975, -0.0007]
+     "triangles": 2044,
+     "size": [4.2223, 2.7407, 3.5275],
+     "offset": [0.0263, 1.834, -0.0036]
     },
     "Pallet": {
      "set": "DK_Goods",
@@ -1650,8 +2322,8 @@
    },
    "colliders": [
     {
-     "at": [0, 1.95, 0],
-     "size": [4.1, 3.55, 3.45],
+     "at": [0, 1.72, 0],
+     "size": [4.1, 2.96, 3.45],
      "yaw": 0
     },
     {
@@ -1665,8 +2337,14 @@
    "tags": [
     "cover"
    ],
+   "textures": [
+    "DK_Goods"
+   ],
    "kind": "salt",
-   "note": "pallet with 33 sacks, cover for a crouching man"
+   "attributes": {
+    "Kind": "salt"
+   },
+   "note": "pallet with 30 sacks, 3.2 high: cover for a crouching man"
   },
   {
    "name": "SaltSackA",
@@ -1696,7 +2374,13 @@
    "tags": [
     "breakable"
    ],
+   "textures": [
+    "DK_Goods"
+   ],
    "kind": "salt",
+   "attributes": {
+    "Kind": "salt"
+   },
    "note": "lies flat, 25 kg. A, B, C = three different ones, put them down at random turns"
   },
   {
@@ -1727,7 +2411,13 @@
    "tags": [
     "breakable"
    ],
+   "textures": [
+    "DK_Goods"
+   ],
    "kind": "salt",
+   "attributes": {
+    "Kind": "salt"
+   },
    "note": "lies flat, 25 kg. A, B, C = three different ones, put them down at random turns"
   },
   {
@@ -1758,7 +2448,13 @@
    "tags": [
     "breakable"
    ],
+   "textures": [
+    "DK_Goods"
+   ],
    "kind": "salt",
+   "attributes": {
+    "Kind": "salt"
+   },
    "note": "lies flat, 25 kg. A, B, C = three different ones, put them down at random turns"
   },
   {
@@ -1903,6 +2599,54 @@
     }
    },
    "note": "the clerk sits at +z. Drawer (right, top) slides out, papers inside: a place for keys or a note"
+  },
+  {
+   "name": "SteelStairs",
+   "file": "SteelStairs.fbx",
+   "family": "docks",
+   "size": [4.84, 13.455, 11.2],
+   "foot": 0.0,
+   "triangles": 400,
+   "pivot": "middle of the lowest step, floor",
+   "meshes": {
+    "Stairs": {
+     "set": "DK_Quay",
+     "triangles": 400,
+     "size": [4.84, 13.455, 11.2],
+     "offset": [0.0, 6.7275, -5.35]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 4.75, -5.45],
+     "size": [4.6, 0.3, 14.6],
+     "yaw": 0,
+     "pitch": 43.3
+    },
+    {
+     "at": [-2.35, 6.8, -5.4],
+     "size": [0.2, 3.6, 14.6],
+     "yaw": 0,
+     "pitch": 43.3
+    },
+    {
+     "at": [2.35, 6.8, -5.4],
+     "size": [0.2, 3.6, 14.6],
+     "yaw": 0,
+     "pitch": 43.3
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "textures": [
+    "DK_Quay"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal"
+   },
+   "note": "foot at z 0, climbs to -z, 10 up and 10.95 long, 4.8 wide. Collider = slope (pitch) or a wedge"
   },
   {
    "name": "SteelWall",
@@ -2081,6 +2825,41 @@
     "Breakable": "Glass"
    },
    "note": "window x -3..3, y 5.2..8.4"
+  },
+  {
+   "name": "TyreFender",
+   "file": "TyreFender.fbx",
+   "family": "docks",
+   "size": [2.48, 3.781, 0.92],
+   "foot": -3.571,
+   "triangles": 948,
+   "pivot": "hook plates, wall at z 0",
+   "meshes": {
+    "Fender": {
+     "set": "DK_Quay",
+     "triangles": 948,
+     "size": [2.48, 3.7812, 0.92],
+     "offset": [0.0, -1.6806, 0.46]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, -2.35, 0.55],
+     "size": [2.5, 2.5, 0.8],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "textures": [
+    "DK_Quay"
+   ],
+   "kind": "rubber",
+   "attributes": {
+    "Kind": "rubber"
+   },
+   "note": "hangs at the quay wall"
   },
   {
    "name": "WallClock",

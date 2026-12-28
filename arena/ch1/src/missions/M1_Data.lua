@@ -1209,17 +1209,6 @@ return {
 			["stay"] = 1.67,
 		},
 	},
-	["barks"] = {
-		["spot"] = { "There! By the wall!", "That's him!", "¡Ahí está!" },
-		["around"] = { "Go around him!", "I'm going around.", "Through the back!" },
-		["empty"] = { "Empty!", "Loading!", "Cover me!" },
-		["hit"] = { "He got me.", "I'm hit!" },
-		["down"] = { "{name}? {name}!", "{name}'s down!", "He got {name}!" },
-		["lost"] = { "Where is he?", "I can't see him.", "Shut up. Listen." },
-		["search"] = { "Check the back.", "He's one guy.", "Come out, man." },
-		["alone"] = { "Somebody answer me!" },
-		["won"] = { "He's down.", "Check him." },
-	},
 	["captions"] = {
 		["lock"] = {
 			["title"] = "NEW LOCK",

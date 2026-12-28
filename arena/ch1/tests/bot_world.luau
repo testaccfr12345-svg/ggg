@@ -56,6 +56,7 @@ function CFrame.lookAt(a, b, up) local k = (a - b).Unit local r = cross(up or Y,
 function CFrame.fromAxisAngle(ax, t) ax = ax.Unit local c, s = math.cos(t), math.sin(t) local function f(v) return v * c + cross(ax, v) * s + ax * (dot(ax, v) * (1 - c)) end return mk(v3(0, 0, 0), f(X), f(Y), f(Z)) end
 function CFrame.Angles(x, y, z) return CFrame.fromAxisAngle(X, x) * CFrame.fromAxisAngle(Y, y) * CFrame.fromAxisAngle(Z, z) end CFrame.fromEulerAnglesXYZ = CFrame.Angles
 CFrame.identity = CFrame.new()
+function CFrame.fromMatrix(p, r, u, b) return mk(p, r, u, b or cross(r, u).Unit) end CFrame.fromOrientation = function(x, y, z) return CFrame.Angles(0, y, 0) * CFrame.Angles(x, 0, 0) * CFrame.Angles(0, 0, z) end CFrame.fromEulerAnglesYXZ = CFrame.fromOrientation
 local C3 = {} C3.__index = { Lerp = function(a, b, u) return setmetatable({ R = a.R + (b.R - a.R) * u, G = a.G + (b.G - a.G) * u, B = a.B + (b.B - a.B) * u }, C3) end }
 local Color3 = { new = function(r, g, b) return setmetatable({ R = r or 0, G = g or 0, B = b or 0 }, C3) end } Color3.fromRGB = function(r, g, b) return Color3.new(r / 255, g / 255, b / 255) end
 local UDim2 = { new = function() return {} end, fromOffset = function() return {} end, fromScale = function() return {} end } local UDim = { new = function() return {} end }
@@ -77,6 +78,7 @@ MT.__tostring = function(s) return rawget(s, "_p").name end
 MT.__index = function(self, k) local p = rawget(self, "_p") if k == "Name" then return p.name elseif k == "ClassName" then return p.class elseif k == "Parent" then return p.parent elseif Inst[k] then return Inst[k] elseif SIGNALS[k] then return sig(self, k) elseif p.props[k] ~= nil then return p.props[k] end
 	if k == "Position" and p.props.CFrame then return p.props.CFrame.Position end
 	if k == "WorldPosition" and p.props.WorldPosition == nil and p.class == "Attachment" then return p.parent and p.parent.Position or v3(0, 0, 0) end
+	if k == "WorldCFrame" and p.class == "Attachment" then return (p.parent and p.parent.CFrame or CFrame.new()) * (p.props.CFrame or CFrame.new()) end
 	for _, c in p.kids do if c._p.name == k then return c end end
 	if KNOWN[k] then return nil end
 	error(k .. " is not a valid member of " .. p.class .. " \"" .. p.name .. "\"", 2) end
@@ -108,7 +110,7 @@ local function main(m) local p = m._p return p.props.PrimaryPart or nil end
 local function straight(c) local r = c.r.Unit local k = cross(r, c.u).Unit return mk(c.p, r, cross(k, r), k) end -- small errors of a turned frame would grow with every step
 function Inst:GetPivot() if BASE(self) then local o = self._p.props.PivotOffset return o and self.CFrame * o or self.CFrame end local m = main(self) if m then return m.CFrame end return self._p.props.WorldPivot or (self:FindFirstChildWhichIsA("BasePart", true) or { CFrame = CFrame.new() }).CFrame end
 function Inst:PivotTo(x) if BASE(self) then local o = self._p.props.PivotOffset self.CFrame = o and x * o:Inverse() or x return end local from = straight(self:GetPivot()):Inverse() for _, p in self:GetDescendants() do if BASE(p) then p.CFrame = straight(x * (from * p.CFrame)) end end self._p.props.WorldPivot = x end
-function Inst:GetExtentsSize() return v3(2, 3, 2) end
+function Inst:GetExtentsSize() return v3(2, 3, 2) end function Inst:ScaleTo() end function Inst:GetBoundingBox() return self:GetPivot(), v3(2, 3, 2) end
 function Inst:UnequipTools() local c = self._p.parent for _, t in c:GetChildren() do if t.ClassName == "Tool" then t.Parent = _G.player.Backpack end end end
 function Inst:EquipTool(t) self:UnequipTools() t.Parent = self._p.parent end
 function Inst:SetStateEnabled(s, on) if s.Name == "Dead" then self._p.props.noDeath = not on end end
@@ -133,6 +135,7 @@ local PARTPROPS = { Transparency = 0, LocalTransparencyModifier = 0, CanCollide 
 local Instance = { new = function(c, parent) local i = make(c) local p = i._p.props if PARTS[c] then for k, v in PARTPROPS do p[k] = v end p.CFrame, p.Size, p.AssemblyLinearVelocity, p.Color, p.Material, p.PivotOffset = CFrame.new(0, 0, 0), v3(4, 1.2, 2), v3(0, 0, 0), Color3.new(0.6, 0.6, 0.6), Enum.Material.Plastic, CFrame.new() elseif LIGHTS[c] then p.Enabled, p.Brightness = true, 1 elseif c == "Decal" then p.Transparency = 0 end if parent then i.Parent = parent end return i end }
 local RaycastParams, OverlapParams = { new = function() return {} end }, { new = function() return {} end }
 local NumberRange, TweenInfo, Font = { new = function() return {} end }, { new = function() return {} end }, { new = function() return {} end }
+local ColorSequence, NumberSequence, ColorSequenceKeypoint, NumberSequenceKeypoint, PhysicalProperties, Rect = NumberRange, NumberRange, NumberRange, NumberRange, NumberRange, NumberRange
 -- ===== the place
 local game, SV = make("DataModel", "Game"), {}
 local function service(n) if not SV[n] then SV[n] = make(n, n) SV[n].Parent = game end return SV[n] end

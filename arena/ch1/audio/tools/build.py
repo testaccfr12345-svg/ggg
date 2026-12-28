@@ -2,7 +2,7 @@
 """build.py: makes the sound files of the game out of the recipes (audio/recipes/*.py) and the recordings (fetch.py).
 
   build.py                 everything that changed: pieces > files > tables
-  build.py NAME ..         only these sounds, says how loud and how long they are, draws a small picture of them (work_sound/look.png, green = the contact)
+  build.py NAME ..         only these sounds, says how loud and how long they are, draws a small picture of them (work_sound/look.png or --pic=FILE, green = the contact)
   build.py --files         packs the files again (audio/packs/*.ogg), writes pieces.json, SOUNDS.md, CREDITS.md and src/shared/SoundData.lua
   build.py --add           gives the files to tools/assets.py (their number in the store), then SoundData.lua again
 
@@ -10,7 +10,7 @@ Two kinds of files. Roblox keeps a sound file under 384,000 bytes unpacked in th
 A longer file is read from the disk while it plays: nearly no memory, a few hundredths of a second late: beds, loops, long sounds.
 (numbers: DFIntMinSoundStreamSizeBytes 512000, DFIntMinSoundCompressedStreamSizeBytes 384000 in the public list of client settings, read 2026-12-28)
 """
-import hashlib, importlib, json, sys, time
+import hashlib, importlib, inspect, json, sys, time
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -24,7 +24,7 @@ FILES = {  # file: (what it is, short = kept in memory, quality of the ogg at mo
     "HitMoves": dict(short=True, what="foley of a gym bag, coats, shoes, a blade on wood and metal"),
     "HitThings": dict(short=True, what="doors, glass, metal, wood, boxes, bottles"),
     "HitHands": dict(short=True, what="phone, paper, keys, locks, switches, beeps of real devices, coins, bags"),
-    "HitWork": dict(short=True, what="doors, drawers, gates, chains, things that break and fall, a switch box"),
+    "HitWork": dict(short=True, what="drawers, gates, chains, things that break and fall, a switch box, a rifle"),
     "HitAir": dict(short=False, what="rain, storm, town, harbour, square and rooms"),
     "HitPlaces": dict(short=False, what="small machines and water at their places, low beds of machines and wind"),
     "HitFar": dict(short=False, what="thunder, dogs, trains, bells, cars, a van, alarms, the intro film"),
@@ -35,13 +35,17 @@ EDGE, GAP, GAP_LONG = 0.25, 0.15, 0.30  # loop: so much of itself in front and b
 PEAK = -3.0
 CACHE = kit.WORK / "pieces"
 PACKS = kit.AUDIO / "packs"
-RECIPES = ["moves", "things", "hands", "work", "air", "places", "deep", "far", "film"]
+RECIPES = ["moves", "things", "hands", "work", "air", "places", "deep", "far", "film", "names"]
 
 
 def load():
     for r in RECIPES:
         if (HERE.parent / "recipes" / f"{r}.py").exists():
             importlib.import_module(r)
+
+
+# only what changes the samples counts for the memory of finished pieces
+WORKSHOP = "".join(inspect.getsource(getattr(kit, f)) for f in "hp lp _biquad bell low high E fade pitch env dry clean limit lufs _k lufsi peak _layer _take _seam _even make cut add ramp level".split())
 
 
 def _mark(name):
@@ -58,7 +62,7 @@ def _mark(name):
         if isinstance(v, dict):
             return {k: flat(x) for k, x in v.items() if k not in ("want", "near", "far", "what", "wobble", "file")}
         return repr(v)
-    return hashlib.sha1((repr(flat(t)) + (HERE / "kit.py").read_text()).encode()).hexdigest()[:16]
+    return hashlib.sha1((repr(flat(t)) + WORKSHOP).encode()).hexdigest()[:16]
 
 
 def piece(name):
@@ -185,6 +189,8 @@ def pack(only=None):
             if t["kind"] == "same" and t["file"] == f:
                 o = sounds[t["of"]]
                 sounds[n] = {**o, "what": t["what"], "want": t["want"], "near": t["near"], "far": t["far"], "volume": round(float(o["volume"] * lin(t["want"] - o["want"])), 3), "same": t["of"]}
+                if t["only"]:
+                    sounds[n].update({k: [o[k][i - 1] for i in t["only"]] for k in ("at", "long", "loud", "peak", "used")})
         book[f] = dict(what=about["what"], short=about["short"], secs=round(secs, 2), bytes=size, quality=q, rate=sr, channels=2 if y.ndim == 2 else 1, peak=round(top, 1), sounds=sounds)
         print(f"{f:10} {secs:6.1f} s  {size / 1000:7.0f} kB  q {q} {sr // 1000} kHz  {len(sounds):3} names {sum(len(v['at']) for v in sounds.values() if "same" not in v):4} pieces  peak {top:.1f} dB" + ("" if about["short"] is False or size <= SMALL else "  TOO BIG"))
     J.write_text(json.dumps(book, indent=0) + "\n")
@@ -212,11 +218,16 @@ def main():
     show = []
     for n in names:
         t0 = time.time()
-        takes, d = piece(n)
+        try:
+            takes, d = piece(n)
+        except SystemExit as e:
+            print(f"!! {n}: {e}", flush=True)
+            continue
         print(tell(n, d), f"{time.time() - t0:.1f} s", flush=True)
         show += [(f"{n} {i + 1}", x, THINGS[n].get("contact") or None) for i, x in enumerate(takes)]
     if len(names) <= 60:
-        print(kit.sheet(show[:90], kit.WORK / "look.png"))
+        pic = next((a[6:] for a in args if a.startswith("--pic=")), kit.WORK / "look.png")
+        print(kit.sheet(show[:90], pic))
 
 
 if __name__ == "__main__":

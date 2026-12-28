@@ -1,6 +1,8 @@
 {
   "mission": "M2",
   "title": "HIS GUNS",
+  "clock": "01:15",
+  "names": {"M2_1": "MAN", "M2_2": "MAN", "M2_3": "MAN", "M2_4": "MAN", "M2_5": "MAN", "M2_6": "MAN", "M2_7": "MAN", "M2_8": "MAN", "M2_9": "MAN", "M2_10": "MAN", "M2_11": "MAN", "M2_12": "MAN", "M2_13": "MAN", "M2_14": "MAN", "M2_15": "MAN", "M2_16": "MAN", "CONTA": "MAN", "NEPHEW": "GUARD", "MARCO": ""},
   "lines": {
     "M2_ROSA_01": {"who": "ROSA", "text": "Radio's broken. Leave it.", "mood": "dry, flat, does not look", "fx": "dry", "gap": 0.6},
     "M2_ROSA_02": {"who": "ROSA", "text": "They know the van.", "mood": "dry, calm, plain", "fx": "dry", "gap": 0.5},
@@ -8,25 +10,26 @@
     "M2_ROSA_03": {"who": "ROSA", "text": "I never turn it off.", "mood": "dry, calm, an old rule", "fx": "dry", "gap": 0.6},
     "M2_ROSA_04": {"who": "ROSA", "text": "I drive. I don't come in.", "mood": "dry, flat, to the windscreen", "fx": "dry", "gap": 0.6},
     "M2_GOYO_01": {"who": "GOYO", "text": "Mm, mm. Mm, mm.", "mood": "hums four notes, warm, content", "fx": "dry", "gap": 0.5},
-    "M2_G1_01": {"who": "M2_1", "text": "Goyo. Stop that.", "mood": "annoyed, tired, across the yard", "fx": "dry", "gap": 0.4},
+    "M2_1_01": {"who": "M2_1", "text": "Goyo. Stop that.", "mood": "annoyed, tired, across the yard", "fx": "dry", "gap": 0.4},
     "M2_GOYO_02": {"who": "GOYO", "text": "Stop what.", "mood": "friendly, honest, has no idea", "fx": "dry", "gap": 0.3},
-    "M2_G1_02": {"who": "M2_1", "text": "Tito still doesn't pick up.", "mood": "tired, worried, half to himself", "fx": "dry", "gap": 0.5},
+    "M2_1_02": {"who": "M2_1", "text": "Tito still doesn't pick up.", "mood": "tired, worried, half to himself", "fx": "dry", "gap": 0.5},
     "M2_GOYO_03": {"who": "GOYO", "text": "He's got my jacket.", "mood": "friendly, mild, a small complaint", "fx": "dry", "gap": 0.5},
-    "M2_G1_03": {"who": "M2_1", "text": "Memo says it was one man.", "mood": "low, uneasy, to Goyo", "fx": "dry", "gap": 0.5},
+    "M2_1_03": {"who": "M2_1", "text": "Memo says it was one man.", "mood": "low, uneasy, to Goyo", "fx": "dry", "gap": 0.5},
     "M2_GOYO_04": {"who": "GOYO", "text": "Memo says a lot.", "mood": "friendly, calm, unimpressed", "fx": "dry", "gap": 0.5},
-    "M2_G2_01": {"who": "M2_2", "text": "Stay on.", "mood": "tired, gentle, to the lamp", "fx": "dry", "gap": 0.5},
+    "M2_2_01": {"who": "M2_2", "text": "Stay on.", "mood": "tired, gentle, to the lamp", "fx": "dry", "gap": 0.5},
     "M2_MARCO_01": {"who": "MARCO", "text": "Lights off, little brother.", "mood": "soft, afraid, hides it, a memory", "fx": "dry", "gap": 0.6},
-    "M2_G2_02": {"who": "M2_2", "text": "Damn fuse. Again.", "mood": "tired, annoyed, to himself", "fx": "dry", "gap": 0.4},
-    "M2_G3_01": {"who": "M2_3", "text": "Does yours stick, too?", "mood": "low, uneasy, to his friend", "fx": "dry", "gap": 0.4},
-    "M2_G5_01": {"who": "M2_5", "text": "They all stick.", "mood": "flat, tired, does not look up", "fx": "dry", "gap": 0.6},
-    "M2_G3_02": {"who": "M2_3", "text": "Somebody should tell Vargo.", "mood": "low, careful, after a pause", "fx": "dry", "gap": 0.6},
-    "M2_G5_02": {"who": "M2_5", "text": "Conta knows.", "mood": "dry, low, looks away", "fx": "dry", "gap": 0.6},
-    "M2_G4_01": {"who": "M2_4", "text": "Who keeps doing that?", "mood": "annoyed, tired, to nobody", "fx": "dry", "gap": 0.4},
-    "M2_G6_01": {"who": "M2_6", "text": "Hey. Turn that down.", "mood": "annoyed, calling up the stairs", "fx": "dry", "gap": 0.4},
-    "M2_NEPHEW_01": {"who": "NEPHEW", "text": "It is down.", "mood": "bored, lazy, through the wall", "fx": "dry", "gap": 0.5},
+    "M2_2_02": {"who": "M2_2", "text": "Damn fuse. Again.", "mood": "tired, annoyed, to himself", "fx": "dry", "gap": 0.4},
+    "M2_3_01": {"who": "M2_3", "text": "Does yours stick, too?", "mood": "low, uneasy, to his friend", "fx": "dry", "gap": 0.4},
+    "M2_5_01": {"who": "M2_5", "text": "They all stick.", "mood": "flat, tired, does not look up", "fx": "dry", "gap": 0.6},
+    "M2_3_02": {"who": "M2_3", "text": "Somebody should tell Vargo.", "mood": "low, careful, after a pause", "fx": "dry", "gap": 0.6},
+    "M2_5_02": {"who": "M2_5", "text": "Conta knows.", "mood": "dry, low, looks away", "fx": "dry", "gap": 0.6},
+    "M2_4_01": {"who": "M2_4", "text": "I'm awake.", "mood": "low, nervous, up to a camera", "fx": "dry", "gap": 0.5},
+    "M2_4_02": {"who": "M2_4", "text": "Who keeps doing that?", "mood": "annoyed, tired, to nobody", "fx": "dry", "gap": 0.4},
+    "M2_6_01": {"who": "M2_6", "text": "Hey. Turn that down.", "mood": "annoyed, calling up the stairs", "fx": "dry", "gap": 0.4},
+    "M2_NEPHEW_01": {"who": "NEPHEW", "text": "It is down, Rulo.", "mood": "bored, lazy, through the wall", "fx": "dry", "gap": 0.5},
     "M2_CONTA_01": {"who": "CONTA", "text": "Put it on the desk, Tito.", "mood": "dry, tired, busy with numbers", "fx": "dry", "gap": 0.5},
     "M2_YOU_02": {"who": "YOU", "text": "He's not coming.", "mood": "quiet, calm, plain", "fx": "dry", "gap": 0.5},
-    "M2_CONTA_02": {"who": "CONTA", "text": "I count crates. I never met your brother.", "mood": "nervous, careful, dry throat", "fx": "dry", "gap": 0.5},
+    "M2_CONTA_02": {"who": "CONTA", "text": "I count crates. I never met your brother.", "mood": "nervous, careful, too formal", "fx": "dry", "gap": 0.5},
     "M2_YOU_03": {"who": "YOU", "text": "It's the salt.", "mood": "calm, quiet, sure", "fx": "dry", "gap": 0.5},
     "M2_NEPHEW_02": {"who": "NEPHEW", "text": "Tío? You talking to somebody?", "say": "Tee-oh? You talking to somebody?", "mood": "bored, half curious, through the wall", "fx": "dry", "gap": 0.5},
     "M2_CONTA_03": {"who": "CONTA", "text": "...Counting.", "say": "Counting.", "mood": "held, thin, almost normal", "fx": "dry", "gap": 0.5},
@@ -42,7 +45,7 @@
     "M2_YOU_06": {"who": "YOU", "text": "The man under the lamp.", "mood": "dry, quiet, he knows", "fx": "dry", "gap": 0.4},
     "M2_CONTA_11": {"who": "CONTA", "text": "No. That one you were supposed to see.", "mood": "afraid, precise, low", "fx": "dry", "gap": 0.4},
     "M2_CONTA_12": {"who": "CONTA", "text": "Red cap. Sundays at noon he gets his money. The square.", "mood": "scared, hurried, precise", "fx": "dry", "gap": 0.4},
-    "M2_CONTA_13": {"who": "CONTA", "text": "That's five. That was five.", "mood": "panicked, thin, dry throat", "fx": "dry", "gap": 0.5},
+    "M2_CONTA_13": {"who": "CONTA", "text": "That's five. That was five.", "mood": "scared, thin, cannot help it", "fx": "dry", "gap": 0.5},
     "M2_CONTA_14": {"who": "CONTA", "text": "Twelve. They all work.", "mood": "forced calm, friendly, nearly steady", "fx": "dry", "gap": 0.6},
     "M2_YOU_07": {"who": "YOU", "text": "What did he say?", "mood": "low, quiet, tense", "fx": "dry", "gap": 0.5},
     "M2_CONTA_15": {"who": "CONTA", "text": "He never says anything. He does that. Then he goes home.", "mood": "tired, slow, empty", "fx": "dry", "gap": 0.5},
@@ -61,17 +64,18 @@
     "M2_NEPHEW_04": {"who": "NEPHEW", "text": "Tío? Is it over?", "say": "Tee-oh? Is it over?", "mood": "scared, low, through the wall", "fx": "dry", "gap": 0.5},
     "M2_CONTA_26": {"who": "CONTA", "text": "...Almost.", "say": "Almost.", "mood": "held, thin, careful", "fx": "dry", "gap": 0.5},
     "M2_YOU_10": {"who": "YOU", "text": "Hey.", "mood": "very quiet, warm, sad", "fx": "dry", "gap": 0.6},
-    "M2_G7_01": {"who": "M2_7", "text": "You're early.", "mood": "bored, a little suspicious", "fx": "dry", "gap": 0.5},
+    "M2_7_01": {"who": "M2_7", "text": "You're early.", "mood": "bored, a little suspicious", "fx": "dry", "gap": 0.5},
     "M2_CONTA_25": {"who": "CONTA", "text": "Night.", "mood": "held, friendly, nothing in it", "fx": "dry", "gap": 0.6},
-    "M2_G7_02": {"who": "M2_7", "text": "He never leaves it dark.", "mood": "slow, suspicious, to his friend", "fx": "dry", "gap": 0.4},
-    "M2_G13_01": {"who": "M2_13", "text": "Conta didn't pick up!", "mood": "shouted, urgent, to the others", "fx": "dry", "gap": 0.3},
-    "M2_G15_01": {"who": "M2_15", "text": "Memo was right! It's him!", "mood": "shouted, urgent, afraid", "fx": "dry", "gap": 0.3},
+    "M2_7_02": {"who": "M2_7", "text": "He never leaves it dark.", "mood": "slow, suspicious, to his friend", "fx": "dry", "gap": 0.4},
+    "M2_13_01": {"who": "M2_13", "text": "Conta didn't pick up!", "mood": "shouted, urgent, to the others", "fx": "dry", "gap": 0.3},
+    "M2_15_01": {"who": "M2_15", "text": "Memo was right! It's him!", "mood": "shouted, urgent, afraid", "fx": "dry", "gap": 0.3},
+    "M2_12_01": {"who": "M2_12", "text": "Something's ticking in there!", "mood": "shouted, scared, to everybody", "fx": "dry", "gap": 0.3},
     "M2_YOU_11": {"who": "YOU", "text": "It sticks.", "mood": "breathless, low, pulling", "fx": "dry", "gap": 0.3},
     "M2_ROSA_05": {"who": "ROSA", "text": "I know.", "mood": "dry, calm, does not turn", "fx": "dry", "gap": 0.6}
   },
   "scenes": [
     {
-      "id": "van_in",
+      "id": "rosa_radio",
       "kind": "talk",
       "area": "DOCKROAD",
       "cast": ["ROSA", "YOU"],
@@ -93,18 +97,18 @@
       "kind": "ambient",
       "area": "SALTYARD",
       "cast": ["GOYO", "M2_1"],
-      "purpose": "The ear learns the yard: he hums, he works; he stops, he listens. And somebody misses Tito, because of a jacket. M2_1 is shown as MAN, GOYO by his name, it falls in the first line.",
+      "purpose": "The ear learns the yard: he hums, he works; he stops, he listens. And somebody misses Tito, because of a jacket. Better a real man who hums than the voice machine; on muted phones the words stand there as long as he hums. M2_1 is shown as MAN, GOYO by his name, it falls in the first line.",
       "order": [
-        {"line": "M2_GOYO_01", "act": "In his orange vest he shovels salt off the boards and hums, always the same four notes, without knowing it. A real man who hums is better than a voice machine. For muted phones the words stay as long as he hums."},
-        {"line": "M2_G1_01", "act": "He leans on the loader, the phone at his ear, and does not look up."},
-        {"line": "M2_GOYO_02", "act": "The hum breaks off, he stands still with the shovel in the air."},
+        {"line": "M2_GOYO_01", "act": "In his orange vest he carries a sack of salt over to the loader and hums, always the same four notes, without knowing it."},
+        {"line": "M2_1_01", "act": "He leans on the loader, the phone at his ear, and does not look up."},
+        {"line": "M2_GOYO_02", "act": "The hum breaks off, he stands still with the sack in his arms."},
         {"wait": 3.0, "act": "Nobody hums: he listens, and whoever walks on salt now is heard."},
-        {"line": "M2_GOYO_01", "act": "It comes back by itself, and so does the shovel."},
+        {"line": "M2_GOYO_01", "act": "It comes back by itself, and he walks on."},
         {"wait": 2.5, "act": "Some steps later, you are between the heaps."},
-        {"line": "M2_G1_02", "act": "Only without memoRan: he takes the phone from his ear and looks at it."},
-        {"line": "M2_GOYO_03", "act": "Only without memoRan: he pulls the thin vest together over his chest."},
-        {"line": "M2_G1_03", "act": "Only with memoRan, instead of the two lines before: he looks over at the door while he says it."},
-        {"line": "M2_GOYO_04", "act": "Only with memoRan: he pushes the shovel into the salt again."}
+        {"line": "M2_1_02", "when": "without memoRan", "act": "He takes the phone from his ear and looks at it."},
+        {"line": "M2_GOYO_03", "when": "without memoRan", "act": "He pulls the thin vest together over his chest."},
+        {"line": "M2_1_03", "when": "with memoRan, instead of the two before", "act": "He looks over at the lamp of the door while he says it."},
+        {"line": "M2_GOYO_04", "when": "with memoRan", "act": "He bends down for the next sack."}
       ]
     },
     {
@@ -114,12 +118,12 @@
       "cast": ["M2_2", "MARCO"],
       "purpose": "The lesson of the night on one lamp. One man asks it to stay on, your brother wants it off. M2_2 is shown as MAN, Marco without a name.",
       "order": [
-        {"wait": 1.4, "act": "The lamp over the door flickers twice; M2_2 stands under it, hands in his pockets, and looks up."},
-        {"line": "M2_G2_01", "act": "He says it to the lamp."},
+        {"wait": 1.4, "act": "The lamp over the door flickers twice; M2_2 stands under it, arms crossed against the cold, and looks up."},
+        {"line": "M2_2_01", "act": "He says it to the lamp."},
         {"wait": 1.2, "act": "You are at the wall: the switch hangs in the shade and your hand comes up."},
-        {"line": "M2_MARCO_01", "act": "In your head, in grey: the same take as L_03 of the film, dull and far."},
+        {"line": "M2_MARCO_01", "act": "In your head, in grey: the same take as M1_MARCO_03 of the film, dull and far."},
         {"wait": 1.2, "act": "PRESS: the lamp dies, only the fog is left."},
-        {"line": "M2_G2_02", "act": "He feels his way along the wall to the switch and works on it for 4 s, his back to you."}
+        {"line": "M2_2_02", "act": "He feels his way along the wall to the switch and works on it for 4 s, his back to you."}
       ]
     },
     {
@@ -127,28 +131,29 @@
       "kind": "ambient",
       "area": "HALL",
       "cast": ["M2_3", "M2_5", "M2_4"],
-      "purpose": "They all know it and nobody says it upstairs. The name falls here: from now on the subtitle says CONTA, for somebody who did not hear it MAN. The three guards are shown as MAN.",
+      "purpose": "They all know it and nobody says it upstairs. The name falls here: from now on the subtitle says CONTA, for somebody who did not hear it MAN. And they fear a camera more than you.",
       "order": [
-        {"wait": 1.6, "act": "At the end of lane 1 two torches stand together; M2_3 pulls the bolt of his rifle and it stops half way."},
-        {"line": "M2_G3_01", "act": "He holds the rifle into the other one's light."},
-        {"line": "M2_G5_01", "act": "He does not look; he knocks his boot against a crate and salt runs out of it."},
+        {"wait": 1.6, "act": "25 studs into lane 1 two torches stand together; M2_3 pulls the bolt of his rifle and it stops half way."},
+        {"line": "M2_3_01", "act": "He holds the rifle into the other one's light."},
+        {"line": "M2_5_01", "act": "He does not look; he stamps the salt off his boots."},
         {"wait": 1.4, "act": "Both look at the rifle."},
-        {"line": "M2_G3_02", "act": "He says it to the rifle."},
+        {"line": "M2_3_02", "act": "He says it to the rifle."},
         {"wait": 1.2, "act": "M2_5 lifts his torch to the one lit window high over the hall."},
-        {"line": "M2_G5_02", "act": "He takes the light off the window again at once."},
+        {"line": "M2_5_02", "act": "He takes the light off the window again at once."},
         {"wait": 1.2, "act": "They part: M2_3 takes lane 1, M2_5 lane 2."},
-        {"line": "M2_G4_01", "act": "Only when the second lamp goes out: in lane 3 he holds his torch on the cord that still swings."}
+        {"line": "M2_4_01", "when": "each time he stands under the camera, calm, three times at most", "act": "Alone in lane 3 he stops under the guard camera and shows it his face, somebody could be looking."},
+        {"line": "M2_4_02", "when": "the second lamp of the hall goes out", "act": "He holds his torch on the cord that still swings."}
       ]
     },
     {
-      "id": "radio",
+      "id": "turn_down",
       "kind": "ambient",
       "area": "LOCKER",
       "cast": ["M2_6", "NEPHEW"],
-      "purpose": "Somebody young and lazy sits behind the thin wall up there, with a radio that covers soft steps. He is shown as GUARD, M2_6 as MAN.",
+      "purpose": "Somebody young and lazy sits behind the thin wall up there, with a radio that covers soft steps. The name of the man on the stairs falls: Rulo. In M3 he is missed on the laundry roof: he had the docks last night.",
       "order": [
         {"wait": 1.2, "act": "Upstairs, behind a closed door, a port radio; M2_6 stands on the iron stairs under his lamp and looks up."},
-        {"line": "M2_G6_01", "act": "He knocks on the rail once."},
+        {"line": "M2_6_01", "act": "He knocks on the rail once."},
         {"line": "M2_NEPHEW_01", "act": "Only the voice, and a chair that creaks."},
         {"wait": 1.2, "act": "The radio stays as loud as it was."}
       ]
@@ -160,24 +165,24 @@
       "cast": ["CONTA", "NEPHEW", "YOU"],
       "purpose": "You want Vargo. Conta wants to be alive next Friday. It turns three times: the salt (somebody said it out loud), the fifth ring (he gives you the red cap), the sum (nobody can count burnt crates). Nobody hurts him, he is afraid of the phone. You keep control. NEPHEW is shown as GUARD.",
       "order": [
-        {"wait": 2.2, "act": "01:58 on the wall clock, wind in the tin roof, a radio behind the thin wall; under the one desk lamp he writes numbers, his back to you."},
+        {"wait": 2.0, "act": "01:58 on the wall clock, wind in the tin roof, a radio behind the thin wall; under the one desk lamp he writes numbers, his back to you."},
         {"line": "M2_CONTA_01", "act": "He does not turn, his elbow makes room on the desk."},
-        {"choice": "put_down", "act": "Your left hand lays Tito's phone into the light and the pencil stops; the pistol in your right hand sinks by itself.", "options": [{"text": "PUT DOWN", "goto": ["M2_YOU_02"]}]},
-        {"wait": 1.6, "act": "He turns the chair and sees the salt on your boots first, then your face; he knows it."},
+        {"choice": "put_down", "hand": true, "act": "Your left hand lays Tito's phone into the light and the pencil stops; the pistol in your right hand sinks by itself.", "options": [{"text": "PUT DOWN", "goto": ["M2_YOU_02"]}]},
+        {"wait": 1.4, "act": "He turns the chair and sees the salt on your boots first, then your face; he knows it."},
         {"line": "M2_CONTA_02", "act": "With both hands he holds the edges of his cardigan."},
         {"line": "M2_YOU_03", "act": "You stay where you are."},
-        {"wait": 1.8, "act": "He does not move; behind the wall a chair, then two feet in the light under the door."},
+        {"wait": 1.6, "act": "He does not move; behind the wall a chair, then two feet in the light under the door."},
         {"line": "M2_NEPHEW_02", "act": "The two feet wait."},
-        {"wait": 1.8, "act": "He has one word, and he looks at you."},
+        {"wait": 1.5, "act": "He has one word, and he looks at you."},
         {"line": "M2_CONTA_03", "act": "He says it to the door with his eyes on you."},
-        {"wait": 1.4, "act": "The feet go."},
+        {"wait": 1.2, "act": "The feet go."},
         {"line": "M2_CONTA_04", "act": "He leans forward and the glasses swing on their cord."},
         {"line": "M2_YOU_04", "act": "You look at the list under his hand, not at him."},
         {"line": "M2_CONTA_05", "act": "He looks past you to the door, as if Marco stood there."},
-        {"line": "M2_CONTA_06", "act": "He points with the pencil through the window, down at the hall."},
+        {"line": "M2_CONTA_06", "act": "He looks down through the window into the hall."},
         {"line": "M2_CONTA_07", "act": "His eyes go to the desk phone."},
-        {"wait": 1.2, "act": "02:00: the desk phone rings, and from now on every 6 s, whatever is said; his hand goes out."},
-        {"choice": "hold", "act": "Your hand is on the receiver first. Off it too early: his hand starts, he looks at you, HOLD comes back; before the fifth ring nothing is decided.", "options": [{"text": "HOLD", "goto": ["M2_CONTA_08"]}]},
+        {"wait": 1.2, "act": "02:00: the desk phone rings and its small lamp blinks, from now on every 6 s or so, where this list says ring; his hand goes out."},
+        {"choice": "hold", "hand": true, "act": "Your hand is on the receiver first. Off it too early: his hand starts, he looks at you, HOLD comes back; before the fifth ring nothing is decided.", "options": [{"text": "HOLD", "goto": ["M2_CONTA_08"]}]},
         {"line": "M2_YOU_05", "act": "You say it over the bell."},
         {"wait": 1.2, "act": "Second ring."},
         {"line": "M2_CONTA_09", "act": "His mouth counts the rings without a sound."},
@@ -188,20 +193,20 @@
         {"line": "M2_CONTA_12", "act": "He gives it away piece by piece, his eyes on the phone."},
         {"wait": 1.2, "act": "Fifth ring."},
         {"line": "M2_CONTA_13", "act": "He is on his feet and does not know it."},
-        {"choice": "ring", "act": "Your hand is the answer now, 6 s until the next ring.", "options": [{"text": "LET GO", "goto": ["M2_CONTA_14", "M2_YOU_07", "M2_CONTA_15", "M2_YOU_08", "M2_CONTA_16"], "act": "He dries his hand on his cardigan, picks up and stands straight. After his words he lays the receiver on the wood between you: Tik. Tik. Tik., three times the salt grains beside it jump, then the line is dead. He sits down when he says what comes after."}, {"text": "HOLD ON", "goto": ["M2_CONTA_17", "M2_YOU_08", "M2_CONTA_16"], "act": "Sixth ring. The machine beeps and nobody speaks: Tik. Tik. Tik., three times the salt grains beside it jump. He looks at the machine, not at you. Sets heldRing."}]},
-        {"wait": 1.8, "act": "Both ways: the phone is quiet, the wind goes over the roof."},
+        {"choice": "ring", "hand": true, "act": "Your hand is the answer now, 6 s until the next ring.", "options": [{"text": "LET GO", "goto": ["M2_CONTA_14", "M2_YOU_07", "M2_CONTA_15", "M2_YOU_08", "M2_CONTA_16"], "act": "He dries his hand on his cardigan, picks up and stands straight. After his words he lays the receiver on the wood between you: Tik. Tik. Tik., three times the salt grains beside it jump, then the line is dead. He is sitting again when he says what comes after."}, {"text": "HOLD ON", "goto": ["M2_CONTA_17", "M2_YOU_08", "M2_CONTA_16"], "act": "Sixth ring. The machine beeps and nobody speaks: Tik. Tik. Tik., three times the salt grains beside it jump. He looks at the machine, not at you. Sets heldRing."}]},
+        {"wait": 1.4, "act": "Both ways: the phone is quiet, the wind goes over the roof."},
         {"line": "M2_CONTA_18", "act": "He asks it like a clerk at his window."},
-        {"line": "M2_YOU_09", "act": "You look down at the dark hall."},
+        {"line": "M2_YOU_09", "act": "You look down through the window, where he looked before."},
         {"line": "M2_CONTA_19", "act": "He lays his hand on the list."},
-        {"wait": 2.4, "act": "You nod; he goes down his twelve lines, does the sum, lifts a grey case onto the desk and opens it: three charges."},
+        {"wait": 2.0, "act": "You nod; he goes down his twelve lines, does the sum, lifts a grey case onto the desk and opens it: three charges."},
         {"line": "M2_CONTA_20", "act": "His shoulders come down."},
-        {"line": "M2_CONTA_21", "act": "He turns the case to you and lays his palm on the flat side of a charge."},
+        {"line": "M2_CONTA_21", "act": "He turns the case to you and lays his hand on the flat side of a charge."},
         {"line": "M2_CONTA_22", "act": "He puts the key of the cage on top."},
-        {"wait": 1.4, "act": "He looks round the room once and knocks on the wall."},
+        {"wait": 1.2, "act": "He looks round the room once and knocks on the wall."},
         {"line": "M2_CONTA_23", "act": "He says it to the wall, in his everyday voice."},
         {"line": "M2_NEPHEW_03", "act": "The radio goes off."},
         {"line": "M2_CONTA_24", "act": "His hand is on the nephew's door already."},
-        {"wait": 2.2, "act": "He goes through that door and shuts it behind him; two pairs of steps on the iron stairs, not fast. The nephew has never seen you."}
+        {"wait": 2.0, "act": "He goes through that door and shuts it behind him; two pairs of steps on the iron stairs, not fast. The nephew has never seen you."}
       ]
     },
     {
@@ -213,57 +218,58 @@
       "order": [
         {"wait": 2.0, "act": "The lamp burns; he sits with his back to you, both hands flat on the desk, the pencil straight beside them."},
         {"line": "M2_CONTA_02", "act": "He says it to the wall and does not lift a hand."},
-        {"choice": "put_down_loud", "act": "Tito's phone: he looks at it and understands that Tito is not coming.", "options": [{"text": "PUT DOWN", "goto": ["M2_YOU_03"]}]},
+        {"choice": "put_down_loud", "hand": true, "act": "Tito's phone: he looks at it and understands that Tito is not coming.", "options": [{"text": "PUT DOWN", "goto": ["M2_YOU_03"]}]},
         {"wait": 1.6, "act": "He does not move; behind the wall a chair falls over, then two feet in the light under the door."},
         {"line": "M2_NEPHEW_04", "act": "The feet stand close together."},
-        {"wait": 1.8, "act": "He has one word, and he looks at you."},
+        {"wait": 1.5, "act": "He has one word, and he looks at you."},
         {"line": "M2_CONTA_26", "act": "He says it to the door with his eyes on you."},
         {"wait": 1.4, "act": "The feet go. From here scene conta from M2_CONTA_04 to the end, without M2_NEPHEW_03 and M2_CONTA_24: this time the nephew does not argue."}
       ]
     },
     {
-      "id": "wave",
+      "id": "he_waved",
       "kind": "talk",
       "area": "OFFICE",
       "cast": ["YOU"],
       "purpose": "Nobody is there to see his face. He greets his brother, then he reads whom Marco greeted.",
       "order": [
-        {"wait": 1.4, "act": "TAKE the envelope out of the tray; Tito's phone goes back into your pocket with it."},
-        {"wait": 2.4, "act": "Nineteen pictures run through your hands: rain, the shutter, your back."},
+        {"wait": 1.4, "act": "TAKE the envelope out of the tray; Tito's phone goes back into your pocket."},
+        {"wait": 2.4, "act": "Nineteen pictures run through your hands: the ash, the rain, the shutter, always your back."},
         {"wait": 1.6, "act": "The last one is older: Marco in his door, one hand up, looking straight at you."},
         {"line": "M2_YOU_10", "act": "It comes out by itself."},
         {"wait": 2.2, "act": "Your hand turns the picture round. Block letters: HE WAVED."}
       ]
     },
     {
-      "id": "night",
+      "id": "conta_night",
       "kind": "ambient",
       "area": "HALL",
-      "cast": ["M2_7", "CONTA", "NEPHEW", "M2_8", "GOYO"],
+      "cast": ["M2_7", "CONTA", "NEPHEW", "M2_8"],
       "purpose": "One word from Conta would be enough, and he does not say it. What betrays you is your own dark. You can walk on while they talk. M2_7 is shown as MAN.",
       "order": [
-        {"wait": 1.4, "act": "From the gallery: the open gate, the truck, two men with rifles; CONTA and the nephew cross the light below you, and behind them GOYO, if he is alive, humming."},
-        {"line": "M2_G7_01", "act": "He stands in their way without meaning to."},
+        {"wait": 1.4, "act": "From the gallery: the open gate, the truck, two men with rifles; Conta and the nephew come down the far stairs into the light."},
+        {"line": "M2_7_01", "act": "He stands in their way without meaning to."},
         {"wait": 1.6, "act": "Conta looks at the truck, then at his shoes; one word would be enough."},
         {"line": "M2_CONTA_25", "act": "He lays his hand on the nephew's back and walks on."},
         {"wait": 1.6, "act": "M2_7 looks after them, then into the black hall."},
-        {"line": "M2_G7_02", "act": "Only if a lamp is out: he turns his head to M2_8."},
+        {"line": "M2_7_02", "when": "a lamp of the hall is out", "act": "He turns his head to M2_8."},
         {"wait": 1.2, "act": "M2_8 throws the big switch: every lamp that still has its glass burns at once, and on your clock 3:10 becomes 1:20."}
       ]
     },
     {
-      "id": "shouts",
+      "id": "quay_shouts",
       "kind": "ambient",
       "area": "QUAY",
-      "cast": ["M2_13", "M2_15"],
-      "purpose": "What you did comes back and says why: the ring you held, the man you let run. Both are shown as MAN.",
+      "cast": ["M2_13", "M2_15", "M2_12"],
+      "purpose": "What you did comes back and says why: the ring you held, the man you let run. And then they hear the ticking, and nobody stays for Vargo.",
       "order": [
-        {"line": "M2_G13_01", "act": "Only with heldRing: a car stops behind the truck, two men jump out, and the first one calls it to the others."},
-        {"line": "M2_G15_01", "act": "Only with memoRan: one of the two late ones, when he sees your face in the light."}
+        {"line": "M2_13_01", "when": "with heldRing, 15 s after you came out", "act": "A car stops behind the truck, two men jump out, and the first one calls it to the others."},
+        {"line": "M2_15_01", "when": "with memoRan, M2_7 and M2_8 are down", "act": "He sees your face in the light and calls it over his shoulder."},
+        {"line": "M2_12_01", "when": "0:20 on the clock, or you climb into the van before that; if he is down they run without a word", "act": "He lets his rifle sink and looks at the gate, then they all run: from now on nobody shoots."}
       ]
     },
     {
-      "id": "door",
+      "id": "it_sticks",
       "kind": "talk",
       "area": "QUAY",
       "cast": ["YOU", "ROSA"],
@@ -275,26 +281,26 @@
       ]
     },
     {
-      "id": "snow",
+      "id": "salt_snow",
       "kind": "cutscene",
       "area": "QUAY",
       "cast": ["YOU", "ROSA"],
-      "purpose": "No triumph: salt, wipers, a red light for nobody. 20 s, nobody talks, nobody stands near the hall.",
+      "purpose": "No triumph: salt, wipers, a red light for nobody. And his hands do not shake: that is what he has found out tonight. 20 s, nobody talks, nobody stands near the hall.",
       "order": [
-        {"wait": 4.0, "act": "You kneel at the door that will not shut; the quay runs away from you and gets small."},
-        {"wait": 1.5, "act": "The ticking stops; Rosa's eyes in the mirror."},
+        {"wait": 3.5, "act": "You kneel at the door that will not shut; the quay gets small, men run away along the water."},
+        {"wait": 2.0, "act": "The ticking stops; your two hands on the edge of the door, white with salt, and they do not shake."},
         {"wait": 3.5, "act": "The tin roof lifts in one piece, a wall of light stands under it; the sound comes later and the door swings."},
-        {"wait": 4.0, "act": "One grain on the windscreen, then thousands: it snows salt, and Rosa turns on the wipers."},
+        {"wait": 4.0, "act": "One grain on the windscreen, then thousands: it snows salt; Rosa turns on the wipers and looks at your hands in the mirror."},
         {"wait": 4.0, "act": "An empty crossing, a red light; she stops and waits for green."},
-        {"wait": 3.0, "act": "Your street: you lift the shutter, white steps lead from the kerb to your boots."}
+        {"wait": 3.0, "act": "Your street: you put both hands under the shutter and lift it, white steps lead from the curb to your boots."}
       ],
-      "camera": "1. 4.0 s: your eyes, low at the open back door, the quay and its lamps run away backwards.\n2. 1.5 s: close, the mirror, Rosa's eyes; nothing is heard but the engine.\n3. 3.5 s: your eyes again: the roof lifts, a wall of light in the fog, the sound 0.8 s later, the van sways.\n4. 4.0 s: from behind the two seats through the windscreen: white grains, the wipers push them aside.\n5. 4.0 s: outside, wide, the camera stands still: an empty crossing, a red light, the white van alone, salt slides off its roof.\n6. 3.0 s: from Sal's side of the street, at the height of a hand, still: you lift the shutter, white steps behind you. Black. Keep exactly this frame: in H2 it comes back as picture number twenty."
+      "camera": "1. 3.5 s: your eyes, low at the open back door, the quay and its lamps go away backwards, men run out of the light.\n2. 2.0 s: close, your two hands on the edge of the door, white with salt, quite still; nothing is heard but the engine.\n3. 3.5 s: your eyes again: the roof lifts, a wall of light in the fog, the sound 0.8 s later, the van sways.\n4. 4.0 s: from behind the two seats through the windscreen: white grains, the wipers push them aside; in the mirror Rosa's eyes, on your hands.\n5. 4.0 s: outside, wide, the camera stands still: an empty crossing, the one light on the way, red as always (Rosa said so in H1), the white van alone, salt slides off its roof.\n6. 3.0 s: from a black window over the diner, still, the window frame dark at the edge: you from behind, both hands under the shutter, white boots, white steps from the curb. Black. Keep exactly this frame: in H2 it comes back as picture number twenty."
     }
   ],
   "texts": {
     "M2_U01": {"from": "UNKNOWN", "text": "One man counts the guns. Talk to him.", "when": "DOCKROAD: you stand on the road and the door of the van is shut"},
     "M2_U02": {"from": "UNKNOWN", "text": "Vargo calls him at two. Every night.", "when": "right after M2_U01"},
-    "M2_Y01": {"from": "YOU", "text": "im in", "when": "HALL: the door falls shut behind you"},
+    "M2_Y01": {"from": "YOU", "text": "im in", "when": "HALL: the door falls shut behind you, before scene rifles"},
     "M2_U03": {"from": "UNKNOWN", "text": "Open one crate. Tell me what is inside.", "when": "answer to M2_Y01"},
     "M2_Y02": {"from": "YOU", "text": "is that camera yours", "when": "HALL: you have looked at the guard camera for 1.5 s, once"},
     "M2_U04": {"from": "UNKNOWN", "text": "No. It needs light.", "when": "answer to M2_Y02"},
@@ -316,7 +322,7 @@
     "crate": {"title": "CRATE 9", "line": "Ten rifles. Not one bolt moves."},
     "pistol": {"title": "SILENCED PISTOL", "line": "A tag on it: FOR FRIDAY."},
     "ak": {"title": "THE CLEAN ONE", "line": "The one he shows Vargo."},
-    "tik": {"title": "Tik.", "line": ""}
+    "tik": {"title": "", "line": "Tik."}
   },
   "hints": {
     "fence": ["Hold CUT at the chain fence."],
@@ -324,28 +330,29 @@
     "lamp": ["The switch is on the wall beside the door.", "He works on it with his back to you."],
     "hall": ["Every lamp has a cord.", "The camera sees nothing in the dark.", "One crate has new nails."],
     "locker": ["Shoot out the lamp over the stairs."],
-    "office": ["Put the phone on the desk.", "Keep your hand on the receiver."],
+    "office": ["Put the phone on the desk.", "Hold until the fifth ring, then decide."],
     "cage": ["Hold each charge until its light is red."],
     "night": ["The clock runs faster now."],
     "quay": ["The van is at the end of the quay.", "Move when they reload."],
     "van": ["Pull the door."]
   },
   "papers": {
-    "boots": {"title": "THE STAIRS", "kind": "note", "lines": ["31 white steps on my stairs today.", "Please knock out your boots.", "All of you.", "C."]},
-    "list": {"title": "THE CRATE LIST", "kind": "list", "lines": ["1   10 rifles   FOR FRIDAY   7", "2   10 rifles   FOR FRIDAY   4", "3   10 rifles   FOR FRIDAY   6", "4   10 rifles   FOR FRIDAY   3", "5   10 rifles   FOR FRIDAY   8", "6   10 rifles   FOR FRIDAY   5", "7   10 rifles   FOR FRIDAY   6", "8   10 rifles   FOR FRIDAY   6", "9   10 rifles   FOR FRIDAY   0", "10   10 rifles   FOR FRIDAY   5", "11   10 rifles   FOR FRIDAY   7", "12   10 rifles   FOR FRIDAY   3", "120   they all work", "(small, below the paper:) The last numbers are in pencil. Together: 60."]},
-    "brother": {"title": "BROTHER", "kind": "photo", "lines": ["BROTHER", "week 1   6 pictures   120   paid", "week 2   7 pictures   140   paid", "week 3   6 pictures   120", "Sunday, noon", "(small, below the envelope:) Nineteen times your back."]},
-    "photo2": {"title": "AT HIS DOOR", "kind": "photo", "lines": ["HE WAVED."]}
+    "boots": {"title": "THE STAIRS", "kind": "note", "lines": ["31 white steps on my stairs today.", "Please knock the salt off your boots.", "All of you.", "C."], "font": "Kalam", "where": "LOCKER, on the wall beside the door to the iron stairs", "look": "a sheet of office paper under tape, small straight letters, over one corner a white boot print"},
+    "shift": {"title": "NIGHT SHIFT", "kind": "list", "lines": ["SATURDAY", "Goyo   ok", "Rulo   ok", "Tito", "Chuy   ok", "Nacho   ok", "Beto", "Beni   ok", "Tavo   ok"], "font": "IndieFlower", "where": "LOCKER, on the notice board", "look": "a printed form, eight names, behind six of them an ok, behind Tito and Beto nothing"},
+    "list": {"title": "THE CRATE LIST", "kind": "list", "lines": ["1   10 rifles   FOR FRIDAY   7", "2   10 rifles   FOR FRIDAY   4", "3   10 rifles   FOR FRIDAY   6", "4   10 rifles   FOR FRIDAY   3", "5   10 rifles   FOR FRIDAY   8", "6   10 rifles   FOR FRIDAY   5", "7   10 rifles   FOR FRIDAY   6", "8   10 rifles   FOR FRIDAY   6", "9   10 rifles   FOR FRIDAY   0", "10   10 rifles   FOR FRIDAY   5", "11   10 rifles   FOR FRIDAY   7", "12   10 rifles   FOR FRIDAY   3", "120   they all work"], "below": "The last numbers are in pencil. Together: 60.", "font": "Kalam", "where": "OFFICE, under the desk lamp, where he was writing; TAKE sets crateList", "look": "a form with twelve rows, FOR FRIDAY stamped on every one, the last column small and in pencil; crate 9 is the one you opened"},
+    "brother": {"title": "BROTHER", "kind": "photo", "lines": ["BROTHER", "week 1   6 pictures   120   paid", "week 2   9 pictures   180   paid", "week 3   4 pictures   80", "Sunday, noon"], "below": "Nineteen times your back.", "font": "Kalam", "where": "OFFICE, in the tray on the desk", "look": "a brown envelope, BROTHER in the block letters of photo2, the sums in Conta's small hand", "picture": "Nineteen small prints from across the street, number and time on each (paper nineteen of H2): the first in the ash, then rain, the shutter, always your back."},
+    "photo2": {"title": "AT HIS DOOR", "kind": "photo", "lines": ["HE WAVED."], "font": "PermanentMarker", "where": "the last picture in the envelope", "look": "older than the others, soft corners; the words stand on the back in block letters", "picture": "From across the street, by day: Marco in the door of his shop, one hand up, looking straight into the lens. The crooked sign over him."}
   },
   "beats": [
     {
       "id": "fence",
       "area": "DOCKROAD",
       "start": "mission start, 01:15, black with a running engine",
-      "play": "You sit beside Rosa and can look round (scene van_in; look at the sticker for its caption). OPEN the door, walk to the chain fence, the two messages come on the way. CUT it with Marco's bolt cutters, HOLD 1.5 s. Straight ahead, over the heaps, burns the lamp of the only door.",
+      "play": "You sit beside Rosa and can look round (scene rosa_radio; look at the sticker for its caption). OPEN the door, walk to the chain fence, the two messages come on the way. CUT it with Marco's bolt cutters, HOLD 1.5 s. Straight ahead, over the heaps, burns the lamp of the only door.",
       "men": [
         {"who": "ROSA", "kind": "Actor", "at": "at the wheel", "does": "Drives away without lights when you are through the fence."}
       ],
-      "scenes": ["van_in"],
+      "scenes": ["rosa_radio"],
       "texts": ["M2_U01", "M2_U02"],
       "objective": "1",
       "checkpoint": "FENCE",
@@ -358,9 +365,9 @@
       "id": "salt",
       "area": "SALTYARD",
       "start": "enter SALTYARD",
-      "play": "Six heaps as high as a man, boards laid between them. Upright on salt you are heard (noise 24, the first step brings the caption salt), crouched or on the boards you are not. Scene goyo teaches the ear: he hums, he works; the hum stops for 3 s, he listens. Way 1: the boards, behind GOYO's back. Way 2: behind the loader, darker, one gap without a board that you cross crouched.",
+      "play": "Six heaps as high as a man, boards laid between them. Upright on salt you are heard (noise 24, the first step brings the caption salt), crouched or on the boards you are not. Scene goyo teaches the ear while you are still behind heap 1: he hums, he works; the hum stops for 3 s, he listens. Way 1: the boards, behind GOYO's back while he carries. Way 2: behind the loader, darker, one gap without a board that you cross crouched.",
       "men": [
-        {"who": "GOYO", "kind": "Street", "at": "on the boards between heaps 3 and 4", "does": "Four strokes with the shovel, then the next board; every 20 to 30 s the hum stops and he listens 3 s. No gun: he calls the others."},
+        {"who": "GOYO", "kind": "Street", "at": "between the pallet at heap 3 and the loader", "does": "Carries a sack to the loader, puts it down, walks back with empty hands, 24 s; every 20 to 30 s the hum stops and he listens 3 s. No gun: he calls the others."},
         {"who": "M2_1", "kind": "Gunman", "at": "at the loader, phone in the left hand, small torch", "does": "Stands 14 s, walks on the salt round heap 5 and back: you hear him before you see him. Voice V1."}
       ],
       "scenes": ["goyo"],
@@ -393,11 +400,11 @@
       "id": "hall",
       "area": "HALL",
       "start": "enter HALL",
-      "play": "Three lanes between crate racks, over each a lamp on a cord. From the door you hear scene rifles, then the men part. PULL a cord from 3 studs: dark, the nearest man comes and works 4 s with his back to you. Lane 1 is long and easy; lane 3 is short and hard: lamp, guard camera and man together. In a beam you have 2 s, in the dark the camera is blind. All lanes end at crate 9, new nails in old wood: OPEN it (must): brown rifles, your hand pulls one bolt and it does not move, salt in the grease.",
+      "play": "Three lanes between crate racks, over each a lamp on a cord. From the door you hear scene rifles (it waits until the two messages are through), then the men part. PULL a cord from 3 studs: dark, the nearest man comes and works 4 s with his back to you. Lane 1 is easy, lane 3 hard: lamp, guard camera and man together, but it leads straight to the crate. In a beam you have 2 s, in the dark the camera is blind. All three lanes meet at the foot of the iron stairs. There stands crate 9, new nails in old wood: OPEN it (must): brown rifles, your hand pulls one bolt and it does not move, salt in the grease.",
       "men": [
-        {"who": "M2_3", "kind": "Soldier", "at": "end of lane 1, torch", "does": "After the talk lane 1, 22 s there and back. Voice V3."},
-        {"who": "M2_4", "kind": "Soldier", "at": "lane 3, torch, under the guard camera", "does": "10 s there, 10 s back, 5 s still under his lamp. Voice V4."},
-        {"who": "M2_5", "kind": "Soldier", "at": "end of lane 1, torch", "does": "After the talk lane 2, 26 s, stands 5 s with his back to lane 1. Voice V5."}
+        {"who": "M2_3", "kind": "Soldier", "at": "25 studs into lane 1, torch", "does": "The young one. After the talk lane 1, 22 s there and back. In a fight his rifle sticks after the first burst, 2.5 s at the bolt. Voice V6."},
+        {"who": "M2_4", "kind": "Soldier", "at": "lane 3, torch, under the guard camera", "does": "10 s there, 10 s back, 5 s still under the camera with his face up. Voice V3."},
+        {"who": "M2_5", "kind": "Soldier", "at": "beside M2_3, torch", "does": "The old one. After the talk lane 2, 26 s, stands 5 s with his back to lane 1. Voice V5."}
       ],
       "scenes": ["rifles"],
       "texts": ["M2_Y01", "M2_U03", "M2_Y02", "M2_U04", "M2_Y03", "M2_U05"],
@@ -412,43 +419,43 @@
       "id": "locker",
       "area": "LOCKER",
       "start": "enter LOCKER with flag crate",
-      "play": "Six lockers with names on tape, one without: in it hangs the silenced pistol. TAKE, caption pistol. By the door Conta's sign (READ boots, if you like). Outside the iron stairs, M2_6 under the stair lamp. The new pistol reaches lamps up to 60 studs away and nobody hears it: shoot the lamp, he goes to it, you go up past him or take him.",
+      "play": "Six lockers, five with names on tape. In the sixth hangs the silenced pistol: TAKE, caption pistol. On the board the night shift, by the door Conta's sign (READ shift and boots, if you like). Outside the iron stairs, M2_6 under the stair lamp. The new pistol reaches lamps up to 60 studs away and nobody hears it: shoot the lamp, he goes to it, you go up past him or take him. Without a shot it works too: behind his back, while he walks his six steps up.",
       "men": [
-        {"who": "M2_6", "kind": "Soldier", "at": "on the landing of the iron stairs, under the stair lamp", "does": "Six steps down, six steps up, 18 s; to his lamp when it breaks, 4 s, his back to the stairs. Voice V6."},
+        {"who": "M2_6", "kind": "Soldier", "at": "on the landing of the iron stairs, under the stair lamp", "does": "Rulo. Six steps down, six steps up, 18 s; to his lamp when it breaks, 4 s, his back to the stairs. Voice V4."},
         {"who": "NEPHEW", "kind": "Actor", "at": "behind the closed door beside the office", "does": "Only his voice and the radio; it covers crouched steps on the iron."}
       ],
-      "scenes": ["radio"],
+      "scenes": ["turn_down"],
       "texts": ["M2_Y04", "M2_U06"],
       "objective": "2",
       "checkpoint": "LOCKER",
       "music": "QUIET",
       "ends": "stair top",
-      "flags": ["sets quietGun", "sets broke_stairs"],
-      "fail": "Without the pistol the stair lamp can only be passed in his 6 steps up. Down: LOCKER."
+      "flags": ["sets quietGun", "sets broke_stairs", "sets loud"],
+      "fail": "Seen: he shoots down the stairs and the hall comes, flag loud. Down: LOCKER."
     },
     {
       "id": "office",
       "area": "OFFICE",
       "start": "OPEN the office door: the ship's engine is gone, only wind in the tin roof",
-      "play": "Scene conta (after a loud hall: conta_loud first). You keep control, your hands decide: PUT DOWN, HOLD, LET GO or HOLD ON. When both are gone: TAKE the envelope (scene wave, papers brother and photo2). Where he was writing lies the crate list (READ, if you like). Then the way to the cage is open.",
+      "play": "Scene conta (after a loud hall: conta_loud first). You keep control, your hands decide: PUT DOWN, HOLD, LET GO or HOLD ON. When both are gone: TAKE the envelope (scene he_waved, papers brother and photo2). Where he was writing lies the crate list: TAKE it if you like, then it hangs on the board in H2. Objective 3 comes when the nephew's door has shut.",
       "men": [
-        {"who": "CONTA", "kind": "Actor", "at": "at the desk, his back to the door", "does": "Nothing can hurt him. Walks away and he follows with his eyes and waits."},
+        {"who": "CONTA", "kind": "Actor", "at": "at the desk, his back to the door", "does": "Nothing can hurt him. If you walk away he follows you with his eyes and waits."},
         {"who": "NEPHEW", "kind": "Actor", "at": "behind the thin wall", "does": "Two feet in the light under the door, a voice; you never see him near."}
       ],
-      "scenes": ["conta", "conta_loud", "wave"],
+      "scenes": ["conta", "conta_loud", "he_waved"],
       "texts": ["M2_Y05", "M2_U07"],
       "objective": "2",
       "checkpoint": "OFFICE",
       "music": "SILENCE, wind in the tin roof",
       "ends": "both gone and the envelope taken",
-      "flags": ["reads loud", "sets heldRing", "sets photo2"],
+      "flags": ["reads loud", "sets heldRing", "sets photo2", "sets crateList", "sets cageKey"],
       "fail": "Words can be skipped, the hands not. Point a gun at him: it sinks by itself. Leave the room: the phone rings on, the count waits."
     },
     {
       "id": "cage",
       "area": "CAGE",
-      "start": "enter CAGE with his key",
-      "play": "Wire mesh, crates on three sides, a rifle rack. Three crates take a charge: HOLD 1.5 s, flat side on the wood, until the light is red. The first one starts to tick, the second ticks against it, after the third the clock on the screen says 4:00. From the rack TAKE the AK, caption ak: all the others are brown.",
+      "start": "UNLOCK the wire door with Conta's key, HOLD 0.8 s",
+      "play": "Crates on three sides behind wire. Three of them take a charge: HOLD 1.5 s, flat side on the wood, until the light is red. The first one starts to tick, the second ticks against it, after the third the clock on the screen says 4:00. Over the third crate hangs a rifle rack: TAKE the AK, caption ak, all the others are brown.",
       "men": [],
       "scenes": [],
       "texts": ["M2_Y06", "M2_U08"],
@@ -457,45 +464,44 @@
       "music": "ticking",
       "ends": "third charge",
       "flags": ["sets charge1 charge2 charge3", "sets ak"],
-      "fail": "Hand off too early: the light goes out, once more. Clock at zero in any later beat: black, back to CAGE."
+      "fail": "Let go too early: the light goes out and you hold it again. Clock at zero in any later beat: black, back to CAGE."
     },
     {
       "id": "night",
       "area": "HALL",
-      "start": "leave CAGE by the gallery, 14 studs over the hall",
-      "play": "You walk along the gallery and see below how Conta and the nephew pass the men at the truck (scene night). He could give you away. Then the big switch, your own dark is over, and the clock jumps: he said they run fast. Down the far stairs to the gate; under the racks there is still shadow.",
+      "start": "all three are red, you come out on the gallery, 14 studs over the hall",
+      "play": "You walk along the gallery and see below how Conta and the nephew pass the men at the truck (scene conta_night). He could give you away. If GOYO is alive, his four notes go away along the road: he goes home when Conta goes. Then the big switch, your own dark is over, and the clock jumps from whatever it says to 1:20: Conta said they run fast. Whoever you left standing in the hall sees again. Down the far stairs to the gate; under the racks there is still shadow.",
       "men": [
         {"who": "M2_7", "kind": "Soldier", "at": "in the open gate, beside the truck", "does": "Stands, speaks to Conta, looks into the dark hall. Voice V7."},
         {"who": "M2_8", "kind": "Soldier", "at": "at the main switch beside the gate", "does": "Leans, throws the switch, comes in with his rifle up. Voice V8."},
-        {"who": "CONTA", "kind": "Actor", "at": "from the stairs through the gate", "does": "Walks past them, not fast, and is gone. Alone past an empty truck if it was loud."},
-        {"who": "NEPHEW", "kind": "Actor", "at": "beside Conta", "does": "One earphone in, looks at the floor."},
-        {"who": "GOYO", "kind": "Actor", "at": "three steps behind them", "does": "Only if he is alive: walks home with them, humming."}
+        {"who": "CONTA", "kind": "Actor", "at": "down the far stairs and through the gate", "does": "Walks past them, not fast, and is gone. Alone past an empty truck if it was loud."},
+        {"who": "NEPHEW", "kind": "Actor", "at": "beside Conta", "does": "One earphone in, looks at the floor."}
       ],
-      "scenes": ["night"],
+      "scenes": ["conta_night"],
       "texts": [],
       "objective": "4",
       "checkpoint": null,
       "music": "ticking, faster",
       "ends": "enter QUAY",
-      "flags": ["sets power_all", "reads loud"],
+      "flags": ["clears every dark_ flag", "reads loud"],
       "fail": "A shot from the gallery: switch and jump come at once, the two fight from the truck, Conta and the nephew run. Down: CAGE."
     },
     {
       "id": "quay",
       "area": "QUAY",
-      "start": "enter QUAY, 1:20 on the clock",
-      "play": "Out. Now., then two honks from the far end: that is the way. 60 studs to the van. Low along the water from bollard to bollard, or straight past the truck with the AK. Two shoot from the truck, two come along the wall after 10 s; never more than three shoot at once. The edge of the quay stops you, nobody falls into the water.",
+      "start": "enter QUAY, 1:20 on the clock; whoever is left in the yard and the hall is cleared",
+      "play": "The message, then two honks and two blinks of headlights from the far end: that is the way. 60 studs to the van. Low along the water from bollard to bollard, or straight past the truck with the AK. Two shoot from the truck, two come along the wall after 10 s; never more than three shoot at once. Every second rifle here is rust: after the first burst it sticks and the man pulls at the bolt for 2.5 s; yours is the clean one. At 0:20 one of them hears the ticking and they all run, past you, along the water: nobody shoots any more. The edge of the quay stops you, nobody falls in.",
       "men": [
-        {"who": "M2_9", "kind": "Soldier", "at": "behind the truck", "does": "Shoots from cover. Voice V1."},
+        {"who": "M2_9", "kind": "Soldier", "at": "behind the truck", "does": "Shoots from cover. His rifle sticks. Voice V1."},
         {"who": "M2_10", "kind": "Soldier", "at": "behind the truck", "does": "Shoots from cover, goes round to the water side. Voice V2."},
-        {"who": "M2_11", "kind": "Soldier", "at": "along the wall, 10 s later", "does": "Comes in short runs. Voice V3."},
-        {"who": "M2_12", "kind": "Soldier", "at": "along the wall, 10 s later", "does": "Stays at the pallets, keeps you low. Voice V4."},
-        {"who": "M2_13", "kind": "Soldier", "at": "out of a car behind the truck, after 15 s", "does": "Only with heldRing. Shouts first, then shoots. Voice V5."},
-        {"who": "M2_14", "kind": "Soldier", "at": "out of the same car", "does": "Only with heldRing. Voice V6."},
+        {"who": "M2_11", "kind": "Soldier", "at": "along the wall, 10 s later", "does": "Comes in short runs. His rifle sticks. Voice V3."},
+        {"who": "M2_12", "kind": "Soldier", "at": "along the wall, 10 s later", "does": "Stays at the pallets, keeps you low; at 0:20 he hears the ticking. Voice V6."},
+        {"who": "M2_13", "kind": "Soldier", "at": "out of a car behind the truck, after 15 s", "does": "Only with heldRing. Shouts first, then shoots. Voice V4."},
+        {"who": "M2_14", "kind": "Soldier", "at": "out of the same car", "does": "Only with heldRing. His rifle sticks. Voice V5."},
         {"who": "M2_15", "kind": "Soldier", "at": "from the gate, when M2_7 and M2_8 are down", "does": "Only with memoRan. Voice V7."},
-        {"who": "M2_16", "kind": "Soldier", "at": "from the gate, beside him", "does": "Only with memoRan. Voice V8."}
+        {"who": "M2_16", "kind": "Soldier", "at": "from the gate, beside him", "does": "Only with memoRan. His rifle sticks. Voice V8."}
       ],
-      "scenes": ["shouts"],
+      "scenes": ["quay_shouts"],
       "texts": ["M2_U09"],
       "objective": "4",
       "checkpoint": "QUAY",
@@ -508,11 +514,11 @@
       "id": "van",
       "area": "QUAY",
       "start": "you are at the open back door of the van",
-      "play": "CLIMB in, the men stay behind: the clock is nearly down and they run. PULL the door, it sticks (scene door), so you see it all: the film, 20 s (scene snow). Black at your own shutter, end screen.",
+      "play": "CLIMB in: whoever still shoots hears the ticking now and runs. PULL the door, it sticks (scene it_sticks), so you see it all: the film, 20 s (scene salt_snow). Black at your own shutter, end screen.",
       "men": [
-        {"who": "ROSA", "kind": "Actor", "at": "at the wheel, engine running", "does": "Two honks when you come out, drives when you pull the door."}
+        {"who": "ROSA", "kind": "Actor", "at": "at the wheel, engine running", "does": "She has driven in through the gate, they know the van. Two honks when you come out; she drives when you pull the door."}
       ],
-      "scenes": ["door", "snow"],
+      "scenes": ["it_sticks", "salt_snow"],
       "texts": [],
       "objective": "4",
       "checkpoint": null,

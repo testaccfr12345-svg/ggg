@@ -1,6 +1,6 @@
 -- light rain (the user wants it slight: no puddles, no water hitting the ground). It hangs on the camera: thin sheets, a few near drops. Never under a roof, there it falls in the opening
+-- How hard it rains: the map's list says how it begins (rain, times.<hour>.rain), the director's word rain x (Rain.set) wins from then on
 local Kit = require(script.Parent:WaitForChild("LookKit"))
-local Data = Kit.Data
 local Rain = {}
 
 local GREY = ColorSequence.new(Color3.fromRGB(150, 165, 190))
@@ -17,9 +17,10 @@ local SHEETS = {
 }
 local SLANT = math.tan(math.rad(4)) -- toward -x
 local DROP = CFrame.Angles(0, 0, math.rad(-4))
-local LITLAMPS = { S1 = 1, S2 = 1, A1 = 1, A2 = 1, K1 = 1, B1 = 1, Y1 = 1, HL = 1, HR = 1 }
+local LITLAMPS = { cobra = 16, barn = 8.6, head = 6, hang = 8.6 } -- kinds in whose light one sees it fall, how wide
 
-local want, now, speed = SLIGHT, SLIGHT, 0 -- how hard it rains
+local want, now, speed = 0, 0, 0 -- how hard it rains
+local asked = false -- the mission has said how hard it rains
 local inside, told = 0, -1
 local sheets, sheetLevel = {}, nil
 local drops, curtains, lit, water = {}, {}, {}, {}
@@ -100,7 +101,7 @@ function Rain.start()
 			}),
 		})
 	end
-	for _, c in Data.curtains do -- the rain you see from inside, in the opening
+	for _, c in Kit.Data.curtains do -- the rain you see from inside, in the opening
 		local flat = c[7] - c[6] < c[3] - c[2]
 		local long = math.max(c[3] - c[2], c[7] - c[6])
 		local n = math.ceil(long / 9)
@@ -129,7 +130,7 @@ function Rain.start()
 		table.insert(curtains, list)
 	end
 
-	-- water that runs down the shop pane
+	-- water that runs down a window
 	local function run(picture, clear, p0, p1, side, wide, long, fast, emission, reach)
 		local b = Kit.beam(picture, clear, "flat", {
 			FaceCamera = side == nil,
@@ -152,21 +153,27 @@ function Rain.start()
 		table.insert(water, b)
 		return b
 	end
-	run("Stream", 0.7, Vector3.new(40, 9.2, -59.85), Vector3.new(40, 1.8, -59.85), Vector3.xAxis, 17.6, 9, 0.05, 0.1, 60)
-	run("Stream", 0.85, Vector3.new(40, 9.2, -59.83), Vector3.new(40, 1.8, -59.83), Vector3.xAxis, 17.6, 9, 0.13, 0.1, 60)
+	for _, p in Kit.Data.panes do -- { x0, x1, y0, y1, z }: two layers at different speed
+		local x, wide = (p[1] + p[2]) / 2, p[2] - p[1]
+		run("Stream", 0.7, Vector3.new(x, p[4], p[5]), Vector3.new(x, p[3], p[5]), Vector3.xAxis, wide, 9, 0.05, 0.1, 60)
+		run("Stream", 0.85, Vector3.new(x, p[4], p[5] + 0.02), Vector3.new(x, p[3], p[5] + 0.02), Vector3.xAxis, wide, 9, 0.13, 0.1, 60)
+	end
 end
 
--- bright rain in the light of a lamp
+-- bright rain in the light of a lamp. Only outside
 function Rain.lamp(lamp)
-	if not LITLAMPS[lamp.id] or lit[lamp.id] then
+	local wide = LITLAMPS[lamp.kind]
+	if not wide or lit[lamp.id] or Kit.cover(lamp.x, lamp.y - 1, lamp.z) then
 		return
 	end
-	local x, y, z, wide = lamp.x, lamp.y - 0.4, lamp.z, lamp.kind == "cobra" and 16 or 8.6
-	local top = 2
+	local x, y, z = lamp.x, lamp.y - 0.4, lamp.z
 	if lamp.kind == "head" then -- upright, a little in front of the car
-		x, y, z, wide, top = x - 9, 5.2, z, 6, 6
+		x, y, z = x + lamp.dir.X * 9, y + 3.6, z + lamp.dir.Z * 9
 	end
-	local foot = Kit.ground(x, z) or 0
+	local foot, piece = Kit.floor(x, y, z)
+	if piece and piece.dry or y - foot < 3 then
+		return
+	end
 	local b = Kit.beam("RainLit", 0.66, "flat", {
 		Color = ColorSequence.new(lamp.color),
 		FaceCamera = true,
@@ -187,12 +194,25 @@ end
 ----------------------------------------------------------------- for others
 -- v 0 to 1, over so many seconds
 function Rain.set(v, seconds)
-	want = math.clamp(v, 0, 1) * SLIGHT
+	asked = true
+	want = math.clamp(tonumber(v) or 0, 0, 1) * SLIGHT
 	speed = seconds and seconds > 0 and math.abs(want - now) / seconds or 1e3
 end
 
+function Rain.base(v) -- what the list of the map says, as long as the mission has said nothing
+	if not asked then
+		want = math.clamp(v, 0, 1) * SLIGHT
+		now = want
+	end
+end
+
+function Rain.forget() -- another map
+	asked = false
+	want, now = 0, 0
+end
+
 function Rain.ground(p)
-	local y, piece = Kit.ground(p.X, p.Z)
+	local _, piece = Kit.ground(p.X, p.Z, p.Y)
 	if not piece or piece.dry then
 		return "dry"
 	end

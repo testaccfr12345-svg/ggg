@@ -1,4 +1,5 @@
--- plays the part LAB (client). workspace attribute Run_ = "walk" (start to the menu after LAB2) | "falls" (a fall at every checkpoint) | "pause" | "quit" (quit and CONTINUE at every checkpoint) | "lost" (the clock runs out: back to an earlier checkpoint)
+-- runs: walk falls pause quit lost again
+-- plays the part LAB (client). workspace attribute Run_ = "walk" (start to the menu after LAB2) | "falls" (a fall at every checkpoint) | "pause" | "quit" (quit and CONTINUE at every checkpoint) | "lost" (the clock runs out: back to an earlier checkpoint) | "again" (AGAIN on the end screen)
 -- MissionClient does the talking with the director, the bot walks, uses and looks. "WRONG ..." = something is not as it has to be: tests/run.py counts them
 local RS = game:GetService("ReplicatedStorage")
 local player = T.plr()
@@ -15,18 +16,11 @@ local function flag(name) local m = map() return m and m:GetAttribute("F_" .. na
 local function wait4(fn, seconds, what) local e = os.clock() + (seconds or 10) while not fn() do task.wait() check() if os.clock() > e then wrong("never came:", what) return false end end return true end
 local function is(what, a, b) if a ~= b then wrong(what, "is", tostring(a), "must be", tostring(b)) end end
 local function walk(...) for _, p in { ... } do local e = os.clock() + 25 while true do check() local d = (Vector3.new(p[1], 0, p[2]) - T.root().Position) * Vector3.new(1, 0, 1) if d.Magnitude < 1.3 then break end player:Move(d.Unit) game:GetService("RunService").RenderStepped:Wait() if os.clock() > e then wrong("does not get to", p[1], p[2], "stands at", tostring(T.root().Position)) break end end end player:Move(Vector3.zero) end
-local Places, Loot = require(RS:WaitForChild("Places")), require(RS:WaitForChild("Loot"))
-local function step(id, go) -- a few steps nearer, as he would
-	local u = Places.uses()[id]
-	local lies = not (u and u.at) and Loot.spot(nil, id)
-	local at = u and u.at or lies and lies.Position
-	local d = at and (at - T.root().Position) * Vector3.new(1, 0, 1)
-	if d and d.Magnitude > 3.6 then local p = at - d.Unit * 2.6 go({ p.X, p.Z }) end
-end
-local function use(id, no) -- in the simulated world through the prompt that he would see (no = there must be none), in the engine straight to the director
-	if not no then step(id, walk) end
-	if _G.press then local ok, why = _G.press(id) if ok == (no == true) then wrong(no and "a word that should not be there:" or "no word on the screen for", id, why or "") end if ok or no then out("PRESS", id, tostring(ok)) nap(0.3) return end end
-	out("USE", id) if not no then remote:FireServer("use", id) end nap(0.3) end
+local function use(id, no) -- no = there must be no word for it now
+	local ok, why = U.use(id, not no and function(x, z) walk({ x, z }) end or nil)
+	check()
+	if ok == (no == true) then wrong(no and "a word that should not be there:" or "no word on the screen for", id, why or "") end
+	out("USE", id, tostring(ok)) nap(0.3) end
 local function tell(id) remote:FireServer("event", id) nap(0.15) end
 local function fall(who, how) out(who, "falls") ask:InvokeServer("fall", who, how) nap(0.2) end
 local function hurt() out("I FALL at", workspace:GetAttribute("Beat")) ask:InvokeServer("hurt") nap(30) wrong("no new try came") end
@@ -39,16 +33,23 @@ function P.yard()
 	look(Vector3.new(8, 6, 21)) wait4(function() return flag("sawSign") end, 5, "look:sign")
 	walk({ -20, 32 }, { 0, 34 }, { 20, 32 }, { 6, 30 }) wait4(function() return told["count:sides:2"] end, 3, "two boxes with one name")
 	walk({ -8, 40 }) ; game:GetService("ReplicatedStorage"):WaitForChild("Struck"):Fire(map().Props.Sheet, "step", Vector3.new(-8, 0.1, 40))
-	RS.Struck:Fire(map().Props.ParkedCar.Body, "bullet", Vector3.new(-26, 2, 43), -Vector3.zAxis)
+	local dog = map().Moving.DogDoor.Leaf local shut, moved, e = dog.CFrame, 0, os.clock() + 2.5
+	RS.Struck:Fire(map().Props.ParkedCar.Body, "bullet", Vector3.new(-26, 2, 43), -Vector3.zAxis) -- its alarm wakes the dog too
+	repeat task.wait() check() moved = math.max(moved, (dog.CFrame.LookVector - shut.LookVector).Magnitude) until os.clock() > e is("the dog shakes its door", moved > 0.003, true)
+	local fan, cam, can = map().Moving.Fan:FindFirstChild("Blade"), map().Props.Camera.Head, map().Props.Can
+	local was, saw = fan.CFrame, cam.CFrame T.look(Vector3.new(-30, 6, 30), 0.2) nap(0.3) local chain, sign = map().Props.Chain, map().Props.LooseSign local c0, tilt, e0 = chain.CFrame, 0, os.clock() + 5.5
+	repeat task.wait() check() tilt = math.max(tilt, math.abs(sign.CFrame.RightVector.Y)) until os.clock() > e0 is("the chain swings", (chain.CFrame.UpVector - c0.UpVector).Magnitude > 0.001, true) is("the sign knocks", tilt > 0.01, true)
+	walk({ -8, 34 }) is("the fan turns", (fan.CFrame.UpVector - was.UpVector).Magnitude > 0.01, true) is("the camera looks after him", (cam.CFrame.LookVector - saw.LookVector).Magnitude > 0.05, true)
+	RS.Struck:Fire(can, "bullet", can.Position, -Vector3.xAxis) nap(2.5) is("the can lies on the ground", can.Position.Y < 0.6, true)
 	walk({ 0, 25 }) end
 function P.room()
 	is("door shut", map().Moving.Door.Leaf.CanCollide, true)
 	walk({ 0, 24 }) use("door1") nap(1.2) is("door open", map().Moving.Door.Leaf.CanCollide, false)
-	is("door turned", math.abs(map().Moving.Door.Leaf.Position.X) > 1.5, true)
+	is("door turned", math.abs(map().Moving.Door.Leaf.Position.X) > 1.5, true) is("its handle went along", (map().Moving.Door.Handle.Bar.Position - map().Moving.Door.Leaf.Position).Magnitude < 2.6, true)
 	walk({ 0, 14 }, { 6, 12 }) use("shutter1", true) -- the key is missing: no word
 	use("key") wait4(function() return player.Backpack:FindFirstChild("Knife") end, 3, "the knife") nap(0.3) is("the key is gone", map().Props.Key.LocalTransparencyModifier, 1)
 	use("box") nap(0.5) use("box") wait4(function() return told["count:boxes:2"] end, 3, "a box twice")
-	if _G.grip then step("valve", walk) _G.grip("valve", 0.4) nap(0.3) is("let go", flag("valve1"), nil) use("valve") is("held on", flag("valve1"), true) is("held to the end", flag("valve2"), true) end
+	U.step("valve", function(x, z) walk({ x, z }) end) if U.grip("valve", 0.4) then nap(0.3) is("let go", flag("valve1"), nil) use("valve") is("held on", flag("valve1"), true) is("held to the end", flag("valve2"), true) end
 	if not map():GetAttribute("T_S1") then use("S1") end walk({ -8, 17 }) ; -- found is found, also after a new try
 	 use("lever") use("cut") nap(1) is("rope fell", map().Moving.Rope.Position.Y < 2, true)
 	RS.Struck:Fire(map().Lights.Lamp.Glass, "bullet", Vector3.new(-10, 9, 5), Vector3.xAxis) wait4(function() return flag("broke_lamp1") end, 3, "the broken lamp")
@@ -92,16 +93,17 @@ local function on(what, a, b)
 			local s = {} for _, p in b.people do table.insert(s, p.who .. (p.seen and " saw" or "") .. (p.alive and " lives" or " down")) end
 			out(string.format("END %s %.0f s, falls %d, seen %d, papers %d of %d, after %s |", b.title, b.time, b.falls, b.seen, b.papers[1], b.papers[2], b.after and b.after.id or "-"), table.concat(s, ", "))
 			is("papers", b.papers[1], 1)
-			local book = ask:InvokeServer("book") is("done", book.done.LAB, true) is("fact", book.facts.paid, true) is("kept flag", book.facts.solved, true) is("side seen", book.facts.sawSide, true) is("secret with its part", book.secrets["LAB:S1"], true) is("photo with its part", book.photos["LAB:P1"], true)
+			local book = ask:InvokeServer("book") is("done", book.done.LAB, true) is("fact", book.facts.paid, true) is("kept flag", book.facts.solved, true) is("side seen", book.facts.sawSide, true) is("said nothing", book.facts.saidNothing, true) is("secret with its part", book.secrets["LAB:S1"], true) is("photo with its part", book.photos["LAB:P1"], true)
+			if KIND == "again" and ends == 1 then task.delay(1, function() out("AGAIN") remote:FireServer("restart", workspace:GetAttribute("Run")) end) return end
 			task.delay(1, function() out("NEXT") remote:FireServer("next") end)
-		elseif a == "menu" and ends > 0 then _G.DONE = true out("DONE") end
+		elseif a == "menu" and ends > 0 then _G.DONE = true out("DONE") ask:InvokeServer("done") end
 	elseif what == "beat" then
 		out("BEAT", a, b and "again" or "") plan += 1 count[a] = (count[a] or 0) + 1
 		if KIND == "quit" and not quits[a] and a ~= "one" then plan += 1 local my = plan task.delay(2.2, function() if plan == my then quit(a) end end) return end
 		local my, f = plan, R[a]
 		task.spawn(function() mine[coroutine.running()] = my nap(0.2) f(count[a]) end)
 	elseif what == "say" then saw[b] = true out("SAYS", typeof(a) == "Instance" and a.Name or "-", b)
-	elseif what == "do" then saw[a[1]] = true if a[1] == "count" then told["count:" .. a[2] .. ":" .. a[3]] = true end
+	elseif what == "do" then saw[a[1]] = true if a[1] == "count" then told["count:" .. a[2] .. ":" .. tostring(a[3])] = true end
 		local w = {} for _, v in ipairs(a) do table.insert(w, tostring(v)) end out("DO", table.concat(w, " "))
 		for k in pairs(a) do if type(k) ~= "number" then wrong("mixed table", k) end end
 	elseif what == "cp" then out("SAVED", a) elseif what == "secret" then out("FOUND", a, b) end

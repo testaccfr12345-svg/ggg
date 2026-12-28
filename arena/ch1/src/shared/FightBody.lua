@@ -18,7 +18,7 @@ local Fall = require(RS:WaitForChild("SoldierFall"))
 local Steps = require(RS:WaitForChild("Steps"))
 
 local V3, CF, ZERO, FLAT = Vector3.new, CFrame.new, Vector3.zero, Vector3.new(1, 0, 1)
-local sin, cos, exp, sqrt, min, max, abs, rad, pi, clamp = math.sin, math.cos, math.exp, math.sqrt, math.min, math.max, math.abs, math.rad, math.pi, math.clamp
+local sin, cos, exp, sqrt, min, max, rad, pi, clamp = math.sin, math.cos, math.exp, math.sqrt, math.min, math.max, math.rad, math.pi, math.clamp
 local at, smooth = Motion.at, Motion.smooth
 local WIDE = 29
 local FR, FL, BR, BL, SR, SL = 10, 13, 16, 19, 22, 25 -- places in the 29 numbers (FightClip)
@@ -866,7 +866,14 @@ function Body:fall(part, point, dir, power, vel)
 	self.act, self.goal, self.reel, self.slammed, self.arm, self.back = nil, nil, nil, nil, nil, nil
 	table.clear(self.pushes)
 	table.clear(self.hits)
-	self.falling = Fall.new(parts, vel or ZERO, { part = part or "head", point = point or parts.head.Position, dir = dir, power = power or 0.35 }, wall, math.random(1, 1e6))
+	local hit = { part = part or "head", point = point or parts.head.Position, dir = dir, power = power or 0.35 }
+	for _ = 1, 10 do -- a man I knock out falls away from me or to the side, never over my feet
+		self.falling = Fall.new(parts, vel or ZERO, hit, wall, math.random(1, 1e6))
+		local f = self.falling
+		if not f.overX or f.overX * dir.X + f.overZ * dir.Z > 0.1 then
+			break
+		end
+	end
 	self.mode, self.since, self.thud = "falls", 0, false
 end
 function Body:down(dt)

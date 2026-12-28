@@ -80,15 +80,18 @@ def source(file, i=None):
 
 # ---------------------------------------------------------------- into the store
 def there(i):
-    return store_file(i, "").exists() or any(STORE.glob(f"{i}.*"))
+    return any(store_file(i, x).exists() for x in ENDS)
 
 
 def store_file(i, ext):
     return STORE / f"{i}{ext}"
 
 
+ENDS = (".mesh", ".png", ".jpg", ".ogg", ".mp3", ".rbxm", ".rbxmx", ".fbx", "")
+
+
 def _clear(i, keep):
-    for ext in (".mesh", ".png", ".jpg", ".ogg", ".mp3", ".rbxm", ".rbxmx", ".fbx", ""):
+    for ext in ENDS:
         f = store_file(i, ext)
         if ext != keep and f.exists():
             f.unlink()
@@ -105,7 +108,9 @@ def put_plain(entry, f):
     elif entry["kind"] == "font":
         ext = ""  # the engine only finds fonts without an ending
     _clear(entry["id"], ext)
-    shutil.copyfile(f, store_file(entry["id"], ext))
+    tmp = STORE / f".{entry['id']}.{os.getpid()}"  # nobody may read half a file
+    shutil.copyfile(f, tmp)
+    os.replace(tmp, store_file(entry["id"], ext))
 
 
 def put_corners(entry, f):
@@ -226,14 +231,17 @@ def _hash(f):
     return hashlib.md5(f.read_bytes()).hexdigest()
 
 
-def fill(force=False):
-    """store = table + sources"""
+def fill(force=False, only=None):
+    """store = table + sources. only = names: just these (fast)"""
     STORE.mkdir(parents=True, exist_ok=True)
     t = Table()
     made_file = STORE / "made.json"
     made = json.loads(made_file.read_text()) if made_file.exists() and not force else {}
     bad, new = [], 0
     jobs = [(n, e) for n, e in t.d.items() if "/" not in n or e["file"].startswith(("tar:", "roblox"))]
+    if only is not None:
+        tops = set(only) | {n.split("/")[0] for n in only}
+        jobs = [(n, e) for n, e in jobs if n in tops]
 
     def work(job):
         n, e = job
@@ -271,19 +279,32 @@ def small():
     to.mkdir(exist_ok=True)
     mats = {str(e["id"]) for n, e in core.Table().d.items() if e["kind"] == "image" and re.search(r"_[CNRME]$", n)}
     have, want = {f.name for f in to.iterdir() if not f.name.startswith(".")}, set()
+    note = to / ".full"  # material pictures that are small already
+    full = set(note.read_text().split()) if note.exists() else set()
+    was = len(full)
     for f in STORE.iterdir():
+        if f.name.startswith("."):
+            continue
         want.add(f.name)
         g, st = to / f.name, f.stat()
-        if f.name in have and g.stat().st_mtime >= st.st_mtime:
+        shrink = f.suffix in (".png", ".jpg") and f.stem in mats
+        if f.name in have and g.stat().st_mtime >= st.st_mtime and not (shrink and g.stat().st_ino == st.st_ino and f.name not in full):
             continue
         tmp = to / f".{f.name}.{os.getpid()}"
-        if f.suffix == ".png" and f.stem in mats:
+        if shrink:
             from PIL import Image
-            im = Image.open(f)
-            if max(im.size) > 256:
+            try:
+                im = Image.open(f)
+                im.load()
+            except (OSError, SyntaxError, ValueError):  # somebody is writing it right now
+                continue
+            if max(im.size) <= 256:
+                full.add(f.name)
+            else:
                 k = 256 / max(im.size)
                 im = im.convert("RGBA" if "A" in im.getbands() or "transparency" in im.info else "RGB")
-                im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.BOX).save(tmp, "PNG", compress_level=1)
+                im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.BOX)
+                im.save(tmp, "PNG", compress_level=1) if f.suffix == ".png" else im.save(tmp, "JPEG", quality=90)
         if not tmp.exists():
             try:
                 os.link(f, tmp)
@@ -292,18 +313,29 @@ def small():
         os.replace(tmp, g)
     for n in have - want:
         (to / n).unlink(missing_ok=True)
+    if len(full) > was:
+        note.write_text(" ".join(sorted(full)))
     return to
+
+
+def remove(name):
+    """out of the table and the store, a model with all its meshes"""
+    with Table() as t:
+        for n in [k for k in t.d if k == name or k.startswith(name + "/")]:
+            _clear(t.d[n]["id"], None)
+            del t.d[n]
 
 
 def missing(names=None):
     t = Table()
     out = []
+    have = {x.name.split(".")[0] for x in STORE.iterdir()} if STORE.exists() else set()  # one look at the folder, not one for every asset
     for n, e in t.d.items():
         if names is not None and n not in names:
             continue
         if e["kind"] == "model" and e.get("meshes"):
             continue
-        if not there(e["id"]):
+        if str(e["id"]) not in have:
             out.append(n)
     return out
 
@@ -351,11 +383,8 @@ def main():
         print("nothing is missing" if not m else f"{len(m)} missing: " + ", ".join(m[:60]))
         sys.exit(1 if m else 0)
     elif a.do == "remove":
-        with Table() as t:
-            for n in [x for x in t.d if x == a.name or x.startswith(a.name + "/")]:
-                _clear(t.d[n]["id"], None)
-                del t.d[n]
-                print("removed", n)
+        remove(a.name)
+        print("removed", a.name)
 
 
 if __name__ == "__main__":

@@ -182,9 +182,14 @@ def writer_concrete(o):
         it = []; R = RX(SL); up = lambda t, y=0: Vector((0, RISE * t, RL / 2 - RL * t)) + R @ Vector((0, y, 0))
         for i in range(4):
             p = up((i + .5) / 4); it.append((o['RampStrip'], place(0, p.y, p.z, rot=R)))
-            for sg in (-1, 1): k = up((i + .5) / 4, -.02); it += [(o['RampKerb'], place(sg * 6.6, k.y, k.z, rot=R)), (o['RampSide'], sheared(sg, i)), (o['RampUnder'], place(sg * 3.5, up((i + .5) / 4).y - 1.2, p.z, rot=R))]
+            for sg in (-1, 1): it += [(o['RampKerb'], slope(sg * 6.6, i, -.02)), (o['RampSide'], sheared(sg, i)), (o['RampUnder'], place(sg * 3.5, up((i + .5) / 4).y - 1.2, p.z, rot=R))]
         j = copies(it, 'gr'); soft(j); write('GarageRamp', {'Ramp': (j, S)}, colliders=[], pivot='middle of the foot: goes up to -z, foot at z +10, top (y 5) at z -10', tags=[], attrs={'Kind': 'concrete', 'Wedge': '14 x 5 x 20'}, note='14 wide, 20 long, 5 up (14 degrees), slab 1.2 thick. Collision: one Wedge part 14 x 5 x 20 plus two kerbs 0.8 wide 0.5 high at x +-6.6; two ramps in a row = one floor of 10')
     if want('WheelStop'): write('WheelStop', {'Stop': (cp([('WheelStop', place())], 'ws'), S)}, colliders=[((0, .23, 0), (5.4, .46, .64))], tags=['Prop'], attrs={'Kind': 'concrete'}, shadow=False)
+
+
+def slope(x, i, lift=0):
+    """piece with a height follows the slope, its ends stay upright"""
+    A = Matrix(((1, 0, 0), (0, 1, -RISE / HY), (0, 0, RL / HY))); return Matrix.Translation(P(x, RISE * (i + .5) / 4 + lift, RL / 2 - RL * (i + .5) / 4)) @ (CONV @ A @ CONV.inverted()).to_4x4()
 
 
 def sheared(sg, i):

@@ -10,7 +10,7 @@ BL = [m for m in sys.argv[1:] if m != 'paint'] or len(sys.argv) < 2
 if BL: from kit import *
 OLD = os.environ.get('OLD_CAR', '/tmp/claude-0/s/397983799441/scratchpad/hit/m1/build/maps/alley2/things/parts/Sedan.blend'); PIC = os.environ.get('OLD_PICTURES', '/tmp/claude-0/s/397983799441/scratchpad/maps_tools/up/assets/upload')
 AX, WR, WX = (-4.45, 4.35), 1.05, 2.42; DZ = (-2.52, .50, 3.36)
-GOAL = {'Body': 1010, 'DoorF': 330, 'DoorR': 300, 'Inside': 150, 'Head': 60, 'Tail': 52, 'Wheel': 300, 'WinF': 30, 'WinR': 44, 'WinQ': 36, 'GlassF': 52, 'GlassB': 44}
+GOAL = {'Body': 1010, 'DoorF': 330, 'DoorR': 300, 'Inside': 150, 'Head': 60, 'Tail': 52, 'Wheel': 300, 'WinF': 32, 'WinR': 64, 'WinQ': 64, 'GlassF': 56, 'GlassB': 40}
 
 
 def slim(o, goal, angle=4.):
@@ -45,7 +45,7 @@ def paint():
     k = np.clip(g / mid, .25, 3.); new = lin((26, 33, 31)) * (k ** .9)[:, None]; P = c.P; new += (lin((104, 100, 92)) - new) * (np.clip(step(-P[:, 1], -2.5, -.9) * (.15 + 1.0 * c.fbm(1.6, 5, 5, .6)), 0, .85) * .7)[:, None]; new += (lin((82, 86, 86)) - new) * (step(c.N[:, 1], .4, .95) * .16)[:, None]
     d = np.isin(T.obj[i], [T.objs.index('DoorR')]); new[d] += (lin((74, 76, 77)) * k[d][:, None] - new[d]) * .85; C[i] = new * (1 - far[:, None]) + q * .8 * far[:, None]; out = lin(im) * .55; out[T.ok] = C
     # pixels outside of the charts take the colour of the next one inside
-    ind = nd.distance_transform_edt(~T.ok, return_distances=False, return_indices=True); out = out[ind[0], ind[1]]; Image.fromarray((np.clip(srgb(out), 0, 1) * 255 + .5).astype(np.uint8)).save(f'{TEX}/DK_Saloon_C.png', optimize=True); base.put_textures('DK_Saloon', {'C': 'tex/DK_Saloon_C.png', 'N': 'old:M1T_Sedan_N.png', 'R': 'old:M1T_Sedan_R.png'}); print('painted DK_Saloon_C', mid, ref)
+    ind = nd.distance_transform_edt(~T.ok, return_distances=False, return_indices=True); out = out[ind[0], ind[1]]; Image.fromarray((np.clip(srgb(out), 0, 1) * 255 + .5).astype(np.uint8)).save(f'{TEX}/DK_Saloon_C.png', optimize=True); base.put_textures('DK_Saloon', {'C': 'tex/DK_Saloon_C.png', 'N': 'asset:M1T_Sedan_N', 'R': 'asset:M1T_Sedan_R'}); print('painted DK_Saloon_C', mid, ref)
 
 
 def write_():

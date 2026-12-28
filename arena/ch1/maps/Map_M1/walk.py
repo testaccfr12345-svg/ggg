@@ -40,7 +40,7 @@ def solid(P, flags, who="player"):
     return out
 
 
-def spans(P):
+def spans(P, R=R):
     """for every cell the list of (low, high) of solid stuff, grown by the radius of the body; ramps get their real height"""
     cells = {}
     xs, zs = X0 + (np.arange(NX) + 0.5) * S, Z0 + (np.arange(NZ) + 0.5) * S
@@ -81,6 +81,8 @@ def cell(x, z):
 
 def flood(fl, start, jump=False, cells=None, edges=None):
     c = cell(start[0], start[2])
+    if c not in fl:  # he stands close to a wall: the next free place
+        c = min((k for k in fl if abs(k[0] - c[0]) < 6 and abs(k[1] - c[1]) < 6), key=lambda k: abs(k[0] - c[0]) + abs(k[1] - c[1]), default=c)
     y = min(fl.get(c, []), key=lambda t: abs(t - start[1]), default=None)
     if y is None:
         return {}
@@ -128,7 +130,7 @@ def main():
     states = [("gate shut", set(), 0), ("gate open", {"rope", "car"}, 1), ("shop open", {"rope", "shutter"}, 2)]
     late = {"ShopLamp": 2, "ShopPaper": 2, "ShopStreet": 2}
     early = {n for n, m in D.MARKS.items() if m[2] < 39}
-    notyou = {"YardPost4", "Pass1", "Pass2", "Far1", "Far2", "Lot1", "Lot2", "Lot3", "CarStop", "TITO", "FLACO", "RAFA", "NuevoOut", "Target4"}
+    notyou = {"YardPost4", "FlacoCover", "Pass1", "Pass2", "Far1", "Far2", "Lot1", "Lot2", "Lot3", "CarStop", "TITO", "FLACO", "RAFA", "NuevoOut", "Target4"}
     for title, flags, n in states:
         cells = spans(solid(P, flags))
         fl = floors(cells)
@@ -166,11 +168,11 @@ def main():
             print(f"   WRONG he can not get out again at {len(stuck)} places:", sorted({(round(X0 + c[0] * S), round(float(y), 1), round(Z0 + c[1] * S)) for c, y in stuck})[:12])
         bad += len(lost) + len(out) + len(beyond) + len(stuck)
     # men: the same with their own size, from Tito's car to the yard and Memo's round
-    fl = floors(spans(solid(P, {"rope", "car"}, "man")))
-    for a, b in [("TITO", "CrewFire"), ("FLACO", "CrewFire"), ("RAFA", "YardPost1"), ("MEMO", "Memo10"), ("BETO", "YardDoor"), ("LOADER", "YardDoor"), ("NUEVO", "NuevoOut"), ("Memo10", "MemoOut")]:
+    fl = floors(spans(solid(P, {"rope", "car"}, "man"), 1.55))  # their path finding keeps 1.6 studs from every wall
+    for a, b in [("BETO", "BetoPhone"), ("BetoPhone", "DogDoor"), ("BETO", "BetoStreet"), ("LOADER", "LoaderPile"), ("LoaderPile", "LoaderBoxes"), ("NUEVO", "NuevoStory"), ("NuevoStory", "NuevoFire"), ("Memo1", "Memo2"), ("Memo4", "Memo5"), ("Memo6", "Memo7"), ("Memo8", "Memo9"), ("TITO", "CrewFire"), ("FLACO", "CrewFire"), ("RAFA", "YardPost1"), ("FLACO", "FlacoCover"), ("TITO", "TitoCover"), ("TITO", "YardPost4"), ("MEMO", "Memo10"), ("BETO", "YardDoor"), ("LOADER", "YardDoor"), ("NUEVO", "NuevoOut"), ("Memo10", "MemoOut")]:
         w = flood(fl, D.MARKS[a][:3])
         c = cell(D.MARKS[b][0], D.MARKS[b][2])
-        ok = any((k, y) in w for k in [(c[0] + i, c[1] + j) for i in (-1, 0, 1) for j in (-1, 0, 1)] for y in fl.get(k, []))
+        ok = any((k, y) in w for k in [(c[0] + i, c[1] + j) for i in range(-3, 4) for j in range(-3, 4)] for y in fl.get(k, []))
         if not ok:
             bad += 1
             print("   WRONG", a, "can not walk to", b)

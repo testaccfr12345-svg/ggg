@@ -40,10 +40,18 @@ K.folder(SS, "Enemies")
 K.folder(RS, "Things")
 K.folder(RS, "Missions")
 
+-- who bumps into whom (the same table as at the top of GunServer): Players · GunDebris shells · PlayerWall stops only the player · SeeThrough fences: stop men, not bullets and eyes · Sight only for rays · Held
 local P = game:GetService("PhysicsService")
-for _, g in { "Players", "GunDebris", "Held", "PlayerWall" } do
-	pcall(function() P:RegisterCollisionGroup(g) end)
+local GROUPS = { "Default", "Players", "GunDebris", "PlayerWall", "SeeThrough", "Sight", "Held" }
+for i = 2, #GROUPS do
+	pcall(function() P:RegisterCollisionGroup(GROUPS[i]) end)
 end
-for _, g in { "Default", "Players", "GunDebris", "Held", "PlayerWall" } do -- PlayerWall = the edge of a map: stops you, lets bullets, men and shells through
-	P:CollisionGroupSetCollidable("PlayerWall", g, g == "Players")
+for _, a in GROUPS do
+	for _, b in GROUPS do
+		P:CollisionGroupSetCollidable(a, b, true)
+	end
+end
+for _, x in { { "Players", "GunDebris" }, { "GunDebris", "GunDebris" }, { "Held", "Players" }, { "PlayerWall", "Default" }, { "PlayerWall", "GunDebris" }, { "PlayerWall", "SeeThrough" }, { "PlayerWall", "Sight" }, { "PlayerWall", "Held" }, { "PlayerWall", "PlayerWall" },
+	{ "Sight", "SeeThrough" }, { "Sight", "GunDebris" } } do
+	P:CollisionGroupSetCollidable(x[1], x[2], false)
 end

@@ -31,9 +31,9 @@ s.box((xm, 2.15, -F + 1.45), (xw - .2, .05, 2.3), 'mesquite_in', skip='xXzZ', px
 A.add('drawer', s, group='desk', moving=True)
 # ---- the front wall: frame, and in the middle the salt pans, cut into the wood as one sees them from the hill
 s = Shape(); z = F - .30
-s.box((0, .50, z), (W - 1.1, .56, .34), 'mesquite', .05, skip='xXyz'); s.box((0, 3.02, z), (W - 1.1, .40, .34), 'mesquite', .05, skip='xXz')
-s.box((0, 1.8, z - .10), (W - 1.1, 2.1, .06), 'mesquite_in', skip='xXyYz')
-for x in (-2.86, 2.86): s.box((x, 1.80, z), (.44, 2.08, .32), 'mesquite', .04, skip='yYz', grain='y')
+s.box((0, .50, z), (W - 1.1, .56, .34), 'mesquite', .05, skip='xXy', dim='z'); s.box((0, 3.02, z), (W - 1.1, .40, .34), 'mesquite', .05, skip='xX', dim='z')
+s.box((0, 1.8, z - .10), (W - 1.1, 2.1, .06), 'mesquite_in', skip='xXyY', px=.6)
+for x in (-2.86, 2.86): s.box((x, 1.80, z), (.44, 2.08, .32), 'mesquite', .04, skip='yY', grain='y', dim='z')
 for sx in (-1, 1): s.box((sx * 3.76, 1.80, z + .02), (1.22, 1.86, .12), 'carved', .11, skip='z', grain='y')
 cells = [(-2.62, .84, -1.34, 1.74), (-2.62, 1.74, -1.34, 2.76), (-1.34, .84, -.36, 1.36), (-1.34, 1.36, -.36, 2.02), (-1.34, 2.02, .42, 2.76), (-.36, .84, .92, 2.02), (.42, 2.02, .92, 2.76), (.92, .84, 2.62, 1.58), (.92, 1.58, 1.74, 2.76), (1.74, 1.58, 2.62, 2.12), (1.74, 2.12, 2.62, 2.76)]
 pans = [(a, b, c - a, d - b) for a, b, c, d in cells]

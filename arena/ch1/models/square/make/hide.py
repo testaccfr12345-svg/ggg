@@ -46,7 +46,7 @@ for n_, c_ in (('wirered', (134, 40, 32)), ('wireblack', (30, 30, 32)), ('wireye
 add('copper', col=(176, 104, 64), rough=.35, grime=.3, drip=0, dust=0)
 add('print', col=(212, 206, 190), rough=.45, grime=.3, drip=0, dust=0, big=.08, fine=.0004, wear=.3, wearcol=(180, 168, 144), weard=.02)
 add('slip', col=(206, 184, 104), rough=.85, grime=.3, drip=0, dust=0, big=.1, fine=.0005)
-FS = '/usr/share/fonts/truetype/freefont/FreeSerifBold.ttf'
+FS = '/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf'   # SIL Open Font License
 
 
 def notes():
@@ -159,7 +159,7 @@ def toolwall(b):
         spots['gun_' + n] = (x, y, .32); [peg(x + p, y + dy - .02, .34, .09) for p in pg]
     TA.pack().survey(rays=32).paint(T).save(); st = 'SQ_Tools'
     b.model('Hd_ToolWall', {'Wall': Part(s, st), 'Tools': Part(t, st), 'Hooks': Part(hk, st)}, 'hideout', 'pegboard with painted outlines of the tools; guns hang where tools are missing. spots.gun_* = middle of the gun (box middle), barrel to -x, up +y', pivot='wall, middle', collide=[((0, 0, .06), (WW, WH, .12), 0)], spots=spots, kind='wood', tags=['use'], attrs={'gunLength': {n: v[2] for n, v in guns.items()}})
-    v = ph.shape(TA, 'vice', f['vice'], 1.0, zero='foot'); v.reach = 1; b.model('Hd_Vice', {'Vice': Part(v, st)}, 'hideout', 'for the edge of a bench, jaws to +z', kind='metal'); tb = ph.shape(TA, 'toolbox', f['toolbox'], 1.25, zero='foot'); b.model('Hd_ToolBox', {'Box': Part(tb, st)}, 'hideout', 'stands open', collide=[((0, .5, 0), (1.66, 1.0, 1.1), 0)], kind='metal'); return [TA]
+    v = TA.units['vice'] = ph.shape(TA, 'vice', f['vice'], 1.0, zero='foot'); v.reach = 1; b.model('Hd_Vice', {'Vice': Part(v, st)}, 'hideout', 'for the edge of a bench, jaws to +z', kind='metal'); tb = TA.units['toolbox'] = ph.shape(TA, 'toolbox', f['toolbox'], 1.25, zero='foot'); tb.reach = 1; b.model('Hd_ToolBox', {'Box': Part(tb, st)}, 'hideout', 'stands open', collide=[((0, .5, 0), (1.66, 1.0, 1.1), 0)], kind='metal'); return [TA]
 
 
 # ================================================================ things to live with

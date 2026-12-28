@@ -98,7 +98,7 @@ def plaster(name, coat, under, k):
 @job
 def PlasterLime(): plaster('PlasterLime', col(203, 198, 187), col(176, 180, 181), 'lime')
 @job
-def PlasterBlue(): plaster('PlasterBlue', col(148, 160, 167), col(190, 190, 184), 'blue')  # lime with washing blue in it
+def PlasterBlue(): plaster('PlasterBlue', col(152, 161, 165), col(190, 189, 182), 'blue')  # lime with washing blue in it
 @job
 def PlasterClay(): plaster('PlasterClay', col(176, 156, 145), col(196, 189, 178), 'clay')
 
@@ -106,8 +106,7 @@ def PlasterClay(): plaster('PlasterClay', col(176, 156, 145), col(196, 189, 178)
 @job
 def PlasterBroken():
     """lime wall that lost pieces of its plaster: our hollow brick looks out"""
-    global OUT
-    B, bn, br, _ = hollow('wall'); m = rd('worn_plaster_wall', 'C'); h = unit(rd('worn_plaster_wall', 'H'))
+    B, bn, br, _ = hollow('wall')
     a = noise('broken', 330, 6) + .3 * noise('broken2', 30, 4); off = step(a, 1.12, 1.17); rim = step(a, .98, 1.12) - off
     fine = lin(rd('painted_plaster_wall', 'C')) @ W; fine = fine / blur(fine, 60); s = noise('brk', 150, 5, .16, 1.5)
     C = col(198, 193, 182) * (1 + .05 * s + .05 * noise('brkb', 260, 3))[..., None] * fine[..., None]
@@ -132,7 +131,7 @@ def RoofTar():
     t = lin(rd('tarred_gravel', 'C')); g = lin(rd('gravel_floor_02', 'C')); gh = unit(rd('gravel_floor_02', 'H')); h = noise('tarbig', 340, 6)
     C = tone(flat(t, 120), .5, col(108, 107, 106), .8) * (1 + .05 * noise('tarm', 90, 5))[..., None]
     grav = step(h * .42 + gh * .95 + .45 * noise('tarf', 14, 3), .85, 1.7)
-    C = mix(C, tone(flat(g, 80), .7, col(142, 139, 133), .85), grav)
+    C = mix(C, tone(flat(g, 80), .7, col(134, 131, 125), .8), grav)
     y = np.arange(N)[:, None] / N; seam = np.zeros((N, N)); wob = noise('seam', 200, 4)[0] * 2.4
     lap = np.zeros((N, N))
     for k in (.20, .70):  # felt is 1 m wide: two laps in 14 studs... the tar that came out of the seam is still black
@@ -149,7 +148,7 @@ def RoofTar():
 def Tin():
     """corrugated zinc, dull and chalky, two laps with nails and rust that ran down from them"""
     s = lin(rd('corrugated_iron_02', 'C')); a = rd('corrugated_iron_02', 'A'); l = (s @ W); l = l / blur(l, 40)
-    C = col(158, 161, 161) * (1 + .06 * noise('tinb', 220, 5, .5, 1.4) + .035 * noise('tinf', 40, 4, .25, 2))[..., None] * l[..., None] ** .55
+    C = col(138, 141, 142) * (1 + .06 * noise('tinb', 220, 5, .5, 1.4) + .035 * noise('tinf', 40, 4, .25, 2))[..., None] * l[..., None] ** .55
     y = np.arange(N)[:, None] * np.ones(N); rust = np.zeros((N, N)); nail = np.zeros((N, N)); lap = np.zeros((N, N)); r = np.random.default_rng(4); H = rd('corrugated_iron_02', 'H'); prof = blur(H, 3).mean(0)
     top = [x for x in range(N) if prof[x] == prof[np.arange(x - 9, x + 10) % N].max()]
     top = [x for i, x in enumerate(top) if i == 0 or x - top[i - 1] > 12]
@@ -227,8 +226,8 @@ def BrickHollow(): C, n, R, _ = hollow('wall'); save('BrickHollow', C, n, R)
 @job
 def Cotton():
     """washed sheet, still a little wrinkled from wringing. Grey-white: the sun makes the rest"""
-    y, x = np.mgrid[0:N, 0:N]; w = .5 * np.sin(x * 2 * np.pi / 4) + .5 * np.sin(y * 2 * np.pi / 4); a = np.abs(noise('w1', 190, 4, .55, 1.6)); b = np.abs(noise('w2', 120, 4, 1.4, .7)); f = -np.exp(-a * 5) * .7 - np.exp(-b * 6) * .45 + .15 * noise('w3', 260, 3); f = blur(f, 1.6)
-    C = col(204, 206, 208) * (1 + .055 * unit(f) * .6 + .012 * w)[..., None]; save('Cotton', C, bump(f + .004 * w, 9), .95 + 0 * f)
+    y, x = np.mgrid[0:N, 0:N]; w = .5 * np.sin(x * 2 * np.pi / 4) + .5 * np.sin(y * 2 * np.pi / 4); a = np.abs(noise('w1', 190, 4, .55, 1.6)); b = np.abs(noise('w2', 120, 4, 1.4, .7)); f = -np.exp(-a * 5) * .7 - np.exp(-b * 6) * .45 + .15 * noise('w3', 260, 3); f = blur(f, 4)
+    C = col(197, 198, 199) * (1 + .055 * unit(f) * .6 + .012 * w)[..., None]; save('Cotton', C, bump(f, 3), .95 + 0 * f)
 
 
 for k in sys.argv[3:] or DO: DO[k]()

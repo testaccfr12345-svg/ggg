@@ -53,14 +53,18 @@ local function make(kind)
 			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
 		end
 	end
+	local pivot = m:GetPivot() -- (middle of the grip: it stays there whatever is added)
 	local tip = Instance.new("Part")
 	tip.Name, tip.Size, tip.Transparency, tip.Anchored, tip.CanCollide, tip.CanQuery, tip.CanTouch, tip.CastShadow = "Tip", V3(0.05, 0.05, 0.05), 1, true, false, false, false, false
-	tip.CFrame = m:GetPivot() * CF(G.View.Muzzle * G.View.Scale)
+	tip.CFrame = pivot * CF(G.View.Muzzle * G.View.Scale)
 	tip.Parent = m
+	if not m.PrimaryPart then
+		m.WorldPivot = pivot
+	end
 	local muzzle = Instance.new("Attachment")
 	muzzle.Parent = tip
 	local ok, fx = pcall(Fx.other, Fx.GUNS and Fx.GUNS[kind.fx] and kind.fx or "USP", muzzle)
-	return { model = m, tip = tip, fx = ok and fx or nil, kind = kind, cf = m:GetPivot() }
+	return { model = m, tip = tip, fx = ok and fx or nil, kind = kind, cf = pivot, muzzle = G.View.Muzzle * G.View.Scale }
 end
 local function place(gun, cf, shown)
 	gun.cf = cf
@@ -148,7 +152,7 @@ local function down(gun, from, F, Duel, loaded) -- it falls and stays there
 			place(gun, CF(p.X, from.Position.Y - h * u * u + hop, p.Z) * from.Rotation:Lerp(flat.Rotation, u), true)
 			if t >= T and not gun.thud then
 				gun.thud = true
-				Duel.sound("prop_metal", spot, 0.7)
+				Duel.sound("hand_metal", spot, 1.2)
 			end
 		end
 	end)
@@ -207,7 +211,7 @@ local function fire()
 		Duel.send("shot", F.model, P.damage)
 	else -- past my ear: something behind me gets it
 		Duel.send("shot", F.model, 0)
-		local from = S.gun.tip.Position
+		local from = S.gun.cf * S.gun.muzzle
 		local past = eye.Position + eye.RightVector * (S.shots % 2 == 1 and -0.9 or 0.8) + V3(0, 0.15, 0)
 		local hit = workspace:Raycast(past, unit(past - from, eye.LookVector * -1) * 120, Body.rays)
 		if hit then
@@ -242,13 +246,15 @@ local function grab()
 	S.from = S.view
 	S.old = { gun = S.gun.cf, R = Arms.rest.R, L = Arms.rest.L }
 	local gap = ((B.pos - root.Position) * FLAT).Magnitude
-	S.step = max(0, gap - P.start) -- I go to him, or he has to give way
-	S.back = max(0, P.start - gap)
-	S.moved = 0
-	B:blend(0.2)
-	-- what is behind him: there he sits down in the end
+	-- what is behind him: there he sits down in the end. It needs its room: then I am the one who steps back
 	local hit = Body.solid(B.pos + V3(0, B.y, 0), d * 4)
-	S.wall = hit and hit.Distance + 0.75 > 0.9 and hit.Distance + 0.75 or nil
+	S.step = max(0, gap - P.start) -- I go to him, or he gives way
+	S.wall = hit and (B.pos * FLAT):Dot(d) + hit.Distance + 0.75 or nil
+	if hit then
+		S.step = min(S.step, gap + hit.Distance + 0.75 - P.room[1] + 0.1)
+	end
+	S.moved, S.his = 0, B.pos * FLAT
+	B:blend(0.2)
 	Duel.sound("cloth_grab", nil, 0.7)
 	Duel.tell("grab", F)
 	return true
@@ -262,7 +268,7 @@ function Disarm.word()
 	elseif S.phase == "grab" then
 		return S.t >= P.show and not S.twist and not S.pressed and "TWIST" or nil
 	end
-	return S.can and "GRAB" or nil
+	return S.can and not S.asked and "GRAB" or nil
 end
 function Disarm.press()
 	if not S then
@@ -273,6 +279,10 @@ function Disarm.press()
 		end
 		return true
 	elseif S.can then
+		if S.phase == "draw" and S.t < P.out then -- the gun is still behind his back: I jump at it as it comes round
+			S.asked = true
+			return true
+		end
 		return grab()
 	end
 	return S.phase ~= "away"
@@ -339,12 +349,7 @@ local function struggle(dt)
 	if S.moved < 1 and root then
 		local a = S.moved
 		S.moved = min(1, a + dt / P.dash)
-		local part = smooth(S.moved) - smooth(a)
-		if S.step > 0 then
-			Duel.shift(S.dir * (S.step * part))
-		elseif S.back > 0 and B:move(S.dir * (S.back * part)) then
-			Duel.shift(S.dir * -(S.back * part))
-		end
+		Duel.shift(S.dir * (S.step * (smooth(S.moved) - smooth(a))))
 		S.spot = root.Position * FLAT
 	end
 	local ground = B.y
@@ -392,8 +397,9 @@ local function struggle(dt)
 	local dist = at(K.dist, t)
 	if S.wall and t > 2 then -- his back finds what is behind him
 		local last = K.dist[#K.dist][2]
-		dist = 4.52 + (dist - 4.52) * clamp((4.95 + S.wall - 0.62 - 4.52) / (last - 4.52), 0.35, 2)
+		dist = 4.52 + (dist - 4.52) * clamp((S.wall - S.spot:Dot(S.dir) - 0.62 - 4.52) / (last - 4.52), 0.2, 2)
 	end
+	dist = (S.his - S.spot):Dot(S.dir) + (dist - (S.his - S.spot):Dot(S.dir)) * smooth(S.moved) -- (from where he stood)
 	local base0 = S.spot + S.dir * dist
 	local yaw = math.atan2(S.dir.X, S.dir.Z)
 	B.pos, B.yaw, B.lead, B.vel = V3(base0.X, 0, base0.Z), yaw, ZERO, ZERO
@@ -510,7 +516,7 @@ local function struggle(dt)
 		token:free({ look = S.dir, blend = 0.12 })
 		Duel.shove(S.dir * -1, 2.5, F)
 		B:blend(0.2)
-		S.phase, S.t, S.next, S.misses, S.back0, S.shots, S.low = "shoots", 0, 1.1, 0, nil, 1, nil
+		S.phase, S.t, S.next, S.misses, S.back0, S.shots, S.low, S.can = "shoots", 0, 1.1, 0, nil, 1, nil, false
 		B.pos = V3(base.X, 0, base.Z)
 	end
 end
@@ -614,6 +620,11 @@ local function draws(dt, eye)
 	-- can I reach it?
 	local open = S.phase == "draw" and t >= P.press[1] and t <= P.press[2] or S.phase == "shoots" and S.low ~= nil
 	local look = workspace.CurrentCamera.CFrame.LookVector * FLAT
+	if S.asked and t >= P.out then
+		S.asked = nil
+		grab()
+		return
+	end
 	S.can = open and gap <= P.gap and look.Magnitude > 0.1 and look.Unit:Dot(S.dir) > 0.76 and Control.free("act") and Control.free("arms")
 end
 

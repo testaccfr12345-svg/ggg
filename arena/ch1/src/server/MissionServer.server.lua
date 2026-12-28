@@ -18,11 +18,12 @@
 --   clock s, "LABEL" | s | false (a clock that runs on through all beats and is kept at a checkpoint. It can jump. At zero: event clock) · fail | fail checkpoint (black and back, without a fall: he was too late, he lost somebody)
 --   cover s (so loud that nobody hears a step or a shot) · dazzle mark|car, reach, half, seconds (headlights go on, men who look into them are blind)
 --   go beat · wait s · thunder n · safe on · secret id · photo id · card id · finish · next id (no result screen; no id = what comes next in the chapter)
--- EVERY OTHER WORD goes to the client as it is (MissionClient.SHOW): objective text line caption toast mark music rain scene drive door lamps blink fade choice timer boss wave hack pick dial scope glass hint shake sound
+-- EVERY OTHER WORD goes to the client as it is (MissionClient.SHOW): objective text line caption toast mark music rain scene drive door lamps blink fade choice timer boss wave hack pick dial scope glass ring sign hint teach shake sound
 --   wait = true: the list goes on when the client says it is over (scene at most 240 s, text 60, choice and puzzles 180, others 20)
 -- EVENTS: enter:BOX leave:BOX · use:ID hold:ID free:ID (a use with Keep) · down:WHO dead:group seen:WHO · spotted alarm alarm:group calm:group · reached:WHO:mark · after:s · shot · chose:ID:n · hack:ID pick:ID dial:ID, left:ID (gave up)
 --   count:KEY:n · broke:ID shotAt:ID · look:NAME away:ID car:NAME car:NAME:point glass:WHO rounds:WHO noblade · clock · flag:NAME:on|off (the brains changed something) · over:word:argument. What the client tells may also be written with event: in front.
 --   In a beat each counts once (again = true in its list: every time), in `on` of the part every time (once = true: one time in the whole part).
+-- A part he has done before is played again: results, papers and photos count, the story (CONTINUE, choices, rounds) stays where it stands.
 -- G in functions: time pos speed crouch hand shotAt inside flags secrets photos facts counts chose fell again beat scene my book · now() clock() (seconds left) state(who) has(tool) alive(who|group) near(mark, r) at(mark) noise(reach, at) run(list) play(list) wait(s) event(name)
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
@@ -34,7 +35,7 @@ local function need(name)
 end
 local Hub, Vitals, Loadout, Maps, Saves = need("EnemyHub"), need("Vitals"), need("Loadout"), need("Maps"), need("Saves")
 local Places, Lines, Drive = require(RS:WaitForChild("Places")), require(RS:WaitForChild("Lines")), require(RS:WaitForChild("Drive"))
-local Chapter = require(RS:WaitForChild("Missions"):WaitForChild("Chapter"))
+local Chapter, Voices = require(RS:WaitForChild("Missions"):WaitForChild("Chapter")), require(RS:WaitForChild("VoiceData"))
 local Stealth = SSS:FindFirstChild("Stealth") -- cameras, alarm, what is found: only when the brains have it
 Stealth = Stealth and require(Stealth)
 
@@ -57,6 +58,7 @@ local dark, ride, idle, recalled = false, nil, 0, 0 -- dark: the list has faded 
 local loading -- a map is on its way
 local clock -- { ends, label }: a clock of the part, it does not care about beats
 local snaps, back = {}, nil -- every checkpoint of this part by its name, back = the one he has to go back to
+local replay = false -- he plays a part again that lies behind him: the story stands where it stood, only results and finds count
 local hunting = {} -- groups that look for him
 local event, enterBeat, quit
 
@@ -143,6 +145,7 @@ local function places()
 	end
 	men = {}
 	for name, man in pairs(D.men or {}) do
+		man.voice = man.voice or Voices.men and Voices.men[name] -- he shouts in the voice he talks with
 		local cf
 		if man.at then
 			local at = Vector3.new(man.at[1], man.at[2], man.at[3])
@@ -249,8 +252,10 @@ local function savePoint(a)
 	falls = 0
 	workspace:SetAttribute("Falls", 0)
 	workspace:SetAttribute("Checkpoint", a[2])
-	Saves.data(P).point = pack(snap)
-	Saves.changed(P, "point", "part")
+	if not replay then
+		Saves.data(P).point = pack(snap)
+		Saves.changed(P, "point", "part")
+	end
 	remote:FireClient(P, "cp", a[2])
 end
 
@@ -430,8 +435,13 @@ end
 function ACT.fact(a) -- choices that count later. Written into his book when the part is over
 	facts[a[2]] = a[3] == nil or a[3]
 end
-function ACT.count(a)
+function ACT.count(a) -- n = false: away with it
 	local key, n = a[2], a[3]
+	if n == false then
+		counts[key], show["count:" .. key] = nil, nil
+		tellShow(a)
+		return
+	end
 	local step = type(n) == "string" and tonumber(n)
 	counts[key] = step and (counts[key] or 0) + step or tonumber(n) or 0
 	show["count:" .. key] = (not a[4] or counts[key] < a[4]) and { { "count", key, counts[key], a[4], a[5] }, {} } or nil -- all of them: nothing to show again after a fall
@@ -442,20 +452,22 @@ end
 -- ===== the end of a part =====
 local left = {} -- rounds the client told last
 local function following()
-	return M.after or Chapter.after(M.id)
+	return M.after or not replay and Chapter.after(M.id) or replay and Saves.data(P).part or nil
 end
 local function leave() -- what he takes with him: guns, choices, this part is done
 	local book = Saves.data(P)
-	for _, e in ipairs(Loadout.have(P)) do
-		local l = left[e[1]]
-		book.guns[e[1]] = l and { l[1], l[2] } or book.guns[e[1]] or Loadout.full(e[1])
-	end
-	for _, name in ipairs(M.keep or {}) do
-		facts[name] = flags[name] or nil
-	end
-	book.facts = table.clone(facts)
 	book.done[M.id] = true
-	book.point, book.part = nil, following()
+	if not replay then
+		for _, e in ipairs(Loadout.have(P)) do
+			local l = left[e[1]]
+			book.guns[e[1]] = l and { l[1], l[2] } or book.guns[e[1]] or Loadout.full(e[1])
+		end
+		for _, name in ipairs(M.keep or {}) do
+			facts[name] = flags[name] or nil
+		end
+		book.facts = table.clone(facts)
+		book.point, book.part = nil, following() or part.kind ~= "test" and M.id or nil -- after the last one it stays: the shop is still open
+	end
 	Saves.changed(P)
 	Saves.flush(P)
 end
@@ -857,16 +869,10 @@ function enterBeat(id, s) -- s = the checkpoint after a fall
 	remote:FireClient(P, "beat", id, s ~= nil)
 	task.spawn(perform, B.enter, false, s and s.did)
 end
-local function trace(what) -- one line per event for the tests
-	if workspace:GetAttribute("Trace") then
-		print(string.format("MISSION %6.1f %-8s %s", stats.time or 0, tostring(beat), what))
-	end
-end
 function event(name) -- did anybody want it, will he want it again
 	if workspace:GetAttribute("Phase") ~= "play" then
 		return false, false
 	end
-	trace(name)
 	idle, recalled = 0, 0
 	local B = M.beats[beat]
 	local mine, all = B.on and B.on[name], M.on and M.on[name]
@@ -937,7 +943,7 @@ local function load(name, info, go) -- another map stands in the world before an
 end
 function ACT.map(a) -- { "map", "Map_Church", "Door" }: the flags stay, the men of the old one are gone
 	local mine, there = run, false
-	load(a[2], { id = M.id, title = part.title, short = true }, function()
+	load(a[2], { id = M.id, short = true }, function()
 		vehicles, ride, dark, solid, lastHere = {}, nil, false, nil, os.clock()
 		Maps.flags(map, flags)
 		Maps.taken(map, used)
@@ -1127,8 +1133,9 @@ function start(id, goOn, hand) -- hand = a checkpoint written by hand (tests)
 	falls, snap, first, left, snaps = 0, nil, nil, {}, {}
 	stats = { time = 0, falls = 0 }
 	local book = Saves.data(P)
-	local point = hand or goOn and book.point and book.point.id == id and book.point or nil
-	if Chapter.after(id) or id == Chapter.order[#Chapter.order] then
+	replay = book.done[id] == true and book.part ~= id
+	local point = hand or goOn and not replay and book.point and book.point.id == id and book.point or nil
+	if part.kind ~= "test" and not replay then
 		book.part = id
 		Saves.changed(P, "part")
 	end
@@ -1451,12 +1458,17 @@ function HEAR.ammo(t)
 	local now = workspace:GetAttribute("Phase")
 	if snap and now == "play" then
 		Loadout.note(snap.have, t, snap.least)
+	end
+	if replay then
+		return
+	elseif snap and now == "play" then
 		Saves.data(P).point = pack(snap)
 		Saves.changed(P, "point")
 	elseif now == "end" or now == "loading" then -- the last word about his guns comes a moment after the end
 		for name, e in pairs(t) do
 			if Saves.data(P).guns[name] and type(e) == "table" and tonumber(e[1]) and tonumber(e[2]) then
 				Saves.data(P).guns[name] = { e[1], e[2] }
+				Saves.changed(P, "guns")
 			end
 		end
 	end
@@ -1469,8 +1481,8 @@ function HEAR.retry(from) -- after a fall, or LAST CHECKPOINT in the pause. from
 end
 function HEAR.restart(from) -- AGAIN on the end screen
 	if first and M and from == run then
-		stats = { time = 0, falls = 0 }
-		falls = 0
+		stats, snaps = { time = 0, falls = 0 }, {}
+		falls, replay = 0, Saves.data(P).done[M.id] == true and Saves.data(P).part ~= M.id
 		restore(copy(first))
 	end
 end
@@ -1591,15 +1603,15 @@ local function quick(player)
 		end
 	else -- the menu: he stands somewhere and waits
 		phase("menu")
-		local function wait(c)
+		local function stay(c)
 			c:WaitForChild("HumanoidRootPart")
 			if workspace:GetAttribute("Phase") == "menu" then
 				anchor(true)
 			end
 		end
-		player.CharacterAdded:Connect(wait)
+		player.CharacterAdded:Connect(stay)
 		if player.Character then
-			wait(player.Character)
+			stay(player.Character)
 		end
 	end
 end

@@ -99,7 +99,6 @@ Fx.onReset(function()
 		end
 	end
 	Debris.clear()
-	runner = nil
 end)
 
 -- ===== how a piece moves =====
@@ -270,7 +269,6 @@ local function step(_, dt, now)
 	end
 	if #pieces == 0 then
 		runner:kill()
-		runner = nil
 	end
 end
 -- o: parts, rel, half, p0, rot (CFrame without a place), v0, axis, spin, look, wait, stuck
@@ -284,7 +282,10 @@ local function add(o)
 	launch(o, o.p0, o.v0, o.rot, Fx.now)
 	table.insert(pieces, o)
 	if not runner then
-		runner = Fx.live({ step = step })
+		runner = Fx.live({ step = step, gone = function() -- whoever ends it (fx off): the parts go back into the box
+			runner = nil
+			Debris.clear()
+		end })
 	end
 	return o
 end
@@ -369,11 +370,11 @@ local function set(more)
 	return t
 end
 local KINDS = {
-	ChipGlass = set({ Size = Fx.spread(0.4, 0, 0.13, 1, 0.12), Lifetime = NumberRange.new(0.3, 0.7), Speed = NumberRange.new(4, 13), SpreadAngle = Vector2.new(55, 55), Drag = 1, Acceleration = V3(0, -70, 0), Rotation = Fx.TURN, RotSpeed = NumberRange.new(-500, 500), LightInfluence = 0.8, Transparency = seq(0, 0, 0.8, 0.1, 1, 1) }),
-	ChipWood = set({ Size = Fx.spread(0.4, 0, 0.19, 1, 0.17), Lifetime = NumberRange.new(0.35, 0.8), Speed = NumberRange.new(5, 15), SpreadAngle = Vector2.new(50, 50), Drag = 1.2, Acceleration = V3(0, -62, 0), Rotation = Fx.TURN, RotSpeed = NumberRange.new(-420, 420), LightInfluence = 1, Transparency = seq(0, 0, 0.8, 0, 1, 1) }),
-	ChipStone = set({ Size = Fx.spread(0.4, 0, 0.13, 1, 0.12), Lifetime = NumberRange.new(0.35, 0.8), Speed = NumberRange.new(2, 9), SpreadAngle = Vector2.new(55, 55), Drag = 1, Acceleration = V3(0, -70, 0), Rotation = Fx.TURN, RotSpeed = NumberRange.new(-400, 400), LightInfluence = 1, Transparency = seq(0, 0, 0.85, 0, 1, 1) }),
-	FxDrops = set({ Size = Fx.spread(0.5, 0, 0.07, 1, 0.05), Lifetime = NumberRange.new(0.3, 0.65), Speed = NumberRange.new(4, 14), SpreadAngle = Vector2.new(70, 70), Drag = 0.8, Acceleration = V3(0, -72, 0), Rotation = Fx.TURN, LightInfluence = 0.7, Transparency = seq(0, 0, 0.8, 0.1, 1, 1) }),
-	FxDust = { Size = Fx.spread(0.25, 0, 0.25, 0.25, 0.7, 1, 1.25), Lifetime = NumberRange.new(0.6, 1.2), Speed = NumberRange.new(1.5, 5), SpreadAngle = Vector2.new(40, 40), Drag = 4, Rotation = Fx.TURN, RotSpeed = NumberRange.new(-60, 60), LightInfluence = 1, Transparency = seq(0, 0.35, 0.4, 0.6, 1, 1),
+	ChipGlass = set({ Size = Fx.spread(0.4, 0, 0.13, 1, 0.12), Lifetime = NumberRange.new(0.3, 0.7), Speed = NumberRange.new(4, 13), SpreadAngle = Vector2.new(55, 55), Drag = 1, Acceleration = V3(0, -70, 0), Rotation = Fx.TURN, RotSpeed = NumberRange.new(-500, 500), LightInfluence = 0, Transparency = seq(0, 0, 0.8, 0.1, 1, 1) }),
+	ChipWood = set({ Size = Fx.spread(0.4, 0, 0.19, 1, 0.17), Lifetime = NumberRange.new(0.35, 0.8), Speed = NumberRange.new(5, 15), SpreadAngle = Vector2.new(50, 50), Drag = 1.2, Acceleration = V3(0, -62, 0), Rotation = Fx.TURN, RotSpeed = NumberRange.new(-420, 420), LightInfluence = 0, Transparency = seq(0, 0, 0.8, 0, 1, 1) }),
+	ChipStone = set({ Size = Fx.spread(0.4, 0, 0.13, 1, 0.12), Lifetime = NumberRange.new(0.35, 0.8), Speed = NumberRange.new(2, 9), SpreadAngle = Vector2.new(55, 55), Drag = 1, Acceleration = V3(0, -70, 0), Rotation = Fx.TURN, RotSpeed = NumberRange.new(-400, 400), LightInfluence = 0, Transparency = seq(0, 0, 0.85, 0, 1, 1) }),
+	FxDrops = set({ Size = Fx.spread(0.5, 0, 0.07, 1, 0.05), Lifetime = NumberRange.new(0.3, 0.65), Speed = NumberRange.new(4, 14), SpreadAngle = Vector2.new(70, 70), Drag = 0.8, Acceleration = V3(0, -72, 0), Rotation = Fx.TURN, LightInfluence = 0, Transparency = seq(0, 0, 0.8, 0.1, 1, 1) }),
+	FxDust = { Size = Fx.spread(0.25, 0, 0.25, 0.25, 0.7, 1, 1.25), Lifetime = NumberRange.new(0.6, 1.2), Speed = NumberRange.new(1.5, 5), SpreadAngle = Vector2.new(40, 40), Drag = 4, Rotation = Fx.TURN, RotSpeed = NumberRange.new(-60, 60), LightInfluence = 0, Transparency = seq(0, 0.35, 0.4, 0.6, 1, 1),
 		FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4, FlipbookMode = Enum.ParticleFlipbookMode.OneShot, FlipbookBlendFrames = true },
 }
 local function puff(p, dir, picture, n, color, big) -- n chips or clouds of this picture
@@ -389,7 +390,7 @@ local function puff(p, dir, picture, n, color, big) -- n chips or clouds of this
 		e = Fx.emitter(b.at, picture, KINDS[picture])
 		b[picture] = e
 	end
-	e.Color = ColorSequence.new(color or Color3.new(1, 1, 1))
+	e.Color = ColorSequence.new(Fx.lit(p + dir.Unit * 0.5, color))
 	if picture == "FxDust" then
 		big = big or 1
 		e.Size = Fx.spread(0.25, 0, 0.25 * big, 0.25, 0.7 * big, 1, 1.25 * big)
@@ -635,7 +636,7 @@ function Debris.crate(thing, point, dir, o)
 		local rot = CFrame.fromMatrix(ZERO, along, through) -- X along the board, Y through it
 		local tone = look.Color:Lerp(random() < 0.5 and rgb(70, 52, 34) or rgb(196, 166, 122), random() * 0.22)
 		splinter(cf * at, size, { Color = tone, Material = look.Material, Transparency = 0 }, cf:VectorToWorldSpace(v) + dir * between(0, 3), {
-			shape = "block", at = cf.Rotation * rot, wait = wait, landed = lands, spring = 0.2, rub = 0.55, axis = cf:VectorToWorldSpace(along) * (random() < 0.5 and -1 or 1) + V3(random() - 0.5, random() - 0.5, random() - 0.5) * 0.5, spin = between(1.5, 5),
+			shape = "block", at = cf.Rotation * rot, wait = wait, landed = lands, spring = 0.2, rub = 0.55, axis = cf:VectorToWorldSpace(along) * (random() < 0.5 and -1 or 1) + UP * between(-0.9, 0.9), spin = between(1.5, 5),
 		})
 	end
 	local cut = clamp(h:Dot(a) + between(-0.1, 0.1) * la, -la * 0.32, la * 0.32)

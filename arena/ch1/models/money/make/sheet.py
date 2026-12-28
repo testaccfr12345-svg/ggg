@@ -12,9 +12,9 @@ def cell(name):
     up = {'Keypad': 3.7, 'ExitSign': 8.6, 'ChurchCross': 6.5, 'TubeLampGarage': 9.5, 'CeilPipes': 10.0, 'ChurchBell': 6.2, 'ChurchArch': 0, 'PaintDigits': 1.2}.get(name, 0 if lo[2] > -.02 else -lo[2])
     for o in obs: o.location.z += up
     m = man((lo[0] - 2.35, 0, 0)); bpy.context.view_layer.update(); mid = ((lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2 + up, -(lo[1] + hi[1]) / 2)
-    if big < 2.2: shoot(f'{CELLS}/{name}.png', obs, YAW.get(name, 24), 24, W, H, 12, .86)       # small thing: the man is seen as far as he fits into the picture
-    elif big > 6: shoot(f'{CELLS}/{name}.png', [*obs, m], YAW.get(name, 24), 9, W, H, 12)
-    else: shoot(f'{CELLS}/{name}.png', [*obs, m], YAW.get(name, 24), 13, W, H, 12)
+    if big < 2.2: shoot(f'{CELLS}/{name}.png', obs, YAW.get(name, 24), 24, W, H, 8, .86)       # small thing: the man is seen as far as he fits into the picture
+    elif big > 6: shoot(f'{CELLS}/{name}.png', [*obs, m], YAW.get(name, 24), 9, W, H, 8)
+    else: shoot(f'{CELLS}/{name}.png', [*obs, m], YAW.get(name, 24), 13, W, H, 8)
     print('cell', name, flush=True)
 
 

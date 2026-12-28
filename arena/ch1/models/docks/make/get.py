@@ -4,7 +4,7 @@ import io, json, os, sys, urllib.request, zipfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from base import SRC
 H = {'User-Agent': 'Mozilla/5.0 (generic client)'}
-PH = ['raw_plank_wall', 'wood_planks', 'wood_planks_grey', 'weathered_planks', 'plywood', 'brown_leather', 'denim_fabric', 'dirty_carpet', 'hessian_230', 'hessian_380']
+PH = ['raw_plank_wall', 'wood_planks', 'wood_planks_grey', 'weathered_planks', 'plywood', 'brown_leather', 'dirty_carpet', 'hessian_230', 'hessian_380']
 ACG = ['PaintedMetal004', 'PaintedMetal010', 'PaintedMetal014', 'Scratches002', 'Scratches003', 'SurfaceImperfections003', 'SurfaceImperfections013', 'SurfaceImperfections015', 'Rust006', 'Rust009', 'Metal021', 'Rubber004', 'DiamondPlate008C', 'ThatchedRoof001A', 'Rope001', 'Cardboard004', 'Fabric030', 'Concrete034']
 get = lambda u, t=120: urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=t).read()
 

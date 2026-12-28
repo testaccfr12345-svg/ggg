@@ -17,7 +17,9 @@ for _, c in workspace.Crowd:GetChildren() do if c:IsA("Model") then table.insert
 A.check(#folk == 14, "people on the square:", #folk)
 local sit, chat = 0, 0
 local poses = {}
-for _, c in folk do local p = c:GetAttribute("Pose") poses[p] = (poses[p] or 0) + 1 A.check(c:GetAttribute("Spare") and CS:HasTag(c, "Person"), "spared") end
+local spared = true
+for _, c in folk do local p = c:GetAttribute("Pose") poses[p] = (poses[p] or 0) + 1 spared = spared and c:GetAttribute("Spare") and CS:HasTag(c, "Person") end
+A.check(spared, "nobody can hurt them")
 for k, v in poses do A.say("pose", k, v) end
 A.check(poses.sit_chair == 2 and poses.feed == 1, "two sit, one feeds the birds")
 local talks, listens = 0, 0

@@ -24,6 +24,7 @@ local function make(size, cf, d, folder)
 		p.CanCollide, p.CanQuery = false, false
 	elseif d.group then
 		p.CollisionGroup = d.group
+		p.CanQuery = d.group ~= "PlayerWall"
 	end
 	p.Transparency = d.tr or 0
 	if d.solid ~= false and not d.group and folder ~= F.Ground then
@@ -50,7 +51,7 @@ for _, d in D.wedges do
 	local b, along = d.b, string.sub(d.up, 2) == "x"
 	local w, h, l = b[2] - b[1], b[4] - b[3], b[6] - b[5]
 	local look = d.look and D.looks[d.look]
-	local p = K.new("WedgePart", nil, { Name = d.n, Anchored = true, CanTouch = false, CastShadow = look ~= nil, Transparency = if look then 0 else 1, Material = Enum.Material[if look then look[1] else "Concrete"], TopSurface = Enum.SurfaceType.Smooth, BottomSurface = Enum.SurfaceType.Smooth })
+	local p = K.new("WedgePart", nil, { Name = d.n, Anchored = true, CanTouch = false, CastShadow = look ~= nil, Transparency = if look then 0 else 1, Material = Enum.Material[if look then look[1] else d.mat or "Concrete"], TopSurface = Enum.SurfaceType.Smooth, BottomSurface = Enum.SurfaceType.Smooth })
 	if look then
 		p.Color, p.MaterialVariant = C(table.unpack(look[3])), look[2]
 	end

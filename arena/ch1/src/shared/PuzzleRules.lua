@@ -353,7 +353,7 @@ end
 Rules.DIAL = {
 	{ count = 3, wide = 8, exact = 1.3, stay = 0.40, lies = 0 },
 	{ count = 3, wide = 6, exact = 1.0, stay = 0.50, lies = 1 },
-	{ count = 3, wide = 4, exact = 0.8, stay = 0.55, lies = 2 },
+	{ count = 3, wide = 5, exact = 0.9, stay = 0.55, lies = 2 },
 }
 local QUIET, LOUD = 16, 60 -- numbers a second: slower = he hears everything, faster = nothing any more
 local RIP, RIPS = 135, 0.12 -- so fast for so long: the needle jumps off the steel
@@ -415,11 +415,7 @@ function Dial:turn(numbers)
 	self.angle += numbers
 	self.pos = (self.pos - numbers) % 100
 	self.gone = max(0, self.gone + numbers * self.way)
-	if self.gone >= self.arm then
-		self.armed = true
-	elseif numbers * self.way < 0 and abs(apart(self.pos, goal)) > 24 then
-		self.armed = false -- away again on the wrong side
-	end
+	self.armed = self.armed or self.gone >= self.arm
 	-- the clicks he has passed
 	local a, b = was, was - numbers
 	local lo, hi = min(a, b), max(a, b)

@@ -75,15 +75,18 @@ do
 		bar.Position = UDim2.new(0.5, i * (l[1] + l[3]) / 2, 0.5, 0)
 		bar.Parent = b.gui
 	end
+	local free = Ui.gui("HitTop", 5, "top") -- an empty one: it lies where Roblox's own bar leaves room, whatever stands in the bar
 	local function place()
-		local bar, edge = GuiService.TopbarInset, gui.AbsolutePosition
-		if bar.Height > 0 then
-			b.o.left, b.o.top = bar.Min.X + LOOK.Pause.left - edge.X, (bar.Min.Y + bar.Max.Y) / 2 - edge.Y
+		local size, at, edge = free.AbsoluteSize, free.AbsolutePosition, gui.AbsolutePosition
+		if size.X > 1 and size.Y > 1 then
+			b.o.left, b.o.top = at.X - edge.X + LOOK.Pause.left, at.Y - edge.Y + size.Y / 2
 		else
 			b.o.left, b.o.top = 104 + LOOK.Pause.left, LOOK.Pause.top
 		end
 		b:layout()
 	end
+	free:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
+	free:GetPropertyChangedSignal("AbsolutePosition"):Connect(place)
 	Ui.changed:Connect(place)
 	place()
 end
@@ -372,6 +375,7 @@ local function see(name, on, hard)
 	end
 	b:show(on and true or false)
 end
+local counting = false -- the rounds are on the screen
 local FACE = {} -- what stands on a button now
 local function face(name, icon, word)
 	local f = FACE[name]
@@ -389,7 +393,8 @@ RunService.Heartbeat:Connect(function()
 	local hud, fight = Control.free("hud"), act()
 	local glass = hud and Ui.touch()
 	local paper = Held.up()
-	local open = glass and paper ~= "paper" -- with a paper before his eyes only AWAY is there
+	local ring = Wheel.open() -- he chooses a weapon: only the button under his finger stays
+	local open = glass and paper ~= "paper" and not ring -- with a paper before his eyes only AWAY is there
 	local id, verb = nil, nil
 	if fight then
 		id, verb = Use.shown()
@@ -402,11 +407,11 @@ RunService.Heartbeat:Connect(function()
 	see("Fire", open and red())
 	see("Reload", open and fight and gun)
 	see("Block", open and fight and has.FistFight == true)
-	see("Use", glass and (paper or id), not glass)
+	see("Use", glass and not ring and (paper or id), not glass or ring)
 	see("Shove", open and fight and has.FistFight == true and not id)
 	see("Pause", open)
 	local icon, short = Wheel.next()
-	see("Swap", open and fight and short ~= nil)
+	see("Swap", ring and glass or open and fight and short ~= nil)
 	if short then
 		face("Swap", icon, short)
 	end
@@ -416,7 +421,7 @@ RunService.Heartbeat:Connect(function()
 		face("Fire", LOOK.Fire.icon, LOOK.Fire.word)
 	end
 	if paper then
-		face("Use", LOOK.Use.icon, "AWAY")
+		face("Use", LOOK.Use.icon, Held.word() or "AWAY") -- the next page, the other side, away
 	elseif verb then
 		face("Use", LOOK.Use.icon, verb)
 	end
@@ -424,9 +429,9 @@ RunService.Heartbeat:Connect(function()
 	buttons.Run:on(has.Sprint == true)
 	buttons.Crouch:on(has.Crouch == true)
 	buttons.Block:on(has.BlockNow == true)
-	if (hud and gun) ~= (ammo:GetAttribute("On") == true) then
-		ammo:SetAttribute("On", hud and gun)
-		if hud and gun then
+	if (hud and gun) ~= counting then
+		counting = hud and gun
+		if counting then
 			Ui.show(ammo)
 		else
 			Ui.hide(ammo)

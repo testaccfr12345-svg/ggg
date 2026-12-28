@@ -85,8 +85,14 @@
   ["ShopFrontOver", 11.5, 24.6, 8.6, 10, -60.95, -60.6, "Plaster"]
  ],
  "shopbodies": [
-  ["BurntPickup", 17.75, 23.15, 0, 4.4, -82.2, -68.4, "CorrodedMetal", "metal"],
-  ["Pillar", 25.65, 27.25, 0, 10, -66.7, -65.1, "Concrete", "wall"]
+  ["Cabinet", 16, 17.7, 0, 3.95, -74.05, -71.3, "Metal", "metal", 0],
+  ["BurntPickup", 17.75, 23.15, 0, 4.4, -82.2, -68.4, "CorrodedMetal", "metal", 0],
+  ["Pillar", 25.65, 27.25, 0, 10, -66.7, -65.1, "Concrete", "wall", 0],
+  ["BeamPile", 11.5, 14, 0, 2.6, -80.7, -71.9, "Wood", "trip", 0],
+  ["BeamBroken", 20.35, 26.95, 0, 0.8, -64.8, -64, "Wood", "trip", -38],
+  ["BurntCabinet", 12.2, 14.7, 0, 5.7, -84.4, -82.85, "Metal", "metal", 0],
+  ["BurntShelf", 17.05, 22.25, 0, 6.3, -85.9, -84.15, "Metal", "shelf", 0],
+  ["MeltedChair", 22.9, 25, 0, 2, -69.6, -67.6, "Plastic", "trip", 0]
  ],
  "far": [
   [[-117, 17, -30], [10, 34, 100]],
@@ -98,13 +104,12 @@
   ["GateTop", -7, 7, 8.2, 45, 39.4, 39.8],
   ["FenceTopS", 62.8, 63.2, 8.2, 45, 110, 132],
   ["FenceTopN", 62.8, 63.2, 8.2, 45, 148, 160],
-  ["CarGate", 60.8, 61.2, 0, 45, 132, 148],
+  ["CarGate", 62.5, 62.9, 0, 45, 132, 148],
   ["EndW", -71, -70, -1, 45, -61, 1],
   ["EndE", 80, 81, -1, 45, -61, 1],
   ["EndFar", 70, 81, -1, 45, -60.6, -60.2],
   ["EndNear", 76.8, 81, -1, 45, 0.2, 0.6],
   ["Scaffold", 57.6, 76.4, 20, 45, -8.2, 0],
-  ["ParapetE", 26.8, 27.2, 7.6, 34, 110, 116],
   ["Wing", 2.8, 3.2, 20, 45, 110, 160]
  ],
  "fences": [
@@ -119,27 +124,12 @@
   ["BagA", -6.6, -4.7, 0, 2, 27.5, 29.3, 0, "Plastic", null],
   ["BagB", 4.5, 6.4, 0, 2, 31.5, 33.3, 0, "Plastic", null],
   ["BagC", 4.8, 6.4, 0, 1.8, 33.8, 35.4, 0, "Plastic", null],
-  ["BollardR", -6.7, -6.1, 0, 3.2, -1.5, -0.9, 0, "Metal", null],
-  ["BollardL", 6.1, 6.7, 0, 3.2, -1.5, -0.9, 0, "Metal", null],
-  ["LaundryCart", 37.1, 39.7, 0, 3, -2.7, -0.9, 15, "Metal", "metal"],
-  ["ShopCart", -6.9, -3.9, 0, 3.2, 42.5, 44.3, 70, "Metal", "metal"],
-  ["Pallets", 2.6, 6.6, 0, 1.5, 129, 133, 0, "WoodPlanks", "trip"],
-  ["TyresYard", 3.7, 5.9, 0, 1.85, 155.1, 157.3, 0, "Rubber", "trip"],
-  ["TyresGang", 54.7, 56.9, 0, 1.25, 102.9, 105.1, 0, "Rubber", "trip"],
-  ["TyreStreet", -49.1, -46.9, 0, 0.7, -59.7, -57.5, 0, "Rubber", null],
   ["CratesAlley", -6.9, -5.1, 0, 1.7, 35.7, 37.5, 10, "Plastic", null],
   ["CratesGang", 55.1, 56.9, 0, 1.7, 71.6, 75.3, 0, "Plastic", null],
   ["ChairFire1", 32.6, 34.2, 0, 2.9, 149.6, 151.2, 0, "Plastic", null],
   ["ChairFire2", 41.8, 43.4, 0, 2.9, 150.6, 152.2, 0, "Plastic", null],
-  ["CandlesFloor", 25.4, 28, 0, 0.9, -58.9, -57.9, 0, "Concrete", null],
-  ["Meter1", -36.3, -35.7, 0, 4.2, -13.9, -13.299999999999999, 0, "Metal", null],
-  ["Meter2", -16.3, -15.7, 0, 4.2, -13.9, -13.299999999999999, 0, "Metal", null],
-  ["Meter3", 13.7, 14.3, 0, 4.2, -13.9, -13.299999999999999, 0, "Metal", null],
-  ["Meter4", 23.7, 24.3, 0, 4.2, -13.9, -13.299999999999999, 0, "Metal", null],
-  ["Meter5", 43.7, 44.3, 0, 4.2, -13.9, -13.299999999999999, 0, "Metal", null],
-  ["Meter6", -40.3, -39.7, 0, 4.2, -46.699999999999996, -46.1, 0, "Metal", null],
-  ["Meter7", -0.3, 0.3, 0, 4.2, -46.699999999999996, -46.1, 0, "Metal", null],
-  ["Meter8", 43.7, 44.3, 0, 4.2, -46.699999999999996, -46.1, 0, "Metal", null]
+  ["BalconyRail", 26.65, 26.95, 4, 7.2, 110, 115.5, 0, "Metal", null],
+  ["CandlesFloor", 25.4, 28, 0, 0.9, -58.9, -57.9, 0, "Concrete", null]
  ],
  "lamps": [
   {"id": "S1", "kind": "cobra", "pos": [-26, 20.9, -21], "color": [255, 212, 164], "brightness": 5.2, "range": 46, "angle": 92, "zone": "Street", "flicker": "no", "shadow": 0, "lit": 22, "aim": [0, -1, 0]},
@@ -194,6 +184,8 @@
   "L2_street",
   "Gables"
  ],
+ "dark": {"W_a2": [10.2, 11.2, 4, 34, 80, 108], "Marco": [12, 28, 10.9, 30, -62.8, -61.8]},
+ "solids": {"SkipLoad": "WoodPlanks", "SodaBottle": "Glass"},
  "baked": [
   "Cables_Street",
   "Dirt_Street",
@@ -340,6 +332,11 @@
   ["SodaBottle", "bottle7", [17.45, 3.57, 140.8], -60, 1]
  ],
  "rails": [
+  [[26.8, 4, 110.4], [26.8, 7.2, 110.4]],
+  [[26.8, 4, 112.9], [26.8, 7.2, 112.9]],
+  [[26.8, 4, 115.4], [26.8, 7.2, 115.4]],
+  [[26.8, 5.6, 110.4], [26.8, 5.6, 115.4]],
+  [[26.8, 7.2, 110.4], [26.8, 7.2, 115.4]],
   [[13.5, 3.2, 62], [13.5, 7.2, 70]],
   [[26.5, 3.2, 62], [26.5, 7.2, 70]],
   [[13.5, 0, 62.2], [13.5, 3.2, 62.2]],
@@ -356,6 +353,7 @@
   {"name": "WingR", "model": "RopeGateWingR", "at": [-3.5, 0, 39.6], "solid": "SeeThrough", "attr": {"Kind": "swing", "Flag": "rope", "Angle": -80, "Fade": 1.9, "Wave": 2.6, "Delay": 0.25, "Slam": "fence"}},
   {"name": "RopeA", "model": "GateRope", "mesh": ["RopeA"], "at": [0, 4.2, 39.6], "solid": false, "attr": {"Kind": "drop", "Flag": "rope", "Fall": 3.9, "Thin": true}},
   {"name": "RopeB", "model": "GateRope", "mesh": ["RopeB"], "at": [0, 4.2, 39.6], "solid": false, "attr": {"Kind": "drop", "Flag": "rope", "Fall": 3.9, "Delay": 0.06, "Thin": true}},
+  {"name": "RollGate", "made": "rollgate", "at": [63.62, 0, 140], "attr": {"Kind": "slide", "Flag": "car", "Move": [0, 0, -15.9], "Seconds": 1.6, "Sound": "gate_roll", "Slam": "fence"}},
   {"name": "LockDoorL", "front": "K_end", "mesh": ["LockDoor_L"], "at": [10.81, 0, 60.27], "turn": -110},
   {"name": "LockDoorR", "front": "K_end", "mesh": ["LockDoor_R"], "at": [5.19, 0, 60.27], "turn": 110},
   {"name": "DogDoor", "front": "L1_alley", "mesh": ["DogDoor"], "at": [8.05, 0, 23.45], "attr": {"Kind": "dog", "Id": "dog", "Noise": 45, "Shake": 1.2, "Reach": 9}},
@@ -410,7 +408,7 @@
   ["NuevoPost", 34, 0, 144.5, 16, 141],
   ["NuevoStory", 20, 0, 133, 16, 141],
   ["NuevoFire", 35.8, 0, 146.6, 38, 149],
-  ["NuevoOut", 91, 0, 62, 91, 40],
+  ["NuevoOut", 54, 0, 44.5, 30, 45],
   ["Memo1", 2, 0, -3, 0, 8],
   ["Memo2", -1, 0, 9, -4, 17],
   ["Memo3", 0.5, 0, 30, 0, 40],
@@ -424,10 +422,13 @@
   ["MemoOut", 42, 0, -9, 60, -9],
   ["CrewFire", 40, 0, 143, 34, 144],
   ["YardDoor", 6.5, 0, 126, 34, 144],
+  ["TitoCover", 52.6, 0, 151.8, 22, 142],
+  ["FlacoCover", 61.2, 0, 130.6, 22, 142],
   ["YardPost1", 56, 0, 147, 30, 142],
   ["YardPost2", 47.5, 0, 136.5, 26, 140],
   ["YardPost3", 52, 0, 114, 30, 118],
   ["YardPost4", 59, 0, 120, 40, 132],
+  ["ShopTouch", 15, 0, -57.4, 15, -61],
   ["ShopDoor", 18.05, 0, -57.4, 18.05, -61],
   ["ShopLamp", 15.6, 0, -63.6, 14.65, -65.2],
   ["ShopPaper", 15.2, 0, -71.4, 17, -72],
@@ -436,7 +437,7 @@
   ["Pass2", -95, -0.6, -27, -120, -27],
   ["Far1", 118, 0, 100, 118, 172],
   ["Far2", 118, 0, 172, 118, 200],
-  ["Lot1", 91, 0, 70, 90, 122],
+  ["Lot1", 91, 0, 44, 90, 122],
   ["Lot2", 90, 0, 122, 76, 140],
   ["Lot3", 76, 0, 140, 60, 140],
   ["CarStop", 69.05, 0, 140, 30, 140],
@@ -457,7 +458,7 @@
   ["GANGWAY", 47, 57, 54, 64, -2, 14],
   ["SHEET", 50.5, 56.5, 92, 95, -2, 14],
   ["LISTEN", 3, 27, 92, 116, 2, 14],
-  ["YARD", 3, 60.8, 110.2, 160, -2, 3],
+  ["YARD", 3, 62.4, 110.2, 160, -2, 3],
   ["HOME", -60, 62, -60, -1, -3, 14],
   ["SHOP", 10.2, 29.8, -86, -61, -2, 9],
   ["END_W", -90, -52, -60, 0, -3, 14],
@@ -474,6 +475,7 @@
   {"id": "radio1", "at": [11, 4.4, 70], "words": {"Verb": "STOP", "Label": "RADIO"}},
   {"id": "radio2", "at": [35, 1.7, 154], "words": {"Verb": "STOP", "Label": "RADIO"}},
   {"id": "ammo", "at": [17.4, 3.6, 141.8], "words": {"Verb": "TAKE", "Label": "24 ROUNDS", "Need": "USP Compact"}},
+  {"id": "touch", "at": [15, 3.4, -60.5], "words": {"Verb": "TOUCH"}},
   {"id": "lock", "at": [18.05, 1, -60.4], "words": {"Verb": "UNLOCK", "Hold": 0.8, "Need": "keys"}},
   {"id": "shutter", "at": [18.05, 1.2, -60.5], "words": {"Verb": "LIFT", "Hold": 1.2, "Need": "lock"}},
   {"id": "light", "at": [14.65, 5.9, -65.2], "words": {"Verb": "LIGHT", "Need": "shutter"}},
@@ -482,7 +484,7 @@
  "paths": [
   {"name": "pass", "points": [[95, -0.6, -27], [-95, -0.6, -27]], "attr": {"Speed": 46}},
   {"name": "far", "points": [[118, 0, 100], [118, 0, 172]], "attr": {"Speed": 26}},
-  {"name": "tito", "points": [[91, 0, 70], [90, 0, 122], [76, 0, 140], [69.05, 0, 140]], "attr": {"Speed": 24, "Stop": true}}
+  {"name": "tito", "points": [[91, 0, 44], [90, 0, 122], [76, 0, 140], [69.05, 0, 140]], "attr": {"Speed": 24, "Stop": true}}
  ],
  "cams": [
   ["P01_start", [13.5, 4.6, -52], [-3.5, 7.6, 8]],
@@ -501,5 +503,5 @@
   ["P14_marco", [14, 4.6, -43], [20, 5.4, -61]]
  ],
  "air": {"ClockTime": 10, "Latitude": 75, "Brightness": 0.3, "Ambient": [66, 75, 93], "OutdoorAmbient": [80, 92, 114], "EnvDiffuse": 0.2, "EnvSpecular": 1, "Exposure": 0.2, "ShiftTop": [200, 215, 255], "AtmoDensity": 0.3, "AtmoOffset": 0, "AtmoHaze": 1.4, "AtmoColor": [62, 72, 90], "AtmoDecay": [44, 50, 64], "CCContrast": 0.03, "CCSaturation": -0.06, "CCBrightness": 0.01, "CCTint": [250, 252, 255], "BloomIntensity": 0.55, "BloomSize": 20, "BloomThreshold": 1.1},
- "looks": {"It_Padlock": {"Body": {"set": "T_SQ_Hero"}, "Bow": {"set": "T_SQ_Hero"}}, "It_Notebook": {"Block": {"set": "T_SQ_Items"}, "Cover": {"set": "T_SQ_Items"}}, "It_Clipboard": {"Board": {"set": "T_SQ_Optics"}}, "It_Photo6": {"Frame": {"set": "T_SQ_Items"}, "Picture": {"col": [116, 98, 78], "mat": "SmoothPlastic", "tr": 0}}}
+ "looks": {"It_Padlock": {"Body": {"set": "SQ_Hero"}, "Bow": {"set": "SQ_Hero"}}, "It_Notebook": {"Block": {"set": "SQ_Items"}, "Cover": {"set": "SQ_Items"}}, "It_Clipboard": {"Board": {"set": "SQ_Optics"}}, "It_Photo6": {"Frame": {"set": "SQ_Items"}, "Picture": {"col": [116, 98, 78], "mat": "SmoothPlastic", "tr": 0}}}
 }

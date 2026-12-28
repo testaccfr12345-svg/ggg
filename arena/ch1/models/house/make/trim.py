@@ -5,7 +5,7 @@ surf('skirtm', like='mesquite', col=(76, 48, 32), foot=.25)
 reset(); A = Atlas('Hs_Trim', 1024)
 def strip(name, prof, L, mat, up=True, px=1): s = Shape(); s.sweep([(L / 2, 0, 0), (-L / 2, 0, 0)], prof, mat, up=(0, 1, 0), px=px); A.add(name, s, floating=True, cull=False)
 SK = [(0, .62), (.05, .62), (.08, .54), (.13, .50), (.13, .10), (.17, .08), (.17, 0)]; SKM = [(0, .95), (.08, .95), (.12, .84), (.20, .80), (.20, .16), (.28, .12), (.28, 0)]; CR = [(0, 0), (.05, -.62), (.10, -.62), (.14, -.50), (.30, -.24), (.50, -.12), (.56, -.10), (.56, 0)]; CR2 = [(0, -1.1), (.08, -1.1), (.12, -.92), (.22, -.88), (.42, -.42), (.74, -.26), (.80, -.18), (.92, -.16), (.92, 0)]
-strip('skirt', SK, 10, 'whitepaint'); strip('skirtm', SKM, 10, 'skirtm'); strip('crown', CR[1:], 10, 'whitepaint'); strip('crownm', CR2, 10, 'limewall')
+strip('skirt', SK, 10, 'whitepaint'); strip('skirtm', SKM, 10, 'skirtm'); strip('crown', CR[1:][::-1], 10, 'whitepaint'); strip('crownm', CR2[::-1], 10, 'limewall')
 s = Shape(); s.box((0, 3.58, .06), (10, .10, .12), 'whitepaint', .02, skip='xXz', edges='x'); A.add('strip', s, floating=True, cull=False); s = Shape(); s.box((0, .35, 0), (.40, .70, .40), 'whitepaint', .03, skip='y'); A.add('cskirt', s, cull=False); s = Shape(); s.box((0, .53, 0), (.62, 1.06, .62), 'skirtm', .04, skip='y'); A.add('cskirtm', s, cull=False)
 s = Shape(); s.box((0, -.34, 0), (1.16, .68, 1.16), 'whitepaint', .05, skip='Y'); s.box((0, -.74, 0), (.62, .16, .62), 'whitepaint', .04, skip='Y'); A.add('ccrown', s, floating=True, cull=False)
 # ---- beams: rough, hewn by hand, never straight. Two bodies that lie on the same wood
@@ -21,14 +21,14 @@ s = Shape(); s.prism([(0, 0), (1.7, 0), (1.7, -.28), (1.55, -.34), (1.38, -.52),
 s = Shape(); s.box((0, .22, 0), (1.3, .44, 1.3), 'cantera', .06, skip='y'); s.box((0, 4.5, 0), (.82, 8.14, .82), 'viga', .10, skip='yY', grain='y'); s.prism([(-2.0, 9.4), (-2.0, 9.12), (-1.8, 9.02), (-1.55, 8.86), (-1.2, 8.84), (-.95, 8.62), (-.60, 8.56), (.60, 8.56), (.95, 8.62), (1.2, 8.84), (1.55, 8.86), (1.8, 9.02), (2.0, 9.12), (2.0, 9.4)], -.40, .40, 'viga', .03, grain='x'); A.add('post', s)
 # ---- wooden stairs: 10 studs up, 4.6 wide. One step is baked, all others are its copies (three kinds, so that nobody sees it)
 R, T, W = .625, .92, 4.6
-for k in range(3): s = Shape(); s.box((0, R - .06, .03), (W - .16, .12, T + .10), 'stairwood', .03, dim='y', skip='z', px=1.5); s.box((0, (R - .12) / 2, T / 2 - .06), (W - .16, R - .12, .06), 'stairpaint', skip='xXyY', px=1.3); A.add('step%d' % k, s, group='step%d' % k, floating=True)
+for k in range(3): s = Shape(); s.box((0, R - .06, .03), (W - .16, .12, T + .10), 'stairwood', .03, dim='yz', px=1.5); s.box((0, (R - .12) / 2, T / 2 - .06), (W - .16, R - .12, .06), 'stairpaint', skip='xXyY', px=1.3); A.add('step%d' % k, s, group='step%d' % k, floating=True)
 def stringer(name, n):
     s = Shape(); L = n * T; Hh = n * R; o = [(.10, 0), (.10, .62), (-L + .02, Hh + .55), (-L - .02, Hh + .55), (-L - .02, Hh - .45), (-.62, 0)]
     s.prism([(z, y) for z, y in o], -.05, .05, 'stairpaint', .015, plane='zy', twin='x', grain='z'); A.add(name, s, cull=False)
 stringer('str8', 8); stringer('str16', 16)
 s = Shape(); s.box((0, 1.75, 0), (.16, 3.0, .16), 'stairpaint', .02, skip='y', grain='y'); A.add('bal', s, cull=False)
-s = Shape(); s.box((0, 1.95, 0), (.42, 3.9, .42), 'stairwood', .03, skip='y', grain='y'); s.box((0, 3.98, 0), (.58, .12, .58), 'stairwood', .03); s.lathe((0, 4.04, 0), [(.12, 0), (.10, .06), (.22, .22), (.22, .32), (.12, .46), (0, .50)], 'stairwood', 10); A.add('newel', s)
-def handrail(name, d): L = Vector(d).length; s = Shape(); s.sweep([(0, 0, 0), tuple(d)], [(-.13, 0), (-.16, .06), (-.13, .16), (0, .20), (.13, .16), (.16, .06), (.13, 0), (-.13, 0)][::-1], 'stairwood', up=(0, 1, 0), soft=True, caps=True); A.add(name, s, floating=True, cull=False)
+s = Shape(); s.box((0, 1.95, 0), (.42, 3.9, .42), 'stairwood', .03, skip='y', grain='y'); s.box((0, 3.98, 0), (.58, .12, .58), 'stairwood', .03); s.lathe((0, 4.04, 0), [(.11, 0), (.22, .20), (.20, .36), (0, .50)], 'stairwood', 8); A.add('newel', s)
+def handrail(name, d): L = Vector(d).length; s = Shape(); s.sweep([(0, 0, 0), tuple(d)], [(-.13, 0), (-.16, .06), (-.13, .16), (0, .20), (.13, .16), (.16, .06), (.13, 0), (-.13, 0)], 'stairwood', up=(0, 1, 0), soft=True, caps=True); A.add(name, s, floating=True, cull=False)
 handrail('hr8', (0, 8 * R, -8 * T)); handrail('hr16', (0, 16 * R, -16 * T)); handrail('hrl', (0, 0, -W + .2))
 s = Shape(); n = 5; [s.box((-W / 2 + W * (i + .5) / n, -.06, 0), (W / n - .012, .12, W), 'stairwood', .012, dim='y', grain='z', share='lb%d' % (i % 3)) for i in range(n)]; s.box((0, -.45, W / 2 - .03), (W, .66, .06), 'stairpaint', skip='Yz'); s.box((W / 2 - .03, -.45, 0), (.06, .66, W), 'stairpaint', skip='Yx'); s.box((-W / 2 + .03, -.45, 0), (.06, .66, W), 'stairpaint', skip='YX'); s.box((0, -.45, -W / 2 + .03), (W, .66, .06), 'stairpaint', skip='YZ'); A.add('landing', s, cull=False); A.bake()
 RM = 'room'; G5 = '5 rooms'

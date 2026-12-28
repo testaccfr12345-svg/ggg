@@ -3,6 +3,7 @@
 -- { "spawn", "SQUARE" } fills it, { "clear", "SQUARE" } empties it, after a fall it comes back by itself. Orders: scare [mark] (they run), leave (they go home), uneasy [mark].
 -- Where they stand: marks of the map or of the data with this prefix: SqStand1.. SqPhone1.. SqSit1.. SqPairA1 SqPairA2 SqWalkA1.. (a round) SqExit1.. SqHide1..
 -- Who stands there: attributes of the mark, or data.crowd.SQUARE[mark] = { body = "CIV_F2", who = "PIGEONS", pose = "feed", act, hold, mood }
+-- That table may also name marks without the prefix (CAP_WAIT, SWEEPER ..): somebody stands there too. More fields for them: sits = true, way = { marks of his round }, with = the mark of the one he talks to
 -- Answer: Hub.reached(square, "empty") when everybody has gone.
 -- These people live with Vargo for years. Nobody screams, nobody asks. The first shot far away: all talking stops at once, eyes go down, they take their way home, fast, not running.
 -- The second one, or one close by: they run. Who sees somebody run runs too, so it goes through the square like a wave. Nobody can hurt them (Spare).
@@ -63,13 +64,17 @@ local function chat(a, b) -- two people without a voice of their own: one talks,
 		end
 	end)
 end
-local SMALL = { stand = { "look_around", "read_phone_short", "shift" }, sit_chair = { "look_around", "nod", "read_phone_short" }, on_phone = { "talk", "listen", "nod" }, read_phone = { "scroll", "look_around" }, feed = { "throw_crumbs", "throw_crumbs", "look_around" } }
+local SMALL = { stand = { "look_around", "read_phone", "check_watch", "rub_neck", "sigh", "look_around" }, sit_chair = { "look_around", "nod_slow", "rub_face", "look_around" }, on_phone = { "talk", "listen", "nod" }, read_phone = { "look_around", "nod_slow" }, feed = { "look_around" }, sweep = { "wipe_face", "look_around" } }
+local WAYS = { -- not everybody stands or walks there like the next one
+	stand = { "stand", "hands_pocket", "arms_crossed", "stand", "hands_back", "hold_arm", "hands_belt" },
+	walk = { "stand", "hands_pocket", "stand", "stand", "hands_back" },
+}
 local function alone(me, what)
 	local small = SMALL[what] or SMALL.stand
 	while true do
 		pause(me, rnd(3, 9))
 		local a = small[math.random(#small)]
-		act(me, a, (a == "talk" or a == "listen") and rnd(2, 6) or a == "read_phone_short" and rnd(3, 5) or 1.6)
+		act(me, a, (a == "talk" or a == "listen") and rnd(2, 6) or a == "read_phone" and rnd(3, 5) or 1.6)
 	end
 end
 local function round(me) -- walks his way again and again, not in step: he stops where he wants
@@ -88,7 +93,7 @@ local function round(me) -- walks his way again and again, not in step: he stops
 			if cf and math.random() < 0.7 then
 				Acting.turnTo(me, cf.Position + cf.LookVector * 30)
 			end
-			act(me, math.random() < 0.5 and "look_around" or "read_phone_short", rnd(1.6, 3))
+			act(me, math.random() < 0.5 and "look_around" or "read_phone", rnd(1.6, 3))
 			pause(me, rnd(1.6, 5))
 		elseif not cf then
 			pause(me, 1)
@@ -232,7 +237,7 @@ local function person(S, mark, i, how)
 	m:SetAttribute("Spare", true)
 	m:SetAttribute("NoGrab", true)
 	m:SetAttribute("Who", say("Who"))
-	m:SetAttribute("Pose", say("Pose") or say("Act") or how)
+	m:SetAttribute("Pose", say("Pose") or say("Act") or WAYS[how] and WAYS[how][(i * 3 + S.seed) % #WAYS[how] + 1] or how)
 	m:SetAttribute("Hold", say("Hold") or (how == "on_phone" or how == "read_phone") and "phone" or "none")
 	m:SetAttribute("Mood", say("Mood") or "calm")
 	local me = { model = m, hrp = m:FindFirstChild("HumanoidRootPart"), hum = m:FindFirstChildOfClass("Humanoid"), walk = Walker.new(m), who = say("Who") or body, mark = mark,
@@ -273,6 +278,31 @@ local function fill(S, most)
 	end
 	local groups = { { pairs_, 2 }, { walks, 1 }, { sits, 1 }, { phones, 1 }, { stands, 1 } } -- in turn one of each kind, so that a small crowd is a mixed one, too
 	local n, any = 0, true
+	local own, by = {}, {} -- first the ones who have a mark with a name
+	for mark in S.data do
+		if string.sub(mark, 1, #P) ~= P and Acting.place(mark) then
+			table.insert(own, mark)
+		end
+	end
+	table.sort(own)
+	for _, mark in own do
+		if n < most then
+			n += 1
+			local x = S.data[mark]
+			local me = person(S, mark, n, x.sits and "sit_chair" or x.way and "walk" or "stand")
+			by[mark] = me
+			if x.sits then
+				Acting.seat(me, mark, me.model:GetAttribute("Pose"), true)
+			end
+			if x.way then
+				me.way, me.at = x.way, 1
+			end
+			local o = x.with and by[x.with]
+			if o and not o.with then
+				o.with, me.with, o.leads = me, o, true
+			end
+		end
+	end
 	while any and n < most do
 		any = false
 		for g, x in groups do
@@ -285,7 +315,7 @@ local function fill(S, most)
 					local a, b = person(S, one[1], n, "stand"), person(S, one[2], n + 4, "stand")
 					a.with, b.with, a.leads = b, a, true
 				elseif g == 2 then
-					local me = person(S, one.way[one.at], n, "stand")
+					local me = person(S, one.way[one.at], n, "walk")
 					me.way, me.at = one.way, one.at
 				elseif g == 3 then
 					local me = person(S, one, n, "sit_chair")

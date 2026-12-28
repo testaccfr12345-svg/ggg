@@ -5,7 +5,7 @@
 return {
 	suspicious = { "That you?", "Hold on.", "Who's walking there?" }, -- he half saw or heard somebody
 	noise = { "What fell?", "I'll look.", "Go see what that is." }, -- a thing made a noise
-	light = { "Who turned that off?", "Light's dead.", "I can't see a thing." }, -- a lamp went out
+	light = { "Who turned that off?", "Light's out.", "I can't see a thing." }, -- a lamp went out
 	calm = { "Nobody.", "Nothing there.", "Go back." }, -- it was nothing
 	shots = { "What was that?", "That was outside.", "Get up, get up!" }, -- hears a shot and has seen nobody
 	spot = { "There! By the wall!", "That's him!", "¡Ahí está!" }, -- sees you
