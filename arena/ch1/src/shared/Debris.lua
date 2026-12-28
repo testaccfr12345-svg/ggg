@@ -592,8 +592,8 @@ function Debris.bottle(thing, point, dir, o)
 		end
 	end
 	Debris.shatter(b.Position, { look = { Color = look.Color, Material = look.Material, Transparency = look.Transparency, Reflectance = look.Reflectance }, count = 5, dir = dir, size = clamp(r * 1.3, 0.1, 0.3), quiet = true })
-	puff(b.Position, UP + dir * 0.6, "FxDrops", 18, rgb(226, 236, 244)) -- the water
-	puff(b.Position, UP * 0.3 + dir, "FxDust", 2, rgb(206, 218, 228), 0.6)
+	puff(b.Position, UP + dir * 0.6, "FxDrops", 20, rgb(236, 243, 250)) -- the water: drops, no cloud
+	puff(b.Position, dir - UP * 0.2, "FxDrops", 12, rgb(236, 243, 250))
 	loud(o, b.Position, "prop_bottle_break")
 	if o.hide then
 		b.LocalTransparencyModifier = 1

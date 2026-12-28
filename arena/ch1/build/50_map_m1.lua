@@ -80,6 +80,18 @@ local fronts = {}
 for _, n in L.fronts do
 	fronts[n] = M:put("House_" .. n, CF(), { folder = "Houses" })
 end
+for _, b in L.back do -- the same fronts where the town goes on: nobody gets there, nothing to bump into
+	local m = M:put("House_" .. b[1], CF(b[4], 0, b[5]) * A(0, rad(b[6]), 0) * CF(-b[2], 0, -b[3]), { folder = "Houses", name = "Back_" .. b[1] })
+	for _, p in m:GetChildren() do
+		p.CastShadow = false
+	end
+end
+for _, p in fronts.N_main:GetChildren() do -- the wall behind the fire: grey under the soot, else the fire paints it orange
+	local a = string.find(p.Name, "Brick") and p:FindFirstChildOfClass("SurfaceAppearance")
+	if a then
+		a.Color = Color3.fromRGB(138, 158, 178)
+	end
+end
 for n, b in L.dark do -- the dark room behind the windows of these fronts would stand inside the lock-up and the shop: cut to size
 	local d = fronts[n].Dark
 	d.Size, d.CFrame = V(b[2] - b[1], b[4] - b[3], b[6] - b[5]), CF((b[1] + b[2]) / 2, (b[3] + b[4]) / 2, (b[5] + b[6]) / 2)
@@ -92,11 +104,15 @@ for _, n in L.baked do
 	end
 end
 for n, o in L.own do -- sheets and painted letters made for the fronts of today
+	if not K.has(o.model) then
+		K.say("!! " .. o.model .. " is not in the table of assets (tools/assets.py add)")
+		continue
+	end
 	local m = K.model(o.model)
 	for _, p in m:GetChildren() do
 		K.off(p)
 		p.CastShadow, p.Material = false, Enum.Material.Concrete
-		K.skin(p, o.set, { alpha = true })
+		K.skin(p, o.set, { alpha = o.alpha ~= false })
 	end
 	m.Name, m.WorldPivot, m.Parent = n, CF(), F.Things
 end
@@ -119,7 +135,38 @@ for _, t in L.things do
 	end
 end
 
+-- ===== things of the other sets (models/*, film/sets), dressed by build/propkit.lua. The simulated world of tests/world.py has no K.prop: there only their bodies are missing
+if K.prop then
+	for _, p in L.props do
+		local o = p[4]
+		if next(o) == nil then
+			o = {}
+		end
+		o.yaw = p[3]
+		M:prop(p[1], p[2], o)
+	end
+end
+
 -- ===== small things made of parts
+for _, b in L.joists do
+	M:box(b[1], b[2], b[3], b[4], b[5], b[6], { "WoodPlanks", nil, { 92, 78, 62 } }, "Props", "Joist", NO)
+end
+do -- Marco's floor jack
+	local at = CF(v3(L.jack[1])) * A(0, rad(L.jack[2]), 0)
+	local RED, STEEL, DARK = { 142, 34, 28 }, { 128, 130, 132 }, { 34, 35, 37 }
+	local m = K.new("Model", F.Props, { Name = "Jack" })
+	local function b(x, y, z, sx, sy, sz, c, turn)
+		return M:part(V(sx, sy, sz), at * CF(x, y, z) * (turn or CF()), c, "Metal", m, NO)
+	end
+	local function wheel(x, y, z, d, w, c, turn)
+		b(x, y, z, w, d, d, c or DARK, turn).Shape = Enum.PartType.Cylinder
+	end
+	b(-0.42, 0.46, 0, 0.09, 0.4, 2.6, RED) b(0.42, 0.46, 0, 0.09, 0.4, 2.6, RED) b(0, 0.5, 0.8, 0.76, 0.42, 0.9, RED)
+	b(0, 0.68, -0.4, 0.34, 0.2, 1.75, STEEL, A(rad(9), 0, 0))
+	wheel(-0.56, 0.28, -1.1, 0.56, 0.18) wheel(0.56, 0.28, -1.1, 0.56, 0.18) wheel(-0.5, 0.2, 1.15, 0.4, 0.14) wheel(0.5, 0.2, 1.15, 0.4, 0.14)
+	wheel(0, 0.92, -1.18, 0.56, 0.14, STEEL, A(0, 0, rad(90)))
+	M:bar(at * V(0, 0.62, 1.15), at * V(0, 2.95, 2.1), 0.13, STEEL, "Metal", m) M:bar(at * V(0, 2.5, 1.92), at * V(0, 3.05, 2.14), 0.19, DARK, "Rubber", m)
+end
 for _, r in L.rails do -- iron rail on the steps
 	M:bar(v3(r[1]), v3(r[2]), 0.2, { 34, 36, 38 }, "Metal")
 end

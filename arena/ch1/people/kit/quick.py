@@ -1,5 +1,6 @@
 """quick.py: a look at people in seconds, without Blender (numpy and pillow are enough): python people/kit/quick.py out.png VARGO ELENA [--turns -24,156] [--cols 8] [--px 230x340] [--part body|head|bust] [--state open,rest]
-Paints small pictures and draws the triangles itself. Good for shape, colours, holes, faces. The real light: show.py or the engine."""
+Paints small pictures and draws the triangles itself. Good for shape, colours, holes, faces. The real light: show.py or the engine.
+--line: heads, front and three quarter next to each other, 1500 px wide. --built: takes the finished pictures of make.py instead of painting."""
 import os
 import sys
 
@@ -17,6 +18,7 @@ from person import Person, BLOCKS
 NPC = os.environ.get("KIT_NPC", os.path.join(HERE, "../../../npc/rbx"))
 SUNS = [(np.array([0.45, -0.62, 0.75]), 0.62), (np.array([-0.78, -0.25, 0.55]), 0.22), (np.array([-0.3, -0.6, -0.75]), 0.40)]  # they shine this way (Roblox axes, he looks along -z)
 AMBIENT = 0.40
+SHOW = set()  # hidden pieces that shall be seen
 
 
 def corner_normals(V, T, angle=46):
@@ -45,20 +47,33 @@ def corner_normals(V, T, angle=46):
     return N
 
 
-def parts(who, tex, state):
+def parts(who, tex, state, built=False):
     """[(corners [t, 3, 3], normals, uv, picture)] in studs, Roblox axes, torso middle = 0"""
     p = Person(who)
     ch = list(p.charts.values())
-    core.pack(ch, tex)
-    C, _, _ = core.paint_all(ch, tex, p.seed)
+    if built:
+        C = np.asarray(Image.open(os.path.join(p.dir, who + "_C.png")).convert("RGB"), np.float32) / 255
+        tex = C.shape[0]
+        core.pack(ch, tex)
+    else:
+        core.pack(ch, tex)
+        C, _, _ = core.paint_all(ch, tex, p.seed)
     out = []
     skin = np.array(p.skin, np.float32)[None, None] / 255
+    up = "Prop_Umbrella" in p.pieces  # he holds it: arm to the front and a little to the middle
+    a, b = np.radians(72), np.radians(43)
+    TURN = np.array([[np.cos(b), 0, np.sin(b)], [0, 1, 0], [-np.sin(b), 0, np.cos(b)]]) @ np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]])
+    S = np.array([1.0, 0.72, 0])  # shoulder
+
+    def at(V, block):
+        V = V + np.array(BLOCKS[block])
+        return (V - S) @ TURN.T + S if up and block == "Right Arm" else V
     for name, q in p.pieces.items():
-        if name in ("HoodDown", "Prop_Umbrella"):
+        if (name == "HoodDown" and "HoodUp" in p.pieces or name in p.d.get("hidden", [])) and name not in SHOW:
             continue
         V, T, uv, _ = core.triangles(q["grids"], tex)
         pic = C if name not in p.glow else np.array(p.glow[name], np.float32)[None, None] / 255
-        out.append((V + np.array(BLOCKS[q["block"]]), T, uv, pic))
+        out.append((at(V, q["block"]), T, uv, pic))
     sys.path.insert(0, NPC)
     import rbxmesh
     _, V, _, _, T = rbxmesh.load(os.path.join(NPC, "head.mesh"))
@@ -66,13 +81,13 @@ def parts(who, tex, state):
     key = np.round(V / 2e-5).astype(np.int64)
     _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
     out.append((V[first] + [0, 1.5, 0], inv.reshape(-1)[T], np.zeros((len(T), 3, 2)), skin))
-    for n, at in BLOCKS.items():
+    for n in BLOCKS:
         if n == "Head" or n in p.hide():
             continue
         hx = 1.0 if n == "Torso" else 0.5
         V = np.array([[x, y, z] for x in (-hx, hx) for y in (-1, 1) for z in (-0.5, 0.5)], float)
         T = np.array([[0, 1, 3], [0, 3, 2], [4, 6, 7], [4, 7, 5], [0, 4, 5], [0, 5, 1], [2, 3, 7], [2, 7, 6], [0, 2, 6], [0, 6, 4], [1, 5, 7], [1, 7, 3]])
-        out.append((V + np.array(at), T, np.zeros((12, 3, 2)), skin))
+        out.append((at(V, n), T, np.zeros((12, 3, 2)), skin))
     if not p.d.get("noface"):
         S = np.asarray(face.sheet(p.d, state), np.float32) / 255
         S = S[..., :3] * S[..., 3:] + skin * (1 - S[..., 3:])
@@ -139,6 +154,28 @@ def draw(M, turn, w, h, tall, mid, pitch=6):
 PART = {"body": (6.6, -0.12), "head": (2.5, 1.75), "bust": (3.7, 1.15)}
 
 
+def cell(im, M, turn, x, y, w, h, tall, mid, ss=2):
+    I = draw(M, turn, w * ss, h * ss, tall, mid).reshape(h, ss, w, ss, 4).mean((1, 3))
+    c = Image.fromarray((np.clip(I[..., :3] / np.maximum(I[..., 3:], 1e-6), 0, 1) * 255).astype(np.uint8))
+    im.paste(c, (x, y), Image.fromarray((I[..., 3] * 255).astype(np.uint8)))
+
+
+def line(a):
+    n = len(a.who)
+    w = a.width // n
+    ROWS = [(0, 2.55, 1.78, 2.35), (0, 6.35, -0.08, 4.45), (-30, 6.35, -0.08, 4.45)]  # turn, studs high, middle, studs wide
+    hs = [int(round(w / r[3] * r[1])) for r in ROWS]
+    im = Image.new("RGB", (a.width, sum(hs)), (52, 53, 57))
+    for i, who in enumerate(a.who):
+        M, tr = parts(who, a.tex, a.state.split(","), a.built)
+        y = 0
+        for (t, tall, mid, _), h in zip(ROWS, hs):
+            cell(im, M, t, i * w, y, w, h, tall, mid)
+            y += h
+        print(who, tr, "triangles", flush=True)
+        im.save(a.out)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("out")
@@ -149,14 +186,21 @@ def main():
     ap.add_argument("--part", default="body")
     ap.add_argument("--state", default="open,rest")
     ap.add_argument("--tex", type=int, default=512)
+    ap.add_argument("--line", action="store_true")
+    ap.add_argument("--built", action="store_true")
+    ap.add_argument("--width", type=int, default=1500)
+    ap.add_argument("--with", dest="also", default="", help="hidden pieces that shall be seen, for example Extra_Scarf")
     a = ap.parse_args()
+    SHOW.update(a.also.split(","))
+    if a.line:
+        return line(a)
     w, h = map(int, a.px.split("x"))
     turns = [float(t) for t in a.turns.split(",")]
     n = len(a.who) * len(turns)
     im = Image.new("RGB", (w * min(a.cols, n), h * -(-n // a.cols)), (52, 53, 57))
     i = 0
     for who in a.who:
-        M, tr = parts(who, a.tex, a.state.split(","))
+        M, tr = parts(who, a.tex, a.state.split(","), a.built)
         for t in turns:
             I = draw(M, t, w * 2, h * 2, *PART[a.part])
             I = I.reshape(h, 2, w, 2, 4).mean((1, 3))

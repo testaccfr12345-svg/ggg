@@ -1,0 +1,29 @@
+{
+ "who": "MEMO",
+ "about": "52, looks at the ground",
+ "skin": [188, 136, 104],
+ "face": {"seed": 22, "ew": 0.076, "eh": 0.068, "tilt": -0.08, "lid": 0.028, "fold": 1.0, "bag": 2, "stache": "pencil", "scol": [52, 42, 38], "cheek": 0.8, "mouth": 0.215, "bend": 0.028, "mt": 0.017, "drop": -0.03},
+ "hair": {"style": "short", "color": [58, 50, 46], "grey": 0.3},
+ "hat": {"type": "hood", "color": [186, 170, 138], "cloth": "nylon"},
+ "wear": [
+  {"type": "raincoat", "color": [186, 170, 138], "hooddown": false, "long": 0.62}
+ ],
+ "bottom": {"type": "trousers", "color": [76, 78, 86]},
+ "shoes": {"type": "boots", "color": [74, 52, 36]},
+ "build": {
+  "fbx": "MEMO.fbx",
+  "textures": {"C": "MEMO_C.png", "N": "MEMO_N.png", "R": "MEMO_R.png", "F": "MEMO_F.png"},
+  "triangles": 2109,
+  "pixels_per_stud": 161,
+  "hide": ["Torso", "Left Leg", "Right Leg"],
+  "pieces": {
+   "Clothes_Torso": {"block": "Torso", "size": [2.024, 2.139, 1.2573], "offset": [0.0, 0.0695, 0.0144], "triangles": 393},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.03, 2.0, 1.08], "offset": [-0.013, 0.0, 0.0], "triangles": 158},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.03, 2.0, 1.08], "offset": [0.013, 0.0, 0.0], "triangles": 158},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0344, 1.7475, 1.0688], "offset": [-0.0172, 0.1538, 0.0], "triangles": 38},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0344, 1.7475, 1.0688], "offset": [0.0172, 0.1538, 0.0], "triangles": 38},
+   "Hair": {"block": "Head", "size": [1.2602, 0.9768, 1.2552], "offset": [0.0004, 0.2026, 0.0196], "triangles": 364},
+   "Hat": {"block": "Head", "size": [1.417, 1.4959, 1.32], "offset": [-0.0, 0.1479, 0.14], "triangles": 960}
+  }
+ }
+}

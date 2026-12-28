@@ -21,7 +21,7 @@ import argparse
 import json
 import time
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 import blend
 import core
 import face
@@ -71,8 +71,8 @@ def build(who, out=None, quick=False):
     C, N, R = core.paint_all(charts, size, p.seed, log if os.environ.get("KIT_LOG") else None)
     f = lambda n: os.path.join(out, f"{who}_{n}.png")
     b8 = lambda q: Image.fromarray((np.clip(q, 0, 1) * 255 + 0.5).astype(np.uint8))
-    b8(C).save(f("C"), compress_level=9)
-    b8(N).reduce(2).save(f("N"), compress_level=9)
+    b8(C).quantize(256, method=Image.Quantize.MAXCOVERAGE, dither=Image.Dither.NONE).save(f("C"), compress_level=9)  # a third of the size, nobody sees it
+    b8(N).reduce(2).filter(ImageFilter.GaussianBlur(0.8)).save(f("N"), compress_level=9)  # single threads would only flicker
     b8(R).reduce(4).convert("RGB").save(f("R"), compress_level=9)
     if not d.get("noface"):
         F_ = face.sheet(d)

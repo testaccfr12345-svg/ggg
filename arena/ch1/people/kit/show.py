@@ -65,7 +65,7 @@ class Stand:
             for o, _ in s.plates.values():
                 o.data.materials.append(fm)
         s.show("open", "rest")
-        s.hide = {"HoodDown"} if "HoodUp" in s.objs else set()
+        s.hide = set(p.d.get("hidden", [])) | ({"HoodDown"} if "HoodUp" in s.objs else set())
         if "Prop_Umbrella" in s.objs:
             s.raise_arm()
         for n, (o, _) in s.objs.items():
@@ -80,7 +80,7 @@ class Stand:
     def raise_arm(s):
         """the hand with the umbrella: arm to the front and a little to the middle"""
         S = Vector((-1.0, 0, 0.72))  # shoulder
-        M = Matrix.Translation(S) @ Matrix.Rotation(math.radians(-26), 4, "Z") @ Matrix.Rotation(math.radians(-72), 4, "X") @ Matrix.Translation(-S)
+        M = Matrix.Translation(S) @ Matrix.Rotation(math.radians(-43), 4, "Z") @ Matrix.Rotation(math.radians(-72), 4, "X") @ Matrix.Translation(-S)
         for n, (o, i) in s.objs.items():
             if i["block"] == "Right Arm":
                 o.matrix_world = M @ o.matrix_world

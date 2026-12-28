@@ -105,8 +105,33 @@ function Walker.body(name, cf, parent, health)
 	return m
 end
 
+-- Collision group of all walkers. They step aside for each other, but nobody can push or block another one: two who meet in a door both get through.
+-- To everything else (walls, you, bullets) they are what they were in the group Default
+Walker.GROUP = "Walkers"
+local known = 0
+local function register()
+	local list = PhysicsService:GetRegisteredCollisionGroups()
+	if #list ~= known then
+		if not PhysicsService:IsCollisionGroupRegistered(Walker.GROUP) then
+			PhysicsService:RegisterCollisionGroup(Walker.GROUP)
+			list = PhysicsService:GetRegisteredCollisionGroups()
+		end
+		known = #list
+		for _, g in list do
+			PhysicsService:CollisionGroupSetCollidable(Walker.GROUP, g.name, g.name ~= Walker.GROUP and g.name ~= "Held" and PhysicsService:CollisionGroupsAreCollidable("Default", g.name))
+		end
+	end
+end
+
 function Walker.new(m)
 	local root = m:FindFirstChild("HumanoidRootPart")
+	register()
+	for _, n in BLOCKS do
+		local p = m:FindFirstChild(n)
+		if p then
+			p.CollisionGroup = Walker.GROUP
+		end
+	end
 	local at = Instance.new("Attachment")
 	at.Name = "TurnAt"
 	at.Parent = root
@@ -294,7 +319,7 @@ local function ghost(w, on) -- through furniture: for sitting down and for jumps
 				was[n] = p.CollisionGroup
 				p.CollisionGroup = "Ghost"
 			else
-				p.CollisionGroup = was[n] or "Default"
+				p.CollisionGroup = was[n] or Walker.GROUP
 			end
 		end
 	end
@@ -303,8 +328,8 @@ local function thin(w, on) -- does not touch you, but everything else
 	if not w.was then
 		for _, n in BLOCKS do
 			local p = w.model:FindFirstChild(n)
-			if p and p.CollisionGroup == (on and "Default" or "Held") then
-				p.CollisionGroup = on and "Held" or "Default"
+			if p and p.CollisionGroup == (on and Walker.GROUP or "Held") then
+				p.CollisionGroup = on and "Held" or Walker.GROUP
 			end
 		end
 	end

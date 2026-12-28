@@ -26,7 +26,7 @@ for _, m in folk() do local v = m.HumanoidRootPart.AssemblyLinearVelocity.Magnit
 A.check(going >= 5 and running <= 2, "they go home", going, running)
 A.say("SHOT again")
 A.Hub.noise(cam + Vector3.new(0, 3, 0), 200)
-A.wait(function() return #folk() <= 2 end, 22, "the square is empty")
+A.wait(function() for _, m in folk() do if m:GetAttribute("Pose") ~= "crouch" then return false end end return #folk() <= 3 end, 22, "the square is empty, who is left hides")
 for _, m in folk() do A.say("still there", m.Name, m:GetAttribute("Pose"), m.HumanoidRootPart.Position) end
 for _, m in folk() do A.check(m:GetAttribute("Pose") == "crouch", m.Name, "hides") end
 A.over()

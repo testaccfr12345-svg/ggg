@@ -26,6 +26,7 @@ Nice pictures of finished people: `python3 kit/show.py out.png VARGO ELENA --lin
   "hair": {...}, "hat": {...},
   "wear": [ inner layer, ..., outer layer ],
   "bottom": {...}, "belt": {...}, "shoes": {...}, "extras": [ ... ],
+  "hidden": ["Extra_Scarf"]   pieces that are there but not seen at first
   "like": "ELENA"      the same person in other clothes: what is not written here comes from there
   "noface": true }     no plates (FRIDAY)
 ```

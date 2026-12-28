@@ -22,4 +22,4 @@ shot("sheet_clang", F, "a loose metal sheet under a boot", [[L(342976, 7.33, 8.7
 shot("prop_box", F, "a cardboard box is kicked or put down", [[L(465451, 3.58, 4.17, 3.614, box)], [L(465451, 5.93, 6.6, 5.967, box)], [L(465451, 8.57, 9.1, 8.600, box)], [L(581242, 16.05, 16.8, 16.083, box)]], want=-20, near=8, far=50, longest=.7, crest=16)
 shot("prop_wood", F, "a pallet or crate is hit, planks fall", [[L(589866, 2.89, 3.9, 2.922, box)], [L(589866, 8.46, 9.12, 8.494, box)], [L(478238, .07, .9, .099, box)], [L(478238, 6.61, 7.5, 6.641, box)]], want=-17, near=8, far=70, longest=.95, crest=14)
 # ---- doors
-shot("prop_door", F, "metal door: 1 opens, 2 falls shut, 3 slams", [[L(566584, 19.55, 20.8, 19.70, door)], [L(566584, 2.45, 3.4, 2.60, door)], [L(566584, 32.5, 33.9, 32.75, door)]], contact=.10, want=-16, near=10, far=90, longest=1.3, crest=13, wobble=.02)
+shot("prop_door", F, "metal door: 1 opens, 2 falls shut, 3 slams", [[L(566584, 19.55, 20.8, 19.70, door)], [L(566584, 2.62, 3.5, 2.765, door)], [L(566584, 32.5, 33.9, 32.75, door)]], contact=.10, want=-16, near=10, far=90, longest=1.3, crest=13, wobble=.02)

@@ -204,7 +204,7 @@ local function shoot()
 				hits[model] = e
 			elseif marks < 5 then
 				marks += 1
-				Fx.hit(hit, marks > 1, dir)
+				Kit.mark(hit, marks > 1, dir)
 			end
 		end
 	end

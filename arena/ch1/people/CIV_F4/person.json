@@ -1,0 +1,31 @@
+{
+ "who": "CIV_F4",
+ "about": "old woman with a cardigan",
+ "woman": true,
+ "skin": [212, 166, 136],
+ "face": {"seed": 44, "point": 0.0, "ew": 0.072, "eh": 0.068, "tilt": -0.09, "lash": 0.0, "lid": 0.018, "brow": 0.016, "bcol": [176, 170, 162], "bag": 2, "wrinkle": 1, "mouth": 0.15, "lips": [150, 100, 92]},
+ "hair": {"style": "tied", "color": [186, 181, 174], "tie": "bun"},
+ "wear": [
+  {"type": "blouse", "color": [214, 204, 214]},
+  {"type": "cardigan", "color": [122, 104, 146]}
+ ],
+ "bottom": {"type": "skirt", "color": [92, 88, 100], "hem": -0.4},
+ "shoes": {"type": "dress", "color": [70, 58, 54], "top": -0.7, "socks": [150, 142, 136]},
+ "texture": 512,
+ "faces": 512,
+ "build": {
+  "fbx": "CIV_F4.fbx",
+  "textures": {"C": "CIV_F4_C.png", "N": "CIV_F4_N.png", "R": "CIV_F4_R.png", "F": "CIV_F4_F.png"},
+  "triangles": 1646,
+  "pixels_per_stud": 83,
+  "hide": ["Torso"],
+  "pieces": {
+   "Clothes_Torso": {"block": "Torso", "size": [2.024, 2.066, 1.131], "offset": [0.0, 0.033, 0.0095], "triangles": 570},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.024, 2.0, 1.044], "offset": [-0.01, 0.0, 0.0], "triangles": 148},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.024, 2.0, 1.044], "offset": [0.01, 0.0, 0.0], "triangles": 148},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0292, 1.8134, 1.0585], "offset": [-0.0146, 0.1167, 0.0], "triangles": 74},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0292, 1.8134, 1.0585], "offset": [0.0146, 0.1167, 0.0], "triangles": 74},
+   "Hair": {"block": "Head", "size": [1.2905, 1.008, 1.5056], "offset": [-0.0011, 0.197, 0.1509], "triangles": 632}
+  }
+ }
+}

@@ -8,7 +8,7 @@ awm/ m4a1/   parts.blend  finished shape in mm, every moving part alone
              paint.py     the surfaces: whose wear is it, painted in mm on the measured shape
              GunAWM.fbx   what the game loads · parts.json place and size of every part · gun.json what moves, what hangs on what
              AWM_A_C.png  pictures of the game: C colour, N relief, R roughness, M metal
-world/       MenGuns.fbx men.json  the guns men carry, under 3000 triangles each · GunCases.fbx empty shells
+world/       MenGuns.fbx men.json  the guns men carry, under 3000 triangles each · GunShow.fbx the same in real size and the two rifles, to lie on a table · GunCases.fbx empty shells
 kit/         bl.py paint.py  helpers · measure.py normal.py export.py men.py cases.py  steps
 ```
 
@@ -22,7 +22,7 @@ P awm/paint.py AWM_A              colour, roughness, metal, height
 B kit/normal.py awm AWM_A 1024    height + round edges -> relief
 python3 tools/assets.py add guns/awm/AWM_A_C.png ...   same name = same number
 ```
-In the game: `build/23_rifles.lua` makes `RS.AWM_Viewmodel` and `RS.M4A1_Viewmodel` (like the AKM's: HumanoidRootPart > Gun > parts), `build/24_men_guns.lua` makes `RS.MenGuns`.
+In the game: `build/23_rifles.lua` makes `RS.AWM_Viewmodel` and `RS.M4A1_Viewmodel` (like the AKM's: HumanoidRootPart > Gun > parts), `build/24_men_guns.lua` makes `RS.MenGuns` and `RS.GunShow`.
 How they move stands in `src/shared/GunRifle.lua` (the body behind both), `src/client/AWMClient`, `src/client/M4Client`.
 
 ## Rules of the owner

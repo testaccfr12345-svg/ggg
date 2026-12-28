@@ -100,6 +100,11 @@
    "C": "tex/MN_Lock_C.png",
    "N": "tex/MN_Lock_N.png",
    "R": "tex/MN_Lock_R.png"
+  },
+  "MN_Props": {
+   "C": "tex/MN_Props_C.png",
+   "N": "tex/MN_Props_N.png",
+   "R": "tex/MN_Props_R.png"
   }
  },
  "models": [
@@ -3613,441 +3618,6 @@
    "castShadow": false
   },
   {
-   "name": "DryerStack",
-   "file": "DryerStack.fbx",
-   "group": "laundry",
-   "size": [
-    3.2,
-    7.52,
-    3.62
-   ],
-   "foot": 0.0,
-   "triangles": 2430,
-   "pivot": "middle of the foot",
-   "meshes": {
-    "Body": {
-     "set": "MN_Laundry",
-     "triangles": 1338,
-     "size": [
-      3.2,
-      7.52,
-      3.425
-     ],
-     "offset": [
-      0.0,
-      3.76,
-      0.0425
-     ]
-    },
-    "DoorLow": {
-     "set": "MN_Laundry",
-     "triangles": 456,
-     "size": [
-      2.2818,
-      2.045,
-      0.29
-     ],
-     "offset": [
-      -0.0303,
-      1.74,
-      1.805
-     ]
-    },
-    "DoorTop": {
-     "set": "MN_Laundry",
-     "triangles": 456,
-     "size": [
-      2.2818,
-      2.045,
-      0.29
-     ],
-     "offset": [
-      -0.0303,
-      5.04,
-      1.805
-     ]
-    },
-    "GlassLow": {
-     "color": [
-      150,
-      170,
-      172
-     ],
-     "transparency": 0.55,
-     "material": "Glass",
-     "triangles": 90,
-     "size": [
-      1.4214,
-      1.3998,
-      0.34
-     ],
-     "offset": [
-      0.0,
-      1.74,
-      1.59
-     ]
-    },
-    "GlassTop": {
-     "color": [
-      150,
-      170,
-      172
-     ],
-     "transparency": 0.55,
-     "material": "Glass",
-     "triangles": 90,
-     "size": [
-      1.4214,
-      1.3998,
-      0.34
-     ],
-     "offset": [
-      0.0,
-      5.04,
-      1.59
-     ]
-    }
-   },
-   "textures": [
-    "MN_Laundry"
-   ],
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      3.5,
-      0.0
-     ],
-     "size": [
-      3.2,
-      7.0,
-      3.4
-     ],
-     "yaw": 0
-    }
-   ],
-   "hinges": [
-    {
-     "mesh": "DoorLow",
-     "with": [
-      "GlassLow"
-     ],
-     "at": [
-      1.05,
-      1.74,
-      1.73
-     ],
-     "axis": [
-      0,
-      1,
-      0
-     ],
-     "open": 115
-    },
-    {
-     "mesh": "DoorTop",
-     "with": [
-      "GlassTop"
-     ],
-     "at": [
-      1.05,
-      5.04,
-      1.73
-     ],
-     "axis": [
-      0,
-      1,
-      0
-     ],
-     "open": 115
-    }
-   ],
-   "lights": [],
-   "tags": [
-    "cover"
-   ],
-   "attributes": {
-    "Kind": "machine"
-   },
-   "castShadow": true,
-   "note": "pipe on top goes into the ceiling (7.6 high)",
-   "kind": "machine"
-  },
-  {
-   "name": "IroningPress",
-   "file": "IroningPress.fbx",
-   "group": "laundry",
-   "size": [
-    4.1,
-    4.9338,
-    2.7428
-   ],
-   "foot": 0.0,
-   "triangles": 1579,
-   "pivot": "middle of the foot",
-   "meshes": {
-    "Body": {
-     "set": "MN_Laundry",
-     "triangles": 961,
-     "size": [
-      4.1,
-      3.4358,
-      2.7085
-     ],
-     "offset": [
-      0.0,
-      1.7179,
-      -0.0257
-     ]
-    },
-    "Head": {
-     "set": "MN_Laundry",
-     "triangles": 618,
-     "size": [
-      4.1,
-      2.081,
-      1.6402
-     ],
-     "offset": [
-      0.0,
-      3.8933,
-      -0.5941
-     ]
-    }
-   },
-   "textures": [
-    "MN_Laundry"
-   ],
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      1.4,
-      -0.1
-     ],
-     "size": [
-      4.1,
-      2.8,
-      2.5
-     ],
-     "yaw": 0
-    }
-   ],
-   "hinges": [
-    {
-     "mesh": "Head",
-     "at": [
-      0.0,
-      3.1,
-      -1.2
-     ],
-     "axis": [
-      1,
-      0,
-      0
-     ],
-     "shut": 52,
-     "note": "made open; +52 shuts it (steam)"
-    }
-   ],
-   "lights": [],
-   "tags": [
-    "cover"
-   ],
-   "attributes": {
-    "Kind": "machine"
-   },
-   "castShadow": true,
-   "kind": "machine"
-  },
-  {
-   "name": "Washer",
-   "file": "Washer.fbx",
-   "group": "laundry",
-   "size": [
-    2.9,
-    4.24,
-    3.14
-   ],
-   "foot": 0.0,
-   "triangles": 1405,
-   "pivot": "middle of the foot",
-   "meshes": {
-    "Body": {
-     "set": "MN_Laundry",
-     "triangles": 859,
-     "size": [
-      2.9,
-      4.24,
-      3.1083
-     ],
-     "offset": [
-      0.0,
-      2.12,
-      0.1241
-     ]
-    },
-    "Door": {
-     "set": "MN_Laundry",
-     "triangles": 456,
-     "size": [
-      2.2164,
-      1.9854,
-      0.29
-     ],
-     "offset": [
-      0.0318,
-      1.86,
-      1.565
-     ]
-    },
-    "Glass": {
-     "color": [
-      150,
-      170,
-      172
-     ],
-     "transparency": 0.55,
-     "material": "Glass",
-     "triangles": 90,
-     "size": [
-      1.38,
-      1.359,
-      0.34
-     ],
-     "offset": [
-      0.0,
-      1.86,
-      1.35
-     ]
-    }
-   },
-   "textures": [
-    "MN_Laundry"
-   ],
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      2.12,
-      0.0
-     ],
-     "size": [
-      2.9,
-      4.24,
-      2.9
-     ],
-     "yaw": 0
-    }
-   ],
-   "hinges": [
-    {
-     "mesh": "Door",
-     "with": [
-      "Glass"
-     ],
-     "at": [
-      -1.02,
-      1.86,
-      1.49
-     ],
-     "axis": [
-      0,
-      1,
-      0
-     ],
-     "open": -115
-    }
-   ],
-   "lights": [],
-   "tags": [
-    "cover"
-   ],
-   "attributes": {
-    "Kind": "machine"
-   },
-   "castShadow": true,
-   "kind": "machine"
-  },
-  {
-   "name": "WasherRow",
-   "file": "WasherRow.fbx",
-   "group": "laundry",
-   "size": [
-    8.82,
-    4.24,
-    3.14
-   ],
-   "foot": 0.0,
-   "triangles": 3743,
-   "pivot": "middle of the foot",
-   "meshes": {
-    "Body": {
-     "set": "MN_Laundry",
-     "triangles": 3473,
-     "size": [
-      8.82,
-      4.24,
-      3.14
-     ],
-     "offset": [
-      0.0,
-      2.12,
-      0.14
-     ]
-    },
-    "Glass": {
-     "color": [
-      150,
-      170,
-      172
-     ],
-     "transparency": 0.55,
-     "material": "Glass",
-     "triangles": 270,
-     "size": [
-      7.3,
-      1.359,
-      0.34
-     ],
-     "offset": [
-      0.0,
-      1.86,
-      1.35
-     ]
-    }
-   },
-   "textures": [
-    "MN_Laundry"
-   ],
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      2.12,
-      0.0
-     ],
-     "size": [
-      8.82,
-      4.24,
-      2.9
-     ],
-     "yaw": 0
-    }
-   ],
-   "hinges": [],
-   "lights": [],
-   "tags": [
-    "cover"
-   ],
-   "attributes": {
-    "Kind": "machine"
-   },
-   "castShadow": true,
-   "note": "three washers side by side, doors shut, the right one is OUT OF ORDER",
-   "kind": "machine"
-  },
-  {
    "name": "BoxFlats",
    "file": "BoxFlats.fbx",
    "group": "money",
@@ -4329,6 +3899,120 @@
     "Kind": "cardboard"
    },
    "castShadow": true
+  },
+  {
+   "name": "Candelabra",
+   "file": "Candelabra.fbx",
+   "group": "money",
+   "size": [
+    1.3654,
+    2.9175,
+    1.218
+   ],
+   "low": [
+    -0.6827,
+    0.0,
+    -0.609
+   ],
+   "high": [
+    0.6827,
+    2.9175,
+    0.609
+   ],
+   "foot": 0.0,
+   "triangles": 2552,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Holder": {
+     "set": "MN_Props",
+     "triangles": 2300,
+     "size": [
+      1.3654,
+      2.6968,
+      1.218
+     ],
+     "offset": [
+      0.0,
+      1.3484,
+      0.0
+     ]
+    },
+    "FlameA": {
+     "color": [
+      255,
+      178,
+      92
+     ],
+     "material": "Neon",
+     "glow": 6,
+     "kind": "flame",
+     "triangles": 144,
+     "size": [
+      1.219,
+      0.2675,
+      1.0598
+     ],
+     "offset": [
+      0.005,
+      2.5238,
+      -0.01
+     ]
+    },
+    "FlameB": {
+     "color": [
+      255,
+      178,
+      92
+     ],
+     "material": "Neon",
+     "glow": 6,
+     "kind": "flame",
+     "triangles": 108,
+     "size": [
+      0.649,
+      0.5075,
+      1.0498
+     ],
+     "offset": [
+      0.0,
+      2.6638,
+      -0.005
+     ]
+    }
+   },
+   "textures": [
+    "MN_Props"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      2.9,
+      0.0
+     ],
+     "kind": "candle",
+     "color": [
+      255,
+      176,
+      104
+     ],
+     "bright": 1.1,
+     "range": 13,
+     "angle": 0,
+     "flicker": "candle"
+    }
+   ],
+   "tags": [
+    "Prop"
+   ],
+   "kind": "candle",
+   "attributes": {
+    "Kind": "candle"
+   },
+   "castShadow": true,
+   "note": "7 candles, 2.8 high"
   },
   {
    "name": "CashBlock",
@@ -4717,6 +4401,123 @@
    "note": "lies on a table top of 6 x 2.5 (FoldingTable, top y 2.45). Free place for the MoneyCounter at x 0.35, z -0.55"
   },
   {
+   "name": "CashTote",
+   "file": "CashTote.fbx",
+   "group": "money",
+   "size": [
+    2.9836,
+    1.4325,
+    2.0829
+   ],
+   "low": [
+    -1.4918,
+    -0.0002,
+    -1.0412
+   ],
+   "high": [
+    1.4918,
+    1.4323,
+    1.0417
+   ],
+   "foot": -0.0002,
+   "triangles": 2324,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Box": {
+     "set": "MN_Props",
+     "triangles": 898,
+     "size": [
+      2.9423,
+      1.4231,
+      2.0829
+     ],
+     "offset": [
+      0.0,
+      0.7113,
+      0.0002
+     ]
+    },
+    "Lid": {
+     "set": "MN_Props",
+     "triangles": 176,
+     "size": [
+      2.9836,
+      0.1174,
+      0.6003
+     ],
+     "offset": [
+      0.0,
+      1.3736,
+      0.0
+     ]
+    },
+    "Cash": {
+     "set": "MN_Cash",
+     "triangles": 1250,
+     "size": [
+      2.4672,
+      0.9297,
+      1.5642
+     ],
+     "offset": [
+      -0.0006,
+      0.7262,
+      0.0006
+     ]
+    }
+   },
+   "textures": [
+    "MN_Cash",
+    "MN_Props"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.7,
+      0.0
+     ],
+     "size": [
+      3.0,
+      1.4,
+      2.1
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Lid",
+     "at": [
+      0.0,
+      1.2,
+      -0.98
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      -100
+     ],
+     "note": "or take it off"
+    }
+   ],
+   "lights": [],
+   "tags": [
+    "Prop"
+   ],
+   "kind": "plastic",
+   "attributes": {
+    "Kind": "plastic"
+   },
+   "castShadow": true,
+   "note": "black storage box with red lid, full of bundles. Hide Cash for an empty one"
+  },
+  {
    "name": "CoatRail",
    "file": "CoatRail.fbx",
    "group": "money",
@@ -4934,6 +4735,254 @@
    "note": "brass key with the right cuts"
   },
   {
+   "name": "DryerStack",
+   "file": "DryerStack.fbx",
+   "group": "money",
+   "size": [
+    3.2,
+    7.52,
+    3.62
+   ],
+   "low": [
+    -1.6,
+    0.0,
+    -1.67
+   ],
+   "high": [
+    1.6,
+    7.52,
+    1.95
+   ],
+   "foot": 0.0,
+   "triangles": 2430,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Body": {
+     "set": "MN_Laundry",
+     "triangles": 1338,
+     "size": [
+      3.2,
+      7.52,
+      3.425
+     ],
+     "offset": [
+      0.0,
+      3.76,
+      0.0425
+     ]
+    },
+    "DoorLow": {
+     "set": "MN_Laundry",
+     "triangles": 456,
+     "size": [
+      2.2818,
+      2.045,
+      0.29
+     ],
+     "offset": [
+      -0.0303,
+      1.74,
+      1.805
+     ]
+    },
+    "DoorTop": {
+     "set": "MN_Laundry",
+     "triangles": 456,
+     "size": [
+      2.2818,
+      2.045,
+      0.29
+     ],
+     "offset": [
+      -0.0303,
+      5.04,
+      1.805
+     ]
+    },
+    "GlassLow": {
+     "color": [
+      150,
+      170,
+      172
+     ],
+     "transparency": 0.55,
+     "material": "Glass",
+     "triangles": 90,
+     "size": [
+      1.4214,
+      1.3998,
+      0.34
+     ],
+     "offset": [
+      0.0,
+      1.74,
+      1.59
+     ]
+    },
+    "GlassTop": {
+     "color": [
+      150,
+      170,
+      172
+     ],
+     "transparency": 0.55,
+     "material": "Glass",
+     "triangles": 90,
+     "size": [
+      1.4214,
+      1.3998,
+      0.34
+     ],
+     "offset": [
+      0.0,
+      5.04,
+      1.59
+     ]
+    }
+   },
+   "textures": [
+    "MN_Laundry"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      3.5,
+      0.0
+     ],
+     "size": [
+      3.2,
+      7.0,
+      3.4
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "DoorLow",
+     "at": [
+      1.05,
+      1.74,
+      1.73
+     ],
+     "with": [
+      "GlassLow"
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      115
+     ]
+    },
+    {
+     "mesh": "DoorTop",
+     "at": [
+      1.05,
+      5.04,
+      1.73
+     ],
+     "with": [
+      "GlassTop"
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      115
+     ]
+    }
+   ],
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "kind": "machine",
+   "attributes": {
+    "Kind": "machine"
+   },
+   "castShadow": true,
+   "note": "pipe on top goes into the ceiling (7.6 high)"
+  },
+  {
+   "name": "FireExtinguisher",
+   "file": "FireExtinguisher.fbx",
+   "group": "money",
+   "size": [
+    0.93,
+    2.195,
+    1.2248
+   ],
+   "low": [
+    -0.465,
+    0.0,
+    -0.6124
+   ],
+   "high": [
+    0.465,
+    2.195,
+    0.6124
+   ],
+   "foot": 0.0,
+   "triangles": 1300,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Bottle": {
+     "set": "MN_Props",
+     "triangles": 1300,
+     "size": [
+      0.93,
+      2.195,
+      1.2248
+     ],
+     "offset": [
+      0.0,
+      1.0975,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "MN_Props"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.1,
+      0.0
+     ],
+     "size": [
+      0.8,
+      2.2,
+      1.0
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "Prop",
+    "breakable"
+   ],
+   "kind": "extinguisher",
+   "attributes": {
+    "Kind": "extinguisher"
+   },
+   "castShadow": true,
+   "note": "on its red foot, 2.2 high; the writing is painted over"
+  },
+  {
    "name": "FoldingTable",
    "file": "FoldingTable.fbx",
    "group": "money",
@@ -5074,6 +5123,107 @@
    "attributes": {},
    "castShadow": true,
    "note": "the brown envelope a shop pays with, open, notes look out"
+  },
+  {
+   "name": "IroningPress",
+   "file": "IroningPress.fbx",
+   "group": "money",
+   "size": [
+    4.1,
+    4.9338,
+    2.7428
+   ],
+   "low": [
+    -2.05,
+    0.0,
+    -1.4142
+   ],
+   "high": [
+    2.05,
+    4.9338,
+    1.3285
+   ],
+   "foot": 0.0,
+   "triangles": 1579,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Body": {
+     "set": "MN_Laundry",
+     "triangles": 961,
+     "size": [
+      4.1,
+      3.4358,
+      2.7085
+     ],
+     "offset": [
+      0.0,
+      1.7179,
+      -0.0257
+     ]
+    },
+    "Head": {
+     "set": "MN_Laundry",
+     "triangles": 618,
+     "size": [
+      4.1,
+      2.081,
+      1.6402
+     ],
+     "offset": [
+      0.0,
+      3.8933,
+      -0.5941
+     ]
+    }
+   },
+   "textures": [
+    "MN_Laundry"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.4,
+      -0.1
+     ],
+     "size": [
+      4.1,
+      2.8,
+      2.5
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Head",
+     "at": [
+      0.0,
+      3.1,
+      -1.2
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "kind": "turn",
+     "open": [
+      52,
+      0
+     ],
+     "note": "made open; +52 shuts it (steam)"
+    }
+   ],
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "kind": "machine",
+   "attributes": {
+    "Kind": "machine"
+   },
+   "castShadow": true
   },
   {
    "name": "LaundryCart",
@@ -6061,6 +6211,214 @@
    "note": "1.75 x 2.6 x 0.8 for the close up; on a gate scale 0.28. The key hole looks down"
   },
   {
+   "name": "SafeBig",
+   "file": "SafeBig.fbx",
+   "group": "money",
+   "size": [
+    3.8,
+    5.0,
+    3.7889
+   ],
+   "low": [
+    -1.9,
+    0.0,
+    -1.62
+   ],
+   "high": [
+    1.9,
+    5.0,
+    2.1689
+   ],
+   "foot": 0.0,
+   "triangles": 4267,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Body": {
+     "set": "MN_Safe",
+     "triangles": 947,
+     "size": [
+      3.8,
+      5.0,
+      3.4014
+     ],
+     "offset": [
+      0.0,
+      2.5,
+      0.0807
+     ]
+    },
+    "Door": {
+     "set": "MN_Safe",
+     "triangles": 1691,
+     "size": [
+      3.365,
+      3.8,
+      1.0314
+     ],
+     "offset": [
+      0.1825,
+      2.67,
+      1.2657
+     ]
+    },
+    "Handle": {
+     "set": "MN_Safe",
+     "triangles": 785,
+     "size": [
+      1.2269,
+      1.1836,
+      0.5089
+     ],
+     "offset": [
+      -0.1,
+      2.1732,
+      1.9145
+     ]
+    },
+    "Bolts": {
+     "set": "MN_Safe",
+     "triangles": 246,
+     "size": [
+      0.52,
+      2.57,
+      0.23
+     ],
+     "offset": [
+      -1.36,
+      2.67,
+      0.99
+     ]
+    },
+    "Dial": {
+     "set": "MN_SafeDial",
+     "triangles": 598,
+     "size": [
+      0.75,
+      0.75,
+      0.29
+     ],
+     "offset": [
+      -0.1,
+      3.42,
+      1.78
+     ]
+    }
+   },
+   "textures": [
+    "MN_Safe",
+    "MN_SafeDial"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      2.5,
+      -0.05
+     ],
+     "size": [
+      3.8,
+      5.0,
+      3.3
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Door",
+     "at": [
+      1.72,
+      0.0,
+      1.64
+     ],
+     "with": [
+      "Dial",
+      "Handle",
+      "Bolts"
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      112
+     ],
+     "note": "opens to the front (+z), hinge on the right"
+    },
+    {
+     "mesh": "Handle",
+     "at": [
+      -0.1,
+      2.12,
+      1.66
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      -144
+     ],
+     "note": "turns with the clock seen from the front; the bolts draw back while it turns"
+    },
+    {
+     "mesh": "Bolts",
+     "at": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "kind": "slide",
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "open": [
+      0,
+      0.27
+     ],
+     "note": "moves to +x (into the door) when the handle turns"
+    },
+    {
+     "mesh": "Dial",
+     "at": [
+      -0.1,
+      3.42,
+      1.635
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "kind": "dial",
+     "open": [
+      0,
+      360
+     ],
+     "step": 3.6,
+     "note": "100 numbers with the clock, 0 is at the mark"
+    }
+   ],
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "kind": "safe",
+   "attributes": {
+    "Kind": "safe"
+   },
+   "castShadow": true,
+   "note": "shelves: floor y 0.98, 1.98, 3.05; inside 2.6 wide, z -1.3 to 0.7. Cash for it: CashSafe (same pivot). Take cover behind it, it is 5 high"
+  },
+  {
    "name": "ShopTrolley",
    "file": "ShopTrolley.fbx",
    "group": "money",
@@ -6407,6 +6765,285 @@
    "attributes": {},
    "castShadow": false,
    "note": "in the lock: at (-1.12, -0.52, 0.04)"
+  },
+  {
+   "name": "Washer",
+   "file": "Washer.fbx",
+   "group": "money",
+   "size": [
+    2.9,
+    4.24,
+    3.14
+   ],
+   "low": [
+    -1.45,
+    0.0,
+    -1.43
+   ],
+   "high": [
+    1.45,
+    4.24,
+    1.71
+   ],
+   "foot": 0.0,
+   "triangles": 1405,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Body": {
+     "set": "MN_Laundry",
+     "triangles": 859,
+     "size": [
+      2.9,
+      4.24,
+      3.1083
+     ],
+     "offset": [
+      0.0,
+      2.12,
+      0.1241
+     ]
+    },
+    "Door": {
+     "set": "MN_Laundry",
+     "triangles": 456,
+     "size": [
+      2.2164,
+      1.9854,
+      0.29
+     ],
+     "offset": [
+      0.0318,
+      1.86,
+      1.565
+     ]
+    },
+    "Glass": {
+     "color": [
+      150,
+      170,
+      172
+     ],
+     "transparency": 0.55,
+     "material": "Glass",
+     "triangles": 90,
+     "size": [
+      1.38,
+      1.359,
+      0.34
+     ],
+     "offset": [
+      0.0,
+      1.86,
+      1.35
+     ]
+    }
+   },
+   "textures": [
+    "MN_Laundry"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      2.12,
+      0.0
+     ],
+     "size": [
+      2.9,
+      4.24,
+      2.9
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Door",
+     "at": [
+      -1.02,
+      1.86,
+      1.49
+     ],
+     "with": [
+      "Glass"
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      -115
+     ]
+    }
+   ],
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "kind": "machine",
+   "attributes": {
+    "Kind": "machine"
+   },
+   "castShadow": true
+  },
+  {
+   "name": "WasherRow",
+   "file": "WasherRow.fbx",
+   "group": "money",
+   "size": [
+    8.82,
+    4.24,
+    3.14
+   ],
+   "low": [
+    -4.41,
+    0.0,
+    -1.43
+   ],
+   "high": [
+    4.41,
+    4.24,
+    1.71
+   ],
+   "foot": 0.0,
+   "triangles": 3743,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Body": {
+     "set": "MN_Laundry",
+     "triangles": 3473,
+     "size": [
+      8.82,
+      4.24,
+      3.14
+     ],
+     "offset": [
+      0.0,
+      2.12,
+      0.14
+     ]
+    },
+    "Glass": {
+     "color": [
+      150,
+      170,
+      172
+     ],
+     "transparency": 0.55,
+     "material": "Glass",
+     "triangles": 270,
+     "size": [
+      7.3,
+      1.359,
+      0.34
+     ],
+     "offset": [
+      0.0,
+      1.86,
+      1.35
+     ]
+    }
+   },
+   "textures": [
+    "MN_Laundry"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      2.12,
+      0.0
+     ],
+     "size": [
+      8.82,
+      4.24,
+      2.9
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "kind": "machine",
+   "attributes": {
+    "Kind": "machine"
+   },
+   "castShadow": true,
+   "note": "three washers side by side, doors shut, the right one is OUT OF ORDER"
+  },
+  {
+   "name": "WetFloorSign",
+   "file": "WetFloorSign.fbx",
+   "group": "money",
+   "size": [
+    1.0002,
+    2.0985,
+    1.195
+   ],
+   "low": [
+    -0.5001,
+    0.0,
+    -0.5975
+   ],
+   "high": [
+    0.5001,
+    2.0985,
+    0.5975
+   ],
+   "foot": 0.0,
+   "triangles": 228,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Sign": {
+     "set": "MN_Props",
+     "triangles": 228,
+     "size": [
+      1.0002,
+      2.0985,
+      1.195
+     ],
+     "offset": [
+      0.0,
+      1.0492,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "MN_Props"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "size": [
+      1.0,
+      2.1,
+      1.1
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "Prop"
+   ],
+   "kind": "plastic",
+   "attributes": {
+    "Kind": "plastic",
+    "Slam": "trip"
+   },
+   "castShadow": false
   },
   {
    "name": "CrtMonitor",
@@ -7328,186 +7965,6 @@
    "attributes": {},
    "castShadow": false,
    "kind": ""
-  },
-  {
-   "name": "SafeBig",
-   "file": "SafeBig.fbx",
-   "group": "money house",
-   "size": [
-    3.8,
-    5.0,
-    3.7889
-   ],
-   "foot": 0.0,
-   "triangles": 4267,
-   "pivot": "middle of the foot",
-   "meshes": {
-    "Body": {
-     "set": "MN_Safe",
-     "triangles": 947,
-     "size": [
-      3.8,
-      5.0,
-      3.4014
-     ],
-     "offset": [
-      0.0,
-      2.5,
-      0.0807
-     ]
-    },
-    "Door": {
-     "set": "MN_Safe",
-     "triangles": 1691,
-     "size": [
-      3.365,
-      3.8,
-      1.0314
-     ],
-     "offset": [
-      0.1825,
-      2.67,
-      1.2657
-     ]
-    },
-    "Handle": {
-     "set": "MN_Safe",
-     "triangles": 785,
-     "size": [
-      1.2269,
-      1.1836,
-      0.5089
-     ],
-     "offset": [
-      -0.1,
-      2.1732,
-      1.9145
-     ]
-    },
-    "Bolts": {
-     "set": "MN_Safe",
-     "triangles": 246,
-     "size": [
-      0.52,
-      2.57,
-      0.23
-     ],
-     "offset": [
-      -1.36,
-      2.67,
-      0.99
-     ]
-    },
-    "Dial": {
-     "set": "MN_SafeDial",
-     "triangles": 598,
-     "size": [
-      0.75,
-      0.75,
-      0.29
-     ],
-     "offset": [
-      -0.1,
-      3.42,
-      1.78
-     ]
-    }
-   },
-   "textures": [
-    "MN_Safe",
-    "MN_SafeDial"
-   ],
-   "colliders": [
-    {
-     "at": [
-      0.0,
-      2.5,
-      -0.05
-     ],
-     "size": [
-      3.8,
-      5.0,
-      3.3
-     ],
-     "yaw": 0
-    }
-   ],
-   "hinges": [
-    {
-     "mesh": "Door",
-     "with": [
-      "Dial",
-      "Handle",
-      "Bolts"
-     ],
-     "at": [
-      1.72,
-      0.0,
-      1.64
-     ],
-     "axis": [
-      0,
-      1,
-      0
-     ],
-     "open": 112,
-     "note": "opens to the front (+z), hinge on the right"
-    },
-    {
-     "mesh": "Handle",
-     "at": [
-      -0.1,
-      2.12,
-      1.66
-     ],
-     "axis": [
-      0,
-      0,
-      1
-     ],
-     "open": -144,
-     "note": "turns with the clock seen from the front; the bolts draw back while it turns"
-    },
-    {
-     "mesh": "Bolts",
-     "at": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "slide": [
-      0.27,
-      0,
-      0
-     ],
-     "note": "moves to +x (into the door) when the handle turns"
-    },
-    {
-     "mesh": "Dial",
-     "at": [
-      -0.1,
-      3.42,
-      1.635
-     ],
-     "axis": [
-      0,
-      0,
-      1
-     ],
-     "step": 3.6,
-     "note": "100 numbers with the clock, 0 is at the mark"
-    }
-   ],
-   "lights": [],
-   "tags": [
-    "cover"
-   ],
-   "attributes": {
-    "Kind": "safe"
-   },
-   "castShadow": true,
-   "note": "shelves: floor y 0.98, 1.98, 3.05; inside 2.6 wide, z -1.3 to 0.7. Cash for it: CashSafe (same pivot). Take cover behind it, it is 5 high",
-   "kind": "safe"
   },
   {
    "name": "ServerRack",

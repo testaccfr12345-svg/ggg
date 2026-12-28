@@ -1,0 +1,29 @@
+{
+ "who": "UZI",
+ "about": "35, silent",
+ "skin": [150, 102, 74],
+ "face": {"seed": 10, "ew": 0.092, "eh": 0.078, "tilt": 0.13, "lid": 0.026, "brow": 0.042, "bcol": [24, 20, 19], "bin": 0.024, "bmid": 0.052, "bout": 0.058, "bx1": 0.225, "cutbrow": -1, "frown": 1, "beard": "goatee", "beardcol": [28, 23, 22], "mouth": 0.23, "bend": 0.026, "mt": 0.021, "scars": [[[-0.2, 0.08], [-0.214, 0.02], [-0.206, -0.05], 0.014]]},
+ "hair": {"style": "shaved", "color": [26, 22, 21]},
+ "wear": [
+  {"type": "tank", "color": [34, 34, 37]}
+ ],
+ "bottom": {"type": "work", "color": [62, 62, 56]},
+ "belt": {"color": [30, 27, 26], "buckle": "black", "size": [0.26, 0.17]},
+ "shoes": {"type": "boots", "color": [40, 36, 34], "sole": [24, 22, 21], "worn": 0.5},
+ "extras": [
+  {"type": "chain", "metal": "steel", "on": "outer", "low": 0.5, "wide": 0.26}
+ ],
+ "build": {
+  "fbx": "UZI.fbx",
+  "textures": {"C": "UZI_C.png", "N": "UZI_N.png", "R": "UZI_R.png", "F": "UZI_F.png"},
+  "triangles": 1084,
+  "pixels_per_stud": 169,
+  "hide": ["Torso", "Left Leg", "Right Leg"],
+  "pieces": {
+   "Clothes_Torso": {"block": "Torso", "size": [2.0384, 2.0238, 1.148], "offset": [0.0, 0.0119, -0.022], "triangles": 344},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.056, 2.0, 1.104], "offset": [-0.024, 0.0, 0.0], "triangles": 178},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.056, 2.0, 1.104], "offset": [0.024, 0.0, 0.0], "triangles": 178},
+   "Hair": {"block": "Head", "size": [1.2077, 0.8766, 1.1836], "offset": [0.0, 0.1687, 0.012], "triangles": 384}
+  }
+ }
+}
