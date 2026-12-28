@@ -863,3 +863,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - Zombies with open brains only far in the back (safer for Roblox moderation).
 - How: `promo/sc/live/run/thA.sh <frame> "960x540 3" <out>` with `n_thA.s.luau`, `n_thA.c.luau`, settings in `thv.*.luau`, then `thumb/grade2.py`. About 50 s per picture. Other scenes can be made the same way.
 - His answer to the night horde: "could be better". RULE: ALWAYS run agents who think like under-18 players (would they click?) BEFORE sending him a thumbnail; if they would not click, fix it first and test again.
+- Test round 7 (8 fake players aged 8-16): night horde = 1 third tap of 8, 0 first (WORSE than the old live one: 1 second + 1 third). All 8 said the same: he stands there bored like a group photo, no danger, clone zombies, dark and brown, no building / animals visible. Wanted: ONE giant threat about to grab him, screaming, swinging the torch, his glowing wood hut behind, brighter.
+- Next: reared bear (really twice his size) attacking him at his hut at night, made in the real engine.

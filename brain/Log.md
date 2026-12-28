@@ -1008,3 +1008,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28: He rejected the shark thumbnail: "slop". Next: real shots from the real game map in the engine, like the promo video.
 - 2026-12-28: New thumbnail sent: night zombie horde with torch, made in the real game engine. Waiting for his opinion, nothing uploaded.
 - 2026-12-28: Night horde thumbnail: "could be better". Rule: always test thumbnails with agents acting as under-18 players before sending, fix until they click.
+- 2026-12-28: Night horde failed the kid test (1 of 8, no danger, he looks bored). Next thumbnail: giant bear attacking him at his hut.
