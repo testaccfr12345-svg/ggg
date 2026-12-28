@@ -58,6 +58,7 @@ return {
 		cable = { again = true }, -- he may slip off and take it again
 		grab = { need = "edge" }, pull = { need = "canPull" }, book = { need = "bookLies", paper = "book" },
 	},
+	glass = { MarcoFrame = { thing = "MarcoFrame", size = 1.6 } }, -- a thing one can stay on with the glass (Scope)
 	marks = {
 		UziEdge = { 61, 30, 322.8, 61, 310 }, -- where he stands and looks down: beside the broken piece, not on you
 		ElenaOut = { 38, 0.8, -123.4, 20, -100 }, -- out of the church door
@@ -68,7 +69,7 @@ return {
 	bell = {
 		first = 3.4, -- seconds after he has the rifle: time to find the tower
 		gaps = { 4.2, 3.6, 4.8, 3.2, 4.4, 3, 4.6, 3.4, 5, 3.8, 4 },
-		creak = 0.8, window = 0.35, breath = 3.5, last = 3.6, -- last = the thirteenth after the twelfth, and every one after it
+		creak = 0.8, window = 0.35, last = 3.6, -- last = the thirteenth after the twelfth, and every one after it
 	},
 	find = { three = 1.5, caps = 1 }, -- seconds a man has to stay in the middle of the glass
 	lost = { far = 70, seconds = 6 },
