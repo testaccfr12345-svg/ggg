@@ -21,7 +21,7 @@
 -- Ui.font(weight) -> Font
 --
 -- THINGS
--- Ui.icon(parent, name, px, color) -> ImageLabel. Ui.image(name) -> "rbxassetid://.." ("Run" = the asset Icon_Run or Ui_Run), "" if nobody has it
+-- Ui.icon(parent, name, px, color) -> ImageLabel. Ui.image(name, quiet) -> "rbxassetid://.." ("Run" = the asset Icon_Run or Ui_Run), "" if nobody has it (and a warning, unless quiet)
 -- Ui.strip(parent, kind) -> { gui, :fit(width, height), :fade(on, seconds), :side("left" | "right" | nil) }: the backing of words at the bottom
 --    ("say" | "goal" | "note"). side = red end of the strip: on this side of you somebody speaks.
 --    gui = the place of the words (width x height points), the dark runs out of it on all sides. Put the words INTO gui, then they fade together
@@ -803,7 +803,7 @@ end
 -- ============================================================ pictures
 local ids
 local lost = {}
-function Ui.image(name)
+function Ui.image(name, quiet)
 	if not ids then
 		ids = {}
 		for _, m in { "Ids", "UiIds" } do -- UiIds = made by the build out of assets/ids.json
@@ -814,7 +814,7 @@ function Ui.image(name)
 		end
 	end
 	local id = ids["Icon_" .. name] or ids["Ui_" .. name] or ids[name]
-	if not id and not lost[name] then
+	if not id and not quiet and not lost[name] then
 		lost[name] = true
 		warn("Ui.image: nobody has the picture " .. tostring(name))
 	end

@@ -87,14 +87,20 @@ def shoot(name, spp=48, clear=False, show=None, jpg=False):
         for o in s.objects:
             if o.type == "MESH":
                 o.hide_render = o not in show
+    crop = os.environ.get("PUZZLE_CROP")                                     # x0,y0,x1,y1 as parts of the picture: only this piece, in full size
+    if crop:
+        r = s.render
+        r.border_min_x, r.border_min_y, r.border_max_x, r.border_max_y = map(float, crop.split(","))
+        r.use_border = r.use_crop_to_border = True
     s.render.filepath = str(OUT / name)
     bpy.ops.render.render(write_still=True)
     print("made", name, s.render.resolution_x, "x", s.render.resolution_y, flush=True)
 
 
 # ---------------------------------------------------------------- surfaces
-def metal(name, col, rough=.32, wear=(.8, .8, .8), scratch=.5, grime=.6, dirt=(24, 18, 12), brushed=None, paint=None, rust=0, bump=.35, scale=1.0, edge=.018, worn=.45):
-    """bare metal or painted metal (paint = colour): clouds in the shine, long and short scratches, dirt where it is narrow, bright worn edges, rust spots"""
+def metal(name, col, rough=.32, wear=(.8, .8, .8), scratch=.5, grime=.6, dirt=(24, 18, 12), mill=0, cloud=.80, paint=None, rust=0, bump=.35, scale=1.0, edge=.018, worn=.45):
+    """bare metal or painted metal (paint = colour): clouds in the shine, long and short scratches, dirt where it is narrow, bright worn edges, rust spots.
+    mill = straight fine lines of the saw along x, cloud = how much darker the dull places are (1 = not at all)"""
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     n, l = m.node_tree.nodes, m.node_tree.links
@@ -125,8 +131,8 @@ def metal(name, col, rough=.32, wear=(.8, .8, .8), scratch=.5, grime=.6, dirt=(2
         l.new(src, x.inputs["Value"])
         return x.outputs[0]
 
-    def mul(a, b_, op="MULTIPLY"):
-        x = new("ShaderNodeMath", operation=op, use_clamp=op == "ADD")
+    def mul(a, b_, op="MULTIPLY", clamp=True):
+        x = new("ShaderNodeMath", operation=op, use_clamp=clamp and op == "ADD")
         for i, v in enumerate((a, b_)):
             if isinstance(v, (int, float)):
                 x.inputs[i].default_value = v
@@ -147,11 +153,11 @@ def metal(name, col, rough=.32, wear=(.8, .8, .8), scratch=.5, grime=.6, dirt=(2
                 l.new(v, x.inputs[i])
         return x.outputs[2]
     base = C(*(paint or col))
-    dark = tuple(v * .62 for v in base[:3]) + (1,)
+    dark = tuple(v * cloud for v in base[:3]) + (1,)
     clouds = noise(1.3, 8, .62)
     color = mix(ramp(clouds, .38, .68), dark, base)
     fine = noise(9, 8, .7)
-    color = mix(mul(ramp(fine, .52, .7), .35), color, tuple(min(1, v * 1.35) for v in base[:3]) + (1,))
+    color = mix(mul(ramp(fine, .50, .74), .30), color, tuple(min(1, v * 1.22) for v in base[:3]) + (1,))
     # scratches: a drawn picture laid flat on the front, faint where nothing ever touches it
     tex = new("ShaderNodeTexImage")
     tex.image = bpy.data.images.load(scratches(), check_existing=True)
@@ -163,7 +169,8 @@ def metal(name, col, rough=.32, wear=(.8, .8, .8), scratch=.5, grime=.6, dirt=(2
         q.inputs[1].default_value, q.inputs[2].default_value = .115 * scale, .37 + .21 * i + (len(name) % 7) * .11
         l.new(sep.outputs[axis], q.inputs[0]); l.new(q.outputs[0], com.inputs[i])
     l.new(com.outputs[0], tex.inputs["Vector"])
-    lines = mul(mul(tex.outputs["Color"], ramp(noise(1.3, 3, .5), .36, .62, .25, 1)), scratch)
+    drawn = ramp(tex.outputs["Color"], .42, 1.0) if paint else tex.outputs["Color"]  # paint only shows the deep ones, and only here and there
+    lines = mul(mul(drawn, ramp(noise(1.3, 3, .5), .50 if paint else .36, .66 if paint else .62, .06 if paint else .25, 1)), scratch)
     # edges: where the soft normal differs from the real one
     bev, geo = new("ShaderNodeBevel", samples=6), new("ShaderNodeNewGeometry")
     bev.inputs["Radius"].default_value = edge
@@ -178,11 +185,11 @@ def metal(name, col, rough=.32, wear=(.8, .8, .8), scratch=.5, grime=.6, dirt=(2
     color = mix(narrow, color, C(*dirt))
     met = 1.0
     if paint:
-        met = bare
+        met = mul(bare, .6)
     if rust:
         r = mul(ramp(noise(1.7, 9, .68), .60, .66), rust)
         color = mix(r, color, mix(fine, C(74, 34, 16), C(128, 66, 30)))
-        met = mul(bare if paint else 1.0, mul(mul(r, -1), 1, "ADD"))
+        met = mul(mul(bare, .6) if paint else 1.0, mul(mul(r, -1), 1, "ADD"))
     l.new(color, b.inputs["Base Color"])
     if isinstance(met, float):
         b.inputs["Metallic"].default_value = met
@@ -190,12 +197,14 @@ def metal(name, col, rough=.32, wear=(.8, .8, .8), scratch=.5, grime=.6, dirt=(2
         l.new(met, b.inputs["Metallic"])
     ro = mul(ramp(clouds, .3, .7, rough + .10, rough - .06), mul(narrow, .45), "ADD")
     ro = mul(ro, mul(lines, .18), "ADD")
+    if mill:
+        ro = mul(ro, mul(noise(1, 4, .7, ((.25, 1, 22),)), mill * .16), "ADD")
     l.new(ro, b.inputs["Roughness"])
-    if brushed:
-        b.inputs["Anisotropic"].default_value = brushed
     bp = new("ShaderNodeBump")
     bp.inputs["Strength"].default_value, bp.inputs["Distance"].default_value = bump, .02
-    h = mul(mul(lines, -1.2), mul(fine, .5), "ADD")
+    h = mul(mul(lines, -1.2), mul(fine, .35), "ADD", False)
+    if mill:
+        h = mul(h, mul(noise(1, 5, .75, ((.35, 1, 34),)), mill * 1.6), "ADD", False)
     l.new(h, bp.inputs["Height"]); l.new(bev.outputs[0], bp.inputs["Normal"])
     l.new(bp.outputs[0], b.inputs["Normal"])
     return m

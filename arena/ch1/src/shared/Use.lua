@@ -6,6 +6,7 @@
 -- Use.hook(id, h)      hands for it: h = { begin, cancel, press = function(done) end }, nil = away. done() in the frame the hand has the thing, only then o.press runs. No done() for 4 s = nothing happened, the word comes back
 -- Use.shown() -> id, word, label, seconds to hold | nil       what he can do right now
 -- Use.held() -> 0 .. 1 | nil                                  how far he is with a held one
+-- Use.where(id) -> BasePart | Vector3 | nil                   the thing that belongs to it (hands go there)
 -- Use.changed                                                 signal: another word stands there, or none
 -- Use.reset()                                                 lets go of everything he holds or waits for. The words stay: each belongs to who made it
 -- The press comes from UsePressed and UseReleased in PlayerGui.HitHUD (button, E, X of the pad), or from a finger on the word itself.
@@ -31,7 +32,7 @@ local LOOK = {
 	back = 0.2, -- seconds until the line is empty again
 	show = 0.12, hide = 0.08,
 	finger = { 64, 48 }, -- a finger hits at least so much around the word
-	free = { left = 120, right = 256, top = 70, bottom = 114 }, -- touch: the word stays so far from the edges of the screen, there are the thumbs
+	free = { left = 120, right = 337, top = 70, bottom = 114 }, -- touch: the word stays so far from the edges of the screen, there are the thumbs and the button USE
 	edge = 40, -- keys and pad
 	outline = { color = C.W, clear = 0.15, biggest = 6 }, -- the thing gets a line around it, as Marco painted one around every tool. biggest = studs, nothing bigger gets one
 }
@@ -47,6 +48,13 @@ local now -- the entry that is offered
 local grip -- { e, t, T }: he holds it right now
 local waits = {} -- [entry] = seconds left: a hand is on its way to it
 local clock, dirty = 0, false
+
+local function mayUse() -- his hands are free. The peace of a mission takes the guns away, not his hands
+	if Control.reach then
+		return Control.reach()
+	end
+	return Control.free("act")
+end
 
 -- ============================================================ where it is
 local function at(e)
@@ -523,6 +531,10 @@ function Use.shown()
 end
 function Use.held()
 	return grip and math.min(1, grip.t / grip.T) or nil
+end
+function Use.where(id)
+	local e = all[id]
+	return e and (e.o.part or e.o.at)
 end
 function Use.reset()
 	letGo()

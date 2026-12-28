@@ -2,6 +2,8 @@
 --   U.use(id, walk, o) -> true | false, why     walks nearer if he has to (walk(x, z) is the bot's own), looks at it, waits for the word, presses or holds. o.near = false: does not walk
 --   U.grip(id, seconds) -> true | false         takes it and lets go too early (a use with Keep)
 --   U.at(id) -> Vector3 | nil
+--   U.play(ID)            tells the director to begin: from the start, or from the checkpoint in the workspace attribute From (field points of the part)
+--   U.enough(beat)        true: the run ends here (attribute Until). Then the bot does nothing more
 local U = {}
 do
 	local RS, P = game:GetService("ReplicatedStorage"), T.plr()
@@ -16,7 +18,31 @@ do
 				P:SetAttribute("BotWord", word)
 				P:SetAttribute("BotHold", id and (hold or 0) or nil)
 			end)
+			local Puzzle = require(game:GetService("ReplicatedStorage"):WaitForChild("Puzzle")) -- a bot is no player of small games: it leaves them, and says itself what would have come
+			local since
+			game:GetService("RunService").Heartbeat:Connect(function()
+				if not Puzzle.open() then
+					since = nil
+				elseif not since then
+					since = os.clock()
+				elseif os.clock() - since > 1.5 then
+					since = os.clock() + 2
+					Puzzle.leave()
+				end
+			end)
 		]])
+	end
+	function U.play(ID)
+		local remote, from = RS:WaitForChild("Mission"), workspace:GetAttribute("From")
+		if from then RS:WaitForChild("BotAsk"):InvokeServer("from", ID, from) end
+		remote:FireServer("play", ID, from ~= nil)
+	end
+	function U.enough(beat)
+		if workspace:GetAttribute("Until") ~= beat then return false end
+		_G.DONE = true
+		print("BOT DONE until", beat)
+		RS.BotAsk:InvokeServer("done")
+		return true
 	end
 	function U.at(id)
 		local u = Places.uses()[id]

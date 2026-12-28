@@ -2,7 +2,7 @@
 -- tests/puzzles/rules.luau plays every level thousands of times without the engine. Three levels each, always possible: whoever fails gets it a little easier.
 --
 -- HACK  one line from the left side to the right side, round the dark fields. The clock runs. Touching a dark field or no time left = a mistake: locked for some seconds, somebody may hear it.
---   local h = Rules.hack(level, random)   h.w h.h (fields) · h.from h.to (first and last field) · h.dark[field] · h.line = { fields } · h.left = seconds · h.locked = seconds or nil
+--   local h = Rules.hack(level, random)   h.w h.h (fields) · h.from h.to (first and last field) · h.dark[field] · h.line = { fields } · h.left = seconds · h.locked = seconds or nil · h.bad = the dark field he touched last
 --   h:at(col, row) -> field number · h:where(field) -> col, row · h:down(x, y) finger touches (in fields, 0..w, 0..h) · h:move(x, y) · h:key(dx, dy) one field further
 --   h:up() the line waits a second for the finger to come back to its end, then it is gone · h:step(dt) -> event · all of them give "step" "back" "dark" "late" "open" (the lock is over) "done" or nil
 -- PICK  pins that have to be lifted to the right height, one after the other: stop on the click, wait a moment, it stays. Too high = it slips and falls.
@@ -97,8 +97,9 @@ end
 function Hack:seen() -- how well the dark fields are seen right now
 	return (not self.touched or self.slips >= 2) and 1 or self.level.seen
 end
-local function wrong(self, what)
+local function wrong(self, what, field)
 	self.slips += 1
+	self.bad = field
 	self.locked = self.level.lock
 	self.touched, self.last, self.waits = false, nil, nil
 	table.clear(self.line)
@@ -192,7 +193,7 @@ function Hack:move(x, y)
 		local f = cell(self, px, py, TOUCH)
 		if f and self.dark[f] then
 			if cell(self, px, py, DARK) then
-				return wrong(self, "dark")
+				return wrong(self, "dark", f)
 			end
 		elseif f then
 			local e = enter(self, f)
@@ -231,7 +232,7 @@ function Hack:key(dx, dy) -- one field with a key. He begins on the first field
 	end
 	local f = self:at(c, r)
 	if self.dark[f] then
-		return wrong(self, "dark")
+		return wrong(self, "dark", f)
 	end
 	return enter(self, f)
 end

@@ -24,7 +24,7 @@ workspace:SetAttribute("MapReady", NAME)
 task.wait(0.7)
 ok("runs", Kit.map == map)
 local D = Kit.Data
-print(string.format("%s: %d lamps in the list, %d in the map, day %s, rain %s, set %s, sky %s", NAME, #D.lamps, #Kit.lamps, tostring(D.day), tostring(D.rain), tostring(D.raw.set), tostring(Lighting:FindFirstChildOfClass("Sky") ~= nil)))
+print(string.format("%s: %d lamps in the list, %d in the map, day %s, rain %s, sky %s", NAME, #D.lamps, #Kit.lamps, tostring(D.day), tostring(D.rain), tostring(Lighting:FindFirstChildOfClass("Sky") ~= nil)))
 for _, l in D.lamps do
 	local k = Kit.lamp[l.id]
 	if not k then
@@ -104,7 +104,10 @@ end
 ok("dark_all leaves moon, candles, fire", n == free, n .. " of " .. free)
 map:SetAttribute("F_dark_all", nil)
 task.wait(2)
-local l1 = Kit.lamps[1]
+local l1 = nil
+for _, l in Kit.lamps do
+	l1 = l1 or not l.flag and l or nil
+end
 if l1 then
 	map:SetAttribute("F_broke_" .. l1.id, true)
 	ok("broke", not l1.live)

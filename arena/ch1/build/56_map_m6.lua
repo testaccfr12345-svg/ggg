@@ -16,8 +16,8 @@ for _, s in L.mat do
 end
 
 local LOOK = { -- { material, variant, colour }
-	earth = { "Ground", "", { 78, 80, 78 } }, mud = { "Mud", "", { 82, 80, 76 } }, grass = { "Grass", "", { 58, 74, 66 } }, lawn = { "Grass", "", { 66, 86, 72 } }, gravel = { "Pebble", "", { 122, 126, 128 } },
-	rock = { "Rock", "", { 86, 90, 94 } }, stone = { "Limestone", "", { 124, 128, 128 } }, drywall = { "Cobblestone", "", { 104, 108, 110 } }, ditch = { "Concrete", "M1_ConcreteWet", { 190, 194, 198 } }, road = { "Asphalt", "M1_AsphaltWet", { 220, 224, 228 } }, log = { "Wood", "HitWood", { 92, 80, 70 } },
+	earth = { "Ground", "M6G_Forest", { 255, 255, 255 } }, mud = { "Mud", "M6G_Mud", { 255, 255, 255 } }, grass = { "Grass", "M6G_Grass", { 255, 255, 255 } }, lawn = { "Grass", "M6G_Grass", { 255, 255, 255 } }, gravel = { "Pebble", "M6G_Gravel", { 255, 255, 255 } },
+	rock = { "Rock", "M6G_Rock", { 255, 255, 255 } }, stone = { "Limestone", "", { 124, 128, 128 } }, drywall = { "Rock", "M6G_Rock", { 255, 255, 255 } }, ditch = { "Concrete", "M1_ConcreteWet", { 190, 194, 198 } }, road = { "Asphalt", "M1_AsphaltWet", { 220, 224, 228 } }, log = { "Wood", "HitWood", { 92, 80, 70 } },
 	hedge = { "LeafyGrass", "", { 92, 120, 88 } }, lime = { "Plaster", "Hs_T_Lime", { 216, 222, 224 } }, peeled = { "Plaster", "Hs_T_Peeled", { 186, 192, 196 } }, wallpaper = { "Plaster", "Hs_T_Wallpaper", { 176, 192, 200 } }, tilewall = { "Marble", "Hs_T_TileWhite", { 206, 214, 218 } },
 	stonefloor = { "Slate", "Hs_T_FloorClay", { 140, 150, 158 } }, claytile = { "Slate", "Hs_T_FloorClay", { 146, 158, 170 } }, check = { "Marble", "Hs_T_FloorCheck", { 220, 226, 230 } }, marble = { "Marble", "", { 206, 204, 198 } }, boards = { "WoodPlanks", "Hs_T_FloorWood", { 226, 226, 230 } },
 	carpet = { "Fabric", "HitFabric", { 46, 52, 62 } }, concrete = { "Concrete", "M1_ConcreteDry", { 235, 240, 244 } }, roof = { "Slate", "Hs_T_FloorClay", { 118, 128, 138 } }, tiles = { "Slate", "", { 84, 80, 80 } }, iron = { "Metal", "HitMetal", { 60, 64, 68 } }, glass = { "Glass", "", { 150, 176, 196 } },
@@ -156,7 +156,15 @@ local function whole(p) -- one thing of L.put
 		local w = M:part(V(b[4] * k[1], b[5] * k[2], b[6] * k[3]), at * CF(b[1] * k[1], b[2] * k[2], b[3] * k[3]) * CFrame.Angles(0, rad(b[7]), 0), { 90, 84, 78 }, KIND[look.kind] or "Metal", o, { Name = "Solid", Transparency = 1 })
 		w:SetAttribute("Surface", true)
 	end
-	if p.solid then
+	local one = p.solid and #look.col == 1 and #o:GetChildren() == 1 and o:FindFirstChildWhichIsA("MeshPart")
+	if one then
+		local b, k = look.col[1], s or { 1, 1, 1 }
+		local want, have = V(b[4] * k[1], b[5] * k[2], b[6] * k[3]), one.Size
+		one = b[7] == 0 and (want - have):Abs().X < 0.7 and (want - have):Abs().Y < 0.7 and (want - have):Abs().Z < 0.7 and one
+	end
+	if one then -- a body that is about one box: the mesh itself stops feet and bullets
+		one.CanCollide, one.CanQuery, one.Material = true, true, Enum.Material[KIND[look.kind] or "Metal"]
+	elseif p.solid then
 		for _, b in look.col do
 			solid(b)
 		end
@@ -271,6 +279,11 @@ for _, l in L.lamps do
 		light.Enabled = false
 	end
 	for _, o in bodies[l.id] or {} do
+		for _, x in o:GetDescendants() do
+			if x:IsA("BasePart") then
+				x.CastShadow = false -- the light hangs inside of it
+			end
+		end
 		o.Parent = h
 	end
 	if not l.finished and l.kind ~= "moon" then

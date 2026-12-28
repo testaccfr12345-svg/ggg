@@ -329,6 +329,7 @@ local rows = {} -- people who speak right now, the newest first (lowest)
 local now = nil -- what else stands there: { kind, card, from, till, item }
 local queue = {} -- what waits
 local restAt = -9 -- until then nothing new
+local top, topMoved = 0, nil -- points from the lower edge of the screen to the upper edge of all that; the help line for fingers stands above it
 local function stack() -- from the bottom up. What is there already moves only when somebody new needs the place under it
 	local y = base()
 	local air = Ui.px(LOOK.low.air)
@@ -349,6 +350,12 @@ local function stack() -- from the bottom up. What is there already moves only w
 			now.up = y
 		end
 		put(now.card)
+	end
+	if y ~= top then
+		top = y
+		if topMoved then
+			topMoved()
+		end
 	end
 end
 local function restack()
@@ -800,6 +807,7 @@ end
 
 -- ===== +24
 local toasts = {}
+local placeCounts -- further down: BAGS stands above it
 local toast = hold(function()
 	local look = LOOK.toast
 	local x = { till = 0, from = 0 }
@@ -820,13 +828,16 @@ function T.toast(words)
 		if #toasts > 4 then
 			table.remove(toasts, 1)
 		end
-		toast()
+		if not toast(true) then
+			toast()
+			placeCounts()
+		end
 	end
 end
 
 -- ===== BAGS and three strokes
 local counts, order = {}, {}
-local function placeCounts()
+function placeCounts()
 	local look = LOOK.count
 	local _, _, R = Ui.safe()
 	local y = look.top
@@ -1267,12 +1278,17 @@ local keys = hold(function()
 		local W, H = Ui.screen()
 		local _, _, R, B = Ui.safe()
 		if Ui.touch() then -- in the middle, over what is read
-			x.root.AnchorPoint, x.root.Position = Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -(base() + Ui.px(80)))
+			x.root.AnchorPoint, x.root.Position = Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -math.max(base() + Ui.px(80), top + Ui.px(8)))
 		else
 			x.root.AnchorPoint, x.root.Position = Vector2.new(1, 1), UDim2.new(1, -(R + Ui.px(28)), 1, -(B + Ui.px(LOOK.low.keys)))
 		end
 	end
 	each(x.put)
+	topMoved = function()
+		if x.on and Ui.touch() then
+			x.put()
+		end
+	end
 	return x
 end)
 function T.keys(list, seconds)

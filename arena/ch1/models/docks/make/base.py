@@ -28,5 +28,10 @@ def put_model(e):
     change(f)
 
 
+def save_png(im, path):
+    """first beside it, then in one step to its place: others read these files all the time"""
+    t = path + '.new'; im.save(t, format='PNG', optimize=True); os.replace(t, path)
+
+
 def put_textures(name, files):
     change(lambda d: d['textures'].__setitem__(name, files))

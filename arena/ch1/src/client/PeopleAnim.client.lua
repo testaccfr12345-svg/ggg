@@ -531,15 +531,15 @@ local function touches(list, name)
 	return u or nil
 end
 local LOW = { take = true, put = true } -- these also reach down to the floor
+local FEEL = { { 0.62, -1.55 }, { -0.62, -1.55 }, { 0, -1.95 }, { 0, -1.30 }, { 0, -1.72 } } -- where a table, a bench or a rail may be
 local function measure(r, at)
 	local q, s, floor = r.q, r.scale, at.Position.Y - 3 * r.scale
 	local a, b = touches(Life.ACTS, r.a.Act), touches(Life.POSES, r.a.Pose)
 	q.table, q.door, q.back, q.touch = nil, nil, nil, nil
 	if a and a.t or b and b.t then
 		local best
-		for i = 1, 3 do
-			local x, z = i == 1 and 0.62 or i == 2 and -0.62 or 0, i == 3 and -1.95 or -1.55
-			local hit = ray(at * V3(x * s, 1.5 * s, z * s), V3(0, -4.7 * s, 0))
+		for _, p in ipairs(FEEL) do
+			local hit = ray(at * V3(p[1] * s, 1.5 * s, p[2] * s), V3(0, -4.7 * s, 0))
 			local h = hit and hit.Normal.Y > 0.7 and hit.Position.Y - floor or -1
 			if h > 0.25 and h < 4 and (not best or h > best) then
 				best = h

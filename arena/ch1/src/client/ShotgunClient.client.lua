@@ -1,6 +1,5 @@
+-- THE HIT: Remington 870 in my hand (StarterPlayerScripts). Shell by shell, pump. How all guns are built: GunMotion, GunKit
 local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local player = Players.LocalPlayer
@@ -11,23 +10,24 @@ local Fx = require(ReplicatedStorage:WaitForChild("GunFx")) -- flash, smoke, she
 local Cross = require(ReplicatedStorage:WaitForChild("Crosshair"))
 local Sounds = require(ReplicatedStorage:WaitForChild("GunSounds")) -- everything you hear
 local GunHit = require(ReplicatedStorage:WaitForChild("GunHit")) -- what a bullet does to somebody
+local Kit = require(ReplicatedStorage:WaitForChild("GunKit")) -- trigger, rounds, buttons, the way of a bullet
+local Control = require(ReplicatedStorage:WaitForChild("Control"))
 local G = require(ReplicatedStorage:WaitForChild("GunConfig")).R870
+local clock = Kit.now -- stands still in the pause
 local V3, ZERO, deg = Vector3.new, Vector3.zero, Motion.deg
 
 local TOOL_NAME = "Remington 870"
 local GUN_NAME = "R870"
 local CFG = {
-	Mag = 6,
-	Reserve = 500,
-	Pellets = 8,
+	Mag = G.MagSize,
+	Reserve = G.Reserve,
 	Spread = 3.4,
 	SpreadMove = 1.2,
 	SpreadAir = 3,
-	Range = 300,
 	Skin = Color3.fromRGB(234, 184, 146),
 }
 
-local S = { cam = Motion.vec(), vk = Motion.vec(), vkApplied = nil, shake = CFrame.new(), bob = 0, bobA = 0, equipped = false, firing = false, tap = false, reloading = false, rl = nil, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, heat = 0, smokeAlive = 0, blow = nil, holsterAt = nil, drawAt = -10, pumpAt = -10, pumpEv = {}, spent = false, clickAt = 0, lift = 0 }
+local S = { cam = Motion.vec(), vk = Motion.vec(), vkApplied = nil, shake = CFrame.new(), bob = 0, bobA = 0, equipped = false, firing = false, tap = false, reloading = false, rl = nil, ammo = CFG.Mag, reserve = CFG.Reserve, lastShot = 0, holsterAt = nil, drawAt = -10, pumpAt = -10, pumpEv = {}, spent = false, clickAt = 0, lift = 0 }
 
 local vm = ReplicatedStorage:WaitForChild("R870_Viewmodel"):Clone()
 vm.Name = "ShotgunVM"
@@ -45,22 +45,13 @@ local fx = Fx.new("R870", muzzle)
 local PORT = CFrame.new(0.057, 0.260, -0.522) -- the real ejection port on this model (gun space)
 
 local function dryClick()
-	if os.clock() - S.clickAt < 0.25 then return end
-	S.clickAt = os.clock()
+	if clock() - S.clickAt < 0.25 then return end
+	S.clickAt = clock()
 	Sounds.play("dry_shotgun")
 end
 
 local function refreshAmmo()
-	if not S.equipped then
-		if player:GetAttribute("GunName") == GUN_NAME then
-			player:SetAttribute("GunName", nil)
-		end
-		return
-	end
-	player:SetAttribute("GunName", GUN_NAME)
-	player:SetAttribute("Ammo", S.ammo)
-	player:SetAttribute("AmmoReserve", S.reserve)
-	player:SetAttribute("AmmoMax", CFG.Mag)
+	Kit.show(S, GUN_NAME, CFG.Mag)
 end
 
 local REST = CFrame.new()
@@ -151,13 +142,14 @@ local wrist = Motion.num() -- twist of the left forearm
 local handover = Motion.blend(3.6)
 local head = Motion.head() -- the camera leans with the work and feels the knocks
 local wall = Motion.wall({ pivot = PIVOT, front = V3(0.29, -0.28, -2.10), pos = V3(0.12, -0.50, 0.72), rot = deg(56, 14, -22), level = V3(0.02, -0.12, 0.98), workPos = V3(0.08, -0.08, 0.38), workRot = deg(21, 44, -10) })
+local sink = Motion.sink({ pivot = PIVOT, pos = V3(-0.02, -0.20, 0.06), rot = deg(-27, 13, 9) }) -- somebody stands there who is not to be shot
 local function wob(a) -- small random part, so no two are the same
 	return (math.random() - 0.5) * 2 * a
 end
 local DRAW_T, HOLSTER_T, FIST_LEAD = 0.5, 0.24, 0.07
 local draw = Motion.draw(V3(0.1, -0.72, 0.22), deg(-44, 10, -20))
 local function drawing()
-	return S.holsterAt ~= nil or os.clock() - (S.drawAt or -10) < DRAW_T * 0.8
+	return S.holsterAt ~= nil or clock() - (S.drawAt or -10) < DRAW_T * 0.8
 end
 local function holsterDone()
 	S.holsterAt, S.held = nil, nil
@@ -169,39 +161,17 @@ local function holsterDone()
 end
 local PUMP_DELAY = 0.4
 local function pumping()
-	return os.clock() - S.pumpAt < PUMP_BUSY
+	return clock() - S.pumpAt < PUMP_BUSY
 end
 
 local function reload()
-	if S.reloading or S.ammo >= CFG.Mag or S.reserve <= 0 or not S.equipped or drawing() or pumping() then return end
+	S.later = S.equipped and pumping() and clock() or nil -- both hands are at the pump: right after it
+	if not Kit.may() or S.reloading or S.ammo >= CFG.Mag or S.reserve <= 0 or not S.equipped or drawing() or pumping() then return end
 	S.reloading = true
-	S.rl = { stage = "in", t0 = os.clock(), rack = S.ammo <= 0, stop = false, n = 0, ev = {}, pace = 1, side = ZERO }
+	S.rl = { stage = "in", t0 = clock(), rack = S.ammo <= 0, stop = false, n = 0, ev = {}, pace = 1, side = ZERO }
 	elbow:to(1, 0.34, 0.02)
 	refreshAmmo()
 end
-
-local function hookHUD()
-	local hud = player:WaitForChild("PlayerGui"):WaitForChild("HitHUD", 60)
-	if not hud then return end
-	hud:WaitForChild("FireDown").Event:Connect(function()
-		if S.equipped then
-			S.firing, S.tap = true, true
-			if S.rl and S.ammo > 0 then
-				S.rl.stop = true
-				S.queued = true
-			end
-		end
-	end)
-	hud:WaitForChild("FireUp").Event:Connect(function()
-		S.firing = false
-	end)
-	hud:WaitForChild("ReloadPressed").Event:Connect(function()
-		if S.equipped then reload() end
-	end)
-end
-
-local params = RaycastParams.new()
-params.FilterType = Enum.RaycastFilterType.Exclude
 
 local function spreadNow(hum) -- degrees, from the middle to the edge of the pellets
 	local moving = hum and hum.MoveDirection.Magnitude > 0.1
@@ -210,33 +180,31 @@ local function spreadNow(hum) -- degrees, from the middle to the edge of the pel
 end
 local function shoot()
 	S.ammo -= 1
-	S.lastShot = os.clock()
-	S.pumpAt = os.clock() + PUMP_DELAY -- let the shot ring out before racking
+	S.lastShot = clock()
+	S.pumpAt = clock() + PUMP_DELAY -- let the shot ring out before racking
 	S.pumpEv = {}
 	S.spent = true
 	refreshAmmo()
 	remote:FireServer("shot", camera.CFrame.LookVector)
 	local char = player.Character
-	params.FilterDescendantsInstances = { char, vm }
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	local cone = math.rad(spreadNow(hum))
-	local cf = camera.CFrame * S.shake -- the middle of what the player sees
+	local cf = Kit.bend(camera.CFrame * S.shake) -- the middle of what the player sees
 	local hits, marks = {}, 0
-	for _ = 1, CFG.Pellets do
+	for _ = 1, G.Pellets do
 		local a = math.random() * math.pi * 2
 		local d = math.sqrt(math.random()) * cone
-		local dir = (cf * CFrame.Angles(math.sin(a) * d, math.cos(a) * d, 0)).LookVector * CFG.Range
-		local hit = workspace:Raycast(cf.Position, dir, params)
+		local dir = (cf * CFrame.Angles(math.sin(a) * d, math.cos(a) * d, 0)).LookVector
+		local hit = Kit.cast(cf.Position, dir * G.Range)
 		if hit then
-			local model = hit.Instance:FindFirstAncestorOfClass("Model")
-			local h = model and model:FindFirstChildOfClass("Humanoid")
+			local model, h = Kit.man(hit.Instance)
 			if h then
 				local e = hits[model] or { hum = h }
 				table.insert(e, hit)
 				hits[model] = e
 			elseif marks < 5 then
 				marks += 1
-				Fx.hit(hit, marks > 1)
+				Fx.hit(hit, marks > 1, dir)
 			end
 		end
 	end
@@ -258,20 +226,19 @@ local function shoot()
 	camera.CFrame *= CFrame.Angles(math.rad(0.9), math.rad((math.random() - 0.5) * 0.4), 0)
 end
 
-UserInputService.InputBegan:Connect(function(i, gp)
-	if not S.equipped or gp then return end
-	if i.UserInputType == Enum.UserInputType.MouseButton1 then
+Kit.buttons({
+	out = function() return S.equipped end,
+	down = function()
 		S.firing, S.tap = true, true
 		if S.rl and S.ammo > 0 then
 			S.rl.stop = true
 			S.queued = true
 		end
-	end
-	if i.KeyCode == Enum.KeyCode.R then reload() end
-end)
-UserInputService.InputEnded:Connect(function(i)
-	if i.UserInputType == Enum.UserInputType.MouseButton1 then S.firing = false end
-end)
+	end,
+	up = function() S.firing = false end,
+	reload = reload,
+})
+Kit.onLock(function() S.queued = false end)
 
 local function bobAmp(v)
 	if v <= 12 then
@@ -314,7 +281,7 @@ local TUNE = {
 	hrot = Vector3.new(0.000, 0.000, 0.000),
 	lpos = Vector3.new(-0.030, -0.050, -0.020),
 }
-_G.SGTune = TUNE
+--@tune SGTune
 TUNE.start = function()
 	if not S.reloading and S.equipped then
 		S.ammo = 0
@@ -482,7 +449,7 @@ local function level() -- take the rest of the shake off the view, the aim stays
 	head:reset()
 end
 
-RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value + 1, function(dt)
+Kit.step("ShotgunView", function(dt)
 	if not S.equipped and not S.holsterAt then return end
 	local ch = player.Character
 	local hum = ch and ch:FindFirstChildOfClass("Humanoid")
@@ -493,7 +460,7 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 		end
 		return
 	end
-	local now = os.clock()
+	local now = clock()
 	local holstered = S.holsterAt ~= nil and now - S.holsterAt >= HOLSTER_T
 	if holstered or (not S.holsterAt and now < S.drawAt) then
 		if holstered then
@@ -510,7 +477,11 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 		S.rising = false
 		Sounds.play("draw_shotgun")
 	end
+	local mine = Control.free("camera")
+	if not mine then S.shake = CFrame.new() end -- a ride or a film sets the picture anew every frame, nothing of me is left in it
 	if not TUNE.viewCF then camera.CFrame = camera.CFrame * S.shake:Inverse() end
+	local low, sunk = sink:step(dt, Kit.spare() and not S.reloading)
+	local may = Kit.may() and sunk < 0.3
 	local ready = S.equipped and not drawing() and not S.reloading and not pumping()
 	if ready and S.needRack then
 		S.needRack = false
@@ -518,10 +489,17 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 		S.pumpEv = {}
 		ready = false
 	end
-	if (S.firing or S.tap or S.queued) and ready and S.ammo > 0 then
+	if ready and S.later then
+		if now - S.later < 1.2 then
+			reload()
+			ready = not S.reloading
+		end
+		S.later = nil
+	end
+	if may and (S.firing or S.tap or S.queued) and ready and S.ammo > 0 then
 		S.queued = false
 		shoot()
-	elseif (S.firing or S.tap) and ready and S.ammo <= 0 then
+	elseif may and (S.firing or S.tap) and ready and S.ammo <= 0 then
 		if S.tap then dryClick() knock:hit(V3(0, -0.003, 0.003), deg(-0.5, wob(0.2), 0.5)) end
 		reload()
 	end
@@ -577,7 +555,7 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 		* LOAD_PIV * CFrame.Angles(math.rad(L.X * loadR.p), math.rad(L.Y * loadR.p), math.rad(L.Z * loadZ.p)) * Motion.euler((R + pressR.p) * math.rad(1)) * LOAD_PIV:Inverse()
 	local away, near = wall:step(dt, cam, ch, now - S.lastShot < 0.45, S.reloading)
 	S.near = near
-	local base = Motion.around(PIVOT, dp, dr) * away * ref
+	local base = Motion.around(PIVOT, dp, dr) * away * low * ref
 	local kp, kr = kick:step(dt)
 	local np, nr = knock:step(dt)
 	local gun = Motion.around(PIVOT, lp + bob, lr) * base * GUN_C0_INV * Motion.around(PIVOT, kp + np, kr + nr) * GUN_C0
@@ -668,11 +646,11 @@ RunService:BindToRenderStep("ShotgunViewModel", Enum.RenderPriority.Camera.Value
 	if S.load == 1 then
 		lean = V3(0.15, 0, -1.25) + V3(-0.40, 0, 0.45) * (1 - math.clamp(meet + press, 0, 1)) + V3(-0.20, 0, 0.05) * meet + V3(0.40, 0, -0.20) * press
 	end
-	local shake = S.cam.p + head:step(lean, dt, S.holsterAt)
+	local shake = S.cam.p * Motion.shake + head:step(lean, dt, S.holsterAt)
 	S.shake = CFrame.Angles(shake.X, shake.Y, 0) -- taken off again next frame; the roll goes away by itself (the camera script rebuilds it level)
 	if not TUNE.viewCF then
-		camera.CFrame *= CFrame.Angles(math.rad(vkNow.X - vkLast.X), math.rad(vkNow.Y - vkLast.Y), 0)
-		Cross.show("ring", spreadNow(hum), (S.reloading or drawing()) and 0.35 or 1 - 0.6 * near) -- fades back while it cannot shoot
+		if mine then camera.CFrame *= CFrame.Angles(math.rad(vkNow.X - vkLast.X), math.rad(vkNow.Y - vkLast.Y), 0) end
+		Cross.show("ring", spreadNow(hum), (S.reloading or drawing()) and 0.35 or (1 - 0.6 * near) * (1 - sunk)) -- fades back while it cannot shoot
 		camera.CFrame *= S.shake * CFrame.Angles(0, 0, shake.Z)
 	end
 end)
@@ -691,6 +669,7 @@ local function restPose() -- everything back in place while nobody can see it
 	knock:reset()
 	life:reset()
 	handover:reset()
+	sink:reset()
 	draw:hide()
 	grip:set(0)
 	elbow:set(0)
@@ -698,7 +677,7 @@ end
 local function equip(on)
 	if on == S.equipped then return end
 	S.equipped = on
-	local now = os.clock()
+	local now = clock()
 	if on then
 		local lead = player:GetAttribute("Holding") and 0 or FIST_LEAD
 		player:SetAttribute("Holding", true)
@@ -730,7 +709,7 @@ local function equip(on)
 			S.needRack = true
 		end
 		S.held = S.reloading and S.rlHand or nil
-		S.queued = false
+		S.queued, S.later = false, nil
 		S.reloading = false
 		S.rl = nil
 		S.pumpEv = { b = true, e = true, s = true, f = true, h = true } -- a stroke that is cut short runs out silently on the way down
@@ -738,26 +717,25 @@ local function equip(on)
 	refreshAmmo()
 end
 
-local function hookTool(tool)
-	if tool:IsA("Tool") and tool.Name == TOOL_NAME and not tool:GetAttribute("SGHooked") then
-		tool:SetAttribute("SGHooked", true)
-		tool.Equipped:Connect(function() equip(true) end)
-		tool.Unequipped:Connect(function() equip(false) end)
-	end
-end
-local function hookChar(char)
-	if S.equipped or S.holsterAt then
-		equip(false)
-		level()
-		holsterDone()
-		vm.Parent = nil
-	end
-	S.ammo, S.reserve, S.reloading, S.rl, S.needRack, S.queued = CFG.Mag, CFG.Reserve, false, nil, false, false
-	refreshAmmo()
-	char.ChildAdded:Connect(hookTool)
-	for _, c in ipairs(char:GetChildren()) do hookTool(c) end
-	if char:FindFirstChild(TOOL_NAME) then equip(true) end
-end
-player.CharacterAdded:Connect(hookChar)
-if player.Character then hookChar(player.Character) end
-task.spawn(hookHUD)
+Kit.carry(S, {
+	names = { [TOOL_NAME] = true }, mag = CFG.Mag, reserve = CFG.Reserve, show = refreshAmmo,
+	stop = function() -- the server gave it other rounds
+		if S.reloading then
+			S.reloading, S.rl, S.queued = false, nil, false
+			elbow:to(0, 0.3)
+			handover:cut()
+		end
+	end,
+	up = function() equip(true) end,
+	down = function() equip(false) end,
+	gone = function()
+		if S.equipped or S.holsterAt then
+			equip(false)
+			level()
+			holsterDone()
+			vm.Parent = nil
+		end
+		S.reloading, S.rl, S.needRack, S.queued = false, nil, false, false
+		refreshAmmo()
+	end,
+})

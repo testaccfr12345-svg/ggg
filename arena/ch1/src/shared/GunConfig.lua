@@ -1,4 +1,11 @@
+-- THE HIT: the numbers of every gun (ReplicatedStorage.GunConfig, both sides).
+-- Guns.<key> = { Name, Model, MagSize, Reserve, Damage = { Head, Torso, Limb }, Fade, Push, Range, FireGap, ... }. Guns.TOOLS[name of the Tool] = the same table: server and clients ask there
+-- Guns.zone(part name) -> "Head" | "Torso" | "Limb", Guns.damage(G, zone, distance) -> number
 local V = Vector3.new
+local DEV = game:GetService("ReplicatedStorage"):GetAttribute("DevRounds") -- only in a place that was built with --dev: so many rounds with every gun
+local function spare(n) -- rounds he carries beside the magazine when nobody gave him another number
+	return DEV or n
+end
 
 -- One reload for both pistols (the tuner edits these keys live). Key = { time, value, kind }: no kind = keep moving through it,
 -- "rest" = really stop there, "hit" = arrive fast and be stopped by contact.
@@ -37,7 +44,7 @@ Guns.USP_Compact = {
 	Model = "USP_Compact",
 	Auto = false,
 	MagSize = 12,
-	Reserve = 500,
+	Reserve = spare(36),
 	Damage = { Head = 300, Torso = 34, Limb = 21 },
 	Fade = { 80, 300, 0.65 },
 	Push = 0.6,
@@ -107,7 +114,7 @@ Guns.DesertEagle = {
 	Model = "DesertEagle357",
 	Auto = false,
 	MagSize = 9,
-	Reserve = 500,
+	Reserve = spare(27),
 	Damage = { Head = 400, Torso = 70, Limb = 45 },
 	Fade = { 120, 450, 0.7 },
 	Push = 1.6,
@@ -177,6 +184,8 @@ Guns.DesertEagle = {
 Guns.AKM = {
 	Name = "AKM",
 	Model = "AKM",
+	MagSize = 30,
+	Reserve = spare(90),
 	Damage = { Head = 300, Torso = 40, Limb = 26 },
 	Fade = { 250, 1000, 0.8 },
 	Push = 1,
@@ -187,6 +196,8 @@ Guns.AKM = {
 Guns.MiniUzi = {
 	Name = "Mini Uzi",
 	Model = "MiniUzi",
+	MagSize = 32,
+	Reserve = spare(96),
 	Damage = { Head = 300, Torso = 27, Limb = 17 },
 	Fade = { 60, 220, 0.55 },
 	Push = 0.5,
@@ -197,6 +208,8 @@ Guns.MiniUzi = {
 Guns.R870 = {
 	Name = "Remington 870",
 	Model = "Remington870",
+	MagSize = 6,
+	Reserve = spare(24),
 	Damage = { Head = 45, Torso = 17, Limb = 11 }, -- one of 8 pellets
 	Pellets = 8,
 	Fade = { 22, 90, 0.25 },
@@ -205,12 +218,43 @@ Guns.R870 = {
 	FireGap = 0.45,
 }
 
+-- The rifle for the roofs: one in the chest is enough, also when he stands behind another man (Pierce = how many men one bullet goes through)
+Guns.AWM = {
+	Name = "AWM",
+	Model = "AWM",
+	MagSize = 5,
+	Reserve = spare(15),
+	Damage = { Head = 500, Torso = 160, Limb = 70 },
+	Fade = { 900, 2000, 0.9 },
+	Push = 3.0,
+	Range = 2000,
+	FireGap = 0.6, -- really about 1.6 s: the bolt
+	Pierce = 2,
+}
+
+Guns.M4A1 = {
+	Name = "M4A1",
+	Model = "M4A1",
+	MagSize = 30,
+	Reserve = spare(90),
+	Damage = { Head = 300, Torso = 34, Limb = 22 },
+	Fade = { 220, 900, 0.8 },
+	Push = 0.8,
+	Range = 900,
+	FireGap = 0.075,
+}
+
 -- Marco's knife. A slash and a stab. From behind the stab counts as head (KnifeClient)
 Guns.Knife = { Name = "Knife", Damage = { Head = 60, Torso = 34, Limb = 24 }, Fade = { 50, 60, 1 }, Push = 0.5, Range = 9, FireGap = 0.30, Blade = true }
 Guns.KnifeStab = { Name = "KnifeStab", Damage = { Head = 300, Torso = 80, Limb = 45 }, Fade = { 50, 60, 1 }, Push = 0.9, Range = 9, FireGap = 0.30, Blade = true }
 
+Guns.TOOLS = {
+	["USP Compact"] = Guns.USP_Compact, ["USP Compact SD"] = Guns.USP_Compact, AKM = Guns.AKM, ["Mini Uzi"] = Guns.MiniUzi, ["Remington 870"] = Guns.R870,
+	["Desert Eagle"] = Guns.DesertEagle, ["Gold Desert Eagle"] = Guns.DesertEagle, AWM = Guns.AWM, M4A1 = Guns.M4A1, Knife = Guns.Knife,
+}
+
 -- What a bullet does to somebody with 100 health. One in the head kills with every gun (shotgun: three pellets).
--- AKM: 3 in the chest. USP: 3. Desert Eagle: 2. Uzi: 4. Shotgun: one shot from close up. Arms and legs take about a third less.
+-- AKM: 3 in the chest. M4A1: 3. USP: 3. Desert Eagle: 2. Uzi: 4. Shotgun: one shot from close up. AWM: 1. Arms and legs take about a third less.
 -- Fade = full until the first distance, then weaker down to the last number at the second distance
 local ZONE = { Head = "Head", HeadHitbox = "Head", Torso = "Torso", HumanoidRootPart = "Torso", UpperTorso = "Torso", LowerTorso = "Torso" }
 function Guns.zone(part)

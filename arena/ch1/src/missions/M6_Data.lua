@@ -67,7 +67,6 @@ return {
 		M6_13 = round("FloorA", { 1, 2, 3 }, 2, 5),
 	},
 	checkpoints = { { name = "HILL" }, { name = "GARDEN" }, { name = "KITCHEN" }, { name = "SWITCH" }, { name = "CARDS" }, { name = "LAMPS" }, { name = "STUDY" } },
-	names = { NUEVO = "NUEVO" },
 	choices = choices,
 	targets = { "Sniper", "NUEVO", "SWITCH", "STUDY" },
 	looks = { -- captions of what he really looks at
@@ -83,8 +82,8 @@ return {
 		leverL = { beats = {} }, leverR = { beats = {} },
 		S1 = { paper = "sheet" }, S2 = { paper = "slip", reach = 9 }, -- behind the bed
 		cards = { paper = "cards", again = true, beats = { "cards" } },
-		photo6 = { photo = "photo6", need = "cardsRead", beats = { "cards" } },
-		longdoor = { need = "photo6", without = "nocard", beats = { "cards" } },
+		photo6 = { photo = "photo6", beats = { "cards" } },
+		longdoor = { beats = { "cards" } },
 		studydoor = { need = "lamp1,lamp2,lamp3,lamp4,guardDown", beats = { "lamps" } },
 		lamp1 = { again = true, need = "!lamp1", beats = { "lamps" } }, lamp2 = { again = true, need = "!lamp2", beats = { "lamps" } },
 		lamp3 = { again = true, need = "!lamp3", beats = { "lamps" } }, lamp4 = { again = true, need = "!lamp4", beats = { "lamps" } },

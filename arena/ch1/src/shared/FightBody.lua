@@ -380,7 +380,7 @@ function Body:approach(dt)
 	local first = way(act.x0, act.z0)
 	local span = max(0.08, T - (i > 1 and 0.08 or 0.14) - act.from)
 	local need = H + first - act.start
-	local most = (i > 1 and 14 or act.name == "lunge" and 12 or 9) * span
+	local most = (i > 1 and 18 or act.name == "lunge" and 12 or 9) * span
 	if need.Magnitude > most then -- too far: he falls short instead of flying
 		H -= need - need.Unit * most
 	end
@@ -388,10 +388,7 @@ function Body:approach(dt)
 	local place = H + way(a[1], a[3]) - (H + first - act.start) * (1 - k)
 	self.vel = ZERO
 	local step = place - self.pos
-	self:move(step.Magnitude > 20 * dt and step.Unit * (20 * dt) or step)
-	if self.landed == i then
-		act.hitAt = now
-	end
+	self:move(step.Magnitude > 26 * dt and step.Unit * (26 * dt) or step)
 	if now > T + 0.02 and act.T[i + 1] then -- on to the next one, from where he is now
 		act.i, act.start, act.from, act.x0, act.z0 = i + 1, self.pos, now, a[1], a[3]
 	end

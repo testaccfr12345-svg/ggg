@@ -67,7 +67,7 @@ local LOOK = {
 		WO = { print = true }, shift = { print = "head" }, list = { stamp = "FOR FRIDAY" }, shelf = { stamp = "closed", font = "SpecialElite" }, news_marco = { head = true }, news_elena = { head = true },
 	},
 	print = { font = "RobotoCondensed", weight = "Bold", smaller = 0.62, color = rgb(70, 84, 104) },
-	stamp = { font = "SpecialElite", smaller = 0.86, color = rgb(176, 44, 34), turn = 2.2 },
+	stamp = { font = "SpecialElite", smaller = 0.68, color = rgb(176, 44, 34), turn = 2.2 },
 	inks = { PatrickHand = "pencil", PermanentMarker = "black", IndieFlower = "blue", Kalam = "pen", Fondamento = "black", RobotoMono = "print", SpecialElite = "print", Merriweather = "print" },
 	other = { font = "IndieFlower", ink = "black", bigger = 1.22 }, -- the second hand on a paper: big, round, friendly
 }
@@ -158,7 +158,7 @@ function Screen:add(from, words, o)
 	local mine = from == "YOU"
 	local m = self:bubble(mine)
 	local w, h = 0, 0
-	local picture = o.picture and Ui.image("Photo_" .. o.picture)
+	local picture = o.picture and Ui.image("Photo_" .. o.picture, true)
 	if picture and picture ~= "" then
 		w, h = look.wide, math.floor(look.wide * 0.72)
 		local p = make("ImageLabel", m.box, { Name = "Picture", Image = picture, BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Crop, Size = UDim2.fromOffset(w, h) })
@@ -802,7 +802,7 @@ local function read(id, photo)
 	local n = { kind = "paper", id = id, thing = t, data = p, page = 1, pages = p.page and math.max(1, math.ceil(#lines / p.page)) or 1 }
 	t.back:ClearAllChildren()
 	if kind == "photo" then
-		local picture = Ui.image("Photo_" .. tostring(p.photo or id))
+		local picture = Ui.image("Photo_" .. tostring(p.photo or id), true)
 		n.back = #lines > 0
 		if picture ~= "" then
 			t.front:ClearAllChildren()

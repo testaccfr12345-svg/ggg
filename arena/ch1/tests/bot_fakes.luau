@@ -27,7 +27,7 @@ function held.close() if up then up = false held.Away:Fire("closed") end end fun
 put("Held", held)
 local open = false
 _G.menu = function(on) open = on end
-put("Menus", { open = function() return open end, pause = function(on) open = on end, main = function() note("main menu") end, finish = function(info) note("finish", info.title) end, card = function(id) note("card", id) task.wait(1) end, select = function() end })
+put("Menus", { open = function() return open end, close = function() open = false end, pause = function(on) open = on end, main = function() note("main menu") end, finish = function(info) note("finish", info.title) end, card = function(id) note("card", id) task.wait(1) end, select = function() end })
 local seen = {} put("Settings", { get = function() end, seen = function(id) return seen[id] == true end, see = function(id) seen[id] = true end, changed = function() end, booked = function() end })
 put("Loader", { begin = function(o) note("black", o.title) end, up = function() return false end, run = function(o) note("loading", o.title, o.line) task.wait(o.short and 0.4 or 1.5) end, away = function() end })
 put("Voice", { play = function(id, where) local l = require(RSs.Lines).get(id) note("voice", id, typeof(where) == "Instance" and where.Name or where, l and l.name or "-", l and l.text or "?") return l and l.stay or 1 end, stop = function() end, bark = function() end, speaking = function() end, loud = function() return 0 end })
