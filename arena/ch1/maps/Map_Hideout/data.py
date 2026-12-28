@@ -333,7 +333,7 @@ add("SalCounterFront", at=(-22, 0, 10), folder="Things", parts=[("b", 1.05, 2.55
 add("SalTrim", at=(0, 0, 0), folder="Things", parts=[q for y, h, c, m in ((3.45, 0.2, _OAK, "Wood"), (0.2, 0.4, _DARK, "Wood"), (8.7, 0.16, _OAK, "Wood")) for q in (
     ("b", 0.14, h, 17.7, -32.45, y, 9.75, 0, 0, 0, c, m, ""), ("b", 0.14, h, 17.7, -8.55, y, 9.75, 0, 0, 0, c, m, ""), ("b", 23.9, h, 0.14, -20.5, y, 18.55, 0, 0, 0, c, m, ""))]
     + [("b", 0.5, 0.3, 17.7, x, 9.45, 9.75, 0, 0, 0, _OAK, "Wood", "HitWood") for x in (-26.5, -20.5, -14.5)])
-for _n, _m, _at, _yaw in (("PicA", "PictureHarbour", (-32.4, 6.2, 6.0), 90), ("PicB", "PictureFields", (-32.4, 6.0, 13.0), 90), ("PicC", "PictureRanch", (-8.6, 6.2, 9.0), -90), ("Fan", "CeilingFan", (-20.5, 7.3, 6.0), 0), ("Clock", "MantelClock", (-24.6, 3.4, 18.0), 180)):
+for _n, _m, _at, _yaw in (("PicA", "PictureHarbour", (-32.4, 6.2, 6.0), 90), ("PicB", "PictureFields", (-32.4, 6.0, 13.0), 90), ("PicC", "PictureRanch", (-8.6, 6.2, 9.0), -90), ("Fan", "CeilingFan", (-20.5, 8.5, 6.0), 0), ("Clock", "MantelClock", (-24.6, 3.4, 18.0), 180)):
     add("Sal" + _n, model=_m, at=_at, yaw=_yaw, folder="Things", solid=[])
 for _i, _x in enumerate((-29.0, -26.6, -24.2)):
     add("SalStool%d" % (_i + 1), at=(_x, 0, 7.4), folder="Things", solid=[(0, 1.2, 0, 1.0, 2.4, 1.0)], parts=[("c", 0.24, 1.35, 1.35, 0, 2.3, 0, 0, 0, 90, RED, "SmoothPlastic", ""), ("c", 2.2, 0.26, 0.26, 0, 1.1, 0, 0, 0, 90, STEEL, "Metal", ""), ("c", 0.1, 1.2, 1.2, 0, 0.05, 0, 0, 0, 90, STEEL, "Metal", "")])

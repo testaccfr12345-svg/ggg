@@ -33,12 +33,152 @@ end
 -- finished models on the grey boxes: the box stays (hidden) for walking, bullets and eyes
 local FIXED = { PressOld = { -5, 6, -44 }, Skylight = { -8, 18, -12 }, NameWall = { -3.6, 7.2, 1 }, MainSwitch = { 7, 10.2, -25 }, CameraBox = { -22, 10.2, -25.8 }, WallPhone = { 4, 10.3, -70 }, CalendarFriday = { 1.3, 10.7, -62 }, ShopFrontWhite = { -11, 6.35, -79 }, LampPress = { 8, 24.7, -43 } }
 local placed = {} -- names placed once at their fixed point
+-- ===== things no set has: built of parts inside their grey box (look only, the box stays for walking and bullets)
+local function piece(parent, size, at, col, mat, var, shape)
+	local p = M:part(size, if typeof(at) == "CFrame" then at else CF(at), col, mat, parent, { Name = "Dress", CanCollide = false, CanQuery = false, MaterialVariant = var or "" })
+	p.CastShadow = size.Magnitude > 4 and math.min(size.X, size.Y, size.Z) > 0.3
+	if shape then
+		p.Shape = Enum.PartType[shape]
+	end
+	return p
+end
+local STEEL, RUST, BLACK = { 98, 106, 112 }, { 112, 82, 62 }, { 34, 34, 36 }
+local MAKE = {}
+local function container(parent, lo, hi, col) -- a bin or a skip: ribs, rim, lids, wheels
+	local size, mid = hi - lo, (lo + hi) / 2
+	local long = if size.X >= size.Z then V(1, 0, 0) else V(0, 0, 1)
+	local side = V(long.Z, 0, long.X)
+	local L2, W = size:Dot(long), size:Dot(side)
+	local function at(a, y, b)
+		return V(mid.X, lo.Y + y, mid.Z) + long * a + side * b
+	end
+	local function dim(a, y, b)
+		return long * a + V(0, y, 0) + side * b
+	end
+	local H = size.Y
+	piece(parent, dim(L2 - 0.5, H - 0.9, W - 0.4), at(0, (H - 0.9) / 2 + 0.45, 0), col, "Metal", "HitMetal")
+	piece(parent, dim(L2, 0.22, W), at(0, H - 0.45, 0), STEEL, "Metal", "HitMetal")
+	piece(parent, dim(L2 - 0.3, 0.3, W - 0.2), at(0, 0.55, 0), RUST, "CorrodedMetal")
+	for i = -2, 2 do
+		for _, b in { -1, 1 } do
+			piece(parent, dim(0.22, H - 1.3, 0.14), at(i * (L2 - 1) / 4.4, H / 2, b * (W / 2 - 0.14)), col, "Metal", "HitMetal")
+		end
+	end
+	for _, a in { -1, 1 } do
+		piece(parent, dim(L2 / 2 - 0.15, 0.18, W), CF(at(a * L2 / 4, H - 0.18, 0)), { 44, 48, 52 }, "Plastic")
+		for _, b in { -1, 1 } do
+			piece(parent, dim(0.55, 0.55, 0.3), at(a * (L2 / 2 - 0.7), 0.28, b * (W / 2 - 0.4)), BLACK, "Rubber")
+		end
+	end
+end
+function MAKE.Dumpster(parent, lo, hi)
+	container(parent, lo, hi, { 62, 92, 84 })
+end
+function MAKE.Skip(parent, lo, hi)
+	local size, mid = hi - lo, (lo + hi) / 2
+	local H, col = size.Y, { 156, 118, 52 }
+	piece(parent, V(size.X - 2.4, H - 0.6, size.Z), V(mid.X, lo.Y + (H - 0.6) / 2, mid.Z), col, "CorrodedMetal")
+	for _, a in { -1, 1 } do -- the slanted ends
+		local w = K.new("WedgePart", parent, { Name = "Dress", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Material = Enum.Material.CorrodedMetal, Color = Color3.fromRGB(table.unpack(col)) })
+		w.Size = V(size.Z, H - 0.6, 1.2)
+		w.CFrame = CF(mid.X + a * (size.X / 2 - 0.6), lo.Y + (H - 0.6) / 2, mid.Z) * CFrame.Angles(0, math.rad(-90 * a), 0) * CFrame.Angles(0, 0, math.pi)
+	end
+	for _, b in { -1, 1 } do
+		piece(parent, V(size.X, 0.25, 0.25), V(mid.X, hi.Y - 0.55, mid.Z + b * size.Z / 2), RUST, "Metal", "HitMetal")
+		for i = -1, 1 do
+			piece(parent, V(0.25, H - 0.9, 0.16), V(mid.X + i * 1.9, lo.Y + H / 2 - 0.3, mid.Z + b * (size.Z / 2 + 0.05)), RUST, "Metal", "HitMetal")
+		end
+	end
+	for i, r in { { -2.2, 0.6, 24, 2.6, 0.3 }, { 0.4, -0.5, -38, 3, 0.25 }, { 1.6, 0.8, 70, 1.8, 0.7 }, { -0.8, -0.9, 8, 1.4, 0.9 }, { 2.4, -0.7, 130, 2.2, 0.2 } } do -- rubble
+		piece(parent, V(r[4], r[5], 0.9), CF(mid.X + r[1], hi.Y - 0.55 + r[5] / 2, mid.Z + r[2]) * CFrame.Angles(math.rad(i * 5 - 14), math.rad(r[3]), math.rad(12 - i * 4)), if i % 2 == 0 then { 150, 132, 108 } else { 168, 170, 168 }, if i % 2 == 0 then "Wood" else "Concrete", if i % 2 == 0 then "HitWood" else "M1_ConcreteDry")
+	end
+end
+function MAKE.WasteBales(parent, lo, hi)
+	local size = hi - lo
+	local w = size.X / 2
+	for i, b in { { 0, 0 }, { 1, 0 }, { 0.5, 1 } } do
+		local at = V(lo.X + w * (b[1] + 0.5), lo.Y + size.Y / 2 * (b[2] + 0.5), (lo.Z + hi.Z) / 2)
+		local turn = CF(at) * CFrame.Angles(0, math.rad(i * 3 - 6), 0)
+		piece(parent, V(w - 0.12, size.Y / 2 - 0.06, size.Z - 0.2), turn, { 172 - i * 9, 164 - i * 9, 144 - i * 9 }, "Cardboard", "HitCardboard")
+		for _, a in { -0.28, 0.28 } do
+			piece(parent, V(0.1, size.Y / 2, size.Z - 0.12), turn * CF(a * w, 0, 0), BLACK, "Metal")
+		end
+	end
+end
+function MAKE.YardGate(parent, lo, hi) -- a sheet iron wing, standing open
+	local size, mid = hi - lo, (lo + hi) / 2
+	piece(parent, V(0.14, size.Y - 0.8, size.Z - 0.2), mid, { 70, 88, 86 }, "CorrodedMetal")
+	for _, y in { 0.45, size.Y * 0.5, size.Y - 0.35 } do
+		piece(parent, V(0.34, 0.3, size.Z), V(mid.X, lo.Y + y, mid.Z), BLACK, "Metal", "HitMetal")
+	end
+	for i = 0, 6 do
+		local z = lo.Z + 0.12 + (size.Z - 0.24) * i / 6
+		piece(parent, V(0.24, size.Y - 0.1, 0.16), V(mid.X, mid.Y, z), BLACK, "Metal", "HitMetal")
+		piece(parent, V(0.3, 0.5, 0.3), V(mid.X, hi.Y + 0.1, z), STEEL, "Metal", "HitMetal")
+	end
+end
+function MAKE.Chimney(parent, lo, hi)
+	local size, mid = hi - lo, (lo + hi) / 2
+	piece(parent, V(size.X, size.Y - 0.9, size.Z), V(mid.X, lo.Y + (size.Y - 0.9) / 2, mid.Z), { 176, 160, 150 }, "Brick", "M1_BrickGrey")
+	piece(parent, V(size.X + 0.5, 0.35, size.Z + 0.5), V(mid.X, hi.Y - 0.75, mid.Z), { 190, 190, 186 }, "Concrete", "M1_ConcreteDry")
+	for _, a in { -0.7, 0.7 } do
+		piece(parent, V(0.9, 0.9, 0.9), CF(mid.X + a, hi.Y - 0.15, mid.Z) * CFrame.Angles(0, 0, math.pi / 2), { 132, 82, 64 }, "Concrete", "M1_ConcreteDry", "Cylinder")
+	end
+end
+
+-- things that are another set's model: name -> { model, scale, how many high, how many along }
+local SUB = { CoveredCar = { "StationWagonParked", 0.8, 1, 1 }, Vent = { "Rf_VentTurbine", 1.3, 1, 1 }, AirCon = { "Rf_Cooler", 0.66, 1, 1 }, PaperStackTall = { "PaperPallet", 0.68, 3, 1 }, Lockers = { "Locker", 1, 1, 2 }, PaperTrolley = { "PaperPallet", 0.6, 1, 2 } }
+local function stand(name, parent, scale, at, yaw) -- a finished model with the middle of its foot at a point
+	local m = K.prop(name, { solid = false, scale = scale })
+	m.Parent = parent
+	m:PivotTo(CFrame.Angles(0, math.rad(yaw), 0))
+	local c, s = m:GetBoundingBox()
+	m:PivotTo(CF(at + V(0, s.Y / 2, 0) - c.Position) * m:GetPivot())
+	return m, s
+end
+function MAKE.RoofPipe(parent, lo, hi)
+	local x, z = (lo.X + hi.X) / 2, (lo.Z + hi.Z) / 2
+	stand("DrainPipe", parent, 1, V(x, lo.Y + 1.2, z), 180)
+	stand("DrainPipe", parent, 0.8, V(x, lo.Y + 11, z), 180)
+	stand("DrainFoot", parent, 1, V(x, lo.Y, z), 180)
+	stand("DrainTop", parent, 1, V(x, hi.Y - 1.6, z), 180)
+end
+local function fill(name, lo, hi, yaw, parent)
+	if MAKE[name] then
+		MAKE[name](parent, lo, hi)
+		return true
+	end
+	local t = SUB[name]
+	if not t then
+		return false
+	end
+	local size, mid = hi - lo, (lo + hi) / 2
+	local long = if size.X >= size.Z then V(1, 0, 0) else V(0, 0, 1)
+	if name == "Lockers" then
+		yaw = -90
+	elseif name == "CoveredCar" then
+		yaw = 0
+	end
+	for i = 1, t[4] do
+		local y = lo.Y
+		for k = 1, t[3] do
+			local _, s = stand(t[1], parent, t[2], V(mid.X, y, mid.Z) + long * ((i - (t[4] + 1) / 2) * size:Dot(long) / t[4]), yaw + (k - 2) * (if t[3] > 1 then 5 else 0))
+			y += s.Y - 0.05
+		end
+	end
+	return true
+end
+
 local function finish(text, lo, hi, yaw, parent)
 	local twice = string.find(text, " x2") ~= nil
 	local done = false
 	for piece in string.gmatch(string.gsub(text, " x2", ""), "[^+]+") do
 		local name = string.match(piece, "^%s*m5:(%a%w*)") or string.match(piece, "^%s*(%u%w*)")
 		if not name then
+			continue
+		end
+		if fill(name, lo, hi, yaw, parent) then
+			done = true
 			continue
 		end
 		if FIXED[name] and placed[name] then
@@ -68,7 +208,7 @@ local function finish(text, lo, hi, yaw, parent)
 				local c, s2 = m:GetBoundingBox()
 				local at = if twice then mid + long * (if i == 1 then -1 else 1) else mid
 				-- a second thing of the same box stands on top of it
-				local y = if string.find(text, "+", 1, true) and name == "MoneyCounter" then hi.Y else lo.Y
+				local y = if name == "CashTable" then lo.Y + 2.45 elseif string.find(text, "+", 1, true) and name == "MoneyCounter" then hi.Y else lo.Y
 				m:PivotTo(CF(V(at.X, y + s2.Y / 2, at.Z) - c.Position) * m:GetPivot())
 			end
 			done = true
@@ -95,6 +235,27 @@ for _, b in L.boxes do
 		p:SetAttribute("Model", b.model) -- the finished thing that stands here
 		if finish(b.model, V(n[1], n[3], n[5]), V(n[2], n[4], n[6]), b.yaw or 0, p.Parent) then
 			p.Transparency, p.CastShadow = 1, false
+		end
+	end
+	if b.look == "Lit" then -- panes: a frame and bars, and the light goes out with the house
+		p:SetAttribute("Flag", "dark_house")
+		p:SetAttribute("Kind", "dark")
+		p:SetAttribute("Delay", 0.2)
+		local x0, x1, y0, y1, z = n[1], n[2], n[3], n[4], n[6] + 0.02
+		local function bar(sx, sy, x, y)
+			M:part(V(sx, sy, 0.1), V(x, y, z), { 44, 50, 54 }, "Metal", "Props", { Name = "Frame", CanCollide = false, CanQuery = false, CastShadow = false })
+		end
+		local k = math.max(2, math.round((x1 - x0) / 2))
+		for i = 0, k do
+			bar(if i == 0 or i == k then 0.34 else 0.16, y1 - y0, x0 + (x1 - x0) * i / k, (y0 + y1) / 2)
+		end
+		for i = 0, 2 do
+			bar(x1 - x0 + 0.34, if i == 1 then 0.16 else 0.34, (x0 + x1) / 2, y0 + (y1 - y0) * i / 2)
+		end
+	end
+	if b.name == "FrontShutter" then
+		for y = n[3] + 0.5, n[4] - 0.3, 0.75 do
+			M:part(V(n[2] - n[1], 0.18, 0.16), V((n[1] + n[2]) / 2, y, n[5] - 0.05), { 70, 76, 80 }, "Metal", "Props", { Name = "Slat", CanCollide = false, CanQuery = false, CastShadow = false, MaterialVariant = "HitMetal" })
 		end
 	end
 	if b.folder == "Props" and not b.soft then
@@ -277,6 +438,74 @@ for name, path in L.paths do
 	end
 	for _, k in { "Speed", "Start", "Stop" } do
 		f:SetAttribute(k, path[k])
+	end
+end
+
+-- ===== dressing: only seen, against walls and on roofs
+do
+	local D = K.new("Folder", M.map, { Name = "Dressing" })
+	local function put(name, x, y, z, yaw, scale)
+		local m = K.prop(name, { solid = false, scale = scale })
+		m.Parent = D
+		m:PivotTo(CF(x, y, z) * CFrame.Angles(0, math.rad(yaw or 0), 0))
+	end
+	-- the neighbours' fronts: windows where the eye goes. face = the plane, yaw: 0 looks -z, -90 +x, 90 -x, 180 +z
+	local function front(axis, plane, a0, a1, floors, yaw, pattern)
+		local n = math.floor((a1 - a0) / 10)
+		for f = 0, floors - 1 do
+			for i = 0, n - 1 do
+				local a = a0 + 5 + i * 10
+				local name = pattern[(i * 2 + f * 3) % #pattern + 1]
+				if f == 0 then
+					name = if (i % 3) == 1 then "Tn_BackDoor" else "Tn_BackPipes"
+				end
+				if axis == "z" then
+					put(name, a, f * 10, plane, yaw)
+				else
+					put(name, plane, f * 10, a, yaw)
+				end
+			end
+		end
+		for i = 0, n - 1 do
+			local a = a0 + 5 + i * 10
+			if axis == "z" then
+				put("Tn_Cornice", a, floors * 10, plane, yaw)
+			else
+				put("Tn_Cornice", plane, floors * 10, a, yaw)
+			end
+		end
+	end
+	local BACK = { "Tn_BackWindow", "Tn_WindowUp", "Tn_BackWindow", "Tn_WallUp" }
+	front("z", 31.7, -31, 19, 2, 0, BACK)
+	front("x", -33.7, 0, 30, 2, -90, BACK)
+	front("x", 45.7, -20, 60, 2, 90, BACK)
+	front("z", -79.3, -104, -34, 2, 0, { "Tn_WindowUp", "Tn_WindowUpB", "Tn_WindowUp", "Tn_WallUpB" })
+	front("z", -111.7, -64, 16, 2, 180, { "Tn_WindowUpB", "Tn_WindowUp", "Tn_WallUp" })
+	-- yard
+	put("Sq_WashLine12", -14, 13.5, 30.6, 0)
+	put("Sq_LampWall", -10, 7, 31.3, 0)
+	put("Sq_CratesEmpty", 5, 0, 29.6, 8)
+	put("Sq_PlantCans", -5.5, 6, 1.8, 0)
+	put("Sq_Litter", -6, 0.02, 20, 30)
+	put("Sq_Litter", 15, 0.02, 27, 110)
+	put("OilStain", 14, 0.03, 23, 20)
+	put("OilStain", -3, 0.03, 12, 140, 1.4)
+	put("DrainPipe", 20.4, 6, 1.4, 180)
+	put("DrainPipe", -20.6, 6, 1.4, 180)
+	put("DrainPipe", -20.6, 0, 1.4, 180, 0.6)
+	-- street
+	for z = 36, 56, 10 do
+		put("Sq_Bollard", 21.6, 0.35, z, 0)
+	end
+	put("Sq_Litter", 27, 0.03, 12, 75)
+	-- roof
+	put("Rf_Antenna", -17, 18, -20, 30, 0.8)
+	put("Rf_Pipes", -16, 18, -1.6, 0)
+	put("Rf_Pipes", 3, 18, -1.6, 0)
+	put("Rf_DishSmall", 17, 18, -10, -60)
+	put("Rf_BlockStack", 16, 18, -4, 15, 0.6)
+	for x = -15, 15, 10 do -- the parapet towards the yard
+		put("Tn_ParapetLow", x, 18, -0.3, 180)
 	end
 end
 

@@ -216,7 +216,8 @@ for i, z in enumerate((-71.8, -69.3, -66.8)):
 for n, x, y, w, d, look in [("Book", -3.2, 1.1, 1.1, .75, "Wood"), ("GarageEnvelope", -4.9, 1.1, 1, .64, "Paper"), ("PistolCase", -4, 2.1, 1.9, 1.1, "Black")]:
     MOVING.append(dict(name=n, pivot=[x, F + y, -75.4], parts=[dict(name=n, size=[w, .25, d], at=[x, F + y, -75.4], look=look)], attr=dict(Kind="item", Id={"Book": "book", "GarageEnvelope": "envelope", "PistolCase": "gun"}[n], Thin=True)))
 for i, (x, y, z) in enumerate([(12, F + 9.6, -25.6), (-20.4 + .8, F + 9, -48), (15, 14.4, -19.5), (1, 10, 1.4), (-26, 15.6, -34)]):
-    MOVING.append(dict(name=f"AlarmLamp{i+1}", pivot=[x, y, z], parts=[dict(name="Glass", size=[.7, .5, .5], at=[x, y, z], look="Alarm")], attr=dict(Kind="show", Flag="alarm", Thin=True), light=dict(color=[255, 74, 58], brightness=1.6, range=22)))
+    MOVING.append(dict(name=f"AlarmLamp{i+1}", pivot=[x, y, z], parts=[dict(name="Glass", size=[.7, .5, .5], at=[x, y, z], look="Alarm")], attr=dict(Kind="show", Flag="alarm", Thin=True)))
+    lamp(f"A{i+1}", x, y - .4, z, [255, 74, 58], 1.6, 22, 0, None, "alarm", "alarm lamp, battery", lit=4, flag="alarm")
 # the lamp of the big man fight = m5:LampPress. pivot = hook under the beam, it hangs 12 down and swings to and fro in 1.85 s
 HOOK = [8, 24.7, -43]
 MOVING.append(dict(name="PressLamp", pivot=HOOK, parts=[dict(name="Cord", size=[.12, 10.6, .12], at=[8, HOOK[1] - 5.3, -43], look="Black"), dict(name="Shade", size=[3.2, 1, 3.2], at=[8, HOOK[1] - 11.1, -43], look="Metal"), dict(name="Glass", size=[.8, .4, .8], at=[8, HOOK[1] - 11.8, -43], look="Lamp")], attr=dict(Swing=1.85, Thin=True), lamp="PL", model="m5:LampPress"))
@@ -364,7 +365,7 @@ lamp("F3", 30, 25, -89, WARM, 4, 46, 120, D, "street", "StreetLamp", 12)
 lamp("M1", 0, 25.8, -50.5, MOON, 1.2, 34, 120, D, "moon", "moon through the north light", 0)
 lamp("M2", 0, 25.8, -35.5, MOON, 1.2, 34, 120, D, "moon", "moon through the north light", 0)
 lamp("M3", -8, 17.6, -12, MOON, 1, 18, 80, D, "moon", "moon through the skylight", 0)
-ZONES = dict(Yard=["Y1", "Y2", "Y3", "Y4", "S1", "P2"], Roof=["Y1", "Y2", "Y3", "C1", "C2", "P2", "M3"], Counting=["C1", "C2", "C3", "Y2", "M3", "K1", "Y1"], Corridor=["K1", "K2", "K3", "C3", "H1", "P4", "P3"], Press=["PL", "P1", "P2", "P3", "P4", "M1", "M2", "T1", "S1", "N1"], Store=["T1", "P1", "PL", "M1", "P3"], Stairs=["S1", "P2", "PL", "Y1", "M2"], Street=["F1", "F2", "F3", "Y3", "Y1", "Y2"])
+ZONES = dict(Yard=["A4", "Y1", "Y2", "Y3", "Y4", "S1", "P2"], Roof=["Y1", "Y2", "Y3", "C1", "C2", "P2", "M3"], Counting=["A1", "A3", "C1", "C2", "C3", "Y2", "M3", "K1", "Y1"], Corridor=["A2", "A5", "K1", "K2", "K3", "C3", "H1", "P4", "P3"], Press=["A1", "A2", "PL", "P1", "P2", "P3", "P4", "M1", "M2", "T1", "S1", "N1"], Store=["T1", "P1", "PL", "M1", "P3"], Stairs=["A3", "S1", "P2", "PL", "Y1", "M2"], Street=["F1", "F2", "F3", "Y3", "Y1", "Y2"])
 ZBOX = [("Counting", -21, 9, -24, 0), ("Stairs", 10, 20, -24, 0), ("Corridor", -30, -22, -69, -19), ("Corridor", -21, -13, -78, -62), ("Press", -22, 20, -61, -25), ("Store", -12, 4, -78, -62), ("Press", 5, 20, -78, -62), ("Yard", -34, 46, 1, 62), ("Street", -150, 70, -112, -79), ("Street", 21, 46, -79, 1), ("Roof", -22, 21, -24, 1, 17.5)]   # Roof lies over Counting and Stairs: only useful once the look asks for y
 
 # ===== ways of the van =====
