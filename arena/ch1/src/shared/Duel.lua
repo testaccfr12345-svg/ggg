@@ -37,7 +37,7 @@ local token -- the one who may attack
 local char, root, hum
 Duel.bigs = 0 -- so many big blows were announced to him (AKM_Fists sets it when he has learned it long ago)
 
-local me = { stamina = Rules.STAMINA.full, gassed = -9, guard = false, guardAt = -9, guardOff = -9, noParry = -9, parryOK = true, slipAt = -9, side = 0, slips = 0, hurt = -9, rocked = -9, counter = -9, last = -9, chain = 0, sloppy = false, wind = false, head = 0.5, stayed = 0, shoved = nil, floor = -9, bounced = -9 }
+local me = { stamina = Rules.STAMINA.full, gassed = -9, guard = false, guardAt = -9, guardOff = -9, noParry = -9, parryOK = true, slipAt = -9, side = 0, slips = 0, hurt = -9, rocked = -9, counter = -9, last = -9, chain = 0, sloppy = false, wind = false, head = 0.5, shoved = nil, floor = -9, bounced = -9 }
 Duel.me = me
 
 local function rnd(a, b)
@@ -594,7 +594,6 @@ local function clean(F, name, P, dir, point, factor)
 		table.remove(n, 1)
 	end
 	table.insert(n, now)
-	F.count += 1
 	tell("hit", F, name, "clean")
 	if P.damage >= 9 then
 		tell("hard", F)
@@ -799,7 +798,7 @@ local function arrives(F, i, eye)
 		me.guardOff = now + K.open
 	elseif me.guard and now - me.guardAt >= Rules.DEFENCE.raise * 0.5 and now >= me.guardOff then
 		if K.parry and me.parryOK and now - me.guardAt <= parryTime() then
-			me.counter, me.parryAt, me.parryLeft = now + Rules.DEFENCE.counter, now, left
+			me.counter = now + Rules.DEFENCE.counter
 			me.stamina = min(R.full, me.stamina - R.parry)
 			F.poise -= Rules.BALANCE.parried
 			F.poiseAt = now
@@ -1118,7 +1117,7 @@ local function add(model)
 		life = min(R.life, life + max(0, now - k.at - 60) * 5)
 	end
 	local F = { model = model, body = body, R = R, life = life, poise = R.poise, poiseAt = -9, stun = -9, open = -9, away = -9, nextAt = now + W.start, handsAt = 0, hands = "open", walkAt = 0, walks = false, side = random() < 0.5 and 1 or -1,
-		clean = {}, first = (k and k.life) and {} or table.clone(R.first or {}), told = {}, count = 0, since = now, fell = k and k.fell, reached = k and k.reached, help = min(Rules.YOU.help.most, workspace:GetAttribute("Falls") or 0), dt = 0, missed = true }
+		clean = {}, first = (k and k.life) and {} or table.clone(R.first or {}), told = {}, since = now, fell = k and k.fell, reached = k and k.reached, help = min(Rules.YOU.help.most, workspace:GetAttribute("Falls") or 0), dt = 0, missed = true }
 	if #men == 0 then
 		me.stamina, me.wind, me.gassed, me.hurt, me.head, me.sameSide = Rules.STAMINA.full, false, -9, -9, 0.5, 0
 	end

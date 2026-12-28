@@ -28,7 +28,7 @@ def play(n, test):
 
     def mod(name, parent, path):
         out.append(f"module({name!r}, {parent}, function(script)\n{path.read_text()}\nend)")
-    for m in ("Clock", "Late", "Ids", "LookSets", "LookKit", "Flicker", "Judge", "Shine", "Rain", "Air", "Graphics", "AlleyData"):
+    for m in ("Clock", "Late", "Ids", "LookKit", "Flicker", "Judge", "Shine", "Rain", "Air", "Graphics", "AlleyData"):
         mod(m, "RSs", SHARED / f"{m}.lua")
     out.append('module("Flames", RSs, function() return { map = function() end, candles = function() return {} end } end)')
     out.extend(world.maps("", {n}) if n != "Map_Nobody" else ["local IDS = {} local f = Instance.new('Folder') f.Name = 'Maps' f.Parent = SS local l = Instance.new('Folder') l.Name = 'Look' l.Parent = RSs"])

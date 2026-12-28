@@ -361,17 +361,17 @@ local function lidOf(map)
 	end
 	return #list <= 260 and list or {}
 end
-local DOWN = 1.54 -- seconds until it is down again
+local DOWN = 1.552 -- seconds until it is down again
 local function lidWay(t) -- height, lean to the side, lean to the front (degrees), shift. Studs for the salt hall
 	if t <= 0 then
 		return 0, 0, 0, 0
 	elseif t < DOWN then
 		local up, down = smooth(0, 0.8, t), smooth(0.9, DOWN, t)
-		return 24 * t - 16 * t * t, 5.5 * up - 3.1 * down, 1.6 * down - 3.4 * up, 1.8 * smooth(0, DOWN, t)
+		return 24 * t - 16 * t * t, 5.5 * up - 1.8 * down, 1.6 * down - 3.4 * up, 1.8 * smooth(0, DOWN, t)
 	end
 	local q = t - DOWN
 	local w = exp(-q * 6) * math.sin(q * 27)
-	return -0.99 + 0.45 * w, 2.4 + 0.5 * w, -1.8, 1.8
+	return -1.3 + 0.45 * w, 3.7 + 0.5 * w, -1.8, 1.8
 end
 
 -- one hall. far = seen from a distance
@@ -620,7 +620,7 @@ local function hall(pos, size, o, far)
 	end
 	local hole = keep(Fx.ghost("Roof", V3(46 * k, 1, 9 * k), CFrame.new(roof) * front.Rotation)) -- it tears open along the ridge: a long low bank of smoke, never one round cloud
 	local puffUp = salt(hole, {
-		Size = spread(0.3, 0, 3 * k, 0.2, 8 * k, 1, 17 * k), Lifetime = NumberRange.new(2.4, 4.6), Speed = NumberRange.new(18 * k, 74 * k), SpreadAngle = Vector2.new(20, 20), Drag = 1.9, Acceleration = V3(0, -2, 0) + wind,
+		Size = spread(0.3, 0, 3 * k, 0.2, 8 * k, 1, 17 * k), Lifetime = NumberRange.new(2.4, 4.6), Speed = NumberRange.new((#lid > 0 and 8 or 18) * k, (#lid > 0 and 34 or 74) * k), SpreadAngle = Vector2.new(20, 20), Drag = 1.9, Acceleration = V3(0, -2, 0) + wind,
 		Rotation = Fx.TURN, RotSpeed = NumberRange.new(-18, 18), Transparency = seq(0, 0.5, 0.05, 0.16, 0.4, 0.46, 1, 1),
 	})
 	local breath = {} -- salt that is pressed out under the lifted roof, and again when it comes down: it falls along the wall like a curtain
@@ -911,7 +911,7 @@ local function hall(pos, size, o, far)
 				s.on = on
 				s.e.Enabled, s.e.Rate = on, s.rate * share
 				if on then
-					s.e:Emit(2)
+					s.e:Emit(s.first < 0.5 and Fx.many(5) or 2)
 				end
 			elseif on and t > 9 and not s.thin then
 				s.thin = true

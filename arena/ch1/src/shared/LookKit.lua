@@ -4,8 +4,8 @@
 -- Studs, colours { 255, 220, 178 } or Color3, places { x, y, z } or Vector3. EVERY key may be missing.
 --   look = { ClockTime, Latitude, Brightness, ShiftTop, Ambient, OutdoorAmbient, EnvDiffuse, EnvSpecular, Exposure, AtmoDensity, AtmoOffset, AtmoHaze, AtmoGlare, AtmoColor, AtmoDecay, AtmoStart,
 --            CCContrast, CCBrightness, CCSaturation, CCTint, BloomIntensity, BloomSize, BloomThreshold, BrightnessLow, AmbientLow }      sky light, air, colours
---   set = "rain_street"    a finished look out of LookSets: stands in for every word that is missing in look (after it: the attributes of the map, then a plain night or day)
---   day = true | false     is it day. Nothing said: the set tells it, else day when Brightness is 1.5 or more
+--                          what it does not say is taken from the attributes of the map, then from a plain night or day (Graphics)
+--   day = true | false     is it day (nobody can hide in the dark then). Nothing said: day when Brightness is 1.5 or more
 --   sun = { x, y, z }      direction TO the sun or moon, instead of ClockTime and Latitude
 --   times = { name = { the same words as look, Sky = "day" | "night" (a Sky in the folder Skies of the map), rain = 0..1 } }      other hours of the same place: flag time = name
 --   rain = 0..1            how hard it rains when the map begins (the director's word rain changes it). Nothing said: 1 when the list has curtains, else 0
@@ -28,7 +28,6 @@
 --   start(map), step(t, eye, level), stop() = own things of the map that move with the light (wind). Everything else in the list is left alone
 local RS = game:GetService("ReplicatedStorage")
 local Ids = require(script.Parent:WaitForChild("Ids"))
-local Sets = require(script.Parent:WaitForChild("LookSets"))
 
 local Kit = {
 	FALL = 1, -- a beam picture runs from the first end to the second. -1 when the rain goes up in some engine
@@ -119,11 +118,10 @@ end
 
 local pieces, covers, high, flat = {}, {}, {}, {}
 
-local function lists(raw, set)
+local function lists(raw)
 	local d = {
 		raw = raw,
 		look = air(type(raw.look) == "table" and raw.look or {}),
-		set = set and air(set) or {},
 		day = raw.day,
 		times = {},
 		lamps = {},
@@ -140,9 +138,6 @@ local function lists(raw, set)
 		wet = raw.wet or 1,
 		sun = raw.sun and v3(raw.sun).Unit or nil,
 	}
-	if d.day == nil and set then
-		d.day = set.day == true
-	end
 	d.rain = raw.rain or #d.curtains > 0 and 1 or 0
 	for name, t in raw.times or {} do
 		d.times[name] = air(t)
@@ -208,11 +203,7 @@ function Kit.load(map)
 			raw.panes, raw.more = raw.panes or old.panes, raw.more or old.more
 		end
 	end
-	local name = raw.set or map and Sets.of[map.Name]
-	if name and not Sets[name] then
-		tell("set" .. tostring(name), "there is no set " .. tostring(name) .. " in LookSets")
-	end
-	Kit.Data = lists(raw, name and Sets[name])
+	Kit.Data = lists(raw)
 	Kit.covers = covers
 	return Kit.Data
 end

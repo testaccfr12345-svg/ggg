@@ -1,5 +1,5 @@
 -- THE HIT: the look of the map (ReplicatedStorage.Graphics, client): sky, haze, colours, which lamps burn, levels LOW MEDIUM HIGH. The only script that writes Lighting and lamps
--- What a map looks like stands in RS.Look.<map> (form: head of LookKit, how to: maps/LOOK_GUIDE.md). What the list does not say is taken from its set (LookSets), then from the attributes of the map. A map without a list gets sane numbers for a day or a night, and its lamps burn by distance.
+-- What a map looks like stands in RS.Look.<map> (form: head of LookKit, how to: maps/LOOK_GUIDE.md). What the list does not say is taken from the attributes of the map. A map without a list gets sane numbers for a day or a night, and its lamps burn by distance.
 --   Graphics.look(map | nil)                 from now on this map (MapLife does it with workspace.MapReady). The same map again: begin once more, guests and film stay
 --   Graphics.level() -> 0..3 · mode() -> "auto" | 0..3 · set("auto" | 0..3) · changed(fn) -> stop · pick()     how much is drawn. pick measures behind the loading screen, about 2 s
 --   Graphics.rain(0..1, seconds) · flash(0..1)     weather. flash = lightning, two peaks
@@ -105,7 +105,7 @@ local broken = {}
 local checkAt, fights, earlyTill = 0, 0, 0
 
 ----------------------------------------------------------------- Lighting
--- who says it first: the film, the hour (flag `time`), the list of the map, its set, the attributes of the map (start values of the grey map), the night or day above. Gives back the value and which of them it was
+-- who says it first: the film, the hour (flag `time`), the list of the map, the attributes of the map (start values of the grey map), the night or day above. Gives back the value and which of them it was
 local function field(name)
 	local v = film and film.look and film.look[name]
 	if v ~= nil then
@@ -119,20 +119,16 @@ local function field(name)
 	if v ~= nil then
 		return v, 3
 	end
-	v = Data.set[name]
-	if v ~= nil then
-		return v, 4
-	end
 	if map then
 		v = map:GetAttribute(name)
 		if v == nil and ALIAS[name] then
 			v = map:GetAttribute(ALIAS[name])
 		end
 		if v ~= nil then
-			return v, 5
+			return v, 4
 		end
 	end
-	return look[name], 6
+	return look[name], 5
 end
 
 -- LOW has no shadows of sun and moon and then only Ambient counts: less sun, more sky. Own numbers for LOW count when they come from the same place as the number itself, a film keeps what it asked for

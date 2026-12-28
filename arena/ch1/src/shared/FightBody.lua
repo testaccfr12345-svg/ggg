@@ -389,9 +389,6 @@ function Body:approach(dt)
 	self.vel = ZERO
 	local step = place - self.pos
 	self:move(step.Magnitude > 26 * dt and step.Unit * (26 * dt) or step)
-	if self.landed == i then
-		act.hitAt = now
-	end
 	if now > T + 0.02 and act.T[i + 1] then -- on to the next one, from where he is now
 		act.i, act.start, act.from, act.x0, act.z0 = i + 1, self.pos, now, a[1], a[3]
 	end

@@ -31,7 +31,6 @@ local LOOK = {
 	order = 5, base = 414,
 	come = 0.18, go = 0.16, over = 0.9, -- fade in, fade out, how long he looks at what he has done
 	leave = { left = 62, bottom = 62, size = 56, word = "LEAVE" },
-	ground = 0.10, -- how clear the dark behind the game is
 	help = { css = 16, weight = "Medium", color = C.HELP, top = 26, stay = 6 },
 	hack = { -- his own phone on its side, both hands on it. Studs from the eye (x right, y up, -z ahead), then all of it `near` times as big and as far away: the same picture, but never inside a wall
 		near = 0.7, at = V3(0, 0.07, -0.96), nod = -5, lens = 62,
@@ -52,15 +51,16 @@ local LOOK = {
 		unit = 87.5, -- points for one unit of the picture lock.py draws (10.24 x 5.12)
 		travel = 150, -- the thumb goes so far for the whole way of a pin
 		lift = 0.66, -- the whole way of a pin in units
-		foot = -1.16, shear = 0.42, top = 1.92, radius = 0.27, driver = 0.77, key = 1.63,
+		foot = -1.16, shear = 0.42, top = 1.92, radius = 0.27, driver = 0.77, key = 1.68,
 		pins = { [3] = { -1.75, 0.10, 1.95 }, [4] = { -2.05, -0.65, 0.75, 2.15 }, [5] = { -2.3, -1.15, 0, 1.15, 2.3 } },
+		bore = { 0.72, 2.70, 0.71 }, -- the picture of a bore: wide, high, its middle
 		keySpeed = 0.55, -- of the whole way in a second with a key
 	},
 	dial = {
-		at = { 0.385, 0.475 }, radius = 150, -- middle as part of the screen, radius of the numbers disc
+		x = -103, y = 0.465, radius = 150, wide = 552, -- the wheel: points beside the middle of the screen, part of the height, radius of the disc. wide = so much has to fit on a narrow screen
 		drag = 0.30, quick = 0.0011, -- beside the wheel: numbers for one point sideways, and more the faster he pulls
 		keys = { 5, 46, 2.2 }, -- numbers a second at the start, at most, seconds until then
-		numbers = { x = 0.70, y = 0.40, css = 44, gap = 14 },
+		numbers = { x = 204, y = 0.40, css = 44, gap = 14 }, -- beside the middle of the screen
 	},
 }
 
@@ -388,12 +388,12 @@ function pick.new(r)
 end
 function pick.build(r)
 	local n = #r.game.pins
-	r.back = picture(r.top, "Ui_LockBody" .. n, 1)
+	r.back = { picture(r.top, "Ui_LockA", 1), picture(r.top, "Ui_LockB", 1) }
 	r.pins = {}
 	for i = 1, n do
-		local clip = box(r.top, "Pin" .. i, C.BLACK, 1, 2)
-		local key, driver, spring = picture(clip, "Ui_LockKey", 3), picture(clip, "Ui_LockDriver", 3), picture(clip, "Ui_LockSpring", 2)
-		r.pins[i] = { clip = clip, key = key, driver = driver, spring = spring, flash = 0 }
+		local bore = picture(r.top, "Ui_LockBore", 2)
+		local key, driver, spring = picture(r.top, "Ui_LockKey", 3), picture(r.top, "Ui_LockDriver", 3), picture(r.top, "Ui_LockSpring", 3)
+		r.pins[i] = { bore = bore, key = key, driver = driver, spring = spring, flash = 0 }
 	end
 	r.tool = picture(r.top, "Ui_LockTool", 4)
 	r.nail = picture(r.top, "Ui_LockNail", 5)
@@ -401,8 +401,15 @@ function pick.build(r)
 	r.nailX, r.nailY, r.turn = nil, 0, 0
 end
 function pick.layout(r, w, h, u)
-	r.cx, r.cy, r.k, r.u = w / 2, h * 0.47, LOOK.pick.unit * u, u
-	put(r.back, r.cx, r.cy, 10.24 * r.k, 5.12 * r.k)
+	local L = LOOK.pick
+	u *= max(1, w / u / (10.24 * L.unit)) -- it fills the widest screen too
+	r.cx, r.cy, r.k, r.u = w / 2, h * 0.47, L.unit * u, u
+	for i, half in r.back do
+		put(half, r.cx + (i * 2 - 3) * 2.56 * r.k, r.cy, 5.12 * r.k + 1, 5.12 * r.k)
+	end
+	for i, x in L.pins[#r.game.pins] do
+		put(r.pins[i].bore, r.cx + x * r.k, r.cy - L.bore[3] * r.k, L.bore[1] * r.k, L.bore[2] * r.k)
+	end
 end
 local function xy(r, x, y) -- from the units of the picture to the screen
 	return r.cx + x * r.k, r.cy - y * r.k
@@ -463,11 +470,10 @@ function pick.step(r, dt)
 		local x = at[i]
 		local d = L.radius * 2 * 1.185
 		local bottom = L.foot + lift
-		-- the lower pin: its picture is cut from above
+		-- the lower pin: its picture is as long as the longest one, the upper end is cut off
 		local kw, kh = d * r.k, (long + 0.04) * r.k
-		local px, py = xy(r, x, bottom + (long - 0.04) / 2 + 0.02)
-		p.clip.Position, p.clip.Size = UDim2.fromOffset(0, 0), UDim2.fromScale(1, 1)
-		p.key.ImageRectOffset, p.key.ImageRectSize = V2(0, round((L.key - long) * 300)), V2(192, round((long + 0.09) * 300))
+		local px, py = xy(r, x, bottom + (long - 0.04) / 2)
+		p.key.ImageRectOffset, p.key.ImageRectSize = V2(0, round((L.key - long) * 300)), V2(192, round((long + 0.04) * 300))
 		put(p.key, px, py, kw, kh)
 		local foot = bottom + long + 0.012
 		px, py = xy(r, x, foot + L.driver / 2)
@@ -512,7 +518,7 @@ function dial.new(r)
 	return Rules.dial(r.level, nil, o.numbers, s)
 end
 function dial.build(r)
-	r.back = picture(r.top, "Ui_SafeDoor", 1)
+	r.back = { picture(r.top, "Ui_SafeA", 1), picture(r.top, "Ui_SafeB", 1) }
 	r.disc = picture(r.top, "Ui_SafeDial", 2)
 	r.shine = picture(r.top, "Ui_SafeShine", 3)
 	r.needle = picture(r.top, "Ui_SafeNeedle", 4)
@@ -528,14 +534,17 @@ function dial.build(r)
 end
 function dial.layout(r, w, h, u)
 	local L = LOOK.dial
-	r.u, r.dx, r.dy, r.radius = u, w * L.at[1], h * L.at[2], L.radius * u
+	u = min(u, w / L.wide)
+	r.u, r.dx, r.dy, r.radius = u, w / 2 + L.x * u, h * L.y, L.radius * u
 	local k = r.radius / 0.375 -- points for one stud of the safe
-	put(r.back, r.dx, r.dy, 2.56 * k, 1.28 * k)
+	for i, half in r.back do -- the middle of the door lies 0.2 beside the wheel
+		put(half, r.dx + (0.2 + (i * 2 - 3) * 0.64) * k, r.dy, 1.28 * k + 1, 1.28 * k)
+	end
 	put(r.disc, r.dx, r.dy, 0.80 * k, 0.80 * k)
 	put(r.shine, r.dx, r.dy, 0.80 * k, 0.80 * k)
 	r.nk = k
 	local N = L.numbers
-	local x = w * N.x
+	local x = w / 2 + N.x * u
 	for i, t in r.words do
 		t:size(N.css * u)
 		t.gui.AnchorPoint = V2(0.5, 0.5)
@@ -723,7 +732,9 @@ end
 local ALL = { "camera", "look", "move", "act", "arms", "hud" }
 local function layout(r)
 	local w, h = Ui.screen()
-	r.G.layout(r, w, h, h / LOOK.base)
+	if r.G.layout then
+		r.G.layout(r, w, h, h / LOOK.base)
+	end
 	if r.words1 then
 		r.words1.gui.Position = UDim2.new(0.5, 0, 0, LOOK.help.top)
 	end
@@ -735,6 +746,9 @@ local function finish(r) -- everything of it goes, whatever happened
 	run = nil
 	RunService:UnbindFromRenderStep("PuzzleStep")
 	table.clear(pressed)
+	if r.G.away then
+		r.G.away(r)
+	end
 	if r.button then
 		r.button:release()
 	end
@@ -759,11 +773,11 @@ local function frame(dt)
 	end
 	dt = min(dt, 0.1)
 	r.age += dt
-	if not r.ready then
+	if not r.begun then
 		if not (Control.armsReady() or r.age > 0.5) then
 			return
 		end
-		r.ready = true
+		r.begun, r.ready = true, not r.G.real -- the phone has to come up first
 	end
 	if not r.over then
 		steer(r, dt)
@@ -775,7 +789,9 @@ local function frame(dt)
 	end
 	if r.over then
 		r.stay -= dt
-		if r.stay <= 0 then
+		if r.stay <= 0 and r.G.away and not r.closing then -- the phone goes down
+			r.closing, r.stay = true, LOOK.hack.away
+		elseif r.stay <= 0 then
 			finish(r)
 		end
 	end
@@ -797,7 +813,7 @@ local function play(kind, id, level, o)
 	local r = { kind = kind, id = id, level = e.level or level or 1, o = o, G = GAME[kind], age = 0, slips = 0, result = false, look = cam.CFrame.LookVector }
 	local from = cam.CFrame
 	r.token = Control.take("puzzle", ALL, { tag = kind, noStick = true, longest = 175, cam = function()
-		return from, 70 - 8 * min(1, r.age / 0.3) -- he leans in
+		return from, r.G.real and 70 + (LOOK.hack.lens - 70) * min(1, r.age / 0.35) or 70 -- he leans in
 	end, lost = function()
 		r.result = false
 		finish(r)
@@ -807,20 +823,18 @@ local function play(kind, id, level, o)
 	end
 	run = r
 	gui.Enabled = true
-	r.shade = box(gui, "Game", C.BG, LOOK.ground, 1)
+	r.shade = box(gui, "Game", C.BG, r.G.real and 1 or 0, 1)
 	r.shade.Size, r.shade.Visible = UDim2.fromScale(1, 1), false
 	r.top = box(r.shade, "Top", C.BLACK, 1, 1)
 	r.top.Size, r.top.ClipsDescendants = UDim2.fromScale(1, 1), true
 	r.game = r.G.new(r)
 	r.G.build(r)
 	if Ui.touch() then
-		local safe = Ui.gui("PuzzleHud", LOOK.order, "safe")
 		r.button = Ui.round(r.shade, { left = LOOK.leave.left + Ui.safe(), bottom = LOOK.leave.bottom + select(4, Ui.safe()), size = LOOK.leave.size, word = LOOK.leave.word, name = "Leave" })
 		r.button.gui.ZIndex = 9
 		r.button.down:Connect(function()
 			leave("left")
 		end)
-		safe.Enabled = false
 	else
 		r.keys = true
 		HudText.keys({ { Ui.device() == "pad" and "B" or "E", "LEAVE" } })

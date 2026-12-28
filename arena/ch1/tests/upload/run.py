@@ -698,7 +698,7 @@ def the_whole_way():
             assert a["sha"] == upload.sha((d / "package" / next(x["file"] for x in items if n in x["names"])).read_bytes()) and 990000000000 <= e["was"] < 994000000000, n
     again = cli("plan", "--place", PLACE, "--out", d / "package2", *tell)
     left = json.loads((d / "package2/plan.json").read_text())
-    assert not left["items"] and set(left["refused"]) == no, again  # the place still has the old numbers: `was` and the table tell that they are done
+    assert not left["items"] and set(left["refused"]) == no | set(json.loads((d / "package/plan.json").read_text())["refused"]), again  # the place still has the old numbers: `was` and the table tell that they are done
     # Roblox gives the models back, the numbers of the meshes come out of them
     wait, n = json.loads((repo.dir / "ch1_upload/models.json").read_text()), 71000000000
     down, given = {}, {}

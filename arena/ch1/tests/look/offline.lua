@@ -24,7 +24,7 @@ workspace:SetAttribute("MapReady", NAME)
 task.wait(0.7)
 ok("runs", Kit.map == map)
 local D = Kit.Data
-print(string.format("%s: %d lamps in the list, %d in the map, day %s, rain %s, set %s, sky %s", NAME, #D.lamps, #Kit.lamps, tostring(D.day), tostring(D.rain), tostring(D.raw.set), tostring(Lighting:FindFirstChildOfClass("Sky") ~= nil)))
+print(string.format("%s: %d lamps in the list, %d in the map, day %s, rain %s, sky %s", NAME, #D.lamps, #Kit.lamps, tostring(D.day), tostring(D.rain), tostring(Lighting:FindFirstChildOfClass("Sky") ~= nil)))
 for _, l in D.lamps do
 	local k = Kit.lamp[l.id]
 	if not k then

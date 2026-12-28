@@ -68,6 +68,40 @@ local function burning()
 	end
 	return names
 end
+if OPT.PICS then -- your hands in the dark street of mission 1: without their small light (picture at 4 s), with it (5.5 s), the pistol (7.5 s)
+	RunService:UnbindFromRenderStep("LookTest")
+	local map = stand("Map_M1", require(RS.Look.Map_M1))
+	for i, b in { { Vector3.new(200, 0.4, 200), Vector3.new(0, -0.17, 0), "M1_AsphaltWet", "Asphalt" }, { Vector3.new(60, 24, 2), Vector3.new(-14, 12, -34), "M1_BrickSoot", "Brick" }, { Vector3.new(2, 24, 40), Vector3.new(-10, 12, -14), "M1_BrickGrey", "Brick" } } do
+		local p = Instance.new("Part")
+		p.Anchored, p.Size, p.Position, p.Material, p.MaterialVariant, p.Color = true, b[1], b[2], Enum.Material[b[4]], b[3], Color3.new(1, 1, 1)
+		p.Parent = map
+	end
+	map.Parent = workspace
+	workspace:SetAttribute("MapReady", "Map_M1")
+	local function till(t)
+		task.wait(math.max(0, t - T.now()))
+	end
+	T.equip("AKM")
+	till(2.5)
+	T.look(Vector3.new(6, 2, -40))
+	G.hands = 0
+	till(4.2)
+	G.hands = 1
+	till(5.7)
+	T.equip("USP Compact")
+	till(6.8)
+	T.look(Vector3.new(6, 2, -40))
+	till(7.8)
+	print("HANDS: light on them", workspace.LookFx.Anchor.Hands.PointLight.Brightness)
+	T.equip(nil)
+	workspace:SetAttribute("MapReady", nil)
+	map:Destroy()
+	task.wait(0.2)
+	camera.CameraType = Enum.CameraType.Scriptable
+	RunService:BindToRenderStep("LookTest", 204, function()
+		camera.CFrame = at
+	end)
+end
 local names = {}
 for _, m in RS.Look:GetChildren() do
 	table.insert(names, m.Name)

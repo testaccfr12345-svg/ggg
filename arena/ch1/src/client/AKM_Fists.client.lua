@@ -38,7 +38,7 @@ R.lift, L.lift = V3(0.06, 0.12, -0.14), V3(-0.04, 0.14, -0.16) -- somebody can b
 local HANDS = { R, L }
 local LOWER_T, LAG = 0.19, 0.035
 
-local S = { bob = 0, bobA = 0, crouch = 0, hideAt = nil, shown = false, ready = Motion.num(), near = 1, wall = 1, block = 0, low = 0, slip = 0, gassed = 0, loaded = 0, clock = 0, chain = 0, breath = -9, presses = {}, knocks = {}, shakes = {}, quiet = 0, dark = 0 }
+local S = { bob = 0, bobA = 0, crouch = 0, hideAt = nil, shown = false, ready = Motion.num(), near = 1, wall = 1, block = 0, low = 0, gassed = 0, clock = 0, chain = 0, breath = -9, presses = {}, knocks = {}, shakes = {}, quiet = 0, dark = 0 }
 local function raise(t)
 	S.hideAt = nil
 	if not S.shown then -- they are out of the picture: a fresh start from below, whatever the clock did in between
@@ -196,10 +196,9 @@ local function block(on)
 			S.blockHeld = false
 			return
 		end
-		S.blockAt = S.clock
 		local x = stick()
-		if Duel.busy() and abs(x) > 0.6 and Duel.slip(x > 0 and 1 or -1) then
-			S.slipFrom = S.clock
+		if Duel.busy() and abs(x) > 0.6 then
+			Duel.slip(x > 0 and 1 or -1)
 		end
 	end
 end
@@ -307,8 +306,6 @@ Duel.on(function(name, model, a, b)
 		table.insert(S.shakes, { t = 0, v = V3(0.2, b and 0.5 or -0.5, 0.2) })
 	elseif name == "gassed" then
 		Duel.sound("breath", nil, 0.6)
-	elseif name == "over" then
-		S.over = S.clock
 	end
 end)
 

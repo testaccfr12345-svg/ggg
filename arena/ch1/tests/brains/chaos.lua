@@ -76,7 +76,12 @@ Y.Hub.clear() Y.Stealth.flag("dark_all", false) workspace:SetAttribute("Falls", 
 Y.dead = true task.wait(1.5) Y.crouch(false)
 Y.player(0, 34, 0, 0)
 local s0 = Y.Senses.count.shots
-Y.man("LAST", "Soldier", 0, 6, 0, 34, { group = "L" })
-Y.wait(function() return Y.Senses.count.shots > s0 end, 6, "somebody shoots after all this")
+Y.track(Y.man("LAST", "Soldier", 0, 6, 0, 34, { group = "L" }), 0.5)
+if not Y.wait(function() return Y.Senses.count.shots > s0 end, 6, "somebody shoots after all this") then
+	for _, E in Y.Senses.men do
+		local y = Y.Senses.you()
+		Y.say(E.state, "sees", E.visible, "aware", E.aware, "up", E.up, "hiding", E.hiding, "quiet", E.quiet, E.hush, "after", E.fireAfter - Y.Hub.now(), "waits", E.waitsAt, "ammo", E.ammo, "held", E.held, "paused", Y.Hub.paused, "you", y and y.lit, y and y.unseen, y and y.takes, "at", E.hrp.Position)
+	end
+end
 Y.say(n, "men were born")
 Y.over()

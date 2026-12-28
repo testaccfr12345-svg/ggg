@@ -43,7 +43,8 @@ local LOOK = {
 	-- pause, settings, end
 	pause = { title = { 64, 2, 88 }, goal = { 25, 172 }, y = 236, red = 84, row = 84, gap = 10, log = { 690, 246, 18, 24, 44, 116 } },
 	set = { y = 128, h = 84, gap = 8, w = 1088, name = { 28, 2, 26 }, value = { 28, 2 }, box = 454, arrow = { 14, 24, 34 }, steps = { 290, 18, 6, 0.14 }, tab = { 26, 3, 40 } },
-	finish = { n = { 24, 6, 66 }, title = { 92, 2, 92 }, facts = 224, step = 58, fact = { 28, 3 }, tally = { 4, 58, 14, 22, 292 }, seen = { 38, 2 }, y = 500, red = 84, row = 72, gap = 12 },
+	-- css, space, y · line: wide, y · tally: one stroke wide, high, gap, more after five, y
+	finish = { n = { 24, 6, 102 }, title = { 92, 2, 122 }, line = { 455, 255 }, tally = { 5, 58, 11, 18, 285 }, seen = { 38, 2, 361 }, fact = { 24, 2, 418 }, y = 490, red = 84, row = 64, gap = 14 },
 	card = { css = 96, space = 1.3, y = 350.5, line = 413, soon = { 26, 6, 452 }, dark = 1.5, fade = 1.4, stay = 5, tap = 3 },
 	grounds = { -- how solid the dark is from left to right
 		pause = { { 0, 0.94 }, { 0.38, 0.86 }, { 1, 0.35 } },
@@ -916,9 +917,10 @@ function build.Finish(p)
 	local x = LOOK.left
 	local number = text(canvas, "Number", x + 2, l.n[3], { text = " ", css = l.n[1], space = l.n[2], weight = "Medium", color = C.RED, caps = true })
 	local name = text(canvas, "Title", x, l.title[3], { text = " ", css = l.title[1], space = l.title[2], caps = true, fit = 1080 })
-	local seen = text(canvas, "Seen", x, l.facts, { text = " ", css = l.seen[1], space = l.seen[2], caps = true })
+	local line = box(canvas, "Line", x, l.line[2], l.line[1], 1.5, { BackgroundColor3 = C.WHITE, BackgroundTransparency = 0.7 })
 	local tally = box(canvas, "Tally", x, l.tally[5], 1000, l.tally[2])
-	local facts = text(canvas, "Facts", x, l.tally[5] + l.tally[2] + 26, { text = " ", css = l.fact[1], space = l.fact[2], weight = "Medium", color = C.LABEL, caps = true, rich = true })
+	local seen = text(canvas, "Seen", x, l.seen[3], { text = " ", css = l.seen[1], space = l.seen[2], caps = true })
+	local facts = text(canvas, "Facts", x, l.fact[3], { text = " ", css = l.fact[1], space = l.fact[2], weight = "Medium", color = C.LABEL, caps = true, rich = true })
 	local nextOne = button(canvas, { name = "Next", x = x, y = l.y, w = 380, h = l.red, word = "NEXT", red = true, arrow = true, css = 38 })
 	local again = button(canvas, { name = "Again", x = x, y = l.y + l.red + l.gap, w = 380, h = l.row, word = "AGAIN", css = 30 })
 	local after = text(canvas, "After", x + 404, l.y + 28, { text = " ", css = 22, weight = "Medium", space = 2, color = C.GREY, caps = true })
@@ -973,7 +975,7 @@ function build.Finish(p)
 		facts:set(table.concat(list, "      "))
 		nextOne:word(o.after and "NEXT" or "MENU")
 		after:set(o.after and o.after.title or " ")
-		local parts = { number.gui, name.gui, seen.gui, tally, facts.gui, nextOne.gui, again.gui, after.gui }
+		local parts = { number.gui, name.gui, line, tally, seen.gui, facts.gui, nextOne.gui, again.gui, after.gui }
 		for i, g in parts do -- one after the other, nothing counts up
 			Ui.hide(g, 0)
 			task.delay(0.1 + i * LOOK.after, function()

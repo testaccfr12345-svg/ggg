@@ -32,7 +32,7 @@ local LOOK = {
 	back = 0.2, -- seconds until the line is empty again
 	show = 0.12, hide = 0.08,
 	finger = { 64, 48 }, -- a finger hits at least so much around the word
-	free = { left = 120, right = 256, top = 70, bottom = 114 }, -- touch: the word stays so far from the edges of the screen, there are the thumbs
+	free = { left = 120, right = 337, top = 70, bottom = 114 }, -- touch: the word stays so far from the edges of the screen, there are the thumbs and the button USE
 	edge = 40, -- keys and pad
 	outline = { color = C.W, clear = 0.15, biggest = 6 }, -- the thing gets a line around it, as Marco painted one around every tool. biggest = studs, nothing bigger gets one
 }
