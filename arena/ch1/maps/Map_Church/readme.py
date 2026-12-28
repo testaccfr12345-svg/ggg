@@ -19,10 +19,10 @@ Names out of story/script_m4.json: `CHURCH`, `Row3`, `SideDoor`.
 | start | `map Map_Church, CHURCH` (he stands in the forecourt in the rain, the van behind him in the gate) |
 | side door | flag `sideDoor`: open at `enter:PORCH`, shut again at `enter:AISLE` (it swings in to the wall and is solid while shut), open for Rosa at the end. Sounds door_open, door_shut |
 | clack, dark | `power coin, off` (flag `dark_coin`), `power coin, on` = light. Lamps K1, K2 and the glowing glass go, a dark bulb stays |
-| coins | flags `coin1`, `coin3` = this one is gone · `coinStraight` = the middle one is pushed into the line (0.5 s) |
+| coins | they lie between her and the end of the pew, he sees them from the aisle. Flags `coin1`, `coin3` = this one is gone · `coinStraight` = the middle one is pushed into the line (0.5 s) |
 | SEND COIN TAKE | choices of the scene. The uses `coin` and `folder` are there too if you want them as buttons of the place |
 | folder, her phone | flags `folderTaken`, `phoneTaken`: not on the bench any more (she has it in her hands) |
-| Elena | seat `Row3` (her back to him) · `Row3Side` = the same seat sideways, face to the lamp · to the box: `ElenaStep` > `ElenaAtBox`, about four steps · at the end `ElenaStand`, out by `ElenaOut` |
+| Elena | seat `Row3` (her back to him) · `Row3Side` = the same seat turned 45 degrees to the aisle (chest and legs together), her head does the rest to the lamp or to him · to the box: `ElenaStep` > `ElenaAtBox`, about four steps · at the end `ElenaStand`, out by `ElenaOut` |
 | you | `Enter` > `Row6` > `Row4` > `Row3End` > `CoinBox` > `Folder` |
 | Rosa | `SideDoor`: she stands on the porch (y -0.6), one foot goes on the step stone (top y 0, z 1.3 to 2.7) |
 | van | model `Van` in Moving stands behind the gate from the start. Path vanArrive, vanLeave. Closed: nobody climbs in here |

@@ -16,10 +16,10 @@ Names out of story/script_m4.json: `CHURCH`, `Row3`, `SideDoor`.
 | start | `map Map_Church, CHURCH` (he stands in the forecourt in the rain, the van behind him in the gate) |
 | side door | flag `sideDoor`: open at `enter:PORCH`, shut again at `enter:AISLE` (it swings in to the wall and is solid while shut), open for Rosa at the end. Sounds door_open, door_shut |
 | clack, dark | `power coin, off` (flag `dark_coin`), `power coin, on` = light. Lamps K1, K2 and the glowing glass go, a dark bulb stays |
-| coins | flags `coin1`, `coin3` = this one is gone · `coinStraight` = the middle one is pushed into the line (0.5 s) |
+| coins | they lie between her and the end of the pew, he sees them from the aisle. Flags `coin1`, `coin3` = this one is gone · `coinStraight` = the middle one is pushed into the line (0.5 s) |
 | SEND COIN TAKE | choices of the scene. The uses `coin` and `folder` are there too if you want them as buttons of the place |
 | folder, her phone | flags `folderTaken`, `phoneTaken`: not on the bench any more (she has it in her hands) |
-| Elena | seat `Row3` (her back to him) · `Row3Side` = the same seat sideways, face to the lamp · to the box: `ElenaStep` > `ElenaAtBox`, about four steps · at the end `ElenaStand`, out by `ElenaOut` |
+| Elena | seat `Row3` (her back to him) · `Row3Side` = the same seat turned 45 degrees to the aisle (chest and legs together), her head does the rest to the lamp or to him · to the box: `ElenaStep` > `ElenaAtBox`, about four steps · at the end `ElenaStand`, out by `ElenaOut` |
 | you | `Enter` > `Row6` > `Row4` > `Row3End` > `CoinBox` > `Folder` |
 | Rosa | `SideDoor`: she stands on the porch (y -0.6), one foot goes on the step stone (top y 0, z 1.3 to 2.7) |
 | van | model `Van` in Moving stands behind the gate from the start. Path vanArrive, vanLeave. Closed: nobody climbs in here |
@@ -43,14 +43,14 @@ Names out of story/script_m4.json: `CHURCH`, `Row3`, `SideDoor`.
 |CHURCH|15.5, -2.4, 28|16, 0|checkpoint: he got out of the van, the small lit door is straight in front of him|
 |YouPorch|16, -0.6, 5.4|16, -20|under the roof, before the side door|
 |Enter|16, 0, -3.4|16, -60|inside, end of the side aisle: lamp half way on the right, candles at the far end, the moonlit nave through the arches|
-|Row6|17.3, 0, -27.7|7, -42.1|shot 1, 2: he stops here behind her. Free line to her back, to the lamp and to the windows|
-|Row4|15.2, 0, -37.4|7, -42.1|shot 4: first move nearer|
-|Row3End|11.4, 0, -41.3|7, -42.1|shot 4, 5: end of her row, her face from the side|
+|Row6|18.3, 0, -29.4|4.8, -42.1|shot 1, 2: he stops here behind her. Free line to her back, to the lamp and to the windows|
+|Row4|15.2, 0, -37.4|4.8, -42.1|shot 4: first move nearer|
+|Row3End|11.4, 0, -41.3|4.8, -42.1|shot 4, 5: end of her row, her face from the side|
 |CoinBox|17.9, 0, -38|17.9, -60|at the box: his hand reaches the slot; her row is on his right|
-|ElenaAtBox|16.9, 0, -38.2|17.3, -28|shot 3: she stands beside the box and looks at him in row 6, light on her whole face|
+|ElenaAtBox|16.9, 0, -38.2|18.3, -29.4|shot 3: she stands beside the box and looks at him in row 6, light on her whole face|
 |Folder|14.4, 0, -41.8|9.6, -42.6|last shot: he takes the folder. From here he sees Rosa in the door too|
-|Row3|7, 0, -42.22|7, -80|Elena's seat in the third row, her back to him · SEAT|
-|Row3Side|7, 0, -42.22|16, -40.9|the same seat, sideways: her face to the lamp · SEAT|
+|Row3|4.8, 0, -42.22|4.8, -80|Elena's seat in the third row, her back to him · SEAT|
+|Row3Side|4.8, 0, -42.22|14.8, -52.2|the same seat, turned 45 degrees to the aisle: her head does the rest, to the lamp or to him · SEAT|
 |ElenaStep|8.6, 0, -44|16, -40.9|out of her row, first of four steps to the box|
 |ElenaStand|9.6, 0, -42.5|14.4, -41.8|she stands up and holds out the folder|
 |ElenaOut|14.6, 0, -6|16, 6|goes out before him|
@@ -63,12 +63,12 @@ Names out of story/script_m4.json: `CHURCH`, `Row3`, `SideDoor`.
 |VanDoor|15.5, -2.4, 36.8|16, 20|where he gets out|
 |CamFacade|13.5, 2.1, 29.5|1, 0|arrival: the dark front, the small lit door|
 |CamEnter|16, 4.5, -4|12.6, -40|first look inside|
-|CamRow6|17.3, 4.5, -27.7|9.2, -42|shot 1: lamp, box and her back in one picture|
-|CamWindow|17.3, 4.5, -27.7|-20, -43|shot 3, 5: in the dark the look goes to the tall window with the rain|
-|CamBox|17.3, 4.5, -27.7|16.9, -38.2|shot 3: she stands at the box|
-|CamRow4|15.2, 4.5, -37.4|7, -42.2|shot 4: first move|
-|CamRow3|11.4, 4.5, -41.3|7, -42.2|shot 4: her face from the side|
-|CamCoins|11.4, 4.4, -42.6|4.6, -42.2|shot 6: the coins on the seat|
+|CamRow6|18.3, 4.5, -29.4|8.6, -42|shot 1: lamp, box and her back in one picture|
+|CamWindow|18.3, 4.5, -29.4|-20, -43|shot 3, 5: in the dark the look goes to the tall window with the rain|
+|CamBox|18.3, 4.5, -29.4|16.9, -38.2|shot 3: she stands at the box|
+|CamRow4|15.2, 4.5, -37.4|4.8, -42.2|shot 4: first move|
+|CamRow3|11.4, 4.5, -41.3|4.8, -42.2|shot 4: her face from the side|
+|CamCoins|11.4, 4.5, -41.3|7.2, -42.1|shot 6: the coins on the seat|
 |CamSlot|17.9, 4.5, -38|18.1, -39.8|shot 6: his hand at the slot|
 |CamDoor|14.4, 4.5, -41.8|15.5, 3.4|shot 7: Rosa in the door against the wet street|
 
@@ -76,7 +76,7 @@ Names out of story/script_m4.json: `CHURCH`, `Row3`, `SideDoor`.
 |id|x, y, z|words|note|
 |---|---|---|---|
 |coin|18.1, 3.8, -39.8|Verb COIN, Again True, Reach 6.5|only if COIN is a button of the place and not a choice of the scene|
-|folder|2.6, 1.62, -42.25|Verb TAKE, Label FOLDER, Reach 14|the same, with flag folderTaken|
+|folder|1.5, 1.62, -42.25|Verb TAKE, Label FOLDER, Reach 14|the same, with flag folderTaken|
 
 ## Paths
 |name|points|

@@ -37,6 +37,8 @@ def draw(L):
     for t in L["things"]:
         if t.get("kind") in half:
             a, b = half[t["kind"]]
+            if t["kind"] in ("CandleStand", "Confession", "Bench"):
+                a, b = b, a
             x, _, z = t["at"]
             rect(x - a, x + a, z - b, z + b, (150, 120, 60) if t["kind"] == "CandleStand" else (112, 122, 104), outline=(20, 20, 20))
             if t["kind"] not in ("Folder", "FloorCandle", "Bucket"):

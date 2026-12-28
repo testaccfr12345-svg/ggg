@@ -14,9 +14,350 @@
    "C": "tex/M4_StationWagon_C.png",
    "N": "tex/M4_StationWagon_N.png",
    "R": "tex/M4_StationWagon_R.png"
+  },
+  "M4_Booth": {
+   "C": "tex/M4_Booth_C.png",
+   "N": "tex/M4_Booth_N.png",
+   "R": "tex/M4_Booth_R.png"
   }
  },
  "models": [
+  {
+   "name": "GarageBooth",
+   "file": "GarageBooth.fbx",
+   "group": "m4",
+   "size": [
+    10.5,
+    8.73,
+    9.2
+   ],
+   "low": [
+    -5.1,
+    0.0,
+    -4.6
+   ],
+   "high": [
+    5.4,
+    8.73,
+    4.6
+   ],
+   "foot": 0.0,
+   "triangles": 1992,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Shell": {
+     "set": "M4_Booth",
+     "triangles": 1522,
+     "size": [
+      10.5,
+      8.73,
+      9.2
+     ],
+     "offset": [
+      0.15,
+      4.365,
+      0.0
+     ]
+    },
+    "Glass": {
+     "color": [
+      30,
+      40,
+      40
+     ],
+     "material": "Glass",
+     "transparency": 0.7,
+     "roughness": 0.05,
+     "triangles": 48,
+     "size": [
+      8.81,
+      4.1,
+      7.605
+     ],
+     "offset": [
+      0.0,
+      5.42,
+      0.1025
+     ]
+    },
+    "Door": {
+     "set": "M4_Booth",
+     "triangles": 366,
+     "size": [
+      0.6016,
+      7.16,
+      3.6685
+     ],
+     "offset": [
+      4.41,
+      3.81,
+      -1.8842
+     ]
+    },
+    "DoorGlass": {
+     "color": [
+      30,
+      40,
+      40
+     ],
+     "material": "Glass",
+     "transparency": 0.7,
+     "roughness": 0.05,
+     "triangles": 12,
+     "size": [
+      0.05,
+      3.65,
+      3.0
+     ],
+     "offset": [
+      4.38,
+      5.26,
+      -1.855
+     ]
+    },
+    "Tube": {
+     "color": [
+      226,
+      255,
+      238
+     ],
+     "material": "Neon",
+     "triangles": 44,
+     "size": [
+      2.9,
+      0.06,
+      0.3
+     ],
+     "offset": [
+      0.0,
+      8.2,
+      0.6
+     ]
+    }
+   },
+   "textures": [
+    "M4_Booth"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.1,
+      0.0
+     ],
+     "size": [
+      9.4,
+      0.2,
+      8.4
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      1.72,
+      3.88
+     ],
+     "size": [
+      9.0,
+      3.25,
+      0.34
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      -4.38,
+      1.72,
+      0.0
+     ],
+     "size": [
+      0.34,
+      3.25,
+      8.0
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      4.38,
+      1.72,
+      2.0
+     ],
+     "size": [
+      0.34,
+      3.25,
+      3.8
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      4.3,
+      -3.88
+     ],
+     "size": [
+      9.0,
+      8.2,
+      0.34
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      8.0,
+      3.88
+     ],
+     "size": [
+      9.0,
+      1.0,
+      0.34
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      -4.38,
+      8.0,
+      0.0
+     ],
+     "size": [
+      0.34,
+      1.0,
+      8.0
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      4.38,
+      8.0,
+      0.0
+     ],
+     "size": [
+      0.34,
+      0.9,
+      8.0
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      8.55,
+      0.0
+     ],
+     "size": [
+      10.2,
+      0.4,
+      9.2
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Door",
+     "at": [
+      4.48,
+      4.0,
+      -3.66
+     ],
+     "with": [
+      "DoorGlass"
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      -100
+     ],
+     "collider": {
+      "at": [
+       4.38,
+       3.8,
+       -1.855
+      ],
+      "size": [
+       0.2,
+       7.2,
+       3.6
+      ]
+     },
+     "note": "opens outwards"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      7.9,
+      0.6
+     ],
+     "kind": "tube",
+     "color": [
+      226,
+      255,
+      236
+     ],
+     "bright": 1.8,
+     "range": 18,
+     "angle": 150,
+     "aim": [
+      0,
+      -1,
+      0
+     ]
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "kind": "booth",
+   "attributes": {
+    "Kind": "booth"
+   },
+   "castShadow": true,
+   "note": "room inside 8.5 x 7.5 x 8.1, floor at y 0.2. Window with a money tray to +z, door on +x (hole 3.6 x 7). Glass has no box: bullets through, put thin breakable panes there. Rates on the back wall outside, LEVEL TWO over the window",
+   "points": {
+    "counter": [
+     0.0,
+     0.2,
+     2.75
+    ],
+    "board": [
+     -1.4,
+     5.2,
+     -3.7
+    ],
+    "clock": [
+     1.3,
+     6.5,
+     -3.7
+    ],
+    "stool": [
+     0.9,
+     0.2,
+     0.9
+    ],
+    "heater": [
+     -3.3,
+     0.2,
+     0.6
+    ],
+    "inside": [
+     0.0,
+     0.2,
+     -1.2
+    ]
+   }
+  },
   {
    "name": "HerCar",
    "file": "HerCar.fbx",

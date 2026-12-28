@@ -283,7 +283,7 @@ rect(-26.4, -14.8, -82.3, -81.7, fill=(216, 69, 42)); rect(RX0, RX1, -.4, .2, fi
 f = HERE / 'README.md'; t = f.read_text() if f.exists() else '<!-- AUTO -->\n<!-- /AUTO -->\n'; n1 = lambda v: ' '.join(('%.1f' % x).rstrip('0').rstrip('.') for x in v)
 out = ['## Areas\n|id|x|z|y|what|', '|---|---|---|---|---|'] + [f"|{a['name']}|{n1(a['at'][:2])}|{n1(a['at'][2:4])}|{n1(a['at'][4:])}|{a['what']}|" for a in areas]
 out += ['\n## Marks\n|name|x y z|what|', '|---|---|---|'] + [f"|{n}|{n1(m['at'])}|{m['what']}|" for n, m in marks.items()]
-out += ['\n## Uses\n|id|x y z|word|what|', '|---|---|---|---|'] + [f"|{u['id']}|{n1(u['at'])}|{u['attr']['Verb']} {u['attr']['Label']}|{u['what']}|" for u in uses]
+out += ['\n## Uses\n|id|x y z|word|what|', '|---|---|---|---|'] + [f"|{u['id']}|{n1(u['at'])}|{u['attr']['Verb']} {u['attr'].get('Label', '')}|{u['what']}|" for u in uses]
 out += ['\n## Paths\n|name|points|what|', '|---|---|---|'] + [f"|{n}|{len(p['pts'])}|{p['what']}|" for n, p in paths.items()]
 out += ['\n## Lamps\n|zone (power / flag)|ids|', '|---|---|'] + [f"|{z}|{' '.join(l['id'] for l in lamps if l['zone'] == z)}|" for z in dict.fromkeys(l['zone'] for l in lamps)]
 a, b = t.split('<!-- AUTO -->')[0], t.split('<!-- /AUTO -->')[-1]; f.write_text(a + '<!-- AUTO -->\n' + '\n'.join(out) + '\n<!-- /AUTO -->' + b)
