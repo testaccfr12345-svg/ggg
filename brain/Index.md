@@ -4,6 +4,7 @@ Second brain for this repo. Obsidian vault = the `brain/` folder. Free, no limit
 Read the note for the project before working on it. Add every new fact or user decision right away.
 
 ## Projects
+- [[The Hit START]]: read this first in the chat for The Hit (since 2026-12-28 it has its own chat).
 - [[The Hit]]: SOLO story FPS (1 player per server). Code `arena/`, maps `maps/`. Main project now.
 - [[The Horizon]]: survival game. Full notes in `the-horizon/CLAUDE.md`. Blocked: old account banned.
 - [[Rules]]: every standing rule from the user.
