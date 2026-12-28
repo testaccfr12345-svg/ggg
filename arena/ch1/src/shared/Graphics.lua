@@ -1,4 +1,13 @@
--- the look of the map: sky, haze, colours, which lamps burn, levels LOW MEDIUM HIGH. The only script that writes Lighting and lamps
+-- THE HIT: the look of the map (ReplicatedStorage.Graphics, client): sky, haze, colours, which lamps burn, levels LOW MEDIUM HIGH. The only script that writes Lighting and lamps
+-- What a map looks like stands in RS.Look.<map> (form: head of LookKit, how to: maps/LOOK_GUIDE.md) and in the attributes of the map, they win. A map without a list gets sane numbers for a day or a night, and its lamps burn by distance.
+--   Graphics.look(map | nil)                 from now on this map (MapLife does it with workspace.MapReady). The same map again: begin once more, guests and film stay
+--   Graphics.level() -> 0..3 · mode() -> "auto" | 0..3 · set("auto" | 0..3) · changed(fn) -> stop · pick()     how much is drawn. pick measures behind the loading screen, about 2 s
+--   Graphics.rain(0..1, seconds) · flash(0..1)     weather. flash = lightning, two peaks
+--   Graphics.scene(look | nil, lamps | nil)  a film or a scene: other air (words of the list), other lamps instead of those of the map. nil = the map again. Both in the same picture
+--   Graphics.guest(id, lights | nil, { shadow, shine })     lamps that come and go: flashlight, passing car. Brightness = attribute B0 of the light
+--   Graphics.dark(position) -> boolean       no lamp makes you visible there (the server asks Senses.lit, the same rules)
+--   Graphics.broke(id)                       a lamp that was shot, in this picture
+-- Flags of the map (attributes F_..) it obeys: dark_<zone> dark_all broke_<id> · the flag of a lamp · time = name of another hour (list.times)
 local RunService = game:GetService("RunService")
 local Lighting = game:GetService("Lighting")
 local Tags = game:GetService("CollectionService")
@@ -10,7 +19,6 @@ local Judge = require(folder:WaitForChild("Judge"))
 local Shine = require(folder:WaitForChild("Shine"))
 local Rain = require(folder:WaitForChild("Rain"))
 local Air = require(folder:WaitForChild("Air"))
-local Data = Kit.Data
 
 local Graphics = {
 	softFlash = false, -- true with CAMERA SHAKE off: lightning is one soft peak
@@ -23,10 +31,10 @@ local SHARE = { [0] = 0.25, 0.4, 0.7, 1 }
 local FADE = 0.4
 local rgb = Color3.fromRGB
 
--- art 9.1. An attribute of the same name on the map wins
-local LOOK = {
-	ClockTime = 14.1, -- high sun = our moon. Both numbers are searched at the start, see sun()
-	GeographicLatitude = 74,
+-- what counts when neither the map nor its list says anything. NIGHT = the alley (art 9.1)
+local NIGHT = {
+	ClockTime = 10, -- a high sun is our moon: at night hours a sky made of pictures goes black
+	GeographicLatitude = 75,
 	Brightness = 0.3,
 	BrightnessLow = 0.1,
 	ColorShift_Top = rgb(200, 215, 255),
@@ -51,16 +59,41 @@ local LOOK = {
 	BloomSize = 20,
 	BloomThreshold = 1.1,
 }
+local DAY = {
+	ClockTime = 10.4,
+	GeographicLatitude = 38,
+	Brightness = 2.4,
+	BrightnessLow = 1.3, -- LOW has no shadows: less sun and more sky, else it is flat and white
+	ColorShift_Top = rgb(20, 14, 4),
+	Ambient = rgb(76, 78, 84),
+	AmbientLow = rgb(122, 126, 134),
+	OutdoorAmbient = rgb(108, 112, 120),
+	EnvDiffuse = 0.5,
+	EnvSpecular = 0.7,
+	Exposure = 0,
+	AtmoDensity = 0.3,
+	AtmoOffset = 0.1,
+	AtmoHaze = 1.2,
+	AtmoGlare = 0,
+	AtmoColor = rgb(190, 200, 210),
+	AtmoDecay = rgb(124, 136, 152),
+	AtmoStart = 30,
+	CCContrast = 0.08,
+	CCBrightness = 0,
+	CCSaturation = -0.06,
+	CCTint = rgb(255, 253, 249),
+	BloomIntensity = 0.2,
+	BloomSize = 16,
+	BloomThreshold = 1.7,
+}
 local ALIAS = { GeographicLatitude = "Latitude", ColorShift_Top = "ShiftTop" } -- short names on the map
 local WRITES = { "ClockTime", "GeographicLatitude", "Brightness", "ColorShift_Top", "Ambient", "OutdoorAmbient", "EnvironmentDiffuseScale", "EnvironmentSpecularScale", "ExposureCompensation", "GlobalShadows", "FogStart", "FogEnd" }
 
-local FLAGS = { HL = "car", HR = "car", M1 = "light" } -- lamps that burn only when the story says so
--- how far a lamp makes you visible, flat (plan 4.7)
-local SEEN = { A1 = 13, A2 = 11, K1 = 14, L1 = 12, K2 = 10, P1 = 10, P2 = 10, W1 = 10, B1 = 11, E1 = 11, Y1 = 11, G1 = 9, F1 = 17, S1 = 22, S2 = 22, S3 = 22, N1 = 8, H1 = 8, G2 = 7, C1 = 0, Y2 = 0, M1 = 0 }
 local TV0, TV1 = rgb(176, 196, 255), rgb(206, 224, 255)
 local GLASS, DARK = rgb(22, 24, 26), rgb(70, 20, 18)
 
 local map, look, saved, parked, links = nil, nil, nil, {}, {}
+local Data, hour, own = Kit.Data, nil, nil -- the list of the map, the hour of its flag `time`, its own module when it has start, step, stop
 local effects = {} -- sky, haze, colour, glow: ours
 local mode, level, judge, shadows = "auto", 3, nil, true
 local zone, dirty = nil, true
@@ -72,12 +105,18 @@ local checkAt, fights, earlyTill = 0, 0, 0
 
 ----------------------------------------------------------------- Lighting
 local function field(name)
-	if film and film.look and film.look[name] ~= nil then
-		return film.look[name]
+	local v = film and film.look and film.look[name]
+	if v == nil and hour then
+		v = hour[name]
 	end
-	local v = map and map:GetAttribute(name)
-	if v == nil and map and ALIAS[name] then
-		v = map:GetAttribute(ALIAS[name])
+	if v == nil and map then
+		v = map:GetAttribute(name)
+		if v == nil and ALIAS[name] then
+			v = map:GetAttribute(ALIAS[name])
+		end
+	end
+	if v == nil then
+		v = Data.look[name]
 	end
 	if v == nil then
 		v = look[name]
@@ -88,11 +127,18 @@ end
 -- LOW has no moon shadows and then only Ambient counts: it gets its own numbers. A film that brings no own ones keeps what it asked for
 local LOWS = { Brightness = "BrightnessLow", Ambient = "AmbientLow", OutdoorAmbient = "AmbientLow" }
 local function dimmed(name)
-	local f = film and film.look
-	if shadows or f and f[name] ~= nil and f[LOWS[name]] == nil then
+	local low = LOWS[name]
+	if shadows then
 		return field(name)
 	end
-	return field(LOWS[name])
+	local f = film and film.look
+	if f and f[name] ~= nil and f[low] == nil then
+		return f[name]
+	elseif hour and hour[name] ~= nil and hour[low] == nil or Data.look[name] ~= nil and Data.look[low] == nil and map and map:GetAttribute(low) == nil then -- it tells us its light, but nothing for LOW: the same, a little brighter
+		local v = field(name)
+		return low == "AmbientLow" and typeof(v) == "Color3" and Color3.new(math.min(1, v.R * 1.15), math.min(1, v.G * 1.15), math.min(1, v.B * 1.15)) or name == "Brightness" and v * 0.5 or v
+	end
+	return field(low)
 end
 
 local function put(i, name, value)
@@ -101,42 +147,43 @@ local function put(i, name, value)
 	end)
 end
 
--- a time and a latitude at which the "sun" stands behind the yard. Asked from the engine, because its sky decides
+-- a list may say where the sun (or the moon) stands instead of an hour. Asked from the engine, because its sky decides
 local sunAt = nil
 local function sun()
-	if sunAt then
+	sunAt = nil
+	if not Data.sun or map:GetAttribute("ClockTime") or Data.look.ClockTime then
 		return
 	end
-	sunAt = { LOOK.ClockTime, LOOK.GeographicLatitude }
+	local goal, best, got = Data.sun, -2, { look.ClockTime, look.GeographicLatitude }
 	pcall(function()
-		local goal, best = Vector3.new(0.33, 0.55, 0.77).Unit, -2
 		local function try(clock, lat)
 			Lighting.ClockTime = clock
 			Lighting.GeographicLatitude = lat
 			local d = Lighting:GetSunDirection():Dot(goal)
 			if d > best + 1e-4 then
 				best = d
-				sunAt[1], sunAt[2] = clock, lat
+				got[1], got[2] = clock, lat
 			end
 		end
-		for _, clock in { 14.1, 9.9 } do
-			for lat = -88, 88, 8 do
+		for clock = 7, 17, 0.5 do
+			for lat = -80, 80, 10 do
 				try(clock, lat)
 			end
 		end
-		local clock, lat = sunAt[1], sunAt[2]
-		for c = -0.4, 0.4, 0.2 do
-			for l = -6, 6, 2 do
+		local clock, lat = got[1], got[2]
+		for c = -0.4, 0.4, 0.1 do
+			for l = -8, 8, 2 do
 				try(clock + c, lat + l)
 			end
 		end
 	end)
-	Graphics.sun = sunAt
+	sunAt = got
 end
 
 local function applyLook()
-	put(Lighting, "ClockTime", field("ClockTime") or sunAt[1])
-	put(Lighting, "GeographicLatitude", field("GeographicLatitude") or sunAt[2])
+	local other = sunAt and not hour and not (film and film.look and film.look.ClockTime)
+	put(Lighting, "ClockTime", other and sunAt[1] or field("ClockTime"))
+	put(Lighting, "GeographicLatitude", other and sunAt[2] or field("GeographicLatitude"))
 	put(Lighting, "Brightness", dimmed("Brightness"))
 	put(Lighting, "ColorShift_Top", field("ColorShift_Top"))
 	put(Lighting, "Ambient", dimmed("Ambient"))
@@ -178,16 +225,20 @@ local function park()
 	end
 end
 
-local function makeEffects()
-	local own = map:FindFirstChildOfClass("Sky")
-	if own then
-		effects.sky = own:Clone()
-	else
-		local side, up, down = Kit.picture("SkySide"), Kit.picture("SkyUp"), Kit.picture("SkyDown")
-		if side and up and down then
-			effects.sky = Kit.make("Sky", { SkyboxBk = side, SkyboxFt = side, SkyboxLf = side, SkyboxRt = side, SkyboxUp = up, SkyboxDn = down, CelestialBodiesShown = false, StarCount = 0 })
-		end
+local function skyOf()
+	local box = map:FindFirstChild("Skies")
+	local s = hour and hour.Sky and box and box:FindFirstChild(hour.Sky) or map:FindFirstChildOfClass("Sky")
+	if s then
+		return s:Clone()
+	elseif look == DAY then
+		return Kit.make("Sky", { CelestialBodiesShown = false }) -- the clouds of the engine
 	end
+	local side, up, down = Kit.picture("SkySide"), Kit.picture("SkyUp"), Kit.picture("SkyDown")
+	return side and up and down and Kit.make("Sky", { SkyboxBk = side, SkyboxFt = side, SkyboxLf = side, SkyboxRt = side, SkyboxUp = up, SkyboxDn = down, CelestialBodiesShown = false, StarCount = 0 }) or nil
+end
+
+local function makeEffects()
+	effects.sky = skyOf()
 	effects.air = Instance.new("Atmosphere")
 	effects.grade = Instance.new("ColorCorrectionEffect")
 	effects.bloom = Instance.new("BloomEffect")
@@ -195,6 +246,35 @@ local function makeEffects()
 		i.Name = "Look_" .. name
 		i:SetAttribute("Look", true)
 	end
+end
+
+-- flag `time` of the map: another hour of the same place, all in one picture (behind black)
+local function clock()
+	local name = map:GetAttribute("F_time")
+	local new = type(name) == "string" and Data.times[name] or nil
+	if name and not new then
+		Kit.tell("time" .. tostring(name), "the list of " .. map.Name .. " has no time " .. tostring(name))
+	end
+	if new == hour then
+		return false
+	end
+	local before = hour and hour.Sky
+	hour = new
+	if (new and new.Sky) ~= before then
+		local sky = skyOf()
+		if sky then
+			if effects.sky then
+				effects.sky:Destroy()
+			end
+			effects.sky = sky
+			sky.Name = "Look_sky"
+			sky:SetAttribute("Look", true)
+			sky.Parent = Lighting
+		end
+	end
+	applyLook()
+	Rain.base(new and new.rain or Data.rain)
+	return true
 end
 
 ----------------------------------------------------------------- lamps
@@ -214,21 +294,25 @@ local function run(name, fn, arg) -- one broken part must not take the others wi
 end
 
 local function flag(name)
-	return map ~= nil and map:GetAttribute("F_" .. name) or false
+	return map ~= nil and map:GetAttribute(name) or false
 end
 
-local function alive(lamp)
-	if lamp.broken or not lamp.light.Parent then
-		return false
-	elseif lamp.flag == nil then
-		return true
+-- does it have power and a reason to burn. Asked when a flag of the map changes, not in every frame
+local function check(lamp, t)
+	local on = not lamp.broken and lamp.light.Parent ~= nil
+	if on and lamp.zoneA and (flag(lamp.zoneA) or flag(lamp.zoneB)) or flag("F_dark_all") then
+		on = false
 	end
-	return flag(lamp.flag) and true and not (lamp.flag == "car" and flag("carDead"))
-end
-
-local data = {}
-for _, l in Data.lamps do
-	data[l.id] = l
+	if on and lamp.flag then
+		on = (flag(lamp.flag) and true or false) ~= lamp.never and not (lamp.flag == "F_car" and flag("F_carDead"))
+	end
+	if on ~= lamp.live then
+		if on and lamp.live == false then
+			lamp.born = t -- it comes back: a tube needs a moment, see Flicker.strike
+		end
+		lamp.live = on
+		dirty = true
+	end
 end
 
 local function glassOf(light, id)
@@ -245,9 +329,9 @@ local function glassOf(light, id)
 end
 
 -- the letters of the sign are words on a board
-local function lettersOf(id)
+local function lettersOf(name)
 	local list = {}
-	local board = id == "N1" and map:FindFirstChild("NeonDiner", true)
+	local board = name and map:FindFirstChild(name, true)
 	if board then
 		for _, i in board:GetDescendants() do
 			if i:IsA("TextLabel") then
@@ -258,59 +342,98 @@ local function lettersOf(id)
 	return list
 end
 
+-- on what circle of floor under it one is seen, or how far in its beam. The same rules as Senses on the server
+local function reachOf(lamp, d, light)
+	local wide = d.angle > 0 and d.angle < 179 and math.rad(d.angle / 2) or nil
+	if d.dir and math.abs(d.dir.Y) < 0.55 then -- a headlight, a floodlight on a wall
+		lamp.beam, lamp.far = math.cos(math.min(wide or 0.44, 0.6)), d.lit or light.Range * 0.66
+	else
+		local high = lamp.y - Kit.floor(lamp.x, lamp.y, lamp.z)
+		lamp.far = d.lit or math.min(light.Range * 0.45, wide and high * math.tan(math.min(wide, 1.35)) or 1e3)
+	end
+end
+
 local function addLamp(light)
 	local id = map and light:GetAttribute("Id") -- a late one may come when the map is gone already
 	if not id or Kit.lamp[id] or not light:IsA("Light") or not light.Parent or not light.Parent:IsA("Attachment") then
 		return
 	end
-	local d = data[id]
 	local at = light.Parent
 	local p = at.WorldPosition
+	local d = Data.row[id] or { -- not in the list: what hangs there tells it
+		kind = Kit.kind(light:GetAttribute("Kind")), brightness = light.Brightness, range = light.Range, angle = light:IsA("SpotLight") and light.Angle or 0,
+		dir = light:IsA("SpotLight") and at.WorldCFrame.LookVector or nil, lit = light:GetAttribute("Lit"),
+	}
+	local why, zoneName = light:GetAttribute("Flag") or d.flag, d.zone or light:GetAttribute("Zone")
 	local lamp = {
 		id = id,
 		light = light,
 		at = at,
 		home = at.Position,
-		kind = d and d.kind or "bulb",
+		kind = d.kind,
 		x = p.X,
 		y = p.Y,
 		z = p.Z,
-		dir = d and d.aim and Vector3.new(d.aim[1], d.aim[2], d.aim[3]).Unit or -Vector3.yAxis,
+		dir = d.dir or -Vector3.yAxis,
 		color = light.Color,
-		b0 = light:GetAttribute("B0") or d and d.brightness or 20,
-		flicker = light:GetAttribute("Flicker") or d and d.flicker or "no",
-		flag = light:GetAttribute("Flag") or FLAGS[id],
-		shadow = light:GetAttribute("Shadow") or d and d.shadow or 0,
-		broken = broken[id] or flag("broke_" .. id) and true or false,
+		b0 = light:GetAttribute("B0") or d.brightness or 20,
+		flicker = light:GetAttribute("Flicker") or d.flicker or "no",
+		flag = type(why) == "string" and why ~= "" and "F_" .. string.gsub(why, "^!", "") or nil,
+		never = type(why) == "string" and string.sub(why, 1, 1) == "!",
+		zoneA = zoneName and zoneName ~= "" and "F_dark_" .. zoneName or nil,
+		zoneB = zoneName and zoneName ~= "" and "F_dark_" .. string.lower(zoneName) or nil,
+		shadow = light:GetAttribute("Shadow") or d.shadow or 0,
+		broken = broken[id] or flag("F_broke_" .. id) and true or false,
+		live = nil,
+		born = -10,
+		glow = d.glow,
 		power = 0, -- how bright the lamp itself is, 0 to about 1.2. Glow, cone and shine read this
 		zone = 0, -- its light fades with the place you are in
 		want = false,
 		wrote = -1,
 		glass = glassOf(light, id),
-		letters = lettersOf(id),
+		letters = lettersOf(d.sign),
 		glassAt = 1,
 		tv = -1,
 	}
 	light.Enabled = false
 	light.Shadows = false
-	if d and d.range > 60 and light.Range == 60 then -- built with the old limit of 60. The engine takes 120, and the flood needs it to reach the yard
+	if d.range > 60 and light.Range == 60 then -- built with the old limit of 60. The engine takes 120, and the flood needs it to reach the yard
 		light.Range = d.range
 	end
+	reachOf(lamp, d, light)
 	Kit.lamp[id] = lamp
 	table.insert(Kit.lamps, lamp)
+	check(lamp, Kit.t)
 	run("Shine", Shine.lamp, lamp)
 	run("Rain", Rain.lamp, lamp)
 	run("Air", Air.lamp, lamp)
 	dirty = true
 end
 
-local function zoneAt(x, z)
-	for _, b in Data.zoneBoxes do
-		if x >= b[2] and x <= b[3] and z >= b[4] and z <= b[5] then
-			return b[1]
+-- without zones in the list: the nearest ones, a strong lamp counts from farther away
+local near = {}
+local function closer(a, b)
+	if a.away ~= b.away then
+		return a.away < b.away
+	end
+	return a.id < b.id
+end
+local function byDistance()
+	table.clear(near)
+	local e = Kit.eye
+	for _, lamp in Kit.lamps do
+		local x, y, z = lamp.x - e.X, lamp.y - e.Y, lamp.z - e.Z
+		lamp.away = math.sqrt(x * x + y * y + z * z) - lamp.light.Range * 0.5 - (lamp.want and 4 or 0) -- one that burns stays on a little longer
+		if lamp.live and lamp.away < 140 then
+			table.insert(near, lamp)
 		end
 	end
-	return nil
+	table.sort(near, closer)
+	for i, lamp in near do
+		near[i] = lamp.id
+	end
+	return near
 end
 
 -- which lamps burn: the first ones of the list of the place, broken ones are skipped
@@ -330,9 +453,9 @@ local function choose()
 	end
 	local left = ON[level]
 	local least = level == 2 and 1 or 2 -- MEDIUM: only lamps with shadow 1
-	for _, id in Data.zones[zone or "Street"] or {} do
+	for _, id in Data.boxed and (Data.zones[zone or Data.first or ""] or {}) or byDistance() do
 		local lamp = Kit.lamp[id]
-		if lamp and left > 0 and alive(lamp) then
+		if lamp and left > 0 and lamp.live then
 			left -= 1
 			lamp.want = true
 			if shade > 0 and lamp.shadow > 0 and lamp.shadow <= least then
@@ -400,11 +523,15 @@ local function stepLamps(dt)
 	local off = true -- one light per frame may be switched off, that keeps it smooth
 	for _, lamp in Kit.lamps do
 		local light = lamp.light
-		local live = alive(lamp)
-		lamp.power = live and Flicker.at(lamp.flicker, t) or 0
+		local live = lamp.live
+		if live and not light.Parent then
+			check(lamp, t)
+			live = false
+		end
+		lamp.power = live and Flicker.at(lamp.flicker, t) * (t - lamp.born < 1.2 and Flicker.strike(lamp.kind, t - lamp.born) or 1) or 0
 		glass(lamp)
 		local target = lamp.want and live and not (film and film.lamps) and 1 or 0
-		if film and film.lamps or lamp.broken then
+		if film and film.lamps or lamp.broken or not live then -- no power: dark in this picture, not in a third of a second
 			lamp.zone = target
 		elseif target == 0 or lamp.zone > 0 or room > 0 then
 			if target == 1 and lamp.zone == 0 then
