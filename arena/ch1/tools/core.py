@@ -300,7 +300,7 @@ class Window(Client):
                     time.sleep(0.1)
             stop_pid(s.proc.pid)
         s.slot.close()
-        raise Trouble("the engine window did not start. Log: " + s.log.read_text()[-1500:])
+        raise Trouble(f"the engine window did not start (exit code {s.proc.poll()}). Log: " + s.log.read_text()[-1500:])
 
     def close(s):
         stop_pid(s.proc.pid)
