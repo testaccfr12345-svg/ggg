@@ -967,3 +967,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28 TikTok study done (length ~22 s, 5 tags, friend hook, game name in the caption); details in The Horizon.
 - 2026-12-28 Uncle Stone UI: keep our look (head + text, no box), only smaller and better placed. Boxes rejected. Short video dropped.
 - 2026-12-28 Uncle Stone UI = 1 (smaller, centred). New job: quest complete + new quest pop-up UI.
+- 2026-12-28 Quest pop-up: direction = big words + paint, he wants it better; 3 new versions sent.
