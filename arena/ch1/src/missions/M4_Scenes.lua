@@ -104,10 +104,10 @@ Scenes.m4_church1 = church(1, 1, { stand = "Row6", elena = ELENA, acts = { [1] =
 Scenes.m4_church2 = church(3, 41, { stand = "Row6", elena = ELENA, longer = { [14] = 3.4 }, acts = {
 	[3] = { { "lead", "ELENA", secs = 0.6, hold = 1.5 }, { "sound", "phone_buzz", "ELENA", 0.7, late = 0.4 }, { "hold", "ELENA", "phone", late = 0.6 }, { "act", "ELENA", "read_phone", 1.4, late = 0.7 } },
 	M4_ELENA_01 = { { "hold", "ELENA", "none" }, { "act", "ELENA", "put", 0.8 } },
-	M4_YOU_02 = { hands(true) },
 	[7] = { { "pose", "ELENA", "sit_stool", seat = "Row3Side" }, { "look", "ELENA", "you", late = 0.2 }, { "lead", "ELENA", secs = 0.7, hold = 1.5 } },
-	[9] = { tell("lampOut"), { "sound", "switch_big", "CamBoxTo" }, { "lead", "CamWindowTo", secs = 0.9, hold = 1.4, late = 0.3 } },
-	[11] = { { "sound", "steps_wet", "ElenaStep", 0.5, late = 0.2 }, { "put", "ELENA", "ElenaAtBox", late = 0.9 }, { "pose", "ELENA", "stand", late = 0.9 }, { "sound", "coin_drop", "CamSlotTo", late = 1.3 }, { "run", tell("lampOn1")[2], late = 1.7 },
+	[9] = { tell("lampOut"), hands(true), -- only in the dark, toward the door: never at her
+		 { "sound", "switch_big", "CamBoxTo" }, { "lead", "CamWindowTo", secs = 0.9, hold = 1.4, late = 0.3 } },
+	[11] = { hands(false), { "sound", "steps_wet", "ElenaStep", 0.5, late = 0.2 }, { "put", "ELENA", "ElenaAtBox", late = 0.9 }, { "pose", "ELENA", "stand", late = 0.9 }, { "sound", "coin_drop", "CamSlotTo", late = 1.3 }, { "run", tell("lampOn1")[2], late = 1.7 },
 		{ "sound", "switch_big", "CamBoxTo", late = 1.7 }, { "look", "ELENA", "you", late = 0.9 }, { "lead", "ELENA", secs = 0.5, hold = 1.2, late = 1.5 } },
 	M4_YOU_03 = { { "lead", "ELENA", secs = 0.5, hold = 1 } },
 	M4_ELENA_04 = { { "act", "ELENA", "nod", 0.8 }, { "mood", "ELENA", "sad" } },
@@ -119,7 +119,6 @@ Scenes.m4_church2 = church(3, 41, { stand = "Row6", elena = ELENA, longer = { [1
 	M4_ELENA_09 = { { "look", "ELENA", "CamBoxTo" }, { "act", "ELENA", "touch_head", 5.4, late = 0.6 } },
 	M4_ELENA_11 = { { "act", "ELENA", "shake_head", 1.2, late = 0.4 } },
 	[24] = { { "look", "ELENA", "you" }, { "lead", "ELENA", secs = 0.6, hold = 0.8 } },
-	[26] = { hands(false) },
 	M4_YOU_05 = { { "step", "Row4", 2 }, { "lead", "ELENA", secs = 0.8, hold = 1.6 } },
 	M4_ELENA_13 = { { "look", "ELENA", { "Row3Side", 1.4, 1.6, -0.6 } } },
 	M4_YOU_06 = { { "step", "Row3End", 1.8 }, { "lead", "ELENA", secs = 0.8, hold = 1.4 } },

@@ -50,24 +50,13 @@ local ORDER = { 2, 5, 8, 11 }
 local function pick() -- the car that would answer now, how many keys he has
 	local best, score, have = nil, -1e9, 0
 	local cam = Kit.eye()
-	local men = workspace:FindFirstChild("Enemies")
-	local fight = FIGHT[workspace:GetAttribute("Beat")]
-	for _, n in ipairs(ORDER) do
+		for _, n in ipairs(ORDER) do
 		if flag("key" .. n) then
 			have += 1
 			local mid, cf = beam(n)
-			if mid then
-				local d = (mid - cam.Position) * V(1, 0, 1)
-				local s = d.Magnitude > 1 and d.Unit:Dot(cam.LookVector) or 0
-				if fight then
-					s -= flag("out" .. n) and 6 or 0
-					for _, m in ipairs(men and men:GetChildren() or {}) do
-						local root = m:FindFirstChild("HumanoidRootPart")
-						s += root and not m:GetAttribute("Dead") and m:GetAttribute("State") == "combat" and inBeam(cf, root.Position) and 1 or 0
-					end
-				else
-					s += n == 2 and 3 or 0 -- on the way down it is always hers
-				end
+			if mid then -- the car nearest the middle of his view
+				local d = (cf.Position - cam.Position) * V(1, 0, 1)
+				local s = d.Magnitude > 1 and d.Unit:Dot((cam.LookVector * V(1, 0, 1)).Unit) or 0
 				if s > score then
 					best, score = n, s
 				end
@@ -134,7 +123,7 @@ function PLAYS.key(play)
 			if beat == "taps" then
 				n, have = 2, 1
 			end
-			local w = wait > 0 and wait <= 12 and tostring(wait) or have > 1 and FIGHT[beat] and "PRESS " .. n or "PRESS"
+			local w = wait > 0 and wait <= 12 and tostring(wait) or have > 1 and n and "PRESS " .. n or "PRESS"
 			if w ~= words then
 				words = w
 				if button then
