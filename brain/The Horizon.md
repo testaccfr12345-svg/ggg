@@ -841,3 +841,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - RULE: animals in any picture must look EXACTLY like in the promo video / the game (same shape, texture, colours). No smoothing, no added fur, no changed faces on animals.
 - He wants much more effort and a real premium look, never AI looking.
 - Thumbnail redo (2026-12-28): use exact game animals; scene ideas = door + bear, pirate raid, savanna lion; only pirates raid houses, so never show an animal breaking a house. Waiting for the pick.
+- Thumbnail goal (2026-12-28): 6-8 %+ CTR; door bear / pirate / lion versions were not enough for him.

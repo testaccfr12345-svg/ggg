@@ -1002,3 +1002,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28: He rejected all 3 thumbnail finals ("so ass", animals not the same as in the video, no ai slop, more effort). Rule: animals must look exactly like in the video / game.
 - 2026-12-28: Thumbnail redo: animals now 100% the game's own (no smoothing, no fur, original normals + textures), scenes from real map parts, ground textures and house pieces. Three new scenes: friend at your door with the bear behind him, pirate captain found him behind the chest, lion behind him in the savanna. Not picked yet, nothing uploaded.
 - 2026-12-28: Fact for honest thumbnails: in the game only PIRATES break into houses, animals do not attack buildings. Lions spawn as a pride (1 male + females).
+- 2026-12-28: Thumbnail goal from him: 6-8 %+ CTR. The 3 new ones (door bear, pirate, lion) are "same amount" to him, not enough. Next: one HUGE real threat against a TINY player.
