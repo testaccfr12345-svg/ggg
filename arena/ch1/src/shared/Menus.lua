@@ -34,7 +34,7 @@ local LOOK = {
 	red = { w = 380, h = 92, y = 298 },
 	row = { h = 64, gap = 12 },
 	glow = { 8, 1.25, 0.985 }, -- frames, each so much bigger, how clear
-	boss = { x = 0.714, below = 140, high = 820, wide = 492 }, -- middle of him: part of the screen's width; so far under its lower edge
+	boss = { x = 0.714, high = 720, wide = 560 }, -- middle of him: part of the screen's width. The picture (ui/boss.py) stands on the lower edge
 	-- chapters
 	back = { h = 74, top = 48, bar = 8, chapters = 268, credits = 236, page = 250 },
 	cards = { y = 190, under = 124, h = 420, big = { 96, 680, 0.7 }, small = { 796, 388, 0.6 }, name = { 64, 1.9, 29, 309 }, dark = { 54, 2.2, 29, 321 }, arrow = { 25, 36, 625, 351.5 }, lock = { 330.5, 348.5 } },
@@ -299,7 +299,7 @@ function build.Main(p)
 			local w, h = Ui.screen()
 			local s = math.min(w / 1280, h / 720)
 			him.Size = UDim2.fromOffset(l.wide * s, l.high * s)
-			him.Position = UDim2.new(l.x, 0, 1, l.below * s)
+			him.Position = UDim2.fromScale(l.x, 1)
 		end
 		Ui.changed:Connect(fit)
 		fit()

@@ -172,7 +172,10 @@ for _, name in names do
 	end
 	ok(name .. " dark_all leaves moon, candles, fire", n == free, n .. " of " .. free)
 	map:SetAttribute("F_dark_all", nil)
-	local l1 = Kit.lamps[1]
+	local l1 = nil
+	for _, l in Kit.lamps do
+		l1 = l1 or not l.flag and l or nil
+	end
 	if l1 then
 		map:SetAttribute("F_broke_" .. l1.id, true)
 		ok(name .. " broke", not l1.live)

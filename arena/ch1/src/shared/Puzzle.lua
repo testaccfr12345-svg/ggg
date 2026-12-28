@@ -59,7 +59,7 @@ local LOOK = {
 	dial = {
 		x = -103, y = 0.465, radius = 150, wide = 552, -- the wheel: points beside the middle of the screen, part of the height, radius of the disc. wide = so much has to fit on a narrow screen
 		drag = 0.30, quick = 0.0011, -- beside the wheel: numbers for one point sideways, and more the faster he pulls
-		keys = { 5, 46, 2.2 }, -- numbers a second at the start, at most, seconds until then
+		keys = { 6, 46, 2.2 }, tap = 0.22, -- a key: numbers a second at the start, at most, seconds until then. tap = shorter than this it is one number
 		numbers = { x = 204, y = 0.40, css = 44, gap = 14 }, -- beside the middle of the screen
 	},
 }
@@ -576,11 +576,21 @@ end
 function dial.up(r)
 	r.last = nil
 end
+function dial.key(r, dx) -- a short press = one number, a long one turns on
+	if dx ~= 0 then
+		r.game:turn(dx)
+		r.taps = LOOK.dial.tap
+	end
+end
 function dial.steer(r, x, _, dt)
 	local K = LOOK.dial.keys
+	r.taps = (r.taps or 0) - dt
+	r.steers = true
+	if r.taps > 0 or x == 0 then
+		return
+	end
 	r.held = (r.held or 0) + dt
 	r.game:turn(x * (K[1] + (K[2] - K[1]) * min(1, r.held / K[3]) ^ 1.6) * dt)
-	r.steers = true
 end
 function dial.step(r, dt)
 	local L, g = LOOK.dial, r.game

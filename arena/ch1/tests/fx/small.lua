@@ -9,6 +9,7 @@
 --@part money 6.0 : 0.15 0.4 0.8 1.4 2.0 2.6 3.4 4.6
 --@part breath 4.5 : 0.4 0.8 1.2 1.8 2.6 3.4 4.2
 --@part drops 5.0 : 0.6 1.6 2.4 2.6 2.8 3.0 3.6 4.6
+--@part salt 5.4 : 0.6 1.3 2.2 3.2 3.5 3.7 3.9 4.2 5.2
 --@part steam 2.0 : 0.3 0.8 1.6
 --@part fire 2.0 : 0.6 0.9 1.6
 local RS = game:GetService("ReplicatedStorage")
@@ -120,17 +121,20 @@ function DO.breath()
 	h.phase = 0
 	h.pace = 1.3
 end
-function DO.drops()
+local function shield(kind, x, wipeAt, more) -- a windscreen seen from the seat, two lamps behind it, the wiper goes once
 	local z = 104
-	local g = P("Shield", V(6, 2.6, 0.08), CFrame.new(110, 25, z) * CFrame.Angles(math.rad(-22), 0, 0), C(190, 205, 210), M.Glass, { Transparency = 0.86 })
-	P("Lamp1", V(0.5, 0.5, 0.5), V(107.6, 26.6, 96), C(255, 206, 140), M.Neon)
-	P("Lamp2", V(0.4, 0.4, 0.4), V(112.6, 25.4, 96), C(255, 90, 60), M.Neon)
-	T.cam(V(110, 25.0, z + 2.6), V(110, 24.9, z), 70)
+	local g = P("Shield", V(6, 2.6, 0.08), CFrame.new(x, 25, z) * CFrame.Angles(math.rad(-22), 0, 0), C(190, 205, 210), M.Glass, { Transparency = 0.86 })
+	P("Lamp1", V(0.5, 0.5, 0.5), V(x - 2.4, 26.6, 96), C(255, 206, 140), M.Neon)
+	P("Lamp2", V(0.4, 0.4, 0.4), V(x + 2.6, 25.4, 96), C(255, 90, 60), M.Neon)
+	T.cam(V(x, 25.0, z + 2.6), V(x, 24.9, z), 70)
 	task.wait()
-	local h = Flames.drops(g, { kind = OPT.DROPS or "rain", rain = 1, out = V(0, 0, -1) })
+	local h = Flames.drops(g, { kind = kind, rain = kind == "rain" and 1 or 0, out = V(0, 0, -1) })
+	if more then
+		more(h)
+	end
 	local arm = P("Arm", V(0.09, 2.5, 0.05), g.CFrame, C(20, 20, 22), M.SmoothPlastic)
 	arm.Transparency = 1
-	task.wait(2.3)
+	task.wait(wipeAt)
 	arm.Transparency = 0
 	local t0 = T.now()
 	while T.now() - t0 < 0.8 do
@@ -139,6 +143,15 @@ function DO.drops()
 		arm.CFrame = g.CFrame * CFrame.new((u - 0.5) * 6, -0.05, -0.06) * CFrame.Angles(0, 0, (0.5 - u) * 0.5)
 		task.wait()
 	end
+end
+function DO.drops()
+	shield("rain", 110, 2.3)
+end
+function DO.salt() -- one grain on the windscreen, then thousands
+	shield("salt", 116.5, 3.2, function(h)
+		h:rain(0.05)
+		task.delay(1.0, h.rain, h, 1.4)
+	end)
 end
 function DO.steam()
 	P("Grill", V(5, 1.6, 0.4), V(30, 22.4, 97.5), C(30, 32, 36), M.Metal)

@@ -53,12 +53,12 @@ local function tell(key, text)
 end
 Kit.tell = tell
 
-function Kit.rgb(c)
+function Kit.rgb(c: any): Color3
 	return typeof(c) == "Color3" and c or Color3.fromRGB(c[1], c[2], c[3])
 end
 
 ----------------------------------------------------------------- the list of the map
-local function v3(p)
+local function v3(p: any): Vector3
 	return typeof(p) == "Vector3" and p or Vector3.new(p[1], p[2], p[3])
 end
 

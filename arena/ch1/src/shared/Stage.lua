@@ -915,7 +915,12 @@ function Stage.play(id, o)
 		end
 		how = run.how
 	else
-		local shell = (scene.mode == "eyes" and eyes or film)(run, o)
+		local shell
+		if scene.mode == "eyes" then
+			shell = eyes(run)
+		else
+			shell = film(run, o)
+		end
 		if not shell then
 			run:clean()
 			current = nil
