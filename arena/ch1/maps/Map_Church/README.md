@@ -87,19 +87,20 @@ Names out of story/script_m4.json: `CHURCH`, `Row3`, `SideDoor`.
 ## Lamps (Lights.Lamp_<id>, zone = word of `power`)
 |id|x, y, z|kind|zone|range|flicker|
 |---|---|---|---|---|---|
-|K1|17.4, 9.7, -37.3|barn|coin|32|no|
+|K1|17.6, 9.45, -36.54|barn|coin|36|no|
 |K2|14.4, 6.6, -35.6|bulb|coin|18|no|
-|C1|13.4, 4.9, -75.6|candle|candles|20|candle|
-|C2|15.8, 5.2, -75.2|candle|candles|24|candle|
-|C3|18.2, 4.9, -75.6|candle|candles|20|candle|
-|A1|-4.4, 6.8, -69.2|candle|altar|22|candle|
+|C1|13.4, 5.6, -75.9|candle|candles|18|candle|
+|C2|15.8, 5.9, -75.4|candle|candles|26|candle|
+|C3|18.2, 5.6, -75.9|candle|candles|18|candle|
+|A1|-4.4, 6.8, -69.2|candle|altar|24|candle|
 |W1|-18.8, 18.7, -18|moon|moon|44|no|
 |W2|-18.8, 18.7, -40|moon|moon|44|no|
 |W3|-18.8, 18.7, -62|moon|moon|44|no|
-|D1|16, 7.9, 4.6|bulb|porch|26|no|
+|D1|16, 7.9, 4.6|bulb|porch|28|no|
+|G1|11.2, 6.2, 32.6|bulb|porch|30|no|
 |S1|20.5, 18.5, 49.8|cobra|street|50|no|
 
-W1 to W3 are the moon in the windows, never switch them. 30 candles burn: places in Look.candles, for `Flames.candles`; until then small glowing flames of the map.
+W1 to W3 are the moon in the windows, never switch them. 27 candles burn: places in Look.candles, for `Flames.candles`; until then small glowing flames of the map.
 
 Moving things: SideDoor (sideDoor), Coin1 Coin2 Coin3, Folder, ElenaPhone, Van. Rooms for the sound: church, awning (porch). Noise: drip in the bucket, spot_mains at K1, spot_gutter at the porch.
 

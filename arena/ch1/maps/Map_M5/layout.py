@@ -163,7 +163,7 @@ prop("Trolley", -30, -27.6, F, 3.2, -58.5, -54, "Metal", "m5:PaperTrolley")
 prop("HackBox", -22.7, -22, F + 3.1, 2.2, -26.6, -25, "Metal", "m5:CameraBox", soft=True, yaw=-90)
 # PRESSROOM: press in the middle west, 17 x 17 free under the lamp
 prop("PressBody", -8.2, -1.8, F, 7.2, -50.3, -37.7, "Black", "m5:PressOld, pivot -5 6 -44", yaw=90)   # its front, where the man works, looks at the lamp
-for i, (x, z) in enumerate([(-18.9, -43), (-11.2, -52), (17.5, -34), (17.5, -52)]):
+for i, (x, z) in enumerate([(-18.9, -43), (17.5, -34), (17.5, -52)]):
     prop(f"Column{i+1}", x - .8, x + .8, F, 18.7, z - .8, z + .8, "Black", "m5:BeamBlackPost")
 for i, z in enumerate((-34, -43, -52)):
     prop(f"Beam{i+1}", -20, 20, 24.7, 1.3, z - .55, z + .55, "Black", "m5:BeamBlack20 x2", soft=True)
@@ -198,7 +198,7 @@ def door(name, flag, hinge, size, at, open, look="Metal", kind="door", **attr):
 door("BackDoor", "backdoor", [7.5, F, .5], [4.5, 7.5, .3], [5.25, F + 3.75, .5], -100, "White", Seconds=1.0, Sound="door_open", SoundShut="door_shut")   # opens inward (-z)
 door("YardDoor", "yarddoor", [17.4, 0, .5], [4.8, 7.6, .3], [15, 3.8, .5], 110, "Metal", Seconds=1.3, Sound="door_steel")                               # opens out into the yard
 door("CorridorDoor", "door_corr", [-21.5, F, -23.9], [.3, 7.5, 4.5], [-21.5, F + 3.75, -21.65], 95, "White", Sound="door_open", SoundShut="door_shut") # into COUNTING, so the view down the corridor stays free
-door("StoreDoor", "door_store", [-6.25, F, -61.5], [4.5, 7.5, .3], [-4, F + 3.75, -61.5], 100, "Wood", Sound="door_open")
+door("StoreDoor", "door_store", [-6.25, F, -61.5], [4.5, 7.5, .3], [-4, F + 3.75, -61.5], 100, "Metal", Sound="door_steel")
 door("ShortDoor", "short", [-1.5, F, -24.5], [4.5, 7.5, .3], [.75, F + 3.75, -24.5], -100, "Metal", Sound="door_steel")
 door("PaperDoor", "door_paper", [10, F, -61.5], [5, 8, .3], [12.5, F + 4, -61.5], 100, "Metal", Sound="door_steel")
 door("WestDoor", "door_west", [-20.5, 0, 24], [.3, 7.5, 4.5], [-20.5, 3.75, 26.25], 100, "Metal", Sound="door_steel")
@@ -296,6 +296,8 @@ mark("Extra1", -17, F, -75.4, -17, -62, "S, if you say the wrong number (1 of 2)
 mark("Extra2", 17, F, -66, 12.5, -60, "S, wrong number (2 of 2)")
 for n, x, y, z, lx, lz, t in [("CoverYard1", 3, 0, 18, 3, 0, "behind the bales"), ("CoverYard2", -11.3, 0, 21, 0, 8, "behind the pallets"), ("CoverPorch", 6, F, 4.6, 8, 23, "over the boards of the rail"), ("CoverPress1", 7.2, F, -59.9 + .2, 8, -40, "behind pallet NE"), ("CoverPress2", 4.4, F, -27.2, 4, -44, "behind the stone table"), ("CoverPress3", 17.6, F, -39.6, 8, -52, "behind pallet E"), ("CoverStairsTop", 16.4, F, -22, 15, -5, "head of the stairs"), ("CoverStairsFoot", 13.8, 0, -2.5, 15, -20, "foot of the stairs")]:
     mark(n, x, y, z, lx, lz, "cover: " + t)
+mark("Niche", -23.1, F, -42.4, -26, -56, "stand still here when she stops talking: the lockers hide you from M5_4")
+mark("RosaBags", 13.2, 0, 18.2, 14, 4, "Rosa beside the open back of the van while the bags come")
 mark("ROSA", 22.6, 0, 33.2, 21, 23, "Rosa beside her van at the start, if she gets out")
 # camera places: At, LookAt and Fov are attributes (feet and flat look like every mark)
 CAMS = [("CamStart", [25, 5, 29], [2, 8, 0], 70, "start: gate, lit porch, press windows over the roof"), ("CamName", [4.4, 10.8, 11.4], [-3.6, 9.4, 1], 60, "the name under the paint"), ("CamRoof", [17, 23, -3], [-9, 17, -14], 70, "roof, skylight, press windows"), ("CamCounting", [6.6, 11, -1.4], [-12, 8, -19], 70, "COUNTING from the back door"),
@@ -317,6 +319,8 @@ use("corridordoor", -21.2, F + 3.4, -20, [-18.8, F, -21.4], "COUNTING to CORRIDO
 use("box", -22.5, F + 3.8, -25.8, [-24.4, F, -25.6], "camera box, 12 s. Then flags hack_cam1, hack_cam2", Verb="HACK", Label="CAMERA BOX")
 use("pressdoor", -22.4, F + 3.6, -51.6, [-24.8, F, -52.4], "CORRIDOR to PRESSROOM, slides", Verb="SLIDE", Flag="door_press")
 use("press", -1.6, F + 3.4, -44, [1, F, -44], "starts the press: flag press", Verb="START", Label="THE PRESS", Flag="press")
+use("sheet", .2, F + .5, -47.6, [1.4, F, -47.6], "the last sheet, without ink, in front of the press", Verb="READ", Label="A SHEET", Need="press")
+use("boxes", -19.3, F + 1, -6.4, [-16.8, F, -6.4], "500 new envelopes in boxes under the shelf", Verb="LOOK", Label="BOXES")
 use("storedoor", -2.3, F + 3.4, -61.2, [-3.6, F, -58.8], "PRESSROOM to STORE", Verb="OPEN", Flag="door_store")
 use("safenote", -2.8, F + 4.1, -74.4, [-3.4, F, -72], "NEW NUMBER AFTER EVERY CLOSING", Verb="READ", Label="A NOTE")
 use("dial", -4.1, F + 3.4, -74.1, [-4, F, -72.2], "the safe. Then flag safe", Verb="OPEN", Label="THE SAFE", Need="!safe")

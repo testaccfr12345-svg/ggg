@@ -39,7 +39,7 @@ The van stands in the gate then and closes it: nobody comes in from the street, 
 |`door_paper`|men come out of PAPER|
 |`door_west`|men come through the west door of the yard|
 
-**Hanging lamp:** `Lights.Lamp_PL`, pivot = hook under the beam (8, 24.7, -43), 12 long, glass 6.7 over the floor, attribute `Swing` = 1.85 (to and fro). Turning the whole model round its pivot moves shade, glass and light together. Nobody swings it yet: see "Open".
+**Hanging lamp:** `Lights.Lamp_PL`, pivot = hook under the beam (8, 24.7, -43), 12 long, glass 6.7 over the floor, attribute `Swing` = 1.85 (to and fro). Turning the whole model round its pivot moves shade, glass and light together. The mission swings it (`M5_Data.lamp`).
 **Van:** `Moving.Van`, stands at the start in the side street. `vanGate` = its place in the gate (back to the yard): put it at the END of that way while the film of the switch runs, do not drive it. `vanOut` = drive: side street up, left into the front street, past the white front on the driver's side. Seats: SeatD, SeatP, SeatBack, StandBack.
 **After the wrong number:** Extra1 (from FRONT), Extra2 (from PAPER).
 
@@ -137,6 +137,8 @@ The van stands in the gate then and closes it: nobody comes in from the street, 
 |CoverPress3|17.6 6 -39.6|8 -52|cover: behind pallet E|
 |CoverStairsTop|16.4 6 -22|15 -5|cover: head of the stairs|
 |CoverStairsFoot|13.8 0 -2.5|15 -20|cover: foot of the stairs|
+|Niche|-23.1 6 -42.4|-26 -56|stand still here when she stops talking: the lockers hide you from M5_4|
+|RosaBags|13.2 0 18.2|14 4|Rosa beside the open back of the van while the bags come|
 |ROSA|22.6 0 33.2|21 23|Rosa beside her van at the start, if she gets out|
 
 ## Camera places (attributes At, LookAt, Fov)
@@ -171,6 +173,8 @@ The van stands in the gate then and closes it: nobody comes in from the street, 
 |box|-22.5 9.8 -25.8|Verb=HACK Label=CAMERA BOX|camera box, 12 s. Then flags hack_cam1, hack_cam2|
 |pressdoor|-22.4 9.6 -51.6|Verb=SLIDE Flag=door_press|CORRIDOR to PRESSROOM, slides|
 |press|-1.6 9.4 -44|Verb=START Label=THE PRESS Flag=press|starts the press: flag press|
+|sheet|0.2 6.5 -47.6|Verb=READ Label=A SHEET Need=press|the last sheet, without ink, in front of the press|
+|boxes|-19.3 7 -6.4|Verb=LOOK Label=BOXES|500 new envelopes in boxes under the shelf|
 |storedoor|-2.3 9.4 -61.2|Verb=OPEN Flag=door_store|PRESSROOM to STORE|
 |safenote|-2.8 10.1 -74.4|Verb=READ Label=A NOTE|NEW NUMBER AFTER EVERY CLOSING|
 |dial|-4.1 9.4 -74.1|Verb=OPEN Label=THE SAFE Need=!safe|the safe. Then flag safe|
@@ -199,7 +203,7 @@ The van stands in the gate then and closes it: nobody comes in from the street, 
 |BackDoor|7.5 6 0.5|Kind=door Flag=backdoor Seconds=1.0 Sound=door_open SoundShut=door_shut|
 |YardDoor|17.4 0 0.5|Kind=door Flag=yarddoor Seconds=1.3 Sound=door_steel|
 |CorridorDoor|-21.5 6 -23.9|Kind=door Flag=door_corr Sound=door_open SoundShut=door_shut|
-|StoreDoor|-6.2 6 -61.5|Kind=door Flag=door_store Sound=door_open|
+|StoreDoor|-6.2 6 -61.5|Kind=door Flag=door_store Sound=door_steel|
 |ShortDoor|-1.5 6 -24.5|Kind=door Flag=short Sound=door_steel|
 |PaperDoor|10 6 -61.5|Kind=door Flag=door_paper Sound=door_steel|
 |WestDoor|-20.5 0 24|Kind=door Flag=door_west Sound=door_steel|
@@ -254,3 +258,11 @@ The van stands in the gate then and closes it: nobody comes in from the street, 
 
 ## Where the finished models go
 Every grey thing in Props carries the attribute `Model` (for example `m5:PressOld`): size and direction of its box are the place. Fixed points of models/m5: PressOld (-5, 6, -44) front to +x · LampPress hook (8, 24.7, -43) · Skylight middle of the hole (-8, 18, -12) · NameWall foot (-3.6, 7.2, 1) front +z · MainSwitch (7, 10.2, -25) front -z · CameraBox (-22, 10.2, -25.8) front -x · WallPhone (4, 10.3, -70) front -x · CalendarFriday (1.3, 10.7, -62) front -z · ShopFrontWhite foot (-11, 6.35, -79) front -z · DrainPipe foot (19.05, 0, 1) · beams upper side y 26 at z -34 -43 -52.
+
+## Open
+1. Hanging lamp: the map only hangs it up. `M5_Data.lamp` of the mission swings `Lights.Lamp_PL` round its pivot (its places: marks BigLamp, BigWalk1..6).
+   The script lets Rosa back the van up to the iron door. Here it stands in the gate, 18 studs from that door, so that BACKYARD is part of the way with the bags (STORY_FINAL).
+2. `CLIMB` has no movement of its own: use `place PipeTop` / `place PipeFoot`.
+3. The press does not move, the van has shut back doors for the eye (they do not collide, `Drive.door(car, "RL", 108)` opens them).
+4. Graphics asks zones only by x and z: on the roof it takes the lamps of COUNTING and STAIRS (they hold what is seen from there).
+5. Look: grey. `grey.jpg` = the 8 pictures of the grey state.

@@ -580,7 +580,7 @@ def bake(set_, obs, size=1024, nsize=1024, rsize=512, spp=6, ground=True, only='
     from PIL import Image
     S = bpy.context.scene; extra = []; x = 0; keep = {}
     for o in obs:
-        w = max(o.dimensions.x, o.dimensions.y) + 3; keep[o] = o.location.copy(); o.location.x += x + w / 2; x += w
+        w = max(o.dimensions.x, o.dimensions.y) + 3; keep[o] = o.location.copy(); o.location.x += x + w / 2; x += w; z0 = min(v.co.z for v in o.data.vertices); o.location.z += -z0 if z0 < -.03 else 0      # wall things are baked above the ground, else their lower half gets black
         if o.name in mirror: q = o.copy(); q.scale = (-1, 1, 1); S.collection.objects.link(q); extra.append(q)
     for o, h in highs.items(): h.location = o.location
     if ground: bpy.ops.mesh.primitive_plane_add(size=1, location=(x / 2, 0, -.02)); g = bpy.context.object; g.scale = (x * 2 + 20, x + 60, 1); extra.append(g)

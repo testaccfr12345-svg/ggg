@@ -47,19 +47,15 @@ box('EntranceR', -29, -28, 14, 27, -95, RZ0, 'wall'); box('EntranceL', 0, 1, 14,
 box('EntranceRoof', -29, 1, 26, 27, -96, RZ0, 'ceil', 'Buildings')
 box('EntranceEnd', RX1, 1, 14, 27, RZ0, RZ0 + 1, 'wall')
 B0, B1, B2, B3, BT = -14, 0, -88, -76, 24.0
-box('BoothFloor', B0, B1, 15, 15.06, B2, B3, 'booth', 'Ground')
+box('BoothFloor', B0, B1, 15, 15.06, B2, B3, 'lino', 'Ground')
 for n, a in dict(BoothFrontA=(-14, -12, 15, BT, B2, B2 + .5), BoothFrontSill=(-12, -6, 15, 18.2, B2, B2 + .5), BoothFrontTop=(-12, -6, 23, BT, B2, B2 + .5), BoothFrontB=(-6, -5, 15, BT, B2, B2 + .5),
                  BoothFrontOver=(-5, 0, 22.5, BT, B2, B2 + .5),
                  BoothLaneA=(-14, -13.5, 15, BT, B2 + .5, -86), BoothLaneSill=(-14, -13.5, 15, 18.2, -86, -79), BoothLaneTop=(-14, -13.5, 23, BT, -86, -79), BoothLaneB=(-14, -13.5, 15, BT, -79, B3 - .5),
-                 BoothBackA=(-14, -12, 15, BT, B3 - .5, B3), BoothBackSill=(-12, -6, 15, 18.2, B3 - .5, B3), BoothBackTop=(-12, -6, 23, BT, B3 - .5, B3), BoothBackB=(-6, 0, 15, BT, B3 - .5, B3)).items(): box(n, *a, 'booth')
-box('GatePost', -28, -27.85, 15, 20.4, -82.2, -81.8, 'steel', 'Props')
+                 BoothBackA=(-14, -10.3, 15, BT, B3 - .5, B3), BoothBackSill=(-10.3, -4.3, 15, 18.2, B3 - .5, B3), BoothBackTop=(-10.3, -4.3, 23, BT, B3 - .5, B3), BoothBackB=(-4.3, 0, 15, BT, B3 - .5, B3)).items(): box(n, *a, 'booth')
 box('BoothRoof', B0, B1, BT, BT + .5, B2, B3, 'ceil')
-box('BoothDesk', -13.5, -11.2, 17.9, 18.2, -85.8, -80.4, 'steel', 'Props'); box('BoothDeskLeg', -13.5, -11.4, 15, 17.9, -85.6, -85.3, 'steel', 'Props'); box('BoothDeskLeg', -13.5, -11.4, 15, 17.9, -80.9, -80.6, 'steel', 'Props')
-box('Board', -13.35, -12.15, 18.6, 21, -76.66, -76.5, 'dark', 'Props', solid=False)
-box('BoothCabinet', -2.4, -.2, 15, 20.5, -83.6, -80.8, 'steel', 'Props')
 # ------------------------------------------------------------ the ramp (20 x 70): cars left, people behind the low wall
-slopes += [dict(name='RampLane', x0=RX0, x1=LANE, z0=RZ0, z1=RZ1, y0=0, y1=STREET, look='floorwet'), dict(name='RampPath', x0=LANE, x1=RX1, z0=RZ0, z1=RZ1, y0=0, y1=STREET, look='slab')]
-box('RampBed', RX0, RX1, -1, 0, RZ0, RZ1, 'wall', 'Ground'); box('RampFoot', RX0, RX1, -1, 0, RZ1, 0, 'floorwet', 'Ground')
+slopes += [dict(name='RampLane', x0=RX0, x1=LANE, z0=RZ0, z1=RZ1, y0=0, y1=STREET, look='rampwet'), dict(name='RampPath', x0=LANE, x1=RX1, z0=RZ0, z1=RZ1, y0=0, y1=STREET, look='path')]
+box('RampBed', RX0, RX1, -1, 0, RZ0, RZ1, 'wall', 'Ground'); box('RampFoot', RX0, RX1, -1, 0, RZ1, 0, 'rampwet', 'Ground')
 box('RampWallR', RX0 - 1, RX0, -1, 27, RZ0, 0, 'wall'); box('RampWallL', RX1, RX1 + 1, -1, 27, RZ0, 0, 'wall')
 SL = math.atan2(STREET, RZ1 - RZ0)
 tilt = lambda name, x0, x1, up, thick, z0, z1, look, folder: boxes.append(dict(name=name, look=look, folder=folder, tilt=[(x0 + x1) / 2, ground(0, (z0 + z1) / 2) + up, (z0 + z1) / 2, x1 - x0, thick, (z1 - z0) / math.cos(SL), SL]))
@@ -78,26 +74,30 @@ SX, SZ = 33, 84                       # stair shaft: x 33..45, z 84..110
 box('Slab', X0 - 1, SX, CEIL, CEIL + 1, -1, Z1 + 1, 'ceil'); box('SlabE', SX, 57, CEIL, CEIL + 1, -1, SZ, 'ceil')
 for z in PZ: box('Beam', X0, SX if z > SZ else X1, BEAM, CEIL, z - 1.1, z + 1.1, 'wall', solid=False)
 for x in PX:
-    for z in PZ: box('Pillar', x - 1.1, x + 1.1, 0, BEAM, z - 1.1, z + 1.1, 'pillar', kit='GaragePillar', number=PX.index(x) * 4 + PZ.index(z) + 1)
+    for z in PZ: box('Pillar', x - 1.17, x + 1.17, 0, BEAM, z - 1.17, z + 1.17, 'pillar', kit='GaragePillar', number=PX.index(x) * 4 + PZ.index(z) + 1)
 # green dado: the one colour of this place, it belongs to its tubes
 for n, a in dict(N1=(X0, RX0, 0, .06), N2=(RX1, X1, 0, .06), S1=(X0, SX, Z1 - .06, Z1), W1=(X0, X0 + .06, 0, Z1)).items(): box('Band' + n, a[0], a[1], 0, 3.4, a[2], a[3], 'band', 'Props', solid=False)
 for a, b in ((0, 36), (41, 69), (74, SZ)): box('BandE', X1 - .06, X1, 0, 3.4, a, b, 'band', 'Props', solid=False)
-# the big 2 behind her car: first thing one sees from the ramp, the same 2 hangs on the key
-for a in ((-20.4, -15.6, 9.6, 10.6), (-20.4, -15.6, 7.1, 8.1), (-20.4, -15.6, 4.6, 5.6), (-20.4, -19.2, 7.1, 10.6), (-16.8, -15.6, 4.6, 8.1)):   # x grows to the left of the reader
-    box('Two', a[0], a[1], a[2], a[3], Z1 - .12, Z1 - .06, 'paint', 'Props', solid=False)
 # low walls (GarageWall 10 long; the kit is 3.6 high: sink it by 0.4)
 for i, (x0, x1, z0, z1, kit) in enumerate(((-7.9, 2.1, 40.65, 41.35, 'GarageWall'), (-2.1, 7.9, 67.65, 68.35, 'GarageWall'), (-27.35, -26.65, 21, 31, 'GarageWall'), (-27.35, -26.65, 76, 86, 'GarageWall'))):
-    box('LowWall', x0, x1, 0, LOW, z0, z1, 'wall', 'Props', kit=kit)
-BARRIERS = ((-22, 44, 12), (-13, 61, -8), (21, 40, 6), (14, 60, -14), (19, 77, 90), (-2, 7, 90), (30, 47, 80), (-33, 46, 10), (-34, 82, -6), (31.5, 76, 8))   # RoadBarrier 5.2 long, scale .86 = 3.2 high
+    box('LowWall', x0, x1, 0, LOW, z0, z1, 'wall', 'Props', kit=kit, see=1)
+# what a garage has to hide behind, each once: model, x, z, yaw, scale
+COVERS = (('GarStops', -22, 44, 12), ('GarCart', -13, 61, -8), ('GarTyres', 21, 40, 6), ('GarCage', 14, 60, 166), ('GarPay', 19, 77, 90), ('RoadBarrier', -2, 7, 90, .86), ('PalletStack', -33, 46, 10, .86), ('GarCompressor', -34, 82, 174), ('GarSand', 31.5, 76, 8))
+LIFT = (37.2, 47.6)                    # the broken lift, long along x, its pump at the wall
+# small things: model, x, y, z, yaw, scale. Two men have waited since ten: a chair, a flask, the paper
+SMALL = (('GarChair', 14.9, 0, 15.2, 200), ('It_Flask', 15.9, 0, 16.6, 20), ('It_Mug', 13.9, 0, 17.4, 70), ('GarChair', 14.3, 0, 95.6, 150), ('It_Flask', 15.4, 0, 94.6, 0), ('GarGloves', -13.3, 3.02, 61.2, 30),
+         ('GarTubes', -9.4, 0, 38.2, 4), ('GarBucket', 12, 0, 34, 0), ('GarBucket', -31, 0, 90, 50), ('GarCone', 30.2, 0, 43.8, 10), ('GarCone', 30.4, 0, 51.2, 60), ('GarCone', 24.6, 0, 10.4, 0), ('GarCone', 41, 0, 14.6, 30), ('GarCone', 32.4, 0, 21.8, 75),
+         ('GarDolly', 33.4, 0, 16.2, 12), ('GarDolly', 31.2, 0, 20.6, 74), ('GarDolly', 39.6, 0, 18.9, 95), ('GarDolly', -40.3, 0, 59.8, 90), ('GarDolly', -42.6, 0, 59.8, 90), ('GarExt', -9, .9, 42.17, 0), ('GarExt', 27, .9, 69.17, 0), ('GarExt', -27, .9, 15.17, 0), ('GarExt', 9, .9, 93.83, 180), ('GarHose', 45, 5.2, 33, -90), ('GarHose', -28, 20.2, -72.6, 90),
+         ('Cartons', 41.5, 0, 81.2, 200), ('Pallet', -41.6, 0, 88.6, 86), ('Pallet', -41.3, .48, 88.4, 92), ('Drum', -43.2, 0, 93.6, 0), ('Drum', -43.4, 0, 95.6, 40), ('Drum', -41.5, 0, 94.8, 110), ('TrashBag', 43.4, 0, 11.2, 0), ('TrashBag', 42, 0, 11.9, 80), ('TrashCan', -26, 0, 1.4, 0), ('Hd_ToolBox', 42.6, 0, 43.2, 30), ('GarTubes', 53, 0, 13, 88), ('GarCone', 54.6, 0, 9, 0), ('GarCone', 54.6, .22, 9, 20), ('GarCone', 54.6, .44, 9, 50))
 # ------------------------------------------------------------ service passage behind the long wall: the second way round
 box('SvcFloor', 46, 56, -1, 0, 3, 77, 'floor', 'Ground'); box('SvcE', 56, 57, -1, CEIL, 3, 77, 'wall'); box('SvcN', 46, 57, -1, CEIL, 2, 3, 'wall'); box('SvcS', 46, 57, -1, CEIL, 77, 78, 'wall')
 box('SvcCutA', 46, 48.5, 0, CEIL, 18, 19, 'wall'); box('SvcCutB', 53.5, 56, 0, CEIL, 18, 19, 'wall'); box('SvcCutOver', 48.5, 53.5, 7.6, CEIL, 18, 19, 'wall')
-box('FanHouse', 51.2, 56, 0, 8.4, 48, 62, 'steel', 'Props'); box('SvcShelf', 53.4, 56, 0, 7, 24, 33, 'steel', 'Props'); box('SvcCrate', 46, 49, 0, 3.1, 28, 31, 'booth', 'Props')
-box('FanFace', -39.4, -32.6, 3.6, 10.4, Z1 - .4, Z1, 'dark', 'Props', solid=False)   # the big fan in the end wall
+box('FanHouse', 51.2, 56, 0, 8.4, 48, 62, 'steel', 'Props'); 
+# the big fan in the end wall: model GarageFan, build step
 # ------------------------------------------------------------ exit stair: up along the wall, landing, back up to a door at street level
 stairs = [dict(x0=33.5, x1=39.2, zLow=90, zHigh=104, y0=0, y1=7.5, base=0, steps=11), dict(x0=39.8, x1=45, zLow=104, zHigh=90, y0=7.5, y1=15, base=0, steps=11)]
-box('StairLanding', 33.5, 45, 0, 7.5, 104, 110, 'slab', 'Ground'); box('StairMid', 39.2, 39.8, 0, 15, 90, 104, 'wall')
-box('StairTop', SX, 45, 14, 15, 74, 90, 'slab', 'Ground')
+box('StairLanding', 33.5, 45, 0, 7.5, 104, 110, 'stair', 'Ground'); box('StairMid', 39.2, 39.8, 0, 15, 90, 104, 'wall')
+box('StairTop', SX, 45, 14, 15, 74, 90, 'stair', 'Ground')
 box('ShaftW', SX - 1, SX, CEIL, 26, 73, 111, 'wall'); box('ShaftE', 45, 46, CEIL, 26, 73, 111, 'wall'); box('ShaftS', SX - 1, 46, CEIL + 1, 26, 110, 111, 'wall'); box('ShaftRoof', SX - 1, 46, 26, 27, 73, 111, 'ceil')
 box('StairDoorA', SX, 36.5, 15, 26, 84, 84.6, 'wall'); box('StairDoorB', 41.5, 45, 15, 26, 84, 84.6, 'wall'); box('StairDoorOver', 36.5, 41.5, 22.5, 26, 84, 84.6, 'wall'); box('ClosetN', SX, 45, 14, 26, 73, 74, 'dark')
 bars += [[33.7, 3.2, 90, 33.7, 10.7, 104], [33.7, 10.7, 104, 33.7, 10.7, 110], [33.7, 0, 90, 33.7, 3.2, 90], [33.7, 7.5, 104, 33.7, 10.7, 104], [33.7, 3.75, 97, 33.7, 6.95, 97],
@@ -108,14 +108,10 @@ walls += [[33.3, 33.6, 0, 26, 91.5, 110], [33, 39.2, 15, 26, 89.8, 90.1], [36.4,
 def car(id, model, x, z, yaw, **o): cars.append(dict(id=id, model=model, x=x, z=z, yaw=yaw, **o))
 
 
-car('HerCar', 'BlackCar', -18, 97, 0, bay=2, her=True); car('Car5', 'Sedan', 18, 12, 180, bay=5); car('Car8', 'Sedan', -33.4, 12, 180, bay=8); car('Car11', 'Sedan', 0, 88, -90, bay=11)
-car('HatCar', 'BlackCar', 2, 106, 90); car('CarW1', 'CoveredCar', -41.4, 32, 0); car('CarW2', 'Sedan', -41.4, 54, 180); car('CarW3', 'Sedan', -41.4, 75, 0)
-car('CarE1', 'CoveredCar', 36.6, 27.5, -90); car('CarE2', 'Sedan', 36.4, 57, 90); car('CarC1', 'CoveredCar', 0, 19, 90); car('CarC2', 'Sedan', 0, 75, -90)
-for x, zs in ((36.5, (14, 23, 32, 43, 52.5, 61.5)),):
-    for z in zs: box('Line', x - 7.5, x + 7.5, .0, .03, z - .15, z + .15, 'paint', 'Props', solid=False)
-for x in (-38, ): box('Line', x - .15, x + .15, 0, .03, 22, 86, 'paint', 'Props', solid=False)
-for z in (22, 43, 64.5, 86): box('Line', -45, -38, 0, .03, z - .15, z + .15, 'paint', 'Props', solid=False)
-for x, z0, z1 in ((-29.2, 4, 20), (-37.8, 4, 20), (-22.6, 89, 105), (-13.4, 89, 105), (13.4, 4, 20), (22.6, 4, 20)): box('Line', x - .15, x + .15, 0, .03, z0, z1, 'paint', 'Props', solid=False)
+car('HerCar', 'HerCar', -18, 97, 0, bay=2, her=True); car('Car5', 'StationWagonParked', 18, 12, 180, bay=5); car('Car8', 'Sedan', -33.4, 12, 180, bay=8); car('Car11', 'DeliveryCarParked', 0, 88, -90, bay=11)
+car('HatCar', 'BlackCar', 2, 106, 90); car('CarW1', 'CoveredCar', -41.4, 32, 0); car('CarW2', 'Sedan', -41.4, 54, 180); car('CarW3', 'StationWagonParked', -41.4, 75, 0)
+car('CarE1', 'Sedan', 36.6, 27.5, -90); car('CarE2', 'CoveredCar', 36.4, 57, 90); car('CarC1', 'DeliveryCarParked', 0, 19, 90); car('CarC2', 'Sedan', 0, 75, -90)
+NOSE = dict(HerCar=6.3, DeliveryCarParked=7.0, StationWagonParked=8.0)   # middle of the car to its lamps
 REACH, HALF = 75, 24                  # headlights: how far, half the angle
 KEYS = {2: ('HerCar', 'middle'), 5: ('Car5', 'right'), 8: ('Car8', 'left'), 11: ('Car11', 'stair')}   # key -> car, the lane it lights
 
@@ -133,21 +129,21 @@ def lamp(id, kind, x, y, z, color, bright, rng, angle, zone, flicker='no', aim=(
 
 ROWX = {1: (36, (14, 68)), 2: (18, (41, 95)), 3: (0, (14, 68)), 4: (-18, (14, 68))}   # emergency tubes: 4 rows of 2 along the lanes, 18 studs from row to row, row 1 at the stair, row 4 over her lane
 for r, (x, zs) in ROWX.items():
-    for i, z in enumerate(zs): lamp(f'R{r}{"AB"[i]}', 'tube', x, LAMP_Y, z, GREEN, 2.6, 40, 150, f'row{r}', 'no', shadow=1 if i else 2, model='TubeLampCeil', lit=15, delay=[0, .34][i])
+    for i, z in enumerate(zs): lamp(f'R{r}{"AB"[i]}', 'tube', x, LAMP_Y, z, GREEN, .95, 32, 0, f'row{r}', 'no', shadow=1 if i else 2, model='TubeLampCeil', lit=15, delay=[0, .34][i])
 MAIN = ((-36, 14), (-36, 41), (-36, 68), (-36, 95), (-18, 95), (0, 95), (18, 14), (18, 68), (36, 41), (30.4, 95))     # the normal net
-for i, (x, z) in enumerate(MAIN): lamp(f'M{i}', 'tube', x, LAMP_Y, z, GREEN, 1.7, 30, 150, 'main', 'bad' if i in (2, 6) else 'no', model='TubeLampCeil', lit=11, delay=i * .06)
+for i, (x, z) in enumerate(MAIN): lamp(f'M{i}', 'tube', x, LAMP_Y, z, GREEN, .62, 28, 0, 'main', 'bad' if i in (2, 6) else 'no', model='TubeLampCeil', lit=11, delay=i * .06)
 DEAD = ((-18, 41), (0, 41))           # two tubes that never burn: the dark corner at pillar 6
-lamp('TW', 'barn', -18, 10.5, 104.5, [226, 255, 236], 3, 18, 100, 'two', aim=(0, -.35, 1), lit=6)   # on the big 2, goes with power two
+lamp('TW', 'barn', -18, 10.38, 104.6, [226, 255, 236], 3, 20, 120, 'two', aim=(0, -.55, 1), lit=6, model='TubeLampCeil')   # on the big 2, goes with power two
 lamp('B1', 'bulb', -7, 22.4, -82, WARM, 2.4, 22, 0, 'booth', shadow=1, model='CageBulbShop', up=1.6)
-lamp('H1', 'tube', -21, 25.2, -88, GREEN, 2.2, 34, 150, 'entrance', model='TubeLampCeil', yaw=90); lamp('H2', 'tube', -21, 25.2, -74, GREEN, 1.6, 34, 150, 'entrance', 'bad', model='TubeLampCeil', yaw=90)
+lamp('H1', 'tube', -21, 25.2, -88, GREEN, 1.0, 30, 0, 'entrance', model='TubeLampCeil', yaw=90); lamp('H2', 'tube', -21, 25.2, -74, GREEN, .75, 28, 0, 'entrance', 'bad', model='TubeLampCeil', yaw=90)
 for i, z in enumerate((-56, -38, -20)): lamp(f'P{i + 1}', 'tube', -27.3, ground(0, z) + 8, z, GREEN, 2.0, 30, 150, 'ramp', 'bad' if i == 1 else 'no', aim=(.5, -1, 0), model='TubeLampWall', yaw=90, back=.7)
 lamp('S1', 'cobra', -36, 35.9, -101, STREETC, 4.6, 46, 92, 'street', model='StreetLamp', yaw=180, back=7.6, up=-20.9)
-lamp('EX', 'neon', 35.8, 9.4, 88, [70, 230, 140], .9, 22, 0, 'exit', box=[3.3, 1.1, .34], lit=0)
+lamp('EX', 'neon', 35.8, 9.2, 88, [96, 214, 140], .35, 15, 0, 'exit', lit=0)
 lamp('T1', 'bulb', 39.5, 20.5, 100, WARM, 1.6, 26, 0, 'stair', model='CageBulbShop', up=2.6); lamp('V1', 'tube', 51, 9.6, 30, GREEN, 1.4, 24, 150, 'service', model='TubeLampCeil', yaw=90); lamp('V2', 'tube', 48.6, 9.6, 68, GREEN, 1.4, 24, 150, 'service', 'bad', model='TubeLampCeil', yaw=90)
 lamp('C2', 'bulb', -18, 3.7, 97, [255, 226, 186], 1.3, 9, 0, 'car', shadow=0, box=[.5, .08, .3], lit=6, flag='car_light')
 for n, (c, lane) in KEYS.items():     # one light between both lenses. Burns only while the flag flash<n> is set
     k = next(k for k in cars if k['id'] == c); dx, dz = ahead(k['yaw'])
-    lamp(f'HL{n}', 'head', k['x'] + dx * 7.9, 1.95, k['z'] + dz * 7.9, [232, 240, 255], 5, 60, HALF * 2, f'flash{n}', aim=(dx, -.03, dz), flag=f'flash{n}', shadow=1, lit=REACH * .8, car=c)
+    lamp(f'HL{n}', 'head', k['x'] + dx * NOSE.get(k['model'], 7.9), 1.95, k['z'] + dz * NOSE.get(k['model'], 7.9), [232, 240, 255], 5, 60, HALF * 2, f'flash{n}', aim=(dx, -.03, dz), flag=f'flash{n}', shadow=1, lit=REACH * .8, car=c)
 
 # ------------------------------------------------------------ marks: x, z, looks at x, z
 def mark(name, x, z, lx, lz, what, y=None, **a): marks[name] = dict(at=[x, ground(x, z) if y is None else y, z], look=[lx, lz], what=what, attr=a)
@@ -185,7 +181,7 @@ area('VANSTOP', -27, -14, -8, 20, 0, 9, 'where the van stands: he must be out of
 area('LANE_LEFT', -39, -28, 20, 100, 0, 9, 'left lane, key 8'); area('LANE_MID', -27, -9, 0, 89, 0, 9, 'middle lane, her car, key 2'); area('LANE_RIGHT', 9, 27, 20, 97, 0, 9, 'right lane, key 5'); area('CORNER6', -16, -8, 40, 47, 0, 9, 'dark corner at pillar 6')
 beams = []
 for n, (c, lane) in KEYS.items():
-    k = next(k for k in cars if k['id'] == c); dx, dz = ahead(k['yaw']); beams.append(dict(name=f'BEAM{n}', key=n, car=c, at=[k['x'] + dx * 7.9, 1.95, k['z'] + dz * 7.9], dir=[dx, 0, dz], reach=REACH, half=HALF))
+    k = next(k for k in cars if k['id'] == c); dx, dz = ahead(k['yaw']); beams.append(dict(name=f'BEAM{n}', key=n, car=c, at=[k['x'] + dx * NOSE.get(k['model'], 7.9), 1.95, k['z'] + dz * NOSE.get(k['model'], 7.9)], dir=[dx, 0, dz], reach=REACH, half=HALF))
 rooms = [('garage', X0, 57, -1, Z1, -1, 12), ('ramp', RX0, RX1, RZ0, 0, -1, 27), ('awning', RX0, 1, -96, RZ0, 14, 27), ('office', -14, 0, -88, -76, 15, 24), ('street', -60, 40, -141, -96, 13, 60)]
 noises = [('spot_fan', -36, 7, 109, dict(Flag='-fan_off', Loud=1.6)), ('spot_trickle', -27, 1, -14, dict(Rain=True)), ('spot_drain', -20, 0, -8, dict(Rain=True)), ('spot_gutter', -27, 15, -95, dict(Rain=True)), ('drip', 12, 0, 34, dict(Every=6)), ('drip', -31, 0, 90, dict(Every=8)), ('spot_mains', 45, 5, 38, dict(Flag='-dark_main'))]
 
@@ -193,7 +189,8 @@ noises = [('spot_fan', -36, 7, 109, dict(Flag='-fan_off', Loud=1.6)), ('spot_tri
 def use(id, x, y, z, what, **a): uses.append(dict(id=id, at=[x, y, z], what=what, attr=a))
 
 
-HOOKS = {2: (-12.45, 20.3), 5: (-13.05, 20.3), 8: (-12.45, 19.4), 11: (-13.05, 19.4)}
+BOARD = (-12.05, 19.7)               # KeyBoard12 on the back wall, twelve hooks
+HOOKS = {n: (round(BOARD[0] + 1.13 - ((n - 1) % 6) * .452, 3), round(BOARD[1] + .66 - (n - 1) // 6 * 1.018, 3)) for n in KEYS}
 for n, (x, y) in HOOKS.items(): use(f'key{n}', x, y, -77, f'key with the tag {n}, car {KEYS[n][0]}', Verb='TAKE', Label='KEY %d' % n, Sound='keys', Reach=7, Flag=f'key{n}')
 use('gate', -26.1, 18, -82, 'the small gate beside the arm', Verb='OPEN', Reach=7, Need='key2', Flag='small_gate', Without='nokey')
 use('wait', -10.6, 3, 42.6, 'dark corner at pillar 6', Verb='WAIT', Hold=1.2, Reach=6); use('cap', -16.4, 3, 96.6, "Marco's cap on the seat", Verb='TAKE', Label='THE CAP', Reach=6.5); use('ticket', -16.9, 3.4, 92.2, 'parking ticket under the wiper', Verb='READ', Label='THE TICKET', Reach=6, Always=True)
@@ -203,8 +200,8 @@ paths['van_in'] = dict(attr=dict(Speed=30, Start=True, Stop=True, Gas=16, Brake=
 paths['van_out'] = dict(attr=dict(Speed=30, Start=True, Stop=False, Gas=15), pts=[p for p in reversed(paths['van_in']['pts'])], what='RosaVanOut, forwards: up and away')
 paths['van_stand'] = dict(attr=dict(Speed=6, Stop=True), pts=[[-12, 14.4, -110], [-14, 14.4, -110]], what='RosaVanOut stands at the ramp top (put = true)')
 paths['van_away'] = dict(attr=dict(Speed=24, Start=True, Stop=False, Gas=9), pts=[[-14, 14.4, -110], [-32, 14.4, -111], [-45, 14.4, -118], [-52, 14.4, -134], [-52, 14.4, -160], [-52, 14.4, -205]], what='RosaVanOut drives round the corner')
-data = dict(dead=DEAD, numbers=dict(beam=BEAM, ceiling=CEIL, street=STREET, low=LOW, lampY=LAMP_Y), boxes=boxes, slopes=slopes, stairs=stairs, walls=walls, bars=bars, barriers=BARRIERS, cars=cars, lamps=lamps, marks=marks, areas=areas, beams=beams, rooms=rooms, noises=noises, uses=uses, paths=paths,
-            keys=[dict(n=n, car=c, lane=l, hook=HOOKS[n]) for n, (c, l) in KEYS.items()], start=dict(at=[-7, 15.1, -99], look=[-6, 0, -84]), barrier=dict(x=-23.9, z=-82))
+data = dict(dead=DEAD, numbers=dict(beam=BEAM, ceiling=CEIL, street=STREET, low=LOW, lampY=LAMP_Y), boxes=boxes, slopes=slopes, stairs=stairs, walls=walls, bars=bars, cars=cars, small=SMALL, covers=COVERS, lift=LIFT, lamps=lamps, marks=marks, areas=areas, beams=beams, rooms=rooms, noises=noises, uses=uses, paths=paths,
+            keys=[dict(n=n, car=c, lane=l, hook=HOOKS[n]) for n, (c, l) in KEYS.items()], board=BOARD, start=dict(at=[-7, 15.1, -99], look=[-6, 0, -84]), barrier=dict(x=-23.9, z=-82))
 json.dump(data, open(HERE / 'layout.json', 'w'), indent=0, separators=(',', ':'))
 
 # ------------------------------------------------------------ RS.Look.Map_M4, the form of AlleyData
@@ -259,8 +256,9 @@ for b in boxes:
     x0, x1, y0, y1, z0, z1 = b['at']; g = 15 if z1 < -65 else 0
     if y0 > g + 4: continue
     rect(x0, x1, z0, z1, fill=(150, 150, 142) if b['folder'] == 'Buildings' else (118, 150, 128))
-for x, z, yaw in BARRIERS:
-    a = math.radians(yaw); u, v = (math.cos(a), -math.sin(a)), (math.sin(a), math.cos(a)); d.polygon([P(x + u[0] * s * 2.24 + v[0] * t * .64, z + u[1] * s * 2.24 + v[1] * t * .64) for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))], fill=(118, 150, 128))
+for n_, x, z, yaw, *_ in COVERS:
+    a = math.radians(yaw); u, v = (math.cos(a), -math.sin(a)), (math.sin(a), math.cos(a)); d.polygon([P(x + u[0] * s * 2.4 + v[0] * t * .9, z + u[1] * s * 2.4 + v[1] * t * .9) for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))], fill=(118, 150, 128))
+rect(LIFT[0] - 6.5, LIFT[0] + 6.5, LIFT[1] - 3.2, LIFT[1] + 3.2, fill=(118, 150, 128))
 for k in cars:
     dx, dz = ahead(k['yaw']); hx, hz = (7.6, 3) if dx else (3, 7.6); hx, hz = (7.6, 3.1) if abs(dx) > .5 else (3.1, 7.6); rect(k['x'] - hx, k['x'] + hx, k['z'] - hz, k['z'] + hz, fill=(74, 128, 104) if k.get('bay') else (30, 32, 36), outline=(190, 200, 196))
     d.ellipse([*[v - 4 for v in P(k['x'] + dx * 6.5, k['z'] + dz * 6.5)], *[v + 4 for v in P(k['x'] + dx * 6.5, k['z'] + dz * 6.5)]], fill=(250, 245, 200)); a = P(k['x'], k['z']); d.text((a[0] - 18, a[1] - 7), f"KEY {k['bay']}" if k.get('bay') else k['id'], fill=(240, 240, 235), font=F)

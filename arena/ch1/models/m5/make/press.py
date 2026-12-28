@@ -13,7 +13,7 @@ FA = (2.35, 6.62)                       # feed arm
 LV = (-1.35, 1.75)                      # lever
 MX, MY = 5.75, .86                      # motor
 F = {}; F2 = {}; M = {}
-fd = lambda c, n: (1.25 if n[2] > .6 else .30 if n[2] < -.6 else .7 if n[1] > .6 else .25 if n[1] < -.6 else .6) * (.55 if c[2] < -1.2 else 1)
+fd = lambda c, n: 3.6 if n[2] > .9 and abs(c[0] + .55) < .02 and abs(c[1] - 2.72) < .02 and c[2] > 2.08 else (1.25 if n[2] > .6 else .30 if n[2] < -.6 else .7 if n[1] > .6 else .25 if n[1] < -.6 else .6) * (.55 if c[2] < -1.2 else 1)
 
 
 def sup(cx, cy, a, b, n, p=4.0):
@@ -33,7 +33,7 @@ def quad5(s, T, R, u, v):
     a, b = 1.165, 1.35; c = Vector((*T(u, v), 0)); s.add([c + R @ Vector(p) for p in ((-a, 0, b), (a, 0, b), (a, 0, -b), (-a, 0, -b))], [(0, 1, 2, 3)], 'paper5')
 
 
-surf('tape5', col=(176, 160, 128), rough=.8, photo='rough_linen', pmix=.3, psat=0, tile=.5, grime=.5, drip=0, round=0, ao=.4)
+surf('tape5', col=(176, 160, 128), rough=.8, photo='rough_linen', pmix=.3, psat=0, tile=.5, hd=.001, prough=0, grime=.5, drip=0, round=0, ao=.4)
 
 
 @unit(F, 'Frame', floor=True, dens=fd)
@@ -83,7 +83,7 @@ def _(s):
     for x in xs:
         for y in (.75, 2.35): s.cyl((x, y, f + .10), .075, .07, 'steel5', 'z', 6, caps='top')
     for x in (-4.2, -2.5, -1.0, .7, 2.2, 3.9): s.cyl((x, .33, f + .11), .07, .07, 'steel5', 'z', 6, caps='top')
-    s.decal('pressplate', (-.55, 2.72, f + .095), (.62, .29), only=['brass5'], depth=.03); s.decal('dplus', (-2.05, 2.90, f), (.52, .30), only=['pblue'], depth=.06, k=.95); s.touch((-1.3, 3.3, f), .9, .6, ['pblue']); s.touch((-.2, 5.0, f), .7, .35, ['pblue'])
+    s.decal('pressplate', (-.55, 2.72, f + .095), (1.46, .27), only=['brass5'], depth=.03); s.decal('dplus', (-2.05, 2.92, f), (.36, .20), only=['pblue'], depth=.06, k=.95); s.touch((-1.3, 3.3, f), .9, .6, ['pblue']); s.touch((-.2, 5.0, f), .7, .35, ['pblue'])
 
 
 @unit(F2, 'Tables', floor=True, dens=fd)
@@ -121,7 +121,7 @@ def _(s):
     for x in (-2.1, 1.0): s.box((x, .32, 2.62), (.10, .46, 1.25), 'pcast', .02, skip='y')
     # oil pipe, rag over the frame
     s.tube([(-4.3, 3.02, 1.95), (-4.3, 2.55, 2.10), (-4.0, 2.42, 2.12), (-2.2, 2.42, 2.12), (-1.95, 2.55, 2.10)], .035, 'brass5', 6)
-    s.grid(lambda u, v: (-3.6 + (u - .5) * .9 + .05 * math.sin(v * 9), 3.075 - max(0, abs(v - .42) - .16) * 1.5 + .012, 1.86 + max(-.20, min(.20, (v - .42) * 1.2)) + .02 * math.sin(u * 14) * (abs(v - .42) > .16)), 8, 8, 'rag5', back=True)
+    s.grid(lambda u, v: (-3.6 + (u - .5) * .85 + .04 * math.sin(v * 9) * (abs(v - .42) > .2), (3.085 if abs(v - .42) < .15 else 3.085 - (abs(v - .42) - .15) * 1.7) + .015 * math.sin(u * 8), 1.86 + max(-1, min(1, (v - .42) / .15)) * (.17 + .13 * min(1, max(0, abs(v - .42) - .15) / .12)) + .025 * math.sin(u * 14) * (abs(v - .42) > .2)), 9, 10, 'rag5', back=True)
     # motor on its foot
     mz = 2.95; s.box((MX, .10, mz - .35), (1.3, .20, 1.3), 'pcast', .03, skip='y'); s.lathe((MX, MY, mz - .95), [(0, 0), (.30, 0), (.48, .08), (.52, .16), (.52, .86), (.46, .96), (.16, .98), (.12, 1.0), (.12, 1.04)], 'pblue', 18, axis='z')
     for k in range(9): a = tau * k / 9; s.box((MX + .53 * math.cos(a), MY + .53 * math.sin(a), mz - .44), (.05, .035, .62), 'pblue', rot=RZ(math.degrees(a)))
@@ -258,6 +258,6 @@ if __name__ == '__main__':
     w = [a for a in sys.argv[1:] if a in ('frame', 'move', 'table')]; sys.argv = [a for a in sys.argv if a not in w]
     if 'write' in sys.argv: reset(); writer({})
     else:
-        if not w or 'frame' in w: steps('Press', F, {}, None, margin=.0018)
-        if not w or 'table' in w: steps('PressTable', F2, {}, None, margin=.0018)
-        if not w or 'move' in w: steps('PressMove', M, {'Lever': 1.3, 'Belt': .8}, None, margin=.0018)
+        if not w or 'frame' in w: steps('Press', F, {}, None, margin=.003)
+        if not w or 'table' in w: steps('PressTable', F2, {}, None, margin=.003)
+        if not w or 'move' in w: steps('PressMove', M, {'Lever': 1.3, 'Belt': .8}, None, margin=.003)

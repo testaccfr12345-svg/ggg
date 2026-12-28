@@ -36,7 +36,7 @@ The van stands in the gate then and closes it: nobody comes in from the street, 
 for f, t in [("wiped", "white paint gone, DANIEL & ELENA is seen"), ("backdoor", "back door open (set it after `pick:lock`)"), ("skylight", "roof window open"), ("door_corr door_press door_store", "the inner doors"), ("hack_cam1 hack_cam2", "cameras stand still (`hack:box`)"), ("press", "the press runs. While it is set a step in PRESSROOM is heard 0.35 as far"), ("safe", "safe open, `gun` `book` `envelope` `bag1..3` can be used"), ("dark_house", "**power cut**: all lamps of zone `house` out, the lever of the main switch falls. Say `power house off`. Hanging lamp (zone `lamp`), yard, street and three moon lamps stay"), ("alarm", "**alarm**: five red lamps (they have batteries: also in the dark)"), ("yarddoor", "bar down, steel door STAIRS to BACKYARD open"), ("short", "bar down, door COUNTING to PRESSROOM open"), ("door_paper", "men come out of PAPER"), ("door_west", "men come through the west door of the yard")]:
     o.append(f"|`{f}`|{t}|")
 o.append("""
-**Hanging lamp:** `Lights.Lamp_PL`, pivot = hook under the beam (8, 24.7, -43), 12 long, glass 6.7 over the floor, attribute `Swing` = 1.85 (to and fro). Turning the whole model round its pivot moves shade, glass and light together. Nobody swings it yet: see "Open".
+**Hanging lamp:** `Lights.Lamp_PL`, pivot = hook under the beam (8, 24.7, -43), 12 long, glass 6.7 over the floor, attribute `Swing` = 1.85 (to and fro). Turning the whole model round its pivot moves shade, glass and light together. The mission swings it (`M5_Data.lamp`).
 **Van:** `Moving.Van`, stands at the start in the side street. `vanGate` = its place in the gate (back to the yard): put it at the END of that way while the film of the switch runs, do not drive it. `vanOut` = drive: side street up, left into the front street, past the white front on the driver's side. Seats: SeatD, SeatP, SeatBack, StandBack.
 **After the wrong number:** Extra1 (from FRONT), Extra2 (from PAPER).
 
@@ -70,5 +70,13 @@ for l in L["lamps"]: o.append(f"|{l['id']}|{at(l['pos'])}|{l['zone']}|{l['kind']
 o.append("""
 ## Where the finished models go
 Every grey thing in Props carries the attribute `Model` (for example `m5:PressOld`): size and direction of its box are the place. Fixed points of models/m5: PressOld (-5, 6, -44) front to +x · LampPress hook (8, 24.7, -43) · Skylight middle of the hole (-8, 18, -12) · NameWall foot (-3.6, 7.2, 1) front +z · MainSwitch (7, 10.2, -25) front -z · CameraBox (-22, 10.2, -25.8) front -x · WallPhone (4, 10.3, -70) front -x · CalendarFriday (1.3, 10.7, -62) front -z · ShopFrontWhite foot (-11, 6.35, -79) front -z · DrainPipe foot (19.05, 0, 1) · beams upper side y 26 at z -34 -43 -52.
+""")
+o.append("""## Open
+1. Hanging lamp: the map only hangs it up. `M5_Data.lamp` of the mission swings `Lights.Lamp_PL` round its pivot (its places: marks BigLamp, BigWalk1..6).
+   The script lets Rosa back the van up to the iron door. Here it stands in the gate, 18 studs from that door, so that BACKYARD is part of the way with the bags (STORY_FINAL).
+2. `CLIMB` has no movement of its own: use `place PipeTop` / `place PipeFoot`.
+3. The press does not move, the van has shut back doors for the eye (they do not collide, `Drive.door(car, "RL", 108)` opens them).
+4. Graphics asks zones only by x and z: on the roof it takes the lamps of COUNTING and STAIRS (they hold what is seen from there).
+5. Look: grey. `grey.jpg` = the 8 pictures of the grey state.
 """)
 (H / "README.md").write_text("\n".join(o))

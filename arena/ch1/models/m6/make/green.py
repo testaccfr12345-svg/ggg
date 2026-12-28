@@ -91,7 +91,7 @@ def hedge_piece(name, lo, hi, H, faces, joins, note, pivot, solid, seed, nu=9, n
 TX = 'middle of the foot, long side along x'
 for t, H, w, s0 in (('Low', 3.2, 1.3, 3), ('Tall', 7.0, 1.5, 8)):
     hedge_piece('Hedge' + t, (-5, -w), (5, w), H, 'Zz', 'Xx', 'clipped box hedge, 10 long, %.1f high, %.1f thick. Pieces meet without a gap' % (H, 2 * w), TX, ((0, H / 2, 0), (10, H, 2 * w - .2)), s0, twigs=56 if H < 5 else 90)
-    hedge_piece('Hedge' + t + 'Corner', (-w, -w), (w, w), H, 'XZxz', '', 'corner block: straight pieces come from -x and from -z (middle of the straight piece 5 + %.1f away)' % w, 'middle of the foot', ((0, H / 2, 0), (2 * w - .1, H, 2 * w - .1)), s0 + 1, twigs=22 if H < 5 else 40)
+    hedge_piece('Hedge' + t + 'Corner', (-w, -w), (w, w), H, 'XZ', 'xz', 'corner block: straight pieces come from -x and from -z (middle of the straight piece 5 + %.1f away)' % w, 'middle of the foot', ((0, H / 2, 0), (2 * w - .1, H, 2 * w - .1)), s0 + 1, twigs=22 if H < 5 else 40)
     hedge_piece('Hedge' + t + 'End', (0, -w), (w, w), H, 'XZz', 'x', 'round end, set it where the straight piece stops; turn it for the other end', 'end of the straight piece, on the ground; goes to +x', ((w / 2, H / 2, 0), (w, H, 2 * w - .2)), s0 + 2, twigs=14 if H < 5 else 26)
 # ---- pines
 def trunk(C, path, rad, n=7, rep=5.0):
@@ -100,7 +100,7 @@ def trunk(C, path, rad, n=7, rep=5.0):
         for i in range(n): v0 = .25 * (k % 4); q = [R_[k][i], R_[k + 1][i], R_[k + 1][i + 1], R_[k][i + 1]]; U = [uv('bark', .02 + .96 * a / n, v0 + b) for a, b in ((i, 0), (i, .25), (i + 1, .25), (i + 1, 0))]; C.quad([a for a, _ in q], U, [b for _, b in q])
 def limb(C, a, b, ra, rb, n=4): # bare branch
     d = nz(b - a); x = nz(np.cross(d, V3(0, 1, .01))); y = np.cross(x, d); f = lambda c, q: [(c + x * math.cos(2 * math.pi * i / n) * q + y * math.sin(2 * math.pi * i / n) * q, x * math.cos(2 * math.pi * i / n) + y * math.sin(2 * math.pi * i / n)) for i in range(n + 1)]; A_, B_ = f(a, ra), f(b, rb)
-    for i in range(n): q = [A_[i], A_[i + 1], B_[i + 1], B_[i]]; C.quad([p for p, _ in q], [uv('bark', .3 + .1 * i, .01), uv('bark', .4 + .1 * i, .01), uv('bark', .4 + .1 * i, .24), uv('bark', .3 + .1 * i, .24)], [m for _, m in q])
+    for i in range(n): q = [A_[i], B_[i], B_[i + 1], A_[i + 1]]; C.quad([p for p, _ in q], [uv('bark', .3 + .1 * i, .01), uv('bark', .3 + .1 * i, .24), uv('bark', .4 + .1 * i, .24), uv('bark', .4 + .1 * i, .01)], [m for _, m in q])
 def bough(C, foot, yaw, pitch, l, w, droop, mid, R='spray', roll=0.0, seg=2):
     """a spray of needles, bent downwards, folded along the middle like a low roof"""
     d = V3(math.cos(yaw), 0, math.sin(yaw)); sd = V3(-math.sin(yaw), 0, math.cos(yaw)); p = np.array(foot, float); a = pitch; row = []

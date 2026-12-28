@@ -1,8 +1,9 @@
 -- Map_Church: the small church at the end of Mission 4. All numbers come from maps/Map_Church/layout.json (written by make.py there), this file only knows what a thing looks like.
 -- You arrive in the forecourt (z 28, y -2.4), porch y -0.6, church floor y 0. The way in is the small side door (x 16): it leads into the side aisle with the lamp that wants a coin. -z = altar.
--- A finished model of the kit (ChurchPew, ChurchColumn, ChurchArch, ChurchWindowA..C, ChurchDoor ..) takes the place of the simple one as soon as catalog.json and the asset table know it.
+-- Surfaces: 54_map_church_materials.lua. Own things: assets/files/Church_*.fbx (maps/Map_Church/make/things.py), every mesh is one material (DRESS). The rest comes from the kits of models/money, m4, docks, square, house (M:prop).
 local V, CF, A = Vector3.new, CFrame.new, CFrame.Angles
 local rad = math.rad
+local Tags = game:GetService("CollectionService")
 local L = K.data("layout.json")
 local M = K.map("Map_Church")
 local F = M.F
@@ -10,12 +11,16 @@ for _, n in { "Moving", "Marks", "Areas", "Uses", "Paths" } do
 	F[n] = K.new("Folder", M.map, { Name = n })
 end
 local NO = { CanCollide = false, CanQuery = false }
-local WET, DRY = "M1_ConcreteWet", "M1_ConcreteDry"
 local LOOK = {
-	Lime = { "Concrete", "M1_Plaster", { 214, 208, 190 } }, Ox = { "Concrete", "M1_Plaster", { 134, 84, 72 } }, Blue = { "Concrete", "M1_Plaster", { 112, 128, 140 } },
-	Stone = { "Concrete", DRY, { 176, 170, 158 } }, StoneWet = { "Concrete", WET, { 168, 170, 172 } }, Tile = { "Concrete", DRY, { 150, 122, 106 } }, SlabWet = { "Concrete", "M1_SlabWet" }, AsphaltWet = { "Asphalt", "M1_AsphaltWet" }, BrickGrey = { "Brick", "M1_BrickGrey" },
-	Boards = { "Wood", "HitWood", { 104, 82, 66 } }, Beam = { "Wood", "HitWood", { 84, 64, 50 } }, Oak = { "Wood", "HitWood", { 122, 88, 62 } }, OakDark = { "Wood", "HitWood", { 88, 62, 46 } }, Roof = { "Brick", "HitBrickB", { 84, 62, 56 } },
-	Iron = { "Metal", "HitMetal", { 52, 54, 56 } }, Brass = { "Metal", "HitMetal", { 172, 138, 78 } }, Linen = { "Fabric", "HitFabric", { 206, 200, 184 } }, Red = { "Fabric", "HitFabric", { 104, 40, 38 } }, Green = { "Fabric", "HitFabric", { 66, 84, 66 } },
+	Lime = { "Concrete", "Church_Lime", { 255, 255, 255 } }, Dado = { "Concrete", "Church_Dado", { 255, 255, 255 } }, DadoLine = { "Concrete", "Church_Dado", { 120, 104, 92 } }, Blue = { "Concrete", "Church_Lime", { 170, 188, 198 } },
+	Stone = { "Concrete", "Church_Stone", { 255, 255, 255 } }, Slabs = { "Slate", "Church_Floor", { 200, 196, 192 } }, StoneWet = { "Slate", "Church_Floor", { 176, 180, 186 } }, Cobble = { "Cobblestone", "Church_Cobble", { 255, 255, 255 } },
+	Fresh = { "Concrete", "", { 206, 203, 192 } },
+	Outside = { "Concrete", "Church_Outside", { 255, 255, 255 } }, OutFoot = { "Concrete", "Church_Outside", { 142, 122, 112 } }, SlabWet = { "Concrete", "M1_SlabWet" }, AsphaltWet = { "Asphalt", "M1_AsphaltWet" }, BrickGrey = { "Brick", "M1_BrickGrey" },
+	Boards = { "WoodPlanks", "Church_Boards", { 176, 176, 178 } }, Beam = { "Wood", "Church_Oak", { 176, 176, 178 } }, Oak = { "Wood", "Church_Oak", { 255, 255, 255 } }, OakDark = { "Wood", "Church_Oak", { 190, 180, 172 } }, Roof = { "Slate", "Church_Tiles", { 210, 206, 206 } },
+	Iron = { "Metal", "HitMetal", { 40, 41, 43 } }, Brass = { "Metal", "HitMetal", { 128, 104, 62 } }, Tin = { "Metal", "HitMetal", { 88, 91, 92 } }, Linen = { "Fabric", "HitFabric", { 172, 168, 157 } }, Red = { "Fabric", "HitFabric", { 82, 38, 36 } }, Card = { "Cardboard", "HitCardboard", { 164, 138, 106 } }, Bag = { "Fabric", "HitFabric", { 168, 146, 114 } },
+	-- plain ones: too small for a picture
+	Sand = { "Sand", "", { 112, 102, 86 } }, Wax = { "SmoothPlastic", "", { 214, 202, 172 } }, Wick = { "SmoothPlastic", "", { 24, 20, 18 } }, Dark = { "SmoothPlastic", "", { 18, 18, 19 } }, Paper = { "SmoothPlastic", "", { 206, 202, 188 } }, Leaf = { "SmoothPlastic", "", { 70, 86, 62 } }, Ivory = { "SmoothPlastic", "", { 192, 184, 160 } },
+	PaperRed = { "SmoothPlastic", "", { 74, 36, 33 } }, PaperGreen = { "SmoothPlastic", "", { 62, 84, 66 } }, Honey = { "SmoothPlastic", "", { 140, 92, 36 } }, Bread = { "Sandstone", "", { 142, 100, 62 } }, Onion = { "SmoothPlastic", "", { 150, 104, 62 } }, Jar = { "Glass", "", { 190, 204, 200 } }, Water = { "SmoothPlastic", "", { 38, 44, 50 } }, StoneStep = { "Slate", "Church_Floor", { 205, 205, 205 } },
 }
 local function finish(p, look)
 	local l = LOOK[look]
@@ -24,8 +29,7 @@ local function finish(p, look)
 end
 -- one part of a thing, seen from the place `at` of the thing
 local function piece(host, at, size, cf, look, o)
-	local p = finish(M:part(size, at * (typeof(cf) == "Vector3" and CF(cf) or cf), { 255, 255, 255 }, "SmoothPlastic", host, o), look)
-	return p
+	return finish(M:part(size, at * (typeof(cf) == "Vector3" and CF(cf) or cf), { 255, 255, 255 }, "SmoothPlastic", host, o), look)
 end
 local function round(host, at, d, h, x, y, z, look, o) -- standing cylinder, y = its foot
 	local p = piece(host, at, V(h, d, d), CF(x, y + h / 2, z) * A(0, 0, math.pi / 2), look, o or NO)
@@ -44,9 +48,71 @@ local function solid(host, at, size, cf, material) -- what stops feet and bullet
 	p:SetAttribute("Surface", true)
 	return p
 end
-local catalog = K.data("catalog.json")
-local function kit(name) -- is the finished model there
-	return name and catalog[name] ~= nil and K.has(name)
+local THIN = { Paper = true, Linen = true, Blue = true, Leaf = true } -- open sheets: seen from both sides
+local SHADOW = { Oak = true, OakDark = true, Stone = true, Lime = true }
+local function own(name, at, host, tint) -- one of the things only this church has
+	local m = K.model("Church_" .. name)
+	for _, p in m:GetChildren() do
+		finish(p, p.Name)
+		p.CastShadow, p.DoubleSided = SHADOW[p.Name] == true, THIN[p.Name] == true
+		p.Transparency = if p.Name == "Jar" then 0.55 else 0
+		if p.Name == "Water" then
+			p.Reflectance = 0.25
+		end
+		M.meshes += 1
+	end
+	m.WorldPivot = CF()
+	m:PivotTo(at)
+	m.Name, m.Parent = name, host or F.Props
+	return m
+end
+-- a model of a kit. While its pictures are not there yet the surfaces of this church lie on it
+local CLAD = { MN_ChurchWood = "Oak", MN_ChurchStone = "Lime", MN_ChurchDoor = "Oak", MN_ChurchSmall = "Brass" }
+local CLADMESH = { Cloth = "Linen", CurtainL = "Red", CurtainR = "Red", Bell = "Brass", Clapper = "Iron", Yoke = "OakDark" }
+local function kit(name, at, o)
+	local m = M:prop(name, at, o)
+	local about = K.about(name).meshes
+	for _, p in m:GetDescendants() do
+		if p:IsA("MeshPart") and string.sub(p.Name, 1, 5) == "Flame" then -- flames are ours, see candles
+			p:Destroy()
+			continue
+		end
+		local e = p:IsA("MeshPart") and about[p.Name]
+		if e and e.set and not K.has(e.set .. "_C") and not (o and o.skin) and (CLADMESH[p.Name] or CLAD[e.set]) then
+			p:ClearAllChildren()
+			p.TextureID = ""
+			finish(p, CLADMESH[p.Name] or CLAD[e.set])
+		end
+	end
+	if o and o.tint then
+		for _, p in m:GetDescendants() do
+			if p:IsA("SurfaceAppearance") then
+				p.Color = Color3.fromRGB(table.unpack(o.tint))
+			end
+		end
+	end
+	return m
+end
+-- dirt, wear, paper: a picture with alpha on an invisible sheet. `at` = its middle, LookVector = away from the wall, tile = studs one picture covers sideways (else one picture for the whole sheet)
+local dirt = K.new("Folder", F.Fx, { Name = "Dirt" })
+local function stain(picture, at, w, h, o)
+	o = o or {}
+	local p = M:part(V(w, h, 0.02), at, { 255, 255, 255 }, "SmoothPlastic", o.host or dirt, { Name = "Stain", Transparency = 1, CanCollide = false, CanQuery = false })
+	local d = K.new(if o.tile then "Texture" else "Decal", nil, { Name = picture, Face = Enum.NormalId.Front, Texture = K.url("Church_" .. picture), Transparency = o.clear or 0, Color3 = o.color and Color3.fromRGB(table.unpack(o.color)) or Color3.new(1, 1, 1) })
+	if o.tile then
+		d.StudsPerTileU, d.StudsPerTileV = o.tile, o.high or h
+		d.OffsetStudsU = o.shift or 0
+	end
+	d.Parent = p
+	return p
+end
+local up = 0
+local function lying(picture, x, y, z, w, h, o) -- on the floor; h along z, o.yaw turns it. Every sheet a hair higher than the one before
+	up = (up + 1) % 9
+	return stain(picture, CF(x, y + 0.02 + up * 0.003, z) * A(0, rad(o and o.yaw or 0), 0) * A(math.pi / 2, 0, 0), w, h, o)
+end
+local function under(x, y, z, w, d, yaw) -- the shadow a thing stands on
+	return lying("Blob", x, y, z, w * 1.45, d * 1.45, { yaw = yaw, clear = 0.15 })
 end
 
 -- ===== walls, floors, stairs
@@ -83,214 +149,105 @@ for _, b in L.bars do -- timber of the roof, square
 	finish(M:part(V(b[4], b[4], d.Magnitude), CFrame.lookAt((a + e) / 2, e, math.abs(d.Unit.Y) > 0.99 and Vector3.xAxis or Vector3.yAxis), { 255, 255, 255 }, "Wood", "Buildings", { Name = b[1], CanCollide = false, CanQuery = false }), b[5])
 end
 
--- ===== arcade
+-- ===== arcade: columns and arches of the church kit; the painted foot goes on round every column
 for _, c in L.columns do
 	local at = CF(c[1], c[2], c[3])
-	if kit("ChurchColumn") then
-		M:put("ChurchColumn", at, { folder = "Buildings" })
-		continue
+	local m = kit("ChurchColumn", at, { folder = "Buildings" })
+	if not K.has("MN_ChurchStone_C") then
+		round(m, at, 2.115, 2.4, 0, 1.02, 0, "Dado")
+		round(m, at, 2.14, 0.1, 0, 3.4, 0, "DadoLine")
 	end
-	local m = thing("Column", nil, "Buildings")
-	piece(m, at, V(2.7, 0.5, 2.7), V(0, 0.25, 0), "Ox")
-	round(m, at, 2.5, 0.53, 0, 0.5, 0, "Ox")
-	round(m, at, 2.06, 2.37, 0, 1.03, 0, "Ox")
-	round(m, at, 1.98, 6.65, 0, 3.4, 0, "Lime")
-	round(m, at, 2.3, 0.25, 0, 10.05, 0, "Stone")
-	piece(m, at, V(2.8, 0.42, 2.8), V(0, 10.79, 0), "Stone", NO)
-	round(m, at, 2.5, 0.35, 0, 10.3, 0, "Stone")
-	piece(m, at, V(2.96, 0.45, 2.96), V(0, 11.225, 0), "Stone", NO)
-	solid(m, at, V(1.9, 11, 1.9), V(0, 5.5, 0), "Concrete")
+	under(c[1], 0, c[3], 2.9, 2.9)
 end
-local R0, R1 = 4.05, 4.8 -- opening and outer edge of the ring, wall over it 5.6 high
+local R0, R1 = 4.05, 4.8
 for _, a in L.arches do
 	local at = CF(a[1], a[2], a[3]) * A(0, rad(a[4]), 0)
-	if a[5] and kit("ChurchArch") then
-		M:put("ChurchArch", at, { folder = "Buildings" })
-		continue
-	end
-	local m = thing("Arch", nil, "Buildings")
-	local cuts = { 5.5, 4.05, 3.8, 3.3, 2.7, 2.0, 1.1, 0 }
-	for i = 1, a[5] and #cuts - 1 or 0 do -- the wall over the round opening, in slices behind the ring
-		local out, into = cuts[i], cuts[i + 1]
-		local foot = i == 1 and 0 or math.sqrt(math.max(0, R0 ^ 2 - into ^ 2)) + 0.08
-		for _, s in { -1, 1 } do
-			local p = piece(m, at, V(out - into, 5.6 - foot, 1.9), V(s * (out + into) / 2, foot + (5.6 - foot) / 2, 0), "Lime", { CastShadow = true })
-			p:SetAttribute("Surface", true)
+	if a[5] then
+		kit("ChurchArch", at, { folder = "Buildings" })
+	else -- blind arch over the big door, outside
+		local m, n = thing("Arch", nil, "Buildings"), 11
+		for i = 0, n - 1 do
+			local t = math.pi * (i + 0.5) / n
+			local r = (R0 + R1) / 2
+			piece(m, at, V(R1 - R0 + (i % 2) * 0.14, 2 * R1 * math.tan(math.pi / n / 2) - 0.02, 2.1 + (i % 2) * 0.05), CF(math.cos(t) * r, math.sin(t) * r, 0) * A(0, 0, t), "Stone", NO)
 		end
-	end
-	local n = 14
-	for i = 0, n - 1 do -- stones of the ring
-		local t = math.pi * (i + 0.5) / n
-		local r = (R0 + R1) / 2
-		piece(m, at, V(R1 - R0, 2 * R1 * math.tan(math.pi / n / 2) + 0.02, 2.1 + (i % 2) * 0.05), CF(math.cos(t) * r, math.sin(t) * r, 0) * A(0, 0, t), "Stone", NO)
 	end
 end
 
--- ===== windows: glass 3.44 x 11 with a round top in the middle of the wall
-local GLASS = { A = { 214, 186, 140 }, B = { 140, 178, 188 }, C = { 188, 160, 158 } }
+-- ===== windows: old pale glass in the stone frames of the kit. Left = moon behind it
 for _, w in L.windows do
 	local at = CF(w[1], w[2], w[3]) * A(0, rad(w[4]), 0)
-	if kit("ChurchWindow" .. w[5]) then
-		M:put("ChurchWindow" .. w[5], at, { folder = "Buildings" })
-		continue
+	local m = kit("ChurchWindow" .. w[5], at, { folder = "Buildings", skin = { MN_ChurchGlass = "Church_Glass" }, name = "Window" })
+	local frame, glass = m:FindFirstChild("Frame"), m:FindFirstChild("Glass")
+	if frame and not K.has("MN_ChurchStone_C") then
+		frame:ClearAllChildren()
+		frame.TextureID = ""
+		finish(frame, "Stone")
 	end
-	local m = thing("Window", nil, "Buildings")
-	local moon = w[6] and 1 or 0.62
-	local c = GLASS[w[5]]
-	local col = Color3.fromRGB(c[1] * 0.42 * moon, c[2] * 0.52 * moon, c[3] * 0.72 * moon) -- night behind it
-	for k, s in { { 3.44, 9.28, 4.64 }, { 3.1, 0.75, 9.66 }, { 2.4, 0.5, 10.28 }, { 1.4, 0.45, 10.72 } } do
-		local g = M:part(V(s[1], s[2], 0.08), at * CF(0, s[3], 0), col, "Neon", m, { Name = "Glass", Transparency = 0.25, CanCollide = k == 1 })
-		g.CollisionGroup = "Default"
+	local a = glass:FindFirstChildOfClass("SurfaceAppearance")
+	glass.CastShadow = false
+	if a then
+		pcall(function()
+			a.EmissiveStrength = w[6] and L.glass.moon or L.glass.dark
+		end)
+		a.Color = w[6] and Color3.fromRGB(238, 238, 236) or Color3.fromRGB(110, 118, 130)
 	end
-	for _, x in { -0.58, 0.58 } do -- lead
-		piece(m, at, V(0.09, 10.7, 0.2), V(x, 5.35, 0), "Iron", NO)
-	end
-	for i = 1, 6 do
-		piece(m, at, V(3.44, 0.07, 0.2), V(0, i * 1.55, 0), "Iron", NO)
-	end
-	for _, z in { 0.62, -0.62 } do -- stone around it, both sides
-		piece(m, at, V(5, 0.44, 0.7), V(0, -0.2, z), "Stone", NO)
-		for _, x in { -2.02, 2.02 } do
-			piece(m, at, V(0.62, 9.3, 0.36), V(x, 4.64, z), "Stone", NO)
-		end
-		for i = 0, 8 do
-			local t = math.pi * (i + 0.5) / 9
-			piece(m, at, V(0.62, 0.83, 0.36), CF(math.cos(t) * 2.02, 9.28 + math.sin(t) * 2.02, z) * A(0, 0, t), "Stone", NO)
-		end
-	end
+	-- rain that comes in under the sill
+	local face = w[1] < 0 and 0.68 or -0.68
+	stain("Leak", CFrame.lookAt(V(w[1] + face, w[2] - 3.4, w[3]), V(w[1] + face * 3, w[2] - 3.4, w[3])), 5, 6, { clear = 0.12 })
 end
 
--- ===== pews: they look to the altar
-for _, p in L.pews do
-	local at = CF(p[1], p[2], p[3]) * A(0, math.pi, 0)
-	if kit("ChurchPew") then
-		M:put("ChurchPew", at, { name = "Pew" .. p[4] })
-		continue
-	end
-	local m = thing("Pew" .. p[4])
-	piece(m, at, V(9.6, 0.12, 1.42), CF(0, 1.44, 0.12) * A(rad(2.5), 0, 0), "Oak", NO)
-	piece(m, at, V(9.6, 0.36, 0.08), V(0, 1.2, 0.62), "Oak", NO)
-	piece(m, at, V(9.6, 0.82, 0.1), CF(0, 1.92, -0.66) * A(rad(-9.6), 0, 0), "Oak", NO)
-	piece(m, at, V(9.6, 0.82, 0.1), CF(0, 2.77, -0.8) * A(rad(-9.6), 0, 0), "Oak", NO)
-	piece(m, at, V(9.6, 0.16, 0.28), CF(0, 3.28, -0.9) * A(rad(-9.6), 0, 0), "Oak", NO)
-	piece(m, at, V(9.6, 0.06, 0.34), V(0, 2.3, -0.96), "OakDark", NO) -- shelf for the song books
-	piece(m, at, V(9.2, 0.13, 0.52), V(0, 0.74, -1.36), "Red", NO) -- kneeler of the row behind
-	for _, x in { -4.88, 4.88 } do
-		piece(m, at, V(0.22, 1.5, 2), V(x, 0.75, 0), "OakDark", NO)
-		piece(m, at, V(0.24, 0.3, 1.5), CF(x, 1.75, 0.1) * A(rad(6), 0, 0), "OakDark", NO)
-		piece(m, at, V(0.22, 2.1, 0.62), CF(x, 2.45, -0.74) * A(rad(-9.6), 0, 0), "OakDark", NO)
-	end
-	solid(m, at, V(10, 3.5, 0.55), V(0, 1.75, -0.8))
-	solid(m, at, V(10, 1.5, 1.5), V(0, 0.75, 0.12))
+-- ===== pews: they look to the altar. What people left on them
+for i, p in L.pews do
+	kit("ChurchPew", CF(p[1], p[2], p[3]) * A(0, math.pi, 0), { name = "Pew" .. p[4], pose = if i % 5 == 2 then { Kneeler = 1 } else nil })
+	lying("Blob", p[1], 0, p[3], 12.4, 3.4, { clear = 0.25 })
+end
+for _, b in L.books do
+	own("Book", CF(b[1], b[2], b[3]) * A(0, rad(b[4]), 0))
 end
 
 -- ===== single things
 local MAKE = {}
 function MAKE.Altar(m, at)
-	piece(m, at, V(7, 0.16, 2.7), V(0, 3.27, 0), "Oak", NO)
-	for _, x in { -3.1, 3.1 } do
-		piece(m, at, V(0.4, 3.2, 2.4), V(x, 1.6, 0), "OakDark", NO)
+	kit("ChurchAltar", at, { folder = m })
+	for _, x in { -2.6, 2.6 } do
+		kit("AltarCandle", at * CF(x, 3.38, 0), { folder = m })
 	end
-	piece(m, at, V(7.2, 0.06, 2.9), V(0, 3.38, 0), "Linen", NO)
-	piece(m, at, V(7.2, 1.5, 0.06), V(0, 2.63, 1.46), "Linen", NO)
-	piece(m, at, V(1.9, 1.9, 0.08), V(0, 2.45, 1.52), "Green", NO)
-	solid(m, at, V(7.1, 3.4, 2.9), V(0, 1.7, 0))
 end
-function MAKE.SideAltar(m, at) -- a table against the wall, a jug with white paper flowers, a shallow round niche behind
-	piece(m, at, V(2.6, 3.2, 6.4), V(0.15, 1.6, 0), "Stone")
-	piece(m, at, V(3, 0.3, 7), V(0, 3.35, 0), "Stone")
-	piece(m, at, V(0.06, 0.8, 5.6), V(-1.52, 2.9, 0), "Linen", NO)
-	piece(m, at, V(2.9, 0.05, 5.6), V(0, 3.52, 0), "Linen", NO)
-	piece(m, at, V(0.12, 5.6, 4.4), V(1.45, 6.6, 0), "Blue", NO)
-	for i = 0, 8 do
-		local t = math.pi * (i + 0.5) / 9
-		piece(m, at, V(0.4, 0.94, 0.5), CF(1.35, 9.4 + math.sin(t) * 2.4, math.cos(t) * 2.4) * A(-t, 0, 0), "Stone", NO)
-	end
-	round(m, at, 4.4, 0.12, 0, 0, 0, "Blue", NO).CFrame = at * CF(1.45, 9.4, 0)
-	for _, z in { -2.4, 2.4 } do
-		piece(m, at, V(0.4, 5.8, 0.5), V(1.35, 6.5, z), "Stone", NO)
-	end
-	round(m, at, 0.8, 0.9, 0.5, 3.55, 0, "Ox")
-	round(m, at, 0.45, 0.4, 0.5, 4.45, 0, "Ox")
-	for i = 1, 9 do
-		local t = i * 2.4
-		local p = piece(m, at, V(0.42, 0.34, 0.42), V(0.5 + math.cos(t) * 0.12 * (i ^ 0.5) * 1.3, 5.25 + (9 - i) * 0.07, math.sin(t) * 0.2 * (i ^ 0.5) * 1.3), "Linen", NO)
-		p.Shape = Enum.PartType.Ball
-		p.Size = V(0.42, 0.42, 0.42)
-	end
-	for _, z in { -2.1, 2.1 } do
-		round(m, at, 0.4, 0.5, 0.4, 3.55, z, "Brass")
-		round(m, at, 0.18, 1.1, 0.4, 4.05, z, "Linen")
-	end
+function MAKE.SideAltar(m, at) -- a table of stone against the wall, paper flowers in a jug, a shallow round niche in blue
+	own("SideAltar", at, m)
+	solid(m, at, V(2.6, 3.4, 7), V(0.1, 1.7, 0), "Concrete")
+	solid(m, at, V(0.8, 8, 7), V(1.1, 7, 0), "Concrete")
 end
 function MAKE.CandleStand(m, at) -- three rows, each one step higher
-	for i, x in { -1.1, -0.15, 0.8 } do
-		local y = 2.7 + (i - 1) * 0.55
-		piece(m, at, V(0.9, 0.08, 7.5), V(x, y, 0), "Iron", NO)
-		piece(m, at, V(0.05, 0.18, 7.5), V(x - 0.45, y + 0.06, 0), "Iron", NO)
-		for _, z in { -3.6, 3.6 } do
-			piece(m, at, V(0.12, y, 0.12), V(x, y / 2, z), "Iron", NO)
-		end
-	end
-	piece(m, at, V(0.08, 0.1, 7.3), V(0.8, 0.5, 0), "Iron", NO)
-	piece(m, at, V(1.9, 0.1, 0.1), V(-0.15, 0.5, 3.6), "Iron", NO)
-	piece(m, at, V(1.9, 0.1, 0.1), V(-0.15, 0.5, -3.6), "Iron", NO)
-	piece(m, at, V(0.6, 0.8, 0.9), V(-1.2, 1.9, 2.6), "Iron", NO)
-	solid(m, at, V(2.9, 3.8, 7.5), V(-0.1, 1.9, 0), "Metal")
+	own("Candles", at, m)
+	solid(m, at, V(7.6, 3.4, 3), V(0, 1.7, 0.1), "Metal")
+	solid(m, at, V(7.6, 1.6, 1.4), V(0, 4.2, -0.7), "Metal")
 end
-function MAKE.CoinBox(m, at) -- a stone pillar of its own, the box on its front, the lamp hangs before it on an arm
+function MAKE.CoinBox(m, at) -- a stone pillar of its own, the box on its front, over it the lamp on its arm
 	piece(m, at, V(2.1, 0.9, 2.1), V(0, 0.45, 0), "Stone")
-	piece(m, at, V(1.5, 11.4, 1.5), V(0, 6.6, 0), "Stone")
-	piece(m, at, V(2, 0.5, 2), V(0, 12.5, 0), "Stone", NO)
-	piece(m, at, V(1, 1.3, 0.55), V(0, 3.75, 0.95), "Green", NO).Material = Enum.Material.Metal
-	piece(m, at, V(1.1, 0.1, 0.62), V(0, 4.45, 0.95), "Iron", NO)
-	piece(m, at, V(0.4, 0.5, 0.04), V(0, 3.95, 1.24), "Brass", NO)
-	piece(m, at, V(0.05, 0.28, 0.03), V(0, 3.98, 1.27), "Iron", NO).Color = Color3.fromRGB(8, 8, 8) -- the slot
-	piece(m, at, V(0.5, 0.3, 0.12), V(0, 3.3, 1.25), "Iron", NO)
-	piece(m, at, V(0.12, 6.7, 0.12), V(0.2, 7.8, 0.8), "Iron", NO) -- cable to the lamp
+	piece(m, at, V(1.5, 11.4, 1.5), V(0, 6.6, 0), "Lime")
+	piece(m, at, V(1.56, 2.5, 1.56), V(0, 2.15, 0), "Dado", NO)
+	piece(m, at, V(1.8, 0.24, 1.8), V(0, 11.9, 0), "Stone", NO)
+	piece(m, at, V(2.1, 0.42, 2.1), V(0, 12.23, 0), "Stone", NO)
+	kit("CoinBox", at * CF(0, 3.1, 0.76), { folder = m })
+	piece(m, at, V(0.12, 3.2, 0.12), V(-0.02, 8.6, 0.84), "Iron", NO) -- its pipe goes on to the lamp
+	stain("Soot", at * CF(0, 9.2, 0.77) * A(0, math.pi, 0), 1.46, 4, { host = m, clear = 0.45 })
+	under(at.X, 0, at.Z, 2.1, 2.1)
 end
-function MAKE.CoinLamp(m, at) -- shade on an arm from the pillar. What glows hangs in Lights.Lamp_K1
-	piece(m, at, V(0.16, 0.16, 3), V(0.7, 1, -1.4), "Iron", NO)
-	piece(m, at, V(0.12, 0.12, 2.2), CF(0.7, 0.2, -2.1) * A(rad(45), 0, 0), "Iron", NO)
-	piece(m, at, V(0.8, 0.14, 0.14), V(0.35, 1, 0), "Iron", NO)
-	piece(m, at, V(0.1, 0.8, 0.1), V(0, 0.7, 0), "Iron", NO)
-	round(m, at, 0.7, 0.35, 0, 0.32, 0, "Green")
-	round(m, at, 1.3, 0.22, 0, 0.12, 0, "Green")
-	round(m, at, 1.8, 0.18, 0, -0.06, 0, "Green")
-	round(m, at, 0.5, 0.3, 0, -0.34, 0, "Linen").Color = Color3.fromRGB(70, 68, 62) -- the dark bulb
+function MAKE.CoinLamp(m, at) -- the glowing glass hangs in Lights.Lamp_K1 (goes out with the coin), the dark one stays
+	kit("AltarSpot", at, { folder = m, scale = 2.4, name = "Shade" })
+	round(m, at * CF(0, -0.85, 0.02) * A(math.pi / 2, 0, 0), 1.5, 0.1, 0, 0, 0, "Iron")
 end
-function MAKE.Confession(m, at) -- three parts, the middle with a door, curtains at the sides
-	piece(m, at, V(10.8, 8.2, 0.2), V(0, 4.1, -1.65), "OakDark")
-	for _, x in { -5.3, -1.75, 1.75, 5.3 } do
-		piece(m, at, V(0.24, 8.2, 3.4), V(x, 4.1, 0), "OakDark")
-		piece(m, at, V(0.44, 8.2, 0.3), V(x, 4.1, 1.62), "Oak", NO)
-	end
-	piece(m, at, V(11, 1, 0.35), V(0, 8, 1.6), "Oak", NO)
-	piece(m, at, V(11.4, 0.35, 3.9), V(0, 8.6, 0.05), "Oak", NO)
-	piece(m, at, V(10.4, 0.25, 3.3), V(0, 8.9, 0), "OakDark", NO)
-	piece(m, at, V(3.1, 3.2, 0.16), V(0, 1.9, 1.6), "Oak")
-	piece(m, at, V(3.1, 0.3, 0.16), V(0, 7.3, 1.6), "Oak", NO)
-	for i = -3, 3 do
-		piece(m, at, V(0.1, 3.7, 0.08), V(i * 0.42, 5.3, 1.6), "Oak", NO)
-	end
-	for _, x in { -3.5, 3.5 } do
-		for i = 0, 6 do
-			piece(m, at, V(0.44, 6.4, 0.16), CF(x - 1.35 + i * 0.45, 4.2, 1.45 + (i % 2) * 0.16) * A(0, rad(i % 2 == 0 and 18 or -18), 0), "Red", NO)
-		end
-	end
-	solid(m, at, V(10.8, 8.4, 3.3), V(0, 4.2, 0))
+function MAKE.Confession(m, at)
+	kit("ConfessionBox", at, { folder = m })
+	under(at.X, 0, at.Z, 11.4, 4)
 end
-function MAKE.Organ(m, at) -- small harmonium, looks to the side
-	piece(m, at, V(5, 2.6, 2), V(0, 1.4, -1.6), "OakDark")
-	piece(m, at, V(5.2, 0.16, 2.6), V(0, 2.75, -1.4), "Oak", NO)
-	piece(m, at, V(5, 2, 0.9), V(0, 3.8, -2.1), "OakDark")
-	piece(m, at, V(5.3, 0.16, 1.2), V(0, 4.85, -2.1), "Oak", NO)
-	piece(m, at, V(4, 0.1, 0.6), V(0, 2.88, -0.5), "Linen", NO)
-	piece(m, at, V(2.8, 0.2, 1.1), V(0, 1.6, 1.4), "Oak", NO)
-	for _, x in { -1.2, 1.2 } do
-		piece(m, at, V(0.2, 1.5, 0.9), V(x, 0.75, 1.4), "OakDark", NO)
-	end
-	solid(m, at, V(2.8, 1.7, 1.1), V(0, 0.85, 1.4))
+function MAKE.Organ(m, at)
+	own("Harmonium", at, m)
+	solid(m, at, V(5, 5.3, 2.2), V(0, 2.65, -1.6))
+	solid(m, at, V(2.9, 1.7, 1.1), V(0, 0.85, 1.55))
+	under(at.X, 0, at.Z, 5.4, 4.6)
 end
 function MAKE.GalleryDoor(m, at) -- to the gallery stairs, shut
 	piece(m, at, V(0.35, 7.6, 4.4), V(0.1, 3.8, 0), "OakDark", NO)
@@ -302,120 +259,86 @@ function MAKE.GalleryDoor(m, at) -- to the gallery stairs, shut
 	end
 	round(m, at, 0.24, 0.24, 0.5, 3.3, 1.3, "Brass")
 end
-function MAKE.FoodShelf(m, at) -- what people leave for people: shelf along the wall
-	for _, y in { 0.5, 2.3, 4.1, 5.9 } do
-		piece(m, at, V(1.7, 0.14, 6), V(0, y, 0), "Oak", NO)
-	end
-	for _, z in { -2.9, 0, 2.9 } do
-		piece(m, at, V(1.7, 6.2, 0.16), V(0, 3.1, z), "OakDark", NO)
-	end
-	for i = 0, 22 do
-		local s = i % 3
-		local y = ({ 0.57, 2.37, 4.17 })[s + 1]
-		local z = -2.6 + math.floor(i / 3) * 0.72
-		if i % 5 == 4 then
-			piece(m, at, V(0.9, 0.7, 0.6), V(0.1, y + 0.35, z), "Linen", NO)
-		else
-			round(m, at, 0.46, 0.62 + (i % 4) * 0.08, 0.2 - (i % 2) * 0.3, y, z, ({ "Red", "Green", "Brass" })[i % 3 + 1])
-		end
-	end
-	solid(m, at, V(1.8, 6.2, 6), V(0, 3.1, 0))
+function MAKE.FoodShelf(m, at) -- what people leave for people
+	own("FoodShelf", at, m)
+	solid(m, at, V(1.8, 6.2, 6.2), V(0, 3.1, 0))
+	under(at.X, 0, at.Z, 2, 6.4)
 end
 function MAKE.Bucket(m, at) -- the roof leaks here
-	round(m, at, 1.5, 1.4, 0, 0, 0, "Iron")
-	round(m, at, 1.35, 0.03, 0, 1.38, 0, "Blue")
-	piece(m, at, V(2.4, 0.05, 2.2), CF(0.1, 0.03, 0.1) * A(0, 0.4, 0), "Linen", NO).Color = Color3.fromRGB(120, 116, 108)
+	own("Bucket", at, m)
+	lying("Pool", at.X, 0, at.Z, 4.4, 4, { clear = 0.2 })
 	solid(m, at, V(1.4, 1.4, 1.4), V(0, 0.7, 0), "Metal")
 end
-function MAKE.FloorCandle(m, at)
-	round(m, at, 1.2, 0.2, 0, 0, 0, "Brass")
-	round(m, at, 0.26, 4, 0, 0.2, 0, "Brass")
-	round(m, at, 0.72, 0.12, 0, 4.18, 0, "Brass")
-	solid(m, at, V(0.6, 4.4, 0.6), V(0, 2.2, 0), "Metal")
+function MAKE.Ladder(m, at) -- the wall is being limed again
+	own("Ladder", at, m)
+	solid(m, at, V(2, 6.7, 2.6), V(0, 3.35, -0.3))
+	lying("Worn", at.X, 0, at.Z, 5, 5, { clear = 0.1 })
+end
+function MAKE.Umbrella(m, at)
+	own("Umbrella", at, m)
+end
+function MAKE.Rope(m, at) -- the rope of the bell comes through the gallery, its end is tied up so that nobody trips
+	for i, q in { { 0, 11, 0, 0.1, 5.6, 0.05 }, { 0.1, 5.6, 0.05, -0.16, 4.1, 0.3 }, { -0.16, 4.1, 0.3, 0.02, 4.9, 0.42 } } do
+		M:bar(at * V(q[1], q[2], q[3]), at * V(q[4], q[5], q[6]), 0.15, { 134, 116, 88 }, "Fabric", m)
+	end
+	local b = piece(m, at, V(0.4, 0.5, 0.4), V(0.06, 5.2, 0.2), "Linen", NO)
+	b.Shape, b.Size, b.Color = Enum.PartType.Ball, V(0.46, 0.46, 0.46), Color3.fromRGB(112, 60, 52)
+end
+function MAKE.Tree(m, at)
+	kit("Sq_TreeOrange", at * CF(0, 0.45, 0), { folder = m })
+	for i = 0, 9 do -- ring of stones that do not match
+		local t = i * math.pi / 5
+		piece(m, at, V(1.6, 0.6 + (i % 3) * 0.08, 0.7), CF(math.cos(t) * 2.5, 0.3, math.sin(t) * 2.5) * A(0, -t + math.pi / 2 + (i % 2) * 0.06, 0), "Stone", {}).Color = Color3.fromRGB(150, 154, 156)
+	end
+	round(m, at, 4.9, 0.42, 0, 0, 0, "Sand", {}).Color = Color3.fromRGB(52, 44, 38)
+	kit("Sq_Litter", at * CF(3.6, 0.03, 2) * A(0, 0.7, 0), { folder = m })
+end
+function MAKE.Board(m, at) -- under a little roof of its own
+	piece(m, at, V(4.9, 3.5, 0.2), V(0, 5, 0.1), "Oak", NO)
+	for _, x in { -2.45, 2.45 } do
+		piece(m, at, V(0.16, 3.8, 0.4), V(x, 5, 0.2), "OakDark", NO)
+	end
+	piece(m, at, V(5.4, 0.12, 1.1), CF(0, 6.98, 0.45) * A(rad(16), 0, 0), "OakDark", NO)
+	piece(m, at, V(5.06, 0.16, 0.4), V(0, 3.2, 0.2), "OakDark", NO)
 end
 function MAKE.Bench(m, at)
-	for i = 0, 2 do
-		piece(m, at, V(5.8, 0.14, 0.42), V(0, 1.4, -0.4 + i * 0.5), "Oak", NO)
-		piece(m, at, V(5.8, 0.4, 0.12), CF(0, 1.95 + i * 0.5, -0.8 - i * 0.08) * A(rad(-10), 0, 0), "Oak", NO)
-	end
-	for _, x in { -2.6, 2.6 } do
-		piece(m, at, V(0.2, 1.4, 1.5), V(x, 0.7, 0), "Iron", NO)
-	end
-	solid(m, at, V(5.8, 1.5, 1.6), V(0, 0.75, 0))
-	solid(m, at, V(5.8, 1.7, 0.4), V(0, 2.2, -0.95))
-end
-function MAKE.Tree(m, at) -- old orange tree in a ring of stones
-	round(m, at, 5.4, 0.7, 0, 0, 0, "StoneWet", {})
-	round(m, at, 0.9, 6, 0, 0.6, 0, "Beam", {})
-	for i, c in { { 0, 8.6, 0, 6 }, { 2.2, 7.6, 1, 4.4 }, { -2, 7.9, -1.2, 4.6 }, { 0.6, 7.4, -2.2, 4 }, { -1.2, 7.2, 2, 4 } } do
-		local p = M:part(V(c[4], c[4], c[4]), at * CF(c[1], c[2], c[3]), { 34 + i * 2, 50 + i * 3, 40 }, "Fabric", m, { CanCollide = false, CanQuery = false, Name = "Leaves" })
-		p.Shape = Enum.PartType.Ball
-	end
-end
-function MAKE.Board(m, at)
-	piece(m, at, V(4.4, 3.2, 0.2), V(0, 5, 0.1), "OakDark", NO)
-	piece(m, at, V(4.8, 0.3, 0.7), V(0, 6.8, 0.3), "Beam", NO)
-	for i, p in { { -1.3, 5.6, 1.2, 1.5 }, { 0.2, 5.3, 1, 1.3 }, { 1.4, 5.7, 0.9, 1.2 }, { -1, 4.1, 0.9, 0.9 }, { 0.9, 4.2, 1.5, 0.9 } } do
-		piece(m, at, V(p[3], p[4], 0.03), CF(p[1], p[2], 0.23) * A(0, 0, rad(i % 2 == 0 and 2 or -1.5)), "Linen", NO)
-	end
+	kit("Sq_Bench", at, { folder = m })
+	under(at.X, at.Y, at.Z, 5.8, 2.3)
 end
 function MAKE.Folder(m, at)
-	piece(m, at, V(1.2, 0.05, 1.5), V(0, 0.03, 0), "Oak", NO).Color = Color3.fromRGB(150, 128, 92)
-	piece(m, at, V(1.1, 0.02, 1.4), CF(0.06, 0.06, 0.03) * A(0, 0.03, 0), "Linen", NO)
+	local f = kit("It_Folder", at, { folder = m })
+	for _, p in f:GetDescendants() do
+		if p:IsA("SurfaceAppearance") then
+			p.Color = Color3.fromRGB(150, 164, 190) -- a grey one, out of the print shop
+		end
+	end
 end
 function MAKE.Phone(m, at) -- hers, face down
-	piece(m, at, V(0.37, 0.06, 0.75), V(0, 0.03, 0), "Iron", NO).Color = Color3.fromRGB(22, 23, 26)
+	kit("It_Phone", at * CF(0, 0.06, 0) * A(0, 0, math.pi), { folder = m, near = true })
 end
 function MAKE.Coin(m, at)
-	round(m, at, 0.27, 0.045, 0, 0, 0, "Brass").Color = Color3.fromRGB(196, 178, 132)
+	kit("OldCoin", at, { folder = m, near = true })
 end
-function MAKE.Van(m, at) -- Rosa's van in the names Drive knows; the finished one of models/docks takes its place
-	local white = { Name = "Body" }
-	local function p(n, size, x, y, z, color, mat, o)
-		local t = { Name = n }
-		for k, v in o or {} do
-			t[k] = v
-		end
-		return M:part(size, at * CF(x, y, z), color, mat, m, t)
-	end
-	local W, D = { 206, 206, 200 }, { 34, 36, 38 }
-	p(white.Name, V(6.6, 0.6, 18.4), 0, 1.5, 0, D, "Metal")
-	p("Body", V(6.6, 2.4, 2.6), 0, 2.9, -7.8, W, "Metal")
-	p("Roof", V(6.6, 0.4, 13.6), 0, 8.5, 2.2, W, "Metal")
-	p("SideL", V(0.2, 6.6, 11), -3.2, 5.1, 3.6, W, "Metal")
-	p("SideR", V(0.2, 6.6, 6.4), 3.2, 5.1, 5.9, W, "Metal")
-	p("Back", V(6.2, 6.6, 0.2), 0, 5.1, 9, W, "Metal")
-	p("SideDoor", V(0.24, 6.2, 4.4), 3.24, 5.1, 0.4, { 196, 196, 190 }, "Metal")
-	p("GlassF", V(6, 3, 0.12), 0, 6.3, -5, { 20, 24, 28 }, "Glass", { CanCollide = false }).CFrame = at * CF(0, 6.2, -5.4) * A(rad(-32), 0, 0)
-	for n, x in { DoorFL = -3.2, DoorFR = 3.2 } do
-		p(n, V(0.2, 5.4, 3.7), x, 4.4, -4, W, "Metal").PivotOffset = CF(0, 0, -1.85)
-	end
-	for n, w in { WheelFL = { -2.9, -6.3 }, WheelFR = { 2.9, -6.3 }, WheelRL = { -2.9, 5.4 }, WheelRR = { 2.9, 5.4 } } do
-		local r = p(n, V(0.8, 2.3, 2.3), w[1], 1.15, w[2], { 24, 24, 26 }, "SmoothPlastic", { CanCollide = false })
-		r.Shape = Enum.PartType.Cylinder
-	end
-	for n, x in { HeadL = -2.2, HeadR = 2.2 } do
-		p(n, V(1, 0.7, 0.2), x, 2.9, -9.15, { 236, 232, 214 }, "Neon", { CanCollide = false })
-	end
-	for n, x in { TailL = -2.9, TailR = 2.9 } do
-		p(n, V(0.4, 1.4, 0.2), x, 3.3, 9.15, { 120, 24, 20 }, "Glass", { CanCollide = false })
-	end
-	for n, x in { SeatFL = -2, SeatM = 0, SeatFR = 2 } do
-		p(n, V(1.7, 0.4, 1.7), x, 3.3, -2.6, { 44, 46, 50 }, "Fabric", { CanCollide = false })
-	end
-	solid(m, at, V(6.6, 8.6, 18.4), V(0, 4.5, 0), "Metal") -- closed here: nobody can climb in
+function MAKE.Van(m, at)
+	m:Destroy()
+	local v = kit("RosaVan", at, { folder = "Moving", name = "Van" })
+	solid(v, at, V(6.6, 8.6, 18.4), V(0, 4.5, 0), "Metal") -- closed here: nobody can climb in
+	return v
 end
 for _, t in L.things do
-	local at = CF(table.unpack(t.at)) * A(0, rad(t.yaw or 0), 0)
-	local m
 	if t.id then
 		continue -- a lamp body: after the lamps
-	elseif kit(t.model) then
-		m = M:put(t.model, at, { name = t.name, folder = t.where or "Props" })
-	elseif t.kind then
+	end
+	local at = CF(table.unpack(t.at)) * A(0, rad(t.yaw or 0), 0)
+	local m
+	if t.kind then
 		m = thing(t.name, nil, t.where)
-		MAKE[t.kind](m, at)
+		m = MAKE[t.kind](m, at) or m
 		m.WorldPivot = at
+	elseif t.kit then
+		m = kit(t.kit, at, { name = t.name, folder = t.where or "Props", scale = t.scale, solid = t.solid, pose = t.pose, tint = t.tint })
+	else
+		m = M:put(t.model, at, { name = t.name, folder = t.where or "Props" })
 	end
 	if t.kind == "Folder" or t.kind == "Phone" then -- flags folderTaken, phoneTaken: she picks it up
 		m:SetAttribute("Kind", "hide")
@@ -431,62 +354,75 @@ for _, t in L.things do
 	end
 end
 
--- ===== candles. Attachments "Flame" in Fx.Flames: places for Flames.candles
+-- ===== candles. Tag Candle = Flames puts a living flame on it; the small bright core is there without it too
 local flames = K.new("Folder", F.Fx, { Name = "Flames" })
-for i, w in L.wax do
-	local x, y, z, h, on = table.unpack(w)
-	local p = round(flames, CF(x, y, z), 0.26, h, 0, 0, 0, "Linen")
-	p.Name, p.Color = "Wax", Color3.fromRGB(222, 208, 174)
-	if on then
-		local f = M:part(V(0.13, 0.34, 0.13), V(x, y + h + 0.2, z), { 255, 196, 112 }, "Neon", flames, { Name = "Flame", CanCollide = false, CanQuery = false })
-		K.new("SpecialMesh", f, { MeshType = Enum.MeshType.Sphere })
-	end
+for _, f in L.flames do
+	local p = M:part(V(0.1, 0.27, 0.1), V(f[1], f[2] + 0.13, f[3]), { 255, 208, 134 }, "Neon", flames, { Name = "Flame", CanCollide = false, CanQuery = false })
+	K.new("SpecialMesh", p, { MeshType = Enum.MeshType.Sphere })
+	local a = K.new("Attachment", p, { Name = "Wick", Position = V(0, -0.13, 0) })
+	a:SetAttribute("Size", f[4])
+	Tags:AddTag(a, "Candle")
 end
 
 -- ===== doors. hinge = pivot. Flag sideDoor opens the small one, the big one is shut for years
-local function leaf(m, at, s, w, h) -- s = to which side of the hinge it goes
-	piece(m, at, V(w - 0.03, h, 0.22), V(s * w / 2, h / 2 + 0.03, 0), "Oak").Name = "Leaf"
-	for _, k in { 0.055, 0.5, 0.945 } do
-		for _, z in { 0.15, -0.15 } do
-			piece(m, at, V(0.36, h - 0.08, 0.1), V(s * w * k, h / 2 + 0.03, z), "OakDark", NO)
-		end
-	end
-	local n = math.floor(h / 2 + 0.5)
-	for i = 0, n do
-		for _, z in { 0.15, -0.15 } do
-			piece(m, at, V(w - 0.12, 0.36, 0.09), V(s * w / 2, 0.24 + (h - 0.45) * i / n, z), "OakDark", NO)
-		end
-	end
-	for _, z in { 0.27, -0.27 } do
-		round(m, at, 0.3, 0.3, s * (w - 0.4), h * 0.44, z, "Brass")
-	end
-end
 for _, d in L.doors do
 	local m = thing(d.name, { Kind = "door", Flag = "sideDoor", Open = A(0, rad(d.open), 0), Seconds = 1.3, Sound = "door_open", SoundShut = "door_shut" }, "Moving")
 	local at = CF(table.unpack(d.hinge))
-	leaf(m, at, -1, d.wide, d.high)
+	local fine = own("SideDoor", at, m)
+	for _, p in fine:GetChildren() do
+		p.Parent = m
+	end
+	fine:Destroy()
+	piece(m, at, V(d.wide - 0.03, d.high, 0.3), V(-d.wide / 2, d.high / 2 + 0.03, 0), "Oak", { Transparency = 1, Name = "Leaf" }):SetAttribute("Surface", true)
 	m.WorldPivot = at
 	local f = thing("SideDoorFrame", nil, "Buildings")
-	local mid = at * CF(-d.wide / 2, 0, 0.35)
+	local mid = at * CF(-d.wide / 2, 0, 0)
+	own("SideFrame", mid, f)
 	for _, s in { -1, 1 } do
-		piece(f, mid, V(0.4, d.high + 0.4, 1.4), V(s * (d.wide / 2 + 0.2), d.high / 2 + 0.2, 0), "OakDark")
-		piece(f, mid, V(0.7, d.high + 0.6, 0.3), V(s * (d.wide / 2 + 0.55), d.high / 2 + 0.3, 0.75), "Stone", NO)
+		solid(f, mid, V(0.5, d.high + 0.4, 1.3), V(s * (d.wide / 2 + 0.25), d.high / 2 + 0.2, 0.35), "Concrete")
 	end
-	piece(f, mid, V(d.wide + 0.8, 0.4, 1.4), V(0, d.high + 0.2, 0), "OakDark")
-	piece(f, mid, V(d.wide + 2.2, 0.7, 0.4), V(0, d.high + 0.75, 0.8), "Stone", NO)
 end
 do
 	local at = CF(-4.4, 0, 0.65)
-	local m = kit("ChurchDoor") and M:put("ChurchDoor", at, { name = "BigDoor", folder = "Buildings" }) or thing("BigDoor", nil, "Buildings")
-	if not kit("ChurchDoor") then
-		leaf(m, at * CF(-3.75, 0, 0), 1, 3.74, 10.2)
-		leaf(m, at * CF(3.75, 0, 0), -1, 3.74, 10.2)
-		for _, x in { -4, 4 } do
-			piece(m, at, V(0.5, 10.3, 1.3), V(x, 5.15, 0), "OakDark")
+	local m = kit("ChurchDoor", at, { name = "BigDoor", folder = "Buildings" })
+	for _, p in m:GetDescendants() do
+		for _, a in { "Flag", "Kind", "Open" } do
+			p:SetAttribute(a, nil)
 		end
-		piece(m, at, V(8.5, 0.6, 1.3), V(0, 10.56, 0), "OakDark")
 	end
-	piece(m, at, V(7.8, 0.42, 0.24), V(0, 4.2, -0.5), "Beam", NO) -- the bar across it, inside
+	piece(m, at, V(7.8, 0.42, 0.24), V(0, 4.2, -0.62), "Beam", NO) -- the bar across it, inside
+	for _, x in { -3.2, 3.2 } do
+		piece(m, at, V(0.3, 0.7, 0.4), V(x, 4.15, -0.62), "Iron", NO)
+	end
+	solid(m, at, V(7.6, 10.4, 0.6), V(0, 5.2, 0))
+end
+do -- the bell over the front, its gable stands on the wall
+	local at = CF(-4.4, 41, 0.65)
+	kit("BellGable", at, { folder = "Buildings", solid = false })
+	kit("ChurchBell", at * CF(0, 5.35, 0), { folder = "Buildings", scale = 0.95, solid = false })
+end
+
+-- ===== wear, damp, paper
+for _, d in L.dirt do
+	if d.lie then
+		lying(d.pic, d.at[1], d.at[2], d.at[3], d.w, d.h, d)
+	else
+		local at = V(table.unpack(d.at))
+		stain(d.pic, CFrame.lookAt(at, at + V(table.unpack(d.face))) * A(0, 0, rad(d.tilt or 0)), d.w, d.h, d)
+	end
+end
+for _, p in L.papers do -- field of the picture (4 x 3), the sheet stands off the wall by its thickness
+	local at = V(table.unpack(p.at))
+	local s = M:part(V(p.w, p.w, 0.02), CFrame.lookAt(at, at + V(table.unpack(p.face))) * A(0, 0, rad(p.tilt or 0)), { 255, 255, 255 }, "SmoothPlastic", dirt, { Name = "Paper", Transparency = 1, CanCollide = false, CanQuery = false })
+	K.new("Texture", s, { Name = "Papers", Face = Enum.NormalId.Front, Texture = K.url("Church_Papers"), StudsPerTileU = p.w * 4, StudsPerTileV = p.w * 3, OffsetStudsU = p.w * (p.n % 4), OffsetStudsV = p.w * math.floor(p.n / 4) })
+end
+for _, b in L.bits do
+	own("Bits", CF(b[1], b[2], b[3]) * A(0, rad(b[4]), 0))
+end
+for _, c in L.cables do -- every light here was put in later: the wire runs over the lime
+	for i = 1, #c.at - 1 do
+		M:bar(V(table.unpack(c.at[i])), V(table.unpack(c.at[i + 1])), c.thick, c.color, "SmoothPlastic", "Props")
+	end
 end
 
 -- ===== lamps
@@ -500,11 +436,12 @@ for _, id in { "K1", "K2" } do -- the lamp that wants a coin: `power coin, off` 
 	h:SetAttribute("Sound", "prop_lamp")
 	h:SetAttribute("Thin", true)
 end
-for _, t in L.things do
-	if t.kind == "CoinLamp" then
-		local g = round(F.Lights.Lamp_K1, CF(table.unpack(t.at)), 0.56, 0.36, 0, -0.38, 0, "Linen")
-		g.Name, g.Material, g.MaterialVariant, g.Color = "Glass", Enum.Material.Neon, "", Color3.fromRGB(255, 232, 196)
-	end
+do
+	local bulb = F.Props.CoinLamp:FindFirstChild("Bulb", true)
+	local dark = bulb:Clone()
+	dark.Name, dark.Material, dark.Color, dark.Size = "DarkBulb", Enum.Material.SmoothPlastic, Color3.fromRGB(74, 71, 64), bulb.Size * 0.94
+	dark.Parent = bulb.Parent
+	bulb.Name, bulb.Color, bulb.Parent = "Glass", Color3.fromRGB(255, 232, 196), F.Lights.Lamp_K1
 end
 for _, t in L.things do
 	if t.id then
@@ -538,13 +475,13 @@ for _, b in L.beams do
 		return K.new("Beam", host, p)
 	end
 	if b.kind == "rainfloor" then -- from the sill to the round top: on the floor the water runs back towards the window
-		beam("M1_Stream", { 150, 184, 240 }, 0.72, b.wide, b.wide, { TextureMode = Enum.TextureMode.Wrap, TextureLength = 7, TextureSpeed = -0.16, Segments = 4 })
-		beam("M1_Stream", { 120, 150, 210 }, 0.82, b.wide, b.wide, { TextureMode = Enum.TextureMode.Wrap, TextureLength = 12, TextureSpeed = -0.07, Segments = 4 })
+		beam("M1_Stream", { 168, 180, 200 }, 0.74, b.wide, b.wide, { TextureMode = Enum.TextureMode.Wrap, TextureLength = 7, TextureSpeed = -0.16, Segments = 4 })
+		beam("M1_Stream", { 140, 152, 176 }, 0.84, b.wide, b.wide, { TextureMode = Enum.TextureMode.Wrap, TextureLength = 12, TextureSpeed = -0.07, Segments = 4 })
 	elseif b.kind == "rainglass" then
-		local c = b.moon and { 160, 190, 236 } or { 90, 108, 140 }
+		local c = b.moon and { 176, 188, 206 } or { 92, 100, 112 }
 		beam("M1_Stream", c, 0.7, b.wide, b.wide, { TextureMode = Enum.TextureMode.Wrap, TextureLength = 8, TextureSpeed = 0.12 })
 	else
-		beam("M1_Cone", { 140, 172, 230 }, 0.9, b.w0, b.w1, { FaceCamera = true, Segments = 8 })
+		beam("M1_Cone", { 158, 172, 200 }, 0.92, b.w0, b.w1, { FaceCamera = true, Segments = 8 })
 	end
 end
 

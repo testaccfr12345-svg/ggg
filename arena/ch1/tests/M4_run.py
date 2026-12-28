@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""M4_run.py [RUN ...] [--start HOLD] [--log] [--snaps a,b] [--place FILE] [--keep]: Mission 4 from the first picture to the end screen, real brains, all three maps. Bot = M4_bot.lua.
+  quiet    early and toldHer and letGo: two men in the garage taken quietly, corner, all keys · loud  nothing done before: no choice, shoots, one key, two cars on the ride
+  falls    falls once after every checkpoint · wrong  wrong order: gate without the key, no PRESS, no strap, three bad hits, skips the words · fight  he really shoots and can fall (balance)
+--start CAP HOLD ROWS VAN BRIDGE CHURCH = right there. --snaps = draws and keeps the pictures of these names (slow)"""
+import argparse, sys, time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "tools"))
+import build, core, play
+
+MAPS = {"Map_M4", "Map_M4b", "Map_Church"}
+LATER = ("nobody is called", "[Stage] no mark", "assets are missing", "BugReport", "there is no gun R870 for men")
+SERVER = r"""
+local SSS, RS = game:GetService("ServerScriptService"), game:GetService("ReplicatedStorage")
+T.script([==[
+	local SSS, RS = game:GetService("ServerScriptService"), game:GetService("ReplicatedStorage")
+	local Hub, Vitals, Saves, Loadout = require(SSS.EnemyHub), require(SSS.Vitals), require(SSS.Saves), require(SSS.Loadout)
+	local ask = Instance.new("RemoteFunction") ask.Name = "M4Ask"
+	local god, hits = false, 0
+	local DO = {}
+	function DO.facts(plr, t) for k, v in t do Saves.data(plr).facts[k] = v end end
+	function DO.god(_, on) god = on end
+	function DO.fall(_, who, how) local m = Hub.first(who) local h = m and m:FindFirstChildOfClass("Humanoid") if h then m:SetAttribute("Killed", how or "shot") h:TakeDamage(1e4) h.Health = 0 return true end return false end
+	function DO.hurt(plr) return Vitals.hurt(plr, 500, nil, "bullet") end
+	function DO.alive(_, who) return Hub.alive(who) end
+	function DO.where(_, who) local m = Hub.first(who) return m and m:GetPivot().Position, m and m:GetAttribute("State") end
+	function DO.shot(plr) plr:SetAttribute("ShotAt", Hub.now()) end
+	function DO.book(plr) local d = Saves.data(plr) return { done = d.done, facts = d.facts, photos = d.photos, secrets = d.secrets, guns = d.guns } end
+	function DO.men() local t, fire = {}, 0 for _, m in Hub.men() do table.insert(t, tostring(m:GetAttribute("Who")) .. "=" .. tostring(m:GetAttribute("State"))) end table.sort(t) return t end
+	function DO.done() workspace:SetAttribute("BotDone", true) end
+	ask.OnServerInvoke = function(plr, what, ...) return DO[what](plr, ...) end
+	ask.Parent = RS
+	game:GetService("RunService").Heartbeat:Connect(function()
+		local plr = game.Players:GetPlayers()[1]
+		local h = plr and plr.Character and plr.Character:FindFirstChildOfClass("Humanoid")
+		if h then
+			if h.Health < 100 and god and not plr:GetAttribute("Down") then hits += 100 - h.Health h.Health = 100 workspace:SetAttribute("BotHurt", hits) end
+			local n, armed = 0, 0
+			for _, m in Hub.men() do if m:GetAttribute("Gun") then armed += 1 end end
+			if armed > 6 and workspace:GetAttribute("Beat") ~= "taps" then warn("M4 test: " .. armed .. " men at once") end
+		end
+	end)
+]==])
+task.spawn(function() T.untilTrue(function() return workspace:GetAttribute("BotDone") end, 1e6) task.wait(1.5) T.stop(true) end)
+"""
+
+
+def place(out):
+    every = build.manifest
+    build.manifest = lambda: [s for s in every() if "map" not in s.flags or s.flags["map"] in MAPS]
+    for x in build.build(out, False, None, quiet=True):
+        if "61_m4" in x or "stopped" in x or "broken" in x.lower():
+            print("  build:", x)
+    build.manifest = every
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("runs", nargs="*")
+    p.add_argument("--start")
+    p.add_argument("--log", action="store_true")
+    p.add_argument("--snaps")
+    p.add_argument("--place")
+    p.add_argument("--secs", type=float, default=900)
+    p.add_argument("--scale", type=float, default=0.5)
+    p.add_argument("--look", default="light")
+    a = p.parse_args()
+    f = Path(a.place) if a.place else core.SCRATCH / "runs/bots/m4.rbxl"
+    if not a.place:
+        f.parent.mkdir(parents=True, exist_ok=True)
+        place(f)
+    lost = 0
+    for r in a.runs or ["quiet", "loud", "falls", "wrong"]:
+        t = time.time()
+        head = f'workspace:SetAttribute("Run_", "{r}")\n' + (f'workspace:SetAttribute("Start_", "{a.start}") workspace:SetAttribute("Start", "M4:{a.start}")\n' if a.start else "") + (f'workspace:SetAttribute("Snaps", ",{a.snaps},")\n' if a.snaps else "")
+        more = dict(quick=True) if not a.snaps else dict(quick=False, scale=a.scale, look=a.look, shots=[899])
+        x = play.run(f, secs=a.secs, fps=30, limit=1700, server=[head + SERVER + "@0.05"], client=[f"{HERE / 'M4_bot.lua'}@1"], **more)
+        bad = {k: [e for e in x[k] if not any(l in e[0] for l in LATER)] for k in ("errors", "warnings")}
+        said = [l for l in x["prints"] if "BOT " in l]
+        wrong = [l for l in said if "WRONG" in l]
+        done = any("DONE" in l for l in said)
+        good = done and not wrong and not bad["errors"] and not bad["warnings"]
+        lost += not good
+        print(f"{'OK ' if good else 'BAD'} m4 {r:7} {'to the end' if done else 'NOT TO THE END'}, {len(bad['errors'])} errors, {len(bad['warnings'])} warnings, {len(wrong)} wrong, {time.time() - t:.0f} s  {x['folder']}")
+        for l in said if a.log else wrong[:12] + [l for l in said if " END " in l or " BEAT " in l] + ([] if done else said[-8:]):
+            print("   |", l[:230])
+        for title in ("errors", "warnings"):
+            for text, n in bad[title][:8]:
+                print(f"   {title} x{n}: {text[:500]}")
+    return 1 if lost else 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except core.Trouble as e:
+        print("ERROR", e)
+        sys.exit(2)
