@@ -1029,3 +1029,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28: Rule: lists of skills/tools always say what each one does, names alone are useless to him.
 - 2026-12-28: He asked which skills to add; list offered (see Tools.md), waiting for his pick.
 - 2026-12-28: The Hit: new people Vargo and Elena shown, REJECTED the body: "R6 avatars only", same hair, hats, clothes are OK, the face must be good. People kit is being rebuilt.
+- 2026-12-28: The Hit: yes to 3 more cloud computers (faster, costs more usage). Vargo's face: 3 options sent, 3 is the default until he picks.
