@@ -114,7 +114,7 @@ function P.run(n)
 			if KIND == "falls" and count.strap == nil then count.strap = 1 strap(true) i = 13 else strap() end
 		else go(p.Position, 1.6) end
 		if T.root().Position.Y < p.Position.Y - 6 then out("fell before Run" .. i) count.fell = (count.fell or 0) + 1 rest() if count.fell > 6 then wrong("falls again and again before Run" .. i) return end i = math.max(from + 1, i - 1) local q = mark("Run" .. i - 1) ask:InvokeServer("put", q.X, q.Y, q.Z) nap(0.5) else
-			if i == 5 or i == 9 or i == 21 or i == 25 then local s = man("SPY") if s then out("Run" .. i, "he is", math.floor((s:GetPivot().Position - T.root().Position).Magnitude), "ahead") snap("run" .. i) end end
+			if i == 5 or i == 9 or i == 21 or i == 28 or i == 34 or i == 43 or i == 49 then local s = man("SPY") if s then out("Run" .. i, "he is", math.floor((s:GetPivot().Position - T.root().Position).Magnitude), "ahead") snap("run" .. i) end end
 			i += 1 end
 	end
 	nap(5) wrong("the shell did not begin") end
