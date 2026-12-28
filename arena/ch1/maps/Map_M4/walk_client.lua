@@ -2,8 +2,8 @@
 local PFS = game:GetService("PathfindingService")
 local map = workspace:WaitForChild("Map_M4", 20)
 T.untilTrue(function() return workspace:GetAttribute("PathsDone") end, 60, "paths")
-local LIST = { "KeyBoard", "BoothWindow", "HeavyIn", "Push7", "Hide5", "M4_1W1", "M4_1W2", "M4_1", "M4_3", "CapUse", "HOLD", "Hat2", "SpyOut", "SPY", "Hat5", "Hat6", "Hat7", "M4_7", "Push2", "M4_2W1", "M4_2W2", "M4_9", "M4_2W4", "Push3", "Hide4", "ROWS", "Hide2", "M4_4", "M4_5", "Push5", "Push8", "Push6", "VAN", "VanJump" }
-for _, w in map.Bounds:GetChildren() do if w.Name == "PlayerWall" and w.Position.Z > 0 then w.CanCollide = false end end -- he may go where only men go
+local LIST = { "DropStart", "KeyBoard", "BoothWindow", "SmallGate", "Push6", "Push7", "Pillar9", "Corner6", "Near2", "LaneLeft", "Hide9", "CapUse", "CAP", "HOLD", "Hat1", "Hat2", "SpyOut", "StairFoot", "Hat5", "Hat6", "Hat7", "StairDoor", "FuseBox", "Push2", "Service1", "Service2", "SvcIn1", "Service4", "Push3", "Hide4", "ROWS", "Hide2", "EndWall1", "Pillar12", "Pillar14", "LaneRight", "Push5", "Push8", "VAN", "VanJump" }
+for _, w in map.Bounds:GetChildren() do if w.Name == "PlayerWall" and w.Position.Z > -90 then w.CanCollide = false end end -- he may go where only men go
 local bad = 0
 for _, n in LIST do
 	local m = map.Marks[n]

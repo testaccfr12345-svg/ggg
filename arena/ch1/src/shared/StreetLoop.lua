@@ -667,7 +667,7 @@ local function apply(name, value) -- a flag has changed
 			come(c, value == "near" and 30 or 215)
 			if c.dark then -- the road belongs to him: the others give way
 				for _, other in ipairs(order) do
-					if cars[other].state == "hunt" then
+					if other ~= c.name and cars[other].state == "hunt" then
 						cars[other].state = "leave"
 						glow(cars[other], 1)
 					end

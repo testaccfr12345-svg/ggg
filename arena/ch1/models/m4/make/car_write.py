@@ -71,5 +71,8 @@ def go(name, o):
     dc = lambda *q: join([car.dup(H[n], n + '_c') for n in q if n in H], 'j'); drs = [n for n in H if n.startswith('Door')]; gls = [n for n in H if n.startswith(('Win', 'Glass'))]; whs = [n for n in H if n.startswith('Wheel')]
     txt = {'StationWagon': 'Long parked: dust with a hand in it, leaves under the wipers, a key drawn along the left side', 'StationWagonB': 'the wagon in petrol green, own plate', 'DeliveryCar': 'the ice man: MORALES ICE on both sides, rust where the melted water ran'}[name]
     park = {'Body': (dc('Body', 'Bonnet', 'Grille', 'Inside', *whs, *drs), S), 'Glass': (dc(*gls), GL), 'HeadL': (car.dup(H['HeadL']), S), 'HeadR': (car.dup(H['HeadR']), S), 'Tails': (dc('TailL', 'TailR'), S), 'Marks': (car.dup(H['Marks']), MARK)}
+    # doors stay shut: what nobody can see from outside goes (the inside is seen through the glass)
+    def thin(q, also): n0 = tris(q); hide_cull(q, False, False, 26, also=also); print('  thin', name, n0, '>', tris(q), flush=True); return q
+    others = [v[0] for k, v in park.items() if k in ('HeadL', 'HeadR', 'Tails')]; thin(park['Body'][0], others); body = thin(dc('Body', 'Inside', *drs), [])
     write(name + 'Parked', park, col, (), lights[:2], tag, at, pv, txt + '. Six parts only, for the rows; the head lamps can flash', points=pts)
-    write(name, {'Body': (dc('Body', 'Inside', *drs), S), 'Glass': (dc(*gls), GL), **{n: (H[n], how[n]) for n in ('Bonnet', 'Grille', 'HeadL', 'HeadR', 'TailL', 'TailR', *whs, 'Marks')}}, col, hin, lights[:2], tag, at, pv, txt + '. This one drives: wheels, bonnet and grille are own parts (points.steam)', points=pts)
+    write(name, {'Body': (body, S), 'Glass': (dc(*gls), GL), **{n: (H[n], how[n]) for n in ('Bonnet', 'Grille', 'HeadL', 'HeadR', 'TailL', 'TailR', *whs, 'Marks')}}, col, hin, lights[:2], tag, at, pv, txt + '. This one drives: wheels, bonnet and grille are own parts (points.steam)', points=pts)

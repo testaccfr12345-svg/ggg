@@ -179,6 +179,7 @@ for n in range(1, 9):
     for x in (AX - 7.5, AX + 7.5):
         L["pews"].append([x, 0, round(ROW(n), 2), n])
 E = ROW(3)
+HX = 4.8  # where she sits. Between her and the end of the pew lie the coins: he sees them from the aisle
 SEAT = 1.52  # upper side of a pew's seat
 BZ = -40.9  # the pillar with coin box and lamp
 L["things"] += [
@@ -191,17 +192,17 @@ L["things"] += [
     dict(kind="Organ", name="Harmonium", at=[5.6, 0, -2.6], yaw=180),
     dict(kind="GalleryDoor", name="GalleryDoor", at=[-20, 0, -7.2]),
     dict(kind="FoodShelf", name="FoodShelf", at=[-19, 0, -16]),
-    dict(kind="Bucket", name="Bucket", at=[13.6, 0, -14.6]),
+    dict(kind="Bucket", name="Bucket", at=[18.8, 0, -13]),
     dict(kind="FloorCandle", name="FloorCandleL", model="FloorCandle", at=[AX - 5.4, 1, -69]),
     dict(kind="FloorCandle", name="FloorCandleR", model="FloorCandle", at=[AX + 5.4, 1, -69]),
     dict(kind="Bench", name="YardBench", model="Sq_Bench", at=[-9, YARD, 31.4], yaw=180),
     dict(kind="Tree", name="YardTree", model="Sq_TreeOrange", at=[-17, YARD, 19]),
     dict(kind="Board", name="NoticeBoard", at=[6.4, YARD, 1.6]),
     dict(kind="Van", name="Van", model="RosaVan", at=[15.5, ROAD, 44.4], yaw=90, where="Moving"),
-    dict(kind="Folder", name="Folder", model="It_Folder", at=[2.6, SEAT, E - .15], yaw=12, where="Moving"),
-    dict(kind="Phone", name="ElenaPhone", model="It_Phone", at=[5.7, SEAT, E + .1], yaw=8, where="Moving"),
+    dict(kind="Folder", name="Folder", model="It_Folder", at=[1.5, SEAT, E - .15], yaw=12, where="Moving"),
+    dict(kind="Phone", name="ElenaPhone", model="It_Phone", at=[2.4, SEAT, E - .1], yaw=8, where="Moving"),
 ]
-for i, x in enumerate((4.75, 4.25, 3.75)):
+for i, x in enumerate((7.64, 7.32, 7.0)):
     L["things"].append(dict(kind="Coin", name=f"Coin{i + 1}", at=[x, SEAT, E - .1 + (.16 if i == 1 else 0)], where="Moving"))
 # three rows of candles: every tier 7.2 long and half a stud higher than the one before it. h = height of the wax, 0 = burnt down
 import random
@@ -242,14 +243,14 @@ for w in ((X0 - 1.4, X0 - 1.0, 4.6, 40, 0, Z1 + 1.2), (X1 + 1.0, X1 + 1.4, 4.6, 
 mark("CHURCH", 15.5, YARD, 28, SX, 0, "checkpoint: he got out of the van, the small lit door is straight in front of him")
 mark("YouPorch", SX, PORCH, 5.4, SX, -20, "under the roof, before the side door")
 mark("Enter", SX, 0, -3.4, SX, -60, "inside, end of the side aisle: lamp half way on the right, candles at the far end, the moonlit nave through the arches")
-mark("Row6", 17.3, 0, round(ROW(6) + .3, 2), 7, E, "shot 1, 2: he stops here behind her. Free line to her back, to the lamp and to the windows")
-mark("Row4", 15.2, 0, ROW(4), 7, E, "shot 4: first move nearer")
-mark("Row3End", 11.4, 0, -41.3, 7, E, "shot 4, 5: end of her row, her face from the side")
+mark("Row6", 18.3, 0, -29.4, HX, E, "shot 1, 2: he stops here behind her. Free line to her back, to the lamp and to the windows")
+mark("Row4", 15.2, 0, ROW(4), HX, E, "shot 4: first move nearer")
+mark("Row3End", 11.4, 0, -41.3, HX, E, "shot 4, 5: end of her row, her face from the side")
 mark("CoinBox", 17.9, 0, BZ + 2.9, 17.9, -60, "at the box: his hand reaches the slot; her row is on his right")
-mark("ElenaAtBox", 16.9, 0, BZ + 2.7, 17.3, ROW(6), "shot 3: she stands beside the box and looks at him in row 6, light on her whole face")
+mark("ElenaAtBox", 16.9, 0, BZ + 2.7, 18.3, -29.4, "shot 3: she stands beside the box and looks at him in row 6, light on her whole face")
 mark("Folder", 14.4, 0, -41.8, 9.6, -42.6, "last shot: he takes the folder. From here he sees Rosa in the door too")
-mark("Row3", 7.0, 0, round(E - .12, 2), 7.0, -80, "Elena's seat in the third row, her back to him", Pose="sit_chair", Seat=True)
-mark("Row3Side", 7.0, 0, round(E - .12, 2), 16, -40.9, "the same seat, sideways: her face to the lamp", Pose="sit_chair", Seat=True)
+mark("Row3", HX, 0, round(E - .12, 2), HX, -80, "Elena's seat in the third row, her back to him", Pose="sit_chair", Seat=True)
+mark("Row3Side", HX, 0, round(E - .12, 2), HX + 10, E - 10.1, "the same seat, turned 45 degrees to the aisle: her head does the rest, to the lamp or to him", Pose="sit_chair", Seat=True)
 mark("ElenaStep", 8.6, 0, -44.0, 16, -40.9, "out of her row, first of four steps to the box")
 mark("ElenaStand", 9.6, 0, -42.5, 14.4, -41.8, "she stands up and holds out the folder")
 mark("ElenaOut", SX - 1.4, 0, -6, SX, 6, "goes out before him")
@@ -264,12 +265,12 @@ EYE = 4.5
 CAM = [
     ("CamFacade", 13.5, 2.1, 29.5, 1, 9.5, 0, "arrival: the dark front, the small lit door"),
     ("CamEnter", SX, EYE, -4, 12.6, 4.6, -40, "first look inside"),
-    ("CamRow6", 17.3, EYE, -27.7, 9.2, 4.2, -42, "shot 1: lamp, box and her back in one picture"),
-    ("CamWindow", 17.3, EYE, -27.7, -20, 12.5, -43, "shot 3, 5: in the dark the look goes to the tall window with the rain"),
-    ("CamBox", 17.3, EYE, -27.7, 16.9, 4.2, -38.2, "shot 3: she stands at the box"),
-    ("CamRow4", 15.2, EYE, -37.4, 7, 4, -42.2, "shot 4: first move"),
-    ("CamRow3", 11.4, EYE, -41.3, 7, 3.9, -42.2, "shot 4: her face from the side"),
-    ("CamCoins", 11.4, 4.4, -42.6, 4.6, 1.5, -42.2, "shot 6: the coins on the seat"),
+    ("CamRow6", 18.3, EYE, -29.4, 8.6, 4.2, -42, "shot 1: lamp, box and her back in one picture"),
+    ("CamWindow", 18.3, EYE, -29.4, -20, 12.5, -43, "shot 3, 5: in the dark the look goes to the tall window with the rain"),
+    ("CamBox", 18.3, EYE, -29.4, 16.9, 4.2, -38.2, "shot 3: she stands at the box"),
+    ("CamRow4", 15.2, EYE, -37.4, HX, 4, -42.2, "shot 4: first move"),
+    ("CamRow3", 11.4, EYE, -41.3, HX, 3.9, -42.2, "shot 4: her face from the side"),
+    ("CamCoins", 11.4, EYE, -41.3, 7.2, 1.5, -42.1, "shot 6: the coins on the seat"),
     ("CamSlot", 17.9, EYE, -38, 18.1, 3.8, -39.8, "shot 6: his hand at the slot"),
     ("CamDoor", 14.4, EYE, -41.8, 15.5, 3.4, 3.4, "shot 7: Rosa in the door against the wet street"),
 ]
@@ -279,11 +280,11 @@ for n, x, y, z, a, b, c, note in CAM:
 L["areas"] = [["FORECOURT", X0, X1, 11.2, Z1, YARD, 9], ["PORCH", P0, P1, 1.4, 11, YARD, 9], ["CHURCH", -20, 20, -80, 0, 0, 12], ["DOOR", SX - 3, SX + 3, -6, 1.2, 0, 9], ["AISLE", 12.4, 20, -30.5, -6, 0, 9], ["ROW3", 1, 13, -45.8, -38.6, 0, 9], ["SIDEALTAR", 13, 20, -50, -37.5, 0, 9]]
 L["uses"] = [
     ["coin", [18.1, 3.8, BZ + 1.1], dict(Verb="COIN", Again=True, Reach=6.5), "only if COIN is a button of the place and not a choice of the scene"],
-    ["folder", [2.6, SEAT + .1, E - .15], dict(Verb="TAKE", Label="FOLDER", Reach=14), "the same; the folder on the bench is gone afterwards by itself"],
+    ["folder", [1.5, SEAT + .1, E - .15], dict(Verb="TAKE", Label="FOLDER", Reach=14), "the same, with flag folderTaken"],
 ]
 L["paths"] = [["vanArrive", dict(Speed=20, Stop=True), [[52, ROAD, 43], [40, ROAD, 43], [28, ROAD, 44], [15.5, ROAD, 44.4]]], ["vanLeave", dict(Speed=22, Start=True), [[15.5, ROAD, 44.4], [-8, ROAD, 43], [-34, ROAD, 43], [-52, ROAD, 43]]]]
 L["rooms"] = [["church", -20, 20, 0, 26, -84, 0], ["awning", P0, P1, PORCH, 10, 1.3, 7.8]]
-L["noises"] = [["drip", 13.6, .9, -14.6, dict(Every=4.5, In=True)], ["spot_mains", 17.4, 10, BZ + 3.6, dict(Lamp="K1", In=True, Loud=.5)], ["spot_gutter", P0 - .9, YARD + .4, 8, dict(Rain=True)]]
+L["noises"] = [["drip", 18.8, .9, -13, dict(Every=4.5, In=True)], ["spot_mains", 17.4, 10, BZ + 3.6, dict(Lamp="K1", In=True, Loud=.5)], ["spot_gutter", P0 - .9, YARD + .4, 8, dict(Rain=True)]]
 
 # ===== lamps =====
 WARM, COIN, WAX, MOON = [255, 214, 170], [255, 226, 186], [255, 190, 128], [150, 180, 232]

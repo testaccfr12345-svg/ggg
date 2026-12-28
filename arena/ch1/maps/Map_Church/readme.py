@@ -8,24 +8,26 @@ Made by `python3 maps/Map_Church/make.py` (writes layout.json, src/shared/Look/M
 
 -z = altar, +x = right hand of the player who comes in. Floor of the church y 0, raised part y 1, porch -0.6, forecourt -2.4, road -3. Inside 40 wide, 80 long, 41 high under the ridge.
 
-**The place.** A parish with one aisle: money was there for the arches on the right only, on the left flat pillars answer them. Everything here costs a coin or was brought by somebody: the lamp on a coin box, the shelf with food people leave for people, the bucket under the leak. No figures, no crosses.
-**The way.** Forecourt (gate behind him, van in front of it) > stairs > porch > door > low and dark under the gallery (11 high) > the high nave. From `You1` he sees the one warm lamp through the arches and her back before it; from there the centre aisle goes over patches of moonlight.
-**Why she sits there.** Row 3, outer end: the coin box stands beside the end of her pew, she reaches it without getting up, three coins lie ready. Behind her (seen from `YouTalk`) the candles stand left of her head and the lamp right of it. When the lamp goes out the candles are what is left.
+Names out of story/script_m4.json: `CHURCH`, `Row3`, `SideDoor`.
+**The place.** A parish with one aisle: there was money for the arches on the right only, on the left flat pillars answer them. The big door has been shut for years, people use the small one at the side. Everything here costs a coin or was brought by somebody: the lamp on a coin box, the shelf with food people leave for people, the bucket under the leak. No figures, no crosses.
+**The way.** Gate, small lit door and side aisle lie in one line: he sees the porch lamp from the first second. Inside the aisle leads to the coin lamp half way on the right and to the three rows of candles at its end, the moonlit nave stands behind the arches on his left.
+**The scene.** Row6, Row4, Row3End have a free line to her face: no column, no bench. From Row6 he sees her back, the pillar with the box and the lamp in one picture. The candles are 36 studs away from her: when the lamp goes out the room stays readable, her face does not.
 
 ## How the mission drives it
 | what | how |
 |---|---|
-| start | `map Map_Church, CHURCH` (he stands at the gate in the rain, van behind him) |
-| door | use `door` sets the flag `churchDoor` by itself, both leaves swing in and stay open (Rosa needs them open). Shut again: `flag churchDoor, false` |
-| clack, dark | `power coin, off` (flag `dark_coin`), `power coin, on` = light. Works today: both lamps K1 K2 and the glowing glass go out, a dark bulb stays |
-| coins | flag `coin1` = the first is gone, `coin3` = the third is gone, `coinStraight` = she pushes the middle one into the line (0.5 s) |
-| COIN of the player | use `coin` at the box (from `YouCoin`), or a choice in the scene |
-| folder | use `folder`: it is gone afterwards by itself |
-| Elena | `sit` on mark `Elena` (pose sit_chair) · turned: same seat, mark `ElenaTurn` (45 degrees left, her head does the other 70: chest and legs stay together) · stands: `ElenaStand` · leaves: `ElenaAisle` or through the row to `ElenaOut`, `ElenaPorch` |
-| Rosa | mark `Rosa`: on the porch, close to the step stone. One foot goes on it (top y 0, z 1.3 to 2.7), she is not lower than y -0.6. From `YouTalk` and `YouOut` she stands in the open door |
-| van | model `Van` in Moving stands at the gate from the start. Drive.go("Van", "vanArrive") or "vanLeave". Closed: nobody climbs in here. The next part starts under black |
-| cameras | mark `CamX` = the eye (its lower side), mark `CamXTo` = what it looks at: `{ "shot", "CamBack", "CamBackTo" }` |
-| rain | Graphics.rain as everywhere, inside only the drops on the glass and their shadows on the floor (beams of the map, they move by themselves) |
+| start | `map Map_Church, CHURCH` (he stands in the forecourt in the rain, the van behind him in the gate) |
+| side door | flag `sideDoor`: open at `enter:PORCH`, shut again at `enter:AISLE` (it swings in to the wall and is solid while shut), open for Rosa at the end. Sounds door_open, door_shut |
+| clack, dark | `power coin, off` (flag `dark_coin`), `power coin, on` = light. Lamps K1, K2 and the glowing glass go, a dark bulb stays |
+| coins | they lie between her and the end of the pew, he sees them from the aisle. Flags `coin1`, `coin3` = this one is gone · `coinStraight` = the middle one is pushed into the line (0.5 s) |
+| SEND COIN TAKE | choices of the scene. The uses `coin` and `folder` are there too if you want them as buttons of the place |
+| folder, her phone | flags `folderTaken`, `phoneTaken`: not on the bench any more (she has it in her hands) |
+| Elena | seat `Row3` (her back to him) · `Row3Side` = the same seat turned 45 degrees to the aisle (chest and legs together), her head does the rest to the lamp or to him · to the box: `ElenaStep` > `ElenaAtBox`, about four steps · at the end `ElenaStand`, out by `ElenaOut` |
+| you | `Enter` > `Row6` > `Row4` > `Row3End` > `CoinBox` > `Folder` |
+| Rosa | `SideDoor`: she stands on the porch (y -0.6), one foot goes on the step stone (top y 0, z 1.3 to 2.7) |
+| van | model `Van` in Moving stands behind the gate from the start. Path vanArrive, vanLeave. Closed: nobody climbs in here |
+| look led | marks `CamXTo` are the points of the 7 camera notes: CamRow6To (her back), CamBoxTo, CamWindowTo (tall window, for both dark parts), CamRow3To (her face), CamCoinsTo, CamSlotTo, CamDoorTo (Rosa) |
+| rain | outside Graphics.rain; inside only the water on the panes and its shadows on the floor (beams of the map, they move by themselves) |
 """
 
 
@@ -42,6 +44,6 @@ def write(L, folder):
     t.append("\n## Lamps (Lights.Lamp_<id>, zone = word of `power`)\n|id|x, y, z|kind|zone|range|flicker|\n|---|---|---|---|---|---|")
     t += [f"|{l['id']}|{n(*l['pos'])}|{l['kind']}|{l['zone']}|{l['range']}|{l['flicker']}|" for l in L["lamps"]]
     t.append(f"\nW1 to W3 are the moon in the windows, never switch them. {len(L['flames'])} candles burn: places in Look.candles, for `Flames.candles`; until then small glowing flames of the map.")
-    t.append("\nMoving things: DoorL DoorR (churchDoor), Coin1 Coin2 Coin3, Folder, Van. Rooms for the sound: church, awning (porch). Noise: drip in the bucket, spot_mains at K1, spot_gutter at the porch.")
+    t.append("\nMoving things: SideDoor (sideDoor), Coin1 Coin2 Coin3, Folder, ElenaPhone, Van. Rooms for the sound: church, awning (porch). Noise: drip in the bucket, spot_mains at K1, spot_gutter at the porch.")
     t.append("\n## Test\n" + (folder / "TESTED.txt").read_text() if (folder / "TESTED.txt").exists() else "")
     (folder / "README.md").write_text("\n".join(t).rstrip() + "\n")
