@@ -13,7 +13,7 @@
  "belt": {"color": [40, 30, 24], "buckle": "steel", "size": [0.26, 0.18]},
  "shoes": {"type": "boots", "color": [74, 52, 36]},
  "extras": [
-  {"type": "chain", "metal": "steel", "on": "outer", "low": 0.4, "wide": 0.24, "hangs": "nut"}
+  {"type": "chain", "own": true, "metal": "steel", "on": "outer", "low": 0.4, "wide": 0.24, "hangs": "nut"}
  ],
  "build": {
   "fbx": "YOU.fbx",
@@ -22,14 +22,15 @@
   "pixels_per_stud": 165,
   "hide": ["Torso", "Left Leg", "Right Leg"],
   "pieces": {
-   "Clothes_Torso": {"block": "Torso", "size": [2.024, 2.066, 1.162], "offset": [0.0, 0.033, 0.0], "triangles": 436},
+   "Clothes_Torso": {"block": "Torso", "size": [2.024, 2.066, 1.162], "offset": [0.0, 0.033, 0.0], "triangles": 268},
    "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.048, 2.0, 1.088], "offset": [-0.02, 0.0, 0.0], "triangles": 178},
    "Clothes_RightLeg": {"block": "Right Leg", "size": [1.048, 2.0, 1.088], "offset": [0.02, 0.0, 0.0], "triangles": 178},
    "HoodDown": {"block": "Torso", "size": [1.4, 0.74, 0.639], "offset": [0.0, 0.73, 0.2995], "triangles": 30},
    "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0292, 1.3234, 1.0585], "offset": [-0.0146, 0.3617, 0.0], "triangles": 38},
    "Clothes_RightArm": {"block": "Right Arm", "size": [1.0292, 1.3234, 1.0585], "offset": [0.0146, 0.3617, 0.0], "triangles": 38},
    "Hair": {"block": "Head", "size": [1.2762, 0.998, 1.2414], "offset": [0.0036, 0.192, 0.0177], "triangles": 364},
-   "HoodUp": {"block": "Head", "size": [1.417, 1.4959, 1.32], "offset": [-0.0, 0.1479, 0.14], "triangles": 960}
+   "HoodUp": {"block": "Head", "size": [1.417, 1.4959, 1.32], "offset": [-0.0, 0.1479, 0.14], "triangles": 960},
+   "Extra_Chain": {"block": "Torso", "size": [0.5043, 0.786, 0.042], "offset": [0.0, 0.63, -0.545], "triangles": 168}
   }
  }
 }

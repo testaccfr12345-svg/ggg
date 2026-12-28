@@ -538,6 +538,32 @@ local function raise(n, already)
 	help(n)
 	return true
 end
+local pending -- his hands are busy for a moment: it comes as soon as they are free
+local WAIT = 3 -- seconds. Then it is said on the screen, nobody waits for it for ever
+local function bring(n, already, failed)
+	pending = nil
+	if raise(n, already) then
+		return
+	end
+	pending = n
+	task.spawn(function()
+		local t = Clock.now()
+		while pending == n and not now and Clock.now() - t < WAIT do
+			task.wait(0.15)
+			if pending == n and not now and raise(n, already) then
+				pending = nil
+				return
+			end
+		end
+		if pending == n then
+			pending = nil
+			Held.Away:Fire(n.id)
+			if failed then
+				failed()
+			end
+		end
+	end)
+end
 local function put(n, dt, eye) -- where it is in this frame, and his arm on it
 	local look = LOOK[n.kind]
 	local goal = n.falls and 0 or 1
@@ -744,11 +770,22 @@ function Held.phone(thread, o)
 	s:dots(false)
 	s:set(thread)
 	local n = { kind = "phone", id = o.id or "phone", thing = t, jobs = {}, answer = o.answer, stay = o.stay or o.id ~= nil, idle = 0, rest = AFTER.least + 1 }
-	raise(n, o.now == true)
+	bring(n, o.now == true, function() -- he can not take it out: the last message stands on the screen, his answer too
+		local last = thread and thread[#thread]
+		if last then
+			HudText.tell(last[2], last[1], 1.2 + letters(last[2] or "") / 14)
+		end
+		for _, job in n.jobs do
+			HudText.tell(job.words, job.from, 1.2 + letters(job.words) / 14)
+		end
+		if o.answer then
+			Held.Answer:Fire(HudText.choice(o.answer))
+		end
+	end)
 end
 function Held.add(from, words, o)
 	o = o or NONE
-	local n = now
+	local n = now or pending
 	if n and n.kind == "phone" and not n.falls then
 		if o.clock then
 			n.thing.screen:clock(o.clock)
@@ -823,13 +860,10 @@ local function read(id, photo)
 	if size.X > 1.2 then
 		n.right = V(size.X / 2 - 0.03, -size.Y * 0.34, -0.11)
 	end
-	if not raise(n) then
-		Held.Away:Fire(id)
-		return
-	end
+	bring(n, false)
 	if p.below then
 		task.delay(0.9, function()
-			if now == n and not n.falls then
+			if now == n and not n.falls or pending == n then
 				HudText.tell(p.below, nil, 2 + letters(p.below) / 14)
 			end
 		end)
@@ -859,6 +893,11 @@ function Held.word()
 end
 function Held.close(quick)
 	local n = now
+	if pending then -- it never came up
+		local id = pending.id
+		pending = nil
+		Held.Away:Fire(quick and "closed" or id)
+	end
 	if not n or n.falls and not quick then
 		return
 	end

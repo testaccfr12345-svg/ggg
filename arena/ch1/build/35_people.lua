@@ -134,11 +134,11 @@ local function build(d, plates)
 	end
 
 	if not d.noface then
-		-- ten thin plates, two are seen at a time: one Eyes_*, one Mouth_*
+		-- ten thin plates, two are seen at a time: one Eyes_*, one Mouth_*. The picture _F has the skin under the lines and no clear pixels: shown = Transparency 0
 		for name, e in plates.plates do
 			if name ~= "Head" then
 				local p = mesh("FacePlates/" .. name, e.size)
-				p.Name, p.Color, p.Material, p.TextureID = name, skin, Enum.Material.SmoothPlastic, url(who .. "_F")
+				p.Name, p.Color, p.Material, p.TextureID = name, Color3.new(1, 1, 1), Enum.Material.SmoothPlastic, url(who .. "_F")
 				p.CastShadow = false
 				p.Transparency = (name == "Eyes_open" or name == "Mouth_rest") and 0 or 1
 				p.Parent = m

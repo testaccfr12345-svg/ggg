@@ -12,10 +12,10 @@ local NO = { CanCollide = false, CanQuery = false }
 local LOOK = { -- material, our picture for it, colour
 	Asphalt = { "Asphalt", "M1_AsphaltWet", { 210, 212, 216 } }, Slab = { "Concrete", "M1_SlabWet" }, Concrete = { "Concrete", "M1_ConcreteDry" }, Dark = { "Concrete", "M1_ConcreteDry", { 120, 124, 130 } },
 	White = { "Concrete", "M1_Plaster", { 255, 255, 255 } }, Plaster = { "Concrete", "M1_Plaster", { 214, 216, 214 } }, Brick = { "Brick", "M1_BrickGrey" }, Trim = { "Concrete", "M1_ConcreteDry", { 200, 202, 204 } },
-	Lino = { "SmoothPlastic", "", { 112, 122, 116 } }, Tile = { "SmoothPlastic", "", { 142, 146, 144 } }, Boards = { "SmoothPlastic", "", { 104, 92, 80 } }, Roof = { "SmoothPlastic", "", { 74, 78, 84 } },
-	Wood = { "SmoothPlastic", "", { 124, 106, 88 } }, Metal = { "SmoothPlastic", "", { 104, 112, 118 } }, Black = { "SmoothPlastic", "", { 38, 40, 44 } }, Paper = { "SmoothPlastic", "", { 188, 186, 176 } }, Paint = { "SmoothPlastic", "", { 232, 234, 230 } },
+	Lino = { "Concrete", "HitConcrete", { 112, 122, 116 } }, Tile = { "Concrete", "M1_SlabWet", { 142, 146, 144 } }, Boards = { "Wood", "HitWood", { 104, 92, 80 } }, Roof = { "Concrete", "M1_ConcreteWet", { 74, 78, 84 } },
+	Wood = { "Wood", "HitWood", { 124, 106, 88 } }, Metal = { "Metal", "HitMetal", { 104, 112, 118 } }, Black = { "SmoothPlastic", "", { 38, 40, 44 } }, Paper = { "Cardboard", "HitCardboard", { 188, 186, 176 } }, Paint = { "SmoothPlastic", "", { 232, 234, 230 } },
 	Plastic = { "SmoothPlastic", "", { 206, 214, 218 } }, Glass = { "Glass", "", { 150, 170, 184 } }, Lit = { "Neon", "", { 128, 120, 98 } }, Lamp = { "Neon", "", { 255, 236, 196 } }, Alarm = { "Neon", "", { 255, 60, 44 } }, Red = { "SmoothPlastic", "", { 150, 40, 34 } },
-	Bag = { "Fabric", "", { 70, 74, 62 } }, Sign = { "SmoothPlastic", "", { 196, 200, 190 } },
+	Bag = { "Fabric", "HitFabric", { 70, 74, 62 } }, Sign = { "SmoothPlastic", "", { 196, 200, 190 } },
 }
 local function vec(t)
 	return V(t[1], t[2], t[3])
@@ -28,6 +28,53 @@ local function attributes(x, t)
 	for k, v in t do
 		x:SetAttribute(k, if type(v) == "table" then vec(v) else v)
 	end
+end
+
+-- finished models on the grey boxes: the box stays (hidden) for walking, bullets and eyes
+local FIXED = { PressOld = { -5, 6, -44 }, Skylight = { -8, 18, -12 }, NameWall = { -3.6, 7.2, 1 }, MainSwitch = { 7, 10.2, -25 }, CameraBox = { -22, 10.2, -25.8 }, WallPhone = { 4, 10.3, -70 }, CalendarFriday = { 1.3, 10.7, -62 }, ShopFrontWhite = { -11, 6.35, -79 }, LampPress = { 8, 24.7, -43 } }
+local placed = {} -- names placed once at their fixed point
+local function finish(text, lo, hi, yaw, parent)
+	local twice = string.find(text, " x2") ~= nil
+	local done = false
+	for piece in string.gmatch(string.gsub(text, " x2", ""), "[^+]+") do
+		local name = string.match(piece, "^%s*m5:(%a%w*)") or string.match(piece, "^%s*(%u%w*)")
+		if not name then
+			continue
+		end
+		if FIXED[name] and placed[name] then
+			done = true
+			continue
+		end
+		local size, mid = hi - lo, (lo + hi) / 2
+		local long = if size.X >= size.Z then V(size.X / 4, 0, 0) else V(0, 0, size.Z / 4)
+		for i = 1, if twice then 2 else 1 do
+			local ok, m = pcall(K.prop, name, { solid = false })
+			if not ok then
+				warn("Map_M5: no model " .. name)
+				break
+			end
+			m.Parent = parent
+			if FIXED[name] then
+				placed[name] = true
+				m:PivotTo(CF(vec(FIXED[name])) * CFrame.Angles(0, math.rad(yaw), 0))
+			else
+				local turn = yaw
+				m:PivotTo(CFrame.Angles(0, math.rad(turn), 0))
+				local _, s = m:GetBoundingBox()
+				if (s.X > s.Z * 1.3 and size.Z > size.X * 1.3) or (s.Z > s.X * 1.3 and size.X > size.Z * 1.3) then
+					turn += 90
+					m:PivotTo(CFrame.Angles(0, math.rad(turn), 0))
+				end
+				local c, s2 = m:GetBoundingBox()
+				local at = if twice then mid + long * (if i == 1 then -1 else 1) else mid
+				-- a second thing of the same box stands on top of it
+				local y = if string.find(text, "+", 1, true) and name == "MoneyCounter" then hi.Y else lo.Y
+				m:PivotTo(CF(V(at.X, y + s2.Y / 2, at.Z) - c.Position) * m:GetPivot())
+			end
+			done = true
+		end
+	end
+	return done
 end
 
 -- ===== floors, walls, things
@@ -45,7 +92,10 @@ for _, b in L.boxes do
 	p.Transparency = b.tr or 0
 	p.CastShadow = b.folder ~= "Props" and not b.far
 	if b.model then
-		p:SetAttribute("Model", b.model) -- the finished thing that will stand here
+		p:SetAttribute("Model", b.model) -- the finished thing that stands here
+		if finish(b.model, V(n[1], n[3], n[5]), V(n[2], n[4], n[6]), b.yaw or 0, p.Parent) then
+			p.Transparency, p.CastShadow = 1, false
+		end
 	end
 	if b.folder == "Props" and not b.soft then
 		p:SetAttribute("Surface", true)
@@ -119,6 +169,19 @@ local function thing(d, parent)
 	end
 	if d.model then
 		m:SetAttribute("Model", d.model)
+		local lo, hi = Vector3.one * math.huge, -Vector3.one * math.huge
+		local grey = {}
+		for _, p in d.parts do
+			lo, hi = lo:Min(vec(p.at) - vec(p.size) / 2), hi:Max(vec(p.at) + vec(p.size) / 2)
+		end
+		for _, x in m:GetChildren() do
+			table.insert(grey, x)
+		end
+		if finish(d.model, lo, hi, d.yaw or 0, m) then
+			for _, x in grey do
+				x.Transparency = 1
+			end
+		end
 	end
 	return m
 end

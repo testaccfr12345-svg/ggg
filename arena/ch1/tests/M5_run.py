@@ -3,7 +3,7 @@
 quiet door way, everything read, "Eight." · roof flag roof, "One." · loud seen everywhere, wrong number, all three bags, KEEP IT · wrong wrong order of everything, leaves with one bag · falls a fall in every beat · put PUT DOWN, two bags"""
 import sys
 import run
-run.RUNS = {"m5": ("M5_bot.lua", ["quiet", "roof", "loud", "wrong", "falls", "put"])}
+run.RUNS = {"m5": ("M5_bot.lua", ["quiet", "roof", "loud", "wrong", "falls", "put"], [["", ""]])}
 play_run = run.play.run
 ROSA = """T.script([[ -- a puppet does not know the order "place": Rosa stands where the mission puts her
 while true do task.wait(0.5)

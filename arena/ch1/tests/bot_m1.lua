@@ -99,7 +99,7 @@ RUNS.falls = { door = P.door_read, call = once(function() walk(W, { 4, -14 }, { 
 		elseif n == 2 then walk(W, { 20, 112 }) nap(8) walk(W, { 6.5, 113 }, { 6.5, 125 }, { 22, 136 }) state("NUEVO", "warn") heard("C6", 6) state("NUEVO", "combat") nap(10) hurt()
 		else walk(W, { 20, 112 }, { 6.5, 113 }, { 6.5, 125 }, { 22, 136 }) state("NUEVO", "combat") nap(20) struggle() end end,
 	quiet = function() walk(W, { 21.8, 140 }) end,
-	yard = function(n) born("TITO") nap(4) if n <= 2 then if n == 2 then shoot("FLACO") end nap(2) hurt() else shoot("FLACO") nap(5) shoot("RAFA") nap(5) shoot("TITO") nap(4) walk(W, { 43, 141 }) use("keys") end end,
+	yard = function(n) born("TITO") nap(4) if n <= 2 then if n == 2 then shoot("FLACO") end nap(2) hurt() else shoot("FLACO") nap(5) shoot("RAFA") nap(5) shoot("TITO") nap(4) walk(W, { 20, 112 }, { 6.5, 113 }, { 6.5, 125 }, { 28, 139 }, { 43, 141 }) use("keys") end end,
 	keys = once(function() heard("U20") walk(W, { 27.5, 137 }, { 16, 131 }, { 6.5, 125 }, { 6.5, 113 }, { 20, 111 }, { 20, 70 }) state("MEMO", "combat") nap(3) end, P.keys_memo), home = P.home }
 RUNS.papers = table.clone(RUNS.quiet) -- all five papers
 RUNS.papers.door = function() heard("U03") use("S1") nap(5) tell("look:alley") heard("U05") walk(W, { 6, -44 }) end
@@ -139,7 +139,7 @@ local function on(what, a, b)
 	elseif what == "cp" then out("SAVED", a) elseif what == "secret" then out("FOUND", a, b)
 	elseif what == "say" then sawLine[b] = true out("SAYS", typeof(a) == "Instance" and a.Name or "-", b)
 	elseif what == "do" then
-		if a[1] == "scene" then task.delay(3, function() out("SKIP") pcall(function() require(RS.Stage).stop() end) end) end -- 125 s of film: its own tests play it
+		if a[1] == "scene" then task.delay(3, function() out("SKIP") if T.script then T.script([[require(game:GetService("ReplicatedStorage").Stage).stop()]]) end end) end -- 125 s of film: its own tests play it
 		if a[1] == "text" then
 			local s = 0
 			for i = 2, #a do local id = a[i] task.delay(s, function() sawText[id] = true out("PHONE", id, data.phone[id].text) end) s += data.phone[id].gap end

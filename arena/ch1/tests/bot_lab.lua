@@ -1,6 +1,6 @@
--- runs: walk falls pause quit lost again hard
+-- runs: walk falls pause quit lost again hard idle
 -- pieces: :back Back:ride End:
--- plays the part LAB (client). workspace attribute Run_ = "walk" (start to the menu after LAB2) | "falls" (a fall at every checkpoint) | "pause" | "quit" (quit and CONTINUE at every checkpoint) | "lost" (the clock runs out: back to an earlier checkpoint) | "again" (AGAIN on the end screen) | "hard" (at every checkpoint a fall, then quit and CONTINUE, then on; a pause in the fight)
+-- plays the part LAB (client). workspace attribute Run_ = "walk" (start to the menu after LAB2) | "falls" (a fall at every checkpoint) | "pause" | "quit" (quit and CONTINUE at every checkpoint) | "lost" (the clock runs out: back to an earlier checkpoint) | "again" (AGAIN on the end screen) | "hard" (at every checkpoint a fall, then quit and CONTINUE, then on; a pause in the fight) | "idle" (does nothing for a long time: what he has to do comes again)
 -- MissionClient does the talking with the director, the bot walks, uses and looks. "WRONG ..." = something is not as it has to be: tests/run.py counts them
 local RS = game:GetService("ReplicatedStorage")
 local player = T.plr()
@@ -81,6 +81,9 @@ if KIND == "falls" then
 elseif KIND == "lost" then
 	R.back = function(n) if n == 1 then nap(50) wrong("the clock did not run out") else P.back() end end
 	R.room = function(n) if n == 2 then is("too late: the door is shut again", flag("door1"), nil) is("no clock at the old checkpoint", flag("late"), nil) end P.room() end
+elseif KIND == "idle" then
+	R.room = function() local from = T.now() wait4(function() return told.recall end, 60, "the objective once more") local first = T.now() - from is("after 45 s, it came after " .. math.floor(first), first > 40 and first < 52, true) is("not yet with the mark", told.recall, "-")
+		told.recall = nil wait4(function() return told.recall end, 60, "and again") is("45 s later with the mark", told.recall ~= "-" and T.now() - from > 85, true) P.room() end
 elseif KIND == "pause" then
 	R.back = function() local t = workspace:GetServerTimeNow() nap(1) remote:FireServer("pause", true) nap(6) is("nothing happens in the pause", flag("late"), nil) remote:FireServer("pause", false) P.back() end
 end
@@ -120,7 +123,7 @@ local function on(what, a, b)
 		local my, f = plan, R[a]
 		task.spawn(function() mine[coroutine.running()] = my nap(0.2) f(count[a]) end)
 	elseif what == "say" then saw[b] = true out("SAYS", typeof(a) == "Instance" and a.Name or "-", b)
-	elseif what == "do" then saw[a[1]] = true if a[1] == "count" then told["count:" .. a[2] .. ":" .. tostring(a[3])] = true end
+	elseif what == "do" then saw[a[1]] = true if a[1] == "count" then told["count:" .. a[2] .. ":" .. tostring(a[3])] = true elseif a[1] == "recall" then told.recall = tostring(a[2] or "-") end
 		local w = {} for _, v in ipairs(a) do table.insert(w, tostring(v)) end out("DO", table.concat(w, " "))
 		for k in pairs(a) do if type(k) ~= "number" then wrong("mixed table", k) end end
 	elseif what == "cp" then out("SAVED", a) elseif what == "secret" then out("FOUND", a, b) end

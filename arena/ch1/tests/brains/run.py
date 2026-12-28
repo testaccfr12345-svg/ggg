@@ -86,7 +86,7 @@ def main():
         (box / "cam.lua").write_text(code_)
         more["client"] = [f"{box / 'cam.lua'}@0.4"]
     elif a.watch:  # the test says itself where the camera stands: Y.cam(from, to, angle)
-        (box / "cam.lua").write_text("""T.clean(true)
+        (box / "cam.lua").write_text("""T.plr():WaitForChild("PlayerGui") T.clean(true)
 local last
 while true do
 	local c = workspace:GetAttribute("YardCam")
@@ -98,7 +98,7 @@ while true do
 	task.wait()
 end
 """)
-        more["client"] = [f"{box / 'cam.lua'}@0.1"]
+        more["client"] = [f"{box / 'cam.lua'}@0.4"]
     if a.out:
         more["out"] = a.out
     capture = None

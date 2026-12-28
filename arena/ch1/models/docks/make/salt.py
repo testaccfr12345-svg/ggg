@@ -70,7 +70,7 @@ def heap(fn, x0, x1, z0, z1, nx, nz, at=(0, 0), seed=0, grow=1.):
 
 
 def shape():
-    reset(); O = {'Heap': heap(big, -10.1, 10.1, -7.4, 7.4, 32, 26), 'Small': heap(small, -4.1, 4.1, -3.1, 3.1, 14, 11, (1.0, -4.9), 7), 'Yard': heap(yard, -8.9, 8.9, -8.9, 8.9, 27, 27, (0, 0), 9, .88), 'Slide': heap(slide, -5.7, 14.2, -15.9, .2, 26, 20, (0, 0), 12, .94)}
+    reset(); O = {'Heap': heap(big, -10.1, 10.1, -7.4, 7.4, 32, 26), 'Small': heap(small, -4.1, 4.1, -3.1, 3.1, 14, 11, (1.0, -4.9), 7), 'Yard': heap(yard, -8.9, 8.9, -8.9, 8.9, 27, 27, (0, 0), 9, .84), 'Slide': heap(slide, -5.7, 14.2, -15.9, .2, 26, 20, (0, 0), 12, .94)}
     O = {n: s.obj(n, 180, wn=False) for n, s in O.items()}
     for o in O.values():
         bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS'); bm.to_mesh(o.data); bm.free(); o.data.update()

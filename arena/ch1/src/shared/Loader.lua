@@ -181,7 +181,7 @@ local function things(map)
 	end
 	for _, m in RS:GetChildren() do -- smoke, sparks, flames: else the first of them is empty. The list is made by build/26_fx.lua
 		for _, id in m.Name == "FxIds" and require(m) or {} do
-			id = "rbxassetid://" .. id
+			id = string.format("rbxassetid://%.0f", id)
 			add(make("Decal", nil, { Texture = id }), id)
 		end
 	end
