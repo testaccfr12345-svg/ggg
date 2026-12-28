@@ -809,3 +809,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-28 By 'current objective' he means Uncle Stone's TUTORIAL (the steps before 'these goals is optional'), NOT the optional quest list.
 - 2026-12-28 He wants all 8 waiting updates as a handoff for his main Claude Code: 1 zip (each fix = script parts + its things), a picture, and one textbox (prompt) per fix in chat.
 - 2026-12-28 Handoff made: Updates_8.zip (private roblox-test/pending): 8 folders, each Changed_parts.txt (OLD/NEW), Picture.jpg, icons. Tested: applying the parts in any order gives exactly my finished scripts. If the main Claude applies them, do NOT apply again at publish: compare with the newest file first.
+- 2026-12-28 Handoff prompts: he wants ONE text box with all fixes in it, not one box per fix.
